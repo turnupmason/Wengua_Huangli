@@ -112,6 +112,12 @@ describe('R35 坐山资料', () => {
     expect(answerMember({ kind: 'shan', shan: '艮', jian: '兼子午', months: ['2027-01'] }).status).toBe(400);
     expect(answerMember({ kind: 'shan', shan: '艮', jian: '兼丑未', months: ['2027-01'] }).status).toBe(200);
   });
+  it('剋择二十四山第二遍补录：时宪、七政等九项，刺穴杀按原图自右而左', () => {
+    const k = shanAnswer('壬', '', ['2027-01']).kezhe;
+    expect(Object.keys(k.more)).toHaveLength(9);
+    expect(k.sha['刺穴杀']).toContain('兼亥水 正线土 兼子木');
+    expect(k.sha['冲山']).toContain('（');
+  });
   it('造葬日课：未选坐山不能定稿', () => {
     const c = newCommission('zaozang', '2027-01', new Date('2027-01-01'));
     expect(finalizeProblems({ ...c, office: '某某堂', master: '某师傅' })).toContain('造葬需要坐山（四维山并选兼向）');

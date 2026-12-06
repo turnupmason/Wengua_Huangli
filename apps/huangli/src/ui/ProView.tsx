@@ -493,6 +493,10 @@ function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: 
         <p>{k.tiandi.join('；')}</p>
         <ul>{Object.entries(k.sha).map(([n, v]) => <li key={n}><b>{n}</b> {v}</li>)}</ul>
       </details>
+      <details>
+        <summary>《剋择讲义》{d.shan}山：时宪度、透地、三元、开禧、七政、剋择</summary>
+        <ul>{Object.entries(k.more).map(([n, v]) => <li key={n}><b>{n}</b> {v.join('；')}</li>)}</ul>
+      </details>
     </section>
   );
 }

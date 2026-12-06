@@ -231,7 +231,7 @@ export interface AlmanacShanAnswer {
   /** 四维山所用兼向表名（如「兼丑未」），其余为空。 */
   jian: string;
   yongji: { title: string; pages: string; text: string[]; notes: string[]; ke: string[]; years: Record<string, { grade: string | null; sha: string[] }>; shuzao: Record<string, string>; anzang: Record<string, string> };
-  kezhe: { pages: string; basic: string[]; shanyun: string[]; longyun: string[]; zhengti: string[]; liuqi: string[]; tiandi: string[]; sha: Record<string, string>; notes: unknown[]; years: Record<string, string[]> };
+  kezhe: { pages: string; basic: string[]; shanyun: string[]; longyun: string[]; zhengti: string[]; liuqi: string[]; tiandi: string[]; sha: Record<string, string>; more: Record<string, string[]>; notes: unknown[]; years: Record<string, string[]> };
   /** 范围内每天：年干支、节气月序、是否列入《永吉》本月竖造／安葬吉日。 */
   days: Record<string, { yearGz: string; monthNo: number; shuzao: boolean; anzang: boolean }>;
 }

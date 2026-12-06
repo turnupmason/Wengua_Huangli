@@ -10,7 +10,7 @@ import { dayFacts } from './yuxiaji';
 import type { AlmanacShanAnswer } from '../src/domain/almanacShared';
 
 type YjShan = { shan: string; xiang: string; title: string; pages: string; notes: string[]; text: string[]; years: Record<string, { grade: string | null; sha: string[] }>; shuzao: Record<string, Record<string, string>>; anzang: Record<string, Record<string, string>>; ke: string[] };
-type KzShan = { shan: string; pages: string; notes: string[]; basic: string[]; shanyun: string[]; longyun: string[]; zhengti: string[]; liuqi: string[]; tiandi_taiyang: string[]; sha: Record<string, string> };
+type KzShan = { shan: string; pages: string; notes: string[]; basic: string[]; shanyun: string[]; longyun: string[]; zhengti: string[]; liuqi: string[]; tiandi_taiyang: string[]; sha: Record<string, string>; more: Record<string, string[]> };
 
 const YJ_SHAN = YJ.shan as unknown as YjShan[];
 const KZ_SHAN = KZ.shan as unknown as KzShan[];
@@ -56,7 +56,7 @@ export function shanAnswer(shan: string, jian: string, months: string[]): Almana
     shan,
     jian: key,
     yongji: { title: yj.title, pages: yj.pages, text: yj.text, notes: yj.notes, ke: yj.ke, years: pick(yj.years, years), shuzao: pick(yj.shuzao[key], monthNos), anzang: pick(yj.anzang[key], monthNos) },
-    kezhe: { pages: kz.pages, basic: kz.basic, shanyun: kz.shanyun, longyun: kz.longyun, zhengti: kz.zhengti, liuqi: kz.liuqi, tiandi: kz.tiandi_taiyang, sha: kz.sha, notes: kz.notes, years: pick(Object.fromEntries(Object.entries(KZ_YEARS).map(([y, row]) => [y, row[shan]])), years) },
+    kezhe: { pages: kz.pages, basic: kz.basic, shanyun: kz.shanyun, longyun: kz.longyun, zhengti: kz.zhengti, liuqi: kz.liuqi, tiandi: kz.tiandi_taiyang, sha: kz.sha, more: kz.more, notes: kz.notes, years: pick(Object.fromEntries(Object.entries(KZ_YEARS).map(([y, row]) => [y, row[shan]])), years) },
     days,
   };
 }
