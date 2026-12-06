@@ -1,8 +1,8 @@
 // B066《诹吉便览》逐日页与《八门九星阴阳二遁》逐日图 自检脚本（AI 编写，未经人工审定）
 // 用法：node docs/sources/data/B066-check.mjs [文件…]   默认检查同目录 B066-zhuji.json、B066-erdun.json
-// 只用干支推算可验证的栏位：建除、纳音、日体（义专制伐宝）、三元紫白入中宫、时辰干支（五鼠遁）、
+// 只用干支推算可验证的栏位（贵神方位本书逐日不同，不查）：建除、纳音、日体（义专制伐宝）、三元紫白入中宫、时辰干支（五鼠遁）、
 // 时辰黄黑道、日禄、日破、日建、旬空、截路空亡、五不遇、天乙贵人；逐月吉神中的天恩、天德、月德、天德合、月德合、天赦；
-// 同日干各日的喜神、贵神方位一致；二遁图八门、九星各不重复。宜事用字做频次表，便于发现错字。
+// 同日干各日的喜神方位一致；二遁图八门、九星各不重复。宜事用字做频次表，便于发现错字。
 // 出错（ERR）= 与推算不合，须回图复核；提示（WARN）= 书可能另有体例，记录即可。
 //
 // 录入格式（两种文件都可以是整本或分段片段，片段用 {"days":[...]} 或 {"charts":[...]}）：
@@ -22,6 +22,7 @@ const G = '甲乙丙丁戊己庚辛壬癸', Z = '子丑寅卯辰巳午未申酉�
 const JC = '建除满平定执破危成收开闭';
 const NUM = ['', '一白', '二黑', '三碧', '四绿', '五黄', '六白', '七赤', '八白', '九紫'];
 const NAYIN = '海中金 炉中火 大林木 路旁土 剑锋金 山头火 涧下水 城头土 白蜡金 杨柳木 泉中水 屋上土 霹雳火 松柏木 长流水 沙中金 山下火 平地木 壁上土 金箔金 覆灯火 天河水 大驿土 钗钏金 桑柘木 大溪水 沙中土 天上火 石榴木 大海水'.split(' ');
+const NAYIN_ALIAS = { 井泉水: '泉中水' }; // 甲申乙酉纳音通行异名
 const DAO = ['青龙', '明堂', '天刑', '朱雀', '金匮', '天德', '白虎', '玉堂', '天牢', '元武', '司命', '勾陈'];
 const DAO_ALIAS = { 宝光: '天德', 玄武: '元武' };
 const WX_G = '木木火火土土金金水水', WX_Z = '水土木木土火火土金金土水';
@@ -86,7 +87,7 @@ function checkHours(where, gz, hours, isChart = false) {
 function checkDay(d) {
   const gz = norm(d.day), where = `逐日 ${gz}`, i = gzIndex(gz);
   if (i < 0) { E(where, '日干支无效'); return; }
-  if (norm(d.nayin) !== NAYIN[i >> 1]) E(where, `纳音录为 ${d.nayin}，应为 ${NAYIN[i >> 1]}`);
+  if ((NAYIN_ALIAS[norm(d.nayin)] || norm(d.nayin)) !== NAYIN[i >> 1]) E(where, `纳音录为 ${d.nayin}，应为 ${NAYIN[i >> 1]}`);
   if (d.riti && norm(d.riti) !== riti(gz)) E(where, `日体录为 ${d.riti}，应为 ${riti(gz)}`);
   const zb = d.zibai || {};
   [['冬至', [1, 7, 4], 1], ['夏至', [9, 3, 6], -1]].forEach(([k, st, dir]) => {
@@ -107,7 +108,10 @@ function checkDay(d) {
       月德合: YUEDEHE[m - 1] === gz[0],
       天赦: TIANSHE[m] === gz,
     };
-    for (const [n, e] of Object.entries(exp)) { if (e && !has(n)) W(w, `推算有「${n}」，未录`); if (!e && has(n)) W(w, `录有「${n}」，推算无`); }
+    // 本书体例：天德、天德合落在地支的月份（二五八十一月）一律不列，不算缺
+    const zhiMonth = (s) => Z.includes(s[m - 1]);
+    const optional = { 天德: zhiMonth(TIANDE), 天德合: zhiMonth(TIANDEHE) };
+    for (const [n, e] of Object.entries(exp)) { if (e && !has(n) && !optional[n]) W(w, `推算有「${n}」，未录`); if (!e && has(n)) W(w, `录有「${n}」，推算无`); }
     if (!mo.yi_raw) W(w, '宜事原文未录');
   });
   checkHours(where, gz, d.hours);
@@ -116,7 +120,7 @@ function checkDay(d) {
 function checkChart(c) {
   const gz = norm(c.day), where = `${c.dun}遁 ${gz}`, i = gzIndex(gz);
   if (i < 0) { E(where, '日干支无效'); return; }
-  if (c.nayin && norm(c.nayin) !== NAYIN[i >> 1]) E(where, `纳音录为 ${c.nayin}，应为 ${NAYIN[i >> 1]}`);
+  if (c.nayin && (NAYIN_ALIAS[norm(c.nayin)] || norm(c.nayin)) !== NAYIN[i >> 1]) E(where, `纳音录为 ${c.nayin}，应为 ${NAYIN[i >> 1]}`);
   if (c.riti && norm(c.riti) !== riti(gz)) E(where, `日体录为 ${c.riti}，应为 ${riti(gz)}`);
   const p = c.palaces || {};
   const keys = Object.keys(PALACE);
@@ -139,7 +143,8 @@ days.forEach(checkDay); charts.forEach(checkChart);
 
 // 同日干应一致的栏位
 const byStem = {};
-for (const d of days) for (const k of ['xishen', 'guishen']) if (d[k]) ((byStem[k] ||= {})[norm(d.day)[0]] ||= new Set()).add(norm(d[k]));
+// 贵神方位本书随日干支而变（不只看日干），不查；喜神只看日干
+for (const d of days) for (const k of ['xishen']) if (d[k]) ((byStem[k] ||= {})[norm(d.day)[0]] ||= new Set()).add(norm(d[k]));
 for (const [k, m] of Object.entries(byStem)) for (const [s, set] of Object.entries(m)) if (set.size > 1) E(`${s}日 ${k}`, `同日干不一致：${[...set]}`);
 for (const d of days) if (d.xishen && norm(d.xishen) !== XISHEN[G.indexOf(norm(d.day)[0]) % 5]) E(`逐日 ${d.day}`, `喜神录为 ${d.xishen}，应为 ${XISHEN[G.indexOf(norm(d.day)[0]) % 5]}`);
 
