@@ -54,7 +54,7 @@ describe('反例（本事所忌）', () => {
     expect(has(judge('xingchuan', '2027-02-08').ji, '龙神会日')).toBe(true);
   });
   it('开池塘：天百空亡（初七）', () => expect(has(judge('kaitang', '2027-01-14').ji, '天百空亡（初七）')).toBe(true));
-  it('伐木：天贼日', () => expect(has(judge('famu', '2027-01-23').ji, '天贼日')).toBe(true));
+  it('伐木：天贼日（通书排法，十一月在午）', () => expect(has(judge('famu', '2027-01-03').ji, '天贼日')).toBe(true));
   it('养狗：戌日（彭祖「戌不吃犬」）', () => expect(has(judge('naquan', '2027-01-07').ji, '戌不吃犬')).toBe(true));
   it('冠笄：丑日（彭祖「丑不冠带」）', () => expect(has(judge('guanji', '2027-01-10').ji, '丑不冠带')).toBe(true));
   it('穿井：卯日（彭祖「卯不穿井」）', () => expect(has(judge('chuanjing', '2027-01-12').ji, '卯不穿井')).toBe(true));

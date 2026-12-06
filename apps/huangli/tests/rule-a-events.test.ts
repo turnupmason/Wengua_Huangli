@@ -93,11 +93,11 @@ describe('理发剃头（小儿剃头吉日，按农历日）', () => {
 });
 
 describe('安葬（安葬吉日、殡葬忌七星）', () => {
-  it('大葬日上吉；收日与天贼为忌；附冲亡人孝子提醒', () => {
+  it('大葬日上吉；收日为忌；天贼（通书排法，十一月在午）；附冲亡人孝子提醒', () => {
     expect(judge('anzang', '2027-01-05').reasons[0]).toBe('甲申日为大葬日，上吉');
     const j = judge('anzang', '2027-03-10');
     expect(has(j.ji, '收日')).toBe(true);
-    expect(has(j.ji, '天贼日')).toBe(true);
+    expect(has(judge('anzang', '2027-01-03').ji, '天贼日')).toBe(true);
     expect(has(j.cautions, '亡人或孝子属马者不用')).toBe(true);
     expect(has(j.cautions, '请师傅复核')).toBe(true);
   });

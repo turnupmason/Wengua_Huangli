@@ -17,6 +17,7 @@
  *   ① ganzhiList 加「阴干＋已→巳」（大偷修日「丁已」1.3.0 起被丢弃，修造起房漏收丁巳日）；
  *   ② 新增十六个入口：冠笄成人礼、求子、分家、借出钱款、养猫、养狗、栽种、买马、买牛、乘船出行、修厨房、造修仓库、作厕、穿井修井、开池塘、伐木。
  * yuxiaji-compat@1.6.0（2026-12-06，创始人裁决）：《入山伐木吉日》原文「王午」认作「壬午」（ganzhiList 加「王午→壬午」），只影响伐木。
+ * yuxiaji-compat@1.7.0（2026-12-06，创始人裁决 ZHENGLI R11）：天贼改用通书排法（正月辰……），影响动土、上梁、安葬、分家、伐木。
  * 玉匣记择日（2026-12-03，用户定：加入玉匣记，让人每天都用；婚嫁择日要放；符咒、医药、缠足纳婢等不收）。
  *
  * 原文：许真君《玉匣记》，维基文库 https://zh.wikisource.org/zh-hans/玉匣記 （用户提供全文）。
@@ -366,8 +367,12 @@ const XIUJING = ganzhiList('庚子，辛丑，甲申，癸丑，乙巳，丁巳�
 /** 天百空亡（农历日，开凿池塘所忌）。 */
 const TIANBAIKONG = [5, 7, 13, 16, 17, 19, 21, 27, 29];
 
-/** 天贼：《协纪辨方书》卷六引李鼎祚「正月在丑，逆行十二辰」（按语：月厌之收日）。《象吉通书》另有排法，未采用。 */
-const TIANZEI: Record<string, string> = { 寅: '丑', 卯: '子', 辰: '亥', 巳: '戌', 午: '酉', 未: '申', 申: '未', 酉: '午', 戌: '巳', 亥: '辰', 子: '卯', 丑: '寅' };
+/**
+ * 天贼（节气月建→日支）。1.7.0 起用通书排法：正辰、二酉、三寅、四未、五子、六巳、七戌、八卯、九申、十丑、十一午、十二亥
+ * （《象吉通书》、《永宁通书》日家凶神杂忌定局、《鳌头通书大全》卷六正月戊辰庚辰列天贼；创始人 2026-12-06 裁决 ZHENGLI R11）。
+ * 1.2.0–1.6.0 用《协纪辨方书》卷六「正月在丑，逆行十二辰」，留给将来的官修口径。
+ */
+const TIANZEI: Record<string, string> = { 寅: '辰', 卯: '酉', 辰: '寅', 巳: '未', 午: '子', 未: '巳', 申: '戌', 酉: '卯', 戌: '申', 亥: '丑', 子: '午', 丑: '亥' };
 
 export const EVENTS: EventRule[] = [
   {
@@ -406,7 +411,7 @@ export const EVENTS: EventRule[] = [
       const out: string[] = [];
       if (f.ganzhi === '戊午') out.push('戊午日，黄帝死日，忌动土');
       if (TUFU[f.monthZhi] === f.zhi) out.push('土符日：土神所在，忌破土、兴造动土（推法据《协纪辨方书》卷六）');
-      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《动土开基吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《动土开基吉日》所忌（排法据通书）');
       if (f.tuWang) out.push('土王用事后（至四立前一日）：忌兴造动土（《协纪辨方书》卷十）');
       return out;
     },
@@ -465,7 +470,7 @@ export const EVENTS: EventRule[] = [
     extraJi: (f) => {
       const out: string[] = [];
       if (QIXING.includes(f.xiu)) out.push(`上梁忌二十八宿中七星：角、亢、奎、娄、鬼、牛、星（今日${f.xiu}宿）`);
-      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：「定磉」所忌天地贼（推法据《协纪辨方书》卷六）');
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：「定磉」所忌天地贼（排法据通书）');
       const sp = suiPo(f);
       if (sp) out.push(sp);
       return out;
@@ -541,7 +546,7 @@ export const EVENTS: EventRule[] = [
     extraJi: (f) => {
       const out: string[] = [];
       if (QIXING.includes(f.xiu)) out.push(`殡葬日忌二十八宿中七星：角、亢、奎、娄、鬼、牛、星（今日${f.xiu}宿）`);
-      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《安葬吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《安葬吉日》所忌（排法据通书）');
       const sp = suiPo(f);
       if (sp) out.push(sp);
       return out;
@@ -573,7 +578,7 @@ export const EVENTS: EventRule[] = [
     listQuote: '宜天贵、天富、天财、地财、月财、禄库日。忌天贼、伏断、灭没日。正月：己卯，壬午，癸卯，丙午。二月：己酉，辛未，癸未，乙未，己亥，己未……十二月：辛卯，癸卯，庚申，乙卯，壬申。',
     extraJi: (f) => {
       const out: string[] = [];
-      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《分家产吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《分家产吉日》所忌（排法据通书）');
       if (isFuduan(f)) out.push(`伏断日（${f.zhi}日${f.xiu}宿）：《分家产吉日》所忌`);
       return out;
     },
@@ -675,7 +680,7 @@ export const EVENTS: EventRule[] = [
     listQuote: '己巳，庚午，辛未，壬申，甲戌，乙亥，戊寅，己卯，壬午（原文作「王午」），甲申……己未，庚申，辛酉。宜黄道、明星、天月德及成、定、开日，吉。忌天贼、火星、正四废、赤口。',
     extraJi: (f) => {
       const out: string[] = [];
-      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《入山伐木吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《入山伐木吉日》所忌（排法据通书）');
       if (isHuoxing(f)) out.push('火星日：《入山伐木吉日》所忌');
       return out;
     },

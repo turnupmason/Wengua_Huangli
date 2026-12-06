@@ -22,17 +22,18 @@ describe('R4 正月短星：二十一（不再是二十七）', () => {
 });
 
 describe('R8 动土加忌：土符、天贼、土王用事后', () => {
-  it('土符、天贼（正月均在丑）：2026-02-08 癸丑，寅月', () => {
+  it('土符（正月在丑）：2026-02-08 癸丑，寅月；1.7.0 起天贼按通书正月在辰，此日不是天贼', () => {
     const f = dayFacts('2026-02-08');
     expect(f.monthZhi + f.ganzhi).toBe('寅癸丑');
     const ji = judge('dongtu', '2026-02-08').ji;
     expect(ji.some((x) => x.startsWith('土符日'))).toBe(true);
-    expect(ji.some((x) => x.startsWith('天贼日'))).toBe(true);
+    expect(ji.some((x) => x.startsWith('天贼日'))).toBe(false);
   });
-  it('天贼（巳月在戌）：2025-05-17 丙戌由上吉变忌', () => {
-    expect(dayFacts('2025-05-17').monthZhi).toBe('巳');
-    expect(judge('dongtu', '2025-05-17').ji.some((x) => x.startsWith('天贼日'))).toBe(true);
-    expect(judge('dongtu', '2025-05-17').level).toBe('忌');
+  it('天贼（1.7.0 通书排法，十二月在亥）：2027-01-20 己亥，丑月', () => {
+    expect(dayFacts('2027-01-20').monthZhi + dayFacts('2027-01-20').zhi).toBe('丑亥');
+    expect(judge('dongtu', '2027-01-20').ji).toContain('天贼日：《动土开基吉日》所忌（排法据通书）');
+    // 旧排法（协纪，巳月在戌）的 2025-05-17 丙戌不再是天贼
+    expect(judge('dongtu', '2025-05-17').ji.some((x) => x.startsWith('天贼日'))).toBe(false);
   });
   it('土王用事：起于四立前太阳黄经少 18° 那天，止于四立前一日', () => {
     // 2026 春：土王用事 2026-01-17 11:03（北京时间），立春 2026-02-04
