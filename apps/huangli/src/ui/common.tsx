@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
+import { PRICE_LINE } from '../domain/products';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
 export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
@@ -102,6 +103,7 @@ export function AlmanacLock({ title, text, action }: { title: string; text: stri
     <div className="alm-lock">
       <p className="alm-lock-title"><span>会员</span>{title}</p>
       <p className="alm-lock-text">{text}</p>
+      <p className="alm-lock-price">{PRICE_LINE}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
   );

@@ -12,7 +12,7 @@
 | R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
 | R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |
 | R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
-| R9 | 黄历内购商品与价格 | 创始人定价 | 待定 |
+| R9 | 黄历内购商品：`huangli.member.monthly` $14.99、`huangli.member.yearly` $69.99，3 天免费试用（D-0007） | R7；RevenueCat 建权益 | 价格已定，商品未建 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
 
 ## 首发平台判断

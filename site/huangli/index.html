@@ -63,6 +63,8 @@
   th { font-weight: 600; color: var(--mo-2); white-space: nowrap; }
   .table-scroll { overflow-x: auto; }
   .note { font-size: 14px; color: var(--mo-3); }
+  .price { margin: 2px 0 6px !important; font: 600 26px var(--hd) !important; color: var(--mo) !important; }
+  .price small { font-size: 15px; color: var(--mo-3); }
   .tag { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--ji-bg); color: var(--ji); font: 600 13px/1.8 var(--sn); }
   .tag.wait { background: var(--rule); color: var(--jin); }
   footer.foot { padding: 32px 0 48px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--mo-3); }
@@ -147,11 +149,12 @@
   <section>
     <p class="kicker">免费与付费</p>
     <h2>每天的宜忌一直免费</h2>
-    <ul>
-      <li>免费：每日宜忌、冲煞、月历，不用登录。</li>
-      <li>会员：按事选日（整月标出、候选理由）、婚嫁合双方生肖、每一天的依据原文。</li>
-    </ul>
-    <p class="note">目前黄历择日包含在问卦会员里（问卦的价格见 <a href="/">问卦首页</a>）。问卦•黄历独立版的价格尚未确定，确定后在这里公布；已经是问卦会员的，黄历权益怎样延续，也会一并写明。</p>
+    <div class="grid3">
+      <div class="card"><h3>免费</h3><p class="price">$0</p><p>每日宜忌、冲煞、月历，不用登录。</p></div>
+      <div class="card"><h3>月度会员</h3><p class="price">$14.99 <small>/ 月</small></p><p>14 件事按月选日、婚嫁合双方生肖、每一天的依据原文。前 3 天免费，随时可取消。</p></div>
+      <div class="card"><h3>年度会员</h3><p class="price">$69.99 <small>/ 年</small></p><p>同月度会员，折合每月约 $5.83。前 3 天免费，随时可取消。</p></div>
+    </div>
+    <p class="note">已是问卦 · 梅花易数会员的，黄历择日与依据照常可用。订阅在独立版上架后开放购买；上架前，黄历择日随问卦会员提供。</p>
   </section>
 
   <section>

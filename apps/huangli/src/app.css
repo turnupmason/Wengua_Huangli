@@ -186,3 +186,5 @@ html.is-big .app-main { zoom: 1.18; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
   .print-sheet { width: auto; min-height: 0; padding: 0; box-shadow: none; }
 }
+
+.alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 14px/1.7 var(--sn); color: var(--jin); }
