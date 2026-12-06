@@ -18,8 +18,8 @@
 | B1 | lunar-javascript 1.7.7（npm，MIT） | 公历农历换算、干支、节气交节时刻（北京时间）、建除、二十八宿、节日 | 在用；与 B3 逐日比对已完成（2026-12-06）：1901–2100 共 73 049 天，一致 73 007，差异 42 天全部已解释（2057 九月、1912–1928 五个节气、1979 大寒），见 [docs/calendar/HKO_COMPARISON.md](../calendar/HKO_COMPARISON.md) |
 | B2 | GB/T 33661-2017《农历的编算和颁行》 https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=E107EA4DE9725EDF819F33C60A44B296 | 现代农历编算口径 | 待核：标准现行状态、规定范围、历日边界与时区 |
 | B3 | 香港天文台「公曆與農曆對照表」1901–2100，纯文字版 `https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T{年}c.txt`（目录页 https://www.hko.gov.hk/tc/gts/time/conversion.htm ） | 独立对照（计算参考） | **已取得**：2026-12-06 下载 200 个年度文件（UTF-8 带 BOM，不入库；各文件 sha256 记在派生数据内），解析为 `apps/huangli/tests/fixtures/hko/hko-1901-2100.json`（85 566 字节）。表内无日干支。版权属香港特区政府（香港天文台）；天文台注明同数据集亦在 DATA.GOV.HK 作开放数据发布，具体使用条款本环境未能打开核对——只作内部测试，不随产品分发；对外引用前须人工核对条款并署名「资料来源：香港天文台」。**已比对**，见 B1 |
-
-> B4（Meeus《Astronomical Algorithms》）、B5（张培瑜等《中国古代历法》）已按创始人 2026-12-06 决定移出，编号不复用。
+| B4 | Jean Meeus《Astronomical Algorithms》 | 天文计算参考（现代研究与计算参考） | 已移出（创始人 2026-12-06 决定） |
+| B5 | 紫金山天文台著录张培瑜等《中国古代历法》 https://pmo.cas.cn/sourcedb/cn/monograph/200907/t20090724_2235403.html | 历史历法研究参考 | 已移出（创始人 2026-12-06 决定） |
 
 ## C. 研究线索与校勘例（来自创始人开工指令，未经本项目核实）
 
