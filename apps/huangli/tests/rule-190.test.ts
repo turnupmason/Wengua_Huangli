@@ -7,7 +7,7 @@ import { EVENT_LIST, EVENT_GROUPS, type EventId } from '../src/domain/almanacSha
 
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
 const days2027 = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
-const NEW = EVENT_LIST.slice(40).map((e) => e.id);
+const NEW = EVENT_LIST.slice(40, 81).map((e) => e.id);
 
 describe('41 个新入口', () => {
   it('数量与分组', () => {

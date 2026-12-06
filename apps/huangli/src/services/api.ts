@@ -6,7 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import type { AlmanacBasisAnswer, AlmanacCellData, AlmanacEventAnswer, AlmanacLeafData, Couple, EntitlementAnswer, EventId } from '../domain/almanacShared';
+import { coupleKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type Couple, type EntitlementAnswer, type EventId } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -94,10 +94,12 @@ async function post<T>(body: object): Promise<T> {
   return (await res.json()) as T;
 }
 
-const coupleKey = (c?: Couple) => (c ? `${c.bride}${c.groom}` : '');
 
 export const fetchEvent = (month: string, event: EventId, couple?: Couple) =>
   once(`m:event:${month}:${event}:${coupleKey(couple)}`, () => post<AlmanacEventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}) }));
 
 export const fetchBasis = (date: string, event?: EventId, couple?: Couple) =>
   once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}) }));
+
+export const fetchShan = (shan: string, jian: string, months: string[]) =>
+  once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));

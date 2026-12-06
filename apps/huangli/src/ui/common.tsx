@@ -117,6 +117,8 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
             <span>冲{f.chong}（{f.chongGanzhi}）</span>
             <span>煞{f.sha}</span>
             <span>彭祖：{f.pengzu}</span>
+            {f.zibai && <span>日家紫白：{f.zibai}</span>}
+            {f.wangxiang && <span>{f.wangxiang}</span>}
           </footer>
         </>
       ) : (

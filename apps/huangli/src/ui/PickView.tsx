@@ -459,5 +459,6 @@ const SECTIONS: Record<EventId, string> = {
   shoumu: '合寿木开生坟吉日',
   suxiang: '雕塑神像吉日',
   kaiguang: '神像开光吉日',
+  chuchong: '修治白蚁塞鼠穴（《选择求真》）',
 };
 const sectionOf = (id: EventId) => SECTIONS[id];

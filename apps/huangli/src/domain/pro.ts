@@ -11,7 +11,16 @@
  */
 import { RULESET_TAG, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId } from './almanacShared';
 
-export type KeTypeId = 'marriage' | 'ruzhai';
+export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang';
+
+/** 坐山（二十四山）与四维山兼向（ZHENGLI R35，1.10.0）。 */
+export interface Shan {
+  shan: string;
+  /** 艮巽坤乾四维山：《永吉通书》按兼向分两表（如「兼丑未」）；其余为空。 */
+  jian: string;
+}
+export const SHAN_24 = [...'壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'];
+export const SHAN_JIAN: Record<string, string[]> = { 艮: ['兼丑未', '兼寅申'], 巽: ['兼辰戌', '兼巳亥'], 坤: ['兼未丑', '兼申寅'], 乾: ['兼戌辰', '兼亥巳'] };
 
 export interface KeItemDef {
   id: string;
@@ -22,7 +31,7 @@ export interface KeItemDef {
   /** 现行规则集中对应的事项；null 表示没有可核条文（待考证）。 */
   ruleEvent: EventId | null;
   /** 这一项推算要用到的资料（只收集这些）。 */
-  needs: ('couple')[];
+  needs: ('couple' | 'shan')[];
   /** 给师傅看的说明。 */
   note: string;
 }
@@ -49,6 +58,14 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     items: [
       { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝。不用宅主生肖。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
+    ],
+  },
+  zaozang: {
+    id: 'zaozang',
+    label: '造葬日课',
+    items: [
+      { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》（不论坐山）。选了坐山后，另照录《永吉通书》卷八该山本月竖造吉日与当年吉凶、《剋择讲义》该山诸杀，供师傅对照，不改吉凶。' },
+      { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》（不论坐山）。选了坐山后，另照录《永吉通书》卷八该山本月安葬吉日与当年吉凶、《剋择讲义》该山诸杀，供师傅对照，不改吉凶。' },
     ],
   },
 };
@@ -85,6 +102,8 @@ export interface FinalVersion {
   master: string;
   client: string;
   couple: Couple | null;
+  /** 造葬日课的坐山（1.10.0；旧版本没有此项）。 */
+  shan?: Shan | null;
   /** 打印时带哪些客户资料。 */
   print: { client: boolean; couple: boolean };
   items: FinalItem[];
@@ -98,6 +117,7 @@ export interface Commission {
   master: string;
   client: string;
   couple: Couple | null;
+  shan?: Shan | null;
   print: { client: boolean; couple: boolean };
   /** 起始月份与月数（1–3）。 */
   from: string;
@@ -108,7 +128,8 @@ export interface Commission {
 }
 
 const animal = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
-export const coupleText = (c: Couple) => `女方属${animal(c.bride)}，男方属${animal(c.groom)}`;
+export const shanText = (s: Shan) => `坐${s.shan}山${s.jian ? `（${s.jian}）` : ''}`;
+export const coupleText = (c: Couple) => `女方属${animal(c.bride)}${c.brideGz ? `（${c.brideGz}年生）` : ""}，男方属${animal(c.groom)}${c.groomGz ? `（${c.groomGz}年生）` : ""}`;
 
 export function newCommission(type: KeTypeId, from: string, now = new Date()): Commission {
   const id = `K${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -116,8 +137,8 @@ export function newCommission(type: KeTypeId, from: string, now = new Date()): C
 }
 
 /** 这份委托实际要收集的资料（只问会影响推算的）。 */
-export function neededInputs(c: Commission): Set<'couple'> {
-  const out = new Set<'couple'>();
+export function neededInputs(c: Commission): Set<'couple' | 'shan'> {
+  const out = new Set<'couple' | 'shan'>();
   for (const it of KE_TYPES[c.type].items) if (c.items.includes(it.id)) for (const n of it.needs) out.add(n);
   return out;
 }
@@ -135,6 +156,7 @@ export function finalizeProblems(c: Commission): string[] {
     if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}为待考证项，师傅自定日期须写明意见`);
   }
   if (neededInputs(c).has('couple') && !(c.couple?.bride && c.couple?.groom)) out.push('嫁娶需要女方、男方生肖');
+  if (neededInputs(c).has('shan') && !(c.shan?.shan && (!SHAN_JIAN[c.shan.shan] || c.shan.jian))) out.push('造葬需要坐山（四维山并选兼向）');
   return out;
 }
 
@@ -168,6 +190,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     master: c.master.trim(),
     client: c.client.trim(),
     couple: neededInputs(c).has('couple') ? c.couple : null,
+    shan: neededInputs(c).has('shan') ? c.shan ?? null : null,
     print: { ...c.print },
     items,
   };

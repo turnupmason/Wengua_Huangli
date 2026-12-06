@@ -188,3 +188,14 @@ html.is-big .app-main { zoom: 1.18; }
 }
 
 .alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 14px/1.7 var(--sn); color: var(--jin); }
+
+/* 1.10.0：造葬日课坐山资料、生年干支 */
+.pro-pair { display: contents; }
+.pro-cands .pro-shan { color: var(--mo-3); }
+.pro-cands .pro-shan.is-on { color: var(--yi, #2f6f4e); font-weight: 600; }
+.pro-scroll { overflow-x: auto; }
+.pro-shantable { width: 100%; border-collapse: collapse; margin: 8px 0; font: 13px/1.6 var(--sn); }
+.pro-shantable th, .pro-shantable td { border-top: 1px solid var(--rule); padding: 4px 6px; text-align: left; vertical-align: top; }
+.pro-shantable td:first-child { white-space: nowrap; }
+.pro-shanpanel details { margin-top: 8px; font: 13px/1.7 var(--sn); }
+.pro-shanpanel details p, .pro-shanpanel details li { margin: 4px 0; overflow-wrap: anywhere; }

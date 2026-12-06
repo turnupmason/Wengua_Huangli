@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.9.0',
+  version: '1.10.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -36,7 +36,9 @@ export type EventId =
   // 1.5.0 新增（ZHENGLI.md 第三节 B 级）
   | 'guanji' | 'qiusi' | 'fenjia' | 'jiechu' | 'namao' | 'naquan' | 'zaizhong' | 'maima' | 'maoniu' | 'xingchuan' | 'xiuchu' | 'cangku' | 'zuoce' | 'chuanjing' | 'kaitang' | 'famu'
   // 1.9.0 新增（R-YXJ-C41-001）
-  | 'gaiwu' | 'pingji' | 'zhuqiang' | 'jiama' | 'dingsang' | 'shuzhu' | 'kaigou' | 'xietu' | 'andui' | 'anji' | 'caihua' | 'xiezhen' | 'ranbu' | 'xueyi' | 'duanru' | 'chuaner' | 'zaochuan' | 'diaoyu' | 'gemi' | 'zaojiu' | 'hejiang' | 'shangshu' | 'shoufeng' | 'xingfan' | 'jingu' | 'xiayang' | 'zaihe' | 'gehe' | 'rucang' | 'yangcan' | 'majiu' | 'niulan' | 'maizhu' | 'zhujuan' | 'maiqin' | 'qinshe' | 'baochu' | 'pochou' | 'shoumu' | 'suxiang' | 'kaiguang';
+  | 'gaiwu' | 'pingji' | 'zhuqiang' | 'jiama' | 'dingsang' | 'shuzhu' | 'kaigou' | 'xietu' | 'andui' | 'anji' | 'caihua' | 'xiezhen' | 'ranbu' | 'xueyi' | 'duanru' | 'chuaner' | 'zaochuan' | 'diaoyu' | 'gemi' | 'zaojiu' | 'hejiang' | 'shangshu' | 'shoufeng' | 'xingfan' | 'jingu' | 'xiayang' | 'zaihe' | 'gehe' | 'rucang' | 'yangcan' | 'majiu' | 'niulan' | 'maizhu' | 'zhujuan' | 'maiqin' | 'qinshe' | 'baochu' | 'pochou' | 'shoumu' | 'suxiang' | 'kaiguang'
+  // 1.10.0 新增（ZHENGLI R40，《选择求真》）
+  | 'chuchong';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -121,6 +123,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'shoumu', label: '合寿木开生坟' },
   { id: 'suxiang', label: '雕塑神像' },
   { id: 'kaiguang', label: '神像开光' },
+  { id: 'chuchong', label: '除白蚁灭鼠' },
 ];
 
 /**
@@ -133,7 +136,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu', 'andui', 'anji', 'caihua'] },
   { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu'] },
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
-  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang'] },
+  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong'] },
   { label: '祭祀丧葬', ids: ['qifu', 'jizao', 'anzang', 'chuling', 'pochou', 'shoumu', 'suxiang', 'kaiguang'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
@@ -147,7 +150,12 @@ export interface Couple {
   /** 女方、男方生肖（地支）。 */
   bride: string;
   groom: string;
+  /** 选填：女方、男方生年干支（立春为界），地支须与生肖一致。填了加看六十女与本命禄贵马空亡等提示（1.10.0，只提醒）。 */
+  brideGz?: string;
+  groomGz?: string;
 }
+/** 缓存键：生肖加生年干支。 */
+export const coupleKey = (c?: Couple | null) => (c ? `${c.bride}${c.groom}${c.brideGz ?? ''}${c.groomGz ?? ''}` : '');
 
 export type Level = '上吉' | '吉' | '忌';
 
@@ -175,6 +183,9 @@ export interface AlmanacLeafData {
   xiu: string;
   star: string;
   pengzu: string;
+  /** 1.10.0：日家紫白九星、用日旺相休囚（《选择求真》，只作资料）。 */
+  zibai?: string;
+  wangxiang?: string;
   yi: string[];
   ji: string[];
 }
@@ -211,7 +222,19 @@ export interface AlmanacBasisRow {
 
 export type AlmanacRequest =
   | { kind: 'event'; month: string; event: EventId; couple?: Couple }
-  | { kind: 'basis'; date: string; event?: EventId; couple?: Couple };
+  | { kind: 'basis'; date: string; event?: EventId; couple?: Couple }
+  | { kind: 'shan'; shan: string; jian?: string; months: string[] };
+
+/** 坐山资料（会员，1.10.0，ZHENGLI R35）：两部通书坐山表照录，不参与逐日判定。 */
+export interface AlmanacShanAnswer {
+  shan: string;
+  /** 四维山所用兼向表名（如「兼丑未」），其余为空。 */
+  jian: string;
+  yongji: { title: string; pages: string; text: string[]; notes: string[]; ke: string[]; years: Record<string, { grade: string | null; sha: string[] }>; shuzao: Record<string, string>; anzang: Record<string, string> };
+  kezhe: { pages: string; basic: string[]; shanyun: string[]; longyun: string[]; zhengti: string[]; liuqi: string[]; tiandi: string[]; sha: Record<string, string>; notes: unknown[]; years: Record<string, string[]> };
+  /** 范围内每天：年干支、节气月序、是否列入《永吉》本月竖造／安葬吉日。 */
+  days: Record<string, { yearGz: string; monthNo: number; shuzao: boolean; anzang: boolean }>;
+}
 
 export interface AlmanacEventAnswer {
   /** 规则集与版本（yuxiaji-compat@1.0.0）。 */

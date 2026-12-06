@@ -1,6 +1,6 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.9.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 1. 现行规则集（yuxiaji-compat@1.10.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
  * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
  *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
  *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
@@ -11,12 +11,14 @@
  * 7. 1.6.0：《入山伐木吉日》「王午」认作「壬午」：1.6.0 基线相对 1.5.0，只有伐木的壬午日变化。
  * 8. 1.7.0：天贼改用通书排法：相对 1.6.0，只有动土、上梁、安葬、分家、伐木在新旧天贼日上变化。
  * 10. 1.9.0：只新增 41 个入口（R-YXJ-C41-001），原有入口与婚嫁逐日结论与 1.8.0 相同。
+ * 11. 1.10.0（R-YXJ-1A0-001）：新增「除白蚁灭鼠」；造船加忌火星、天贼、伏断、正四废，变化只在造船且都由这四条解释；其余入口与婚嫁不变（新加的都是提醒）。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
  *    （第 2、3 项只比对两边都有的事项，以 1.7.0 基线为终点；1.8.0 的变化由第 9 项解释。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.9.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.10.0.json';
+import v190 from './fixtures/baseline-yuxiaji-compat-1.9.0.json';
 import v180 from './fixtures/baseline-yuxiaji-compat-1.8.0.json';
 import v170 from './fixtures/baseline-yuxiaji-compat-1.7.0.json';
 import v160 from './fixtures/baseline-yuxiaji-compat-1.6.0.json';
@@ -264,8 +266,33 @@ describe('1.8.0：相对 1.7.0 的变化全部由 ZHENGLI R18、R20、R22、R26 
 
 describe('1.9.0：只新增入口，原有入口与婚嫁逐日结论与 1.8.0 相同', () => {
   it('原有入口', () => {
-    for (const id of Object.keys(v180.events)) expect((base.events as Record<string, unknown>)[id], id).toEqual((v180.events as Record<string, unknown>)[id]);
+    for (const id of Object.keys(v180.events)) expect((v190.events as Record<string, unknown>)[id], id).toEqual((v180.events as Record<string, unknown>)[id]);
   });
-  it('婚嫁三对生肖', () => expect(base.jiaqu).toEqual(v180.jiaqu));
-  it('新增 41 个入口都在基线里', () => expect(Object.keys(base.events).length - Object.keys(v180.events).length).toBe(41));
+  it('婚嫁三对生肖', () => expect(v190.jiaqu).toEqual(v180.jiaqu));
+  it('新增 41 个入口都在基线里', () => expect(Object.keys(v190.events).length - Object.keys(v180.events).length).toBe(41));
+});
+
+describe('1.10.0：新增除白蚁灭鼠；造船变化都由火星、天贼、伏断、正四废解释；其余不变', () => {
+  const ev = base.events as Record<string, Record<string, string>>;
+  const old = v190.events as Record<string, Record<string, string>>;
+  it('除造船外原有入口不变', () => {
+    for (const id of Object.keys(old)) if (id !== 'zaochuan') expect(ev[id], id).toEqual(old[id]);
+  });
+  it('造船：每个变化都是可用变忌，且由新加四条解释', () => {
+    let n = 0;
+    for (const mo of Object.keys(old.zaochuan))
+      [...old.zaochuan[mo]].forEach((was, i) => {
+        const now = ev.zaochuan[mo][i];
+        if (now === was) return;
+        n++;
+        const date = `${mo}-${String(i + 1).padStart(2, '0')}`;
+        expect(now, date).toBe('X');
+        expect(judge('zaochuan', date).ji.some((x) => /^(火星日|天贼日|伏断日|正四废日)/.test(x)), date).toBe(true);
+      });
+    expect(n).toBeGreaterThan(0);
+  });
+  it('婚嫁三对生肖不变；新增 1 个入口', () => {
+    expect(base.jiaqu).toEqual(v190.jiaqu);
+    expect(Object.keys(ev).length - Object.keys(old).length).toBe(1);
+  });
 });

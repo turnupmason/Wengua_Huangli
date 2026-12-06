@@ -3,19 +3,22 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { RULESET, RULESET_TAG, ZODIAC, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
-import { KE_TYPES, coupleText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
+import { RULESET, RULESET_TAG, ZODIAC, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
+import { KE_TYPES, SHAN_24, SHAN_JIAN, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
-import { fetchEvent } from '../services/api';
+import { fetchEvent, fetchShan } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, levelText } from './common';
 
 type Judged = AlmanacJudgedData;
 
 /** 一项用事在整个日期范围内每一天的判语（会员）。 */
+/** 每个生肖对应的五个生年干支（地支同、天干隔二）。 */
+const GZ_OF: Record<string, string[]> = Object.fromEntries(ZODIAC.map((z, i) => [z.zhi, [0, 1, 2, 3, 4].map((k) => '甲乙丙丁戊己庚辛壬癸'[(i % 2) + 2 * k] + z.zhi)]));
+
 function useRange(event: EventId | null, months: string[], couple: Couple | null, enabled: boolean) {
-  const key = enabled && event && (event !== 'jiaqu' || couple) ? `${event}:${months.join(',')}:${couple ? couple.bride + couple.groom : ''}` : null;
+  const key = enabled && event && (event !== 'jiaqu' || couple) ? `${event}:${months.join(',')}:${coupleKey(couple)}` : null;
   const [state, setState] = useState<{ key: string | null; days: Judged[] | null; error: boolean }>({ key: null, days: null, error: false });
   useEffect(() => {
     if (!key) return;
@@ -29,6 +32,21 @@ function useRange(event: EventId | null, months: string[], couple: Couple | null
     };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return state.key === key ? state : { key, days: null, error: false };
+}
+
+/** 坐山资料（会员）。 */
+function useShan(shan: string, jian: string, months: string[], enabled: boolean) {
+  const key = enabled && shan && (!SHAN_JIAN[shan] || jian) ? `${shan}:${jian}:${months.join(',')}` : null;
+  const [state, setState] = useState<{ key: string | null; data: AlmanacShanAnswer | null; error: boolean }>({ key: null, data: null, error: false });
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    fetchShan(shan, jian, months).then((data) => live && setState({ key, data, error: false }), () => live && setState({ key, data: null, error: true }));
+    return () => {
+      live = false;
+    };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return state.key === key ? state : { key, data: null, error: false };
 }
 
 export function ProView({ entitlement, onRetryEntitlement }: { entitlement: EntitlementState; onRetryEntitlement: () => void }) {
@@ -58,6 +76,7 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
       <div className="pro-start">
         <button type="button" onClick={() => start('marriage')}>新建婚嫁日课<small>纳采 · 安床 · 嫁娶</small></button>
         <button type="button" onClick={() => start('ruzhai')}>新建入宅日课<small>入宅 · 安床</small></button>
+        <button type="button" onClick={() => start('zaozang')}>新建造葬日课<small>竖造 · 安葬 · 坐山资料</small></button>
       </div>
       {list.length > 0 && (
         <section className="pro-list">
@@ -90,6 +109,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
   // 每项用事的范围判语（hooks 次序固定：按类型的全部项目各调一次）。
   const couple: Couple | null = c.couple?.bride && c.couple?.groom ? c.couple : null;
   const ranges = type.items.map((it) => ({ it, r: useRange(it.ruleEvent, months, couple, member && c.items.includes(it.id)) })); // eslint-disable-line react-hooks/rules-of-hooks
+  const shanState = useShan(c.shan?.shan ?? '', c.shan?.jian ?? '', months, member && needs.has('shan'));
   const judgedOf = (itemId: string, date: string) => ranges.find((x) => x.it.id === itemId)?.r.days?.find((d) => d.date === date) ?? null;
   const problems = finalizeProblems(c);
   const allLoaded = ranges.every(({ it, r }) => !c.items.includes(it.id) || !it.ruleEvent || !!r.days);
@@ -120,22 +140,53 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />打印客户称呼</label>
           {needs.has('couple') && (
             <>
-              <label>
-                <span>女方生肖</span>
-                <select value={c.couple?.bride ?? ''} onChange={(e) => set({ couple: { bride: e.target.value, groom: c.couple?.groom ?? '' } })}>
-                  <option value="">请选择</option>
-                  {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
-                </select>
-              </label>
-              <label>
-                <span>男方生肖</span>
-                <select value={c.couple?.groom ?? ''} onChange={(e) => set({ couple: { bride: c.couple?.bride ?? '', groom: e.target.value } })}>
-                  <option value="">请选择</option>
-                  {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
-                </select>
-              </label>
+              {(['bride', 'groom'] as const).map((k) => {
+                const who = k === 'bride' ? '女方' : '男方';
+                const z = c.couple?.[k] ?? '';
+                const gzKey = k === 'bride' ? 'brideGz' : 'groomGz';
+                const cp = c.couple ?? { bride: '', groom: '' };
+                return (
+                  <div key={k} className="pro-pair">
+                    <label>
+                      <span>{who}生肖</span>
+                      <select value={z} onChange={(e) => set({ couple: { ...cp, [k]: e.target.value, [gzKey]: '' } })}>
+                        <option value="">请选择</option>
+                        {ZODIAC.map((x) => <option key={x.zhi} value={x.zhi}>属{x.animal}</option>)}
+                      </select>
+                    </label>
+                    <label>
+                      <span>{who}生年（选填）</span>
+                      <select value={c.couple?.[gzKey] ?? ''} disabled={!z} onChange={(e) => set({ couple: { ...cp, [gzKey]: e.target.value } })}>
+                        <option value="">不填</option>
+                        {z && GZ_OF[z].map((gz) => <option key={gz} value={gz}>{gz}年</option>)}
+                      </select>
+                    </label>
+                  </div>
+                );
+              })}
               <label className="pro-check"><input type="checkbox" checked={c.print.couple} onChange={(e) => set({ print: { ...c.print, couple: e.target.checked } })} />打印双方生肖</label>
-              <p className="pro-why">生肖只用于「嫁娶」一项（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床不用。</p>
+              <p className="pro-why">生肖只用于「嫁娶」一项（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床不用。生年干支（立春为界）选填：填了加看《剋择讲义》六十女逐日判语、本命羊刃与禄贵马空亡等提示，只提醒、不改吉凶。</p>
+            </>
+          )}
+          {needs.has('shan') && (
+            <>
+              <label>
+                <span>坐山</span>
+                <select value={c.shan?.shan ?? ''} onChange={(e) => set({ shan: { shan: e.target.value, jian: '' } })}>
+                  <option value="">请选择</option>
+                  {SHAN_24.map((x) => <option key={x} value={x}>{x}山</option>)}
+                </select>
+              </label>
+              {c.shan?.shan && SHAN_JIAN[c.shan.shan] && (
+                <label>
+                  <span>兼向</span>
+                  <select value={c.shan.jian} onChange={(e) => set({ shan: { shan: c.shan!.shan, jian: e.target.value } })}>
+                    <option value="">请选择</option>
+                    {SHAN_JIAN[c.shan.shan].map((x) => <option key={x} value={x}>{x}</option>)}
+                  </select>
+                </label>
+              )}
+              <p className="pro-why">坐山只用于照录两部通书的坐山表（《永吉通书》卷八、《剋择讲义》二十四山总局），供师傅对照；候选日的吉凶仍按《玉匣记》，不论坐山。</p>
             </>
           )}
           <label>
@@ -169,9 +220,11 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
         </section>
       )}
 
+      {needs.has('shan') && member && <ShanPanel state={shanState} />}
+
       {type.items.filter((it) => c.items.includes(it.id)).map((it, i) => {
         const r = ranges.find((x) => x.it.id === it.id)!.r;
-        return <ItemPanel key={it.id} n={i + 2} it={it} c={c} days={r.days} error={r.error} member={member} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((x) => x.it.id !== it.id && c.items.includes(x.it.id) && x.it.ruleEvent).map((x) => ({ it: x.it, days: x.r.days }))} />;
+        return <ItemPanel key={it.id} n={i + 2} it={it} c={c} days={r.days} error={r.error} member={member} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((x) => x.it.id !== it.id && c.items.includes(x.it.id) && x.it.ruleEvent).map((x) => ({ it: x.it, days: x.r.days }))} shanDays={it.needs.includes('shan') ? shanState.data : null} />;
       })}
 
       <section className="pro-card">
@@ -204,7 +257,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
   );
 }
 
-function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others }: { n: number; it: KeItemDef; c: Commission; days: Judged[] | null; error: boolean; member: boolean; choice: { date?: string; hour?: string; note?: string }; onChoice: (p: { date?: string; hour?: string; note?: string }) => void; others: { it: KeItemDef; days: Judged[] | null }[] }) {
+function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; days: Judged[] | null; error: boolean; member: boolean; choice: { date?: string; hour?: string; note?: string }; onChoice: (p: { date?: string; hour?: string; note?: string }) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = ['', '', '二', '三', '四', '五'][n] ?? String(n);
   const [cmp, setCmp] = useState<string[]>([]);
   const good = (days ?? []).filter((d) => d.level !== '忌');
@@ -239,6 +292,11 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others }: 
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
                     <small>{d.reasons.join('；')}</small>
                     {d.cautions.length > 0 && <small className="c">留意：{d.cautions.join('；')}</small>}
+                    {shanDays?.days[d.date] && (
+                      <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
+                        《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
+                      </small>
+                    )}
                   </span>
                   <em className={`seal ${d.level === '上吉' ? 'is-top' : ''}`}>{d.level}</em>
                   <span className="pro-acts">
@@ -318,6 +376,7 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
             委托 {c.id} · 第 {v.version} 版定稿 · {new Date(v.at).toLocaleDateString('zh-CN')}
             {v.print.client && v.client ? ` · 致 ${v.client}` : ''}
             {v.print.couple && v.couple ? ` · ${coupleText(v.couple)}` : ''}
+            {v.shan ? ` · ${shanText(v.shan)}` : ''}
           </p>
         </header>
         <table className="ps-table">
@@ -379,5 +438,61 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
 
       </article>
     </div>
+  );
+}
+
+/** 坐山资料：两部通书照录，并列显示，不判吉凶（ZHENGLI R35）。 */
+function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: boolean; key: string | null } }) {
+  const d = state.data;
+  if (!state.key) return <section className="pro-card"><h3>坐山资料</h3><p className="alm-state">先选坐山（四维山并选兼向）。</p></section>;
+  if (!d) return <section className="pro-card"><h3>坐山资料</h3><p className="alm-wait">{state.error ? '坐山资料暂时连不上，稍后再试' : '正在调坐山资料…'}</p></section>;
+  const y = d.yongji;
+  const k = d.kezhe;
+  const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  return (
+    <section className="pro-card pro-shanpanel">
+      <h3>坐山资料 · {shanText(d)}</h3>
+      <p className="pro-why">两部通书照录（AI 看图录入，未经人工校对），只供对照，不改候选日吉凶。两书口径不同处并列，由师傅取舍。</p>
+      <div className="pro-scroll">
+        <table className="pro-shantable">
+          <thead><tr><th>年</th><th>《永吉通书》卷八</th><th>《剋择讲义》六十年吉凶神</th></tr></thead>
+          <tbody>
+            {Object.keys(y.years).map((gz) => (
+              <tr key={gz}>
+                <td>{gz}年</td>
+                <td>{y.years[gz].grade ?? '（未标）'}{y.years[gz].sha.length ? `：${y.years[gz].sha.join(' ')}` : ''}</td>
+                <td>{k.years[gz]?.join(' ') ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <table className="pro-shantable">
+          <thead><tr><th>节气月</th><th>竖造吉日（《永吉》）</th><th>安葬吉日（《永吉》）</th></tr></thead>
+          <tbody>
+            {Object.keys(y.shuzao).map((m) => (
+              <tr key={m}><td>{MON[Number(m)]}月</td><td>{y.shuzao[m]}</td><td>{y.anzang[m] ?? '（原书缺）'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>《永吉通书》{y.title}：山论与避忌（{y.pages}）</summary>
+        {y.text.map((t) => <p key={t}>{t}</p>)}
+        {y.notes.map((t) => <p key={t} className="c">注：{t}</p>)}
+      </details>
+      <details>
+        <summary>《永吉通书》造命名课</summary>
+        {y.ke.map((t) => <p key={t}>{t}</p>)}
+      </details>
+      <details>
+        <summary>《剋择讲义》{d.shan}山总局（{k.pages}）</summary>
+        <p>{k.basic.join('；')}</p>
+        <p>山运：{k.shanyun.join('；')}</p>
+        <p>龙运：{k.longyun.join('；')}</p>
+        <p>{k.zhengti.join('；')}；{k.liuqi.join('；')}</p>
+        <p>{k.tiandi.join('；')}</p>
+        <ul>{Object.entries(k.sha).map(([n, v]) => <li key={n}><b>{n}</b> {v}</li>)}</ul>
+      </details>
+    </section>
   );
 }

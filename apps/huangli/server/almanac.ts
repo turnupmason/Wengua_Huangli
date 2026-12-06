@@ -15,6 +15,7 @@
 import { EVENT_LIST, RULESET_TAG, ZODIAC, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId } from '../src/domain/almanacShared';
 import { dayFacts, goodDays, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
+import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 
 export interface Answer {
   status: number;
@@ -27,6 +28,7 @@ const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH = /^(\d{4})-(\d{2})$/;
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
+const GZ60 = new Set(Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + '子丑寅卯辰巳午未申酉戌亥'[i % 12]));
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 只收 1900–2100 年之间真实存在的日子。 */
@@ -81,6 +83,8 @@ export function leafOf(date: string): AlmanacLeafData {
     xiu: t.xiu?.name ?? '',
     star: t.jiuxing.star,
     pengzu: t.pengzu.gan,
+    zibai: t.zibai,
+    wangxiang: t.wangxiang,
     yi,
     ji,
   };
@@ -158,7 +162,15 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 function coupleOf(v: unknown): Couple | undefined | null {
   if (v === undefined || v === null) return undefined;
   if (!isObject(v) || typeof v.bride !== 'string' || typeof v.groom !== 'string' || !ZHI.has(v.bride) || !ZHI.has(v.groom)) return null;
-  return { bride: v.bride, groom: v.groom };
+  const c: Couple = { bride: v.bride, groom: v.groom };
+  // 生年干支选填（1.10.0）：须是六十甲子之一，且地支与生肖一致。
+  for (const [k, z] of [['brideGz', v.bride], ['groomGz', v.groom]] as const) {
+    const gz = v[k];
+    if (gz === undefined || gz === '') continue;
+    if (typeof gz !== 'string' || !GZ60.has(gz) || gz[1] !== z) return null;
+    c[k] = gz;
+  }
+  return c;
 }
 
 /** 免费部分：GET /api/almanac/day 与 /api/almanac/month。 */
@@ -189,6 +201,12 @@ export function answerMember(body: unknown): Answer {
   if (body.kind === 'basis') {
     if (!validDay(body.date)) return { status: 400, body: { error: 'bad-request' } };
     return { status: 200, body: basisOf(body.date, event as EventId | undefined, couple) };
+  }
+  if (body.kind === 'shan') {
+    const { shan, jian = '', months } = body;
+    if (typeof shan !== 'string' || !SHAN_24.includes(shan) || typeof jian !== 'string' || (jian && !SHAN_JIAN[shan].includes(jian))) return { status: 400, body: { error: 'bad-request' } };
+    if (!Array.isArray(months) || months.length < 1 || months.length > 3 || !months.every(validMonth)) return { status: 400, body: { error: 'bad-request' } };
+    return { status: 200, body: { ruleset: RULESET_TAG, ...shanAnswer(shan, jian, months as string[]) } };
   }
   return { status: 400, body: { error: 'bad-request' } };
 }
