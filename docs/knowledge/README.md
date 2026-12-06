@@ -28,7 +28,7 @@
 
 ## 2026-12-06 合并新增（逐页／逐段整理完）
 - 六壬：[liuren/B045-六壬大全.md](liuren/B045-六壬大全.md)（逐段 10 份、歌赋、课经集、毕法赋）
-- 择日：[zeri/B007-协纪辨方书.md](zeri/B007-协纪辨方书.md)（上册）、[zeri/B079-臞仙肘后神枢.md](zeri/B079-臞仙肘后神枢.md)、[zeri/B084-择吉通书.md](zeri/B084-择吉通书.md)、[zeri/B081-中华择吉.md](zeri/B081-中华择吉.md)、[zeri/B083-择吉术.md](zeri/B083-择吉术.md)
+- 择日：[zeri/B007-协纪辨方书.md](zeri/B007-协纪辨方书.md)（上册）、[zeri/B079-臞仙肘后神枢.md](zeri/B079-臞仙肘后神枢.md)、[zeri/B084-择吉通书.md](zeri/B084-择吉通书.md)、[zeri/B081-中华择吉.md](zeri/B081-中华择吉.md)、[zeri/B083-择吉术.md](zeri/B083-择吉术.md)、[zeri/B085-选择.md](zeri/B085-选择.md)、[zeri/B012-永宁通书-天集.md](zeri/B012-永宁通书-天集.md)
 - 八字：[bazi/B080-八字合婚.md](bazi/B080-八字合婚.md)；相术：[xiangshu/B082-玉管照神局.md](xiangshu/B082-玉管照神局.md)
 - 天文历算：[tianwen/B010-大统历志.md](tianwen/B010-大统历志.md)、[tianwen/B029-周髀算经.md](tianwen/B029-周髀算经.md)、[tianwen/B031-开元占经.md](tianwen/B031-开元占经.md)、[tianwen/B026-淮南子天文训.md](tianwen/B026-淮南子天文训.md)
 - 风水：[fengshui/B049-地理辨正疏.md](fengshui/B049-地理辨正疏.md)（实为《地理正宗》上册）；日本：[riben/B072-簠簋内传.md](riben/B072-簠簋内传.md)；民俗：[minsu/B086-解梦大全.md](minsu/B086-解梦大全.md)

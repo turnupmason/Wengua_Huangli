@@ -248,4 +248,4 @@
 
 ## 十、并行研读会话的规则候选（2026-12-06，待创始人逐条决定）
 
-各书候选逐条写在 [candidates/](candidates/) 目录：[B007 协纪](candidates/B007.md)、[B010](candidates/B010.md)、[B029](candidates/B029.md)、[B031](candidates/B031.md)、[B049](candidates/B049.md)、[B079/B026/B072](candidates/B079-B026-B072.md)、[B080](candidates/B080.md)、[B081](candidates/B081.md)、[B082](candidates/B082.md)、[B083](candidates/B083.md)、[B084](candidates/B084.md)、[B086](candidates/B086.md)。全部只记录，未改规则与代码。其余分支合并后续补。
+各书候选逐条写在 [candidates/](candidates/) 目录：[B007 协纪](candidates/B007.md)、[B010](candidates/B010.md)、[B029](candidates/B029.md)、[B031](candidates/B031.md)、[B049](candidates/B049.md)、[B079/B026/B072](candidates/B079-B026-B072.md)、[B080](candidates/B080.md)、[B081](candidates/B081.md)、[B082](candidates/B082.md)、[B083](candidates/B083.md)、[B084](candidates/B084.md)、[B086](candidates/B086.md)、[B085](candidates/B085.md)、[B012](candidates/B012.md)。全部只记录，未改规则与代码。其余分支合并后续补。
