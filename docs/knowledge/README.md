@@ -34,3 +34,4 @@
 - 天文历算：[tianwen/B010-大统历志.md](tianwen/B010-大统历志.md)、[tianwen/B029-周髀算经.md](tianwen/B029-周髀算经.md)、[tianwen/B031-开元占经.md](tianwen/B031-开元占经.md)、[tianwen/B026-淮南子天文训.md](tianwen/B026-淮南子天文训.md)
 - 风水：[fengshui/B049-地理辨正疏.md](fengshui/B049-地理辨正疏.md)（实为《地理正宗》上册）；日本：[riben/B072-簠簋内传.md](riben/B072-簠簋内传.md)；民俗：[minsu/B086-解梦大全.md](minsu/B086-解梦大全.md)
 - 逐本等级见 [../sources/AUDIT.md](../sources/AUDIT.md) 第四节。
+- 七政：[tianwen/B033-七政推步.md](tianwen/B033-七政推步.md)
