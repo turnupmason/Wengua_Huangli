@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.0.0',
+  version: '1.1.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -24,9 +24,9 @@ export const RULESET_TAG = `${RULESET.id}@${RULESET.version}`;
 export const TIME_BASIS = {
   civilDate: '日期按你设备所在时区的当地民用日期（公历）。',
   lunar: '农历月日、节气交节时刻与节日按 lunar-javascript 1.7.7 的北京时间（UTC+8）口径。',
-  monthBuild: '凡按月论的（建除、天德月德、九星、行嫁利月、应试逐月）按节气月建（寅为正月），以节气交节为界。',
+  monthBuild: '凡按月论的（建除、天德月德、九星、行嫁利月、应试逐月）按节气月建（寅为正月）；交节当天即算新月，立春当天即算新年。',
   lunarDayRules: '杨公忌、月忌、长短星、四不祥按农历日。',
-  supported: '支持 1901–2099 年；与香港天文台对照表的逐日比对尚未做（见 docs/HANDOFF.md）。',
+  supported: '支持 1901–2099 年。已与香港天文台 1901–2100 对照表逐日比对：73 049 天中 42 天有差异，原因均已查明（2057 年九月整月差一日、1912–1928 年五个节气差一日等），见 docs/calendar/HKO_COMPARISON.md。',
 } as const;
 
 export type EventId = 'chuxing' | 'kaiye' | 'qiyue' | 'banjia' | 'maifang' | 'dongtu' | 'shangren' | 'ruxue' | 'kaoshi' | 'shoucai' | 'anchuang' | 'caiyi' | 'qifu' | 'jiaqu';

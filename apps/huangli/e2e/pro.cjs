@@ -50,11 +50,11 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await page.screenshot({ path: `${out}/pro-mobile.png`, fullPage: false });
   await page.click('.pro-final');
   await page.waitForSelector('.pro-versions li');
-  assert((await page.textContent('.pro-versions')).includes('yuxiaji-compat@1.0.0'), '定稿第 1 版，记下规则集版本');
+  assert(/yuxiaji-compat@\d+\.\d+\.\d+/.test(await page.textContent('.pro-versions')), '定稿第 1 版，记下规则集版本');
   await page.click('text=客户日课表');
   await page.waitForSelector('.print-sheet');
   const sheet = await page.textContent('.print-sheet');
-  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', '2027年3月20日', '巳时（9–11 点）（师傅自填）', '师傅自定', 'yuxiaji-compat@1.0.0']) assert(sheet.includes(s), `日课表含「${s}」`);
+  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', '2027年3月20日', '巳时（9–11 点）（师傅自填）', '师傅自定', 'yuxiaji-compat@']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('属鼠'), '未勾选打印生肖时，日课表不印生肖');
   await page.screenshot({ path: `${out}/pro-print-preview.png`, fullPage: true });
   await page.emulateMedia({ media: 'print' });

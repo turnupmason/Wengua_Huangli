@@ -1,11 +1,12 @@
 /**
  * 生成迁移基线（只在需要重做基线时手动跑：MAKE_BASELINE=1 npx vitest run tests/make-baseline.test.ts）。
- * 基线来源：server/yuxiaji.ts 与 server/almanac.ts 与 Wengua_Meihua@1549c7c 逐字相同时生成。
+ * 输出 tests/fixtures/baseline-<规则集>-<版本>.json；旧版本的基线文件保留不删，供复现。
+ * baseline-meihua-1549c7c.json 是 1.0.0（与原问卦 App 逐字相同时）的基线。
  * 每个用事每个月一串字母：S=上吉，Y=吉，X=忌（按日排列）。
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { EVENT_LIST } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET } from '../src/domain/almanacShared';
 import { eventMonth, leafOf, monthCells } from '../server/almanac';
 
 const months: string[] = [];
@@ -29,7 +30,7 @@ it.skipIf(!process.env.MAKE_BASELINE)('writes the baseline', () => {
   const cells = monthCells('2026-12');
   const banjia = eventMonth('2026-12', 'banjia').days.filter((d) => d.level !== '忌');
   writeFileSync(
-    resolve(process.cwd(), 'tests/fixtures/baseline-meihua-1549c7c.json'),
-    JSON.stringify({ source: 'turnupmason/Wengua_Meihua@1549c7c13343c647136972716e0af8f31c414525 apps/mobile/server/{yuxiaji,almanac}.ts', ruleset: 'yuxiaji-compat@1.0.0', months: [months[0], months.at(-1)], events, jiaqu, leaves, cells, banjia2026_12: banjia }, null, 1),
+    resolve(process.cwd(), `tests/fixtures/baseline-${RULESET.id}-${RULESET.version}.json`),
+    JSON.stringify({ source: `Wengua_Huangli apps/huangli/server/{yuxiaji,almanac}.ts, ${RULESET.id}@${RULESET.version}`, ruleset: `${RULESET.id}@${RULESET.version}`, months: [months[0], months.at(-1)], events, jiaqu, leaves, cells, banjia2026_12: banjia }, null, 1),
   );
 });

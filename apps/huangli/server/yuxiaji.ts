@@ -1,5 +1,10 @@
 /**
- * 迁自 Wengua_Meihua@1549c7c apps/mobile/server/yuxiaji.ts（逐字未改；规则集 yuxiaji-compat@1.0.0）。改任何规则须升版本，见 docs/rules/RULE_PROCESS.md。
+ * 迁自 Wengua_Meihua@1549c7c apps/mobile/server/yuxiaji.ts。改任何规则须升版本，见 docs/rules/RULE_PROCESS.md。
+ * yuxiaji-compat@1.1.0（2026-12-06，创始人定，docs/rules/CHANGES.md）：
+ *   ①《入宅移居吉日》原文末字「壬成」认作「壬戌」（ganzhiList 加「壬成→壬戌」）；
+ *   ② 交节当天按新月建：月建、月干支取 lunar-javascript 按日的 getMonthZhi/getMonthInGanZhi（交节日即属新月），
+ *      年干支取按立春日的 getYearGanByLiChun/ZhiByLiChun（立春当天即属新年）。此前（1.0.0）用按时刻的 *Exact，
+ *      交节当天 00:00 尚未交节，整天算上一个月——而建除（getZhiXing）本来就按日取新月，两者在交节日不一致。
  * 玉匣记择日（2026-12-03，用户定：加入玉匣记，让人每天都用；婚嫁择日要放；符咒、医药、缠足纳婢等不收）。
  *
  * 原文：许真君《玉匣记》，维基文库 https://zh.wikisource.org/zh-hans/玉匣記 （用户提供全文）。
@@ -7,7 +12,7 @@
  * 本文件只收择日所需的篇目：每条规则旁附原文（照录，含原本笔误；干支表在解析时校正「已→己、末→未、戍→戌」
  * 并丢弃不成立的干支）。日历事实（日干支、节气月建、农历日、建除、二十八宿、节气）取自 lunar-javascript。
  *
- * 月份：凡按月论的（建除、天德月德、九星、应试逐月、行嫁大利月）一律按节气月（月建：寅为正月）；
+ * 月份：凡按月论的（建除、天德月德、九星、应试逐月、行嫁大利月）一律按节气月（月建：寅为正月），交节当天即属新月；
  * 杨公忌、月忌、长短星、四不祥按农历日。
  */
 import { Solar } from 'lunar-javascript';
@@ -24,7 +29,7 @@ const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '�
 
 /** 原文干支串 → 成立的六十甲子（校正常见笔误，丢弃不成立的）。 */
 function ganzhiList(text: string): Set<string> {
-  const fixed = text.replace(/已(?=[子丑寅卯辰巳午未申酉戌亥])/g, '己').replace(/末/g, '未').replace(/戍/g, '戌');
+  const fixed = text.replace(/已(?=[子丑寅卯辰巳午未申酉戌亥])/g, '己').replace(/末/g, '未').replace(/戍/g, '戌').replace(/壬成/g, '壬戌');
   const out = new Set<string>();
   for (const m of fixed.matchAll(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)) if (JIAZI.includes(m[0])) out.add(m[0]);
   return out;
@@ -72,7 +77,8 @@ export function dayFacts(date: string): DayFacts {
   const solar = Solar.fromYmd(y, m, d);
   const l = solar.getLunar();
   const ganzhi = l.getDayInGanZhi();
-  const monthZhi = l.getMonthZhiExact();
+  // 交节当天按新月建（1.1.0）。
+  const monthZhi = l.getMonthZhi();
   const next = solar.next(1).getLunar().getJieQi();
   const siLiJue = ['春分', '秋分', '夏至', '冬至'].includes(next) ? `四离日（明日${next}）` : ['立春', '立夏', '立秋', '立冬'].includes(next) ? `四绝日（明日${next}）` : null;
   return {
@@ -82,8 +88,8 @@ export function dayFacts(date: string): DayFacts {
     zhi: ganzhi[1],
     monthZhi,
     monthNo: ((ZHI.indexOf(monthZhi) - 2 + 12) % 12) + 1,
-    yearGan: l.getYearGanExact(),
-    yearZhi: l.getYearZhiExact(),
+    yearGan: l.getYearGanByLiChun(),
+    yearZhi: l.getYearZhiByLiChun(),
     lunarMonth: l.getMonth(),
     lunarDay: l.getDay(),
     lunarLabel: `${l.getMonth() < 0 ? '闰' : ''}${l.getMonthInChinese()}月${l.getDayInChinese()}`,
@@ -94,7 +100,7 @@ export function dayFacts(date: string): DayFacts {
     jieqi: l.getJieQi(),
     festival: [...l.getFestivals(), ...solar.getFestivals().filter((x: string) => x === '元旦节').map(() => '元旦')][0] ?? '',
     yearGanzhi: l.getYearInGanZhiByLiChun(),
-    monthGanzhi: l.getMonthInGanZhiExact(),
+    monthGanzhi: l.getMonthInGanZhi(),
     yearAnimal: l.getYearShengXiaoByLiChun(),
     chong: l.getDayChongShengXiao(),
     chongGanzhi: l.getDayChongDesc().replace(/[()（）]/g, '').slice(0, 2),

@@ -7,7 +7,7 @@
 
 | 能力 | 旧仓库路径（@1549c7c） | 新位置 | 运行依赖 | 兼容路径 | 验收方式 | 状态 |
 |---|---|---|---|---|---|---|
-| 择日规则与日历事实（玉匣记口径，14 件事） | `apps/mobile/server/yuxiaji.ts` | `apps/huangli/server/yuxiaji.ts`（逐字未改，仅加一行来源注释） | lunar-javascript 1.7.7 | 原 App 继续用自己那份；两份基线一致 | `tests/baseline.test.ts`：2025-01…2028-12 每用事每日等级、婚嫁 3 对生肖、撕页、月历与基线 JSON 一致；`tests/yuxiaji.test.ts`（原测试 11 项） | **已迁移并验证** |
+| 择日规则与日历事实（玉匣记口径，14 件事） | `apps/mobile/server/yuxiaji.ts` | `apps/huangli/server/yuxiaji.ts`（迁入时逐字未改＝1.0.0；2026-12-06 升 1.1.0：壬成→壬戌、交节当天按新月） | lunar-javascript 1.7.7 | 原 App 仍为 1.0.0；两边在交节日与壬戌日的结论有意不同（docs/rules/CHANGES.md） | `tests/baseline.test.ts`：1.1.0 与自身基线逐日一致，且相对 1.0.0（原 App）的 122 处变化全部由两条改动解释；`tests/yuxiaji.test.ts`（原测试 11 项） | **已迁移并验证**（规则已按裁决演进） |
 | 黄历 API（撕页、月历免费；选事、依据会员） | `apps/mobile/server/almanac.ts` | `apps/huangli/server/almanac.ts` | 同上；会员查询需 Supabase URL 与 anon key | 接口与原 `/api/almanac` 完全同形；新增字段 `ruleset` 与新接口 `/api/entitlement` | 基线测试 + `tests/worker.test.ts` | **已迁移并验证** |
 | 令牌校验（Supabase ES256） | `apps/mobile/server/reading.ts` 的 `verifiedUser`、`keysOf` | `apps/huangli/server/auth.ts` | Supabase JWKS | 同一账号体系，令牌通用 | 伪造令牌返回 401（`tests/worker.test.ts`）；真令牌**待验证**（需测试账号） | 已迁移待验证 |
 | 会员资格口径（memberships 未过期、comp_members、新账号 3 天） | `apps/mobile/server/almanac.ts` 的 `isMember` | 同文件 | Supabase REST（用调用者令牌） | 与原断语、原黄历同一口径 | 真账号**待验证** | 已迁移待验证 |

@@ -38,10 +38,15 @@ describe('R-YXJ-RUZHAI-001 入宅移居吉日', () => {
     expect(f.siLiJue).toBe('四离日（明日冬至）');
     expect(judge('banjia', '2026-12-21').ji).toContain('四离日（明日冬至）');
   });
-  it('边界例（现行口径，待裁决 D-0006）：交节当天按北京时间 00:00 取月建，大雪当天 2026-12-07 仍算亥月，12-08 起子月', () => {
+  it('边界例（D-0006，1.1.0）：交节当天按新月建，大雪当天 2026-12-07 即算子月', () => {
     expect(dayFacts('2026-12-06').monthZhi).toBe('亥');
     expect(dayFacts('2026-12-07').jieqi).toBe('大雪');
-    expect(dayFacts('2026-12-07').monthZhi).toBe('亥');
-    expect(dayFacts('2026-12-08').monthZhi).toBe('子');
+    expect(dayFacts('2026-12-07').monthZhi).toBe('子');
+  });
+  it('「壬成」认作「壬戌」（1.1.0）：壬戌日在表内；2027-02-12 壬戌可选', () => {
+    const j = judge('banjia', '2027-02-12');
+    expect(j.facts.ganzhi).toBe('壬戌');
+    expect(j.reasons[0]).toBe('壬戌日在《入宅移居吉日》之列');
+    expect(j.level).not.toBe('忌');
   });
 });

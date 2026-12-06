@@ -22,7 +22,7 @@
 ```bash
 cd apps/huangli
 npm install                                   # Node ≥ 20.11（本环境 Node 22.23 / npm 10.9）
-npm test                                      # vitest：50 passed, 1 skipped（基线生成器默认跳过）
+npm test                                      # vitest：71 passed, 1 skipped（基线生成器默认跳过）
 npm run build                                 # tsc --noEmit + vite build → dist/
 HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180   # 开发服务器，含 /api
 # 浏览器打开 http://127.0.0.1:5180/#/today → 点「搬家入宅」→ 底部「看候选」→ 点候选 → 下个月
@@ -43,7 +43,7 @@ node e2e/pro.cjs  http://127.0.0.1:5180 <输出目录>   # 端到端：婚嫁日
 | 选中日一致性、分享、日课模型 | `src/domain/selection.ts`、`src/domain/share.ts`、`src/domain/pro.ts` |
 | 会员状态四态 | `src/services/entitlement.ts`；请求 `src/services/api.ts` |
 | 事项名、规则集版本、时间基准、接口格式 | `src/domain/almanacShared.ts` |
-| 历法计算（lunar-javascript 1.7.7）与择日规则 | `server/yuxiaji.ts`（规则集 `yuxiaji-compat@1.0.0`，迁移后逐字未改） |
+| 历法计算（lunar-javascript 1.7.7）与择日规则 | `server/yuxiaji.ts`（规则集 `yuxiaji-compat@1.1.0`；1.0.0 = 迁移时逐字未改的原 App 口径） |
 | 黄历 API / 会员查询 / 令牌校验 | `server/almanac.ts`、`server/auth.ts` |
 | Worker（未部署） | `worker/index.ts`、`wrangler.jsonc` |
 | 网页产品介绍页（给 wengualabs.com/huangli） | `site/huangli/index.html`、`site/huangli/img/` |
@@ -56,7 +56,8 @@ node e2e/pro.cjs  http://127.0.0.1:5180 <输出目录>   # 端到端：婚嫁日
 
 ## 四、规则集与改规则的流程
 
-- 当前默认规则集：**`yuxiaji-compat@1.0.0`「现有玉匣记口径」**，状态「沿用旧版、底本待核」。出处为现有产品所称的维基文库许真君《玉匣记》，底本、卷页尚未核对。
+- 当前默认规则集：**`yuxiaji-compat@1.1.0`「现有玉匣记口径」**，状态「沿用旧版、底本待核」。出处为维基文库许真君《玉匣记》（修订号 2637999 已入库 `sources/text/`，代码引文已逐条对照，见 docs/rules/YUXIAJI_TEXT_CHECK.md）；纸本底本、卷页尚未核对。
+- 1.1.0 相对 1.0.0（原问卦 App）的两处改动（创始人 2026-12-06 定）：「壬成」认作「壬戌」；交节当天按新月建、立春当天按新年。原 App 仍是 1.0.0，两边在交节日与壬戌日的搬家结论会不同（见 docs/rules/CHANGES.md）。
 - 新增或修改任何规则：照 [docs/rules/RULE_PROCESS.md](docs/rules/RULE_PROCESS.md)——先有底本证据与规则记录（编号、条件、例外、裁决、出处、原文、正反边界例），再改代码并**升规则集版本号**（`RULESET.version`），在 `docs/rules/CHANGES.md` 记录变化样例，最后用 `MAKE_BASELINE=1 npx vitest run tests/make-baseline.test.ts` 重做基线。不要直接改基线断言让测试变绿。
 - 工程测试通过、典籍校勘完成、编辑审定通过，三者分开记录；人工审定栏按实际参与者填写，AI 不冒充人工审定。
 - 旧结果复现：职业日课的每个定稿版本都存规则集版本与当时判语快照，重印按快照，不重新推算（`src/domain/pro.ts` 的 `finalize`、`reprintNote`）。家庭用户的查询结果不存档；要复现旧口径，检出对应 Git 标签/提交运行即可。

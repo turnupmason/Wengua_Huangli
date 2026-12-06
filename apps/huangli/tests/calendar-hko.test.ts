@@ -241,10 +241,11 @@ describe('边界样例（取自 HKO 比对数据；临界时刻用 astronomy-eng
     expect(libOn('2057-10-28')).toMatchObject({ month: 10, day: 1 });
   });
 
-  it('跨午夜的节气：2014-03-06 惊蛰 00:01:56 → 当天交节；月建按 00:00 取（D-0006），当天仍寅月、次日卯月', () => {
+  it('跨午夜的节气：2014-03-06 惊蛰 00:01:56 → 当天交节；交节当天按新月建（D-0006，1.1.0），当天即卯月', () => {
     expect(hkoOn('2014-03-06').jieqi).toBe('惊蛰');
     expect(libOn('2014-03-06').jieqi).toBe('惊蛰');
-    expect(dayFacts('2014-03-06').monthZhi).toBe('寅');
+    expect(dayFacts('2014-03-05').monthZhi).toBe('寅');
+    expect(dayFacts('2014-03-06').monthZhi).toBe('卯');
     expect(dayFacts('2014-03-07').monthZhi).toBe('卯');
   });
 
