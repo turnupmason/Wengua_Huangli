@@ -15,7 +15,8 @@
 |---|---|---|---|
 | 六壬 | [liuren/B044-大六壬指南.md](liuren/B044-大六壬指南.md) | B044 大六壬指南（7 600 字） | 已全文通读整理：起课九宗门、月将、天将临支象名、课体 40 余、类神、断法 |
 | 六壬 | （待写）liuren/B045-六壬大全.md | B045 六壬大全（约 27 万字） | 已读目录与神煞；全书待逐卷整理（贵人起法、旬空、丁马、六亲、各类占断） |
-| 奇门 | （待写）qimen/ | B046 奇门遁甲统宗、B047 御定奇门宝鉴 | 已过目要点（五不遇、八门、格局）；待逐章整理起局算法与格局表 |
+| 奇门 | [qimen/B046-奇门遁甲统宗.md](qimen/B046-奇门遁甲统宗.md)；表 [B046-qimen-tables.json](../sources/data/B046-qimen-tables.json)、[B046-qimen-1080ju.json](../sources/data/B046-qimen-1080ju.json)；脚本 [qimen_pan.py](qimen/qimen_pan.py)、[zhirun_check.js](qimen/zhirun_check.js) | B046 奇门遁甲统宗（约 47 000 字；卷四至九局图交付本缺） | 已全文逐章整理：时家转盘起局七步、超神接气置闰（康熙例用 lunar-javascript 复核全合）、年月日家奇门、四十格、五不遇击刑入墓反伏吟门迫、八门九星逐事宜忌、八将会八门 64 条、兵占、演卦、年命、择日与太岁十二神；18 局 × 60 时推算补全，35 项例题自检全过 |
+| 奇门 | [qimen/B047-御定奇门宝鉴.md](qimen/B047-御定奇门宝鉴.md)；表 [B047-qimen-tables.json](../sources/data/B047-qimen-tables.json) | B047 御定奇门宝鉴（约 36 000 字） | 已全文逐章整理：释义四十四则逐则、钓叟歌注、隐公歌、汉阴居士歌、神机指迷专征三赋、混合百神 81 格；两书异同对照表 26 项 |
 | 择日 | [../sources/data/B050-60nv.json](../sources/data/B050-60nv.json) | B050《剋择讲义》六十女 | 逐女全栏录入（含六神十干、制化、时辰忌）——八字合婚可用 |
 | 坐山／天星 | [../sources/data/B050-24shan.json](../sources/data/B050-24shan.json)、[B078-24shan.json](../sources/data/B078-24shan.json)、[B014-qizheng.txt](../sources/data/B014-qizheng.txt) | B050、B078、B014 | 逐格录入：时宪度、透地、三元卦运、七政主恩用财难、天星化合 |
 | 年景 | [../sources/data/B064-dimujing.json](../sources/data/B064-dimujing.json) | B064 太岁地母经 | 六十年诗、卜全录（繁体），附公历年 |
