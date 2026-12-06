@@ -23,6 +23,7 @@
 |---|---|---|
 | 推算与 API 迁移 | `tests/baseline.test.ts` | 1.0.0 与原 App 逐日一致；现行 1.1.0 相对 1.0.0 的 122 处变化全部由两条改动解释；2026-12 搬家候选 5、8、18 日 |
 | 规则 1.1.0（创始人定） | 同上 + `tests/rule-banjia.test.ts` | 「壬成」认作「壬戌」；交节当天按新月建、立春当天按新年（D-0006） |
+| 规则 1.2.0（创始人确认 ZHENGLI.md R4、R8） | `tests/rule-r4-r8.test.ts` + `tests/baseline.test.ts`（相对 1.1.0 的 43 处变化全部由两条改动解释） | 正月短星二十一；动土加忌土符、天贼、土王用事后；毕宿引文改回原文；`npm test` 80 passed／1 skipped，`npm run build` 通过 |
 | 香港天文台 1901–2100 逐日比对 | `tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` | 73 049 天，42 天差异全部已解释（2057 九月、1912–1928 五个节气、1979 大寒），闰月、年干支、日干支全一致 |
 | 《玉匣记》代码 ↔ 维基文库原文 | `docs/rules/YUXIAJI_TEXT_CHECK.md`；原文入库 `sources/text/` | 干支表逐字一致；3 处判定差异待裁决（见第 5 节） |
 | 闰月农历显示「闰闰」 | `tests/calendar-hko.test.ts` | 已修（不影响判定） |
@@ -75,7 +76,7 @@
 
 ## 8. 第一项可继续执行的任务
 
-请创始人逐条决定 `docs/rules/ZHENGLI.md` 第二节 R1–R10 与第三节新入口优先级（已收 B018、B007、B011）；确认的条目按 RULE_PROCESS 改软件（R4、R8 须升 1.2.0、重做基线）。同时继续收下一本书，照第 4 节盘点并更新 ZHENGLI.md。
+ZHENGLI.md 第二节 R1–R10 已按建议执行（1.2.0）。下一步：第三节 A 级新入口（订婚、上梁、修造、安灶、安门、祭祀、求医、理发、安葬、除灵）逐个按 RULE_PROCESS 写规则记录、实现、测试后开放；同时继续收下一本书，照第 4 节盘点并更新 ZHENGLI.md。
 
 ## 9. 重现步骤
 

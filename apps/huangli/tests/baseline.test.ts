@@ -1,17 +1,27 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.1.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
- * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由 1.1.0 的两条改动解释：
- *    ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；
- *    ② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）。
+ * 1. 现行规则集（yuxiaji-compat@1.2.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
+ *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
+ *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
+ * 3. 与 1.1.0 相比，每一个变化都只能由 1.2.0 的 ③④ 解释。
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.2.0.json';
+import prev from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
 import old from './fixtures/baseline-meihua-1549c7c.json';
 import { EVENT_LIST, RULESET, type EventId } from '../src/domain/almanacShared';
 import { eventMonth, leafOf, monthCells } from '../server/almanac';
-import { dayFacts } from '../server/yuxiaji';
+import { dayFacts, judge } from '../server/yuxiaji';
+
+/** 1.2.0 的两条改动能否解释某日某事的变化。 */
+function explain120(event: string, date: string): string | null {
+  const f = dayFacts(date);
+  if (['qiyue', 'shoucai', 'caiyi'].includes(event) && Math.abs(f.lunarMonth) === 1 && [21, 27].includes(f.lunarDay)) return '正月短星二十七→二十一';
+  if (event === 'dongtu' && judge('dongtu', date).ji.some((x) => /^(土符日|天贼日|土王用事后)/.test(x))) return '动土加忌土符、天贼、土王用事后';
+  return null;
+}
 
 const code = (l: string) => (l === '上吉' ? 'S' : l === '吉' ? 'Y' : 'X');
 const months = Object.keys(base.events.banjia);
@@ -52,7 +62,7 @@ describe('相对 1.0.0（原问卦 App）的变化全部可解释', () => {
     const f = dayFacts(date);
     if (JIE.has(f.jieqi)) return `交节日（${f.jieqi}）按新月建`;
     if (event === 'banjia' && f.ganzhi === '壬戌') return '壬成认作壬戌';
-    return null;
+    return explain120(event, date);
   };
   const collect = (event: string, want: Record<string, string>, was: Record<string, string>) => {
     for (const mo of months) {
@@ -68,7 +78,7 @@ describe('相对 1.0.0（原问卦 App）的变化全部可解释', () => {
   for (const id of Object.keys(base.events)) collect(id, (base.events as Record<string, Record<string, string>>)[id], (old.events as Record<string, Record<string, string>>)[id]);
   for (const pair of Object.keys(base.jiaqu)) collect(`jiaqu:${pair}`, (base.jiaqu as Record<string, Record<string, string>>)[pair], (old.jiaqu as Record<string, Record<string, string>>)[pair]);
 
-  it('每一个变化都由 1.1.0 的两条改动解释', () => {
+  it('每一个变化都由 1.1.0、1.2.0 的改动解释', () => {
     expect(changes.filter((c) => c.why === '未解释')).toEqual([]);
     expect(changes.length).toBeGreaterThan(0);
   });
@@ -82,5 +92,32 @@ describe('相对 1.0.0（原问卦 App）的变化全部可解释', () => {
     expect(f.monthZhi).toBe('子');
     expect(f.jianchu).toBe('平');
     expect(dayFacts('2027-02-04').yearGan + dayFacts('2027-02-04').yearZhi).toBe('丁未'); // 立春当天即新年
+  });
+});
+
+describe('相对 1.1.0 的变化只由 1.2.0 的两条改动解释', () => {
+  type Change = { event: string; date: string; from: string; to: string; why: string };
+  const changes: Change[] = [];
+  const collect = (event: string, want: Record<string, string>, was: Record<string, string>) => {
+    for (const mo of months)
+      for (let i = 0; i < want[mo].length; i++)
+        if (was[mo][i] !== want[mo][i]) {
+          const date = `${mo}-${String(i + 1).padStart(2, '0')}`;
+          changes.push({ event, date, from: was[mo][i], to: want[mo][i], why: explain120(event.split(':')[0], date) ?? '未解释' });
+        }
+  };
+  for (const id of Object.keys(base.events)) collect(id, (base.events as Record<string, Record<string, string>>)[id], (prev.events as Record<string, Record<string, string>>)[id]);
+  for (const pair of Object.keys(base.jiaqu)) collect(`jiaqu:${pair}`, (base.jiaqu as Record<string, Record<string, string>>)[pair], (prev.jiaqu as Record<string, Record<string, string>>)[pair]);
+
+  it('全部可解释，且只涉及签约、收账、裁衣、动土', () => {
+    expect(changes.filter((c) => c.why === '未解释')).toEqual([]);
+    expect(new Set(changes.map((c) => c.event))).toEqual(new Set(['qiyue', 'shoucai', 'caiyi', 'dongtu']));
+  });
+  it('动土只会由可用变忌；正月短星两日互换', () => {
+    for (const c of changes.filter((c) => c.event === 'dongtu')) expect(c.to).toBe('X');
+    expect(changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ event: 'qiyue', date: '2027-02-26', from: 'S', to: 'X' }),
+      expect.objectContaining({ event: 'qiyue', date: '2027-03-04', from: 'X', to: 'Y' }),
+    ]));
   });
 });

@@ -5,6 +5,10 @@
  *   ② 交节当天按新月建：月建、月干支取 lunar-javascript 按日的 getMonthZhi/getMonthInGanZhi（交节日即属新月），
  *      年干支取按立春日的 getYearGanByLiChun/ZhiByLiChun（立春当天即属新年）。此前（1.0.0）用按时刻的 *Exact，
  *      交节当天 00:00 尚未交节，整天算上一个月——而建除（getZhiXing）本来就按日取新月，两者在交节日不一致。
+ * yuxiaji-compat@1.2.0（2026-12-06，创始人定，docs/rules/ZHENGLI.md R4、R8；记录 R-YXJ-CHANGDUAN-001、R-YXJ-DONGTU-002）：
+ *   ③ 正月短星由二十七改为二十一（《协纪辨方书》卷三十五推法与月表、《象吉通书》正月逐日表一致）；
+ *   ④ 动土开基加忌：土符、天贼、土王用事后（推法据《协纪辨方书》卷六、卷十；土府即建日、九土鬼须与建破平收并，原已在忌）。
+ *   另只改展示：毕宿歌引文改回原文「主无光」；杨公忌六月注明两说出处；月德二六十月取甲的依据见注释。
  * 玉匣记择日（2026-12-03，用户定：加入玉匣记，让人每天都用；婚嫁择日要放；符咒、医药、缠足纳婢等不收）。
  *
  * 原文：许真君《玉匣记》，维基文库 https://zh.wikisource.org/zh-hans/玉匣記 （用户提供全文）。
@@ -15,7 +19,7 @@
  * 月份：凡按月论的（建除、天德月德、九星、应试逐月、行嫁大利月）一律按节气月（月建：寅为正月），交节当天即属新月；
  * 杨公忌、月忌、长短星、四不祥按农历日。
  */
-import { Solar } from 'lunar-javascript';
+import { Solar, ShouXingUtil } from 'lunar-javascript';
 import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/domain/almanacShared';
 
 export { EVENT_LIST, ymd };
@@ -68,9 +72,35 @@ export interface DayFacts {
   chong: string;
   chongGanzhi: string;
   sha: string;
+  /** 土王用事后：自土王用事那天起，至四立前一日（1.2.0，动土忌）。 */
+  tuWang: boolean;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * 土王用事：四立前太阳黄经少 18° 的时刻（黄经 297°、27°、117°、207°，时宪历同法），按北京时间取日。
+ * 用 lunar-javascript 的寿星算法 qiAccurate：先找出与该年四立时刻吻合的节气格，再退 18°。
+ * 返回该公历年四段「土王用事日 ≤ 日期 < 四立日」的区间（YYYY-MM-DD）。
+ */
+const J2000 = 2451545;
+const tuWangCache = new Map<number, [string, string][]>();
+function tuWangSpans(year: number): [string, string][] {
+  let spans = tuWangCache.get(year);
+  if (spans) return spans;
+  const table = Solar.fromYmd(year, 6, 1).getLunar().getJieQiTable();
+  spans = ['立春', '立夏', '立秋', '立冬'].map((name) => {
+    const li = table[name];
+    const t0 = li.getJulianDay() - J2000;
+    const k0 = Math.round(((t0 + 293) / 365.2422) * 24);
+    const k = [k0 - 1, k0, k0 + 1].reduce((a, b) => (Math.abs(ShouXingUtil.qiAccurate((b * Math.PI) / 12) - t0) < Math.abs(ShouXingUtil.qiAccurate((a * Math.PI) / 12) - t0) ? b : a));
+    const tw = Solar.fromJulianDay(J2000 + ShouXingUtil.qiAccurate((k * Math.PI) / 12 - Math.PI / 10));
+    return [tw.toYmd(), li.toYmd()] as [string, string];
+  });
+  tuWangCache.set(year, spans);
+  return spans;
+}
+export const isTuWang = (date: string) => tuWangSpans(Number(date.slice(0, 4))).some(([a, b]) => date >= a && date < b);
 
 export function dayFacts(date: string): DayFacts {
   const [y, m, d] = date.split('-').map(Number);
@@ -106,6 +136,7 @@ export function dayFacts(date: string): DayFacts {
     chong: l.getDayChongShengXiao(),
     chongGanzhi: l.getDayChongDesc().replace(/[()（）]/g, '').slice(0, 2),
     sha: l.getDaySha(),
+    tuWang: isTuWang(date),
   };
 }
 
@@ -154,7 +185,7 @@ export const XIU: Record<string, { name: string; luck: '吉' | '凶'; song: stri
   娄: { name: '娄金狗', luck: '吉', song: '娄星竖柱起门庭，财旺家和事事兴；婚姻进益生贵子，玉帛金银箱满盈。' },
   胃: { name: '胃土雉', luck: '吉', song: '胃星造作事如何，富贵荣华喜气多；婚姻遇此家富贵，夫妇齐眉永保和。' },
   昴: { name: '昴日鸡', luck: '凶', song: '昴星造作进田牛，埋葬官灾不得休；婚姻不可逢此日，死别生离实可愁。' },
-  毕: { name: '毕月乌', luck: '吉', song: '毕星造作主光前，买得田园有粟钱；婚姻若能逢此日，生得孩儿福寿全。' },
+  毕: { name: '毕月乌', luck: '吉', song: '毕星造作主无光（原文如此），买得田园有粟钱；婚姻若能逢此日，生得孩儿福寿全。' },
   觜: { name: '觜火猴', luck: '凶', song: '觜星造作有徒刑，三年必定主伶仃；家门田地皆退败，仓库金银化作尘。' },
   参: { name: '参水猿', luck: '吉', song: '参星造作旺人家，文星照耀大光华；开门放水加官职，婚姻许定遭刑克。' },
   井: { name: '井木犴', luck: '吉', song: '井星造作旺蚕田，金榜题名第一先；开门放水招财帛，儿孙兴旺有余钱。' },
@@ -188,6 +219,8 @@ export function jiuxing(f: DayFacts) {
 
 /** 天德、月德、月德合（节气月）。 */
 const TIANDE: Record<string, string> = { 寅: '丁', 卯: '申', 辰: '壬', 巳: '辛', 午: '亥', 未: '甲', 申: '癸', 酉: '寅', 戌: '丙', 亥: '乙', 子: '巳', 丑: '庚' };
+// 月德二、六、十月（卯、未、亥月）取甲：《协纪辨方书》卷五引《历例》「二、六、十月在甲」，月表同；
+// 《玉匣记》正表作「申」，书内月德歌、月德合表都指向甲，「申」为误字（docs/sources/books/B018.md、B007.md 5.1）。
 const YUEDE: Record<string, string> = { 寅: '丙', 午: '丙', 戌: '丙', 亥: '甲', 卯: '甲', 未: '甲', 申: '壬', 子: '壬', 辰: '壬', 巳: '庚', 酉: '庚', 丑: '庚' };
 const YUEDEHE: Record<string, string> = { 寅: '辛', 午: '辛', 戌: '辛', 亥: '己', 卯: '己', 未: '己', 申: '丁', 子: '丁', 辰: '丁', 巳: '乙', 酉: '乙', 丑: '乙' };
 export function deShen(f: DayFacts): string[] {
@@ -216,7 +249,7 @@ export function baishiJi(f: DayFacts): Warning[] {
   const out: Warning[] = [];
   const lm = Math.abs(f.lunarMonth);
   if (YANGGONG[lm]?.includes(f.lunarDay))
-    out.push({ name: '杨公忌日', quote: '神仙留下十三日，举动须防多损失。一切起造与兴工，不遭火盗定遭凶。婚姻嫁娶亦非宜，不得到头终不吉。（六月一本作初二，通行作初三，两日并忌。）' });
+    out.push({ name: '杨公忌日', quote: '神仙留下十三日，举动须防多损失。一切起造与兴工，不遭火盗定遭凶。婚姻嫁娶亦非宜，不得到头终不吉。（六月：《玉匣记》作初二；《协纪辨方书》立成与《象吉通书》卷二十一作初三，《象吉通书》卷二十五又作初二。两日并忌。）' });
   if ([5, 14, 23].includes(f.lunarDay)) out.push({ name: '月忌日', quote: '初五十四二十三，年年月月在人间。百事忌。' });
   const group = Object.keys(SHIE).find((k) => k.includes(f.yearGan))!;
   if (SHIE[group][f.monthNo]?.includes(f.ganzhi)) out.push({ name: '十恶大败日', quote: '十干无禄……人依禄养生，禄空何以养命？所以谓「十恶大败」。百事忌。' });
@@ -242,18 +275,24 @@ interface EventRule {
   wantDe?: boolean;
   /** 九星所害之事名。 */
   star?: string[];
-  /** 额外忌（返回理由）。 */
-  extraJi?: (f: DayFacts) => string | null;
+  /** 额外忌（返回理由，可多条）。 */
+  extraJi?: (f: DayFacts) => string | string[] | null;
   /** 逐月吉日（应试）。 */
   byMonth?: Record<number, Set<string>>;
   /** 是否受「四离四绝」所忌。 */
   liJue?: boolean;
 }
 
-const LONG_SHORT: Record<number, number[]> = { 1: [7, 27], 2: [4, 19], 3: [1, 16], 4: [9, 25], 5: [15, 25], 6: [10, 20], 7: [8, 22], 8: [2, 5, 18, 19], 9: [3, 4, 16, 17], 10: [1, 14], 11: [12, 22], 12: [9, 25] };
+// 正月短星取二十一（1.2.0）：《玉匣记》作二十七；《协纪辨方书》卷三十五「正月二十一」并给推法，月表同，《象吉通书》正月逐日表同。
+const LONG_SHORT: Record<number, number[]> = { 1: [7, 21], 2: [4, 19], 3: [1, 16], 4: [9, 25], 5: [15, 25], 6: [10, 20], 7: [8, 22], 8: [2, 5, 18, 19], 9: [3, 4, 16, 17], 10: [1, 14], 11: [12, 22], 12: [9, 25] };
 const isLongShort = (f: DayFacts) => LONG_SHORT[Math.abs(f.lunarMonth)]?.includes(f.lunarDay) ?? false;
 
 const EXAM = (text: string) => ganzhiList(text);
+
+/** 土符（按节气月建）：《协纪辨方书》卷六引《历例》正月丑、二月巳、三月酉、四月寅、五月午、六月戌、七月卯、八月未、九月亥、十月辰、十一月申、十二月子。 */
+const TUFU: Record<string, string> = { 寅: '丑', 卯: '巳', 辰: '酉', 巳: '寅', 午: '午', 未: '戌', 申: '卯', 酉: '未', 戌: '亥', 亥: '辰', 子: '申', 丑: '子' };
+/** 天贼：《协纪辨方书》卷六引李鼎祚「正月在丑，逆行十二辰」（按语：月厌之收日）。《象吉通书》另有排法，未采用。 */
+const TIANZEI: Record<string, string> = { 寅: '丑', 卯: '子', 辰: '亥', 巳: '戌', 午: '酉', 未: '申', 申: '未', 酉: '午', 戌: '巳', 亥: '辰', 子: '卯', 丑: '寅' };
 
 export const EVENTS: EventRule[] = [
   {
@@ -287,8 +326,15 @@ export const EVENTS: EventRule[] = [
   {
     id: 'dongtu', label: '动土装修', section: '动土开基吉日', yi: '除定执成开', ji: '建破平收', wantDe: true, star: ['造作', '起造', '起盖', '修造'],
     list: ganzhiList('甲子，癸酉，戊寅，已卯，庚辰，辛巳，甲申，丙戌，甲午，丙申，戊戌，已亥，庚子、甲辰。癸丑。'),
-    listQuote: '甲子，癸酉，戊寅，己卯，庚辰，辛巳，甲申，丙戌，甲午，丙申，戊戌，己亥，庚子，甲辰，癸丑。宜天德、月德、月空、天恩、黄道，及除、定、执、成、开日。忌建、破、平、收日。',
-    extraJi: (f) => (f.ganzhi === '戊午' ? '戊午日，黄帝死日，忌动土' : null),
+    listQuote: '甲子，癸酉，戊寅，己卯，庚辰，辛巳，甲申，丙戌，甲午，丙申，戊戌，己亥，庚子，甲辰，癸丑。宜天德、月德、月空、天恩、黄道，及除、定、执、成、开日。忌土瘟、土府、土忌、天贼、月建与天地转杀、九土鬼与建、破、平、收日，同前凶。',
+    extraJi: (f) => {
+      const out: string[] = [];
+      if (f.ganzhi === '戊午') out.push('戊午日，黄帝死日，忌动土');
+      if (TUFU[f.monthZhi] === f.zhi) out.push('土符日：土神所在，忌破土、兴造动土（推法据《协纪辨方书》卷六）');
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《动土开基吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (f.tuWang) out.push('土王用事后（至四立前一日）：忌兴造动土（《协纪辨方书》卷十）');
+      return out;
+    },
   },
   {
     id: 'shangren', label: '上任入职', section: '上官赴任吉日', ji: '建破平收满闭', star: ['上官', '赴任'], liJue: true,
@@ -398,7 +444,7 @@ function judgeEvent(rule: EventRule, f: DayFacts): Judged {
   for (const w of baishiJi(f)) if (!w.name.startsWith('四') || rule.liJue) ji.push(w.name);
   if (rule.ji && rule.ji.includes(f.jianchu)) ji.push(`${f.jianchu}日，${rule.section}所忌`);
   const extra = rule.extraJi?.(f);
-  if (extra) ji.push(extra);
+  if (extra) ji.push(...[extra].flat());
   const star = jiuxing(f);
   if (rule.star && star.harms.some((h) => rule.star!.includes(h))) ji.push(`九星值${star.star}：${star.text}`);
   if (star.good) reasons.push(`九星值${star.star}，能解诸凶`);
