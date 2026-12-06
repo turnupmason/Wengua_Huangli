@@ -1,6 +1,6 @@
 # 第五批盘点（2026-12-06）：B026、B044、B045、B046、B047、B055、B064（补）、B072
 
-> 盘点人：Claude（AI，非人工审定）。B079《臞仙肘后神枢》单独成文（[B079.md](B079.md)）。跨书整理见 [docs/rules/ZHENGLI.md](../../rules/ZHENGLI.md) 第七节。文件均在创始人本机 `Desktop\Huangli\Recorded\`，不进 Git。
+> 盘点人：Claude（AI，创始人授权默认审定）。B079《臞仙肘后神枢》单独成文（[B079.md](B079.md)）。跨书整理见 [docs/rules/ZHENGLI.md](../../rules/ZHENGLI.md) 第七节。文件均在创始人本机 `Desktop\Huangli\Recorded\`，不进 Git。
 
 | 编号 | 交付文件 | 字节 / sha256 | 进度 |
 |---|---|---|---|

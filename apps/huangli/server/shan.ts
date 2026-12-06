@@ -2,7 +2,7 @@
  * 坐山资料（ZHENGLI R35，1.10.0）：职业「造葬日课」选了坐山后，照录两部通书的坐山表，不参与逐日判定。
  * - 《永吉通书》卷八：各山六十年吉凶、逐月竖造／安葬吉日（四维山分兼向）、避忌与名课。
  * - 《剋择讲义》第十、十一期：各山诸杀、山运龙运，六十甲子年 × 二十四山吉凶神。
- * 数据是 docs/sources/data/ 的副本（tests/rule-1100.test.ts 校验一致），AI 看图照录，未经人工校对。
+ * 数据是 docs/sources/data/ 的副本（tests/rule-1100.test.ts 校验一致），AI 看图照录，创始人 2026-12-06 授权默认审定。
  */
 import YJ from './data/B078-24shan.json';
 import KZ from './data/B050-24shan.json';
