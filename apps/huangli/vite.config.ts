@@ -1,0 +1,62 @@
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
+import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+
+/**
+ * /api/almanac 与 /api/entitlement 的开发服务器：与 Cloudflare Worker（worker/index.ts）运行同一个处理函数
+ * （server/almanac.ts）。没有配置 Supabase 时，用开发开关模拟会员资格（仅限本地，从不进入构建产物）：
+ *   HUANGLI_DEV_ENTITLEMENT=member   每个请求都当作会员（迁自原仓库 WENGUA_DEV_ALMANAC=member）
+ *   HUANGLI_DEV_ENTITLEMENT=free     每个请求都当作免费
+ *   HUANGLI_DEV_ENTITLEMENT=error    会员查询失败（验证「查询失败」状态）
+ *   HUANGLI_DEV_DELAY_MS=1500        会员查询延迟（验证慢网、冷启动时序）
+ */
+function almanacApi(mode: string): Plugin {
+  const env = loadEnv(mode, here, 'VITE_');
+  return {
+    name: 'huangli-almanac-api',
+    configureServer(server: ViteDevServer) {
+      const handler = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => {
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const { handleAlmanacRequest } = (await server.ssrLoadModule('/server/almanac.ts')) as typeof import('./server/almanac');
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
+        const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
+        const delay = Number(process.env.HUANGLI_DEV_DELAY_MS || 0);
+        const member = dev
+          ? async () => {
+              if (delay) await new Promise((r) => setTimeout(r, delay));
+              if (dev === 'error') throw new Error('membership');
+              return dev === 'member';
+            }
+          : undefined;
+        const answer = await handleAlmanacRequest(
+          { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null, json: async () => JSON.parse(Buffer.concat(chunks).toString('utf8')) },
+          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', ...(member ? { member } : {}) },
+        );
+        res.statusCode = answer.status;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', answer.cache ? 'public, max-age=86400' : 'no-store');
+        res.end(JSON.stringify(answer.body));
+      };
+      server.middlewares.use('/api/almanac', handler);
+      server.middlewares.use('/api/entitlement', handler);
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  base: './',
+  plugins: [react(), almanacApi(mode)],
+  server: { port: 5180 },
+  preview: { port: 5181 },
+  build: { target: 'es2020' },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    include: ['tests/**/*.test.{ts,tsx}'],
+    testTimeout: 30000,
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+  },
+}));

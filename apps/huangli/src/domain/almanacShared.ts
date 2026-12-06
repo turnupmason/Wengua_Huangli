@@ -1,0 +1,146 @@
+/**
+ * 黄历在前端与服务器共用的名目（2026-12-03 用户定：黄历推算全部挪到服务器）。
+ * 这里只有事项名、生肖与出处，没有任何择日规则；规则与原文在 server/yuxiaji.ts，只在服务器上运行。
+ */
+export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https://zh.wikisource.org/zh-hans/%E7%8E%89%E5%8C%A3%E8%A8%98' };
+
+/**
+ * 规则集标识（问卦•黄历 2026-12-06 起）。现行择日规则迁自 Wengua_Meihua@1549c7c，逐字未改，
+ * 出处是「现有产品所称来源」：代码注释写维基文库许真君《玉匣记》（用户提供全文），具体底本与卷页尚未核对。
+ * 规则有任何改动都要升版本（见 docs/rules/RULE_PROCESS.md），旧定稿按其记录的版本重印。
+ */
+export const RULESET = {
+  id: 'yuxiaji-compat',
+  version: '1.0.0',
+  label: '现有玉匣记口径',
+  status: '沿用旧版、底本待核',
+  baseline: 'turnupmason/Wengua_Meihua@1549c7c',
+} as const;
+export const RULESET_TAG = `${RULESET.id}@${RULESET.version}`;
+
+/**
+ * 时间基准（每个字段各用什么时标）。见 docs/decisions/0002-time-basis.md。
+ */
+export const TIME_BASIS = {
+  civilDate: '日期按你设备所在时区的当地民用日期（公历）。',
+  lunar: '农历月日、节气交节时刻与节日按 lunar-javascript 1.7.7 的北京时间（UTC+8）口径。',
+  monthBuild: '凡按月论的（建除、天德月德、九星、行嫁利月、应试逐月）按节气月建（寅为正月），以节气交节为界。',
+  lunarDayRules: '杨公忌、月忌、长短星、四不祥按农历日。',
+  supported: '支持 1901–2099 年；与香港天文台对照表的逐日比对尚未做（见 docs/HANDOFF.md）。',
+} as const;
+
+export type EventId = 'chuxing' | 'kaiye' | 'qiyue' | 'banjia' | 'maifang' | 'dongtu' | 'shangren' | 'ruxue' | 'kaoshi' | 'shoucai' | 'anchuang' | 'caiyi' | 'qifu' | 'jiaqu';
+
+/** 可择的事，按页面上的次序。 */
+export const EVENT_LIST: { id: EventId; label: string }[] = [
+  { id: 'jiaqu', label: '婚嫁' },
+  { id: 'chuxing', label: '出行远行' },
+  { id: 'kaiye', label: '开业开张' },
+  { id: 'qiyue', label: '签约交易' },
+  { id: 'banjia', label: '搬家入宅' },
+  { id: 'maifang', label: '买房置产' },
+  { id: 'dongtu', label: '动土装修' },
+  { id: 'shangren', label: '上任入职' },
+  { id: 'ruxue', label: '入学拜师' },
+  { id: 'kaoshi', label: '应试赴考' },
+  { id: 'shoucai', label: '收账纳财' },
+  { id: 'anchuang', label: '安床' },
+  { id: 'caiyi', label: '裁衣做衣' },
+  { id: 'qifu', label: '祈福还愿' },
+];
+
+const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
+const ANIMAL = [...'鼠牛虎兔龙蛇马羊猴鸡狗猪'];
+export const ZODIAC = ZHI.map((zhi, i) => ({ zhi, animal: ANIMAL[i] }));
+
+export interface Couple {
+  /** 女方、男方生肖（地支）。 */
+  bride: string;
+  groom: string;
+}
+
+export type Level = '上吉' | '吉' | '忌';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+// ---------------------------------------------------------------- 服务器答复的格式（/api/almanac）
+
+/** 撕页：一天的宜忌（免费）。 */
+export interface AlmanacLeafData {
+  date: string;
+  ganzhi: string;
+  jianchu: string;
+  lunarLabel: string;
+  festival: string;
+  jieqi: string;
+  yearGanzhi: string;
+  monthGanzhi: string;
+  yearAnimal: string;
+  chong: string;
+  chongGanzhi: string;
+  sha: string;
+  /** 黄道 / 黑道 / 可用 / 不宜。 */
+  huangHei: string;
+  xiu: string;
+  star: string;
+  pengzu: string;
+  yi: string[];
+  ji: string[];
+}
+
+/** 月历一格（免费）：农历或节日、黄道与百事忌两种小点。 */
+export interface AlmanacCellData {
+  date: string;
+  sub: string;
+  subKind: '' | 'fest' | 'jq' | 'month';
+  huangdao: boolean;
+  baishi: boolean;
+}
+
+/** 选一件事时一天的判语（会员）。 */
+export interface AlmanacJudgedData {
+  date: string;
+  level: Level;
+  reasons: string[];
+  cautions: string[];
+  ji: string[];
+  lunarLabel: string;
+  ganzhi: string;
+  jianchu: string;
+}
+
+/** 依据一行（会员）。 */
+export interface AlmanacBasisRow {
+  k: string;
+  v: string;
+  tag?: [string, boolean];
+  q?: string;
+  src?: string;
+}
+
+export type AlmanacRequest =
+  | { kind: 'event'; month: string; event: EventId; couple?: Couple }
+  | { kind: 'basis'; date: string; event?: EventId; couple?: Couple };
+
+export interface AlmanacEventAnswer {
+  /** 规则集与版本（yuxiaji-compat@1.0.0）。 */
+  ruleset?: string;
+  days: AlmanacJudgedData[];
+  /** 本月没有吉日时，往后一年里最近的一天。 */
+  nextGood: string | null;
+  /** 婚嫁：当年禁婚年提醒。 */
+  yearWarn: string[];
+}
+
+export interface AlmanacBasisAnswer {
+  ruleset?: string;
+  rows: AlmanacBasisRow[];
+  judged: AlmanacJudgedData | null;
+}
+
+/** 会员资格（服务器说了算）：会员、免费（已登录或未登录）。 */
+export interface EntitlementAnswer {
+  status: 'member' | 'free';
+  signedIn: boolean;
+}
