@@ -1,0 +1,142 @@
+{"pdf": 183, "table": "天地空亡例", "kind": "rule", "layout": "十二支框图：午位注天空、子位注地空", "rule": "逐年从太岁支上起正月，月上起初一顺行十二支；日数落子位为地空亡，落午位为天空亡；取日不取时", "uncertain": "每月初一起点（正月在太岁支，二月以下是否顺移一位）原文不明"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "子", "hebo_day": "亥", "fengbo_day": "子"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "丑", "hebo_day": "子", "fengbo_day": "丑"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "寅", "hebo_day": "丑", "fengbo_day": "寅"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "卯", "hebo_day": "寅", "fengbo_day": "卯"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "辰", "hebo_day": "卯", "fengbo_day": "辰"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "巳", "hebo_day": "辰", "fengbo_day": "巳"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "午", "hebo_day": "巳", "fengbo_day": "午"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "未", "hebo_day": "午", "fengbo_day": "未"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "申", "hebo_day": "未", "fengbo_day": "申"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "酉", "hebo_day": "申", "fengbo_day": "酉"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "戌", "hebo_day": "酉", "fengbo_day": "戌"}
+{"pdf": 196, "table": "河伯风波日", "year_branch": "亥", "hebo_day": "戌", "fengbo_day": "亥"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "子", "taiyin": "戌", "taisui": "子", "dahao": "午", "xiaohao": "巳", "goushen": "卯", "jiaoshen": "酉"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "丑", "taiyin": "亥", "taisui": "丑", "dahao": "未", "xiaohao": "午", "goushen": "戌", "jiaoshen": "辰"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "寅", "taiyin": "子", "taisui": "寅", "dahao": "申", "xiaohao": "未", "goushen": "巳", "jiaoshen": "亥"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "卯", "taiyin": "丑", "taisui": "卯", "dahao": "酉", "xiaohao": "申", "goushen": "子", "jiaoshen": "午"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "辰", "taiyin": "寅", "taisui": "辰", "dahao": "戌", "xiaohao": "酉", "goushen": "未", "jiaoshen": "丑"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "巳", "taiyin": "卯", "taisui": "巳", "dahao": "亥", "xiaohao": "戌", "goushen": "寅", "jiaoshen": "申"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "午", "taiyin": "辰", "taisui": "午", "dahao": "子", "xiaohao": "亥", "goushen": "酉", "jiaoshen": "卯"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "未", "taiyin": "巳", "taisui": "未", "dahao": "丑", "xiaohao": "子", "goushen": "辰", "jiaoshen": "戌"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "申", "taiyin": "午", "taisui": "申", "dahao": "寅", "xiaohao": "丑", "goushen": "亥", "jiaoshen": "巳"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "酉", "taiyin": "未", "taisui": "酉", "dahao": "卯", "xiaohao": "寅", "goushen": "午", "jiaoshen": "子"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "戌", "taiyin": "申", "taisui": "戌", "dahao": "辰", "xiaohao": "卯", "goushen": "丑", "jiaoshen": "未"}
+{"pdf": 204, "table": "殃煞不出", "year_branch": "亥", "taiyin": "酉", "taisui": "亥", "dahao": "巳", "xiaohao": "辰", "goushen": "申", "jiaoshen": "寅"}
+{"pdf": 205, "table": "殃煞高低", "numbers": {"甲": 9, "己": 9, "乙": 8, "庚": 8, "丙": 7, "辛": 7, "丁": 6, "壬": 6, "戊": 5, "癸": 5, "子": 9, "午": 9, "丑": 8, "未": 8, "寅": 7, "申": 7, "卯": 6, "酉": 6, "辰": 5, "戌": 5, "巳": 4, "亥": 4}, "rule": "死日干数＋支数＝殃煞高（尺）；甲子 9+9=18 即一丈八尺"}
+{"pdf": 205, "table": "重服（重丧）", "month": 1, "day_stems": ["甲", "庚"], "rang_fu": "六庚天刑"}
+{"pdf": 205, "table": "重服（重丧）", "month": 2, "day_stems": ["乙", "辛"], "rang_fu": "六辛天庭"}
+{"pdf": 205, "table": "重服（重丧）", "month": 3, "day_stems": ["戊", "己"], "rang_fu": "六庚天刑"}
+{"pdf": 205, "table": "重服（重丧）", "month": 4, "day_stems": ["丙", "壬"], "rang_fu": "六壬天牢"}
+{"pdf": 205, "table": "重服（重丧）", "month": 5, "day_stems": ["丁", "癸"], "rang_fu": "六癸天狱"}
+{"pdf": 205, "table": "重服（重丧）", "month": 6, "day_stems": ["戊", "己"], "rang_fu": "六庚天刑"}
+{"pdf": 205, "table": "重服（重丧）", "month": 7, "day_stems": ["甲", "庚"], "rang_fu": "六甲天福"}
+{"pdf": 205, "table": "重服（重丧）", "month": 8, "day_stems": ["乙", "辛"], "rang_fu": "六乙天德"}
+{"pdf": 205, "table": "重服（重丧）", "month": 9, "day_stems": ["戊", "己"], "rang_fu": "六庚天刑"}
+{"pdf": 205, "table": "重服（重丧）", "month": 10, "day_stems": ["丙", "壬"], "rang_fu": "六丙天威"}
+{"pdf": 205, "table": "重服（重丧）", "month": 11, "day_stems": ["丁", "癸"], "rang_fu": "六丁天阴"}
+{"pdf": 205, "table": "重服（重丧）", "month": 12, "day_stems": ["戊", "己"], "rang_fu": "六庚天刑"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 1, "muhu": ["壬", "申"], "musui": ["辰", "申"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 2, "muhu": ["庚", "子"], "musui": ["寅", "子"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 3, "muhu": ["戊辰", "戊申"], "musui": ["申", "戌"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 4, "muhu": ["庚戌", "丙戌"], "musui": ["午未", "申"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 5, "muhu": ["丁亥", "己巳"], "musui": ["午", "酉"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 6, "muhu": ["己未", "己卯"], "musui": ["申", "辰"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 7, "muhu": ["乙未", "庚申"], "musui": ["巳", "酉"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 8, "muhu": ["辛", "酉"], "musui": ["丑", "本[?]"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 9, "muhu": ["壬", "戌"], "musui": ["寅", "亥"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 10, "muhu": ["丁", "巳"], "musui": ["卯", "亥"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 11, "muhu": ["癸未", "癸酉"], "musui": ["午", "酉"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 203, "table": "木呼杀/木随杀", "month": 12, "muhu": ["乙丑", "乙酉"], "musui": ["未", "辰"], "note": "表头仅第1、3列有名，第2、4列归属按版式推定"}
+{"pdf": 190, "table": "逐日胎神（支）", "branches": ["子", "午"], "place": "碓"}
+{"pdf": 190, "table": "逐日胎神（支）", "branches": ["丑", "未"], "place": "厕"}
+{"pdf": 190, "table": "逐日胎神（支）", "branches": ["寅", "申"], "place": "炉"}
+{"pdf": 190, "table": "逐日胎神（支）", "branches": ["卯", "酉"], "place": "大门"}
+{"pdf": 190, "table": "逐日胎神（支）", "branches": ["辰", "戌"], "place": "鸡栖"}
+{"pdf": 190, "table": "逐日胎神（支）", "branches": ["巳", "亥"], "place": "床"}
+{"pdf": 190, "table": "逐日胎神（干）", "stems": ["甲", "己"], "place": "门"}
+{"pdf": 190, "table": "逐日胎神（干）", "stems": ["乙", "庚"], "place": "碓磨"}
+{"pdf": 190, "table": "逐日胎神（干）", "stems": ["丙", "辛"], "place": "厨灶"}
+{"pdf": 190, "table": "逐日胎神（干）", "stems": ["丁", "壬"], "place": "仓库"}
+{"pdf": 190, "table": "逐日胎神（干）", "stems": ["戊", "癸"], "place": "房床"}
+{"pdf": 190, "table": "逐月胎神", "month": 1, "place": "房床"}
+{"pdf": 190, "table": "逐月胎神", "month": 2, "place": "户窗"}
+{"pdf": 190, "table": "逐月胎神", "month": 3, "place": "门堂"}
+{"pdf": 190, "table": "逐月胎神", "month": 4, "place": "灶"}
+{"pdf": 190, "table": "逐月胎神", "month": 5, "place": "身床"}
+{"pdf": 190, "table": "逐月胎神", "month": 6, "place": "灶房"}
+{"pdf": 190, "table": "逐月胎神", "month": 7, "place": "碓磨"}
+{"pdf": 190, "table": "逐月胎神", "month": 8, "place": "厨厕"}
+{"pdf": 190, "table": "逐月胎神", "month": 9, "place": "门房"}
+{"pdf": 190, "table": "逐月胎神", "month": 10, "place": "厨床"}
+{"pdf": 190, "table": "逐月胎神", "month": 11, "place": "炉灶"}
+{"pdf": 190, "table": "逐月胎神", "month": 12, "place": "房床"}
+{"pdf": 189, "table": "喜神方", "stems": ["甲", "己"], "direction": "艮(东北)"}
+{"pdf": 189, "table": "喜神方", "stems": ["乙", "庚"], "direction": "乾(西北)"}
+{"pdf": 189, "table": "喜神方", "stems": ["丙", "辛"], "direction": "坤(西南)"}
+{"pdf": 189, "table": "喜神方", "stems": ["丁", "壬"], "direction": "离(正南)"}
+{"pdf": 189, "table": "喜神方", "stems": ["戊", "癸"], "direction": "巽(东南)"}
+{"pdf": 191, "table": "伏断日", "day_branch": "子", "mansion": "虚"}
+{"pdf": 191, "table": "伏断日", "day_branch": "丑", "mansion": "斗"}
+{"pdf": 191, "table": "伏断日", "day_branch": "寅", "mansion": "室"}
+{"pdf": 191, "table": "伏断日", "day_branch": "卯", "mansion": "女"}
+{"pdf": 191, "table": "伏断日", "day_branch": "辰", "mansion": "箕"}
+{"pdf": 191, "table": "伏断日", "day_branch": "巳", "mansion": "房"}
+{"pdf": 191, "table": "伏断日", "day_branch": "午", "mansion": "角"}
+{"pdf": 191, "table": "伏断日", "day_branch": "未", "mansion": "张"}
+{"pdf": 191, "table": "伏断日", "day_branch": "申", "mansion": "鬼"}
+{"pdf": 191, "table": "伏断日", "day_branch": "酉", "mansion": "觜"}
+{"pdf": 191, "table": "伏断日", "day_branch": "戌", "mansion": "胃"}
+{"pdf": 191, "table": "伏断日", "day_branch": "亥", "mansion": "壁"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "子", "hour": "亥"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "丑", "hour": "子"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "寅", "hour": "丑"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "卯", "hour": "寅"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "辰", "hour": "卯"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "巳", "hour": "辰"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "午", "hour": "巳"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "未", "hour": "午"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "申", "hour": "未"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "酉", "hour": "申"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "戌", "hour": "酉"}
+{"pdf": 186, "table": "天狗下食时", "day_branch": "亥", "hour": "戌"}
+{"pdf": 193, "table": "修门吉凶", "sequence": ["○", "○", "●", "●", "●", "○", "○", "人", "人", "人", "○", "○", "○", "●", "●", "●", "○", "○", "○", "人", "人", "人", "○", "○", "●", "●", "●", "○", "○", "○"], "rule": "小月初一从第1位顺数，大月初一从第30位逆数；○大吉、●损六畜、人损人"}
+{"pdf": 188, "table": "嫁娶周堂", "ring": ["巽", "离", "坤", "兑", "乾", "坎", "艮", "震"], "big_month_start": "巽(顺)", "small_month_start": "艮(逆)", "roles": {"兑": "翁", "离": "姑", "巽": "夫", "艮": "妇", "乾": "利", "坎": "利", "震": "利", "坤": "利"}}
+{"pdf": 189, "table": "纳婿周堂", "ring": ["巽", "离", "坤", "兑", "乾", "坎", "艮", "震"], "big_month_start": "离(顺)", "small_month_start": "巽(逆)", "roles": {"乾": "翁", "坤": "姑", "离": "夫", "坎": "利", "艮": "利", "震": "利", "巽": "利", "兑": "利"}}
+{"pdf": 206, "table": "葬日周堂", "ring": ["巽", "离", "坤", "兑", "乾", "坎", "艮", "震"], "big_month_start": "巽(顺)", "small_month_start": "坎(逆)", "roles": {"巽": "父", "坎": "母", "离": "男", "艮": "妇", "坤": "孙", "乾": "女夫", "震": "利", "兑": "利"}}
+{"pdf": 207, "table": "除服周堂", "ring": ["离", "吉", "坤", "吉", "兑", "吉", "乾", "吉", "坎", "吉", "艮", "吉", "震", "吉", "巽", "吉"], "big_month_start": "离(顺)", "small_month_start": "乾(逆)", "roles": {"乾": "母", "离": "父", "坤": "男", "坎": "女", "巽": "女", "兑": "孙", "艮": "女夫", "震": "客", "吉": "大利"}}
+{"pdf": 185, "table": "云游保义专制伐", "cls": "保", "good": true, "days": ["丁丑", "丙戌", "甲午", "庚子", "壬寅", "癸卯", "乙巳", "丁未", "戊申", "己酉", "辛亥", "丙辰"]}
+{"pdf": 185, "table": "云游保义专制伐", "cls": "义", "good": true, "days": ["甲子", "丙寅", "丁卯", "己巳", "辛未", "壬申", "癸酉", "乙亥", "庚辰", "辛丑", "庚戌", "戊午"]}
+{"pdf": 185, "table": "云游保义专制伐", "cls": "专", "good": true, "days": ["戊辰", "己丑", "戊戌", "丙午", "壬子", "甲寅", "乙卯", "丁巳", "己未", "庚申", "辛酉", "癸亥"]}
+{"pdf": 185, "table": "云游保义专制伐", "cls": "制", "good": false, "days": ["乙丑", "甲戌", "壬午", "戊子", "癸巳", "甲辰", "庚寅", "辛卯", "乙未", "丙申", "丁酉", "己亥"]}
+{"pdf": 185, "table": "云游保义专制伐", "cls": "伐", "good": false, "days": ["庚午", "丙子", "戊寅", "己卯", "辛巳", "癸未", "甲申", "乙酉", "丁亥", "壬辰", "癸丑", "壬戌"]}
+{"pdf": 185, "table": "天仓地仓开日", "month": 1, "tiancang_day": 1, "dicang_branch": "子"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 2, "tiancang_day": 25, "dicang_branch": "丑"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 3, "tiancang_day": 20, "dicang_branch": "寅"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 4, "tiancang_day": 16, "dicang_branch": "卯"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 5, "tiancang_day": 11, "dicang_branch": "辰"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 6, "tiancang_day": 6, "dicang_branch": "巳"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 7, "tiancang_day": 2, "dicang_branch": "午"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 8, "tiancang_day": 25, "dicang_branch": "未"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 9, "tiancang_day": 21, "dicang_branch": "申"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 10, "tiancang_day": 16, "dicang_branch": "酉"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 11, "tiancang_day": 11, "dicang_branch": "戌"}
+{"pdf": 185, "table": "天仓地仓开日", "month": 12, "tiancang_day": 6, "dicang_branch": "亥"}
+{"pdf": 201, "table": "往亡日", "jieqi": "立春", "days_after": 7}
+{"pdf": 201, "table": "往亡日", "jieqi": "惊蛰", "days_after": 14}
+{"pdf": 201, "table": "往亡日", "jieqi": "清明", "days_after": 21}
+{"pdf": 201, "table": "往亡日", "jieqi": "立夏", "days_after": 8}
+{"pdf": 201, "table": "往亡日", "jieqi": "芒种", "days_after": 16}
+{"pdf": 201, "table": "往亡日", "jieqi": "小暑", "days_after": 24}
+{"pdf": 201, "table": "往亡日", "jieqi": "立秋", "days_after": 9}
+{"pdf": 201, "table": "往亡日", "jieqi": "白露", "days_after": 18}
+{"pdf": 201, "table": "往亡日", "jieqi": "寒露", "days_after": 27}
+{"pdf": 201, "table": "往亡日", "jieqi": "立冬", "days_after": 10}
+{"pdf": 201, "table": "往亡日", "jieqi": "大雪", "days_after": 20}
+{"pdf": 201, "table": "往亡日", "jieqi": "小寒", "days_after": 30}
+{"pdf": 208, "table": "六畜金镜", "groups": {"乾甲癸申子辰": "辰", "坤乙丁巳酉丑": "丑", "艮丙庚亥卯未": "未", "巽辛壬寅午戌": "戌"}, "cycle": ["一德", "紫炁", "刀砧", "刀兵", "血忌", "奇罗", "三台", "豺狼", "太阳", "贪狼", "狐狸", "虎豹"], "direction": "自起点逆行二十四山（辰→乙→卯→甲→寅→艮…）", "use": {"一德": "马坊", "奇罗": "牛栏", "紫炁": "羊栈", "三台": "猪圈", "贪狼": "鸡鹅栖窝", "太阳": "六畜皆利"}, "bad": ["狐狸", "刀兵", "虎豹", "豺狼", "刀砧", "血忌"]}
+{"pdf": 202, "table": "延寿之年", "groups": {"讼笔": "巳酉丑", "福庆": "申子辰", "催尸": "亥卯未", "延寿": "寅午戌"}, "order": ["延寿", "催尸", "福庆", "讼笔"], "rule": "自本命所属组起一十岁，每十年一位，零年一年一位；福庆延寿吉，讼笔催尸凶"}
+{"pdf": 188, "table": "雷霆白虎入中宫日", "month_stems": ["甲", "己"], "days": ["丁卯", "丙子", "乙酉", "甲午", "癸卯", "壬子", "辛酉"]}
+{"pdf": 188, "table": "雷霆白虎入中宫日", "month_stems": ["乙", "庚"], "days": ["戊辰", "丁丑", "丙戌", "乙未", "甲辰", "癸丑", "壬戌"]}
+{"pdf": 188, "table": "雷霆白虎入中宫日", "month_stems": ["丙", "辛", "戊", "癸"], "days": ["辛未", "庚辰", "己丑", "戊戌", "丁未", "丙辰"]}
+{"pdf": 188, "table": "雷霆白虎入中宫日", "month_stems": ["丁", "壬"], "days": ["乙丑", "甲戌", "癸未", "壬辰", "辛丑", "庚戌", "己未"]}

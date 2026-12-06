@@ -1,0 +1,720 @@
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "福星贵人", "时建"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天乙贵人", "六合"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天煞星"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "天罡"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "寡宿"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "时破"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["天贵星", "太乙星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["明辅星", "天官贵人", "河魁", "五不遇", "截路空亡"], "note": "明堂黄道：第二列「道」下有「贵人」二字"}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "孤辰", "旬中空亡"], "note": ""}
+{"pdf": 162, "book": 157, "day": "甲子", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "旬中空亡"], "note": "旬中空亡：原印「旬中空」，脱「亡」"}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": "天刑星：列首另有一「乙」字，疑衍"}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时建"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "八禄"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "河魁"], "note": "河魁：原印「天德河星魁」，即「天德星」「河魁」两名排字交错"}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "寡宿"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害", "截路空亡"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时破", "截路空亡"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "五不遇"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天罡", "旬中空亡"], "note": ""}
+{"pdf": 162, "book": 157, "day": "乙丑", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["明辅星", "贵人星", "孤辰", "旬中空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "孤辰", "五不遇"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时建"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "截路空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天罡", "时害", "截路空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "寡宿"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时破"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "旬中空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丙寅", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "河魁", "五不遇", "旬中空亡"], "note": "旬中空亡：此处印「中空亡」，脱「旬」"}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇", "天罡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "孤辰"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "截路空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时建", "截路空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "河魁"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "寡宿"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时破"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "旬中空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "丁卯", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "截路空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "河魁", "截路空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "孤辰", "五不遇"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害", "五不遇"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时建"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "天罡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "寡宿"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 163, "book": 158, "day": "戊辰", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "旬中空亡"], "note": "旬中空亡：「旬中空」下「亡」字另起一列"}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "天罡", "时害", "五不遇"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "孤辰", "五不遇"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时建"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "八禄"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "福星贵人"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "河魁", "截路空亡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "寡宿", "截路空亡"], "note": "天讼星：印「天讼里」，「里」为「星」之讹"}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "旬中空亡"], "note": "福德星：印「福德里」"}
+{"pdf": 164, "book": 159, "day": "己巳", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "驿马", "旬中空亡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "时破"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "河魁"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "孤辰"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "五不遇"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["日仙星", "凤辇星", "天官贵人·福星贵人", "五不遇", "五不过", "截路空亡"], "note": "日仙星：「日仙」二字挤在第二列「道」下；天官贵人·福星贵人：只印「天官福」三字，下无「星贵人」；五不过：[?]，疑「五不遇」重出或讹；截路空亡：第五列另有孤字「亡」"}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "截路空亡"], "note": "截路空亡：印「截路空」"}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "八禄", "驿马"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天罡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "寡宿", "旬中空亡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "庚午", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "旬中空亡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时破"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "天罡", "截路空亡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["天开星", "少微星", "天官贵人·福星贵人", "五不遇", "截路空亡"], "note": "天开星：「天开」挤在第二列；天官贵人·福星贵人：印「天官福」「星责人」，「责」为「贵」之讹"}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "五不遇"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时建"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 164, "book": 159, "day": "辛未", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "寡宿", "旬中空亡"], "note": "明辅星：印「明轮星」"}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "寡宿"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "五不遇"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时破", "截路空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "截路空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "福星贵人", "五不遇"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "河魁"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "孤辰"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "五不遇"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时建"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": "元武黑道：原印「元武黄」，讹"}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "壬申", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "天罡", "时害", "十恶大败", "旬中空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "八禄", "河魁", "截路空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "寡宿", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时破"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "五不遇"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "天乙贵人", "天罡"], "note": "天乙贵人：字在午行顶，[?] 癸日贵人通行在卯巳，或当属巳"}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "孤辰", "五不遇"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时建"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "癸酉", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "旬中空亡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "天罡"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "福星贵人", "八禄", "寡宿"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时破"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "河魁"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["驿马", "福德星", "月仙星", "旬中空亡", "五不遇", "截路空亡"], "note": "驿马：挤在第二列"}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天官贵人", "五不遇", "旬中空亡", "截路空亡"], "note": "宝光星：「宝光」挤在第二列"}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时建"], "note": ""}
+{"pdf": 165, "book": 160, "day": "甲戌", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "福星贵人"], "note": "福星贵人：「福星贵」下「人」字另起一列"}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "河魁"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "寡宿"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时破"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "截路空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "截路空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "天罡", "时害", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "孤辰", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "乙亥", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时建"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "天官贵人", "福星贵人", "五不遇"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "天罡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "寡宿", "截路空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "截路空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "旬中空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "旬中空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "孤辰"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丙子", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "五不遇"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "五不遇"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时建"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "截路空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "截路空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "河魁"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "寡宿"], "note": "天开星：原印「天德星」，按递移规律当为「天开星」，[?]"}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害"], "note": "天牢黑道：原印「天牢黄」，讹"}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时破"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "旬中空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "旬中空亡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天罡"], "note": ""}
+{"pdf": 166, "book": 161, "day": "丁丑", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天官贵人", "福星贵人", "驿马"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "孤辰", "截路空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "截路空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时建", "五不遇"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "五不遇"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "八禄", "天罡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "寡宿"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "旬中空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "戊寅", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "河魁"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "天罡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "孤辰"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天官贵人", "五不遇"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时建", "五不遇"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "八禄", "河魁"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "福星贵人", "寡宿"], "note": "福星贵人：印「福星角人」，「角」为「贵」之讹；旁列另有孤字「人」"}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时破", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "己卯", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "河魁"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "孤辰"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时建"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "五不遇"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "天罡", "截路空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "八禄", "旬中空亡", "十恶大败"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "旬中空亡"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时破"], "note": ""}
+{"pdf": 167, "book": 162, "day": "庚辰", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "天罡", "时害"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "孤辰"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "截路空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["天狱星", "时建", "五不遇", "截路空亡"], "note": "天狱星：循环位当为「地狱星」，原印「天狱星」"}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "寡宿"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "辛巳", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "驿马", "时破"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "时破"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "截路空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "河魁", "截路空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "孤辰", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "天官贵人", "时建"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "驿马", "旬中空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天罡", "旬中空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "寡宿", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "壬午", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害", "截路空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时破", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "天罡", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "天官贵人", "驿马", "孤辰"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时建", "五不遇"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "旬中空亡"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["天狱星", "旬中空亡"], "note": "天狱星：当为「地狱星」，原印「天狱星」"}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "河魁"], "note": ""}
+{"pdf": 168, "book": 163, "day": "癸未", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "寡宿"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "福星贵人", "寡宿"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时破"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "河魁"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "孤辰", "旬中空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "旬中空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时建", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "甲申", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "天罡", "时害"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "河魁"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "寡宿"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "八禄", "时破"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "天罡", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "孤辰", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "五不遇"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时建", "五不遇"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害"], "note": ""}
+{"pdf": 169, "book": 164, "day": "乙酉", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "五不遇"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "天罡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "寡宿"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时破", "截路空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "八禄", "截路空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "旬中空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "驿马", "孤辰"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时建"], "note": ""}
+{"pdf": 169, "book": 164, "day": "丙戌", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "五不遇"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "河魁", "截路空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "寡宿", "截路空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时破"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "旬中空亡", "十恶大败"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "旬中空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "天罡", "时害"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "孤辰"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "丁亥", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天官贵人", "福星贵人", "时建"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "时建", "截路空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "截路空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "五不遇"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "天官贵人", "天罡", "五不遇"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "寡宿"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害", "旬中空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "福星贵人"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "河魁"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "孤辰"], "note": ""}
+{"pdf": 170, "book": 165, "day": "戊子", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时建"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "天官贵人", "五不遇"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "五不遇"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "河魁"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "寡宿"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害", "旬中空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "截路空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "截路空亡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天罡"], "note": ""}
+{"pdf": 170, "book": 165, "day": "己丑", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "驿马", "孤辰"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "孤辰"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时建"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天罡", "五不遇"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "寡宿", "五不遇", "旬中空亡", "截路空亡"], "note": "截路空亡：原印「截路空中」，「中」为「亡」之讹"}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时破"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "庚寅", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "河魁"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "天罡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "孤辰"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时建"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害", "截路空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "五不遇", "旬中空亡", "河魁"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "旬中空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "八禄", "时破"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "辛卯", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "河魁", "五不遇"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "驿马", "孤辰", "截路空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害", "截路空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "福星贵人", "时建", "五不遇"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "旬中空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "天罡", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "寡宿"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时破", "五不遇"], "note": ""}
+{"pdf": 171, "book": 166, "day": "壬辰", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "八禄"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "截路空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "福星贵人", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "天罡", "时害"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "孤辰"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时建"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "旬中空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "河魁"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "寡宿"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "五不遇"], "note": ""}
+{"pdf": 172, "book": 167, "day": "癸巳", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时破"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "福星贵人", "时破"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "河魁"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "孤辰", "旬中空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "旬中空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "时建"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "驿马", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天官贵人", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "寡宿"], "note": ""}
+{"pdf": 172, "book": 167, "day": "甲午", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时破"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "八禄"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "天罡", "旬中空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "驿马", "旬中空亡", "孤辰"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "截路空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时建", "截路空亡"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "五不遇"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "河魁"], "note": ""}
+{"pdf": 172, "book": 167, "day": "乙未", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "寡宿"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天官贵人", "福星贵人", "五不遇", "寡宿"], "note": "太乙星：「太乙」挤在第二列"}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时破"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["八禄", "宝光星", "天德星", "旬中空亡", "截路空亡", "十恶大败"], "note": "八禄：挤在第二列"}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "孤辰"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时建"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丙申", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "天罡", "时害", "五不遇"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇", "河魁"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "寡宿"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "截路空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时破", "截路空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "旬中空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "旬中空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "八禄", "天罡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "孤辰"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时建"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害"], "note": ""}
+{"pdf": 173, "book": 168, "day": "丁酉", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "五不遇"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "截路空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "天罡", "截路空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "寡宿", "五不遇"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "五不遇"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "八禄", "旬中空亡", "十恶大败"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "河魁"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "福星贵人", "驿马", "孤辰"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时建"], "note": ""}
+{"pdf": 173, "book": 168, "day": "戊戌", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "河魁", "五不遇"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "寡宿", "五不遇"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "旬中空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "八禄"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "福星贵人"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "天罡", "时害", "截路空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "孤辰", "截路空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "己亥", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时建"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "时建"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "天罡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "寡宿", "旬中空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "天官贵人", "福星贵人", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害", "截路空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "八禄"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "河魁"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "孤辰"], "note": ""}
+{"pdf": 174, "book": 169, "day": "庚子", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时建"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "河魁", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["天开星", "少微星", "天官贵人", "福星贵人", "五不遇", "「同上空亡」"], "note": "天开星：「天开」挤在第二列；「同上空亡」：原文如此，意即上行之空亡〔截路空亡或旬中空亡〕此时亦同"}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害", "五不遇"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时破"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 174, "book": 169, "day": "辛丑", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "驿马", "孤辰"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "孤辰"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "五不遇"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时建", "截路空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "截路空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "福星贵人", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "旬中空亡", "天罡", "时害"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "寡宿"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "五不遇"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时破"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇"], "note": ""}
+{"pdf": 175, "book": 170, "day": "壬寅", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "河魁"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "八禄", "天罡", "截路空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "孤辰", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时建"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "旬中空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "河魁"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "寡宿", "五不遇"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时破"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "五不遇"], "note": ""}
+{"pdf": 175, "book": 170, "day": "癸卯", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "河魁"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "福星贵人", "旬中空亡", "十恶大败"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害", "旬中空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时建"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "天罡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天官贵人", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时破"], "note": ""}
+{"pdf": 175, "book": 170, "day": "甲辰", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "福星贵人"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "天罡", "时害", "旬中空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "孤辰", "旬中空亡", "十恶大败"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时建"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "截路空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "截路空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "河魁", "五不遇"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "寡宿", "五不遇"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "乙巳", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "驿马", "时破"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["月仙星", "福德星", "天官贵人", "福星贵人", "五不遇", "时破"], "note": "月仙星：「月仙」挤在第二列"}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "旬中空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "孤辰", "截路空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "截路空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "时建"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "驿马"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天罡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "寡宿"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丙午", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "五不遇"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害", "五不遇"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时破"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "天罡"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "驿马", "孤辰"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时建"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "河魁"], "note": ""}
+{"pdf": 176, "book": 171, "day": "丁未", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天官贵人", "福星贵人", "五不遇"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "寡宿", "截路空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "截路空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时破", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "八禄", "河魁"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "孤辰"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时建"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["日仙星", "凤辇星"], "note": "日仙星：印在第三列；凤辇星：移到第四列"}
+{"pdf": 177, "book": 172, "day": "戊申", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "天罡", "时害"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "河魁"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "寡宿"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天官贵人", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时破", "旬中空亡", "五不遇"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "八禄", "月仙星", "天罡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "福星贵人", "孤辰"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "截路空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时建", "截路空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害"], "note": ""}
+{"pdf": 177, "book": 172, "day": "己酉", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "天罡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "旬中空亡", "寡宿"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "旬中空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "时破"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "五不遇"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "河魁", "截路空亡"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "八禄", "驿马", "孤辰"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时建"], "note": ""}
+{"pdf": 177, "book": 172, "day": "庚戌", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "寡宿", "旬中空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "截路空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时破", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "天罡", "时害"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "孤辰"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "辛亥", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时建"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "时建"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "旬中空亡", "截路空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["天开星", "少微星", "天罡", "旬中空亡", "截路空亡"], "note": "天开星：印在第三列；少微星：移到第四列"}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "寡宿", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "天官贵人", "时破"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "河魁"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "孤辰", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "壬子", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "截路空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时建", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "天官贵人", "旬中空亡"], "note": "天官贵人：字在寅行，[?] 癸未日天官贵人在巳"}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "旬中空亡"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "河魁", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "寡宿"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时破", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "天罡", "五不遇"], "note": ""}
+{"pdf": 178, "book": 173, "day": "癸丑", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "驿马", "孤辰"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "福星贵人", "孤辰", "旬中空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "旬中空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时建"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "寡宿"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时破", "截路空亡", "五不遇"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "截路空亡", "五不遇"], "note": ""}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": "日仙星：原印「月仙星」，按例当为日仙星，[?]"}
+{"pdf": 179, "book": 174, "day": "甲寅", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "河魁"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "天罡", "旬中空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "孤辰", "旬中空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "八禄", "时建"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "河魁", "截路空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "截路空亡", "寡宿"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "五不遇"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时破", "五不遇"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "乙卯", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "福星贵人", "驿马", "孤辰"], "note": "福星贵人：字落寅行，[?] 丙日前例在子"}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时害"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "截路空亡", "时建"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "八禄", "截路空亡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "天罡"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "寡宿"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时破"], "note": ""}
+{"pdf": 179, "book": 174, "day": "丙辰", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "五不遇"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "旬中空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "天罡", "时害", "截路空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "孤辰", "截路空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": "日仙星：原印「月仙星」，按例当为日仙星，[?]"}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时建"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "八禄"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": "明堂黄道：原印「明堂黑」，讹"}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "河魁"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "寡宿"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 180, "book": 175, "day": "丁巳", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "天官贵人", "福星贵人", "五不遇", "时破"], "note": "天德黄道：亥行第二列无「道」，「宝光」二字挤在戌亥之间；时破：后三项字位偏在戌行，按例属亥"}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "子", "hour_index": 0, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "旬中空亡", "截路空亡", "时破"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "丑", "hour_index": 1, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "旬中空亡", "截路空亡"], "note": "截路空亡：印「截中空亡」"}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "寅", "hour_index": 2, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "五不遇"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "卯", "hour_index": 3, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "天官贵人", "五不遇", "河魁"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "辰", "hour_index": 4, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "孤辰"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "巳", "hour_index": 5, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "午", "hour_index": 6, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "时建"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "未", "hour_index": 7, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "申", "hour_index": 8, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "福星贵人", "驿马"], "note": "驿马：字位略偏上"}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "酉", "hour_index": 9, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "天罡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "戌", "hour_index": 10, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "寡宿"], "note": ""}
+{"pdf": 180, "book": 175, "day": "戊午", "hour": "亥", "hour_index": 11, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "子", "hour_index": 0, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时害", "旬中空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "丑", "hour_index": 1, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "时破", "旬中空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "寅", "hour_index": 2, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "天官贵人", "五不遇"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "卯", "hour_index": 3, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "五不遇"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "辰", "hour_index": 4, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "天罡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "巳", "hour_index": 5, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "驿马", "孤辰"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "午", "hour_index": 6, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "未", "hour_index": 7, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "时建"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "申", "hour_index": 8, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "截路空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "酉", "hour_index": 9, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "截路空亡"], "note": ""}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "戌", "hour_index": 10, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "河魁"], "note": "河魁：字位偏在酉行"}
+{"pdf": 180, "book": 175, "day": "己未", "hour": "亥", "hour_index": 11, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "寡宿"], "note": "明辅星：印「明轴星」；寡宿：字位偏在戌行"}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "子", "hour_index": 0, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "旬中空亡", "寡宿"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "丑", "hour_index": 1, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "旬中空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "寅", "hour_index": 2, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "时破"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "卯", "hour_index": 3, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "辰", "hour_index": 4, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "巳", "hour_index": 5, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "河魁", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "午", "hour_index": 6, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "孤辰", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "未", "hour_index": 7, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "截路空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "申", "hour_index": 8, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时建"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "酉", "hour_index": 9, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "戌", "hour_index": 10, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "庚申", "hour": "亥", "hour_index": 11, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "天罡", "时害"], "note": "时害：「时害」字位偏在戌行"}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "子", "hour_index": 0, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "河魁", "旬中空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "丑", "hour_index": 1, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "寡宿", "旬中空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "寅", "hour_index": 2, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "卯", "hour_index": 3, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "时破"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "辰", "hour_index": 4, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "截路空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "巳", "hour_index": 5, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "五不遇", "截路空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "午", "hour_index": 6, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "未", "hour_index": 7, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "孤辰"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "申", "hour_index": 8, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "酉", "hour_index": 9, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "时建", "八禄"], "note": "八禄：二者字位偏在申行，按例属酉"}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "戌", "hour_index": 10, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "时害"], "note": ""}
+{"pdf": 181, "book": 176, "day": "辛酉", "hour": "亥", "hour_index": 11, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "子", "hour_index": 0, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "旬中空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "丑", "hour_index": 1, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "天罡", "五不遇", "旬中空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "寅", "hour_index": 2, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "寡宿", "截路空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "卯", "hour_index": 3, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "截路空亡"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "辰", "hour_index": 4, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星", "福星贵人", "五不遇", "时破"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "巳", "hour_index": 5, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "午", "hour_index": 6, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "未", "hour_index": 7, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "河魁", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "申", "hour_index": 8, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "驿马", "孤辰"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "酉", "hour_index": 9, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时害"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "戌", "hour_index": 10, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "时建", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "壬戌", "hour": "亥", "hour_index": 11, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "八禄"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "子", "hour_index": 0, "dao": "白虎黑道", "dao_type": "黑", "items": ["天杀星", "旬中空亡", "截路空亡", "十恶大败"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "丑", "hour_index": 1, "dao": "玉堂黄道", "dao_type": "黄", "items": ["少微星", "天开星", "福星贵人", "五不遇", "「同上二空亡」"], "note": "「同上二空亡」：即子时之旬中空亡、截路空亡二者，丑时同有"}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "寅", "hour_index": 2, "dao": "天牢黑道", "dao_type": "黑", "items": ["锁神星", "河魁"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "卯", "hour_index": 3, "dao": "元武黑道", "dao_type": "黑", "items": ["天狱星", "寡宿"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "辰", "hour_index": 4, "dao": "司命黄道", "dao_type": "黄", "items": ["凤辇星", "日仙星", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "巳", "hour_index": 5, "dao": "勾陈黑道", "dao_type": "黑", "items": ["地狱星", "时破"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "午", "hour_index": 6, "dao": "青龙黄道", "dao_type": "黄", "items": ["太乙星", "天贵星"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "未", "hour_index": 7, "dao": "明堂黄道", "dao_type": "黄", "items": ["贵人星", "明辅星", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "申", "hour_index": 8, "dao": "天刑黑道", "dao_type": "黑", "items": ["天刑星", "天罡", "时害"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "酉", "hour_index": 9, "dao": "朱雀黑道", "dao_type": "黑", "items": ["天讼星", "孤辰"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "戌", "hour_index": 10, "dao": "金匮黄道", "dao_type": "黄", "items": ["福德星", "月仙星", "五不遇"], "note": ""}
+{"pdf": 181, "book": 176, "day": "癸亥", "hour": "亥", "hour_index": 11, "dao": "天德黄道", "dao_type": "黄", "items": ["宝光星", "天德星", "时建"], "note": ""}
