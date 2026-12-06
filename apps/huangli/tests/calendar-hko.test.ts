@@ -217,9 +217,9 @@ describe('边界样例（取自 HKO 比对数据；临界时刻用 astronomy-eng
   // 已知缺陷（本次比对发现，未修）：server/yuxiaji.ts 的 lunarLabel／lunarDayLabel 自己加「闰」，
   // 而 lunar-javascript 的 getMonthInChinese() 对闰月已带「闰」，结果显示「闰闰六月初一」。
   // 修复属于 server/yuxiaji.ts 的显示改动（不改判定），留给后续单独提交；修好后本条会转为失败，届时改成普通 it。
-  it.fails('闰月显示标签不应重复「闰」字（已知缺陷：现为「闰闰六月初一」）', () => {
+  it('闰月显示标签不重复「闰」字（2026-12-06 已修，原为「闰闰六月初一」）', () => {
     expect(dayFacts('2025-07-25').lunarLabel).toBe('闰六月初一');
-    expect(dayFacts('2033-12-22').lunarDayLabel).toBe('闰十一月');
+    expect(dayFacts('2033-12-22').lunarDayLabel).toBe('闰冬月'); // 十一月本项目一贯称「冬月」
   });
 
   it('跨午夜的朔：2027-02-06 朔 23:56:47 → 当天正月初一（两边一致）', () => {

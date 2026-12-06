@@ -92,8 +92,9 @@ export function dayFacts(date: string): DayFacts {
     yearZhi: l.getYearZhiByLiChun(),
     lunarMonth: l.getMonth(),
     lunarDay: l.getDay(),
-    lunarLabel: `${l.getMonth() < 0 ? '闰' : ''}${l.getMonthInChinese()}月${l.getDayInChinese()}`,
-    lunarDayLabel: l.getDay() === 1 ? `${l.getMonth() < 0 ? '闰' : ''}${l.getMonthInChinese()}月` : l.getDayInChinese(),
+    // getMonthInChinese() 对闰月已带「闰」字（如「闰六」），不再另加（2026-12-06 修显示缺陷「闰闰六月」，不影响判定）。
+    lunarLabel: `${l.getMonthInChinese()}月${l.getDayInChinese()}`,
+    lunarDayLabel: l.getDay() === 1 ? `${l.getMonthInChinese()}月` : l.getDayInChinese(),
     jianchu: l.getZhiXing(),
     xiu: l.getXiu(),
     siLiJue,
