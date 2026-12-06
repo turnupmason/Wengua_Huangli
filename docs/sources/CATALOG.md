@@ -23,7 +23,7 @@
 
 ## C. 研究线索与校勘例（来自创始人开工指令，未经本项目核实）
 
-- 《钦定协纪辨方书》卷十一用事原文：https://www.shidianguji.com/zh/book/SK1619/chapter/1l9llrr4rdde7 ；四库全书本：https://zh.wikisource.org/wiki/欽定協紀辨方書_(四庫全書本) 。**卷十一维基文库全文已入库**（修订号 787353，`sources/text/xiejibianfangshu-juan11.wikisource-r787353.wiki`；页面注明尚未按四库扫描版校对）。卷十一列御用六十七事、民用三十七事、通书选择六十事，三表有重合（待按底本核）。
+- 《钦定协纪辨方书》卷十一用事原文：https://www.shidianguji.com/zh/book/SK1619/chapter/1l9llrr4rdde7 ；四库全书本：https://zh.wikisource.org/wiki/欽定協紀辨方書_(四庫全書本) 。**卷十一维基文库全文已入库**（修订号 787353，`sources/text/xiejibianfangshu-juan11.wikisource-r787353.wiki`；页面注明尚未按四库扫描版校对）。卷十一列御用六十七事、民用三十七事、通书选择六十事，三表有重合（待按底本核）。创始人已交付全书注译排印本（B007，中医古籍出版社 2012），卷十一与维基本逐项比对有 8 条宜忌异文（另 1 处字差、若干 docx 缺文），见 [books/B007.md](books/B007.md) 4.3。
 - 《兴大中文学报》所引《选择求真》署清胡晖：https://chinese.nchu.edu.tw/files/users/189/36-3.pdf#page=21 （建档时与手中本题签、卷首、序跋核对）。
 - 《增补万全玉匣记》中医古籍出版社 2012 年版目录：https://www.yes24.com/product/goods/101881916 、https://www.sanmin.com.tw/product/index/003027901 。
 - 日本国立国会图书馆《簠簋内传》：https://ndlsearch.ndl.go.jp/books/R100000039-I2532305 。
