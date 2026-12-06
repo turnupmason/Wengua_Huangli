@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.8.0',
+  version: '1.9.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -34,7 +34,9 @@ export type EventId =
   // 1.3.0 新增（docs/rules/ZHENGLI.md 第三节 A 级）
   | 'dinghun' | 'shangliang' | 'xiuzao' | 'anzao' | 'anmen' | 'jizao' | 'qiuyi' | 'titou' | 'anzang' | 'chuling'
   // 1.5.0 新增（ZHENGLI.md 第三节 B 级）
-  | 'guanji' | 'qiusi' | 'fenjia' | 'jiechu' | 'namao' | 'naquan' | 'zaizhong' | 'maima' | 'maoniu' | 'xingchuan' | 'xiuchu' | 'cangku' | 'zuoce' | 'chuanjing' | 'kaitang' | 'famu';
+  | 'guanji' | 'qiusi' | 'fenjia' | 'jiechu' | 'namao' | 'naquan' | 'zaizhong' | 'maima' | 'maoniu' | 'xingchuan' | 'xiuchu' | 'cangku' | 'zuoce' | 'chuanjing' | 'kaitang' | 'famu'
+  // 1.9.0 新增（R-YXJ-C41-001）
+  | 'gaiwu' | 'pingji' | 'zhuqiang' | 'jiama' | 'dingsang' | 'shuzhu' | 'kaigou' | 'xietu' | 'andui' | 'anji' | 'caihua' | 'xiezhen' | 'ranbu' | 'xueyi' | 'duanru' | 'chuaner' | 'zaochuan' | 'diaoyu' | 'gemi' | 'zaojiu' | 'hejiang' | 'shangshu' | 'shoufeng' | 'xingfan' | 'jingu' | 'xiayang' | 'zaihe' | 'gehe' | 'rucang' | 'yangcan' | 'majiu' | 'niulan' | 'maizhu' | 'zhujuan' | 'maiqin' | 'qinshe' | 'baochu' | 'pochou' | 'shoumu' | 'suxiang' | 'kaiguang';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -78,6 +80,47 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'chuanjing', label: '穿井修井' },
   { id: 'kaitang', label: '开池塘' },
   { id: 'famu', label: '伐木' },
+  { id: 'gaiwu', label: '盖屋封顶' },
+  { id: 'pingji', label: '平整地基' },
+  { id: 'zhuqiang', label: '筑墙修墙' },
+  { id: 'jiama', label: '起工架马' },
+  { id: 'dingsang', label: '定磉立柱础' },
+  { id: 'shuzhu', label: '竖柱' },
+  { id: 'kaigou', label: '开沟排水' },
+  { id: 'xietu', label: '谢土' },
+  { id: 'andui', label: '安碓磨' },
+  { id: 'anji', label: '安装机器' },
+  { id: 'caihua', label: '彩画装饰' },
+  { id: 'xiezhen', label: '拍照画像' },
+  { id: 'ranbu', label: '染布作染' },
+  { id: 'xueyi', label: '学手艺' },
+  { id: 'duanru', label: '小儿断奶' },
+  { id: 'chuaner', label: '穿耳洞' },
+  { id: 'zaochuan', label: '造船修船' },
+  { id: 'diaoyu', label: '钓鱼捕鱼' },
+  { id: 'gemi', label: '收蜂割蜜' },
+  { id: 'zaojiu', label: '酿酒造曲' },
+  { id: 'hejiang', label: '做酱' },
+  { id: 'shangshu', label: '上书陈情' },
+  { id: 'shoufeng', label: '受封授职' },
+  { id: 'xingfan', label: '外出经商' },
+  { id: 'jingu', label: '浸种' },
+  { id: 'xiayang', label: '下秧育苗' },
+  { id: 'zaihe', label: '插秧' },
+  { id: 'gehe', label: '收割' },
+  { id: 'rucang', label: '粮食入仓' },
+  { id: 'yangcan', label: '养蚕' },
+  { id: 'majiu', label: '建马厩' },
+  { id: 'niulan', label: '建牛栏' },
+  { id: 'maizhu', label: '买猪' },
+  { id: 'zhujuan', label: '建猪圈' },
+  { id: 'maiqin', label: '买鸡鸭鹅' },
+  { id: 'qinshe', label: '建鸡鸭舍' },
+  { id: 'baochu', label: '孵小鸡鸭' },
+  { id: 'pochou', label: '斩草破土（葬）' },
+  { id: 'shoumu', label: '合寿木开生坟' },
+  { id: 'suxiang', label: '雕塑神像' },
+  { id: 'kaiguang', label: '神像开光' },
 ];
 
 /**
@@ -85,13 +128,15 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
  */
 export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'dongtu', 'anchuang', 'qifu'] },
-  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia'] },
+  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'duanru', 'chuaner'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
-  { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren'] },
-  { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi'] },
-  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan'] },
-  { label: '祭祀丧葬', ids: ['qifu', 'jizao', 'anzang', 'chuling'] },
-  { label: '农事畜牧', ids: ['zaizhong', 'famu', 'maima', 'maoniu'] },
+  { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu', 'andui', 'anji', 'caihua'] },
+  { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu'] },
+  { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
+  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang'] },
+  { label: '祭祀丧葬', ids: ['qifu', 'jizao', 'anzang', 'chuling', 'pochou', 'shoumu', 'suxiang', 'kaiguang'] },
+  { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi'] },
+  { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
 ];
 
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];

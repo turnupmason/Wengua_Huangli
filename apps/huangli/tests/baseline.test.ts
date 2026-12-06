@@ -1,6 +1,6 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.8.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 1. 现行规则集（yuxiaji-compat@1.9.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
  * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
  *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
  *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
@@ -10,12 +10,14 @@
  * 6. 1.5.0：「阴干＋已→巳」补收大偷修日丁巳（丁巳日九星恒害造作，修造等级不变，只多一条理由），并新增 16 个入口；原有入口与婚嫁等级逐日不变。
  * 7. 1.6.0：《入山伐木吉日》「王午」认作「壬午」：1.6.0 基线相对 1.5.0，只有伐木的壬午日变化。
  * 8. 1.7.0：天贼改用通书排法：相对 1.6.0，只有动土、上梁、安葬、分家、伐木在新旧天贼日上变化。
+ * 10. 1.9.0：只新增 41 个入口（R-YXJ-C41-001），原有入口与婚嫁逐日结论与 1.8.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
  *    （第 2、3 项只比对两边都有的事项，以 1.7.0 基线为终点；1.8.0 的变化由第 9 项解释。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.8.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.9.0.json';
+import v180 from './fixtures/baseline-yuxiaji-compat-1.8.0.json';
 import v170 from './fixtures/baseline-yuxiaji-compat-1.7.0.json';
 import v160 from './fixtures/baseline-yuxiaji-compat-1.6.0.json';
 import v150 from './fixtures/baseline-yuxiaji-compat-1.5.0.json';
@@ -230,7 +232,7 @@ describe('1.8.0：相对 1.7.0 的变化全部由 ZHENGLI R18、R20、R22、R26 
   const changed: { id: string; date: string; from: string; to: string }[] = [];
   for (const id of Object.keys(v170.events))
     for (const mo of months) {
-      const now = (base.events as Record<string, Record<string, string>>)[id][mo];
+      const now = (v180.events as Record<string, Record<string, string>>)[id][mo];
       const was = (v170.events as Record<string, Record<string, string>>)[id][mo];
       for (let i = 0; i < now.length; i++) if (now[i] !== was[i]) changed.push({ id, date: `${mo}-${String(i + 1).padStart(2, '0')}`, from: was[i], to: now[i] });
     }
@@ -257,5 +259,13 @@ describe('1.8.0：相对 1.7.0 的变化全部由 ZHENGLI R18、R20、R22、R26 
       }
     }
   });
-  it('婚嫁三对生肖等级不变（新增的都是提醒）', () => expect(base.jiaqu).toEqual(v170.jiaqu));
+  it('婚嫁三对生肖等级不变（新增的都是提醒）', () => expect(v180.jiaqu).toEqual(v170.jiaqu));
+});
+
+describe('1.9.0：只新增入口，原有入口与婚嫁逐日结论与 1.8.0 相同', () => {
+  it('原有入口', () => {
+    for (const id of Object.keys(v180.events)) expect((base.events as Record<string, unknown>)[id], id).toEqual((v180.events as Record<string, unknown>)[id]);
+  });
+  it('婚嫁三对生肖', () => expect(base.jiaqu).toEqual(v180.jiaqu));
+  it('新增 41 个入口都在基线里', () => expect(Object.keys(base.events).length - Object.keys(v180.events).length).toBe(41));
 });
