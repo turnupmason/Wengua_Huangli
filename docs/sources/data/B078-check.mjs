@@ -1,4 +1,4 @@
-// B078《永吉通书》机读表结构自检（AI 编写，未经人工审定）
+// B078《永吉通书》机读表结构自检（AI 编写；创始人 2026-12-06 授权默认审定）
 // 用法：node docs/sources/data/B078-check.mjs [文件…]   默认检查同目录 B078-j*.json
 // 查：能解析；每表 id 唯一；每行格数 = 列数；表头为「月」的表十二月齐全；格内两字干支须阳干配阳支（不合者须在该表 doubt／notes 说明；「己」打头视为己巳混排）。
 import { readFileSync, readdirSync } from 'node:fs';
