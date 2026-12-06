@@ -21,7 +21,7 @@
 | 坐山／天星 | [../sources/data/B050-24shan.json](../sources/data/B050-24shan.json)、[B078-24shan.json](../sources/data/B078-24shan.json)、[B014-qizheng.txt](../sources/data/B014-qizheng.txt) | B050、B078、B014 | 逐格录入：时宪度、透地、三元卦运、七政主恩用财难、天星化合 |
 | 年景 | [../sources/data/B064-dimujing.json](../sources/data/B064-dimujing.json) | B064 太岁地母经 | 六十年诗、卜全录（繁体），附公历年 |
 | 龙运 | [../sources/data/B050-longyun.txt](../sources/data/B050-longyun.txt) | B050 二十四龙运吉凶断 | 24 龙结构化 |
-| 道教科仪 | （待写） | B055 道门定制 | 已读卷一；待逐卷 |
+| 道教科仪 | [daojiao/B055-道门定制.md](daojiao/B055-道门定制.md) | B055 道门定制（162 页道藏影印） | 已逐页看图整理：逐页覆盖表、十卷斋醮程序、章表状牒疏牓券格式、罗天神位与各道场神位、坛场方位、日时禁忌 60 条（戊辰戊戌不上章及例外、天门开时、司命日、庚申月晦等）、存疑页表 |
 | 明代通书 | （待写） | B079 臞仙肘后神枢 | 已过目全书目录；逐月吉凶日 720 格待录 |
 | 日本历注 | （待写） | B072 簠簋内传卷一 | 已过目 |
 | 天文 | （待写） | B026 淮南子天文训 | 已读要点（八风、岁阴岁阳、太阴建除、厌日） |
