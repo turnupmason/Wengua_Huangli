@@ -1,0 +1,1246 @@
+{
+ "meta": {
+  "source": "禽星易见.docx（明 池本理撰，四库全书子部术数类，简体电子转录本）",
+  "ledger": "B043",
+  "by": "Claude（AI）",
+  "date": "2026-12-06",
+  "review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+  "locator": "段 N = 全文按两个以上全角空格切分后的序号（0 起），同 docs/sources/books/B043.md"
+ },
+ "xiu28": [
+  {
+   "idx": 0,
+   "xiu": "角",
+   "name": "角木蛟",
+   "yao": "木",
+   "qin": "蛟",
+   "yuanchen_gong": "辰",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": "伏一切水禽并飞禽",
+   "tian_name": "华盖星",
+   "star_count": 2,
+   "zodiac": "天秤",
+   "fenye": "兖州郑国",
+   "kind": "水禽：水中独角龙（蛟）",
+   "jiangxing": "五元甲午",
+   "yongshi": "四水时",
+   "he": "昴参亢",
+   "shi_tun": "女虚危（降诸禽）",
+   "wei": "井毕牛",
+   "huagai": "卯",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬午后衰",
+   "bo": {
+    "江湖": "极尊贵",
+    "山林田野": "凶",
+    "寅": "龙虎争珠",
+    "午": "龙奔枯井",
+    "戌": "蛟龙失水"
+   },
+   "xing": "喜风雨雾露黑云"
+  },
+  {
+   "idx": 1,
+   "xiu": "亢",
+   "name": "亢金龙",
+   "yao": "金",
+   "qin": "龙",
+   "yuanchen_gong": "辰",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": "伏一切水禽并飞禽",
+   "tian_name": "武昌星",
+   "star_count": 4,
+   "zodiac": "天秤",
+   "fenye": "兖州郑国",
+   "kind": "水禽：八爪双角金龙",
+   "jiangxing": "二元己卯",
+   "yongshi": "四土时",
+   "he": "角牛",
+   "shi_tun": "女危虚室（降诸禽）",
+   "wei": "井毕",
+   "huagai": "卯",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬午后衰",
+   "bo": {
+    "亥": "困龙出井",
+    "卯": "龙居浅水",
+    "未": "龙入镬汤"
+   },
+   "xing": "喜猛风细雨云雾，宜壬癸乡；聋，以鼻闻"
+  },
+  {
+   "idx": 2,
+   "xiu": "氐",
+   "name": "氐土貉",
+   "yao": "土",
+   "qin": "貉",
+   "yuanchen_gong": "卯",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "天儒星",
+   "star_count": 4,
+   "zodiac": "天竭（天蝎）",
+   "fenye": "豫州宋国",
+   "kind": "地禽：貉（千年狐精所化）",
+   "jiangxing": "六元甲子",
+   "yongshi": "四火时",
+   "he": "娄",
+   "shi_tun": "胃昴",
+   "wei": "尾箕奎娄井毕",
+   "huagai": "卯",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬午后衰",
+   "bo": {
+    "申": "自带空亡",
+    "子": "古镜重磨",
+    "辰": "龙大隐"
+   },
+   "xing": "日伏夜游，喜天阴怕日出；忌泊汤火；宜出乾坤方"
+  },
+  {
+   "idx": 3,
+   "xiu": "房",
+   "name": "房日兔",
+   "yao": "日",
+   "qin": "兔",
+   "yuanchen_gong": "卯",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "悍狡星",
+   "star_count": 4,
+   "zodiac": "天竭",
+   "fenye": "豫州宋国",
+   "kind": "地禽：兔",
+   "jiangxing": "二元己酉",
+   "yongshi": "四木时",
+   "he": "奎",
+   "shi_tun": "无吞啖",
+   "wei": "尾箕娄毕井",
+   "huagai": "壬",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏午前旺，秋冬衰",
+   "bo": {
+    "巳": "灯照空房",
+    "酉": "守株待兔",
+    "丑": "隔江射兔"
+   },
+   "xing": "日伏夜游，喜泊山林平地；东方太阳火星寄太阴宫"
+  },
+  {
+   "idx": 4,
+   "xiu": "心",
+   "name": "心月狐",
+   "yao": "月",
+   "qin": "狐",
+   "yuanchen_gong": "卯",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "文章星",
+   "star_count": 3,
+   "zodiac": "天竭",
+   "fenye": "豫州宋国",
+   "kind": "地禽：狐",
+   "jiangxing": "六元甲子（原文；按七元四将推算应为六元甲午）",
+   "yongshi": "四金时",
+   "he": "壁",
+   "shi_tun": "胃昴",
+   "wei": "奎娄尾箕",
+   "huagai": "乾",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "寅": "狐假虎威",
+    "午": "贮疑",
+    "戌": "阴阳不破载"
+   },
+   "xing": "日伏夜游，多疑好睡善变化；东方太阴水星"
+  },
+  {
+   "idx": 5,
+   "xiu": "尾",
+   "name": "尾火虎",
+   "yao": "火",
+   "qin": "虎",
+   "yuanchen_gong": "寅",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": null,
+   "gaoqin_seg8_11": "伏一切山禽",
+   "tian_name": "威烈星",
+   "star_count": 9,
+   "zodiac": "人马",
+   "fenye": "幽州燕国",
+   "kind": "地禽：虎",
+   "jiangxing": "三元己卯",
+   "yongshi": "四木时",
+   "he": "室",
+   "shi_tun": "牛娄鬼柳张壁（降诸禽）",
+   "wei": "毕井奎",
+   "huagai": "戌",
+   "jiangxing_pos": null,
+   "wangshuai": "四季旺",
+   "bo": {
+    "亥": "虎啸高峰",
+    "卯": "猛虎出林",
+    "未": "二虎争岩"
+   },
+   "xing": "深山岩谷，日伏夜游，火星之精，畏日出，天寒则威"
+  },
+  {
+   "idx": 6,
+   "xiu": "箕",
+   "name": "箕水豹",
+   "yao": "水",
+   "qin": "豹",
+   "yuanchen_gong": "寅",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": "伏一切山禽",
+   "tian_name": "文昌星",
+   "star_count": 4,
+   "zodiac": "人马",
+   "fenye": "幽州燕国",
+   "kind": "地禽：豹",
+   "jiangxing": "七元甲子",
+   "yongshi": "四金时",
+   "he": "危",
+   "shi_tun": "吞伏百兽",
+   "wei": "井毕奎",
+   "huagai": "坤",
+   "jiangxing_pos": "申",
+   "wangshuai": "四季旺，春月稍忌",
+   "bo": {
+    "申": "猛虎出林",
+    "子": "镜挂妆台（此宫化龙）",
+    "辰": "虎遭陷阱"
+   },
+   "xing": "怕日出喜阴晴"
+  },
+  {
+   "idx": 7,
+   "xiu": "斗",
+   "name": "斗木蟹",
+   "yao": "木",
+   "qin": "蟹",
+   "yuanchen_gong": "丑",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "武威星",
+   "star_count": 6,
+   "zodiac": "磨竭",
+   "fenye": "杨州越国",
+   "kind": "水禽：螃蟹（一云獬豸）",
+   "jiangxing": "三元己酉",
+   "yongshi": "四水时",
+   "he": "虚",
+   "shi_tun": "张翼轸",
+   "wei": "尾箕娄毕井鬼",
+   "huagai": "坤",
+   "jiangxing_pos": "未",
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "巳": "顺曲落陷",
+    "酉": "游鱼弄波",
+    "丑": "出明入暗"
+   },
+   "xing": "禽中最弱"
+  },
+  {
+   "idx": 8,
+   "xiu": "牛",
+   "name": "牛金牛",
+   "yao": "金",
+   "qin": "牛",
+   "yuanchen_gong": "丑",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "武昌星",
+   "star_count": 6,
+   "zodiac": "磨竭",
+   "fenye": "杨州越国",
+   "kind": "地禽：牛",
+   "jiangxing": "七元甲午",
+   "yongshi": "四土时",
+   "he": "女",
+   "shi_tun": "翼",
+   "wei": "尾箕奎毕娄",
+   "huagai": null,
+   "jiangxing_pos": "巳",
+   "wangshuai": "春夏衰，秋冬得地；旺在巳",
+   "bo": {
+    "寅": "负载山林",
+    "午": "耕而食",
+    "戌": "犀牛失角"
+   },
+   "xing": "中宫土宿之曜、太白金星；怕天寒雨雪喜晴暖；能战虎豹"
+  },
+  {
+   "idx": 9,
+   "xiu": "女",
+   "name": "女土蝠",
+   "yao": "土",
+   "qin": "蝠",
+   "yuanchen_gong": "子",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "阴谋星",
+   "star_count": 4,
+   "zodiac": "宝瓶",
+   "fenye": "青州齐国",
+   "kind": "飞禽：飞鼠（蝠）",
+   "jiangxing": "四元己卯",
+   "yongshi": "四火时",
+   "he": "牛",
+   "shi_tun": "无食",
+   "wei": "角亢翼娄",
+   "huagai": "申",
+   "jiangxing_pos": "柳（原文如此）",
+   "wangshuai": "春冬衰，夏秋旺；惊蛰后九月前有气",
+   "bo": {
+    "亥": "金钗落井",
+    "卯": "妖女鹰网",
+    "未": "阴杀（又曰蝠怀阴险）"
+   },
+   "xing": "喜晴怕冷，日伏夜游"
+  },
+  {
+   "idx": 10,
+   "xiu": "虚",
+   "name": "虚日鼠",
+   "yao": "日",
+   "qin": "鼠",
+   "yuanchen_gong": "子",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "幽劫星",
+   "star_count": 2,
+   "zodiac": "宝瓶",
+   "fenye": "青州齐国",
+   "kind": "地禽：鼠",
+   "jiangxing": "一元甲子",
+   "yongshi": "四木时",
+   "he": "斗",
+   "shi_tun": "无食",
+   "wei": "角亢娄",
+   "huagai": "丙",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬中平",
+   "bo": {
+    "申": "五虚六耗",
+    "子": "伏断",
+    "辰": "遥望有气"
+   },
+   "xing": "日伏夜游，秋冬饱暖"
+  },
+  {
+   "idx": 11,
+   "xiu": "危",
+   "name": "危月燕",
+   "yao": "月",
+   "qin": "燕",
+   "yuanchen_gong": "子",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "天淫星",
+   "star_count": 4,
+   "zodiac": "宝瓶",
+   "fenye": "青州齐国",
+   "kind": "天禽：燕",
+   "jiangxing": "四元己酉",
+   "yongshi": "四金时",
+   "he": "箕",
+   "shi_tun": "无食",
+   "wei": "角亢毕尾箕奎",
+   "huagai": "牛（原文如此）",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬衰；春社后秋社前有气",
+   "bo": {
+    "巳": "燕垒南枝",
+    "酉": "紫燕栖梁",
+    "丑": "船下危滩"
+   },
+   "xing": "喜微风暖日"
+  },
+  {
+   "idx": 12,
+   "xiu": "室",
+   "name": "室火猪",
+   "yao": "火",
+   "qin": "猪",
+   "yuanchen_gong": "亥",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "云汉星",
+   "star_count": 6,
+   "zodiac": "双鱼",
+   "fenye": "并州卫国",
+   "kind": "地禽：猪",
+   "jiangxing": "一元甲午",
+   "yongshi": "四木时",
+   "he": "尾",
+   "shi_tun": "女翼危",
+   "wei": "尾箕奎娄毕",
+   "huagai": "丙",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬衰；四季得地",
+   "bo": {
+    "午": "小船失棹",
+    "寅": "暗室思明",
+    "戌": "室揖囚禁"
+   },
+   "xing": "日游夜伏；天将雨则猪进沙水"
+  },
+  {
+   "idx": 13,
+   "xiu": "壁",
+   "name": "壁水㺄",
+   "yao": "水",
+   "qin": "㺄",
+   "yuanchen_gong": "亥",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "文章星",
+   "star_count": 2,
+   "zodiac": "双鱼",
+   "fenye": "并州卫国",
+   "kind": "水禽：獭（㺄）",
+   "jiangxing": "五元己卯",
+   "yongshi": "四金时",
+   "he": "心",
+   "shi_tun": "轸翼",
+   "wei": "尾箕奎娄毕",
+   "huagai": "丙",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬得禄",
+   "bo": {
+    "亥": "灾失伏藏",
+    "卯": "比用落濠",
+    "未": "伏殃荒野"
+   },
+   "xing": "日伏夜游，喜天寒暗雨"
+  },
+  {
+   "idx": 14,
+   "xiu": "奎",
+   "name": "奎木狼",
+   "yao": "木",
+   "qin": "狼",
+   "yuanchen_gong": "戌",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": "伏一切山禽",
+   "tian_name": "华盖星",
+   "star_count": 6,
+   "zodiac": "白羊",
+   "fenye": "徐州鲁国",
+   "kind": "山禽：狼",
+   "jiangxing": "二元甲子",
+   "yongshi": "四水时",
+   "he": "房",
+   "shi_tun": "食百兽",
+   "wei": "毕井尾箕",
+   "huagai": null,
+   "jiangxing_pos": null,
+   "wangshuai": "四季旺",
+   "bo": {
+    "申": "缀花结子",
+    "子": "镜挂妆台（化龙）",
+    "辰": "庆会风云（化鳌，食角亢尾箕）"
+   },
+   "xing": "日伏夜游，喜天寒云雾"
+  },
+  {
+   "idx": 15,
+   "xiu": "娄",
+   "name": "娄金狗",
+   "yao": "金",
+   "qin": "狗",
+   "yuanchen_gong": "戌",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "天剑星",
+   "star_count": 3,
+   "zodiac": "白羊",
+   "fenye": "徐州鲁国",
+   "kind": "地禽：狗",
+   "jiangxing": "五元己酉",
+   "yongshi": "四土时",
+   "he": "氐",
+   "shi_tun": "房心虚室胃昴鬼柳张氐",
+   "wei": "尾箕奎井",
+   "huagai": "戌",
+   "jiangxing_pos": null,
+   "wangshuai": "春秋冬旺，夏月衰",
+   "bo": {
+    "巳": "铸印御厨",
+    "酉": "凿井求泉",
+    "丑": "天仓饭食"
+   },
+   "xing": "四季得地，喜风云雾露"
+  },
+  {
+   "idx": 16,
+   "xiu": "胃",
+   "name": "胃土雉",
+   "yao": "土",
+   "qin": "雉",
+   "yuanchen_gong": "酉",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": null,
+   "gaoqin_seg8_11": null,
+   "tian_name": "谏官星",
+   "star_count": 3,
+   "zodiac": "金牛",
+   "fenye": "冀州赵国",
+   "kind": "山禽：雉",
+   "jiangxing": "二元甲午",
+   "yongshi": "四火时",
+   "he": "亢",
+   "shi_tun": "翼轸",
+   "wei": "氐心奎娄毕",
+   "huagai": "辰",
+   "jiangxing_pos": "卯",
+   "wangshuai": "春夏旺，秋月利，冬衰",
+   "bo": {
+    "寅": "游好斩关",
+    "午": "五德丹凤",
+    "戌": "凤凰在笼"
+   },
+   "xing": "四季得地，日游夜伏，喜天阴；中央镇星"
+  },
+  {
+   "idx": 17,
+   "xiu": "昴",
+   "name": "昴日鸡",
+   "yao": "日",
+   "qin": "鸡",
+   "yuanchen_gong": "酉",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": null,
+   "gaoqin_seg8_11": null,
+   "tian_name": "天都星",
+   "star_count": 7,
+   "zodiac": "金牛",
+   "fenye": "冀州赵国",
+   "kind": "地禽：鸡",
+   "jiangxing": "六元己卯",
+   "yongshi": "四木时",
+   "he": "角",
+   "shi_tun": "轸",
+   "wei": "奎娄氐心毕",
+   "huagai": "巽",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "亥": "鸡唱黄昏",
+    "卯": "凤凰展翅",
+    "未": "飞凤失巢"
+   },
+   "xing": "四季得地，日游夜伏；鸡有五德"
+  },
+  {
+   "idx": 18,
+   "xiu": "毕",
+   "name": "毕月乌",
+   "yao": "月",
+   "qin": "乌",
+   "yuanchen_gong": "酉",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": "伏一切水地禽并飞禽",
+   "tian_name": "天栖星",
+   "star_count": 8,
+   "zodiac": "金牛",
+   "fenye": "冀州赵国",
+   "kind": "天禽：乌（老鸦）",
+   "jiangxing": "三元甲子",
+   "yongshi": "四金时",
+   "he": "轸",
+   "shi_tun": "翼轸胃昴心房虚牛室（伏诸禽）",
+   "wei": "尾箕角亢井娄氐",
+   "huagai": "丑",
+   "jiangxing_pos": "寅",
+   "wangshuai": "四季皆旺",
+   "bo": {
+    "申": "灵雀捕蟾",
+    "子": "狂鸦啄噪",
+    "辰": "云遮明月"
+   },
+   "xing": "惟六月十六日直之大忌；日游夜伏，喜暖风晴日"
+  },
+  {
+   "idx": 19,
+   "xiu": "觜",
+   "name": "觜火猴",
+   "yao": "火",
+   "qin": "猴",
+   "yuanchen_gong": "申",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "威谪星",
+   "star_count": 3,
+   "zodiac": "阴阳",
+   "fenye": "益州魏国",
+   "kind": "山禽：猴",
+   "jiangxing": "六元己酉",
+   "yongshi": "四木时",
+   "he": "翼",
+   "shi_tun": "房",
+   "wei": "尾箕奎娄参",
+   "huagai": "癸",
+   "jiangxing_pos": null,
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "巳": "逆风打火",
+    "酉": "朱口破石",
+    "丑": "猴坐高林"
+   },
+   "xing": "喜泊园林，逢兔则欢，爱晴怕雪雨"
+  },
+  {
+   "idx": 20,
+   "xiu": "参",
+   "name": "参水猿",
+   "yao": "水",
+   "qin": "猿",
+   "yuanchen_gong": "申",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "文章星",
+   "star_count": 6,
+   "zodiac": "阴阳",
+   "fenye": "益州魏国",
+   "kind": "山禽：猿",
+   "jiangxing": "三元甲午",
+   "yongshi": "四金时",
+   "he": "张",
+   "shi_tun": "心",
+   "wei": "虚箕奎娄井",
+   "huagai": null,
+   "jiangxing_pos": "申",
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "寅": "猿啼夜月",
+    "午": "顺水行舟",
+    "戌": "孤猿失伴"
+   },
+   "xing": "喜天晴怕秽浊，主风雨近贵人"
+  },
+  {
+   "idx": 21,
+   "xiu": "井",
+   "name": "井木犴",
+   "yao": "木",
+   "qin": "犴",
+   "yuanchen_gong": "未",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": "伏一切山水禽",
+   "tian_name": "天威星",
+   "star_count": 8,
+   "zodiac": "巨蟹",
+   "fenye": "雍州秦国",
+   "kind": "瑞禽：犴（状如虎），二十八宿之主、禽星之王、六贵尊星",
+   "jiangxing": "七元己卯",
+   "yongshi": "四水时",
+   "he": "星",
+   "shi_tun": "尾箕角亢奎娄",
+   "wei": "心毕虚柳",
+   "huagai": null,
+   "jiangxing_pos": null,
+   "wangshuai": "春夏冬旺，秋稍不利",
+   "bo": {
+    "亥": "刻舟求剑",
+    "卯": "孤雁衔芦",
+    "未": "刻舟待佳音"
+   },
+   "xing": "得猛风云雾吉"
+  },
+  {
+   "idx": 22,
+   "xiu": "鬼",
+   "name": "鬼金羊",
+   "yao": "金",
+   "qin": "羊",
+   "yuanchen_gong": "未",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "天狼星",
+   "star_count": 5,
+   "zodiac": "巨蟹",
+   "fenye": "雍州秦国",
+   "kind": "地禽：羊",
+   "jiangxing": "四元甲子",
+   "yongshi": "四土时",
+   "he": "柳",
+   "shi_tun": "无食",
+   "wei": "尾箕奎心氐毕娄",
+   "huagai": "寅",
+   "jiangxing_pos": "辰",
+   "wangshuai": "春夏衰，秋冬旺",
+   "bo": {
+    "申": "羊行夜路",
+    "子": "五鬼争持",
+    "辰": "羝羊触藩"
+   },
+   "xing": "日游夜伏，喜微风暖日；太白之宿"
+  },
+  {
+   "idx": 23,
+   "xiu": "柳",
+   "name": "柳土獐",
+   "yao": "土",
+   "qin": "獐",
+   "yuanchen_gong": "午",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阴",
+   "gaoqin_seg8_11": null,
+   "tian_name": "中央星",
+   "star_count": 8,
+   "zodiac": "狮子",
+   "fenye": "三河周国",
+   "kind": "山禽：獐",
+   "jiangxing": "七元己酉",
+   "yongshi": "四火时",
+   "he": "鬼",
+   "shi_tun": "无食",
+   "wei": "尾箕奎娄",
+   "huagai": "壬",
+   "jiangxing_pos": "卯",
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "巳": "醉看过桥",
+    "酉": "丑妇照镜",
+    "丑": "九鬼夜游"
+   },
+   "xing": "日伏夜游，喜天阴晴暗"
+  },
+  {
+   "idx": 24,
+   "xiu": "星",
+   "name": "星日马",
+   "yao": "日",
+   "qin": "马",
+   "yuanchen_gong": "午",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "天贼星",
+   "star_count": 6,
+   "zodiac": "狮子",
+   "fenye": "三河周国",
+   "kind": "地禽：马，六贵尊星",
+   "jiangxing": "四元甲午",
+   "yongshi": "四木时",
+   "he": "井",
+   "shi_tun": "壁",
+   "wei": "尾箕奎娄",
+   "huagai": "壬",
+   "jiangxing_pos": "午",
+   "wangshuai": "四季旺",
+   "bo": {
+    "寅": "陆地行车",
+    "午": "三光普照（一云红光贯日）",
+    "戌": "升殿朝元"
+   },
+   "xing": "出入遇贵，喜微风暖日怕天寒雨雪；南方火曜"
+  },
+  {
+   "idx": 25,
+   "xiu": "张",
+   "name": "张月鹿",
+   "yao": "月",
+   "qin": "鹿",
+   "yuanchen_gong": "午",
+   "day_night_seg3": "日禽",
+   "yinyang_seg254": "阳",
+   "gaoqin_seg8_11": null,
+   "tian_name": "尊崇星",
+   "star_count": 6,
+   "zodiac": "狮子",
+   "fenye": "三河周国",
+   "kind": "山禽：鹿",
+   "jiangxing": "一元己卯",
+   "yongshi": "四金时",
+   "he": "参",
+   "shi_tun": "无食",
+   "wei": "尾箕奎娄毕井",
+   "huagai": "辰",
+   "jiangxing_pos": "寅",
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "亥": "稼穑",
+    "卯": "玄胎正肥",
+    "未": "天网四张"
+   },
+   "xing": "日游夜伏，喜微风暖日"
+  },
+  {
+   "idx": 26,
+   "xiu": "翼",
+   "name": "翼火蛇",
+   "yao": "火",
+   "qin": "蛇",
+   "yuanchen_gong": "巳",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": null,
+   "gaoqin_seg8_11": null,
+   "tian_name": "八奇星",
+   "star_count": 21,
+   "zodiac": "双女",
+   "fenye": "荆州楚国",
+   "kind": "地禽：蛇",
+   "jiangxing": "五元甲子",
+   "yongshi": "四木时",
+   "he": "觜",
+   "shi_tun": "女虚危",
+   "wei": "奎娄毕",
+   "huagai": "巽",
+   "jiangxing_pos": "巳",
+   "wangshuai": "春夏旺，秋冬伏藏",
+   "bo": {
+    "申": "枯竹摇风",
+    "子": "取方就圆",
+    "辰": "鱼跃龙门"
+   },
+   "xing": "喜猛风暴雨"
+  },
+  {
+   "idx": 27,
+   "xiu": "轸",
+   "name": "轸水蚓",
+   "yao": "水",
+   "qin": "蚓",
+   "yuanchen_gong": "巳",
+   "day_night_seg3": "夜禽",
+   "yinyang_seg254": null,
+   "gaoqin_seg8_11": null,
+   "tian_name": "天毒星",
+   "star_count": 7,
+   "zodiac": "双女",
+   "fenye": "荆州楚国",
+   "kind": "地禽：蚯蚓",
+   "jiangxing": "一元己酉",
+   "yongshi": "四金时",
+   "he": "壁",
+   "shi_tun": "无食",
+   "wei": "昴胃危虚",
+   "huagai": "巽",
+   "jiangxing_pos": "申",
+   "wangshuai": "春夏旺，秋冬衰",
+   "bo": {
+    "巳": "乘车逐马",
+    "酉": "宝车无轮",
+    "丑": "车驾飞轮"
+   },
+   "xing": "水星；旱久蚓出地盘旋则骤雨至；喜天阴晴"
+  }
+ ],
+ "fu_bo_seg3": [
+  {
+   "xiu": "亢",
+   "gong": "亥",
+   "ke": "乐宫，困龙出井"
+  },
+  {
+   "xiu": "亢",
+   "gong": "巳",
+   "ke": "喜宫，富贵得所"
+  },
+  {
+   "xiu": "尾",
+   "gong": "卯",
+   "ke": "猛虎出林"
+  },
+  {
+   "xiu": "心",
+   "gong": "寅",
+   "ke": "变虎，狐假虎威"
+  },
+  {
+   "xiu": "胃",
+   "gong": "寅",
+   "ke": "天宫变化之地，斩关；以谋胜不以力胜"
+  },
+  {
+   "xiu": "箕",
+   "gong": "子",
+   "ke": "旺地喜宫，豹变"
+  },
+  {
+   "xiu": "奎",
+   "gong": "子",
+   "ke": "乐宫，镜挂妆台"
+  },
+  {
+   "xiu": "觜",
+   "gong": "丑",
+   "ke": "猴在高林，秋冬得禄"
+  },
+  {
+   "xiu": "轸",
+   "gong": "丑",
+   "ke": "断轮，惟六月占吉"
+  },
+  {
+   "xiu": "虚",
+   "gong": "辰",
+   "ke": "遥望有气，谋事有成，出行吉"
+  },
+  {
+   "xiu": "翼",
+   "gong": "辰",
+   "ke": "鱼跃龙门（蛇入龙窝化龙），利应试"
+  },
+  {
+   "xiu": "星",
+   "gong": "午",
+   "ke": "乐宫，三光普照／红光贯日"
+  },
+  {
+   "xiu": "参",
+   "gong": "午",
+   "ke": "好合之地，顺水行舟"
+  },
+  {
+   "xiu": "房",
+   "gong": "酉",
+   "ke": "守株待兔；宜变不宜守旧，惟秋月吉"
+  },
+  {
+   "xiu": "危",
+   "gong": "酉",
+   "ke": "化大鹏，降诸兽"
+  },
+  {
+   "xiu": "心",
+   "gong": "午",
+   "ke": "贮疑，作事犹豫"
+  },
+  {
+   "xiu": "心",
+   "gong": "天宫",
+   "ke": "化麒麟，能降犴"
+  },
+  {
+   "xiu": "娄",
+   "gong": "巳",
+   "ke": "长生喜宫，铸印御厨；利科举远行赴任"
+  },
+  {
+   "xiu": "井",
+   "gong": "未",
+   "ke": "库地为庙，刻舟待佳音"
+  },
+  {
+   "xiu": "井",
+   "gong": "亥",
+   "ke": "刻舟求剑"
+  },
+  {
+   "xiu": "井",
+   "gong": "卯",
+   "ke": "孤雁衔芦"
+  },
+  {
+   "xiu": "井",
+   "gong": "天宫／月宫／风位",
+   "ke": "能吞龙食虎，求官贵显"
+  },
+  {
+   "xiu": "角",
+   "gong": "午",
+   "ke": "汤火，五六月占不利"
+  },
+  {
+   "xiu": "亢",
+   "gong": "未",
+   "ke": "汤火，五六月占不利"
+  },
+  {
+   "xiu": "箕",
+   "gong": "辰",
+   "ke": "忌宫，虎遭陷阱"
+  },
+  {
+   "xiu": "参",
+   "gong": "寅",
+   "ke": "忌宫，猿狐失伴（详解寅作「猿啼夜月」、戌作「孤猿失伴」）"
+  },
+  {
+   "xiu": "鬼",
+   "gong": "申",
+   "ke": "忌宫，羊行夜路"
+  },
+  {
+   "xiu": "牛",
+   "gong": "戌",
+   "ke": "丑刑戌，犀失牛角"
+  },
+  {
+   "xiu": "昴",
+   "gong": "未",
+   "ke": "飞凤失巢"
+  },
+  {
+   "xiu": "昴",
+   "gong": "亥",
+   "ke": "凤凰折翅（详解亥作「鸡唱黄昏」）；又云化蛟"
+  },
+  {
+   "xiu": "昴",
+   "gong": "卯",
+   "ke": "化凤"
+  },
+  {
+   "xiu": "胃",
+   "gong": "午",
+   "ke": "化鹰，能食狐"
+  },
+  {
+   "xiu": "斗",
+   "gong": "丑",
+   "ke": "忌宫，游鱼弄波（详解丑作「出明入暗」、酉作「游鱼弄波」）"
+  },
+  {
+   "xiu": "壁",
+   "gong": "亥",
+   "ke": "忌宫，灾失伏藏；占宅百怪在门"
+  },
+  {
+   "xiu": "危",
+   "gong": "巳",
+   "ke": "朱口，燕垒南枝"
+  },
+  {
+   "xiu": "危",
+   "gong": "丑",
+   "ke": "船下危滩"
+  },
+  {
+   "xiu": "觜",
+   "gong": "巳",
+   "ke": "逆宫，逆风打火；猴入蛇窟"
+  },
+  {
+   "xiu": "觜",
+   "gong": "酉",
+   "ke": "朱口破石，主是非"
+  },
+  {
+   "xiu": "室",
+   "gong": "寅",
+   "ke": "忌宫，暗室思明；猪临虎穴"
+  },
+  {
+   "xiu": "室",
+   "gong": "午",
+   "ke": "旺甚，小舟失棹"
+  },
+  {
+   "xiu": "室",
+   "gong": "戌",
+   "ke": "囚禁"
+  },
+  {
+   "xiu": "房",
+   "gong": "丑",
+   "ke": "畏宫，隔江射兔"
+  },
+  {
+   "xiu": "房",
+   "gong": "巳",
+   "ke": "灯照空房，妻妾不利"
+  },
+  {
+   "xiu": "氐",
+   "gong": "申",
+   "ke": "自带空亡，破财失脱"
+  },
+  {
+   "xiu": "虚",
+   "gong": "申",
+   "ke": "入觜位，鼠被猴擒，钱财耗散"
+  },
+  {
+   "xiu": "女",
+   "gong": "卯",
+   "ke": "伏断之宫，子刑卯为自刑"
+  },
+  {
+   "xiu": "轸",
+   "gong": "卯",
+   "ke": "畏宫"
+  },
+  {
+   "xiu": "星",
+   "gong": "寅",
+   "ke": "禄库，陆地行车"
+  },
+  {
+   "xiu": "星",
+   "gong": "戌",
+   "ke": "升殿朝元"
+  },
+  {
+   "xiu": "毕",
+   "gong": "子",
+   "ke": "狂鸦啄噪"
+  },
+  {
+   "xiu": "毕",
+   "gong": "辰",
+   "ke": "翅遮明月（详解作「云遮明月」）"
+  },
+  {
+   "xiu": "毕",
+   "gong": "申",
+   "ke": "灵雀捕蟾"
+  },
+  {
+   "xiu": "娄",
+   "gong": "巳／丑",
+   "ke": "化天鳌，能擒狼豹"
+  },
+  {
+   "xiu": "娄",
+   "gong": "天宫／汤火",
+   "ke": "化狮子，反食诸禽；不利西行"
+  },
+  {
+   "xiu": "牛",
+   "gong": "午",
+   "ke": "能食乌"
+  },
+  {
+   "xiu": "牛",
+   "gong": "寅",
+   "ke": "乌化鹏反食牛"
+  },
+  {
+   "xiu": "角",
+   "gong": "江湖",
+   "ke": "兴云布雨"
+  },
+  {
+   "xiu": "房",
+   "gong": "酉",
+   "ke": "兔望蟾而孕：喜宫，遇月旬占之吉"
+  }
+ ],
+ "qiyuan": [
+  {
+   "yuan": 1,
+   "jiazi_xiu": "虚",
+   "si_jiang": {
+    "甲子": "虚",
+    "己卯": "张",
+    "甲午": "室",
+    "己酉": "轸"
+   }
+  },
+  {
+   "yuan": 2,
+   "jiazi_xiu": "奎",
+   "si_jiang": {
+    "甲子": "奎",
+    "己卯": "亢",
+    "甲午": "胃",
+    "己酉": "房"
+   }
+  },
+  {
+   "yuan": 3,
+   "jiazi_xiu": "毕",
+   "si_jiang": {
+    "甲子": "毕",
+    "己卯": "尾",
+    "甲午": "参",
+    "己酉": "斗"
+   }
+  },
+  {
+   "yuan": 4,
+   "jiazi_xiu": "鬼",
+   "si_jiang": {
+    "甲子": "鬼",
+    "己卯": "女",
+    "甲午": "星",
+    "己酉": "危"
+   }
+  },
+  {
+   "yuan": 5,
+   "jiazi_xiu": "翼",
+   "si_jiang": {
+    "甲子": "翼",
+    "己卯": "壁",
+    "甲午": "角",
+    "己酉": "娄"
+   }
+  },
+  {
+   "yuan": 6,
+   "jiazi_xiu": "氐",
+   "si_jiang": {
+    "甲子": "氐",
+    "己卯": "昴",
+    "甲午": "心",
+    "己酉": "觜"
+   }
+  },
+  {
+   "yuan": 7,
+   "jiazi_xiu": "箕",
+   "si_jiang": {
+    "甲子": "箕",
+    "己卯": "井",
+    "甲午": "牛",
+    "己酉": "柳"
+   }
+  }
+ ],
+ "qiyuan_jiang_verse_seg17": "一元虚张室轸，二元奎亢胃房，三元毕尾参斗，四元鬼女星危，五元翼壁角娄，六元氐昴心觜，七元箕井牛柳（与推算逐一相符）",
+ "tun_dan_seg13": [
+  "角亢：吞危、牛",
+  "虚、女：逢蛇（翼）而走",
+  "狼（奎）：吞羊（鬼）、兔（房）、猪（室）、獐（柳）",
+  "虎豹（尾箕）逢牛：牛命伤",
+  "猿猴（参觜）、猪（室）、鼠（虚）：忧逢狗（娄）",
+  "狐（心）、马（星）、鹿（张）、羊（鬼）：忌虎口",
+  "犴（井）未行时：龙虎（亢尾）吞之；奎狼、蛟（角）、豹（箕）亦难禁",
+  "㺄（壁）与猪（室）：皆吞食蚓（轸）",
+  "蚓（轸）：逢鸡（昴）雉（胃）亡身",
+  "鸡（昴）雉（胃）：逢蛇必被克；亦忧蛇啖",
+  "觜参：怕狼（奎）兼虎（尾）",
+  "㺄（壁）、室：防毕月乌",
+  "虎（尾）、狼（奎）、箕：遇危（化鹏）临变；井犴逢之必输（原句主宾有歧义）",
+  "室、柳、壁、张、鬼：遭虎豹奎狼类，进退皆被伤",
+  "房兔、娄狗：虎豹狼临则命倾；遇猪（室）羊（鬼）须忌避",
+  "牛、危、胃、昴、女、房、虚：切忌毕月乌",
+  "獐鹿猪羊（柳张室鬼）与壁㺄：逢金狗（娄）尽输",
+  "猪（室）食蛇（翼）",
+  "狐（心）捉犴（井）",
+  "氐作斗（意未详）",
+  "房食奎",
+  "危化鹏则蛇（翼）命丧",
+  "蛇变龙则牛命危",
+  "结语：相吞相食惟看强弱"
+ ],
+ "note": "xiu28.bo 为段136–189逐禽详解的三处泊宫课名；fu_bo_seg3 为《演禽赋》注中的泊宫课名，两处有出入者已在 ke 中注明。jiangxing 为原文「遇×元××为将星」，与七元四将推算逐一核对，仅心宿原文「六元甲子」与推算（六元甲午）不合。yongshi「用四×时」原书未释。合、食、畏、华盖、将星位照录（干＝乾、㢲＝巽）。yinyang_seg254 原文危宿阴阳两见，尾胃昴翼轸未列。"
+}
