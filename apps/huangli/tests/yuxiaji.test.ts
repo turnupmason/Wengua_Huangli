@@ -30,6 +30,7 @@ describe('玉匣记择日', () => {
 
   it('every listed event has ganzhi lists that parse', () => {
     for (const e of EVENTS) {
+      if (e.match) continue; // 1.3.0 按农历日、大小月或多表判定的入口，见 tests/rule-a-events.test.ts
       const sizes = e.byMonth ? Object.values(e.byMonth).map((s) => s.size) : [e.list!.size];
       for (const n of sizes) expect(n).toBeGreaterThan(1);
     }

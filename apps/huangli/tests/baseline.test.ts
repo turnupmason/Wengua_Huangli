@@ -1,14 +1,17 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.2.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 1. 现行规则集（yuxiaji-compat@1.3.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
  * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
  *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
  *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
  * 3. 与 1.1.0 相比，每一个变化都只能由 1.2.0 的 ③④ 解释。
+ * 4. 1.3.0 只新增 10 个入口（订婚定亲……除灵），原有入口与婚嫁逐日结论与 1.2.0 完全相同。
+ *    （第 2、3 项只比对两边都有的事项。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.2.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.3.0.json';
+import v120 from './fixtures/baseline-yuxiaji-compat-1.2.0.json';
 import prev from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
 import old from './fixtures/baseline-meihua-1549c7c.json';
 import { EVENT_LIST, RULESET, type EventId } from '../src/domain/almanacShared';
@@ -75,7 +78,7 @@ describe('相对 1.0.0（原问卦 App）的变化全部可解释', () => {
         }
     }
   };
-  for (const id of Object.keys(base.events)) collect(id, (base.events as Record<string, Record<string, string>>)[id], (old.events as Record<string, Record<string, string>>)[id]);
+  for (const id of Object.keys(base.events).filter((k) => k in old.events)) collect(id, (base.events as Record<string, Record<string, string>>)[id], (old.events as Record<string, Record<string, string>>)[id]);
   for (const pair of Object.keys(base.jiaqu)) collect(`jiaqu:${pair}`, (base.jiaqu as Record<string, Record<string, string>>)[pair], (old.jiaqu as Record<string, Record<string, string>>)[pair]);
 
   it('每一个变化都由 1.1.0、1.2.0 的改动解释', () => {
@@ -106,7 +109,7 @@ describe('相对 1.1.0 的变化只由 1.2.0 的两条改动解释', () => {
           changes.push({ event, date, from: was[mo][i], to: want[mo][i], why: explain120(event.split(':')[0], date) ?? '未解释' });
         }
   };
-  for (const id of Object.keys(base.events)) collect(id, (base.events as Record<string, Record<string, string>>)[id], (prev.events as Record<string, Record<string, string>>)[id]);
+  for (const id of Object.keys(base.events).filter((k) => k in prev.events)) collect(id, (base.events as Record<string, Record<string, string>>)[id], (prev.events as Record<string, Record<string, string>>)[id]);
   for (const pair of Object.keys(base.jiaqu)) collect(`jiaqu:${pair}`, (base.jiaqu as Record<string, Record<string, string>>)[pair], (prev.jiaqu as Record<string, Record<string, string>>)[pair]);
 
   it('全部可解释，且只涉及签约、收账、裁衣、动土', () => {
@@ -119,5 +122,15 @@ describe('相对 1.1.0 的变化只由 1.2.0 的两条改动解释', () => {
       expect.objectContaining({ event: 'qiyue', date: '2027-02-26', from: 'S', to: 'X' }),
       expect.objectContaining({ event: 'qiyue', date: '2027-03-04', from: 'X', to: 'Y' }),
     ]));
+  });
+});
+
+describe('1.3.0 只新增入口：原有入口与婚嫁结论与 1.2.0 逐日相同', () => {
+  it('原有 13 个单项用事', () => {
+    for (const id of Object.keys(v120.events)) expect((base.events as Record<string, unknown>)[id], id).toEqual((v120.events as Record<string, unknown>)[id]);
+  });
+  it('婚嫁三对生肖', () => expect(base.jiaqu).toEqual(v120.jiaqu));
+  it('新增 10 个入口都在基线里', () => {
+    for (const id of ['dinghun', 'shangliang', 'xiuzao', 'anzao', 'anmen', 'jizao', 'qiuyi', 'titou', 'anzang', 'chuling']) expect(Object.keys(base.events)).toContain(id);
   });
 });

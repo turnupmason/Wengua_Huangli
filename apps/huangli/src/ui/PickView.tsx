@@ -393,5 +393,15 @@ const SECTIONS: Record<EventId, string> = {
   caiyi: '合帐裁衣吉日',
   qifu: '祈福还愿逐日吉凶',
   jiaqu: '女命行嫁月与嫁娶诸忌',
+  dinghun: '纳婿定亲吉日',
+  shangliang: '上梁吉日',
+  xiuzao: '起造吉日',
+  anzao: '作灶吉日',
+  anmen: '门光星吉日',
+  jizao: '祈祀灶神吉日',
+  qiuyi: '求医治病吉日',
+  titou: '小儿剃头吉日',
+  anzang: '安葬吉日',
+  chuling: '除灵罢服吉日',
 };
 const sectionOf = (id: EventId) => SECTIONS[id];

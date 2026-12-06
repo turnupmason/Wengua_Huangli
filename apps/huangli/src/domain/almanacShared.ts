@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.2.0',
+  version: '1.3.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -29,7 +29,10 @@ export const TIME_BASIS = {
   supported: '支持 1901–2099 年。已与香港天文台 1901–2100 对照表逐日比对：73 049 天中 42 天有差异，原因均已查明（2057 年九月整月差一日、1912–1928 年五个节气差一日等），见 docs/calendar/HKO_COMPARISON.md。',
 } as const;
 
-export type EventId = 'chuxing' | 'kaiye' | 'qiyue' | 'banjia' | 'maifang' | 'dongtu' | 'shangren' | 'ruxue' | 'kaoshi' | 'shoucai' | 'anchuang' | 'caiyi' | 'qifu' | 'jiaqu';
+export type EventId =
+  | 'chuxing' | 'kaiye' | 'qiyue' | 'banjia' | 'maifang' | 'dongtu' | 'shangren' | 'ruxue' | 'kaoshi' | 'shoucai' | 'anchuang' | 'caiyi' | 'qifu' | 'jiaqu'
+  // 1.3.0 新增（docs/rules/ZHENGLI.md 第三节 A 级）
+  | 'dinghun' | 'shangliang' | 'xiuzao' | 'anzao' | 'anmen' | 'jizao' | 'qiuyi' | 'titou' | 'anzang' | 'chuling';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -47,6 +50,16 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'anchuang', label: '安床' },
   { id: 'caiyi', label: '裁衣做衣' },
   { id: 'qifu', label: '祈福还愿' },
+  { id: 'dinghun', label: '订婚定亲' },
+  { id: 'shangliang', label: '上梁' },
+  { id: 'xiuzao', label: '修造起房' },
+  { id: 'anzao', label: '安灶' },
+  { id: 'anmen', label: '安门' },
+  { id: 'jizao', label: '祭灶' },
+  { id: 'qiuyi', label: '求医就诊' },
+  { id: 'titou', label: '理发剃头' },
+  { id: 'anzang', label: '安葬' },
+  { id: 'chuling', label: '除灵' },
 ];
 
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
