@@ -9,12 +9,12 @@
  * 5. 日历上吉凶兼用文字（上吉／吉／✕），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EVENT_LIST, RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
-import { AlmanacLeaf, AlmanacLock, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, EventPicker, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
 
@@ -120,14 +120,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <b>选一件要办的事{entitlement !== 'member' && <span className="alm-member-tag">会员</span>}</b>
           日历上会标出宜办的日子，每个候选日都写明理由；只看黄历，就看每天的宜忌（免费）。
         </p>
-        <div className="alm-events" role="radiogroup" aria-label="要办的事">
-          <button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>
-          {EVENT_LIST.map((e) => (
-            <button key={e.id} type="button" role="radio" aria-checked={e.id === event} className={`${e.id === event ? 'on' : ''} ${member ? '' : 'is-locked'}`} onClick={() => pick(e.id)}>
-              {e.label}
-            </button>
-          ))}
-        </div>
+        <EventPicker
+          value={event}
+          onPick={pick}
+          radio
+          locked={!member}
+          lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
+        />
         {event === 'jiaqu' && (
           <div className="alm-couple">
             <label>

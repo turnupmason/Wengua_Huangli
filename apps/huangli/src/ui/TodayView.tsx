@@ -2,8 +2,8 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useState } from 'react';
-import { EVENT_LIST, RULESET, TIME_BASIS, ymd, type EventId } from '../domain/almanacShared';
-import { AlmanacLeaf } from './common';
+import { RULESET, TIME_BASIS, ymd, type EventId } from '../domain/almanacShared';
+import { AlmanacLeaf, EventPicker } from './common';
 
 const addDays = (date: string, n: number) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -33,11 +33,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
       <section className="today-ask">
         <h3>要办什么事？</h3>
         <p>选一件事，看这个月哪几天合适、为什么。</p>
-        <div className="alm-events">
-          {EVENT_LIST.map((e) => (
-            <button key={e.id} type="button" onClick={() => onPick(e.id)}>{e.label}</button>
-          ))}
-        </div>
+        <EventPicker value={null} onPick={onPick} />
       </section>
       <details className="today-basis">
         <summary>时间基准与出处</summary>

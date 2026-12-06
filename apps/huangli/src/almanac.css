@@ -38,6 +38,14 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 }
 .alm-events button:hover { border-color: var(--zhu); color: var(--zhu); }
 .alm-events button.on { background: var(--zhu); border-color: var(--zhu); color: #fff; box-shadow: 0 6px 16px -8px rgba(172, 81, 69, 0.7); }
+/* 选事分组（2026-12-06：入口增至 40 个，分组显示；换行不横滑） */
+.alm-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.alm-groups button {
+  min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--mo-2);
+  font: 14px var(--sn); cursor: pointer;
+}
+.alm-groups button:hover { color: var(--zhu); }
+.alm-groups button[aria-pressed='true'] { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-couple label { display: grid; gap: 6px; font: 14px var(--sn); color: var(--mo-2); }
 .alm-couple select { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
@@ -47,6 +55,8 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
   /* 手机上十五件事一眼全看见（2026-12-03：横向滑动时用户找不到要看的事）。 */
   .alm-events { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
   .alm-events button { height: 36px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
+  .alm-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .alm-groups button { padding: 0 2px; font-size: 13px; }
   .alm-pagehead h2 { font-size: 27px; }
 }
 

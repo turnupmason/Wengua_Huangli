@@ -2,8 +2,8 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { useEffect, useState } from 'react';
-import { EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { useEffect, useState, type ReactNode } from 'react';
+import { EVENT_GROUPS, EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
 
@@ -31,6 +31,35 @@ export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
 export const levelText = (lv: AlmanacJudgedData['level']) => (lv === '忌' ? '不宜' : lv);
+
+/**
+ * 选事：上面一排分组，下面只列该组的事（入口多了，手机上不再挤掉日历）。
+ * 打开时默认显示已选之事所在的分组，否则「常用」。radio 为真时按单选组标注（选日子页）。
+ */
+export function EventPicker({ value, onPick, lead, radio, locked }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean }) {
+  const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
+  const [group, setGroup] = useState(initial);
+  const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)!.label;
+  return (
+    <>
+      <div className="alm-groups" aria-label="事项分组">
+        {EVENT_GROUPS.map((g, i) => (
+          <button key={g.label} type="button" aria-pressed={i === group} onClick={() => setGroup(i)}>
+            {g.label}
+          </button>
+        ))}
+      </div>
+      <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
+        {lead}
+        {EVENT_GROUPS[group].ids.map((id) => (
+          <button key={id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} className={`${id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
+            {labelOf(id)}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all' }) {

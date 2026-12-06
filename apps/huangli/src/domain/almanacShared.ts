@@ -80,6 +80,20 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'famu', label: '伐木' },
 ];
 
+/**
+ * 选事分组（界面用，不影响判定）。「常用」与其他组可重复；其余各组合起来须覆盖全部事项（tests/event-groups.test.ts）。
+ */
+export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
+  { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'dongtu', 'anchuang', 'qifu'] },
+  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia'] },
+  { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
+  { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren'] },
+  { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi'] },
+  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan'] },
+  { label: '祭祀丧葬', ids: ['qifu', 'jizao', 'anzang', 'chuling'] },
+  { label: '农事畜牧', ids: ['zaizhong', 'famu', 'maima', 'maoniu'] },
+];
+
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
 const ANIMAL = [...'鼠牛虎兔龙蛇马羊猴鸡狗猪'];
 export const ZODIAC = ZHI.map((zhi, i) => ({ zhi, animal: ANIMAL[i] }));
