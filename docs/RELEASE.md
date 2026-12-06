@@ -1,0 +1,28 @@
+# 发布清单（问卦•黄历）
+
+每一项是独立的发布动作，按真实授权执行并在此记录日期、执行人与结果。**截至 2026-12-06 没有任何一项已执行。**
+
+| # | 动作 | 前置 | 状态 |
+|---|---|---|---|
+| R1 | 合并开发分支到 `main` | 创始人审阅 | 待定 |
+| R2 | 部署黄历 Worker（`apps/huangli/wrangler.jsonc`，名称 `wengua-huangli`） | Cloudflare 权限；决定域名（如 huangli.wengualabs.com 或 wengualabs.com/huangli/app）；`SUPABASE_URL`、`SUPABASE_ANON_KEY` 填原项目公开值；`ALLOWED_ORIGINS` | 未执行 |
+| R3 | 官网接入 `/huangli` 介绍页与首页双入口 | 原仓库单独分支，见 docs/site/INTEGRATION.md | 未执行 |
+| R4 | Supabase：在 Authentication → URL Configuration 加黄历网页版回跳地址 | R2 地址确定 | 未执行 |
+| R5 | 客户端登录界面接入（Apple、Google、邮箱） | 迁移 `accounts.ts` 等，或复用原 App 登录页；`setTokenProvider` | 未开发 |
+| R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
+| R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |
+| R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
+| R9 | 黄历内购商品与价格 | 创始人定价 | 待定 |
+| R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
+
+## 首发平台判断
+
+已能独立运行的是**网页版**（Vite 构建产物 + Worker）。iOS 需要 Mac、签名与新 App 记录，本环境不具备。建议首发网页版（R1→R2→R3→R4→R5），iOS 随后。
+
+## 验证命令（每次发布前）
+
+```bash
+cd apps/huangli && npm ci && npm test && npm run build
+HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180 &
+node e2e/flow.cjs http://127.0.0.1:5180 /tmp/shots && node e2e/pro.cjs http://127.0.0.1:5180 /tmp/shots
+```

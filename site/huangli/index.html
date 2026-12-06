@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>问卦•黄历 — 按要办的事选日子 · Wengua Labs</title>
+<meta name="description" content="问卦•黄历：按要办的事选日子，查看每个候选日的传统依据。每日宜忌免费；搬家、婚嫁等 14 件事整月标出吉日，每一天写明为什么。" />
+<link rel="canonical" href="https://wengualabs.com/huangli" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Wengua Labs" />
+<meta property="og:title" content="问卦•黄历 — 按要办的事选日子" />
+<meta property="og:description" content="按要办的事选日子，查看每个候选日的传统依据。" />
+<meta property="og:url" content="https://wengualabs.com/huangli" />
+<meta property="og:image" content="https://wengualabs.com/huangli/img/calendar-banjia-2026-12.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#17252a" />
+<style>
+  :root {
+    --xuan: #f6f1e4; --card: #fbf8f0; --mo: #17252a; --mo-2: #3d4a4e; --mo-3: #5f6a6c; --rule: rgba(23, 37, 42, 0.12);
+    --ji: #2f7a4a; --ji-bg: rgba(47, 122, 74, 0.1); --zhu: #ac5145; --jin: #8a7243;
+    --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+    --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) { --xuan: #151b19; --card: #1c2421; --mo: #ece6d6; --mo-2: rgba(236, 230, 214, 0.82); --mo-3: rgba(236, 230, 214, 0.62); --rule: rgba(198, 177, 139, 0.18); --ji: #63c487; --ji-bg: rgba(99, 196, 135, 0.13); --zhu: #c8604f; --jin: #c6b18b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--xuan); color: var(--mo); font: 16px/1.75 var(--sn); }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header.top { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+  header.top .brand { font: 600 15px var(--sn); letter-spacing: 0.12em; text-decoration: none; color: var(--mo-2); }
+  header.top nav { margin-left: auto; display: flex; gap: 4px; }
+  header.top nav a { min-height: 44px; display: inline-grid; place-items: center; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: 15px; color: var(--mo-2); white-space: nowrap; }
+  @media (max-width: 480px) { header.top .brand { font-size: 12px; letter-spacing: 0.06em; } header.top nav a { padding: 0 9px; font-size: 14px; } }
+  header.top nav a[aria-current='page'] { background: var(--mo); color: var(--xuan); }
+  .hero { display: grid; gap: 24px; align-items: center; padding: 24px 0 40px; }
+  .hero h1 { margin: 0; font: 600 clamp(36px, 8vw, 58px)/1.15 var(--hd); letter-spacing: 0.08em; }
+  .hero .sub { margin: 12px 0 0; font: 600 clamp(18px, 4vw, 22px)/1.6 var(--hd); color: var(--mo-2); }
+  .hero p.lead { margin: 14px 0 0; color: var(--mo-2); max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font: 600 16px var(--sn); text-decoration: none; }
+  .btn.primary { background: var(--ji); color: #fff; }
+  .btn.ghost { border: 1px solid var(--rule); color: var(--mo); }
+  .btn[aria-disabled='true'] { opacity: 0.55; pointer-events: none; }
+  .status { margin-top: 10px; font-size: 14px; color: var(--mo-3); }
+  .shot { justify-self: center; width: min(360px, 100%); border-radius: 18px; box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.5); }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 0.9fr; padding: 48px 0 64px; } }
+  section { padding: 36px 0; border-top: 1px solid var(--rule); }
+  h2 { margin: 0 0 8px; font: 600 26px/1.4 var(--hd); letter-spacing: 0.06em; }
+  .kicker { margin: 0; font: 13px var(--sn); letter-spacing: 0.2em; color: var(--jin); }
+  .case { display: grid; gap: 20px; align-items: start; }
+  @media (min-width: 900px) { .case { grid-template-columns: 1fr 1fr; } }
+  .case img { width: 100%; max-width: 420px; border-radius: 16px; }
+  .steps { margin: 12px 0 0; padding-left: 20px; }
+  .steps li { margin: 6px 0; }
+  .grid3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 16px; }
+  .card { padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); }
+  .card h3 { margin: 0 0 6px; font: 600 18px var(--hd); }
+  .card p { margin: 0; font-size: 15px; color: var(--mo-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { font-weight: 600; color: var(--mo-2); white-space: nowrap; }
+  .table-scroll { overflow-x: auto; }
+  .note { font-size: 14px; color: var(--mo-3); }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--ji-bg); color: var(--ji); font: 600 13px/1.8 var(--sn); }
+  .tag.wait { background: var(--rule); color: var(--jin); }
+  footer.foot { padding: 32px 0 48px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--mo-3); }
+  footer.foot nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">WENGUA LABS</a>
+    <nav aria-label="产品">
+      <a href="/huangli" aria-current="page">问卦•黄历</a>
+      <a href="/">问卦 · 梅花易数</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <p class="kicker">Wengua Labs 出品</p>
+      <h1>问卦•黄历</h1>
+      <p class="sub">按要办的事选日子，查看每个候选日的传统依据。</p>
+      <p class="lead">搬家、婚嫁、开业、签约、动土……选一件事，整月里宜办的日子直接标在日历上，每一天都写明为什么入选、为什么不宜，依的是哪一句原文。每天的宜忌、冲煞、月历免费看。</p>
+      <div class="cta">
+        <!-- 上线后把 href 换成黄历网页版地址，去掉 aria-disabled（见 docs/site/INTEGRATION.md） -->
+        <a class="btn primary" href="#case" >看一个真实例子</a>
+        <a class="btn ghost" aria-disabled="true">网页版筹备中</a>
+        <a class="btn ghost" aria-disabled="true">iOS 版筹备中</a>
+      </div>
+      <p class="status">现在可以在问卦网页版首页的「黄历」里使用同一套黄历（<a href="/">wengualabs.com</a>）。独立的网页版与 iOS 版正在准备，上线后这里直接打开。</p>
+    </div>
+    <img class="shot" src="/huangli/img/calendar-banjia-2026-12.webp" width="354" height="564" alt="问卦•黄历 2026 年 12 月月历：选「搬家入宅」后，5 日、18 日标「上吉」，8 日标「吉」，其余日子标叉" />
+  </div>
+
+  <section id="case">
+    <p class="kicker">一个真实例子</p>
+    <h2>2026 年 12 月，哪天适合搬家？</h2>
+    <div class="case">
+      <div>
+        <ol class="steps">
+          <li>打开「选日子」，点「搬家入宅」。</li>
+          <li>底部马上出现「12 月宜搬家入宅：3 天」，点「看候选」。</li>
+          <li>三个候选：<b>5 日（周六）上吉</b>、<b>8 日（周二）吉</b>、<b>18 日（周五）上吉</b>。</li>
+          <li>点 5 日：癸丑日在《入宅移居吉日》之列；九星值直星，能解诸凶。也提醒你这天是黑道日——通用日评与专项判断分开写，各写依据。</li>
+          <li>展开，看建除、二十八宿、九星、彭祖百忌每一条的原文。</li>
+          <li>点「把这一天告诉家人」，日期、农历和理由一起发出去。</li>
+        </ol>
+        <p class="note">以上是 2026 年 12 月的实际推算结果，与原问卦 App 的黄历逐日一致。择日为传统民俗参考。</p>
+      </div>
+      <img src="/huangli/img/candidates-banjia-2026-12.webp" width="354" height="318" loading="lazy" alt="2026 年 12 月宜搬家入宅的日子：5 日上吉、8 日吉、18 日上吉，各附理由" />
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">能做什么</p>
+    <h2>三类问题，一款软件</h2>
+    <div class="grid3">
+      <div class="card"><h3>今天是什么日子</h3><p>公历、农历、干支、节气、宜忌、冲煞、彭祖百忌。注明日期按你所在时区，节气按北京时间。<span class="tag">免费</span></p></div>
+      <div class="card"><h3>我要办一件事，哪天合适</h3><p>14 件常见的事：婚嫁、出行、开业、签约、搬家入宅、买房、动土装修、上任、入学、应试、收账、安床、裁衣、祈福。婚嫁按双方生肖推算。<span class="tag">会员</span></p></div>
+      <div class="card"><h3>我替客户出日课</h3><p>为职业择日师：一份委托里纳采、安床、嫁娶分别选日，比较两个候选，定稿后打印带馆号、署名的日课表。入宅日课同样可出。<span class="tag wait">开发版</span></p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">依据</p>
+    <h2>每条宜忌都有出处，也写明还没核完的地方</h2>
+    <p>现在的宜忌规则沿用问卦一直在用的口径，出处为维基文库所收许真君《玉匣记》：入宅移居、安床、嫁娶等各篇吉日干支表，建除十二神、二十八宿值日歌、九星值日、彭祖百忌、天德月德与百事忌日。我们正在逐条对照纸本底本、标出卷页，核完之前每一处都标「底本待核」。</p>
+    <p>接下来会以官修的《钦定协纪辨方书》为主要参照，与现有的玉匣记口径并列：同一天两种说法不同时，两种都给你看，并写明分歧在哪里。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>资料</th><th>现在的用途</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>许真君《玉匣记》（维基文库本）</td><td>现行 14 件事的宜忌与择日规则</td><td><span class="tag wait">在用，底本待核</span></td></tr>
+          <tr><td>lunar-javascript 1.7.7</td><td>公历农历换算、干支、节气、建除、二十八宿</td><td><span class="tag">在用</span>（与香港天文台对照表逐日比对待做）</td></tr>
+          <tr><td>《钦定协纪辨方书》</td><td>官修择吉口径</td><td><span class="tag wait">整理中</span></td></tr>
+          <tr><td>创始人藏书 50 本古籍</td><td>逐本建档、通读、提取用事与规则</td><td><span class="tag wait">已建台账，实书待取得</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">古籍整理进度按台账如实公布：已取得几本、已通读几本、已产生可用结果几本，分开写，不把计划当成果。</p>
+  </section>
+
+  <section>
+    <p class="kicker">免费与付费</p>
+    <h2>每天的宜忌一直免费</h2>
+    <ul>
+      <li>免费：每日宜忌、冲煞、月历，不用登录。</li>
+      <li>会员：按事选日（整月标出、候选理由）、婚嫁合双方生肖、每一天的依据原文。</li>
+    </ul>
+    <p class="note">目前黄历择日包含在问卦会员里（问卦的价格见 <a href="/">问卦首页</a>）。问卦•黄历独立版的价格尚未确定，确定后在这里公布；已经是问卦会员的，黄历权益怎样延续，也会一并写明。</p>
+  </section>
+
+  <section>
+    <p class="kicker">同一家公司的另一款产品</p>
+    <h2>想问一件事的走向？</h2>
+    <p>问卦 · 梅花易数：起一卦，看体用生克与月令旺衰，读为这一盘写定的断语。</p>
+    <div class="cta"><a class="btn ghost" href="/">去问卦 · 梅花易数</a></div>
+  </section>
+
+  <footer class="foot">
+    <span>© 2026 Wengua Labs LLC · 问卦•黄历</span>
+    <nav aria-label="页脚"><a href="/">问卦首页</a><a href="/company">公司介绍</a><a href="/support">帮助 Support</a><a href="/privacy">隐私政策 Privacy</a></nav>
+  </footer>
+</div>
+</body>
+</html>

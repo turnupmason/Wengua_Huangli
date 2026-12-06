@@ -1,0 +1,96 @@
+# CLAUDE.md — 问卦•黄历（Wengua_Huangli）
+
+> 新会话先读本文件和 [docs/HANDOFF.md](docs/HANDOFF.md)，再核对 Git（见第五节）。记录与实际 Git 不符时，先核实、更正记录，再动手。
+
+正式产品名：**问卦•黄历**（中间是 U+2022「•」）。仓库：`turnupmason/Wengua_Huangli`。公司：Wengua Labs LLC。
+一句话：按要办的事选日子，查看每个候选日的传统依据。同时面向家庭用户（「要看什么事？」）与职业择日师（承接委托、核对取舍、出具日课表）。
+
+## 一、仓库边界：哪些改动归哪里
+
+| 对象 | 所在 | 本仓库怎么做 |
+|---|---|---|
+| 问卦•黄历 客户端、黄历服务端（/api/almanac、/api/entitlement）、择日规则、历法口径、资料台账、测试、文档、发布记录 | **本仓库** | 在这里改 |
+| 原问卦 App（梅花易数、断语、问事录、卦册、收藏、应期回访、会员、原黄历入口） | `turnupmason/Wengua_Meihua`（apps/mobile） | **不在这里改，也不往那里推送**。创始人与另一会话在原仓库并行写断语 |
+| 官网 wengualabs.com（首页 WebWelcome.tsx、site/worker.js、site/public/） | `turnupmason/Wengua_Meihua`，**main 一推送就自动部署** | 本仓库交付可集成页面 `site/huangli/` 与精确接入说明 [docs/site/INTEGRATION.md](docs/site/INTEGRATION.md)；由创始人决定何时、由谁在原仓库单独分支接入 |
+| 账号与会员（Supabase 项目、memberships、comp_members、RevenueCat） | 原项目共有 | 只读调用；接口与所有权见 [docs/decisions/0005-entitlement.md](docs/decisions/0005-entitlement.md) |
+
+迁移来源基线：`turnupmason/Wengua_Meihua@1549c7c13343c647136972716e0af8f31c414525`（2026-12-04）。逐项见 [docs/MIGRATION.md](docs/MIGRATION.md)。
+阅读原仓库：只读克隆到**单独目录**（例如 `/home/user/turnupmason/wengua_meihua`），不要在本仓库里检出别的分支，不要整库导入。
+
+## 二、从干净检出到第一个用户流程（命令均已在本环境跑过）
+
+```bash
+cd apps/huangli
+npm install                                   # Node ≥ 20.11（本环境 Node 22.23 / npm 10.9）
+npm test                                      # vitest：50 passed, 1 skipped（基线生成器默认跳过）
+npm run build                                 # tsc --noEmit + vite build → dist/
+HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180   # 开发服务器，含 /api
+# 浏览器打开 http://127.0.0.1:5180/#/today → 点「搬家入宅」→ 底部「看候选」→ 点候选 → 下个月
+node e2e/flow.cjs http://127.0.0.1:5180 <截图目录>   # 端到端：今日→搬家→候选→详情→跨月跨年（需 Playwright，本环境预装）
+node e2e/pro.cjs  http://127.0.0.1:5180 <输出目录>   # 端到端：婚嫁日课 + 入宅日课 → 定稿 → A4 PDF
+```
+
+- 没有 `.env` 也能跑：没有 Supabase 配置时，服务器把所有人当免费；`HUANGLI_DEV_ENTITLEMENT=member|free|error` 模拟会员状态，`HUANGLI_DEV_DELAY_MS=1500` 模拟慢网。这两个开关只在开发服务器（vite.config.ts）生效，不进构建产物。
+- 需要真账号时：`apps/huangli/.env.example` 列了变量名与来源；真实值向创始人要，不提交。
+- iOS/Android 壳尚未建立（见 [docs/RELEASE.md](docs/RELEASE.md)）；本环境无 Xcode。
+
+## 三、实际路径
+
+| 内容 | 路径 |
+|---|---|
+| App 入口 / 外壳与路由（#/today、#/pick、#/pro） | `apps/huangli/src/main.tsx`、`src/ui/App.tsx` |
+| 今日黄历 / 按事选日 / 出日课与打印 | `src/ui/TodayView.tsx`、`src/ui/PickView.tsx`、`src/ui/ProView.tsx` |
+| 选中日一致性、分享、日课模型 | `src/domain/selection.ts`、`src/domain/share.ts`、`src/domain/pro.ts` |
+| 会员状态四态 | `src/services/entitlement.ts`；请求 `src/services/api.ts` |
+| 事项名、规则集版本、时间基准、接口格式 | `src/domain/almanacShared.ts` |
+| 历法计算（lunar-javascript 1.7.7）与择日规则 | `server/yuxiaji.ts`（规则集 `yuxiaji-compat@1.0.0`，迁移后逐字未改） |
+| 黄历 API / 会员查询 / 令牌校验 | `server/almanac.ts`、`server/auth.ts` |
+| Worker（未部署） | `worker/index.ts`、`wrangler.jsonc` |
+| 网页产品介绍页（给 wengualabs.com/huangli） | `site/huangli/index.html`、`site/huangli/img/` |
+| 用事目录 | [docs/catalog/EVENTS.md](docs/catalog/EVENTS.md) |
+| 来源目录 / 50 本古籍台账 | [docs/sources/CATALOG.md](docs/sources/CATALOG.md) / [docs/sources/BOOKS.md](docs/sources/BOOKS.md) |
+| 规则流程与录入范例 | [docs/rules/RULE_PROCESS.md](docs/rules/RULE_PROCESS.md)、[docs/rules/R-YXJ-RUZHAI-001.md](docs/rules/R-YXJ-RUZHAI-001.md) |
+| 决策记录 | `docs/decisions/` |
+| 测试 | `apps/huangli/tests/`（基线 `tests/fixtures/baseline-meihua-1549c7c.json`）、`apps/huangli/e2e/` |
+| 发布配置与清单 | [docs/RELEASE.md](docs/RELEASE.md) |
+
+## 四、规则集与改规则的流程
+
+- 当前默认规则集：**`yuxiaji-compat@1.0.0`「现有玉匣记口径」**，状态「沿用旧版、底本待核」。出处为现有产品所称的维基文库许真君《玉匣记》，底本、卷页尚未核对。
+- 新增或修改任何规则：照 [docs/rules/RULE_PROCESS.md](docs/rules/RULE_PROCESS.md)——先有底本证据与规则记录（编号、条件、例外、裁决、出处、原文、正反边界例），再改代码并**升规则集版本号**（`RULESET.version`），在 `docs/rules/CHANGES.md` 记录变化样例，最后用 `MAKE_BASELINE=1 npx vitest run tests/make-baseline.test.ts` 重做基线。不要直接改基线断言让测试变绿。
+- 工程测试通过、典籍校勘完成、编辑审定通过，三者分开记录；人工审定栏按实际参与者填写，AI 不冒充人工审定。
+- 旧结果复现：职业日课的每个定稿版本都存规则集版本与当时判语快照，重印按快照，不重新推算（`src/domain/pro.ts` 的 `finalize`、`reprintNote`）。家庭用户的查询结果不存档；要复现旧口径，检出对应 Git 标签/提交运行即可。
+- 计划中的第二规则集「清代官修口径」（《钦定协纪辨方书》）：与现行口径并列显示分歧，不替换默认；改默认要写决策记录并在界面说明。
+
+## 五、每次开始与结束
+
+开始：
+1. `git fetch origin && git status && git log --oneline -15 && git branch -a`，读 `docs/HANDOFF.md`。
+2. 工作树里有别人留下的未提交改动：先辨明是什么，不要覆盖。
+3. `cd apps/huangli && npm install && npm test` 确认基线仍绿。
+
+结束（每一项可验收的更新）：
+1. 一个可识别的提交：写清行为改变与验证命令、结果。
+2. 同批更新 `CHANGELOG.md`；功能状态变化同步 `docs/MIGRATION.md`、`docs/catalog/EVENTS.md`；规则变化同步 `docs/rules/`；资料变化同步 `docs/sources/`。
+3. 更新 `docs/HANDOFF.md`（只引用已知的上一个提交；本提交的准确 SHA 用 `git rev-parse HEAD` 取，写在交接回复里，不为写自身哈希再提交）。
+4. 有授权时推送开发分支并核对远端 SHA：`git push -u origin <分支>`，`git ls-remote origin <分支>`。只在本地时写明「目前仅本地」。
+
+## 六、并行开发与分支
+
+- 每个会话用独立功能分支（`claude/<主题>` 或 `dev/<主题>`），或 `git worktree`。在 HANDOFF 的「进行中」表里登记：会话代号、范围、分支、基线提交。
+- 古籍台账多人同时改时，按书（`docs/sources/books/<编号>.md` 单独文件）或按规则集分文件；合并冲突时保留双方条目与引用，不用整体覆盖解决冲突，不强推。
+- 原仓库 Wengua_Meihua 由另一会话维护，本仓库会话一律只读。
+
+## 七、版本与数据安全
+
+- 不提交密钥、`.env`、签名材料、测试账号密码、真实用户数据。需要密钥时只写变量名与获取途径。
+- 文档、截图、示例、测试只用虚构资料（如「某某堂」「某师傅」「甲先生、乙女士（虚构）」）。测试账号从创始人处经受控渠道获取。
+- 用户邮箱等个人信息不写进文件，不放进外部请求。
+- 职业日课的委托资料只存在用户设备的 localStorage，不上传。
+
+## 八、家庭与职业两类场景
+
+- **家庭**：「今日」看宜忌（免费）；「选日子」选 14 件事之一，看本月候选与理由（会员）；婚嫁填双方生肖；分享给家人。
+- **职业择日师**：「出日课」建委托 → 各用事分别筛日 → 两日比较（含同日对其他用事的结论）→ 定日、自填时辰、署名意见 → 定稿（快照）→ 客户日课表 / 师傅核对单 A4 打印。
+- 已支持的日课：婚嫁日课（纳采＝待考证、师傅自定；安床；嫁娶）与入宅日课（入宅；安床）。现行规则集无择时规则，时辰全部为师傅自填。
+- 当前开发次序：①独立黄历迁移（已完成首版）②官网介绍页接入（待创始人在原仓库接入）③规则底本核对与古籍台账推进 ④账号登录接入 ⑤原生壳与上架。逐项状态见 HANDOFF。
