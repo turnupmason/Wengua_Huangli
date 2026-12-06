@@ -3,7 +3,7 @@
 ## 2026-12-06 · 资料：奇门两部与《道门定制》深读（知识库，不改规则）
 - docs/knowledge/qimen/：B046《奇门遁甲统宗》逐章整理（时家转盘起局七步、超神接气置闰、年月日家奇门、全部格局与凶时、八门九星逐事宜忌、八将会八门 64 条、兵占演卦年命、择日与太岁十二神；类神克应名目全录），B047《御定奇门宝鉴》逐章整理（释义四十四则、钓叟歌注、诸歌赋、混合百神 81 格），两书异同对照表。
 - 数据：B046-qimen-tables.json、B047-qimen-tables.json；B046-qimen-1080ju.json 为按书中算法推算的阴阳十八局 × 六十时（交付本卷四至九局图缺）。
-- docs/knowledge/daojiao/B055-道门定制.md：162 页逐页看图整理（逐页覆盖表、十卷程序与文书格式、神位、坛场、日时禁忌 60 条、存疑页）。
+- docs/knowledge/daojiao/B055-道门定制.md：162 页逐页看图整理（逐页覆盖表、十卷程序与文书格式、神位、坛场、日时禁忌 68 条、存疑页）。
 - docs/sources/books/B046.md、B047.md、B055.md 新建；ZHENGLI 第九节 RQ1–RQ7 候选待创始人决定（R31 上章例外、宝义专制伐日、择时资料、庚申说明、安宅安葬出处、斋醮入口）。
 - 验证：python -X utf8 docs/knowledge/qimen/qimen_pan.py → 35 checks, 0 failed；node docs/knowledge/qimen/zhirun_check.js（需先 npm install）复现 B046 康熙五十六至五十八年置闰例。未改代码与规则集（仍为 yuxiaji-compat@1.10.0）。
 
