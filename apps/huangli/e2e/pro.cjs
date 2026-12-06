@@ -1,5 +1,5 @@
 /**
- * 出日课端到端（虚构委托）：纳采、安床、嫁娶分别选日 → 比较候选 → 定稿 → 带馆号打印（A4 PDF）；
+ * 出日课端到端（虚构委托）：纳采（接订婚定亲）、安床、嫁娶分别选日 → 比较候选 → 定稿 → 带馆号打印（A4 PDF）；
  * 再走一份入宅日课。用法同 e2e/flow.cjs：node e2e/pro.cjs [base] [输出目录]
  */
 const { chromium } = require('playwright');
@@ -26,10 +26,12 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await field(page, '男方生肖').selectOption('寅');
   await field(page, '从哪个月起').fill('2027-03');
   await field(page, '看几个月').selectOption('1');
-  // 纳采：待考证，师傅自定
-  const nacai = page.locator('.pro-card', { hasText: '纳采（过大礼）' }).filter({ hasText: '师傅自定日期' });
-  await nacai.locator('input[type=date]').fill('2027-02-20');
-  await nacai.locator('textarea').fill('师傅据家传通书自定（示例）');
+  // 纳采：接「订婚定亲」（纳婿定亲吉日），有规则候选
+  const nacai = page.locator('.pro-card', { has: page.locator('h3', { hasText: '纳采' }) });
+  await nacai.locator('.pro-cands li').first().waitFor();
+  assert((await nacai.textContent()).includes('纳婿定亲吉日'), '纳采候选写明《纳婿定亲吉日》');
+  await nacai.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+  await nacai.locator('textarea').fill('师傅补充：女方家另择吉时（示例）');
   // 安床：等候选
   const anchuang = page.locator('.pro-card', { has: page.locator('h3', { hasText: '安床' }) });
   await anchuang.locator('.pro-cands li').first().waitFor();
@@ -54,7 +56,7 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await page.click('text=客户日课表');
   await page.waitForSelector('.print-sheet');
   const sheet = await page.textContent('.print-sheet');
-  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', '2027年3月20日', '巳时（9–11 点）（师傅自填）', '师傅自定', 'yuxiaji-compat@']) assert(sheet.includes(s), `日课表含「${s}」`);
+  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', '2027年3月20日', '巳时（9–11 点）（师傅自填）', 'yuxiaji-compat@']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('属鼠'), '未勾选打印生肖时，日课表不印生肖');
   await page.screenshot({ path: `${out}/pro-print-preview.png`, fullPage: true });
   await page.emulateMedia({ media: 'print' });
@@ -69,8 +71,8 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await page.pdf({ path: `${out}/rike-master.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'screen' });
   await page.click('text=‹ 返回');
-  // 换页检查：把纳采意见写长，逼出第二页，再看每页是否都有馆号与署名。
-  await nacai.locator('textarea').fill('师傅据家传通书自定（示例）。' + '此处为测试换页用的长段说明文字，'.repeat(160));
+  // 换页检查：把纳采补充意见写长，逼出第二页，再看每页是否都有馆号与署名。
+  await nacai.locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试换页用的长段说明文字，'.repeat(160));
   await page.click('.pro-final');
   await page.locator('.pro-versions li').first().getByRole('button', { name: '师傅核对单' }).click();
   await page.waitForSelector('.print-sheet');
