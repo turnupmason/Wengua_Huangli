@@ -8,7 +8,7 @@
 
 | 编号 | 资料 | 版本 / 位置 | 用途 | 取得 | 核实 |
 |---|---|---|---|---|---|
-| A1 | 许真君《玉匣记》 | 维基文库 https://zh.wikisource.org/wiki/玉匣記 修订号 2637999（2025-12-31）；页面未注明所据刻本 | 现行规则集 `yuxiaji-compat@1.0.0` 全部 14 件事的条文与引文 | **已取得维基文库全文**（2026-12-06），入库 `sources/text/yuxiaji.wikisource-r2637999.wiki`（原文公有领域，维基文库整理按 CC BY-SA 4.0） | 代码 ↔ 维基文库本**已对照**：11 张干支表与应试逐月表逐字一致；3 处判定差异（月德二、六、十月；杨公忌六月初三；男命禁婚年卯、酉年）与「壬成」未被校正，见 [docs/rules/YUXIAJI_TEXT_CHECK.md](../rules/YUXIAJI_TEXT_CHECK.md)。**纸本底本、卷页仍未核** |
+| A1 | 许真君《玉匣记》 | 维基文库 https://zh.wikisource.org/wiki/玉匣記 修订号 2637999（2025-12-31）；页面未注明所据刻本 | 现行规则集 `yuxiaji-compat@1.0.0` 全部 14 件事的条文与引文 | **已取得维基文库全文**（2026-12-06），入库 `sources/text/yuxiaji.wikisource-r2637999.wiki`（原文公有领域，维基文库整理按 CC BY-SA 4.0） | 代码 ↔ 维基文库本**已对照**：11 张干支表与应试逐月表逐字一致；3 处判定差异（月德二、六、十月；杨公忌六月初三；男命禁婚年卯、酉年）与「壬成」未被校正，见 [docs/rules/YUXIAJI_TEXT_CHECK.md](../rules/YUXIAJI_TEXT_CHECK.md)。**纸本底本、卷页仍未核**。创始人交付的 B018 docx 与本文逐字同本（简体），不构成独立底本，但书内另有月德歌、月德合表等旁证，见 [books/B018.md](books/B018.md) 5.1 |
 | A2 | 建除、二十八宿、九星、天德月德等推法 | 写在 server/yuxiaji.ts；日历事实取 lunar-javascript | 同上 | — | 推法来源与 A1 同，底本待核 |
 
 ## B. 工程引入的标准、星历与对照
