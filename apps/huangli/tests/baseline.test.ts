@@ -1,17 +1,19 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.4.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 1. 现行规则集（yuxiaji-compat@1.5.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
  * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
  *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
  *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
  * 3. 与 1.1.0 相比，每一个变化都只能由 1.2.0 的 ③④ 解释。
  * 4. 1.3.0 只新增 10 个入口（订婚定亲……除灵），原有入口与婚嫁逐日结论与 1.2.0 完全相同。
- * 5. 1.4.0 只把《上梁吉日》「乙己」认作「乙巳」：相对 1.3.0，只有上梁的乙巳日可能变化。
+ * 5. 1.4.0 只把《上梁吉日》「乙己」认作「乙巳」：1.4.0 基线相对 1.3.0 基线，只有上梁的乙巳日变化。
+ * 6. 1.5.0：「阴干＋已→巳」补收大偷修日丁巳（丁巳日九星恒害造作，修造等级不变，只多一条理由），并新增 16 个入口；原有入口与婚嫁等级逐日不变。
  *    （第 2、3 项只比对两边都有的事项。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.4.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.5.0.json';
+import v140 from './fixtures/baseline-yuxiaji-compat-1.4.0.json';
 import v130 from './fixtures/baseline-yuxiaji-compat-1.3.0.json';
 import v120 from './fixtures/baseline-yuxiaji-compat-1.2.0.json';
 import prev from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
@@ -139,7 +141,7 @@ describe('1.3.0 起只新增入口：原有入口与婚嫁结论与 1.2.0 逐日
 
 describe('1.4.0：相对 1.3.0 只有上梁的乙巳日变化（「乙己」认作「乙巳」）', () => {
   const changed: string[] = [];
-  for (const [id, byMonth] of Object.entries(base.events as Record<string, Record<string, string>>))
+  for (const [id, byMonth] of Object.entries(v140.events as Record<string, Record<string, string>>))
     for (const mo of months) {
       const was = (v130.events as Record<string, Record<string, string>>)[id][mo];
       for (let i = 0; i < byMonth[mo].length; i++) if (byMonth[mo][i] !== was[i]) changed.push(`${id} ${mo}-${String(i + 1).padStart(2, '0')}`);
@@ -152,5 +154,25 @@ describe('1.4.0：相对 1.3.0 只有上梁的乙巳日变化（「乙己」认�
       expect(dayFacts(date).ganzhi, c).toBe('乙巳');
     }
   });
-  it('婚嫁不变', () => expect(base.jiaqu).toEqual(v130.jiaqu));
+  it('婚嫁不变', () => expect(v140.jiaqu).toEqual(v130.jiaqu));
+});
+
+describe('1.5.0：原有入口等级与 1.4.0 逐日相同（丁巳补收为大偷修日，但丁巳日九星恒值立早／妖星／惑星，修造仍忌），另新增 16 个入口', () => {
+  const changed: string[] = [];
+  for (const id of Object.keys(v140.events))
+    for (const mo of months) {
+      const now = (base.events as Record<string, Record<string, string>>)[id][mo];
+      const was = (v140.events as Record<string, Record<string, string>>)[id][mo];
+      for (let i = 0; i < now.length; i++) if (now[i] !== was[i]) changed.push(`${id} ${mo}-${String(i + 1).padStart(2, '0')}`);
+    }
+  it('原有入口等级逐日不变', () => expect(changed).toEqual([]));
+  it('丁巳日理由里出现大偷修日（2027-10-05）', () => {
+    expect(dayFacts('2027-10-05').ganzhi).toBe('丁巳');
+    expect(judge('xiuzao', '2027-10-05').reasons).toContain('丁巳日为大偷修日（凶神朝天，修造大吉）');
+  });
+  it('婚嫁不变；新增 16 个入口都在基线里', () => {
+    expect(base.jiaqu).toEqual(v140.jiaqu);
+    for (const id of ['guanji', 'qiusi', 'fenjia', 'jiechu', 'namao', 'naquan', 'zaizhong', 'maima', 'maoniu', 'xingchuan', 'xiuchu', 'cangku', 'zuoce', 'chuanjing', 'kaitang', 'famu'])
+      expect(Object.keys(base.events)).toContain(id);
+  });
 });

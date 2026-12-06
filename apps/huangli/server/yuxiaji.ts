@@ -13,6 +13,9 @@
  *   新增十个入口：订婚定亲、上梁、修造起房、安灶、安门、祭灶、求医就诊、理发剃头、安葬、除灵（均以《玉匣记》本篇为准）。
  *   原有入口与婚嫁的逐日结论不变（tests/baseline.test.ts 断言）。
  * yuxiaji-compat@1.4.0（2026-12-06，创始人裁决）：《上梁吉日》原文「乙己」认作「乙巳」（ganzhiList 加「乙己→乙巳」），只影响上梁。
+ * yuxiaji-compat@1.5.0（2026-12-06，创始人定 ZHENGLI.md 第三节 B 级全部做；记录 R-YXJ-B16-001）：
+ *   ① ganzhiList 加「阴干＋已→巳」（大偷修日「丁已」1.3.0 起被丢弃，修造起房漏收丁巳日）；
+ *   ② 新增十六个入口：冠笄成人礼、求子、分家、借出钱款、养猫、养狗、栽种、买马、买牛、乘船出行、修厨房、造修仓库、作厕、穿井修井、开池塘、伐木。
  * 玉匣记择日（2026-12-03，用户定：加入玉匣记，让人每天都用；婚嫁择日要放；符咒、医药、缠足纳婢等不收）。
  *
  * 原文：许真君《玉匣记》，维基文库 https://zh.wikisource.org/zh-hans/玉匣記 （用户提供全文）。
@@ -37,7 +40,8 @@ const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '�
 
 /** 原文干支串 → 成立的六十甲子（校正常见笔误，丢弃不成立的）。 */
 function ganzhiList(text: string): Set<string> {
-  const fixed = text.replace(/已(?=[子丑寅卯辰巳午未申酉戌亥])/g, '己').replace(/末/g, '未').replace(/戍/g, '戌').replace(/壬成/g, '壬戌').replace(/乙己/g, '乙巳');
+  // 1.5.0：阴干后的「已」是「巳」之误（丁已→丁巳、辛已→辛巳）；须在「已→己」之前处理。
+  const fixed = text.replace(/([乙丁己辛癸])已/g, '$1巳').replace(/已(?=[子丑寅卯辰巳午未申酉戌亥])/g, '己').replace(/末/g, '未').replace(/戍/g, '戌').replace(/壬成/g, '壬戌').replace(/乙己/g, '乙巳');
   const out = new Set<string>();
   for (const m of fixed.matchAll(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)) if (JIAZI.includes(m[0])) out.add(m[0]);
   return out;
@@ -327,6 +331,40 @@ const TITOU: Record<number, string> = { 3: '欢', 4: '富贵', 5: '饮食', 7: '
 const DAZANG = ganzhiList('壬申，癸酉，壬午，甲申，乙酉，丙申，丁酉，壬寅，丙午，己酉．庚申，辛酉。');
 const XIAOZANG = ganzhiList('庚午，壬辰，甲辰，乙巳，甲寅，丙辰，庚寅。');
 
+// ---- 1.5.0 新增入口所用的表（原文见各 listQuote 与 docs/rules/R-YXJ-B16-001.md）
+/** 伏断日：日支配宿（《玉匣记》伏断日）。 */
+const FUDUAN: Record<string, string> = { 子: '虚', 丑: '斗', 寅: '室', 卯: '女', 辰: '箕', 巳: '房', 午: '角', 未: '张', 申: '鬼', 酉: '觜', 戌: '胃', 亥: '壁' };
+const isFuduan = (f: DayFacts) => FUDUAN[f.zhi] === f.xiu;
+/** 火星日（节气月）：正四七十月、二五八十一月、三六九十二月各一组（《玉匣记》火星日）。 */
+const HUOXING = [ganzhiList('乙丑，甲戌，癸末，壬辰，辛丑，庚戌，己未。'), ganzhiList('甲子，癸酉，壬午，辛卯，庚子，已酉，戊午。'), ganzhiList('壬申，辛巳，庚寅，已亥，戊申，丁巳。')];
+const isHuoxing = (f: DayFacts) => HUOXING[(f.monthNo - 1) % 3].has(f.ganzhi);
+/** 求男乞女：许真君《玉匣记》日期中明写「求男乞女」之日。 */
+const QIUSI = ganzhiList('乙丑丁卯戊辰己巳壬申');
+/** 分家产吉日（节气月）。 */
+const FENJIA: Record<number, Set<string>> = {
+  1: ganzhiList('己卯；壬午，癸卯，丙午'), 2: ganzhiList('已酉，辛未，癸未，乙未，已亥，己未'), 3: ganzhiList('甲子，已卯，辛卯，庚子，癸卯'),
+  4: ganzhiList('乙丑，庚午，壬午，辛亥，己卯，癸卯'), 5: ganzhiList('辛末，丙辰，己未，甲辰，戊辰'), 6: ganzhiList('乙亥，已卯，辛卯，己亥，癸卯'),
+  7: ganzhiList('丙辰，戊辰，庚辰，壬辰'), 8: ganzhiList('乙丑，乙巳，甲戌，乙亥，乙亥，庚申'), 9: ganzhiList('庚午，壬午，丙午，辛酉'),
+  10: ganzhiList('甲子，丙子，戊子，庚子'), 11: ganzhiList('乙丑，乙亥，丁丑，已丑，癸丑'), 12: ganzhiList('辛卯，癸卯，庚申，乙卯，壬申'),
+};
+/** 水痕日（农历日；小月原文《水痕日》作初三、《行船附忌日》作初二，两日并忌）。 */
+const SHUIHEN_BIG = [1, 7, 11, 17, 23, 30];
+const SHUIHEN_SMALL = [2, 3, 7, 12, 26];
+/** 龙神会日（农历月→日；原文只列正月至十月，「月尽」为该月最后一日，记作 0）。 */
+const LONGSHEN: Record<number, number[]> = { 1: [3, 8, 11, 25, 0], 2: [3, 9, 12, 0], 3: [3, 7, 27], 4: [8, 12, 17, 19], 5: [5, 11, 29], 6: [9, 27], 7: [7, 9, 15, 27], 8: [3, 8, 27], 9: [8, 15, 17], 10: [8, 15, 27] };
+/** 造仓库吉日（按节气季）与修仓库吉日。 */
+const CANG_ZAO: Record<string, Set<string>> = { 春: ganzhiList('己巳，丁巳，丁未'), 夏: ganzhiList('己巳，甲午'), 秋: ganzhiList('乙亥，壬午'), 冬: ganzhiList('辛未，庚寅，壬辰，乙未，乙亥，丙辰') };
+const CANG_XIU = ganzhiList('甲子，乙丑，丙寅，丁卯，壬午，甲午，乙未');
+const SEASON = (f: DayFacts) => '春春春夏夏夏秋秋秋冬冬冬'[f.monthNo - 1];
+/** 作厕：天聋日、地哑日。 */
+const TIANLONG = ganzhiList('甲子，丙寅，戊辰，丙申．庚子，壬子，丙辰');
+const DIYA = ganzhiList('乙丑，丁卯，已卯，辛巳，乙未，丁酉，已亥，辛丑，辛亥，癸丑，辛酉');
+/** 穿井、修井吉日。 */
+const CHUANJING = ganzhiList('甲子，乙丑，甲午，庚子，辛丑，壬寅，乙巳，辛亥，辛酉，癸酉');
+const XIUJING = ganzhiList('庚子，辛丑，甲申，癸丑，乙巳，丁巳，辛亥');
+/** 天百空亡（农历日，开凿池塘所忌）。 */
+const TIANBAIKONG = [5, 7, 13, 16, 17, 19, 21, 27, 29];
+
 /** 天贼：《协纪辨方书》卷六引李鼎祚「正月在丑，逆行十二辰」（按语：月厌之收日）。《象吉通书》另有排法，未采用。 */
 const TIANZEI: Record<string, string> = { 寅: '丑', 卯: '子', 辰: '亥', 巳: '戌', 午: '酉', 未: '申', 申: '未', 酉: '午', 戌: '巳', 亥: '辰', 子: '卯', 丑: '寅' };
 
@@ -513,6 +551,133 @@ export const EVENTS: EventRule[] = [
     id: 'chuling', label: '除灵', section: '除灵罢服吉日', yi: '除', ji: '破',
     list: ganzhiList('壬申，丙子，甲申，辛卯，丙申，庚子。丙午，戊午，己酉，辛亥，壬子，乙卯，己未，庚申，又取戊寅，乙未，戊申，癸丑。'),
     listQuote: '壬申，丙子，甲申，辛卯，丙申，庚子，丙午，戊午，己酉，辛亥，壬子，乙卯，己未，庚申，又取戊寅，乙未，戊申，癸丑。宜除日。',
+  },
+  // ---------------- 1.5.0 新增（ZHENGLI.md 第三节 B 级；规则记录 docs/rules/R-YXJ-B16-001.md）
+  {
+    id: 'guanji', label: '冠笄成人礼', section: '冠筓吉日',
+    list: ganzhiList('甲子，丙寅，丁卯，戊辰，辛未，壬申，丙子，戊寅，壬午，丙戌，辛卯，壬辰，丙申，癸卯，甲辰，乙巳，丙午，丁未，甲寅，乙卯，辛酉，壬戌。'),
+    listQuote: '甲子，丙寅，丁卯，戊辰，辛未，壬申，丙子，戊寅，壬午，丙戌，辛卯，壬辰，丙申，癸卯，甲辰，乙巳，丙午，丁未，甲寅，乙卯，辛酉，壬戌。',
+    extraJi: (f) => (f.zhi === '丑' ? '彭祖百忌：丑不冠带，主不还乡' : null),
+  },
+  {
+    id: 'qiusi', label: '求子', section: '许真君《玉匣记》日期（求男乞女）',
+    match: (f) => (QIUSI.has(f.ganzhi) ? { top: true, reason: `${f.ganzhi}日：${qifu(f).quote}` } : null),
+    miss: (f) => `${f.ganzhi}日不在《许真君〈玉匣记〉日期》明写「求男乞女」之列`,
+    listQuote: '乙丑日：诸神在地，若人建醮还愿，求男乞女祈福音，受福十倍。丁卯、戊辰、己巳日：诸神在地，若人求福，拜表祭祀，召魂代命设醮，求男乞女，度厄拜章，收福十倍。壬申日：诸神在天，止于地府，若人求福祭祀，上表拜章，求男乞女，收福十倍，大吉。',
+    notes: () => ['只作民俗参考；《玉匣记》无求嗣专篇，此据许真君日期中明写「求男乞女」之日'],
+  },
+  {
+    id: 'fenjia', label: '分家', section: '分家产吉日',
+    byMonth: FENJIA,
+    listQuote: '宜天贵、天富、天财、地财、月财、禄库日。忌天贼、伏断、灭没日。正月：己卯，壬午，癸卯，丙午。二月：己酉，辛未，癸未，乙未，己亥，己未……十二月：辛卯，癸卯，庚申，乙卯，壬申。',
+    extraJi: (f) => {
+      const out: string[] = [];
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《分家产吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (isFuduan(f)) out.push(`伏断日（${f.zhi}日${f.xiu}宿）：《分家产吉日》所忌`);
+      return out;
+    },
+  },
+  {
+    id: 'jiechu', label: '借出钱款', section: '出财放债吉日', yi: '成满', ji: '破',
+    list: ganzhiList('丁丑，乙酉，庚辰，辛亥，乙卯，辛酉。庚午，己巳。'),
+    listQuote: '丁丑，乙酉，庚辰，辛亥，乙卯，辛酉，庚午，己巳。宜成、满日，大利。忌破日。',
+  },
+  {
+    id: 'namao', label: '养猫', section: '纳猫吉日', wantDe: true,
+    // 原文「乙辰」不成立，未收。
+    list: ganzhiList('甲子，乙辰，丙午，丙辰，壬午，庚午，壬子。'),
+    listQuote: '甲子，丙午，丙辰，壬午，庚午，壬子（原文另有「乙辰」，不成立）。宜天德、月德、生气日。忌飞廉日。',
+  },
+  {
+    id: 'naquan', label: '养狗', section: '纳犬吉日',
+    // 原文「辛已」为辛巳；「壬癸」不成立，未收。
+    list: ganzhiList('辛已，壬癸，乙酉，壬辰，甲午，乙末，丙午，丙辰，戊午。'),
+    listQuote: '辛巳，乙酉，壬辰，甲午，乙未，丙午，丙辰，戊午（原文另有「壬癸」，不成立）。宜龙虎口，吉。忌成日，不吃犬。',
+    extraJi: (f) => (f.zhi === '戌' ? '彭祖百忌：戌不吃犬，作怪上床' : null),
+  },
+  {
+    id: 'zaizhong', label: '栽种', section: '耕种吉日',
+    list: ganzhiList('甲子，乙丑，丁卯，己巳，庚午．辛未，癸酉，乙亥，丙子，丁丑，戊寅，己卯，辛巳，壬午，癸未，甲申，乙酉，丙戌，已丑，辛卯，壬辰，癸巳，甲午，乙未，丙申，戊戌，乙亥，庚子，辛丑，壬寅，癸卯，甲辰，丙午，戊申，己酉，癸丑，甲寅，丙辰，丁巳，戊午，己未，庚申，辛酉，癸亥。'),
+    listQuote: '甲子，乙丑，丁卯，己巳，庚午，辛未，癸酉，乙亥……己未，庚申，辛酉，癸亥。',
+    extraJi: (f) => (f.gan === '乙' ? '彭祖百忌：乙不栽植，千株不长' : null),
+  },
+  {
+    id: 'maima', label: '买马', section: '买马吉日', yi: '成收',
+    list: ganzhiList('乙亥，乙酉，戊子，壬辰，乙巳，壬子，己未。'),
+    listQuote: '宜成、收日。乙亥，乙酉，戊子，壬辰，乙巳，壬子，己未。',
+  },
+  {
+    id: 'maoniu', label: '买牛', section: '买牛吉日', yi: '成收开',
+    list: ganzhiList('丙寅，丁卯，庚午，丁丑，癸未，甲申，辛卯，丁酉，戊戌，庚子，庚戌，辛亥，戊午，壬戌。'),
+    listQuote: '宜成、收、开日。丙寅，丁卯，庚午，丁丑，癸未，甲申，辛卯，丁酉，戊戌，庚子，庚戌，辛亥，戊午，壬戌。',
+  },
+  {
+    id: 'xingchuan', label: '乘船出行', section: '行船吉日', yi: '成开满', ji: '破',
+    list: ganzhiList('甲子，丙寅，丁卯，戊辰，已巳，辛未，戊寅，壬午，乙酉，戊子，辛卯，癸巳，甲午，乙未，庚子，辛丑，壬寅，癸卯，丙辰，戊午，己未，辛酉。'),
+    listQuote: '甲子，丙寅，丁卯，戊辰，己巳……戊午，己未，辛酉。宜成、开、满日。附忌日：忌灭没日、水痕日、破日。水痕日：大月初一、初七、十一、十七、二十三、三十；小月初二（《水痕日》篇作初三）、初七、十二、二十六。龙神会日，忌行船。',
+    extraJi: (f) => {
+      const out: string[] = [];
+      if ((f.lunarMonthDays === 30 ? SHUIHEN_BIG : SHUIHEN_SMALL).includes(f.lunarDay)) out.push(`水痕日（${f.lunarMonthDays === 30 ? '大' : '小'}月${LUNAR_DAY[f.lunarDay]}）：忌行船`);
+      const ls = LONGSHEN[Math.abs(f.lunarMonth)];
+      if (ls && (ls.includes(f.lunarDay) || (ls.includes(0) && f.lunarDay === f.lunarMonthDays))) out.push(`龙神会日（${LUNAR_DAY[f.lunarDay]}）：忌行船`);
+      return out;
+    },
+  },
+  {
+    id: 'xiuchu', label: '修厨房', section: '修作厨房吉日', yi: '成开',
+    list: ganzhiList('丙寅，己巳，辛未，戊寅，已卯，甲申，乙酉，壬子，甲寅，乙卯，己未，庚申。'),
+    listQuote: '丙寅，己巳，辛未，戊寅，己卯，甲申，乙酉，壬子，甲寅，乙卯，己未，庚申。宜成、开日。',
+  },
+  {
+    id: 'cangku', label: '造修仓库', section: '造仓库吉日', yi: '成开满',
+    match: (f) => {
+      const a = CANG_ZAO[SEASON(f)].has(f.ganzhi);
+      const b = CANG_XIU.has(f.ganzhi);
+      if (!a && !b) return null;
+      return { top: false, reason: [a && `${SEASON(f)}季造仓库吉日：${f.ganzhi}`, b && `${f.ganzhi}日在《修仓库吉日》之列`].filter(Boolean).join('；') };
+    },
+    miss: (f) => `${f.ganzhi}日不在《造仓库吉日》${SEASON(f)}季与《修仓库吉日》之列`,
+    listQuote: '春季：己巳，丁巳，丁未。夏季：己巳，甲午。秋季：乙亥，壬午。冬季：辛未，庚寅，壬辰，乙未，乙亥，丙辰。宜成、开日。附修仓库吉日：甲子，乙丑，丙寅，丁卯，壬午，甲午，乙未。宜满日。',
+  },
+  {
+    id: 'zuoce', label: '作厕', section: '作厕吉日', yi: '闭',
+    match: (f) => {
+      const k = TIANLONG.has(f.ganzhi) ? '天聋日' : DIYA.has(f.ganzhi) ? '地哑日' : null;
+      if (!k) return null;
+      return { top: isFuduan(f), reason: [`${f.ganzhi}为${k}，百事吉`, isFuduan(f) && `伏断日（${f.zhi}日${f.xiu}宿），作厕所宜`].filter(Boolean).join('；') };
+    },
+    miss: (f) => `${f.ganzhi}日不在《作厕吉日》天聋、地哑日之列`,
+    listQuote: '甲子，丙寅，戊辰，丙申，庚子，壬子，丙辰，为天聋日，百事吉。乙丑，丁卯，己卯，辛巳，乙未，丁酉，己亥，辛丑，辛亥，癸丑，辛酉，为地哑日，百事吉。宜伏断、闭日。',
+  },
+  {
+    id: 'chuanjing', label: '穿井修井', section: '穿井修井吉日',
+    match: (f) => {
+      const a = CHUANJING.has(f.ganzhi);
+      const b = XIUJING.has(f.ganzhi);
+      if (!a && !b) return null;
+      return { top: a && b, reason: [a && `${f.ganzhi}日在《穿井吉日》之列`, b && `${f.ganzhi}日在《修井吉日》之列`].filter(Boolean).join('；') };
+    },
+    miss: (f) => `${f.ganzhi}日不在《穿井修井吉日》之列`,
+    listQuote: '穿井吉日：甲子，乙丑，甲午，庚子，辛丑，壬寅，乙巳，辛亥，辛酉，癸酉。修井吉日：庚子，辛丑，甲申，癸丑，乙巳，丁巳，辛亥。',
+    extraJi: (f) => (f.zhi === '卯' ? '彭祖百忌：卯不穿井，泉水不香' : null),
+  },
+  {
+    id: 'kaitang', label: '开池塘', section: '开凿池塘吉日', yi: '成开', ji: '平收',
+    list: ganzhiList('甲子，乙丑，甲申，壬午，庚子，辛丑，辛亥，癸巳，癸丑，辛酉，戊戌，乙巳，丁巳，癸亥。'),
+    listQuote: '甲子，乙丑，甲申，壬午，庚子，辛丑，辛亥，癸巳，癸丑，辛酉，戊戌，乙巳，丁巳，癸亥。宜成、开日。忌魁罡、死气、土瘟、天百空，凶日。天百空亡：初五，初七，十三，十六，十七，十九，二十一，二十七，二十九。',
+    extraJi: (f) => (TIANBAIKONG.includes(f.lunarDay) ? `天百空亡（${LUNAR_DAY[f.lunarDay]}）：开凿池塘所忌` : null),
+  },
+  {
+    id: 'famu', label: '伐木', section: '入山伐木吉日', yi: '成定开', wantDe: true,
+    // 原文「王午」不成立（疑为壬午），未收，待裁决。
+    list: ganzhiList('己巳，庚午，辛未，壬申，甲戌，乙亥，戊寅，已卯，王午，甲申，乙酉，戊子，甲午，乙未，丙申，壬寅，丙午，丁未，戊申，已酉，甲寅，乙卯，己未，庚申，辛酉。'),
+    listQuote: '己巳，庚午，辛未，壬申，甲戌，乙亥，戊寅，己卯，（王午），甲申……己未，庚申，辛酉。宜黄道、明星、天月德及成、定、开日，吉。忌天贼、火星、正四废、赤口。',
+    extraJi: (f) => {
+      const out: string[] = [];
+      if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：《入山伐木吉日》所忌（推法据《协纪辨方书》卷六）');
+      if (isHuoxing(f)) out.push('火星日：《入山伐木吉日》所忌');
+      return out;
+    },
   },
 ];
 

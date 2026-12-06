@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.4.0',
+  version: '1.5.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -32,7 +32,9 @@ export const TIME_BASIS = {
 export type EventId =
   | 'chuxing' | 'kaiye' | 'qiyue' | 'banjia' | 'maifang' | 'dongtu' | 'shangren' | 'ruxue' | 'kaoshi' | 'shoucai' | 'anchuang' | 'caiyi' | 'qifu' | 'jiaqu'
   // 1.3.0 新增（docs/rules/ZHENGLI.md 第三节 A 级）
-  | 'dinghun' | 'shangliang' | 'xiuzao' | 'anzao' | 'anmen' | 'jizao' | 'qiuyi' | 'titou' | 'anzang' | 'chuling';
+  | 'dinghun' | 'shangliang' | 'xiuzao' | 'anzao' | 'anmen' | 'jizao' | 'qiuyi' | 'titou' | 'anzang' | 'chuling'
+  // 1.5.0 新增（ZHENGLI.md 第三节 B 级）
+  | 'guanji' | 'qiusi' | 'fenjia' | 'jiechu' | 'namao' | 'naquan' | 'zaizhong' | 'maima' | 'maoniu' | 'xingchuan' | 'xiuchu' | 'cangku' | 'zuoce' | 'chuanjing' | 'kaitang' | 'famu';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -60,6 +62,22 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'titou', label: '理发剃头' },
   { id: 'anzang', label: '安葬' },
   { id: 'chuling', label: '除灵' },
+  { id: 'guanji', label: '冠笄成人礼' },
+  { id: 'qiusi', label: '求子' },
+  { id: 'fenjia', label: '分家' },
+  { id: 'jiechu', label: '借出钱款' },
+  { id: 'namao', label: '养猫' },
+  { id: 'naquan', label: '养狗' },
+  { id: 'zaizhong', label: '栽种' },
+  { id: 'maima', label: '买马' },
+  { id: 'maoniu', label: '买牛' },
+  { id: 'xingchuan', label: '乘船出行' },
+  { id: 'xiuchu', label: '修厨房' },
+  { id: 'cangku', label: '造修仓库' },
+  { id: 'zuoce', label: '作厕' },
+  { id: 'chuanjing', label: '穿井修井' },
+  { id: 'kaitang', label: '开池塘' },
+  { id: 'famu', label: '伐木' },
 ];
 
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
