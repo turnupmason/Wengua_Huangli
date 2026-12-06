@@ -1,0 +1,108 @@
+/**
+ * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
+ * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
+ */
+import { useEffect, useState } from 'react';
+import { EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { fetchLeaf } from '../services/api';
+
+/** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
+export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
+  const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown }>({ key: null, data: null, error: null });
+  useEffect(() => {
+    if (key === null) {
+      setState({ key: null, data: null, error: null });
+      return;
+    }
+    let live = true;
+    load().then(
+      (data) => live && setState({ key, data, error: null }),
+      (error) => live && setState((s) => ({ key, data: s.data, error })),
+    );
+    return () => {
+      live = false;
+    };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { data: key === null ? null : state.data, error: state.key === key ? state.error : null, loading: key !== null && state.key !== key, dataKey: state.key };
+}
+
+export const WEEK = '日一二三四五六';
+export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
+export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
+export const levelText = (lv: AlmanacJudgedData['level']) => (lv === '忌' ? '不宜' : lv);
+
+/** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
+export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all' }) {
+  const { data: f, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  const [y, m, d] = date.split('-').map(Number);
+  const wd = weekday(date);
+  const good = f && (f.huangHei === '黄道' || f.huangHei === '可用');
+  const same = f?.date === date;
+  return (
+    <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
+      <div className="leaf-ring" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+      </div>
+      <header className="leaf-top">
+        <span>{y}年{m}月</span>
+        <span>{f ? `${f.yearGanzhi}${f.yearAnimal}年` : ''}</span>
+      </header>
+      <div className="leaf-body">
+        <p className={`leaf-fest ${f?.festival ? '' : f?.jieqi ? 'is-jq' : 'is-blank'}`}>{f?.festival || f?.jieqi}</p>
+        <p className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{d}</p>
+        <p className="leaf-week">星期{WEEK[wd]}{f ? ` · 农历${f.lunarLabel}` : ''}</p>
+        {f && (
+          <>
+            <p className="leaf-gz">
+              {f.yearGanzhi}年　{f.monthGanzhi}月　<b>{f.ganzhi}日</b>
+            </p>
+            <p className="leaf-tags">
+              <span className={good ? 'is-yi' : 'is-ji'}>{f.huangHei}</span>
+              <span>{f.jianchu}日</span>
+              {f.xiu && <span>{f.xiu}</span>}
+              <span>九星{f.star}</span>
+            </p>
+          </>
+        )}
+        {judged && event !== 'all' && judged.date === date && (
+          <p className={`leaf-verdict ${judged.level === '忌' ? 'is-ji' : 'is-yi'}`}>
+            {eventLabel(event)}
+            <b>{levelText(judged.level)}</b>
+          </p>
+        )}
+      </div>
+      {f ? (
+        <>
+          <div className="leaf-yiji">
+            <div className="is-yi">
+              <i>宜</i>
+              <p>{f.yi.length ? f.yi.map((x) => <span key={x}>{x}</span>) : <span className="none">诸事平平</span>}</p>
+            </div>
+            <div className="is-ji">
+              <i>忌</i>
+              <p>{f.ji.length ? f.ji.map((x) => <span key={x}>{x}</span>) : <span className="none">无特别所忌</span>}</p>
+            </div>
+          </div>
+          <footer className="leaf-foot">
+            <span>冲{f.chong}（{f.chongGanzhi}）</span>
+            <span>煞{f.sha}</span>
+            <span>彭祖：{f.pengzu}</span>
+          </footer>
+        </>
+      ) : (
+        <p className="leaf-wait">{error ? '黄历暂时连不上，稍后再试' : '正在排这一天的宜忌…'}</p>
+      )}
+    </article>
+  );
+}
+
+/** 免费用户看到的锁：说明会员能看什么。 */
+export function AlmanacLock({ title, text, action }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="alm-lock">
+      <p className="alm-lock-title"><span>会员</span>{title}</p>
+      <p className="alm-lock-text">{text}</p>
+      {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
+    </div>
+  );
+}

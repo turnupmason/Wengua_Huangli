@@ -1,0 +1,83 @@
+/**
+ * 职业日课：委托 → 定稿 → 重印。资料一律虚构。
+ */
+import { finalize, finalizeProblems, newCommission, reprintNote, neededInputs, KE_TYPES, type Commission } from '../src/domain/pro';
+import { judge } from '../server/yuxiaji';
+import { eventMonth } from '../server/almanac';
+import type { AlmanacJudgedData } from '../src/domain/almanacShared';
+
+const couple = { bride: '子', groom: '寅' };
+const asData = (id: 'anchuang' | 'jiaqu' | 'banjia', date: string): AlmanacJudgedData => {
+  const j = judge(id, date, id === 'jiaqu' ? couple : undefined);
+  return { date, level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.facts.lunarLabel, ganzhi: j.facts.ganzhi, jianchu: j.facts.jianchu };
+};
+
+describe('婚嫁日课（虚构委托：某某堂 / 某师傅）', () => {
+  it('只收集会影响推算的资料：只有嫁娶要生肖；入宅日课不问生肖', () => {
+    const c = newCommission('marriage', '2027-03');
+    expect([...neededInputs(c)]).toEqual(['couple']);
+    expect([...neededInputs({ ...c, items: ['nacai', 'anchuang'] })]).toEqual([]);
+    expect([...neededInputs(newCommission('ruzhai', '2027-03'))]).toEqual([]);
+  });
+
+  it('纳采是待考证项：没有规则候选，师傅自定日期必须写意见', () => {
+    expect(KE_TYPES.marriage.items.find((i) => i.id === 'nacai')!.ruleEvent).toBeNull();
+    const c = { ...newCommission('marriage', '2027-03'), office: '某某堂', master: '某师傅', couple, choices: { nacai: { date: '2027-03-02' }, anchuang: { date: '2027-03-06' }, jiaqu: { date: '2027-03-10' } } };
+    expect(finalizeProblems(c)).toContain('纳采（过大礼）为待考证项，师傅自定日期须写明意见');
+  });
+
+  it('同一天对安床与嫁娶可以得出不同结论（现行规则）', () => {
+    // 在 2027 年里找一天：安床为吉，嫁娶（女属鼠、男属虎）为忌
+    const days = eventMonth('2027-03', 'anchuang').days.concat(eventMonth('2027-04', 'anchuang').days).filter((d) => d.level !== '忌');
+    const split = days.find((d) => judge('jiaqu', d.date, couple).level === '忌');
+    expect(split).toBeTruthy();
+    const j = judge('jiaqu', split!.date, couple);
+    expect(j.ji.length).toBeGreaterThan(0);
+    // 记下样例，便于界面与文档引用
+    expect(split!.date).toMatch(/^2027-0[34]-\d\d$/);
+  });
+
+  it('三项异日定稿，记下规则版本、时间基准、时辰来源与师傅意见；规则更新后重印按快照', () => {
+    const jiaquDay = eventMonth('2027-03', 'jiaqu', couple).days.find((d) => d.level !== '忌')!.date;
+    const anchuangDay = eventMonth('2027-03', 'anchuang').days.find((d) => d.level !== '忌' && d.date !== jiaquDay)!.date;
+    let c: Commission = {
+      ...newCommission('marriage', '2027-03'),
+      office: '某某堂',
+      master: '某师傅',
+      client: '甲先生、乙女士（虚构）',
+      couple,
+      print: { client: true, couple: false },
+      choices: { nacai: { date: '2027-02-20', note: '师傅据家传通书自定（示例）' }, anchuang: { date: anchuangDay }, jiaqu: { date: jiaquDay, hour: '巳时' } },
+    };
+    expect(finalizeProblems(c)).toEqual([]);
+    c = finalize(c, (id, d) => asData(id as 'anchuang' | 'jiaqu', d), new Date('2026-12-06T10:00:00Z'), 'yuxiaji-compat@1.0.0');
+    const v = c.finals[0];
+    expect(v.version).toBe(1);
+    expect(v.ruleset).toBe('yuxiaji-compat@1.0.0');
+    expect(v.timeBasis).toContain('节气月建');
+    expect(v.items.map((i) => i.itemId)).toEqual(['nacai', 'anchuang', 'jiaqu']);
+    expect(new Set(v.items.map((i) => i.date)).size).toBe(3);
+    expect(v.items[0]).toMatchObject({ dateSource: '师傅自定', judged: null, note: '师傅据家传通书自定（示例）' });
+    expect(v.items[2]).toMatchObject({ hour: '巳时', hourSource: '师傅自填', dateSource: '规则候选' });
+    expect(v.items[1].hourSource).toBe('未选');
+    expect(v.items[2].judged!.level).not.toBe('忌');
+    // 规则升级后：快照不变，重印注明
+    expect(reprintNote(v, 'yuxiaji-compat@1.0.0')).toBeNull();
+    expect(reprintNote(v, 'yuxiaji-compat@1.1.0')).toContain('不重新推算');
+    const v2 = finalize(c, (id, d) => asData(id as 'anchuang' | 'jiaqu', d), new Date(), 'yuxiaji-compat@1.1.0').finals;
+    expect(v2.map((x) => x.version)).toEqual([1, 2]);
+    expect(v2[0]).toEqual(v);
+  });
+});
+
+describe('入宅日课（非婚嫁复核通用流程）', () => {
+  it('只出现入宅与安床，用 2026-12 的真实候选定稿，不含生肖', () => {
+    const banjia = eventMonth('2026-12', 'banjia').days.filter((d) => d.level !== '忌').map((d) => d.date);
+    expect(banjia).toEqual(['2026-12-05', '2026-12-08', '2026-12-18']);
+    let c: Commission = { ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: '2026-12-18' } } };
+    c = finalize(c, (id, d) => asData(id as 'banjia', d));
+    expect(c.finals[0].couple).toBeNull();
+    expect(c.finals[0].items).toHaveLength(1);
+    expect(c.finals[0].items[0].judged!.reasons[0]).toContain('入宅移居吉日');
+  });
+});

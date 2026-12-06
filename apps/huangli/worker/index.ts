@@ -1,0 +1,42 @@
+/**
+ * 问卦•黄历 的 Cloudflare Worker（尚未部署；部署是独立的发布动作，见 docs/RELEASE.md）。
+ * - /api/almanac/*、/api/almanac、/api/entitlement：server/almanac.ts（与开发服务器同一处理函数）
+ * - 其余：静态页面（dist/，ASSETS 绑定）
+ * 需要的变量（wrangler vars，非密钥）：SUPABASE_URL、SUPABASE_ANON_KEY —— 与原问卦 App 共用账号体系时
+ * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
+ */
+import { handleAlmanacRequest } from '../server/almanac';
+
+interface Env {
+  ASSETS: { fetch(input: Request | string): Promise<Response> };
+  SUPABASE_URL: string;
+  SUPABASE_ANON_KEY: string;
+  ALLOWED_ORIGINS?: string;
+}
+
+const corsOf = (origin: string | null, env: Env): Record<string, string> => {
+  const allowed = new Set((env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+  return origin && allowed.has(origin)
+    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400', Vary: 'Origin' }
+    : {};
+};
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    const cors = corsOf(request.headers.get('Origin'), env);
+    if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const answer = await handleAlmanacRequest(
+        { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization'), json: () => request.json() },
+        { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY },
+      );
+      return new Response(JSON.stringify(answer.body), {
+        status: answer.status,
+        headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': answer.cache ? 'public, max-age=86400' : 'no-store' },
+      });
+    }
+    if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+    return env.ASSETS.fetch(request);
+  },
+};

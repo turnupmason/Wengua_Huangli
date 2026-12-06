@@ -1,0 +1,397 @@
+/**
+ * 按事选日（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx 的 AlmanacPage，排版与配色沿用）。
+ *
+ * 与旧版的差别（2026-12-06）：
+ * 1. 跨月详情错位：切月后选中新月第一个候选日；无候选时清空详情，可手动点日（domain/selection.ts）。
+ * 2. 会员状态分四种（services/entitlement.ts）：查询中可以先选事项，确认会员后自动生效；不再一点就弹开通页。
+ * 3. 选完事项，当前屏幕底部常驻「本月 N 个候选 · 看候选」条，点了跳到候选列表。
+ * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
+ * 5. 日历上吉凶兼用文字（上吉／吉／✕），不只靠颜色；可分享给家人。
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EVENT_LIST, RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
+import { shareText } from '../domain/share';
+import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
+import type { EntitlementState } from '../services/entitlement';
+import { AlmanacLeaf, AlmanacLock, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
+
+type Judged = AlmanacJudgedData;
+
+export interface PickRoute {
+  event: EventId | 'all';
+  month: string;
+  date: string | null;
+  bride: string;
+  groom: string;
+}
+
+interface Cell extends AlmanacCellData {
+  inMonth: boolean;
+  day: number;
+  weekend: boolean;
+  judged: Judged | null;
+}
+
+const animalOf = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
+
+export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: { entitlement: EntitlementState; onRetryEntitlement: () => void; initial: PickRoute; onRoute: (r: PickRoute) => void }) {
+  const todayStr = ymd(new Date());
+  const [month, setMonth] = useState(initial.month);
+  const [selected, setSelected] = useState<string | null>(initial.date);
+  // 等这个月的结果到了再自动选日：'month' 切了月（旧选中日已清空），'event' 换了事项（已选日是候选就保留）。
+  const [autoPick, setAutoPick] = useState<null | 'month' | 'event'>(initial.date === null ? 'month' : null);
+  const [event, setEvent] = useState<EventId | 'all'>(initial.event);
+  const [bride, setBride] = useState(initial.bride);
+  const [groom, setGroom] = useState(initial.groom);
+  const member = entitlement === 'member';
+  const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
+  const needCouple = event === 'jiaqu' && !couple;
+  const marking = event !== 'all' && !needCouple;
+  const [y, m] = month.split('-').map(Number);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => onRoute({ event, month, date: selected, bride, groom }), [event, month, selected, bride, groom]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 月历（免费）与所选之事的吉凶（会员），都从服务器取。查询中或免费时不取会员内容。
+  const monthData = useRemote<AlmanacCellData[]>(`month:${month}`, () => fetchMonth(month));
+  const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}` : null;
+  const eventData = useRemote<AlmanacEventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple));
+  const eventReady = marking && member && eventData.dataKey === eventKey && !!eventData.data;
+  const byDate = useMemo(() => new Map((eventReady ? eventData.data!.days : []).map((d) => [d.date, d])), [eventReady, eventData.data]);
+  const cells: Cell[] = (monthData.data ?? []).map((c) => {
+    const wd = weekday(c.date);
+    return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
+  });
+  const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
+  const good = eventReady ? eventData.data!.days.filter((d) => d.level !== '忌') : [];
+  const nextGood = eventReady && !good.length ? eventData.data!.nextGood : null;
+  const selJudged = selected && marking ? byDate.get(selected) ?? null : null;
+  const yearWarn = eventReady ? eventData.data!.yearWarn : [];
+  const waitingMember = marking && entitlement === 'checking';
+
+  // 切月（或换事项）后：等这个月的结果到了再选日，保证月历、列表、详情、分享指向同一天。
+  useEffect(() => {
+    if (!autoPick) return;
+    if (marking && member && !eventReady) return; // 候选未到
+    if (marking && !member && entitlement === 'checking') return;
+    const candidates = good.map((d) => d.date);
+    if (autoPick === 'event') {
+      // 已选日是候选、或本月没有候选（让人看清为什么不宜）时保留。
+      if (!(selected && selected.startsWith(month) && (candidates.includes(selected) || !candidates.length))) setSelected(selectionForMonth(month, { marking: true, candidates, today: todayStr }) ?? selected);
+    } else setSelected(selectionForMonth(month, { marking: marking && member, candidates, today: todayStr }));
+    setAutoPick(null);
+  }, [autoPick, marking, member, eventReady, month, entitlement]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goMonth = (target: string) => {
+    if (target === month) return;
+    setMonth(target);
+    if (!keepsSelection(selected, target)) {
+      setSelected(null);
+      setAutoPick('month');
+    }
+  };
+  const goDate = (date: string) => {
+    setMonth(date.slice(0, 7));
+    setSelected(date);
+    setAutoPick(null);
+  };
+  const pick = (id: EventId | 'all') => {
+    setEvent(id);
+    // 换了事项：若已选日不在候选里，等新候选到了自动选第一个；已选日仍保留到那时。
+    if (id !== 'all') setAutoPick((a) => a ?? 'event');
+  };
+  const years = Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - 3 + i);
+  if (!years.includes(y)) years.push(y);
+
+  const showBar = marking && (eventReady || waitingMember);
+
+  return (
+    <div className="alm-page">
+      <header className="alm-pagehead">
+        <div>
+          <p className="alm-kicker">{RULESET.label} · 按事选日</p>
+          <h2>要看什么事？</h2>
+        </div>
+      </header>
+
+      <div className="alm-pick">
+        <p className="alm-label">
+          <b>选一件要办的事{entitlement !== 'member' && <span className="alm-member-tag">会员</span>}</b>
+          日历上会标出宜办的日子，每个候选日都写明理由；只看黄历，就看每天的宜忌（免费）。
+        </p>
+        <div className="alm-events" role="radiogroup" aria-label="要办的事">
+          <button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>
+          {EVENT_LIST.map((e) => (
+            <button key={e.id} type="button" role="radio" aria-checked={e.id === event} className={`${e.id === event ? 'on' : ''} ${member ? '' : 'is-locked'}`} onClick={() => pick(e.id)}>
+              {e.label}
+            </button>
+          ))}
+        </div>
+        {event === 'jiaqu' && (
+          <div className="alm-couple">
+            <label>
+              <span>女方生肖</span>
+              <select value={bride} onChange={(e) => setBride(e.target.value)} aria-label="女方生肖">
+                <option value="">请选择</option>
+                {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>男方生肖</span>
+              <select value={groom} onChange={(e) => setGroom(e.target.value)} aria-label="男方生肖">
+                <option value="">请选择</option>
+                {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
+              </select>
+            </label>
+            <p className="alm-src">按女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星推算（{RULESET.label}，许真君《玉匣记》，底本待核）。</p>
+          </div>
+        )}
+        {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">正在确认会员资格…确认后自动标出{eventLabel(event)}的日子，不用重新选。</p>}
+        {event !== 'all' && entitlement === 'error' && (
+          <p className="alm-state is-error" role="alert">
+            会员资格暂时查不到，免费内容照常可看。<button type="button" onClick={onRetryEntitlement}>重试</button>
+          </p>
+        )}
+        {event !== 'all' && entitlement === 'free' && (
+          <AlmanacLock title={`为${eventLabel(event)}选日子`} text="会员可以按事选日：本月每天对这件事的吉凶、入选理由、不宜的原因，以及每一条所依的原文。每日宜忌、冲煞与月历照常免费。" />
+        )}
+        {yearWarn.map((w) => <p key={w} className="alm-warnline">⚠ {w}</p>)}
+      </div>
+
+      <div className="alm-calwrap">
+        <div className="alm-cal">
+          <div className="alm-calhead">
+            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, -1))} aria-label="上个月">‹</button>
+            <div className="alm-ym">
+              <select value={y} onChange={(e) => goMonth(`${e.target.value}-${String(m).padStart(2, '0')}`)} aria-label="年">
+                {years.map((yy) => <option key={yy} value={yy}>{yy}年</option>)}
+              </select>
+              <select value={m} onChange={(e) => goMonth(`${y}-${String(Number(e.target.value)).padStart(2, '0')}`)} aria-label="月">
+                {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}月</option>)}
+              </select>
+            </div>
+            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, 1))} aria-label="下个月">›</button>
+            <button type="button" className="alm-today-btn" onClick={() => goDate(todayStr)} disabled={selected === todayStr}>今天</button>
+          </div>
+          <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status">
+            {!marking ? (
+              needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
+            ) : !member ? (
+              entitlement === 'checking' ? '正在确认会员资格…' : '每日宜忌免费；为这件事选日需要会员'
+            ) : !eventReady ? (
+              eventData.error ? '择日暂时连不上，稍后再试' : <>正在为{eventLabel(event)}择日…</>
+            ) : good.length ? (
+              <>本月宜{eventLabel(event)} <b>{good.length}</b> 天，印章为吉</>
+            ) : (
+              <>
+                本月没有宜{eventLabel(event)}的日子
+                {nextGood ? <button type="button" onClick={() => goDate(nextGood)}>最近是{Number(nextGood.slice(0, 4)) !== y ? `${nextGood.slice(0, 4)}年` : ''}{Number(nextGood.slice(5, 7))}月{Number(nextGood.slice(8))}日 ›</button> : '，往后一年也没有'}
+                <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
+              </>
+            )}
+          </p>
+          <div className={`alm-grid ${marking ? 'is-marking' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="grid" aria-busy={!sameMonth}>
+            {!monthData.data && <p className="alm-wait alm-grid-wait">{monthData.error ? '日历暂时连不上，稍后再试' : '正在排这个月…'}</p>}
+            {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
+            {cells.map((c) => {
+              const lv = c.judged?.level;
+              const cls = [
+                'alm-cell',
+                c.inMonth ? '' : 'is-out',
+                c.weekend ? 'is-weekend' : '',
+                c.date === todayStr ? 'is-today' : '',
+                c.date === selected ? 'is-sel' : '',
+                lv === '上吉' ? 'lv-top' : lv === '吉' ? 'lv-yi' : lv === '忌' ? 'lv-ji' : '',
+              ].join(' ');
+              return (
+                <button key={c.date} type="button" className={cls} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${levelText(lv)}` : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
+                  <b>{c.day}</b>
+                  <small className={c.subKind ? `is-${c.subKind}` : ''}>{c.sub}</small>
+                  {marking && lv ? lv !== '忌' ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+                </button>
+              );
+            })}
+          </div>
+          <div className="alm-legend">
+            {marking && member ? (
+              <>
+                <span><em className="seal-key is-top">上吉</em>最好</span>
+                <span><em className="seal-key">吉</em>可用</span>
+                <span><em className="seal-x-key">✕</em>不宜</span>
+              </>
+            ) : (
+              <>
+                <span><i className="dot is-yi" />黄道</span>
+                <span><i className="dot is-ji" />百事忌</span>
+                <span><i className="sq-today" />今天</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {eventReady && good.length > 0 && (
+          <div className="alm-list" ref={listRef} id="candidates">
+            <h3>{y}年{m}月宜{eventLabel(event)}的日子（{good.length}）</h3>
+            <ul>
+              {good.map((f) => (
+                <li key={f.date}>
+                  <button type="button" className={f.date === selected ? 'on' : ''} aria-pressed={f.date === selected} onClick={() => goDate(f.date)}>
+                    <span className="d"><b>{Number(f.date.slice(8))}</b><small>周{WEEK[weekday(f.date)]}</small></span>
+                    <span className="t">
+                      <b>农历{f.lunarLabel} · {f.ganzhi}日</b>
+                      <small>{f.reasons.join('；') || `${f.jianchu}日`}</small>
+                      {f.cautions.length > 0 && <small className="c">留意：{f.cautions.join('；')}</small>}
+                    </span>
+                    <em className={`seal ${f.level === '上吉' ? 'is-top' : ''}`}>{f.level}</em>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div className="alm-side">
+        {selected ? (
+          <>
+            <AlmanacLeaf date={selected} judged={selJudged} event={event} />
+            <DayDetail date={selected} event={event} couple={couple} member={member} judged={selJudged} />
+          </>
+        ) : autoPick ? (
+          <p className="alm-wait">正在找这个月的候选日…</p>
+        ) : (
+          <p className="alm-empty-detail">本月没有为{eventLabel(event)}标出的候选日。可以点日历上任意一天查看它的宜忌与不宜的原因，或看相邻月份。</p>
+        )}
+      </div>
+
+      <p className="alm-foot">
+        规则集：{RULESET.label}（{RULESET.id}@{RULESET.version}，{RULESET.status}）。出处为现有产品所称的
+        <a href={YUXIAJI_SOURCE.url} target="_blank" rel="noopener noreferrer">{YUXIAJI_SOURCE.title}</a>（维基文库）。月份按节气月建，冲煞按日支；择日为传统民俗参考。
+      </p>
+
+      {showBar && (
+        <div className="alm-bar" role="region" aria-label="候选日">
+          {waitingMember ? (
+            <span>正在确认会员资格…</span>
+          ) : (
+            <>
+              <span>
+                {m}月宜{eventLabel(event)}：<b>{good.length}</b> 天
+              </span>
+              {good.length > 0 ? (
+                <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button>
+              ) : (
+                <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
+function DayDetail({ date, event, couple, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; member: boolean; judged: Judged | null }) {
+  const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
+  const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}` : null;
+  const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple));
+  const { error, loading } = remote;
+  // 不显示上一天的依据：换日期时，取到之前只显示「正在查」。
+  const data = loading ? null : remote.data;
+  const [copied, setCopied] = useState(false);
+  const j = judged ?? data?.judged ?? null;
+  const coupleLine = couple ? `女方属${animalOf(couple.bride)}，男方属${animalOf(couple.groom)}` : undefined;
+  const share = async () => {
+    const url = typeof location !== 'undefined' ? location.href : undefined;
+    const text = shareText({ date, eventLabel: ev ? eventLabel(ev) : undefined, judged: j, coupleLine, url });
+    try {
+      if (navigator.share) await navigator.share({ title: '问卦•黄历', text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    } catch {
+      /* 用户取消 */
+    }
+  };
+  if (!member || error instanceof AlmanacLocked)
+    return (
+      <section className="alm-basis">
+        <h3 className="alm-basis-title">这一天的依据</h3>
+        <AlmanacLock title="为什么宜、为什么忌" text="建除、二十八宿、九星值日、彭祖百忌、吉神与百事忌日，这一天每一条宜忌所依的原文，逐条列出。" />
+        <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
+      </section>
+    );
+  const general = data?.rows.find((r) => r.k === '建除');
+  const warns = data?.rows.filter((r) => r.k === '百事忌') ?? [];
+  return (
+    <section className={`alm-basis ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
+      {j && ev && (
+        <div className={`alm-verdict ${j.level === '忌' ? 'is-ji' : 'is-yi'}`}>
+          <p className="alm-verdict-head">
+            这一天对「{eventLabel(ev)}」：{levelText(j.level)}
+          </p>
+          {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
+            <p key={r}>{j.level === '忌' ? '✕' : '✓'} {r}</p>
+          ))}
+          {j.level !== '忌' && j.ji.length === 0 && <p className="alm-why-note">· 没有犯本事所忌与百事忌</p>}
+          {j.cautions.map((r) => (
+            <p key={r} className="alm-why-note">· {r}</p>
+          ))}
+        </div>
+      )}
+      {ev && general && (
+        <div className="alm-scope">
+          <p><b>通用日评</b>：{general.v}，{general.tag?.[0]}{warns.length ? `；百事忌：${warns.map((w) => w.v).join('、')}` : '；无百事忌'}。依建除黄黑道歌与百事忌日，适用于不分事项的一般吉凶。</p>
+          <p><b>专项判断</b>：依《{sectionOf(ev)}》等本事条文，只回答「{eventLabel(ev)}」。{j && j.level !== '忌' && general.tag && !general.tag[1] ? '两者不一致时：现行口径以专项条文为准，通用日评的黑道只作留意（沿用旧版规则）。' : '两者分别列出，以专项条文为准。'}</p>
+        </div>
+      )}
+      <details className="alm-more">
+        <summary>展开看建除、二十八宿、九星、彭祖百忌等细节</summary>
+        {data ? (
+          <dl className="alm-rows">
+            {data.rows.map((r) => (
+              <div key={r.k + r.v} className={r.k === '百事忌' ? 'is-warn' : ''}>
+                <dt>{r.k}</dt>
+                <dd>
+                  <p className="alm-row-head">
+                    {r.v && <b>{r.v}</b>}
+                    {r.tag && <span className={`alm-tag ${r.tag[1] ? 'is-yi' : 'is-ji'}`}>{r.tag[0]}</span>}
+                  </p>
+                  {r.q && <p className="alm-quote">{r.q}</p>}
+                  {r.src && <p className="alm-src">{r.src}</p>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="alm-wait">{error ? '依据暂时连不上，稍后再试' : '正在查这一天的依据…'}</p>
+        )}
+        <p className="alm-src">规则集 {data?.ruleset ?? `${RULESET.id}@${RULESET.version}`}；原文照录自现有产品所称来源，底本与卷页待核（docs/sources/CATALOG.md）。</p>
+      </details>
+      <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
+    </section>
+  );
+}
+
+/** 各事项在现行规则里所据的篇名（与 server/yuxiaji.ts 的 section 一致）。 */
+const SECTIONS: Record<EventId, string> = {
+  chuxing: '出行通用吉日',
+  kaiye: '开张店肆吉日',
+  qiyue: '立契交易吉日',
+  banjia: '入宅移居吉日',
+  maifang: '买田地房产吉日',
+  dongtu: '动土开基吉日',
+  shangren: '上官赴任吉日',
+  ruxue: '入学吉日',
+  kaoshi: '应试赴举吉日',
+  shoucai: '纳财收债吉日',
+  anchuang: '安床吉日',
+  caiyi: '合帐裁衣吉日',
+  qifu: '祈福还愿逐日吉凶',
+  jiaqu: '女命行嫁月与嫁娶诸忌',
+};
+const sectionOf = (id: EventId) => SECTIONS[id];

@@ -1,0 +1,91 @@
+/**
+ * 端到端冒烟（Playwright，环境里预装；不在 package.json 依赖中）。先起开发服务器：
+ *   HUANGLI_DEV_ENTITLEMENT=member HUANGLI_DEV_DELAY_MS=800 npx vite --host 127.0.0.1 --port 5180
+ * 再跑：node e2e/flow.cjs [http://127.0.0.1:5180] [截图目录]
+ * 走「独立启动 → 今日黄历 → 搬家入宅 → 本月候选 → 点候选看依据 → 跨月／跨年后选中日一致」，并截手机与桌面图。
+ * 断言写死 2026-12 的数据（今天=2026-12-06 时的实测）；系统日期不同时，用 #/pick?e=banjia&m=2026-12 起步。
+ */
+const { chromium } = require('playwright');
+const base = process.argv[2] || 'http://127.0.0.1:5180';
+const shots = process.argv[3] || '.';
+const assert = (c, m) => { if (!c) { throw new Error('FAIL: ' + m); } console.log('ok -', m); };
+
+async function selectedState(page) {
+  return page.evaluate(() => {
+    const sel = document.querySelector('.alm-cell.is-sel');
+    const on = document.querySelector('.alm-list button.on');
+    const leafDay = document.querySelector('.alm-side .leaf-day')?.textContent;
+    const top = document.querySelector('.alm-side .leaf-top span')?.textContent;
+    return { cell: sel?.getAttribute('aria-label') ?? null, list: on?.querySelector('.d b')?.textContent ?? null, leafDay, top, hash: location.hash, verdict: document.querySelector('.alm-verdict-head')?.textContent ?? null, empty: !!document.querySelector('.alm-empty-detail') };
+  });
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const [name, ctxOpts] of [['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }]]) {
+    const ctx = await browser.newContext(ctxOpts);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(base + '/#/today?d=2026-12-06');
+    await page.waitForSelector('.leaf-gz');
+    assert((await page.textContent('.leaf-week')).includes('农历十月廿八'), `${name}: 今日黄历 2026-12-06 显示农历十月廿八`);
+    assert((await page.textContent('.leaf-gz')).includes('甲寅日'), `${name}: 干支 甲寅日`);
+    await page.screenshot({ path: `${shots}/${name}-today.png`, fullPage: name === 'desktop' });
+    await page.goto(base + '/#/pick?e=banjia&m=2026-12');
+    await page.reload();
+    await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
+    await page.waitForSelector('.alm-list li');
+    const bar = await page.textContent('.alm-bar');
+    assert(/宜搬家入宅：3\s*天/.test(bar), `${name}: 底部候选条显示 3 天 (${bar.trim()})`);
+    const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
+    assert(days.join(',') === '5,8,18', `${name}: 候选 5、8、18 日`);
+    let s = await selectedState(page);
+    assert(s.leafDay === '5' && s.list === '5' && s.hash.includes('d=2026-12-05'), `${name}: 自动选中第一个候选 5 日（月历、列表、详情、地址一致）`);
+    assert(s.verdict && s.verdict.includes('上吉'), `${name}: 详情先说「这一天对搬家入宅：上吉」`);
+    await page.click('.alm-bar button');
+    await page.click('.alm-list li:nth-child(3) button');
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '18');
+    s = await selectedState(page);
+    assert(s.list === '18' && s.cell.startsWith('2026-12-18'), `${name}: 点 18 日，月历与详情同步`);
+    await page.click('.alm-more summary');
+    await page.waitForSelector('.alm-rows dt');
+    assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);
+    if (name === 'mobile') await page.screenshot({ path: `${shots}/${name}-pick-detail.png` });
+    // 跨月（跨年）：12 月 → 次年 1 月
+    await page.click('button[aria-label="下个月"]');
+    await page.waitForFunction(() => location.hash.includes('m=2027-01'));
+    await page.waitForFunction(() => document.querySelector('.alm-list h3')?.textContent.includes('2027年1月') && document.querySelector('.alm-side .leaf-top span')?.textContent.includes('2027年1月'));
+    await page.waitForTimeout(300);
+    s = await selectedState(page);
+    const janFirst = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent)[0]);
+    assert(s.top && s.top.includes('2027年1月') && s.leafDay === janFirst && s.list === janFirst && s.hash.includes(`d=2027-01-${String(janFirst).padStart(2, '0')}`), `${name}: 跨年到 2027-01 后详情跟着到新月第一个候选 ${janFirst} 日（旧版会停在 12 月 18 日）`);
+    // 回到 12 月
+    await page.click('button[aria-label="上个月"]');
+    await page.waitForFunction(() => location.hash.includes('m=2026-12'));
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '5');
+    s = await selectedState(page);
+    assert(s.list === '5', `${name}: 切回 12 月选中 5 日`);
+    if (name === 'desktop') await page.screenshot({ path: `${shots}/${name}-pick.png`, fullPage: true });
+    if (name === 'mobile') {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${shots}/${name}-pick-top.png` });
+    }
+    // 婚嫁：换生肖更新候选与分享
+    await page.goto(base + '/#/pick?e=jiaqu&m=2027-03');
+    await page.reload();
+    await page.waitForSelector('select[aria-label="女方生肖"]');
+    await page.selectOption('select[aria-label="女方生肖"]', '子');
+    await page.selectOption('select[aria-label="男方生肖"]', '寅');
+    await page.waitForSelector('.alm-bar button');
+    const a = await page.textContent('.alm-bar');
+    await page.selectOption('select[aria-label="女方生肖"]', '卯');
+    await page.waitForFunction((prev) => document.querySelector('.alm-bar')?.textContent !== prev || location.hash.includes('b=%E5%8D%AF'), a);
+    await page.waitForTimeout(500);
+    const b = await page.textContent('.alm-bar');
+    console.log('ok -', name, ': 婚嫁 2027-03 子/寅:', a.trim(), ' → 卯/寅:', b.trim());
+    assert(errors.length === 0, `${name}: 页面无脚本错误 ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+  await browser.close();
+})().catch((e) => { console.error(e.message || e); process.exit(1); });

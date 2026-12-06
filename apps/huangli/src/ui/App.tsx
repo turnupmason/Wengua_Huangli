@@ -1,0 +1,118 @@
+/**
+ * 问卦•黄历 应用外壳：三处——今日、按事选日、日课（职业择日师）。
+ * 路由用 # 片段（同一份构建可放在任意静态主机与将来的原生壳里），链接可直接分享：
+ *   #/today?d=2026-12-05
+ *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
+ *   #/pro
+ */
+import { useEffect, useState } from 'react';
+import { EVENT_LIST, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
+import { useEntitlement } from '../services/entitlement';
+import { PickView, type PickRoute } from './PickView';
+import { ProView } from './ProView';
+import { TodayView } from './TodayView';
+
+type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro' };
+
+const ZHI = new Set(ZODIAC.map((z) => z.zhi));
+const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
+const isDay = (s: string | null) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const isMonth = (s: string | null) => !!s && /^\d{4}-\d{2}$/.test(s);
+
+export function parseRoute(hash: string, today = ymd(new Date())): Route {
+  const [path, query = ''] = hash.replace(/^#/, '').split('?');
+  const q = new URLSearchParams(query);
+  if (path === '/pro') return { page: 'pro' };
+  if (path === '/pick') {
+    const d = q.get('d');
+    const e = q.get('e');
+    const m = q.get('m');
+    const month = isMonth(m) ? m! : isDay(d) ? d!.slice(0, 7) : today.slice(0, 7);
+    return {
+      page: 'pick',
+      pick: {
+        event: e && EVENTS.has(e) ? (e as EventId) : 'all',
+        month,
+        date: isDay(d) && d!.startsWith(month) ? d : null,
+        bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
+        groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
+      },
+    };
+  }
+  const d = q.get('d');
+  return { page: 'today', date: isDay(d) ? d! : today };
+}
+
+export function pickHash(r: PickRoute): string {
+  const q = new URLSearchParams();
+  if (r.event !== 'all') q.set('e', r.event);
+  q.set('m', r.month);
+  if (r.date) q.set('d', r.date);
+  if (r.bride) q.set('b', r.bride);
+  if (r.groom) q.set('g', r.groom);
+  return `#/pick?${q.toString()}`;
+}
+
+const BIG_KEY = 'huangli.bigtext';
+
+export function App() {
+  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
+  // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
+  const [nav, setNav] = useState(0);
+  const ent = useEntitlement();
+  const [big, setBig] = useState(() => {
+    try {
+      return localStorage.getItem(BIG_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    const on = () => {
+      setRoute(parseRoute(location.hash));
+      setNav((n) => n + 1);
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-big', big);
+    try {
+      localStorage.setItem(BIG_KEY, big ? '1' : '0');
+    } catch {
+      /* 只是方便 */
+    }
+  }, [big]);
+  // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
+  const quietly = (hash: string) => history.replaceState(null, '', hash);
+  const go = (hash: string) => {
+    location.hash = hash;
+    window.scrollTo(0, 0);
+  };
+  const tab = route.page;
+  return (
+    <div className="app">
+      <header className="app-head">
+        <a className="app-brand" href="#/today" aria-label="问卦•黄历 今日">
+          <img src="./icon.svg" alt="" width={28} height={28} />
+          <span>问卦•黄历</span>
+        </a>
+        <nav className="app-tabs" aria-label="主要">
+          <a href="#/today" aria-current={tab === 'today' ? 'page' : undefined}>今日</a>
+          <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>选日子</a>
+          <a href="#/pro" aria-current={tab === 'pro' ? 'page' : undefined}>出日课</a>
+        </nav>
+        <button type="button" className="app-big" aria-pressed={big} onClick={() => setBig(!big)} title="较大字号">{big ? '标准字' : '大字'}</button>
+      </header>
+      <main className="app-main">
+        {route.page === 'today' && <TodayView key={nav} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
+        {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
+        {route.page === 'pro' && <ProView entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
+      </main>
+      <footer className="app-foot">
+        <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
+        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}</span>
+      </footer>
+    </div>
+  );
+}

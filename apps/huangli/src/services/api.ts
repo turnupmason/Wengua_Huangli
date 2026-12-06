@@ -1,0 +1,103 @@
+/**
+ * 黄历从服务器取（迁自 Wengua_Meihua@1549c7c apps/mobile/src/services/almanac.ts）。
+ * 撕页与月历免费、不用登录；选事择日与依据原文要会员，由服务器查会员资格（server/almanac.ts）。
+ * 同一请求只问一次（按日期结果固定）；失败的不记，下次再问。
+ *
+ * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
+ * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
+ */
+import type { AlmanacBasisAnswer, AlmanacCellData, AlmanacEventAnswer, AlmanacLeafData, Couple, EntitlementAnswer, EventId } from '../domain/almanacShared';
+
+const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
+export const apiBase = () => env.VITE_API_BASE ?? '';
+
+/** 会员内容取不到的原因：不是会员，或还没登录。 */
+export class AlmanacLocked extends Error {
+  constructor(readonly reason: 'member' | 'sign-in') {
+    super(reason);
+  }
+}
+
+let tokenProvider: () => Promise<string | null> = async () => null;
+/** 账号模块接入时调用（例如 Supabase 会话的 access_token）。 */
+export function setTokenProvider(p: () => Promise<string | null>) {
+  tokenProvider = p;
+}
+
+const cache = new Map<string, Promise<unknown>>();
+function once<T>(key: string, load: () => Promise<T>): Promise<T> {
+  let p = cache.get(key) as Promise<T> | undefined;
+  if (!p) {
+    p = load();
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
+    if (cache.size > 400) cache.delete(cache.keys().next().value!);
+  }
+  return p;
+}
+
+async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
+  if (!res.ok) throw new Error(`almanac ${res.status}`);
+  return (await res.json()) as T;
+}
+
+const LEAF_KEY = 'huangli.days.v1';
+function keptLeaves(): Record<string, AlmanacLeafData> {
+  try {
+    return JSON.parse(localStorage.getItem(LEAF_KEY) || '{}') as Record<string, AlmanacLeafData>;
+  } catch {
+    return {};
+  }
+}
+/** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
+export function peekLeaf(date: string): AlmanacLeafData | null {
+  return keptLeaves()[date] ?? null;
+}
+
+export const fetchLeaf = (date: string) =>
+  once(`day:${date}`, async () => {
+    const kept = peekLeaf(date);
+    if (kept) return kept;
+    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}`);
+    try {
+      const all = { ...keptLeaves(), [date]: leaf };
+      const days = Object.keys(all).sort().slice(-12);
+      localStorage.setItem(LEAF_KEY, JSON.stringify(Object.fromEntries(days.map((d) => [d, all[d]]))));
+    } catch {
+      /* only a convenience */
+    }
+    return leaf;
+  });
+export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
+
+/** 会员资格：每次都问服务器（不缓存），由 useEntitlement 管状态。 */
+export async function fetchEntitlement(): Promise<EntitlementAnswer> {
+  return getJSON<EntitlementAnswer>('/api/entitlement', await tokenProvider());
+}
+
+/** 会员资格变了（开通、登出）时清掉会员内容。 */
+export function forgetMemberAlmanac() {
+  for (const k of [...cache.keys()]) if (k.startsWith('m:')) cache.delete(k);
+}
+
+async function post<T>(body: object): Promise<T> {
+  const auth = await tokenProvider();
+  const res = await fetch(`${apiBase()}/api/almanac`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 401) throw new AlmanacLocked('sign-in');
+  if (res.status === 403) throw new AlmanacLocked('member');
+  if (!res.ok) throw new Error(`almanac ${res.status}`);
+  return (await res.json()) as T;
+}
+
+const coupleKey = (c?: Couple) => (c ? `${c.bride}${c.groom}` : '');
+
+export const fetchEvent = (month: string, event: EventId, couple?: Couple) =>
+  once(`m:event:${month}:${event}:${coupleKey(couple)}`, () => post<AlmanacEventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}) }));
+
+export const fetchBasis = (date: string, event?: EventId, couple?: Couple) =>
+  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}) }));
