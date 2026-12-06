@@ -23,6 +23,10 @@ describe('上梁（上梁吉日、定磉宜忌、上梁忌七星）', () => {
     expect(has(j.ji, '上梁忌二十八宿中七星')).toBe(true);
     expect(has(j.cautions, '宅主属龙者不用')).toBe(true);
   });
+  it('1.4.0：原文「乙己」认作「乙巳」，乙巳日在表内', () => {
+    expect(dayFacts('2027-01-26').ganzhi).toBe('乙巳');
+    expect(judge('shangliang', '2027-01-26').reasons).toContain('乙巳日在《上梁吉日》之列');
+  });
 });
 
 describe('修造起房（起造吉日、大偷修日）', () => {
