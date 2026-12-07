@@ -1,0 +1,3622 @@
+{
+ "source": "B007 卷三十三、三十四 利用（docx OCR 录，15 表） 2026-12-06 以扫描影像核对：太阳到方时刻表（含夏至列）与葬日忌按影像重录，见「影像核对」。",
+ "tables": [
+  {
+   "table": "葬日纳音克化命纳音而地支相冲（化命忌日）",
+   "block": 4405,
+   "juan": 33,
+   "cols": [
+    "化命(亡者生年干支)",
+    "忌日干支"
+   ],
+   "rule": "忌日地支 = 化命地支之冲；忌日纳音五行克化命纳音五行（五干中唯一）",
+   "layout": "printed 3 per row, 60甲子 order row-major",
+   "rows": {
+    "甲子": {
+     "printed": "甲子忌戊午",
+     "化命": "甲子",
+     "忌日": "戊午"
+    },
+    "乙丑": {
+     "printed": "乙丑忌己未",
+     "化命": "乙丑",
+     "忌日": "己未"
+    },
+    "丙寅": {
+     "printed": "丙寅忌甲申",
+     "化命": "丙寅",
+     "忌日": "甲申"
+    },
+    "丁卯": {
+     "printed": "丁卯忌乙酉",
+     "化命": "丁卯",
+     "忌日": "乙酉"
+    },
+    "戊辰": {
+     "printed": "戊辰忌庚戌",
+     "化命": "戊辰",
+     "忌日": "庚戌"
+    },
+    "己巳": {
+     "printed": "乙巳忌辛亥",
+     "化命": "己巳",
+     "忌日": "辛亥",
+     "note": "OCR/print 命 乙巳 -> 己巳 (60甲子 order)"
+    },
+    "庚午": {
+     "printed": "庚午忌壬子",
+     "化命": "庚午",
+     "忌日": "壬子"
+    },
+    "辛未": {
+     "printed": "辛未忌癸丑",
+     "化命": "辛未",
+     "忌日": "癸丑"
+    },
+    "壬申": {
+     "printed": "壬申忌丙寅",
+     "化命": "壬申",
+     "忌日": "丙寅"
+    },
+    "癸酉": {
+     "printed": "癸酉忌丁卯",
+     "化命": "癸酉",
+     "忌日": "丁卯"
+    },
+    "甲戌": {
+     "printed": "甲戌忌辛未",
+     "化命": "甲戌",
+     "忌日": "壬辰",
+     "note": "printed 忌 辛未 does not fit rule; rule gives 壬辰"
+    },
+    "乙亥": {
+     "printed": "乙亥忌癸巳",
+     "化命": "乙亥",
+     "忌日": "癸巳"
+    },
+    "丙子": {
+     "printed": "丙子忌庚午",
+     "化命": "丙子",
+     "忌日": "庚午"
+    },
+    "丁丑": {
+     "printed": "丁丑忌辛未",
+     "化命": "丁丑",
+     "忌日": "辛未"
+    },
+    "戊寅": {
+     "printed": "戊寅忌庚申",
+     "化命": "戊寅",
+     "忌日": "庚申"
+    },
+    "己卯": {
+     "printed": "己卯忌辛酉",
+     "化命": "己卯",
+     "忌日": "辛酉"
+    },
+    "庚辰": {
+     "printed": "庚辰忌甲戌",
+     "化命": "庚辰",
+     "忌日": "甲戌"
+    },
+    "辛巳": {
+     "printed": "辛巳忌乙亥",
+     "化命": "辛巳",
+     "忌日": "乙亥"
+    },
+    "壬午": {
+     "printed": "壬午忌甲子",
+     "化命": "壬午",
+     "忌日": "甲子"
+    },
+    "癸未": {
+     "printed": "癸未忌乙丑",
+     "化命": "癸未",
+     "忌日": "乙丑"
+    },
+    "甲申": {
+     "printed": "甲申忌戊寅",
+     "化命": "甲申",
+     "忌日": "戊寅"
+    },
+    "乙酉": {
+     "printed": "乙酉忌己卯",
+     "化命": "乙酉",
+     "忌日": "己卯"
+    },
+    "丙戌": {
+     "printed": "丙戌忌戊辰",
+     "化命": "丙戌",
+     "忌日": "戊辰"
+    },
+    "丁亥": {
+     "printed": "丁亥忌己巳",
+     "化命": "丁亥",
+     "忌日": "己巳"
+    },
+    "戊子": {
+     "printed": "戊子忌丙午",
+     "化命": "戊子",
+     "忌日": "丙午"
+    },
+    "己丑": {
+     "printed": "己丑忌于未",
+     "化命": "己丑",
+     "忌日": "丁未",
+     "note": "printed 忌 于未 does not fit rule; rule gives 丁未"
+    },
+    "庚寅": {
+     "printed": "庚寅忌壬申",
+     "化命": "庚寅",
+     "忌日": "壬申"
+    },
+    "辛卯": {
+     "printed": "辛卯忌癸酉",
+     "化命": "辛卯",
+     "忌日": "癸酉"
+    },
+    "壬辰": {
+     "printed": "壬辰忌丙戌",
+     "化命": "壬辰",
+     "忌日": "丙戌"
+    },
+    "癸巳": {
+     "printed": "癸巳忌丁亥",
+     "化命": "癸巳",
+     "忌日": "丁亥"
+    },
+    "甲午": {
+     "printed": "甲午忌戊子",
+     "化命": "甲午",
+     "忌日": "戊子"
+    },
+    "乙未": {
+     "printed": "乙未忌己丑",
+     "化命": "乙未",
+     "忌日": "己丑"
+    },
+    "丙申": {
+     "printed": "丙申忌甲寅",
+     "化命": "丙申",
+     "忌日": "甲寅"
+    },
+    "丁酉": {
+     "printed": "丁酉忌乙卯",
+     "化命": "丁酉",
+     "忌日": "乙卯"
+    },
+    "戊戌": {
+     "printed": "戊戌忌庚辰",
+     "化命": "戊戌",
+     "忌日": "庚辰"
+    },
+    "己亥": {
+     "printed": "己亥忌辛巳",
+     "化命": "己亥",
+     "忌日": "辛巳"
+    },
+    "庚子": {
+     "printed": "庚子忌壬午",
+     "化命": "庚子",
+     "忌日": "壬午"
+    },
+    "辛丑": {
+     "printed": "辛丑忌癸未",
+     "化命": "辛丑",
+     "忌日": "癸未"
+    },
+    "壬寅": {
+     "printed": "壬寅忌丙申",
+     "化命": "壬寅",
+     "忌日": "丙申"
+    },
+    "癸卯": {
+     "printed": "癸卯忌丁酉",
+     "化命": "癸卯",
+     "忌日": "丁酉"
+    },
+    "甲辰": {
+     "printed": "甲辰忌壬戌",
+     "化命": "甲辰",
+     "忌日": "壬戌"
+    },
+    "乙巳": {
+     "printed": "乙巳忌癸亥",
+     "化命": "乙巳",
+     "忌日": "癸亥"
+    },
+    "丙午": {
+     "printed": "丙午忌庚子",
+     "化命": "丙午",
+     "忌日": "庚子"
+    },
+    "丁未": {
+     "printed": "丁未忌辛丑",
+     "化命": "丁未",
+     "忌日": "辛丑"
+    },
+    "戊申": {
+     "printed": "戊申忌庚寅",
+     "化命": "戊申",
+     "忌日": "庚寅"
+    },
+    "己酉": {
+     "printed": "己酉忌辛卯",
+     "化命": "己酉",
+     "忌日": "辛卯"
+    },
+    "庚戌": {
+     "printed": "庚戌忌甲辰",
+     "化命": "庚戌",
+     "忌日": "甲辰"
+    },
+    "辛亥": {
+     "printed": "辛亥忌乙巳",
+     "化命": "辛亥",
+     "忌日": "乙巳"
+    },
+    "壬子": {
+     "printed": "壬子忌甲午",
+     "化命": "壬子",
+     "忌日": "甲午"
+    },
+    "癸丑": {
+     "printed": "癸丑忌乙未",
+     "化命": "癸丑",
+     "忌日": "乙未"
+    },
+    "甲寅": {
+     "printed": "甲寅忌戊申",
+     "化命": "甲寅",
+     "忌日": "戊申"
+    },
+    "乙卯": {
+     "printed": "乙卯忌己酉",
+     "化命": "乙卯",
+     "忌日": "己酉"
+    },
+    "丙辰": {
+     "printed": "丙辰忌戊戌",
+     "化命": "丙辰",
+     "忌日": "戊戌"
+    },
+    "丁巳": {
+     "printed": "丁巳忌己亥",
+     "化命": "丁巳",
+     "忌日": "己亥"
+    },
+    "戊午": {
+     "printed": "戊午忌丙子",
+     "化命": "戊午",
+     "忌日": "丙子"
+    },
+    "己未": {
+     "printed": "己未忌丁丑",
+     "化命": "己未",
+     "忌日": "丁丑"
+    },
+    "庚申": {
+     "printed": "庚申忌壬寅",
+     "化命": "庚申",
+     "忌日": "壬寅"
+    },
+    "辛酉": {
+     "printed": "辛酉忌癸卯",
+     "化命": "辛酉",
+     "忌日": "癸卯"
+    },
+    "壬戌": {
+     "printed": "壬戌忌丙辰",
+     "化命": "壬戌",
+     "忌日": "丙辰"
+    },
+    "癸亥": {
+     "printed": "癸亥忌丁巳",
+     "化命": "癸亥",
+     "忌日": "丁巳"
+    }
+   }
+  },
+  {
+   "table": "太阳到方时刻表（京师北极出地三十九度五十五分）",
+   "block": [
+    4774,
+    4778,
+    4812,
+    4818
+   ],
+   "juan": 34,
+   "cols": [
+    "地平方位(太阳入此方之时刻)",
+    "大寒/小雪",
+    "小寒/大雪",
+    "冬至",
+    "惊蛰/寒露",
+    "雨水/霜降",
+    "立春/立冬",
+    "谷雨/处暑",
+    "清明/白露",
+    "春分/秋分",
+    "芒种/小暑",
+    "小满/大暑",
+    "立夏/立秋",
+    "夏至"
+   ],
+   "value_format": "时(X初/X正) + 刻(初一二三) + 分(00-14); apparent solar time; time when the sun's azimuth enters the 15° sector of that direction",
+   "note": "OCR columns parsed per row; 节气 pairs share one column (same declination). Reconstruction uses the book's own symmetry t(dir k)+t(dir 25-k)=24h (pairs 子癸 丑壬 艮亥 寅乾 甲戌 卯辛 乙酉 辰庚 巽申 巳坤 丙未 午丁, ±1 min rounding) plus a recomputation (φ=39°55', ε=23°29'30\"; script j33-34_sun.py) to choose among OCR-ambiguous strokes. status: ok = OCR reading taken; corrected = one OCR stroke/初正 or unreadable minutes restored from the symmetric partner; corrected? = both partners needed correction (doubtful); supplied = cell missing in OCR (亥 row of table [4778]) restored from partner. 夏至 column absent from the text layer.",
+   "rows": {
+    "子": {
+     "大寒/小雪": {
+      "ocr": "子初 | 三 | 0四",
+      "value": "子初三04",
+      "status": "ok",
+      "recomputed": "子初三04",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "子初 |  | 0五",
+      "value": "子初三05",
+      "status": "ok",
+      "recomputed": "子初三05",
+      "diff_min": 0
+     },
+     "冬至": {
+      "ocr": "子初 |  | 0五",
+      "value": "子初三05",
+      "status": "ok",
+      "recomputed": "子初三06",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": "子初 | —* | 一三",
+      "value": "子初二13",
+      "status": "ok",
+      "recomputed": "子初二13",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "子初 | 三 | 00",
+      "value": "子初三00",
+      "status": "ok",
+      "recomputed": "子初三00",
+      "diff_min": 0
+     },
+     "立春/立冬": {
+      "ocr": "子初 | 二 | 0 二",
+      "value": "子初三02",
+      "status": "corrected",
+      "recomputed": "子初三02",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "子初 |  | 0六",
+      "value": "子初二06",
+      "status": "ok",
+      "recomputed": "子初二06",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "子初 | —. | 0八",
+      "value": "子初二08",
+      "status": "ok",
+      "recomputed": "子初二08",
+      "diff_min": 0
+     },
+     "春分/秋分": {
+      "ocr": "子初 | —. | 一 0",
+      "value": "子初二10",
+      "status": "ok",
+      "recomputed": "子初二11",
+      "diff_min": -1
+     },
+     "芒种/小暑": {
+      "ocr": "子初 | —- | 0 —",
+      "value": "子初二01",
+      "status": "ok",
+      "recomputed": "子初二01",
+      "diff_min": 0
+     },
+     "小满/大暑": {
+      "ocr": "子初 | ―. | 0 二",
+      "value": "子初二02",
+      "status": "ok",
+      "recomputed": "子初二02",
+      "diff_min": 0
+     },
+     "立夏/立秋": {
+      "ocr": "子初 | ―. | 0三",
+      "value": "子初二03",
+      "status": "ok",
+      "recomputed": "子初二04",
+      "diff_min": -1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "子初二01"
+     }
+    },
+    "癸": {
+     "大寒/小雪": {
+      "ocr": "子正 | 初 | 一一",
+      "value": "子正初11",
+      "status": "ok",
+      "recomputed": "子正初11",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "子正 | 初 | 一 0",
+      "value": "子正初10",
+      "status": "ok",
+      "recomputed": "子正初10",
+      "diff_min": 0
+     },
+     "冬至": {
+      "ocr": "子正 | 初 | 一 0",
+      "value": "子正初10",
+      "status": "ok",
+      "recomputed": "子正初09",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "子正 | 一 | 0 二",
+      "value": "子正一02",
+      "status": "ok",
+      "recomputed": "子正一02",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "子 | 一 | 00",
+      "value": "子正一00",
+      "status": "ok",
+      "recomputed": "子正一00",
+      "diff_min": 0
+     },
+     "立春/立冬": {
+      "ocr": "子正 | 初 | ~二・",
+      "value": "子正初12",
+      "status": "ok",
+      "recomputed": "子正初13",
+      "diff_min": -1
+     },
+     "谷雨/处暑": {
+      "ocr": "子正 | 一 | 0九",
+      "value": "子正一09",
+      "status": "ok",
+      "recomputed": "子正一09",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "子正 | 一 | 0七",
+      "value": "子正一07",
+      "status": "ok",
+      "recomputed": "子正一07",
+      "diff_min": 0
+     },
+     "春分/秋分": {
+      "ocr": "子正 | 一 | 0五",
+      "value": "子正一05",
+      "status": "ok",
+      "recomputed": "子正一04",
+      "diff_min": 1
+     },
+     "芒种/小暑": {
+      "ocr": "子正 | 一 | 一四",
+      "value": "子正一14",
+      "status": "ok",
+      "recomputed": "子正一14",
+      "diff_min": 0
+     },
+     "小满/大暑": {
+      "ocr": "子正 | 一 | ~■二",
+      "value": "子正一12",
+      "status": "ok",
+      "recomputed": "子正一13",
+      "diff_min": -1
+     },
+     "立夏/立秋": {
+      "ocr": "子正 | 一 | 一二",
+      "value": "子正一12",
+      "status": "ok",
+      "recomputed": "子正一11",
+      "diff_min": 1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "子正一14"
+     }
+    },
+    "丑": {
+     "大寒/小雪": {
+      "ocr": "子正 | —• | 0四",
+      "value": "子正二04",
+      "status": "ok",
+      "recomputed": "子正二04",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "子正 | —. | 0 一",
+      "value": "子正二01",
+      "status": "ok",
+      "recomputed": "子正二00",
+      "diff_min": 1
+     },
+     "冬至": {
+      "ocr": "子正 | —. | 00",
+      "value": "子正二00",
+      "status": "ok",
+      "recomputed": "子正一14",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "子正 |  | 0八",
+      "value": "子正三08",
+      "status": "ok",
+      "recomputed": "子正三07",
+      "diff_min": 1
+     },
+     "雨水/霜降": {
+      "ocr": "子正 |  | 0 —",
+      "value": "子正三01",
+      "status": "ok",
+      "recomputed": "子正三00",
+      "diff_min": 1
+     },
+     "立春/立冬": {
+      "ocr": "子正 | —• | 0九",
+      "value": "子正二09",
+      "status": "ok",
+      "recomputed": "子正二09",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "丑初 | 一 | 00",
+      "value": "丑初一00",
+      "status": "ok",
+      "recomputed": "丑初初14",
+      "diff_min": 1
+     },
+     "清明/白露": {
+      "ocr": "丑初 | 初 | 0八",
+      "value": "丑初初08",
+      "status": "ok",
+      "recomputed": "丑初初07",
+      "diff_min": 1
+     },
+     "春分/秋分": {
+      "ocr": "丑初 | 初 | 0 —",
+      "value": "丑初初01",
+      "status": "ok",
+      "recomputed": "丑初初00",
+      "diff_min": 1
+     },
+     "芒种/小暑": {
+      "ocr": "丑初 | —. | 0()",
+      "value": "丑初二00",
+      "status": "ok",
+      "recomputed": "丑初一14",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "丑初 | 一 | 一一",
+      "value": "丑初一11",
+      "status": "ok",
+      "recomputed": "丑初一10",
+      "diff_min": 1
+     },
+     "立夏/立秋": {
+      "ocr": "丑初 | 一 | 0六",
+      "value": "丑初一06",
+      "status": "ok",
+      "recomputed": "丑初一05",
+      "diff_min": 1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "丑初二00"
+     }
+    },
+    "艮": {
+     "大寒/小雪": {
+      "ocr": "丑初 | 初 | 0 一",
+      "value": "丑初初01",
+      "status": "ok",
+      "recomputed": "丑初初00",
+      "diff_min": 1
+     },
+     "小寒/大雪": {
+      "ocr": "子正 |  | ―-—*",
+      "value": "子正三09",
+      "status": "ok",
+      "recomputed": "子正三09",
+      "diff_min": 0
+     },
+     "冬至": {
+      "ocr": "子正 | 三 | 0八",
+      "value": "子正三08",
+      "status": "ok",
+      "recomputed": "子正三07",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "丑初 | —. | 0四",
+      "value": "丑初二04",
+      "status": "ok",
+      "recomputed": "丑初二02",
+      "diff_min": 2
+     },
+     "雨水/霜降": {
+      "ocr": "丑初 | 一 | 0七",
+      "value": "丑初一07",
+      "status": "ok",
+      "recomputed": "丑初一05",
+      "diff_min": 2
+     },
+     "立春/立冬": {
+      "ocr": "丑初 | 初 | —0",
+      "value": "丑初初10",
+      "status": "ok",
+      "recomputed": "丑初初09",
+      "diff_min": 1
+     },
+     "谷雨/处暑": {
+      "ocr": "丑正 | 初 | —-—,",
+      "value": "丑正初10",
+      "status": "ok",
+      "recomputed": "丑正初10",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "丑初 | 三 | 一四",
+      "value": "丑初三14",
+      "status": "ok",
+      "recomputed": "丑初三12",
+      "diff_min": 2
+     },
+     "春分/秋分": {
+      "ocr": "丑初 | 二 | 二一.",
+      "value": "丑初二12",
+      "status": "ok",
+      "recomputed": "丑初三00",
+      "diff_min": -3
+     },
+     "芒种/小暑": {
+      "ocr": "丑正 | 二 | 0七",
+      "value": "丑正二07",
+      "status": "ok",
+      "recomputed": "丑正二06",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "丑正 | —. | 0 一",
+      "value": "丑正二01",
+      "status": "ok",
+      "recomputed": "丑正二00",
+      "diff_min": 1
+     },
+     "立夏/立秋": {
+      "ocr": "丑正 | 一 | 0七",
+      "value": "丑正一07",
+      "status": "ok",
+      "recomputed": "丑正一06",
+      "diff_min": 1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "丑正二08"
+     }
+    },
+    "寅": {
+     "大寒/小雪": {
+      "ocr": "丑初 | —、 | 0六",
+      "value": "丑初二06",
+      "status": "ok",
+      "recomputed": "丑初二04",
+      "diff_min": 2
+     },
+     "小寒/大雪": {
+      "ocr": "丑初 | 一 | 一二",
+      "value": "丑初一12",
+      "status": "ok",
+      "recomputed": "丑初一10",
+      "diff_min": 2
+     },
+     "冬至": {
+      "ocr": "丑初 | 一 | 0九",
+      "value": "丑初一09",
+      "status": "ok",
+      "recomputed": "丑初一07",
+      "diff_min": 2
+     },
+     "惊蛰/寒露": {
+      "ocr": "丑正 | 一 | 0八",
+      "value": "丑正一08",
+      "status": "ok",
+      "recomputed": "丑正一06",
+      "diff_min": 2
+     },
+     "雨水/霜降": {
+      "ocr": "丑正 | 初 | 0六",
+      "value": "丑正初06",
+      "status": "ok",
+      "recomputed": "丑正初04",
+      "diff_min": 2
+     },
+     "立春/立冬": {
+      "ocr": "丑初 | 二 | 0五",
+      "value": "丑初三05",
+      "status": "corrected",
+      "recomputed": "丑初三03",
+      "diff_min": 2
+     },
+     "谷雨/处暑": {
+      "ocr": "寅初 | 一 | 0三",
+      "value": "寅初一03",
+      "status": "ok",
+      "recomputed": "寅初一01",
+      "diff_min": 2
+     },
+     "清明/白露": {
+      "ocr": "寅初 | 初 | 00",
+      "value": "寅初初00",
+      "status": "ok",
+      "recomputed": "丑正三13",
+      "diff_min": 2
+     },
+     "春分/秋分": {
+      "ocr": "丑正 | ―、 | 一二",
+      "value": "丑正二12",
+      "status": "ok",
+      "recomputed": "丑正二10",
+      "diff_min": 2
+     },
+     "芒种/小暑": {
+      "ocr": "寅初 | 二 | 一一",
+      "value": "寅初三11",
+      "status": "corrected",
+      "recomputed": "寅初三09",
+      "diff_min": 2
+     },
+     "小满/大暑": {
+      "ocr": "寅初 | 二 | 0 二",
+      "value": "寅初三02",
+      "status": "corrected?",
+      "recomputed": "寅初三00",
+      "diff_min": 2
+     },
+     "立夏/立秋": {
+      "ocr": "寅初 | — | 一一",
+      "value": "寅初一11",
+      "status": "ok",
+      "recomputed": "寅初二02",
+      "diff_min": -6
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "寅初三12"
+     }
+    },
+    "甲": {
+     "大寒/小雪": {
+      "ocr": "丑正 | 一 | 一 0",
+      "value": "丑正一10",
+      "status": "ok",
+      "recomputed": "丑正一07",
+      "diff_min": 3
+     },
+     "小寒/大雪": {
+      "ocr": "丑正 | 初 | —\"—*-",
+      "value": "丑正初12",
+      "status": "ok",
+      "recomputed": "丑正初10",
+      "diff_min": 2
+     },
+     "冬至": {
+      "ocr": "丑正 | 初 | 0八",
+      "value": "丑正初08",
+      "status": "ok",
+      "recomputed": "丑正初05",
+      "diff_min": 3
+     },
+     "惊蛰/寒露": {
+      "ocr": "寅初 | 一 | ——二",
+      "value": "寅初一12",
+      "status": "ok",
+      "recomputed": "寅初一10",
+      "diff_min": 2
+     },
+     "雨水/霜降": {
+      "ocr": "寅初 | 初 | 0四",
+      "value": "寅初初04",
+      "status": "ok",
+      "recomputed": "寅初初01",
+      "diff_min": 3
+     },
+     "立春/立冬": {
+      "ocr": "丑正 | ―- | =",
+      "value": "丑正二12",
+      "status": "ok",
+      "recomputed": "丑正二10",
+      "diff_min": 2
+     },
+     "谷雨/处暑": {
+      "ocr": "寅正 |  | 0八",
+      "value": "寅正二08",
+      "status": "ok",
+      "recomputed": "寅正二06",
+      "diff_min": 2
+     },
+     "清明/白露": {
+      "ocr": "寅正 | — | 00",
+      "value": "寅正一00",
+      "status": "ok",
+      "recomputed": "寅正初13",
+      "diff_min": 2
+     },
+     "春分/秋分": {
+      "ocr": "寅初 | 二 | 0六",
+      "value": "寅初三06",
+      "status": "corrected",
+      "recomputed": "寅初三04",
+      "diff_min": 2
+     },
+     "芒种/小暑": {
+      "ocr": "卯初 | 一 | 一四",
+      "value": "卯初一14",
+      "status": "ok",
+      "recomputed": "卯初一13",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "卯初 | 一 | 0 二",
+      "value": "卯初一02",
+      "status": "ok",
+      "recomputed": "卯初一00",
+      "diff_min": 2
+     },
+     "立夏/立秋": {
+      "ocr": "卯初 | 初 | 0七",
+      "value": "卯初初07",
+      "status": "ok",
+      "recomputed": "寅正三12",
+      "diff_min": 10
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "卯初二02"
+     }
+    },
+    "卯": {
+     "大寒/小雪": {
+      "ocr": "寅初 | ―. | 0五",
+      "value": "寅初二05",
+      "status": "ok",
+      "recomputed": "寅初二02",
+      "diff_min": 3
+     },
+     "小寒/大雪": {
+      "ocr": "寅初 | 一 | 0五",
+      "value": "寅初一05",
+      "status": "ok",
+      "recomputed": "寅初一02",
+      "diff_min": 3
+     },
+     "冬至": {
+      "ocr": "寅初 | 一 | 00",
+      "value": "寅初一00",
+      "status": "ok",
+      "recomputed": "寅初初11",
+      "diff_min": 4
+     },
+     "惊蛰/寒露": {
+      "ocr": "寅正 | = | 0三",
+      "value": "寅正三03",
+      "status": "ok",
+      "recomputed": "寅正三01",
+      "diff_min": 2
+     },
+     "雨水/霜降": {
+      "ocr": "寅正 | 一 | 0六",
+      "value": "寅正一06",
+      "status": "ok",
+      "recomputed": "寅正一04",
+      "diff_min": 2
+     },
+     "立春/立冬": {
+      "ocr": "寅初 | 二 | 一 0",
+      "value": "寅初三10",
+      "status": "corrected",
+      "recomputed": "寅初三08",
+      "diff_min": 2
+     },
+     "谷雨/处暑": {
+      "ocr": "卯正 | 初 | 0九",
+      "value": "卯正初09",
+      "status": "ok",
+      "recomputed": "卯正初09",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "卯初 | —. | —二",
+      "value": "卯初二12",
+      "status": "ok",
+      "recomputed": "卯初二12",
+      "diff_min": 0
+     },
+     "春分/秋分": {
+      "ocr": "寅正 | —- | 00",
+      "value": "卯初一00",
+      "status": "corrected",
+      "recomputed": "卯初初14",
+      "diff_min": 1
+     },
+     "芒种/小暑": {
+      "ocr": "辰初 | 初 | 一 0",
+      "value": "辰初初10",
+      "status": "ok",
+      "recomputed": "辰初初11",
+      "diff_min": -1
+     },
+     "小满/大暑": {
+      "ocr": "卯正 | 三 | 一 0",
+      "value": "卯正三10",
+      "status": "ok",
+      "recomputed": "卯正三11",
+      "diff_min": -1
+     },
+     "立夏/立秋": {
+      "ocr": "卯正 | —. | 0四",
+      "value": "卯正二04",
+      "status": "ok",
+      "recomputed": "卯正二04",
+      "diff_min": 0
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "辰初一01"
+     }
+    },
+    "乙": {
+     "大寒/小雪": {
+      "ocr": "卯初 | 初 | 0六",
+      "value": "卯初初06",
+      "status": "ok",
+      "recomputed": "卯初初04",
+      "diff_min": 2
+     },
+     "小寒/大雪": {
+      "ocr": "寅正 | rz. | 0六",
+      "value": "寅正三06",
+      "status": "corrected?",
+      "recomputed": "寅正三04",
+      "diff_min": 2
+     },
+     "冬至": {
+      "ocr": "寅正 | 二 | 00",
+      "value": "寅正三00",
+      "status": "corrected?",
+      "recomputed": "寅正二14",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "卯正 | 一 | 0三",
+      "value": "卯正一03",
+      "status": "ok",
+      "recomputed": "卯正一03",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "卯初 | 二 | 0七",
+      "value": "卯初三07",
+      "status": "corrected",
+      "recomputed": "卯初三06",
+      "diff_min": 1
+     },
+     "立春/立冬": {
+      "ocr": "卯初 | 一 | 一一■",
+      "value": "卯初一11",
+      "status": "ok",
+      "recomputed": "卯初一11",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "辰初 | —. | 0九",
+      "value": "辰初二09",
+      "status": "ok",
+      "recomputed": "辰初二11",
+      "diff_min": -2
+     },
+     "清明/白露": {
+      "ocr": "辰初 | 初 | ~-二",
+      "value": "辰初初12",
+      "status": "ok",
+      "recomputed": "辰初初14",
+      "diff_min": -2
+     },
+     "春分/秋分": {
+      "ocr": "卯正 | 一 | 0 一",
+      "value": "卯正三01",
+      "status": "corrected?",
+      "recomputed": "卯正三01",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "辰正 | ―- | 一 0",
+      "value": "辰正二10",
+      "status": "ok",
+      "recomputed": "辰正二13",
+      "diff_min": -3
+     },
+     "小满/大暑": {
+      "ocr": "辰正 | 一 | 一 0",
+      "value": "辰正一10",
+      "status": "ok",
+      "recomputed": "辰正一13",
+      "diff_min": -3
+     },
+     "立夏/立秋": {
+      "ocr": "辰正 | 初 | 0四",
+      "value": "辰正初04",
+      "status": "ok",
+      "recomputed": "辰正初07",
+      "diff_min": -3
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "辰正三04"
+     }
+    },
+    "辰": {
+     "大寒/小雪": {
+      "ocr": "卯正 | ―. | 一四",
+      "value": "卯正二14",
+      "status": "ok",
+      "recomputed": "卯正三00",
+      "diff_min": -1
+     },
+     "小寒/大雪": {
+      "ocr": "卯正 | —. | 0 一",
+      "value": "卯正二01",
+      "status": "ok",
+      "recomputed": "卯正二02",
+      "diff_min": -1
+     },
+     "冬至": {
+      "ocr": "卯正 | 一 | ~\"―.",
+      "value": "卯正一13",
+      "status": "corrected",
+      "recomputed": "卯正一13",
+      "diff_min": 0
+     },
+     "惊蛰/寒露": {
+      "ocr": "辰初 | 二 | 00",
+      "value": "辰初三00",
+      "status": "corrected",
+      "recomputed": "辰初三02",
+      "diff_min": -2
+     },
+     "雨水/霜降": {
+      "ocr": "辰初 | 一 | 0八",
+      "value": "辰初一08",
+      "status": "ok",
+      "recomputed": "辰初一09",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": "卯正 | 二 | 0九",
+      "value": "卯正三09",
+      "status": "corrected",
+      "recomputed": "辰初初03",
+      "diff_min": -9
+     },
+     "谷雨/处暑": {
+      "ocr": "辰正 | 二， | ——>",
+      "value": "辰正三11",
+      "status": "corrected",
+      "recomputed": "辰正三14",
+      "diff_min": -3
+     },
+     "清明/白露": {
+      "ocr": "辰正 | 一 | 0六",
+      "value": "辰正二06",
+      "status": "corrected",
+      "recomputed": "辰正二05",
+      "diff_min": 1
+     },
+     "春分/秋分": {
+      "ocr": "辰正 | 初 | 一 0",
+      "value": "辰正初10",
+      "status": "ok",
+      "recomputed": "辰正初11",
+      "diff_min": -1
+     },
+     "芒种/小暑": {
+      "ocr": "巳初 | —- | ―.三",
+      "value": "巳初二13",
+      "status": "ok",
+      "recomputed": "巳初三05",
+      "diff_min": -7
+     },
+     "小满/大暑": {
+      "ocr": "巳初 | ―. | 0五",
+      "value": "巳初二05",
+      "status": "ok",
+      "recomputed": "巳初二08",
+      "diff_min": -3
+     },
+     "立夏/立秋": {
+      "ocr": "巳初 | 一 | 0 二",
+      "value": "巳初一02",
+      "status": "ok",
+      "recomputed": "巳初一05",
+      "diff_min": -3
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "巳初三10"
+     }
+    },
+    "巽": {
+     "大寒/小雪": {
+      "ocr": "辰正 | 初 | 一三",
+      "value": "辰正初13",
+      "status": "ok",
+      "recomputed": "辰正一00",
+      "diff_min": -2
+     },
+     "小寒/大雪": {
+      "ocr": "辰正 | 、初 | 0四",
+      "value": "辰正初04",
+      "status": "ok",
+      "recomputed": "辰正初06",
+      "diff_min": -2
+     },
+     "冬至": {
+      "ocr": "胡正 | 初 | 00",
+      "value": "辰正初00",
+      "status": "ok",
+      "recomputed": "辰正初03",
+      "diff_min": -3
+     },
+     "惊蛰/寒露": {
+      "ocr": "巳初 | 初 | 00",
+      "value": "巳初初00",
+      "status": "ok",
+      "recomputed": "巳初初02",
+      "diff_min": -2
+     },
+     "雨水/霜降": {
+      "ocr": "辰正 |  | —三",
+      "value": "辰正二13",
+      "status": "ok",
+      "recomputed": "辰正二14",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": "辰正 | 一 | 0四",
+      "value": "辰正一04",
+      "status": "ok",
+      "recomputed": "辰正一13",
+      "diff_min": -9
+     },
+     "谷雨/处暑": {
+      "ocr": "巳初 | 二 | 一 0",
+      "value": "巳初三10",
+      "status": "corrected",
+      "recomputed": "巳初三11",
+      "diff_min": -1
+     },
+     "清明/白露": {
+      "ocr": "巳初 | ―. | 0七",
+      "value": "巳初二07",
+      "status": "ok",
+      "recomputed": "巳初二09",
+      "diff_min": -2
+     },
+     "春分/秋分": {
+      "ocr": "巳初 | 一 | 0四",
+      "value": "巳初一04",
+      "status": "ok",
+      "recomputed": "巳初一05",
+      "diff_min": -1
+     },
+     "芒种/小暑": {
+      "ocr": "巳正 | —- | 0三",
+      "value": "巳正二03",
+      "status": "ok",
+      "recomputed": "巳正二05",
+      "diff_min": -2
+     },
+     "小满/大暑": {
+      "ocr": "巳正 | 一 | 0九",
+      "value": "巳正一09",
+      "status": "ok",
+      "recomputed": "巳正一11",
+      "diff_min": -2
+     },
+     "立夏/立秋": {
+      "ocr": "巳正 | 初 | —一",
+      "value": "巳正初11",
+      "status": "ok",
+      "recomputed": "巳正初12",
+      "diff_min": -1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "巳正二08"
+     }
+    },
+    "巳": {
+     "大寒/小雪": {
+      "ocr": "巳初 | 一 | 一四",
+      "value": "巳初一14",
+      "status": "ok",
+      "recomputed": "巳初二00",
+      "diff_min": -1
+     },
+     "小寒/大雪": {
+      "ocr": "巳初 | — | 0八",
+      "value": "巳初一08",
+      "status": "ok",
+      "recomputed": "巳初一09",
+      "diff_min": -1
+     },
+     "冬至": {
+      "ocr": "巳初 | 一 | 0六",
+      "value": "巳初一06",
+      "status": "ok",
+      "recomputed": "巳初一07",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": "巳正 | 初 | 0 二",
+      "value": "巳正初02",
+      "status": "ok",
+      "recomputed": "巳正初03",
+      "diff_min": -1
+     },
+     "雨水/霜降": {
+      "ocr": "巳初 | 二 | 0四",
+      "value": "巳初三04",
+      "status": "corrected",
+      "recomputed": "巳初三05",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": "巳初 | 一 | 0八",
+      "value": "巳初二08",
+      "status": "corrected",
+      "recomputed": "巳初二09",
+      "diff_min": -1
+     },
+     "谷雨/处暑": {
+      "ocr": "巳正 | 一 | 0九",
+      "value": "巳正二09",
+      "status": "corrected",
+      "recomputed": "巳正二10",
+      "diff_min": -1
+     },
+     "清明/白露": {
+      "ocr": "巳正 | —* | 0四",
+      "value": "巳正二04",
+      "status": "ok",
+      "recomputed": "巳正一13",
+      "diff_min": 6
+     },
+     "春分/秋分": {
+      "ocr": "巳正 | 初 | •四",
+      "value": "巳正初14",
+      "status": "corrected?",
+      "recomputed": "巳正一00",
+      "diff_min": -1
+     },
+     "芒种/小暑": {
+      "ocr": "午初 | 初 | 0四",
+      "value": "午初初04",
+      "status": "ok",
+      "recomputed": "午初初06",
+      "diff_min": -2
+     },
+     "小满/大暑": {
+      "ocr": "巳正 | 二 | 一四",
+      "value": "巳正三14",
+      "status": "corrected",
+      "recomputed": "午初初00",
+      "diff_min": -1
+     },
+     "立夏/立秋": {
+      "ocr": "巳正 | 三 | 0五",
+      "value": "巳正三05",
+      "status": "ok",
+      "recomputed": "巳正三06",
+      "diff_min": -1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "午初初08"
+     }
+    },
+    "丙": {
+     "大寒/小雪": {
+      "ocr": "巳正 | ―. | 0四",
+      "value": "巳正二04",
+      "status": "ok",
+      "recomputed": "巳正二05",
+      "diff_min": -1
+     },
+     "小寒/大雪": {
+      "ocr": "巳正 | —. | 00",
+      "value": "巳正二00",
+      "status": "ok",
+      "recomputed": "巳正二01",
+      "diff_min": -1
+     },
+     "冬至": {
+      "ocr": "巳正 | 一 | 一四",
+      "value": "巳正一14",
+      "status": "ok",
+      "recomputed": "巳正二00",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": "巳正 | 二 | 0八",
+      "value": "巳正三08",
+      "status": "corrected",
+      "recomputed": "巳正三08",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "巳正 | 二 | 00",
+      "value": "巳正三00",
+      "status": "corrected",
+      "recomputed": "巳正三01",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": "巳正 | ―> | 0九",
+      "value": "巳正二09",
+      "status": "ok",
+      "recomputed": "巳正二10",
+      "diff_min": -1
+     },
+     "谷雨/处暑": {
+      "ocr": "午初 | 初 | 一四",
+      "value": "午初初14",
+      "status": "ok",
+      "recomputed": "午初一00",
+      "diff_min": -1
+     },
+     "清明/白露": {
+      "ocr": "年初 | '初 | 00",
+      "value": "午初初00",
+      "status": "ok",
+      "recomputed": "午初初08",
+      "diff_min": -8
+     },
+     "春分/秋分": {
+      "ocr": "午初 | 初 | 00",
+      "value": "午初初00",
+      "status": "ok",
+      "recomputed": "午初初00",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "午初 | 一 | 一四",
+      "value": "午初一14",
+      "status": "ok",
+      "recomputed": "午初二00",
+      "diff_min": -1
+     },
+     "小满/大暑": {
+      "ocr": "年初 | 一 | ―.―.",
+      "value": "午初一11",
+      "status": "ok",
+      "recomputed": "午初一11",
+      "diff_min": 0
+     },
+     "立夏/立秋": {
+      "ocr": "午初 | 一 | 0六",
+      "value": "午初一06",
+      "status": "ok",
+      "recomputed": "午初一06",
+      "diff_min": 0
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "午初二01"
+     }
+    },
+    "午": {
+     "大寒/小雪": {
+      "ocr": "午初 | — | 0 二",
+      "value": "午初二02",
+      "status": "ok",
+      "recomputed": "午初二02",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "午初 | —- | 0 一",
+      "value": "午初二01",
+      "status": "ok",
+      "recomputed": "午初二01",
+      "diff_min": 0
+     },
+     "冬至": {
+      "ocr": "午初 | —. | 00",
+      "value": "午初二00",
+      "status": "ok",
+      "recomputed": "午初二01",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": "午初 | —- | 0八",
+      "value": "午初二08",
+      "status": "ok",
+      "recomputed": "午初二08",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "午初 | —- | 0六",
+      "value": "午初二06",
+      "status": "ok",
+      "recomputed": "午初二06",
+      "diff_min": 0
+     },
+     "立春/立冬": {
+      "ocr": "午初 | —- | 0四",
+      "value": "午初二04",
+      "status": "ok",
+      "recomputed": "午初二04",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "午初 | 二 | 00",
+      "value": "午初三00",
+      "status": "corrected",
+      "recomputed": "午初三00",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "午初 | 二 | —",
+      "value": "午初二13",
+      "status": "corrected",
+      "recomputed": "午初二13",
+      "diff_min": 0
+     },
+     "春分/秋分": {
+      "ocr": "午初 | —. | 一一",
+      "value": "午初二11",
+      "status": "ok",
+      "recomputed": "午初二11",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "午初 | 二 | 0五",
+      "value": "午初三05",
+      "status": "corrected",
+      "recomputed": "午初三05",
+      "diff_min": 0
+     },
+     "小满/大暑": {
+      "ocr": "午初 | 二 | 0四",
+      "value": "午初三04",
+      "status": "corrected",
+      "recomputed": "午初三04",
+      "diff_min": 0
+     },
+     "立夏/立秋": {
+      "ocr": "午初 | 三 | 0三",
+      "value": "午初三03",
+      "status": "ok",
+      "recomputed": "午初三02",
+      "diff_min": 1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": "午初三05",
+      "status": "from text [4705] worked example",
+      "recomputed": "午初三06"
+     }
+    },
+    "丁": {
+     "大寒/小雪": {
+      "ocr": "午正 | 一 | —.三",
+      "value": "午正一13",
+      "status": "ok",
+      "recomputed": "午正一13",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "午正 | 一 | 一四",
+      "value": "午正一14",
+      "status": "ok",
+      "recomputed": "午正一14",
+      "diff_min": 0
+     },
+     "冬至": {
+      "ocr": "午正 | —. | 00",
+      "value": "午正二00",
+      "status": "ok",
+      "recomputed": "午正一14",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "午正 | 一 | 0七",
+      "value": "午正一07",
+      "status": "ok",
+      "recomputed": "午正一07",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "午正 | 一 | 0九",
+      "value": "午正一09",
+      "status": "ok",
+      "recomputed": "午正一09",
+      "diff_min": 0
+     },
+     "立春/立冬": {
+      "ocr": "午正 |  | 一一",
+      "value": "午正一11",
+      "status": "ok",
+      "recomputed": "午正一11",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "午正 | 一 | 00",
+      "value": "午正一00",
+      "status": "ok",
+      "recomputed": "午正一00",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "午正 | —• | 0 二",
+      "value": "午正一02",
+      "status": "ok",
+      "recomputed": "午正一02",
+      "diff_min": 0
+     },
+     "春分/秋分": {
+      "ocr": "午正 | 一 | 0四",
+      "value": "午正一04",
+      "status": "ok",
+      "recomputed": "午正一04",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "午正 | 初 | 一 0",
+      "value": "午正初10",
+      "status": "ok",
+      "recomputed": "午正初10",
+      "diff_min": 0
+     },
+     "小满/大暑": {
+      "ocr": "午正 | 初 | ",
+      "value": "午正初11",
+      "status": "ok",
+      "recomputed": "午正初11",
+      "diff_min": 0
+     },
+     "立夏/立秋": {
+      "ocr": "午正 | 初 | ~*—-",
+      "value": "午正初11",
+      "status": "ok",
+      "recomputed": "午正初13",
+      "diff_min": -2
+     },
+     "夏至": {
+      "ocr": null,
+      "value": "午正初10",
+      "status": "from text [4705] worked example",
+      "recomputed": "午正初09"
+     }
+    },
+    "未": {
+     "大寒/小雪": {
+      "ocr": "未初 | 一 | —",
+      "value": "未初一10",
+      "status": "corrected",
+      "recomputed": "未初一10",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "未初 | — | 00",
+      "value": "未初二00",
+      "status": "ok",
+      "recomputed": "未初一14",
+      "diff_min": 1
+     },
+     "冬至": {
+      "ocr": "未初 | — | 0 一",
+      "value": "未初二01",
+      "status": "ok",
+      "recomputed": "未初二00",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "未初 | 初 | 0七",
+      "value": "未初初07",
+      "status": "ok",
+      "recomputed": "未初初07",
+      "diff_min": 0
+     },
+     "雨水/霜降": {
+      "ocr": "未初 | 一 | 00",
+      "value": "未初一00",
+      "status": "ok",
+      "recomputed": "未初初14",
+      "diff_min": 1
+     },
+     "立春/立冬": {
+      "ocr": "未初 | 一 | 0六",
+      "value": "未初一06",
+      "status": "ok",
+      "recomputed": "未初一05",
+      "diff_min": 1
+     },
+     "谷雨/处暑": {
+      "ocr": "午正 | 二 | 0 —",
+      "value": "午正三01",
+      "status": "corrected",
+      "recomputed": "午正三00",
+      "diff_min": 1
+     },
+     "清明/白露": {
+      "ocr": "未初 | 初 | OO",
+      "value": "未初初00",
+      "status": "ok",
+      "recomputed": "午正三07",
+      "diff_min": 8
+     },
+     "春分/秋分": {
+      "ocr": "未初 | 初 | 00",
+      "value": "未初初00",
+      "status": "ok",
+      "recomputed": "未初初00",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "午正 | — | 0 一",
+      "value": "午正二01",
+      "status": "ok",
+      "recomputed": "午正二00",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "午正 | —. | 0四",
+      "value": "午正二04",
+      "status": "ok",
+      "recomputed": "午正二04",
+      "diff_min": 0
+     },
+     "立夏/立秋": {
+      "ocr": "午正 | —- | 0九",
+      "value": "午正二09",
+      "status": "ok",
+      "recomputed": "午正二09",
+      "diff_min": 0
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "午正一14"
+     }
+    },
+    "坤": {
+     "大寒/小雪": {
+      "ocr": "未正 | —. | 0 一",
+      "value": "未正二01",
+      "status": "ok",
+      "recomputed": "未正二00",
+      "diff_min": 1
+     },
+     "小寒/大雪": {
+      "ocr": "未正 | —. | 0七",
+      "value": "未正二07",
+      "status": "ok",
+      "recomputed": "未正二06",
+      "diff_min": 1
+     },
+     "冬至": {
+      "ocr": "未正 |  | 。儿",
+      "value": "未正二08",
+      "status": "ok",
+      "recomputed": "未正二08",
+      "diff_min": 0
+     },
+     "惊蛰/寒露": {
+      "ocr": "未正 |  | 一三",
+      "value": "未初三13",
+      "status": "corrected",
+      "recomputed": "未初三12",
+      "diff_min": 1
+     },
+     "雨水/霜降": {
+      "ocr": "未正 | 初 | 一一",
+      "value": "未正初11",
+      "status": "ok",
+      "recomputed": "未正初10",
+      "diff_min": 1
+     },
+     "立春/立冬": {
+      "ocr": "未正 | 一 | 0七",
+      "value": "未正一07",
+      "status": "ok",
+      "recomputed": "未正一06",
+      "diff_min": 1
+     },
+     "谷雨/处暑": {
+      "ocr": "未初 |  | 0六",
+      "value": "未初一06",
+      "status": "ok",
+      "recomputed": "未初一05",
+      "diff_min": 1
+     },
+     "清明/白露": {
+      "ocr": "未初 | —■ | 一—*",
+      "value": "未初一11",
+      "status": "ok",
+      "recomputed": "未初二02",
+      "diff_min": -6
+     },
+     "春分/秋分": {
+      "ocr": "未初 | 二 | 0 一",
+      "value": "未初三01",
+      "status": "corrected?",
+      "recomputed": "未初三00",
+      "diff_min": 1
+     },
+     "芒种/小暑": {
+      "ocr": "午正 | 二. | ",
+      "value": "午正三10",
+      "status": "corrected",
+      "recomputed": "午正三09",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "未初 | 初 | 0 —",
+      "value": "未初初01",
+      "status": "ok",
+      "recomputed": "未初初00",
+      "diff_min": 1
+     },
+     "立夏/立秋": {
+      "ocr": "未初 | 初 | 一 0",
+      "value": "未初初10",
+      "status": "ok",
+      "recomputed": "未初初09",
+      "diff_min": 1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "午正三07"
+     }
+    },
+    "申": {
+     "大寒/小雪": {
+      "ocr": "申初 | 二 | 0 二",
+      "value": "申初三02",
+      "status": "corrected",
+      "recomputed": "申初三00",
+      "diff_min": 2
+     },
+     "小寒/大雪": {
+      "ocr": "申初 |  | —",
+      "value": "申初三10",
+      "status": "corrected",
+      "recomputed": "申初三09",
+      "diff_min": 1
+     },
+     "冬至": {
+      "ocr": "申初 | 初 | 00",
+      "value": "申正初00",
+      "status": "corrected",
+      "recomputed": "申初三12",
+      "diff_min": 3
+     },
+     "惊蛰/寒露": {
+      "ocr": "申初 | 初 | 00",
+      "value": "申初初00",
+      "status": "ok",
+      "recomputed": "未正三13",
+      "diff_min": 2
+     },
+     "雨水/霜降": {
+      "ocr": "申初 | 一 | 0 二",
+      "value": "申初一02",
+      "status": "ok",
+      "recomputed": "申初一01",
+      "diff_min": 1
+     },
+     "立春/立冬": {
+      "ocr": "申初 | ―- | 一一",
+      "value": "申初二11",
+      "status": "ok",
+      "recomputed": "申初二02",
+      "diff_min": 9
+     },
+     "谷雨/处暑": {
+      "ocr": "未正 | 初 | 0五",
+      "value": "未正初05",
+      "status": "ok",
+      "recomputed": "未正初04",
+      "diff_min": 1
+     },
+     "清明/白露": {
+      "ocr": "未正 | 一 | 0八",
+      "value": "未正一08",
+      "status": "ok",
+      "recomputed": "未正一06",
+      "diff_min": 2
+     },
+     "春分/秋分": {
+      "ocr": "未正 | —» | .一",
+      "value": "未正二10",
+      "status": "corrected",
+      "recomputed": "未正二10",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "未初 | ―> | *.~*",
+      "value": "未初一11",
+      "status": "ok",
+      "recomputed": "未初一10",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "未初 | —. | 0六",
+      "value": "未初二06",
+      "status": "ok",
+      "recomputed": "未初二04",
+      "diff_min": 2
+     },
+     "立夏/立秋": {
+      "ocr": "未初 | 二 | 0四",
+      "value": "未初三04",
+      "status": "corrected",
+      "recomputed": "未初三03",
+      "diff_min": 1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "未初一07"
+     }
+    },
+    "庚": {
+     "大寒/小雪": {
+      "ocr": "酉初 |  | 0 —",
+      "value": "酉初一01",
+      "status": "ok",
+      "recomputed": "酉初一00",
+      "diff_min": 1
+     },
+     "小寒/大雪": {
+      "ocr": "酉初 | ——- | 一四",
+      "value": "酉初一14",
+      "status": "ok",
+      "recomputed": "酉初一13",
+      "diff_min": 1
+     },
+     "冬至": {
+      "ocr": "酉初 | —. | 0三",
+      "value": "酉初二03",
+      "status": "ok",
+      "recomputed": "酉初二02",
+      "diff_min": 1
+     },
+     "惊蛰/寒露": {
+      "ocr": "申正 | 一 | OO",
+      "value": "申正一00",
+      "status": "ok",
+      "recomputed": "申正初13",
+      "diff_min": 2
+     },
+     "雨水/霜降": {
+      "ocr": "申正 | —- | 。七",
+      "value": "申正二07",
+      "status": "ok",
+      "recomputed": "申正二06",
+      "diff_min": 1
+     },
+     "立春/立冬": {
+      "ocr": "酉初 | 初 | 0六",
+      "value": "酉初初06",
+      "status": "ok",
+      "recomputed": "申正三12",
+      "diff_min": 9
+     },
+     "谷雨/处暑": {
+      "ocr": "申初 | 初 | 0四",
+      "value": "申初初04",
+      "status": "ok",
+      "recomputed": "申初初01",
+      "diff_min": 3
+     },
+     "清明/白露": {
+      "ocr": "申初 | 一 | 0九",
+      "value": "申初一09",
+      "status": "ok",
+      "recomputed": "申初一10",
+      "diff_min": -1
+     },
+     "春分/秋分": {
+      "ocr": "申初 | 二 | 0五",
+      "value": "申初三05",
+      "status": "corrected",
+      "recomputed": "申初三04",
+      "diff_min": 1
+     },
+     "芒种/小暑": {
+      "ocr": "未正 | 一 | 0 二",
+      "value": "未正一02",
+      "status": "ok",
+      "recomputed": "未正初10",
+      "diff_min": 7
+     },
+     "小满/大暑": {
+      "ocr": "未正 |  | —0",
+      "value": "未正一10",
+      "status": "ok",
+      "recomputed": "未正一07",
+      "diff_min": 3
+     },
+     "立夏/立秋": {
+      "ocr": "未正 |  | . —*",
+      "value": "未正二12",
+      "status": "corrected",
+      "recomputed": "未正二10",
+      "diff_min": 2
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "未正初05"
+     }
+    },
+    "酉": {
+     "大寒/小雪": {
+      "ocr": "酉正 |  | 0九",
+      "value": "酉正三09",
+      "status": "ok",
+      "recomputed": "酉正三11",
+      "diff_min": -2
+     },
+     "小寒/大雪": {
+      "ocr": "戌正 | 初 | 0九",
+      "value": "戌初初09",
+      "status": "corrected?",
+      "recomputed": "戌初初11",
+      "diff_min": -2
+     },
+     "冬至": {
+      "ocr": "戌正 | 一 | 00",
+      "value": "戌初一00",
+      "status": "corrected?",
+      "recomputed": "戌初一01",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": "酉初 |  | ―-",
+      "value": "酉初二11",
+      "status": "ok",
+      "recomputed": "酉初二12",
+      "diff_min": -1
+     },
+     "雨水/霜降": {
+      "ocr": "酉正 | 初 | 0八",
+      "value": "酉正初08",
+      "status": "ok",
+      "recomputed": "酉正初09",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": "酉正 | — | 0三",
+      "value": "酉正二03",
+      "status": "ok",
+      "recomputed": "酉正二04",
+      "diff_min": -1
+     },
+     "谷雨/处暑": {
+      "ocr": "申正 | 一 | 0六",
+      "value": "申正一06",
+      "status": "ok",
+      "recomputed": "申正一04",
+      "diff_min": 2
+     },
+     "清明/白露": {
+      "ocr": "申正 | 二 | 0 二",
+      "value": "申正三02",
+      "status": "corrected",
+      "recomputed": "申正三01",
+      "diff_min": 1
+     },
+     "春分/秋分": {
+      "ocr": "申正 | ―. | 二四",
+      "value": "酉初初14",
+      "status": "corrected?",
+      "recomputed": "酉初初14",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "申初 | ——- | 0五",
+      "value": "申初一05",
+      "status": "ok",
+      "recomputed": "申初一02",
+      "diff_min": 3
+     },
+     "小满/大暑": {
+      "ocr": "申初 | ―. | 0五",
+      "value": "申初二05",
+      "status": "ok",
+      "recomputed": "申初二02",
+      "diff_min": 3
+     },
+     "立夏/立秋": {
+      "ocr": "申初 |  | 一一",
+      "value": "申初三11",
+      "status": "ok",
+      "recomputed": "申初三08",
+      "diff_min": 3
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "申初初11"
+     }
+    },
+    "辛": {
+     "大寒/小雪": {
+      "ocr": "戌正 | 一 | 一 0",
+      "value": "戌正一10",
+      "status": "ok",
+      "recomputed": "戌正一13",
+      "diff_min": -3
+     },
+     "小寒/大雪": {
+      "ocr": "戌正 | —- | 一 0",
+      "value": "戌正二10",
+      "status": "ok",
+      "recomputed": "戌正二13",
+      "diff_min": -3
+     },
+     "冬至": {
+      "ocr": "戌正 |  | 00",
+      "value": "戌正三00",
+      "status": "ok",
+      "recomputed": "戌正三04",
+      "diff_min": -4
+     },
+     "惊蛰/寒露": {
+      "ocr": "戌初 | 初 | 一二",
+      "value": "戌初初12",
+      "status": "ok",
+      "recomputed": "戌初初14",
+      "diff_min": -2
+     },
+     "雨水/霜降": {
+      "ocr": "戌初 | —. | 0九",
+      "value": "戌初二09",
+      "status": "ok",
+      "recomputed": "戌初二11",
+      "diff_min": -2
+     },
+     "立春/立冬": {
+      "ocr": "戌正 | 初 | 0五",
+      "value": "戌正初05",
+      "status": "ok",
+      "recomputed": "戌正初07",
+      "diff_min": -2
+     },
+     "谷雨/处暑": {
+      "ocr": "酉初 | 二 | 0六",
+      "value": "酉初三06",
+      "status": "corrected",
+      "recomputed": "酉初三06",
+      "diff_min": 0
+     },
+     "清明/白露": {
+      "ocr": "酉正 | 一 | 0三",
+      "value": "酉正一03",
+      "status": "ok",
+      "recomputed": "酉正一03",
+      "diff_min": 0
+     },
+     "春分/秋分": {
+      "ocr": "酉正 |  | 00",
+      "value": "酉正三00",
+      "status": "ok",
+      "recomputed": "酉正三01",
+      "diff_min": -1
+     },
+     "芒种/小暑": {
+      "ocr": "申正 | = | 0五",
+      "value": "申正三05",
+      "status": "ok",
+      "recomputed": "申正三04",
+      "diff_min": 1
+     },
+     "小满/大暑": {
+      "ocr": "酉初 | 初 | 0五",
+      "value": "酉初初05",
+      "status": "ok",
+      "recomputed": "酉初初04",
+      "diff_min": 1
+     },
+     "立夏/立秋": {
+      "ocr": "酉初 | 一 | ",
+      "value": "酉初一11",
+      "status": "ok",
+      "recomputed": "酉初一11",
+      "diff_min": 0
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "申正二14"
+     }
+    },
+    "戌": {
+     "大寒/小雪": {
+      "ocr": "亥初 | 二 | 0五",
+      "value": "亥初二05",
+      "status": "ok",
+      "recomputed": "亥初二08",
+      "diff_min": -3
+     },
+     "小寒/大雪": {
+      "ocr": "亥初 |  | 0 二",
+      "value": "亥初三02",
+      "status": "ok",
+      "recomputed": "亥初三05",
+      "diff_min": -3
+     },
+     "冬至": {
+      "ocr": "亥初 | 三 | 0七",
+      "value": "亥初三07",
+      "status": "ok",
+      "recomputed": "亥初三10",
+      "diff_min": -3
+     },
+     "惊蛰/寒露": {
+      "ocr": "戌正 |  | 0三",
+      "value": "戌正二03",
+      "status": "ok",
+      "recomputed": "戌正二05",
+      "diff_min": -2
+     },
+     "雨水/霜降": {
+      "ocr": "戌正 | 二 | —",
+      "value": "戌正三12",
+      "status": "corrected",
+      "recomputed": "戌正三14",
+      "diff_min": -2
+     },
+     "立春/立冬": {
+      "ocr": "亥初 | 一 | O 二",
+      "value": "亥初一02",
+      "status": "ok",
+      "recomputed": "亥初一05",
+      "diff_min": -3
+     },
+     "谷雨/处暑": {
+      "ocr": "戌正 |  | 0七",
+      "value": "戌初一07",
+      "status": "corrected",
+      "recomputed": "戌初一09",
+      "diff_min": -2
+     },
+     "清明/白露": {
+      "ocr": "戌正 |  | OO",
+      "value": "戌初三00",
+      "status": "corrected",
+      "recomputed": "戌初三02",
+      "diff_min": -2
+     },
+     "春分/秋分": {
+      "ocr": "戌正 | 初 | 0九",
+      "value": "戌正初09",
+      "status": "ok",
+      "recomputed": "戌正初11",
+      "diff_min": -2
+     },
+     "芒种/小暑": {
+      "ocr": "酉正 |  | 0 一",
+      "value": "酉正二01",
+      "status": "ok",
+      "recomputed": "酉正二02",
+      "diff_min": -1
+     },
+     "小满/大暑": {
+      "ocr": "酉正 | 二 | 二",
+      "value": "酉正二12",
+      "status": "corrected",
+      "recomputed": "酉正三00",
+      "diff_min": -3
+     },
+     "立夏/立秋": {
+      "ocr": "酉正 | 二 | 0八",
+      "value": "酉正三08",
+      "status": "corrected",
+      "recomputed": "戌初初03",
+      "diff_min": -10
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "酉正一13"
+     }
+    },
+    "乾": {
+     "大寒/小雪": {
+      "ocr": "亥正 |  | O九",
+      "value": "亥正一09",
+      "status": "ok",
+      "recomputed": "亥正一11",
+      "diff_min": -2
+     },
+     "小寒/大雪": {
+      "ocr": ".亥正 | ―. | 0 二",
+      "value": "亥正二02",
+      "status": "ok",
+      "recomputed": "亥正二05",
+      "diff_min": -3
+     },
+     "冬至": {
+      "ocr": "亥正 | 二. | 0六",
+      "value": "亥正二06",
+      "status": "ok",
+      "recomputed": "亥正二08",
+      "diff_min": -2
+     },
+     "惊蛰/寒露": {
+      "ocr": "亥初 | —. | 0七",
+      "value": "亥初二07",
+      "status": "ok",
+      "recomputed": "亥初二09",
+      "diff_min": -2
+     },
+     "雨水/霜降": {
+      "ocr": "亥初 | 二 | 0九",
+      "value": "亥初三09",
+      "status": "corrected",
+      "recomputed": "亥初三11",
+      "diff_min": -2
+     },
+     "立春/立冬": {
+      "ocr": "亥正 | 初 | 一 0",
+      "value": "亥正初10",
+      "status": "ok",
+      "recomputed": "亥正初12",
+      "diff_min": -2
+     },
+     "谷雨/处暑": {
+      "ocr": "戌正 | '二 | *__。",
+      "value": "戌正二13",
+      "status": "corrected",
+      "recomputed": "戌正二14",
+      "diff_min": -1
+     },
+     "清明/白露": {
+      "ocr": "亥初 | 初 | 00",
+      "value": "亥初初00",
+      "status": "ok",
+      "recomputed": "亥初初02",
+      "diff_min": -2
+     },
+     "春分/秋分": {
+      "ocr": "亥初 |  | 0三",
+      "value": "亥初一03",
+      "status": "ok",
+      "recomputed": "亥初一05",
+      "diff_min": -2
+     },
+     "芒种/小暑": {
+      "ocr": "戌正 | 初 | 0四",
+      "value": "戌正初04",
+      "status": "ok",
+      "recomputed": "戌正初06",
+      "diff_min": -2
+     },
+     "小满/大暑": {
+      "ocr": ".戌正 | 初 | 二.",
+      "value": "戌正初12",
+      "status": "corrected?",
+      "recomputed": "戌正一00",
+      "diff_min": -3
+     },
+     "立夏/立秋": {
+      "ocr": "戌正 | '~~*• | 0四",
+      "value": "戌正二04",
+      "status": "ok",
+      "recomputed": "戌正一13",
+      "diff_min": 6
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "戌正初03"
+     }
+    },
+    "亥": {
+     "大寒/小雪": {
+      "ocr": "亥正 | 三 | 一四",
+      "value": "亥正三14",
+      "status": "ok",
+      "recomputed": "子初初00",
+      "diff_min": -1
+     },
+     "小寒/大雪": {
+      "ocr": ":.子初 | 初 | 0五",
+      "value": "子初初05",
+      "status": "ok",
+      "recomputed": "子初初06",
+      "diff_min": -1
+     },
+     "冬至": {
+      "ocr": "子初 | 初 | 0七",
+      "value": "子初初07",
+      "status": "ok",
+      "recomputed": "子初初08",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": " |  | ",
+      "value": "亥正一12",
+      "status": "supplied",
+      "recomputed": "亥正一13",
+      "diff_min": -1
+     },
+     "雨水/霜降": {
+      "ocr": " |  | ",
+      "value": "亥正二09",
+      "status": "supplied",
+      "recomputed": "亥正二10",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": " |  | ",
+      "value": "亥正三06",
+      "status": "supplied",
+      "recomputed": "亥正三06",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "亥初 |  | 0四",
+      "value": "亥初三04",
+      "status": "ok",
+      "recomputed": "亥初三05",
+      "diff_min": -1
+     },
+     "清明/白露": {
+      "ocr": ":亥正 | 初 | 0",
+      "value": "亥正初00",
+      "status": "ok",
+      "recomputed": "亥正初03",
+      "diff_min": -3
+     },
+     "春分/秋分": {
+      "ocr": "亥正 | 初 | ~* .二",
+      "value": "亥正一02",
+      "status": "corrected",
+      "recomputed": "亥正一00",
+      "diff_min": 2
+     },
+     "芒种/小暑": {
+      "ocr": "亥初 | 初 | 0八",
+      "value": "亥初一08",
+      "status": "corrected",
+      "recomputed": "亥初一09",
+      "diff_min": -1
+     },
+     "小满/大暑": {
+      "ocr": "亥初 | 一 | 一四",
+      "value": "亥初一14",
+      "status": "ok",
+      "recomputed": "亥初二00",
+      "diff_min": -1
+     },
+     "立夏/立秋": {
+      "ocr": "亥初 | 二 | 0八",
+      "value": "亥初二08",
+      "status": "ok",
+      "recomputed": "亥初二09",
+      "diff_min": -1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "亥初一07"
+     }
+    },
+    "壬": {
+     "大寒/小雪": {
+      "ocr": "子初 | __. | ——*",
+      "value": "子初一11",
+      "status": "ok",
+      "recomputed": "子初一11",
+      "diff_min": 0
+     },
+     "小寒/大雪": {
+      "ocr": "子初 | — | 一四",
+      "value": "子初一14",
+      "status": "ok",
+      "recomputed": "子初二00",
+      "diff_min": -1
+     },
+     "冬至": {
+      "ocr": "子初 | 二 | 00",
+      "value": "子初二00",
+      "status": "ok",
+      "recomputed": "子初二01",
+      "diff_min": -1
+     },
+     "惊蛰/寒露": {
+      "ocr": "子初 | 初 | 0七",
+      "value": "子初初07",
+      "status": "ok",
+      "recomputed": "子初初08",
+      "diff_min": -1
+     },
+     "雨水/霜降": {
+      "ocr": "子初 | 初 | 一四",
+      "value": "子初初14",
+      "status": "ok",
+      "recomputed": "子初一00",
+      "diff_min": -1
+     },
+     "立春/立冬": {
+      "ocr": "子初 | 一 | 0六",
+      "value": "子初一06",
+      "status": "ok",
+      "recomputed": "子初一06",
+      "diff_min": 0
+     },
+     "谷雨/处暑": {
+      "ocr": "亥正 |  | 00",
+      "value": "亥正三00",
+      "status": "ok",
+      "recomputed": "亥正三01",
+      "diff_min": -1
+     },
+     "清明/白露": {
+      "ocr": "亥正 | 二 | 0七",
+      "value": "亥正三07",
+      "status": "corrected",
+      "recomputed": "亥正三08",
+      "diff_min": -1
+     },
+     "春分/秋分": {
+      "ocr": "子初 | 初 | 00",
+      "value": "子初初00",
+      "status": "ok",
+      "recomputed": "子初初00",
+      "diff_min": 0
+     },
+     "芒种/小暑": {
+      "ocr": "亥正 | '一 | 00",
+      "value": "亥正二00",
+      "status": "corrected",
+      "recomputed": "亥正二01",
+      "diff_min": -1
+     },
+     "小满/大暑": {
+      "ocr": "亥正 | —* | 0四",
+      "value": "亥正二04",
+      "status": "ok",
+      "recomputed": "亥正二05",
+      "diff_min": -1
+     },
+     "立夏/立秋": {
+      "ocr": "亥正 |  | ()九",
+      "value": "亥正二09",
+      "status": "ok",
+      "recomputed": "亥正二10",
+      "diff_min": -1
+     },
+     "夏至": {
+      "ocr": null,
+      "value": null,
+      "status": "not in text layer (image?)",
+      "recomputed": "亥正二00"
+     }
+    }
+   }
+  },
+  {
+   "table": "年天喜方",
+   "block": 4414,
+   "juan": 33,
+   "cols": [
+    "年支",
+    "天喜方"
+   ],
+   "rows": {
+    "子": "酉",
+    "丑": "申",
+    "寅": "未",
+    "卯": "午",
+    "辰": "巳",
+    "巳": "辰",
+    "午": "卯",
+    "未": "寅",
+    "申": "丑",
+    "酉": "子",
+    "戌": "亥",
+    "亥": "戌"
+   }
+  },
+  {
+   "table": "天罡四煞（本命煞）",
+   "block": [
+    4384,
+    4385
+   ],
+   "juan": 33,
+   "cols": [
+    "生年三合",
+    "忌年月日时支",
+    "忌作之向"
+   ],
+   "rows": {
+    "寅午戌(火)": [
+     "丑",
+     "甲乙庚辛"
+    ],
+    "申子辰(水)": [
+     "未",
+     "甲乙庚辛"
+    ],
+    "巳酉丑(金)": [
+     "辰",
+     "丙丁壬癸"
+    ],
+    "亥卯未(木)": [
+     "戌",
+     "丙丁壬癸"
+    ]
+   },
+   "note": "凶 = 用该支(年月日时任一)且作该四向；原注：二者俱犯乃凶（又云犯一个字亦凶，文自相出入）"
+  },
+  {
+   "table": "天吏日（三合死地）",
+   "block": 4672,
+   "juan": 34,
+   "cols": [
+    "月",
+    "忌日支"
+   ],
+   "rows": {
+    "寅午戌": "酉",
+    "亥卯未": "午",
+    "申子辰": "卯",
+    "巳酉丑": "子"
+   }
+  },
+  {
+   "table": "荒芜日（宗镜）",
+   "block": 4675,
+   "juan": 34,
+   "cols": [
+    "季",
+    "荒芜支",
+    "宗镜每月只忌"
+   ],
+   "rows": {
+    "春": [
+     "巳酉丑",
+     "正巳 二酉 三丑"
+    ],
+    "夏": [
+     "申子辰",
+     "四申 五子 六辰"
+    ],
+    "秋": [
+     "亥卯未",
+     "七亥 八卯 九未"
+    ],
+    "冬": [
+     "寅午戌",
+     "十寅 十一午 十二戌"
+    ]
+   },
+   "note": "夏秋冬按「三季仿此」推出；按语否定「一月只忌一字」"
+  },
+  {
+   "table": "四废荒芜相兼日",
+   "block": 4676,
+   "juan": 34,
+   "cols": [
+    "季",
+    "日支"
+   ],
+   "rows": {
+    "春": "酉",
+    "夏": "子",
+    "秋": "卯",
+    "冬": "午"
+   }
+  },
+  {
+   "table": "四大吉时（宗镜；按语谓误以四煞没时为神藏煞没）",
+   "block": 4700,
+   "juan": 34,
+   "cols": [
+    "月",
+    "时(二十四山名)"
+   ],
+   "rows": {
+    "孟月(寅申巳亥)": "甲丙庚壬",
+    "仲月(子午卯酉)": "艮巽坤乾",
+    "季月(辰戌丑未)": "乙辛丁癸"
+   }
+  },
+  {
+   "table": "得令得禄日（上吉）",
+   "block": 4670,
+   "juan": 34,
+   "cols": [
+    "月",
+    "日干",
+    "等第"
+   ],
+   "rows": {
+    "寅": [
+     "甲",
+     "得令得禄"
+    ],
+    "卯": [
+     "乙",
+     "得令得禄"
+    ],
+    "巳": [
+     "丙",
+     "得令得禄"
+    ],
+    "午": [
+     "丁",
+     "得令得禄"
+    ],
+    "申": [
+     "庚",
+     "得令得禄"
+    ],
+    "酉": [
+     "辛",
+     "得令得禄"
+    ],
+    "亥": [
+     "壬",
+     "得令得禄"
+    ],
+    "子": [
+     "癸",
+     "得令得禄"
+    ],
+    "辰": [
+     "戊",
+     "得令不得禄 中吉"
+    ],
+    "戌": [
+     "戊",
+     "得令不得禄 中吉"
+    ],
+    "丑": [
+     "己",
+     "得令不得禄 中吉"
+    ],
+    "未": [
+     "己",
+     "得令不得禄 中吉"
+    ]
+   }
+  },
+  {
+   "table": "月令旺相日",
+   "block": 4668,
+   "juan": 34,
+   "cols": [
+    "月",
+    "旺",
+    "相"
+   ],
+   "rows": {
+    "寅卯": [
+     "甲乙寅卯",
+     "丙丁巳午"
+    ],
+    "巳午": [
+     "丙丁巳午",
+     "戊己辰戌丑未"
+    ],
+    "申酉": [
+     "庚辛申酉",
+     "壬癸亥子"
+    ],
+    "亥子": [
+     "壬癸亥子",
+     "甲乙寅卯"
+    ],
+    "辰戌丑未": [
+     "戊己",
+     "庚辛申酉"
+    ]
+   }
+  },
+  {
+   "table": "转煞（宗镜）",
+   "block": 4668,
+   "juan": 34,
+   "cols": [
+    "月",
+    "日支"
+   ],
+   "rows": {
+    "二月": "卯",
+    "五月": "午",
+    "八月": "酉",
+    "十一月": "子"
+   },
+   "note": "宗镜自注古人葬课四卯四午四酉不忌"
+  },
+  {
+   "table": "月金匮方",
+   "block": 4624,
+   "juan": 34,
+   "cols": [
+    "月",
+    "方"
+   ],
+   "rows": {
+    "寅午戌": "午",
+    "巳酉丑": "酉",
+    "申子辰": "子",
+    "亥卯未": "卯"
+   }
+  },
+  {
+   "table": "三煞方与制煞三合局（宗镜）",
+   "block": 4552,
+   "juan": 34,
+   "cols": [
+    "三煞所在",
+    "五行",
+    "制用月日时"
+   ],
+   "rows": {
+    "巳午未(南)": [
+     "火",
+     "申子辰"
+    ],
+    "寅卯辰(东)": [
+     "木",
+     "巳酉丑"
+    ],
+    "申酉戌(西)": [
+     "金",
+     "寅午戌"
+    ],
+    "亥子丑(北)": [
+     "水",
+     "无土局不能制；忌辰戌丑未相冲"
+    ]
+   }
+  },
+  {
+   "table": "巡山罗喉位",
+   "block": [
+    4603,
+    4606
+   ],
+   "juan": 34,
+   "cols": [
+    "年",
+    "位",
+    "与太岁同宫"
+   ],
+   "rows": {
+    "子": [
+     "癸",
+     true
+    ],
+    "丑": [
+     "艮",
+     true
+    ],
+    "寅": [
+     "甲",
+     false
+    ],
+    "卯": [
+     "乙",
+     true
+    ],
+    "辰": [
+     "巽",
+     true
+    ],
+    "巳": [
+     "丙",
+     false
+    ],
+    "午": [
+     "丁",
+     true
+    ],
+    "未": [
+     "坤",
+     true
+    ],
+    "申": [
+     "庚",
+     false
+    ],
+    "酉": [
+     "辛",
+     true
+    ],
+    "戌": [
+     "乾",
+     true
+    ],
+    "亥": [
+     "壬",
+     false
+    ]
+   },
+   "note": "原文只举寅甲巳丙申庚亥壬（不同宫）与子癸丑艮戌乾（同宫）；其余按「太岁前一位」推，白话本列出卯乙辰巽午丁未坤酉辛（同宫）"
+  },
+  {
+   "table": "大月建与本月建同宫（还位）之月",
+   "block": 4652,
+   "juan": 34,
+   "cols": [
+    "年支",
+    "月"
+   ],
+   "rows": {
+    "子午卯酉": "正月、七月",
+    "辰戌丑未": "八月、九月",
+    "寅申巳亥": "十一月"
+   }
+  }
+ ],
+ "影像核对": {
+  "太阳到方时刻表": {
+   "source": "孙正治注译《协纪辨方书》下册 PDF p319–p323（书页 1190–1194），京师北极出地三十九度五十五分",
+   "cols": [
+    "冬至",
+    "小寒/大雪",
+    "大寒/小雪",
+    "立春/立冬",
+    "雨水/霜降",
+    "惊蛰/寒露",
+    "春分/秋分",
+    "清明/白露",
+    "谷雨/处暑",
+    "立夏/立秋",
+    "小满/大暑",
+    "芒种/小暑",
+    "夏至"
+   ],
+   "col_pages": {
+    "冬至": 319,
+    "小寒/大雪": 319,
+    "大寒/小雪": 319,
+    "立春/立冬": 320,
+    "雨水/霜降": 320,
+    "惊蛰/寒露": 320,
+    "春分/秋分": 321,
+    "清明/白露": 321,
+    "谷雨/处暑": 321,
+    "立夏/立秋": 322,
+    "小满/大暑": 322,
+    "芒种/小暑": 322,
+    "夏至": 323
+   },
+   "cell_format": "时(X初/X正)+刻(初一二三)+分(两位)；照图录，印本异体字照录：胡正(=辰正)、年初(=午初)、子(脱初/正)；分栏「三二」「二四」照录",
+   "print_layout": "每页 3 列，自右向左读：p319 冬至、小寒大雪、大寒小雪；p320 立春立冬、雨水霜降、惊蛰寒露（表头印作「水雨」「降霜」「露寒」）；p321 春分秋分、清明白露、谷雨处暑；p322 立夏立秋、小满大暑、芒种小暑；p323 夏至（单列）",
+   "missing_in_print": "p320 三列皆无「亥」行（印本 23 行），以 null 记",
+   "rows": {
+    "子": [
+     "子初三05",
+     "子初三05",
+     "子初三04",
+     "子初三02",
+     "子初三00",
+     "子初二13",
+     "子初二10",
+     "子初二08",
+     "子初二06",
+     "子初二03",
+     "子初二02",
+     "子初二01",
+     "子初二00"
+    ],
+    "癸": [
+     "子正初10",
+     "子正初10",
+     "子正初11",
+     "子正初13",
+     "子一00",
+     "子正一02",
+     "子正一05",
+     "子正一07",
+     "子正一09",
+     "子正一12",
+     "子正一13",
+     "子正一14",
+     "子正二00"
+    ],
+    "丑": [
+     "子正二00",
+     "子正二01",
+     "子正二04",
+     "子正二09",
+     "子正三01",
+     "子正三08",
+     "丑初初01",
+     "丑初初08",
+     "丑初一00",
+     "丑初一06",
+     "丑初一11",
+     "丑初二00",
+     "丑初二01"
+    ],
+    "艮": [
+     "子正三08",
+     "子正三11",
+     "丑初初01",
+     "丑初初10",
+     "丑初一07",
+     "丑初二04",
+     "丑初三32",
+     "丑初三14",
+     "丑正初11",
+     "丑正一07",
+     "丑正二01",
+     "丑正二07",
+     "丑正二10"
+    ],
+    "寅": [
+     "丑初一09",
+     "丑初一12",
+     "丑初二06",
+     "丑初三05",
+     "丑正初06",
+     "丑正一08",
+     "丑正二12",
+     "寅初初00",
+     "寅初一03",
+     "寅初二11",
+     "寅初三02",
+     "寅初三11",
+     "寅正初00"
+    ],
+    "甲": [
+     "丑正初08",
+     "丑正初13",
+     "丑正一10",
+     "丑正二13",
+     "寅初初04",
+     "寅初一12",
+     "寅初三06",
+     "寅正一00",
+     "寅正二08",
+     "卯初初07",
+     "卯初一02",
+     "卯初一14",
+     "卯初二04"
+    ],
+    "卯": [
+     "寅初一00",
+     "寅初一05",
+     "寅初二05",
+     "寅初三10",
+     "寅正一06",
+     "寅正三03",
+     "寅正二00",
+     "卯初二12",
+     "卯正初09",
+     "卯正二04",
+     "卯正三10",
+     "辰初初10",
+     "辰初一00"
+    ],
+    "乙": [
+     "寅正三00",
+     "寅正三06",
+     "卯初初06",
+     "卯初一12",
+     "卯初三07",
+     "卯正一03",
+     "卯正一01",
+     "辰初初13",
+     "辰初二09",
+     "辰正初04",
+     "辰正一10",
+     "辰正二10",
+     "辰正三00"
+    ],
+    "辰": [
+     "卯正一12",
+     "卯正二01",
+     "卯正二14",
+     "卯正三09",
+     "辰初一08",
+     "辰初三00",
+     "辰正初10",
+     "辰正二06",
+     "辰正三11",
+     "巳初一02",
+     "巳初二05",
+     "巳初二13",
+     "巳初三07"
+    ],
+    "巽": [
+     "胡正初00",
+     "辰正初04",
+     "辰正初13",
+     "辰正一04",
+     "辰正二13",
+     "巳初初00",
+     "巳初一04",
+     "巳初二07",
+     "巳初三10",
+     "巳正初11",
+     "巳正一09",
+     "巳正二03",
+     "巳正二07"
+    ],
+    "巳": [
+     "巳初一06",
+     "巳初一08",
+     "巳初一14",
+     "巳初二08",
+     "巳初三04",
+     "巳正初02",
+     "巳正初14",
+     "巳正一04",
+     "巳正二09",
+     "巳正三05",
+     "巳正三14",
+     "午初初04",
+     "午初初07"
+    ],
+    "丙": [
+     "巳正一14",
+     "巳正二00",
+     "巳正二04",
+     "巳正二09",
+     "巳正三00",
+     "巳正三08",
+     "午初初00",
+     "年初初00",
+     "午初初14",
+     "午初一06",
+     "年初一11",
+     "午初一14",
+     "午初二08"
+    ],
+    "午": [
+     "午初二00",
+     "午初二01",
+     "午初二02",
+     "午初二04",
+     "午初二06",
+     "午初二08",
+     "午初二11",
+     "午初二13",
+     "午初三00",
+     "午初三03",
+     "午初三04",
+     "午初二05",
+     "午初三05"
+    ],
+    "丁": [
+     "午正二00",
+     "午正一14",
+     "午正一13",
+     "午正一11",
+     "午正一09",
+     "午正一07",
+     "午正一04",
+     "午正一02",
+     "午正一00",
+     "午正初12",
+     "午正初11",
+     "午正初10",
+     "午正初10"
+    ],
+    "未": [
+     "未初二01",
+     "未初二00",
+     "未初一11",
+     "未初一06",
+     "未初一00",
+     "未初初07",
+     "未初初00",
+     "未初初00",
+     "午正三01",
+     "午正二09",
+     "午正二04",
+     "午正二01",
+     "午正一07"
+    ],
+    "坤": [
+     "未正二09",
+     "未正二07",
+     "未正二01",
+     "未正一07",
+     "未正初11",
+     "未正三13",
+     "未初三01",
+     "未初二11",
+     "未初一06",
+     "未初初10",
+     "未初初01",
+     "午正三11",
+     "午正三08"
+    ],
+    "申": [
+     "申初初00",
+     "申初三11",
+     "申初三02",
+     "申初二11",
+     "申初一02",
+     "申初初00",
+     "未正二11",
+     "未正一08",
+     "未正初05",
+     "未初三04",
+     "未初二06",
+     "未初一12",
+     "未初一08"
+    ],
+    "庚": [
+     "酉初二03",
+     "酉初一14",
+     "酉初一01",
+     "酉初初06",
+     "申正二07",
+     "申正一00",
+     "申初三05",
+     "申初一09",
+     "申初初04",
+     "未正二13",
+     "未正一10",
+     "未正一02",
+     "未正初08"
+    ],
+    "酉": [
+     "戌正一00",
+     "戌正初09",
+     "酉正三09",
+     "酉正二03",
+     "酉正初08",
+     "酉初二12",
+     "申正二24",
+     "申正三02",
+     "申正一06",
+     "申初三11",
+     "申初二05",
+     "申初一05",
+     "申初一00"
+    ],
+    "辛": [
+     "戌正三00",
+     "戌正二10",
+     "戌正一10",
+     "戌正初05",
+     "戌初二09",
+     "戌初初12",
+     "酉正一00",
+     "酉正一03",
+     "酉初三06",
+     "酉初一11",
+     "酉初初05",
+     "申正三05",
+     "申正三00"
+    ],
+    "戌": [
+     "亥初三07",
+     "亥初三02",
+     "亥初二05",
+     "亥初一02",
+     "戌正三11",
+     "戌正二03",
+     "戌正初09",
+     "戌正三00",
+     "戌正一07",
+     "酉正三08",
+     "酉正二13",
+     "酉正二01",
+     "酉正一11"
+    ],
+    "乾": [
+     "亥正二06",
+     "亥正二03",
+     "亥正一09",
+     "亥正初10",
+     "亥初三09",
+     "亥初二07",
+     "亥初一03",
+     "亥初初00",
+     "戌正二12",
+     "戌正一04",
+     "戌正初13",
+     "戌正初04",
+     "戌初初00"
+    ],
+    "亥": [
+     "子初初07",
+     "子初初05",
+     "亥正三14",
+     null,
+     null,
+     null,
+     "亥正初13",
+     "亥正初01",
+     "亥初三04",
+     "亥初二08",
+     "亥初一14",
+     "亥初初08",
+     "亥初一01"
+    ],
+    "壬": [
+     "子初二00",
+     "子初一14",
+     "子初一11",
+     "子初一06",
+     "子初初14",
+     "子初初07",
+     "子初初00",
+     "亥正三07",
+     "亥正三00",
+     "亥正二09",
+     "亥正二04",
+     "亥正一00",
+     "亥正一11"
+    ]
+   }
+  },
+  "葬日纳音克化命而地支相冲": {
+   "source": "下册 PDF p263（书页 1134），卷三十三 论相主 按语之表",
+   "layout": "每行 3 格，60甲子序横读",
+   "rows": {
+    "01": {
+     "printed": "甲子忌戊午",
+     "命_printed": "甲子",
+     "忌_printed": "戊午"
+    },
+    "02": {
+     "printed": "乙丑忌己未",
+     "命_printed": "乙丑",
+     "忌_printed": "己未"
+    },
+    "03": {
+     "printed": "丙寅忌甲申",
+     "命_printed": "丙寅",
+     "忌_printed": "甲申"
+    },
+    "04": {
+     "printed": "丁卯忌乙酉",
+     "命_printed": "丁卯",
+     "忌_printed": "乙酉"
+    },
+    "05": {
+     "printed": "戊辰忌庚戌",
+     "命_printed": "戊辰",
+     "忌_printed": "庚戌"
+    },
+    "06": {
+     "printed": "乙巳忌辛亥",
+     "命_printed": "乙巳",
+     "忌_printed": "辛亥"
+    },
+    "07": {
+     "printed": "庚午忌壬子",
+     "命_printed": "庚午",
+     "忌_printed": "壬子"
+    },
+    "08": {
+     "printed": "辛未忌癸丑",
+     "命_printed": "辛未",
+     "忌_printed": "癸丑"
+    },
+    "09": {
+     "printed": "壬申忌丙寅",
+     "命_printed": "壬申",
+     "忌_printed": "丙寅"
+    },
+    "10": {
+     "printed": "癸酉忌丁卯",
+     "命_printed": "癸酉",
+     "忌_printed": "丁卯"
+    },
+    "11": {
+     "printed": "甲戌忌辛未",
+     "命_printed": "甲戌",
+     "忌_printed": "辛未"
+    },
+    "12": {
+     "printed": "乙亥忌癸巳",
+     "命_printed": "乙亥",
+     "忌_printed": "癸巳"
+    },
+    "13": {
+     "printed": "丙子忌庚午",
+     "命_printed": "丙子",
+     "忌_printed": "庚午"
+    },
+    "14": {
+     "printed": "丁丑忌辛未",
+     "命_printed": "丁丑",
+     "忌_printed": "辛未"
+    },
+    "15": {
+     "printed": "戊寅忌庚申",
+     "命_printed": "戊寅",
+     "忌_printed": "庚申"
+    },
+    "16": {
+     "printed": "己卯忌辛酉",
+     "命_printed": "己卯",
+     "忌_printed": "辛酉"
+    },
+    "17": {
+     "printed": "庚辰忌甲戌",
+     "命_printed": "庚辰",
+     "忌_printed": "甲戌"
+    },
+    "18": {
+     "printed": "辛巳忌乙亥",
+     "命_printed": "辛巳",
+     "忌_printed": "乙亥"
+    },
+    "19": {
+     "printed": "壬午忌甲子",
+     "命_printed": "壬午",
+     "忌_printed": "甲子"
+    },
+    "20": {
+     "printed": "癸未忌乙丑",
+     "命_printed": "癸未",
+     "忌_printed": "乙丑"
+    },
+    "21": {
+     "printed": "甲申忌戊寅",
+     "命_printed": "甲申",
+     "忌_printed": "戊寅"
+    },
+    "22": {
+     "printed": "乙酉忌己卯",
+     "命_printed": "乙酉",
+     "忌_printed": "己卯"
+    },
+    "23": {
+     "printed": "丙戌忌戊辰",
+     "命_printed": "丙戌",
+     "忌_printed": "戊辰"
+    },
+    "24": {
+     "printed": "丁亥忌己巳",
+     "命_printed": "丁亥",
+     "忌_printed": "己巳"
+    },
+    "25": {
+     "printed": "戊子忌丙午",
+     "命_printed": "戊子",
+     "忌_printed": "丙午"
+    },
+    "26": {
+     "printed": "己丑忌于未",
+     "命_printed": "己丑",
+     "忌_printed": "于未"
+    },
+    "27": {
+     "printed": "庚寅忌壬申",
+     "命_printed": "庚寅",
+     "忌_printed": "壬申"
+    },
+    "28": {
+     "printed": "辛卯忌癸酉",
+     "命_printed": "辛卯",
+     "忌_printed": "癸酉"
+    },
+    "29": {
+     "printed": "壬辰忌丙戌",
+     "命_printed": "壬辰",
+     "忌_printed": "丙戌"
+    },
+    "30": {
+     "printed": "癸巳忌丁亥",
+     "命_printed": "癸巳",
+     "忌_printed": "丁亥"
+    },
+    "31": {
+     "printed": "甲午忌戊子",
+     "命_printed": "甲午",
+     "忌_printed": "戊子"
+    },
+    "32": {
+     "printed": "乙未忌己丑",
+     "命_printed": "乙未",
+     "忌_printed": "己丑"
+    },
+    "33": {
+     "printed": "丙申忌甲寅",
+     "命_printed": "丙申",
+     "忌_printed": "甲寅"
+    },
+    "34": {
+     "printed": "丁酉忌乙卯",
+     "命_printed": "丁酉",
+     "忌_printed": "乙卯"
+    },
+    "35": {
+     "printed": "戊戌忌庚辰",
+     "命_printed": "戊戌",
+     "忌_printed": "庚辰"
+    },
+    "36": {
+     "printed": "己亥忌辛巳",
+     "命_printed": "己亥",
+     "忌_printed": "辛巳"
+    },
+    "37": {
+     "printed": "庚子忌壬午",
+     "命_printed": "庚子",
+     "忌_printed": "壬午"
+    },
+    "38": {
+     "printed": "辛丑忌癸未",
+     "命_printed": "辛丑",
+     "忌_printed": "癸未"
+    },
+    "39": {
+     "printed": "壬寅忌丙申",
+     "命_printed": "壬寅",
+     "忌_printed": "丙申"
+    },
+    "40": {
+     "printed": "癸卯忌丁酉",
+     "命_printed": "癸卯",
+     "忌_printed": "丁酉"
+    },
+    "41": {
+     "printed": "甲辰忌壬戌",
+     "命_printed": "甲辰",
+     "忌_printed": "壬戌"
+    },
+    "42": {
+     "printed": "乙巳忌癸亥",
+     "命_printed": "乙巳",
+     "忌_printed": "癸亥"
+    },
+    "43": {
+     "printed": "丙午忌庚子",
+     "命_printed": "丙午",
+     "忌_printed": "庚子"
+    },
+    "44": {
+     "printed": "丁未忌辛丑",
+     "命_printed": "丁未",
+     "忌_printed": "辛丑"
+    },
+    "45": {
+     "printed": "戊申忌庚寅",
+     "命_printed": "戊申",
+     "忌_printed": "庚寅"
+    },
+    "46": {
+     "printed": "己酉忌辛卯",
+     "命_printed": "己酉",
+     "忌_printed": "辛卯"
+    },
+    "47": {
+     "printed": "庚戌忌甲辰",
+     "命_printed": "庚戌",
+     "忌_printed": "甲辰"
+    },
+    "48": {
+     "printed": "辛亥忌乙巳",
+     "命_printed": "辛亥",
+     "忌_printed": "乙巳"
+    },
+    "49": {
+     "printed": "壬子忌甲午",
+     "命_printed": "壬子",
+     "忌_printed": "甲午"
+    },
+    "50": {
+     "printed": "癸丑忌乙未",
+     "命_printed": "癸丑",
+     "忌_printed": "乙未"
+    },
+    "51": {
+     "printed": "甲寅忌戊申",
+     "命_printed": "甲寅",
+     "忌_printed": "戊申"
+    },
+    "52": {
+     "printed": "乙卯忌己酉",
+     "命_printed": "乙卯",
+     "忌_printed": "己酉"
+    },
+    "53": {
+     "printed": "丙辰忌戊戌",
+     "命_printed": "丙辰",
+     "忌_printed": "戊戌"
+    },
+    "54": {
+     "printed": "丁巳忌己亥",
+     "命_printed": "丁巳",
+     "忌_printed": "己亥"
+    },
+    "55": {
+     "printed": "戊午忌丙子",
+     "命_printed": "戊午",
+     "忌_printed": "丙子"
+    },
+    "56": {
+     "printed": "己未忌丁丑",
+     "命_printed": "己未",
+     "忌_printed": "丁丑"
+    },
+    "57": {
+     "printed": "庚申忌壬寅",
+     "命_printed": "庚申",
+     "忌_printed": "壬寅"
+    },
+    "58": {
+     "printed": "辛酉忌癸卯",
+     "命_printed": "辛酉",
+     "忌_printed": "癸卯"
+    },
+    "59": {
+     "printed": "壬戌忌丙辰",
+     "命_printed": "壬戌",
+     "忌_printed": "丙辰"
+    },
+    "60": {
+     "printed": "癸亥忌丁巳",
+     "命_printed": "癸亥",
+     "忌_printed": "丁巳"
+    }
+   }
+  }
+ }
+}

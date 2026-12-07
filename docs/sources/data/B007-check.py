@@ -161,6 +161,59 @@ for name, book, code in cmp:
 uy = J["p385-399"]
 assert [len(uy["lists"][k]) for k in ("御用", "民用", "通书")] == [67, 37, 60], "用事三表条数"
 print("五、卷十一 用事：御用 67、民用 37、通书 60 条数核对通过；用事条目", len(uy["events"]))
+
+# ---------- 六、月表（卷二十至三十一，孙本扫描影像逐日录入）----------
+import importlib.util
+spec = importlib.util.spec_from_file_location("ys", D / "B007-yueshen.py"); ys = importlib.util.module_from_spec(spec); spec.loader.exec_module(ys)
+YB = json.loads((D / "B007-yuebiao.json").read_text(encoding="utf-8"))["months"]
+assert sorted(map(int, YB)) == list(range(1, 13)) and all(list(mo["日"]) == ys.JIAZI for mo in YB.values()), "月表须 12 月 × 六十甲子"
+KEEP = ("王日", "官日", "守日", "相日", "民日", "临日", "复日", "重日")
+exact = stale = 0
+for m, mo in YB.items():
+    for gz, d in mo["日"].items():
+        assert d["建除"] == next(c for c, z in ys.JCROW[int(m) - 1].items() if z == gz[1]), (m, gz)
+        assert d["诸事不宜"] or d["宜"] or d["忌"] or d.get("附注"), f"宜忌皆空 {m} {gz}"
+        book = set(d["吉神"]) | set(d["凶神"])
+        calc = {c for c in ys.shensha(int(m), gz) if not c.endswith("日") or c in KEEP}
+        exact += book == calc
+        stored = d.get("与推算不合", {"书有算无": [], "算有书无": []})
+        stale += (sorted(book - calc), sorted(calc - book)) != (stored["书有算无"], stored["算有书无"])
+        if int(m) in (2, 5, 8, 11):
+            assert "天德" not in book, f"仲月出现天德 {m} {gz}"
+assert stale == 0, f"「与推算不合」字段过期 {stale} 格，请重跑生成脚本"
+print(f"六、月表：720 格全部据影像；建除全对；神煞与推算全同 {exact} 格（余 {720 - exact} 格为本版印误，逐格见 JSON「与推算不合」「附注」）；四仲月无一日注天德")
+yb_ls = [sorted(YB[str(i)]["月首长星"] + YB[str(i)]["月首短星"]) for i in range(1, 13)]
+code_ls12 = [sorted(int(x) for x in code_ls[i].split(",")) for i in range(1, 13)]
+print("  月首长星短星与现行 LONG_SHORT：" + ("全同" if yb_ls == code_ls12 else f"不同 {[(i + 1, a, b) for i, (a, b) in enumerate(zip(yb_ls, code_ls12)) if a != b]}"))
+td = rec("TIANDE")
+print(f"  现行 TIANDE 在四仲月取 {[td[i] for i in (1, 4, 7, 10)]} 日为天德；协纪月表四仲月不注天德（候选 C-B007-15）")
+
+# ---------- 七、年表（卷十四至十九，孙本扫描影像逐格录入）----------
+NB = json.loads((D / "B007-nianbiao.json").read_text(encoding="utf-8"))["years"]
+assert [y["year"] for y in NB] == ys.JIAZI, "年表六十年"
+CONST = ("天道", "天德", "天德合", "月德", "月德合", "月空", "月建", "月破", "劫煞", "灾煞", "月煞", "月刑", "月害", "月厌")
+ref = J["p399-415"]["years"][0]["month_tables"]
+tot = bad = 0
+for y in NB:
+    for k in CONST:
+        row = y["month_tables"].get(k)
+        assert row is not None and len(row) == 12, (y["year"], k)
+        for a_, b_ in zip(ref[k], row):
+            tot += 1; bad += a_ != b_
+    assert all(len(r) == 12 for k, r in y["month_tables"].items()), y["year"]
+liu = {y["year"]: y["month_tables"] for y in J["p399-415"]["years"]}
+lt = ld = 0
+for y in NB[:10]:
+    for k, r in y["month_tables"].items():
+        if k in liu[y["year"]]:
+            for a_, b_ in zip(liu[y["year"]][k], r):
+                lt += 1; ld += a_.replace("/", "") != b_.replace("/", "")
+print(f"七、年表：六十年 × 各行 12 格结构全；每年相同的 14 行共 {tot} 格，与卷十四不同 {bad} 格（皆本版印误，见各年 print_notes）；卷十四两本逐格比 {lt} 格不同 {ld} 格（是非判定见知识库 15-19 篇附录 y14）")
+
+# ---------- 八、日表（卷三十二，docx）----------
+RB = json.loads((D / "B007-j32.json").read_text(encoding="utf-8"))
+assert len(RB["shichen"]) == 60 and all(len(v) == 12 for v in RB["shichen"].values()), "日表六十日各十二时"
+print("八、日表：六十日 × 十二时结构核对通过（逐格与卷七起例比对见 B007/32 篇）")
 print("\n说明（印本互校与复算不合处，均照印本录入未改）：")
 for n in notes:
     print("  -", n)
