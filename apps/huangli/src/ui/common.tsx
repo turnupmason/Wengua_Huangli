@@ -68,13 +68,14 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
 const YIJI_FIRST = 8;
 function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none: string }) {
   const [all, setAll] = useState(false);
-  const shown = all ? items : items.slice(0, YIJI_FIRST);
+  const fold = items.length > YIJI_FIRST + 1; // 只多一项时直接列出，不为一项设「展开」
+  const shown = all || !fold ? items : items.slice(0, YIJI_FIRST);
   return (
     <div className={kind === 'yi' ? 'is-yi' : 'is-ji'}>
       <i>{kind === 'yi' ? '宜' : '忌'}</i>
       <p>
         {items.length ? shown.map((x) => <span key={x}>{x}</span>) : <span className="none">{none}</span>}
-        {items.length > YIJI_FIRST && (
+        {fold && (
           <button type="button" className="leaf-more" onClick={() => setAll(!all)} aria-expanded={all}>
             {all ? '收起' : `展开全部 ${items.length} 项`}
           </button>
