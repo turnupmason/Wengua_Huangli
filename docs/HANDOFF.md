@@ -98,6 +98,12 @@
 | B015、B056、B069、B068、B033 | docx／PDF（sha256 见 BOOKS.md） | 全文，各自 `docs/sources/books/` | 董公逐日断语与十恶异文；宿曜经裁衣宿、太白游方；乌兔值日星推法（已验算）；造命千金歌；七政推步缺表 |
 | B016、B065、B064 | `神枢经.docx`、`枕中记.docx`、`地母经.pdf` | 全文 | **交付本与台账线索不是同一部书**（六壬占课书、唐传奇、宝卷），待创始人确认 |
 
+## 4之二. 会员与登录（创始人 2026-12-07 定，D-0009）
+
+- 黄历会员只开黄历；梅花易数会员照现行规定也能用黄历。黄历服务器判断会员 =「梅花易数会员」或「RevenueCat 权益 `huangli_member` 有效」。
+- 待做 R5（登录界面）与 R9（付费）：从原仓库只读参考 `apps/mobile/src/services/{cloud,accounts,appAuth,comp,webStore}.ts`、`domain/{profile,membership}.ts`、`ui/MembershipSheet.tsx`、`App.tsx` 登录卡片；不迁 vault、historySync、readings、单篇解锁、香火包、每天卦数。
+- 原仓库 `claim-purchases` 只读权益 `member`，按 D-0009 配置后无需改代码；两点确认事项见 D-0009。
+
 ## 5. 待创始人拍板
 
 - 《玉匣记》代码与维基文库本不一致的 3 处（都影响判定）：月德二、六、十月；杨公忌六月初三；男命禁婚年卯、酉年。另有毕宿歌引文「主光前」与原文「主无光」意思相反。详见 `docs/rules/YUXIAJI_TEXT_CHECK.md` 第三节；书内旁证见 `docs/sources/books/B018.md` 5.1，官修旁证见 `docs/sources/books/B007.md` 5.1（另有新差异：正月短星二十一／二十七）。创始人已定：裁决留到全部书交完、说「开始整理」时一并做。
