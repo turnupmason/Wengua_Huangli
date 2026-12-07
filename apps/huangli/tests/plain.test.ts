@@ -1,5 +1,5 @@
 /** 判语白话：原文与术语译成一般人看得懂的话。 */
-import { plainCaution, plainYxj, plainZonghe } from '../src/domain/plain';
+import { isInternal, plainCaution, plainLine, plainYxj, plainZonghe } from '../src/domain/plain';
 
 describe('判语白话', () => {
   it('《玉匣记》判语', () => {
@@ -10,7 +10,7 @@ describe('判语白话', () => {
     expect(plainYxj('认不出的照原样')).toBe('认不出的照原样');
   });
   it('留意事项去掉内部用语', () => {
-    expect(plainCaution('归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙；本口径从《玉匣记》，只作提醒')).toBe('今天是归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙');
+    expect(plainCaution('归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙；本口径从《玉匣记》，只作提醒')).toBe('今天是归忌日（旧说忌远行回家、搬家）：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙');
     expect(plainCaution('黑道日')).toBe('今天是黑道日（不太吉利）');
   });
   it('五家综合依据', () => {
@@ -22,5 +22,32 @@ describe('判语白话', () => {
       '按传统的黄道黑道算，今天属于「可用」的日子（中等偏吉）',
       '这天值日的星宿是心宿（心月狐），旧说不吉',
     ]);
+  });
+});
+
+describe('判语白话：全量检查', () => {
+  it('一年各月、全部事项（婚嫁五对生肖）的判语与留意，译后都不留原文格式与内部用语', async () => {
+    const { eventMonth } = await import('../server/almanac');
+    const { EVENT_LIST } = await import('../src/domain/almanacShared');
+    const { isInternal, plainLine } = await import('../src/domain/plain');
+    const couples = [{ bride: '子', groom: '午' }, { bride: '卯', groom: '酉' }, { bride: '辰', groom: '戌', brideGz: '丙辰', groomGz: '甲戌' }, { bride: '巳', groom: '亥', brideGz: '己巳', groomGz: '丁亥' }, { bride: '未', groom: '丑' }];
+    const bad = new Set<string>();
+    for (let m = 1; m <= 12; m++)
+      for (const e of EVENT_LIST)
+        for (const c of e.id === 'jiaqu' ? couples : [undefined])
+          for (const d of eventMonth(`2027-${String(m).padStart(2, '0')}`, e.id, c as never).days)
+            for (const s of [...d.reasons, ...d.cautions, ...d.ji]) {
+              if (isInternal(s)) continue;
+              const out = plainLine(s);
+              if (/所忌|所宜|之列|本口径|专项按|只作提醒|所用$|《[^》]*$|）（|[；，]$/.test(out)) bad.add(`${out}  <=  ${s}`);
+            }
+    expect([...bad]).toEqual([]);
+  }, 600_000);
+  it('篇名归书：鳌头通书的篇不算在玉匣记名下；多篇名同书只写一次', () => {
+    expect(plainLine('壬午日在《祭墓吉日（《鳌头通书》）》之列')).toBe('这天（壬午日）在《鳌头通书》「祭墓吉日」的名单里');
+    expect(plainLine('丁丑日不在《造仓库吉日》冬季与《修仓库吉日》之列')).toBe('这天（丁丑日）不在《玉匣记》「造仓库吉日」冬季与「修仓库吉日」的名单里');
+    expect(plainLine('伏断日（亥日壁宿）：雕刻所忌')).toBe('今天是伏断日（亥日壁宿；旧说诸事难成），旧说不宜雕刻');
+    expect(plainLine('彭祖百忌：甲不开仓，财物耗散（《永吉通书》入仓亦引；只作提醒）')).toBe('彭祖百忌说甲日不宜开仓，旧说财物会耗散（《永吉通书》入仓亦引）');
+    expect(isInternal('勾绞、土禁、八座冰消尚未计入，请师傅复核')).toBe(true);
   });
 });
