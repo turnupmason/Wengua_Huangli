@@ -49,7 +49,15 @@ function Form({ title, note, children, onRun, stale, busy }: { title: string; no
   );
 }
 
-function Explain({ title, children }: { title: string; children: ReactNode }) {
+/** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */
+function Explain({ title, children, fold }: { title: string; children: ReactNode; fold?: boolean }) {
+  if (fold)
+    return (
+      <details className="pro-card dj-explain dj-fold">
+        <summary>{title}</summary>
+        {children}
+      </details>
+    );
   return (
     <section className="pro-card dj-explain">
       <h3>{title}</h3>
@@ -109,7 +117,7 @@ function LiurenResult({ pan: p, qi }: { pan: LiurenPan; qi: string }) {
     <>
       <section className="pro-card">
         <h3>
-          {dayGz}日 {hourZhi}时 · 月将{jiang}（{JIANG_NAME[jiang]}）
+          「{dayGz}」日 {hourZhi}时 · 月将{jiang}（{JIANG_NAME[jiang]}）
           <small>{p.method}课</small>
         </h3>
         <div className="dj-lr">
@@ -154,10 +162,10 @@ function LiurenResult({ pan: p, qi }: { pan: LiurenPan; qi: string }) {
         </div>
       </section>
 
-      <Explain title="第一步：这一课是怎么排出来的">
+      <Explain title="这一课是怎么排出来的" fold>
         <ol className="dj-steps">
           <li>
-            <b>定日、时、月将。</b>占问的这一天是 {dayGz} 日，时辰是 {hourZhi} 时（{ZHI_HOUR[hourZhi]}）。{qi ? `这时在「${qi}」之后，` : ''}月将是 {jiang}（{JIANG_NAME[jiang]}）。月将代表太阳所在的位置，每过一个中气换一次。
+            <b>定日、时、月将。</b>占问这一天是「{dayGz}」日，时辰是{hourZhi}时（{ZHI_HOUR[hourZhi]}）。{qi ? `这时在「${qi}」之后，` : ''}月将是 {jiang}（{JIANG_NAME[jiang]}）。月将代表太阳所在的位置，每过一个中气换一次。
           </li>
           <li>
             <b>排天地盘。</b>地盘是固定的十二地支（上图每格最下面的小字）。把月将 {jiang} 放在占时 {hourZhi} 上，其余地支依次顺排，就是天盘（每格的大字）。
@@ -175,7 +183,7 @@ function LiurenResult({ pan: p, qi }: { pan: LiurenPan; qi: string }) {
         </ol>
       </Explain>
 
-      <Explain title="第二步：三传说了什么">
+      <Explain title="三传说了什么">
         <p className="dj-lead">三传是一课的主线。初传看起因，中传看经过，末传看结果；每一传乘的天将和它与日干的关系（六亲），说明那一段是什么性质的事。</p>
         <ul className="dj-cards">
           {p.chuan.map((c, i) => {
@@ -199,7 +207,7 @@ function LiurenResult({ pan: p, qi }: { pan: LiurenPan; qi: string }) {
         </p>
       </Explain>
 
-      <Explain title="第三步：这一课属于什么课体">
+      <Explain title="这一课属于什么课体">
         {p.keti.length ? (
           <ul className="dj-keti">
             {p.keti.map((k) => (
@@ -215,7 +223,7 @@ function LiurenResult({ pan: p, qi }: { pan: LiurenPan; qi: string }) {
           <p className="dj-lead">这一课没有能直接判定的特殊课体。</p>
         )}
         <p className="dj-lead">
-          本旬（以 {p.xun.head} 为首的十天）里 {p.xun.kong.join('、')} 两支为「空亡」，落在空亡的传所主之事多不实；{p.xun.ding} 为「丁神」，主变动。
+          本旬（以「{p.xun.head}」为首的十天）里，{p.xun.kong.join('、')}两支是「空亡」，落在空亡的传所主之事多不实；{p.xun.ding} 为「丁神」，主变动。
           需要问事人的年命、行年或当月旺衰才能判定的课体，这里没有列出。
         </p>
         <p className="dj-related">
@@ -267,7 +275,7 @@ function QimenResult({ ju, pn, ge, gen }: { ju: QimenJu; pn: QimenPan; ge: Qimen
       <section className="pro-card">
         <h3>
           {juName}
-          <small>{ju.dayGz}日 {ju.hourGz}时 · {ju.jieqi}{ju.run ? '（闰）' : ''}{ju.yuan}元</small>
+          <small>「{ju.dayGz}」日「{ju.hourGz}」时 · {ju.jieqi}{ju.run ? '（闰）' : ''}{ju.yuan}元</small>
         </h3>
         <div className="dj-jiugong" aria-label="九宫盘（上南下北）">
           {LUOSHU.flat().map((q) => (
@@ -293,7 +301,7 @@ function QimenResult({ ju, pn, ge, gen }: { ju: QimenJu; pn: QimenPan; ge: Qimen
         <p className="pro-why">图上南下北、左东右西。每宫从上到下：八神、九星、天盘干（大字）、八门、地盘干。红框是值符所在的宫。</p>
       </section>
 
-      <Explain title="第一步：这一局是怎么定的">
+      <Explain title="这一局是怎么定的" fold>
         <ol className="dj-steps">
           <li>
             <b>阴遁还是阳遁。</b>冬至以后到芒种用阳遁，夏至以后到大雪用阴遁。现在属「{ju.jieqi}」，所以用{ju.yang ? '阳遁' : '阴遁'}。
@@ -306,12 +314,12 @@ function QimenResult({ ju, pn, ge, gen }: { ju: QimenJu; pn: QimenPan; ge: Qimen
             <b>局数。</b>{ju.jieqi}{ju.yuan}元用第 {ju.ju} 局，所以是「{juName}」。地盘上的戊己庚辛壬癸丁丙乙九个字，就按这个局数排进九宫。
           </li>
           <li>
-            <b>值符与值使。</b>时辰 {ju.hourGz} 属于以甲开头的一旬，这一旬的领头星叫「值符」，是天{pn.zhifu}星，它被移到时干所在的{GONG_NAME[pn.fuAt]}宫（{GONG_DIR[pn.fuAt]}）；领头的门叫「值使」，是{pn.zhishi}门，它走到了{GONG_NAME[pn.shiAt]}宫（{GONG_DIR[pn.shiAt]}）。其余星、门跟着转，就成了上图。
+            <b>值符与值使。</b>「{ju.hourGz}」时属于以甲开头的一旬，这一旬的领头星叫「值符」，是天{pn.zhifu}星，它被移到时干所在的{GONG_NAME[pn.fuAt]}宫（{GONG_DIR[pn.fuAt]}）；领头的门叫「值使」，是{pn.zhishi}门，它走到了{GONG_NAME[pn.shiAt]}宫（{GONG_DIR[pn.shiAt]}）。其余星、门跟着转，就成了上图。
           </li>
         </ol>
       </Explain>
 
-      <Explain title="第二步：九个方位各主什么">
+      <Explain title="九个方位各主什么">
         <p className="dj-lead">奇门主要看「门」：开、休、生三门是吉门，伤、死、惊是凶门，杜、景为中平。再看星的吉凶（辅、禽、心大吉，冲、任小吉，英、柱小凶，蓬、芮大凶）。</p>
         <ul className="dj-cards">
           {[9, 2, 7, 6, 1, 8, 3, 4].map((q) => {
@@ -335,7 +343,7 @@ function QimenResult({ ju, pn, ge, gen }: { ju: QimenJu; pn: QimenPan; ge: Qimen
         </p>
       </Explain>
 
-      <Explain title="第三步：盘中的格局">
+      <Explain title="盘中的格局">
         {ge.length ? (
           <ul className="dj-keti">
             {ge.map((g, i) => (
@@ -379,7 +387,7 @@ function HehunTool() {
   const shareHehun = async (r: HehunResult) => {
     const text = [
       '八字合婚（问卦•黄历）',
-      `男方 ${r.male.year} 年生，女方 ${r.female.year} 年生`,
+      `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
       r.summary,
       ...r.items.filter((i) => i.verdict !== '参考').map((i) => `【${i.method}·${i.verdict}】${i.text}`),
       `适合结婚的年份：${r.plan.years.join('、')}；适合出嫁的月份：${r.plan.months}。`,
@@ -435,7 +443,7 @@ function HehunTool() {
             <section className="pro-card">
               <h3>
                 总的来看
-                <small>男方 {res.male.year} 年生（属{animal(res.male.year)}） · 女方 {res.female.year} 年生（属{animal(res.female.year)}）</small>
+                <small>男方生于「{res.male.year}」年（属{animal(res.male.year)}） · 女方生于「{res.female.year}」年（属{animal(res.female.year)}）</small>
               </h3>
               <p className="dj-lead">{res.summary}</p>
               <ul className="dj-tally">
@@ -453,8 +461,8 @@ function HehunTool() {
                   {it.method}
                   <em>{it.verdict}</em>
                 </h3>
-                <p className="dj-about"><span>这是什么方法</span>{it.about}</p>
-                <p className="dj-res"><span>你们的结果</span>{it.text}</p>
+                <p className="dj-res">{it.text}</p>
+                <details className="dj-about"><summary>这是什么方法</summary>{it.about}</details>
                 <small className="dj-src">出处：{it.src}</small>
               </section>
             ))}
@@ -468,8 +476,8 @@ function HehunTool() {
               {res.items.filter((i) => i.verdict === '参考').map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <b>{it.method}</b>
-                  <p className="dj-about"><span>这是什么</span>{it.about}</p>
-                  <p className="dj-res"><span>你们的情况</span>{it.text}</p>
+                  <p className="dj-res">{it.text}</p>
+                  <details className="dj-about"><summary>这是什么</summary>{it.about}</details>
                   <small className="dj-src">出处：{it.src}</small>
                 </div>
               ))}

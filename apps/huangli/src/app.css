@@ -45,7 +45,7 @@ html.is-big .app-main { zoom: 1.18; }
 /* 触控区域至少 44px（选事项、月历导航、今天） */
 .app .alm-events button { min-height: 44px; height: auto; }
 .app .alm-nav { width: 44px; height: 44px; }
-.app .alm-today-btn { min-height: 40px; }
+.app .alm-today-btn { flex: none; min-height: 40px; white-space: nowrap; }
 .app .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2.5px var(--mo); }
 .app .alm-cell.is-sel.lv-yi::before, .app .alm-cell.is-sel.lv-top::before { box-shadow: inset 0 0 0 2.5px var(--ji); }
 .app .alm-cell.is-sel b::after { content: ''; }
@@ -85,11 +85,14 @@ html.is-big .app-main { zoom: 1.18; }
 
 /* 今日页 */
 .today-page { display: grid; gap: 16px; max-width: 560px; margin: 0 auto; }
-.today-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.today-nav button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 15px var(--sn); cursor: pointer; }
-.today-nav .today-back { margin-left: auto; border-color: var(--zhu); color: var(--zhu); }
-.today-nav .today-back:disabled { opacity: 0.4; cursor: default; }
-.today-date input { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
+.today-nav { display: flex; align-items: center; gap: 8px; }
+.today-nav button { flex: none; min-height: 44px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 15px var(--sn); cursor: pointer; }
+.today-nav .today-step { width: 44px; padding: 0; font-size: 22px; line-height: 1; }
+.today-nav .today-back { padding: 0 14px; border-color: var(--zhu); color: var(--zhu); }
+.today-date { position: relative; flex: 1; min-width: 0; display: grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 600 16px var(--sn); letter-spacing: 0.02em; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.today-date:hover, .today-nav button:hover { border-color: var(--zhu); }
+.today-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.today-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .today-ask { padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
 .today-ask h3 { margin: 0; font: 600 19px var(--hd); letter-spacing: 0.06em; }
 .today-ask p { margin: 4px 0 12px; font: 14px var(--sn); color: var(--mo-2); }

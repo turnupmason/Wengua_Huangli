@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
+import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
@@ -63,6 +64,26 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
   );
 }
 
+/** 宜或忌一栏：先列前 8 项，其余点「展开」再看（一天常有二三十项，全列太乱）。 */
+const YIJI_FIRST = 8;
+function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none: string }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, YIJI_FIRST);
+  return (
+    <div className={kind === 'yi' ? 'is-yi' : 'is-ji'}>
+      <i>{kind === 'yi' ? '宜' : '忌'}</i>
+      <p>
+        {items.length ? shown.map((x) => <span key={x}>{x}</span>) : <span className="none">{none}</span>}
+        {items.length > YIJI_FIRST && (
+          <button type="button" className="leaf-more" onClick={() => setAll(!all)} aria-expanded={all}>
+            {all ? '收起' : `展开全部 ${items.length} 项`}
+          </button>
+        )}
+      </p>
+    </div>
+  );
+}
+
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all' }) {
   const { data: f, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
@@ -106,22 +127,15 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
       {f ? (
         <>
           <div className="leaf-yiji">
-            <div className="is-yi">
-              <i>宜</i>
-              <p>{f.yi.length ? f.yi.map((x) => <span key={x}>{x}</span>) : <span className="none">诸事平平</span>}</p>
-            </div>
-            <div className="is-ji">
-              <i>忌</i>
-              <p>{f.ji.length ? f.ji.map((x) => <span key={x}>{x}</span>) : <span className="none">无特别所忌</span>}</p>
-            </div>
+            <YiJi kind="yi" items={f.yi} none="诸事平平" />
+            <YiJi kind="ji" items={f.ji} none="无特别所忌" />
           </div>
-          <footer className="leaf-foot">
-            <span>冲{f.chong}（{f.chongGanzhi}）</span>
-            <span>煞{f.sha}</span>
-            <span>彭祖：{f.pengzu}</span>
-            {f.zibai && <span>日家紫白：{f.zibai}</span>}
-            {f.wangxiang && <span>{f.wangxiang}</span>}
-          </footer>
+          <dl className="leaf-foot">
+            <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
+            <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
+            {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
+            {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
+          </dl>
         </>
       ) : (
         <p className="leaf-wait">{error ? '黄历暂时连不上，稍后再试' : '正在排这一天的宜忌…'}</p>

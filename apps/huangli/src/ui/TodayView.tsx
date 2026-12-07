@@ -4,8 +4,12 @@
 import { useState } from 'react';
 import { TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { fetchZiliao } from '../services/api';
-import { AlmanacLeaf, EventPicker, HourClock, HourList, useRemote } from './common';
+import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
 
+const cnDate = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return `${y}年${m}月${d}日 星期${WEEK[new Date(y, m - 1, d).getDay()]}`;
+};
 const addDays = (date: string, n: number) => {
   const [y, m, d] = date.split('-').map(Number);
   return ymd(new Date(y, m - 1, d + n));
@@ -22,13 +26,14 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
   return (
     <div className="today-page">
       <div className="today-nav">
-        <button type="button" onClick={() => go(addDays(date, -1))} aria-label="前一天">‹ 前一天</button>
-        <label className="today-date">
-          <span className="sr">选择日期</span>
-          <input type="date" value={date} min="1901-02-19" max="2099-12-31" onChange={(e) => e.target.value && go(e.target.value)} />
+        <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} aria-label="前一天">‹</button>
+        {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
+        <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
+          <span aria-hidden="true">{cnDate(date)}</span>
+          <input type="date" aria-label="选择日期" value={date} min="1901-02-19" max="2099-12-31" onChange={(e) => e.target.value && go(e.target.value)} />
         </label>
-        <button type="button" onClick={() => go(addDays(date, 1))} aria-label="后一天">后一天 ›</button>
-        <button type="button" className="today-back" onClick={() => go(today)} disabled={date === today}>回到今天</button>
+        <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} aria-label="后一天">›</button>
+        {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
       </div>
       <AlmanacLeaf date={date} />
       <Ziliao date={date} />

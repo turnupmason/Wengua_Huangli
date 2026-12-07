@@ -37,7 +37,7 @@ describe('八字合婚（B080）', () => {
     expect(by('纳音合婚').verdict).toBe('吉'); // 男金女木：吉（p038）
     expect(by('属相合婚').verdict).toBe('中'); // 戌子无合冲害刑
     expect(by('吕才九宫合婚').text).toContain('「游魂」，属于中婚'); // 3-8（女 5 寄艮）
-    expect(by('不宜结婚的年份').text).toContain('男方不宜在 卯 年');
+    expect(by('不宜结婚的年份').text).toContain('男方不宜在卯年');
     expect(by('适合出嫁的月份').text).toContain('最好的是六月、十二月（大利）');
     expect(by('新娘择日要点').text).toContain('「壬子」女命');
     expect(r.summary).toContain('项相合');

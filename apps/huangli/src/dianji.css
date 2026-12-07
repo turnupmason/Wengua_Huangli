@@ -160,3 +160,17 @@
   .dj-tool .pro-card { break-inside: avoid; border: 1px solid #bbb; background: #fff; color: #000; }
   .dj-tool .pro-card * { color: #000 !important; }
 }
+
+.dj-res { margin: 8px 0 0; font: 15.5px/1.85 var(--sn); color: var(--mo); }
+details.dj-about { margin-top: 8px; font: 14px/1.8 var(--sn); color: var(--mo-2); }
+details.dj-about summary { min-height: 36px; display: flex; align-items: center; color: var(--jin); font-weight: 600; cursor: pointer; }
+details.dj-fold > summary { min-height: 44px; display: flex; align-items: center; font: 600 17px var(--hd); color: var(--mo); cursor: pointer; }
+details.dj-fold > summary::after { content: '点开看'; margin-left: auto; font: 13px var(--sn); color: var(--jin); }
+details.dj-fold[open] > summary::after { content: '收起'; }
+.dj-tools a small { line-height: 1.5; }
+@media (max-width: 560px) {
+  .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dj-tools a { min-height: 0; padding: 12px; }
+  .dj-tools b { font-size: 16px; }
+  .dj-tools small { font-size: 12.5px; }
+}

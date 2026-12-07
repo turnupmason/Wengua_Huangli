@@ -1,0 +1,51 @@
+/**
+ * 撕页底部「冲煞、彭祖百忌、日家紫白、旺相」的白话解释（创始人 2026-12-06：这些没人能看懂，要解释）。
+ * 只做解释，不改结论。
+ */
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+const ANIMAL = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+
+/** 冲煞：冲某生肖（某干支），煞某方。 */
+export function explainChongSha(chong: string, chongGanzhi: string, sha: string): string {
+  const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
+  return `今天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此，属${animal}的人今天办大事宜谨慎；凶煞在${sha}方，今天不宜朝${sha}方动土、搬迁、出行。`;
+}
+
+/** 彭祖百忌：十天干、十二地支各一句，白话说今天不宜做什么。 */
+const PENGZU_GAN: Record<string, string> = {
+  甲: '不宜开仓取用钱粮', 乙: '不宜栽种', 丙: '不宜修灶', 丁: '不宜剃头', 戊: '不宜买卖田地',
+  己: '不宜撕毁或改动契约', 庚: '不宜上机织布', 辛: '不宜做酱', 壬: '不宜放水、开渠', 癸: '不宜打官司',
+};
+const PENGZU_ZHI: Record<string, string> = {
+  子: '不宜占卜问事', 丑: '不宜正冠上任、远赴他乡', 寅: '不宜祭祀', 卯: '不宜打井', 辰: '不宜哭泣', 巳: '不宜远行',
+  午: '不宜修盖屋顶', 未: '不宜吃药', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
+};
+export function explainPengzu(dayGz: string): string {
+  const g = PENGZU_GAN[dayGz[0]];
+  const z = PENGZU_ZHI[dayGz[1]];
+  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：今天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。`;
+}
+
+/** 日家紫白：九星轮流值日；一白、六白、八白、九紫为吉，二黑、五黄最凶。 */
+export function explainZibai(zibai: string): string {
+  const star = zibai.match(/[一二三四五六七八九][白黑碧绿黄赤紫]/)?.[0] ?? '';
+  const good = ['一白', '六白', '八白', '九紫'].includes(star);
+  const bad = ['二黑', '五黄'].includes(star);
+  return `九颗星轮流值日，今天轮到「${star}」。传统上一白、六白、八白、九紫是吉星，二黑、五黄最凶，其余平常；今天${good ? '值吉星' : bad ? '值凶星，诸事宜收敛' : '值平常之星'}。`;
+}
+
+/** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */
+const STATE: Record<string, string> = {
+  旺: '正当令，力量最强',
+  相: '得到当月之气的生扶，力量较强',
+  休: '把力量泄给当月之气，处在休息、退下的状态',
+  囚: '去克当月之气，反被困住，力量较弱',
+  死: '被当月之气所克，力量最弱',
+};
+const GAN_WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
+export function explainWangxiang(wangxiang: string): string {
+  const m = wangxiang.match(/^(.)日(.)于(.)月/);
+  if (!m) return '';
+  const [, gan, st, monthZhi] = m;
+  return `看今天的天干在这个月强不强：「${gan}」属${GAN_WX[gan]}，在${monthZhi}月${STATE[st] ?? ''}。旺、相的日子做事更有力，休、囚、死的日子宜守不宜进。`;
+}
