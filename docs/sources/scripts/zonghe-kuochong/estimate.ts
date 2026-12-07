@@ -2,7 +2,9 @@
  * 综合评级扩充候选：影响估算（ZHENGLI 第十二节）。只算，不改 App。
  * 读 docs/sources/data/kuochong-720.json（build.py 生成），对 2026–2027 年逐日重算综合等级，
  * 与现行 1.13.0（server/zonghe.ts）比较；输出 docs/rules/ZONGHE_KUOCHONG_ESTIMATE.md。
- * 运行（在 apps/huangli 下）：npx vite-node ../../docs/sources/scripts/zonghe-kuochong/estimate.ts
+ * 运行（仓库根目录）：apps/huangli/node_modules/.bin/vite-node --root . docs/sources/scripts/zonghe-kuochong/estimate.ts
+ * 注意：这是 1.14.0 实施前的估算，要在 1.13.0 的提交（fbeb6be）上运行才能复现；1.14.0 起 zonghe.ts 已含董公、历学会通与合票，
+ * 在新代码上运行会重复计票（V0 自检会报错）。
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -39,9 +41,9 @@ const VARIANTS: Variant[] = [
   { id: 'V4', label: 'V2＋永吉（对照：通书一系再加一票，门槛 4）', books: ['dong', 'lixue', 'yongji'], up: 4, bigNo: 4 },
 ];
 
-/** 协纪、诹吉合一票：协纪有表态（宜或忌）以协纪为准；协纪未提而诹吉说宜，记一票宜。 */
+/** 协纪、诹吉合一票：协纪有表态（宜或忌）以协纪为准，协纪未提时才记诹吉那一票（与 1.14.0 zonghe.ts 同）。 */
 function mergeXZ(yes: string[], no: string[]) {
-  if (yes.includes('诹吉便览') && (yes.includes('协纪辨方书') || no.includes('协纪辨方书'))) yes.splice(yes.indexOf('诹吉便览'), 1);
+  if (yes.includes('协纪辨方书') || no.includes('协纪辨方书')) for (const l of [yes, no]) if (l.includes('诹吉便览')) l.splice(l.indexOf('诹吉便览'), 1);
 }
 
 function tierOf(yes: number, no: number, grade: string | null, level: string, ev: EventId, v: Variant): ZongTier {

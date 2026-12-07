@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.13.0',
+  version: '1.14.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -271,12 +271,12 @@ export interface AlmanacJudgedData {
   lunarLabel: string;
   ganzhi: string;
   jianchu: string;
-  /** 综合评级（1.13.0）：五家合看的等级与排序依据。 */
+  /** 综合评级（1.13.0 起；1.14.0 起六票合看，D-0010）：等级与排序依据。 */
   zonghe?: AlmanacZonghe;
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
-/** 综合评级（1.13.0，docs/decisions/0008-zonghe.md）：玉匣记、协纪、诹吉便览、鳌头、臞仙合看。 */
+/** 综合评级（docs/decisions/0008-zonghe.md、0010-zonghe-liujia.md）：玉匣记、协纪（与诹吉便览合一票）、鳌头、臞仙、董公、历学会通六票合看。 */
 export interface AlmanacZonghe {
   tier: ZongTier;
   /** 同等级内的排序键，越大越好，逐项比较。 */

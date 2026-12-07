@@ -6,7 +6,7 @@
  * 2. 会员状态分四种（services/entitlement.ts）：查询中可以先选事项，确认会员后自动生效；不再一点就弹开通页。
  * 3. 选完事项，当前屏幕底部常驻「本月 N 个候选 · 看候选」条，点了跳到候选列表。
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
- * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；五家合看的综合等级），不只靠颜色；可分享给家人。
+ * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
@@ -67,7 +67,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
-  // 综合评级（1.13.0）：上吉、次吉、平为候选，好的在前。
+  // 综合评级（1.13.0 起）：上吉、次吉、平为候选，好的在前。
   const good = eventReady ? eventData.data!.days.filter(isGood).sort(compareZonghe) : [];
   const nextGood = eventReady && !good.length ? eventData.data!.nextGood : null;
   const rank = useMemo(() => rankMonth(eventReady ? eventData.data!.days : []), [eventReady, eventData.data]);
@@ -373,7 +373,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
       {ev && general && (
         <div className="alm-scope">
           <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
-          <p>上面的结论是把五部古书对「{eventLabel(ev)}」的说法合起来看的，其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
+          <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的（《诹吉便览》依《协纪辨方书》编成，两书合算一票，共六票），其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
         </div>
       )}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
@@ -416,7 +416,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
   );
 }
 
-/** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天怎么说；1.13.0 起计入综合等级。 */
+/** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙、董公、历学会通对这一天怎么说；都计入综合等级（D-0010）。 */
 function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   const lbl = ev ? eventLabel(ev) : '';
   const say = (v: string | null) => (v === '宜' ? `说可以${lbl}` : v === '忌' ? `说不宜${lbl}` : `没有提到${lbl}`);
@@ -443,7 +443,7 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
           </li>
         ))}
       </ul>
-      <p className="alm-src">按节气算，今天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和最好，天宁、地宁、人宁次之，其余为凶。</p>
+      <p className="alm-src">按节气算，今天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和最好，天宁、地宁、人宁次之，其余为凶。《董公选择日要览》当天总断为凶的，写作「百事（凶）」。</p>
     </section>
   );
 }

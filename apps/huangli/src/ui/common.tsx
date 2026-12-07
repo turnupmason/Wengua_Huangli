@@ -32,7 +32,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
-/** 显示等级：五家合看的综合等级（上吉、次吉、平、凶、大凶）。 */
+/** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 
 /**

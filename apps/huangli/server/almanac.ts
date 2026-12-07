@@ -65,7 +65,7 @@ const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slic
 export function leafOf(date: string): AlmanacLeafData {
   const t = today(date);
   const f = t.facts;
-  // 综合评级（1.13.0）：宜＝五家合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
+  // 综合评级（1.13.0 起）：宜＝诸书合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
   const buyi = !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi;
   const zs = t.all.map((r) => ({ label: r.label, level: r.j.level, date, zonghe: zongheOf(date, r.id, r.j.level, f) }));
   const named = new Set(t.ji.map((r) => r.label));

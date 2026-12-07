@@ -14,12 +14,14 @@
  * 11. 1.10.0（R-YXJ-1A0-001）：新增「除白蚁灭鼠」；造船加忌火星、天贼、伏断、正四废，变化只在造船且都由这四条解释；其余入口与婚嫁不变（新加的都是提醒）。
  * 12. 1.11.0（R-YXJ-1B0-001，ZHENGLI 11.1）：栽种第二个「乙亥」认作「己亥」、开池塘补判死气、乘船危日入忌、动土补判天转地转；相对 1.10.0 每个变化都须由这几条解释，婚嫁不变。
  * 13. 1.12.0（R-YXJ-1C0-001，ZHENGLI 11.3）：只新增 24 个入口（日表出《鳌头通书》），原有入口与婚嫁逐日结论与 1.11.0 相同。
+ * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
  *    （第 2、3 项只比对两边都有的事项，以 1.7.0 基线为终点；1.8.0 的变化由第 9 项解释。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.13.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.14.0.json';
+import v1130 from './fixtures/baseline-yuxiaji-compat-1.13.0.json';
 import v1120 from './fixtures/baseline-yuxiaji-compat-1.12.0.json';
 import v1110 from './fixtures/baseline-yuxiaji-compat-1.11.0.json';
 import v1100 from './fixtures/baseline-yuxiaji-compat-1.10.0.json';
@@ -351,10 +353,22 @@ describe('1.12.0：只新增 24 个入口（《鳌头通书》），原有入口
 
 describe('1.13.0：综合评级只加综合等级，《玉匣记》专项逐日不变', () => {
   it('原有入口与婚嫁的玉匣记等级与 1.12.0 相同', () => {
-    expect(base.events).toEqual(v1120.events);
-    expect(base.jiaqu).toEqual(v1120.jiaqu);
+    expect(v1130.events).toEqual(v1120.events);
+    expect(v1130.jiaqu).toEqual(v1120.jiaqu);
   });
   it('每个入口每天都有综合等级', () => {
-    for (const byMonth of Object.values(base.zonghe as Record<string, Record<string, string>>)) for (const s of Object.values(byMonth)) expect(s).toMatch(/^[ABPXZ]+$/);
+    for (const byMonth of Object.values(v1130.zonghe as Record<string, Record<string, string>>)) for (const s of Object.values(byMonth)) expect(s).toMatch(/^[ABPXZ]+$/);
+  });
+});
+
+describe('1.14.0：只改综合等级的计票（D-0010），《玉匣记》专项逐日不变', () => {
+  it('原有入口与婚嫁的玉匣记等级与 1.13.0 相同', () => {
+    expect(base.events).toEqual(v1130.events);
+    expect(base.jiaqu).toEqual(v1130.jiaqu);
+  });
+  it('每个入口每天都有综合等级，且有变化', () => {
+    const z = base.zonghe as Record<string, Record<string, string>>;
+    for (const byMonth of Object.values(z)) for (const s of Object.values(byMonth)) expect(s).toMatch(/^[ABPXZ]+$/);
+    expect(z).not.toEqual(v1130.zonghe);
   });
 });

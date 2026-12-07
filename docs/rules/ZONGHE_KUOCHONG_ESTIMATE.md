@@ -1,6 +1,6 @@
 # 综合评级扩充候选：影响估算表（2026–2027）
 
-> 由 `docs/sources/scripts/zonghe-kuochong/estimate.ts` 生成（数据 `docs/sources/data/kuochong-720.json`，由同目录 `build.py` 从已录各书数据抽出）。**只是估算，App 未改**：`server/zonghe.ts`、规则集版本、基线都没动。说明见 [ZHENGLI.md 第十二节](ZHENGLI.md)。
+> 由 `docs/sources/scripts/zonghe-kuochong/estimate.ts` 生成（数据 `docs/sources/data/kuochong-720.json`，由同目录 `build.py` 从已录各书数据抽出）。这是 1.14.0 实施**前**的估算（在 1.13.0 代码上算）；创始人 2026-12-07 拍板后已按 V3 实施为 1.14.0（D-0010），实施后的逐日结果与 V3 的四事候选数一致。说明见 [ZHENGLI.md 第十二节](ZHENGLI.md)。
 
 - 期间：2026-01-01 至 2027-12-31，共 730 天。嫁娶按女属鼠、男属虎（与基线第一对相同）。
 - 「候选」＝上吉＋次吉＋平（现行 App 列为候选的三等）。

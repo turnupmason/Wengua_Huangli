@@ -1,6 +1,6 @@
 /**
- * 综合评级与排序（规则集 1.13.0；决策记录 docs/decisions/0008-zonghe.md；创始人 2026-12-06「按方案做」）。
- * 不再只看《玉匣记》：玉匣记专项判定＋协纪、诹吉便览、鳌头三书逐日宜忌＋臞仙逐月吉凶日，五家合看定等级；
+ * 综合评级与排序（规则集 1.13.0 起；决策记录 docs/decisions/0008-zonghe.md、0010-zonghe-liujia.md）。
+ * 六票合看定等级（1.14.0，D-0010）：玉匣记专项、协纪（与诹吉便览合一票）、鳌头、臞仙逐月吉凶日、董公、历学会通；
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
 import { duizhaoOf } from './duizhao';
@@ -46,6 +46,8 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     } else if (b.verdict === '宜') yes.push(b.short);
     else if (b.verdict === '忌') no.push(b.short);
   }
+  // 诹吉便览依协纪逐日编成，与协纪合一票（D-0010）：协纪有宜忌以协纪为准，协纪未提时才记诹吉那一票。
+  if (yes.includes('协纪辨方书') || no.includes('协纪辨方书')) for (const l of [yes, no]) if (l.includes('诹吉便览')) l.splice(l.indexOf('诹吉便览'), 1);
   const xj = dz.books.find((b) => b.id === 'xieji')!;
   const buyi = !!xj.buyi || xj.yi.concat(xj.ji).some((t) => /诸事不宜/.test(t));
   const dd = dengdiOf(f.monthNo, f.jianchu, xj.xiongshen);
