@@ -1,6 +1,6 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.10.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 1. 现行规则集（yuxiaji-compat@1.11.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
  * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
  *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
  *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
@@ -12,12 +12,14 @@
  * 8. 1.7.0：天贼改用通书排法：相对 1.6.0，只有动土、上梁、安葬、分家、伐木在新旧天贼日上变化。
  * 10. 1.9.0：只新增 41 个入口（R-YXJ-C41-001），原有入口与婚嫁逐日结论与 1.8.0 相同。
  * 11. 1.10.0（R-YXJ-1A0-001）：新增「除白蚁灭鼠」；造船加忌火星、天贼、伏断、正四废，变化只在造船且都由这四条解释；其余入口与婚嫁不变（新加的都是提醒）。
+ * 12. 1.11.0（R-YXJ-1B0-001，ZHENGLI 11.1）：栽种第二个「乙亥」认作「己亥」、开池塘补判死气、乘船危日入忌、动土补判天转地转；相对 1.10.0 每个变化都须由这几条解释，婚嫁不变。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
  *    （第 2、3 项只比对两边都有的事项，以 1.7.0 基线为终点；1.8.0 的变化由第 9 项解释。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.10.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.11.0.json';
+import v1100 from './fixtures/baseline-yuxiaji-compat-1.10.0.json';
 import v190 from './fixtures/baseline-yuxiaji-compat-1.9.0.json';
 import v180 from './fixtures/baseline-yuxiaji-compat-1.8.0.json';
 import v170 from './fixtures/baseline-yuxiaji-compat-1.7.0.json';
@@ -273,7 +275,7 @@ describe('1.9.0：只新增入口，原有入口与婚嫁逐日结论与 1.8.0 �
 });
 
 describe('1.10.0：新增除白蚁灭鼠；造船变化都由火星、天贼、伏断、正四废解释；其余不变', () => {
-  const ev = base.events as Record<string, Record<string, string>>;
+  const ev = v1100.events as Record<string, Record<string, string>>;
   const old = v190.events as Record<string, Record<string, string>>;
   it('除造船外原有入口不变', () => {
     for (const id of Object.keys(old)) if (id !== 'zaochuan') expect(ev[id], id).toEqual(old[id]);
@@ -292,7 +294,32 @@ describe('1.10.0：新增除白蚁灭鼠；造船变化都由火星、天贼、�
     expect(n).toBeGreaterThan(0);
   });
   it('婚嫁三对生肖不变；新增 1 个入口', () => {
-    expect(base.jiaqu).toEqual(v190.jiaqu);
+    expect(v1100.jiaqu).toEqual(v190.jiaqu);
     expect(Object.keys(ev).length - Object.keys(old).length).toBe(1);
   });
+});
+
+describe('1.11.0：栽种己亥、开池塘死气、乘船危日、动土天转地转；变化全部可解释', () => {
+  const ev = base.events as Record<string, Record<string, string>>;
+  const old = v1100.events as Record<string, Record<string, string>>;
+  const why: Record<string, (date: string, was: string, now: string) => boolean> = {
+    zaizhong: (d, was, now) => dayFacts(d).ganzhi === '己亥' && was === 'X' && now !== 'X',
+    kaitang: (d, _was, now) => now === 'X' && judge('kaitang', d).ji.some((x) => x.startsWith('死气日')),
+    xingchuan: (d, _was, now) => now === 'X' && dayFacts(d).jianchu === '危',
+    dongtu: (d, _was, now) => now === 'X' && judge('dongtu', d).ji.some((x) => /^(天转|地转)日/.test(x)),
+  };
+  it('只有这四个入口变化，且每个变化都由对应改动解释', () => {
+    const changed = new Set<string>();
+    for (const id of Object.keys(old))
+      for (const mo of Object.keys(old[id]))
+        [...old[id][mo]].forEach((was, i) => {
+          const now = ev[id][mo][i];
+          if (now === was) return;
+          changed.add(id);
+          const date = `${mo}-${String(i + 1).padStart(2, '0')}`;
+          expect(why[id]?.(date, was, now), `${id} ${date} ${was}→${now}`).toBe(true);
+        });
+    expect([...changed].sort()).toEqual(expect.arrayContaining(['kaitang', 'xingchuan', 'zaizhong']));
+  });
+  it('婚嫁三对生肖不变（新加的都是提醒）', () => expect(base.jiaqu).toEqual(v1100.jiaqu));
 });
