@@ -18,6 +18,7 @@ ROOT = HERE.parent.parent
 INK = '#202724'    # 玄墨绿（母品牌主底色）
 GOLD = '#c6b18b'   # 香槟金
 CREAM = '#f3ecdd'  # 米白
+INK_LIGHT = '#28312d'  # 底色中心微亮（与问卦、梅花易数图标一致，2026-12-07）
 
 # 坤卦三爻（自上而下），每爻断为两段：x 35–47、53–65。
 KUN = [(35, y, 12, 6) for y in (43, 56, 69)] + [(53, y, 12, 6) for y in (43, 56, 69)]
@@ -49,7 +50,8 @@ def svg(rects, box, fill, bg=None, size=None, pad=0.0):
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]:g} {vb[1]:g} {vb[2]:g} {vb[3]:g}"' + (f' width="{size}" height="{size}"' if size else '') + '>']
     if bg:
         r = vb[2] * 0.2237  # iOS 圆角近似；App Store 上传的 1024 图另出直角版
-        parts.append(f'<rect x="{vb[0]:g}" y="{vb[1]:g}" width="{vb[2]:g}" height="{vb[3]:g}" rx="{r:g}" fill="{bg}"/>')
+        parts.append(f'<defs><radialGradient id="g"><stop offset="0" stop-color="{INK_LIGHT}"/><stop offset="1" stop-color="{bg}"/></radialGradient></defs>')
+        parts.append(f'<rect x="{vb[0]:g}" y="{vb[1]:g}" width="{vb[2]:g}" height="{vb[3]:g}" rx="{r:g}" fill="url(#g)"/>')
     parts.append(f'<g fill="{fill}">' + ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}"/>' for x, y, w, h in rects) + '</g></svg>')
     return ''.join(parts) + '\n'
 
@@ -63,12 +65,18 @@ def png(rects, box, fill, bg, px, pad, rounded, out):
     ox, oy = x0 + w / 2 - side / 2, y0 + h / 2 - side / 2
     k = big / side
     img = Image.new('RGBA', (big, big), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
     if bg:
+        # 中心微亮：与原问卦图标（apps/mobile/scripts/build-app-icon.py 的 ground）同法
+        glow = Image.radial_gradient('L').resize((big, big))
+        ground = Image.composite(Image.new('RGB', (big, big), bg), Image.new('RGB', (big, big), INK_LIGHT), glow).convert('RGBA')
+        m = Image.new('L', (big, big), 0)
+        md = ImageDraw.Draw(m)
         if rounded:
-            d.rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * 0.2237), fill=bg)
+            md.rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * 0.2237), fill=255)
         else:
-            d.rectangle([0, 0, big, big], fill=bg)
+            md.rectangle([0, 0, big, big], fill=255)
+        img.paste(ground, (0, 0), m)
+    d = ImageDraw.Draw(img)
     for x, y, rw, rh in rects:
         d.rectangle([round((x - ox) * k), round((y - oy) * k), round((x + rw - ox) * k) - 1, round((y + rh - oy) * k) - 1], fill=fill)
     img.resize((px, px), Image.LANCZOS).save(out)
