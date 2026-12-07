@@ -209,3 +209,14 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: 15px/1.75 var(--sn); color: var(--mo-2); }
 .dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }
 .dj-howto li + li { margin-top: 2px; }
+
+/* 起名 */
+.qm-zi th small { font-weight: 400; color: var(--mo-3); }
+.qm-zi thead th { font: 600 13px var(--sn); color: var(--mo-3); }
+.qm-zi select { min-height: 36px; border-radius: 8px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
+.qm-dim { color: var(--mo-3); font-size: 13px; }
+.qm-wx { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.qm-wx span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule-2); font: 600 15px var(--sn); color: var(--mo); }
+.qm-wx span.is-que { border-color: var(--xiong); color: var(--xiong); }
+.qm-combos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
+.qm-combos li { padding: 6px 8px; border-radius: 10px; border: 1px solid var(--ji); background: var(--leaf); text-align: center; font: 600 15px var(--sn); color: var(--ji); }

@@ -4,7 +4,7 @@
  *   #/dianji                              领域与书目、检索框、工具
  *   #/dianji/book?b=…&d=…&l=…&h=…          一本书：摘要、目录、全文
  *   #/dianji/search?q=…                   全文检索
- *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang      工具
+ *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
@@ -23,6 +23,7 @@ export const TOOLS = [
   { id: 'jiemeng', label: '解梦', text: '写下梦的内容，逐个解释梦里的象征', books: ['《解梦大全》'] },
   { id: 'riqi', label: '古书论日', text: '选一天，看五部古书各怎么说这一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
   { id: 'zuoxiang', label: '房子坐向配日子', text: '选大门朝向和一个日子，看这一天对你家房子好不好，再找出本月最合的日子', books: ['《地理正义铅弹子砂水要诀》'] },
+  { id: 'qiming', label: '起名', text: '输入一个名字，看它的笔画、五格、读音和用字；也能列出你家姓氏的吉数笔画', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《起名指南》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };

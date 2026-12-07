@@ -1,5 +1,5 @@
 /**
- * 「典籍」工具：八字合婚、解梦、古书论日、古书论年、房子坐向配日子（《铅弹子》）。六壬起课、奇门起局已移出黄历（创始人 2026-12-07：留到以后的软件），算法仍在 src/domain/liuren.ts、qimen.ts。算法在 src/domain/（hehun.ts、dream.ts、bookDay.ts、diaogong.ts），这里只管输入与显示。
+ * 「典籍」工具：八字合婚、解梦、古书论日、古书论年、房子坐向配日子（《铅弹子》）、起名（domain/qiming.ts）。六壬起课、奇门起局已移出黄历（创始人 2026-12-07：留到以后的软件），算法仍在 src/domain/liuren.ts、qimen.ts。算法在 src/domain/（hehun.ts、dream.ts、bookDay.ts、diaogong.ts），这里只管输入与显示。
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
@@ -12,6 +12,8 @@ import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type 
 import { bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
 import { SHAN_RING, menXiang } from '../../domain/almanacShared';
 import { useJia } from '../../services/jia';
+import { WX5, baziCount, goodCombos, gradeOf, relWord, shapeWx, shu81, strokesOf, wuge, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { Solar } from 'lunar-javascript';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -465,7 +467,230 @@ function ZuoxiangTool() {
   );
 }
 
+// ================= 起名 =================
+const QM_TABLES = ['sources/data/qiming-zi.json', 'sources/data/qiming-wuge.json', 'sources/data/B096-yinyun.json', 'sources/data/B096-nannv.json', 'sources/data/B096-yitizi.json'];
+interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string> }
+let qmP: Promise<QmData> | null = null;
+const loadQm = () => {
+  qmP ??= loadBookTables(QM_TABLES).then((t) => ({
+    lib: ziLib(t['qiming-zi.json'] as never),
+    t81: shu81(t['qiming-wuge.json'] as never),
+    yy: t['B096-yinyun.json'] as never,
+    nannv: t['B096-nannv.json'] as never,
+    yitizi: new Set((t['B096-yitizi.json'] as unknown as { groups: { 异体: string[] }[] }).groups.flatMap((g) => g.异体)),
+  }));
+  qmP.catch(() => (qmP = null));
+  return qmP;
+};
+const GRADE_CLASS: Record<string, string> = { 吉: 'is-ji', 半吉: '', 凶: 'is-xiong' };
+const GE: { k: 'tian' | 'ren' | 'di' | 'wai' | 'zong'; name: string; say: string }[] = [
+  { k: 'tian', name: '天格', say: '由姓算出，书中说是祖上传下来的，不必太看重' },
+  { k: 'ren', name: '人格', say: '姓的末字加名的首字，三本书都最看重' },
+  { k: 'di', name: '地格', say: '名字各字相加，三本书都很看重' },
+  { k: 'wai', name: '外格', say: '书中看得较轻' },
+  { k: 'zong', name: '总格', say: '全名笔画之和，三本书都很看重' },
+];
+const isHan = (s: string) => /^[㐀-鿿豈-﫿]+$/u.test(s);
+
+function QimingTool() {
+  const [form, setForm] = useState({ xing: '', ming: '', gender: '', date: '', time: '' });
+  const [ran, setRan] = useState<typeof form | null>(null);
+  const [fan, setFan] = useState<Record<number, string>>({});
+  const [data, setData] = useState<QmData | 'net' | null>(null);
+  const [py, setPy] = useState<{ num: string[]; mark: string[] }>({ num: [], mark: [] });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
+  const run = async () => {
+    const xing = form.xing.trim();
+    const ming = form.ming.trim();
+    if (!isHan(xing) || [...xing].length > 2) return setErr('姓请填一个或两个汉字（复姓填两个字，如「欧阳」）。');
+    if (!isHan(ming) || [...ming].length > 2) return setErr('名请填一个或两个汉字。三个字以上的名字这里暂时不算。');
+    setErr('');
+    setBusy(true);
+    try {
+      const d = await loadQm();
+      const { pinyin } = await import('pinyin-pro');
+      setPy({ num: pinyin(xing + ming, { toneType: 'num', type: 'array', surname: 'head' }) as string[], mark: pinyin(xing + ming, { type: 'array', surname: 'head' }) as string[] });
+      setData(d);
+      setFan({});
+      setRan({ ...form, xing, ming });
+    } catch {
+      setData('net');
+    } finally {
+      setBusy(false);
+    }
+  };
+  let res: ReactNode = null;
+  if (data === 'net') res = <p className="alm-state is-error">起名用的字表暂时取不到，稍后再试。</p>;
+  else if (data && ran) {
+    const chars = [...ran.xing, ...ran.ming];
+    const fu = [...ran.xing].length;
+    const ents = chars.map((c) => data.lib.get(c));
+    const missing = chars.filter((_, i) => !ents[i]);
+    const strokes = ents.map((e, i) => (e ? strokesOf(e, fan[i] ?? e.fan) : 0));
+    const w = missing.length ? null : wuge(strokes.slice(0, fu), strokes.slice(fu));
+    const yin = yinyunHints(ran.xing + ran.ming, py.num, fu, data.yy);
+    const yong = yongziHints(ran.xing, ran.ming, ran.gender, data.lib, data.yitizi, data.nannv);
+    const combos = missing.slice(0, fu).length ? [] : goodCombos(strokes.slice(0, fu), Math.min(2, [...ran.ming].length) as 1 | 2, data.t81);
+    let bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null = null;
+    if (ran.date) {
+      const p = split(ran.date, ran.time || '12:00');
+      try {
+        const ec = Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getEightChar();
+        const pillars = [ec.getYear(), ec.getMonth(), ec.getDay(), ...(ran.time ? [ec.getTime()] : [])];
+        bazi = { pillars, count: baziCount(pillars), withTime: !!ran.time };
+      } catch {
+        bazi = null;
+      }
+    }
+    const que = bazi ? WX5.filter((x) => bazi!.count[x] === 0) : [];
+    const mingWx = ents.slice(fu).map(shapeWx).filter(Boolean) as string[];
+    const geWx = w ? [w.ren, w.di, w.zong].map(wxOfNum) : [];
+    res = (
+      <>
+        <section className="pro-card">
+          <h3>每个字的笔画</h3>
+          <p className="dj-lead">起名书都按繁体字的笔画算，偏旁按本字计（如「氵」按「水」算 4 画、「艹」按「艸」算 6 画），一到十按数目字算。</p>
+          {missing.length > 0 && <p className="alm-state is-error">「{missing.join('、')}」不在常用的规范汉字里，算不了笔画。起名书都建议不用这样的字。</p>}
+          <table className="dj-zx qm-zi">
+            <thead>
+              <tr><th scope="col">字</th><th scope="col">繁体</th><th scope="col">笔画</th><th scope="col">读音</th><th scope="col">字形五行</th></tr>
+            </thead>
+            <tbody>
+              {chars.map((c, i) => {
+                const e = ents[i];
+                return (
+                  <tr key={i}>
+                    <th scope="row">{c}{i < fu ? <small>（姓）</small> : null}</th>
+                    <td>
+                      {e?.fan_all ? (
+                        <select value={fan[i] ?? e.fan} onChange={(ev) => setFan({ ...fan, [i]: ev.target.value })} aria-label={`「${c}」的繁体`}>
+                          {e.fan_all.map((x) => <option key={x.z} value={x.z}>{x.z}</option>)}
+                        </select>
+                      ) : (e?.fan ?? '—')}
+                    </td>
+                    <td>{e ? strokes[i] : '—'}</td>
+                    <td>{py.mark[i] ?? ''}</td>
+                    <td>{shapeWx(e) ?? <span className="qm-dim">书中未定</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {ents.some((e) => e?.fan_all) && <p className="dj-lead">有的简体字对应几个繁体字，笔画不同，请按名字里的意思选对繁体。</p>}
+          <p className="dj-lead">字形五行按《五行起名详解》的偏旁分法：木、草字头属木；火、日属火；土、山属土；金、刀属金；水、雨属水。其他偏旁书中没有给出，所以不写。</p>
+        </section>
+        {w ? (
+          <section className="pro-card">
+            <h3>五格</h3>
+            <p className="dj-lead">五格是把名字的笔画按固定方法加成五个数，再看每个数吉不吉、属什么五行（数的个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。吉凶按《五行起名详解》的 81 数表。</p>
+            <table className="dj-zx">
+              <tbody>
+                {GE.map((g) => {
+                  const n = w[g.k];
+                  const gr = gradeOf(n, data.t81);
+                  return (
+                    <tr key={g.k} className={GRADE_CLASS[gr]}>
+                      <th scope="row">{g.name}</th>
+                      <td><b>{n}</b>　{wxOfNum(n)}</td>
+                      <td><em>{gr}</em></td>
+                      <td>{g.say}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="dj-lead">
+              天格、人格、地格的五行是「{wxOfNum(w.tian)}、{wxOfNum(w.ren)}、{wxOfNum(w.di)}」（{relWord(wxOfNum(w.tian), wxOfNum(w.ren))}；{relWord(wxOfNum(w.ren), wxOfNum(w.di))}）。
+              有的书拿它判吉凶，《五行起名详解》《宝宝起名实用宝典》的作者都说不必按相生相克判凶，这里只列出来。
+            </p>
+          </section>
+        ) : (
+          !missing.length && <p className="alm-state">这个字数的名字暂时不算五格。</p>
+        )}
+        {bazi && (
+          <section className="pro-card">
+            <h3>按出生时间看五行</h3>
+            <p className="dj-lead">出生时间排出「{bazi.pillars.join(' ')}」{bazi.withTime ? '' : '（没填时刻，只看年、月、日）'}，数每个字的五行（不算藏在地支里的）：</p>
+            <p className="qm-wx">{WX5.map((x) => <span key={x} className={bazi!.count[x] === 0 ? 'is-que' : ''}>{x} {bazi!.count[x]}</span>)}</p>
+            {que.length ? (
+              <p className="dj-lead">
+                缺{que.join('、')}。起名书的做法是用名字补上所缺：可以用偏旁（字形），也可以让人格、地格、总格的数属这一行。
+                这个名字的字形五行是「{mingWx.join('、') || '书中未定'}」，人格、地格、总格是「{geWx.join('、') || '—'}」，
+                {que.every((x) => mingWx.includes(x) || geWx.includes(x)) ? '缺的都补上了。' : '还没把缺的都补上。'}
+              </p>
+            ) : (
+              <p className="dj-lead">五行都有，不缺。书中说这种情况只要数理吉利就好。</p>
+            )}
+            <p className="dj-lead">这是《五行起名详解》《宝宝起名实用宝典》《易经与起名》共同的做法。要不要再按旺衰细分，书中的界线说得不清，这里不做。</p>
+          </section>
+        )}
+        <section className="pro-card">
+          <h3>读音</h3>
+          {yin.length ? <ul className="dj-steps">{yin.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="dj-lead">读起来顺口，没有发现《起名指南》提到的毛病。</p>}
+          <p className="dj-lead">读音按普通话本调；多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。</p>
+        </section>
+        <section className="pro-card">
+          <h3>用字</h3>
+          {yong.length ? <ul className="dj-steps">{yong.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="dj-lead">没有发现书中提到的用字问题。</p>}
+        </section>
+        {combos.length > 0 && (
+          <section className="pro-card">
+            <h3>{ran.xing}姓的吉数笔画</h3>
+            <p className="dj-lead">想换名字时可以参考：名的每个字取下面的笔画，人格、地格、总格就都是吉数。只按笔画、不配字；找字时数繁体笔画。</p>
+            <ul className="qm-combos">
+              {combos.slice(0, 60).map((c) => <li key={c.join('-')}>{c.join(' ＋ ')}</li>)}
+            </ul>
+            {combos.length > 60 && <p className="dj-lead">共 {combos.length} 种，只列前 60 种。</p>}
+          </section>
+        )}
+        <Explain title="这是什么方法" fold>
+          <p>五格（天格、人格、地格、外格、总格）和 81 数是近代起名书的通行做法，书中考证源出日本，后来在台湾流行，不是古书里的方法。这里的算法取《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》三本书一致的部分；81 数的吉凶用《五行起名详解》的表。读音和用字的提醒出自《起名指南》（从语言、规范字角度讲起名）。</p>
+          <p>《姓名判断术批判》的作者认为凭笔画判断命运没有根据，名字好不好主要在意思、读音和字形。这里的结果只作参考。</p>
+        </Explain>
+      </>
+    );
+  }
+  return (
+    <div className="dj-tool">
+      <Form
+        title="名字"
+        onRun={run}
+        busy={busy}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify({ ...form, xing: form.xing.trim(), ming: form.ming.trim() })}
+        lead={
+          <>
+            <b>怎么用</b>
+            <ol>
+              <li>填姓和名（复姓填两个字，如「欧阳」）。</li>
+              <li>知道孩子的出生时间可以填上，会看五行缺什么；不知道就空着。</li>
+              <li>点「测算」：看笔画、五格、读音、用字，还有你家姓的吉数笔画。</li>
+            </ol>
+          </>
+        }
+        note="只在这台设备上计算，姓名和生日都不上传。"
+      >
+        <label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={2} /></label>
+        <label>名<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={2} /></label>
+        <label>性别（可空）
+          <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
+            <option value="">不填</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+        </label>
+        <label>出生日期（可空）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /></label>
+        <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+      </Form>
+      {err && <p className="alm-state is-error">{err}</p>}
+      {res}
+    </div>
+  );
+}
+
 export default function Tools({ id }: { id: string }) {
+  if (id === 'qiming') return <QimingTool />;
   if (id === 'zuoxiang') return <ZuoxiangTool />;
   if (id === 'jiemeng') return <DreamTool />;
   if (id === 'riqi') return <DayTool />;

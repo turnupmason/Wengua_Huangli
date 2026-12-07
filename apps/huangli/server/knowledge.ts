@@ -83,7 +83,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
   const fields = FIELDS.map((f) => ({ id: f.id, books: books.filter((b) => b.field === f.id) })).filter((f) => f.books.length);
   const docs = new Set<string>();
   for (const b of books) for (const d of b.docs) docs.add(d.path);
-  const data = new Set(all.filter((f) => /^sources\/data\/B\d{3}[^/]*\.(json|jsonl|tsv|txt)$/.test(f.path)).map((f) => f.path));
+  const data = new Set(all.filter((f) => /^sources\/data\/(B\d{3}[^/]*|qiming-[^/]*)\.(json|jsonl|tsv|txt)$/.test(f.path)).map((f) => f.path));
   return { index: { fields, docCount: docs.size }, docs, data, titles };
 }
 

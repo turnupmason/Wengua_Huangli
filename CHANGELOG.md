@@ -1,5 +1,13 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-07 · 推算新增「起名」（分支 claude/qiming；口径 D-0015）
+- 路由 `#/tuisuan/qiming`，会员工具（与其他推算同一把关）；纯前端计算，姓名、生日不上传。
+- 输入姓（单姓或复姓）、名（一或两字）、性别与出生时间（都可空）；输出：每字繁体（一简多繁可选）、康熙笔画、读音、字形五行（《五行起名详解》偏旁十组）；五格与各格五行、81 数等级（《五行起名详解》）；三才五行只列不判；填了出生时间则数八字五行、看缺什么、名字补没补上；读音提示与用字提示（《起名指南》）；本姓的吉数笔画组合。每段写明出自哪本书，不出总分。
+- 计算在 `src/domain/qiming.ts`（测试 `tests/qiming.test.ts`：书中例名按书中笔画重算与合编回验一致、81 数、吉数组合、字库、《起名指南》读音用字例、八字五行例）；页面在 `src/ui/dianji/Tools.tsx`。
+- 数据：`qiming-zi.json`（加部首号字段）、`qiming-wuge.json`、`B096-yinyun.json`、`B096-nannv.json`、`B096-yitizi.json`；`server/knowledge.ts` 的数据白名单放行 `sources/data/qiming-*`。
+- 合入 claude/mobile-ui（用到「怎么用」与白话表样式）。
+- 验证：npx tsc --noEmit；npx vitest run 616 passed／1 skipped；npm run build:site 通过（数据 281 个，含 qiming-*）；浏览器 375 宽实测张浩然（含出生时间）、欧阳发（复姓＋一简多繁）两例，无横向滚动。
+
 ## 2026-12-07 · 第八批起名用书整理（B092–B096，只整理书，App 未改）
 - 起名字库（创始人「同意，建字库」）：docs/sources/data/qiming-zi.json，《通用规范汉字表》8 105 字×首选繁体／一简多繁全部繁体×康熙笔画（偏旁按部首本字还原）×带声调读音；来源 Unicode Unihan 18.0（Unicode License v3）＋opencc-js（开发依赖）＋pinyin-pro（App 依赖）；与三书已录 1 672 字比对一致 1 580（94.5%），其余 92 字分类见 docs/knowledge/qiming/起名-字库说明.md。
 - 创始人决定记入 docs/decisions/0015-qiming.md（八字选填、81 数用 B092、五格三书合编、字库选定）；五格合编 docs/knowledge/qiming/起名-五格合编.md＋data/qiming-wuge.json（174 例名回验 165 合，9 例为书误或口径分歧，均已列明）。

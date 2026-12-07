@@ -1,0 +1,191 @@
+/**
+ * 起名（推算 › 起名；创始人 2026-12-07 定口径，docs/decisions/0015-qiming.md）。纯前端计算，姓名、生辰不上传。
+ * - 笔画：起名字库（docs/sources/data/qiming-zi.json）的康熙笔画，偏旁按部首本字还原、一至十按数值。
+ * - 五格：《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》三书合编（docs/knowledge/qiming/起名-五格合编.md）。
+ * - 81 数等级：只用《五行起名详解》（D4）。三才只列五行，不判吉凶（两书作者都不按生克判凶）。
+ * - 读音、用字：《起名指南》第十二章等（docs/sources/scripts/B096-起名指南/yinyun_check.py 的同一套规则）。
+ * - 八字（选填，D1）：只数八个字的五行（不计藏干），列出缺的五行，看名字补没补上。
+ */
+export interface ZiEntry {
+  z: string;
+  fan: string;
+  fan_all?: { z: string; kx: number }[];
+  kx: number;
+  bu: number | null;
+  py: string[];
+}
+export interface ZiLib {
+  get(ch: string): ZiEntry | undefined;
+  /** 用户直接输入的是繁体字（字库里作为某个简体的繁体出现）。 */
+  isFan(ch: string): boolean;
+}
+export function ziLib(json: { chars: ZiEntry[] }): ZiLib {
+  const by = new Map(json.chars.map((e) => [e.z, e]));
+  const fan = new Map<string, ZiEntry>();
+  for (const e of json.chars) for (const t of e.fan_all?.map((x) => x.z) ?? [e.fan]) if (!by.has(t) && !fan.has(t)) fan.set(t, e);
+  return { get: (ch) => by.get(ch) ?? fan.get(ch), isFan: (ch) => !by.has(ch) && fan.has(ch) };
+}
+/** 选定的繁体字形的康熙笔画（一简多繁时用户可以换）。 */
+export const strokesOf = (e: ZiEntry, fan = e.fan) => e.fan_all?.find((x) => x.z === fan)?.kx ?? e.kx;
+
+// ---------------------------------------------------------------- 五格
+
+export interface Wuge { tian: number; ren: number; di: number; wai: number; zong: number }
+/** 三书合编的公式（单姓／复姓 × 单名／双名）；其他字数（三字名等）不算，返回 null（待创始人定 D7）。 */
+export function wuge(xing: number[], ming: number[]): Wuge | null {
+  const zong = [...xing, ...ming].reduce((a, b) => a + b, 0);
+  const [s1, s2] = xing;
+  const [g1, g2] = ming;
+  if (xing.length === 1 && ming.length === 1) return { tian: s1 + 1, ren: s1 + g1, di: g1 + 1, wai: 2, zong };
+  if (xing.length === 1 && ming.length === 2) return { tian: s1 + 1, ren: s1 + g1, di: g1 + g2, wai: g2 + 1, zong };
+  if (xing.length === 2 && ming.length === 1) return { tian: s1 + s2, ren: s2 + g1, di: g1 + 1, wai: s1 + 1, zong };
+  if (xing.length === 2 && ming.length === 2) return { tian: s1 + s2, ren: s2 + g1, di: g1 + g2, wai: s1 + g2, zong };
+  return null;
+}
+/** 超过 81 取 ((n−1) mod 80)+1（《五行起名详解》除 80 取余，余 0 按 80）。 */
+export const norm81 = (n: number) => (n <= 81 ? n : ((n - 1) % 80) + 1);
+const WX_BY_DIGIT = ['水', '木', '木', '火', '火', '土', '土', '金', '金', '水'] as const;
+/** 格数个位定五行：1、2 木；3、4 火；5、6 土；7、8 金；9、0 水。 */
+export const wxOfNum = (n: number) => WX_BY_DIGIT[n % 10];
+
+export type Grade = '吉' | '半吉' | '凶';
+export type Shu81 = Map<number, Grade>;
+export function shu81(json: { shu81: { 表: { 数: number; B092等级: Grade }[] } }): Shu81 {
+  return new Map(json.shu81.表.map((r) => [r.数, r.B092等级]));
+}
+export const gradeOf = (n: number, t: Shu81) => t.get(norm81(n))!;
+
+const SHENG: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+/** a 对 b 的关系，只作说明（三才不判吉凶）。 */
+export function relWord(a: string, b: string): string {
+  if (a === b) return '相同';
+  if (SHENG[a] === b) return `${a}生${b}`;
+  if (SHENG[b] === a) return `${b}生${a}`;
+  if (KE[a] === b) return `${a}克${b}`;
+  return `${b}克${a}`;
+}
+
+/** 某个姓的吉数笔画组合：名的每个字 1–30 画，人格、地格、总格都是《五行起名详解》的吉数。 */
+export function goodCombos(xing: number[], len: 1 | 2, t: Shu81): number[][] {
+  const out: number[][] = [];
+  const ok = (w: Wuge) => [w.ren, w.di, w.zong].every((n) => gradeOf(n, t) === '吉');
+  for (let a = 1; a <= 30; a++) {
+    if (len === 1) {
+      const w = wuge(xing, [a]);
+      if (w && ok(w)) out.push([a]);
+      continue;
+    }
+    for (let b = 1; b <= 30; b++) {
+      const w = wuge(xing, [a, b]);
+      if (w && ok(w)) out.push([a, b]);
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- 字形五行（《五行起名详解》偏旁十组，按部首）
+
+/** 康熙部首号 → 五行：木、艸 → 木；火、日 → 火；土、山 → 土；金、刀 → 金；水、雨 → 水。 */
+const RAD_WX: Record<number, string> = { 75: '木', 140: '木', 86: '火', 72: '火', 32: '土', 46: '土', 167: '金', 18: '金', 85: '水', 173: '水' };
+export const shapeWx = (e: ZiEntry | undefined) => (e?.bu ? RAD_WX[e.bu] ?? null : null);
+
+// ---------------------------------------------------------------- 八字五行（选填）
+
+const GAN_WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
+const ZHI_WX: Record<string, string> = { 寅: '木', 卯: '木', 巳: '火', 午: '火', 辰: '土', 戌: '土', 丑: '土', 未: '土', 申: '金', 酉: '金', 亥: '水', 子: '水' };
+export const WX5 = ['金', '木', '水', '火', '土'] as const;
+/** 四柱（或缺时柱的三柱）各字的本五行个数，不计藏干（《五行起名详解》《宝宝起名实用宝典》《易经与起名》都这样数）。 */
+export function baziCount(pillars: string[]): Record<string, number> {
+  const c: Record<string, number> = { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 };
+  for (const p of pillars) {
+    c[GAN_WX[p[0]]]++;
+    c[ZHI_WX[p[1]]]++;
+  }
+  return c;
+}
+
+// ---------------------------------------------------------------- 读音（《起名指南》第十二章；只出提示，不打分）
+
+export interface YinyunData {
+  initial_groups: Record<string, string[]>;
+  loud_finals: { rank: number; finals: Record<string, string> }[];
+  homophone_bad: Record<string, string>;
+}
+export interface NannvData { male_frequency: { top50_double: string[]; top50_single: string[] }; chars: { 字: string; 倾向: string }[] }
+
+const INITIALS = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's'];
+const GNAME: Record<string, string> = { zero: '零声母', 'zhchsh-zcs': 'zh ch sh 或 z c s' };
+const YW: Record<string, string> = { yi: 'i', ya: 'ia', ye: 'ie', yao: 'iao', you: 'iou', yan: 'ian', yin: 'in', yang: 'iang', ying: 'ing', yong: 'iong', yu: 'ü', yue: 'üe', yuan: 'üan', yun: 'ün', wu: 'u', wa: 'ua', wo: 'uo', wai: 'uai', wei: 'uei', wan: 'uan', wen: 'uen', wang: 'uang', weng: 'ueng' };
+const COMMON_SURNAMES = new Set('王李张刘陈杨周黄赵');
+
+/** 'zhang1' → [声母, 韵母, 声调]。 */
+export function parsePinyin(syl: string): [string, string, number] {
+  const m = /^([a-zü]+?)([1-5])$/.exec(syl.toLowerCase().replace(/v/g, 'ü'));
+  if (!m) return ['', syl, 5];
+  const s = m[1];
+  const tone = Number(m[2]);
+  if (s in YW || /^[yw]/.test(s)) return ['', YW[s] ?? s, tone];
+  const ini = INITIALS.find((i) => s.startsWith(i)) ?? '';
+  let fin = s.slice(ini.length);
+  if ('jqx'.includes(ini) && ini && fin.startsWith('u')) fin = 'ü' + fin.slice(1);
+  fin = ({ ui: 'uei', un: 'uen', iu: 'iou' } as Record<string, string>)[fin] ?? fin;
+  return [ini, fin, tone];
+}
+const rhymeCore = (f: string) => (f.length > 1 && 'iuü'.includes(f[0]) ? f.slice(1) : f);
+
+/** 读音提示（fu＝姓的字数）。 */
+export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: YinyunData): string[] {
+  const P = syls.map(parsePinyin);
+  const tones = P.map((p) => p[2]);
+  const out: string[] = [];
+  const group: Record<string, string> = {};
+  for (const [g, lst] of Object.entries(yy.initial_groups)) for (const i of lst) group[i] = g;
+  const rank: Record<string, number> = {};
+  for (const g of yy.loud_finals) for (const f of Object.keys(g.finals)) rank[f] = g.rank;
+  if (new Set(tones).size === 1) {
+    const sameRhyme = new Set(P.map((p) => rhymeCore(p[1]))).size === 1;
+    out.push(`全名几个字声调相同，读起来平板、费力${sameRhyme ? '；韵母又相近，更拗口' : ''}`);
+  } else if (tones.slice(fu - 1).some((t, i, a) => i > 0 && t === a[i - 1])) {
+    out.push('有相邻两个字声调相同，还可以；最好三个字声调都不同，或第一、三字同调');
+  }
+  if (fu === 2 && P.length > 2 && tones[0] === tones[1] && tones[2] === tones[1]) out.push('复姓两字同调时，名的第一个字最好不要再同调');
+  for (let a = fu - 1; a < P.length - 1; a++) {
+    const g = group[P[a][0]];
+    if (g && g === group[P[a + 1][0]]) out.push(`「${[...hanzi][a]}${[...hanzi][a + 1]}」声母都是 ${GNAME[g] ?? g}，连着读费力${P[a][1] === P[a + 1][1] ? '，韵母也相同，像绕口令' : ''}`);
+  }
+  const inis = new Set(P.map((p) => p[0]));
+  if (inis.has('n') && inis.has('l')) out.push('同时有 n 和 l 声母，有些地方的人分不清，不如只用其一');
+  if (['zh', 'ch', 'sh'].some((x) => inis.has(x)) && ['z', 'c', 's'].some((x) => inis.has(x))) out.push('翘舌音（zh ch sh）和平舌音（z c s）混在一起，不如只用一组');
+  const [, fin, t] = P[P.length - 1];
+  if ((rank[fin] ?? 1) <= 1) out.push('最后一个字的韵母不够响亮，叫起来不够亮');
+  if (t === 3) out.push('最后一个字是第三声（拐弯的调），响亮程度稍差');
+  if (yy.homophone_bad[hanzi]) out.push(`读音容易让人联想到「${yy.homophone_bad[hanzi]}」`);
+  return out;
+}
+
+/** 用字提示。lib 找不到的字算表外字。 */
+export function yongziHints(xing: string, ming: string, gender: string, lib: ZiLib, yitizi: Set<string>, nannv: NannvData): string[] {
+  const out: string[] = [];
+  const all = [...xing, ...ming];
+  for (const ch of all) {
+    const e = lib.get(ch);
+    if (!e) out.push(`「${ch}」不在《通用规范汉字表》里，属生僻字或不规范的字，书中都说不宜用`);
+    else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，登记户口要用规范简化字「${e.z}」`);
+    if (yitizi.has(ch) && !xing.includes(ch)) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
+  }
+  const given = [...ming];
+  if (given.length === 1) out.push('单名重名的人多，书中建议多用双名');
+  if (given.length === 2 && given[0] === given[1]) out.push('叠字名（如「莉莉」）实际等于单名，重名的人多，更适合作小名');
+  if (given.length > 1 && given[0] === '小') out.push('「小」字开头适合作小名，不宜作大名');
+  if (COMMON_SURNAMES.has(xing) && (nannv.male_frequency.top50_double.includes(ming) || nannv.male_frequency.top50_single.includes(ming))) out.push(`常见姓配上很常用的名字「${ming}」，重名的人会很多`);
+  const bus = all.map((c) => lib.get(c)?.bu).filter(Boolean);
+  if (all.length > 2 && bus.length === all.length && new Set(bus).size === 1) out.push('全名几个字偏旁相同，显得单调，书中说不宜');
+  else if (given.length === 2 && lib.get(given[0])?.bu && lib.get(given[0])?.bu === lib.get(given[1])?.bu) out.push('名的两个字偏旁相同，显得单调');
+  if (gender === '男' || gender === '女') {
+    const other = gender === '男' ? '女' : '男';
+    const hit = [...new Set(nannv.chars.filter((e) => e.倾向 === other && given.includes(e.字)).map((e) => e.字))];
+    if (hit.length) out.push(`${hit.join('、')}多用在${other}孩名字里（仅供参考，不必太拘泥）`);
+  }
+  return out;
+}
