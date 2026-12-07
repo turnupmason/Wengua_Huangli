@@ -4,7 +4,6 @@
 - 已定（D-0009，2026-12-07）：黄历会员 =「梅花易数会员」或「RevenueCat 权益 `huangli_member` 有效」；只买黄历的人不得到梅花易数权益。
 - 过渡口径：黄历会员功能 = 原问卦会员（与原 App 黄历同一判断）。故障时：会员查询失败 → 服务器 500，客户端显示「查询失败、重试」，免费内容照常。
 - 价格已定（D-0007）：只有包月 $14.99、包年 $69.99，各送 3 天；独立 Bundle ID 下恢复购买、跨 App 权益互通须在真机与真账号验证后才能对外承诺。
-- 2026-12-06 创始人：「问卦」是品牌，问卦•黄历与问卦 · 梅花易数用同一个账号、同一份会员。过渡口径就此成为正式口径：黄历会员 = 问卦会员，两边通用。
-- 客户端登录已接入（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`），迁自问卦网页的登录与开通；会话存 `wengua.auth.v1`，与问卦网页同名。
-- `/api/entitlement` 另回 `plan`（yearly／monthly／permanent／trial）与 `until`，供账号页显示到期日；这个接口每次都重查，不用缓存。
-- 网页开通走问卦同一个 RevenueCat 项目（Stripe），买完调用问卦的 edge function `claim-purchases` 把记录写进 `memberships`（与问卦网页相同的做法）；删除账号调用 `delete-account`（会一并删除问卦里的记录，界面上明说）。除这两个之外仍只读。
+- 客户端登录已接入（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`），迁自梅花易数网页的登录；同一个问卦账号，会话存 `wengua.auth.v1`，与梅花易数网页同名。
+- `/api/entitlement` 另回 `source`（wengua／huangli）、`plan`（yearly／monthly／permanent／trial）与 `until`，供账号页显示；这个接口每次都重查，不用缓存。
+- 黄历网页开通（D-0009）：RevenueCat 的黄历 Offering（默认 `huangli`），权益 `huangli_member`；服务器用 `REVENUECAT_SECRET_KEY` 读 RevenueCat `GET /v1/subscribers/{用户 id}`。不调用 `claim-purchases`（它只管 `member`）。删除账号调用梅花易数的 `delete-account`（会一并删除梅花易数里的记录，界面上明说）。

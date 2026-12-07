@@ -1,12 +1,16 @@
 /**
- * 网页付款（迁自 Wengua_Meihua apps/mobile/src/services/webStore.ts 与 domain/membership.ts 的购买部分）：
- * Stripe，经 RevenueCat Web Billing。与问卦 · 梅花易数同一个 RevenueCat 项目、同一组商品与权益 'member'
- * （创始人 2026-12-06：同一个账号、同一份会员），所以在哪边开通，两边都是会员。
- * 买完调用问卦的 edge function claim-purchases，把 RevenueCat 的记录写进 memberships，服务器（server/almanac.ts）随即认出会员。
- * 只卖包月、包年（D-0007）；问卦的单次解锁不在黄历出售。
+ * 网页付款（参照 Wengua_Meihua apps/mobile/src/services/webStore.ts 与 domain/membership.ts 的购买部分）：
+ * Stripe，经 RevenueCat Web Billing。与梅花易数同一个 RevenueCat 项目、同一个顾客（App User ID = Supabase 用户 id），
+ * 但黄历只卖自己的 huangli.member.monthly／yearly，权益 huangli_member，放在黄历自己的 Offering（D-0009）：
+ * 只买黄历的人在梅花易数里仍是免费。买完服务器（server/almanac.ts）用 RevenueCat REST 读 huangli_member。
+ * 不调用梅花易数的 claim-purchases（它只管权益 member）。只卖包月、包年（D-0007）。
  */
 import type { Package, Purchases } from '@revenuecat/purchases-js';
 import { CLOUD, accountsReady, supabase, webStoreReady } from './cloud';
+
+/** 黄历的 RevenueCat 权益与 Offering（D-0009）；Offering 名可用 VITE_REVENUECAT_OFFERING 换。 */
+export const HUANGLI_ENTITLEMENT = 'huangli_member';
+export const HUANGLI_OFFERING = ((import.meta.env ?? {}) as Record<string, string | undefined>).VITE_REVENUECAT_OFFERING || 'huangli';
 import type { HuangliProductId } from '../domain/products';
 
 export interface PurchaseResult {
@@ -22,7 +26,7 @@ export interface PurchaseProvider {
   /** 开发测试：不扣款，也不改服务器上的会员。 */
   isTest: boolean;
   buy(product: HuangliProductId): Promise<PurchaseResult>;
-  /** 从 RevenueCat 重新同步到账号；返回是否找到有效会员。 */
+  /** 从 RevenueCat 重新读这个账号的黄历会员；返回是否有效。 */
   restore(): Promise<boolean>;
   /** 付款页自己的本地价格。 */
   prices?(): Promise<Partial<Record<HuangliProductId, string>>>;
@@ -32,10 +36,10 @@ export interface PurchaseProvider {
   manage?(): Promise<void>;
 }
 
-/** Offering 里的套餐 → 商品（套餐里 App Store 与 Stripe 的商品并列，Stripe 的 ID 是 price_…，所以按套餐认）。 */
+/** 黄历 Offering 里的套餐 → 商品（套餐里 App Store 与 Stripe 的商品并列，Stripe 的 ID 是 price_…，所以按套餐认）。 */
 export const PACKAGE_PRODUCT: Record<string, HuangliProductId> = {
-  $rc_monthly: 'wengua.member.monthly',
-  $rc_annual: 'wengua.member.yearly',
+  $rc_monthly: 'huangli.member.monthly',
+  $rc_annual: 'huangli.member.yearly',
 };
 
 /** ISO 8601 时长（P3D、P1W、P1M）折成天；读不出是 0。 */
@@ -74,17 +78,15 @@ async function ready(): Promise<{ purchases: Purchases; email: string | null }> 
   return { purchases: rc, email: u.email ?? null };
 }
 
+/** 只看黄历的 Offering：梅花易数的 Offering（current）里是梅花易数会员，绝不能在这里卖出去。 */
 async function packages(purchases: Purchases): Promise<Map<string, Package>> {
   const offerings = await purchases.getOfferings();
-  const current = offerings.current ? [offerings.current] : [];
-  return byProduct([...current, ...Object.values(offerings.all)].flatMap((o) => o.availablePackages));
+  const own = offerings.all[HUANGLI_OFFERING];
+  return byProduct((own?.availablePackages ?? []).filter((p) => PACKAGE_PRODUCT[p.identifier] || /^huangli\./.test(productOf(p)?.identifier ?? '')));
 }
 
-/** RevenueCat 的记录写进 memberships（问卦的 claim-purchases），返回是否有效会员。 */
-async function claim(): Promise<boolean> {
-  const { data, error } = await (await supabase()).functions.invoke('claim-purchases', { body: {} });
-  if (error) throw error;
-  return !!data?.plan && data.plan !== 'free';
+async function active(purchases: Purchases): Promise<boolean> {
+  return !!(await purchases.getCustomerInfo()).entitlements.active[HUANGLI_ENTITLEMENT];
 }
 
 const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
@@ -98,7 +100,6 @@ const webStore: PurchaseProvider = {
       const pkg = (await packages(purchases)).get(product);
       if (!pkg) return { ok: false, error: 'product-not-found' };
       await purchases.purchase({ rcPackage: pkg, ...(email ? { customerEmail: email } : {}), selectedLocale: checkoutLocale() });
-      await claim().catch(() => false);
       changed();
       return { ok: true };
     } catch (e) {
@@ -108,10 +109,10 @@ const webStore: PurchaseProvider = {
     }
   },
   async restore() {
-    await ready();
-    const active = await claim();
+    const { purchases } = await ready();
+    const on = await active(purchases);
     changed();
-    return active;
+    return on;
   },
   async prices() {
     try {

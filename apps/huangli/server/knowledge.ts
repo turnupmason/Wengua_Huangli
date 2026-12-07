@@ -8,7 +8,7 @@
  * 免费与会员的分界见 src/domain/dianji.ts 的 DIANJI_ACCESS。路径只认书目里列出的文件（防越级读取）。
  */
 import type { Answer } from './almanac';
-import { isMember } from './almanac';
+import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
 import { FIELDS, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiHit, type DianjiIndex } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle } from '../src/domain/dianjiClean';
@@ -137,23 +137,17 @@ export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, s
   }
   return out;
 }
-const memberCache = new Map<string, { at: number; member: boolean }>();
-/** 会员资格：与 /api/almanac 同一口径（Supabase memberships、内部会员、三天体验）。 */
-async function memberOf(authorization: string | null, env: { supabaseUrl: string; supabaseAnonKey: string; fetcher?: typeof fetch }): Promise<boolean> {
+/** 会员资格：与 /api/almanac 同一口径与缓存（梅花易数会员或 huangli_member，server/almanac.ts）。 */
+async function memberOfToken(authorization: string | null, env: AccountEnv): Promise<boolean> {
   if (!env.supabaseUrl || !env.supabaseAnonKey) return false;
   const user = await verifiedUser(authorization, env.supabaseUrl, env.fetcher);
   if (!user) return false;
-  const hit = memberCache.get(user.sub);
-  if (hit && Date.now() - hit.at < (hit.member ? 300_000 : 20_000)) return hit.member;
-  const member = await isMember(env.supabaseUrl, env.supabaseAnonKey, authorization!, env.fetcher);
-  memberCache.set(user.sub, { at: Date.now(), member });
-  if (memberCache.size > 5000) memberCache.delete(memberCache.keys().next().value!);
-  return member;
+  return (await memberOf(user.sub, env, authorization!)).member;
 }
 
 export async function handleKnowledgeRequest(
   req: { method: string; path: string; params: URLSearchParams; authorization: string | null },
-  env: { files: KnowledgeFiles; supabaseUrl: string; supabaseAnonKey: string; fetcher?: typeof fetch; member?: (authorization: string | null) => Promise<boolean> },
+  env: AccountEnv & { files: KnowledgeFiles; member?: (authorization: string | null) => Promise<boolean> },
 ): Promise<Answer> {
   try {
     if (req.method !== 'GET') return { status: 405, body: { error: 'method' } };
@@ -164,7 +158,7 @@ export async function handleKnowledgeRequest(
     const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
     if (!dianjiAllowed(need[what], false)) {
-      const member = env.member ? await env.member(req.authorization) : await memberOf(req.authorization, env);
+      const member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
       if (!member) return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
     }
     if (what === 'index') return { status: 200, body: b.index };

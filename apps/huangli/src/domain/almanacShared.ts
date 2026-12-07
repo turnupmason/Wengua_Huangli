@@ -363,7 +363,9 @@ export interface AlmanacDuizhao {
 export interface EntitlementAnswer {
   status: 'member' | 'free';
   signedIn: boolean;
-  /** 会员来源：yearly／monthly 订阅、permanent 内部会员、trial 新账号三天（开发开关下没有）。 */
+  /** 会员从哪来：wengua 梅花易数会员，huangli 黄历会员（权益 huangli_member，D-0009）。 */
+  source?: 'wengua' | 'huangli' | null;
+  /** yearly／monthly 订阅、permanent 永久、trial 新账号三天（开发开关下没有）。 */
   plan?: 'yearly' | 'monthly' | 'permanent' | 'trial' | null;
   /** 会员到期（ISO；永久会员为 null）。 */
   until?: string | null;

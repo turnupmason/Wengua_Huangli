@@ -40,6 +40,8 @@ const docsFiles = {
  */
 function almanacApi(mode: string): Plugin {
   const env = loadEnv(mode, here, 'VITE_');
+  // 服务端密钥只在开发服务器里用（.env 的 REVENUECAT_SECRET_KEY），不进构建产物。
+  const revenueCatKey = loadEnv(mode, here, 'REVENUECAT_').REVENUECAT_SECRET_KEY || undefined;
   return {
     name: 'huangli-almanac-api',
     configureServer(server: ViteDevServer) {
@@ -59,7 +61,7 @@ function almanacApi(mode: string): Plugin {
           : undefined;
         const answer = await handleAlmanacRequest(
           { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null, json: async () => JSON.parse(Buffer.concat(chunks).toString('utf8')) },
-          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', ...(member ? { member } : {}) },
+          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, ...(member ? { member } : {}) },
         );
         res.statusCode = answer.status;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -75,7 +77,7 @@ function almanacApi(mode: string): Plugin {
           const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
           const answer = await handleKnowledgeRequest(
             { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null },
-            { files: docsFiles, supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', ...(dev ? { member: async () => dev === 'member' } : {}) },
+            { files: docsFiles, supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, ...(dev ? { member: async () => dev === 'member' } : {}) },
           );
           res.statusCode = answer.status;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');

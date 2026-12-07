@@ -2,7 +2,7 @@
  * 账号与会员（迁自 Wengua_Meihua 的登录页与 MembershipSheet.tsx，只留黄历用得到的部分）。
  * 未登录：Apple、Google、邮箱验证码（内部号可用密码）、手机号（Supabase 开了才显示）。
  * 已登录：头像与称呼、会员状态与到期、开通（包年、包月）、恢复购买、管理订阅、退出登录、删除账号。
- * 问卦•黄历与问卦 · 梅花易数同一个账号、同一份会员（创始人 2026-12-06）。
+ * 问卦•黄历与问卦 · 梅花易数同一个问卦账号；会员分开（D-0009）：黄历会员只开黄历，梅花易数会员也能用黄历。
  *
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
@@ -41,7 +41,7 @@ const PERKS = [
   '典籍全文、检索与数据表',
 ];
 const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课的定稿与打印。';
-const SHARED = '问卦•黄历与问卦 · 梅花易数用同一个问卦账号；在任一处开通的会员，两边通用。';
+const SHARED = '问卦•黄历与问卦 · 梅花易数用同一个问卦账号。梅花易数会员可直接使用黄历的会员功能；黄历会员只含黄历。';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -345,11 +345,9 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         ? '会员状态未取到'
         : !member
           ? '免费版'
-          : plan === 'permanent'
-            ? '永久会员'
-            : plan === 'trial'
+          : plan === 'trial'
               ? `新账号体验${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`
-              : `${plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
+              : `${detail?.source === 'wengua' ? '梅花易数' : '黄历'}${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
 
   return (
     <div className="acct-me">
@@ -372,14 +370,15 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </p>
         )}
         {member && plan === 'trial' && <p className="acct-muted">体验结束后，开通包年或包月即可继续使用。</p>}
-        {member && <p className="acct-muted">{SHARED}</p>}
+        {member && detail?.source === 'wengua' && plan !== 'trial' && <p className="acct-muted">梅花易数会员可直接使用黄历的全部会员功能，订阅请在梅花易数里管理。</p>}
+        {member && detail?.source === 'huangli' && <p className="acct-muted">黄历会员只含黄历；梅花易数的断语全文需另开梅花易数会员。</p>}
       </div>
 
       {(state === 'free' || (member && plan === 'trial')) && (
         <>
-          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}<li>同一份会员在问卦 · 梅花易数里同样可用</li></ul>
+          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
           <div className="acct-plans">
-            {(['wengua.member.yearly', 'wengua.member.monthly'] as const).map((id) => {
+            {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
               return (
                 <button key={id} type="button" className={`acct-plan${id.endsWith('yearly') ? ' is-best' : ''}`} disabled={busy || !store.available} onClick={() => buy(id)}>
@@ -393,7 +392,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             })}
           </div>
           {!store.available && <p className="acct-note">网页付款尚未接入。已是问卦 · 梅花易数会员的，用同一个账号登录即可直接使用；也可以在 iPhone 上的问卦 App 里开通。</p>}
-          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `前 3 天内随时取消不扣款，之后按 ${price('wengua.member.yearly')} 或 ${price('wengua.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
+          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `前 3 天内随时取消不扣款，之后按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
           <p className="acct-muted">{FREE_NOTE}</p>
         </>
       )}
@@ -402,7 +401,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
-        {member && (plan === 'yearly' || plan === 'monthly') && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void store.manage?.()}>管理订阅</button>}
+        {member && detail?.source === 'huangli' && plan !== 'permanent' && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void store.manage?.()}>管理订阅</button>}
         <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
       </div>
 
