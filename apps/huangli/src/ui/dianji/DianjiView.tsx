@@ -97,17 +97,23 @@ function Home({ ctx }: { ctx: Ctx }) {
         </p>
         <SearchBox />
       </header>
-      <section className="dj-tools" aria-label="工具">
-        {TOOLS.map((t) => (
-          <a key={t.id} href={`#/dianji/tool/${t.id}`}>
-            <b>{t.label}</b>
-            <small>{t.text}</small>
-          </a>
-        ))}
-        <a href="#/pro">
-          <b>坐山资料</b>
-          <small>在「出日课 › 造葬日课」里选坐山，对照《永吉通书》《剋择讲义》坐山表</small>
-        </a>
+      <section className="dj-field dj-toolbox">
+        <h2>
+          工具
+          <small>照古书的方法起课、合婚、解梦、看日子</small>
+        </h2>
+        <div className="dj-tools">
+          {TOOLS.map((t) => (
+            <a key={t.id} href={`#/dianji/tool/${t.id}`}>
+              <b>{t.label}</b>
+              <small>{t.text}</small>
+            </a>
+          ))}
+        </div>
+        {/* 坐山资料不在这里用，在出日课里：只留一行指路，不占工具格。 */}
+        <p className="dj-aside">
+          坐山资料在「出日课 › 造葬日课」里，选坐山后对照《永吉通书》《剋择讲义》坐山表。<a href="#/pro">去出日课</a>
+        </p>
       </section>
       {!idx && <p className="alm-state">正在取书目…</p>}
       {idx?.fields.map((f) => {
