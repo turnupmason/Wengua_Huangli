@@ -30,6 +30,9 @@ html.is-big .app-main { zoom: 1.18; }
 .app-tabs a[aria-current='page'] { background: var(--mo); color: var(--xuan); font-weight: 600; }
 .app-big { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: 14px var(--sn); cursor: pointer; }
 .app-big[aria-pressed='true'] { border-color: var(--mo); color: var(--mo); font-weight: 600; }
+.app-site { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 4px; color: var(--mo-3); text-decoration: none; font: 14px var(--sn); white-space: nowrap; }
+.app-site::before { content: ''; width: 1px; height: 18px; background: var(--rule-2); }
+.app-site:hover { color: var(--mo); }
 @media (max-width: 560px) {
   .app-brand span { font-size: 16px; }
   .app-tabs a { padding: 0 9px; font-size: 14px; }
