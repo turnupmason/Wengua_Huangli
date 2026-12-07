@@ -20,7 +20,7 @@
 | 网站首页黄历弹层 | `AlmanacSheet.tsx` 的 `AlmanacSheet`、`WebWelcome.tsx` | 官网仍在原仓库；新介绍页 `site/huangli/` | — | 原首页弹层不变 | 见 docs/site/INTEGRATION.md | 不迁移（官网归原仓库） |
 | 跨月详情错位（缺陷） | `AlmanacSheet.tsx` `goMonth` 只改月不改选中日 | `src/domain/selection.ts` + `PickView` | — | — | `tests/selection.test.ts`、e2e 跨年 2026-12→2027-01 | **已修复并验证**（新 App）；原 App 未改 |
 | 权益加载时序（缺陷） | `TempleView.tsx:574` 同步读 `membership.isMember()` | `src/services/entitlement.ts`（四态） | /api/entitlement | — | `tests/entitlement.test.tsx`；e2e 慢网 800ms 下先选事项不弹锁 | **新 App 已修复并验证**；原 App 根因为代码推断，**未用真账号复现** |
-| 登录界面（Apple、Google、邮箱、游客） | `apps/mobile/src/services/accounts.ts`、`appAuth.ts`、`cloud.ts` | 未迁；`api.ts` 留 `setTokenProvider` 接口 | Supabase、Capacitor SocialLogin | 同一账号体系 | — | 待迁移 |
+| 登录界面（Apple、Google、邮箱验证码、内部号密码、手机号）与网页开通会员（Stripe 经 RevenueCat Web Billing） | `apps/mobile/src/services/accounts.ts`、`appAuth.ts`、`cloud.ts`、`webStore.ts`、`ui/MembershipSheet.tsx` | `src/services/cloud.ts`、`accounts.ts`、`store.ts`，`src/ui/AccountSheet.tsx`（顶栏入口、会员锁「开通会员」） | Supabase、RevenueCat（同一项目与商品 `wengua.member.*`） | 同一账号、同一份会员（创始人 2026-12-06）；只迁网页部分：不建游客账号、原生 Apple／Google 登录等 iOS 壳再迁；问卦的单次解锁不在黄历出售 | `tests/account.test.tsx`；开发假账号下浏览器走通登录、退出、开通入口与四种会员状态；真账号、真付款**待验证** | 已迁移待验证 |
 | 购买（RevenueCat / Stripe） | `services/store.ts`、`webStore.ts`、`domain/membership.ts` | 未迁 | RevenueCat | 原 App 内购商品属原产品 | — | 待迁移（价格与商品待创始人定） |
 | Capacitor iOS/Android 壳 | `apps/mobile/ios`、`android`、`capacitor.config.ts` | 未建 | Xcode、签名 | 新 Bundle ID 待申请 | — | 待迁移（见 docs/RELEASE.md） |
 | 职业日课（委托、比较、定稿、打印） | 无（新功能） | `src/domain/pro.ts`、`src/ui/ProView.tsx` | — | — | `tests/pro.test.ts`、e2e/pro.cjs 20 项、A4 PDF | 新建并验证（婚嫁、入宅） |

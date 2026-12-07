@@ -8,11 +8,11 @@
 | R2 | 部署黄历 Worker（`apps/huangli/wrangler.jsonc`，名称 `wengua-huangli`） | Cloudflare 权限；决定域名（如 huangli.wengualabs.com 或 wengualabs.com/huangli/app）；`SUPABASE_URL`、`SUPABASE_ANON_KEY` 填原项目公开值；`ALLOWED_ORIGINS` | 未执行 |
 | R3 | 官网接入 `/huangli` 介绍页与首页双入口 | 原仓库单独分支，见 docs/site/INTEGRATION.md | 未执行 |
 | R4 | Supabase：在 Authentication → URL Configuration 加黄历网页版回跳地址 | R2 地址确定 | 未执行 |
-| R5 | 客户端登录界面接入（Apple、Google、邮箱） | 迁移 `accounts.ts` 等，或复用原 App 登录页；`setTokenProvider` | 未开发 |
+| R5 | 客户端登录界面接入（Apple、Google、邮箱） | 已迁（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`）；需 `VITE_SUPABASE_*`、`VITE_REVENUECAT_WEB_KEY`，Supabase 后台 Redirect URLs 加黄历网址；真账号待验证 | 已开发待验证 |
 | R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
 | R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |
 | R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
-| R9 | 黄历内购商品：`huangli.member.monthly` $14.99、`huangli.member.yearly` $69.99，3 天免费试用（D-0007） | R7；RevenueCat 建权益 | 价格已定，商品未建 |
+| R9 | 会员商品：创始人 2026-12-06 定与问卦同一份会员，直接用问卦的 `wengua.member.monthly`／`yearly` 与权益 `member`（D-0007 补记）；原生壳上架时在同一 RevenueCat 项目里给黄历 App 挂上同样商品 | R7 | 网页已接；App 内购待壳 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
 
 ## 首发平台判断

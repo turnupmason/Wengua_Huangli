@@ -1,7 +1,7 @@
 # D-0007 问卦•黄历定价（2026-12-06，创始人定）
 
 - 选择：只有包月、包年两种会员，价格与问卦 · 梅花易数大致相同。实施取同价：**月度 $14.99、年度 $69.99（折合每月约 $5.83），两者都先免费 3 天**。不设单次报告。
-- 商品 ID（建议，待在 App Store Connect 与 RevenueCat 建立）：`huangli.member.monthly`、`huangli.member.yearly`；RevenueCat 权益建议 `huangli_member`。
+- 商品 ID：~~`huangli.member.*`、权益 `huangli_member`~~。2026-12-06 创始人改定与问卦同一份会员，直接用问卦的 `wengua.member.monthly`、`wengua.member.yearly` 与权益 `member`，不另建商品（D-0005）。
 - 免费：每日宜忌、冲煞、月历。会员：按事选日、婚嫁合双方生肖、依据原文、出日课的筛日与比较（定稿与打印本身不收费）。
 - 老用户：问卦 · 梅花易数的有效会员与永久会员，继续可用黄历会员功能（过渡口径，D-0005）。是否反过来让黄历会员可用问卦断语：未承诺。
 - 代码：`apps/huangli/src/domain/products.ts`（显示用）；官网介绍页价格节。

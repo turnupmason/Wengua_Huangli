@@ -232,28 +232,41 @@ export function answerMember(body: unknown): Answer {
 
 // ---------------------------------------------------------------- 会员资格
 
+/** 会员资格与到期（账号页显示用）。plan：yearly／monthly＝订阅，permanent＝内部会员，trial＝新账号三天。 */
+export interface Membership {
+  member: boolean;
+  plan: 'yearly' | 'monthly' | 'permanent' | 'trial' | null;
+  until: string | null;
+}
+
 /** 一个账号的会员资格在本实例里记一会儿，免得每翻一个月都去问一次。 */
-const memberCache = new Map<string, { at: number; member: boolean }>();
+const memberCache = new Map<string, { at: number; m: Membership }>();
 
 /**
  * 与断语同一口径（supabase/migrations 的 reading_access）：memberships 里未过期、内部会员（comp_members），或注册不满三天的正式（非游客）账号。
  * 用调用者自己的令牌去查（memberships 只许读自己的那一行），不需要服务端密钥。
  */
-export async function isMember(supabaseUrl: string, anonKey: string, authorization: string, fetcher: typeof fetch = fetch): Promise<boolean> {
+export async function membershipOf(supabaseUrl: string, anonKey: string, authorization: string, fetcher: typeof fetch = fetch, now = Date.now()): Promise<Membership> {
   const headers = { apikey: anonKey, Authorization: authorization };
   const [m, u, c] = await Promise.all([
-    fetcher(`${supabaseUrl}/rest/v1/memberships?select=expires_at`, { headers }),
+    fetcher(`${supabaseUrl}/rest/v1/memberships?select=expires_at,product_id`, { headers }),
     fetcher(`${supabaseUrl}/auth/v1/user`, { headers }),
     // 内部会员 (permanent, 2026-12-04). Before its table exists the answer is an error: not counted.
     fetcher(`${supabaseUrl}/rest/v1/comp_members?select=user_id`, { headers }).catch(() => null),
   ]);
   if (!m.ok || !u.ok) throw new Error('membership');
-  if (c?.ok && ((await c.json().catch(() => [])) as unknown[]).length > 0) return true;
-  const rows = (await m.json()) as { expires_at: string | null }[];
-  if (rows.some((r) => r.expires_at && Date.parse(r.expires_at) > Date.now())) return true;
+  if (c?.ok && ((await c.json().catch(() => [])) as unknown[]).length > 0) return { member: true, plan: 'permanent', until: null };
+  const rows = (await m.json()) as { expires_at: string | null; product_id?: string | null }[];
+  const paid = rows.filter((r) => r.expires_at && Date.parse(r.expires_at) > now).sort((a, b) => Date.parse(b.expires_at!) - Date.parse(a.expires_at!))[0];
+  // claim-purchases 按问卦的商品 ID 存（网页年度也换成 wengua.member.yearly）。
+  if (paid) return { member: true, plan: paid.product_id === 'wengua.member.yearly' ? 'yearly' : 'monthly', until: paid.expires_at };
   const user = (await u.json()) as { created_at?: string; is_anonymous?: boolean };
-  return !user.is_anonymous && !!user.created_at && Date.parse(user.created_at) > Date.now() - 3 * 86400_000;
+  const trialEnd = user.created_at ? Date.parse(user.created_at) + 3 * 86400_000 : 0;
+  if (!user.is_anonymous && trialEnd > now) return { member: true, plan: 'trial', until: new Date(trialEnd).toISOString() };
+  return { member: false, plan: null, until: null };
 }
+
+export const isMember = async (supabaseUrl: string, anonKey: string, authorization: string, fetcher: typeof fetch = fetch) => (await membershipOf(supabaseUrl, anonKey, authorization, fetcher)).member;
 
 /** 整个请求。Worker 与开发服务器共用。 */
 export async function handleAlmanacRequest(
@@ -268,7 +281,10 @@ export async function handleAlmanacRequest(
       if (!env.supabaseUrl || !env.supabaseAnonKey) return { status: 200, body: { status: 'free', signedIn: false } };
       const user = await verifiedUser(req.authorization, env.supabaseUrl, env.fetcher);
       if (!user) return { status: 200, body: { status: 'free', signedIn: false } };
-      return { status: 200, body: { status: (await memberOf(user.sub, env, req.authorization!)) ? 'member' : 'free', signedIn: true } };
+      // 账号页与刚开通时：每次都重新查（不用缓存），顺手更新缓存。
+      const m = await membershipOf(env.supabaseUrl, env.supabaseAnonKey, req.authorization!, env.fetcher);
+      memberCache.set(user.sub, { at: Date.now(), m });
+      return { status: 200, body: { status: m.member ? 'member' : 'free', signedIn: true, plan: m.plan, until: m.until } };
     }
     if (req.method === 'GET') return answerFree(req.path, req.params);
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
@@ -291,9 +307,9 @@ export async function handleAlmanacRequest(
 async function memberOf(sub: string, env: { supabaseUrl: string; supabaseAnonKey: string; fetcher?: typeof fetch }, authorization: string): Promise<boolean> {
   const hit = memberCache.get(sub);
   // 刚开通的会员不必久等：不是会员的结果只记 20 秒。
-  if (hit && Date.now() - hit.at < (hit.member ? 300_000 : 20_000)) return hit.member;
-  const member = await isMember(env.supabaseUrl, env.supabaseAnonKey, authorization, env.fetcher);
-  memberCache.set(sub, { at: Date.now(), member });
+  if (hit && Date.now() - hit.at < (hit.m.member ? 300_000 : 20_000)) return hit.m.member;
+  const m = await membershipOf(env.supabaseUrl, env.supabaseAnonKey, authorization, env.fetcher);
+  memberCache.set(sub, { at: Date.now(), m });
   if (memberCache.size > 5000) memberCache.delete(memberCache.keys().next().value!);
-  return member;
+  return m.member;
 }

@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
+import { openAccount } from './AccountSheet';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
@@ -131,7 +132,8 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
 }
 
 /** 免费用户看到的锁：说明会员能看什么。 */
-export function AlmanacLock({ title, text, action }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
+/** 会员锁。不给 action 时按钮是「开通会员」，打开账号页（未登录先登录）。 */
+export function AlmanacLock({ title, text, action = { label: '开通会员', onClick: () => openAccount('join') } }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
   return (
     <div className="alm-lock">
       <p className="alm-lock-title"><span>会员</span>{title}</p>

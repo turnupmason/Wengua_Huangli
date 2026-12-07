@@ -1,0 +1,427 @@
+/**
+ * 账号与会员（迁自 Wengua_Meihua 的登录页与 MembershipSheet.tsx，只留黄历用得到的部分）。
+ * 未登录：Apple、Google、邮箱验证码（内部号可用密码）、手机号（Supabase 开了才显示）。
+ * 已登录：头像与称呼、会员状态与到期、开通（包年、包月）、恢复购买、管理订阅、退出登录、删除账号。
+ * 问卦•黄历与问卦 · 梅花易数同一个账号、同一份会员（创始人 2026-12-06）。
+ *
+ * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
+ */
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import type { EntitlementAnswer } from '../domain/almanacShared';
+import { HUANGLI_PRODUCTS, type HuangliProductId } from '../domain/products';
+import { accountsReady, LEGAL } from '../services/cloud';
+import {
+  DEV_ACCOUNTS,
+  deleteAccount,
+  displayName,
+  isEmail,
+  phoneLoginReady,
+  sendEmailCode,
+  sendPhoneCode,
+  signInWith,
+  signInWithPassword,
+  signOutAccount,
+  verifyEmailCode,
+  verifyPhoneCode,
+  type CloudUser,
+} from '../services/accounts';
+import type { EntitlementState } from '../services/entitlement';
+import { purchaseProvider as store } from '../services/store';
+
+export type AccountReason = 'account' | 'join';
+
+/** 从任何页面打开账号页；'join' 表示是为开通会员来的。 */
+export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
+
+const PERKS = [
+  '按事选日：106 件事，本月逐日吉凶与入选理由',
+  '婚嫁按双方生肖推算',
+  '每一天为什么宜、为什么忌，逐条列出原文',
+  '出日课：按用事筛日、比较候选',
+  '典籍全文、检索与数据表',
+];
+const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课的定稿与打印。';
+const SHARED = '问卦•黄历与问卦 · 梅花易数用同一个问卦账号；在任一处开通的会员，两边通用。';
+
+const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+interface Props {
+  reason: AccountReason;
+  user: CloudUser | null | undefined;
+  entitlement: { state: EntitlementState; detail: EntitlementAnswer | null; refresh: () => void };
+  big: boolean;
+  onBig: (big: boolean) => void;
+  onClose: () => void;
+}
+
+export function AccountSheet({ reason, user, entitlement, big, onBig, onClose }: Props) {
+  const title = useId();
+  const box = useRef<HTMLElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    box.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
+    window.addEventListener('keydown', key);
+    document.documentElement.classList.add('acct-open');
+    return () => {
+      window.removeEventListener('keydown', key);
+      document.documentElement.classList.remove('acct-open');
+      prev?.focus?.();
+    };
+  }, []);
+  return (
+    <div className="acct-backdrop" onClick={onClose}>
+      <section ref={box} tabIndex={-1} className="acct" role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.stopPropagation()}>
+        <header className="acct-head">
+          <h2 id={title}>{user ? '我的账号' : reason === 'join' ? '开通会员' : '登录问卦'}</h2>
+          <button type="button" className="acct-x" onClick={onClose} aria-label="关闭">✕</button>
+        </header>
+        <div className="acct-body">
+          {user === undefined ? (
+            <p className="acct-muted">正在读取账号…</p>
+          ) : user ? (
+            <Account user={user} entitlement={entitlement} onDone={onClose} />
+          ) : (
+            <>
+              {reason === 'join' && <Pitch />}
+              <SignIn />
+            </>
+          )}
+          <label className="acct-big">
+            <input type="checkbox" checked={big} onChange={(e) => onBig(e.target.checked)} />
+            <span>较大字号</span>
+          </label>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** 未登录、为开通而来：先说会员有什么，再登录。 */
+function Pitch() {
+  return (
+    <div className="acct-pitch">
+      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+      <p className="acct-pitch-price">
+        {HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 {HUANGLI_PRODUCTS[0].trialDays} 天免费，随时可取消。
+      </p>
+      <p className="acct-muted">请先登录，开通的会员记在账号上，换设备也在。</p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 登录
+
+type Step = { via: 'email'; sent: boolean } | { via: 'password' } | { via: 'phone'; sent: boolean };
+
+const COUNTRIES = [
+  ['+86', '中国大陆'],
+  ['+852', '中国香港'],
+  ['+853', '中国澳门'],
+  ['+886', '中国台湾'],
+  ['+1', '美国／加拿大'],
+  ['+65', '新加坡'],
+  ['+60', '马来西亚'],
+  ['+44', '英国'],
+  ['+61', '澳大利亚'],
+  ['+81', '日本'],
+] as const;
+
+function SignIn() {
+  const [step, setStep] = useState<Step>({ via: 'email', sent: false });
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [country, setCountry] = useState('+86');
+  const [phone, setPhone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [phoneOn, setPhoneOn] = useState(false);
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    void phoneLoginReady().then(setPhoneOn);
+  }, []);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  if (!accountsReady() && !DEV_ACCOUNTS) {
+    return <p className="acct-note">账号服务尚未接入，暂时不能登录。每日宜忌、月历照常免费可用。</p>;
+  }
+  const e164 = `${country}${phone.replace(/\D/g, '').replace(/^0+/, '')}`;
+  const run = async (action: () => Promise<string | null>, failed: string) => {
+    if (busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const ok = await action();
+      if (ok) setNote({ text: ok });
+    } catch {
+      setNote({ text: failed, bad: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const social = (m: 'apple' | 'google') => run(async () => (await signInWith(m), null), '登录未完成，请重试。');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (step.via === 'password') {
+      if (!isEmail(email)) return setNote({ text: '邮箱地址好像不对，再看一下。', bad: true });
+      return run(async () => (await signInWithPassword(email, password), null), '邮箱或密码不对，再试一次。');
+    }
+    if (step.via === 'email') {
+      if (!isEmail(email)) return setNote({ text: '邮箱地址好像不对，再看一下。', bad: true });
+      if (!step.sent)
+        return run(async () => {
+          await sendEmailCode(email);
+          setStep({ via: 'email', sent: true });
+          setWait(60);
+          return '验证码已发到这个邮箱，请查收。';
+        }, '验证码没发出去，请稍后再试。');
+      if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true });
+      return run(async () => (await verifyEmailCode(email, code), null), '验证码不对或已过期，请重新获取。');
+    }
+    if (!/^\+\d{7,15}$/.test(e164)) return setNote({ text: '手机号码好像不对，再看一下区号和位数。', bad: true });
+    if (!step.sent)
+      return run(async () => {
+        await sendPhoneCode(e164);
+        setStep({ via: 'phone', sent: true });
+        setWait(60);
+        return '验证码已用短信发到这个号码，请查收。';
+      }, '验证码没发出去，请稍后再试。');
+    if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true });
+    return run(async () => (await verifyPhoneCode(e164, code), null), '验证码不对或已过期，请重新获取。');
+  };
+  const resend = () =>
+    run(async () => {
+      await (step.via === 'phone' ? sendPhoneCode(e164) : sendEmailCode(email));
+      setWait(60);
+      setCode('');
+      return '已重新发送。';
+    }, '验证码没发出去，请稍后再试。');
+  const switchTo = (s: Step) => {
+    setStep(s);
+    setCode('');
+    setNote(null);
+  };
+  const sent = step.via !== 'password' && step.sent;
+
+  return (
+    <div className="acct-signin">
+      <p className="acct-lede">{SHARED}</p>
+      <div className="acct-social">
+        <button type="button" className="acct-apple" disabled={busy} onClick={() => social('apple')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
+          通过 Apple 登录
+        </button>
+        <button type="button" className="acct-google" disabled={busy} onClick={() => social('google')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9C3.9 20.6 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
+          使用 Google 登录
+        </button>
+      </div>
+      <p className="acct-or"><span>或</span></p>
+      <form className="acct-form" onSubmit={submit} noValidate>
+        {step.via === 'phone' ? (
+          <div className="acct-phone">
+            <label className="sr" htmlFor="acct-country">国家或地区</label>
+            <select id="acct-country" value={country} onChange={(e) => setCountry(e.target.value)} disabled={sent}>
+              {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n} {c}</option>)}
+            </select>
+            <label className="sr" htmlFor="acct-tel">手机号码</label>
+            <input id="acct-tel" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="手机号码" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={sent} />
+          </div>
+        ) : (
+          <>
+            <label className="sr" htmlFor="acct-email">邮箱地址</label>
+            <input id="acct-email" type="email" inputMode="email" autoComplete="email" placeholder="邮箱地址" value={email} onChange={(e) => setEmail(e.target.value)} disabled={sent} />
+          </>
+        )}
+        {step.via === 'password' && (
+          <div className="acct-pw">
+            <label className="sr" htmlFor="acct-pw">密码</label>
+            <input id="acct-pw" type={showPw ? 'text' : 'password'} autoComplete="current-password" placeholder="密码" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button type="button" className="acct-link" onClick={() => setShowPw(!showPw)}>{showPw ? '隐藏' : '显示'}</button>
+          </div>
+        )}
+        {sent && (
+          <>
+            <label className="sr" htmlFor="acct-code">六位验证码</label>
+            <input id="acct-code" className="acct-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="六位验证码" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
+          </>
+        )}
+        <button type="submit" className="acct-primary" disabled={busy}>
+          {busy ? '请稍候…' : step.via === 'password' || sent ? '登录' : '获取验证码'}
+        </button>
+        {sent && (
+          <p className="acct-row">
+            <button type="button" className="acct-link" disabled={busy || wait > 0} onClick={resend}>{wait > 0 ? `重新获取（${wait} 秒）` : '重新获取'}</button>
+            <button type="button" className="acct-link" onClick={() => switchTo({ via: step.via, sent: false })}>{step.via === 'phone' ? '换个号码' : '换个邮箱'}</button>
+          </p>
+        )}
+        {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{note.text}</p>}
+        {DEV_ACCOUNTS && <p className="acct-dev">开发预览（未配账号服务）：本机假账号，验证码填 000000。</p>}
+      </form>
+      <p className="acct-row acct-alt">
+        {step.via !== 'email' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
+        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>用密码登录</button>}
+        {phoneOn && step.via !== 'phone' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'phone', sent: false })}>手机号登录</button>}
+      </p>
+      <p className="acct-fine">
+        首次登录会自动建立问卦账号，不用另设密码；新账号送 3 天会员。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
+      </p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 已登录
+
+const PROVIDER: Record<string, string> = { apple: '通过 Apple 登录', google: 'Google 账号', email: '邮箱账号', phone: '手机号账号' };
+
+function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: Props['entitlement']; onDone: () => void }) {
+  const { state, detail, refresh } = entitlement;
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [prices, setPrices] = useState<Partial<Record<HuangliProductId, string>>>({});
+  const [trials, setTrials] = useState<Partial<Record<HuangliProductId, number>>>({});
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void store.prices?.().then((p) => live && setPrices(p));
+    void store.freeTrials?.().then((d) => live && setTrials(d));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const member = state === 'member';
+  const plan = detail?.plan ?? null;
+  const price = (id: HuangliProductId) => {
+    const own = prices[id];
+    const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
+    if (!own) return p.price;
+    return own.includes('/') ? own : `${own} / ${id.endsWith('yearly') ? '年' : '月'}`;
+  };
+  // 免费试用只在付款渠道说有时才讲（用过的账号没有）；测试与未接入时按定价显示。
+  const trial = (id: HuangliProductId) => (store.available && !store.isTest ? trials[id] ?? 0 : HUANGLI_PRODUCTS.find((x) => x.id === id)!.trialDays);
+  const perform = async (action: () => Promise<string | null>, failed: string) => {
+    if (busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const text = await action();
+      if (text) setNote({ text });
+    } catch {
+      setNote({ text: failed, bad: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const buy = (id: HuangliProductId) =>
+    perform(async () => {
+      const r = await store.buy(id);
+      if (r.cancelled) return null;
+      if (!r.ok) throw new Error(r.error);
+      refresh();
+      return store.isTest ? '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' : '已开通，谢谢护持。';
+    }, '开通未完成，请重试；没有扣款。');
+  const restore = () =>
+    perform(async () => {
+      const active = await store.restore();
+      refresh();
+      return active ? '已恢复会员。' : '没有找到可恢复的购买。';
+    }, '恢复购买未完成，请稍后再试。');
+  const signOut = () => perform(async () => (await signOutAccount(), onDone(), null), '退出未完成，请重试。');
+  const remove = () => perform(async () => (await deleteAccount(), onDone(), null), '删除未完成，请稍后再试；账号仍在。');
+
+  const name = displayName(user);
+  const status =
+    state === 'checking'
+      ? '正在确认会员…'
+      : state === 'error'
+        ? '会员状态未取到'
+        : !member
+          ? '免费版'
+          : plan === 'permanent'
+            ? '永久会员'
+            : plan === 'trial'
+              ? `新账号体验${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`
+              : `${plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
+
+  return (
+    <div className="acct-me">
+      <div className="acct-who">
+        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
+        <div>
+          <p className="acct-name">{name}</p>
+          <p className="acct-muted">{user.email ?? user.phone ?? ''}{(user.email || user.phone) && ' · '}{PROVIDER[user.provider] ?? '问卦账号'}</p>
+        </div>
+      </div>
+
+      <div className={`acct-status is-${state}`}>
+        <p className="acct-status-line">
+          <span className="acct-badge">{member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'}</span>
+          {status}
+        </p>
+        {state === 'error' && (
+          <p className="acct-muted">
+            免费内容照常可用。<button type="button" className="acct-link" onClick={refresh}>重试</button>
+          </p>
+        )}
+        {member && plan === 'trial' && <p className="acct-muted">体验结束后，开通包年或包月即可继续使用。</p>}
+        {member && <p className="acct-muted">{SHARED}</p>}
+      </div>
+
+      {(state === 'free' || (member && plan === 'trial')) && (
+        <>
+          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}<li>同一份会员在问卦 · 梅花易数里同样可用</li></ul>
+          <div className="acct-plans">
+            {(['wengua.member.yearly', 'wengua.member.monthly'] as const).map((id) => {
+              const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
+              return (
+                <button key={id} type="button" className={`acct-plan${id.endsWith('yearly') ? ' is-best' : ''}`} disabled={busy || !store.available} onClick={() => buy(id)}>
+                  {id.endsWith('yearly') && <span className="acct-plan-tag">约省六成</span>}
+                  <span className="acct-plan-name">{p.label}</span>
+                  <span className="acct-plan-price">{price(id)}</span>
+                  <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : p.perMonth ?? '按月续费'}</span>
+                  {p.perMonth && trial(id) > 0 && <span className="acct-plan-sub">{p.perMonth}</span>}
+                </button>
+              );
+            })}
+          </div>
+          {!store.available && <p className="acct-note">网页付款尚未接入。已是问卦 · 梅花易数会员的，用同一个账号登录即可直接使用；也可以在 iPhone 上的问卦 App 里开通。</p>}
+          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `前 3 天内随时取消不扣款，之后按 ${price('wengua.member.yearly')} 或 ${price('wengua.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
+          <p className="acct-muted">{FREE_NOTE}</p>
+        </>
+      )}
+
+      {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{note.text}</p>}
+
+      <div className="acct-actions">
+        {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
+        {member && (plan === 'yearly' || plan === 'monthly') && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void store.manage?.()}>管理订阅</button>}
+        <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
+      </div>
+
+      <p className="acct-legal">
+        <a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>
+        <span aria-hidden="true"> · </span>
+        <a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>
+        <span aria-hidden="true"> · </span>
+        <button type="button" className="acct-link is-danger" onClick={() => setConfirmDelete(true)}>删除账号</button>
+      </p>
+      {confirmDelete && (
+        <div className="acct-confirm" role="alertdialog" aria-label="删除账号">
+          <p>删除后，这个问卦账号在问卦•黄历与问卦 · 梅花易数里的记录、购买与会员一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。</p>
+          <p className="acct-row">
+            <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
+            <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
