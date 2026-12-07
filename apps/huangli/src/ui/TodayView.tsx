@@ -15,7 +15,7 @@ const addDays = (date: string, n: number) => {
   return ymd(new Date(y, m - 1, d + n));
 };
 
-export function TodayView({ date: initial, onDate, onPick }: { date: string; onDate: (d: string) => void; onPick: (e: EventId) => void }) {
+export function TodayView({ date: initial, onDate, onPick, member = false }: { date: string; onDate: (d: string) => void; onPick: (e: EventId) => void; member?: boolean }) {
   const today = ymd(new Date());
   const [date, setDate] = useState(initial);
   const go = (d: string) => {
@@ -35,7 +35,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
         <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} aria-label="后一天">›</button>
         {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
       </div>
-      <AlmanacLeaf date={date} />
+      <AlmanacLeaf date={date} member={member} />
       <Ziliao date={date} />
       <section className="today-ask">
         <h3>要办什么事？</h3>
@@ -43,7 +43,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
         <EventPicker value={null} onPick={onPick} />
       </section>
       <details className="today-basis">
-        <summary>时间基准与出处</summary>
+        <summary>点击看时间基准与出处</summary>
         <ul>
           <li>{TIME_BASIS.civilDate}（你的设备：{tz}）</li>
           <li>{TIME_BASIS.lunar}</li>
@@ -92,7 +92,7 @@ function Ziliao({ date }: { date: string }) {
         <>
           <HourClock hours={z.hours} caption={<>十二时辰吉凶</>} />
           <details className="zl-item">
-            <summary><b>时辰</b>每个时辰的吉凶和理由</summary>
+            <summary><b>时辰</b>点击看每个时辰的吉凶和理由</summary>
             <div className="zl-body">
               <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
               <HourList hours={z.hours} />
@@ -101,7 +101,7 @@ function Ziliao({ date }: { date: string }) {
           </details>
           {z.sections.map((s) => (
             <details key={s.id} className="zl-item">
-              <summary><b>{SHORT[s.id]}</b>{s.now}</summary>
+              <summary><b>{SHORT[s.id]}</b>{s.now}<span className="zl-hint">点击看说明</span></summary>
               <div className="zl-body">
                 <h4>{s.title}</h4>
                 <p className="zl-explain">{EXPLAIN[s.id]}</p>

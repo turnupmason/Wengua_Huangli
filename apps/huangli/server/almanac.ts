@@ -15,11 +15,12 @@
  */
 import { duizhaoOf } from './duizhao';
 import { zongheOf } from './zonghe';
-import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { eventHours, todayZiliao } from './today-extra';
+import { validZhu, xzHours } from './xiangzhu';
 
 export interface Answer {
   status: number;
@@ -62,12 +63,13 @@ const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slic
 
 // ---------------------------------------------------------------- 免费
 
-export function leafOf(date: string): AlmanacLeafData {
+/** zhu（会员、填了「我家」资料时）：宜忌按事主生年与住宅坐山重算（D-0011 Y9）。 */
+export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const t = today(date);
   const f = t.facts;
-  // 综合评级（1.13.0）：宜＝五家合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
+  // 综合评级（1.13.0 起）：宜＝诸书合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
   const buyi = !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi;
-  const zs = t.all.map((r) => ({ label: r.label, level: r.j.level, date, zonghe: zongheOf(date, r.id, r.j.level, f) }));
+  const zs = t.all.map((r) => ({ label: r.label, level: r.j.level, date, zonghe: zongheOf(date, r.id, r.j.level, f, undefined, zhu) }));
   const named = new Set(t.ji.map((r) => r.label));
   const yi = buyi ? [] : zs.filter((r) => TIERS.indexOf(r.zonghe.tier) <= 1).sort(compareZonghe).map((r) => r.label);
   if (!buyi && (t.qifu.verdict === '大吉' || t.qifu.verdict === '吉')) yi.push('祈福还愿');
@@ -121,7 +123,9 @@ export function monthCells(month: string): AlmanacCellData[] {
 
 // ---------------------------------------------------------------- 会员
 
-const judgedOf = (j: Judged, event: EventId): AlmanacJudgedData => ({
+/** 婚嫁的相主以女命（生年干支选填）为主；其余用「我家」资料。 */
+const zhuFor = (event: EventId, zhu?: Zhu, couple?: Couple): Zhu | undefined => (event === 'jiaqu' ? (couple?.brideGz ? { gz: couple.brideGz } : undefined) : zhu);
+const judgedOf = (j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData => ({
   date: j.date,
   level: j.level,
   reasons: j.reasons,
@@ -130,12 +134,12 @@ const judgedOf = (j: Judged, event: EventId): AlmanacJudgedData => ({
   lunarLabel: j.facts.lunarLabel,
   ganzhi: j.facts.ganzhi,
   jianchu: j.facts.jianchu,
-  zonghe: zongheOf(j.date, event, j.level, j.facts),
+  zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple)),
 });
 
-export function eventMonth(month: string, event: EventId, couple?: Couple): AlmanacEventAnswer {
+export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu): AlmanacEventAnswer {
   const days = Array.from({ length: daysIn(month) }, (_, i) => {
-    return judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple), event);
+    return judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple);
   });
   let nextGood: string | null = null;
   if (!days.some(isGood)) {
@@ -145,7 +149,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple): Alma
       const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
         const j = judge(event, `${mm}-${pad(i)}`, couple);
-        if (isGood({ level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts) })) nextGood = j.date;
+        if (isGood({ level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple)) })) nextGood = j.date;
       }
     }
   }
@@ -153,7 +157,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple): Alma
   return { ruleset: RULESET_TAG, days, nextGood, yearWarn };
 }
 
-export function basisOf(date: string, event?: EventId, couple?: Couple): AlmanacBasisAnswer {
+export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zhu): AlmanacBasisAnswer {
   const t = today(date);
   const f = t.facts;
   const rows: AlmanacBasisRow[] = [
@@ -165,14 +169,29 @@ export function basisOf(date: string, event?: EventId, couple?: Couple): Almanac
     ...(t.de.length ? [{ k: '吉神', v: t.de.join('、'), q: '凡嫁娶、动土、交易，宜用天德、月德日。' }] : []),
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];
-  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple), event) : null;
+  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple), event, zhu, couple) : null;
   const eh = event ? eventHours(date, event) : null;
-  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event), ...(eh ? { hours: eh.hours, hoursNote: eh.note } : {}) };
+  const z = event ? zhuFor(event, zhu, couple) : undefined;
+  const xh = event && z && (z.gz || z.shan) ? xzHours(f, z, event) : null;
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event), ...(eh ? { hours: eh.hours, hoursNote: eh.note } : {}), ...(xh ? { xzHours: xh } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** 「我家」资料：只收生年干支与坐山（生日不上传）。 */
+function zhuOf(v: unknown): Zhu | undefined | null {
+  if (v === undefined || v === null) return undefined;
+  if (!isObject(v)) return null;
+  const z: Zhu = {};
+  for (const k of ['gz', 'nv', 'shan'] as const) {
+    if (v[k] === undefined || v[k] === '') continue;
+    if (typeof v[k] !== 'string') return null;
+    z[k] = v[k] as string;
+  }
+  return validZhu(z) ? z : null;
+}
 
 function coupleOf(v: unknown): Couple | undefined | null {
   if (v === undefined || v === null) return undefined;
@@ -210,16 +229,22 @@ export function answerMember(body: unknown): Answer {
   if (!isObject(body)) return { status: 400, body: { error: 'bad-request' } };
   const couple = coupleOf(body.couple);
   if (couple === null) return { status: 400, body: { error: 'bad-request' } };
+  const zhu = zhuOf(body.zhu);
+  if (zhu === null) return { status: 400, body: { error: 'bad-request' } };
   const event = body.event;
   if (event !== undefined && (typeof event !== 'string' || !EVENTS.has(event))) return { status: 400, body: { error: 'bad-request' } };
   if (body.kind === 'event') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
-    return { status: 200, body: eventMonth(body.month, event as EventId, couple) };
+    return { status: 200, body: eventMonth(body.month, event as EventId, couple, zhu) };
   }
   if (body.kind === 'basis') {
     if (!validDay(body.date)) return { status: 400, body: { error: 'bad-request' } };
-    return { status: 200, body: basisOf(body.date, event as EventId | undefined, couple) };
+    return { status: 200, body: basisOf(body.date, event as EventId | undefined, couple, zhu) };
+  }
+  if (body.kind === 'leaf') {
+    if (!validDay(body.date) || !zhu) return { status: 400, body: { error: 'bad-request' } };
+    return { status: 200, body: leafOf(body.date, zhu) };
   }
   if (body.kind === 'shan') {
     const { shan, jian = '', months } = body;

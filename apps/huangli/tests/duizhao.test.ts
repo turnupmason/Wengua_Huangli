@@ -20,9 +20,9 @@ it('协纪月表：正月甲子（开日）宜祭祀、忌嫁娶；查漏补缺�
   expect(duizhaoOf(d, 'jisi').books.find((b) => b.id === 'xieji')!.verdict).toBe('宜');
 });
 
-it('臞仙只给等级；四部书都有', () => {
+it('臞仙只给等级；六部书都有（1.14.0 加董公、历学会通）', () => {
   const z = duizhaoOf('2027-03-15');
-  expect(z.books.map((b) => b.id)).toEqual(['xieji', 'zhuji', 'aotou', 'quxian']);
+  expect(z.books.map((b) => b.id)).toEqual(['xieji', 'zhuji', 'aotou', 'quxian', 'dong', 'lixue']);
   expect(z.books[3].grade).toMatch(/（(上吉|中吉|凶)）$/);
 });
 

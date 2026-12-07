@@ -1,4 +1,4 @@
-/** 综合评级与排序（1.13.0，docs/decisions/0008-zonghe.md）。 */
+/** 综合评级与排序（1.13.0 起，docs/decisions/0008-zonghe.md；1.14.0 六票合看，0010-zonghe-liujia.md）。 */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DENG, DENGDI, dengdiOf, zongheOf } from '../server/zonghe';
@@ -74,4 +74,17 @@ it('今日页：协纪诸事不宜之日，宜为空、忌写诸事不宜', () =
   const leaf = leafOf(d);
   expect(leaf.yi).toEqual([]);
   expect(leaf.ji).toContain('诸事不宜');
+});
+
+describe('1.14.0 六票合看（D-0010）', () => {
+  it('协纪与诹吉合一票：协纪有宜忌时不再记诹吉（宜、忌两边都合）', () => {
+    for (const d of ['2026-12-18', '2026-12-31', '2027-03-21']) {
+      const z = zongheOf(d, 'chuxing', judge('chuxing', d).level);
+      expect(z.yes.concat(z.no).filter((x) => x === '协纪辨方书' || x === '诹吉便览').length, d).toBeLessThanOrEqual(1);
+    }
+  });
+  it('董公、历学会通参与计票', () => {
+    const z = zongheOf('2026-12-18', 'chuxing', judge('chuxing', '2026-12-18').level);
+    expect(z.yes).toEqual(expect.arrayContaining(['董公选择日要览', '历学会通']));
+  });
 });

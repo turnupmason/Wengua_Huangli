@@ -6,10 +6,10 @@
  * 2. 会员状态分四种（services/entitlement.ts）：查询中可以先选事项，确认会员后自动生效；不再一点就弹开通页。
  * 3. 选完事项，当前屏幕底部常驻「本月 N 个候选 · 看候选」条，点了跳到候选列表。
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
- * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；五家合看的综合等级），不只靠颜色；可分享给家人。
+ * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
@@ -17,6 +17,8 @@ const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
+import { JiaCard } from './JiaCard';
+import { useJia, zhuOf } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -49,6 +51,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [groom, setGroom] = useState(initial.groom);
   const member = entitlement === 'member';
   const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
+  const [jia] = useJia();
+  const zhu = zhuOf(jia);
   const needCouple = event === 'jiaqu' && !couple;
   const marking = event !== 'all' && !needCouple;
   const [y, m] = month.split('-').map(Number);
@@ -58,8 +62,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
   // 月历（免费）与所选之事的吉凶（会员），都从服务器取。查询中或免费时不取会员内容。
   const monthData = useRemote<AlmanacCellData[]>(`month:${month}`, () => fetchMonth(month));
-  const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}` : null;
-  const eventData = useRemote<AlmanacEventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple));
+  const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const eventData = useRemote<AlmanacEventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple, zhu));
   const eventReady = marking && member && eventData.dataKey === eventKey && !!eventData.data;
   const byDate = useMemo(() => new Map((eventReady ? eventData.data!.days : []).map((d) => [d.date, d])), [eventReady, eventData.data]);
   const cells: Cell[] = (monthData.data ?? []).map((c) => {
@@ -67,7 +71,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
-  // 综合评级（1.13.0）：上吉、次吉、平为候选，好的在前。
+  // 综合评级（1.13.0 起）：上吉、次吉、平为候选，好的在前。
   const good = eventReady ? eventData.data!.days.filter(isGood).sort(compareZonghe) : [];
   const nextGood = eventReady && !good.length ? eventData.data!.nextGood : null;
   const rank = useMemo(() => rankMonth(eventReady ? eventData.data!.days : []), [eventReady, eventData.data]);
@@ -133,6 +137,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           locked={!member}
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
+        <JiaCard />
         {event === 'jiaqu' && (
           <div className="alm-couple">
             <label>
@@ -149,7 +154,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
-            <p className="alm-src">按女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星推算（依许真君《玉匣记》）。</p>
+            <p className="alm-src">会查女方出嫁的吉利月份、按女方生肖不宜嫁娶的日子、亥日不嫁娶、今天和双方生肖是否相冲相害，以及当天的九星。这几项只有《玉匣记》按双方生肖逐条查，所以婚嫁时《玉匣记》说不宜的日子，别的书再说可以也不算好日子。</p>
           </div>
         )}
         {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">正在确认会员资格…确认后自动标出{eventLabel(event)}的日子，不用重新选。</p>}
@@ -268,8 +273,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       <div className="alm-side">
         {selected ? (
           <>
-            <AlmanacLeaf date={selected} judged={selJudged} event={event} />
-            <DayDetail date={selected} event={event} couple={couple} member={member} judged={selJudged} />
+            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} />
+            <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} />
           </>
         ) : autoPick ? (
           <p className="alm-wait">正在找这个月的候选日…</p>
@@ -279,8 +284,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       </div>
 
       <p className="alm-foot">
-        宜忌依
-        <a href={YUXIAJI_SOURCE.url} target="_blank" rel="noopener noreferrer">{YUXIAJI_SOURCE.title}</a>（维基文库）。月份按节气月建，冲煞按日支；择日为传统民俗参考。
+        宜忌是把《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书的说法合起来看的。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。
       </p>
 
       {showBar && (
@@ -306,10 +310,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 }
 
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
-function DayDetail({ date, event, couple, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; member: boolean; judged: Judged | null }) {
+function DayDetail({ date, event, couple, zhu, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
-  const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}` : null;
-  const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple));
+  const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple, zhu));
   const { error, loading } = remote;
   // 不显示上一天的依据：换日期时，取到之前只显示「正在查」。
   const data = loading ? null : remote.data;
@@ -349,6 +353,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
             这一天对「{eventLabel(ev)}」：{levelText(j)}
           </p>
           {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
+          {j.zonghe?.xz && <XzBlock xz={j.zonghe.xz} />}
           <p className="alm-why-note"><b>《玉匣记》{j.level === '忌' ? '说不宜的原因' : '说可以的原因'}</b></p>
           {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
             <p key={r}>{j.level === '忌' ? '✕' : '✓'} {plainYxj(r)}</p>
@@ -364,7 +369,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
             <p key={r} className="alm-why-note">· 留意：{plainCaution(r)}</p>
           ))}
           <details className="alm-orig">
-            <summary>看原文与原始依据</summary>
+            <summary>点击看原文与原始依据</summary>
             {j.zonghe?.why.map((r) => <p key={r}>{r}</p>)}
             {[...j.reasons, ...j.ji, ...j.cautions].map((r) => <p key={r}>{r}</p>)}
           </details>
@@ -373,15 +378,17 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
       {ev && general && (
         <div className="alm-scope">
           <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
-          <p>上面的结论是把五部古书对「{eventLabel(ev)}」的说法合起来看的，其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
+          <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的（《诹吉便览》依《协纪辨方书》编成，两书合算一票，共六票），其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
+          <p>古书神煞说法有宽有严，不必因一部书说凶就过分担心。择日传统上无论什么事，都要结合事主的八字与住宅房屋的坐向，以五行生克为主来定；这里看的只是日子本身。</p>
         </div>
       )}
+      {ev && data?.xzHours && <XzHours hours={data.xzHours} />}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
       {ev && data?.hours && (
         <div className="alm-hours">
           <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」的十二时辰<b>综合</b>吉凶<small>按这件事重算；只作挑时辰参考，不改这一天的判定</small></>} />
           <details className="zl-item">
-            <summary><b>时辰</b>每个时辰为什么吉、为什么凶</summary>
+            <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
               {data.hoursNote && <p className="zl-explain">{data.hoursNote}</p>}
               <HourList hours={data.hours} />
@@ -390,7 +397,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
         </div>
       )}
       <details className="alm-more">
-        <summary>展开看建除、二十八宿、九星、彭祖百忌等细节</summary>
+        <summary>点击看建除、二十八宿、九星、彭祖百忌等细节</summary>
         {data ? (
           <dl className="alm-rows">
             {data.rows.map((r) => (
@@ -416,7 +423,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
   );
 }
 
-/** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天怎么说；1.13.0 起计入综合等级。 */
+/** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙、董公、历学会通对这一天怎么说；都计入综合等级（D-0010）。 */
 function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   const lbl = ev ? eventLabel(ev) : '';
   const say = (v: string | null) => (v === '宜' ? `说可以${lbl}` : v === '忌' ? `说不宜${lbl}` : `没有提到${lbl}`);
@@ -434,7 +441,7 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
             </p>
             {(b.yi.length > 0 || b.ji.length > 0 || b.jishen.length > 0 || b.xiongshen.length > 0) && (
               <details className="alm-orig">
-                <summary>这部书当天还说了什么</summary>
+                <summary>点击看这部书当天还说了什么</summary>
                 {b.yi.length > 0 && <p>宜做的事：{b.yi.join('、')}</p>}
                 {b.ji.length > 0 && <p>忌做的事：{b.ji.join('、')}</p>}
                 {(b.jishen.length > 0 || b.xiongshen.length > 0) && <p>当天的吉神：{b.jishen.join('、') || '无'}；凶神：{b.xiongshen.join('、') || '无'}（神煞名照原书）</p>}
@@ -443,7 +450,7 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
           </li>
         ))}
       </ul>
-      <p className="alm-src">按节气算，今天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和最好，天宁、地宁、人宁次之，其余为凶。</p>
+      <p className="alm-src">按节气算，今天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和最好，天宁、地宁、人宁次之，其余为凶。《董公选择日要览》当天总断为凶的，写作「百事（凶）」。</p>
     </section>
   );
 }
@@ -558,3 +565,32 @@ const SECTIONS: Record<EventId, string> = {
   zaihua: '栽接移花果吉日（《鳌头通书》）',
 };
 const sectionOf = (id: EventId) => SECTIONS[id];
+
+/** 相主扶山（1.15.0，D-0011）：这一天与事主生年、住宅坐向的配合。 */
+function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> }) {
+  const head = xz.cls === '山重' ? '这件事以住宅坐向为主，兼看事主' : xz.cls === '命重' ? '这件事以事主本命为主' : xz.cls === '葬事' ? '丧葬之事，只看祭主是否天克地冲' : '这件事只排除冲犯事主的日子';
+  return (
+    <div className="alm-xz">
+      <p className="alm-why-note"><b>与你家八字、坐向的配合</b>（{head}）</p>
+      {xz.veto.map((r) => <p key={r}>✕ {r}（不宜用）</p>)}
+      {xz.minor.map((r) => <p key={r}>△ {r}（等级降一等）</p>)}
+      {xz.good.map((r) => <p key={r}>✓ {r}</p>)}
+      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{r}</p>)}
+      {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
+    </div>
+  );
+}
+
+/** 推荐时辰（D-0011 Y7）：只推荐时辰，不改这一天的等级。 */
+function XzHours({ hours }: { hours: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
+  const good = hours.filter((h) => h.ok && h.why.length);
+  const bad = hours.filter((h) => !h.ok);
+  return (
+    <div className="alm-xz-hours">
+      <h3 className="alm-basis-title">按你家八字、坐向挑时辰</h3>
+      {good.length ? good.map((h) => <p key={h.zhi}><b>{h.gz}时</b>：{h.why.join('；')}</p>) : <p className="alm-why-note">这一天没有特别相合的时辰。</p>}
+      {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${h.why.filter((w) => /时破|时刑|五不遇|冲/.test(w)).join('、')}）`).join('；')}</p>}
+      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法；合解冲、通关据造命法。时辰只作挑选参考，不改这一天的等级。</p>
+    </div>
+  );
+}

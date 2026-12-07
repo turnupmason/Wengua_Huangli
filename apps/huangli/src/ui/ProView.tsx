@@ -189,7 +189,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
                   </select>
                 </label>
               )}
-              <p className="pro-why">坐山只用于照录两部通书的坐山表（《永吉通书》卷八、《剋择讲义》二十四山总局），供师傅对照；候选日的吉凶仍按《玉匣记》，不论坐山。</p>
+              <p className="pro-why">坐山只用于照录两部通书的坐山表（《永吉通书》卷八、《剋择讲义》二十四山总局），供师傅对照；候选日的吉凶按五部古书综合来看，不论坐山。</p>
             </>
           )}
           <label>
@@ -441,7 +441,7 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
         <footer>
           <p>择日师：{v.master}　　馆号：{v.office}</p>
           <p className="ps-small">
-            依据：许真君《玉匣记》。{v.timeBasis}
+            依据：{Number(v.ruleset.split('.')[1] ?? 0) >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。{v.timeBasis}
             {kind === 'client' ? '择日为传统民俗参考。' : ` 日期来源：规则候选／师傅自定；时辰均为师傅自填。`}
           </p>
           {note && <p className="ps-small">{note}</p>}
@@ -488,16 +488,16 @@ function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: 
         </table>
       </div>
       <details>
-        <summary>《永吉通书》{y.title}：山论与避忌（{y.pages}）</summary>
+        <summary>点击看《永吉通书》{y.title}：山论与避忌（{y.pages}）</summary>
         {y.text.map((t) => <p key={t}>{t}</p>)}
         {y.notes.map((t) => <p key={t} className="c">注：{t}</p>)}
       </details>
       <details>
-        <summary>《永吉通书》造命名课</summary>
+        <summary>点击看《永吉通书》造命名课</summary>
         {y.ke.map((t) => <p key={t}>{t}</p>)}
       </details>
       <details>
-        <summary>《剋择讲义》{d.shan}山总局（{k.pages}）</summary>
+        <summary>点击看《剋择讲义》{d.shan}山总局（{k.pages}）</summary>
         <p>{k.basic.join('；')}</p>
         <p>山运：{k.shanyun.join('；')}</p>
         <p>龙运：{k.longyun.join('；')}</p>
@@ -506,7 +506,7 @@ function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: 
         <ul>{Object.entries(k.sha).map(([n, v]) => <li key={n}><b>{n}</b> {v}</li>)}</ul>
       </details>
       <details>
-        <summary>《剋择讲义》{d.shan}山：时宪度、透地、三元、开禧、七政、剋择</summary>
+        <summary>点击看《剋择讲义》{d.shan}山：时宪度、透地、三元、开禧、七政、剋择</summary>
         <ul>{Object.entries(k.more).map(([n, v]) => <li key={n}><b>{n}</b> {v.join('；')}</li>)}</ul>
       </details>
     </section>

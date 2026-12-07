@@ -1,6 +1,7 @@
 /**
  * 诸书对照与查漏补缺（ZHENGLI 11.4 G1；创始人 2026-12-06「玉匣记不是唯一，要做很多对比」「查漏补缺做到极致」）。
- * 数据 ./data/duizhao-720.json 由 docs/sources/data/duizhao_build.py 生成（协纪月表、鳌头逐日、诹吉便览逐日、臞仙逐月吉凶日；
+ * 数据 ./data/duizhao-720.json 由 docs/sources/data/duizhao_build.py 生成（协纪月表、鳌头逐日、诹吉便览逐日、臞仙逐月吉凶日、
+ * 1.14.0 起加董公逐日、历学会通逐日（D-0010）；
  * 节气月 × 日干支 720 格），与 docs 副本逐字节相同（tests/duizhao.test.ts）。只作对照与提醒，不改《玉匣记》口径的判定。
  */
 import DZ from './data/duizhao-720.json';
@@ -8,7 +9,7 @@ import { dayFacts, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
 type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean };
-type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string };
+type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string; dong: BookDay; lixue: BookDay };
 const MONTHS = DZ.months as unknown as Record<string, Record<string, Cell>>;
 const BOOKS = DZ.books as Record<string, string>;
 
@@ -33,8 +34,8 @@ export const ALIASES: Partial<Record<EventId, string[]>> = {
   yangzi: ['进人口'], dingsang: ['定磉'], shuzhu: ['竖柱'],
 };
 const ALL_JI = /诸事不宜|诸事不吉|百事不吉|百事不宜|凡事不宜|凡事不吉/;
-const ORDER = ['xieji', 'zhuji', 'aotou', 'quxian'] as const;
-const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉便览', aotou: '鳌头通书', quxian: '臞仙肘后神枢' };
+const ORDER = ['xieji', 'zhuji', 'aotou', 'quxian', 'dong', 'lixue'] as const;
+const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉便览', aotou: '鳌头通书', quxian: '臞仙肘后神枢', dong: '董公选择日要览', lixue: '历学会通' };
 
 const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t) => al.some((a) => t.includes(a)));
 
@@ -56,7 +57,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       const allJi = b.buyi || [...(b.ji ?? []), ...b.yi].some((t) => ALL_JI.test(t));
       if (ji.length) [verdict, hits] = ['忌', ji];
       else if (yi.length) [verdict, hits] = ['宜', yi];
-      else if (allJi) [verdict, hits] = ['忌', ['诸事不宜']];
+      else if (allJi) [verdict, hits] = ['忌', [(b.ji ?? []).find((t) => /百事|诸事/.test(t)) ?? '诸事不宜']]; // 董公写「百事（凶）」等，照录
       else verdict = '未提';
     }
     return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi };

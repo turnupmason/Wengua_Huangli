@@ -114,7 +114,7 @@ export function App() {
         <button type="button" className="app-big" aria-pressed={big} onClick={() => setBig(!big)} title="较大字号">{big ? '标准字' : '大字'}</button>
       </header>
       <main className="app-main">
-        {route.page === 'today' && <TodayView key={nav} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
+        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && <ProView entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
         {route.page === 'dianji' && (
