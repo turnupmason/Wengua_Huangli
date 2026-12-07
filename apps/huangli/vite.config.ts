@@ -1,8 +1,34 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
+
+/** 「典籍」频道在开发服务器上直接读仓库 docs/（知识库、机读数据、逐本盘点）。 */
+const docsRoot = path.resolve(here, '../../docs');
+const docsText = new Map<string, Promise<string>>();
+const docsFiles = {
+  async list() {
+    const out: { path: string; size: number }[] = [];
+    const walk = async (rel: string) => {
+      for (const e of await readdir(path.join(docsRoot, rel), { withFileTypes: true })) {
+        const r = `${rel}/${e.name}`;
+        if (e.isDirectory()) await walk(r);
+        else out.push({ path: r, size: (await stat(path.join(docsRoot, r))).size });
+      }
+    };
+    for (const d of ['knowledge', 'sources/data', 'sources/books']) await walk(d);
+    out.push({ path: 'sources/BOOKS.md', size: (await stat(path.join(docsRoot, 'sources/BOOKS.md'))).size });
+    return out;
+  },
+  read(p: string) {
+    let t = docsText.get(p);
+    if (!t) docsText.set(p, (t = readFile(path.join(docsRoot, p), 'utf8')));
+    return t;
+  },
+};
 
 /**
  * /api/almanac 与 /api/entitlement 的开发服务器：与 Cloudflare Worker（worker/index.ts）运行同一个处理函数
@@ -42,6 +68,23 @@ function almanacApi(mode: string): Plugin {
       };
       server.middlewares.use('/api/almanac', handler);
       server.middlewares.use('/api/entitlement', handler);
+      server.middlewares.use('/api/knowledge', async (req, res, next) => {
+        try {
+          const { handleKnowledgeRequest } = (await server.ssrLoadModule('/server/knowledge.ts')) as typeof import('./server/knowledge');
+          const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
+          const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
+          const answer = await handleKnowledgeRequest(
+            { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null },
+            { files: docsFiles, supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', ...(dev ? { member: async () => dev === 'member' } : {}) },
+          );
+          res.statusCode = answer.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(answer.body));
+        } catch (e) {
+          next(e); // 模块出错时回 500，不拖垮开发服务器
+        }
+      });
     },
   };
 }

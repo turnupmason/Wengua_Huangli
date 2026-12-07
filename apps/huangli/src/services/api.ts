@@ -23,6 +23,8 @@ let tokenProvider: () => Promise<string | null> = async () => null;
 export function setTokenProvider(p: () => Promise<string | null>) {
   tokenProvider = p;
 }
+/** 当前登录令牌（「典籍」频道的会员内容也用它）。 */
+export const currentToken = () => tokenProvider();
 
 const cache = new Map<string, Promise<unknown>>();
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {

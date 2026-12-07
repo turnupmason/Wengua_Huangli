@@ -4,15 +4,19 @@
  *   #/today?d=2026-12-05
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
  *   #/pro
+ *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { EVENT_LIST, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
 import { useEntitlement } from '../services/entitlement';
 import { PickView, type PickRoute } from './PickView';
 import { ProView } from './ProView';
 import { TodayView } from './TodayView';
 
-type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro' };
+// 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
+const DianjiView = lazy(() => import('./dianji/DianjiView'));
+
+type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro' } | { page: 'dianji'; hash: string };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -23,6 +27,7 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
   if (path === '/pro') return { page: 'pro' };
+  if (path === '/dianji' || path.startsWith('/dianji/')) return { page: 'dianji', hash };
   if (path === '/pick') {
     const d = q.get('d');
     const e = q.get('e');
@@ -101,6 +106,7 @@ export function App() {
           <a href="#/today" aria-current={tab === 'today' ? 'page' : undefined}>今日</a>
           <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>选日子</a>
           <a href="#/pro" aria-current={tab === 'pro' ? 'page' : undefined}>出日课</a>
+          <a href="#/dianji" aria-current={tab === 'dianji' ? 'page' : undefined}>典籍</a>
         </nav>
         <button type="button" className="app-big" aria-pressed={big} onClick={() => setBig(!big)} title="较大字号">{big ? '标准字' : '大字'}</button>
       </header>
@@ -108,6 +114,11 @@ export function App() {
         {route.page === 'today' && <TodayView key={nav} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && <ProView entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
+        {route.page === 'dianji' && (
+          <Suspense fallback={<p className="alm-state">正在打开典籍…</p>}>
+            <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+          </Suspense>
+        )}
       </main>
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>

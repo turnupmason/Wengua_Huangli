@@ -1,0 +1,49 @@
+/**
+ * 八字合婚：对照 B080 书中例（p053–p054 合婚软件例四柱与命卦）、吕才宫数年表（p042–p044，除 3 格书中误印）。
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { baziOf, hehun, lvcaiGong, type HehunTables } from '../src/domain/hehun';
+
+const json = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
+const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
+
+describe('八字合婚（B080）', () => {
+  it('书例四柱：男 1970-06-25 13:08、女 1972-11-24 13:08', () => {
+    expect(baziOf({ y: 1970, m: 6, d: 25, hh: 13 })).toMatchObject({ year: '庚戌', month: '壬午', day: '丙子', time: '乙未', nayin: '钗钏金' });
+    expect(baziOf({ y: 1972, m: 11, d: 24, hh: 13 })).toMatchObject({ year: '壬子', month: '辛亥', day: '己未', time: '辛未', nayin: '桑柘木' });
+  });
+
+  it('吕才宫数：书表 1925–1984 年（除 1930、1947、1967 三格误印）全合', () => {
+    const printed: Record<string, string> = json('B080-hehun.json').lvcai_jiugong.year_table_printed;
+    let n = 0;
+    for (const [y, v] of Object.entries(printed)) {
+      if (['1930', '1947', '1967'].includes(y)) continue;
+      const g = lvcaiGong(Number(y));
+      expect(`${g.male}-${g.female}`).toBe(v);
+      n++;
+    }
+    expect(n).toBe(57);
+  });
+
+  it('书例命卦：男 1970 震三、女 1972 中宫', () => {
+    expect(lvcaiGong(1970).male).toBe(3);
+    expect(lvcaiGong(1972).female).toBe(5);
+  });
+
+  it('书例合婚各法逐项', () => {
+    const r = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables);
+    const by = (m: string) => r.items.find((i) => i.method === m)!;
+    expect(by('纳音合婚').verdict).toBe('吉'); // 男金女木：吉（p038）
+    expect(by('属相合婚').verdict).toBe('中'); // 戌子无合冲害刑
+    expect(by('吕才九宫合婚').text).toContain('中婚（游魂）'); // 3-8（女 5 寄艮）
+    expect(by('婚凶年').text).toContain('男命忌卯年');
+    expect(by('嫁娶月').text).toContain('大利六月、十二月');
+    expect(by('六十女（剋择讲义）').text).toContain('女壬子');
+  });
+
+  it('立春前出生，命年属上一年', () => {
+    expect(baziOf({ y: 1984, m: 1, d: 20 }).year).toBe('癸亥');
+    expect(baziOf({ y: 1984, m: 1, d: 20 }).yearSolar).toBe(1983);
+  });
+});

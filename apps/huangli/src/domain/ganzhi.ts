@@ -1,0 +1,41 @@
+/**
+ * 干支、五行基础（六壬、奇门、合婚共用；后续八字、六壬 App 可直接搬走，不依赖黄历其他模块）。
+ */
+export const GAN = '甲乙丙丁戊己庚辛壬癸';
+export const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+export const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
+
+export type Xing = '木' | '火' | '土' | '金' | '水';
+const GAN_XING: Xing[] = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'];
+const ZHI_XING: Xing[] = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水'];
+const SHENG: Record<Xing, Xing> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+const KE: Record<Xing, Xing> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+
+export const zi = (z: string) => ZHI.indexOf(z);
+export const gi = (g: string) => GAN.indexOf(g);
+export const zhiAt = (n: number) => ZHI[((n % 12) + 12) % 12];
+/** 干或支的五行。 */
+export const xing = (c: string): Xing => (GAN.includes(c) ? GAN_XING[gi(c)] : ZHI_XING[zi(c)]);
+export const sheng = (a: Xing, b: Xing) => SHENG[a] === b;
+export const ke = (a: Xing, b: Xing) => KE[a] === b;
+/** 阳干阳支（甲丙戊庚壬、子寅辰午申戌）。 */
+export const isYang = (c: string) => (GAN.includes(c) ? gi(c) : zi(c)) % 2 === 0;
+export const jiaziIndex = (gz: string) => JIAZI.indexOf(gz);
+/** 本旬旬首（甲子、甲戌……）与空亡二支。 */
+export function xun(gz: string): { head: string; kong: [string, string] } {
+  const i = jiaziIndex(gz);
+  const head = i - (i % 10);
+  const z = zi(JIAZI[head][1]);
+  return { head: JIAZI[head], kong: [zhiAt(z + 10), zhiAt(z + 11)] };
+}
+/** 六亲：以「我」的五行看对方（生我父母、我生子孙、克我官鬼、我克妻财、同类兄弟）。 */
+export function liuqin(me: string, other: string): '父母' | '子孙' | '官鬼' | '妻财' | '兄弟' {
+  const a = xing(me);
+  const b = xing(other);
+  if (a === b) return '兄弟';
+  if (sheng(b, a)) return '父母';
+  if (sheng(a, b)) return '子孙';
+  if (ke(b, a)) return '官鬼';
+  return '妻财';
+}
+export const CHONG = (z: string) => zhiAt(zi(z) + 6);
