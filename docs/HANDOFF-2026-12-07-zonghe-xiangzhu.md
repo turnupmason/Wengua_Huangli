@@ -1,86 +1,87 @@
-# 续做提示：综合评级 1.14.0 与「相主扶山」（2026-12-07）
+# 两个账户的分工（2026-12-07）
 
-把下面整段贴给新会话即可。
+- **搭建账户**：本会话，分支 `claude/dreamy-poincare-8dc8e5`。
+  - 负责：1.14.0 合并、相主扶山的实施，以及 App 与网页。
+- **书籍账户**：另一个账户，分支 `claude/books-b087-b091`。
+  - 负责：逐页整理第七批 5 部书。
+  - 做完推送分支后，由搭建账户合并，把结论接进 ZHENGLI 第十三节和代码。
+
+下面「---」线以下，是给书籍账户的提示，整段贴进去即可。
 
 ---
 
-你在问卦•黄历仓库 `turnupmason/Wengua_Huangli` 续做上一个会话的工作。本机检出在 `D:\Wengua_Huangli`。上一个会话的工作树是 `D:\Wengua_Huangli\.claude\worktrees\dreamy-poincare-8dc8e5`，分支是 `claude/dreamy-poincare-8dc8e5`（已推送到 origin）。
+你在问卦•黄历仓库 `turnupmason/Wengua_Huangli` 里整理古籍。本机检出在 `D:\Wengua_Huangli`。只负责整理书，不改 App 代码，不改评级规则。
 
-## 先读
+## 开始
 
-1. 仓库的 `CLAUDE.md`，以及 `docs/HANDOFF.md`。
-2. `docs/rules/ZHENGLI.md` 第十二节（综合评级扩充，已实施）和第十三节（相主扶山，待定）。
-3. `docs/rules/candidates/XIANGZHU-FUSHAN.md`。
-4. `docs/decisions/0010-zonghe-liujia.md`。
+1. `git fetch origin`，检出分支 `claude/books-b087-b091`，最好建一个单独的 worktree。
+   - 这个分支已有：5 部书的登记（`docs/sources/AUDIT.md` 第七批）和几个起步脚本（`docs/sources/scripts/B08x…`、`B09x…`）。
+   - 起步脚本已有：B087–B088 抽文本、B089 抽文本与分类、B090 页面渲染、B091 页面渲染与放大。
+   - 这些只是起步，正文整理一本都还没开始。
+2. 先读：
+   - 仓库的 `CLAUDE.md`，尤其第四之二节古籍规矩。
+   - `docs/knowledge/README.md` 的「规矩」。
+   - `docs/sources/books/B085.md`：格式范例。
+   - `docs/rules/ZHENGLI.md` 第十三节：相主扶山方案。
+   - `docs/rules/candidates/XIANGZHU-FUSHAN.md`：F1–F9 证据底稿。
+3. 一律用中文回复创始人，也就是用户本人。
 
-一律用中文回复创始人，也就是用户本人。
+## 五部书
 
-## 已完成（分支 `claude/dreamy-poincare-8dc8e5`）
+文件在 `C:\Users\wtmas\Desktop\Huangli\`，书文件不进 Git。
 
-### 规则集 `yuxiaji-compat@1.14.0`（D-0010）：七部书、六票合看
+| 台账 | 文件 | 情况 |
+|---|---|---|
+| B089 | 造命宗镜集.docx | 约 56.5 万字、11 909 段，繁体原文附现代白话译文。白话译文有版权，不照抄 |
+| B087 | 滴天髓.pdf、滴天髓.docx | pdf 121 页，有文字层，注家待核；docx 是原文加简注。两本要对勘 |
+| B088 | 子平真诠-沈孝瞻原著.pdf | 27 页，有文字层 |
+| B090 | 罗经解定.pdf | 240 页扫描，无文字层 |
+| B091 | 地理铅弹子砂水要诀.pdf | 232 页扫描 |
 
-- 六票：
-  1. 《玉匣记》专项。
-  2. 《协纪》与《诹吉便览》：两书同源，合一票。
-  3. 《鳌头》。
-  4. 《臞仙》。
-  5. 《董公选择日要览》：只记书中点名的事。创始人原话：「不必被《董公选》里苛刻的神煞吓到」。
-  6. 《历学会通·中法选择部》。
-- 改动的文件：
-  - 数据：`docs/sources/data/duizhao_build.py` 重新生成 `duizhao-720.json`（docs 和 server 两份）。
-  - 代码：`server/duizhao.ts`、`server/zonghe.ts`（合票）。
-  - 界面：选日子页的说明文字。
-  - 基线：`tests/fixtures/baseline-yuxiaji-compat-1.14.0.json`。
-  - 规则记录 R-YXJ-1E0-001，变更记录 CHANGES.md。
-- 测试：`npx vitest run` 533 项通过、1 项跳过；`npm run build` 通过。
-- **还没合进主线 `claude/huangli-bootstrap`。** 合进去可能会触发自动部署，所以要等创始人点头才能合。
-  - 合好后，要把合并提交号告诉官网会话「黄历官网界面」（会话 id `local_8d179bd3-4851-44ca-b92e-5c3de0a9d6dd`）。
-  - 官网介绍页已按 `docs/site/GUJI_USAGE.md` 改好，在分支 `claude/huangli-site`，提交 `7ad9111`。它要等 1.14.0 合并后一起上线。
+两本扫描书的读法：用 pymupdf 渲染成图，放在草稿区，不进仓库；然后逐页看图读，每页都要记。
 
-### 「相主扶山」方案（ZHENGLI 第十三节，**代码未改**）
+## 每本要交的东西
 
-- 创始人的要求：
-  - 所有用事都要结合事主八字和**住宅**房屋坐向（不是坟地），以五行生克为主轴。
-  - 要分清什么时候以主为重、什么时候以山向为重。
-  - 要会用吉时通关化解。
-- 方案内容：
-  - 106 个入口分三类：山重、命重、通用。
-  - 相主、扶山的判法，以及怎样并进综合评级。
-  - 时柱化解。
-  - 分两层做。第一层按古籍口径，只看生年。第二层是子平造命补用神。
-- 待创始人逐条拍板：Y1 到 Y9。
-- 已查明，写进方案前要注意：
-  - 古籍择日书只看事主生年。《协纪》原话：「向来只论生年，不论生日」。
-  - 创始人资料里引的两句《协纪》，库里的全文找不到原句。对外文案只用 13.1 节列出的三句原话。
+照 CLAUDE.md 第四之二节：「必须任何知识点都不能落下，绝对不能偷懒」。
 
-## 进行中：新交 5 部书（台账 B087 至 B091，登记在 `docs/sources/AUDIT.md` 第七批）
+1. **盘点** `docs/sources/books/Bxxx.md`：
+   - 基本信息、序跋。著者、版本要据扉页核实。
+   - 逐卷盘点，以及精确到页或段号的覆盖清单。
+   - 扫描本要有逐页覆盖表，并写一个覆盖自检脚本。
+2. **知识库**：只用自己的话写，原文只引短句。
+   - 存放位置：
+     - B089 放 `docs/knowledge/zeri/`。
+     - B087、B088 放 `docs/knowledge/bazi/`。
+     - B090、B091 放 `docs/knowledge/fengshui/`。
+   - 能编程的内容写成步骤和表。
+   - 每篇开头写：来源文件、台账编号、整理人与日期、「AI 录入整理；创始人 2026-12-06 授权默认审定」。
+3. **可机读的表**：放 `docs/sources/data/Bxxx-*.json`，带自检。
+4. **复刻脚本**：一律入库，放 `docs/sources/scripts/Bxxx-*/`。
+5. **规则候选** `docs/rules/candidates/Bxxx.md`。每条带原文短引和页码（或段号），标明「可编程（写清输入、输出）」或「只能提示」。重点回答下面几个问题：
+   - **B089**：
+     - 哪些用事以主为重，哪些以山向为重？命与山冲突时怎么取舍？
+     - 造命看生年，还是看完整八字、日主、用神？有没有「补其原局之不足，损其有余」这类说法？创始人资料说出自卷五「造命要诀」。
+     - 时柱怎样化解：通关、取合解冲、贵人禄马到山到命、德神制煞。创始人资料说出自卷一「四柱法用日法」。
+     - 卷四「竖造吉日定局」能否录成机读表？
+     - 与《协纪》的关系：协纪卷三十三说据《选择宗镜》删改。
+   - **B087、B088**：
+     - 给出能编程的取用神步骤：输入完整八字和性别，输出旺衰、用神、喜神、忌神。两书分歧并列写出。
+     - 有没有调候用神表？有就录成机读表。
+     - 有没有讲择日、造命配合八字的话？
+     - 与现代书 B080 的用神法有何异同？B080 的用神法见 `docs/knowledge/bazi/B080-八字合婚.md` L46–51、L278。
+   - **B090**：
+     - 有没有「山命相参」？有没有「宁可命不合，不可山受克」这类说法？
+     - 怎样教普通用户用手机指南针定住宅坐山：磁偏角、正针缝针、兼向。
+     - 各种五行（正五行、双山、洪范、纳音、八卦）各用于何事？
+   - **B091**：
+     - 有没有择日、造命内容？创始人资料说张九仪强调「相主」，并批评只看纳音。
+     - 如果本书只讲砂水，照实写「本书未见」。
+     - 有没有阳宅坐向可用的规则？
 
-文件都在 `C:\Users\wtmas\Desktop\Huangli\`，不进 Git。上一个会话派了四个后台子代理去逐页整理，**可能没做完就因用量到了中断**。
+## 收尾
 
-| 书 | 应产出的文件 |
-|---|---|
-| B089《造命宗镜集》.docx（56.5 万字） | `docs/sources/books/B089.md`、`docs/knowledge/zeri/B089*`、`docs/rules/candidates/B089.md`、`docs/sources/data/B089-*`、`docs/sources/scripts/B089-造命宗镜集/` |
-| B087《滴天髓》.pdf 加 .docx；B088《子平真诠》.pdf | `docs/sources/books/B087.md`、`B088.md`、`docs/knowledge/bazi/B087-*`、`B088-*`、`docs/rules/candidates/B087-B088.md`、`docs/sources/scripts/B087-B088-滴天髓子平真诠/` |
-| B090《罗经解定》.pdf（240 页扫描） | `docs/sources/books/B090.md`（逐页覆盖表）、`docs/knowledge/fengshui/B090*`、`docs/sources/data/B090-*`、`docs/rules/candidates/B090.md`、`docs/sources/scripts/B090-罗经解定/` |
-| B091《地理铅弹子砂水要诀》.pdf（232 页扫描） | `docs/sources/books/B091.md`（逐页覆盖表）、`docs/knowledge/fengshui/B091*`、`docs/sources/data/B091-*`、`docs/rules/candidates/B091.md`、`docs/sources/scripts/B091-地理铅弹子/` |
-
-### 续做步骤
-
-1. 到上一个会话的工作树里，用 `git status` 看上面这些文件已经写到哪里：它们未提交，留在工作树里。逐本判断做到第几卷、第几页或第几段，**接着做，不要从头覆盖**。
-2. 每本都照 CLAUDE.md 第四之二节做：逐页、逐段一条不落；复刻脚本入库；书文件不进 Git。
-3. 扫描本的做法：用 pymupdf 渲染成图，放草稿区，不要放进仓库；再逐页看图读。
-4. 规则候选文件（`docs/rules/candidates/Bxxx.md`）要回答 ZHENGLI 第十三节和 XIANGZHU-FUSHAN.md 里 F1 到 F9 的核对问题。
-   - 例：《造命宗镜集》有没有「补其原局之不足，损其有余」这句、出在哪里。
-   - 例：两部八字书怎样取用神，写成能编程的步骤。
-   - 例：《罗经解定》有没有「山命相参」，以及怎样教用户用手机指南针定坐山。
-   - 例：《铅弹子砂水要诀》有没有择日内容；如果只讲砂水，照实写「本书未见」。
-5. 全部整理完后，把结论合进 ZHENGLI 第十三节：更新 13.1 和 Y1，并补上原句与出处。再同步更新 AUDIT.md（第七批的进度栏）、BOOKS.md、`docs/knowledge/README.md`、CHANGELOG、HANDOFF。
-6. 提交到 `claude/dreamy-poincare-8dc8e5`（或新开分支），推送，并用 `git ls-remote` 核对远端提交号。
-
-### 等创始人决定的事
-
-- 第十三节 Y1 到 Y9 拍板以后，照第四节流程实施相主扶山。实施次序见 13.3 末尾。
-  - 新文件 `server/xiangzhu.ts`。
-  - 「我家」资料卡：生日只存在设备上，接口只传干支和坐山。
-  - 升 1.15.0，重做基线。
-- 1.14.0 是否合进主线。
+1. 更新 `docs/sources/AUDIT.md` 第七批的进度栏、`docs/sources/BOOKS.md`、`docs/knowledge/README.md`。
+2. 在 `CHANGELOG.md` 加一条。
+3. `docs/rules/ZHENGLI.md` 不要改，留给搭建账户合并时改。
+4. 每做完一本就提交并推送 `claude/books-b087-b091`，用 `git ls-remote` 核对远端提交号，避免停在半路。
+5. 全部完成后，在 `docs/sources/books/` 写一份 `第七批-结论.md`：逐条回答 F1–F9 与上面的问题，给搭建账户用。
