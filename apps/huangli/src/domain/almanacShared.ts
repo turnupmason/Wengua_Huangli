@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.12.0',
+  version: '1.13.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -262,6 +262,35 @@ export interface AlmanacJudgedData {
   lunarLabel: string;
   ganzhi: string;
   jianchu: string;
+  /** 综合评级（1.13.0）：五家合看的等级与排序依据。 */
+  zonghe?: AlmanacZonghe;
+}
+
+export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
+/** 综合评级（1.13.0，docs/decisions/0008-zonghe.md）：玉匣记、协纪、诹吉便览、鳌头、臞仙合看。 */
+export interface AlmanacZonghe {
+  tier: ZongTier;
+  /** 同等级内的排序键，越大越好，逐项比较。 */
+  key: number[];
+  /** 说宜／说忌的书。 */
+  yes: string[];
+  no: string[];
+  /** 协纪宜忌等第（上、上次、中、中次、下、下下；不在表内为 null）。 */
+  dengdi: string | null;
+  why: string[];
+}
+export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
+/** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
+export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
+/** 候选：上吉、次吉、平（平＝诸书有分歧，排在后面）。 */
+export const isGood = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => TIERS.indexOf(tierOf(j)) <= 2;
+/** 排先后：等级优先，同级再逐项比较排序键（越大越好）。 */
+export function compareZonghe(a: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>): number {
+  const t = TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));
+  if (t) return t;
+  const [ka, kb] = [a.zonghe?.key ?? [], b.zonghe?.key ?? []];
+  for (let i = 0; i < Math.min(ka.length, kb.length); i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
+  return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
 }
 
 /** 依据一行（会员）。 */
@@ -313,7 +342,7 @@ export interface AlmanacDuizhao {
   ganzhi: string;
   /** 所选之事在各书有无对应名目可查。 */
   mapped: boolean;
-  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[] }[];
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean }[];
   /** 查漏补缺：哪几部书对所选之事说「忌」。 */
   gaps: string[];
 }

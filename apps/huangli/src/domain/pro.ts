@@ -89,7 +89,7 @@ export interface FinalItem {
   dateSource: '规则候选' | '师傅自定';
   hourSource: '师傅自填' | '未选';
   /** 定稿时规则给出的判语（待考证项为 null）。 */
-  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu'> | null;
+  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe'> | null;
   note: string;
 }
 
@@ -177,7 +177,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         hour: ch.hour?.trim() ?? '',
         dateSource: it.ruleEvent ? '规则候选' : '师傅自定',
         hourSource: ch.hour?.trim() ? '师傅自填' : '未选',
-        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu } : null,
+        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe } : null,
         note: ch.note?.trim() ?? '',
       };
     });

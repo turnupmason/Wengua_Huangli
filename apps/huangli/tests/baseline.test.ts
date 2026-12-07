@@ -19,7 +19,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.12.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.13.0.json';
+import v1120 from './fixtures/baseline-yuxiaji-compat-1.12.0.json';
 import v1110 from './fixtures/baseline-yuxiaji-compat-1.11.0.json';
 import v1100 from './fixtures/baseline-yuxiaji-compat-1.10.0.json';
 import v190 from './fixtures/baseline-yuxiaji-compat-1.9.0.json';
@@ -45,6 +46,7 @@ function explain120(event: string, date: string): string | null {
 }
 
 const code = (l: string) => (l === '上吉' ? 'S' : l === '吉' ? 'Y' : 'X');
+const zcode = (t?: string) => ({ 上吉: 'A', 次吉: 'B', 平: 'P', 凶: 'X', 大凶: 'Z' } as Record<string, string>)[t ?? ''] ?? '?';
 const months = Object.keys(base.events.banjia);
 /** 十二「节」：交节即换月建。 */
 const JIE = new Set(['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒']);
@@ -58,13 +60,22 @@ describe(`现行规则集 ${RULESET.id}@${RULESET.version} 与其基线一致`, 
     if (e.id === 'jiaqu') continue;
     it(`${e.label}: every day's level`, () => {
       const want = (base.events as Record<string, Record<string, string>>)[e.id];
-      for (const mo of months) expect(eventMonth(mo, e.id as EventId).days.map((d) => code(d.level)).join(''), `${e.id} ${mo}`).toBe(want[mo]);
+      const wantZ = (base.zonghe as Record<string, Record<string, string>>)[e.id];
+      for (const mo of months) {
+        const ds = eventMonth(mo, e.id as EventId).days;
+        expect(ds.map((d) => code(d.level)).join(''), `${e.id} ${mo}`).toBe(want[mo]);
+        expect(ds.map((d) => zcode(d.zonghe?.tier)).join(''), `综合 ${e.id} ${mo}`).toBe(wantZ[mo]);
+      }
     });
   }
   it('婚嫁: three couples, every day', () => {
     for (const [pair, byMonth] of Object.entries(base.jiaqu)) {
       const couple = { bride: [...pair][0], groom: [...pair][1] };
-      for (const mo of months) expect(eventMonth(mo, 'jiaqu', couple).days.map((d) => code(d.level)).join(''), `${pair} ${mo}`).toBe((byMonth as Record<string, string>)[mo]);
+      for (const mo of months) {
+        const ds = eventMonth(mo, 'jiaqu', couple).days;
+        expect(ds.map((d) => code(d.level)).join(''), `${pair} ${mo}`).toBe((byMonth as Record<string, string>)[mo]);
+        expect(ds.map((d) => zcode(d.zonghe?.tier)).join(''), `综合 ${pair} ${mo}`).toBe((base.zongheJiaqu as Record<string, Record<string, string>>)[pair][mo]);
+      }
     }
   });
   it('撕页与月历', () => {
@@ -327,13 +338,23 @@ describe('1.11.0：栽种己亥、开池塘死气、乘船危日、动土天转�
 });
 
 describe('1.12.0：只新增 24 个入口（《鳌头通书》），原有入口与婚嫁不变', () => {
-  const ev = base.events as Record<string, Record<string, string>>;
+  const ev = v1120.events as Record<string, Record<string, string>>;
   const old = v1110.events as Record<string, Record<string, string>>;
   it('原有入口逐日不变', () => {
     for (const id of Object.keys(old)) expect(ev[id], id).toEqual(old[id]);
   });
   it('婚嫁不变；新增 24 个', () => {
-    expect(base.jiaqu).toEqual(v1110.jiaqu);
+    expect(v1120.jiaqu).toEqual(v1110.jiaqu);
     expect(Object.keys(ev).length - Object.keys(old).length).toBe(24);
+  });
+});
+
+describe('1.13.0：综合评级只加综合等级，《玉匣记》专项逐日不变', () => {
+  it('原有入口与婚嫁的玉匣记等级与 1.12.0 相同', () => {
+    expect(base.events).toEqual(v1120.events);
+    expect(base.jiaqu).toEqual(v1120.jiaqu);
+  });
+  it('每个入口每天都有综合等级', () => {
+    for (const byMonth of Object.values(base.zonghe as Record<string, Record<string, string>>)) for (const s of Object.values(byMonth)) expect(s).toMatch(/^[ABPXZ]+$/);
   });
 });

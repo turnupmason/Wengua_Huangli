@@ -6,10 +6,10 @@
  * 2. 会员状态分四种（services/entitlement.ts）：查询中可以先选事项，确认会员后自动生效；不再一点就弹开通页。
  * 3. 选完事项，当前屏幕底部常驻「本月 N 个候选 · 看候选」条，点了跳到候选列表。
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
- * 5. 日历上吉凶兼用文字（上吉／吉／✕），不只靠颜色；可分享给家人。
+ * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；五家合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
@@ -64,7 +64,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
-  const good = eventReady ? eventData.data!.days.filter((d) => d.level !== '忌') : [];
+  // 综合评级（1.13.0）：上吉、次吉、平为候选，好的在前。
+  const good = eventReady ? eventData.data!.days.filter(isGood).sort(compareZonghe) : [];
   const nextGood = eventReady && !good.length ? eventData.data!.nextGood : null;
   const selJudged = selected && marking ? byDate.get(selected) ?? null : null;
   const yearWarn = eventReady ? eventData.data!.yearWarn : [];
@@ -194,20 +195,21 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {!monthData.data && <p className="alm-wait alm-grid-wait">{monthData.error ? '日历暂时连不上，稍后再试' : '正在排这个月…'}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {cells.map((c) => {
-              const lv = c.judged?.level;
+              const lv = c.judged ? tierOf(c.judged) : undefined;
+              const ok = !!c.judged && isGood(c.judged);
               const cls = [
                 'alm-cell',
                 c.inMonth ? '' : 'is-out',
                 c.weekend ? 'is-weekend' : '',
                 c.date === todayStr ? 'is-today' : '',
                 c.date === selected ? 'is-sel' : '',
-                lv === '上吉' ? 'lv-top' : lv === '吉' ? 'lv-yi' : lv === '忌' ? 'lv-ji' : '',
+                lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
-                <button key={c.date} type="button" className={cls} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${levelText(lv)}` : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
+                <button key={c.date} type="button" className={cls} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
                   <b>{c.day}</b>
                   <small className={c.subKind ? `is-${c.subKind}` : ''}>{c.sub}</small>
-                  {marking && lv ? lv !== '忌' ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+                  {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );
             })}
@@ -216,8 +218,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {marking && member ? (
               <>
                 <span><em className="seal-key is-top">上吉</em>最好</span>
-                <span><em className="seal-key">吉</em>可用</span>
-                <span><em className="seal-x-key">✕</em>不宜</span>
+                <span><em className="seal-key">次吉</em>可用</span>
+                <span><em className="seal-key">平</em>诸书有分歧</span>
+                <span><em className="seal-x-key">✕</em>凶</span>
               </>
             ) : (
               <>
@@ -231,7 +234,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
         {eventReady && good.length > 0 && (
           <div className="alm-list" ref={listRef} id="candidates">
-            <h3>{y}年{m}月宜{eventLabel(event)}的日子（{good.length}）</h3>
+            <h3>{y}年{m}月宜{eventLabel(event)}的日子（{good.length}，好的在前）</h3>
             <ul>
               {good.map((f) => (
                 <li key={f.date}>
@@ -239,10 +242,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="d"><b>{Number(f.date.slice(8))}</b><small>周{WEEK[weekday(f.date)]}</small></span>
                     <span className="t">
                       <b>农历{f.lunarLabel} · {f.ganzhi}日</b>
+                      {f.zonghe && <small>{f.zonghe.why[0]}</small>}
                       <small>{f.reasons.join('；') || `${f.jianchu}日`}</small>
                       {f.cautions.length > 0 && <small className="c">留意：{f.cautions.join('；')}</small>}
                     </span>
-                    <em className={`seal ${f.level === '上吉' ? 'is-top' : ''}`}>{f.level}</em>
+                    <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`}>{tierOf(f)}</em>
                   </button>
                 </li>
               ))}
@@ -329,10 +333,14 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
   return (
     <section className={`alm-basis ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       {j && ev && (
-        <div className={`alm-verdict ${j.level === '忌' ? 'is-ji' : 'is-yi'}`}>
+        <div className={`alm-verdict ${isGood(j) ? 'is-yi' : 'is-ji'}`}>
           <p className="alm-verdict-head">
-            这一天对「{eventLabel(ev)}」：{levelText(j.level)}
+            这一天对「{eventLabel(ev)}」：{levelText(j)}
           </p>
+          {j.zonghe?.why.map((r) => (
+            <p key={r} className="alm-why-note">· {r}</p>
+          ))}
+          <p className="alm-why-note"><b>《玉匣记》专项：{j.level === '忌' ? '不宜' : j.level}</b></p>
           {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
             <p key={r}>{j.level === '忌' ? '✕' : '✓'} {r}</p>
           ))}
@@ -345,10 +353,10 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
       {ev && general && (
         <div className="alm-scope">
           <p><b>通用日评</b>：{general.v}，{general.tag?.[0]}{warns.length ? `；百事忌：${warns.map((w) => w.v).join('、')}` : '；无百事忌'}。依建除黄黑道歌与百事忌日，适用于不分事项的一般吉凶。</p>
-          <p><b>专项判断</b>：依《{sectionOf(ev)}》等本事条文，只回答「{eventLabel(ev)}」。{j && j.level !== '忌' && general.tag && !general.tag[1] ? '两者不一致时：现行口径以专项条文为准，通用日评的黑道只作留意（沿用旧版规则）。' : '两者分别列出，以专项条文为准。'}</p>
+          <p><b>专项判断</b>：依《{sectionOf(ev)}》等本事条文，只回答「{eventLabel(ev)}」。上面的等级由《玉匣记》专项、通用日评与下面诸书对照合看而定。</p>
         </div>
       )}
-      {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} level={j?.level ?? null} />}
+      {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
       <details className="alm-more">
         <summary>展开看建除、二十八宿、九星、彭祖百忌等细节</summary>
         {data ? (
@@ -376,15 +384,12 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
   );
 }
 
-/** 诸书对照与查漏补缺（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天怎么说；只作对照，不改上面的判断。 */
-function Duizhao({ d, ev, level }: { d: AlmanacDuizhao; ev?: EventId; level: string | null }) {
+/** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天怎么说；1.13.0 起计入综合等级。 */
+function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   const lbl = ev ? eventLabel(ev) : '';
   return (
     <section className="alm-duizhao">
       <h3 className="alm-basis-title">诸书对照</h3>
-      {ev && d.gaps.length > 0 && level !== '忌' && (
-        <p className="alm-gap">⚠ 查漏补缺：{d.gaps.join('；')} 对「{lbl}」作忌。上面的判断按《玉匣记》口径，用前请留意。</p>
-      )}
       {ev && !d.mapped && <p className="alm-why-note">· 「{lbl}」在这几部书的逐日表里没有对应名目，只列各书当日宜忌。</p>}
       <ul className="alm-books">
         {d.books.map((b) => (

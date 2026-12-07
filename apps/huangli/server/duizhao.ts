@@ -4,7 +4,7 @@
  * 节气月 × 日干支 720 格），与 docs 副本逐字节相同（tests/duizhao.test.ts）。只作对照与提醒，不改《玉匣记》口径的判定。
  */
 import DZ from './data/duizhao-720.json';
-import { dayFacts } from './yuxiaji';
+import { dayFacts, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
 type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean };
@@ -38,8 +38,7 @@ const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉
 
 const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t) => al.some((a) => t.includes(a)));
 
-export function duizhaoOf(date: string, event?: EventId): AlmanacDuizhao {
-  const f = dayFacts(date);
+export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(date)): AlmanacDuizhao {
   const cell = MONTHS[String(f.monthNo)][f.ganzhi];
   const al = event ? ALIASES[event] : undefined;
   const books = ORDER.map((id) => {
@@ -60,7 +59,7 @@ export function duizhaoOf(date: string, event?: EventId): AlmanacDuizhao {
       else if (allJi) [verdict, hits] = ['忌', ['诸事不宜']];
       else verdict = '未提';
     }
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits };
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

@@ -14,8 +14,9 @@
  *   会员资格在服务器上查（Supabase 的 memberships 与新账号三天体验，和断语同一口径），不信客户端说的。
  */
 import { duizhaoOf } from './duizhao';
-import { EVENT_LIST, RULESET_TAG, ZODIAC, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId } from '../src/domain/almanacShared';
-import { dayFacts, goodDays, judge, marriageYear, today, type Judged } from './yuxiaji';
+import { zongheOf } from './zonghe';
+import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId } from '../src/domain/almanacShared';
+import { dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { todayZiliao } from './today-extra';
@@ -64,9 +65,13 @@ const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slic
 export function leafOf(date: string): AlmanacLeafData {
   const t = today(date);
   const f = t.facts;
-  const yi = t.yi.map((r) => r.label);
-  if (t.qifu.verdict === '大吉' || t.qifu.verdict === '吉') yi.push('祈福还愿');
-  const ji = [...t.warnings.map((w) => w.name), ...t.ji.map((r) => r.label)];
+  // 综合评级（1.13.0）：宜＝五家合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
+  const buyi = !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi;
+  const zs = t.all.map((r) => ({ label: r.label, level: r.j.level, date, zonghe: zongheOf(date, r.id, r.j.level, f) }));
+  const named = new Set(t.ji.map((r) => r.label));
+  const yi = buyi ? [] : zs.filter((r) => TIERS.indexOf(r.zonghe.tier) <= 1).sort(compareZonghe).map((r) => r.label);
+  if (!buyi && (t.qifu.verdict === '大吉' || t.qifu.verdict === '吉')) yi.push('祈福还愿');
+  const ji = [...t.warnings.map((w) => w.name), ...(buyi ? ['诸事不宜'] : zs.filter((r) => r.zonghe.tier === '大凶' || (r.zonghe.tier === '凶' && named.has(r.label))).map((r) => r.label))];
   if (f.zhi === '亥') ji.push('嫁娶');
   if (t.qifu.verdict === '凶') ji.push('祈福还愿');
   return {
@@ -116,7 +121,7 @@ export function monthCells(month: string): AlmanacCellData[] {
 
 // ---------------------------------------------------------------- 会员
 
-const judgedOf = (j: Judged): AlmanacJudgedData => ({
+const judgedOf = (j: Judged, event: EventId): AlmanacJudgedData => ({
   date: j.date,
   level: j.level,
   reasons: j.reasons,
@@ -125,25 +130,23 @@ const judgedOf = (j: Judged): AlmanacJudgedData => ({
   lunarLabel: j.facts.lunarLabel,
   ganzhi: j.facts.ganzhi,
   jianchu: j.facts.jianchu,
+  zonghe: zongheOf(j.date, event, j.level, j.facts),
 });
 
 export function eventMonth(month: string, event: EventId, couple?: Couple): AlmanacEventAnswer {
   const days = Array.from({ length: daysIn(month) }, (_, i) => {
-    const d = judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple));
-    // 查漏补缺（ZHENGLI 11.4）：《玉匣记》口径可用、而他书逐日表作忌的，加一条留意，不改等级。
-    if (d.level !== '忌') {
-      const gaps = duizhaoOf(d.date, event).gaps;
-      if (gaps.length) d.cautions = [...d.cautions, `他书有忌：${gaps.join('；')}`];
-    }
-    return d;
+    return judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple), event);
   });
   let nextGood: string | null = null;
-  if (!days.some((d) => d.level !== '忌')) {
+  if (!days.some(isGood)) {
     const [y, m] = month.split('-').map(Number);
     for (let k = 1; k <= 12 && !nextGood; k++) {
       const d = new Date(Date.UTC(y, m - 1 + k, 1));
       const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
-      nextGood = goodDays(event, `${mm}-01`, daysIn(mm), couple)[0]?.date ?? null;
+      for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
+        const j = judge(event, `${mm}-${pad(i)}`, couple);
+        if (isGood({ level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts) })) nextGood = j.date;
+      }
     }
   }
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
@@ -162,7 +165,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple): Almanac
     ...(t.de.length ? [{ k: '吉神', v: t.de.join('、'), q: '凡嫁娶、动土、交易，宜用天德、月德日。' }] : []),
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];
-  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple)) : null;
+  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple), event) : null;
   return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event) };
 }
 

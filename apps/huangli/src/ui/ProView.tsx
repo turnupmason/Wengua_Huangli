@@ -3,7 +3,7 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ZODIAC, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
+import { ZODIAC, compareZonghe, isGood, tierOf, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
 import { KE_TYPES, SHAN_24, SHAN_JIAN, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
@@ -260,7 +260,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
 function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; days: Judged[] | null; error: boolean; member: boolean; choice: { date?: string; hour?: string; note?: string }; onChoice: (p: { date?: string; hour?: string; note?: string }) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = ['', '', '二', '三', '四', '五'][n] ?? String(n);
   const [cmp, setCmp] = useState<string[]>([]);
-  const good = (days ?? []).filter((d) => d.level !== '忌');
+  const good = (days ?? []).filter(isGood).sort(compareZonghe);
   const needCouple = it.needs.includes('couple') && !(c.couple?.bride && c.couple?.groom);
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
@@ -280,8 +280,8 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
       ) : (
         <>
           <p className="pro-count">
-            {c.from} 起 {c.months} 个月内：候选 <b>{good.length}</b> 天{good.length === 1 ? '（只有一个候选：其余日子都犯了本事所忌，见下）' : ''}
-            {good.length === 0 && '。这段时间没有符合本事条文的日子，可以放宽月份范围。'}
+            {c.from} 起 {c.months} 个月内：候选 <b>{good.length}</b> 天{good.length > 1 ? '，好的在前' : ''}
+            {good.length === 0 && '。这段时间诸书合看没有可用的日子，可以放宽月份范围。'}
           </p>
           {good.length > 0 && (
             <ul className="pro-cands">
@@ -290,6 +290,7 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
                   <span className="pro-d">
                     <b>{dateLabel(d.date)}</b>
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
+                    {d.zonghe && <small>{d.zonghe.why[0]}</small>}
                     <small>{d.reasons.join('；')}</small>
                     {d.cautions.length > 0 && <small className="c">留意：{d.cautions.join('；')}</small>}
                     {shanDays?.days[d.date] && (
@@ -298,7 +299,7 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
                       </small>
                     )}
                   </span>
-                  <em className={`seal ${d.level === '上吉' ? 'is-top' : ''}`}>{d.level}</em>
+                  <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</em>
                   <span className="pro-acts">
                     <button type="button" aria-pressed={cmp.includes(d.date)} onClick={() => toggleCmp(d.date)}>{cmp.includes(d.date) ? '取消比较' : '比较'}</button>
                     <button type="button" aria-pressed={choice.date === d.date} onClick={() => onChoice({ date: d.date })}>{choice.date === d.date ? '已定此日' : '定为此日'}</button>
@@ -315,7 +316,7 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
           <span>时辰（可留空）</span>
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value })} placeholder="例：巳时（9–11 点）" />
         </label>
-        <p className="pro-why">现行规则集没有经核实的择时规则，不自动给时辰；填写即为师傅意见，日课表上注明「师傅自填」。</p>
+        <p className="pro-why">现在没有择时规则，不自动给时辰；填写即为师傅意见，日课表上注明「师傅自填」。</p>
         {it.ruleEvent && (
           <label className="pro-wide"><span>师傅补充意见（可留空）</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} /></label>
         )}
@@ -331,14 +332,15 @@ function Compare({ a, b, others }: { a: Judged; b: Judged; others: { it: KeItemD
     <td>
       <b>{dateLabel(d.date)}</b>
       <p>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</p>
-      <p className={`seal-inline ${d.level === '上吉' ? 'is-top' : ''}`}>{d.level}</p>
+      <p className={`seal-inline ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</p>
+      {d.zonghe && <p className="c">{d.zonghe.why[0]}</p>}
       {only(d.reasons, o.reasons).map((r) => <p key={r}>＋ {r}</p>)}
       {only(d.cautions, o.cautions).map((r) => <p key={r} className="c">· {r}</p>)}
       {others.map(({ it, days }) => {
         const j = days?.find((x) => x.date === d.date);
         return (
           <p key={it.id} className="pro-other">
-            同日对「{it.label}」：{j ? levelText(j.level) : '…'}
+            同日对「{it.label}」：{j ? levelText(j) : '…'}
             {j && j.level === '忌' && <small>（{j.ji.join('；')}）</small>}
           </p>
         );
@@ -403,17 +405,18 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
                 <td>
                   {it.judged ? (
                     kind === 'client' ? (
-                      <>{levelText(it.judged.level)}：{it.judged.reasons[0] ?? `${it.judged.jianchu}日`}</>
+                      <>{levelText(it.judged)}：{it.judged.reasons[0] ?? `${it.judged.jianchu}日`}</>
                     ) : (
                       <>
-                        <p>{levelText(it.judged.level)} · {it.judged.jianchu}日</p>
+                        <p>{levelText(it.judged)} · {it.judged.jianchu}日</p>
+                        {it.judged.zonghe && <p>{it.judged.zonghe.why[0]}</p>}
                         {it.judged.reasons.map((r) => <p key={r}>✓ {r}</p>)}
                         {it.judged.cautions.map((r) => <p key={r}>· {r}</p>)}
                         {it.judged.ji.map((r) => <p key={r}>✕ {r}</p>)}
                       </>
                     )
                   ) : (
-                    <>师傅自定（产品现行规则集无此项条文）</>
+                    <>师傅自定</>
                   )}
                   {it.note && <p className="ps-note">师傅意见：{it.note}</p>}
                 </td>

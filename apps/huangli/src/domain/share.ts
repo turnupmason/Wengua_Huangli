@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { type AlmanacJudgedData } from './almanacShared';
+import { tierOf, type AlmanacJudgedData } from './almanacShared';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -14,11 +14,11 @@ export function shareText(opts: { date: string; eventLabel?: string; judged?: Al
   const { date, eventLabel, judged, coupleLine, url } = opts;
   const lines: string[] = [];
   if (eventLabel && judged) {
-    const verdict = judged.level === '忌' ? '不宜' : judged.level;
-    lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${verdict}`);
+    lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${tierOf(judged)}`);
     if (coupleLine) lines.push(coupleLine);
+    if (judged.zonghe) lines.push(judged.zonghe.why[0]);
     const why = judged.level === '忌' ? judged.ji : judged.reasons;
-    if (why.length) lines.push(`${judged.level === '忌' ? '不宜的原因' : '依据'}：${why.join('；')}`);
+    if (why.length) lines.push(`《玉匣记》${judged.level === '忌' ? '所忌' : '依据'}：${why.join('；')}`);
     if (judged.cautions.length) lines.push(`留意：${judged.cautions.join('；')}`);
   } else {
     lines.push(`${dateLabel(date)}`);
