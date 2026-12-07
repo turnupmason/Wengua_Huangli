@@ -39,3 +39,4 @@
 
 ## 2026-12-07 第七批（相主扶山第二层底本，分支 claude/books-b087-b091）
 - 八字：[bazi/B088-子平真诠.md](bazi/B088-子平真诠.md)（47 篇全录；月令取格 12 步、成败救应、分局取运 49 条；表 [B088-geju.json](../sources/data/B088-geju.json)）
+- 择日：[zeri/B089-造命宗镜集.md](zeri/B089-造命宗镜集.md)（总纲）＋ [zeri/B089/](zeri/B089/) 8 份逐段稿（11 908 段全覆盖）；数据 `docs/sources/data/B089-*.json` 21 份
