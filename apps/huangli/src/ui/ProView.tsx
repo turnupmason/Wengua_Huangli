@@ -75,12 +75,7 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
           <h2>出日课</h2>
         </div>
       </header>
-      <p className="pro-intro">为客户承接一份委托：分别为每项用事筛日、比较候选、定日定时、定稿，打印带馆号与署名的日课表。家庭自用不必建委托，直接在「选日子」里选事项即可。</p>
-      <div className="pro-start">
-        <button type="button" onClick={() => start('marriage')}>新建婚嫁日课<small>纳采 · 安床 · 嫁娶</small></button>
-        <button type="button" onClick={() => start('ruzhai')}>新建入宅日课<small>入宅 · 安床</small></button>
-        <button type="button" onClick={() => start('zaozang')}>新建造葬日课<small>竖造 · 安葬 · 坐山资料</small></button>
-      </div>
+      <p className="pro-intro">为客户逐项筛日、定日，定稿后打印带馆号与署名的日课表。家庭自用请到「选日子」。</p>
       {list.length > 0 && (
         <section className="pro-list">
           <h3>本机保存的委托（{list.length}）</h3>
@@ -96,6 +91,11 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
           </ul>
         </section>
       )}
+      <div className="pro-start">
+        <button type="button" onClick={() => start('marriage')}>新建婚嫁日课<small>纳采 · 安床 · 嫁娶</small></button>
+        <button type="button" onClick={() => start('ruzhai')}>新建入宅日课<small>入宅 · 安床</small></button>
+        <button type="button" onClick={() => start('zaozang')}>新建造葬日课<small>竖造 · 安葬 · 坐山资料</small></button>
+      </div>
       <p className="alm-src">委托资料只存在这台设备上，不上传。</p>
     </div>
   );
@@ -123,6 +123,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
       /* 有问题时按钮本就是灰的 */
     }
   };
+  const jump = (id: string) => document.getElementById(`pro-s-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (printing) return <PrintSheet c={c} v={printing.v} kind={printing.kind} onClose={() => setPrinting(null)} />;
   return (
     <div className="pro-page">
@@ -133,8 +134,21 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
         </div>
         <button type="button" className="pro-back" onClick={onBack}>‹ 全部委托</button>
       </header>
+      {/* 进度：哪项定了、哪项没定，点了跳到那一节 */}
+      <nav className="pro-steps" aria-label="进度">
+        <button type="button" onClick={() => jump('info')}>资料</button>
+        {type.items.filter((it) => c.items.includes(it.id)).map((it) => {
+          const d = c.choices[it.id]?.date;
+          return (
+            <button key={it.id} type="button" className={d ? 'is-done' : ''} onClick={() => jump(it.id)}>
+              {it.label.replace(/（.*）$/, '')} {d ? `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 ✓` : '未定'}
+            </button>
+          );
+        })}
+        <button type="button" className={c.finals.length ? 'is-done' : ''} onClick={() => jump('final')}>定稿{c.finals.length ? ' ✓' : ''}</button>
+      </nav>
 
-      <section className="pro-card">
+      <section className="pro-card" id="pro-s-info">
         <h3>一、委托资料</h3>
         <div className="pro-form">
           <label><span>馆号</span><input value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder="例：某某堂" /></label>
@@ -230,10 +244,10 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
         return <ItemPanel key={it.id} n={i + 2} it={it} c={c} days={r.days} error={r.error} member={member} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((x) => x.it.id !== it.id && c.items.includes(x.it.id) && x.it.ruleEvent).map((x) => ({ it: x.it, days: x.r.days }))} shanDays={it.needs.includes('shan') ? shanState.data : null} />;
       })}
 
-      <section className="pro-card">
+      <section className="pro-card" id="pro-s-final">
         <h3>定稿与打印</h3>
         {problems.length > 0 ? (
-          <ul className="pro-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          <ul className="pro-problems" aria-label="定稿前还差">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
         ) : (
           <p className="pro-why">资料齐全。定稿会记下各用事的日期、时辰、时间基准与师傅意见；以后规则更新，旧单仍按定稿重印。</p>
         )}
@@ -263,6 +277,10 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
 function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; days: Judged[] | null; error: boolean; member: boolean; choice: { date?: string; hour?: string; note?: string }; onChoice: (p: { date?: string; hour?: string; note?: string }) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = ['', '', '二', '三', '四', '五'][n] ?? String(n);
   const [cmp, setCmp] = useState<string[]>([]);
+  // 定了日就只显示那一天；候选先列前 5 天。
+  const [changing, setChanging] = useState(false);
+  const [all, setAll] = useState(false);
+  const FIRST = 5;
   const good = (days ?? []).filter(isGood).sort(compareZonghe);
   const needCouple = it.needs.includes('couple') && !(c.couple?.bride && c.couple?.groom);
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
@@ -270,7 +288,7 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
   const rank = useMemo(() => rankMonth(days ?? []), [days]);
   const bestDates = new Set(rank.best.map((d) => d.date));
   return (
-    <section className="pro-card">
+    <section className="pro-card" id={`pro-s-${it.id}`}>
       <h3>{cn}、{it.label}<small>（原名：{it.ancient}）</small></h3>
       <p className="pro-why">{it.note}</p>
       {!it.ruleEvent ? (
@@ -288,16 +306,14 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
             {c.from} 起 {c.months} 个月内：候选 <b>{good.length}</b> 天{good.length > 1 ? '，好的在前' : ''}
             {good.length === 0 && '。这段时间诸书合看没有可用的日子，可以放宽月份范围。'}
           </p>
-          <RankCard rank={rank} label={it.label} scope={`${c.months} 个月内`} onPick={(d) => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
           {good.length > 0 && (
             <ul className="pro-cands">
-              {good.map((d) => (
+              {(choice.date && !changing ? good.filter((d) => d.date === choice.date) : all ? good : good.slice(0, FIRST)).map((d) => (
                 <li key={d.date} id={`cand-${it.id}-${d.date}`} className={choice.date === d.date ? 'on' : ''}>
                   <span className="pro-d">
                     <b>{dateLabel(d.date)}</b>
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
                     {d.zonghe && <small>{plainVotes(d.zonghe)}</small>}
-                    <small>{d.reasons.map(plainYxj).join('；')}</small>
                     {d.cautions.some(shown) && <small className="c">留意：{d.cautions.filter(shown).map(plainCaution).join('；')}</small>}
                     {shanDays?.days[d.date] && (
                       <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
@@ -310,12 +326,30 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
                     <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</em>
                   </span>
                   <span className="pro-acts">
-                    <button type="button" aria-pressed={cmp.includes(d.date)} onClick={() => toggleCmp(d.date)}>{cmp.includes(d.date) ? '取消比较' : '比较'}</button>
-                    <button type="button" aria-pressed={choice.date === d.date} onClick={() => onChoice({ date: d.date })}>{choice.date === d.date ? '已定此日' : '定为此日'}</button>
+                    {choice.date === d.date && !changing ? (
+                      <button type="button" onClick={() => setChanging(true)}>换一天</button>
+                    ) : (
+                      <>
+                        <button type="button" aria-pressed={cmp.includes(d.date)} onClick={() => toggleCmp(d.date)}>{cmp.includes(d.date) ? '取消比较' : '比较'}</button>
+                        <button type="button" className="is-main" aria-pressed={choice.date === d.date} onClick={() => { onChoice({ date: d.date }); setChanging(false); }}>{choice.date === d.date ? '已定此日' : '定为此日'}</button>
+                      </>
+                    )}
                   </span>
                 </li>
               ))}
             </ul>
+          )}
+          {choice.date && !changing && !good.some((d) => d.date === choice.date) && (
+            <p className="pro-chosen">已定：{dateLabel(choice.date)}（不在候选里）<button type="button" onClick={() => setChanging(true)}>换一天</button></p>
+          )}
+          {(!choice.date || changing) && !all && good.length > FIRST && (
+            <button type="button" className="pro-morecands" onClick={() => setAll(true)}>再看 {good.length - FIRST} 天 ›</button>
+          )}
+          {(!choice.date || changing) && (rank.best.length > 0 || rank.worst.length > 0) && (
+            <details className="alm-rank-wrap">
+              <summary>最好、最该避开的一天，怎么比出来的</summary>
+              <RankCard rank={rank} label={it.label} scope={`${c.months} 个月内`} onPick={(d) => { setAll(true); setTimeout(() => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }} />
+            </details>
           )}
           {cmp.length === 2 && <Compare a={byDate.get(cmp[0])!} b={byDate.get(cmp[1])!} others={others} />}
         </>

@@ -37,6 +37,7 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await anchuang.locator('.pro-cands li').first().waitFor();
   const aCount = await anchuang.locator('.pro-cands li').count();
   assert(aCount > 0, `安床 2027-03 候选 ${aCount} 天`);
+  if (await anchuang.locator('.pro-morecands').count()) await anchuang.locator('.pro-morecands').click(); // 候选先列 5 天
   // 比较 3 月 2 日与 3 月 20 日，并看同日对嫁娶的结论
   await anchuang.locator('.pro-cands li', { hasText: '2027年3月2日' }).getByRole('button', { name: '比较' }).click();
   await anchuang.locator('.pro-cands li', { hasText: '2027年3月20日' }).getByRole('button', { name: '比较' }).click();
