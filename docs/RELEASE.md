@@ -5,9 +5,9 @@
 | # | 动作 | 前置 | 状态 |
 |---|---|---|---|
 | R1 | 合并开发分支到 `main` | 创始人审阅 | 待定 |
-| R2 | 部署黄历 Worker（`apps/huangli/wrangler.jsonc`，名称 `wengua-huangli`） | Cloudflare 权限；决定域名（如 huangli.wengualabs.com 或 wengualabs.com/huangli/app）；`SUPABASE_URL`、`SUPABASE_ANON_KEY` 填原项目公开值；`ALLOWED_ORIGINS` | 未执行 |
-| R3 | 官网接入 `/huangli` 介绍页与首页双入口 | 原仓库单独分支，见 docs/site/INTEGRATION.md | 未执行 |
-| R4 | Supabase：在 Authentication → URL Configuration 加黄历网页版回跳地址 | R2 地址确定 | 未执行 |
+| R2 | 部署黄历 Worker（`apps/huangli/wrangler.jsonc`，名称 `wengua-huangli`） | Cloudflare 权限；用 `npm run build:site` 构建（地址已定 wengualabs.com/huangli/app/，接口 /huangli/api/*，创始人 2026-12-07；见 docs/site/INTEGRATION.md 第 0、2 节）；`SUPABASE_URL`、`SUPABASE_ANON_KEY` 填原项目公开值；`ALLOWED_ORIGINS` | 未执行 |
+| R3 | 官网接入 `/huangli` 介绍页、`/huangli/app/` 转发与首页「黄历」入口 | 原仓库单独分支，见 docs/site/INTEGRATION.md | 未执行 |
+| R4 | Supabase：在 Authentication → URL Configuration 加黄历网页版回跳地址 | 地址 `https://wengualabs.com/huangli/app/` | 未执行 |
 | R5 | 客户端登录界面接入（Apple、Google、邮箱） | 迁移 `accounts.ts` 等，或复用原 App 登录页；`setTokenProvider` | 未开发 |
 | R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
 | R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |

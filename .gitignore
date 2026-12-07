@@ -3,6 +3,8 @@ dist/
 .env
 .env.*
 !.env.example
+# 官网子路径构建（wengualabs.com/huangli/app）用的公开值，不是密钥；见 docs/site/INTEGRATION.md
+!.env.site
 *.log
 .DS_Store
 test-results/
