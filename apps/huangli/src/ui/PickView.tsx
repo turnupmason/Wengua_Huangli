@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
+import { plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
@@ -247,9 +248,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="d"><b>{Number(f.date.slice(8))}</b><small>周{WEEK[weekday(f.date)]}</small></span>
                     <span className="t">
                       <b>农历{f.lunarLabel} · {f.ganzhi}日</b>
-                      {f.zonghe && <small>{f.zonghe.why[0]}</small>}
-                      <small>{f.reasons.join('；') || `${f.jianchu}日`}</small>
-                      {f.cautions.length > 0 && <small className="c">留意：{f.cautions.join('；')}</small>}
+                      {f.zonghe && <small>{plainVotes(f.zonghe)}</small>}
+                      <small>{f.reasons.map(plainYxj).join('；') || `${f.jianchu}日`}</small>
+                      {f.cautions.length > 0 && <small className="c">留意：{f.cautions.map(plainCaution).join('；')}</small>}
                     </span>
                     <span className="seals">
                       {bestDates.has(f.date) && <em className="seal is-best">最吉</em>}
@@ -313,6 +314,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
   const data = loading ? null : remote.data;
   const [copied, setCopied] = useState(false);
   const j = judged ?? data?.judged ?? null;
+  const plain = j?.zonghe ? plainZonghe(j.zonghe) : null;
   const coupleLine = couple ? `女方属${animalOf(couple.bride)}，男方属${animalOf(couple.groom)}` : undefined;
   const share = async () => {
     const url = typeof location !== 'undefined' ? location.href : undefined;
@@ -345,23 +347,32 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
           <p className="alm-verdict-head">
             这一天对「{eventLabel(ev)}」：{levelText(j)}
           </p>
-          {j.zonghe?.why.map((r) => (
-            <p key={r} className="alm-why-note">· {r}</p>
-          ))}
-          <p className="alm-why-note"><b>《玉匣记》专项：{j.level === '忌' ? '不宜' : j.level}</b></p>
+          {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
+          <p className="alm-why-note"><b>《玉匣记》{j.level === '忌' ? '说不宜的原因' : '说可以的原因'}</b></p>
           {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
-            <p key={r}>{j.level === '忌' ? '✕' : '✓'} {r}</p>
+            <p key={r}>{j.level === '忌' ? '✕' : '✓'} {plainYxj(r)}</p>
           ))}
-          {j.level !== '忌' && j.ji.length === 0 && <p className="alm-why-note">· 没有犯本事所忌与百事忌</p>}
+          {j.level !== '忌' && j.ji.length === 0 && <p className="alm-why-note">· 没有犯这件事所忌，也没有碰上诸事不宜的日子</p>}
+          {plain && plain.lines.length > 0 && (
+            <>
+              <p className="alm-why-note"><b>其他依据</b></p>
+              {plain.lines.map((r) => <p key={r} className="alm-why-note">· {r}</p>)}
+            </>
+          )}
           {j.cautions.map((r) => (
-            <p key={r} className="alm-why-note">· {r}</p>
+            <p key={r} className="alm-why-note">· 留意：{plainCaution(r)}</p>
           ))}
+          <details className="alm-orig">
+            <summary>看原文与原始依据</summary>
+            {j.zonghe?.why.map((r) => <p key={r}>{r}</p>)}
+            {[...j.reasons, ...j.ji].map((r) => <p key={r}>{r}</p>)}
+          </details>
         </div>
       )}
       {ev && general && (
         <div className="alm-scope">
-          <p><b>通用日评</b>：{general.v}，{general.tag?.[0]}{warns.length ? `；百事忌：${warns.map((w) => w.v).join('、')}` : '；无百事忌'}。依建除黄黑道歌与百事忌日，适用于不分事项的一般吉凶。</p>
-          <p><b>专项判断</b>：依《{sectionOf(ev)}》等本事条文，只回答「{eventLabel(ev)}」。上面的等级由《玉匣记》专项、通用日评与下面诸书对照合看而定。</p>
+          <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
+          <p>上面的结论是把五部古书对「{eventLabel(ev)}」的说法合起来看的，其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
         </div>
       )}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
@@ -407,26 +418,31 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
 /** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天怎么说；1.13.0 起计入综合等级。 */
 function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   const lbl = ev ? eventLabel(ev) : '';
+  const say = (v: string | null) => (v === '宜' ? `说可以${lbl}` : v === '忌' ? `说不宜${lbl}` : `没有提到${lbl}`);
   return (
     <section className="alm-duizhao">
-      <h3 className="alm-basis-title">诸书对照</h3>
-      {ev && !d.mapped && <p className="alm-why-note">· 「{lbl}」在这几部书的逐日表里没有对应名目，只列各书当日宜忌。</p>}
+      <h3 className="alm-basis-title">每部书怎么说</h3>
+      {ev && !d.mapped && <p className="alm-why-note">「{lbl}」在这几部书的逐日表里找不到对应的说法，下面只列各书这天说宜做、忌做的事。</p>}
       <ul className="alm-books">
         {d.books.map((b) => (
           <li key={b.id}>
             <p className="alm-row-head">
               <b>《{b.short}》</b>
-              {b.grade && <span className={`alm-tag ${/凶/.test(b.grade) ? 'is-ji' : 'is-yi'}`}>{b.grade}</span>}
-              {b.verdict && b.verdict !== '未提' && <span className={`alm-tag ${b.verdict === '忌' ? 'is-ji' : 'is-yi'}`}>{lbl}：{b.verdict}</span>}
-              {b.verdict === '未提' && <span className="alm-tag">{lbl}：未提</span>}
+              {b.grade && <span className={`alm-tag ${/凶/.test(b.grade) ? 'is-ji' : 'is-yi'}`}>这天的等级：{b.grade}</span>}
+              {ev && b.verdict && <span className={`alm-tag ${b.verdict === '忌' ? 'is-ji' : b.verdict === '宜' ? 'is-yi' : ''}`}>{say(b.verdict)}</span>}
             </p>
-            {b.yi.length > 0 && <p className="alm-quote">宜：{b.yi.join('、')}</p>}
-            {b.ji.length > 0 && <p className="alm-quote">忌：{b.ji.join('、')}</p>}
-            {(b.jishen.length > 0 || b.xiongshen.length > 0) && <p className="alm-src">吉神：{b.jishen.join('、') || '—'}；凶神：{b.xiongshen.join('、') || '—'}</p>}
+            {(b.yi.length > 0 || b.ji.length > 0 || b.jishen.length > 0 || b.xiongshen.length > 0) && (
+              <details className="alm-orig">
+                <summary>这部书当天还说了什么</summary>
+                {b.yi.length > 0 && <p>宜做的事：{b.yi.join('、')}</p>}
+                {b.ji.length > 0 && <p>忌做的事：{b.ji.join('、')}</p>}
+                {(b.jishen.length > 0 || b.xiongshen.length > 0) && <p>当天的吉神：{b.jishen.join('、') || '无'}；凶神：{b.xiongshen.join('、') || '无'}（神煞名照原书）</p>}
+              </details>
+            )}
           </li>
         ))}
       </ul>
-      <p className="alm-src">节气{d.monthNo}月 {d.ganzhi}日；各书逐日表照录。《臞仙》只给等级。</p>
+      <p className="alm-src">按节气算，今天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和最好，天宁、地宁、人宁次之，其余为凶。</p>
     </section>
   );
 }

@@ -216,6 +216,10 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-verdict p { margin: 4px 0 0; font: 15px/1.7 var(--sn); }
 .alm-verdict .alm-verdict-head { margin: 0 0 2px; font: 600 16px var(--hd); letter-spacing: 0.04em; }
 .alm-why-note { color: var(--mo-3); }
+.alm-verdict-sum { font-weight: 600; color: var(--mo) !important; }
+.alm-orig { margin-top: 6px; font-size: 13px; color: var(--mo-3); }
+.alm-orig summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.alm-orig p { margin: 2px 0; }
 .alm-basis-title { margin: 0 0 4px; font: 600 16px var(--hd); letter-spacing: 0.08em; color: var(--mo); }
 .alm-rows { margin: 0; }
 .alm-rows > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
