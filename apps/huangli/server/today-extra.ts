@@ -85,7 +85,15 @@ const WUTU: Record<string, { yang: string; yin: string }> = {
   丙: { yang: '辰', yin: '丑戌' }, 辛: { yang: '辰', yin: '丑戌' },
 };
 const rangeOf = (i: number) => `${String(mod(2 * i - 1, 24)).padStart(2, '0')}–${String(2 * i + 1).padStart(2, '0')}点`;
-const shi = (zs: string[]) => zs.map((z) => `${z}时（${rangeOf(ZHI.indexOf(z))}）`).join('、');
+/** 出处只留书名卷篇：去掉页码、段号、行号和过程说明。 */
+const plainSrc = (t?: string) =>
+  t
+    ?.replace(/[（(][^（）()]*(?:p\d|¶|段\s?\d|行\s?\d|互校|推法计算)[^（）()]*[）)]/g, '')
+    .replace(/；?原书繁体，这里转为简体/g, '')
+    .replace(/[^。；]*存疑[^。；]*[。；]?/g, '')
+    .replace(/[；，\s]+$/, '');
+/** 一句话里只写时辰名，不带钟点（钟点在展开后的逐时表里）。 */
+const shiShort = (zs: string[]) => (zs.length ? `${zs.join('、')}时` : '无');
 
 /**
  * 每个时辰的综合吉凶（创始人 2026-12-06 定，协纪口径）：
@@ -168,18 +176,18 @@ function hoursOf(gan: string, zhi: string, ganzhi: string, qi: string) {
     {
       id: 'huangdao',
       title: '黄道吉时与十二时辰综合吉凶',
-      now: `按本 App 综合（协纪口径）：今天最好的时辰：${best.length ? shi(best) : '无'}；也可用：${pick(['吉', '次吉']).join('、') || '无'}${pick(['吉', '次吉']).length ? '时' : ''}；宜避开：${pick(['凶']).join('、') || '无'}${pick(['凶']).length ? '时' : ''}。出门注意：${noted('出门注意')}时；嫁娶、上任、修造注意：${noted('嫁娶')}时。`,
+      now: `好时辰：${shiShort(best)}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶']))}。`,
       rows: [
         ['黄道（吉）', hours.filter((x) => x.dao.endsWith('黄道')).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => x.dao.endsWith('黑道')).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；各时宜忌：《选择》（古今图书集成）卷四「择时断例」；逐时神煞：同书卷三「天运星煞直时傍图」',
-      note: '黄道、黑道三书一致；「大吉、吉、次吉、平、凶」是本 App 按《协纪辨方书》的时神吉凶合算的结果，不是古书原话。截路空亡、旬中空亡只对某些事才忌，单独提示；别家之说列作参考。',
+      note: `走陆路出门留意${shiShort(noted('出门注意') ? noted('出门注意').split('、') : [])}；嫁娶、上任、修造留意${shiShort(noted('嫁娶') ? noted('嫁娶').split('、') : [])}。`,
     },
     {
       id: 'tianmen',
       title: '贵人登天门时',
-      now: dan || xi ? `今天贵人登天门在${shi([dan, xi].filter(Boolean))}。` : `协纪表今天不取（贵人临天门的时辰不在相应的白天或夜里）；按推法是${shi([yangGui, yinGui])}。`,
+      now: dan || xi ? `${shiShort([dan, xi].filter(Boolean))}，一天里最好的时辰。` : '今天贵人不登天门。',
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
         ['按推法（月将加时）', `阳贵：${yangGui}时　阴贵：${yinGui}时`],
@@ -190,7 +198,7 @@ function hoursOf(gan: string, zhi: string, ganzhi: string, qi: string) {
     {
       id: 'wubuyu',
       title: '五不遇时',
-      now: `今天宜避开${shi([...wubuyu])}。`,
+      now: `避开${shiShort([...wubuyu])}。`,
       rows: [
         ['协纪（时干克日干，取此说）', list(wubuyu) + '时'],
         ['另一说（时支克日支，协纪不取）', list(wubuyuZhi) + '时'],
@@ -200,13 +208,13 @@ function hoursOf(gan: string, zhi: string, ganzhi: string, qi: string) {
     {
       id: 'jielu',
       title: '截路空亡',
-      now: `今天走陆路出门宜避开${shi([...new Set([...jieluXj, ...jieluQx])].sort((a, b) => ZHI.indexOf(a) - ZHI.indexOf(b)))}。`,
+      now: `走陆路出门避开${shiShort([...new Set([...jieluXj, ...jieluQx])].sort((a, b) => ZHI.indexOf(a) - ZHI.indexOf(b)))}。`,
       rows: [
         ['协纪', list(jieluXj) + '时'],
         ['臞仙', list(jieluQx) + '时'],
       ],
       src: '《协纪辨方书》卷七「截路空亡」（p294）；《臞仙肘后神枢》下卷 定时吉凶；宜忌见《选择》卷四「择时断例」',
-      note: jieluXj === jieluQx ? undefined : '戊、癸日协纪多算戌、亥两时，臞仙只列子、丑，两说都列出。',
+      note: undefined,
     },
   ];
   return { hours, sections };
@@ -244,7 +252,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'zibai',
     title: '年家、月家、日家紫白',
-    now: `今年${star(nb.star)}、本月${star(yb)}、今天${star(rb.slice(0, 2))}当值（入中宫）。`,
+    now: `年${star(nb.star)}、月${star(yb)}、日${star(rb.slice(0, 2))}。`,
     rows: [
       ['年家', `${nb.star}入中（${nb.yuan}${f.yearGanzhi}年）：${ZIBAI_MEANING[nb.star].text}`],
       ['月家', `${yb}入中（${f.monthZhi}月）：${ZIBAI_MEANING[yb].text}`],
@@ -261,7 +269,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'qinxing',
     title: '七元禽星',
-    now: xiu ? `今天值日禽星是${xiu.name}，${QIN_YAO[xiu.yao]}。` : `今天值日${f.xiu}宿。`,
+    now: xiu ? `${xiu.name}值日，${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}。` : `${f.xiu}宿值日。`,
     rows: [
       ['值元', `第${'一二三四五六七'[yuan - 1]}元（这一元的甲子日值${qy.jiazi_xiu}宿）`],
       ['本元四将', Object.entries(qy.si_jiang).map(([k, v]) => `${k}日${v}`).join('、')],
@@ -286,7 +294,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'fangwei',
     title: '喜神、财神、贵神方位',
-    now: `今天喜神在${GUA_FANG[xi[0]]}；财神在${DONG_CAI[g]}（董公）${caiNow === DONG_CAI[g] ? '' : `，今通行历书作${caiNow}`}；贵神白天在${FANG[yang]}、夜里在${FANG[yin]}。`,
+    now: `喜神${GUA_FANG[xi[0]]}，财神${DONG_CAI[g]}，贵神白天${FANG[yang]}、夜里${FANG[yin]}。`,
     rows: [
       ['喜神', `${GUA_FANG[xi[0]]}（${xi[0]}方），最好用${xi[1]}时；协纪、董公两书相同`],
       ['财神·董公', DONG_CAI[g]],
@@ -306,10 +314,10 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'zhuyue',
     title: '臞仙逐月吉凶日',
-    now: `今天在这张表里是「${grade}」，属${level}${level === '凶' ? '；书里说遇到这类日子，即使有吉星也应回避' : ''}。`,
+    now: `「${grade}」日，${level}${level === '凶' ? '，宜回避' : ''}。`,
     rows: [[`${MONTH_CN[f.monthNo - 1]}月${f.ganzhi}日`, `${grade}（${level}）`]],
     src: '《臞仙肘后神枢》下卷 神机鬼藏章「逐月吉凶日」（明成化余庆书堂刊本）',
-    note: `天和、地和、人和为上吉；天宁、地宁、人宁为中吉；建、破、天罡、河魁、受死、四废、墓为凶。按月建（寅月为正月）。${doubt ? `本格存疑：${doubt.note}。` : ''}`,
+    note: `天和、地和、人和为上吉；天宁、地宁、人宁为中吉；建、破、天罡、河魁、受死、四废、墓为凶，遇到即使有吉星也应回避。${doubt ? '' : ''}`,
   });
 
   // 7 岁阳岁阴
@@ -318,7 +326,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'suiming',
     title: '岁阳、岁阴（古年名）',
-    now: `今年（${f.yearGanzhi}年）的古称是「${SUIYANG[yg]}${SUIYIN[yz]}」。`,
+    now: `「${f.yearGanzhi}」年，古称「${SUIYANG[yg]}${SUIYIN[yz]}」。`,
     rows: [
       ['岁阳（配天干）', `${SUIYANG[yg]}＝${f.yearGan}${SUIMING_NOTE[f.yearGan] ? `；${SUIMING_NOTE[f.yearGan]}` : ''}`],
       ['岁阴（配地支）', `${SUIYIN[yz]}＝${f.yearZhi}${SUIMING_NOTE[f.yearZhi] ? `；${SUIMING_NOTE[f.yearZhi]}` : ''}`],
@@ -331,24 +339,23 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'dimu',
     title: `地母经（${f.yearGanzhi}年）`,
-    now: `今年大意：${DIMU_BAIHUA[f.yearGanzhi]}`,
+    now: DIMU_BAIHUA[f.yearGanzhi],
     rows: [['诗', toJian(dm.shi)], ['卜', toJian(dm.bu)]],
     src: '《太岁地母经》（通书所载六十甲子本）；原书繁体，这里转为简体',
-    note: '旧时预卜一年农桑年景的诗，只作民俗资料。白话大意只概括字面，「白鹤」「黄龙」「空心草」等隐语说法不一，不作解释。',
+    note: undefined,
   });
 
   // 6 五运六气（运气年与六步按注家通说以大寒为界）
   const yqGz = STEP_OF_QI[qi] === 0 && f.monthZhi === '丑' ? JIAZI[mod(JIAZI.indexOf(f.yearGanzhi) + 1, 60)] : f.yearGanzhi;
   const yq = (YUNQI.years as unknown as Yunqi[]).find((x) => x.ganzhi === yqGz)!;
   const stepNo = STEP_OF_QI[qi];
-  const step = yq.kezhu[stepNo];
   const j = toJian;
   const dy = yq.dayun;
   const tai = j(dy.taiguo_buji);
   sections.push({
     id: 'yunqi',
     title: `五运六气（${yqGz}年）`,
-    now: `今年${j(dy.wuxing)}运${tai}（${WUYUN[j(dy.wuxing)]}气${tai === '太过' ? '偏盛' : '偏弱'}）；上半年${qiOf(j(yq.sitian))}司天，下半年${qiOf(j(yq.zaiquan))}在泉。现在是${j(step.step)}（${STEP_RANGE[stepNo]}）：客气${qiOf(j(step.keqi))}，主气${qiOf(j(step.zhuqi))}。`,
+    now: `${WUYUN[j(dy.wuxing)]}气${tai === '太过' ? '偏盛' : '偏弱'}（${j(dy.wuxing)}运${tai}）；上半年${qiOf(j(yq.sitian))}，下半年${qiOf(j(yq.zaiquan))}。`,
     rows: [
       ['大运', `${j(dy.wuxing)}运${tai}（${j(dy.yin)}，${j(dy.ji)}）`],
       ['司天（管上半年）', qiOf(j(yq.sitian))],
@@ -361,7 +368,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
     note: '古籍养生记载，不作医疗建议。六步从哪个节气起算经文未明，这里按注家通说以大寒为初之气开始，运气年也以大寒为界。',
   });
 
-  return { date, sections, hours: h.hours };
+  return { date, sections: sections.map((x) => ({ ...x, src: plainSrc(x.src) ?? '', note: plainSrc(x.note) || undefined })), hours: h.hours };
 }
 
 // ---------------------------------------------------------------- 选了要办的事：按这件事重算时辰（《选择》卷四「择时断例」）

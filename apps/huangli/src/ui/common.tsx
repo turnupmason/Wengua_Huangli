@@ -166,7 +166,7 @@ export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: Re
   return (
     <>
       <p className="zl-cap">{caption}</p>
-      <ol className="zl-clock" aria-label="十二时辰综合吉凶（本 App 合算）">
+      <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
           <li key={h.zhi} className={verdictClass(h.verdict)}>
             <b>{h.zhi}时</b>
@@ -190,7 +190,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             <p className="zl-hhead">
               <b>{h.zhi}时</b>
               <span>{h.range}</span>
-              <em className={verdictClass(h.verdict)}>综合{h.verdict}</em>
+              <em className={verdictClass(h.verdict)}>{h.verdict}</em>
               <span>{h.dao}</span>
             </p>
             <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
@@ -203,7 +203,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             )}
             {more.length > 0 && (
               <details className="zl-hmore">
-                <summary>其他书的说法（{more.length} 条，不计入综合）</summary>
+                <summary>其他书的说法（{more.length} 条）</summary>
                 <ul>{more.map((x) => <li key={x}>{x}</li>)}</ul>
               </details>
             )}
