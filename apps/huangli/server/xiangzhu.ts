@@ -8,9 +8,8 @@
  */
 import { Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
-import { nianZibai } from './today-extra';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
-import type { DayFacts } from './yuxiaji';
+import { nianZibai, type DayFacts } from './yuxiaji';
 import type { EventId, Zhu } from '../src/domain/almanacShared';
 
 export type { Zhu };
@@ -182,8 +181,8 @@ const shengWo = (x: string) => Object.keys(SHENG).find((k) => SHENG[k] === x)!;
 const WUSHU = ['甲', '丙', '戊', '庚', '壬']; // 五鼠遁：甲己日甲子时……
 
 /**
- * 十二时辰推荐（Y7：只推荐时辰，不改日子等级）。
- * 排除：时冲月建、冲太岁——《造命宗镜集》¶5351（D-0012 W4）；时支冲本命、冲坐向。时破、时刑、五不遇等通用吉凶以时辰盘（《协纪》卷七）为准，不在这里重复（创始人 2026-12-07 指出两处说法矛盾）。
+ * 十二时辰与你家相关的项（Y7：只定时辰，不改日子等级）；只给 server/shichen.ts 合进时辰盘用。
+ * 排除：时支冲本命、冲坐向。时冲月建、冲太岁（D-0012 W4）1.18.0 起改为通用项，由时辰盘统一算（D-0014 H3）；时破、时刑、五不遇等也以时辰盘为准。
  * 加分：时支与本命、坐山六合三合；时上本命禄、贵——协纪用时法、宗镜 ¶5351、¶5375（只作吉时，不写制煞）。
  * 合解冲——《铅弹子》卷二「贪合忘冲」（书页 103）、卷七以时合解（417）；天克地冲不能用时辰化解。
  * 通关——对坐山：日柱到山干支克山时，取到山干支为通关五行的时辰（《铅弹子》书页 375「木到坤艮吊火化之，水到离吊木，金到震巽吊水」）；
@@ -204,10 +203,7 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
     const hg = GAN[(start + i) % 10];
     const why: string[] = [];
     let ok = true;
-    // 时破、时刑、五不遇等通用吉凶以时辰盘（《协纪》卷七）为准，这里只看与你家相关的
-    const mzhi = ZHI[(f.monthNo + 1) % 12];
-    if (chong(hz, mzhi)) [ok] = [false, why.push(`时冲月建（${hz}冲${mzhi}）`)];
-    if (chong(hz, f.yearZhi)) [ok] = [false, why.push(`时冲太岁（${hz}冲${f.yearZhi}）`)];
+    // 时破、五不遇、时冲月建太岁等通用吉凶由时辰盘（server/shichen.ts）统一算，这里只看与你家相关的
     if (ming && gzOk(ming)) {
       const [mg, mz] = [ming[0], ming[1]];
       const tkdc = chong(f.zhi, mz) && ganKe(f.gan, mg);

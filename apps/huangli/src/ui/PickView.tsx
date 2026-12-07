@@ -488,14 +488,15 @@ function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> 
 function XzHours({ hours, gz }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; gz: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
   const gzOf = (z: string) => gz.find((h) => h.zhi === z)?.gz ?? z;
   const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
-  const good = hours.filter((h) => h.verdict !== '凶' && mine(h.good).length);
-  const bad = hours.filter((h) => h.verdict === '凶' && mine(h.bad).length);
+  const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
+  const good = hours.filter((h) => !xiong(h) && mine(h.good).length);
+  const bad = hours.filter((h) => xiong(h) && mine(h.bad).length);
   return (
     <div className="alm-xz-hours">
       <h3 className="alm-basis-title">按你家挑时辰</h3>
       {good.length ? good.map((h) => <p key={h.zhi}><b>{gzOf(h.zhi)}时（{h.verdict}）</b>：{mine(h.good).join('；')}</p>) : <p className="alm-why-note">这一天没有特别合你家的时辰，可按上面的时辰盘挑。</p>}
       {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${mine(h.bad).join('、')}）`).join('；')}</p>}
-      <p className="alm-src">已和上面的时辰盘合在一起看。出处：《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》。</p>
+      <p className="alm-src">已和上面的时辰盘合在一起看。出处：《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。</p>
     </div>
   );
 }

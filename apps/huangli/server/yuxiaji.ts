@@ -1649,6 +1649,13 @@ export function goodDays(id: EventId, from: string, days: number, couple?: Coupl
 // ---------------------------------------------------------------- 「今日」资料（1.10.0，不判吉凶）
 
 const ZIBAI = ['一白', '二黑', '三碧', '四绿', '五黄', '六白', '七赤', '八白', '九紫'];
+/** 年家紫白（《永宁通书》年白九宫表）：上元 1864 甲子一白、中元 1924 四绿、下元 1984 七赤，逐年逆行；以立春换年。 */
+export function nianZibai(year: number): { star: string; yuan: string } {
+  const m = (a: number, n: number) => ((a % n) + n) % n;
+  const n = year - 1864;
+  const yuan = m(Math.floor(n / 60), 3);
+  return { star: ZIBAI[m([0, 3, 6][yuan] - m(n, 60), 9)], yuan: '上中下'[yuan] + '元' };
+}
 const jiaziNear = (d: string) => {
   const [y, m, dd] = d.split('-').map(Number);
   const s = Solar.fromYmd(y, m, dd);

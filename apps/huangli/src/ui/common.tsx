@@ -170,7 +170,9 @@ export function AlmanacLock({ title, text, action }: { title: string; text: stri
 
 // ---------------------------------------------------------------- 十二时辰（今日页与选日子共用）
 
-const verdictClass = (v: string) => (v === '凶' ? 'is-xiong' : v === '平' ? 'is-ping' : v === '次吉' ? 'is-mixed' : 'is-ji');
+const verdictClass = (v: string) => (v === '大凶' ? 'is-xiong is-daxiong' : v === '凶' ? 'is-xiong' : v === '平' ? 'is-ping' : v === '次吉' ? 'is-mixed' : 'is-ji');
+/** 哪些书说宜、哪些书说忌。 */
+const shuo = (h: ZiliaoHour) => `说宜：${h.yiBy.join('') || '无'}；说忌：${h.jiBy.join('') || '无'}`;
 
 /** 十二时辰综合吉凶格：一眼看哪个时辰好。 */
 export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: ReactNode }) {
@@ -182,7 +184,7 @@ export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: Re
           <li key={h.zhi} className={verdictClass(h.verdict)}>
             <b>{h.zhi}时</b>
             <span>{h.range.replace('点', '')}</span>
-            <em>{h.verdict}</em>
+            <em title={shuo(h)}>{h.verdict}</em>
           </li>
         ))}
       </ol>
@@ -204,6 +206,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
               <em className={verdictClass(h.verdict)}>{h.verdict}</em>
               <span>{h.dao}</span>
             </p>
+            <p className="zl-shuo">{shuo(h)}</p>
             <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
             {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
               <ul className="zl-marks">

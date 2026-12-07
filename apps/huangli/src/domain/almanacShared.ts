@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.17.0',
+  version: '1.18.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -229,13 +229,16 @@ export interface ZiliaoSection {
   src: string;
   note?: string;
 }
-/** 十二时辰之一：黄黑道与其宜忌、综合吉凶，吉神、凶神（各注书名与白话），其他异说。 */
+/** 十二时辰之一：黄黑道与其宜忌、诸书合看的吉凶（1.18.0，D-0014），吉神、凶神（各注书名与白话），其他异说。 */
 export interface ZiliaoHour {
   zhi: string;
   range: string;
   dao: string;
   huang: boolean;
-  verdict: '大吉' | '吉' | '次吉' | '平' | '凶';
+  verdict: '大吉' | '吉' | '次吉' | '平' | '凶' | '大凶';
+  /** 说宜、说忌的书（如「《协纪》」「《鳌头》」）。 */
+  yiBy: string[];
+  jiBy: string[];
   yi: string;
   good: string[];
   bad: string[];
@@ -363,10 +366,10 @@ export interface AlmanacBasisAnswer {
   ruleset?: string;
   rows: AlmanacBasisRow[];
   judged: AlmanacJudgedData | null;
-  /** 选了事时：办这件事的十二时辰综合吉凶（协纪口径＋《选择》择时断例的本事宜忌，只作择时参考，不改日子的判定）。 */
+  /** 选了事时：办这件事的十二时辰吉凶（1.18.0 诸书合看＋《选择》择时断例的本事宜忌＋「我家」，只作择时参考，不改日子的判定）。 */
   hours?: ZiliaoHour[];
   hoursNote?: string;
-  /** 相主扶山的十二时辰推荐（1.15.0，D-0011 Y7）：只推荐时辰，不改日子等级。 */
+  /** 填了「我家」时与你家相关的逐时项（1.15.0，D-0011 Y7）；1.18.0 起已合进 hours，这里只供显示时柱干支。 */
   xzHours?: { zhi: string; gz: string; ok: boolean; why: string[] }[];
   /** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天（及所选之事）怎么说。 */
   duizhao?: AlmanacDuizhao;

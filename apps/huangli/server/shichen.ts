@@ -1,0 +1,504 @@
+/**
+ * 时辰诸书合看（规则集 1.18.0；决策 docs/decisions/0014-shichen-heikan.md；ZHENGLI 第十五节，创始人 2026-12-07 对 H1–H8「按建议执行」；
+ * 规则记录 docs/rules/R-YXJ-1H0-001.md）。「今日」与「选日子」共用这一张十二时辰盘：只定时辰，不改日子等级。
+ * 参考实现：docs/sources/scripts/shichen-heikan/est.py（2026-12 估算 S1），冲太岁按 H3 改为「大事凶、其余提醒」，五不遇按 H4 一律时干克日干。
+ *
+ * 四家各表态一次（H1，同源的书合为一家）：
+ *  ① 协纪系（协纪、诹吉、永吉；以《协纪》卷七为准）：黄道无凶神为宜；黄道有凶神不表态；黑道有吉神无凶神不表态，其余为忌。
+ *  ② 臞仙系（《选择》所录臞仙「天运星煞直时傍图」）：黄道为宜（司命只管白天）；有时破、时害、天罡、河魁、五不遇不表态；黑道同①。
+ *  ③ 鳌头系（《鳌头通书》卷七「时用集宜」）：时破、五不遇为忌；黄道或有贵人、禄、福德等吉神，又无刑害为宜；都没有为忌。
+ *     五符、九仙（协纪已删）不算；时建不作凶（H5）。
+ *  ④ 用时法（《造命宗镜集》、协纪卷三十四、《选择求真》）：时破、时冲月建（大事又加时冲太岁）为忌；有凶无吉为忌；有吉无凶为宜。
+ *  选了事时，《选择》择时断例按本事再表态一次：本事所忌为忌，所宜为宜（截路、旬空只对所忌的事；孤辰寡宿只对婚嫁）。
+ * 分等（H2）：三家以上说宜、无说忌＝大吉；有宜无忌＝吉；宜多于忌＝次吉；都不表态＝平；三家以上说忌、无说宜＝大凶；其余＝凶。
+ * 贵登天门（H6）：定大吉；同犯时破、五不遇、时冲月建（大事又加冲太岁）改次吉，两说并列。
+ * 时冲月建一律封顶凶；时冲太岁对大事封顶凶，其余只提醒（H3）。
+ * 「我家」（H7）：冲本命、冲坐向、婚嫁与安床女命埋儿时封顶凶；六合三合、禄贵到时、合解冲、通关、化泄升一等（只从平、次吉、吉升）。
+ *   shortcut: 真太阳到向（《铅弹子》书页 428–433）没做：二十四山中干维十二山落在两时辰之间，「夏」「冬」昼夜分用坐向的界限书中未定，宿度生克另需分金；待创始人定口径再加。
+ * 参考项只列不计（H8）：乌兔太阳太阴时、时禽、时家紫白；四大吉时只在说明里标出。
+ *   shortcut: 二遁八门方位没列，要另收《诹吉便览》二遁 720 格（B066-erdun，约 300KB）；需要时再复制数据。
+ * 数据都是 docs/sources/data/ 的副本（tests/today-extra.test.ts、tests/shichen.test.ts 校验逐字节一致）。
+ */
+import { Solar } from 'lunar-javascript';
+import XIEJI from './data/B007-p269-305.json';
+import AOTOU7 from './data/B013-v7-shijia.json';
+import QIN from './data/B043-qinxing.json';
+import NV60 from './data/B050-60nv.json';
+import QUXIAN_FANG from './data/B079-fangshen.json';
+import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
+import { dayFacts } from './yuxiaji';
+import { xzHours, type XzHour } from './xiangzhu';
+import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
+import type { EventId, Zhu, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
+
+const GAN = '甲乙丙丁戊己庚辛壬癸';
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+const GUA_FANG: Record<string, string> = { 艮: '东北', 乾: '西北', 坤: '西南', 离: '正南', 巽: '东南' };
+const ZIBAI = ['一白', '二黑', '三碧', '四绿', '五黄', '六白', '七赤', '八白', '九紫'];
+const XIU28 = '角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸';
+
+type Verdict = ZiliaoHour['verdict'];
+const TIERS: Verdict[] = ['大吉', '吉', '次吉', '平', '凶', '大凶'];
+const atMost = (v: Verdict, cap: Verdict) => TIERS[Math.max(TIERS.indexOf(v), TIERS.indexOf(cap))];
+
+/** 大事（H3：时冲太岁对这些事算凶）：婚嫁、订婚、动土修造各工序、安葬、入宅、安床、开业、上任。 */
+export const BIG_EVENTS = new Set<EventId>(['jiaqu', 'dinghun', 'dongtu', 'xiuzao', 'shangliang', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'anmen', 'anzang', 'banjia', 'anchuang', 'kaiye', 'shangren']);
+
+type Table = { cols: string[]; rows: Record<string, string[]> };
+const X = XIEJI as unknown as Record<string, Table & Record<string, unknown>>;
+const TIANMEN_TABLE = X['贵登天门时_表'] as unknown as { rows: Record<string, [string, string][]> };
+
+/** 协纪总表与推法不合的两格（B007 整理时已放大复核，存疑 p287），照录并注明。 */
+const TIANMEN_DOUBT: Record<string, string> = {
+  小满申将丙: '本格协纪总表夕作「戌」，实为阳贵所得之时，疑误（存疑 p287）；这里按协纪本书的图与推法，夜里阴贵所得申时在白天，不取。',
+  小雪寅将甲: '本格协纪总表夕作「亥」，协纪本书甲阴图与推法均为「子」，疑表误（存疑 p287）；这里按图取子时。',
+};
+/** 上面两格按协纪本书的图校正后的［白天，夜里］。 */
+const TIANMEN_FIX: Record<string, [string, string]> = { 小满申将丙: ['', ''], 小雪寅将甲: ['午', '子'] };
+
+type ZhishiRow = { day: string; hour: string; dao: string; dao_type: string; items: string[]; note: string };
+const ZHISHI = new Map<string, ZhishiRow>();
+for (const line of (ZHISHI_RAW as string).split('\n')) {
+  if (!line.trim()) continue;
+  const r = JSON.parse(line) as ZhishiRow;
+  ZHISHI.set(r.day + r.hour, r);
+}
+
+type AoCell = { 吉: string[]; 凶: string[] };
+type AoDay = { day: string; hours: Record<string, AoCell>; shijia_baixing: Record<string, number> };
+const AO = new Map<string, AoCell>();
+const AO_BAI = new Map<string, Record<string, number>>();
+for (const d of (AOTOU7 as unknown as { sixty_day_hour_table: { days: AoDay[] } }).sixty_day_hour_table.days) {
+  for (const [gz, c] of Object.entries(d.hours)) AO.set(d.day + gz[1], c);
+  AO_BAI.set(d.day, d.shijia_baixing);
+}
+
+/** 《剋择讲义》六十女逐女：埋儿时（「犯埋儿杀大凶，俗忌勿用」）。 */
+const MAIER = new Map<string, string>();
+for (const w of (NV60 as unknown as { women: { nv: string; shi: string[] }[] }).women)
+  for (const s of w.shi) {
+    const m = /^[●◐](.)时：犯埋儿杀大凶，俗忌勿用/.exec(s);
+    if (m) MAIER.set(w.nv, m[1]);
+  }
+export const maierOf = (nv: string) => MAIER.get(nv);
+
+// ---------------------------------------------------------------- 推法（用时法、五不遇）
+
+const LIUHE: Record<string, string> = { 子: '丑', 丑: '子', 寅: '亥', 亥: '寅', 卯: '戌', 戌: '卯', 辰: '酉', 酉: '辰', 巳: '申', 申: '巳', 午: '未', 未: '午' };
+const SANHE = ['申子辰', '亥卯未', '寅午戌', '巳酉丑'];
+const LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
+const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 壬: '卯巳', 癸: '卯巳', 辛: '午寅' };
+const MA: Record<string, string> = { 申: '寅', 子: '寅', 辰: '寅', 寅: '申', 午: '申', 戌: '申', 巳: '亥', 酉: '亥', 丑: '亥', 亥: '巳', 卯: '巳', 未: '巳' };
+const XING: Record<string, string> = Object.fromEntries([...ZHI].map((z, i) => [z, '卯戌巳子辰申午丑寅酉未亥'[i]]));
+const WX = Object.fromEntries([...GAN].map((g, i) => [g, '木木火火土土金金水水'[i]]));
+const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+const chong = (a: string, b: string) => (ZHI.indexOf(a) + 6) % 12 === ZHI.indexOf(b);
+/** 五鼠遁：日干起子时的时干。 */
+export const hourGan = (dayGan: string, i: number) => GAN[(GAN.indexOf('甲丙戊庚壬'[GAN.indexOf(dayGan) % 5]) + i) % 10];
+/** 五不遇（H4）：时干克日干，阳克阳、阴克阴。 */
+export const wubuyu = (dayGan: string, i: number) => {
+  const hg = hourGan(dayGan, i);
+  return KE[WX[hg]] === WX[dayGan] && GAN.indexOf(hg) % 2 === GAN.indexOf(dayGan) % 2;
+};
+const xunKongOf = (gz: string) => {
+  const i = mod(ZHI.indexOf(gz[1]) - GAN.indexOf(gz[0]), 12);
+  return ZHI[(i + 10) % 12] + ZHI[(i + 11) % 12];
+};
+
+// ---------------------------------------------------------------- 各家用到的神名
+
+const HUANG = ['青龙', '明堂', '金匮', '天德', '玉堂', '司命'];
+const daoName = (s: string) => s.replace(/\(.*\)|[黄黑]道$/g, '').replace('玄', '元');
+/** 鳌头原书繁体：黄黑道名（宝光即天德）。 */
+const AO_DAO = /^(?:黑道)?(青龍|明堂|天刑|朱雀|金櫃|天德|白虎|玉堂|天牢|玄武|司命|勾陳)(?:[黃黑]道)?$/;
+const AO_HUANG = new Set(['青龍', '明堂', '金櫃', '天德', '玉堂', '司命']);
+const aoDao = (c: AoCell) => {
+  for (const n of [...c.吉, ...c.凶]) {
+    if (n === '寶光') return '天德';
+    const m = AO_DAO.exec(n);
+    if (m) return m[1];
+  }
+  return '';
+};
+/** 鳌头择时总则所取吉神：贵人、禄、福德等（显示名；天乙、禄协纪已列，不重复显示）。 */
+const AO_JI: Record<string, string> = {
+  天乙貴人: '', 天乙: '', 天乙貴: '', 八祿: '', 天官貴人: '天官贵人', 天官: '天官贵人', 福星貴人: '福星贵人', 福星: '福星贵人',
+  唐符: '唐符', 國印: '国印', 福德: '福德', 日仙: '日仙', 月仙: '月仙', 太陽: '太阳星', 貴人: '贵人星',
+};
+/** 吉凶神的白话（臞仙、鳌头、用时法多出协纪的部分）。 */
+const DESC: Record<string, string> = {
+  天官贵人: '天官贵人到时，宜求官办事',
+  福星贵人: '福星贵人到时',
+  驿马: '驿马到时，利出行走动',
+  三合: '与日支三合',
+  天罡: '天罡：凶神，虽有吉星也宜回避',
+  河魁: '河魁：凶神，同天罡',
+  旬中空亡: '旬中空亡：作次凶',
+  司命夜: '司命只管白天，酉时到丑时不算吉',
+};
+const FAMILY = ['《协纪》', '《臞仙》', '《鳌头》', '《宗镜》'] as const;
+const EVENT_BOOK = '《选择》';
+
+// ---------------------------------------------------------------- 按事（《选择》卷四「择时断例」）
+
+const LU_CHUXING = new Set<EventId>(['chuxing', 'xingfan']);
+const XUNKONG_JI = new Set<EventId>(['shangren', 'shoufeng', 'jiaqu', 'chuxing', 'xingfan', 'xiuzao', 'banjia', 'dongtu', 'shangliang', 'gaiwu', 'shuzhu', 'dingsang', 'pingji', 'zhuqiang', 'jiama', 'suxiang', 'kaiguang']);
+const JIELU_BUJI = new Set<EventId>(['xingchuan', 'xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shuzhu', 'dingsang', 'pingji', 'zhuqiang', 'jiama', 'anzang', 'pochou']);
+const QIZAO_ANZANG = new Set<EventId>(['xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shuzhu', 'dingsang', 'pingji', 'zhuqiang', 'jiama', 'anzang', 'pochou']);
+const GUGUA = new Set<EventId>(['jiaqu', 'dinghun']);
+/** 择时断例里点名某事宜忌的黄黑道。 */
+const DAO_EVENT: { dao: string; ids: EventId[]; ji: boolean; text: string }[] = [
+  { dao: '青龙', ids: ['chuxing', 'xingfan'], ji: true, text: '青龙时利有攸往（《选择》择时断例）' },
+  { dao: '天德', ids: ['chuxing', 'xingfan'], ji: true, text: '天德时出行吉（《选择》择时断例）' },
+  { dao: '明堂', ids: ['shangren', 'shoufeng', 'chuxing'], ji: true, text: '明堂时利见大人、利有攸往（《选择》择时断例）' },
+  { dao: '金匮', ids: ['jiaqu'], ji: true, text: '金匮时宜嫁娶（《选择》择时断例）' },
+  { dao: '玉堂', ids: ['anzang', 'shangren', 'shoufeng', 'shangshu'], ji: true, text: '玉堂时宜安葬、文书喜庆、见大人（《选择》择时断例）' },
+  { dao: '玉堂', ids: ['anzao', 'xiuchu'], ji: false, text: '玉堂时不利泥灶（《选择》择时断例）' },
+  { dao: '白虎', ids: ['qifu', 'jizao'], ji: true, text: '白虎时宜祭祀（《选择》择时断例）' },
+  { dao: '勾陈', ids: [...QIZAO_ANZANG], ji: false, text: '勾陈时起造安葬犯之尤凶（《选择》择时断例）' },
+];
+
+// ---------------------------------------------------------------- 主体
+
+const rangeOf = (i: number) => `${String(mod(2 * i - 1, 24)).padStart(2, '0')}–${String(2 * i + 1).padStart(2, '0')}点`;
+/** 一句话里只写时辰名，不带钟点（钟点在展开后的逐时表里）。 */
+const shiShort = (zs: string[]) => (zs.length ? `${zs.join('、')}时` : '无');
+/** 乌兔经日上起时（《天元乌兔经》书页 11–14）：太阳时、太阴时；丁壬日亥时太阴为按起时法补（捷诀漏列）。 */
+const WUTU: Record<string, { yang: string; yin: string }> = {
+  甲: { yang: '未', yin: '丑戌' }, 己: { yang: '未', yin: '丑戌' },
+  丁: { yang: '申', yin: '寅亥' }, 壬: { yang: '申', yin: '寅亥' },
+  戊: { yang: '卯', yin: '午' }, 癸: { yang: '卯', yin: '午' },
+  乙: { yang: '申', yin: '巳' }, 庚: { yang: '申', yin: '巳' },
+  丙: { yang: '辰', yin: '丑戌' }, 辛: { yang: '辰', yin: '丑戌' },
+};
+const DONGZHI_HOU = ['冬至', '大寒', '雨水', '春分', '谷雨', '小满'];
+
+type Say = '宜' | '忌' | '';
+/** 分等（H2）。 */
+function tierOf(says: Say[]): Verdict {
+  const y = says.filter((s) => s === '宜').length;
+  const n = says.filter((s) => s === '忌').length;
+  if (n === 0 && y >= 3) return '大吉';
+  if (n === 0 && y >= 1) return '吉';
+  if (y > n) return '次吉';
+  if (y === 0 && n === 0) return '平';
+  if (n >= 3 && y === 0) return '大凶';
+  return '凶';
+}
+
+export interface Shichen {
+  hours: ZiliaoHour[];
+  sections: ZiliaoSection[];
+  /** 选了事时的说明。 */
+  note: string;
+  /** 填了「我家」时，与你家有关的逐时项（冲合、通关等）。 */
+  xz?: XzHour[];
+}
+
+/**
+ * 某日（可选某事、「我家」）的十二时辰。zhu 由调用方按事取好（婚嫁传女命，见 almanac.ts zhuFor）。
+ */
+export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
+  const f = dayFacts(date);
+  const { gan, zhi, ganzhi } = f;
+  const [y, m, d] = date.split('-').map(Number);
+  const qi = Solar.fromYmd(y, m, d).getLunar().getPrevQi(true).getName() as string;
+  const big = !!event && BIG_EVENTS.has(event);
+  const g = GAN.indexOf(gan);
+  const daoRow = Object.entries(X['黄道黑道'].rows).find(([k]) => k.includes(zhi))![1];
+  const qiCol = X['贵登天门时_图'].cols.findIndex((c) => c.startsWith(qi));
+  const jiang = X['贵登天门时_图'].cols[qiCol];
+  const cell = TIANMEN_TABLE.rows[jiang][g].map((s) => s.replace('?', ''));
+  const [dan, xi] = TIANMEN_FIX[jiang + gan] ?? cell;
+  const tuKey = gan === '戊' || gan === '庚' ? '戊庚' : gan;
+  const yangGui = X['贵登天门时_图'].rows[`${tuKey}阳`][qiCol];
+  const yinGui = X['贵登天门时_图'].rows[`${tuKey}阴`][qiCol];
+  // 五不遇按推法（H4）：协纪附表「五鼠遁所得时辰」己日漏了乙亥时（己日乙丑、乙亥两时都是时干克日干）
+  const wubuyuXj = [...ZHI].filter((_, i) => wubuyu(gan, i)).join('');
+  const wubuyuZhi = X['五不遇_支克支(遁甲隐公歌注,按语不取)'].rows['克日支之时'][ZHI.indexOf(zhi)];
+  const jieluXj = X['截路空亡'].rows['时'][g];
+  const jieluQx = (QUXIAN_FANG as unknown as { 按日干: Record<string, string[]> }).按日干.截路空亡[g];
+  const xishen = X['喜神'].rows['方/时'][g];
+  const wutu = WUTU[gan];
+  const [jian, po, he, hai, xing] = X['日建破合害刑'].rows[zhi];
+  const lu = X['八禄(日禄时)'].rows['时'][g];
+  const yangGuiZhi = X['天乙贵人'].rows['阳贵(昼)'][g];
+  const yinGuiZhi = X['天乙贵人'].rows['阴贵(夜)'][g];
+  const gzi = JIAZI.indexOf(ganzhi);
+  const xunKong = (X['旬中空亡'] as unknown as { rows: Record<string, string> }).rows[`${JIAZI[gzi - (gzi % 10)]}旬`];
+  const monthZhi = f.monthZhi;
+  const suiZhi = f.yearZhi;
+  // 我家
+  const xz = event && zhu && (zhu.gz || zhu.shan || zhu.nv) ? xzHours(f, zhu, event) : undefined;
+  const woman = event === 'jiaqu' ? zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz : undefined;
+  const maier = woman ? MAIER.get(woman) : undefined;
+  // 参考：时禽（《禽星易见》：时禽＝元首宿＋12×本元第几日＋时序；元首宿＝日禽－第几日）、时家紫白（《鳌头》：冬至后顺行、夏至后逆行）
+  const dayXiu = XIU28.indexOf(f.xiu);
+  const bai = AO_BAI.get(ganzhi)!;
+  const dongzhiHou = DONGZHI_HOU.includes(qi);
+  let evHit = false;
+
+  const hours: ZiliaoHour[] = [...ZHI].map((h, i) => {
+    const name = daoName(X['黄道黑道'].cols[daoRow.indexOf(h)]);
+    const huang = HUANG.includes(name);
+    const z = ZHISHI.get(ganzhi + h)!;
+    const a = AO.get(ganzhi + h)!;
+    const wby = wubuyu(gan, i);
+    const good: string[] = [];
+    const bad: string[] = [];
+    const notes: string[] = [];
+    const ref: string[] = [];
+    const other: string[] = [];
+    const extraGood = new Map<string, string[]>();
+    const extraBad = new Map<string, string[]>();
+    const tag = (mp: Map<string, string[]>, k: string, book: string) => mp.set(k, [...new Set([...(mp.get(k) ?? []), book])]);
+
+    // ① 协纪（卷七）
+    const tianmen = h === dan || h === xi;
+    if (tianmen) good.push('贵人登天门（协纪：选时第一义，凶神都躲开），一天里最好的时辰');
+    if (h === jian) good.push('时建（与日支相同；协纪：建、合则吉）');
+    if (h === he) good.push('时合（与日支六合；协纪：建、合则吉）');
+    if (h === po) bad.push('时破（与日支相冲；协纪：破、刑、害则凶）');
+    if (h === xing) bad.push('时刑（与日支相刑；协纪：破、刑、害则凶）');
+    if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
+    if (wubuyuXj.includes(h)) bad.push('五不遇（时干克日干），诸事不宜');
+    if (xishen.endsWith(h)) good.push(`喜神时（协纪），喜神在${GUA_FANG[xishen[0]]}`);
+    if (h === yangGuiZhi || h === yinGuiZhi) good.push(`天乙贵人（协纪：${h === yangGuiZhi ? '阳贵' : '阴贵'}），宜求人办事、见贵人`);
+    if (h === lu) good.push('八禄（本日天干的禄位；协纪定为吉时）');
+    const xjGood = good.length - (tianmen ? 1 : 0);
+    const xjBad = bad.length;
+    const sXj: Say = huang ? (xjBad ? '' : '宜') : xjGood && !xjBad ? '' : '忌';
+
+    // ② 臞仙（《选择》直时图；五不遇按时干，H4）
+    const qName = daoName(z.dao);
+    const siMingYe = qName === '司命' && '酉戌亥子丑'.includes(h);
+    const qHuang = HUANG.includes(qName) && !siMingYe;
+    const items = z.items.map((n) => n.replace(/[「」]/g, ''));
+    const qGood = items.filter((n) => ['天乙贵人', '天官贵人', '福星贵人', '天官贵人·福星贵人', '八禄', '驿马', '六合'].includes(n));
+    const qBad = items.filter((n) => ['时破', '时害', '天罡', '河魁'].includes(n)).length + (wby ? 1 : 0);
+    const sQx: Say = qHuang ? (qBad ? '' : '宜') : qGood.length && !qBad ? '' : '忌';
+    for (const n of qGood) for (const k of n.split('·')) if (k === '天官贵人' || k === '福星贵人' || k === '驿马') tag(extraGood, k, '《臞仙》');
+    for (const n of items) if (n === '天罡' || n === '河魁') tag(extraBad, n, '《臞仙》');
+    if (siMingYe) tag(extraBad, '司命夜', '《臞仙》');
+
+    // ③ 鳌头（卷七时用集宜；五不遇按时干，H4；时建不作凶，H5）
+    const aHuang = AO_HUANG.has(aoDao(a));
+    const aJi = a.吉.filter((n) => n in AO_JI || n.startsWith('天乙'));
+    const aHard = a.凶.includes('時破') || wby;
+    const aSoft = a.凶.some((n) => n === '時刑' || n === '時害');
+    const sAo: Say = aHard ? '忌' : (aHuang || aJi.length) && !aSoft ? '宜' : !aHuang && !aJi.length ? '忌' : '';
+    const aoSmall: string[] = [];
+    for (const n of aJi) {
+      const k = AO_JI[n];
+      if (k === '天官贵人' || k === '福星贵人') tag(extraGood, k, '《鳌头》');
+      else if (k && !aoSmall.includes(k)) aoSmall.push(k);
+    }
+
+    // ④ 用时法（宗镜、协纪卷三十四、求真）
+    const zg: string[] = [];
+    const zb: string[] = [];
+    if (h === zhi && !wby) zg.push('建');
+    if (LIUHE[zhi] === h) zg.push('六合');
+    if (h !== zhi && SANHE.some((s) => s.includes(zhi) && s.includes(h))) {
+      zg.push('三合');
+      tag(extraGood, '三合', '《宗镜》');
+    }
+    if (LU[gan] === h) zg.push('禄');
+    if (GUI[gan].includes(h)) zg.push('贵');
+    if (MA[zhi] === h) {
+      zg.push('马');
+      tag(extraGood, '驿马', '《宗镜》');
+    }
+    if (chong(zhi, h)) zb.push('破');
+    if (wby) zb.push('五不遇');
+    if (XING[zhi] === h) zb.push('刑');
+    // 旬空只对所忌的事算（ZHENGLI 15.2：截路、旬空只对所忌的事；《协纪》空亡未必尽凶）
+    if (xunKongOf(ganzhi).includes(h) && event && XUNKONG_JI.has(event)) {
+      zb.push('旬空');
+      tag(extraBad, '旬中空亡', '《宗镜》');
+    }
+    const chongYue = chong(h, monthZhi);
+    const chongSui = chong(h, suiZhi);
+    if (chongYue) zb.push('冲月建');
+    if (chongSui && big) zb.push('冲太岁');
+    // 破、冲月建、大事冲太岁：宗镜作大凶
+    const zBig = zb.some((x) => x === '破' || x.startsWith('冲'));
+    const sZg: Say = zBig || (zb.length && !zg.length) ? '忌' : zg.length && !zb.length ? '宜' : '';
+    if (chongYue) bad.push(`时冲月建（${h}时冲${monthZhi}月）：《宗镜》说大凶、决不可用，一律算凶`);
+    if (chongSui) {
+      const t = `时冲太岁（${h}时冲${suiZhi}年）`;
+      if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《求真》）`);
+      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《求真》）`);
+      else notes.push(`大事注意：${t}，婚嫁、动土修造、安葬、入宅、开业、上任等大事不用，小事可不论`);
+    }
+
+    // 按事（《选择》择时断例）
+    let evGood = false;
+    let evBad = false;
+    const jielu = jieluXj.includes(h) || jieluQx.includes(h);
+    if (jielu) {
+      const who = jieluXj.includes(h) && jieluQx.includes(h) ? '协纪、臞仙' : jieluXj.includes(h) ? '协纪；臞仙不列' : '臞仙；协纪不列';
+      if (!event) notes.push(`出门注意：截路空亡（${who}），忌走陆路、行军；坐船、修造、安葬不忌`);
+      else if (LU_CHUXING.has(event)) {
+        evBad = true;
+        bad.push('截路空亡（本事所忌，《选择》择时断例）');
+      }
+      else if (JIELU_BUJI.has(event)) notes.push('截路空亡：本事不忌（《选择》：行舟、修造、葬埋不忌）');
+      else ref.push('截路空亡（与本事无关）');
+    }
+    if (xunKong.includes(h)) {
+      if (!event) notes.push('嫁娶、上任、修造注意：旬中空亡（协纪），忌上任、嫁娶、出远门回家、修造入宅、开光；协纪说空亡未必尽凶');
+      else if (XUNKONG_JI.has(event)) {
+        evBad = true;
+        bad.push('旬中空亡（本事所忌，《选择》择时断例）');
+      }
+      else ref.push('旬中空亡（与本事无关）');
+    }
+    if (event) {
+      for (const r of DAO_EVENT)
+        if (name === r.dao && r.ids.includes(event)) {
+          (r.ji ? good : bad).push(r.text);
+          if (r.ji) evGood = true;
+          else evBad = true;
+        }
+      if (GUGUA.has(event))
+        for (const k of ['孤辰', '寡宿']) {
+          const by = [items.includes(k) && '《臞仙》', a.凶.includes(k) && '《鳌头》'].filter(Boolean);
+          if (!by.length) continue;
+          evBad = true;
+          bad.push(`${k}：婚嫁忌（${by.join('')}；《选择》择时断例）`);
+        }
+    }
+    if (evGood || evBad) evHit = true;
+    const sEv: Say = evBad ? '忌' : evGood ? '宜' : '';
+
+    // 合看
+    const says: Say[] = [sXj, sQx, sAo, sZg];
+    if (event) says.push(sEv);
+    const books = [...FAMILY, EVENT_BOOK];
+    const yiBy = books.filter((_, k) => says[k] === '宜');
+    const jiBy = books.filter((_, k) => says[k] === '忌');
+    const hard = bad.some((x) => /^(时破|五不遇)/.test(x)) || chongYue || (chongSui && big);
+    let verdict: Verdict = tianmen ? (hard ? '次吉' : '大吉') : tierOf(says);
+    if (tianmen && hard) notes.push('两说：贵人登天门，《协纪》说神藏煞没、最吉；但这个时辰又犯时破、五不遇或冲月建，诸书作凶，所以定次吉');
+    else if (tianmen && jiBy.length) notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，所以仍定大吉`);
+    if (!tianmen && (chongYue || (chongSui && big))) verdict = atMost(verdict, '凶');
+
+    // 我家（H7）
+    const x = xz?.[i];
+    let capXz = false;
+    let upXz = false;
+    for (const w of x?.why ?? []) {
+      const chongMe = /^(时支.冲本命|.时冲房子坐向)/.test(w);
+      (chongMe ? bad : good).push(`你家：${w}`);
+      if (chongMe) capXz = true;
+      else if (!w.includes('化解不了')) upXz = true;
+    }
+    if (maier === h) {
+      capXz = true;
+      bad.push(`你家：女命${woman}年生，${h}时犯埋儿杀（《剋择讲义》：大凶，俗忌勿用）`);
+    }
+    if (capXz) verdict = atMost(verdict, '凶');
+    else if (upXz && ['平', '次吉', '吉'].includes(verdict)) verdict = TIERS[TIERS.indexOf(verdict) - 1];
+
+    // 多出协纪的吉凶神，注明哪家说的
+    for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);
+    if (aoSmall.length) good.push(`吉星${aoSmall.join('、')}（《鳌头》）`);
+    for (const [k, bs] of extraBad) bad.push(`${DESC[k]}（${bs.join('')}）`);
+
+    // 参考：别家之说，不算进去（H8）
+    if (!tianmen && (h === yangGui || h === yinGui)) ref.push(`${h === yangGui ? '阳' : '阴'}贵临天门（按月将加时推法；协纪表此时不取）`);
+    if (wutu.yang === h) ref.push('太阳时（乌兔经：最吉）');
+    if (wutu.yin.includes(h)) ref.push('太阴时（乌兔经：最吉）');
+    const qin = QIN.xiu28.find((q) => q.xiu === XIU28[mod(dayXiu + 11 * gzi + i, 28)]);
+    if (qin) ref.push(`时禽：${qin.name}（《禽星易见》）`);
+    const star = dongzhiHou ? mod(bai['冬至後子時星'] - 1 + i, 9) : mod(bai['夏至後子時星'] - 1 - i, 9);
+    ref.push(`时家紫白：${ZIBAI[star]}（《鳌头》）`);
+    for (const it of items) {
+      // 黄黑道别名，以及已算进去的时神，不重复
+      if (DAO_ALIAS.has(it) || ['截路空亡', '旬中空亡', '时建', '时破', '时害', '六合', '天乙贵人', '八禄', '天官贵人', '福星贵人', '天官贵人·福星贵人', '驿马', '天罡', '河魁'].includes(it)) continue;
+      if (GUGUA.has(event!) && (it === '孤辰' || it === '寡宿')) continue;
+      if (it === '五不遇' || it === '五不过') ref.push('五不遇（《选择》按时支克日干，与诸书时干克日干不同）');
+      else if (SHEN[it]) ref.push(`${it}（《选择》：${SHEN[it].ji ? '吉' : '凶'}，${SHEN[it].text}）`);
+      else other.push(`${it}（《选择》）`);
+    }
+    if (wubuyuZhi.includes(h)) other.push('支克支五不遇（协纪按语不取）');
+    if (z.note) other.push(`《选择》原书注：${z.note}`);
+    if (daoName(z.dao) !== name) other.push(`《选择》直时图此时作${z.dao}`);
+    return { zhi: h, range: rangeOf(i), dao: `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yiBy, jiBy, yi: DAO_YI[name], good, bad, notes, ref, other };
+  });
+
+  const list = (s: string) => [...s].join('、');
+  const noted = (k: string) => hours.filter((x) => x.notes.some((n) => n.startsWith(k))).map((x) => x.zhi);
+  const pick = (v: string[]) => hours.filter((x) => v.includes(x.verdict)).map((x) => x.zhi);
+  const sida = (X['四大吉时(四煞没时)'] as unknown as { rows: Record<string, [string, string]> }).rows;
+  const sidaShi = Object.values(sida).find(([j]) => jiang.endsWith(`${j}将`))?.[1] ?? '';
+  const sections: ZiliaoSection[] = [
+    {
+      id: 'huangdao',
+      title: '十二时辰吉凶（诸书合看）',
+      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}。`,
+      rows: [
+        ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
+        ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
+        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门定为大吉；时辰冲月建一律算凶。'],
+        ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
+      ],
+      src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',
+      note: `走陆路出门留意${shiShort(noted('出门注意'))}；嫁娶、上任、修造留意${shiShort(noted('嫁娶'))}${noted('大事注意').length ? `；${shiShort(noted('大事注意'))}冲太岁，大事不用` : ''}。`,
+    },
+    {
+      id: 'tianmen',
+      title: '贵人登天门时',
+      now: (() => {
+        const tm = [dan, xi].filter(Boolean) as string[];
+        if (!tm.length) return '今天贵人不登天门。';
+        const best = tm.filter((z) => hours.find((x) => x.zhi === z)?.verdict === '大吉');
+        const rest = tm.filter((z) => !best.includes(z));
+        // 贵登天门的时辰若又犯时破、五不遇、冲月建，合看只算次吉，这里不能再说「最好」
+        return [best.length ? `${shiShort(best)}，一天里最好的时辰` : '', rest.length ? `${shiShort(rest)}贵人虽登天门，但又犯别的忌，只算次吉` : ''].filter(Boolean).join('；') + '。';
+      })(),
+      rows: [
+        [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
+        ['按推法（月将加时）', `阳贵：${yangGui}时　阴贵：${yinGui}时`],
+      ],
+      src: '《协纪辨方书》卷七「贵登天门时」图与总表（p283–288）；推法同《选择求真》卷二、《永吉通书》卷四',
+      note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}`,
+    },
+    {
+      id: 'wubuyu',
+      title: '五不遇时',
+      now: `避开${shiShort([...wubuyuXj])}。`,
+      rows: [
+        ['协纪（时干克日干，取此说）', list(wubuyuXj) + '时'],
+        ['另一说（时支克日支，协纪不取）', list(wubuyuZhi) + '时'],
+      ],
+      src: '《协纪辨方书》卷七「五不遇时」（p289–290）；《选择求真》卷二亦以时干克日干为五不遇',
+    },
+    {
+      id: 'jielu',
+      title: '截路空亡',
+      now: `走陆路出门避开${shiShort([...new Set([...jieluXj, ...jieluQx])].sort((p, q) => ZHI.indexOf(p) - ZHI.indexOf(q)))}。`,
+      rows: [
+        ['协纪', list(jieluXj) + '时'],
+        ['臞仙', list(jieluQx) + '时'],
+      ],
+      src: '《协纪辨方书》卷七「截路空亡」（p294）；《臞仙肘后神枢》下卷 定时吉凶；宜忌见《选择》卷四「择时断例」',
+      note: undefined,
+    },
+  ];
+  const note = !event
+    ? ''
+    : [
+        '每个时辰由《协纪》《臞仙》《鳌头》《宗镜》四家合看',
+        evHit || LU_CHUXING.has(event) || XUNKONG_JI.has(event) || JIELU_BUJI.has(event) || GUGUA.has(event)
+          ? '，再按《选择》卷四「择时断例」加上本事专门的时辰宜忌：截路空亡只忌陆路出行，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁，各黄黑道对本事另有宜忌的也算进来'
+          : '；《选择》择时断例对本事没有专门的时辰宜忌，与「今日」页的时辰盘相同',
+        big ? '。这件事是大事，时辰冲太岁也算凶' : '',
+        xz ? '。填了「我家」：时辰冲本命、冲房子坐向的最多算凶，与你家相合、禄贵到时、通关化泄的升一等' : '',
+        '。只作挑时辰参考，不改这一天的判定。',
+      ].join('');
+  return { hours, sections, note, ...(xz ? { xz } : {}) };
+}

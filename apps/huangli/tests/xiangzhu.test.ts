@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { classOf, daoShan, shanNianSha, validZhu, wuhuangGong, xiangzhuOf, xzHours, SHAN_ZHI } from '../server/xiangzhu';
 import { zongheOf } from '../server/zonghe';
+import { shichenOf } from '../server/shichen';
 import { dayFacts, judge } from '../server/yuxiaji';
 import { answerMember, basisOf, eventMonth } from '../server/almanac';
 
@@ -121,13 +122,15 @@ describe('1.16.0（D-0012）', () => {
     const f = dayFacts(dayOf('丁未')); // 未与午命六合
     expect(xiangzhuOf('x', 'kaiye', f, { gz: '庚午' }).good[0]).toContain('六合');
   });
-  it('W4：时冲月建、时冲太岁排除；天克地冲不能用时辰化解', () => {
+  it('W4：时冲月建、时冲太岁排除（1.18.0 起由时辰盘统一算，D-0014 H3）；天克地冲不能用时辰化解', () => {
     const d = dayOf('甲子');
     const f = dayFacts(d);
     const h = xzHours(f, { gz: '庚午' }, 'kaiye');
     const mz = '子丑寅卯辰巳午未申酉戌亥'[(f.monthNo + 1) % 12];
     const chongM = '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(mz) + 6) % 12];
-    expect(h.find((x) => x.zhi === chongM)!.ok).toBe(false);
+    const hm = shichenOf(d, 'kaiye', { gz: '庚午' }).hours.find((x) => x.zhi === chongM)!;
+    expect(hm.bad.some((w) => w.startsWith('时冲月建'))).toBe(true);
+    if (!hm.good.some((w) => w.startsWith('贵人登天门'))) expect(['凶', '大凶']).toContain(hm.verdict);
     expect(h.find((x) => x.zhi === '未')!.why.join()).toContain('化解不了');
   });
 });

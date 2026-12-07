@@ -129,6 +129,9 @@ html, body { margin: 0; background: #f6f1e4; }
 .is-mixed > em, em.is-mixed { color: var(--jin); }
 .is-ping > em, em.is-ping { color: var(--mo-2); }
 .is-xiong > em, em.is-xiong { color: var(--xiong); }
+.zl-clock li.is-daxiong { background: var(--xiong); }
+.zl-clock li.is-daxiong b, .zl-clock li.is-daxiong span, .zl-clock li.is-daxiong > em { color: var(--leaf); }
+em.is-daxiong { color: var(--leaf); background: var(--xiong); padding: 0 5px; border-radius: 5px; }
 /* 每一条：摘要一句，点开看说明 */
 .zl-item { border-top: 1px solid var(--rule); }
 .zl-item > summary { list-style: none; display: block; position: relative; min-height: 44px; padding: 10px 22px 10px 0; cursor: pointer; color: var(--mo); line-height: 1.65; }
@@ -157,6 +160,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-hhead span { font-size: 13px; color: var(--mo-3); }
 .zl-hhead em { font-style: normal; font-size: 13px; font-weight: 600; }
 .zl-yi { margin-top: 2px !important; font-size: 14px; color: var(--mo-2); }
+.zl-shuo { margin-top: 2px !important; font-size: 13px; color: var(--mo-3); }
 .zl-marks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; line-height: 1.6; }
 .zl-marks li { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; color: var(--mo); }
 .zl-marks i { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 5px; margin-top: 2px; white-space: nowrap; }
