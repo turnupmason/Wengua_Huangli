@@ -452,7 +452,7 @@ function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: 
   return (
     <section className="pro-card pro-shanpanel">
       <h3>坐山资料 · {shanText(d)}</h3>
-      <p className="pro-why">两部通书照录（AI 看图录入，创始人 2026-12-06 授权默认审定），只供对照，不改候选日吉凶。两书口径不同处并列，由师傅取舍。</p>
+      <p className="pro-why">两部通书照录，只供对照，不改候选日吉凶。两书口径不同处并列，由师傅取舍。</p>
       <div className="pro-scroll">
         <table className="pro-shantable">
           <thead><tr><th>年</th><th>《永吉通书》卷八</th><th>《剋择讲义》六十年吉凶神</th></tr></thead>
