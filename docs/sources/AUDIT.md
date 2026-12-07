@@ -82,6 +82,8 @@
 
 著者据 PDF 元数据暂记，以扉页、版权页核实为准。渲染脚本 `docs/sources/scripts/B092-B096-起名/render.py`。
 
+**第八批已全部完成（2026-12-07，分支 claude/qiming）**：五部 1 214 页覆盖自检全过（`python -X utf8 -I docs/sources/scripts/B092-B096-起名/coverage_check.py`）；总结论见 [books/第八批-结论.md](books/第八批-结论.md)，起名工具待创始人拍板 D1–D11 后再做。
+
 ## 三、结论
 
 - **没有全部做完。** 已到 A／B 级的约 15 部；C 级 13 部只是通读盘点；D 级 6 部只读了目录或一部分；根目录 17 个文件今天才登记，内容尚未开始。
