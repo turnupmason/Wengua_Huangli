@@ -5,7 +5,7 @@
   "name": "wengua-huangli",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "single-page-application" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/kb/*"], "not_found_handling": "single-page-application" },
   "vars": {
     // 原问卦项目的公开 URL 与 publishable key（非密钥，与原仓库 apps/mobile/wrangler.jsonc 相同）：问卦账号与会员共用。
     "SUPABASE_URL": "https://yjrldtbxorarrfkndzzt.supabase.co",

@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -91,6 +91,24 @@ function almanacApi(mode: string): Plugin {
   };
 }
 
+/**
+ * 构建时把典籍资料（与开发服务器读的同一批 docs/ 文件）复制到 dist/kb/，另写 dist/kb/manifest.json（路径与大小）。
+ * Worker 的 /api/knowledge 经 ASSETS 绑定读它们；kb/ 不能直接下载（wrangler.jsonc 让 /kb/* 先进 Worker，回 404），会员把关照旧。
+ */
+const docsBundle: Plugin = {
+  name: 'huangli-docs-bundle',
+  apply: 'build',
+  async closeBundle() {
+    const out = path.resolve(here, 'dist/kb');
+    const files = await docsFiles.list();
+    for (const f of files) {
+      await mkdir(path.dirname(path.join(out, f.path)), { recursive: true });
+      await copyFile(path.join(docsRoot, f.path), path.join(out, f.path));
+    }
+    await writeFile(path.join(out, 'manifest.json'), JSON.stringify(files));
+  },
+};
+
 /** server/data/*.jsonl（逐行 JSON 资料）按文本导入，与 Worker 的 wrangler Text 规则一致。 */
 const jsonlText: Plugin = {
   name: 'huangli-jsonl-text',
@@ -99,7 +117,7 @@ const jsonlText: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText],
+  plugins: [react(), almanacApi(mode), jsonlText, docsBundle],
   server: { port: 5180 },
   preview: { port: 5181 },
   build: { target: 'es2020' },

@@ -1,12 +1,14 @@
 /**
  * 问卦•黄历 的 Cloudflare Worker（尚未部署；部署是独立的发布动作，见 docs/RELEASE.md）。
  * - /api/almanac/*、/api/almanac、/api/entitlement：server/almanac.ts（与开发服务器同一处理函数）
+ * - /api/knowledge/*：server/knowledge.ts，读构建时复制进 dist/kb/ 的典籍资料（vite.config.ts docsBundle）；/kb/* 不让直接下载
  * - 其余：静态页面（dist/，ASSETS 绑定）
  * 需要的变量（wrangler vars，非密钥）：SUPABASE_URL、SUPABASE_ANON_KEY —— 与原问卦 App 共用账号体系时
  * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
  * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）。
  */
 import { handleAlmanacRequest } from '../server/almanac';
+import { handleKnowledgeRequest, type KnowledgeFiles } from '../server/knowledge';
 
 interface Env {
   ASSETS: { fetch(input: Request | string): Promise<Response> };
@@ -18,6 +20,22 @@ interface Env {
   REVENUECAT_ALLOW_SANDBOX?: string;
   ALLOWED_ORIGINS?: string;
 }
+
+/** 典籍资料经 ASSETS 绑定读（只读 manifest 里列出的文件；缺文件时资源服务会回首页，所以不能凭路径直接读）。 */
+let kb: KnowledgeFiles | null = null;
+const kbOf = (env: Env): KnowledgeFiles =>
+  (kb ??= {
+    list: async () => {
+      const r = await env.ASSETS.fetch('https://assets.local/kb/manifest.json');
+      if (!r.ok) throw new Error('kb manifest');
+      return r.json();
+    },
+    read: async (p) => {
+      const r = await env.ASSETS.fetch(`https://assets.local/kb/${p.split('/').map(encodeURIComponent).join('/')}`);
+      if (!r.ok) throw new Error(`kb ${p}`);
+      return r.text();
+    },
+  });
 
 const corsOf = (origin: string | null, env: Env): Record<string, string> => {
   const allowed = new Set((env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
@@ -41,7 +59,16 @@ export default {
         headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': answer.cache ? 'public, max-age=86400' : 'no-store' },
       });
     }
+    if (url.pathname.startsWith('/api/knowledge/')) {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const answer = await handleKnowledgeRequest(
+        { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization') },
+        { files: kbOf(env), supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1' },
+      );
+      return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+    if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });
     return env.ASSETS.fetch(request);
   },
 };
