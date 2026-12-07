@@ -81,7 +81,8 @@ async function ready(): Promise<{ purchases: Purchases; email: string | null }> 
 /** 只看黄历的 Offering：梅花易数的 Offering（current）里是梅花易数会员，绝不能在这里卖出去。 */
 async function packages(purchases: Purchases): Promise<Map<string, Package>> {
   const offerings = await purchases.getOfferings();
-  const own = offerings.all[HUANGLI_OFFERING];
+  // 后台建的是「Huangli」：Offering 名不分大小写。
+  const own = Object.entries(offerings.all).find(([id]) => id.toLowerCase() === HUANGLI_OFFERING.toLowerCase())?.[1];
   return byProduct((own?.availablePackages ?? []).filter((p) => PACKAGE_PRODUCT[p.identifier] || /^huangli\./.test(productOf(p)?.identifier ?? '')));
 }
 
