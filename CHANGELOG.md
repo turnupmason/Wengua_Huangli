@@ -1,5 +1,12 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-07 · 黄历图标（logo）
+- 新图标「历本坤」：一页历本，中间坤卦 ☷（坤为地、地色黄，合为「黄历」）；与 Wengua Labs 母标志同一套笔画与标准色（玄墨绿 #202724、香槟金 #c6b18b），母标志不改。说明见 brand/huangli/README.md，生成脚本 brand/huangli/build.py。
+- 网页版：标签页图标、苹果主屏图标、manifest.webmanifest（「添加到主屏幕」显示问卦•黄历与新图标）；页头图标同步更新。
+- 官网介绍页 /huangli：标签页与主屏图标改用黄历自己的图标（原为问卦的 /icon.png）；接入时 site/huangli/img/ 全部文件一起复制（INTEGRATION.md 已改）。
+- App Store 用 1024 直角不透明图与 iOS 各尺寸已生成（brand/huangli/png/），待 iOS 壳建立时使用。
+- 验证：npx vitest run 529 passed／1 skipped；npm run build 通过；本地预览各图标地址均 200，手机页头截图核对。
+
 ## 2026-12-07 · 官网：公司主页、黄历介绍页与网页版上线 wengualabs.com
 - 合并 claude/huangli-site（9469ed9、8bfcf32；创始人定「介绍页＋网页版都上」「公司主页＋两款产品」「Cloudflare 另接黄历仓库」）。
 - 介绍页 site/huangli/ 重做：四个频道各配实拍截图、五部通书合看、价格（D-0007、D-0009）、常见问题。
