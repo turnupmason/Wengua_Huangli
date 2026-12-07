@@ -60,7 +60,7 @@ describe('婚嫁日课（虚构委托：某某堂 / 某师傅）', () => {
     const v = c.finals[0];
     expect(v.version).toBe(1);
     expect(v.ruleset).toBe('yuxiaji-compat@1.0.0');
-    expect(v.timeBasis).toContain('节气月建');
+    expect(v.timeBasis).toContain('月份以节气为界');
     expect(v.items.map((i) => i.itemId)).toEqual(['nacai', 'anchuang', 'jiaqu']);
     expect(new Set(v.items.map((i) => i.date)).size).toBe(3);
     expect(v.items[0]).toMatchObject({ dateSource: '规则候选', note: '师傅补充：女方家另择吉时（示例）' });
