@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { EVENT_GROUPS, EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
@@ -31,7 +31,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
-export const levelText = (lv: AlmanacJudgedData['level']) => (lv === '忌' ? '不宜' : lv);
+/** 显示等级：五家合看的综合等级（上吉、次吉、平、凶、大凶）。 */
+export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 
 /**
  * 选事：上面一排分组，下面只列该组的事（入口多了，手机上不再挤掉日历）。
@@ -96,9 +97,9 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
           </>
         )}
         {judged && event !== 'all' && judged.date === date && (
-          <p className={`leaf-verdict ${judged.level === '忌' ? 'is-ji' : 'is-yi'}`}>
+          <p className={`leaf-verdict ${isGood(judged) ? 'is-yi' : 'is-ji'}`}>
             {eventLabel(event)}
-            <b>{levelText(judged.level)}</b>
+            <b>{levelText(judged)}</b>
           </p>
         )}
       </div>

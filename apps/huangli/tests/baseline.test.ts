@@ -1,6 +1,6 @@
 /**
  * 基线回归。
- * 1. 现行规则集（yuxiaji-compat@1.11.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
+ * 1. 现行规则集（yuxiaji-compat@1.12.0）与自己的基线逐日一致：2025–2028 每个用事每一天的等级、婚嫁三对生肖、撕页与月历。
  * 2. 与 1.0.0（= 原问卦 App，Wengua_Meihua@1549c7c）相比，每一个变了的日子都必须能由以下改动解释：
  *    1.1.0 ① 交节当天按新月建（只影响「节」那一天，以及立春当天的年干支）；② 「壬成」认作「壬戌」（只影响搬家入宅的壬戌日）；
  *    1.2.0 ③ 正月短星二十七→二十一（只影响签约、收账、裁衣在农历正月二十一、二十七）；④ 动土加忌土符、天贼、土王用事后。
@@ -13,12 +13,15 @@
  * 10. 1.9.0：只新增 41 个入口（R-YXJ-C41-001），原有入口与婚嫁逐日结论与 1.8.0 相同。
  * 11. 1.10.0（R-YXJ-1A0-001）：新增「除白蚁灭鼠」；造船加忌火星、天贼、伏断、正四废，变化只在造船且都由这四条解释；其余入口与婚嫁不变（新加的都是提醒）。
  * 12. 1.11.0（R-YXJ-1B0-001，ZHENGLI 11.1）：栽种第二个「乙亥」认作「己亥」、开池塘补判死气、乘船危日入忌、动土补判天转地转；相对 1.10.0 每个变化都须由这几条解释，婚嫁不变。
+ * 13. 1.12.0（R-YXJ-1C0-001，ZHENGLI 11.3）：只新增 24 个入口（日表出《鳌头通书》），原有入口与婚嫁逐日结论与 1.11.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
  *    （第 2、3 项只比对两边都有的事项，以 1.7.0 基线为终点；1.8.0 的变化由第 9 项解释。）
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.11.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.13.0.json';
+import v1120 from './fixtures/baseline-yuxiaji-compat-1.12.0.json';
+import v1110 from './fixtures/baseline-yuxiaji-compat-1.11.0.json';
 import v1100 from './fixtures/baseline-yuxiaji-compat-1.10.0.json';
 import v190 from './fixtures/baseline-yuxiaji-compat-1.9.0.json';
 import v180 from './fixtures/baseline-yuxiaji-compat-1.8.0.json';
@@ -43,6 +46,7 @@ function explain120(event: string, date: string): string | null {
 }
 
 const code = (l: string) => (l === '上吉' ? 'S' : l === '吉' ? 'Y' : 'X');
+const zcode = (t?: string) => ({ 上吉: 'A', 次吉: 'B', 平: 'P', 凶: 'X', 大凶: 'Z' } as Record<string, string>)[t ?? ''] ?? '?';
 const months = Object.keys(base.events.banjia);
 /** 十二「节」：交节即换月建。 */
 const JIE = new Set(['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒']);
@@ -56,13 +60,22 @@ describe(`现行规则集 ${RULESET.id}@${RULESET.version} 与其基线一致`, 
     if (e.id === 'jiaqu') continue;
     it(`${e.label}: every day's level`, () => {
       const want = (base.events as Record<string, Record<string, string>>)[e.id];
-      for (const mo of months) expect(eventMonth(mo, e.id as EventId).days.map((d) => code(d.level)).join(''), `${e.id} ${mo}`).toBe(want[mo]);
+      const wantZ = (base.zonghe as Record<string, Record<string, string>>)[e.id];
+      for (const mo of months) {
+        const ds = eventMonth(mo, e.id as EventId).days;
+        expect(ds.map((d) => code(d.level)).join(''), `${e.id} ${mo}`).toBe(want[mo]);
+        expect(ds.map((d) => zcode(d.zonghe?.tier)).join(''), `综合 ${e.id} ${mo}`).toBe(wantZ[mo]);
+      }
     });
   }
   it('婚嫁: three couples, every day', () => {
     for (const [pair, byMonth] of Object.entries(base.jiaqu)) {
       const couple = { bride: [...pair][0], groom: [...pair][1] };
-      for (const mo of months) expect(eventMonth(mo, 'jiaqu', couple).days.map((d) => code(d.level)).join(''), `${pair} ${mo}`).toBe((byMonth as Record<string, string>)[mo]);
+      for (const mo of months) {
+        const ds = eventMonth(mo, 'jiaqu', couple).days;
+        expect(ds.map((d) => code(d.level)).join(''), `${pair} ${mo}`).toBe((byMonth as Record<string, string>)[mo]);
+        expect(ds.map((d) => zcode(d.zonghe?.tier)).join(''), `综合 ${pair} ${mo}`).toBe((base.zongheJiaqu as Record<string, Record<string, string>>)[pair][mo]);
+      }
     }
   });
   it('撕页与月历', () => {
@@ -300,7 +313,7 @@ describe('1.10.0：新增除白蚁灭鼠；造船变化都由火星、天贼、�
 });
 
 describe('1.11.0：栽种己亥、开池塘死气、乘船危日、动土天转地转；变化全部可解释', () => {
-  const ev = base.events as Record<string, Record<string, string>>;
+  const ev = v1110.events as Record<string, Record<string, string>>;
   const old = v1100.events as Record<string, Record<string, string>>;
   const why: Record<string, (date: string, was: string, now: string) => boolean> = {
     zaizhong: (d, was, now) => dayFacts(d).ganzhi === '己亥' && was === 'X' && now !== 'X',
@@ -321,5 +334,27 @@ describe('1.11.0：栽种己亥、开池塘死气、乘船危日、动土天转�
         });
     expect([...changed].sort()).toEqual(expect.arrayContaining(['kaitang', 'xingchuan', 'zaizhong']));
   });
-  it('婚嫁三对生肖不变（新加的都是提醒）', () => expect(base.jiaqu).toEqual(v1100.jiaqu));
+  it('婚嫁三对生肖不变（新加的都是提醒）', () => expect(v1110.jiaqu).toEqual(v1100.jiaqu));
+});
+
+describe('1.12.0：只新增 24 个入口（《鳌头通书》），原有入口与婚嫁不变', () => {
+  const ev = v1120.events as Record<string, Record<string, string>>;
+  const old = v1110.events as Record<string, Record<string, string>>;
+  it('原有入口逐日不变', () => {
+    for (const id of Object.keys(old)) expect(ev[id], id).toEqual(old[id]);
+  });
+  it('婚嫁不变；新增 24 个', () => {
+    expect(v1120.jiaqu).toEqual(v1110.jiaqu);
+    expect(Object.keys(ev).length - Object.keys(old).length).toBe(24);
+  });
+});
+
+describe('1.13.0：综合评级只加综合等级，《玉匣记》专项逐日不变', () => {
+  it('原有入口与婚嫁的玉匣记等级与 1.12.0 相同', () => {
+    expect(base.events).toEqual(v1120.events);
+    expect(base.jiaqu).toEqual(v1120.jiaqu);
+  });
+  it('每个入口每天都有综合等级', () => {
+    for (const byMonth of Object.values(base.zonghe as Record<string, Record<string, string>>)) for (const s of Object.values(byMonth)) expect(s).toMatch(/^[ABPXZ]+$/);
+  });
 });

@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.11.0',
+  version: '1.13.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -26,7 +26,7 @@ export const TIME_BASIS = {
   lunar: '农历月日、节气交节时刻与节日按 lunar-javascript 1.7.7 的北京时间（UTC+8）口径。',
   monthBuild: '凡按月论的（建除、天德月德、九星、行嫁利月、应试逐月）按节气月建（寅为正月）；交节当天即算新月，立春当天即算新年。',
   lunarDayRules: '杨公忌、月忌、长短星、四不祥按农历日。',
-  supported: '支持 1901–2099 年。已与香港天文台 1901–2100 对照表逐日比对：73 049 天中 42 天有差异，原因均已查明（2057 年九月整月差一日、1912–1928 年五个节气差一日等），见 docs/calendar/HKO_COMPARISON.md。',
+  supported: '支持 1901–2099 年。已与香港天文台 1901–2100 对照表逐日比对：73 049 天中 42 天有差异，原因均已查明（2057 年九月整月差一日、1912–1928 年五个节气差一日等）。',
 } as const;
 
 export type EventId =
@@ -38,7 +38,9 @@ export type EventId =
   // 1.9.0 新增（R-YXJ-C41-001）
   | 'gaiwu' | 'pingji' | 'zhuqiang' | 'jiama' | 'dingsang' | 'shuzhu' | 'kaigou' | 'xietu' | 'andui' | 'anji' | 'caihua' | 'xiezhen' | 'ranbu' | 'xueyi' | 'duanru' | 'chuaner' | 'zaochuan' | 'diaoyu' | 'gemi' | 'zaojiu' | 'hejiang' | 'shangshu' | 'shoufeng' | 'xingfan' | 'jingu' | 'xiayang' | 'zaihe' | 'gehe' | 'rucang' | 'yangcan' | 'majiu' | 'niulan' | 'maizhu' | 'zhujuan' | 'maiqin' | 'qinshe' | 'baochu' | 'pochou' | 'shoumu' | 'suxiang' | 'kaiguang'
   // 1.10.0 新增（ZHENGLI R40，《选择求真》）
-  | 'chuchong';
+  | 'chuchong'
+  // 1.12.0 新增（ZHENGLI 11.3，《鳌头通书》）
+  | 'jisi' | 'saomu' | 'chuhuo' | 'chaiwu' | 'muyu' | 'yanke' | 'chengfu' | 'gaizang' | 'yangzi' | 'jiebai' | 'susong' | 'xiuqiao' | 'nibi' | 'zhuanglian' | 'kezhang' | 'zuolan' | 'zaochuang' | 'shezhai' | 'jiaoniu' | 'chuanniu' | 'jiaomaju' | 'yangzhan' | 'shixin' | 'zaihua';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -124,6 +126,30 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'suxiang', label: '雕塑神像' },
   { id: 'kaiguang', label: '神像开光' },
   { id: 'chuchong', label: '除白蚁灭鼠' },
+  { id: 'jisi', label: '祭祀拜神' },
+  { id: 'saomu', label: '扫墓祭墓' },
+  { id: 'chuhuo', label: '出火移香火' },
+  { id: 'chaiwu', label: '拆屋拆旧' },
+  { id: 'muyu', label: '洗头沐浴' },
+  { id: 'yanke', label: '宴客开席' },
+  { id: 'chengfu', label: '成服戴孝' },
+  { id: 'gaizang', label: '修坟改葬' },
+  { id: 'yangzi', label: '收养入赘' },
+  { id: 'jiebai', label: '认亲结拜' },
+  { id: 'susong', label: '诉讼打官司' },
+  { id: 'xiuqiao', label: '修路建桥' },
+  { id: 'nibi', label: '泥壁粉刷' },
+  { id: 'zhuanglian', label: '打造首饰妆奁' },
+  { id: 'kezhang', label: '刻章刻碑' },
+  { id: 'zuolan', label: '小儿学坐' },
+  { id: 'zaochuang', label: '造床' },
+  { id: 'shezhai', label: '设斋建醮' },
+  { id: 'jiaoniu', label: '教牛' },
+  { id: 'chuanniu', label: '穿牛鼻' },
+  { id: 'jiaomaju', label: '教马驹' },
+  { id: 'yangzhan', label: '作羊栈' },
+  { id: 'shixin', label: '五谷试新' },
+  { id: 'zaihua', label: '栽接花果' },
 ];
 
 /**
@@ -131,15 +157,18 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
  */
 export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'dongtu', 'anchuang', 'qifu'] },
-  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'duanru', 'chuaner'] },
+  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'duanru', 'chuaner', 'yangzi', 'jiebai', 'zhuanglian', 'zuolan'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
-  { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu', 'andui', 'anji', 'caihua'] },
-  { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu'] },
+  { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu'] },
+  { label: '装修杂项', ids: ['chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
+  { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang'] },
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
-  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong'] },
-  { label: '祭祀丧葬', ids: ['qifu', 'jizao', 'anzang', 'chuling', 'pochou', 'shoumu', 'suxiang', 'kaiguang'] },
-  { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi'] },
+  { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
+  { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
+  { label: '丧葬', ids: ['anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang'] },
+  { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
+  { label: '牛马羊', ids: ['jiaoniu', 'chuanniu', 'jiaomaju', 'yangzhan'] },
 ];
 
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
@@ -242,6 +271,35 @@ export interface AlmanacJudgedData {
   lunarLabel: string;
   ganzhi: string;
   jianchu: string;
+  /** 综合评级（1.13.0）：五家合看的等级与排序依据。 */
+  zonghe?: AlmanacZonghe;
+}
+
+export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
+/** 综合评级（1.13.0，docs/decisions/0008-zonghe.md）：玉匣记、协纪、诹吉便览、鳌头、臞仙合看。 */
+export interface AlmanacZonghe {
+  tier: ZongTier;
+  /** 同等级内的排序键，越大越好，逐项比较。 */
+  key: number[];
+  /** 说宜／说忌的书。 */
+  yes: string[];
+  no: string[];
+  /** 协纪宜忌等第（上、上次、中、中次、下、下下；不在表内为 null）。 */
+  dengdi: string | null;
+  why: string[];
+}
+export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
+/** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
+export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
+/** 候选：上吉、次吉、平（平＝诸书有分歧，排在后面）。 */
+export const isGood = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => TIERS.indexOf(tierOf(j)) <= 2;
+/** 排先后：等级优先，同级再逐项比较排序键（越大越好）。 */
+export function compareZonghe(a: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>): number {
+  const t = TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));
+  if (t) return t;
+  const [ka, kb] = [a.zonghe?.key ?? [], b.zonghe?.key ?? []];
+  for (let i = 0; i < Math.min(ka.length, kb.length); i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
+  return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
 }
 
 /** 依据一行（会员）。 */
@@ -286,6 +344,19 @@ export interface AlmanacBasisAnswer {
   /** 选了事时：办这件事的十二时辰综合吉凶（协纪口径＋《选择》择时断例的本事宜忌，只作择时参考，不改日子的判定）。 */
   hours?: ZiliaoHour[];
   hoursNote?: string;
+  /** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天（及所选之事）怎么说。 */
+  duizhao?: AlmanacDuizhao;
+}
+
+/** 诸书对照：节气月 × 日干支 720 格；verdict 只在选了事项且该事有对应名目时给出。 */
+export interface AlmanacDuizhao {
+  monthNo: number;
+  ganzhi: string;
+  /** 所选之事在各书有无对应名目可查。 */
+  mapped: boolean;
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean }[];
+  /** 查漏补缺：哪几部书对所选之事说「忌」。 */
+  gaps: string[];
 }
 
 /** 会员资格（服务器说了算）：会员、免费（已登录或未登录）。 */

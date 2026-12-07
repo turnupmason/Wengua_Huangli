@@ -2,7 +2,7 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useState } from 'react';
-import { RULESET, TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { fetchZiliao } from '../services/api';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, useRemote } from './common';
 
@@ -45,7 +45,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
           <li>{TIME_BASIS.monthBuild}</li>
           <li>{TIME_BASIS.lunarDayRules}</li>
           <li>{TIME_BASIS.supported}</li>
-          <li>宜忌规则集：{RULESET.label}（{RULESET.id}@{RULESET.version}），{RULESET.status}。区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
+          <li>区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
         </ul>
       </details>
     </div>
@@ -84,7 +84,7 @@ function Ziliao({ date }: { date: string }) {
   return (
     <section className="today-ziliao">
       <h3>古籍里的今天</h3>
-      <p className="zl-lead">各本老黄历、古书对今天的说法。只供参考，不改变上面的宜忌（上面的宜忌按《玉匣记》）。点开每一条看说明、原书与出处。</p>
+      <p className="zl-lead">各本老黄历、古书对今天的说法。只供参考，不改变上面的宜忌。点开每一条看说明、原书与出处。</p>
       {!z && <p className="zl-lead">{error ? '古籍资料暂时连不上，稍后再试' : '正在排这一天的古籍资料…'}</p>}
       {z && (
         <>

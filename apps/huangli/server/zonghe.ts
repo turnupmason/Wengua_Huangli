@@ -1,0 +1,87 @@
+/**
+ * 综合评级与排序（规则集 1.13.0；决策记录 docs/decisions/0008-zonghe.md；创始人 2026-12-06「按方案做」）。
+ * 不再只看《玉匣记》：玉匣记专项判定＋协纪、诹吉便览、鳌头三书逐日宜忌＋臞仙逐月吉凶日，五家合看定等级；
+ * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
+ */
+import { duizhaoOf } from './duizhao';
+import { XIU, dayFacts, huangHei, type DayFacts } from './yuxiaji';
+import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
+
+/** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
+ *  由 docs/sources/data/B007-p350-384.json 的 dengdi_table 推出，tests/zonghe.test.ts 逐格对照。 */
+export const DENGDI: Record<string, string[]> = {
+  平日: '中次 中次 下 上次 中次 下 中 中次 下 上 下 下'.split(' '),
+  收日: '上 下 中 中 中次 中 上 中次 中次 中 中次 中次'.split(' '),
+  闭日: '下 中次 中次 下 中次 中次 下 中次 中次 下 中次 中次'.split(' '),
+  劫煞: '上 中次 上次 中 中次 上次 上 中次 上次 中 中次 上次'.split(' '),
+  灾煞: '上次 下下 中 上次 下 中 上次 下下 中 上次 下 中'.split(' '),
+  月煞: '下 上次 下 下 中次 下 下 上次 下 下 中次 下'.split(' '),
+  月刑: '中次 下 中次 上次 下 下 下 中次 中次 中次 下 中次'.split(' '),
+  月害: '中 上次 中 上次 中 上次 上次 上次 中 上次 中 上次'.split(' '),
+  月厌: '中 下下 中次 中次 下 中 中 下下 中次 中次 下 中'.split(' '),
+  大时: '上 下 上 上 中次 中 上 中次 上 上 中次 中'.split(' '),
+  天吏: '中 中次 中次 中 中次 中次 中 中次 中次 中 下 中次'.split(' '),
+};
+export const DENG = ['上', '上次', '中', '中次', '下', '下下'];
+const BIG_DE = ['天赦', '天愿', '天德', '月德', '天德合', '月德合', '母仓'];
+
+/** 当日在协纪等第表中的等第（多项并见取最重；都不在表中为 null）。 */
+export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]): { grade: string | null; by: string[] } {
+  const keys = [`${jianchu}日`, ...xiongshen].filter((k) => DENGDI[k]);
+  if (!keys.length) return { grade: null, by: [] };
+  const worst = Math.max(...keys.map((k) => DENG.indexOf(DENGDI[k][monthNo - 1])));
+  return { grade: DENG[worst], by: keys.filter((k) => DENG.indexOf(DENGDI[k][monthNo - 1]) === worst) };
+}
+
+/** level：该日《玉匣记》专项判定；dz：该事的诸书对照。 */
+export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f)): AlmanacZonghe {
+  const yes: string[] = [];
+  const no: string[] = [];
+  (level === '忌' ? no : yes).push('玉匣记');
+  for (const b of dz.books) {
+    if (b.id === 'quxian') {
+      const g = (b.grade ?? '').replace(/（.*/, '');
+      if (/和/.test(g)) yes.push(`臞仙（${g}）`);
+      else if (!/宁/.test(g)) no.push(`臞仙（${g}）`);
+    } else if (b.verdict === '宜') yes.push(b.short);
+    else if (b.verdict === '忌') no.push(b.short);
+  }
+  const xj = dz.books.find((b) => b.id === 'xieji')!;
+  const buyi = !!xj.buyi || xj.yi.concat(xj.ji).some((t) => /诸事不宜/.test(t));
+  const dd = dengdiOf(f.monthNo, f.jianchu, xj.xiongshen);
+  const grade = buyi ? '下下' : dd.grade;
+
+  let tier: ZongTier;
+  if (grade === '下下' || (no.length >= 3 && yes.length === 0)) tier = '大凶';
+  else if (no.length >= yes.length) tier = '凶'; // 宜忌相当从忌（协纪等第「中」以下从忌不从宜）
+  else if (no.length) tier = '平';
+  else if (level !== '忌' && (yes.length >= 3 || (!dz.mapped && level === '上吉' && yes.length >= 2))) tier = '上吉';
+  else tier = '次吉';
+  // 婚嫁要看双方生肖，只有玉匣记口径逐条查过；玉匣记作忌的，他书再说宜也不高于「凶」。
+  if (event === 'jiaqu' && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
+
+  const big = BIG_DE.filter((s) => xj.jishen.includes(s));
+  const hh = huangHei(f.jianchu).label;
+  const xiu = XIU[f.xiu];
+  const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
+  // 排序键：越大越好，逐项比较（说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
+  const key = [
+    yes.length - no.length,
+    -(grade ? DENG.indexOf(grade) : 0),
+    big.length,
+    xj.jishen.length - xj.xiongshen.length,
+    /和/.test(qx) ? 2 : /宁/.test(qx) ? 1 : 0,
+    hh === '黄道' ? 1 : 0,
+    xiu?.luck === '吉' ? 1 : 0,
+    level === '上吉' ? 1 : 0,
+  ];
+  const why = [
+    `说宜：${yes.join('、') || '无'}；说忌：${no.join('、') || '无'}`,
+    grade ? `协纪宜忌等第：${grade}${buyi ? '（诸事不宜）' : `（${dd.by.join('、')}）`}` : '协纪宜忌等第：不在表内（无等第表所列凶神）',
+    ...(big.length ? [`大吉神：${big.join('、')}`] : []),
+    `协纪吉神 ${xj.jishen.length}、凶神 ${xj.xiongshen.length}`,
+    `${hh}${xiu ? `，${xiu.name}（${xiu.luck}）` : ''}`,
+  ];
+  return { tier, key, yes, no, dengdi: grade, why };
+}
+
