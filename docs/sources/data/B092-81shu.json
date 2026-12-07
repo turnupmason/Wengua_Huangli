@@ -1,0 +1,767 @@
+{
+ "source": {
+  "title": "五行起名详解",
+  "authors": "毛上文、温芳 编著",
+  "ledger": "B092",
+  "copyright": "现代著作，有版权；只录数、字、笔画、五行、干支等事实属性，不录判语、释义原文；要点为整理者自拟"
+ },
+ "pages": "PDF p046–p052（书页 40–46）",
+ "stroke_basis": "书中自定：明文规定按繁体字笔画、不用简体（p044 书38），并列「艹」四种计法（敬 12、黄 12 作 3／4 画；芳花蕾作 6 画；荣 14、莹 15 作 8 画）。实例实际做法是繁体＋偏旁还原（氵4、王(玉)5、阝左(阜)8、阝右(邑)7、辶(辵)7、艹6、忄(心)4、礻(示)5、灬(火)4），但有若干字与此口径不合（梦 13、妙 9、珊 8、汇 14、厉 17、盈 10、书 6、熙 14、溆 13、蒋 15；杰 一处 8 一处 12），照书录入，见知识稿「疑点」",
+ "marks": {
+  "○": "诱导力为吉",
+  "□": "感应力为半吉",
+  "▲": "感应力为凶"
+ },
+ "wrap_rule": "81 以上「除其盈数 80」取余数（书例 161→1）；余 0 书未说明",
+ "wuxing_by_last_digit": {
+  "1": "木",
+  "2": "木",
+  "3": "火",
+  "4": "火",
+  "5": "土",
+  "6": "土",
+  "7": "金",
+  "8": "金",
+  "9": "水",
+  "0": "水"
+ },
+ "count": {
+  "吉": 34,
+  "半吉": 23,
+  "凶": 24
+ },
+ "shu": [
+  {
+   "n": 1,
+   "mark": "○",
+   "level": "吉",
+   "name": "宇宙太极之数",
+   "keywords": "万物通泰生发不息",
+   "wuxing_by_digit": "木",
+   "page": "p046"
+  },
+  {
+   "n": 2,
+   "mark": "□",
+   "level": "半吉",
+   "name": "两仪之数",
+   "keywords": "混沌未分守成劳神",
+   "wuxing_by_digit": "木",
+   "page": "p047"
+  },
+  {
+   "n": 3,
+   "mark": "○",
+   "level": "吉",
+   "name": "天人地三才之数",
+   "keywords": "三才调和事业兴盛",
+   "wuxing_by_digit": "火",
+   "page": "p047"
+  },
+  {
+   "n": 4,
+   "mark": "□",
+   "level": "半吉",
+   "name": "四象之数",
+   "keywords": "待时而动谨慎经营",
+   "wuxing_by_digit": "火",
+   "page": "p047"
+  },
+  {
+   "n": 5,
+   "mark": "○",
+   "level": "吉",
+   "name": "五行之数",
+   "keywords": "生克循环福寿圆通",
+   "wuxing_by_digit": "土",
+   "page": "p047"
+  },
+  {
+   "n": 6,
+   "mark": "○",
+   "level": "吉",
+   "name": "六爻之数",
+   "keywords": "稳妥谋划福荫深",
+   "wuxing_by_digit": "土",
+   "page": "p047"
+  },
+  {
+   "n": 7,
+   "mark": "○",
+   "level": "吉",
+   "name": "七政之数",
+   "keywords": "刚毅果决进取",
+   "wuxing_by_digit": "金",
+   "page": "p047"
+  },
+  {
+   "n": 8,
+   "mark": "○",
+   "level": "吉",
+   "name": "八卦之数",
+   "keywords": "意志坚定勤奋成功",
+   "wuxing_by_digit": "金",
+   "page": "p047"
+  },
+  {
+   "n": 9,
+   "mark": "□",
+   "level": "半吉",
+   "name": "大成之数",
+   "keywords": "暗藏风险成败参半",
+   "wuxing_by_digit": "水",
+   "page": "p047"
+  },
+  {
+   "n": 10,
+   "mark": "▲",
+   "level": "凶",
+   "name": "满盈之数",
+   "keywords": "终局之象劳而无获",
+   "wuxing_by_digit": "水",
+   "page": "p047"
+  },
+  {
+   "n": 11,
+   "mark": "○",
+   "level": "吉",
+   "name": "旱苗逢雨",
+   "keywords": "更新顺遂稳健富贵",
+   "wuxing_by_digit": "木",
+   "page": "p047"
+  },
+  {
+   "n": 12,
+   "mark": "▲",
+   "level": "凶",
+   "name": "掘井无泉",
+   "keywords": "力弱虚张谋事难成",
+   "wuxing_by_digit": "木",
+   "page": "p047"
+  },
+  {
+   "n": 13,
+   "mark": "○",
+   "level": "吉",
+   "name": "春阳牡丹",
+   "keywords": "多才多艺柔韧成功",
+   "wuxing_by_digit": "火",
+   "page": "p047"
+  },
+  {
+   "n": 14,
+   "mark": "▲",
+   "level": "凶",
+   "name": "破败离散",
+   "keywords": "亲缘薄漂泊不顺",
+   "wuxing_by_digit": "火",
+   "page": "p047"
+  },
+  {
+   "n": 15,
+   "mark": "○",
+   "level": "吉",
+   "name": "福寿",
+   "keywords": "福寿兼备立业有成",
+   "wuxing_by_digit": "土",
+   "page": "p047"
+  },
+  {
+   "n": 16,
+   "mark": "○",
+   "level": "吉",
+   "name": "厚重",
+   "keywords": "厚德载物财官两全",
+   "wuxing_by_digit": "土",
+   "page": "p047"
+  },
+  {
+   "n": 17,
+   "mark": "□",
+   "level": "半吉",
+   "name": "坚强",
+   "keywords": "刚毅宜济以柔德",
+   "wuxing_by_digit": "金",
+   "page": "p048"
+  },
+  {
+   "n": 18,
+   "mark": "○",
+   "level": "吉",
+   "name": "铁镜重磨",
+   "keywords": "谨慎不骄有志名利",
+   "wuxing_by_digit": "金",
+   "page": "p048"
+  },
+  {
+   "n": 19,
+   "mark": "□",
+   "level": "半吉",
+   "name": "多难",
+   "keywords": "早成辛劳成败未定",
+   "wuxing_by_digit": "水",
+   "page": "p048",
+   "extra": "书附例外：先天五行有金、水者可成巨富、怪杰、伟人（p048）"
+  },
+  {
+   "n": 20,
+   "mark": "▲",
+   "level": "凶",
+   "name": "屋下藏金",
+   "keywords": "志大辛劳进退两难",
+   "wuxing_by_digit": "水",
+   "page": "p048"
+  },
+  {
+   "n": 21,
+   "mark": "○",
+   "level": "吉",
+   "name": "明月中天",
+   "keywords": "受人尊重富贵立业",
+   "wuxing_by_digit": "木",
+   "page": "p048"
+  },
+  {
+   "n": 22,
+   "mark": "▲",
+   "level": "凶",
+   "name": "秋草逢霜",
+   "keywords": "怀才不遇忧愁不顺",
+   "wuxing_by_digit": "木",
+   "page": "p048"
+  },
+  {
+   "n": 23,
+   "mark": "○",
+   "level": "吉",
+   "name": "壮丽",
+   "keywords": "如日东升功名渐达",
+   "wuxing_by_digit": "火",
+   "page": "p048"
+  },
+  {
+   "n": 24,
+   "mark": "○",
+   "level": "吉",
+   "name": "掘藏得金",
+   "keywords": "白手起家财路广",
+   "wuxing_by_digit": "火",
+   "page": "p048"
+  },
+  {
+   "n": 25,
+   "mark": "○",
+   "level": "吉",
+   "name": "英俊",
+   "keywords": "聪敏才奇诚和成业",
+   "wuxing_by_digit": "土",
+   "page": "p048"
+  },
+  {
+   "n": 26,
+   "mark": "□",
+   "level": "半吉",
+   "name": "变异",
+   "keywords": "起伏多侠义出豪杰",
+   "wuxing_by_digit": "土",
+   "page": "p048"
+  },
+  {
+   "n": 27,
+   "mark": "□",
+   "level": "半吉",
+   "name": "增长",
+   "keywords": "自尊强易遭非议",
+   "wuxing_by_digit": "金",
+   "page": "p048"
+  },
+  {
+   "n": 28,
+   "mark": "▲",
+   "level": "凶",
+   "name": "阔水浮萍",
+   "keywords": "遭难争执漂泊劳苦",
+   "wuxing_by_digit": "金",
+   "page": "p048"
+  },
+  {
+   "n": 29,
+   "mark": "○",
+   "level": "吉",
+   "name": "智谋",
+   "keywords": "智略财利成大业",
+   "wuxing_by_digit": "水",
+   "page": "p048"
+  },
+  {
+   "n": 30,
+   "mark": "□",
+   "level": "半吉",
+   "name": "歧运",
+   "keywords": "浮沉不定吉凶难分",
+   "wuxing_by_digit": "水",
+   "page": "p048"
+  },
+  {
+   "n": 31,
+   "mark": "○",
+   "level": "吉",
+   "name": "春日花开",
+   "keywords": "智勇得志领众成业",
+   "wuxing_by_digit": "木",
+   "page": "p048"
+  },
+  {
+   "n": 32,
+   "mark": "○",
+   "level": "吉",
+   "name": "宝马金鞍",
+   "keywords": "贵人相助财帛丰盛",
+   "wuxing_by_digit": "木",
+   "page": "p049"
+  },
+  {
+   "n": 33,
+   "mark": "○",
+   "level": "吉",
+   "name": "飞龙升天",
+   "keywords": "才德兼备家业兴旺",
+   "wuxing_by_digit": "火",
+   "page": "p049"
+  },
+  {
+   "n": 34,
+   "mark": "▲",
+   "level": "凶",
+   "name": "破家之数",
+   "keywords": "难成辛劳灾厄连连",
+   "wuxing_by_digit": "火",
+   "page": "p049"
+  },
+  {
+   "n": 35,
+   "mark": "○",
+   "level": "吉",
+   "name": "高楼望月",
+   "keywords": "温和理智文艺有成",
+   "wuxing_by_digit": "土",
+   "page": "p049"
+  },
+  {
+   "n": 36,
+   "mark": "▲",
+   "level": "凶",
+   "name": "不平之数",
+   "keywords": "波折穷困宜静",
+   "wuxing_by_digit": "土",
+   "page": "p049"
+  },
+  {
+   "n": 37,
+   "mark": "○",
+   "level": "吉",
+   "name": "猛虎出林",
+   "keywords": "有权威忠诚终身富",
+   "wuxing_by_digit": "金",
+   "page": "p049"
+  },
+  {
+   "n": 38,
+   "mark": "□",
+   "level": "半吉",
+   "name": "磨铁成针",
+   "keywords": "有志力弱宜技艺",
+   "wuxing_by_digit": "金",
+   "page": "p049"
+  },
+  {
+   "n": 39,
+   "mark": "○",
+   "level": "吉",
+   "name": "富贵之数",
+   "keywords": "德泽广富贵财旺",
+   "wuxing_by_digit": "水",
+   "page": "p049"
+  },
+  {
+   "n": 40,
+   "mark": "□",
+   "level": "半吉",
+   "name": "退安",
+   "keywords": "投机浮沉宜守谨慎",
+   "wuxing_by_digit": "水",
+   "page": "p049"
+  },
+  {
+   "n": 41,
+   "mark": "○",
+   "level": "吉",
+   "name": "德高之数",
+   "keywords": "德望高名利得",
+   "wuxing_by_digit": "木",
+   "page": "p049"
+  },
+  {
+   "n": 42,
+   "mark": "□",
+   "level": "半吉",
+   "name": "多才之数",
+   "keywords": "博学多能专心可成",
+   "wuxing_by_digit": "木",
+   "page": "p049"
+  },
+  {
+   "n": 43,
+   "mark": "▲",
+   "level": "凶",
+   "name": "散财之数",
+   "keywords": "破财不顺有才困苦",
+   "wuxing_by_digit": "火",
+   "page": "p049"
+  },
+  {
+   "n": 44,
+   "mark": "□",
+   "level": "半吉",
+   "name": "怪异之数",
+   "keywords": "破败不顺乱世怪杰",
+   "wuxing_by_digit": "火",
+   "page": "p049"
+  },
+  {
+   "n": 45,
+   "mark": "○",
+   "level": "吉",
+   "name": "顺风之数",
+   "keywords": "顺遂多智富贵",
+   "wuxing_by_digit": "土",
+   "page": "p049"
+  },
+  {
+   "n": 46,
+   "mark": "▲",
+   "level": "凶",
+   "name": "浪里淘金",
+   "keywords": "辛劳离祖孤苦",
+   "wuxing_by_digit": "土",
+   "page": "p049"
+  },
+  {
+   "n": 47,
+   "mark": "○",
+   "level": "吉",
+   "name": "点石成金",
+   "keywords": "吉祥通达攻守皆成",
+   "wuxing_by_digit": "金",
+   "page": "p050"
+  },
+  {
+   "n": 48,
+   "mark": "○",
+   "level": "吉",
+   "name": "古松立鹤",
+   "keywords": "德智超群名利两得",
+   "wuxing_by_digit": "金",
+   "page": "p050"
+  },
+  {
+   "n": 49,
+   "mark": "□",
+   "level": "半吉",
+   "name": "转折",
+   "keywords": "吉凶难定得失反复",
+   "wuxing_by_digit": "水",
+   "page": "p050"
+  },
+  {
+   "n": 50,
+   "mark": "□",
+   "level": "半吉",
+   "name": "小舟进海",
+   "keywords": "成败参半防倾覆",
+   "wuxing_by_digit": "水",
+   "page": "p050"
+  },
+  {
+   "n": 51,
+   "mark": "□",
+   "level": "半吉",
+   "name": "沉浮",
+   "keywords": "盛衰交替浮沉不定",
+   "wuxing_by_digit": "木",
+   "page": "p050"
+  },
+  {
+   "n": 52,
+   "mark": "○",
+   "level": "吉",
+   "name": "慧眼",
+   "keywords": "有远见顺理名利得",
+   "wuxing_by_digit": "木",
+   "page": "p050"
+  },
+  {
+   "n": 53,
+   "mark": "▲",
+   "level": "凶",
+   "name": "内忧",
+   "keywords": "外好内患先富后贫",
+   "wuxing_by_digit": "火",
+   "page": "p050"
+  },
+  {
+   "n": 54,
+   "mark": "▲",
+   "level": "凶",
+   "name": "横祸",
+   "keywords": "难成忧闷败家",
+   "wuxing_by_digit": "火",
+   "page": "p050"
+  },
+  {
+   "n": 55,
+   "mark": "□",
+   "level": "半吉",
+   "name": "善恶",
+   "keywords": "外盛内忧坚志可成",
+   "wuxing_by_digit": "土",
+   "page": "p050"
+  },
+  {
+   "n": 56,
+   "mark": "▲",
+   "level": "凶",
+   "name": "浪里行舟",
+   "keywords": "艰辛违愿祸连",
+   "wuxing_by_digit": "土",
+   "page": "p050"
+  },
+  {
+   "n": 57,
+   "mark": "○",
+   "level": "吉",
+   "name": "日照春松",
+   "keywords": "刚坚运转吉顺",
+   "wuxing_by_digit": "金",
+   "page": "p050"
+  },
+  {
+   "n": 58,
+   "mark": "□",
+   "level": "半吉",
+   "name": "晚行遇月",
+   "keywords": "先难后吉晚运佳",
+   "wuxing_by_digit": "金",
+   "page": "p050"
+  },
+  {
+   "n": 59,
+   "mark": "▲",
+   "level": "凶",
+   "name": "寒蝉悲风",
+   "keywords": "运蹇少耐苦难",
+   "wuxing_by_digit": "水",
+   "page": "p050"
+  },
+  {
+   "n": 60,
+   "mark": "▲",
+   "level": "凶",
+   "name": "无谋",
+   "keywords": "心乱漂泊不安",
+   "wuxing_by_digit": "水",
+   "page": "p050"
+  },
+  {
+   "n": 61,
+   "mark": "○",
+   "level": "吉",
+   "name": "名利",
+   "keywords": "修德富贵名利",
+   "wuxing_by_digit": "木",
+   "page": "p050"
+  },
+  {
+   "n": 62,
+   "mark": "▲",
+   "level": "凶",
+   "name": "衰败",
+   "keywords": "失信不合家衰",
+   "wuxing_by_digit": "木",
+   "page": "p051"
+  },
+  {
+   "n": 63,
+   "mark": "○",
+   "level": "吉",
+   "name": "舟归平海",
+   "keywords": "化育繁荣顺心如意",
+   "wuxing_by_digit": "火",
+   "page": "p051"
+  },
+  {
+   "n": 64,
+   "mark": "▲",
+   "level": "凶",
+   "name": "非命之数",
+   "keywords": "亲离孤独徒劳",
+   "wuxing_by_digit": "火",
+   "page": "p051"
+  },
+  {
+   "n": 65,
+   "mark": "○",
+   "level": "吉",
+   "name": "寿荣之数",
+   "keywords": "家运昌长寿有成",
+   "wuxing_by_digit": "土",
+   "page": "p051"
+  },
+  {
+   "n": 66,
+   "mark": "▲",
+   "level": "凶",
+   "name": "不和之数",
+   "keywords": "进退两难内外失和",
+   "wuxing_by_digit": "土",
+   "page": "p051"
+  },
+  {
+   "n": 67,
+   "mark": "○",
+   "level": "吉",
+   "name": "通达之数",
+   "keywords": "利禄通达贵人家旺",
+   "wuxing_by_digit": "金",
+   "page": "p051"
+  },
+  {
+   "n": 68,
+   "mark": "○",
+   "level": "吉",
+   "name": "发明之数",
+   "keywords": "志坚创新勤行发展",
+   "wuxing_by_digit": "金",
+   "page": "p051"
+  },
+  {
+   "n": 69,
+   "mark": "▲",
+   "level": "凶",
+   "name": "非业",
+   "keywords": "不安逆境穷困痛苦",
+   "wuxing_by_digit": "水",
+   "page": "p051"
+  },
+  {
+   "n": 70,
+   "mark": "▲",
+   "level": "凶",
+   "name": "废亡之数",
+   "keywords": "空虚忧愁晚景凉",
+   "wuxing_by_digit": "水",
+   "page": "p051"
+  },
+  {
+   "n": 71,
+   "mark": "□",
+   "level": "半吉",
+   "name": "劳苦之数",
+   "keywords": "心劳乏力进取可成",
+   "wuxing_by_digit": "木",
+   "page": "p051"
+  },
+  {
+   "n": 72,
+   "mark": "▲",
+   "level": "凶",
+   "name": "悲运之数",
+   "keywords": "劳苦外吉内凶",
+   "wuxing_by_digit": "木",
+   "page": "p051"
+  },
+  {
+   "n": 73,
+   "mark": "□",
+   "level": "半吉",
+   "name": "无勇之数",
+   "keywords": "盛衰交替终得平安",
+   "wuxing_by_digit": "火",
+   "page": "p051"
+  },
+  {
+   "n": 74,
+   "mark": "▲",
+   "level": "凶",
+   "name": "逆运之数",
+   "keywords": "智不得用辛劳沉沦",
+   "wuxing_by_digit": "火",
+   "page": "p051"
+  },
+  {
+   "n": 75,
+   "mark": "□",
+   "level": "半吉",
+   "name": "退守",
+   "keywords": "宜守忌妄动可成",
+   "wuxing_by_digit": "土",
+   "page": "p051"
+  },
+  {
+   "n": 76,
+   "mark": "▲",
+   "level": "凶",
+   "name": "离散",
+   "keywords": "倾覆骨肉离散",
+   "wuxing_by_digit": "土",
+   "page": "p051"
+  },
+  {
+   "n": 77,
+   "mark": "□",
+   "level": "半吉",
+   "name": "半吉之数",
+   "keywords": "家和善守苦乐参半",
+   "wuxing_by_digit": "金",
+   "page": "p052",
+   "extra": "书中判语自身前后两句说法相反（先好后坏与先逆后顺并列，p052）"
+  },
+  {
+   "n": 78,
+   "mark": "□",
+   "level": "半吉",
+   "name": "晚苦之数",
+   "keywords": "福祸参半晚景凉",
+   "wuxing_by_digit": "金",
+   "page": "p052"
+  },
+  {
+   "n": 79,
+   "mark": "▲",
+   "level": "凶",
+   "name": "云头望月",
+   "keywords": "力竭前途暗无功",
+   "wuxing_by_digit": "水",
+   "page": "p052"
+  },
+  {
+   "n": 80,
+   "mark": "□",
+   "level": "半吉",
+   "name": "遁吉之数",
+   "keywords": "辛苦多病修德化凶",
+   "wuxing_by_digit": "水",
+   "page": "p052"
+  },
+  {
+   "n": 81,
+   "mark": "○",
+   "level": "吉",
+   "name": "万物回春",
+   "keywords": "还本归元重得繁荣",
+   "wuxing_by_digit": "木",
+   "page": "p052"
+  }
+ ],
+ "note": "数名照书；keywords 为整理者自拟要点，非书中判语。书称吉凶为统计经验，详见作者《起名技巧大全》第十章第三节；实例页引用的判语与本表有多处字句不同（16、18、24、25、32、33、35、37、47、48），见知识稿「疑点」。作者另称凶数（如 10、20、26、28、54）若其五行为本人八字所喜，可反凶为吉（p045）。"
+}

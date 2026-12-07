@@ -1,0 +1,1693 @@
+{
+ "source": {
+  "title": "五行起名详解",
+  "authors": "毛上文、温芳 编著",
+  "publisher": "气象出版社（书名页社标 China Meteorological Press）",
+  "ledger": "B092",
+  "preface_date": "2010-10-18",
+  "copyright": "现代著作，有版权；本表只录字、五行、阴阳、笔画、干支等事实属性，不录释义原文"
+ },
+ "pages": "PDF p020–p023（书页 14–17）",
+ "stroke_basis": "书本段未给任何字的笔画；字例 bihua 一律为整理者按规范简体字形计数，仅供核对用。书的五格笔画口径为繁体（康熙）笔画并有「艹」等特例，见 PDF p043 起，另段整理；不可把本表笔画直接用于五格。",
+ "note": "书定字五行两途：字形（偏旁、基本笔画、笔形歌诀）与音韵（普通话声母、韵母），以字形为主、音韵为辅（书17）。声韵合成规则（同行/相生/相克）为整理者据书中五例归纳，书未成文。",
+ "priority": [
+  "字形五行为主",
+  "音韵五行为辅"
+ ],
+ "pang_rule": {
+  "木": "阳木",
+  "艹": "阴木",
+  "火": "阳火",
+  "日": "阴火",
+  "土": "阳土",
+  "山": "阴土",
+  "金/钅": "阳金",
+  "刀/刂": "阴金",
+  "水/氵": "阳水",
+  "雨/⻗": "阴水"
+ },
+ "bushou_bihua": {
+  "木": [
+   "丨",
+   "乙",
+   "卩",
+   "三",
+   "弓",
+   "东",
+   "禾",
+   "户",
+   "木",
+   "门",
+   "竹",
+   "瓜",
+   "舟"
+  ],
+  "火": [
+   "丿",
+   "乂",
+   "忄",
+   "心",
+   "火",
+   "丙",
+   "赤",
+   "目"
+  ],
+  "土": [
+   "一",
+   "阝",
+   "□",
+   "幺",
+   "扌",
+   "尸",
+   "土",
+   "辰",
+   "丑",
+   "田",
+   "艮"
+  ],
+  "金": [
+   "丶",
+   "口",
+   "几",
+   "刀",
+   "戈",
+   "匕",
+   "刂",
+   "玉",
+   "石",
+   "皿",
+   "金",
+   "西",
+   "贝",
+   "兑",
+   "辛"
+  ],
+  "水": [
+   "亠",
+   "冫",
+   "氵",
+   "辶",
+   "月",
+   "子",
+   "水",
+   "耳",
+   "鱼",
+   "黑",
+   "雨",
+   "川",
+   "癸",
+   "亥"
+  ]
+ },
+ "bushou_note": "土组第三项印作形近「夂/々」之符，读不清记□（p021 书15）",
+ "bixing_gejue": [
+  {
+   "shou": 1,
+   "bixing": "横画连钩",
+   "wuxing": "（书只言「作上称」，未明五行）"
+  },
+  {
+   "shou": 1,
+   "bixing": "一挑一捺",
+   "wuxing": "金"
+  },
+  {
+   "shou": 1,
+   "bixing": "撇（长短）",
+   "wuxing": "火"
+  },
+  {
+   "shou": 1,
+   "bixing": "横直相交",
+   "wuxing": "土"
+  },
+  {
+   "shou": 1,
+   "bixing": "直而不斜",
+   "wuxing": "木"
+  },
+  {
+   "shou": 2,
+   "bixing": "一点悬空",
+   "wuxing": "土"
+  },
+  {
+   "shou": 2,
+   "bixing": "三直相连",
+   "wuxing": "水"
+  },
+  {
+   "shou": 2,
+   "bixing": "孤直无依",
+   "wuxing": "木（冷木）"
+  },
+  {
+   "shou": 2,
+   "bixing": "腹中横短",
+   "wuxing": "金（囊金）"
+  },
+  {
+   "shou": 2,
+   "bixing": "点旁带撇",
+   "wuxing": "火（炎火）"
+  },
+  {
+   "shou": 3,
+   "bixing": "三横两短无钩",
+   "wuxing": "木（湿木，木在水中）"
+  },
+  {
+   "shou": 3,
+   "bixing": "两点如挑",
+   "wuxing": "金在水"
+  },
+  {
+   "shou": 3,
+   "bixing": "八字两笔相须",
+   "wuxing": "火"
+  },
+  {
+   "shou": 3,
+   "bixing": "空「云」形独作",
+   "wuxing": "金（寒金）"
+  },
+  {
+   "shou": 3,
+   "bixing": "己、心之钩",
+   "wuxing": "木（舟）"
+  },
+  {
+   "shou": 4,
+   "bixing": "无钩之画",
+   "wuxing": "土（稍寒）"
+  },
+  {
+   "shou": 4,
+   "bixing": "直而不正",
+   "wuxing": "木（休）"
+  },
+  {
+   "shou": 4,
+   "bixing": "围中横满",
+   "wuxing": "水（无源水）"
+  },
+  {
+   "shou": 4,
+   "bixing": "口小而方",
+   "wuxing": "金"
+  },
+  {
+   "shou": 4,
+   "bixing": "四框无缺",
+   "wuxing": "（书言「全五事」，义不明）"
+  },
+  {
+   "shou": 5,
+   "bixing": "穿心捺撇",
+   "wuxing": "火炼金"
+  },
+  {
+   "shou": 5,
+   "bixing": "走之平稳",
+   "wuxing": "水"
+  },
+  {
+   "shou": 5,
+   "bixing": "直中一捺",
+   "wuxing": "金伤木"
+  },
+  {
+   "shou": 5,
+   "bixing": "提起无尖",
+   "wuxing": "不作金"
+  },
+  {
+   "shou": 5,
+   "bixing": "数点笔连",
+   "wuxing": "不作火"
+  },
+  {
+   "shou": 5,
+   "bixing": "奇偶相间之点",
+   "wuxing": "水"
+  },
+  {
+   "shou": 6,
+   "bixing": "无直无钩只有横",
+   "wuxing": "水用土化"
+  },
+  {
+   "shou": 6,
+   "bixing": "点挑撇捺相聚",
+   "wuxing": "化土"
+  },
+  {
+   "shou": 6,
+   "bixing": "四点不连",
+   "wuxing": "火（书印「金化火」，疑「全化火」）"
+  },
+  {
+   "shou": 6,
+   "bixing": "孤行一笔",
+   "wuxing": "与所在五行同"
+  }
+ ],
+ "shengmu_wuxing": {
+  "g": "木",
+  "k": "木",
+  "h": "木",
+  "d": "火",
+  "t": "火",
+  "n": "火",
+  "l": "火",
+  "j": "金",
+  "q": "金",
+  "x": "金",
+  "zh": "金",
+  "ch": "金",
+  "sh": "金",
+  "r": "金",
+  "z": "金",
+  "c": "金",
+  "s": "金",
+  "y": "金",
+  "b": "水",
+  "p": "水",
+  "m": "水",
+  "f": "水",
+  "w": "水"
+ },
+ "yunmu_tu": [
+  "a",
+  "o",
+  "e",
+  "ai",
+  "ei",
+  "ao",
+  "ou",
+  "an",
+  "en",
+  "un",
+  "iang",
+  "ün",
+  "üan",
+  "ing",
+  "ang",
+  "eng",
+  "ong",
+  "ie",
+  "üe",
+  "in",
+  "iao",
+  "uen",
+  "ueng"
+ ],
+ "yunmu_shui": [
+  "u",
+  "ü"
+ ],
+ "yunmu_i": "书未给（单韵母 i 未入任何一行）",
+ "yin_examples": [
+  {
+   "zi": "普",
+   "pinyin": "pǔ",
+   "wuxing": "水"
+  },
+  {
+   "zi": "闰",
+   "pinyin": "rùn",
+   "wuxing": "金"
+  },
+  {
+   "zi": "凯",
+   "pinyin": "kǎi",
+   "wuxing": "木+土"
+  },
+  {
+   "zi": "居",
+   "pinyin": "jū",
+   "wuxing": "水"
+  },
+  {
+   "zi": "曲",
+   "pinyin": "qū",
+   "wuxing": "水"
+  }
+ ],
+ "zi": [
+  {
+   "zi": "木",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 4,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "树",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "林",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "双木"
+  },
+  {
+   "zi": "枝",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "栅",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "桓",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "森",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "三木"
+  },
+  {
+   "zi": "彬",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "杉",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "权",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "柱",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "栋",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "松",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "柏",
+   "wuxing": "木",
+   "yinyang": "阳",
+   "basis": "字形：带木字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "草",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "萌",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "蓝",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "蕙",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 15,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "蔡",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 14,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "葱",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "芳",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "芸",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "芬",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "花",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "芹",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "芙",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "英",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "莲",
+   "wuxing": "木",
+   "yinyang": "阴",
+   "basis": "字形：带草字头",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "火",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 4,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "炎",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "炳",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "煤",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "炮",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "烽",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "炜",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "炉",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "烧",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "焱",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "三火"
+  },
+  {
+   "zi": "炬",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "炫",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "熔",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 14,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "煜",
+   "wuxing": "火",
+   "yinyang": "阳",
+   "basis": "字形：带火字旁",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "光",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "无日旁"
+  },
+  {
+   "zi": "电",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 5,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "简体形近日；繁体「電」从雨"
+  },
+  {
+   "zi": "早",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为日"
+  },
+  {
+   "zi": "时",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "晓",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "晨",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "智",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为日"
+  },
+  {
+   "zi": "日",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 4,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "旮",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为日"
+  },
+  {
+   "zi": "晃",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为日"
+  },
+  {
+   "zi": "晶",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "三日"
+  },
+  {
+   "zi": "旭",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "映",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "晖",
+   "wuxing": "火",
+   "yinyang": "阴",
+   "basis": "字形：带日字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "土",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 3,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "坦",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "垸",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "塬",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "塔",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "墨",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 15,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为土"
+  },
+  {
+   "zi": "坤",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "寺",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为土"
+  },
+  {
+   "zi": "坊",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "坛",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "城",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "域",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "培",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "佳",
+   "wuxing": "土",
+   "yinyang": "阳",
+   "basis": "字形：带土字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "左为亻，右「圭」含土"
+  },
+  {
+   "zi": "山",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 3,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "岚",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为山"
+  },
+  {
+   "zi": "岛",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为山"
+  },
+  {
+   "zi": "岩",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为山"
+  },
+  {
+   "zi": "崔",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为山"
+  },
+  {
+   "zi": "炭",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "上为山"
+  },
+  {
+   "zi": "幽",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "字中含山形"
+  },
+  {
+   "zi": "峨",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "岳",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为山"
+  },
+  {
+   "zi": "峰",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "崎",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "岱",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为山"
+  },
+  {
+   "zi": "屿",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "峦",
+   "wuxing": "土",
+   "yinyang": "阴",
+   "basis": "字形：带山字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为山"
+  },
+  {
+   "zi": "金",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "鑫",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 24,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "三金"
+  },
+  {
+   "zi": "银",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "针",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "钦",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "钠",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "铁",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "铮",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "钢",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "铉",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "锋",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "鉴",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "下为金"
+  },
+  {
+   "zi": "钟",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "锌",
+   "wuxing": "金",
+   "yinyang": "阳",
+   "basis": "字形：带金字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "剑",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "刚",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "利",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "列",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "刊",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 5,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "划",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "别",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "制",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "剧",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "刘",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "则",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "剩",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "到",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "刮",
+   "wuxing": "金",
+   "yinyang": "阴",
+   "basis": "字形：带刀字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "水",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 4,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "淼",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "三水"
+  },
+  {
+   "zi": "沁",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "涯",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "淞",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "潍",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 14,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "江",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "河",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14，正文开头与阳水组两处）"
+  },
+  {
+   "zi": "湖",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "海",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "洋",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "波",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "涛",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 10,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "洪",
+   "wuxing": "水",
+   "yinyang": "阳",
+   "basis": "字形：带水字旁",
+   "bihua": 9,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "雨",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "雷",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "雹",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "霖",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 16,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "雯",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "云",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 4,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）",
+   "note": "简体无雨；繁体「雲」从雨"
+  },
+  {
+   "zi": "霓",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 16,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "雪",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "霏",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 16,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "霆",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 14,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "雾",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 13,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "霭",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 19,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "霍",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 16,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "露",
+   "wuxing": "水",
+   "yinyang": "阴",
+   "basis": "字形：带雨字头",
+   "bihua": 21,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "清",
+   "wuxing": "水",
+   "yinyang": null,
+   "basis": "字形：带三点水",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "淇",
+   "wuxing": "水",
+   "yinyang": null,
+   "basis": "字形：带三点水",
+   "bihua": 11,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p020（书14）"
+  },
+  {
+   "zi": "普",
+   "pinyin": "pǔ",
+   "wuxing": "水",
+   "yinyang": null,
+   "basis": "读音：声母＋韵母五行",
+   "bihua": 12,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p022–p023（书16–17）"
+  },
+  {
+   "zi": "闰",
+   "pinyin": "rùn",
+   "wuxing": "金",
+   "yinyang": null,
+   "basis": "读音：声母＋韵母五行",
+   "bihua": 7,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p022–p023（书16–17）"
+  },
+  {
+   "zi": "凯",
+   "pinyin": "kǎi",
+   "wuxing": "木+土",
+   "yinyang": null,
+   "basis": "读音：声母＋韵母五行",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p022–p023（书16–17）"
+  },
+  {
+   "zi": "居",
+   "pinyin": "jū",
+   "wuxing": "水",
+   "yinyang": null,
+   "basis": "读音：声母＋韵母五行",
+   "bihua": 8,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p022–p023（书16–17）"
+  },
+  {
+   "zi": "曲",
+   "pinyin": "qū",
+   "wuxing": "水",
+   "yinyang": null,
+   "basis": "读音：声母＋韵母五行",
+   "bihua": 6,
+   "bihua_basis": "简体规范字形，整理者计（书未给）",
+   "page": "p022–p023（书16–17）"
+  }
+ ]
+}

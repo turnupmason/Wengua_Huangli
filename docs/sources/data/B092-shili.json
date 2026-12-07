@@ -1,0 +1,3896 @@
+{
+ "source": {
+  "title": "五行起名详解",
+  "authors": "毛上文、温芳 编著",
+  "ledger": "B092",
+  "copyright": "现代著作，有版权；只录数、字、笔画、五行、干支等事实属性，不录判语、释义原文；要点为整理者自拟"
+ },
+ "pages": "PDF p045–p046（五格例解、歌星例）、p061–p064（李嘉诚、范例）、p065–p079（第五章实例 1–15）",
+ "stroke_basis": "书中自定：明文规定按繁体字笔画、不用简体（p044 书38），并列「艹」四种计法（敬 12、黄 12 作 3／4 画；芳花蕾作 6 画；荣 14、莹 15 作 8 画）。实例实际做法是繁体＋偏旁还原（氵4、王(玉)5、阝左(阜)8、阝右(邑)7、辶(辵)7、艹6、忄(心)4、礻(示)5、灬(火)4），但有若干字与此口径不合（梦 13、妙 9、珊 8、汇 14、厉 17、盈 10、书 6、熙 14、溆 13、蒋 15；杰 一处 8 一处 12），照书录入，见知识稿「疑点」",
+ "wuge_rules": {
+  "tian": "复姓：两字相加；单姓：姓＋1",
+  "ren": "姓末字＋名首字",
+  "di": "双名：两字相加；单名：名＋1",
+  "zong": "姓名实际笔画相加（不含假数）",
+  "wai": "总格－人格＋必添的数（单姓、单名各添 1；单姓单名恒为 2）",
+  "four_char": "四字名按前二后二（如熊恩｜宇泽），由第五章例十反推",
+  "wuxing": "格数尾数 1、2 木，3、4 火，5、6 土，7、8 金，9、0 水",
+  "ji_label": "书中格旁标「吉」者恰为 81 数中 ○ 数；□、▲ 数不标"
+ },
+ "wuge_lijie": [
+  {
+   "id": "第三章例一（单姓双名）",
+   "page": "p045",
+   "surname": [
+    [
+     "毛",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "上",
+     3
+    ],
+    [
+     "文",
+     4
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 7,
+    "di": 7,
+    "zong": 11,
+    "wai": 5
+   },
+   "label": {
+    "tian": "土吉",
+    "ren": "金吉",
+    "di": "金吉",
+    "zong": "木吉"
+   },
+   "computed": {
+    "tian": 5,
+    "ren": 7,
+    "di": 7,
+    "zong": 11,
+    "wai": 5
+   }
+  },
+  {
+   "id": "第三章例二（复姓双名）",
+   "page": "p045",
+   "surname": [
+    [
+     "东",
+     8
+    ],
+    [
+     "方",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "文",
+     4
+    ],
+    [
+     "辉",
+     15
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 8,
+    "di": 19,
+    "zong": 31,
+    "wai": 23
+   },
+   "label": {
+    "tian": "木",
+    "ren": "金吉",
+    "di": "水",
+    "zong": "木吉"
+   },
+   "computed": {
+    "tian": 12,
+    "ren": 8,
+    "di": 19,
+    "zong": 31,
+    "wai": 23
+   }
+  },
+  {
+   "id": "第四章范例 霍丽至（女，2007-11-20 18:38 山东）",
+   "page": "p064",
+   "surname": [
+    [
+     "霍",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "丽",
+     19
+    ],
+    [
+     "至",
+     6
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 35,
+    "di": 25,
+    "zong": 41
+   },
+   "label": {
+    "tian": "",
+    "ren": "土吉",
+    "di": "土吉",
+    "zong": "木吉"
+   },
+   "computed": {
+    "tian": 17,
+    "ren": 35,
+    "di": 25,
+    "zong": 41,
+    "wai": 7
+   }
+  }
+ ],
+ "li_jiacheng": {
+  "name": "李嘉诚",
+  "page": "p061–p062",
+  "strokes_by_compiler": [
+   [
+    "李",
+    7
+   ],
+   [
+    "嘉",
+    14
+   ],
+   [
+    "诚",
+    14
+   ]
+  ],
+  "book_sancai_wx": {
+   "tian": "金",
+   "ren": "木",
+   "di": "金"
+  },
+  "book_bazi": [
+   "戊辰",
+   "戊午",
+   "甲申",
+   "丁卯"
+  ],
+  "note": "书用以说明「三才相克（2 金克 1 木）未必凶，名字信息与八字五行相符更要紧」；书未给出生日期，八字无从回验"
+ },
+ "geshou": [
+  {
+   "name": "郭富城",
+   "strokes_in_book": "郭15 富12",
+   "ge": "ren",
+   "book": 27,
+   "computed": 27,
+   "tail_digit_book": 7,
+   "tail_digit_computed": 7
+  },
+  {
+   "name": "黎明",
+   "strokes_in_book": "明8",
+   "ge": "di",
+   "book": 8,
+   "computed": 9,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 9,
+   "note": "单名地格按书规则＝8＋1＝9，书作 8"
+  },
+  {
+   "name": "满江",
+   "strokes_in_book": "江7",
+   "ge": "wai",
+   "book": 8,
+   "computed": 2,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 2,
+   "note": "单姓单名外格恒为 2；8 是地格（江 7＋1）"
+  },
+  {
+   "name": "陈明",
+   "strokes_in_book": "明8",
+   "ge": "di",
+   "book": 8,
+   "computed": 9,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 9,
+   "note": "同上，应 9"
+  },
+  {
+   "name": "周蕙",
+   "strokes_in_book": "蕙18",
+   "ge": "di",
+   "book": 18,
+   "computed": 19,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 9,
+   "note": "蕙 18＋1＝19，书作 18"
+  },
+  {
+   "name": "杨坤",
+   "strokes_in_book": "坤8",
+   "ge": "di",
+   "book": 8,
+   "computed": 9,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 9,
+   "note": "同上，应 9"
+  },
+  {
+   "name": "王昆",
+   "strokes_in_book": "昆8",
+   "ge": "di",
+   "book": 8,
+   "computed": 9,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 9,
+   "note": "同上，应 9"
+  },
+  {
+   "name": "雪村",
+   "strokes_in_book": "雪11 村7",
+   "ge": "ren",
+   "book": 18,
+   "computed": 18,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "任静",
+   "strokes_in_book": "静16",
+   "ge": "di",
+   "book": 17,
+   "computed": 17,
+   "tail_digit_book": 7,
+   "tail_digit_computed": 7
+  },
+  {
+   "name": "刘欢",
+   "strokes_in_book": "刘15 欢22",
+   "ge": "ren",
+   "book": 37,
+   "computed": 37,
+   "tail_digit_book": 7,
+   "tail_digit_computed": 7
+  },
+  {
+   "name": "蒋大为",
+   "strokes_in_book": "蒋15 大3",
+   "ge": "ren",
+   "book": 18,
+   "computed": 18,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "蔡国庆",
+   "strokes_in_book": "蔡17 国11 庆16",
+   "ge": "ren",
+   "book": 28,
+   "computed": 28,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "周杰伦",
+   "strokes_in_book": "杰8 伦10",
+   "ge": "di",
+   "book": 18,
+   "computed": 18,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "费玉清",
+   "strokes_in_book": "费12 玉5 清12",
+   "ge": "ren",
+   "book": 17,
+   "computed": 17,
+   "tail_digit_book": 7,
+   "tail_digit_computed": 7
+  },
+  {
+   "name": "费玉清",
+   "strokes_in_book": "费12 玉5 清12",
+   "ge": "di",
+   "book": 17,
+   "computed": 17,
+   "tail_digit_book": 7,
+   "tail_digit_computed": 7
+  },
+  {
+   "name": "张含韵",
+   "strokes_in_book": "张11 含7",
+   "ge": "ren",
+   "book": 18,
+   "computed": 18,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "陈冠希",
+   "strokes_in_book": "希7",
+   "ge": "wai",
+   "book": 8,
+   "computed": 8,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "陈慧琳",
+   "strokes_in_book": "慧15 琳13",
+   "ge": "di",
+   "book": 28,
+   "computed": 28,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "王力宏",
+   "strokes_in_book": "宏7",
+   "ge": "wai",
+   "book": 8,
+   "computed": 8,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "邓丽君",
+   "strokes_in_book": "君7",
+   "ge": "wai",
+   "book": 8,
+   "computed": 8,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "童安格",
+   "strokes_in_book": "童12 安6",
+   "ge": "ren",
+   "book": 18,
+   "computed": 18,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  },
+  {
+   "name": "童安格",
+   "strokes_in_book": "童12 安6 格10（格由总格反推）",
+   "ge": "zong",
+   "book": 28,
+   "computed": 28,
+   "tail_digit_book": 8,
+   "tail_digit_computed": 8
+  }
+ ],
+ "bazi_examples": [
+  {
+   "page": "p042",
+   "desc": "刘姓男孩（起名刘时雨）",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "1990-07-05 12:10",
+    "note": "书作「中午 12 点多」"
+   },
+   "bazi": [
+    "庚午",
+    "壬午",
+    "辛未",
+    "甲午"
+   ],
+   "wx_count": {
+    "金": 2,
+    "木": 1,
+    "火": 3,
+    "土": 1,
+    "水": 1
+   },
+   "conclusion": "辛金午月不得令，火太旺；加水调和、增土"
+  },
+  {
+   "page": "p042",
+   "desc": "2007-08-14 11:30 生人",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2007-08-14 11:30"
+   },
+   "bazi": [
+    "丁亥",
+    "戊申",
+    "庚辰",
+    "壬午"
+   ],
+   "wx_count": {
+    "火": 2,
+    "水": 2,
+    "金": 2,
+    "土": 2,
+    "木": 0
+   },
+   "conclusion": "庚金申月临官而旺；缺木，选形、数、意属木的字"
+  },
+  {
+   "page": "p060",
+   "desc": "广州宝宝",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2010-01-06 15:56",
+    "place": "广州"
+   },
+   "bazi": [
+    "己丑",
+    "丁丑",
+    "丙辰",
+    "丙申"
+   ],
+   "wx_count": null,
+   "conclusion": "同一北京时间，出生地不同时柱可不同"
+  },
+  {
+   "page": "p060",
+   "desc": "乌鲁木齐宝宝（同一北京时间）",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2010-01-06 15:56",
+    "place": "乌鲁木齐",
+    "local_mean_time": "2010-01-06 13:46（整理者按东经约 87.6° 折算：比北京时间早约 130 分钟）",
+    "check_ymdhm": "2010-01-06 13:46"
+   },
+   "bazi": [
+    "己丑",
+    "丁丑",
+    "丙辰",
+    "乙未"
+   ],
+   "wx_count": null,
+   "conclusion": "书以两地天亮、日出时刻相差约一个时辰说明"
+  },
+  {
+   "page": "p060–p061",
+   "desc": "其一：2006-10-01 7:39（农历八月初十）",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2006-10-01 07:39"
+   },
+   "bazi": [
+    "丙戌",
+    "丁酉",
+    "癸亥",
+    "丙辰"
+   ],
+   "wx_count": {
+    "火": 3,
+    "土": 2,
+    "金": 1,
+    "木": 0,
+    "水": 2
+   },
+   "conclusion": "癸水偏旺，缺木，补木泄水"
+  },
+  {
+   "page": "p061",
+   "desc": "其二：女宝宝 2009-12-21 8:45（农历十一月初六）",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-12-21 08:45"
+   },
+   "bazi": [
+    "己丑",
+    "丙子",
+    "庚子",
+    "庚辰"
+   ],
+   "wx_count": {
+    "水": 2,
+    "木": 0,
+    "火": 1,
+    "土": 3,
+    "金": 2
+   },
+   "conclusion": "庚金弱中得救；用神土、喜神金、调候用神火；加强火土金，缺木不补"
+  },
+  {
+   "page": "p063",
+   "desc": "第四章范例（霍丽至）",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2007-11-20 18:38",
+    "place": "山东省"
+   },
+   "bazi": [
+    "丁亥",
+    "辛亥",
+    "戊午",
+    "辛酉"
+   ],
+   "wx_count": {
+    "金": 3,
+    "木": 0,
+    "火": 2,
+    "土": 1,
+    "水": 2
+   },
+   "conclusion": "戊土不旺；缺木无妨；加强土与火"
+  }
+ ],
+ "shili": [
+  {
+   "no": 1,
+   "title": "程善慈",
+   "pages": "p065–p066",
+   "gender": "女",
+   "place": "南京",
+   "request": "新生儿起名",
+   "time": {
+    "calendar": "阴历",
+    "ymdhm": "2009-01-29 05:30",
+    "leap": false
+   },
+   "bazi": [
+    "己丑",
+    "丙寅",
+    "己亥",
+    "丁卯"
+   ],
+   "wx_count": {
+    "土": 3,
+    "火": 2,
+    "水": 1,
+    "木": 2,
+    "金": 0
+   },
+   "analysis": {
+    "rizhu": "己土",
+    "deling": false,
+    "support": "得 2 土帮、2 火生",
+    "strength": "平衡",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补金",
+    "why": "缺金不利，补齐五行"
+   },
+   "candidates": [
+    {
+     "name": "程歆智",
+     "surname": [
+      [
+       "程",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "歆",
+       13
+      ],
+      [
+       "智",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     }
+    },
+    {
+     "name": "程文莺",
+     "surname": [
+      [
+       "程",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "文",
+       4
+      ],
+      [
+       "莺",
+       21
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 16,
+      "di": 25,
+      "zong": 37
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 16,
+      "di": 25,
+      "zong": 37,
+      "wai": 22
+     }
+    },
+    {
+     "name": "程善慈",
+     "surname": [
+      [
+       "程",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "善",
+       12
+      ],
+      [
+       "慈",
+       13
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 24,
+      "di": 25,
+      "zong": 37
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 24,
+      "di": 25,
+      "zong": 37,
+      "wai": 14
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "程梦涵",
+     "pattern": [
+      12,
+      13,
+      12
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "程诗雅",
+     "pattern": [
+      12,
+      13,
+      12
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "程丹艺",
+     "pattern": [
+      12,
+      4,
+      21
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 16,
+      "di": 25,
+      "zong": 37,
+      "wai": 22
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "程紫钰",
+     "pattern": [
+      12,
+      12,
+      13
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 24,
+      "di": 25,
+      "zong": 37,
+      "wai": 14
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "程惠祺",
+     "pattern": [
+      12,
+      12,
+      13
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 24,
+      "di": 25,
+      "zong": 37,
+      "wai": 14
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "金": [
+     "钰"
+    ]
+   },
+   "bu_shu": {
+    "金": [
+     37
+    ]
+   },
+   "induce": [
+    16,
+    24,
+    25,
+    37
+   ],
+   "chosen": [
+    "程善慈"
+   ],
+   "support_count_by_compiler": {
+    "bi": 2,
+    "yin": 2,
+    "month_same_or_sheng": false,
+    "changsheng": "死",
+    "wangxiang": "死"
+   }
+  },
+  {
+   "no": 2,
+   "title": "关开阳",
+   "pages": "p066–p067",
+   "gender": "男",
+   "place": "北京",
+   "request": "宝宝改名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-11-29 15:08"
+   },
+   "bazi": [
+    "己丑",
+    "乙亥",
+    "戊寅",
+    "庚申"
+   ],
+   "wx_count": {
+    "土": 3,
+    "金": 2,
+    "水": 1,
+    "火": 0,
+    "木": 2
+   },
+   "analysis": {
+    "rizhu": "戊土",
+    "deling": false,
+    "support": "得 2 土帮",
+    "strength": "相对平衡",
+    "gender_rule": "男性以日元平衡或旺盛为佳",
+    "yong": "补火",
+    "why": "缺火不利"
+   },
+   "candidates": [
+    {
+     "name": "关开阳",
+     "surname": [
+      [
+       "关",
+       19
+      ]
+     ],
+     "given": [
+      [
+       "开",
+       12
+      ],
+      [
+       "阳",
+       17
+      ]
+     ],
+     "book": {
+      "tian": 20,
+      "ren": 31,
+      "di": 29,
+      "zong": 48
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "水吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 20,
+      "ren": 31,
+      "di": 29,
+      "zong": 48,
+      "wai": 18
+     }
+    },
+    {
+     "name": "关烨新",
+     "surname": [
+      [
+       "关",
+       19
+      ]
+     ],
+     "given": [
+      [
+       "烨",
+       16
+      ],
+      [
+       "新",
+       13
+      ]
+     ],
+     "book": {
+      "tian": 20,
+      "ren": 35,
+      "di": 29,
+      "zong": 48
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "水吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 20,
+      "ren": 35,
+      "di": 29,
+      "zong": 48,
+      "wai": 14
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "关开旭",
+     "pattern": [
+      19,
+      12,
+      6
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 31,
+      "di": 18,
+      "zong": 37,
+      "wai": 7
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "关晓楷",
+     "pattern": [
+      19,
+      16,
+      13
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 35,
+      "di": 29,
+      "zong": 48,
+      "wai": 14
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "火": [
+     "阳",
+     "旭",
+     "晓",
+     "烨"
+    ]
+   },
+   "bu_shu": {},
+   "induce": [
+    31,
+    35,
+    48
+   ],
+   "chosen": [
+    "关开阳"
+   ],
+   "support_count_by_compiler": {
+    "bi": 2,
+    "yin": 0,
+    "month_same_or_sheng": false,
+    "changsheng": "绝",
+    "wangxiang": "囚"
+   }
+  },
+  {
+   "no": 3,
+   "title": "贺筱晴",
+   "pages": "p067–p068",
+   "gender": "女",
+   "place": "郑州市",
+   "request": "宝宝起名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-07-15 09:50",
+    "lunar_in_book": "2009 年闰五月二十三日"
+   },
+   "bazi": [
+    "己丑",
+    "辛未",
+    "辛酉",
+    "癸巳"
+   ],
+   "wx_count": {
+    "土": 3,
+    "火": 1,
+    "水": 1,
+    "木": 0,
+    "金": 3
+   },
+   "analysis": {
+    "rizhu": "辛金",
+    "deling": false,
+    "support": "得 2 金帮、3 土生",
+    "strength": "相对旺盛",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补木",
+    "why": "缺木不利，木是本人财星"
+   },
+   "candidates": [
+    {
+     "name": "贺筱晴",
+     "surname": [
+      [
+       "贺",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "筱",
+       13
+      ],
+      [
+       "晴",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     }
+    },
+    {
+     "name": "贺紫杨",
+     "surname": [
+      [
+       "贺",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "紫",
+       12
+      ],
+      [
+       "杨",
+       13
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 24,
+      "di": 25,
+      "zong": 37
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "火吉",
+      "di": "土吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 24,
+      "di": 25,
+      "zong": 37,
+      "wai": 14
+     }
+    },
+    {
+     "name": "贺伊蕾",
+     "surname": [
+      [
+       "贺",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "伊",
+       6
+      ],
+      [
+       "蕾",
+       19
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 18,
+      "di": 25,
+      "zong": 37
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "金吉",
+      "di": "土吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 18,
+      "di": 25,
+      "zong": 37,
+      "wai": 20
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "贺愉棋",
+     "pattern": [
+      12,
+      13,
+      12
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "贺歆茹",
+     "pattern": [
+      12,
+      13,
+      12
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "贺楚雯",
+     "pattern": [
+      12,
+      13,
+      12
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "贺梦婷",
+     "pattern": [
+      12,
+      13,
+      12
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 25,
+      "di": 25,
+      "zong": 37,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "贺羽薪",
+     "pattern": [
+      12,
+      6,
+      19
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 18,
+      "di": 25,
+      "zong": 37,
+      "wai": 20
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "木": [
+     "筱",
+     "棋",
+     "茹",
+     "杨",
+     "楚",
+     "梦",
+     "蕾",
+     "薪"
+    ]
+   },
+   "bu_shu": {},
+   "induce": [
+    18,
+    24,
+    25,
+    37
+   ],
+   "chosen": [
+    "贺筱晴"
+   ],
+   "support_count_by_compiler": {
+    "bi": 2,
+    "yin": 3,
+    "month_same_or_sheng": true,
+    "changsheng": "衰",
+    "wangxiang": "相"
+   }
+  },
+  {
+   "no": 4,
+   "title": "肖季航",
+   "pages": "p068–p069",
+   "gender": "男",
+   "place": "上海",
+   "request": "改名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "1999-07-11 10:50",
+    "lunar_in_book": "1999 年五月二十八日"
+   },
+   "bazi": [
+    "己卯",
+    "辛未",
+    "甲子",
+    "己巳"
+   ],
+   "wx_count": {
+    "土": 3,
+    "火": 1,
+    "水": 1,
+    "金": 1,
+    "木": 2
+   },
+   "analysis": {
+    "rizhu": "甲木",
+    "deling": false,
+    "support": "得 1 子水生、1 卯木帮",
+    "strength": "相对弱",
+    "gender_rule": "男性以日元平衡或旺盛为佳",
+    "yong": "强水或强木",
+    "why": "五行齐全，扶日元"
+   },
+   "candidates": [
+    {
+     "name": "肖汶轩",
+     "surname": [
+      [
+       "肖",
+       7
+      ]
+     ],
+     "given": [
+      [
+       "汶",
+       8
+      ],
+      [
+       "轩",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 8,
+      "ren": 15,
+      "di": 18,
+      "zong": 25
+     },
+     "label": {
+      "tian": "金吉",
+      "ren": "土吉",
+      "di": "金吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 8,
+      "ren": 15,
+      "di": 18,
+      "zong": 25,
+      "wai": 11
+     }
+    },
+    {
+     "name": "肖羽程",
+     "surname": [
+      [
+       "肖",
+       7
+      ]
+     ],
+     "given": [
+      [
+       "羽",
+       6
+      ],
+      [
+       "程",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 8,
+      "ren": 13,
+      "di": 18,
+      "zong": 25
+     },
+     "label": {
+      "tian": "金吉",
+      "ren": "火吉",
+      "di": "金吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 8,
+      "ren": 13,
+      "di": 18,
+      "zong": 25,
+      "wai": 13
+     }
+    },
+    {
+     "name": "肖仁熙",
+     "surname": [
+      [
+       "肖",
+       7
+      ]
+     ],
+     "given": [
+      [
+       "仁",
+       4
+      ],
+      [
+       "熙",
+       14
+      ]
+     ],
+     "book": {
+      "tian": 8,
+      "ren": 11,
+      "di": 18,
+      "zong": 25
+     },
+     "label": {
+      "tian": "金吉",
+      "ren": "木吉",
+      "di": "金吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 8,
+      "ren": 11,
+      "di": 18,
+      "zong": 25,
+      "wai": 15
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "肖雨恒",
+     "pattern": [
+      7,
+      8,
+      10
+     ],
+     "computed": {
+      "tian": 8,
+      "ren": 15,
+      "di": 18,
+      "zong": 25,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "肖季航",
+     "pattern": [
+      7,
+      8,
+      10
+     ],
+     "computed": {
+      "tian": 8,
+      "ren": 15,
+      "di": 18,
+      "zong": 25,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "肖至清",
+     "pattern": [
+      7,
+      6,
+      12
+     ],
+     "computed": {
+      "tian": 8,
+      "ren": 13,
+      "di": 18,
+      "zong": 25,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "肖名淞",
+     "pattern": [
+      7,
+      6,
+      12
+     ],
+     "computed": {
+      "tian": 8,
+      "ren": 13,
+      "di": 18,
+      "zong": 25,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "肖文嘉",
+     "pattern": [
+      7,
+      4,
+      14
+     ],
+     "computed": {
+      "tian": 8,
+      "ren": 11,
+      "di": 18,
+      "zong": 25,
+      "wai": 15
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "水": [
+     "汶",
+     "雨",
+     "清",
+     "淞"
+    ],
+    "木": [
+     "季",
+     "程"
+    ]
+   },
+   "bu_shu": {
+    "木": [
+     11
+    ]
+   },
+   "induce": [
+    11,
+    13,
+    15,
+    25
+   ],
+   "chosen": [
+    "肖季航"
+   ],
+   "support_count_by_compiler": {
+    "bi": 1,
+    "yin": 1,
+    "month_same_or_sheng": false,
+    "changsheng": "墓",
+    "wangxiang": "囚"
+   }
+  },
+  {
+   "no": 5,
+   "title": "章含",
+   "pages": "p069–p070",
+   "gender": "女",
+   "place": "太原市",
+   "request": "宝宝起名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-03-20 21:23"
+   },
+   "bazi": [
+    "己丑",
+    "丁卯",
+    "甲子",
+    "乙亥"
+   ],
+   "wx_count": {
+    "火": 1,
+    "水": 2,
+    "木": 3,
+    "金": 0,
+    "土": 2
+   },
+   "analysis": {
+    "rizhu": "甲木",
+    "deling": true,
+    "support": "得 2 水生、2 木帮",
+    "strength": "旺盛",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补金",
+    "why": "缺金不利"
+   },
+   "candidates": [
+    {
+     "name": "章含",
+     "surname": [
+      [
+       "章",
+       11
+      ]
+     ],
+     "given": [
+      [
+       "含",
+       7
+      ]
+     ],
+     "book": {
+      "tian": 12,
+      "ren": 18,
+      "di": 8,
+      "zong": 18
+     },
+     "label": {
+      "tian": "木",
+      "ren": "金吉",
+      "di": "金吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 12,
+      "ren": 18,
+      "di": 8,
+      "zong": 18,
+      "wai": 2
+     }
+    },
+    {
+     "name": "章言",
+     "surname": [
+      [
+       "章",
+       11
+      ]
+     ],
+     "given": [
+      [
+       "言",
+       7
+      ]
+     ],
+     "book": {
+      "tian": 12,
+      "ren": 18,
+      "di": 8,
+      "zong": 18
+     },
+     "label": {
+      "tian": "木",
+      "ren": "金吉",
+      "di": "金吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 12,
+      "ren": 18,
+      "di": 8,
+      "zong": 18,
+      "wai": 2
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "章佑",
+     "pattern": [
+      11,
+      7
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 18,
+      "di": 8,
+      "zong": 18,
+      "wai": 2
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "章彤",
+     "pattern": [
+      11,
+      7
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 18,
+      "di": 8,
+      "zong": 18,
+      "wai": 2
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {},
+   "bu_shu": {
+    "金": [
+     8,
+     18
+    ]
+   },
+   "induce": [
+    18,
+    8
+   ],
+   "chosen": [
+    "章含"
+   ],
+   "support_count_by_compiler": {
+    "bi": 2,
+    "yin": 2,
+    "month_same_or_sheng": true,
+    "changsheng": "帝旺",
+    "wangxiang": "旺"
+   }
+  },
+  {
+   "no": 6,
+   "title": "白欣冉",
+   "pages": "p070–p071",
+   "gender": "女",
+   "place": "昆明",
+   "request": "宝宝起名",
+   "time": {
+    "calendar": "阴历",
+    "ymdhm": "2009-09-29 05:57",
+    "leap": false
+   },
+   "bazi": [
+    "己丑",
+    "乙亥",
+    "甲子",
+    "丁卯"
+   ],
+   "wx_count": {
+    "水": 2,
+    "木": 3,
+    "土": 2,
+    "金": 0,
+    "火": 1
+   },
+   "analysis": {
+    "rizhu": "甲木",
+    "deling": true,
+    "support": "得 2 木帮、2 水生",
+    "strength": "平衡偏旺",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补金（姓「白」已补金，名只求数理吉）",
+    "why": "缺金不利"
+   },
+   "candidates": [
+    {
+     "name": "白上恩",
+     "surname": [
+      [
+       "白",
+       5
+      ]
+     ],
+     "given": [
+      [
+       "上",
+       3
+      ],
+      [
+       "恩",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 6,
+      "ren": 8,
+      "di": 13,
+      "zong": 18
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "金吉",
+      "di": "火吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 6,
+      "ren": 8,
+      "di": 13,
+      "zong": 18,
+      "wai": 11
+     }
+    },
+    {
+     "name": "白亚卉",
+     "surname": [
+      [
+       "白",
+       5
+      ]
+     ],
+     "given": [
+      [
+       "亚",
+       8
+      ],
+      [
+       "卉",
+       5
+      ]
+     ],
+     "book": {
+      "tian": 6,
+      "ren": 13,
+      "di": 13,
+      "zong": 18
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "火吉",
+      "di": "火吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 6,
+      "ren": 13,
+      "di": 13,
+      "zong": 18,
+      "wai": 6
+     }
+    },
+    {
+     "name": "白羽希",
+     "surname": [
+      [
+       "白",
+       5
+      ]
+     ],
+     "given": [
+      [
+       "羽",
+       6
+      ],
+      [
+       "希",
+       7
+      ]
+     ],
+     "book": {
+      "tian": 6,
+      "ren": 11,
+      "di": 13,
+      "zong": 18
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "木吉",
+      "di": "火吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 6,
+      "ren": 11,
+      "di": 13,
+      "zong": 18,
+      "wai": 8
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "白小桐",
+     "pattern": [
+      5,
+      3,
+      10
+     ],
+     "computed": {
+      "tian": 6,
+      "ren": 8,
+      "di": 13,
+      "zong": 18,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "白欣冉",
+     "pattern": [
+      5,
+      8,
+      5
+     ],
+     "computed": {
+      "tian": 6,
+      "ren": 13,
+      "di": 13,
+      "zong": 18,
+      "wai": 6
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "白伊含",
+     "pattern": [
+      5,
+      6,
+      7
+     ],
+     "computed": {
+      "tian": 6,
+      "ren": 11,
+      "di": 13,
+      "zong": 18,
+      "wai": 8
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "金": [
+     "白"
+    ]
+   },
+   "bu_shu": {
+    "金": [
+     8,
+     18
+    ]
+   },
+   "induce": [
+    8,
+    11,
+    13,
+    18
+   ],
+   "chosen": [
+    "白欣冉"
+   ],
+   "support_count_by_compiler": {
+    "bi": 2,
+    "yin": 2,
+    "month_same_or_sheng": true,
+    "changsheng": "长生",
+    "wangxiang": "相"
+   }
+  },
+  {
+   "no": 7,
+   "title": "董妙言",
+   "pages": "p071–p072",
+   "gender": "女",
+   "place": "石家庄",
+   "request": "宝宝起名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-10-12 14:57",
+    "lunar_in_book": "2009 年八月二十四日"
+   },
+   "bazi": [
+    "己丑",
+    "甲戌",
+    "庚寅",
+    "癸未"
+   ],
+   "wx_count": {
+    "金": 1,
+    "木": 2,
+    "火": 0,
+    "土": 4,
+    "水": 1
+   },
+   "analysis": {
+    "rizhu": "庚金",
+    "deling": false,
+    "support": "得 4 土生",
+    "strength": "平衡偏旺",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补火",
+    "why": "缺火不利，补齐五行"
+   },
+   "candidates": [
+    {
+     "name": "董晓艺",
+     "surname": [
+      [
+       "董",
+       15
+      ]
+     ],
+     "given": [
+      [
+       "晓",
+       16
+      ],
+      [
+       "艺",
+       21
+      ]
+     ],
+     "book": {
+      "tian": 16,
+      "ren": 31,
+      "di": 37,
+      "zong": 52
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "木吉",
+      "di": "金吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 16,
+      "ren": 31,
+      "di": 37,
+      "zong": 52,
+      "wai": 22
+     }
+    },
+    {
+     "name": "董妙言",
+     "surname": [
+      [
+       "董",
+       15
+      ]
+     ],
+     "given": [
+      [
+       "妙",
+       9
+      ],
+      [
+       "言",
+       7
+      ]
+     ],
+     "book": {
+      "tian": 16,
+      "ren": 24,
+      "di": 16,
+      "zong": 31
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "火吉",
+      "di": "土吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 16,
+      "ren": 24,
+      "di": 16,
+      "zong": 31,
+      "wai": 8
+     }
+    },
+    {
+     "name": "董夏伊",
+     "surname": [
+      [
+       "董",
+       15
+      ]
+     ],
+     "given": [
+      [
+       "夏",
+       10
+      ],
+      [
+       "伊",
+       6
+      ]
+     ],
+     "book": {
+      "tian": 16,
+      "ren": 25,
+      "di": 16,
+      "zong": 31
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 16,
+      "ren": 25,
+      "di": 16,
+      "zong": 31,
+      "wai": 7
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "董晓露",
+     "pattern": [
+      15,
+      16,
+      21
+     ],
+     "computed": {
+      "tian": 16,
+      "ren": 31,
+      "di": 37,
+      "zong": 52,
+      "wai": 22
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "董柔希",
+     "pattern": [
+      15,
+      9,
+      7
+     ],
+     "computed": {
+      "tian": 16,
+      "ren": 24,
+      "di": 16,
+      "zong": 31,
+      "wai": 8
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "董子暄",
+     "pattern": [
+      15,
+      3,
+      13
+     ],
+     "computed": {
+      "tian": 16,
+      "ren": 18,
+      "di": 16,
+      "zong": 31,
+      "wai": 14
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "火": [
+     "晓",
+     "夏",
+     "暄"
+    ]
+   },
+   "bu_shu": {
+    "火": [
+     24
+    ]
+   },
+   "induce": [
+    18,
+    24,
+    25,
+    31,
+    52
+   ],
+   "chosen": [
+    "董妙言"
+   ],
+   "support_count_by_compiler": {
+    "bi": 0,
+    "yin": 4,
+    "month_same_or_sheng": true,
+    "changsheng": "衰",
+    "wangxiang": "相"
+   }
+  },
+  {
+   "no": 8,
+   "title": "舒心",
+   "pages": "p072",
+   "gender": "女",
+   "place": "杭州市",
+   "request": "改名，改成单名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "1993-01-16 10:40"
+   },
+   "bazi": [
+    "壬申",
+    "癸丑",
+    "丁酉",
+    "乙巳"
+   ],
+   "wx_count": {
+    "水": 2,
+    "木": 1,
+    "土": 1,
+    "金": 2,
+    "火": 2
+   },
+   "analysis": {
+    "rizhu": "丁火",
+    "deling": false,
+    "support": "得 1 木生、1 巳火帮",
+    "strength": "相对平衡",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "无需补，数理吉即最佳",
+    "why": "五行齐全且平衡"
+   },
+   "candidates": [
+    {
+     "name": "舒心",
+     "surname": [
+      [
+       "舒",
+       12
+      ]
+     ],
+     "given": [
+      [
+       "心",
+       4
+      ]
+     ],
+     "book": {
+      "tian": 13,
+      "ren": 16,
+      "di": 5,
+      "zong": 16
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 13,
+      "ren": 16,
+      "di": 5,
+      "zong": 16,
+      "wai": 2
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "舒丹",
+     "pattern": [
+      12,
+      4
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 16,
+      "di": 5,
+      "zong": 16,
+      "wai": 2
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "舒月",
+     "pattern": [
+      12,
+      4
+     ],
+     "computed": {
+      "tian": 13,
+      "ren": 16,
+      "di": 5,
+      "zong": 16,
+      "wai": 2
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {},
+   "bu_shu": {},
+   "induce": [
+    5,
+    13,
+    16
+   ],
+   "chosen": [
+    "舒心"
+   ],
+   "support_count_by_compiler": {
+    "bi": 1,
+    "yin": 1,
+    "month_same_or_sheng": false,
+    "changsheng": "墓",
+    "wangxiang": "休"
+   }
+  },
+  {
+   "no": 9,
+   "title": "郑暄禾",
+   "pages": "p073",
+   "gender": "女",
+   "place": "广州市",
+   "request": "改名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2002-11-20 06:50"
+   },
+   "bazi": [
+    "壬午",
+    "辛亥",
+    "壬辰",
+    "癸卯"
+   ],
+   "wx_count": {
+    "金": 1,
+    "火": 1,
+    "水": 4,
+    "土": 1,
+    "木": 1
+   },
+   "analysis": {
+    "rizhu": "壬水",
+    "deling": true,
+    "support": "得 3 水帮、1 辛金生",
+    "strength": "旺盛",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "加强木或火",
+    "why": "日元旺，泄耗使平衡"
+   },
+   "candidates": [
+    {
+     "name": "郑暄禾",
+     "surname": [
+      [
+       "郑",
+       19
+      ]
+     ],
+     "given": [
+      [
+       "暄",
+       13
+      ],
+      [
+       "禾",
+       5
+      ]
+     ],
+     "book": {
+      "tian": 20,
+      "ren": 32,
+      "di": 18,
+      "zong": 37
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "金吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 20,
+      "ren": 32,
+      "di": 18,
+      "zong": 37,
+      "wai": 6
+     }
+    },
+    {
+     "name": "郑羽桐",
+     "surname": [
+      [
+       "郑",
+       19
+      ]
+     ],
+     "given": [
+      [
+       "羽",
+       6
+      ],
+      [
+       "桐",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 20,
+      "ren": 25,
+      "di": 16,
+      "zong": 35
+     },
+     "label": {
+      "tian": "水",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 20,
+      "ren": 25,
+      "di": 16,
+      "zong": 35,
+      "wai": 11
+     }
+    },
+    {
+     "name": "郑惠竹",
+     "surname": [
+      [
+       "郑",
+       19
+      ]
+     ],
+     "given": [
+      [
+       "惠",
+       12
+      ],
+      [
+       "竹",
+       6
+      ]
+     ],
+     "book": {
+      "tian": 20,
+      "ren": 31,
+      "di": 18,
+      "zong": 37
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "金吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 20,
+      "ren": 31,
+      "di": 18,
+      "zong": 37,
+      "wai": 7
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "郑诗卉",
+     "pattern": [
+      19,
+      13,
+      5
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 32,
+      "di": 18,
+      "zong": 37,
+      "wai": 6
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "郑梦加",
+     "pattern": [
+      19,
+      13,
+      5
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 32,
+      "di": 18,
+      "zong": 37,
+      "wai": 6
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "郑书笑",
+     "pattern": [
+      19,
+      6,
+      10
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 25,
+      "di": 16,
+      "zong": 35,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "郑程伊",
+     "pattern": [
+      19,
+      12,
+      6
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 31,
+      "di": 18,
+      "zong": 37,
+      "wai": 7
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "郑乔羽",
+     "pattern": [
+      19,
+      12,
+      6
+     ],
+     "computed": {
+      "tian": 20,
+      "ren": 31,
+      "di": 18,
+      "zong": 37,
+      "wai": 7
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "木": [
+     "禾",
+     "卉",
+     "梦",
+     "桐",
+     "笑",
+     "竹",
+     "程",
+     "乔"
+    ],
+    "火": [
+     "暄"
+    ]
+   },
+   "bu_shu": {
+    "木": [
+     31,
+     32
+    ]
+   },
+   "induce": [
+    25,
+    31,
+    32,
+    35,
+    37
+   ],
+   "chosen": [
+    "郑暄禾"
+   ],
+   "support_count_by_compiler": {
+    "bi": 3,
+    "yin": 1,
+    "month_same_or_sheng": true,
+    "changsheng": "临官",
+    "wangxiang": "旺"
+   }
+  },
+  {
+   "no": 10,
+   "title": "熊恩宇泽",
+   "pages": "p074",
+   "gender": "男",
+   "place": "洛阳市",
+   "request": "四字名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-06-18 17:50"
+   },
+   "bazi": [
+    "己丑",
+    "庚午",
+    "甲午",
+    "癸酉"
+   ],
+   "wx_count": {
+    "土": 2,
+    "火": 2,
+    "水": 1,
+    "木": 1,
+    "金": 2
+   },
+   "analysis": {
+    "rizhu": "甲木",
+    "deling": false,
+    "support": "（书未列生扶）",
+    "strength": "很弱",
+    "gender_rule": "男性以日元平衡或旺盛为佳",
+    "yong": "强化水",
+    "why": "日元弱，以印生扶"
+   },
+   "four_char_rule": "四字名按前两字当「姓」、后两字当「名」算，不加假数（书未明说，由格数反推）",
+   "candidates": [
+    {
+     "name": "熊恩宇泽",
+     "surname": [
+      [
+       "熊",
+       14
+      ],
+      [
+       "恩",
+       10
+      ]
+     ],
+     "given": [
+      [
+       "宇",
+       6
+      ],
+      [
+       "泽",
+       17
+      ]
+     ],
+     "book": {
+      "tian": 24,
+      "ren": 16,
+      "di": 23,
+      "zong": 47
+     },
+     "label": {
+      "tian": "火吉",
+      "ren": "土吉",
+      "di": "火吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 24,
+      "ren": 16,
+      "di": 23,
+      "zong": 47,
+      "wai": 31
+     }
+    },
+    {
+     "name": "熊力楚添",
+     "surname": [
+      [
+       "熊",
+       14
+      ],
+      [
+       "力",
+       2
+      ]
+     ],
+     "given": [
+      [
+       "楚",
+       13
+      ],
+      [
+       "添",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 16,
+      "ren": 15,
+      "di": 25,
+      "zong": 41
+     },
+     "label": {
+      "tian": "土吉",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 16,
+      "ren": 15,
+      "di": 25,
+      "zong": 41,
+      "wai": 26
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "熊洲安翼",
+     "pattern": [
+      14,
+      10,
+      6,
+      17
+     ],
+     "computed": {
+      "tian": 24,
+      "ren": 16,
+      "di": 23,
+      "zong": 47,
+      "wai": 31
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "熊心力溆",
+     "pattern": [
+      14,
+      4,
+      2,
+      13
+     ],
+     "computed": {
+      "tian": 18,
+      "ren": 6,
+      "di": 15,
+      "zong": 33,
+      "wai": 27
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "水": [
+     "泽",
+     "洲",
+     "添",
+     "溆"
+    ]
+   },
+   "bu_shu": {},
+   "induce": [
+    6,
+    15,
+    16,
+    41,
+    33,
+    47
+   ],
+   "chosen": [
+    "熊恩宇泽"
+   ],
+   "support_count_by_compiler": {
+    "bi": 0,
+    "yin": 1,
+    "month_same_or_sheng": false,
+    "changsheng": "死",
+    "wangxiang": "休"
+   }
+  },
+  {
+   "no": 11,
+   "title": "陆美潼",
+   "pages": "p075",
+   "gender": "女",
+   "place": "福州市",
+   "request": "宝宝起名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-11-01 15:30"
+   },
+   "bazi": [
+    "己丑",
+    "甲戌",
+    "庚戌",
+    "甲申"
+   ],
+   "wx_count": {
+    "金": 2,
+    "木": 2,
+    "火": 0,
+    "土": 4,
+    "水": 0
+   },
+   "analysis": {
+    "rizhu": "庚金",
+    "deling": false,
+    "support": "得 4 土生、1 申金帮",
+    "strength": "相对偏旺",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补水",
+    "why": "缺火无妨，缺水不利"
+   },
+   "candidates": [
+    {
+     "name": "陆美潼",
+     "surname": [
+      [
+       "陆",
+       16
+      ]
+     ],
+     "given": [
+      [
+       "美",
+       9
+      ],
+      [
+       "潼",
+       16
+      ]
+     ],
+     "book": {
+      "tian": 17,
+      "ren": 25,
+      "di": 25,
+      "zong": 41
+     },
+     "label": {
+      "tian": "金",
+      "ren": "土吉",
+      "di": "土吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 17,
+      "ren": 25,
+      "di": 25,
+      "zong": 41,
+      "wai": 17
+     }
+    },
+    {
+     "name": "陆沛珊",
+     "surname": [
+      [
+       "陆",
+       16
+      ]
+     ],
+     "given": [
+      [
+       "沛",
+       8
+      ],
+      [
+       "珊",
+       8
+      ]
+     ],
+     "book": {
+      "tian": 17,
+      "ren": 24,
+      "di": 16,
+      "zong": 32
+     },
+     "label": {
+      "tian": "金",
+      "ren": "火吉",
+      "di": "土吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 17,
+      "ren": 24,
+      "di": 16,
+      "zong": 32,
+      "wai": 9
+     }
+    },
+    {
+     "name": "陆仪凌",
+     "surname": [
+      [
+       "陆",
+       16
+      ]
+     ],
+     "given": [
+      [
+       "仪",
+       15
+      ],
+      [
+       "凌",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 17,
+      "ren": 31,
+      "di": 25,
+      "zong": 41
+     },
+     "label": {
+      "tian": "金",
+      "ren": "木吉",
+      "di": "土吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 17,
+      "ren": 31,
+      "di": 25,
+      "zong": 41,
+      "wai": 11
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "陆宣霖",
+     "pattern": [
+      16,
+      9,
+      16
+     ],
+     "computed": {
+      "tian": 17,
+      "ren": 25,
+      "di": 25,
+      "zong": 41,
+      "wai": 17
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "陆妍霏",
+     "pattern": [
+      16,
+      9,
+      16
+     ],
+     "computed": {
+      "tian": 17,
+      "ren": 25,
+      "di": 25,
+      "zong": 41,
+      "wai": 17
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "陆佳雨",
+     "pattern": [
+      16,
+      8,
+      8
+     ],
+     "computed": {
+      "tian": 17,
+      "ren": 24,
+      "di": 16,
+      "zong": 32,
+      "wai": 9
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "陆慧洋",
+     "pattern": [
+      16,
+      15,
+      10
+     ],
+     "computed": {
+      "tian": 17,
+      "ren": 31,
+      "di": 25,
+      "zong": 41,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "陆漫芯",
+     "pattern": [
+      16,
+      15,
+      10
+     ],
+     "computed": {
+      "tian": 17,
+      "ren": 31,
+      "di": 25,
+      "zong": 41,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "水": [
+     "潼",
+     "霖",
+     "霏",
+     "沛",
+     "雨",
+     "凌",
+     "洋",
+     "漫"
+    ]
+   },
+   "bu_shu": {},
+   "induce": [
+    24,
+    25,
+    31,
+    32,
+    41
+   ],
+   "chosen": [
+    "陆美潼"
+   ],
+   "support_count_by_compiler": {
+    "bi": 1,
+    "yin": 4,
+    "month_same_or_sheng": true,
+    "changsheng": "衰",
+    "wangxiang": "相"
+   }
+  },
+  {
+   "no": 12,
+   "title": "金墨",
+   "pages": "p076",
+   "gender": "男",
+   "place": "上海",
+   "request": "宝宝改名（单名）",
+   "time": {
+    "calendar": "阴历",
+    "ymdhm": "1995-05-07 23:26",
+    "leap": false
+   },
+   "bazi": [
+    "乙亥",
+    "辛巳",
+    "丙寅",
+    "庚子"
+   ],
+   "wx_count": {
+    "火": 2,
+    "木": 2,
+    "水": 2,
+    "土": 0,
+    "金": 2
+   },
+   "analysis": {
+    "rizhu": "丙火",
+    "deling": true,
+    "support": "得 2 木生、1 巳火帮",
+    "strength": "旺盛",
+    "gender_rule": "男性以日元平衡或旺盛为佳",
+    "yong": "补土",
+    "why": "缺土不利"
+   },
+   "zi_shi_note": "23:26 子时：日柱仍记当日丙寅，时干按次日（丁日）起作庚子（夜子时排法，书未说明）",
+   "candidates": [
+    {
+     "name": "金城",
+     "surname": [
+      [
+       "金",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "城",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 18,
+      "di": 11,
+      "zong": 18
+     },
+     "label": {
+      "tian": "水",
+      "ren": "金吉",
+      "di": "木吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 18,
+      "di": 11,
+      "zong": 18,
+      "wai": 2
+     }
+    },
+    {
+     "name": "金远",
+     "surname": [
+      [
+       "金",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "远",
+       17
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 25,
+      "di": 18,
+      "zong": 25
+     },
+     "label": {
+      "tian": "水",
+      "ren": "土吉",
+      "di": "金吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 25,
+      "di": 18,
+      "zong": 25,
+      "wai": 2
+     }
+    },
+    {
+     "name": "金墨",
+     "surname": [
+      [
+       "金",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "墨",
+       15
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 23,
+      "di": 16,
+      "zong": 23
+     },
+     "label": {
+      "tian": "水",
+      "ren": "火吉",
+      "di": "土吉",
+      "zong": "火吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 23,
+      "di": 16,
+      "zong": 23,
+      "wai": 2
+     }
+    }
+   ],
+   "alternates": [],
+   "bu_zi": {
+    "土": [
+     "城",
+     "墨"
+    ]
+   },
+   "bu_shu": {
+    "土": [
+     25
+    ]
+   },
+   "induce": [
+    18,
+    23,
+    25
+   ],
+   "chosen": [
+    "金墨"
+   ],
+   "support_count_by_compiler": {
+    "bi": 1,
+    "yin": 2,
+    "month_same_or_sheng": true,
+    "changsheng": "临官",
+    "wangxiang": "旺"
+   }
+  },
+  {
+   "no": 13,
+   "title": "许汇恩",
+   "pages": "p077",
+   "gender": "女",
+   "place": "合肥市",
+   "request": "宝宝起名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-10-17 10:19"
+   },
+   "bazi": [
+    "己丑",
+    "甲戌",
+    "乙未",
+    "辛巳"
+   ],
+   "wx_count": {
+    "木": 2,
+    "土": 4,
+    "金": 1,
+    "火": 1,
+    "水": 0
+   },
+   "analysis": {
+    "rizhu": "乙木",
+    "deling": false,
+    "support": "得 1 甲木帮",
+    "strength": "相对较弱",
+    "gender_rule": "女性以日元平衡为佳",
+    "yong": "补水",
+    "why": "缺水不利，水是本人印星，强化印星利学业"
+   },
+   "candidates": [
+    {
+     "name": "许渲婕",
+     "surname": [
+      [
+       "许",
+       11
+      ]
+     ],
+     "given": [
+      [
+       "渲",
+       13
+      ],
+      [
+       "婕",
+       11
+      ]
+     ],
+     "book": {
+      "tian": 12,
+      "ren": 24,
+      "di": 24,
+      "zong": 35
+     },
+     "label": {
+      "tian": "木",
+      "ren": "火吉",
+      "di": "火吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 12,
+      "ren": 24,
+      "di": 24,
+      "zong": 35,
+      "wai": 12
+     }
+    },
+    {
+     "name": "许汇恩",
+     "surname": [
+      [
+       "许",
+       11
+      ]
+     ],
+     "given": [
+      [
+       "汇",
+       14
+      ],
+      [
+       "恩",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 12,
+      "ren": 25,
+      "di": 24,
+      "zong": 35
+     },
+     "label": {
+      "tian": "木",
+      "ren": "土吉",
+      "di": "火吉",
+      "zong": "土吉"
+     },
+     "computed": {
+      "tian": 12,
+      "ren": 25,
+      "di": 24,
+      "zong": 35,
+      "wai": 11
+     }
+    },
+    {
+     "name": "许艺凝",
+     "surname": [
+      [
+       "许",
+       11
+      ]
+     ],
+     "given": [
+      [
+       "艺",
+       21
+      ],
+      [
+       "凝",
+       16
+      ]
+     ],
+     "book": {
+      "tian": 12,
+      "ren": 32,
+      "di": 37,
+      "zong": 48
+     },
+     "label": {
+      "tian": "木",
+      "ren": "木吉",
+      "di": "金吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 12,
+      "ren": 32,
+      "di": 37,
+      "zong": 48,
+      "wai": 17
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "许梦浠",
+     "pattern": [
+      11,
+      13,
+      11
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 24,
+      "di": 24,
+      "zong": 35,
+      "wai": 12
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "许滋悦",
+     "pattern": [
+      11,
+      13,
+      11
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 24,
+      "di": 24,
+      "zong": 35,
+      "wai": 12
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "许嘉凌",
+     "pattern": [
+      11,
+      14,
+      10
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 25,
+      "di": 24,
+      "zong": 35,
+      "wai": 11
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "许露学",
+     "pattern": [
+      11,
+      21,
+      16
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 32,
+      "di": 37,
+      "zong": 48,
+      "wai": 17
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "许鹤洁",
+     "pattern": [
+      11,
+      21,
+      16
+     ],
+     "computed": {
+      "tian": 12,
+      "ren": 32,
+      "di": 37,
+      "zong": 48,
+      "wai": 17
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "水": [
+     "渲",
+     "浠",
+     "滋",
+     "汇",
+     "凌",
+     "凝",
+     "露",
+     "洁"
+    ]
+   },
+   "bu_shu": {},
+   "induce": [
+    24,
+    25,
+    32,
+    35,
+    48
+   ],
+   "chosen": [
+    "许汇恩"
+   ],
+   "support_count_by_compiler": {
+    "bi": 1,
+    "yin": 0,
+    "month_same_or_sheng": false,
+    "changsheng": "墓",
+    "wangxiang": "囚"
+   }
+  },
+  {
+   "no": 14,
+   "title": "谢松达",
+   "pages": "p078",
+   "gender": "男",
+   "place": "武汉市",
+   "request": "谢姓成人改名",
+   "time": {
+    "calendar": "阴历",
+    "ymdhm": "1966-03-12 20:00",
+    "leap": true,
+    "hour_in_book": "戌时（具体时刻未给，回验取 20:00）"
+   },
+   "bazi": [
+    "丙午",
+    "壬辰",
+    "辛酉",
+    "戊戌"
+   ],
+   "wx_count": {
+    "火": 2,
+    "木": 0,
+    "水": 1,
+    "土": 3,
+    "金": 2
+   },
+   "analysis": {
+    "rizhu": "辛金",
+    "deling": false,
+    "support": "得 3 土生、1 酉金帮",
+    "strength": "相对旺",
+    "gender_rule": "男性以日元平衡或旺盛为佳",
+    "yong": "补木",
+    "why": "缺木不利，木是本人财星"
+   },
+   "candidates": [
+    {
+     "name": "谢凯杰",
+     "surname": [
+      [
+       "谢",
+       17
+      ]
+     ],
+     "given": [
+      [
+       "凯",
+       12
+      ],
+      [
+       "杰",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 18,
+      "ren": 29,
+      "di": 24,
+      "zong": 41
+     },
+     "label": {
+      "tian": "金吉",
+      "ren": "水吉",
+      "di": "火吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 18,
+      "ren": 29,
+      "di": 24,
+      "zong": 41,
+      "wai": 13
+     }
+    },
+    {
+     "name": "谢佳橙",
+     "surname": [
+      [
+       "谢",
+       17
+      ]
+     ],
+     "given": [
+      [
+       "佳",
+       8
+      ],
+      [
+       "橙",
+       16
+      ]
+     ],
+     "book": {
+      "tian": 18,
+      "ren": 25,
+      "di": 24,
+      "zong": 41
+     },
+     "label": {
+      "tian": "金吉",
+      "ren": "土吉",
+      "di": "火吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 18,
+      "ren": 25,
+      "di": 24,
+      "zong": 41,
+      "wai": 17
+     }
+    }
+   ],
+   "alternates": [
+    {
+     "name": "谢咏程",
+     "pattern": [
+      17,
+      12,
+      12
+     ],
+     "computed": {
+      "tian": 18,
+      "ren": 29,
+      "di": 24,
+      "zong": 41,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "谢栋发",
+     "pattern": [
+      17,
+      12,
+      12
+     ],
+     "computed": {
+      "tian": 18,
+      "ren": 29,
+      "di": 24,
+      "zong": 41,
+      "wai": 13
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "谢松达",
+     "pattern": [
+      17,
+      8,
+      16
+     ],
+     "computed": {
+      "tian": 18,
+      "ren": 25,
+      "di": 24,
+      "zong": 41,
+      "wai": 17
+     },
+     "ren_di_zong_all_ji": true
+    },
+    {
+     "name": "谢和兴",
+     "pattern": [
+      17,
+      8,
+      16
+     ],
+     "computed": {
+      "tian": 18,
+      "ren": 25,
+      "di": 24,
+      "zong": 41,
+      "wai": 17
+     },
+     "ren_di_zong_all_ji": true
+    }
+   ],
+   "bu_zi": {
+    "木": [
+     "杰",
+     "程",
+     "栋",
+     "橙",
+     "松",
+     "和"
+    ]
+   },
+   "bu_shu": {
+    "木": [
+     41
+    ]
+   },
+   "induce": [
+    24,
+    25,
+    29,
+    41
+   ],
+   "chosen": [
+    "谢松达"
+   ],
+   "chooser": "本人",
+   "support_count_by_compiler": {
+    "bi": 1,
+    "yin": 3,
+    "month_same_or_sheng": true,
+    "changsheng": "墓",
+    "wangxiang": "相"
+   }
+  },
+  {
+   "no": 15,
+   "title": "林厉善、林厉志（双胞胎）",
+   "pages": "p079",
+   "gender": "男",
+   "place": "南宁市",
+   "request": "双胞胎宝宝起名",
+   "time": {
+    "calendar": "阳历",
+    "ymdhm": "2009-12-18 09:24",
+    "second_child": "2009-12-18 09:26（同八字）"
+   },
+   "bazi": [
+    "己丑",
+    "丙子",
+    "丁酉",
+    "乙巳"
+   ],
+   "wx_count": {
+    "木": 1,
+    "土": 2,
+    "金": 1,
+    "水": 1,
+    "火": 3
+   },
+   "analysis": {
+    "rizhu": "丁火",
+    "deling": false,
+    "support": "得 1 木生、2 火帮",
+    "strength": "平衡",
+    "gender_rule": "男性以日元平衡、旺盛为佳",
+    "yong": "无需补，数理吉即最佳",
+    "why": "平衡"
+   },
+   "pairs": [
+    [
+     "林楚丰",
+     "林楚盈"
+    ],
+    [
+     "林新浩",
+     "林新然"
+    ],
+    [
+     "林厉善",
+     "林厉志"
+    ]
+   ],
+   "candidates": [
+    {
+     "name": "林楚丰",
+     "surname": [
+      [
+       "林",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "楚",
+       13
+      ],
+      [
+       "丰",
+       18
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 21,
+      "di": 31,
+      "zong": 39
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "木吉",
+      "zong": "水吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 21,
+      "di": 31,
+      "zong": 39,
+      "wai": 19
+     }
+    },
+    {
+     "name": "林新浩",
+     "surname": [
+      [
+       "林",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "新",
+       13
+      ],
+      [
+       "浩",
+       11
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 21,
+      "di": 24,
+      "zong": 32
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "火吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 21,
+      "di": 24,
+      "zong": 32,
+      "wai": 12
+     }
+    },
+    {
+     "name": "林厉善",
+     "surname": [
+      [
+       "林",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "厉",
+       17
+      ],
+      [
+       "善",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 25,
+      "di": 29,
+      "zong": 37
+     },
+     "label": {
+      "tian": "水",
+      "ren": "土吉",
+      "di": "水吉",
+      "zong": "金吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 25,
+      "di": 29,
+      "zong": 37,
+      "wai": 13
+     }
+    },
+    {
+     "name": "林楚盈",
+     "surname": [
+      [
+       "林",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "楚",
+       13
+      ],
+      [
+       "盈",
+       10
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 21,
+      "di": 23,
+      "zong": 31
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "火吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 21,
+      "di": 23,
+      "zong": 31,
+      "wai": 11
+     }
+    },
+    {
+     "name": "林新然",
+     "surname": [
+      [
+       "林",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "新",
+       13
+      ],
+      [
+       "然",
+       12
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 21,
+      "di": 25,
+      "zong": 33
+     },
+     "label": {
+      "tian": "水",
+      "ren": "木吉",
+      "di": "土吉",
+      "zong": "火吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 21,
+      "di": 25,
+      "zong": 33,
+      "wai": 13
+     }
+    },
+    {
+     "name": "林厉志",
+     "surname": [
+      [
+       "林",
+       8
+      ]
+     ],
+     "given": [
+      [
+       "厉",
+       17
+      ],
+      [
+       "志",
+       7
+      ]
+     ],
+     "book": {
+      "tian": 9,
+      "ren": 25,
+      "di": 24,
+      "zong": 32
+     },
+     "label": {
+      "tian": "水",
+      "ren": "土吉",
+      "di": "火吉",
+      "zong": "木吉"
+     },
+     "computed": {
+      "tian": 9,
+      "ren": 25,
+      "di": 24,
+      "zong": 32,
+      "wai": 8
+     }
+    }
+   ],
+   "alternates": [],
+   "bu_zi": {},
+   "bu_shu": {},
+   "induce": [
+    21,
+    25,
+    31,
+    32,
+    33,
+    37,
+    39
+   ],
+   "chosen": [
+    "林厉善",
+    "林厉志"
+   ],
+   "support_count_by_compiler": {
+    "bi": 2,
+    "yin": 1,
+    "month_same_or_sheng": false,
+    "changsheng": "绝",
+    "wangxiang": "死"
+   }
+  }
+ ],
+ "known_label_errors": [
+  {
+   "name": "程善慈",
+   "ge": "ren",
+   "note": "人格 24 书标「土吉」，按尾数 4 应属火（例三同为 24 标「火吉」）"
+  },
+  {
+   "name": "关烨新",
+   "ge": "ren",
+   "note": "人格 35 书标「木吉」，按尾数 5 应属土"
+  }
+ ],
+ "note": "书中五格格数全部可按公式重算吻合；吉凶／五行标注只有 known_label_errors 两处不合。support_count_by_compiler 为整理者统计，书未给旺衰计分公式。八字回验见 check_p041_p080_bazi.cjs。"
+}

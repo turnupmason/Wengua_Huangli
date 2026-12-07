@@ -1,0 +1,7261 @@
+{
+ "source": {
+  "title": "五行起名详解",
+  "authors": "毛上文、温芳 编著",
+  "publisher": "气象出版社（数字图书馆信息页：2011.01）",
+  "ledger": "B092",
+  "copyright": "现代著作，有版权；只录字、笔画、格数、五行、吉凶标记等事实属性，不录释义、判语原文"
+ },
+ "pages": "PDF p020–p023、p042–p043、p045–p079、p118–p129",
+ "stroke_basis": "书给笔画（bihua_book）照书录，口径为书中自定的繁体＋偏旁还原，十余字不合口径（见 B092-wuge-lizi.json stroke_basis）；偏旁五行表字例的笔画为整理者按简体计，本表不收。",
+ "fields": {
+  "wuxing_book": "书中字五行例：偏旁定五行 140 字＋三点水例＋声韵例（p020–p023；凯为木＋土两行并记）",
+  "bihua_book": "书中例名所给笔画",
+  "riyuan_ruo_yongzi": "p042–p043 日元某行弱时的用字组（书只给组，取同类或生我之行，不逐字定五行）",
+  "bu_wuxing_shili": "第五章实例「字形字意补 X」",
+  "zixing_xing": "强弱虚实四型",
+  "zixing_lei": "肥瘦长短强弱虚实八类",
+  "jiegou": "字结构八种",
+  "xingbie": "男女用字、中性字",
+  "shengpi": "生僻字例"
+ },
+ "note": "共 465 字；有书给笔画者 181 字；同字异画只有「杰」（歌星例 8＝杰，例十四 12＝傑）。偏旁表与实例补五行都录到的字 13 个，五行一致。",
+ "zi": [
+  {
+   "zi": "丁",
+   "jiegou": [
+    {
+     "value": "独体",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "上",
+   "bihua_book": [
+    {
+     "bihua": 3,
+     "from": "第三章例一（单姓双名）",
+     "page": "p045"
+    },
+    {
+     "bihua": 3,
+     "from": "白上恩",
+     "page": "p070–p071"
+    }
+   ],
+   "bihua_values": [
+    3
+   ]
+  },
+  {
+   "zi": "丑",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "世",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "丘",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "东",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "第三章例二（复姓双名）",
+     "page": "p045"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "丰",
+   "bihua_book": [
+    {
+     "bihua": 18,
+     "from": "林楚丰",
+     "page": "p079"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ],
+   "bihua_values": [
+    18
+   ]
+  },
+  {
+   "zi": "丹",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "程丹艺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 4,
+     "from": "舒丹",
+     "page": "p072"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "丽",
+   "bihua_book": [
+    {
+     "bihua": 19,
+     "from": "第四章范例 霍丽至（女，2007-11-20 18:38 山东）",
+     "page": "p064"
+    }
+   ],
+   "bihua_values": [
+    19
+   ]
+  },
+  {
+   "zi": "举",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "义",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "乔",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "郑乔羽",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "乙",
+   "jiegou": [
+    {
+     "value": "独体",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "书",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "郑书笑",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "于",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "云",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "亚",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "白亚卉",
+     "page": "p070–p071"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "亢",
+   "zixing_lei": [
+    {
+     "value": "虚",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "人",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "仁",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "肖仁熙",
+     "page": "p068–p069"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "仪",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "陆仪凌",
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "企",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "伊",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "贺伊蕾",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 6,
+     "from": "白伊含",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 6,
+     "from": "董夏伊",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 6,
+     "from": "郑程伊",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "伦",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "周杰伦",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "佑",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "章佑",
+     "page": "p069–p070"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "佳",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "陆佳雨",
+     "page": "p075"
+    },
+    {
+     "bihua": 8,
+     "from": "谢佳橙",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "健",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "儁",
+   "shengpi": [
+    {
+     "value": "未收《通用规范汉字表》（意见稿）",
+     "page": "p058"
+    }
+   ]
+  },
+  {
+   "zi": "光",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "关",
+   "bihua_book": [
+    {
+     "bihua": 19,
+     "from": "关开阳",
+     "page": "p066–p067"
+    },
+    {
+     "bihua": 19,
+     "from": "关烨新",
+     "page": "p066–p067"
+    },
+    {
+     "bihua": 19,
+     "from": "关开旭",
+     "page": "p066–p067"
+    },
+    {
+     "bihua": 19,
+     "from": "关晓楷",
+     "page": "p066–p067"
+    }
+   ],
+   "bihua_values": [
+    19
+   ]
+  },
+  {
+   "zi": "兴",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "谢和兴",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "冉",
+   "bihua_book": [
+    {
+     "bihua": 5,
+     "from": "白欣冉",
+     "page": "p070–p071"
+    }
+   ],
+   "bihua_values": [
+    5
+   ]
+  },
+  {
+   "zi": "农",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "交叉",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "冠",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "决",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "凌",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "陆仪凌",
+     "page": "p075"
+    },
+    {
+     "bihua": 10,
+     "from": "许嘉凌",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    },
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "凝",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "许艺凝",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "几",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "凤",
+   "bihua_book": [
+    {
+     "bihua": 14,
+     "from": "王熙凤",
+     "page": "p127"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    14
+   ]
+  },
+  {
+   "zi": "凯",
+   "wuxing_book": [
+    {
+     "wuxing": "木+土",
+     "yinyang": null,
+     "basis": "读音：声母＋韵母五行",
+     "page": "p022–p023（书16–17）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "谢凯杰",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "凰",
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "刊",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "划",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "列",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "刘",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "刘欢",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "则",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "刚",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "利",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "别",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "刮",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "到",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "制",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "剑",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "剧",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "剩",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阴",
+     "basis": "字形：带刀字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "力",
+   "bihua_book": [
+    {
+     "bihua": 2,
+     "from": "熊力楚添",
+     "page": "p074"
+    },
+    {
+     "bihua": 2,
+     "from": "熊心力溆",
+     "page": "p074"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    2
+   ]
+  },
+  {
+   "zi": "加",
+   "bihua_book": [
+    {
+     "bihua": 5,
+     "from": "郑梦加",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    5
+   ]
+  },
+  {
+   "zi": "包",
+   "jiegou": [
+    {
+     "value": "半包围",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "匕",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "匡",
+   "jiegou": [
+    {
+     "value": "半包围",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "千",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "卉",
+   "bihua_book": [
+    {
+     "bihua": 5,
+     "from": "白亚卉",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 5,
+     "from": "郑诗卉",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    5
+   ]
+  },
+  {
+   "zi": "协",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "博",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "卜",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "卡",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "卫",
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "厉",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "林厉善",
+     "page": "p079"
+    },
+    {
+     "bihua": 17,
+     "from": "林厉志",
+     "page": "p079"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "发",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "谢栋发",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "口",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "虚",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "叶",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "名",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "肖名淞",
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "君",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "邓丽君",
+     "page": "p045–p046"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "中性",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "含",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "章含",
+     "page": "p069–p070"
+    },
+    {
+     "bihua": 7,
+     "from": "白伊含",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 7,
+     "from": "张含韵",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "和",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "谢和兴",
+     "page": "p078"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 14,
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "咏",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "谢咏程",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "善",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程善慈",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "林厉善",
+     "page": "p079"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "嘉",
+   "bihua_book": [
+    {
+     "bihua": 14,
+     "from": "肖文嘉",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 14,
+     "from": "许嘉凌",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    14
+   ]
+  },
+  {
+   "zi": "四",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "团",
+   "jiegou": [
+    {
+     "value": "全包围",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "园",
+   "jiegou": [
+    {
+     "value": "全包围",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "国",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "蔡国庆",
+     "page": "p045–p046"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "全包围",
+     "page": "p056–p057"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "图",
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "圆",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "土",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "圣",
+   "jiegou": [
+    {
+     "value": "上下",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "圻",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "坊",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "坚",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "坛",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "坡",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "坤",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "杨坤",
+     "page": "p045–p046"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "坦",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "坪",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "垠",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "垸",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "城",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "金城",
+     "page": "p076"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "土",
+     "case": 12,
+     "page": "p076"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "域",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "培",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "基",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "塔",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "塬",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "境",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "增",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "墨",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "金墨",
+     "page": "p076"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "土",
+     "case": 12,
+     "page": "p076"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "士",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "备",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "夏",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "董夏伊",
+     "page": "p071–p072"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "火",
+     "case": 7,
+     "page": "p071–p072"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "大",
+   "bihua_book": [
+    {
+     "bihua": 3,
+     "from": "蒋大为",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    3
+   ]
+  },
+  {
+   "zi": "天",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "奇",
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "奋",
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "女",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "妍",
+   "bihua_book": [
+    {
+     "bihua": 9,
+     "from": "陆妍霏",
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    9
+   ]
+  },
+  {
+   "zi": "妙",
+   "bihua_book": [
+    {
+     "bihua": 9,
+     "from": "董妙言",
+     "page": "p071–p072"
+    }
+   ],
+   "bihua_values": [
+    9
+   ]
+  },
+  {
+   "zi": "姿",
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "威",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "娟",
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "婕",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "许渲婕",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "婵",
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "婷",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "贺梦婷",
+     "page": "p067–p068"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "媛",
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "子",
+   "bihua_book": [
+    {
+     "bihua": 3,
+     "from": "董子暄",
+     "page": "p071–p072"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ],
+   "bihua_values": [
+    3
+   ]
+  },
+  {
+   "zi": "季",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "肖季航",
+     "page": "p068–p069"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 4,
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "学",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "许露学",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "宇",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "熊恩宇泽",
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "安",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "熊洲安翼",
+     "page": "p074"
+    },
+    {
+     "bihua": 6,
+     "from": "童安格",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "宏",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "王力宏",
+     "page": "p045–p046"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "宗",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "定",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "宜",
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "宝",
+   "bihua_book": [
+    {
+     "bihua": 20,
+     "from": "贾宝玉",
+     "page": "p118"
+    }
+   ],
+   "bihua_values": [
+    20
+   ]
+  },
+  {
+   "zi": "宣",
+   "bihua_book": [
+    {
+     "bihua": 9,
+     "from": "陆宣霖",
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    9
+   ]
+  },
+  {
+   "zi": "室",
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "富",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "郭富城",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "寺",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阳",
+     "basis": "字形：带土字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "尊",
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "小",
+   "bihua_book": [
+    {
+     "bihua": 3,
+     "from": "白小桐",
+     "page": "p070–p071"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ],
+   "bihua_values": [
+    3
+   ]
+  },
+  {
+   "zi": "居",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": null,
+     "basis": "读音：声母＋韵母五行",
+     "page": "p022–p023（书16–17）"
+    }
+   ]
+  },
+  {
+   "zi": "山",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "屿",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "岚",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "岛",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "岩",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "岱",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "岳",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "峦",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "峨",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "峰",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "崎",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "左右",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "崔",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "己",
+   "zixing_lei": [
+    {
+     "value": "虚",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "市",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "希",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "白羽希",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 7,
+     "from": "董柔希",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 7,
+     "from": "陈冠希",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "帛",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "干",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "平",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "年",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "幸",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "幽",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "虚",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "庆",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "蔡国庆",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "开",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "关开阳",
+     "page": "p066–p067"
+    },
+    {
+     "bihua": 12,
+     "from": "关开旭",
+     "page": "p066–p067"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "弓",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "张",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "张含韵",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "彤",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "章彤",
+     "page": "p069–p070"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "彬",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "心",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "舒心",
+     "page": "p072"
+    },
+    {
+     "bihua": 4,
+     "from": "熊心力溆",
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "志",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "林厉志",
+     "page": "p079"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "念",
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "态",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "恒",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "肖雨恒",
+     "page": "p068–p069"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "恩",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "白上恩",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 10,
+     "from": "熊恩宇泽",
+     "page": "p074"
+    },
+    {
+     "bihua": 10,
+     "from": "许汇恩",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "悦",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "许滋悦",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "惠",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程惠祺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "郑惠竹",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "愉",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "贺愉棋",
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "意",
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "慈",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "程善慈",
+     "page": "p065–p066"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "慧",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "陆慧洋",
+     "page": "p075"
+    },
+    {
+     "bihua": 15,
+     "from": "陈慧琳",
+     "page": "p045–p046"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "成",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "战",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "振",
+   "jiegou": [
+    {
+     "value": "左右",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "文",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "第三章例一（单姓双名）",
+     "page": "p045"
+    },
+    {
+     "bihua": 4,
+     "from": "第三章例二（复姓双名）",
+     "page": "p045"
+    },
+    {
+     "bihua": 4,
+     "from": "程文莺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 4,
+     "from": "肖文嘉",
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "斗",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "新",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "关烨新",
+     "page": "p066–p067"
+    },
+    {
+     "bihua": 13,
+     "from": "林新浩",
+     "page": "p079"
+    },
+    {
+     "bihua": 13,
+     "from": "林新然",
+     "page": "p079"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "方",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "第三章例二（复姓双名）",
+     "page": "p045"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "施",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "日",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "早",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "旭",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "关开旭",
+     "page": "p066–p067"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "火",
+     "case": 2,
+     "page": "p066–p067"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "旮",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "时",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "昆",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "王昆",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "昌",
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "明",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "黎明",
+     "page": "p045–p046"
+    },
+    {
+     "bihua": 8,
+     "from": "陈明",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "映",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "春",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "中性",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "晃",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "晓",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "关晓楷",
+     "page": "p066–p067"
+    },
+    {
+     "bihua": 16,
+     "from": "董晓艺",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 16,
+     "from": "董晓露",
+     "page": "p071–p072"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "火",
+     "case": 2,
+     "page": "p066–p067"
+    },
+    {
+     "wuxing": "火",
+     "case": 7,
+     "page": "p071–p072"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "晖",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "晨",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "普",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": null,
+     "basis": "读音：声母＋韵母五行",
+     "page": "p022–p023（书16–17）"
+    }
+   ]
+  },
+  {
+   "zi": "晴",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "贺筱晴",
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "晶",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "品字形",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "智",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程歆智",
+     "page": "p065–p066"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "上下",
+     "page": "p056–p057"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "暄",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "董子暄",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 13,
+     "from": "郑暄禾",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "火",
+     "case": 7,
+     "page": "p071–p072"
+    },
+    {
+     "wuxing": "火",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "暖",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "曲",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": null,
+     "basis": "读音：声母＋韵母五行",
+     "page": "p022–p023（书16–17）"
+    }
+   ]
+  },
+  {
+   "zi": "月",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "舒月",
+     "page": "p072"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "朝",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "木",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "权",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "杉",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "李",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "李纨",
+     "page": "p129"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "材",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "村",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "雪村",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "来",
+   "jiegou": [
+    {
+     "value": "交叉",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "杨",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "贺紫杨",
+     "page": "p067–p068"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "杰",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "谢凯杰",
+     "page": "p078"
+    },
+    {
+     "bihua": 8,
+     "from": "周杰伦",
+     "page": "p045–p046"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 14,
+     "page": "p078"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    8,
+    12
+   ]
+  },
+  {
+   "zi": "松",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "谢松达",
+     "page": "p078"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 14,
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "林",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "林楚丰",
+     "page": "p079"
+    },
+    {
+     "bihua": 8,
+     "from": "林新浩",
+     "page": "p079"
+    },
+    {
+     "bihua": 8,
+     "from": "林厉善",
+     "page": "p079"
+    },
+    {
+     "bihua": 8,
+     "from": "林楚盈",
+     "page": "p079"
+    },
+    {
+     "bihua": 8,
+     "from": "林新然",
+     "page": "p079"
+    },
+    {
+     "bihua": 8,
+     "from": "林厉志",
+     "page": "p079"
+    },
+    {
+     "bihua": 8,
+     "from": "林黛玉",
+     "page": "p122"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "枝",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "柏",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "柔",
+   "bihua_book": [
+    {
+     "bihua": 9,
+     "from": "董柔希",
+     "page": "p071–p072"
+    }
+   ],
+   "bihua_values": [
+    9
+   ]
+  },
+  {
+   "zi": "柱",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "栅",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "标",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "栋",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "谢栋发",
+     "page": "p078"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 14,
+     "page": "p078"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "树",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "左中右",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "根",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "桂",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "桐",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "白小桐",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 10,
+     "from": "郑羽桐",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "桓",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "梦",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "程梦涵",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 13,
+     "from": "贺梦婷",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 13,
+     "from": "郑梦加",
+     "page": "p073"
+    },
+    {
+     "bihua": 13,
+     "from": "许梦浠",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    },
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "棋",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "贺愉棋",
+     "page": "p067–p068"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "森",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阳",
+     "basis": "字形：带木字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "品字形",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "椿",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "楚",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "贺楚雯",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 13,
+     "from": "熊力楚添",
+     "page": "p074"
+    },
+    {
+     "bihua": 13,
+     "from": "林楚丰",
+     "page": "p079"
+    },
+    {
+     "bihua": 13,
+     "from": "林楚盈",
+     "page": "p079"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "楷",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "关晓楷",
+     "page": "p066–p067"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "榕",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "橙",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "谢佳橙",
+     "page": "p078"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 14,
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "欢",
+   "bihua_book": [
+    {
+     "bihua": 22,
+     "from": "刘欢",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    22
+   ]
+  },
+  {
+   "zi": "欣",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "白欣冉",
+     "page": "p070–p071"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "歆",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "程歆智",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 13,
+     "from": "贺歆茹",
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "正",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "武",
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "毅",
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "毛",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "第三章例一（单姓双名）",
+     "page": "p045"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "民",
+   "jiegou": [
+    {
+     "value": "独体",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "水",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "汇",
+   "bihua_book": [
+    {
+     "bihua": 14,
+     "from": "许汇恩",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    14
+   ]
+  },
+  {
+   "zi": "汗",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "江",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "满江",
+     "page": "p045–p046"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    },
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "池",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "汪",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "汶",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "肖汶轩",
+     "page": "p068–p069"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 4,
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "沁",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "沛",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "陆沛珊",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "沫",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "河",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14，正文开头与阳水组两处）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    },
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "治",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "波",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "泰",
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "泽",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "熊恩宇泽",
+     "page": "p074"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 10,
+     "page": "p074"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "洁",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "许鹤洁",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "洋",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "陆慧洋",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "洞",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "洪",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "洲",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "熊洲安翼",
+     "page": "p074"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 10,
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "浠",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "许梦浠",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "浩",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "林新浩",
+     "page": "p079"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "海",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    },
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "涓",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "涛",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "润",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "涯",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "涵",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程梦涵",
+     "page": "p065–p066"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "淇",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": null,
+     "basis": "字形：带三点水",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "淋",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "淑",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "淞",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "肖名淞",
+     "page": "p068–p069"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 4,
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "淳",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "添",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "熊力楚添",
+     "page": "p074"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 10,
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "淼",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "清",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": null,
+     "basis": "字形：带三点水",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "肖至清",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 12,
+     "from": "费玉清",
+     "page": "p045–p046"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 4,
+     "page": "p068–p069"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "渝",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "渲",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "许渲婕",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "湖",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "溆",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "熊心力溆",
+     "page": "p074"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 10,
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "滋",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "许滋悦",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "满",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "漫",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "陆漫芯",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "潍",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阳",
+     "basis": "字形：带水字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "潼",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "陆美潼",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "澳",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "火",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "灿",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "炉",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "炎",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ],
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "炜",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "炫",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "炬",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "炭",
+   "wuxing_book": [
+    {
+     "wuxing": "土",
+     "yinyang": "阴",
+     "basis": "字形：带山字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "炮",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "炳",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "烧",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "烨",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "关烨新",
+     "page": "p066–p067"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "火",
+     "case": 2,
+     "page": "p066–p067"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "烽",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "焱",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "然",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "林新然",
+     "page": "p079"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "煌",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "煜",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "煤",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "熊",
+   "bihua_book": [
+    {
+     "bihua": 14,
+     "from": "熊恩宇泽",
+     "page": "p074"
+    },
+    {
+     "bihua": 14,
+     "from": "熊力楚添",
+     "page": "p074"
+    },
+    {
+     "bihua": 14,
+     "from": "熊洲安翼",
+     "page": "p074"
+    },
+    {
+     "bihua": 14,
+     "from": "熊心力溆",
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    14
+   ]
+  },
+  {
+   "zi": "熔",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阳",
+     "basis": "字形：带火字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "熙",
+   "bihua_book": [
+    {
+     "bihua": 14,
+     "from": "肖仁熙",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 14,
+     "from": "王熙凤",
+     "page": "p127"
+    }
+   ],
+   "bihua_values": [
+    14
+   ]
+  },
+  {
+   "zi": "猛",
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "玉",
+   "bihua_book": [
+    {
+     "bihua": 5,
+     "from": "林黛玉",
+     "page": "p122"
+    },
+    {
+     "bihua": 5,
+     "from": "贾宝玉",
+     "page": "p118"
+    },
+    {
+     "bihua": 5,
+     "from": "费玉清",
+     "page": "p045–p046"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    5
+   ]
+  },
+  {
+   "zi": "王",
+   "bihua_book": [
+    {
+     "bihua": 4,
+     "from": "王熙凤",
+     "page": "p127"
+    }
+   ],
+   "bihua_values": [
+    4
+   ]
+  },
+  {
+   "zi": "珊",
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "陆沛珊",
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "班",
+   "jiegou": [
+    {
+     "value": "左中右",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "琪",
+   "jiegou": [
+    {
+     "value": "左右",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "琳",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "陈慧琳",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "瑜",
+   "xingbie": [
+    {
+     "value": "中性",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "瑶",
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "生",
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "田",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "短",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "申",
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "交叉",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "电",
+   "wuxing_book": [
+    {
+     "wuxing": "火",
+     "yinyang": "阴",
+     "basis": "字形：带日字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "白",
+   "bihua_book": [
+    {
+     "bihua": 5,
+     "from": "白上恩",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 5,
+     "from": "白亚卉",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 5,
+     "from": "白羽希",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 5,
+     "from": "白小桐",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 5,
+     "from": "白欣冉",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 5,
+     "from": "白伊含",
+     "page": "p070–p071"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "金",
+     "case": 6,
+     "page": "p070–p071"
+    }
+   ],
+   "bihua_values": [
+    5
+   ]
+  },
+  {
+   "zi": "百",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "皝",
+   "shengpi": [
+    {
+     "value": "未收《通用规范汉字表》（意见稿）",
+     "page": "p058"
+    }
+   ]
+  },
+  {
+   "zi": "盈",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "林楚盈",
+     "page": "p079"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "磊",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "祺",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "程惠祺",
+     "page": "p065–p066"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "福",
+   "zixing_lei": [
+    {
+     "value": "实",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "禾",
+   "bihua_book": [
+    {
+     "bihua": 5,
+     "from": "郑暄禾",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    5
+   ]
+  },
+  {
+   "zi": "秀",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "秋",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "科",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "程",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程歆智",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程文莺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程善慈",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程梦涵",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程诗雅",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程丹艺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程紫钰",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "程惠祺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "肖羽程",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 12,
+     "from": "郑程伊",
+     "page": "p073"
+    },
+    {
+     "bihua": 12,
+     "from": "谢咏程",
+     "page": "p078"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 4,
+     "page": "p068–p069"
+    },
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    },
+    {
+     "wuxing": "木",
+     "case": 14,
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "穴",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "空",
+   "zixing_lei": [
+    {
+     "value": "虚",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "章",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "章含",
+     "page": "p069–p070"
+    },
+    {
+     "bihua": 11,
+     "from": "章言",
+     "page": "p069–p070"
+    },
+    {
+     "bihua": 11,
+     "from": "章佑",
+     "page": "p069–p070"
+    },
+    {
+     "bihua": 11,
+     "from": "章彤",
+     "page": "p069–p070"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "童",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "童安格",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "竹",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "郑惠竹",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "笑",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "郑书笑",
+     "page": "p073"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 9,
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "筱",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "贺筱晴",
+     "page": "p067–p068"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "紫",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程紫钰",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 12,
+     "from": "贺紫杨",
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "红",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "火",
+     "qu": "火或木",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "纨",
+   "bihua_book": [
+    {
+     "bihua": 9,
+     "from": "李纨",
+     "page": "p129"
+    }
+   ],
+   "bihua_values": [
+    9
+   ]
+  },
+  {
+   "zi": "美",
+   "bihua_book": [
+    {
+     "bihua": 9,
+     "from": "陆美潼",
+     "page": "p075"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ],
+   "bihua_values": [
+    9
+   ]
+  },
+  {
+   "zi": "羽",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "贺羽薪",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 6,
+     "from": "肖羽程",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 6,
+     "from": "白羽希",
+     "page": "p070–p071"
+    },
+    {
+     "bihua": 6,
+     "from": "郑羽桐",
+     "page": "p073"
+    },
+    {
+     "bihua": 6,
+     "from": "郑乔羽",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "翠",
+   "jiegou": [
+    {
+     "value": "上下",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "翼",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "熊洲安翼",
+     "page": "p074"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "肖",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "肖汶轩",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖羽程",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖仁熙",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖雨恒",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖季航",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖至清",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖名淞",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 7,
+     "from": "肖文嘉",
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "至",
+   "bihua_book": [
+    {
+     "bihua": 6,
+     "from": "第四章范例 霍丽至（女，2007-11-20 18:38 山东）",
+     "page": "p064"
+    },
+    {
+     "bihua": 6,
+     "from": "肖至清",
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    6
+   ]
+  },
+  {
+   "zi": "舒",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "舒心",
+     "page": "p072"
+    },
+    {
+     "bihua": 12,
+     "from": "舒丹",
+     "page": "p072"
+    },
+    {
+     "bihua": 12,
+     "from": "舒月",
+     "page": "p072"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "航",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "肖季航",
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "艺",
+   "bihua_book": [
+    {
+     "bihua": 21,
+     "from": "程丹艺",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 21,
+     "from": "董晓艺",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 21,
+     "from": "许艺凝",
+     "page": "p077"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    21
+   ]
+  },
+  {
+   "zi": "芋",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芙",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "芝",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芥",
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "芦",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芬",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芭",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芯",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "陆漫芯",
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "花",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "芳",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "芸",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芹",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "芽",
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "苇",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "苗",
+   "zixing_lei": [
+    {
+     "value": "弱",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "英",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "上下",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "茵",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "茹",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "贺歆茹",
+     "page": "p067–p068"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "草",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "荣",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "莉",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "莎",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "莲",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "莺",
+   "bihua_book": [
+    {
+     "bihua": 21,
+     "from": "程文莺",
+     "page": "p065–p066"
+    }
+   ],
+   "bihua_values": [
+    21
+   ]
+  },
+  {
+   "zi": "萃",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "萌",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "葆",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "董",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "董晓艺",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 15,
+     "from": "董妙言",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 15,
+     "from": "董夏伊",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 15,
+     "from": "董晓露",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 15,
+     "from": "董柔希",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 15,
+     "from": "董子暄",
+     "page": "p071–p072"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "葱",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "蒋",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "蒋大为",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "蓉",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "蓓",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "蓝",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "蔡",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "蔡国庆",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "蕙",
+   "wuxing_book": [
+    {
+     "wuxing": "木",
+     "yinyang": "阴",
+     "basis": "字形：带草字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 18,
+     "from": "周蕙",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    18
+   ]
+  },
+  {
+   "zi": "蕾",
+   "bihua_book": [
+    {
+     "bihua": 19,
+     "from": "贺伊蕾",
+     "page": "p067–p068"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    19
+   ]
+  },
+  {
+   "zi": "薪",
+   "bihua_book": [
+    {
+     "bihua": 19,
+     "from": "贺羽薪",
+     "page": "p067–p068"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "木",
+     "case": 3,
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    19
+   ]
+  },
+  {
+   "zi": "行",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "衣",
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "表",
+   "zixing_lei": [
+    {
+     "value": "瘦",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "袁",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "土",
+     "qu": "土或火",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "西",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "言",
+   "bihua_book": [
+    {
+     "bihua": 7,
+     "from": "章言",
+     "page": "p069–p070"
+    },
+    {
+     "bihua": 7,
+     "from": "董妙言",
+     "page": "p071–p072"
+    }
+   ],
+   "bihua_values": [
+    7
+   ]
+  },
+  {
+   "zi": "许",
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "许渲婕",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许汇恩",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许艺凝",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许梦浠",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许滋悦",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许嘉凌",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许露学",
+     "page": "p077"
+    },
+    {
+     "bihua": 11,
+     "from": "许鹤洁",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "诗",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "程诗雅",
+     "page": "p065–p066"
+    },
+    {
+     "bihua": 13,
+     "from": "郑诗卉",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "谢",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "谢凯杰",
+     "page": "p078"
+    },
+    {
+     "bihua": 17,
+     "from": "谢佳橙",
+     "page": "p078"
+    },
+    {
+     "bihua": 17,
+     "from": "谢咏程",
+     "page": "p078"
+    },
+    {
+     "bihua": 17,
+     "from": "谢栋发",
+     "page": "p078"
+    },
+    {
+     "bihua": 17,
+     "from": "谢松达",
+     "page": "p078"
+    },
+    {
+     "bihua": 17,
+     "from": "谢和兴",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "豪",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ],
+   "xingbie": [
+    {
+     "value": "男",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "费",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "费玉清",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "贺",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "贺筱晴",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺紫杨",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺伊蕾",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺愉棋",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺歆茹",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺楚雯",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺梦婷",
+     "page": "p067–p068"
+    },
+    {
+     "bihua": 12,
+     "from": "贺羽薪",
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "贾",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "贾宝玉",
+     "page": "p118"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "赐",
+   "zixing_lei": [
+    {
+     "value": "肥",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "轩",
+   "bihua_book": [
+    {
+     "bihua": 10,
+     "from": "肖汶轩",
+     "page": "p068–p069"
+    }
+   ],
+   "bihua_values": [
+    10
+   ]
+  },
+  {
+   "zi": "辉",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "第三章例二（复姓双名）",
+     "page": "p045"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "辛",
+   "zixing_lei": [
+    {
+     "value": "长",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "达",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "谢松达",
+     "page": "p078"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "进",
+   "jiegou": [
+    {
+     "value": "半包围",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "远",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "金远",
+     "page": "p076"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "郑",
+   "bihua_book": [
+    {
+     "bihua": 19,
+     "from": "郑暄禾",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑羽桐",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑惠竹",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑诗卉",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑梦加",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑书笑",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑程伊",
+     "page": "p073"
+    },
+    {
+     "bihua": 19,
+     "from": "郑乔羽",
+     "page": "p073"
+    }
+   ],
+   "bihua_values": [
+    19
+   ]
+  },
+  {
+   "zi": "郭",
+   "bihua_book": [
+    {
+     "bihua": 15,
+     "from": "郭富城",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    15
+   ]
+  },
+  {
+   "zi": "金",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "金城",
+     "page": "p076"
+    },
+    {
+     "bihua": 8,
+     "from": "金远",
+     "page": "p076"
+    },
+    {
+     "bihua": 8,
+     "from": "金墨",
+     "page": "p076"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "鉴",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "鑫",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "品字形",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "针",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "钊",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "钟",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "钠",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "钢",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "钦",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "钰",
+   "bihua_book": [
+    {
+     "bihua": 13,
+     "from": "程紫钰",
+     "page": "p065–p066"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "金",
+     "case": 1,
+     "page": "p065–p066"
+    }
+   ],
+   "bihua_values": [
+    13
+   ]
+  },
+  {
+   "zi": "钱",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "铁",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "铄",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "铉",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "铮",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "银",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "锋",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "锌",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": "阳",
+     "basis": "字形：带金字旁",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "锐",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "金",
+     "qu": "金或土",
+     "page": "p042"
+    }
+   ]
+  },
+  {
+   "zi": "门",
+   "zixing_xing": [
+    {
+     "value": "虚型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "虚",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "闰",
+   "wuxing_book": [
+    {
+     "wuxing": "金",
+     "yinyang": null,
+     "basis": "读音：声母＋韵母五行",
+     "page": "p022–p023（书16–17）"
+    }
+   ]
+  },
+  {
+   "zi": "阁",
+   "zixing_xing": [
+    {
+     "value": "实型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "阳",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "关开阳",
+     "page": "p066–p067"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "火",
+     "case": 2,
+     "page": "p066–p067"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "陆",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "陆美潼",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆沛珊",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆仪凌",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆宣霖",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆妍霏",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆佳雨",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆慧洋",
+     "page": "p075"
+    },
+    {
+     "bihua": 16,
+     "from": "陆漫芯",
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "隼",
+   "zixing_xing": [
+    {
+     "value": "弱型",
+     "page": "p055–p056"
+    }
+   ]
+  },
+  {
+   "zi": "雅",
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "程诗雅",
+     "page": "p065–p066"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "雨",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 8,
+     "from": "肖雨恒",
+     "page": "p068–p069"
+    },
+    {
+     "bihua": 8,
+     "from": "陆佳雨",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 4,
+     "page": "p068–p069"
+    },
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    8
+   ]
+  },
+  {
+   "zi": "雪",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 11,
+     "from": "雪村",
+     "page": "p045–p046"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    11
+   ]
+  },
+  {
+   "zi": "雯",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 12,
+     "from": "贺楚雯",
+     "page": "p067–p068"
+    }
+   ],
+   "bihua_values": [
+    12
+   ]
+  },
+  {
+   "zi": "雷",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "雹",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "雾",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "霆",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "霍",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "第四章范例 霍丽至（女，2007-11-20 18:38 山东）",
+     "page": "p064"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "霏",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "陆妍霏",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "霓",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "霖",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "陆宣霖",
+     "page": "p075"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 11,
+     "page": "p075"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "上下",
+     "page": "p056–p057"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "霜",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ]
+  },
+  {
+   "zi": "霭",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ]
+  },
+  {
+   "zi": "露",
+   "wuxing_book": [
+    {
+     "wuxing": "水",
+     "yinyang": "阴",
+     "basis": "字形：带雨字头",
+     "page": "p020（书14）"
+    }
+   ],
+   "bihua_book": [
+    {
+     "bihua": 21,
+     "from": "董晓露",
+     "page": "p071–p072"
+    },
+    {
+     "bihua": 21,
+     "from": "许露学",
+     "page": "p077"
+    }
+   ],
+   "bu_wuxing_shili": [
+    {
+     "wuxing": "水",
+     "case": 13,
+     "page": "p077"
+    }
+   ],
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "水",
+     "qu": "水或金",
+     "page": "p043"
+    }
+   ],
+   "bihua_values": [
+    21
+   ]
+  },
+  {
+   "zi": "青",
+   "riyuan_ruo_yongzi": [
+    {
+     "riyuan_ruo": "木",
+     "qu": "木或水",
+     "page": "p043"
+    }
+   ],
+   "jiegou": [
+    {
+     "value": "上下",
+     "page": "p056–p057"
+    }
+   ]
+  },
+  {
+   "zi": "静",
+   "bihua_book": [
+    {
+     "bihua": 16,
+     "from": "任静",
+     "page": "p045–p046"
+    }
+   ],
+   "bihua_values": [
+    16
+   ]
+  },
+  {
+   "zi": "颖",
+   "xingbie": [
+    {
+     "value": "女",
+     "page": "p057–p058"
+    }
+   ]
+  },
+  {
+   "zi": "飞",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ],
+   "zixing_lei": [
+    {
+     "value": "强",
+     "page": "p056"
+    }
+   ]
+  },
+  {
+   "zi": "鹤",
+   "bihua_book": [
+    {
+     "bihua": 21,
+     "from": "许鹤洁",
+     "page": "p077"
+    }
+   ],
+   "bihua_values": [
+    21
+   ]
+  },
+  {
+   "zi": "黛",
+   "bihua_book": [
+    {
+     "bihua": 17,
+     "from": "林黛玉",
+     "page": "p122"
+    }
+   ],
+   "bihua_values": [
+    17
+   ]
+  },
+  {
+   "zi": "龙",
+   "zixing_xing": [
+    {
+     "value": "强型",
+     "page": "p055–p056"
+    }
+   ]
+  }
+ ]
+}
