@@ -7,8 +7,8 @@
 - B079《臞仙肘后神枢》逐月吉凶日（B079-zhuyue.json）：等级；
 - B015《董公选择日要览》十二月 × 建除逐日（B015-dong-yueri.json）：宜、忌（1.14.0 起，D-0010）；
 - B085《选择》卷五 薛凤祚《历学会通·中法选择部》逐日（B085-lixue-720.jsonl）：宜、不宜（1.14.0 起，D-0010）。
-董公记票：点名所忌、「百事／诸事」忌，或该干支细判／当日总断为凶类者，buyi＝真（对所有事记忌，ji 里写「百事（凶）」等）；
-点名所宜且细判不为凶类者记宜。日下神煞吉凶混列，不拆入吉神／凶神栏。
+董公记票（创始人 2026-12-07「不必被《董公选》里苛刻的神煞吓到」）：只记书中点名的事——点名所忌，或原文写「百事／诸事」忌（buyi）；
+点名所宜且该干支细判不为凶类者记宜。当日总断、干支细判为凶而未点名此事的，不记票。日下神煞吉凶混列，不拆入吉神／凶神栏。
 输出：duizhao-720.json（本目录）与 apps/huangli/server/data/duizhao-720.json（逐字节相同）。
 月一律为节气月（1 = 寅月）。运行：python -X utf8 duizhao_build.py
 """
@@ -45,8 +45,6 @@ for mo in json.loads((D / "B015-dong-yueri.json").read_text(encoding="utf-8"))["
             det = day["ganzhi"].get(gz) or day["ganzhi"].get("余" + gz[1]) or {}
             lv = det.get("level") or day["verdict"]
             ji = list(day["ji"])
-            if lv in DONG_BAD:
-                ji.append(f"百事（{lv}）")
             ok = lv not in DONG_BAD and (lv in DONG_GOOD or day["verdict"] in DONG_GOOD | {"分干支"})
             yi = list(day["yi"]) if ok else []
             dong[(m, gz)] = {"jishen": [], "xiongshen": [], "yi": yi, "ji": ji,

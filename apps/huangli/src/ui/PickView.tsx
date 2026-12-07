@@ -374,6 +374,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
         <div className="alm-scope">
           <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
           <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的（《诹吉便览》依《协纪辨方书》编成，两书合算一票，共六票），其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
+          <p>古书神煞说法有宽有严，不必因一部书说凶就过分担心。婚嫁、动土、安葬等大事，传统上还要结合事主的八字与房屋（坟地）坐向，以五行生克为主来定；这里看的只是日子本身，大事可请择日师合参。</p>
         </div>
       )}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}

@@ -4,12 +4,12 @@ import { bestWhy, rankMonth, worstWhy } from '../src/domain/rank';
 import { EVENT_LIST, compareZonghe, isGood } from '../src/domain/almanacShared';
 
 describe('最吉、最凶（诸书综合）', () => {
-  it('出行：最吉 18 日（六票都说宜）；最凶 31 日（六票都说忌、协纪诸事不宜）', () => {
+  it('出行：最吉 18 日（六票都说宜）；最凶 31 日（五票说忌，董公未点名出行不计；协纪诸事不宜）', () => {
     const r = rankMonth(eventMonth('2026-12', 'chuxing').days);
     expect(r.best.map((d) => d.date)).toEqual(['2026-12-18']);
     expect(bestWhy(r.best[0])).toBe('综合判为「上吉」。参与比较的 6 部古书都说可以。《协纪辨方书》记今天有吉神 12 个、凶神 3 个，吉神多；按传统的黄道黑道算，今天是黑道日（不太吉利）；这天值日的星宿是牛宿（牛金牛），旧说不吉。');
     expect(r.worst.map((d) => d.date)).toEqual(['2026-12-31']);
-    expect(worstWhy(r.worst[0])).toMatch(/^综合判为「大凶」。参与比较的 6 部古书都说不宜。《协纪辨方书》写明今天「诸事不宜」；/);
+    expect(worstWhy(r.worst[0])).toMatch(/^综合判为「大凶」。参与比较的 5 部古书都说不宜。《协纪辨方书》写明今天「诸事不宜」；/);
     expect(worstWhy(r.worst[0])).toContain('《玉匣记》说不宜的原因：今天是月忌日（每月初五、十四、二十三），旧说诸事不宜。');
     expect(r.behind[0]).toEqual({ date: '2026-12-17', why: '同为上吉，但说可以的古书比它少、说不宜的比它多' });
   });
