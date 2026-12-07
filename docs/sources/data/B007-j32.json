@@ -1,5 +1,5 @@
 {
- "source": "《钦定协纪辨方书》卷三十二 日表（中医古籍出版社2012 OCR 文本 juan/j32.txt）",
+ "source": "《钦定协纪辨方书》卷三十二 日表（中医古籍出版社2012 孙正治注译本 下册 PDF p202–p231 = 书页 1073–1102；据扫描页图逐格核对，原 docx OCR 录文见 B007-j32.json）",
  "intro_block": 3627,
  "shichen": {
   "甲子": [
@@ -12,7 +12,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日建金匮"
+    "printed": "日建 金匮",
+    "page": 204
    },
    {
     "hour": "乙丑",
@@ -24,7 +25,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人日合宝光"
+    "printed": "天乙贵人 日合 宝光",
+    "page": 204
    },
    {
     "hour": "丙寅",
@@ -39,7 +41,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日禄 喜神 福星贵人 日马 白虎"
+    "printed": "日禄 喜神 福星贵人 日马 白虎",
+    "page": 204
    },
    {
     "hour": "丁卯",
@@ -51,7 +54,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "玉堂日刑-"
+    "printed": "玉堂 日刑",
+    "page": 204
    },
    {
     "hour": "戊辰",
@@ -61,7 +65,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天牢"
+    "printed": "天牢",
+    "page": 204
    },
    {
     "hour": "己巳",
@@ -71,7 +76,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 204
    },
    {
     "hour": "庚午",
@@ -84,7 +90,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "司命日破五不遇"
+    "printed": "司命 日破 五不遇",
+    "page": 204
    },
    {
     "hour": "辛未",
@@ -97,7 +104,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害勾陈"
+    "printed": "天乙贵人 日害 勾陈",
+    "page": 204
    },
    {
     "hour": "壬申",
@@ -109,7 +117,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 204
    },
    {
     "hour": "癸酉",
@@ -122,7 +131,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人明堂路空"
+    "printed": "天官贵人 明堂 路空",
+    "page": 204
    },
    {
     "hour": "甲戌",
@@ -133,7 +143,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天刑旬空"
+    "printed": "天刑 旬空",
+    "page": 204
    },
    {
     "hour": "乙亥",
@@ -144,7 +155,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "朱雀旬空"
+    "printed": "朱雀 旬空",
+    "page": 204
    }
   ],
   "乙丑": [
@@ -159,7 +171,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合天刑"
+    "printed": "天乙贵人 日合 天刑",
+    "page": 204
    },
    {
     "hour": "丁丑",
@@ -170,13 +183,15 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人日建",
+    "printed": "福星贵人 日建",
     "flag": {
      "missing_vs_rule": [
       "朱雀"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 204
    },
    {
     "hour": "戊寅",
@@ -186,7 +201,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 204
    },
    {
     "hour": "己卯",
@@ -197,7 +213,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄宝光"
+    "printed": "日禄 宝光",
+    "page": 204
    },
    {
     "hour": "庚辰",
@@ -207,7 +224,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 204
    },
    {
     "hour": "辛巳",
@@ -219,7 +237,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "玉堂五不遇"
+    "printed": "玉堂 五不遇",
+    "page": 204
    },
    {
     "hour": "壬午",
@@ -231,7 +250,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "路空日害天牢"
+    "printed": "路空 日害 天牢",
+    "page": 204
    },
    {
     "hour": "癸未",
@@ -243,7 +263,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "路空日破玄武"
+    "printed": "路空 日破 玄武",
+    "page": 204
    },
    {
     "hour": "甲申",
@@ -255,7 +276,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人 天官贵人 司命"
+    "printed": "天乙贵人 天官贵人 司命",
+    "page": 204
    },
    {
     "hour": "乙酉",
@@ -265,7 +287,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "勾陈"
+    "printed": "勾陈",
+    "page": 204
    },
    {
     "hour": "丙戌",
@@ -278,13 +301,15 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神青龙旬空",
+    "printed": "喜神 青龙 旬空",
     "flag": {
      "missing_vs_rule": [
       "日刑"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 204
    },
    {
     "hour": "丁亥",
@@ -298,7 +323,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "福星贵人 日马 明堂 旬空"
+    "printed": "福星贵人 日马 明堂 旬空",
+    "page": 204
    }
   ],
   "丙寅": [
@@ -312,7 +338,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 青龙"
+    "printed": "天官贵人 福星贵人 青龙",
+    "page": 204
    },
    {
     "hour": "己丑",
@@ -322,7 +349,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 204
    },
    {
     "hour": "庚寅",
@@ -334,7 +362,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日建天刑"
+    "printed": "日建 天刑",
+    "page": 204
    },
    {
     "hour": "辛卯",
@@ -344,7 +373,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 204
    },
    {
     "hour": "壬辰",
@@ -357,7 +387,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "金匮五不遇路空"
+    "printed": "金匮 五不遇 路空",
+    "page": 204
    },
    {
     "hour": "癸巳",
@@ -372,7 +403,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日禄宝光.路空日害日刑"
+    "printed": "日禄 宝光 路空 日害 日刑",
+    "page": 204
    },
    {
     "hour": "甲午",
@@ -382,7 +414,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 204
    },
    {
     "hour": "乙未",
@@ -392,7 +425,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 204
    },
    {
     "hour": "丙申",
@@ -406,7 +440,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神日马日破天牢"
+    "printed": "喜神 日马 日破 天牢",
+    "page": 204
    },
    {
     "hour": "丁酉",
@@ -418,7 +453,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 204
    },
    {
     "hour": "戊戌",
@@ -430,13 +466,15 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "福星贵人旬空",
+    "printed": "福星贵人 旬空",
     "flag": {
      "missing_vs_rule": [
       "司命"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 204
    },
    {
     "hour": "己亥",
@@ -450,7 +488,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 日合勾陈旬空"
+    "printed": "天乙贵人 日合 勾陈 旬空",
+    "page": 204
    }
   ],
   "丁卯": [
@@ -464,7 +503,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "司命日刑"
+    "printed": "司命 日刑",
+    "page": 205
    },
    {
     "hour": "辛丑",
@@ -474,7 +514,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "勾陈"
+    "printed": "勾陈",
+    "page": 205
    },
    {
     "hour": "壬寅",
@@ -486,7 +527,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 205
    },
    {
     "hour": "癸卯",
@@ -500,7 +542,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日建明堂五不遇路空"
+    "printed": "日建 明堂 五不遇 路空",
+    "page": 205
    },
    {
     "hour": "甲辰",
@@ -511,7 +554,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害天刑"
+    "printed": "日害 天刑",
+    "page": 205
    },
    {
     "hour": "乙巳",
@@ -523,7 +567,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日马朱雀."
+    "printed": "日马 朱雀",
+    "page": 205
    },
    {
     "hour": "丙午",
@@ -535,7 +580,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄喜神金匮"
+    "printed": "日禄 喜神 金匮",
+    "page": 205
    },
    {
     "hour": "丁未",
@@ -545,7 +591,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 205
    },
    {
     "hour": "戊申",
@@ -555,7 +602,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 205
    },
    {
     "hour": "己酉",
@@ -569,7 +617,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 玉堂 日破"
+    "printed": "天乙贵人 福星贵人 玉堂 日破",
+    "page": 205
    },
    {
     "hour": "庚戌",
@@ -582,7 +631,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日合天牢旬空"
+    "printed": "日合 天牢 旬空",
+    "page": 205
    },
    {
     "hour": "辛亥",
@@ -596,7 +646,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 天官贵人 玄武 旬空"
+    "printed": "天乙贵人 天官贵人 玄武 旬空",
+    "page": 205
    }
   ],
   "戊辰": [
@@ -609,7 +660,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "路空天牢"
+    "printed": "路空 天牢",
+    "page": 205
    },
    {
     "hour": "癸丑",
@@ -622,7 +674,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空玄武"
+    "printed": "天乙贵人 路空 玄武",
+    "page": 205
    },
    {
     "hour": "甲寅",
@@ -635,7 +688,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "日马司命竝不遇"
+    "printed": "日马 司命 五不遇",
+    "page": 205
    },
    {
     "hour": "乙卯",
@@ -648,7 +702,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天官贵人日害勾陈"
+    "printed": "天官贵人 日害 勾陈",
+    "page": 205
    },
    {
     "hour": "丙辰",
@@ -662,7 +717,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "喜神日建青龙日刑"
+    "printed": "喜神 日建 青龙 日刑",
+    "page": 205
    },
    {
     "hour": "丁巳",
@@ -673,7 +729,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄明堂"
+    "printed": "日禄 明堂",
+    "page": 205
    },
    {
     "hour": "戊午",
@@ -683,7 +740,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天刑"
+    "printed": "天刑",
+    "page": 205
    },
    {
     "hour": "己未",
@@ -695,7 +753,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人朱雀"
+    "printed": "天乙贵人 朱雀",
+    "page": 205
    },
    {
     "hour": "庚申",
@@ -706,7 +765,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人金匮"
+    "printed": "福星贵人 金匮",
+    "page": 205
    },
    {
     "hour": "辛酉",
@@ -717,7 +777,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日合宝光"
+    "printed": "日合 宝光",
+    "page": 205
    },
    {
     "hour": "壬戌",
@@ -730,7 +791,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "路空日破白虎旬空"
+    "printed": "路空 日破 白虎 旬空",
+    "page": 205
    },
    {
     "hour": "癸亥",
@@ -743,7 +805,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玉堂路空旬空"
+    "printed": "玉堂 路空 旬空",
+    "page": 205
    }
   ],
   "己巳": [
@@ -757,7 +820,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人白虎"
+    "printed": "天乙贵人 白虎",
+    "page": 205
    },
    {
     "hour": "乙丑",
@@ -769,7 +833,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "玉堂五不遇"
+    "printed": "玉堂 五不遇",
+    "page": 205
    },
    {
     "hour": "丙寅",
@@ -783,7 +848,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神 天官贵人 日害天牢"
+    "printed": "喜神 天官贵人 日害 天牢",
+    "page": 205
    },
    {
     "hour": "丁卯",
@@ -793,7 +859,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 205
    },
    {
     "hour": "戊辰",
@@ -803,7 +870,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 205
    },
    {
     "hour": "己巳",
@@ -815,7 +883,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日建勾陈"
+    "printed": "日建 勾陈",
+    "page": 205
    },
    {
     "hour": "庚午",
@@ -826,7 +895,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄青龙"
+    "printed": "日禄 青龙",
+    "page": 205
    },
    {
     "hour": "辛未",
@@ -837,7 +907,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人明堂"
+    "printed": "福星贵人 明堂",
+    "page": 205
    },
    {
     "hour": "壬申",
@@ -852,7 +923,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人 日合 路空 日刑 天刑"
+    "printed": "天乙贵人 日合 路空 日刑 天刑",
+    "page": 205
    },
    {
     "hour": "癸酉",
@@ -863,7 +935,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "路空朱雀"
+    "printed": "路空 朱雀",
+    "page": 205
    },
    {
     "hour": "甲戌",
@@ -875,7 +948,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "金匮旬空"
+    "printed": "金匮 旬空",
+    "page": 205
    },
    {
     "hour": "乙亥",
@@ -890,7 +964,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马宝光五不遇日破旬空"
+    "printed": "日马 宝光 五不遇 日破 旬空",
+    "page": 205
    }
   ],
   "庚午": [
@@ -905,7 +980,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "金匮五不遇日破"
+    "printed": "金匮 五不遇 日破",
+    "page": 206
    },
    {
     "hour": "丁丑",
@@ -918,7 +994,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "天乙贵人宝光日害"
+    "printed": "天乙贵人 宝光 日害",
+    "page": 206
    },
    {
     "hour": "戊寅",
@@ -930,13 +1007,15 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日马白虎",
+    "printed": "日马 白虎",
     "flag": {
      "missing_vs_rule": [],
      "extra_vs_rule": [
       "日马"
-     ]
-    }
+     ],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 206
    },
    {
     "hour": "己卯",
@@ -946,7 +1025,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 206
    },
    {
     "hour": "庚辰",
@@ -956,7 +1036,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天牢"
+    "printed": "天牢",
+    "page": 206
    },
    {
     "hour": "辛巳",
@@ -966,7 +1047,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 206
    },
    {
     "hour": "壬午",
@@ -982,7 +1064,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 日建 司命 路空 日刑"
+    "printed": "天官贵人 福星贵人 日建 司命 路空 日刑",
+    "page": 206
    },
    {
     "hour": "癸未",
@@ -996,7 +1079,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合路空勾陈"
+    "printed": "天乙贵人 日合 路空 勾陈",
+    "page": 206
    },
    {
     "hour": "甲申",
@@ -1008,7 +1092,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄青龙日马"
+    "printed": "日禄 青龙 日马",
+    "page": 206
    },
    {
     "hour": "乙酉",
@@ -1018,7 +1103,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 206
    },
    {
     "hour": "丙戌",
@@ -1032,7 +1118,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神五不遇天刑旬空"
+    "printed": "喜神 五不遇 天刑 旬空",
+    "page": 206
    },
    {
     "hour": "丁亥",
@@ -1043,7 +1130,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "朱雀旬空"
+    "printed": "朱雀 旬空",
+    "page": 206
    }
   ],
   "辛未": [
@@ -1056,7 +1144,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害天刑"
+    "printed": "日害 天刑",
+    "page": 206
    },
    {
     "hour": "己丑",
@@ -1068,7 +1157,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日破日刑朱雀"
+    "printed": "日破 日刑 朱雀",
+    "page": 206
    },
    {
     "hour": "庚寅",
@@ -1079,7 +1169,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人金匮"
+    "printed": "天乙贵人 金匮",
+    "page": 206
    },
    {
     "hour": "辛卯",
@@ -1089,7 +1180,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 206
    },
    {
     "hour": "壬辰",
@@ -1100,7 +1192,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "路空白虎"
+    "printed": "路空 白虎",
+    "page": 206
    },
    {
     "hour": "癸巳",
@@ -1115,7 +1208,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 日马 玉堂 路空"
+    "printed": "天官贵人 福星贵人 日马 玉堂 路空",
+    "page": 206
    },
    {
     "hour": "甲午",
@@ -1128,7 +1222,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合天牢"
+    "printed": "天乙贵人 日合 天牢",
+    "page": 206
    },
    {
     "hour": "乙未",
@@ -1140,7 +1235,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日建玄武"
+    "printed": "日建 玄武",
+    "page": 206
    },
    {
     "hour": "丙申",
@@ -1151,7 +1247,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神司命"
+    "printed": "喜神 司命",
+    "page": 206
    },
    {
     "hour": "丁酉",
@@ -1164,7 +1261,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日禄五不遇勾陈"
+    "printed": "日禄 五不遇 勾陈",
+    "page": 206
    },
    {
     "hour": "戊戌",
@@ -1176,7 +1274,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "青龙旬空"
+    "printed": "青龙 旬空",
+    "page": 206
    },
    {
     "hour": "己亥",
@@ -1188,7 +1287,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "明堂旬空"
+    "printed": "明堂 旬空",
+    "page": 206
    }
   ],
   "壬申": [
@@ -1200,7 +1300,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 206
    },
    {
     "hour": "辛丑",
@@ -1211,7 +1312,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人明堂"
+    "printed": "天官贵人 明堂",
+    "page": 206
    },
    {
     "hour": "壬寅",
@@ -1226,7 +1328,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日马路空日破日刑天刑"
+    "printed": "日马 路空 日破 日刑 天刑",
+    "page": 206
    },
    {
     "hour": "癸卯",
@@ -1239,7 +1342,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空朱雀"
+    "printed": "天乙贵人 路空 朱雀",
+    "page": 206
    },
    {
     "hour": "甲辰",
@@ -1250,7 +1354,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人金匮"
+    "printed": "福星贵人 金匮",
+    "page": 206
    },
    {
     "hour": "乙巳",
@@ -1262,7 +1367,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人日合宝光"
+    "printed": "天乙贵人 日合 宝光",
+    "page": 206
    },
    {
     "hour": "丙午",
@@ -1274,7 +1380,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神白虎"
+    "printed": "喜神 白虎",
+    "page": 206
    },
    {
     "hour": "丁未",
@@ -1285,7 +1392,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人玉堂"
+    "printed": "天官贵人 玉堂",
+    "page": 206
    },
    {
     "hour": "戊申",
@@ -1298,7 +1406,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日建五不遇天牢"
+    "printed": "日建 五不遇 天牢",
+    "page": 206
    },
    {
     "hour": "己酉",
@@ -1308,7 +1417,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 206
    },
    {
     "hour": "庚戌",
@@ -1320,7 +1430,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命旬空"
+    "printed": "司命 旬空",
+    "page": 206
    },
    {
     "hour": "辛亥",
@@ -1334,7 +1445,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄日害勾陈旬空"
+    "printed": "日禄 日害 勾陈 旬空",
+    "page": 206
    }
   ],
   "癸酉": [
@@ -1349,7 +1461,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日禄司命路空"
+    "printed": "日禄 司命 路空",
+    "page": 207
    },
    {
     "hour": "癸丑",
@@ -1360,7 +1473,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "路空勾陈"
+    "printed": "路空 勾陈",
+    "page": 207
    },
    {
     "hour": "甲寅",
@@ -1370,7 +1484,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 207
    },
    {
     "hour": "乙卯",
@@ -1384,7 +1499,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 明堂 日破"
+    "printed": "天乙贵人 福星贵人 明堂 日破",
+    "page": 207
    },
    {
     "hour": "丙辰",
@@ -1398,7 +1514,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "喜神 天官贵人 日合 天刑"
+    "printed": "喜神 天官贵人 日合 天刑",
+    "page": 207
    },
    {
     "hour": "丁巳",
@@ -1410,7 +1527,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人朱雀"
+    "printed": "天乙贵人 朱雀",
+    "page": 207
    },
    {
     "hour": "戊午",
@@ -1420,7 +1538,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 207
    },
    {
     "hour": "己未",
@@ -1432,7 +1551,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "宝光五不遇"
+    "printed": "宝光 五不遇",
+    "page": 207
    },
    {
     "hour": "庚申",
@@ -1442,7 +1562,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 207
    },
    {
     "hour": "辛酉",
@@ -1455,7 +1576,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建玉堂日刑"
+    "printed": "日建 玉堂 日刑",
+    "page": 207
    },
    {
     "hour": "壬戌",
@@ -1470,7 +1592,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人 路空 日害 天牢 旬空"
+    "printed": "天官贵人 路空 日害 天牢 旬空",
+    "page": 207
    },
    {
     "hour": "癸亥",
@@ -1484,7 +1607,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马路空玄武旬空"
+    "printed": "日马 路空 玄武 旬空",
+    "page": 207
    }
   ],
   "甲戌": [
@@ -1496,7 +1620,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天牢"
+    "printed": "天牢",
+    "page": 207
    },
    {
     "hour": "乙丑",
@@ -1508,7 +1633,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 207
    },
    {
     "hour": "丙寅",
@@ -1521,7 +1647,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄 喜神 福星贵人 司命"
+    "printed": "日禄 喜神 福星贵人 司命",
+    "page": 207
    },
    {
     "hour": "丁卯",
@@ -1533,7 +1660,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日合勾陈"
+    "printed": "日合 勾陈",
+    "page": 207
    },
    {
     "hour": "戊辰",
@@ -1545,7 +1673,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "青龙日破"
+    "printed": "青龙 日破",
+    "page": 207
    },
    {
     "hour": "己巳",
@@ -1555,7 +1684,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 207
    },
    {
     "hour": "庚午",
@@ -1566,7 +1696,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "五不遇天刑"
+    "printed": "五不遇 天刑",
+    "page": 207
    },
    {
     "hour": "辛未",
@@ -1579,7 +1710,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人日刑朱雀"
+    "printed": "天乙贵人 日刑 朱雀",
+    "page": 207
    },
    {
     "hour": "壬申",
@@ -1593,7 +1725,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马金匮路空旬空"
+    "printed": "日马 金匮 路空 旬空",
+    "page": 207
    },
    {
     "hour": "癸酉",
@@ -1608,7 +1741,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人 宝光路空 日害 旬空"
+    "printed": "天官贵人 宝光 路空 日害 旬空",
+    "page": 207
    },
    {
     "hour": "甲戌",
@@ -1620,7 +1754,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日建白虎"
+    "printed": "日建 白虎",
+    "page": 207
    },
    {
     "hour": "乙亥",
@@ -1630,7 +1765,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 207
    }
   ],
   "乙亥": [
@@ -1644,7 +1780,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人白虎"
+    "printed": "天乙贵人 白虎",
+    "page": 207
    },
    {
     "hour": "丁丑",
@@ -1655,7 +1792,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人玉堂"
+    "printed": "福星贵人 玉堂",
+    "page": 207
    },
    {
     "hour": "戊寅",
@@ -1667,7 +1805,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合天牢"
+    "printed": "日合 天牢",
+    "page": 207
    },
    {
     "hour": "己卯",
@@ -1679,7 +1818,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日禄玄武"
+    "printed": "日禄 玄武",
+    "page": 207
    },
    {
     "hour": "庚辰",
@@ -1689,7 +1829,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 207
    },
    {
     "hour": "辛巳",
@@ -1703,7 +1844,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日马五不遇日破勾陈-"
+    "printed": "日马 五不遇 日破 勾陈",
+    "page": 207
    },
    {
     "hour": "壬午",
@@ -1715,7 +1857,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 207
    },
    {
     "hour": "癸未",
@@ -1727,7 +1870,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "明堂路空"
+    "printed": "明堂 路空",
+    "page": 207
    },
    {
     "hour": "甲申",
@@ -1742,7 +1886,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 天官贵人 日害 夭刑 旬空"
+    "printed": "天乙贵人 天官贵人 日害 天刑 旬空",
+    "page": 207
    },
    {
     "hour": "乙酉",
@@ -1753,7 +1898,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "朱雀旬空"
+    "printed": "朱雀 旬空",
+    "page": 207
    },
    {
     "hour": "丙戌",
@@ -1764,7 +1910,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神金匮"
+    "printed": "喜神 金匮",
+    "page": 207
    },
    {
     "hour": "丁亥",
@@ -1778,7 +1925,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "福星贵人日建宝光日刑"
+    "printed": "福星贵人 日建 宝光 日刑",
+    "page": 207
    }
   ],
   "丙子": [
@@ -1793,7 +1941,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 日建 金匮"
+    "printed": "天官贵人 福星贵人 日建 金匮",
+    "page": 208
    },
    {
     "hour": "己丑",
@@ -1804,7 +1953,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日合宝光"
+    "printed": "日合 宝光",
+    "page": 208
    },
    {
     "hour": "庚寅",
@@ -1816,7 +1966,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日马白虎"
+    "printed": "日马 白虎",
+    "page": 208
    },
    {
     "hour": "辛卯",
@@ -1828,7 +1979,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "玉堂日刑."
+    "printed": "玉堂 日刑",
+    "page": 208
    },
    {
     "hour": "壬辰",
@@ -1840,7 +1992,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "五不遇路空天牢"
+    "printed": "五不遇 路空 天牢",
+    "page": 208
    },
    {
     "hour": "癸巳",
@@ -1853,7 +2006,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日禄路空玄武"
+    "printed": "日禄 路空 玄武",
+    "page": 208
    },
    {
     "hour": "甲午",
@@ -1865,7 +2019,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "司命日破"
+    "printed": "司命 日破",
+    "page": 208
    },
    {
     "hour": "乙未",
@@ -1876,7 +2031,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日害勾陈"
+    "printed": "日害 勾陈",
+    "page": 208
    },
    {
     "hour": "丙申",
@@ -1889,7 +2045,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神青龙旬空"
+    "printed": "喜神 青龙 旬空",
+    "page": 208
    },
    {
     "hour": "丁酉",
@@ -1902,7 +2059,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人明堂旬空"
+    "printed": "天乙贵人 明堂 旬空",
+    "page": 208
    },
    {
     "hour": "戊戌",
@@ -1914,7 +2072,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "福星贵人天刑"
+    "printed": "福星贵人 天刑",
+    "page": 208
    },
    {
     "hour": "己亥",
@@ -1926,7 +2085,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人朱雀"
+    "printed": "天乙贵人 朱雀",
+    "page": 208
    }
   ],
   "丁丑": [
@@ -1940,7 +2100,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合天刑"
+    "printed": "日合 天刑",
+    "page": 208
    },
    {
     "hour": "辛丑",
@@ -1952,7 +2113,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日建朱雀"
+    "printed": "日建 朱雀",
+    "page": 208
    },
    {
     "hour": "壬寅",
@@ -1964,7 +2126,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "金匮路空"
+    "printed": "金匮 路空",
+    "page": 208
    },
    {
     "hour": "癸卯",
@@ -1977,7 +2140,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "宝光五不遇路空"
+    "printed": "宝光 五不遇 路空",
+    "page": 208
    },
    {
     "hour": "甲辰",
@@ -1987,7 +2151,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 208
    },
    {
     "hour": "乙巳",
@@ -1997,7 +2162,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 208
    },
    {
     "hour": "丙午",
@@ -2011,7 +2177,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日禄喜神日害夭牢"
+    "printed": "日禄 喜神 日害 天牢",
+    "page": 208
    },
    {
     "hour": "丁未",
@@ -2022,7 +2189,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日破玄武"
+    "printed": "日破 玄武",
+    "page": 208
    },
    {
     "hour": "戊申",
@@ -2034,7 +2202,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命旬空"
+    "printed": "司命 旬空",
+    "page": 208
    },
    {
     "hour": "己酉",
@@ -2048,7 +2217,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 勾陈 旬空"
+    "printed": "天乙贵人 福星贵人 勾陈 旬空",
+    "page": 208
    },
    {
     "hour": "庚戌",
@@ -2060,7 +2230,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "青龙日刑"
+    "printed": "青龙 日刑",
+    "page": 208
    },
    {
     "hour": "辛亥",
@@ -2073,7 +2244,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人天官贵人日马明堂"
+    "printed": "天乙贵人 天官贵人 日马 明堂",
+    "page": 208
    }
   ],
   "戊寅": [
@@ -2087,7 +2259,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 208
    },
    {
     "hour": "癸丑",
@@ -2100,7 +2273,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 明堂 路空"
+    "printed": "天乙贵人 明堂 路空",
+    "page": 208
    },
    {
     "hour": "甲寅",
@@ -2113,7 +2287,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日建五不遇天刑"
+    "printed": "日建 五不遇 天刑",
+    "page": 208
    },
    {
     "hour": "乙卯",
@@ -2125,7 +2300,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天官贵人朱雀"
+    "printed": "天官贵人 朱雀",
+    "page": 208
    },
    {
     "hour": "丙辰",
@@ -2136,7 +2312,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神金匮"
+    "printed": "喜神 金匮",
+    "page": 208
    },
    {
     "hour": "丁巳",
@@ -2150,7 +2327,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日禄宝光日害日刑"
+    "printed": "日禄 宝光 日害 日刑",
+    "page": 208
    },
    {
     "hour": "戊午",
@@ -2160,7 +2338,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 208
    },
    {
     "hour": "己未",
@@ -2171,7 +2350,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人玉堂"
+    "printed": "天乙贵人 玉堂",
+    "page": 208
    },
    {
     "hour": "庚申",
@@ -2186,7 +2366,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "福星贵人日马日破天牢旬空"
+    "printed": "福星贵人 日马 日破 天牢 旬空",
+    "page": 208
    },
    {
     "hour": "辛酉",
@@ -2197,7 +2378,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玄武旬空"
+    "printed": "玄武 旬空",
+    "page": 208
    },
    {
     "hour": "壬戌",
@@ -2209,7 +2391,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "司命路空"
+    "printed": "司命 路空",
+    "page": 208
    },
    {
     "hour": "癸亥",
@@ -2222,7 +2405,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日合路空勾陈"
+    "printed": "日合 路空 勾陈",
+    "page": 208
    }
   ],
   "己卯": [
@@ -2237,7 +2421,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人司命日刑"
+    "printed": "天乙贵人 司命 日刑",
+    "page": 209
    },
    {
     "hour": "乙丑",
@@ -2248,7 +2433,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "五不遇勾陈"
+    "printed": "五不遇 勾陈",
+    "page": 209
    },
    {
     "hour": "丙寅",
@@ -2260,7 +2446,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神 天官贵人 青龙"
+    "printed": "喜神 天官贵人 青龙",
+    "page": 209
    },
    {
     "hour": "丁卯",
@@ -2271,7 +2458,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日建明堂"
+    "printed": "日建 明堂",
+    "page": 209
    },
    {
     "hour": "戊辰",
@@ -2282,7 +2470,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害天刑"
+    "printed": "日害 天刑",
+    "page": 209
    },
    {
     "hour": "己巳",
@@ -2294,7 +2483,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日马朱雀"
+    "printed": "日马 朱雀",
+    "page": 209
    },
    {
     "hour": "庚午",
@@ -2305,7 +2495,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄金匮"
+    "printed": "日禄 金匮",
+    "page": 209
    },
    {
     "hour": "辛未",
@@ -2320,8 +2511,10 @@
      "missing_vs_rule": [
       "宝光"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 209
    },
    {
     "hour": "壬申",
@@ -2335,7 +2528,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 路空 白虎 旬空"
+    "printed": "天乙贵人 路空 白虎 旬空",
+    "page": 209
    },
    {
     "hour": "癸酉",
@@ -2349,7 +2543,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玉堂路空日破旬空"
+    "printed": "玉堂 路空 日破 旬空",
+    "page": 209
    },
    {
     "hour": "甲戌",
@@ -2361,7 +2556,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合天牢"
+    "printed": "日合 天牢",
+    "page": 209
    },
    {
     "hour": "乙亥",
@@ -2372,7 +2568,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "五不遇玄武"
+    "printed": "五不遇 玄武",
+    "page": 209
    }
   ],
   "庚辰": [
@@ -2385,7 +2582,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "五不遇天牢"
+    "printed": "五不遇 天牢",
+    "page": 209
    },
    {
     "hour": "丁丑",
@@ -2397,7 +2595,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 209
    },
    {
     "hour": "戊寅",
@@ -2408,7 +2607,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日马司命'"
+    "printed": "日马 司命",
+    "page": 209
    },
    {
     "hour": "己卯",
@@ -2419,7 +2619,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日害勾陈"
+    "printed": "日害 勾陈",
+    "page": 209
    },
    {
     "hour": "庚辰",
@@ -2432,7 +2633,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建青龙日刑"
+    "printed": "日建 青龙 日刑",
+    "page": 209
    },
    {
     "hour": "辛巳",
@@ -2442,7 +2644,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 209
    },
    {
     "hour": "壬午",
@@ -2456,7 +2659,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 路空 天刑"
+    "printed": "天官贵人 福星贵人 路空 天刑",
+    "page": 209
    },
    {
     "hour": "癸未",
@@ -2469,7 +2673,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空朱雀"
+    "printed": "天乙贵人 路空 朱雀",
+    "page": 209
    },
    {
     "hour": "甲申",
@@ -2482,7 +2687,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄金匮旬空"
+    "printed": "日禄 金匮 旬空",
+    "page": 209
    },
    {
     "hour": "乙酉",
@@ -2495,7 +2701,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日合宝光旬空"
+    "printed": "日合 宝光 旬空",
+    "page": 209
    },
    {
     "hour": "丙戌",
@@ -2509,7 +2716,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神五不遇日破白虎"
+    "printed": "喜神 五不遇 日破 白虎",
+    "page": 209
    },
    {
     "hour": "丁亥",
@@ -2519,7 +2727,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 209
    }
   ],
   "辛巳": [
@@ -2531,7 +2740,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 209
    },
    {
     "hour": "己丑",
@@ -2541,7 +2751,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 209
    },
    {
     "hour": "庚寅",
@@ -2554,7 +2765,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害天牢"
+    "printed": "天乙贵人 日害 天牢",
+    "page": 209
    },
    {
     "hour": "辛卯",
@@ -2564,7 +2776,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 209
    },
    {
     "hour": "壬辰",
@@ -2576,7 +2789,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "司命路空"
+    "printed": "司命 路空",
+    "page": 209
    },
    {
     "hour": "癸巳",
@@ -2591,7 +2805,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 日建 路空 勾陈"
+    "printed": "天官贵人 福星贵人 日建 路空 勾陈",
+    "page": 209
    },
    {
     "hour": "甲午",
@@ -2602,7 +2817,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人青龙"
+    "printed": "天乙贵人 青龙",
+    "page": 209
    },
    {
     "hour": "乙未",
@@ -2612,7 +2828,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 209
    },
    {
     "hour": "丙申",
@@ -2626,13 +2843,15 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神日合日刑旬空",
+    "printed": "喜神 日合 日刑 旬空",
     "flag": {
      "missing_vs_rule": [
       "天刑"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 209
    },
    {
     "hour": "丁酉",
@@ -2646,7 +2865,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄五不遇朱雀旬空"
+    "printed": "日禄 五不遇 朱雀 旬空",
+    "page": 209
    },
    {
     "hour": "戊戌",
@@ -2656,7 +2876,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 209
    },
    {
     "hour": "己亥",
@@ -2669,7 +2890,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "日马宝光日破"
+    "printed": "日马 宝光 日破",
+    "page": 209
    }
   ],
   "壬午": [
@@ -2683,7 +2905,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "金匮日破"
+    "printed": "金匮 日破",
+    "page": 210
    },
    {
     "hour": "辛丑",
@@ -2696,7 +2919,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "天官贵人宝光日害"
+    "printed": "天官贵人 宝光 日害",
+    "page": 210
    },
    {
     "hour": "壬寅",
@@ -2707,7 +2931,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "路空白虎"
+    "printed": "路空 白虎",
+    "page": 210
    },
    {
     "hour": "癸卯",
@@ -2720,7 +2945,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人玉堂路空"
+    "printed": "天乙贵人 玉堂 路空",
+    "page": 210
    },
    {
     "hour": "甲辰",
@@ -2732,7 +2958,12 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "福星贵人开牢"
+    "printed": "福星贵人 开牢",
+    "page": 210,
+    "print_error": {
+     "印作": "开牢",
+     "当作": "天牢"
+    }
    },
    {
     "hour": "乙巳",
@@ -2744,7 +2975,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 210
    },
    {
     "hour": "丙午",
@@ -2758,7 +2990,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "喜神日建司命日刑"
+    "printed": "喜神 日建 司命 日刑",
+    "page": 210
    },
    {
     "hour": "丁未",
@@ -2771,7 +3004,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天官贵人日合勾陈"
+    "printed": "天官贵人 日合 勾陈",
+    "page": 210
    },
    {
     "hour": "戊申",
@@ -2785,7 +3019,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马青龙五不遇旬空"
+    "printed": "日马 青龙 五不遇 旬空",
+    "page": 210
    },
    {
     "hour": "己酉",
@@ -2797,7 +3032,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "明堂旬空"
+    "printed": "明堂 旬空",
+    "page": 210
    },
    {
     "hour": "庚戌",
@@ -2807,7 +3043,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天刑"
+    "printed": "天刑",
+    "page": 210
    },
    {
     "hour": "辛亥",
@@ -2819,7 +3056,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日禄朱雀"
+    "printed": "日禄 朱雀",
+    "page": 210
    }
   ],
   "癸未": [
@@ -2835,7 +3073,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日禄路空日害天刑"
+    "printed": "日禄 路空 日害 天刑",
+    "page": 210
    },
    {
     "hour": "癸丑",
@@ -2848,7 +3087,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "路空日破日刑朱雀"
+    "printed": "路空 日破 日刑 朱雀",
+    "page": 210
    },
    {
     "hour": "甲寅",
@@ -2858,7 +3098,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 210
    },
    {
     "hour": "乙卯",
@@ -2870,7 +3111,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 宝光"
+    "printed": "天乙贵人 福星贵人 宝光",
+    "page": 210
    },
    {
     "hour": "丙辰",
@@ -2883,7 +3125,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神天官贵人白虎"
+    "printed": "喜神 天官贵人 白虎",
+    "page": 210
    },
    {
     "hour": "丁巳",
@@ -2895,7 +3138,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人日马玉堂"
+    "printed": "天乙贵人 日马 玉堂",
+    "page": 210
    },
    {
     "hour": "戊午",
@@ -2907,7 +3151,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合天牢"
+    "printed": "日合 天牢",
+    "page": 210
    },
    {
     "hour": "己未",
@@ -2920,7 +3165,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日建五不遇玄武"
+    "printed": "日建 五不遇 玄武",
+    "page": 210
    },
    {
     "hour": "庚申",
@@ -2932,7 +3178,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命旬空"
+    "printed": "司命 旬空",
+    "page": 210
    },
    {
     "hour": "辛酉",
@@ -2943,7 +3190,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "勾陈旬空"
+    "printed": "勾陈 旬空",
+    "page": 210
    },
    {
     "hour": "壬戌",
@@ -2956,7 +3204,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人 青龙 路空"
+    "printed": "天官贵人 青龙 路空",
+    "page": 210
    },
    {
     "hour": "癸亥",
@@ -2968,7 +3217,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "明堂路空"
+    "printed": "明堂 路空",
+    "page": 210
    }
   ],
   "甲申": [
@@ -2980,7 +3230,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 210
    },
    {
     "hour": "乙丑",
@@ -2991,7 +3242,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人明堂"
+    "printed": "天乙贵人 明堂",
+    "page": 210
    },
    {
     "hour": "丙寅",
@@ -3008,7 +3260,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日禄 喜神 福星贵人 日马.日破 日刑 天刑"
+    "printed": "日禄 喜神 福星贵人 日马 日破 日刑 天刑",
+    "page": 210
    },
    {
     "hour": "丁卯",
@@ -3018,7 +3271,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 210
    },
    {
     "hour": "戊辰",
@@ -3028,7 +3282,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 210
    },
    {
     "hour": "己巳",
@@ -3039,7 +3294,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日合宝光"
+    "printed": "日合 宝光",
+    "page": 210
    },
    {
     "hour": "庚午",
@@ -3051,7 +3307,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "五不遇白虎旬空"
+    "printed": "五不遇 白虎 旬空",
+    "page": 210
    },
    {
     "hour": "辛未",
@@ -3064,7 +3321,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 玉堂 旬空"
+    "printed": "天乙贵人 玉堂 旬空",
+    "page": 210
    },
    {
     "hour": "壬申",
@@ -3077,7 +3335,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日建路空天牢"
+    "printed": "日建 路空 天牢",
+    "page": 210
    },
    {
     "hour": "癸酉",
@@ -3090,7 +3349,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天官贵人路空 玄武"
+    "printed": "天官贵人 路空 玄武",
+    "page": 210
    },
    {
     "hour": "甲戌",
@@ -3100,7 +3360,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 210
    },
    {
     "hour": "乙亥",
@@ -3111,7 +3372,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日害勾陈"
+    "printed": "日害 勾陈",
+    "page": 210
    }
   ],
   "乙酉": [
@@ -3124,7 +3386,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人司命"
+    "printed": "天乙贵人 司命",
+    "page": 211
    },
    {
     "hour": "丁丑",
@@ -3136,7 +3399,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "福星贵人勾陈"
+    "printed": "福星贵人 勾陈",
+    "page": 211
    },
    {
     "hour": "戊寅",
@@ -3146,7 +3410,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 211
    },
    {
     "hour": "己卯",
@@ -3159,7 +3424,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "日禄明堂日破"
+    "printed": "日禄 明堂 日破",
+    "page": 211
    },
    {
     "hour": "庚辰",
@@ -3171,7 +3437,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合天刑"
+    "printed": "日合 天刑",
+    "page": 211
    },
    {
     "hour": "辛巳",
@@ -3182,7 +3449,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "五不遇米雀"
+    "printed": "五不遇 朱雀",
+    "page": 211
    },
    {
     "hour": "壬午",
@@ -3195,7 +3463,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "金匮路空旬空"
+    "printed": "金匮 路空 旬空",
+    "page": 211
    },
    {
     "hour": "癸未",
@@ -3208,7 +3477,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "宝光路空旬空"
+    "printed": "宝光 路空 旬空",
+    "page": 211
    },
    {
     "hour": "甲申",
@@ -3221,7 +3491,12 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人大官贵人白虎"
+    "printed": "天乙贵人 大官贵人 白虎",
+    "page": 211,
+    "print_error": {
+     "印作": "大官贵人",
+     "当作": "天官贵人"
+    }
    },
    {
     "hour": "乙酉",
@@ -3234,7 +3509,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建玉堂日刑"
+    "printed": "日建 玉堂 日刑",
+    "page": 211
    },
    {
     "hour": "丙戌",
@@ -3247,7 +3523,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神日害天牢"
+    "printed": "喜神 日害 天牢",
+    "page": 211
    },
    {
     "hour": "丁亥",
@@ -3260,7 +3537,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "福星贵人日马玄武"
+    "printed": "福星贵人 日马 玄武",
+    "page": 211
    }
   ],
   "丙戌": [
@@ -3275,7 +3553,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 天牢"
+    "printed": "天官贵人 福星贵人 天牢",
+    "page": 211
    },
    {
     "hour": "己丑",
@@ -3285,7 +3564,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 211
    },
    {
     "hour": "庚寅",
@@ -3295,7 +3575,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 211
    },
    {
     "hour": "辛卯",
@@ -3307,7 +3588,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日合勾陈"
+    "printed": "日合 勾陈",
+    "page": 211
    },
    {
     "hour": "壬辰",
@@ -3321,7 +3603,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "青龙五不遇路空日破"
+    "printed": "青龙 五不遇 路空 日破",
+    "page": 211
    },
    {
     "hour": "癸巳",
@@ -3334,7 +3617,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日禄明堂路空"
+    "printed": "日禄 明堂 路空",
+    "page": 211
    },
    {
     "hour": "甲午",
@@ -3345,7 +3629,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天刑旬空"
+    "printed": "天刑 旬空",
+    "page": 211
    },
    {
     "hour": "乙未",
@@ -3357,7 +3642,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日刑朱雀旬空"
+    "printed": "日刑 朱雀 旬空",
+    "page": 211
    },
    {
     "hour": "丙申",
@@ -3369,7 +3655,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神日马金匮"
+    "printed": "喜神 日马 金匮",
+    "page": 211
    },
    {
     "hour": "丁酉",
@@ -3382,7 +3669,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "天乙贵人宝光日害"
+    "printed": "天乙贵人 宝光 日害",
+    "page": 211
    },
    {
     "hour": "戊戌",
@@ -3395,7 +3683,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "福星贵人日建白虎"
+    "printed": "福星贵人 日建 白虎",
+    "page": 211
    },
    {
     "hour": "己亥",
@@ -3406,7 +3695,12 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人天堂"
+    "printed": "天乙贵人 天堂",
+    "page": 211,
+    "print_error": {
+     "印作": "天堂",
+     "当作": "玉堂"
+    }
    }
   ],
   "丁亥": [
@@ -3418,7 +3712,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 211
    },
    {
     "hour": "辛丑",
@@ -3428,7 +3723,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "E堂"
+    "printed": "玉堂",
+    "page": 211
    },
    {
     "hour": "壬寅",
@@ -3441,7 +3737,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合路空天牢"
+    "printed": "日合 路空 天牢",
+    "page": 211
    },
    {
     "hour": "癸卯",
@@ -3453,7 +3750,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "五不遇路空玄武"
+    "printed": "五不遇 路空 玄武",
+    "page": 211
    },
    {
     "hour": "甲辰",
@@ -3463,7 +3761,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 211
    },
    {
     "hour": "乙巳",
@@ -3476,7 +3775,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日马日破勾陈"
+    "printed": "日马 日破 勾陈",
+    "page": 211
    },
    {
     "hour": "丙午",
@@ -3490,7 +3790,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄喜神青龙旬空"
+    "printed": "日禄 喜神 青龙 旬空",
+    "page": 211
    },
    {
     "hour": "丁未",
@@ -3502,7 +3803,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "明堂旬空"
+    "printed": "明堂 旬空",
+    "page": 211
    },
    {
     "hour": "戊申",
@@ -3513,7 +3815,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害天刑"
+    "printed": "日害 天刑",
+    "page": 211
    },
    {
     "hour": "己酉",
@@ -3526,7 +3829,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 朱雀"
+    "printed": "天乙贵人 福星贵人 朱雀",
+    "page": 211
    },
    {
     "hour": "庚戌",
@@ -3536,7 +3840,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 211
    },
    {
     "hour": "辛亥",
@@ -3551,7 +3856,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人天官贵人日建宝光日刑"
+    "printed": "天乙贵人 天官贵人 日建 宝光 日刑",
+    "page": 211
    }
   ],
   "戊子": [
@@ -3566,7 +3872,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日建金匮路空"
+    "printed": "日建 金匮 路空",
+    "page": 212
    },
    {
     "hour": "癸丑",
@@ -3580,7 +3887,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合宝光路空"
+    "printed": "天乙贵人 日合 宝光 路空",
+    "page": 212
    },
    {
     "hour": "甲寅",
@@ -3593,7 +3901,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日马五不遇白虎"
+    "printed": "日马 五不遇 白虎",
+    "page": 212
    },
    {
     "hour": "乙卯",
@@ -3606,7 +3915,12 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "天官贵人玉常日刑"
+    "printed": "天官贵人 玉常 日刑",
+    "page": 212,
+    "print_error": {
+     "印作": "玉常",
+     "当作": "玉堂"
+    }
    },
    {
     "hour": "丙辰",
@@ -3618,7 +3932,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神天牢"
+    "printed": "喜神 天牢",
+    "page": 212
    },
    {
     "hour": "丁巳",
@@ -3630,7 +3945,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日禄玄武"
+    "printed": "日禄 玄武",
+    "page": 212
    },
    {
     "hour": "戊午",
@@ -3643,7 +3959,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命日破旬空"
+    "printed": "司命 日破 旬空",
+    "page": 212
    },
    {
     "hour": "己未",
@@ -3657,15 +3974,17 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 日破勾陈 旬空",
+    "printed": "天乙贵人 日破 勾陈 旬空",
     "flag": {
      "missing_vs_rule": [
       "日害"
      ],
      "extra_vs_rule": [
       "日破"
-     ]
-    }
+     ],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 212
    },
    {
     "hour": "庚申",
@@ -3676,7 +3995,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人青龙"
+    "printed": "福星贵人 青龙",
+    "page": 212
    },
    {
     "hour": "辛酉",
@@ -3686,7 +4006,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 212
    },
    {
     "hour": "壬戌",
@@ -3697,7 +4018,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "路空天刑"
+    "printed": "路空 天刑",
+    "page": 212
    },
    {
     "hour": "癸亥",
@@ -3708,7 +4030,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "路空朱雀"
+    "printed": "路空 朱雀",
+    "page": 212
    }
   ],
   "己丑": [
@@ -3723,7 +4046,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合天刑"
+    "printed": "天乙贵人 日合 天刑",
+    "page": 212
    },
    {
     "hour": "乙丑",
@@ -3736,7 +4060,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日建五不遇朱雀"
+    "printed": "日建 五不遇 朱雀",
+    "page": 212
    },
    {
     "hour": "丙寅",
@@ -3748,7 +4073,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神 天官贵人 金匮"
+    "printed": "喜神 天官贵人 金匮",
+    "page": 212
    },
    {
     "hour": "丁卯",
@@ -3758,7 +4084,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 212
    },
    {
     "hour": "戊辰",
@@ -3768,7 +4095,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 212
    },
    {
     "hour": "己巳",
@@ -3778,7 +4106,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 212
    },
    {
     "hour": "庚午",
@@ -3792,7 +4121,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄日害天牢旬空"
+    "printed": "日禄 日害 天牢 旬空",
+    "page": 212
    },
    {
     "hour": "辛未",
@@ -3806,7 +4136,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "福星贵人 日破 玄武 旬空"
+    "printed": "福星贵人 日破 玄武 旬空",
+    "page": 212
    },
    {
     "hour": "壬申",
@@ -3819,7 +4150,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人司命路空"
+    "printed": "天乙贵人 司命 路空",
+    "page": 212
    },
    {
     "hour": "癸酉",
@@ -3830,7 +4162,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "路空勾陈"
+    "printed": "路空 勾陈",
+    "page": 212
    },
    {
     "hour": "甲戌",
@@ -3842,7 +4175,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "青龙日刑"
+    "printed": "青龙 日刑",
+    "page": 212
    },
    {
     "hour": "乙亥",
@@ -3855,7 +4189,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "日马明堂五不遇"
+    "printed": "日马 明堂 五不遇",
+    "page": 212
    }
   ],
   "庚寅": [
@@ -3869,7 +4204,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "青龙、五不遇"
+    "printed": "青龙、五不遇",
+    "page": 212
    },
    {
     "hour": "丁丑",
@@ -3880,7 +4216,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人明堂"
+    "printed": "天乙贵人 明堂",
+    "page": 212
    },
    {
     "hour": "戊寅",
@@ -3892,7 +4229,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日建天刑"
+    "printed": "日建 天刑",
+    "page": 212
    },
    {
     "hour": "己卯",
@@ -3902,7 +4240,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 212
    },
    {
     "hour": "庚辰",
@@ -3912,7 +4251,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 212
    },
    {
     "hour": "辛巳",
@@ -3925,7 +4265,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "宝光日害日刑"
+    "printed": "宝光 日害 日刑",
+    "page": 212
    },
    {
     "hour": "壬午",
@@ -3940,7 +4281,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 路空 白虎 旬空"
+    "printed": "天官贵人 福星贵人 路空 白虎 旬空",
+    "page": 212
    },
    {
     "hour": "癸未",
@@ -3954,7 +4296,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人玉堂路空旬空"
+    "printed": "天乙贵人 玉堂 路空 旬空",
+    "page": 212
    },
    {
     "hour": "甲申",
@@ -3968,7 +4311,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日禄日马日破天牢"
+    "printed": "日禄 日马 日破 天牢",
+    "page": 212
    },
    {
     "hour": "乙酉",
@@ -3978,7 +4322,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 212
    },
    {
     "hour": "丙戌",
@@ -3991,7 +4336,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "喜神司命五不遇"
+    "printed": "喜神 司命 五不遇",
+    "page": 212
    },
    {
     "hour": "丁亥",
@@ -4003,7 +4349,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日合勾陈"
+    "printed": "日合 勾陈",
+    "page": 212
    }
   ],
   "辛卯": [
@@ -4017,7 +4364,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": ".司命日刑"
+    "printed": "司命 日刑",
+    "page": 213
    },
    {
     "hour": "己丑",
@@ -4027,7 +4375,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "勾陈"
+    "printed": "勾陈",
+    "page": 213
    },
    {
     "hour": "庚寅",
@@ -4038,7 +4387,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人青龙"
+    "printed": "天乙贵人 青龙",
+    "page": 213
    },
    {
     "hour": "辛卯",
@@ -4049,7 +4399,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日建明堂"
+    "printed": "日建 明堂",
+    "page": 213
    },
    {
     "hour": "壬辰",
@@ -4061,7 +4412,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "路空日害天刑"
+    "printed": "路空 日害 天刑",
+    "page": 213
    },
    {
     "hour": "癸巳",
@@ -4076,7 +4428,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人日马 路空 朱雀"
+    "printed": "天官贵人 福星贵人 日马 路空 朱雀",
+    "page": 213
    },
    {
     "hour": "甲午",
@@ -4089,7 +4442,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 金匮 旬空"
+    "printed": "天乙贵人 金匮 旬空",
+    "page": 213
    },
    {
     "hour": "乙未",
@@ -4101,7 +4455,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "宝光旬空"
+    "printed": "宝光 旬空",
+    "page": 213
    },
    {
     "hour": "丙申",
@@ -4113,7 +4468,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神白虎"
+    "printed": "喜神 白虎",
+    "page": 213
    },
    {
     "hour": "丁酉",
@@ -4127,7 +4483,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "日禄玉堂五不遇日破"
+    "printed": "日禄 玉堂 五不遇 日破",
+    "page": 213
    },
    {
     "hour": "戊戌",
@@ -4139,7 +4496,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合天牢"
+    "printed": "日合 天牢",
+    "page": 213
    },
    {
     "hour": "己亥",
@@ -4149,7 +4507,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 213
    }
   ],
   "壬辰": [
@@ -4161,7 +4520,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天牢"
+    "printed": "天牢",
+    "page": 213
    },
    {
     "hour": "辛丑",
@@ -4173,7 +4533,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天官贵人玄武"
+    "printed": "天官贵人 玄武",
+    "page": 213
    },
    {
     "hour": "壬寅",
@@ -4186,7 +4547,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日马司命路空"
+    "printed": "日马 司命 路空",
+    "page": 213
    },
    {
     "hour": "癸卯",
@@ -4200,7 +4562,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人 路空 日害 勾陈"
+    "printed": "天乙贵人 路空 日害 勾陈",
+    "page": 213
    },
    {
     "hour": "甲辰",
@@ -4214,7 +4577,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "福星贵人 日建青龙 日刑"
+    "printed": "福星贵人 日建 青龙 日刑",
+    "page": 213
    },
    {
     "hour": "乙巳",
@@ -4225,7 +4589,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人明堂"
+    "printed": "天乙贵人 明堂",
+    "page": 213
    },
    {
     "hour": "丙午",
@@ -4237,13 +4602,15 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "喜神天刑",
+    "printed": "喜神 天刑",
     "flag": {
      "missing_vs_rule": [
       "旬空"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 213
    },
    {
     "hour": "丁未",
@@ -4256,7 +4623,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人 朱雀 旬空"
+    "printed": "天官贵人 朱雀 旬空",
+    "page": 213
    },
    {
     "hour": "戊申",
@@ -4268,7 +4636,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "金匮五不遇"
+    "printed": "金匮 五不遇",
+    "page": 213
    },
    {
     "hour": "己酉",
@@ -4279,7 +4648,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日合宝光"
+    "printed": "日合 宝光",
+    "page": 213
    },
    {
     "hour": "庚戌",
@@ -4290,7 +4660,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日破白虎"
+    "printed": "日破 白虎",
+    "page": 213
    },
    {
     "hour": "辛亥",
@@ -4301,7 +4672,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄玉堂"
+    "printed": "日禄 玉堂",
+    "page": 213
    }
   ],
   "癸巳": [
@@ -4316,7 +4688,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日禄路空白虎"
+    "printed": "日禄 路空 白虎",
+    "page": 213
    },
    {
     "hour": "癸丑",
@@ -4328,7 +4701,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "玉堂路空"
+    "printed": "玉堂 路空",
+    "page": 213
    },
    {
     "hour": "甲寅",
@@ -4339,7 +4713,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日害天牢"
+    "printed": "日害 天牢",
+    "page": 213
    },
    {
     "hour": "乙卯",
@@ -4352,7 +4727,12 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人福星贵从玄武"
+    "printed": "天乙贵人 福星贵从 玄武",
+    "page": 213,
+    "print_error": {
+     "印作": "福星贵从",
+     "当作": "福星贵人"
+    }
    },
    {
     "hour": "丙辰",
@@ -4364,7 +4744,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神 天官贵人 司命"
+    "printed": "喜神 天官贵人 司命",
+    "page": 213
    },
    {
     "hour": "丁巳",
@@ -4377,7 +4758,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日建勾陈"
+    "printed": "天乙贵人 日建 勾陈",
+    "page": 213
    },
    {
     "hour": "戊午",
@@ -4389,7 +4771,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "青龙旬空"
+    "printed": "青龙 旬空",
+    "page": 213
    },
    {
     "hour": "己未",
@@ -4402,7 +4785,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "明堂五不遇旬空"
+    "printed": "明堂 五不遇 旬空",
+    "page": 213
    },
    {
     "hour": "庚申",
@@ -4415,7 +4799,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合日刑天刑"
+    "printed": "日合 日刑 天刑",
+    "page": 213
    },
    {
     "hour": "辛酉",
@@ -4425,7 +4810,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 213
    },
    {
     "hour": "壬戌",
@@ -4438,7 +4824,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人 金匮 路空"
+    "printed": "天官贵人 金匮 路空",
+    "page": 213
    },
    {
     "hour": "癸亥",
@@ -4452,7 +4839,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "日马宝光路空日破"
+    "printed": "日马 宝光 路空 日破",
+    "page": 213
    }
   ],
   "甲午": [
@@ -4466,7 +4854,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "金匮日破"
+    "printed": "金匮 日破",
+    "page": 214
    },
    {
     "hour": "乙丑",
@@ -4478,13 +4867,15 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害",
+    "printed": "天乙贵人 日害",
     "flag": {
      "missing_vs_rule": [
       "宝光"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 214
    },
    {
     "hour": "丙寅",
@@ -4498,7 +4889,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日禄喜神 福星贵人 白虎"
+    "printed": "日禄 喜神 福星贵人 白虎",
+    "page": 214
    },
    {
     "hour": "丁卯",
@@ -4508,7 +4900,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 214
    },
    {
     "hour": "戊辰",
@@ -4519,7 +4912,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天牢旬空"
+    "printed": "天牢 旬空",
+    "page": 214
    },
    {
     "hour": "己巳",
@@ -4530,7 +4924,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玄武旬空"
+    "printed": "玄武 旬空",
+    "page": 214
    },
    {
     "hour": "庚午",
@@ -4544,7 +4939,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建司命五不遇日刑"
+    "printed": "日建 司命 五不遇 日刑",
+    "page": 214
    },
    {
     "hour": "辛未",
@@ -4557,7 +4953,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合勾陈"
+    "printed": "天乙贵人 日合 勾陈",
+    "page": 214
    },
    {
     "hour": "壬申",
@@ -4570,7 +4967,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日马青龙路空"
+    "printed": "日马 青龙 路空",
+    "page": 214
    },
    {
     "hour": "癸酉",
@@ -4583,7 +4981,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人明堂路空"
+    "printed": "天官贵人 明堂 路空",
+    "page": 214
    },
    {
     "hour": "甲戌",
@@ -4593,7 +4992,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天刑"
+    "printed": "天刑",
+    "page": 214
    },
    {
     "hour": "乙亥",
@@ -4603,7 +5003,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 214
    }
   ],
   "乙未": [
@@ -4618,7 +5019,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害天刑"
+    "printed": "天乙贵人 日害 天刑",
+    "page": 214
    },
    {
     "hour": "丁丑",
@@ -4632,7 +5034,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "福星贵人日破日刑朱雀"
+    "printed": "福星贵人 日破 日刑 朱雀",
+    "page": 214
    },
    {
     "hour": "戊寅",
@@ -4642,7 +5045,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 214
    },
    {
     "hour": "己卯",
@@ -4653,7 +5057,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄宝光"
+    "printed": "日禄 宝光",
+    "page": 214
    },
    {
     "hour": "庚辰",
@@ -4664,7 +5069,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "白虎旬空"
+    "printed": "白虎 旬空",
+    "page": 214
    },
    {
     "hour": "辛巳",
@@ -4678,7 +5084,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马玉堂 五不遇 旬空，"
+    "printed": "日马 玉堂 五不遇 旬空",
+    "page": 214
    },
    {
     "hour": "壬午",
@@ -4691,7 +5098,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合路空天牢"
+    "printed": "日合 路空 天牢",
+    "page": 214
    },
    {
     "hour": "癸未",
@@ -4704,7 +5112,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日建路空玄武"
+    "printed": "日建 路空 玄武",
+    "page": 214
    },
    {
     "hour": "甲申",
@@ -4716,7 +5125,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人 天官贵人 司命"
+    "printed": "天乙贵人 天官贵人 司命",
+    "page": 214
    },
    {
     "hour": "乙酉",
@@ -4726,7 +5136,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "勾陈"
+    "printed": "勾陈",
+    "page": 214
    },
    {
     "hour": "丙戌",
@@ -4737,7 +5148,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神青龙"
+    "printed": "喜神 青龙",
+    "page": 214
    },
    {
     "hour": "丁亥",
@@ -4748,7 +5160,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人明堂"
+    "printed": "福星贵人 明堂",
+    "page": 214
    }
   ],
   "丙申": [
@@ -4762,7 +5175,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 青龙"
+    "printed": "天官贵人 福星贵人 青龙",
+    "page": 214
    },
    {
     "hour": "己丑",
@@ -4772,7 +5186,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 214
    },
    {
     "hour": "庚寅",
@@ -4786,7 +5201,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日马日破日刑天刑"
+    "printed": "日马 日破 日刑 天刑",
+    "page": 214
    },
    {
     "hour": "辛卯",
@@ -4796,7 +5212,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 214
    },
    {
     "hour": "壬辰",
@@ -4810,7 +5227,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "金匮五不遇路空旬空"
+    "printed": "金匮 五不遇 路空 旬空",
+    "page": 214
    },
    {
     "hour": "癸巳",
@@ -4825,7 +5243,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄日合宝光路空旬空"
+    "printed": "日禄 日合 宝光 路空 旬空",
+    "page": 214
    },
    {
     "hour": "甲午",
@@ -4835,7 +5254,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 214
    },
    {
     "hour": "乙未",
@@ -4845,7 +5265,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 214
    },
    {
     "hour": "丙申",
@@ -4858,7 +5279,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神日建天牢"
+    "printed": "喜神 日建 天牢",
+    "page": 214
    },
    {
     "hour": "丁酉",
@@ -4870,7 +5292,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 214
    },
    {
     "hour": "戊戌",
@@ -4881,7 +5304,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人司命"
+    "printed": "福星贵人 司命",
+    "page": 214
    },
    {
     "hour": "己亥",
@@ -4894,7 +5318,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害勾陈"
+    "printed": "天乙贵人 日害 勾陈",
+    "page": 214
    }
   ],
   "丁酉": [
@@ -4906,7 +5331,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 215
    },
    {
     "hour": "辛丑",
@@ -4916,7 +5342,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "勾陈"
+    "printed": "勾陈",
+    "page": 215
    },
    {
     "hour": "壬寅",
@@ -4928,7 +5355,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 215
    },
    {
     "hour": "癸卯",
@@ -4942,7 +5370,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "明堂五不遇路空日破"
+    "printed": "明堂 五不遇 路空 日破",
+    "page": 215
    },
    {
     "hour": "甲辰",
@@ -4955,7 +5384,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日合天刑旬空"
+    "printed": "日合 天刑 旬空",
+    "page": 215
    },
    {
     "hour": "乙巳",
@@ -4966,7 +5396,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "朱雀旬空."
+    "printed": "朱雀 旬空",
+    "page": 215
    },
    {
     "hour": "丙午",
@@ -4978,7 +5409,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄喜神金匮"
+    "printed": "日禄 喜神 金匮",
+    "page": 215
    },
    {
     "hour": "丁未",
@@ -4988,7 +5420,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 215
    },
    {
     "hour": "戊申",
@@ -4998,7 +5431,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 215
    },
    {
     "hour": "己酉",
@@ -5013,7 +5447,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人福星贵人日建玉堂日刑"
+    "printed": "天乙贵人 福星贵人 日建 玉堂 日刑",
+    "page": 215
    },
    {
     "hour": "庚戌",
@@ -5024,7 +5459,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日害天牢"
+    "printed": "日害 天牢",
+    "page": 215
    },
    {
     "hour": "辛亥",
@@ -5038,7 +5474,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人 天官贵人日马玄武"
+    "printed": "天乙贵人 天官贵人 日马 玄武",
+    "page": 215
    }
   ],
   "戊戌": [
@@ -5051,7 +5488,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "路空天牢"
+    "printed": "路空 天牢",
+    "page": 215
    },
    {
     "hour": "癸丑",
@@ -5064,7 +5502,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空玄武"
+    "printed": "天乙贵人 路空 玄武",
+    "page": 215
    },
    {
     "hour": "甲寅",
@@ -5076,7 +5515,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "司命五不遇'"
+    "printed": "司命 五不遇",
+    "page": 215
    },
    {
     "hour": "乙卯",
@@ -5089,7 +5529,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天官贵人日合勾陈"
+    "printed": "天官贵人 日合 勾陈",
+    "page": 215
    },
    {
     "hour": "丙辰",
@@ -5103,7 +5544,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神青龙日破旬空"
+    "printed": "喜神 青龙 日破 旬空",
+    "page": 215
    },
    {
     "hour": "丁巳",
@@ -5116,7 +5558,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄明堂旬空"
+    "printed": "日禄 明堂 旬空",
+    "page": 215
    },
    {
     "hour": "戊午",
@@ -5126,7 +5569,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天刑"
+    "printed": "天刑",
+    "page": 215
    },
    {
     "hour": "己未",
@@ -5139,7 +5583,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人日刑朱雀"
+    "printed": "天乙贵人 日刑 朱雀",
+    "page": 215
    },
    {
     "hour": "庚申",
@@ -5151,7 +5596,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人日马金匮"
+    "printed": "福星贵人 日马 金匮",
+    "page": 215
    },
    {
     "hour": "辛酉",
@@ -5163,7 +5609,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "宝光日害"
+    "printed": "宝光 日害",
+    "page": 215
    },
    {
     "hour": "壬戌",
@@ -5176,7 +5623,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日建路空白虎"
+    "printed": "日建 路空 白虎",
+    "page": 215
    },
    {
     "hour": "癸亥",
@@ -5188,7 +5636,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "玉堂路空"
+    "printed": "玉堂 路空",
+    "page": 215
    }
   ],
   "己亥": [
@@ -5202,7 +5651,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人白虎"
+    "printed": "天乙贵人 白虎",
+    "page": 215
    },
    {
     "hour": "乙丑",
@@ -5214,7 +5664,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "玉堂五不遇"
+    "printed": "玉堂 五不遇",
+    "page": 215
    },
    {
     "hour": "丙寅",
@@ -5228,7 +5679,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神 天官贵人 日合天牢"
+    "printed": "喜神 天官贵人 日合 天牢",
+    "page": 215
    },
    {
     "hour": "丁卯",
@@ -5238,7 +5690,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 215
    },
    {
     "hour": "戊辰",
@@ -5250,7 +5703,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命旬空"
+    "printed": "司命 旬空",
+    "page": 215
    },
    {
     "hour": "己巳",
@@ -5264,7 +5718,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马日破勾陈旬空"
+    "printed": "日马 日破 勾陈 旬空",
+    "page": 215
    },
    {
     "hour": "庚午",
@@ -5275,7 +5730,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄青龙"
+    "printed": "日禄 青龙",
+    "page": 215
    },
    {
     "hour": "辛未",
@@ -5286,7 +5742,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人明堂"
+    "printed": "福星贵人 明堂",
+    "page": 215
    },
    {
     "hour": "壬申",
@@ -5300,7 +5757,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空日害夭刑"
+    "printed": "天乙贵人 路空 日害 天刑",
+    "page": 215
    },
    {
     "hour": "癸酉",
@@ -5311,7 +5769,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "路空朱雀"
+    "printed": "路空 朱雀",
+    "page": 215
    },
    {
     "hour": "甲戌",
@@ -5321,7 +5780,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 215
    },
    {
     "hour": "乙亥",
@@ -5335,7 +5795,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建宝光五不遇日刑"
+    "printed": "日建 宝光 五不遇 日刑",
+    "page": 215
    }
   ],
   "庚子": [
@@ -5350,7 +5811,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "日建金匮五不遇"
+    "printed": "日建 金匮 五不遇",
+    "page": 216
    },
    {
     "hour": "丁丑",
@@ -5362,7 +5824,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人日合宝光"
+    "printed": "天乙贵人 日合 宝光",
+    "page": 216
    },
    {
     "hour": "戊寅",
@@ -5374,7 +5837,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日马白虎"
+    "printed": "日马 白虎",
+    "page": 216
    },
    {
     "hour": "己卯",
@@ -5386,7 +5850,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "玉堂日刑"
+    "printed": "玉堂 日刑",
+    "page": 216
    },
    {
     "hour": "庚辰",
@@ -5397,7 +5862,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天牢旬空"
+    "printed": "天牢 旬空",
+    "page": 216
    },
    {
     "hour": "辛巳",
@@ -5408,7 +5874,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玄武旬空"
+    "printed": "玄武 旬空",
+    "page": 216
    },
    {
     "hour": "壬午",
@@ -5423,7 +5890,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 司命路空 日破"
+    "printed": "天官贵人 福星贵人 司命 路空 日破",
+    "page": 216
    },
    {
     "hour": "癸未",
@@ -5437,7 +5905,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空日害勾陈"
+    "printed": "天乙贵人 路空 日害 勾陈",
+    "page": 216
    },
    {
     "hour": "甲申",
@@ -5448,7 +5917,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄青龙"
+    "printed": "日禄 青龙",
+    "page": 216
    },
    {
     "hour": "乙酉",
@@ -5458,7 +5928,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 216
    },
    {
     "hour": "丙戌",
@@ -5471,7 +5942,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "喜神五不遇天刑"
+    "printed": "喜神 五不遇 天刑",
+    "page": 216
    },
    {
     "hour": "丁亥",
@@ -5481,7 +5953,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 216
    }
   ],
   "辛丑": [
@@ -5495,7 +5968,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合天刑"
+    "printed": "日合 天刑",
+    "page": 216
    },
    {
     "hour": "己丑",
@@ -5507,7 +5981,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日建朱雀"
+    "printed": "日建 朱雀",
+    "page": 216
    },
    {
     "hour": "庚寅",
@@ -5518,7 +5993,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人金匮"
+    "printed": "天乙贵人 金匮",
+    "page": 216
    },
    {
     "hour": "辛卯",
@@ -5528,7 +6004,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 216
    },
    {
     "hour": "壬辰",
@@ -5540,7 +6017,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "路空白虎旬空"
+    "printed": "路空 白虎 旬空",
+    "page": 216
    },
    {
     "hour": "癸巳",
@@ -5555,7 +6033,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 玉堂 路空 旬空"
+    "printed": "天官贵人 福星贵人 玉堂 路空 旬空",
+    "page": 216
    },
    {
     "hour": "甲午",
@@ -5568,7 +6047,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害夭牢"
+    "printed": "天乙贵人 日害 天牢",
+    "page": 216
    },
    {
     "hour": "乙未",
@@ -5579,7 +6059,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日破玄武"
+    "printed": "日破 玄武",
+    "page": 216
    },
    {
     "hour": "丙申",
@@ -5590,7 +6071,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神司命"
+    "printed": "喜神 司命",
+    "page": 216
    },
    {
     "hour": "丁酉",
@@ -5603,7 +6085,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日禄五不遇勾陈"
+    "printed": "日禄 五不遇 勾陈",
+    "page": 216
    },
    {
     "hour": "戊戌",
@@ -5615,7 +6098,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "青龙日刑"
+    "printed": "青龙 日刑",
+    "page": 216
    },
    {
     "hour": "己亥",
@@ -5626,7 +6110,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日马明堂"
+    "printed": "日马 明堂",
+    "page": 216
    }
   ],
   "壬寅": [
@@ -5638,7 +6123,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 216
    },
    {
     "hour": "辛丑",
@@ -5649,7 +6135,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人明堂"
+    "printed": "天官贵人 明堂",
+    "page": 216
    },
    {
     "hour": "壬寅",
@@ -5662,7 +6149,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日建路空天刑"
+    "printed": "日建 路空 天刑",
+    "page": 216
    },
    {
     "hour": "癸卯",
@@ -5675,7 +6163,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天艺贵人路空朱雀"
+    "printed": "天乙贵人 路空 朱雀",
+    "page": 216
    },
    {
     "hour": "甲辰",
@@ -5688,7 +6177,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "福星贵人金匮旬空■"
+    "printed": "福星贵人 金匮 旬空",
+    "page": 216
    },
    {
     "hour": "乙巳",
@@ -5703,7 +6193,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人宝光日害日刑旬空"
+    "printed": "天乙贵人 宝光 日害 日刑 旬空",
+    "page": 216
    },
    {
     "hour": "丙午",
@@ -5715,7 +6206,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神白虎"
+    "printed": "喜神 白虎",
+    "page": 216
    },
    {
     "hour": "丁未",
@@ -5726,7 +6218,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人玉堂"
+    "printed": "天官贵人 玉堂",
+    "page": 216
    },
    {
     "hour": "戊申",
@@ -5740,7 +6233,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日马五不遇日破天牢"
+    "printed": "日马 五不遇 日破 天牢",
+    "page": 216
    },
    {
     "hour": "己酉",
@@ -5750,7 +6244,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 216
    },
    {
     "hour": "庚戌",
@@ -5760,7 +6255,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 216
    },
    {
     "hour": "辛亥",
@@ -5773,7 +6269,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日禄日合勾陈"
+    "printed": "日禄 日合 勾陈",
+    "page": 216
    }
   ],
   "癸卯": [
@@ -5789,7 +6286,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日禄司命路空日刑"
+    "printed": "日禄 司命 路空 日刑",
+    "page": 217
    },
    {
     "hour": "癸丑",
@@ -5800,7 +6298,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "路空勾陈"
+    "printed": "路空 勾陈",
+    "page": 217
    },
    {
     "hour": "甲寅",
@@ -5810,7 +6309,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 217
    },
    {
     "hour": "乙卯",
@@ -5823,7 +6323,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 日建 明堂"
+    "printed": "天乙贵人 福星贵人 日建 明堂",
+    "page": 217
    },
    {
     "hour": "丙辰",
@@ -5838,7 +6339,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神 天官贵人 日害天刑 旬空"
+    "printed": "喜神 天官贵人 日害 天刑 旬空",
+    "page": 217
    },
    {
     "hour": "丁巳",
@@ -5852,7 +6354,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人日马朱雀旬空"
+    "printed": "天乙贵人 日马 朱雀 旬空",
+    "page": 217
    },
    {
     "hour": "戊午",
@@ -5862,7 +6365,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 217
    },
    {
     "hour": "己未",
@@ -5874,7 +6378,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "宝光五不遇"
+    "printed": "宝光 五不遇",
+    "page": 217
    },
    {
     "hour": "庚申",
@@ -5884,7 +6389,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 217
    },
    {
     "hour": "辛酉",
@@ -5896,7 +6402,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "玉堂日破"
+    "printed": "玉堂 日破",
+    "page": 217
    },
    {
     "hour": "壬戌",
@@ -5910,7 +6417,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天官贵人日合路空天牢"
+    "printed": "天官贵人 日合 路空 天牢",
+    "page": 217
    },
    {
     "hour": "癸亥",
@@ -5921,7 +6429,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "路空玄武"
+    "printed": "路空 玄武",
+    "page": 217
    }
   ],
   "甲辰": [
@@ -5933,7 +6442,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "天牢"
+    "printed": "天牢",
+    "page": 217
    },
    {
     "hour": "乙丑",
@@ -5945,7 +6455,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 217
    },
    {
     "hour": "丙寅",
@@ -5961,7 +6472,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄 喜神 福星贵人 日马 司命 旬空"
+    "printed": "日禄 喜神 福星贵人 日马 司命 旬空",
+    "page": 217
    },
    {
     "hour": "丁卯",
@@ -5973,7 +6485,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日害勾陈旬空"
+    "printed": "日害 勾陈 旬空",
+    "page": 217
    },
    {
     "hour": "戊辰",
@@ -5986,7 +6499,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建青龙日刑"
+    "printed": "日建 青龙 日刑",
+    "page": 217
    },
    {
     "hour": "己巳",
@@ -5996,7 +6510,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 217
    },
    {
     "hour": "庚午",
@@ -6007,7 +6522,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "五不遇天刑"
+    "printed": "五不遇 天刑",
+    "page": 217
    },
    {
     "hour": "辛未",
@@ -6019,7 +6535,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人朱雀"
+    "printed": "天乙贵人 朱雀",
+    "page": 217
    },
    {
     "hour": "壬申",
@@ -6031,7 +6548,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "金匮路空"
+    "printed": "金匮 路空",
+    "page": 217
    },
    {
     "hour": "癸酉",
@@ -6045,7 +6563,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人 日合 宝光 路空"
+    "printed": "天官贵人 日合 宝光 路空",
+    "page": 217
    },
    {
     "hour": "甲戌",
@@ -6056,7 +6575,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日破白虎"
+    "printed": "日破 白虎",
+    "page": 217
    },
    {
     "hour": "乙亥",
@@ -6066,7 +6586,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 217
    }
   ],
   "乙巳": [
@@ -6080,7 +6601,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人白虎"
+    "printed": "天乙贵人 白虎",
+    "page": 217
    },
    {
     "hour": "丁丑",
@@ -6091,7 +6613,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人玉堂"
+    "printed": "福星贵人 玉堂",
+    "page": 217
    },
    {
     "hour": "戊寅",
@@ -6103,7 +6626,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日害天牢旬空"
+    "printed": "日害 天牢 旬空",
+    "page": 217
    },
    {
     "hour": "己卯",
@@ -6116,7 +6640,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄玄武旬空"
+    "printed": "日禄 玄武 旬空",
+    "page": 217
    },
    {
     "hour": "庚辰",
@@ -6126,7 +6651,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 217
    },
    {
     "hour": "辛巳",
@@ -6139,7 +6665,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日建五不遇勾陈"
+    "printed": "日建 五不遇 勾陈",
+    "page": 217
    },
    {
     "hour": "壬午",
@@ -6151,7 +6678,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 217
    },
    {
     "hour": "癸未",
@@ -6163,7 +6691,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "明堂路空"
+    "printed": "明堂 路空",
+    "page": 217
    },
    {
     "hour": "甲申",
@@ -6178,7 +6707,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天乙贵人天官贵人 日合日刑天刑"
+    "printed": "天乙贵人 天官贵人 日合 日刑 天刑",
+    "page": 217
    },
    {
     "hour": "乙酉",
@@ -6188,7 +6718,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 217
    },
    {
     "hour": "丙戌",
@@ -6199,7 +6730,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神金匮"
+    "printed": "喜神 金匮",
+    "page": 217
    },
    {
     "hour": "丁亥",
@@ -6213,7 +6745,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "福星贵人日马宝光日破"
+    "printed": "福星贵人 日马 宝光 日破",
+    "page": 217
    }
   ],
   "丙午": [
@@ -6229,7 +6762,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 金匮 日破"
+    "printed": "天官贵人 福星贵人 金匮 日破",
+    "page": 218
    },
    {
     "hour": "己丑",
@@ -6241,7 +6775,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "宝光日害"
+    "printed": "宝光 日害",
+    "page": 218
    },
    {
     "hour": "庚寅",
@@ -6252,7 +6787,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "白虎旬空"
+    "printed": "白虎 旬空",
+    "page": 218
    },
    {
     "hour": "辛卯",
@@ -6264,7 +6800,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玉堂旬空"
+    "printed": "玉堂 旬空",
+    "page": 218
    },
    {
     "hour": "壬辰",
@@ -6276,7 +6813,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "五不遇路空天牢"
+    "printed": "五不遇 路空 天牢",
+    "page": 218
    },
    {
     "hour": "癸巳",
@@ -6289,7 +6827,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日禄路空玄武"
+    "printed": "日禄 路空 玄武",
+    "page": 218
    },
    {
     "hour": "甲午",
@@ -6302,7 +6841,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建司命日刑"
+    "printed": "日建 司命 日刑",
+    "page": 218
    },
    {
     "hour": "乙未",
@@ -6314,7 +6854,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日合勾陈"
+    "printed": "日合 勾陈",
+    "page": 218
    },
    {
     "hour": "丙申",
@@ -6326,7 +6867,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神日马青龙"
+    "printed": "喜神 日马 青龙",
+    "page": 218
    },
    {
     "hour": "丁酉",
@@ -6337,7 +6879,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人明堂"
+    "printed": "天乙贵人 明堂",
+    "page": 218
    },
    {
     "hour": "戊戌",
@@ -6349,7 +6892,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "福星贵人天刑"
+    "printed": "福星贵人 天刑",
+    "page": 218
    },
    {
     "hour": "己亥",
@@ -6361,7 +6905,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人朱雀"
+    "printed": "天乙贵人 朱雀",
+    "page": 218
    }
   ],
   "丁未": [
@@ -6374,7 +6919,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害夭刑"
+    "printed": "日害 天刑",
+    "page": 218
    },
    {
     "hour": "辛丑",
@@ -6386,7 +6932,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日破日刑朱雀"
+    "printed": "日破 日刑 朱雀",
+    "page": 218
    },
    {
     "hour": "壬寅",
@@ -6399,7 +6946,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "金匮路空旬空"
+    "printed": "金匮 路空 旬空",
+    "page": 218
    },
    {
     "hour": "癸卯",
@@ -6413,7 +6961,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "宝光 五不遇 路空 旬空"
+    "printed": "宝光 五不遇 路空 旬空",
+    "page": 218
    },
    {
     "hour": "甲辰",
@@ -6423,7 +6972,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 218
    },
    {
     "hour": "乙巳",
@@ -6434,7 +6984,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日马玉堂"
+    "printed": "日马 玉堂",
+    "page": 218
    },
    {
     "hour": "丙午",
@@ -6448,7 +6999,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日禄喜神日合天牢"
+    "printed": "日禄 喜神 日合 天牢",
+    "page": 218
    },
    {
     "hour": "丁未",
@@ -6460,7 +7012,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日建玄武"
+    "printed": "日建 玄武",
+    "page": 218
    },
    {
     "hour": "戊申",
@@ -6470,7 +7023,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 218
    },
    {
     "hour": "己酉",
@@ -6483,7 +7037,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 勾陈"
+    "printed": "天乙贵人 福星贵人 勾陈",
+    "page": 218
    },
    {
     "hour": "庚戌",
@@ -6493,7 +7048,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 218
    },
    {
     "hour": "辛亥",
@@ -6505,7 +7061,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人天官贵人 明堂"
+    "printed": "天乙贵人 天官贵人 明堂",
+    "page": 218
    }
   ],
   "戊申": [
@@ -6519,7 +7076,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "青龙路空"
+    "printed": "青龙 路空",
+    "page": 218
    },
    {
     "hour": "癸丑",
@@ -6532,7 +7090,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 明堂 路空"
+    "printed": "天乙贵人 明堂 路空",
+    "page": 218
    },
    {
     "hour": "甲寅",
@@ -6548,7 +7107,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日马 五不遇 日破 日刑 天刑 旬空"
+    "printed": "日马 五不遇 日破 日刑 天刑 旬空",
+    "page": 218
    },
    {
     "hour": "乙卯",
@@ -6561,7 +7121,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人.朱雀旬空"
+    "printed": "天官贵人 朱雀 旬空",
+    "page": 218
    },
    {
     "hour": "丙辰",
@@ -6572,7 +7133,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神金匮"
+    "printed": "喜神 金匮",
+    "page": 218
    },
    {
     "hour": "丁巳",
@@ -6584,7 +7146,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄日合宝光"
+    "printed": "日禄 日合 宝光",
+    "page": 218
    },
    {
     "hour": "戊午",
@@ -6594,7 +7157,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 218
    },
    {
     "hour": "己未",
@@ -6605,7 +7169,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人玉堂"
+    "printed": "天乙贵人 玉堂",
+    "page": 218
    },
    {
     "hour": "庚申",
@@ -6618,7 +7183,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "福星贵人日建天牢\""
+    "printed": "福星贵人 日建 天牢",
+    "page": 218
    },
    {
     "hour": "辛酉",
@@ -6628,7 +7194,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 218
    },
    {
     "hour": "壬戌",
@@ -6640,7 +7207,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "司命路空"
+    "printed": "司命 路空",
+    "page": 218
    },
    {
     "hour": "癸亥",
@@ -6652,7 +7220,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "路空日害勾陈"
+    "printed": "路空 日害 勾陈",
+    "page": 218
    }
   ],
   "己酉": [
@@ -6665,7 +7234,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人司命"
+    "printed": "天乙贵人 司命",
+    "page": 219
    },
    {
     "hour": "乙丑",
@@ -6676,7 +7246,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "五不遇勾陈"
+    "printed": "五不遇 勾陈",
+    "page": 219
    },
    {
     "hour": "丙寅",
@@ -6690,7 +7261,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "喜神 天官贵人 青龙 旬空"
+    "printed": "喜神 天官贵人 青龙 旬空",
+    "page": 219
    },
    {
     "hour": "丁卯",
@@ -6703,7 +7275,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "明堂日破旬空"
+    "printed": "明堂 日破 旬空",
+    "page": 219
    },
    {
     "hour": "戊辰",
@@ -6715,7 +7288,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合天刑"
+    "printed": "日合 天刑",
+    "page": 219
    },
    {
     "hour": "己巳",
@@ -6725,7 +7299,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 219
    },
    {
     "hour": "庚午",
@@ -6736,7 +7311,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄金匮"
+    "printed": "日禄 金匮",
+    "page": 219
    },
    {
     "hour": "辛未",
@@ -6747,7 +7323,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人宝光"
+    "printed": "福星贵人 宝光",
+    "page": 219
    },
    {
     "hour": "壬申",
@@ -6760,7 +7337,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空白虎"
+    "printed": "天乙贵人 路空 白虎",
+    "page": 219
    },
    {
     "hour": "癸酉",
@@ -6774,7 +7352,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建玉堂路空日刑"
+    "printed": "日建 玉堂 路空 日刑",
+    "page": 219
    },
    {
     "hour": "甲戌",
@@ -6785,7 +7364,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日害天牢"
+    "printed": "日害 天牢",
+    "page": 219
    },
    {
     "hour": "乙亥",
@@ -6798,7 +7378,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日马五不遇玄武"
+    "printed": "日马 五不遇 玄武",
+    "page": 219
    }
   ],
   "庚戌": [
@@ -6811,7 +7392,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "五不遇夭牢"
+    "printed": "五不遇 天牢",
+    "page": 219
    },
    {
     "hour": "丁丑",
@@ -6823,7 +7405,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人玄武"
+    "printed": "天乙贵人 玄武",
+    "page": 219
    },
    {
     "hour": "戊寅",
@@ -6835,7 +7418,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命旬空"
+    "printed": "司命 旬空",
+    "page": 219
    },
    {
     "hour": "己卯",
@@ -6848,7 +7432,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日合勾陈旬空"
+    "printed": "日合 勾陈 旬空",
+    "page": 219
    },
    {
     "hour": "庚辰",
@@ -6860,7 +7445,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "青龙日破"
+    "printed": "青龙 日破",
+    "page": 219
    },
    {
     "hour": "辛巳",
@@ -6870,7 +7456,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 219
    },
    {
     "hour": "壬午",
@@ -6884,7 +7471,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 路空 天刑"
+    "printed": "天官贵人 福星贵人 路空 天刑",
+    "page": 219
    },
    {
     "hour": "癸未",
@@ -6898,7 +7486,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空日刑朱雀"
+    "printed": "天乙贵人 路空 日刑 朱雀",
+    "page": 219
    },
    {
     "hour": "甲申",
@@ -6910,7 +7499,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄日马金匮"
+    "printed": "日禄 日马 金匮",
+    "page": 219
    },
    {
     "hour": "乙酉",
@@ -6922,7 +7512,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "宝光日害"
+    "printed": "宝光 日害",
+    "page": 219
    },
    {
     "hour": "丙戌",
@@ -6936,7 +7527,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神日建五不遇白虎"
+    "printed": "喜神 日建 五不遇 白虎",
+    "page": 219
    },
    {
     "hour": "丁亥",
@@ -6946,7 +7538,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 219
    }
   ],
   "辛亥": [
@@ -6958,7 +7551,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 219
    },
    {
     "hour": "己丑",
@@ -6968,7 +7562,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "玉堂"
+    "printed": "玉堂",
+    "page": 219
    },
    {
     "hour": "庚寅",
@@ -6982,7 +7577,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合 天牢 旬空"
+    "printed": "天乙贵人 日合 天牢 旬空",
+    "page": 219
    },
    {
     "hour": "辛卯",
@@ -6993,7 +7589,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玄武旬空"
+    "printed": "玄武 旬空",
+    "page": 219
    },
    {
     "hour": "壬辰",
@@ -7005,7 +7602,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "司命路空"
+    "printed": "司命 路空",
+    "page": 219
    },
    {
     "hour": "癸巳",
@@ -7021,7 +7619,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人日马 路空 日破 勾陈"
+    "printed": "天官贵人 福星贵人 日马 路空 日破 勾陈",
+    "page": 219
    },
    {
     "hour": "甲午",
@@ -7032,7 +7631,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人青龙"
+    "printed": "天乙贵人 青龙",
+    "page": 219
    },
    {
     "hour": "乙未",
@@ -7042,7 +7642,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 219
    },
    {
     "hour": "丙申",
@@ -7055,7 +7656,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "喜神日害夭刑"
+    "printed": "喜神 日害 天刑",
+    "page": 219
    },
    {
     "hour": "丁酉",
@@ -7068,7 +7670,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日禄五不遇朱雀"
+    "printed": "日禄 五不遇 朱雀",
+    "page": 219
    },
    {
     "hour": "戊戌",
@@ -7079,7 +7682,8 @@
     "xiong": [],
     "verdict": null,
     "printed": "天刑",
-    "source": "reconstructed: printed cell \"天刑\" belongs to 壬子"
+    "page": 219,
+    "source": "按卷七起例重建：印本（p219）辛亥表此行印作「天刑」，实为壬子日戌时之值；印本漏排辛亥戌亥二行与壬子表头及子至酉十行"
    },
    {
     "hour": "己亥",
@@ -7092,8 +7696,9 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日禄朱雀",
-    "source": "reconstructed: printed cell \"日禄朱雀\" belongs to 壬子"
+    "printed": "日禄 朱雀",
+    "page": 219,
+    "source": "按卷七起例重建：印本（p219）辛亥表此行印作「日禄 朱雀」，实为壬子日亥时之值；印本漏排辛亥戌亥二行与壬子表头及子至酉十行"
    }
   ],
   "壬子": [
@@ -7106,7 +7711,9 @@
     ],
     "xiong": [],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "辛丑",
@@ -7118,7 +7725,9 @@
     ],
     "xiong": [],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "壬寅",
@@ -7132,7 +7741,9 @@
      "白虎"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "癸卯",
@@ -7147,7 +7758,9 @@
      "旬空"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "甲辰",
@@ -7159,7 +7772,9 @@
      "天牢"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "乙巳",
@@ -7171,7 +7786,9 @@
      "玄武"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "丙午",
@@ -7184,7 +7801,9 @@
      "日破"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "丁未",
@@ -7197,7 +7816,9 @@
      "勾陈"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "戊申",
@@ -7209,7 +7830,9 @@
      "五不遇"
     ],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "己酉",
@@ -7219,7 +7842,9 @@
     ],
     "xiong": [],
     "verdict": null,
-    "source": "reconstructed from 卷七 rules; page lost in OCR edition"
+    "page": null,
+    "printed": null,
+    "source": "按卷七起例重建：2012 印本本身无壬子表（非 OCR 漏页）"
    },
    {
     "hour": "庚戌",
@@ -7230,7 +7855,8 @@
     ],
     "verdict": null,
     "printed": "天刑",
-    "source": "printed (under 辛亥 table [3961])"
+    "page": 219,
+    "source": "印本误接在辛亥表末（p219 第 11–12 行），合起例"
    },
    {
     "hour": "辛亥",
@@ -7242,8 +7868,9 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日禄朱雀",
-    "source": "printed (under 辛亥 table [3961])"
+    "printed": "日禄 朱雀",
+    "page": 219,
+    "source": "印本误接在辛亥表末（p219 第 11–12 行），合起例"
    }
   ],
   "癸丑": [
@@ -7259,7 +7886,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日禄日合路空天荆"
+    "printed": "日禄 日合 路空 天刑",
+    "page": 220
    },
    {
     "hour": "癸丑",
@@ -7272,7 +7900,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日建路空朱雀"
+    "printed": "日建 路空 朱雀",
+    "page": 220
    },
    {
     "hour": "甲寅",
@@ -7284,7 +7913,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "金匮旬空"
+    "printed": "金匮 旬空",
+    "page": 220
    },
    {
     "hour": "乙卯",
@@ -7298,7 +7928,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 宝光 旬空"
+    "printed": "天乙贵人 福星贵人 宝光 旬空",
+    "page": 220
    },
    {
     "hour": "丙辰",
@@ -7311,15 +7942,17 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神天乙贵人白虎",
+    "printed": "喜神 天乙贵人 白虎",
     "flag": {
      "missing_vs_rule": [
       "天官贵人"
      ],
      "extra_vs_rule": [
       "天乙贵人"
-     ]
-    }
+     ],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 220
    },
    {
     "hour": "丁巳",
@@ -7330,7 +7963,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人玉堂"
+    "printed": "天乙贵人 玉堂",
+    "page": 220
    },
    {
     "hour": "戊午",
@@ -7345,8 +7979,10 @@
      "missing_vs_rule": [
       "天牢"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 220
    },
    {
     "hour": "己未",
@@ -7358,7 +7994,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "五不遇日破玄武"
+    "printed": "五不遇 日破 玄武",
+    "page": 220
    },
    {
     "hour": "庚申",
@@ -7368,7 +8005,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 220
    },
    {
     "hour": "辛酉",
@@ -7378,7 +8016,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "勾陈"
+    "printed": "勾陈",
+    "page": 220
    },
    {
     "hour": "壬戌",
@@ -7392,7 +8031,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "天官贵人 青龙 路空 日刑"
+    "printed": "天官贵人 青龙 路空 日刑",
+    "page": 220
    },
    {
     "hour": "癸亥",
@@ -7405,7 +8045,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日马明堂路空"
+    "printed": "日马 明堂 路空",
+    "page": 220
    }
   ],
   "甲寅": [
@@ -7419,7 +8060,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "青龙旬空"
+    "printed": "青龙 旬空",
+    "page": 220
    },
    {
     "hour": "乙丑",
@@ -7432,7 +8074,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人明堂旬空"
+    "printed": "天乙贵人 明堂 旬空",
+    "page": 220
    },
    {
     "hour": "丙寅",
@@ -7447,7 +8090,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日禄 喜神 福星贵人 日建 天刑"
+    "printed": "日禄 喜神 福星贵人 日建 天刑",
+    "page": 220
    },
    {
     "hour": "丁卯",
@@ -7457,7 +8101,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 220
    },
    {
     "hour": "戊辰",
@@ -7467,7 +8112,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 220
    },
    {
     "hour": "己巳",
@@ -7480,7 +8126,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "宝光日害日刑"
+    "printed": "宝光 日害 日刑",
+    "page": 220
    },
    {
     "hour": "庚午",
@@ -7491,7 +8138,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "五不遇白虎"
+    "printed": "五不遇 白虎",
+    "page": 220
    },
    {
     "hour": "辛未",
@@ -7502,7 +8150,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人玉堂"
+    "printed": "天乙贵人 玉堂",
+    "page": 220
    },
    {
     "hour": "壬申",
@@ -7516,7 +8165,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日马路空日破天牢"
+    "printed": "日马 路空 日破 天牢",
+    "page": 220
    },
    {
     "hour": "癸酉",
@@ -7529,15 +8179,17 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空玄武",
+    "printed": "天乙贵人 路空 玄武",
     "flag": {
      "missing_vs_rule": [
       "天官贵人"
      ],
      "extra_vs_rule": [
       "天乙贵人"
-     ]
-    }
+     ],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 220
    },
    {
     "hour": "甲戌",
@@ -7547,7 +8199,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 220
    },
    {
     "hour": "乙亥",
@@ -7559,7 +8212,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日合勾陈"
+    "printed": "日合 勾陈",
+    "page": 220
    }
   ],
   "乙卯": [
@@ -7575,7 +8229,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 司命 日刑 旬空"
+    "printed": "天乙贵人 司命 日刑 旬空",
+    "page": 220
    },
    {
     "hour": "丁丑",
@@ -7588,7 +8243,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "福星贵人 勾陈 旬空"
+    "printed": "福星贵人 勾陈 旬空",
+    "page": 220
    },
    {
     "hour": "戊寅",
@@ -7598,7 +8254,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 220
    },
    {
     "hour": "己卯",
@@ -7610,7 +8267,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄日建明堂"
+    "printed": "日禄 日建 明堂",
+    "page": 220
    },
    {
     "hour": "庚辰",
@@ -7621,7 +8279,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害天刑"
+    "printed": "日害 天刑",
+    "page": 220
    },
    {
     "hour": "辛巳",
@@ -7634,7 +8293,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "日马五不遇朱雀"
+    "printed": "日马 五不遇 朱雀",
+    "page": 220
    },
    {
     "hour": "壬午",
@@ -7646,7 +8306,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "金匮路空"
+    "printed": "金匮 路空",
+    "page": 220
    },
    {
     "hour": "癸未",
@@ -7658,7 +8319,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "宝光路空"
+    "printed": "宝光 路空",
+    "page": 220
    },
    {
     "hour": "甲申",
@@ -7671,7 +8333,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "天乙贵人 天官貴人 白虎"
+    "printed": "天乙贵人 天官贵人 白虎",
+    "page": 220
    },
    {
     "hour": "乙酉",
@@ -7683,7 +8346,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "玉堂日破"
+    "printed": "玉堂 日破",
+    "page": 220
    },
    {
     "hour": "丙戌",
@@ -7696,7 +8360,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神日合天牢"
+    "printed": "喜神 日合 天牢",
+    "page": 220
    },
    {
     "hour": "丁亥",
@@ -7708,7 +8373,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "福星贵人玄武"
+    "printed": "福星贵人 玄武",
+    "page": 220
    }
   ],
   "丙辰": [
@@ -7724,7 +8390,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贪人 福星贵人 天牢 旬空"
+    "printed": "天官贵人 福星贵人 天牢 旬空",
+    "page": 221
    },
    {
     "hour": "己丑",
@@ -7735,7 +8402,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玄武旬空"
+    "printed": "玄武 旬空",
+    "page": 221
    },
    {
     "hour": "庚寅",
@@ -7746,7 +8414,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日马司命"
+    "printed": "日马 司命",
+    "page": 221
    },
    {
     "hour": "辛卯",
@@ -7757,7 +8426,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日害勾陈"
+    "printed": "日害 勾陈",
+    "page": 221
    },
    {
     "hour": "壬辰",
@@ -7772,7 +8442,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建 青龙 五不遇 路空 日刑"
+    "printed": "日建 青龙 五不遇 路空 日刑",
+    "page": 221
    },
    {
     "hour": "癸巳",
@@ -7785,7 +8456,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "日禄明堂路空"
+    "printed": "日禄 明堂 路空",
+    "page": 221
    },
    {
     "hour": "甲午",
@@ -7795,7 +8467,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "天刑"
+    "printed": "天刑",
+    "page": 221
    },
    {
     "hour": "乙未",
@@ -7805,7 +8478,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 221
    },
    {
     "hour": "丙申",
@@ -7816,7 +8490,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神金匮"
+    "printed": "喜神 金匮",
+    "page": 221
    },
    {
     "hour": "丁酉",
@@ -7828,7 +8503,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人日合宝光"
+    "printed": "天乙贵人 日合 宝光",
+    "page": 221
    },
    {
     "hour": "戊戌",
@@ -7841,7 +8517,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "福星贵人日破白虎"
+    "printed": "福星贵人 日破 白虎",
+    "page": 221
    },
    {
     "hour": "己亥",
@@ -7852,7 +8529,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人玉堂"
+    "printed": "天乙贵人 玉堂",
+    "page": 221
    }
   ],
   "丁巳": [
@@ -7865,7 +8543,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "白虎旬空"
+    "printed": "白虎 旬空",
+    "page": 221
    },
    {
     "hour": "辛丑",
@@ -7877,7 +8556,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玉堂旬空"
+    "printed": "玉堂 旬空",
+    "page": 221
    },
    {
     "hour": "壬寅",
@@ -7889,7 +8569,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "路空日害矢牢"
+    "printed": "路空 日害 天牢",
+    "page": 221
    },
    {
     "hour": "癸卯",
@@ -7901,7 +8582,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "五不遇路空玄武"
+    "printed": "五不遇 路空 玄武",
+    "page": 221
    },
    {
     "hour": "甲辰",
@@ -7911,7 +8593,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "司命"
+    "printed": "司命",
+    "page": 221
    },
    {
     "hour": "乙巳",
@@ -7923,7 +8606,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日建勾陈"
+    "printed": "日建 勾陈",
+    "page": 221
    },
    {
     "hour": "丙午",
@@ -7935,7 +8619,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄喜神青龙"
+    "printed": "日禄 喜神 青龙",
+    "page": 221
    },
    {
     "hour": "丁未",
@@ -7945,7 +8630,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 221
    },
    {
     "hour": "戊申",
@@ -7958,7 +8644,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合日刑天刑"
+    "printed": "日合 日刑 天刑",
+    "page": 221
    },
    {
     "hour": "己酉",
@@ -7971,7 +8658,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天乙贵人福星贵人朱雀"
+    "printed": "天乙贵人 福星贵人 朱雀",
+    "page": 221
    },
    {
     "hour": "庚戌",
@@ -7981,7 +8669,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 221
    },
    {
     "hour": "辛亥",
@@ -7996,7 +8685,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "天乙贵人天官贵人日马宝光日破"
+    "printed": "天乙贵人 天官贵人 日马 宝光 日破",
+    "page": 221
    }
   ],
   "戊午": [
@@ -8012,7 +8702,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "金匮路空日破旬空"
+    "printed": "金匮 路空 日破 旬空",
+    "page": 221
    },
    {
     "hour": "癸丑",
@@ -8027,7 +8718,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 宝光路空 日害 旬空"
+    "printed": "天乙贵人 宝光 路空 日害 旬空",
+    "page": 221
    },
    {
     "hour": "甲寅",
@@ -8038,7 +8730,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "五不遇白虎"
+    "printed": "五不遇 白虎",
+    "page": 221
    },
    {
     "hour": "乙卯",
@@ -8049,7 +8742,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天官贵人玉堂"
+    "printed": "天官贵人 玉堂",
+    "page": 221
    },
    {
     "hour": "丙辰",
@@ -8061,7 +8755,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "喜神天牢."
+    "printed": "喜神 天牢",
+    "page": 221
    },
    {
     "hour": "丁巳",
@@ -8073,7 +8768,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日禄玄武"
+    "printed": "日禄 玄武",
+    "page": 221
    },
    {
     "hour": "戊午",
@@ -8086,7 +8782,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建司命日刑"
+    "printed": "日建 司命 日刑",
+    "page": 221
    },
    {
     "hour": "己未",
@@ -8099,7 +8796,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日合勾陈"
+    "printed": "天乙贵人 日合 勾陈",
+    "page": 221
    },
    {
     "hour": "庚申",
@@ -8111,7 +8809,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "福星贵人日马青龙"
+    "printed": "福星贵人 日马 青龙",
+    "page": 221
    },
    {
     "hour": "辛酉",
@@ -8121,7 +8820,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "明堂"
+    "printed": "明堂",
+    "page": 221
    },
    {
     "hour": "壬戌",
@@ -8132,7 +8832,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "路空天刑"
+    "printed": "路空 天刑",
+    "page": 221
    },
    {
     "hour": "癸亥",
@@ -8143,7 +8844,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "路空朱雀"
+    "printed": "路空 朱雀",
+    "page": 221
    }
   ],
   "己未": [
@@ -8159,7 +8861,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人日害 天刑 旬空"
+    "printed": "天乙贵人 日害 天刑 旬空",
+    "page": 222
    },
    {
     "hour": "乙丑",
@@ -8173,7 +8876,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "五不遇日破日刑朱雀旬空"
+    "printed": "五不遇 日破 日刑 朱雀 旬空",
+    "page": 222
    },
    {
     "hour": "丙寅",
@@ -8185,7 +8889,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神 天官贵人 金匮"
+    "printed": "喜神 天官贵人 金匮",
+    "page": 222
    },
    {
     "hour": "丁卯",
@@ -8195,7 +8900,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 222
    },
    {
     "hour": "戊辰",
@@ -8205,7 +8911,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "白虎"
+    "printed": "白虎",
+    "page": 222
    },
    {
     "hour": "己巳",
@@ -8216,7 +8923,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日马玉堂"
+    "printed": "日马 玉堂",
+    "page": 222
    },
    {
     "hour": "庚午",
@@ -8229,7 +8937,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日禄日合天牢"
+    "printed": "日禄 日合 天牢",
+    "page": 222
    },
    {
     "hour": "辛未",
@@ -8242,7 +8951,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "福星贵人日建玄武"
+    "printed": "福星贵人 日建 玄武",
+    "page": 222
    },
    {
     "hour": "壬申",
@@ -8255,7 +8965,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人司命路空"
+    "printed": "天乙贵人 司命 路空",
+    "page": 222
    },
    {
     "hour": "癸酉",
@@ -8266,7 +8977,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "路空勾陈"
+    "printed": "路空 勾陈",
+    "page": 222
    },
    {
     "hour": "甲戌",
@@ -8276,7 +8988,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 222
    },
    {
     "hour": "乙亥",
@@ -8288,7 +9001,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "明堂五不遇"
+    "printed": "明堂 五不遇",
+    "page": 222
    }
   ],
   "庚申": [
@@ -8303,7 +9017,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "青龙 五不遇 旬空"
+    "printed": "青龙 五不遇 旬空",
+    "page": 222
    },
    {
     "hour": "丁丑",
@@ -8316,7 +9031,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天乙贵人 明堂 旬空"
+    "printed": "天乙贵人 明堂 旬空",
+    "page": 222
    },
    {
     "hour": "戊寅",
@@ -8330,7 +9046,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日马日破日刑天刑"
+    "printed": "日马 日破 日刑 天刑",
+    "page": 222
    },
    {
     "hour": "己卯",
@@ -8340,7 +9057,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 222
    },
    {
     "hour": "庚辰",
@@ -8350,7 +9068,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "金匮"
+    "printed": "金匮",
+    "page": 222
    },
    {
     "hour": "辛巳",
@@ -8361,7 +9080,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日合宝光"
+    "printed": "日合 宝光",
+    "page": 222
    },
    {
     "hour": "壬午",
@@ -8379,8 +9099,10 @@
      "missing_vs_rule": [
       "路空"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 222
    },
    {
     "hour": "癸未",
@@ -8392,13 +9114,15 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天乙贵人路空",
+    "printed": "天乙贵人 路空",
     "flag": {
      "missing_vs_rule": [
       "玉堂"
      ],
-     "extra_vs_rule": []
-    }
+     "extra_vs_rule": [],
+     "image": "图版印作如此（非 OCR 之误）"
+    },
+    "page": 222
    },
    {
     "hour": "甲申",
@@ -8411,7 +9135,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日禄日建天牢"
+    "printed": "日禄 日建 天牢",
+    "page": 222
    },
    {
     "hour": "乙酉",
@@ -8421,7 +9146,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "玄武"
+    "printed": "玄武",
+    "page": 222
    },
    {
     "hour": "丙戌",
@@ -8434,7 +9160,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "喜神司命五不遇"
+    "printed": "喜神 司命 五不遇",
+    "page": 222
    },
    {
     "hour": "丁亥",
@@ -8445,7 +9172,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "日害勾陈"
+    "printed": "日害 勾陈",
+    "page": 222
    }
   ],
   "辛酉": [
@@ -8459,7 +9187,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "司命旬空"
+    "printed": "司命 旬空",
+    "page": 222
    },
    {
     "hour": "己丑",
@@ -8470,7 +9199,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "勾陈旬空"
+    "printed": "勾陈 旬空",
+    "page": 222
    },
    {
     "hour": "庚寅",
@@ -8481,7 +9211,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人青龙"
+    "printed": "天乙贵人 青龙",
+    "page": 222
    },
    {
     "hour": "辛卯",
@@ -8493,7 +9224,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "明堂日破"
+    "printed": "明堂 日破",
+    "page": 222
    },
    {
     "hour": "壬辰",
@@ -8506,7 +9238,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日合路空天刑"
+    "printed": "日合 路空 天刑",
+    "page": 222
    },
    {
     "hour": "癸巳",
@@ -8520,7 +9253,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天官贵人 福星贵人 路空 朱雀"
+    "printed": "天官贵人 福星贵人 路空 朱雀",
+    "page": 222
    },
    {
     "hour": "甲午",
@@ -8531,7 +9265,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人金匮"
+    "printed": "天乙贵人 金匮",
+    "page": 222
    },
    {
     "hour": "乙未",
@@ -8541,7 +9276,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "宝光"
+    "printed": "宝光",
+    "page": 222
    },
    {
     "hour": "丙申",
@@ -8553,7 +9289,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "喜神白虎"
+    "printed": "喜神 白虎",
+    "page": 222
    },
    {
     "hour": "丁酉",
@@ -8568,7 +9305,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日禄日建玉堂五不遇日刑"
+    "printed": "日禄 日建 玉堂 五不遇 日刑",
+    "page": 222
    },
    {
     "hour": "戊戌",
@@ -8579,7 +9317,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日害天牢"
+    "printed": "日害 天牢",
+    "page": 222
    },
    {
     "hour": "己亥",
@@ -8591,7 +9330,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "日马玄武"
+    "printed": "日马 玄武",
+    "page": 222
    }
   ],
   "壬戌": [
@@ -8604,7 +9344,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天牢旬空"
+    "printed": "天牢 旬空",
+    "page": 223
    },
    {
     "hour": "辛丑",
@@ -8617,7 +9358,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "天官贵人玄武旬空"
+    "printed": "天官贵人 玄武 旬空",
+    "page": 223
    },
    {
     "hour": "壬寅",
@@ -8629,7 +9371,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "司命路空"
+    "printed": "司命 路空",
+    "page": 223
    },
    {
     "hour": "癸卯",
@@ -8643,7 +9386,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人 日合 路空 勾陈"
+    "printed": "天乙贵人 日合 路空 勾陈",
+    "page": 223
    },
    {
     "hour": "甲辰",
@@ -8656,7 +9400,8 @@
      "日破"
     ],
     "verdict": null,
-    "printed": "福星贵人青龙日破"
+    "printed": "福星贵人 青龙 日破",
+    "page": 223
    },
    {
     "hour": "乙巳",
@@ -8667,7 +9412,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "天乙贵人明堂"
+    "printed": "天乙贵人 明堂",
+    "page": 223
    },
    {
     "hour": "丙午",
@@ -8679,7 +9425,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "喜神天刑."
+    "printed": "喜神 天刑",
+    "page": 223
    },
    {
     "hour": "丁未",
@@ -8692,7 +9439,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "天官贵人日刑朱雀"
+    "printed": "天官贵人 日刑 朱雀",
+    "page": 223
    },
    {
     "hour": "戊申",
@@ -8705,7 +9453,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "日马金匮五不遇"
+    "printed": "日马 金匮 五不遇",
+    "page": 223
    },
    {
     "hour": "己酉",
@@ -8717,7 +9466,8 @@
      "日害"
     ],
     "verdict": null,
-    "printed": "宝光日害"
+    "printed": "宝光 日害",
+    "page": 223
    },
    {
     "hour": "庚戌",
@@ -8729,7 +9479,8 @@
      "白虎"
     ],
     "verdict": null,
-    "printed": "日建白虎"
+    "printed": "日建 白虎",
+    "page": 223
    },
    {
     "hour": "辛亥",
@@ -8740,7 +9491,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "日禄玉堂"
+    "printed": "日禄 玉堂",
+    "page": 223
    }
   ],
   "癸亥": [
@@ -8756,7 +9508,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "日禄路空白虎旬空"
+    "printed": "日禄 路空 白虎 旬空",
+    "page": 223
    },
    {
     "hour": "癸丑",
@@ -8769,7 +9522,8 @@
      "旬空"
     ],
     "verdict": null,
-    "printed": "玉堂路空旬空"
+    "printed": "玉堂 路空 旬空",
+    "page": 223
    },
    {
     "hour": "甲寅",
@@ -8781,7 +9535,8 @@
      "天牢"
     ],
     "verdict": null,
-    "printed": "日合天牢'"
+    "printed": "日合 天牢",
+    "page": 223
    },
    {
     "hour": "乙卯",
@@ -8794,7 +9549,8 @@
      "玄武"
     ],
     "verdict": null,
-    "printed": "天乙贵人 福星贵人 玄武"
+    "printed": "天乙贵人 福星贵人 玄武",
+    "page": 223
    },
    {
     "hour": "丙辰",
@@ -8806,7 +9562,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "喜神天官贵人司命"
+    "printed": "喜神 天官贵人 司命",
+    "page": 223
    },
    {
     "hour": "丁巳",
@@ -8820,7 +9577,8 @@
      "勾陈"
     ],
     "verdict": null,
-    "printed": "天乙贵人日马日破勾陈"
+    "printed": "天乙贵人 日马 日破 勾陈",
+    "page": 223
    },
    {
     "hour": "戊午",
@@ -8830,7 +9588,8 @@
     ],
     "xiong": [],
     "verdict": null,
-    "printed": "青龙"
+    "printed": "青龙",
+    "page": 223
    },
    {
     "hour": "己未",
@@ -8842,7 +9601,8 @@
      "五不遇"
     ],
     "verdict": null,
-    "printed": "明堂五不遇"
+    "printed": "明堂 五不遇",
+    "page": 223
    },
    {
     "hour": "庚申",
@@ -8853,7 +9613,8 @@
      "天刑"
     ],
     "verdict": null,
-    "printed": "日害天刑"
+    "printed": "日害 天刑",
+    "page": 223
    },
    {
     "hour": "辛酉",
@@ -8863,7 +9624,8 @@
      "朱雀"
     ],
     "verdict": null,
-    "printed": "朱雀"
+    "printed": "朱雀",
+    "page": 223
    },
    {
     "hour": "壬戌",
@@ -8876,7 +9638,8 @@
      "路空"
     ],
     "verdict": null,
-    "printed": "天官贵人金匮路空"
+    "printed": "天官贵人 金匮 路空",
+    "page": 223
    },
    {
     "hour": "癸亥",
@@ -8890,7 +9653,8 @@
      "日刑"
     ],
     "verdict": null,
-    "printed": "日建宝光路空日刑"
+    "printed": "日建 宝光 路空 日刑",
+    "page": 223
    }
   ]
  },
@@ -8900,7 +9664,7 @@
    3634,
    4024
   ],
-  "note": "本版每日一表，只印「X时」与神煞名，不印时干支、不印吉凶断语：hour 为按五鼠遁推出的时干支（甲己日甲子时起，乙庚丙子，丙辛戊子，丁壬庚子，戊癸壬子），verdict 一律 null（原书未印或本版未录）。ji/xiong 按名目分：吉=贵人禄马喜神日建日合与六黄道；凶=破害刑五不遇路空旬空与六黑道。日建本书排在吉神一侧（黄道名之前）。printed=印本原格（未改）。凡与卷七起例不合之格加 flag（印本照录，不改）。壬子日整表缺（OCR 本漏一页），其戌亥二格误接在辛亥表末；壬子子至酉十格与辛亥戌亥二格按卷七起例重建，source 注明。",
+  "note": "图版核实：每日一表，表头「某某日十二时」，行首只印「子时…亥时」与神煞名，**不印时干支，也不印吉凶断语**；hour 为按五鼠遁推出的时干支，verdict 一律 null。ji/xiong：吉=贵人禄马喜神日建日合与六黄道；凶=破害刑五不遇路空旬空与六黑道。printed=图版原文（名目间以空格隔开；误字照印，另记 print_error）。凡与卷七起例不合之格加 flag，图版逐格核实均印作如此。2012 印本无壬子表：辛亥表末两行印的是壬子戌亥之值；壬子子至酉十格与辛亥戌亥二格按卷七起例重建，source 注明。",
   "blocks": {
    "甲子": 3635,
    "乙丑": 3638,
@@ -8961,6 +9725,68 @@
    "辛酉": 3987,
    "壬戌": 4021,
    "癸亥": 4024
+  },
+  "pages": {
+   "甲子": 204,
+   "乙丑": 204,
+   "丙寅": 204,
+   "丁卯": 205,
+   "戊辰": 205,
+   "己巳": 205,
+   "庚午": 206,
+   "辛未": 206,
+   "壬申": 206,
+   "癸酉": 207,
+   "甲戌": 207,
+   "乙亥": 207,
+   "丙子": 208,
+   "丁丑": 208,
+   "戊寅": 208,
+   "己卯": 209,
+   "庚辰": 209,
+   "辛巳": 209,
+   "壬午": 210,
+   "癸未": 210,
+   "甲申": 210,
+   "乙酉": 211,
+   "丙戌": 211,
+   "丁亥": 211,
+   "戊子": 212,
+   "己丑": 212,
+   "庚寅": 212,
+   "辛卯": 213,
+   "壬辰": 213,
+   "癸巳": 213,
+   "甲午": 214,
+   "乙未": 214,
+   "丙申": 214,
+   "丁酉": 215,
+   "戊戌": 215,
+   "己亥": 215,
+   "庚子": 216,
+   "辛丑": 216,
+   "壬寅": 216,
+   "癸卯": 217,
+   "甲辰": 217,
+   "乙巳": 217,
+   "丙午": 218,
+   "丁未": 218,
+   "戊申": 218,
+   "己酉": 219,
+   "庚戌": 219,
+   "辛亥": 219,
+   "癸丑": 220,
+   "甲寅": 220,
+   "乙卯": 220,
+   "丙辰": 221,
+   "丁巳": 221,
+   "戊午": 221,
+   "己未": 222,
+   "庚申": 222,
+   "辛酉": 222,
+   "壬戌": 223,
+   "癸亥": 223,
+   "壬子": 219
   }
  },
  "guideng": {
@@ -8969,12 +9795,12 @@
    4026,
    4113
   ],
-  "note": "jiang=该中气后太阳所在宫(月将)；每行：日干、时、「月将X加时」、「阳/阴贵Y加亥」。行首无日干者承上行日干。",
+  "note": "jiang=该中气后太阳所在宫(月将)；每行：日干、时、「月将X加时」、「阳/阴贵Y加亥」。行首无日干者承上行日干。 图版核实：12 节 137 行与 docx 录文全同；夏至戊亥「阳贵未」、秋分丁辰「阴贵亥」、冬至癸酉「阴贵巳」、大寒丁寅「阳贵酉」、小雪无壬日行，均印本如此。",
   "sections": {
    "雨水": {
     "block": 4027,
     "heading": "雨水后日躔在亥宫",
-    "heading_printed": "雨水后日踱在亥宫",
+    "heading_printed": "雨水后日躔在亥宫",
     "jiang": "亥",
     "rows": [
      {
@@ -8983,7 +9809,7 @@
       "jiang_jia": "月将亥加卯",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲H卯时",
+       "甲日 卯时",
        "月将亥加卯",
        "阳贵未加亥"
       ]
@@ -9005,7 +9831,7 @@
       "jiang_jia": "月将亥加戌",
       "gui": "阴贵子加亥",
       "printed": [
-       "乙日戌时",
+       "乙日 戌时",
        "月将亥加戌",
        "阴贵子加亥"
       ]
@@ -9016,7 +9842,7 @@
       "jiang_jia": "月将亥加亥",
       "gui": "阴贵亥加亥",
       "printed": [
-       "丙日亥时",
+       "丙日 亥时",
        "月将亥加亥",
        "阴贵亥加亥"
       ]
@@ -9027,7 +9853,7 @@
       "jiang_jia": "月将亥加丑",
       "gui": "阴贵酉加亥",
       "printed": [
-       "丁日丑时",
+       "丁日 丑时",
        "月将亥加丑",
        "阴贵酉加亥"
       ]
@@ -9038,7 +9864,7 @@
       "jiang_jia": "月将亥加酉",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日酉时",
+       "戊日 酉时",
        "月将亥加酉",
        "阳贵丑加亥"
       ]
@@ -9060,7 +9886,7 @@
       "jiang_jia": "月将亥加寅",
       "gui": "阴贵申加亥",
       "printed": [
-       "己日寅时",
+       "己日 寅时",
        "月将亥加寅",
        "阴贵申加亥"
       ]
@@ -9071,7 +9897,7 @@
       "jiang_jia": "月将亥加酉",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日酉时",
+       "庚日 酉时",
        "月将亥加酉",
        "阳贵丑加亥"
       ]
@@ -9093,7 +9919,7 @@
       "jiang_jia": "月将亥加申",
       "gui": "阳贵寅加亥",
       "printed": [
-       "辛日申时",
+       "辛日 申时",
        "月将亥加申",
        "阳贵寅加亥"
       ]
@@ -9104,7 +9930,7 @@
       "jiang_jia": "月将亥加未",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日未时",
+       "壬日 未时",
        "月将亥加未",
        "阳贵卯加亥"
       ]
@@ -9115,17 +9941,18 @@
       "jiang_jia": "月将亥加巳",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日巳时",
+       "癸日 巳时",
        "月将亥加巳",
        "阳贵巳加亥"
       ]
      }
-    ]
+    ],
+    "page": 224
    },
    "春分": {
     "block": 4027,
     "heading": "春分后日躔在戌宫",
-    "heading_printed": "春分后日踱在戌宫",
+    "heading_printed": "春分后日躔在戌宫",
     "jiang": "戌",
     "rows": [
      {
@@ -9134,7 +9961,7 @@
       "jiang_jia": "月将戌加酉",
       "gui": "阴贵子加亥",
       "printed": [
-       "乙日酉时",
+       "乙日 酉时",
        "月将戌加酉",
        "阴贵子加亥"
       ]
@@ -9145,7 +9972,7 @@
       "jiang_jia": "月将戌加戌",
       "gui": "阴贵亥加亥",
       "printed": [
-       "丙日戌时",
+       "丙日 戌时",
        "月将戌加戌",
        "阴贵亥加亥"
       ]
@@ -9156,7 +9983,7 @@
       "jiang_jia": "月将戌加子",
       "gui": "阴贵酉加亥",
       "printed": [
-       "丁日子时",
+       "丁日 子时",
        "月将戌加子",
        "阴贵酉加亥"
       ]
@@ -9167,7 +9994,7 @@
       "jiang_jia": "月将戌加申",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日申时",
+       "戊日 申时",
        "月将戌加申",
        "阳贵丑加亥"
       ]
@@ -9189,7 +10016,7 @@
       "jiang_jia": "月将戌加酉",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日酉时",
+       "己日 酉时",
        "月将戌加酉",
        "阳贵子加亥"
       ]
@@ -9211,7 +10038,7 @@
       "jiang_jia": "月将戌加申",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日申时",
+       "庚日 申时",
        "月将戌加申",
        "阳贵丑加亥"
       ]
@@ -9233,7 +10060,7 @@
       "jiang_jia": "月将戌加未",
       "gui": "阳贵寅加亥",
       "printed": [
-       "辛日未时",
+       "辛日 未时",
        "月将戌加未",
        "阳贵寅加亥"
       ]
@@ -9255,7 +10082,7 @@
       "jiang_jia": "月将戌加午",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日午时",
+       "壬日 午时",
        "月将戌加午",
        "阳贵卯加亥"
       ]
@@ -9266,17 +10093,18 @@
       "jiang_jia": "月将戌加辰",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日辰时",
+       "癸日 辰时",
        "月将戌加辰",
        "阳贵巳加亥"
       ]
      }
-    ]
+    ],
+    "page": 224
    },
    "谷雨": {
     "block": 4027,
     "heading": "谷雨后日躔在酉宫",
-    "heading_printed": "谷雨后日靈在酉宫",
+    "heading_printed": "谷雨后日躔在酉宫",
     "jiang": "酉",
     "rows": [
      {
@@ -9285,7 +10113,7 @@
       "jiang_jia": "月将酉加酉",
       "gui": "阳贵亥加亥",
       "printed": [
-       "丁日酉时",
+       "丁日 酉时",
        "月将酉加酉",
        "阳贵亥加亥"
       ]
@@ -9307,7 +10135,7 @@
       "jiang_jia": "月将酉加未",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日未时",
+       "戊日 未时",
        "月将酉加未",
        "阳贵丑加亥"
       ]
@@ -9329,7 +10157,7 @@
       "jiang_jia": "月将酉加申",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日申时",
+       "己日 申时",
        "月将酉加申",
        "阳贵子加亥"
       ]
@@ -9341,7 +10169,7 @@
       "gui": "阴贵申加亥",
       "printed": [
        "子时",
-       "月将酉加于",
+       "月将酉加子",
        "阴贵申加亥"
       ]
      },
@@ -9351,7 +10179,7 @@
       "jiang_jia": "月将酉加未",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日未时",
+       "庚日 未时",
        "月将酉加未",
        "阳贵丑加亥"
       ]
@@ -9364,7 +10192,7 @@
       "printed": [
        "丑时",
        "月将酉加丑",
-       "阴贵未加変"
+       "阴贵未加亥"
       ]
      },
      {
@@ -9373,7 +10201,7 @@
       "jiang_jia": "月将酉加午",
       "gui": "阳贵寅加亥",
       "printed": [
-       "辛日午时",
+       "辛日 午时",
        "月将酉加午",
        "阳贵寅加亥"
       ]
@@ -9395,7 +10223,7 @@
       "jiang_jia": "月将酉加巳",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日巳时",
+       "壬日 巳时",
        "月将酉加巳",
        "阳贵卯加亥"
       ]
@@ -9406,17 +10234,18 @@
       "jiang_jia": "月将酉加卯",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日卯时",
+       "癸日 卯时",
        "月将酉加卯",
-       "阳貴巳加亥"
+       "阳贵巳加亥"
       ]
      }
-    ]
+    ],
+    "page": 224
    },
    "小满": {
     "block": 4029,
     "heading": "小满后日躔在申宫",
-    "heading_printed": "小满后日踱在申宫",
+    "heading_printed": "小满后日躔在申宫",
     "jiang": "申",
     "rows": [
      {
@@ -9425,7 +10254,7 @@
       "jiang_jia": "月将申加戌",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日戌时",
+       "丙日 戌时",
        "月将申加戌",
        "阳贵酉加亥"
       ]
@@ -9436,7 +10265,7 @@
       "jiang_jia": "月将申加申",
       "gui": "阳贵亥加亥",
       "printed": [
-       "丁日申时",
+       "丁日 申时",
        "月将申加申",
        "阳贵亥加亥"
       ]
@@ -9458,7 +10287,7 @@
       "jiang_jia": "月将申加午",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日午时",
+       "戊日 午时",
        "月将申加午",
        "阳贵丑加亥"
       ]
@@ -9480,7 +10309,7 @@
       "jiang_jia": "月将申加未",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日未时",
+       "己日 未时",
        "月将申加未",
        "阳贵子加亥"
       ]
@@ -9502,7 +10331,7 @@
       "jiang_jia": "月将申加午",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日午时",
+       "庚日 午时",
        "月将申加午",
        "阳贵丑加亥"
       ]
@@ -9524,7 +10353,7 @@
       "jiang_jia": "月将申加巳",
       "gui": "阳贵寅加亥",
       "printed": [
-       "辛日巳时",
+       "辛日 巳时",
        "月将申加巳",
        "阳贵寅加亥"
       ]
@@ -9546,7 +10375,7 @@
       "jiang_jia": "月将申加辰",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日辰时",
+       "壬日 辰时",
        "月将申加辰",
        "阳贵卯加亥"
       ]
@@ -9568,20 +10397,21 @@
       "jiang_jia": "月将申加寅",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日寅时",
-       "月将申加寅-",
+       "癸日 寅时",
+       "月将申加寅",
        "阳贵巳加亥"
       ]
      }
     ],
     "flags": [
      "丙日戌时「阳贵酉加亥」：B007 表把戌列在夕（并疑当作申）；本卷作阳贵酉，合公式，B007 之疑由此可解：戌为丙日阳贵时"
-    ]
+    ],
+    "page": 225
    },
    "夏至": {
     "block": 4029,
     "heading": "夏至后日躔在未宫",
-    "heading_printed": "夏至后日踱在未宫",
+    "heading_printed": "夏至后日躔在未宫",
     "jiang": "未",
     "rows": [
      {
@@ -9590,7 +10420,7 @@
       "jiang_jia": "月将未加戌",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日戌时",
+       "乙日 戌时",
        "月将未加戌",
        "阳贵申加亥"
       ]
@@ -9601,7 +10431,7 @@
       "jiang_jia": "月将未加酉",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日酉时",
+       "丙日 酉时",
        "月将未加酉",
        "阳贵酉加亥"
       ]
@@ -9612,7 +10442,7 @@
       "jiang_jia": "月将未加未",
       "gui": "阳贵亥加亥",
       "printed": [
-       "丁日未时",
+       "丁日 未时",
        "月将未加未",
        "阳贵亥加亥"
       ]
@@ -9623,7 +10453,7 @@
       "jiang_jia": "月将未加巳",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日巳时",
+       "戊日 巳时",
        "月将未加巳",
        "阳贵丑加亥"
       ]
@@ -9645,7 +10475,7 @@
       "jiang_jia": "月将未加午",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日午时",
+       "己日 午时",
        "月将未加午",
        "阳贵子加亥"
       ]
@@ -9667,7 +10497,7 @@
       "jiang_jia": "月将未加巳",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日巳时",
+       "庚日 巳时",
        "月将未加巳",
        "阳贵丑加亥"
       ]
@@ -9689,7 +10519,7 @@
       "jiang_jia": "月将未加辰",
       "gui": "阳贵寅加亥",
       "printed": [
-       "辛日辰时",
+       "辛日 辰时",
        "月将未加辰",
        "阳贵寅加亥"
       ]
@@ -9711,7 +10541,7 @@
       "jiang_jia": "月将未加卯",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日卯时",
+       "壬日 卯时",
        "月将未加卯",
        "阳贵卯加亥"
       ]
@@ -9730,12 +10560,13 @@
     ],
     "flags": [
      "戊日亥时印「阳贵未加亥」：戊阳贵丑、阴贵未，当作「阴贵」[?]；B007 作夕亥，合"
-    ]
+    ],
+    "page": 225
    },
    "大暑": {
     "block": 4031,
     "heading": "大暑后日躔在午宫",
-    "heading_printed": "大暑后日疆在午宫",
+    "heading_printed": "大暑后日躔在午宫",
     "jiang": "午",
     "rows": [
      {
@@ -9744,7 +10575,7 @@
       "jiang_jia": "月将午加酉",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日酉时",
+       "乙日 酉时",
        "月将午加酉",
        "阳贵申加亥"
       ]
@@ -9755,7 +10586,7 @@
       "jiang_jia": "月将午加申",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日申时",
+       "丙日 申时",
        "月将午加申",
        "阳贵酉加亥"
       ]
@@ -9766,7 +10597,7 @@
       "jiang_jia": "月将午加午",
       "gui": "阳贵亥加亥",
       "printed": [
-       "丁日午时",
+       "丁日 午时",
        "月将午加午",
        "阳贵亥加亥"
       ]
@@ -9777,7 +10608,7 @@
       "jiang_jia": "月将午加辰",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日辰时",
+       "戊日 辰时",
        "月将午加辰",
        "阳贵丑加亥"
       ]
@@ -9799,7 +10630,7 @@
       "jiang_jia": "月将午加巳",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日巳时",
+       "己日 巳时",
        "月将午加巳",
        "阳贵子加亥"
       ]
@@ -9810,7 +10641,7 @@
       "jiang_jia": "月将午加辰",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日辰时",
+       "庚日 辰时",
        "月将午加辰",
        "阳贵丑加亥"
       ]
@@ -9832,7 +10663,7 @@
       "jiang_jia": "月将午加卯",
       "gui": "阳贵寅加亥",
       "printed": [
-       "辛日卯时",
+       "辛日 卯时",
        "月将午加卯",
        "阳贵寅加亥"
       ]
@@ -9854,7 +10685,7 @@
       "jiang_jia": "月将午加寅",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日寅时",
+       "壬日 寅时",
        "月将午加寅",
        "阳贵卯加亥"
       ]
@@ -9867,7 +10698,7 @@
       "printed": [
        "子时",
        "月将午加子",
-       "阴貴巳加亥"
+       "阴贵巳加亥"
       ]
      },
      {
@@ -9876,17 +10707,18 @@
       "jiang_jia": "月将午加寅",
       "gui": "阴贵卯加亥",
       "printed": [
-       "癸日寅时",
+       "癸日 寅时",
        "月将午加寅",
        "阴贵卯加亥"
       ]
      }
-    ]
+    ],
+    "page": 225
    },
    "处暑": {
     "block": 4068,
     "heading": "处暑后日躔在巳宫",
-    "heading_printed": "处暑后日膻在巳宫",
+    "heading_printed": "处暑后日躔在巳宫",
     "jiang": "巳",
     "rows": [
      {
@@ -9895,7 +10727,7 @@
       "jiang_jia": "月将巳加酉",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲日酉时",
+       "甲日 酉时",
        "月将巳加酉",
        "阳贵未加亥"
       ]
@@ -9906,7 +10738,7 @@
       "jiang_jia": "月将巳加申",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日申时",
+       "乙日 申时",
        "月将巳加申",
        "阳贵申加亥"
       ]
@@ -9917,7 +10749,7 @@
       "jiang_jia": "月将巳加未",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日未时",
+       "丙日 未时",
        "月将巳加未",
        "阳贵酉加亥"
       ]
@@ -9928,7 +10760,7 @@
       "jiang_jia": "月将巳加巳",
       "gui": "阳贵亥加亥",
       "printed": [
-       "丁日巳时",
+       "丁日 巳时",
        "月将巳加巳",
        "阳贵亥加亥"
       ]
@@ -9939,7 +10771,7 @@
       "jiang_jia": "月将巳加卯",
       "gui": "阳贵丑加亥",
       "printed": [
-       "戊日卯时",
+       "戊日 卯时",
        "月将巳加卯",
        "阳贵丑加亥"
       ]
@@ -9961,7 +10793,7 @@
       "jiang_jia": "月将巳加辰",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日辰时",
+       "己日 辰时",
        "月将巳加辰",
        "阳贵子加亥"
       ]
@@ -9972,7 +10804,7 @@
       "jiang_jia": "月将巳加卯",
       "gui": "阳贵丑加亥",
       "printed": [
-       "庚日卯时",
+       "庚日 卯时",
        "月将巳加卯",
        "阳贵丑加亥"
       ]
@@ -9994,7 +10826,7 @@
       "jiang_jia": "月将巳加戌",
       "gui": "阴贵午加亥",
       "printed": [
-       "辛日戌时",
+       "辛日 戌时",
        "月将巳加戌",
        "阴贵午加亥"
       ]
@@ -10005,7 +10837,7 @@
       "jiang_jia": "月将巳加亥",
       "gui": "阴贵巳加亥",
       "printed": [
-       "壬日亥时",
+       "壬日 亥时",
        "月将巳加亥",
        "阴贵巳加亥"
       ]
@@ -10016,17 +10848,18 @@
       "jiang_jia": "月将巳加丑",
       "gui": "阴贵卯加亥",
       "printed": [
-       "癸日丑时",
+       "癸日 丑时",
        "月将巳加丑",
        "阴贵卯加亥"
       ]
      }
-    ]
+    ],
+    "page": 226
    },
    "秋分": {
     "block": 4070,
     "heading": "秋分后日躔在辰宫",
-    "heading_printed": "秋分后日靈在辰宫",
+    "heading_printed": "秋分后日躔在辰宫",
     "jiang": "辰",
     "rows": [
      {
@@ -10035,7 +10868,7 @@
       "jiang_jia": "月将辰加申",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲日申时",
+       "甲日 申时",
        "月将辰加申",
        "阳贵未加亥"
       ]
@@ -10057,7 +10890,7 @@
       "jiang_jia": "月将辰加未",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日未时",
+       "乙日 未时",
        "月将辰加未",
        "阳贵申加亥"
       ]
@@ -10079,7 +10912,7 @@
       "jiang_jia": "月将辰加午",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日午时",
+       "丙日 午时",
        "月将辰加午",
        "阳贵酉加亥"
       ]
@@ -10090,7 +10923,7 @@
       "jiang_jia": "月将辰加辰",
       "gui": "阴贵亥加亥",
       "printed": [
-       "丁日辰时",
+       "丁日 辰时",
        "月将辰加辰",
        "阴贵亥加亥"
       ]
@@ -10101,7 +10934,7 @@
       "jiang_jia": "月将辰加卯",
       "gui": "阳贵子加亥",
       "printed": [
-       "己日卯时",
+       "己日 卯时",
        "月将辰加卯",
        "阳贵子加亥"
       ]
@@ -10112,9 +10945,9 @@
       "jiang_jia": "月将辰加酉",
       "gui": "阴贵午加亥",
       "printed": [
-       "辛日酉时",
+       "辛日 酉时",
        "月将辰加酉",
-       "阴貴午加亥"
+       "阴贵午加亥"
       ]
      },
      {
@@ -10123,7 +10956,7 @@
       "jiang_jia": "月将辰加戌",
       "gui": "阴贵巳加亥",
       "printed": [
-       "壬日戌时",
+       "壬日 戌时",
        "月将辰加戌",
        "阴贵巳加亥"
       ]
@@ -10134,20 +10967,21 @@
       "jiang_jia": "月将辰加子",
       "gui": "阴贵卯加亥",
       "printed": [
-       "癸日子时",
+       "癸日 子时",
        "月将辰加子",
-       "阴實卯加亥"
+       "阴贵卯加亥"
       ]
      }
     ],
     "flags": [
      "丁日辰时印「阴贵亥加亥」：丁阳贵亥、阴贵酉，当作「阳贵」[?]；B007 作旦辰，合"
-    ]
+    ],
+    "page": 226
    },
    "霜降": {
     "block": 4072,
     "heading": "霜降后日躔在卯宫",
-    "heading_printed": "霜降后日疆在卯宫",
+    "heading_printed": "霜降后日躔在卯宫",
     "jiang": "卯",
     "rows": [
      {
@@ -10156,7 +10990,7 @@
       "jiang_jia": "月将卯加未",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲日未时",
+       "甲日 未时",
        "月将卯加未",
        "阳贵未加亥"
       ]
@@ -10178,9 +11012,9 @@
       "jiang_jia": "月将卯加午",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日午时",
+       "乙日 午时",
        "月将卯加午",
-       "阳貴申加亥"
+       "阳贵申加亥"
       ]
      },
      {
@@ -10200,7 +11034,7 @@
       "jiang_jia": "月将卯加巳",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日巳时",
+       "丙日 巳时",
        "月将卯加巳",
        "阳贵酉加亥"
       ]
@@ -10222,7 +11056,7 @@
       "jiang_jia": "月将卯加卯",
       "gui": "阳贵亥加亥",
       "printed": [
-       "丁日卯时",
+       "丁日 卯时",
        "月将卯加卯",
        "阳贵亥加亥"
       ]
@@ -10233,7 +11067,7 @@
       "jiang_jia": "月将卯加酉",
       "gui": "阴贵巳加亥",
       "printed": [
-       "壬日酉时",
+       "壬日 酉时",
        "月将卯加酉",
        "阴贵巳加亥"
       ]
@@ -10244,7 +11078,7 @@
       "jiang_jia": "月将卯加酉",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日酉时",
+       "癸日 酉时",
        "月将卯加酉",
        "阳贵巳加亥"
       ]
@@ -10260,12 +11094,13 @@
        "阴贵卯加亥"
       ]
      }
-    ]
+    ],
+    "page": 226
    },
    "小雪": {
     "block": 4107,
     "heading": "小雪后日躔在寅宫",
-    "heading_printed": "小雪后日踴在寅宫",
+    "heading_printed": "小雪后日躔在寅宫",
     "jiang": "寅",
     "rows": [
      {
@@ -10274,7 +11109,7 @@
       "jiang_jia": "月将寅加午",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲日午时",
+       "甲日 午时",
        "月将寅加午",
        "阳贵未加亥"
       ]
@@ -10296,10 +11131,14 @@
       "jiang_jia": "月将寅加巳",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日己时",
+       "乙日 己时",
        "月将寅加巳",
        "阳贵申加亥"
-      ]
+      ],
+      "print_error": {
+       "印作": "己时",
+       "当作": "巳时"
+      }
      },
      {
       "day": "乙",
@@ -10318,7 +11157,7 @@
       "jiang_jia": "月将寅加辰",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丙日辰时",
+       "丙日 辰时",
        "月将寅加辰",
        "阳贵酉加亥"
       ]
@@ -10340,7 +11179,7 @@
       "jiang_jia": "月将寅加申",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日申时",
+       "癸日 申时",
        "月将寅加申",
        "阳贵巳加亥"
       ]
@@ -10360,12 +11199,13 @@
     "flags": [
      "甲日子时「阴贵丑加亥」合公式（寅将+亥-丑=子）；B007 印亥，B007 已疑当作子，本卷证之",
      "本卷无壬日；按公式壬日阴贵巳加亥得申时，B007 有「壬 夕申」。本卷缺此行（与下行癸日申时同时，疑排印/OCR 并去）"
-    ]
+    ],
+    "page": 227
    },
    "冬至": {
     "block": 4109,
     "heading": "冬至后日躔在丑宫",
-    "heading_printed": "冬至后日踱在丑宫",
+    "heading_printed": "冬至后日躔在丑宫",
     "jiang": "丑",
     "rows": [
      {
@@ -10374,10 +11214,14 @@
       "jiang_jia": "月将丑加巳",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲日己时",
+       "甲日 己时",
        "月将丑加巳",
        "阳贵未加亥"
-      ]
+      ],
+      "print_error": {
+       "印作": "己时",
+       "当作": "巳时"
+      }
      },
      {
       "day": "甲",
@@ -10396,7 +11240,7 @@
       "jiang_jia": "月将丑加辰",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日辰时",
+       "乙日 辰时",
        "月将丑加辰",
        "阳贵申加亥"
       ]
@@ -10418,8 +11262,8 @@
       "jiang_jia": "月将丑加丑",
       "gui": "阴贵亥加亥",
       "printed": [
-       "丙日丑时",
-       "月将丑加ai",
+       "丙日 丑时",
+       "月将丑加丑",
        "阴贵亥加亥"
       ]
      },
@@ -10429,7 +11273,7 @@
       "jiang_jia": "月将丑加卯",
       "gui": "阴贵酉加亥",
       "printed": [
-       "丁日卯时",
+       "丁日 卯时",
        "月将丑加卯",
        "阴贵酉加亥"
       ]
@@ -10440,7 +11284,7 @@
       "jiang_jia": "月将丑加辰",
       "gui": "阴贵申加亥",
       "printed": [
-       "己日辰时",
+       "己日 辰时",
        "月将丑加辰",
        "阴贵申加亥"
       ]
@@ -10451,7 +11295,7 @@
       "jiang_jia": "月将丑加未",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日未时",
+       "癸日 未时",
        "月将丑加未",
        "阳贵巳加亥"
       ]
@@ -10470,12 +11314,13 @@
     ],
     "flags": [
      "癸日酉时印「阴贵巳加亥」：癸阴贵卯，且丑将加酉则卯加亥，当作「阴贵卯加亥」[?]（巳为阳贵，上行未时已用）；B007 作夕酉，合"
-    ]
+    ],
+    "page": 227
    },
    "大寒": {
     "block": 4113,
     "heading": "大寒后日躔在子宫",
-    "heading_printed": "大寒后日蹦在子宫",
+    "heading_printed": "大寒后日躔在子宫",
     "jiang": "子",
     "rows": [
      {
@@ -10484,7 +11329,7 @@
       "jiang_jia": "月将子加辰",
       "gui": "阳贵未加亥",
       "printed": [
-       "甲日辰时",
+       "甲日 辰时",
        "月将子加辰",
        "阳贵未加亥"
       ]
@@ -10506,7 +11351,7 @@
       "jiang_jia": "月将子加卯",
       "gui": "阳贵申加亥",
       "printed": [
-       "乙日卯时.",
+       "乙日 卯时",
        "月将子加卯",
        "阳贵申加亥"
       ]
@@ -10528,7 +11373,7 @@
       "jiang_jia": "月将子加子",
       "gui": "阴贵亥加亥",
       "printed": [
-       "丙日子时",
+       "丙日 子时",
        "月将子加子",
        "阴贵亥加亥"
       ]
@@ -10539,7 +11384,7 @@
       "jiang_jia": "月将子加寅",
       "gui": "阳贵酉加亥",
       "printed": [
-       "丁日寅时",
+       "丁日 寅时",
        "月将子加寅",
        "阳贵酉加亥"
       ]
@@ -10550,7 +11395,7 @@
       "jiang_jia": "月将子加卯",
       "gui": "阴贵申加亥",
       "printed": [
-       "己H卯时",
+       "己日 卯时",
        "月将子加卯",
        "阴贵申加亥"
       ]
@@ -10561,7 +11406,7 @@
       "jiang_jia": "月将子加申",
       "gui": "阳贵卯加亥",
       "printed": [
-       "壬日申时",
+       "壬日 申时",
        "月将子加申",
        "阳贵卯加亥"
       ]
@@ -10572,7 +11417,7 @@
       "jiang_jia": "月将子加午",
       "gui": "阳贵巳加亥",
       "printed": [
-       "癸日午时",
+       "癸日 午时",
        "月将子加午",
        "阳贵巳加亥"
       ]
@@ -10591,7 +11436,8 @@
     ],
     "flags": [
      "丁日寅时印「阳贵酉加亥」：丁阴贵酉，当作「阴贵」[?]；B007 作夕寅，合"
-    ]
+    ],
+    "page": 227
    }
   }
  },
@@ -10601,12 +11447,12 @@
    4146,
    4177
   ],
-  "note": "每格=该时所临天将（十二天将）。戊庚同贵人，合为一行。时与地支对应：甲丙庚壬=卯午酉子，艮巽坤乾=寅巳申亥，癸乙丁辛=丑辰未戌（据天将核算得出，见 notes）。",
+  "note": "每格=该时所临天将（十二天将）。戊庚同贵人，合为一行。时与地支对应：甲丙庚壬=卯午酉子，艮巽坤乾=寅巳申亥，癸乙丁辛=丑辰未戌（据天将核算得出，见 notes）。 图版核实：432 格与 docx 录文全同（腾蛇印作「螣蛇」，此处统一作腾蛇）。",
   "sections": {
    "雨水": {
     "block": 4147,
     "heading": "雨水后日躔在亥宫用甲丙庚壬时",
-    "heading_printed": "雨水后日踱在亥宫用甲丙庚壬时",
+    "heading_printed": "雨水后日躔在亥宫用甲丙庚壬时",
     "use": "甲丙庚壬",
     "rows": {
      "甲日": [
@@ -10663,12 +11509,13 @@
       "庚天空",
       "壬太常"
      ]
-    }
+    },
+    "page": 228
    },
    "春分": {
     "block": 4150,
     "heading": "春分后日躔在戌宫用艮巽坤乾时",
-    "heading_printed": "春分后日疆在戌宫用艮巽坤乾时",
+    "heading_printed": "春分后日躔在戌宫用艮巽坤乾时",
     "use": "艮巽坤乾",
     "rows": {
      "甲日": [
@@ -10726,14 +11573,24 @@
       "乾白虎"
      ]
     },
-    "flags": [
-     "乙日坤 OCR「太阳」→太阴（阳贵推得太阴）；丙日艮 OCR「太后」→天后（阴贵推得天后）"
+    "page": 228,
+    "print_errors": [
+     {
+      "格": "乙日坤",
+      "印作": "坤太阳",
+      "当作": "坤太阴"
+     },
+     {
+      "格": "丙日艮",
+      "印作": "艮太后",
+      "当作": "艮天后"
+     }
     ]
    },
    "谷雨": {
     "block": 4153,
     "heading": "谷雨后日躔在酉宫用癸乙丁辛时",
-    "heading_printed": "谷雨后日踱在酉宫用癸乙丁辛时",
+    "heading_printed": "谷雨后日躔在酉宫用癸乙丁辛时",
     "use": "癸乙丁辛",
     "rows": {
      "甲日": [
@@ -10790,12 +11647,13 @@
       "丁勾陈",
       "辛太常"
      ]
-    }
+    },
+    "page": 228
    },
    "小满": {
     "block": 4155,
     "heading": "小满后日躔在申宫用甲丙庚壬时",
-    "heading_printed": "小满后日踱大申宫用甲丙庚壬时",
+    "heading_printed": "小满后日躔大申宫用甲丙庚壬时",
     "use": "甲丙庚壬",
     "rows": {
      "甲日": [
@@ -10852,12 +11710,20 @@
       "庚玄武",
       "壬白虎"
      ]
-    }
+    },
+    "page": 229,
+    "print_errors": [
+     {
+      "格": "表头",
+      "印作": "小满后日躔大申宫用甲丙庚壬时",
+      "当作": "小满后日躔在申宫用甲丙庚壬时"
+     }
+    ]
    },
    "夏至": {
     "block": 4158,
     "heading": "夏至后日躔在未宫用艮巽坤乾时",
-    "heading_printed": "夏至后日踱在未宫用艮巽坤乾时",
+    "heading_printed": "夏至后日躔在未宫用艮巽坤乾时",
     "use": "艮巽坤乾",
     "rows": {
      "甲日": [
@@ -10918,12 +11784,13 @@
     "flags": [
      "本节四时（艮寅巽巳坤申乾亥）各日一律取阳贵（昼贵）推得；而同中气贵登天门表以亥为夜。乾时用阳贵存疑",
      "丙日坤印「太常」：阳贵推得朱雀（同行巽亦朱雀），太常乃阴贵之值；与本节其余各日用阳贵不一 [?]"
-    ]
+    ],
+    "page": 229
    },
    "大暑": {
     "block": 4161,
     "heading": "大暑后日躔在午宫用癸乙丁辛时",
-    "heading_printed": "大暑后日踴在午宫用癸乙丁辛时",
+    "heading_printed": "大暑后日躔在午宫用癸乙丁辛时",
     "use": "癸乙丁辛",
     "rows": {
      "甲日": [
@@ -10980,12 +11847,13 @@
       "丁天后",
       "辛天后"
      ]
-    }
+    },
+    "page": 229
    },
    "处暑": {
     "block": 4163,
     "heading": "处暑后日躔在巳宫用甲丙庚壬时",
-    "heading_printed": "处暑后日靈在巳宫用甲丙庚壬时",
+    "heading_printed": "处暑后日躔在巳宫用甲丙庚壬时",
     "use": "甲丙庚壬",
     "rows": {
      "甲日": [
@@ -11042,12 +11910,13 @@
       "庚天乙",
       "壬太阴"
      ]
-    }
+    },
+    "page": 230
    },
    "秋分": {
     "block": 4166,
     "heading": "秋分后日躔在辰宫用艮巽坤乾时",
-    "heading_printed": "秋分后日踱在辰宫用艮巽坤乾时",
+    "heading_printed": "秋分后日躔在辰宫用艮巽坤乾时",
     "use": "艮巽坤乾",
     "rows": {
      "甲日": [
@@ -11104,12 +11973,13 @@
       "坤腾蛇",
       "乾天后"
      ]
-    }
+    },
+    "page": 230
    },
    "霜降": {
     "block": 4169,
     "heading": "霜降后日躔在卯宫用癸乙丁辛时",
-    "heading_printed": "霜降后日疆在卯宫用癸乙丁辛时",
+    "heading_printed": "霜降后日躔在卯宫用癸乙丁辛时",
     "use": "癸乙丁辛",
     "rows": {
      "甲日": [
@@ -11166,12 +12036,13 @@
       "丁朱雀",
       "辛天乙"
      ]
-    }
+    },
+    "page": 230
    },
    "小雪": {
     "block": 4171,
     "heading": "小雪后日躔在寅宫用甲丙庚壬时",
-    "heading_printed": "小雪后日踴在寅宫用甲丙庚壬时",
+    "heading_printed": "小雪后日躔在寅宫用甲丙庚壬时",
     "use": "甲丙庚壬",
     "rows": {
      "甲日": [
@@ -11228,12 +12099,13 @@
       "庚玄武",
       "壬天后"
      ]
-    }
+    },
+    "page": 231
    },
    "冬至": {
     "block": 4174,
     "heading": "冬至后日躔在丑宫用艮巽坤乾时",
-    "heading_printed": "冬至后日踱在丑宫用艮巽坤乾时",
+    "heading_printed": "冬至后日躔在丑宫用艮巽坤乾时",
     "use": "艮巽坤乾",
     "rows": {
      "甲日": [
@@ -11293,12 +12165,13 @@
     },
     "flags": [
      "癸日坤印「太阴」：坤（申）本节用阳贵，阳贵推得太常（阴贵得朱雀），两不合 [?]"
-    ]
+    ],
+    "page": 231
    },
    "大寒": {
     "block": 4177,
     "heading": "大寒后日躔在子宫用癸乙丁辛时",
-    "heading_printed": "大寒后日踱大子宫用癸乙丁辛时",
+    "heading_printed": "大寒后日躔大子宫用癸乙丁辛时",
     "use": "癸乙丁辛",
     "rows": {
      "甲日": [
@@ -11358,8 +12231,32 @@
     },
     "flags": [
      "戊庚日辛印「太常」、己日辛印「白虎」：本节辛（戌）用阴贵，戊庚应得白虎、己应得太常——两格互换 [?]"
+    ],
+    "page": 231,
+    "print_errors": [
+     {
+      "格": "表头",
+      "印作": "大寒后日躔大子宫用癸乙丁辛时",
+      "当作": "大寒后日躔在子宫用癸乙丁辛时"
+     }
     ]
    }
   }
+ },
+ "pages": {
+  "目录": 202,
+  "日表小序": 203,
+  "六十日时辰定局": [
+   204,
+   223
+  ],
+  "贵登天门时定局": [
+   224,
+   227
+  ],
+  "四大吉时定局": [
+   228,
+   231
+  ]
  }
 }
