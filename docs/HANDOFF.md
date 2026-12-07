@@ -36,7 +36,8 @@
 - 其他：暂无。
 
 ### 0.6 另一个账户做了什么（由另一个账户补写：分支、提交号、状态）
-- （待补）
+- `claude/ios-shell`：iOS 壳准备（Capacitor 8 配置、App 内购、原生 Apple 登录、App 内隐藏 Google 与网页付款、ALLOWED_ORIGINS）。已推送，**未合进主线**；iOS 工程要在 Mac 上 `npx cap add ios` 生成（Node ≥ 22），步骤见 docs/ios/IOS.md。待创始人定：Keychain 存会话。
+- `claude/mobile-ui`、`claude/qiming`：见各自分支的本节。
 
 ## 1. 仓库与分支
 

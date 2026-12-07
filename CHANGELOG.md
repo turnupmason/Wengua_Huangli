@@ -1,5 +1,13 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-07 · iOS 壳准备（分支 claude/ios-shell；网页行为不变，未上架）
+- Capacitor 8 壳配置（`apps/huangli/capacitor.config.ts`，appId `com.wengualabs.huangli`，名称 问卦•黄历）；`npm run build:app`／`ios:sync`，App 构建读 `.env.app`，接口走 https://wengualabs.com/huangli/api。
+- App 内购：iOS 壳里自动换用 RevenueCat iOS SDK（`store.ts` nativeStore），只卖黄历两个商品、权益 huangli_member，含恢复购买；App 里不走网页付款。
+- 原生「通过 Apple 登录」（`native.ts`），iOS 壳里不显示 Google；「官网」链接在壳里不显示。
+- 黄历 Worker `ALLOWED_ORIGINS` 加 `capacitor://localhost`（合进主线部署后生效）。
+- 上架步骤、各后台要填的值、真机核对表：docs/ios/IOS.md；RELEASE R6–R8 已更新。
+- 验证：npx tsc --noEmit；npx vitest run 608 passed／1 skipped；npm run build:site、build:app 通过。**iOS 工程未生成、未真机测试**（Capacitor 8 CLI 要 Node ≥ 22，需 Mac）。
+
 ## 2026-12-07 · 网页版上线最新版；典籍、推算在线上可用；手机窄屏不溢出
 - 创始人「修复完部署啊，肯定最新的」：主线 claude/huangli-bootstrap 推送后由 Cloudflare 自动部署 wengua-huangli；线上 /huangli/api/almanac/ziliao 已是 1.18.0 时辰口径。
 - 典籍资料此前没进 Worker，线上 /api/knowledge 一律 404（典籍、解梦、坐向配日子打不开）：构建时由 scripts/build-kb.ts 算好书目、清理稿、解梦表放进 dist/kb/，Worker 加 /api/knowledge/* 只读现成结果，会员把关不变，/kb/* 不让直接下载。

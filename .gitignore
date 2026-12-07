@@ -5,6 +5,8 @@ dist/
 !.env.example
 # 官网子路径构建（wengualabs.com/huangli/app）用的公开值，不是密钥；见 docs/site/INTEGRATION.md
 !.env.site
+# iOS 壳（Capacitor）构建用的公开值，见 docs/ios/IOS.md
+!.env.app
 *.log
 .DS_Store
 test-results/

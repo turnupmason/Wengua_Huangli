@@ -63,7 +63,8 @@ export function pickHash(r: PickRoute): string {
 }
 
 // 网页版放在 wengualabs.com/huangli/app/：顶栏给一个回官网的入口；原生壳里不显示（本地开发也显示，方便看）。
-const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+// iOS 壳里页面是 capacitor://localhost，也叫 localhost，所以先认 http(s)。
+const ON_SITE = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));

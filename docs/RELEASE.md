@@ -9,9 +9,9 @@
 | R3 | 官网接入 `/huangli` 介绍页、`/huangli/app/` 转发与首页「黄历」入口 | 原仓库单独分支，见 docs/site/INTEGRATION.md | **2026-12-07 已上线**：原仓库 main `3dcbb35`、`87df399`；线上实测 `/`、`/huangli/`、`/huangli/app/`、`/huangli/api/*` 正常 |
 | R4 | Supabase：在 Authentication → URL Configuration 加黄历网页版回跳地址 | 地址 `https://wengualabs.com/huangli/app/` | 不需要：已有 `https://wengualabs.com/**` |
 | R5 | 客户端登录界面接入（Apple、Google、邮箱验证码、内部号密码、手机号） | 已迁（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`）；需 `VITE_SUPABASE_*`，Supabase 后台 Redirect URLs 加黄历网址；真账号待验证 | 已开发待验证 |
-| R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
-| R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |
-| R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
+| R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行（步骤见 docs/ios/IOS.md 2.1；另须 Supabase Apple 提供方加 Client ID，2.2） |
+| R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行（步骤、内购商品表、App 隐私填法见 docs/ios/IOS.md 2.3） |
+| R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | **2026-12-07 Claude（`claude/ios-shell`）**：壳配置、App 内购（RevenueCat iOS）、原生 Apple 登录、App 内隐藏 Google 与网页付款已写好，测试与构建通过；**iOS 工程未生成、未真机测**（Capacitor 8 CLI 要 Node ≥ 22，需 Mac）。逐项步骤与真机核对表见 docs/ios/IOS.md；Keychain 存会话待定 |
 | R9 | 黄历内购商品：`huangli.member.monthly` $14.99、`huangli.member.yearly` $69.99，3 天免费试用（D-0007）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购待壳 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
 

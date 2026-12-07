@@ -7,6 +7,8 @@
  */
 import type { Package, Purchases } from '@revenuecat/purchases-js';
 import { CLOUD, accountsReady, supabase, webStoreReady } from './cloud';
+import type { PurchasesPackage } from '@revenuecat/purchases-capacitor';
+import { isNative } from './native';
 
 /** 黄历的 RevenueCat 权益与 Offering（D-0009）；Offering 名可用 VITE_REVENUECAT_OFFERING 换。 */
 export const HUANGLI_ENTITLEMENT = 'huangli_member';
@@ -148,6 +150,84 @@ const webStore: PurchaseProvider = {
   },
 };
 
+// ---------------------------------------------------------------- iOS 壳：App 内购（RevenueCat iOS SDK；未在真机验证，见 docs/ios/IOS.md）
+
+/** RevenueCat → 问卦项目 → API keys → App Store 应用的公开 key（appl_…），构建时由 .env.app 给。 */
+const IOS_KEY = ((import.meta.env ?? {}) as Record<string, string | undefined>).VITE_REVENUECAT_IOS_KEY ?? '';
+export const nativeStoreReady = () => isNative() && !!IOS_KEY && accountsReady();
+
+let who: string | null = null;
+async function rcNative() {
+  const { data } = await (await supabase()).auth.getSession();
+  const u = data.session?.user;
+  if (!u || u.is_anonymous) throw new Error('no-account');
+  const { Purchases } = await import('@revenuecat/purchases-capacitor');
+  if (who === null) await Purchases.configure({ apiKey: IOS_KEY, appUserID: u.id });
+  else if (who !== u.id) await Purchases.logIn({ appUserID: u.id });
+  who = u.id;
+  return Purchases;
+}
+
+/** 只看黄历的 Offering（梅花易数的 current 绝不能在这里卖）。 */
+async function nativePackages(): Promise<Map<string, PurchasesPackage>> {
+  const all = (await (await rcNative()).getOfferings()).all;
+  const own = Object.entries(all).find(([id]) => id.toLowerCase() === HUANGLI_OFFERING.toLowerCase())?.[1];
+  const out = new Map<string, PurchasesPackage>();
+  for (const p of own?.availablePackages ?? []) {
+    const id = PACKAGE_PRODUCT[p.identifier] ?? p.product.identifier;
+    if (/^huangli\./.test(id) && !out.has(id)) out.set(id, p);
+  }
+  return out;
+}
+
+const UNIT_DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
+
+export const nativeStore: PurchaseProvider = {
+  available: true,
+  isTest: false,
+  async buy(product) {
+    try {
+      const pkg = (await nativePackages()).get(product);
+      if (!pkg) return { ok: false, error: 'product-not-found' };
+      await (await rcNative()).purchasePackage({ aPackage: pkg });
+      changed();
+      return { ok: true };
+    } catch (e) {
+      return (e as { userCancelled?: boolean | null })?.userCancelled ? { ok: false, cancelled: true } : { ok: false, error: (e as Error)?.message ?? 'purchase-failed' };
+    }
+  },
+  async restore() {
+    const { customerInfo } = await (await rcNative()).restorePurchases();
+    changed();
+    return !!customerInfo.entitlements.active[HUANGLI_ENTITLEMENT];
+  },
+  async prices() {
+    try {
+      const out: Partial<Record<HuangliProductId, string>> = {};
+      for (const [id, p] of await nativePackages()) out[id as HuangliProductId] = p.product.priceString;
+      return out;
+    } catch {
+      return {};
+    }
+  },
+  async freeTrials() {
+    try {
+      const out: Partial<Record<HuangliProductId, number>> = {};
+      for (const [id, p] of await nativePackages()) {
+        const t = p.product.introPrice;
+        if (t && t.price === 0) out[id as HuangliProductId] = (UNIT_DAYS[t.periodUnit] ?? 0) * t.periodNumberOfUnits;
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  },
+  async manage() {
+    const { customerInfo } = await (await rcNative()).getCustomerInfo();
+    if (customerInfo.managementURL) window.open(customerInfo.managementURL, '_blank');
+  },
+};
+
 /** 开发预览没配键值：点了就算「买到」，不扣款（服务器上的会员仍由 HUANGLI_DEV_ENTITLEMENT 决定）。 */
 const testStore: PurchaseProvider = {
   available: true,
@@ -164,4 +244,7 @@ const noStore: PurchaseProvider = {
   restore: async () => false,
 };
 
-export const purchaseProvider: PurchaseProvider = webStoreReady() ? webStore : !accountsReady() && import.meta.env?.DEV ? testStore : noStore;
+// iOS 壳里只用 App 内购（native.ts），绝不走网页付款（App Store 规则）。
+export const purchaseProvider: PurchaseProvider = isNative()
+  ? nativeStoreReady() ? nativeStore : noStore
+  : webStoreReady() ? webStore : !accountsReady() && import.meta.env?.DEV ? testStore : noStore;
