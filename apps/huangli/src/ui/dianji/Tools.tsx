@@ -184,7 +184,7 @@ function QimenTool() {
         <div className="pro-form">
           <DateTime date={date} time={time} onDate={setDate} onTime={setTime} />
           <label>阴遁中五寄宫<select value={ji} onChange={(e) => setJi(e.target.value as 'kun')}><option value="kun">寄坤二（两书主说）</option><option value="gen">寄艮八（一本；汉阴居士歌例）</option></select></label>
-          <label>置闰阈值<select value={thr} onChange={(e) => setThr(Number(e.target.value))}><option value={8}>超神 8 日置闰（复现 B046 康熙例）</option><option value={7}>超神 7 日（B047「符头先到七日便当作闰」）</option></select></label>
+          <label>置闰阈值<select value={thr} onChange={(e) => setThr(Number(e.target.value))}><option value={8}>超神 8 日置闰（《奇门遁甲统宗》例）</option><option value={7}>超神 7 日（《御定奇门宝鉴》「符头先到七日便当作闰」）</option></select></label>
         </div>
       </section>
       {!r ? (
@@ -219,7 +219,7 @@ function QimenTool() {
             </div>
           </section>
           <section className="pro-card">
-            <h3>格局<small>B046 第四节、B047；只列能由盘面直接判定的</small></h3>
+            <h3>格局<small>出自《奇门遁甲统宗》《御定奇门宝鉴》；只列能由盘面直接判定的</small></h3>
             {r.ge.length ? (
               <ul className="dj-keti">
                 {r.ge.map((g, i) => (
@@ -236,7 +236,6 @@ function QimenTool() {
             <p className="dj-related">
               <a href="#/dianji/book?b=B046">奇门遁甲统宗</a>
               <a href="#/dianji/book?b=B047">御定奇门宝鉴</a>
-              <a href="#/dianji/data?p=sources%2Fdata%2FB046-qimen-1080ju.json">1 080 盘全表</a>
             </p>
           </section>
         </>
@@ -276,7 +275,7 @@ function HehunTool() {
           <label>女方出生日期<input type="date" value={f.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && setF({ ...f, date: e.target.value })} /></label>
           <label>女方出生时刻<input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></label>
         </div>
-        <p className="pro-why">生辰只在这台设备上计算，不上传。各法结论并列，不合成总分；B080 作者自己也说纳音、属相不可单用，正宗做法是两造八字合看、以用神互补为本。</p>
+        <p className="pro-why">生辰只在这台设备上计算，不上传。各法结论并列，不合成总分；《八字合婚》作者自己也说纳音、属相不可单用，正宗做法是两造八字合看、以用神互补为本。</p>
       </section>
       {tables.error ? (
         <p className="alm-state is-error">合婚用的数据表取不到，稍后再试。</p>
@@ -299,8 +298,7 @@ function HehunTool() {
             ))}
           </ul>
           <p className="dj-related">
-            <a href="#/dianji/book?b=B080">八字合婚整理稿</a>
-            <a href="#/dianji/data?p=sources%2Fdata%2FB050-60nv.json">六十女全表</a>
+            <a href="#/dianji/book?b=B080">《八字合婚》全文</a>
             <a href="#/pick?e=jiaqu">按女命选嫁娶日（选日子 › 婚嫁）</a>
           </p>
         </section>

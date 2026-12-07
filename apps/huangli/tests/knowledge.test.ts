@@ -32,22 +32,37 @@ const call = (p: string, member: boolean | null) =>
 describe('/api/knowledge', () => {
   beforeAll(() => resetKnowledgeIndex());
 
-  it('书目免费：六壬有 B044、B045；奇门 B046 挂上脚本与 1080 盘；数据归书', async () => {
+  it('书目免费：六壬有 B044、B045；奇门 B046 只列要义正文，不列脚本、数据、盘点', async () => {
     const a = await call('/api/knowledge/index', null);
     expect(a.status).toBe(200);
     const idx = a.body as DianjiIndex;
     const liuren = idx.fields.find((f) => f.id === 'liuren')!;
     expect(liuren.books.map((b) => b.id)).toEqual(expect.arrayContaining(['B044', 'B045']));
     const b046 = idx.fields.find((f) => f.id === 'qimen')!.books.find((b) => b.id === 'B046')!;
-    expect(b046.docs.map((d) => d.path)).toContain('knowledge/qimen/qimen_pan.py');
-    expect(b046.data.map((d) => d.path)).toContain('sources/data/B046-qimen-1080ju.json');
-    expect(b046.ledger.map((d) => d.path)).toContain('sources/books/B046.md');
     expect(b046.title).toBe('《奇门遁甲统宗》');
-    expect(b046.source).toContain('奇门');
+    expect(b046.docs.map((d) => d.path)).toEqual(['knowledge/qimen/B046-奇门遁甲统宗.md']);
     expect(idx.fields.find((f) => f.id === 'yunqi')!.books.map((b) => b.id)).toContain('B051');
-    expect(idx.docCount).toBeGreaterThan(130);
-    expect(idx.dataCount).toBeGreaterThan(200);
+    expect(idx.docCount).toBeGreaterThan(90);
   });
+
+  // 创始人 2026-12-06：App 上不显示审定标记、AI／整理说法、台账编号、PDF 页码、文件路径、规则集版本、「底本待核」
+  const FORBIDDEN = /AI|Claude|审定|录入|sha256|Desktop|docs\/|\.json|\.md|\.py|B\d{3}|p\d{3}|@\d+\.\d+\.\d+|底本待核|台账|创始人/;
+  it('书目与每篇全文都不含内部语句', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    const shown = JSON.stringify(idx.fields.map((f) => f.books.map((b) => [b.title, b.summary, b.toc, b.docs.map((d) => d.title)])));
+    expect(shown.match(FORBIDDEN)?.[0] ?? null).toBeNull();
+    const bad: string[] = [];
+    for (const f of idx.fields)
+      for (const b of f.books)
+        for (const d of b.docs) {
+          const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(d.path)}`, true)).body as { text: string }).text;
+          // 只查显示出来的文字（链接地址不显示）
+          const visible = text.replace(/\]\([^)]*\)/g, ']');
+          const m = visible.match(FORBIDDEN);
+          if (m) bad.push(`${d.path}: ${visible.slice(Math.max(0, m.index! - 30), m.index! + 30)}`);
+        }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 60000);
 
   it('全文、数据、检索要会员；未登录 401，免费 403', async () => {
     expect((await call('/api/knowledge/doc?p=knowledge/liuren/B044-大六壬指南.md', null)).status).toBe(401);
@@ -63,6 +78,7 @@ describe('/api/knowledge', () => {
     expect((await call('/api/knowledge/doc?p=../apps/huangli/.env', true)).status).toBe(404);
     expect((await call('/api/knowledge/doc?p=knowledge/../../CLAUDE.md', true)).status).toBe(404);
     expect((await call('/api/knowledge/data?p=knowledge/liuren/B044-大六壬指南.md', true)).status).toBe(404);
+    expect((await call('/api/knowledge/doc?p=sources/books/B046.md', true)).status).toBe(404);
   });
 
   it('检索：多词同行命中，带标题与行号', async () => {

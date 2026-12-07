@@ -26,7 +26,6 @@
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 17px var(--hd); }
 .dj-books span { font: 13px/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
-.dj-id { font: 12px var(--sn); color: var(--jin); }
 
 .dj-summary p { margin: 0; font: 14.5px/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .dj-summary details { margin-top: 10px; font: 14px/1.8 var(--sn); }
@@ -41,7 +40,6 @@
 .dj-files li { font: 14px/1.5 var(--sn); overflow-wrap: anywhere; }
 .dj-files a { display: inline-block; padding: 6px 0; color: var(--mo); }
 .dj-files a[aria-current='page'] { font-weight: 700; color: var(--zhu); }
-.dj-files small { color: var(--mo-3); }
 
 .dj-reader h3 small { overflow-wrap: anywhere; }
 .dj-md { font: 15px/1.85 var(--bd); color: var(--mo); overflow-wrap: anywhere; }
@@ -70,15 +68,6 @@
 .dj-hits small { font: 12px var(--sn); color: var(--mo-3); }
 .dj-hits span { font: 14px/1.7 var(--sn); overflow-wrap: anywhere; }
 
-.dj-data { display: grid; gap: 10px; min-width: 0; }
-.dj-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font: 14px var(--sn); color: var(--mo-3); }
-.dj-crumbs button, .dj-drill { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 13px var(--sn); cursor: pointer; }
-.dj-crumbs button[aria-current='true'] { border-color: var(--mo); font-weight: 600; }
-.dj-drill { min-height: 30px; color: var(--zhu); border-color: var(--zhu); white-space: nowrap; }
-.dj-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 14px var(--sn); color: var(--mo-2); }
-.dj-filter input { flex: 1; min-width: 160px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
-.dj-data .dj-table { max-height: 70vh; margin: 0; }
-.dj-more { justify-self: start; }
 
 /* 工具 */
 .dj-tool { display: grid; gap: 16px; }

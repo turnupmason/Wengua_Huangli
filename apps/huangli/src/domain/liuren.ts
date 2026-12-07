@@ -238,19 +238,19 @@ export function liuren(inp: LiurenInput): LiurenPan {
 /** 课体（B044 第三节、B045 课目）：只列条件能由盘面直接判定的；行年、太岁、旺相等另需资料的不判。 */
 function ketiOf(c: { g: string; z: string; jg: string; off: number; ke4: LiurenKe[]; chuan: LiurenChuan[]; method: string; shun: boolean; guiDi: string; hourZhi: string; xunHead: string; tian: (d: string) => string; jiangOf: string[] }): LiurenKeti[] {
   const out: LiurenKeti[] = [];
-  const add = (name: string, note: string, src = 'B044') => out.push({ name, note, src });
+  const add = (name: string, note: string, src = '《大六壬指南》') => out.push({ name, note, src });
   const m = c.method;
   const NOTE: Record<string, string> = {
     元首: '象天，先喜后忧，事简', 重审: '法地，先迷后利', 知一: '得一为宜；事起同类', 涉害: '艰难稽迟，苦尽甘来', 见机: '宜速决', 察微: '宜究精微，防暗害', 缀瑕: '两雄相争、牵连日久',
     蒿矢: '力弱，所卜难成；始惊终无事', 弹射: '力弱；己谋人，利客', 别责: '无力，利守；事不备', 八专: '帷簿不修，不利妇人', 自任: '伏吟刚日，主静', 自信: '伏吟柔日，主静', 伏吟: '主静',
     虎视转蓬: '出外稽留', 冬蛇掩目: '虚惊不伤人', '无依（井栏）': '来去不定，主远', 返吟: '反复不定',
   };
-  for (const part of m.split('·')) if (NOTE[part]) add(part === '八专' ? '八专（帷簿）' : part, NOTE[part], ['缀瑕', '涉害'].includes(part) ? 'B045' : 'B044');
+  for (const part of m.split('·')) if (NOTE[part]) add(part === '八专' ? '八专（帷簿）' : part, NOTE[part], ['缀瑕', '涉害'].includes(part) ? '《六壬大全》' : '《大六壬指南》');
   if (m.startsWith('返吟') && !m.includes('无依')) add('返吟', NOTE['返吟']);
   const cz = c.chuan.map((x) => x.zhi);
   const set = new Set(cz);
   const all = (s: string) => [...s].every((x) => set.has(x));
-  if (new Set(cz).size === 1) add('独足', '三传同一神，事难行', 'B045');
+  if (new Set(cz).size === 1) add('独足', '三传同一神，事难行', '《六壬大全》');
   if (cz.every((x) => '子午卯酉'.includes(x))) add('三交', '藏匿阴私');
   if (cz.every((x) => '寅申巳亥'.includes(x)) && new Set(cz).size === 3) add('玄胎', '隐匿或胎孕');
   if (cz.every((x) => '辰戌丑未'.includes(x)) && new Set(cz).size === 3) add('稼穑', '自微至著');
@@ -275,9 +275,9 @@ function ketiOf(c: { g: string; z: string; jg: string; off: number; ke4: LiurenK
   if (ke(xing(c.hourZhi), xing(c.g)) && ke(xing(cz[0]), xing(c.g))) add('天网', '时与用神并克日干，囚系、凶病');
   if ('乙戊己辛壬'.includes(c.g) && '子午卯酉'.includes(c.z) && c.tian(c.z) === '丑') add('九丑', '家长有灾');
   const [j0, j2] = [c.chuan[0].jiang, c.chuan[2].jiang];
-  if (cz.some((x) => '卯酉'.includes(x)) && ((j0 === '天后' && j2 === '六合') || (j0 === '六合' && j2 === '天后'))) add(j0 === '天后' ? '淫泆（泆女）' : '淫泆（狡童）', '淫奔', 'B045');
-  if (cz.includes(c.xunHead[1])) add('六仪', '旬首入传', 'B045');
-  if (cz.includes(XUN_QI[c.xunHead])) add('三奇', '旬奇入传', 'B045');
+  if (cz.some((x) => '卯酉'.includes(x)) && ((j0 === '天后' && j2 === '六合') || (j0 === '六合' && j2 === '天后'))) add(j0 === '天后' ? '淫泆（泆女）' : '淫泆（狡童）', '淫奔', '《六壬大全》');
+  if (cz.includes(c.xunHead[1])) add('六仪', '旬首入传', '《六壬大全》');
+  if (cz.includes(XUN_QI[c.xunHead])) add('三奇', '旬奇入传', '《六壬大全》');
   return out;
 }
 
