@@ -5,6 +5,7 @@
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
  *   #/pro
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
+ *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { EVENT_LIST, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
@@ -16,7 +17,7 @@ import { TodayView } from './TodayView';
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazy(() => import('./dianji/DianjiView'));
 
-type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro' } | { page: 'dianji'; hash: string };
+type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro' } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -27,6 +28,7 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
   if (path === '/pro') return { page: 'pro' };
+  if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
   if (path === '/dianji' || path.startsWith('/dianji/')) return { page: 'dianji', hash };
   if (path === '/pick') {
     const d = q.get('d');
@@ -58,7 +60,6 @@ export function pickHash(r: PickRoute): string {
   return `#/pick?${q.toString()}`;
 }
 
-const BIG_KEY = 'huangli.bigtext';
 // 网页版放在 wengualabs.com/huangli/app/：顶栏给一个回官网的入口；原生壳里不显示（本地开发也显示，方便看）。
 const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
@@ -67,13 +68,6 @@ export function App() {
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
   const [nav, setNav] = useState(0);
   const ent = useEntitlement();
-  const [big, setBig] = useState(() => {
-    try {
-      return localStorage.getItem(BIG_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
   useEffect(() => {
     const on = () => {
       setRoute(parseRoute(location.hash));
@@ -82,14 +76,6 @@ export function App() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle('is-big', big);
-    try {
-      localStorage.setItem(BIG_KEY, big ? '1' : '0');
-    } catch {
-      /* 只是方便 */
-    }
-  }, [big]);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
   const quietly = (hash: string) => history.replaceState(null, '', hash);
   const go = (hash: string) => {
@@ -110,13 +96,18 @@ export function App() {
           <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>选日子</a>
           <a href="#/pro" aria-current={tab === 'pro' ? 'page' : undefined}>出日课</a>
           <a href="#/dianji" aria-current={tab === 'dianji' ? 'page' : undefined}>典籍</a>
+          <a href="#/tuisuan" aria-current={tab === 'tuisuan' ? 'page' : undefined}>推算</a>
         </nav>
-        <button type="button" className="app-big" aria-pressed={big} onClick={() => setBig(!big)} title="较大字号">{big ? '标准字' : '大字'}</button>
       </header>
       <main className="app-main">
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && <ProView entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
+        {route.page === 'tuisuan' && (
+          <Suspense fallback={<p className="alm-state">正在打开推算…</p>}>
+            <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+          </Suspense>
+        )}
         {route.page === 'dianji' && (
           <Suspense fallback={<p className="alm-state">正在打开典籍…</p>}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
