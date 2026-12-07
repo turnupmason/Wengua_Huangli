@@ -93,7 +93,6 @@ function Home({ ctx }: { ctx: Ctx }) {
         <h1>典籍</h1>
         <p className="pro-intro">
           历代择日、六壬、奇门、合婚、天文历算等古籍的要义，按领域分门，每本附摘要、目录与全文。
-          {idx && ` 共 ${idx.fields.reduce((n, f) => n + f.books.length, 0)} 部。`}
         </p>
         <SearchBox />
       </header>
@@ -115,11 +114,24 @@ function Home({ ctx }: { ctx: Ctx }) {
           坐山资料在「出日课 › 造葬日课」里，选坐山后对照《永吉通书》《剋择讲义》坐山表。<a href="#/pro">去出日课</a>
         </p>
       </section>
+      {/* 书目按门类跳转：书多，手机上划不到后面的门类 */}
+      {idx && (
+        <section className="dj-field">
+          <h2>书目<small>共 {idx.fields.reduce((n, f) => n + f.books.length, 0)} 部，按门类</small></h2>
+          <nav className="dj-jump" aria-label="按门类">
+            {idx.fields.map((f) => (
+              <button key={f.id} type="button" onClick={() => document.getElementById(`dj-f-${f.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                {fieldOf(f.id)?.label ?? f.id} <small>{f.books.length}</small>
+              </button>
+            ))}
+          </nav>
+        </section>
+      )}
       {!idx && <p className="alm-state">正在取书目…</p>}
       {idx?.fields.map((f) => {
         const def = fieldOf(f.id);
         return (
-          <section key={f.id} className="dj-field">
+          <section key={f.id} className="dj-field" id={`dj-f-${f.id}`}>
             <h2>
               {def?.label ?? f.id}
               <small>{def?.blurb}</small>
@@ -143,12 +155,11 @@ function Home({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
+function Crumbs({ field }: { field?: string }) {
   return (
     <nav className="dj-crumb" aria-label="位置">
       <a href="#/dianji">典籍</a>
       {field && <> › <a href="#/dianji">{fieldOf(field)?.label ?? field}</a></>}
-      {book && <> › <a href={`#/dianji/book?b=${book.id}`}>{book.title}</a></>}
     </nav>
   );
 }
@@ -178,13 +189,13 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const tool = TOOLS.find((t) => t.id === TOOL_OF_BOOK[b.id]);
   return (
     <div className="dj-page">
-      <Crumbs field={b.field} book={b} />
+      <Crumbs field={b.field} />
       <header className="dj-head">
         <h1>
           {b.title}
           <small>{fieldOf(b.field)?.label}</small>
         </h1>
-        <Provenance field={b.field} books={b.title} />
+        <Provenance field={b.field} />
       </header>
       <section className="pro-card dj-summary">
         <h3>这本书</h3>
@@ -202,7 +213,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         )}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
-            {tool && <a href={`#/dianji/tool/${tool.id}`}>{tool.label}</a>}
+            {tool && <a href={`#/dianji/tool/${tool.id}`}>用这本书：{tool.label} ›</a>}
             {ZUOSHAN_BOOKS.includes(b.id) && <a href="#/pro">坐山资料（出日课 › 造葬日课）</a>}
           </p>
         )}
