@@ -206,11 +206,16 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-yiji .is-yi p { color: var(--ji); }
 .leaf-yiji .is-ji p { color: var(--xiong); }
 .leaf-yiji .none { color: var(--mo-3); }
-.leaf-foot { display: grid; gap: 6px; margin: 0; padding: 12px 18px 14px; border-top: 1px solid var(--rule); background: var(--card); font: 13.5px/1.6 var(--sn); color: var(--mo-2); }
-.leaf-foot > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 10px; }
-.leaf-foot dt { color: var(--mo-3); }
-.leaf-foot dd { margin: 0; color: var(--mo); }
-.leaf-foot dd small { display: block; margin-top: 2px; font: 12.5px/1.65 var(--sn); color: var(--mo-3); }
+.leaf-foot { margin: 0; padding: 4px 18px 6px; border-top: 1px solid var(--rule); background: var(--card); font: 14px/1.6 var(--sn); color: var(--mo-2); }
+.leaf-foot details + details { border-top: 1px solid var(--rule); }
+.leaf-foot summary { list-style: none; display: grid; grid-template-columns: 5.5em minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.leaf-foot summary::-webkit-details-marker { display: none; }
+.leaf-foot summary::after { content: '›'; font-size: 18px; color: var(--mo-3); transition: transform .15s; }
+.leaf-foot details[open] summary::after { transform: rotate(90deg); }
+.leaf-foot summary span { color: var(--mo-3); }
+.leaf-foot summary b { font-weight: 500; color: var(--mo); }
+.leaf-foot details p { margin: 0 0 10px calc(5.5em + 10px); font: 13px/1.7 var(--sn); color: var(--mo-3); }
+@media (max-width: 400px) { .leaf-foot details p { margin-left: 0; } }
 .leaf-more { align-self: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; font: 13px var(--sn); opacity: 0.85; cursor: pointer; }
 
 /* 依据 */

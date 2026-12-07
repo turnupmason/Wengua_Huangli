@@ -2,9 +2,9 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useState } from 'react';
-import { TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { fetchZiliao } from '../services/api';
-import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
+import { AlmanacLeaf, HourClock, HourList, WEEK, eventLabel, useRemote } from './common';
 
 const cnDate = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -36,23 +36,30 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
         {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
       </div>
       <AlmanacLeaf date={date} />
-      <Ziliao date={date} />
-      <section className="today-ask">
-        <h3>要办什么事？</h3>
-        <p>选一件事，看这个月哪几天合适、为什么。</p>
-        <EventPicker value={null} onPick={onPick} />
-      </section>
-      <details className="today-basis">
-        <summary>时间基准与出处</summary>
-        <ul>
-          <li>{TIME_BASIS.civilDate}（你的设备：{tz}）</li>
-          <li>{TIME_BASIS.lunar}</li>
-          <li>{TIME_BASIS.monthBuild}</li>
-          <li>{TIME_BASIS.lunarDayRules}</li>
-          <li>{TIME_BASIS.supported}</li>
-          <li>区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
-        </ul>
-      </details>
+      <div className="today-side">
+        <section className="today-ask">
+          <h3>要办什么事？</h3>
+          <p>选一件事，看这个月哪几天合适、为什么。</p>
+          <div className="alm-events">
+            {EVENT_GROUPS[0].ids.map((id) => (
+              <button key={id} type="button" onClick={() => onPick(id)}>{eventLabel(id)}</button>
+            ))}
+          </div>
+          <a className="today-all" href="#/pick">全部 {EVENT_LIST.length} 件事 ›</a>
+        </section>
+        <Ziliao date={date} />
+        <details className="today-basis">
+          <summary>时间基准与出处</summary>
+          <ul>
+            <li>{TIME_BASIS.civilDate}（你的设备：{tz}）</li>
+            <li>{TIME_BASIS.lunar}</li>
+            <li>{TIME_BASIS.monthBuild}</li>
+            <li>{TIME_BASIS.lunarDayRules}</li>
+            <li>{TIME_BASIS.supported}</li>
+            <li>区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
+          </ul>
+        </details>
+      </div>
     </div>
   );
 }
@@ -99,27 +106,39 @@ function Ziliao({ date }: { date: string }) {
               <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞照录《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
             </div>
           </details>
-          {z.sections.map((s) => (
-            <details key={s.id} className="zl-item">
-              <summary><b>{SHORT[s.id]}</b>{s.now}</summary>
-              <div className="zl-body">
-                <h4>{s.title}</h4>
-                <p className="zl-explain">{EXPLAIN[s.id]}</p>
-                <dl>
-                  {s.rows.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{s.id === 'dimu' ? v.split(/(?<=。)/).map((line) => <span key={line} className="zl-line">{line}</span>) : v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {s.note && <p className="zl-note">{s.note}</p>}
-                <p className="zl-src">出处：{s.src}</p>
-              </div>
-            </details>
-          ))}
+          {z.sections.filter((s) => !YEAR.has(s.id)).map(section)}
+          {z.sections.some((s) => YEAR.has(s.id)) && (
+          <details className="zl-item zl-year">
+            <summary><b>今年</b>{z.sections.filter((s) => YEAR.has(s.id)).map((s) => SHORT[s.id]).join('、')}</summary>
+            <div className="zl-body">{z.sections.filter((s) => YEAR.has(s.id)).map(section)}</div>
+          </details>
+          )}
         </>
       )}
     </section>
+  );
+}
+
+/** 按年份的条目（不随日子变），收进「今年」。 */
+const YEAR = new Set(['suiming', 'dimu', 'yunqi']);
+function section(s: AlmanacZiliao['sections'][number]) {
+  return (
+    <details key={s.id} className="zl-item">
+      <summary><b>{SHORT[s.id]}</b>{s.now}</summary>
+      <div className="zl-body">
+        <h4>{s.title}</h4>
+        <p className="zl-explain">{EXPLAIN[s.id]}</p>
+        <dl>
+          {s.rows.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{s.id === 'dimu' ? v.split(/(?<=。)/).map((line) => <span key={line} className="zl-line">{line}</span>) : v}</dd>
+            </div>
+          ))}
+        </dl>
+        {s.note && <p className="zl-note">{s.note}</p>}
+        <p className="zl-src">出处：{s.src}</p>
+      </div>
+    </details>
   );
 }

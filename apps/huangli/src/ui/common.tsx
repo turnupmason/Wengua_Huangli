@@ -86,6 +86,13 @@ function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none:
   );
 }
 
+const Fact = ({ k, v, why }: { k: string; v: string; why: string }) => (
+  <details>
+    <summary><span>{k}</span><b>{v}</b></summary>
+    <p>{why}</p>
+  </details>
+);
+
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all' }) {
   const { data: f, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
@@ -132,12 +139,13 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
             <YiJi kind="yi" items={f.yi} none="诸事平平" />
             <YiJi kind="ji" items={f.ji} none="无特别所忌" />
           </div>
-          <dl className="leaf-foot">
-            <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
-            <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
-            {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
-            {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
-          </dl>
+          {/* 先给结论，白话解释点开再看 */}
+          <div className="leaf-foot">
+            <Fact k="冲煞" v={`冲${f.chong}（${f.chongGanzhi}），煞${f.sha}`} why={explainChongSha(f.chong, f.chongGanzhi, f.sha)} />
+            <Fact k="彭祖百忌" v={f.pengzu} why={explainPengzu(f.ganzhi)} />
+            {f.zibai && <Fact k="日家紫白" v={f.zibai} why={explainZibai(f.zibai)} />}
+            {f.wangxiang && <Fact k="旺相" v={f.wangxiang} why={explainWangxiang(f.wangxiang)} />}
+          </div>
         </>
       ) : (
         <p className="leaf-wait">{error ? '黄历暂时连不上，稍后再试' : '正在排这一天的宜忌…'}</p>
