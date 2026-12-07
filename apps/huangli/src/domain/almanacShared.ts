@@ -279,6 +279,19 @@ export interface AlmanacBasisAnswer {
   ruleset?: string;
   rows: AlmanacBasisRow[];
   judged: AlmanacJudgedData | null;
+  /** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天（及所选之事）怎么说。 */
+  duizhao?: AlmanacDuizhao;
+}
+
+/** 诸书对照：节气月 × 日干支 720 格；verdict 只在选了事项且该事有对应名目时给出。 */
+export interface AlmanacDuizhao {
+  monthNo: number;
+  ganzhi: string;
+  /** 所选之事在各书有无对应名目可查。 */
+  mapped: boolean;
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[] }[];
+  /** 查漏补缺：哪几部书对所选之事说「忌」。 */
+  gaps: string[];
 }
 
 /** 会员资格（服务器说了算）：会员、免费（已登录或未登录）。 */

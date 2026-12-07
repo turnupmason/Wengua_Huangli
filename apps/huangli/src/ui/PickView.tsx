@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／吉／✕），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
@@ -348,6 +348,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
           <p><b>专项判断</b>：依《{sectionOf(ev)}》等本事条文，只回答「{eventLabel(ev)}」。{j && j.level !== '忌' && general.tag && !general.tag[1] ? '两者不一致时：现行口径以专项条文为准，通用日评的黑道只作留意（沿用旧版规则）。' : '两者分别列出，以专项条文为准。'}</p>
         </div>
       )}
+      {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} level={j?.level ?? null} />}
       <details className="alm-more">
         <summary>展开看建除、二十八宿、九星、彭祖百忌等细节</summary>
         {data ? (
@@ -372,6 +373,36 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
         <p className="alm-src">规则集 {data?.ruleset ?? `${RULESET.id}@${RULESET.version}`}；原文照录自现有产品所称来源，底本与卷页待核（docs/sources/CATALOG.md）。</p>
       </details>
       <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
+    </section>
+  );
+}
+
+/** 诸书对照与查漏补缺（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天怎么说；只作对照，不改上面的判断。 */
+function Duizhao({ d, ev, level }: { d: AlmanacDuizhao; ev?: EventId; level: string | null }) {
+  const lbl = ev ? eventLabel(ev) : '';
+  return (
+    <section className="alm-duizhao">
+      <h3 className="alm-basis-title">诸书对照</h3>
+      {ev && d.gaps.length > 0 && level !== '忌' && (
+        <p className="alm-gap">⚠ 查漏补缺：{d.gaps.join('；')} 对「{lbl}」作忌。上面的判断按《玉匣记》口径，用前请留意。</p>
+      )}
+      {ev && !d.mapped && <p className="alm-why-note">· 「{lbl}」在这几部书的逐日表里没有对应名目，只列各书当日宜忌。</p>}
+      <ul className="alm-books">
+        {d.books.map((b) => (
+          <li key={b.id}>
+            <p className="alm-row-head">
+              <b>《{b.short}》</b>
+              {b.grade && <span className={`alm-tag ${/凶/.test(b.grade) ? 'is-ji' : 'is-yi'}`}>{b.grade}</span>}
+              {b.verdict && b.verdict !== '未提' && <span className={`alm-tag ${b.verdict === '忌' ? 'is-ji' : 'is-yi'}`}>{lbl}：{b.verdict}</span>}
+              {b.verdict === '未提' && <span className="alm-tag">{lbl}：未提</span>}
+            </p>
+            {b.yi.length > 0 && <p className="alm-quote">宜：{b.yi.join('、')}</p>}
+            {b.ji.length > 0 && <p className="alm-quote">忌：{b.ji.join('、')}</p>}
+            {(b.jishen.length > 0 || b.xiongshen.length > 0) && <p className="alm-src">吉神：{b.jishen.join('、') || '—'}；凶神：{b.xiongshen.join('、') || '—'}</p>}
+          </li>
+        ))}
+      </ul>
+      <p className="alm-src">节气{d.monthNo}月 {d.ganzhi}日；各书逐日表照录（AI 录入整理；创始人 2026-12-06 授权默认审定）。《臞仙》只给等级。</p>
     </section>
   );
 }

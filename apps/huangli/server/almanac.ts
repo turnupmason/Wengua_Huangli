@@ -12,6 +12,7 @@
  *     { kind: 'basis', date, event?, couple? }   这一天每一条宜忌的《玉匣记》原文依据
  *   会员资格在服务器上查（Supabase 的 memberships 与新账号三天体验，和断语同一口径），不信客户端说的。
  */
+import { duizhaoOf } from './duizhao';
 import { EVENT_LIST, RULESET_TAG, ZODIAC, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId } from '../src/domain/almanacShared';
 import { dayFacts, goodDays, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
@@ -125,7 +126,15 @@ const judgedOf = (j: Judged): AlmanacJudgedData => ({
 });
 
 export function eventMonth(month: string, event: EventId, couple?: Couple): AlmanacEventAnswer {
-  const days = Array.from({ length: daysIn(month) }, (_, i) => judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple)));
+  const days = Array.from({ length: daysIn(month) }, (_, i) => {
+    const d = judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple));
+    // 查漏补缺（ZHENGLI 11.4）：《玉匣记》口径可用、而他书逐日表作忌的，加一条留意，不改等级。
+    if (d.level !== '忌') {
+      const gaps = duizhaoOf(d.date, event).gaps;
+      if (gaps.length) d.cautions = [...d.cautions, `他书有忌：${gaps.join('；')}`];
+    }
+    return d;
+  });
   let nextGood: string | null = null;
   if (!days.some((d) => d.level !== '忌')) {
     const [y, m] = month.split('-').map(Number);
@@ -152,7 +161,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple): Almanac
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];
   const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple)) : null;
-  return { ruleset: RULESET_TAG, rows, judged };
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event) };
 }
 
 // ---------------------------------------------------------------- 请求

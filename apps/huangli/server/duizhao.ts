@@ -1,0 +1,67 @@
+/**
+ * 诸书对照与查漏补缺（ZHENGLI 11.4 G1；创始人 2026-12-06「玉匣记不是唯一，要做很多对比」「查漏补缺做到极致」）。
+ * 数据 ./data/duizhao-720.json 由 docs/sources/data/duizhao_build.py 生成（协纪月表、鳌头逐日、诹吉便览逐日、臞仙逐月吉凶日；
+ * 节气月 × 日干支 720 格），与 docs 副本逐字节相同（tests/duizhao.test.ts）。只作对照与提醒，不改《玉匣记》口径的判定。
+ */
+import DZ from './data/duizhao-720.json';
+import { dayFacts } from './yuxiaji';
+import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
+
+type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean };
+type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string };
+const MONTHS = DZ.months as unknown as Record<string, Record<string, Cell>>;
+const BOOKS = DZ.books as Record<string, string>;
+
+/** 各书用事名 ↔ 本 App 入口（包含匹配：书中名目含其一即算）。 */
+export const ALIASES: Partial<Record<EventId, string[]>> = {
+  jiaqu: ['嫁娶', '结婚姻', '结婚', '结姻', '婚姻'], dinghun: ['纳采', '问名', '下定', '求婚'],
+  banjia: ['移徙', '入宅', '移居', '安宅'], chuxing: ['出行'], kaiye: ['开市', '开店', '开张'], qiyue: ['立券', '交易', '立契'],
+  dongtu: ['动土'], xiuzao: ['修造', '竖造', '起造', '起工'], shangliang: ['上梁', '竖柱'], anzang: ['安葬', '破土'], gaizang: ['启攒'],
+  pochou: ['破土', '斩草'], anchuang: ['安床', '设帐'], caiyi: ['裁衣', '合帐'], shangren: ['上官', '赴任', '临官', '视事', '临政'],
+  ruxue: ['入学', '求师'], kaoshi: ['赴举', '应试'], shoucai: ['纳财', '收敛'], jiechu: ['出财', '放债', '出货财'],
+  qiuyi: ['求医', '疗病', '治病'], titou: ['剃头', '整容'], muyu: ['沐浴'], jisi: ['祭祀'], qifu: ['祈福'], qiusi: ['求嗣'],
+  jizao: ['祀灶'], anzao: ['作灶', '修灶'], anmen: ['造门', '作门'], zuoce: ['作厕'], chuanjing: ['穿井'], kaitang: ['开池', '作陂'],
+  kaigou: ['开渠'], cangku: ['仓库', '作仓', '造仓', '修仓'], rucang: ['入仓', '开库'], zaizhong: ['栽种', '栽植', '种莳', '种植'],
+  zaihua: ['栽接'], xingchuan: ['乘船', '行船', '装载'], famu: ['伐木'], diaoyu: ['取鱼', '捕鱼', '结网', '畋猎'],
+  niulan: ['畜栏', '栏枋'], zhujuan: ['猪栏', '畜栏'], majiu: ['马枋', '栏枋'], jiaoniu: ['教牛'], jiaomaju: ['教马', '教牛马'], chuanniu: ['穿牛'],
+  namao: ['纳猫'], naquan: ['纳猫犬'], gaiwu: ['盖屋', '苫盖'], pingji: ['平基'], zhuqiang: ['筑墙', '垣墙', '补垣'],
+  nibi: ['泥饰', '泥墙'], chaiwu: ['破屋'], xiuqiao: ['平治道涂', '治路'], yanke: ['会亲', '宴会', '会客'], chengfu: ['成服'],
+  chuling: ['除服'], shoumu: ['寿木', '生坟'], andui: ['碓'], anji: ['经络'], ranbu: ['起染'], zaojiu: ['酝酿', '造酒'], hejiang: ['合酱'],
+  yangcan: ['养蚕'], gehe: ['收割'], gemi: ['割蜂'], shixin: ['试新'], shezhai: ['设斋', '设醮', '建醮'], kezhang: ['雕刻'],
+  xiezhen: ['绘像'], chuhuo: ['出火', '香火'], susong: ['词讼'], shangshu: ['表章', '上表', '纳表'], shoufeng: ['受封', '袭爵', '拜封'],
+  chuchong: ['塞鼠', '塞穴', '断蚁'], guanji: ['冠带', '冠笄'], maima: ['纳畜'], maoniu: ['纳畜'], maizhu: ['纳畜'], maiqin: ['纳畜'],
+  yangzi: ['进人口'], dingsang: ['定磉'], shuzhu: ['竖柱'],
+};
+const ALL_JI = /诸事不宜|诸事不吉|百事不吉|百事不宜|凡事不宜|凡事不吉/;
+const ORDER = ['xieji', 'zhuji', 'aotou', 'quxian'] as const;
+const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉便览', aotou: '鳌头通书', quxian: '臞仙肘后神枢' };
+
+const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t) => al.some((a) => t.includes(a)));
+
+export function duizhaoOf(date: string, event?: EventId): AlmanacDuizhao {
+  const f = dayFacts(date);
+  const cell = MONTHS[String(f.monthNo)][f.ganzhi];
+  const al = event ? ALIASES[event] : undefined;
+  const books = ORDER.map((id) => {
+    if (id === 'quxian') {
+      const g = cell.quxian;
+      const level = /和/.test(g) ? '上吉' : /宁/.test(g) ? '中吉' : '凶';
+      return { id, title: BOOKS[id], short: SHORT[id], grade: `${g}（${level}）`, jishen: [], xiongshen: [], yi: [], ji: [], verdict: null as AlmanacDuizhao['books'][number]['verdict'], hits: [] as string[] };
+    }
+    const b = cell[id];
+    let verdict: '宜' | '忌' | '未提' | null = null;
+    let hits: string[] = [];
+    if (al) {
+      const yi = hit(b.yi, al);
+      const ji = hit(b.ji, al);
+      const allJi = b.buyi || [...(b.ji ?? []), ...b.yi].some((t) => ALL_JI.test(t));
+      if (ji.length) [verdict, hits] = ['忌', ji];
+      else if (yi.length) [verdict, hits] = ['宜', yi];
+      else if (allJi) [verdict, hits] = ['忌', ['诸事不宜']];
+      else verdict = '未提';
+    }
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits };
+  });
+  const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
+  return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };
+}
