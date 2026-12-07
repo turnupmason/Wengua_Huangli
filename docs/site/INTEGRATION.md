@@ -11,21 +11,26 @@
 
 黄历接口放在 `/huangli/api/` 下，正是为了不和原问卦的 `/api/almanac` 撞路径。同一个域名，所以问卦账号的登录会话（localStorage `wengua.auth.v1`）两边共用。
 
-官网代码在 `turnupmason/Wengua_Meihua`，**main 一推送就由 Cloudflare 自动部署**。本仓库对原仓库只读、不推送。以下改动请在原仓库**单独分支**（建议 `site/huangli`）完成，经创始人确认后合并。行号以 `Wengua_Meihua@79d04f7`（2026-12-06）为准。
+官网代码在 `turnupmason/Wengua_Meihua`，**main 一推送就由 Cloudflare 自动部署**。创始人 2026-12-07 同意由本会话在原仓库**单独分支 `site/wengualabs-home`**（基于 main@79d04f7）做官网改动；**不推送 main**，由创始人审过后合并。行号以 `Wengua_Meihua@79d04f7`（2026-12-06）为准。
 
 ## 0. 前提与顺序（不能颠倒）
 
-1. **黄历 Worker 先部署**（RELEASE R2）。官网 Worker 的服务绑定指向一个还不存在的 Worker 会部署失败。
-   ```bash
-   cd apps/huangli && npm ci && npm test && npm run build:site    # 产物 dist/，接口前缀 /huangli（.env.site）
-   npx wrangler deploy                                             # wrangler.jsonc：name wengua-huangli
-   ```
-   - `wrangler.jsonc` 的 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 填原项目公开值（原仓库 `apps/mobile/wrangler.jsonc` 的同名 vars），否则所有人按免费处理。
+1. **黄历 Worker 先部署**（RELEASE R2）。官网 Worker 的服务绑定指向一个还不存在的 Worker 会部署失败（失败时线上旧版照常，不会挂站）。
+   创始人 2026-12-07 定：**Cloudflare 后台另接 Wengua_Huangli 仓库自动部署**（一次性设置，以后黄历一推送就更新）：
+   1. Cloudflare 控制台 → Workers & Pages → Create → Workers → **Import a repository** → GitHub → `turnupmason/Wengua_Huangli`。
+   2. Project name：**`wengua-huangli`**（必须与 `apps/huangli/wrangler.jsonc` 的 `name` 一致，官网的服务绑定按这个名字找）。
+   3. Production branch：本仓库用来发布的分支（现为默认分支 `claude/huangli-bootstrap`）。
+   4. Root directory：**`apps/huangli`**。
+   5. Build command：**`npm ci && npm run build:site`**；Deploy command：**`npx wrangler@4.156.2 deploy`**。
+   6. Build variables：`NODE_VERSION` = `22`（wrangler 4 要 Node ≥ 22）。非生产分支构建（preview）关掉。
+   7. 保存后点一次部署；Deployments 页显示成功、Worker 列表出现 `wengua-huangli` 即可。不要给它挂域名，访问一律经官网。
+   - `wrangler.jsonc` 已填原项目的公开 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（publishable key，非密钥，与原仓库 `apps/mobile/wrangler.jsonc` 相同）。
    - 必须用 `npm run build:site`，不能用 `npm run build`：后者接口打到 `/api/almanac`，在 wengualabs.com 上会打到原问卦的旧接口。
    - 在 Windows 的 Git Bash 里不要写 `VITE_API_BASE=/huangli npm run build`：MSYS 会把 `/huangli` 改写成 `C:/Program Files/Git/huangli`。`build:site` 走 Vite 的 `--mode site` 读 `.env.site`，没有这个问题。
 2. **「典籍」频道要能在 Worker 上跑**：现在 `/api/knowledge` 只在开发服务器上有（vite.config.ts 直接读仓库 `docs/`）；`worker/index.ts` 还没有这条路由，部署后典籍会显示「连不上」。上线前要由典籍一侧把资料打包进 Worker 并加路由。在这之前，介绍页里的「典籍」节可以保留（书目与说明都是事实），但应在接入前确认。
 3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「免费试 3 天」按钮链到网页版 `#/pick`，在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个「免费试 3 天」按钮改成「即将开放」并加 `aria-disabled="true"`，FAQ「怎么取消订阅」先删去。
-4. Supabase → Authentication → URL Configuration 加回跳地址 `https://wengualabs.com/huangli/app/`（R4）。
+4. Supabase 回跳地址（R4）：原仓库 `site/README.md` 记 Redirect URLs 已有 `https://wengualabs.com/**`，已覆盖 `/huangli/app/`，不用再加；接入后登录时核对一次。
+5. **官网改动已做好**：原仓库分支 **`site/wengualabs-home`**（见第 3 节）。顺序：先完成上面第 1 步，再把这个分支合并进原仓库 main。
 
 ## 1. 介绍页 `/huangli`（只加文件）
 
@@ -61,7 +66,18 @@
 - 转发后黄历 Worker 看到的是 `/`、`/assets/…`、`/api/almanac/…`，与它单独部署时一样，黄历这边不用改代码。
 - 本仓库已用一个按上面规则写的本地服务器验证：`/huangli` 介绍页、`/huangli/app/` 网页版、`/huangli/api/almanac/day`、`/huangli/api/entitlement`、`/huangli/api/knowledge/index` 都通；从介绍页「打开黄历」进入网页版今日页正常。
 
-## 3. 首页上的「黄历」入口（改 `apps/mobile/src/ui/WebWelcome.tsx`）
+## 3. 首页改为公司主页（已在原仓库分支 `site/wengualabs-home` 完成）
+
+创始人 2026-12-07：「wengualabs.com 是我们的主页，不是梅花易数的首页」，选「公司主页＋两款产品」。分支上的改动：
+
+- `/`：公司主页（`WebWelcome.tsx` 新增 `CompanyHome`，页面 id `home`）。首屏讲 Wengua Labs，「问卦•黄历」「问卦 · 梅花易数」两张产品卡并列（各有「打开」与「了解」），下面一节讲一个问卦账号两款通用、会员怎么算（D-0009）。标题 `Wengua Labs · 问卦`（`apps/mobile/index.html` 同改）。
+- `/meihua`：原首页的梅花易数长介绍原样搬过来（页面 id 仍是 `welcome`，iOS App 里「了解问卦」照旧打开它，App 里不出现黄历链接）；其栏目锚点 `/#method` 等改为 `/meihua#method`。`goHomepage` 带栏目时去 `/meihua#…`，不带时回 `/`。
+- 顶栏：公司主页与关于我们列「问卦•黄历」「问卦 · 梅花易数」「关于我们」；梅花易数页列它自己的栏目，前面加「问卦•黄历」。去掉了原来的「黄历择日」锚点。页脚加「问卦•黄历」一组，公司简介改为两款产品。
+- `site/public/huangli/`（本仓库 `site/huangli/` 的副本）、`site/worker.js` 转发、`site/wrangler.jsonc` 的 `HUANGLI` 绑定、`site/README.md` 说明；`company.html` 顶栏与页脚加黄历、简介改两款产品；`support.html` 页脚加黄历。
+- 未改：`privacy.html`（测试要求它与 App 内 `public/legal/privacy.html` 逐字一致，改它要两处一起改、等 App 发版）；`/meihua` 页里的「今日黄历」节（仍打开原 App 内的旧黄历，规则 1.0.0、14 件事，见下表最后几行的建议）。
+- 验证：`apps/mobile` 下 `npx tsc --noEmit`、`npm run build` 通过，`npx vitest run` 53 个文件 294 passed / 7 skipped；开发服务器实测 375 与 1280 宽无横向滚动，`/`、`/meihua` 直接打开、品牌回主页、浏览器后退都正常。
+
+下表是最初的逐行建议，保留作对照（前几行已在分支上按「公司主页」方案做了，与表中写法略有不同）：
 
 | 位置（@79d04f7） | 现状 | 改成 |
 |---|---|---|
