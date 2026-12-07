@@ -172,6 +172,18 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
 }
 
 export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[] }
+
+const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
+const GONG_WX: Record<string, string> = { 乾: '金', 兑: '金', 艮: '土', 坤: '土', 离: '火', 坎: '水', 震: '木', 巽: '木' };
+/**
+ * 九宫吊替（《地理正义铅弹子砂水要诀》卷二书页 91、卷六吊宫六十局书页 331 起）：某柱干支入中宫，
+ * 其后干支依洛书次序乾、兑、艮、离、坎、坤、震、巽顺飞；飞到坐山所在宫的叫「到山干支」。
+ * 例：戊申入中，乾己酉、兑庚戌……巽丙辰（书页 375 第 43 局）。
+ */
+export function daoShan(pillar: string, shan: string): string {
+  return JIAZI[(JIAZI.indexOf(pillar) + FEI.indexOf(GONG[shan])) % 60];
+}
+const shengWo = (x: string) => Object.keys(SHENG).find((k) => SHENG[k] === x)!;
 const WUSHU = ['甲', '丙', '戊', '庚', '壬']; // 五鼠遁：甲己日甲子时……
 const XING: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳', 巳: '申', 申: '寅', 丑: '戌', 戌: '未', 未: '丑', 辰: '辰', 午: '午', 酉: '酉', 亥: '亥' };
 
@@ -180,11 +192,19 @@ const XING: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳', 巳: 
  * 排除：时破（冲日）、时刑、五不遇（时干克日干）——《协纪》卷三十四用时法；时冲月建、冲太岁——《造命宗镜集》¶5351（D-0012 W4）。
  * 加分：时支与本命、坐山六合三合；时上本命禄、贵——协纪用时法、宗镜 ¶5351、¶5375（只作吉时，不写制煞）。
  * 合解冲——《铅弹子》卷二「贪合忘冲」（书页 103）、卷七以时合解（417）；天克地冲不能用时辰化解。
- * 通关——对坐山据《铅弹子》书页 375；对事主命据《滴天髓》通关之理类推（p036、p119）。
+ * 通关——对坐山：日柱到山干支克山时，取到山干支为通关五行的时辰（《铅弹子》书页 375「木到坤艮吊火化之，水到离吊木，金到震巽吊水」）；
+ *   日柱到山干支泄山时，取到山干支生山或比山的时辰（书页 377「化财化印化比」）。对事主命据《滴天髓》通关之理类推（p036、p119）。
  */
 export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
   const ming = NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz;
   const sz = zhu.shan ? SHAN_ZHI[zhu.shan] : undefined;
+  // 坐山宫五行与日柱到山干支（《铅弹子》九宫吊替）
+  const gong = zhu.shan ? GONG[zhu.shan] : undefined;
+  const gwx = gong ? GONG_WX[gong] : undefined;
+  const riDao = zhu.shan ? daoShan(f.ganzhi, zhu.shan) : undefined;
+  const riDaoWx = riDao ? WX_GAN[riDao[0]] : undefined; // 取到山干支的天干五行（书例皆干支同气，如「木（甲寅乙卯）」）
+  const keShan = !!gwx && KE[riDaoWx!] === gwx; // 到山干支克山
+  const xieShan = !!gwx && SHENG[gwx] === riDaoWx; // 山生到山干支，泄山
   const start = GAN.indexOf(WUSHU[GAN.indexOf(f.gan) % 5]);
   return [...ZHI].map((hz, i) => {
     const hg = GAN[(start + i) % 10];
@@ -210,6 +230,12 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
       }
     }
     if (sz) {
+      const hDao = daoShan(hg + hz, zhu.shan!);
+      const hDaoWx = WX_GAN[hDao[0]];
+      if (keShan && hDaoWx === SHENG[riDaoWx!])
+        why.push(`通关：日柱吊到${zhu.shan}山（${gong}宫${gwx}）的是${riDao}（${riDaoWx}克${gwx}），${hz}时吊到的是${hDao}（${hDaoWx}），${riDaoWx}生${hDaoWx}、${hDaoWx}生${gwx}，化克为生（《铅弹子》书页 375）`);
+      if (xieShan && (hDaoWx === shengWo(gwx!) || hDaoWx === gwx))
+        why.push(`化泄：日柱吊到${zhu.shan}山的${riDao}（${riDaoWx}）泄${gwx}，${hz}时吊到的${hDao}（${hDaoWx}）${hDaoWx === gwx ? '比助' : '生扶'}坐山（《铅弹子》书页 377 化印化比）`);
       if (chong(hz, sz)) [ok] = [false, why.push(`时支${hz}冲${zhu.shan}山`)];
       if (LIUHE[sz] === hz) why.push(chong(f.zhi, sz) ? `合解冲：日支冲山，${hz}时与${zhu.shan}山六合` : `${hz}时与${zhu.shan}山六合`);
       else if (sanhe(sz, hz)) why.push(`${hz}时与${zhu.shan}山三合`);

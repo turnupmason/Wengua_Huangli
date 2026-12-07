@@ -590,7 +590,7 @@ function XzHours({ hours }: { hours: NonNullable<AlmanacBasisAnswer['xzHours']> 
       <h3 className="alm-basis-title">按你家八字、坐向挑时辰</h3>
       {good.length ? good.map((h) => <p key={h.zhi}><b>{h.gz}时</b>：{h.why.join('；')}</p>) : <p className="alm-why-note">这一天没有特别相合的时辰。</p>}
       {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${h.why.filter((w) => /时破|时刑|五不遇|冲/.test(w)).join('、')}）`).join('；')}</p>}
-      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法，时冲月建、太岁据《造命宗镜集》；合解冲据《地理正义铅弹子砂水要诀》，天克地冲不能用时辰化解；对坐山的通关据同书，对事主的通关据《滴天髓》通关之理推论。时辰只作挑选参考，不改这一天的等级。</p>
+      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法，时冲月建、太岁据《造命宗镜集》；合解冲据《地理正义铅弹子砂水要诀》，天克地冲不能用时辰化解；对坐山的通关、化泄据同书九宫吊替（日柱、时柱各飞到坐山宫的干支相比）；对事主的通关据《滴天髓》通关之理推论。时辰只作挑选参考，不改这一天的等级。</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /** 相主扶山（1.15.0，D-0011，R-YXJ-1F0-001）。日期为实算。 */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { classOf, shanNianSha, validZhu, wuhuangGong, xiangzhuOf, xzHours, SHAN_ZHI } from '../server/xiangzhu';
+import { classOf, daoShan, shanNianSha, validZhu, wuhuangGong, xiangzhuOf, xzHours, SHAN_ZHI } from '../server/xiangzhu';
 import { zongheOf } from '../server/zonghe';
 import { dayFacts, judge } from '../server/yuxiaji';
 import { answerMember, basisOf, eventMonth } from '../server/almanac';
@@ -124,5 +124,39 @@ describe('1.16.0（D-0012）', () => {
     const chongM = '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(mz) + 6) % 12];
     expect(h.find((x) => x.zhi === chongM)!.ok).toBe(false);
     expect(h.find((x) => x.zhi === '未')!.why.join()).toContain('化解不了');
+  });
+});
+
+describe('坐山通关（《铅弹子》九宫吊替、书页 375、377）', () => {
+  it('九宫吊替与书页 375 第 43 局一致：戊申入中，乾己酉、兑庚戌……巽丙辰', () => {
+    expect(['乾', '酉', '艮', '午', '子', '坤', '卯', '巽'].map((s) => daoShan('戊申', s))) // 乾、兑、艮、离、坎、坤、震、巽各宫一山.toEqual(['己酉', '庚戌', '辛亥', '壬子', '癸丑', '甲寅', '乙卯', '丙辰']);
+    expect(daoShan('戊申', '亥')).toBe('己酉'); // 亥山在乾宫
+  });
+  it('日柱到坤山为木（克土）时，推荐到山为火的时辰「化克为生」', () => {
+    let found = false;
+    for (let i = 0; i < 60 && !found; i++) {
+      const d = new Date(Date.parse('2027-01-01T00:00:00Z') + i * 86400_000).toISOString().slice(0, 10);
+      const f = dayFacts(d);
+      if (!'甲乙'.includes(daoShan(f.ganzhi, '坤')[0])) continue;
+      const hs = xzHours(f, { shan: '坤' }, 'dongtu');
+      const tong = hs.filter((h) => h.why.some((w) => w.startsWith('通关') && w.includes('375')));
+      expect(tong.length).toBeGreaterThan(0);
+      for (const h of tong) expect('丙丁').toContain(daoShan(h.gz, '坤')[0]);
+      found = true;
+    }
+    expect(found).toBe(true);
+  });
+  it('日柱到山泄山时，推荐生山或比山的时辰（化印化比）', () => {
+    let found = false;
+    for (let i = 0; i < 60 && !found; i++) {
+      const d = new Date(Date.parse('2027-01-01T00:00:00Z') + i * 86400_000).toISOString().slice(0, 10);
+      const f = dayFacts(d);
+      if (!'壬癸'.includes(daoShan(f.ganzhi, '酉')[0])) continue; // 兑金生水，泄
+      const hs = xzHours(f, { shan: '酉' }, 'dongtu').filter((h) => h.why.some((w) => w.startsWith('化泄')));
+      expect(hs.length).toBeGreaterThan(0);
+      for (const h of hs) expect('戊己庚辛').toContain(daoShan(h.gz, '酉')[0]);
+      found = true;
+    }
+    expect(found).toBe(true);
   });
 });
