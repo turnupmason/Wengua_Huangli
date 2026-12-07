@@ -1,0 +1,7972 @@
+{
+ "title": "《素問》六十年運氣表（據經文推法計算）",
+ "source": "B051《黃帝內經素問》（創始人交付本 黃帝內經·素問.docx；行號=文檔段落 1 起算）",
+ "method": "據經文推法計算：天元紀（行 279）年干定運、年支定司天；五運行（行 281）左右間；六微旨（行 289–290）主氣次序、歲會天符、交司刻；五常政（行 310–325）紀名與「上X與正X同」；六元正紀（行 407）同天符同歲會、（行 409–468）逐年化數與災宮。每年計算結果均與六元正紀原文標注逐條互校（腳本斷言通過）。",
+ "notes": [
+  "客氣：司天居三之氣，在泉居終之氣；初、二之氣為在泉左間與司天右間，四、五之氣為司天左間與在泉右間。",
+  "主氣：初厥陰風木、二少陰君火、三少陽相火、四太陰濕土、五陽明燥金、終太陽寒水（六微旨「顯明之右，君火之位」）。",
+  "kezhu.note：「客勝從、主勝逆」出至真要（行 522）；君臣順逆出六微旨（行 289）。生、同關係經文只說「相得則和」，未逐條定，只錄五行關係。",
+  "pingqi_tongzheng：據五常政「上X與正X同」歸納的推法——不及之年，司天之氣與中運同、克中運或被中運克，則「同正（司天之音）」；太過之年，司天克中運，則「同正（中運之音）」。六十年計算與六元正紀原文標注全合。辛卯辛酉原文另有「同少宮」（五常政「少羽與少宮同」，不及之運從所不勝之化），列在 tongzheng_text。",
+  "xieqihua：不及之年「所不勝來勝，己所生來復」；災宮按九宮（木三火九土五金七水一）；五常政作「眚於三、九、七、一、四維」，土作四維與六元正紀「災五宮」不同。",
+  "jiaosi_ke：六微旨行 290 刻數（每步 60 日 87.5 刻）；經文未說交司起於哪個節氣，後世注家多以大寒為初之氣始，待創始人定顯示口徑。",
+  "gregorian_example：以立春（或大寒）換年的公曆年對照示例，僅供查表。",
+  "原文「其化上…中…下…，所謂藥食宜也」屬調治之法，按台賬「不作醫療建議」不錄。",
+  "AI 錄入整理；創始人 2026-12-06 授權默認審定。只作文化資料，不作醫療建議。"
+ ],
+ "years": [
+  {
+   "ganzhi": "甲子",
+   "index": 0,
+   "gregorian_example": [
+    1984,
+    2044
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "太過",
+    "yin": "太宮",
+    "ji": "敦阜之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太宮",
+    "少商",
+    "太羽",
+    "太角",
+    "少徵"
+   ],
+   "wubuyun_text": "太宮　少商　太羽（終）　太角（初）　少徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化二",
+    "雨化五",
+    "燥化四"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 409
+  },
+  {
+   "ganzhi": "乙丑",
+   "index": 1,
+   "gregorian_example": [
+    1985,
+    2045
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "不及",
+    "yin": "少商",
+    "ji": "從革之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少商",
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮"
+   ],
+   "wubuyun_text": "少商　太羽（終）　太角（初）　少徵　太宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "熱化寒化",
+    "zaigong": 7
+   },
+   "zhenghua_text": [
+    "濕化五",
+    "清化四",
+    "寒化六"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 411
+  },
+  {
+   "ganzhi": "丙寅",
+   "index": 2,
+   "gregorian_example": [
+    1986,
+    2046
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "太過",
+    "yin": "太羽",
+    "ji": "流衍之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮",
+    "少商"
+   ],
+   "wubuyun_text": "太羽（終）　太角（初）　少徵　太宮　少商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化二",
+    "寒化六",
+    "風化三"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 413
+  },
+  {
+   "ganzhi": "丁卯",
+   "index": 3,
+   "gregorian_example": [
+    1987,
+    2047
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "不及",
+    "yin": "少角",
+    "ji": "委和之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "wubuyun_text": "少角（初正）　太徵　少宮　太商　少羽（終）",
+   "tonghua": [
+    "歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "歲會"
+    ],
+    "sitian_ji": "歲會"
+   },
+   "xieqihua": {
+    "shengfu": "清化熱化",
+    "zaigong": 3
+   },
+   "zhenghua_text": [
+    "燥化九",
+    "風化三",
+    "熱化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 415
+  },
+  {
+   "ganzhi": "戊辰",
+   "index": 4,
+   "gregorian_example": [
+    1988,
+    2048
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "太過",
+    "yin": "太徵",
+    "ji": "赫曦之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [
+    "正徵"
+   ],
+   "tongzheng_text": [
+    "正徵"
+   ],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽",
+    "少角"
+   ],
+   "wubuyun_text": "太徵　少宮　太商　少羽（終）　少角（初）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "熱化七",
+    "濕化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 417
+  },
+  {
+   "ganzhi": "己巳",
+   "index": 5,
+   "gregorian_example": [
+    1989,
+    2049
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "不及",
+    "yin": "少宮",
+    "ji": "卑監之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正角"
+   ],
+   "tongzheng_text": [
+    "正角"
+   ],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少宮",
+    "太商",
+    "少羽",
+    "少角",
+    "太徵"
+   ],
+   "wubuyun_text": "少宮　太商　少羽（終）　少角（初）　太徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "風化清化",
+    "zaigong": 5
+   },
+   "zhenghua_text": [
+    "風化三",
+    "濕化五",
+    "火化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 419
+  },
+  {
+   "ganzhi": "庚午",
+   "index": 6,
+   "gregorian_example": [
+    1990,
+    2050
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "太過",
+    "yin": "太商",
+    "ji": "堅成之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太商",
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮"
+   ],
+   "wubuyun_text": "太商　少羽（終）　少角（初）　太徵　少宮",
+   "tonghua": [
+    "同天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同天符"
+    ],
+    "sitian_ji": "（同天符）　同正商"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化七",
+    "清化九",
+    "燥化九"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 421
+  },
+  {
+   "ganzhi": "辛未",
+   "index": 7,
+   "gregorian_example": [
+    1991,
+    2051
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "不及",
+    "yin": "少羽",
+    "ji": "涸流之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正宮"
+   ],
+   "tongzheng_text": [
+    "正宮"
+   ],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮",
+    "太商"
+   ],
+   "wubuyun_text": "少羽（終）　少角（初）　太徵　少宮　太商",
+   "tonghua": [
+    "同歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同歲會"
+    ],
+    "sitian_ji": "（同歲會）"
+   },
+   "xieqihua": {
+    "shengfu": "雨化風化",
+    "zaigong": 1
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 423
+  },
+  {
+   "ganzhi": "壬申",
+   "index": 8,
+   "gregorian_example": [
+    1992,
+    2052
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "太過",
+    "yin": "太角",
+    "ji": "發生之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "wubuyun_text": "太角（初正）　少徵　太宮　少商　太羽（終）",
+   "tonghua": [
+    "同天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同天符"
+    ],
+    "sitian_ji": "（同天符）"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化二",
+    "風化八"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 425
+  },
+  {
+   "ganzhi": "癸酉",
+   "index": 9,
+   "gregorian_example": [
+    1993,
+    2053
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "不及",
+    "yin": "少徵",
+    "ji": "伏明之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽",
+    "太角"
+   ],
+   "wubuyun_text": "少徵　太宮　少商　太羽（終）　太角（初）",
+   "tonghua": [
+    "同歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同歲會"
+    ],
+    "sitian_ji": "（同歲會）"
+   },
+   "xieqihua": {
+    "shengfu": "寒化雨化",
+    "zaigong": 9
+   },
+   "zhenghua_text": [
+    "燥化九",
+    "熱化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 427
+  },
+  {
+   "ganzhi": "甲戌",
+   "index": 10,
+   "gregorian_example": [
+    1994,
+    2054
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "太過",
+    "yin": "太宮",
+    "ji": "敦阜之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太宮",
+    "少商",
+    "太羽",
+    "太角",
+    "少徵"
+   ],
+   "wubuyun_text": "太宮　少商　太羽（終）　太角（初）　少徵",
+   "tonghua": [
+    "歲會",
+    "同天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "歲會同天符"
+    ],
+    "sitian_ji": "歲會（同天符）"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "濕化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 429
+  },
+  {
+   "ganzhi": "乙亥",
+   "index": 11,
+   "gregorian_example": [
+    1995,
+    2055
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "不及",
+    "yin": "少商",
+    "ji": "從革之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正角"
+   ],
+   "tongzheng_text": [
+    "正角"
+   ],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少商",
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮"
+   ],
+   "wubuyun_text": "少商　太羽（終）　太角（初）　少徵　太宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "熱化寒化",
+    "zaigong": 7
+   },
+   "zhenghua_text": [
+    "風化八",
+    "清化四",
+    "火化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 431
+  },
+  {
+   "ganzhi": "丙子",
+   "index": 12,
+   "gregorian_example": [
+    1996,
+    2056
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "太過",
+    "yin": "太羽",
+    "ji": "流衍之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮",
+    "少商"
+   ],
+   "wubuyun_text": "太羽（終）　太角（初）　少徵　太宮　少商",
+   "tonghua": [
+    "歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "歲會"
+    ],
+    "sitian_ji": "歲會"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化二",
+    "寒化六",
+    "清化四"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 433
+  },
+  {
+   "ganzhi": "丁丑",
+   "index": 13,
+   "gregorian_example": [
+    1997,
+    2057
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "不及",
+    "yin": "少角",
+    "ji": "委和之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正宮"
+   ],
+   "tongzheng_text": [
+    "正宮"
+   ],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "wubuyun_text": "少角（初正）　太徵　少宮　太商　少羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "清化熱化",
+    "zaigong": 3
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "風化三",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 435
+  },
+  {
+   "ganzhi": "戊寅",
+   "index": 14,
+   "gregorian_example": [
+    1998,
+    2058
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "太過",
+    "yin": "太徵",
+    "ji": "赫曦之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽",
+    "少角"
+   ],
+   "wubuyun_text": "太徵　少宮　太商　少羽（終）　少角（初）",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化七",
+    "風化三"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 437
+  },
+  {
+   "ganzhi": "己卯",
+   "index": 15,
+   "gregorian_example": [
+    1999,
+    2059
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "不及",
+    "yin": "少宮",
+    "ji": "卑監之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少宮",
+    "太商",
+    "少羽",
+    "少角",
+    "太徵"
+   ],
+   "wubuyun_text": "少宮　太商　少羽（終）　少角（初）　太徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "風化清化",
+    "zaigong": 5
+   },
+   "zhenghua_text": [
+    "清化九",
+    "雨化五",
+    "熱化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 439
+  },
+  {
+   "ganzhi": "庚辰",
+   "index": 16,
+   "gregorian_example": [
+    2000,
+    2060
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "太過",
+    "yin": "太商",
+    "ji": "堅成之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太商",
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮"
+   ],
+   "wubuyun_text": "太商　少羽（終）　少角（初）　太徵　少宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化一",
+    "清化九",
+    "雨化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 441
+  },
+  {
+   "ganzhi": "辛巳",
+   "index": 17,
+   "gregorian_example": [
+    2001,
+    2061
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "不及",
+    "yin": "少羽",
+    "ji": "涸流之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮",
+    "太商"
+   ],
+   "wubuyun_text": "少羽（終）　少角（初）　太徵　少宮　太商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "雨化風化",
+    "zaigong": 1
+   },
+   "zhenghua_text": [
+    "風化三",
+    "寒化一",
+    "火化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 443
+  },
+  {
+   "ganzhi": "壬午",
+   "index": 18,
+   "gregorian_example": [
+    2002,
+    2062
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "太過",
+    "yin": "太角",
+    "ji": "發生之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "wubuyun_text": "太角（初正）　少徵　太宮　少商　太羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化二",
+    "風化八",
+    "清化四"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 445
+  },
+  {
+   "ganzhi": "癸未",
+   "index": 19,
+   "gregorian_example": [
+    2003,
+    2063
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "不及",
+    "yin": "少徵",
+    "ji": "伏明之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽",
+    "太角"
+   ],
+   "wubuyun_text": "少徵　太宮　少商　太羽（終）　太角",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "寒化雨化",
+    "zaigong": 9
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "火化二",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 447
+  },
+  {
+   "ganzhi": "甲申",
+   "index": 20,
+   "gregorian_example": [
+    2004,
+    2064
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "太過",
+    "yin": "太宮",
+    "ji": "敦阜之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太宮",
+    "少商",
+    "太羽",
+    "太角",
+    "少徵"
+   ],
+   "wubuyun_text": "太宮　少商　太羽（終）　太角（初）　少徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化二",
+    "雨化五",
+    "風化八"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 449
+  },
+  {
+   "ganzhi": "乙酉",
+   "index": 21,
+   "gregorian_example": [
+    2005,
+    2065
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "不及",
+    "yin": "少商",
+    "ji": "從革之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少商",
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮"
+   ],
+   "wubuyun_text": "少商　太羽（終）　太角（初）　少徵　太宮",
+   "tonghua": [
+    "太一天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "太一天符"
+    ],
+    "sitian_ji": "歲會，太一天符"
+   },
+   "xieqihua": {
+    "shengfu": "熱化寒化",
+    "zaigong": 7
+   },
+   "zhenghua_text": [
+    "燥化四",
+    "清化四",
+    "熱化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 451
+  },
+  {
+   "ganzhi": "丙戌",
+   "index": 22,
+   "gregorian_example": [
+    2006,
+    2066
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "太過",
+    "yin": "太羽",
+    "ji": "流衍之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮",
+    "少商"
+   ],
+   "wubuyun_text": "太羽（終）　太角（初）　少徵　太宮　少商",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "雨化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 453
+  },
+  {
+   "ganzhi": "丁亥",
+   "index": 23,
+   "gregorian_example": [
+    2007,
+    2067
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "不及",
+    "yin": "少角",
+    "ji": "委和之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正角"
+   ],
+   "tongzheng_text": [
+    "正角"
+   ],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "wubuyun_text": "少角（初正）　太徵　少宮　太商　少羽（終）",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": {
+    "shengfu": "清化熱化",
+    "zaigong": 3
+   },
+   "zhenghua_text": [
+    "風化三",
+    "火化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 455
+  },
+  {
+   "ganzhi": "戊子",
+   "index": 24,
+   "gregorian_example": [
+    2008,
+    2068
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "太過",
+    "yin": "太徵",
+    "ji": "赫曦之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽",
+    "少角"
+   ],
+   "wubuyun_text": "太徵　少宮　太商　少羽（終）　少角（初）",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化七",
+    "清化九"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 457
+  },
+  {
+   "ganzhi": "己丑",
+   "index": 25,
+   "gregorian_example": [
+    2009,
+    2069
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "不及",
+    "yin": "少宮",
+    "ji": "卑監之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正宮"
+   ],
+   "tongzheng_text": [
+    "正宮"
+   ],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少宮",
+    "太商",
+    "少羽",
+    "少角",
+    "太徵"
+   ],
+   "wubuyun_text": "少宮　太商　少羽（終）　少角（初）　太徵",
+   "tonghua": [
+    "太一天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "太一天符"
+    ],
+    "sitian_ji": "太一天符"
+   },
+   "xieqihua": {
+    "shengfu": "風化清化",
+    "zaigong": 5
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 459
+  },
+  {
+   "ganzhi": "庚寅",
+   "index": 26,
+   "gregorian_example": [
+    2010,
+    2070
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "太過",
+    "yin": "太商",
+    "ji": "堅成之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太商",
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮"
+   ],
+   "wubuyun_text": "太商　少羽（終）　少角（初）　太徵　少宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化七",
+    "清化九",
+    "風化三"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 461
+  },
+  {
+   "ganzhi": "辛卯",
+   "index": 27,
+   "gregorian_example": [
+    2011,
+    2071
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "不及",
+    "yin": "少羽",
+    "ji": "涸流之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [
+    "少宮"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮",
+    "太商"
+   ],
+   "wubuyun_text": "少羽（終）　少角（初）　太徵　少宮　太商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "雨化風化",
+    "zaigong": 1
+   },
+   "zhenghua_text": [
+    "清化九",
+    "寒化一",
+    "熱化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 463
+  },
+  {
+   "ganzhi": "壬辰",
+   "index": 28,
+   "gregorian_example": [
+    2012,
+    2072
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "太過",
+    "yin": "太角",
+    "ji": "發生之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "wubuyun_text": "太角（初正）　少徵　太宮　少商　太羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "風化八",
+    "雨化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 465
+  },
+  {
+   "ganzhi": "癸巳",
+   "index": 29,
+   "gregorian_example": [
+    2013,
+    2073
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "不及",
+    "yin": "少徵",
+    "ji": "伏明之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽",
+    "太角"
+   ],
+   "wubuyun_text": "少徵　太宮　少商　太羽（終）　太角（初）",
+   "tonghua": [
+    "同歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同歲會"
+    ],
+    "sitian_ji": "（同歲會）"
+   },
+   "xieqihua": {
+    "shengfu": "寒化雨化",
+    "zaigong": 9
+   },
+   "zhenghua_text": [
+    "風化八",
+    "火化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 467
+  },
+  {
+   "ganzhi": "甲午",
+   "index": 30,
+   "gregorian_example": [
+    2014,
+    2074
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "太過",
+    "yin": "太宮",
+    "ji": "敦阜之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太宮",
+    "少商",
+    "太羽",
+    "太角",
+    "少徵"
+   ],
+   "wubuyun_text": "太宮　少商　太羽（終）　太角（初）　少徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化二",
+    "雨化五",
+    "燥化四"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 409
+  },
+  {
+   "ganzhi": "乙未",
+   "index": 31,
+   "gregorian_example": [
+    2015,
+    2075
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "不及",
+    "yin": "少商",
+    "ji": "從革之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少商",
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮"
+   ],
+   "wubuyun_text": "少商　太羽（終）　太角（初）　少徵　太宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "熱化寒化",
+    "zaigong": 7
+   },
+   "zhenghua_text": [
+    "濕化五",
+    "清化四",
+    "寒化六"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 411
+  },
+  {
+   "ganzhi": "丙申",
+   "index": 32,
+   "gregorian_example": [
+    2016,
+    2076
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "太過",
+    "yin": "太羽",
+    "ji": "流衍之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮",
+    "少商"
+   ],
+   "wubuyun_text": "太羽（終）　太角（初）　少徵　太宮　少商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化二",
+    "寒化六",
+    "風化三"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 413
+  },
+  {
+   "ganzhi": "丁酉",
+   "index": 33,
+   "gregorian_example": [
+    2017,
+    2077
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "不及",
+    "yin": "少角",
+    "ji": "委和之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "wubuyun_text": "少角（初正）　太徵　少宮　太商　少羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "清化熱化",
+    "zaigong": 3
+   },
+   "zhenghua_text": [
+    "燥化九",
+    "風化三",
+    "熱化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 415
+  },
+  {
+   "ganzhi": "戊戌",
+   "index": 34,
+   "gregorian_example": [
+    2018,
+    2078
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "太過",
+    "yin": "太徵",
+    "ji": "赫曦之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [
+    "正徵"
+   ],
+   "tongzheng_text": [
+    "正徵"
+   ],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽",
+    "少角"
+   ],
+   "wubuyun_text": "太徵　少宮　太商　少羽（終）　少角（初）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": "同正徴"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "熱化七",
+    "濕化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 417
+  },
+  {
+   "ganzhi": "己亥",
+   "index": 35,
+   "gregorian_example": [
+    2019,
+    2079
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "不及",
+    "yin": "少宮",
+    "ji": "卑監之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正角"
+   ],
+   "tongzheng_text": [
+    "正角"
+   ],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少宮",
+    "太商",
+    "少羽",
+    "少角",
+    "太徵"
+   ],
+   "wubuyun_text": "少宮　太商　少羽（終）　少角（初）　太徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "風化清化",
+    "zaigong": 5
+   },
+   "zhenghua_text": [
+    "風化三",
+    "濕化五",
+    "火化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 419
+  },
+  {
+   "ganzhi": "庚子",
+   "index": 36,
+   "gregorian_example": [
+    2020,
+    2080
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "太過",
+    "yin": "太商",
+    "ji": "堅成之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太商",
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮"
+   ],
+   "wubuyun_text": "太商　少羽（終）　少角（初）　太徵　少宮",
+   "tonghua": [
+    "同天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同天符"
+    ],
+    "sitian_ji": "（同天符）"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化七",
+    "清化九",
+    "燥化九"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 421
+  },
+  {
+   "ganzhi": "辛丑",
+   "index": 37,
+   "gregorian_example": [
+    2021,
+    2081
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "不及",
+    "yin": "少羽",
+    "ji": "涸流之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正宮"
+   ],
+   "tongzheng_text": [
+    "正宮"
+   ],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮",
+    "太商"
+   ],
+   "wubuyun_text": "少羽（終）　少角（初）　太徵　少宮　太商",
+   "tonghua": [
+    "同歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同歲會"
+    ],
+    "sitian_ji": "（同歲會）"
+   },
+   "xieqihua": {
+    "shengfu": "雨化風化",
+    "zaigong": 1
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 423
+  },
+  {
+   "ganzhi": "壬寅",
+   "index": 38,
+   "gregorian_example": [
+    2022,
+    2082
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "太過",
+    "yin": "太角",
+    "ji": "發生之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "wubuyun_text": "太角（初正）　少徵　太宮　少商　太羽（終）",
+   "tonghua": [
+    "同天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同天符"
+    ],
+    "sitian_ji": "（同天符）"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化二",
+    "風化八"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 425
+  },
+  {
+   "ganzhi": "癸卯",
+   "index": 39,
+   "gregorian_example": [
+    2023,
+    2083
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "不及",
+    "yin": "少徵",
+    "ji": "伏明之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽",
+    "太角"
+   ],
+   "wubuyun_text": "少徵　太宮　少商　太羽（終）　太角（初）",
+   "tonghua": [
+    "同歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同歲會"
+    ],
+    "sitian_ji": "（同歲會）"
+   },
+   "xieqihua": {
+    "shengfu": "寒化雨化",
+    "zaigong": 9
+   },
+   "zhenghua_text": [
+    "燥化九",
+    "熱化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 427
+  },
+  {
+   "ganzhi": "甲辰",
+   "index": 40,
+   "gregorian_example": [
+    2024,
+    2084
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "太過",
+    "yin": "太宮",
+    "ji": "敦阜之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太宮",
+    "少商",
+    "太羽",
+    "太角",
+    "少徵"
+   ],
+   "wubuyun_text": "太宮　少商　太羽（終）　太角（初）　少徵",
+   "tonghua": [
+    "歲會",
+    "同天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "歲會同天符"
+    ],
+    "sitian_ji": "歲會（同天符）"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "濕化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 429
+  },
+  {
+   "ganzhi": "乙巳",
+   "index": 41,
+   "gregorian_example": [
+    2025,
+    2085
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "不及",
+    "yin": "少商",
+    "ji": "從革之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正角"
+   ],
+   "tongzheng_text": [
+    "正角"
+   ],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少商",
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮"
+   ],
+   "wubuyun_text": "少商　太羽（終）　太角（初）　少徵　太宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "熱化寒化",
+    "zaigong": 7
+   },
+   "zhenghua_text": [
+    "風化八",
+    "清化四",
+    "火化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 431
+  },
+  {
+   "ganzhi": "丙午",
+   "index": 42,
+   "gregorian_example": [
+    2026,
+    2086
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "太過",
+    "yin": "太羽",
+    "ji": "流衍之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮",
+    "少商"
+   ],
+   "wubuyun_text": "太羽（終）　太角（初）　少徵　太宮　少商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化二",
+    "寒化六",
+    "清化四"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 433
+  },
+  {
+   "ganzhi": "丁未",
+   "index": 43,
+   "gregorian_example": [
+    2027,
+    2087
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "不及",
+    "yin": "少角",
+    "ji": "委和之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正宮"
+   ],
+   "tongzheng_text": [
+    "正宮"
+   ],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "wubuyun_text": "少角（初正）　太徵　少宮　太商　少羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "清化熱化",
+    "zaigong": 3
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "風化三",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 435
+  },
+  {
+   "ganzhi": "戊申",
+   "index": 44,
+   "gregorian_example": [
+    2028,
+    2088
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "太過",
+    "yin": "太徵",
+    "ji": "赫曦之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽",
+    "少角"
+   ],
+   "wubuyun_text": "太徵　少宮　太商　少羽（終）　少角（初）",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化七",
+    "風化三"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 437
+  },
+  {
+   "ganzhi": "己酉",
+   "index": 45,
+   "gregorian_example": [
+    2029,
+    2089
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "不及",
+    "yin": "少宮",
+    "ji": "卑監之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少宮",
+    "太商",
+    "少羽",
+    "少角",
+    "太徵"
+   ],
+   "wubuyun_text": "少宮　太商　少羽（終）　少角（初）　太徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "風化清化",
+    "zaigong": 5
+   },
+   "zhenghua_text": [
+    "清化九",
+    "雨化五",
+    "熱化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 439
+  },
+  {
+   "ganzhi": "庚戌",
+   "index": 46,
+   "gregorian_example": [
+    2030,
+    2090
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "太過",
+    "yin": "太商",
+    "ji": "堅成之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太商",
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮"
+   ],
+   "wubuyun_text": "太商　少羽（終）　少角（初）　太徵　少宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化一",
+    "清化九",
+    "雨化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 441
+  },
+  {
+   "ganzhi": "辛亥",
+   "index": 47,
+   "gregorian_example": [
+    2031,
+    2091
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "不及",
+    "yin": "少羽",
+    "ji": "涸流之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮",
+    "太商"
+   ],
+   "wubuyun_text": "少羽（終）　少角（初）　太徵　少宮　太商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "雨化風化",
+    "zaigong": 1
+   },
+   "zhenghua_text": [
+    "風化三",
+    "寒化一",
+    "火化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 443
+  },
+  {
+   "ganzhi": "壬子",
+   "index": 48,
+   "gregorian_example": [
+    2032,
+    2092
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "太過",
+    "yin": "太角",
+    "ji": "發生之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "wubuyun_text": "太角（初正）　少徵　太宮　少商　太羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化二",
+    "風化八",
+    "清化四"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 445
+  },
+  {
+   "ganzhi": "癸丑",
+   "index": 49,
+   "gregorian_example": [
+    2033,
+    2093
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "不及",
+    "yin": "少徵",
+    "ji": "伏明之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽",
+    "太角"
+   ],
+   "wubuyun_text": "少徵　太宮　少商　太羽（終）　太角",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "寒化雨化",
+    "zaigong": 9
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "火化二",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 447
+  },
+  {
+   "ganzhi": "甲寅",
+   "index": 50,
+   "gregorian_example": [
+    2034,
+    2094
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "太過",
+    "yin": "太宮",
+    "ji": "敦阜之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太宮",
+    "少商",
+    "太羽",
+    "太角",
+    "少徵"
+   ],
+   "wubuyun_text": "太宮　少商　太羽（終）　太角（初）　少徵",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化二",
+    "雨化五",
+    "風化八"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 449
+  },
+  {
+   "ganzhi": "乙卯",
+   "index": 51,
+   "gregorian_example": [
+    2035,
+    2095
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "不及",
+    "yin": "少商",
+    "ji": "從革之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少商",
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮"
+   ],
+   "wubuyun_text": "少商　太羽（終）　太角（初）　少徵　太宮",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": {
+    "shengfu": "熱化寒化",
+    "zaigong": 7
+   },
+   "zhenghua_text": [
+    "燥化四",
+    "清化四",
+    "熱化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 451
+  },
+  {
+   "ganzhi": "丙辰",
+   "index": 52,
+   "gregorian_example": [
+    2036,
+    2096
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "太過",
+    "yin": "太羽",
+    "ji": "流衍之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太羽",
+    "太角",
+    "少徵",
+    "太宮",
+    "少商"
+   ],
+   "wubuyun_text": "太羽（終）　太角（初）　少徵　太宮　少商",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "雨化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 453
+  },
+  {
+   "ganzhi": "丁巳",
+   "index": 53,
+   "gregorian_example": [
+    2037,
+    2097
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "不及",
+    "yin": "少角",
+    "ji": "委和之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正角"
+   ],
+   "tongzheng_text": [
+    "正角"
+   ],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "wubuyun_text": "少角（初正）　太徵　少宮　太商　少羽（終）",
+   "tonghua": [
+    "天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "天符"
+    ],
+    "sitian_ji": "天符"
+   },
+   "xieqihua": {
+    "shengfu": "清化熱化",
+    "zaigong": 3
+   },
+   "zhenghua_text": [
+    "風化三",
+    "火化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 455
+  },
+  {
+   "ganzhi": "戊午",
+   "index": 54,
+   "gregorian_example": [
+    2038,
+    2098
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "太過",
+    "yin": "太徵",
+    "ji": "赫曦之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "少陰君火",
+   "zaiquan": "陽明燥金",
+   "jianqi": {
+    "sitian_zuo": "太陰濕土",
+    "sitian_you": "厥陰風木",
+    "zaiquan_zuo": "太陽寒水",
+    "zaiquan_you": "少陽相火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": "君位臣（順）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽",
+    "少角"
+   ],
+   "wubuyun_text": "太徵　少宮　太商　少羽（終）　少角（初）",
+   "tonghua": [
+    "太一天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "太一天符"
+    ],
+    "sitian_ji": "太一天符"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "熱化七",
+    "清化九"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 457
+  },
+  {
+   "ganzhi": "己未",
+   "index": 55,
+   "gregorian_example": [
+    2039,
+    2099
+   ],
+   "dayun": {
+    "wuxing": "土",
+    "taiguo_buji": "不及",
+    "yin": "少宮",
+    "ji": "卑監之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [
+    "正宮"
+   ],
+   "tongzheng_text": [
+    "正宮"
+   ],
+   "sitian": "太陰濕土",
+   "zaiquan": "太陽寒水",
+   "jianqi": {
+    "sitian_zuo": "少陽相火",
+    "sitian_you": "少陰君火",
+    "zaiquan_zuo": "厥陰風木",
+    "zaiquan_you": "陽明燥金"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "同",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少宮",
+    "太商",
+    "少羽",
+    "少角",
+    "太徵"
+   ],
+   "wubuyun_text": "少宮　太商　少羽（終）　少角（初）　太徵",
+   "tonghua": [
+    "太一天符"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "太一天符"
+    ],
+    "sitian_ji": "太一天符"
+   },
+   "xieqihua": {
+    "shengfu": "風化清化",
+    "zaigong": 5
+   },
+   "zhenghua_text": [
+    "雨化五",
+    "寒化一"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 459
+  },
+  {
+   "ganzhi": "庚申",
+   "index": 56,
+   "gregorian_example": [
+    2040,
+    2100
+   ],
+   "dayun": {
+    "wuxing": "金",
+    "taiguo_buji": "太過",
+    "yin": "太商",
+    "ji": "堅成之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [
+    "正商"
+   ],
+   "tongzheng_text": [
+    "正商"
+   ],
+   "sitian": "少陽相火",
+   "zaiquan": "厥陰風木",
+   "jianqi": {
+    "sitian_zuo": "陽明燥金",
+    "sitian_you": "太陰濕土",
+    "zaiquan_zuo": "少陰君火",
+    "zaiquan_you": "太陽寒水"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "三之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "同",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被生",
+     "note": ""
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "太商",
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮"
+   ],
+   "wubuyun_text": "太商　少羽（終）　少角（初）　太徵　少宮",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": "同正商"
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "火化七",
+    "清化九",
+    "風化三"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    }
+   ],
+   "source_line": 461
+  },
+  {
+   "ganzhi": "辛酉",
+   "index": 57,
+   "gregorian_example": [
+    2041,
+    2101
+   ],
+   "dayun": {
+    "wuxing": "水",
+    "taiguo_buji": "不及",
+    "yin": "少羽",
+    "ji": "涸流之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [
+    "少宮"
+   ],
+   "sitian": "陽明燥金",
+   "zaiquan": "少陰君火",
+   "jianqi": {
+    "sitian_zuo": "太陽寒水",
+    "sitian_you": "少陽相火",
+    "zaiquan_zuo": "太陰濕土",
+    "zaiquan_you": "厥陰風木"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "同",
+     "note": "臣位君（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "少角",
+    "太徵",
+    "少宮",
+    "太商",
+    "少羽"
+   ],
+   "keyun": [
+    "少羽",
+    "少角",
+    "太徵",
+    "少宮",
+    "太商"
+   ],
+   "wubuyun_text": "少羽（終）　少角（初）　太徵　少宮　太商",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": {
+    "shengfu": "雨化風化",
+    "zaigong": 1
+   },
+   "zhenghua_text": [
+    "清化九",
+    "寒化一",
+    "熱化七"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    }
+   ],
+   "source_line": 463
+  },
+  {
+   "ganzhi": "壬戌",
+   "index": 58,
+   "gregorian_example": [
+    2042,
+    2102
+   ],
+   "dayun": {
+    "wuxing": "木",
+    "taiguo_buji": "太過",
+    "yin": "太角",
+    "ji": "發生之紀",
+    "xiantian_houtian": "先天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "太陽寒水",
+   "zaiquan": "太陰濕土",
+   "jianqi": {
+    "sitian_zuo": "厥陰風木",
+    "sitian_you": "陽明燥金",
+    "zaiquan_zuo": "少陽相火",
+    "zaiquan_you": "少陰君火"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "被生",
+     "note": ""
+    },
+    {
+     "step": "二之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "四之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "五之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "終之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "wubuyun_text": "太角（初正）　少徵　太宮　少商　太羽（終）",
+   "tonghua": [],
+   "tonghua_text": {
+    "liunian_biao": [],
+    "sitian_ji": ""
+   },
+   "xieqihua": null,
+   "zhenghua_text": [
+    "寒化六",
+    "風化八",
+    "雨化五"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "1刻",
+     "end": "87刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "87刻6分",
+     "end": "75刻"
+    }
+   ],
+   "source_line": 465
+  },
+  {
+   "ganzhi": "癸亥",
+   "index": 59,
+   "gregorian_example": [
+    2043,
+    2103
+   ],
+   "dayun": {
+    "wuxing": "火",
+    "taiguo_buji": "不及",
+    "yin": "少徵",
+    "ji": "伏明之紀",
+    "xiantian_houtian": "後天"
+   },
+   "pingqi_tongzheng": [],
+   "tongzheng_text": [],
+   "sitian": "厥陰風木",
+   "zaiquan": "少陽相火",
+   "jianqi": {
+    "sitian_zuo": "少陰君火",
+    "sitian_you": "太陽寒水",
+    "zaiquan_zuo": "陽明燥金",
+    "zaiquan_you": "太陰濕土"
+   },
+   "kezhu": [
+    {
+     "step": "初之氣",
+     "keqi": "陽明燥金",
+     "zhuqi": "厥陰風木",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "二之氣",
+     "keqi": "太陽寒水",
+     "zhuqi": "少陰君火",
+     "ke_to_zhu": "克",
+     "note": "客勝（從）"
+    },
+    {
+     "step": "三之氣",
+     "keqi": "厥陰風木",
+     "zhuqi": "少陽相火",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "四之氣",
+     "keqi": "少陰君火",
+     "zhuqi": "太陰濕土",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "五之氣",
+     "keqi": "太陰濕土",
+     "zhuqi": "陽明燥金",
+     "ke_to_zhu": "生",
+     "note": ""
+    },
+    {
+     "step": "終之氣",
+     "keqi": "少陽相火",
+     "zhuqi": "太陽寒水",
+     "ke_to_zhu": "被克",
+     "note": "主勝（逆）"
+    }
+   ],
+   "zhuyun": [
+    "太角",
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽"
+   ],
+   "keyun": [
+    "少徵",
+    "太宮",
+    "少商",
+    "太羽",
+    "太角"
+   ],
+   "wubuyun_text": "少徵　太宮　少商　太羽（終）　太角（初）",
+   "tonghua": [
+    "同歲會"
+   ],
+   "tonghua_text": {
+    "liunian_biao": [
+     "同歲會"
+    ],
+    "sitian_ji": "（同歲會）"
+   },
+   "xieqihua": {
+    "shengfu": "寒化雨化",
+    "zaigong": 9
+   },
+   "zhenghua_text": [
+    "風化八",
+    "火化二"
+   ],
+   "jiaosi_ke": [
+    {
+     "step": "初之氣",
+     "start": "76刻",
+     "end": "62刻半"
+    },
+    {
+     "step": "二之氣",
+     "start": "62刻6分",
+     "end": "50刻"
+    },
+    {
+     "step": "三之氣",
+     "start": "51刻",
+     "end": "37刻半"
+    },
+    {
+     "step": "四之氣",
+     "start": "37刻6分",
+     "end": "25刻"
+    },
+    {
+     "step": "五之氣",
+     "start": "26刻",
+     "end": "12刻半"
+    },
+    {
+     "step": "終之氣",
+     "start": "12刻6分",
+     "end": "100刻"
+    }
+   ],
+   "source_line": 467
+  }
+ ]
+}

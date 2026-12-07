@@ -1,0 +1,1501 @@
+{
+ "meta": {
+  "source": "宿曜经.pdf（《文殊师利菩萨及诸仙所说吉凶时日善恶宿曜经》，唐不空译、杨景风修注，大正藏 T1299，CBETA 2023.Q4 电子本）",
+  "ledger": "B056",
+  "by": "Claude（AI）",
+  "date": "2026-12-06",
+  "review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+  "locator": "P = PDF 页（1 起）；原字照 CBETA 繁体"
+ },
+ "order27": "角亢氐房心尾箕斗女虛危室壁奎婁胃昴畢觜參井鬼柳星張翼軫",
+ "note": "27 宿序以角=0，除牛宿（经云「西國除牛宿，以其天主事之故」）。牛宿只有卷上生人条与景风注，另卷下七类分组把牛列入急速宿（与卷上不同）。juanshang_* 出卷上序日宿直所生品（P7–P10）；juanxia_* 出卷下二十七宿所为吉凶历（P23–P24，柳条内「七星宿」以下为星宿，CBETA 本误并入柳条，已拆出）；group 出卷上 P10–P11 与卷下 P25–P26；caiyi_song 出卷下裁缝衣裳用宿法（P26），caiyi_ok = 经文所列可裁衣 14 宿；gong_zu 出卷上十二宫（P4–P5）；touch_part 出秘密杂占品触身定宿（P15）；yuehe 出卷上三种合法（P7）。shengren_gaikuo 为整理者白话概括，非原文。",
+ "groups_juanshang": {
+  "安重": "畢翼斗壁",
+  "和善": "觜角房奎",
+  "毒害": "參柳心尾",
+  "急速": "鬼軫胃婁",
+  "猛惡": "星張箕室",
+  "輕燥（行宿）": "井亢女虛危",
+  "剛柔": "昴氐"
+ },
+ "groups_juanxia": {
+  "安重": "畢翼斗壁",
+  "和善": "觜角房奎",
+  "毒害": "參柳心尾",
+  "急速": "鬼軫牛婁",
+  "猛惡": "胃星張箕室",
+  "輕（行宿）": "井亢女虛危",
+  "剛柔（平等）": "昴氐"
+ },
+ "xiu": [
+  {
+   "xiu": "角",
+   "order27": 0,
+   "stars": 2,
+   "shape": "長幢",
+   "god": "瑟室利神",
+   "surname": "僧伽羅耶那",
+   "food": "（未言）",
+   "juanshang_yi": [
+    "嚴飾",
+    "造衣裳",
+    "寶物錦繡",
+    "觀兵行軍",
+    "祭祀天神",
+    "賞賜將士"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "終當逃亡",
+   "shengren_gaikuo": "善经营，多六畜，手巧，处事合人意；只合二男",
+   "jingfeng_zhongguo": {
+    "stars": 2,
+    "zhu": "天門",
+    "fang": "東"
+   },
+   "group_juanshang": "和善",
+   "group_juanxia": "和善",
+   "juanxia_yi": [
+    "嚴飾事",
+    "取雜色衣",
+    "作安膳那",
+    "服藥",
+    "取珊瑚金銀赤銅摩尼金剛諸寶物珍帛",
+    "王者嚴服觀兵",
+    "進路",
+    "求安隱",
+    "祭祀天神",
+    "賞賜將士",
+    "入城",
+    "作花鬘臥具",
+    "歌舞詠唱伎藝"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必安隱",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "女宮2足",
+    "秤宮2足"
+   ],
+   "touch_part": "頦頤",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "亢",
+   "order27": 1,
+   "stars": 1,
+   "shape": "火珠",
+   "god": "風神",
+   "surname": "蘇那",
+   "food": "大麥、菉豆酥",
+   "juanshang_yi": [
+    "調象馬",
+    "教擊鼓",
+    "婚娶",
+    "結交",
+    "種蒔"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "後必得財",
+   "shengren_gaikuo": "能统领、善辩，善经营，多财，整洁，爱吃用，作功德，有心力，益家风",
+   "jingfeng_zhongguo": {
+    "stars": 4,
+    "zhu": "兵",
+    "fang": "東"
+   },
+   "group_juanshang": "輕燥（行宿）",
+   "group_juanxia": "輕（行宿）",
+   "juanxia_yi": [
+    "調馬騾驢",
+    "教擊諸鼓樂",
+    "嫁娶",
+    "結朋友",
+    "發遣怨讎",
+    "種蒔樹木",
+    "種穀小豆大豆烏麻"
+   ],
+   "juanxia_ji": [
+    "自行動"
+   ],
+   "caiyi_song": "得美食",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "秤宮4足"
+   ],
+   "touch_part": "缺盆及項下胸上",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "氐",
+   "order27": 2,
+   "stars": 4,
+   "shape": "牛角",
+   "god": "因伽陀羅祇尼神",
+   "surname": "邏怛利",
+   "food": "烏麻雜華",
+   "juanshang_yi": [
+    "種蒔五穀菓木",
+    "醞酒"
+   ],
+   "juanshang_ji": [
+    "起動房舍車馬之事"
+   ],
+   "juanshang_caiyi": "多逢親識",
+   "shengren_gaikuo": "有福相，好供养天佛，明事理，良善，得君王宠，富饶，聪明，家口足",
+   "jingfeng_zhongguo": {
+    "stars": 4,
+    "zhu": "侵害",
+    "fang": "東"
+   },
+   "group_juanshang": "剛柔",
+   "group_juanxia": "剛柔（平等）",
+   "juanxia_yi": [
+    "作農具",
+    "種大麥小麥稻粟",
+    "種蒔諸菓樹",
+    "醞酒漿",
+    "種虋栽樹甘蔗"
+   ],
+   "juanxia_ji": [
+    "諸有大為作事"
+   ],
+   "caiyi_song": "必覩友",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "秤宮3足",
+    "蝎宮1足"
+   ],
+   "touch_part": "臆",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "房",
+   "order27": 3,
+   "stars": 4,
+   "shape": "帳",
+   "god": "布密多羅神",
+   "surname": "多羅毘耶",
+   "food": "酒肉",
+   "juanshang_yi": [
+    "交婚姻",
+    "喜慶吉祥之事",
+    "受戒律",
+    "入壇受灌頂",
+    "修仙學道",
+    "昇位"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "後必更裁",
+   "shengren_gaikuo": "有威德，子女多，钱财饶，快活，承继本族，光大家风",
+   "jingfeng_zhongguo": {
+    "stars": 4,
+    "zhu": "天道",
+    "fang": "東"
+   },
+   "group_juanshang": "和善",
+   "group_juanxia": "和善",
+   "juanxia_yi": [
+    "結朋友",
+    "婚姻",
+    "和諸善事喜樂吉祥事",
+    "受戒布施",
+    "發使置官",
+    "修道",
+    "學藝",
+    "工巧"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必益衣",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "蝎宮4足"
+   ],
+   "touch_part": "右臂",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "心",
+   "order27": 4,
+   "stars": 3,
+   "shape": "階",
+   "god": "因陀羅神",
+   "surname": "僧訖利底耶那",
+   "food": "粳米蔬乳",
+   "juanshang_yi": [
+    "王者所須事",
+    "嚴服昇位",
+    "登壇拜官職",
+    "畜乘",
+    "案摩理身",
+    "修功德"
+   ],
+   "juanshang_ji": [
+    "出財",
+    "放債"
+   ],
+   "juanshang_caiyi": "必遭死亡盜賊",
+   "shengren_gaikuo": "在族中得爱敬，事君王蒙礼待，抑恶扬善，命运得所",
+   "jingfeng_zhongguo": {
+    "stars": 3,
+    "zhu": "明堂印政",
+    "fang": "東"
+   },
+   "group_juanshang": "毒害",
+   "group_juanxia": "毒害",
+   "juanxia_yi": [
+    "王者所須事",
+    "嚴服昇位",
+    "取捉象馬調乘諸畜",
+    "按摩",
+    "事王者",
+    "取左右驅使人",
+    "修鬢髮",
+    "農桑業"
+   ],
+   "juanxia_ji": [
+    "營功德以外諸事",
+    "出財與人",
+    "放債"
+   ],
+   "caiyi_song": "必盜賊",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "蝎宮4足"
+   ],
+   "touch_part": "左臂",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "尾",
+   "order27": 5,
+   "stars": 2,
+   "shape": "師子頂毛",
+   "god": "儞律神",
+   "surname": "迦底那",
+   "food": "乳菓花草",
+   "juanshang_yi": [
+    "沐浴",
+    "厭呪",
+    "置宅",
+    "種樹",
+    "合藥",
+    "散阿伽陀藥",
+    "入壇"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必遭爛壞",
+   "shengren_gaikuo": "衣食足，多库藏；性悭涩，志恶好争，得外财，爱花药",
+   "jingfeng_zhongguo": {
+    "stars": 9,
+    "zhu": "後宮",
+    "fang": "東"
+   },
+   "group_juanshang": "毒害",
+   "group_juanxia": "毒害",
+   "juanxia_yi": [
+    "服著事",
+    "蒔樹種根",
+    "剛嚴事",
+    "洗浴",
+    "除滅壓呪",
+    "種押蒲桃甘蔗",
+    "置宅置藏",
+    "作愛喜事",
+    "合湯及散阿伽陀藥",
+    "壇場事"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必壞爛",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "弓宮4足"
+   ],
+   "touch_part": "心脾骨",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "箕",
+   "order27": 6,
+   "stars": 4,
+   "shape": "牛步",
+   "god": "水神",
+   "surname": "刺婆耶尼",
+   "food": "瞿陀甜苦味",
+   "juanshang_yi": [
+    "穿地造舍",
+    "決渠開水",
+    "種花藥",
+    "修園圃",
+    "醞酒醬"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "後必得病",
+   "shengren_gaikuo": "游历江山，经营得利，耐辛苦；好色，多病，爱酒",
+   "jingfeng_zhongguo": {
+    "stars": 4,
+    "zhu": "妃后",
+    "fang": "東"
+   },
+   "group_juanshang": "猛惡",
+   "group_juanxia": "猛惡",
+   "juanxia_yi": [
+    "剛嚴事",
+    "掘溝渠",
+    "穿池井",
+    "通決河流",
+    "種水生花及根實",
+    "修園圃",
+    "醞酒漿",
+    "作橋梁"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必得病",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "弓宮4足"
+   ],
+   "touch_part": "右脅",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "斗",
+   "order27": 7,
+   "stars": 4,
+   "shape": "象步",
+   "god": "毘說神",
+   "surname": "毘耶羅那",
+   "food": "蜜、糖、稻花",
+   "juanshang_yi": [
+    "著新衣",
+    "安久之事",
+    "置庫藏",
+    "修理園林",
+    "造車乘",
+    "營田宅",
+    "造寺宇",
+    "作兵器"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "多得美味",
+   "shengren_gaikuo": "爱鞍马、游山林，好祈祷，结交贤良，多技能，钱财足",
+   "jingfeng_zhongguo": {
+    "stars": 6,
+    "zhu": "江湖",
+    "fang": "北"
+   },
+   "group_juanshang": "安重",
+   "group_juanxia": "安重",
+   "juanxia_yi": [
+    "著新衣",
+    "安久事",
+    "置藏",
+    "修理園林",
+    "造車輿",
+    "營田宅城邑福舍寺",
+    "作戰具及諸用物"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "得美味",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "弓宮1足",
+    "磨竭宮3足"
+   ],
+   "touch_part": "左脅",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "女",
+   "order27": 8,
+   "stars": 3,
+   "shape": "梨格",
+   "god": "毘藪幻神",
+   "surname": "目揭連耶那",
+   "food": "新生酥及鳥肉",
+   "juanshang_yi": [
+    "為公事",
+    "置城邑",
+    "立卿相",
+    "發兵",
+    "造戰具",
+    "學伎能",
+    "穿耳",
+    "理髮案摩"
+   ],
+   "juanshang_ji": [
+    "初著新衣（或因之致死）",
+    "諍競"
+   ],
+   "juanshang_caiyi": "必足病痛",
+   "shengren_gaikuo": "有心力，少病，好施，守法，勤道业，荣祖宗",
+   "jingfeng_zhongguo": {
+    "stars": 4,
+    "zhu": "藏府",
+    "fang": "北"
+   },
+   "group_juanshang": "輕燥（行宿）",
+   "group_juanxia": "輕（行宿）",
+   "juanxia_yi": [
+    "公事",
+    "出城外發教命",
+    "除逆敵",
+    "置城邑",
+    "立宰輔",
+    "發兵",
+    "作戰具",
+    "呈學伎藝",
+    "穿耳",
+    "修理鬢髮",
+    "按摩",
+    "供養尊者諸天父母貴勝"
+   ],
+   "juanxia_ji": [
+    "著新衣",
+    "競財",
+    "穿池"
+   ],
+   "caiyi_song": "必得疾",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "磨竭宮4足"
+   ],
+   "touch_part": "腹肚",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "虛",
+   "order27": 9,
+   "stars": 4,
+   "shape": "訶梨勒",
+   "god": "娑婆神",
+   "surname": "婆私迦耶",
+   "food": "大豆喻沙（和水煮如乳）",
+   "juanshang_yi": [
+    "建急事",
+    "學問",
+    "沐浴乞子法",
+    "供養婆羅門",
+    "置城邑",
+    "營兵馬",
+    "初著新衣",
+    "嚴飾冠帶"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "多得糧用",
+   "shengren_gaikuo": "谷多积蓄，长命富胜，蒙君王宠，好祭祷神庙，终身快乐不辛苦",
+   "jingfeng_zhongguo": {
+    "stars": 2,
+    "zhu": "宰相位",
+    "fang": "北"
+   },
+   "group_juanshang": "輕燥（行宿）",
+   "group_juanxia": "輕（行宿）",
+   "juanxia_yi": [
+    "急速事",
+    "學問",
+    "夜浴",
+    "作求子法（不宜晝作）",
+    "供養婆羅門",
+    "置城邑",
+    "置兵官財",
+    "還人財物",
+    "賣畜生",
+    "著衣著莊嚴具",
+    "作商業",
+    "新置伎藝"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必得糧",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "磨竭宮2足",
+    "瓶宮2足"
+   ],
+   "touch_part": "小膓下",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "危",
+   "order27": 10,
+   "stars": 1,
+   "shape": "花穗",
+   "god": "婆魯拏神",
+   "surname": "丹茶耶",
+   "food": "羝羊肉",
+   "juanshang_yi": [
+    "合藥避病",
+    "穿池種麻",
+    "商人出行",
+    "納財",
+    "造船",
+    "醞酒"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必遭毒厄",
+   "shengren_gaikuo": "嗜酒好色，耐辛苦，胆硬；交友不长久、无终始；能处事，懂药性，多嗔",
+   "jingfeng_zhongguo": {
+    "stars": 3,
+    "zhu": "墳墓",
+    "fang": "北"
+   },
+   "group_juanshang": "輕燥（行宿）",
+   "group_juanxia": "輕（行宿）",
+   "juanxia_yi": [
+    "合藥取藥服藥",
+    "嚴峻破惡之事",
+    "穿河池",
+    "種麻豆",
+    "發遣商人",
+    "納財",
+    "置吏",
+    "取醫",
+    "置藏",
+    "造舟船",
+    "醞酒漿",
+    "估賣"
+   ],
+   "juanxia_ji": [
+    "出財"
+   ],
+   "caiyi_song": "必毒厄",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "瓶宮4足"
+   ],
+   "touch_part": "胯腿及後分",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "室",
+   "order27": 11,
+   "stars": 2,
+   "shape": "車轅",
+   "god": "阿醯多陀難神",
+   "surname": "闍耶尼",
+   "food": "一切肉",
+   "juanshang_yi": [
+    "剛猛事",
+    "勘罪人",
+    "捕姦捉非"
+   ],
+   "juanshang_ji": [
+    "吉事"
+   ],
+   "juanshang_caiyi": "必遭水厄",
+   "shengren_gaikuo": "果决猛恶，易怒，好劫夺，敢夜行，轻躁毒害无慈悲",
+   "jingfeng_zhongguo": {
+    "stars": 2,
+    "zhu": "宗廟",
+    "fang": "北"
+   },
+   "group_juanshang": "猛惡",
+   "group_juanxia": "猛惡",
+   "juanxia_yi": [
+    "端嚴事",
+    "勘逐罪非",
+    "除滅兇逆",
+    "誑詭敵人"
+   ],
+   "juanxia_ji": [
+    "諸事並不宜作"
+   ],
+   "caiyi_song": "必水厄",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "瓶宮3足",
+    "魚宮1足"
+   ],
+   "touch_part": "右腿髀",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "壁",
+   "order27": 12,
+   "stars": 2,
+   "shape": "立竿",
+   "god": "尼陀羅神",
+   "surname": "瞿摩多羅",
+   "food": "大麥飯酥乳",
+   "juanshang_yi": [
+    "造城邑",
+    "婚娶",
+    "永久長壽增益吉慶"
+   ],
+   "juanshang_ji": [
+    "南行"
+   ],
+   "juanshang_caiyi": "多得財物",
+   "shengren_gaikuo": "承君王恩宠，谨密悭涩，爱子女，供养天佛，好施，不甚爱读典籍",
+   "jingfeng_zhongguo": {
+    "stars": 2,
+    "zhu": "圖書祕法",
+    "fang": "北"
+   },
+   "group_juanshang": "安重",
+   "group_juanxia": "安重",
+   "juanxia_yi": [
+    "求長壽增益法",
+    "造城邑",
+    "取衣取財",
+    "嫁娶婚姻喜善事"
+   ],
+   "juanxia_ji": [
+    "南行"
+   ],
+   "caiyi_song": "必獲財",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "魚宮4足"
+   ],
+   "touch_part": "左腿髀",
+   "yuehe": "隨合"
+  },
+  {
+   "xiu": "奎",
+   "order27": 13,
+   "stars": 32,
+   "shape": "小艇",
+   "god": "甫涉神",
+   "surname": "曼茶鼻耶",
+   "food": "肉及飲糖",
+   "juanshang_yi": [
+    "造倉庫",
+    "牛馬坊",
+    "挍算",
+    "畜牧",
+    "醞酒",
+    "鎔糟",
+    "冠帶",
+    "出行"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必得寶器",
+   "shengren_gaikuo": "有祖产，经营得财，用尽复得，事无终始；好施，好游荡，慕善，受教",
+   "jingfeng_zhongguo": {
+    "stars": 16,
+    "zhu": "武庫",
+    "fang": "西"
+   },
+   "group_juanshang": "和善",
+   "group_juanxia": "和善",
+   "juanxia_yi": [
+    "取珍寶",
+    "造倉庫及牛羊坊",
+    "挍算畜生",
+    "造酒融酥",
+    "作堤堰",
+    "研服藥",
+    "著新衣",
+    "服飾莊嚴",
+    "遠行進路",
+    "和善事",
+    "急速事"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必獲寶",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "魚宮4足"
+   ],
+   "touch_part": "膝胢",
+   "yuehe": "前合"
+  },
+  {
+   "xiu": "婁",
+   "order27": 14,
+   "stars": 3,
+   "shape": "馬頭",
+   "god": "乾闥婆神",
+   "surname": "河說耶尼",
+   "food": "烏麻雜苽",
+   "juanshang_yi": [
+    "急速之事",
+    "合和服藥",
+    "內牛馬"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必增益衣服",
+   "shengren_gaikuo": "多技能，少病，善医方；性和合好施，田地足，僮仆多，宜事君王，勤公务，谨密",
+   "jingfeng_zhongguo": {
+    "stars": 3,
+    "zhu": "林苑",
+    "fang": "西"
+   },
+   "group_juanshang": "急速",
+   "group_juanxia": "急速",
+   "juanxia_yi": [
+    "急速事",
+    "與藥取藥",
+    "調乘象馬",
+    "出賣"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必增衣",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "羊宮4足"
+   ],
+   "touch_part": "脛",
+   "yuehe": "前合"
+  },
+  {
+   "xiu": "胃",
+   "order27": 15,
+   "stars": 3,
+   "shape": "三角",
+   "god": "闍摩神",
+   "surname": "粟笈婆",
+   "food": "烏麻稻米蜜肉",
+   "juanshang_yi": [
+    "公事",
+    "王侯修善事",
+    "剛猛伐逆取叛",
+    "除凶去姦非"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必損減資福",
+   "shengren_gaikuo": "胆硬性恶，嗜酒肉，好驱策劫夺强暴；轻躁，多怨敌，子女僮仆多",
+   "jingfeng_zhongguo": {
+    "stars": 3,
+    "zhu": "兵軍",
+    "fang": "西"
+   },
+   "group_juanshang": "急速",
+   "group_juanxia": "猛惡",
+   "juanxia_yi": [
+    "公事",
+    "王者之善事",
+    "嚴整之事",
+    "伐逆除兇",
+    "調訓在下及馬等畜生"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必減衣",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "羊宮4足"
+   ],
+   "touch_part": "脚",
+   "yuehe": "前合"
+  },
+  {
+   "xiu": "昴",
+   "order27": 16,
+   "stars": 6,
+   "shape": "剃刀",
+   "god": "火神",
+   "surname": "某尼裴苦",
+   "food": "乳酪",
+   "juanshang_yi": [
+    "火作煎煮",
+    "計算畜生",
+    "合和酥藥",
+    "作牛羊坊舍",
+    "種蒔",
+    "入宅",
+    "伐逆除暴",
+    "剃頭"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必被火燒",
+   "shengren_gaikuo": "念善，多子女，勤学，有仪容；性悭涩，善辩",
+   "jingfeng_zhongguo": {
+    "stars": 7,
+    "zhu": "胡兵",
+    "fang": "西"
+   },
+   "group_juanshang": "剛柔",
+   "group_juanxia": "剛柔（平等）",
+   "juanxia_yi": [
+    "火事煎煮",
+    "檢算畜生",
+    "融酥和合",
+    "作牛羊諸畜坊舍及牧放",
+    "入溫室",
+    "種蒔黃色赤色物",
+    "入宅",
+    "金作",
+    "伐逆除怨",
+    "作剃剪之具",
+    "賣物",
+    "求長壽",
+    "求吉勝事",
+    "莊飾冠帶",
+    "佩服金彫寶物"
+   ],
+   "juanxia_ji": [
+    "修理鬢髮",
+    "遠行道路"
+   ],
+   "caiyi_song": "必火燒",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "羊宮1足",
+    "牛宮3足"
+   ],
+   "touch_part": "頭",
+   "yuehe": "前合"
+  },
+  {
+   "xiu": "畢",
+   "order27": 17,
+   "stars": 5,
+   "shape": "半車",
+   "god": "鉢闍鉢底神",
+   "surname": "瞿曇",
+   "food": "鹿肉",
+   "juanshang_yi": [
+    "農桑種蒔",
+    "修理田宅",
+    "通決溝渠",
+    "修橋道",
+    "諸安久之事"
+   ],
+   "juanshang_ji": [
+    "放債",
+    "出財納穀米"
+   ],
+   "juanshang_caiyi": "必多饒事務",
+   "shengren_gaikuo": "多财产、子女，聪明好施，少言，心意稳定，有仪容",
+   "jingfeng_zhongguo": {
+    "stars": 8,
+    "zhu": "邊兵",
+    "fang": "西"
+   },
+   "group_juanshang": "安重",
+   "group_juanxia": "安重",
+   "juanxia_yi": [
+    "農桑種蒔",
+    "修田宅",
+    "嫁娶",
+    "作厨舍",
+    "作食",
+    "作畜生舍",
+    "通決渠河",
+    "修橋梁",
+    "諸安定之事",
+    "作衣服",
+    "納穀及酒食雜物"
+   ],
+   "juanxia_ji": [
+    "取債放債",
+    "生財"
+   ],
+   "caiyi_song": "饒事務",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "牛宮4足"
+   ],
+   "touch_part": "額",
+   "yuehe": "前合"
+  },
+  {
+   "xiu": "觜",
+   "order27": 18,
+   "stars": 3,
+   "shape": "鹿頭",
+   "god": "月神",
+   "surname": "婆羅墮闍",
+   "food": "鹿肉",
+   "juanshang_yi": [
+    "作舍屋",
+    "造旌纛",
+    "床帳家具",
+    "入新宅",
+    "嫁娶",
+    "沐浴裝束",
+    "入壇祭星曜除災害"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "被鼠咬",
+   "shengren_gaikuo": "有名望、美貌，心性谨慎洁净，服药得力，好法重礼",
+   "jingfeng_zhongguo": {
+    "stars": 3,
+    "zhu": "軍之士",
+    "fang": "西"
+   },
+   "group_juanshang": "和善",
+   "group_juanxia": "和善",
+   "juanxia_yi": [
+    "急要事",
+    "和善事",
+    "種蒔白汁樹草",
+    "王者作舍作纛床座",
+    "入新宅",
+    "嫁娶",
+    "修理髮",
+    "洗浴",
+    "作求吉勝法",
+    "著新衣",
+    "嚴飾",
+    "作喜樂",
+    "調畜生",
+    "除災謹身呪術壇場",
+    "祭星曜",
+    "作髻"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必鼠咬",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "牛宮2足",
+    "婬宮（夫妻）2足"
+   ],
+   "touch_part": "眉",
+   "yuehe": "前合"
+  },
+  {
+   "xiu": "參",
+   "order27": 19,
+   "stars": 1,
+   "shape": "額上點",
+   "god": "魯達羅神",
+   "surname": "盧醯底耶",
+   "food": "血",
+   "juanshang_yi": [
+    "求財",
+    "穿地",
+    "賣乳酪",
+    "煮酥",
+    "押油",
+    "諸剛猛之事"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "終慎鼠厄",
+   "shengren_gaikuo": "猛恶倔强、好口舌、心硬，临事不怯",
+   "jingfeng_zhongguo": {
+    "stars": 10,
+    "zhu": "將軍",
+    "fang": "西"
+   },
+   "group_juanshang": "毒害",
+   "group_juanxia": "毒害",
+   "juanxia_yi": [
+    "求財",
+    "諸剛嚴事",
+    "穿地",
+    "賣有乳畜生",
+    "造熟酥",
+    "押油",
+    "醞酒",
+    "押甘蔗",
+    "種甘蔗",
+    "畋獵",
+    "置關津"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必逢厄",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "婬宮（夫妻）4足"
+   ],
+   "touch_part": "眼",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "井",
+   "order27": 20,
+   "stars": 2,
+   "shape": "屋栿",
+   "god": "日神",
+   "surname": "婆私瑟吒",
+   "food": "蘇餅",
+   "juanshang_yi": [
+    "惠施貧窮",
+    "凡有所作必得成就",
+    "祭天",
+    "嫁娶",
+    "納財"
+   ],
+   "juanshang_ji": [
+    "合藥服食"
+   ],
+   "juanshang_caiyi": "必相分離",
+   "shengren_gaikuo": "钱财时有时无，重情爱名，利于做官，有官厄能解，多病，多子女",
+   "jingfeng_zhongguo": {
+    "stars": 8,
+    "zhu": "天門",
+    "fang": "南"
+   },
+   "group_juanshang": "輕燥（行宿）",
+   "group_juanxia": "輕（行宿）",
+   "juanxia_yi": [
+    "惠施",
+    "置事",
+    "諸祭婆羅門祭法天法",
+    "嫁娶",
+    "納婦人"
+   ],
+   "juanxia_ji": [
+    "合藥服"
+   ],
+   "caiyi_song": "必分相",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "婬宮（夫妻）3足",
+    "蟹宮1足"
+   ],
+   "touch_part": "兩頰及耳",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "鬼",
+   "order27": 21,
+   "stars": 3,
+   "shape": "瓶",
+   "god": "蘖利訶馺撥底神",
+   "surname": "謨闍耶那",
+   "food": "蜜、糖、稻穀華、乳粥",
+   "juanshang_yi": [
+    "作百事",
+    "譽長壽",
+    "理王事",
+    "諸嚴飾",
+    "拜官昇位",
+    "入壇受鎮",
+    "學密法"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必有吉祥勝事",
+   "shengren_gaikuo": "相貌端正，无邪僻，有心力，多闻，妻妾财宝丰足，善管理",
+   "jingfeng_zhongguo": {
+    "stars": 5,
+    "zhu": "官寮",
+    "fang": "南"
+   },
+   "group_juanshang": "急速",
+   "group_juanxia": "急速",
+   "juanxia_yi": [
+    "所作皆吉",
+    "求聲譽長壽",
+    "端嚴相",
+    "拜官勝位",
+    "遠行進路",
+    "修理髮",
+    "著新衣",
+    "洗浴"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必吉祥",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "蟹宮4足"
+   ],
+   "touch_part": "牙及胸",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "柳",
+   "order27": 22,
+   "stars": 6,
+   "shape": "蛇",
+   "god": "（神名脱）",
+   "surname": "曼陀羅耶",
+   "food": "蟒蛇肉",
+   "juanshang_yi": [
+    "剛猛斷決",
+    "伐逆除惡",
+    "攻城破賊"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "後必遭失",
+   "shengren_gaikuo": "软眼嗜睡，性虚，倔强易怒，不受人欺；好施，耽于情事，难得知心",
+   "jingfeng_zhongguo": {
+    "stars": 8,
+    "zhu": "廚饍",
+    "fang": "南"
+   },
+   "group_juanshang": "毒害",
+   "group_juanxia": "毒害",
+   "juanxia_yi": [
+    "嚴拭事",
+    "伐逆圍城",
+    "掩襲封潛",
+    "竊詭誓詐敵人"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必棄失",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "蟹宮4足"
+   ],
+   "touch_part": "齒",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "星",
+   "order27": 23,
+   "stars": 6,
+   "shape": "猛（字下疑脱）",
+   "god": "薄伽神",
+   "surname": "瞿必毘耶那",
+   "food": "（原文「卒日消」，未详）",
+   "juanshang_yi": [
+    "種蒔雜物",
+    "種五穀",
+    "修宅舍",
+    "祭祀先亡"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "後必損失",
+   "shengren_gaikuo": "好争竞、易怒；父母生前不能孝养，死后崇祭；奴婢畜乘资产足，有名声，一生好祈祷神庙",
+   "jingfeng_zhongguo": {
+    "stars": 7,
+    "zhu": "衣服",
+    "fang": "南"
+   },
+   "group_juanshang": "猛惡",
+   "group_juanxia": "猛惡",
+   "juanxia_yi": [
+    "諸種蒔",
+    "種五穀",
+    "種芸薹",
+    "修宅",
+    "祭先亡",
+    "將五穀入宅",
+    "諸住定業",
+    "修理鬢髮"
+   ],
+   "juanxia_ji": [
+    "種虋"
+   ],
+   "caiyi_song": "必喪服",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "師子宮4足"
+   ],
+   "touch_part": "項",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "張",
+   "order27": 24,
+   "stars": 2,
+   "shape": "杵",
+   "god": "婆藪神",
+   "surname": "瞿那律耶",
+   "food": "乳粥",
+   "juanshang_yi": [
+    "喜慶事",
+    "求女婚娶",
+    "修宅",
+    "拜官",
+    "作新衣",
+    "受長密法",
+    "學道承仙"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "必被官奪",
+   "shengren_gaikuo": "妻妾子女多，言语讨喜得人爱；资财、智策不多，得人财助",
+   "jingfeng_zhongguo": {
+    "stars": 6,
+    "zhu": "（未言）",
+    "fang": "南"
+   },
+   "group_juanshang": "猛惡",
+   "group_juanxia": "猛惡",
+   "juanxia_yi": [
+    "喜慶事",
+    "求女嫁娶",
+    "修理宅",
+    "作衣服",
+    "嚴飾物",
+    "作愛敬法"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必官奪",
+   "caiyi_ok": false,
+   "gong_zu": [
+    "師子宮4足"
+   ],
+   "touch_part": "右肩",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "翼",
+   "order27": 25,
+   "stars": 2,
+   "shape": "跏趺",
+   "god": "利耶摩",
+   "surname": "遏咥黎",
+   "food": "栗蘇",
+   "juanshang_yi": [
+    "所作皆吉",
+    "買田宅",
+    "築牆穿塹",
+    "修農業種蒔",
+    "諸安久之事"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "後必更得財",
+   "shengren_gaikuo": "爱骑乘车马，好施好游，口稳，爱音乐",
+   "jingfeng_zhongguo": {
+    "stars": 22,
+    "zhu": "府縣事",
+    "fang": "南"
+   },
+   "group_juanshang": "安重",
+   "group_juanxia": "安重",
+   "juanxia_yi": [
+    "所作皆吉",
+    "置宅垣牆",
+    "穿壕",
+    "作市",
+    "作城邑",
+    "作車輿",
+    "修農",
+    "商業",
+    "種蒔",
+    "嫁娶",
+    "諸安定之事"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必獲財",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "師子宮1足",
+    "女宮3足"
+   ],
+   "touch_part": "左肩",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "軫",
+   "order27": 26,
+   "stars": 5,
+   "shape": "手",
+   "god": "毘婆怛利神",
+   "surname": "跋蹉耶那",
+   "food": "乳粥",
+   "juanshang_yi": [
+    "急速事",
+    "遠行外國",
+    "修理衣裳",
+    "學藝業",
+    "婚娶",
+    "開園圃"
+   ],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "（卷上未言）",
+   "shengren_gaikuo": "有宝物产业，游历州县；性嫉妒，少病，能立功德，爱车乘",
+   "jingfeng_zhongguo": {
+    "stars": 4,
+    "zhu": "車乘騎",
+    "fang": "南"
+   },
+   "group_juanshang": "急速",
+   "group_juanxia": "急速",
+   "juanxia_yi": [
+    "急速事",
+    "遠行向外國",
+    "修理鬢髮",
+    "取象調象乘象",
+    "學伎藝",
+    "求女人",
+    "嫁娶",
+    "服著衣裳",
+    "穿池修園圃",
+    "造垣牆",
+    "除蕩竊逆",
+    "南行大吉"
+   ],
+   "juanxia_ji": [],
+   "caiyi_song": "必恒久",
+   "caiyi_ok": true,
+   "gong_zu": [
+    "女宮4足"
+   ],
+   "touch_part": "手",
+   "yuehe": "並合"
+  },
+  {
+   "xiu": "牛",
+   "order27": null,
+   "stars": 3,
+   "shape": "牛頭",
+   "god": "風梵摩神",
+   "surname": "奢拏耶那",
+   "food": "乳粥香花藥",
+   "juanshang_yi": [],
+   "juanshang_ji": [],
+   "juanshang_caiyi": "（未言）",
+   "shengren_gaikuo": "有福德，所作不求自得（牛宿甚吉祥）",
+   "jingfeng_zhongguo": {
+    "stars": 6,
+    "zhu": "開渠河",
+    "fang": "北"
+   },
+   "group_juanshang": null,
+   "group_juanxia": "急速",
+   "juanxia_yi": null,
+   "juanxia_ji": null,
+   "caiyi_song": null,
+   "caiyi_ok": false,
+   "gong_zu": [],
+   "touch_part": "臍",
+   "yuehe": null
+  }
+ ],
+ "gong12": [
+  {
+   "no": 1,
+   "name": "師子宮",
+   "zu": {
+    "星": 4,
+    "張": 4,
+    "翼": 1
+   },
+   "lord": "太陽",
+   "zhu": "加官得財",
+   "shengren_gaikuo": "精神足，富贵孝顺，宜掌军旅",
+   "half": "太陽分"
+  },
+  {
+   "no": 2,
+   "name": "女宮",
+   "zu": {
+    "翼": 3,
+    "軫": 4,
+    "角": 2
+   },
+   "lord": "辰星",
+   "zhu": "妻妾婦人",
+   "shengren_gaikuo": "难得知心，子女多，钱财足，职高，宜掌宫房",
+   "half": "太陽分"
+  },
+  {
+   "no": 3,
+   "name": "秤宮",
+   "zu": {
+    "角": 2,
+    "亢": 4,
+    "氐": 3
+   },
+   "lord": "太白",
+   "zhu": "寶庫",
+   "shengren_gaikuo": "心直公平，信敬多财，宜掌库藏",
+   "half": "太陽分"
+  },
+  {
+   "no": 4,
+   "name": "蝎宮",
+   "zu": {
+    "氐": 1,
+    "房": 4,
+    "心": 4
+   },
+   "lord": "熒惑",
+   "zhu": "多病剋禁分身",
+   "shengren_gaikuo": "多病薄相，心恶妒忌，宜掌病患",
+   "half": "太陽分"
+  },
+  {
+   "no": 5,
+   "name": "弓宮",
+   "zu": {
+    "尾": 4,
+    "箕": 4,
+    "斗": 1
+   },
+   "lord": "歲星",
+   "zhu": "喜慶得財",
+   "shengren_gaikuo": "多计谋，宜掌将相",
+   "half": "太陽分"
+  },
+  {
+   "no": 6,
+   "name": "磨竭宮",
+   "zu": {
+    "斗": 3,
+    "女": 4,
+    "虛": 2
+   },
+   "lord": "鎮星",
+   "zhu": "鬪諍",
+   "shengren_gaikuo": "心粗不敬妻子，宜掌刑杀",
+   "half": "太陽分"
+  },
+  {
+   "no": 7,
+   "name": "瓶宮",
+   "zu": {
+    "虛": 2,
+    "危": 4,
+    "室": 3
+   },
+   "lord": "鎮星",
+   "zhu": "勝彊",
+   "shengren_gaikuo": "忠信好学富饶，宜掌学馆",
+   "half": "太陰分"
+  },
+  {
+   "no": 8,
+   "name": "魚宮",
+   "zu": {
+    "室": 1,
+    "壁": 4,
+    "奎": 4
+   },
+   "lord": "歲星",
+   "zhu": "加官受職",
+   "shengren_gaikuo": "可作将相，有学问，富贵忠直，宜掌吏相",
+   "half": "太陰分"
+  },
+  {
+   "no": 9,
+   "name": "羊宮",
+   "zu": {
+    "婁": 4,
+    "胃": 4,
+    "昴": 1
+   },
+   "lord": "熒惑",
+   "zhu": "景行",
+   "shengren_gaikuo": "多福德长寿能忍辱，宜掌厨膳",
+   "half": "太陰分"
+  },
+  {
+   "no": 10,
+   "name": "牛宮",
+   "zu": {
+    "昴": 3,
+    "畢": 4,
+    "觜": 2
+   },
+   "lord": "太白",
+   "zhu": "四足畜牧",
+   "shengren_gaikuo": "有福德、亲友足、长寿、受敬，宜掌马厩",
+   "half": "太陰分"
+  },
+  {
+   "no": 11,
+   "name": "婬宮（夫妻）",
+   "zu": {
+    "觜": 2,
+    "參": 4,
+    "井": 3
+   },
+   "lord": "辰星",
+   "zhu": "胎妊子孫",
+   "shengren_gaikuo": "多妻妾、得人爱敬，宜掌户钥",
+   "half": "太陰分"
+  },
+  {
+   "no": 12,
+   "name": "蟹宮",
+   "zu": {
+    "井": 1,
+    "鬼": 4,
+    "柳": 4
+   },
+   "lord": "太陰",
+   "zhu": "官府口舌",
+   "shengren_gaikuo": "性恶欺诳，聪明而短命，宜掌刑狱讼",
+   "half": "太陰分"
+  }
+ ],
+ "yuehe_P7": {
+  "前合": "奎婁胃昴畢觜",
+  "並合": "參井鬼柳星張翼軫角亢氐房",
+  "隨合": "心尾箕斗女虛危室壁"
+ }
+}
