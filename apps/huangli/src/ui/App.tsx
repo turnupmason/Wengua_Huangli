@@ -106,11 +106,7 @@ export function App() {
         </a>
         {ON_SITE && <a className="app-site" href="/">官网</a>}
         <nav className="app-tabs" aria-label="主要">
-          <a href="#/today" aria-current={tab === 'today' ? 'page' : undefined}>今日</a>
-          <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>选日子</a>
-          <a href="#/pro" aria-current={tab === 'pro' ? 'page' : undefined}>出日课</a>
-          <a href="#/dianji" aria-current={tab === 'dianji' ? 'page' : undefined}>典籍</a>
-          <a href="#/tuisuan" aria-current={tab === 'tuisuan' ? 'page' : undefined}>推算</a>
+          <TabLinks tab={tab} />
         </nav>
         {user ? (
           <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}`}>
@@ -136,6 +132,10 @@ export function App() {
           </Suspense>
         )}
       </main>
+      {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
+      <nav className="app-tabbar" aria-label="主要">
+        <TabLinks tab={tab} icons />
+      </nav>
       {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
@@ -144,3 +144,29 @@ export function App() {
     </div>
   );
 }
+
+const CHANNELS: { page: Route['page']; href: string; label: string; icon: string }[] = [
+  { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
+  { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
+  { page: 'pro', href: '#/pro', label: '出日课', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
+  { page: 'dianji', href: '#/dianji', label: '典籍', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
+  { page: 'tuisuan', href: '#/tuisuan', label: '推算', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
+];
+
+function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
+  return (
+    <>
+      {CHANNELS.map((c) => (
+        <a key={c.page} href={c.href} aria-current={tab === c.page ? 'page' : undefined}>
+          {icons && (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d={c.icon} />
+            </svg>
+          )}
+          <span>{c.label}</span>
+        </a>
+      ))}
+    </>
+  );
+}
+

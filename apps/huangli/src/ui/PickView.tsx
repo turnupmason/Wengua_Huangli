@@ -49,6 +49,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [event, setEvent] = useState<EventId | 'all'>(initial.event);
   const [bride, setBride] = useState(initial.bride);
   const [groom, setGroom] = useState(initial.groom);
+  // 手机上选定一件事后，选事区收成一行，把屏幕留给日历；点「换一件事」再展开（桌面不受影响，见 almanac.css .alm-pick.is-folded）。
+  const [pickerOpen, setPickerOpen] = useState(initial.event === 'all');
   const member = entitlement === 'member';
   const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
   const [jia] = useJia();
@@ -108,6 +110,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   const pick = (id: EventId | 'all') => {
     setEvent(id);
+    setPickerOpen(id === 'all');
     // 换了事项：若已选日不在候选里，等新候选到了自动选第一个；已选日仍保留到那时。
     if (id !== 'all') setAutoPick((a) => a ?? 'event');
   };
@@ -125,7 +128,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </div>
       </header>
 
-      <div className="alm-pick">
+      <div className={`alm-pick${event !== 'all' && !pickerOpen ? ' is-folded' : ''}`}>
+        {event !== 'all' && (
+          <p className="alm-picked">
+            <span>要办的事：<b>{eventLabel(event)}</b></span>
+            <button type="button" onClick={() => setPickerOpen(!pickerOpen)} aria-expanded={pickerOpen}>{pickerOpen ? '收起' : '换一件事'}</button>
+          </p>
+        )}
         <p className="alm-label">
           <b>选一件要办的事{entitlement !== 'member' && <span className="alm-member-tag">会员</span>}</b>
           日历上会标出宜办的日子，每个候选日都写明理由；只看黄历，就看每天的宜忌（免费）。

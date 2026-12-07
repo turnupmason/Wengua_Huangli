@@ -26,33 +26,30 @@ html, body { margin: 0; background: #f6f1e4; }
 .app-brand img { border-radius: 7px; }
 .app-tabs { display: flex; gap: 2px; margin-left: auto; }
 .app-tabs a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--mo-2); text-decoration: none; font: 15px var(--sn); white-space: nowrap; }
-/* 五个频道＋官网＋登录：中等宽度放不下品牌字，只留图标，频道不换行。 */
-@media (max-width: 680px) { .app-brand span { display: none; } }
 .app-tabs a[aria-current='page'] { background: var(--mo); color: var(--xuan); font-weight: 600; }
 .app-site { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 4px; color: var(--mo-3); text-decoration: none; font: 14px var(--sn); white-space: nowrap; }
 .app-site::before { content: ''; width: 1px; height: 18px; background: var(--rule-2); }
 .app-site:hover { color: var(--mo); }
-@media (max-width: 560px) {
-  .app-brand span { font-size: 16px; }
-  .app-tabs a { padding: 0 9px; font-size: 14px; }
+@media (max-width: 860px) { .app-tabs a { padding: 0 9px; font-size: 14px; } }
+/* 手机（≤680）：五个频道放到屏幕底部的标签栏；顶栏只留品牌、官网、登录。 */
+.app-tabbar { display: none; }
+@media (max-width: 680px) {
+  .app-tabs { display: none; }
+  .app-brand { margin-right: auto; }
+  .app-tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px 4px calc(env(safe-area-inset-bottom, 0px) + 4px); border-top: 1px solid var(--rule-2);
+    background: color-mix(in srgb, var(--xuan) 94%, transparent); backdrop-filter: blur(10px);
   }
-@media (max-width: 400px) {
-  .app-brand span { display: none; }
-  /* 加了「官网」后 375 宽放不下：收窄间距、去掉分隔线，频道不换行。 */
-  .app-site { gap: 0; padding: 0 4px; font-size: 13px; }
-  .app-site::before { display: none; }
-  }
-/* 五个频道＋官网＋登录：480 宽以下收窄，412、375 宽都不出横向滚动。 */
-@media (max-width: 480px) {
-  .app-tabs a { padding: 0 5px; font-size: 13px; }
-  .app-head { gap: 6px; }
-  .app-tabs { gap: 0; }
-  .app-acct:not(.is-in) { padding: 0 8px; }
-  }
-@media (max-width: 359px) {
-  .app-head { gap: 4px; }
-  .app-tabs a,   .app-site { padding: 0 2px; }
+  .app-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 12px; color: var(--mo-3); text-decoration: none; font: 12px/1.2 var(--sn); }
+  .app-tabbar a[aria-current='page'] { color: var(--zhu); font-weight: 600; }
+  .app-tabbar a[aria-current='page'] svg { stroke-width: 2.1; }
+  .app .app-main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
+  .app .app-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
+  .app .alm-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
 }
+@media (max-width: 359px) { .app-brand span { display: none; } .app-site { padding: 0 4px; } .app-site::before { display: none; } }
+@media print { .app-tabbar { display: none !important; } }
 .app-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: 12px/1.6 var(--sn); color: var(--mo-3); }
 .app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }

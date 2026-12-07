@@ -159,7 +159,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const terms = (q.get('h') ?? '').split(/\s+/).filter(Boolean);
   const tool = TOOLS.find((t) => t.id === TOOL_OF_BOOK[b.id]);
   return (
-    <div className="dj-page">
+    // has-doc：从篇目点进某一篇时，手机上把正文排到篇目表前面（dianji.css）
+    <div className={`dj-page${q.get('d') ? ' has-doc' : ''}`}>
       <Crumbs field={b.field} book={b} />
       <header className="dj-head">
         <h1>

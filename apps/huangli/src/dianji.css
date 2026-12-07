@@ -174,3 +174,19 @@ details.dj-fold[open] > summary::after { content: '收起'; }
   .dj-tools b { font-size: 16px; }
   .dj-tools small { font-size: 12.5px; }
 }
+
+/* 手机阅读（≤680）：篇目不再套小滚动框，点按区够大；正文字号、行距放大一点，标题收小。 */
+@media (max-width: 680px) {
+  .dj-files ul { max-height: none; overflow: visible; gap: 0; }
+  .dj-files li + li { border-top: 1px solid var(--rule); }
+  .dj-files a { display: block; min-height: 44px; padding: 11px 2px; }
+  .dj-md { font-size: 16.5px; line-height: 1.9; }
+  .dj-md h2 { font-size: 20px; } .dj-md h3 { font-size: 18px; }
+  .dj-md blockquote { font-size: 15px; }
+  .dj-table table { font-size: 14px; }
+  .dj-table td { max-width: 18em; }
+}
+@media (max-width: 680px) {
+  .dj-page.has-doc > .dj-reader { order: 1; }
+  .dj-page.has-doc > .dj-files { order: 2; }
+}
