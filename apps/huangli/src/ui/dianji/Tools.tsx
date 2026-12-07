@@ -9,7 +9,7 @@ import { hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { matchDream, readable, type DreamSymbol } from '../../domain/dream';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { REL_PLAIN, bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
+import { bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
 import { SHAN_RING, menXiang } from '../../domain/almanacShared';
 import { useJia } from '../../services/jia';
 
@@ -27,10 +27,11 @@ const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 
 const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
 /** 输入区 + 「测算」按钮；输入变了而未重新测算时提示。 */
-function Form({ title, note, children, onRun, stale, busy }: { title: string; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean }) {
+function Form({ title, lead, note, children, onRun, stale, busy }: { title: string; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean }) {
   return (
     <section className="pro-card">
       <h3>{title}</h3>
+      {lead && <div className="dj-howto">{lead}</div>}
       <form
         className="pro-form"
         onSubmit={(e) => {
@@ -346,6 +347,12 @@ function YearTool() {
 const ZX_TABLE = ['sources/data/B091-p196-p232-zaoming.json'];
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 const REL_CLASS: Record<string, string> = { 生山: 'is-ji', 比山: 'is-ji', 山克: '', 泄山: 'is-xiong', 克山: 'is-xiong' };
+/** 给新手看的白话：每一柱对房子是好是坏（判定不变，只换说法；书中原名放在「书中写法」里）。 */
+const REL_TAG: Record<string, string> = { 生山: '好', 比山: '好', 山克: '无妨', 泄山: '差一些', 克山: '不好' };
+const REL_SAY: Record<string, string> = { 生山: '帮扶你家房子', 比山: '和你家房子同气相助', 山克: '影响不大', 泄山: '耗你家房子的气', 克山: '冲克你家房子' };
+const REL_BOOK: Record<string, string> = { 生山: '生扶', 比山: '比旺', 山克: '平', 泄山: '泄气', 克山: '克' };
+const PILLAR_SAY: Record<string, string> = { 年: '这一年', 月: '这个月', 日: '这一天', 时: '这个时辰' };
+const WEEKDAY = '日一二三四五六';
 
 function ZuoxiangTool() {
   const [now] = useState(nowParts);
@@ -373,13 +380,29 @@ function ZuoxiangTool() {
     }
   };
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
-  const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+  const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}）`;
   return (
     <div className="dj-tool">
-      <Form title="房子朝向与日子" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="选房子大门朝哪个方向和一个日子，点「测算」：看这一天的年、月、日（填了时刻还有时）四柱，各自「吊」到你家坐向的是什么干支、吉还是凶，并找出这个月吊到坐向最好的几天。只在这台设备上计算。">
+      <Form
+        title="房子朝向与日子"
+        onRun={run}
+        busy={busy}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        lead={
+          <>
+            <b>怎么用</b>
+            <ol>
+              <li>选你家大门朝哪个方向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
+              <li>选打算办事（搬家、动土、装修等）的日子；知道几点办，可以填上时刻。</li>
+              <li>点「测算」：看这一天对你家房子好不好，再看这个月最合的几天。</li>
+            </ol>
+          </>
+        }
+        note="只在这台设备上计算，不上传。"
+      >
         <label>房子大门朝向
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value })}>
-            {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（{s}山）</option>)}
+            {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}</option>)}
           </select>
         </label>
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
@@ -388,34 +411,49 @@ function ZuoxiangTool() {
       {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res && ran && (
         <>
           <section className="pro-card">
-            <h3>这一天吊到你家坐向<small>{dir(ran.shan)}，坐{ran.shan}山</small></h3>
-            <ul className="dj-cards">
-              {res.day.pillars.map((p) => (
-                <li key={p.name} className={REL_CLASS[p.rel]}>
-                  <b>{p.name}柱 {p.pillar} → 吊到坐向的是 {p.dao}</b>
-                  <p>{REL_PLAIN[p.rel]}{p.xi.length ? `；也是本书为这个坐向列的所喜干支（${p.xi.join('、')}）` : ''}。</p>
-                </li>
-              ))}
-            </ul>
-            {res.day.xiaomie && <p className="dj-lead">这一天是「消灭日」：{res.day.xiaomie}卦纳甲的坐向逢此日，书中说造葬都忌，盖房、动土最好避开。</p>}
-            {res.day.fixHours.length > 0 && <p className="dj-lead">日柱吊到坐向不利，可用这些时辰化解：{res.day.fixHours.map((h) => `${h.gz}时（${ZHI_HOUR[h.gz[1]]}，吊到 ${h.why}）`).join('；')}。</p>}
+            <h3>{md(ran.date)}对你家房子<small>{dir(ran.shan)}</small></h3>
+            <p className="dj-lead">古书把年、月、日（和时辰）分开来看，每一项对房子各有好坏。<b>最要紧的是「这一天」那一行。</b></p>
+            <table className="dj-zx">
+              <tbody>
+                {res.day.pillars.map((p) => (
+                  <tr key={p.name} className={REL_CLASS[p.rel]}>
+                    <th scope="row">{PILLAR_SAY[p.name]}</th>
+                    <td><em>{REL_TAG[p.rel]}</em></td>
+                    <td>{REL_SAY[p.rel]}{p.xi.length ? '（书中为你家朝向列的合用名单里也有它）' : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {res.day.xiaomie && <p className="dj-lead dj-warn">这一天是书中说的「消灭日」：盖房、动土、修造都要避开。</p>}
+            {res.day.fixHours.length > 0 && (
+              <p className="dj-lead">这一天对房子不太好。如果一定要在这天办，书中说可以挑这些时辰来化解：{res.day.fixHours.map((h) => `${h.gz[1]}时（${ZHI_HOUR[h.gz[1]]}）`).join('、')}。</p>
+            )}
+            <details className="dj-about">
+              <summary>书中写法（看得懂古书的可以点开）</summary>
+              <ul>
+                {res.day.pillars.map((p) => <li key={p.name}>{p.name}柱{p.pillar}，吊到坐向的干支是{p.dao}：{REL_BOOK[p.rel]}{p.xi.length ? `，是本书为这个坐向列的所喜干支（${p.xi.join('、')}）` : ''}。</li>)}
+                {res.day.xiaomie && <li>消灭日：{res.day.xiaomie}卦纳甲的坐向逢此日。</li>}
+                {res.day.fixHours.map((h) => <li key={h.gz}>{h.gz}时，吊到{h.why}。</li>)}
+              </ul>
+            </details>
           </section>
           <section className="pro-card">
-            <h3>这个月吊到坐向最好的日子<small>不看时辰；已去掉消灭日和日柱克坐向的日子</small></h3>
+            <h3>这个月对你家房子最合的日子</h3>
+            <p className="dj-lead">按上面同样的方法逐日排好坏，已去掉「消灭日」和「这一天」冲克房子的日子；不看时辰。</p>
             {res.best.length ? (
-              <ul className="dj-cards">
+              <ul className="dj-zx-best">
                 {res.best.map((b) => (
-                  <li key={b.date} className="is-ji">
-                    <b>{md(b.date)}（{b.r.pillars[2].pillar}日）</b>
-                    <p>{b.r.pillars.map((p) => `${p.name}柱吊到 ${p.dao}，${p.rel === '生山' ? '生扶' : p.rel === '比山' ? '比旺' : p.rel === '山克' ? '平' : p.rel === '泄山' ? '泄气' : '克'}${p.xi.length ? '、所喜' : ''}`).join('；')}。</p>
+                  <li key={b.date}>
+                    <b>{md(b.date)}</b>
+                    <span>{b.r.pillars.map((p) => `${p.name}：${REL_TAG[p.rel]}`).join(' · ')}{b.r.pillars.some((p) => p.xi.length) ? ' · 书中列为合用' : ''}</span>
                   </li>
                 ))}
               </ul>
-            ) : <p className="dj-lead">这个月没有合适的日子。</p>}
-            <p className="dj-lead">这里只看《铅弹子》吊宫一法。真要动工，请到「选日子」看七部古书合看、配合家长生年与房子坐向后的结论。</p>
+            ) : <p className="dj-lead">这个月没有合适的日子，可以换下个月再看。</p>}
+            <p className="dj-lead">这里只用了《铅弹子》一部书的方法。真要动工，请到「选日子」看七部古书合看、并按家长生年与房子朝向算过的结论。</p>
           </section>
           <Explain title="这是什么方法" fold>
-            <p>《地理正义铅弹子砂水要诀》（清张九仪）的「九宫吊替」：把年、月、日、时某一柱的干支放进中宫，后面的干支依次按乾、兑、艮、离、坎、坤、震、巽飞布八宫。飞到你家坐向那一宫的干支，叫「到山干支」。它的五行生扶坐向、与坐向同气为吉；克坐向为凶，可取「通关」五行的时辰化解（「木到坤艮吊火化之」）；泄坐向为不利，可取生扶坐向的时辰（「化财化印化比」）。书中还为二十四个坐向各列了一份「所喜干支」，以及「消灭日」。</p>
+            <p>出自清代张九仪《地理正义铅弹子砂水要诀》。书里把年、月、日、时的干支按固定次序在八个方位里轮转，看转到你家房子背后那个方位的是什么，再看它和房子的五行是帮扶、相同、相克还是相耗：帮扶、相同为好，相克为不好，相耗为差一些。书中还说，日子不好时可以挑能「化解」的时辰；并为二十四个朝向各列了合用的干支，以及几天要避开的「消灭日」。</p>
           </Explain>
           <p className="dj-related no-print">
             <a href="#/dianji/book?b=B091">读《铅弹子砂水要诀》</a>
