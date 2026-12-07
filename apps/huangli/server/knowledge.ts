@@ -175,7 +175,8 @@ export async function handleKnowledgeRequest(
     if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await cleanedDoc(env.files, b, p) } };
     if (what === 'data' && b.data.has(p)) return { status: 200, body: { path: p, text: await env.files.read(p) } };
     return { status: 404, body: { error: 'not-found' } };
-  } catch {
+  } catch (e) {
+    console.error('knowledge', e); // 线上看 Cloudflare 日志
     return { status: 500, body: { error: 'unavailable' } };
   }
 }

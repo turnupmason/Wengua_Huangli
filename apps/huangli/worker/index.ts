@@ -21,21 +21,34 @@ interface Env {
   ALLOWED_ORIGINS?: string;
 }
 
-/** 典籍资料经 ASSETS 绑定读（只读 manifest 里列出的文件；缺文件时资源服务会回首页，所以不能凭路径直接读）。 */
+/**
+ * 典籍资料经 ASSETS 绑定读：讲解稿从合并的 kb/md-<目录>.json 取（每个 isolate 只读一次），机读数据逐个读。
+ * 只读 manifest 里列出的文件（缺文件时资源服务会回首页，不能凭路径直接读）。
+ */
 let kb: KnowledgeFiles | null = null;
-const kbOf = (env: Env): KnowledgeFiles =>
-  (kb ??= {
-    list: async () => {
-      const r = await env.ASSETS.fetch('https://assets.local/kb/manifest.json');
-      if (!r.ok) throw new Error('kb manifest');
-      return r.json();
-    },
+const kbOf = (env: Env): KnowledgeFiles => {
+  const get = async (p: string) => {
+    const r = await env.ASSETS.fetch(`https://assets.local/kb/${p.split('/').map(encodeURIComponent).join('/')}`);
+    if (!r.ok) throw new Error(`kb ${p} ${r.status}`);
+    return r;
+  };
+  const chunks = new Map<string, Promise<Record<string, string>>>();
+  const chunk = (dir: string) => {
+    let c = chunks.get(dir);
+    if (!c) chunks.set(dir, (c = get(`md-${dir}.json`).then((r) => r.json() as Promise<Record<string, string>>)));
+    c.catch(() => chunks.delete(dir));
+    return c;
+  };
+  return (kb ??= {
+    list: async () => (await get('manifest.json')).json(),
     read: async (p) => {
-      const r = await env.ASSETS.fetch(`https://assets.local/kb/${p.split('/').map(encodeURIComponent).join('/')}`);
-      if (!r.ok) throw new Error(`kb ${p}`);
-      return r.text();
+      if (!p.endsWith('.md')) return (await get(p)).text();
+      const t = (await chunk(p.split('/')[0]))[p];
+      if (t === undefined) throw new Error(`kb ${p} missing`);
+      return t;
     },
   });
+};
 
 const corsOf = (origin: string | null, env: Env): Record<string, string> => {
   const allowed = new Set((env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));

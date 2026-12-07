@@ -92,8 +92,10 @@ function almanacApi(mode: string): Plugin {
 }
 
 /**
- * 构建时把典籍资料（与开发服务器读的同一批 docs/ 文件）复制到 dist/kb/，另写 dist/kb/manifest.json（路径与大小）。
- * Worker 的 /api/knowledge 经 ASSETS 绑定读它们；kb/ 不能直接下载（wrangler.jsonc 让 /kb/* 先进 Worker，回 404），会员把关照旧。
+ * 构建时把典籍资料（与开发服务器读的同一批 docs/ 文件）放进 dist/kb/：讲解稿（.md）按顶层目录合成 md-<目录>.json，
+ * 机读数据逐个复制，另写 manifest.json（路径与大小）。Worker 的 /api/knowledge 经 ASSETS 绑定读它们——
+ * 讲解稿合并成几个文件，是因为建书目要读 200 多篇，逐篇读会超出 Worker 单次请求的子请求上限。
+ * kb/ 不能直接下载（wrangler.jsonc 让 /kb/* 先进 Worker，回 404），会员把关照旧。
  */
 const docsBundle: Plugin = {
   name: 'huangli-docs-bundle',
@@ -101,10 +103,17 @@ const docsBundle: Plugin = {
   async closeBundle() {
     const out = path.resolve(here, 'dist/kb');
     const files = await docsFiles.list();
+    const md: Record<string, Record<string, string>> = {};
     for (const f of files) {
+      if (f.path.endsWith('.md')) {
+        (md[f.path.split('/')[0]] ??= {})[f.path] = await docsFiles.read(f.path);
+        continue;
+      }
       await mkdir(path.dirname(path.join(out, f.path)), { recursive: true });
       await copyFile(path.join(docsRoot, f.path), path.join(out, f.path));
     }
+    await mkdir(out, { recursive: true });
+    for (const [dir, docs] of Object.entries(md)) await writeFile(path.join(out, `md-${dir}.json`), JSON.stringify(docs));
     await writeFile(path.join(out, 'manifest.json'), JSON.stringify(files));
   },
 };

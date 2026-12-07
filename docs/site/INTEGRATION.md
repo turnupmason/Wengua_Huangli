@@ -27,7 +27,7 @@
    - `wrangler.jsonc` 已填原项目的公开 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（publishable key，非密钥，与原仓库 `apps/mobile/wrangler.jsonc` 相同）。
    - 必须用 `npm run build:site`，不能用 `npm run build`：后者接口打到 `/api/almanac`，在 wengualabs.com 上会打到原问卦的旧接口。
    - 在 Windows 的 Git Bash 里不要写 `VITE_API_BASE=/huangli npm run build`：MSYS 会把 `/huangli` 改写成 `C:/Program Files/Git/huangli`。`build:site` 走 Vite 的 `--mode site` 读 `.env.site`，没有这个问题。
-2. **「典籍」与「推算」在 Worker 上**（2026-12-07 已做）：构建时把 docs/knowledge、docs/dianji、docs/sources/data 与 BOOKS.md 复制进 `dist/kb/`（附 manifest.json，vite.config.ts `docsBundle`）；`worker/index.ts` 加 `/api/knowledge/*`，经 ASSETS 绑定读这些文件，会员把关与开发服务器相同；`/kb/*` 先进 Worker 回 404，不能绕过会员直接下载。冷启动建书目本机约 1 秒 CPU，需 Workers 付费版（免费版每请求 10 毫秒 CPU 不够）。
+2. **「典籍」与「推算」在 Worker 上**（2026-12-07 已做）：构建时把 docs/knowledge、docs/dianji、docs/sources/data 与 BOOKS.md 放进 `dist/kb/`：讲解稿按目录合成 `md-<目录>.json`（逐篇读会超出 Worker 子请求上限），机读数据逐个复制，附 manifest.json（vite.config.ts `docsBundle`）；`worker/index.ts` 加 `/api/knowledge/*`，经 ASSETS 绑定读这些文件，会员把关与开发服务器相同；`/kb/*` 先进 Worker 回 404，不能绕过会员直接下载。冷启动建书目本机约 1 秒 CPU，需 Workers 付费版（免费版每请求 10 毫秒 CPU 不够）。
 3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「免费试 3 天」按钮链到网页版 `#/pick`，在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个「免费试 3 天」按钮改成「即将开放」并加 `aria-disabled="true"`，FAQ「怎么取消订阅」先删去。
 4. Supabase 回跳地址（R4）：原仓库 `site/README.md` 记 Redirect URLs 已有 `https://wengualabs.com/**`，已覆盖 `/huangli/app/`，不用再加；接入后登录时核对一次。
 5. **官网改动已做好**：原仓库分支 **`site/wengualabs-home`**（见第 3 节）。顺序：先完成上面第 1 步，再把这个分支合并进原仓库 main。
