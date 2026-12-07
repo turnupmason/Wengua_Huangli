@@ -35,3 +35,4 @@
 - 风水：[fengshui/B049-地理辨正疏.md](fengshui/B049-地理辨正疏.md)（实为《地理正宗》上册）；日本：[riben/B072-簠簋内传.md](riben/B072-簠簋内传.md)；民俗：[minsu/B086-解梦大全.md](minsu/B086-解梦大全.md)
 - 逐本等级见 [../sources/AUDIT.md](../sources/AUDIT.md) 第四节。
 - 七政：[tianwen/B033-七政推步.md](tianwen/B033-七政推步.md)
+- 补读入库：[zeri/B013-鳌头通书.md](zeri/B013-鳌头通书.md)、[zeri/B008-星历考原.md](zeri/B008-星历考原.md)、[zeri/B015-董公选择日要览.md](zeri/B015-董公选择日要览.md)、[zeri/B069-天元乌兔经.md](zeri/B069-天元乌兔经.md)、[liuren/B016-神枢经.md](liuren/B016-神枢经.md)、[qinxing/B043-禽星易见.md](qinxing/B043-禽星易见.md)、[tianwen/B056-宿曜经.md](tianwen/B056-宿曜经.md)、[yunqi/B051-素问运气.md](yunqi/B051-素问运气.md)、[yunqi/B052-千金方时日.md](yunqi/B052-千金方时日.md)
