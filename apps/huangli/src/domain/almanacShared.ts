@@ -210,6 +210,10 @@ export interface ZiliaoHour {
   yi: string;
   good: string[];
   bad: string[];
+  /** 只对某些事才忌的提示（截路空亡「出门注意」、旬中空亡「嫁娶、上任、修造注意」），不计入综合。 */
+  notes: string[];
+  /** 别家之说（乌兔经、《选择》等），列出参考，不计入综合。 */
+  ref: string[];
   other: string[];
 }
 /** GET /api/almanac/ziliao?d=YYYY-MM-DD */

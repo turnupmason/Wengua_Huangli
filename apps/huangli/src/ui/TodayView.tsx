@@ -69,12 +69,11 @@ const EXPLAIN: Record<string, string> = {
 };
 const SHORT: Record<string, string> = { zibai: '紫白', qinxing: '禽星', huangdao: '吉时', tianmen: '贵人登天门', wubuyu: '五不遇', jielu: '截路空亡', fangwei: '方位', zhuyue: '臞仙吉凶日', suiming: '古年名', dimu: '地母经', yunqi: '五运六气' };
 const HOUR_HELP = [
-  '大吉：黄道，又有贵人、喜神等吉神，没有凶神。',
-  '吉：黄道，没有特别的吉神凶神。',
-  '次吉：黄道，但碰上空亡、五不遇等凶神，看要办的事避不避。',
-  '贵人登天门的时辰：协纪说这是「选时第一义」，凶神都躲开，所以即使是黑道也算吉；再碰上凶神就算次吉。',
-  '平：黑道，但有吉神、没有凶神。',
-  '凶：黑道，或黑道又有凶神，宜避开。',
+  '「大吉、吉、次吉、平、凶」是本 App 按《协纪辨方书》（清代官修）的时辰吉凶合算的「综合」结果，不是哪本古书的原话。',
+  '算进综合的：黄道吉、黑道凶；贵人登天门最吉（协纪说这是「选时第一义」，凶神都躲开，所以即使是黑道也算吉）；时辰与日支相同（时建）或六合（时合）为吉，相冲（时破）、相刑（时刑）、相害（时害）为凶；五不遇（时干克日干）为凶；喜神、天乙贵人、八禄为吉。',
+  '大吉：黄道（或贵人登天门），有吉神、没有凶神。吉：黄道，没有特别的吉神凶神。次吉：黄道（或贵人登天门），但碰上凶神。平：黑道，有吉神、没有凶神。凶：其余，宜避开。',
+  '单独提示、不算进综合的：截路空亡只忌走陆路出门，标「出门注意」；旬中空亡只忌嫁娶、上任、修造等，标「嫁娶、上任、修造注意」。办的不是这些事，可以不管。',
+  '参考、不算进综合的：《天元乌兔经》的太阳时、太阴时（这一派只看日月，不讲神煞），《选择》表里的孤辰、寡宿、天罡、河魁、驿马等，各注书名。',
   '括号里是书名：协纪＝《协纪辨方书》，臞仙＝《臞仙肘后神枢》，乌兔经＝《天元乌兔经》，《选择》＝《古今图书集成·选择》。',
 ];
 const verdictClass = (v: string) => (v === '凶' ? 'is-xiong' : v === '平' ? 'is-ping' : v === '次吉' ? 'is-mixed' : 'is-ji');
@@ -90,7 +89,8 @@ function Ziliao({ date }: { date: string }) {
       {!z && <p className="zl-lead">{error ? '古籍资料暂时连不上，稍后再试' : '正在排这一天的古籍资料…'}</p>}
       {z && (
         <>
-          <ol className="zl-clock" aria-label="十二时辰吉凶">
+          <p className="zl-cap">十二时辰<b>综合</b>吉凶<small>（本 App 按《协纪辨方书》合算，不是古书原话；展开看规则和各书说法）</small></p>
+          <ol className="zl-clock" aria-label="十二时辰综合吉凶（本 App 合算）">
             {z.hours.map((h) => (
               <li key={h.zhi} className={verdictClass(h.verdict)}>
                 <b>{h.zhi}时</b>
@@ -128,17 +128,19 @@ function Ziliao({ date }: { date: string }) {
                 </section>
                 {s.id === 'jielu' && (
                   <section className="zl-sec">
-                    <h4>十二时辰逐时吉凶</h4>
+                    <h4>十二时辰逐时吉凶（综合）</h4>
                     <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
                     <ol className="zl-hours">
                       {z.hours.map((h) => (
                         <li key={h.zhi}>
                           <p className="zl-hhead">
-                            <b>{h.zhi}时</b> <span>{h.range}</span> <em className={verdictClass(h.verdict)}>{h.verdict}</em> <span>{h.dao}</span>
+                            <b>{h.zhi}时</b> <span>{h.range}</span> <em className={verdictClass(h.verdict)}>综合{h.verdict}</em> <span>{h.dao}</span>
                           </p>
                           <p>{h.dao.slice(0, 2)}：{h.yi}</p>
                           {h.good.length > 0 && <p className="zl-good">吉神：{h.good.join('；')}</p>}
                           {h.bad.length > 0 && <p className="zl-bad">凶神：{h.bad.join('；')}</p>}
+                          {h.notes.map((n) => <p key={n} className="zl-notice">{n}</p>)}
+                          {h.ref.length > 0 && <p className="zl-ref">参考（别家之说，不计入综合）：{h.ref.join('；')}</p>}
                           {h.other.length > 0 && <p className="zl-other">另说：{h.other.join('；')}</p>}
                         </li>
                       ))}

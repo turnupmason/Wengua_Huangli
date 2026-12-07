@@ -101,6 +101,9 @@ html.is-big .app-main { zoom: 1.18; }
 .today-ziliao { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--rule); background: var(--card); font: 14px/1.7 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-ziliao h3 { margin: 0; font: 600 19px var(--hd); letter-spacing: 0.06em; color: var(--mo); }
 .zl-lead { margin: 2px 0 10px; font-size: 13px; color: var(--mo-3); }
+.zl-cap { margin: 0 0 6px; font-size: 14px; color: var(--mo); }
+.zl-cap b { color: var(--jin); }
+.zl-cap small { display: block; font-size: 12px; color: var(--mo-3); }
 .zl-clock { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .zl-clock li { display: grid; justify-items: center; padding: 4px 0; border-radius: 8px; border: 1px solid var(--rule); background: var(--leaf); line-height: 1.35; }
 .zl-clock b { font-size: 14px; color: var(--mo); }
@@ -134,6 +137,8 @@ ul.zl-explain { padding-left: 26px; }
 .zl-hhead b { color: var(--mo); }
 .zl-good { color: var(--ji); }
 .zl-bad { color: var(--xiong); }
+.zl-notice { color: var(--jin); font-weight: 600; }
+.zl-ref { font-size: 13px; color: var(--mo-2); }
 .zl-other { font-size: 12px; color: var(--mo-3); }
 
 /* 出日课 */

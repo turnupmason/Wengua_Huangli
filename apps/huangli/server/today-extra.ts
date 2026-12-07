@@ -31,9 +31,11 @@ const TIANMEN_TABLE = X['贵登天门时_表'] as unknown as { rows: Record<stri
 
 /** 协纪总表与推法不合的两格（B007 整理时已放大复核，存疑 p287），照录并注明。 */
 const TIANMEN_DOUBT: Record<string, string> = {
-  小满申将丙: '本格协纪表夕作「戌」，实为阳贵所得之时，疑误（存疑 p287）。',
-  小雪寅将甲: '本格协纪表夕作「亥」，推法与甲阴图均为「子」，疑表误（存疑 p287）。',
+  小满申将丙: '本格协纪总表夕作「戌」，实为阳贵所得之时，疑误（存疑 p287）；这里按协纪本书的图与推法，夜里阴贵所得申时在白天，不取。',
+  小雪寅将甲: '本格协纪总表夕作「亥」，协纪本书甲阴图与推法均为「子」，疑表误（存疑 p287）；这里按图取子时。',
 };
+/** 上面两格按协纪本书的图校正后的［白天，夜里］。 */
+const TIANMEN_FIX: Record<string, [string, string]> = { 小满申将丙: ['', ''], 小雪寅将甲: ['午', '子'] };
 
 type ZhishiRow = { day: string; hour: string; dao: string; dao_type: string; items: string[]; note: string };
 const ZHISHI = new Map<string, ZhishiRow>();
@@ -86,17 +88,19 @@ const rangeOf = (i: number) => `${String(mod(2 * i - 1, 24)).padStart(2, '0')}�
 const shi = (zs: string[]) => zs.map((z) => `${z}时（${rangeOf(ZHI.indexOf(z))}）`).join('、');
 
 /**
- * 每个时辰的综合吉凶（各书说法合看，书名随条注明）：先看黄黑道（协纪：黄道吉、黑道凶；司命只白天吉），
- * 再看吉神（贵人、禄、马、建、合、贵登天门、喜神、乌兔太阳太阴）与凶神（破、害、截路、旬空、五不遇、孤寡、罡魁、十恶）。
- * 黄道（或协纪贵登天门之时）无凶神：有吉神为「大吉」，否则「吉」；有凶神为「次吉」；黑道有吉神无凶神为「平」；其余「凶」。
- * 异说（协纪不取的支克支五不遇、《选择》时支克日干五不遇）只列出，不计入。
+ * 每个时辰的综合吉凶（创始人 2026-12-06 定，协纪口径）：
+ * 算进总评：黄道吉、黑道凶；贵登天门（协纪表）最吉，不论黄黑道；时建、时合吉，时破、时刑、时害凶；五不遇（时干克日干）凶；喜神、天乙贵人、八禄吉。
+ * 黄道（或贵登天门）无凶神：有吉神为「大吉」，否则「吉」；有凶神为「次吉」；黑道有吉神无凶神为「平」；其余「凶」。
+ * 单独提示（只对某些事才忌）：截路空亡「出门注意」，旬中空亡「嫁娶、上任、修造注意」。
+ * 参考（别家之说，不计入）：乌兔经太阳太阴时、推法贵临天门、《选择》表中孤辰寡宿罡魁驿马天官福星等。
  */
 function hoursOf(gan: string, zhi: string, ganzhi: string, qi: string) {
   const g = GAN.indexOf(gan);
   const daoRow = Object.entries(X['黄道黑道'].rows).find(([k]) => k.includes(zhi))![1];
   const qiCol = X['贵登天门时_图'].cols.findIndex((c) => c.startsWith(qi));
   const jiang = X['贵登天门时_图'].cols[qiCol];
-  const [dan, xi] = TIANMEN_TABLE.rows[jiang][g].map((s) => s.replace('?', ''));
+  const cell = TIANMEN_TABLE.rows[jiang][g].map((s) => s.replace('?', ''));
+  const [dan, xi] = TIANMEN_FIX[jiang + gan] ?? cell;
   const tuKey = gan === '戊' || gan === '庚' ? '戊庚' : gan;
   const yangGui = X['贵登天门时_图'].rows[`${tuKey}阳`][qiCol];
   const yinGui = X['贵登天门时_图'].rows[`${tuKey}阴`][qiCol];
@@ -106,50 +110,71 @@ function hoursOf(gan: string, zhi: string, ganzhi: string, qi: string) {
   const jieluQx = (QUXIAN_FANG as unknown as { 按日干: Record<string, string[]> }).按日干.截路空亡[g];
   const xishen = X['喜神'].rows['方/时'][g];
   const wutu = WUTU[gan];
+  const [jian, po, he, hai, xing] = X['日建破合害刑'].rows[zhi];
+  const lu = X['八禄(日禄时)'].rows['时'][g];
+  const yangGuiZhi = X['天乙贵人'].rows['阳贵(昼)'][g];
+  const yinGuiZhi = X['天乙贵人'].rows['阴贵(夜)'][g];
+  const gz = JIAZI.indexOf(ganzhi);
+  const xunKong = (X['旬中空亡'] as unknown as { rows: Record<string, string> }).rows[`${JIAZI[gz - (gz % 10)]}旬`];
   const hours: ZiliaoHour[] = [...ZHI].map((h, i) => {
     const name = daoName(X['黄道黑道'].cols[daoRow.indexOf(h)]);
     const z = ZHISHI.get(ganzhi + h);
     const good: string[] = [];
     const bad: string[] = [];
+    const notes: string[] = [];
+    const ref: string[] = [];
     const other: string[] = [];
-    if (h === dan || h === xi) good.push('贵人登天门（协纪），一天里最好的时辰');
-    else if (h === yangGui || h === yinGui) good.push(`${h === yangGui ? '阳' : '阴'}贵临天门（按推法；协纪表此时不取）`);
+    // 算进总评：全按《协纪辨方书》卷七（创始人 2026-12-06 定）
+    const tianmen = h === dan || h === xi;
+    if (tianmen) good.push('贵人登天门（协纪：选时第一义，凶神都躲开），一天里最好的时辰');
+    if (h === jian) good.push('时建（与日支相同；协纪：建、合则吉）');
+    if (h === he) good.push('时合（与日支六合；协纪：建、合则吉）');
+    if (h === po) bad.push('时破（与日支相冲；协纪：破、刑、害则凶）');
+    if (h === xing) bad.push('时刑（与日支相刑；协纪：破、刑、害则凶）');
+    if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
+    if (wubuyu.includes(h)) bad.push('五不遇（协纪：时干克日干），诸事不宜');
     if (xishen.endsWith(h)) good.push(`喜神时（协纪），喜神在${GUA_FANG[xishen[0]]}`);
-    if (wutu.yang === h) good.push('太阳时（乌兔经），最吉');
-    if (wutu.yin.includes(h)) good.push('太阴时（乌兔经），最吉');
-    if (wubuyu.includes(h)) bad.push(`五不遇（协纪：时干克日干），${SHEN['五不遇'].text}`);
-    if (jieluXj.includes(h) || jieluQx.includes(h)) bad.push(`截路空亡（${jieluXj.includes(h) && jieluQx.includes(h) ? '协纪、臞仙' : jieluXj.includes(h) ? '协纪；臞仙不列' : '臞仙；协纪不列'}），${SHEN['截路空亡'].text}`);
-    if (wubuyuZhi.includes(h)) other.push('支克支五不遇（协纪按语不取，不计入）');
+    if (h === yangGuiZhi || h === yinGuiZhi) good.push(`天乙贵人（协纪：${h === yangGuiZhi ? '阳贵' : '阴贵'}），宜求人办事、见贵人`);
+    if (h === lu) good.push('八禄（本日天干的禄位；协纪定为吉时）');
+    // 单独提示：只对某些事才忌（《选择》卷四择时断例），不算进总评
+    if (jieluXj.includes(h) || jieluQx.includes(h)) notes.push(`出门注意：截路空亡（${jieluXj.includes(h) && jieluQx.includes(h) ? '协纪、臞仙' : jieluXj.includes(h) ? '协纪；臞仙不列' : '臞仙；协纪不列'}），忌走陆路、行军；坐船、修造、安葬不忌`);
+    if (xunKong.includes(h)) notes.push('嫁娶、上任、修造注意：旬中空亡（协纪），忌上任、嫁娶、出远门回家、修造入宅、开光；协纪说空亡未必尽凶');
+    // 参考：别家之说，不算进总评
+    if (!tianmen && (h === yangGui || h === yinGui)) ref.push(`${h === yangGui ? '阳' : '阴'}贵临天门（按月将加时推法；协纪表此时不取）`);
+    if (wutu.yang === h) ref.push('太阳时（乌兔经：最吉）');
+    if (wutu.yin.includes(h)) ref.push('太阴时（乌兔经：最吉）');
+    if (name === '司命' && '酉戌亥子丑'.includes(h)) ref.push('《选择》择时断例：司命只白天吉，酉至丑时不利');
     for (const it of z?.items ?? []) {
       const n = it.replace(/[「」]/g, '');
-      if (DAO_ALIAS.has(n) || n === '截路空亡') continue;
-      if (n === '五不遇') other.push('五不遇（《选择》按时支克日干，与协纪算法不同，不计入）');
-      else if (SHEN[n]) (SHEN[n].ji ? good : bad).push(`${n}（《选择》），${SHEN[n].text}`);
+      // 黄黑道别名，以及协纪已算的时神，不重复
+      if (DAO_ALIAS.has(n) || ['截路空亡', '旬中空亡', '时建', '时破', '时害', '六合', '天乙贵人', '八禄'].includes(n)) continue;
+      if (n === '五不遇') ref.push('五不遇（《选择》按时支克日干，与协纪算法不同）');
+      else if (SHEN[n]) ref.push(`${n}（《选择》：${SHEN[n].ji ? '吉' : '凶'}，${SHEN[n].text}）`);
       else other.push(`${n}（《选择》）`);
     }
+    if (wubuyuZhi.includes(h)) other.push('支克支五不遇（协纪按语不取）');
     if (z?.note) other.push(`《选择》原书注：${z.note}`);
     if (z && daoName(z.dao) !== name) other.push(`《选择》直时图此时作${z.dao}`);
-    const siming = name === '司命' && '酉戌亥子丑'.includes(h);
-    const huang = HUANG.includes(name) && !siming;
-    // 协纪：贵登天门为选时第一义，「贵登天门即神藏煞没」，故不论黄黑道，有凶神为次吉，否则大吉。
-    const tianmen = h === dan || h === xi;
+    const huang = HUANG.includes(name);
+    // 协纪：贵登天门即神藏煞没，故不论黄黑道，有凶神为次吉，否则大吉。
     const verdict: ZiliaoHour['verdict'] = tianmen || huang ? (bad.length ? '次吉' : good.length ? '大吉' : '吉') : good.length && !bad.length ? '平' : '凶';
-    return { zhi: h, range: rangeOf(i), dao: `${name}${HUANG.includes(name) ? '黄道' : '黑道'}`, huang, verdict, yi: DAO_YI[name], good, bad, other };
+    return { zhi: h, range: rangeOf(i), dao: `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yi: DAO_YI[name], good, bad, notes, ref, other };
   });
   const list = (s: string) => [...s].join('、');
+  const noted = (k: string) => hours.filter((x) => x.notes.some((n) => n.startsWith(k))).map((x) => x.zhi).join('、');
   const pick = (v: string[]) => hours.filter((x) => v.includes(x.verdict)).map((x) => x.zhi);
   const best = pick(['大吉']);
   const sections: ZiliaoSection[] = [
     {
       id: 'huangdao',
-      title: '黄道吉时（十二时辰吉凶）',
-      now: `今天最好的时辰：${best.length ? shi(best) : '无'}；也可用：${pick(['吉', '次吉']).join('、') || '无'}${pick(['吉', '次吉']).length ? '时' : ''}；宜避开：${pick(['凶']).join('、') || '无'}${pick(['凶']).length ? '时' : ''}。`,
+      title: '黄道吉时与十二时辰综合吉凶',
+      now: `按本 App 综合（协纪口径）：今天最好的时辰：${best.length ? shi(best) : '无'}；也可用：${pick(['吉', '次吉']).join('、') || '无'}${pick(['吉', '次吉']).length ? '时' : ''}；宜避开：${pick(['凶']).join('、') || '无'}${pick(['凶']).length ? '时' : ''}。出门注意：${noted('出门注意')}时；嫁娶、上任、修造注意：${noted('嫁娶')}时。`,
       rows: [
         ['黄道（吉）', hours.filter((x) => x.dao.endsWith('黄道')).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => x.dao.endsWith('黑道')).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；各时宜忌：《选择》（古今图书集成）卷四「择时断例」；逐时神煞：同书卷三「天运星煞直时傍图」',
-      note: '综合吉凶先看黄道黑道，再看各书所列吉神凶神，逐时写在下面「十二时辰逐时」。',
+      note: '黄道、黑道三书一致；「大吉、吉、次吉、平、凶」是本 App 按《协纪辨方书》的时神吉凶合算的结果，不是古书原话。截路空亡、旬中空亡只对某些事才忌，单独提示；别家之说列作参考。',
     },
     {
       id: 'tianmen',

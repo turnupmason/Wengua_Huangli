@@ -79,28 +79,43 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
       }
     }
   });
-  it('每个时辰标出综合吉凶、黄黑道宜忌（择时断例）与吉神凶神（2026-12-06 甲寅日）', () => {
+  it('每个时辰按协纪口径标出综合吉凶（2026-12-06 甲寅日：建寅破申合亥害刑巳，阳贵未阴贵丑，禄寅，喜神寅，五不遇午，旬空子丑，截路申酉）', () => {
     const hours = todayZiliao('2026-12-06').hours;
-    expect(hours.map((h) => h.zhi).join('')).toBe(ZHI);
+    const v = Object.fromEntries(hours.map((h) => [h.zhi, h.verdict]));
+    expect(v).toEqual({
+      子: '大吉', // 青龙黄道＋贵登天门（甲日小雪夜，按协纪图校正为子）；旬空只提示
+      丑: '大吉', // 明堂黄道＋天乙阴贵
+      寅: '平', // 天刑黑道＋时建、喜神、八禄
+      卯: '凶', // 朱雀黑道
+      辰: '吉', // 金匮黄道
+      巳: '次吉', // 天德黄道＋时害、时刑
+      午: '次吉', // 白虎黑道，但贵登天门；又五不遇
+      未: '大吉', // 玉堂黄道＋天乙阳贵
+      申: '凶', // 天牢黑道＋时破；截路只提示
+      酉: '凶', // 元武黑道；截路只提示
+      戌: '吉', // 司命黄道（《选择》夜不利只作参考）
+      亥: '平', // 勾陈黑道＋时合
+    });
     expect(hours.every((h) => h.yi.length > 0)).toBe(true);
-    // 子时青龙黄道，但有孤辰、旬中空亡
-    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–01点', verdict: '次吉' });
-    expect(hours[0].bad.some((x) => x.startsWith('旬中空亡（《选择》）'))).toBe(true);
-    // 未时玉堂黄道、乌兔经太阳时，无凶神
-    expect(hours[7]).toMatchObject({ dao: '玉堂黄道', verdict: '大吉' });
-    // 申时天牢黑道、时破、截路空亡
-    expect(hours[8].verdict).toBe('凶');
-    expect(hours[8].bad.some((x) => x.startsWith('时破'))).toBe(true);
-    // 午时白虎黑道，但协纪表贵登天门（神藏煞没）→ 不论黑道；又逢五不遇 → 次吉；异说只列不计
-    expect(hours[6].verdict).toBe('次吉');
-    expect(hours[3].verdict).toBe('凶');
-    expect(hours[8].other.some((x) => x.includes('不计入'))).toBe(true);
-    expect(sec('2026-12-06', 'huangdao').now).toContain('今天最好的时辰：未时（13–15点）');
+    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–01点' });
+    expect(hours[0].notes[0]).toMatch(/^嫁娶、上任、修造注意：旬中空亡/);
+    expect(hours[8].notes[0]).toMatch(/^出门注意：截路空亡（协纪、臞仙）/);
+    expect(hours[8].bad[0]).toMatch(/^时破/);
+    // 乌兔经只作参考
+    expect(hours[7].ref).toContain('太阳时（乌兔经：最吉）');
+    expect(hours[10].ref.some((x) => x.includes('司命只白天吉'))).toBe(true);
+    // 《选择》表里的孤辰（子时）只作参考
+    expect(hours[0].ref.some((x) => x.startsWith('孤辰（《选择》'))).toBe(true);
+    expect(sec('2026-12-06', 'huangdao').now).toBe('按本 App 综合（协纪口径）：今天最好的时辰：子时（23–01点）、丑时（01–03点）、未时（13–15点）；也可用：辰、巳、午、戌时；宜避开：卯、申、酉时。出门注意：申、酉时；嫁娶、上任、修造注意：子、丑时。');
   });
-  it('司命黄道只白天吉：酉至丑时不算黄道吉时', () => {
-    for (let i = 0; i < 12; i++) {
-      for (const h of todayZiliao(addDays('2026-12-06', i)).hours)
-        if (h.dao === '司命黄道') expect(h.huang).toBe(!'酉戌亥子丑'.includes(h.zhi));
+  it('建破合害刑与协纪表一致（六十日逐时）', () => {
+    for (let i = 0; i < 60; i++) {
+      const d = addDays('2026-12-06', i);
+      const zhi = dayFacts(d).zhi;
+      const hours = todayZiliao(d).hours;
+      const at = (k: string) => hours.filter((h) => h.good.concat(h.bad).some((x) => x.startsWith(k))).map((h) => h.zhi);
+      expect(at('时破')).toEqual([ZHI[(ZHI.indexOf(zhi) + 6) % 12]]);
+      expect(at('时建')).toEqual([zhi]);
     }
   });
   it('贵登天门：雨水亥将甲日昼卯夜酉（协纪表与推法同）；两格表与推法不合者照录并注明', () => {
@@ -110,7 +125,7 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
     expect(row(d, 'tianmen', '按推法')).toBe('阳贵：卯时　阴贵：酉时');
     expect(sec(d, 'tianmen').now).toBe('今天贵人登天门在卯时（05–07点）、酉时（17–19点）。');
     expect(sec('2026-12-06', 'tianmen').note).toContain('存疑 p287');
-    expect(todayZiliao('2026-12-06').hours[0].good).toContain('阴贵临天门（按推法；协纪表此时不取）');
+    expect(row('2026-12-06', 'tianmen', '协纪表')).toBe('白天：午　夜里：子');
   });
 });
 
@@ -126,7 +141,7 @@ describe('4 五不遇、截路空亡（两说并列）', () => {
     const wu = Array.from({ length: 10 }, (_, i) => addDays('2026-12-06', i)).find((d) => dayFacts(d).gan === '戊')!;
     expect(row(wu, 'jielu', '协纪')).toBe('子、丑、戌、亥时');
     expect(row(wu, 'jielu', '臞仙')).toBe('子、丑时');
-    expect(todayZiliao(wu).hours[10].bad.some((x) => x.startsWith('截路空亡（协纪；臞仙不列）'))).toBe(true);
+    expect(todayZiliao(wu).hours[10].notes.some((x) => x.startsWith('出门注意：截路空亡（协纪；臞仙不列）'))).toBe(true);
     expect(sec(wu, 'jielu').now).toBe('今天走陆路出门宜避开子时（23–01点）、丑时（01–03点）、戌时（19–21点）、亥时（21–23点）。');
   });
 });
