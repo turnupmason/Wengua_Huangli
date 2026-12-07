@@ -1,0 +1,16 @@
+exec(open('ana.py',encoding='utf8').read().split("feats=")[0])
+def t(name,key):
+    d=collections.defaultdict(collections.Counter)
+    for r in data: d[key(r)][r['lvl']]+=1
+    err=sum(sum(c.values())-max(c.values()) for c in d.values()); print(name,'keys',len(d),'err',err,'of',len(data))
+t('m,i%3',lambda r:(r['m'],r['i']%3))
+t('m,b,(i//12)%3',lambda r:(r['m'],r['b'],(r['i']//12)%3))
+t('m,b,g%3',lambda r:(r['m'],r['b'],r['g']%3))
+t('m,(i+m)%3',lambda r:(r['m'],(r['i']+r['m'])%3))
+t('m,hn,(i//12)%3',lambda r:(r['m'],r['hn'],(r['i']//12)%3))
+t('m,b,gw',lambda r:(r['m'],r['b'],r['gw']))
+t('m,b,ny',lambda r:(r['m'],r['b'],r['ny']))
+t('sea,b,g',lambda r:(r['sea'],r['b'],r['g']))
+t('m%3,b,g',lambda r:(r['m']%3,r['b'],r['g']))
+t('m,ny',lambda r:(r['m'],r['ny']))
+t('b,g (all months)',lambda r:(r['b'],r['g']))
