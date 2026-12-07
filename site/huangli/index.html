@@ -239,6 +239,16 @@ section.sec.alt { background: var(--bg-2); }
 .src dd { margin: 0; color: var(--ya-2); }
 @media (min-width: 720px) { .uses { grid-template-columns: 1fr 1fr; gap: 16px; } .uses .wide { grid-column: 1 / -1; } .votes { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) { .uses { grid-template-columns: repeat(3, 1fr); } .votes { grid-template-columns: repeat(3, 1fr); } }
+/* 三才合参 */
+.sancai { display: grid; gap: 12px; margin-top: 28px; }
+.sancai article { position: relative; padding: 22px 20px 22px 76px; border: 1px solid var(--line); border-radius: 14px; background: rgba(243, 238, 228, .03); }
+.sancai article b { position: absolute; left: 20px; top: 20px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--jin); color: #202724; font: 400 20px var(--song); }
+.sancai h3 { margin: 0; font: 400 20px var(--song); letter-spacing: .04em; }
+.sancai p { margin: 6px 0 0; font-size: 15px; line-height: 1.9; color: var(--ya-2); }
+.sancai-more { margin: 18px 0 0; padding: 0; list-style: none; }
+.sancai-more li { padding: 10px 0; border-top: 1px solid var(--line-2); font-size: 15.5px; color: var(--ya-2); }
+.sancai-more li b { color: var(--ya); font-weight: 400; }
+@media (min-width: 1024px) { .sancai { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
 </style>
 </head>
 <body>
@@ -250,6 +260,7 @@ section.sec.alt { background: var(--bg-2); }
     </a>
     <nav class="sn-links" aria-label="网站导航">
       <a href="/huangli" class="on" aria-current="page">问卦•黄历</a>
+      <a href="#sancai">三才合参</a>
       <a href="#uses">古籍怎么用</a>
       <a href="#books">四十一部古籍</a>
       <a href="#why">为什么选我们</a>
@@ -300,6 +311,25 @@ section.sec.alt { background: var(--bg-2); }
       <b>历法逐日核对</b>
       <p>1901 至 2100 年共 73,049 天的农历、闰月、节气与干支，与香港天文台公布的数据逐日比对，差异逐条说明。</p>
     </div>
+  </div>
+</section>
+
+<section class="sec alt" id="sancai">
+  <div class="wrap">
+    <p class="kicker">天 · 地 · 人，三才合参</p>
+    <h2 class="sec">好日子，还要合你的家</h2>
+    <p class="lead">同一天，对这家是好日子，对那家未必。《协纪辨方书》说「六十日亦无吉凶」，又说「精于造命，则建除与山方犹属第二义」。所以问卦•黄历在七部书合看之外，还按事主的生年、住宅的坐山逐件加判。</p>
+    <div class="sancai">
+      <article><b>天</b><h3>日子</h3><p>七部古书逐日合看，定上吉到大凶五等，再排先后。</p></article>
+      <article><b>地</b><h3>住宅坐山</h3><p>填上住宅坐向（可按大门朝向的度数自动算出坐山）。动土、修造、上梁、安门等，坐山逢岁破、三煞、年克山家的日子不取；与坐山相合的日子升一等。</p></article>
+      <article><b>人</b><h3>事主生年</h3><p>填上事主生日，婚嫁以女命为主，安床、安灶以女主人为主。日柱与本命天克地冲的日子直接排除；逢本命禄、贵人，或与本命六合、三合，升一等。</p></article>
+    </div>
+    <ul class="sancai-more">
+      <li><b>推荐时辰</b>：排除时破、时刑、五不遇，按本命与坐山挑出合用的时辰。</li>
+      <li><b>「今日」也按你家算</b>：会员的每日宜忌按「我家」资料重算。</li>
+      <li><b>只存在你的设备上</b>：生日不上传，服务器只收推出来的生年干支和坐山。</li>
+    </ul>
+    <p class="note">古籍择日看事主的生年，不看完整八字（《协纪》：「向来只论生年，不论生日」），我们照古籍的口径来。不填「我家」资料时，结果与七部书合看相同。</p>
   </div>
 </section>
 
@@ -494,6 +524,7 @@ section.sec.alt { background: var(--bg-2); }
           <li><b>七部古书逐日合看</b>，每天给出上吉、次吉、平、凶、大凶，同级再排先后。</li>
           <li><b>本月最好的一天、最该避开的一天</b>，各附一段白话理由。</li>
           <li><b>婚嫁填双方生肖</b>，按本命冲克、行嫁利月逐条核过。</li>
+          <li><b>填上「我家」</b>：按事主生年、住宅坐山逐件加判，并推荐时辰。</li>
           <li><b>一键告诉家人</b>：日期、农历和理由一起发出去。</li>
         </ul>
         <div class="go"><span class="badge vip">会员</span><a href="/huangli/app/#/pick">挑一个日子 →</a></div>
@@ -533,6 +564,7 @@ section.sec.alt { background: var(--bg-2); }
           <tr><th scope="row">书与书不一致</th><td>不提</td><td>不提</td><td>各执一家</td><td class="us">六票各自表态，分歧照实写出来</td></tr>
           <tr><th scope="row">给什么结论</th><td>一串宜忌词</td><td>一串宜忌词</td><td>给日子，少讲为什么</td><td class="us">五个等级再排先后，直接告诉你本月最好的一天</td></tr>
           <tr><th scope="row">能选哪些事</th><td>少数几件</td><td>自己对照</td><td>按委托</td><td class="us">106 件事，婚嫁合双方生肖</td></tr>
+          <tr><th scope="row">看不看你家</th><td>不看</td><td>只看生肖冲煞</td><td>看，凭经验</td><td class="us">事主生年、住宅坐山逐件加判，推荐时辰</td></tr>
           <tr><th scope="row">新手看得懂吗</th><td>要懂建除神煞</td><td>要懂</td><td>要问</td><td class="us">白话讲解，每个术语都有解释</td></tr>
           <tr><th scope="row">古书原文能查吗</th><td>不能</td><td>只有本书</td><td>不公开</td><td class="us">四十一部书的介绍、白话、全文与检索</td></tr>
           <tr><th scope="row">历法核对</th><td>少有说明</td><td>各家不一</td><td>—</td><td class="us">200 年逐日与香港天文台对照</td></tr>
@@ -561,7 +593,7 @@ section.sec.alt { background: var(--bg-2); }
         <h3>月度会员</h3>
         <p class="p">$14.99 <small>/ 月</small></p>
         <p class="per">前 3 天免费</p>
-        <ul><li>106 件事按事选日，每天写明依据</li><li>婚嫁合双方生肖</li><li>出日课的筛日与两日比较</li><li>典籍全文、检索与六个工具</li></ul>
+        <ul><li>106 件事按事选日，每天写明依据</li><li>按「我家」生年、坐山加判，推荐时辰</li><li>婚嫁合双方生肖</li><li>出日课的筛日与两日比较</li><li>典籍全文、检索与六个工具</li></ul>
         <a class="btn line" href="/huangli/app/#/pick">免费试 3 天</a>
       </div>
       <div class="plan hl">
