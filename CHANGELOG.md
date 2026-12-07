@@ -1,5 +1,11 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-07 · 综合评级扩充候选（只评估，App 未改）
+- 回答创始人「41 个古籍只有五书参与判么」：逐本查已收各书，能给出「逐日 × 用事」宜忌的只有少数；ZHENGLI 新增第十二节 K0–K14、Z1–Z7 待定。
+- 发现：《诹吉便览》与《协纪》「宜」格重合 0.98–1.00，现行五家实为四个底本五票（建议合一票）。建议加入《董公选择日要览》《历学会通·中法选择部》；《象吉》《永吉》逐月吉日与《鳌头》逐月表同源，不单独计票。
+- 影响估算 docs/rules/ZONGHE_KUOCHONG_ESTIMATE.md（2026–2027，搬家、嫁娶、开业、动土，六个方案）；脚本 docs/sources/scripts/zonghe-kuochong/（build.py → docs/sources/data/kuochong-720.json；estimate.ts，V0 重算与现行 zonghe.ts 逐日一致）。
+- 未改 server/zonghe.ts、未升规则集、未重做基线。验证：npx vitest run 529 passed／1 skipped。
+
 ## 2026-12-07 · 黄历图标底色中心微亮
 - 与问卦、梅花易数图标一致：玄墨绿 #202724 底，中心微亮 #28312d；图形不变。重新生成 brand/huangli/ 全部尺寸与网页版、介绍页图标。
 
