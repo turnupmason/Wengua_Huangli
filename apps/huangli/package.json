@@ -19,6 +19,7 @@
     "@revenuecat/purchases-js": "1.76.0",
     "@supabase/supabase-js": "2.119.0",
     "lunar-javascript": "1.7.7",
+    "pinyin-pro": "3.29.5",
     "react": "19.2.9",
     "react-dom": "19.2.9"
   },
@@ -29,6 +30,7 @@
     "@types/react-dom": "19.2.7",
     "@vitejs/plugin-react": "4.7.0",
     "jsdom": "26.1.0",
+    "opencc-js": "1.4.2",
     "typescript": "5.9.3",
     "vite": "6.4.5",
     "vitest": "3.2.7"
