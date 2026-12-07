@@ -53,29 +53,14 @@
   - 古籍择日书只看事主生年。《协纪》原话：「向来只论生年，不论生日」。
   - 创始人资料里引的两句《协纪》，库里的全文找不到原句。对外文案只用 13.1 节列出的三句原话。
 
-## 进行中：新交 5 部书（台账 B087 至 B091，登记在 `docs/sources/AUDIT.md` 第七批）
+## 已完成：第七批 5 部书（台账 B087 至 B091，2026-12-07，分支 `claude/books-b087-b091`）
 
-文件都在 `C:\Users\wtmas\Desktop\Huangli\`，不进 Git。上一个会话派了四个后台子代理去逐页整理，**可能没做完就因用量到了中断**。
+五部书全部逐页、逐段整理完并已推送（覆盖自检 `python -X utf8 -I docs/sources/scripts/第七批-覆盖自检.py` 全过：B087 121 页＋383 段、B088 27 页、B089 11 908 段、B090 240 页、B091 232 页）。
 
-| 书 | 应产出的文件 |
-|---|---|
-| B089《造命宗镜集》.docx（56.5 万字） | `docs/sources/books/B089.md`、`docs/knowledge/zeri/B089*`、`docs/rules/candidates/B089.md`、`docs/sources/data/B089-*`、`docs/sources/scripts/B089-造命宗镜集/` |
-| B087《滴天髓》.pdf 加 .docx；B088《子平真诠》.pdf | `docs/sources/books/B087.md`、`B088.md`、`docs/knowledge/bazi/B087-*`、`B088-*`、`docs/rules/candidates/B087-B088.md`、`docs/sources/scripts/B087-B088-滴天髓子平真诠/` |
-| B090《罗经解定》.pdf（240 页扫描） | `docs/sources/books/B090.md`（逐页覆盖表）、`docs/knowledge/fengshui/B090*`、`docs/sources/data/B090-*`、`docs/rules/candidates/B090.md`、`docs/sources/scripts/B090-罗经解定/` |
-| B091《地理铅弹子砂水要诀》.pdf（232 页扫描） | `docs/sources/books/B091.md`（逐页覆盖表）、`docs/knowledge/fengshui/B091*`、`docs/sources/data/B091-*`、`docs/rules/candidates/B091.md`、`docs/sources/scripts/B091-地理铅弹子/` |
-
-### 续做步骤
-
-1. 到上一个会话的工作树里，用 `git status` 看上面这些文件已经写到哪里：它们未提交，留在工作树里。逐本判断做到第几卷、第几页或第几段，**接着做，不要从头覆盖**。
-2. 每本都照 CLAUDE.md 第四之二节做：逐页、逐段一条不落；复刻脚本入库；书文件不进 Git。
-3. 扫描本的做法：用 pymupdf 渲染成图，放草稿区，不要放进仓库；再逐页看图读。
-4. 规则候选文件（`docs/rules/candidates/Bxxx.md`）要回答 ZHENGLI 第十三节和 XIANGZHU-FUSHAN.md 里 F1 到 F9 的核对问题。
-   - 例：《造命宗镜集》有没有「补其原局之不足，损其有余」这句、出在哪里。
-   - 例：两部八字书怎样取用神，写成能编程的步骤。
-   - 例：《罗经解定》有没有「山命相参」，以及怎样教用户用手机指南针定坐山。
-   - 例：《铅弹子砂水要诀》有没有择日内容；如果只讲砂水，照实写「本书未见」。
-5. 全部整理完后，把结论合进 ZHENGLI 第十三节：更新 13.1 和 Y1，并补上原句与出处。再同步更新 AUDIT.md（第七批的进度栏）、BOOKS.md、`docs/knowledge/README.md`、CHANGELOG、HANDOFF。
-6. 提交到 `claude/dreamy-poincare-8dc8e5`（或新开分支），推送，并用 `git ls-remote` 核对远端提交号。
+- **给搭建账户的总结论**：[docs/sources/books/第七批-结论.md](sources/books/第七批-结论.md)（F1–F9 逐条、专题问题、Y1–Y9 建议、对现行规则可能有影响的发现、机读表索引）。
+- 各书：总纲 `docs/knowledge/{bazi,zeri,fengshui}/B08x/B09x-*.md`，盘点 `docs/sources/books/B087–B091.md`，规则候选 `docs/rules/candidates/B087–B091.md`，数据 `docs/sources/data/B087–B091-*.json`，脚本 `docs/sources/scripts/B08x/B09x-*/`。
+- 要点：Y1「补用神」五部书都无古籍择日底本（择日书只论生年；八字书有用神法但不讲择日），只能作类推参考；「宁可命不合，不可山受克」五部书都无原句；取合解冲有 B091 原文可作 Y7 出处。
+- **ZHENGLI 第十三节未改**（创始人 2026-12-07 交代：留给搭建账户合并时改）。合并时按结论文档第五节更新 13.1、13.3 的 Y1、Y7，补原句与出处。
 
 ### 等创始人决定的事
 
