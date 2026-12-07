@@ -12,6 +12,9 @@ import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
+import { plainXz } from '../domain/plain';
+/** 时辰盘里按你家算的那几条译成白话。 */
+const mineXz = (x: string) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3))}` : x);
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
 export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
@@ -212,8 +215,8 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
             {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
               <ul className="zl-marks">
-                {h.good.map((x) => <li key={x} className="is-ji"><i>吉</i>{x}</li>)}
-                {h.bad.map((x) => <li key={x} className="is-xiong"><i>凶</i>{x}</li>)}
+                {h.good.map((x) => <li key={x} className="is-ji"><i>吉</i>{mineXz(x)}</li>)}
+                {h.bad.map((x) => <li key={x} className="is-xiong"><i>凶</i>{mineXz(x)}</li>)}
                 {h.notes.map((x) => <li key={x} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
               </ul>
             )}

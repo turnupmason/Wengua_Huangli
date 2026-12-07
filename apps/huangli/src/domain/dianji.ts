@@ -30,6 +30,7 @@ export const FIELDS: DianjiField[] = [
   { id: 'qinxing', label: '禽星', blurb: '演禽、二十八宿值日' },
   { id: 'xiangshu', label: '相术', blurb: '相法' },
   { id: 'minsu', label: '民俗·解梦', blurb: '岁时、年景、梦与人生' },
+  { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气·医时', blurb: '五运六气、时日宜忌', health: true },
   { id: 'riben', label: '日本历注', blurb: '日本传承的历注' },

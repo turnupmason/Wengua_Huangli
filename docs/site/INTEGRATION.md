@@ -125,13 +125,13 @@
 
 | 文案 | 依据 |
 |---|---|
-| 四十余部古籍 | 典籍频道书目（2026-12-07 为 41 部，`/api/knowledge/index`） |
+| 五十一部古籍（`site/huangli/index.html` 各处） | 典籍频道书目（`apps/huangli/src/domain/dianjiBooks.ts`；2026-12-07 第八批起 51 部，含五部当代起名书，书架「起名」一栏） |
 | 五部通书逐日合看、五个等级 | D-0008，`server/zonghe.ts` |
 | 106 件事、13 类 | CLAUDE.md 第四节（规则集 1.12.0 起 106 个入口），选日子分组 |
 | 200 年、73,049 天与香港天文台逐日比对 | `tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
 | 价格、3 天免费、免费与会员的分界 | D-0007、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS` |
 | 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |
-| 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。官网介绍页若写「五个工具」，合进主线后要改成六个（交官网会话） |
+| 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。`site/huangli/index.html`「07 · 推算」已加起名一条 |
 
 页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「一般黄历与择日软件」比。截图（`site/huangli/img/`）是 2026-12-07 在本地按第 2 节的转发规则截的网页版，出日课截图用虚构资料（某某堂、某师傅）。
 

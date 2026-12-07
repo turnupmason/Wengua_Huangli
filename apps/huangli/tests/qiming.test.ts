@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { baziCount, goodCombos, gradeOf, norm81, relWord, shapeWx, shu81, strokesOf, wuge, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
+import { baziCount, goodCombos, gradeOf, norm81, peizi, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
+import { plainXz } from '../src/domain/plain';
 
 const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
 const wg = D('qiming-wuge.json');
@@ -23,10 +24,15 @@ describe('起名：五格（三书合编）', () => {
     }
     expect(n).toBeGreaterThan(100);
   });
-  it('公式边界：单名外格 2；三字名不算', () => {
+  it('公式边界：单名外格 2；复姓三字名不算', () => {
     expect(wuge([11], [9])).toEqual({ tian: 12, ren: 20, di: 10, wai: 2, zong: 20 });
     expect(wuge([8, 4], [4, 15])).toEqual({ tian: 12, ren: 8, di: 19, wai: 23, zong: 31 });
-    expect(wuge([7], [8, 9, 10])).toBeNull();
+    expect(wuge([7, 8], [8, 9, 10])).toBeNull();
+  });
+  it('单姓三字名：默认前两字当姓（《五行起名详解》）；《宝宝起名实用宝典》程清晨原另算，与书中格数一致', () => {
+    expect(wuge([12], [12, 11, 10])).toEqual({ tian: 24, ren: 23, di: 21, wai: 22, zong: 45 });
+    expect(wugeB094([12], [12, 11, 10])).toMatchObject({ tian: 13, ren: 24, di: 21, zong: 45 });
+    expect(wugeB094([12], [12, 11])).toBeNull();
   });
   it('81 数：用《五行起名详解》等级，超过 81 取余；尾数五行', () => {
     expect(t81.size).toBe(81);
@@ -94,4 +100,50 @@ describe('起名：八字五行（选填）', () => {
     // 书中例（《五行起名详解》）：2008-01-03 丁亥 壬子 壬寅 丁未 → 木 1 火 2 水 4 土 1 金 0
     expect(baziCount(['丁亥', '壬子', '壬寅', '丁未'])).toEqual({ 金: 0, 木: 1, 水: 4, 火: 2, 土: 1 });
   });
+});
+
+describe('起名：自动配字', () => {
+  const pool = (D('qiming-peizi.json').zi as { z: string; wx: string | null; sex: string | null }[])
+    .filter((e) => e.sex !== '女')
+    .flatMap((e) => {
+      const z = lib.get(e.z);
+      return z ? [{ z: e.z, n: strokesOf(z, z.fan), wx: e.wx ?? '', py: '' }] : [];
+    });
+  // 测试里没有 pinyin-pro 的整句注音：用字库读音换成数字调
+  const TONE: Record<string, [string, number]> = {};
+  for (const [v, t] of [['āēīōūǖ', 1], ['áéíóúǘ', 2], ['ǎěǐǒǔǚ', 3], ['àèìòùǜ', 4]] as const) [...v].forEach((c, i) => (TONE[c] = ['aeiouü'[i], t]));
+  const num = (py: string) => {
+    let t = 5;
+    const s = [...py].map((c) => (TONE[c] ? ((t = TONE[c][1]), TONE[c][0]) : c)).join('');
+    return s + t;
+  };
+  for (const p of pool) p.py = num(lib.get(p.z)!.py[0]);
+  it('配出的名字：人格、地格、总格都吉；读音没有提示；同一个字最多两次；补五行的排前', () => {
+    const zhang = lib.get('张')!;
+    const r = peizi('张', [strokesOf(zhang, zhang.fan)], [num(zhang.py[0])], pool, 2, t81, ['金', '水'], yy);
+    expect(r.length).toBeGreaterThan(30);
+    const cnt = new Map<string, number>();
+    for (const p of r) {
+      for (const k of ['ren', 'di', 'zong'] as const) expect(gradeOf(p.w[k], t81)).toBe('吉');
+      expect(yinyunHints('张' + p.ming, [num(zhang.py[0]), ...[...p.ming].map((c) => num(lib.get(c)!.py[0]))], 1, yy)).toEqual([]);
+      for (const c of p.ming) cnt.set(c, (cnt.get(c) ?? 0) + 1);
+    }
+    expect(Math.max(...cnt.values())).toBeLessThanOrEqual(2);
+    const fills = r.map((p) => p.fill.length);
+    expect(fills).toEqual([...fills].sort((a, b) => b - a));
+  });
+});
+
+describe('「我家」配合的白话', () => {
+  it('不出事主、本命、天克地冲', () => {
+    expect(plainXz('事主庚午命与日柱甲子天克地冲')).toBe('这天和一家之主的出生年正面相冲（天干、地支都冲），古书说最要避开');
+    expect(plainXz('日支子冲女主人本命午')).toBe('这天和妻子的生肖相冲');
+    expect(plainXz('房子坐向（子山）今年逢岁破（午年冲子）')).toBe('房子这个朝向正对着今年的太岁（岁破）');
+    expect(plainXz('辰时与房子坐向六合')).toBe('和房子朝向相合');
+  });
+});
+
+it('恢复为规范字的异体（淼、喆）不提示淘汰', () => {
+  expect(yitizi.has('喆') || yitizi.has('淼')).toBe(true);
+  expect(yongziHints('张', '淼喆', '', lib, yitizi, nannv).join('')).not.toContain('淘汰');
 });

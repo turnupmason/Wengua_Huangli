@@ -12,12 +12,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
-import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
+import { isInternal, plainCaution, plainVotes, plainXz, plainYxj, plainZonghe } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
-import { JiaCard } from './JiaCard';
+import { JiaCard, jiaReady } from './JiaCard';
 import { useJia, zhuOf } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
 
@@ -56,7 +56,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [jia] = useJia();
   const zhu = zhuOf(jia);
   const needCouple = event === 'jiaqu' && !couple;
-  const marking = event !== 'all' && !needCouple;
+  // 会员按事选日，先要有一家之主生日与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
+  const needJia = member && event !== 'all' && !jiaReady(jia);
+  const marking = event !== 'all' && !needCouple && !needJia;
   const [y, m] = month.split('-').map(Number);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -94,6 +96,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     } else setSelected(selectionForMonth(month, { marking: marking && member, candidates, today: todayStr }));
     setAutoPick(null);
   }, [autoPick, marking, member, eventReady, month, entitlement]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 刚填好「我家」：候选到了以后照常自动选最好的一天（不停在填之前的那天）。
+  const wasNeedJia = useRef(needJia);
+  useEffect(() => {
+    if (wasNeedJia.current && !needJia && event !== 'all') setAutoPick((a) => a ?? 'event');
+    wasNeedJia.current = needJia;
+  }, [needJia]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goMonth = (target: string) => {
     if (target === month) return;
@@ -146,7 +155,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           locked={!member}
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
-        <JiaCard />
+        <JiaCard need={needJia} />
         {event === 'jiaqu' && (
           <div className="alm-couple">
             <label>
@@ -195,7 +204,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
           <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status">
             {!marking ? (
-              needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
+              needJia ? '填好上面的「我家」，日历上就标出好日子' : needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
             ) : !member ? (
               entitlement === 'checking' ? '正在确认会员资格…' : '每日宜忌免费；为这件事选日需要会员'
             ) : !eventReady ? (
@@ -393,7 +402,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
         <div className="alm-scope">
           <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
           <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的。</p>
-          <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合家长生年和房子朝向来看。</p>
+          <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合一家之主的生年和房子朝向来看。</p>
         </div>
       )}
       {ev && data?.xzHours && data.hours && <XzHours hours={data.hours} gz={data.xzHours} />}
@@ -480,14 +489,14 @@ const SHA_PLAIN: Record<string, string> = {
 
 /** 相主扶山（1.15.0，D-0011）：这一天与事主生年、住宅坐向的配合。 */
 function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> }) {
-  const head = xz.cls === '山重' ? '这件事以住宅坐向为主，兼看事主' : xz.cls === '命重' ? '这件事以事主本命为主' : xz.cls === '葬事' ? '丧葬之事，只看祭主是否天克地冲' : '这件事只排除冲犯事主的日子';
+  const head = xz.cls === '山重' ? '这件事主要看房子朝向，也看一家之主' : xz.cls === '命重' ? '这件事主要看人的出生年' : xz.cls === '葬事' ? '丧葬只看这天和主祭的人是否正面相冲' : '这件事只避开和一家之主相冲的日子';
   return (
     <div className="alm-xz">
-      <p className="alm-why-note"><b>与你家八字、坐向的配合</b>（{head}）</p>
-      {xz.veto.map((r) => <p key={r}>✕ 不宜：{r}</p>)}
-      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{r}</p>)}
-      {xz.good.map((r) => <p key={r}>✓ 有利：{r}</p>)}
-      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{r}</p>)}
+      <p className="alm-why-note"><b>和你家的配合</b>（{head}）</p>
+      {xz.veto.map((r) => <p key={r}>✕ 不宜：{plainXz(r)}</p>)}
+      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{plainXz(r)}</p>)}
+      {xz.good.map((r) => <p key={r}>✓ 有利：{plainXz(r)}</p>)}
+      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{plainXz(r)}</p>)}
       {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
     </div>
   );
@@ -496,7 +505,7 @@ function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> 
 /** 按你家挑时辰：直接取自上面的时辰盘（已合入你家的冲合与化解），不另算。 */
 function XzHours({ hours, gz }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; gz: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
   const gzOf = (z: string) => gz.find((h) => h.zhi === z)?.gz ?? z;
-  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
+  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3)));
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
   const good = hours.filter((h) => !xiong(h) && mine(h.good).length);
   const bad = hours.filter((h) => xiong(h) && mine(h.bad).length);

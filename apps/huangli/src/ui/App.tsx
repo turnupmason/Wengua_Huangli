@@ -86,6 +86,7 @@ export function App() {
       setRoute(parseRoute(location.hash));
       setNav((n) => n + 1);
       setSheet(null);
+      window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);

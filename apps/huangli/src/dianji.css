@@ -134,8 +134,10 @@
 .dj-cards b { font: 600 16px var(--hd); color: var(--mo); }
 .dj-cards p { margin: 6px 0 0; font: 14.5px/1.8 var(--sn); color: var(--mo-2); }
 .dj-cards em, .dj-res em { font-style: normal; font-weight: 600; color: var(--zhu); }
-.dj-tally { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
-.dj-tally li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule-2); font: 14px var(--sn); color: var(--mo-2); }
+.dj-tally { list-style: none; display: grid; gap: 0; margin: 12px 0 0; padding: 0; }
+.dj-tally li { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--rule); font: 15px/1.6 var(--sn); color: var(--mo-2); }
+.dj-tally li em { flex: none; }
+.dj-tally li b { margin-right: 8px; color: var(--mo); font-weight: 600; }
 .dj-tally em, .dj-hehun-item h3 em { padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 13px/1.7 var(--sn); font-style: normal; }
 .v-吉 em { color: var(--ji); } .v-凶 em { color: var(--xiong); } .v-中 em { color: var(--jin); } .v-参考 em { color: var(--mo-3); }
 .dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }
@@ -194,7 +196,7 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 /* 房子坐向配日子：白话结果表 */
 .dj-zx { width: 100%; margin: 12px 0 4px; border-collapse: collapse; font: 15px/1.6 var(--sn); }
 .dj-zx th, .dj-zx td { padding: 10px 8px; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
-.dj-zx th { width: 5.5em; font-weight: 600; color: var(--mo); white-space: nowrap; }
+.dj-zx th { width: 7.5em; font-weight: 600; color: var(--mo); }
 .dj-zx td:nth-child(2) { width: 4.5em; white-space: nowrap; }
 .dj-zx em { font-style: normal; font-weight: 700; color: var(--mo-2); }
 .dj-zx tr.is-ji em { color: var(--ji); }
@@ -202,19 +204,39 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-zx td:last-child { color: var(--mo-2); }
 .dj-warn { color: var(--xiong); font-weight: 600; }
 .dj-zx-best { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
-.dj-zx-best li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ji); background: var(--leaf); }
+.dj-zx-best li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ji); background: var(--leaf); }
 .dj-zx-best b { font: 600 16px var(--sn); color: var(--mo); }
-.dj-zx-best span { font: 14px var(--sn); color: var(--ji); word-break: keep-all; }
+.dj-zx-best .dj-zx-rank { font: 600 14px var(--sn); color: var(--ji); }
+.dj-zx-best span:last-child { flex-basis: 100%; font: 14px/1.6 var(--sn); color: var(--mo-2); }
 details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: 15px/1.75 var(--sn); color: var(--mo-2); }
 .dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }
 .dj-howto li + li { margin-top: 2px; }
 
 /* 起名 */
-.qm-zi th small { font-weight: 400; color: var(--mo-3); }
-.qm-zi thead th { font: 600 13px var(--sn); color: var(--mo-3); }
-.qm-zi select { min-height: 36px; border-radius: 8px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
-.qm-dim { color: var(--mo-3); font-size: 13px; }
+.qm-zis { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.qm-zis li { display: grid; gap: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); font: 13px/1.6 var(--sn); color: var(--mo-2); text-align: center; }
+.qm-zis b { font: 600 28px/1.25 var(--sn); color: var(--mo); }
+.qm-zis .qm-py { font: 15px var(--sn); color: var(--mo); }
+.qm-zis select { min-height: 30px; max-width: 100%; border-radius: 8px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 16px var(--sn); }
+.qm-ge { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; }
+.qm-ge li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.qm-ge p { margin: 0; font: 15px/1.7 var(--sn); color: var(--mo); }
+.qm-ge small { font: 13px/1.6 var(--sn); color: var(--mo-3); }
+.qm-ge-head { display: flex; align-items: baseline; gap: 10px; }
+.qm-ge-head b { width: 3em; font-weight: 600; }
+.qm-ge-head .qm-num { font: 600 20px var(--sn); min-width: 1.6em; }
+.qm-ge-head span { color: var(--mo-2); }
+.qm-ge-head em { margin-left: auto; padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 13px/1.7 var(--sn); font-style: normal; color: var(--jin); }
+.qm-ge li.is-ji em { color: var(--ji); }
+.qm-ge li.is-xiong em { color: var(--xiong); }
+.qm-pz { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.qm-pz li { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ji); background: var(--leaf); }
+.qm-pz p { margin: 0; font: 14px/1.6 var(--sn); color: var(--mo-2); }
+.qm-pz-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.qm-pz-name b { font: 600 22px var(--sn); color: var(--mo); letter-spacing: 2px; }
+.qm-pz-name span { color: var(--mo); }
+.qm-pz button { justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ji); background: transparent; color: var(--ji); font: 14px var(--sn); cursor: pointer; }
 .qm-wx { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .qm-wx span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule-2); font: 600 15px var(--sn); color: var(--mo); }
 .qm-wx span.is-que { border-color: var(--xiong); color: var(--xiong); }

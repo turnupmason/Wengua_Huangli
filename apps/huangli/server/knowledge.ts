@@ -77,7 +77,8 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
       id,
       ...info,
       toc: lines.filter((l) => /^##\s/.test(l)).map((l) => plain(l.replace(/^#+\s*/, ''))).filter(Boolean).slice(0, 40),
-      docs: kept.map((p) => ({ path: p, title: p === own ? '白话讲解' : p === tables ? '全部表格' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles) || '其他' })),
+      // 没有标题的分段笔记按顺序叫「读书笔记 1、2……」（原先都叫「其他」，读者分不清）
+      docs: ((n) => kept.map((p) => ({ path: p, title: p === own ? '白话讲解' : p === tables ? '全部表格' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles) || `读书笔记 ${++n}` })))(0),
     });
   }
   const fields = FIELDS.map((f) => ({ id: f.id, books: books.filter((b) => b.field === f.id) })).filter((f) => f.books.length);

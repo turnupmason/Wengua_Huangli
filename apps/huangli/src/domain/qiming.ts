@@ -40,7 +40,16 @@ export function wuge(xing: number[], ming: number[]): Wuge | null {
   if (xing.length === 1 && ming.length === 2) return { tian: s1 + 1, ren: s1 + g1, di: g1 + g2, wai: g2 + 1, zong };
   if (xing.length === 2 && ming.length === 1) return { tian: s1 + s2, ren: s2 + g1, di: g1 + 1, wai: s1 + 1, zong };
   if (xing.length === 2 && ming.length === 2) return { tian: s1 + s2, ren: s2 + g1, di: g1 + g2, wai: s1 + g2, zong };
+  // 单姓三字名：前两字当复姓、后两字当双名（B092 p074 熊恩宇泽，D-0015 D7）
+  if (xing.length === 1 && ming.length === 3) return wuge([s1, g1], [g2, ming[2]]);
   return null;
+}
+/** 单姓三字名的另一算法（B094 p016 程清晨原）：天＝姓＋1、人＝姓＋名一、地＝名二＋名三、外＝总－人＋1。 */
+export function wugeB094(xing: number[], ming: number[]): Wuge | null {
+  if (xing.length !== 1 || ming.length !== 3) return null;
+  const zong = xing[0] + ming[0] + ming[1] + ming[2];
+  const ren = xing[0] + ming[0];
+  return { tian: xing[0] + 1, ren, di: ming[1] + ming[2], wai: zong - ren + 1, zong };
 }
 /** 超过 81 取 ((n−1) mod 80)+1（《五行起名详解》除 80 取余，余 0 按 80）。 */
 export const norm81 = (n: number) => (n <= 81 ? n : ((n - 1) % 80) + 1);
@@ -172,7 +181,8 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
     const e = lib.get(ch);
     if (!e) out.push(`「${ch}」不在《通用规范汉字表》里，属生僻字或不规范的字，书中都说不宜用`);
     else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，登记户口要用规范简化字「${e.z}」`);
-    if (yitizi.has(ch) && !xing.includes(ch)) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
+    // 1955 年异体字表里后来恢复为规范字的（邱、於、淼、喆等，已在《通用规范汉字表》里）不算淘汰
+    if (yitizi.has(ch) && !xing.includes(ch) && e?.z !== ch) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
   }
   const given = [...ming];
   if (given.length === 1) out.push('单名重名的人多，书中建议多用双名');
@@ -186,6 +196,45 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
     const other = gender === '男' ? '女' : '男';
     const hit = [...new Set(nannv.chars.filter((e) => e.倾向 === other && given.includes(e.字)).map((e) => e.字))];
     if (hit.length) out.push(`${hit.join('、')}多用在${other}孩名字里（仅供参考，不必太拘泥）`);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- 自动配字（D-0015；创始人 2026-12-07「自动配字……也要做」）
+
+/** 候选字：字、康熙笔画、字五行（《易经与起名》字库所注）、带声调数字的拼音（如 hao4）。 */
+export interface PoolZi { z: string; n: number; wx: string; py: string }
+export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill: string[] }
+
+/** 稳定的伪随机序（同一个姓每次结果一样，又不按笔画扎堆）。 */
+const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0), 2166136261);
+
+/**
+ * 给定姓，从候选字里配出人格、地格、总格都是吉数，读音没有《起名指南》所说毛病的名字。
+ * que：八字缺的五行（没填生日为空）；配上所缺五行的排在前面。同一个字最多出现两次。
+ */
+export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, max = 120): Peizi[] {
+  const byN = new Map<number, PoolZi[]>();
+  for (const p of pool) byN.set(p.n, [...(byN.get(p.n) ?? []), p]);
+  const raw: { zs: PoolZi[]; c: number[]; fill: string[]; k: number }[] = [];
+  for (const c of goodCombos(xingN, len, t81)) {
+    const [la, lb] = c.map((n) => byN.get(n) ?? []);
+    const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小').map((b) => [a, b]));
+    for (const zs of pairs) {
+      const fill = que.filter((q) => zs.some((z) => z.wx === q));
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')) });
+    }
+  }
+  raw.sort((a, b) => b.fill.length - a.fill.length || a.k - b.k);
+  const used = new Map<string, number>();
+  const out: Peizi[] = [];
+  for (const r of raw) {
+    if (out.length >= max) break;
+    const ming = r.zs.map((z) => z.z).join('');
+    if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2)) continue;
+    if (yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
+    r.zs.forEach((z) => used.set(z.z, (used.get(z.z) ?? 0) + 1));
+    out.push({ ming, n: r.c, w: wuge(xingN, r.c)!, wx: r.zs.map((z) => z.wx), fill: r.fill });
   }
   return out;
 }
