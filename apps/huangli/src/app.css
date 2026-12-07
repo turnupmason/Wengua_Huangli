@@ -30,12 +30,27 @@ html.is-big .app-main { zoom: 1.18; }
 .app-tabs a[aria-current='page'] { background: var(--mo); color: var(--xuan); font-weight: 600; }
 .app-big { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: 14px var(--sn); cursor: pointer; }
 .app-big[aria-pressed='true'] { border-color: var(--mo); color: var(--mo); font-weight: 600; }
+.app-site { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 4px; color: var(--mo-3); text-decoration: none; font: 14px var(--sn); white-space: nowrap; }
+.app-site::before { content: ''; width: 1px; height: 18px; background: var(--rule-2); }
+.app-site:hover { color: var(--mo); }
 @media (max-width: 560px) {
   .app-brand span { font-size: 16px; }
   .app-tabs a { padding: 0 9px; font-size: 14px; }
   .app-big { padding: 0 9px; }
 }
-@media (max-width: 400px) { .app-brand span { display: none; } }
+@media (max-width: 400px) {
+  .app-brand span { display: none; }
+  /* 加了「官网」后 375 宽放不下：收窄间距、去掉分隔线，频道不换行。 */
+  .app-site { gap: 0; padding: 0 4px; font-size: 13px; }
+  .app-site::before { display: none; }
+  .app-tabs a { padding: 0 7px; white-space: nowrap; }
+  .app-big { padding: 0 7px; white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .app-head { gap: 4px; }
+  .app-tabs a, .app-big { padding: 0 5px; font-size: 13px; }
+  .app-site { padding: 0 2px; }
+}
 .app-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: 12px/1.6 var(--sn); color: var(--mo-3); }
 .app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
