@@ -14,12 +14,14 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchEntitlement, forgetMemberAlmanac } from './api';
+import type { EntitlementAnswer } from '../domain/almanacShared';
 
 export type EntitlementState = 'checking' | 'free' | 'member' | 'error';
 
-export function useEntitlement(): { state: EntitlementState; signedIn: boolean; refresh: () => void } {
+export function useEntitlement(): { state: EntitlementState; signedIn: boolean; detail: EntitlementAnswer | null; refresh: () => void } {
   const [state, setState] = useState<EntitlementState>('checking');
   const [signedIn, setSignedIn] = useState(false);
+  const [detail, setDetail] = useState<EntitlementAnswer | null>(null);
   const seq = useRef(0);
   const last = useRef<EntitlementState>('checking');
   const refresh = useCallback(() => {
@@ -34,6 +36,7 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
         last.current = next;
         setState(next);
         setSignedIn(a.signedIn);
+        setDetail(a);
       },
       () => {
         if (n !== seq.current) return;
@@ -56,5 +59,5 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
       window.removeEventListener('huangli:auth-changed', refresh);
     };
   }, [refresh]);
-  return { state, signedIn, refresh };
+  return { state, signedIn, detail, refresh };
 }
