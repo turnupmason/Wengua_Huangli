@@ -89,6 +89,12 @@ describe('membershipOf：黄历会员 = 梅花易数会员 或 huangli_member（
     const sbDown = (async (url: string) => (url.includes('revenuecat') ? new Response(JSON.stringify(rcEnt({ expires_date: '2027-06-01T00:00:00Z' }))) : new Response('', { status: 500 }))) as unknown as typeof fetch;
     expect((await membershipOf('u', env(sbDown), 'Bearer t', NOW)).source).toBe('huangli');
   });
+  it('沙盒（测试卡）买的：正式环境不算，开发环境算', async () => {
+    const rc = { subscriber: { entitlements: { huangli_member: { expires_date: '2027-01-07T00:00:00Z', product_identifier: 'price_sb' } }, subscriptions: { price_sb: { is_sandbox: true } } } };
+    const r = both([], { created_at: long }, rc);
+    expect((await membershipOf('u', env(r.f), 'Bearer t', NOW)).member).toBe(false);
+    expect(await membershipOf('u', { ...env(r.f), revenueCatSandbox: true }, 'Bearer t', NOW)).toMatchObject({ member: true, source: 'huangli', plan: 'monthly' });
+  });
   it('huangliOf 只读 huangli_member', async () => {
     const r = both([], {}, rcEnt({ expires_date: null }));
     expect(await huangliOf('u', 'sk_test', r.f, NOW)).toEqual({ member: true, source: 'huangli', plan: 'permanent', until: null });

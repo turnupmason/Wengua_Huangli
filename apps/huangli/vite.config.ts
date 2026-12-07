@@ -61,7 +61,7 @@ function almanacApi(mode: string): Plugin {
           : undefined;
         const answer = await handleAlmanacRequest(
           { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null, json: async () => JSON.parse(Buffer.concat(chunks).toString('utf8')) },
-          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, ...(member ? { member } : {}) },
+          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, revenueCatSandbox: true, ...(member ? { member } : {}) },
         );
         res.statusCode = answer.status;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -77,7 +77,7 @@ function almanacApi(mode: string): Plugin {
           const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
           const answer = await handleKnowledgeRequest(
             { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null },
-            { files: docsFiles, supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, ...(dev ? { member: async () => dev === 'member' } : {}) },
+            { files: docsFiles, supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, revenueCatSandbox: true, ...(dev ? { member: async () => dev === 'member' } : {}) },
           );
           res.statusCode = answer.status;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');

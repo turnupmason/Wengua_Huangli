@@ -14,6 +14,8 @@ interface Env {
   SUPABASE_ANON_KEY: string;
   /** 密钥（npx wrangler secret put REVENUECAT_SECRET_KEY）：查黄历权益 huangli_member（D-0009）。没设就只认梅花易数会员。 */
   REVENUECAT_SECRET_KEY?: string;
+  /** '1'：也认沙盒（测试卡）买的 huangli_member。正式环境不要设。 */
+  REVENUECAT_ALLOW_SANDBOX?: string;
   ALLOWED_ORIGINS?: string;
 }
 
@@ -32,7 +34,7 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       const answer = await handleAlmanacRequest(
         { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization'), json: () => request.json() },
-        { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY },
+        { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1' },
       );
       return new Response(JSON.stringify(answer.body), {
         status: answer.status,

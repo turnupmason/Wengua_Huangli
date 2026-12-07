@@ -247,6 +247,8 @@ export interface AccountEnv {
   supabaseUrl: string;
   supabaseAnonKey: string;
   revenueCatKey?: string;
+  /** 认不认 Stripe 沙盒（测试卡）买的 huangli_member：开发服务器认，正式 Worker 默认不认（REVENUECAT_ALLOW_SANDBOX=1 才认）。 */
+  revenueCatSandbox?: boolean;
   fetcher?: typeof fetch;
 }
 
@@ -283,12 +285,16 @@ export const isMember = async (supabaseUrl: string, anonKey: string, authorizati
  * 黄历会员（D-0009）：RevenueCat 权益 huangli_member，按 Supabase 用户 id（即 RevenueCat App User ID）读
  * REST v1 GET /subscribers/{id}。expires_date 为 null 是不过期（后台赠送）。
  */
-export async function huangliOf(sub: string, secretKey: string, fetcher: typeof fetch = fetch, now = Date.now()): Promise<Membership> {
+export async function huangliOf(sub: string, secretKey: string, fetcher: typeof fetch = fetch, now = Date.now(), allowSandbox = false): Promise<Membership> {
   const r = await fetcher(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(sub)}`, { headers: { Authorization: `Bearer ${secretKey}`, Accept: 'application/json' } });
   if (!r.ok) throw new Error('revenuecat');
-  const body = (await r.json()) as { subscriber?: { entitlements?: Record<string, { expires_date?: string | null; product_identifier?: string; purchase_date?: string | null }> } };
+  const body = (await r.json()) as {
+    subscriber?: { entitlements?: Record<string, { expires_date?: string | null; product_identifier?: string; purchase_date?: string | null }>; subscriptions?: Record<string, { is_sandbox?: boolean }> };
+  };
   const e = body.subscriber?.entitlements?.huangli_member;
   if (!e) return NONE;
+  // 测试卡买的（沙盒）不能在正式环境里变成会员。
+  if (!allowSandbox && e.product_identifier && body.subscriber?.subscriptions?.[e.product_identifier]?.is_sandbox) return NONE;
   const until = e.expires_date ?? null;
   if (until && Date.parse(until) <= now) return NONE;
   if (!until) return { member: true, source: 'huangli', plan: 'permanent', until: null };
@@ -301,7 +307,7 @@ export async function huangliOf(sub: string, secretKey: string, fetcher: typeof 
 export async function membershipOf(sub: string, env: AccountEnv, authorization: string, now = Date.now()): Promise<Membership> {
   const [w, h] = await Promise.all([
     wenguaOf(env.supabaseUrl, env.supabaseAnonKey, authorization, env.fetcher, now).catch((e: Error) => e),
-    env.revenueCatKey ? huangliOf(sub, env.revenueCatKey, env.fetcher, now).catch((e: Error) => e) : NONE,
+    env.revenueCatKey ? huangliOf(sub, env.revenueCatKey, env.fetcher, now, !!env.revenueCatSandbox).catch((e: Error) => e) : NONE,
   ]);
   const ok = [w, h].filter((m): m is Membership => !(m instanceof Error) && m.member);
   const rank = (m: Membership) => (m.plan === 'permanent' ? Infinity : m.plan === 'trial' ? 0 : Date.parse(m.until!));
