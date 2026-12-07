@@ -69,7 +69,8 @@ export const fetchLeaf = (date: string) =>
     }
     return leaf;
   });
-export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}`));
+/** v：答复格式改了就加一，免得浏览器拿到缓存里的旧格式（接口按日缓存一天）。 */
+export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=3`));
 export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
 
 /** 会员资格：每次都问服务器（不缓存），由 useEntitlement 管状态。 */

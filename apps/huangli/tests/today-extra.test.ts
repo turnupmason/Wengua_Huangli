@@ -8,6 +8,7 @@ import { dayFacts } from '../server/yuxiaji';
 import { answerFree } from '../server/almanac';
 import QIN from '../server/data/B043-qinxing.json';
 import QX from '../server/data/B079-fangshen.json';
+import { FAN_CHARS } from '../server/today-explain';
 
 const docs = (f: string) => readFileSync(resolve('../../docs/sources/data', f), 'utf8');
 const sec = (date: string, id: string) => todayZiliao(date).sections.find((s) => s.id === id)!;
@@ -43,8 +44,9 @@ describe('1 年家、月家紫白', () => {
   });
   it('立春换年：2027-02-03 仍是丙午一白，2027-02-04 丁未九紫、寅月五黄', () => {
     expect(row('2027-02-03', 'zibai', '年家')).toContain('一白');
-    expect(row('2027-02-04', 'zibai', '年家')).toBe('九紫入中（下元丁未年）');
-    expect(row('2027-02-04', 'zibai', '月家')).toBe('五黄入中（寅月）');
+    expect(row('2027-02-04', 'zibai', '年家')).toBe('九紫入中（下元丁未年）：右弼星，属火，与三白同为吉星；主喜庆发福');
+    expect(sec('2026-12-06', 'zibai').now).toBe('今年一白（吉）、本月八白（吉）、今天一白（吉）当值（入中宫）。');
+    expect(row('2027-02-04', 'zibai', '月家')).toContain('五黄入中（寅月）：廉贞星');
   });
 });
 
@@ -60,7 +62,8 @@ describe('2 七元禽星', () => {
   });
   it('今日显示值元与禽名', () => {
     expect(row('2026-12-06', 'qinxing', '值元')).toContain('第六元');
-    expect(row('2026-12-06', 'qinxing', '本日禽星')).toBe('星日马（日禽）');
+    expect(row('2026-12-06', 'qinxing', '本日禽星')).toBe('星日马，属日禽');
+    expect(sec('2026-12-06', 'qinxing').now).toBe('今天值日禽星是星日马，日禽：宜修造，不宜安葬。');
   });
 });
 
@@ -76,60 +79,95 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
       }
     }
   });
-  it('十二时辰都带《选择》直时傍图神煞', () => {
+  it('每个时辰标出综合吉凶、黄黑道宜忌（择时断例）与吉神凶神（2026-12-06 甲寅日）', () => {
     const hours = todayZiliao('2026-12-06').hours;
     expect(hours.map((h) => h.zhi).join('')).toBe(ZHI);
-    expect(hours.every((h) => h.shen.length > 0)).toBe(true);
-    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–01' });
+    expect(hours.every((h) => h.yi.length > 0)).toBe(true);
+    // 子时青龙黄道，但有孤辰、旬中空亡
+    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–01点', verdict: '次吉' });
+    expect(hours[0].bad.some((x) => x.startsWith('旬中空亡（《选择》）'))).toBe(true);
+    // 未时玉堂黄道、乌兔经太阳时，无凶神
+    expect(hours[7]).toMatchObject({ dao: '玉堂黄道', verdict: '大吉' });
+    // 申时天牢黑道、时破、截路空亡
+    expect(hours[8].verdict).toBe('凶');
+    expect(hours[8].bad.some((x) => x.startsWith('时破'))).toBe(true);
+    // 午时白虎黑道，但协纪表贵登天门（神藏煞没）→ 不论黑道；又逢五不遇 → 次吉；异说只列不计
+    expect(hours[6].verdict).toBe('次吉');
+    expect(hours[3].verdict).toBe('凶');
+    expect(hours[8].other.some((x) => x.includes('不计入'))).toBe(true);
+    expect(sec('2026-12-06', 'huangdao').now).toContain('今天最好的时辰：未时（13–15点）');
+  });
+  it('司命黄道只白天吉：酉至丑时不算黄道吉时', () => {
+    for (let i = 0; i < 12; i++) {
+      for (const h of todayZiliao(addDays('2026-12-06', i)).hours)
+        if (h.dao === '司命黄道') expect(h.huang).toBe(!'酉戌亥子丑'.includes(h.zhi));
+    }
   });
   it('贵登天门：雨水亥将甲日昼卯夜酉（协纪表与推法同）；两格表与推法不合者照录并注明', () => {
     const d = '2027-02-24'; // 甲戌日，雨水后
     expect(dayFacts(d).gan).toBe('甲');
-    expect(row(d, 'tianmen', '协纪表')).toBe('昼：卯　夜：酉');
-    expect(row(d, 'tianmen', '推法')).toBe('阳贵：卯时　阴贵：酉时');
+    expect(row(d, 'tianmen', '协纪表')).toBe('白天：卯　夜里：酉');
+    expect(row(d, 'tianmen', '按推法')).toBe('阳贵：卯时　阴贵：酉时');
+    expect(sec(d, 'tianmen').now).toBe('今天贵人登天门在卯时（05–07点）、酉时（17–19点）。');
     expect(sec('2026-12-06', 'tianmen').note).toContain('存疑 p287');
-    expect(todayZiliao('2026-12-06').hours[0].tags).toContain('阴贵临亥（推法；协纪表不取）');
+    expect(todayZiliao('2026-12-06').hours[0].good).toContain('阴贵临天门（按推法；协纪表此时不取）');
   });
 });
 
 describe('4 五不遇、截路空亡（两说并列）', () => {
   it('甲日五不遇午时（时干克日干），庚日子、戌', () => {
-    expect(row('2026-12-06', 'wubuyu', '时干克日干')).toBe('午时');
+    expect(row('2026-12-06', 'wubuyu', '协纪')).toBe('午时');
     const geng = '2026-11-22';
     expect(dayFacts(geng).gan).toBe('庚');
-    expect(row(geng, 'wubuyu', '时干克日干')).toBe('子、戌时');
-    expect(row(geng, 'wubuyu', '时支克日支')).toBe('辰、戌、丑、未时');
+    expect(row(geng, 'wubuyu', '协纪')).toBe('子、戌时');
+    expect(row(geng, 'wubuyu', '另一说')).toBe('辰、戌、丑、未时');
   });
   it('戊日截路空亡：协纪子丑戌亥，臞仙子丑', () => {
     const wu = Array.from({ length: 10 }, (_, i) => addDays('2026-12-06', i)).find((d) => dayFacts(d).gan === '戊')!;
     expect(row(wu, 'jielu', '协纪')).toBe('子、丑、戌、亥时');
     expect(row(wu, 'jielu', '臞仙')).toBe('子、丑时');
-    expect(todayZiliao(wu).hours[10].tags).toContain('截路空亡（协纪；臞仙不列）');
+    expect(todayZiliao(wu).hours[10].bad.some((x) => x.startsWith('截路空亡（协纪；臞仙不列）'))).toBe(true);
+    expect(sec(wu, 'jielu').now).toBe('今天走陆路出门宜避开子时（23–01点）、丑时（01–03点）、戌时（19–21点）、亥时（21–23点）。');
   });
 });
 
 describe('5–9', () => {
   it('5 地母经按年干支（立春换年）', () => {
-    expect(row('2026-12-06', 'dimu', '诗').startsWith('太歲丙午年')).toBe(true);
-    expect(row('2027-02-04', 'dimu', '诗').startsWith('太歲丁未年')).toBe(true);
+    expect(row('2026-12-06', 'dimu', '诗').startsWith('太岁丙午年，春夏多洪水')).toBe(true);
+    expect(row('2027-02-04', 'dimu', '诗').startsWith('太岁丁未年')).toBe(true);
+    expect(sec('2026-12-06', 'dimu').now).toContain('春夏多洪水');
+  });
+  it('繁体资料显示为简体：60 年地母经与运气表转换后不留表中繁体字', () => {
+    for (let i = 0; i < 60; i++) {
+      const d = addDays('2026-06-01', i * 366);
+      const text = JSON.stringify([sec(d, 'dimu'), sec(d, 'yunqi')]);
+      for (const c of FAN_CHARS) if (!'徵'.includes(c)) expect(text).not.toContain(c);
+    }
   });
   it('6 五运六气：丙午水运太过、少阴司天；注明不作医疗建议', () => {
-    expect(row('2026-12-06', 'yunqi', '大运')).toContain('水运太過');
-    expect(row('2026-12-06', 'yunqi', '司天')).toBe('少陰君火');
+    expect(row('2026-12-06', 'yunqi', '大运')).toContain('水运太过');
+    expect(row('2026-12-06', 'yunqi', '司天')).toBe('少阴君火（热）');
     expect(sec('2026-12-06', 'yunqi').note).toContain('古籍养生记载，不作医疗建议');
+    // 2026-12-06 在小雪之后：终之气，客气阳明燥金、主气太阳寒水
+    expect(sec('2026-12-06', 'yunqi').now).toContain('现在是终之气（小雪到大寒）：客气阳明燥金（燥），主气太阳寒水（寒）');
+    // 大寒后、立春前已入下一运气年（注家通说）
+    expect(sec('2027-01-25', 'yunqi').title).toBe('五运六气（丁未年）');
+    expect(sec('2027-01-15', 'yunqi').title).toBe('五运六气（丙午年）');
   });
   it('7 岁阳岁阴：2026 柔兆敦牂，2027 强圉协洽', () => {
-    expect(row('2026-12-06', 'suiming', '古年名')).toBe('柔兆敦牂（丙午年）');
-    expect(row('2027-06-01', 'suiming', '古年名')).toBe('强圉协洽（丁未年）');
+    expect(sec('2026-12-06', 'suiming').now).toBe('今年（丙午年）的古称是「柔兆敦牂」。');
+    expect(sec('2027-06-01', 'suiming').now).toBe('今年（丁未年）的古称是「强圉协洽」。');
   });
   it('8 喜神、财神、贵神：甲日喜神东北寅时，董公财神东南，协纪阳贵未、曹说相反', () => {
-    expect(row('2026-12-06', 'fangwei', '喜神')).toContain('东北（艮方），寅时');
+    expect(row('2026-12-06', 'fangwei', '喜神')).toContain('东北（艮方），最好用寅时');
     expect(row('2026-12-06', 'fangwei', '财神·董公')).toBe('东南');
-    expect(row('2026-12-06', 'fangwei', '贵神·协纪')).toBe('阳贵（昼）未，西南；阴贵（夜）丑，东北');
-    expect(row('2026-12-06', 'fangwei', '贵神·曹震圭说')).toContain('阳贵（昼）丑');
+    expect(row('2026-12-06', 'fangwei', '贵神·协纪')).toBe('白天（阳贵）在未，西南；夜里（阴贵）在丑，东北');
+    expect(row('2026-12-06', 'fangwei', '贵神·曹震圭说')).toContain('白天在丑');
+    expect(sec('2026-12-06', 'fangwei').now).toBe('今天喜神在东北；财神在东南（董公），今通行历书作东北；贵神白天在西南、夜里在东北。');
   });
   it('9 臞仙逐月吉凶日：十月甲寅河魁；存疑格附注', () => {
-    expect(row('2026-12-06', 'zhuyue', '十月甲寅日')).toBe('河魁（凶，书序云当回避）');
+    expect(row('2026-12-06', 'zhuyue', '十月甲寅日')).toBe('河魁（凶）');
+    expect(sec('2026-12-06', 'zhuyue').now).toContain('「河魁」，属凶');
     const d = Array.from({ length: 60 }, (_, i) => addDays('2027-01-10', i)).find((x) => dayFacts(x).ganzhi === '癸巳' && dayFacts(x).monthNo === 12);
     if (d) expect(sec(d, 'zhuyue').note).toContain('本格存疑');
   });
@@ -146,7 +184,8 @@ describe('接口与出处', () => {
     for (let i = 0; i < 366; i++) {
       const z = todayZiliao(addDays('2027-01-01', i));
       expect(z.sections.map((s) => s.id).sort()).toEqual(['dimu', 'fangwei', 'huangdao', 'jielu', 'qinxing', 'suiming', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
-      expect(z.sections.every((s) => /《.+》/.test(s.src))).toBe(true);
+      expect(z.sections.every((s) => /《.+》/.test(s.src) && s.now.length > 8)).toBe(true);
+      expect(z.hours.every((h) => ['大吉', '吉', '次吉', '平', '凶'].includes(h.verdict))).toBe(true);
       expect(z.hours).toHaveLength(12);
     }
   });

@@ -194,18 +194,23 @@ export interface AlmanacLeafData {
 export interface ZiliaoSection {
   id: string;
   title: string;
+  /** 白话：今天（今年、本月）是什么情况。 */
+  now: string;
   rows: [string, string][];
   src: string;
   note?: string;
 }
-/** 十二时辰之一：黄黑道、《选择》直时傍图所列神煞、各书择时标记（贵登天门、五不遇、截路空亡等）。 */
+/** 十二时辰之一：黄黑道与其宜忌、综合吉凶，吉神、凶神（各注书名与白话），其他异说。 */
 export interface ZiliaoHour {
   zhi: string;
   range: string;
   dao: string;
   huang: boolean;
-  shen: string[];
-  tags: string[];
+  verdict: '大吉' | '吉' | '次吉' | '平' | '凶';
+  yi: string;
+  good: string[];
+  bad: string[];
+  other: string[];
 }
 /** GET /api/almanac/ziliao?d=YYYY-MM-DD */
 export interface AlmanacZiliao {

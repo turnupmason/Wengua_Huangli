@@ -52,75 +52,105 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
   );
 }
 
+
 /** 每一项先用白话说明是什么、怎么看（创始人 2026-12-06：「要解释，人都看不懂」）。 */
 const EXPLAIN: Record<string, string> = {
-  zibai: '「紫白」是九颗星：一白、二黑、三碧、四绿、五黄、六白、七赤、八白、九紫。它们按年、按月、按日轮流排到正中，旧说一白、六白、八白、九紫是吉星，五黄、二黑最凶。这里写的是今年、本月、今天轮到正中的那颗星，老辈人修房子、动方位时会参考。',
-  qinxing: '古人把天上二十八个星宿各配一种动物，例如「星日马」「虚日鼠」，每天轮一个当值，叫「值日禽星」。每六十天算一「元」，七元轮完一圈（四百二十天）。这里写现在是第几元、这一元的四个「将星」，以及今天当值的禽星。',
-  huangdao: '一天分十二个时辰，每个两小时。每个时辰轮到一位神当值：青龙、明堂、金匮、天德、玉堂、司命这六位叫「黄道」，是吉时；其余六位叫「黑道」，不太吉利。想挑个时间办事，一般挑黄道时辰。',
-  tianmen: '古书说一天里最好的时辰叫「贵人登天门」：贵人星正好落到西北方的「天门」，据说各路凶神都会躲开。白天看「阳贵人」，夜里看「阴贵人」，所以有两个时辰。清代官修的《协纪辨方书》只取白天的阳贵、夜里的阴贵，不合的写「不取」；按原来的算法两个都列出来，供对照。',
+  zibai: '「紫白」是九颗星：一白、二黑、三碧、四绿、五黄、六白、七赤、八白、九紫。它们按年、按月、按日轮流排到正中（叫「入中」），旧说一白、六白、八白、九紫是吉星，二黑、三碧、五黄、七赤是凶星，五黄最凶。老辈人修房子、动方位时会参考。',
+  qinxing: '古人把天上二十八个星宿各配一种动物，例如「星日马」「虚日鼠」，每天轮一个当值，叫「值日禽星」。每个禽星又按日、月、火、水、木、金、土分成七类，各有宜忌。每六十天算一「元」，七元轮完一圈（四百二十天）。',
+  huangdao: '一天分十二个时辰，每个两小时。每个时辰轮到一位神当值：青龙、明堂、金匮、天德、玉堂、司命这六位叫「黄道」，是吉时；其余六位叫「黑道」，不太吉利。再加上贵人、空亡等吉神凶神，就能看出每个时辰的好坏。想挑个时间办事，挑「大吉」「吉」的时辰。',
+  tianmen: '古书说一天里最好的时辰叫「贵人登天门」：贵人星正好落到西北方的「天门」，据说各路凶神都会躲开。白天看「阳贵人」，夜里看「阴贵人」，所以可能有两个时辰。清代官修的《协纪辨方书》只取白天的阳贵、夜里的阴贵，不合的写「不取」；按原来的算法两个都列出来，供对照。',
   wubuyu: '「五不遇时」是古书说的不顺的时辰，办事、出门尽量避开。多数书按「时辰的天干克今天的天干」来算，《协纪辨方书》采用这个；另一种按地支算，《协纪辨方书》认为不对，这里也列出来对照。',
-  jielu: '「截路空亡」是出门最忌的时辰，旧说出行会受阻、办事落空。两本书的算法大体一样，只在戊日、癸日有出入，所以都列出来。',
+  jielu: '「截路空亡」是出门最忌的时辰，旧说走陆路会受阻、办事落空；坐船、修造、安葬不忌。两本书的算法大体一样，只在戊日、癸日有出入，所以都列出来。',
   fangwei: '旧俗认为每天的喜神、财神、贵神在不同方向。结婚迎亲、出门、开张时，常朝喜神或财神的方向出发、落座。贵神就是「天乙贵人」，白天看阳贵、夜里看阴贵。各本书说的方向不完全一样，财神尤其多，所以几种说法都列出来。',
   zhuyue: '明代朱权（号臞仙）编过一张表，按月份和日子给每天定一个等级：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，碰上「建、破、天罡、河魁、受死」等就要避开。这是另一本书的看法，和上面按《玉匣记》排的宜忌不一定一样。',
-  suiming: '古人给年份起的雅称：十个天干各有一个「岁阳」名，十二个地支各有一个「岁阴」名，合起来就是这一年的古称。旧时写文章、题字落款常用，例如「柔兆敦牂」就是丙午年。',
-  dimu: '《地母经》是旧时每本通书都附的一首诗，六十年一轮、每年一首，预言这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的鲁、楚、吴等是古代地名。原文是繁体字，照原样抄录。',
-  yunqi: '「五运六气」出自中医经典《黄帝内经》，按年份的干支推这一年整体的气候特点。「大运」看全年偏哪种气（例如水运太过就是偏寒）；「司天」管上半年，「在泉」管下半年；全年再分六段，每段有每年固定的「主气」和每年轮换的「客气」。这是古籍养生记载，不作医疗建议。',
+  suiming: '古人给年份起的雅称：十个天干各有一个「岁阳」名，十二个地支各有一个「岁阴」名，合起来就是这一年的古称。旧时写文章、题字落款常用。',
+  dimu: '《地母经》是旧时每本通书都附的一首诗，六十年一轮、每年一首，预言这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的鲁、楚、吴、燕等是古代地名（大致是今天的山东、湖北湖南、江浙、河北一带）；「蚕娘」「蚕姑」是养蚕的妇女，「天虫」就是蚕，「桑叶贵」说明养蚕的人多、叶子不够。',
+  yunqi: '「五运六气」出自中医经典《黄帝内经》，按年份的干支推这一年整体的气候特点。「大运」看全年偏哪种气（木风、火热、土湿、金燥、水寒；太过是偏盛，不及是偏弱）；「司天」管上半年，「在泉」管下半年；全年再分六段（六之气），每段有每年固定的「主气」和每年轮换的「客气」。主运、客运用五音（角徵宫商羽）代表木火土金水，「太」是太过、「少」是不及。这是古籍养生记载，不作医疗建议。',
 };
+const SHORT: Record<string, string> = { zibai: '紫白', qinxing: '禽星', huangdao: '吉时', tianmen: '贵人登天门', wubuyu: '五不遇', jielu: '截路空亡', fangwei: '方位', zhuyue: '臞仙吉凶日', suiming: '古年名', dimu: '地母经', yunqi: '五运六气' };
 const HOUR_HELP = [
-  '每个时辰写：时间、黄道（吉）还是黑道（不太吉）、这个时辰当值的星神（照抄《选择》原书）。',
-  '贵登天门、阳贵／阴贵临亥：一天里最好的时辰。',
-  '五不遇、截路空亡：宜避开的时辰，出门尤其忌截路空亡。',
-  '喜神时：喜神当值，旧俗迎亲、出门喜欢用。',
-  '太阳时、太阴时：《天元乌兔经》说的最吉时辰。',
-  '括号里是书名简称：协纪＝《协纪辨方书》，臞仙＝《臞仙肘后神枢》，乌兔经＝《天元乌兔经》。',
+  '大吉：黄道，又有贵人、喜神等吉神，没有凶神。',
+  '吉：黄道，没有特别的吉神凶神。',
+  '次吉：黄道，但碰上空亡、五不遇等凶神，看要办的事避不避。',
+  '贵人登天门的时辰：协纪说这是「选时第一义」，凶神都躲开，所以即使是黑道也算吉；再碰上凶神就算次吉。',
+  '平：黑道，但有吉神、没有凶神。',
+  '凶：黑道，或黑道又有凶神，宜避开。',
+  '括号里是书名：协纪＝《协纪辨方书》，臞仙＝《臞仙肘后神枢》，乌兔经＝《天元乌兔经》，《选择》＝《古今图书集成·选择》。',
 ];
+const verdictClass = (v: string) => (v === '凶' ? 'is-xiong' : v === '平' ? 'is-ping' : v === '次吉' ? 'is-mixed' : 'is-ji');
 
-/** 古籍资料（ZHENGLI 11.5 T1，免费）：各书所载，只作参考，不改上面的宜忌。展开时才向服务器取。 */
+/** 古籍里的今天（ZHENGLI 11.5 T1，免费）：先列今天的情况，再展开看每一项的说明、逐时吉凶与出处。只作参考，不改上面的宜忌。 */
 function Ziliao({ date }: { date: string }) {
-  const [open, setOpen] = useState(false);
-  const { data, error } = useRemote<AlmanacZiliao>(open ? `ziliao:${date}` : null, () => fetchZiliao(date));
+  const { data, error } = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
   const z = data?.date === date ? data : null;
   return (
-    <details className="today-ziliao" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>古籍资料：吉时、方位、紫白、地母经等（附白话说明）</summary>
-      <p className="zl-lead">这里是各本老黄历、古书里记的说法。每一项先用白话说明是什么、怎么看，再列原书内容；几本书说得不一样的，都列出来。只供参考，不改变上面的宜忌（上面的宜忌按《玉匣记》）。</p>
+    <section className="today-ziliao">
+      <h3>古籍里的今天</h3>
+      <p className="zl-lead">各本老黄历、古书对今天的说法。只供参考，不改变上面的宜忌（上面的宜忌按《玉匣记》）。</p>
       {!z && <p className="zl-lead">{error ? '古籍资料暂时连不上，稍后再试' : '正在排这一天的古籍资料…'}</p>}
-      {z?.sections.map((s) => (
-        <Fragment key={s.id}>
-          <section className="zl-sec">
-            <h4>{s.title}</h4>
-            {EXPLAIN[s.id] && <p className="zl-explain">{EXPLAIN[s.id]}</p>}
-            <dl>
-              {s.rows.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            {s.note && <p className="zl-note">{s.note}</p>}
-            <p className="zl-src">出处：{s.src}</p>
-          </section>
-          {s.id === 'jielu' && (
-            <section className="zl-sec">
-              <h4>十二时辰逐时</h4>
-              <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
-              <ol className="zl-hours">
-                {z.hours.map((h) => (
-                  <li key={h.zhi} className={h.huang ? 'is-huang' : ''}>
-                    <p>
-                      <b>{h.zhi}时</b> <span>{h.range}</span> <em>{h.dao}</em>
-                    </p>
-                    <p>{h.shen.join('、')}</p>
-                    {h.tags.length > 0 && <p className="zl-tags">{h.tags.map((t) => <span key={t}>{t}</span>)}</p>}
-                  </li>
-                ))}
-              </ol>
-              <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；逐时星神照录《选择》（古今图书集成·艺术典）卷三「天运星煞直时傍图」。</p>
-            </section>
-          )}
-        </Fragment>
-      ))}
-    </details>
+      {z && (
+        <>
+          <ol className="zl-clock" aria-label="十二时辰吉凶">
+            {z.hours.map((h) => (
+              <li key={h.zhi} className={verdictClass(h.verdict)}>
+                <b>{h.zhi}时</b>
+                <span>{h.range.replace('点', '')}</span>
+                <em>{h.verdict}</em>
+              </li>
+            ))}
+          </ol>
+          <ul className="zl-now">
+            {z.sections.map((s) => (
+              <li key={s.id}>
+                <b>{SHORT[s.id]}</b>
+                {s.now}
+              </li>
+            ))}
+          </ul>
+          <details className="zl-more">
+            <summary>展开：每一项是什么意思、每个时辰为什么吉凶、原书说法与出处</summary>
+            {z.sections.map((s) => (
+              <Fragment key={s.id}>
+                <section className="zl-sec">
+                  <h4>{s.title}</h4>
+                  <p className="zl-explain">{EXPLAIN[s.id]}</p>
+                  <p className="zl-nowline">{s.now}</p>
+                  <dl>
+                    {s.rows.map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {s.note && <p className="zl-note">{s.note}</p>}
+                  <p className="zl-src">出处：{s.src}</p>
+                </section>
+                {s.id === 'jielu' && (
+                  <section className="zl-sec">
+                    <h4>十二时辰逐时吉凶</h4>
+                    <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
+                    <ol className="zl-hours">
+                      {z.hours.map((h) => (
+                        <li key={h.zhi}>
+                          <p className="zl-hhead">
+                            <b>{h.zhi}时</b> <span>{h.range}</span> <em className={verdictClass(h.verdict)}>{h.verdict}</em> <span>{h.dao}</span>
+                          </p>
+                          <p>{h.dao.slice(0, 2)}：{h.yi}</p>
+                          {h.good.length > 0 && <p className="zl-good">吉神：{h.good.join('；')}</p>}
+                          {h.bad.length > 0 && <p className="zl-bad">凶神：{h.bad.join('；')}</p>}
+                          {h.other.length > 0 && <p className="zl-other">另说：{h.other.join('；')}</p>}
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞照录《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
+                  </section>
+                )}
+              </Fragment>
+            ))}
+          </details>
+        </>
+      )}
+    </section>
   );
 }
