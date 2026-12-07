@@ -7,3 +7,4 @@
 - 客户端登录已接入（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`），迁自梅花易数网页的登录；同一个问卦账号，会话存 `wengua.auth.v1`，与梅花易数网页同名。
 - `/api/entitlement` 另回 `source`（wengua／huangli）、`plan`（yearly／monthly／permanent／trial）与 `until`，供账号页显示；这个接口每次都重查，不用缓存。
 - 黄历网页开通（D-0009）：RevenueCat 的黄历 Offering（默认 `huangli`），权益 `huangli_member`；服务器用 `REVENUECAT_SECRET_KEY` 读 RevenueCat `GET /v1/subscribers/{用户 id}`。不调用 `claim-purchases`（它只管 `member`）。删除账号调用梅花易数的 `delete-account`（会一并删除梅花易数里的记录，界面上明说）。
+- 创始人 2026-12-07：正式网站就是 wengualabs.com（所有产品都在上面，点「黄历」进入）；App 各自独立。网页上黄历与梅花易数同一域名、同一登录（会话 `wengua.auth.v1`），登录一次两边都登着；两边「通用」之类的介绍只放官网，黄历 App 页面里不出现梅花易数。Supabase Redirect URLs 需允许 `https://wengualabs.com/**`。
