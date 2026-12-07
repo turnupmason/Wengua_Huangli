@@ -27,7 +27,7 @@ export function JiaCard() {
     <details className="alm-jia">
       <summary>
         <b>我家</b>
-        {sum ? <span>{sum}</span> : <span className="alm-jia-empty">填事主生辰与住宅坐向，选日更准</span>}
+        {sum ? <span>{sum}（点击修改）</span> : <span className="alm-jia-empty">点击填事主生辰与住宅坐向，选日更准</span>}
       </summary>
       <div className="alm-jia-body">
         <p className="alm-jia-note">择日传统上要「相主扶山」：日子要配合事主的生年（人），也要配合住宅的坐向（地）。动土装修以坐向为主，婚嫁、开业、出行、搬家等以人为主。生日只存在这台设备上。</p>

@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, zhuKey } from '../domain/almanacShared';
+import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
@@ -154,7 +154,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
-            <p className="alm-src">按女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星推算（依许真君《玉匣记》）。</p>
+            <p className="alm-src">会查女方出嫁的吉利月份、按女方生肖不宜嫁娶的日子、亥日不嫁娶、今天和双方生肖是否相冲相害，以及当天的九星。这几项只有《玉匣记》按双方生肖逐条查，所以婚嫁时《玉匣记》说不宜的日子，别的书再说可以也不算好日子。</p>
           </div>
         )}
         {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">正在确认会员资格…确认后自动标出{eventLabel(event)}的日子，不用重新选。</p>}
@@ -284,8 +284,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       </div>
 
       <p className="alm-foot">
-        宜忌依
-        <a href={YUXIAJI_SOURCE.url} target="_blank" rel="noopener noreferrer">{YUXIAJI_SOURCE.title}</a>（维基文库）。月份按节气月建，冲煞按日支；择日为传统民俗参考。
+        宜忌是把《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书的说法合起来看的。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。
       </p>
 
       {showBar && (
@@ -370,7 +369,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
             <p key={r} className="alm-why-note">· 留意：{plainCaution(r)}</p>
           ))}
           <details className="alm-orig">
-            <summary>看原文与原始依据</summary>
+            <summary>点击看原文与原始依据</summary>
             {j.zonghe?.why.map((r) => <p key={r}>{r}</p>)}
             {[...j.reasons, ...j.ji, ...j.cautions].map((r) => <p key={r}>{r}</p>)}
           </details>
@@ -389,7 +388,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
         <div className="alm-hours">
           <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」的十二时辰<b>综合</b>吉凶<small>按这件事重算；只作挑时辰参考，不改这一天的判定</small></>} />
           <details className="zl-item">
-            <summary><b>时辰</b>每个时辰为什么吉、为什么凶</summary>
+            <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
               {data.hoursNote && <p className="zl-explain">{data.hoursNote}</p>}
               <HourList hours={data.hours} />
@@ -398,7 +397,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
         </div>
       )}
       <details className="alm-more">
-        <summary>展开看建除、二十八宿、九星、彭祖百忌等细节</summary>
+        <summary>点击看建除、二十八宿、九星、彭祖百忌等细节</summary>
         {data ? (
           <dl className="alm-rows">
             {data.rows.map((r) => (
@@ -442,7 +441,7 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
             </p>
             {(b.yi.length > 0 || b.ji.length > 0 || b.jishen.length > 0 || b.xiongshen.length > 0) && (
               <details className="alm-orig">
-                <summary>这部书当天还说了什么</summary>
+                <summary>点击看这部书当天还说了什么</summary>
                 {b.yi.length > 0 && <p>宜做的事：{b.yi.join('、')}</p>}
                 {b.ji.length > 0 && <p>忌做的事：{b.ji.join('、')}</p>}
                 {(b.jishen.length > 0 || b.xiongshen.length > 0) && <p>当天的吉神：{b.jishen.join('、') || '无'}；凶神：{b.xiongshen.join('、') || '无'}（神煞名照原书）</p>}
