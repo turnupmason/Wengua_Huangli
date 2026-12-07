@@ -7,7 +7,7 @@
 ### 0.1 线上与分支
 - 主线 `claude/huangli-bootstrap` @ `5560851`，与 `claude/dreamy-poincare-8dc8e5` 相同。**推主线 = 上线**：Cloudflare 自动构建（`npm run build:site`）并部署 Worker `wengua-huangli`，网页版在 https://wengualabs.com/huangli/app/ ，Workers Paid。
 - 线上已核对（2026-12-07 约 17 点）：黄历接口是 1.18.0；`/huangli/api/knowledge/index` 连续 30 次全部 200；360 宽下今日、选日子、典籍、推算都没有横向滚动。会员内容未登录回 401；`/kb/*` 回 404，资料不能直接下载。
-- 本机 `D:Wengua_Huangli` 的检出还停在旧的 `0d5558c`，用前先 fetch。
+- 本机 `D:\Wengua_Huangli` 的检出还停在旧的 `0d5558c`，用前先 fetch。
 - 官网介绍页在 Wengua_Meihua，由另一个会话维护，46 部的版本在其分支 `site/huangli-46`。本仓库不推那个仓库。
 
 ### 0.2 这几天做完的（详见 CHANGELOG 2026-12-07 各条）
