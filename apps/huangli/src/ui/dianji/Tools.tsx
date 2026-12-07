@@ -3,12 +3,14 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
-import { useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { JIAZI, ZHI } from '../../domain/ganzhi';
 import { hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { JIANG_MEANING, LIUQIN_MEANING, liuren, liurenInputOf, xiangOf, type LiurenPan } from '../../domain/liuren';
 import { DOOR_MEANING, GONG_DIR, GONG_NAME, GOD_NAME, STAR_MEANING, pan, qimenGe, qimenJu, type QimenGe, type QimenJu, type QimenPan } from '../../domain/qimen';
-import { fetchDianjiData } from '../../services/knowledge';
+import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
+import { matchDream, readable, type DreamSymbol } from '../../domain/dream';
+import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -371,7 +373,28 @@ function HehunTool() {
   const [ran, setRan] = useState<typeof form | null>(null);
   const [res, setRes] = useState<HehunResult | 'bad' | 'net' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shared, setShared] = useState('');
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
+  /** 分享：系统分享面板；不支持时复制到剪贴板。 */
+  const shareHehun = async (r: HehunResult) => {
+    const text = [
+      '八字合婚（问卦•黄历）',
+      `男方 ${r.male.year} 年生，女方 ${r.female.year} 年生`,
+      r.summary,
+      ...r.items.filter((i) => i.verdict !== '参考').map((i) => `【${i.method}·${i.verdict}】${i.text}`),
+      `适合结婚的年份：${r.plan.years.join('、')}；适合出嫁的月份：${r.plan.months}。`,
+      '（传统合婚方法，仅作文化参考）',
+    ].join('\n');
+    try {
+      if (navigator.share) await navigator.share({ title: '八字合婚', text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setShared('已复制，可以粘贴发给家人');
+      }
+    } catch {
+      /* 用户取消分享 */
+    }
+  };
   const run = async () => {
     setBusy(true);
     setRan(form);
@@ -392,12 +415,12 @@ function HehunTool() {
   const animal = (gz: string) => ANIMALS[ZHI.indexOf(gz[1])];
   return (
     <div className="dj-tool">
-      <Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期（公历）；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。">
+      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期（公历）；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。">
         <label>男方出生日期<input type="date" value={form.md} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ md: e.target.value })} /></label>
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
         <label>女方出生日期<input type="date" value={form.fd} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ fd: e.target.value })} /></label>
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
-      </Form>
+      </Form></div>
       {res === 'net' ? (
         <p className="alm-state is-error">合婚用的资料暂时取不到，稍后再试。</p>
       ) : res === 'bad' ? (
@@ -405,6 +428,10 @@ function HehunTool() {
       ) : (
         res && (
           <>
+            <div className="dj-print-head">
+              <h1>八字合婚</h1>
+              <p>男方 {form.md}{form.mt ? ` ${form.mt}` : ''} · 女方 {form.fd}{form.ft ? ` ${form.ft}` : ''} · 问卦•黄历</p>
+            </div>
             <section className="pro-card">
               <h3>
                 总的来看
@@ -414,8 +441,13 @@ function HehunTool() {
               <ul className="dj-tally">
                 {res.items.filter((i) => i.verdict !== '参考').map((i) => <li key={i.method} className={`v-${i.verdict}`}>{i.method}<em>{i.verdict}</em></li>)}
               </ul>
+              <div className="dj-share no-print">
+                <button type="button" onClick={() => shareHehun(res)}>分享结果</button>
+                <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
+                {shared && <span>{shared}</span>}
+              </div>
             </section>
-            {res.items.map((it) => (
+            {res.items.filter((i) => i.verdict !== '参考').map((it) => (
               <section key={it.method} className={`pro-card dj-hehun-item v-${it.verdict}`}>
                 <h3>
                   {it.method}
@@ -426,7 +458,23 @@ function HehunTool() {
                 <small className="dj-src">出处：{it.src}</small>
               </section>
             ))}
-            <p className="dj-related">
+            <section className="pro-card dj-plan">
+              <h3>婚期怎么挑<small>古书里为这对新人挑结婚年月的讲究</small></h3>
+              <ul className="dj-cards">
+                <li className="is-ji"><b>适合结婚的年份</b><p>{res.plan.years.join('、')} 年——这几年对两人都没有忌讳（避开了{res.plan.avoid}）。</p></li>
+                <li className="is-ji"><b>适合出嫁的月份（农历）</b><p>{res.plan.months}。</p></li>
+                <li className="is-xiong"><b>要避开的月份（农历）</b><p>{res.plan.avoidMonths}。</p></li>
+              </ul>
+              {res.items.filter((i) => i.verdict === '参考').map((it) => (
+                <div key={it.method} className="dj-plan-item">
+                  <b>{it.method}</b>
+                  <p className="dj-about"><span>这是什么</span>{it.about}</p>
+                  <p className="dj-res"><span>你们的情况</span>{it.text}</p>
+                  <small className="dj-src">出处：{it.src}</small>
+                </div>
+              ))}
+            </section>
+            <p className="dj-related no-print">
               <a href="#/dianji/book?b=B080">读《八字合婚》</a>
               <a href="#/pick?e=jiaqu">挑结婚的日子（选日子 › 婚嫁）</a>
             </p>
@@ -437,8 +485,161 @@ function HehunTool() {
   );
 }
 
+// ================= 解梦 =================
+function DreamTool() {
+  const [text, setText] = useState('');
+  const [ran, setRan] = useState<string | null>(null);
+  const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
+  const [theme, setTheme] = useState('');
+  useEffect(() => {
+    fetchDreams().then(setAll, () => setAll('net'));
+  }, []);
+  const list = Array.isArray(all) ? all : [];
+  const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
+  const hits = ran ? matchDream(list, ran) : [];
+  const card = (d: DreamSymbol) => (
+    <li key={d.name}>
+      <b>梦见{d.name}</b>
+      {d.theme && <small className="dj-by"> {d.theme}</small>}
+      <p>{readable(d.text)}</p>
+    </li>
+  );
+  return (
+    <div className="dj-tool">
+      <Form title="你梦见了什么" onRun={() => setRan(text.trim())} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，会把梦里出现的象征一个个找出来解释。">
+        <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /></label>
+      </Form>
+      {all === 'net' && <p className="alm-state is-error">解梦资料暂时取不到，稍后再试。</p>}
+      {ran && Array.isArray(all) && (
+        <section className="pro-card">
+          <h3>梦里的象征<small>共找到 {hits.length} 个；出自《解梦大全》</small></h3>
+          {hits.length ? <ul className="dj-cards">{hits.map(card)}</ul> : <p className="dj-lead">没有找到对应的象征。换个说法试试，比如写出梦里出现的具体东西（蛇、水、房子、考试……），或在下面按类别浏览。</p>}
+          <p className="dj-lead">
+            怎么看这些解释：书的作者认为，梦主要反映做梦人自己的心理和处境，不是固定的吉凶预言。同一个象征，要结合三样东西来看——梦里出现的「符号」、做梦时的「情绪」、以及你现在生活中的「处境」。先想想梦里的东西在你现实里意味着什么，再参看上面的解释。
+          </p>
+        </section>
+      )}
+      {Array.isArray(all) && (
+        <section className="pro-card">
+          <h3>按类别浏览<small>{list.length} 个梦中象征</small></h3>
+          <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>
+          {theme && <ul className="dj-cards">{list.filter((d) => d.theme === theme).map(card)}</ul>}
+        </section>
+      )}
+      <p className="dj-related">
+        <a href="#/dianji/book?b=B086">读《解梦大全》</a>
+      </p>
+    </div>
+  );
+}
+
+// ================= 古籍看这一天／这一年 =================
+const tableCache = new Map<string, Promise<BookTables>>();
+/** 取几张表，按文件名作键（与 bookDay／bookYear 约定一致）。 */
+function loadBookTables(paths: string[]): Promise<BookTables> {
+  const key = paths.join(',');
+  let p = tableCache.get(key);
+  if (!p) {
+    p = Promise.all(paths.map((x) => fetchDianjiData(x))).then((fs) => Object.fromEntries(fs.map((f) => [f.path.split('/').pop()!, JSON.parse(f.text)])));
+    p.catch(() => tableCache.delete(key));
+    tableCache.set(key, p);
+  }
+  return p;
+}
+
+function BookEntries({ entries }: { entries: BookEntry[] }) {
+  return (
+    <>
+      {entries.map((e) => (
+        <section key={e.book} className="pro-card">
+          <h3>{e.book}<small>{e.title}</small></h3>
+          <dl className="dj-intro">
+            {e.lines.map((l, i) => (
+              <Fragment key={i}>
+                <dt>{l.label}</dt>
+                <dd>{l.text}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </>
+  );
+}
+
+function DayTool() {
+  const [now] = useState(nowParts);
+  const [date, setDate] = useState(now.date);
+  const [ran, setRan] = useState<string | null>(null);
+  const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    setRan(date);
+    try {
+      const t = await loadBookTables(BOOK_DAY_TABLES);
+      const p = split(date, '12:00');
+      try {
+        setRes(bookDay(p.y, p.m, p.d, t));
+      } catch {
+        setRes('bad');
+      }
+    } catch {
+      setRes('net');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="dj-tool">
+      <Form title="选一个日子" onRun={run} busy={busy} stale={!!ran && ran !== date} note="同一天，不同的古书有不同的看法。选一个日期，点「测算」，看《董公选择日要览》《诹吉便览》《宿曜经》《禽星易见》《备急千金要方》各怎么说。">
+        <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
+      </Form>
+      {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res && <BookEntries entries={res} />}
+      {Array.isArray(res) && <p className="dj-lead">各书出自不同年代、不同流派，说法可能互相不同，这里并列给出，不合成一个结论。要按事挑日子，请用「选日子」。</p>}
+    </div>
+  );
+}
+
+function YearTool() {
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [ran, setRan] = useState<string | null>(null);
+  const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    setRan(year);
+    try {
+      const t = await loadBookTables(BOOK_YEAR_TABLES);
+      const y = Number(year);
+      setRes(y >= 1901 && y <= 2099 ? bookYear(y, t) : 'bad');
+    } catch {
+      setRes('net');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const y = Number(ran ?? year);
+  return (
+    <div className="dj-tool">
+      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} note="输入公历年份，点「测算」，看《太岁地母经》的年景诗和《素问》五运六气怎么说这一年。">
+        <label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label>
+      </Form>
+      {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">请输入 1901 到 2099 之间的年份。</p> : res && (
+        <>
+          <p className="dj-lead">{y} 年是{yearGanzhi(y)}年（从农历正月初一算起）。</p>
+          <BookEntries entries={res} />
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Tools({ id }: { id: string }) {
   if (id === 'liuren') return <LiurenTool />;
   if (id === 'qimen') return <QimenTool />;
+  if (id === 'jiemeng') return <DreamTool />;
+  if (id === 'riqi') return <DayTool />;
+  if (id === 'nianjing') return <YearTool />;
   return <HehunTool />;
 }

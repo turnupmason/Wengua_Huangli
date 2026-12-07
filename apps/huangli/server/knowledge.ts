@@ -11,8 +11,9 @@ import type { Answer } from './almanac';
 import { isMember } from './almanac';
 import { verifiedUser } from './auth';
 import { FIELDS, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiHit, type DianjiIndex } from '../src/domain/dianji';
-import { HIDDEN_DOC, cleanDoc, cleanTitle } from '../src/domain/dianjiClean';
+import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
+import type { DreamSymbol } from '../src/domain/dream';
 
 /** 读文件的方式由运行环境给（开发服务器读磁盘；Worker 读静态资源）。路径相对 docs/，用「/」。 */
 export interface KnowledgeFiles {
@@ -44,12 +45,13 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
     const paths = (raw.get(id) ?? []).sort((x, y) => x.localeCompare(y, 'zh'));
     if (!paths.length) continue;
     const name = (p: string) => p.split('/').pop()!.replace(/^B\d{3}-?/, '').replace(/\.md$/, '');
-    const own = paths.find((p) => p.startsWith('dianji/'));
+    const own = paths.find((p) => p === `dianji/${id}.md`);
+    const tables = paths.find((p) => p === `dianji/${id}-表.md`);
     const top = paths.filter((p) => p.split('/').length === 3);
     const byLen = (x: string, y: string) => name(x).length - name(y).length;
     const kmain = top.filter((p) => info.title.includes(name(p).split('-')[0])).sort(byLen)[0] ?? top.sort(byLen)[0];
     const main = own ?? kmain ?? paths[0];
-    const order = [main, ...(own && kmain ? [kmain] : []), ...paths.filter((x) => x !== main && x !== kmain)];
+    const order = [main, ...(tables ? [tables] : []), ...(own && kmain ? [kmain] : []), ...paths.filter((x) => x !== main && x !== kmain && x !== tables)];
     // 清理后几乎没有正文的分篇不列
     const kept: string[] = [];
     for (const p of order) if (p === main || cleanDoc(await files.read(p), titles).replace(/\s+/g, '').length > 400) kept.push(p);
@@ -58,7 +60,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
       id,
       ...info,
       toc: lines.filter((l) => /^##\s/.test(l)).map((l) => plain(l.replace(/^#+\s*/, ''))).filter(Boolean).slice(0, 40),
-      docs: kept.map((p) => ({ path: p, title: p === own ? '白话讲解' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles) || '其他' })),
+      docs: kept.map((p) => ({ path: p, title: p === own ? '白话讲解' : p === tables ? '全部表格' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles) || '其他' })),
     });
   }
   const fields = FIELDS.map((f) => ({ id: f.id, books: books.filter((b) => b.field === f.id) })).filter((f) => f.books.length);
@@ -99,6 +101,42 @@ export async function search(files: KnowledgeFiles, built0: Built, q: string, li
   return { total, hits };
 }
 
+// ---------- 解梦：《解梦大全》下篇象征条目 ----------
+const DREAM_DOC = 'knowledge/minsu/B086-解梦大全.md';
+let dreams: Promise<DreamSymbol[]> | null = null;
+/** 从《解梦大全》整理稿第八节（按主题的索引）与第九节（逐条释义）建象征表；释义经 cleanText 清理。 */
+export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, string>): Promise<DreamSymbol[]> {
+  const lines = (await files.read(DREAM_DOC)).split(/\r?\n/);
+  const themeOf = new Map<string, string>();
+  let theme = '';
+  let i = lines.findIndex((l) => /^## 八、/.test(l));
+  for (i++; i > 0 && i < lines.length && !/^## /.test(lines[i]); i++) {
+    const t = lines[i].match(/^### (.+?)（/);
+    if (t) theme = t[1];
+    else for (const n of lines[i].split('、')) themeOf.set(n.replace(/\s*p[\d–-]+.*$/, '').trim(), theme);
+  }
+  const out: DreamSymbol[] = [];
+  const seen = new Set<string>();
+  const start = lines.findIndex((l) => /^## 九、/.test(l));
+  for (const l of lines.slice(start)) {
+    const m = l.match(/^- (?:\*\*)?([^*｜：]{1,24}?)(?:\*\*)?(?:｜[^：]*)?：(.+)$/);
+    if (!m) continue;
+    const name = m[1].replace(/^(梦见|梦到|梦中)/, '').trim();
+    // 去掉编者按语：【……】、（注意：……）、（对照……）
+    const text = cleanText(
+      m[2]
+        .replace(/【[^】]*】/g, '')
+        .replace(/[（(][^（）()]*(?:注意|对照|可用|本书|译注|比较|卡片|出处|未说明|未提|整理)[^（）()]*[）)]/g, '')
+        .replace(/(?:用途|流派|古代文化|对问卦)[：:][^。；]*[。；]?/g, '')
+        .replace(/流派对照[：:]/g, '各派说法：'),
+      titles,
+    ).replace(/[；，]\s*$/, '。');
+    if (!name || !text || seen.has(name)) continue;
+    seen.add(name);
+    out.push({ name, theme: themeOf.get(name) ?? themeOf.get(m[1].trim()) ?? '', text });
+  }
+  return out;
+}
 const memberCache = new Map<string, { at: number; member: boolean }>();
 /** 会员资格：与 /api/almanac 同一口径（Supabase memberships、内部会员、三天体验）。 */
 async function memberOf(authorization: string | null, env: { supabaseUrl: string; supabaseAnonKey: string; fetcher?: typeof fetch }): Promise<boolean> {
@@ -123,7 +161,7 @@ export async function handleKnowledgeRequest(
     built.catch(() => (built = null));
     const b = await built;
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
-    const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools' };
+    const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
     if (!dianjiAllowed(need[what], false)) {
       const member = env.member ? await env.member(req.authorization) : await memberOf(req.authorization, env);
@@ -133,6 +171,11 @@ export async function handleKnowledgeRequest(
     if (what === 'search') {
       const q = (req.params.get('q') ?? '').slice(0, 40);
       return { status: 200, body: { q, ...(await search(env.files, b, q)) } };
+    }
+    if (what === 'dream') {
+      dreams ??= dreamIndex(env.files, b.titles);
+      dreams.catch(() => (dreams = null));
+      return { status: 200, body: { symbols: await dreams } };
     }
     const p = req.params.get('p') ?? '';
     if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await cleanedDoc(env.files, b, p) } };
@@ -146,5 +189,6 @@ export async function handleKnowledgeRequest(
 /** 测试用：清掉已建的书目与清理缓存。 */
 export const resetKnowledgeIndex = () => {
   built = null;
+  dreams = null;
   cleaned.clear();
 };

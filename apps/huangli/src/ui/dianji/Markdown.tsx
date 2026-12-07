@@ -2,7 +2,7 @@
  * 知识稿的 Markdown 显示：标题、段落、列表、引用、表格、代码、分隔线；行内粗体、斜体、代码、链接。
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
-import { Fragment, useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -112,8 +112,31 @@ export function resolvePath(base: string, href: string): string {
   return parts.join('/');
 }
 
+const PAGE_BLOCKS = 250;
+const TABLE_ROWS = 200;
+
+/** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。 */
+function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean }) {
+  const [all, setAll] = useState(hit);
+  const shown = all ? rows : rows.slice(0, TABLE_ROWS);
+  return (
+    <div className="dj-table" data-line={line}>
+      <table>
+        <thead><tr>{head.map((c, j) => <th key={j}>{il(c)}</th>)}</tr></thead>
+        <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{il(c)}</td>)}</tr>)}</tbody>
+      </table>
+      {rows.length > shown.length && (
+        <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
+      )}
+    </div>
+  );
+}
+
 export function Markdown({ src, path, links, terms = [], line }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null }) {
-  const blocks = parseMarkdown(src);
+  const blocks = useMemo(() => parseMarkdown(src), [src]);
+  // 长篇分段显示；要跳到的那一行所在的块一定先显示出来
+  const need = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) + 20 : 0;
+  const [limit, setLimit] = useState(Math.max(PAGE_BLOCKS, need));
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!line || !ref.current) return;
@@ -127,7 +150,7 @@ export function Markdown({ src, path, links, terms = [], line }: { src: string; 
   const il = (t: string) => inline(t, path, links, terms);
   return (
     <div className="dj-md" ref={ref}>
-      {blocks.map((b, i) => {
+      {blocks.slice(0, limit).map((b, i) => {
         const at = { 'data-line': b.line };
         switch (b.t) {
           case 'h': {
@@ -144,20 +167,18 @@ export function Markdown({ src, path, links, terms = [], line }: { src: string; 
             return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{il(s.slice(1))}</li> : <li key={j}>{il(s)}</li>))}</L>;
           }
           case 'table':
-            return (
-              <div className="dj-table" key={i} {...at}>
-                <table>
-                  <thead><tr>{b.head.map((c, j) => <th key={j}>{il(c)}</th>)}</tr></thead>
-                  <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{il(c)}</td>)}</tr>)}</tbody>
-                </table>
-              </div>
-            );
+            return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} hit={!!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line} />;
           case 'code':
             return <pre key={i} {...at}><code>{marked(b.text, terms)}</code></pre>;
           default:
             return <hr key={i} {...at} />;
         }
       })}
+      {blocks.length > limit && (
+        <button type="button" className="pro-back dj-more-blocks" onClick={() => setLimit(limit + PAGE_BLOCKS)}>
+          继续显示（还有 {blocks.length - limit} 段）
+        </button>
+      )}
     </div>
   );
 }

@@ -1,0 +1,99 @@
+/**
+ * 各书怎么说：对照数据表原值与知识稿里的例（B056 经文例二月十七日→氐、整理者例 2026-12-06→心宿；
+ * B043 例 2026-12-06 六元第 51 日、星日马）。
+ */
+import { readFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
+import { Lunar } from 'lunar-javascript';
+import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, type BookEntry } from '../src/domain/bookDay';
+
+const tables = Object.fromEntries(
+  [...BOOK_DAY_TABLES, ...BOOK_YEAR_TABLES].map((p) => [basename(p), JSON.parse(readFileSync(resolve('../../docs', p), 'utf8'))]),
+);
+const pick = (es: BookEntry[], book: string) => {
+  const e = es.find((x) => x.book === book)!;
+  return { ...e, get: (label: string) => e.lines.find((l) => l.label === label)?.text };
+};
+
+describe('bookDay', () => {
+  const day = bookDay(2026, 12, 6, tables); // 甲寅日，亥月，农历十月廿八
+
+  it('五本书都有结果', () => {
+    expect(day.map((e) => e.book)).toEqual(['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》']);
+  });
+
+  it('董公：亥月平日寅支，甲寅细判上吉', () => {
+    const d = pick(day, '《董公选择日要览》');
+    expect(d.title).toBe('十月「平」日：上吉');
+    expect(d.get('建除')).toBe('平');
+    expect(d.get('总断')).toBe('按日干支分别论断');
+    expect(d.get('甲寅日细判')).toBe('上吉');
+    expect(d.get('忌')).toBe('大作');
+  });
+
+  it('诹吉便览：甲寅日十月格', () => {
+    const z = pick(day, '《诹吉便览》');
+    expect(z.get('纳音')).toBe('大溪水');
+    expect(z.get('建除')).toBe('平');
+    expect(z.get('吉神')).toContain('鸣吠对');
+    expect(z.get('宜')).toContain('移徙');
+  });
+
+  it('宿曜经：2026-12-06 心宿（毒害类，裁衣必盗贼）', () => {
+    const x = pick(day, '《宿曜经》');
+    expect(x.title).toBe('月宿：心宿');
+    expect(x.get('宿性')).toBe('毒害类');
+    expect(x.get('裁衣')).toBe('必盗贼');
+  });
+
+  it('宿曜经：经文例二月十七日为氐', () => {
+    const s = Lunar.fromYmd(2026, 2, 17).getSolar();
+    expect(pick(bookDay(s.getYear(), s.getMonth(), s.getDay(), tables), '《宿曜经》').title).toBe('月宿：氐宿');
+  });
+
+  it('禽星易见：星日马，六元第 51 日，将星觜（六元己酉将）', () => {
+    const q = pick(day, '《禽星易见》');
+    expect(q.title).toBe('值日禽：星日马');
+    expect(q.get('七元')).toBe('第六元第51日，当令将星觜宿');
+    expect(q.get('昼夜')).toBe('日禽');
+  });
+
+  it('千金方：廿八在阴、甲日在头、寅日在口、平日亥时在腰背', () => {
+    const r = pick(day, '《备急千金要方》');
+    expect(r.title).toBe('人神在阴');
+    expect(r.get('日干人神')).toBe('甲日在头');
+    expect(r.get('日支人神')).toBe('寅日在口（另说：胸面）');
+    expect(r.get('建除人神')).toBe('平日亥时在腰背');
+    expect(r.get('四季人神')).toBe('冬季在腰');
+  });
+
+  it('逐日两年：董公与诹吉便览的建除一致，输出无英文、无编号', () => {
+    for (let i = 0; i < 730; i++) {
+      const d = new Date(Date.UTC(2025, 0, 1 + i));
+      const es = bookDay(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), tables);
+      expect(es).toHaveLength(5);
+      expect(pick(es, '《董公选择日要览》').get('建除')).toBe(pick(es, '《诹吉便览》').get('建除'));
+      expect(es.flatMap((e) => [e.title, ...e.lines.flatMap((l) => [l.label, l.text])]).join('')).not.toMatch(/[A-Za-z]/);
+    }
+  });
+});
+
+describe('bookYear', () => {
+  it('2026 丙午：地母经与五运六气', () => {
+    const y = bookYear(2026, tables);
+    expect(pick(y, '《太岁地母经》').get('诗')).toMatch(/^太歲丙午年/);
+    const q = pick(y, '《素问》');
+    expect(q.title).toBe('丙午年五运六气：水运太过');
+    expect(q.get('司天（主上半年）')).toBe('少阴君火');
+    expect(q.get('在泉（主下半年）')).toBe('阳明燥金');
+  });
+
+  it('1984 甲子土运太过敦阜之纪；1985 乙丑金不及，热胜寒复、灾七宫', () => {
+    expect(pick(bookYear(1984, tables), '《素问》').get('岁运')).toBe('土运太过（太宫，敦阜之纪）');
+    expect(pick(bookYear(1985, tables), '《素问》').get('胜复')).toBe('先有热化之胜，后有寒化之复；灾在七宫（西方）');
+  });
+
+  it('六十年都有两本书的结果', () => {
+    for (let y = 1984; y < 2044; y++) expect(bookYear(y, tables)).toHaveLength(2);
+  });
+});

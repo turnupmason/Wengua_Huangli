@@ -143,3 +143,20 @@
 .dj-res { color: var(--mo); }
 .dj-about span, .dj-res span { font: 600 13px var(--sn); color: var(--jin); }
 .dj-src { display: block; margin-top: 8px; color: var(--mo-3); }
+.dj-more-rows { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--rule); background: var(--card); color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
+.dj-more-blocks { display: block; margin: 16px auto 0; }
+
+.dj-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.dj-share button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 15px var(--sn); cursor: pointer; }
+.dj-share span { font: 13px var(--sn); color: var(--ji); }
+.dj-plan-item { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.dj-plan-item b { font: 600 16px var(--hd); }
+.dj-print-head { display: none; }
+.dj-tool textarea { min-height: 96px; padding: 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px/1.6 var(--sn); width: 100%; }
+@media print {
+  .dj-crumb, .dj-head, .dj-tools, .dj-related { display: none !important; }
+  .dj-print-head { display: block; text-align: center; margin-bottom: 6mm; color: #000; }
+  .dj-print-head h1 { margin: 0 0 2mm; font: 600 20pt 'Noto Serif SC', serif; letter-spacing: 0.3em; }
+  .dj-tool .pro-card { break-inside: avoid; border: 1px solid #bbb; background: #fff; color: #000; }
+  .dj-tool .pro-card * { color: #000 !important; }
+}

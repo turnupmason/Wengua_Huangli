@@ -18,7 +18,9 @@ export interface HehunTables {
 export type Verdict = '吉' | '中' | '凶' | '参考';
 /** 每一项：method 方法名；about 这是什么方法（写给不懂的人看）；text 你们的结果（白话）；verdict 结论；src 出自哪本书。 */
 export interface HehunItem { method: string; src: string; verdict: Verdict; about: string; text: string }
-export interface HehunResult { male: Bazi; female: Bazi; items: HehunItem[]; summary: string }
+/** 婚期建议：近几年里两人都不忌的年份、宜用与该避的农历月。 */
+export interface HehunPlan { years: number[]; avoid: string; months: string; avoidMonths: string }
+export interface HehunResult { male: Bazi; female: Bazi; items: HehunItem[]; summary: string; plan: HehunPlan }
 
 /** 四柱（年按立春分界；不知时辰则时柱空）。 */
 export function baziOf(p: HehunPerson): Bazi {
@@ -94,9 +96,9 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const pf = t.peihun.pei_hun_nian.female[F.year]?.pei ?? [];
   const a = pm.includes(F.year);
   const b = pf.includes(M.year);
-  add('配婚年表', BOOK, a || b ? '吉' : '参考',
+  add('配婚年表', BOOK, a || b ? '吉' : '中',
     '书末附有两张表：男方每一个出生年份最宜娶哪几个年份的女子，女方每一个出生年份最宜嫁哪几个年份的男子。表里只列「宜配」的年份，没有列出的并不等于不合。',
-    `男方 ${M.year} 年生，表上宜配的女方年份是：${pm.join('、') || '无'}。女方 ${F.year} 年生，表上宜配的男方年份是：${pf.join('、') || '无'}。${a && b ? '两张表都把你们列为宜配。' : a ? '男方的表把女方的年份列为宜配。' : b ? '女方的表把男方的年份列为宜配。' : '你们的年份不在两张表的宜配名单里，这一项只作参考，不算不合。'}`);
+    `男方 ${M.year} 年生，表上宜配的女方年份是：${pm.join('、') || '无'}。女方 ${F.year} 年生，表上宜配的男方年份是：${pf.join('、') || '无'}。${a && b ? '两张表都把你们列为宜配。' : a ? '男方的表把女方的年份列为宜配。' : b ? '女方的表把男方的年份列为宜配。' : '你们的年份不在两张表的宜配名单里，这一项算平常，不算不合。'}`);
 
   // 5. 婚凶年
   const mx1 = t.peihun.hun_xiong_nian.male[mz];
@@ -164,5 +166,17 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const good = graded.filter((i) => i.verdict === '吉').map((i) => i.method);
   const badOnes = graded.filter((i) => i.verdict === '凶').map((i) => i.method);
   const summary = `在 ${graded.length} 项有吉凶结论的方法里，${good.length} 项相合（${good.join('、') || '无'}），${badOnes.length} 项不合（${badOnes.join('、') || '无'}），其余为平常。各法来历和口径不同，结论只能并列参看，不能简单相加；书中作者也说，合婚以两人八字用神互补为本，其余只是参照。`;
-  return { male: M, female: F, items, summary };
+  const avoidZ = new Set([mx1, mx2, fx1]);
+  const years: number[] = [];
+  for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) if (!avoidZ.has(ZHI[(((y - 4) % 12) + 12) % 12])) years.push(y);
+  const plan: HehunPlan = {
+    years,
+    avoid: `${[...avoidZ].map((z) => `${ANIMAL[z]}年`).join('、')}`,
+    months: `${months(grp['大利'] ?? [])}最好，${months(grp['媒人'] ?? [])}也可以`,
+    avoidMonths: months([...(grp['翁姑'] ?? []), ...(grp['父母'] ?? []), ...(grp['夫主'] ?? []), ...(grp['女身'] ?? [])].sort((x, y) => x - y)),
+  };
+  // 先说吉，再说平，再说凶；婚期类（参考）单列在后
+  const rank: Record<Verdict, number> = { 吉: 0, 中: 1, 凶: 2, 参考: 3 };
+  items.sort((x, y) => rank[x.verdict] - rank[y.verdict]);
+  return { male: M, female: F, items, summary, plan };
 }

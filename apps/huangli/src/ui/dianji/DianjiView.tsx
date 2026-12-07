@@ -21,9 +21,12 @@ const Tools = lazy(() => import('./Tools'));
 export const TOOLS = [
   { id: 'liuren', label: '六壬起课', text: '日期时刻 → 四课、三传、天将、课体', books: ['《大六壬指南》', '《六壬大全》'] },
   { id: 'qimen', label: '奇门起局', text: '日期时刻 → 局数、值符值使、九宫盘、格局', books: ['《奇门遁甲统宗》', '《御定奇门宝鉴》'] },
-  { id: 'hehun', label: '八字合婚', text: '双方生辰 → 纳音、属相、吕才九宫等各法结论', books: ['《八字合婚》', '《剋择讲义》'] },
+  { id: 'hehun', label: '八字合婚', text: '双方生辰 → 纳音、属相、吕才九宫等各法结论，可分享、存 PDF', books: ['《八字合婚》', '《剋择讲义》'] },
+  { id: 'jiemeng', label: '解梦', text: '写下梦的内容 → 找出梦里的象征并逐个解释', books: ['《解梦大全》'] },
+  { id: 'riqi', label: '古籍看这一天', text: '选一个日期 → 董公、诹吉便览、宿曜经、禽星、千金方各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
+  { id: 'nianjing', label: '古籍看这一年', text: '选一个年份 → 太岁地母经年景诗、五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
 ] as const;
-const TOOL_OF_BOOK: Record<string, string> = { B044: 'liuren', B045: 'liuren', B046: 'qimen', B047: 'qimen', B080: 'hehun', B050: 'hehun' };
+const TOOL_OF_BOOK: Record<string, string> = { B044: 'liuren', B045: 'liuren', B046: 'qimen', B047: 'qimen', B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
 interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null }
@@ -278,7 +281,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
           {t.label}
           <small>{t.text}</small>
         </h1>
-        <Provenance books={t.books.join('')} />
+        <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
       </header>
       <Gate feature="tools" ctx={ctx} title={t.label}>
         <Suspense fallback={<p className="alm-state">正在载入工具…</p>}>
