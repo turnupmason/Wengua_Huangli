@@ -36,3 +36,6 @@
 - 逐本等级见 [../sources/AUDIT.md](../sources/AUDIT.md) 第四节。
 - 七政：[tianwen/B033-七政推步.md](tianwen/B033-七政推步.md)
 - 补读入库：[zeri/B013-鳌头通书.md](zeri/B013-鳌头通书.md)、[zeri/B008-星历考原.md](zeri/B008-星历考原.md)、[zeri/B015-董公选择日要览.md](zeri/B015-董公选择日要览.md)、[zeri/B069-天元乌兔经.md](zeri/B069-天元乌兔经.md)、[liuren/B016-神枢经.md](liuren/B016-神枢经.md)、[qinxing/B043-禽星易见.md](qinxing/B043-禽星易见.md)、[tianwen/B056-宿曜经.md](tianwen/B056-宿曜经.md)、[yunqi/B051-素问运气.md](yunqi/B051-素问运气.md)、[yunqi/B052-千金方时日.md](yunqi/B052-千金方时日.md)
+
+## 2026-12-07 第七批（相主扶山第二层底本，分支 claude/books-b087-b091）
+- 八字：[bazi/B088-子平真诠.md](bazi/B088-子平真诠.md)（47 篇全录；月令取格 12 步、成败救应、分局取运 49 条；表 [B088-geju.json](../sources/data/B088-geju.json)）
