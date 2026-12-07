@@ -12,20 +12,28 @@
 
 .dj-search { display: flex; gap: 8px; margin-top: 10px; }
 .dj-search input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
-.dj-search button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 15px var(--sn); cursor: pointer; }
+.dj-search button { min-height: 46px; padding: 0 20px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: 600 15px var(--sn); cursor: pointer; }
+.dj-search button:hover { border-color: var(--mo-3); }
 
-.dj-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-.dj-tools a { display: grid; gap: 4px; min-height: 72px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); text-decoration: none; }
-.dj-tools b { font: 600 18px var(--hd); }
-.dj-tools small { font: 13px/1.6 var(--sn); color: var(--mo-2); }
+/* 工具卡：安静的中性卡片，悬停／聚焦才用朱红（朱红在本 App 表示「凶」与主按钮，不大面积用）。 */
+.dj-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dj-tools a { display: grid; align-content: start; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; transition: border-color 0.15s; }
+.dj-tools b::after { content: '›'; margin-left: 6px; font: 18px var(--sn); color: var(--mo-3); }
+.dj-tools a:hover, .dj-tools a:focus-visible { border-color: var(--zhu); }
+.dj-tools a:hover b, .dj-tools a:hover b::after { color: var(--zhu); }
+.dj-tools b { font: 600 17px var(--hd); letter-spacing: 0.04em; }
+.dj-tools small { font: 13px/1.6 var(--sn); color: var(--mo-3); text-wrap: pretty; }
+.dj-aside { margin: 10px 0 0; font: 13px/1.7 var(--sn); color: var(--mo-3); }
+.dj-aside a { margin-left: 6px; color: var(--mo-2); }
 
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 20px var(--hd); letter-spacing: 0.05em; }
 .dj-field h2 small { font: 13px var(--sn); letter-spacing: 0; color: var(--mo-3); }
 .dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.dj-books a { display: grid; gap: 4px; height: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
+.dj-books li { display: grid; }
+.dj-books a { display: grid; align-content: start; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 17px var(--hd); }
-.dj-books span { font: 13px/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
+.dj-books span { font: 13px/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 3.2em; text-wrap: pretty; } /* 简介限两行，卡片一样高；全文在书页 */
 
 .dj-summary p { margin: 0; font: 14.5px/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .dj-summary details { margin-top: 10px; font: 14px/1.8 var(--sn); }
@@ -154,7 +162,7 @@
 .dj-print-head { display: none; }
 .dj-tool textarea { min-height: 96px; padding: 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px/1.6 var(--sn); width: 100%; }
 @media print {
-  .dj-crumb, .dj-head, .dj-tools, .dj-related { display: none !important; }
+  .dj-crumb, .dj-head, .dj-tools, .dj-toolbox, .dj-related { display: none !important; }
   .dj-print-head { display: block; text-align: center; margin-bottom: 6mm; color: #000; }
   .dj-print-head h1 { margin: 0 0 2mm; font: 600 20pt 'Noto Serif SC', serif; letter-spacing: 0.3em; }
   .dj-tool .pro-card { break-inside: avoid; border: 1px solid #bbb; background: #fff; color: #000; }
@@ -170,7 +178,7 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-tools a small { line-height: 1.5; }
 @media (max-width: 560px) {
   .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .dj-tools a { min-height: 0; padding: 12px; }
+  .dj-tools a { padding: 12px; }
   .dj-tools b { font-size: 16px; }
   .dj-tools small { font-size: 12.5px; }
 }
