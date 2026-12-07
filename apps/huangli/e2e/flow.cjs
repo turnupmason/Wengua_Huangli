@@ -3,7 +3,7 @@
  *   HUANGLI_DEV_ENTITLEMENT=member HUANGLI_DEV_DELAY_MS=800 npx vite --host 127.0.0.1 --port 5180
  * 再跑：node e2e/flow.cjs [http://127.0.0.1:5180] [截图目录]
  * 走「独立启动 → 今日黄历 → 搬家入宅 → 本月候选 → 点候选看依据 → 跨月／跨年后选中日一致」，并截手机与桌面图。
- * 断言写死 2026-12 的数据（今天=2026-12-06 时的实测）；系统日期不同时，用 #/pick?e=banjia&m=2026-12 起步。
+ * 断言写死 2026-12 的数据（规则集 1.18.0、2026-12-07 实测；候选按好坏排序）。改判定、升规则集后要按新数据更新这里。
  */
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:5180';
@@ -37,17 +37,17 @@ async function selectedState(page) {
     await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
     await page.waitForSelector('.alm-list li');
     const bar = await page.textContent('.alm-bar');
-    assert(/宜搬家入宅：3\s*天/.test(bar), `${name}: 底部候选条显示 3 天 (${bar.trim()})`);
+    assert(/宜搬家入宅：6\s*天/.test(bar), `${name}: 底部候选条显示 6 天 (${bar.trim()})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
-    assert(days.join(',') === '5,8,18', `${name}: 候选 5、8、18 日`);
+    assert(days.join(',') === '8,24,17,12,26,1', `${name}: 候选按好坏排 8、24、17、12、26、1 日 (${days.join(',')})`);
     let s = await selectedState(page);
-    assert(s.leafDay === '5' && s.list === '5' && s.hash.includes('d=2026-12-05'), `${name}: 自动选中第一个候选 5 日（月历、列表、详情、地址一致）`);
-    assert(s.verdict && s.verdict.includes('上吉'), `${name}: 详情先说「这一天对搬家入宅：上吉」`);
+    assert(s.leafDay === '8' && s.list === '8' && s.hash.includes('d=2026-12-08'), `${name}: 自动选中第一个候选 8 日（月历、列表、详情、地址一致）`);
+    assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
     await page.click('.alm-bar button');
     await page.click('.alm-list li:nth-child(3) button');
-    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '18');
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '17');
     s = await selectedState(page);
-    assert(s.list === '18' && s.cell.startsWith('2026-12-18'), `${name}: 点 18 日，月历与详情同步`);
+    assert(s.list === '17' && s.cell.startsWith('2026-12-17'), `${name}: 点第三个候选 17 日，月历与详情同步`);
     await page.click('.alm-more summary');
     await page.waitForSelector('.alm-rows dt');
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);
@@ -59,13 +59,13 @@ async function selectedState(page) {
     await page.waitForTimeout(300);
     s = await selectedState(page);
     const janFirst = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent)[0]);
-    assert(s.top && s.top.includes('2027年1月') && s.leafDay === janFirst && s.list === janFirst && s.hash.includes(`d=2027-01-${String(janFirst).padStart(2, '0')}`), `${name}: 跨年到 2027-01 后详情跟着到新月第一个候选 ${janFirst} 日（旧版会停在 12 月 18 日）`);
+    assert(s.top && s.top.includes('2027年1月') && s.leafDay === janFirst && s.list === janFirst && s.hash.includes(`d=2027-01-${String(janFirst).padStart(2, '0')}`), `${name}: 跨年到 2027-01 后详情跟着到新月第一个候选 ${janFirst} 日（旧版会停在 12 月 17 日）`);
     // 回到 12 月
     await page.click('button[aria-label="上个月"]');
     await page.waitForFunction(() => location.hash.includes('m=2026-12'));
-    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '5');
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '8');
     s = await selectedState(page);
-    assert(s.list === '5', `${name}: 切回 12 月选中 5 日`);
+    assert(s.list === '8', `${name}: 切回 12 月选中 8 日`);
     if (name === 'desktop') await page.screenshot({ path: `${shots}/${name}-pick.png`, fullPage: true });
     if (name === 'mobile') {
       await page.evaluate(() => window.scrollTo(0, 0));

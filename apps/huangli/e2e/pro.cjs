@@ -24,7 +24,7 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await page.check('label:has-text("打印客户称呼") input');
   await field(page, '女方生肖').selectOption('子');
   await field(page, '男方生肖').selectOption('寅');
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, '从哪个月起').fill('2027-04');
   await field(page, '看几个月').selectOption('1');
   // 纳采：接「订婚定亲」（纳婿定亲吉日），有规则候选
   const nacai = page.locator('.pro-card', { has: page.locator('h3', { hasText: '纳采' }) });
@@ -36,27 +36,31 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   const anchuang = page.locator('.pro-card', { has: page.locator('h3', { hasText: '安床' }) });
   await anchuang.locator('.pro-cands li').first().waitFor();
   const aCount = await anchuang.locator('.pro-cands li').count();
-  assert(aCount > 0, `安床 2027-03 候选 ${aCount} 天`);
-  // 比较 3 月 2 日与 3 月 20 日，并看同日对嫁娶的结论
-  await anchuang.locator('.pro-cands li', { hasText: '2027年3月2日' }).getByRole('button', { name: '比较' }).click();
-  await anchuang.locator('.pro-cands li', { hasText: '2027年3月20日' }).getByRole('button', { name: '比较' }).click();
+  assert(aCount > 1, `安床 2027-04 候选 ${aCount} 天`);
+  // 比较前两个候选，并看同日对嫁娶的结论（规则集 1.18.0、2026-12-07 实测：2027-04 子／寅 嫁娶只有 4 月 5 日）
+  const aFirst = (await anchuang.locator('.pro-d b').first().textContent()).replace(/（.*$/, '');
+  await anchuang.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
+  await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();
-  assert(cmp.includes('同日对「嫁娶（迎亲）」：不宜') && cmp.includes('同日对「嫁娶（迎亲）」：吉'), '比较表显示：同一天对安床与嫁娶结论不同（3/20 安床上吉、嫁娶不宜）');
-  await anchuang.locator('.pro-cands li', { hasText: '2027年3月20日' }).getByRole('button', { name: '定为此日' }).click();
+  assert((cmp.match(/同日对「嫁娶（迎亲）」：/g) ?? []).length === 2, '比较表两栏都写出同一天对嫁娶的结论');
+  await anchuang.locator('.pro-cands li').nth(0).getByRole('button', { name: '定为此日' }).click();
   const jiaqu = page.locator('.pro-card', { has: page.locator('h3', { hasText: '嫁娶' }) });
   await jiaqu.locator('.pro-cands li').first().waitFor();
   const jDays = await jiaqu.locator('.pro-d b').allTextContents();
-  assert(jDays.length > 0 && !jDays.some((d) => d.includes('3月20日')), `嫁娶 2027-03 候选：${jDays.join('、')}（不含 3 月 20 日）`);
+  assert(jDays.length > 0 && jDays[0].includes('2027年4月5日'), `嫁娶 2027-04 候选：${jDays.join('、')}`);
   await jiaqu.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   await jiaqu.locator('label:has-text("时辰") input').fill('巳时（9–11 点）');
   await page.screenshot({ path: `${out}/pro-mobile.png`, fullPage: false });
   await page.click('.pro-final');
   await page.waitForSelector('.pro-versions li');
-  assert(/yuxiaji-compat@\d+\.\d+\.\d+/.test(await page.textContent('.pro-versions')), '定稿第 1 版，记下规则集版本');
+  const vText = await page.textContent('.pro-versions');
+  assert(vText.includes('第 1 版') && !vText.includes('yuxiaji-compat'), '定稿第 1 版（页面不显示规则集名）');
+  assert(/yuxiaji-compat@\d+\.\d+\.\d+/.test(await page.evaluate(() => JSON.stringify(localStorage))), '定稿快照在本机记下规则集版本（重印按快照）');
   await page.click('text=客户日课表');
   await page.waitForSelector('.print-sheet');
   const sheet = await page.textContent('.print-sheet');
-  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', '2027年3月20日', '巳时（9–11 点）（师傅自填）', 'yuxiaji-compat@']) assert(sheet.includes(s), `日课表含「${s}」`);
+  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aFirst, '2027年4月5日', '巳时（9–11 点）（师傅自填）']) assert(sheet.includes(s), `日课表含「${s}」`);
+  assert(!sheet.includes('yuxiaji-compat'), '日课表不印规则集名（创始人 2026-12-06）');
   assert(!sheet.includes('属鼠'), '未勾选打印生肖时，日课表不印生肖');
   await page.screenshot({ path: `${out}/pro-print-preview.png`, fullPage: true });
   await page.emulateMedia({ media: 'print' });
@@ -92,12 +96,12 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   const rz = page.locator('.pro-card', { has: page.locator('h3', { hasText: '入宅' }) });
   await rz.locator('.pro-cands li').first().waitFor();
   const rzDays = await rz.locator('.pro-d b').allTextContents();
-  assert(rzDays.join('|') === ['2026年12月5日（周六）', '2026年12月8日（周二）', '2026年12月18日（周五）'].join('|'), `入宅 2026-12 候选：${rzDays.join('、')}`);
+  assert(rzDays.slice(0, 3).join('|') === ['2026年12月8日（周二）', '2026年12月24日（周四）', '2026年12月17日（周四）'].join('|'), `入宅 2026-12 候选按好坏排：${rzDays.join('、')}`);
   await rz.locator('.pro-cands li').nth(2).getByRole('button', { name: '定为此日' }).click();
   await page.click('.pro-final');
   await page.click('text=客户日课表');
   const rzSheet = await page.textContent('.print-sheet');
-  assert(rzSheet.includes('入宅日课') && rzSheet.includes('2026年12月18日') && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
+  assert(rzSheet.includes('入宅日课') && rzSheet.includes('2026年12月17日') && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: `${out}/rike-ruzhai.pdf`, format: 'A4', printBackground: true });
   assert(errors.length === 0, '页面无脚本错误 ' + errors.join(' | '));

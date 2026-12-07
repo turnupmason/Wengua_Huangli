@@ -174,3 +174,38 @@ details.dj-fold[open] > summary::after { content: '收起'; }
   .dj-tools b { font-size: 16px; }
   .dj-tools small { font-size: 12.5px; }
 }
+
+/* 手机阅读（≤680）：篇目不再套小滚动框，点按区够大；正文字号、行距放大一点，标题收小。 */
+@media (max-width: 680px) {
+  .dj-files ul { max-height: none; overflow: visible; gap: 0; }
+  .dj-files li + li { border-top: 1px solid var(--rule); }
+  .dj-files a { display: block; min-height: 44px; padding: 11px 2px; }
+  .dj-md { font-size: 16.5px; line-height: 1.9; }
+  .dj-md h2 { font-size: 20px; } .dj-md h3 { font-size: 18px; }
+  .dj-md blockquote { font-size: 15px; }
+  .dj-table table { font-size: 14px; }
+  .dj-table td { max-width: 18em; }
+}
+@media (max-width: 680px) {
+  .dj-page.has-doc > .dj-reader { order: 1; }
+  .dj-page.has-doc > .dj-files { order: 2; }
+}
+
+/* 房子坐向配日子：白话结果表 */
+.dj-zx { width: 100%; margin: 12px 0 4px; border-collapse: collapse; font: 15px/1.6 var(--sn); }
+.dj-zx th, .dj-zx td { padding: 10px 8px; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.dj-zx th { width: 5.5em; font-weight: 600; color: var(--mo); white-space: nowrap; }
+.dj-zx td:nth-child(2) { width: 4.5em; white-space: nowrap; }
+.dj-zx em { font-style: normal; font-weight: 700; color: var(--mo-2); }
+.dj-zx tr.is-ji em { color: var(--ji); }
+.dj-zx tr.is-xiong em { color: var(--xiong); }
+.dj-zx td:last-child { color: var(--mo-2); }
+.dj-warn { color: var(--xiong); font-weight: 600; }
+.dj-zx-best { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.dj-zx-best li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ji); background: var(--leaf); }
+.dj-zx-best b { font: 600 16px var(--sn); color: var(--mo); }
+.dj-zx-best span { font: 14px var(--sn); color: var(--ji); word-break: keep-all; }
+details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
+.dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: 15px/1.75 var(--sn); color: var(--mo-2); }
+.dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }
+.dj-howto li + li { margin-top: 2px; }

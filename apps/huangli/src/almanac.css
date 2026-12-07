@@ -80,6 +80,21 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
   .alm-pagehead h2 { font-size: 27px; }
 }
 
+/* 手机：选定一件事后选事区收成一行（PickView pickerOpen）；页头收小。桌面不显示这一行。 */
+.alm-picked { display: none; }
+@media (max-width: 680px) {
+  .alm-pagehead h2 { font-size: 23px; letter-spacing: 0.08em; }
+  .alm-kicker { font-size: 12px; }
+  .alm-picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); font: 15px var(--sn); color: var(--mo-2); }
+  .alm-picked b { color: var(--zhu); font: 600 18px var(--hd); letter-spacing: 0.04em; }
+  .alm-picked button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
+  .alm-pick.is-folded .alm-label, .alm-pick.is-folded .alm-groups, .alm-pick.is-folded .alm-events, .alm-pick.is-folded .alm-event-plain { display: none; }
+  .alm-label { font-size: 13px; line-height: 1.6; }
+  .alm-label b { font-size: 16px; }
+  .alm-groups { margin-bottom: 10px; }
+  .alm-events { gap: 6px; }
+}
+
 /* 月历 */
 .alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(23, 37, 42, 0.45); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
