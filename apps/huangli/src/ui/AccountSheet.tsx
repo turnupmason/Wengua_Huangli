@@ -41,7 +41,8 @@ const PERKS = [
   '典籍全文、检索与数据表',
 ];
 const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课的定稿与打印。';
-const SHARED = '问卦•黄历与问卦 · 梅花易数用同一个问卦账号。梅花易数会员可直接使用黄历的会员功能；黄历会员只含黄历。';
+// 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
+const SHARED = '用问卦账号登录，会员与记录随账号保存，换设备也在。';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -347,7 +348,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           ? '免费版'
           : plan === 'trial'
               ? `新账号体验${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`
-              : `${detail?.source === 'wengua' ? '梅花易数' : '黄历'}${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
+              : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
 
   return (
     <div className="acct-me">
@@ -370,8 +371,6 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </p>
         )}
         {member && plan === 'trial' && <p className="acct-muted">体验结束后，开通包年或包月即可继续使用。</p>}
-        {member && detail?.source === 'wengua' && plan !== 'trial' && <p className="acct-muted">梅花易数会员可直接使用黄历的全部会员功能，订阅请在梅花易数里管理。</p>}
-        {member && detail?.source === 'huangli' && <p className="acct-muted">黄历会员只含黄历；梅花易数的断语全文需另开梅花易数会员。</p>}
       </div>
 
       {(state === 'free' || (member && plan === 'trial')) && (
@@ -391,7 +390,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
               );
             })}
           </div>
-          {!store.available && <p className="acct-note">网页付款尚未接入。已是问卦 · 梅花易数会员的，用同一个账号登录即可直接使用；也可以在 iPhone 上的问卦 App 里开通。</p>}
+          {!store.available && <p className="acct-note">网页付款尚未接入，请稍后再来。</p>}
           {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `前 3 天内随时取消不扣款，之后按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
           <p className="acct-muted">{FREE_NOTE}</p>
         </>
@@ -414,7 +413,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       </p>
       {confirmDelete && (
         <div className="acct-confirm" role="alertdialog" aria-label="删除账号">
-          <p>删除后，这个问卦账号在问卦•黄历与问卦 · 梅花易数里的记录、购买与会员一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。</p>
+          <p>删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。</p>
           <p className="acct-row">
             <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>

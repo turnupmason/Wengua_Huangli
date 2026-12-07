@@ -161,18 +161,17 @@ describe('已登录：四种会员状态', () => {
   });
   it('黄历会员：显示到期日与「只含黄历」，不再推销', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'huangli', plan: 'yearly', until: '2027-12-01T12:00:00Z' }));
-    expect(screen.getByText(/黄历年度会员 · 至 2027年12月1日/)).toBeTruthy();
-    expect(screen.getByText(/黄历会员只含黄历/)).toBeTruthy();
+    expect(screen.getByText(/年度会员 · 至 2027年12月1日/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /月度会员/ })).toBeNull();
   });
-  it('梅花易数会员：说明可直接用黄历', () => {
+  it('梅花易数会员：照样是会员，但页面上不提梅花易数', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'wengua', plan: 'monthly', until: '2027-03-01T12:00:00Z' }));
-    expect(screen.getByText(/梅花易数月度会员 · 至 2027年3月1日/)).toBeTruthy();
-    expect(screen.getByText(/梅花易数会员可直接使用黄历/)).toBeTruthy();
+    expect(screen.getByText(/月度会员 · 至 2027年3月1日/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('梅花');
   });
   it('永久会员不写日期', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'wengua', plan: 'permanent', until: null }));
-    expect(screen.getByText('梅花易数永久会员')).toBeTruthy();
+    expect(screen.getByText('永久会员')).toBeTruthy();
   });
   it('查询失败：给重试', () => {
     const e = ent('error');

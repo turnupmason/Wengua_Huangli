@@ -21,4 +21,4 @@ export const HUANGLI_PRODUCTS: HuangliProduct[] = [
 ];
 
 /** 锁上的一句价格说明。 */
-export const PRICE_LINE = `会员 ${HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 3 天免费，随时可取消。问卦 · 梅花易数的会员同样可用。`;
+export const PRICE_LINE = `会员 ${HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 3 天免费，随时可取消。`;
