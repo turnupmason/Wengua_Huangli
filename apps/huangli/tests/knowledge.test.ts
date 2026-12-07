@@ -17,7 +17,7 @@ const files: KnowledgeFiles = {
         else out.push({ path: r, size: (await stat(path.join(root, r))).size });
       }
     };
-    for (const d of ['knowledge', 'sources/data', 'sources/books']) await walk(d);
+    for (const d of ['knowledge', 'dianji', 'sources/data']) await walk(d);
     out.push({ path: 'sources/BOOKS.md', size: 1 });
     return out;
   },
@@ -40,17 +40,27 @@ describe('/api/knowledge', () => {
     expect(liuren.books.map((b) => b.id)).toEqual(expect.arrayContaining(['B044', 'B045']));
     const b046 = idx.fields.find((f) => f.id === 'qimen')!.books.find((b) => b.id === 'B046')!;
     expect(b046.title).toBe('《奇门遁甲统宗》');
-    expect(b046.docs.map((d) => d.path)).toEqual(['knowledge/qimen/B046-奇门遁甲统宗.md']);
+    expect(b046.docs.map((d) => d.path)).toContain('knowledge/qimen/B046-奇门遁甲统宗.md');
+    expect(b046.docs.every((d) => d.path.endsWith('.md'))).toBe(true);
     expect(idx.fields.find((f) => f.id === 'yunqi')!.books.map((b) => b.id)).toContain('B051');
     expect(idx.docCount).toBeGreaterThan(90);
   });
 
-  // 创始人 2026-12-06：App 上不显示审定标记、AI／整理说法、台账编号、PDF 页码、文件路径、规则集版本、「底本待核」
-  const FORBIDDEN = /AI|Claude|审定|录入|sha256|Desktop|docs\/|\.json|\.md|\.py|B\d{3}|p\d{3}|@\d+\.\d+\.\d+|底本待核|台账|创始人/;
+  // 创始人 2026-12-06：给读者看的只能是书本身的内容。整理过程、覆盖范围、页码核对、和本 App 的对照、文件名、分篇代号、
+  // 审定标记、规则集版本都不能显示。逐本逐篇扫描全部渲染文本。
+  const FORBIDDEN = new RegExp(
+    [
+      'AI', 'Claude', '审定', '录入', '整理', '覆盖', '逐页', '逐条', '逐段', '逐格', '分篇', '盘点', '候选', '入口', '现行', '本表为准',
+      '卷界', '版心', '页码', '书页', '核对', '校勘', '校对', '存疑', '待核', '待补', '台账', '创始人', '交付', '脚本', '底本', '录文',
+      'sha256', 'Desktop', 'docs/', 'lunar', 'javascript', 'JSON', 'App', '\.json', '\.md\b', '\bB\d{3}\b', '\bp\d{3}\b',
+      '\bpart\d', '\bv\d+[a-z]?-', '@\d+\.\d+\.\d+', '[A-Za-z]{4,}',
+    ].join('|'),
+  );
   it('书目与每篇全文都不含内部语句', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
-    const shown = JSON.stringify(idx.fields.map((f) => f.books.map((b) => [b.title, b.summary, b.toc, b.docs.map((d) => d.title)])));
-    expect(shown.match(FORBIDDEN)?.[0] ?? null).toBeNull();
+    const shown = JSON.stringify(idx.fields.map((f) => f.books.map((b) => [b.title, b.author, b.era, b.about, b.method, b.toc, b.docs.map((d) => d.title)])));
+    const sm = shown.match(FORBIDDEN);
+    expect(sm ? shown.slice(Math.max(0, sm.index! - 40), sm.index! + 20) : null).toBeNull();
     const bad: string[] = [];
     for (const f of idx.fields)
       for (const b of f.books)

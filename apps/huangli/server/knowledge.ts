@@ -11,7 +11,8 @@ import type { Answer } from './almanac';
 import { isMember } from './almanac';
 import { verifiedUser } from './auth';
 import { FIELDS, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiHit, type DianjiIndex } from '../src/domain/dianji';
-import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle } from '../src/domain/dianjiClean';
+import { HIDDEN_DOC, cleanDoc, cleanTitle } from '../src/domain/dianjiClean';
+import { BOOKS } from '../src/domain/dianjiBooks';
 
 /** 读文件的方式由运行环境给（开发服务器读磁盘；Worker 读静态资源）。路径相对 docs/，用「/」。 */
 export interface KnowledgeFiles {
@@ -26,58 +27,43 @@ const cleaned = new Map<string, Promise<string>>();
 
 /** 去掉 Markdown 记号，留可读文字。 */
 const plain = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
-const h1Of = (text: string) => plain(text.split('\n').find((l) => /^#\s/.test(l))?.replace(/^#\s*/, '') ?? '');
 
 export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
   const all = await files.list();
-  const ledger = new Map<string, string>();
-  const ledgerText = all.some((f) => f.path === 'sources/BOOKS.md') ? await files.read('sources/BOOKS.md') : '';
-  for (const m of ledgerText.matchAll(/^\| (B\d{3}) \|[^|]*\|[^|]*\| ([^|]+) \|/gm)) ledger.set(m[1], m[2].trim().split(/[／（]/)[0]);
-  const books = new Map<string, DianjiBook & { raw: string[] }>();
+  const titles: Record<string, string> = Object.fromEntries(Object.entries(BOOKS).map(([id, b]) => [id, b.title]));
+  const raw = new Map<string, string[]>();
   for (const f of all) {
     const parts = f.path.split('/');
-    const id = parts[2]?.match(BOOK_RE)?.[0];
-    if (parts[0] !== 'knowledge' || !id || !f.path.endsWith('.md') || HIDDEN_DOC.test(f.path)) continue;
-    let b = books.get(id);
-    if (!b) books.set(id, (b = { id, title: '', field: parts[1], summary: '', toc: [], docs: [], raw: [] }));
-    b.raw.push(f.path);
+    // 给读者写的书页（docs/dianji/Bxxx.md）与要义（docs/knowledge/领域/Bxxx…）
+    const id = parts[0] === 'dianji' ? parts[1]?.match(BOOK_RE)?.[0] : parts[0] === 'knowledge' ? parts[2]?.match(BOOK_RE)?.[0] : undefined;
+    if (!id || !BOOKS[id] || !f.path.endsWith('.md') || HIDDEN_DOC.test(f.path)) continue;
+    raw.set(id, [...(raw.get(id) ?? []), f.path]);
   }
-  // 书名：主稿一级标题里的《》，否则用台账书名
-  const titles: Record<string, string> = {};
-  const mainOf = new Map<string, string>();
-  const name = (p: string) => p.split('/')[2].replace(/^B\d{3}-?/, '').replace(/\.md$/, '');
-  for (const b of books.values()) {
-    b.raw.sort((x, y) => x.localeCompare(y, 'zh'));
-    const top = b.raw.filter((p) => p.split('/').length === 3);
-    const lt = ledger.get(b.id) ?? '';
+  const books: DianjiBook[] = [];
+  for (const [id, info] of Object.entries(BOOKS)) {
+    const paths = (raw.get(id) ?? []).sort((x, y) => x.localeCompare(y, 'zh'));
+    if (!paths.length) continue;
+    const name = (p: string) => p.split('/').pop()!.replace(/^B\d{3}-?/, '').replace(/\.md$/, '');
+    const own = paths.find((p) => p.startsWith('dianji/'));
+    const top = paths.filter((p) => p.split('/').length === 3);
     const byLen = (x: string, y: string) => name(x).length - name(y).length;
-    const main = top.filter((p) => lt.includes(name(p))).sort(byLen)[0] ?? top.sort(byLen)[0] ?? b.raw[0];
-    mainOf.set(b.id, main);
-    b.title = h1Of(await files.read(main)).match(/《[^》]+》/)?.[0] ?? (lt ? (lt.startsWith('《') ? lt : `《${lt}》`) : `《${name(main).split('-')[0]}》`);
-    titles[b.id] = b.title;
+    const kmain = top.filter((p) => info.title.includes(name(p).split('-')[0])).sort(byLen)[0] ?? top.sort(byLen)[0];
+    const main = own ?? kmain ?? paths[0];
+    const order = [main, ...(own && kmain ? [kmain] : []), ...paths.filter((x) => x !== main && x !== kmain)];
+    // 清理后几乎没有正文的分篇不列
+    const kept: string[] = [];
+    for (const p of order) if (p === main || cleanDoc(await files.read(p), titles).replace(/\s+/g, '').length > 400) kept.push(p);
+    const lines = cleanDoc(await files.read(main), titles).split('\n');
+    books.push({
+      id,
+      ...info,
+      toc: lines.filter((l) => /^##\s/.test(l)).map((l) => plain(l.replace(/^#+\s*/, ''))).filter(Boolean).slice(0, 40),
+      docs: kept.map((p) => ({ path: p, title: p === own ? '白话讲解' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles) || '其他' })),
+    });
   }
-  for (const b of books.values()) {
-    const main = mainOf.get(b.id)!;
-    const text = await files.read(main);
-    const lines = cleanDoc(text, titles).split('\n');
-    b.toc = lines.filter((l) => /^##\s/.test(l)).map((l) => plain(l.replace(/^#+\s*/, ''))).filter(Boolean).slice(0, 40);
-    const sub = cleanText(h1Of(text).split('·').slice(1).join('·'), titles);
-    const para = cleanText(plain(lines.find((l, i) => i > 0 && l.trim() && !/^[#|>`]/.test(l) && !/^\s*([-*+]|\d+[.)])\s/.test(l)) ?? ''), titles);
-    b.summary = [sub, para].filter(Boolean).join('。').slice(0, 200) || (b.toc.length ? `内容：${b.toc.slice(0, 6).join('、')}` : '');
-    b.docs = [main, ...b.raw.filter((p) => p !== main)].map((p) => ({
-      path: p,
-      title: p === main ? '全书要义' : cleanTitle(p.split('/').slice(2).join('/').replace(/^B\d{3}(-| \/ |\/)?/, ''), titles) || '分篇',
-    }));
-  }
-  const fields = FIELDS.map((f) => ({
-    id: f.id,
-    books: [...books.values()]
-      .filter((b) => b.field === f.id)
-      .sort((x, y) => x.id.localeCompare(y.id))
-      .map(({ raw: _raw, ...b }) => b),
-  })).filter((f) => f.books.length);
+  const fields = FIELDS.map((f) => ({ id: f.id, books: books.filter((b) => b.field === f.id) })).filter((f) => f.books.length);
   const docs = new Set<string>();
-  for (const f of fields) for (const b of f.books) for (const d of b.docs) docs.add(d.path);
+  for (const b of books) for (const d of b.docs) docs.add(d.path);
   const data = new Set(all.filter((f) => /^sources\/data\/B\d{3}[^/]*\.(json|jsonl|tsv|txt)$/.test(f.path)).map((f) => f.path));
   return { index: { fields, docCount: docs.size }, docs, data, titles };
 }

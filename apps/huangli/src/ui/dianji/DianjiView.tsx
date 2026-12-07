@@ -120,7 +120,8 @@ function Home({ ctx }: { ctx: Ctx }) {
                 <li key={b.id}>
                   <a href={`#/dianji/book?b=${b.id}`}>
                     <b>{b.title}</b>
-                    <span>{b.summary.slice(0, 90)}{b.summary.length > 90 ? '…' : ''}</span>
+                    <small className="dj-by">{b.author} · {b.era}</small>
+                    <span>{b.about}</span>
                   </a>
                 </li>
               ))}
@@ -177,8 +178,13 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         <Provenance field={b.field} books={b.title} />
       </header>
       <section className="pro-card dj-summary">
-        <h3>摘要</h3>
-        <p>{b.summary}</p>
+        <h3>这本书</h3>
+        <dl className="dj-intro">
+          <dt>作者</dt><dd>{b.author}</dd>
+          <dt>年代</dt><dd>{b.era}</dd>
+          <dt>讲什么</dt><dd>{b.about}</dd>
+          <dt>核心方法</dt><dd>{b.method}</dd>
+        </dl>
         {b.toc.length > 0 && (
           <details>
             <summary>目录（{b.toc.length} 节）</summary>

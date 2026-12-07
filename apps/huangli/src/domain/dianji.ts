@@ -29,7 +29,7 @@ export const FIELDS: DianjiField[] = [
   { id: 'fengshui', label: '风水坐山', blurb: '地理、二十四山' },
   { id: 'qinxing', label: '禽星', blurb: '演禽、二十八宿值日' },
   { id: 'xiangshu', label: '相术', blurb: '相法' },
-  { id: 'minsu', label: '解梦', blurb: '梦的象征与释梦' },
+  { id: 'minsu', label: '民俗·解梦', blurb: '岁时、年景、梦与人生' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气·医时', blurb: '五运六气、时日宜忌', health: true },
   { id: 'riben', label: '日本历注', blurb: '日本传承的历注' },
@@ -40,7 +40,7 @@ export const HEALTH_LINE = '不作医疗建议';
 
 export interface DianjiDoc { path: string; title: string }
 /** id 只用于地址，不显示；书名、摘要、目录都已清理。 */
-export interface DianjiBook { id: string; title: string; field: string; summary: string; toc: string[]; docs: DianjiDoc[] }
+export interface DianjiBook { id: string; title: string; field: string; author: string; era: string; about: string; method: string; toc: string[]; docs: DianjiDoc[] }
 export interface DianjiIndex { fields: { id: string; books: DianjiBook[] }[]; docCount: number }
 export interface DianjiHit { path: string; title: string; book: string; line: number; heading: string; text: string }
 export interface DianjiSearch { q: string; total: number; hits: DianjiHit[] }

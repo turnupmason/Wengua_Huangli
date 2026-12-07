@@ -19,7 +19,7 @@ const docsFiles = {
         else out.push({ path: r, size: (await stat(path.join(docsRoot, r))).size });
       }
     };
-    for (const d of ['knowledge', 'sources/data', 'sources/books']) await walk(d);
+    for (const d of ['knowledge', 'dianji', 'sources/data']) await walk(d);
     out.push({ path: 'sources/BOOKS.md', size: (await stat(path.join(docsRoot, 'sources/BOOKS.md'))).size });
     return out;
   },

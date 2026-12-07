@@ -113,3 +113,33 @@
 .dj-tool .pro-form > label { min-width: 0; }
 .dj-tool select, .dj-tool input { width: 100%; min-width: 0; max-width: 100%; }
 .dj-tool .pro-check input { width: 20px; }
+.dj-by { font: 12.5px var(--sn); color: var(--jin); }
+.dj-intro { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 8px 12px; margin: 0; font: 15px/1.75 var(--sn); }
+.dj-intro dt { color: var(--mo-3); font-size: 14px; }
+.dj-intro dd { margin: 0; color: var(--mo); overflow-wrap: anywhere; }
+/* 测算按钮与白话解释 */
+.dj-run { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.dj-run button { min-height: 48px; padding: 0 34px; border: 0; border-radius: 999px; background: var(--zhu); color: #fff; font: 600 17px var(--sn); letter-spacing: 0.2em; cursor: pointer; }
+.dj-run button:disabled { opacity: 0.6; cursor: wait; }
+.dj-run span { font: 14px var(--sn); color: var(--jin); }
+.dj-explain h3 { margin-bottom: 10px; }
+.dj-lead { margin: 8px 0 0; font: 15px/1.85 var(--sn); color: var(--mo-2); }
+.dj-steps > li { margin-bottom: 8px; font: 15px/1.85 var(--sn); color: var(--mo-2); }
+.dj-steps b { color: var(--mo); }
+.dj-steps ul { margin: 4px 0 0; padding-left: 1.2em; }
+.dj-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.dj-cards li { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); }
+.dj-cards li.is-ji { border-color: var(--ji); }
+.dj-cards li.is-xiong { border-color: var(--xiong); }
+.dj-cards b { font: 600 16px var(--hd); color: var(--mo); }
+.dj-cards p { margin: 6px 0 0; font: 14.5px/1.8 var(--sn); color: var(--mo-2); }
+.dj-cards em, .dj-res em { font-style: normal; font-weight: 600; color: var(--zhu); }
+.dj-tally { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
+.dj-tally li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule-2); font: 14px var(--sn); color: var(--mo-2); }
+.dj-tally em, .dj-hehun-item h3 em { padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 13px/1.7 var(--sn); font-style: normal; }
+.v-吉 em { color: var(--ji); } .v-凶 em { color: var(--xiong); } .v-中 em { color: var(--jin); } .v-参考 em { color: var(--mo-3); }
+.dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }
+.dj-about, .dj-res { display: grid; gap: 2px; margin: 10px 0 0; font: 15px/1.85 var(--sn); color: var(--mo-2); }
+.dj-res { color: var(--mo); }
+.dj-about span, .dj-res span { font: 600 13px var(--sn); color: var(--jin); }
+.dj-src { display: block; margin-top: 8px; color: var(--mo-3); }

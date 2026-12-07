@@ -168,3 +168,29 @@ export function qimenGe(p: QimenPan, dayGz: string, hourGz: string): QimenGe[] {
   if (RING.every((q) => p.tian[q][0][0] === STAR[RING[mod(RING.indexOf(q) + 4, 8)]])) out.push({ name: '反吟', gong: null, note: '星加对宫，主反复', ji: false });
   return out;
 }
+
+// ---------- 白话解释（据《奇门遁甲统宗》卷二「八门所主」「九星所主」） ----------
+/** 八门：吉凶与所宜。 */
+export const DOOR_MEANING: Record<string, { ji: '吉' | '平' | '凶'; good: string }> = {
+  开: { ji: '吉', good: '远行、嫁娶、搬家、营建、求财、见贵人、考试都相宜（只是不宜治政）' },
+  休: { ji: '吉', good: '嫁娶、搬家、营建、求财都相宜，面见上级、到任、拜见贵人最好' },
+  生: { ji: '吉', good: '求财、嫁娶、搬家、见贵人、考试相宜；只有埋葬不宜' },
+  伤: { ji: '凶', good: '只宜收债、捕猎、追捕' },
+  杜: { ji: '平', good: '宜躲避、隐藏、捕盗；其他事不宜' },
+  景: { ji: '平', good: '宜上书献策、求见贵人、宴会' },
+  死: { ji: '凶', good: '只宜吊丧、埋葬、捕猎' },
+  惊: { ji: '凶', good: '只宜捕盗、处理官司是非' },
+};
+/** 九星：吉凶等级（书中：辅禽心大吉，冲任小吉，蓬芮大凶，英柱小凶）与所宜。 */
+export const STAR_MEANING: Record<string, { ji: string; good: string }> = {
+  辅: { ji: '大吉', good: '嫁娶、搬家、营建、经商、见贵人、考试都宜' },
+  禽: { ji: '大吉', good: '嫁娶、搬家、营建、经商、祭祀祈福都宜' },
+  心: { ji: '大吉', good: '嫁娶、搬家、营建、见贵人、考试宜' },
+  冲: { ji: '小吉', good: '宜武职上任、报怨；嫁娶营建不宜' },
+  任: { ji: '小吉', good: '嫁娶、见贵人宜；搬家营建不宜' },
+  英: { ji: '小凶', good: '见贵人、考试可用；营建防火' },
+  柱: { ji: '小凶', good: '诸事不宜，只宜修垒练兵' },
+  蓬: { ji: '大凶', good: '诸事不宜，只宜安边筑城' },
+  芮: { ji: '大凶', good: '诸事不宜，只宜尊师交友' },
+};
+export const GONG_DIR: Record<number, string> = { 1: '正北', 2: '西南', 3: '正东', 4: '东南', 5: '中央', 6: '西北', 7: '正西', 8: '东北', 9: '正南' };

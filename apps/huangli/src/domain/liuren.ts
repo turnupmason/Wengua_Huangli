@@ -108,7 +108,7 @@ export function liuren(inp: LiurenInput): LiurenPan {
         return n;
       };
       const ds = pool.map((x) => [x, depth(x)] as const);
-      steps.push(`涉害计数：${ds.map(([x, n]) => `${x}临${diOf(x)}受克${n}重`).join('，')}。`);
+      steps.push(`候选不止一个，就比「涉害」深浅：从各自所在的位置绕回本位，数路上被克几次——${ds.map(([x, n]) => `${x}（在${diOf(x)}上）被克 ${n} 次`).join('，')}；被克多的作初传，一样多再看所在位置。`);
       const max = Math.max(...ds.map((d) => d[1]));
       tied = ds.filter((d) => d[1] === max).map((d) => d[0]);
       if (tied.length === 1) return [tied[0], '涉害'];
@@ -123,13 +123,13 @@ export function liuren(inp: LiurenInput): LiurenPan {
   };
   const byZeiKe = () => {
     const cands = zei.length ? zei : keUp;
-    steps.push(zei.length ? `下贼上：${zei.join('、')}。` : `无下贼上；上克下：${keUp.join('、')}。`);
+    steps.push(zei.length ? `四课里下面克上面（叫「贼」，优先取）的有：${zei.join('、')}。` : `四课里没有下面克上面的；上面克下面（叫「克」）的有：${keUp.join('、')}。`);
     if (cands.length === 1) {
       first = cands[0];
       method = zei.length ? '重审' : '元首';
     } else {
       const bi = cands.filter((c) => isYang(c) === yang);
-      steps.push(`不止一处，${yang ? '阳' : '阴'}日取${yang ? '阳' : '阴'}神：${bi.join('、') || '俱不比'}。`);
+      steps.push(`这样的不止一个；今天是${yang ? '阳' : '阴'}日，取与日干同为${yang ? '阳' : '阴'}性的地支：${bi.join('、') || '一个也没有'}。`);
       if (bi.length === 1) {
         first = bi[0];
         method = '知一';
@@ -146,11 +146,11 @@ export function liuren(inp: LiurenInput): LiurenPan {
     if (k) {
       first = k;
       firstIsGan = true;
-      steps.push(`伏吟有克，取${k}发用。`);
+      steps.push(`天盘与地盘完全重合（叫「伏吟」），日干与它所寄之处有相克，取 ${k} 作初传，再依次取它所「刑」的地支作中传、末传。`);
     } else {
       first = yang ? ganUp : zhiUp;
       firstIsGan = yang;
-      steps.push(`伏吟无克，${yang ? '刚日取干上神' : '柔日取支上神'}${first}发用。`);
+      steps.push(`天盘与地盘完全重合（叫「伏吟」），又没有相克：${yang ? '阳日取日干所寄之处' : '阴日取日支'}的 ${first} 作初传，再依次取它所「刑」的地支作中传、末传。`);
     }
     mid = XING[first] === first ? (firstIsGan ? zhiUp : ganUp) : XING[first];
     last = XING[mid] === mid || XING[mid] === first ? CHONG(mid) : XING[mid];
@@ -165,13 +165,13 @@ export function liuren(inp: LiurenInput): LiurenPan {
     mid = zhiUp;
     last = ganUp;
     method = '返吟·无依（井栏）';
-    steps.push(`返吟无克：以日支驿马${first}发用，中传支上、末传干上。`);
+    steps.push(`天盘与地盘正好对冲（叫「返吟」），又没有相克：取日支的驿马 ${first} 作初传，日支上的天盘字作中传，日干上的天盘字作末传。`);
   } else if (bazhuan) {
     first = yang ? zhiAt(zi(ganUp) + 2) : zhiAt(zi(k4.up) - 2);
     mid = ganUp;
     last = ganUp;
     method = '八专';
-    steps.push(`八专无克（论克不论遥）：${yang ? `刚日从干上神${ganUp}顺数三位` : `柔日从支阴神${k4.up}逆数三位`}得${first}；中末归干上。`);
+    steps.push(`日干与日支寄在同一处（叫「八专」），四课只有两课，又没有相克：${yang ? `今天是阳日，从第一课的天盘字 ${ganUp} 往前数三位` : `今天是阴日，从第四课的天盘字 ${k4.up} 往回数三位`}，得 ${first} 作初传；中传、末传都用第一课的天盘字。`);
   } else {
     const far = uniq([k2.up, k3.up, k4.up]);
     const shenKeRi = far.filter((x) => ke(xing(x), xing(g)));
@@ -181,7 +181,7 @@ export function liuren(inp: LiurenInput): LiurenPan {
       const bi = pool.filter((c) => isYang(c) === yang);
       first = pool.length === 1 ? pool[0] : bi.length === 1 ? bi[0] : (bi[0] ?? pool[0]);
       method = shenKeRi.length ? '蒿矢' : '弹射';
-      steps.push(`四课无克，取遥克：${shenKeRi.length ? `神遥克日 ${shenKeRi.join('、')}` : `日遥克神 ${riKeShen.join('、')}`}，用${first}。`);
+      steps.push(`四课上下都没有相克，就看隔着的相克（叫「遥克」）：${shenKeRi.length ? `天盘字克日干的有 ${shenKeRi.join('、')}` : `日干克天盘字的有 ${riKeShen.join('、')}`}，取 ${first} 作初传，再顺着天盘推出中传、末传。`);
       mid = tian(first);
       last = tian(mid);
     } else if (distinct === 4) {
@@ -196,13 +196,13 @@ export function liuren(inp: LiurenInput): LiurenPan {
         last = zhiUp;
         method = '昴星·冬蛇掩目';
       }
-      steps.push(`无克无遥克，四课俱全：${yang ? '刚日取地盘酉上神' : '柔日取天盘酉下神'}${first}发用。`);
+      steps.push(`既没有相克，也没有遥克，四课俱全，用「昴星」法（酉是昴宿所在）：${yang ? '阳日取地盘酉上面的天盘字' : '阴日取天盘酉下面的地盘字'} ${first} 作初传，中传、末传取日干、日支上的天盘字。`);
     } else {
       first = yang ? tian(JIGONG[GAN_HE[g]]) : SANHE.map((s) => s.indexOf(z) >= 0 && s[(s.indexOf(z) + 1) % 3]).find(Boolean) as string;
       mid = ganUp;
       last = ganUp;
       method = '别责';
-      steps.push(`四课不备，无克无遥：${yang ? `刚日取合干${GAN_HE[g]}寄宫上神` : '柔日取支三合前一辰'}${first}；中末归干上。`);
+      steps.push(`四课只有三课不同，又没有相克、遥克，用「别责」法：${yang ? `阳日取与日干相合的${GAN_HE[g]}所寄之处的天盘字` : '阴日取日支三合局里的下一个地支'} ${first} 作初传；中传、末传都用第一课的天盘字。`);
     }
   }
 
@@ -309,3 +309,44 @@ function prevZhongqi(lunar: LunarLike, at: string): string {
   return best;
 }
 
+
+// ---------- 白话解释（据《大六壬指南》第二节「十二天将临十二支」与断法要诀） ----------
+/** 十二天将的本义。 */
+export const JIANG_MEANING: Record<string, string> = {
+  贵人: '尊贵、喜庆，主有贵人相助',
+  螣蛇: '惊疑、扰乱，主虚惊怪异',
+  朱雀: '文书、口舌，主消息与争论',
+  六合: '婚姻、和合，主佳会与交易',
+  勾陈: '争斗、官讼，主纠纷与拖延',
+  青龙: '财喜，主钱财与好事',
+  天空: '诈伪不实，主空虚欺瞒',
+  白虎: '道路、官灾、疾病、丧事，主凶险',
+  太常: '筵会、酒食，主喜宴与衣食',
+  玄武: '遗失、暗中盗贼，主丢失与暗昧',
+  太阴: '隐蔽，主暗中之事与阴私',
+  天后: '妇女、阴私，主女性与内事',
+};
+/** 天将临十二支的象名（子丑寅……亥），书中无名者为空。 */
+const XIANG: Record<string, string[]> = {
+  贵人: ['解纷', '升堂', '凭几', '登车', '怀怒', '受贡', '受贡', '列席', '移途', '入私室', '怀怒', '还绛宫'],
+  螣蛇: ['坠水', '盘龟', '生角', '当门', '象龙', '乘雾', '飞空', '入林', '悬剑', '露齿', '入冢', '掩目'],
+  朱雀: ['损羽', '掩面', '安巢', '安巢', '投网', '昼翔', '衔符', '临坟', '厉嘴', '夜噪', '投网', '入水'],
+  六合: ['反目', '妆严', '乘轩', '入室', '违礼', '不协', '升堂', '纳采', '结发', '私窜', '亡羞', '待命'],
+  勾陈: ['投机', '受越', '遭囚', '临门', '升堂', '捧印', '反目', '入驿', '趋户', '披刃', '下狱', '褰裳'],
+  青龙: ['入海', '盘泥', '乘云', '驱雷', '飞天', '烧身', '掩目', '在陆', '伤鳞', '摧角', '登魁', '游江'],
+  天后: ['守闺', '偷窥', '理发', '临门', '毁妆', '裸体', '伏枕', '沐浴', '修容', '倚户', '褰帷', '治事'],
+  太阴: ['垂帘', '入内', '跣足', '微行', '造庭', '伏枕', '脱巾', '观书', '执政', '闭户', '被察', '裸形'],
+  玄武: ['散发', '升堂', '入林', '窥户', '失路', '反顾', '劫路', '不成', '折足', '拔剑', '遭囚', '伏藏'],
+  太常: ['遭枷', '受爵', '侧目', '遗冠', '佩印', '铸印', '乘轩', '捧觞', '衔杯', '券书', '逆命', '征召'],
+  白虎: ['溺水', '在野', '登山', '临门', '啮人', '', '焚身', '在野', '衔牒', '临门', '落井', ''],
+  天空: Array(12).fill(''),
+};
+/** 天将乘某支时书中的象名。 */
+export const xiangOf = (jiang: string, z: string) => XIANG[jiang]?.[zi(z)] ?? '';
+export const LIUQIN_MEANING: Record<string, string> = {
+  父母: '生我者，代表长辈、文书、房屋',
+  子孙: '我生者，代表晚辈、福气，也能化解官鬼',
+  官鬼: '克我者，代表官事、压力、疾病，也代表丈夫或功名',
+  妻财: '我克者，代表钱财，也代表妻子',
+  兄弟: '与我同类，代表同辈、朋友，也代表竞争与破财',
+};
