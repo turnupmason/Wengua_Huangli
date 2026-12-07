@@ -1,6 +1,42 @@
 # 交接（HANDOFF）
 
-最后更新：2026-12-06 · 会话代号 `huangli-books`（Claude，创始人本地 Windows 会话，在 `claude/huangli-bootstrap` 上逐本盘点古籍；上一轮 `huangli-bootstrap` 云端会话已结束）
+最后更新：2026-12-07 晚 · 搭建会话（分支 `claude/dreamy-poincare-8dc8e5`）。第 0 节是最新状态；第 1 节起是 2026-12-06 的旧记录，以第 0 节和 `git log` 为准。
+
+## 0. 最新状态（2026-12-07 晚；后来的会话先读这里）
+
+### 0.1 线上与分支
+- 主线 `claude/huangli-bootstrap` @ `5560851`，与 `claude/dreamy-poincare-8dc8e5` 相同。**推主线 = 上线**：Cloudflare 自动构建（`npm run build:site`）并部署 Worker `wengua-huangli`，网页版在 https://wengualabs.com/huangli/app/ ，Workers Paid。
+- 线上已核对（2026-12-07 约 17 点）：黄历接口是 1.18.0；`/huangli/api/knowledge/index` 连续 30 次全部 200；360 宽下今日、选日子、典籍、推算都没有横向滚动。会员内容未登录回 401；`/kb/*` 回 404，资料不能直接下载。
+- 本机 `D:Wengua_Huangli` 的检出还停在旧的 `0d5558c`，用前先 fetch。
+- 官网介绍页在 Wengua_Meihua，由另一个会话维护，46 部的版本在其分支 `site/huangli-46`。本仓库不推那个仓库。
+
+### 0.2 这几天做完的（详见 CHANGELOG 2026-12-07 各条）
+- 规则集 1.14.0–1.18.0：六票合看、相主扶山（「我家」）、第七批书修订、年克阴府放宽、十二时辰四家合看（D-0010–D-0014，ZHENGLI 第十二至十五节）。
+- 「推算」频道：八字合婚、解梦、古书论日、房子坐向配日子、古书论年。删掉了六壬起课、奇门起局、八字排盘、大字。
+- 典籍 46 部；32 个表格页都有新手说明；页面去掉内部计算用语。
+- 主线合入了账号登录与会员开通（另一分支做的）。
+- 典籍、推算线上可用：构建时由 `scripts/build-kb.ts` 生成 `dist/kb/`，Worker 的 `/api/knowledge/*` 只读现成结果。
+- 手机窄屏修了横向溢出（320–680 宽）。
+
+### 0.3 交给另一个账户的（2026-12-07 晚起）
+- 提示词：[HANDOFF-qiming-books.md](HANDOFF-qiming-books.md)。内容是起名的书（第八批，B092 起）与「起名」推算工具、手机界面重做、iOS（Capacitor）与网页上架。
+- 本账户回来时：`git fetch origin && git branch -r`，看 `claude/qiming`、`claude/mobile-ui`、`claude/ios-shell` 等分支和主线的新提交；再看本节有没有被另一个账户补写「另一个账户做了什么」。
+
+### 0.4 没做完、留给后续
+- 官网截图 `site/huangli/img/dianji.webp` 还是旧版，上面有六壬起课，要重拍。重拍后交给官网会话。
+- 选日子页底部写「宜忌是把……五部古书合起来看的」，与上面的「七部古书」读起来不一致，要统一说法。
+- 时辰：真太阳到向用的是近似办法；二遁八门没列。
+- 会员登录后的典籍全文、检索、解梦、坐向配日子，只在本机模拟验证过，线上没用会员账号实测。
+- RevenueCat 的 3 天试用还没设（RELEASE R9）；iOS 壳未建（R6–R8，需要 Mac）。
+- `e2e/flow.cjs`、`e2e/pro.cjs` 在 1.15.0 以后没重跑。
+- CLAUDE.md 第二节写的测试数（71 passed）早已过时，现在是 608 passed、1 skipped。
+
+### 0.5 等创始人决定的事
+- 起名用不用完整八字取喜用神：与「八字以后单独做软件」的决定是否冲突。等第八批书的结论出来再定。
+- 其他：暂无。
+
+### 0.6 另一个账户做了什么（由另一个账户补写：分支、提交号、状态）
+- （待补）
 
 ## 1. 仓库与分支
 

@@ -22,8 +22,8 @@
 ```bash
 cd apps/huangli
 npm install                                   # Node ≥ 20.11（本环境 Node 22.23 / npm 10.9）
-npm test                                      # vitest：71 passed, 1 skipped（基线生成器默认跳过）
-npm run build                                 # tsc --noEmit + vite build → dist/
+npm test                                      # vitest：608 passed, 1 skipped（基线生成器默认跳过；2026-12-07）
+npm run build                                 # tsc --noEmit + vite build + scripts/build-kb.ts → dist/（含典籍资料 dist/kb/）
 HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180   # 开发服务器，含 /api
 # 浏览器打开 http://127.0.0.1:5180/#/today → 点「搬家入宅」→ 底部「看候选」→ 点候选 → 下个月
 node e2e/flow.cjs http://127.0.0.1:5180 <截图目录>   # 端到端：今日→搬家→候选→详情→跨月跨年（需 Playwright，本环境预装）
