@@ -98,6 +98,25 @@ html.is-big .app-main { zoom: 1.18; }
 .today-basis { padding: 4px 16px; border-radius: 14px; border: 1px solid var(--rule); font: 14px/1.8 var(--sn); color: var(--mo-2); }
 .today-basis summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--jin); }
 .today-basis ul { margin: 0 0 12px; padding-left: 18px; }
+.today-ziliao { padding: 4px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: 14px/1.7 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
+.today-ziliao summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--jin); }
+.zl-lead { margin: 0 0 12px; font-size: 13px; color: var(--mo-3); }
+.zl-sec { padding: 12px 0; border-top: 1px solid var(--rule); }
+.zl-sec h4 { margin: 0 0 6px; font: 600 16px var(--hd); color: var(--mo); letter-spacing: 0.04em; }
+.zl-sec dl { margin: 0; display: grid; gap: 4px; }
+.zl-sec dl div { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr); gap: 8px; }
+.zl-sec dt { color: var(--mo-3); }
+.zl-sec dd { margin: 0; color: var(--mo); }
+.zl-note { margin: 6px 0 0; font-size: 13px; }
+.zl-src { margin: 6px 0 0; font-size: 12px; color: var(--mo-3); }
+.zl-hours { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.zl-hours li { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rule); background: var(--leaf); }
+.zl-hours li p { margin: 0; }
+.zl-hours b { color: var(--mo); }
+.zl-hours em { font-style: normal; color: var(--xiong); }
+.zl-hours li.is-huang em { color: var(--ji); font-weight: 600; }
+.zl-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px !important; }
+.zl-tags span { padding: 0 6px; border-radius: 6px; background: var(--rule); font-size: 12px; color: var(--mo); }
 
 /* 出日课 */
 .pro-page { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }

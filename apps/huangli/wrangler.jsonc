@@ -11,6 +11,8 @@
     "SUPABASE_ANON_KEY": "",
     "ALLOWED_ORIGINS": "https://wengualabs.com"
   },
+  // server/data/*.jsonl 按文本导入（「今日」古籍资料）。
+  "rules": [{ "type": "Text", "globs": ["**/*.jsonl"], "fallthrough": true }],
   "workers_dev": true,
   "preview_urls": false
 }

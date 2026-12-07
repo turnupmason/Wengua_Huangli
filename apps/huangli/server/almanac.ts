@@ -7,6 +7,7 @@
  * - 免费，不用登录（GET）：
  *     /api/almanac/day?d=YYYY-MM-DD    一天的撕页：干支、农历、宜忌、冲煞、彭祖
  *     /api/almanac/month?m=YYYY-MM     月历：每天的农历或节日，黄道日与百事忌日两种小点
+ *     /api/almanac/ziliao?d=YYYY-MM-DD 「今日」古籍资料：紫白、禽星、时辰、地母经、运气等（只作资料，server/today-extra.ts）
  * - 会员（POST /api/almanac，带登录令牌）：
  *     { kind: 'event', month, event, couple? }   选一件事，本月每天的吉凶与理由，没有就找往后最近一天
  *     { kind: 'basis', date, event?, couple? }   这一天每一条宜忌的《玉匣记》原文依据
@@ -16,6 +17,7 @@ import { EVENT_LIST, RULESET_TAG, ZODIAC, type AlmanacBasisAnswer, type AlmanacB
 import { dayFacts, goodDays, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
+import { todayZiliao } from './today-extra';
 
 export interface Answer {
   status: number;
@@ -178,6 +180,10 @@ export function answerFree(path: string, params: URLSearchParams): Answer {
   if (path === '/api/almanac/day') {
     const d = params.get('d');
     return validDay(d) ? { status: 200, body: leafOf(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
+  }
+  if (path === '/api/almanac/ziliao') {
+    const d = params.get('d');
+    return validDay(d) ? { status: 200, body: todayZiliao(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
   if (path === '/api/almanac/month') {
     const m = params.get('m');
