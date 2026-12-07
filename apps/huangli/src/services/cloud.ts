@@ -1,0 +1,41 @@
+/**
+ * 账号与付款的线上服务（迁自 Wengua_Meihua apps/mobile/src/services/cloud.ts，只留网页部分）。
+ * 问卦•黄历与问卦 · 梅花易数用同一个问卦账号（同一 Supabase 项目、同一 RevenueCat 项目），会员分开（D-0009）。
+ * 会话存在 'wengua.auth.v1'，与梅花易数网页同名，
+ * 两者在同一域名下时登录一次即可。键值只从构建环境读（.env.example），不写进代码。
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
+
+export const CLOUD = {
+  supabaseUrl: env.VITE_SUPABASE_URL ?? '',
+  supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '',
+  /** RevenueCat 里 Stripe 应用的公开 key（strp_… 或 Web Billing 的 rcb_…），与问卦网页同一个。 */
+  revenueCatWebKey: env.VITE_REVENUECAT_WEB_KEY ?? '',
+  /** 显示「手机号登录」，不等 Supabase 报告短信登录已开。 */
+  phoneLogin: env.VITE_PHONE_LOGIN === '1',
+};
+
+/** 订阅旁边按 App Store 规则要给的隐私政策与使用条款（与问卦同一份）。 */
+export const LEGAL = {
+  privacy: env.VITE_PRIVACY_URL || 'https://wengualabs.com/privacy',
+  terms: env.VITE_TERMS_URL || 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+};
+
+/** 能登录（配了 Supabase）。 */
+export const accountsReady = () => !!(CLOUD.supabaseUrl && CLOUD.supabaseAnonKey);
+/** 网页能付款：Stripe，经 RevenueCat Web Billing。 */
+export const webStoreReady = () => !!CLOUD.revenueCatWebKey && accountsReady();
+
+let client: Promise<SupabaseClient> | null = null;
+/** Supabase 客户端，第一次用时才加载（没配键值的预览从不加载它）。 */
+export function supabase(): Promise<SupabaseClient> {
+  if (!accountsReady()) return Promise.reject(new Error('accounts-not-configured'));
+  client ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(CLOUD.supabaseUrl, CLOUD.supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'wengua.auth.v1' },
+    }),
+  );
+  return client;
+}

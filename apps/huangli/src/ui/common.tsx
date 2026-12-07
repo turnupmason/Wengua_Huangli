@@ -8,6 +8,7 @@ import { fetchLeaf, fetchLeafZhu } from '../services/api';
 import { useJia, zhuOf } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
+import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
@@ -157,7 +158,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
 }
 
 /** 免费用户看到的锁：说明会员能看什么。 */
-export function AlmanacLock({ title, text, action }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
+/** 会员锁。不给 action 时按钮是「开通会员」，打开账号页（未登录先登录）。 */
+export function AlmanacLock({ title, text, action = { label: '开通会员', onClick: () => openAccount('join') } }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
   return (
     <div className="alm-lock">
       <p className="alm-lock-title"><span>会员</span>{title}</p>

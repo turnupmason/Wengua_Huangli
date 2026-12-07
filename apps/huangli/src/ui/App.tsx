@@ -9,7 +9,9 @@
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { EVENT_LIST, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
+import { displayName, useAccount } from '../services/accounts';
 import { useEntitlement } from '../services/entitlement';
+import { AccountSheet, type AccountReason } from './AccountSheet';
 import { PickView, type PickRoute } from './PickView';
 import { ProView } from './ProView';
 import { TodayView } from './TodayView';
@@ -68,10 +70,22 @@ export function App() {
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
   const [nav, setNav] = useState(0);
   const ent = useEntitlement();
+  const user = useAccount();
+  const [sheet, setSheet] = useState<AccountReason | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
+    window.addEventListener('huangli:open-account', on);
+    return () => window.removeEventListener('huangli:open-account', on);
+  }, []);
+  // 为开通而来、登录后已是会员：不必再停在开通页。
+  useEffect(() => {
+    if (sheet === 'join' && user && ent.state === 'member') setSheet(null);
+  }, [sheet, user, ent.state]);
   useEffect(() => {
     const on = () => {
       setRoute(parseRoute(location.hash));
       setNav((n) => n + 1);
+      setSheet(null);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -98,6 +112,14 @@ export function App() {
           <a href="#/dianji" aria-current={tab === 'dianji' ? 'page' : undefined}>典籍</a>
           <a href="#/tuisuan" aria-current={tab === 'tuisuan' ? 'page' : undefined}>推算</a>
         </nav>
+        {user ? (
+          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}`}>
+            {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
+            <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
+          </button>
+        ) : (
+          <button type="button" className="app-acct" onClick={() => setSheet('account')} disabled={user === undefined}>登录</button>
+        )}
       </header>
       <main className="app-main">
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
@@ -114,6 +136,7 @@ export function App() {
           </Suspense>
         )}
       </main>
+      {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
         <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}</span>

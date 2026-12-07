@@ -4,4 +4,7 @@
 - 已定（D-0009，2026-12-07）：黄历会员 =「梅花易数会员」或「RevenueCat 权益 `huangli_member` 有效」；只买黄历的人不得到梅花易数权益。
 - 过渡口径：黄历会员功能 = 原问卦会员（与原 App 黄历同一判断）。故障时：会员查询失败 → 服务器 500，客户端显示「查询失败、重试」，免费内容照常。
 - 价格已定（D-0007）：只有包月 $14.99、包年 $69.99，各送 3 天；独立 Bundle ID 下恢复购买、跨 App 权益互通须在真机与真账号验证后才能对外承诺。
-- 客户端登录界面尚未接入（`setTokenProvider` 为接口），所以当前构建里人人按免费处理，除非在开发服务器用 HUANGLI_DEV_ENTITLEMENT。
+- 客户端登录已接入（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`），迁自梅花易数网页的登录；同一个问卦账号，会话存 `wengua.auth.v1`，与梅花易数网页同名。
+- `/api/entitlement` 另回 `source`（wengua／huangli）、`plan`（yearly／monthly／permanent／trial）与 `until`，供账号页显示；这个接口每次都重查，不用缓存。
+- 黄历网页开通（D-0009）：RevenueCat 的黄历 Offering（默认 `huangli`），权益 `huangli_member`；服务器用 `REVENUECAT_SECRET_KEY` 读 RevenueCat `GET /v1/subscribers/{用户 id}`。不调用 `claim-purchases`（它只管 `member`）。删除账号调用梅花易数的 `delete-account`（会一并删除梅花易数里的记录，界面上明说）。
+- 创始人 2026-12-07：正式网站就是 wengualabs.com（所有产品都在上面，点「黄历」进入）；App 各自独立。网页上黄历与梅花易数同一域名、同一登录（会话 `wengua.auth.v1`），登录一次两边都登着；两边「通用」之类的介绍只放官网，黄历 App 页面里不出现梅花易数。Supabase Redirect URLs 需允许 `https://wengualabs.com/**`。

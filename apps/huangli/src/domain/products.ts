@@ -1,8 +1,8 @@
 /**
  * 问卦•黄历 会员商品（2026-12-06 创始人定：只有包月、包年，价格与问卦 · 梅花易数大致相同）。
  * 数字照搬问卦现行定价（$14.99 / 月、$69.99 / 年，两种都先免费 3 天），确认后若微调只改这里与 site/huangli/index.html。
- * 商品尚未在 App Store Connect / RevenueCat 建立（docs/RELEASE.md R9）；这里只用于显示。
- * 老问卦会员：过渡期黄历会员功能继续按问卦会员资格开放（docs/decisions/0005-entitlement.md）。
+ * D-0009（2026-12-07）：黄历会员只开黄历——RevenueCat 权益 huangli_member，只挂这两个商品，放在黄历自己的 Offering；
+ * 梅花易数会员（权益 member）也能用黄历。付款见 services/store.ts；会员资格由服务器判定（server/almanac.ts membershipOf）。
  */
 export type HuangliProductId = 'huangli.member.monthly' | 'huangli.member.yearly';
 
@@ -21,4 +21,4 @@ export const HUANGLI_PRODUCTS: HuangliProduct[] = [
 ];
 
 /** 锁上的一句价格说明。 */
-export const PRICE_LINE = `会员 ${HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 3 天免费，随时可取消。问卦 · 梅花易数的会员同样可用。`;
+export const PRICE_LINE = `会员 ${HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 3 天免费，随时可取消。`;
