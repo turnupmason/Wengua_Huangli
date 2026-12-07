@@ -11,7 +11,8 @@ import { fetchEvent, fetchShan } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText } from './common';
 import { rankMonth } from '../domain/rank';
-import { plainCaution, plainVotes, plainYxj } from '../domain/plain';
+import { isInternal, plainCaution, plainVotes, plainYxj } from '../domain/plain';
+const shown = (c: string) => !isInternal(c);
 
 type Judged = AlmanacJudgedData;
 
@@ -297,7 +298,7 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
                     {d.zonghe && <small>{plainVotes(d.zonghe)}</small>}
                     <small>{d.reasons.map(plainYxj).join('；')}</small>
-                    {d.cautions.length > 0 && <small className="c">留意：{d.cautions.map(plainCaution).join('；')}</small>}
+                    {d.cautions.some(shown) && <small className="c">留意：{d.cautions.filter(shown).map(plainCaution).join('；')}</small>}
                     {shanDays?.days[d.date] && (
                       <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
                         《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
@@ -342,14 +343,14 @@ function Compare({ a, b, others }: { a: Judged; b: Judged; others: { it: KeItemD
       <p>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</p>
       <p className={`seal-inline ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</p>
       {d.zonghe && <p className="c">{plainVotes(d.zonghe)}</p>}
-      {only(d.reasons, o.reasons).map((r) => <p key={r}>＋ {r}</p>)}
-      {only(d.cautions, o.cautions).map((r) => <p key={r} className="c">· {r}</p>)}
+      {only(d.reasons, o.reasons).map((r) => <p key={r}>＋ {plainYxj(r)}</p>)}
+      {only(d.cautions, o.cautions).filter(shown).map((r) => <p key={r} className="c">· {plainCaution(r)}</p>)}
       {others.map(({ it, days }) => {
         const j = days?.find((x) => x.date === d.date);
         return (
           <p key={it.id} className="pro-other">
             同日对「{it.label}」：{j ? levelText(j) : '…'}
-            {j && j.level === '忌' && <small>（{j.ji.join('；')}）</small>}
+            {j && j.level === '忌' && <small>（{j.ji.map(plainYxj).join('；')}）</small>}
           </p>
         );
       })}
@@ -413,14 +414,14 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
                 <td>
                   {it.judged ? (
                     kind === 'client' ? (
-                      <>{levelText(it.judged)}：{it.judged.reasons[0] ?? `${it.judged.jianchu}日`}</>
+                      <>{levelText(it.judged)}：{it.judged.zonghe ? plainVotes(it.judged.zonghe) : it.judged.reasons[0] ? plainYxj(it.judged.reasons[0]) : `${it.judged.jianchu}日`}</>
                     ) : (
                       <>
                         <p>{levelText(it.judged)} · {it.judged.jianchu}日</p>
                         {it.judged.zonghe && <p>{plainVotes(it.judged.zonghe)}</p>}
-                        {it.judged.reasons.map((r) => <p key={r}>✓ {r}</p>)}
-                        {it.judged.cautions.map((r) => <p key={r}>· {r}</p>)}
-                        {it.judged.ji.map((r) => <p key={r}>✕ {r}</p>)}
+                        {it.judged.reasons.map((r) => <p key={r}>✓ {plainYxj(r)}</p>)}
+                        {it.judged.cautions.map((r) => <p key={r}>· {plainCaution(r)}</p>)}
+                        {it.judged.ji.map((r) => <p key={r}>✕ {plainYxj(r)}</p>)}
                       </>
                     )
                   ) : (
