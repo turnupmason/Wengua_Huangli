@@ -1,5 +1,8 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-07 · 第八批起名用书整理（B092–B096，只整理书，App 未改）
+- B093《姓名判断术批判》：272 页逐页。五格（含笔画口径、偏旁还原）、生年干支、音灵五行、卦象四派方法写成步骤；作者逐派批判照实转述（理论无据、同名不同命、靠模糊措辞与巧合说准等）。总纲 docs/knowledge/qiming/B093-姓名判断术批判.md，盘点 docs/sources/books/B093.md。
+
 ## 2026-12-07 · 网页版上线最新版；典籍、推算在线上可用；手机窄屏不溢出
 - 创始人「修复完部署啊，肯定最新的」：主线 claude/huangli-bootstrap 推送后由 Cloudflare 自动部署 wengua-huangli；线上 /huangli/api/almanac/ziliao 已是 1.18.0 时辰口径。
 - 典籍资料此前没进 Worker，线上 /api/knowledge 一律 404（典籍、解梦、坐向配日子打不开）：构建时由 scripts/build-kb.ts 算好书目、清理稿、解梦表放进 dist/kb/，Worker 加 /api/knowledge/* 只读现成结果，会员把关不变，/kb/* 不让直接下载。
