@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
+import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
 export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
@@ -194,5 +195,45 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
         );
       })}
     </ol>
+  );
+}
+
+// ---------------------------------------------------------------- 最吉、最凶（选日子与出日课共用）
+
+const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 周${WEEK[weekday(d)]}`;
+
+/** 范围内最吉、最凶的日子与理由；点日子跳过去。 */
+export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void }) {
+  if (!rank.best.length && !rank.worst.length) return null;
+  const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
+    days.length > 0 && (
+      <div className={`alm-rank-row is-${kind}`}>
+        <p className="alm-rank-head">
+          <i>{kind === 'best' ? '最吉' : '最凶'}</i>
+          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? '最好的一天' : '最该避开的一天'}
+        </p>
+        {days.map((d) => (
+          <button key={d.date} type="button" onClick={() => onPick(d.date)}>
+            <b>{md(d.date)}</b>
+            <span>{kind === 'best' ? bestWhy(d) : worstWhy(d)}</span>
+          </button>
+        ))}
+      </div>
+    );
+  return (
+    <div className="alm-rank">
+      {row('best', rank.best)}
+      {rank.behind.length > 0 && (
+        <div className="alm-rank-behind">
+          <p>为什么不是其他日子：</p>
+          <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{b.why}</li>)}</ul>
+        </div>
+      )}
+      {row('worst', rank.worst)}
+      <details className="alm-rank-rule">
+        <summary>怎么比出来的</summary>
+        <ul>{RANK_RULE.map((t) => <li key={t}>{t}</li>)}</ul>
+      </details>
+    </div>
   );
 }

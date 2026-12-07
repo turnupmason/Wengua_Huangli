@@ -138,6 +138,27 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .sq-ji { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--rule-2); }
 
 /* 本月吉日 */
+.alm-rank { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); margin-bottom: 12px; font: 15px/1.65 var(--sn); overflow-wrap: anywhere; }
+.alm-rank-row { display: grid; gap: 6px; }
+.alm-rank-head { margin: 0; font: 600 16px var(--hd); color: var(--mo); letter-spacing: 0.04em; }
+.alm-rank-head i { font-style: normal; display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 6px; font: 600 13px/1.8 var(--sn); color: #fff; vertical-align: 1px; }
+.is-best .alm-rank-head i { background: var(--ji); }
+.is-worst .alm-rank-head i { background: var(--xiong); }
+.alm-rank-row button { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.is-best button { background: var(--ji-bg); }
+.is-worst button { background: var(--xiong-bg); }
+.alm-rank-row button b { font: 600 16px var(--hd); color: var(--mo); }
+.alm-rank-row button span { font-size: 14px; line-height: 1.6; color: var(--mo-2); }
+.alm-rank-behind { font-size: 14px; color: var(--mo-2); }
+.alm-rank-behind p { margin: 0 0 2px; color: var(--mo-3); font-size: 13px; }
+.alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.alm-rank-behind li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; line-height: 1.6; }
+.alm-rank-behind b { font-weight: 600; color: var(--mo); white-space: nowrap; }
+.alm-rank-rule { font-size: 13px; color: var(--mo-3); }
+.alm-rank-rule summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; color: var(--jin); font-weight: 600; }
+.alm-rank-rule ul { margin: 0; padding-left: 20px; line-height: 1.65; }
+.seals { display: grid; gap: 4px; justify-items: end; align-content: center; }
+.seal.is-best { background: var(--jin); border-color: var(--jin); color: #fff; }
 .alm-list { padding: 16px 14px 8px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
 .alm-list h3 { margin: 0 4px 8px; font: 600 18px var(--hd); letter-spacing: 0.06em; color: var(--mo); }
 .alm-list ul { list-style: none; margin: 0; padding: 0; }

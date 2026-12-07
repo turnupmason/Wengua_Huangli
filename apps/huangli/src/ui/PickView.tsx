@@ -12,9 +12,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
+import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
-import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
 
@@ -66,6 +67,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
   const good = eventReady ? eventData.data!.days.filter((d) => d.level !== '忌') : [];
   const nextGood = eventReady && !good.length ? eventData.data!.nextGood : null;
+  const rank = useMemo(() => rankMonth(eventReady ? eventData.data!.days : []), [eventReady, eventData.data]);
+  const bestDates = new Set(rank.best.map((d) => d.date));
   const selJudged = selected && marking ? byDate.get(selected) ?? null : null;
   const yearWarn = eventReady ? eventData.data!.yearWarn : [];
   const waitingMember = marking && entitlement === 'checking';
@@ -229,6 +232,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
         </div>
 
+        {eventReady && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} />}
+
         {eventReady && good.length > 0 && (
           <div className="alm-list" ref={listRef} id="candidates">
             <h3>{y}年{m}月宜{eventLabel(event)}的日子（{good.length}）</h3>
@@ -242,7 +247,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       <small>{f.reasons.join('；') || `${f.jianchu}日`}</small>
                       {f.cautions.length > 0 && <small className="c">留意：{f.cautions.join('；')}</small>}
                     </span>
-                    <em className={`seal ${f.level === '上吉' ? 'is-top' : ''}`}>{f.level}</em>
+                    <span className="seals">
+                      {bestDates.has(f.date) && <em className="seal is-best">最吉</em>}
+                      <em className={`seal ${f.level === '上吉' ? 'is-top' : ''}`}>{f.level}</em>
+                    </span>
                   </button>
                 </li>
               ))}

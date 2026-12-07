@@ -9,7 +9,8 @@ import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { fetchEvent, fetchShan } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
-import { AlmanacLock, levelText } from './common';
+import { AlmanacLock, RankCard, levelText } from './common';
+import { rankMonth } from '../domain/rank';
 
 type Judged = AlmanacJudgedData;
 
@@ -264,6 +265,8 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
   const needCouple = it.needs.includes('couple') && !(c.couple?.bride && c.couple?.groom);
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
+  const rank = useMemo(() => rankMonth(days ?? []), [days]);
+  const bestDates = new Set(rank.best.map((d) => d.date));
   return (
     <section className="pro-card">
       <h3>{cn}、{it.label}<small>（原名：{it.ancient}）</small></h3>
@@ -283,10 +286,11 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
             {c.from} 起 {c.months} 个月内：候选 <b>{good.length}</b> 天{good.length === 1 ? '（只有一个候选：其余日子都犯了本事所忌，见下）' : ''}
             {good.length === 0 && '。这段时间没有符合本事条文的日子，可以放宽月份范围。'}
           </p>
+          <RankCard rank={rank} label={it.label} scope={`${c.months} 个月内`} onPick={(d) => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
           {good.length > 0 && (
             <ul className="pro-cands">
               {good.map((d) => (
-                <li key={d.date} className={choice.date === d.date ? 'on' : ''}>
+                <li key={d.date} id={`cand-${it.id}-${d.date}`} className={choice.date === d.date ? 'on' : ''}>
                   <span className="pro-d">
                     <b>{dateLabel(d.date)}</b>
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
@@ -298,7 +302,10 @@ function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, sh
                       </small>
                     )}
                   </span>
-                  <em className={`seal ${d.level === '上吉' ? 'is-top' : ''}`}>{d.level}</em>
+                  <span className="seals">
+                    {bestDates.has(d.date) && <em className="seal is-best">最吉</em>}
+                    <em className={`seal ${d.level === '上吉' ? 'is-top' : ''}`}>{d.level}</em>
+                  </span>
                   <span className="pro-acts">
                     <button type="button" aria-pressed={cmp.includes(d.date)} onClick={() => toggleCmp(d.date)}>{cmp.includes(d.date) ? '取消比较' : '比较'}</button>
                     <button type="button" aria-pressed={choice.date === d.date} onClick={() => onChoice({ date: d.date })}>{choice.date === d.date ? '已定此日' : '定为此日'}</button>
