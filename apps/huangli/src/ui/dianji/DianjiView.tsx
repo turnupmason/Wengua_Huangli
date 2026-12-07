@@ -24,9 +24,10 @@ export const TOOLS = [
   { id: 'hehun', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
   { id: 'jiemeng', label: '解梦', text: '写下梦的内容，逐个解释梦里的象征', books: ['《解梦大全》'] },
   { id: 'riqi', label: '古书论日', text: '选一天，看五部古书各怎么说这一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
+  { id: 'zuoxiang', label: '房子坐向配日子', text: '选房子朝向和日子，看四柱吊到坐向的吉凶，找出本月最合的日子', books: ['《地理正义铅弹子砂水要诀》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
 ] as const;
-const TOOL_OF_BOOK: Record<string, string> = { B044: 'liuren', B045: 'liuren', B046: 'qimen', B047: 'qimen', B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing' };
+const TOOL_OF_BOOK: Record<string, string> = { B044: 'liuren', B045: 'liuren', B046: 'qimen', B047: 'qimen', B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
 interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null }

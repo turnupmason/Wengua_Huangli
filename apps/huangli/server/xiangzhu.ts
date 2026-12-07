@@ -9,6 +9,7 @@
 import { Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { nianZibai } from './today-extra';
+import { daoShan, GONG_WX } from '../src/domain/diaogong';
 import type { DayFacts } from './yuxiaji';
 import type { EventId, Zhu } from '../src/domain/almanacShared';
 
@@ -47,6 +48,7 @@ const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: '丑未
 const REN: Record<string, string> = { 甲: '卯', 乙: '辰', 丙: '午', 丁: '未', 戊: '午', 己: '未', 庚: '酉', 辛: '戌', 壬: '子', 癸: '丑' };
 /** 天罡四煞（《协纪》卷三十三论相主）：寅午戌命忌丑，申子辰命忌未，巳酉丑命忌辰，亥卯未命忌戌。 */
 const SISHA: Record<string, string> = { 寅: '丑', 午: '丑', 戌: '丑', 申: '未', 子: '未', 辰: '未', 巳: '辰', 酉: '辰', 丑: '辰', 亥: '戌', 卯: '戌', 未: '戌' };
+export const xunKongOf = (gz: string) => xunKong(gz);
 const xunKong = (gz: string) => {
   const i = (ZHI.indexOf(gz[1]) - GAN.indexOf(gz[0]) + 12) % 12; // 旬首地支
   return ZHI[(i + 10) % 12] + ZHI[(i + 11) % 12];
@@ -174,16 +176,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
 
 export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[] }
 
-const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
-const GONG_WX: Record<string, string> = { 乾: '金', 兑: '金', 艮: '土', 坤: '土', 离: '火', 坎: '水', 震: '木', 巽: '木' };
-/**
- * 九宫吊替（《地理正义铅弹子砂水要诀》卷二书页 91、卷六吊宫六十局书页 331 起）：某柱干支入中宫，
- * 其后干支依洛书次序乾、兑、艮、离、坎、坤、震、巽顺飞；飞到坐山所在宫的叫「到山干支」。
- * 例：戊申入中，乾己酉、兑庚戌……巽丙辰（书页 375 第 43 局）。
- */
-export function daoShan(pillar: string, shan: string): string {
-  return JIAZI[(JIAZI.indexOf(pillar) + FEI.indexOf(GONG[shan])) % 60];
-}
+/** 九宫吊替（《铅弹子》）：与典籍工具「房子坐向配日子」共用一处实现。 */
+export { daoShan };
 const shengWo = (x: string) => Object.keys(SHENG).find((k) => SHENG[k] === x)!;
 const WUSHU = ['甲', '丙', '戊', '庚', '壬']; // 五鼠遁：甲己日甲子时……
 const XING: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳', 巳: '申', 申: '寅', 丑: '戌', 戌: '未', 未: '丑', 辰: '辰', 午: '午', 酉: '酉', 亥: '亥' };
@@ -244,3 +238,6 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
     return { zhi: hz, gz: hg + hz, ok, why };
   });
 }
+
+/** 供逐格对照测试（tests/xiangzhu-check.test.ts）。 */
+export { LU as LU_TABLE, REN as REN_TABLE, GUI as GUI_TABLE, SISHA as SISHA_TABLE, XIAOMIE as XIAOMIE_TABLE };

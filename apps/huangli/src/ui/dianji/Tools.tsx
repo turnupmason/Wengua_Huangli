@@ -1,5 +1,5 @@
 /**
- * 「典籍」工具：六壬起课、奇门起局、八字合婚。算法在 src/domain/（liuren.ts、qimen.ts、hehun.ts），这里只管输入与显示。
+ * 「典籍」工具：六壬起课、奇门起局、八字合婚、房子坐向配日子（《铅弹子》）。算法在 src/domain/（liuren.ts、qimen.ts、hehun.ts），这里只管输入与显示。
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
@@ -11,6 +11,9 @@ import { DOOR_MEANING, GONG_DIR, GONG_NAME, GOD_NAME, STAR_MEANING, pan, qimenGe
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { matchDream, readable, type DreamSymbol } from '../../domain/dream';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
+import { REL_PLAIN, bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
+import { SHAN_RING, menXiang } from '../../domain/almanacShared';
+import { useJia } from '../../services/jia';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -643,7 +646,93 @@ function YearTool() {
   );
 }
 
+// ================= 房子坐向配日子（《铅弹子》） =================
+const ZX_TABLE = ['sources/data/B091-p196-p232-zaoming.json'];
+const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
+const REL_CLASS: Record<string, string> = { 生山: 'is-ji', 比山: 'is-ji', 山克: '', 泄山: 'is-xiong', 克山: 'is-xiong' };
+
+function ZuoxiangTool() {
+  const [now] = useState(nowParts);
+  const [jia] = useJia();
+  const [form, setForm] = useState({ shan: jia.shan ?? '午', date: now.date, time: '' });
+  const [ran, setRan] = useState<typeof form | null>(null);
+  const [res, setRes] = useState<{ day: DiaoResult; best: { date: string; r: DiaoResult }[] } | 'net' | 'bad' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
+  const run = async () => {
+    setBusy(true);
+    setRan(form);
+    try {
+      const t = (await loadBookTables(ZX_TABLE)) as unknown as XiganTables;
+      const p = split(form.date, form.time || '12:00');
+      try {
+        setRes({ day: diaoOf(p.y, p.m, p.d, form.time ? p.hh : null, form.shan, t), best: bestDays(p.y, p.m, form.shan, t) });
+      } catch {
+        setRes('bad');
+      }
+    } catch {
+      setRes('net');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const dir = (s: string) => `大门朝${menXiang(s).dir}`;
+  const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+  return (
+    <div className="dj-tool">
+      <Form title="房子朝向与日子" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="选房子大门朝哪个方向和一个日子，点「测算」：看这一天的年、月、日（填了时刻还有时）四柱，各自「吊」到你家坐向的是什么干支、吉还是凶，并找出这个月吊到坐向最好的几天。只在这台设备上计算。">
+        <label>房子大门朝向
+          <select value={form.shan} onChange={(e) => set({ shan: e.target.value })}>
+            {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（{s}山）</option>)}
+          </select>
+        </label>
+        <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
+        <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+      </Form>
+      {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res && ran && (
+        <>
+          <section className="pro-card">
+            <h3>这一天吊到你家坐向<small>{dir(ran.shan)}，坐{ran.shan}山</small></h3>
+            <ul className="dj-cards">
+              {res.day.pillars.map((p) => (
+                <li key={p.name} className={REL_CLASS[p.rel]}>
+                  <b>{p.name}柱 {p.pillar} → 吊到坐向的是 {p.dao}</b>
+                  <p>{REL_PLAIN[p.rel]}{p.xi.length ? `；也是本书为这个坐向列的所喜干支（${p.xi.join('、')}）` : ''}。</p>
+                </li>
+              ))}
+            </ul>
+            {res.day.xiaomie && <p className="dj-lead">这一天是「消灭日」：{res.day.xiaomie}卦纳甲的坐向逢此日，书中说造葬都忌，盖房、动土最好避开。</p>}
+            {res.day.fixHours.length > 0 && <p className="dj-lead">日柱吊到坐向不利，可用这些时辰化解：{res.day.fixHours.map((h) => `${h.gz}时（${ZHI_HOUR[h.gz[1]]}，吊到 ${h.why}）`).join('；')}。</p>}
+          </section>
+          <section className="pro-card">
+            <h3>这个月吊到坐向最好的日子<small>不看时辰；已去掉消灭日和日柱克坐向的日子</small></h3>
+            {res.best.length ? (
+              <ul className="dj-cards">
+                {res.best.map((b) => (
+                  <li key={b.date} className="is-ji">
+                    <b>{md(b.date)}（{b.r.pillars[2].pillar}日）</b>
+                    <p>{b.r.pillars.map((p) => `${p.name}柱吊到 ${p.dao}，${p.rel === '生山' ? '生扶' : p.rel === '比山' ? '比旺' : p.rel === '山克' ? '平' : p.rel === '泄山' ? '泄气' : '克'}${p.xi.length ? '、所喜' : ''}`).join('；')}。</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="dj-lead">这个月没有合适的日子。</p>}
+            <p className="dj-lead">这里只看《铅弹子》吊宫一法。真要动工，请到「选日子」看七部古书合看、配合家长生年与房子坐向后的结论。</p>
+          </section>
+          <Explain title="这是什么方法" fold>
+            <p>《地理正义铅弹子砂水要诀》（清张九仪）的「九宫吊替」：把年、月、日、时某一柱的干支放进中宫，后面的干支依次按乾、兑、艮、离、坎、坤、震、巽飞布八宫。飞到你家坐向那一宫的干支，叫「到山干支」。它的五行生扶坐向、与坐向同气为吉；克坐向为凶，可取「通关」五行的时辰化解（「木到坤艮吊火化之」）；泄坐向为不利，可取生扶坐向的时辰（「化财化印化比」）。书中还为二十四个坐向各列了一份「所喜干支」，以及「消灭日」。</p>
+          </Explain>
+          <p className="dj-related no-print">
+            <a href="#/dianji/book?b=B091">读《铅弹子砂水要诀》</a>
+            <a href="#/pick?e=dongtu">挑动土装修的日子</a>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Tools({ id }: { id: string }) {
+  if (id === 'zuoxiang') return <ZuoxiangTool />;
   if (id === 'liuren') return <LiurenTool />;
   if (id === 'qimen') return <QimenTool />;
   if (id === 'jiemeng') return <DreamTool />;
