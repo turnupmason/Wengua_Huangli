@@ -49,6 +49,23 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-couple label { display: grid; gap: 6px; font: 14px var(--sn); color: var(--mo-2); }
 .alm-couple select { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); }
+/* 「我家」资料卡（1.15.0 相主扶山） */
+.alm-jia { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
+.alm-jia summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; cursor: pointer; font: 15px var(--sn); color: var(--mo); }
+.alm-jia summary span { color: var(--mo-2); font-size: 14px; }
+.alm-jia-empty { color: var(--mo-3, var(--mo-2)); }
+.alm-jia-body { display: grid; gap: 10px; margin-top: 12px; }
+.alm-jia-body label { display: grid; gap: 6px; font: 14px var(--sn); color: var(--mo-2); }
+.alm-jia-body input, .alm-jia-body select { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); min-width: 0; }
+.alm-jia-note, .alm-jia-small { margin: 0; font: 13px/1.6 var(--sn); color: var(--mo-2); }
+.alm-jia-compass { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.alm-jia-compass p { grid-column: 1 / -1; margin: 0; font: 13px/1.6 var(--sn); color: var(--mo-2); }
+.alm-jia-compass button, .alm-jia-clear { height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 15px var(--sn); }
+.alm-jia-clear { justify-self: start; }
+.alm-xz { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+.alm-xz-hours { margin-top: 16px; }
+.alm-xz-hours p { margin: 6px 0; font: 14px/1.6 var(--sn); }
+.leaf-mine { margin: 6px 0 0; font: 12px var(--sn); color: var(--mo-2); }
 .alm-couple .alm-src { grid-column: 1 / -1; margin: 0; }
 .alm-warnline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--xiong-bg); color: var(--xiong); font: 15px var(--sn); }
 @media (max-width: 999px) {

@@ -6,7 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import { coupleKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId } from '../domain/almanacShared';
+import { coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -99,11 +99,15 @@ async function post<T>(body: object): Promise<T> {
 }
 
 
-export const fetchEvent = (month: string, event: EventId, couple?: Couple) =>
-  once(`m:event:${month}:${event}:${coupleKey(couple)}`, () => post<AlmanacEventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}) }));
+/** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
+export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
+  once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacEventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
 
-export const fetchBasis = (date: string, event?: EventId, couple?: Couple) =>
-  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}) }));
+export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
+  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+
+/** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */
+export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu }));
 
 export const fetchShan = (shan: string, jian: string, months: string[]) =>
   once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));

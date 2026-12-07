@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
@@ -17,6 +17,8 @@ const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
+import { JiaCard } from './JiaCard';
+import { useJia, zhuOf } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -49,6 +51,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [groom, setGroom] = useState(initial.groom);
   const member = entitlement === 'member';
   const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
+  const [jia] = useJia();
+  const zhu = zhuOf(jia);
   const needCouple = event === 'jiaqu' && !couple;
   const marking = event !== 'all' && !needCouple;
   const [y, m] = month.split('-').map(Number);
@@ -58,8 +62,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
   // 月历（免费）与所选之事的吉凶（会员），都从服务器取。查询中或免费时不取会员内容。
   const monthData = useRemote<AlmanacCellData[]>(`month:${month}`, () => fetchMonth(month));
-  const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}` : null;
-  const eventData = useRemote<AlmanacEventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple));
+  const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const eventData = useRemote<AlmanacEventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple, zhu));
   const eventReady = marking && member && eventData.dataKey === eventKey && !!eventData.data;
   const byDate = useMemo(() => new Map((eventReady ? eventData.data!.days : []).map((d) => [d.date, d])), [eventReady, eventData.data]);
   const cells: Cell[] = (monthData.data ?? []).map((c) => {
@@ -133,6 +137,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           locked={!member}
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
+        <JiaCard />
         {event === 'jiaqu' && (
           <div className="alm-couple">
             <label>
@@ -268,8 +273,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       <div className="alm-side">
         {selected ? (
           <>
-            <AlmanacLeaf date={selected} judged={selJudged} event={event} />
-            <DayDetail date={selected} event={event} couple={couple} member={member} judged={selJudged} />
+            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} />
+            <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} />
           </>
         ) : autoPick ? (
           <p className="alm-wait">正在找这个月的候选日…</p>
@@ -306,10 +311,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 }
 
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
-function DayDetail({ date, event, couple, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; member: boolean; judged: Judged | null }) {
+function DayDetail({ date, event, couple, zhu, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
-  const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}` : null;
-  const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple));
+  const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple, zhu));
   const { error, loading } = remote;
   // 不显示上一天的依据：换日期时，取到之前只显示「正在查」。
   const data = loading ? null : remote.data;
@@ -349,6 +354,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
             这一天对「{eventLabel(ev)}」：{levelText(j)}
           </p>
           {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
+          {j.zonghe?.xz && <XzBlock xz={j.zonghe.xz} />}
           <p className="alm-why-note"><b>《玉匣记》{j.level === '忌' ? '说不宜的原因' : '说可以的原因'}</b></p>
           {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
             <p key={r}>{j.level === '忌' ? '✕' : '✓'} {plainYxj(r)}</p>
@@ -377,6 +383,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
           <p>古书神煞说法有宽有严，不必因一部书说凶就过分担心。择日传统上无论什么事，都要结合事主的八字与住宅房屋的坐向，以五行生克为主来定；这里看的只是日子本身。</p>
         </div>
       )}
+      {ev && data?.xzHours && <XzHours hours={data.xzHours} />}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
       {ev && data?.hours && (
         <div className="alm-hours">
@@ -559,3 +566,32 @@ const SECTIONS: Record<EventId, string> = {
   zaihua: '栽接移花果吉日（《鳌头通书》）',
 };
 const sectionOf = (id: EventId) => SECTIONS[id];
+
+/** 相主扶山（1.15.0，D-0011）：这一天与事主生年、住宅坐向的配合。 */
+function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> }) {
+  const head = xz.cls === '山重' ? '这件事以住宅坐向为主，兼看事主' : xz.cls === '命重' ? '这件事以事主本命为主' : xz.cls === '葬事' ? '丧葬之事，只看祭主是否天克地冲' : '这件事只排除冲犯事主的日子';
+  return (
+    <div className="alm-xz">
+      <p className="alm-why-note"><b>与你家八字、坐向的配合</b>（{head}）</p>
+      {xz.veto.map((r) => <p key={r}>✕ {r}（不宜用）</p>)}
+      {xz.minor.map((r) => <p key={r}>△ {r}（等级降一等）</p>)}
+      {xz.good.map((r) => <p key={r}>✓ {r}</p>)}
+      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{r}</p>)}
+      {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
+    </div>
+  );
+}
+
+/** 推荐时辰（D-0011 Y7）：只推荐时辰，不改这一天的等级。 */
+function XzHours({ hours }: { hours: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
+  const good = hours.filter((h) => h.ok && h.why.length);
+  const bad = hours.filter((h) => !h.ok);
+  return (
+    <div className="alm-xz-hours">
+      <h3 className="alm-basis-title">按你家八字、坐向挑时辰</h3>
+      {good.length ? good.map((h) => <p key={h.zhi}><b>{h.gz}时</b>：{h.why.join('；')}</p>) : <p className="alm-why-note">这一天没有特别相合的时辰。</p>}
+      {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${h.why.filter((w) => /时破|时刑|五不遇|冲/.test(w)).join('、')}）`).join('；')}</p>}
+      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法；合解冲、通关据造命法。时辰只作挑选参考，不改这一天的等级。</p>
+    </div>
+  );
+}

@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.14.0',
+  version: '1.15.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -287,7 +287,16 @@ export interface AlmanacZonghe {
   /** 协纪宜忌等第（上、上次、中、中次、下、下下；不在表内为 null）。 */
   dengdi: string | null;
   why: string[];
+  /** 相主扶山（1.15.0，D-0011）：填了事主生年或住宅坐山才有。veto 否决（封顶凶）、minor 降一等、good 吉项、notes 只提醒。 */
+  xz?: { cls: string; veto: string[]; minor: string[]; good: string[]; notes: string[] };
 }
+/** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
+export interface Zhu {
+  gz?: string;
+  nv?: string;
+  shan?: string;
+}
+export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
@@ -344,6 +353,8 @@ export interface AlmanacBasisAnswer {
   /** 选了事时：办这件事的十二时辰综合吉凶（协纪口径＋《选择》择时断例的本事宜忌，只作择时参考，不改日子的判定）。 */
   hours?: ZiliaoHour[];
   hoursNote?: string;
+  /** 相主扶山的十二时辰推荐（1.15.0，D-0011 Y7）：只推荐时辰，不改日子等级。 */
+  xzHours?: { zhi: string; gz: string; ok: boolean; why: string[] }[];
   /** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天（及所选之事）怎么说。 */
   duizhao?: AlmanacDuizhao;
 }

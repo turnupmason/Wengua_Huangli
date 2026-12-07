@@ -4,6 +4,7 @@
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
 import { duizhaoOf } from './duizhao';
+import { xiangzhuOf, type Zhu } from './xiangzhu';
 import { XIU, dayFacts, huangHei, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
@@ -34,7 +35,8 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 }
 
 /** level：该日《玉匣记》专项判定；dz：该事的诸书对照。 */
-export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f)): AlmanacZonghe {
+/** zhu：事主生年干支与住宅坐山（1.15.0 相主扶山，D-0011）；没填照六票评级。 */
+export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu): AlmanacZonghe {
   const yes: string[] = [];
   const no: string[] = [];
   (level === '忌' ? no : yes).push('玉匣记');
@@ -61,6 +63,14 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   else tier = '次吉';
   // 婚嫁要看双方生肖，只有玉匣记口径逐条查过；玉匣记作忌的，他书再说宜也不高于「凶」。
   if (event === 'jiaqu' && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
+  // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
+  const xz = zhu && (zhu.gz || zhu.shan) ? xiangzhuOf(date, event, f, zhu) : null;
+  if (xz && (xz.ming || xz.fushan)) {
+    const i = TIERS.indexOf(tier);
+    if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
+    else if (xz.minor.length) tier = i <= TIERS.indexOf('平') ? TIERS[i + 1] : tier;
+    else if ((!xz.ming || xz.mingGood) && (!(xz.fushan && xz.cls === '山重') || xz.shanGood) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
+  }
 
   const big = BIG_DE.filter((s) => xj.jishen.includes(s));
   const hh = huangHei(f.jianchu).label;
@@ -68,6 +78,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
   // 排序键：越大越好，逐项比较（说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
   const key = [
+    xz ? xz.good.length - 2 * xz.minor.length - 10 * xz.veto.length : 0,
     yes.length - no.length,
     -(grade ? DENG.indexOf(grade) : 0),
     big.length,
@@ -84,6 +95,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     `协纪吉神 ${xj.jishen.length}、凶神 ${xj.xiongshen.length}`,
     `${hh}${xiu ? `，${xiu.name}（${xiu.luck}）` : ''}`,
   ];
-  return { tier, key, yes, no, dengdi: grade, why };
+  const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
+  return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
 }
 

@@ -36,7 +36,7 @@ it.skipIf(!process.env.MAKE_BASELINE)('writes the baseline', { timeout: 600_000 
     jiaqu[c.bride + c.groom] = Object.fromEntries(ms.map(([mo, ds]) => [mo, ds.map((d) => code(d.level)).join('')]));
     zongheJiaqu[c.bride + c.groom] = Object.fromEntries(ms.map(([mo, ds]) => [mo, ds.map((d) => zcode(d.zonghe?.tier)).join('')]));
   }
-  const leaves = ['2026-12-03', '2026-12-05', '2026-12-31', '2027-01-01', '2027-02-06', '2028-05-26'].map(leafOf);
+  const leaves = ['2026-12-03', '2026-12-05', '2026-12-31', '2027-01-01', '2027-02-06', '2028-05-26'].map((d) => leafOf(d));
   const cells = monthCells('2026-12');
   const banjia = eventMonth('2026-12', 'banjia').days.filter((d) => d.level !== '忌');
   writeFileSync(

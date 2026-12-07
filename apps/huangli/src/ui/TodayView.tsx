@@ -15,7 +15,7 @@ const addDays = (date: string, n: number) => {
   return ymd(new Date(y, m - 1, d + n));
 };
 
-export function TodayView({ date: initial, onDate, onPick }: { date: string; onDate: (d: string) => void; onPick: (e: EventId) => void }) {
+export function TodayView({ date: initial, onDate, onPick, member = false }: { date: string; onDate: (d: string) => void; onPick: (e: EventId) => void; member?: boolean }) {
   const today = ymd(new Date());
   const [date, setDate] = useState(initial);
   const go = (d: string) => {
@@ -35,7 +35,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
         <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} aria-label="后一天">›</button>
         {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
       </div>
-      <AlmanacLeaf date={date} />
+      <AlmanacLeaf date={date} member={member} />
       <Ziliao date={date} />
       <section className="today-ask">
         <h3>要办什么事？</h3>
