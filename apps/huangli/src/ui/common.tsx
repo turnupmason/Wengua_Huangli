@@ -7,6 +7,7 @@ import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type 
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
 import { openAccount } from './AccountSheet';
+import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
@@ -64,6 +65,27 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
   );
 }
 
+/** 宜或忌一栏：先列前 8 项，其余点「展开」再看（一天常有二三十项，全列太乱）。 */
+const YIJI_FIRST = 8;
+function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none: string }) {
+  const [all, setAll] = useState(false);
+  const fold = items.length > YIJI_FIRST + 1; // 只多一项时直接列出，不为一项设「展开」
+  const shown = all || !fold ? items : items.slice(0, YIJI_FIRST);
+  return (
+    <div className={kind === 'yi' ? 'is-yi' : 'is-ji'}>
+      <i>{kind === 'yi' ? '宜' : '忌'}</i>
+      <p>
+        {items.length ? shown.map((x) => <span key={x}>{x}</span>) : <span className="none">{none}</span>}
+        {fold && (
+          <button type="button" className="leaf-more" onClick={() => setAll(!all)} aria-expanded={all}>
+            {all ? '收起' : `展开全部 ${items.length} 项`}
+          </button>
+        )}
+      </p>
+    </div>
+  );
+}
+
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all' }) {
   const { data: f, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
@@ -107,22 +129,15 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
       {f ? (
         <>
           <div className="leaf-yiji">
-            <div className="is-yi">
-              <i>宜</i>
-              <p>{f.yi.length ? f.yi.map((x) => <span key={x}>{x}</span>) : <span className="none">诸事平平</span>}</p>
-            </div>
-            <div className="is-ji">
-              <i>忌</i>
-              <p>{f.ji.length ? f.ji.map((x) => <span key={x}>{x}</span>) : <span className="none">无特别所忌</span>}</p>
-            </div>
+            <YiJi kind="yi" items={f.yi} none="诸事平平" />
+            <YiJi kind="ji" items={f.ji} none="无特别所忌" />
           </div>
-          <footer className="leaf-foot">
-            <span>冲{f.chong}（{f.chongGanzhi}）</span>
-            <span>煞{f.sha}</span>
-            <span>彭祖：{f.pengzu}</span>
-            {f.zibai && <span>日家紫白：{f.zibai}</span>}
-            {f.wangxiang && <span>{f.wangxiang}</span>}
-          </footer>
+          <dl className="leaf-foot">
+            <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
+            <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
+            {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
+            {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
+          </dl>
         </>
       ) : (
         <p className="leaf-wait">{error ? '黄历暂时连不上，稍后再试' : '正在排这一天的宜忌…'}</p>
@@ -153,7 +168,7 @@ export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: Re
   return (
     <>
       <p className="zl-cap">{caption}</p>
-      <ol className="zl-clock" aria-label="十二时辰综合吉凶（本 App 合算）">
+      <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
           <li key={h.zhi} className={verdictClass(h.verdict)}>
             <b>{h.zhi}时</b>
@@ -177,7 +192,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             <p className="zl-hhead">
               <b>{h.zhi}时</b>
               <span>{h.range}</span>
-              <em className={verdictClass(h.verdict)}>综合{h.verdict}</em>
+              <em className={verdictClass(h.verdict)}>{h.verdict}</em>
               <span>{h.dao}</span>
             </p>
             <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
@@ -190,7 +205,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             )}
             {more.length > 0 && (
               <details className="zl-hmore">
-                <summary>其他书的说法（{more.length} 条，不计入综合）</summary>
+                <summary>其他书的说法（{more.length} 条）</summary>
                 <ul>{more.map((x) => <li key={x}>{x}</li>)}</ul>
               </details>
             )}

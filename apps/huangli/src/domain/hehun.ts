@@ -49,13 +49,18 @@ export function lvcaiGong(year: number): { male: number; female: number } {
 }
 
 const pair = (list: string[], a: string, b: string) => list.some((s) => s === a + b || s === b + a);
+/** 读起来顺：去掉中文之间多余的空格，干支一律加「」。 */
+export const tidy = (t: string) =>
+  t
+    .replace(/(?<=[一-鿿」）：，、；。\d])\s+(?=[一-鿿「（\d])/g, '')
+    .replace(/(?<!「)([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])(?!」)/g, '「$1」');
 const BOOK = '《八字合婚》';
 
 export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, thisYear = new Date().getFullYear()): HehunResult {
   const M = baziOf(male);
   const F = baziOf(female);
   const items: HehunItem[] = [];
-  const add = (method: string, src: string, verdict: Verdict, about: string, text: string) => items.push({ method, src, verdict, about, text });
+  const add = (method: string, src: string, verdict: Verdict, about: string, text: string) => items.push({ method, src, verdict, about, text: tidy(text) });
   const mz = M.year[1];
   const fz = F.year[1];
 
@@ -124,6 +129,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     `男方的孤辰是 ${GUCHEN[mz][0]}，${mHit ? '在他的出生月日时里出现了，这一项对男方不利' : '没有出现在他的出生月日时里'}；女方的寡宿是 ${GUCHEN[fz][1]}，${fHit ? '在她的出生月日时里出现了，这一项对女方不利' : '没有出现在她的出生月日时里'}。${M.time && F.time ? '' : '没填出生时刻的一方只看了月和日。'}`);
 
   // 8. 四柱对看
+  const pillars = (x: Bazi) => `年柱${x.year}、月柱${x.month}、日柱${x.day}、${x.time ? `时柱${x.time}` : '时辰未填'}`;
   const GANHE = ['甲己', '乙庚', '丙辛', '丁壬', '戊癸'];
   const rel: string[] = [];
   let bad = false;
@@ -139,7 +145,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   }
   add('八字对看', BOOK, bad ? '凶' : rel.length ? '吉' : '中',
     '把两人的八字（年、月、日、时四柱）放在一起，先看几个关键处：日干（代表本人）是否「五合」，日支（代表配偶，称夫妻宫）是否相合或相冲，出生月是否相冲。书中强调，真正的八字合婚还要看两人的「用神」能否互补、十神是否协调，这一步要由懂行的师傅看完整八字才能判断。',
-    `男方八字：${[M.year, M.month, M.day, M.time ?? '（时辰未填）'].join(' ')}；女方八字：${[F.year, F.month, F.day, F.time ?? '（时辰未填）'].join(' ')}。${rel.length ? `${rel.join('；')}。` : '日干不五合，日支、生月也没有相合相冲，这几处是平常的。'}`);
+    `男方八字：${pillars(M)}；女方八字：${pillars(F)}。${rel.length ? `${rel.join('；')}。` : '日干不五合，日支、生月也没有相合相冲，这几处是平常的。'}`);
 
   // 9. 婚姻神煞
   const YINCHA = ['丙子', '丁丑', '戊寅', '辛卯', '壬辰', '癸巳', '丙午', '丁未', '戊申', '辛酉', '壬戌', '癸亥'];
@@ -165,7 +171,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const graded = items.filter((i) => i.verdict !== '参考');
   const good = graded.filter((i) => i.verdict === '吉').map((i) => i.method);
   const badOnes = graded.filter((i) => i.verdict === '凶').map((i) => i.method);
-  const summary = `在 ${graded.length} 项有吉凶结论的方法里，${good.length} 项相合（${good.join('、') || '无'}），${badOnes.length} 项不合（${badOnes.join('、') || '无'}），其余为平常。各法来历和口径不同，结论只能并列参看，不能简单相加；书中作者也说，合婚以两人八字用神互补为本，其余只是参照。`;
+  const summary = `在${graded.length}项有吉凶结论的方法里，${good.length}项相合（${good.join('、') || '无'}），${badOnes.length}项不合（${badOnes.join('、') || '无'}），其余为平常。各法来历和口径不同，结论只能并列参看，不能简单相加；书中作者也说，合婚以两人八字用神互补为本，其余只是参照。`;
   const avoidZ = new Set([mx1, mx2, fx1]);
   const years: number[] = [];
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) if (!avoidZ.has(ZHI[(((y - 4) % 12) + 12) % 12])) years.push(y);

@@ -64,7 +64,7 @@
 
 **1.13.0 综合评级（D-0008）**：结论改为五家合看（玉匣记专项、协纪、诹吉、鳌头、臞仙），候选按好坏排序；门槛与排序在 `server/zonghe.ts`。下一步可接入更多逐日表（永吉、选择求真、象吉、B085 臞仙抄本）。
 
-**「今日」资料**：已合并至 9a13513（时辰综合、最吉最凶、判语白话）。**典籍频道**：claude/dianji-channel-v3（919daec）功能可用，但书页有整理笔记、书目 33／40 部，已退回该会话修改，**未合并**。
+**「今日」资料**：已合并至 9a13513（时辰综合、最吉最凶、判语白话）。**典籍频道**：claude/dianji-channel-v4（2f2810a）已合并：41 部书、6 个工具。旧分支 dianji-channel-f881cf／v2／v3 作废（未删）。
 
 ## 4. 古籍：创始人决定（2026-12-06）
 
@@ -97,6 +97,12 @@
 | B046、B047、B055（深读） | `奇门遁甲统宗.docx`、`御定奇门宝鉴.docx`、`道门定制.pdf` | 全文逐章／162 页逐页，`docs/knowledge/qimen/`、`docs/knowledge/daojiao/`、`docs/sources/books/B046.md`、`B047.md`、`B055.md`（分支 `claude/charming-shirley-4c7c17`，待合并） | 奇门起局算法与 1 080 盘推算、两书异同；道门日时条目 68 条；ZHENGLI 第九节 RQ1–RQ7 待定 |
 | B015、B056、B069、B068、B033 | docx／PDF（sha256 见 BOOKS.md） | 全文，各自 `docs/sources/books/` | 董公逐日断语与十恶异文；宿曜经裁衣宿、太白游方；乌兔值日星推法（已验算）；造命千金歌；七政推步缺表 |
 | B016、B065、B064 | `神枢经.docx`、`枕中记.docx`、`地母经.pdf` | 全文 | **交付本与台账线索不是同一部书**（六壬占课书、唐传奇、宝卷），待创始人确认 |
+
+## 4之二. 会员与登录（创始人 2026-12-07 定，D-0009）
+
+- 黄历会员只开黄历；梅花易数会员照现行规定也能用黄历。黄历服务器判断会员 =「梅花易数会员」或「RevenueCat 权益 `huangli_member` 有效」。
+- 待做 R5（登录界面）与 R9（付费）：从原仓库只读参考 `apps/mobile/src/services/{cloud,accounts,appAuth,comp,webStore}.ts`、`domain/{profile,membership}.ts`、`ui/MembershipSheet.tsx`、`App.tsx` 登录卡片；不迁 vault、historySync、readings、单篇解锁、香火包、每天卦数。
+- 原仓库 `claim-purchases` 只读权益 `member`，按 D-0009 配置后无需改代码；两点确认事项见 D-0009。
 
 ## 5. 待创始人拍板
 

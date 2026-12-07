@@ -12,7 +12,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
-import { plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
+import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
+const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
@@ -250,7 +251,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       <b>农历{f.lunarLabel} · {f.ganzhi}日</b>
                       {f.zonghe && <small>{plainVotes(f.zonghe)}</small>}
                       <small>{f.reasons.map(plainYxj).join('；') || `${f.jianchu}日`}</small>
-                      {f.cautions.length > 0 && <small className="c">留意：{f.cautions.map(plainCaution).join('；')}</small>}
+                      {f.cautions.some(shown) && <small className="c">留意：{f.cautions.filter(shown).map(plainCaution).join('；')}</small>}
                     </span>
                     <span className="seals">
                       {bestDates.has(f.date) && <em className="seal is-best">最吉</em>}
@@ -359,13 +360,13 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
               {plain.lines.map((r) => <p key={r} className="alm-why-note">· {r}</p>)}
             </>
           )}
-          {j.cautions.map((r) => (
+          {j.cautions.filter(shown).map((r) => (
             <p key={r} className="alm-why-note">· 留意：{plainCaution(r)}</p>
           ))}
           <details className="alm-orig">
             <summary>看原文与原始依据</summary>
             {j.zonghe?.why.map((r) => <p key={r}>{r}</p>)}
-            {[...j.reasons, ...j.ji].map((r) => <p key={r}>{r}</p>)}
+            {[...j.reasons, ...j.ji, ...j.cautions].map((r) => <p key={r}>{r}</p>)}
           </details>
         </div>
       )}
