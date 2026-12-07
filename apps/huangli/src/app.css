@@ -103,6 +103,8 @@ html.is-big .app-main { zoom: 1.18; }
 .zl-lead { margin: 0 0 12px; font-size: 13px; color: var(--mo-3); }
 .zl-sec { padding: 12px 0; border-top: 1px solid var(--rule); }
 .zl-sec h4 { margin: 0 0 6px; font: 600 16px var(--hd); color: var(--mo); letter-spacing: 0.04em; }
+.zl-explain { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--leaf); color: var(--mo); font-size: 14px; }
+ul.zl-explain { padding-left: 26px; }
 .zl-sec dl { margin: 0; display: grid; gap: 4px; }
 .zl-sec dl div { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr); gap: 8px; }
 .zl-sec dt { color: var(--mo-3); }
