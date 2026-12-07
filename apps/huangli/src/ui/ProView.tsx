@@ -3,7 +3,7 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { RULESET, RULESET_TAG, ZODIAC, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
+import { ZODIAC, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
 import { KE_TYPES, SHAN_24, SHAN_JIAN, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
@@ -93,7 +93,7 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
           </ul>
         </section>
       )}
-      <p className="alm-src">委托资料只存在这台设备上，不上传。规则集 {RULESET.label}（{RULESET_TAG}）。</p>
+      <p className="alm-src">委托资料只存在这台设备上，不上传。</p>
     </div>
   );
 }
@@ -232,7 +232,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
         {problems.length > 0 ? (
           <ul className="pro-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
         ) : (
-          <p className="pro-why">资料齐全。定稿会记下各用事的日期、时辰、时间基准、规则集 {RULESET_TAG} 与师傅意见；以后规则更新，旧单仍按定稿重印。</p>
+          <p className="pro-why">资料齐全。定稿会记下各用事的日期、时辰、时间基准与师傅意见；以后规则更新，旧单仍按定稿重印。</p>
         )}
         <button type="button" className="pro-final" disabled={problems.length > 0 || !allLoaded} onClick={doFinal}>
           {c.finals.length ? `再定稿（第 ${c.finals.length + 1} 版）` : '定稿'}
@@ -241,7 +241,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
           <ul className="pro-versions">
             {[...c.finals].reverse().map((v) => (
               <li key={v.version}>
-                <b>第 {v.version} 版</b> · {new Date(v.at).toLocaleString('zh-CN')} · {v.ruleset}
+                <b>第 {v.version} 版</b> · {new Date(v.at).toLocaleString('zh-CN')}
                 {reprintNote(v) && <small className="pro-warn">{reprintNote(v)}</small>}
                 <span>
                   <button type="button" onClick={() => setPrinting({ v, kind: 'client' })}>客户日课表</button>
@@ -429,7 +429,7 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
         <footer>
           <p>择日师：{v.master}　　馆号：{v.office}</p>
           <p className="ps-small">
-            依据：{v.ruleset}（{RULESET.label}，{RULESET.status}）。{v.timeBasis}
+            依据：许真君《玉匣记》。{v.timeBasis}
             {kind === 'client' ? '择日为传统民俗参考。' : ` 日期来源：规则候选／师傅自定；时辰均为师傅自填。`}
           </p>
           {note && <p className="ps-small">{note}</p>}

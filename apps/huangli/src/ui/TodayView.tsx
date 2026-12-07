@@ -2,7 +2,7 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { Fragment, useState } from 'react';
-import { RULESET, TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { fetchZiliao } from '../services/api';
 import { AlmanacLeaf, EventPicker, useRemote } from './common';
 
@@ -45,7 +45,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
           <li>{TIME_BASIS.monthBuild}</li>
           <li>{TIME_BASIS.lunarDayRules}</li>
           <li>{TIME_BASIS.supported}</li>
-          <li>宜忌规则集：{RULESET.label}（{RULESET.id}@{RULESET.version}），{RULESET.status}。区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
+          <li>区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
         </ul>
       </details>
     </div>

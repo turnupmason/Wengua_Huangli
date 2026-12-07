@@ -199,7 +199,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
 export function reprintNote(v: FinalVersion, current = RULESET_TAG): string | null {
-  return v.ruleset === current ? null : `本单按 ${v.ruleset} 定稿；现行规则为 ${current}。重印内容按定稿时的记录，不重新推算。`;
+  return v.ruleset === current ? null : '本单定稿后规则有更新；重印内容按定稿时的记录，不重新推算。';
 }
 
 // ---------------------------------------------------------------- 本机存储

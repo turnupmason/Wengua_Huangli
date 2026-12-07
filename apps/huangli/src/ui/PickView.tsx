@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／吉／✕），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RULESET, YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { YUXIAJI_SOURCE, ZODIAC, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
@@ -110,7 +110,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     <div className="alm-page">
       <header className="alm-pagehead">
         <div>
-          <p className="alm-kicker">{RULESET.label} · 按事选日</p>
+          <p className="alm-kicker">按事选日</p>
           <h2>要看什么事？</h2>
         </div>
       </header>
@@ -143,7 +143,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
-            <p className="alm-src">按女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星推算（{RULESET.label}，许真君《玉匣记》，底本待核）。</p>
+            <p className="alm-src">按女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星推算（依许真君《玉匣记》）。</p>
           </div>
         )}
         {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">正在确认会员资格…确认后自动标出{eventLabel(event)}的日子，不用重新选。</p>}
@@ -265,7 +265,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       </div>
 
       <p className="alm-foot">
-        规则集：{RULESET.label}（{RULESET.id}@{RULESET.version}，{RULESET.status}）。出处为现有产品所称的
+        宜忌依
         <a href={YUXIAJI_SOURCE.url} target="_blank" rel="noopener noreferrer">{YUXIAJI_SOURCE.title}</a>（维基文库）。月份按节气月建，冲煞按日支；择日为传统民俗参考。
       </p>
 
@@ -370,7 +370,6 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
         ) : (
           <p className="alm-wait">{error ? '依据暂时连不上，稍后再试' : '正在查这一天的依据…'}</p>
         )}
-        <p className="alm-src">规则集 {data?.ruleset ?? `${RULESET.id}@${RULESET.version}`}；原文照录自现有产品所称来源，底本与卷页待核（docs/sources/CATALOG.md）。</p>
       </details>
       <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
     </section>
@@ -402,7 +401,7 @@ function Duizhao({ d, ev, level }: { d: AlmanacDuizhao; ev?: EventId; level: str
           </li>
         ))}
       </ul>
-      <p className="alm-src">节气{d.monthNo}月 {d.ganzhi}日；各书逐日表照录（AI 录入整理；创始人 2026-12-06 授权默认审定）。《臞仙》只给等级。</p>
+      <p className="alm-src">节气{d.monthNo}月 {d.ganzhi}日；各书逐日表照录。《臞仙》只给等级。</p>
     </section>
   );
 }

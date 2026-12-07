@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { RULESET, type AlmanacJudgedData } from './almanacShared';
+import { type AlmanacJudgedData } from './almanacShared';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -23,7 +23,7 @@ export function shareText(opts: { date: string; eventLabel?: string; judged?: Al
   } else {
     lines.push(`${dateLabel(date)}`);
   }
-  lines.push(`（问卦•黄历，${RULESET.label}；传统民俗参考）`);
+  lines.push(`（问卦•黄历；传统民俗参考）`);
   if (url) lines.push(url);
   return lines.join('\n');
 }
