@@ -259,3 +259,12 @@ ul.zl-explain li + li { margin-top: 4px; }
 .pro-shantable td:first-child { white-space: nowrap; }
 .pro-shanpanel details { margin-top: 8px; font: 13px/1.7 var(--sn); }
 .pro-shanpanel details p, .pro-shanpanel details li { margin: 4px 0; overflow-wrap: anywhere; }
+
+/* 可展开的地方都像链接，并写明「点击看」 */
+.zl-hint { display: inline-block; margin-left: 8px; font-size: 12px; color: var(--jin); white-space: nowrap; }
+.zl-item[open] > summary .zl-hint { display: none; }
+.zl-hmore summary, .alm-orig summary, .alm-rank-rule summary { color: var(--jin); font-weight: 600; }
+.zl-hmore summary::before, .alm-orig summary::before, .alm-more summary::before { content: '▸ '; }
+.zl-hmore[open] summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }
+.zl-hmore summary::-webkit-details-marker, .alm-orig summary::-webkit-details-marker, .alm-more summary::-webkit-details-marker { display: none; }
+.zl-hmore summary, .alm-orig summary, .alm-more summary { list-style: none; }

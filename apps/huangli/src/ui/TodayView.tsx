@@ -38,7 +38,7 @@ export function TodayView({ date: initial, onDate, onPick }: { date: string; onD
         <EventPicker value={null} onPick={onPick} />
       </section>
       <details className="today-basis">
-        <summary>时间基准与出处</summary>
+        <summary>点击看时间基准与出处</summary>
         <ul>
           <li>{TIME_BASIS.civilDate}（你的设备：{tz}）</li>
           <li>{TIME_BASIS.lunar}</li>
@@ -90,7 +90,7 @@ function Ziliao({ date }: { date: string }) {
         <>
           <HourClock hours={z.hours} caption={<>十二时辰<b>综合</b>吉凶<small>本 App 按《协纪辨方书》合算，不是古书原话</small></>} />
           <details className="zl-item">
-            <summary><b>时辰</b>每个时辰为什么吉、为什么凶</summary>
+            <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
               <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
               <HourList hours={z.hours} />
@@ -99,7 +99,7 @@ function Ziliao({ date }: { date: string }) {
           </details>
           {z.sections.map((s) => (
             <details key={s.id} className="zl-item">
-              <summary><b>{SHORT[s.id]}</b>{s.now}</summary>
+              <summary><b>{SHORT[s.id]}</b>{s.now}<span className="zl-hint">点击看说明</span></summary>
               <div className="zl-body">
                 <h4>{s.title}</h4>
                 <p className="zl-explain">{EXPLAIN[s.id]}</p>

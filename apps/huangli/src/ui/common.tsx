@@ -188,7 +188,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             )}
             {more.length > 0 && (
               <details className="zl-hmore">
-                <summary>其他书的说法（{more.length} 条，不计入综合）</summary>
+                <summary>点击看其他书的说法（{more.length} 条，不计入综合）</summary>
                 <ul>{more.map((x) => <li key={x}>{x}</li>)}</ul>
               </details>
             )}
@@ -232,7 +232,7 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
       )}
       {row('worst', rank.worst)}
       <details className="alm-rank-rule">
-        <summary>怎么比出来的</summary>
+        <summary>点击看怎么比出来的</summary>
         <ul>{RANK_RULE.map((t) => <li key={t}>{t}</li>)}</ul>
       </details>
     </div>
