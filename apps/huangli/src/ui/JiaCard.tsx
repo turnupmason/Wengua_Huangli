@@ -51,10 +51,10 @@ export function JiaCard() {
           </select>
         </label>
         <div className="alm-jia-compass">
-          <p>不知道坐山？站在屋里面朝大门往外看，用手机指南针量出大门朝向的度数，填在这里：</p>
+          <p>不知道坐山？站在屋里面朝大门往外看，用手机指南针量出大门朝向的度数，填在这里。手机拿平、离开铁器电器一米以上，读数稳定再记；用指南针默认的磁北即可。住公寓的，量自家大门的朝向。</p>
           <input inputMode="decimal" placeholder="例如 175" value={deg} onChange={(e) => setDeg(e.target.value)} aria-label="大门朝向度数" />
           <button type="button" disabled={!/^\d{1,3}(\.\d+)?$/.test(deg) || Number(deg) >= 360} onClick={() => set('shan', shanFromFacing(Number(deg)))}>算坐山</button>
-          <p className="alm-jia-small">背后的方向就是坐山。离两山交界不到 3° 时，最好请人到现场用罗盘复核。</p>
+          <p className="alm-jia-small">背后的方向就是坐山。这里只定到「哪一山」；手机读数常有几度误差，离两山交界不到 3° 时，最好请人到现场用罗盘复核。</p>
         </div>
         {sum && <button type="button" className="alm-jia-clear" onClick={() => save({})}>清除我家资料</button>}
       </div>

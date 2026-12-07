@@ -24,6 +24,8 @@ export interface XiangzhuResult {
   fushan: boolean;
   mingGood: boolean;
   shanGood: boolean;
+  /** 排序分（D-0012 W5）：吉项分轻重，减降等、否决。 */
+  score: number;
 }
 export type XzClass = '山重' | '命重' | '通用' | '葬事';
 
@@ -103,11 +105,16 @@ export function wuhuangGong(year: number): string {
 
 const gzOk = (s?: string) => !!s && s.length === 2 && GAN.includes(s[0]) && ZHI.includes(s[1]) && (GAN.indexOf(s[0]) % 2 === ZHI.indexOf(s[1]) % 2);
 export const validZhu = (z: Zhu) => (!z.gz || gzOk(z.gz)) && (!z.nv || gzOk(z.nv)) && (!z.shan || !!SHAN_ZHI[z.shan]);
+const SIKU = '辰戌丑未';
+/** 《铅弹子》卷二、卷七消灭日（书页 85、402–413）：农历日段内，忌日干之日，被消灭卦纳甲之山忌造葬。 */
+const XIAOMIE: [number, number, string, string][] = [[3, 7, '庚', '坤'], [8, 12, '丁', '震'], [13, 17, '甲', '兑'], [18, 22, '辛', '乾'], [23, 27, '丙', '巽'], [28, 2, '乙', '艮']];
+const inSeg = (d: number, a: number, b: number) => (a <= b ? d >= a && d <= b : d >= a || d <= b);
 
 /** 某日某事的相主扶山。ming：本命生年干支（婚嫁传女命）。 */
 export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, ming = NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz): XiangzhuResult {
   const cls = classOf(event);
-  const r: XiangzhuResult = { cls, veto: [], minor: [], good: [], notes: [], ming: false, fushan: false, mingGood: false, shanGood: false };
+  const r: XiangzhuResult = { cls, veto: [], minor: [], good: [], notes: [], ming: false, fushan: false, mingGood: false, shanGood: false, score: 0 };
+  let w = 0;
   const monthZhi = ZHI[(f.monthNo + 1) % 12];
   // ---- 相主
   if (ming && gzOk(ming)) {
@@ -123,10 +130,11 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       if (xunKong(ming).includes(f.zhi)) r.minor.push(`本命旬空日（${ming}旬空${xunKong(ming)}）`);
       if (chong(monthZhi, mz)) r.notes.push(`月建${monthZhi}冲本命${mz}（较日冲为轻）`);
       if (chong(f.yearZhi, mz)) r.notes.push(`太岁${f.yearZhi}冲本命${mz}（今年整年留意）`);
-      if (LIUHE[mz] === f.zhi) r.good.push(`日支${f.zhi}与本命${mz}六合`);
-      else if (sanhe(mz, f.zhi)) r.good.push(`日支${f.zhi}与本命${mz}三合`);
-      if (LU[mg] === f.zhi) r.good.push(`本命${mg}禄在${f.zhi}日`);
-      if (GUI[mg].includes(f.zhi)) r.good.push(`本命${mg}天乙贵人在${f.zhi}日`);
+      // 主命喜六合，三合次之（《造命宗镜集》¶4126–4130）
+      if (LIUHE[mz] === f.zhi) [w] = [w + 2, r.good.push(`日支${f.zhi}与本命${mz}六合`)];
+      else if (sanhe(mz, f.zhi)) [w] = [w + 1, r.good.push(`日支${f.zhi}与本命${mz}三合`)];
+      if (LU[mg] === f.zhi) [w] = [w + 1, r.good.push(`本命${mg}禄在${f.zhi}日`)];
+      if (GUI[mg].includes(f.zhi)) [w] = [w + 1, r.good.push(`本命${mg}天乙贵人在${f.zhi}日`)];
       r.mingGood = r.good.length > 0;
     }
   }
@@ -139,12 +147,18 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const [y] = date.split('-').map(Number);
     if (cls === '山重') {
       r.veto.push(...nian.map((x) => `${shan}山${x}`));
-      if (chong(monthZhi, sz)) r.veto.push(`月建${monthZhi}冲${shan}山`);
-      if (chong(f.zhi, sz)) r.minor.push(`日支${f.zhi}冲${shan}山`);
+      if (nian.some((x) => /^(阴府|年克)/.test(x))) r.notes.push('阴府、年克山家：《协纪》《罗经解定》照用，《铅弹子》以为不足信');
+      // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
+      const ku = SIKU.includes(sz);
+      if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`月建${monthZhi}冲${shan}山${ku ? '（四库山不甚忌冲）' : ''}`);
+      if (chong(f.zhi, sz)) (ku ? r.notes : r.minor).push(`日支${f.zhi}冲${shan}山${ku ? '（四库山不甚忌冲）' : ''}`);
+      const xm = XIAOMIE.find(([a, b, g]) => inSeg(Math.abs(f.lunarDay), a, b) && g === f.gan);
+      if (xm && NAJIA[xm[3]].includes(shan)) r.notes.push(`消灭日：${xm[3]}卦纳甲之山逢${f.gan}日（《铅弹子》，造房同忌）`);
       const before = r.good.length;
-      if (LIUHE[sz] === f.zhi) r.good.push(`日支${f.zhi}与${shan}山六合`);
-      else if (sanhe(sz, f.zhi)) r.good.push(`日支${f.zhi}与${shan}山三合`);
-      else if (sz === f.zhi) r.good.push(`日支与${shan}山比和`);
+      // 山向喜三合，六合轻（同上）
+      if (sanhe(sz, f.zhi)) [w] = [w + 2, r.good.push(`日支${f.zhi}与${shan}山三合`)];
+      else if (LIUHE[sz] === f.zhi) [w] = [w + 1, r.good.push(`日支${f.zhi}与${shan}山六合`)];
+      else if (sz === f.zhi) [w] = [w + 1, r.good.push(`日支与${shan}山比和`)];
       r.shanGood = r.good.length > before;
     } else {
       r.veto.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `${shan}山${x}`));
@@ -153,6 +167,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       if (GONG[shan] === gong) r.veto.push(`年家五黄到${gong}宫（${shan}山）`);
     }
   }
+  r.score = w - 2 * r.minor.length - 10 * r.veto.length;
   return r;
 }
 
@@ -162,9 +177,10 @@ const XING: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳', 巳: 
 
 /**
  * 十二时辰推荐（Y7：只推荐时辰，不改日子等级）。
- * 排除：时破（冲日）、时刑、五不遇（时干克日干）——《协纪》卷三十四用时法。
- * 加分（有出处）：时支与本命、坐山六合三合；时上本命禄、贵——同上，及千金歌「贵人制煞」。
- * 加分（据造命法，库内无专条，待《造命宗镜集》等补原文）：日冲命／山时取合解冲；日干克命干（或克山）时取通关五行。
+ * 排除：时破（冲日）、时刑、五不遇（时干克日干）——《协纪》卷三十四用时法；时冲月建、冲太岁——《造命宗镜集》¶5351（D-0012 W4）。
+ * 加分：时支与本命、坐山六合三合；时上本命禄、贵——协纪用时法、宗镜 ¶5351、¶5375（只作吉时，不写制煞）。
+ * 合解冲——《铅弹子》卷二「贪合忘冲」（书页 103）、卷七以时合解（417）；天克地冲不能用时辰化解。
+ * 通关——对坐山据《铅弹子》书页 375；对事主命据《滴天髓》通关之理类推（p036、p119）。
  */
 export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
   const ming = NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz;
@@ -177,10 +193,14 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
     if (chong(hz, f.zhi)) [ok] = [false, why.push(`时破（${hz}冲日支${f.zhi}）`)];
     if (XING[hz] === f.zhi || XING[f.zhi] === hz) [ok] = [false, why.push(`时刑（${hz}与${f.zhi}相刑）`)];
     if (KE[WX_GAN[hg]] === WX_GAN[f.gan]) [ok] = [false, why.push(`五不遇（时干${hg}克日干${f.gan}）`)];
+    const mzhi = ZHI[(f.monthNo + 1) % 12];
+    if (chong(hz, mzhi)) [ok] = [false, why.push(`时冲月建（${hz}冲${mzhi}）`)];
+    if (chong(hz, f.yearZhi)) [ok] = [false, why.push(`时冲太岁（${hz}冲${f.yearZhi}）`)];
     if (ming && gzOk(ming)) {
       const [mg, mz] = [ming[0], ming[1]];
+      const tkdc = chong(f.zhi, mz) && ganKe(f.gan, mg);
       if (chong(hz, mz)) [ok] = [false, why.push(`时支${hz}冲本命${mz}`)];
-      if (LIUHE[mz] === hz) why.push(chong(f.zhi, mz) ? `合解冲：日支冲本命，${hz}时与本命六合` : `${hz}时与本命六合`);
+      if (LIUHE[mz] === hz) why.push(tkdc ? `${hz}时与本命六合（但这天天克地冲，时辰化解不了）` : chong(f.zhi, mz) ? `合解冲：日支冲本命，${hz}时与本命六合` : `${hz}时与本命六合`);
       else if (sanhe(mz, hz)) why.push(`${hz}时与本命三合`);
       if (LU[mg] === hz) why.push(`本命禄到时（${mg}禄在${hz}）`);
       if (GUI[mg].includes(hz)) why.push(`本命贵人到时`);

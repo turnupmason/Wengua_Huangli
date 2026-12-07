@@ -78,7 +78,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
   // 排序键：越大越好，逐项比较（说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
   const key = [
-    xz ? xz.good.length - 2 * xz.minor.length - 10 * xz.veto.length : 0,
+    xz ? xz.score : 0,
     yes.length - no.length,
     -(grade ? DENG.indexOf(grade) : 0),
     big.length,

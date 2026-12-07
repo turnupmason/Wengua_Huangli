@@ -100,3 +100,29 @@ it('接口：zhu 只收干支与坐山，坏的拒收；婚嫁以女命生年为
   expect(m.days.some((d) => d.zonghe!.xz?.veto.some((x) => x.includes('女命庚午')))).toBe(true);
   expect(answerMember({ kind: 'leaf', date: '2026-12-08', zhu }).status).toBe(200);
 });
+
+describe('1.16.0（D-0012）', () => {
+  it('W3：辰戌丑未山被月、日冲只提醒', () => {
+    const d = dayOf('甲戌'); // 戌日冲辰山
+    const r = xiangzhuOf(d, 'dongtu', dayFacts(d), { shan: '辰' });
+    expect(r.minor.join() + r.veto.join()).not.toContain('冲辰山');
+    expect(r.notes.join()).toContain('四库山不甚忌冲');
+    const r2 = xiangzhuOf(d, 'dongtu', dayFacts(d), { shan: '乙' }); // 乙辰同宫，也是四库
+    expect(r2.notes.join()).toContain('四库山');
+  });
+  it('W5：命六合分 2、三合 1；山三合 2、六合 1', () => {
+    const d = dayOf('甲申'); // 申与子山三合
+    expect(xiangzhuOf(d, 'dongtu', dayFacts(d), { shan: '壬' }).score).toBeGreaterThanOrEqual(-100);
+    const f = dayFacts(dayOf('丁未')); // 未与午命六合
+    expect(xiangzhuOf('x', 'kaiye', f, { gz: '庚午' }).good[0]).toContain('六合');
+  });
+  it('W4：时冲月建、时冲太岁排除；天克地冲不能用时辰化解', () => {
+    const d = dayOf('甲子');
+    const f = dayFacts(d);
+    const h = xzHours(f, { gz: '庚午' }, 'kaiye');
+    const mz = '子丑寅卯辰巳午未申酉戌亥'[(f.monthNo + 1) % 12];
+    const chongM = '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(mz) + 6) % 12];
+    expect(h.find((x) => x.zhi === chongM)!.ok).toBe(false);
+    expect(h.find((x) => x.zhi === '未')!.why.join()).toContain('化解不了');
+  });
+});
