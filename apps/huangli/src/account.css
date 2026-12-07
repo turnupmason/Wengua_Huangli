@@ -1,7 +1,7 @@
 /* 账号入口（顶栏）与账号页（AccountSheet.tsx）。色票沿用 app.css。 */
 .app-acct {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
-  background: var(--zhu); color: #fff; font: 600 14px var(--sn); white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2);
+  background: none; color: var(--mo); font: 600 14px var(--sn); white-space: nowrap; cursor: pointer;
 }
 .app-acct:disabled { opacity: 0.5; cursor: default; }
 .app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 500; }
@@ -11,7 +11,6 @@
 .app-acct.is-member .app-acct-s { color: var(--ji); font-weight: 600; }
 .app-acct.is-error .app-acct-s { color: var(--xiong); }
 @media (max-width: 560px) {
-  .app-big { display: none; } /* 窄屏的「较大字号」在账号页里 */
   .app-acct { padding: 0 12px; }
   .app-acct.is-in { position: relative; padding: 0; width: 44px; justify-content: center; border: 0; }
   .app-acct-s { display: none; }

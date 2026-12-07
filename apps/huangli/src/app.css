@@ -25,22 +25,26 @@ html.is-big .app-main { zoom: 1.18; }
 }
 .app-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--mo); text-decoration: none; font: 600 18px var(--hd); letter-spacing: 0.08em; white-space: nowrap; }
 .app-brand img { border-radius: 7px; }
-.app-tabs { display: flex; gap: 2px; margin-left: auto; }
-.app-tabs a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--mo-2); text-decoration: none; font: 15px var(--sn); }
-.app-tabs a[aria-current='page'] { background: var(--mo); color: var(--xuan); font-weight: 600; }
-.app-big { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: 14px var(--sn); cursor: pointer; }
-.app-big[aria-pressed='true'] { border-color: var(--mo); color: var(--mo); font-weight: 600; }
-@media (max-width: 560px) {
-  .app-brand span { font-size: 16px; }
-  .app-tabs a { padding: 0 9px; font-size: 14px; }
-  .app-big { padding: 0 9px; }
-}
-@media (max-width: 400px) { .app-brand span { display: none; } }
+/* 频道：桌面紧跟品牌；手机移到底部标签栏。账号靠右。 */
+.app-tabs { display: flex; gap: 4px; margin-left: 20px; }
+.app-tabs a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--mo-2); text-decoration: none; font: 15px var(--sn); }
+.app-tabs a:hover { color: var(--mo); }
+.app-tabs a[aria-current='page'] { background: var(--rule); color: var(--mo); font-weight: 600; }
+.app-head .app-acct { margin-left: auto; }
 .app-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
-.app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: 12px/1.6 var(--sn); color: var(--mo-3); }
-.app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
-.app-ent.is-member { border-color: var(--ji); color: var(--ji); }
-.app-ent.is-error { border-color: var(--xiong); color: var(--xiong); }
+.app-foot { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: 12px/1.6 var(--sn); color: var(--mo-3); }
+@media (max-width: 560px) {
+  .app-head { backdrop-filter: none; background: var(--xuan); } /* backdrop-filter 会让底部标签栏的 fixed 定位失效 */
+  .app-brand { font-size: 17px; }
+  .app-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; gap: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--xuan); border-top: 1px solid var(--rule-2);
+  }
+  .app-tabs a { position: relative; min-height: 56px; padding: 0; border-radius: 0; color: var(--mo-3); }
+  .app-tabs a[aria-current='page'] { background: none; color: var(--mo); }
+  .app-tabs a[aria-current='page']::before { content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--mo); }
+  .app-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+}
 
 /* 触控区域至少 44px（选事项、月历导航、今天） */
 .app .alm-events button { min-height: 44px; height: auto; }
@@ -71,6 +75,7 @@ html.is-big .app-main { zoom: 1.18; }
 .alm-bar b { font: 600 20px var(--hd); color: #8fe0aa; }
 .alm-bar button { margin-left: auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: #fff; font: 600 15px var(--sn); cursor: pointer; }
 @media (prefers-color-scheme: dark) { .alm-bar b { color: #1d6b3a; } }
+@media (max-width: 560px) { .alm-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); } } /* 让出底部标签栏 */
 
 /* 详情：通用与专项、展开细节、分享 */
 .alm-scope { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: 14px/1.7 var(--sn); color: var(--mo-2); }

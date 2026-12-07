@@ -122,7 +122,6 @@ export function App() {
           <a href="#/pro" aria-current={tab === 'pro' ? 'page' : undefined}>出日课</a>
           <a href="#/dianji" aria-current={tab === 'dianji' ? 'page' : undefined}>典籍</a>
         </nav>
-        <button type="button" className="app-big" aria-pressed={big} onClick={() => setBig(!big)} title="较大字号">{big ? '标准字' : '大字'}</button>
         {user ? (
           <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}`}>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
@@ -144,8 +143,7 @@ export function App() {
       </main>
       {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} big={big} onBig={setBig} onClose={() => setSheet(null)} />}
       <footer className="app-foot">
-        <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
-        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}</span>
+        Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见
       </footer>
     </div>
   );
