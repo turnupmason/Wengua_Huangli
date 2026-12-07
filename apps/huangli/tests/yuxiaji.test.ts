@@ -32,7 +32,9 @@ describe('玉匣记择日', () => {
     for (const e of EVENTS) {
       if (e.match) continue; // 1.3.0 按农历日、大小月或多表判定的入口，见 tests/rule-a-events.test.ts
       const sizes = e.byMonth ? Object.values(e.byMonth).map((s) => s.size) : [e.list!.size];
-      for (const n of sizes) expect(n).toBeGreaterThan(1);
+      // 1.12.0《鳌头通书》逐月表：有的月份书中只列一日或注「无吉日」，照录；只要求全年有日。
+      if (e.section.includes('《鳌头通书》')) expect(sizes.reduce((x, y) => x + y, 0), e.id).toBeGreaterThan(1);
+      else for (const n of sizes) expect(n).toBeGreaterThan(1);
     }
   });
 
