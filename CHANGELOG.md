@@ -2,7 +2,7 @@
 
 ## 2026-12-07 · 网页版上线最新版；典籍、推算在线上可用；手机窄屏不溢出
 - 创始人「修复完部署啊，肯定最新的」：主线 claude/huangli-bootstrap 推送后由 Cloudflare 自动部署 wengua-huangli；线上 /huangli/api/almanac/ziliao 已是 1.18.0 时辰口径。
-- 典籍资料此前没进 Worker，线上 /api/knowledge 一律 404（典籍、解梦、坐向配日子打不开）：构建时复制进 dist/kb/，Worker 加 /api/knowledge/*，会员把关不变，/kb/* 不让直接下载。
+- 典籍资料此前没进 Worker，线上 /api/knowledge 一律 404（典籍、解梦、坐向配日子打不开）：构建时由 scripts/build-kb.ts 算好书目、清理稿、解梦表放进 dist/kb/，Worker 加 /api/knowledge/* 只读现成结果，会员把关不变，/kb/* 不让直接下载。
 - 选日子日历在 360 宽超出 15px、顶栏在 412 宽超出约 35px：收窄后 320–680 宽各页不再横向溢出。
 - 验证：npx tsc --noEmit 通过；npx vitest run 608 passed／1 skipped；npm run build:site 通过（dist 488 个文件，kb 40MB）。
 

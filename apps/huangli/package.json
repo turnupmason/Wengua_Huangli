@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "build:site": "tsc --noEmit && vite build --mode site",
+    "build": "tsc --noEmit && vite build && vite-node scripts/build-kb.ts",
+    "build:site": "tsc --noEmit && vite build --mode site && vite-node scripts/build-kb.ts",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

@@ -22,8 +22,25 @@ export interface KnowledgeFiles {
 }
 
 interface Built { index: DianjiIndex; docs: Set<string>; data: Set<string>; titles: Record<string, string> }
+/** 构建时算好的书目（scripts/build-kb.ts 写 kb/built.json）；Worker 冷启动不再读原稿、逐篇清理。 */
+export interface BuiltJson { index: DianjiIndex; docs: string[]; data: string[]; titles: Record<string, string>; bookOf: Record<string, string> }
+/** Worker 用的现成资料：书目、按书分的清理后讲解稿（kb/book/Bxxx.json）、解梦表。 */
+export interface Prebuilt {
+  built(): Promise<BuiltJson>;
+  /** 清理后的一篇讲解稿；book 为它所属的书。不缓存（Worker 内存有限）。 */
+  cleaned(p: string, book: string): Promise<string>;
+  dreams(): Promise<DreamSymbol[]>;
+}
+type Built2 = Built & { bookOf?: Record<string, string> };
+export const builtToJson = (b: Built): BuiltJson => ({
+  index: b.index,
+  docs: [...b.docs],
+  data: [...b.data],
+  titles: b.titles,
+  bookOf: Object.fromEntries(b.index.fields.flatMap((f) => f.books.flatMap((bk) => bk.docs.map((d) => [d.path, bk.id])))),
+});
 const BOOK_RE = /^B\d{3}/;
-let built: Promise<Built> | null = null;
+let built: Promise<Built2> | null = null;
 const cleaned = new Map<string, Promise<string>>();
 
 /** 去掉 Markdown 记号，留可读文字。 */
@@ -70,6 +87,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
   return { index: { fields, docCount: docs.size }, docs, data, titles };
 }
 
+type DocReader = (p: string) => Promise<string>;
 const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
   let t = cleaned.get(p);
   if (!t) cleaned.set(p, (t = files.read(p).then((s) => cleanDoc(s, b.titles))));
@@ -77,7 +95,7 @@ const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
 };
 
 /** 行级检索（在清理后的文字上）：所有词（空格分开）同在一行即命中；附最近的标题。 */
-export async function search(files: KnowledgeFiles, built0: Built, q: string, limit = 300): Promise<{ total: number; hits: DianjiHit[] }> {
+export async function search(read: DocReader, built0: Built, q: string, limit = 300): Promise<{ total: number; hits: DianjiHit[] }> {
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5);
   if (!terms.length) return { total: 0, hits: [] };
   const hits: DianjiHit[] = [];
@@ -85,7 +103,7 @@ export async function search(files: KnowledgeFiles, built0: Built, q: string, li
   for (const f of built0.index.fields)
     for (const b of f.books)
       for (const d of b.docs) {
-        const lines = (await cleanedDoc(files, built0, d.path)).split('\n');
+        const lines = (await read(d.path)).split('\n');
         let heading = '';
         lines.forEach((line, i) => {
           if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
@@ -147,13 +165,15 @@ async function memberOfToken(authorization: string | null, env: AccountEnv): Pro
 
 export async function handleKnowledgeRequest(
   req: { method: string; path: string; params: URLSearchParams; authorization: string | null },
-  env: AccountEnv & { files: KnowledgeFiles; member?: (authorization: string | null) => Promise<boolean> },
+  env: AccountEnv & { files: KnowledgeFiles; pre?: Prebuilt; member?: (authorization: string | null) => Promise<boolean> },
 ): Promise<Answer> {
   try {
     if (req.method !== 'GET') return { status: 405, body: { error: 'method' } };
-    built ??= buildIndex(env.files);
+    built ??= env.pre ? env.pre.built().then((j) => ({ ...j, docs: new Set(j.docs), data: new Set(j.data) })) : buildIndex(env.files);
     built.catch(() => (built = null));
-    const b = await built;
+    const b: Built2 = await built;
+    const pre = env.pre;
+    const read: DocReader = pre ? (p) => pre.cleaned(p, b.bookOf?.[p] ?? '') : (p) => cleanedDoc(env.files, b, p);
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
     const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
@@ -164,15 +184,15 @@ export async function handleKnowledgeRequest(
     if (what === 'index') return { status: 200, body: b.index };
     if (what === 'search') {
       const q = (req.params.get('q') ?? '').slice(0, 40);
-      return { status: 200, body: { q, ...(await search(env.files, b, q)) } };
+      return { status: 200, body: { q, ...(await search(read, b, q)) } };
     }
     if (what === 'dream') {
-      dreams ??= dreamIndex(env.files, b.titles);
+      dreams ??= pre ? pre.dreams() : dreamIndex(env.files, b.titles);
       dreams.catch(() => (dreams = null));
       return { status: 200, body: { symbols: await dreams } };
     }
     const p = req.params.get('p') ?? '';
-    if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await cleanedDoc(env.files, b, p) } };
+    if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await read(p) } };
     if (what === 'data' && b.data.has(p)) return { status: 200, body: { path: p, text: await env.files.read(p) } };
     return { status: 404, body: { error: 'not-found' } };
   } catch (e) {

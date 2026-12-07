@@ -1,34 +1,11 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { copyFile, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { docsFiles } from './scripts/docsFiles';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
-/** 「典籍」频道在开发服务器上直接读仓库 docs/（知识库、机读数据、逐本盘点）。 */
-const docsRoot = path.resolve(here, '../../docs');
-const docsText = new Map<string, Promise<string>>();
-const docsFiles = {
-  async list() {
-    const out: { path: string; size: number }[] = [];
-    const walk = async (rel: string) => {
-      for (const e of await readdir(path.join(docsRoot, rel), { withFileTypes: true })) {
-        const r = `${rel}/${e.name}`;
-        if (e.isDirectory()) await walk(r);
-        else out.push({ path: r, size: (await stat(path.join(docsRoot, r))).size });
-      }
-    };
-    for (const d of ['knowledge', 'dianji', 'sources/data']) await walk(d);
-    out.push({ path: 'sources/BOOKS.md', size: (await stat(path.join(docsRoot, 'sources/BOOKS.md'))).size });
-    return out;
-  },
-  read(p: string) {
-    let t = docsText.get(p);
-    if (!t) docsText.set(p, (t = readFile(path.join(docsRoot, p), 'utf8')));
-    return t;
-  },
-};
+/** 「典籍」频道在开发服务器上直接读仓库 docs/（scripts/docsFiles.ts；构建时由 scripts/build-kb.ts 算好给 Worker）。 */
 
 /**
  * /api/almanac 与 /api/entitlement 的开发服务器：与 Cloudflare Worker（worker/index.ts）运行同一个处理函数
@@ -91,33 +68,6 @@ function almanacApi(mode: string): Plugin {
   };
 }
 
-/**
- * 构建时把典籍资料（与开发服务器读的同一批 docs/ 文件）放进 dist/kb/：讲解稿（.md）按顶层目录合成 md-<目录>.json，
- * 机读数据逐个复制，另写 manifest.json（路径与大小）。Worker 的 /api/knowledge 经 ASSETS 绑定读它们——
- * 讲解稿合并成几个文件，是因为建书目要读 200 多篇，逐篇读会超出 Worker 单次请求的子请求上限。
- * kb/ 不能直接下载（wrangler.jsonc 让 /kb/* 先进 Worker，回 404），会员把关照旧。
- */
-const docsBundle: Plugin = {
-  name: 'huangli-docs-bundle',
-  apply: 'build',
-  async closeBundle() {
-    const out = path.resolve(here, 'dist/kb');
-    const files = await docsFiles.list();
-    const md: Record<string, Record<string, string>> = {};
-    for (const f of files) {
-      if (f.path.endsWith('.md')) {
-        (md[f.path.split('/')[0]] ??= {})[f.path] = await docsFiles.read(f.path);
-        continue;
-      }
-      await mkdir(path.dirname(path.join(out, f.path)), { recursive: true });
-      await copyFile(path.join(docsRoot, f.path), path.join(out, f.path));
-    }
-    await mkdir(out, { recursive: true });
-    for (const [dir, docs] of Object.entries(md)) await writeFile(path.join(out, `md-${dir}.json`), JSON.stringify(docs));
-    await writeFile(path.join(out, 'manifest.json'), JSON.stringify(files));
-  },
-};
-
 /** server/data/*.jsonl（逐行 JSON 资料）按文本导入，与 Worker 的 wrangler Text 规则一致。 */
 const jsonlText: Plugin = {
   name: 'huangli-jsonl-text',
@@ -126,7 +76,7 @@ const jsonlText: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText, docsBundle],
+  plugins: [react(), almanacApi(mode), jsonlText],
   server: { port: 5180 },
   preview: { port: 5181 },
   build: { target: 'es2020' },

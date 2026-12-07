@@ -1,14 +1,14 @@
 /**
  * 问卦•黄历 的 Cloudflare Worker（尚未部署；部署是独立的发布动作，见 docs/RELEASE.md）。
  * - /api/almanac/*、/api/almanac、/api/entitlement：server/almanac.ts（与开发服务器同一处理函数）
- * - /api/knowledge/*：server/knowledge.ts，读构建时复制进 dist/kb/ 的典籍资料（vite.config.ts docsBundle）；/kb/* 不让直接下载
+ * - /api/knowledge/*：server/knowledge.ts，读构建时算好的 dist/kb/（scripts/build-kb.ts）；/kb/* 不让直接下载
  * - 其余：静态页面（dist/，ASSETS 绑定）
  * 需要的变量（wrangler vars，非密钥）：SUPABASE_URL、SUPABASE_ANON_KEY —— 与原问卦 App 共用账号体系时
  * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
  * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）。
  */
 import { handleAlmanacRequest } from '../server/almanac';
-import { handleKnowledgeRequest, type KnowledgeFiles } from '../server/knowledge';
+import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
 
 interface Env {
   ASSETS: { fetch(input: Request | string): Promise<Response> };
@@ -22,32 +22,31 @@ interface Env {
 }
 
 /**
- * 典籍资料经 ASSETS 绑定读：讲解稿从合并的 kb/md-<目录>.json 取（每个 isolate 只读一次），机读数据逐个读。
- * 只读 manifest 里列出的文件（缺文件时资源服务会回首页，不能凭路径直接读）。
+ * 典籍资料经 ASSETS 绑定读构建时算好的 kb/（scripts/build-kb.ts）：书目 built.json、按书分的清理稿 book/Bxxx.json、
+ * 解梦 dream.json、机读数据原样。只读书目里列出的文件（缺文件时资源服务会回首页，不能凭路径直接读）。
  */
-let kb: KnowledgeFiles | null = null;
-const kbOf = (env: Env): KnowledgeFiles => {
-  const get = async (p: string) => {
-    const r = await env.ASSETS.fetch(`https://assets.local/kb/${p.split('/').map(encodeURIComponent).join('/')}`);
-    if (!r.ok) throw new Error(`kb ${p} ${r.status}`);
-    return r;
-  };
-  const chunks = new Map<string, Promise<Record<string, string>>>();
-  const chunk = (dir: string) => {
-    let c = chunks.get(dir);
-    if (!c) chunks.set(dir, (c = get(`md-${dir}.json`).then((r) => r.json() as Promise<Record<string, string>>)));
-    c.catch(() => chunks.delete(dir));
-    return c;
-  };
-  return (kb ??= {
-    list: async () => (await get('manifest.json')).json(),
-    read: async (p) => {
-      if (!p.endsWith('.md')) return (await get(p)).text();
-      const t = (await chunk(p.split('/')[0]))[p];
+const kbGet = async (env: Env, p: string) => {
+  const r = await env.ASSETS.fetch(`https://assets.local/kb/${p.split('/').map(encodeURIComponent).join('/')}`);
+  if (!r.ok) throw new Error(`kb ${p} ${r.status}`);
+  return r;
+};
+const kbFiles = (env: Env): KnowledgeFiles => ({
+  list: async () => [],
+  read: async (p) => (await kbGet(env, p)).text(),
+});
+/** 每个请求新建一份：只留最近读的一本书（检索按书依次读，46 次资源读取；不跨请求缓存，省内存）。 */
+const kbPre = (env: Env): Prebuilt => {
+  let last: { book: string; docs: Promise<Record<string, string>> } | null = null;
+  return {
+    built: async () => (await kbGet(env, 'built.json')).json(),
+    cleaned: async (p, book) => {
+      if (last?.book !== book) last = { book, docs: kbGet(env, `book/${book}.json`).then((r) => r.json() as Promise<Record<string, string>>) };
+      const t = (await last.docs)[p];
       if (t === undefined) throw new Error(`kb ${p} missing`);
       return t;
     },
-  });
+    dreams: async () => (await kbGet(env, 'dream.json')).json(),
+  };
 };
 
 const corsOf = (origin: string | null, env: Env): Record<string, string> => {
@@ -76,7 +75,7 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       const answer = await handleKnowledgeRequest(
         { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization') },
-        { files: kbOf(env), supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1' },
+        { files: kbFiles(env), pre: kbPre(env), supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1' },
       );
       return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
