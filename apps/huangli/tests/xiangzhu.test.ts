@@ -166,3 +166,14 @@ it('每件事都有白话说明', async () => {
   const { EVENT_LIST } = await import('../src/domain/almanacShared');
   for (const e of EVENT_LIST) expect(EVENT_PLAIN[e.id], e.id).toBeTruthy();
 });
+
+it('1.17.0（D-0013）：年克山家、阴府只算稍有不利，岁破、三煞仍不宜', () => {
+  const d = '2026-12-08'; // 丙午年：子山岁破、三煞、阴府
+  const r = xiangzhuOf(d, 'dongtu', dayFacts(d), { shan: '子' });
+  expect(r.veto.join()).toContain('岁破');
+  expect(r.veto.join()).not.toContain('阴府');
+  expect(r.minor.join()).toContain('阴府');
+  const k = xiangzhuOf('2027-06-01', 'dongtu', dayFacts('2027-06-01'), { shan: '坤' }); // 丁未年坤山年克
+  expect(k.veto.join()).not.toContain('年克');
+  expect(k.minor.join()).toContain('年克山家');
+});

@@ -146,8 +146,9 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const nian = shanNianSha(shan, date, f);
     const [y] = date.split('-').map(Number);
     if (cls === '山重') {
-      r.veto.push(...nian.map((x) => `房子坐向（${shan}山）今年逢${x}`));
-      if (nian.some((x) => /^(阴府|年克)/.test(x))) r.notes.push('阴府、年克山家：《协纪》《罗经解定》照用，《铅弹子》以为不足信');
+      // 岁破、三煞仍不宜；年克山家、阴府太岁各书有争议、有化解法，只算稍有不利（创始人 2026-12-07「放宽成稍有不利」，D-0013）
+      for (const x of nian) (/^(阴府|年克)/.test(x) ? r.minor : r.veto).push(`房子坐向（${shan}山）今年逢${x}`);
+      if (nian.some((x) => /^(阴府|年克)/.test(x))) r.notes.push('年克山家、阴府太岁：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利');
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
       if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);

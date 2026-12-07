@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.16.0',
+  version: '1.17.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -355,7 +355,7 @@ export interface AlmanacEventAnswer {
   nextGood: string | null;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
-  /** 填了坐山、且是动土修造一类时：坐山本年逢的年神（岁破、三煞、年克山家、阴府），整年不宜。 */
+  /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */
   shanBlock?: string[];
 }
 

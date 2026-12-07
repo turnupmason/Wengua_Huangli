@@ -155,7 +155,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   }
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
   const mid = `${month}-15`;
-  const shanBlock = zhu?.shan && classOf(event) === '山重' ? shanNianSha(zhu.shan, mid, dayFacts(mid)).map((x) => x.replace(/（.*$/, '').replace(/^坐/, '')) : [];
+  const shanBlock = zhu?.shan && classOf(event) === '山重' ? shanNianSha(zhu.shan, mid, dayFacts(mid)).filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => x.replace(/（.*$/, '').replace(/^坐/, '')) : [];
   return { ruleset: RULESET_TAG, days, nextGood, yearWarn, ...(shanBlock.length ? { shanBlock } : {}) };
 }
 

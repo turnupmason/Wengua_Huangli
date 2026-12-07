@@ -21,7 +21,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.16.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.17.0.json';
+import v1160 from './fixtures/baseline-yuxiaji-compat-1.16.0.json';
 import v1150 from './fixtures/baseline-yuxiaji-compat-1.15.0.json';
 import v1140 from './fixtures/baseline-yuxiaji-compat-1.14.0.json';
 import v1130 from './fixtures/baseline-yuxiaji-compat-1.13.0.json';
@@ -388,10 +389,20 @@ describe('1.15.0：相主扶山（D-0011）只在填了事主生年或坐山时�
 
 describe('1.16.0：相主扶山修订（D-0012）只在填了「我家」资料时起作用；不填与 1.15.0 逐日相同', () => {
   it('玉匣记专项、综合等级、婚嫁、撕页都与 1.15.0 相同', () => {
-    expect(base.events).toEqual(v1150.events);
-    expect(base.jiaqu).toEqual(v1150.jiaqu);
-    expect(base.zonghe).toEqual(v1150.zonghe);
-    expect(base.zongheJiaqu).toEqual(v1150.zongheJiaqu);
-    expect(base.leaves).toEqual(v1150.leaves);
+    expect(v1160.events).toEqual(v1150.events);
+    expect(v1160.jiaqu).toEqual(v1150.jiaqu);
+    expect(v1160.zonghe).toEqual(v1150.zonghe);
+    expect(v1160.zongheJiaqu).toEqual(v1150.zongheJiaqu);
+    expect(v1160.leaves).toEqual(v1150.leaves);
+  });
+});
+
+describe('1.17.0：年克山家、阴府改稍有不利（D-0013），只在填了坐向时起作用；不填与 1.16.0 逐日相同', () => {
+  it('玉匣记专项、综合等级、婚嫁、撕页都与 1.16.0 相同', () => {
+    expect(base.events).toEqual(v1160.events);
+    expect(base.jiaqu).toEqual(v1160.jiaqu);
+    expect(base.zonghe).toEqual(v1160.zonghe);
+    expect(base.zongheJiaqu).toEqual(v1160.zongheJiaqu);
+    expect(base.leaves).toEqual(v1160.leaves);
   });
 });
