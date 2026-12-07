@@ -52,6 +52,7 @@ async function selectedState(page) {
     await page.waitForSelector('.alm-rows dt');
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);
     if (name === 'mobile') await page.screenshot({ path: `${shots}/${name}-pick-detail.png` });
+    if (name === 'mobile') await page.click('.alm-sheet-x'); // 手机上详情是底部弹层，先关掉再翻月
     // 跨月（跨年）：12 月 → 次年 1 月
     await page.click('button[aria-label="下个月"]');
     await page.waitForFunction(() => location.hash.includes('m=2027-01'));

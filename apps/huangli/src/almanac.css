@@ -36,15 +36,15 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
   height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo);
   font: 15px var(--sn); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.alm-events button:hover { border-color: var(--zhu); color: var(--zhu); }
-.alm-events button.on { background: var(--zhu); border-color: var(--zhu); color: #fff; box-shadow: 0 6px 16px -8px rgba(172, 81, 69, 0.7); }
+.alm-events button:hover { border-color: var(--mo-3); }
+.alm-events button.on { background: var(--mo); border-color: var(--mo); color: var(--xuan); font-weight: 600; }
 /* 选事分组（2026-12-06：入口增至 40 个，分组显示；换行不横滑） */
 .alm-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .alm-groups button {
   min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo-2);
   font: 14px var(--sn); white-space: nowrap; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.alm-groups button:hover { border-color: var(--zhu); color: var(--zhu); }
+.alm-groups button:hover { border-color: var(--mo-3); }
 .alm-groups button[aria-pressed='true'] { background: var(--mo); border-color: var(--mo); color: var(--xuan); font-weight: 600; }
 .alm-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-couple label { display: grid; gap: 6px; font: 14px var(--sn); color: var(--mo-2); }
@@ -64,7 +64,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(23, 37, 42, 0.45); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
 .alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: 20px; line-height: 1; cursor: pointer; }
-.alm-nav:hover { border-color: var(--zhu); color: var(--zhu); }
+.alm-nav:hover { border-color: var(--mo-3); }
 .alm-ym { display: flex; align-items: center; gap: 2px; margin: 0 4px; }
 .alm-ym select {
   appearance: none; -webkit-appearance: none; height: 38px; padding: 0 20px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--mo); cursor: pointer;
@@ -73,7 +73,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
   background-position: right 7px center, right 3px center; background-size: 4px 4px; background-repeat: no-repeat;
 }
 .alm-ym select:hover { background-color: var(--rule); }
-.alm-today-btn { margin-left: auto; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 14px var(--sn); cursor: pointer; }
+.alm-today-btn { margin-left: auto; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 14px var(--sn); cursor: pointer; }
 .alm-today-btn:disabled { opacity: 0.35; cursor: default; }
 .alm-calnote { margin: 8px 2px 10px; font: 14px var(--sn); color: var(--mo-3); }
 .alm-calnote b { color: var(--ji); font-size: 15px; }
@@ -305,3 +305,35 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-books { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .alm-books li { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); overflow-wrap: anywhere; }
 .alm-books .alm-row-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* 2026-12-07 界面梳理：选好事后收成一行；原因、诸书、比较方法收起；窄屏点一天从底部弹出详情 */
+.alm-chosen { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; }
+.alm-chosen b { display: inline-grid; place-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 16px var(--sn); }
+.alm-chosen button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font: 15px var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.alm-why { margin-top: 6px; }
+.alm-why > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font: 600 14px var(--sn); }
+.alm-why .alm-scope { margin: 10px 0 0; color: var(--mo-2); }
+.alm-duizhao > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; margin: 0; }
+.alm-rank-wrap > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 14px var(--sn); color: var(--mo-2); }
+.alm-rank-wrap .alm-rank { margin: 4px 0 0; }
+.alm-why > summary, .alm-duizhao > summary, .alm-rank-wrap > summary { list-style: none; gap: 6px; }
+.alm-why > summary::-webkit-details-marker, .alm-duizhao > summary::-webkit-details-marker, .alm-rank-wrap > summary::-webkit-details-marker { display: none; }
+.alm-why > summary::after, .alm-duizhao > summary::after, .alm-rank-wrap > summary::after { content: '›'; font-size: 18px; line-height: 1; transition: transform .15s; }
+.alm-why[open] > summary::after, .alm-duizhao[open] > summary::after, .alm-rank-wrap[open] > summary::after { transform: rotate(90deg); }
+.alm-sheet-x, .alm-sheet-bg, .alm-sheet-date { display: none; }
+@media (max-width: 999px) {
+  .alm-page > .alm-side:not(.is-sheet) { display: none; }
+  .alm-page > .alm-side.is-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px 12px calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 20px 20px 0 0; background: var(--xuan); box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.5);
+  }
+  .alm-sheet-bg { display: block; position: fixed; inset: 0; z-index: 65; background: rgba(10, 14, 13, 0.5); }
+  /* 弹层顶：日期一行，右边关闭；滚动时停在顶上 */
+  .is-sheet > .alm-sheet-x { display: grid; place-items: center; position: sticky; top: 0; z-index: 2; justify-self: end; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font-size: 16px; cursor: pointer; }
+  .is-sheet > .alm-sheet-date { margin: -58px 56px 0 4px; min-height: 44px; display: flex; align-items: center; font: 600 18px var(--hd); letter-spacing: 0.06em; color: var(--mo); }
+  /* 窄屏月历头放得下：年月字小一点 */
+  .alm-calhead { gap: 4px; }
+  .alm-ym { margin: 0; }
+  .alm-ym select { font-size: 19px; padding: 0 16px 0 4px; }
+  .alm-today-btn { padding: 0 10px; }
+}

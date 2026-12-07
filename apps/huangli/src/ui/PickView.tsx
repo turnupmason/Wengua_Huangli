@@ -8,8 +8,8 @@
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；五家合看的综合等级），不只靠颜色；可分享给家人。
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { YUXIAJI_SOURCE, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
@@ -53,6 +53,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const marking = event !== 'all' && !needCouple;
   const [y, m] = month.split('-').map(Number);
   const listRef = useRef<HTMLDivElement>(null);
+  // 选好事以后事项区收成一行；手机与平板上点一天从底部弹出详情。
+  const [choosing, setChoosing] = useState(initial.event === 'all');
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!sheet) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [sheet]);
 
   useEffect(() => onRoute({ event, month, date: selected, bride, groom }), [event, month, selected, bride, groom]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -101,9 +110,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     setMonth(date.slice(0, 7));
     setSelected(date);
     setAutoPick(null);
+    setSheet(true);
   };
   const pick = (id: EventId | 'all') => {
     setEvent(id);
+    if (id !== 'all') setChoosing(false);
     // 换了事项：若已选日不在候选里，等新候选到了自动选第一个；已选日仍保留到那时。
     if (id !== 'all') setAutoPick((a) => a ?? 'event');
   };
@@ -115,24 +126,30 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   return (
     <div className="alm-page">
       <header className="alm-pagehead">
-        <div>
-          <p className="alm-kicker">按事选日</p>
-          <h2>要看什么事？</h2>
-        </div>
+        <h2>要看什么事？</h2>
       </header>
 
       <div className="alm-pick">
-        <p className="alm-label">
-          <b>选一件要办的事{entitlement !== 'member' && <span className="alm-member-tag">会员</span>}</b>
-          日历上会标出宜办的日子，每个候选日都写明理由；只看黄历，就看每天的宜忌（免费）。
-        </p>
-        <EventPicker
-          value={event}
-          onPick={pick}
-          radio
-          locked={!member}
-          lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
-        />
+        {choosing || event === 'all' ? (
+          <>
+            <p className="alm-label">
+              日历上会标出宜办的日子，每个候选日都写明理由；只看黄历，就看每天的宜忌（免费）。
+              {entitlement !== 'member' && <span className="alm-member-tag">选事需会员</span>}
+            </p>
+            <EventPicker
+              value={event}
+              onPick={pick}
+              radio
+              locked={!member}
+              lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
+            />
+          </>
+        ) : (
+          <p className="alm-chosen">
+            <b>{eventLabel(event)}</b>
+            <button type="button" onClick={() => setChoosing(true)}>换一件事</button>
+          </p>
+        )}
         {event === 'jiaqu' && (
           <div className="alm-couple">
             <label>
@@ -237,8 +254,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
         </div>
 
-        {eventReady && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} />}
-
         {eventReady && good.length > 0 && (
           <div className="alm-list" ref={listRef} id="candidates">
             <h3>{y}年{m}月宜{eventLabel(event)}的日子（{good.length}，好的在前）</h3>
@@ -249,9 +264,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="d"><b>{Number(f.date.slice(8))}</b><small>周{WEEK[weekday(f.date)]}</small></span>
                     <span className="t">
                       <b>农历{f.lunarLabel} · {f.ganzhi}日</b>
-                      {f.zonghe && <small>{plainVotes(f.zonghe)}</small>}
-                      <small>{f.reasons.map(plainYxj).join('；') || `${f.jianchu}日`}</small>
-                      {f.cautions.some(shown) && <small className="c">留意：{f.cautions.filter(shown).map(plainCaution).join('；')}</small>}
+                      <small>{f.zonghe ? plainVotes(f.zonghe) : f.reasons.map(plainYxj).join('；') || `${f.jianchu}日`}</small>
                     </span>
                     <span className="seals">
                       {bestDates.has(f.date) && <em className="seal is-best">最吉</em>}
@@ -263,13 +276,21 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             </ul>
           </div>
         )}
+        {eventReady && (rank.best.length > 0 || rank.worst.length > 0) && (
+          <details className="alm-rank-wrap">
+            <summary>最好、最该避开的一天，怎么比出来的</summary>
+            <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} />
+          </details>
+        )}
       </div>
 
-      <div className="alm-side">
+      {sheet && <div className="alm-sheet-bg" onClick={() => setSheet(false)} aria-hidden="true" />}
+      <div className={`alm-side ${sheet ? 'is-sheet' : ''}`} aria-label="所选那天的详情">
+        <button type="button" className="alm-sheet-x" onClick={() => setSheet(false)} aria-label="关闭详情">✕</button>
         {selected ? (
           <>
-            <AlmanacLeaf date={selected} judged={selJudged} event={event} />
-            <DayDetail date={selected} event={event} couple={couple} member={member} judged={selJudged} />
+            <p className="alm-sheet-date">{Number(selected.slice(5, 7))}月{Number(selected.slice(8))}日 周{WEEK[weekday(selected)]}</p>
+            <DayDetail date={selected} event={event} couple={couple} member={member} judged={selJudged} leaf={<AlmanacLeaf date={selected} judged={selJudged} event={event} />} />
           </>
         ) : autoPick ? (
           <p className="alm-wait">正在找这个月的候选日…</p>
@@ -279,8 +300,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       </div>
 
       <p className="alm-foot">
-        宜忌依
-        <a href={YUXIAJI_SOURCE.url} target="_blank" rel="noopener noreferrer">{YUXIAJI_SOURCE.title}</a>（维基文库）。月份按节气月建，冲煞按日支；择日为传统民俗参考。
+        宜忌综合五部古书；月份按节气月建，冲煞按日支；择日为传统民俗参考。
       </p>
 
       {showBar && (
@@ -306,7 +326,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 }
 
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
-function DayDetail({ date, event, couple, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; member: boolean; judged: Judged | null }) {
+function DayDetail({ date, event, couple, member, judged, leaf }: { date: string; event: EventId | 'all'; couple?: Couple; member: boolean; judged: Judged | null; leaf: ReactNode }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
   const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}` : null;
   const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple));
@@ -333,15 +353,21 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
   };
   if (!member || error instanceof AlmanacLocked)
     return (
+      <>
+      {leaf}
       <section className="alm-basis">
         <h3 className="alm-basis-title">这一天的依据</h3>
         <AlmanacLock title="为什么宜、为什么忌" text="建除、二十八宿、九星值日、彭祖百忌、吉神与百事忌日，这一天每一条宜忌所依的原文，逐条列出。" />
         <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
       </section>
+      </>
     );
   const general = data?.rows.find((r) => r.k === '建除');
   const warns = data?.rows.filter((r) => r.k === '百事忌') ?? [];
+  // 先结论与诸书，再黄历纸，再时辰与细节。
   return (
+    <>
+    {((j && ev) || data?.duizhao) && (
     <section className={`alm-basis ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       {j && ev && (
         <div className={`alm-verdict ${isGood(j) ? 'is-yi' : 'is-ji'}`}>
@@ -349,6 +375,8 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
             这一天对「{eventLabel(ev)}」：{levelText(j)}
           </p>
           {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
+          <details className="alm-why">
+          <summary>为什么</summary>
           <p className="alm-why-note"><b>《玉匣记》{j.level === '忌' ? '说不宜的原因' : '说可以的原因'}</b></p>
           {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
             <p key={r}>{j.level === '忌' ? '✕' : '✓'} {plainYxj(r)}</p>
@@ -368,15 +396,20 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
             {j.zonghe?.why.map((r) => <p key={r}>{r}</p>)}
             {[...j.reasons, ...j.ji, ...j.cautions].map((r) => <p key={r}>{r}</p>)}
           </details>
-        </div>
-      )}
-      {ev && general && (
-        <div className="alm-scope">
-          <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
-          <p>上面的结论是把五部古书对「{eventLabel(ev)}」的说法合起来看的，其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
+          {general && (
+            <div className="alm-scope">
+              <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
+              <p>上面的结论是把五部古书对「{eventLabel(ev)}」的说法合起来看的，其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
+            </div>
+          )}
+          </details>
         </div>
       )}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
+    </section>
+    )}
+    {leaf}
+    <section className={`alm-basis ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       {ev && data?.hours && (
         <div className="alm-hours">
           <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」的十二时辰<b>综合</b>吉凶<small>按这件事重算；只作挑时辰参考，不改这一天的判定</small></>} />
@@ -413,6 +446,7 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
       </details>
       <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
     </section>
+    </>
   );
 }
 
@@ -421,8 +455,8 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   const lbl = ev ? eventLabel(ev) : '';
   const say = (v: string | null) => (v === '宜' ? `说可以${lbl}` : v === '忌' ? `说不宜${lbl}` : `没有提到${lbl}`);
   return (
-    <section className="alm-duizhao">
-      <h3 className="alm-basis-title">每部书怎么说</h3>
+    <details className="alm-duizhao">
+      <summary className="alm-basis-title">每部书怎么说</summary>
       {ev && !d.mapped && <p className="alm-why-note">「{lbl}」在这几部书的逐日表里找不到对应的说法，下面只列各书这天说宜做、忌做的事。</p>}
       <ul className="alm-books">
         {d.books.map((b) => (
@@ -444,7 +478,7 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
         ))}
       </ul>
       <p className="alm-src">按节气算，今天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和最好，天宁、地宁、人宁次之，其余为凶。</p>
-    </section>
+    </details>
   );
 }
 
