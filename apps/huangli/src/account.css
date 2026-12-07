@@ -79,7 +79,7 @@ html.acct-open { overflow: hidden; }
 .acct-primary:not(:disabled):hover { background: var(--zhu-2); }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
-.acct-link { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: 14px var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acct-link { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: 14px var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .acct-link:disabled { color: var(--mo-3); text-decoration: none; cursor: default; }
 .acct-link.is-danger { min-height: 0; padding: 0; color: var(--mo-3); font-size: 12px; }
 
@@ -132,3 +132,5 @@ html.acct-open { overflow: hidden; }
 .acct-big { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--mo-2); cursor: pointer; }
 .acct-big input { width: 18px; height: 18px; accent-color: var(--zhu); }
 @media (min-width: 561px) { .acct-big { display: none; } } /* 宽屏顶栏已有「大字」 */
+/* 开通页已有卖点卡说明「先登录」，下面那句重复的登录说明不再显示 */
+.acct-pitch + .acct-signin .acct-lede { display: none; }

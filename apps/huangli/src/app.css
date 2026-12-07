@@ -277,7 +277,7 @@ ul.zl-explain li + li { margin-top: 4px; }
   .print-sheet { width: auto; min-height: 0; padding: 0; box-shadow: none; }
 }
 
-.alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 14px/1.7 var(--sn); color: var(--jin); }
+.alm-lock-price { margin: 8px 0 0; font: 600 14px/1.7 var(--sn); color: var(--jin); }
 
 /* 1.10.0：造葬日课坐山资料、生年干支 */
 .pro-pair { display: contents; }
