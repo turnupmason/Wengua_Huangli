@@ -1,5 +1,12 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-07 · 官网：公司主页、黄历介绍页与网页版上线 wengualabs.com
+- 合并 claude/huangli-site（9469ed9、8bfcf32；创始人定「介绍页＋网页版都上」「公司主页＋两款产品」「Cloudflare 另接黄历仓库」）。
+- 介绍页 site/huangli/ 重做：四个频道各配实拍截图、五部通书合看、价格（D-0007、D-0009）、常见问题。
+- 网页版在 wengualabs.com/huangli/app/，接口 /huangli/api/*（避开原问卦的 /api/almanac）；`npm run build:site`（.env.site）；wrangler.jsonc 填公开 Supabase 值。Cloudflare 从本仓库 apps/huangli 自动部署 Worker wengua-huangli。
+- 原仓库 Wengua_Meihua 合并 site/wengualabs-home：/ 公司主页，/meihua 梅花易数介绍，/huangli 静态页与转发。
+- 验证：npx vitest run 529 passed／1 skipped；build、build:site 通过；原仓库 tsc、build、vitest 294 passed。步骤与验收见 docs/site/INTEGRATION.md。
+
 ## 2026-12-07 · 决策（文档）：会员分开（D-0009）
 - 黄历会员只开黄历，RevenueCat 权益 `huangli_member`；梅花易数会员也可用黄历；黄历服务器按「梅花易数会员 或 huangli_member」判断。
 - 读原仓库 claim-purchases：只读权益 `member`，黄历商品只挂 `huangli_member` 即不会被当成梅花易数会员，原仓库无需改代码。
