@@ -35,7 +35,7 @@
 ## 1. 介绍页 `/huangli`（只加文件）
 
 - 复制本仓库 `site/huangli/index.html` → 原仓库 `site/public/huangli/index.html`
-- 复制本仓库 `site/huangli/img/*.webp`（today、pick、pro、dianji 四张）→ 原仓库 `site/public/huangli/img/`
+- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、pro、dianji 四张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
 - 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。
 - 页面内所有「打开」按钮都指向 `/huangli/app/`（带尾斜杠）或其 hash 路由。
 
