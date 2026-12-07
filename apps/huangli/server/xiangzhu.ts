@@ -146,25 +146,25 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const nian = shanNianSha(shan, date, f);
     const [y] = date.split('-').map(Number);
     if (cls === '山重') {
-      r.veto.push(...nian.map((x) => `${shan}山${x}`));
+      r.veto.push(...nian.map((x) => `房子坐向（${shan}山）今年逢${x}`));
       if (nian.some((x) => /^(阴府|年克)/.test(x))) r.notes.push('阴府、年克山家：《协纪》《罗经解定》照用，《铅弹子》以为不足信');
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
-      if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`月建${monthZhi}冲${shan}山${ku ? '（四库山不甚忌冲）' : ''}`);
-      if (chong(f.zhi, sz)) (ku ? r.notes : r.minor).push(`日支${f.zhi}冲${shan}山${ku ? '（四库山不甚忌冲）' : ''}`);
+      if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);
+      if (chong(f.zhi, sz)) (ku ? r.notes : r.minor).push(`当日${f.zhi}日冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);
       const xm = XIAOMIE.find(([a, b, g]) => inSeg(Math.abs(f.lunarDay), a, b) && g === f.gan);
       if (xm && NAJIA[xm[3]].includes(shan)) r.notes.push(`消灭日：${xm[3]}卦纳甲之山逢${f.gan}日（《铅弹子》，造房同忌）`);
       const before = r.good.length;
       // 山向喜三合，六合轻（同上）
-      if (sanhe(sz, f.zhi)) [w] = [w + 2, r.good.push(`日支${f.zhi}与${shan}山三合`)];
-      else if (LIUHE[sz] === f.zhi) [w] = [w + 1, r.good.push(`日支${f.zhi}与${shan}山六合`)];
-      else if (sz === f.zhi) [w] = [w + 1, r.good.push(`日支与${shan}山比和`)];
+      if (sanhe(sz, f.zhi)) [w] = [w + 2, r.good.push(`当日${f.zhi}日与房子坐向（${shan}山）三合`)];
+      else if (LIUHE[sz] === f.zhi) [w] = [w + 1, r.good.push(`当日${f.zhi}日与房子坐向（${shan}山）六合`)];
+      else if (sz === f.zhi) [w] = [w + 1, r.good.push(`当日${f.zhi}日与房子坐向（${shan}山）同气`)];
       r.shanGood = r.good.length > before;
     } else {
-      r.veto.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `${shan}山${x}`));
+      r.veto.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `房子坐向（${shan}山）今年逢${x}`));
       // 年家紫白按立春换年：立春前仍算上一年
       const gong = wuhuangGong(f.yearZhi === ZHI[(y - 4) % 12] ? y : y - 1);
-      if (GONG[shan] === gong) r.veto.push(`年家五黄到${gong}宫（${shan}山）`);
+      if (GONG[shan] === gong) r.veto.push(`今年五黄飞到房子坐向（${shan}山，${gong}宫）`);
     }
   }
   r.score = w - 2 * r.minor.length - 10 * r.veto.length;
@@ -236,9 +236,9 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
         why.push(`通关：日柱吊到${zhu.shan}山（${gong}宫${gwx}）的是${riDao}（${riDaoWx}克${gwx}），${hz}时吊到的是${hDao}（${hDaoWx}），${riDaoWx}生${hDaoWx}、${hDaoWx}生${gwx}，化克为生（《铅弹子》书页 375）`);
       if (xieShan && (hDaoWx === shengWo(gwx!) || hDaoWx === gwx))
         why.push(`化泄：日柱吊到${zhu.shan}山的${riDao}（${riDaoWx}）泄${gwx}，${hz}时吊到的${hDao}（${hDaoWx}）${hDaoWx === gwx ? '比助' : '生扶'}坐山（《铅弹子》书页 377 化印化比）`);
-      if (chong(hz, sz)) [ok] = [false, why.push(`时支${hz}冲${zhu.shan}山`)];
-      if (LIUHE[sz] === hz) why.push(chong(f.zhi, sz) ? `合解冲：日支冲山，${hz}时与${zhu.shan}山六合` : `${hz}时与${zhu.shan}山六合`);
-      else if (sanhe(sz, hz)) why.push(`${hz}时与${zhu.shan}山三合`);
+      if (chong(hz, sz)) [ok] = [false, why.push(`${hz}时冲房子坐向`)];
+      if (LIUHE[sz] === hz) why.push(chong(f.zhi, sz) ? `合解冲：当日冲房子坐向，${hz}时与坐向六合` : `${hz}时与房子坐向六合`);
+      else if (sanhe(sz, hz)) why.push(`${hz}时与房子坐向三合`);
     }
     return { zhi: hz, gz: hg + hz, ok, why };
   });

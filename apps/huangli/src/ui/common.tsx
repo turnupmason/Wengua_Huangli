@@ -6,10 +6,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { fetchLeaf, fetchLeafZhu } from '../services/api';
 import { useJia, zhuOf } from '../services/jia';
-import { zhuKey } from '../domain/almanacShared';
+import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
+import { EVENT_PLAIN } from '../domain/eventPlain';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
 export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
@@ -57,11 +58,12 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
       <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
         {lead}
         {EVENT_GROUPS[group].ids.map((id) => (
-          <button key={id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} className={`${id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
+          <button key={id} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} className={`${id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
             {labelOf(id)}
           </button>
         ))}
       </div>
+      {value && value !== 'all' && <p className="alm-event-plain"><b>{labelOf(value)}</b>：{EVENT_PLAIN[value]}</p>}
     </>
   );
 }
@@ -138,8 +140,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
           <div className="leaf-yiji">
             <YiJi kind="yi" items={(mine ?? f).yi} none="诸事平平" />
             <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
-            {mine && <p className="leaf-mine">宜忌已按你家（{[zhu!.gz && `事主${zhu!.gz}年生`, zhu!.shan && `${zhu!.shan}山`].filter(Boolean).join('、')}）重算</p>}
           </div>
+          {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!)}）</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>

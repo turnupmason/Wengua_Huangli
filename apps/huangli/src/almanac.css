@@ -31,9 +31,11 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 /* 选事 */
 .alm-label { margin: 0 0 10px; font: 14px var(--sn); color: var(--mo-2); }
 .alm-label b { display: block; margin-bottom: 2px; font: 600 17px var(--hd); letter-spacing: 0.06em; color: var(--mo); }
-.alm-events { display: flex; flex-wrap: wrap; gap: 8px; }
+.alm-events { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+.alm-event-plain { margin: 10px 0 0; font: 14px/1.6 var(--sn); color: var(--mo-2); }
+.alm-event-plain b { color: var(--mo); font-weight: 600; }
 .alm-events button {
-  height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo);
+  height: 36px; padding: 0 10px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo);
   font: 15px var(--sn); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .alm-events button:hover { border-color: var(--zhu); color: var(--zhu); }
@@ -59,13 +61,14 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia-body input, .alm-jia-body select { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 16px var(--sn); min-width: 0; }
 .alm-jia-note, .alm-jia-small { margin: 0; font: 13px/1.6 var(--sn); color: var(--mo-2); }
 .alm-jia-compass { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.alm-jia-label { grid-column: 1 / -1; font: 14px var(--sn); color: var(--mo-2); }
 .alm-jia-compass p { grid-column: 1 / -1; margin: 0; font: 13px/1.6 var(--sn); color: var(--mo-2); }
 .alm-jia-compass button, .alm-jia-clear { height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 15px var(--sn); }
 .alm-jia-clear { justify-self: start; }
 .alm-xz { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--rule); }
 .alm-xz-hours { margin-top: 16px; }
 .alm-xz-hours p { margin: 6px 0; font: 14px/1.6 var(--sn); }
-.leaf-mine { margin: 6px 0 0; font: 12px var(--sn); color: var(--mo-2); }
+.leaf-mine { margin: 0; padding: 10px 18px; border-top: 1px dashed var(--rule-2); font: 13px/1.6 var(--sn); color: var(--mo-2); }
 .alm-couple .alm-src { grid-column: 1 / -1; margin: 0; }
 .alm-warnline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--xiong-bg); color: var(--xiong); font: 15px var(--sn); }
 @media (max-width: 999px) {

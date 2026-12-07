@@ -20,7 +20,7 @@ import { dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { eventHours, todayZiliao } from './today-extra';
-import { validZhu, xzHours } from './xiangzhu';
+import { classOf, shanNianSha, validZhu, xzHours } from './xiangzhu';
 
 export interface Answer {
   status: number;
@@ -144,7 +144,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   let nextGood: string | null = null;
   if (!days.some(isGood)) {
     const [y, m] = month.split('-').map(Number);
-    for (let k = 1; k <= 12 && !nextGood; k++) {
+    for (let k = 1; k <= 36 && !nextGood; k++) {
       const d = new Date(Date.UTC(y, m - 1 + k, 1));
       const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
@@ -154,7 +154,9 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
     }
   }
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
-  return { ruleset: RULESET_TAG, days, nextGood, yearWarn };
+  const mid = `${month}-15`;
+  const shanBlock = zhu?.shan && classOf(event) === '山重' ? shanNianSha(zhu.shan, mid, dayFacts(mid)).map((x) => x.replace(/（.*$/, '').replace(/^坐/, '')) : [];
+  return { ruleset: RULESET_TAG, days, nextGood, yearWarn, ...(shanBlock.length ? { shanBlock } : {}) };
 }
 
 export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zhu): AlmanacBasisAnswer {

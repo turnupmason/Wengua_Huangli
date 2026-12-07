@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, zhuKey } from '../domain/almanacShared';
+import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
@@ -196,11 +196,16 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : (
               <>
                 本月没有宜{eventLabel(event)}的日子
-                {nextGood ? <button type="button" onClick={() => goDate(nextGood)}>最近是{Number(nextGood.slice(0, 4)) !== y ? `${nextGood.slice(0, 4)}年` : ''}{Number(nextGood.slice(5, 7))}月{Number(nextGood.slice(8))}日 ›</button> : '，往后一年也没有'}
+                {nextGood ? <button type="button" onClick={() => goDate(nextGood)}>最近是{Number(nextGood.slice(0, 4)) !== y ? `${nextGood.slice(0, 4)}年` : ''}{Number(nextGood.slice(5, 7))}月{Number(nextGood.slice(8))}日 ›</button> : '，往后三年也没有合适的日子'}
                 <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
               </>
             )}
           </p>
+          {eventReady && eventData.data!.shanBlock && zhu?.shan && (
+            <p className="alm-why-note alm-shan-block">
+              你家大门朝{menXiang(zhu.shan).dir}。按古法，房子这个朝向今年逢{eventData.data!.shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这个方向'}）`).join('、')}，一整年都不宜动土、装修、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}。急着动工的，请择日师到现场看。
+            </p>
+          )}
           <div className={`alm-grid ${marking ? 'is-marking' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="grid" aria-busy={!sameMonth}>
             {!monthData.data && <p className="alm-wait alm-grid-wait">{monthData.error ? '日历暂时连不上，稍后再试' : '正在排这个月…'}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
@@ -566,22 +571,30 @@ const SECTIONS: Record<EventId, string> = {
 };
 const sectionOf = (id: EventId) => SECTIONS[id];
 
+/** 坐向年神的白话。 */
+const SHA_PLAIN: Record<string, string> = {
+  岁破: '当年太岁正好冲着这个方向',
+  三煞: '当年三煞占了这个方向',
+  年克山家: '当年的五行克这个朝向',
+  阴府太岁: '当年天干与这个朝向的卦气相克',
+};
+
 /** 相主扶山（1.15.0，D-0011）：这一天与事主生年、住宅坐向的配合。 */
 function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> }) {
   const head = xz.cls === '山重' ? '这件事以住宅坐向为主，兼看事主' : xz.cls === '命重' ? '这件事以事主本命为主' : xz.cls === '葬事' ? '丧葬之事，只看祭主是否天克地冲' : '这件事只排除冲犯事主的日子';
   return (
     <div className="alm-xz">
       <p className="alm-why-note"><b>与你家八字、坐向的配合</b>（{head}）</p>
-      {xz.veto.map((r) => <p key={r}>✕ {r}（不宜用）</p>)}
-      {xz.minor.map((r) => <p key={r}>△ {r}（等级降一等）</p>)}
-      {xz.good.map((r) => <p key={r}>✓ {r}</p>)}
+      {xz.veto.map((r) => <p key={r}>✕ 不宜：{r}</p>)}
+      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{r}</p>)}
+      {xz.good.map((r) => <p key={r}>✓ 有利：{r}</p>)}
       {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{r}</p>)}
       {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
     </div>
   );
 }
 
-/** 推荐时辰（D-0011 Y7）：只推荐时辰，不改这一天的等级。 */
+/** 推荐时辰（D-0011 Y7）：只推荐时辰，不改这一天的吉凶。 */
 function XzHours({ hours }: { hours: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
   const good = hours.filter((h) => h.ok && h.why.length);
   const bad = hours.filter((h) => !h.ok);
@@ -590,7 +603,7 @@ function XzHours({ hours }: { hours: NonNullable<AlmanacBasisAnswer['xzHours']> 
       <h3 className="alm-basis-title">按你家八字、坐向挑时辰</h3>
       {good.length ? good.map((h) => <p key={h.zhi}><b>{h.gz}时</b>：{h.why.join('；')}</p>) : <p className="alm-why-note">这一天没有特别相合的时辰。</p>}
       {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${h.why.filter((w) => /时破|时刑|五不遇|冲/.test(w)).join('、')}）`).join('；')}</p>}
-      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法，时冲月建、太岁据《造命宗镜集》；合解冲据《地理正义铅弹子砂水要诀》，天克地冲不能用时辰化解；对坐山的通关、化泄据同书九宫吊替（日柱、时柱各飞到坐山宫的干支相比）；对事主的通关据《滴天髓》通关之理推论。时辰只作挑选参考，不改这一天的等级。</p>
+      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法，时冲月建、太岁据《造命宗镜集》；合解冲据《地理正义铅弹子砂水要诀》，天克地冲不能用时辰化解；对坐山的通关、化泄据同书九宫吊替（日柱、时柱各飞到坐山宫的干支相比）；对事主的通关据《滴天髓》通关之理推论。时辰只作挑选参考，不影响这一天的吉凶判断。</p>
     </div>
   );
 }

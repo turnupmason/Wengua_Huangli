@@ -36,14 +36,14 @@ it('山重：坐山受克一票否决，封顶「凶」（Y3）', () => {
   const r = z('2026-12-08', 'dongtu', zhu);
   expect(z('2026-12-08', 'dongtu').tier).toBe('平');
   expect(r.tier).toBe('凶');
-  expect(r.xz!.veto.join()).toContain('子山岁破');
+  expect(r.xz!.veto.join()).toContain('（子山）今年逢岁破');
 });
 
 it('命重：搬家的坐山只避岁破、三煞、五黄（Y5）', () => {
   const r = xiangzhuOf('2026-12-08', 'banjia', dayFacts('2026-12-08'), zhu);
   expect(r.veto.every((x) => /岁破|坐三煞|五黄/.test(x))).toBe(true);
   // 午山：2026 年五黄到离宫
-  expect(xiangzhuOf('2026-06-01', 'banjia', dayFacts('2026-06-01'), { shan: '午' }).veto.join()).toContain('五黄到离宫');
+  expect(xiangzhuOf('2026-06-01', 'banjia', dayFacts('2026-06-01'), { shan: '午' }).veto.join()).toContain('五黄飞到房子坐向（午山，离宫）');
 });
 
 const dayOf = (gz: string, from = '2026-12-01') => {
@@ -105,10 +105,10 @@ describe('1.16.0（D-0012）', () => {
   it('W3：辰戌丑未山被月、日冲只提醒', () => {
     const d = dayOf('甲戌'); // 戌日冲辰山
     const r = xiangzhuOf(d, 'dongtu', dayFacts(d), { shan: '辰' });
-    expect(r.minor.join() + r.veto.join()).not.toContain('冲辰山');
-    expect(r.notes.join()).toContain('四库山不甚忌冲');
+    expect(r.minor.join() + r.veto.join()).not.toContain('冲房子坐向');
+    expect(r.notes.join()).toContain('不甚忌冲');
     const r2 = xiangzhuOf(d, 'dongtu', dayFacts(d), { shan: '乙' }); // 乙辰同宫，也是四库
-    expect(r2.notes.join()).toContain('四库山');
+    expect(r2.notes.join()).toContain('不甚忌冲');
   });
   it('W5：命六合分 2、三合 1；山三合 2、六合 1', () => {
     const d = dayOf('甲申'); // 申与子山三合
@@ -159,4 +159,10 @@ describe('坐山通关（《铅弹子》九宫吊替、书页 375、377）', () 
     }
     expect(found).toBe(true);
   });
+});
+
+it('每件事都有白话说明', async () => {
+  const { EVENT_PLAIN } = await import('../src/domain/eventPlain');
+  const { EVENT_LIST } = await import('../src/domain/almanacShared');
+  for (const e of EVENT_LIST) expect(EVENT_PLAIN[e.id], e.id).toBeTruthy();
 });

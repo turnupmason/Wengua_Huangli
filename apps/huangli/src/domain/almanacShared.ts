@@ -296,6 +296,17 @@ export interface Zhu {
   nv?: string;
   shan?: string;
 }
+/** 二十四山（从子起顺时针，每山 15°，子居 0°）。 */
+export const SHAN_RING = [...'子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬'];
+const DIR16 = ['北', '北偏东', '东北偏北', '东北', '东北偏东', '东偏北', '东', '东偏南', '东南偏东', '东南', '东南偏南', '南偏东', '南', '南偏西', '西南偏南', '西南', '西南偏西', '西偏南', '西', '西偏北', '西北偏西', '西北', '西北偏北', '北偏西'];
+/** 坐山 → 大门朝向的白话与度数范围（门朝向＝坐山对面）。 */
+export function menXiang(shan: string): { dir: string; from: number; to: number } {
+  const i = (SHAN_RING.indexOf(shan) + 12) % 24;
+  const c = i * 15;
+  return { dir: DIR16[i], from: (c - 7.5 + 360) % 360, to: c + 7.5 };
+}
+/** 「我家」资料的白话：家长某年生、大门朝某方。 */
+export const zhuPlain = (z: Zhu) => [z.gz && `家长${z.gz}年生`, z.nv && `女主人${z.nv}年生`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
 export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
@@ -340,10 +351,12 @@ export interface AlmanacEventAnswer {
   /** 规则集与版本（yuxiaji-compat@1.0.0）。 */
   ruleset?: string;
   days: AlmanacJudgedData[];
-  /** 本月没有吉日时，往后一年里最近的一天。 */
+  /** 本月没有吉日时，往后三年里最近的一天。 */
   nextGood: string | null;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
+  /** 填了坐山、且是动土修造一类时：坐山本年逢的年神（岁破、三煞、年克山家、阴府），整年不宜。 */
+  shanBlock?: string[];
 }
 
 export interface AlmanacBasisAnswer {
