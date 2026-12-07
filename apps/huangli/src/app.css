@@ -98,48 +98,66 @@ html.is-big .app-main { zoom: 1.18; }
 .today-basis { padding: 4px 16px; border-radius: 14px; border: 1px solid var(--rule); font: 14px/1.8 var(--sn); color: var(--mo-2); }
 .today-basis summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--jin); }
 .today-basis ul { margin: 0 0 12px; padding-left: 18px; }
-.today-ziliao { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--rule); background: var(--card); font: 14px/1.7 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
+.today-ziliao { padding: 16px; border-radius: 18px; border: 1px solid var(--rule); background: var(--card); font: 15px/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-ziliao h3 { margin: 0; font: 600 19px var(--hd); letter-spacing: 0.06em; color: var(--mo); }
-.zl-lead { margin: 2px 0 10px; font-size: 13px; color: var(--mo-3); }
-.zl-cap { margin: 0 0 6px; font-size: 14px; color: var(--mo); }
+.zl-lead { margin: 2px 0 12px; font-size: 13px; line-height: 1.6; color: var(--mo-3); }
+.alm-hours { margin: 12px 0 4px; font: 15px/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
+/* 十二时辰格 */
+.zl-cap { margin: 0 0 6px; font: 600 15px var(--hd); color: var(--mo); letter-spacing: 0.04em; }
 .zl-cap b { color: var(--jin); }
-.zl-cap small { display: block; font-size: 12px; color: var(--mo-3); }
-.zl-clock { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.zl-clock li { display: grid; justify-items: center; padding: 4px 0; border-radius: 8px; border: 1px solid var(--rule); background: var(--leaf); line-height: 1.35; }
-.zl-clock b { font-size: 14px; color: var(--mo); }
-.zl-clock span { font-size: 10px; color: var(--mo-3); }
-.zl-clock em, .zl-hhead em { font-style: normal; font-size: 12px; font-weight: 600; }
-.is-ji em, em.is-ji { color: var(--ji); }
-.is-mixed em, em.is-mixed { color: var(--jin); }
-.is-ping em, em.is-ping { color: var(--mo-2); }
-.is-xiong em, em.is-xiong { color: var(--xiong); }
-.zl-clock li.is-ji { background: var(--ji-bg); }
-.zl-clock li.is-xiong { background: var(--xiong-bg); }
-.zl-now { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.zl-now li { color: var(--mo); }
-.zl-now b { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 6px; background: var(--rule); font-size: 12px; font-weight: 600; color: var(--jin); }
-.zl-more { margin-top: 10px; border-top: 1px solid var(--rule); }
-.zl-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--jin); }
-.zl-sec { padding: 12px 0; border-top: 1px solid var(--rule); }
-.zl-sec h4 { margin: 0 0 6px; font: 600 16px var(--hd); color: var(--mo); letter-spacing: 0.04em; }
-.zl-explain { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--leaf); color: var(--mo); font-size: 14px; }
-ul.zl-explain { padding-left: 26px; }
-.zl-nowline { margin: 0 0 8px; font-weight: 600; color: var(--mo); }
-.zl-sec dl { margin: 0; display: grid; gap: 4px; }
-.zl-sec dl div { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr); gap: 8px; }
-.zl-sec dt { color: var(--mo-3); }
-.zl-sec dd { margin: 0; color: var(--mo); }
-.zl-note { margin: 6px 0 0; font-size: 13px; }
-.zl-src { margin: 6px 0 0; font-size: 12px; color: var(--mo-3); }
-.zl-hours { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.zl-hours li { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rule); background: var(--leaf); }
-.zl-hours li p { margin: 0; }
-.zl-hhead b { color: var(--mo); }
-.zl-good { color: var(--ji); }
-.zl-bad { color: var(--xiong); }
-.zl-notice { color: var(--jin); font-weight: 600; }
-.zl-ref { font-size: 13px; color: var(--mo-2); }
-.zl-other { font-size: 12px; color: var(--mo-3); }
+.zl-cap small { display: block; font: 400 12px/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); }
+.zl-clock { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.zl-clock li { display: grid; justify-items: center; gap: 1px; padding: 6px 0 5px; border-radius: 10px; border: 1px solid var(--rule); background: var(--leaf); line-height: 1.3; }
+.zl-clock b { font: 600 15px var(--hd); color: var(--mo); }
+.zl-clock span { font-size: 10px; color: var(--mo-3); font-variant-numeric: tabular-nums; }
+.zl-clock em { font-style: normal; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.zl-clock li.is-ji { background: var(--ji-bg); border-color: transparent; }
+.zl-clock li.is-xiong { background: var(--xiong-bg); border-color: transparent; }
+.is-ji > em, em.is-ji { color: var(--ji); }
+.is-mixed > em, em.is-mixed { color: var(--jin); }
+.is-ping > em, em.is-ping { color: var(--mo-2); }
+.is-xiong > em, em.is-xiong { color: var(--xiong); }
+/* 每一条：摘要一句，点开看说明 */
+.zl-item { border-top: 1px solid var(--rule); }
+.zl-item > summary { list-style: none; display: block; position: relative; min-height: 44px; padding: 10px 22px 10px 0; cursor: pointer; color: var(--mo); line-height: 1.65; }
+.zl-item > summary::-webkit-details-marker { display: none; }
+.zl-item > summary::after { content: '›'; position: absolute; right: 4px; top: 9px; font-size: 18px; color: var(--mo-3); transition: transform .15s; }
+.zl-item[open] > summary::after { transform: rotate(90deg); }
+.zl-item > summary b { display: inline-block; margin-right: 8px; padding: 0 7px; border-radius: 6px; background: var(--rule); font-size: 12px; font-weight: 600; line-height: 1.7; color: var(--jin); vertical-align: 1px; }
+.zl-body { padding: 0 0 14px; }
+.zl-body h4 { margin: 0 0 8px; font: 600 16px var(--hd); color: var(--mo); letter-spacing: 0.04em; }
+.zl-explain { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--leaf); color: var(--mo-2); font-size: 14px; line-height: 1.75; }
+ul.zl-explain { padding-left: 28px; }
+ul.zl-explain li + li { margin-top: 4px; }
+.zl-body dl { margin: 0; display: grid; gap: 8px; }
+.zl-body dl div { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 10px; }
+.zl-body dt { color: var(--mo-3); font-size: 14px; }
+.zl-body dd { margin: 0; color: var(--mo); }
+.zl-line { display: block; }
+.zl-note { margin: 10px 0 0; font-size: 13px; line-height: 1.65; }
+.zl-src { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--mo-3); }
+/* 逐时说明 */
+.zl-hours { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.zl-hours > li { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); background: var(--leaf); }
+.zl-hours p { margin: 0; }
+.zl-hhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.zl-hhead b { font: 600 16px var(--hd); color: var(--mo); }
+.zl-hhead span { font-size: 13px; color: var(--mo-3); }
+.zl-hhead em { font-style: normal; font-size: 13px; font-weight: 600; }
+.zl-yi { margin-top: 2px !important; font-size: 14px; color: var(--mo-2); }
+.zl-marks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; line-height: 1.6; }
+.zl-marks li { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; color: var(--mo); }
+.zl-marks i { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 5px; margin-top: 2px; white-space: nowrap; }
+.zl-marks .is-ji i { background: var(--ji-bg); color: var(--ji); }
+.zl-marks .is-xiong i { background: var(--xiong-bg); color: var(--xiong); }
+.zl-marks .is-notice i { background: var(--rule); color: var(--jin); }
+.zl-hmore { margin-top: 6px; font-size: 13px; color: var(--mo-3); }
+.zl-hmore summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.zl-hmore ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+@media (max-width: 480px) {
+  .zl-body dl div { grid-template-columns: 1fr; gap: 0; }
+  .zl-body dt { font-size: 13px; }
+}
 
 /* 出日课 */
 .pro-page { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }

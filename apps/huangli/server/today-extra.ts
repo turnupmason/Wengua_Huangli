@@ -13,7 +13,7 @@ import ZHUYUE from './data/B079-zhuyue.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
 import { dayFacts, riZibai } from './yuxiaji';
 import { DAO_ALIAS, DAO_YI, DIMU_BAIHUA, LIUQI, QIN_YAO, SHEN, WUYUN, ZIBAI_MEANING, toJian } from './today-explain';
-import type { AlmanacZiliao, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
+import type { AlmanacZiliao, EventId, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -362,4 +362,58 @@ export function todayZiliao(date: string): AlmanacZiliao {
   });
 
   return { date, sections, hours: h.hours };
+}
+
+// ---------------------------------------------------------------- 选了要办的事：按这件事重算时辰（《选择》卷四「择时断例」）
+
+const LU_CHUXING = new Set<EventId>(['chuxing', 'xingfan']);
+const XUNKONG_JI = new Set<EventId>(['shangren', 'shoufeng', 'jiaqu', 'chuxing', 'xingfan', 'xiuzao', 'banjia', 'dongtu', 'shangliang', 'gaiwu', 'shuzhu', 'dingsang', 'pingji', 'zhuqiang', 'jiama', 'suxiang', 'kaiguang']);
+const JIELU_BUJI = new Set<EventId>(['xingchuan', 'xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shuzhu', 'dingsang', 'pingji', 'zhuqiang', 'jiama', 'anzang', 'pochou']);
+const QIZAO_ANZANG = new Set<EventId>(['xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shuzhu', 'dingsang', 'pingji', 'zhuqiang', 'jiama', 'anzang', 'pochou']);
+/** 择时断例里点名某事宜忌的黄黑道。 */
+const DAO_EVENT: { dao: string; ids: EventId[]; ji: boolean; text: string }[] = [
+  { dao: '青龙', ids: ['chuxing', 'xingfan'], ji: true, text: '青龙时利有攸往（《选择》择时断例）' },
+  { dao: '天德', ids: ['chuxing', 'xingfan'], ji: true, text: '天德时出行吉（《选择》择时断例）' },
+  { dao: '明堂', ids: ['shangren', 'shoufeng', 'chuxing'], ji: true, text: '明堂时利见大人、利有攸往（《选择》择时断例）' },
+  { dao: '金匮', ids: ['jiaqu'], ji: true, text: '金匮时宜嫁娶（《选择》择时断例）' },
+  { dao: '玉堂', ids: ['anzang', 'shangren', 'shoufeng', 'shangshu'], ji: true, text: '玉堂时宜安葬、文书喜庆、见大人（《选择》择时断例）' },
+  { dao: '玉堂', ids: ['anzao', 'xiuchu'], ji: false, text: '玉堂时不利泥灶（《选择》择时断例）' },
+  { dao: '白虎', ids: ['qifu', 'jizao'], ji: true, text: '白虎时宜祭祀（《选择》择时断例）' },
+  { dao: '勾陈', ids: [...QIZAO_ANZANG], ji: false, text: '勾陈时起造安葬犯之尤凶（《选择》择时断例）' },
+];
+
+/** 某日办某事的十二时辰：在协纪综合的底上，按择时断例加减本事的宜忌；截路、旬空只在本事所忌时才算凶。 */
+export function eventHours(date: string, event: EventId): { hours: ZiliaoHour[]; note: string } {
+  const f = dayFacts(date);
+  const [y, m, d] = date.split('-').map(Number);
+  const qi = Solar.fromYmd(y, m, d).getLunar().getPrevQi(true).getName() as string;
+  let hit = false;
+  const hours = hoursOf(f.gan, f.zhi, f.ganzhi, qi).hours.map((h0) => {
+    const h = { ...h0, good: [...h0.good], bad: [...h0.bad], notes: [] as string[], ref: [...h0.ref] };
+    for (const n of h0.notes) {
+      const jielu = n.startsWith('出门注意');
+      const counts = jielu ? LU_CHUXING.has(event) : XUNKONG_JI.has(event);
+      const name = jielu ? '截路空亡' : '旬中空亡';
+      if (counts) {
+        h.bad.push(`${name}（本事所忌，《选择》择时断例）`);
+        hit = true;
+      } else if (jielu && JIELU_BUJI.has(event)) h.notes.push('截路空亡：本事不忌（《选择》：行舟、修造、葬埋不忌）');
+      else h.ref.push(`${name}（与本事无关）`);
+    }
+    for (const r of DAO_EVENT)
+      if (h.dao.startsWith(r.dao) && r.ids.includes(event)) {
+        (r.ji ? h.good : h.bad).push(r.text);
+        hit = true;
+      }
+    const huang = h.dao.endsWith('黄道');
+    const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
+    const verdict: ZiliaoHour['verdict'] = tianmen || huang ? (h.bad.length ? '次吉' : h.good.length ? '大吉' : '吉') : h.good.length && !h.bad.length ? '平' : '凶';
+    return { ...h, verdict };
+  });
+  return {
+    hours,
+    note: hit || LU_CHUXING.has(event) || XUNKONG_JI.has(event) || JIELU_BUJI.has(event)
+      ? '在协纪综合吉凶的基础上，按《选择》卷四「择时断例」加上本事专门的时辰宜忌：截路空亡只忌陆路出行，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，各黄黑道对本事另有宜忌的也算进来。'
+      : '《选择》择时断例对本事没有专门的时辰宜忌，这里与「今日」页的综合吉凶相同。',
+  };
 }

@@ -283,6 +283,9 @@ export interface AlmanacBasisAnswer {
   ruleset?: string;
   rows: AlmanacBasisRow[];
   judged: AlmanacJudgedData | null;
+  /** 选了事时：办这件事的十二时辰综合吉凶（协纪口径＋《选择》择时断例的本事宜忌，只作择时参考，不改日子的判定）。 */
+  hours?: ZiliaoHour[];
+  hoursNote?: string;
 }
 
 /** 会员资格（服务器说了算）：会员、免费（已登录或未登录）。 */

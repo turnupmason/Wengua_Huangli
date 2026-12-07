@@ -3,9 +3,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { nianZibai, qiYuan, todayZiliao, yueZibai } from '../server/today-extra';
+import { eventHours, nianZibai, qiYuan, todayZiliao, yueZibai } from '../server/today-extra';
 import { dayFacts } from '../server/yuxiaji';
-import { answerFree } from '../server/almanac';
+import { answerFree, answerMember } from '../server/almanac';
 import QIN from '../server/data/B043-qinxing.json';
 import QX from '../server/data/B079-fangshen.json';
 import { FAN_CHARS } from '../server/today-explain';
@@ -203,5 +203,41 @@ describe('接口与出处', () => {
       expect(z.hours.every((h) => ['大吉', '吉', '次吉', '平', '凶'].includes(h.verdict))).toBe(true);
       expect(z.hours).toHaveLength(12);
     }
+  });
+});
+
+describe('选了要办的事：按这件事重算时辰（《选择》择时断例）', () => {
+  const D = '2026-12-06'; // 甲寅日：截路申酉，旬空子丑
+  const v = (e: Parameters<typeof eventHours>[1]) => Object.fromEntries(eventHours(D, e).hours.map((h) => [h.zhi, h.verdict]));
+  it('出行：截路空亡、旬中空亡都算凶；青龙、天德、明堂时利出行', () => {
+    const h = eventHours(D, 'chuxing').hours;
+    expect(h[0].bad).toContain('旬中空亡（本事所忌，《选择》择时断例）');
+    expect(h[0].verdict).toBe('次吉');
+    expect(h[9].bad).toContain('截路空亡（本事所忌，《选择》择时断例）');
+    expect(h[5].good).toContain('天德时出行吉（《选择》择时断例）');
+  });
+  it('安葬：截路空亡不忌，旬空与本事无关；玉堂时宜安葬', () => {
+    const h = eventHours(D, 'anzang').hours;
+    expect(h[8].notes[0]).toMatch(/^截路空亡：本事不忌/);
+    expect(h[0].ref).toContain('旬中空亡（与本事无关）');
+    expect(h[7].good).toContain('玉堂时宜安葬、文书喜庆、见大人（《选择》择时断例）');
+    expect(v('anzang')['子']).toBe('大吉');
+  });
+  it('安灶：玉堂时不利泥灶', () => {
+    expect(eventHours(D, 'anzao').hours[7].bad).toContain('玉堂时不利泥灶（《选择》择时断例）');
+    expect(v('anzao')['未']).toBe('次吉');
+  });
+  it('没有专条的事与今日页综合相同', () => {
+    const base = todayZiliao(D).hours.map((h) => h.verdict);
+    expect(eventHours(D, 'caiyi').hours.map((h) => h.verdict)).toEqual(base);
+    expect(eventHours(D, 'caiyi').note).toContain('没有专门的时辰宜忌');
+  });
+  it('会员依据答复带本事时辰，不改当日判定', () => {
+    const a = answerMember({ kind: 'basis', date: D, event: 'chuxing' });
+    expect(a.status).toBe(200);
+    const body = a.body as { hours: unknown[]; judged: unknown };
+    expect(body.hours).toHaveLength(12);
+    const b = answerMember({ kind: 'basis', date: D });
+    expect((b.body as { hours?: unknown }).hours).toBeUndefined();
   });
 });

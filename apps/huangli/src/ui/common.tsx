@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { EVENT_GROUPS, EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { fetchLeaf } from '../services/api';
 import { PRICE_LINE } from '../domain/products';
 
@@ -137,5 +137,62 @@ export function AlmanacLock({ title, text, action }: { title: string; text: stri
       <p className="alm-lock-price">{PRICE_LINE}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- 十二时辰（今日页与选日子共用）
+
+const verdictClass = (v: string) => (v === '凶' ? 'is-xiong' : v === '平' ? 'is-ping' : v === '次吉' ? 'is-mixed' : 'is-ji');
+
+/** 十二时辰综合吉凶格：一眼看哪个时辰好。 */
+export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: ReactNode }) {
+  return (
+    <>
+      <p className="zl-cap">{caption}</p>
+      <ol className="zl-clock" aria-label="十二时辰综合吉凶（本 App 合算）">
+        {hours.map((h) => (
+          <li key={h.zhi} className={verdictClass(h.verdict)}>
+            <b>{h.zhi}时</b>
+            <span>{h.range.replace('点', '')}</span>
+            <em>{h.verdict}</em>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+/** 逐时说明：黄黑道宜忌、算进综合的吉神凶神、单独提示；别家说法收起来。 */
+export function HourList({ hours }: { hours: ZiliaoHour[] }) {
+  return (
+    <ol className="zl-hours">
+      {hours.map((h) => {
+        const more = [...h.ref, ...h.other];
+        return (
+          <li key={h.zhi}>
+            <p className="zl-hhead">
+              <b>{h.zhi}时</b>
+              <span>{h.range}</span>
+              <em className={verdictClass(h.verdict)}>综合{h.verdict}</em>
+              <span>{h.dao}</span>
+            </p>
+            <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
+            {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
+              <ul className="zl-marks">
+                {h.good.map((x) => <li key={x} className="is-ji"><i>吉</i>{x}</li>)}
+                {h.bad.map((x) => <li key={x} className="is-xiong"><i>凶</i>{x}</li>)}
+                {h.notes.map((x) => <li key={x} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
+              </ul>
+            )}
+            {more.length > 0 && (
+              <details className="zl-hmore">
+                <summary>其他书的说法（{more.length} 条，不计入综合）</summary>
+                <ul>{more.map((x) => <li key={x}>{x}</li>)}</ul>
+              </details>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

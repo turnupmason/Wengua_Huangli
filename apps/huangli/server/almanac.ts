@@ -17,7 +17,7 @@ import { EVENT_LIST, RULESET_TAG, ZODIAC, type AlmanacBasisAnswer, type AlmanacB
 import { dayFacts, goodDays, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
-import { todayZiliao } from './today-extra';
+import { eventHours, todayZiliao } from './today-extra';
 
 export interface Answer {
   status: number;
@@ -154,7 +154,8 @@ export function basisOf(date: string, event?: EventId, couple?: Couple): Almanac
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];
   const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple)) : null;
-  return { ruleset: RULESET_TAG, rows, judged };
+  const eh = event ? eventHours(date, event) : null;
+  return { ruleset: RULESET_TAG, rows, judged, ...(eh ? { hours: eh.hours, hoursNote: eh.note } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求

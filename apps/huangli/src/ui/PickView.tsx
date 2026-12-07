@@ -14,7 +14,7 @@ import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selecti
 import { shareText } from '../domain/share';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
-import { AlmanacLeaf, AlmanacLock, EventPicker, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
 
@@ -346,6 +346,18 @@ function DayDetail({ date, event, couple, member, judged }: { date: string; even
         <div className="alm-scope">
           <p><b>通用日评</b>：{general.v}，{general.tag?.[0]}{warns.length ? `；百事忌：${warns.map((w) => w.v).join('、')}` : '；无百事忌'}。依建除黄黑道歌与百事忌日，适用于不分事项的一般吉凶。</p>
           <p><b>专项判断</b>：依《{sectionOf(ev)}》等本事条文，只回答「{eventLabel(ev)}」。{j && j.level !== '忌' && general.tag && !general.tag[1] ? '两者不一致时：现行口径以专项条文为准，通用日评的黑道只作留意（沿用旧版规则）。' : '两者分别列出，以专项条文为准。'}</p>
+        </div>
+      )}
+      {ev && data?.hours && (
+        <div className="alm-hours">
+          <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」的十二时辰<b>综合</b>吉凶<small>按这件事重算；只作挑时辰参考，不改这一天的判定</small></>} />
+          <details className="zl-item">
+            <summary><b>时辰</b>每个时辰为什么吉、为什么凶</summary>
+            <div className="zl-body">
+              {data.hoursNote && <p className="zl-explain">{data.hoursNote}</p>}
+              <HourList hours={data.hours} />
+            </div>
+          </details>
         </div>
       )}
       <details className="alm-more">

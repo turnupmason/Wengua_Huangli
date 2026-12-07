@@ -1,10 +1,10 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { RULESET, TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { fetchZiliao } from '../services/api';
-import { AlmanacLeaf, EventPicker, useRemote } from './common';
+import { AlmanacLeaf, EventPicker, HourClock, HourList, useRemote } from './common';
 
 const addDays = (date: string, n: number) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -76,7 +76,6 @@ const HOUR_HELP = [
   '参考、不算进综合的：《天元乌兔经》的太阳时、太阴时（这一派只看日月，不讲神煞），《选择》表里的孤辰、寡宿、天罡、河魁、驿马等，各注书名。',
   '括号里是书名：协纪＝《协纪辨方书》，臞仙＝《臞仙肘后神枢》，乌兔经＝《天元乌兔经》，《选择》＝《古今图书集成·选择》。',
 ];
-const verdictClass = (v: string) => (v === '凶' ? 'is-xiong' : v === '平' ? 'is-ping' : v === '次吉' ? 'is-mixed' : 'is-ji');
 
 /** 古籍里的今天（ZHENGLI 11.5 T1，免费）：先列今天的情况，再展开看每一项的说明、逐时吉凶与出处。只作参考，不改上面的宜忌。 */
 function Ziliao({ date }: { date: string }) {
@@ -85,72 +84,38 @@ function Ziliao({ date }: { date: string }) {
   return (
     <section className="today-ziliao">
       <h3>古籍里的今天</h3>
-      <p className="zl-lead">各本老黄历、古书对今天的说法。只供参考，不改变上面的宜忌（上面的宜忌按《玉匣记》）。</p>
+      <p className="zl-lead">各本老黄历、古书对今天的说法。只供参考，不改变上面的宜忌（上面的宜忌按《玉匣记》）。点开每一条看说明、原书与出处。</p>
       {!z && <p className="zl-lead">{error ? '古籍资料暂时连不上，稍后再试' : '正在排这一天的古籍资料…'}</p>}
       {z && (
         <>
-          <p className="zl-cap">十二时辰<b>综合</b>吉凶<small>（本 App 按《协纪辨方书》合算，不是古书原话；展开看规则和各书说法）</small></p>
-          <ol className="zl-clock" aria-label="十二时辰综合吉凶（本 App 合算）">
-            {z.hours.map((h) => (
-              <li key={h.zhi} className={verdictClass(h.verdict)}>
-                <b>{h.zhi}时</b>
-                <span>{h.range.replace('点', '')}</span>
-                <em>{h.verdict}</em>
-              </li>
-            ))}
-          </ol>
-          <ul className="zl-now">
-            {z.sections.map((s) => (
-              <li key={s.id}>
-                <b>{SHORT[s.id]}</b>
-                {s.now}
-              </li>
-            ))}
-          </ul>
-          <details className="zl-more">
-            <summary>展开：每一项是什么意思、每个时辰为什么吉凶、原书说法与出处</summary>
-            {z.sections.map((s) => (
-              <Fragment key={s.id}>
-                <section className="zl-sec">
-                  <h4>{s.title}</h4>
-                  <p className="zl-explain">{EXPLAIN[s.id]}</p>
-                  <p className="zl-nowline">{s.now}</p>
-                  <dl>
-                    {s.rows.map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{k}</dt>
-                        <dd>{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {s.note && <p className="zl-note">{s.note}</p>}
-                  <p className="zl-src">出处：{s.src}</p>
-                </section>
-                {s.id === 'jielu' && (
-                  <section className="zl-sec">
-                    <h4>十二时辰逐时吉凶（综合）</h4>
-                    <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
-                    <ol className="zl-hours">
-                      {z.hours.map((h) => (
-                        <li key={h.zhi}>
-                          <p className="zl-hhead">
-                            <b>{h.zhi}时</b> <span>{h.range}</span> <em className={verdictClass(h.verdict)}>综合{h.verdict}</em> <span>{h.dao}</span>
-                          </p>
-                          <p>{h.dao.slice(0, 2)}：{h.yi}</p>
-                          {h.good.length > 0 && <p className="zl-good">吉神：{h.good.join('；')}</p>}
-                          {h.bad.length > 0 && <p className="zl-bad">凶神：{h.bad.join('；')}</p>}
-                          {h.notes.map((n) => <p key={n} className="zl-notice">{n}</p>)}
-                          {h.ref.length > 0 && <p className="zl-ref">参考（别家之说，不计入综合）：{h.ref.join('；')}</p>}
-                          {h.other.length > 0 && <p className="zl-other">另说：{h.other.join('；')}</p>}
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞照录《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
-                  </section>
-                )}
-              </Fragment>
-            ))}
+          <HourClock hours={z.hours} caption={<>十二时辰<b>综合</b>吉凶<small>本 App 按《协纪辨方书》合算，不是古书原话</small></>} />
+          <details className="zl-item">
+            <summary><b>时辰</b>每个时辰为什么吉、为什么凶</summary>
+            <div className="zl-body">
+              <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
+              <HourList hours={z.hours} />
+              <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞照录《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
+            </div>
           </details>
+          {z.sections.map((s) => (
+            <details key={s.id} className="zl-item">
+              <summary><b>{SHORT[s.id]}</b>{s.now}</summary>
+              <div className="zl-body">
+                <h4>{s.title}</h4>
+                <p className="zl-explain">{EXPLAIN[s.id]}</p>
+                <dl>
+                  {s.rows.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{s.id === 'dimu' ? v.split(/(?<=。)/).map((line) => <span key={line} className="zl-line">{line}</span>) : v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {s.note && <p className="zl-note">{s.note}</p>}
+                <p className="zl-src">出处：{s.src}</p>
+              </div>
+            </details>
+          ))}
         </>
       )}
     </section>
