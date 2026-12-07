@@ -46,9 +46,15 @@ function almanacApi(mode: string): Plugin {
   };
 }
 
+/** server/data/*.jsonl（逐行 JSON 资料）按文本导入，与 Worker 的 wrangler Text 规则一致。 */
+const jsonlText: Plugin = {
+  name: 'huangli-jsonl-text',
+  transform: (code, id) => (id.endsWith('.jsonl') ? { code: `export default ${JSON.stringify(code)};`, map: null } : undefined),
+};
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode)],
+  plugins: [react(), almanacApi(mode), jsonlText],
   server: { port: 5180 },
   preview: { port: 5181 },
   build: { target: 'es2020' },

@@ -6,7 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import { coupleKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type Couple, type EntitlementAnswer, type EventId } from '../domain/almanacShared';
+import { coupleKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -69,6 +69,7 @@ export const fetchLeaf = (date: string) =>
     }
     return leaf;
   });
+export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}`));
 export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
 
 /** 会员资格：每次都问服务器（不缓存），由 useEntitlement 管状态。 */

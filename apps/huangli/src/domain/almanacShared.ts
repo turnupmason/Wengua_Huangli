@@ -219,6 +219,30 @@ export interface AlmanacLeafData {
   ji: string[];
 }
 
+/** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */
+export interface ZiliaoSection {
+  id: string;
+  title: string;
+  rows: [string, string][];
+  src: string;
+  note?: string;
+}
+/** 十二时辰之一：黄黑道、《选择》直时傍图所列神煞、各书择时标记（贵登天门、五不遇、截路空亡等）。 */
+export interface ZiliaoHour {
+  zhi: string;
+  range: string;
+  dao: string;
+  huang: boolean;
+  shen: string[];
+  tags: string[];
+}
+/** GET /api/almanac/ziliao?d=YYYY-MM-DD */
+export interface AlmanacZiliao {
+  date: string;
+  sections: ZiliaoSection[];
+  hours: ZiliaoHour[];
+}
+
 /** 月历一格（免费）：农历或节日、黄道与百事忌两种小点。 */
 export interface AlmanacCellData {
   date: string;
