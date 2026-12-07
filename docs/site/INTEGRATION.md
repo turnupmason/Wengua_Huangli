@@ -1,26 +1,101 @@
-# 官网接入说明（wengualabs.com 双产品）
+# 官网接入说明：wengualabs.com 上的问卦•黄历
 
-官网所在：`turnupmason/Wengua_Meihua`（**main 一推送就由 Cloudflare 自动部署**）。本会话对原仓库只读，没有改动它。
-以下改动请在原仓库**单独分支**（建议 `site/huangli-intro`）完成，经创始人确认后合并。行号以 `Wengua_Meihua@1549c7c` 为准。
+创始人 2026-12-07 定的口径：正式网站就是 wengualabs.com，所有产品都在上面，点「黄历」进入；黄历这次**介绍页与网页版都上**。
 
-## 1. 新增黄历独立介绍页 `/huangli`（低风险，只加文件）
+| 地址 | 是什么 | 由谁提供 |
+|---|---|---|
+| `https://wengualabs.com/huangli` | 黄历介绍页（静态） | 官网 Worker `wengualabs` 的 `site/public/huangli/` |
+| `https://wengualabs.com/huangli/app/` | 黄历网页版（`apps/huangli` 构建产物，hash 路由 `#/today`、`#/pick`、`#/pro`、`#/dianji`） | 黄历 Worker `wengua-huangli`，由官网 Worker 转发 |
+| `https://wengualabs.com/huangli/api/*` | 黄历接口（`/api/almanac`、`/api/entitlement`、`/api/knowledge`） | 同上 |
+| `https://wengualabs.com/api/almanac` | **原问卦 App 的旧黄历接口（规则 1.0.0）**，iOS 版问卦还在用 | `wengua-app`，**不动** |
+
+黄历接口放在 `/huangli/api/` 下，正是为了不和原问卦的 `/api/almanac` 撞路径。同一个域名，所以问卦账号的登录会话（localStorage `wengua.auth.v1`）两边共用。
+
+官网代码在 `turnupmason/Wengua_Meihua`，**main 一推送就由 Cloudflare 自动部署**。创始人 2026-12-07 同意由本会话在原仓库**单独分支 `site/wengualabs-home`**（基于 main@79d04f7）做官网改动；**不推送 main**，由创始人审过后合并。行号以 `Wengua_Meihua@79d04f7`（2026-12-06）为准。
+
+## 0. 前提与顺序（不能颠倒）
+
+1. **黄历 Worker 先部署**（RELEASE R2）。官网 Worker 的服务绑定指向一个还不存在的 Worker 会部署失败（失败时线上旧版照常，不会挂站）。
+   创始人 2026-12-07 定：**Cloudflare 后台另接 Wengua_Huangli 仓库自动部署**（一次性设置，以后黄历一推送就更新）：
+   1. Cloudflare 控制台 → Workers & Pages → Create → Workers → **Import a repository** → GitHub → `turnupmason/Wengua_Huangli`。
+   2. Project name：**`wengua-huangli`**（必须与 `apps/huangli/wrangler.jsonc` 的 `name` 一致，官网的服务绑定按这个名字找）。
+   3. Production branch：本仓库用来发布的分支（现为默认分支 `claude/huangli-bootstrap`）。
+   4. Root directory：**`apps/huangli`**。
+   5. Build command：**`npm ci && npm run build:site`**；Deploy command：**`npx wrangler@4.156.2 deploy`**。
+   6. Build variables：`NODE_VERSION` = `22`（wrangler 4 要 Node ≥ 22）。非生产分支构建（preview）关掉。
+   7. 保存后点一次部署；Deployments 页显示成功、Worker 列表出现 `wengua-huangli` 即可。不要给它挂域名，访问一律经官网。
+   - `wrangler.jsonc` 已填原项目的公开 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（publishable key，非密钥，与原仓库 `apps/mobile/wrangler.jsonc` 相同）。
+   - 必须用 `npm run build:site`，不能用 `npm run build`：后者接口打到 `/api/almanac`，在 wengualabs.com 上会打到原问卦的旧接口。
+   - 在 Windows 的 Git Bash 里不要写 `VITE_API_BASE=/huangli npm run build`：MSYS 会把 `/huangli` 改写成 `C:/Program Files/Git/huangli`。`build:site` 走 Vite 的 `--mode site` 读 `.env.site`，没有这个问题。
+2. **「典籍」频道要能在 Worker 上跑**：现在 `/api/knowledge` 只在开发服务器上有（vite.config.ts 直接读仓库 `docs/`）；`worker/index.ts` 还没有这条路由，部署后典籍会显示「连不上」。上线前要由典籍一侧把资料打包进 Worker 并加路由。在这之前，介绍页里的「典籍」节可以保留（书目与说明都是事实），但应在接入前确认。
+3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「免费试 3 天」按钮链到网页版 `#/pick`，在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个「免费试 3 天」按钮改成「即将开放」并加 `aria-disabled="true"`，FAQ「怎么取消订阅」先删去。
+4. Supabase 回跳地址（R4）：原仓库 `site/README.md` 记 Redirect URLs 已有 `https://wengualabs.com/**`，已覆盖 `/huangli/app/`，不用再加；接入后登录时核对一次。
+5. **官网改动已做好**：原仓库分支 **`site/wengualabs-home`**（见第 3 节）。顺序：先完成上面第 1 步，再把这个分支合并进原仓库 main。
+
+## 1. 介绍页 `/huangli`（只加文件）
 
 - 复制本仓库 `site/huangli/index.html` → 原仓库 `site/public/huangli/index.html`
-- 复制本仓库 `site/huangli/img/*.webp` → 原仓库 `site/public/huangli/img/`
-- 原因：官网 Worker `wengualabs`（`site/wrangler.jsonc`）先发 `site/public/` 里的静态文件，`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都可直接访问、刷新与分享；其余请求仍转 `wengua-app`。不动 `/`、`/app`、`/about`、`/company`、`/privacy`、`/support`。
-- 页面内图片用绝对路径 `/huangli/img/…`，与是否带尾斜杠无关。
-- 上线后验收：干净浏览器会话打开 `https://wengualabs.com/huangli`，刷新；手机 390 宽与桌面 1280 宽无横向滚动；页脚链接可达。本仓库已在本地静态服务器上验证这三项（无 4xx、无横向滚动）。
+- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、pro、dianji 四张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
+- 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。
+- 页面内所有「打开」按钮都指向 `/huangli/app/`（带尾斜杠）或其 hash 路由。
 
-## 2. 首页一屏内分出两款产品（改 `apps/mobile/src/ui/WebWelcome.tsx`）
+## 2. 网页版 `/huangli/app/`：官网 Worker 转发
 
-现状：首屏（约 796–815 行）只有「开始问卦 →」「看我们怎么做」；黄历在下方「黄历择日」节（`TodayAlmanac`，164–200 行）。
-建议在首屏 `sh-ctas` 之后（`<p className="sh-free">` 之前，约 814 行）加一行产品选择：
+`site/wrangler.jsonc` 的 `services` 加一条绑定：
+
+```jsonc
+"services": [
+  { "binding": "APP", "service": "wengua-app" },
+  { "binding": "HUANGLI", "service": "wengua-huangli" }
+],
+```
+
+`site/worker.js` 在 `return env.APP.fetch(request);` 之前加：
+
+```js
+    // 问卦•黄历（独立仓库 turnupmason/Wengua_Huangli）：网页版在 /huangli/app/，接口在 /huangli/api/*。
+    // 去掉前缀后转给黄历 Worker；/huangli 介绍页本身是 public/huangli/ 里的静态文件，到不了这里。
+    if (url.pathname === '/huangli/app') return Response.redirect(`${url.origin}/huangli/app/`, 301);
+    if (url.pathname.startsWith('/huangli/app/') || url.pathname.startsWith('/huangli/api/')) {
+      url.pathname = url.pathname.replace(/^\/huangli(\/app)?/, '');
+      return env.HUANGLI.fetch(new Request(url, request));
+    }
+```
+
+- `/huangli/app` 不带尾斜杠必须跳转：网页版用相对路径取 `./assets/…`，不带斜杠会解析到 `/huangli/assets/…`。
+- 转发后黄历 Worker 看到的是 `/`、`/assets/…`、`/api/almanac/…`，与它单独部署时一样，黄历这边不用改代码。
+- 本仓库已用一个按上面规则写的本地服务器验证：`/huangli` 介绍页、`/huangli/app/` 网页版、`/huangli/api/almanac/day`、`/huangli/api/entitlement`、`/huangli/api/knowledge/index` 都通；从介绍页「打开黄历」进入网页版今日页正常。
+
+## 3. 首页改为公司主页（已在原仓库分支 `site/wengualabs-home` 完成）
+
+创始人 2026-12-07：「wengualabs.com 是我们的主页，不是梅花易数的首页」，选「公司主页＋两款产品」。分支上的改动：
+
+- `/`：公司主页（`WebWelcome.tsx` 新增 `CompanyHome`，页面 id `home`）。首屏讲 Wengua Labs，「问卦•黄历」「问卦 · 梅花易数」两张产品卡并列（各有「打开」与「了解」），下面一节讲一个问卦账号两款通用、会员怎么算（D-0009）。标题 `Wengua Labs · 问卦`（`apps/mobile/index.html` 同改）。
+- `/meihua`：原首页的梅花易数长介绍原样搬过来（页面 id 仍是 `welcome`，iOS App 里「了解问卦」照旧打开它，App 里不出现黄历链接）；其栏目锚点 `/#method` 等改为 `/meihua#method`。`goHomepage` 带栏目时去 `/meihua#…`，不带时回 `/`。
+- 顶栏：公司主页与关于我们列「问卦•黄历」「问卦 · 梅花易数」「关于我们」；梅花易数页列它自己的栏目，前面加「问卦•黄历」。去掉了原来的「黄历择日」锚点。页脚加「问卦•黄历」一组，公司简介改为两款产品。
+- `site/public/huangli/`（本仓库 `site/huangli/` 的副本）、`site/worker.js` 转发、`site/wrangler.jsonc` 的 `HUANGLI` 绑定、`site/README.md` 说明；`company.html` 顶栏与页脚加黄历、简介改两款产品；`support.html` 页脚加黄历。
+- 未改：`privacy.html`（测试要求它与 App 内 `public/legal/privacy.html` 逐字一致，改它要两处一起改、等 App 发版）；`/meihua` 页里的「今日黄历」节（仍打开原 App 内的旧黄历，规则 1.0.0、14 件事，见下表最后几行的建议）。
+- 验证：`apps/mobile` 下 `npx tsc --noEmit`、`npm run build` 通过，`npx vitest run` 53 个文件 294 passed / 7 skipped；开发服务器实测 375 与 1280 宽无横向滚动，`/`、`/meihua` 直接打开、品牌回主页、浏览器后退都正常。
+
+下表是最初的逐行建议，保留作对照（前几行已在分支上按「公司主页」方案做了，与表中写法略有不同）：
+
+| 位置（@79d04f7） | 现状 | 改成 |
+|---|---|---|
+| 675 行 `SECTIONS` 里 `['today', '黄历择日']`（导航 700–711 行 `sn-links`、726 行起 `sn-drop` 都由它生成） | 锚点跳到首页内的黄历节 | 从 `SECTIONS` 去掉这一项，在 `sn-links` 与 `sn-drop` 里「关于我们」之前各加一个 `<a href="/huangli">黄历</a>`（普通链接，不走 `goClose`） |
+| 807–814 行首屏 `sh-ctas` 之后、815 行 `sh-free` 之前 | 只有「开始问卦」「看我们怎么做」 | 加一行产品选择（见下） |
+| 165–200 行 `TodayAlmanac`（首页 927 行、关于页 1026 行用到） | 「14 件事」「依许真君《玉匣记》原文」；按钮打开原 App 内的黄历抽屉（旧接口 1.0.0） | 文案改为「四十余部古籍、五部通书逐日合看、106 件事」；「打开吉日日历 →」改成 `<a className="btn gold" href="/huangli/app/">打开问卦•黄历 →</a>`，旁边加 `<a className="btn line" href="/huangli">了解黄历</a>`；`hl-leaf` 点击同样去 `/huangli/app/`。今日那一页小黄历（`AlmanacLeaf`）可以留作预览 |
+| 762、981 行公司简介 | 「第一款产品是梅花易数「问卦」，附《玉匣记》黄历择日」 | 「两款产品：问卦 · 梅花易数，与问卦•黄历」 |
+| 767–772 行页脚「问卦」组 | 方法、一次问卦、价格、常见问题 | 后面新增一组 `<div><b>问卦•黄历</b><a href="/huangli">产品介绍</a><a href="/huangli/app/">网页版</a></div>` |
+| 首页价格节（约 936–938 行）三张卡 | 「每天的黄历宜忌」「黄历择日，依据原文全看」 | 可保留（梅花易数会员确实可用黄历会员功能，D-0009）；建议把「黄历择日，依据原文全看」改成「也可使用问卦•黄历会员功能」并链到 `/huangli` |
+| 247、254 行 FAQ「黄历要付费吗？」「会员怎么收费？」 | 说「App 里在「黄历」一处」 | 「黄历要付费吗？」改为：每日宜忌免费；黄历会员 $14.99/月或 $69.99/年，前 3 天免费；梅花易数会员同样可用；详见 `/huangli` |
+
+首屏产品选择（814 行 `</div>` 之后）：
 
 ```tsx
 <div className="sh-products" aria-label="两款产品">
   <a className="sh-prod" href="/huangli">
-    <b>我要查日子</b>
-    <span>问卦•黄历 · 按要办的事选日子，每个候选日写明依据</span>
+    <b>我要选日子</b>
+    <span>问卦•黄历 · 选一件事，好日子标在日历上，每天写明为什么</span>
   </a>
   <button type="button" className="sh-prod" onClick={onStart}>
     <b>我要问一件事</b>
@@ -29,30 +104,37 @@
 </div>
 ```
 
-样式（`apps/mobile/src/web-welcome.css`）：两张卡片并排，手机上竖排，触控高度 ≥ 56px；沿用首页金色描边。
-保留现有「开始问卦」按钮与 `/#method` 等锚点，旧链接照常到达。
+样式（`apps/mobile/src/web-welcome.css`）：两张卡片并排（`grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px`），≤ 600px 竖排；卡片 `border: 1px solid var(--gold-rule); border-radius: 12px; padding: 16px 18px; min-height: 56px`，`b` 用 `var(--song)` 金色，`span` 用 `var(--ya-2)` 14px。保留现有「开始问卦」按钮与 `/#method` 等锚点。
 
-## 3. 导航、页脚、文案
-
-| 位置（@1549c7c） | 现文案 | 建议 |
-|---|---|---|
-| `WebWelcome.tsx` 700–709 行 `sn-links` | 我们的方法…黄历择日…关于我们 | 在「关于我们」前加 `<a href="/huangli">问卦•黄历</a>`；`sn-drop`（724 行起）同样加 |
-| `WebWelcome.tsx` 762、981 行 公司简介 | 「第一款产品是梅花易数「问卦」，附《玉匣记》黄历择日」 | 「两款产品：问卦 · 梅花易数，与问卦•黄历」 |
-| `WebWelcome.tsx` 767–772 行 页脚「问卦」组 | 方法、一次问卦、价格、常见问题 | 新增一组「问卦•黄历」：产品介绍 `/huangli` |
-| `WebWelcome.tsx` 171 行 黄历节 kicker | 今日黄历 · 吉日查询 | 「问卦•黄历 · 今日黄历」，节末加「了解问卦•黄历 →」链到 `/huangli` |
-| `site/public/company.html`、`privacy.html`、`support.html` 页脚 | 「问卦首页」 | 加「问卦•黄历」→ `/huangli` |
-| `apps/mobile/index.html` `<title>` | 问卦 · 梅花易数 | 不改（首页仍属原产品）；`/huangli` 有自己的 title、description、og |
+`site/public/company.html`、`privacy.html`、`support.html` 的页脚各加 `<a href="/huangli">问卦•黄历</a>`；`company.html` 首屏简介「第一款是梅花易数「问卦」，附《玉匣记》黄历择日」同样改为两款产品。
 
 ## 4. sitemap / SEO
 
-原仓库没有 sitemap.xml。建议新增 `site/public/sitemap.xml`，列 `/`、`/about`、`/company`、`/huangli`、`/privacy`、`/support`；`site/public/robots.txt` 指向它。黄历页已带 canonical、og:title、og:description、og:image（`/huangli/img/calendar-banjia-2026-12.webp`）。
+原仓库没有 sitemap.xml。建议新增 `site/public/sitemap.xml`，列 `/`、`/about`、`/company`、`/huangli`、`/privacy`、`/support`（`/huangli/app/` 是应用，不列）；`site/public/robots.txt` 指向它。黄历介绍页已带 canonical、og:title、og:description、og:image（`/huangli/img/pick.webp`）。
 
-## 5. 下载按钮
+## 5. 上线后验收
 
-- 黄历页的「网页版筹备中」「iOS 版筹备中」是占位：问卦•黄历尚未部署网页版，也没有 App Store 记录。部署后把按钮 `href` 换成真实地址、去掉 `aria-disabled`。
-- 原问卦的 App Store 按钮由原仓库环境变量 `VITE_APP_STORE_URL` 控制（`WebWelcome.tsx` 579–615 行），与黄历无关，不要混用。
+1. 干净浏览器会话打开 `https://wengualabs.com/huangli`，刷新；手机 375 宽与桌面 1280 宽无横向滚动；页脚链接可达。
+2. 点「打开黄历」→ 地址为 `/huangli/app/`，今日页有干支与宜忌（不是「暂时连不上」）。
+3. 开发者工具网络面板：请求是 `/huangli/api/almanac/day?...`，**不是** `/api/almanac/...`。
+4. `https://wengualabs.com/huangli/app`（无尾斜杠）跳到带斜杠的地址。
+5. 原问卦不受影响：`/`、`/about`、`/company`、起卦、问卦 iOS 版的 `/api/almanac` 照常。
+6. 用梅花易数会员测试账号在 `/` 登录后打开 `/huangli/app/#/pick`，选事能看到候选（会话共用）。
 
-## 6. 价格核对（只记录，不改）
+## 6. 介绍页文案的事实依据（改数字时一起改）
+
+| 文案 | 依据 |
+|---|---|
+| 四十余部古籍 | 典籍频道书目（2026-12-07 为 41 部，`/api/knowledge/index`） |
+| 五部通书逐日合看、五个等级 | D-0008，`server/zonghe.ts` |
+| 106 件事、13 类 | CLAUDE.md 第四节（规则集 1.12.0 起 106 个入口），选日子分组 |
+| 200 年、73,049 天与香港天文台逐日比对 | `tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
+| 价格、3 天免费、免费与会员的分界 | D-0007、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS` |
+| 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |
+
+页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「一般黄历与择日软件」比。截图（`site/huangli/img/`）是 2026-12-07 在本地按第 2 节的转发规则截的网页版，出日课截图用虚构资料（某某堂、某师傅）。
+
+## 7. 价格核对（原问卦，只记录，不改）
 
 | 商品（原问卦） | 创始人最新口径 | 原仓库代码与官网（@1549c7c） | App Store Connect 记录（原仓库文档） |
 |---|---|---|---|
@@ -61,5 +143,4 @@
 | 月费 `wengua.member.monthly` | US$14.99（每日 3 次） | $14.99 / 月，每天三卦 | $14.99，首月 $4.99（12-02 记录；12-04 起改为 3 天免费，见 membership.ts 注释） |
 | 年费 `wengua.member.yearly` | US$69.99（每日 5 次） | $69.99 / 年，每天五卦 | $69.99 |
 
-差异：**5 次包** 创始人口径 $5.99，代码、官网与商店记录都是 $7.99。改价要同时改 App Store Connect 商品价格、`membership.ts`、`WebWelcome.tsx` 文案，属原产品发布动作，本仓库不处理。月费首月 $4.99 的商店优惠是否仍在，需在 App Store Connect 核对。
-问卦•黄历的独立价格已定（D-0007）：月度 $14.99、年度 $69.99，各 3 天免费；黄历介绍页已写入。
+差异：**5 次包** 创始人口径 $5.99，代码、官网与商店记录都是 $7.99。改价属原产品发布动作，本仓库不处理。

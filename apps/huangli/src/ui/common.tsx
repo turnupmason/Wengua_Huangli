@@ -4,11 +4,14 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { fetchLeaf } from '../services/api';
+import { fetchLeaf, fetchLeafZhu } from '../services/api';
+import { useJia, zhuOf } from '../services/jia';
+import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
 import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
+import { EVENT_PLAIN } from '../domain/eventPlain';
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
 export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
@@ -33,7 +36,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
-/** 显示等级：五家合看的综合等级（上吉、次吉、平、凶、大凶）。 */
+/** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 
 /**
@@ -56,11 +59,12 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
       <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
         {lead}
         {EVENT_GROUPS[group].ids.map((id) => (
-          <button key={id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} className={`${id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
+          <button key={id} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} className={`${id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
             {labelOf(id)}
           </button>
         ))}
       </div>
+      {value && value !== 'all' && <p className="alm-event-plain"><b>{labelOf(value)}</b>：{EVENT_PLAIN[value]}</p>}
     </>
   );
 }
@@ -87,8 +91,14 @@ function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none:
 }
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
-export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all' }) {
+export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean }) {
   const { data: f, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
+  const [jia] = useJia();
+  const zhu = member ? zhuOf(jia) : undefined;
+  const zk = zhu ? `leafz:${date}:${zhuKey(zhu)}` : null;
+  const z = useRemote<AlmanacLeafData>(zk, () => fetchLeafZhu(date, zhu!));
+  const mine = z.dataKey === zk && z.data?.date === date ? z.data : null;
   const [y, m, d] = date.split('-').map(Number);
   const wd = weekday(date);
   const good = f && (f.huangHei === '黄道' || f.huangHei === '可用');
@@ -129,9 +139,10 @@ export function AlmanacLeaf({ date, judged, event = 'all' }: { date: string; jud
       {f ? (
         <>
           <div className="leaf-yiji">
-            <YiJi kind="yi" items={f.yi} none="诸事平平" />
-            <YiJi kind="ji" items={f.ji} none="无特别所忌" />
+            <YiJi kind="yi" items={(mine ?? f).yi} none="诸事平平" />
+            <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
           </div>
+          {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!)}）</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
@@ -205,7 +216,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             )}
             {more.length > 0 && (
               <details className="zl-hmore">
-                <summary>其他书的说法（{more.length} 条）</summary>
+                <summary>点击看其他书的说法（{more.length} 条）</summary>
                 <ul>{more.map((x) => <li key={x}>{x}</li>)}</ul>
               </details>
             )}
@@ -249,7 +260,7 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
       )}
       {row('worst', rank.worst)}
       <details className="alm-rank-rule">
-        <summary>怎么比出来的</summary>
+        <summary>点击看怎么比出来的</summary>
         <ul>{RANK_RULE.map((t) => <li key={t}>{t}</li>)}</ul>
       </details>
     </div>

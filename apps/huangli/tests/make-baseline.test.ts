@@ -3,7 +3,7 @@
  * 输出 tests/fixtures/baseline-<规则集>-<版本>.json；旧版本的基线文件保留不删，供复现。
  * baseline-meihua-1549c7c.json 是 1.0.0（与原问卦 App 逐字相同时）的基线。
  * 每个用事每个月一串字母：S=上吉，Y=吉，X=忌（按日排列，《玉匣记》专项）。
- * 1.13.0 起另存 zonghe／zongheJiaqu：综合等级 A=上吉，B=次吉，P=平，X=凶，Z=大凶。
+ * 1.13.0 起另存 zonghe（1.14.0 起六票合看，D-0010）／zongheJiaqu：综合等级 A=上吉，B=次吉，P=平，X=凶，Z=大凶。
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -36,7 +36,7 @@ it.skipIf(!process.env.MAKE_BASELINE)('writes the baseline', { timeout: 600_000 
     jiaqu[c.bride + c.groom] = Object.fromEntries(ms.map(([mo, ds]) => [mo, ds.map((d) => code(d.level)).join('')]));
     zongheJiaqu[c.bride + c.groom] = Object.fromEntries(ms.map(([mo, ds]) => [mo, ds.map((d) => zcode(d.zonghe?.tier)).join('')]));
   }
-  const leaves = ['2026-12-03', '2026-12-05', '2026-12-31', '2027-01-01', '2027-02-06', '2028-05-26'].map(leafOf);
+  const leaves = ['2026-12-03', '2026-12-05', '2026-12-31', '2027-01-01', '2027-02-06', '2028-05-26'].map((d) => leafOf(d));
   const cells = monthCells('2026-12');
   const banjia = eventMonth('2026-12', 'banjia').days.filter((d) => d.level !== '忌');
   writeFileSync(

@@ -61,6 +61,8 @@ export function pickHash(r: PickRoute): string {
 }
 
 const BIG_KEY = 'huangli.bigtext';
+// 网页版放在 wengualabs.com/huangli/app/：顶栏给一个回官网的入口；原生壳里不显示（本地开发也显示，方便看）。
+const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
@@ -116,6 +118,7 @@ export function App() {
           <img src="./icon.svg" alt="" width={28} height={28} />
           <span>问卦•黄历</span>
         </a>
+        {ON_SITE && <a className="app-site" href="/">官网</a>}
         <nav className="app-tabs" aria-label="主要">
           <a href="#/today" aria-current={tab === 'today' ? 'page' : undefined}>今日</a>
           <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>选日子</a>
@@ -133,7 +136,7 @@ export function App() {
         )}
       </header>
       <main className="app-main">
-        {route.page === 'today' && <TodayView key={nav} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
+        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && <ProView entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
         {route.page === 'dianji' && (

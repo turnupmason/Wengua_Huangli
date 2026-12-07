@@ -36,3 +36,10 @@
 - 逐本等级见 [../sources/AUDIT.md](../sources/AUDIT.md) 第四节。
 - 七政：[tianwen/B033-七政推步.md](tianwen/B033-七政推步.md)
 - 补读入库：[zeri/B013-鳌头通书.md](zeri/B013-鳌头通书.md)、[zeri/B008-星历考原.md](zeri/B008-星历考原.md)、[zeri/B015-董公选择日要览.md](zeri/B015-董公选择日要览.md)、[zeri/B069-天元乌兔经.md](zeri/B069-天元乌兔经.md)、[liuren/B016-神枢经.md](liuren/B016-神枢经.md)、[qinxing/B043-禽星易见.md](qinxing/B043-禽星易见.md)、[tianwen/B056-宿曜经.md](tianwen/B056-宿曜经.md)、[yunqi/B051-素问运气.md](yunqi/B051-素问运气.md)、[yunqi/B052-千金方时日.md](yunqi/B052-千金方时日.md)
+
+## 2026-12-07 第七批（相主扶山第二层底本，分支 claude/books-b087-b091）
+- 八字：[bazi/B088-子平真诠.md](bazi/B088-子平真诠.md)（47 篇全录；月令取格 12 步、成败救应、分局取运 49 条；表 [B088-geju.json](../sources/data/B088-geju.json)）
+- 择日：[zeri/B089-造命宗镜集.md](zeri/B089-造命宗镜集.md)（总纲）＋ [zeri/B089/](zeri/B089/) 8 份逐段稿（11 908 段全覆盖）；数据 `docs/sources/data/B089-*.json` 21 份
+- 八字：[bazi/B087-滴天髓.md](bazi/B087-滴天髓.md)（总纲：取用神 8 步、调候归纳、三书用神法对照）＋ [bazi/B087/](bazi/B087/) 两本对勘与 3 份逐页稿；数据 `B087-*.json`（命例 517 条、标注、调候归纳）
+- 风水：[fengshui/B090-罗经解定.md](fengshui/B090-罗经解定.md)（总纲：罗经层次总表、正针缝针与兼向、五行用途、手机定坐山说明草稿）＋ [fengshui/B090/](fengshui/B090/) 6 份逐页稿；数据 `B090-*.json` 13 份
+- 风水：[fengshui/B091-铅弹子砂水要诀.md](fengshui/B091-铅弹子砂水要诀.md)（总纲：造葬择日体系、阳宅可编程清单 H1–H15、与现行规则冲突点）＋ [fengshui/B091/](fengshui/B091/) 6 份逐页稿；数据 `B091-*.json` 8 份（含吊宫六十局）

@@ -229,7 +229,7 @@ export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
 
 const HH: Record<string, string> = { 黄道: '是黄道吉日', 黑道: '是黑道日（不太吉利）', 可用: '属于「可用」的日子（中等偏吉）', 不宜: '属于「不宜」的日子' };
 
-/** 五家综合的白话：一句结论，加几句其他依据（都写成完整的话）。 */
+/** 综合评级的白话：一句结论，加几句其他依据（都写成完整的话）。 */
 export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[] } {
   const lines: string[] = [];
   for (const w of z.why.slice(1)) {

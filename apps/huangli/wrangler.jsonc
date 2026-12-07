@@ -1,4 +1,5 @@
-// 问卦•黄历 Worker 配置草案（未部署）。部署前由有 Cloudflare 权限的人确认名称、路由与变量；见 docs/RELEASE.md。
+// 问卦•黄历 Worker（2026-12-07 定：Cloudflare 从本仓库自动部署，官网 wengualabs.com 经服务绑定把 /huangli/app/、/huangli/api/* 转来；
+// 构建用 npm run build:site。步骤见 docs/site/INTEGRATION.md 第 0 节）。不挂自己的域名。
 {
   "$schema": "https://unpkg.com/wrangler@4.156.2/config-schema.json",
   "name": "wengua-huangli",
@@ -6,9 +7,9 @@
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "single-page-application" },
   "vars": {
-    // 与原问卦 App 共用账号时填原项目的公开 URL 与 anon key（非密钥）；留空时所有人按免费处理。
-    "SUPABASE_URL": "",
-    "SUPABASE_ANON_KEY": "",
+    // 原问卦项目的公开 URL 与 publishable key（非密钥，与原仓库 apps/mobile/wrangler.jsonc 相同）：问卦账号与会员共用。
+    "SUPABASE_URL": "https://yjrldtbxorarrfkndzzt.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_9CKsmwIBXhXb3Z7_kZwFGw__cZWV2uC",
     "ALLOWED_ORIGINS": "https://wengualabs.com"
   },
   // server/data/*.jsonl 按文本导入（「今日」古籍资料）。

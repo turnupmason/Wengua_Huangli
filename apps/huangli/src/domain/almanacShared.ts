@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.13.0',
+  version: '1.17.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -22,11 +22,11 @@ export const RULESET_TAG = `${RULESET.id}@${RULESET.version}`;
  * 时间基准（每个字段各用什么时标）。见 docs/decisions/0002-time-basis.md。
  */
 export const TIME_BASIS = {
-  civilDate: '日期按你设备所在时区的当地民用日期（公历）。',
-  lunar: '农历月日、节气交节时刻与节日按 lunar-javascript 1.7.7 的北京时间（UTC+8）口径。',
-  monthBuild: '凡按月论的（建除、天德月德、九星、行嫁利月、应试逐月）按节气月建（寅为正月）；交节当天即算新月，立春当天即算新年。',
-  lunarDayRules: '杨公忌、月忌、长短星、四不祥按农历日。',
-  supported: '支持 1901–2099 年。已与香港天文台 1901–2100 对照表逐日比对：73 049 天中 42 天有差异，原因均已查明（2057 年九月整月差一日、1912–1928 年五个节气差一日等）。',
+  civilDate: '日期按你手机或电脑所在地的公历日期。',
+  lunar: '农历日期、节气和节日都按北京时间计算。',
+  monthBuild: '按月份论吉凶的（比如黄道黑道、天德月德、出嫁的吉利月），月份以节气为界，不按农历初一：过了立春才算正月，过了惊蛰才算二月，依此类推；交节气当天就算新的月份，立春当天起算新的一年。',
+  lunarDayRules: '杨公忌、月忌、长短星、四不祥这几种日子按农历日子算。',
+  supported: '可以查 1901 到 2099 年。已经和香港天文台的历书逐日核对过：7 万多天里只有 42 天对不上，原因都已查清（比如 2057 年农历九月整月差一天）。',
 } as const;
 
 export type EventId =
@@ -271,12 +271,12 @@ export interface AlmanacJudgedData {
   lunarLabel: string;
   ganzhi: string;
   jianchu: string;
-  /** 综合评级（1.13.0）：五家合看的等级与排序依据。 */
+  /** 综合评级（1.13.0 起；1.14.0 起六票合看，D-0010）：等级与排序依据。 */
   zonghe?: AlmanacZonghe;
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
-/** 综合评级（1.13.0，docs/decisions/0008-zonghe.md）：玉匣记、协纪、诹吉便览、鳌头、臞仙合看。 */
+/** 综合评级（docs/decisions/0008-zonghe.md、0010-zonghe-liujia.md）：玉匣记、协纪（与诹吉便览合一票）、鳌头、臞仙、董公、历学会通六票合看。 */
 export interface AlmanacZonghe {
   tier: ZongTier;
   /** 同等级内的排序键，越大越好，逐项比较。 */
@@ -287,7 +287,27 @@ export interface AlmanacZonghe {
   /** 协纪宜忌等第（上、上次、中、中次、下、下下；不在表内为 null）。 */
   dengdi: string | null;
   why: string[];
+  /** 相主扶山（1.15.0，D-0011）：填了事主生年或住宅坐山才有。veto 否决（封顶凶）、minor 降一等、good 吉项、notes 只提醒。 */
+  xz?: { cls: string; veto: string[]; minor: string[]; good: string[]; notes: string[] };
 }
+/** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
+export interface Zhu {
+  gz?: string;
+  nv?: string;
+  shan?: string;
+}
+/** 二十四山（从子起顺时针，每山 15°，子居 0°）。 */
+export const SHAN_RING = [...'子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬'];
+const DIR16 = ['北', '北偏东', '东北偏北', '东北', '东北偏东', '东偏北', '东', '东偏南', '东南偏东', '东南', '东南偏南', '南偏东', '南', '南偏西', '西南偏南', '西南', '西南偏西', '西偏南', '西', '西偏北', '西北偏西', '西北', '西北偏北', '北偏西'];
+/** 坐山 → 大门朝向的白话与度数范围（门朝向＝坐山对面）。 */
+export function menXiang(shan: string): { dir: string; from: number; to: number } {
+  const i = (SHAN_RING.indexOf(shan) + 12) % 24;
+  const c = i * 15;
+  return { dir: DIR16[i], from: (c - 7.5 + 360) % 360, to: c + 7.5 };
+}
+/** 「我家」资料的白话：家长某年生、大门朝某方。 */
+export const zhuPlain = (z: Zhu) => [z.gz && `家长${z.gz}年生`, z.nv && `女主人${z.nv}年生`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
+export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
@@ -331,10 +351,12 @@ export interface AlmanacEventAnswer {
   /** 规则集与版本（yuxiaji-compat@1.0.0）。 */
   ruleset?: string;
   days: AlmanacJudgedData[];
-  /** 本月没有吉日时，往后一年里最近的一天。 */
+  /** 本月没有吉日时，往后三年里最近的一天。 */
   nextGood: string | null;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
+  /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */
+  shanBlock?: string[];
 }
 
 export interface AlmanacBasisAnswer {
@@ -344,6 +366,8 @@ export interface AlmanacBasisAnswer {
   /** 选了事时：办这件事的十二时辰综合吉凶（协纪口径＋《选择》择时断例的本事宜忌，只作择时参考，不改日子的判定）。 */
   hours?: ZiliaoHour[];
   hoursNote?: string;
+  /** 相主扶山的十二时辰推荐（1.15.0，D-0011 Y7）：只推荐时辰，不改日子等级。 */
+  xzHours?: { zhi: string; gz: string; ok: boolean; why: string[] }[];
   /** 诸书对照（ZHENGLI 11.4）：协纪、诹吉便览、鳌头、臞仙对这一天（及所选之事）怎么说。 */
   duizhao?: AlmanacDuizhao;
 }
