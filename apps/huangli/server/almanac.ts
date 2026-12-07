@@ -175,6 +175,16 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   const eh = event ? eventHours(date, event) : null;
   const z = event ? zhuFor(event, zhu, couple) : undefined;
   const xh = event && z && (z.gz || z.shan) ? xzHours(f, z, event) : null;
+  // 时辰只有一个结论（创始人 2026-12-07「所有古籍统一口径」）：时辰盘以《协纪》卷七综合吉凶为底、加《选择》择时断例，
+  // 填了「我家」再把冲本命、冲坐向、时冲月建太岁算凶，把合解冲、通关、化泄、六合三合、禄贵到时算吉，按同一条规则重定吉凶。
+  if (eh && xh)
+    for (const h of eh.hours) {
+      const x = xh.find((k) => k.zhi === h.zhi);
+      if (!x) continue;
+      for (const w of x.why) (/^(时支.冲本命|.时冲房子坐向|时冲月建|时冲太岁)/.test(w) ? h.bad : h.good).push(`你家：${w}`);
+      const tianmen = h.good.some((g) => g.startsWith('贵人登天门'));
+      h.verdict = !x.ok ? '凶' : tianmen || h.huang ? (h.bad.length ? '次吉' : h.good.length ? '大吉' : '吉') : h.good.length && !h.bad.length ? '平' : '凶';
+    }
   return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event), ...(eh ? { hours: eh.hours, hoursNote: eh.note } : {}), ...(xh ? { xzHours: xh } : {}) };
 }
 

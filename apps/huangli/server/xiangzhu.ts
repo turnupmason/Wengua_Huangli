@@ -180,11 +180,10 @@ export interface XzHour { zhi: string; gz: string; ok: boolean; why: string[] }
 export { daoShan };
 const shengWo = (x: string) => Object.keys(SHENG).find((k) => SHENG[k] === x)!;
 const WUSHU = ['甲', '丙', '戊', '庚', '壬']; // 五鼠遁：甲己日甲子时……
-const XING: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳', 巳: '申', 申: '寅', 丑: '戌', 戌: '未', 未: '丑', 辰: '辰', 午: '午', 酉: '酉', 亥: '亥' };
 
 /**
  * 十二时辰推荐（Y7：只推荐时辰，不改日子等级）。
- * 排除：时破（冲日）、时刑、五不遇（时干克日干）——《协纪》卷三十四用时法；时冲月建、冲太岁——《造命宗镜集》¶5351（D-0012 W4）。
+ * 排除：时冲月建、冲太岁——《造命宗镜集》¶5351（D-0012 W4）；时支冲本命、冲坐向。时破、时刑、五不遇等通用吉凶以时辰盘（《协纪》卷七）为准，不在这里重复（创始人 2026-12-07 指出两处说法矛盾）。
  * 加分：时支与本命、坐山六合三合；时上本命禄、贵——协纪用时法、宗镜 ¶5351、¶5375（只作吉时，不写制煞）。
  * 合解冲——《铅弹子》卷二「贪合忘冲」（书页 103）、卷七以时合解（417）；天克地冲不能用时辰化解。
  * 通关——对坐山：日柱到山干支克山时，取到山干支为通关五行的时辰（《铅弹子》书页 375「木到坤艮吊火化之，水到离吊木，金到震巽吊水」）；
@@ -205,9 +204,7 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
     const hg = GAN[(start + i) % 10];
     const why: string[] = [];
     let ok = true;
-    if (chong(hz, f.zhi)) [ok] = [false, why.push(`时破（${hz}冲日支${f.zhi}）`)];
-    if (XING[hz] === f.zhi || XING[f.zhi] === hz) [ok] = [false, why.push(`时刑（${hz}与${f.zhi}相刑）`)];
-    if (KE[WX_GAN[hg]] === WX_GAN[f.gan]) [ok] = [false, why.push(`五不遇（时干${hg}克日干${f.gan}）`)];
+    // 时破、时刑、五不遇等通用吉凶以时辰盘（《协纪》卷七）为准，这里只看与你家相关的
     const mzhi = ZHI[(f.monthNo + 1) % 12];
     if (chong(hz, mzhi)) [ok] = [false, why.push(`时冲月建（${hz}冲${mzhi}）`)];
     if (chong(hz, f.yearZhi)) [ok] = [false, why.push(`时冲太岁（${hz}冲${f.yearZhi}）`)];
@@ -228,9 +225,9 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
       const hDao = daoShan(hg + hz, zhu.shan!);
       const hDaoWx = WX_GAN[hDao[0]];
       if (keShan && hDaoWx === SHENG[riDaoWx!])
-        why.push(`通关：日柱吊到${zhu.shan}山（${gong}宫${gwx}）的是${riDao}（${riDaoWx}克${gwx}），${hz}时吊到的是${hDao}（${hDaoWx}），${riDaoWx}生${hDaoWx}、${hDaoWx}生${gwx}，化克为生（《铅弹子》书页 375）`);
+        why.push(`通关：日柱吊到${zhu.shan}山（${gong}宫${gwx}）的是${riDao}（${riDaoWx}克${gwx}），${hz}时吊到的是${hDao}（${hDaoWx}），${riDaoWx}生${hDaoWx}、${hDaoWx}生${gwx}，化克为生`);
       if (xieShan && (hDaoWx === shengWo(gwx!) || hDaoWx === gwx))
-        why.push(`化泄：日柱吊到${zhu.shan}山的${riDao}（${riDaoWx}）泄${gwx}，${hz}时吊到的${hDao}（${hDaoWx}）${hDaoWx === gwx ? '比助' : '生扶'}坐山（《铅弹子》书页 377 化印化比）`);
+        why.push(`化泄：日柱吊到${zhu.shan}山的${riDao}（${riDaoWx}）泄${gwx}，${hz}时吊到的${hDao}（${hDaoWx}）${hDaoWx === gwx ? '比助' : '生扶'}坐向`);
       if (chong(hz, sz)) [ok] = [false, why.push(`${hz}时冲房子坐向`)];
       if (LIUHE[sz] === hz) why.push(chong(f.zhi, sz) ? `合解冲：当日冲房子坐向，${hz}时与坐向六合` : `${hz}时与房子坐向六合`);
       else if (sanhe(sz, hz)) why.push(`${hz}时与房子坐向三合`);

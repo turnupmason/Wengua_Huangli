@@ -383,11 +383,11 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       {ev && general && (
         <div className="alm-scope">
           <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
-          <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的（《诹吉便览》依《协纪辨方书》编成，两书合算一票，共六票），其中《玉匣记》查的是它的「{sectionOf(ev)}」。</p>
-          <p>古书神煞说法有宽有严，不必因一部书说凶就过分担心。择日传统上无论什么事，都要结合事主的八字与住宅房屋的坐向，以五行生克为主来定；这里看的只是日子本身。</p>
+          <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的。</p>
+          <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合家长生年和房子朝向来看。</p>
         </div>
       )}
-      {ev && data?.xzHours && <XzHours hours={data.xzHours} />}
+      {ev && data?.xzHours && data.hours && <XzHours hours={data.hours} gz={data.xzHours} />}
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
       {ev && data?.hours && (
         <div className="alm-hours">
@@ -460,116 +460,6 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   );
 }
 
-/** 各事项在现行规则里所据的篇名（与 server/yuxiaji.ts 的 section 一致）。 */
-const SECTIONS: Record<EventId, string> = {
-  chuxing: '出行通用吉日',
-  kaiye: '开张店肆吉日',
-  qiyue: '立契交易吉日',
-  banjia: '入宅移居吉日',
-  maifang: '买田地房产吉日',
-  dongtu: '动土开基吉日',
-  shangren: '上官赴任吉日',
-  ruxue: '入学吉日',
-  kaoshi: '应试赴举吉日',
-  shoucai: '纳财收债吉日',
-  anchuang: '安床吉日',
-  caiyi: '合帐裁衣吉日',
-  qifu: '祈福还愿逐日吉凶',
-  jiaqu: '女命行嫁月与嫁娶诸忌',
-  dinghun: '纳婿定亲吉日',
-  shangliang: '上梁吉日',
-  xiuzao: '起造吉日',
-  anzao: '作灶吉日',
-  anmen: '门光星吉日',
-  jizao: '祈祀灶神吉日',
-  qiuyi: '求医治病吉日',
-  titou: '小儿剃头吉日',
-  anzang: '安葬吉日',
-  chuling: '除灵罢服吉日',
-  guanji: '冠筓吉日',
-  qiusi: '许真君《玉匣记》日期（求男乞女）',
-  fenjia: '分家产吉日',
-  jiechu: '出财放债吉日',
-  namao: '纳猫吉日',
-  naquan: '纳犬吉日',
-  zaizhong: '耕种吉日',
-  maima: '买马吉日',
-  maoniu: '买牛吉日',
-  xingchuan: '行船吉日',
-  xiuchu: '修作厨房吉日',
-  cangku: '造仓库吉日',
-  zuoce: '作厕吉日',
-  chuanjing: '穿井修井吉日',
-  kaitang: '开凿池塘吉日',
-  famu: '入山伐木吉日',
-  gaiwu: '盖屋吉日',
-  pingji: '平基吉日（筑墙附）',
-  zhuqiang: '平基吉日（筑墙）',
-  jiama: '起工架马吉日',
-  dingsang: '定磉扇架吉日',
-  shuzhu: '竖柱吉日',
-  kaigou: '开沟吉日',
-  xietu: '谢土吉日',
-  andui: '安碓磨吉日',
-  anji: '安机经络吉日',
-  caihua: '彩画绳墨吉日',
-  xiezhen: '写真画像吉日',
-  ranbu: '起缸作染吉日',
-  xueyi: '学技艺吉日',
-  duanru: '小儿断乳吉日',
-  chuaner: '女子穿耳吉日',
-  zaochuan: '修造舟楫吉日',
-  diaoyu: '畋猎网鱼吉日',
-  gemi: '收蜂割蜜吉日',
-  zaojiu: '造曲造酒吉日',
-  hejiang: '合酱吉日',
-  shangshu: '进表上疏吉日',
-  shoufeng: '袭爵受封吉日',
-  xingfan: '商贾兴贩吉日',
-  jingu: '浸谷吉日',
-  xiayang: '下秧吉日',
-  zaihe: '栽禾吉日',
-  gehe: '割禾吉日',
-  rucang: '五谷入仓吉日',
-  yangcan: '养浴蚕吉日（附出蚕）',
-  majiu: '作马枋吉日',
-  niulan: '作牛栏吉日',
-  maizhu: '买猪吉日',
-  zhujuan: '作猪圈吉日',
-  maiqin: '买鸡鹅鸭吉日',
-  qinshe: '作鸡鹅鸭栖吉日',
-  baochu: '抱鸡鹅鸭吉日',
-  pochou: '逐月斩草破土吉日',
-  shoumu: '合寿木开生坟吉日',
-  suxiang: '雕塑神像吉日',
-  kaiguang: '神像开光吉日',
-  chuchong: '修治白蚁塞鼠穴（《选择求真》）',
-  jisi: '祭祀鬼神通用日（《鳌头通书》）',
-  saomu: '祭墓吉日（《鳌头通书》）',
-  chuhuo: '逐月避宅出火吉日（《鳌头通书》）',
-  chaiwu: '拆屋吉日（《鳌头通书》）',
-  muyu: '洗头沐浴（《鳌头通书》）',
-  yanke: '铺筵设席（《鳌头通书》）',
-  chengfu: '逐月成服吉日（《鳌头通书》）',
-  gaizang: '会同改墓吉日（《鳌头通书》）',
-  yangzi: '养子纳婿（《鳌头通书》）',
-  jiebai: '兄弟结义（《鳌头通书》）',
-  susong: '公庭诉讼（《鳌头通书》）',
-  xiuqiao: '逐月竖桥行桥吉日（《鳌头通书》）',
-  nibi: '泥壁吉日（《鳌头通书》）',
-  zhuanglian: '逐月造作妆奁吉日（《鳌头通书》）',
-  kezhang: '雕刻印板牌坊（《鳌头通书》）',
-  zuolan: '小儿坐栏（《鳌头通书》）',
-  zaochuang: '逐月造床吉日（《鳌头通书》）',
-  shezhai: '逐月设斋建醮吉日（《鳌头通书》）',
-  jiaoniu: '逐月教牛吉日（《鳌头通书》）',
-  chuanniu: '逐月穿牛吉日（《鳌头通书》）',
-  jiaomaju: '逐月教马驹吉日（《鳌头通书》）',
-  yangzhan: '逐月作羊栈吉日（《鳌头通书》）',
-  shixin: '逐月试新吉日（《鳌头通书》）',
-  zaihua: '栽接移花果吉日（《鳌头通书》）',
-};
-const sectionOf = (id: EventId) => SECTIONS[id];
 
 /** 坐向年神的白话。 */
 const SHA_PLAIN: Record<string, string> = {
@@ -594,16 +484,18 @@ function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> 
   );
 }
 
-/** 推荐时辰（D-0011 Y7）：只推荐时辰，不改这一天的吉凶。 */
-function XzHours({ hours }: { hours: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
-  const good = hours.filter((h) => h.ok && h.why.length);
-  const bad = hours.filter((h) => !h.ok);
+/** 按你家挑时辰：直接取自上面的时辰盘（已合入你家的冲合与化解），不另算。 */
+function XzHours({ hours, gz }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; gz: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
+  const gzOf = (z: string) => gz.find((h) => h.zhi === z)?.gz ?? z;
+  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
+  const good = hours.filter((h) => h.verdict !== '凶' && mine(h.good).length);
+  const bad = hours.filter((h) => h.verdict === '凶' && mine(h.bad).length);
   return (
     <div className="alm-xz-hours">
-      <h3 className="alm-basis-title">按你家八字、坐向挑时辰</h3>
-      {good.length ? good.map((h) => <p key={h.zhi}><b>{h.gz}时</b>：{h.why.join('；')}</p>) : <p className="alm-why-note">这一天没有特别相合的时辰。</p>}
-      {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${h.why.filter((w) => /时破|时刑|五不遇|冲/.test(w)).join('、')}）`).join('；')}</p>}
-      <p className="alm-src">时破、时刑、五不遇据《协纪辨方书》卷三十四用时法，时冲月建、太岁据《造命宗镜集》；合解冲据《地理正义铅弹子砂水要诀》，天克地冲不能用时辰化解；对坐山的通关、化泄据同书九宫吊替（日柱、时柱各飞到坐山宫的干支相比）；对事主的通关据《滴天髓》通关之理推论。时辰只作挑选参考，不影响这一天的吉凶判断。</p>
+      <h3 className="alm-basis-title">按你家挑时辰</h3>
+      {good.length ? good.map((h) => <p key={h.zhi}><b>{gzOf(h.zhi)}时（{h.verdict}）</b>：{mine(h.good).join('；')}</p>) : <p className="alm-why-note">这一天没有特别合你家的时辰，可按上面的时辰盘挑。</p>}
+      {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${h.zhi}时（${mine(h.bad).join('、')}）`).join('；')}</p>}
+      <p className="alm-src">已和上面的时辰盘合在一起看。出处：《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》。</p>
     </div>
   );
 }

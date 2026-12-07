@@ -82,11 +82,16 @@ it('吉项可升一等（Y4），只升一等', () => {
   }
 });
 
-it('时辰推荐（Y7）：时破、五不遇排除；合解冲、通关有说明', () => {
-  const h = xzHours(dayFacts('2026-12-08'), zhu, 'banjia'); // 丙辰日
-  expect(h.find((x) => x.zhi === '戌')!.ok).toBe(false); // 戌冲辰
-  expect(h.find((x) => x.zhi === '巳')!.why.join()).toContain('五不遇');
+it('时辰推荐（Y7）：只列与你家相关的；与时辰盘合成一个结论', () => {
+  const f = dayFacts('2026-12-08'); // 丙辰日
+  const h = xzHours(f, zhu, 'banjia'); // 庚午命、子山
+  expect(h.find((x) => x.zhi === '子')!.ok).toBe(false); // 子时冲本命午
   expect(h.find((x) => x.zhi === '亥')!.why.join()).toContain('通关'); // 丙火克庚金，己亥时土通关
+  const b = basisOf('2026-12-08', 'banjia', undefined, zhu);
+  const zi = b.hours!.find((x) => x.zhi === '子')!;
+  expect(zi.verdict).toBe('凶');
+  expect(zi.bad.some((w) => w.startsWith('你家：'))).toBe(true);
+  expect(b.hours!.find((x) => x.zhi === '亥')!.good.some((w) => w.includes('通关'))).toBe(true);
 });
 
 it('接口：zhu 只收干支与坐山，坏的拒收；婚嫁以女命生年为主', () => {
@@ -139,7 +144,7 @@ describe('坐山通关（《铅弹子》九宫吊替、书页 375、377）', () 
       const f = dayFacts(d);
       if (!'甲乙'.includes(daoShan(f.ganzhi, '坤')[0])) continue;
       const hs = xzHours(f, { shan: '坤' }, 'dongtu');
-      const tong = hs.filter((h) => h.why.some((w) => w.startsWith('通关') && w.includes('375')));
+      const tong = hs.filter((h) => h.why.some((w) => w.startsWith('通关：日柱吊到')));
       expect(tong.length).toBeGreaterThan(0);
       for (const h of tong) expect('丙丁').toContain(daoShan(h.gz, '坤')[0]);
       found = true;

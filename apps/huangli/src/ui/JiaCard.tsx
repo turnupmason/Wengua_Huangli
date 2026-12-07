@@ -48,7 +48,7 @@ export function JiaCard() {
           <p>站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门）：</p>
           <input inputMode="decimal" placeholder="例如 175" value={input} onChange={(e) => setInput(e.target.value)} aria-label="大门朝向度数" />
           <button type="button" disabled={!ok} onClick={() => set('shan', shanFromFacing(Number(input)))}>确定</button>
-          <p className="alm-jia-small">手机拿平，离开铁器、电器一米以上，读数稳定了再记；用指南针默认的读数即可。手机常有几度误差，刚好落在两个方向交界附近时，最好请人到现场用罗盘复核。</p>
+          <p className="alm-jia-small">手机拿平，离开铁器、电器一米以上，读数稳定了再记；用指南针默认的读数即可。</p>
         </div>
         <label>
           <span>也可以直接选</span>
