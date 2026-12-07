@@ -1,0 +1,3979 @@
+{
+ "source": {
+  "书名": "宝宝起名实用宝典",
+  "著者": "毛上文、温芳 编著",
+  "出版社": "气象出版社",
+  "台账": "B094",
+  "版权": "现代著作，有版权。本表只录姓名、笔画、格数、八字等事实属性与整理者概括，不录书中释义与数理判语原文。"
+ },
+ "pages": "PDF p007–p020（第 1 章）、p053–p079（第 2–3 章）、p101–p104（第 4 章）",
+ "stroke_basis": "书中自定的繁体（康熙）笔画并部首还原（p048–p049、p053–p054）：氵4、肉月6、左阝8、右阝7、辶7、忄4、王旁5、讠7、礻5，艹头按字 3/4/6/8 画，数字字按数（百6 千3 万15）。十余字与康熙通行数不合（以4、历17、睿16、净10、龚23 等），照书录入。",
+ "wuge_rule": "天＝单姓＋1／复姓（含父母双姓连用）两姓和；人＝姓末＋名首；地＝单名＋1／双名两字和／三字名取后两字；总＝实画和；外＝总−人＋假数个数（书只在 p053 两图例给外格）。格数五行按尾数 1·2 木、3·4 火、5·6 土、7·8 金、9·0 水。",
+ "note": "合并自 B094-shili.json、p041_p080.py、B094-p081-p115-shici-mingren.json，原表保留。computed 为按书算法重算。deling_rule_a＝日干在月支十二长生为长生／临官／帝旺；deling_rule_b＝月支本气五行与日干同；二者都是整理者用来检验书中「得令」说法的规则，书未明说。b092_81_marks 为同作者 B092《五行起名详解》81 数表的标记（○吉 □半吉 ▲凶），本书无 81 数表。",
+ "counts": {
+  "wuge": 60,
+  "bazi": 27
+ },
+ "wuge_examples": [
+  {
+   "name": "王瑞阳",
+   "chapter": 1,
+   "example": 1,
+   "page": "p007–p008",
+   "surname": [
+    [
+     "王",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "瑞",
+     14
+    ],
+    [
+     "阳",
+     17
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 18,
+    "di": 31,
+    "zong": 35
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "金",
+    "di": "木",
+    "zong": "土"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 5,
+    "ren": 18,
+    "di": 31,
+    "zong": 35,
+    "wai": 18
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "金",
+    "di": "木",
+    "zong": "土",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "王艺树",
+   "chapter": 1,
+   "example": 1,
+   "page": "p007–p008",
+   "surname": [
+    [
+     "王",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "艺",
+     21
+    ],
+    [
+     "树",
+     16
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 25,
+    "di": 37,
+    "zong": 41
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "金",
+    "zong": "木"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 5,
+    "ren": 25,
+    "di": 37,
+    "zong": 41,
+    "wai": 17
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "金",
+    "zong": "木",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "王治理",
+   "chapter": 1,
+   "example": 1,
+   "page": "p007–p008",
+   "surname": [
+    [
+     "王",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "治",
+     9
+    ],
+    [
+     "理",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 13,
+    "di": 21,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "火",
+    "di": "木",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 5,
+    "ren": 13,
+    "di": 21,
+    "zong": 25,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "火",
+    "di": "木",
+    "zong": "土",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "田原歌",
+   "chapter": 1,
+   "example": 2,
+   "page": "p008",
+   "surname": [
+    [
+     "田",
+     5
+    ]
+   ],
+   "given": [
+    [
+     "原",
+     10
+    ],
+    [
+     "歌",
+     14
+    ]
+   ],
+   "book": {
+    "tian": 6,
+    "ren": 15,
+    "di": 24,
+    "zong": 29
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "火",
+    "zong": "水"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 6,
+    "ren": 15,
+    "di": 24,
+    "zong": 29,
+    "wai": 15
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "火",
+    "zong": "水",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "田阳",
+   "chapter": 1,
+   "example": 2,
+   "page": "p008",
+   "surname": [
+    [
+     "田",
+     5
+    ]
+   ],
+   "given": [
+    [
+     "阳",
+     17
+    ]
+   ],
+   "book": {
+    "tian": 6,
+    "ren": 23,
+    "di": null,
+    "zong": 23
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "火",
+    "zong": "水"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 6,
+    "ren": 22,
+    "di": 18,
+    "zong": 22,
+    "wai": 2
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "木",
+    "di": "金",
+    "zong": "木",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "李若嘉",
+   "chapter": 1,
+   "example": 3,
+   "page": "p009",
+   "surname": [
+    [
+     "李",
+     7
+    ]
+   ],
+   "given": [
+    [
+     "若",
+     11
+    ],
+    [
+     "嘉",
+     14
+    ]
+   ],
+   "book": {
+    "tian": 8,
+    "ren": 18,
+    "di": 25,
+    "zong": 32
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "土",
+    "zong": "木"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 8,
+    "ren": 18,
+    "di": 25,
+    "zong": 32,
+    "wai": 15
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "土",
+    "zong": "木",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "李欣庭",
+   "chapter": 1,
+   "example": 3,
+   "page": "p009",
+   "surname": [
+    [
+     "李",
+     7
+    ]
+   ],
+   "given": [
+    [
+     "欣",
+     8
+    ],
+    [
+     "庭",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 8,
+    "ren": 15,
+    "di": 18,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "金",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 8,
+    "ren": 15,
+    "di": 18,
+    "zong": 25,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "金",
+    "zong": "土",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "李柔蓁",
+   "chapter": 1,
+   "example": 3,
+   "page": "p009",
+   "surname": [
+    [
+     "李",
+     7
+    ]
+   ],
+   "given": [
+    [
+     "柔",
+     9
+    ],
+    [
+     "蓁",
+     16
+    ]
+   ],
+   "book": {
+    "tian": 8,
+    "ren": 16,
+    "di": 25,
+    "zong": 32
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "土",
+    "zong": "木"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 8,
+    "ren": 16,
+    "di": 25,
+    "zong": 32,
+    "wai": 17
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "土",
+    "zong": "木",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "任盛年",
+   "chapter": 1,
+   "example": 4,
+   "page": "p009–p010",
+   "surname": [
+    [
+     "任",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "盛",
+     12
+    ],
+    [
+     "年",
+     6
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 18,
+    "di": 18,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "金",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 7,
+    "ren": 18,
+    "di": 18,
+    "zong": 24,
+    "wai": 7
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "金",
+    "zong": "火",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "任一笑",
+   "chapter": 1,
+   "example": 4,
+   "page": "p009–p010",
+   "surname": [
+    [
+     "任",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "一",
+     1
+    ],
+    [
+     "笑",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 7,
+    "di": 11,
+    "zong": 17
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "木",
+    "zong": "金"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 7,
+    "ren": 7,
+    "di": 11,
+    "zong": 17,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "木",
+    "zong": "金",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "任家雨",
+   "chapter": 1,
+   "example": 4,
+   "page": "p009–p010",
+   "surname": [
+    [
+     "任",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "家",
+     10
+    ],
+    [
+     "雨",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 16,
+    "di": 18,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "金",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 7,
+    "ren": 16,
+    "di": 18,
+    "zong": 24,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "金",
+    "zong": "火",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "哈奕竹",
+   "chapter": 1,
+   "example": 5,
+   "page": "p010–p011",
+   "surname": [
+    [
+     "哈",
+     9
+    ]
+   ],
+   "given": [
+    [
+     "奕",
+     9
+    ],
+    [
+     "竹",
+     6
+    ]
+   ],
+   "book": {
+    "tian": 10,
+    "ren": 18,
+    "di": 15,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "金",
+    "di": "土",
+    "zong": "火"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 10,
+    "ren": 18,
+    "di": 15,
+    "zong": 24,
+    "wai": 7
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "金",
+    "di": "土",
+    "zong": "火",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "哈文淇",
+   "chapter": 1,
+   "example": 5,
+   "page": "p010–p011",
+   "surname": [
+    [
+     "哈",
+     9
+    ]
+   ],
+   "given": [
+    [
+     "文",
+     4
+    ],
+    [
+     "淇",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 10,
+    "ren": 13,
+    "di": 16,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "火",
+    "di": "土",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 10,
+    "ren": 13,
+    "di": 16,
+    "zong": 25,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "火",
+    "di": "土",
+    "zong": "土",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "哈羽珈",
+   "chapter": 1,
+   "example": 5,
+   "page": "p010–p011",
+   "surname": [
+    [
+     "哈",
+     9
+    ]
+   ],
+   "given": [
+    [
+     "羽",
+     6
+    ],
+    [
+     "珈",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 10,
+    "ren": 15,
+    "di": 16,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 10,
+    "ren": 15,
+    "di": 16,
+    "zong": 25,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "土",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "王众音",
+   "chapter": 1,
+   "example": 6,
+   "page": "p011–p012",
+   "surname": [
+    [
+     "王",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "众",
+     12
+    ],
+    [
+     "音",
+     9
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 16,
+    "di": 21,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "木",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 5,
+    "ren": 16,
+    "di": 21,
+    "zong": 25,
+    "wai": 10
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "木",
+    "zong": "土",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "王泽积",
+   "chapter": 1,
+   "example": 6,
+   "page": "p011–p012",
+   "surname": [
+    [
+     "王",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "泽",
+     17
+    ],
+    [
+     "积",
+     16
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 21,
+    "di": 33,
+    "zong": 37
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "木",
+    "di": "火",
+    "zong": "金"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 5,
+    "ren": 21,
+    "di": 33,
+    "zong": 37,
+    "wai": 17
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "木",
+    "di": "火",
+    "zong": "金",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "王历岳",
+   "chapter": 1,
+   "example": 6,
+   "page": "p011–p012",
+   "surname": [
+    [
+     "王",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "历",
+     17
+    ],
+    [
+     "岳",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 21,
+    "di": 15,
+    "zong": 29
+   },
+   "book_wx": {
+    "tian": "土",
+    "ren": "木",
+    "di": "土",
+    "zong": "水"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 5,
+    "ren": 21,
+    "di": 25,
+    "zong": 29,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "木",
+    "di": "土",
+    "zong": "水",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "常玉欣",
+   "chapter": 1,
+   "example": 7,
+   "page": "p012–p013",
+   "surname": [
+    [
+     "常",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "玉",
+     5
+    ],
+    [
+     "欣",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 16,
+    "di": 13,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "火"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 12,
+    "ren": 16,
+    "di": 13,
+    "zong": 24,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "火",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "常瑞芯",
+   "chapter": 1,
+   "example": 7,
+   "page": "p012–p013",
+   "surname": [
+    [
+     "常",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "瑞",
+     14
+    ],
+    [
+     "芯",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 25,
+    "di": 24,
+    "zong": 35
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 12,
+    "ren": 25,
+    "di": 24,
+    "zong": 35,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "土",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "常心妍",
+   "chapter": 1,
+   "example": 7,
+   "page": "p012–p013",
+   "surname": [
+    [
+     "常",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "心",
+     4
+    ],
+    [
+     "妍",
+     9
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 15,
+    "di": 13,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 12,
+    "ren": 15,
+    "di": 13,
+    "zong": 24,
+    "wai": 10
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "火",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "易金阳",
+   "chapter": 1,
+   "example": 8,
+   "page": "p013",
+   "surname": [
+    [
+     "易",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "金",
+     8
+    ],
+    [
+     "阳",
+     17
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 16,
+    "di": 25,
+    "zong": 33
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "火"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 9,
+    "ren": 16,
+    "di": 25,
+    "zong": 33,
+    "wai": 18
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "火",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "易业霖",
+   "chapter": 1,
+   "example": 8,
+   "page": "p013",
+   "surname": [
+    [
+     "易",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "业",
+     13
+    ],
+    [
+     "霖",
+     16
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 21,
+    "di": 29,
+    "zong": 37
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "水",
+    "zong": "金"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 9,
+    "ren": 21,
+    "di": 29,
+    "zong": 37,
+    "wai": 17
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "水",
+    "zong": "金",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "易圣程",
+   "chapter": 1,
+   "example": 8,
+   "page": "p013",
+   "surname": [
+    [
+     "易",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "圣",
+     13
+    ],
+    [
+     "程",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 21,
+    "di": 25,
+    "zong": 33
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "土",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 9,
+    "ren": 21,
+    "di": 25,
+    "zong": 33,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "土",
+    "zong": "火",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "周子越",
+   "chapter": 1,
+   "example": 9,
+   "page": "p014",
+   "surname": [
+    [
+     "周",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "子",
+     3
+    ],
+    [
+     "越",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 11,
+    "di": 15,
+    "zong": 23
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "土",
+    "zong": "火"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 9,
+    "ren": 11,
+    "di": 15,
+    "zong": 23,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "土",
+    "zong": "火",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "周雨佳",
+   "chapter": 1,
+   "example": 9,
+   "page": "p014",
+   "surname": [
+    [
+     "周",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "雨",
+     8
+    ],
+    [
+     "佳",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 16,
+    "di": 16,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 9,
+    "ren": 16,
+    "di": 16,
+    "zong": 24,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "火",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "马秉新",
+   "chapter": 1,
+   "example": 10,
+   "page": "p014–p015",
+   "surname": [
+    [
+     "马",
+     10
+    ]
+   ],
+   "given": [
+    [
+     "秉",
+     8
+    ],
+    [
+     "新",
+     13
+    ]
+   ],
+   "book": {
+    "tian": 11,
+    "ren": 18,
+    "di": 21,
+    "zong": 31
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "金",
+    "di": "木",
+    "zong": "木"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 11,
+    "ren": 18,
+    "di": 21,
+    "zong": 31,
+    "wai": 14
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "金",
+    "di": "木",
+    "zong": "木",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "马梓展",
+   "chapter": 1,
+   "example": 10,
+   "page": "p014–p015",
+   "surname": [
+    [
+     "马",
+     10
+    ]
+   ],
+   "given": [
+    [
+     "梓",
+     11
+    ],
+    [
+     "展",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 11,
+    "ren": 21,
+    "di": 21,
+    "zong": 31
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "木",
+    "di": "木",
+    "zong": "木"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 11,
+    "ren": 21,
+    "di": 21,
+    "zong": 31,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "木",
+    "di": "木",
+    "zong": "木",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "马逸衡",
+   "chapter": 1,
+   "example": 10,
+   "page": "p014–p015",
+   "surname": [
+    [
+     "马",
+     10
+    ]
+   ],
+   "given": [
+    [
+     "逸",
+     15
+    ],
+    [
+     "衡",
+     16
+    ]
+   ],
+   "book": {
+    "tian": 11,
+    "ren": 25,
+    "di": 31,
+    "zong": 41
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "木",
+    "zong": "木"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 11,
+    "ren": 25,
+    "di": 31,
+    "zong": 41,
+    "wai": 17
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "木",
+    "zong": "木",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "张可汶",
+   "chapter": 1,
+   "example": 11,
+   "page": "p015–p016",
+   "surname": [
+    [
+     "张",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "可",
+     5
+    ],
+    [
+     "汶",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 16,
+    "di": 13,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 12,
+    "ren": 16,
+    "di": 13,
+    "zong": 24,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "火",
+    "zong": "火",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "张含如",
+   "chapter": 1,
+   "example": 11,
+   "page": "p015–p016",
+   "surname": [
+    [
+     "张",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "含",
+     7
+    ],
+    [
+     "如",
+     6
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 18,
+    "di": 13,
+    "zong": 24
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "金",
+    "di": "火",
+    "zong": "火"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 12,
+    "ren": 18,
+    "di": 13,
+    "zong": 24,
+    "wai": 7
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "金",
+    "di": "火",
+    "zong": "火",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "程清晨原",
+   "chapter": 1,
+   "example": 12,
+   "page": "p016",
+   "surname": [
+    [
+     "程",
+     12
+    ]
+   ],
+   "given": [
+    [
+     "清",
+     12
+    ],
+    [
+     "晨",
+     11
+    ],
+    [
+     "原",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 13,
+    "ren": 24,
+    "di": 21,
+    "zong": 45
+   },
+   "book_wx": {
+    "tian": "火",
+    "ren": "火",
+    "di": "木",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 13,
+    "ren": 24,
+    "di": 21,
+    "zong": 45,
+    "wai": 22
+   },
+   "computed_wx": {
+    "tian": "火",
+    "ren": "火",
+    "di": "木",
+    "zong": "土",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "程阳",
+   "chapter": 1,
+   "example": 12,
+   "page": "p016",
+   "surname": [
+    [
+     "程",
+     12
+    ]
+   ],
+   "given": [
+    [
+     "阳",
+     17
+    ]
+   ],
+   "book": {
+    "tian": 13,
+    "ren": 29,
+    "di": 18,
+    "zong": 29
+   },
+   "book_wx": {
+    "tian": "火",
+    "ren": "水",
+    "di": "金",
+    "zong": "水"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 13,
+    "ren": 29,
+    "di": 18,
+    "zong": 29,
+    "wai": 2
+   },
+   "computed_wx": {
+    "tian": "火",
+    "ren": "水",
+    "di": "金",
+    "zong": "水",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "程常盛",
+   "chapter": 1,
+   "example": 12,
+   "page": "p016",
+   "surname": [
+    [
+     "程",
+     12
+    ]
+   ],
+   "given": [
+    [
+     "常",
+     11
+    ],
+    [
+     "盛",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 13,
+    "ren": 23,
+    "di": 23,
+    "zong": 35
+   },
+   "book_wx": {
+    "tian": "火",
+    "ren": "火",
+    "di": "火",
+    "zong": "土"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 13,
+    "ren": 23,
+    "di": 23,
+    "zong": 35,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "火",
+    "ren": "火",
+    "di": "火",
+    "zong": "土",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "朱奕铭",
+   "chapter": 1,
+   "example": 13,
+   "page": "p017",
+   "surname": [
+    [
+     "朱",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "奕",
+     9
+    ],
+    [
+     "铭",
+     14
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 15,
+    "di": 23,
+    "zong": 29
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "火",
+    "zong": "水"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 7,
+    "ren": 15,
+    "di": 23,
+    "zong": 29,
+    "wai": 15
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "火",
+    "zong": "水",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "朱盛楷",
+   "chapter": 1,
+   "example": 13,
+   "page": "p017",
+   "surname": [
+    [
+     "朱",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "盛",
+     12
+    ],
+    [
+     "楷",
+     13
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 18,
+    "di": 25,
+    "zong": 31
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "土",
+    "zong": "木"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 7,
+    "ren": 18,
+    "di": 25,
+    "zong": 31,
+    "wai": 14
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "金",
+    "di": "土",
+    "zong": "木",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "朱正航",
+   "chapter": 1,
+   "example": 13,
+   "page": "p017",
+   "surname": [
+    [
+     "朱",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "正",
+     5
+    ],
+    [
+     "航",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 11,
+    "di": 15,
+    "zong": 21
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "土",
+    "zong": "木"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 7,
+    "ren": 11,
+    "di": 15,
+    "zong": 21,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "土",
+    "zong": "木",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "姜希睿",
+   "chapter": 1,
+   "example": 14,
+   "page": "p018",
+   "surname": [
+    [
+     "姜",
+     9
+    ]
+   ],
+   "given": [
+    [
+     "希",
+     7
+    ],
+    [
+     "睿",
+     16
+    ]
+   ],
+   "book": {
+    "tian": 10,
+    "ren": 16,
+    "di": 23,
+    "zong": 32
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "火",
+    "zong": "木"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 10,
+    "ren": 16,
+    "di": 23,
+    "zong": 32,
+    "wai": 17
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "火",
+    "zong": "木",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "姜友皓",
+   "chapter": 1,
+   "example": 14,
+   "page": "p018",
+   "surname": [
+    [
+     "姜",
+     9
+    ]
+   ],
+   "given": [
+    [
+     "友",
+     4
+    ],
+    [
+     "皓",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 10,
+    "ren": 13,
+    "di": 16,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "火",
+    "di": "土",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 10,
+    "ren": 13,
+    "di": 16,
+    "zong": 25,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "火",
+    "di": "土",
+    "zong": "土",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "姜名原",
+   "chapter": 1,
+   "example": 14,
+   "page": "p018",
+   "surname": [
+    [
+     "姜",
+     9
+    ]
+   ],
+   "given": [
+    [
+     "名",
+     6
+    ],
+    [
+     "原",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 10,
+    "ren": 15,
+    "di": 16,
+    "zong": 25
+   },
+   "book_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "土"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 10,
+    "ren": 15,
+    "di": 16,
+    "zong": 25,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "土",
+    "di": "土",
+    "zong": "土",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "穆陈睿颉",
+   "chapter": 1,
+   "example": 15,
+   "page": "p019",
+   "surname": [
+    [
+     "穆",
+     16
+    ],
+    [
+     "陈",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "睿",
+     16
+    ],
+    [
+     "颉",
+     15
+    ]
+   ],
+   "book": {
+    "tian": 32,
+    "ren": 32,
+    "di": 31,
+    "zong": 63
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "木",
+    "di": "木",
+    "zong": "火"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 32,
+    "ren": 32,
+    "di": 31,
+    "zong": 63,
+    "wai": 31
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "木",
+    "di": "木",
+    "zong": "火",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "穆新皓",
+   "chapter": 1,
+   "example": 15,
+   "page": "p019",
+   "surname": [
+    [
+     "穆",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "新",
+     13
+    ],
+    [
+     "皓",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 29,
+    "di": 25,
+    "zong": 41
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "水",
+    "di": "土",
+    "zong": "木"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 17,
+    "ren": 29,
+    "di": 25,
+    "zong": 41,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "水",
+    "di": "土",
+    "zong": "木",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "陆锋",
+   "chapter": 1,
+   "example": 16,
+   "page": "p020",
+   "surname": [
+    [
+     "陆",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "锋",
+     15
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 31,
+    "di": 16,
+    "zong": 31
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "土",
+    "zong": "木"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 17,
+    "ren": 31,
+    "di": 16,
+    "zong": 31,
+    "wai": 2
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "土",
+    "zong": "木",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "陆进远",
+   "chapter": 1,
+   "example": 16,
+   "page": "p020",
+   "surname": [
+    [
+     "陆",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "进",
+     15
+    ],
+    [
+     "远",
+     17
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 31,
+    "di": 32,
+    "zong": 48
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "木",
+    "zong": "金"
+   },
+   "chosen_group": true,
+   "computed": {
+    "tian": 17,
+    "ren": 31,
+    "di": 32,
+    "zong": 48,
+    "wai": 18
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "木",
+    "zong": "金",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "陆正林",
+   "chapter": 1,
+   "example": 16,
+   "page": "p020",
+   "surname": [
+    [
+     "陆",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "正",
+     5
+    ],
+    [
+     "林",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 21,
+    "di": 13,
+    "zong": 29
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "火",
+    "zong": "水"
+   },
+   "chosen_group": false,
+   "computed": {
+    "tian": 17,
+    "ren": 21,
+    "di": 13,
+    "zong": 29,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "木",
+    "di": "火",
+    "zong": "水",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "毛上文",
+   "chapter": 2,
+   "example": null,
+   "page": "p053",
+   "surname": [
+    [
+     "毛",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "上",
+     3
+    ],
+    [
+     "文",
+     4
+    ]
+   ],
+   "book": {
+    "tian": 5,
+    "ren": 7,
+    "di": 7,
+    "zong": 11,
+    "wai": 5
+   },
+   "book_wx": {},
+   "computed": {
+    "tian": 5,
+    "ren": 7,
+    "di": 7,
+    "zong": 11,
+    "wai": 5
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "金",
+    "di": "金",
+    "zong": "木",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "东方文德",
+   "chapter": 2,
+   "example": null,
+   "page": "p053",
+   "surname": [
+    [
+     "东",
+     8
+    ],
+    [
+     "方",
+     4
+    ]
+   ],
+   "given": [
+    [
+     "文",
+     4
+    ],
+    [
+     "德",
+     15
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 8,
+    "di": 19,
+    "zong": 31,
+    "wai": 23
+   },
+   "book_wx": {},
+   "computed": {
+    "tian": 12,
+    "ren": 8,
+    "di": 19,
+    "zong": 31,
+    "wai": 23
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "金",
+    "di": "水",
+    "zong": "木",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "霍丽至",
+   "chapter": 3,
+   "example": null,
+   "page": "p058",
+   "surname": [
+    [
+     "霍",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "丽",
+     19
+    ],
+    [
+     "至",
+     6
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 35,
+    "di": 25,
+    "zong": 41,
+    "wai": null
+   },
+   "book_wx": {
+    "ren": "土",
+    "di": "土",
+    "zong": "木"
+   },
+   "computed": {
+    "tian": 17,
+    "ren": 35,
+    "di": 25,
+    "zong": 41,
+    "wai": 7
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "土",
+    "zong": "木",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "康楚明",
+   "chapter": 3,
+   "example": null,
+   "page": "p069",
+   "surname": [
+    [
+     "康",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "楚",
+     13
+    ],
+    [
+     "明",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 24,
+    "di": 21,
+    "zong": 32,
+    "wai": null
+   },
+   "book_wx": {
+    "tian": "木",
+    "ren": "火",
+    "di": "木",
+    "zong": "木"
+   },
+   "computed": {
+    "tian": 12,
+    "ren": 24,
+    "di": 21,
+    "zong": 32,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "火",
+    "di": "木",
+    "zong": "木",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "刘佳辉",
+   "chapter": 3,
+   "example": null,
+   "page": "p070",
+   "surname": [
+    [
+     "刘",
+     15
+    ]
+   ],
+   "given": [
+    [
+     "佳",
+     8
+    ],
+    [
+     "辉",
+     15
+    ]
+   ],
+   "book": {
+    "tian": 16,
+    "ren": 23,
+    "di": 23,
+    "zong": 38,
+    "wai": null
+   },
+   "book_wx": {
+    "ren": "火",
+    "di": "火"
+   },
+   "computed": {
+    "tian": 16,
+    "ren": 23,
+    "di": 23,
+    "zong": 38,
+    "wai": 16
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "火",
+    "di": "火",
+    "zong": "金",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "安净欣",
+   "chapter": 3,
+   "example": null,
+   "page": "p072",
+   "surname": [
+    [
+     "安",
+     6
+    ]
+   ],
+   "given": [
+    [
+     "净",
+     10
+    ],
+    [
+     "欣",
+     8
+    ]
+   ],
+   "book": {
+    "tian": 7,
+    "ren": 16,
+    "di": 18,
+    "zong": 24,
+    "wai": null
+   },
+   "book_wx": {
+    "di": "金"
+   },
+   "computed": {
+    "tian": 7,
+    "ren": 16,
+    "di": 18,
+    "zong": 24,
+    "wai": 9
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "土",
+    "di": "金",
+    "zong": "火",
+    "wai": "水"
+   }
+  },
+  {
+   "name": "郝悦",
+   "chapter": 3,
+   "example": null,
+   "page": "p073",
+   "surname": [
+    [
+     "郝",
+     14
+    ]
+   ],
+   "given": [
+    [
+     "悦",
+     11
+    ]
+   ],
+   "book": {
+    "tian": null,
+    "ren": 25,
+    "di": null,
+    "zong": 25,
+    "wai": null
+   },
+   "book_wx": {
+    "ren": "土",
+    "zong": "土"
+   },
+   "computed": {
+    "tian": 15,
+    "ren": 25,
+    "di": 12,
+    "zong": 25,
+    "wai": 2
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "木",
+    "zong": "土",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "张正楷",
+   "chapter": 3,
+   "example": null,
+   "page": "p073",
+   "surname": [
+    [
+     "张",
+     11
+    ]
+   ],
+   "given": [
+    [
+     "正",
+     5
+    ],
+    [
+     "楷",
+     13
+    ]
+   ],
+   "book": {
+    "tian": 12,
+    "ren": 16,
+    "di": 18,
+    "zong": 29,
+    "wai": null
+   },
+   "book_wx": {
+    "zong": "水"
+   },
+   "computed": {
+    "tian": 12,
+    "ren": 16,
+    "di": 18,
+    "zong": 29,
+    "wai": 14
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "金",
+    "zong": "水",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "赵雪涵",
+   "chapter": 3,
+   "example": null,
+   "page": "p074",
+   "surname": [
+    [
+     "赵",
+     14
+    ]
+   ],
+   "given": [
+    [
+     "雪",
+     11
+    ],
+    [
+     "涵",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 15,
+    "ren": 25,
+    "di": 23,
+    "zong": 37,
+    "wai": null
+   },
+   "book_wx": {
+    "di": "木",
+    "zong": "金"
+   },
+   "computed": {
+    "tian": 15,
+    "ren": 25,
+    "di": 23,
+    "zong": 37,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "土",
+    "ren": "土",
+    "di": "火",
+    "zong": "金",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "骆靖天",
+   "chapter": 3,
+   "example": null,
+   "page": "p075",
+   "surname": [
+    [
+     "骆",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "靖",
+     13
+    ],
+    [
+     "天",
+     4
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 29,
+    "di": 17,
+    "zong": 33,
+    "wai": null
+   },
+   "book_wx": {
+    "tian": "金",
+    "ren": "水",
+    "di": "金"
+   },
+   "computed": {
+    "tian": 17,
+    "ren": 29,
+    "di": 17,
+    "zong": 33,
+    "wai": 5
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "水",
+    "di": "金",
+    "zong": "火",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "陈邑宁",
+   "chapter": 3,
+   "example": null,
+   "page": "p076",
+   "surname": [
+    [
+     "陈",
+     16
+    ]
+   ],
+   "given": [
+    [
+     "邑",
+     7
+    ],
+    [
+     "宁",
+     14
+    ]
+   ],
+   "book": {
+    "tian": 17,
+    "ren": 23,
+    "di": 21,
+    "zong": 37,
+    "wai": null
+   },
+   "book_wx": {
+    "ren": "火"
+   },
+   "computed": {
+    "tian": 17,
+    "ren": 23,
+    "di": 21,
+    "zong": 37,
+    "wai": 15
+   },
+   "computed_wx": {
+    "tian": "金",
+    "ren": "火",
+    "di": "木",
+    "zong": "金",
+    "wai": "土"
+   }
+  },
+  {
+   "name": "徐立行",
+   "chapter": 3,
+   "example": null,
+   "page": "p077",
+   "surname": [
+    [
+     "徐",
+     10
+    ]
+   ],
+   "given": [
+    [
+     "立",
+     5
+    ],
+    [
+     "行",
+     6
+    ]
+   ],
+   "book": {
+    "tian": 11,
+    "ren": 15,
+    "di": 11,
+    "zong": 21,
+    "wai": null
+   },
+   "book_wx": {
+    "di": "木",
+    "zong": "木"
+   },
+   "computed": {
+    "tian": 11,
+    "ren": 15,
+    "di": 11,
+    "zong": 21,
+    "wai": 7
+   },
+   "computed_wx": {
+    "tian": "木",
+    "ren": "土",
+    "di": "木",
+    "zong": "木",
+    "wai": "金"
+   }
+  },
+  {
+   "name": "宗义杰",
+   "chapter": 3,
+   "example": null,
+   "page": "p079",
+   "surname": [
+    [
+     "宗",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "义",
+     13
+    ],
+    [
+     "杰",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 21,
+    "di": 25,
+    "zong": 33,
+    "wai": null
+   },
+   "book_wx": {
+    "tian": "木",
+    "zong": "火"
+   },
+   "computed": {
+    "tian": 9,
+    "ren": 21,
+    "di": 25,
+    "zong": 33,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "土",
+    "zong": "火",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "宗义雄",
+   "chapter": 3,
+   "example": null,
+   "page": "p079",
+   "surname": [
+    [
+     "宗",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "义",
+     13
+    ],
+    [
+     "雄",
+     12
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 21,
+    "di": 25,
+    "zong": 33,
+    "wai": null
+   },
+   "book_wx": {
+    "tian": "木",
+    "zong": "火"
+   },
+   "computed": {
+    "tian": 9,
+    "ren": 21,
+    "di": 25,
+    "zong": 33,
+    "wai": 13
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "木",
+    "di": "土",
+    "zong": "火",
+    "wai": "火"
+   }
+  },
+  {
+   "name": "龚自珍",
+   "chapter": 4,
+   "example": null,
+   "page": "p101（书 95）",
+   "surname": [
+    [
+     "龚",
+     23
+    ]
+   ],
+   "given": [
+    [
+     "自",
+     6
+    ],
+    [
+     "珍",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 24,
+    "ren": 29,
+    "di": 16,
+    "zong": 39
+   },
+   "book_wx": {
+    "ren": "水"
+   },
+   "computed": {
+    "tian": 24,
+    "ren": 29,
+    "di": 16,
+    "zong": 39,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "火",
+    "ren": "水",
+    "di": "土",
+    "zong": "水",
+    "wai": "木"
+   }
+  },
+  {
+   "name": "林则徐",
+   "chapter": 4,
+   "example": null,
+   "page": "p103（书 97）",
+   "surname": [
+    [
+     "林",
+     8
+    ]
+   ],
+   "given": [
+    [
+     "则",
+     9
+    ],
+    [
+     "徐",
+     10
+    ]
+   ],
+   "book": {
+    "tian": 9,
+    "ren": 17,
+    "di": 19,
+    "zong": 27
+   },
+   "book_wx": {
+    "ren": "金"
+   },
+   "computed": {
+    "tian": 9,
+    "ren": 17,
+    "di": 19,
+    "zong": 27,
+    "wai": 11
+   },
+   "computed_wx": {
+    "tian": "水",
+    "ren": "金",
+    "di": "水",
+    "zong": "金",
+    "wai": "木"
+   }
+  }
+ ],
+ "bazi_examples": [
+  {
+   "name": "王瑞声",
+   "chapter": 1,
+   "example": 1,
+   "page": "p007–p008",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-09-10 00:47",
+    "note": "惠灵顿时间；出生地 新西兰惠灵顿"
+   },
+   "bazi_book": [
+    "丁亥",
+    "己卯",
+    "丁未",
+    "庚子"
+   ],
+   "wx_count_book": {
+    "火": 2,
+    "水": 2,
+    "金": 1,
+    "木": 1,
+    "土": 2
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生卯月不得令；得年干丁火帮、卯木生 → 相对平衡",
+   "favor_book": "不专补；数理吉祥即可",
+   "lunar_check": "月柱应为己酉（书作己卯）",
+   "day_master": "丁火",
+   "changsheng": "病",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "田原歌",
+   "chapter": 1,
+   "example": 2,
+   "page": "p008",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2000-09-12 05:35",
+    "note": "阴历 2000-08-15 05:35"
+   },
+   "bazi_book": [
+    "庚辰",
+    "乙酉",
+    "癸酉",
+    "乙卯"
+   ],
+   "wx_count_book": {
+    "金": 3,
+    "木": 3,
+    "土": 1,
+    "火": 0,
+    "水": 1
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生酉月不得令（金之力）；得三金生 → 相对平衡",
+   "favor_book": "补火（五行缺火，补成完整系统）",
+   "lunar_check": "合",
+   "day_master": "癸水",
+   "changsheng": "病",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 3,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "李若嘉",
+   "chapter": 1,
+   "example": 3,
+   "page": "p009",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2002-06-17 03:40",
+    "note": "出生地略"
+   },
+   "bazi_book": [
+    "壬午",
+    "丙午",
+    "丙辰",
+    "庚寅"
+   ],
+   "wx_count_book": {
+    "木": 1,
+    "土": 1,
+    "火": 4,
+    "水": 1,
+    "金": 1
+   },
+   "deling_book": true,
+   "class_book": "旺",
+   "strength_book": "生午月得令；三火帮、一寅木生 → 特别旺",
+   "favor_book": "强化土、金（泄火、耗火）",
+   "lunar_check": "合",
+   "day_master": "丙火",
+   "changsheng": "帝旺",
+   "deling_rule_a": true,
+   "deling_rule_b": true,
+   "support": 4,
+   "class_guess": "旺"
+  },
+  {
+   "name": "任一笑",
+   "chapter": 1,
+   "example": 4,
+   "page": "p009–p010",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-07-31 11:46",
+    "note": "阴历 2007-06-18；出生地 河南"
+   },
+   "bazi_book": [
+    "丁亥",
+    "丁未",
+    "丙寅",
+    "甲午"
+   ],
+   "wx_count_book": {
+    "水": 1,
+    "木": 2,
+    "土": 1,
+    "金": 0,
+    "火": 4
+   },
+   "deling_book": false,
+   "class_book": "旺",
+   "strength_book": "生未月不得令；三火帮、二木生 → 旺",
+   "favor_book": "补金（缺金不利）",
+   "lunar_check": "合",
+   "day_master": "丙火",
+   "changsheng": "衰",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 5,
+   "class_guess": "旺"
+  },
+  {
+   "name": "哈奕竹",
+   "chapter": 1,
+   "example": 5,
+   "page": "p010–p011",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2001-04-23 11:30",
+    "note": "出生地 辽宁省"
+   },
+   "bazi_book": [
+    "辛巳",
+    "壬辰",
+    "丙辰",
+    "甲午"
+   ],
+   "wx_count_book": {
+    "木": 1,
+    "金": 1,
+    "土": 2,
+    "水": 1,
+    "火": 3
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生辰月不得令；二火之源、一甲木生 → 相对平衡",
+   "favor_book": "五行齐全，数理吉祥即可",
+   "lunar_check": "合",
+   "day_master": "丙火",
+   "changsheng": "冠带",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 3,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "王泽积",
+   "chapter": 1,
+   "example": 6,
+   "page": "p011–p012",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-07-02 21:45",
+    "note": "表中出生地两栏分别写「山东省」与「新西兰首都惠灵顿」，自相矛盾"
+   },
+   "bazi_book": [
+    "丁亥",
+    "丙午",
+    "丁酉",
+    "辛亥"
+   ],
+   "wx_count_book": {
+    "木": 0,
+    "水": 2,
+    "金": 2,
+    "土": 0,
+    "火": 4
+   },
+   "deling_book": true,
+   "class_book": "旺",
+   "strength_book": "生午月得令；三火帮 → 旺",
+   "favor_book": "强化土或水（缺木无妨，缺土不利）",
+   "lunar_check": "合",
+   "day_master": "丁火",
+   "changsheng": "临官",
+   "deling_rule_a": true,
+   "deling_rule_b": true,
+   "support": 3,
+   "class_guess": "旺"
+  },
+  {
+   "name": "常可欣",
+   "chapter": 1,
+   "example": 7,
+   "page": "p012–p013",
+   "gender": "女",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-07-25 19:03",
+    "note": "出生地略"
+   },
+   "bazi_book": [
+    "丁亥",
+    "丁未",
+    "庚申",
+    "丙戌"
+   ],
+   "wx_count_book": {
+    "金": 2,
+    "木": 0,
+    "火": 3,
+    "土": 2,
+    "水": 1
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生未月不得令；一申金帮、二土生 → 相对平衡",
+   "favor_book": "补木（缺木）",
+   "lunar_check": "合",
+   "day_master": "庚金",
+   "changsheng": "冠带",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 3,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "易明泽",
+   "chapter": 1,
+   "example": 8,
+   "page": "p013",
+   "gender": "男",
+   "birth": {
+    "calendar": "阴历",
+    "text": "2006-08-21 16:50",
+    "note": "＝阳历 2006-10-12（回验所得）"
+   },
+   "bazi_book": [
+    "丙戌",
+    "戊戌",
+    "甲戌",
+    "壬申"
+   ],
+   "wx_count_book": {
+    "木": 1,
+    "火": 1,
+    "水": 1,
+    "金": 1,
+    "土": 4
+   },
+   "deling_book": false,
+   "class_book": "弱",
+   "strength_book": "生戌月不得令；只一壬水生 → 较弱",
+   "favor_book": "加强水",
+   "lunar_check": "合",
+   "day_master": "甲木",
+   "changsheng": "养",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 1,
+   "class_guess": "弱"
+  },
+  {
+   "name": "周子越",
+   "chapter": 1,
+   "example": 9,
+   "page": "p014",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-05-01 08:35",
+    "note": "出生地略"
+   },
+   "bazi_book": [
+    "丁亥",
+    "甲辰",
+    "乙未",
+    "庚辰"
+   ],
+   "wx_count_book": {
+    "木": 2,
+    "火": 1,
+    "水": 1,
+    "金": 1,
+    "土": 3
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生辰月不得令；一甲木帮、一亥水生 → 相对平衡",
+   "favor_book": "五行齐全，数理吉祥即可",
+   "lunar_check": "合",
+   "day_master": "乙木",
+   "changsheng": "冠带",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "马知楷",
+   "chapter": 1,
+   "example": 10,
+   "page": "p014–p015",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "1997-11-27 11:44",
+    "note": "阴历 1997-10-28"
+   },
+   "bazi_book": [
+    "丁丑",
+    "辛亥",
+    "癸酉",
+    "戊午"
+   ],
+   "wx_count_book": {
+    "金": 2,
+    "木": 0,
+    "火": 2,
+    "土": 2,
+    "水": 2
+   },
+   "deling_book": true,
+   "class_book": "旺",
+   "strength_book": "生亥月得令；一亥水帮 → 旺",
+   "favor_book": "补木（缺木不利）",
+   "lunar_check": "合",
+   "day_master": "癸水",
+   "changsheng": "帝旺",
+   "deling_rule_a": true,
+   "deling_rule_b": true,
+   "support": 3,
+   "class_guess": "旺"
+  },
+  {
+   "name": "张言竹",
+   "chapter": 1,
+   "example": 11,
+   "page": "p015–p016",
+   "gender": "女",
+   "birth": {
+    "calendar": "阴历",
+    "text": "1989-06-08 18 时许",
+    "note": "原印「1989 后 6 月 8 日下午 6 点多」，1989 年无闰六月，按「年」字误印读作阴历六月初八 ＝ 阳历 1989-07-10，八字回验相合"
+   },
+   "bazi_book": [
+    "己巳",
+    "辛未",
+    "辛未",
+    "丁酉"
+   ],
+   "wx_count_book": {
+    "金": 3,
+    "木": 0,
+    "火": 2,
+    "土": 3,
+    "水": 0
+   },
+   "deling_book": false,
+   "class_book": "旺",
+   "strength_book": "生未月不得令；二金帮、三土生 → 相对旺",
+   "favor_book": "强化木或水",
+   "lunar_check": "合",
+   "day_master": "辛金",
+   "changsheng": "衰",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 5,
+   "class_guess": "旺"
+  },
+  {
+   "name": "程章咏",
+   "chapter": 1,
+   "example": 12,
+   "page": "p016",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-08-26 09:23",
+    "note": "出生地略"
+   },
+   "bazi_book": [
+    "丁亥",
+    "戊申",
+    "壬辰",
+    "乙巳"
+   ],
+   "wx_count_book": {
+    "火": 2,
+    "土": 2,
+    "木": 1,
+    "金": 1,
+    "水": 2
+   },
+   "deling_book": true,
+   "class_book": "旺",
+   "strength_book": "生申月得令（金生水）；一申金生、一亥水 → 旺",
+   "favor_book": "五行齐全，数理吉祥即可",
+   "lunar_check": "合",
+   "day_master": "壬水",
+   "changsheng": "长生",
+   "deling_rule_a": true,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "旺"
+  },
+  {
+   "name": "朱正航",
+   "chapter": 1,
+   "example": 13,
+   "page": "p017",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-08-09 22:00",
+    "note": "出生地略"
+   },
+   "bazi_book": [
+    "丁亥",
+    "戊申",
+    "乙亥",
+    "丁亥"
+   ],
+   "wx_count_book": {
+    "金": 1,
+    "水": 3,
+    "土": 1,
+    "火": 2,
+    "木": 1
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生申月不得令；三水生 → 相对平衡",
+   "favor_book": "五行齐全，数理吉祥即可",
+   "lunar_check": "合",
+   "day_master": "乙木",
+   "changsheng": "胎",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 3,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "姜佑衡",
+   "chapter": 1,
+   "example": 14,
+   "page": "p018",
+   "gender": "男",
+   "birth": {
+    "calendar": "阴历",
+    "text": "2004-闰02-16 12:20",
+    "note": "＝阳历 2004-04-05（回验所得）"
+   },
+   "bazi_book": [
+    "甲申",
+    "戊辰",
+    "甲寅",
+    "庚午"
+   ],
+   "wx_count_book": {
+    "木": 3,
+    "金": 2,
+    "土": 2,
+    "水": 0,
+    "火": 1
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生辰月不得令；二木帮 → 相对平衡",
+   "favor_book": "强化水（缺水不利）",
+   "lunar_check": "合",
+   "day_master": "甲木",
+   "changsheng": "衰",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "穆新程",
+   "chapter": 1,
+   "example": 15,
+   "page": "p019",
+   "gender": "男",
+   "birth": {
+    "calendar": "阳历",
+    "text": "2007-09-11 23:10",
+    "note": "书注：子时有早子、晚子之分；本例日柱仍取当日戊申，时柱取次日起的甲子（夜子时不换日）"
+   },
+   "bazi_book": [
+    "丁亥",
+    "己酉",
+    "戊申",
+    "甲子"
+   ],
+   "wx_count_book": {
+    "水": 2,
+    "木": 1,
+    "土": 2,
+    "金": 2,
+    "火": 1
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "strength_book": "生酉月不得令；一己土帮、一火生 → 相对平衡",
+   "favor_book": "五行齐全，数理吉祥即可",
+   "lunar_check": "合",
+   "day_master": "戊土",
+   "changsheng": "死",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "陆进远",
+   "chapter": 1,
+   "example": 16,
+   "page": "p020",
+   "gender": "男",
+   "birth": {
+    "calendar": "阴历",
+    "text": "1973-04-05 02:00",
+    "note": "＝阳历 1973-05-07（回验所得）"
+   },
+   "bazi_book": [
+    "癸丑",
+    "丁巳",
+    "癸卯",
+    "癸丑"
+   ],
+   "wx_count_book": {
+    "水": 3,
+    "木": 1,
+    "土": 2,
+    "金": 0,
+    "火": 2
+   },
+   "deling_book": false,
+   "class_book": "弱",
+   "strength_book": "生巳月不得令；二水帮 → 偏弱",
+   "favor_book": "加强金（缺金不利）",
+   "lunar_check": "合",
+   "day_master": "癸水",
+   "changsheng": "胎",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "霍丽至",
+   "chapter": 3,
+   "example": null,
+   "page": "p057–p058",
+   "bazi_book": [
+    "丁亥",
+    "辛亥",
+    "戊午",
+    "辛酉"
+   ],
+   "wx_count_book": {
+    "金": 3,
+    "木": 0,
+    "水": 2,
+    "火": 2,
+    "土": 1
+   },
+   "deling_book": false,
+   "class_book": "弱",
+   "lunar_check": "合",
+   "day_master": "戊土",
+   "changsheng": "绝",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "康楚明",
+   "chapter": 3,
+   "example": null,
+   "page": "p068–p069",
+   "bazi_book": [
+    "丁亥",
+    "甲辰",
+    "丁丑",
+    "己酉"
+   ],
+   "wx_count_book": {
+    "金": 1,
+    "木": 1,
+    "水": 1,
+    "火": 2,
+    "土": 3
+   },
+   "deling_book": false,
+   "class_book": "弱",
+   "lunar_check": "合",
+   "day_master": "丁火",
+   "changsheng": "衰",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "刘佳辉",
+   "chapter": 3,
+   "example": null,
+   "page": "p069–p070",
+   "bazi_book": [
+    "丁亥",
+    "辛亥",
+    "戊申",
+    "丙辰"
+   ],
+   "wx_count_book": {
+    "金": 2,
+    "木": 0,
+    "水": 2,
+    "火": 2,
+    "土": 2
+   },
+   "deling_book": false,
+   "class_book": "弱",
+   "lunar_check": "合",
+   "day_master": "戊土",
+   "changsheng": "绝",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 3,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "安净欣",
+   "chapter": 3,
+   "example": null,
+   "page": "p071–p072",
+   "bazi_book": [
+    "丙戌",
+    "壬辰",
+    "壬申",
+    "乙巳"
+   ],
+   "wx_count_book": {
+    "金": 1,
+    "木": 1,
+    "水": 2,
+    "火": 2,
+    "土": 2
+   },
+   "deling_book": false,
+   "class_book": "平衡",
+   "lunar_check": "合",
+   "day_master": "壬水",
+   "changsheng": "墓",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 2,
+   "class_guess": "平衡"
+  },
+  {
+   "name": "郝悦",
+   "chapter": 3,
+   "example": null,
+   "page": "p072–p073",
+   "bazi_book": [
+    "丁亥",
+    "癸亥",
+    "甲戌",
+    "己巳"
+   ],
+   "wx_count_book": {
+    "金": 0,
+    "木": 1,
+    "水": 3,
+    "火": 2,
+    "土": 2
+   },
+   "deling_book": null,
+   "class_book": "旺",
+   "lunar_check": "月柱应为辛亥（书作癸亥）",
+   "day_master": "甲木",
+   "changsheng": "长生",
+   "deling_rule_a": true,
+   "deling_rule_b": false,
+   "support": 3,
+   "class_guess": "旺"
+  },
+  {
+   "name": "张正楷",
+   "chapter": 3,
+   "example": null,
+   "page": "p073",
+   "bazi_book": [
+    "丙戌",
+    "戊戌",
+    "辛未",
+    "丁酉"
+   ],
+   "wx_count_book": {
+    "金": 2,
+    "木": 0,
+    "水": 0,
+    "火": 2,
+    "土": 4
+   },
+   "deling_book": null,
+   "class_book": "旺",
+   "lunar_check": "时柱应为甲午（书作丁酉）",
+   "day_master": "辛金",
+   "changsheng": "冠带",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 5,
+   "class_guess": "旺"
+  },
+  {
+   "name": "赵雪涵",
+   "chapter": 3,
+   "example": null,
+   "page": "p073–p074",
+   "bazi_book": [
+    "丙戌",
+    "戊戌",
+    "己亥",
+    "己巳"
+   ],
+   "wx_count_book": {
+    "金": 0,
+    "木": 0,
+    "水": 1,
+    "火": 2,
+    "土": 5
+   },
+   "deling_book": null,
+   "class_book": "旺",
+   "lunar_check": "合",
+   "day_master": "己土",
+   "changsheng": "养",
+   "deling_rule_a": false,
+   "deling_rule_b": true,
+   "support": 6,
+   "class_guess": "旺"
+  },
+  {
+   "name": "骆靖天",
+   "chapter": 3,
+   "example": null,
+   "page": "p074–p075",
+   "bazi_book": [
+    "庚辰",
+    "戊寅",
+    "戊午",
+    "壬戌"
+   ],
+   "wx_count_book": {
+    "金": 1,
+    "木": 1,
+    "水": 1,
+    "火": 1,
+    "土": 4
+   },
+   "deling_book": null,
+   "class_book": "旺",
+   "lunar_check": "合",
+   "day_master": "戊土",
+   "changsheng": "长生",
+   "deling_rule_a": true,
+   "deling_rule_b": false,
+   "support": 4,
+   "class_guess": "旺"
+  },
+  {
+   "name": "陈邑宁",
+   "chapter": 3,
+   "example": null,
+   "page": "p075–p076",
+   "bazi_book": [
+    "丙戌",
+    "庚寅",
+    "辛未",
+    "戊子"
+   ],
+   "wx_count_book": {
+    "金": 2,
+    "木": 1,
+    "水": 1,
+    "火": 1,
+    "土": 3
+   },
+   "deling_book": false,
+   "class_book": "旺",
+   "lunar_check": "合",
+   "day_master": "辛金",
+   "changsheng": "胎",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 4,
+   "class_guess": "旺"
+  },
+  {
+   "name": "徐立行",
+   "chapter": 3,
+   "example": null,
+   "page": "p076–p077",
+   "bazi_book": [
+    "壬子",
+    "庚戌",
+    "己亥",
+    "己巳"
+   ],
+   "wx_count_book": {
+    "金": 1,
+    "木": 0,
+    "水": 3,
+    "火": 1,
+    "土": 3
+   },
+   "deling_book": true,
+   "class_book": "旺",
+   "lunar_check": "合",
+   "day_master": "己土",
+   "changsheng": "养",
+   "deling_rule_a": false,
+   "deling_rule_b": true,
+   "support": 3,
+   "class_guess": "旺"
+  },
+  {
+   "name": "宗义杰雄",
+   "chapter": 3,
+   "example": null,
+   "page": "p078–p079",
+   "bazi_book": [
+    "甲申",
+    "丁丑",
+    "丙午",
+    "癸巳"
+   ],
+   "wx_count_book": {
+    "金": 1,
+    "木": 1,
+    "水": 1,
+    "火": 4,
+    "土": 1
+   },
+   "deling_book": false,
+   "class_book": "旺",
+   "lunar_check": "合",
+   "day_master": "丙火",
+   "changsheng": "养",
+   "deling_rule_a": false,
+   "deling_rule_b": false,
+   "support": 4,
+   "class_guess": "旺"
+  }
+ ],
+ "deling_stat": {
+  "A": "22/23",
+  "B": "22/23",
+  "A或B": "23/23"
+ },
+ "class_guess_rule": "整理者试拟（书未明说）：得令（规则 A 或 B）→旺；不得令时日干以外 7 字中同类＋生我 ≥4→旺，2–3→平衡，≤1→弱",
+ "class_guess_stat": "23/27",
+ "shuli_used": [
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  15,
+  16,
+  17,
+  18,
+  19,
+  21,
+  22,
+  23,
+  24,
+  25,
+  27,
+  29,
+  31,
+  32,
+  33,
+  35,
+  37,
+  38,
+  39,
+  41,
+  45,
+  48,
+  63
+ ],
+ "shuli_text": [
+  {
+   "n": 38,
+   "book": "中性",
+   "page": "p070 刘佳辉总格"
+  },
+  {
+   "n": 9,
+   "book": "图标「好」，正文说「中性」",
+   "page": "p103–p104 林则徐天格"
+  },
+  {
+   "n": 19,
+   "book": "图标「好」，正文说少年辛苦",
+   "page": "p103–p104 林则徐地格"
+  },
+  {
+   "n": 27,
+   "book": "图标「好」，正文说意志坚强、易受诽谤、尚可成功",
+   "page": "p103–p104 林则徐总格"
+  }
+ ],
+ "wx_recommend_numbers": {
+  "土": [
+   15,
+   25
+  ],
+  "水": [
+   29,
+   39
+  ],
+  "金": [
+   18,
+   37,
+   47
+  ],
+  "木": [
+   11,
+   21,
+   31,
+   41
+  ]
+ },
+ "b092_81_marks_of_used": {
+  "5": "○",
+  "6": "○",
+  "7": "○",
+  "8": "○",
+  "9": "□",
+  "10": "▲",
+  "11": "○",
+  "12": "▲",
+  "13": "○",
+  "15": "○",
+  "16": "○",
+  "17": "□",
+  "18": "○",
+  "19": "□",
+  "21": "○",
+  "22": "▲",
+  "23": "○",
+  "24": "○",
+  "25": "○",
+  "27": "□",
+  "29": "○",
+  "31": "○",
+  "32": "○",
+  "33": "○",
+  "35": "○",
+  "37": "○",
+  "38": "□",
+  "39": "○",
+  "41": "○",
+  "45": "○",
+  "48": "○",
+  "63": "○"
+ },
+ "renDiZong_not_ji_in_b092": [
+  [
+   "东方文德",
+   "di",
+   19,
+   "□"
+  ],
+  [
+   "任一笑",
+   "zong",
+   17,
+   "□"
+  ],
+  [
+   "刘佳辉",
+   "zong",
+   38,
+   "□"
+  ],
+  [
+   "林则徐",
+   "di",
+   19,
+   "□"
+  ],
+  [
+   "林则徐",
+   "ren",
+   17,
+   "□"
+  ],
+  [
+   "林则徐",
+   "zong",
+   27,
+   "□"
+  ],
+  [
+   "田阳",
+   "ren",
+   22,
+   "▲"
+  ],
+  [
+   "田阳",
+   "zong",
+   22,
+   "▲"
+  ],
+  [
+   "郝悦",
+   "di",
+   12,
+   "▲"
+  ],
+  [
+   "骆靖天",
+   "di",
+   17,
+   "□"
+  ]
+ ]
+}

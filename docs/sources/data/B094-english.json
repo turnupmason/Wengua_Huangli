@@ -1,0 +1,2599 @@
+{
+ "source": {
+  "title": "宝宝起名实用宝典",
+  "authors": "毛上文、温芳 编著",
+  "ledger": "B094",
+  "copyright": "现代著作，有版权。只录名字、字母、数字、五行等事实属性与自拟关键词；不录书中说明文字原文。古籍诗文出处为公有领域，只留含取名用字的短句（约 15 字内）。"
+ },
+ "pages": "PDF p085–p099（书 79–93）「怎样给孩子起英文名字」",
+ "stroke_basis": "不适用（英文名不计笔画）；字母数字按书中「英文字母与数字对照表」（p096 书 90），字母五行照录书中各字母条",
+ "note": "书中星座名单只给名字与性别，没有逐名含义；names[].keywords 是按书中「英文名首字母暗示」推得，name_number 是按书中「名字密码」算法推得（10、11 不再化简），均非书中逐名原话。双子座一组在书中重复印两次（p098），已去重。「12 星座最适合的英文名（来自雅虎星座）」一行印在射手座与摩羯座之间（p099），书中注明名单转引自雅虎星座。",
+ "letter_table": {
+  "1": [
+   "A",
+   "J",
+   "S"
+  ],
+  "2": [
+   "B",
+   "K",
+   "T"
+  ],
+  "3": [
+   "C",
+   "L",
+   "U"
+  ],
+  "4": [
+   "D",
+   "M",
+   "V"
+  ],
+  "5": [
+   "E",
+   "N",
+   "W"
+  ],
+  "6": [
+   "F",
+   "O",
+   "X"
+  ],
+  "7": [
+   "P",
+   "G",
+   "Y"
+  ],
+  "8": [
+   "Q",
+   "Z",
+   "H"
+  ],
+  "9": [
+   "R",
+   "I"
+  ]
+ },
+ "letters": [
+  {
+   "letter": "A",
+   "number": 1,
+   "wuxing": "土",
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "page": "p088"
+  },
+  {
+   "letter": "B",
+   "number": 2,
+   "wuxing": "水",
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "page": "p088–p089"
+  },
+  {
+   "letter": "C",
+   "number": 3,
+   "wuxing": "介于金与水之间",
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "page": "p088–p089"
+  },
+  {
+   "letter": "D",
+   "number": 4,
+   "wuxing": "土",
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "page": "p089"
+  },
+  {
+   "letter": "E",
+   "number": 5,
+   "wuxing": "土",
+   "keywords": "重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动",
+   "page": "p089"
+  },
+  {
+   "letter": "F",
+   "number": 6,
+   "wuxing": "木中带水",
+   "keywords": "有主见、负责顾家、可依靠；不善纳谏",
+   "page": "p089–p090"
+  },
+  {
+   "letter": "G",
+   "number": 7,
+   "wuxing": "水",
+   "keywords": "决断毅力、研究型、想象丰富；防自尊自满",
+   "page": "p090"
+  },
+  {
+   "letter": "H",
+   "number": 8,
+   "wuxing": "金中带水",
+   "keywords": "理性善言、注重细节、勤奋；需教金钱观与纪律",
+   "page": "p090"
+  },
+  {
+   "letter": "I",
+   "number": 9,
+   "wuxing": "水",
+   "keywords": "感性创造、同情心、敏感易紧张、偏悲观",
+   "page": "p090–p091"
+  },
+  {
+   "letter": "J",
+   "number": 1,
+   "wuxing": "水中带金",
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "page": "p091"
+  },
+  {
+   "letter": "K",
+   "number": 2,
+   "wuxing": "水",
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "page": "p091"
+  },
+  {
+   "letter": "L",
+   "number": 3,
+   "wuxing": "金中带水",
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "page": "p091–p092"
+  },
+  {
+   "letter": "M",
+   "number": 4,
+   "wuxing": "土",
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "page": "p092"
+  },
+  {
+   "letter": "N",
+   "number": 5,
+   "wuxing": "水",
+   "keywords": "多才多艺、适应强、想象活跃、难下决断",
+   "page": "p092"
+  },
+  {
+   "letter": "O",
+   "number": 6,
+   "wuxing": "水",
+   "keywords": "保守自重、意志强、内省、交友以诚、易闭锁",
+   "page": "p092–p093"
+  },
+  {
+   "letter": "P",
+   "number": 7,
+   "wuxing": "水",
+   "keywords": "深思好学、理解抽象、意志力偏弱",
+   "page": "p093"
+  },
+  {
+   "letter": "Q",
+   "number": 8,
+   "wuxing": "水中带金",
+   "keywords": "执行力、自行担责、商业头脑、心事内藏",
+   "page": "p093"
+  },
+  {
+   "letter": "R",
+   "number": 9,
+   "wuxing": "水中带木",
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "page": "p093–p094"
+  },
+  {
+   "letter": "S",
+   "number": 1,
+   "wuxing": "水中带金",
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "page": "p094"
+  },
+  {
+   "letter": "T",
+   "number": 2,
+   "wuxing": "水中带金",
+   "keywords": "温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强",
+   "page": "p094"
+  },
+  {
+   "letter": "U",
+   "number": 3,
+   "wuxing": "金中带木",
+   "keywords": "保守、注意细节、不喜建议、艺术心灵、需舞台表现",
+   "page": "p094–p095"
+  },
+  {
+   "letter": "V",
+   "number": 4,
+   "wuxing": "土中带水",
+   "keywords": "直觉能干、谨慎贤明、做大计划；数逢 22 成就大；防孤僻",
+   "page": "p095"
+  },
+  {
+   "letter": "W",
+   "number": 5,
+   "wuxing": "木中带金",
+   "keywords": "多才多艺、爱自然、有正义感、爱变动",
+   "page": "p095"
+  },
+  {
+   "letter": "X",
+   "number": 6,
+   "wuxing": "水中带金",
+   "keywords": "艺术才华、体贴、交友广、和平安定",
+   "page": "p095"
+  },
+  {
+   "letter": "Y",
+   "number": 7,
+   "wuxing": "水",
+   "keywords": "博爱敏锐、沉默保守、忠诚；或似 E、T",
+   "page": "p096"
+  },
+  {
+   "letter": "Z",
+   "number": 8,
+   "wuxing": "水中带金",
+   "keywords": "同情、远见、经济头脑、自律",
+   "page": "p096"
+  }
+ ],
+ "number_meanings": {
+  "1": "决策者、创业开拓、易过分自信；宜服务业、艺术、协调组织",
+  "2": "乐观得人助；宜艺人、作家、设计师，须与人合作",
+  "3": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+  "4": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+  "5": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+  "6": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+  "7": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+  "8": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+  "9": "理想主义、重精神、联想力强；宜文化、传播、小说家、思想家",
+  "10": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师"
+ },
+ "worked_example": {
+  "name": "Rose",
+  "digits": [
+   9,
+   6,
+   1,
+   5
+  ],
+  "sum": 21,
+  "result": 3,
+  "page": "p096"
+ },
+ "zodiac_lists": [
+  {
+   "zodiac": "水瓶",
+   "gender": "男",
+   "names": [
+    "Paul",
+    "Sam",
+    "Francis",
+    "Lewis",
+    "Stephen",
+    "Andy",
+    "Scott"
+   ],
+   "page": "p097"
+  },
+  {
+   "zodiac": "水瓶",
+   "gender": "女",
+   "names": [
+    "Joyce",
+    "Sally",
+    "Margaret",
+    "Rebecca",
+    "Teresa",
+    "Rita",
+    "Jessica"
+   ],
+   "page": "p097"
+  },
+  {
+   "zodiac": "双鱼",
+   "gender": "男",
+   "names": [
+    "Albert",
+    "Kevin",
+    "Michael",
+    "Taylor",
+    "Jackson",
+    "Jack",
+    "Jimmy",
+    "Allen",
+    "Martin",
+    "Vincent"
+   ],
+   "page": "p097"
+  },
+  {
+   "zodiac": "双鱼",
+   "gender": "女",
+   "names": [
+    "Elizabeth",
+    "Kelly",
+    "May",
+    "Julie",
+    "Amanda",
+    "Fiona"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "白羊",
+   "gender": "男",
+   "names": [
+    "Charles",
+    "Mark",
+    "Bill",
+    "Vincent",
+    "William",
+    "Joseph",
+    "James",
+    "Henry",
+    "Gary",
+    "Martin"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "白羊",
+   "gender": "女",
+   "names": [
+    "Malcolm",
+    "Joan",
+    "Niki",
+    "Betty",
+    "Linda",
+    "Whitney",
+    "Lily"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "金牛",
+   "gender": "男",
+   "names": [
+    "Fred",
+    "Gary",
+    "William",
+    "Charles",
+    "Michael",
+    "Karl"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "金牛",
+   "gender": "女",
+   "names": [
+    "Barbara",
+    "Elizabeth",
+    "Helen",
+    "Katharine",
+    "Lee",
+    "Ann",
+    "Diana",
+    "Fiona"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "双子",
+   "gender": "男",
+   "names": [
+    "Bob",
+    "John",
+    "Thomas",
+    "Dean",
+    "Paul",
+    "Jack",
+    "Brooke"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "双子",
+   "gender": "女",
+   "names": [
+    "Judy",
+    "Doris",
+    "Rudy",
+    "Amanda",
+    "Shirley",
+    "Joan",
+    "Tracy"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "巨蟹",
+   "gender": "男",
+   "names": [
+    "Kevin",
+    "Louis",
+    "John",
+    "George",
+    "Henry",
+    "Benjamin"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "巨蟹",
+   "gender": "女",
+   "names": [
+    "Melody",
+    "Helen",
+    "Debbie",
+    "Lisa",
+    "Yvonne"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "狮子",
+   "gender": "男",
+   "names": [
+    "Robert",
+    "Carl",
+    "Scott",
+    "Tom",
+    "Eddy",
+    "Kris",
+    "Peter"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "狮子",
+   "gender": "女",
+   "names": [
+    "Shelly",
+    "Mary",
+    "Dolly",
+    "Nancy",
+    "Jane",
+    "Barbara"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "处女",
+   "gender": "男",
+   "names": [
+    "Johnson",
+    "Bruce",
+    "Robert",
+    "Peter",
+    "Bill",
+    "Joseph",
+    "John"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "处女",
+   "gender": "女",
+   "names": [
+    "Shirley",
+    "Emily",
+    "Sophia",
+    "Vivian",
+    "Lillian",
+    "Joy"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "天秤",
+   "gender": "男",
+   "names": [
+    "Burt",
+    "Charlie",
+    "Elliot",
+    "George",
+    "Johnson"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "天秤",
+   "gender": "女",
+   "names": [
+    "Ross",
+    "Julie",
+    "Gloria",
+    "Carol"
+   ],
+   "page": "p098"
+  },
+  {
+   "zodiac": "天蝎",
+   "gender": "男",
+   "names": [
+    "Richard",
+    "James",
+    "Charles",
+    "Bruce",
+    "David"
+   ],
+   "page": "p099"
+  },
+  {
+   "zodiac": "天蝎",
+   "gender": "女",
+   "names": [
+    "Taylor",
+    "Wendy",
+    "Grace",
+    "Vivian",
+    "Caroline",
+    "Samantha"
+   ],
+   "page": "p099"
+  },
+  {
+   "zodiac": "射手",
+   "gender": "男",
+   "names": [
+    "Nick",
+    "Walt",
+    "John",
+    "Mark",
+    "Sam",
+    "Davis",
+    "Neil",
+    "Carl",
+    "Lewis",
+    "Billy"
+   ],
+   "page": "p099"
+  },
+  {
+   "zodiac": "射手",
+   "gender": "女",
+   "names": [
+    "Maria",
+    "Kate",
+    "Demi",
+    "Sunny",
+    "Wendy"
+   ],
+   "page": "p099"
+  },
+  {
+   "zodiac": "摩羯",
+   "gender": "男",
+   "names": [
+    "Richard",
+    "Howard",
+    "Allen",
+    "Johnny",
+    "Robert",
+    "Martin",
+    "Jeff"
+   ],
+   "page": "p099"
+  },
+  {
+   "zodiac": "摩羯",
+   "gender": "女",
+   "names": [
+    "Ava",
+    "Christina",
+    "Judy",
+    "Susan",
+    "Grace",
+    "Alice"
+   ],
+   "page": "p099"
+  }
+ ],
+ "names": [
+  {
+   "name": "Paul",
+   "gender": "男",
+   "zodiac": [
+    "水瓶",
+    "双子"
+   ],
+   "keywords": "深思好学、理解抽象、意志力偏弱",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p097",
+    "p098"
+   ]
+  },
+  {
+   "name": "Sam",
+   "gender": "男",
+   "zodiac": [
+    "水瓶",
+    "射手"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p097",
+    "p099"
+   ]
+  },
+  {
+   "name": "Francis",
+   "gender": "男",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "有主见、负责顾家、可依靠；不善纳谏",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Lewis",
+   "gender": "男",
+   "zodiac": [
+    "水瓶",
+    "射手"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p097",
+    "p099"
+   ]
+  },
+  {
+   "name": "Stephen",
+   "gender": "男",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Andy",
+   "gender": "男",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Scott",
+   "gender": "男",
+   "zodiac": [
+    "水瓶",
+    "狮子"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p097",
+    "p098"
+   ]
+  },
+  {
+   "name": "Joyce",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Sally",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Margaret",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Rebecca",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Teresa",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Rita",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Jessica",
+   "gender": "女",
+   "zodiac": [
+    "水瓶"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Albert",
+   "gender": "男",
+   "zodiac": [
+    "双鱼"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Kevin",
+   "gender": "男",
+   "zodiac": [
+    "双鱼",
+    "巨蟹"
+   ],
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p097",
+    "p098"
+   ]
+  },
+  {
+   "name": "Michael",
+   "gender": "男",
+   "zodiac": [
+    "双鱼",
+    "金牛"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p097",
+    "p098"
+   ]
+  },
+  {
+   "name": "Taylor",
+   "gender": "女/男",
+   "zodiac": [
+    "双鱼",
+    "天蝎"
+   ],
+   "keywords": "温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p097",
+    "p099"
+   ]
+  },
+  {
+   "name": "Jackson",
+   "gender": "男",
+   "zodiac": [
+    "双鱼"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Jack",
+   "gender": "男",
+   "zodiac": [
+    "双鱼",
+    "双子"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p097",
+    "p098"
+   ]
+  },
+  {
+   "name": "Jimmy",
+   "gender": "男",
+   "zodiac": [
+    "双鱼"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p097"
+   ]
+  },
+  {
+   "name": "Allen",
+   "gender": "男",
+   "zodiac": [
+    "双鱼",
+    "摩羯"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p097",
+    "p099"
+   ],
+   "flag": "同上，由「Howard Allen」拆出（p099）"
+  },
+  {
+   "name": "Martin",
+   "gender": "男",
+   "zodiac": [
+    "双鱼",
+    "白羊",
+    "摩羯"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p097",
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Vincent",
+   "gender": "男",
+   "zodiac": [
+    "双鱼",
+    "白羊"
+   ],
+   "keywords": "直觉能干、谨慎贤明、做大计划；数逢 22 成就大；防孤僻",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p097",
+    "p098"
+   ]
+  },
+  {
+   "name": "Elizabeth",
+   "gender": "女",
+   "zodiac": [
+    "双鱼",
+    "金牛"
+   ],
+   "keywords": "重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Kelly",
+   "gender": "女",
+   "zodiac": [
+    "双鱼"
+   ],
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "name_number": 2,
+   "name_number_keywords": "乐观得人助；宜艺人、作家、设计师，须与人合作",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "May",
+   "gender": "女",
+   "zodiac": [
+    "双鱼"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Julie",
+   "gender": "女",
+   "zodiac": [
+    "双鱼",
+    "天秤"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Amanda",
+   "gender": "女",
+   "zodiac": [
+    "双鱼",
+    "双子"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Fiona",
+   "gender": "女",
+   "zodiac": [
+    "双鱼",
+    "金牛"
+   ],
+   "keywords": "有主见、负责顾家、可依靠；不善纳谏",
+   "name_number": 9,
+   "name_number_keywords": "理想主义、重精神、联想力强；宜文化、传播、小说家、思想家",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Charles",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "金牛",
+    "天蝎"
+   ],
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Mark",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "射手"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Bill",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "处女"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "William",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "金牛"
+   ],
+   "keywords": "多才多艺、爱自然、有正义感、爱变动",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Joseph",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "处女"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "James",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "天蝎"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Henry",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "巨蟹"
+   ],
+   "keywords": "理性善言、注重细节、勤奋；需教金钱观与纪律",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Gary",
+   "gender": "男",
+   "zodiac": [
+    "白羊",
+    "金牛"
+   ],
+   "keywords": "决断毅力、研究型、想象丰富；防自尊自满",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Malcolm",
+   "gender": "女",
+   "zodiac": [
+    "白羊"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ],
+   "flag": "书列在白羊座女名首位，通常为男名；疑为上一行男名单末尾换行错位（p098）"
+  },
+  {
+   "name": "Joan",
+   "gender": "女",
+   "zodiac": [
+    "白羊",
+    "双子"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Niki",
+   "gender": "女",
+   "zodiac": [
+    "白羊"
+   ],
+   "keywords": "多才多艺、适应强、想象活跃、难下决断",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Betty",
+   "gender": "女",
+   "zodiac": [
+    "白羊"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 9,
+   "name_number_keywords": "理想主义、重精神、联想力强；宜文化、传播、小说家、思想家",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Linda",
+   "gender": "女",
+   "zodiac": [
+    "白羊"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Whitney",
+   "gender": "女",
+   "zodiac": [
+    "白羊"
+   ],
+   "keywords": "多才多艺、爱自然、有正义感、爱变动",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Lily",
+   "gender": "女",
+   "zodiac": [
+    "白羊"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Fred",
+   "gender": "男",
+   "zodiac": [
+    "金牛"
+   ],
+   "keywords": "有主见、负责顾家、可依靠；不善纳谏",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Karl",
+   "gender": "男",
+   "zodiac": [
+    "金牛"
+   ],
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Barbara",
+   "gender": "女",
+   "zodiac": [
+    "金牛",
+    "狮子"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Helen",
+   "gender": "女",
+   "zodiac": [
+    "金牛",
+    "巨蟹"
+   ],
+   "keywords": "理性善言、注重细节、勤奋；需教金钱观与纪律",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Katharine",
+   "gender": "女",
+   "zodiac": [
+    "金牛"
+   ],
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Lee",
+   "gender": "女",
+   "zodiac": [
+    "金牛"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Ann",
+   "gender": "女",
+   "zodiac": [
+    "金牛"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Diana",
+   "gender": "女",
+   "zodiac": [
+    "金牛"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 2,
+   "name_number_keywords": "乐观得人助；宜艺人、作家、设计师，须与人合作",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Bob",
+   "gender": "男",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "John",
+   "gender": "男",
+   "zodiac": [
+    "双子",
+    "巨蟹",
+    "处女",
+    "射手"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 2,
+   "name_number_keywords": "乐观得人助；宜艺人、作家、设计师，须与人合作",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Thomas",
+   "gender": "男",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Dean",
+   "gender": "男",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Brooke",
+   "gender": "男",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Judy",
+   "gender": "女",
+   "zodiac": [
+    "双子",
+    "摩羯"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Doris",
+   "gender": "女",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Rudy",
+   "gender": "女",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ],
+   "flag": "双子座女名，通常为男名（p098）"
+  },
+  {
+   "name": "Shirley",
+   "gender": "女",
+   "zodiac": [
+    "双子",
+    "处女"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Tracy",
+   "gender": "女",
+   "zodiac": [
+    "双子"
+   ],
+   "keywords": "温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Louis",
+   "gender": "男",
+   "zodiac": [
+    "巨蟹"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "George",
+   "gender": "男",
+   "zodiac": [
+    "巨蟹",
+    "天秤"
+   ],
+   "keywords": "决断毅力、研究型、想象丰富；防自尊自满",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Benjamin",
+   "gender": "男",
+   "zodiac": [
+    "巨蟹"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Melody",
+   "gender": "女",
+   "zodiac": [
+    "巨蟹"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Debbie",
+   "gender": "女",
+   "zodiac": [
+    "巨蟹"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 9,
+   "name_number_keywords": "理想主义、重精神、联想力强；宜文化、传播、小说家、思想家",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Lisa",
+   "gender": "女",
+   "zodiac": [
+    "巨蟹"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Yvonne",
+   "gender": "女",
+   "zodiac": [
+    "巨蟹"
+   ],
+   "keywords": "博爱敏锐、沉默保守、忠诚；或似 E、T",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Robert",
+   "gender": "男",
+   "zodiac": [
+    "狮子",
+    "处女",
+    "摩羯"
+   ],
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Carl",
+   "gender": "男",
+   "zodiac": [
+    "狮子",
+    "射手"
+   ],
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Tom",
+   "gender": "男",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Eddy",
+   "gender": "男",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动",
+   "name_number": 2,
+   "name_number_keywords": "乐观得人助；宜艺人、作家、设计师，须与人合作",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Kris",
+   "gender": "男",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Peter",
+   "gender": "男",
+   "zodiac": [
+    "狮子",
+    "处女"
+   ],
+   "keywords": "深思好学、理解抽象、意志力偏弱",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Shelly",
+   "gender": "女",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 9,
+   "name_number_keywords": "理想主义、重精神、联想力强；宜文化、传播、小说家、思想家",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Mary",
+   "gender": "女",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Dolly",
+   "gender": "女",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Nancy",
+   "gender": "女",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "多才多艺、适应强、想象活跃、难下决断",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Jane",
+   "gender": "女",
+   "zodiac": [
+    "狮子"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Johnson",
+   "gender": "男",
+   "zodiac": [
+    "处女",
+    "天秤"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Bruce",
+   "gender": "男",
+   "zodiac": [
+    "处女",
+    "天蝎"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Emily",
+   "gender": "女",
+   "zodiac": [
+    "处女"
+   ],
+   "keywords": "重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Sophia",
+   "gender": "女",
+   "zodiac": [
+    "处女"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Vivian",
+   "gender": "女",
+   "zodiac": [
+    "处女",
+    "天蝎"
+   ],
+   "keywords": "直觉能干、谨慎贤明、做大计划；数逢 22 成就大；防孤僻",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098",
+    "p099"
+   ]
+  },
+  {
+   "name": "Lillian",
+   "gender": "女",
+   "zodiac": [
+    "处女"
+   ],
+   "keywords": "理性正义、机智、爱艺术、组织者、需称赞",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Joy",
+   "gender": "女",
+   "zodiac": [
+    "处女"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Burt",
+   "gender": "男",
+   "zodiac": [
+    "天秤"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Charlie",
+   "gender": "男",
+   "zodiac": [
+    "天秤"
+   ],
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Elliot",
+   "gender": "男",
+   "zodiac": [
+    "天秤"
+   ],
+   "keywords": "重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Ross",
+   "gender": "女",
+   "zodiac": [
+    "天秤"
+   ],
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p098"
+   ],
+   "flag": "天秤座女名，通常为男名，疑为 Rose 之误（p098）"
+  },
+  {
+   "name": "Gloria",
+   "gender": "女",
+   "zodiac": [
+    "天秤"
+   ],
+   "keywords": "决断毅力、研究型、想象丰富；防自尊自满",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Carol",
+   "gender": "女",
+   "zodiac": [
+    "天秤"
+   ],
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p098"
+   ]
+  },
+  {
+   "name": "Richard",
+   "gender": "男",
+   "zodiac": [
+    "天蝎",
+    "摩羯"
+   ],
+   "keywords": "激励他人、无私奉献、仁厚；名中 R 多更富同情心",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "David",
+   "gender": "男",
+   "zodiac": [
+    "天蝎"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Wendy",
+   "gender": "女",
+   "zodiac": [
+    "天蝎",
+    "射手"
+   ],
+   "keywords": "多才多艺、爱自然、有正义感、爱变动",
+   "name_number": 8,
+   "name_number_keywords": "乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Grace",
+   "gender": "女",
+   "zodiac": [
+    "天蝎",
+    "摩羯"
+   ],
+   "keywords": "决断毅力、研究型、想象丰富；防自尊自满",
+   "name_number": 7,
+   "name_number_keywords": "争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Caroline",
+   "gender": "女",
+   "zodiac": [
+    "天蝎"
+   ],
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Samantha",
+   "gender": "女",
+   "zodiac": [
+    "天蝎"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Nick",
+   "gender": "男",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "多才多艺、适应强、想象活跃、难下决断",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Walt",
+   "gender": "男",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "多才多艺、爱自然、有正义感、爱变动",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Davis",
+   "gender": "男",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Neil",
+   "gender": "男",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "多才多艺、适应强、想象活跃、难下决断",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Billy",
+   "gender": "男",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Maria",
+   "gender": "女",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "勤奋务实、积极主动、经理人才、善理财",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Kate",
+   "gender": "女",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "敏锐稳定、灵性助人、欣赏艺术、需朋友",
+   "name_number": 10,
+   "name_number_keywords": "重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Demi",
+   "gender": "女",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "踏实稳重、讲效率、组织管理、渴望肯定、判断力好",
+   "name_number": 4,
+   "name_number_keywords": "向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Sunny",
+   "gender": "女",
+   "zodiac": [
+    "射手"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Howard",
+   "gender": "男",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "理性善言、注重细节、勤奋；需教金钱观与纪律",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p099"
+   ],
+   "flag": "摩羯座男名书作「Howard Allen」中间无顿号，按两个名字拆开（p099）"
+  },
+  {
+   "name": "Johnny",
+   "gender": "男",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 5,
+   "name_number_keywords": "感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Jeff",
+   "gender": "男",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "领导倡导、坚韧好强、固执、重物质",
+   "name_number": 9,
+   "name_number_keywords": "理想主义、重精神、联想力强；宜文化、传播、小说家、思想家",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Ava",
+   "gender": "女",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 6,
+   "name_number_keywords": "理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Christina",
+   "gender": "女",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "创意心智、口才社交、精力充沛、易分散精力",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Susan",
+   "gender": "女",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "感性独立聪慧、双元性、固执；名中 S 太多不稳定",
+   "name_number": 11,
+   "name_number_keywords": "书中未给 11 的解读",
+   "pages": [
+    "p099"
+   ]
+  },
+  {
+   "name": "Alice",
+   "gender": "女",
+   "zodiac": [
+    "摩羯"
+   ],
+   "keywords": "技巧心智高、居先领导、意志强有主见、富想象创造",
+   "name_number": 3,
+   "name_number_keywords": "善管理、踏实细心；宜财务、秘书、技工、警卫",
+   "pages": [
+    "p099"
+   ]
+  }
+ ],
+ "nicknames": [
+  {
+   "from": "Thomas",
+   "to": "Tom",
+   "method": "保留首音节",
+   "page": "p085"
+  },
+  {
+   "from": "Christian",
+   "to": "Chris",
+   "method": "保留首音节",
+   "page": "p085"
+  },
+  {
+   "from": "Robert",
+   "to": "Rob",
+   "method": "保留首音节",
+   "page": "p085"
+  },
+  {
+   "from": "Alexander",
+   "to": "Alex",
+   "method": "保留首音节",
+   "page": "p085"
+  },
+  {
+   "from": "Benjamin",
+   "to": "Ben",
+   "method": "保留首音节",
+   "page": "p085"
+  },
+  {
+   "from": "Edward",
+   "to": "Ed",
+   "method": "保留首音节",
+   "page": "p085"
+  },
+  {
+   "from": "Robert",
+   "to": "Bert",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Elizabeth",
+   "to": "Beth",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Albert",
+   "to": "Bert",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Agness",
+   "to": "Ness",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Isabella",
+   "to": "Bella",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Helena",
+   "to": "Lena",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Antony",
+   "to": "Tony",
+   "method": "保留尾音节",
+   "page": "p086"
+  },
+  {
+   "from": "Elizabeth",
+   "to": "Liz",
+   "method": "保留中间音节",
+   "page": "p086"
+  },
+  {
+   "from": "Augustus",
+   "to": "Gus",
+   "method": "保留中间音节",
+   "page": "p086"
+  },
+  {
+   "from": "Isabella",
+   "to": "Bell",
+   "method": "保留中间音节",
+   "page": "p086"
+  },
+  {
+   "from": "Ann",
+   "to": "Annetta",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "John",
+   "to": "Johnny",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "Peter",
+   "to": "Peterkin",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "Lance",
+   "to": "Lancelot",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "Ann",
+   "to": "Aan",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "Edward",
+   "to": "Ned",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "Ellen",
+   "to": "Nell",
+   "method": "加后缀或元音前加辅音",
+   "page": "p086"
+  },
+  {
+   "from": "James",
+   "to": "Jim",
+   "method": "取首音节再调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Allan",
+   "to": "Allen",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Finlay",
+   "to": "Finley",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Phillis",
+   "to": "Phyllis",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Sidney",
+   "to": "Sydney",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Derek",
+   "to": "Derick",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Wilfred",
+   "to": "Wilfrid",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Rosmond",
+   "to": "Rosmund",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Valerie",
+   "to": "Valery",
+   "method": "调换字母",
+   "page": "p086"
+  },
+  {
+   "from": "Marie",
+   "to": "Mary",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Iness",
+   "to": "Inez",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Fitts",
+   "to": "Fittz",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Casper",
+   "to": "Kasper",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Casmir",
+   "to": "Kasmir",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Carl",
+   "to": "Karl",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Alastair",
+   "to": "Alasdair",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Constatine",
+   "to": "Constandine",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Ifor",
+   "to": "Ivor",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Antony",
+   "to": "Anthony",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Tomas",
+   "to": "Thomas",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Phillips",
+   "to": "Fillips",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Adolph",
+   "to": "Adolf",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Danis",
+   "to": "Dannis",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Hen",
+   "to": "Henn",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Bat",
+   "to": "Batt",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Bus",
+   "to": "Buss",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Peg",
+   "to": "Pegg",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Rug",
+   "to": "Rugg",
+   "method": "调换字母",
+   "page": "p087"
+  },
+  {
+   "from": "Zip",
+   "to": "Zipp",
+   "method": "调换字母",
+   "page": "p087"
+  }
+ ],
+ "letter_swap_rules": [
+  "a→i",
+  "a→e",
+  "i→y",
+  "o→u",
+  "e→i",
+  "ie→y",
+  "e→o",
+  "s→z",
+  "t→d",
+  "f→v",
+  "c→k",
+  "ph→f",
+  "n→nn",
+  "t→tt",
+  "s→ss",
+  "p→pp"
+ ],
+ "common_word_names": [
+  {
+   "name": "Evangelist",
+   "meaning": "福音传播者",
+   "page": "p087"
+  },
+  {
+   "name": "Obstinate",
+   "meaning": "顽固者",
+   "page": "p087"
+  },
+  {
+   "name": "Pliable",
+   "meaning": "柔顺者",
+   "page": "p087"
+  },
+  {
+   "name": "Help",
+   "meaning": "帮助者",
+   "page": "p087"
+  },
+  {
+   "name": "Worldly Wiseman",
+   "meaning": "世间智者",
+   "page": "p087"
+  },
+  {
+   "name": "Legality",
+   "meaning": "守法者",
+   "page": "p087"
+  },
+  {
+   "name": "Simple",
+   "meaning": "单纯者",
+   "page": "p087"
+  },
+  {
+   "name": "Sloth",
+   "meaning": "懒惰者",
+   "page": "p087"
+  },
+  {
+   "name": "Presumption",
+   "meaning": "专横者",
+   "page": "p087"
+  },
+  {
+   "name": "Hypocrisy",
+   "meaning": "虚伪者",
+   "page": "p087"
+  },
+  {
+   "name": "Timorous",
+   "meaning": "胆怯者",
+   "page": "p087"
+  },
+  {
+   "name": "Prudence",
+   "meaning": "谨慎者",
+   "page": "p087"
+  },
+  {
+   "name": "Charity",
+   "meaning": "慈善者",
+   "page": "p087"
+  },
+  {
+   "name": "Faithful",
+   "meaning": "忠实者",
+   "page": "p087"
+  },
+  {
+   "name": "Arrogancy",
+   "meaning": "自大者",
+   "page": "p087"
+  },
+  {
+   "name": "Talkative",
+   "meaning": "多嘴者",
+   "page": "p087"
+  }
+ ],
+ "coined_names": {
+  "names": [
+   "Roseanne",
+   "Rosemary",
+   "Goodyear",
+   "Goodfellow",
+   "Heathcliff"
+  ],
+  "page": "p087"
+ }
+}
