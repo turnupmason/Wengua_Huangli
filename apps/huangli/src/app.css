@@ -41,8 +41,10 @@ html, body { margin: 0; background: #f6f1e4; }
   /* 加了「官网」后 375 宽放不下：收窄间距、去掉分隔线，频道不换行。 */
   .app-site { gap: 0; padding: 0 4px; font-size: 13px; }
   .app-site::before { display: none; }
+  }
+/* 五个频道＋官网＋登录：480 宽以下收窄，412、375 宽都不出横向滚动。 */
+@media (max-width: 480px) {
   .app-tabs a { padding: 0 5px; font-size: 13px; }
-  /* 五个频道＋登录：再收窄，375 宽不出横向滚动。 */
   .app-head { gap: 6px; }
   .app-tabs { gap: 0; }
   .app-acct:not(.is-in) { padding: 0 8px; }

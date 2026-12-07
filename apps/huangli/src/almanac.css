@@ -275,6 +275,20 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
   .alm-ym select { font-size: 19px; }
   .leaf-day { font-size: 96px; }
 }
+/* 360 宽手机：日历头（上月、年月、下月、今天）原宽 335，放不下；收窄后日历不再撑出屏幕。 */
+@media (max-width: 400px) {
+  .alm-cal { min-width: 0; }
+  .app .alm-nav { width: 40px; height: 40px; }
+  .alm-ym { margin: 0; }
+  .alm-ym select { font-size: 17px; }
+  .alm-today-btn { padding: 0 10px; }
+}
+@media (max-width: 359px) {
+  .app .alm-nav { width: 36px; height: 36px; }
+  .alm-calhead { gap: 2px; }
+  .alm-ym select { font-size: 16px; }
+  .alm-today-btn { padding: 0 6px; font-size: 13px; }
+}
 
 /* 弹层（网站首页） */
 .alm-backdrop { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 13, 0.55); animation: fadeIn 0.2s ease; }
