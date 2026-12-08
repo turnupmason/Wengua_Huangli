@@ -235,6 +235,12 @@
 .dj-h4 { margin: 16px 0 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .dj-tally em, .dj-hehun-item h3 em { padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 var(--fs-sm)/1.7 var(--sn); font-style: normal; }
 .v-吉 em { color: var(--ji); } .v-凶 em { color: var(--xiong); } .v-中 em { color: var(--jin); } .v-参考 em { color: var(--mo-3); }
+/* 合婚小条图（第三轮 I-02）：几项吉、半吉、凶，按项数分段，不给百分比 */
+.dj-bar { margin: 12px 0 0; }
+.dj-bar div { display: flex; gap: 3px; height: 12px; border-radius: 999px; overflow: hidden; }
+.dj-bar i.v-吉 { background: var(--ji); } .dj-bar i.v-中 { background: var(--jin); } .dj-bar i.v-凶 { background: var(--xiong); }
+.dj-bar p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.dj-bar p em { margin-right: 4px; padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 var(--fs-sm)/1.7 var(--sn); font-style: normal; }
 .dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }
 .dj-about, .dj-res { display: grid; gap: 2px; margin: 10px 0 0; font: var(--fs-md)/1.85 var(--sn); color: var(--mo-2); }
 .dj-res { color: var(--mo); }

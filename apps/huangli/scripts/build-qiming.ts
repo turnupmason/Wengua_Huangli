@@ -4,7 +4,7 @@
  * 解包：src/domain/qiming.ts 的 unpackQiming，还原成与原表同形（只少了没用到的字段）的对象。
  * 原始表改了要重新生成：npx vite-node scripts/build-qiming.ts（tests/qiming-pack.test.ts 会比对，没重做就不过）。
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,8 +20,10 @@ const yy = await D('B096-yinyun.json');
 const nannv = await D('B096-nannv.json');
 const yitizi = await D('B096-yitizi.json');
 const b095 = await D('B095-zidian.json');
+// 粤语读音：docs/sources/scripts/B092-B096-起名/build_yue.cjs 从 Unihan kCantonese 生成；还没生成就不带（第三轮 I-20②）
+const yueFile = await access(path.join(dir, 'qiming-yue.json')).then(() => true, () => false);
 const out = {
-  note: '起名工具用的紧凑数据，由 apps/huangli/scripts/build-qiming.ts 从 qiming-zi、qiming-wuge、B096-yinyun、B096-nannv、B096-yitizi、B095-zidian、qiming-81-baihua、qiming-peizi、B095-sancai、B093-sancai、qiming-ziyi 摘出用到的字段生成，勿手改。',
+  note: '起名工具用的紧凑数据，由 apps/huangli/scripts/build-qiming.ts 从 qiming-zi、qiming-wuge、B096-yinyun、B096-nannv、B096-yitizi、B095-zidian、qiming-81-baihua、qiming-peizi、B095-sancai、B093-sancai、qiming-ziyi、B095-shengxiao-full、B094-shengxiao、qiming-yue（有才带）摘出用到的字段生成，勿手改。',
   zi: ziStr,
   shu81: (wuge.shu81.表 as Record<string, unknown>[]).map((r) => [r.数, r.B092等级]),
   yinyun: pick(yy, ['initial_groups', 'loud_finals', 'homophone_bad']),
@@ -33,6 +35,10 @@ const out = {
   sancai95: ((await D('B095-sancai.json')).items as Record<string, unknown>[]).map((x) => [x.天, x.人, x.地, x.等级, x.要点]),
   sancai93: pick(await D('B093-sancai.json'), ['chenggong_tian_ren', 'jichu_ren_di']),
   ziyi: (await D('qiming-ziyi.json')).ziyi,
+  // 生肖宜用部件（第三轮 I-17）：只摘宜用，不摘忌
+  sx95: Object.fromEntries(((await D('B095-shengxiao-full.json')).items as Record<string, unknown>[]).map((x) => [x.生肖, x.宜用字根])),
+  sx94: Object.fromEntries(((await D('B094-shengxiao.json')).items as Record<string, unknown>[]).map((x) => [x.生肖, x.宜用字根_书明言])),
+  ...(yueFile ? { yue: (await D('qiming-yue.json')).chars } : {}),
 };
 // sancai93 只留 pair、jx、kw
 for (const k of ['chenggong_tian_ren', 'jichu_ren_di'] as const) out.sancai93[k] = (out.sancai93[k] as Record<string, unknown>[]).map((x) => [x.pair, x.jx, x.kw]);

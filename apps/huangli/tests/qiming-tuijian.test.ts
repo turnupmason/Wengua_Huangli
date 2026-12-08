@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SANCAI_RANK, buSay, buWx, parsePinyin, peizi, sancaiOf, shapeWx, shu81, strokesOf, wuge, yinyunHints, ziLib, type PoolZi } from '../src/domain/qiming';
+import { SANCAI_RANK, hkSpell, shengxiaoParts, buSay, buWx, parsePinyin, peizi, sancaiOf, shapeWx, shu81, strokesOf, wuge, yinyunHints, ziLib, type PoolZi } from '../src/domain/qiming';
 
 const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
 const lib = ziLib(D('qiming-zi.json'));
@@ -90,5 +90,39 @@ describe('读音提示说白话；常用字都有五行', () => {
     expect((D('B095-zidian.json').entries as { 字: string; 五行: string }[]).find((e) => e.字 === '怡')?.五行).toBe('土');
     expect(PZ.every((e) => /^[金木水火土]$/.test(e.wx) && e.wxs)).toBe(true);
     expect(pz.get('恒')).toMatchObject({ wx: '水', wxs: '易经与起名' });
+  });
+});
+
+describe('第三轮 I-16、I-17、I-20②', () => {
+  const all = (xing: string, gender: string, len: 1 | 2) =>
+    peizi(xing, [...xing].map((c) => strokesOf(lib.get(c)!, lib.get(c)!.fan)), [...xing].map(num), poolOf(gender, xing), len, t81, [], yy, sc, 120, true);
+  it('名单不设上限：原名单在前，同样合格、只是字重复的接在后面；门槛不降', () => {
+    for (const [xing, g, len] of CASES) {
+      const a = run(xing, g, len);
+      const b = all(xing, g, len);
+      expect(b.slice(0, a.length)).toEqual(a);
+      expect(new Set(b.map((p) => p.ming)).size).toBe(b.length);
+      for (const p of b) {
+        expect(SANCAI_RANK[sancaiOf(p.w, sc).grade]).toBeGreaterThan(SANCAI_RANK.半凶);
+        expect(yinyunHints(xing + p.ming, [...[...xing].map(num), ...[...p.ming].map(num)], [...xing].length, yy)).toEqual([]);
+      }
+    }
+    expect(all('刘', '男', 2).length).toBeGreaterThan(run('刘', '男', 2).length);
+  });
+  it('生肖宜用部件：只列宜用，书中校注不显示，「乡」按例字作「纟」', () => {
+    const p = shengxiaoParts('马', D('B095-shengxiao-full.json').items, D('B094-shengxiao.json').items);
+    expect(p).toEqual([
+      { book: '《易经与起名》', parts: '龙、辰；寅、戌、巳、未；禾、麦、叔、稷、豆、粟、粱；系、巾、彡、衣；目；艹；宀；木' },
+      { book: '《宝宝起名实用宝典》', parts: '草、禾、纟' },
+    ]);
+    expect(shengxiaoParts('狗', D('B095-shengxiao-full.json').items, [])[0].parts).toMatch(/^亻、人；/);
+    expect(shengxiaoParts('鼠', [], D('B094-shengxiao.json').items)).toEqual([]); // 书未明言字根的不列
+  });
+  it('香港证件拼法参考：常见姓名照港府常见写法', () => {
+    const say = (s: string) => s.split(' ').map(hkSpell).join(' ');
+    expect(say('zeng6 wing6 jan1')).toBe('CHENG WING YAN');
+    expect(say('can4 zoeng1 wong4 lau4 ng4 lam4')).toBe('CHAN CHEUNG WONG LAU NG LAM');
+    expect(say('zang1 heoi2 ceoi4 ze6 lei5 gwok3 pun1 joeng4')).toBe('TSANG HUI TSUI TSE LEE KWOK POON YEUNG');
+    expect(say('zi2 si1 ji4 gaa1 waa4 jyun4 syu1 seon3 git6')).toBe('TSZ SZE YEE KA WAH YUEN SHU SHUN KIT');
   });
 });

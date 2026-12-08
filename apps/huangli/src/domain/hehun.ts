@@ -21,8 +21,11 @@ export interface HehunTables {
 export type Verdict = '吉' | '中' | '凶' | '参考';
 /** 每一项：method 方法名；about 这是什么方法（写给不懂的人看）；text 你们的结果（白话）；short 一句话结果（总览用）；verdict 结论；src 出自哪本书。 */
 export interface HehunItem { method: string; src: string; verdict: Verdict; about: string; text: string; short: string }
-/** 婚期建议：近几年里两人都不忌的年份、宜用与该避的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。 */
-export interface HehunPlan { years: number[]; avoid: string; months: string; avoidMonths: string; best: string[]; ok: string[] }
+/**
+ * 婚期建议：近几年里不降等的年份、宜用与降等的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。
+ * down：这几年里整年降一等的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30），仍可办。
+ */
+export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
 /** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
@@ -146,9 +149,10 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const mx1 = t.peihun.hun_xiong_nian.male[mz];
   const mx2 = zhiAt(zi(mz) + 7);
   const fx1 = t.peihun.hun_xiong_nian.female[fz];
-  add('不宜结婚的年份', `${BOOK}《剋择讲义》`, '参考',
-    '按出生年的生肖，推出哪一年结婚不吉（叫「婚凶年」）。男方女方各有一个忌年。女方的忌年也就是她的「红鸾」所在。',
-    `男方${ANIMAL[mx1]}年不宜结婚（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也不宜；女方${ANIMAL[fx1]}年不宜（如 ${nextYearOf(fx1, thisYear)} 年）。这里的年按立春分：某年立春前的日子还算上一年。`);
+  // 用词与选日子统一：降一等，仍可办；不说「避开」「不宜结婚」（第三轮 F-30，D-0020）
+  add('婚凶年', `${BOOK}《剋择讲义》`, '参考',
+    '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年，选日子里整年降一等，仍可办。',
+    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这一年也是女方的红鸾年，八字书说容易有婚事，择日书列为不宜出嫁，两说并存，本 App 按择日书降一等。逢婚凶年降一等，仍可办。这里的年按立春分：某年立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -233,9 +237,19 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const nineBad = badOnes.includes('吕才九宫合婚') ? '书中也说下等婚只要不相妨克，也可以成亲。' : '';
   const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上，细节见下面。' : '';
   const summary = `${level}：${LEVEL_SAY[level]}。${good.length ? `好的地方：${good.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${hubuSay}`;
-  const avoidZ = new Set([mx1, mx2, fx1]);
+  // 整年降一等：婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04）；「最好」「也可以」只从不降等的年份里挑
+  const downOf = (yz: string) => [
+    yz === mx1 && '男方的婚凶年', yz === mx2 && '男方的婚凶年（《剋择讲义》）', yz === fx1 && '女方的婚凶年',
+    CHONG(mz) === yz && `太岁冲男方的生肖（属${ANIMAL[mz]}）`, CHONG(fz) === yz && `太岁冲女方的生肖（属${ANIMAL[fz]}）`,
+  ].filter(Boolean) as string[];
   const years: number[] = [];
-  for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) if (!avoidZ.has(ZHI[(((y - 4) % 12) + 12) % 12])) years.push(y);
+  const down: string[] = [];
+  for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) {
+    const yz = ZHI[(((y - 4) % 12) + 12) % 12];
+    const why = downOf(yz);
+    if (why.length) down.push(`${y} 年立春到 ${y + 1} 年立春前（${ANIMAL[yz]}年）：${why.join('、')}，降一等，仍可办`);
+    else years.push(y);
+  }
   /**
    * 这几年里的某几个月，换成公历起止日，按时间先后取前 n 个（已开始的不列，AI 用户 u1）。
    * 月份按节气分（立春起为正月，与选日子、出日课同口径；AI 用户 u3：按农历初一分时，正月头几天还在上一年的忌年里）。
@@ -254,7 +268,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   };
   const plan: HehunPlan = {
     years,
-    avoid: `${[...avoidZ].map((z) => `${ANIMAL[z]}年`).join('、')}`,
+    down,
     months: `${months(grp['大利'] ?? [])}最好，${months(grp['媒人'] ?? [])}也可以`,
     avoidMonths: months([...(grp['翁姑'] ?? []), ...(grp['父母'] ?? []), ...(grp['夫主'] ?? []), ...(grp['女身'] ?? [])].sort((x, y) => x - y)),
     best: spans(grp['大利'] ?? [], 6),

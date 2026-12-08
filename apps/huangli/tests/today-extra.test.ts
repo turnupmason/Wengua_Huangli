@@ -3,7 +3,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { eventHours, nianZibai, qiYuan, taishenOf, taishenPlace, todayZiliao, yueZibai } from '../server/today-extra';
+import { duizhaoOf } from '../server/duizhao';
+import { eventHours, jiesuOf, nianZibai, qiYuan, taishenOf, taishenPlace, todayZiliao, yueZibai } from '../server/today-extra';
 import { dayFacts } from '../server/yuxiaji';
 import { answerFree, answerMember } from '../server/almanac';
 import QIN from '../server/data/B043-qinxing.json';
@@ -255,8 +256,8 @@ describe('接口与出处', () => {
   it('一年内每天都排得出，九项俱全，每项都有出处', () => {
     for (let i = 0; i < 366; i++) {
       const z = todayZiliao(addDays('2027-01-01', i));
-      expect(z.sections.map((s) => s.id).sort()).toEqual(['dimu', 'fangwei', 'huangdao', 'jielu', 'qinxing', 'suiming', 'taishen', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
-      expect(z.sections.every((s) => /《.+》/.test(s.src) && s.now.length > 3)).toBe(true);
+      expect(z.sections.map((s) => s.id).filter((x) => x !== 'jiesu').sort()).toEqual(['dimu', 'fangwei', 'huangdao', 'jielu', 'nayin', 'qinxing', 'shensha', 'suiming', 'taishen', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
+      expect(z.sections.every((s) => (s.id === 'jiesu' || /《.+》/.test(s.src)) && s.now.length > 3)).toBe(true);
       expect(z.hours.every((h) => ['大吉', '吉', '次吉', '平', '凶', '大凶'].includes(h.verdict))).toBe(true);
       expect(z.hours).toHaveLength(12);
     }
@@ -297,5 +298,29 @@ describe('选了要办的事：按这件事重算时辰（诸书合看＋《选�
     expect(body.hours).toHaveLength(12);
     const b = answerMember({ kind: 'basis', date: D });
     expect((b.body as { hours?: unknown }).hours).toBeUndefined();
+  });
+});
+
+describe('第三轮 H-05：纳音、吉神凶神、节俗（只作资料，不判吉凶）', () => {
+  it('纳音：年、月、日三柱；2026-12-06 甲寅日大溪水', () => {
+    const n = sec('2026-12-06', 'nayin');
+    expect(n.now).toBe('「甲寅」日，纳音「大溪水」，五行属水。');
+    expect(n.rows.map(([k]) => k)).toEqual(['丙午年', '己亥月', '甲寅日']); // 大雪（12-07）前仍是亥月
+    expect(n.rows[0][1]).toBe('天河水');
+  });
+  it('吉神凶神照录《协纪》月表，与诸书对照同一格', () => {
+    const s = sec('2026-12-08', 'shensha'); // 子月丙辰日
+    const xj = duizhaoOf('2026-12-08').books.find((b) => b.id === 'xieji')!;
+    expect(xj.jishen.length).toBeGreaterThan(0);
+    expect(s.rows).toEqual([['吉神宜趋', xj.jishen.join('、')], ['凶神宜忌', xj.xiongshen.join('、')]]);
+    expect(s.now).toBe(`吉神${xj.jishen.length}位、凶神${xj.xiongshen.length}位。`);
+  });
+  it('节俗只在节日、节气当天有：冬至做冬、惊蛰打小人、中元盂兰；平常日子没有', () => {
+    expect(jiesuOf('2026-12-22')[0]).toEqual(['冬至', expect.stringContaining('做冬')]);
+    expect(jiesuOf('2027-03-06')[0][1]).toContain('打小人');
+    expect(jiesuOf('2027-08-16')[0][1]).toContain('盂兰');
+    expect(jiesuOf('2027-03-09')[0][0]).toBe('龙抬头'); // 二月初二
+    expect(sec('2026-12-22', 'jiesu').now).toMatch(/^冬至：/);
+    expect(todayZiliao('2026-12-07').sections.some((s) => s.id === 'jiesu')).toBe(false);
   });
 });

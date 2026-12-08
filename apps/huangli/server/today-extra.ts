@@ -3,7 +3,7 @@
  * 只作资料：不判吉凶，不影响 yuxiaji.ts 的任何宜忌，不升规则集版本。各书说法不同时并列，每项注明书名与卷页。
  * 数据是 docs/sources/data/ 的副本（tests/today-extra.test.ts 校验逐字节一致）。白话释义见 today-explain.ts。
  */
-import { Solar } from 'lunar-javascript';
+import { LunarUtil, Solar } from 'lunar-javascript';
 import XIEJI from './data/B007-p269-305.json';
 import QIN from './data/B043-qinxing.json';
 import YUNQI from './data/B051-yunqi-60.json';
@@ -13,6 +13,7 @@ import TAISHEN from './data/B050-taishen.json';
 import { dayFacts, nianZibai, riZibai } from './yuxiaji';
 import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } from './today-explain';
 import { shichenOf } from './shichen';
+import { duizhaoOf } from './duizhao';
 import type { AlmanacZiliao, EventId, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
@@ -98,6 +99,37 @@ const SUIMING_NOTE: Record<string, string> = { 甲: '《淮南子》原文作「
 const STEP_OF_QI: Record<string, number> = { 大寒: 0, 雨水: 0, 春分: 1, 谷雨: 1, 小满: 2, 夏至: 2, 大暑: 3, 处暑: 3, 秋分: 4, 霜降: 4, 小雪: 5, 冬至: 5 };
 const STEP_RANGE = ['大寒到春分', '春分到小满', '小满到大暑', '大暑到秋分', '秋分到小雪', '小雪到大寒'];
 const qiOf = (s: string) => `${s}（${LIUQI[s] ?? ''}）`;
+
+// ---------------------------------------------------------------- 11 节俗（第三轮 H-05：只写民俗，不判吉凶；节日、节气当天才有）
+
+/** 键是 lunar-javascript 的节日名或节气名。各地习俗不一，只写通行的说法。 */
+export const JIESU: Record<string, string> = {
+  春节: '农历新年，拜年、贴春联（粤港叫「挥春」）、派红包（利是）。',
+  人日: '正月初七「人日」，旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。',
+  元宵节: '正月十五，赏花灯、猜灯谜、吃元宵（汤圆）。',
+  龙头节: '二月初二「龙抬头」，北方有理发、吃春饼的习俗，说是讨个好彩头。',
+  寒食节: '旧俗这天不生火、吃冷食，后来多和清明合在一起过。',
+  端午节: '吃粽子、挂艾草菖蒲，南方有扒龙舟。',
+  七夕节: '牛郎织女相会的日子，旧俗女子拜七姐、乞巧。',
+  中元节: '祭祖的日子；民间又叫盂兰节，有烧衣、施孤的习俗，多不办喜事。',
+  中秋节: '赏月、吃月饼，一家团圆。',
+  重阳节: '登高、敬老；岭南有这天前后拜山扫墓的习俗。',
+  寒衣节: '十月初一，旧俗给先人烧寒衣。',
+  腊八节: '喝腊八粥。',
+  祭灶日: '旧俗送灶君上天，叫「小年」；北方多在腊月廿三，南方多在廿四。',
+  除夕: '一年最后一晚，吃团年饭、守岁、给小辈压岁钱。',
+  立春: '北方叫「打春」，有吃春饼、咬萝卜「咬春」的习俗。',
+  惊蛰: '粤港旧俗「打小人」，这天前后最盛；北方有吃梨的习俗。',
+  清明: '扫墓祭祖、踏青。',
+  冬至: '粤港叫「做冬」，一家人早点回家吃团圆饭，有「冬大过年」的说法；北方多吃饺子，江南吃汤圆。',
+};
+/** 这天的节俗：节日、节气各取有说法的，如「冬至：粤港叫「做冬」……」；没有就空。 */
+export function jiesuOf(date: string): [string, string][] {
+  const [y, m, d] = date.split('-').map(Number);
+  const l = Solar.fromYmd(y, m, d).getLunar();
+  const names: string[] = [...l.getFestivals(), ...l.getOtherFestivals(), l.getJieQi()];
+  return [...new Set(names)].filter((n) => JIESU[n]).map((n) => [n.replace(/^龙头节$/, '龙抬头'), JIESU[n]]);
+}
 
 // ---------------------------------------------------------------- 汇总
 
@@ -209,6 +241,36 @@ export function todayZiliao(date: string): AlmanacZiliao {
     src: '《剋择讲义注解》六十甲子日胎神占方、十二个月胎神占方；所占之处与《选择》卷四、《永吉通书》卷九的逐日胎神干支两表相合',
     note: `逐月的按农历月算，不看节气。${ts.printed ? `原书这天印作「${ts.printed}」，按日干、日支两表读作「${ts.zhan}」。` : ''}`,
   });
+
+  // 11 纳音（第三轮 H-05）：年、月、日干支的纳音，只作资料
+  const NY = LunarUtil.NAYIN as Record<string, string>;
+  sections.push({
+    id: 'nayin',
+    title: '纳音',
+    now: `「${f.ganzhi}」日，纳音「${NY[f.ganzhi]}」，五行属${NY[f.ganzhi].slice(-1)}。`,
+    rows: [
+      [`${f.yearGanzhi}年`, NY[f.yearGanzhi]],
+      [`${f.monthGanzhi}月`, NY[f.monthGanzhi]],
+      [`${f.ganzhi}日`, NY[f.ganzhi]],
+    ],
+    src: '《协纪辨方书》卷二「纳音」（六十甲子纳音）',
+    note: '年以立春、月以交节为界。',
+  });
+
+  // 12 吉神宜趋、凶神宜忌（第三轮 H-05）：照录《协纪》月表这一天的神煞名，不另判吉凶
+  const xj = duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')!;
+  sections.push({
+    id: 'shensha',
+    title: '吉神宜趋、凶神宜忌',
+    now: `吉神${xj.jishen.length}位、凶神${xj.xiongshen.length}位。`,
+    rows: [['吉神宜趋', xj.jishen.join('、') || '无'], ['凶神宜忌', xj.xiongshen.join('、') || '无']],
+    src: '《协纪辨方书》月表（卷二十至三十一）逐日「吉神宜趋」「凶神宜忌」',
+    note: '神煞名照原书；这天宜什么、忌什么，以上面的宜忌为准。',
+  });
+
+  // 13 节俗：节日、节气当天才有
+  const js = jiesuOf(date);
+  if (js.length) sections.push({ id: 'jiesu', title: '节俗', now: js.map(([n, t]) => `${n}：${t}`).join(''), rows: js, src: '民间习俗，各地不一' });
 
   // 7 岁阳岁阴
   const yg = GAN.indexOf(f.yearGan);

@@ -61,7 +61,7 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
 
 const LEAF_KEY = 'huangli.days.v1';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
-const ZILIAO_V = 10;
+const ZILIAO_V = 11; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {

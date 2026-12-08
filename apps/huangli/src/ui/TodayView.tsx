@@ -71,6 +71,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
         </div>
         {note && <p className="today-note" role="status">{note}</p>}
         <AlmanacLeaf date={date} member={member} brief />
+        {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
+        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}</p>)}
         <TodayShare date={date} z={z} member={member} />
       </div>
       <div className="today-side">
@@ -114,9 +116,11 @@ const EXPLAIN: Record<string, string> = {
   wangxiang: '按五行看这天的日干在这个月是旺、相、休、囚还是死：旺、相是得时，休、囚、死是失时。择日时作参考。',
   suiming: '古人给年份起的雅称，天干、地支各配一名，旧时题字落款常用。',
   dimu: '旧时通书都附的一首诗，每年一首，说这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的鲁、楚、吴、燕是古地名（今山东、两湖、江浙、河北一带）；「天虫」就是蚕。',
+  nayin: '六十甲子两两一组，各配一个五行名，如甲子、乙丑叫「海中金」。旧时用来看年、月、日各属什么五行，和人的生年纳音对照，看相生还是相克。只作资料。',
+  shensha: '通胜上每天那一排「吉神宜趋」「凶神宜忌」：当天值日的吉神、凶神的名字。这天宜什么、忌什么已经按它们合看过，写在上面的宜忌里，这里只是照原书列名目。',
   yunqi: '出自《黄帝内经》，按年份干支推这一年的气候：大运看全年偏哪种气，「司天」管上半年，「在泉」管下半年；全年再分六段。只作传统文化资料，不作医疗建议。',
 };
-const SHORT: Record<string, string> = { jinfu: '金符九星', wangxiang: '旺相', zibai: '紫白九星', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', taishen: '胎神占方', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
+const SHORT: Record<string, string> = { nayin: '纳音', shensha: '吉神宜趋、凶神宜忌', jinfu: '金符九星', wangxiang: '旺相', zibai: '紫白九星', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', taishen: '胎神占方', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
 const HOUR_HELP = [
   '每个时辰看四家古书各说宜还是忌：三家以上说宜、没人说忌的是大吉；有说宜、没人说忌的是吉；说宜多于说忌的是次吉；都不表态的是平；三家以上说忌、没人说宜的是大凶；其余是凶。',
   '贵人登天门的时辰定为大吉，黑道也一样；但又犯五不遇、时破或和这个月相冲的，只算次吉。和这个月相冲的时辰一律算凶。',
@@ -205,16 +209,20 @@ function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {
   const by = (id: string) => z.sections.find((s) => s.id === id);
   const fang = by('fangwei');
   const taishen = by('taishen');
+  const nayin = by('nayin');
   if (!fang && !taishen) return null;
   return (
     <section className="today-ziliao today-places" aria-labelledby="today-places-h">
-      <h2 id="today-places-h">{date === ymd(new Date()) ? '今天' : '这天'}的方位与胎神</h2>
+      <h2 id="today-places-h">{date === ymd(new Date()) ? '今天' : '这天'}的方位、胎神与纳音</h2>
       <dl className="zl-sum">
         {fang && <div><dt>方位</dt><dd>{fang.now}</dd></div>}
         {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌 */}
         {taishen && <div><dt>胎神</dt><dd>{taishen.now}有孕妇的，这些地方别动土、钉钉子、搬重物。</dd></div>}
+        {/* 纳音一行（第三轮 H-05） */}
+        {nayin && <div><dt>纳音</dt><dd>{nayin.now}</dd></div>}
       </dl>
       {taishen && <ZlItem s={{ ...taishen, now: '旧时说法，点开看是什么、原书怎么写' }} />}
+      {nayin && <ZlItem s={{ ...nayin, now: '点开看纳音是什么，年、月、日各是什么纳音' }} flat />}
     </section>
   );
 }
@@ -231,7 +239,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
   const jinfu = st && { id: 'jinfu', title: '金符九星', now: `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star]] as [string, string][], src: '《玉匣记》金符经九星值日' };
   const wang = f?.wangxiang && { id: 'wangxiang', title: '旺相', now: explainWangxiang(f.wangxiang) || f.wangxiang, rows: [['这天', f.wangxiang]] as [string, string][], src: '五行旺相休囚' };
   return (
-    <section className="today-ziliao today-folds" aria-label="为什么、其他老说法、这一年">
+    <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
       <details className="zl-item">
         <summary><b>为什么</b>点击看每个时辰为什么好、为什么不好</summary>
         <div className="zl-body">
@@ -245,6 +253,8 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
           </details>
         </div>
       </details>
+      {/* 吉神宜趋、凶神宜忌默认折叠（第三轮 H-05） */}
+      {items(['shensha'], true)}
       <details className="zl-item zl-group">
         <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>紫白九星、金符九星、值日星宿、旺相、臞仙吉凶日</summary>
         <div className="zl-body">

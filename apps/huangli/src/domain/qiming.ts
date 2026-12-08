@@ -22,6 +22,7 @@ export interface ZiEntry {
 export function unpackQiming(p: {
   zi: string; shu81: [number, Grade][]; yinyun: YinyunData; nannv: { male_frequency: NannvData['male_frequency']; chars: [string, string][] }; yitizi: string; b095wx: string;
   baihua: Record<string, string>; peizi: [string, string, string, string | null, string | null][]; sancai95: string[][]; sancai93: Record<'chenggong_tian_ren' | 'jichu_ren_di', string[][]>; ziyi: Record<string, string>;
+  sx95?: Record<string, string[]>; sx94?: Record<string, string[]>; yue?: Record<string, string>;
 }): Record<string, unknown> {
   const chars = p.zi.split('|').map((s): ZiEntry => {
     const [, z, fan, kx, bu, all] = /^(\D)(\D?)(\d+)\.(\d*)(?::(.*))?$/u.exec(s)!;
@@ -42,7 +43,47 @@ export function unpackQiming(p: {
     'B095-sancai.json': { items: p.sancai95.map(([天, 人, 地, 等级, 要点]) => ({ 天, 人, 地, 等级, 要点 })) },
     'B093-sancai.json': { chenggong_tian_ren: pairs(p.sancai93.chenggong_tian_ren), jichu_ren_di: pairs(p.sancai93.jichu_ren_di) },
     'qiming-ziyi.json': { ziyi: p.ziyi },
+    'B095-shengxiao-full.json': { items: Object.entries(p.sx95 ?? {}).map(([生肖, 宜用字根]) => ({ 生肖, 宜用字根 })) },
+    'B094-shengxiao.json': { items: Object.entries(p.sx94 ?? {}).map(([生肖, 宜用字根_书明言]) => ({ 生肖, 宜用字根_书明言 })) },
+    // 粤语读音（Unihan kCantonese，空格分隔的几种读法）；还没生成 qiming-yue.json 时为空，界面就不显示
+    'qiming-yue.json': { chars: p.yue ?? {} },
   };
+}
+
+/**
+ * 生肖宜用部件（第三轮 I-17，D-0020）：只列书中说「属某宜用含某部件的字」，不列忌、不过滤候选，只作参考。
+ * 《易经与起名》按书中分组（组间「；」）；《宝宝起名实用宝典》只取书中明说的字根。书中的校注（疑、印误）不显示。
+ */
+export function shengxiaoParts(sx: string, b095: { 生肖: string; 宜用字根: string[] }[], b094: { 生肖: string; 宜用字根_书明言: string[] }[]): { book: string; parts: string }[] {
+  const tidyG = (g: string) => [...new Set(g.replace(/（[^）]*(?:疑|印)[^）]*）/g, '').trim().split(/\s+/))].join('、');
+  const a = b095.find((x) => x.生肖 === sx)?.宜用字根 ?? [];
+  // 「乡」所举的字全是纟旁，数据稿注为「纟」之误（B094-shengxiao.json 马）
+  const b = (b094.find((x) => x.生肖 === sx)?.宜用字根_书明言 ?? []).map((r) => (r === '乡' ? '纟' : r));
+  return [
+    ...(a.length ? [{ book: '《易经与起名》', parts: a.map(tidyG).join('；') }] : []),
+    ...(b.length ? [{ book: '《宝宝起名实用宝典》', parts: b.join('、') }] : []),
+  ];
+}
+
+/**
+ * 粤拼（如 zeng6）→ 香港证件英文拼法参考（如 CHENG）。港府拼法没有统一规则、同音字常有几种写法，这里取最常见的写法，只作参考（第三轮 I-20②）。
+ * 声母：b p→P，d t→T，g k→K，gw kw→KW，z c→CH（ang、eoi、e、单 i 前作 TS），s→S（yu、eon、eot、oeng、oek 前作 SH），j→Y，ng、m、n、l、f、h、w 照写。
+ */
+export function hkSpell(jp: string): string {
+  const m = /^(gw|kw|ng|[bpmfdtnlgkhwzcsj]?)([a-z]*?)\d?$/.exec(jp.toLowerCase());
+  if (!m) return jp.toUpperCase();
+  const [, ini, fin] = m;
+  if (!fin) return ini.toUpperCase(); // 吴 ng、唔 m
+  const whole: Record<string, string> = { zi: 'TSZ', ci: 'TSZ', si: 'SZE', ji: 'YEE', lei: 'LEE', waa: 'WAH' };
+  if (whole[ini + fin]) return whole[ini + fin];
+  const F: Record<string, string> = {
+    aa: 'A', aai: 'AI', aau: 'AU', aam: 'AM', aan: 'AN', aang: 'ANG', aap: 'AP', aat: 'AT', aak: 'AK',
+    ou: 'O', un: 'OON', eon: 'UN', eot: 'UT', eoi: 'UI', oeng: 'EUNG', oek: 'EUK', oe: 'OE', yu: 'U', yun: 'UEN', yut: 'UET',
+  };
+  const f = F[fin] ?? fin.toUpperCase();
+  const I: Record<string, string> = { b: 'P', p: 'P', d: 'T', t: 'T', g: 'K', k: 'K', gw: 'KW', kw: 'KW', j: 'Y' };
+  const i = ini === 'z' || ini === 'c' ? (/^(ang|eoi|e)$/.test(fin) ? 'TS' : 'CH') : ini === 's' ? (/^(yu|eon|eot|oeng|oek)$/.test(fin) ? 'SH' : 'S') : I[ini] ?? ini.toUpperCase();
+  return i + f;
 }
 export interface ZiLib {
   get(ch: string): ZiEntry | undefined;
@@ -348,8 +389,9 @@ const sexRank = (zs: PoolZi[]) => (zs.some((z) => z.sex === '女' || z.lei === '
  * 给定姓，从候选字里配出人格、地格、总格都是吉数，三才不凶（不要凶、半凶），读音没有《起名指南》所说毛病的名字。
  * 排序（最吉的在前，创始人 2026-12-07）：补上八字所缺五行多的 → 三才等级高的 → 天格、外格也吉的。同一个字最多出现两次。
  * 补五行、三才都一样的一档里，男名、女名、不分男女的轮流排（不选性别时前几名不全是女名，第二轮试用 u5）。
+ * all：门槛不降、名单不设上限（第三轮 I-16，D-0020）。「同一个字最多两次」的名单排在前面，其余同样合格、只是字重复的接在后面，一批批往下翻。
  */
-export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120): Peizi[] {
+export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120, all = false): Peizi[] {
   const byN = new Map<number, PoolZi[]>();
   for (const p of pool) byN.set(p.n, [...(byN.get(p.n) ?? []), p]);
   const raw: { zs: PoolZi[]; c: number[]; fill: string[]; k: number; score: number }[] = [];
@@ -369,21 +411,30 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
   raw.sort((a, b) => b.score - a.score || a.k - b.k);
   const used = new Map<string, number>();
   const kept: (typeof raw)[number][] = [];
+  const rest: (typeof raw)[number][] = [];
   for (const r of raw) {
-    if (kept.length >= max) break;
+    if (!all && kept.length >= max) break;
     const ming = r.zs.map((z) => z.z).join('');
-    if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || TOO_COMMON.has(ming)) continue;
-    if (yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
+    if (TOO_COMMON.has(ming) || yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
+    if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
+      if (all) rest.push(r);
+      continue;
+    }
     r.zs.forEach((z) => used.set(z.z, (used.get(z.z) ?? 0) + 1));
     kept.push(r);
   }
-  // 同一档（补五行个数、三才等级相同）里按男、女、不分轮流取
+  const out = interleave(kept, xingN);
+  return all ? [...out, ...interleave(rest, xingN)] : out;
+}
+
+/** 同一档（补五行个数、三才等级相同）里按男、女、不分轮流取。 */
+function interleave(kept: { zs: PoolZi[]; c: number[]; fill: string[]; score: number }[], xingN: number[]): Peizi[] {
   const out: Peizi[] = [];
   for (let i = 0; i < kept.length; ) {
     const tier = Math.floor(kept[i].score / 10);
     let j = i;
     while (j < kept.length && Math.floor(kept[j].score / 10) === tier) j++;
-    const bins: (typeof raw)[number][][] = [[], [], []];
+    const bins: (typeof kept)[number][][] = [[], [], []];
     for (const r of kept.slice(i, j)) bins[sexRank(r.zs)].push(r);
     for (let k = 0; out.length < j; k++) for (const b of [bins[0], bins[2], bins[1]]) if (b[k]) out.push({ ming: b[k].zs.map((z) => z.z).join(''), n: b[k].c, w: wuge(xingN, b[k].c)!, wx: b[k].zs.map((z) => z.wx), fill: b[k].fill });
     i = j;

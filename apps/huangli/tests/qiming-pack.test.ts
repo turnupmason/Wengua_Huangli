@@ -35,6 +35,10 @@ describe('紧凑包与原始表字段一样', () => {
     for (const k of ['chenggong_tian_ren', 'jichu_ren_di']) expect(packed['B093-sancai.json'][k]).toEqual(orig['B093-sancai.json'][k].map((x: T) => ({ pair: x.pair, jx: x.jx, kw: x.kw })));
     expect(packed['qiming-ziyi.json'].ziyi).toEqual(orig['qiming-ziyi.json'].ziyi);
   });
+  it('生肖宜用部件（第三轮 I-17）：两书的宜用字根照抄', () => {
+    expect(packed['B095-shengxiao-full.json'].items).toEqual(D('B095-shengxiao-full.json').items.map((x: T) => ({ 生肖: x.生肖, 宜用字根: x.宜用字根 })));
+    expect(packed['B094-shengxiao.json'].items).toEqual(D('B094-shengxiao.json').items.map((x: T) => ({ 生肖: x.生肖, 宜用字根_书明言: x.宜用字根_书明言 })));
+  });
 });
 
 /** 照 Tools.tsx 起名的取数与计算走一遍（字五行：B095 字库 → 配字表 → 偏旁 → 声母）。 */

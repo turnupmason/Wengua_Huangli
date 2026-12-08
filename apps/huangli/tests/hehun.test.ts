@@ -37,15 +37,17 @@ describe('八字合婚（B080）', () => {
     expect(by('纳音合婚').verdict).toBe('吉'); // 男金女木：吉（p038）
     expect(by('属相合婚').verdict).toBe('中'); // 戌子无合冲害刑
     expect(by('吕才九宫合婚').text).toContain('「游魂」，属于中婚'); // 3-8（女 5 寄艮）
-    expect(by('不宜结婚的年份').text).toContain('男方兔年不宜结婚');
+    expect(by('婚凶年').text).toContain('男方的婚凶年是兔年');
     expect(by('适合出嫁的月份').text).toContain('六月、十二月最好');
     expect(r.items.find((i) => i.method === '新娘择日要点')).toBeUndefined(); // 与「适合出嫁的月份」大利月相同，不重复列（AI 用户 u3）
     expect(r.summary).not.toMatch(/\d项/); // 不出「几项」这类内部计数（创始人 2026-12-07）
     expect(r.items.every((i) => i.verdict === '参考' || i.short)).toBe(true);
-    // 婚期写成公历起止：2026 年农历六月已过，最早是农历十二月（2027 年 1–2 月）
+    // 婚期写成公历起止。2026 马年（立春年）太岁冲女方属鼠，整年降一等，「最好」从 2027 年起（第三轮 I-04）
     expect(r.hubu.text).toMatch(/缺|不缺/);
     expect(Object.values(r.hubu.male).reduce((x, y) => x + y, 0)).toBe(8);
-    expect(r.plan.best[0]).toBe('2027年1月5日至2月3日（十二月）'); // 节气月：小寒到立春前一天
+    expect(r.plan.best[0]).toBe('2027年7月7日至8月7日（六月）');
+    expect(r.plan.best).toContain('2028年1月6日至2月3日（十二月）'); // 节气月：小寒到立春前一天
+    expect(r.plan.down).toEqual(['2026 年立春到 2027 年立春前（马年）：太岁冲女方的生肖（属鼠），降一等，仍可办']);
   });
 
   it('第三轮试用：先说等级，「偏多」过半才说；少一柱要提示；立春、盂兰月加注', () => {
@@ -64,7 +66,7 @@ describe('八字合婚（B080）', () => {
     }
     const noTime = hehun({ y: 1990, m: 5, d: 1, hh: 8 }, { y: 1992, m: 7, d: 1 }, tables, 2026, '2026-12-07');
     expect(noTime.hubu.text).toContain('女方没填出生时刻，只数了年、月、日六个字，少算了一柱');
-    expect(r.items.find((i) => i.method === '不宜结婚的年份')!.text).toContain('按立春分');
+    expect(r.items.find((i) => i.method === '婚凶年')!.text).toContain('按立春分');
     const seventh = Array.from({ length: 12 }, (_, i) => hehun({ y: 1988, m: 6, d: 1 }, { y: 1990 + i, m: 6, d: 1 }, tables, 2026, '2026-12-07'))
       .flatMap((x) => [...x.plan.best, ...x.plan.ok])
       .filter((x) => x.includes('（七月'));
@@ -75,5 +77,18 @@ describe('八字合婚（B080）', () => {
   it('立春前出生，命年属上一年', () => {
     expect(baziOf({ y: 1984, m: 1, d: 20 }).year).toBe('癸亥');
     expect(baziOf({ y: 1984, m: 1, d: 20 }).yearSolar).toBe(1983);
+  });
+
+  it('第三轮 I-04、F-30：太岁冲新人、婚凶年整年降一等（与选日子同一套），用词「降一等，仍可办」，注明红鸾两说', () => {
+    // 男 1986 属虎（寅）、女 1987 属兔（卯）：婚凶年男未（羊）、酉（鸡），女子（鼠）；太岁冲男申（猴）、冲女酉（鸡）
+    const r = hehun({ y: 1986, m: 6, d: 1 }, { y: 1987, m: 6, d: 1 }, tables, 2027, '2027-01-10');
+    expect(r.plan.down.map((x) => x.slice(0, 5))).toEqual(['2027 ', '2028 ', '2029 ', '2032 ']);
+    expect(r.plan.down[0]).toContain('男方的婚凶年，降一等，仍可办');
+    expect(r.plan.down[2]).toContain('男方的婚凶年（《剋择讲义》）、太岁冲女方的生肖（属兔）');
+    expect(r.plan.years).toEqual([2030, 2031, 2033, 2034, 2035]);
+    for (const x of [...r.plan.best, ...r.plan.ok]) expect(x).not.toMatch(/^2027年([3-9]|1[0-2])月|^2028年([2-9]|1[0-2])月|^2029年/);
+    const all = r.items.map((i) => i.text).join() + r.plan.down.join();
+    expect(all).not.toMatch(/避开|不宜结婚/);
+    expect(r.items.find((i) => i.method === '婚凶年')!.text).toContain('这一年也是女方的红鸾年，八字书说容易有婚事，择日书列为不宜出嫁，两说并存，本 App 按择日书降一等');
   });
 });

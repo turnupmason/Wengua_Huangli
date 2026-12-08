@@ -15,7 +15,7 @@ import { useJia, usePlace, yearGz, zhuOf, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
-import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { BirthInput } from '../JiaCard';
 
@@ -105,6 +105,22 @@ const loadTables = () => {
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
 
+/** 合婚逐项结论的叫法：书里「中」的一项（不好不坏）叫半吉（第三轮 I-02）。 */
+const V_SAY: Record<HehunResult['items'][number]['verdict'], string> = { 吉: '吉', 中: '半吉', 凶: '凶', 参考: '参考' };
+
+/** 几项吉、几项半吉、几项凶的小条图（第三轮 I-02：书里逐项论吉凶，没有总分，不给百分比）。 */
+function HehunBar({ items }: { items: HehunResult['items'] }) {
+  const n = (v: string) => items.filter((i) => i.verdict === v).length;
+  const parts = (['吉', '中', '凶'] as const).map((v) => [v, n(v)] as const).filter(([, k]) => k > 0);
+  const say = parts.map(([v, k]) => `${k} 项${V_SAY[v]}`).join('、');
+  return (
+    <div className="dj-bar" role="img" aria-label={say}>
+      <div aria-hidden="true">{parts.map(([v, k]) => <i key={v} className={`v-${v}`} style={{ flexGrow: k }} />)}</div>
+      <p aria-hidden="true">{parts.map(([v, k]) => <span key={v} className={`v-${v}`}><em>{V_SAY[v]}</em>{k} 项</span>)}</p>
+    </div>
+  );
+}
+
 function HehunTool() {
   const [jia] = useJia();
   // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
@@ -128,7 +144,7 @@ function HehunTool() {
         `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
         r.summary,
         `两人五行：${r.hubu.text}`,
-        ...r.items.filter((i) => i.verdict !== '参考').map((i) => `${i.method}（${i.verdict}）：${i.short}`),
+        ...r.items.filter((i) => i.verdict !== '参考').map((i) => `${i.method}（${V_SAY[i.verdict]}）：${i.short}`),
         `最适合结婚的月份：${r.plan.best.join('；')}`,
         '（传统合婚方法，仅作文化参考）',
         `${location.origin}${location.pathname}#/tuisuan/hehun`,
@@ -191,10 +207,11 @@ function HehunTool() {
               <p className="qm-wx">女方：{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
               <p className="dj-lead">{res.hubu.text}书中说，更细的看法是各自最需要哪一种五行（叫「用神」），要请懂行的师傅看完整八字。</p>
               <h4 className="dj-h4">各种老方法的结果（好的在前，要留意的在后）</h4>
+              <HehunBar items={res.items} />
               <ul className="dj-tally">
                 {res.items.filter((i) => i.verdict !== '参考').map((i) => (
                   <li key={i.method} className={`v-${i.verdict}`}>
-                    <em>{i.verdict}</em>
+                    <em>{V_SAY[i.verdict]}</em>
                     <span><b>{i.method}</b><small>{LOOK[i.method]}</small>{i.short}</span>
                   </li>
                 ))}
@@ -210,7 +227,7 @@ function HehunTool() {
               <section key={it.method} className={`pro-card dj-hehun-item v-${it.verdict}`}>
                 <h3>
                   {it.method}
-                  <em>{it.verdict}</em>
+                  <em>{V_SAY[it.verdict]}</em>
                 </h3>
                 <p className="dj-res">{it.text}</p>
                 <details className="dj-about"><summary>这是什么方法</summary>{it.about}</details>
@@ -218,13 +235,15 @@ function HehunTool() {
               </section>
             ))}
             <section className="pro-card dj-plan">
-              <h3>什么时候结婚好<small>已避开对两人不利的年份（{res.plan.avoid}）；年份按立春分</small></h3>
+              <h3>什么时候结婚好<small>「最好」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年</small></h3>
               <ul className="dj-cards">
                 <li className="is-ji"><b>最好</b>{res.plan.best.map((x) => <p key={x}>{x}</p>)}</li>
                 {res.plan.ok.length > 0 && <li><b>也可以</b>{res.plan.ok.map((x) => <p key={x}>{x}</p>)}</li>}
-                <li className="is-xiong"><b>每年都要避开</b><p>{res.plan.avoidMonths}（按节气算，立春起是正月）</p></li>
+                {/* 婚凶年、太岁冲新人：整年降一等，仍可办（第三轮 I-04、F-30：与选日子同一套，不说「避开」） */}
+                {res.plan.down.length > 0 && <li><b>整年降一等的年份</b>{res.plan.down.map((x) => <p key={x}>{x}</p>)}</li>}
+                <li className="is-xiong"><b>每年降一等的月份</b><p>{res.plan.avoidMonths}（对公婆、父母、丈夫或新娘自己不利；按节气算，立春起是正月），仍可办</p></li>
               </ul>
-              <p className="dj-lead">这里只按两人的生肖和合婚书挑年份、月份，没有算太岁：有的年份太岁冲新人，「选日子 › 婚嫁」里那一整年会降一等、可挑的日子很少。定月份前，先到选日子看看那一年；具体哪一天，以选日子为准。</p>
+              <p className="dj-lead">年份已算婚凶年和太岁冲新人，和「选日子 › 婚嫁」同一套：逢这几年、这几个月降一等，仍可办，只是可挑的好日子少一些。具体哪一天，以选日子为准。</p>
               {res.items.filter((i) => i.verdict === '参考').map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <b>{it.method}</b>
@@ -666,7 +685,7 @@ interface B095Zi { 字: string; 五行: string | null }
 interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei: string | null }
 /** 字五行的依据，给用户看（qiming-peizi.json 的 wxs → 书名）。 */
 const WXS: Record<string, string> = { 易经与起名: '《易经与起名》', 五行起名详解: '《五行起名详解》', '五行起名详解·偏旁': '《五行起名详解》看偏旁', '五行起名详解·读音': '《五行起名详解》看读音' };
-interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, readonly [string, string]>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string> }
+interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, readonly [string, string]>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string>; sx: { b095: Parameters<typeof shengxiaoParts>[1]; b094: Parameters<typeof shengxiaoParts>[2] }; yue: Record<string, string> }
 let qmP: Promise<QmData> | null = null;
 const loadQm = () => {
   qmP ??= qmTables().then((t) => {
@@ -684,6 +703,8 @@ const loadQm = () => {
       sancai: { b095: t['B095-sancai.json'] as never, b093: t['B093-sancai.json'] as never },
       baihua: (t['qiming-81-baihua.json'] as unknown as { 白话: Record<string, string> }).白话,
       ziyi: (t['qiming-ziyi.json'] as unknown as { ziyi: Record<string, string> }).ziyi,
+      sx: { b095: (t['B095-shengxiao-full.json'] as unknown as { items: QmData['sx']['b095'] }).items, b094: (t['B094-shengxiao.json'] as unknown as { items: QmData['sx']['b094'] }).items },
+      yue: (t['qiming-yue.json'] as unknown as { chars: Record<string, string> }).chars,
     };
   });
   qmP.catch(() => (qmP = null));
@@ -827,7 +848,7 @@ function QimingTool() {
       const fanXing = [...f.xing].some((c) => d.lib.isFan(c));
       const pool = poolOf(d, f.gender, f.xing, pinyin);
       const pz = xe.every(Boolean)
-        ? peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), pool, f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai).map((p) => ({
+        ? peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), pool, f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai, 120, true).map((p) => ({
             ...p,
             show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
             mark: (pinyin(f.xing + p.ming, { type: 'array', surname: 'head', ...PY_OPT }) as string[]).join(' '),
@@ -879,9 +900,10 @@ function QimingTool() {
     const yin = hasMing ? yinyunHints(rf.xing + rf.ming, py.num, fu, data.yy) : [];
     const yong = hasMing ? yongziHints(rf.xing, rf.ming, rf.gender, data.lib, data.yitizi, data.nannv) : [];
     const combos = missingXing.length ? [] : goodCombos(strokes.slice(0, fu), rf.len === '1' ? 1 : 2, data.t81);
+    // 名单不设上限，一批批往下翻，翻完为止（第三轮 I-16）；门槛不降
     const PER = 12;
-    const pages = Math.max(1, Math.ceil(pz.length / PER));
-    const shown = pz.slice((page % pages) * PER, (page % pages) * PER + PER);
+    const shown = pz.slice(0, (page + 1) * PER);
+    const left = pz.length - shown.length;
     const grade = (n: number) => gradeOf(n, data.t81);
     const sc = w ? sancaiOf(w, data.sancai) : null;
     const verdict = w ? nameVerdict({ grades: [w.ren, w.di, w.zong].map(grade), sancai: sc?.grade, yin: yin.length, yong: yong.length, que, bu }) : '';
@@ -897,7 +919,7 @@ function QimingTool() {
             const name = rf.xing + p.show;
             return (
               <li key={p.ming}>
-                <p className="qm-pz-name"><span className="qm-rank">第 {(page % pages) * PER + i + 1}</span><b>{name}</b><span>{p.mark}</span></p>
+                <p className="qm-pz-name"><span className="qm-rank">第 {i + 1}</span><b>{name}</b><span>{p.mark}</span></p>
                 <p className="qm-yi">{[...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；')}</p>
                 <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 是吉数，三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${buSay(que, p.fill)}${how.length ? `（${how.join('，')}）` : ''}` : ''}</p>
                 <p className="dj-share">
@@ -908,9 +930,12 @@ function QimingTool() {
             );
           })}
         </ul>
-        {pages > 1 && <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>换一批（第 {(page % pages) + 1}／{pages} 批）</button></p>}
-        {pz.length < PER && <p className="dj-lead">条件都合得上的名字只有这 {pz.length} 个，宁可少给，不拿差的凑数。{rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面的笔画建议自己挑字。'}</p>}
-        <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字里挑：去掉书里注明有不利说法的字、字义不适合作名的字、老气的字和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面；括号里写的是靠哪个字、哪一格补上的' : ''}{rf.gender ? '' : '；没选男孩女孩，男名、女名和不分男女的名字轮流排'}。每个字后面附五行和一句常用字义，供挑选参考，详细意思请再查字典。</p>
+        {left > 0 ? (
+          <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个（还有 {left} 个）</button></p>
+        ) : (
+          <p className="dj-lead">条件都合得上的名字一共 {pz.length} 个，都列在这里了；宁可少给，不拿差的凑数。{rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面的笔画建议自己挑字。'}</p>
+        )}
+        <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字里挑：去掉书里注明有不利说法的字、字义不适合作名的字、老气的字和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面；括号里写的是靠哪个字、哪一格补上的' : ''}{rf.gender ? '' : '；没选男孩女孩，男名、女名和不分男女的名字轮流排'}；前面的名单里同一个字最多出现两次，往后翻的同样合格，只是用字有重复。每个字后面附五行和一句常用字义，供挑选参考，详细意思请再查字典。</p>
       </>
     ) : missingXing.length ? (
       <p className="dj-lead">字库里还没有「{missingXing.join('、')}」{theseZi(missingXing.length)}，配不了名字。</p>
@@ -953,6 +978,14 @@ function QimingTool() {
               })}
             </ul>
             {ents.some((e) => e?.fan_all) && <p className="dj-lead">有的简体字对应几个繁体字，笔画不同，请按名字里的意思选对繁体。</p>}
+            {(() => {
+              // 粤语拼音与香港证件拼法参考（第三轮 I-20②）：字库没有粤语读音的字就不显示
+              const all = chars.map((c, i) => data.yue[ents[i]?.z ?? c]);
+              if (all.some((x) => !x)) return null;
+              const yue = all.map((x) => x.split(' ')[0]);
+              const multi = all.some((x) => x.includes(' '));
+              return <p className="dj-lead"><b>粤语拼音</b>：{yue.join(' ')}；<b>香港证件拼法参考</b>：{yue.map(hkSpell).join(' ')}（仅供参考：港府拼法没有统一规则，同一个音常有几种写法，以入境处登记为准{multi ? '；有多音字，请自己确认读法' : ''}）。</p>;
+            })()}
             <p className="dj-lead">笔画按起名书的规矩：用繁体字，偏旁按本字算（如「氵」按「水」算 4 画、「艹」按「艸」算 6 画），一到十按数目算。字的五行按《易经与起名》；这本书里没有的字，按《五行起名详解》，先看偏旁，偏旁定不了再看读音。</p>
             {mineFav && (
               <div className="dj-share no-print">
@@ -1012,11 +1045,24 @@ function QimingTool() {
             )}
           </section>
         )}
+        {(() => {
+          // 生肖宜用部件（第三轮 I-17）：只列书中说的「宜用」作参考，不列忌、不筛名字
+          const sxr = shengxiaoOf(rf.date, rf.time);
+          const parts = sxr ? shengxiaoParts(sxr, data.sx.b095, data.sx.b094) : [];
+          return parts.length > 0 && (
+            <section className="pro-card">
+              <h3>按生肖用字<small>属{sxr}，只作参考</small></h3>
+              <p className="dj-lead">起名书里说属{sxr}的，宜用含下面这些部件的字：</p>
+              <ul className="dj-steps">{parts.map((p) => <li key={p.book}>{p.book}：{p.parts}</li>)}</ul>
+              <p className="dj-lead">配名字时不按这个筛。《宝宝起名实用宝典》的作者自己也说，生肖法只看出生年，牵强附会，应以八字五行为主；名字好不好，主要还在意思、读音和字形。</p>
+            </section>
+          );
+        })()}
         {hasMing && (
           <section className="pro-card">
             <h3>读音</h3>
             {yin.length ? <ul className="dj-steps">{yin.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="dj-lead">读起来顺口，没有发现《起名指南》提到的毛病。</p>}
-            <p className="dj-lead">多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。</p>
+            <p className="dj-lead">多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。声调、声母这些规则按普通话（《起名指南》）；粤语读起来顺不顺，书里没有讲，这里不判。</p>
           </section>
         )}
         {hasMing && (
