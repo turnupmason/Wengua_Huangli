@@ -2,6 +2,7 @@
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { follow } from './fanti';
 import { leafSummary, plainYxj, plainZonghe, yiTop } from './plain';
 
 const WEEK = '日一二三四五六';
@@ -64,14 +65,14 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
 }
 export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[]): string {
   const t = todayShare(leaf, hours);
-  return [
+  return follow([
     `${t.date}（${t.week}） ${t.lunar}`,
     t.summary,
     t.yi.length ? `宜：${t.yi.join('、')}${t.more ? '等' : ''}` : '',
     t.hours ?? '',
     '（问卦•黄历；传统民俗参考）',
     BRAND_URL,
-  ].filter(Boolean).join('\n');
+  ].filter(Boolean).join('\n'));
 }
 
 export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[] }): string {
@@ -88,5 +89,5 @@ export function shareText(opts: { date: string; eventLabel?: string; judged?: Al
   }
   lines.push(`（问卦•黄历；传统民俗参考）`);
   lines.push(url ?? BRAND_URL);
-  return lines.join('\n');
+  return follow(lines.join('\n')); // 繁体设置下分享文字也是繁体
 }

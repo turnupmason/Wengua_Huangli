@@ -14,6 +14,7 @@ import { useJia, yearGz } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
+import { follow } from '../../domain/fanti';
 import { SANCAI_RANK, WX5, baziCount, buSay, buWx, goodCombos, gradeOf, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 
@@ -91,7 +92,7 @@ function HehunTool() {
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   /** 分享：系统分享面板；不支持时复制到剪贴板。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) => {
-    const text = [
+    const text = follow([
       '八字合婚（问卦•黄历）',
       `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
       r.summary,
@@ -100,7 +101,7 @@ function HehunTool() {
       `最适合结婚的月份：${r.plan.best.join('；')}`,
       '（传统合婚方法，仅作文化参考）',
       `${location.origin}${location.pathname}#/tuisuan/hehun`,
-    ].join('\n');
+    ].join('\n'));
     try {
       if (navigator.share) await navigator.share({ title: '八字合婚', text });
       else {

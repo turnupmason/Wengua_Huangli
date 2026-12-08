@@ -7,8 +7,9 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
+import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, type AccountReason } from './AccountSheet';
@@ -90,7 +91,20 @@ function FontSize() {
       /* 私密窗口：只在本页生效 */
     }
   }, [i]);
-  return <button type="button" className="app-fs" onClick={() => setI((i + 1) % FS.length)} aria-label={`字号：${FS[i]}，点一下换`}>字{FS[i] === '标准' ? '' : `·${FS[i]}`}</button>;
+  return <button type="button" className="app-fs" onClick={() => setI((i + 1) % FS.length)} aria-label={`字号：${FS[i]}，点一下换`}>字{FS[i] !== '标准' && <span className="app-fs-n">·{FS[i]}</span>}</button>;
+}
+
+/** 简／繁（D-0019 第 12 条）：没选过按浏览器语言，点一下换，记在这台设备上。 */
+function ZiTi() {
+  const [l, setL] = useState(initialLang);
+  // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
+  const [saved, setSaved] = useState(false);
+  useLayoutEffect(() => setLang(l, saved), [l, saved]);
+  return (
+    <button type="button" className="app-fs app-zt" onClick={() => { setSaved(true); setL(l === 'fan' ? 'jian' : 'fan'); }} aria-label={l === 'fan' ? '现在是繁体，点一下换简体' : '现在是简体，点一下换繁体'}>
+      <span className={l === 'jian' ? 'is-on' : ''}>简</span><i>/</i><span className={l === 'fan' ? 'is-on' : ''}>繁</span>
+    </button>
+  );
 }
 
 export function App() {
@@ -134,6 +148,7 @@ export function App() {
           <span>问卦•黄历</span>
         </a>
         <FontSize />
+        <ZiTi />
         {ON_SITE && <a className="app-site" href="/">官网</a>}
         <nav className="app-tabs" aria-label="主要">
           <TabLinks tab={tab} />

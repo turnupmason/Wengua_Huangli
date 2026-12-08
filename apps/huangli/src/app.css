@@ -332,6 +332,20 @@ html[data-fs='2'] .app-main :is(.alm-bar, .alm-toast) { zoom: 0.8; font-size: 18
 /* 打印时一律原尺寸（日课表 A4） */
 @media print { html .app-main { zoom: 1 !important; } }
 .app-fs { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+/* 简／繁：当前那个字深色，另一个浅色；窄屏收紧 */
+.app-zt { flex: none; padding: 0 10px; white-space: nowrap; color: var(--mo-2); font-weight: 400; }
+.app-zt i { margin: 0 2px; font-style: normal; opacity: 0.6; }
+.app-zt .is-on { color: var(--mo); font-weight: 700; }
+/* 窄屏：只显示要换成的那个字（简体时显示「繁」），顶栏收紧，360 宽也不横向滚动 */
+@media (max-width: 420px) {
+  .app-head { gap: 4px; }
+  .app-zt { padding: 0; }
+  .app-fs-n { display: none; } /* 「字·特大」在窄屏只留「字」，不挤成竖排 */
+  .app-zt .is-on, .app-zt i { display: none; }
+  .app-zt span { color: var(--mo); font-weight: 600; }
+  .app-site { padding: 0 4px; }
+  .app-site::before { display: none; }
+}
 
 .leaf-sum { margin: 8px 0 0; padding: 6px 12px; border-radius: 10px; font: 600 15px/1.6 var(--sn); text-align: center; }
 .leaf-sum.is-yi { color: var(--ji); background: var(--ji-bg, transparent); }

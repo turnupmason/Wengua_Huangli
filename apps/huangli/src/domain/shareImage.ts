@@ -2,6 +2,7 @@
  * 「把这一天告诉家人」的竖版分享图（1080×1440 PNG）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
 import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { follow } from './fanti';
 import { BRAND_URL, dateLabel, hoursLine, shareReasons, todayShare, type TodayShare } from './share';
 
 export interface ShareImageContent {
@@ -167,6 +168,12 @@ export async function shareTodayImage(x: TodayImageContent): Promise<void> {
 async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<void> {
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
+  // 繁体设置下图上的字也转繁体（量字宽同样按转后的字）
+  const ctx = canvas.getContext('2d')!;
+  const fill = ctx.fillText.bind(ctx);
+  const measure = ctx.measureText.bind(ctx);
+  ctx.fillText = (s, x, y, w) => fill(follow(s), x, y, w);
+  ctx.measureText = (s) => measure(follow(s));
   draw(canvas);
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   if (!blob) return;
