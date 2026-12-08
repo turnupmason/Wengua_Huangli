@@ -4,7 +4,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_DAY, SHAN_RING, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { KE_TYPES, MANY_COMMISSIONS, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, splitReasons, zhuWho, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { BUYI, KE_TYPES, MANY_COMMISSIONS, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, splitReasons, zhuWho, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { fetchBasis, fetchEvent, fetchShan } from '../services/api';
@@ -225,7 +225,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
           <h1>出日课</h1>
         </div>
       </header>
-      <p className="pro-intro">一次排好几件事的日子（如纳采、安床、嫁娶），分别筛日、比较候选、定日定时、定稿，打印成日课表。择日师傅给客户出单用；家里、公司要一张单子把几件事排在一起的也可以用，署名填自己。只看一件事，直接在「选日子」里选事项即可。</p>
+      <p className="pro-intro">一次排好几件事的日子（如纳采、安床、嫁娶），分别筛日、比较候选、定日定时、定稿，打印成日课表。择日师傅给客户出单用；家里、公司要一张单子把几件事排在一起的也可以用，勾「家用版」，馆号、署名不必填。只看一件事，直接在「选日子」里选事项即可。</p>
       {saveErrNote}
       {trash && (
         <p className="pro-undo" role="status">
@@ -238,6 +238,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         <button type="button" onClick={() => start('ruzhai')}>新建入宅日课<small>入宅 · 安床</small></button>
         <button type="button" onClick={() => start('zaozang')}>新建造葬日课<small>竖造 · 安葬 · 坐山资料</small></button>
         <button type="button" onClick={() => start('kaiye')}>新建开业日课<small>开业 · 签约 · 安门</small></button>
+        <button type="button" onClick={() => start('zhuangxiu')}>新建装修入伙日课<small>动土 · 安门 · 安灶 · 入宅 · 安床</small></button>
       </div>
       {list.length > 0 && (
         <section className="pro-list">
@@ -288,10 +289,10 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   const couple: Couple | null = c.couple?.bride && c.couple?.groom ? c.couple : null;
   const fen = fenOf(c);
   const zhuGz = gzOfBirth(c, 'zhu');
-  const nvGz = c.type === 'ruzhai' ? gzOfBirth(c, 'nv') : undefined;
+  const nvGz = isZhai(c.type) ? gzOfBirth(c, 'nv') : undefined;
   // 坐山与主命（1.20.0，D-0018）：与选日子「我家」同一套规则；安葬用坟的坐山（fen），其余用房子、店门的坐山；入宅另带女主人生年（zhu.nv）
   // 造葬：竖造看宅主、安葬看亡者或主祭（第四轮 G-36）；入宅以女主人为主时入宅一项换位（第四轮 G-27，同「我家」以妻子为主）
-  const swapOf = (it: KeItemDef) => c.type === 'ruzhai' && !!c.nvLead && it.id === 'banjia' && !!zhuGz && !!nvGz;
+  const swapOf = (it: KeItemDef) => isZhai(c.type) && !!c.nvLead && it.id === 'banjia' && !!zhuGz && !!nvGz;
   const zhuOfItem = (it: KeItemDef): Zhu | undefined => {
     if (it.ruleEvent === 'jiaqu') return undefined;
     const gz = it.ruleEvent === 'anzang' ? wangGzOf(c) : c.type === 'zaozang' && !c.items.includes('shuzao') ? undefined : zhuGz;
@@ -367,7 +368,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
       return;
     }
     const p = Number(pi) >= 0 ? placesOf(j)[Number(pi)] : null;
-    const two = c.type === 'ruzhai' && !j.single;
+    const two = isZhai(c.type) && !j.single;
     // 第四轮 O-11：生日、时刻照「我家」原样带入，出生地一起带，算生年时才换成北京时间（亡者没有出生地一栏，仍先换好）
     const raw = (nv: boolean) => (nv ? { birth: j.nvBirth, time: j.nvTime, tz: j.nvTz } : { birth: j.birth, time: j.time, tz: j.tz });
     const z = raw(two ? false : wifeLead(j));
@@ -426,8 +427,10 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
       <section className="pro-card">
         <h3>一、委托资料</h3>
         <div className="pro-form">
-          <label><span>馆号</span><input value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder="例：某某堂" /></label>
-          <label><span>师傅署名</span><input value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder="例：某师傅" /></label>
+          {/* 第四轮 G-05：家用版馆号、署名选填，客户单不印择日师、盖章处 */}
+          <label className="pro-check pro-wide"><input type="checkbox" checked={!!c.home} onChange={(e) => set({ home: e.target.checked || undefined })} />家用版（自家、公司自用：馆号、署名选填，客户单不印择日师、盖章处）</label>
+          <label><span>{c.home ? '抬头（选填，例：某家）' : '馆号'}</span><input value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={c.home ? '可留空' : '例：某某堂'} /></label>
+          <label><span>{c.home ? '经办人（选填，只印在核对单上）' : '师傅署名'}</span><input value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={c.home ? '可留空' : '例：某师傅'} /></label>
           <label><span>馆址（选填，印在客户单上）</span><input value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="例：某某路某号" /></label>
           <label><span>电话（选填，印在客户单上）</span><input type="tel" value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>
           <label><span>客户称呼</span><input value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder="可留空" /></label>
@@ -480,7 +483,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
           {needs.has('shan') && <p className="pro-why">候选日按坐山筛（与选日子「我家」同一套规则）；竖造看房子、安葬看坟，两处不是同一座山时分开选。另照录两部通书的坐山表（《永吉通书》卷八、《剋择讲义》二十四山总局）供师傅对照。</p>}
           {/* 第四轮 A-10：没带生日时，和选日子（按「我家」加判过）的等级可能不同，要说清 */}
           {c.type !== 'marriage' && !zhuGz && <p className="pro-why">没填主事人生日：这里不按出生年加判（相冲、相合、贵人、禄日等），选日子里按「我家」加判过，所以同一天两边的等级可能不同（可能高也可能低）。填了生日或从「我家」带入后就一致。</p>}
-          {(c.type === 'ruzhai' || c.type === 'kaiye') && (
+          {(isZhai(c.type) || c.type === 'kaiye') && (
             <label>
               <span>{c.type === 'kaiye' ? '店门' : '大门'}朝向（选填）</span>
               <select value={c.shan?.shan ?? ''} onChange={(e) => set({ shan: e.target.value ? { shan: e.target.value, jian: '' } : null })}>
@@ -489,10 +492,10 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
               </select>
             </label>
           )}
-          {(c.type === 'ruzhai' || c.type === 'kaiye' || (c.type === 'zaozang' && c.items.includes('shuzao'))) && birthInputs(c.type === 'zaozang' ? '宅主生日（竖造；选填）' : c.type === 'kaiye' ? '店主生日（选填）' : '宅主生日（选填）', 'zhu')}
+          {(isZhai(c.type) || c.type === 'kaiye' || (c.type === 'zaozang' && c.items.includes('shuzao'))) && birthInputs(c.type === 'zaozang' ? '宅主生日（竖造；选填）' : c.type === 'kaiye' ? '店主生日（选填）' : '宅主生日（选填）', 'zhu')}
           {c.type === 'zaozang' && c.items.includes('anzang') && birthInputs('亡者或主祭的人生日（安葬；选填）', 'wang')}
-          {c.type === 'ruzhai' && birthInputs('女主人生日（选填；安床以女主人为主，入宅兼看）', 'nv')}
-          {c.type === 'ruzhai' && c.zhuBirth && c.nvBirth && (
+          {isZhai(c.type) && birthInputs('女主人生日（选填；安床以女主人为主，入宅兼看）', 'nv')}
+          {isZhai(c.type) && c.zhuBirth && c.nvBirth && (
             <label className="pro-check"><input type="checkbox" checked={!!c.nvLead} onChange={(e) => set({ nvLead: e.target.checked || undefined })} />入宅以女主人为主（宅主只避冲）</label>
           )}
           <label>
@@ -602,7 +605,7 @@ function ItemPanel({ n, it, c, owners, picked, months, placeShan, warns, onLater
   const grave = it.ruleEvent === 'anzang';
   // 1.23.0（F-34，D-0020）：婚嫁日课的纳采、安床也看新人——冲新郎或新娘生肖的日子不列（同嫁娶）
   // 第四轮 G-34、G-27：入宅日课也不列冲宅主、女主人生肖的日子（同婚嫁不列冲新人的；等级不改，师傅自定仍可定）
-  const chongNew = (d: Judged) => (c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple)) || (c.type === 'ruzhai' && chongWho(c, it.id, d.ganzhi).length > 0);
+  const chongNew = (d: Judged) => (c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple)) || (isZhai(c.type) && chongWho(c, it.id, d.ganzhi).length > 0);
   const pool = (days ?? []).filter((d) => !chongNew(d));
   // 1.23.0（G-28）：安葬同一等级里，《永吉》该山本月列入的排前（不改等级）
   const yj = (d: Judged) => (grave && shanDays?.days[d.date]?.anzang ? 1 : 0);
@@ -688,6 +691,15 @@ function ItemPanel({ n, it, c, owners, picked, months, placeShan, warns, onLater
     <section className="pro-card">
       <h3>{cn}、{it.label}</h3>
       <p className="pro-why">{it.note}</p>
+      {/* 装修入伙日课（第四轮裁决 28）：装修要几个月，各项各自从哪个月起看 */}
+      {c.type === 'zhuangxiu' && member && (
+        <div className="pro-form">
+          <label>
+            <span>这一项从哪个月起（看三个月；装修要几个月的，入宅、安床往后挑）</span>
+            <input type="month" min={FIRST_MONTH} max={LAST_MONTH} value={choice.from ?? months[0] ?? c.from} onChange={(e) => e.target.value && onLater(clampMonth(e.target.value))} />
+          </label>
+        </div>
+      )}
       {!it.ruleEvent ? (
         <div className="pro-form">
           <label><span>师傅自定日期</span><input type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
@@ -746,6 +758,8 @@ function ItemPanel({ n, it, c, owners, picked, months, placeShan, warns, onLater
             {choice.date && !choice.custom && <p className="pro-why">已定 {dateLabel(choice.date)}：这一天在候选里，见上面标「已定此日」的那张。</p>}
           </div>
           {choice.custom && choice.date && (picked?.day ? <ul className="pro-cands pro-custom">{dayCard(picked.day, false)}</ul> : <p className="alm-wait">{picked?.error ? errText(picked.error, '判语') : '正在取这一天的判语…'}</p>)}
+          {/* 第四轮 G-08 u3：自定了不宜的日子，可让客户单说一句 */}
+          {choice.custom && choice.date && <label className="pro-check"><input type="checkbox" checked={!!choice.buyi} onChange={(e) => onChoice({ buyi: e.target.checked || undefined })} />客户单印一句「{BUYI}」</label>}
         </>
       )}
       {warns.map((w) => <p key={w.text} className="pro-warn" role="note">先后次序：{w.text}</p>)}
@@ -852,7 +866,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   const pillars = (it: FinalVersion['items'][number]) => `${hourZhi(it.hour) ? '四柱' : '年月日'}：${siZhu(it.date, normHour(it.hour))}`;
   // 核对单「已查」逐项写（第四轮 G-10、G-52）：查了谁、坐山查了哪几样
   const checked = (it: FinalVersion['items'][number], cls: string, place: string) => {
-    const who = c.type === 'marriage' ? '新人' : [it.itemId === 'anzang' ? v.wangGz && '亡者或主祭' : v.zhuGz && zhuName, c.type === 'ruzhai' && v.nvGz && '女主人'].filter(Boolean).join('、');
+    const who = c.type === 'marriage' ? '新人' : [it.itemId === 'anzang' ? v.wangGz && '亡者或主祭' : v.zhuGz && zhuName, isZhai(c.type) && v.nvGz && '女主人'].filter(Boolean).join('、');
     const parts = [
       who && (c.type === 'marriage' ? '新人的生肖、生年：没有冲、刑等降等的项目' : cls === '葬事' ? `${who}的生年：没有天克地冲` : `${who}的生年：没有冲、羊刃、四煞、空亡`),
       place && (cls === '山重' || cls === '葬事') && `${place}：岁破、三煞${['shuzao', 'anzang'].includes(it.itemId) ? '、月三煞' : ''}、年克山家、阴府太岁、月建冲山、当日冲山都没有犯`,
@@ -893,9 +907,11 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
         ...(jieClient(it.date, it.hour) ? [{ text: jieClient(it.date, it.hour), kind: 'body' as const }] : []),
         { text: chongLine(it.date), kind: 'body' },
         ...reasonsOf(it).map((r) => ({ text: r, kind: 'body' as const })),
+        ...(it.buyi ? [{ text: BUYI, kind: 'body' as const }] : []),
         ...(it.note ? [{ text: `师傅意见：${it.note}`, kind: 'body' as const }] : []),
       ]),
-      { text: `择日师：${v.master}${shop ? `　${shop}` : ''}`, kind: 'body' },
+      // 家用版不印择日师（第四轮 G-05）
+      ...(v.home ? (shop ? [{ text: shop, kind: 'body' as const }] : []) : [{ text: `择日师：${v.master}${shop ? `　${shop}` : ''}`, kind: 'body' as const }]),
       { text: `${running}。${basis}`, kind: 'small' },
     ];
     shareSheetImage(rows, `${KE_TYPES[c.type].label}-${c.id}.png`, mourn);
@@ -930,7 +946,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
                 {/* 第四轮 G-40：台湾习惯印民国年；年干支在年月日里。几样短的并成一栏，竖排一栏能写六十来字，少占宽度（G-01） */}
                 <p>{cnDate(it.date)}{/^zh-TW\b/i.test(navigator.language ?? '') ? `（${minguo(it.date)}）` : ''}{it.judged ? `　农历${it.judged.lunarLabel}` : ''}　{pillars(it)}</p>
                 <p>{it.hour ? r(hourOf(it)) : '时辰另定'}　{r(chongLine(it.date))}{jieClient(it.date, it.hour) ? `　${r(jieClient(it.date, it.hour))}` : ''}</p>
-                {reasonsOf(it).length > 0 && <p>{r(reasonsOf(it).join('；'))}</p>}
+                {(reasonsOf(it).length > 0 || it.buyi) && <p>{r([...reasonsOf(it), ...(it.buyi ? [BUYI] : [])].join('；'))}</p>}
                 {it.note && <p>师傅意见：{r(it.note)}</p>}
               </section>
             ))}
@@ -938,8 +954,9 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
               <p className="ps-office">{v.office}</p>
               {v.addr && <p>馆址：{r(v.addr)}</p>}
               {/* 竖排数字难认（第四轮 G-15）：电话逐位写汉字；委托号有字母，单独一栏逐字直立（不横躺） */}
-              <p>择日师：{v.master}{v.phone ? `　电话：${v.phone.replace(/\d/g, (d) => '〇一二三四五六七八九'[Number(d)])}` : ''}</p>
-              <span className="ps-seal">盖章</span>
+              {/* 家用版不印择日师、盖章处（第四轮 G-05） */}
+              {(!v.home || v.phone) && <p>{v.home ? '' : `择日师：${v.master}`}{v.phone ? `${v.home ? '' : '　'}电话：${v.phone.replace(/\d/g, (d) => '〇一二三四五六七八九'[Number(d)])}` : ''}</p>}
+              {!v.home && <span className="ps-seal">盖章</span>}
               <p className="ps-small">第{cnNums(String(v.version))}版定稿　{cnDate(ymd(new Date(v.at)))}　委托编号</p>
               <p className="ps-small">{c.id}</p>
               <p className="ps-small">{r(basis)}</p>
@@ -1024,6 +1041,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
                       </>
                     )
                   )}
+                  {it.buyi && <p>{BUYI}</p>}
                   {it.note && <p className="ps-note">师傅意见：{it.note}</p>}
                 </td>
               </tr>
@@ -1040,10 +1058,11 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
         <footer>
           <div className="ps-sign">
             <div>
-              <p>择日师：{v.master}</p>
+              {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
+              {!v.home ? <p>择日师：{v.master}</p> : kind === 'master' && v.master && <p>经办人：{v.master}</p>}
               {kind === 'client' && shop && <p className="ps-small">{shop}</p>}
             </div>
-            {kind === 'client' && <span className="ps-seal">盖章</span>}
+            {kind === 'client' && !v.home && <span className="ps-seal">盖章</span>}
           </div>
           <p className="ps-small">{basis}</p>
           {note && <p className="ps-small">{note}</p>}

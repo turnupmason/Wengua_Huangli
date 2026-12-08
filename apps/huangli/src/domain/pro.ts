@@ -18,7 +18,11 @@ import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
 import { toBeijing } from '../services/jia';
 
-export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
+export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye' | 'zhuangxiu';
+/** 入宅、装修入伙两种日课都看宅主与女主人、大门朝向（装修入伙日课，第四轮裁决 28）。 */
+export const isZhai = (t: KeTypeId) => t === 'ruzhai' || t === 'zhuangxiu';
+/** 师傅自定了不宜的日子，勾选后客户单印这一句（第四轮 G-08 u3）。 */
+export const BUYI = '此日另有不宜，经师傅权衡选定';
 
 /** 坐山（二十四山）与四维山兼向（ZHENGLI R35，1.10.0）。 */
 export interface Shan {
@@ -85,6 +89,18 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
       { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了店门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了店主生日，冲店主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按店门朝向自定。' },
     ],
   },
+  // 装修入伙日课（第四轮裁决 28：G-09、F-25、F-29）：动土→安门→安灶→入宅→安床先后联排；各项用现有事项的规则筛日，不新增规则。
+  zhuangxiu: {
+    id: 'zhuangxiu',
+    label: '装修入伙日课',
+    items: [
+      { id: 'dongtu', label: '动土（装修开工）', ancient: '动土', ruleEvent: 'dongtu', needs: [], note: '与「选日子」里「动土装修」同一套规则筛日。填了宅主生日、选了大门朝向，一并按「我家」同一套规则配合。' },
+      { id: 'anmen', label: '安门（装大门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了大门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了宅主生日，冲宅主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按大门朝向自定。' },
+      { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '与「选日子」里「安灶」同一套规则筛日。' },
+      { id: 'banjia', label: '入宅（入伙）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '与入宅日课的「入宅」同一套规则（《入宅移居吉日》干支表、破日与九星所害、四离四绝；冲宅主生肖不宜）。' },
+      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
+    ],
+  },
 };
 
 export interface ItemChoice {
@@ -102,6 +118,8 @@ export interface ItemChoice {
   custom?: boolean;
   /** 客户单理由（师傅删改过的，最多两条；没动过为 undefined，用 clientReasons 的建议；第三轮 G-09）。 */
   reasons?: string[];
+  /** 自定的日子客户单印「此日另有不宜，经师傅权衡选定」（第四轮 G-08 u3）。 */
+  buyi?: boolean;
   /** 所定时辰在这天的等级与原因（推荐时辰表里对上的那一个；第四轮 G-39），印在核对单上。 */
   hourNote?: string;
 }
@@ -123,6 +141,8 @@ export interface FinalItem {
   clientReasons?: string[];
   /** 所定时辰的等级与原因（第四轮 G-39）。 */
   hourNote?: string;
+  /** 客户单印 BUYI 那一句（第四轮 G-08 u3）。 */
+  buyi?: true;
 }
 
 export interface FinalVersion {
@@ -148,6 +168,8 @@ export interface FinalVersion {
   wangGz?: string;
   /** 打印时带哪些客户资料。 */
   print: { client: boolean; couple: boolean };
+  /** 家用版：客户单不印择日师、盖章处（第四轮 G-05）。 */
+  home?: true;
   items: FinalItem[];
 }
 
@@ -161,6 +183,8 @@ export interface Commission {
   /** 馆址、电话（选填，印在客户单上；第三轮 G-32）。 */
   addr?: string;
   phone?: string;
+  /** 家用版（自家、公司自用）：馆号、署名选填，客户单不印择日师、盖章处（第四轮 G-05）。 */
+  home?: boolean;
   /** 客户单样式：竖排红单（第三轮 G-32）；没有为横排表格。不进快照，旧定稿也能换样式重印。 */
   sheet?: 'red';
   couple: Couple | null;
@@ -210,8 +234,8 @@ export function neededInputs(c: Commission): Set<'couple' | 'shan'> {
 /** 定稿前检查：返回缺什么（空数组表示可以定稿）。 */
 export function finalizeProblems(c: Commission): string[] {
   const out: string[] = [];
-  if (!c.office.trim()) out.push('请填写馆号');
-  if (!c.master.trim()) out.push('请填写师傅署名');
+  if (!c.home && !c.office.trim()) out.push('请填写馆号');
+  if (!c.home && !c.master.trim()) out.push('请填写师傅署名');
   if (!c.items.length) out.push('至少选一项用事');
   for (const it of KE_TYPES[c.type].items) {
     if (!c.items.includes(it.id)) continue;
@@ -255,6 +279,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         // 自定的日子冲到主事人、新人：客户单理由默认留空（第四轮 G-08 u5），师傅要写再写
         clientReasons: ch.reasons ? ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) : j && !(ch.custom && chongWho(c, it.id, j.ganzhi).length) ? clientReasons(j) : [],
         ...(ch.hour?.trim() && ch.hourNote ? { hourNote: ch.hourNote } : {}),
+        ...(ch.custom && ch.buyi ? { buyi: true as const } : {}),
       };
     });
   const v: FinalVersion = {
@@ -272,8 +297,9 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     ...(c.type === 'zaozang' && c.items.includes('anzang') ? { fen: fenOf(c) ?? null } : {}),
     ...(c.type !== 'marriage' && (c.type !== 'zaozang' || c.items.includes('shuzao')) && gzOfBirth(c, 'zhu') ? { zhuGz: gzOfBirth(c, 'zhu') } : {}),
     ...(c.type === 'zaozang' && c.items.includes('anzang') && wangGzOf(c) ? { wangGz: wangGzOf(c) } : {}),
-    ...(c.type === 'ruzhai' && gzOfBirth(c, 'nv') ? { nvGz: gzOfBirth(c, 'nv') } : {}),
+    ...(isZhai(c.type) && gzOfBirth(c, 'nv') ? { nvGz: gzOfBirth(c, 'nv') } : {}),
     print: { ...c.print },
+    ...(c.home ? { home: true as const } : {}),
     items,
   };
   return { ...c, finals: [...c.finals, v] };
@@ -283,7 +309,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
 export const sameFinal = (a: FinalVersion, b: FinalVersion) => JSON.stringify({ ...a, version: 0, at: '' }) === JSON.stringify({ ...b, version: 0, at: '' });
 
 /** 主事人的称呼（单子上、时辰理由里用）。造葬：竖造是宅主，安葬是亡者或主祭的人（第四轮 G-36）。 */
-export const zhuWho = (type: KeTypeId, itemId?: string) => (type === 'kaiye' ? '店主' : type === 'ruzhai' ? '宅主' : itemId === 'anzang' ? '亡者或主祭' : itemId === 'shuzao' ? '宅主' : '主事人');
+export const zhuWho = (type: KeTypeId, itemId?: string) => (type === 'kaiye' ? '店主' : isZhai(type) ? '宅主' : itemId === 'anzang' ? '亡者或主祭' : itemId === 'shuzao' ? '宅主' : '主事人');
 /** 安葬的亡者或主祭的生年：单独填了用单独的；只择安葬的旧委托用主事人生日。 */
 export const wangGzOf = (c: Pick<Commission, 'wangBirth' | 'wangTime' | 'zhuBirth' | 'zhuTime' | 'items'>) =>
   c.wangBirth !== undefined || c.items.includes('shuzao') ? birthGz(c.wangBirth, c.wangTime) : birthGz(c.zhuBirth, c.zhuTime);
@@ -291,7 +317,7 @@ export const wangGzOf = (c: Pick<Commission, 'wangBirth' | 'wangTime' | 'zhuBirt
 export function peopleOf(c: Commission, itemId: string): [string, string][] {
   if (c.type === 'marriage') return ([['新娘', c.couple?.brideGz || (c.couple?.bride ? `?${c.couple.bride}` : '')], ['新郎', c.couple?.groomGz || (c.couple?.groom ? `?${c.couple.groom}` : '')]] as [string, string][]).filter(([, g]) => g);
   const main: [string, string | undefined] = [zhuWho(c.type, itemId), itemId === 'anzang' ? wangGzOf(c) : birthGz(c.zhuBirth, c.zhuTime)];
-  const nv: [string, string | undefined] = ['女主人', c.type === 'ruzhai' ? birthGz(c.nvBirth, c.nvTime) : undefined];
+  const nv: [string, string | undefined] = ['女主人', isZhai(c.type) ? birthGz(c.nvBirth, c.nvTime) : undefined];
   return [main, nv].filter((p): p is [string, string] => !!p[1]);
 }
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
@@ -476,12 +502,14 @@ export function reprintNote(v: FinalVersion, current = RULESET_TAG): string | nu
 /** 用事先后（只提醒，不否决、不改候选）：[先, 后, 可否同日, 提醒]。 */
 const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
   marriage: [
-    ['nacai', 'anchuang', false, '过大礼（纳采）应早于安床'],
+    // 第四轮 G-57：同一天不提醒
+    ['nacai', 'anchuang', true, '过大礼（纳采）应早于安床'],
     ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
     ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
   ],
   ruzhai: [['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）']],
   zaozang: [],
+  zhuangxiu: [], // 按 KE_TYPES.zhuangxiu 的次序，已定日子的相邻两项比（见 orderWarnings）
   kaiye: [
     ['anmen', 'kaiye', false, '安门（装店门）应早于开业'],
     // 第四轮 G-13 k17：签的若是租铺、买铺的约，一般在开张以前
@@ -497,6 +525,14 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
     if (!da || !db || da < db || (same && da === db)) return [];
     return [{ ids: [a, b] as [string, string], text: `${text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
   });
+  // 装修入伙（第四轮裁决 28）：已定日子的按动土→安门→安灶→入宅→安床相邻比，后一项排到前一项之前就提醒（同一天不算反）
+  if (type === 'zhuangxiu') {
+    const seq = KE_TYPES.zhuangxiu.items.filter((i) => dateOf(i.id));
+    seq.slice(1).forEach((b, k) => {
+      const a = seq[k];
+      if (dateOf(b.id)! < dateOf(a.id)!) out.push({ ids: [a.id, b.id], text: `装修入伙一般按动土、安门、安灶、入宅、安床的先后：现在${b.label}（${md(dateOf(b.id)!)}）排在了${a.label}（${md(dateOf(a.id)!)}）之前。` });
+    });
+  }
   // 安床离婚期太远（第三轮 G-14）：只提醒
   const [ac, jq] = [dateOf('anchuang'), dateOf('jiaqu')];
   const gap = ac && jq ? (Date.parse(jq) - Date.parse(ac)) / 86400000 : 0;
@@ -504,7 +540,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
   // 第四轮 G-13：入宅后太久才安床、签约离开张太近，也提醒一句
   const [bj, ac2] = [dateOf('banjia'), dateOf('anchuang')];
   const after = bj && ac2 ? (Date.parse(ac2) - Date.parse(bj)) / 86400000 : 0;
-  if (type === 'ruzhai' && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在入宅（${md(bj!)}）之后 ${after} 天（${md(ac2!)}）：一般入宅当天或之后几天安床，中间这些天睡哪里请和客户说清。` });
+  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在入宅（${md(bj!)}）之后 ${after} 天（${md(ac2!)}）：一般入宅当天或之后几天安床，中间这些天睡哪里请和客户说清。` });
   const [qy, ky] = [dateOf('qiyue'), dateOf('kaiye')];
   const lead = qy && ky ? (Date.parse(ky) - Date.parse(qy)) / 86400000 : -1;
   if (type === 'kaiye' && lead >= 0 && lead < 7) out.push({ ids: ['qiyue', 'kaiye'], text: `签约（${md(qy!)}）到开业（${md(ky!)}）只隔 ${lead} 天：签的若是租铺、买铺的约，中间要留出收铺、装修的时间。` });
