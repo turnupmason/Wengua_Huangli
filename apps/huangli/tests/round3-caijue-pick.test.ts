@@ -1,9 +1,9 @@
 /** 第三轮裁决（D-0020）选日子一侧：D-03、A-12、C-05、F-01、F-05、F-30、F-32、F-33、H-04②、D-05。都不改等级。 */
 import { eventMonth, teaserOf } from '../server/almanac';
-import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from '../src/domain/almanacShared';
+import { tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { rankMonth, bestCaution } from '../src/domain/rank';
 import { hunPlain, isDaliyue, minnanJi, plainLine, plainZonghe } from '../src/domain/plain';
-import { banquetLines, shareReasons } from '../src/domain/share';
+import { shareReasons } from '../src/domain/share';
 import { clientReasons } from '../src/domain/pro';
 import { searchEvents } from '../src/domain/eventSearch';
 import { easter, holidayOf, isGuessYear } from '../src/domain/holidays';
@@ -60,16 +60,6 @@ describe('A-12 最吉卡「要留意」', () => {
   });
   it('真实月份里每个最吉日的留意都是一句白话', () => {
     for (const d of rankMonth(eventMonth('2027-03', 'jiaqu', { bride: '卯', groom: '寅' }).days).best) expect(bestCaution(d)).not.toMatch(/^协纪|，降一等$/);
-  });
-});
-
-describe('C-05 开席时辰', () => {
-  const H = (v: Record<string, ZiliaoHour['verdict']>) => [...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi, verdict: v[zhi] ?? ('平' as const), range: `${zhi}点` }));
-  it('凶的写明，给可用的', () => {
-    const b = banquetLines(H({ 午: '吉', 未: '凶', 酉: '凶', 戌: '凶', 申: '次吉' }));
-    expect(b.lunch).toBe('看午时（午点）吉、未时（未点）凶，未时凶，可用午时');
-    expect(b.dinner).toBe('看酉时（酉点）凶、戌时（戌点）凶，酉时、戌时凶，可以挪到申时（申点，次吉）');
-    expect(banquetLines(H({})).lunch).toBe('看午时（午点）平、未时（未点）平');
   });
 });
 

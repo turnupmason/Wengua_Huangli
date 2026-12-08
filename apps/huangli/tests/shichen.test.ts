@@ -60,7 +60,7 @@ describe('H3 时冲月建、时冲太岁', () => {
       expect(big.verdict === '次吉' ? big.good[0].startsWith('贵人登天门') : ['凶', '大凶'].includes(big.verdict)).toBe(true);
     }
   });
-  it('冲月建：不论什么事一律算凶（贵登天门除外，改次吉）', () => {
+  it('冲月建：不论什么事一律算凶，贵登天门同犯也一样（D-0021 第 3 点：时冲月建优先）', () => {
     let n = 0;
     for (let i = 0; i < 60; i++) {
       const d = addDays('2027-01-10', i);
@@ -68,7 +68,7 @@ describe('H3 时冲月建、时冲太岁', () => {
       for (const e of [undefined, 'caiyi', 'banjia'] as const) {
         const h = at(d, cz, e);
         expect(h.bad.some((x) => x.startsWith('时冲月建'))).toBe(true);
-        expect(h.good.some((x) => x.startsWith('贵人登天门')) ? h.verdict === '次吉' : ['凶', '大凶'].includes(h.verdict)).toBe(true);
+        expect(['凶', '大凶'].includes(h.verdict)).toBe(true);
         n++;
       }
     }

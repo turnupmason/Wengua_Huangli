@@ -35,8 +35,8 @@ export interface Jia {
   shan?: string;
   /** 还没有房子／不看房子（婚嫁、开业不需要朝向；AI 用户 u3）。 */
   noHouse?: boolean;
-  /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。 */
-  places?: { name: string; shan: string }[];
+  /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。shop：是店铺（分店）、公司、厂房，开业、签约按它的大门朝向排时辰（D-0021 第 20 点）。 */
+  places?: { name: string; shan: string; shop?: boolean }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
   kids?: { name: string; birth: string }[];
 }
@@ -266,12 +266,16 @@ export function placeOf(j: Jia, raw: unknown): string {
   return name && j.places?.some((p) => p.name === name) ? name : '';
 }
 
-/** 推荐时辰按房子朝向排、但等级不看朝向的事（与 server/shichen.ts HOUSE_HOUR 同；第四轮 B-06：开业、签约也要能选按哪一处）。 */
+/**
+ * 推荐时辰按店门朝向排、但等级不看朝向的事（与 server/shichen.ts HOUSE_HOUR 同）：开业、签约。
+ * D-0021 第 20 点：只按「我家」里标了店铺的那一处排；没有店铺（或选了不按朝向）就不按朝向排，不拿住家的朝向顶。
+ */
 const HOUR_HOUSE = new Set<string>(['kaiye', 'qiyue']);
-/** 这件事要不要问「按哪一处的大门朝向挑」：有另外的地方，且等级或推荐时辰看房子朝向。 */
-export const placeAsks = (j: Jia, event?: string) => !!j.places?.length && !!event && event !== 'all' && (needsHouse(event) || HOUR_HOUSE.has(event));
-/** 没选过时默认哪一处（第四轮 B-01）：搬家、装修这类看房子的事，名称带「新」的一处（新房、新厂房）优先；其余是家。 */
-export const defaultPlace = (j: Jia, event?: string) => (event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
+export const shopHour = (event?: string) => !!event && HOUR_HOUSE.has(event);
+/** 这件事要不要问「按哪一处的大门朝向挑」：等级看房子朝向的，有另外的地方就问；开业、签约有店铺才问。 */
+export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && needsHouse(event));
+/** 没选过时默认哪一处（第四轮 B-01）：搬家、装修这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业、签约是第一家店铺；其余是家。 */
+export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? j.places?.find((p) => p.shop)?.name : event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
 
 /**
  * 读写「按哪一处挑」（存 huangli.place）：按套、按事各记各的（第四轮 B-48：几套共用；B-06：开业悄悄沿用搬家时选的）。
@@ -297,7 +301,9 @@ export function usePlace(j: Jia, event?: string): [string, (name: string) => voi
     placeListeners.forEach((l) => l(next));
   };
   if (ev && !placeAsks(j, ev)) return ['', set];
-  return [placeOf(j, ev && !(k in map) ? defaultPlace(j, ev) : map[k]), set];
+  const name = placeOf(j, ev && !(k in map) ? defaultPlace(j, ev) : map[k]);
+  // 开业、签约只认店铺：记着的是住家以外的别处（如新房）就回到默认那家店铺
+  return [shopHour(ev) && name && !j.places?.some((p) => p.name === name && p.shop) ? defaultPlace(j, ev) : name, set];
 }
 
 /** 为谁办默认哪个孩子（第四轮 B-15）：满月还没过的（最早到的那个），否则最小的；返回下标，没有孩子给 -1。 */

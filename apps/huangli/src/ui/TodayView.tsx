@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
-import { isDayHour, isNightHour } from '../domain/hourSay';
+import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { shareTodayImage, todayImageContent } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
@@ -199,11 +199,13 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   }, [isToday]);
   const by = (id: string) => z?.sections.find((s) => s.id === id);
   // 上面的时辰盘已标钟点，这里只列时辰名
-  const hrs = (vs: string[]) => z?.hours.filter((h) => vs.includes(h.verdict)).map((h) => h.zhi) ?? [];
-  const best = hrs(['大吉']);
+  // 交节前的时辰不进「最好」「也可以」，另列一行（D-0021 第 6 点，C-12）
+  const hrs = (vs: string[], noPre = false) => z?.hours.filter((h) => vs.includes(h.verdict) && !(noPre && jieTag(h))).map((h) => h.zhi) ?? [];
+  const preJie = z?.hours.filter((h) => jieTag(h) && !['凶', '大凶'].includes(h.verdict)).map((h) => h.zhi) ?? [];
+  const best = hrs(['大吉'], true);
   const bestDay = best.filter(isDayHour);
   const bestNight = best.filter((x) => !isDayHour(x));
-  const ok = hrs(['吉', '次吉']);
+  const ok = hrs(['吉', '次吉'], true);
   const bad = hrs(['凶', '大凶']);
   const jielu = by('jielu');
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
@@ -222,6 +224,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
             {bestNight.length > 0 && <div className="is-ji is-night"><dt>{bestNight.every(isNightHour) ? '夜里还有' : '清早、夜里还有'}</dt><dd>{bestNight.join('、')}时</dd></div>}
             {ok.length > 0 && <div><dt>也可以</dt><dd>{ok.join('、')}时</dd></div>}
             {bad.length > 0 && <div className="is-xiong"><dt>避开</dt><dd>{bad.join('、')}时</dd></div>}
+            {preJie.length > 0 && <div><dt>交节前，按上月</dt><dd>{preJie.join('、')}时</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {jielu && <div><dt>出远门</dt><dd>{noTravel ? `${isToday ? '今天' : '这天'}不宜出远门；非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}</dd></div>}
           </dl>

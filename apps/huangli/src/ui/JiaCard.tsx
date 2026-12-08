@@ -9,7 +9,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_SETS, TZ_OPTIONS, addSet, dropSet, isLichunDay, jiaNames, leadBirth, pickSet, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
+import { MAX_SETS, TZ_OPTIONS, addSet, dropSet, isLichunDay, jiaNames, leadBirth, pickSet, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
 /** 大门朝向的度数 → 坐山（背后那一山）。 */
 export const shanFromFacing = (deg: number) => SHAN_RING[Math.round((((deg + 180) % 360) + 360) % 360 / 15) % 24];
@@ -248,7 +248,8 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
     : { ...draft, single: true, engaged: undefined, lead: undefined, nanName: draft.nanName?.trim() || undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
   const [me, she] = jiaNames(eff);
   const lead = wifeLead(eff) ? she : me;
-  const sum = jiaSummary(jia, place);
+  // 开业、签约没选店铺：时辰不按朝向排，摘要不写「按家挑」（D-0021 第 20 点）
+  const sum = jiaSummary(shopHour(event) && !place ? { ...jia, shan: undefined } : jia, place);
   const today = new Date().toISOString().slice(0, 10);
   const places = draft.places ?? [];
   const kids = draft.kids ?? [];
@@ -269,7 +270,7 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
     names.some((n, i) => n && (n === '家' || names.indexOf(n) !== i)) && '另外的地方不能同名，也不能叫「家」',
   ].filter(Boolean);
   const dirty = JSON.stringify(eff) !== JSON.stringify(jia);
-  const setPlace = (i: number, p: Partial<{ name: string; shan: string }>) => setDraft({ ...draft, places: places.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  const setPlace = (i: number, p: Partial<{ name: string; shan: string; shop: boolean }>) => setDraft({ ...draft, places: places.map((x, j) => (j === i ? { ...x, ...p } : x)) });
   const setKid = (i: number, k: Partial<{ name: string; birth: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
   const commit = () => {
     save({
@@ -295,11 +296,13 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
       {draft.noHouse && <p className="alm-jia-small">不看房子：只按生肖挑。结婚、开业、出行等照常挑；装修动土、搬家就不按房子朝向挑了。</p>}
       <div className="alm-jia-places">
         {/* 第四轮 B-11：店铺、公司、厂房放这里，不用另开一套 */}
-        <span className="alm-jia-label">另外的地方（选填）：店铺、公司、厂房、新房等，各有自己的大门朝向，加在这里就行，不用另开一套；搬家、装修、开业、签约时可以选按哪一处挑</span>
+        <span className="alm-jia-label">另外的地方（选填）：店铺、公司、厂房、新房等，各有自己的大门朝向，加在这里就行，不用另开一套；搬家、装修时可以选按哪一处挑；勾了「是店铺」的，开业、签约按它的大门朝向排时辰</span>
         {places.map((p, i) => (
           <div key={i} className="alm-jia-place">
             <input aria-label="地方名称" placeholder="如：新房、新店、厂房" value={p.name} maxLength={8} onChange={(e) => setPlace(i, { name: e.target.value })} />
             <Direction value={p.shan} onChange={(s) => setPlace(i, { shan: s })} />
+            {/* D-0021 第 20 点：开业、签约按店铺（分店）的大门朝向排时辰 */}
+            <label className="alm-jia-small"><input type="checkbox" checked={!!p.shop} onChange={(e) => setPlace(i, { shop: e.target.checked || undefined })} />是店铺（分店）、公司：开业、签约按它的大门朝向排时辰</label>
             <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, places: places.filter((_, j) => j !== i) })}>删去这一处</button>
           </div>
         ))}
@@ -370,7 +373,7 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
         {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填；第四轮 B-14：免费版也一样 */}
         {need === 'birth' || need === 'kid' || (fold && need !== true) ? (
           <details className="alm-jia-fine">
-            <summary>房子大门朝向、店铺（这件事用不上，可以以后再填）</summary>
+            <summary>{event === 'kaiye' || event === 'qiyue' ? '房子大门朝向、店铺（选填：填了店铺的大门朝向，推荐时辰按店门排）' : '房子大门朝向、店铺（这件事用不上，可以以后再填）'}</summary>
             {house}
           </details>
         ) : (

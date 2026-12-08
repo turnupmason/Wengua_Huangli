@@ -21,13 +21,13 @@ export interface ShareImageContent {
   flatDown?: boolean;
 }
 
-export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; hours?: ZiliaoHour[]; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string }): ShareImageContent {
+export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
   const why = shareReasons(j, opts.owners, opts.single);
   const heed = shareCaution(j, opts.owners, opts.single);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）
-  const lines = [coupleLine, opts.placeLine, why[0], ...why.slice(1, 3), heed && `要留意：${heed}`, isGood(j) ? hoursLine(opts.hours, bannedHours(j.cautions)) : undefined, chongLine(j.ganzhi)].filter((x): x is string => !!x);
+  const lines = [coupleLine, opts.placeLine, why[0], ...why.slice(1, 3), heed && `要留意：${heed}`, isGood(j) ? hoursLine(opts.hours, bannedHours(j.cautions), opts.win) : undefined, chongLine(j.ganzhi)].filter((x): x is string => !!x);
   return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length };
 }
 
