@@ -3,7 +3,7 @@
  * 路由用 # 片段（同一份构建可放在任意静态主机与将来的原生壳里），链接可直接分享：
  *   #/today?d=2026-12-05
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
- *   #/pro
+ *   #/pro、#/pro?c=委托号、#/pro?c=委托号&print=client|master&v=版次（每层一条历史，浏览器返回回上一层）
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
@@ -19,7 +19,7 @@ import { TodayView } from './TodayView';
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazy(() => import('./dianji/DianjiView'));
 
-type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro' } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
+type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -35,7 +35,7 @@ const isMonth = (s: string | null) => !!s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s) &
 export function parseRoute(hash: string, today = ymd(new Date())): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
-  if (path === '/pro') return { page: 'pro' };
+  if (path === '/pro') return { page: 'pro', query };
   if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
   if (path === '/dianji' || path.startsWith('/dianji/')) return { page: 'dianji', hash };
   if (path === '/pick') {
@@ -149,7 +149,7 @@ export function App() {
       <main className="app-main">
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
-        {route.page === 'pro' && <ProView entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
+        {route.page === 'pro' && <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<p className="alm-state">正在打开推算…</p>}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />

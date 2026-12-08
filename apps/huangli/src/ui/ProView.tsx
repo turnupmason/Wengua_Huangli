@@ -2,7 +2,7 @@
  * 出日课（职业择日师）：承接委托 → 各用事分别筛日 → 比较两个候选 → 定日定时 → 定稿 → 打印 A4 日课表。
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ZODIAC, ymd, compareZonghe, isGood, tierOf, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
 import { KE_TYPES, SHAN_24, SHAN_JIAN, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
@@ -52,10 +52,37 @@ function useShan(shan: string, jian: string, months: string[], enabled: boolean)
   return state.key === key ? state : { key, data: null, error: false };
 }
 
-export function ProView({ entitlement, onRetryEntitlement }: { entitlement: EntitlementState; onRetryEntitlement: () => void }) {
+type PrintKind = 'client' | 'master';
+/** 出日课的地址：#/pro（委托列表）→ #/pro?c=委托号 → #/pro?c=委托号&print=client&v=版次。 */
+export function proHash(c?: string, print?: { kind: PrintKind; v: number }): string {
+  if (!c) return '#/pro';
+  const q = new URLSearchParams({ c });
+  if (print) q.set('print', print.kind), q.set('v', String(print.v));
+  return `#/pro?${q}`;
+}
+export function parseProQuery(query: string): { c: string | null; print: { kind: PrintKind; v: number } | null } {
+  const q = new URLSearchParams(query);
+  const kind = q.get('print');
+  const v = Number(q.get('v'));
+  return { c: q.get('c'), print: (kind === 'client' || kind === 'master') && v > 0 ? { kind, v } : null };
+}
+/** 往下一层：新增一条历史，并在这条记录上记下上一层，浏览器「返回」即回上一层。 */
+function down(hash: string) {
+  const up = location.hash || '#/pro';
+  location.hash = hash;
+  history.replaceState({ proUp: up }, '', hash);
+  window.scrollTo(0, 0);
+}
+/** 页面里的「返回」：是从上一层进来的就退一步（与浏览器返回一致），否则（直接打开的链接）换成上一层。 */
+function up(hash: string) {
+  if ((history.state as { proUp?: string } | null)?.proUp === hash) history.back();
+  else location.replace(hash);
+}
+
+export function ProView({ query, entitlement, onRetryEntitlement }: { query: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   const [list, setList] = useState<Commission[]>(() => loadCommissions());
-  const [openId, setOpenId] = useState<string | null>(null);
-  const open = list.find((c) => c.id === openId) ?? null;
+  const route = parseProQuery(query);
+  const open = list.find((c) => c.id === route.c) ?? null;
   const update = (c: Commission) => {
     saveCommission(c);
     setList(loadCommissions());
@@ -64,9 +91,24 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
     const now = new Date();
     const c = newCommission(type, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, now);
     update(c);
-    setOpenId(c.id);
+    down(proHash(c.id));
   };
-  if (open) return <CommissionView key={open.id} c={open} onChange={update} onBack={() => setOpenId(null)} entitlement={entitlement} onRetryEntitlement={onRetryEntitlement} />;
+  if (open)
+    return (
+      <CommissionView
+        key={open.id}
+        c={open}
+        onChange={update}
+        onBack={() => {
+          setList(loadCommissions());
+          up(proHash());
+        }}
+        printing={route.print}
+        onPrint={(p) => (p ? down(proHash(open.id, p)) : up(proHash(open.id)))}
+        entitlement={entitlement}
+        onRetryEntitlement={onRetryEntitlement}
+      />
+    );
   return (
     <div className="pro-page">
       <header className="alm-pagehead">
@@ -80,6 +122,7 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
         <button type="button" onClick={() => start('marriage')}>新建婚嫁日课<small>纳采 · 安床 · 嫁娶</small></button>
         <button type="button" onClick={() => start('ruzhai')}>新建入宅日课<small>入宅 · 安床</small></button>
         <button type="button" onClick={() => start('zaozang')}>新建造葬日课<small>竖造 · 安葬 · 坐山资料</small></button>
+        <button type="button" onClick={() => start('kaiye')}>新建开业日课<small>开业 · 签约 · 安门</small></button>
       </div>
       {list.length > 0 && (
         <section className="pro-list">
@@ -87,7 +130,7 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
           <ul>
             {list.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => setOpenId(c.id)}>
+                <button type="button" onClick={() => down(proHash(c.id))}>
                   <b>{KE_TYPES[c.type].label} · {c.id}</b>
                   <small>{c.client ? `${c.client} · ` : ''}{c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'}</small>
                 </button>
@@ -101,12 +144,12 @@ export function ProView({ entitlement, onRetryEntitlement }: { entitlement: Enti
   );
 }
 
-function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }: { c: Commission; onChange: (c: Commission) => void; onBack: () => void; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
+function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, entitlement, onRetryEntitlement }: { c: Commission; onChange: (c: Commission) => void; onBack: () => void; printing: { kind: PrintKind; v: number } | null; onPrint: (p: { kind: PrintKind; v: number } | null) => void; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   const type = KE_TYPES[c.type];
   const months = useMemo(() => Array.from({ length: c.months }, (_, i) => shiftMonth(c.from, i)), [c.from, c.months]);
   const needs = neededInputs(c);
   const member = entitlement === 'member';
-  const [printing, setPrinting] = useState<{ v: FinalVersion; kind: 'client' | 'master' } | null>(null);
+  const printV = printRoute && c.finals.find((v) => v.version === printRoute.v);
   const set = (patch: Partial<Commission>) => onChange({ ...c, ...patch });
   const setChoice = (id: string, patch: Partial<Commission['choices'][string]>) => set({ choices: { ...c.choices, [id]: { ...c.choices[id], ...patch } } });
   // 每项用事的范围判语（hooks 次序固定：按类型的全部项目各调一次）。
@@ -123,7 +166,7 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
       /* 有问题时按钮本就是灰的 */
     }
   };
-  if (printing) return <PrintSheet c={c} v={printing.v} kind={printing.kind} onClose={() => setPrinting(null)} />;
+  if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} />;
   return (
     <div className="pro-page">
       <header className="alm-pagehead">
@@ -247,8 +290,8 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
                 <b>第 {v.version} 版</b> · {new Date(v.at).toLocaleString('zh-CN')}
                 {reprintNote(v) && <small className="pro-warn">{reprintNote(v)}</small>}
                 <span>
-                  <button type="button" onClick={() => setPrinting({ v, kind: 'client' })}>客户日课表</button>
-                  <button type="button" onClick={() => setPrinting({ v, kind: 'master' })}>师傅核对单</button>
+                  <button type="button" onClick={() => onPrint({ kind: 'client', v: v.version })}>客户日课表</button>
+                  <button type="button" onClick={() => onPrint({ kind: 'master', v: v.version })}>师傅核对单</button>
                 </span>
               </li>
             ))}
@@ -372,10 +415,20 @@ function Compare({ a, b, others }: { a: Judged; b: Judged; others: { it: KeItemD
 }
 
 /** A4 日课表：客户版（白话）与师傅核对单（详细依据）。预览即打印内容。 */
-function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; kind: 'client' | 'master'; onClose: () => void }) {
+function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; kind: PrintKind; onClose: () => void }) {
   const note = reprintNote(v);
+  // 屏幕预览按可用宽度等比缩小整张 A4（--ps-zoom 只在屏幕样式里用，打印不受影响）。
+  const wrap = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = wrap.current!;
+    const fit = () => el.style.setProperty('--ps-zoom', String(Math.min(1, el.clientWidth / 794)));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="print-wrap">
+    <div className="print-wrap pro-print" ref={wrap}>
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
         <button type="button" onClick={() => window.print()}>打印 / 存为 PDF</button>

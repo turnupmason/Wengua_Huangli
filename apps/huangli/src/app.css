@@ -276,6 +276,11 @@ ul.zl-explain li + li { margin-top: 4px; }
 .ps-table tfoot { display: table-footer-group; }
 .ps-table tr.ps-running td { border: 0; padding: 1mm 0; text-align: center; font: 8.5pt 'Noto Sans SC', sans-serif; color: #666; background: none; }
 @media (max-width: 800px) { .print-sheet { padding: 8mm 5mm; min-height: 0; font-size: 10pt; } .ps-table th, .ps-table td { padding: 2mm 1.5mm; } }
+/* 屏幕预览：整张 A4 按可用宽度等比缩小（--ps-zoom 由 ProView 的 PrintSheet 算出）；只在屏幕上，打印不受影响。 */
+@media screen {
+  .pro-print .print-sheet { width: 210mm; max-width: none; min-height: 297mm; padding: 18mm 16mm; font-size: 11pt; zoom: var(--ps-zoom, 1); }
+  .pro-print .ps-table th, .pro-print .ps-table td { padding: 3mm 2.5mm; }
+}
 @page { size: A4; margin: 12mm; }
 @media print {
   html, body, .app { background: #fff !important; }
@@ -306,10 +311,9 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-hmore summary::-webkit-details-marker, .alm-orig summary::-webkit-details-marker, .alm-more summary::-webkit-details-marker { display: none; }
 .zl-hmore summary, .alm-orig summary, .alm-more summary { list-style: none; }
 
-/* 字号（App 顶栏「字」按钮）：放大内容区；桌面默认略大（AI 用户 u4、u5：桌面字小） */
+/* 字号（App 顶栏「字」按钮）：放大内容区（AI 用户 u4、u5：字小）；典籍正文桌面另有加大 */
 html[data-fs='1'] .app-main { zoom: 1.12; }
 html[data-fs='2'] .app-main { zoom: 1.25; }
-@media (min-width: 1024px) {
-  html:not([data-fs='1']):not([data-fs='2']) .app-main { zoom: 1.08; }
-}
+/* 打印时一律原尺寸（日课表 A4） */
+@media print { html .app-main { zoom: 1 !important; } }
 .app-fs { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 15px var(--sn); cursor: pointer; }

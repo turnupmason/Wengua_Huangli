@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_MONTH, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
+import { shareDayImage, shareImageContent } from '../domain/shareImage';
 import { isInternal, plainCaution, plainVotes, plainXz, plainYxj, plainZonghe } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
@@ -415,12 +416,18 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       }
     }
   };
+  const imgBtn = j && ev && (
+    <button type="button" className="alm-share" onClick={() => shareDayImage(shareImageContent({ date, eventLabel: eventLabel(ev), judged: j, coupleLine, url: `${location.host}${location.pathname}`.replace(/\/(index\.html)?$/, '') }))}>
+      生成图片
+    </button>
+  );
   if (!member || error instanceof AlmanacLocked)
     return (
       <section className="alm-basis">
         <h3 className="alm-basis-title">这一天的依据</h3>
         <AlmanacLock title="为什么宜、为什么忌" text="建除、二十八宿、九星值日、彭祖百忌、吉神与百事忌日，这一天每一条宜忌所依的原文，逐条列出。" />
         <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : shareFail ? '没能复制：请截图发给家人' : '把这一天告诉家人'}</button>
+        {imgBtn}
       </section>
     );
   const general = data?.rows.find((r) => r.k === '建除');
@@ -499,6 +506,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
         )}
       </details>
       <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : shareFail ? '没能复制：请截图发给家人' : '把这一天告诉家人'}</button>
+      {imgBtn}
     </section>
   );
 }

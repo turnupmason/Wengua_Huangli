@@ -1,7 +1,7 @@
 /**
  * 职业择日：委托、比较、定稿与重印（2026-12-06 首版，婚嫁先行，入宅复核通用流程）。
  *
- * - 一份委托选一种日课（婚嫁／入宅），可选其中一项或多项用事，各自在日期范围内得到候选，各自定日（允许异日）。
+ * - 一份委托选一种日课（婚嫁／入宅／造葬／开业），可选其中一项或多项用事，各自在日期范围内得到候选，各自定日（允许异日）。
  * - 只有现行规则集里有条文的用事才给候选；没有可核条文的标「待考证」，师傅可以自定日期，
  *   但必须写明署名意见，日课表上注明「师傅自定」。（纳采 2026-12-06 起接「订婚定亲」，用《玉匣记》纳婿定亲吉日，不再待考证。）
  * - 时辰：现行规则集没有经核实的择时规则，时辰一律为师傅自填（可留空），定稿与打印都注明来源。
@@ -11,7 +11,7 @@
  */
 import { RULESET_TAG, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId } from './almanacShared';
 
-export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang';
+export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
 
 /** 坐山（二十四山）与四维山兼向（ZHENGLI R35，1.10.0）。 */
 export interface Shan {
@@ -66,6 +66,16 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     items: [
       { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》（不论坐山）。选了坐山后，另照录《永吉通书》卷八该山本月竖造吉日与当年吉凶、《剋择讲义》该山诸杀，供师傅对照，不改吉凶。' },
       { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》（不论坐山）。选了坐山后，另照录《永吉通书》卷八该山本月安葬吉日与当年吉凶、《剋择讲义》该山诸杀，供师傅对照，不改吉凶。' },
+    ],
+  },
+  // 开业日课（2026-12-07）：只组合现有入口，不改判定。
+  kaiye: {
+    id: 'kaiye',
+    label: '开业日课',
+    items: [
+      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '依《开张店肆吉日》干支表、成满开日宜、闭破日忌、九星开店所忌。不用东主生肖。' },
+      { id: 'qiyue', label: '签约交易', ancient: '立契交易', ruleEvent: 'qiyue', needs: [], note: '依《立契交易吉日》干支表、天德月德与执成日宜、破日与长短星忌。' },
+      { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌；四季不作某方门只作提醒，请师傅按店门朝向自定。' },
     ],
   },
 };
