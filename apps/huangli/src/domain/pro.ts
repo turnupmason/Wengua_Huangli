@@ -51,8 +51,8 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'marriage',
     label: '婚嫁日课',
     items: [
-      { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表（与「订婚定亲」同一条文）、定成日宜、建破日忌。不用新人生肖。' },
-      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。不用新人生肖。' },
+      { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表（与「订婚定亲」同一条文）、定成日宜、建破日忌。冲新郎或新娘生肖的日子不列。' },
+      { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
       { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看（《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；需要女方、男方生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。' },
     ],
   },
@@ -439,7 +439,16 @@ export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'>>(hours: 
   return [...hours].sort((a, b) => best(a) - best(b) || night(a) - night(b) || (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || edge(a) - edge(b));
 }
 /** 时辰钟点的白话：深夜（子丑寅）注「夜间」，子时注跨日。 */
-export function hourSpan(zhi: string, range: string): { span: string; night: boolean } {
+/** 1.23.0（F-34，D-0020）：婚嫁日课里纳采、安床也避新人——当天地支冲新郎或新娘生肖的日子不列（同嫁娶）。 */
+export const chongNewlywed = (itemId: string, ganzhi: string, couple?: { bride: string; groom: string } | null) =>
+  (itemId === 'nacai' || itemId === 'anchuang') && !!couple && [couple.bride, couple.groom].some((z) => ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]));
+/** date：给了日子时，子时写清公历起讫——这一天的子时从前一天 23 点起（1.23.0 O-01，第三轮 m2：单子印「3/6 子时」客户会在 3/6 夜里办）。 */
+export function hourSpan(zhi: string, range: string, date?: string): { span: string; night: boolean } {
+  if (zhi === '子' && date) {
+    const d = new Date(`${date}T12:00:00Z`);
+    const p = new Date(d.getTime() - 86_400_000);
+    return { span: `${p.getUTCMonth() + 1}月${p.getUTCDate()}日23点到${d.getUTCMonth() + 1}月${d.getUTCDate()}日1点`, night: true };
+  }
   if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
   return { span: range.replace(/^0/, '').replace(/–0/, '–'), night: '丑寅'.includes(zhi) };
 }

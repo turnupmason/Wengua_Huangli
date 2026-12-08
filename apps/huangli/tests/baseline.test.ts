@@ -20,6 +20,8 @@
  * 19. 1.21.0（D-0019，R-YXJ-1K0-001）：杨公忌日综合降一等；撕页、月历黄黑道改青龙起例；婚嫁加太岁冲、六害、《剋择讲义》婚凶年并各项各降一等；
  *     时辰时破封顶凶、五不遇降一等。《玉匣记》专项逐日不变；综合等级与十二时辰的每个变化都须由这几条解释。
  * 20. 1.22.0（R-YXJ-1L0-001）：只新增「剃胎头」「满月酒」两个入口（新名字、沿用理发剃头、宴客开席的判定）；其余逐日与 1.21.0 完全相同。
+ * 21. 1.23.0（D-0020，R-YXJ-1M0-001）：第三轮裁决 13 条；对照表（不带「我家」、新人勾选、坐山）只有剃胎头农历初五、三十变为最多凶，
+ *     其余逐日与 1.22.0 相同（交节前时辰按旧月见 tests/rule-1230.test.ts）。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -27,7 +29,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.22.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.23.0.json';
+import v1220 from './fixtures/baseline-yuxiaji-compat-1.22.0.json';
 import v1210 from './fixtures/baseline-yuxiaji-compat-1.21.0.json';
 import v1200 from './fixtures/baseline-yuxiaji-compat-1.20.0.json';
 import v1190 from './fixtures/baseline-yuxiaji-compat-1.19.0.json';
@@ -469,7 +472,8 @@ describe('1.21.0：杨公忌、青龙黄黑道、婚嫁加项、时破五不遇�
     expect(v1210.events).toEqual(v1200.events);
     expect(v1210.jiaqu).toEqual(v1200.jiaqu);
   });
-  it('不带生肖的综合等级：只在杨公忌日变，且恰好降一等（到凶为止）', () => {
+  // 逐日逐事算 15 万次历法，机器忙时会超过默认 30 秒（断言不变）
+  it('不带生肖的综合等级：只在杨公忌日变，且恰好降一等（到凶为止）', { timeout: 120_000 }, () => {
     let n = 0;
     for (const [id, byMonth] of Object.entries(v1210.zonghe as Record<string, Record<string, string>>))
       for (const mo of months)
@@ -530,20 +534,53 @@ describe('1.22.0：只新增剃胎头、满月酒（R-YXJ-1L0-001），其余逐
   const NEW = { titai: 'titou', manyue: 'yanke' } as const;
   const without = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => !(k in NEW)));
   it('原有入口、婚嫁、撕页、月历、十二时辰与 1.21.0 相同', () => {
-    expect(without(base.events)).toEqual(v1210.events);
-    expect(without(base.zonghe)).toEqual(v1210.zonghe);
-    expect(base.jiaqu).toEqual(v1210.jiaqu);
-    expect(base.zongheJiaqu).toEqual(v1210.zongheJiaqu);
-    expect(base.leaves).toEqual(v1210.leaves);
-    expect(base.cells).toEqual(v1210.cells);
-    expect(base.hours2026_12).toEqual(v1210.hours2026_12);
-    expect(base.banjia2026_12).toEqual(v1210.banjia2026_12);
+    expect(without(v1220.events)).toEqual(v1210.events);
+    expect(without(v1220.zonghe)).toEqual(v1210.zonghe);
+    expect(v1220.jiaqu).toEqual(v1210.jiaqu);
+    expect(v1220.zongheJiaqu).toEqual(v1210.zongheJiaqu);
+    expect(v1220.leaves).toEqual(v1210.leaves);
+    expect(v1220.cells).toEqual(v1210.cells);
+    expect(v1220.hours2026_12).toEqual(v1210.hours2026_12);
+    expect(v1220.banjia2026_12).toEqual(v1210.banjia2026_12);
   });
   it('新增两个入口，逐日等级与所沿用的入口相同', () => {
-    expect(Object.keys(base.events).length - Object.keys(v1210.events).length).toBe(2);
+    expect(Object.keys(v1220.events).length - Object.keys(v1210.events).length).toBe(2);
     for (const [id, from] of Object.entries(NEW)) {
-      expect((base.events as Record<string, unknown>)[id]).toEqual((v1210.events as Record<string, unknown>)[from]);
-      expect((base.zonghe as Record<string, unknown>)[id]).toEqual((v1210.zonghe as Record<string, unknown>)[from]);
+      expect((v1220.events as Record<string, unknown>)[id]).toEqual((v1210.events as Record<string, unknown>)[from]);
+      expect((v1220.zonghe as Record<string, unknown>)[id]).toEqual((v1210.zonghe as Record<string, unknown>)[from]);
     }
+  });
+});
+
+describe('1.23.0：第三轮裁决改规则（D-0020，R-YXJ-1M0-001）；不带「我家」、新人勾选时只有剃胎头初五、三十变', () => {
+  const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
+  it('《玉匣记》专项、婚嫁、撕页、月历、搬家候选、2026-12 十二时辰与 1.22.0 相同', () => {
+    expect(base.events).toEqual(v1220.events);
+    expect(base.jiaqu).toEqual(v1220.jiaqu);
+    expect(base.zongheJiaqu).toEqual(v1220.zongheJiaqu);
+    expect(base.leaves).toEqual(v1220.leaves);
+    expect(base.cells).toEqual(v1220.cells);
+    expect(base.banjia2026_12).toEqual(v1220.banjia2026_12);
+    // 交节前按旧月（O-01）：2026-12-07 10:52 交大雪，这一快照里没有时辰因此改等级（巳时本已因五不遇定次吉）
+    expect(base.hours2026_12).toEqual(v1220.hours2026_12);
+  });
+  it('综合等级：只有剃胎头在农历初五、三十变，且变后最多算凶（B-29）；其余入口逐日不变', () => {
+    let n = 0;
+    for (const [id, byMonth] of Object.entries(base.zonghe as Record<string, Record<string, string>>))
+      for (const mo of months) {
+        const was = (v1220.zonghe as Record<string, Record<string, string>>)[id][mo];
+        const now = byMonth[mo];
+        if (id !== 'titai') {
+          expect(now, `${id} ${mo}`).toBe(was);
+          continue;
+        }
+        dates(mo, now.length).forEach((d, i) => {
+          const ld = dayFacts(d).lunarDay;
+          if (ld === 5 || ld === 30) expect(['X', 'Z'], `${id} ${d}`).toContain(now[i]);
+          else expect(now[i], `${id} ${d}`).toBe(was[i]);
+          if (now[i] !== was[i]) n++;
+        });
+      }
+    expect(n).toBeGreaterThan(0);
   });
 });

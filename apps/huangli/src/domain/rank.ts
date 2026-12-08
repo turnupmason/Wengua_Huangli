@@ -49,7 +49,7 @@ export function worstWhy(d: AlmanacJudgedData): string {
 }
 
 /** 排在后面的几天各输在哪一条。 */
-function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: boolean): { date: string; why: string }[] {
+function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: boolean, first?: Prefer): { date: string; why: string }[] {
   if (!best.length) return [];
   const b = best[0];
   return sorted
@@ -58,20 +58,29 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       if (tierOf(d) !== tierOf(b)) return { date: d.date, why: `只算「${tierOf(d)}」：${tierWhy(d).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, '')}` };
+      if (first && first.of(d) !== first.of(b)) return { date: d.date, why: `同为${tierOf(d)}，但${first.loss}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
       const i = ka.findIndex((x, j) => x !== kb[j]);
       return { date: d.date, why: i >= 0 ? `同为${tierOf(d)}，但${(i === 0 && !shan ? '与出生年配合较差' : KEY_LOSS[i]) ?? '排序靠后'}` : '排序靠后' };
     });
 }
 
+/** 同一等级里先比的一项（越大越前；如出日课安葬《永吉》本山本月列入的排前，1.23.0 G-28）与输在这一项时的说法。 */
+export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string };
+/** 先比等级，同级先比 first，再逐项比较排序键。 */
+export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>
+  TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || (first ? first.of(b) - first.of(a) : 0) || compareZonghe(a, b);
+
 /** shan：这件事看不看门的朝向；不看时（入学、剃胎头……）排序理由不提朝向（第三轮 B-08）。 */
-export function rankMonth(days: AlmanacJudgedData[], shan = true): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[] } {
-  const good = days.filter(isGood).sort(compareZonghe);
-  const bad = days.filter((d) => !isGood(d)).sort(compareZonghe);
-  const best = good.length ? good.filter((d) => same(d, good[0])) : [];
+export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[] } {
+  const cmp = compareWith(first);
+  const eq = (a: AlmanacJudgedData, b: AlmanacJudgedData) => same(a, b) && (!first || first.of(a) === first.of(b));
+  const good = days.filter(isGood).sort(cmp);
+  const bad = days.filter((d) => !isGood(d)).sort(cmp);
+  const best = good.length ? good.filter((d) => eq(d, good[0])) : [];
   const last = bad[bad.length - 1];
-  const worst = last ? bad.filter((d) => same(d, last)) : [];
-  return { best, worst, behind: behindOf(good, best, shan) };
+  const worst = last ? bad.filter((d) => eq(d, last)) : [];
+  return { best, worst, behind: behindOf(good, best, shan, first) };
 }
 
 export const RANK_RULE = [

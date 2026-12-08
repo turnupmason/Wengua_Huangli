@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
+import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { banquetLines, hoursLine, isDayHour, shareText } from '../domain/share';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
@@ -21,7 +21,7 @@ import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { fxRegion } from '../domain/products';
 import { JiaCard, jiaReady } from './JiaCard';
-import { manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
+import { manyueDay, useJia, usePlace, yearGz, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -46,6 +46,9 @@ interface Cell extends AlmanacCellData {
 const animalOf = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
 /** 「宜满月酒」少了「办」字（第三轮 F-20）。 */
 const doLabel = (ev: EventId | 'all') => (ev === 'manyue' ? '办满月酒' : eventLabel(ev));
+/** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
+const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'titai', 'duanru', 'chuaner', 'zuolan']);
+const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi']);
 /** 时辰的钟点（子时 23–1 点）。 */
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
 const hourRange = (zhi: string) => { const a = (ZHI12.indexOf(zhi) * 2 + 23) % 24; return `${String(a).padStart(2, '0')}–${String((a + 2) % 24).padStart(2, '0')}点`; };
@@ -95,14 +98,17 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 地址里的月份超出可查范围：说一声，不悄悄回到本月（第三轮 M-06）
   const [badMonth] = useState(() => { const m = hashParam('m'); return m && m !== initial.month ? m : null; });
   // 新人生肖记在本机：刷新、从底栏重进婚嫁都不丢（AI 用户 u3）
-  const saved = initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string }>('huangli.couple');
+  const saved = initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
   const [bride, setBride] = useState(initial.bride || saved?.bride || '');
   const [groom, setGroom] = useState(initial.groom || saved?.groom || '');
-  useEffect(() => writeLocal('huangli.couple', bride && groom ? { bride, groom } : null), [bride, groom]);
+  // 1.23.0（F-06）：没有公婆在、女方没有父母在（勾了不因「妨翁姑」「妨父母」降等）
+  const [noWengGu, setNoWengGu] = useState(!!saved?.noWengGu);
+  const [noFumu, setNoFumu] = useState(!!saved?.noFumu);
+  useEffect(() => writeLocal('huangli.couple', bride && groom ? { bride, groom, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : null), [bride, groom, noWengGu, noFumu]);
   // 手机上选定一件事后，选事区收成一行，把屏幕留给日历；点「换一件事」再展开（桌面不受影响，见 almanac.css .alm-pick.is-folded）。
   const [pickerOpen, setPickerOpen] = useState(initial.event === 'all');
   const member = entitlement === 'member';
-  const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
+  const couple: Couple | undefined = bride && groom ? { bride, groom, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : undefined;
   const [jia] = useJia();
   // 另外的地方（店铺等）：选按哪一处的大门朝向挑（AI 用户 u5）；选过的记在本机（u5：刷新后回到「家」）
   // 按名称记选中的那一处，删改「我家」不会悄悄换成别的店（第三轮 N3、B-20）；同页坐向工具、我家摘要同步
@@ -115,8 +121,17 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const placeHit = jia.places?.find((p) => p.name === placeSel);
   const placeShan = placeHit?.shan;
   const placeName = placeHit?.name;
-  const zhu = placeShan ? { ...zhuOf(jia), shan: placeShan } : zhuOf(jia);
-  const owners = xzOwners(zhu, jia.single);
+  // 为谁办（1.23.0 B-05）：选了孩子，就只按孩子的出生年看冲合、排时辰（只发生年干支，不发生日）
+  const kids = (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth));
+  const [whoSel, setWho] = useState<number | null>(null); // null：按事默认；-1：自己
+  const whoAsk = kids.length > 0 && (KID_EVENTS.has(event) || FOR_WHO.has(event));
+  const whoIdx = !whoAsk ? -1 : whoSel === null || whoSel >= kids.length || (whoSel < 0 && KID_EVENTS.has(event)) ? (KID_EVENTS.has(event) ? 0 : -1) : whoSel;
+  const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
+  const kidGz = kid ? yearGz(kid.birth) : undefined;
+  const kidName = kid ? kid.name || '孩子' : '';
+  const famZhu = placeShan ? { ...zhuOf(jia), shan: placeShan } : zhuOf(jia);
+  const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : famZhu;
+  const owners = kidGz ? { [kidGz[0]]: kidName, [kidGz[1]]: kidName, 事主: kidName } : xzOwners(zhu, jia.single);
   const needCouple = event === 'jiaqu' && !couple;
   // 会员按事选日，先要有生日（夫妻填丈夫，单身填自己）与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
   const needJia = member && event !== 'all' && !jiaReady(jia);
@@ -146,13 +161,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 月历（免费）与所选之事的吉凶（会员），都从服务器取。查询中或免费时不取会员内容。
   const monthKey = `month:${month}:${retry}`;
   const monthData = useRemote<AlmanacCellData[]>(monthKey, () => fetchMonth(month));
-  const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}:${retry}` : null;
+  const eventKey = marking && member ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${retry}` : null;
   const eventData = useRemote<EventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple, zhu));
   // 宝宝的事：只有一个孩子快满月时，从满月日起往后挑（第三轮 B-25：满月之前的日子排成最好）
   const manyueFrom = event === 'titai' || event === 'manyue' ? (() => { const ds = (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => manyueDay(k.birth)).filter((d) => d >= todayStr); return ds.length === 1 ? ds[0] : null; })() : null;
   const from = manyueFrom && manyueFrom > todayStr ? manyueFrom : todayStr;
   // 免费用户：本月有几天、最好那一天的日期与等级（第三轮 D-03），理由与时辰留给会员；按「我家」算，和会员同一套（第三轮 D-01）
-  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}:${from}` : null;
+  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}` : null;
   const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, from, couple, zhu));
   const teaserData = teaser.dataKey === teaserKey ? teaser.data : null;
   const eventReady = marking && member && eventData.dataKey === eventKey && !!eventData.data;
@@ -185,7 +200,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const yearDown = eventReady ? [...new Set(eventData.data!.days.flatMap((d) => [...(d.zonghe?.why ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter(YEAR_DOWN)))] : [];
   // 整月没有可办的日子（连「平」都没有）：给相对最不坏的一天（D-0019 第 10 条；等级不变）。婚礼不会三周内办，婚嫁不给（第三轮 F-12）
   const least = eventReady && !good.length && !goodPast && event !== 'jiaqu' ? leastBad(ahead, { owners, single: jia.single, extra: [...(shanBlock ?? []).map((x) => `房子朝向今年逢${x}`), ...yearDown.map((w) => w.startsWith('房子') ? plainXz(w, jia.single) : hunPlain(w.replace(/，降一等$/, '')))] }) : null;
-  const leastKey = least && member ? `${least.d.date}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const leastKey = least && member ? `${least.d.date}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const leastBasis = useRemote<AlmanacBasisAnswer>(leastKey, () => fetchBasis(least!.d.date, event as EventId, couple, zhu));
   const leastHour = leastKey && leastBasis.dataKey === leastKey && leastBasis.data?.hours ? dayHour(leastBasis.data.hours) : undefined;
   const waitingMember = marking && entitlement === 'checking';
@@ -376,8 +391,25 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <p>{DALIYUE_NOTE}</p>
               <p>三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌；{MINNAN_TAIL}，只在每天的「留意」里提醒，好日子旁标「闽台通书另有忌」。</p>
             </details>
+            {/* 1.23.0（F-06）：《玉匣记》「无翁姑或父母者不忌」；措辞温和、放在折叠里 */}
+            <details className="alm-elders" open={noWengGu || noFumu}>
+              <summary>家里长辈的情况（选填）</summary>
+              <p className="alm-src">古书说「对公婆不利」「对女方父母不利」的月份，长辈已不在的可以不忌，这些月份就不再降一等。</p>
+              <label><input type="checkbox" checked={noWengGu} onChange={(e) => { setNoWengGu(e.target.checked); setAutoPick('month'); notify('已重新挑好日子，往下看'); }} />男方父母（公婆）已不在</label>
+              <label><input type="checkbox" checked={noFumu} onChange={(e) => { setNoFumu(e.target.checked); setAutoPick('month'); notify('已重新挑好日子，往下看'); }} />女方父母已不在</label>
+            </details>
           </div>
         )}
+        {/* 为谁办（1.23.0 B-05）：宝宝的事默认按孩子；入学、应试、理发、求医可选自己或孩子 */}
+        {whoAsk && (KID_EVENTS.has(event) ? kids.length > 1 : true) && (
+          <p className="alm-place-pick">
+            为谁办：
+            {[...(KID_EVENTS.has(event) ? [] : [{ i: -1, name: jia.single ? '自己' : '大人' }]), ...kids.map((k, i) => ({ i, name: k.name || '孩子' }))].map((p) => (
+              <button key={p.i} type="button" aria-pressed={p.i === whoIdx} onClick={() => { setWho(p.i); setAutoPick('month'); notify(`已按「${p.name}」重新挑好，往下看`); }}>{p.name}</button>
+            ))}
+          </p>
+        )}
+        {whoAsk && kid && <p className="alm-src">按{kidName}的出生年看冲合、排时辰。</p>}
         {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">正在确认会员资格…确认后自动标出{eventLabel(event)}的日子，不用重新选。</p>}
         {event !== 'all' && entitlement === 'error' && (
           <p className="alm-state is-error" role="alert">
@@ -578,7 +610,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       <div className="alm-side" ref={sideRef}>
         {selected ? (
           <>
-            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} zhu={event === 'jiaqu' ? null : zhu} placeName={placeName} />
+            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} zhu={event === 'jiaqu' ? null : famZhu} placeName={placeName} />
             <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} placeName={placeName} owners={owners} />
           </>
         ) : autoPick ? (
@@ -658,7 +690,7 @@ export function dayHour<H extends { zhi: string; verdict: string }>(hours: H[]):
 function YearList({ start, event, label, couple, zhu, today, onPick, hol }: { start: string; event: EventId; label: string; couple?: Couple; zhu?: Zhu; today: string; onPick: (d: string) => void; hol?: HolOf }) {
   const [open, setOpen] = useState(false);
   const [weekend, setWeekend] = useState(false);
-  const key = open ? `${start}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const key = open ? `${start}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const r = useRemote<YearAnswer>(key, () => fetchYear(start, event, couple, zhu));
   const all = r.dataKey === key && r.data ? r.data.days.filter((d) => d.date >= today) : null;
   const isWk = (d: string) => weekday(d) === 0 || weekday(d) === 6;
@@ -683,6 +715,8 @@ function YearList({ start, event, label, couple, zhu, today, onPick, hol }: { st
   const allFlat = all?.filter((d) => tierOf(d) === '平').length ?? 0;
   // 整年降级时，不算那一条的周末（只作参考，实际等级没变；第三轮 F-10）
   const relief = r.dataKey === key ? (r.data?.relief?.days ?? []).filter((d) => d.date >= today && isWk(d.date)) : [];
+  // 婚嫁一个周末都没有时：列出只因一项降等才不能办的周末，写明犯了哪一条（只作展示，1.23.0 F-06）
+  const downOne = all && !all.some((d) => isWk(d.date)) && r.dataKey === key ? (r.data?.downOne ?? []).filter((d) => d.date >= today) : [];
   return (
     <details className="alm-list alm-year" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary>全年可办{label}的日子<small>从{Number(start.slice(0, 4))}年{Number(start.slice(5))}月起 12 个月 · 点开看 ›</small></summary>
@@ -709,6 +743,13 @@ function YearList({ start, event, label, couple, zhu, today, onPick, hol }: { st
               <ul>{relief.slice(0, 12).map((d) => row(d, '未降级时', d.tier, '实际：凶'))}</ul>
             </>
           )}
+          {downOne.length > 0 && (
+            <>
+              <h3>降一等也能办的周末（只作参考）</h3>
+              <p className="alm-why-note">这 12 个月里没有能办的周末。下面这些周末只因为一条降了一等，不算那一条时等级是右边写的；实际等级仍是凶，办不办请自己斟酌，或请择日师看。</p>
+              <ul>{downOne.slice(0, 12).map((d) => row(d, d.why.join('；'), d.tier, '实际：凶'))}</ul>
+            </>
+          )}
         </>
       )}
     </details>
@@ -727,7 +768,7 @@ const origLine = (r: string) =>
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
 function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeName, owners }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; placeName?: string; owners: Record<string, string> }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
-  const key = member ? `${date}:${ev ?? ''}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
+  const key = member ? `${date}:${ev ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple, zhu));
   const { error, loading } = remote;
   // 不显示上一天的依据：换日期时，取到之前只显示「正在查」。
@@ -981,7 +1022,10 @@ function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; e
     </>
   );
 }
-function ManyueLine({ name, date, birth, event, zhu, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+function ManyueLine({ name, date, birth, event, zhu: on, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+  // 宝宝的事按这个孩子的出生年看（1.23.0 B-05）
+  const gz = yearGz(birth);
+  const zhu = on && gz ? { gz } : on;
   const key = zhu ? `${date}:${event}:${zhuKey(zhu)}` : null;
   const basis = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, undefined, zhu));
   const j = basis.dataKey === key ? basis.data?.judged : null;

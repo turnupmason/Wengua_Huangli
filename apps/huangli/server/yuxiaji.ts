@@ -166,6 +166,42 @@ export function dayFacts(date: string): DayFacts {
   };
 }
 
+/**
+ * 交节时刻落在这一天的十二时辰里（1.23.0 O-01，D-0020）：子时从前一天 23 点起，到当天 23 点为止。
+ * min：交节时刻距当天 0 点的分钟数（前一天 23 点后交节为负）；没有返回 null。时刻为北京时间（lunar-javascript）。
+ */
+export function jieInHours(date: string): { name: string; min: number; clock: string } | null {
+  const [y, m, d] = date.split('-').map(Number);
+  const day0 = Date.UTC(y, m - 1, d);
+  for (const k of [0, -1]) {
+    const jie = Solar.fromJulianDay(Solar.fromYmd(y, m, d).getJulianDay() + k).getLunar().getCurrentJie();
+    if (!jie) continue;
+    const s = jie.getSolar();
+    const min = (Date.UTC(s.getYear(), s.getMonth() - 1, s.getDay(), s.getHour(), s.getMinute(), s.getSecond()) - day0) / 60_000;
+    if (min >= -60 && min < 1380) return { name: jie.getName(), min, clock: `${k ? '前一天' : ''}北京时间${s.getHour()}时${pad(s.getMinute())}分` };
+  }
+  return null;
+}
+
+const JIANCHU12 = '建除满平定执破危成收开闭';
+/** 交节之前按上一个月看的历法事实：月建、月序、月干支、建除退回上个月；交立春之前还属上一年（日子本身仍全天按新月，D-0006 不动）。 */
+export function oldMonthFacts(f: DayFacts, jie: string): DayFacts {
+  const monthZhi = ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12];
+  const back = (gz: string) => JIAZI[(JIAZI.indexOf(gz) + 59) % 60];
+  const yearGanzhi = jie === '立春' ? back(f.yearGanzhi) : f.yearGanzhi;
+  return {
+    ...f,
+    monthZhi,
+    monthNo: ((ZHI.indexOf(monthZhi) - 2 + 12) % 12) + 1,
+    monthGanzhi: back(f.monthGanzhi),
+    jianchu: JIANCHU12[(ZHI.indexOf(f.zhi) - ZHI.indexOf(monthZhi) + 12) % 12],
+    yearGanzhi,
+    yearGan: yearGanzhi[0],
+    yearZhi: yearGanzhi[1],
+    yearAnimal: '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yearGanzhi[1])],
+  };
+}
+
 // ---------------------------------------------------------------- 通论
 
 /** 《玉匣记》专项的黄黑道（以建除论）：只用于《玉匣记》判语；撕页与综合排序用青龙起例（dayHuangHei，1.21.0）。 */
@@ -366,6 +402,7 @@ const YANGCAN = ganzhiList('甲子，丁卯，庚午，壬午，戊午。');
 const CHUCAN = ganzhiList('甲子，庚午，癸酉，庚辰，乙酉，甲午，乙巳，甲申，壬午，乙未，癸卯，丙午，丁未，戊申，甲寅，戊午。');
 /** 小儿剃头吉日（农历日）。 */
 const TITOU: Record<number, string> = { 3: '欢', 4: '富贵', 5: '饮食', 7: '大吉', 8: '长命', 9: '吉', 10: '职禄', 11: '聪明', 13: '大吉', 14: '得财', 15: '大吉', 16: '盈利', 19: '吉庆', 22: '吉', 23: '大吉', 25: '财福', 26: '祥瑞', 29: '吉祥' };
+const TITOU_PLAIN: Record<string, string> = { 欢: '欢喜', 饮食: '有吃有喝', 长命: '长寿', 职禄: '升职得禄', 盈利: '进财', 财福: '有财有福' };
 const DAZANG = ganzhiList('壬申，癸酉，壬午，甲申，乙酉，丙申，丁酉，壬寅，丙午，己酉．庚申，辛酉。');
 const XIAOZANG = ganzhiList('庚午，壬辰，甲辰，乙巳，甲寅，丙辰，庚寅。');
 
@@ -805,7 +842,8 @@ export const EVENTS: EventRule[] = [
   },
   {
     id: 'titou', label: '理发剃头', section: '小儿剃头吉日',
-    match: (f) => (TITOU[f.lunarDay] ? { top: TITOU[f.lunarDay] === '大吉', reason: `农历${LUNAR_DAY[f.lunarDay]}剃头：${TITOU[f.lunarDay]}` } : null),
+    // 理由写白话（第三轮 B-29：「饮食」「盈利」看不懂）；原文仍在 listQuote
+    match: (f) => (TITOU[f.lunarDay] ? { top: TITOU[f.lunarDay] === '大吉', reason: `农历${LUNAR_DAY[f.lunarDay]}剃头：${TITOU_PLAIN[TITOU[f.lunarDay]] ?? TITOU[f.lunarDay]}` } : null),
     miss: (f) => `农历${LUNAR_DAY[f.lunarDay]}不在《小儿剃头吉日》之列`,
     listQuote: '初三欢，初四富贵，初五饮食，初七大吉，初八长命，初九吉，初十职禄，十一聪明，十三大吉，十四得财，十五大吉，十六盈利，十九吉庆，二十二吉，二十三大吉，二十五财福，二十六祥瑞，二十九吉祥。忌丁火日。初五日剃胎头，主儿黑；三十日剃胎头，主儿夭。',
     extraJi: (f) => (f.gan === '丁' ? '忌丁火日（彭祖百忌：丁不剃头，头主生疮）' : null),
@@ -1516,7 +1554,9 @@ export function coupleChecks(f: DayFacts, c: Couple): { veto: string[]; minor: s
   const row = MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(c.bride))!];
   const cls = Object.entries(row).find(([, ms]) => ms.includes(f.monthNo))?.[0] ?? '';
   const who: Record<string, string> = { 妨翁姑: '公婆', 妨父母: '新娘的父母', 妨夫主: '新郎', 妨本身: '新娘自己' };
-  if (who[cls]) minor.push(`这个月（节气月${MONTH_CN[f.monthNo]}月）对${who[cls]}不利，降一等`);
+  // 1.23.0（F-06，D-0020）：《玉匣记》「无翁姑或父母者不忌」——勾了「没有公婆在」「女方没有父母在」的，不因这两种月份降等
+  const free = (cls === '妨翁姑' && c.noWengGu) || (cls === '妨父母' && c.noFumu);
+  if (who[cls] && !free) minor.push(`这个月（节气月${MONTH_CN[f.monthNo]}月）对${who[cls]}不利，降一等`);
   // 1.21.0（D-0019 第 5 条）：当年太岁冲新人生肖（有生年干支也只看地支）；当天与新人生肖六害
   for (const [w, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) if (CHONG[z] === f.yearZhi) minor.push(`今年（${f.yearZhi}年）太岁冲${w}的生肖（属${ANIMAL[z]}），降一等`);
   for (const [w, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) if (CHUAN[z] === f.zhi) minor.push(`这天与${w}的生肖相害（${f.zhi}${z}六害，属${ANIMAL[z]}），降一等`);
@@ -1554,6 +1594,17 @@ function nvNotes(f: DayFacts, gz: string): string[] {
     else if (have.length === chars.length - 1 && chars.length > 1) out.push(`《剋择讲义》六十女：年月日已有${have.join('')}，${gz}女${name}——时辰勿取${chars.find((x) => !yz.includes(x))}时`);
   }
   return out;
+}
+
+/** 六十女「时辰勿取」（1.23.0 C-07，D-0020）：年月日已有、只差一字就凑全的忌，缺的那一支作时辰就凑全了（与上面 nvNotes 的提醒同一条件）。 */
+export function nvShiJi(f: Pick<DayFacts, 'yearZhi' | 'monthZhi' | 'zhi'>, gz: string): { zhi: string; name: string }[] {
+  const w = (NV60.women as Nv[]).find((x) => x.nv === gz);
+  const yz = [f.yearZhi, f.monthZhi, f.zhi];
+  return Object.entries(w?.ji ?? {}).flatMap(([name, v]) => {
+    const chars = [...v.split(' ')[0]];
+    const miss = chars.filter((x) => !yz.includes(x));
+    return chars.length > 1 && miss.length === 1 ? [{ zhi: miss[0], name }] : [];
+  });
 }
 
 const GUIREN: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 壬: '卯巳', 癸: '卯巳', 辛: '寅午' };
@@ -1660,8 +1711,8 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
 // ---------------------------------------------------------------- 对外
 
 
-export function judge(id: EventId, date: string, couple?: Couple): Judged {
-  const f = dayFacts(date);
+/** f：可传入改过的历法事实（1.23.0 O-01：交节前按旧月重判）；不传按当天。 */
+export function judge(id: EventId, date: string, couple?: Couple, f: DayFacts = dayFacts(date)): Judged {
   if (id === 'jiaqu') {
     if (!couple) throw new Error('婚嫁择日需要男女双方生肖');
     return judgeMarriage(f, couple);

@@ -3,15 +3,15 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MAX_DAY, SHAN_RING, TIME_BASIS, ZODIAC, menXiang, ymd, compareZonghe, isGood, tierOf, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { KE_TYPES, MANY_COMMISSIONS, SHAN_24, SHAN_JIAN, birthGz, chongLine, clientReasons, cnDate, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, splitReasons, zhuWho, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { MAX_DAY, SHAN_RING, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
+import { KE_TYPES, MANY_COMMISSIONS, SHAN_24, SHAN_JIAN, birthGz, chongLine, chongNewlywed, clientReasons, cnDate, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, splitReasons, zhuWho, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { fetchBasis, fetchEvent, fetchShan } from '../services/api';
 import { useJia } from '../services/jia';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
-import { rankMonth } from '../domain/rank';
+import { compareWith, rankMonth } from '../domain/rank';
 import { hourWhy } from '../domain/hourSay';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
 import './pro.css';
@@ -353,7 +353,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
                 );
               })}
               <label className="pro-check"><input type="checkbox" checked={c.print.couple} onChange={(e) => set({ print: { ...c.print, couple: e.target.checked } })} />打印双方生肖</label>
-              <p className="pro-why">生肖只用于「嫁娶」一项（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床不用。生年干支（立春为界）选填：填了加看《剋择讲义》六十女逐日判语、本命羊刃与禄贵马空亡等提示，只提醒、不改吉凶。</p>
+              <p className="pro-why">生肖主要用于「嫁娶」一项（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年干支（立春为界）选填：填了加看《剋择讲义》六十女逐日判语、本命羊刃与禄贵马空亡等提示，只提醒、不改吉凶。</p>
             </>
           )}
           {c.type !== 'marriage' && (jiaPlaces.length > 0 || jia.birth) && (
@@ -474,13 +474,20 @@ function ItemPanel({ n, it, c, picked, months, placeShan, warns, onLater, days, 
   const [cmp, setCmp] = useState<string[]>([]);
   // 已经过去的日子不当候选（AI 用户 u2）
   const today = ymd(new Date());
-  const good = (days ?? []).filter((d) => d.date >= today && isGood(d)).sort(compareZonghe);
+  const grave = it.ruleEvent === 'anzang';
+  // 1.23.0（F-34，D-0020）：婚嫁日课的纳采、安床也看新人——冲新郎或新娘生肖的日子不列（同嫁娶）
+  const chongNew = (d: Judged) => c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple);
+  const pool = (days ?? []).filter((d) => !chongNew(d));
+  // 1.23.0（G-28）：安葬同一等级里，《永吉》该山本月列入的排前（不改等级）
+  const yj = (d: Judged) => (grave && shanDays?.days[d.date]?.anzang ? 1 : 0);
+  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : undefined;
+  const good = pool.filter((d) => d.date >= today && isGood(d)).sort(compareWith(prefer));
   const needCouple = it.needs.includes('couple') && !(c.couple?.bride && c.couple?.groom);
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
-  const rank = useMemo(() => rankMonth((days ?? []).filter((d) => d.date >= today), c.type !== 'marriage'), [days, today, c.type]);
+  const rank = useMemo(() => rankMonth(pool.filter((d) => d.date >= today), c.type !== 'marriage', prefer), [days, today, c.type, couple?.bride, couple?.groom, shanDays]); // eslint-disable-line react-hooks/exhaustive-deps
   const bestDates = new Set(rank.best.map((d) => d.date));
-  const grave = it.ruleEvent === 'anzang';
+  const skipped = pool.length < (days ?? []).length ? (days ?? []).filter((d) => d.date >= today && isGood(d) && chongNew(d)).length : 0;
   const place = { type: c.type, grave, shan: placeShan };
   const xzT = (x: string, date: string) => proXz(x, { ...place, date });
   const shown = shownFor(c.shan?.shan);
@@ -507,7 +514,7 @@ function ItemPanel({ n, it, c, picked, months, placeShan, warns, onLater, days, 
           {xz && xz.notes.map((x) => <small key={x}>提醒：{xzT(x, d.date)}</small>)}
           {shanDays?.days[d.date] && (
             <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
-              《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
+              《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? `列入${grave ? '（同一等级排在前面）' : ''}` : '未列'}
             </small>
           )}
         </span>
@@ -545,6 +552,7 @@ function ItemPanel({ n, it, c, picked, months, placeShan, warns, onLater, days, 
           <p className="pro-count">
             {months[0]} 起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{good.length}</b> 天{good.length > 1 ? '，好的在前' : '。'}
             {good.length === 0 && noCandWhy(days, today, place)}
+            {skipped > 0 && `冲新郎或新娘生肖的 ${skipped} 天不列。`}
           </p>
           {good.length === 0 && later && <button type="button" className="pro-later" onClick={() => onLater(shiftMonth(months[months.length - 1], 1))}>这一项往后看三个月</button>}
           {choice.from && <button type="button" className="pro-later" onClick={() => onLater(undefined)}>回到委托的月份</button>}
@@ -899,7 +907,7 @@ function HourPick({ date, event, couple, zhu, who, onPick }: { date: string; eve
       {hours.length ? (
         <ul>
           {hours.map((h) => {
-            const { span, night } = hourSpan(h.zhi, h.range);
+            const { span, night } = hourSpan(h.zhi, h.range, date);
             return (
               <li key={h.zhi} className={night ? 'is-night' : undefined}>
                 <button type="button" onClick={() => onPick(`${h.zhi}时（${span}${night ? '，夜间' : ''}）`)}>{h.zhi}时 {span}{night ? '（夜间）' : ''}<em>{h.verdict}</em></button>
@@ -910,7 +918,7 @@ function HourPick({ date, event, couple, zhu, who, onPick }: { date: string; eve
         </ul>
       ) : <span>这一天没有特别好的时辰，请师傅自定。</span>}
       {/* 凶时也说出来，免得把开席、迎亲排进去（第三轮 C-04：婚宴的酉时大凶没有提示） */}
-      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range).span}，${h.verdict}）`).join('、')}</p>}
+      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${h.verdict}）`).join('、')}</p>}
     </div>
   );
 }

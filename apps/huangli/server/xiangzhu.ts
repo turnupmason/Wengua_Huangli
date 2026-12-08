@@ -212,6 +212,8 @@ const WUSHU = ['甲', '丙', '戊', '庚', '壬']; // 五鼠遁：甲己日甲�
  */
 export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
   const ming = NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz;
+  // 1.23.0（C-10，D-0020）：命重的事另一方也看——时辰冲妻子（安床、安灶冲丈夫）的最多算凶，同日子那一层（D-0019 第 3 条）
+  const other = classOf(event) === '命重' && event !== 'jiaqu' ? (NV_MING.has(event) && zhu.nv ? zhu.gz : zhu.nv) : undefined;
   const sz = zhu.shan ? SHAN_ZHI[zhu.shan] : undefined;
   // 坐山宫五行与日柱到山干支（《铅弹子》九宫吊替）
   const gong = zhu.shan ? GONG[zhu.shan] : undefined;
@@ -239,6 +241,7 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
         if (SHENG[tong] === WX_GAN[mg] && WX_GAN[hg] === tong) why.push(`通关：日干${f.gan}克本命${mg}，${hg}时属${tong}，化克为生`);
       }
     }
+    if (other && gzOk(other) && chong(hz, other[1]) && !(ming && gzOk(ming) && ming[1] === other[1])) [ok] = [false, why.push(`时支${hz}冲本命${other[1]}`)];
     if (sz) {
       const hDao = daoShan(hg + hz, zhu.shan!);
       const hDaoWx = WX_GAN[hDao[0]];

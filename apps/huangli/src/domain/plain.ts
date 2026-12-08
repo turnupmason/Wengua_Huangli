@@ -492,12 +492,16 @@ export function plainXz(s: string, single = false, grave = false, owners: Record
 }
 function plainXz0(s: string, single: boolean, owners: Record<string, string>): string {
   const of: Of = (c) => (owners[c] ? `${owners[c]}${ANIMAL_OF[c] ? `（属${ANIMAL_OF[c]}）` : ''}` : '');
+  // 为孩子办（1.23.0 B-05）：owners.事主 是孩子的称呼
+  const who = { ...xzWho(single), ...(owners.事主 ? { 事主: owners.事主 } : {}) };
   // 「埋儿杀」等字眼吓人（AI 用户 u1）：说成古书的讲究
   const mm = /^女命\S+年生，(\S)时犯埋儿杀/.exec(s);
   if (mm) return `${mm[1]}时：古书说新娘（女主人）这个时辰对小孩不利，避开即可`;
+  const nv = /^女命\S+年生，(\S)时：六十女「(.+?)」/.exec(s);
+  if (nv) return `${nv[1]}时：古书说新娘（女主人）这个时辰不宜（《剋择讲义》六十女「${nv[2]}」）`;
   for (const [re, f] of XZ) {
     const m = re.exec(s);
-    if (m) return f(m, xzWho(single), of);
+    if (m) return f(m, who, of);
   }
   return s;
 }

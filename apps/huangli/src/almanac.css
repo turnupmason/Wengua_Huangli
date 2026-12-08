@@ -114,6 +114,10 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-xz-hours p { margin: 6px 0; font: var(--fs-md)/1.7 var(--sn); }
 .leaf-mine { margin: 0; padding: 10px 18px; border-top: 1px dashed var(--rule-2); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-couple .alm-src { grid-column: 1 / -1; margin: 0; }
+.alm-elders { grid-column: 1 / -1; font: var(--fs-md) var(--sn); color: var(--mo-2); }
+.alm-elders summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.alm-couple .alm-elders label { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); }
+.alm-elders input { width: 22px; height: 22px; }
 .alm-warnline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--xiong-bg); color: var(--xiong); font: var(--fs-md)/1.7 var(--sn); }
 @media (max-width: 999px) {
   /* 手机上十五件事一眼全看见（2026-12-03：横向滑动时用户找不到要看的事）。 */

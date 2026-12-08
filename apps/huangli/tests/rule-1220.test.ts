@@ -6,12 +6,14 @@ import { basisOf, eventMonth, TITAI_NOTES } from '../server/almanac';
 import { manyueDay } from '../src/services/jia';
 
 const strip = (d: { cautions: string[] }) => ({ ...d, cautions: [] });
+/** 1.23.0（B-29）起剃胎头农历初五、三十另判不宜（见 tests/rule-1230.test.ts），这里只比其余日子。 */
+const not530 = (d: { lunarLabel: string }) => !/月(初五|三十)$/.test(d.lunarLabel);
 
 describe('1.22.0 宝宝入口', () => {
   it('剃胎头与理发剃头逐日同等级、同理由，只多两句提醒、少一句十五的官修说明（第二句已含）', () => {
     for (const mo of ['2027-01', '2027-02']) {
-      const a = eventMonth(mo, 'titai').days;
-      const b = eventMonth(mo, 'titou').days;
+      const a = eventMonth(mo, 'titai').days.filter(not530);
+      const b = eventMonth(mo, 'titou').days.filter(not530);
       expect(a.map(strip)).toEqual(b.map(strip));
       for (const [i, d] of a.entries()) {
         expect(d.cautions.slice(-2)).toEqual(TITAI_NOTES);

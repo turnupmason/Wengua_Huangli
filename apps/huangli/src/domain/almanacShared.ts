@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.22.0',
+  version: '1.23.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -202,9 +202,12 @@ export interface Couple {
   /** 选填：女方、男方生年干支（立春为界），地支须与生肖一致。填了加看六十女与本命禄贵马空亡等提示（1.10.0，只提醒）。 */
   brideGz?: string;
   groomGz?: string;
+  /** 1.23.0（F-06）：男方没有父母（公婆）在、女方没有父母在；勾了不再因「妨翁姑」「妨父母」降等（《玉匣记》「无翁姑或父母者不忌」）。 */
+  noWengGu?: boolean;
+  noFumu?: boolean;
 }
-/** 缓存键：生肖加生年干支。 */
-export const coupleKey = (c?: Couple | null) => (c ? `${c.bride}${c.groom}${c.brideGz ?? ''}${c.groomGz ?? ''}` : '');
+/** 缓存键：生肖加生年干支（加两个勾选）。 */
+export const coupleKey = (c?: Couple | null) => (c ? `${c.bride}${c.groom}${c.brideGz ?? ''}${c.groomGz ?? ''}${c.noWengGu ? 'W' : ''}${c.noFumu ? 'F' : ''}` : '');
 
 export type Level = '上吉' | '吉' | '忌';
 

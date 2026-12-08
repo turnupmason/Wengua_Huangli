@@ -5,7 +5,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
-import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
+import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, oldMonthFacts, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
@@ -38,7 +38,8 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 
 /** level：该日《玉匣记》专项判定；dz：该事的诸书对照。 */
 /** zhu：事主生年干支与住宅坐山（1.15.0 相主扶山，D-0011）；没填照六票评级。 */
-export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple): AlmanacZonghe {
+/** relax：婚嫁的降等项前几项不算（只给全年视图列「降一等也能办的周末」作参考，1.23.0 F-06；判定一律传 0）。 */
+export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
   const yes: string[] = [];
   const no: string[] = [];
   (level === '忌' ? no : yes).push('玉匣记');
@@ -69,14 +70,15 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   if (event === 'jiaqu' && !hun && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
   if (hun?.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
   // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
-  else for (const _ of hun?.minor ?? []) tier = down(tier);
+  else for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
   const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen) ? xiangzhuOf(date, event, f, zhu) : null;
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
     if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
     else if (xz.minor.length) tier = i <= TIERS.indexOf('平') ? TIERS[i + 1] : tier;
-    else if ((!xz.ming || xz.mingGood) && (!(xz.fushan && xz.cls === '山重') || xz.shanGood) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
+    // 1.23.0（H-04①，D-0020）：山重类（动土、修造等）以坐山为体，没填房子的不因本人生肖升等
+    else if ((!xz.ming || xz.mingGood) && (xz.cls !== '山重' || (xz.fushan && xz.shanGood)) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
   }
 
   // 杨公忌日降一等（1.21.0，D-0019 第 2 条）；《协纪》卷三十六辨其为伪，白话里注明
@@ -111,5 +113,27 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
   return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
+}
+
+/**
+ * 交节前按旧月看这一天（1.23.0 O-01，D-0020）：交节时刻落在这一天的时辰里时，节前按上一个月重判的综合等级，
+ * 以及比按新月多犯的几条（《玉匣记》所忌、「我家」不宜、新人冲刑）。日子本身仍全天按新月（D-0006 不动），这里只给时辰与提醒用。
+ * 婚嫁没填新人生肖的不算（返回 null）。
+ */
+export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Couple, f: DayFacts = dayFacts(date)) {
+  const jie = jieInHours(date);
+  if (!jie || (event === 'jiaqu' && !couple)) return null;
+  const old = oldMonthFacts(f, jie.name);
+  const zOf = (g: DayFacts) => {
+    const j = judge(event, date, couple, g);
+    return { j, z: zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple) };
+  };
+  const now = zOf(f);
+  const was = zOf(old);
+  // 《玉匣记》所忌只取名目（「破日，安葬吉日所忌」→「破日」）；坐向一类说短些（葬事是坟，不说「房子」）
+  const short = (s: string) => s.replace(/^房子坐向（(\S+)山）本月逢月三煞.*$/, '坐$1山逢月三煞').replace(/^本月月建(\S)冲房子坐向（(\S+)山）.*$/, '月建$1冲坐$2山').replace(/^房子坐向（(\S+)山）/, '坐$1山');
+  const list = (x: typeof now) => [...x.j.ji.filter((s) => !s.includes('不在《')).map((s) => s.split(/[，：]/)[0]), ...(x.z.xz?.veto ?? []).map(short), ...(event === 'jiaqu' && couple ? coupleChecks(x.j.facts, couple).veto : [])];
+  const more = [...new Set(list(was).filter((s) => !list(now).includes(s)))];
+  return { jie, monthZhi: old.monthZhi, tier: was.z.tier, worse: TIERS.indexOf(was.z.tier) > TIERS.indexOf(now.z.tier), more };
 }
 

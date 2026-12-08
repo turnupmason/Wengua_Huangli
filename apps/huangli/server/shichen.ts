@@ -26,10 +26,11 @@ import QIN from './data/B043-qinxing.json';
 import NV60 from './data/B050-60nv.json';
 import QUXIAN_FANG from './data/B079-fangshen.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
-import { dayFacts } from './yuxiaji';
+import { dayFacts, jieInHours, nvShiJi } from './yuxiaji';
 import { classOf, xzHours, type XzHour } from './xiangzhu';
+import { beforeJieOf } from './zonghe';
 import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
-import type { EventId, Zhu, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
+import type { Couple, EventId, Zhu, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -45,6 +46,12 @@ const atMost = (v: Verdict, cap: Verdict) => TIERS[Math.max(TIERS.indexOf(v), TI
 
 /** 大事（H3：时冲太岁对这些事算凶）：婚嫁、订婚、动土修造各工序、安葬、入宅、安床、开业、上任。 */
 export const BIG_EVENTS = new Set<EventId>(['jiaqu', 'dinghun', 'dongtu', 'xiuzao', 'shangliang', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'anmen', 'anzang', 'banjia', 'anchuang', 'kaiye', 'shangren']);
+/** 1.23.0（B-07，D-0020）：只有在房子（店、坟）里办的事才按朝向排时辰——营造各工序与安门（山重）、葬事（坟）、搬家入宅、安床、安灶、开业、签约（店门）。 */
+const HOUSE_HOUR = new Set<EventId>(['banjia', 'anchuang', 'anzao', 'kaiye', 'qiyue']);
+export const houseHour = (e: EventId) => HOUSE_HOUR.has(e) || classOf(e) === '山重' || classOf(e) === '葬事';
+/** 地支六害（婚嫁时辰与新人生肖相害降一等，1.23.0 C-08）。 */
+const LIUHAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
+const SHU = (z: string) => `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)]}`;
 
 type Table = { cols: string[]; rows: Record<string, string[]> };
 const X = XIEJI as unknown as Record<string, Table & Record<string, unknown>>;
@@ -200,7 +207,7 @@ export interface Shichen {
 /**
  * 某日（可选某事、「我家」）的十二时辰。zhu 由调用方按事取好（婚嫁传女命，见 almanac.ts zhuFor）。
  */
-export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
+export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple): Shichen {
   const f = dayFacts(date);
   const { gan, zhi, ganzhi } = f;
   const [y, m, d] = date.split('-').map(Number);
@@ -231,11 +238,19 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
   const monthZhi = f.monthZhi;
   const suiZhi = f.yearZhi;
   // 我家
-  // 葬事按坟的坐山（fen）挑时辰，不用房子坐山
-  const zz = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen } : zhu;
+  // 葬事按坟的坐山（fen）挑时辰，不用房子坐山；不在房子（店、坟）里办的事不看朝向（1.23.0 B-07）
+  const zz0 = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen } : zhu;
+  const zz = event && zz0 && !houseHour(event) ? { ...zz0, shan: undefined } : zz0;
   const xz = event && zz && (zz.gz || zz.shan || zz.nv) ? xzHours(f, zz, event) : undefined;
-  const woman = event === 'jiaqu' ? zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz : undefined;
+  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz || couple?.brideGz : undefined;
   const maier = woman ? MAIER.get(woman) : undefined;
+  // 1.23.0（C-07）：六十女「时辰勿取」接进时辰盘，婚嫁、安床最多算凶（同埋儿时）
+  const nvShi = woman ? nvShiJi(f, woman) : [];
+  // 1.23.0（O-01）：交节时刻落在这天的时辰里：交节前的时辰按上个月重判（时冲月建；办事的，按上个月这天不宜就最多算凶）
+  const jie = jieInHours(date);
+  const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
+  const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f) : null;
+  const oldBad = !!oldDay && oldDay.worse && (oldDay.tier === '凶' || oldDay.tier === '大凶');
   // 参考：时禽（《禽星易见》：时禽＝元首宿＋12×本元第几日＋时序；元首宿＝日禽－第几日）、时家紫白（《鳌头》：冬至后顺行、夏至后逆行）
   const dayXiu = XIU28.indexOf(f.xiu);
   const bai = AO_BAI.get(ganzhi)!;
@@ -325,14 +340,19 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
       zb.push('旬空');
       tag(extraBad, '旬中空亡', '《宗镜》');
     }
-    const chongYue = chong(h, monthZhi);
+    // 交节前后（O-01）：时辰有一部分在交节前（子时从前一天 23 点起）就按上个月看，有一部分在交节后就按这个月看
+    const pre = !!jie && (2 * i - 1) * 60 < jie.min;
+    const post = !jie || (2 * i + 1) * 60 > jie.min;
+    const yueZhi = post && chong(h, monthZhi) ? monthZhi : pre && chong(h, oldMonth) ? oldMonth : '';
+    const chongYue = !!yueZhi;
     const chongSui = chong(h, suiZhi);
+    if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${jie!.clock}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
     if (chongYue) zb.push('冲月建');
     if (chongSui && big) zb.push('冲太岁');
     // 破、冲月建、大事冲太岁：宗镜作大凶
     const zBig = zb.some((x) => x === '破' || x.startsWith('冲'));
     const sZg: Say = zBig || (zb.length && !zg.length) ? '忌' : zg.length && !zb.length ? '宜' : '';
-    if (chongYue) bad.push(`时冲月建（${h}时冲${monthZhi}月）：《宗镜》说大凶、决不可用，一律算凶`);
+    if (chongYue) bad.push(`时冲月建（${h}时冲${yueZhi}月${yueZhi === monthZhi ? '' : '，交节前仍属这个月'}）：《宗镜》说大凶、决不可用，一律算凶`);
     if (chongSui) {
       const t = `时冲太岁（${h}时冲${suiZhi}年）`;
       if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《求真》）`);
@@ -407,8 +427,30 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
       capXz = true;
       bad.push(`你家：女命${woman}年生，${h}时犯埋儿杀（《剋择讲义》：大凶，俗忌勿用）`);
     }
-    if (capXz) verdict = atMost(verdict, '凶');
-    else if (upXz && ['平', '次吉', '吉'].includes(verdict)) verdict = TIERS[TIERS.indexOf(verdict) - 1];
+    for (const s of nvShi)
+      if (s.zhi === h) {
+        capXz = true;
+        bad.push(`你家：女命${woman}年生，${h}时：六十女「${s.name}」年月日已有两字，时辰勿取${h}时（《剋择讲义》）`);
+      }
+    // 1.23.0（C-06、C-08）：婚嫁两位新人都看——冲新郎或新娘生肖的最多算凶（只填生肖也看），与新人生肖相害的降一等
+    let downXz = false;
+    if (event === 'jiaqu' && couple)
+      for (const [who, z] of [['新娘', couple.bride], ['新郎', couple.groom]] as const) {
+        if (chong(h, z) && !x?.why.includes(`时支${h}冲本命${z}`)) {
+          capXz = true;
+          bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
+        }
+        if (LIUHAI[z] === h) {
+          downXz = true;
+          bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）`);
+        }
+      }
+    // 交节前按上个月这天不宜（O-01）
+    if (pre && oldBad) bad.push(`交节前：${h}时在${jie!.clock}交${jie!.name}之前，按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${oldDay!.more.length ? `（${oldDay!.more.slice(0, 2).join('；')}）` : ''}`);
+    if (capXz || (pre && oldBad)) verdict = atMost(verdict, '凶');
+    // 1.23.0（C-09）：犯时破、五不遇、冲月建、大事冲太岁的时辰，「我家」的吉项不再升等
+    else if (upXz && !hard && ['平', '次吉', '吉'].includes(verdict)) verdict = TIERS[TIERS.indexOf(verdict) - 1];
+    if (downXz && TIERS.indexOf(verdict) < TIERS.indexOf('凶')) verdict = TIERS[TIERS.indexOf(verdict) + 1];
     // 1.21.0（D-0019 第 4 条）：时破不推，最多算凶；五不遇降一等（到凶为止；贵登天门已因五不遇定次吉，不再降）
     if (wby && !tianmen && TIERS.indexOf(verdict) < TIERS.indexOf('凶')) verdict = TIERS[TIERS.indexOf(verdict) + 1];
     if (h === po) verdict = atMost(verdict, '凶');
@@ -517,7 +559,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
           ? '，再按《选择》卷四「择时断例」加上本事专门的时辰宜忌：截路空亡只忌陆路出行，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁，各黄黑道对本事另有宜忌的也算进来'
           : '；《选择》择时断例对本事没有专门的时辰宜忌，与「今日」页的时辰盘相同',
         big ? '。这件事是大事，时辰冲太岁也算凶' : '',
-        xz ? '。填了「我家」：时辰和家里人生肖或房子朝向相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等' : '',
+        xz ? `。填了「我家」：时辰和家里人生肖${zz?.shan ? '或房子朝向' : ''}相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等（犯时破、五不遇、冲月建、大事冲太岁的不升）` : '',
+        event === 'jiaqu' && couple ? '。时辰冲新郎或新娘生肖的最多算凶，与新人生肖相害的降一等' : '',
+        jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰仍按上个月看` : '',
         '。只作挑时辰参考，不改这一天的判定。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };

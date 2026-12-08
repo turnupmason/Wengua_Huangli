@@ -116,9 +116,12 @@ export function prefetchDays(dates: string[]) {
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
 export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number }; year?: { top: number; flat: number; first: string | null } }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }, zhu?: Zhu) => {
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu) => {
   const q = new URLSearchParams({ m: month, e: event, from });
   if (couple) q.set('b', couple.bride), q.set('g', couple.groom);
+  // 1.23.0（F-06）：没有公婆、女方父母在的勾选
+  if (couple?.noWengGu) q.set('nw', '1');
+  if (couple?.noFumu) q.set('nf', '1');
   for (const [k, v] of Object.entries(zhu ?? {})) if (v) q.set(k, v);
   return once(`teaser:${q.toString()}`, () => getJSON<Teaser>(`/api/almanac/teaser?${q.toString()}`));
 };
@@ -151,7 +154,7 @@ async function post<T>(body: object): Promise<T> {
 /** usesShan：这件事看不看房子朝向。 */
 export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
 /** relief：整年降级时，不算那一条能办的日子（只作参考）。 */
-export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] } };
+export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[] };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
   once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));

@@ -127,8 +127,10 @@ describe('H7 我家', () => {
         if (!mine.length || h.bad.some((x) => x.startsWith('你家：'))) return;
         const T = ['大吉', '吉', '次吉', '平', '凶', '大凶'];
         const b = T.indexOf(base[k].verdict);
-        expect(T.indexOf(h.verdict)).toBe(b >= 1 && b <= 3 ? b - 1 : b);
-        if (b >= 1 && b <= 3) up++;
+        // 1.23.0（C-09）：犯时破、五不遇、冲月建、大事冲太岁的不升
+        const hard = h.bad.some((x) => /^(时破|五不遇|时冲月建|时冲太岁)/.test(x));
+        expect(T.indexOf(h.verdict)).toBe(b >= 1 && b <= 3 && !hard ? b - 1 : b);
+        if (b >= 1 && b <= 3 && !hard) up++;
       });
     }
     expect(up).toBeGreaterThan(0);

@@ -15,9 +15,9 @@
  *   会员资格在服务器上查（Supabase 的 memberships 与新账号三天体验，和断语同一口径），不信客户端说的。
  */
 import { duizhaoOf } from './duizhao';
-import { zongheOf } from './zonghe';
-import { EVENT_LIST, RULESET_TAG, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
-import { coupleChecks, dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
+import { beforeJieOf, zongheOf } from './zonghe';
+import { EVENT_LIST, RULESET_TAG, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { todayZiliao } from './today-extra';
@@ -136,21 +136,39 @@ export const TITAI_NOTES = [
   '《选择》说剃胎头「满月即剃」：满月那天若是丁日或碰上破败恶星，就往前或往后挪一天',
   '农历十五两说：《玉匣记》说十五剃头大吉；《鳌头通书》《永吉通书》《协纪辨方书》《剋择讲义注解》都忌每月十五（人神在头）',
 ];
-/** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒。 */
+/** 剃胎头初五、三十不宜（1.23.0 B-29，D-0020）：《玉匣记》《小儿剃头吉日》末两句专讲胎头，比前面一般剃头的「初五饮食」优先；理发剃头不变。 */
+const TITAI_JI: Record<number, string> = { 5: '初五日剃胎头，主儿黑（《小儿剃头吉日》专讲胎头）', 30: '三十日剃胎头，主儿夭（《小儿剃头吉日》专讲胎头）' };
+const TITAI_WHY = '《玉匣记》专讲胎头：初五剃胎头孩子会黑，三十剃胎头对孩子不利，这天不宜剃胎头';
+/** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜。 */
 export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   const j = judge(ruleOf(event), date, couple);
-  return event === 'titai' ? { ...j, cautions: [...j.cautions.filter((c) => !c.includes('剃头忌每月十五日')), ...TITAI_NOTES] } : j;
+  if (event !== 'titai') return j;
+  const tj = TITAI_JI[j.facts.lunarDay];
+  const cautions = [...j.cautions.filter((c) => !c.includes('剃头忌每月十五日') && !c.startsWith('初五日剃胎头')), ...TITAI_NOTES];
+  return tj ? { ...j, level: '忌', reasons: [], ji: [tj, ...j.ji], cautions } : { ...j, cautions };
+}
+/** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
+function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'>, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
+  const z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax);
+  if (event !== 'titai' || !TITAI_JI[f.lunarDay]) return z;
+  return { ...z, tier: TIERS.indexOf(z.tier) < TIERS.indexOf('凶') ? '凶' : z.tier, why: [...z.why, TITAI_WHY] };
+}
+/** 交节日（1.23.0 O-01）：交节前办的按上个月这天更差的，候选卡写一句「X 时前办属上个月，犯……」（日子等级不变）。 */
+function jieCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple): string[] {
+  const b = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
+  if (!b || !b.worse || b.jie.min < 0) return [];
+  return [`${b.jie.clock}交${b.jie.name}：交节前（时辰在这之前）办的，仍属上个月，按上个月算这天只到「${b.tier}」${b.more.length ? `，犯${b.more.slice(0, 2).join('；')}` : ''}；交节后的时辰按这个月`];
 }
 const judgedOf = (j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData => ({
   date: j.date,
   level: j.level,
   reasons: j.reasons,
-  cautions: j.cautions,
+  cautions: [...j.cautions, ...jieCaution(event, j.date, zhu, couple)],
   ji: j.ji,
   lunarLabel: j.facts.lunarLabel,
   ganzhi: j.facts.ganzhi,
   jianchu: j.facts.jianchu,
-  zonghe: zongheOf(j.date, ruleOf(event), j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple),
+  zonghe: zongOf(event, j, j.facts, undefined, zhu, couple),
 });
 
 export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu): AlmanacEventAnswer & { usesShan?: boolean } {
@@ -169,7 +187,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
       if (mm > MAX_MONTH) break;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
         const j = judgeAs(event, `${mm}-${pad(i)}`, couple);
-        const jd = { level: j.level, zonghe: zongheOf(j.date, ruleOf(event), j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple) };
+        const jd = { level: j.level, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple) };
         if (!isGood(jd)) continue;
         if (tierOf(jd) !== '平') nextGood = j.date;
         else if (!flat) (flat = j.date), (flatK = k);
@@ -225,19 +243,28 @@ const JIE_START = ['', '2月4日', '3月6日', '4月5日', '5月6日', '6月6日
 
 /** 全年可办的日子（D-0019 第 6 条）：从 month 起 12 个月里次吉以上与「平」的日子，一次算完（12 个月约 400 天，桌面上 50–300 毫秒）。
  *  relief：整年降级（婚凶年、太岁冲新人、房子朝向逢年克山家／阴府太岁）时，不算这一条能办的日子与原因，只作参考展示，不改等级（第三轮 y3）。 */
-export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: Zhu): { ruleset: string; days: AlmanacJudgedData[]; relief?: { why: string[]; days: { date: string; tier: ZongTier }[] } } {
+export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: Zhu): { ruleset: string; days: AlmanacJudgedData[]; relief?: { why: string[]; days: { date: string; tier: ZongTier }[] }; downOne?: { date: string; tier: ZongTier; why: string[] }[] } {
   const [y, m] = month.split('-').map(Number);
   const days: AlmanacJudgedData[] = [];
   const why = new Set<string>();
   const relief: { date: string; tier: ZongTier }[] = [];
+  // 婚嫁周末（1.23.0 F-06，只作展示）：只因一项降等才不能办的周末，写明犯了哪一条；等级不变
+  const downOne: { date: string; tier: ZongTier; why: string[] }[] = [];
   for (let k = 0; k < 12; k++) {
     const d = new Date(Date.UTC(y, m - 1 + k, 1));
     const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
     if (mm > MAX_MONTH) break;
     for (let i = 1; i <= daysIn(mm); i++) {
-      const j = judgedOf(judgeAs(event, `${mm}-${pad(i)}`, couple), event, zhu, couple);
+      const jj = judgeAs(event, `${mm}-${pad(i)}`, couple);
+      const j = judgedOf(jj, event, zhu, couple);
       if (isGood(j)) days.push(j);
       else {
+        const wd = new Date(`${j.date}T12:00:00Z`).getUTCDay();
+        if (event === 'jiaqu' && couple && (wd === 0 || wd === 6)) {
+          const hun = coupleChecks(jj.facts, couple);
+          const t1 = !hun.veto.length && hun.minor.length ? zongOf(event, jj, jj.facts, undefined, zhu, couple, 1).tier : null;
+          if (t1 && isGood({ level: j.level, zonghe: { ...j.zonghe!, tier: t1 } })) downOne.push({ date: j.date, tier: t1, why: hun.minor.map((w) => w.replace(/，降一等$/, '')) });
+        }
         const u = unYearOf(j, event, zhu, couple);
         if (!u) continue;
         u.why.forEach((w) => why.add(w));
@@ -245,7 +272,7 @@ export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: 
       }
     }
   }
-  return { ruleset: RULESET_TAG, days, ...(why.size ? { relief: { why: [...why], days: relief } } : {}) };
+  return { ruleset: RULESET_TAG, days, ...(why.size ? { relief: { why: [...why], days: relief } } : {}), ...(downOne.length ? { downOne } : {}) };
 }
 
 /** 整年降级的项目：婚凶年、太岁冲新人（婚嫁）；房子朝向逢年克山家、阴府太岁（降一等；岁破、三煞不在内）。 */
@@ -274,7 +301,7 @@ export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple
     if (!g) return null;
     f2 = { ...f2, yearGanzhi: g };
   }
-  const tier = zongheOf(j.date, ruleOf(event), j.level, f2, duizhaoOf(j.date, ruleOf(event), f), zhuFor(event, zhu, couple), couple).tier;
+  const tier = zongOf(event, j, f2, duizhaoOf(j.date, ruleOf(event), f), zhu, couple).tier;
   return { tier, why: [...hunY, ...shanY].map((w) => w.replace(/，降一等$/, '')) };
 }
 
@@ -294,7 +321,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   ];
   const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple) : null;
   // 时辰只有一个结论（D-0014）：诸书合看、按事、「我家」都由 server/shichen.ts 统一算，与「今日」同一张盘。
-  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple)) : null;
+  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple) : null;
   return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}) };
 }
 
@@ -326,6 +353,12 @@ function coupleOf(v: unknown): Couple | undefined | null {
     if (typeof gz !== 'string' || !GZ60.has(gz) || gz[1] !== z) return null;
     c[k] = gz;
   }
+  // 1.23.0（F-06）：没有公婆、女方父母在的勾选，只认 true
+  for (const k of ['noWengGu', 'noFumu'] as const) {
+    if (v[k] === undefined || v[k] === false) continue;
+    if (v[k] !== true) return null;
+    c[k] = true;
+  }
   return c;
 }
 
@@ -350,7 +383,7 @@ export function answerFree(path: string, params: URLSearchParams): Answer {
     const b = params.get('b') ?? '';
     const g = params.get('g') ?? '';
     if (!validMonth(m) || !e || !EVENTS.has(e) || (from !== null && !validDay(from))) return { status: 400, body: { error: 'bad-request' } };
-    const couple = b || g ? coupleOf({ bride: b, groom: g }) : undefined;
+    const couple = b || g ? coupleOf({ bride: b, groom: g, ...(params.get('nw') === '1' ? { noWengGu: true } : {}), ...(params.get('nf') === '1' ? { noFumu: true } : {}) }) : undefined;
     if (couple === null || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'couple' } };
     // 「我家」的生年干支与坐山：免费预告也按我家算，和会员看到的同一套（第三轮 D-01）；只收干支与坐山
     const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen'].map((k) => [k, params.get(k)]).filter(([, v]) => v));
