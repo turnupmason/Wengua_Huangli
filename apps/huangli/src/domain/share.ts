@@ -128,7 +128,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.mine ? `（${t.mine}）` : '',
     t.hours ?? '',
     t.chongsha,
-    t.taishen ? `胎神：${t.taishen}（家有孕妇留意）` : '',
+    t.taishen ? `胎神：${t.taishen}${/孕妇/.test(t.taishen) ? '' : '（家有孕妇留意）'}` : '',
     '（问卦•黄历；传统民俗参考）',
     BRAND_URL,
   ].filter(Boolean).join('\n'));

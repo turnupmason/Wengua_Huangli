@@ -143,14 +143,14 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     x.mine ? (['注', x.mine, '#5a4a2a'] as const) : null,
     x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), '#276a3f'] as const) : null,
     x.chongsha ? (['冲煞', x.chongsha, '#5a4a2a'] as const) : null,
-    x.taishen ? (['胎神', `${x.taishen}（家有孕妇留意）`, '#5a4a2a'] as const) : null,
+    x.taishen ? (['胎神', /孕妇/.test(x.taishen) ? x.taishen : `${x.taishen}（家有孕妇留意）`, '#5a4a2a'] as const) : null,
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
     .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 3) }));
   const top = 520;
   const height = sum.length * 66 + 60 + rows.reduce((n, r) => n + r.lines.length * 58 + 30, 0);
-  // 页脚两行约占 200px；最矮按 3:4 的一半多一点，免得只有一两行时太扁
-  canvas.height = Math.min(H, Math.max(1100, top + height + 230));
+  // 页脚两行约占 200px；最矮 1100，免得只有一两行时太扁；内容多就加高，不压页脚（宜忌多、胎神长的日子原来会压到页脚）
+  canvas.height = Math.max(1100, top + height + 230);
   const h = canvas.height;
   ctx.fillStyle = '#f7f1e3';
   ctx.fillRect(0, 0, W, h);

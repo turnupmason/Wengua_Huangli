@@ -13,3 +13,11 @@ describe('第三轮裁决建议里可直接改的几条', () => {
     expect(dayHour([{ zhi: '卯', verdict: '大吉' }, { zhi: '戌', verdict: '吉' }])?.zhi).toBe('戌');
   });
 });
+
+import { todayShareText } from '../src/domain/share';
+it('胎神说明里已说到孕妇时不再加「家有孕妇留意」', () => {
+  const leaf = { date: '2026-12-24', lunarLabel: '冬月十六', ganzhi: '壬申', huangHei: '黄道', yi: ['祭祀'], ji: ['开市'], jianchu: '成' } as never;
+  const t = todayShareText(leaf, [], '这天在仓库、炉子一带；家里没有孕妇不用管');
+  expect(t).not.toMatch(/家有孕妇留意/);
+  expect(todayShareText(leaf, [], '房床在外正北')).toMatch(/家有孕妇留意/);
+});
