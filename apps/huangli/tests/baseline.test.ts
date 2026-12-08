@@ -69,6 +69,8 @@ function explain120(event: string, date: string): string | null {
 const code = (l: string) => (l === '上吉' ? 'S' : l === '吉' ? 'Y' : 'X');
 const zcode = (t?: string) => ({ 上吉: 'A', 次吉: 'B', 平: 'P', 凶: 'X', 大凶: 'Z' } as Record<string, string>)[t ?? ''] ?? '?';
 const months = Object.keys(base.events.banjia);
+// 整个文件同步算 90 多秒；每条测试后让出一次事件循环，免得测试进程的通信超时（「Timeout calling onTaskUpdate」）
+afterEach(() => new Promise((r) => setTimeout(r)));
 /** 十二「节」：交节即换月建。 */
 const JIE = new Set(['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒']);
 
@@ -466,7 +468,9 @@ describe('1.20.0：婚嫁看新人（D-0018），只改带生肖的婚嫁综合�
 describe('1.21.0：杨公忌、青龙黄黑道、婚嫁加项、时破五不遇（D-0019）；变化全部可解释', () => {
   const Z = ['A', 'B', 'P', 'X', 'Z'];
   const down = (c: string) => (Z.indexOf(c) <= 2 ? Z[Z.indexOf(c) + 1] : c);
-  const ygj = (d: string) => baishiJi(dayFacts(d)).some((w) => w.name === '杨公忌日');
+  // 按日期缓存：原来逐事逐日重算历法约 15 万次，同步跑 30 多秒，会卡住测试进程的通信（断言不变）
+  const ygjMemo = new Map<string, boolean>();
+  const ygj = (d: string) => ygjMemo.get(d) ?? ygjMemo.set(d, baishiJi(dayFacts(d)).some((w) => w.name === '杨公忌日')).get(d)!;
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
   it('《玉匣记》专项逐日不变', () => {
     expect(v1210.events).toEqual(v1200.events);
