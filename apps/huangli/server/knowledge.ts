@@ -10,8 +10,8 @@
 import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
-import { FIELDS, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiHit, type DianjiIndex } from '../src/domain/dianji';
-import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle } from '../src/domain/dianjiClean';
+import { FIELDS, SEARCH_PAGE, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
 
@@ -70,15 +70,30 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
     const main = own ?? kmain ?? paths[0];
     const order = [main, ...(tables ? [tables] : []), ...(own && kmain ? [kmain] : []), ...paths.filter((x) => x !== main && x !== kmain && x !== tables)];
     // 清理后几乎没有正文的分篇不列
-    const kept: string[] = [];
-    for (const p of order) if (p === main || cleanDoc(await files.read(p), titles).replace(/\s+/g, '').length > 400) kept.push(p);
-    const lines = cleanDoc(await files.read(main), titles).split('\n');
+    const kept: { p: string; text: string }[] = [];
+    for (const p of order) {
+      const text = cleanDoc(await files.read(p), titles);
+      if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text });
+    }
+    const lines = kept[0].text.split('\n');
+    // 文件名看不出篇名的分段笔记：取该篇第一个像样的章节名；取不到（或与前篇重名）才叫「读书笔记 N」
+    let n = 0;
+    const used = new Set<string>();
+    const docs = kept.map(({ p, text }) => {
+      let title = p === own ? '白话讲解' : p === tables ? '全部表格' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles);
+      if (!title) {
+        n++;
+        const t = noteTitle(text);
+        title = t && !used.has(t) ? t : `读书笔记 ${n}`;
+      }
+      used.add(title);
+      return { path: p, title };
+    });
     books.push({
       id,
       ...info,
       toc: lines.filter((l) => /^##\s/.test(l)).map((l) => plain(l.replace(/^#+\s*/, ''))).filter(Boolean).slice(0, 40),
-      // 没有标题的分段笔记按顺序叫「读书笔记 1、2……」（原先都叫「其他」，读者分不清）
-      docs: ((n) => kept.map((p) => ({ path: p, title: p === own ? '白话讲解' : p === tables ? '全部表格' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles) || `读书笔记 ${++n}` })))(0),
+      docs,
     });
   }
   const fields = FIELDS.map((f) => ({ id: f.id, books: books.filter((b) => b.field === f.id) })).filter((f) => f.books.length);
@@ -95,29 +110,71 @@ const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
   return t;
 };
 
-/** 行级检索（在清理后的文字上）：所有词（空格分开）同在一行即命中；附最近的标题。 */
-export async function search(read: DocReader, built0: Built, q: string, limit = 300): Promise<{ total: number; hits: DianjiHit[] }> {
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5);
-  if (!terms.length) return { total: 0, hits: [] };
-  const hits: DianjiHit[] = [];
-  let total = 0;
+// ---------- 繁简通查 ----------
+const ZI = 'sources/data/qiming-zi.json';
+let variants: Promise<Map<string, string>> | null = null;
+/** 起名字库（z 简体、fan 首选繁体、fan_all 全部繁体）→ 每个字的全部写法（含自身）；只收有异写的字。 */
+export function variantTable(json: string): Map<string, string> {
+  const { chars } = JSON.parse(json) as { chars: Record<string, { z: string; fan: string; fan_all?: { z: string }[] }> };
+  const m = new Map<string, Set<string>>();
+  for (const c of Object.values(chars)) {
+    const group = [c.z, c.fan, ...(c.fan_all ?? []).map((x) => x.z)];
+    for (const ch of group) {
+      const s = m.get(ch) ?? new Set<string>();
+      for (const g of group) s.add(g);
+      m.set(ch, s);
+    }
+  }
+  return new Map([...m].filter(([, s]) => s.size > 1).map(([k, s]) => [k, [...s].join('')]));
+}
+/** 一个检索词 → 正则：有繁简异写的字换成字符组，如「开业」→ [开開][业業]。 */
+export function termPattern(term: string, v: Map<string, string>): RegExp {
+  const esc = (c: string) => c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  const src = [...term].map((c) => (v.has(c) ? `[${[...v.get(c)!].map((x) => x.replace(/[\\\]^-]/g, '\\$&')).join('')}]` : esc(c))).join('');
+  return new RegExp(src, 'iu');
+}
+
+/**
+ * 行级检索（在清理后的文字上）：所有词（空格分开）同在一行即命中；附最近的标题。繁简互查。
+ * 每次只回一页（SEARCH_PAGE 处，从 offset 起）；book／field 只筛结果，books 总按全部命中计数（给筛选框）。
+ */
+export async function search(
+  read: DocReader,
+  built0: Built,
+  q: string,
+  opt: { offset?: number; book?: string; field?: string; variants?: Map<string, string> } = {},
+): Promise<Omit<DianjiSearch, 'q'>> {
+  const terms = q.split(/\s+/).filter(Boolean).slice(0, 5);
+  const offset = Math.max(0, Math.floor(opt.offset ?? 0)) || 0;
+  const out: Omit<DianjiSearch, 'q'> = { total: 0, offset, hits: [], books: [], forms: [] };
+  if (!terms.length) return out;
+  const res = terms.map((t) => termPattern(t, opt.variants ?? new Map()));
+  const forms = new Set<string>();
   for (const f of built0.index.fields)
-    for (const b of f.books)
+    for (const b of f.books) {
+      let n = 0;
+      const shown = (!opt.book || opt.book === b.id) && (!opt.field || opt.field === f.id);
       for (const d of b.docs) {
-        const lines = (await read(d.path)).split('\n');
+        const doc = await read(d.path);
+        if (!res[0].test(doc)) continue;
         let heading = '';
-        lines.forEach((line, i) => {
+        doc.split('\n').forEach((line, i) => {
           if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
-          const low = line.toLowerCase();
-          if (!terms.every((t) => low.includes(t))) return;
-          total++;
-          if (hits.length >= limit) return;
+          if (!res.every((r) => r.test(line))) return;
+          n++;
+          if (!shown) return;
+          out.total++;
+          if (out.total <= offset || out.hits.length >= SEARCH_PAGE) return;
+          for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
           const text = plain(line.replace(/\|/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
-          const at = Math.max(0, text.toLowerCase().indexOf(terms[0]) - 50);
-          hits.push({ path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : '') });
+          const at = Math.max(0, text.search(res[0]) - 50);
+          out.hits.push({ path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : '') });
         });
       }
-  return { total, hits };
+      if (n) out.books.push({ id: b.id, title: b.title, field: f.id, n });
+    }
+  out.forms = [...forms];
+  return out;
 }
 
 // ---------- 解梦：《解梦大全》下篇象征条目 ----------
@@ -185,7 +242,13 @@ export async function handleKnowledgeRequest(
     if (what === 'index') return { status: 200, body: b.index };
     if (what === 'search') {
       const q = (req.params.get('q') ?? '').slice(0, 40);
-      return { status: 200, body: { q, ...(await search(read, b, q)) } };
+      // 繁简表读不到也照常检索（只是不通查）；下次再试
+      variants ??= env.files.read(ZI).then(variantTable, () => {
+        variants = null;
+        return new Map<string, string>();
+      });
+      const opt = { offset: Number(req.params.get('o')) || 0, book: req.params.get('b') || undefined, field: req.params.get('f') || undefined, variants: await variants };
+      return { status: 200, body: { q, ...(await search(read, b, q, opt)) } };
     }
     if (what === 'dream') {
       dreams ??= pre ? pre.dreams() : dreamIndex(env.files, b.titles);
@@ -206,5 +269,6 @@ export async function handleKnowledgeRequest(
 export const resetKnowledgeIndex = () => {
   built = null;
   dreams = null;
+  variants = null;
   cleaned.clear();
 };

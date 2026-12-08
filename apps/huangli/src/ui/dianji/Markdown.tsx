@@ -132,12 +132,67 @@ function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]
   );
 }
 
-export function Markdown({ src, path, links, terms = [], line }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null }) {
+/** 标题的可读文字（与书目里的目录同一算法，用来按章节名跳转）。 */
+const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
+interface Head { i: number; level: number; text: string }
+
+/** 本篇目录：桌面（≥1024）在正文右侧常驻；手机、平板用右下角「目录」按钮拉出。另有「回到顶部」。 */
+function Toc({ heads, jump }: { heads: Head[]; jump: (i: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const [far, setFar] = useState(false);
+  useEffect(() => {
+    const on = () => setFar(window.scrollY > 900);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const list = (
+    <ol>
+      {heads.map((h) => (
+        <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
+          <button type="button" onClick={() => { setOpen(false); jump(h.i); }}>{h.text}</button>
+        </li>
+      ))}
+    </ol>
+  );
+  return (
+    <>
+      {heads.length > 1 && <nav className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
+      <div className="dj-fab">
+        {heads.length > 1 && <button type="button" className="dj-fab-toc" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
+        {far && <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>回到顶部</button>}
+      </div>
+      {open && (
+        <>
+          <div className="dj-toc-mask" onClick={() => setOpen(false)} />
+          <div className="dj-toc-sheet" role="dialog" aria-label="本篇目录">
+            <header><b>本篇目录</b><button type="button" onClick={() => setOpen(false)}>收起</button></header>
+            {list}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+export function Markdown({ src, path, links, terms = [], line, section, toc }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean }) {
   const blocks = useMemo(() => parseMarkdown(src), [src]);
-  // 长篇分段显示；要跳到的那一行所在的块一定先显示出来
-  const need = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) + 20 : 0;
+  const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text) }] : [])), [blocks]);
+  // 长篇分段显示；要跳到的那一行（或那一节）所在的块一定先显示出来
+  const secAt = section ? heads.find((h) => h.text === section)?.i ?? -1 : -1;
+  const need = Math.max(line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) + 20 : 0, secAt + 20);
   const [limit, setLimit] = useState(Math.max(PAGE_BLOCKS, need));
+  const [goto, setGoto] = useState<number | null>(secAt >= 0 ? secAt : null);
+  const jump = (i: number) => {
+    if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
+    setGoto(i);
+  };
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (goto === null || !ref.current) return;
+    ref.current.querySelector(`[data-line="${blocks[goto]?.line}"]`)?.scrollIntoView({ block: 'start' });
+    setGoto(null);
+  }, [goto, limit, blocks]);
   useEffect(() => {
     if (!line || !ref.current) return;
     const els = [...ref.current.querySelectorAll<HTMLElement>('[data-line]')];
@@ -149,36 +204,39 @@ export function Markdown({ src, path, links, terms = [], line }: { src: string; 
   }, [src, line]);
   const il = (t: string) => inline(t, path, links, terms);
   return (
-    <div className="dj-md" ref={ref}>
-      {blocks.slice(0, limit).map((b, i) => {
-        const at = { 'data-line': b.line };
-        switch (b.t) {
-          case 'h': {
-            const H = `h${Math.min(6, b.level + 1)}` as 'h2';
-            return <H key={i} {...at}>{il(b.text)}</H>;
+    <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
+      <div className="dj-md" ref={ref}>
+        {blocks.slice(0, limit).map((b, i) => {
+          const at = { 'data-line': b.line };
+          switch (b.t) {
+            case 'h': {
+              const H = `h${Math.min(6, b.level + 1)}` as 'h2';
+              return <H key={i} {...at}>{il(b.text)}</H>;
+            }
+            case 'p':
+              return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{il(s)}</Fragment>)}</p>;
+            case 'quote':
+              return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{il(s)}</Fragment>)}</blockquote>;
+            case 'list': {
+              const L = b.ordered ? 'ol' : 'ul';
+              // 缩进的子项不编号
+              return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{il(s.slice(1))}</li> : <li key={j}>{il(s)}</li>))}</L>;
+            }
+            case 'table':
+              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} hit={!!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line} />;
+            case 'code':
+              return <pre key={i} {...at}><code>{marked(b.text, terms)}</code></pre>;
+            default:
+              return <hr key={i} {...at} />;
           }
-          case 'p':
-            return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{il(s)}</Fragment>)}</p>;
-          case 'quote':
-            return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{il(s)}</Fragment>)}</blockquote>;
-          case 'list': {
-            const L = b.ordered ? 'ol' : 'ul';
-            // 缩进的子项不编号
-            return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{il(s.slice(1))}</li> : <li key={j}>{il(s)}</li>))}</L>;
-          }
-          case 'table':
-            return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} hit={!!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line} />;
-          case 'code':
-            return <pre key={i} {...at}><code>{marked(b.text, terms)}</code></pre>;
-          default:
-            return <hr key={i} {...at} />;
-        }
-      })}
-      {blocks.length > limit && (
-        <button type="button" className="pro-back dj-more-blocks" onClick={() => setLimit(limit + PAGE_BLOCKS)}>
-          继续显示（还有 {blocks.length - limit} 段）
-        </button>
-      )}
+        })}
+        {blocks.length > limit && (
+          <button type="button" className="pro-back dj-more-blocks" onClick={() => setLimit(limit + PAGE_BLOCKS)}>
+            继续显示（还有 {blocks.length - limit} 段）
+          </button>
+        )}
+      </div>
+      {toc && <Toc heads={heads} jump={jump} />}
     </div>
   );
 }

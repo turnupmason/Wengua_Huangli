@@ -2,13 +2,13 @@
  * 「典籍」频道：古籍要义（docs/knowledge/）放进 App，外加八字合婚、解梦、古书论日论年、房子坐向配日子等工具（六壬起课、奇门起局 2026-12-07 移出，留给以后的软件）。
  * 整块按需加载（App.tsx 用 lazy），内容从 /api/knowledge 取；服务器发来的文字已清理（不含内部语句）。
  *   #/dianji                              领域与书目、检索框、工具
- *   #/dianji/book?b=…&d=…&l=…&h=…          一本书：摘要、目录、全文
- *   #/dianji/search?q=…                   全文检索
+ *   #/dianji/book?b=…&d=…&l=…&h=…&s=…      一本书：摘要、目录、全文（l 跳到行，h 标亮的词，s 跳到章节）
+ *   #/dianji/search?q=…&f=…&b=…&o=…       全文检索（f 门类、b 书、o 从第几处起）
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, dianjiAccess, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, dianjiAccess, searchHints, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -138,7 +138,7 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
   );
 }
 
-function Reader({ path, ctx, terms, line }: { path: string; ctx: Ctx; terms: string[]; line: number | null }) {
+function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const open = dianjiAccess('fulltext', ctx.ent) === 'open';
   const { data, error } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
   const links: MdLinks = {
@@ -149,7 +149,7 @@ function Reader({ path, ctx, terms, line }: { path: string; ctx: Ctx; terms: str
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文">
-      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} />}
+      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc />}
     </Gate>
   );
 }
@@ -159,12 +159,18 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   if (!ctx.index) return <p className="alm-state">正在取书目…</p>;
   if (!b) return <p className="alm-state">书目里没有这本书。<a href="#/dianji">回典籍</a></p>;
   const d = b.docs.find((x) => x.path === q.get('d'))?.path ?? b.docs[0]?.path;
+  const at = b.docs.findIndex((x) => x.path === d);
+  const [prev, next] = [b.docs[at - 1], b.docs[at + 1]];
   const terms = (q.get('h') ?? '').split(/\s+/).filter(Boolean);
   const tool = TOOLS.find((t) => t.id === TOOL_OF_BOOK[b.id]);
+  const back = terms.length ? lastSearch() : null;
+  // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
+  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{t}</a></li>)}</ol>;
   return (
-    // has-doc：从篇目点进某一篇时，手机上把正文排到篇目表前面（dianji.css）
-    <div className={`dj-page${q.get('d') ? ' has-doc' : ''}`}>
+    // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
+    <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
       <Crumbs field={b.field} book={b} />
+      {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
       <header className="dj-head">
         <h1>
           {b.title}
@@ -180,12 +186,6 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>讲什么</dt><dd>{b.about}</dd>
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>
-        {b.toc.length > 0 && (
-          <details>
-            <summary>目录（{b.toc.length} 节）</summary>
-            <ol>{b.toc.map((t, i) => <li key={i}>{t}</li>)}</ol>
-          </details>
-        )}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -193,49 +193,143 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           </p>
         )}
       </section>
-      {b.docs.length > 1 && (
-        <section className="dj-files">
-          <div>
-            <h3>篇目</h3>
-            <ul>{b.docs.map((x) => <li key={x.path}><a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>{x.title}</a></li>)}</ul>
-          </div>
-        </section>
+      {(b.docs.length > 1 || b.toc.length > 0) && (
+        <details className="pro-card dj-files" open={!q.get('d')}>
+          <summary>目录<small>{b.docs.length > 1 ? `${b.docs.length} 篇` : `${b.toc.length} 节`}</small></summary>
+          {b.docs.length > 1 ? (
+            <ol>
+              {b.docs.map((x, i) => (
+                <li key={x.path}>
+                  <a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>{x.title}</a>
+                  {i === 0 && b.toc.length > 0 && sections(x.path)}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            sections(b.docs[0].path)
+          )}
+        </details>
       )}
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
-          <h3>{b.docs.find((x) => x.path === d)?.title}</h3>
-          <Reader path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} />
+          <h3>{b.docs[at]?.title}</h3>
+          <Reader path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
+          {(prev || next) && (
+            <nav className="dj-pager" aria-label="上一篇、下一篇">
+              {prev ? <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇</small>{prev.title}</a> : <span />}
+              {next ? <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇 ›</small>{next.title}</a> : <span />}
+            </nav>
+          )}
         </article>
       )}
     </div>
   );
 }
 
-function SearchPage({ ctx, q }: { ctx: Ctx; q: string }) {
+/** 检索页地址：q 词，o 从第几处起，f 门类，b 书。 */
+const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
+  const s = new URLSearchParams({ q: p.q });
+  if (p.f) s.set('f', p.f);
+  if (p.b) s.set('b', p.b);
+  if (p.o) s.set('o', String(p.o));
+  return `#/dianji/search?${s}`;
+};
+/** 从检索结果点进原文前记下地址与滚动位置；回来时（浏览器返回或「回到检索结果」）滚回原处。 */
+const POS = 'dj-search-pos';
+const savePos = () => {
+  try {
+    sessionStorage.setItem(POS, JSON.stringify({ h: location.hash, y: window.scrollY }));
+  } catch { /* 无痕模式等存不了：只是回来不能滚回原处 */ }
+};
+function lastSearch(): { h: string; y: number } | null {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(POS) ?? 'null');
+    return typeof p?.h === 'string' && p.h.startsWith('#/dianji/search?') ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
+  const q = p.get('q') ?? '';
+  const o = Math.max(0, Number(p.get('o')) || 0);
+  const fb = p.get('b') ?? '';
+  const ff = p.get('f') ?? '';
   const open = dianjiAccess('search', ctx.ent) === 'open';
-  const { data, error } = useRemote<DianjiSearch>(open && q ? `q:${q}` : null, () => searchDianji(q));
+  const key = `${q}|${o}|${fb}|${ff}`;
+  const { data, error, dataKey } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
+  const ready = data && dataKey === key ? data : null;
+  useEffect(() => {
+    const pos = ready && lastSearch();
+    if (pos && pos.h === location.hash) window.scrollTo(0, pos.y);
+  }, [ready]);
   const terms = q.split(/\s+/).filter(Boolean);
+  const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
   const mark = (s: string) => {
-    const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
     return s.split(re).map((x, i) => (i % 2 ? <mark key={i}>{x}</mark> : x));
   };
   const groups = new Map<string, DianjiSearch['hits']>();
-  for (const h of data?.hits ?? []) groups.set(h.path, [...(groups.get(h.path) ?? []), h]);
+  for (const h of ready?.hits ?? []) groups.set(h.path, [...(groups.get(h.path) ?? []), h]);
+  const hints = searchHints(q);
+  const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
+  const all = ready?.books.reduce((n, b) => n + b.n, 0) ?? 0;
+  const fieldN = (id: string) => ready?.books.filter((b) => b.field === id).reduce((n, b) => n + b.n, 0) ?? 0;
+  const pager = ready && (o > 0 || o + ready.hits.length < ready.total) && (
+    <nav className="dj-pager" aria-label="翻页">
+      {o > 0 ? <a href={searchHref({ q, f: ff, b: fb, o: Math.max(0, o - SEARCH_PAGE) })}><small>‹ 上一页</small>前 {Math.min(o, SEARCH_PAGE)} 处</a> : <span />}
+      {o + ready.hits.length < ready.total ? (
+        <a className="is-next" href={searchHref({ q, f: ff, b: fb, o: o + SEARCH_PAGE })}><small>下一页 ›</small>再看 {Math.min(SEARCH_PAGE, ready.total - o - ready.hits.length)} 处</a>
+      ) : <span />}
+    </nav>
+  );
   return (
     <div className="dj-page">
       <Crumbs />
       <header className="dj-head">
         <h1>检索</h1>
         <SearchBox initial={q} />
+        <p className="dj-note">繁体、简体都能搜到。</p>
       </header>
+      {hints.length > 0 && (
+        <p className="dj-hint">
+          {hints.map((h) => (
+            <span key={h.word}>
+              古书里「{h.word}」多写作（点一下改搜）：
+              {h.alts.map((a) => <a key={a} href={searchHref({ q: q.replace(h.word, a) })} aria-label={`改搜「${q.replace(h.word, a)}」`}>{a}</a>)}
+            </span>
+          ))}
+        </p>
+      )}
       <Gate feature="search" ctx={ctx} title="全文检索">
         {error ? (
           <Failed error={error} />
-        ) : !q ? null : !data || data.q !== q.slice(0, 40) ? (
+        ) : !q ? null : !ready ? (
           <p className="alm-state">正在检索…</p>
         ) : (
           <>
-            <p className="pro-intro">「{q}」共 {data.total} 处{data.total > data.hits.length ? `，先列 ${data.hits.length} 处` : ''}。多个词用空格分开，须同在一句。</p>
+            <p className="pro-intro">
+              「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
+              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句。
+            </p>
+            {(ready.books.length > 1 || fb || ff) && (
+              <div className="dj-filter">
+                <label>
+                  门类
+                  <select value={ff} onChange={(e) => go({ f: e.target.value, b: '' })}>
+                    <option value="">全部门类（{all}）</option>
+                    {FIELDS.filter((f) => fieldN(f.id)).map((f) => <option key={f.id} value={f.id}>{f.label}（{fieldN(f.id)}）</option>)}
+                  </select>
+                </label>
+                <label>
+                  书
+                  <select value={fb} onChange={(e) => go({ b: e.target.value })}>
+                    <option value="">{ff ? '本门类全部' : '全部书'}</option>
+                    {ready.books.filter((b) => !ff || b.field === ff).map((b) => <option key={b.id} value={b.id}>{b.title}（{b.n}）</option>)}
+                  </select>
+                </label>
+              </div>
+            )}
             {[...groups].map(([path, hits]) => {
               const b = bookOf(ctx.index, path);
               return (
@@ -244,7 +338,7 @@ function SearchPage({ ctx, q }: { ctx: Ctx; q: string }) {
                   <ul>
                     {hits.map((h) => (
                       <li key={h.line}>
-                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(q)}`)}>
+                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={savePos}>
                           {h.heading && <small>{h.heading}</small>}
                           <span>{mark(h.text)}</span>
                         </a>
@@ -254,6 +348,7 @@ function SearchPage({ ctx, q }: { ctx: Ctx; q: string }) {
                 </section>
               );
             })}
+            {pager}
           </>
         )}
       </Gate>
@@ -294,7 +389,7 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
   const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index };
   const sub = path.replace(/^\/dianji\/?/, '');
   if (sub === 'book') return <BookPage ctx={ctx} q={q} />;
-  if (sub === 'search') return <SearchPage ctx={ctx} q={q.get('q') ?? ''} />;
+  if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
   if (sub.startsWith('tool/')) return <ToolPage ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
   if (path === '/tuisuan') return <TuisuanHome />;

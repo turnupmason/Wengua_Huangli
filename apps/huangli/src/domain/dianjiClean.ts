@@ -118,5 +118,28 @@ export function cleanTitle(s: string, titles: Record<string, string> = {}): stri
   );
 }
 
+/** 泛称或接上篇的小标题，不拿来当篇名。 */
+const GENERIC_HEAD = /^(正文|目录|全书|版本|书名页|.*体例|章首说明|附录标题|表的结构|机读表|逐字表|未见)|（续）|\(续\)|末[：:例]|之末|^衔接|疑点|页眉|后半$|说明」?$/;
+/** 没有篇名的分段笔记：取清理后正文里第一个像样的二、三级标题（去编号、页码、括注），取不到返回空串。 */
+export function noteTitle(cleaned: string): string {
+  for (const l of cleaned.split('\n')) {
+    const m = l.match(/^#{2,3}\s+(.+)/);
+    if (!m || GENERIC_HEAD.test(m[1])) continue;
+    const t = m[1]
+      .replace(/[*`_]/g, '')
+      .replace(/[（(][^）)]*[）)]/g, '')
+      .replace(/^[〇一二三四五六七八九十百]+、\s*/, '')
+      .replace(/^\d+\s*[.、．]\s*/, '')
+      .replace(/§\s*\d+/g, '')
+      .replace(/\bp\.?\s*\d+(\s*[–—-]\s*p?\d+)?/gi, '')
+      .replace(/第\s*\d+\s*页/g, '')
+      .trim()
+      .replace(/^[「『](.+)[」』]$/, '$1');
+    if (t.length < 2 || GENERIC_HEAD.test(t) || INTERNAL.test(t)) continue;
+    return t.length > 24 ? `${t.slice(0, 24)}…` : t;
+  }
+  return '';
+}
+
 /** 不在 App 上列出的文件：扫描书签、交接稿、对照录文，以及只有总目与覆盖说明的总览页。 */
 export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|B013-鳌头通书\.md$|B083-择吉术\.md$/i;

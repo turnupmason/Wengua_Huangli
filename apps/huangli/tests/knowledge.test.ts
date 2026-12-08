@@ -98,5 +98,42 @@ describe('/api/knowledge', () => {
     expect(h.heading).toBeTruthy();
     expect(h.line).toBeGreaterThan(1);
     expect(h.text).toContain('涉害');
+    expect(r.offset).toBe(0);
+    expect(r.forms).toContain('涉害');
+  });
+
+  const find = async (qs: string) => (await call(`/api/knowledge/search?${qs}`, true)).body as DianjiSearch;
+  it('检索繁简通查：搜「開市」与「开市」结果一样', async () => {
+    const jian = await find(`q=${encodeURIComponent('开市')}`);
+    const fan = await find(`q=${encodeURIComponent('開市')}`);
+    expect(jian.total).toBeGreaterThan(0);
+    expect(fan.total).toBe(jian.total);
+    expect(fan.forms).toContain('开市');
+  });
+
+  it('检索翻页、按书按门类筛选；筛选框的计数不随筛选变', async () => {
+    const q = `q=${encodeURIComponent('吉')}`;
+    const p1 = await find(q);
+    expect(p1.total).toBeGreaterThan(600);
+    expect(p1.hits).toHaveLength(300);
+    const p2 = await find(`${q}&o=300`);
+    expect(p2.offset).toBe(300);
+    expect(p2.total).toBe(p1.total);
+    expect(p2.hits[0]).not.toEqual(p1.hits[0]);
+    expect(p1.books.reduce((n, b) => n + b.n, 0)).toBe(p1.total);
+    const one = p1.books[1];
+    const byBook = await find(`${q}&b=${one.id}`);
+    expect(byBook.total).toBe(one.n);
+    expect(byBook.hits.every((h) => h.book === one.title)).toBe(true);
+    expect(byBook.books).toEqual(p1.books);
+    const byField = await find(`${q}&f=${one.field}`);
+    expect(byField.total).toBe(p1.books.filter((b) => b.field === one.field).reduce((n, b) => n + b.n, 0));
+  }, 60000);
+
+  it('分段笔记按内容取篇名（《滴天髓》类分段不再叫「读书笔记」）', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    const titles = idx.fields.flatMap((f) => f.books.flatMap((b) => b.docs.map((d) => d.title)));
+    expect(titles).toContain('天道');
+    expect(titles.filter((t) => t.startsWith('读书笔记')).length).toBeLessThan(5);
   });
 });
