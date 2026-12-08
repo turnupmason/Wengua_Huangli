@@ -38,7 +38,7 @@ describe('G-08 u3 另有不宜', () => {
 
 describe('装修入伙日课', () => {
   it('动土→安门→安灶→入宅→安床，用现有事项规则，新建默认全选', () => {
-    expect(KE_TYPES.zhuangxiu.items.map((i) => i.ruleEvent)).toEqual(['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang']);
+    expect(KE_TYPES.zhuangxiu.items.map((i) => i.ruleEvent)).toEqual(['zhuangxiu', 'anmen', 'anzao', 'banjia', 'anchuang']);
     expect(newCommission('zhuangxiu', '2027-03').items).toEqual(['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang']);
     for (const it of KE_TYPES.zhuangxiu.items) expect(eventMonth('2027-03', it.ruleEvent!).days.length).toBe(31);
   });
@@ -47,7 +47,7 @@ describe('装修入伙日课', () => {
     expect(orderWarnings('zhuangxiu', at(ok))).toEqual([]);
     const w = orderWarnings('zhuangxiu', at({ ...ok, anmen: '2027-02-20' }));
     expect(w.map((x) => x.ids)).toEqual([['dongtu', 'anmen']]);
-    expect(w[0].text).toContain('安门（装大门）（2月20日）排在了动土（装修开工）（3月1日）之前');
+    expect(w[0].text).toContain('安门（装大门）（2月20日）排在了装修开工（3月1日）之前');
     expect(orderWarnings('zhuangxiu', at({ dongtu: '2027-05-01', banjia: '2027-04-20' })).map((x) => x.ids)).toEqual([['dongtu', 'banjia']]);
     // 入宅后很久才安床，同入宅日课一样提醒
     expect(orderWarnings('zhuangxiu', at({ banjia: '2027-04-01', anchuang: '2027-04-26' }))[0].text).toContain('之后 25 天');

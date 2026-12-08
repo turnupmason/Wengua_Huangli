@@ -94,7 +94,7 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'zhuangxiu',
     label: '装修入伙日课',
     items: [
-      { id: 'dongtu', label: '动土（装修开工）', ancient: '动土', ruleEvent: 'dongtu', needs: [], note: '与「选日子」里「动土装修」同一套规则筛日。填了宅主生日、选了大门朝向，一并按「我家」同一套规则配合。' },
+      { id: 'dongtu', label: '装修开工', ancient: '动土', ruleEvent: 'zhuangxiu', needs: [], note: '与「选日子」里「室内装修」同一套规则筛日（只看日子，不按大门朝向）；自建、新建要破土的，另看「破土动工」。填了宅主生日，一并按「我家」同一套规则配合。' },
       { id: 'anmen', label: '安门（装大门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了大门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了宅主生日，冲宅主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按大门朝向自定。' },
       { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '与「选日子」里「安灶」同一套规则筛日。' },
       { id: 'banjia', label: '入宅（入伙）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '与入宅日课的「入宅」同一套规则（《入宅移居吉日》干支表、破日与九星所害、四离四绝；冲宅主生肖不宜）。' },
@@ -530,7 +530,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
     const seq = KE_TYPES.zhuangxiu.items.filter((i) => dateOf(i.id));
     seq.slice(1).forEach((b, k) => {
       const a = seq[k];
-      if (dateOf(b.id)! < dateOf(a.id)!) out.push({ ids: [a.id, b.id], text: `装修入伙一般按动土、安门、安灶、入宅、安床的先后：现在${b.label}（${md(dateOf(b.id)!)}）排在了${a.label}（${md(dateOf(a.id)!)}）之前。` });
+      if (dateOf(b.id)! < dateOf(a.id)!) out.push({ ids: [a.id, b.id], text: `装修入伙一般按装修开工、安门、安灶、入宅、安床的先后：现在${b.label}（${md(dateOf(b.id)!)}）排在了${a.label}（${md(dateOf(a.id)!)}）之前。` });
     });
   }
   // 安床离婚期太远（第三轮 G-14）：只提醒

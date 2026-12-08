@@ -640,14 +640,28 @@ describe('1.24.0：剃头《鳌头》一票按卷三剃头篇（D-0020 追加 B-
 describe('1.25.0：第四轮裁决（D-0021，R-YXJ-1O0-001）；不带「我家」时只有带生肖的婚嫁变，另新增「室内装修」', () => {
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
   const without = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'zhuangxiu'));
-  it('《玉匣记》专项、不带生肖的综合等级、月历、十二时辰与 1.24.0 相同；室内装修逐日与破土动工相同', () => {
+  it('《玉匣记》专项、不带生肖的综合等级、月历与 1.24.0 相同；室内装修逐日与破土动工相同', () => {
     expect(without(base.events)).toEqual(v1240.events);
     expect(without(base.zonghe)).toEqual(v1240.zonghe);
     expect((base.events as Record<string, unknown>).zhuangxiu).toEqual(v1240.events.dongtu);
     expect((base.zonghe as Record<string, unknown>).zhuangxiu).toEqual(v1240.zonghe.dongtu);
     expect(base.jiaqu).toEqual(v1240.jiaqu);
     expect(base.cells).toEqual(v1240.cells);
-    expect(base.hours2026_12).toEqual(v1240.hours2026_12);
+  });
+  it('十二时辰（R-YXJ-1O0-002）：只变 14 个，都变差——司命入夜不算黄道（戌、子、酉）、时冲月建压过贵人登天门（12-07 巳）', () => {
+    const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+    const order = ['A', 'B', 'P', 'X', 'Z'];
+    const changed: string[] = [];
+    for (const k of ['today', 'banjia'] as const)
+      base.hours2026_12[k].forEach((row, i) =>
+        [...row].forEach((c, h) => {
+          const was = v1240.hours2026_12[k][i][h];
+          if (c === was) return;
+          changed.push(`${k} ${i + 1}日${ZHI[h]}`);
+          expect(order.indexOf(c), `${k} ${i + 1} ${ZHI[h]}`).toBeGreaterThan(order.indexOf(was));
+        }),
+      );
+    expect(changed).toEqual(['today 6日戌', 'today 7日巳', 'today 13日子', 'today 18日戌', 'today 19日子', 'today 24日戌', 'today 30日酉', 'today 30日戌', 'banjia 6日戌', 'banjia 7日巳', 'banjia 19日子', 'banjia 30日酉', 'banjia 30日戌', 'banjia 31日子']);
   });
   it('撕页：「动土装修」改名「破土动工」，宜忌的事项不变（同级排序键改了，先后可能变）；搬家候选与等级不变', () => {
     const norm = (x: string[]) => x.map((y) => (y === '动土装修' ? '破土动工' : y)).sort();
