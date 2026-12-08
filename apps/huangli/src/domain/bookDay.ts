@@ -8,7 +8,7 @@
 import { Solar } from 'lunar-javascript';
 import { JIAZI, jiaziIndex, zi } from './ganzhi';
 // 地母经白话、五运六气的一句话与「今日」页同一份（server/today-explain.ts 是纯数据，不含服务器代码）
-import { DIMU_BAIHUA, LIUQI, WUYUN, toJian } from '../../server/today-explain';
+import { DIMU_BAIHUA, LIUQI, WUYUN, dimuText, toJian } from '../../server/today-explain';
 
 export interface BookLine { label: string; text: string }
 /** plain：一句白话（第三轮试用 n1 n4 y1：照抄原文，没有白话也没有结论）。 */
@@ -239,8 +239,8 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       plain: DIMU_BAIHUA[gz] ?? '',
       // 与「今日」页一样转简体（第三轮试用 y1：这里繁体、今日页简体，不一致）
       lines: [
-        { label: '诗', text: toJian(dm.shi) },
-        { label: '卜', text: toJian(dm.bu) },
+        { label: '诗', text: dimuText(dm.shi) },
+        { label: '卜', text: dimuText(dm.bu) },
         { label: '说明', text: '旧时通书都附的一首诗，预卜这一年庄稼、蚕桑、雨水、牲畜的好坏；诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。原书繁体，这里转为简体，只作民俗资料。' },
       ],
     });

@@ -91,6 +91,15 @@ describe('bookDay', () => {
 });
 
 describe('bookYear', () => {
+  it('地母经：罕用字显示为「□」并注明，疑误字加注，不改原文（第三轮 J-18）', () => {
+    const shi = (y: number) => pick(bookYear(y, tables), '《太岁地母经》').get('诗')!;
+    expect(shi(1986)).toContain('虾鱼入庭□（原书此处一字是罕用字，无法显示）');
+    expect(shi(1989)).toContain('龟□（原书此处一字是罕用字，无法显示）入沟渠');
+    expect(shi(1989)).toContain('杨楚及胡苏（「杨」「胡」疑为「扬」「湖」）');
+    expect(shi(1995)).toContain('丝帛入皆贵（「入」疑为「人」）');
+    expect(pick(bookYear(1994, tables), '《太岁地母经》').get('卜')).toContain('篷篙（疑为「蓬蒿」）');
+    for (let y = 1984; y < 2044; y++) expect(shi(y)).not.toMatch(/[-]/);
+  });
   it('2026 丙午：地母经与五运六气', () => {
     const y = bookYear(2026, tables);
     expect(pick(y, '《太岁地母经》').get('诗')).toMatch(/^太岁丙午年/); // 与今日页一样转简体（第三轮试用 y1）

@@ -11,7 +11,7 @@ import DIMU from './data/B064-dimujing.json';
 import ZHUYUE from './data/B079-zhuyue.json';
 import TAISHEN from './data/B050-taishen.json';
 import { dayFacts, nianZibai, riZibai } from './yuxiaji';
-import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, toJian } from './today-explain';
+import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } from './today-explain';
 import { shichenOf } from './shichen';
 import type { AlmanacZiliao, EventId, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
@@ -230,7 +230,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
     id: 'dimu',
     title: `地母经（${f.yearGanzhi}年）`,
     now: DIMU_BAIHUA[f.yearGanzhi],
-    rows: [['诗', toJian(dm.shi)], ['卜', toJian(dm.bu)]],
+    rows: [['诗', dimuText(dm.shi)], ['卜', dimuText(dm.bu)]],
     src: '《太岁地母经》（通书所载六十甲子本）；原书繁体，这里转为简体',
     note: undefined,
   });
