@@ -5,10 +5,11 @@
 ## 0. 最新状态（2026-12-07 晚；后来的会话先读这里）
 
 ### 0.1 线上与分支
-- 主线 `claude/huangli-bootstrap` @ `5560851`，与 `claude/dreamy-poincare-8dc8e5` 相同。**推主线 = 上线**：Cloudflare 自动构建（`npm run build:site`）并部署 Worker `wengua-huangli`，网页版在 https://wengualabs.com/huangli/app/ ，Workers Paid。
-- 线上已核对（2026-12-07 约 17 点）：黄历接口是 1.18.0；`/huangli/api/knowledge/index` 连续 30 次全部 200；360 宽下今日、选日子、典籍、推算都没有横向滚动。会员内容未登录回 401；`/kb/*` 回 404，资料不能直接下载。
+- 主线 `claude/huangli-bootstrap` @ `8019b71`（2026-12-07 夜创始人「合进主线」，由 `claude/qiming` 快进合并，含 mobile-ui、起名、第八批书、规则集 1.19.0／1.20.0、改价、AI 用户试用的全部修改）。**推主线 = 上线**：Cloudflare 自动构建（`npm run build:site`）并部署 Worker `wengua-huangli`，网页版在 https://wengualabs.com/huangli/app/ 。
+- 线上已核对（2026-12-07 夜，合并后）：新包已上线（今日页顶部「按要办的事挑日子」、撕页总评、时辰小表）；推算 6 个工具含起名；典籍 51 部；`/huangli/api/knowledge/index` 连续 10 次 200；375 宽无横向滚动。会员内容未登录回 sign-in。
+- 官网介绍页在 Wengua_Meihua（线上仍是「四十六部古籍」旧版）；本仓库 `site/huangli/index.html` 已改为五十一部典籍、新价格 $5.99／$29.99、新主标题，交官网会话接入（docs/site/INTEGRATION.md）。本仓库不推那个仓库。
+- App Store Connect、RevenueCat 后台价格要创始人改成 $5.99／$29.99（D-0017）；改之前 App 内显示的价格与商店实收可能不一致（网页版尚未开收费，原生壳未上架）。
 - 本机 `D:\Wengua_Huangli` 的检出还停在旧的 `0d5558c`，用前先 fetch。
-- 官网介绍页在 Wengua_Meihua，由另一个会话维护，46 部的版本在其分支 `site/huangli-46`。本仓库不推那个仓库。
 
 ### 0.2 这几天做完的（详见 CHANGELOG 2026-12-07 各条）
 - 规则集 1.14.0–1.18.0：六票合看、相主扶山（「我家」）、第七批书修订、年克阴府放宽、十二时辰四家合看（D-0010–D-0014，ZHENGLI 第十二至十五节）。
