@@ -48,20 +48,17 @@ async function selectedState(page) {
     await page.click('.alm-jia-eight >> text="西"'); // 大门朝西＝卯山
     assert(!(await page.$('.alm-list li')), `${name}: 没点「保存」前不重算`);
     await page.click('.alm-jia-ok');
-    await page.waitForSelector('.alm-toast');
-    assert((await page.textContent('.alm-toast')).includes('已按你家重新算好'), `${name}: 保存后浮出「已算好」提示`);
+    await page.waitForSelector('.alm-toast-inline');
+    assert((await page.textContent('.alm-toast-inline')).includes('已按你家重新算好'), `${name}: 保存后选事区下写一句「已算好」`);
     await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
     await page.waitForSelector('.alm-list li');
     // 底部条只在日历和候选列表都滚出屏幕时出现（第二轮试用：别压住日历）
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    if (name === 'desktop') {
-      // 桌面左栏日历跟着屏幕走（第二轮试用 n4），日历一直在屏幕上，不出底部条
-      await page.evaluate(() => window.scrollTo(0, 1500));
-      await page.waitForTimeout(300);
-      const top = await page.$eval('.alm-cal', (e) => e.getBoundingClientRect().top);
-      assert(top >= 0 && top < 120 && !(await page.$('.alm-bar')), `${name}: 往下滚到右栏详情时日历仍在屏幕上（top ${Math.round(top)}），不出底部条`);
-    }
-    const barSel = name === 'desktop' ? '.alm-calnote' : '.alm-bar';
+    await page.waitForTimeout(300);
+    // 桌面左栏不再固定高度、栏内滚动（第三轮 F-14：最吉卡、候选被切掉），两栏跟页面一起滚
+    // 第三轮 F-13：详情在屏幕上时不出底部条（免得压住理由）；天数看日历上方那一行
+    assert(!(await page.$('.alm-bar')), `${name}: 滚到详情时不出底部条`);
+    const barSel = '.alm-calnote';
     await page.waitForSelector(barSel);
     const bar = await page.textContent(barSel);
     const bm = /宜搬家入宅(?:：|的好日子 )(\d+)\s*天(?:（另 (\d+) 天可考虑）|，另有 (\d+) 天可以考虑)?/.exec(bar);
@@ -71,7 +68,7 @@ async function selectedState(page) {
     let s = await selectedState(page);
     assert(s.leafDay === "24" && s.list === "24" && s.hash.includes("d=2026-12-24"), `${name}: 填好「我家」后自动选中第一个候选 24 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
-    if (name !== 'desktop') await page.click('.alm-bar button');
+    await page.$eval('#candidates', (e) => e.scrollIntoView());
     await page.click('.alm-list li:nth-child(3) button');
     await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '1');
     s = await selectedState(page);

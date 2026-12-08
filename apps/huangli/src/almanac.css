@@ -430,3 +430,60 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-teaser { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ji); background: color-mix(in srgb, var(--ji) 8%, transparent); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
 .alm-teaser b { color: var(--ji); font-size: var(--fs-lg); }
 .alm-teaser small { display: block; margin-top: 4px; color: var(--mo-2); font-size: var(--fs-sm); }
+
+
+/* ---- 第三轮试用（选日子、分享、预告）：只加选日子页自己的类，不动全站字号档位 ---- */
+/* 分享来的结论卡（E-01） */
+.alm-snap { margin-bottom: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--ji); background: var(--ji-bg); font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
+.alm-snap p { margin: 0 0 4px; }
+.alm-snap-head { font: 600 var(--fs-sm) var(--sn); color: var(--ji); letter-spacing: 0.06em; }
+.alm-snap b { font: 600 var(--fs-lg) var(--hd); }
+.alm-snap .seal { transform: none; vertical-align: 2px; }
+.alm-snap button { min-height: 44px; margin-top: 4px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--ji); background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+/* 合婚提示、整年降级：中性信息块，不用整块红色警告（F-27、F-10） */
+.alm-infoline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo-2); font: var(--fs-md)/1.7 var(--sn); }
+.alm-infoline summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--mo); font-weight: 600; }
+.alm-infoline p { margin: 4px 0 0; }
+.alm-yeardown { border-left: 4px solid var(--jin); }
+.alm-yeardown b { color: var(--mo); }
+/* 「已挑好」一句写在选事区下面，不再浮在日历上（F-13） */
+.alm-toast-inline { margin: 10px 0 0; padding: 6px 12px; border-radius: 10px; background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md)/1.6 var(--sn); }
+/* 等级怎么来的；降一等用琥珀色，不用绿色（B-04、L-06） */
+.alm-verdict .alm-tierwhy { margin: 6px 0 4px; color: var(--mo-2); }
+.alm-xz p.is-minor { color: var(--jin); }
+.alm-xz p.is-good { color: var(--ji); }
+.alm-xz p.is-bad { color: var(--xiong); }
+.alm-xz-hours p.is-night { color: var(--mo-3); }
+.alm-xz-hours details.alm-src summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+/* 满月日：前后最近的好日子（B-24） */
+.alm-manyue-box .alm-src { margin: 4px 2px 0; }
+.alm-manyue-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 2px 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.alm-manyue-alt button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+/* 「平」的相对最好：中性灰，不包装成好日子；最凶另起一段（F-11） */
+.alm-rank-row.is-flat .alm-rank-head i { background: var(--mo-3); }
+.alm-rank-row.is-flat button { background: none; }
+.alm-rank-sep { width: 100%; margin: 2px 0; border: 0; border-top: 1px solid var(--rule-2); }
+/* 0 天不用大号绿字（L-06） */
+.alm-calnote b.is-zero { color: var(--mo-2); }
+/* 全年视图：「只看周末」用胶囊按钮（F-07） */
+.alm-year-wk button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-year-wk button[aria-pressed='true'] { border-color: var(--ji); background: var(--ji-bg); color: var(--ji); }
+.alm-year-wk small { color: var(--mo-3); font-size: var(--fs-sm); }
+/* 杨公忌红字：比 .alm-list .t b 更具体，不被盖掉（F-22） */
+.alm-list .t small b.is-ygj { display: inline; color: var(--xiong); font: 600 var(--fs-md)/1.7 var(--sn); }
+/* 锁卡正文左对齐（D-12） */
+.alm-lock-text { text-align: left; }
+/* 桌面：左栏不再固定高度、栏内滚动（F-14：最吉卡、候选、全年被切掉，又没有滚动条） */
+@media (min-width: 1000px) {
+  .app .alm-page > .alm-calwrap { position: static; max-height: none; overflow: visible; padding: 0; }
+}
+/* 平板：选定事项后选事区也收成一行，日历不被挤到下面（F-03） */
+@media (min-width: 681px) and (max-width: 999px) {
+  .alm-picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); font: var(--fs-md) var(--sn); color: var(--mo-2); }
+  .alm-picked b { color: var(--zhu); font: 600 var(--fs-lg) var(--hd); }
+  .alm-picked button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+  .alm-pick.is-folded .alm-label, .alm-pick.is-folded .alm-groups, .alm-pick.is-folded .alm-events, .alm-pick.is-folded .alm-event-plain { display: none; }
+}
+.alm-bar b.is-zero { color: inherit; }
+/* 选了事时撕页总评：通用的那句退成小字（A-13） */
+.leaf-sum small { display: block; margin-top: 4px; font-weight: 400; opacity: .85; }

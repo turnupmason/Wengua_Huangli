@@ -56,7 +56,8 @@ export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id =
 /** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 /** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
-const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '勉强，古书说法不一', 凶: '别办', 大凶: '千万别办' };
+// 凶日用中性的说法（第三轮 B-24：「千万别办」太吓人）
+const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '勉强，古书说法不一', 凶: '不宜，另挑日子', 大凶: '很不宜，另挑日子' };
 // 「平」若没有一部书说不宜（是和你家、新人不合降下来的），不说「古书说法不一」（AI 用户 u4、n4：后面紧跟「都说可以」）
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => (tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '勉强，有些小不利' : VERDICT[tierOf(j)] ?? '');
 
@@ -118,8 +119,7 @@ function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none:
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 /** zhu：按哪一处房子调宜忌（选日子选了店铺等，AI 用户 n2、n5、u5）；不传用「我家」的家；null 不按家调（婚嫁看新人）。 */
-/** brief：今日页用，撕页下只留冲煞、彭祖；金符九星、紫白、旺相收进今日页「其他老说法」（第三轮 H-01、A-04）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: zhuIn, brief }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; zhu?: Zhu | null; brief?: boolean }) {
+export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: zhuIn, brief, placeName }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; zhu?: Zhu | null; brief?: boolean; placeName?: string }) {
   const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   const f = raw?.date === date ? raw : null;
@@ -152,10 +152,20 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
             </p>
             {jiaojieOf(date, true) && <p className="leaf-jj">{jiaojieOf(date, true)}</p>}
             <p className="leaf-tags">
-              {leafTags({ ...f, ji: (mine ?? f).ji }).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
+              {leafTags({ ...f, yi: (mine ?? f).yi, ji: (mine ?? f).ji }).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>
             {(() => {
               const s = leafSummary(f.huangHei, (mine ?? f).yi, (mine ?? f).ji, date === ymd(new Date()) ? '今天' : '这天');
+              // 选了事：总评先针对这件事说，通用的一句退到后面（第三轮 A-13：本月最好的一天却写「不算吉日」）
+              if (judged && event !== 'all' && judged.date === date) {
+                const tier = levelText(judged);
+                return (
+                  <p className={`leaf-sum ${isGood(judged) ? 'is-yi' : 'is-ji'}`}>
+                    对「{eventLabel(event)}」来说：{tier}，{verdictOf(judged)}。
+                    <small>不论办什么事：{s.text.replace(/^总的来说：/, '')}{isGood(judged) && !(mine ?? f).yi.includes(eventLabel(event)) ? `下面的宜忌是通用的，按这件事${member ? '和你家' : ''}单独看，这天宜${eventLabel(event)}。` : ''}</small>
+                  </p>
+                );
+              }
               return <p className={`leaf-sum ${s.good ? 'is-yi' : 'is-ji'}`}>{s.text}</p>;
             })()}
           </>
@@ -174,13 +184,14 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
             <YiJi kind="yi" items={yiOrder((mine ?? f).yi)} none={(mine ?? f).ji.includes('诸事不宜') ? `${date === ymd(new Date()) ? '今天' : '这天'}不宜办大事` : '诸事平平'} />
             <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
           </div>
-          {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!, jia.single)}）</p>}
+          {mine && <p className="leaf-mine">以上宜忌已按{placeName ? `「${placeName}」` : '你家'}的情况调整（{zhuPlain(zhu!, jia.single)}）</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
             {!brief && f.star && (() => {
               const st = starPlain(f.star);
-              return <div><dt>金符九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '《玉匣记》金符经的九星，和下面的紫白九星不是一回事。' : ''}</small></dd></div>;
+              // 「金符九星」与「日家紫白」同叫九星，是两样东西（第三轮 A-04）
+              return <div><dt>金符九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '出自《玉匣记》金符经，和下面的「日家紫白」九星是两套说法。' : ''}</small></dd></div>;
             })()}
             {!brief && f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
             {!brief && f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
@@ -283,10 +294,11 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
   if (!rank.best.length && !rank.worst.length) return null;
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
     days.length > 0 && (
-      <div className={`alm-rank-row is-${kind}`}>
+      // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）
+      <div className={`alm-rank-row is-${kind}${kind === 'best' && tierOf(days[0]) === '平' ? ' is-flat' : ''}`}>
         <p className="alm-rank-head">
-          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对最好' : '最吉') : '最凶'}</i>
-          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点的一天（古书说法不一，最好另挑月份）' : '最好的一天') : '最该避开的一天'}
+          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : '最吉') : '最凶'}</i>
+          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? '的一天（只是「平」，古书说法不一，最好另挑月份）' : '最好的一天') : '最该避开的一天'}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
@@ -305,6 +317,7 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
           <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{b.why}</li>)}</ul>
         </div>
       )}
+      {rank.worst.length > 0 && <hr className="alm-rank-sep" />}
       {row('worst', rank.worst)}
       <details className="alm-rank-rule">
         <summary>点击看怎么比出来的</summary>

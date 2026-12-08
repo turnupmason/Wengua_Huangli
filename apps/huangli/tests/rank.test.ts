@@ -10,7 +10,7 @@ describe('最吉、最凶（诸书综合）', () => {
     expect(bestWhy(r.best[0])).toBe('「上吉」：七部古书都说可以。'); // 最吉日不列黑道、牛宿不吉（AI 用户 u4）
     expect(r.worst.map((d) => d.date)).toEqual(['2026-12-31']);
     expect(worstWhy(r.worst[0])).toMatch(/^「大凶」：七部古书里 5 部说不宜，其余没有提到；《协纪辨方书》写明这天「诸事不宜」[；。]/); // 1.21.0 青龙起例：31 日为黄道，不再列黑道
-    expect(worstWhy(r.worst[0])).toContain('《玉匣记》说不宜的原因：这天是月忌日（每月初五、十四、二十三），古书说诸事不宜。');
+    expect(worstWhy(r.worst[0])).toContain('《玉匣记》说不宜，主要是：这天是月忌日（每月初五、十四、二十三），古书说诸事不宜。');
     expect(r.behind[0]).toEqual({ date: '2026-12-17', why: '同为上吉，但说可以的古书比它少、说不宜的比它多' });
   });
   it('最吉就是综合排序第一（与候选列表同序），最凶是最后', () => {

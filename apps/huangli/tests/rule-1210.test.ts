@@ -49,7 +49,7 @@ describe('第 2 条 杨公忌日降一等', () => {
     const r = z('2026-12-01', 'qifu');
     expect(r.tier).toBe('次吉');
     expect(r.why).toContain('杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）');
-    expect(plainZonghe(r).bad).toContain('这天是杨公忌日（一年十三个大凶日），降一等；《协纪辨方书》认为此说不可靠');
+    expect(plainZonghe(r).bad).toContain('这天逢杨公忌（老说法里每年十三个左右的凶日），按老规矩降一等；《协纪辨方书》认为这个说法不可靠');
   });
   it('平降为凶，凶不再往下降；非杨公忌日不加这一句', () => {
     expect(z('2026-12-29', 'qiyue').tier).toBe('凶');
@@ -72,7 +72,7 @@ describe('第 3 条 命重类夫妻都看', () => {
     const r = xiangzhuOf(d, 'banjia', dayFacts(d), zhu);
     expect(r.veto).toEqual([]);
     expect(r.minor).toContain('日支寅冲女主人本命申');
-    expect(plainXz('日支寅冲女主人本命申')).toBe('这天和妻子的生肖相冲');
+    expect(plainXz('日支寅冲女主人本命申')).toBe('这天和妻子的生肖（属猴）相冲');
   });
   it('单身只看本人；安床以女主人为主，丈夫也看冲', () => {
     const d = dayOf('戊寅');

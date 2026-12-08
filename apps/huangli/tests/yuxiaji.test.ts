@@ -115,7 +115,7 @@ describe('黄历接口（server/almanac.ts）', () => {
     const wed = await ask(true, { kind: 'event', month: '2026-12', event: 'jiaqu', couple: { bride: '子', groom: '午' } });
     expect(wed.status).toBe(200);
     const basis = await ask(true, { kind: 'basis', date: '2026-12-03', event: 'banjia' });
-    expect((basis.body as { rows: { k: string }[] }).rows[0].k).toBe('建除');
+    expect((basis.body as { rows: { k: string }[] }).rows.some((r) => r.k === '建除')).toBe(true);
     expect((await ask(true, { kind: 'event', month: '2026-12', event: 'nope' })).status).toBe(400);
     // 没配好账号服务时不放行。
     const noAccounts = await handleAlmanacRequest({ method: 'POST', path: '/api/almanac', params: new URLSearchParams(), authorization: null, json: async () => ({}) }, { supabaseUrl: '', supabaseAnonKey: '' });

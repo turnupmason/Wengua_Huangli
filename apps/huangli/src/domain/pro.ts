@@ -266,7 +266,8 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
     .replace(/今年/g, yr);
 }
 /** 相主扶山（xz）原话 → 出日课的白话：「我家」里的丈夫、妻子在委托里是宅主（店主、主事人）与女主人。 */
-export const proXz = (x: string, o: Parameters<typeof placeXz>[1]) => placeXz(plainXz(x), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人');
+// 选日子那句「这一条整年都在……降一等」出日课不用：候选卡另写降等，没候选时另说原因
+export const proXz = (x: string, o: Parameters<typeof placeXz>[1]) => placeXz(plainXz(x).replace(/：这一条整年都在，这一年的日子都降一等$/, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人');
 
 const solarOf = (date: string, h = 12) => {
   const [y, m, d] = date.split('-').map(Number);

@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { TIERS, compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './almanacShared';
-import { plainYxj, plainZonghe } from './plain';
+import { plainYxj, plainZonghe, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 const KEY_LOSS = ['与家里人的出生年、房子朝向配合较差', '说可以的古书比它少、说不宜的比它多', '碰上的凶神按《协纪辨方书》算更重', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
@@ -19,9 +19,11 @@ export function bestWhy(d: AlmanacJudgedData): string {
 }
 /** 为什么最凶：一句几部书怎么说，只列不利的几条，以及《玉匣记》所犯之忌（最凶日不夹好话，AI 用户 u4）。 */
 export function worstWhy(d: AlmanacJudgedData): string {
-  const ji = d.ji.filter((j) => !j.includes('不在《'));
-  const head = d.zonghe ? (() => { const p = plainZonghe(d.zonghe!); return `「${d.zonghe!.tier}」：${[p.summary, ...p.bad].join('；')}。`; })() : d.level;
-  return `${head}${ji.length ? `《玉匣记》说不宜的原因：${ji.map(plainYxj).join('；')}。` : ''}`;
+  const p = d.zonghe ? plainZonghe(d.zonghe) : null;
+  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...p.bad].join('；')}。` : d.level;
+  // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）
+  const ji = d.ji.filter((j) => !j.includes('不在《')).map(plainYxj).filter((x) => !(/破日|月破/.test(x) && /破日|月破|诸事不宜/.test(head)));
+  return `${head}${ji.length ? `《玉匣记》说不宜，主要是：${ji[0]}。` : ''}`;
 }
 
 /** 排在后面的几天各输在哪一条。 */
@@ -32,7 +34,8 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[]): { dat
     .filter((d) => !best.includes(d))
     .slice(0, 3)
     .map((d) => {
-      if (tierOf(d) !== tierOf(b)) return { date: d.date, why: `综合等级只是${tierOf(d)}` };
+      // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
+      if (tierOf(d) !== tierOf(b)) return { date: d.date, why: `只算「${tierOf(d)}」：${tierWhy(d).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, '')}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
       const i = ka.findIndex((x, j) => x !== kb[j]);
       return { date: d.date, why: i >= 0 ? `同为${tierOf(d)}，但${KEY_LOSS[i] ?? '排序靠后'}` : '排序靠后' };

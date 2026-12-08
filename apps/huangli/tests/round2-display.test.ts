@@ -75,7 +75,7 @@ describe('坐向工具分行（第 8 条）', () => {
     const rows = zxRows({ cls: '山重', veto: ['房子坐向（子山）今年逢岁破（午年冲子）'], minor: ['当日午日冲房子坐向（子山）'], good: [], notes: ['月建午冲本命子（较日冲为轻）'] } as never);
     expect(rows.年[0]).toEqual({ mark: '✕', text: '房子这个朝向正对着今年的太岁（岁破）' });
     expect(rows.日[0].text).toBe('这天和房子朝向相冲');
-    expect(rows.月[0].text).toBe('这个月和生肖相冲（比当天相冲轻）');
+    expect(rows.月[0].text).toBe('这个月和生肖相冲（比当天相冲轻，只提醒）');
   });
 });
 

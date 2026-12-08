@@ -3,7 +3,7 @@
  */
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { leafSummary, plainYxj, plainZonghe, yiTop } from './plain';
+import { leafSummary, plainXz, plainYxj, plainZonghe, yiTop } from './plain';
 import { isDayHour } from './hourSay';
 
 const WEEK = '日一二三四五六';
@@ -16,21 +16,30 @@ export function dateLabel(date: string): string {
 /** 品牌网址：分享图、分享文字都印这个，不印当前主机名（AI 用户 u2）。 */
 export const BRAND_URL = 'wengualabs.com/huangli';
 
-/** 推荐时辰：大吉、吉的时辰，白天（7–21 点，与今日页「最好」同）在前，最多两个（AI 用户 u3、n5：家里人最关心几点办）。 */
-export function hoursLine(hours?: ZiliaoHour[]): string | undefined {
+export { isDayHour };
+/**
+ * 分享的好时辰（第三轮 C-03、C-04）：只放白天，先大吉后吉，与今日页「最好」同一个挑法；最多三个。
+ * 白天没有吉时就直说，再给白天次吉的；夜里的不放（家里人用不上）。
+ */
+export function hoursLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>[]): string | undefined {
   if (!hours?.length) return undefined;
-  const day = (h: ZiliaoHour) => '辰巳午未申酉戌'.includes(h.zhi);
-  const pick = hours.filter((h) => h.verdict === '大吉' || h.verdict === '吉').sort((a, b) => Number(day(b)) - Number(day(a)) || (a.verdict === '大吉' ? -1 : 0) - (b.verdict === '大吉' ? -1 : 0)).slice(0, 2);
-  return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}）`).join('、')}` : undefined;
+  const day = hours.filter((h) => isDayHour(h.zhi));
+  const of = (v: string) => day.filter((h) => h.verdict === v);
+  const best = [...of('大吉'), ...of('吉')].slice(0, 3);
+  if (best.length) return `好时辰：${best.map((h) => `${h.zhi}时（${h.range}）`).join('、')}`;
+  const ok = of('次吉').slice(0, 2);
+  return ok.length ? `白天没有吉时，较好的是${ok.map((h) => `${h.zhi}时（${h.range}，次吉）`).join('、')}` : '白天没有好时辰';
 }
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
-export function shareReasons(j: AlmanacJudgedData): string[] {
+export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, string>, single?: boolean): string[] {
   const ok = isGood(j);
   const z = j.zonghe ? plainZonghe(j.zonghe) : null;
   // 玉匣记判不宜时不再列它的「名单里」好话，免得「只有玉匣记说不宜」又「在玉匣记名单里」（AI 用户 u4、n1、n5）
   const yxj = (ok ? (j.level === '忌' ? [] : j.reasons) : j.ji.filter((x) => !x.includes('不在《'))).map(plainYxj);
-  return [z?.summary, ...(z ? (ok ? z.good : z.bad) : []), ...yxj].filter((x): x is string => !!x);
+  // 坏日子先说真正的原因：和你家不合（冲妻子等）排在书的票数前面（第三轮 E-06）
+  const xz = !ok && j.zonghe?.xz ? [...j.zonghe.xz.veto, ...j.zonghe.xz.minor].map((x) => plainXz(x, single, false, owners)) : [];
+  return [...xz, z?.summary, ...(z ? (ok ? z.good : z.bad) : []), ...yxj].filter((x): x is string => !!x);
 }
 
 /**
@@ -48,6 +57,7 @@ export interface TodayShare {
   more: boolean;
   /** 忌的几项（不含「诸事不宜」，总评已说），空则不列（第三轮 E-03：分享图太素，没有忌）。 */
   ji: string[];
+  jiMore: boolean;
   hours?: string;
 }
 /**
@@ -74,6 +84,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     yi: top.slice(0, 6),
     more: top.length > 6,
     ji: leaf.ji.filter((x) => x !== '诸事不宜').slice(0, 4),
+    jiMore: leaf.ji.filter((x) => x !== '诸事不宜').length > 4,
     hours: todayHoursLine(hours),
   };
 }
@@ -83,20 +94,24 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     `${t.date}（${t.week}） ${t.lunar}`,
     t.summary,
     t.yi.length ? `宜：${t.yi.join('、')}${t.more ? '等' : ''}` : '',
-    t.ji.length ? `忌：${t.ji.join('、')}` : '',
+    t.ji.length ? `忌：${t.ji.join('、')}${t.jiMore ? '等' : ''}` : '',
     t.hours ?? '',
     '（问卦•黄历；传统民俗参考）',
     BRAND_URL,
   ].filter(Boolean).join('\n'));
 }
 
-export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[] }): string {
+/** 这天冲哪个生肖（日支对冲）：婚嫁分享写「属 X 的亲友回避」（第三轮 E-05）。 */
+export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]); return i < 0 ? '' : '鼠牛虎兔龙蛇马羊猴鸡狗猪'[(i + 6) % 12]; };
+export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; placeLine?: string; owners?: Record<string, string>; single?: boolean }): string {
   const { date, eventLabel, judged, coupleLine, url } = opts;
   const lines: string[] = [];
   if (eventLabel && judged) {
     lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${tierOf(judged)}`);
     if (coupleLine) lines.push(coupleLine);
-    lines.push(...shareReasons(judged).slice(0, 3));
+    if (opts.placeLine) lines.push(opts.placeLine);
+    lines.push(...shareReasons(judged, opts.owners, opts.single).slice(0, 3));
+    if (coupleLine && chongOf(judged.ganzhi)) lines.push(`这天冲属${chongOf(judged.ganzhi)}的人，属${chongOf(judged.ganzhi)}的亲友当天回避`);
     const h = isGood(judged) ? hoursLine(opts.hours) : undefined;
     if (h) lines.push(h);
   } else {

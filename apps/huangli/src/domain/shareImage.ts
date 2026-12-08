@@ -3,7 +3,7 @@
  */
 import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { BRAND_URL, dateLabel, hoursLine, shareReasons, todayShare, type TodayShare } from './share';
+import { BRAND_URL, chongOf, dateLabel, hoursLine, shareReasons, todayShare, type TodayShare } from './share';
 
 export interface ShareImageContent {
   date: string;
@@ -16,12 +16,20 @@ export interface ShareImageContent {
   url: string;
 }
 
-export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; hours?: ZiliaoHour[] }): ShareImageContent {
+export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; hours?: ZiliaoHour[]; placeLine?: string; owners?: Record<string, string>; single?: boolean }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
-  const why = shareReasons(j);
-  const lines = [coupleLine, why[0], isGood(j) ? hoursLine(opts.hours) : undefined, ...why.slice(1)].filter((x): x is string => !!x).slice(0, 4);
+  const why = shareReasons(j, opts.owners, opts.single);
+  const chong = coupleLine && chongOf(j.ganzhi) ? `这天冲属${chongOf(j.ganzhi)}的人，属${chongOf(j.ganzhi)}的亲友当天回避` : undefined;
+  const lines = [coupleLine, opts.placeLine, why[0], isGood(j) ? hoursLine(opts.hours) : undefined, chong, ...why.slice(1)].filter((x): x is string => !!x).slice(0, 4);
   return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL };
+}
+
+/** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
+export function sealOf(tier: string): { text: string; color: string; sub: string } {
+  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: RED, sub: `等级：${tier}` };
+  if (tier === '平') return { text: '可考虑', color: '#3f6b4f', sub: '等级：平（古书说法不一）' };
+  return { text: '不宜', color: '#4a4a46', sub: `等级：${tier}` };
 }
 
 const W = 1080;
@@ -30,17 +38,28 @@ const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 const RED = '#8a2c22';
 
-/** 逐字折行（中文没有空格可断）；超过 maxRows 行的截断加省略号。 */
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
+/** 不能放在行首的标点、不能留在行尾的开引号（第三轮 E-02：「」」「》」甩到行首）。 */
+const NO_HEAD = '，。、；：？！）」』》〉…·';
+const NO_TAIL = '（「『《〈';
+/** 逐字折行（中文没有空格可断），守行首行尾的禁则：行首标点挤回上一行，行尾开引号挪到下一行。 */
+export function wrapRows(measure: (s: string) => number, text: string, width: number): string[] {
   const rows: string[] = [];
   let cur = '';
   for (const ch of text) {
-    if (ctx.measureText(cur + ch).width > width) {
+    if (cur && measure(cur + ch) > width && !NO_HEAD.includes(ch)) {
+      // 行尾是开引号、书名号：带着它换行
+      let carry = '';
+      while (cur.length > 1 && NO_TAIL.includes(cur[cur.length - 1])) (carry = cur[cur.length - 1] + carry), (cur = cur.slice(0, -1));
       rows.push(cur);
-      cur = ch;
+      cur = carry + ch;
     } else cur += ch;
   }
   if (cur) rows.push(cur);
+  return rows;
+}
+/** 折行；超过 maxRows 行的截断加省略号。 */
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
+  const rows = wrapRows((x) => ctx.measureText(x).width, text, width);
   if (rows.length > maxRows) {
     rows.length = maxRows;
     rows[maxRows - 1] = rows[maxRows - 1].slice(0, -1) + '…';
@@ -71,24 +90,27 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   text(x.date, 430, `700 92px ${SERIF}`);
   text(`${x.week} · ${x.lunar}`, 510, `44px ${SANS}`, '#444');
   // 等级印章
-  ctx.strokeStyle = RED;
+  const seal = sealOf(x.tier);
+  ctx.strokeStyle = seal.color;
   ctx.lineWidth = 8;
-  ctx.strokeRect(W / 2 - 170, 580, 340, 180);
-  text(x.tier, 712, `700 120px ${SERIF}`, RED);
-  // 白话理由
+  ctx.strokeRect(W / 2 - 190, 570, 380, 170);
+  text(seal.text, 695, `700 110px ${SERIF}`, seal.color);
+  text(seal.sub, 790, `36px ${SANS}`, '#555');
+  // 白话理由：放不下的整条不画，不压到页脚（第三轮 E-02）
   ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
   ctx.fillStyle = '#2b2b28';
-  let y = 860;
+  let y = 880;
+  const bottom = H - 230;
   for (const line of x.lines) {
     const rows = wrap(ctx, line, W - 240, 3);
+    if (y + (rows.length - 1) * 56 > bottom) break;
     ctx.fillText('·', 110, y);
     for (const r of rows) {
       ctx.fillText(r, 140, y);
       y += 56;
     }
     y += 20;
-    if (y > H - 260) break;
   }
   ctx.textAlign = 'center';
   text('传统择日为民俗文化参考', H - 170, `32px ${SANS}`, '#777');
@@ -97,7 +119,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG。 */
 export async function shareDayImage(x: ShareImageContent): Promise<void> {
-  await sharePng((c) => drawShareImage(c, x), `问卦黄历-${x.event}-${x.date}.png`);
+  await sharePng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
 }
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
@@ -117,7 +139,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.font = `40px ${SANS}`;
   const rows = [
     x.yi.length ? (['宜', `${x.yi.join('、')}${x.more ? '等' : ''}`, '#276a3f'] as const) : null,
-    x.ji.length ? (['忌', x.ji.join('、'), RED] as const) : null,
+    x.ji.length ? (['忌', `${x.ji.join('、')}${x.jiMore ? '等' : ''}`, RED] as const) : null,
     x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), '#276a3f'] as const) : null,
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
@@ -171,7 +193,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
 }
 
 export async function shareTodayImage(x: TodayImageContent): Promise<void> {
-  await sharePng((c) => drawTodayImage(c, x), `问卦黄历-${x.date}.png`);
+  await sharePng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
 }
 
 async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<void> {

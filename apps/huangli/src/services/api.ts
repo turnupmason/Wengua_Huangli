@@ -113,12 +113,15 @@ export function prefetchDays(dates: string[]) {
   if (idle) idle(run);
   else setTimeout(run, 2000);
 }
-/** 免费预告：本月几天好、最好的一天在哪一旬（不给日期）。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null }
-export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }) =>
-  once(`teaser:${month}:${event}:${from}:${couple ? couple.bride + couple.groom : ''}`, () =>
-    getJSON<Teaser>(`/api/almanac/teaser?m=${month}&e=${event}&from=${from}${couple ? `&b=${encodeURIComponent(couple.bride)}&g=${encodeURIComponent(couple.groom)}` : ''}`),
-  );
+/** 免费预告：本月几天好、最好的一天在哪一旬（不给日期）；本月没有时，另给 12 个月里的天数与最近的月份。 */
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; year?: { top: number; flat: number; first: string | null } }
+/** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
+export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }, zhu?: Zhu) => {
+  const q = new URLSearchParams({ m: month, e: event, from });
+  if (couple) q.set('b', couple.bride), q.set('g', couple.groom);
+  for (const [k, v] of Object.entries(zhu ?? {})) if (v) q.set(k, v);
+  return once(`teaser:${q.toString()}`, () => getJSON<Teaser>(`/api/almanac/teaser?${q.toString()}`));
+};
 export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
 
 /** 会员资格：每次都问服务器（不缓存），由 useEntitlement 管状态。 */
@@ -145,13 +148,17 @@ async function post<T>(body: object): Promise<T> {
 }
 
 
+/** usesShan：这件事看不看房子朝向。 */
+export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
+/** relief：整年降级时，不算那一条能办的日子（只作参考）。 */
+export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] } };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacEventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+  once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
 
 /** 全年可办的日子（从 month 起 12 个月，一次请求）。 */
 export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacYearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+  once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<YearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
 
 export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
   once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
