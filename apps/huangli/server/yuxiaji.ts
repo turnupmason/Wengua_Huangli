@@ -168,13 +168,24 @@ export function dayFacts(date: string): DayFacts {
 
 // ---------------------------------------------------------------- 通论
 
-/** 黄黑道（以建除论）。 */
-export function huangHei(jianchu: string): { label: '黄道' | '黑道' | '可用' | '不宜'; quote: string } {
+/** 《玉匣记》专项的黄黑道（以建除论）：只用于《玉匣记》判语；撕页与综合排序用青龙起例（dayHuangHei，1.21.0）。 */
+export function yxjHuangHei(jianchu: string): { label: '黄道' | '黑道' | '可用' | '不宜'; quote: string } {
   const quote = '建满平收黑，除危定执黄；成开皆可用，闭破不相当。';
   if ('除危定执'.includes(jianchu)) return { label: '黄道', quote };
   if ('建满平收'.includes(jianchu)) return { label: '黑道', quote };
   if ('成开'.includes(jianchu)) return { label: '可用', quote };
   return { label: '不宜', quote };
+}
+
+const DAO_SHEN = ['青龙', '明堂', '天刑', '朱雀', '金匮', '天德', '白虎', '玉堂', '天牢', '元武', '司命', '勾陈'];
+/**
+ * 日的黄黑道，青龙起例（1.21.0，D-0019 第 1 条；《协纪辨方书》卷七「黄道黑道」引《考原》）：
+ * 「寅申青龙起子，卯酉起寅，辰戌起辰，巳亥起午，子午起申，丑未起戌，顺行十二辰」，以月建（节气月，交节当天按新月）起日。
+ */
+export function dayHuangHei(f: Pick<DayFacts, 'monthZhi' | 'zhi'>): { label: '黄道' | '黑道'; shen: string } {
+  const qinglong = (((ZHI.indexOf(f.monthZhi) - 2 + 12) % 6) * 2) % 12;
+  const shen = DAO_SHEN[(ZHI.indexOf(f.zhi) - qinglong + 12) % 12];
+  return { label: ['青龙', '明堂', '金匮', '天德', '玉堂', '司命'].includes(shen) ? '黄道' : '黑道', shen };
 }
 
 const PENGZU_GAN: Record<string, string> = {
@@ -539,7 +550,7 @@ function AO_EVENTS(): EventRule[] {
       id: 'yangzi', label: '收养入赘', section: `养子纳婿（${AO}）`,
       match: (f) => {
         const de = deShen(f);
-        const hd = huangHei(f.jianchu).label === '黄道';
+        const hd = yxjHuangHei(f.jianchu).label === '黄道';
         return de.length || hd ? { top: de.length > 0 && hd, reason: [de.length && `值${de.join('、')}`, hd && '黄道日'].filter(Boolean).join('、') + '，养子所宜' } : null;
       },
       miss: (f) => `${f.ganzhi}日无天德月德、非黄道日，不在《养子纳婿》所宜之列`,
@@ -551,7 +562,7 @@ function AO_EVENTS(): EventRule[] {
       id: 'jiebai', label: '认亲结拜', section: `兄弟结义（${AO}）`, ji: '破',
       match: (f) => {
         const de = deShen(f);
-        const hd = huangHei(f.jianchu).label === '黄道';
+        const hd = yxjHuangHei(f.jianchu).label === '黄道';
         return de.length || hd ? { top: de.length > 0 && hd, reason: [de.length && `值${de.join('、')}`, hd && '黄道日'].filter(Boolean).join('、') + '，结义所宜' } : null;
       },
       miss: (f) => `${f.ganzhi}日无天德月德、非黄道日，不在《兄弟结义》所宜之列`,
@@ -1280,7 +1291,7 @@ export const EVENTS: EventRule[] = [
     id: 'baochu', label: '孵小鸡鸭', section: '抱鸡鹅鸭吉日', ji: '闭',
     match: (f) => {
       const de = deShen(f);
-      const hd = huangHei(f.jianchu).label === '黄道';
+      const hd = yxjHuangHei(f.jianchu).label === '黄道';
       if (!de.length && !hd) return null;
       return { top: de.length > 0 && hd, reason: [de.length > 0 && `值${de.join('、')}`, hd && `${f.jianchu}日，黄道`].filter(Boolean).join('；') };
     },
@@ -1461,7 +1472,7 @@ function judgeEvent(rule: EventRule, f: DayFacts): Judged {
     reasons.push(`值${de.join('、')}`);
     top = true;
   }
-  const hh = huangHei(f.jianchu);
+  const hh = yxjHuangHei(f.jianchu);
   if (hh.label === '黑道') cautions.push('黑道日');
   if (rule.notes) cautions.push(...rule.notes(f));
   return { date: f.date, facts: f, level: ji.length ? '忌' : top || star.good ? '上吉' : '吉', reasons, cautions, ji };
@@ -1498,24 +1509,33 @@ export function coupleChecks(f: DayFacts, c: Couple): { veto: string[]; minor: s
     if (CHONG[z] === f.zhi) veto.push(`这天冲${who}的生肖（属${ANIMAL[z]}），不宜`);
     else if (z !== f.zhi && SANXING[z].includes(f.zhi)) veto.push(`这天刑${who}的生肖（属${ANIMAL[z]}），不宜`);
   }
-  if (step('卯', -ZHI.indexOf(f.yearZhi)) === c.bride) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[c.bride]}的新娘不宜出嫁的年份（合婚说的婚凶年），降一等`);
-  // 男方婚凶年用《八字合婚》（与推算「八字合婚」同口径）：生年支后第五位，如属虎忌未（羊）年。《玉匣记》作「太岁前五相」，方向相反，不取。
-  if (step(c.groom, 5) === f.yearZhi) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[c.groom]}的新郎不宜娶亲的年份（合婚说的婚凶年），降一等`);
+  // 婚凶年与推算「八字合婚」同一套（1.21.0，D-0019 第 6 条；src/domain/hehun.ts 的 avoidZ）：
+  // 女方卯上起子逆数；男方生年支后第五位（《八字合婚》），又后第七位（《剋择讲义》，即《玉匣记》「太岁前五相」）。
+  for (const y of hunXiongYears(c)) if (y.zhi === f.yearZhi) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[y.who === '新娘' ? c.bride : c.groom]}的${y.who}${y.who === '新娘' ? '不宜出嫁' : '不宜娶亲'}的年份（合婚说的婚凶年${y.book ? `，${y.book}` : ''}），降一等`);
+  // 忌月：女命行嫁月，与合婚「适合出嫁的月份」同表（B080 jiaqu_yue，tests 逐格对照）
   const row = MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(c.bride))!];
   const cls = Object.entries(row).find(([, ms]) => ms.includes(f.monthNo))?.[0] ?? '';
   const who: Record<string, string> = { 妨翁姑: '公婆', 妨父母: '新娘的父母', 妨夫主: '新郎', 妨本身: '新娘自己' };
   if (who[cls]) minor.push(`这个月（节气月${MONTH_CN[f.monthNo]}月）对${who[cls]}不利，降一等`);
+  // 1.21.0（D-0019 第 5 条）：当年太岁冲新人生肖（有生年干支也只看地支）；当天与新人生肖六害
+  for (const [w, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) if (CHONG[z] === f.yearZhi) minor.push(`今年（${f.yearZhi}年）太岁冲${w}的生肖（属${ANIMAL[z]}），降一等`);
+  for (const [w, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) if (CHUAN[z] === f.zhi) minor.push(`这天与${w}的生肖相害（${f.zhi}${z}六害，属${ANIMAL[z]}），降一等`);
   return { veto, minor };
 }
 
-/** 当年是否犯女命禁行嫁年、男命禁婚年。 */
+/** 婚凶年（与推算「八字合婚」同口径）：女方一个、男方两个（《八字合婚》表一、《剋择讲义》）。 */
+export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: string; book: string }[] {
+  return [
+    { who: '新娘', zhi: step('卯', -ZHI.indexOf(c.bride)), book: '' },
+    { who: '新郎', zhi: step(c.groom, 5), book: '' },
+    { who: '新郎', zhi: step(c.groom, 7), book: '《剋择讲义》' },
+  ];
+}
+
+/** 当年是否犯女命禁行嫁年、男命禁婚年（1.21.0 起与合婚同口径，n3：属龙男方这里原说亥年、合婚说酉年）。 */
 export function marriageYear(yearZhi: string, c: Couple): string[] {
-  const out: string[] = [];
-  // 女命：每从卯上起子，逆数到本年太岁止。
-  if (step('卯', -ZHI.indexOf(yearZhi)) === c.bride) out.push(`女命禁行嫁年：${yearZhi}年忌属${ANIMAL[c.bride]}的女方出闺`);
-  // 男命：当年太岁前五相。
-  if (step(yearZhi, 5) === c.groom) out.push(`男命禁婚年：${yearZhi}年忌属${ANIMAL[c.groom]}的男方娶亲`);
-  return out;
+  return hunXiongYears(c).filter((y) => y.zhi === yearZhi).map((y) =>
+    y.who === '新娘' ? `女命禁行嫁年：${yearZhi}年忌属${ANIMAL[c.bride]}的女方出闺` : `男命禁婚年：${yearZhi}年忌属${ANIMAL[c.groom]}的男方娶亲${y.book ? `（${y.book}）` : ''}`);
 }
 
 type Nv = { nv: string; days: Record<string, { grade: string; items: string[] }>; ji: Record<string, string> };
@@ -1633,7 +1653,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   if (f.jianchu === '收') reasons.push('收日：收嫁娶');
   const x = XIU[f.xiu];
   if (x?.luck === '凶') cautions.push(`${x.name}值日，宿歌于婚姻不利`);
-  if (huangHei(f.jianchu).label === '黑道') cautions.push('黑道日：命新人穿黄鞋，解之大吉');
+  if (yxjHuangHei(f.jianchu).label === '黑道') cautions.push('黑道日：命新人穿黄鞋，解之大吉');
   return { date: f.date, facts: f, level: ji.length ? '忌' : monthClass === '大利' ? '上吉' : '吉', reasons, cautions, ji, monthClass };
 }
 
@@ -1722,7 +1742,8 @@ export function today(date: string) {
   const q = qifu(f);
   return {
     facts: f,
-    huangHei: huangHei(f.jianchu),
+    huangHei: yxjHuangHei(f.jianchu),
+    dao: dayHuangHei(f),
     xiu: XIU[f.xiu],
     jiuxing: jiuxing(f),
     pengzu: pengzu(f),

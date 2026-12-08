@@ -91,7 +91,8 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     chong: f.chong,
     chongGanzhi: f.chongGanzhi,
     sha: f.sha,
-    huangHei: t.huangHei.label,
+    // 撕页黄黑道用青龙起例（1.21.0，D-0019 第 1 条）
+    huangHei: t.dao.label,
     xiu: t.xiu?.name ?? '',
     star: t.jiuxing.star,
     pengzu: t.pengzu.gan,
@@ -117,7 +118,7 @@ export function monthCells(month: string): AlmanacCellData[] {
       date,
       sub: f.festival ? shortFestival(f.festival) : f.jieqi || f.lunarDayLabel,
       subKind: f.festival ? 'fest' : f.jieqi ? 'jq' : f.lunarDay === 1 ? 'month' : '',
-      huangdao: t.huangHei.label === '黄道' || t.huangHei.label === '可用',
+      huangdao: t.dao.label === '黄道',
       baishi: t.warnings.length > 0,
     };
   });

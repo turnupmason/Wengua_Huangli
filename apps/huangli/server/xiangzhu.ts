@@ -107,6 +107,9 @@ export function wuhuangGong(year: number): string {
 const gzOk = (s?: string) => !!s && s.length === 2 && GAN.includes(s[0]) && ZHI.includes(s[1]) && (GAN.indexOf(s[0]) % 2 === ZHI.indexOf(s[1]) % 2);
 export const validZhu = (z: Zhu) => (!z.gz || gzOk(z.gz)) && (!z.nv || gzOk(z.nv)) && (!z.shan || !!SHAN_ZHI[z.shan]) && (!z.fen || !!SHAN_ZHI[z.fen]);
 const SIKU = '辰戌丑未';
+/** 月家三煞（《协纪辨方书》卷六）：寅午戌月在亥子丑，亥卯未月在申酉戌，申子辰月在巳午未，巳酉丑月在寅卯辰。 */
+const YUE_SANSHA: Record<string, string> = { 寅午戌: '亥子丑', 亥卯未: '申酉戌', 申子辰: '巳午未', 巳酉丑: '寅卯辰' };
+const YUE_SANSHA_EV = new Set<EventId>(['xiuzao', 'anzang']);
 /** 《铅弹子》卷二、卷七消灭日（书页 85、402–413）：农历日段内，忌日干之日，被消灭卦纳甲之山忌造葬。 */
 const XIAOMIE: [number, number, string, string][] = [[3, 7, '庚', '坤'], [8, 12, '丁', '震'], [13, 17, '甲', '兑'], [18, 22, '辛', '乾'], [23, 27, '丙', '巽'], [28, 2, '乙', '艮']];
 const inSeg = (d: number, a: number, b: number) => (a <= b ? d >= a && d <= b : d >= a || d <= b);
@@ -124,7 +127,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const who = NV_MING.has(event) ? '女主人' : event === 'jiaqu' ? '女命' : cls === '葬事' ? '祭主' : '事主';
     if (chong(f.zhi, mz) && ganKe(f.gan, mg)) r.veto.push(`${who}${ming}命与日柱${f.ganzhi}天克地冲`);
     else if (cls !== '葬事') {
-      if (chong(f.zhi, mz)) (cls === '山重' ? r.minor : r.veto).push(`日支${f.zhi}冲${who}本命${mz}`);
+      // 命重：只冲生肖降一等（1.21.0，D-0019 第 3 条）；山重同；通用仍否决
+      if (chong(f.zhi, mz)) (cls === '通用' ? r.veto : r.minor).push(`日支${f.zhi}冲${who}本命${mz}`);
       if (f.gan === mg && chong(f.zhi, mz)) r.notes.push(`天比地冲（${f.ganzhi}对${ming}）：《协纪》忌，《永吉》以为不必忌`);
       if (REN[mg] === f.zhi) r.minor.push(`本命羊刃日（${mg}命刃在${f.zhi}）`);
       if (SISHA[mz] === f.zhi) r.minor.push(`本命天罡四煞（${mz}命忌${f.zhi}日）`);
@@ -139,6 +143,14 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       r.mingGood = r.good.length > 0;
     }
   }
+  // 命重夫妻都看（1.21.0，D-0019 第 3 条）：另一方（安床、安灶看丈夫，其余看妻子）只看冲：天克地冲否决，只冲生肖降一等
+  const other = cls === '命重' && event !== 'jiaqu' ? (NV_MING.has(event) && zhu.nv ? zhu.gz : zhu.nv) : undefined;
+  if (other && gzOk(other)) {
+    r.ming = true;
+    const who = NV_MING.has(event) && zhu.nv ? '事主' : '女主人';
+    if (chong(f.zhi, other[1]) && ganKe(f.gan, other[0])) r.veto.push(`${who}${other}命与日柱${f.ganzhi}天克地冲`);
+    else if (chong(f.zhi, other[1])) r.minor.push(`日支${f.zhi}冲${who}本命${other[1]}`);
+  }
   // ---- 扶山
   // 葬事看坟的坐山（zhu.fen，出日课造葬填）；房子的坐山不用于葬事（D-0011「是住宅房屋，不是坟地」）
   const sh0 = cls === '葬事' ? zhu.fen : zhu.shan;
@@ -152,8 +164,13 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const [y] = date.split('-').map(Number);
     if (shanZhong) {
       // 岁破、三煞仍不宜；年克山家、阴府太岁各书有争议、有化解法，只算稍有不利（创始人 2026-12-07「放宽成稍有不利」，D-0013）
-      for (const x of nian) (/^(阴府|年克)/.test(x) ? r.minor : r.veto).push(`房子坐向（${shan}山）今年逢${x}`);
-      if (nian.some((x) => /^(阴府|年克)/.test(x))) r.notes.push('年克山家、阴府太岁：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利');
+      // 年克山家：新安葬不选，竖造等仍稍有不利（1.21.0，D-0019 第 7 条；《协纪》卷三十四「新立宅舍、修造动土、逾月安葬论之」）
+      const soft = (x: string) => /^阴府/.test(x) || (/^年克/.test(x) && event !== 'anzang');
+      for (const x of nian) (soft(x) ? r.minor : r.veto).push(`房子坐向（${shan}山）今年逢${x}`);
+      // 月家三煞（1.21.0，D-0019 第 7 条）：竖造、安葬坐山逢之不选。《协纪》卷六：月三煞为月建三合之冲三支，伏兵、大祸月家弗论
+      const ys = YUE_SANSHA[Object.keys(YUE_SANSHA).find((k) => k.includes(monthZhi))!];
+      if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.veto.push(`房子坐向（${shan}山）本月逢月三煞（${monthZhi}月三煞在${ys}）`);
+      if (nian.some(soft)) r.notes.push('年克山家、阴府太岁：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利');
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
       if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);

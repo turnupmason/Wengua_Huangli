@@ -169,6 +169,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-cell b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; }
 .alm-cell small { max-width: 100%; overflow: hidden; white-space: nowrap; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 .alm-cell small.is-fest { color: var(--zhu); font-weight: 600; }
+.alm-list small .is-ygj { color: var(--xiong); font-weight: 600; }
 .alm-cell small.is-jq { color: var(--jin); font-weight: 600; }
 .alm-cell small.is-month { color: var(--mo-2); font-weight: 600; }
 .alm-cell .dot { width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; }

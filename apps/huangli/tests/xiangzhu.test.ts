@@ -60,14 +60,16 @@ const dayOf = (gz: string, from = '2026-12-01') => {
   throw new Error(gz);
 };
 
-it('天克地冲：两类都否决；日冲命而干不克，在山重只降一等', () => {
+it('天克地冲：两类都否决；日冲命而干不克，山重、命重只降一等（命重 1.21.0，D-0019 第 3 条），通用仍否决', () => {
   const d = dayOf('甲子'); // 对庚午命：庚克甲、子冲午
   const f = dayFacts(d);
   expect(xiangzhuOf(d, 'kaiye', f, { gz: '庚午' }).veto[0]).toMatch(/天克地冲/);
   expect(xiangzhuOf(d, 'dongtu', f, { gz: '庚午' }).veto[0]).toMatch(/天克地冲/);
   const d2 = dayOf('戊子'); // 戊与庚不相克
   expect(xiangzhuOf(d2, 'dongtu', dayFacts(d2), { gz: '庚午' }).minor.join()).toContain('冲事主本命午');
-  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).veto.join()).toContain('冲事主本命午');
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).minor.join()).toContain('冲事主本命午');
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).veto).toEqual([]);
+  expect(xiangzhuOf(d2, 'muyu', dayFacts(d2), { gz: '庚午' }).veto.join()).toContain('冲事主本命午');
 });
 
 it('安床、作灶以女主人为主', () => {

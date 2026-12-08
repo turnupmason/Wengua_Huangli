@@ -35,15 +35,15 @@ describe('估算里的例子', () => {
     expect(h.jiBy).toEqual([]);
     expect(h.verdict).toBe('大吉');
   });
-  it('2026-12-16 甲子日午时：贵登天门但犯时破、五不遇、冲月建，定次吉并列两说（H6）', () => {
+  it('2026-12-16 甲子日午时：贵登天门但犯时破、五不遇、冲月建；1.21.0 起时破最多算凶（D-0019 第 4 条），并列两说', () => {
     expect(dayFacts('2026-12-16').ganzhi).toBe('甲子');
     const h = at('2026-12-16', '午');
     expect(h.good[0]).toMatch(/^贵人登天门/);
     expect(h.bad.some((x) => x.startsWith('时破'))).toBe(true);
     expect(h.bad.some((x) => x.startsWith('五不遇'))).toBe(true);
     expect(h.bad.some((x) => x.startsWith('时冲月建'))).toBe(true);
-    expect(h.verdict).toBe('次吉');
-    expect(h.notes.some((x) => x.startsWith('两说'))).toBe(true);
+    expect(h.verdict).toBe('凶');
+    expect(h.notes.some((x) => x.startsWith('两说') && x.includes('时破最多算凶'))).toBe(true);
   });
 });
 

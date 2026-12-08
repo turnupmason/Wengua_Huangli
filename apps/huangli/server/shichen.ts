@@ -264,7 +264,10 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
     if (h === jian) good.push('时建（与日支相同；协纪：建、合则吉）');
     if (h === he) good.push('时合（与日支六合；协纪：建、合则吉）');
     if (h === po) bad.push('时破（与日支相冲；协纪：破、刑、害则凶）');
-    if (h === xing) bad.push('时刑（与日支相刑；协纪：破、刑、害则凶）');
+    if (h === xing) {
+      bad.push('时刑（与日支相刑；协纪：破、刑、害则凶）');
+      notes.push('时刑注意：这个时辰与当天相刑，只作提醒，不改等级');
+    }
     if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
     if (wubuyuXj.includes(h)) bad.push('五不遇（时干克日干），诸事不宜');
     if (xishen.endsWith(h)) good.push(`喜神时（协纪），喜神在${GUA_FANG[xishen[0]]}`);
@@ -385,7 +388,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
     const jiBy = books.filter((_, k) => says[k] === '忌');
     const hard = bad.some((x) => /^(时破|五不遇)/.test(x)) || chongYue || (chongSui && big);
     let verdict: Verdict = tianmen ? (hard ? '次吉' : '大吉') : tierOf(says);
-    if (tianmen && hard) notes.push('两说：贵人登天门，《协纪》说神藏煞没、最吉；但这个时辰又犯时破、五不遇或冲月建，诸书作凶，所以定次吉');
+    if (tianmen && hard) notes.push(`两说：贵人登天门，《协纪》说神藏煞没、最吉；但这个时辰又犯时破、五不遇或冲月建，诸书作凶，所以${h === po ? '不用（时破最多算凶）' : '定次吉'}`);
     else if (tianmen && jiBy.length) notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，所以仍定大吉`);
     if (!tianmen && (chongYue || (chongSui && big))) verdict = atMost(verdict, '凶');
 
@@ -405,6 +408,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
     }
     if (capXz) verdict = atMost(verdict, '凶');
     else if (upXz && ['平', '次吉', '吉'].includes(verdict)) verdict = TIERS[TIERS.indexOf(verdict) - 1];
+    // 1.21.0（D-0019 第 4 条）：时破不推，最多算凶；五不遇降一等（到凶为止；贵登天门已因五不遇定次吉，不再降）
+    if (wby && !tianmen && TIERS.indexOf(verdict) < TIERS.indexOf('凶')) verdict = TIERS[TIERS.indexOf(verdict) + 1];
+    if (h === po) verdict = atMost(verdict, '凶');
 
     // 多出协纪的吉凶神，注明哪家说的
     for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);
@@ -447,7 +453,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
       rows: [
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
-        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门定为大吉；时辰冲月建一律算凶。'],
+        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门定为大吉；时辰冲月建一律算凶；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，与当天相刑的只作提醒。'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',
@@ -462,7 +468,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
         const best = tm.filter((z) => hours.find((x) => x.zhi === z)?.verdict === '大吉');
         const rest = tm.filter((z) => !best.includes(z));
         // 贵登天门的时辰若又犯时破、五不遇、冲月建，合看只算次吉，这里不能再说「最好」；结论与时辰表一致
-        return [best.length ? `${shiShort(best)}贵人登天门，算大吉` : '', rest.length ? `${shiShort(rest)}贵人虽登天门，但又犯别的忌，只算次吉` : ''].filter(Boolean).join('；') + '。';
+        return [best.length ? `${shiShort(best)}贵人登天门，算大吉` : '', ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${hours.find((x) => x.zhi === z)!.verdict}`)].filter(Boolean).join('；') + '。';
       })(),
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],

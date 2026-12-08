@@ -5,7 +5,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
-import { XIU, coupleChecks, dayFacts, huangHei, type DayFacts } from './yuxiaji';
+import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
@@ -25,6 +25,8 @@ export const DENGDI: Record<string, string[]> = {
 };
 export const DENG = ['上', '上次', '中', '中次', '下', '下下'];
 const BIG_DE = ['天赦', '天愿', '天德', '月德', '天德合', '月德合', '母仓'];
+/** 降一等，降到「凶」为止（与 1.20.0 婚嫁降等同一写法）。 */
+const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平') ? TIERS[TIERS.indexOf(t) + 1] : t);
 
 /** 当日在协纪等第表中的等第（多项并见取最重；都不在表中为 null）。 */
 export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]): { grade: string | null; by: string[] } {
@@ -66,9 +68,10 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const hun = event === 'jiaqu' && couple?.bride && couple?.groom ? coupleChecks(f, couple) : null;
   if (event === 'jiaqu' && !hun && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
   if (hun?.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
-  else if (hun?.minor.length && TIERS.indexOf(tier) <= TIERS.indexOf('平')) tier = TIERS[TIERS.indexOf(tier) + 1];
+  // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
+  else for (const _ of hun?.minor ?? []) tier = down(tier);
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
-  const xz = zhu && (zhu.gz || zhu.shan || zhu.fen) ? xiangzhuOf(date, event, f, zhu) : null;
+  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen) ? xiangzhuOf(date, event, f, zhu) : null;
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
     if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
@@ -76,8 +79,13 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     else if ((!xz.ming || xz.mingGood) && (!(xz.fushan && xz.cls === '山重') || xz.shanGood) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
   }
 
+  // 杨公忌日降一等（1.21.0，D-0019 第 2 条）；《协纪》卷三十六辨其为伪，白话里注明
+  const ygj = baishiJi(f).some((w) => w.name === '杨公忌日');
+  if (ygj) tier = down(tier);
+
   const big = BIG_DE.filter((s) => xj.jishen.includes(s));
-  const hh = huangHei(f.jianchu).label;
+  // 黄黑道用青龙起例（1.21.0，D-0019 第 1 条）；《玉匣记》建除口诀只在专项判语里用
+  const hh = dayHuangHei(f).label;
   const xiu = XIU[f.xiu];
   const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
   // 排序键：越大越好，逐项比较（说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
@@ -99,6 +107,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     `协纪吉神 ${xj.jishen.length}、凶神 ${xj.xiongshen.length}`,
     `${hh}${xiu ? `，${xiu.name}（${xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
+    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
   return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
