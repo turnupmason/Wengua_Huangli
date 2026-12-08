@@ -289,6 +289,38 @@ export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
 }
 
 /**
+ * 理由第一行的人话（第三轮 F-18，y1：「能搬，有两本书不太赞成」）：先说能不能办，再说书里有没有反对的；书名、部数放第二层。
+ * tier 是综合等级；赞成、不赞成按 plainVotes 同一数法。
+ */
+const CN = ['零', '一', '两', '三', '四', '五', '六', '七'];
+const LEAD_WORD: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '勉强能办', 凶: '不宜办', 大凶: '很不宜办' };
+/** 后半句：书里有没有反对的（选日子列表每行也用这半句）。 */
+export function plainBooks(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string): string {
+  const [y, n] = [z.yes.length, z.no.length];
+  // 书都赞成却只算平、凶的，是和你家、新人不合或逢杨公忌降下来的，不说成「都赞成」了事
+  const down = ['平', '凶', '大凶'].includes(tier);
+  if (!y && !n) return '几部古书都没有明说';
+  if (!n) return down ? '古书都赞成，但另有不利' : '说到的古书都赞成';
+  if (!y) return '说到的古书都不赞成';
+  if (n < y) return tier === '凶' || tier === '大凶' ? '多数书赞成，但另有不利' : `有${CN[n] ?? n}部书不太赞成`;
+  return n === y ? '赞成和不赞成的书一样多' : `多数书不赞成，只有${CN[y] ?? y}部赞成`;
+}
+export const plainLead = (z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string) => `${LEAD_WORD[tier] ?? tier}，${plainBooks(z, tier)}`;
+
+/**
+ * 「我家」逐时项里的化解（合解冲、通关、化泄）各化解了这天的什么不利（第三轮 C-17）；不是化解项给 null。
+ * 几条合成一句：「这个时辰能化解这天冲家里人生肖、冲房子朝向的不利」。
+ */
+export function xzFixWhat(raw: string): string | null {
+  if (/^合解冲：日支冲本命/.test(raw)) return '冲家里人生肖';
+  if (/^合解冲：当日冲房子坐向/.test(raw)) return '冲房子朝向';
+  if (/^通关：日干/.test(raw)) return '天干克出生年天干';
+  if (/^通关：日柱吊到/.test(raw)) return '五行克房子朝向';
+  if (/^化泄：/.test(raw)) return '五行耗泄房子朝向';
+  return null;
+}
+
+/**
  * 「每部书怎么说」每一行算不算一票（与 server/zonghe.ts 的数法相同，第三轮 A-06：标题部数要和列表数得上）：
  * 《诹吉便览》照《协纪》逐日编成，《协纪》有说法时合算一部；《臞仙》天和、地和、人和算说可以，天宁、地宁、人宁不算，其余算说不宜。
  */
@@ -421,8 +453,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^本命贵人到时$/, () => '出生年的「贵人」到这个时辰，古书说吉'],
   // 「化解」写明化解的是什么（第三轮 C-17）
   [/^通关：日干/, () => '这天的天干克出生年的天干，这个时辰能从中调和'],
-  [/^通关：日柱吊到/, () => '这天对房子朝向稍有不利，这个时辰能调和'],
-  [/^化泄：/, () => '这个时辰能补回这天对房子朝向的损耗'],
+  [/^通关：日柱吊到/, () => '这天的五行克房子朝向，这个时辰能从中调和'],
+  [/^化泄：/, () => '这天的五行耗泄房子朝向，这个时辰能补回'],
   [/^\S时冲房子坐向$/, () => '和房子朝向相冲'],
   [/^合解冲：当日冲房子坐向/, () => '这天冲房子朝向，这个时辰相合，能化解'],
   [/^\S时与房子坐向(六合|三合)$/, () => '和房子朝向相合'],

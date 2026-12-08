@@ -235,9 +235,10 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         <div className="zl-body">
           <HourList hours={z.hours} />
           <details className="zl-hmore zl-why-basis">
-            <summary>看依据：怎么合看、贵人时辰、五不遇、方位、出处</summary>
+            <summary>看依据：怎么合看、贵人时辰、不顺的时辰、方位、出处</summary>
             <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
-            {items(['tianmen', 'wubuyu', 'jielu', 'fangwei'], true)}
+            {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
+            {items(['tianmen', 'wubuyu', 'jielu', 'fangwei'])}
             <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞照录《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
           </details>
         </div>

@@ -13,7 +13,7 @@ import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, pengzuZ
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
-import { hourSay } from '../domain/hourSay';
+import { hourLead, hourWhy } from '../domain/hourSay';
 import { ymd } from '../domain/almanacShared';
 import { jiaojieOf } from '../domain/jiaojie';
 /** 时辰盘里按你家算的那几条译成白话。 */
@@ -188,14 +188,22 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
-            {!brief && f.star && (() => {
-              const st = starPlain(f.star);
-              // 「金符九星」与「日家紫白」同叫九星，是两样东西（第三轮 A-04）
-              return <div><dt>金符九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '出自《玉匣记》金符经，和下面的「日家紫白」九星是两套说法。' : ''}</small></dd></div>;
-            })()}
-            {!brief && f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
-            {!brief && f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
           </dl>
+          {/* 九星、紫白、旺相是各书的老说法，折起来（第三轮 L-14：选日子页太长）；今日页另收在「其他老说法」 */}
+          {!brief && (f.star || f.zibai || f.wangxiang) && (
+            <details className="leaf-foot-more">
+              <summary>金符九星、日家紫白、旺相（老说法，点开看）</summary>
+              <dl className="leaf-foot">
+                {f.star && (() => {
+                  const st = starPlain(f.star);
+                  // 「金符九星」与「日家紫白」同叫九星，是两样东西（第三轮 A-04）
+                  return <div><dt>金符九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '出自《玉匣记》金符经，和下面的「日家紫白」九星是两套说法。' : ''}</small></dd></div>;
+                })()}
+                {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
+                {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
+              </dl>
+            </details>
+          )}
         </>
       ) : (
         <p className="leaf-wait">{error ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '正在排这一天的宜忌…'}</p>
@@ -259,7 +267,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
               <span>{h.range}</span>
               <em className={verdictClass(h.verdict)}>{h.verdict}</em>
             </p>
-            <p className="zl-say">{hourSay(h)}</p>
+            <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h)}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{h.dao}：{h.yi}</p>
@@ -271,11 +279,12 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
                   {h.notes.map((x, i) => <li key={i} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
                 </ul>
               )}
+              {/* 只作参考、不算进去的再折一层，不和算进去的依据混在一起（第三轮 C-15，y1、n1） */}
               {more.length > 0 && (
-                <>
-                  <p className="zl-shuo">其他书的说法（只作参考，不算进去）：</p>
+                <details className="zl-hmore">
+                  <summary>其他书的说法（只作参考，不算进去）</summary>
                   <ul className="zl-more">{more.map((x, i) => <li key={i}>{x}</li>)}</ul>
-                </>
+                </details>
               )}
             </details>
           </li>
@@ -312,10 +321,11 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
     <div className="alm-rank">
       {row('best', rank.best)}
       {rank.behind.length > 0 && (
-        <div className="alm-rank-behind">
-          <p>为什么不是其他日子：</p>
+        // 折起来，只露一行（第三轮 L-14）
+        <details className="alm-rank-behind">
+          <summary>为什么不是其他日子（{rank.behind.length} 天，点开看）</summary>
           <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{b.why}</li>)}</ul>
-        </div>
+        </details>
       )}
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}
       {row('worst', rank.worst)}

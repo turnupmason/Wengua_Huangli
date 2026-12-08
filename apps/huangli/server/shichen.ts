@@ -388,8 +388,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
     const jiBy = books.filter((_, k) => says[k] === '忌');
     const hard = bad.some((x) => /^(时破|五不遇)/.test(x)) || chongYue || (chongSui && big);
     let verdict: Verdict = tianmen ? (hard ? '次吉' : '大吉') : tierOf(says);
-    if (tianmen && hard) notes.push(`两说：贵人登天门，《协纪》说神藏煞没、最吉；但这个时辰又犯时破、五不遇或冲月建，诸书作凶，所以${h === po ? '不用（时破最多算凶）' : '定次吉'}`);
-    else if (tianmen && jiBy.length) notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，所以仍定大吉`);
+    // 贵登天门又犯大忌：写明犯的是哪几样，因果按「本是大吉 → 因为犯了 → 降为次吉」说（第三轮 C-11，n3）；我家再升降的，等级定了再写（见下）
+    const hardHits = [h === po && '时破', wby && '五不遇', chongYue && '冲月建', chongSui && big && '冲太岁'].filter(Boolean).join('、');
+    if (tianmen && jiBy.length && !hard) notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，所以仍定大吉`);
     if (!tianmen && (chongYue || (chongSui && big))) verdict = atMost(verdict, '凶');
 
     // 我家（H7）
@@ -411,6 +412,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
     // 1.21.0（D-0019 第 4 条）：时破不推，最多算凶；五不遇降一等（到凶为止；贵登天门已因五不遇定次吉，不再降）
     if (wby && !tianmen && TIERS.indexOf(verdict) < TIERS.indexOf('凶')) verdict = TIERS[TIERS.indexOf(verdict) + 1];
     if (h === po) verdict = atMost(verdict, '凶');
+    if (tianmen && hard)
+      notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po ? '降为凶（时破最多算凶）' : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
 
     // 多出协纪的吉凶神，注明哪家说的
     for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);
@@ -514,7 +517,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
           ? '，再按《选择》卷四「择时断例」加上本事专门的时辰宜忌：截路空亡只忌陆路出行，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁，各黄黑道对本事另有宜忌的也算进来'
           : '；《选择》择时断例对本事没有专门的时辰宜忌，与「今日」页的时辰盘相同',
         big ? '。这件事是大事，时辰冲太岁也算凶' : '',
-        xz ? '。填了「我家」：时辰冲本命、冲房子坐向的最多算凶，与你家相合、禄贵到时、通关化泄的升一等' : '',
+        xz ? '。填了「我家」：时辰和家里人生肖或房子朝向相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等' : '',
         '。只作挑时辰参考，不改这一天的判定。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };

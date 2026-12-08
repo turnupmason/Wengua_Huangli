@@ -12,7 +12,7 @@ import { useJia } from '../services/jia';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { rankMonth } from '../domain/rank';
-import { hourSay } from '../domain/hourSay';
+import { hourWhy } from '../domain/hourSay';
 import { isInternal, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
 import './pro.css';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
@@ -753,7 +753,7 @@ function HourPick({ date, event, couple, zhu, who, onPick }: { date: string; eve
   const hours = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict)) ?? []);
   if (!data) return <p className="pro-why">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>;
   // 师傅工具不说「你家」（第三轮 u2）
-  const say = (h: ZiliaoHour) => hourSay(h).replace(/你家房子朝向/g, '坐山').replace(/你家的人|你家/g, who);
+  const say = (h: ZiliaoHour) => hourWhy(h).replace(/你家房子朝向/g, '坐山').replace(/你家人|你家/g, who);
   return (
     <div className="pro-hours">
       <span>推荐时辰（点一下带入；夜间的排在后面）：</span>

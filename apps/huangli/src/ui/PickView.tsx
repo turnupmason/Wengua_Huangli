@@ -13,7 +13,7 @@ import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, 
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { isDayHour, shareText } from '../domain/share';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
-import { bookVote, dayScope, isInternal, plainCaution, plainVotes, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzOwners } from '../domain/plain';
+import { bookVote, dayScope, isInternal, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchTeaser, fetchYear, type EventAnswer, type Teaser, type YearAnswer } from '../services/api';
@@ -491,7 +491,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="d"><b>{Number(f.date.slice(8))}</b><small>{`周${WEEK[weekday(f.date)]}`}</small></span>
                     <span className="t">
                       <b className="v">{verdictOf(f)}</b>
-                      <small>农历{f.lunarLabel} · {f.ganzhi}日{f.zonghe ? ` · ${plainVotes(f.zonghe)}` : ''}{f.zonghe?.why.some((w) => w.startsWith('杨公忌日')) && <b className="is-ygj"> · 杨公忌日，已降一等</b>}</small>
+                      <small>农历{f.lunarLabel} · {f.ganzhi}日{f.zonghe ? ` · ${plainBooks(f.zonghe, tierOf(f))}` : ''}{f.zonghe?.why.some((w) => w.startsWith('杨公忌日')) && <b className="is-ygj"> · 杨公忌日，已降一等</b>}</small>
                       {jiaojieOf(f.date) && <small className="is-jj">{jiaojieOf(f.date)}</small>}
                     </span>
                     <span className="seals">
@@ -719,11 +719,18 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
       {j && ev && (
         <div className={`alm-verdict ${isGood(j) ? 'is-yi' : 'is-ji'}`}>
           <p className="alm-verdict-head">
-            这一天对「{eventLabel(ev)}」：{levelText(j)} · {verdictOf(j)}
+            这一天对「{eventLabel(ev)}」：{levelText(j)}
           </p>
-          {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
+          {/* 第一行说人话，几部书、哪几部、为什么是这一等收进第二层（第三轮 F-18，y1、u2） */}
+          <p className="alm-verdict-sum">{j.zonghe ? plainLead(j.zonghe, levelText(j)) : verdictOf(j)}。</p>
           {/* 等级怎么来的：几部书、降了几等（第三轮 A-05、B-04） */}
-          {j.zonghe && <p className="alm-why-note alm-tierwhy">{tierWhy(j, { single: jia.single, owners })}</p>}
+          {j.zonghe && plain && (
+            <details className="alm-why-all alm-tierwhy">
+              <summary>几部书怎么说、为什么是「{levelText(j)}」</summary>
+              <p className="alm-why-note">{plain.summary}。</p>
+              <p className="alm-why-note">{tierWhy(j, { single: jia.single, owners })}</p>
+            </details>
+          )}
           {j.zonghe?.xz && <XzBlock xz={j.zonghe.xz} owners={owners} />}
           {(() => {
             // 《玉匣记》说不宜时，它的「名单里」不再当有利理由，和不宜的原因写在一起（第三轮 A-07：同一部书两边都有）
@@ -796,8 +803,13 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
-              {data.hoursNote && <p className="zl-explain">{data.hoursNote}</p>}
               <HourList hours={data.hours} />
+              {data.hoursNote && (
+                <details className="zl-hmore">
+                  <summary>看依据：几部书怎么合看</summary>
+                  <p className="zl-explain">{data.hoursNote}</p>
+                </details>
+              )}
             </div>
           </details>
         </div>
@@ -841,7 +853,9 @@ function Duizhao({ d, ev, yxjNo }: { d: AlmanacDuizhao; ev: EventId; yxjNo: bool
     v === 'merged' ? `和《协纪辨方书》合算一部（这部书照它逐日编成）` : v === 'yes' ? (b.id === 'quxian' ? '算说可以' : `说可以${lbl}`) : v === 'no' ? (b.id === 'quxian' ? '算说不宜' : `说不宜${lbl}`) : b.id === 'quxian' ? '天宁、地宁、人宁不算票' : `没有提到${lbl}`;
   return (
     <section className="alm-duizhao">
-      <h3 className="alm-basis-title">每部书怎么说</h3>
+      {/* 整块折起，只露部数（第三轮 L-14：搬家页太长） */}
+      <details>
+      <summary className="alm-basis-title">每部书怎么说<small>说可以 {yes.length} 部、说不宜 {no.length} 部 · 点开看</small></summary>
       <p className="alm-why-note">数下来：说可以的 {yes.length} 部{yes.length ? `（${yes.join('')}）` : ''}，说不宜的 {no.length} 部{no.length ? `（${no.join('')}）` : ''}；上面的「几部说可以」就是这样数的。</p>
       {!d.mapped && <p className="alm-why-note">「{lbl}」在这几部书的逐日表里找不到对应的说法，下面只列各书这天说宜做、忌做的事。</p>}
       <ul className="alm-books">
@@ -871,6 +885,7 @@ function Duizhao({ d, ev, yxjNo }: { d: AlmanacDuizhao; ev: EventId; yxjNo: bool
         ))}
       </ul>
       <p className="alm-src">按节气算，这天是{['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo]}月、{d.ganzhi}日；各书内容照原书抄录。《臞仙肘后神枢》只给日子分等级：天和、地和、人和算说可以，天宁、地宁、人宁不算，其余算说不宜。《董公选择日要览》当天总断为凶的，写作「百事（凶）」。《诹吉便览》是照《协纪辨方书》逐日编的，《协纪》有说法时两部合算一部。其他通书（如《象吉通书》）不在这七部里，说法可能不同。</p>
+      </details>
     </section>
   );
 }
@@ -946,7 +961,7 @@ function XzBlock({ xz, owners }: { xz: NonNullable<NonNullable<Judged['zonghe']>
       {xz.minor.length > 0 && xz.veto.length > 0 && <p className="is-minor">△ 另有：{xz.minor.map(p).join('；')}</p>}
       {xz.good.map((r) => <p key={r} className="is-good">✓ {p(r)}</p>)}
       {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{p(r)}</p>)}
-      {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
+      {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 没有要降等的不利，也没有特别相合</p>}
     </div>
   );
 }
@@ -959,7 +974,12 @@ function XzHours({ hours, gz, owners }: { hours: NonNullable<AlmanacBasisAnswer[
   const [jia] = useJia();
   void gz; // 干支只留在依据里，这里写钟点（第三轮 C-13）
   const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), jia.single, false, owners));
-  const say = (l: string[]) => { const xs = mine(l); const fix = xs.filter((x) => /化解|调和|补回/.test(x)); return fix.length > 1 ? [...xs.filter((x) => !fix.includes(x)), '能化解这天对你家的几处不利'] : xs; };
+  const say = (l: string[]) => {
+    const raw = l.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
+    const fix = [...new Set(raw.map(xzFixWhat).filter(Boolean))];
+    const rest = raw.filter((w) => !xzFixWhat(w)).map((w) => plainXz(w, jia.single, false, owners));
+    return fix.length ? [...rest, `能化解这天${fix.join('、')}的不利`] : rest;
+  };
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
   const order = (a: (typeof hours)[number], b: (typeof hours)[number]) => Number(!isDayHour(a.zhi)) - Number(!isDayHour(b.zhi)) || HOUR_RANK.indexOf(a.verdict) - HOUR_RANK.indexOf(b.verdict);
   const good = hours.filter((h) => !xiong(h) && mine(h.good).length).sort(order);

@@ -51,20 +51,26 @@ describe('撕页标签与九星', () => {
 });
 
 describe('时辰一句结论 hourSay', () => {
-  it('2026-12-07：黄道判凶、黑道判大吉都点明原因', () => {
-    expect(hourSay(hour('2026-12-07', '午'))).toBe('虽是黄道，但和这个月相冲、碰上凶神河魁，所以避开。');
-    expect(hourSay(hour('2026-12-07', '酉'))).toBe('虽是黄道，但和这天相冲，所以避开。');
-    expect(hourSay(hour('2026-12-07', '丑'))).toBe('虽是黑道，但贵人登天门，凶神都躲开，所以大吉；只是嫁娶、上任、修造的避开。');
-    expect(hourSay(hour('2026-12-07', '巳'))).toBe('贵人登天门本是好时辰，但碰上五不遇，所以只算次吉。');
+  it('2026-12-07：先一句「几点好不好」，再说原因；黄道判凶、黑道判大吉都点明原因（第三轮 C-16）', () => {
+    expect(hourSay(hour('2026-12-07', '午'))).toBe('中午 11–1 点不宜，避开：虽是黄道，但和这个月相冲、碰上凶神。');
+    expect(hourSay(hour('2026-12-07', '酉'))).toBe('傍晚 5–7 点不宜，避开：虽是黄道，但和这天相冲。');
+    expect(hourSay(hour('2026-12-07', '丑'))).toBe('凌晨 1–3 点很好：虽是黑道，但有贵人当值，凶神都躲开；只是嫁娶、上任、修造的避开。');
+    expect(hourSay(hour('2026-12-07', '巳'))).toBe('上午 9–11 点还行：有贵人当值，本来很好，但和这天相克，打了折扣。');
+    // 冲太岁只忌大事：不再「大吉……大事不用」（n3）
+    expect(hourSay(hour('2026-12-16', '子'))).toBe('半夜 11–1 点办小事很好：黄道，又有贵人当值；和今年太岁相冲，婚嫁、搬家等大事不用。');
+    // 相犯只说一次，「介意的可避开」紧跟着它（u4）
+    expect(hourSay(hour('2026-12-08', '辰'))).toBe('早上 7–9 点还行：有贵人当值，本来很好，但和这天相克、稍有相犯，打了折扣，介意的可避开；只是走陆路出远门的避开。');
   });
-  it('六十日逐时：一句话、不出书名和术语，且与等级同向', () => {
+  it('六十日逐时：一句话、不出书名和术语，原因不重复等级，且与等级同向', () => {
     for (let i = 0; i < 60; i++) {
       for (const h of todayZiliao(addDays('2026-12-01', i)).hours) {
         const s = hourSay(h);
-        expect(s).not.toMatch(/《|协纪|月将|阳贵|阴贵|旬中空亡|一天里最好/);
+        expect(s).not.toMatch(/《|协纪|月将|阳贵|阴贵|空亡|五不遇|相刑|天罡|河魁|登天门|一天里最好/);
         expect(s.match(/。/g)).toHaveLength(1);
-        if (['凶', '大凶'].includes(h.verdict)) expect(s).toMatch(/避开。$/);
-        else expect(s).not.toMatch(/所以避开|，避开/);
+        expect(s.split('：')[1]).not.toMatch(/大吉|次吉|平平/);
+        if (['凶', '大凶'].includes(h.verdict)) expect(s).toMatch(/^\S+ \d+–\d+ 点(很)?不宜，避开：/);
+        else expect(s).not.toMatch(/避开：/);
+        expect((s.match(/相犯/g) ?? []).length).toBeLessThanOrEqual(1);
       }
     }
   });
