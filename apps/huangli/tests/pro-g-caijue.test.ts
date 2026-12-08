@@ -49,7 +49,7 @@ describe('G-09 客户单理由', () => {
   });
   it('名字带「煞」的吉神去掉，其余照列；都没有时说几部古书说可以', () => {
     const z = (why: string[], yes: string[] = []) => ({ level: '次吉', reasons: [], zonghe: { tier: '次吉', key: [], yes, no: [], dengdi: null, why: ['说宜：无', ...why] } }) as unknown as AlmanacJudgedData;
-    expect(clientReasons(z(['大吉神：天德、月煞', '黑道，角木蛟（吉）']))).toEqual(['这天逢天德，古书说能化解不吉', '值日的角宿古书说吉利']);
+    expect(clientReasons(z(['大吉神：天德、月煞', '黑道，角木蛟（吉）']))).toEqual(['这天有天德吉神', '值日的角宿古书说吉利']);
     expect(clientReasons(z([], ['玉匣记', '鳌头通书']))).toEqual(['古书里有 2 部说这天可以']);
   });
   it('师傅删改的存进快照（去空、最多两条）；没改用建议', () => {
@@ -67,7 +67,7 @@ describe('G-14 婚嫁次序提醒', () => {
     expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-08' }))[0].text).toContain('过大礼（纳采）应早于安床');
     const far = orderWarnings('marriage', at({ anchuang: '2027-03-01', jiaqu: '2027-03-17' }));
     expect(far).toHaveLength(1);
-    expect(far[0].text).toBe('安床定在3月1日，离嫁娶（3月17日）有 16 天：通常婚前几天安床，按当地习惯可不理。');
+    expect(far[0].text).toBe('安床定在3月1日，离嫁娶（3月17日）有 16 天：通常婚前几天安床，按当地习惯也可不必理会。');
     expect(orderWarnings('marriage', at({ anchuang: '2027-03-10', jiaqu: '2027-03-17' }))).toEqual([]);
   });
 });

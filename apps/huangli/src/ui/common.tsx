@@ -364,7 +364,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 �
 
 /** 范围内最吉、最凶的日子与理由；点日子跳过去。 */
 /** owners、single：「要留意」里写明是家里谁（第三轮 A-12）。 */
-export function RankCard({ rank, label, scope, onPick, owners, single }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean }) {
+export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string }) {
   if (!rank.best.length && !rank.worst.length) return null;
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
     days.length > 0 && (
@@ -377,9 +377,9 @@ export function RankCard({ rank, label, scope, onPick, owners, single }: { rank:
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{md(d.date)}</b>
-            <span>{kind === 'best' ? bestWhy(d) : worstWhy(d)}</span>
+            <span>{say(kind === 'best' ? bestWhy(d) : worstWhy(d), d.date)}</span>
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
-            {kind === 'best' && bestCaution(d, { owners, single }) && <span className="alm-rank-heed">要留意：{bestCaution(d, { owners, single })}。</span>}
+            {kind === 'best' && bestCaution(d, { owners, single }) && <span className="alm-rank-heed">要留意：{say(bestCaution(d, { owners, single })!, d.date)}。</span>}
           </button>
         ))}
       </div>
@@ -391,7 +391,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single }: { rank:
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
           <summary>为什么不是其他日子（{rank.behind.length} 天，点开看）</summary>
-          <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{b.why}</li>)}</ul>
+          <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{say(b.why, b.date)}</li>)}</ul>
         </details>
       )}
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}

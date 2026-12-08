@@ -226,3 +226,39 @@ async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Pro
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
+
+// ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
+
+export interface SheetRow { text: string; kind: 'title' | 'head' | 'body' | 'small' }
+/** 客户日课表的长图：一行一段，自动折行，高度随内容。白底黑字；标题红字（plain 为造葬：不用红，第四轮 G-31）。 */
+export function drawSheetImage(canvas: HTMLCanvasElement, rows: SheetRow[], plain = false) {
+  const FONT: Record<SheetRow['kind'], [string, number, string]> = {
+    title: [`600 60px ${SERIF}`, 100, plain ? '#222' : RED],
+    head: [`600 40px ${SERIF}`, 66, '#111'],
+    body: [`34px ${SERIF}`, 52, '#222'],
+    small: [`26px ${SANS}`, 40, '#666'],
+  };
+  const ctx = canvas.getContext('2d')!;
+  canvas.width = W;
+  // 先量出总高度再定画布高（改画布尺寸会清掉字体等设置，量完再画）
+  const lay = rows.flatMap((r) => {
+    const [font, lh, color] = FONT[r.kind];
+    ctx.font = font;
+    return wrapRows((x) => ctx.measureText(x).width, r.text, W - 160).map((t) => ({ t, font, lh, color, center: r.kind === 'title' }));
+  });
+  canvas.height = 140 + lay.reduce((n, l) => n + l.lh, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, canvas.height);
+  ctx.textBaseline = 'top';
+  let y = 80;
+  for (const l of lay) {
+    ctx.font = l.font;
+    ctx.fillStyle = l.color;
+    ctx.textAlign = l.center ? 'center' : 'left';
+    ctx.fillText(l.t, l.center ? W / 2 : 80, y);
+    y += l.lh;
+  }
+}
+export async function shareSheetImage(rows: SheetRow[], name: string, plain = false): Promise<void> {
+  await sharePng((c) => drawSheetImage(c, rows, plain), name);
+}
