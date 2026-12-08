@@ -167,5 +167,6 @@ const ZG_GLOSS_RE = new RegExp(Object.keys(ZG_GLOSS).sort((a, b) => b.length - a
 export function zgPlain(e: ZhougongEntry): string {
   // 吉凶交错的（「赤白吉青黑凶」「赤黑口舌青吉」「得官鸣口舌」）不拼白话
   if ((e.duan.includes('吉') && e.duan.includes('凶')) || ['蛇赤黑口舌青吉', '洗鸡得官鸣口舌'].includes(e.ju)) return '吉凶要看梦里的情形，见原句。';
-  return `预示${e.duan.replace(/^主/, '').replace(/至$/, '到来').replace(ZG_GLOSS_RE, (w) => ZG_GLOSS[w])}。`;
+  // 「主有大吉」不说成「预示有很吉利」
+  return `预示${e.duan.replace(/^主/, '').replace(/至$/, '到来').replace(ZG_GLOSS_RE, (w) => ZG_GLOSS[w]).replace(/^有(?=很?不?吉利|大吉|大凶)/, '')}。`;
 }
