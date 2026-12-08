@@ -274,8 +274,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           <div className="leaf-yiji">
             {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
             <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={f.ji.includes('诸事不宜') ? '没有宜办的大事，日常小事照常' : '没有特别宜办的事，日常照常'} />
-            {/* 忌也按常用程度排：理发、出行、搬家这些在前，农牧的事在后（第四轮 H-10） */}
-            <YiJi kind="ji" items={yiOrder(f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x)))} none={jiNote ? '' : '无特别所忌'} note={jiNote} />
+            {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
+            <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '' : '无特别所忌'} note={jiNote} />
           </div>
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
           {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}

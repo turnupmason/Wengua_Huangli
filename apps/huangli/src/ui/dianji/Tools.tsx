@@ -19,6 +19,7 @@ import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { BirthInput, BirthPlace, ZhDate } from '../JiaCard';
+import { zuoqi, type ZuoqiDay } from '../../domain/zuoqi';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -153,8 +154,8 @@ function HehunTool() {
   const forShare = (t: string) => t.replace(/，(细节)?见下面/g, '').replace(/[^。；]*少算了一柱[^。；]*[。；]?/g, '').trim();
   // 分享先说好的，凶项写成「老说法」；不带只对自己有用的话（少算一柱）（第四轮 I-03、E-22）
   const goodBad = (r: HehunResult) => {
-    const g = r.items.filter((i) => i.verdict === '吉').map((i) => i.short);
-    const b = r.items.filter((i) => i.verdict === '凶').map((i) => i.short);
+    const g = r.items.filter((i) => i.verdict === '吉' && !i.personal).map((i) => i.short);
+    const b = r.items.filter((i) => i.verdict === '凶' && !i.personal).map((i) => i.short);
     return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的（仅作参考）：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行：${forShare(r.hubu.text)}`;
@@ -252,9 +253,10 @@ function HehunTool() {
               <p className="qm-wx">女方：{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
               <p className="dj-lead">{res.hubu.text}书中说，更细的看法是各自最需要哪一种五行（叫「用神」），要请懂行的师傅看完整八字。</p>
               <h4 className="dj-h4">各种老方法的结果（好的在前，要留意的在后）</h4>
-              <HehunBar items={res.items} />
+              {/* 孤辰寡宿只看一方生日，不算进两人的条数（D-0021 第 30 条，第四轮 I-33） */}
+              <HehunBar items={res.items.filter((i) => !i.personal)} />
               <ul className="dj-tally">
-                {res.items.filter((i) => i.verdict !== '参考').map((i) => (
+                {res.items.filter((i) => i.verdict !== '参考' && !i.personal).map((i) => (
                   <li key={i.method} className={`v-${i.verdict}`}>
                     <em>{V_SAY[i.verdict]}</em>
                     <span><b>{i.method}</b><small>{LOOK[i.method]}</small>{i.short}</span>
@@ -269,10 +271,10 @@ function HehunTool() {
               </div>
             </section>
             {res.items.filter((i) => i.verdict !== '参考').map((it) => (
-              <section key={it.method} className={`pro-card dj-hehun-item v-${it.verdict}`}>
+              <section key={it.method} className={`pro-card dj-hehun-item v-${it.personal ? '参考' : it.verdict}`}>
                 <h3>
                   {it.method}
-                  <em>{V_SAY[it.verdict]}</em>
+                  <em>{it.personal ? '个人提示' : V_SAY[it.verdict]}</em>
                 </h3>
                 <p className="dj-res">{it.text}</p>
                 {it.jie && <p className="dj-lead"><b>书里另有说法</b>：{it.jie}</p>}
@@ -504,6 +506,54 @@ function DayTool() {
           <>
             <p className="dj-lead"><b>先说一句</b>：这里是每本书单独的说法，并列给出，不合成一个结论。「选日子」是好几本书合起来看、再按要办的事定的等级，所以和这里某一本书说的不一样很正常（比如这本书说凶，选日子可能仍是次吉）。要按事挑日子，以「选日子」为准。</p>
             <BookEntries entries={res} />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日；只排日期，不择日、不判吉凶。 */
+function ZuoqiTool() {
+  const [date, setDate] = useState(nowParts().date);
+  const [ran, setRan] = useState<string | null>(null);
+  const [res, setRes] = useState<ZuoqiDay[] | 'empty' | 'bad' | null>(null);
+  const box = useReveal(res);
+  const run = () => {
+    if (!date) return setRes('empty');
+    if (!inRange(date)) return setRes('bad');
+    setRan(date);
+    setRes(zuoqi(date));
+  };
+  const lunar = (d: string) => {
+    if (!inRange(d)) return '';
+    const l = Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
+    return `农历${l.getMonthInChinese()}月${l.getDayInChinese()}`;
+  };
+  return (
+    <div className="dj-tool">
+      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} note="按常见算法：过世当天算第一天，每七天一七，第 7 天是头七，第 49 天是七七（满七）；第 100 天是百日。这里只排日期，不挑日子、不论吉凶。">
+        <label>过世的日子（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
+      </Form>
+      <Live say={Array.isArray(res) ? '头七到七七和百日的日期已排出' : res === 'empty' ? '请先选过世的日子' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
+        {res === 'empty' ? <p className="alm-state is-error">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error">请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
+          <>
+            <div className="dj-table is-short1">
+              <table>
+                <thead><tr><th>哪一次</th><th>第几天</th><th>日期</th></tr></thead>
+                <tbody>
+                  {res.map((x) => (
+                    <tr key={x.label}>
+                      <td>{x.label}</td>
+                      <td>第 {x.day} 天</td>
+                      <td>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}{lunar(x.date) && `（${lunar(x.date)}）`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="pro-why">各地算法不同，有的从第二天算起，请按家乡习惯。另挑日子拜祭，可以到「选日子」看「祭祀拜神」。</p>
           </>
         )}
       </div>
@@ -1335,5 +1385,6 @@ export default function Tools({ id }: { id: string }) {
   if (id === 'jiemeng') return <DreamTool />;
   if (id === 'riqi') return <DayTool />;
   if (id === 'nianjing') return <YearTool />;
+  if (id === 'zuoqi') return <ZuoqiTool />;
   return <HehunTool />;
 }

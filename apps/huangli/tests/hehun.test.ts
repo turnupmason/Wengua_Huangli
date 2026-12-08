@@ -50,18 +50,20 @@ describe('八字合婚（B080）', () => {
     expect(r.plan.down).toEqual(['2026 年立春到 2027 年立春前（马年）：太岁冲女方的生肖（属鼠），降一等，仍可办']);
   });
 
-  it('第三轮试用：先说等级，「偏多」过半才说；少一柱要提示；立春、盂兰月加注', () => {
+  it('第三轮试用：「偏多」过半才说；少一柱要提示；立春、盂兰月加注', () => {
     const r = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
-    const graded = r.items.filter((i) => i.verdict !== '参考');
+    const graded = r.items.filter((i) => i.verdict !== '参考' && !i.personal);
     const good = graded.filter((i) => i.verdict === '吉').length;
     const bad = graded.filter((i) => i.verdict === '凶').length;
-    expect(r.summary.startsWith(`${r.level}：`)).toBe(true);
+    // D-0021 第 30 条（I-03）：第一句先说好的，等级放后头
+    expect(r.summary.startsWith(good ? '好的地方：' : '要留意的：')).toBe(true);
+    expect(r.summary).toContain(`合起来看：${r.level}，`);
     if (bad > good && bad * 2 <= graded.length) expect(r.level).toBe('中下');
     expect(r.summary).not.toMatch(/这是古人合婚最看重的一条/); // 「大体相合…没有补上，这是最看重的一条」前后矛盾（u5）
     // 所有生年组合：凶的不过半数就不说「偏多」
     for (let y = 1980; y < 1992; y++) {
       const x = hehun({ y, m: 3, d: 10 }, { y: y + 1, m: 8, d: 20 }, tables, 2026, '2026-12-07');
-      const g = x.items.filter((i) => i.verdict !== '参考');
+      const g = x.items.filter((i) => i.verdict !== '参考' && !i.personal);
       if (x.summary.includes('偏多')) expect(g.filter((i) => i.verdict === '凶').length * 2).toBeGreaterThan(g.length);
     }
     const noTime = hehun({ y: 1990, m: 5, d: 1, hh: 8 }, { y: 1992, m: 7, d: 1 }, tables, 2026, '2026-12-07');
@@ -92,6 +94,19 @@ describe('八字合婚（B080）', () => {
     const d = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07', { noWengGu: true, noFumu: true });
     const e = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
     expect(d.plan.avoidMonths.split('、').length).toBeLessThan(e.plan.avoidMonths.split('、').length);
+  });
+
+  it('D-0021 第 30 条（I-33）：孤辰寡宿只作个人提示，不算进两人的等级', () => {
+    for (let y = 1980; y < 2000; y++) {
+      const x = hehun({ y, m: 3, d: 10, hh: 8 }, { y: y + 2, m: 8, d: 20 }, tables, 2026, '2026-12-08');
+      const gu = x.items.find((i) => i.method === '孤辰寡宿')!;
+      expect(gu.personal).toBe(true);
+      const graded = x.items.filter((i) => i.verdict !== '参考' && !i.personal);
+      const bad = graded.filter((i) => i.verdict === '凶').length;
+      if (!bad) expect(x.level).toBe('上等'); // 只有孤寡带凶也是上等
+      expect(x.summary.includes('个人提示（不算进两人合不合）')).toBe(gu.verdict === '凶');
+      expect(x.summary).not.toMatch(/(好的地方|要留意的)：[^。]*孤/);
+    }
   });
 
   it('立春前出生，命年属上一年', () => {

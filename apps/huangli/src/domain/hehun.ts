@@ -23,7 +23,7 @@ export type Verdict = '吉' | '中' | '凶' | '参考';
  * 每一项：method 方法名；about 这是什么方法（写给不懂的人看）；text 你们的结果（白话）；short 一句话结果（总览用）；verdict 结论；src 出自哪本书。
  * jie：凶项后「书里另有说法」（第四轮 I-03 k1：凶项后要接怎么看、书上怎么说可成婚）；more：可折起来的细节（I-14：九宫两书对照）。
  */
-export interface HehunItem { method: string; src: string; verdict: Verdict; about: string; text: string; short: string; jie?: string; more?: string }
+export interface HehunItem { method: string; src: string; verdict: Verdict; about: string; text: string; short: string; jie?: string; more?: string; /** 只看一方自己生日的个人提示，不算进两人合不合（D-0021 第 30 条，第四轮 I-33） */ personal?: boolean }
 /** 合婚的选项：engaged 已在办婚事（「我家」选了准备结婚，I-03 u3）；noWengGu／noFumu 男方父母、女方父母已不在（与选日子同一说法，I-32）。 */
 export interface HehunOpts { engaged?: boolean; noWengGu?: boolean; noFumu?: boolean }
 /**
@@ -180,12 +180,13 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const others = (x: Bazi) => [x.month[1], x.day[1], x.time?.[1]].filter(Boolean) as string[];
   const mHit = others(M).includes(GUCHEN[mz][0]);
   const fHit = others(F).includes(GUCHEN[fz][1]);
-  // 第四轮 I-33（k11）：这一项只看各人自己的生日，换谁来配都一样；是否移出两人评分待创始人裁决，这里先写明
+  // 第四轮 I-33（k11）：这一项只看各人自己的生日，换谁来配都一样；D-0021 第 30 条：不算进两人的等级，只作个人提示
   add('孤辰寡宿', BOOK, mHit || fHit ? '凶' : '吉',
     '孤辰、寡宿是按出生年推出的两个神煞。男命怕「孤辰」，女命怕「寡宿」：如果它出现在本人的出生月、日、时里，书中认为婚姻较难、容易晚婚。这一项只看各人自己的生日，和对方是谁无关，换谁来配结果都一样。',
     `男方的孤辰是 ${GUCHEN[mz][0]}，${mHit ? '在他的出生月日时里出现了，这一项对男方不利' : '没有出现在他的出生月日时里'}；女方的寡宿是 ${GUCHEN[fz][1]}，${fHit ? '在她的出生月日时里出现了，这一项对女方不利' : '没有出现在她的出生月日时里'}。${M.time && F.time ? '' : '没填出生时刻的一方只看了月和日。'}`,
     mHit || fHit ? `${[mHit && '男方', fHit && '女方'].filter(Boolean).join('、')}的生辰带「孤寡」（只看本人生日，和对方无关），书中说容易晚婚` : '两人的生辰都不带「孤寡」',
     `这一项只看${[mHit && '男方', fHit && '女方'].filter(Boolean).join('、')}自己的生日，不是两人合不合。书中又说孤辰寡宿「有贵神相扶不为害」，要看完整八字才能定轻重。`);
+  items[items.length - 1].personal = true;
 
   // 8. 四柱对看
   const pillars = (x: Bazi) => `年柱${x.year}、月柱${x.month}、日柱${x.day}、${x.time ? `时柱${x.time}` : '时辰未填'}`;
@@ -239,7 +240,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       '《剋择讲义》为六十种女命（按出生年干支）各列了一份选结婚日子的要点：哪些月份大利、哪些月份妨公婆或妨父母，以及她的「夫星」、产忌年等。挑结婚日子时用得上。',
       `女方生于「${nv.nv}」年，按节气算的月份：${months(nv.months['大利'] ?? [])}最好，${months(nv.months['吉利'] ?? [])}也吉利；${months(nv.months['妨翁姑'] ?? [])}对公婆不利，${months(nv.months['妨父母'] ?? [])}对娘家父母不利。`);
 
-  const graded = items.filter((i) => i.verdict !== '参考');
+  const graded = items.filter((i) => i.verdict !== '参考' && !i.personal);
   // 「好的地方」按好的一面说（第四轮 I-26：「好的地方：生日里的婚姻忌讳」语义反了）
   const GOOD_SAY: Record<string, string> = { 生日里的婚姻忌讳: '两人生日都没有婚姻忌讳', 孤辰寡宿: '两人生辰都不带孤寡' };
   const good = graded.filter((i) => i.verdict === '吉').map((i) => GOOD_SAY[i.method] ?? i.method);
@@ -259,12 +260,14 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 没填时刻的一方只数了六个字（第三轮试用 y4）
   const noTime = [!M.time && '男方', !F.time && '女方'].filter(Boolean).join('、');
   const hubuFull = noTime ? `${hubuText}${noTime}没填出生时刻，只数了年、月、日六个字，少算了一柱，缺什么可能不准。` : hubuText;
-  // 先给等级，再说好的、要留意的（第三轮试用 n1 y3 u5）。「偏多」要过半数才说（7 项里 3 凶不算偏多）
+  // 「偏多」要过半数才说（7 项里 3 凶不算偏多）
   const level = !badOnes.length ? '上等' : good.length > badOnes.length ? '中上' : good.length === badOnes.length ? '中等' : badOnes.length * 2 > graded.length ? '下等' : '中下';
   const LEVEL_SAY: Record<string, string> = { 上等: '整体相合，没有明显不合的地方', 中上: '大体相合', 中等: '好坏参半', 中下: '要留意的比好的多一些', 下等: '不合的地方偏多' };
   const nineBad = badOnes.includes('吕才九宫合婚') ? '书中也说下等婚只要不相妨克，也可以成亲。' : '';
   const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上。' : '';
-  const summary = `${level}：${LEVEL_SAY[level]}。${good.length ? `好的地方：${good.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${hubuSay}`;
+  // 第一句先说好的，再说要留意的，等级放在后头（D-0021 第 30 条，第四轮 I-03 k11）；孤寡只看一方，另起一句个人提示（I-33）
+  const gu = items.find((i) => i.personal && i.verdict === '凶');
+  const summary = `${good.length ? `好的地方：${good.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}合起来看：${level}，${LEVEL_SAY[level]}。${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu.short}。` : ''}`;
   // 整年降一等：婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04）；「最好」「也可以」只从不降等的年份里挑
   const downOf = (yz: string) => [
     yz === mx1 && '男方的婚凶年', yz === mx2 && '男方的婚凶年（《剋择讲义》）', yz === fx1 && '女方的婚凶年',
