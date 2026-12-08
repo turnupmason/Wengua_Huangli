@@ -3,23 +3,36 @@
  * 生日只存在这台设备（localStorage），发给服务器的只有推出来的生年干支与坐山（CLAUDE.md 第七节）；孩子的生日、称呼不发，
  * 为孩子办事时（1.23.0 B-05）只发孩子的生年干支。
  * 生年按立春分年（《协纪》论相主只论生年）；出生时刻只用来判断立春当天生的人属哪一年，没填按中午算。
+ * 第三轮裁决（D-0020）：可存多套（最多 3 套，B-11）；身份加「准备结婚」；可「以妻子为主」（B-12，只换主事人，规则不变）；
+ * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
 import { useEffect, useState } from 'react';
-import type { Zhu } from '../domain/almanacShared';
+import { ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
 import { birthGz } from '../domain/lichun';
 
 export interface Jia {
-  /** 事主生日 YYYY-MM-DD 与时刻 HH:mm（选填）。 */
+  /** 这一套资料叫什么（B-11：如「我们家」「爸妈家」「我们俩」）。 */
+  name?: string;
+  /** 事主生日 YYYY-MM-DD 与时刻 HH:mm（选填）；tz：出生地时区（IANA 名，选填，不填就是北京时间，O-04②）。 */
   birth?: string;
   time?: string;
+  tz?: string;
   /** 女主人生日（安床、作灶以女命为主）。 */
   nvBirth?: string;
   nvTime?: string;
-  /** 住宅坐山（二十四山之一）。 */
-  shan?: string;
+  nvTz?: string;
   /** 单身（创始人 2026-12-07：直接说人——夫妻填丈夫、妻子；单身填自己）。单身女性的生年同时当女命用（安床、作灶）。 */
   single?: boolean;
+  /** 准备结婚（B-11）：和已婚一样看两个人，称新郎、新娘。 */
+  engaged?: boolean;
+  /** 两人的称呼（B-19：帮家人看时，如「阿仔」「新抱」「爸爸」「妈妈」）；不填就叫丈夫、妻子（准备结婚叫新郎、新娘）。 */
+  nanName?: string;
+  nvName?: string;
+  /** 以谁为主（B-12）：'妻子'＝主事人换成妻子；不填是丈夫。 */
+  lead?: '妻子';
   sex?: '男' | '女';
+  /** 住宅坐山（二十四山之一）。 */
+  shan?: string;
   /** 还没有房子／不看房子（婚嫁、开业不需要朝向；AI 用户 u3）。 */
   noHouse?: boolean;
   /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。 */
@@ -28,11 +41,61 @@ export interface Jia {
   kids?: { name: string; birth: string }[];
 }
 
+/** 旧版只存一套：留着不删（迁移不动它，出问题还能回到旧版）。 */
 const KEY = 'huangli.jia.v1';
+const KEY2 = 'huangli.jia.v2';
+export const MAX_SETS = 3;
+export const FIRST_NAME = '我们家';
 
 /** 生年干支（按立春分年）。 */
 // 填了出生时刻按立春交节时刻分年，没填按立春当天（与出日课同一函数）
 export const yearGz = birthGz;
+
+/** 出生地时区（O-04②）：常见的几处，用 IANA 时区名，夏令时与历史时差都由系统时区库算。'' 是北京时间（不换算）。 */
+export const TZ_OPTIONS: [string, string][] = [
+  ['', '北京时间（不用换算）'],
+  ['Asia/Hong_Kong', '香港、澳门'],
+  ['Asia/Taipei', '台湾'],
+  ['Asia/Singapore', '新加坡、马来西亚'],
+  ['Asia/Bangkok', '泰国、越南、印尼雅加达'],
+  ['Asia/Tokyo', '日本、韩国'],
+  ['Asia/Kolkata', '印度'],
+  ['Europe/London', '英国、爱尔兰'],
+  ['Europe/Paris', '法国、德国、意大利、荷兰等欧洲大陆'],
+  ['America/New_York', '美国东部、多伦多'],
+  ['America/Chicago', '美国中部'],
+  ['America/Denver', '美国山地'],
+  ['America/Los_Angeles', '美国西部、温哥华'],
+  ['Pacific/Honolulu', '夏威夷'],
+  ['Australia/Sydney', '澳洲悉尼、墨尔本'],
+  ['Pacific/Auckland', '新西兰'],
+];
+
+/** 某一瞬间（UTC 毫秒）在 tz 的钟面比 UTC 快多少分钟。 */
+function offsetMin(utc: number, tz: string): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utc).map((x) => [x.type, x.value]),
+  );
+  return (Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute)) - Math.floor(utc / 60000) * 60000) / 60000;
+}
+
+/** 出生地的钟点 → 北京时间（UTC+8）的日期与时刻（O-04②）。没填时刻或时区、或认不出，原样返回。 */
+export function toBeijing(date?: string, time?: string, tz?: string): [string | undefined, string | undefined] {
+  if (!tz || !date || !time || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return [date, time];
+  const wall = Date.parse(`${date}T${time}:00Z`);
+  if (Number.isNaN(wall)) return [date, time];
+  try {
+    // 先按当地钟点猜一次，再按猜到的那一刻的时差校一次（跨夏令时也对）
+    const utc = wall - offsetMin(wall - offsetMin(wall, tz) * 60000, tz) * 60000;
+    const s = new Date(utc + 8 * 3600000).toISOString();
+    return [s.slice(0, 10), s.slice(11, 16)];
+  } catch {
+    return [date, time]; // 系统不认这个时区：按北京时间
+  }
+}
+
+/** 某人（nv：妻子一方）的生日与时刻，已换成北京时间。 */
+export const bjOf = (j: Jia, nv = false) => (nv ? toBeijing(j.nvBirth, j.nvTime, j.nvTz) : toBeijing(j.birth, j.time, j.tz));
 
 /** 满月日（D-0019 追加确认「满三十天」）：从出生那天算起第 30 天，即生日加 29 天。 */
 export function manyueDay(birth: string): string {
@@ -41,38 +104,117 @@ export function manyueDay(birth: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
+export function jiaNames(j: Jia): [string, string] {
+  if (j.single) return ['你', '你'];
+  const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
+  return [j.nanName?.trim() || a, j.nvName?.trim() || b];
+}
+/** 以妻子为主（B-12）。 */
+export const wifeLead = (j: Jia) => !j.single && j.lead === '妻子';
+/** 主事人的生日（按事选日必填的那一个）。 */
+export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth : j.birth);
+
+/** 生年干支：gz 丈夫一方（单身是自己），nv 妻子一方（单身女性也当女命用）。不管以谁为主，这里不换位。 */
 export const zhuOf = (j: Jia): Zhu | undefined => {
-  const own = yearGz(j.birth, j.time);
-  const z: Zhu = { gz: own, nv: j.single ? (j.sex === '女' ? own : undefined) : yearGz(j.nvBirth, j.nvTime), shan: j.shan || undefined };
+  const own = yearGz(...bjOf(j));
+  const z: Zhu = { gz: own, nv: j.single ? (j.sex === '女' ? own : undefined) : yearGz(...bjOf(j, true)), shan: j.shan || undefined };
   return z.gz || z.nv || z.shan ? z : undefined;
 };
 
-function load(): Jia {
+/** 以女命为主的事（与 server/xiangzhu.ts NV_MING 同）：本来就以妻子为主，「以谁为主」不影响。 */
+const NV_EVENTS = new Set<string>(['anchuang', 'anzao']);
+
+/**
+ * 按事选日、今日宜忌发给服务器的「我家」。以妻子为主（B-12）时主事人（gz）换成妻子、丈夫退到另一方（nv）；
+ * 安床、安灶本来就以女主人为主，不换。who：两格各是谁，只给页面称呼用（服务器只收 gz、nv、shan、fen）。
+ * shortcut: 今日宜忌一次算全部事（不传 event），以妻子为主时安床、安灶两项也按换位算；要精确得让服务器按事换位。
+ */
+export function zhuFor(j: Jia, event?: string): Zhu | undefined {
+  const z = zhuOf(j);
+  if (!z) return undefined;
+  const [a, b] = jiaNames(j);
+  return wifeLead(j) && !NV_EVENTS.has(event ?? '') ? { ...z, gz: z.nv, nv: z.gz, who: [b, a] } : { ...z, who: [a, b] };
+}
+
+/** 这件事要不要问大门朝向（B-09）：营造各工序、搬家入宅、安床、安灶（与 server/xiangzhu.ts 山重＋MING_SHAN 同，tests 对照）。只看人的事只要生日。 */
+const HOUSE_EVENTS = new Set<string>(['dongtu', 'xiuzao', 'shangliang', 'anmen', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'kaigou', 'chuanjing', 'zuoce', 'xiuchu', 'chaiwu', 'nibi', 'caihua', 'xietu', 'cangku', 'banjia', 'anchuang', 'anzao']);
+export const needsHouse = (event: string) => HOUSE_EVENTS.has(event === 'all' ? event : ruleOf(event as EventId));
+
+// ---------------------------------------------------------------- 多套资料（B-11）
+
+export interface JiaStore {
+  cur: number;
+  sets: Jia[];
+}
+const EMPTY: JiaStore = { cur: 0, sets: [] };
+
+/** 从本机读出；没有新版就把旧版单套原样当第一套（不改旧数据）。 */
+export function loadStore(): JiaStore {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || '{}') as Jia;
+    const raw = localStorage.getItem(KEY2);
+    if (raw) {
+      const s = JSON.parse(raw) as JiaStore;
+      if (Array.isArray(s?.sets)) {
+        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS);
+        return { cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets };
+      }
+    }
   } catch {
-    return {};
+    /* 新版坏了：退回旧版 */
+  }
+  try {
+    const old = JSON.parse(localStorage.getItem(KEY) || '{}') as Jia;
+    return old && typeof old === 'object' && Object.keys(old).length ? { cur: 0, sets: [{ ...old, name: old.name || FIRST_NAME }] } : EMPTY;
+  } catch {
+    return EMPTY;
   }
 }
 
-const listeners = new Set<(j: Jia) => void>();
+/** 存当前这一套（还没有就新建）；name 空着按原名或「我们家」「第 N 套」。 */
+export function putJia(s: JiaStore, j: Jia): JiaStore {
+  const sets = [...s.sets];
+  const i = sets[s.cur] ? s.cur : sets.length;
+  sets[i] = { ...j, name: j.name?.trim() || sets[i]?.name || (i ? `第${i + 1}套` : FIRST_NAME) };
+  return { cur: i, sets };
+}
+/** 再加一套（空的，切到它）；满 3 套不加。 */
+export const addSet = (s: JiaStore): JiaStore => (s.sets.length >= MAX_SETS ? s : { cur: s.sets.length, sets: [...s.sets, { name: `第${s.sets.length + 1}套` }] });
+/** 删去第 i 套；删的是当前这套就回到第一套。 */
+export const dropSet = (s: JiaStore, i: number): JiaStore => {
+  const sets = s.sets.filter((_, k) => k !== i);
+  return { cur: s.cur === i ? 0 : s.cur > i ? s.cur - 1 : s.cur, sets };
+};
+export const pickSet = (s: JiaStore, i: number): JiaStore => (s.sets[i] ? { ...s, cur: i } : s);
 
-/** 读写「我家」资料；同页各处同步。 */
-export function useJia(): [Jia, (j: Jia) => void] {
-  const [jia, setJia] = useState<Jia>(load);
+let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
+const listeners = new Set<(s: JiaStore) => void>();
+const read = () => mem ?? loadStore();
+
+/** 全部几套与当前是哪一套；update 改完存本机并同步同页各处。 */
+export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void] {
+  const [store, setStore] = useState<JiaStore>(read);
   useEffect(() => {
-    listeners.add(setJia);
-    return () => void listeners.delete(setJia);
+    listeners.add(setStore);
+    return () => void listeners.delete(setStore);
   }, []);
-  const save = (j: Jia) => {
+  const update = (f: (s: JiaStore) => JiaStore) => {
+    const next = f(read());
+    mem = next;
     try {
-      localStorage.setItem(KEY, JSON.stringify(j));
+      localStorage.setItem(KEY2, JSON.stringify(next));
     } catch {
       /* 私密窗口等：只在本页生效 */
     }
-    listeners.forEach((l) => l(j));
+    listeners.forEach((l) => l(next));
   };
-  return [jia, save];
+  return [store, update];
+}
+
+/** 读写当前选中的那一套「我家」；选日子、今日、坐向工具、出日课带入都用它。 */
+export function useJia(): [Jia, (j: Jia) => void] {
+  const [s, update] = useJiaStore();
+  return [s.sets[s.cur] ?? {}, (j: Jia) => update((x) => putJia(x, j))];
 }
 
 const PLACE_KEY = 'huangli.place';

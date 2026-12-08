@@ -1,0 +1,32 @@
+/**
+ * 「我家」卡片（D-0020 B-11、B-12、B-09）：旧资料迁成第一套、加一套后可切换，只看人的事把大门朝向收起来。
+ */
+import { fireEvent, render, screen } from '@testing-library/react';
+import { JiaCard } from '../src/ui/JiaCard';
+
+describe('我家卡片', () => {
+  it('旧版资料成为「我们家」；再加一套后能切换，切回来资料还在', () => {
+    localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1990-06-15', nvBirth: '1980-09-10', shan: '卯' }));
+    render(<JiaCard />);
+    expect(screen.getByText(/丈夫属马，妻子属猴；大门朝西（坐卯山）/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /再加一套/ }));
+    const sets = screen.getByRole('group', { name: '按哪一套资料看' });
+    expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('第2套');
+    expect(screen.getByText('点击填生日和房子朝向')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '我们家' }));
+    expect(screen.getByText(/丈夫属马，妻子属猴/)).toBeTruthy();
+    // 旧版那份没动
+    expect(JSON.parse(localStorage.getItem('huangli.jia.v1')!).birth).toBe('1990-06-15');
+  });
+  it('以妻子为主：保存后摘要先写妻子', () => {
+    render(<JiaCard />);
+    fireEvent.click(screen.getByRole('button', { name: '妻子' }));
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    expect(screen.getByText(/妻子属猴，丈夫属马（以妻子为主）/)).toBeTruthy();
+  });
+  it('只看人的事（need=birth）：大门朝向收在「用不上」里，不算必填', () => {
+    render(<JiaCard need="birth" />);
+    expect(screen.getByText(/这件事用不上，可以以后再填/)).toBeTruthy();
+    expect(screen.queryByText(/大门朝向（必填）|还差：大门朝向/)).toBeNull();
+  });
+});

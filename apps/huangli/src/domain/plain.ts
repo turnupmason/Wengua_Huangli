@@ -479,9 +479,11 @@ const ANIMAL_OF: Record<string, string> = Object.fromEntries([...'子丑寅卯�
  * 「我家」生年干支 → 「谁的」：天干、地支各对上丈夫（单身是你）或妻子；两人相同时说「你们俩」。
  * zhu 只有生年干支（生日不在这里）。
  */
-export function xzOwners(zhu: { gz?: string; nv?: string } | undefined, single = false): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [gz, who] of [[zhu?.gz, single ? '你' : '丈夫'], [zhu?.nv, single ? '你' : '妻子']] as const)
+export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string] } | undefined, single = false): Record<string, string> {
+  const [a, b] = zhu?.who ?? (single ? ['你', '你'] : ['丈夫', '妻子']);
+  // 事主、女主人两个角色也按 who 称呼（「我家」改了称呼、准备结婚或以妻子为主，B-11、B-12、B-19）
+  const out: Record<string, string> = zhu?.who ? { 事主: a, 女主人: b } : {};
+  for (const [gz, who] of [[zhu?.gz, a], [zhu?.nv, b]] as const)
     for (const c of gz ?? '') out[c] = out[c] && out[c] !== who ? '你们俩' : who;
   return out;
 }
@@ -493,7 +495,7 @@ export function plainXz(s: string, single = false, grave = false, owners: Record
 function plainXz0(s: string, single: boolean, owners: Record<string, string>): string {
   const of: Of = (c) => (owners[c] ? `${owners[c]}${ANIMAL_OF[c] ? `（属${ANIMAL_OF[c]}）` : ''}` : '');
   // 为孩子办（1.23.0 B-05）：owners.事主 是孩子的称呼
-  const who = { ...xzWho(single), ...(owners.事主 ? { 事主: owners.事主 } : {}) };
+  const who = { ...xzWho(single), ...(owners.事主 ? { 事主: owners.事主 } : {}), ...(owners.女主人 ? { 女主人: owners.女主人 } : {}) };
   // 「埋儿杀」等字眼吓人（AI 用户 u1）：说成古书的讲究
   const mm = /^女命\S+年生，(\S)时犯埋儿杀/.exec(s);
   if (mm) return `${mm[1]}时：古书说新娘（女主人）这个时辰对小孩不利，避开即可`;

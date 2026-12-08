@@ -3,7 +3,7 @@
  */
 import { basisOf, eventMonth } from '../server/almanac';
 import { isGood, tierOf } from '../src/domain/almanacShared';
-import { placeOf, yearGz, zhuOf, type Jia } from '../src/services/jia';
+import { placeOf, yearGz, zhuFor, type Jia } from '../src/services/jia';
 import { jiaReady, jiaSummary } from '../src/ui/JiaCard';
 import { zxZhu } from '../src/ui/dianji/Tools';
 
@@ -12,12 +12,12 @@ const jia: Jia = { birth: '1990-06-15', nvBirth: '1980-09-10', shan: '子', plac
 
 describe('坐向工具与选日子同一个结论（AI 用户 u1、u4、n3、y3）', () => {
   it('不改生日、朝向时，工具发出的「我家」和选日子一样，含妻子', () => {
-    expect(zxZhu(jia, '子', jia.birth!)).toEqual(zhuOf(jia));
-    expect(zxZhu(jia, '酉', jia.birth!)).toEqual({ ...zhuOf(jia), shan: '酉' }); // 选日子按奶茶店
+    expect(zxZhu(jia, '子', jia.birth!)).toEqual(zhuFor(jia));
+    expect(zxZhu(jia, '酉', jia.birth!)).toEqual({ ...zhuFor(jia), shan: '酉' }); // 选日子按奶茶店
     expect(zxZhu(jia, '子', jia.birth!).nv).toBe(yearGz(jia.nvBirth));
     // 单身女性：自己的出生年同时当女命，改了生日也跟着改
     const her: Jia = { birth: '1995-03-01', single: true, sex: '女' };
-    expect(zxZhu(her, '午', '1996-05-01')).toEqual({ gz: yearGz('1996-05-01'), nv: yearGz('1996-05-01'), shan: '午' });
+    expect(zxZhu(her, '午', '1996-05-01')).toEqual({ gz: yearGz('1996-05-01'), nv: yearGz('1996-05-01'), shan: '午', who: ['你', '你'] });
   });
   it('2027 年 4 月搬家：工具逐日等级与选日子相同；冲妻子的 4/17、4/29 两边都不是好日子', () => {
     const zhu = zxZhu(jia, '子', jia.birth!);
@@ -49,8 +49,8 @@ describe('我家摘要与必填', () => {
     expect(home).toContain('按家挑：大门朝南');
     expect(home).toContain('奶茶店大门朝东');
     expect(home).toContain('孩子：宝宝属马');
-    expect(jiaSummary(jia, '奶茶店')).toContain('按奶茶店挑：大门朝东；另有家大门朝南');
-    expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '子' })).toBe('你属马；大门朝南');
+    expect(jiaSummary(jia, '奶茶店')).toContain('按奶茶店挑：大门朝东（坐酉山）；另有家大门朝南（坐子山）');
+    expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '子' })).toBe('你属马；大门朝南（坐子山）');
   });
   it('只看人的事只要生日', () => {
     expect(jiaReady({ birth: '1990-06-15' }, false)).toBe(true);

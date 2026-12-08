@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
-import { useJia, zhuOf } from '../services/jia';
+import { useJia, zhuFor } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
 import { openAccount } from './AccountSheet';
@@ -164,7 +164,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
   const f = raw?.date === date ? raw : null;
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
   const [jia] = useJia();
-  const zhu = member ? (zhuIn === undefined ? zhuOf(jia) : zhuIn ?? undefined) : undefined;
+  const zhu = member ? (zhuIn === undefined ? zhuFor(jia) : zhuIn ?? undefined) : undefined;
   const zk = zhu ? `leafz:${date}:${zhuKey(zhu)}` : null;
   const z = useRemote<AlmanacLeafData>(zk, () => fetchLeafZhu(date, zhu!));
   const mine = z.dataKey === zk && z.data?.date === date ? z.data : null;
@@ -225,7 +225,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
             <YiJi kind="ji" items={f.ji} none="无特别所忌" />
           </div>
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
-          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : '你家'} detail={zhuPlain(zhu!, jia.single)} />}
+          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : jia.name ? `「${jia.name}」` : '你家'} detail={zhuPlain(zhu!, jia.single)} />}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>

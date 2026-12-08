@@ -8,7 +8,7 @@ import { KE_TYPES, MANY_COMMISSIONS, SHAN_24, SHAN_JIAN, birthGz, chongLine, cho
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { fetchBasis, fetchEvent, fetchShan } from '../services/api';
-import { useJia } from '../services/jia';
+import { bjOf, useJia, wifeLead } from '../services/jia';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
@@ -269,9 +269,12 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   const doFinal = () => next && !unchanged && onChange(next);
   // 从「我家」带入（第三轮 u5：店铺与店主生日）
   const jiaPlaces = [...(jia.shan && !jia.noHouse ? [{ name: '我家房子', shan: jia.shan }] : []), ...(jia.places ?? [])];
+  // 带当前那一套的主事人（以妻子为主时是妻子，B-12）；在外地出生的先换成北京时间（O-04②）。以妻子为主时女主人就是主事人本人，不另带。
+  const [zb, zt] = bjOf(jia, wifeLead(jia));
+  const [nb, nt] = bjOf(jia, true);
   const fromJia = (i: number) => {
     const p = i >= 0 ? jiaPlaces[i] : null;
-    set({ ...(p ? { shan: { shan: p.shan, jian: '' } } : {}), zhuBirth: jia.birth, zhuTime: jia.time, ...(c.type === 'ruzhai' && !jia.single ? { nvBirth: jia.nvBirth, nvTime: jia.nvTime } : {}) });
+    set({ ...(p ? { shan: { shan: p.shan, jian: '' } } : {}), zhuBirth: zb, zhuTime: zt, ...(c.type === 'ruzhai' && !jia.single && !wifeLead(jia) ? { nvBirth: nb, nvTime: nt } : {}) });
   };
   const shanSelect = (label: string, value: Shan | null | undefined, onPick: (s: Shan) => void) => (
     <>
@@ -356,13 +359,13 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
               <p className="pro-why">生肖主要用于「嫁娶」一项（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年干支（立春为界）选填：填了加看《剋择讲义》六十女逐日判语、本命羊刃与禄贵马空亡等提示，只提醒、不改吉凶。</p>
             </>
           )}
-          {c.type !== 'marriage' && (jiaPlaces.length > 0 || jia.birth) && (
+          {c.type !== 'marriage' && (jiaPlaces.length > 0 || zb) && (
             <label>
               <span>从「我家」带入（选填）</span>
               <select value="" onChange={(e) => e.target.value && fromJia(Number(e.target.value))}>
                 <option value="">不带入</option>
-                {c.type !== 'zaozang' && jiaPlaces.map((p, i) => <option key={p.name + i} value={i}>{p.name}（坐{p.shan}山）{jia.birth ? '，带生日' : ''}</option>)}
-                {jia.birth && <option value="-1">只带生日</option>}
+                {c.type !== 'zaozang' && jiaPlaces.map((p, i) => <option key={p.name + i} value={i}>{p.name}（坐{p.shan}山）{zb ? '，带生日' : ''}</option>)}
+                {zb && <option value="-1">只带生日</option>}
               </select>
             </label>
           )}

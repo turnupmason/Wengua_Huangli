@@ -21,7 +21,7 @@ import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { fxRegion } from '../domain/products';
 import { JiaCard, jiaReady } from './JiaCard';
-import { manyueDay, useJia, usePlace, yearGz, zhuOf, type Jia } from '../services/jia';
+import { manyueDay, needsHouse, useJia, usePlace, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -129,12 +129,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
   const kidGz = kid ? yearGz(kid.birth) : undefined;
   const kidName = kid ? kid.name || '孩子' : '';
-  const famZhu = placeShan ? { ...zhuOf(jia), shan: placeShan } : zhuOf(jia);
+  // 当前那一套「我家」；以妻子为主时主事人换成妻子（B-12）
+  const famZhu = zhuFor(placeShan ? { ...jia, shan: placeShan } : jia, event);
   const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : famZhu;
   const owners = kidGz ? { [kidGz[0]]: kidName, [kidGz[1]]: kidName, 事主: kidName } : xzOwners(zhu, jia.single);
   const needCouple = event === 'jiaqu' && !couple;
   // 会员按事选日，先要有生日（夫妻填丈夫，单身填自己）与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
-  const needJia = member && event !== 'all' && !jiaReady(jia);
+  // 只问这件事用得上的（B-09）：营造、搬家入宅、安床、安灶才要大门朝向，其余只要生日
+  const house = needsHouse(event);
+  const needJia = member && event !== 'all' && !jiaReady(jia, house);
   const marking = event !== 'all' && !needCouple && !needJia;
   const [y, m] = month.split('-').map(Number);
   const listRef = useRef<HTMLDivElement>(null);
@@ -342,7 +345,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           locked={!member}
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
-        <JiaCard need={needJia} onSaved={() => notify('已按你家重新算好，往下看')} />
+        <JiaCard need={needJia && (house || 'birth')} onSaved={() => notify('已按你家重新算好，往下看')} />
         {/* 只在这件事看房子朝向时让人选按哪一处（第三轮 B-06、B-22：剃胎头、满月酒、开业也出现店铺） */}
         {!!jia.places?.length && usesShan && (
           <p className="alm-place-pick">

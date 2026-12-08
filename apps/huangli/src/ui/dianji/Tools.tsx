@@ -11,9 +11,9 @@ import { ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, dreamSummary, matchDream, matc
 import { shareCard, shareWords } from './toolShare';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, isGood, menXiang, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
-import { useJia, usePlace, yearGz, zhuOf, type Jia } from '../../services/jia';
+import { bjOf, jiaNames, leadBirth, useJia, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
-import { plainXz } from '../../domain/plain';
+import { plainXz, xzOwners } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
@@ -131,7 +131,9 @@ function HehunTool() {
   const [shared, setShared] = useState('');
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   // 「我家」里的生日一键带入（第三轮试用 u3 m3 y3）：夫妻的丈夫、妻子；单身的按性别填一方
-  const fromJia = jia.single ? (jia.sex === '女' ? { fd: jia.birth ?? '', ft: jia.time ?? '' } : jia.sex === '男' ? { md: jia.birth ?? '', mt: jia.time ?? '' } : {}) : { md: jia.birth ?? '', mt: jia.time ?? '', fd: jia.nvBirth ?? '', ft: jia.nvTime ?? '' };
+  // 在外地出生、填了出生地的，先换成北京时间（O-04②）
+  const [[b0, t0], [b1, t1]] = [bjOf(jia), bjOf(jia, true)];
+  const fromJia = jia.single ? (jia.sex === '女' ? { fd: b0 ?? '', ft: t0 ?? '' } : jia.sex === '男' ? { md: b0 ?? '', mt: t0 ?? '' } : {}) : { md: b0 ?? '', mt: t0 ?? '', fd: b1 ?? '', ft: t1 ?? '' };
   const hasJia = Object.values(fromJia).some(Boolean);
   const box = useReveal(res);
   const animal = (gz: string) => ANIMALS[ZHI.indexOf(gz[1])];
@@ -493,9 +495,11 @@ function YearTool() {
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 /** 和房子朝向相关的几件事（都会看「我家」朝向与生年）。开业：店门朝向排推荐时辰（AI 用户 n1、n5、u5）。 */
 const ZX_EVENTS: EventId[] = ['dongtu', 'xiuzao', 'shangliang', 'anmen', 'banjia', 'kaiye'];
-/** 坐向工具发给服务器的「我家」：和选日子同一个 zhuOf（妻子的出生年也带上，AI 用户 u1、u4、n3、y3），只换朝向与（改过的）生日。 */
-export const zxZhu = (jia: Jia, shan: string, birth: string): Zhu =>
-  zhuOf({ ...jia, birth: birth || undefined, time: birth === jia.birth ? jia.time : undefined, shan, noHouse: undefined }) ?? { shan };
+/** 坐向工具发给服务器的「我家」：和选日子同一个 zhuFor（妻子的出生年也带上，AI 用户 u1、u4、n3、y3；以妻子为主时换位，B-12），只换朝向与（改过的）主事人生日。 */
+export const zxZhu = (jia: Jia, shan: string, birth: string, event?: string): Zhu => {
+  const k = wifeLead(jia) ? (['nvBirth', 'nvTime'] as const) : (['birth', 'time'] as const);
+  return zhuFor({ ...jia, [k[0]]: birth || undefined, [k[1]]: birth === jia[k[0]] ? jia[k[1]] : undefined, shan, noHouse: undefined }, event) ?? { shan };
+};
 /** 年、月、日、时各指哪一段（古书的年从立春起，月按节气分）。 */
 function spanOf(date: string, time: string) {
   const p = split(date, time || '12:00');
@@ -515,10 +519,10 @@ function spanOf(date: string, time: string) {
 const WEEKDAY = '日一二三四五六';
 type Xz = NonNullable<NonNullable<AlmanacJudgedData['zonghe']>['xz']>;
 /** 「和你家的配合」各条按年、月、当天分行（年：今年、太岁、五黄、年克、阴府；月：月建；其余是当天）。 */
-export function zxRows(xz: Xz | undefined, single?: boolean): Record<'年' | '月' | '日', { mark: string; text: string }[]> {
+export function zxRows(xz: Xz | undefined, single?: boolean, owners?: Record<string, string>): Record<'年' | '月' | '日', { mark: string; text: string }[]> {
   const out: Record<'年' | '月' | '日', { mark: string; text: string }[]> = { 年: [], 月: [], 日: [] };
   const put = (list: string[] | undefined, mark: string) => {
-    for (const x of list ?? []) out[/今年|太岁|五黄|年克|阴府/.test(x) ? '年' : /月建/.test(x) ? '月' : '日'].push({ mark, text: plainXz(x, single) });
+    for (const x of list ?? []) out[/今年|太岁|五黄|年克|阴府/.test(x) ? '年' : /月建/.test(x) ? '月' : '日'].push({ mark, text: plainXz(x, single, false, owners) });
   };
   put(xz?.veto, '✕');
   put(xz?.minor, '△');
@@ -527,7 +531,7 @@ export function zxRows(xz: Xz | undefined, single?: boolean): Record<'年' | '�
   return out;
 }
 const rowTag = (l: { mark: string }[]) => (l.some((x) => x.mark === '✕') ? ['不好', 'is-xiong'] : l.some((x) => x.mark === '△') ? ['差一些', 'is-xiong'] : l.some((x) => x.mark === '✓') ? ['好', 'is-ji'] : ['一般', '']);
-const mineOf = (l: string[], single?: boolean) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single));
+const mineOf = (l: string[], single?: boolean, owners?: Record<string, string>) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single, false, owners));
 const xiongH = (v: string) => v === '凶' || v === '大凶';
 
 function ZuoxiangTool() {
@@ -537,18 +541,20 @@ function ZuoxiangTool() {
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   // 默认用「选日子」里现在选的那一处（AI 用户 y1、y4：默认朝北，第一次其实按北算了）；都没填就让人先选
   const start = places.find((p) => p.name === (sel || '家'));
-  const [form, setForm] = useState({ shan: start?.shan ?? '', place: start?.name ?? '', birth: jia.birth ?? '', event: 'dongtu' as EventId, date: now.date, time: '' });
+  const [form, setForm] = useState({ shan: start?.shan ?? '', place: start?.name ?? '', birth: leadBirth(jia) ?? '', event: 'dongtu' as EventId, date: now.date, time: '' });
   const [ran, setRan] = useState<typeof form | null>(null);
   const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | 'shan' | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
-  const gzOf = (f: typeof form) => yearGz(f.birth, f.birth === jia.birth ? jia.time : undefined);
-  const nv = jia.single ? undefined : zhuOf(jia)?.nv;
+  // 主事人（以妻子为主时是妻子）与另一方的称呼与生年（B-12、B-19）
+  const [ln, on] = wifeLead(jia) ? jiaNames(jia).reverse() : jiaNames(jia);
+  const fz = zxZhu(jia, form.shan, form.birth, form.event);
+  const nv = jia.single ? undefined : fz.nv;
   const run = async () => {
     if (!form.shan) return setRes('shan');
     setBusy(true);
     setRan(form);
-    const zhu = zxZhu(jia, form.shan, form.birth);
+    const zhu = zxZhu(jia, form.shan, form.birth, form.event);
     try {
       const [basis, month] = await Promise.all([fetchBasis(form.date, form.event, undefined, zhu), fetchEvent(form.date.slice(0, 7), form.event, undefined, zhu)]);
       setRes({ basis, month });
@@ -560,7 +566,7 @@ function ZuoxiangTool() {
   };
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}）`;
-  const gz = gzOf(form);
+  const gz = fz.gz;
   const j = res && typeof res === 'object' ? res.basis.judged : null;
   const today = nowParts().date;
   const best = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && d.date >= today).sort(compareZonghe).slice(0, 5) : [];
@@ -597,8 +603,8 @@ function ZuoxiangTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}</option>)}
           </select>
         </label>
-        <label>{jia.single || !jia.birth ? '你的' : '丈夫的'}生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /></label>
-        {nv && <p className="dj-lead pro-wide">妻子属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
+        <label>{jia.single || !leadBirth(jia) ? '你' : ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /></label>
+        {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <label>要办的事
           <select value={form.event} onChange={(e) => set({ event: e.target.value as EventId })}>
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
@@ -610,17 +616,19 @@ function ZuoxiangTool() {
       </Form>
       {res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
-        const rows = zxRows(j.zonghe?.xz, jia.single);
+        const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
+        const ow = xzOwners(rz, jia.single);
+        const rows = zxRows(j.zonghe?.xz, jia.single, ow);
         const hours = res.basis.hours ?? [];
         const h = ran.time ? hours.find((x) => x.zhi === span.zhi) : undefined;
-        const goodH = hours.filter((x) => !xiongH(x.verdict) && mineOf(x.good, jia.single).length);
-        const badH = hours.filter((x) => xiongH(x.verdict) && mineOf(x.bad, jia.single).length);
+        const goodH = hours.filter((x) => !xiongH(x.verdict) && mineOf(x.good, jia.single, ow).length);
+        const badH = hours.filter((x) => xiongH(x.verdict) && mineOf(x.bad, jia.single, ow).length);
         const cell = (l: { mark: string; text: string }[]) => (l.length ? l.map((x) => <p key={x.text}>{x.mark} {x.text}</p>) : '没有冲克，也没有特别相合');
         return (
           <>
             <section className="pro-card">
-              <h3>{md(ran.date)}办「{eventLabel(ran.event)}」<small>{[ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), zhuPlain({ ...zxZhu(jia, ran.shan, ran.birth), shan: undefined }, jia.single || !jia.birth)].filter(Boolean).join(' · ')}</small></h3>
-              <p className="dj-lead">这一天：<b>{levelText(j)}</b>，{verdictOf(j)}。{start && ran.shan === start.shan && ran.birth === (jia.birth ?? '') ? `和「选日子」里按${start.name}挑的结论一样。` : '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。'}</p>
+              <h3>{md(ran.date)}办「{eventLabel(ran.event)}」<small>{[ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), zhuPlain({ ...rz, shan: undefined }, jia.single || !leadBirth(jia))].filter(Boolean).join(' · ')}</small></h3>
+              <p className="dj-lead">这一天：<b>{levelText(j)}</b>，{verdictOf(j)}。{start && ran.shan === start.shan && ran.birth === (leadBirth(jia) ?? '') ? `和「选日子」里按${start.name}挑的结论一样。` : '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。'}</p>
               <p className="dj-lead">这个等级是七部古书对这一天的说法，再配上你家房子和出生年算出来的。下面只拆开看「和你家的配合」：那一年、那个月、当天（填了时刻还看时辰）各合不合。古书的「年」从立春算起，「月」按节气分段。</p>
               <table className="dj-zx">
                 <tbody>
@@ -636,11 +644,11 @@ function ZuoxiangTool() {
                     <td><em>{h ? h.verdict : '—'}</em></td>
                     <td>
                       {h ? (
-                        <p>{[...mineOf(h.bad, jia.single).map((x) => `✕ ${x}`), ...mineOf(h.good, jia.single).map((x) => `✓ ${x}`)].join('；') || '和你家没有特别的冲合'}</p>
+                        <p>{[...mineOf(h.bad, jia.single, ow).map((x) => `✕ ${x}`), ...mineOf(h.good, jia.single, ow).map((x) => `✓ ${x}`)].join('；') || '和你家没有特别的冲合'}</p>
                       ) : (
                         <>
                           <p>{goodH.length ? `合你家的时辰：${goodH.map((x) => `${x.zhi}时（${x.range}，${x.verdict}）`).join('、')}` : '这天没有特别合你家的时辰'}</p>
-                          {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${mineOf(x.bad, jia.single).join('、')}）`).join('；')}</p>}
+                          {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${mineOf(x.bad, jia.single, ow).join('、')}）`).join('；')}</p>}
                         </>
                       )}
                     </td>
@@ -654,7 +662,7 @@ function ZuoxiangTool() {
               {best.length ? (
                 <ol className="dj-zx-best">
                   {best.map((b, i) => {
-                    const l = zxRows(b.zonghe?.xz, jia.single);
+                    const l = zxRows(b.zonghe?.xz, jia.single, ow);
                     const first = [...l.日, ...l.月, ...l.年].find((x) => x.mark !== '·');
                     return (
                       <li key={b.date}>
