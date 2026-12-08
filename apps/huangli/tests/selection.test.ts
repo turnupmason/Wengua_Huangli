@@ -28,6 +28,12 @@ describe('跨月详情错位（月历、列表、详情、分享指向同一天�
     expect(parseRoute('#/pick?e=banjia&m=2027-01&d=2026-12-18', '2026-12-06')).toMatchObject({ pick: { month: '2027-01', date: null } });
     expect(parseRoute('#/pick?e=hack', '2026-12-06')).toMatchObject({ pick: { event: 'all', month: '2026-12' } });
   });
+  it('选中的店铺进网址，打开还原（第三轮 B-21）', () => {
+    const r = { event: 'kaiye' as const, month: '2027-03', date: null, bride: '', groom: '', place: '南山咖啡店' };
+    expect(pickHash(r)).toContain('p=');
+    expect(parseRoute(pickHash(r), '2026-12-06')).toEqual({ page: 'pick', pick: r });
+    expect(parseRoute('#/pick?e=kaiye&m=2027-03', '2026-12-06')).not.toHaveProperty('pick.place');
+  });
   it('越界的月份、日期回到本月并带上原值，好提示一声（第三轮 M-06）', () => {
     expect(parseRoute('#/pick?e=banjia&m=2100-01', '2026-12-06')).toMatchObject({ bad: '2100-01', pick: { month: '2026-12' } });
     expect(parseRoute('#/pick?d=2026-02-30', '2026-12-06')).toMatchObject({ bad: '2026-02-30' });

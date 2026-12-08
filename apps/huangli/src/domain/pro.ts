@@ -381,12 +381,16 @@ export function chongAnimal(ganzhi: string): string {
 }
 
 const DAY_HOURS = '辰巳午未申酉戌'; // 07–21 点
-/** 推荐时辰排序（第三轮 C-01，各事一样）：夜间（子丑寅，23–5 点）不论等级都排在最后；其余先按等级，同级里 7–21 点在卯、亥前。不删时辰，不改等级。 */
+/**
+ * 推荐时辰排序（第三轮 C-01，各事一样）：最前面是白天（7–21 点）的大吉、吉——和选日子分享的「好时辰」同一个挑法（share.ts hoursLine，第三轮 C-04）；
+ * 其余夜间（子丑寅，23–5 点）不论等级都排在最后，中间先按等级，同级里 7–21 点在卯、亥前。不删时辰，不改等级。
+ */
 export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'>>(hours: T[]): T[] {
   const rank: Record<string, number> = { 大吉: 0, 吉: 1, 次吉: 2 };
-  const night = (h: T) => ('子丑寅'.includes(h.zhi) ? 1 : 0);
   const edge = (h: T) => (DAY_HOURS.includes(h.zhi) ? 0 : 1);
-  return [...hours].sort((a, b) => night(a) - night(b) || (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || edge(a) - edge(b));
+  const best = (h: T) => (!edge(h) && rank[h.verdict] <= 1 ? 0 : 1);
+  const night = (h: T) => ('子丑寅'.includes(h.zhi) ? 1 : 0);
+  return [...hours].sort((a, b) => best(a) - best(b) || night(a) - night(b) || (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || edge(a) - edge(b));
 }
 /** 时辰钟点的白话：深夜（子丑寅）注「夜间」，子时注跨日。 */
 export function hourSpan(zhi: string, range: string): { span: string; night: boolean } {

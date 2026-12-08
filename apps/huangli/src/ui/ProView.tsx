@@ -753,12 +753,13 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
 function HourPick({ date, event, couple, zhu, who, onPick }: { date: string; event: EventId; couple?: Couple; zhu?: Zhu; who: string; onPick: (h: string) => void }) {
   const { data, error } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple ?? null)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple, zhu));
   const hours = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict)) ?? []);
+  const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶') ?? [];
   if (!data) return <p className="pro-why">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>;
   // 师傅工具不说「你家」（第三轮 u2）
   const say = (h: ZiliaoHour) => hourWhy(h).replace(/你家房子朝向/g, '坐山').replace(/你家人|你家/g, who);
   return (
     <div className="pro-hours">
-      <span>推荐时辰（点一下带入；夜间的排在后面）：</span>
+      <span>推荐时辰（点一下带入；白天的吉时排最前，和选日子、分享里的「好时辰」同一挑法；夜间的排在后面）：</span>
       {hours.length ? (
         <ul>
           {hours.map((h) => {
@@ -772,6 +773,8 @@ function HourPick({ date, event, couple, zhu, who, onPick }: { date: string; eve
           })}
         </ul>
       ) : <span>这一天没有特别好的时辰，请师傅自定。</span>}
+      {/* 凶时也说出来，免得把开席、迎亲排进去（第三轮 C-04：婚宴的酉时大凶没有提示） */}
+      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range).span}，${h.verdict}）`).join('、')}</p>}
     </div>
   );
 }

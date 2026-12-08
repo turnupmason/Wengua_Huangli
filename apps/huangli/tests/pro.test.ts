@@ -1,6 +1,7 @@
 /**
  * 职业日课：委托 → 定稿 → 重印。资料一律虚构。
  */
+import { hoursLine } from '../src/domain/share';
 import { finalize, finalizeProblems, newCommission, reprintNote, neededInputs, orderWarnings, sortHours, hourSpan, chongAnimal, KE_TYPES, type Commission } from '../src/domain/pro';
 import { judge } from '../server/yuxiaji';
 import { eventMonth } from '../server/almanac';
@@ -114,6 +115,10 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     const hs = ['子', '丑', '辰', '申', '寅', '卯', '亥'].map((zhi, i) => ({ zhi, verdict: (i === 4 ? '大吉' : i === 6 ? '次吉' : '吉') as '吉' | '大吉' | '次吉' }));
     expect(sortHours(hs).map((h) => h.zhi)).toEqual(['辰', '申', '卯', '亥', '寅', '子', '丑']);
     expect(sortHours(hs).map((h) => h.verdict)).toEqual(['吉', '吉', '吉', '次吉', '大吉', '吉', '吉']);
+    // 和选日子分享的「好时辰」同一挑法：白天的大吉、吉排最前，卯时大吉也排在白天的吉后面（第三轮 C-04）
+    const hs2 = [{ zhi: '卯', verdict: '大吉' as const, range: '05–07点' }, { zhi: '辰', verdict: '次吉' as const, range: '07–09点' }, { zhi: '申', verdict: '吉' as const, range: '15–17点' }];
+    expect(sortHours(hs2).map((h) => h.zhi)).toEqual(['申', '卯', '辰']);
+    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17点）');
     expect(hourSpan('子', '23–01点')).toEqual({ span: '23 点到次日 1 点', night: true });
     expect(hourSpan('丑', '01–03点')).toEqual({ span: '1–3点', night: true });
     expect(hourSpan('巳', '09–11点')).toEqual({ span: '9–11点', night: false });

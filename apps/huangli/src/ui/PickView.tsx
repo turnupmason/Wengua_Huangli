@@ -31,6 +31,8 @@ export interface PickRoute {
   date: string | null;
   bride: string;
   groom: string;
+  /** 按哪一处的大门朝向挑（店铺名；空是家）。进网址，分享出去对方也知道（第三轮 B-21） */
+  place?: string;
 }
 
 interface Cell extends AlmanacCellData {
@@ -95,6 +97,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 另外的地方（店铺等）：选按哪一处的大门朝向挑（AI 用户 u5）；选过的记在本机（u5：刷新后回到「家」）
   // 按名称记选中的那一处，删改「我家」不会悄悄换成别的店（第三轮 N3、B-20）；同页坐向工具、我家摘要同步
   const [placeSel, setPlace] = usePlace(jia);
+  // 网址里带了店铺（分享来的、书签）：我家里有这一处就按它挑；没有就说一声，按家挑（第三轮 B-21）
+  const [placeMissing] = useState(() => (initial.place && !jia.places?.some((p) => p.name === initial.place) ? initial.place : null));
+  useEffect(() => {
+    if (initial.place && !placeMissing) setPlace(initial.place);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const placeHit = jia.places?.find((p) => p.name === placeSel);
   const placeShan = placeHit?.shan;
   const placeName = placeHit?.name;
@@ -119,8 +126,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   useEffect(() => {
     if (pushNext.current) history.pushState(null, '', location.hash);
     pushNext.current = false;
-    onRoute({ event, month, date: selected, bride, groom });
-  }, [event, month, selected, bride, groom]); // eslint-disable-line react-hooks/exhaustive-deps
+    onRoute({ event, month, date: selected, bride, groom, ...(placeName && event !== 'all' ? { place: placeName } : {}) });
+  }, [event, month, selected, bride, groom, placeName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 月历（免费）与所选之事的吉凶（会员），都从服务器取。查询中或免费时不取会员内容。
   const monthKey = `month:${month}:${retry}`;
@@ -284,6 +291,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <button type="button" onClick={() => setSnap(null)}>知道了</button>
         </div>
       )}
+      {placeMissing && <p className="alm-state" role="status">链接是按「{placeMissing}」的大门朝向挑的；你的「我家」里没有这一处，下面按你家挑。</p>}
       {badMonth && <p className="alm-state is-error" role="alert">地址里的月份「{badMonth}」超出可查范围（只能查 1901 年 2 月到 2099 年 12 月），已显示本月。</p>}
         {event !== 'all' && (
           <p className="alm-picked">
