@@ -8,7 +8,7 @@ describe('我家卡片', () => {
   it('旧版资料成为「我们家」；再加一套后能切换，切回来资料还在', () => {
     localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1990-06-15', nvBirth: '1980-09-10', shan: '卯' }));
     render(<JiaCard />);
-    expect(screen.getByText(/丈夫属马，妻子属猴；大门朝西（坐卯山）/)).toBeTruthy();
+    expect(screen.getByText(/丈夫属马，妻子属猴（以丈夫为主）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /再加一套/ }));
     const sets = screen.getByRole('group', { name: '按哪一套资料看' });
     expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('第2套');

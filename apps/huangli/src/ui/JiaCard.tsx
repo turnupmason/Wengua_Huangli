@@ -9,7 +9,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { SHAN_RING, menXiang, zhuPlain } from '../domain/almanacShared';
-import { MAX_SETS, TZ_OPTIONS, addSet, dropSet, jiaNames, leadBirth, pickSet, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
+import { MAX_SETS, TZ_OPTIONS, addSet, dropSet, isLichunDay, jiaNames, leadBirth, pickSet, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
 /** 大门朝向的度数 → 坐山（背后那一山）。 */
 export const shanFromFacing = (deg: number) => SHAN_RING[Math.round((((deg + 180) % 360) + 360) % 360 / 15) % 24];
@@ -17,7 +17,8 @@ export const shanFromFacing = (deg: number) => SHAN_RING[Math.round((((deg + 180
 const OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 const deg = (x: number) => `${Number.isInteger(x) ? x : x.toFixed(1)}°`;
 const animal = (gz: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])];
-const door = (s: string) => `大门朝${menXiang(s).dir}（坐${s}山）`;
+// 第四轮 B-05：「坐午山」看不懂；D-0020 定摘要写坐山，这里改成白话说明它是老说法
+const door = (s: string) => `大门朝${menXiang(s).dir}（老说法叫坐${s}山）`;
 
 /** 摘要：人、各处大门（place＝现在按哪一处挑，'' 是家）、孩子（AI 用户 n2、m1、m3、n5：不写孩子和店铺，选了店铺还写家的朝向）。 */
 export function jiaSummary(j: Jia, place = ''): string {
@@ -29,10 +30,11 @@ export function jiaSummary(j: Jia, place = ''): string {
     const g = yearGz(k.birth);
     return `${k.name}${g ? `属${animal(g)}` : ''}`;
   });
+  // 第四轮 B-40：两个人的都写以谁为主（「爸妈家」没写）
   return [
-    z && `${zhuPlain(z, j.single)}${wifeLead(j) ? `（以${jiaNames(j)[1]}为主）` : ''}`,
+    z && `${zhuPlain(z, j.single)}${j.single || !z.nv ? '' : `（以${jiaNames(j)[wifeLead(j) ? 1 : 0]}为主）`}`,
     at ? (doors.length > 1 ? `按${at.name}挑：${door(at.shan)}` : door(at.shan)) : j.noHouse && '不看房子',
-    rest.length && `${at ? '另有' : ''}${rest.map((p) => `${p.name}${door(p.shan)}`).join('、')}`,
+    rest.length && `${at ? '另有' : ''}${rest.map((p) => `${p.name}大门朝${menXiang(p.shan).dir}`).join('、')}`,
     kids.length && `孩子：${kids.join('、')}`,
   ]
     .filter(Boolean)
@@ -51,7 +53,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const ZhDate = ({ value, id }: { value?: string; id?: string }) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small> : null;
 
-export function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
+/** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
+export function BirthInput({ label, value, onChange, required, name }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -97,10 +100,8 @@ export function BirthInput({ label, value, onChange, required }: { label: string
       {libErr && <small className="alm-jia-small" role="alert">农历换算没加载出来，请检查网络后再点一次「农历」</small>}
       {lunar && lib ? (
         <div className="alm-jia-lunar">
-          <select aria-label="农历年" value={l.y} onChange={(e) => apply({ ...l, y: Number(e.target.value) })}>
-            <option value={0} disabled>请选择</option>
-            {Array.from({ length: lastYear - 1901 + 1 }, (_, i) => lastYear - i).map((y) => <option key={y} value={y}>{y}年</option>)}
-          </select>
+          {/* 第四轮 B-35：从 2027 往下划 70 下才到 1957，改成直接填年份 */}
+          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="年份，如 1957" maxLength={4} defaultValue={l.y || ''} onChange={(e) => { const y = Number(e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))); if (y >= 1901 && y <= lastYear) apply({ ...l, y }); }} />
           <select aria-label="农历月" value={l.m} onChange={(e) => apply({ ...l, m: Number(e.target.value) })}>
             <option value={0} disabled>请选择</option>
             {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{MONTH_CN[Math.abs(x.m)]}月</option>)}
@@ -109,11 +110,11 @@ export function BirthInput({ label, value, onChange, required }: { label: string
             <option value={0} disabled>请选择</option>
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
-          {value && !!l.y && <small className="alm-jia-small">换成公历是 {value}</small>}
+          {value && !!l.y && <small className="alm-jia-small">换成公历是 {Number(value.slice(0, 4))}年{Number(value.slice(5, 7))}月{Number(value.slice(8))}日</small>}
         </div>
       ) : (
         <>
-          <input type="date" aria-label={label} aria-describedby={zid} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <input type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
           <ZhDate value={value} id={zid} />
         </>
       )}
@@ -133,12 +134,13 @@ function Direction({ value, onChange, allowNone, none, onNone }: { value?: strin
     <>
       <div className="alm-jia-eight" role="group" aria-label="大门朝向">
         {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && value === s} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
-        {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>还没有房子／不看房子</button>}
+        {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
+        {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>不知道朝向／住宿舍、合租／不看房子</button>}
       </div>
       <details className="alm-jia-fine">
         <summary>更细：24 个方向，或用指南针度数</summary>
         <div className="alm-jia-compass">
-          <p>站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门）：</p>
+          <p>站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门；商场、市场里的铺位，以铺门、卷闸门朝外的方向为准，拿不准可以问管理处或看图纸）：</p>
           <input inputMode="decimal" placeholder="例如 175" value={input} onChange={(e) => setInput(e.target.value)} aria-label="大门朝向度数" />
           <button type="button" disabled={!ok} onClick={() => { onNone?.(false); onChange(shanFromFacing(Number(degIn))); }}>确定</button>
           {input.trim() !== '' && !ok && <p className="alm-jia-small alm-jia-err">请填 0 到 359 之间的度数，例如 175。</p>}
@@ -150,7 +152,7 @@ function Direction({ value, onChange, allowNone, none, onNone }: { value?: strin
             <option value="">不填</option>
             {OPTIONS.map((s) => {
               const m = menXiang(s);
-              return <option key={s} value={s}>大门朝{m.dir}（{deg(m.from)}–{deg(m.to)}）</option>;
+              return <option key={s} value={s}>大门朝{m.dir}（{deg(m.from)}–{deg(m.to)}，坐{s}山）</option>;
             })}
           </select>
         </label>
@@ -170,7 +172,8 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
       <label>
         <span>{who}的出生时刻（选填）</span>
         <input type="time" value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
-        <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>
+        {/* 第四轮 B-56：正好是立春那天，主动说 */}
+        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。</small> : <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>}
       </label>
       {/* 第四轮 O-13：出生地总是给出来，海外出生的不一定想到先填时刻 */}
       <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} />
@@ -193,15 +196,30 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
   );
 }
 
+/** 几套「我家」之间切换（B-11）；今日页也放一个（第四轮 B-38：要去选日子才能切）。只有一套时不显示。 */
+export function SetSwitch() {
+  const [store, update] = useJiaStore();
+  if (store.sets.length < 2) return null;
+  return (
+    <div className="alm-jia-who alm-jia-sets" role="group" aria-label="按哪一套资料看">
+      <span className="alm-jia-label">按哪一套资料看</span>
+      {store.sets.map((x, i) => (
+        <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => update((s) => pickSet(s, i))}>{x.name}</button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * need：页面要求先填（true＝生日和大门朝向，'birth'＝只要生日）。
  * onSaved：点「保存」后通知页面（页面据此算好后浮出「已算好」）。改动先放在草稿里，点「保存」才生效（创始人 2026-12-07：动一下就更新，人不知道点没点）。
  */
-export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?: () => void }) {
+/** need 'kid'：这件事只看孩子，填孩子的生日就行（第四轮 B-08）。event：摘要按这件事选的那一处写；fold：这件事不看房子，房子那一段收起来（B-14）。 */
+export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean }) {
   const [jia, save] = useJia();
   const [store, update] = useJiaStore();
   const [askDel, setAskDel] = useState(false);
-  const [place] = usePlace(jia);
+  const [place] = usePlace(jia, event);
   const [draft, setDraft] = useState<Jia>(jia);
   // 已婚还是一个人：不预选（AI 用户 y1、y2、y4：默认已婚、丈夫必填，劝退单身的人）；不选就按「你」一个人算
   const [who, setWho] = useState<Who>(() => whoOf(jia));
@@ -222,7 +240,7 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
   // 照身份整理过的草稿：一个人不留另一方、称呼与「以谁为主」
   const eff: Jia = wed
     ? { ...draft, single: undefined, sex: undefined, engaged: who === '准备结婚' || undefined, nanName: draft.nanName?.trim() || undefined, nvName: draft.nvName?.trim() || undefined }
-    : { ...draft, single: true, engaged: undefined, lead: undefined, nanName: undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
+    : { ...draft, single: true, engaged: undefined, lead: undefined, nanName: draft.nanName?.trim() || undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
   const [me, she] = jiaNames(eff);
   const lead = wifeLead(eff) ? she : me;
   const sum = jiaSummary(jia, place);
@@ -231,7 +249,8 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
   const kids = draft.kids ?? [];
   const names = places.map((p) => p.name.trim());
   const missing = [
-    !leadBirth(eff) && `${lead}的生日`,
+    // 第四轮 B-08：只办孩子的事，填孩子的生日就能存
+    need === 'kid' ? !kids.some((k) => k.birth) && '孩子的生日' : !leadBirth(eff) && !(need !== true && need !== 'birth' && kids.some((k) => k.birth)) && `${lead}的生日`,
     need === true && !draft.shan && !draft.noHouse && '大门朝向',
     places.some((p) => !p.name.trim() || !p.shan) && '另一处的名称或朝向',
     kids.some((k) => !k.birth) && '孩子的生日',
@@ -262,14 +281,16 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
   const house = (
     <>
       <span className="alm-jia-label">房子大门朝哪个方向{need === true ? '（必填）' : '（装修、动土、搬家、安床、安灶要看；只看人的事可以不填）'}</span>
-      <p className="alm-jia-small">填现在住的房子。要搬进新房的，在下面「另外的地方」加上新房和它的大门朝向，挑搬家日子时选新房。</p>
+      {/* 第四轮 B-37：一句一件事 */}
+      <p className="alm-jia-small">这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，名字带个「新」字（如「新房」），挑搬家、装修的日子就默认按新房。</p>
       <Direction value={draft.shan} none={draft.noHouse} allowNone onNone={(v) => setDraft((d) => ({ ...d, noHouse: v || undefined, shan: v ? undefined : d.shan }))} onChange={(s) => setDraft((d) => ({ ...d, shan: s || undefined }))} />
-      {draft.noHouse && <p className="alm-jia-small">不看房子：结婚、开业、出行等照常挑；装修动土、搬家就不按房子朝向挑了。</p>}
+      {draft.noHouse && <p className="alm-jia-small">不看房子：只按生肖挑。结婚、开业、出行等照常挑；装修动土、搬家就不按房子朝向挑了。</p>}
       <div className="alm-jia-places">
-        <span className="alm-jia-label">另外的地方（选填）：店铺、新房等，各有自己的大门朝向；开业、装修时可以选按哪一处挑</span>
+        {/* 第四轮 B-11：店铺、公司、厂房放这里，不用另开一套 */}
+        <span className="alm-jia-label">另外的地方（选填）：店铺、公司、厂房、新房等，各有自己的大门朝向，加在这里就行，不用另开一套；搬家、装修、开业、签约时可以选按哪一处挑</span>
         {places.map((p, i) => (
           <div key={i} className="alm-jia-place">
-            <input aria-label="地方名称" placeholder="如：新店、新房" value={p.name} maxLength={8} onChange={(e) => setPlace(i, { name: e.target.value })} />
+            <input aria-label="地方名称" placeholder="如：新房、新店、厂房" value={p.name} maxLength={8} onChange={(e) => setPlace(i, { name: e.target.value })} />
             <Direction value={p.shan} onChange={(s) => setPlace(i, { shan: s })} />
             <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, places: places.filter((_, j) => j !== i) })}>删去这一处</button>
           </div>
@@ -281,19 +302,13 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
   return (
     <>
     {/* 帮爸妈、子女看日子：最多存 3 套，切换后选日子、今日、坐向工具、出日课带入都按这一套（B-11） */}
-    {multi && (
-      <div className="alm-jia-who alm-jia-sets" role="group" aria-label="按哪一套资料看">
-        <span className="alm-jia-label">按哪一套资料看</span>
-        {store.sets.map((x, i) => (
-          <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => update((s) => pickSet(s, i))}>{x.name}</button>
-        ))}
-      </div>
-    )}
+    <SetSwitch />
     <details ref={ref} className={`alm-jia${need ? ' is-need' : ''}`} open={!!need || undefined}>
       <summary>
-        <b>我家{multi && jia.name ? `·${jia.name}` : ''}</b>
+        {/* 第四轮 B-53：起了名的刚保存就显示 */}
+        <b>我家{jia.name && (multi || (jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''}</b>
         {need ? (
-          <span className="alm-jia-must">{need === 'birth' ? '这件事只看人：先填生日，点「保存」，才能挑日子' : '先填生日和大门朝向（没有房子就选「还没有房子」），点「保存」，才能挑日子'}</span>
+          <span className="alm-jia-must">{need === 'kid' ? '这件事看孩子：在下面「孩子」里填上孩子的生日，点「保存」，就能挑日子' : need === 'birth' ? '这件事只看人：先填生日，点「保存」，才能挑日子' : '先填生日和大门朝向（不知道朝向就选「不知道朝向」），点「保存」，才能挑日子'}</span>
         ) : sum ? (
           <span>{sum}（点击修改）</span>
         ) : (
@@ -302,23 +317,27 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
         <span role="status">{saved ? '已保存' : ''}</span>
       </summary>
       <div className="alm-jia-body">
-        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。生日和称呼只存在这台设备上；挑日子时发出去的只有出生年的干支和大门朝向，为孩子办事时只发孩子出生年的干支（如丙午）。</p>
-        <label>
-          <span>这一套叫什么（帮爸妈、子女看日子，可以再加一套）</span>
-          <input value={draft.name ?? ''} maxLength={8} placeholder="如：我们家、爸妈家、我们俩" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
-        </label>
+        {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
+        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。生日和称呼只存在这台设备上；挑日子时发出去的只有出生年的干支和大门朝向，为孩子办事时只发孩子出生年的干支（如丙午）。</p>
         <div className="alm-jia-who" role="group" aria-label="身份">
-          <span className="alm-jia-label">是（可以不选，不选就按一个人算）</span>
+          {/* 第四轮 B-19、B-20 */}
+          <span className="alm-jia-label">你现在是（可以不选，不选就按一个人算）</span>
           {(['已婚', '准备结婚'] as const).map((w) => (
             <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)}>{w}</button>
           ))}
-          <button type="button" aria-pressed={who === '一个人'} onClick={() => setWho('一个人')}>一个人（未婚、离异、丧偶）</button>
+          <button type="button" aria-pressed={who === '一个人'} onClick={() => setWho('一个人')}>一个人</button>
         </div>
-        {wed && (
+        {/* 第四轮 B-09：称呼举例用各地都懂的；B-32：放宽到 10 个字；B-39、B-41：一个人也能填称呼 */}
+        {wed ? (
           <div className="alm-jia-who">
-            <span className="alm-jia-label">称呼（选填；帮家人看时可以改，如「阿仔」「新抱」「爸爸」「妈妈」）</span>
-            <input aria-label={`${who === '准备结婚' ? '新郎' : '丈夫'}的称呼`} placeholder={who === '准备结婚' ? '新郎' : '丈夫'} value={draft.nanName ?? ''} maxLength={6} onChange={(e) => setDraft((d) => ({ ...d, nanName: e.target.value }))} />
-            <input aria-label={`${who === '准备结婚' ? '新娘' : '妻子'}的称呼`} placeholder={who === '准备结婚' ? '新娘' : '妻子'} value={draft.nvName ?? ''} maxLength={6} onChange={(e) => setDraft((d) => ({ ...d, nvName: e.target.value }))} />
+            <span className="alm-jia-label">称呼（选填；帮家人看时可以改，如「儿子」「儿媳」「爸爸」「妈妈」）</span>
+            <input aria-label={`${who === '准备结婚' ? '新郎' : '丈夫'}的称呼`} placeholder={who === '准备结婚' ? '新郎' : '丈夫'} value={draft.nanName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nanName: e.target.value }))} />
+            <input aria-label={`${who === '准备结婚' ? '新娘' : '妻子'}的称呼`} placeholder={who === '准备结婚' ? '新娘' : '妻子'} value={draft.nvName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nvName: e.target.value }))} />
+          </div>
+        ) : (
+          <div className="alm-jia-who">
+            <span className="alm-jia-label">称呼（选填；帮家人、客户看时填，如「妈妈」「王姐」；不填就叫「你」）</span>
+            <input aria-label="称呼" placeholder="你" value={draft.nanName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nanName: e.target.value }))} />
           </div>
         )}
         {wed && (
@@ -330,18 +349,18 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
         )}
         {!wed && (
           <div className="alm-jia-who" role="group" aria-label="性别">
-            <span className="alm-jia-label">性别（选填；女性填了，安床、安灶按你的出生年看）</span>
+            <span className="alm-jia-label">性别（选填；安床、安灶老规矩看女主人的出生年，{me === '你' ? '你' : me}是女性的就按{me === '你' ? '你' : me}的）</span>
             {(['男', '女'] as const).map((s) => (
               <button key={s} type="button" aria-pressed={draft.sex === s} onClick={() => setDraft({ ...draft, sex: draft.sex === s ? undefined : s })}>{s}</button>
             ))}
           </div>
         )}
-        <BirthInput label={`${me}的生日${wifeLead(eff) ? '（建议填）' : ''}`} value={draft.birth} required={!wifeLead(eff)} onChange={(v) => set('birth', v)} />
+        <BirthInput name="birth" label={`${me}的生日${wifeLead(eff) ? '（建议填）' : ''}`} value={draft.birth} required={!wifeLead(eff) && need !== 'kid'} onChange={(v) => set('birth', v)} />
         <TimeTz who={me} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => set('tz', v)} />
-        {wed && <BirthInput label={`${she}的生日${wifeLead(eff) ? '' : `（建议填，安床、安灶看${she}的出生年）`}`} value={draft.nvBirth} required={wifeLead(eff)} onChange={(v) => set('nvBirth', v)} />}
+        {wed && <BirthInput name="nvBirth" label={`${she}的生日${wifeLead(eff) ? '' : `（建议填，安床、安灶看${she}的出生年）`}`} value={draft.nvBirth} required={wifeLead(eff) && need !== 'kid'} onChange={(v) => set('nvBirth', v)} />}
         {wed && <TimeTz who={she} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => set('nvTz', v)} />}
-        {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填 */}
-        {need === 'birth' ? (
+        {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填；第四轮 B-14：免费版也一样 */}
+        {need === 'birth' || need === 'kid' || (fold && need !== true) ? (
           <details className="alm-jia-fine">
             <summary>房子大门朝向、店铺（这件事用不上，可以以后再填）</summary>
             {house}
@@ -365,10 +384,19 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
           <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || wrong.length > 0 || !dirty} onClick={commit}>保存</button>
           <span>{missing.length ? `还差：${missing.join('、')}` : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : '已保存'}</span>
         </div>
+        {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边 */}
+        <label>
+          <span>给这一套起个名字（可不填，不填就叫「{who === '一个人' || !wed ? '我' : '我们家'}」）</span>
+          <input value={draft.name ?? ''} maxLength={8} placeholder="如：我们家、爸妈家、儿子结婚" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
+        </label>
         <div className="alm-jia-save">
-          {store.sets.length < MAX_SETS && !!store.sets[store.cur] && !dirty && (
-            <button type="button" className="alm-jia-add" onClick={() => update(addSet)}>＋ 再加一套（如爸妈家、子女家）</button>
+          {/* 第四轮 B-18、B-52：没保存时也看得到，满 3 套时说一声 */}
+          {store.sets.length < MAX_SETS ? (
+            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty} onClick={() => update(addSet)}>＋ 再加一套（帮爸妈、子女、客户看）</button>
+          ) : (
+            <span className="alm-jia-small">最多存 {MAX_SETS} 套；要再加，先删去不用的一套。</span>
           )}
+          {store.sets.length < MAX_SETS && (!store.sets[store.cur] || dirty) && <span className="alm-jia-small">先保存这一套，才能再加一套。</span>}
           {!!store.sets[store.cur] &&
             (askDel ? (
               <span role="alert">

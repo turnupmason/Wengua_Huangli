@@ -59,8 +59,10 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
-        // 为谁办（第四轮 E-16）：孩子的出生年干支或 self
-        ...(/^([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|self)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
+        // 为谁办（第四轮 E-16、B-15、B-23）：孩子的出生年干支，或 self（一个人）、丈夫、妻子；长辈已不在（B-29）。刷新、分享不丢
+        ...(/^([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
+        ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
+        ...(q.get('fm') === '1' ? { noFumu: true } : {}),
       },
     };
   }
@@ -78,6 +80,8 @@ export function pickHash(r: PickRoute): string {
   if (r.groom) q.set('g', r.groom);
   if (r.place) q.set('p', r.place);
   if (r.who) q.set('w', r.who);
+  if (r.noWengGu) q.set('wg', '1');
+  if (r.noFumu) q.set('fm', '1');
   return `#/pick?${q.toString()}`;
 }
 

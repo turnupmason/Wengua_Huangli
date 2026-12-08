@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
-import { chongFamily, useJia, zhuFor } from '../services/jia';
+import { chongFamily, setWho, useJia, zhuFor } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
@@ -278,9 +278,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             <YiJi kind="ji" items={yiOrder(f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x)))} none={jiNote ? '' : '无特别所忌'} note={jiNote} />
           </div>
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
-          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : jia.name ? `「${jia.name}」` : '你家'} detail={zhuPlain(zhu!, jia.single)} hit={hit} day={day} />}
+          {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}
+          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])} hit={hit} day={day} />}
           {/* 免费版填了「我家」：说一声按你家另算是会员内容（第四轮 H-13 k8；免费版给不给这一行待创始人定） */}
-          {free && zhuIn === undefined && zhuFor(jia) && <p className="leaf-mine">按{jia.name ? `「${jia.name}」` : '你家'}的出生年、大门朝向另算宜忌，是会员内容。</p>}
+          {free && zhuIn === undefined && zhuFor(jia) && <p className="leaf-mine">按{setWho(jia)}的出生年、大门朝向另算宜忌，是会员内容。</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi))}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
@@ -439,20 +440,21 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 �
 
 /** 范围内最吉、最凶的日子与理由；点日子跳过去。 */
 /** owners、single：「要留意」里写明是家里谁（第三轮 A-12）。 */
-export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string }) {
+/** foldWorst：「最凶」默认收起（第四轮 F-43：家庭用户只想找好日子）；gentle：丧葬类措辞放轻（F-50、F-51）；jiaWord：为孩子办时写孩子。 */
+export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string }) {
   if (!rank.best.length && !rank.worst.length) return null;
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
     days.length > 0 && (
       // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）
       <div className={`alm-rank-row is-${kind}${kind === 'best' && tierOf(days[0]) === '平' ? ' is-flat' : ''}`}>
         <p className="alm-rank-head">
-          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : '本月最好') : '最凶'}</i>
-          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? '的一天（只是「平」，古书说法不一，最好另挑月份）' : '最好的一天') : '最该避开的一天'}
+          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : '本月最好') : gentle ? '请避开' : '最凶'}</i>
+          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : '的一天（只是「平」，古书说法不一，最好另挑月份）') : '最好的一天') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{md(d.date)}</b>
-            <span>{say(kind === 'best' ? bestWhy(d) : worstWhy(d), d.date)}</span>
+            <span>{say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)}</span>
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
             {kind === 'best' && bestCaution(d, { owners, single }) && <span className="alm-rank-heed">要留意：{say(bestCaution(d, { owners, single })!, d.date)}。</span>}
           </button>
@@ -465,12 +467,19 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>为什么不是其他日子（{rank.behind.length} 天，点开看）</summary>
+          <summary>另外 {rank.behind.length} 天为什么差一点（点开看）</summary>
           <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{say(b.why, b.date)}</li>)}</ul>
         </details>
       )}
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}
-      {row('worst', rank.worst)}
+      {foldWorst && rank.worst.length > 0 ? (
+        <details className="alm-rank-behind">
+          <summary>{gentle ? '这个月请避开的一天（点开看）' : '这个月最该避开的一天（点开看）'}</summary>
+          {row('worst', rank.worst)}
+        </details>
+      ) : (
+        row('worst', rank.worst)
+      )}
       <details className="alm-rank-rule">
         <summary>点击看怎么比出来的</summary>
         <ul>{RANK_RULE.map((t) => <li key={t}>{t}</li>)}</ul>

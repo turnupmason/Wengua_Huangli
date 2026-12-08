@@ -15,6 +15,7 @@ import { holidayDefault } from './PickView';
 import { todayHoursLine } from '../domain/share';
 import { taishenOnly } from '../domain/plain';
 import { expecting, useJia } from '../services/jia';
+import { SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -87,6 +88,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {date === today && new Date().getHours() < 5 && <p className="today-note">已过半夜 0 点，这一页是今天 {cnDay(date)[0].slice(5)}；你说的「明天」是 {cnDay(addDays(date, 1))[0].slice(5)}。</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
         <AlmanacLeaf date={date} member={member} free={free} brief after={z && todayHoursLine(z.hours) ? <p className="leaf-hours">{todayHoursLine(z.hours)}<button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>看十二时辰 ›</button></p> : null} />
+        {/* 第四轮 B-38：今日页也能切按哪一套「我家」看 */}
+        {member && <SetSwitch />}
         {/* 公众假期（第四轮 H-09：选日子日历有、今日页没有）；地区和选日子「日历标假日」同一设置 */}
         {hol && <p className="today-jiesu"><b>{hol.work ? '调休' : '假期'}</b>{hol.work ? '这天调休上班' : `${hol.name}${region === 'hk' ? '，公众假期' : '，放假'}`}</p>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}

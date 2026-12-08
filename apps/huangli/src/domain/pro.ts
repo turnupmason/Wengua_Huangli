@@ -308,7 +308,7 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
   const door = o.grave || !o.shan ? '' : `（${o.type === 'kaiye' ? '店门' : '大门'}朝${menXiang(o.shan).dir}）`;
   const yr = o.date ? `${yearGzOf(o.date)}年` : '今年';
   return s
-    .replace(/房子(这个)?朝向(今年)?/g, (_m, _a, y) => (o.shan ? `${where}坐${o.shan}山${door}` : `${where}的坐山`) + (y ? '，今年' : ''))
+    .replace(/房子(这个朝向|朝向|坐的那一方（大门背后）)(今年)?/g, (_m, _a, y) => (o.shan ? `${where}坐${o.shan}山${door}` : `${where}的坐山`) + (y ? '，今年' : ''))
     .replace(/今年的年运克它/g, `${yr}年克山家`)
     .replace(/「年运克」/g, '「年克山家」')
     .replace(/今年/g, yr);

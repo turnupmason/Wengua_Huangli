@@ -533,3 +533,12 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 /* 闽台通书另有忌（只提醒，不降级） */
 .alm-minnan { display: inline-block; margin-left: 6px; font: var(--fs-xs)/1.4 var(--sn); color: var(--mo-2); font-weight: normal; letter-spacing: 0; }
 .seals .alm-minnan { margin-left: 0; }
+/* 第四轮 B-46：保存「我家」后卡片不被顶栏遮住；B-49：婚嫁折叠块通栏 */
+.alm-jia { scroll-margin-top: 80px; }
+.alm-couple .alm-infoline { grid-column: 1 / -1; }
+/* 第四轮 B-25、B-26：丧葬的坟坐山与过世的人的生日 */
+.alm-zang { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); font: var(--fs-md) var(--sn); color: var(--mo-2); }
+.alm-zang label { display: grid; gap: 6px; }
+.alm-zang select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.alm-zang .alm-src { margin: 0; }
+.alm-list .alm-year-wk { margin: 0 0 8px; }

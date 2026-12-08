@@ -25,7 +25,7 @@ export interface Jia {
   single?: boolean;
   /** 准备结婚（B-11）：和已婚一样看两个人，称新郎、新娘。 */
   engaged?: boolean;
-  /** 两人的称呼（B-19：帮家人看时，如「阿仔」「新抱」「爸爸」「妈妈」）；不填就叫丈夫、妻子（准备结婚叫新郎、新娘）。 */
+  /** 两人的称呼（B-19：帮家人看时，如「儿子」「儿媳」「爸爸」「妈妈」）；不填就叫丈夫、妻子（准备结婚叫新郎、新娘）。一个人时 nanName 是这个人的称呼（第四轮 B-39、B-41）。 */
   nanName?: string;
   nvName?: string;
   /** 以谁为主（B-12）：'妻子'＝主事人换成妻子；不填是丈夫。 */
@@ -46,6 +46,13 @@ const KEY = 'huangli.jia.v1';
 const KEY2 = 'huangli.jia.v2';
 export const MAX_SETS = 3;
 export const FIRST_NAME = '我们家';
+/** 一个人、没自己起名时这一套叫「我」（第四轮 B-02：单身看到「按『我们家』」读着怪）。 */
+export const SINGLE_NAME = '我';
+const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
+/** 页面上说「按谁看」：一个人又没起名时说「你」，其余「『爸妈家』」（第四轮 B-02）。 */
+export const setWho = (j: Jia) => (j.single && autoName(j.name) ? '你' : j.name ? `「${j.name}」` : '你家');
+/** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
+export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
 
 /** 生年干支（按立春分年）。 */
 // 填了出生时刻按立春交节时刻分年，没填按立春当天（与出日课同一函数）
@@ -64,11 +71,17 @@ export const TZ_OPTIONS: [string, string][] = [
   ['Asia/Kolkata', '印度'],
   ['Europe/London', '英国、爱尔兰'],
   ['Europe/Paris', '法国、德国、意大利、荷兰等欧洲大陆'],
+  ['America/Halifax', '加拿大大西洋省份'],
   ['America/New_York', '美国东部、加拿大多伦多'],
   ['America/Chicago', '美国中部'],
   ['America/Denver', '美国山地'],
   ['America/Los_Angeles', '美国西部、加拿大温哥华'],
+  ['America/Anchorage', '阿拉斯加'],
   ['Pacific/Honolulu', '夏威夷'],
+  ['America/Mexico_City', '墨西哥'],
+  ['America/Bogota', '哥伦比亚、秘鲁'],
+  ['America/Sao_Paulo', '巴西'],
+  ['America/Argentina/Buenos_Aires', '阿根廷'],
   ['Australia/Sydney', '澳洲悉尼、墨尔本'],
   ['Pacific/Auckland', '新西兰'],
 ];
@@ -108,7 +121,7 @@ export function manyueDay(birth: string): string {
 
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
-  if (j.single) return ['你', '你'];
+  if (j.single) { const me = j.nanName?.trim() || '你'; return [me, me]; }
   const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
   return [j.nanName?.trim() || a, j.nvName?.trim() || b];
 }
@@ -188,11 +201,12 @@ export function loadStore(): JiaStore {
   }
 }
 
-/** 存当前这一套（还没有就新建）；name 空着按原名或「我们家」「第 N 套」。 */
+/** 存当前这一套（还没有就新建）；name 空着按原名或「我们家」「第 N 套」；第一套没自己起名的，一个人叫「我」（第四轮 B-02）。 */
 export function putJia(s: JiaStore, j: Jia): JiaStore {
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
-  sets[i] = { ...j, name: j.name?.trim() || sets[i]?.name || (i ? `第${i + 1}套` : FIRST_NAME) };
+  const typed = j.name?.trim();
+  sets[i] = { ...j, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` };
   return { cur: i, sets };
 }
 /** 再加一套（空的，切到它）；满 3 套不加。 */
@@ -252,20 +266,43 @@ export function placeOf(j: Jia, raw: unknown): string {
   return name && j.places?.some((p) => p.name === name) ? name : '';
 }
 
-/** 读写「按哪一处挑」（存 huangli.place）；同页各处同步：选日子、我家摘要、坐向工具。 */
-export function usePlace(j: Jia): [string, (name: string) => void] {
+/** 推荐时辰按房子朝向排、但等级不看朝向的事（与 server/shichen.ts HOUSE_HOUR 同；第四轮 B-06：开业、签约也要能选按哪一处）。 */
+const HOUR_HOUSE = new Set<string>(['kaiye', 'qiyue']);
+/** 这件事要不要问「按哪一处的大门朝向挑」：有另外的地方，且等级或推荐时辰看房子朝向。 */
+export const placeAsks = (j: Jia, event?: string) => !!j.places?.length && !!event && event !== 'all' && (needsHouse(event) || HOUR_HOUSE.has(event));
+/** 没选过时默认哪一处（第四轮 B-01）：搬家、装修这类看房子的事，名称带「新」的一处（新房、新厂房）优先；其余是家。 */
+export const defaultPlace = (j: Jia, event?: string) => (event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
+
+/**
+ * 读写「按哪一处挑」（存 huangli.place）：按套、按事各记各的（第四轮 B-48：几套共用；B-06：开业悄悄沿用搬家时选的）。
+ * 传 event：这件事选过的，没选过按 defaultPlace；这件事不看房子就是家。不传（坐向工具、摘要）：这一套最近选的那一处。
+ * 旧版存的是一个名称或序号：当作这一套最近选的。同页各处同步。
+ */
+export function usePlace(j: Jia, event?: string): [string, (name: string) => void] {
   const [raw, setRaw] = useState<unknown>(readPlace);
   useEffect(() => {
     placeListeners.add(setRaw);
     return () => void placeListeners.delete(setRaw);
   }, []);
+  const map: Record<string, unknown> = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : raw == null ? {} : { [`${j.name ?? ''}|`]: raw };
+  const ev = event && event !== 'all' ? event : '';
+  const k = `${j.name ?? ''}|${ev}`;
   const set = (name: string) => {
+    const next = { ...map, [k]: name, [`${j.name ?? ''}|`]: name };
     try {
-      localStorage.setItem(PLACE_KEY, JSON.stringify(name));
+      localStorage.setItem(PLACE_KEY, JSON.stringify(next));
     } catch {
       /* 私密窗口等：只在本页生效 */
     }
-    placeListeners.forEach((l) => l(name));
+    placeListeners.forEach((l) => l(next));
   };
-  return [placeOf(j, raw), set];
+  if (ev && !placeAsks(j, ev)) return ['', set];
+  return [placeOf(j, ev && !(k in map) ? defaultPlace(j, ev) : map[k]), set];
+}
+
+/** 为谁办默认哪个孩子（第四轮 B-15）：满月还没过的（最早到的那个），否则最小的；返回下标，没有孩子给 -1。 */
+export function defaultKid(kids: { birth: string }[], today: string): number {
+  const ms = kids.map((k, i) => ({ i, m: manyueDay(k.birth), b: k.birth }));
+  const up = ms.filter((x) => x.m >= today).sort((a, b) => (a.m < b.m ? -1 : 1))[0];
+  return up ? up.i : ms.length ? ms.reduce((a, b) => (b.b > a.b ? b : a)).i : -1;
 }

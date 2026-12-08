@@ -64,7 +64,7 @@ describe('第 3 条 命重类夫妻都看', () => {
   it('2027-04-17 丙寅：与妻子庚申天克地冲，搬家否决（u1 的例子）', () => {
     const r = xiangzhuOf('2027-04-17', 'banjia', dayFacts('2027-04-17'), zhu);
     expect(r.veto).toContain('女主人庚申命与日柱丙寅天克地冲');
-    expect(plainXz(r.veto[0])).toBe('这天和妻子的出生年正面相冲（天干、地支都冲），古书说最要避开');
+    expect(plainXz(r.veto[0])).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲），古书说最要避开');
     expect(['凶', '大凶']).toContain(z('2027-04-17', 'banjia', zhu).tier);
   });
   it('只冲妻子生肖（戊寅日，戊不克庚）：降一等，不否决；写明冲妻子', () => {
@@ -148,7 +148,7 @@ describe('第 7 条 造葬坐山：月家三煞不选；年克山家新安葬不
     expect(xiangzhuOf('2027-01-05', 'xiuzao', f, { shan: '卯' }).veto.join()).toContain('本月逢月三煞');
     expect(xiangzhuOf('2027-01-05', 'xiuzao', f, { shan: '乙' }).veto.join()).not.toContain('月三煞');
     expect(xiangzhuOf('2027-01-05', 'dongtu', f, { shan: '卯' }).veto.join()).not.toContain('月三煞');
-    expect(plainXz('房子坐向（卯山）本月逢月三煞（丑月三煞在寅卯辰）', false, true)).toBe('坟的朝向（坐山）这个月犯三煞（月家三煞），这个月不宜');
+    expect(plainXz('房子坐向（卯山）本月逢月三煞（丑月三煞在寅卯辰）', false, true)).toBe('坟的坐山这个月犯三煞（月家三煞），这个月不宜');
   });
   it('2027（丁未）子山年克山家：安葬否决，竖造只降一等', () => {
     const f = dayFacts('2027-03-10');
