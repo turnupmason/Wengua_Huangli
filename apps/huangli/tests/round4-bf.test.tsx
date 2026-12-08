@@ -11,12 +11,16 @@ const fam: Jia = { name: '我们家', birth: '1990-06-15', shan: '子', places: 
 
 describe('按哪一处挑（B-01、B-06、B-48）', () => {
   beforeEach(() => localStorage.clear());
-  it('搬家、装修默认名字带「新」的一处；开业、签约也问，但默认家；只看人的事不问', () => {
+  it('搬家、装修默认名字带「新」的一处；开业、签约只问店铺、默认第一家店铺（D-0021 第 20 点）；只看人的事不问', () => {
     expect(defaultPlace(fam, 'banjia')).toBe('新房');
     expect(defaultPlace(fam, 'dongtu')).toBe('新房');
+    // 没标店铺：开业、签约不问、不按朝向（不拿住家顶）
     expect(defaultPlace(fam, 'kaiye')).toBe('');
-    expect(placeAsks(fam, 'kaiye')).toBe(true);
-    expect(placeAsks(fam, 'qiyue')).toBe(true);
+    expect(placeAsks(fam, 'kaiye')).toBe(false);
+    const shop: Jia = { ...fam, places: [{ name: '二店', shan: '酉', shop: true }, { name: '新房', shan: '午' }] };
+    expect(placeAsks(shop, 'kaiye')).toBe(true);
+    expect(placeAsks(shop, 'qiyue')).toBe(true);
+    expect(defaultPlace(shop, 'qiyue')).toBe('二店');
     expect(placeAsks(fam, 'jisi')).toBe(false);
     expect(placeAsks({ ...fam, places: [] }, 'banjia')).toBe(false);
   });

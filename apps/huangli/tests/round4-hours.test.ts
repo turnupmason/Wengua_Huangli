@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { bannedHours, bestHours, hourLabel, hourWhy, nightGood, orderHours } from '../src/domain/hourSay';
-import { banquetLines, hoursLine, shareText } from '../src/domain/share';
+import { BANQUET_LINE, hoursLine, shareText } from '../src/domain/share';
 import { jieClock } from '../src/domain/jiaojie';
 import { plainXz } from '../src/domain/plain';
 import { jieInHours } from '../server/yuxiaji';
@@ -36,10 +36,8 @@ describe('推荐时辰：一套挑法（C-01、C-02、C-05）', () => {
   it('7–21 点没有大吉、吉：给次吉，上午没有可用的再给上午不凶的「平」（C-07）', () => {
     expect(hoursLine([h('丑', '大吉'), h('辰', '平'), h('戌', '次吉')])).toBe('7–21 点没有大吉、吉的时辰；能用的是戌时（戌点，晚上，次吉）；上午不凶的有辰时（辰点，平）');
   });
-  it('开席：结论一句，不说「附近没有不凶的时辰」（C-08）', () => {
-    const b = banquetLines([h('巳', '凶'), h('午', '凶'), h('未', '凶'), h('申', '吉'), h('酉', '凶'), h('戌', '凶')]);
-    expect(b.short).toBe('午宴按习惯开席即可；晚宴可挪到申时（申点）');
-    expect(b.lunch).not.toMatch(/附近没有/);
+  it('开席不择时，只一行（D-0021 第 17 点，C-08）', () => {
+    expect(BANQUET_LINE).toBe('开席不另择时，落在不凶的时辰即可');
   });
 });
 
@@ -51,9 +49,9 @@ describe('一句理由（C-05、C-09、C-10、C-13）', () => {
     // 写明是谁
     expect(hourWhy(x, (w) => plainXz(w, false, false, { 寅: '丈夫' }))).toMatch(/和丈夫（属虎）的生肖相合/);
   });
-  it('司命黄道夜里不算：说清是哪一套', () => {
-    const x = { ...base, zhi: '戌', verdict: '次吉', dao: '司命黄道', good: [], bad: ['司命只管白天，酉时到丑时不算吉（《臞仙》）'] } as unknown as ZiliaoHour;
-    expect(hourWhy(x)).toBe('司命黄道，但只管白天（寅到申时），这个时辰已入夜不算，打了折扣。');
+  it('司命黄道入夜不算黄道：按黑道说（D-0021 第 18 点，C-10）', () => {
+    const x = { ...base, zhi: '戌', verdict: '凶', dao: '司命黄道（入夜按黑道）', huang: false, good: [], bad: ['司命只管白天，酉时到丑时入夜不算黄道，按黑道定级（《臞仙》）'] } as unknown as ZiliaoHour;
+    expect(hourWhy(x)).toBe('入夜不算黄道（司命只管白天），几部古书说不宜。');
   });
   it('女命时辰：不叫「新娘」，有名字写名字，「反目」说成白话', () => {
     expect(plainXz('女命癸酉年生，丑时：六十女「反目」年月日已有寅，差丑字就凑全，时辰勿取丑时（《剋择讲义》）', false, false, { 酉: '妻子' })).toBe('丑时：古书说妻子（属鸡）这个时辰不宜（老书说夫妻易不和；《剋择讲义》六十女「反目」）');

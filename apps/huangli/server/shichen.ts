@@ -6,13 +6,14 @@
  * 四家各表态一次（H1，同源的书合为一家）：
  *  ① 协纪系（协纪、诹吉、永吉；以《协纪》卷七为准）：黄道无凶神为宜；黄道有凶神不表态；黑道有吉神无凶神不表态，其余为忌。
  *  ② 臞仙系（《选择》所录臞仙「天运星煞直时傍图」）：黄道为宜（司命只管白天）；有时破、时害、天罡、河魁、五不遇不表态；黑道同①。
+ *  司命黄道只管白天（D-0021 第 18 点，R-YXJ-1O0-002）：酉时到丑时入夜不算黄道，四家都按黑道定级。
  *  ③ 鳌头系（《鳌头通书》卷七「时用集宜」）：时破、五不遇为忌；黄道或有贵人、禄、福德等吉神，又无刑害为宜；都没有为忌。
  *     五符、九仙（协纪已删）不算；时建不作凶（H5）。
  *  ④ 用时法（《造命宗镜集》、协纪卷三十四、《选择求真》）：时破、时冲月建（大事又加时冲太岁）为忌；有凶无吉为忌；有吉无凶为宜。
  *  选了事时，《选择》择时断例按本事再表态一次：本事所忌为忌，所宜为宜（截路、旬空只对所忌的事；孤辰寡宿只对婚嫁）。
  * 分等（H2）：三家以上说宜、无说忌＝大吉；有宜无忌＝吉；宜多于忌＝次吉；都不表态＝平；三家以上说忌、无说宜＝大凶；其余＝凶。
- * 贵登天门（H6）：定大吉；同犯时破、五不遇、时冲月建（大事又加冲太岁）改次吉，两说并列。
- * 时冲月建一律封顶凶；时冲太岁对大事封顶凶，其余只提醒（H3）。
+ * 贵登天门（H6）：定大吉；同犯时破、五不遇（大事又加冲太岁）改次吉，两说并列。
+ * 时冲月建封顶凶，贵登天门同犯也一样，时冲月建优先（D-0021 第 3 点，R-YXJ-1O0-002）；时冲太岁对大事封顶凶，其余只提醒（H3）。
  * 「我家」（H7）：冲本命、冲坐向、婚嫁与安床女命埋儿时封顶凶；六合三合、禄贵到时、合解冲、通关、化泄升一等（只从平、次吉、吉升）。
  *   shortcut: 真太阳到向（《铅弹子》书页 428–433）没做：二十四山中干维十二山落在两时辰之间，「夏」「冬」昼夜分用坐向的界限书中未定，宿度生克另需分金；待创始人定口径再加。
  * 参考项只列不计（H8）：乌兔太阳太阴时、时禽、时家紫白；四大吉时只在说明里标出。
@@ -143,7 +144,7 @@ const DESC: Record<string, string> = {
   天罡: '天罡：凶神，虽有吉星也宜回避',
   河魁: '河魁：凶神，同天罡',
   旬中空亡: '旬中空亡：作次凶',
-  司命夜: '司命只管白天，酉时到丑时不算吉',
+  司命夜: '司命只管白天，酉时到丑时入夜不算黄道，按黑道定级',
 };
 const FAMILY = ['《协纪》', '《臞仙》', '《鳌头》', '《宗镜》'] as const;
 const EVENT_BOOK = '《选择》';
@@ -259,7 +260,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
 
   const hours: ZiliaoHour[] = [...ZHI].map((h, i) => {
     const name = daoName(X['黄道黑道'].cols[daoRow.indexOf(h)]);
-    const huang = HUANG.includes(name);
+    // D-0021 第 18 点：司命只管白天，入夜（酉到丑）不算黄道，按黑道定级
+    const siYe = name === '司命' && '酉戌亥子丑'.includes(h);
+    const huang = HUANG.includes(name) && !siYe;
     const z = ZHISHI.get(ganzhi + h)!;
     const a = AO.get(ganzhi + h)!;
     const wby = wubuyu(gan, i);
@@ -305,7 +308,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (siMingYe) tag(extraBad, '司命夜', '《臞仙》');
 
     // ③ 鳌头（卷七时用集宜；五不遇按时干，H4；时建不作凶，H5）
-    const aHuang = AO_HUANG.has(aoDao(a));
+    const aHuang = AO_HUANG.has(aoDao(a)) && !(aoDao(a) === '司命' && '酉戌亥子丑'.includes(h));
     const aJi = a.吉.filter((n) => n in AO_JI || n.startsWith('天乙'));
     const aHard = a.凶.includes('時破') || wby;
     const aSoft = a.凶.some((n) => n === '時刑' || n === '時害');
@@ -352,8 +355,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 破、冲月建、大事冲太岁：宗镜作大凶
     const zBig = zb.some((x) => x === '破' || x.startsWith('冲'));
     const sZg: Say = zBig || (zb.length && !zg.length) ? '忌' : zg.length && !zb.length ? '宜' : '';
-    // 第四轮 A-22：贵登天门同犯的只降为次吉（H6），这里不再说「一律算凶」；两条留哪条待创始人裁决
-    if (chongYue) bad.push(`时冲月建（${h}时冲${yueZhi}月${yueZhi === monthZhi ? '' : '，交节前仍属这个月'}）：《宗镜》说大凶、决不可用${tianmen ? '' : '，最多算凶'}`);
+    // D-0021 第 3 点（A-22、C-16）：时冲月建优先，贵登天门同犯也最多算凶、不进推荐
+    if (chongYue) bad.push(`时冲月建（${h}时冲${yueZhi}月${yueZhi === monthZhi ? '' : '，交节前仍属这个月'}）：《宗镜》说大凶、决不可用，最多算凶`);
     if (chongSui) {
       const t = `时冲太岁（${h}时冲${suiZhi}年）`;
       if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《求真》）`);
@@ -411,7 +414,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     let verdict: Verdict = tianmen ? (hard ? '次吉' : '大吉') : tierOf(says);
     // 贵登天门又犯大忌：写明犯的是哪几样，因果按「本是大吉 → 因为犯了 → 降为次吉」说（第三轮 C-11，n3）；我家再升降的，等级定了再写（见下）
     const hardHits = [h === po && '时破', wby && '五不遇', chongYue && '冲月建', chongSui && big && '冲太岁'].filter(Boolean).join('、');
-    if (!tianmen && (chongYue || (chongSui && big))) verdict = atMost(verdict, '凶');
+    if (chongYue || (!tianmen && chongSui && big)) verdict = atMost(verdict, '凶');
 
     // 我家（H7）
     const x = xz?.[i];
@@ -460,7 +463,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，${verdict === '大吉' ? '所以仍定大吉' : `本定大吉；但${why || '再按你家的配合'}，最后算${verdict}`}`);
     }
     if (tianmen && hard)
-      notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po ? '降为凶（时破最多算凶）' : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
+      notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po || chongYue ? `降为凶（${h === po ? '时破' : '时冲月建'}最多算凶）` : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
 
     // 多出协纪的吉凶神，注明哪家说的
     for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);
@@ -489,23 +492,25 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       if (n) other.push(`《选择》校记：${n}`);
     }
     if (daoName(z.dao) !== name) other.push(`《选择》直时图此时作${z.dao}`);
-    return { zhi: h, range: rangeOf(i), dao: `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yiBy, jiBy, yi: DAO_YI[name], good, bad, notes, ref, other };
+    return { zhi: h, range: rangeOf(i), dao: siYe ? '司命黄道（入夜按黑道）' : `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yiBy, jiBy, yi: DAO_YI[name], good, bad, notes, ref, other };
   });
 
   const list = (s: string) => [...s].join('、');
   const noted = (k: string) => hours.filter((x) => x.notes.some((n) => n.startsWith(k))).map((x) => x.zhi);
-  const pick = (v: string[]) => hours.filter((x) => v.includes(x.verdict)).map((x) => x.zhi);
+  // 交节前的时辰不算进好时辰（D-0021 第 6 点），另说一句
+  const pre = noted('交节注意');
+  const pick = (v: string[]) => hours.filter((x) => v.includes(x.verdict) && !(pre.includes(x.zhi) && !['凶', '大凶'].includes(x.verdict))).map((x) => x.zhi);
   const sida = (X['四大吉时(四煞没时)'] as unknown as { rows: Record<string, [string, string]> }).rows;
   const sidaShi = Object.values(sida).find(([j]) => jiang.endsWith(`${j}将`))?.[1] ?? '';
   const sections: ZiliaoSection[] = [
     {
       id: 'huangdao',
       title: '十二时辰吉凶（诸书合看）',
-      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}。`,
+      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前，按上月：${shiShort(pre)}` : ''}。`,
       rows: [
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
-        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门定为大吉；时辰冲月建最多算凶（贵人登天门同犯的改次吉）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，与当天相刑的只作提醒。'],
+        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门定为大吉；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，与当天相刑的只作提醒；司命黄道只管白天，入夜按黑道算。'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',

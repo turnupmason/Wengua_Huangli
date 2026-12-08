@@ -14,7 +14,7 @@ import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../do
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
 import { LEAF_EVENT, OLD_NAME, downWhy, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
-import { hourLead, hourWhy, type XzName } from '../domain/hourSay';
+import { hourLead, hourWhy, jieTag, type XzName } from '../domain/hourSay';
 import { ymd } from '../domain/almanacShared';
 
 // 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
@@ -405,6 +405,8 @@ export function HourList({ hours, name }: { hours: ZiliaoHour[]; name?: XzName }
             <p className="zl-hhead">
               <b>{h.zhi}时</b>
               <span>{h.range}</span>
+              {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
+              {jieTag(h) && <small>{jieTag(h)}</small>}
               <em className={verdictClass(h.verdict)}>{h.verdict}</em>
             </p>
             <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h, name)}</p>

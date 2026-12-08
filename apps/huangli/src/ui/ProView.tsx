@@ -13,7 +13,7 @@ import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
-import { bannedHours, hourTag, hourWhy, isDayHour } from '../domain/hourSay';
+import { bannedHours, hourTag, hourWhy, hourWindow, jieTag } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { fxRegion } from '../domain/products';
@@ -1136,19 +1136,21 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
 function HourPick({ date, event, couple, zhu, who, typed, note, onNote, onPick }: { date: string; event: EventId; couple?: Couple; zhu?: Zhu; who: string; typed: string; note?: string; onNote: (n: string | undefined) => void; onPick: (h: string) => void }) {
   const { data, error } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple ?? null)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple, zhu));
   const ban = bannedHours(data?.judged?.cautions);
-  const hours = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && !ban.has(h.zhi)) ?? []);
-  const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶' || ban.has(h.zhi)) ?? [];
+  // 推荐时段按事定（D-0021 第 16、19 点，与选日子、分享同一张表）；交节前的不推荐，放进避开（第 6 点）
+  const win = hourWindow(event);
+  const hours = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && !ban.has(h.zhi) && !jieTag(h)) ?? [], win);
+  const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶' || ban.has(h.zhi) || jieTag(h)) ?? [];
   // 师傅工具不说「你家」（第三轮 u2）
   const say = (h: ZiliaoHour) => hourWhy(h).replace(/你家房子朝向/g, '坐山').replace(/你家人|你家/g, who);
   const tag = (z: string) => (hourTag(z) ? `，${hourTag(z)}` : '');
   const tz = hourZhi(typed);
   const th = tz ? data?.hours?.find((h) => h.zhi === tz) : undefined;
-  const now = th ? `${th.zhi}时这天「${th.verdict}」${ban.has(th.zhi) ? '（这天提醒时辰勿取）' : ''}：${say(th).replace(/。$/, '')}` : undefined;
+  const now = th ? `${th.zhi}时这天「${th.verdict}」${ban.has(th.zhi) ? '（这天提醒时辰勿取）' : ''}${jieTag(th) ? `（${jieTag(th)}）` : ''}：${say(th).replace(/。$/, '')}` : undefined;
   useEffect(() => {
     if (data && now !== note) onNote(now);
   }, [data, now]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!data) return <p className="pro-why">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>;
-  const noDay = hours.length > 0 && !hours.some((h) => isDayHour(h.zhi));
+  const noDay = hours.length > 0 && !hours.some((h) => win.includes(h.zhi));
   const typedBad = tz ? avoid.find((h) => h.zhi === tz) : undefined;
   return (
     <div className="pro-hours">
@@ -1169,8 +1171,8 @@ function HourPick({ date, event, couple, zhu, who, typed, note, onNote, onPick }
         </ul>
       ) : <span>这一天没有特别好的时辰，请师傅自定。</span>}
       {/* 凶时也说出来，免得把开席、迎亲排进去（第三轮 C-04：婚宴的酉时大凶没有提示） */}
-      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${ban.has(h.zhi) && !['凶', '大凶'].includes(h.verdict) ? '这天提醒时辰勿取' : h.verdict}）`).join('、')}</p>}
-      {typedBad && <p className="pro-warn" role="note">时辰栏填的{tz}时这天{['凶', '大凶'].includes(typedBad.verdict) ? `是「${typedBad.verdict}」：${say(typedBad)}` : '提醒时辰勿取'}请师傅留意；照填会照印在单子上。</p>}
+      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${['凶', '大凶'].includes(h.verdict) ? h.verdict : ban.has(h.zhi) ? '这天提醒时辰勿取' : jieTag(h)}）`).join('、')}</p>}
+      {typedBad && <p className="pro-warn" role="note">时辰栏填的{tz}时这天{['凶', '大凶'].includes(typedBad.verdict) ? `是「${typedBad.verdict}」：${say(typedBad)}` : ban.has(typedBad.zhi) ? '提醒时辰勿取' : `${jieTag(typedBad)}，`}请师傅留意；照填会照印在单子上。</p>}
     </div>
   );
 }

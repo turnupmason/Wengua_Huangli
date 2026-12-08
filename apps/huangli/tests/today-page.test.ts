@@ -4,7 +4,7 @@
 import { todayZiliao } from '../server/today-extra';
 import { leafOf } from '../server/almanac';
 import { leafSummary, leafTags, starPlain, yiOrder, yiTop } from '../src/domain/plain';
-import { hourSay, isDayHour } from '../src/domain/hourSay';
+import { hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
 import { todayHoursLine, todayShare, todayShareText } from '../src/domain/share';
 import { zhiAt } from '../src/ui/TodayView';
 
@@ -55,8 +55,8 @@ describe('时辰一句结论 hourSay', () => {
     expect(hourSay(hour('2026-12-07', '午'))).toBe('中午 11–1 点不宜，避开：虽是黄道，但和这个月相冲、碰上凶神。');
     expect(hourSay(hour('2026-12-07', '酉'))).toBe('傍晚 5–7 点不宜，避开：虽是黄道，但和这天相冲。');
     expect(hourSay(hour('2026-12-07', '丑'))).toBe('凌晨 1–3 点很好：虽是黑道，但有贵人当值，凶神都躲开；只是嫁娶、上任、修造的避开。');
-    // 1.23.0（O-01）：这天 10:52 交大雪，巳时（9–11 点）有一部分在交节前，仍属亥月，巳冲亥
-    expect(hourSay(hour('2026-12-07', '巳'))).toBe('上午 9–11 点还行：有贵人当值，本来很好，但和这天相克、和这个月相冲，打了折扣。');
+    // 1.23.0（O-01）：这天 10:52 交大雪，巳时（9–11 点）有一部分在交节前，仍属亥月，巳冲亥；D-0021 第 3 点：时冲月建优先，贵人登天门也算凶
+    expect(hourSay(hour('2026-12-07', '巳'))).toBe('上午 9–11 点不宜，避开：虽有贵人当值，但和这天相克、和这个月相冲。');
     // 冲太岁只忌大事：不再「大吉……大事不用」（n3）
     expect(hourSay(hour('2026-12-16', '子'))).toBe('半夜 11–1 点办小事很好：黄道，又有贵人当值；和今年太岁相冲，婚嫁、搬家等大事不用。');
     // 相犯只说一次，「介意的可避开」紧跟着它（u4）
@@ -102,7 +102,7 @@ describe('今日分享', () => {
   it('好时辰与今日页「最好」同一挑法：白天的大吉；白天没有才列夜里的并注明（第三轮 C-04、E-03）', () => {
     for (let i = 0; i < 40; i++) {
       const hours = todayZiliao(addDays('2026-12-01', i)).hours;
-      const best = hours.filter((h) => h.verdict === '大吉');
+      const best = hours.filter((h) => h.verdict === '大吉' && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
       const day = best.filter((h) => isDayHour(h.zhi)).map((h) => h.zhi);
       const got = [...(todayHoursLine(hours) ?? '').matchAll(/(\S)时（/g)].map((m) => m[1]);
       expect(got).toEqual(day.length ? day : best.map((h) => h.zhi));

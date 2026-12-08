@@ -520,9 +520,10 @@ export function chongAnimal(ganzhi: string): string {
 /**
  * 推荐时辰排序（第三轮 C-01；第四轮 C-01、C-06）：最前面就是选日子「最好的时辰」、分享里的「好时辰」那几个（hourSay.ts bestHours），
  * 其余按全站同一个排法（hourSay.ts orderHours：先 7–21 点，再清早卯时，最后夜间亥子丑寅；同段先等级、同级没毛病的在前）。不删时辰，不改等级。
+ * win：这件事的推荐时段（hourSay.ts hourWindow，D-0021 第 16、19 点）。
  */
-export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partial<Pick<ZiliaoHour, 'bad'>>>(hours: T[]): T[] {
-  const best = bestHours(hours).hours;
+export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>>(hours: T[], win?: string): T[] {
+  const best = bestHours(hours, undefined, win).hours;
   return [...best, ...orderHours(hours.filter((h) => !best.includes(h)))];
 }
 /** 时辰钟点的白话：夜间（亥子丑寅）标出，子时注跨日。 */
