@@ -446,6 +446,17 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   );
 }
 
+export interface WhyLine { mark: string; text: string; note?: boolean }
+/** 详情理由分组（AI 用户 n4）：「✓ 有利」「✕ 不利」各先列 first 条，其余收进「展开全部」；能办的日子先说有利，不能办的先说不利。文字照原样。 */
+export function splitWhy(pros: string[], cons: WhyLine[], goodFirst: boolean, first = 2) {
+  const groups = [{ head: '✓ 有利', items: pros.map((text): WhyLine => ({ mark: '✓', text })) }, { head: '✕ 不利', items: cons }];
+  if (!goodFirst) groups.reverse();
+  return {
+    shown: groups.filter((g) => g.items.length).map((g) => ({ head: g.head, items: g.items.slice(0, first) })),
+    rest: groups.flatMap((g) => g.items.slice(first)),
+  };
+}
+
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
 function DayDetail({ date, event, couple, zhu, member, judged }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
@@ -504,20 +515,34 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
           </p>
           {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
           {j.zonghe?.xz && <XzBlock xz={j.zonghe.xz} />}
-          <p className="alm-why-note"><b>《玉匣记》{j.level === '忌' ? '说不宜的原因' : '说可以的原因'}</b></p>
-          {(j.level === '忌' ? j.ji : j.reasons).map((r) => (
-            <p key={r}>{j.level === '忌' ? '✕' : '✓'} {plainYxj(r)}</p>
-          ))}
-          {j.level !== '忌' && j.ji.length === 0 && <p className="alm-why-note">· 《玉匣记》对这件事没有别的忌讳</p>}
-          {plain && otherLines.length > 0 && (
-            <>
-              <p className="alm-why-note"><b>其他依据</b></p>
-              {otherLines.map((r) => <p key={r} className="alm-why-note">· {r}</p>)}
-            </>
-          )}
-          {j.cautions.filter(shown).map((r) => (
-            <p key={r} className="alm-why-note">· 留意：{plainCaution(r)}</p>
-          ))}
+          {(() => {
+            const why = splitWhy(
+              [...j.reasons.map(plainYxj), ...(plain?.good ?? [])],
+              [...j.ji.map((r) => ({ mark: '✕', text: plainYxj(r) })), ...(plain?.bad ?? []).filter((r) => otherLines.includes(r)).map((r) => ({ mark: '✕', text: r })), ...j.cautions.filter(shown).map((r) => ({ mark: '·', text: `留意：${plainCaution(r)}`, note: true }))],
+              isGood(j),
+            );
+            const tail = j.level !== '忌' && j.ji.length === 0 ? '· 《玉匣记》对这件事没有别的忌讳' : '';
+            const line = (w: WhyLine, i: number) => <p key={i} className={w.note ? 'alm-why-note' : w.mark === '✕' ? 'is-bad' : 'is-good'}>{w.mark} {w.text}</p>;
+            return (
+              <>
+                {why.shown.map((g) => (
+                  <div key={g.head}>
+                    <p className="alm-why-head">{g.head}</p>
+                    {g.items.map(line)}
+                  </div>
+                ))}
+                {why.rest.length > 0 ? (
+                  <details className="alm-why-all">
+                    <summary>展开全部（另 {why.rest.length} 条）</summary>
+                    {why.rest.map(line)}
+                    {tail && <p className="alm-why-note">{tail}</p>}
+                  </details>
+                ) : (
+                  tail && <p className="alm-why-note">{tail}</p>
+                )}
+              </>
+            );
+          })()}
           <details className="alm-orig">
             <summary>点击看原文与原始依据</summary>
             {j.zonghe?.why.map((r) => <p key={r}>{r}</p>)}

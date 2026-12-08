@@ -54,16 +54,24 @@ async function selectedState(page) {
     await page.waitForSelector('.alm-list li');
     // 底部条只在日历和候选列表都滚出屏幕时出现（第二轮试用：别压住日历）
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForSelector('.alm-bar');
-    const bar = await page.textContent('.alm-bar');
-    const bm = /宜搬家入宅：(\d+)\s*天(?:（另 (\d+) 天可考虑）)?/.exec(bar);
-    assert(bm && Number(bm[1]) + Number(bm[2] ?? 0) === 5, `${name}: 底部候选条：好日子加可考虑共 5 天 (${bar.trim()})`);
+    if (name === 'desktop') {
+      // 桌面左栏日历跟着屏幕走（第二轮试用 n4），日历一直在屏幕上，不出底部条
+      await page.evaluate(() => window.scrollTo(0, 1500));
+      await page.waitForTimeout(300);
+      const top = await page.$eval('.alm-cal', (e) => e.getBoundingClientRect().top);
+      assert(top >= 0 && top < 120 && !(await page.$('.alm-bar')), `${name}: 往下滚到右栏详情时日历仍在屏幕上（top ${Math.round(top)}），不出底部条`);
+    }
+    const barSel = name === 'desktop' ? '.alm-calnote' : '.alm-bar';
+    await page.waitForSelector(barSel);
+    const bar = await page.textContent(barSel);
+    const bm = /宜搬家入宅(?:：|的好日子 )(\d+)\s*天(?:（另 (\d+) 天可考虑）|，另有 (\d+) 天可以考虑)?/.exec(bar);
+    assert(bm && Number(bm[1]) + Number(bm[2] ?? bm[3] ?? 0) === 5, `${name}: 候选天数：好日子加可考虑共 5 天 (${bar.trim()})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
     assert(days.join(',') === '24,12,1,17,8', `${name}: 按你家排好坏 24、12、1、17、8 日 (${days.join(',')})`);
     let s = await selectedState(page);
     assert(s.leafDay === "24" && s.list === "24" && s.hash.includes("d=2026-12-24"), `${name}: 填好「我家」后自动选中第一个候选 24 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
-    await page.click('.alm-bar button');
+    if (name !== 'desktop') await page.click('.alm-bar button');
     await page.click('.alm-list li:nth-child(3) button');
     await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '1');
     s = await selectedState(page);
