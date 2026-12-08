@@ -8,7 +8,7 @@
 import { Solar } from 'lunar-javascript';
 import { JIAZI, jiaziIndex, zi } from './ganzhi';
 // 地母经白话、五运六气的一句话与「今日」页同一份（server/today-explain.ts 是纯数据，不含服务器代码）
-import { DIMU_BAIHUA, LIUQI, WUYUN, dimuText, toJian } from '../../server/today-explain';
+import { DIMU_BAIHUA, LIUQI, WUYUN, dimuText } from '../../server/today-explain';
 
 export interface BookLine { label: string; text: string }
 /** plain：一句白话（第三轮试用 n1 n4 y1：照抄原文，没有白话也没有结论）。 */

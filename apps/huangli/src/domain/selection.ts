@@ -23,3 +23,17 @@ export function shiftMonth(month: string, delta: number): string {
   const d = new Date(Date.UTC(y, m - 1 + delta, 1));
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
 }
+
+/** 日历方向键（第三轮 L-10）：左右一天、上下一周；别的键不动。 */
+export const calStep = (key: string): number => ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 })[key] ?? 0;
+
+/**
+ * 年份下拉只列显示年份前后 10 年，外加最早、最晚两年可一步跳到头（第三轮 L-10：1901–2099 共 199 项，读屏读太久）。
+ * 选了靠边的年份，列表跟着往前后挪，照样能到任何一年。
+ */
+export function yearWindow(y: number, min: number, max: number, span = 10): number[] {
+  const lo = Math.max(min, y - span);
+  const hi = Math.min(max, y + span);
+  const out = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  return [...(lo > min ? [min] : []), ...out, ...(hi < max ? [max] : [])];
+}

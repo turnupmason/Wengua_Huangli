@@ -1,6 +1,20 @@
-import { keepsSelection, selectionForMonth, shiftMonth } from '../src/domain/selection';
+import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../src/domain/selection';
 import { parseRoute, pickHash } from '../src/ui/App';
 import { eventMonth } from '../server/almanac';
+
+describe('日历无障碍（第三轮 L-10）', () => {
+  it('方向键：左右一天、上下一周', () => {
+    expect([calStep('ArrowLeft'), calStep('ArrowRight'), calStep('ArrowUp'), calStep('ArrowDown'), calStep('Tab')]).toEqual([-1, 1, -7, 7, 0]);
+  });
+  it('年份下拉只列前后 10 年和两头，仍能到任何一年', () => {
+    const w = yearWindow(2026, 1901, 2099);
+    expect(w).toHaveLength(23);
+    expect([w[0], w[1], w.at(-2), w.at(-1)]).toEqual([1901, 2016, 2036, 2099]);
+    expect(yearWindow(1905, 1901, 2099).slice(0, 3)).toEqual([1901, 1902, 1903]);
+    expect(yearWindow(2099, 1901, 2099).at(-1)).toBe(2099);
+    expect(new Set(yearWindow(2095, 1901, 2099)).size).toBe(yearWindow(2095, 1901, 2099).length);
+  });
+});
 
 describe('跨月详情错位（月历、列表、详情、分享指向同一天）', () => {
   it('切月后选中新月第一个候选日（跨年）', () => {

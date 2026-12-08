@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
-import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
+import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { isDayHour, shareText } from '../domain/share';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
 import { bookVote, dayScope, isInternal, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
@@ -145,6 +145,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
+  // 日历里 Tab 只停一个日子：选中的，否则今天，否则本月一日（第三轮 L-10）
+  const tabDate = [selected, todayStr, `${month}-01`].find((d) => d && cells.some((c) => c.inMonth && c.date === d));
   // 宝宝的事：只有一个孩子快满月时，从满月日起往后挑（第三轮 B-25：满月之前的日子排成最好）
   const manyueFrom = event === 'titai' || event === 'manyue' ? (() => { const ds = (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => manyueDay(k.birth)).filter((d) => d >= todayStr); return ds.length === 1 ? ds[0] : null; })() : null;
   const from = manyueFrom && manyueFrom > todayStr ? manyueFrom : todayStr;
@@ -248,8 +250,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     setAutoPick('month');
     notify('已按双方生肖挑好日子，往下看');
   };
-  // 年份可选 1901–2099 全部（AI 用户 u5：只有 2023–2033）
-  const years = Array.from({ length: Number(MAX_MONTH.slice(0, 4)) - Number(MIN_MONTH.slice(0, 4)) + 1 }, (_, i) => Number(MIN_MONTH.slice(0, 4)) + i);
+  // 年份可到 1901–2099 任何一年（AI 用户 u5：只有 2023–2033），下拉只列前后 10 年和两头（第三轮 L-10：199 项读屏读太久）
+  const years = yearWindow(y, Number(MIN_MONTH.slice(0, 4)), Number(MAX_MONTH.slice(0, 4)));
 
   // 日历、候选列表或详情在屏幕上时收起底部条：它只是给滚开了的人指路，别压住日历和理由（AI 用户 u1、n1、n2、n5、u5；第三轮 F-13）
   const calRef = useRef<HTMLDivElement>(null);
@@ -443,7 +445,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {placeName ? `「${placeName}」` : '你家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子这个朝向今年逢{shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这个方向'}）`).join('、')}，一整年都不宜动土、装修、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}。急着动工的，请择日师到现场看。
             </p>
           ) : null}
-          <div className={`alm-grid ${marking ? 'is-marking' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="grid" aria-busy={!sameMonth}>
+          <div className={`alm-grid ${marking ? 'is-marking' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!sameMonth} onKeyDown={(e) => {
+            // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
+            const bs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button.alm-cell')];
+            const i = bs.indexOf(document.activeElement as HTMLButtonElement);
+            const t = bs[i + calStep(e.key)];
+            if (i < 0 || !calStep(e.key) || !t || t.disabled) return;
+            e.preventDefault();
+            t.focus();
+          }}>
             {!monthData.data && <p className="alm-wait alm-grid-wait">{monthData.error ? <>{errText(monthData.error, '日历')}{retryBtn}</> : '正在排这个月…'}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {cells.map((c) => {
@@ -461,7 +471,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
-                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
+                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
                   <b>{c.day}</b>
                   <small className={c.subKind ? `is-${c.subKind}` : ''}>{c.sub}</small>
                   {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
