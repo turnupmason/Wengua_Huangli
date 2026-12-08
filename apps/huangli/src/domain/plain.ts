@@ -327,7 +327,12 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>) => string][
   [/^合解冲：当日冲房子坐向/, () => '这天冲房子朝向，这个时辰相合，能化解'],
   [/^\S时与房子坐向(六合|三合)$/, () => '和房子朝向相合'],
 ];
-export function plainXz(s: string, single = false): string {
+/** grave：丧葬看的是坟的坐山，不说「房子朝向」（AI 用户 u2、n3）。 */
+export function plainXz(s: string, single = false, grave = false): string {
+  const out = plainXz0(s, single);
+  return grave ? out.replace(/房子(这个)?朝向/g, '坟的朝向（坐山）') : out;
+}
+function plainXz0(s: string, single: boolean): string {
   // 「埋儿杀」等字眼吓人（AI 用户 u1）：说成古书的讲究
   const mm = /^女命\S+年生，(\S)时犯埋儿杀/.exec(s);
   if (mm) return `${mm[1]}时：古书说新娘（女主人）这个时辰对小孩不利，避开即可`;

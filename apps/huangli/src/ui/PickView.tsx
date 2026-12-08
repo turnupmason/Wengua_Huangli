@@ -609,10 +609,10 @@ function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> 
   return (
     <div className="alm-xz">
       <p className="alm-why-note"><b>和你家的配合</b>（{head}）</p>
-      {xz.veto.map((r) => <p key={r}>✕ 不宜：{plainXz(r, jia.single)}</p>)}
-      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{plainXz(r, jia.single)}</p>)}
-      {xz.good.map((r) => <p key={r}>✓ 有利：{plainXz(r, jia.single)}</p>)}
-      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{plainXz(r, jia.single)}</p>)}
+      {xz.veto.map((r) => <p key={r}>✕ 不宜：{plainXz(r, jia.single, xz.cls === '葬事')}</p>)}
+      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{plainXz(r, jia.single, xz.cls === '葬事')}</p>)}
+      {xz.good.map((r) => <p key={r}>✓ 有利：{plainXz(r, jia.single, xz.cls === '葬事')}</p>)}
+      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{plainXz(r, jia.single, xz.cls === '葬事')}</p>)}
       {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
     </div>
   );
