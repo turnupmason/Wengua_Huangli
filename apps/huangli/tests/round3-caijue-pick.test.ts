@@ -24,13 +24,13 @@ describe('D-03 免费预告给最好那一天', () => {
 });
 
 describe('F-30、F-32、F-33 用词', () => {
-  it('婚凶年说「降一等，仍可办」，不说不宜', () => {
+  it('婚凶年说「降一等」（1.25.0 D-0021 第 1 点：降到凶不再说仍可办），不说不宜', () => {
     const w = '今年（未年）是属虎的新郎不宜娶亲的年份（合婚说的婚凶年），降一等';
-    expect(hunPlain(w, new Date(2027, 2, 1))).toBe('今年（未年）是属虎新郎的婚凶年（合婚的说法）：降一等，仍可办');
+    expect(hunPlain(w, new Date(2027, 2, 1))).toBe('今年（未年）是属虎新郎的婚凶年（合婚的说法）：降一等');
     expect(hunPlain('今年（酉年）是属虎的新郎不宜娶亲的年份（合婚说的婚凶年，《剋择讲义》）', new Date(2029, 5, 1))).toBe('今年（酉年）是属虎新郎的婚凶年（《剋择讲义》的说法）');
     // 第四轮 F-52：现在是午年（2026），说的是明年的未年，不写「今年」
-    expect(hunPlain(w, new Date(2026, 11, 8))).toBe('2027 年（未年）是属虎新郎的婚凶年（合婚的说法）：降一等，仍可办');
-    expect(hunPlain(w, new Date(2027, 0, 20))).toBe('2027 年（未年）是属虎新郎的婚凶年（合婚的说法）：降一等，仍可办'); // 立春前还是午年
+    expect(hunPlain(w, new Date(2026, 11, 8))).toBe('2027 年（未年）是属虎新郎的婚凶年（合婚的说法）：降一等');
+    expect(hunPlain(w, new Date(2027, 0, 20))).toBe('2027 年（未年）是属虎新郎的婚凶年（合婚的说法）：降一等'); // 立春前还是午年
     expect(plainZonghe({ tier: '次吉', key: [], yes: ['玉匣记'], no: [], dengdi: null, why: ['x', w] }).bad[0]).not.toMatch(/不宜/);
   });
   it('大利月不说「最好」，也不当分享、客户单的理由', () => {
@@ -67,7 +67,7 @@ describe('F-01 搜索与别名', () => {
   it('现代说法对到古书里的事，不新增', () => {
     // 第四轮 Q-15：面试同时给应试赴考与上任入职
     expect(searchEvents('面试').hits.map((h) => h.id)).toEqual(['kaoshi', 'shangren']);
-    expect(searchEvents('装修').hits.map((h) => h.id)).toEqual(['dongtu']);
+    expect(searchEvents('装修').hits.map((h) => h.id)).toEqual(['zhuangxiu']);
     expect(searchEvents('领证').hits[0].id).toBe('jiaqu');
     expect(searchEvents('提车').hits.map((h) => h.id)).toEqual(['qiyue', 'chuxing']);
     expect(searchEvents('搬家').hits[0]).toEqual({ id: 'banjia', label: '搬家入宅' });

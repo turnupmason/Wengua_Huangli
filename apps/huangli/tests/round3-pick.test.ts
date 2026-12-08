@@ -47,7 +47,8 @@ describe('A-06 标题部数＝「每部书怎么说」列表里说可以、说�
         const b = basisOf(date, ev, ev === 'jiaqu' ? { bride: '卯', groom: '寅' } : undefined);
         const z = b.judged!.zonghe!;
         const votes = b.duizhao!.books.map((x) => bookVote(x, b.duizhao!.books));
-        const yxj = b.judged!.level === '忌' ? 'no' : 'yes';
+        // 1.25.0（F-38）：婚嫁《玉匣记》只因冲害新人、妨夫主月说不宜的，那几条按新人各算，这一票不算说不宜（页面同）
+        const yxj = b.judged!.level === '忌' && !z.yes.includes('玉匣记') ? 'no' : 'yes';
         expect(votes.filter((v) => v === 'yes').length + (yxj === 'yes' ? 1 : 0), `${ev} ${date}`).toBe(z.yes.length);
         expect(votes.filter((v) => v === 'no').length + (yxj === 'no' ? 1 : 0), `${ev} ${date}`).toBe(z.no.length);
         expect(z.yes.filter((x) => z.no.includes(x))).toEqual([]);
@@ -71,13 +72,13 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '庚午', nv: '乙未' }).days.find((x) => x.zonghe?.xz?.minor.length && isGood(x) === false);
     if (d) expect(tierTrace(d, { owners: xzOwners({ gz: '庚午', nv: '乙未' }) }).text).toMatch(/降一等|不再往下降/);
   });
-  it('有相合又有冲妻子：写明不再升等（签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
+  it('有相合又有冲妻子：相合照升、冲妻子再降一等（1.25.0 A-21、F-56；签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
     const one = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子' }).days.find((x) => x.date === '2026-12-20')!;
     const two = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子', nv: '庚戌' }).days.find((x) => x.date === '2026-12-20')!;
-    expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '凶']); // 各书定「平」；只填丈夫升一等，加妻子不升反降一等
+    expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '平']); // 各书定「平」；只填丈夫升一等，加妻子再降一等（比只填丈夫时低一等）
     const t = tierTrace(two, { owners: xzOwners({ gz: '甲子', nv: '庚戌' }) });
     expect(t.exact).toBe(true);
-    expect(t.text).toMatch(/最高也只算「平」.*（虽然也有相合的地方，但有不利的就不再升等），降一等/);
+    expect(t.text).toMatch(/最高也只算「平」.*升一等成「次吉」.*降一等成「平」/);
   });
 });
 

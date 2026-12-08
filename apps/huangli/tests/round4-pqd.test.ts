@@ -14,7 +14,7 @@ describe('K-08、Q-08 繁体输入先转简体', () => {
   it('繁体搜得到，和简体一样', () => {
     for (const [fan, jian] of [['裝修', '装修'], ['訂婚', '订婚'], ['領證', '领证'], ['滿月', '满月'], ['開業', '开业'], ['結婚登記', '结婚登记'], ['上樑', '上梁'], ['安門', '安门']])
       expect(ids(fan), fan).toEqual(ids(jian));
-    expect(ids('裝修')).toEqual(['dongtu']);
+    expect(ids('裝修')).toEqual(['zhuangxiu']);
     expect(ids('入厝')).toEqual(['banjia']);
     expect(ids('出殯')).toEqual(['anzang']);
     expect(ids('開舖')).toEqual(['kaiye']);
@@ -49,7 +49,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('百天')).toEqual(['manyue']); // D-0021 第 29 条：宝宝的事指到满月酒（Q-20）
     expect(ids('种地')).toContain('zaizhong');
     expect(ids('割麦')).toEqual(['gehe']);
-    expect(ids('翻修')).toEqual(['xiuzao', 'dongtu']);
+    expect(ids('翻修')).toEqual(['xiuzao', 'dongtu', 'zhuangxiu']);
     expect(ids('赶集')).toEqual(['chuxing', 'qiyue']);
     expect(ids('寿材')).toEqual(['shoumu']);
   });

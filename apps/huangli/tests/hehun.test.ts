@@ -47,7 +47,7 @@ describe('八字合婚（B080）', () => {
     expect(Object.values(r.hubu.male).reduce((x, y) => x + y, 0)).toBe(8);
     expect(r.plan.best[0]).toBe('2027年7月7日至8月7日（节气六月，未月）');
     expect(r.plan.best).toContain('2028年1月6日至2月3日（节气十二月，丑月）'); // 节气月：小寒到立春前一天
-    expect(r.plan.down).toEqual(['2026 年立春到 2027 年立春前（马年）：太岁冲女方的生肖（属鼠），降一等，仍可办']);
+    expect(r.plan.down).toEqual(['2026 年立春到 2027 年立春前（马年）：太岁冲女方的生肖（属鼠），降一等']);
   });
 
   it('第三轮试用：「偏多」过半才说；少一柱要提示；立春、盂兰月加注', () => {
@@ -85,7 +85,7 @@ describe('八字合婚（B080）', () => {
     expect(gu.about).toContain('只看各人自己的生日，和对方是谁无关');
     // I-08：k11 男 1998-05-20 07:30、女 2000-08-16：最好排到几年后，先给最近能办的（降一等）
     const b = hehun({ y: 1998, m: 5, d: 20, hh: 7 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-08');
-    if (b.plan.best[0] && !b.plan.best[0].startsWith('2027')) expect(b.plan.soon[0]).toContain('这一年降一等，仍可办');
+    if (b.plan.best[0] && !b.plan.best[0].startsWith('2027')) expect(b.plan.soon[0]).toContain('这一年降一等');
     expect(b.plan.bestAt.length).toBe(b.plan.best.length);
     // u3：已在办婚事
     const c = hehun({ y: 1998, m: 5, d: 20, hh: 7 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-08', { engaged: true });
@@ -118,7 +118,7 @@ describe('八字合婚（B080）', () => {
     // 男 1986 属虎（寅）、女 1987 属兔（卯）：婚凶年男未（羊）、酉（鸡），女子（鼠）；太岁冲男申（猴）、冲女酉（鸡）
     const r = hehun({ y: 1986, m: 6, d: 1 }, { y: 1987, m: 6, d: 1 }, tables, 2027, '2027-01-10');
     expect(r.plan.down.map((x) => x.slice(0, 5))).toEqual(['2027 ', '2028 ', '2029 ', '2032 ']);
-    expect(r.plan.down[0]).toContain('男方的婚凶年，降一等，仍可办');
+    expect(r.plan.down[0]).toContain('男方的婚凶年，降一等');
     expect(r.plan.down[2]).toContain('男方的婚凶年（《剋择讲义》）、太岁冲女方的生肖（属兔）');
     expect(r.plan.years).toEqual([2030, 2031, 2033, 2034, 2035]);
     for (const x of [...r.plan.best, ...r.plan.ok]) expect(x).not.toMatch(/^2027年([3-9]|1[0-2])月|^2028年([2-9]|1[0-2])月|^2029年/);

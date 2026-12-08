@@ -7,7 +7,8 @@ import { TIERS, compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './
 import { hunPlain, minnanJi, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, shortBook, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
-const KEY_LOSS = ['与出生年、门的朝向（房子或店门）配合较差', '说可以的古书比它少、说不宜的比它多', '碰上的凶神按《协纪辨方书》算更重', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
+// 1.25.0（D-0021 第 7、8 点）：排序键前面加了两项——月忌、往亡、归忌排后；说到的书都赞成排前
+const KEY_LOSS = ['这天逢月忌，同级排在后面', '有古书不赞成（那一天说到的书都赞成）', '与出生年、门的朝向（房子或店门）配合较差', '说可以的古书比它少、说不宜的比它多', '碰上的凶神按《协纪辨方书》算更重', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
 
@@ -67,7 +68,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
   const b = best[0];
   const bd = `${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8))}日`;
   const loss = (i: number, d: AlmanacJudgedData) =>
-    i === 0 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : i === 1 && b.zonghe && d.zonghe && b.zonghe.yes.length !== d.zonghe.yes.length ? `说可以的书比 ${bd} 少（${d.zonghe.yes.length} 部对 ${b.zonghe.yes.length} 部）` : KEY_LOSS[i];
+    i === 0 ? `这天逢${[d.ji.some((x) => x.startsWith('月忌')) && '月忌', d.cautions.some((c) => c.startsWith('往亡日')) && '往亡', d.cautions.some((c) => c.startsWith('归忌日')) && '归忌'].filter(Boolean).join('、') || '月忌'}，同级排在后面` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : i === 3 && b.zonghe && d.zonghe && b.zonghe.yes.length !== d.zonghe.yes.length ? `说可以的书比 ${bd} 少（${d.zonghe.yes.length} 部对 ${b.zonghe.yes.length} 部）` : KEY_LOSS[i];
   return sorted
     .filter((d) => !best.includes(d))
     .slice(0, 3)
@@ -102,6 +103,6 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
 export const RANK_RULE = [
   '综合七部古书来看：《玉匣记》《钦定协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》对这件事各有说法，定出上吉、次吉、平、凶、大凶。',
   // 原来逐项列出比较次序（开发说明，AI 用户 n4）；次序见 rankMonth 与 compareZonghe
-  '同一等级的，再按古书说宜的多少排先后。',
+  '同一等级的，逢月忌（搬家、出行还有往亡、归忌）的排后，说到的古书都赞成的排前，再按古书说宜的多少排先后。',
   `等级从好到坏：${TIERS.join('、')}。这是本 App 综合各书排的先后，不是某一本书的原话。`,
 ];

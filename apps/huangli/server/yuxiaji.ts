@@ -466,6 +466,8 @@ const ZHONGSANG = '甲乙戊丙丁己庚辛戊壬癸己';
 /** 归忌（正丑二寅三子，三月一轮）、往亡（正寅二巳三申……）：入宅提醒用（ZHENGLI R27）。 */
 const GUIJI = '丑寅子';
 const WANGWANG = '寅巳申亥卯午酉子辰未戌丑';
+/** 当天逢往亡、归忌（1.25.0 D-0021 第 7 点：搬家、出行同级排最后）。 */
+export const wangGuiOf = (f: Pick<DayFacts, 'monthNo' | 'zhi'>): string[] => [WANGWANG[f.monthNo - 1] === f.zhi && '往亡', GUIJI[(f.monthNo - 1) % 3] === f.zhi && '归忌'].filter((x): x is string => !!x);
 // ---- 1.9.0 新入口所用（推法见 docs/rules/R-YXJ-C41-001.md）
 /** 月厌（节气月→日支）：正戌逆行。 */
 const YUEYAN = '戌酉申未午巳辰卯寅丑子亥';
@@ -692,7 +694,7 @@ export const EVENTS: EventRule[] = [
     extraJi: (f) => (f.gan === '戊' ? '彭祖百忌：戊不受田，田主不祥' : null),
   },
   {
-    id: 'dongtu', label: '动土装修', section: '动土开基吉日', yi: '除定执成开', ji: '建破平收', wantDe: true, star: ['造作', '起造', '起盖', '修造'],
+    id: 'dongtu', label: '破土动工', section: '动土开基吉日', yi: '除定执成开', ji: '建破平收', wantDe: true, star: ['造作', '起造', '起盖', '修造'],
     list: ganzhiList('甲子，癸酉，戊寅，已卯，庚辰，辛巳，甲申，丙戌，甲午，丙申，戊戌，已亥，庚子、甲辰。癸丑。'),
     listQuote: '甲子，癸酉，戊寅，己卯，庚辰，辛巳，甲申，丙戌，甲午，丙申，戊戌，己亥，庚子，甲辰，癸丑。宜天德、月德、月空、天恩、黄道，及除、定、执、成、开日。忌土瘟、土府、土忌、天贼、月建与天地转杀、九土鬼与建、破、平、收日，同前凶。',
     extraJi: (f) => {
@@ -1537,6 +1539,8 @@ const step = (z: string, n: number) => ZHI[(ZHI.indexOf(z) + n + 120) % 12];
 /** 本命三杀（申子辰命杀未……）、三刑（《剋择讲义》嫁娶便例要诀表，上册书页 78）、回头贡杀（辰戌丑未命忌三合全）。 */
 const SANSHA: Record<string, string> = { 申: '未', 子: '未', 辰: '未', 巳: '辰', 酉: '辰', 丑: '辰', 寅: '丑', 午: '丑', 戌: '丑', 亥: '戌', 卯: '戌', 未: '戌' };
 const SANXING: Record<string, string> = { 子: '卯', 丑: '戌', 寅: '巳', 卯: '子', 辰: '辰', 巳: '申寅', 午: '午', 未: '戌', 申: '巳', 酉: '酉', 戌: '未', 亥: '亥' };
+/** 这天刑某生肖（自刑不算，与 coupleChecks 同；1.25.0 订婚也看，D-0021 第 12 点）。 */
+export const xingOf = (z: string, dayZhi: string) => z !== dayZhi && SANXING[z].includes(dayZhi);
 const HUITOU: Record<string, string> = { 丑: '寅午戌', 辰: '巳酉丑', 未: '申子辰', 戌: '亥卯未' };
 
 /**

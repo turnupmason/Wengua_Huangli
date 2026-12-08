@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.24.0',
+  version: '1.25.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -43,7 +43,9 @@ export type EventId =
   // 1.12.0 新增（ZHENGLI 11.3，《鳌头通书》）
   | 'jisi' | 'saomu' | 'chuhuo' | 'chaiwu' | 'muyu' | 'yanke' | 'chengfu' | 'gaizang' | 'yangzi' | 'jiebai' | 'susong' | 'xiuqiao' | 'nibi' | 'zhuanglian' | 'kezhang' | 'zuolan' | 'zaochuang' | 'shezhai' | 'jiaoniu' | 'chuanniu' | 'jiaomaju' | 'yangzhan' | 'shixin' | 'zaihua'
   // 1.22.0 新增（R-YXJ-1L0-001）：新名字、沿用旧判定，见 SAME_RULE
-  | 'titai' | 'manyue';
+  | 'titai' | 'manyue'
+  // 1.25.0 新增（D-0021 第 13 点，R-YXJ-1O0-001）：室内装修＝动土的判定，只看日子、不按开山算
+  | 'zhuangxiu';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -53,7 +55,8 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'qiyue', label: '签约交易' },
   { id: 'banjia', label: '搬家入宅' },
   { id: 'maifang', label: '买房置产' },
-  { id: 'dongtu', label: '动土装修' },
+  { id: 'zhuangxiu', label: '室内装修' },
+  { id: 'dongtu', label: '破土动工' },
   { id: 'shangren', label: '上任入职' },
   { id: 'ruxue', label: '入学拜师' },
   { id: 'kaoshi', label: '应试赴考' },
@@ -161,20 +164,25 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
  * 新名字、沿用旧判定的入口（1.22.0，R-YXJ-1L0-001；创始人 2026-12-07）：服务器按右边那件事判，等级、理由逐日相同，
  * 只让家长找得到；剃胎头另加两句提醒（server/almanac.ts）。撕页宜忌不重复列它们。
  */
-export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke' };
+export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', zhuangxiu: 'dongtu' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
+/**
+ * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
+ * 破土、新建、自建房看「破土动工」（原「动土装修」，id 仍是 dongtu，旧链接照旧落到它）。
+ */
+export const NO_SHAN = new Set<EventId>(['zhuangxiu']);
 
 /**
  * 选事分组（界面用，不影响判定）。「常用」与其他组可重复；其余各组合起来须覆盖全部事项（tests/event-groups.test.ts）。
  */
 export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
-  { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'dongtu', 'anchuang', 'qifu'] },
+  { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'zhuangxiu', 'dongtu', 'anchuang', 'qifu'] },
   { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'yangzi', 'jiebai', 'zhuanglian'] },
   // 1.22.0：宝宝的事归一组，家长好找（D-0019 追加确认）
   { label: '宝宝', ids: ['manyue', 'titai', 'duanru', 'chuaner', 'zuolan'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
   { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu'] },
-  { label: '装修杂项', ids: ['chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
+  { label: '装修杂项', ids: ['zhuangxiu', 'chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
   { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang'] },
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
@@ -335,6 +343,8 @@ export interface AlmanacZonghe {
   why: string[];
   /** 相主扶山（1.15.0，D-0011）：填了事主生年或住宅坐山才有。veto 否决（封顶凶）、minor 降一等、good 吉项、notes 只提醒。 */
   xz?: { cls: string; veto: string[]; minor: string[]; good: string[]; notes: string[] };
+  /** 不算整年那几条（岁破、三煞、年运克、阴府、婚凶年、太岁冲新人）时的等级与那几条（1.25.0「退一步」，只作参考，等级不变）。 */
+  unYear?: { tier: ZongTier; why: string[] };
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {
@@ -364,6 +374,18 @@ export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
 /** 候选：上吉、次吉、平（平＝诸书有分歧，排在后面）。 */
 export const isGood = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => TIERS.indexOf(tierOf(j)) <= 2;
+/**
+ * 退一步的日子（1.25.0，D-0021 第 4、5 点；等级不放宽，只另列，写明是退一步）：
+ * 一般的事——只犯整年的一条、不算这一条时到「次吉」以上（其余都吉）的，最多 10 天；
+ * 葬事（丧事不能等）——不算整年那几条时不凶（「平」以上）的，挑最好的 3 天。按不算时的等级排先后。
+ */
+export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>>(days: T[], grave = false): T[] {
+  const as = (d: T) => ({ ...d, zonghe: { ...d.zonghe!, tier: d.zonghe!.unYear!.tier } });
+  return days
+    .filter((d) => { const u = d.zonghe?.unYear; return !!u && !isGood(d) && TIERS.indexOf(u.tier) <= (grave ? 2 : 1) && (grave || u.why.length === 1); })
+    .sort((a, b) => compareZonghe(as(a), as(b)))
+    .slice(0, grave ? 3 : 10);
+}
 /** 排先后：等级优先，同级再逐项比较排序键（越大越好）。 */
 export function compareZonghe(a: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>): number {
   const t = TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));

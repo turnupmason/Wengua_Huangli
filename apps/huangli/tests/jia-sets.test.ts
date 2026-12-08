@@ -3,7 +3,7 @@
  * 只问用得上的（B-09）、摘要写坐山（B-14）、出生地时区换成北京时间（O-04②）。不改规则：判定仍由 server 原样算。
  */
 import { describe, expect, it, beforeEach } from 'vitest';
-import { EVENT_LIST, ruleOf, zhuPlain } from '../src/domain/almanacShared';
+import { EVENT_LIST, NO_SHAN, ruleOf, zhuPlain } from '../src/domain/almanacShared';
 import { plainXz, xzOwners } from '../src/domain/plain';
 import { dayFacts } from '../server/yuxiaji';
 import { xiangzhuOf } from '../server/xiangzhu';
@@ -112,8 +112,9 @@ describe('身份与称呼（B-11、B-19）', () => {
 describe('只问用得上的（B-09）', () => {
   it('要问大门朝向的事＝服务器看房子坐向的事（营造、搬家入宅、安床、安灶）', () => {
     const d = '2027-04-15';
-    for (const { id } of EVENT_LIST) expect([id, needsHouse(id)]).toEqual([id, xiangzhuOf(d, ruleOf(id), dayFacts(d), { shan: '子' }).fushan]);
+    for (const { id } of EVENT_LIST) expect([id, needsHouse(id)]).toEqual([id, !NO_SHAN.has(id) && xiangzhuOf(d, ruleOf(id), dayFacts(d), { shan: '子' }).fushan]);
     expect(needsHouse('banjia') && needsHouse('dongtu') && needsHouse('anchuang') && needsHouse('anzao')).toBe(true);
+    expect(needsHouse('zhuangxiu')).toBe(false); // 1.25.0：室内装修只看日子
     expect(needsHouse('kaoshi') || needsHouse('titou') || needsHouse('manyue') || needsHouse('ruxue')).toBe(false);
   });
 });

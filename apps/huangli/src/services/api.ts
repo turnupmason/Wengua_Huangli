@@ -6,7 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import { coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -185,7 +185,7 @@ async function post<T>(body: object): Promise<T> {
 /** usesShan：这件事看不看房子朝向。 */
 export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
 /** relief：整年降级时，不算那一条能办的日子（只作参考）。 */
-export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[] };
+export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[]; tuiyibu?: AlmanacJudgedData[] };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 // 最近查过的几次选日子结果存在本机，断网时还能看（第四轮 M-06）；不是会员了（403）不给旧的，登出时清掉（forgetMemberAlmanac）
 const EVENT_KEY = 'huangli.event.v1';
