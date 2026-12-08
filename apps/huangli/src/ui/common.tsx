@@ -15,7 +15,7 @@ import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
 import { LEAF_EVENT, OLD_NAME, downWhy, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy, type XzName } from '../domain/hourSay';
-import { ymd } from '../domain/almanacShared';
+import { bjLocal, ymd } from '../domain/almanacShared';
 
 // 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
 let jjMod: typeof import('../domain/jiaojie') | null = null;
@@ -29,7 +29,8 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
     (jjLoad ??= import('../domain/jiaojie').then((m) => void (jjMod = m), () => void (jjLoad = null))).then(() => live && setReady(!!jjMod));
     return () => void (live = false);
   }, [need]);
-  return (date, withQi) => jjMod?.jiaojieOf(date, withQi) ?? '';
+  // 第四轮 O-12：海外另注当地时间
+  return (date, withQi) => bjLocal(jjMod?.jiaojieOf(date, withQi) ?? '', date);
 }
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
@@ -385,6 +386,8 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
           </li>
         ))}
       </ol>
+      {/* 第四轮 O-10：时辰几点是当地钟点 */}
+      <p className="zl-local">几点几分都按办事当地的钟点。</p>
     </>
   );
 }

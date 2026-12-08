@@ -64,12 +64,12 @@ const atText = (iso: string) => {
 function holRegion(): HolidayRegion | '' {
   try {
     const s = JSON.parse(localStorage.getItem('huangli.holiday') || 'null');
-    if (s === '' || s === 'cn' || s === 'hk') return s;
+    if (s === '' || s === 'cn' || s === 'hk' || s === 'tw') return s;
   } catch {
     /* 读不到按地区 */
   }
   const r = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
-  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : '';
+  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : r === 'TW' ? 'tw' : '';
 }
 /** 玉匣记专项：判「忌」时只列不宜的原因，不列名单理由（免得「说不宜」又「在名单里」）。 */
 const yxjLines = (d: Pick<Judged, 'level' | 'reasons' | 'ji'>) => (d.level === '忌' ? d.ji : d.reasons);
@@ -408,7 +408,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
         <input type="time" value={c[`${k}Time`] ?? ''} disabled={!c[`${k}Birth`]} onChange={(e) => set({ [`${k}Time`]: e.target.value || undefined })} />
       </label>
       {/* 出生地（第四轮 O-11）：亡者不填，只给主事人、女主人 */}
-      {k !== 'wang' && <BirthPlace who={k === 'nv' ? '女主人' : '主事人'} date={c[`${k}Birth`]} time={c[`${k}Time`]} tz={c[`${k}Tz`]} onTz={(v) => set({ [`${k}Tz`]: v || undefined })} />}
+      {k !== 'wang' && <BirthPlace who={k === 'nv' ? '女主人' : '主事人'} date={c[`${k}Birth`]} time={c[`${k}Time`]} tz={c[`${k}Tz`]} onTz={(v) => set({ [`${k}Tz`]: v })} />}
     </div>
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
@@ -832,7 +832,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   );
   const shop = [v.addr && `馆址：${v.addr}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　');
   const mid = Number(v.ruleset.split('.')[1] ?? 0);
-  const basis = `依据：${mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? '择日为传统民俗参考。' : v.timeBasis.replace(TIME_BASIS.civilDate, '')}`;
+  const basis = `依据：${mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? '时辰按办事当地的钟点。择日为传统民俗参考。' : v.timeBasis.replace(TIME_BASIS.civilDate, '')}`;
   const day = atText(v.at).split(' ')[0];
   const running = `委托 ${c.id} · 第 ${v.version} 版定稿 · ${day}`;
   // 按日期先后排（同日保持用事次序）
