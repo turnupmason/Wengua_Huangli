@@ -1,10 +1,4 @@
 /* 「典籍」频道。沿用 app.css 的色票（--mo、--ji、--zhu、--jin……）与 pro-card、pro-form。 */
-/* 繁体页用繁体字形的字体（第三轮 K-05：zh-Hant 下仍是 SC 字形） */
-:lang(zh-Hant) .dj-page, .dj-page:lang(zh-Hant) {
-  --hd: 'WenguaSerifHeading', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', serif;
-  --bd: 'WenguaSerif', 'Noto Serif TC', 'Songti TC', serif;
-  --sn: -apple-system, BlinkMacSystemFont, 'PingFang HK', 'PingFang TC', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
-}
 .dj-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 980px; margin: 0 auto; min-width: 0; }
 .dj-tool { grid-template-columns: minmax(0, 1fr); }
 .dj-head h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.06em; }

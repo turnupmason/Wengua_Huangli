@@ -4,8 +4,8 @@
  * 生年按立春分年（《协纪》论相主只论生年）；出生时刻只用来判断立春当天生的人属哪一年，没填按中午算。
  */
 import { useEffect, useState } from 'react';
-import { Solar } from 'lunar-javascript';
 import type { Zhu } from '../domain/almanacShared';
+import { birthGz } from '../domain/pro';
 
 export interface Jia {
   /** 事主生日 YYYY-MM-DD 与时刻 HH:mm（选填）。 */
@@ -28,19 +28,10 @@ export interface Jia {
 }
 
 const KEY = 'huangli.jia.v1';
-const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** 生年干支（按立春分年）。 */
-export function yearGz(birth?: string, time?: string): string | undefined {
-  const m = birth && DAY.exec(birth);
-  if (!m) return undefined;
-  const [h, mi] = (time && /^\d{2}:\d{2}$/.test(time) ? time : '12:00').split(':').map(Number);
-  try {
-    return Solar.fromYmdHms(Number(m[1]), Number(m[2]), Number(m[3]), h, mi, 0).getLunar().getYearInGanZhiByLiChun() as string;
-  } catch {
-    return undefined;
-  }
-}
+// 填了出生时刻按立春交节时刻分年，没填按立春当天（与出日课同一函数）
+export const yearGz = birthGz;
 
 /** 满月日（D-0019 追加确认「满三十天」）：从出生那天算起第 30 天，即生日加 29 天。 */
 export function manyueDay(birth: string): string {

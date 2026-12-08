@@ -59,3 +59,10 @@ describe('我家摘要与必填', () => {
     expect(jiaReady({}, false)).toBe(false);
   });
 });
+
+describe('出生时刻分年（立春当天）', () => {
+  it('2024 立春 16:27 前后出生按时刻分年', () => {
+    expect(yearGz('2024-02-04', '10:00')).toBe('癸卯');
+    expect(yearGz('2024-02-04', '20:00')).toBe('甲辰');
+  });
+});
