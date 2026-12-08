@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
-import { isDayHour, shareText } from '../domain/share';
+import { hoursLine, isDayHour, shareText } from '../domain/share';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
 import { bookVote, dayScope, isInternal, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
@@ -819,6 +819,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
       {ev && data?.hours && (
         <div className="alm-hours">
           <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」挑哪个时辰<small>标「吉」的时辰去办最好，标「凶」的时辰避开；这只帮你挑时辰，不改这一天好不好</small></>} />
+          {/* 分享、出日课推荐时辰排最前的都是这几个（第三轮 C-04：几处各说各的） */}
+          {/^(好时辰|白天没有吉时)/.test(hoursLine(data.hours) ?? '') && <p className="alm-why-note">{hoursLine(data.hours)!.replace(/^好时辰：/, '白天最好的时辰：')}（分享出去写的也是这几个）</p>}
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
