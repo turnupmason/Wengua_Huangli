@@ -16,6 +16,10 @@ describe('解梦', () => {
     expect(all.length).toBeGreaterThan(900);
     expect(all.filter((d) => d.theme).length).toBeGreaterThan(880);
   });
+  it('象征表里没有页码、封底这类整理稿记号', async () => {
+    const all = await dreamIndex(files, {});
+    expect(all.filter((d) => /^[pP]\d|封底|封面/.test(d.name)).map((d) => d.name)).toEqual([]);
+  });
   it('描述里出现的象征都找得到，长名优先', async () => {
     const all = await dreamIndex(files, {});
     const names = matchDream(all, '我梦见一条蛇在水里，后来坐船过河，牙齿掉了').map((d) => d.name);

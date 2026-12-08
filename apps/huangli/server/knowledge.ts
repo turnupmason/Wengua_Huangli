@@ -207,6 +207,8 @@ export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, s
         .replace(/流派对照[：:]/g, '各派说法：'),
       titles,
     ).replace(/[；，]\s*$/, '。');
+    // 整理稿里记页码、封底的行不是梦的象征（AI 用户试用发现「p187」「封底」混进象征表）
+    if (/^[pP]\d|^\d|封底|封面|扉页|版权|目录|书脊|勒口|插页|附录/.test(name)) continue;
     if (!name || !text || seen.has(name)) continue;
     seen.add(name);
     out.push({ name, theme: themeOf.get(name) ?? themeOf.get(m[1].trim()) ?? '', text });

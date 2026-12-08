@@ -301,3 +301,13 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .qm-combos li { padding: 6px 8px; border-radius: 10px; border: 1px solid var(--ji); background: var(--leaf); text-align: center; font: 600 15px var(--sn); color: var(--ji); }
 .qm-zis .qm-yi { font-size: 12px; line-height: 1.5; color: var(--mo-2); }
 .qm-pz .qm-yi { font-size: 13px; color: var(--mo); }
+
+/* 起名：自己挑字的建议 */
+.qm-advice { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; }
+.qm-advice li { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); }
+.qm-advice p { margin: 0; font: 14px/1.7 var(--sn); color: var(--mo-2); }
+.qm-advice p b { color: var(--mo); margin-right: 8px; }
+.qm-advice .qm-sc-g { color: var(--ji); }
+.qm-eg span { display: inline-block; margin: 2px 6px 2px 0; padding: 0 8px; border-radius: 8px; border: 1px solid var(--rule-2); color: var(--mo); }
+.qm-eg span small { margin-left: 2px; color: var(--mo-3, var(--mo-2)); font-size: 11px; }
+.qm-eg span.is-bu { border-color: var(--ji); color: var(--ji); }

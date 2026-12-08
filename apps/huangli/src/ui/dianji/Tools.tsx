@@ -12,7 +12,7 @@ import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type 
 import { bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
 import { SHAN_RING, menXiang } from '../../domain/almanacShared';
 import { useJia } from '../../services/jia';
-import { WX5, baziCount, goodCombos, gradeOf, norm81, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, goodCombos, gradeOf, norm81, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -551,7 +551,7 @@ const GE: { k: 'tian' | 'ren' | 'di' | 'wai' | 'zong'; name: string; say: string
 const isHan = (s: string) => /^[㐀-鿿豈-﫿]+$/u.test(s);
 type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string }
-interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: (Peizi & { mark: string; show: string })[]; que: string[]; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null }
+interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: (Peizi & { mark: string; show: string })[]; pool: PoolZi[]; que: string[]; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null }
 
 /** 八字四柱（没填时刻只排三柱）。 */
 function baziOf(date: string, time: string) {
@@ -604,8 +604,9 @@ function QimingTool() {
       const xe = [...f.xing].map((c) => d.lib.get(c));
       // 姓写的是繁体（如「黃」），配出的名字也用繁体（字库默认繁体字形，笔画也按它算）
       const fanXing = [...f.xing].some((c) => d.lib.isFan(c));
+      const pool = poolOf(d, f.gender, f.xing, pinyin);
       const pz = xe.every(Boolean)
-        ? peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), poolOf(d, f.gender, f.xing, pinyin), f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai).map((p) => ({
+        ? peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), pool, f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai).map((p) => ({
             ...p,
             show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
             mark: (pinyin(f.xing + p.ming, { type: 'array', surname: 'head' }) as string[]).join(' '),
@@ -615,7 +616,7 @@ function QimingTool() {
       setFan({});
       setPage(0);
       setForm(f);
-      setRan({ form: f, py, pz, que, bazi });
+      setRan({ form: f, py, pz, pool, que, bazi });
       requestAnimationFrame(() => resRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })); // 点「测算」后直接看到结果（AI 用户 u1）
     } catch {
       setData('net');
@@ -762,15 +763,41 @@ function QimingTool() {
           ) : (
             <p className="dj-lead">这个姓暂时配不出合适的名字，可以看下面的吉数笔画自己找字。</p>
           )}
-          {combos.length > 0 && (
-            <details className="dj-about">
-              <summary>只看笔画：名字每个字取几画最好</summary>
-              <p>名的每个字取下面的笔画（按繁体数），人格、地格、总格就都是吉数：</p>
-              <ul className="qm-combos">{combos.slice(0, 60).map((c) => <li key={c.join('-')}>{c.join(' ＋ ')}</li>)}</ul>
-              {combos.length > 60 && <p>共 {combos.length} 种，只列前 60 种。</p>}
-            </details>
-          )}
         </section>
+        {combos.length > 0 && (() => {
+          // 自己挑字的建议（创始人 2026-12-07：建议笔画、偏旁、五行，多方考虑）：笔画组合按三才、天格外格排，每组举出可用的字
+          const xs = strokes.slice(0, fu);
+          const eg = (n: number) => ran.pool.filter((p) => p.n === n).sort((a, b) => Number(que.includes(b.wx)) - Number(que.includes(a.wx))).slice(0, 6);
+          const rankC = combos
+            .map((c) => {
+              const w2 = wuge(xs, c)!;
+              // 每个位置都有可选的字的排前，再看三才、天格外格
+              return { c, sc: sancaiOf(w2, data.sancai), k: (c.every((n) => eg(n).length) ? 100 : 0) + (SANCAI_RANK[sancaiOf(w2, data.sancai).grade] ?? 0) * 10 + [w2.tian, w2.wai].filter((n) => gradeOf(n, data.t81) === '吉').length };
+            })
+            .sort((a, b) => b.k - a.k)
+            .slice(0, 6);
+          const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
+          return (
+            <section className="pro-card">
+              <h3>自己挑字的建议<small>笔画、五行、偏旁、读音</small></h3>
+              <p className="dj-lead"><b>一、笔画</b>：名的{rf.len === '1' ? '这个字' : '两个字'}按下面的笔画挑（按繁体、偏旁还原数），人格、地格、总格都是吉数，越靠前三才越好。</p>
+              <ul className="qm-advice">
+                {rankC.map(({ c, sc }) => (
+                  <li key={c.join('-')}>
+                    <p><b>{c.map((n, i) => `${rf.len === '1' ? '' : i === 0 ? '第一字 ' : '第二字 '}${n} 画`).join('，')}</b><span className="qm-sc-g">三才{sc.grade}</span></p>
+                    {c.map((n, i) => {
+                      const zs = eg(n);
+                      return zs.length ? <p key={i} className="qm-eg">{rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字'}可选：{zs.map((z) => <span key={z.z} className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}{z.wx ? <small>{z.wx}</small> : null}</span>)}</p> : null;
+                    })}
+                  </li>
+                ))}
+              </ul>
+              <p className="dj-lead"><b>二、五行与偏旁</b>：{que.length ? `八字缺${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : '填了出生日期，会告诉你八字缺哪种五行、该挑什么偏旁的字。'}书中字五行的分法不一，这里按《易经与起名》，偏旁按《五行起名详解》。</p>
+              <p className="dj-lead"><b>三、读音</b>：名的声调最好和姓不同，三个字不要同一个声调；最后一个字最好响亮（如 ang、ong、an、ing 这类韵），不用第三声；避开和姓声母相同的字。（《起名指南》）</p>
+              <p className="dj-lead"><b>四、字义</b>：挑意思好、好认好写、不生僻的字；男孩女孩用字各有习惯，太硬或太柔的字不要配在一起。</p>
+            </section>
+          );
+        })()}
         <Explain title="这是什么方法" fold>
           <p>五格（天格、人格、地格、外格、总格）和 81 数是近代起名书的通行做法，书中考证源出日本，后来在台湾流行，不是古书里的方法。这里的算法取《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》三本书一致的部分；81 数的吉凶和断语用《五行起名详解》的表，断语是把书中要点改成白话。读音和用字的提醒出自《起名指南》（从语言、规范字角度讲起名）；配名字用的字出自《易经与起名》的六十四卦起名用字和《起名指南》的男女用字，字的五行按《易经与起名》。</p>
           <p>《姓名判断术批判》的作者认为凭笔画判断命运没有根据，名字好不好主要在意思、读音和字形。这里的结果只作参考。</p>
