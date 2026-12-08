@@ -33,6 +33,11 @@ async function selectedState(page) {
     await page.waitForSelector('.leaf-gz');
     assert((await page.textContent('.leaf-week')).includes('农历十月廿八'), `${name}: 今日黄历 2026-12-06 显示农历十月廿八`);
     assert((await page.textContent('.leaf-gz')).includes('甲寅日'), `${name}: 干支 甲寅日`);
+    // 今日页第二批：「最好」只列白天 7–21 点，有「分享这一天」，「为什么」每个时辰一句话
+    await page.waitForSelector('.today-share');
+    const bestRow = await page.$$eval('.zl-sum > div', (ds) => ds.map((d) => d.textContent).find((t) => t.startsWith('最好')) ?? '');
+    assert(!/[子丑寅卯亥]/.test(bestRow.slice(2)), `${name}: 「最好」只列白天时辰 (${bestRow})`);
+    assert((await page.$$('.zl-hours .zl-say')).length === 12, `${name}: 「为什么」12 个时辰各一句`);
     await page.screenshot({ path: `${shots}/${name}-today.png`, fullPage: name === 'desktop' });
     await page.goto(base + '/#/pick?e=banjia&m=2026-12');
     await page.reload();

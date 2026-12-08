@@ -1,8 +1,8 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
-import { plainYxj, plainZonghe } from './plain';
+import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { leafSummary, plainYxj, plainZonghe, yiTop } from './plain';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -29,6 +29,49 @@ export function shareReasons(j: AlmanacJudgedData): string[] {
   // 玉匣记判不宜时不再列它的「名单里」好话，免得「只有玉匣记说不宜」又「在玉匣记名单里」（AI 用户 u4、n1、n5）
   const yxj = (ok ? (j.level === '忌' ? [] : j.reasons) : j.ji.filter((x) => !x.includes('不在《'))).map(plainYxj);
   return [z?.summary, ...(z ? (ok ? z.good : z.bad) : []), ...yxj].filter((x): x is string => !!x);
+}
+
+/**
+ * 今日页「分享这一天」的内容（第二轮试用 n1、n2）：日期、农历、总评一句、宜几项、好时辰两个。只用撕页与时辰盘已有的结论。
+ * 宜项按总评的挑法（常用事在前，丧葬不进，除非只剩丧葬）。
+ */
+export interface TodayShare {
+  date: string;
+  week: string;
+  lunar: string;
+  summary: string;
+  good: boolean;
+  /** 宜的几项（已挑好、去掉丧葬），空则不列。 */
+  yi: string[];
+  more: boolean;
+  hours?: string;
+}
+export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'>, hours?: ZiliaoHour[]): TodayShare {
+  const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
+  const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji);
+  const top = yiTop(leaf.yi);
+  return {
+    date: day,
+    week,
+    lunar: `农历${leaf.lunarLabel} · ${leaf.ganzhi}日`,
+    // 分享里没有「下面」的时辰表
+    summary: s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰'),
+    good: s.good,
+    yi: top.slice(0, 6),
+    more: top.length > 6,
+    hours: hoursLine(hours),
+  };
+}
+export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[]): string {
+  const t = todayShare(leaf, hours);
+  return [
+    `${t.date}（${t.week}） ${t.lunar}`,
+    t.summary,
+    t.yi.length ? `宜：${t.yi.join('、')}${t.more ? '等' : ''}` : '',
+    t.hours ?? '',
+    '（问卦•黄历；传统民俗参考）',
+    BRAND_URL,
+  ].filter(Boolean).join('\n');
 }
 
 export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[] }): string {

@@ -12,7 +12,9 @@ import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
-import { leafSummary, leafTags, plainXz } from '../domain/plain';
+import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
+import { hourSay } from '../domain/hourSay';
+import { ymd } from '../domain/almanacShared';
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
@@ -134,7 +136,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
               {leafTags(f).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>
             {(() => {
-              const s = leafSummary(f.huangHei, (mine ?? f).yi, (mine ?? f).ji);
+              const s = leafSummary(f.huangHei, (mine ?? f).yi, (mine ?? f).ji, date === ymd(new Date()) ? '今天' : '这天');
               return <p className={`leaf-sum ${s.good ? 'is-yi' : 'is-ji'}`}>{s.text}</p>;
             })()}
           </>
@@ -149,13 +151,18 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
       {f ? (
         <>
           <div className="leaf-yiji">
-            <YiJi kind="yi" items={(mine ?? f).yi} none={(mine ?? f).ji.includes('诸事不宜') ? '—' : '诸事平平'} />
+            {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
+            <YiJi kind="yi" items={yiOrder((mine ?? f).yi)} none={(mine ?? f).ji.includes('诸事不宜') ? `${date === ymd(new Date()) ? '今天' : '这天'}不宜办大事` : '诸事平平'} />
             <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
           </div>
           {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!, jia.single)}）</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
+            {f.star && (() => {
+              const st = starPlain(f.star);
+              return <div><dt>九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '和下面的「日家紫白」是两套说法。' : ''}</small></dd></div>;
+            })()}
             {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
             {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
           </dl>
@@ -204,7 +211,10 @@ export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: Re
   );
 }
 
-/** 逐时说明：黄黑道宜忌、算进综合的吉神凶神、单独提示；别家说法收起来。 */
+/**
+ * 逐时说明：每个时辰先一句白话结论（hourSay）；黄黑道、各书宜忌、吉神凶神、别家说法收进「看依据」
+ * （第二轮试用 n1、n2、u4：每个时辰 5–10 行，读到午时就放弃了）。
+ */
 export function HourList({ hours }: { hours: ZiliaoHour[] }) {
   const [jia] = useJia();
   return (
@@ -217,23 +227,26 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
               <b>{h.zhi}时</b>
               <span>{h.range}</span>
               <em className={verdictClass(h.verdict)}>{h.verdict}</em>
-              <span>{h.dao}</span>
             </p>
-            <p className="zl-shuo">{shuo(h)}</p>
-            <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
-            {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
-              <ul className="zl-marks">
-                {h.good.map((x, i) => <li key={i} className="is-ji"><i>吉</i>{mineXz(x, jia.single)}</li>)}
-                {h.bad.map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{mineXz(x, jia.single)}</li>)}
-                {h.notes.map((x, i) => <li key={i} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
-              </ul>
-            )}
-            {more.length > 0 && (
-              <details className="zl-hmore">
-                <summary>点击看其他书的说法（{more.length} 条）</summary>
-                <ul>{more.map((x, i) => <li key={i}>{x}</li>)}</ul>
-              </details>
-            )}
+            <p className="zl-say">{hourSay(h)}</p>
+            <details className="zl-hmore">
+              <summary>看依据</summary>
+              <p className="zl-yi">{h.dao}：{h.yi}</p>
+              <p className="zl-shuo">{shuo(h)}</p>
+              {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
+                <ul className="zl-marks">
+                  {h.good.map((x, i) => <li key={i} className="is-ji"><i>吉</i>{mineXz(x, jia.single)}</li>)}
+                  {h.bad.map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{mineXz(x, jia.single)}</li>)}
+                  {h.notes.map((x, i) => <li key={i} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
+                </ul>
+              )}
+              {more.length > 0 && (
+                <>
+                  <p className="zl-shuo">其他书的说法（只作参考，不算进去）：</p>
+                  <ul className="zl-more">{more.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                </>
+              )}
+            </details>
           </li>
         );
       })}

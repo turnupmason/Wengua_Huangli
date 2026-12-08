@@ -2,7 +2,7 @@
  * 「把这一天告诉家人」的竖版分享图（1080×1440 PNG）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
 import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
-import { BRAND_URL, dateLabel, hoursLine, shareReasons } from './share';
+import { BRAND_URL, dateLabel, hoursLine, shareReasons, todayShare, type TodayShare } from './share';
 
 export interface ShareImageContent {
   date: string;
@@ -96,12 +96,81 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG。 */
 export async function shareDayImage(x: ShareImageContent): Promise<void> {
+  await sharePng((c) => drawShareImage(c, x), `问卦黄历-${x.event}-${x.date}.png`);
+}
+
+// ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
+
+export type TodayImageContent = TodayShare & { url: string };
+export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => ({ ...todayShare(...a), url: BRAND_URL });
+
+/** 今日卡竖图：日期、农历、总评、宜几项、好时辰，底下印品牌网址。版式与「把这一天告诉家人」一致。 */
+export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) {
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#f7f1e3';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = RED;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const text = (s: string, y: number, font: string, color = '#1d1d1b') => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.fillText(s, W / 2, y);
+  };
+  text('问卦•黄历', 160, `600 56px ${SERIF}`, RED);
+  ctx.fillStyle = RED;
+  ctx.fillRect(W / 2 - 60, 196, 120, 3);
+  text(x.date, 340, `700 92px ${SERIF}`);
+  text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, '#444');
+  // 总评（居中，最多三行）、宜、好时辰；整块在日期与页脚之间上下居中，下面不留一大片空（第二轮试用 n4）
+  ctx.font = `600 46px ${SANS}`;
+  const sum = wrap(ctx, x.summary, W - 220, 3);
+  ctx.font = `40px ${SANS}`;
+  const rows = [x.yi.length ? (['宜', `${x.yi.join('、')}${x.more ? '等' : ''}`, '#276a3f'] as const) : null, x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), RED] as const) : null]
+    .filter((r): r is NonNullable<typeof r> => !!r)
+    .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 3) }));
+  const height = sum.length * 66 + 90 + rows.reduce((n, r) => n + r.lines.length * 58 + 30, 0);
+  let y = 520 + Math.max(0, (H - 160 - 520 - height) / 2);
+  for (const r of sum) {
+    text(r, y, `600 46px ${SANS}`, x.good ? '#276a3f' : RED);
+    y += 66;
+  }
+  ctx.fillStyle = '#d9cdb4';
+  ctx.fillRect(110, y - 30, W - 220, 2);
+  y += 60;
+  ctx.textAlign = 'left';
+  for (const r of rows) {
+    ctx.font = `700 44px ${SERIF}`;
+    ctx.fillStyle = r.color;
+    ctx.fillText(r.label, 110, y);
+    ctx.font = `40px ${SANS}`;
+    ctx.fillStyle = '#2b2b28';
+    for (const line of r.lines) {
+      ctx.fillText(line, 220, y);
+      y += 58;
+    }
+    y += 30;
+  }
+  ctx.textAlign = 'center';
+  text('传统择日为民俗文化参考', H - 170, `32px ${SANS}`, '#777');
+  text(x.url, H - 110, `36px ${SANS}`, RED);
+}
+
+export async function shareTodayImage(x: TodayImageContent): Promise<void> {
+  await sharePng((c) => drawTodayImage(c, x), `问卦黄历-${x.date}.png`);
+}
+
+async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<void> {
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
-  drawShareImage(canvas, x);
+  draw(canvas);
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   if (!blob) return;
-  const file = new File([blob], `问卦黄历-${x.event}-${x.date}.png`, { type: 'image/png' });
+  const file = new File([blob], name, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: '问卦•黄历' });

@@ -259,7 +259,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
 
     // ① 协纪（卷七）
     const tianmen = h === dan || h === xi;
-    if (tianmen) good.push('贵人登天门（协纪：选时第一义，凶神都躲开），一天里最好的时辰');
+    // 不写「一天里最好的时辰」：贵登天门又犯五不遇等只算次吉，同页会出现两个「最好」（第二轮试用 n1、u4）
+    if (tianmen) good.push('贵人登天门（协纪：选时第一义，凶神都躲开）');
     if (h === jian) good.push('时建（与日支相同；协纪：建、合则吉）');
     if (h === he) good.push('时合（与日支六合；协纪：建、合则吉）');
     if (h === po) bad.push('时破（与日支相冲；协纪：破、刑、害则凶）');
@@ -457,11 +458,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
       title: '贵人登天门时',
       now: (() => {
         const tm = [dan, xi].filter(Boolean) as string[];
-        if (!tm.length) return '今天贵人不登天门。';
+        if (!tm.length) return '这天贵人不登天门。';
         const best = tm.filter((z) => hours.find((x) => x.zhi === z)?.verdict === '大吉');
         const rest = tm.filter((z) => !best.includes(z));
-        // 贵登天门的时辰若又犯时破、五不遇、冲月建，合看只算次吉，这里不能再说「最好」
-        return [best.length ? `${shiShort(best)}，一天里最好的时辰` : '', rest.length ? `${shiShort(rest)}贵人虽登天门，但又犯别的忌，只算次吉` : ''].filter(Boolean).join('；') + '。';
+        // 贵登天门的时辰若又犯时破、五不遇、冲月建，合看只算次吉，这里不能再说「最好」；结论与时辰表一致
+        return [best.length ? `${shiShort(best)}贵人登天门，算大吉` : '', rest.length ? `${shiShort(rest)}贵人虽登天门，但又犯别的忌，只算次吉` : ''].filter(Boolean).join('；') + '。';
       })(),
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
@@ -473,7 +474,12 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
     {
       id: 'wubuyu',
       title: '五不遇时',
-      now: `避开${shiShort([...wubuyuXj])}。`,
+      // 五不遇的时辰若又是贵登天门，合看算次吉，不再一句「避开」了事（第二轮试用 u4、u3：表上「也可以」、这里「避开」）
+      now: (() => {
+        const soft = [...wubuyuXj].filter((z) => !['凶', '大凶'].includes(hours.find((x) => x.zhi === z)!.verdict));
+        const hard = [...wubuyuXj].filter((z) => !soft.includes(z));
+        return [hard.length ? `避开${shiShort(hard)}` : '', ...soft.map((z) => `${z}时虽犯五不遇，但另有吉神，合看算${hours.find((x) => x.zhi === z)!.verdict}`)].filter(Boolean).join('；') + '。';
+      })(),
       rows: [
         ['协纪（时干克日干，取此说）', list(wubuyuXj) + '时'],
         ['另一说（时支克日支，协纪不取）', list(wubuyuZhi) + '时'],

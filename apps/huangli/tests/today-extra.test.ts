@@ -45,7 +45,9 @@ describe('1 年家、月家紫白', () => {
   it('立春换年：2027-02-03 仍是丙午一白，2027-02-04 丁未九紫、寅月五黄', () => {
     expect(row('2027-02-03', 'zibai', '年家')).toContain('一白');
     expect(row('2027-02-04', 'zibai', '年家')).toBe('九紫入中（下元丁未年）：右弼星，属火，与三白同为吉星；主喜庆发福');
-    expect(sec('2026-12-06', 'zibai').now).toBe('年一白（吉）、月八白（吉）、日一白（吉）。');
+    // 第一层一句白话，星名在「看依据」（第二轮试用 F）
+    expect(sec('2026-12-06', 'zibai').now).toBe('这一年、这个月、这天轮到吉星。');
+    expect(sec('2026-12-07', 'zibai').now).toBe('这一年、这天轮到吉星，这个月轮到凶星；修房、动方位时多留意。');
     expect(row('2027-02-04', 'zibai', '月家')).toContain('五黄入中（寅月）：廉贞星');
   });
 });
@@ -130,7 +132,17 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
     expect(row(d, 'tianmen', '按推法')).toBe('阳贵：卯时　阴贵：酉时');
     expect(sec(d, 'tianmen').now).toMatch(/卯|酉/);
     // 贵登天门的时辰又犯五不遇（2026-12-07 乙日巳时），不再说「最好」，与时辰盘次吉一致
-    expect(sec('2026-12-07', 'tianmen').now).toBe('丑时，一天里最好的时辰；巳时贵人虽登天门，但又犯别的忌，只算次吉。');
+    expect(sec('2026-12-07', 'tianmen').now).toBe('丑时贵人登天门，算大吉；巳时贵人虽登天门，但又犯别的忌，只算次吉。');
+    // 五不遇的巳时同是贵登天门（次吉）：不再一句「避开巳时」与表上「也可以」打架（第二轮试用 u4、u3）
+    expect(sec('2026-12-07', 'wubuyu').now).toBe('巳时虽犯五不遇，但另有吉神，合看算次吉。');
+    // 说「避开」的五不遇时辰，时辰盘上一定是凶或大凶
+    for (let i = 0; i < 60; i++) {
+      const d = addDays('2026-12-06', i);
+      const avoid = /^避开(\S+?)时/.exec(sec(d, 'wubuyu').now)?.[1].split('、') ?? [];
+      for (const z of avoid) expect(['凶', '大凶']).toContain(todayZiliao(d).hours.find((h) => h.zhi === z)!.verdict);
+    }
+    // 任何一个时辰，「逐时」里不再写「一天里最好的时辰」
+    for (let i = 0; i < 60; i++) for (const h of todayZiliao(addDays('2026-12-06', i)).hours) expect(h.good.join()).not.toContain('一天里最好');
     expect(sec('2026-12-06', 'tianmen').note ?? '').not.toMatch(/存疑|p\d/);
     expect(row('2026-12-06', 'tianmen', '协纪表')).toBe('白天：午　夜里：子');
   });
@@ -171,7 +183,8 @@ describe('5–9', () => {
     expect(row('2026-12-06', 'yunqi', '司天')).toBe('少阴君火（热）');
     expect(sec('2026-12-06', 'yunqi').note).toContain('古籍养生记载，不作医疗建议');
     // 2026-12-06 在小雪之后：终之气，客气阳明燥金、主气太阳寒水
-    expect(sec('2026-12-06', 'yunqi').now).toBe('寒气偏盛（水运太过）；上半年少阴君火（热），下半年阳明燥金（燥）。');
+    expect(sec('2026-12-06', 'yunqi').now).toBe('这一年寒气偏重；上半年偏热，下半年偏燥。');
+    expect(sec('2026-12-06', 'yunqi').now).not.toMatch(/流衍|君火|燥金|太过/);
     expect(row('2026-12-06', 'yunqi', '终之气（小雪到大寒）←现在')).toContain('客气阳明燥金（燥），主气太阳寒水（寒）');
     // 大寒后、立春前已入下一运气年（注家通说）
     expect(sec('2027-01-25', 'yunqi').title).toBe('五运六气（丁未年）');
@@ -181,12 +194,13 @@ describe('5–9', () => {
     expect(sec('2026-12-06', 'suiming').now).toBe('「丙午」年，古称「柔兆敦牂」。');
     expect(sec('2027-06-01', 'suiming').now).toBe('「丁未」年，古称「强圉协洽」。');
   });
-  it('8 喜神、财神、贵神：甲日喜神东北寅时，董公财神东南，协纪阳贵未、曹说相反', () => {
+  it('8 喜神、财神、贵神：甲日喜神东北寅时，财神只给通行历书一个（董公东南列作另一说），协纪阳贵未、曹说相反', () => {
     expect(row('2026-12-06', 'fangwei', '喜神')).toContain('东北（艮方），最好用寅时');
-    expect(row('2026-12-06', 'fangwei', '财神·董公')).toBe('东南');
+    expect(row('2026-12-06', 'fangwei', '财神')).toMatch(/^东北（今通行历书/);
+    expect(row('2026-12-06', 'fangwei', '财神·另一说')).toBe('东南（《董公选择日要览》）');
     expect(row('2026-12-06', 'fangwei', '贵神·协纪')).toBe('白天（阳贵）在未，西南；夜里（阴贵）在丑，东北');
     expect(row('2026-12-06', 'fangwei', '贵神·曹震圭说')).toContain('白天在丑');
-    expect(sec('2026-12-06', 'fangwei').now).toBe('喜神东北，财神东南，贵神白天西南、夜里东北。');
+    expect(sec('2026-12-06', 'fangwei').now).toBe('喜神东北，财神东北，贵神白天西南、夜里东北。');
   });
   it('9 臞仙逐月吉凶日：十月甲寅河魁；不显示存疑说明', () => {
     expect(row('2026-12-06', 'zhuyue', '十月甲寅日')).toBe('河魁（凶）');

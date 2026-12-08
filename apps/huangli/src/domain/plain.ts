@@ -2,37 +2,58 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import type { AlmanacZonghe } from './almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, type AlmanacZonghe, type EventId } from './almanacShared';
 
 const BOOK: Record<string, string> = { 玉匣记: '《玉匣记》', 协纪辨方书: '《协纪辨方书》', 诹吉便览: '《诹吉便览》', 鳌头通书: '《鳌头通书》' };
 // 没在表里的书名也加书名号（AI 用户 u1、u3、u5：「董公选择日要览说不宜」）
 const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢》${s.slice(2)}` : BOOK[s] ?? (s.startsWith('《') ? s : `《${s}》`));
 
-/** 撕页日期下的四个标签，各配一句白话（创始人 2026-12-07「日子下面的这些东西都啥意思没人看的懂」）。 */
+/**
+ * 撕页日期下的标签，各配一句白话（创始人 2026-12-07「日子下面的这些东西都啥意思没人看的懂」）。
+ * 第二轮试用（n1 n2 n5 u3）：黄黑道、建除、星宿、九星四个标签常一吉一凶并排，读者不知信哪个；
+ * 只留黄黑道与建除（总评也是按这两样和宜忌说的），星宿收进今日页「其他老说法」，九星挪到撕页下方单列一行（starPlain）。
+ */
 const JIANCHU_PLAIN: Record<string, string> = { 建: '宜开始新事', 除: '宜除旧、打扫、治病', 满: '圆满丰收', 平: '平平常常', 定: '宜定下大事', 执: '宜守成、收账', 破: '大事不宜', 危: '凡事小心', 成: '容易办成', 收: '宜收获、收账', 开: '宜开张、开始', 闭: '宜收藏，不宜开张' };
-const XIU_LUCK = '角吉亢凶氐凶房吉心凶尾吉箕吉斗吉牛凶女凶虚凶危凶室吉壁吉奎凶娄吉胃吉昴凶毕吉觜凶参吉井吉鬼凶柳凶星凶张吉翼凶轸吉';
-export function leafTags(f: { huangHei: string; jianchu: string; xiu?: string; star: string }): { text: string; good: boolean | null }[] {
+export function leafTags(f: { huangHei: string; jianchu: string }): { text: string; good: boolean | null }[] {
   const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日 · 吉利', true], 黑道: ['黑道日 · 不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
-  const out: { text: string; good: boolean | null }[] = [];
   const hh = HH[f.huangHei];
-  out.push(hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null });
-  out.push({ text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null });
-  if (f.xiu) {
-    const i = XIU_LUCK.indexOf(f.xiu[0]);
-    const luck = i >= 0 && i % 2 === 0 ? XIU_LUCK[i + 1] : '';
-    out.push({ text: `${f.xiu[0]}宿值日${luck ? ` · ${luck === '吉' ? '吉' : '不吉'}` : ''}`, good: luck ? luck === '吉' : null });
-  }
-  const st = STAR[f.star];
-  out.push({ text: `九星${f.star}${st ? ` · ${st.startsWith('吉') ? '吉星' : '凶星'}` : ''}`, good: st ? st.startsWith('吉') : null });
-  return out;
+  return [
+    hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
+    { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
+  ];
+}
+
+/** 九星值日一行：「立早（凶星）」加一句白话。 */
+export function starPlain(star: string): { name: string; text: string; good: boolean | null } {
+  const st = STAR[star];
+  if (!st) return { name: star, text: '', good: null };
+  const good = st.startsWith('吉');
+  return { name: `${star}（${good ? '吉星' : '凶星'}）`, text: st.replace(/^[吉凶]星[，。]?/, '').replace(/^（(.*?)）/, '$1'), good };
+}
+
+// 宜栏与总评的先后（第二轮试用 n2、n5）：填了「我家」后宜的项数变多、丧葬排到前头。判定不改，只改挑哪几项说、怎么排。
+const LABEL_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
+const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.includes(LABEL_ID.get(label)!))?.label;
+/** 总评优先挑的常用事（按这个次序）。 */
+const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'caiyi', 'qiuyi'];
+const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
+const isSang = (label: string) => groupOf(label) === '丧葬';
+/** 宜栏长列表：农事、畜牧这类城里少用的排到最后，其余照原来的好坏次序。 */
+export const yiOrder = (yi: string[]) => [...yi.filter((x) => !isFarm(x)), ...yi.filter(isFarm)];
+/** 总评挑的几项：常用事在前，其次别的，再次农牧；丧葬类不进总评，除非只剩丧葬类。 */
+export function yiTop(yi: string[]): string[] {
+  const rank = (x: string) => { const i = COMMON.indexOf(LABEL_ID.get(x)!); return i >= 0 ? i : isFarm(x) ? 200 : 100; };
+  const rest = yi.filter((x) => !isSang(x)).sort((a, b) => rank(a) - rank(b));
+  return rest.length ? rest : yi;
 }
 
 /**
  * 撕页一句总评（创始人 2026-12-07「加一句总评」）：只用撕页已有的百事忌、黄黑道与当天宜忌，不另立规则。
+ * 诸事不宜时讲清它和时辰的关系（第二轮试用 n1、u1：「诸事不宜」与时辰表上的大吉看着矛盾）。
  */
-export function leafSummary(huangHei: string, yi: string[], ji: string[]): { text: string; good: boolean } {
-  const top = (xs: string[]) => `${xs.slice(0, 3).join('、')}${xs.length > 3 ? '等' : ''}`;
-  if (ji.includes('诸事不宜')) return { text: '总的来说：这天诸事不宜，大事别办。', good: false };
+export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '今天' | '这天' = '这天'): { text: string; good: boolean } {
+  const top = (xs0: string[]) => { const xs = yiTop(xs0); return `${xs.slice(0, 3).join('、')}${xs.length > 3 ? '等' : ''}`; };
+  if (ji.includes('诸事不宜')) return { text: `总的来说：${day}诸事不宜，指大事别办；小事、日常出门可以挑下面的好时辰。`, good: false };
   const huang = huangHei === '黄道' || huangHei === '可用';
   if (huang && yi.length) return { text: `总的来说：吉利的一天，宜${top(yi)}。`, good: true };
   if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
@@ -47,7 +68,7 @@ const STAR: Record<string, string> = {
   卜木: '凶星。古书说修造、嫁娶、搬家、开店、安葬碰上它，三年内有惊吓、口舌是非、破财，诸事衰败',
   角己: '凶星。古书说修造、嫁娶、搬家、开店、安葬、上任碰上它，两年内有失盗、家业败退',
   立早: '凶星。古书说修造、嫁娶、开店、上任碰上它，一年内家人离散、做事不顺',
-  煞贡: '吉星，能化解不吉。古书说做大事碰上它，三年内升官或添田宅',
+  煞贡: '吉星（名字里有「煞」字，其实是吉星），能化解不吉。古书说做大事碰上它，三年内升官或添田宅',
   直星: '吉星，能化解不吉。古书说三年内有喜事、生财',
   人专: '吉星，能化解不吉。古书说三年内升官、发财',
 };

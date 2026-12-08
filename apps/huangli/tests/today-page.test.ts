@@ -1,0 +1,86 @@
+/**
+ * 今日页第二批（第二轮试用 F）：总评、宜栏次序、撕页标签、时辰一句结论、今日分享。只测文字与挑选，不碰判定。
+ */
+import { todayZiliao } from '../server/today-extra';
+import { leafOf } from '../server/almanac';
+import { leafSummary, leafTags, starPlain, yiOrder, yiTop } from '../src/domain/plain';
+import { hourSay, isDayHour } from '../src/domain/hourSay';
+import { todayShare, todayShareText } from '../src/domain/share';
+
+const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
+const hour = (d: string, zhi: string) => todayZiliao(d).hours.find((h) => h.zhi === zhi)!;
+
+describe('撕页总评 leafSummary', () => {
+  it('诸事不宜：讲清只指大事，小事挑好时辰；今天、这天分开说', () => {
+    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天诸事不宜，指大事别办；小事、日常出门可以挑下面的好时辰。');
+    expect(leafSummary('黑道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天诸事不宜/);
+  });
+  it('丧葬不进总评，常用事在前（n2：填「我家」后总评成了「宜安床、安葬、合寿木开生坟」）', () => {
+    const s = leafSummary('黄道', ['安床', '安葬', '合寿木开生坟', '裁衣做衣', '宴客开席', '买猪'], []).text;
+    expect(s).toBe('总的来说：吉利的一天，宜宴客开席、安床、裁衣做衣等。');
+    expect(s).not.toMatch(/安葬|寿木/);
+    // 只剩丧葬类时照说
+    expect(leafSummary('黄道', ['安葬', '修坟改葬'], []).text).toBe('总的来说：吉利的一天，宜安葬、修坟改葬。');
+  });
+  it('宜栏长列表：农事、畜牧排最后，其余次序不变', () => {
+    expect(yiOrder(['买猪', '安床', '教马驹', '安葬', '栽种', '裁衣做衣'])).toEqual(['安床', '安葬', '裁衣做衣', '买猪', '教马驹', '栽种']);
+    expect(yiTop(['作羊栈', '修路建桥', '婚嫁'])).toEqual(['婚嫁', '修路建桥', '作羊栈']);
+  });
+});
+
+describe('撕页标签与九星', () => {
+  it('只留黄黑道与建除两个标签', () => {
+    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日 · 不太吉利', '平日 · 平平常常']);
+  });
+  it('九星写成「立早（凶星）」配白话；煞贡说清是吉星', () => {
+    expect(starPlain('立早')).toEqual({ name: '立早（凶星）', text: '古书说修造、嫁娶、开店、上任碰上它，一年内家人离散、做事不顺', good: false });
+    expect(starPlain('煞贡').name).toBe('煞贡（吉星）');
+    expect(starPlain('煞贡').text).toMatch(/^名字里有「煞」字，其实是吉星，能化解不吉/);
+  });
+});
+
+describe('时辰一句结论 hourSay', () => {
+  it('2026-12-07：黄道判凶、黑道判大吉都点明原因', () => {
+    expect(hourSay(hour('2026-12-07', '午'))).toBe('虽是黄道，但和这个月相冲、碰上凶神河魁，所以避开。');
+    expect(hourSay(hour('2026-12-07', '酉'))).toBe('虽是黄道，但和这天相冲，所以避开。');
+    expect(hourSay(hour('2026-12-07', '丑'))).toBe('虽是黑道，但贵人登天门，凶神都躲开，所以大吉；嫁娶、上任、修造的避开。');
+    expect(hourSay(hour('2026-12-07', '巳'))).toBe('贵人登天门本是好时辰，但碰上五不遇，所以只算次吉。');
+  });
+  it('六十日逐时：一句话、不出书名和术语，且与等级同向', () => {
+    for (let i = 0; i < 60; i++) {
+      for (const h of todayZiliao(addDays('2026-12-01', i)).hours) {
+        const s = hourSay(h);
+        expect(s).not.toMatch(/《|协纪|月将|阳贵|阴贵|旬中空亡|一天里最好/);
+        expect(s.match(/。/g)).toHaveLength(1);
+        if (['凶', '大凶'].includes(h.verdict)) expect(s).toMatch(/避开。$/);
+        else expect(s).not.toMatch(/所以避开|，避开/);
+      }
+    }
+  });
+  it('白天时辰是 7–21 点', () => {
+    expect([...'子丑寅卯辰巳午未申酉戌亥'].filter(isDayHour).join('')).toBe('辰巳午未申酉戌');
+  });
+});
+
+describe('今日分享', () => {
+  it('内容：日期、农历、总评一句、宜几项（不含丧葬）、好时辰；不出内部用语', () => {
+    const d = '2026-12-08';
+    const leaf = leafOf(d);
+    const t = todayShare(leaf, todayZiliao(d).hours);
+    expect(t.date).toBe('2026年12月8日');
+    expect(t.lunar).toBe(`农历${leaf.lunarLabel} · ${leaf.ganzhi}日`);
+    expect(t.summary).toMatch(/^吉利的一天，宜/);
+    expect(t.yi.length).toBeLessThanOrEqual(6);
+    expect(t.yi.join()).not.toMatch(/安葬|寿木/);
+    expect(t.hours).toMatch(/^好时辰：/);
+    const text = todayShareText(leaf, todayZiliao(d).hours);
+    expect(text.split('\n').at(-1)).toBe('wengualabs.com/huangli');
+    expect(text).not.toMatch(/玉匣记|规则集|版本|底本|yuxiaji|localhost/);
+  });
+  it('诸事不宜的日子：不列宜，总评不说「下面」', () => {
+    const d = '2026-12-07';
+    const t = todayShare(leafOf(d), todayZiliao(d).hours);
+    expect(t.yi).toEqual([]);
+    expect(t.summary).toBe('这天诸事不宜，指大事别办；小事、日常出门可以挑好时辰。');
+  });
+});

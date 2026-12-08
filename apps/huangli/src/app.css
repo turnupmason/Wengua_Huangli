@@ -335,3 +335,25 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background:
 .pro-later { min-height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
 /* 放大字号时月历头可以折行，「今天」不出屏（AI 用户 u1、u3） */
 html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
+
+/* 今日页第二批（第二轮试用 F）：桌面两栏、时辰一句话、看依据、分享 */
+.today-main, .today-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (min-width: 1000px) {
+  .today-page { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .today-hero { grid-column: 1 / -1; }
+  .today-ziliao, .today-ask p, .today-basis { font-size: 15px; line-height: 1.7; }
+  .zl-explain, .zl-say, .zl-body dd { font-size: 15px; line-height: 1.7; }
+}
+.zl-sum .is-night dt, .zl-sum .is-night dd { font-weight: 400; }
+.zl-say { margin-top: 4px !important; font-size: 15px; line-height: 1.7; color: var(--mo); }
+.zl-hmore > summary { color: var(--jin); font-weight: 600; min-height: 44px; }
+.zl-hmore .zl-marks { padding-left: 0; margin: 4px 0 6px; }
+.zl-hmore .zl-yi, .zl-hmore .zl-shuo { margin: 2px 0 0; }
+.zl-hmore .zl-more { margin: 2px 0 0; padding-left: 18px; line-height: 1.6; }
+.zl-why-basis { margin-top: 12px; }
+.leaf-foot dd.is-yi { color: var(--ji); }
+.leaf-foot dd.is-ji { color: var(--xiong); }
+.today-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.today-share button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 15px var(--sn); cursor: pointer; }
+.today-share button.is-plain { background: transparent; color: var(--zhu); }
+.today-share p { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--mo-2); }

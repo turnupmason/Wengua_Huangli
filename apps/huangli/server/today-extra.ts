@@ -85,11 +85,17 @@ export function todayZiliao(date: string): AlmanacZiliao {
   const nb = nianZibai(liChunYear(date, f.yearGanzhi));
   const yb = yueZibai(f.yearZhi, f.monthNo);
   const rb = riZibai(date);
-  const star = (s: string) => `${s}（${ZIBAI_MEANING[s].ji}）`;
+  // 第一层只说一句白话（第二轮试用 n1、u1：星名、术语看不懂），星名与含义在「看依据」里
+  const zbNow = (() => {
+    const by: Record<string, string[]> = { 吉: [], 平: [], 凶: [] };
+    for (const [who, s] of [['这一年', nb.star], ['这个月', yb], ['这天', rb.slice(0, 2)]]) by[ZIBAI_MEANING[s].ji].push(who);
+    const say: Record<string, string> = { 吉: '轮到吉星', 平: '轮到平常的星', 凶: '轮到凶星' };
+    return ['吉', '平', '凶'].filter((k) => by[k].length).map((k) => `${by[k].join('、')}${say[k]}`).join('，') + (by.凶.length ? '；修房、动方位时多留意。' : '。');
+  })();
   sections.push({
     id: 'zibai',
     title: '年家、月家、日家紫白',
-    now: `年${star(nb.star)}、月${star(yb)}、日${star(rb.slice(0, 2))}。`,
+    now: zbNow,
     rows: [
       ['年家', `${nb.star}入中（${nb.yuan}${f.yearGanzhi}年）：${ZIBAI_MEANING[nb.star].text}`],
       ['月家', `${yb}入中（${f.monthZhi}月）：${ZIBAI_MEANING[yb].text}`],
@@ -131,16 +137,17 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'fangwei',
     title: '喜神、财神、贵神方位',
-    now: `喜神${GUA_FANG[xi[0]]}，财神${DONG_CAI[g]}，贵神白天${FANG[yang]}、夜里${FANG[yin]}。`,
+    // 财神只给一个方位（第二轮试用 u1、n5）：以今通行历书为主，和市面黄历一致；董公之说列作另一说
+    now: `喜神${GUA_FANG[xi[0]]}，财神${caiNow}，贵神白天${FANG[yang]}、夜里${FANG[yin]}。`,
     rows: [
       ['喜神', `${GUA_FANG[xi[0]]}（${xi[0]}方），最好用${xi[1]}时；协纪、董公两书相同`],
-      ['财神·董公', DONG_CAI[g]],
-      ['财神·今通行历书', `${caiNow}（不是古籍，是今日万年历常用说法）`],
+      ['财神', `${caiNow}（今通行历书的说法，市面黄历多用这个）`],
+      ['财神·另一说', `${DONG_CAI[g]}（《董公选择日要览》）`],
       ['贵神·协纪', `白天（阳贵）在${yang}，${FANG[yang]}；夜里（阴贵）在${yin}，${FANG[yin]}`],
       ['贵神·曹震圭说', `白天在${yin}，${FANG[yin]}；夜里在${yang}，${FANG[yang]}（与协纪相反，协纪认为不对）`],
     ],
     src: '《协纪辨方书》卷七「喜神」（p280）、「天乙贵人」（p275）；《董公选择日要览》喜神、财神（段 181–183）',
-    note: '财神方各书出入较大，并列备查。',
+    note: '财神方各书出入较大，这里以今通行历书为准，董公之说列作另一说。',
   });
 
   // 9 臞仙逐月吉凶日
@@ -192,7 +199,8 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'yunqi',
     title: `五运六气（${yqGz}年）`,
-    now: `${WUYUN[j(dy.wuxing)]}气${tai === '太过' ? '偏盛' : '偏弱'}（${j(dy.wuxing)}运${tai}）；上半年${qiOf(j(yq.sitian))}，下半年${qiOf(j(yq.zaiquan))}。`,
+    // 第一层只说一句白话（第二轮试用 n1、u1：「太羽流衍之纪」「君位臣」看不懂），术语表在「看依据」里
+    now: `这一年${WUYUN[j(dy.wuxing)]}气${tai === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[j(yq.sitian)]}，下半年偏${LIUQI[j(yq.zaiquan)]}。`,
     rows: [
       ['大运', `${j(dy.wuxing)}运${tai}（${j(dy.yin)}，${j(dy.ji)}）`],
       ['司天（管上半年）', qiOf(j(yq.sitian))],
