@@ -25,6 +25,8 @@ async function selectedState(page) {
   for (const [name, ctxOpts] of [['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }]]) {
     const ctx = await browser.newContext(ctxOpts);
     const page = await ctx.newPage();
+    // 断言写死 2026-12 的候选：把「今天」定在 2026-11-30，已过去的日子不当候选（第二轮试用）不影响这些断言
+    await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(base + '/#/today?d=2026-12-06');
@@ -45,13 +47,16 @@ async function selectedState(page) {
     assert((await page.textContent('.alm-toast')).includes('已按你家重新算好'), `${name}: 保存后浮出「已算好」提示`);
     await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
     await page.waitForSelector('.alm-list li');
+    // 底部条只在日历和候选列表都滚出屏幕时出现（第二轮试用：别压住日历）
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForSelector('.alm-bar');
     const bar = await page.textContent('.alm-bar');
     const bm = /宜搬家入宅：(\d+)\s*天(?:（另 (\d+) 天可考虑）)?/.exec(bar);
     assert(bm && Number(bm[1]) + Number(bm[2] ?? 0) === 5, `${name}: 底部候选条：好日子加可考虑共 5 天 (${bar.trim()})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
     assert(days.join(',') === '24,12,1,17,8', `${name}: 按你家排好坏 24、12、1、17、8 日 (${days.join(',')})`);
     let s = await selectedState(page);
-    assert(s.leafDay === '24' && s.list === '24' && s.hash.includes('d=2026-12-24'), `${name}: 填好「我家」后自动选中第一个候选 24 日（月历、列表、详情、地址一致）`);
+    assert(s.leafDay === "24" && s.list === "24" && s.hash.includes("d=2026-12-24"), `${name}: 填好「我家」后自动选中第一个候选 24 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
     await page.click('.alm-bar button');
     await page.click('.alm-list li:nth-child(3) button');
@@ -87,12 +92,12 @@ async function selectedState(page) {
     await page.waitForSelector('select[aria-label="女方生肖"]');
     await page.selectOption('select[aria-label="女方生肖"]', '子');
     await page.selectOption('select[aria-label="男方生肖"]', '寅');
-    await page.waitForSelector('.alm-bar button');
-    const a = await page.textContent('.alm-bar');
+    await page.waitForFunction(() => /本月/.test(document.querySelector('.alm-calnote')?.textContent ?? ''));
+    const a = await page.textContent('.alm-calnote');
     await page.selectOption('select[aria-label="女方生肖"]', '卯');
-    await page.waitForFunction((prev) => document.querySelector('.alm-bar')?.textContent !== prev || location.hash.includes('b=%E5%8D%AF'), a);
+    await page.waitForFunction((prev) => document.querySelector('.alm-calnote')?.textContent !== prev || location.hash.includes('b=%E5%8D%AF'), a);
     await page.waitForTimeout(500);
-    const b = await page.textContent('.alm-bar');
+    const b = await page.textContent('.alm-calnote');
     console.log('ok -', name, ': 婚嫁 2027-03 子/寅:', a.trim(), ' → 卯/寅:', b.trim());
     assert(errors.length === 0, `${name}: 页面无脚本错误 ${errors.join(' | ')}`);
     await ctx.close();

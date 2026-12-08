@@ -130,7 +130,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 刚填好「我家」：候选到了以后照常自动选最好的一天（不停在填之前的那天）。
   const wasNeedJia = useRef(needJia);
   useEffect(() => {
-    if (wasNeedJia.current && !needJia && event !== 'all') setAutoPick((a) => a ?? 'event');
+    if (wasNeedJia.current && !needJia && event !== 'all') setAutoPick('month'); // 'month'：直接选最好的一天，不保留填之前停着的那天
     wasNeedJia.current = needJia;
   }, [needJia]); // eslint-disable-line react-hooks/exhaustive-deps
 

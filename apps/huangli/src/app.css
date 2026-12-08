@@ -333,3 +333,5 @@ html[data-fs='2'] .app-main :is(.alm-bar, .alm-toast) { zoom: 0.8; font-size: 18
 /* 出日课：先后次序提醒、往后看三个月 */
 p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--rule); color: var(--xiong); font: 14px/1.6 var(--sn); }
 .pro-later { min-height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
+/* 放大字号时月历头可以折行，「今天」不出屏（AI 用户 u1、u3） */
+html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
