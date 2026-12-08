@@ -28,7 +28,7 @@
    - 必须用 `npm run build:site`，不能用 `npm run build`：后者接口打到 `/api/almanac`，在 wengualabs.com 上会打到原问卦的旧接口。
    - 在 Windows 的 Git Bash 里不要写 `VITE_API_BASE=/huangli npm run build`：MSYS 会把 `/huangli` 改写成 `C:/Program Files/Git/huangli`。`build:site` 走 Vite 的 `--mode site` 读 `.env.site`，没有这个问题。
 2. **「典籍」与「推算」在 Worker 上**（2026-12-07 已做）：`npm run build:site` 最后跑 `scripts/build-kb.ts`，把书目（built.json）、每本书清理后的讲解稿（book/Bxxx.json）、解梦表（dream.json）与机读数据放进 `dist/kb/`；`worker/index.ts` 的 `/api/knowledge/*` 经 ASSETS 绑定读现成结果（每个接口 1 次读取，检索 46 次），会员把关与开发服务器相同；`/kb/*` 先进 Worker 回 404，不能绕过会员直接下载。最初让 Worker 冷启动自己读原稿建书目，线上超出内存／CPU 回 1101，故改为构建时算好。
-3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「免费试 3 天」按钮链到网页版 `#/pick`，在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个「免费试 3 天」按钮改成「即将开放」并加 `aria-disabled="true"`，FAQ「怎么取消订阅」先删去。
+3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「打开网页版」按钮链到网页版首页 `/huangli/app/`（网页版没有直接打开开通页的地址），在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个按钮改成「即将开放」并加 `aria-disabled="true"`。
 4. Supabase 回跳地址（R4）：原仓库 `site/README.md` 记 Redirect URLs 已有 `https://wengualabs.com/**`，已覆盖 `/huangli/app/`，不用再加；接入后登录时核对一次。
 5. **官网改动已做好**：原仓库分支 **`site/wengualabs-home`**（见第 3 节）。顺序：先完成上面第 1 步，再把这个分支合并进原仓库 main。
 
@@ -126,10 +126,10 @@
 | 文案 | 依据 |
 |---|---|
 | 主标题「按要办的事挑日子，每一天都说清为什么」（AI 用户 u3：主标题要讲用户得到什么）；「五十一部典籍（其中古籍 41 部、当代著作 10 部）」（创始人 2026-12-07 定，不再统称古籍；当代 10 部：起名五本、《八字合婚》《解梦大全》《中华择吉》《择吉术》《择吉通书》） | 典籍频道书目（`apps/huangli/src/domain/dianjiBooks.ts`；2026-12-07 第八批起 51 部，含五部当代起名书，书架「起名」一栏）；「244 篇」＝ `npm run build:site` 输出的 kb 篇数 |
-| 五部通书逐日合看、五个等级 | D-0008，`server/zonghe.ts` |
-| 102 件事、12 类 | 规则集共 106 个入口，选日子不显示「牛马羊」四项（创始人 2026-12-07；`HIDDEN_EVENTS`），分组见 `EVENT_GROUPS` |
-| 200 年、73,049 天与香港天文台逐日比对 | `tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
-| 价格、3 天免费、免费与会员的分界 | D-0007、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS` |
+| 七部古书逐日合看（《协纪》《诹吉》合一票，共六票）、五个等级；「古书论日」另列五部原话、不评等级 | D-0008、D-0010，`server/zonghe.ts`；`src/domain/bookDay.ts` |
+| 102 件事、11 类 | 规则集共 106 个入口，选日子不显示「牛马羊」四项（创始人 2026-12-07；`HIDDEN_EVENTS`）；`EVENT_GROUPS` 共 12 组，去掉「常用」（快捷组，与其他组重复）为 11 类 |
+| 可查 1901-02-19 至 2099-12-31，共 72,635 天，都与香港天文台逐日比对过（比对本身覆盖 1901–2100 共 73,049 天）；对照表「近 200 年」 | `src/domain/almanacShared.ts` `MIN_DAY`／`MAX_DAY`；`tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
+| 价格、3 天免费、免费与会员的分界；「新账号自带 3 天会员，不用绑卡，到期自动结束」＋「订阅前 3 天免费，期间取消不扣款，之后自动续费」 | D-0017、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS`；新账号 3 天见 `server/almanac.ts`（按注册时间），订阅试用见 `src/services/store.ts` `freeTrials` |
 | 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |
 | 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。`site/huangli/index.html`「07 · 推算」已加起名一条 |
 

@@ -20,5 +20,14 @@ export const HUANGLI_PRODUCTS: HuangliProduct[] = [
   { id: 'huangli.member.yearly', label: '年度会员', price: '$29.99 / 年', perMonth: '折合每月约 $2.50', trialDays: 3 },
 ];
 
+const YEARLY = HUANGLI_PRODUCTS[1];
+const MONTHLY = HUANGLI_PRODUCTS[0];
+/** 价格一句，年度在前（试用报告 L：年度先看到、写明折合每月）。 */
+export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY.price}`;
+/**
+ * 两种「3 天」是两回事（试用报告 L：读者以为一共 6 天、要不要绑卡、会不会自动扣钱）：
+ * 新账号体验按注册时间算（server/almanac.ts wenguaOf），不用付款方式；订阅的免费试用在付款渠道设，过后自动续费（services/store.ts）。
+ */
+export const TRIAL_NOTE = `新账号登录后自带 3 天会员：不用绑卡，到期自动结束，不扣钱。之后想继续用再订阅；订阅的前 ${YEARLY.trialDays} 天也免费，期间取消不扣款，不取消就按月或按年自动续费。`;
 /** 锁上的一句价格说明。 */
-export const PRICE_LINE = `会员 ${HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 3 天免费，随时可取消。`;
+export const PRICE_LINE = `会员 ${PRICE_SHORT}；新账号登录先送 3 天会员，不用绑卡。`;

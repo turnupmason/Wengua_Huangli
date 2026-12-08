@@ -8,7 +8,7 @@
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { EntitlementAnswer } from '../domain/almanacShared';
-import { HUANGLI_PRODUCTS, type HuangliProductId } from '../domain/products';
+import { HUANGLI_PRODUCTS, PRICE_SHORT, TRIAL_NOTE, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -38,7 +38,8 @@ const PERKS = [
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
   '出日课：按用事筛日、比较候选',
-  '典籍全文、检索与数据表',
+  '推算：八字合婚、起名、解梦、房子坐向配日子、古书论日、古书论年',
+  '典籍全文、白话讲解、检索与数据表',
 ];
 const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课的定稿与打印。';
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
@@ -85,7 +86,7 @@ export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
           ) : (
             <>
               {reason === 'join' && <Pitch />}
-              <SignIn />
+              <SignIn pitched={reason === 'join'} />
             </>
           )}
         </div>
@@ -99,10 +100,8 @@ function Pitch() {
   return (
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="acct-pitch-price">
-        {HUANGLI_PRODUCTS.map((p) => p.price).join(' 或 ')}，前 {HUANGLI_PRODUCTS[0].trialDays} 天免费，随时可取消。
-      </p>
-      <p className="acct-muted">请先登录，开通的会员记在账号上，换设备也在。</p>
+      <p className="acct-pitch-price">{PRICE_SHORT}</p>
+      <p className="acct-muted">{TRIAL_NOTE}</p>
     </div>
   );
 }
@@ -124,7 +123,8 @@ const COUNTRIES = [
   ['+81', '日本'],
 ] as const;
 
-function SignIn() {
+/** pitched：上面开通说明已讲过新账号 3 天，这里不再重复。 */
+function SignIn({ pitched = false }: { pitched?: boolean }) {
   const [step, setStep] = useState<Step>({ via: 'email', sent: false });
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -267,7 +267,7 @@ function SignIn() {
         {phoneOn && step.via !== 'phone' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'phone', sent: false })}>手机号登录</button>}
       </p>
       <p className="acct-fine">
-        首次登录会自动建立问卦账号，不用另设密码；新账号送 3 天会员。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
+        首次登录会自动建立问卦账号，不用另设密码{pitched ? '' : '；新账号自带 3 天会员，不用绑卡'}。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
     </div>
   );
@@ -364,7 +364,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             免费内容照常可用。<button type="button" className="acct-link" onClick={refresh}>重试</button>
           </p>
         )}
-        {member && plan === 'trial' && <p className="acct-muted">体验结束后，开通包年或包月即可继续使用。</p>}
+        {member && plan === 'trial' && <p className="acct-muted">新账号体验不用绑卡，到期自动结束、不扣钱；想继续用，开通包年或包月。</p>}
       </div>
 
       {(state === 'free' || (member && plan === 'trial')) && (
@@ -375,7 +375,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
               return (
                 <button key={id} type="button" className={`acct-plan${id.endsWith('yearly') ? ' is-best' : ''}`} disabled={busy || !store.available} onClick={() => buy(id)}>
-                  {id.endsWith('yearly') && <span className="acct-plan-tag">约省六成</span>}
+                  {id.endsWith('yearly') && <span className="acct-plan-tag">比按月省 58%</span>}
                   <span className="acct-plan-name">{p.label}</span>
                   <span className="acct-plan-price">{price(id)}</span>
                   <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : p.perMonth ?? '按月续费'}</span>

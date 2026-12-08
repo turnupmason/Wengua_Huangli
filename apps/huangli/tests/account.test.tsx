@@ -139,6 +139,10 @@ describe('登录（开发预览的本机假账号）', () => {
     sheet(null, ent('free'), 'join');
     expect(screen.getByRole('heading', { name: '开通会员' })).toBeTruthy();
     expect(screen.getByText(/\$29\.99 \/ 年/)).toBeTruthy();
+    // 试用报告 L：权益列上推算工具；两种 3 天各说一次；「换设备也在」不重复。
+    expect(document.body.textContent).toContain('八字合婚、起名、解梦');
+    expect(document.body.textContent!.split('新账号').length - 1).toBe(1);
+    expect(document.body.textContent!.split('换设备也在').length - 1).toBe(1);
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
     expect(screen.getByRole('alert').textContent).toContain('邮箱地址好像不对');
