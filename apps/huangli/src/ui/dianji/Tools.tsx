@@ -282,7 +282,7 @@ function HehunTool() {
               </section>
             ))}
             <section className="pro-card dj-plan">
-              <h3>什么时候结婚好<small>「最好」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年</small></h3>
+              <h3>什么时候结婚好<small>「按书最理想」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年</small></h3>
               <ul className="dj-cards">
                 {/* 最好的排到几年后时，先给最近能办的（第四轮 I-08） */}
                 {res.plan.soon.length > 0 && <li><b>最近能办的</b>{res.plan.soon.map((x) => <p key={x}>{x}</p>)}</li>}
