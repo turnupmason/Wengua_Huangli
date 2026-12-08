@@ -2,7 +2,7 @@
  * 知识稿的 Markdown 显示：标题、段落、列表、引用、表格、代码、分隔线；行内粗体、斜体、代码、链接。
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -115,12 +115,35 @@ export function resolvePath(base: string, href: string): string {
 const PAGE_BLOCKS = 250;
 const TABLE_ROWS = 200;
 
-/** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。 */
+/** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
 function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean }) {
   const [all, setAll] = useState(hit);
   const shown = all ? rows : rows.slice(0, TABLE_ROWS);
+  const ref = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const on = () => {
+      setWide(el.scrollWidth > el.clientWidth + 2);
+      setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    };
+    on();
+    el.addEventListener('scroll', on, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(on);
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', on);
+      ro?.disconnect();
+    };
+  }, []);
+  // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
+  const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
   return (
-    <div className="dj-table" data-line={line}>
+    <>
+      {wide && <p className="dj-swipe" aria-hidden="true">左右滑动看全表 ›</p>}
+    <div ref={ref} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`} data-line={line}>
       <table>
         <thead><tr>{head.map((c, j) => <th key={j}>{il(c)}</th>)}</tr></thead>
         <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{il(c)}</td>)}</tr>)}</tbody>
@@ -129,44 +152,80 @@ function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]
         <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
       )}
     </div>
+    </>
   );
 }
 
 /** 标题的可读文字（与书目里的目录同一算法，用来按章节名跳转）。 */
 const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
-interface Head { i: number; level: number; text: string }
+interface Head { i: number; level: number; text: string; line: number }
 
-/** 本篇目录：桌面（≥1024）在正文右侧常驻；手机、平板用右下角「目录」按钮拉出。另有「回到顶部」。 */
-function Toc({ heads, jump }: { heads: Head[]; jump: (i: number) => void }) {
+/**
+ * 本篇目录：桌面（≥1024）在正文右侧常驻，跟着滚动标出当前章节；手机、平板用右下角「目录」拉出（Esc 关，焦点回按钮）。
+ * 「目录」与「回到顶部」并成一组浮钮，不再上下叠着压表格（第二轮试用 n4、u4）。
+ */
+function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>; shown: number }) {
   const [open, setOpen] = useState(false);
   const [far, setFar] = useState(false);
+  const [cur, setCur] = useState<number | null>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const side = useRef<HTMLElement>(null);
   useEffect(() => {
     const on = () => setFar(window.scrollY > 900);
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
+  // 当前章节：顶到屏幕上方 1/3 以上的最后一个标题。有标题进出屏幕时重算（窄的观察带会被快速翻页整个跳过，所以看整屏）
+  useEffect(() => {
+    if (!root.current || typeof IntersectionObserver === 'undefined') return;
+    const els = heads.map((h) => root.current!.querySelector<HTMLElement>(`[data-line="${h.line}"]`)).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(() => {
+      const top = els.filter((e) => e.getBoundingClientRect().top < window.innerHeight / 3).pop();
+      setCur(top ? Number(top.dataset.line) : null);
+    });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [heads, root, shown]);
+  // 侧栏目录长：当前项滚到侧栏中间
+  useEffect(() => {
+    const box = side.current;
+    const el = box?.querySelector<HTMLElement>('[aria-current]');
+    if (box && el && box.scrollHeight > box.clientHeight) box.scrollTop = el.offsetTop - box.clientHeight / 2;
+  }, [cur]);
+  useEffect(() => {
+    if (!open) return;
+    close.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && shut();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shut = () => {
+    setOpen(false);
+    btn.current?.focus();
+  };
   const list = (
     <ol>
       {heads.map((h) => (
         <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
-          <button type="button" onClick={() => { setOpen(false); jump(h.i); }}>{h.text}</button>
+          <button type="button" aria-current={h.line === cur ? 'location' : undefined} onClick={() => { setOpen(false); jump(h.i); }}>{h.text}</button>
         </li>
       ))}
     </ol>
   );
   return (
     <>
-      {heads.length > 1 && <nav className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
+      {heads.length > 1 && <nav ref={side} className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
       <div className="dj-fab">
-        {heads.length > 1 && <button type="button" className="dj-fab-toc" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
+        {heads.length > 1 && <button ref={btn} type="button" className="dj-fab-toc" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
         {far && <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>回到顶部</button>}
       </div>
       {open && (
         <>
-          <div className="dj-toc-mask" onClick={() => setOpen(false)} />
-          <div className="dj-toc-sheet" role="dialog" aria-label="本篇目录">
-            <header><b>本篇目录</b><button type="button" onClick={() => setOpen(false)}>收起</button></header>
+          <div className="dj-toc-mask" onClick={shut} />
+          <div className="dj-toc-sheet" role="dialog" aria-modal="true" aria-label="本篇目录">
+            <header><b>本篇目录</b><button ref={close} type="button" onClick={shut}>收起</button></header>
             {list}
           </div>
         </>
@@ -177,7 +236,7 @@ function Toc({ heads, jump }: { heads: Head[]; jump: (i: number) => void }) {
 
 export function Markdown({ src, path, links, terms = [], line, section, toc }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean }) {
   const blocks = useMemo(() => parseMarkdown(src), [src]);
-  const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text) }] : [])), [blocks]);
+  const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text), line: b.line }] : [])), [blocks]);
   // 长篇分段显示；要跳到的那一行（或那一节）所在的块一定先显示出来
   const secAt = section ? heads.find((h) => h.text === section)?.i ?? -1 : -1;
   const need = Math.max(line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) + 20 : 0, secAt + 20);
@@ -236,7 +295,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
           </button>
         )}
       </div>
-      {toc && <Toc heads={heads} jump={jump} />}
+      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit} />}
     </div>
   );
 }

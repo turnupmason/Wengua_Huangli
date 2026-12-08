@@ -62,7 +62,7 @@ export const BOOKS: Record<string, BookInfo> = {
   // —— 相术 ——
   B082: { field: 'xiangshu', title: '《玉管照神局》', author: '旧题宋齐丘', era: '南唐（旧题）', about: '相书三卷：面部五官、骨相、气色、声音与神态，论富贵寿夭。', method: '观形察色，配合相法歌诀。' },
   // —— 民俗 ——
-  B020: { field: 'minsu', title: '《四民月令》', author: '崔寔', era: '东汉', about: '按十二个月记述一个大家庭一年里的农事、蚕桑、酿造、祭祀、教子与交际。', method: '依节令安排家事，什么月份做什么事。' },
+  B020: { field: 'suishi', title: '《四民月令》', author: '崔寔', era: '东汉', about: '按十二个月记述一个大家庭一年里的农事、蚕桑、酿造、祭祀、教子与交际。', method: '依节令安排家事，什么月份做什么事。' },
   B064: { field: 'minsu', title: '《地母经》', author: '民间经卷', era: '明清以来', about: '《太岁地母经》按六十甲子每年一首诗，预言当年风雨、收成与民生；另有地母宝卷。', method: '按当年干支查年景诗。' },
   B065: { field: 'minsu', title: '《枕中记》', author: '沈既济', era: '唐代', about: '传奇小说：卢生枕瓷枕入梦，历尽一生荣辱，醒来黄粱未熟。', method: '以梦喻人生，「黄粱一梦」出于此。' },
   B086: { field: 'minsu', title: '《解梦大全》', author: '詹姆斯·刘易斯（美国）', era: '当代', about: '梦学百科：各派释梦理论、睡眠与做梦的科学、各民族梦文化，以及一千多个梦中象征的解析。', method: '从符号、情绪、生活处境三方面解梦。' },

@@ -3,8 +3,8 @@
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { handleKnowledgeRequest, resetKnowledgeIndex, type KnowledgeFiles } from '../server/knowledge';
-import type { DianjiIndex, DianjiSearch } from '../src/domain/dianji';
+import { handleKnowledgeRequest, resetKnowledgeIndex, suggestCandidates, type KnowledgeFiles } from '../server/knowledge';
+import { DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { parseMarkdown } from '../src/ui/dianji/Markdown';
 
 const root = path.resolve('../../docs');
@@ -101,6 +101,47 @@ describe('/api/knowledge', () => {
     expect((await call('/api/knowledge/data?p=sources/data/B080-hehun.json', true)).status).toBe(200);
   });
 
+  // 第二轮试用（u4、n3、n4）：每本书第一篇（白话讲解）免费试读；第二篇起、检索仍锁。第一篇由服务器按书目判定
+  it('免费试读：每本第一篇免费，第二篇与检索仍锁', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    const books = idx.fields.flatMap((f) => f.books);
+    for (const b of books) expect(b.docs[0].path).toBe(`dianji/${b.id}.md`);
+    for (const who of [null, false]) {
+      const first = await call(`/api/knowledge/doc?p=${encodeURIComponent('dianji/B044.md')}`, who);
+      expect(first.status).toBe(200);
+      expect((first.body as { text: string }).text.length).toBeGreaterThan(1000);
+      expect((await call(`/api/knowledge/doc?p=${encodeURIComponent('dianji/B007-表.md')}`, who)).status).toBe(who === null ? 401 : 403);
+      expect((await call(`/api/knowledge/search?q=${encodeURIComponent('嫁娶')}`, who)).status).toBe(who === null ? 401 : 403);
+      expect((await call('/api/knowledge/dream', who)).status).toBe(who === null ? 401 : 403);
+    }
+  });
+
+  it('导读与门类：选篇都在书目里，且白话讲解里有那一节；《四民月令》归岁时·农事', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    const g = guideLinks(idx);
+    expect(g.map((x) => x.picks.length)).toEqual(DIANJI_GUIDES.map((x) => x.picks.length));
+    for (const p of DIANJI_GUIDES.flatMap((x) => x.picks)) {
+      const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(`dianji/${p.book}.md`)}`, false)).body as { text: string }).text;
+      const heads = parseMarkdown(text).flatMap((b) => (b.t === 'h' && b.level <= 3 ? [b.text.replace(/[*`_]/g, '').trim()] : []));
+      expect(heads, `${p.book} ${p.section}`).toContain(p.section);
+    }
+    expect(idx.fields.find((f) => f.id === 'suishi')!.books.map((b) => b.id)).toEqual(['B020']);
+    expect(idx.fields.find((f) => f.id === 'minsu')!.books.map((b) => b.id)).not.toContain('B020');
+    // 门类跳转按书目里的门类生成，每个门类都有书
+    expect(idx.fields.every((f) => f.books.length > 0)).toBe(true);
+  });
+
+  it('检索 0 处给建议：近义、别名、少一个词；建议都查得到', async () => {
+    expect(suggestCandidates(['结婚'])).toEqual(expect.arrayContaining(['嫁娶']));
+    expect(suggestCandidates(['嫁娶', '霓虹灯'])).toEqual(expect.arrayContaining(['嫁娶', '霓虹灯']));
+    expect(suggestCandidates(['开业吉日'])).toEqual(expect.arrayContaining(['开市吉日', '开业', '吉日']));
+    const r = await find(`q=${encodeURIComponent('嫁娶 霓虹灯')}`);
+    expect(r.total).toBe(0);
+    expect(r.suggest).toEqual(['嫁娶']);
+    const hit = await find(`q=${encodeURIComponent('嫁娶')}`);
+    expect(hit.suggest).toBeUndefined();
+  }, 60000);
+
   it('只认书目里的文件', async () => {
     expect((await call('/api/knowledge/doc?p=../apps/huangli/.env', true)).status).toBe(404);
     expect((await call('/api/knowledge/doc?p=knowledge/../../CLAUDE.md', true)).status).toBe(404);
@@ -132,9 +173,10 @@ describe('/api/knowledge', () => {
     const q = `q=${encodeURIComponent('吉')}`;
     const p1 = await find(q);
     expect(p1.total).toBeGreaterThan(600);
-    expect(p1.hits).toHaveLength(300);
-    const p2 = await find(`${q}&o=300`);
-    expect(p2.offset).toBe(300);
+    expect(SEARCH_PAGE).toBe(50);
+    expect(p1.hits).toHaveLength(SEARCH_PAGE);
+    const p2 = await find(`${q}&o=${SEARCH_PAGE}`);
+    expect(p2.offset).toBe(SEARCH_PAGE);
     expect(p2.total).toBe(p1.total);
     expect(p2.hits[0]).not.toEqual(p1.hits[0]);
     expect(p1.books.reduce((n, b) => n + b.n, 0)).toBe(p1.total);

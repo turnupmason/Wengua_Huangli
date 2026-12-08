@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, dianjiAccess, searchHints, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, dianjiAccess, guideLinks, isTrialDoc, searchHints, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -48,12 +48,14 @@ export function Provenance({ field, books }: { field?: string; books?: ReactNode
   );
 }
 
-const LOCK_TEXT = '书目、每本书的摘要与目录免费；白话讲解、全文、检索与推算工具为会员内容。';
+const LOCK_TEXT = '书目、每本书的摘要与目录免费，每本书的第一篇免费试读；其余篇目、全文检索与推算工具为会员内容。';
+/** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
+const TRIAL_LOCK = '每本书的第一篇免费试读；登录新账号送 3 天会员，可读全部。';
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子坐向配日子，都按书中的方法算，并用白话讲清楚。';
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
-function Gate({ feature, ctx, title, children }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode }) {
-  const a = dianjiAccess(feature, ctx.ent);
+function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
+  const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
   if (a === 'open') return <>{children}</>;
   if (a === 'checking') return <p className="alm-state">正在确认会员…</p>;
   if (a === 'error')
@@ -62,7 +64,7 @@ function Gate({ feature, ctx, title, children }: { feature: DianjiFeature; ctx: 
         会员状态未取到。<button type="button" onClick={ctx.retry}>重试</button>
       </p>
     );
-  return <AlmanacLock title={title} text={feature === 'tools' ? TOOL_LOCK : LOCK_TEXT} />;
+  return <AlmanacLock title={title} text={lock ?? (feature === 'tools' ? TOOL_LOCK : LOCK_TEXT)} />;
 }
 
 function Failed({ error }: { error: unknown }) {
@@ -94,8 +96,18 @@ function bookCount(idx: DianjiIndex): string {
   return modern ? `共 ${all.length} 部典籍（古籍 ${all.length - modern} 部，当代著作 ${modern} 部）。` : `共 ${all.length} 部。`;
 }
 
+/** 《历学会通》在选日子的理由里出现，书单里没有单列：它收在《选择》卷五（第二轮试用 u4）。 */
+function lixueNote(idx: DianjiIndex) {
+  const b = idx.fields.flatMap((f) => f.books).find((x) => x.id === 'B085');
+  const s = b?.toc.find((t) => t.includes('历学会通'));
+  return b && s ? docHref(b.id, b.docs[0].path, `&s=${encodeURIComponent(s)}`) : null;
+}
+
 function Home({ ctx }: { ctx: Ctx }) {
   const idx = ctx.index;
+  const lixue = idx && lixueNote(idx);
+  const guides = guideLinks(idx);
+  const [guide, setGuide] = useState<string | null>(null);
   return (
     <div className="dj-page">
       <header className="dj-head">
@@ -106,12 +118,46 @@ function Home({ ctx }: { ctx: Ctx }) {
         </p>
         <SearchBox />
       </header>
-      <p className="pro-intro">要动手算，例如合婚、看房子朝向配日子，请到「<a href="#/tuisuan">推算</a>」。</p>
+      <p className="pro-intro">
+        要动手算，例如合婚、看房子朝向配日子，请到「<a href="#/tuisuan">推算</a>」。每本书的第一篇白话讲解免费试读。
+        {lixue && <> 选日子理由里说的《历学会通》，收在《选择》卷五，<a href={lixue}>在这里读</a>。</>}
+      </p>
       {!idx && <p className="alm-state">正在取书目…</p>}
+      {idx && idx.fields.length > 1 && (
+        <nav className="dj-jump" aria-label="门类">
+          {idx.fields.map((f) => (
+            <button key={f.id} type="button" onClick={() => document.getElementById(`dj-f-${f.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              {fieldOf(f.id)?.label ?? f.id}
+            </button>
+          ))}
+        </nav>
+      )}
+      {guides.length > 0 && (
+        <section className="pro-card dj-guides" aria-label="先读这几篇">
+          <h3>不知从哪读起？按要办的事先读这几篇</h3>
+          {/* 手机上一次只摊开一件事，免得首页更长 */}
+          <div className="dj-guide-tabs" role="group" aria-label="要办的事">
+            {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={() => setGuide(g.id)}>{g.label}</button>)}
+          </div>
+          {guides.map((g) => (
+            <div key={g.id} className={`dj-guide${g.id === (guide ?? guides[0].id) ? ' is-on' : ''}`}>
+              <b>{g.label}的人先读</b>
+              <ul>
+                {g.picks.map((p) => (
+                  <li key={p.href}>
+                    <a href={p.href}>{p.title}·{p.section}</a>
+                    <small>{p.why}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
       {idx?.fields.map((f) => {
         const def = fieldOf(f.id);
         return (
-          <section key={f.id} className="dj-field">
+          <section key={f.id} id={`dj-f-${f.id}`} className="dj-field">
             <h2>
               {def?.label ?? f.id}
               <small>{def?.blurb}</small>
@@ -146,7 +192,8 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
 }
 
 function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
-  const open = dianjiAccess('fulltext', ctx.ent) === 'open';
+  const trial = isTrialDoc(ctx.index, path);
+  const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
   const { data, error } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
   const links: MdLinks = {
     resolve(p) {
@@ -155,7 +202,7 @@ function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; t
     },
   };
   return (
-    <Gate feature="fulltext" ctx={ctx} title="全文">
+    <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
       {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc />}
     </Gate>
   );
@@ -171,6 +218,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const terms = (q.get('h') ?? '').split(/\s+/).filter(Boolean);
   const tool = TOOLS.find((t) => t.id === TOOL_OF_BOOK[b.id]);
   const back = terms.length ? lastSearch() : null;
+  const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
   const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{t}</a></li>)}</ol>;
   return (
@@ -207,7 +255,10 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
             <ol>
               {b.docs.map((x, i) => (
                 <li key={x.path}>
-                  <a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>{x.title}</a>
+                  <a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>
+                    {x.title}
+                    {locked && <small className={`dj-tag${i === 0 ? ' is-free' : ''}`}>{i === 0 ? '免费试读' : '会员'}</small>}
+                  </a>
                   {i === 0 && b.toc.length > 0 && sections(x.path)}
                 </li>
               ))}
@@ -276,17 +327,25 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
     return s.split(re).map((x, i) => (i % 2 ? <mark key={i}>{x}</mark> : x));
   };
-  const groups = new Map<string, DianjiSearch['hits']>();
-  for (const h of ready?.hits ?? []) groups.set(h.path, [...(groups.get(h.path) ?? []), h]);
+  // 同一篇里连着几处文字完全一样（如协纪卷十一几页都有「开市」小标题）：只列第一处，注明还有几处（第二轮试用 u4）
+  const groups = new Map<string, (DianjiSearch['hits'][number] & { more: number })[]>();
+  for (const h of ready?.hits ?? []) {
+    const g = groups.get(h.path) ?? [];
+    const last = g[g.length - 1];
+    if (last && last.text === h.text) last.more++;
+    else g.push({ ...h, more: 0 });
+    groups.set(h.path, g);
+  }
   const hints = searchHints(q);
   const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
   const all = ready?.books.reduce((n, b) => n + b.n, 0) ?? 0;
   const fieldN = (id: string) => ready?.books.filter((b) => b.field === id).reduce((n, b) => n + b.n, 0) ?? 0;
+  const pages = ready ? Math.ceil(ready.total / SEARCH_PAGE) : 0;
   const pager = ready && (o > 0 || o + ready.hits.length < ready.total) && (
-    <nav className="dj-pager" aria-label="翻页">
-      {o > 0 ? <a href={searchHref({ q, f: ff, b: fb, o: Math.max(0, o - SEARCH_PAGE) })}><small>‹ 上一页</small>前 {Math.min(o, SEARCH_PAGE)} 处</a> : <span />}
+    <nav className="dj-pager" aria-label={`翻页，第 ${Math.floor(o / SEARCH_PAGE) + 1} 页，共 ${pages} 页`}>
+      {o > 0 ? <a href={searchHref({ q, f: ff, b: fb, o: Math.max(0, o - SEARCH_PAGE) })}><small>‹ 上一页</small>第 {Math.floor(o / SEARCH_PAGE)} 页</a> : <span />}
       {o + ready.hits.length < ready.total ? (
-        <a className="is-next" href={searchHref({ q, f: ff, b: fb, o: o + SEARCH_PAGE })}><small>下一页 ›</small>再看 {Math.min(SEARCH_PAGE, ready.total - o - ready.hits.length)} 处</a>
+        <a className="is-next" href={searchHref({ q, f: ff, b: fb, o: o + SEARCH_PAGE })}><small>下一页 ›</small>第 {Math.floor(o / SEARCH_PAGE) + 2} 页（共 {pages} 页）</a>
       ) : <span />}
     </nav>
   );
@@ -319,6 +378,15 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
               {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句。
             </p>
+            {ready.total === 0 && (
+              <div className="dj-hint">
+                <span>
+                  没找到。繁体、简体已经一起查过了。可以少打几个字，或换个古书里的说法
+                  {ready.suggest?.length ? '，比如（点一下改搜）：' : '。'}
+                  {ready.suggest?.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
+                </span>
+              </div>
+            )}
             {(ready.books.length > 1 || fb || ff) && (
               <div className="dj-filter">
                 <label>
@@ -349,6 +417,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
                           {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{h.heading}</small>}
                           <span>{mark(h.text)}</span>
+                          {h.more > 0 && <small>同样的字句接着还有 {h.more} 处</small>}
                         </a>
                       </li>
                     ))}

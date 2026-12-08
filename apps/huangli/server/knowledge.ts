@@ -1,7 +1,7 @@
 /**
  * /api/knowledge：「典籍」频道的内容接口。知识库（docs/knowledge/）按需读取，不打进首屏包。
  *   GET /api/knowledge/index           书目：领域 → 书 → 篇（含摘要与目录）——免费
- *   GET /api/knowledge/doc?p=…          一篇全文（Markdown）——会员
+ *   GET /api/knowledge/doc?p=…          一篇全文（Markdown）——会员；每本书的第一篇免费试读（isTrialDoc）
  *   GET /api/knowledge/search?q=…       全文检索（行级，多个词须同在一行）——会员
  *   GET /api/knowledge/data?p=…         工具用的机读数据（docs/sources/data/）——会员；界面不直接列出
  * 发出去的文字一律先经 src/domain/dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
@@ -10,10 +10,11 @@
 import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
-import { FIELDS, SEARCH_PAGE, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { FIELDS, SEARCH_HINTS, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
+import { ALIASES } from './duizhao';
 
 /** 读文件的方式由运行环境给（开发服务器读磁盘；Worker 读静态资源）。路径相对 docs/，用「/」。 */
 export interface KnowledgeFiles {
@@ -175,7 +176,39 @@ export async function search(
       if (n) out.books.push({ id: b.id, title: b.title, field: f.id, n });
     }
   out.forms = [...forms];
+  if (!out.total && !opt.book && !opt.field) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map());
   return out;
+}
+
+/** 0 处时的候选：白话→古书用词、用事别名（如 结婚↔嫁娶）、少一个词、截短的词。 */
+export function suggestCandidates(terms: string[]): string[] {
+  const out: string[] = [];
+  const alias = [...Object.values(SEARCH_HINTS), ...Object.values(ALIASES)];
+  for (const t of terms) {
+    const swap = (a: string) => terms.map((x) => (x === t ? a : x)).join(' ');
+    for (const [w, alts] of Object.entries(SEARCH_HINTS)) if (t.includes(w)) for (const a of alts) out.push(swap(t.replace(w, a)));
+    for (const g of alias) if (g.includes(t)) for (const a of g) if (a !== t) out.push(swap(a));
+  }
+  if (terms.length > 1) for (const t of terms) out.push(terms.filter((x) => x !== t).join(' '));
+  else if ([...terms[0]].length > 2) {
+    const c = [...terms[0]];
+    out.push(c.slice(0, 2).join(''), c.slice(-2).join(''));
+  }
+  return [...new Set(out)].filter((x) => x && x !== terms.join(' '));
+}
+/** 只留真有结果的候选（每篇读一次，最多 4 个）。 */
+async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>): Promise<string[]> {
+  const cands = suggestCandidates(terms).slice(0, 12).map((c) => ({ c, res: c.split(' ').map((t) => termPattern(t, v)) }));
+  const ok = new Set<string>();
+  for (const f of built0.index.fields)
+    for (const b of f.books)
+      for (const d of b.docs) {
+        const left = cands.filter((x) => !ok.has(x.c));
+        if (!left.length) break;
+        const doc = await read(d.path);
+        for (const x of left) if (x.res[0].test(doc) && doc.split('\n').some((l) => x.res.every((r) => r.test(l)))) ok.add(x.c);
+      }
+  return cands.map((x) => x.c).filter((c) => ok.has(c)).slice(0, 4);
 }
 
 // ---------- 解梦：《解梦大全》下篇象征条目 ----------
@@ -238,7 +271,9 @@ export async function handleKnowledgeRequest(
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
     const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
-    if (!dianjiAllowed(need[what], false)) {
+    // 免费试读：每本书的第一篇按服务器自己的书目判定
+    const trial = what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '');
+    if (!trial && !dianjiAllowed(need[what], false)) {
       const member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
       if (!member) return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
     }
