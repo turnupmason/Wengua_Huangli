@@ -3,7 +3,8 @@
  */
 import { termPattern, variantTable } from '../server/knowledge';
 import { searchHints } from '../src/domain/dianji';
-import { noteTitle } from '../src/domain/dianjiClean';
+import { cleanDoc, cleanText, h1Title, noteTitle } from '../src/domain/dianjiClean';
+import { parseMarkdown } from '../src/ui/dianji/Markdown';
 
 describe('繁简通查', () => {
   const v = variantTable(
@@ -47,5 +48,42 @@ describe('分段笔记的篇名', () => {
     expect(noteTitle('## 版本信息（据图照实）\n## 全书篇目表\n## 罗经层次总表（据目次）')).toBe('罗经层次总表');
     expect(noteTitle('### 二、§3「姓名要遵循五格数理规则」')).toBe('姓名要遵循五格数理规则');
     expect(noteTitle('## 正文\n只有正文')).toBe('');
+  });
+});
+
+describe('「通胜」联想到通书', () => {
+  it('简繁都提示通书、象吉通书', () => {
+    expect(searchHints('通胜')[0].alts).toEqual(['通书', '象吉通书']);
+    expect(searchHints('通勝 开市')[0].alts).toContain('象吉通书');
+  });
+});
+
+describe('显示前清理（第二轮试用：草稿外露）', () => {
+  const k = (s: string) => cleanDoc(s, {}, 'knowledge/x/B999-x.md');
+  it('分段笔记取不到篇名时用一级标题括注里的章节名', () => {
+    expect(h1Title('# B094《宝宝起名实用宝典》PDF p148–p167（第 6 章 起名最新汉字库）\n## 覆盖清单')).toBe('第 6 章 起名最新汉字库');
+    expect(h1Title('# B092《五行起名详解》PDF p041–p080（第二章 五格数理；附表）')).toBe('第二章 五格数理');
+    expect(h1Title('# 没有括注')).toBe('');
+  });
+  it('知识稿：编辑记号、扫描说明整句去掉，书的内容保留；含内部字样的括注只去括注', () => {
+    expect(k('蚕室（原作蚕宝[?]）、蚕命。')).toBe('蚕室（原作蚕宝）、蚕命。');
+    expect(k('天乙贵人在丑。末有图，文本层不可见。')).toBe('天乙贵人在丑。');
+    expect(k('### 2. 各笔画组字数（本段）\n甲 5 字')).toBe('### 2. 各笔画组字数\n甲 5 字');
+    expect(k('## 更正表\n| 旧 | 新 |\n|---|---|\n| 甲 | 乙 |\n## 正文\n丙')).toBe('\n\n\n\n## 正文\n丙');
+    expect(k('## 旧录遗漏的知识点\n- 归忌只忌搬家')).toBe('## 补记\n- 归忌只忌搬家');
+    expect(k('象辞要点：天地得位。')).toBe('象辞大意：天地得位。');
+  });
+  it('白话书页不套用知识稿的从严过滤（「本页」是正文用语）', () => {
+    expect(cleanDoc('本页按原书卷次讲解。', {}, 'dianji/B007.md')).toBe('本页按原书卷次讲解。');
+  });
+  it('表格：页码、分段稿等位置列去掉；带「实现」列的开发表整张去掉；空表头的表保留（《八字合婚》纳音表）', () => {
+    expect(k('| 篇目 | 书页 | 分段稿 |\n|---|---|---|\n| 序 | 1–3 | 01 |')).toBe('| 篇目 |\n|---|\n| 序 |');
+    expect(k('| # | 检查 | 实现 |\n|---|---|---|\n| 1 | 单名 | 甲 |')).toBe('\n\n');
+    const t = cleanDoc('| | |\n|---|---|\n| 甲子乙丑 海中金 | 丙寅丁卯 炉中火 |', {}, 'dianji/B080.md');
+    expect(parseMarkdown(t)[0]).toMatchObject({ t: 'table', rows: [['甲子乙丑 海中金', '丙寅丁卯 炉中火']] });
+  });
+  it('整句去掉后不留半个「**」；粗体里的句号挪到粗体外', () => {
+    expect(cleanText('**读音。** 工具按本书逐项检查：')).toBe('**读音**。');
+    expect(cleanText('**选定丁亥日。**')).toBe('**选定丁亥日**。');
   });
 });

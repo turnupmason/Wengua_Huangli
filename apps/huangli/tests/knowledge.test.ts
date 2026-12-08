@@ -5,6 +5,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { handleKnowledgeRequest, resetKnowledgeIndex, type KnowledgeFiles } from '../server/knowledge';
 import type { DianjiIndex, DianjiSearch } from '../src/domain/dianji';
+import { parseMarkdown } from '../src/ui/dianji/Markdown';
 
 const root = path.resolve('../../docs');
 const files: KnowledgeFiles = {
@@ -56,12 +57,23 @@ describe('/api/knowledge', () => {
       '\bpart\d', '\bv\d+[a-z]?-', '@\d+\.\d+\.\d+', '[A-Za-z]{4,}',
     ].join('|'),
   );
+  // 第二轮 AI 用户试用：编辑记号、更正与录入记录、扫描与实现说明、稿次代号、删页码留下的残句、开发表。
+  // 合法用法极少，列在 DRAFT_OK 里（如风水书的「孤曜仙宫」不是「曜仙」）。
+  const DRAFT_WORDS =
+    /\[\?\]|[（(]\?[）)]|【j\d|\bj\d{2}[a-z]|更正表|注译者|知识点|遗漏的知识|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|文本层|未实现|外部数据|需外部|输[入出][：:]|推算校验|机读|KX|象辞要点|建议改|仓库笔记|符合率|写成算法|[（(][^）)]*详录|下半页|卷[〇一二三四五六七八九十]+完|十三（略）|在\s+顶|跨\s+；|论梦\s*\d|曜仙|读书笔记\s*\d|\|\s*实现\s*\|/;
+  const DRAFT_OK = /孤曜仙宫/;
+  const draftHits = (where: string, text: string) =>
+    text.split('\n').flatMap((l, i) => {
+      const bad = DRAFT_WORDS.test(l.replace(DRAFT_OK, '')) || (l.match(/\*\*/g) ?? []).length % 2 === 1;
+      return bad ? [`${where}:${i + 1}: ${l.slice(0, 80)}`] : [];
+    });
   it('书目与每篇全文都不含内部语句', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const shown = JSON.stringify(idx.fields.map((f) => f.books.map((b) => [b.title, b.author, b.era, b.about, b.method, b.toc, b.docs.map((d) => d.title)])));
     const sm = shown.match(FORBIDDEN);
     expect(sm ? shown.slice(Math.max(0, sm.index! - 40), sm.index! + 20) : null).toBeNull();
     const bad: string[] = [];
+    const drafts = draftHits('书目', idx.fields.flatMap((f) => f.books.flatMap((b) => [...b.toc, ...b.docs.map((d) => d.title)])).join('\n'));
     for (const f of idx.fields)
       for (const b of f.books)
         for (const d of b.docs) {
@@ -70,8 +82,13 @@ describe('/api/knowledge', () => {
           const visible = text.replace(/\]\([^)]*\)/g, ']');
           const m = visible.match(FORBIDDEN);
           if (m) bad.push(`${d.path}: ${visible.slice(Math.max(0, m.index! - 30), m.index! + 30)}`);
+          drafts.push(...draftHits(d.path, visible));
         }
     expect(bad.slice(0, 10)).toEqual([]);
+    // 命中就列出文件与行号
+    expect(drafts.slice(0, 20)).toEqual([]);
+    const dream = ((await call('/api/knowledge/dream', true)).body as { symbols: { name: string; text: string }[] }).symbols;
+    expect(draftHits('解梦', dream.map((x) => `${x.name}：${x.text}`).join('\n'))).toEqual([]);
   }, 60000);
 
   it('全文、数据、检索要会员；未登录 401，免费 403', async () => {
@@ -134,6 +151,16 @@ describe('/api/knowledge', () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const titles = idx.fields.flatMap((f) => f.books.flatMap((b) => b.docs.map((d) => d.title)));
     expect(titles).toContain('天道');
-    expect(titles.filter((t) => t.startsWith('读书笔记')).length).toBeLessThan(5);
+    // 第二轮试用：「读书笔记 N」像内部标签，一个都不留；取不到章节名时用一级标题括注
+    expect(titles.filter((t) => /^读书笔记|^第 \d+ 部分$/.test(t))).toEqual([]);
+    expect(titles).toContain('第 6 章 起名最新汉字库');
+    expect(titles.filter((t) => /^\d{3,}/.test(t))).toEqual([]); // 《造命宗镜集》分篇不再以段号开头
+  });
+
+  it('《八字合婚》纳音表（表头空）照常成表；原书「城墙土」旁注通行写法', async () => {
+    const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent('dianji/B080.md')}`, true)).body as { text: string }).text;
+    const table = parseMarkdown(text).find((b) => b.t === 'table' && JSON.stringify(b).includes('海中金'));
+    expect(table).toBeTruthy();
+    expect(JSON.stringify(table)).toContain('城墙土（通行作城头土）');
   });
 });

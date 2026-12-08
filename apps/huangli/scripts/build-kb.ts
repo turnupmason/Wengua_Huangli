@@ -19,7 +19,7 @@ await mkdir(path.join(out, 'book'), { recursive: true });
 const built = await buildIndex(docsFiles);
 const json = builtToJson(built);
 const books: Record<string, Record<string, string>> = {};
-for (const [p, id] of Object.entries(json.bookOf)) (books[id] ??= {})[p] = cleanDoc(await docsFiles.read(p), json.titles);
+for (const [p, id] of Object.entries(json.bookOf)) (books[id] ??= {})[p] = cleanDoc(await docsFiles.read(p), json.titles, p);
 for (const [id, docs] of Object.entries(books)) await writeFile(path.join(out, 'book', `${id}.json`), JSON.stringify(docs));
 for (const p of json.data) {
   await mkdir(path.dirname(path.join(out, p)), { recursive: true });

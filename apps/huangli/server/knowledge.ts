@@ -11,7 +11,7 @@ import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
 import { FIELDS, SEARCH_PAGE, dianjiAllowed, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
-import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, noteTitle } from '../src/domain/dianjiClean';
+import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
 
@@ -70,21 +70,22 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
     const main = own ?? kmain ?? paths[0];
     const order = [main, ...(tables ? [tables] : []), ...(own && kmain ? [kmain] : []), ...paths.filter((x) => x !== main && x !== kmain && x !== tables)];
     // 清理后几乎没有正文的分篇不列
-    const kept: { p: string; text: string }[] = [];
+    const kept: { p: string; text: string; raw: string }[] = [];
     for (const p of order) {
-      const text = cleanDoc(await files.read(p), titles);
-      if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text });
+      const raw = await files.read(p);
+      const text = cleanDoc(raw, titles, p);
+      if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text, raw });
     }
     const lines = kept[0].text.split('\n');
-    // 文件名看不出篇名的分段笔记：取该篇第一个像样的章节名；取不到（或与前篇重名）才叫「读书笔记 N」
+    // 文件名看不出篇名的分段笔记：取该篇第一个像样的章节名，再取一级标题括注里的章节名；都取不到才叫「第 N 部分」
     let n = 0;
     const used = new Set<string>();
-    const docs = kept.map(({ p, text }) => {
+    const docs = kept.map(({ p, text, raw }) => {
       let title = p === own ? '白话讲解' : p === tables ? '全部表格' : p === kmain ? (own ? '原书要义' : '全书要义') : cleanTitle(p, titles);
       if (!title) {
         n++;
-        const t = noteTitle(text);
-        title = t && !used.has(t) ? t : `读书笔记 ${n}`;
+        const t = [noteTitle(text), h1Title(raw)].find((x) => x && !used.has(x));
+        title = t ?? `第 ${n} 部分`;
       }
       used.add(title);
       return { path: p, title };
@@ -106,7 +107,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
 type DocReader = (p: string) => Promise<string>;
 const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
   let t = cleaned.get(p);
-  if (!t) cleaned.set(p, (t = files.read(p).then((s) => cleanDoc(s, b.titles))));
+  if (!t) cleaned.set(p, (t = files.read(p).then((s) => cleanDoc(s, b.titles, p))));
   return t;
 };
 

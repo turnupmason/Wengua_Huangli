@@ -67,5 +67,8 @@ export const SEARCH_HINTS: Record<string, string[]> = {
   订婚: ['纳采'],
   出门: ['出行'],
   下葬: ['安葬'],
+  // 港台叫「通胜」（忌「书」音同「输」），即通书；《象吉通书》是其源头之一
+  通胜: ['通书', '象吉通书'],
+  通勝: ['通书', '象吉通书'],
 };
 export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.includes(w)).map(([word, alts]) => ({ word, alts }));

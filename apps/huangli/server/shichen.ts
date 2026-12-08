@@ -427,7 +427,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
       else other.push(`${it}（《选择》）`);
     }
     if (wubuyuZhi.includes(h)) other.push('支克支五不遇（协纪按语不取）');
-    if (z.note) other.push(`《选择》原书注：${z.note}`);
+    // 录文的存疑记号 [?] 不给读者看（第二轮 AI 用户试用）
+    if (z.note) other.push(`《选择》原书注：${z.note.replace(/\[\?\][，,\s]*/g, '').replace(/[，,]\s*(?=；|$)/g, '')}`);
     if (daoName(z.dao) !== name) other.push(`《选择》直时图此时作${z.dao}`);
     return { zhi: h, range: rangeOf(i), dao: `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yiBy, jiBy, yi: DAO_YI[name], good, bad, notes, ref, other };
   });

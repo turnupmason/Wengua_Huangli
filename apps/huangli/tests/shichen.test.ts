@@ -185,3 +185,7 @@ it('给用户看的文字不出现内部计算用语', () => {
     }
   }
 });
+
+it('《选择》原书注不带录文的存疑记号 [?]（六十日都查）', () => {
+  for (let i = 0; i < 60; i++) expect(JSON.stringify(shichenOf(addDays('2026-12-01', i)).hours)).not.toContain('[?]');
+});

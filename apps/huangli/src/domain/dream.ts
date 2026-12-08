@@ -30,21 +30,48 @@ export const TONGYI: Record<string, string> = {
   爬山: '山 攀登', 登山: '山 攀登', 上楼: '楼梯', 下楼: '楼梯',
   生病: '疾病', 住院: '医院 疾病', 打针: '注射',
   尿: '厕所', 小便: '厕所', 大便: '排泄物 排便', 屎: '排泄物',
-  手机: '电话', 电脑: '计算机', 老虎: '动物', 虎: '动物', 野兽: '动物',
+  手机: '电话', 手機: '电话', 电脑: '计算机', 老虎: '动物', 虎: '动物', 野兽: '动物',
+  // 第二轮试用认不出的常见说法（n1 n2 n5）
+  前任: '情人', 前男友: '情人', 前女友: '情人', 旧情人: '情人', 红包: '钱 礼物', 压岁钱: '钱 礼物',
+  新鞋: '鞋子', 鞋: '鞋子', 外孙: '孩子', 孙子: '孩子', 孙女: '孩子', 儿子: '孩子', 彩票: '钱 数字', 买彩票: '钱 数字', 万字: '钱 数字',
 };
+/** 只占位、不对应条目的说法：「死去的老母亲」说的是母亲，不是「死」；「手表」不是「手」。 */
+export const STOP = ['死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费'];
 
-/** 梦里出现的象征：描述里含有的条目名（或同义说法对应的条目）优先（长名在前），其次条目名含描述中的词。 */
+/**
+ * 梦里出现的象征：描述里含有的条目名（或同义说法对应的条目）优先（长名在前），其次条目名含描述中的词。
+ * 长词先认：已被长词占去的字不再拆出短条目（「手机」不再认成「手」，「死去的老母亲」不再拆出「死」）。
+ */
 export function matchDream(all: DreamSymbol[], q: string, limit = 24): DreamSymbol[] {
   const text = q.replace(/\s+/g, '');
   const terms = q.split(/[\s，。、；,.;!?！？]+/).filter((t) => t.length >= 2);
-  const alias = new Set(Object.entries(TONGYI).flatMap(([k, v]) => (text.includes(k) ? v.split(' ') : [])));
+  const words: [string, string[]][] = [
+    ...all.map((d): [string, string[]] => [d.name, [d.name]]),
+    ...Object.entries(TONGYI).map(([k, v]): [string, string[]] => [k, v.split(' ')]),
+    ...STOP.map((k): [string, string[]] => [k, []]),
+  ].sort((a, b) => b[0].length - a[0].length);
+  const used = new Array<boolean>(text.length).fill(false);
+  const found = new Set<string>();
+  for (const [w, to] of words) {
+    for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) {
+      if (used.slice(at, at + w.length).some(Boolean)) continue;
+      used.fill(true, at, at + w.length);
+      for (const n of to) found.add(n);
+    }
+  }
   return all
-    .map((d) => ({ d, s: text.includes(d.name) || alias.has(d.name) ? 10 + d.name.length : terms.some((t) => d.name.includes(t)) ? 1 : 0 }))
+    .map((d) => ({ d, s: found.has(d.name) ? 10 + d.name.length : terms.some((t) => d.name.includes(t)) ? 1 : 0 }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((x) => x.d);
 }
 
-/** 条目里的简写符号换成句子：「A=B」→「A，表示B」。 */
-export const readable = (t: string) => t.replace(/\s*[=＝]\s*/g, '，表示').replace(/\s*→\s*/g, '，所以').replace(/\//g, '、');
+/** 「A=B」里 A 是学派、宗教、文化时，说成「A认为是B」，不说「A，表示B」。 */
+const SCHOOL = /(?:弗洛伊德|荣格|阿德勒|心理分析|精神分析|基督教|佛教|印度教|伊斯兰教|犹太教|神秘主义|文化|传说|神话)$/;
+/** 条目里的简写符号换成句子：「A=B」→「A代表B」，「A→B」→「A，引申为B」（不说「所以」：前后多半不是因果）。 */
+export const readable = (t: string) =>
+  t
+    .replace(/([^；;，,。（(]*?)\s*[=＝]\s*/g, (_, a: string) => (SCHOOL.test(a) ? `${a}认为是` : `${a}代表`))
+    .replace(/\s*→\s*/g, '，引申为')
+    .replace(/\//g, '、');

@@ -9,12 +9,33 @@
 /** 含这些字样的句子整句不显示。 */
 export const INTERNAL =
   /己语|己語|引语|引語|【提示】|≤\s*15|无新增事实|無新增事實|產品|AI|Claude|字小|存疑|程序|产品|测试|JSON|App|现行|审定|录入|整理|盘点|覆盖|逐页|逐条|逐段|逐格|分篇|候选|入口|本表为准|页码|书页|核对|校核|待核|待考|主会话|sha256|Desktop|docs\/|sources\/|knowledge\/|\.(json|jsonl|tsv|md|py|js|mjs|pdf|PDF|docx|txt)\b|Git|台账|创始人|交付|OCR|转录|看图|渲染|PDF|已录|规则集|底本|沿用旧版|代码|编程|脚本|校勘|校对|卷界|区间|笔记者|会话|录文|图版|草稿|检查|照录|照印|待对照|待补|体例约定|名目增删|印本|排印|格全符|全合|逐小节|版心|补白|空白頁|空白页|书志|下栏|上栏|(?:例式|订讹|续至)\s*\d{3,4}|[A-Za-z]{4,}/;
+/**
+ * 知识稿（docs/knowledge/ 的整理笔记）另加的整句过滤：更正与录入记录、扫描与实现说明、稿次代号、删页码后的残句
+ * （第二轮 AI 用户试用：「更正表」「缺扫」「文本层不可见」「演变图在 顶」「符合率…可以直接写成算法」等外露）。
+ * 白话书页（docs/dianji/）不套用：那里的「本页」「空白」是正文用语。
+ */
+export const DRAFT =
+  /更正|注译者|知识点|遗漏的|未载的|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|影像|文本层|未实现|外部数据|外部表|需外部|译注本|推算校验|机读|疑点|KX|建议改|仓库|符合率|写成算法|下半页|半页|卷[〇一二三四五六七八九十]+完|空白|本页|本段|他段|各段|演变图|\d+\s*幅|输[入出][：:]|回验|校记|放大|刘本|孙本|本稿|主稿|据图|可删|读不清|待查|自拟|整理者|任务书|叶序|\{"|(?<![人代家宋唐明清])笔记|[在跨见]\s+(?:[顶底；;，。、]|$)/;
+/** 知识稿里这些标题下的整节不显示（编辑过程，不是书的内容）。 */
+const DRAFT_SECTION =
+  /更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|^Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|^\(?[a-d]\)|^[a-d]\d\s/;
+/** 知识稿里这些小标题改名：书的内容保留，只换掉编辑口吻的标题。 */
+const DRAFT_HEADING: [RegExp, string][] = [
+  [/^.*(?:遗漏|漏记|未收|未记|缺|未载|没有)的知识点.*$/, '补记'],
+  [/^注译者知识点.*$/, '今人注'],
+  [/本段要点/, '要点'],
+  [/可(?:推算|编程)的?(?:算法|方法清单)/, '推法'],
+];
+
 /** 这些标题下的整节不显示。 */
 const INTERNAL_SECTION = /复现|覆盖|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围/;
 
-/** 一段文字：台账编号换书名，去页码、段号、版本号、英文括注，含内部字样的句子整句去掉。 */
-export function cleanText(s: string, titles: Record<string, string> = {}): string {
+/** 一段文字：台账编号换书名，去页码、段号、版本号、英文括注，含内部字样的句子整句去掉。strict：知识稿，另套 DRAFT。 */
+export function cleanText(s: string, titles: Record<string, string> = {}, strict = false): string {
   let t = s
+    // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
+    .replace(/\s*(?:\[\?\]|[（(]\?[）)])/g, '')
+    .replace(/\*\*(.+?)\*\*/g, (m, x: string) => (/[。；;]$/.test(x) ? `**${x.slice(0, -1)}**${x.slice(-1)}` : m))
     .replace(/B\d{3}(?=\s*《)/g, '')
     .replace(/B(\d{3})(?!\d)/g, (_, n) => titles[`B${n}`] ?? '')
     .replace(/[a-z]+(?:-[a-z]+)*@\d+\.\d+\.\d+/g, '')
@@ -22,7 +43,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}): strin
     .replace(/[（(]可编程[^）)]*[）)]/g, '')
     .replace(/可编程/g, '可推算')
     .replace(/[（(][^（）()]*?\bp\d{2,3}[^（）()]*?[）)]/g, '')
-    .replace(/\bp\d{2,3}(?:\s*[–\-~]\s*p?\d{2,3})?/g, '')
+    .replace(/\bp\.?\d{1,4}(?:\s*[–\-~]\s*p?\d{1,4})?/g, '')
     .replace(/[（(]\s*段[\s\d–\-、，,]*[）)]/g, '')
     .replace(/段\s*\d+(?:\s*[–\-]\s*\d+)?/g, '')
     .replace(/[（(][^（）()]*(?:书页|PDF|叶\s*\d|\d[RL])[^（）()]*[）)]/g, '')
@@ -30,11 +51,23 @@ export function cleanText(s: string, titles: Record<string, string> = {}): strin
     .replace(/[（(]?\[\d{2,5}\](?:\s*[–\-]\s*\[\d{2,5}\])?[）)]?/g, '')
     .replace(/[（(]?¶\d+(?:\s*[–\-]\s*¶?\d+)?[）)]?/g, '')
     .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, '');
+  if (strict)
+    t = t
+      // 知识稿里以数字起头的括注是页段位置，如「（126，卷二末，边界）」；「（属某书详录）」「（见 02 稿）」是篇间指引
+      .replace(/[（(]\s*\d+[，,、][^（）()]*[）)]/g, '')
+      .replace(/[（(][^（）()]*(?:详录|\d\s*稿)[^（）()]*[）)]/g, '')
+      .replace(/注译者知识点[：:]\s*/g, '今人注：')
+      .replace(/象辞要点/g, '象辞大意');
+  // 含内部字样的括注只去括注，不连累整句（如标题「各笔画组字数（本段）」）
+  const bad = (c: string) => INTERNAL.test(c) || (strict && DRAFT.test(c));
+  t = t.replace(/[（(][^（）()]*[）)]/g, (m) => (bad(m) ? '' : m));
   // 按句（。；;）切开，含内部字样的整句去掉
   t = t
     .split(/(?<=[。；;])/)
-    .filter((c) => !INTERNAL.test(c))
+    .filter((c) => !bad(c))
     .join('');
+  // 整句去掉后落单的「**」去掉（不然页面上露出两个星号）
+  if ((t.match(/\*\*/g) ?? []).length % 2) t = t.replace(/\*\*(?!.*\*\*)/, '');
   return t
     .replace(/[（(]\s*[，、；;·]?\s*[）)]/g, '')
     .replace(/\s{2,}/g, ' ')
@@ -42,8 +75,8 @@ export function cleanText(s: string, titles: Record<string, string> = {}): strin
     .trim();
 }
 
-/** 整篇 Markdown：去掉一级标题（页面已有书名）、开头的出处引用块与内部小节（行留空，行号不变）。 */
-export function cleanMarkdown(src: string): string {
+/** 整篇 Markdown：去掉一级标题（页面已有书名）、开头的出处引用块与内部小节（行留空，行号不变）。strict：知识稿。 */
+export function cleanMarkdown(src: string, strict = false): string {
   const lines = src.replace(/\r/g, '').split('\n');
   let skipLevel = 0;
   return lines
@@ -53,7 +86,9 @@ export function cleanMarkdown(src: string): string {
         const level = h[1].length;
         if (level === 1) return '';
         if (skipLevel && level <= skipLevel) skipLevel = 0;
-        if (!skipLevel && INTERNAL_SECTION.test(h[2])) skipLevel = level;
+        const head = strict ? DRAFT_HEADING.reduce((t, [re, to]) => t.replace(re, to), h[2]) : h[2];
+        if (!skipLevel && (INTERNAL_SECTION.test(head) || (strict && DRAFT_SECTION.test(head.replace(/[（(][^）)]*[）)]?/g, ''))))) skipLevel = level;
+        if (!skipLevel && head !== h[2]) return `${h[1]} ${head}`;
       }
       if (skipLevel) return '';
       if (i < 30 && l.startsWith('>')) return ''; // 篇首引用块全是出处与整理说明
@@ -62,31 +97,79 @@ export function cleanMarkdown(src: string): string {
     .join('\n');
 }
 
-/** 整篇清理后再逐行清理文字：表格逐格、标题与列表保留记号；代码块整块判断；行号不变。 */
-export function cleanDoc(src: string, titles: Record<string, string> = {}): string {
-  const lines = cleanMarkdown(src).split('\n');
+/** 表格里只记出处位置的列（页码、段号、分段稿等）；知识稿另加叶、段、机读表等。「行」「依据」「数据」在书里是正文列，不算。 */
+const LOC_COL = /^(?:页|页码|页次|书页|PDF\s*页?|段号|分段稿)$/;
+const LOC_COL_DRAFT = /^(?:叶|段|分段原号|原号|出处页|行号|脚本|文件|机读表?)$/;
+const SEP = /^\|[\s|:-]*-[\s|:-]*\|$/;
+/**
+ * 逐张表处理（行号不变）：dropCol 为真的列去掉，dropTable 为真整张去掉；
+ * 只剩空格的行挪到表尾留空，不把表格截成两段（截断后下半截会露出竖线）。
+ */
+function eachTable(
+  out: string[],
+  dropCol: (head: string, body: string[]) => boolean,
+  dropTable: (head: string[]) => boolean = () => false,
+  cell: (head: string, c: string) => string = (_, c) => c,
+) {
+  for (let i = 0; i < out.length; i++) {
+    if (!out[i].startsWith('|') || !SEP.test(out[i + 1] ?? '')) continue;
+    let j = i + 2;
+    while (j < out.length && out[j].startsWith('|')) j++;
+    const rows = out.slice(i, j).map((l) => l.replace(/^\||\|$/g, '').split(/(?<!\\)\|/));
+    const head = rows[0];
+    for (const r of rows.slice(2)) r.forEach((c, n) => (r[n] = cell(head[n]?.trim() ?? '', c)));
+    if (dropTable(head.map((c) => c.trim()))) {
+      for (let k = i; k < j; k++) out[k] = '';
+    } else {
+      const drop = head.map((h, c) => dropCol(h.trim(), rows.slice(2).map((r) => r[c]?.trim() ?? '')));
+      const keep = drop.every(Boolean) ? rows : rows.map((r) => r.filter((_, c) => !drop[c]));
+      const lines = keep.map((r) => `|${r.join('|')}|`);
+      const body = lines.slice(2).filter((l) => !/^\|[\s|]*\|$/.test(l));
+      const kept = body.length || j - i === 2 ? [lines[0], lines[1], ...body] : [];
+      // 没有改动的表原样留着
+      if (drop.some(Boolean) || kept.length !== j - i || lines.some((l, k) => l.replace(/\|$/, '') !== out[i + k].replace(/\|$/, '')))
+        for (let k = i; k < j; k++) out[k] = kept[k - i] ?? '';
+    }
+    i = j - 1;
+  }
+}
+
+/** 整篇清理后再逐行清理文字：表格逐格、标题与列表保留记号；代码块整块判断；行号不变。path 在 knowledge/ 下的按知识稿从严。 */
+export function cleanDoc(src: string, titles: Record<string, string> = {}, path = ''): string {
+  const strict = path.startsWith('knowledge/');
+  const lines = cleanMarkdown(src, strict).split('\n');
+  // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
+  // 表头注「（…页）」的列：条目后的页码去掉（如《解梦大全》主题索引「论梦 18–24」）
+  eachTable(
+    lines,
+    (h) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h)) || (!!h && !cleanText(h, titles, strict)),
+    (head) => strict && head.includes('实现'),
+    (h, c) => (/页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
+  );
   // 代码块整块判断：含内部字样（脚本命令、哈希、路径）的整块不显示，其余原样
   for (let i = 0; i < lines.length; i++) {
     if (!lines[i].startsWith('```')) continue;
     let j = i + 1;
     while (j < lines.length && !lines[j].startsWith('```')) j++;
-    if (INTERNAL.test(lines.slice(i, j + 1).join('\n'))) for (let k = i; k <= j && k < lines.length; k++) lines[k] = '';
+    const block = lines.slice(i, j + 1).join('\n');
+    if (INTERNAL.test(block) || (strict && DRAFT.test(block))) for (let k = i; k <= j && k < lines.length; k++) lines[k] = '';
     i = j;
   }
   let code = false;
   const out = lines.map((l) => {
     if (l.startsWith('```')) code = !code;
     if (code || l.startsWith('```') || !l.trim()) return l;
-    if (l.trim().startsWith('|')) return l.split('|').map((c) => (/^\s*:?-{2,}:?\s*$/.test(c) ? c : ` ${cleanText(c, titles)} `)).join('|').trim();
+    if (l.trim().startsWith('|')) return l.split('|').map((c) => (/^\s*:?-{2,}:?\s*$/.test(c) ? c : ` ${cleanText(c, titles, strict)} `)).join('|').trim();
     const m = l.match(/^(\s*(?:#{1,6}|[-*+]|\d+[.)])\s+)(.*)$/);
     if (m) {
-      const rest = cleanText(m[2], titles);
+      const rest = cleanText(m[2], titles, strict);
       return rest ? m[1] + rest : '';
     }
-    return cleanText(l, titles);
+    return cleanText(l, titles, strict);
   });
-  // 表格里整行只剩空格的去掉；标题下面一直到下一个同级标题都空了，标题也去掉
-  for (let i = 0; i < out.length; i++) if (/^\|[\s|]*\|$/.test(out[i]) && !/^\|[\s|:-]*-[\s|:-]*\|$/.test(out[i])) out[i] = '';
+  // 清理后整列空白的列、整行空白的行去掉（表头可以空，如《八字合婚》纳音表）
+  eachTable(out, (_h, body) => body.length > 0 && body.every((c) => !c));
+  // 标题下面一直到下一个同级标题都空了，标题也去掉
   for (let i = 0; i < out.length; i++) {
     const h = out[i].match(/^(#{1,6})\s/);
     if (!h) continue;
@@ -110,6 +193,7 @@ export function cleanTitle(s: string, titles: Record<string, string> = {}): stri
   return cleanText(
     last
       .replace(/^B\d{3}-?/, '')
+      .replace(/^\d{2}-¶\d+-\d+-/, '')
       .replace(/^[^-\s]+-\d+-/, '')
       .replace(/^\d{2}(-\d{2})?-/, '')
       .replace(/^part\d+-/, '')
@@ -141,5 +225,12 @@ export function noteTitle(cleaned: string): string {
   return '';
 }
 
+/** 分段笔记的篇名取不到时，用一级标题括注里的章节名，如「（第 6 章 起名最新汉字库）」。 */
+export function h1Title(raw: string): string {
+  const m = raw.split('\n', 1)[0].match(/^#\s.*[（(](.+)[）)]\s*$/);
+  const t = m ? cleanText(m[1].split(/[；;]/)[0].replace(/[（(][^）)]*[）)]/g, ''), {}, true).replace(/^[\s·]+|[\s·，,]+$/g, '') : '';
+  return t.length > 24 ? `${t.slice(0, 24)}…` : t;
+}
+
 /** 不在 App 上列出的文件：扫描书签、交接稿、对照录文，以及只有总目与覆盖说明的总览页。 */
-export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|B013-鳌头通书\.md$|B083-择吉术\.md$/i;
+export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|对勘|B013-鳌头通书\.md$|B083-择吉术\.md$/i;

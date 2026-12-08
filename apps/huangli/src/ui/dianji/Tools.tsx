@@ -245,6 +245,7 @@ function DreamTool() {
       {ran && Array.isArray(all) && (
         <section className="pro-card">
           <h3>梦里的象征<small>共找到 {hits.length} 个；出自《解梦大全》</small></h3>
+          <p className="dj-lead">这里的解释出自《解梦大全》，是美国人编的西方解梦书，讲梦里东西的象征和做梦人的心理；中国传统的周公解梦，本应用暂未收录。</p>
           {hits.length ? <ul className="dj-cards">{hits.map(card)}</ul> : <p className="dj-lead">没有找到对应的象征。换个说法试试，比如写出梦里出现的具体东西（蛇、水、房子、考试……），或在下面按类别浏览。</p>}
           <p className="dj-lead">
             怎么看这些解释：书的作者认为，梦主要反映做梦人自己的心理和处境，不是固定的吉凶预言。同一个象征，要结合三样东西来看——梦里出现的「符号」、做梦时的「情绪」、以及你现在生活中的「处境」。先想想梦里的东西在你现实里意味着什么，再参看上面的解释。

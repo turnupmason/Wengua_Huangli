@@ -87,6 +87,13 @@ function SearchBox({ initial = '' }: { initial?: string }) {
   );
 }
 
+/** 书目计数：书单里有当代著作，不能统称「古籍」（第二轮 AI 用户试用）。 */
+function bookCount(idx: DianjiIndex): string {
+  const all = idx.fields.flatMap((f) => f.books);
+  const modern = all.filter((b) => b.era.startsWith('当代')).length;
+  return modern ? `共 ${all.length} 部典籍（古籍 ${all.length - modern} 部，当代著作 ${modern} 部）。` : `共 ${all.length} 部。`;
+}
+
 function Home({ ctx }: { ctx: Ctx }) {
   const idx = ctx.index;
   return (
@@ -94,8 +101,8 @@ function Home({ ctx }: { ctx: Ctx }) {
       <header className="dj-head">
         <h1>典籍</h1>
         <p className="pro-intro">
-          历代择日、合婚、风水、天文历算等古籍的要义，按领域分门，每本附摘要、目录与全文。
-          {idx && ` 共 ${idx.fields.reduce((n, f) => n + f.books.length, 0)} 部。`}
+          历代择日、合婚、风水、天文历算等典籍的要义，按领域分门，每本附摘要、目录与全文。
+          {idx && ` ${bookCount(idx)}`}
         </p>
         <SearchBox />
       </header>
@@ -195,7 +202,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       </section>
       {(b.docs.length > 1 || b.toc.length > 0) && (
         <details className="pro-card dj-files" open={!q.get('d')}>
-          <summary>目录<small>{b.docs.length > 1 ? `${b.docs.length} 篇` : `${b.toc.length} 节`}</small></summary>
+          <summary>目录</summary>
           {b.docs.length > 1 ? (
             <ol>
               {b.docs.map((x, i) => (
@@ -336,10 +343,11 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 <section key={path} className="pro-card dj-hits">
                   <h3>{hits[0].book}<small>{hits[0].title}</small></h3>
                   <ul>
-                    {hits.map((h) => (
+                    {hits.map((h, k) => (
                       <li key={h.line}>
                         <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={savePos}>
-                          {h.heading && <small>{h.heading}</small>}
+                          {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
+                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{h.heading}</small>}
                           <span>{mark(h.text)}</span>
                         </a>
                       </li>

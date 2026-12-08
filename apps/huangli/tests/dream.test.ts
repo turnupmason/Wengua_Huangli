@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { dreamIndex } from '../server/knowledge';
 import { readFileSync } from 'node:fs';
-import { TONGYI, matchDream } from '../src/domain/dream';
+import { TONGYI, matchDream, readable } from '../src/domain/dream';
 import { toJian, ziLib } from '../src/domain/qiming';
 
 const files = { list: async () => [], read: (p: string) => readFile(path.join(path.resolve('../../docs'), p), 'utf8') };
@@ -44,5 +44,26 @@ describe('解梦', () => {
     const all = await dreamIndex(files, {});
     const bad = all.filter((d) => /【|注意：|整理|对照|[A-Za-z]{4,}/.test(d.text)).map((d) => `${d.name}：${d.text}`);
     expect(bad.slice(0, 5)).toEqual([]);
+  });
+  it('长词先认，不拆出单字条目（第二轮试用：「手机」认成「手」，「死去的老母亲」拆出「死」）', async () => {
+    const all = await dreamIndex(files, {});
+    const hit = (q: string) => matchDream(all, q).map((d) => d.name);
+    expect(hit('梦见手机掉了')).toEqual(['电话']);
+    expect(hit('夢見手機')).toEqual(['电话']);
+    expect(hit('梦见死去的老母亲')).toEqual(['母亲']);
+    expect(hit('梦见前任')).toContain('情人');
+    expect(hit('梦见红包')).toEqual(expect.arrayContaining(['钱', '礼物']));
+    expect(hit('梦见穿新鞋')).toContain('鞋子');
+    expect(hit('梦见孩子哭')).toEqual(expect.arrayContaining(['孩子', '眼泪']));
+  });
+  it('释义读得通：不留「所以」残句，括号、书名号、引号成对', async () => {
+    const all = await dreamIndex(files, {});
+    const texts = all.map((d) => `${d.name}：${readable(d.text)}`);
+    expect(all.filter((d) => readable(d.text).includes('所以') && !d.text.includes('所以')).map((d) => d.name)).toEqual([]);
+    const n = (t: string, re: RegExp) => (t.match(re) ?? []).length;
+    expect(texts.filter((t) => n(t, /[（(]/g) !== n(t, /[）)]/g) || n(t, /「/g) !== n(t, /」/g) || n(t, /《/g) !== n(t, /》/g))).toEqual([]);
+    expect(readable('早期基督徒以鱼为标志→耶稣')).toBe('早期基督徒以鱼为标志，引申为耶稣');
+    expect(readable('暴毙=愤怒；基督教=邪恶、诱惑')).toBe('暴毙代表愤怒；基督教认为是邪恶、诱惑');
+    expect(texts.find((t) => t.startsWith('鱼：'))).toContain('早期基督徒以鱼作为耶稣的标志');
   });
 });
