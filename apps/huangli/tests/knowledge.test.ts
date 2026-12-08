@@ -6,6 +6,20 @@ import path from 'node:path';
 import { handleKnowledgeRequest, resetKnowledgeIndex, suggestCandidates, type KnowledgeFiles } from '../server/knowledge';
 import { DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { foldSections, parseMarkdown } from '../src/ui/dianji/Markdown';
+import { deEng } from '../src/domain/dianjiClean';
+
+describe('第四轮 J-02 J-10：知识稿工程腔与校字记录只在显示时改', () => {
+  it('可推算、输入输出、阈值、不可复现、原印', () => {
+    expect(deEng('判定：输入 印旺度、财星有无气 → 输出 用法')).toBe('判定：由印旺度、财星有无气推出用法');
+    expect(deEng('可推算步骤：')).toBe('推法：');
+    expect(deEng('**任氏**（判定步骤，可推算）：')).toBe('**任氏**（判定步骤）：');
+    expect(deEng('日干旺衰评分阈值')).toBe('日干旺衰评分界限');
+    expect(deEng('流月卦 1 例不可复现')).toBe('流月卦有 1 例按书中数字推不出同样结果');
+    expect(deEng(' 项（原印「颈」?） ')).toBe(' 项 ');
+    expect(deEng('原印「丁壬水运」，当作「丁壬木运」')).toBe('原书印作「丁壬水运」，当作「丁壬木运」');
+    expect(deEng('不依赖直接感官输入，而幻觉')).toBe('不依赖直接感官输入，而幻觉'); // 《解梦大全》正文不动
+  });
+});
 
 const root = path.resolve('../../docs');
 const files: KnowledgeFiles = {
@@ -160,7 +174,8 @@ describe('/api/knowledge', () => {
   it('第三轮典籍：协纪篇名不重复、滴天髓算法节撤下、六壬段号与校记旗标清掉、地母经标原文', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const b007 = idx.fields.flatMap((f) => f.books).find((b) => b.id === 'B007')!.docs.map((d) => d.title);
-    expect(b007).toEqual(expect.arrayContaining(['前言、目录，卷一（上） 本原一', '卷七 义例五，卷八（上）', '卷十四 年表一（甲子至癸酉详注）', '卷十四至十九 年表（六十年）']));
+    expect(b007).toEqual(expect.arrayContaining(['卷首与卷一（上） 本原一', '卷七至卷八（上） 义例五', '年表详注（甲子至癸酉）', '卷十四至十九 年表（六十年）'])); // 第四轮 J-12：卷十四只出现一次
+    expect(b007.filter((t: string) => t.includes('卷十四')).length).toBe(1);
     expect(new Set(b007).size).toBe(b007.length);
     const doc = async (p: string) => ((await call(`/api/knowledge/doc?p=${encodeURIComponent(p)}`, true)).body as { text: string }).text;
     const b087 = await doc('knowledge/bazi/B087-滴天髓.md');

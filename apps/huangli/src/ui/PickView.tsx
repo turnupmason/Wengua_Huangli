@@ -983,7 +983,9 @@ const origLine = (r: string) =>
     .replace(/本口径从/g, '这里从')
     // 第四轮 A-04：两套黄道黑道各标出处
     .replace(/^(黄道|黑道|可用|不宜)，(\S{3,4})（(吉|凶)）$/, '黄道黑道（青龙起例，和撕页同一套）：$1；值日星宿：$2（$3）')
-    .replace(/^黑道日(：.*)?$/, (_x, t: string | undefined) => `《玉匣记》建除口诀：黑道日（和上面青龙起例的黄道黑道是两套算法，只用于《玉匣记》这一部书）${t ?? ''}`);
+    .replace(/^黑道日(：.*)?$/, (_x, t: string | undefined) => `《玉匣记》建除口诀：黑道日（和上面青龙起例的黄道黑道是两套算法，只用于《玉匣记》这一部书）${t ?? ''}`)
+    // 第四轮 J-14：「臞仙（人和）」说清是它给日子分的哪一档
+    .replace(/臞仙（([^）]+)）/g, (_x, g: string) => `臞仙（这天是它分的「${g}」日${/和/.test(g) ? '，属最好的一档' : ''}）`);
 /** 这件事的专门吉日名单出自哪部书：一批事项《玉匣记》没有专篇，用《鳌头通书》的名单（第四轮 A-01：开头写《玉匣记》，引的却是《鳌头》）。 */
 const listBook = (j: Judged) => { const m = [...j.ji, ...j.reasons].map((r) => /（《([^》]+)》）》之列/.exec(r)).find(Boolean); return m ? `《${m[1]}》` : '《玉匣记》'; };
 
@@ -1132,7 +1134,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
             );
           })()}
           <details className="alm-orig">
-            <summary>点击看各书判定一览（原话）</summary>
+            <summary>点击看各书判定一览</summary>
             {j.zonghe?.why.map((r) => <p key={r}>{origLine(r)}</p>)}
             {/* 第四轮 F-16：剃胎头的两说只在相关那天列 */}
             {[...j.reasons, ...j.ji, ...j.cautions.filter((c) => (ev === 'titai' ? titaiNoteShown(c, j) : true))].map((r) => <p key={r}>{origLine(r)}</p>)}

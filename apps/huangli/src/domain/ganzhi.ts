@@ -39,3 +39,5 @@ export function liuqin(me: string, other: string): '父母' | '子孙' | '官鬼
   return '妻财';
 }
 export const CHONG = (z: string) => zhiAt(zi(z) + 6);
+/** 公历某天（YYYY-MM-DD）的日干支：2026-12-08 是丙辰日（六十甲子第 53 个），往前往后按天数推。 */
+export const dayGz = (date: string) => JIAZI[((52 + Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse('2026-12-08T00:00:00Z')) / 86400000)) % 60 + 60) % 60];

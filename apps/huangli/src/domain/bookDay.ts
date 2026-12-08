@@ -107,7 +107,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         { label: '总断', text: verdict },
         ...line('宜', day.yi.join('、')),
         ...line('忌', day.ji.join('、')),
-        ...line('应验之说', day.ying),
+        // 第四轮 I-19（n1）：吓人的应验之说加一句白话
+        ...line('应验之说', day.ying && (/杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? `${day.ying}（旧时的应验说法，只是老说法，不必当真）` : day.ying)),
         ...line(`${gz}日细判`, g ? `${g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '书中未单列此干支' : ''),
       ],
     });
@@ -148,7 +149,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《宿曜经》',
       title: `月宿：${s(xiu)}宿`,
-      plain: `这天是${s(xiu)}宿，经里归为「${group}」一类${GROUP_SAY[group] ? `，${GROUP_SAY[group]}` : ''}。${cy ? `这天裁新衣，经里说${cy}。` : ''}经里的宜忌多是古印度的事（作法、调象马之类），今天大多用不上。`,
+      // 第四轮 I-19（y3）：裁衣一句放在「古印度的旧说」之后，不单独吓人
+      plain: `这天是${s(xiu)}宿，经里归为「${group}」一类${GROUP_SAY[group] ? `，${GROUP_SAY[group]}` : ''}。经里的宜忌多是古印度的事（作法、调象马之类），今天大多用不上${cy ? `；比如经里说这天裁新衣${cy}，只是旧说` : ''}。`,
       lines: [
         { label: '推法', text: `农历${MON[lm - 1]}月十五日为${s(yx.wang_xiu[lm])}宿，${lunar.getDayInChinese()}数得${s(xiu)}宿` },
         { label: '宿性', text: `${s(info.group_juanxia)}类` },

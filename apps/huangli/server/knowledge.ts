@@ -154,6 +154,8 @@ export async function search(
   if (!terms.length) return out;
   const res = terms.map((t) => termPattern(t, opt.variants ?? new Map()));
   const forms = new Set<string>();
+  // 先收齐命中再排：白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
+  const all: { hit: (typeof out.hits)[number]; rank: number }[] = [];
   for (const f of built0.index.fields)
     for (const b of f.books) {
       let n = 0;
@@ -168,16 +170,19 @@ export async function search(
           n++;
           if (!shown) return;
           out.total++;
-          if (out.total <= offset || out.hits.length >= SEARCH_PAGE) return;
           for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
           const text = plain(line.replace(/\|/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
-          out.hits.push({ path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) });
+          all.push({
+            rank: /诅咒|咒[人死]|针扎|厌胜|魇|使对方/.test(line) ? 2 : table ? 1 : 0,
+            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
+          });
         });
       }
       if (n) out.books.push({ id: b.id, title: b.title, field: f.id, n });
     }
+  out.hits = all.sort((a, b) => a.rank - b.rank).slice(offset, offset + SEARCH_PAGE).map((x) => x.hit);
   out.forms = [...forms];
   if (!out.total && !opt.book && !opt.field) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map());
   return out;

@@ -495,7 +495,7 @@ function DayTool() {
   };
   return (
     <div className="dj-tool">
-      <Form title="选一个日子" onRun={run} busy={busy} stale={!!ran && ran !== date} note="同一天，不同的古书有不同的看法。选一个日期，点「测算」，看《董公选择日要览》《诹吉便览》《宿曜经》《禽星易见》《备急千金要方》各怎么说。">
+      <Form title="选一个日子" lead={<><b>怎么用</b>：日期已填好今天，想看别的日子就改一下，再点下面的「测算」。</>} onRun={run} busy={busy} stale={!!ran && ran !== date} note="同一天，不同的古书有不同的看法。选一个日期，点「测算」，看《董公选择日要览》《诹吉便览》《宿曜经》《禽星易见》《备急千金要方》各怎么说。">
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : res === 'empty' ? '请先选一个日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />

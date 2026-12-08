@@ -14,6 +14,10 @@ import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, ChunkFailed, useRemote } from '../common';
 import { Markdown, type MdLinks } from './Markdown';
+import { dayGz } from '../../domain/ganzhi';
+
+/** 本机的今天（YYYY-MM-DD）。 */
+const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 import '../../dianji.css';
 
 const Tools = lazy(() => import('./Tools').catch(() => ({ default: ChunkFailed })));
@@ -265,6 +269,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>讲什么</dt><dd>{b.about}</dd>
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>
+        {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
+        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；别的日子是什么干支，可以在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}

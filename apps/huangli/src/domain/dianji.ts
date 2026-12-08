@@ -161,6 +161,16 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B018', section: '仕进与学业', why: '老黄历里读书、求官的宜忌' },
     ],
   },
+  // 第四轮 J-06（k22）：出门远行、买车
+  {
+    id: 'chuxing',
+    label: '出门远行',
+    picks: [
+      { book: 'B018', section: '十二、出行', why: '老黄历里出门、远行挑什么日子，哪些日子不宜动身' },
+      { book: 'B007', section: '卷六：义例四——三合系月神与往亡、归忌等', why: '「往亡」「归忌」是什么：黄历上说不宜出行、不宜回家的日子从哪来' },
+      { book: 'B011', section: '出行与经商', why: '出行、行船、经商的逐月吉日，喜神方位一类讲究' },
+    ],
+  },
   {
     id: 'baobao',
     label: '宝宝孕产',

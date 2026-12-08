@@ -7,6 +7,14 @@ import { basename, resolve } from 'node:path';
 import { Lunar } from 'lunar-javascript';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, type BookEntry } from '../src/domain/bookDay';
 
+import { Solar } from 'lunar-javascript';
+import { dayGz } from '../src/domain/ganzhi';
+
+it('第四轮 J-04：日干支（典籍书页「今天是某日」）与历法库一致', () => {
+  for (const d of ['1901-01-01', '1999-12-31', '2026-12-08', '2027-02-06', '2099-12-31'])
+    expect(dayGz(d), d).toBe(Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar().getDayInGanZhi());
+});
+
 const tables = Object.fromEntries(
   [...BOOK_DAY_TABLES, ...BOOK_YEAR_TABLES].map((p) => [basename(p), JSON.parse(readFileSync(resolve('../../docs', p), 'utf8'))]),
 );
@@ -70,7 +78,7 @@ describe('bookDay', () => {
   it('第三轮试用：每本书一句白话；月份写「正月」不写「一月」', () => {
     expect(day.every((e) => e.plain.length > 4)).toBe(true);
     expect(pick(day, '《董公选择日要览》').plain).toBe('董公说这天很好，宜小小修为，忌大作。');
-    expect(pick(day, '《宿曜经》').plain).toContain('这天裁新衣，经里说会遭盗贼');
+    expect(pick(day, '《宿曜经》').plain).toContain('比如经里说这天裁新衣会遭盗贼，只是旧说');
     const jan = bookDay(2026, 2, 20, tables); // 寅月
     expect(pick(jan, '《董公选择日要览》').get('月份')).toMatch(/^正月（寅月/);
     expect(jan.flatMap((e) => [e.title, ...e.lines.map((l) => l.text)]).join('')).not.toMatch(/一月/);

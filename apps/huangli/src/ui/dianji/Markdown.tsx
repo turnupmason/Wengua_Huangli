@@ -195,6 +195,7 @@ function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) =>
   const side = useRef<HTMLElement>(null);
   useEffect(() => {
     let last = window.scrollY;
+    let idle = 0;
     const on = () => {
       const y = window.scrollY;
       setFar(y > 900);
@@ -202,10 +203,16 @@ function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) =>
       if (end || y < last - 8) setHide(false);
       else if (y > last + 8) setHide(true);
       if (Math.abs(y - last) > 8) last = y;
+      // 停下来读的时候（3 秒不动）也收起，免得压住表格右边的字（第四轮 J-13）；读到底不收
+      window.clearTimeout(idle);
+      if (!end && y > 200) idle = window.setTimeout(() => setHide(true), 3000);
     };
     on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    return () => {
+      window.clearTimeout(idle);
+      window.removeEventListener('scroll', on);
+    };
   }, []);
   // 当前章节：顶到屏幕上方 1/3 以上的最后一个标题。有标题进出屏幕时重算（窄的观察带会被快速翻页整个跳过，所以看整屏）
   useEffect(() => {
