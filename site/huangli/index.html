@@ -112,6 +112,11 @@ section.sec.alt { background: var(--card); }
 
 /* 对照表：手机上每项一张卡，左边是一般的做法，右边是问卦•黄历，并排看（第三轮 N-08） */
 .cmp-h { margin: 32px 0 0; font: 400 var(--t4) var(--song); }
+/* 手机上比较表先折起（第三轮 N-04：页面太长），点标题展开；桌面照旧展开 */
+.cmp-d > summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
+.cmp-d > summary::-webkit-details-marker { display: none; }
+.cmp-d > summary::after { content: '+'; font: var(--t4)/1 var(--sans); color: var(--hong); }
+.cmp-d[open] > summary::after { content: '−'; }
 .cmp { width: 100%; margin-top: 8px; border-collapse: collapse; }
 .cmp thead { display: none; }
 .cmp tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--rule); }
@@ -134,7 +139,10 @@ section.sec.alt { background: var(--card); }
 .tools-in figcaption { margin-top: 6px; text-align: center; font: var(--t1) var(--sans); color: var(--mo-3); }
 
 /* 价格 */
-.plans { display: grid; gap: 12px; margin-top: 20px; }
+/* 手机上三种方案左右滑（第三轮 N-04：竖排三张卡约 1600px）；桌面三栏 */
+.plans { display: flex; gap: 12px; margin: 20px -16px 0; padding: 0 16px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; overscroll-behavior-x: contain; }
+.plans .plan { flex: 0 0 min(300px, calc(100vw - 72px)); scroll-snap-align: start; }
+.plans:focus-visible { outline: 3px solid var(--jin); outline-offset: 2px; }
 .plan { display: flex; flex-direction: column; padding: 18px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); }
 .plan.hl { border: 2px solid var(--zhu-2); }
 .plan h3 { margin: 0; font: 400 var(--t3) var(--song); letter-spacing: .06em; color: var(--hong); }
@@ -195,7 +203,8 @@ section.sec.alt { background: var(--card); }
   .tools-in { grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; align-items: start; }
   .tools-in .shot, .pro .shot { aspect-ratio: auto; }
   .tools { grid-template-columns: repeat(2, 1fr); }
-  .plans { grid-template-columns: repeat(3, 1fr); }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0 0; padding: 0; overflow: visible; }
+  .plans-swipe { display: none; }
   .pro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
   .cmp thead { display: table-header-group; }
   .cmp tr { display: table-row; }
@@ -317,7 +326,8 @@ section.sec.alt { background: var(--card); }
       <li><b>历法逐日核对过</b>1901 年 2 月 19 日至 2099 年 12 月 31 日，共 72,635 天的农历、节气、干支，都与香港天文台的数据逐日比对过。</li>
     </ol>
 
-    <h3 class="cmp-h">和一般黄历比一比</h3>
+    <details class="cmp-d" data-mfold open>
+    <summary><h3 class="cmp-h">和一般黄历比一比</h3></summary>
     <table class="cmp">
       <thead><tr><th scope="col"></th><th scope="col">常见黄历 App</th><th scope="col">纸本通书</th><th scope="col" class="us">问卦•黄历</th></tr></thead>
       <tbody>
@@ -328,6 +338,7 @@ section.sec.alt { background: var(--card); }
       </tbody>
     </table>
     <p class="cmp-note">指这两类的常见做法，不针对某一家。择日师傅能当面了解你家的情况，这是软件替代不了的；问卦•黄历也有给师傅用的「出日课」。</p>
+    </details>
   </div>
 </section>
 
@@ -357,7 +368,7 @@ section.sec.alt { background: var(--card); }
   <div class="wrap">
     <p class="kicker">价格</p>
     <h2 class="sec">每天的宜忌，一直免费</h2>
-    <div class="plans">
+    <div class="plans" tabindex="0" role="region" aria-label="三种方案，可左右滑动">
       <div class="plan">
         <h3>免费</h3>
         <p class="p">US$0</p>
@@ -385,6 +396,7 @@ section.sec.alt { background: var(--card); }
         <a class="btn zhu" href="/huangli/app/">打开网页版</a>
       </div>
     </div>
+    <p class="swipe plans-swipe">← 左右滑动，看免费、月度、年度 →</p>
     <p class="note">价格以美元（USD）计。新账号登录后自带 3 天会员：不用绑卡，到期自动结束，不扣钱。之后想继续用再订阅；订阅的前 3 天也免费，期间取消不扣款，不取消就按月或按年自动续费，随时可在账号页「管理订阅」里取消。</p>
     <p class="note">黄历与问卦 · 梅花易数用同一个问卦账号。梅花易数的会员（含永久会员）可直接使用黄历会员功能；黄历会员只含黄历，不含梅花易数的断语。</p>
   </div>
@@ -513,6 +525,8 @@ var FWL = [];
   set(saved === 'fan' || saved === 'jian' ? saved : /^zh-(hk|tw|mo|hant)\b/i.test(navigator.language || '') ? 'fan' : 'jian', false);
   btn.addEventListener('click', function () { set(cur === 'fan' ? 'jian' : 'fan', true); });
 })();
+// 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
+if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
 </body>
 </html>
