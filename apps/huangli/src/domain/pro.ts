@@ -316,7 +316,7 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
 /** 相主扶山（xz）原话 → 出日课的白话：「我家」里的丈夫、妻子在委托里是宅主（店主、主事人）与女主人。 */
 // 选日子那句「这一条整年都在……降一等」出日课不用：候选卡另写降等，没候选时另说原因
 // owners：生年干支、生肖的字是谁的（第四轮 G-03、G-10、G-11：「这天和生肖三合」写明是谁）
-export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, o.owners).replace(/：这一条整年都在，这一年的日子都降一等$/, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人');
+export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, { 女主人: o.type === 'marriage' ? '新娘' : '女主人', ...o.owners }).replace(/：这一条整年都在，这一年的日子都降一等$/, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人').replace(/新娘（女主人）/g, o.type === 'marriage' ? '新娘' : '女主人');
 
 /** 委托里某人的生年干支：生日、时刻照出生地写，先换成北京时间再按立春分年（第四轮 O-11）。 */
 export const gzOfBirth = (c: Pick<Commission, 'zhuBirth' | 'zhuTime' | 'zhuTz' | 'nvBirth' | 'nvTime' | 'nvTz'>, k: 'zhu' | 'nv') => birthGz(...toBeijing(c[`${k}Birth`], c[`${k}Time`], c[`${k}Tz`]));

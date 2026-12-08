@@ -119,7 +119,7 @@ export async function shareCard(x: ToolCard): Promise<void> {
   const file = new File([blob], `问卦黄历-${x.file}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: '问卦•黄历' });
+      await navigator.share({ files: [file], title: follow('问卦•黄历') });
     } catch {
       /* 用户取消 */
     }

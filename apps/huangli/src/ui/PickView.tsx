@@ -21,6 +21,7 @@ import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, 
 import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { fxRegion } from '../domain/products';
+import { follow } from '../domain/fanti';
 import { JiaCard, jiaReady } from './JiaCard';
 import { manyueDay, needsHouse, useJia, usePlace, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
@@ -723,7 +724,7 @@ function YearList({ start, event, label, couple, zhu, today, onPick, hol }: { st
   const downOne = all && !all.some((d) => isWk(d.date)) && r.dataKey === key ? (r.data?.downOne ?? []).filter((d) => d.date >= today) : [];
   return (
     <details className="alm-list alm-year" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary>全年可办{label}的日子<small>从{Number(start.slice(0, 4))}年{Number(start.slice(5))}月起 12 个月 · 点开看 ›</small></summary>
+      <summary>全年可办{label.replace(/^办/, '')}的日子<small>从{Number(start.slice(0, 4))}年{Number(start.slice(5))}月起 12 个月 · 点开看 ›</small></summary>
       <p className="alm-year-wk">
         <button type="button" aria-pressed={weekend} onClick={() => setWeekend(!weekend)}>{weekend ? `✓ 只看${wkWord}` : `只看${wkWord}`}</button>
         {weekend && all && hidden > 0 && <small>已隐去 {hidden} 个工作日</small>}
@@ -767,7 +768,11 @@ const origLine = (r: string) =>
     .replace(/^说宜：(.*?)；说忌：(.*)$/, '说可以：$1；说不宜：$2')
     .replace(/^协纪宜忌等第：(\S+?)（/, (_x, g: string) => `《协纪辨方书》凶神轻重：${DENG_PLAIN[g] ?? g}（`)
     .replace(/^协纪宜忌等第：不在表内（无等第表所列凶神）$/, '《协纪辨方书》凶神轻重：没有它表里列的凶神')
-    .replace(/^协纪吉神 (\d+)、凶神 (\d+)$/, '《协纪辨方书》这天吉神 $1 个、凶神 $2 个');
+    .replace(/^协纪吉神 (\d+)、凶神 (\d+)$/, '《协纪辨方书》这天吉神 $1 个、凶神 $2 个')
+    // 第四轮 R-11：「专项」「本口径」是内部话
+    .replace(/专项按《玉匣记》，只作提醒/g, '这件事的结论主要按《玉匣记》，这条只作提醒')
+    .replace(/专项(按|从)/g, '这件事的结论主要$1')
+    .replace(/本口径从/g, '这里从');
 
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
 function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entError, placeName, owners }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; entError?: boolean; placeName?: string; owners: Record<string, string> }) {
@@ -797,7 +802,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
   const share = async () => {
     const text = shareText({ date, eventLabel: ev ? eventLabel(ev) : undefined, judged: j, coupleLine, url: shareUrl(), hours: data?.hours, placeLine, owners, single: jia.single });
     try {
-      if (navigator.share) await navigator.share({ title: '问卦•黄历', text });
+      if (navigator.share) await navigator.share({ title: follow('问卦•黄历'), text });
       else {
         await navigator.clipboard.writeText(text);
         setCopied(true);
@@ -904,7 +909,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           <details className="alm-orig">
             <summary>点击看各书判定一览（原话）</summary>
             {j.zonghe?.why.map((r) => <p key={r}>{origLine(r)}</p>)}
-            {[...j.reasons, ...j.ji, ...j.cautions].map((r) => <p key={r}>{r}</p>)}
+            {[...j.reasons, ...j.ji, ...j.cautions].map((r) => <p key={r}>{origLine(r)}</p>)}
           </details>
         </div>
       )}

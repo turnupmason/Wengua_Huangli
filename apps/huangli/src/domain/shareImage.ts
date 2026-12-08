@@ -215,7 +215,7 @@ async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Pro
   const file = new File([blob], name, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: '问卦•黄历' });
+      await navigator.share({ files: [file], title: follow('问卦•黄历') });
     } catch {
       /* 用户取消 */
     }

@@ -14,7 +14,7 @@ const SHAPE: Record<string, string> = { 爲: '為', 啓: '啟', 僞: '偽', 竈:
 // 单字在黄历里的默认写法：丑、干、斗是地支天干星宿；冲煞写「沖」；黄历的「历」是「曆」；纳采的「采」不作「採」……
 const CHAR: Record<string, string> = {
   丑: '丑', 干: '干', 斗: '斗', 咸: '咸', 冲: '沖', 历: '曆', 钟: '鐘', 台: '台', 签: '簽', 伙: '伙', 克: '剋', 采: '采', 辟: '辟',
-  着: '著', 艳: '豔',
+  着: '著', 艳: '豔', 卧: '臥', 账: '帳',
 };
 // 词：一简对多繁、要看上下文的（界面、判语、白话里实际出现的为主）。写成「简 繁」成对，空白分开。
 const WORDS = `
@@ -77,54 +77,69 @@ const WORDS = `
 系辞 繫辭 系于 繫於 谷将 穀將 相斗 相鬥 斗讼 鬥訟 奋斗 奮鬥 奏准 奏准 范蠡 范蠡 范鸣琼 范鳴瓊 郁达夫 郁達夫
 北征 北征 南征 南征 西征 西征 东征 東征 征服 征服 专征 專征 征凶 征凶 征吉 征吉
 退出登录 登出 登录 登入 账号 帳號 邮箱地址 電郵地址 邮箱 電郵 粘贴 貼上 获取验证码 取得驗證碼 手机号码 手機號碼 手机号 手機號碼 打印 列印 点击 按此
+家里 家裡 回避 迴避 重新获取 重新取得 导出 匯出 导入 匯入 委托文件 委託檔案 导出的文件 匯出的檔案 这个文件 這個檔案 设备 裝置 机器设备 機器設備
+链接 連結 绑卡 綁定信用卡 屏宽 螢幕寬度 服务器 伺服器 原书繁体，这里转为简体 原書繁體
+农历冬月 農曆十一月 农历腊月 農曆十二月 冬月初 十一月初 冬月十 十一月十 冬月二十 十一月二十 冬月廿 十一月廿 冬月三十 十一月三十
+腊月初 十二月初 腊月十 十二月十 腊月二十 十二月二十 腊月廿 十二月廿 腊月三十 十二月三十
 `;
-// 港澳另用的写法（香港标准字形「裏」「着」、「公历」叫「西曆」）；台湾与其他地区照上面
+// 第四轮 K-06：台湾农民历、香港通胜都写「十一月」「十二月」；日历格里单独的「冬月」「腊月」（初一）整段对上才换，古书原文里的「腊月」不动
+const EXACT: Record<string, string> = { 冬月: '十一月', 腊月: '十二月', 闰冬月: '閏十一月', 闰腊月: '閏十二月' };
+// 带空格的词（WORDS 按空白分）：Apple 的繁体按钮写「使用 Apple 登入」（第四轮 K-07）
+const PHRASES: [string, string][] = [['通过 Apple 登录', '使用 Apple 登入']];
+// 港澳另用的写法（香港标准字形「裏」「着」、「公历」叫「西曆」、「睡房」「帳戶」，第四轮 K-01、K-03、K-15）
 // 第四轮 O-06：同是东八区，港澳写「香港／北京時間」，台湾写「台灣時間」
-const HK_WORDS = '公历 西曆 北京时间 香港／北京時間';
-const TW_WORDS = '北京时间 台灣時間';
+const HK_WORDS = '公历 西曆 卧房 睡房 账号 帳戶 北京时间 香港／北京時間';
 const HK_CHAR: Record<string, string> = { 里: '裏', 着: '着' };
-const HK = typeof navigator !== 'undefined' && /^zh-(hk|mo)\b/i.test(navigator.language ?? '');
-const TW = typeof navigator !== 'undefined' && /^zh-tw\b/i.test(navigator.language ?? '');
+// 台湾的说法（第四轮 K-10、K-11、K-16）：时刻同为东八区，「北京时间」写「台灣時間」；婚礼用台湾叫法；称呼举例不用粤语
+const TW_WORDS = '北京时间 台灣時間 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
+export type Region = 'hk' | 'tw' | '';
+const regionOf = (lang = ''): Region => (/^zh-(hk|mo)\b/i.test(lang) ? 'hk' : /^zh-tw\b/i.test(lang) ? 'tw' : '');
 
-const M = new Map<string, string>();
-{
+/** 按地区建字表：先放地区的词（同长时先放的先对上），港澳把词里的「裡」也写成「裏」。 */
+function tables(region: Region) {
+  const M = new Map<string, string>();
   const j = [...JIAN];
   const f = [...FAN];
   j.forEach((c, i) => M.set(c, SHAPE[f[i]] ?? f[i]));
-  for (const [k, v] of Object.entries({ ...CHAR, ...(HK ? HK_CHAR : {}) })) M.set(k, v);
-}
-/** 首字 → [简, 繁][]，长词在前。 */
-const W = new Map<string, [string, string][]>();
-{
-  const t = `${WORDS} ${HK ? HK_WORDS : TW ? TW_WORDS : ''}`.trim().split(/\s+/);
-  for (let i = 0; i < t.length; i += 2) {
-    const list = W.get(t[i][0]) ?? [];
-    list.push([t[i], t[i + 1]]);
-    W.set(t[i][0], list.sort((a, b) => b[0].length - a[0].length));
+  for (const [k, v] of Object.entries({ ...CHAR, ...(region === 'hk' ? HK_CHAR : {}) })) M.set(k, v);
+  /** 首字 → [简, 繁][]，长词在前。 */
+  const W = new Map<string, [string, string][]>();
+  const t = `${region === 'hk' ? HK_WORDS : region === 'tw' ? TW_WORDS : ''} ${WORDS}`.trim().split(/\s+/);
+  const pairs: [string, string][] = [...PHRASES];
+  for (let i = 0; i < t.length; i += 2) pairs.push([t[i], t[i + 1]]);
+  for (const [a, b] of pairs) {
+    const list = W.get(a[0]) ?? [];
+    list.push([a, region === 'hk' ? b.replace(/裡/g, '裏') : b]);
+    W.set(a[0], list.sort((x, y) => y[0].length - x[0].length));
   }
+  return { M, W };
 }
 
-/** 简体 → 繁体：先按词，再逐字；不在表里的字（含已是繁体的字、标点、字母）原样。 */
-export function toFan(s: string): string {
-  let out = '';
-  let changed = false;
-  for (let i = 0; i < s.length; ) {
-    const c = s[i];
-    const w = W.get(c)?.find(([a]) => s.startsWith(a, i));
-    if (w) {
-      out += w[1];
-      changed ||= w[0] !== w[1];
-      i += w[0].length;
-      continue;
+/** 某地区的简 → 繁（测试与官网字表用）。 */
+export function toFanFor(region: Region): (s: string) => string {
+  const { M, W } = tables(region);
+  return (s) => {
+    if (EXACT[s]) return EXACT[s];
+    let out = '';
+    let changed = false;
+    for (let i = 0; i < s.length; ) {
+      const c = s[i];
+      const w = W.get(c)?.find(([a]) => s.startsWith(a, i));
+      if (w) {
+        out += w[1];
+        changed ||= w[0] !== w[1];
+        i += w[0].length;
+        continue;
+      }
+      const t = M.get(c);
+      if (t !== undefined && t !== c) {
+        out += t;
+        changed = true;
+      } else out += c;
+      i++;
     }
-    const t = M.get(c);
-    if (t !== undefined && t !== c) {
-      out += t;
-      changed = true;
-    } else out += c;
-    i++;
-  }
-  return changed ? out : s;
+    return changed ? out : s;
+  };
 }
 
 /**
@@ -161,6 +176,9 @@ export function toJian(s: string): string {
   }
   return out;
 }
+
+/** 简体 → 繁体：先按词，再逐字；不在表里的字（含已是繁体的字、标点、字母）原样。港澳、台湾按浏览器语言用各自的说法。 */
+export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? navigator.language : ''));
 
 // ---------------------------------------------------------------- 当前设置
 

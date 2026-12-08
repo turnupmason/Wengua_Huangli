@@ -84,10 +84,10 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
 describe('B-03 相合、相冲写明是谁', () => {
   it('丈夫、妻子、单身的你', () => {
     const o = xzOwners({ gz: '庚午', nv: '乙丑' });
-    expect(plainXz('日支寅与本命午三合', false, false, o)).toBe('这天和丈夫（属马）的生肖三合，好');
+    expect(plainXz('日支寅与本命午三合', false, false, o)).toBe('这天和丈夫（属马）的生肖三合（三个生肖相配成一组），好');
     expect(plainXz('太岁未冲本命丑', false, false, o)).toMatch(/^今年太岁冲妻子（属牛）的生肖/);
     expect(plainXz('本命羊刃日（庚命刃在酉）', false, false, o)).toMatch(/^这天是丈夫出生年的「羊刃」日/);
-    expect(plainXz('日支寅与本命午三合', true, false, xzOwners({ gz: '庚午' }, true))).toBe('这天和你（属马）的生肖三合，好');
+    expect(plainXz('日支寅与本命午三合', true, false, xzOwners({ gz: '庚午' }, true))).toBe('这天和你（属马）的生肖三合（三个生肖相配成一组），好');
   });
 });
 

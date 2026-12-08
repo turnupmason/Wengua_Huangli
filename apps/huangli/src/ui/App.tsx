@@ -210,19 +210,20 @@ export function App() {
   );
 }
 
-const CHANNELS: { page: Route['page']; href: string; label: string; icon: string }[] = [
+// hint：名字看不出做什么的，鼠标停留时说一句（第四轮 R-08）
+const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
-  { page: 'pro', href: '#/pro', label: '出日课', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
-  { page: 'dianji', href: '#/dianji', label: '典籍', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
-  { page: 'tuisuan', href: '#/tuisuan', label: '推算', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
+  { page: 'pro', href: '#/pro', label: '出日课', hint: '给择日师傅：承接委托、筛日、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
+  { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
+  { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、八字合婚、解梦、房子朝向配日子', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
 ];
 
 function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
   return (
     <>
       {CHANNELS.map((c) => (
-        <a key={c.page} href={c.href} aria-current={tab === c.page ? 'page' : undefined}>
+        <a key={c.page} href={c.href} title={c.hint} aria-current={tab === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={c.icon} />
