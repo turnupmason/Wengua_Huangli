@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:5180';
 const out = process.argv[3] || '.';
 const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok -', m); };
-const field = (page, label) => page.locator('.pro-form label', { hasText: label }).locator('input, select, textarea').first();
+const field = (page, label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
 const hash = (page) => page.evaluate(() => location.hash);
 // 有先后次序、冲新人主事人的提醒时，定稿前要先勾「已核对」（第四轮 G-13、G-08）
