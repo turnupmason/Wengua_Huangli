@@ -127,8 +127,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const who = NV_MING.has(event) ? '女主人' : event === 'jiaqu' ? '女命' : cls === '葬事' ? '祭主' : '事主';
     if (chong(f.zhi, mz) && ganKe(f.gan, mg)) r.veto.push(`${who}${ming}命与日柱${f.ganzhi}天克地冲`);
     else if (cls !== '葬事') {
-      // 命重：只冲生肖降一等（1.21.0，D-0019 第 3 条）；山重同；通用仍否决
-      if (chong(f.zhi, mz)) (cls === '通用' ? r.veto : r.minor).push(`日支${f.zhi}冲${who}本命${mz}`);
+      // 主事人当天冲生肖：山重降一等，其余否决（同 1.20.0；创始人 2026-12-07 确认「丈夫仍不选，只妻子降等」）
+      if (chong(f.zhi, mz)) (cls === '山重' ? r.minor : r.veto).push(`日支${f.zhi}冲${who}本命${mz}`);
       if (f.gan === mg && chong(f.zhi, mz)) r.notes.push(`天比地冲（${f.ganzhi}对${ming}）：《协纪》忌，《永吉》以为不必忌`);
       if (REN[mg] === f.zhi) r.minor.push(`本命羊刃日（${mg}命刃在${f.zhi}）`);
       if (SISHA[mz] === f.zhi) r.minor.push(`本命天罡四煞（${mz}命忌${f.zhi}日）`);

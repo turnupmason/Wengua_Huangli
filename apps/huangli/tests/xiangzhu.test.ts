@@ -60,15 +60,17 @@ const dayOf = (gz: string, from = '2026-12-01') => {
   throw new Error(gz);
 };
 
-it('天克地冲：两类都否决；日冲命而干不克，山重、命重只降一等（命重 1.21.0，D-0019 第 3 条），通用仍否决', () => {
+it('天克地冲：两类都否决；主事人日冲命而干不克，山重降一等，命重、通用否决（D-0019 追加确认：丈夫仍不选）', () => {
   const d = dayOf('甲子'); // 对庚午命：庚克甲、子冲午
   const f = dayFacts(d);
   expect(xiangzhuOf(d, 'kaiye', f, { gz: '庚午' }).veto[0]).toMatch(/天克地冲/);
   expect(xiangzhuOf(d, 'dongtu', f, { gz: '庚午' }).veto[0]).toMatch(/天克地冲/);
   const d2 = dayOf('戊子'); // 戊与庚不相克
   expect(xiangzhuOf(d2, 'dongtu', dayFacts(d2), { gz: '庚午' }).minor.join()).toContain('冲事主本命午');
-  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).minor.join()).toContain('冲事主本命午');
-  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).veto).toEqual([]);
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).veto.join()).toContain('冲事主本命午');
+  // 妻子只冲生肖：降一等，不否决
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '丙寅', nv: '庚午' }).minor.join()).toContain('冲女主人本命午');
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '丙寅', nv: '庚午' }).veto).toEqual([]);
   expect(xiangzhuOf(d2, 'muyu', dayFacts(d2), { gz: '庚午' }).veto.join()).toContain('冲事主本命午');
 });
 
