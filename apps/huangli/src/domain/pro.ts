@@ -217,7 +217,7 @@ export interface Commission {
 
 const animal = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
 export const shanText = (s: Shan) => `坐${s.shan}山${s.jian ? `（${s.jian}）` : ''}`;
-export const coupleText = (c: Couple) => `女方属${animal(c.bride)}${c.brideGz ? `（${c.brideGz}年生）` : ""}，男方属${animal(c.groom)}${c.groomGz ? `（${c.groomGz}年生）` : ""}`;
+export const coupleText = (c: Couple) => `女方属${animal(c.bride ?? '')}${c.brideGz ? `（${c.brideGz}年生）` : ""}，男方属${animal(c.groom ?? '')}${c.groomGz ? `（${c.groomGz}年生）` : ""}`;
 
 export function newCommission(type: KeTypeId, from: string, now = new Date()): Commission {
   const id = `K${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -564,8 +564,8 @@ export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partia
 }
 /** 时辰钟点的白话：夜间（亥子丑寅）标出，子时注跨日。 */
 /** 1.23.0（F-34，D-0020）：婚嫁日课里纳采、安床也避新人——当天地支冲新郎或新娘生肖的日子不列（同嫁娶）。 */
-export const chongNewlywed = (itemId: string, ganzhi: string, couple?: { bride: string; groom: string } | null) =>
-  (itemId === 'nacai' || itemId === 'anchuang') && !!couple && [couple.bride, couple.groom].some((z) => ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]));
+export const chongNewlywed = (itemId: string, ganzhi: string, couple?: { bride?: string; groom?: string } | null) =>
+  (itemId === 'nacai' || itemId === 'anchuang') && !!couple && [couple.bride, couple.groom].some((z) => !!z && ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]));
 /** date：给了日子时，子时写清公历起讫——这一天的子时从前一天 23 点起（1.23.0 O-01，第三轮 m2：单子印「3/6 子时」客户会在 3/6 夜里办）。 */
 export function hourSpan(zhi: string, range: string, date?: string): { span: string; night: boolean } {
   if (zhi === '子' && date) {

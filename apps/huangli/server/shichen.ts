@@ -439,6 +439,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     let downXz = false;
     if (event === 'jiaqu' && couple)
       for (const [who, z] of [['新娘', couple.bride], ['新郎', couple.groom]] as const) {
+        if (!z) continue; // 只知道一方：只看这一方（1.25.0 F-44）
         if (chong(h, z) && !x?.why.includes(`时支${h}冲本命${z}`)) {
           capXz = true;
           bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
@@ -570,7 +571,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           : '；《选择》择时断例对本事没有专门的时辰宜忌，与「今日」页的时辰盘相同',
         big ? '。这件事是大事，时辰冲太岁也算凶' : '',
         xz ? `。填了「我家」：时辰和家里人生肖${zz?.shan ? '或房子朝向' : ''}相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等（犯时破、五不遇、冲月建、大事冲太岁的不升）` : '',
-        event === 'jiaqu' && couple ? '。时辰冲新郎或新娘生肖的最多算凶，与新人生肖相害的降一等' : '',
+        event === 'jiaqu' && couple ? `。时辰冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的最多算凶，与新人生肖相害的降一等` : '',
         jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰仍按上个月看` : '',
         '。只作挑时辰参考，不改这一天的判定。',
       ].join('');

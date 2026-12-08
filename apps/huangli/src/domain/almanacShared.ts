@@ -205,9 +205,9 @@ const ANIMAL = [...'鼠牛虎兔龙蛇马羊猴鸡狗猪'];
 export const ZODIAC = ZHI.map((zhi, i) => ({ zhi, animal: ANIMAL[i] }));
 
 export interface Couple {
-  /** 女方、男方生肖（地支）。 */
-  bride: string;
-  groom: string;
+  /** 女方、男方生肖（地支）。1.25.0（D-0021 第 23 点，F-44）：可以只知道一方，另一方不填；只按一方算。 */
+  bride?: string;
+  groom?: string;
   /** 选填：女方、男方生年干支（立春为界），地支须与生肖一致。填了加看六十女与本命禄贵马空亡等提示（1.10.0，只提醒）。 */
   brideGz?: string;
   groomGz?: string;

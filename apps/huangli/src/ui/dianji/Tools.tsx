@@ -209,7 +209,7 @@ function HehunTool() {
   };
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。">
+      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。合婚是两个人对看，要两人的出生日期；只知道一方生肖、想先挑婚期的，可以到「选日子 › 婚嫁」只选这一方，按一方算。">
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => { set(jiaFill); setBjNote(bjSay()); }}>用我家的生日</button></p>}
         {bjNote && form.md === jiaFill.md && form.fd === jiaFill.fd && <p className="dj-lead pro-wide">{bjNote}</p>}
         <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
