@@ -49,8 +49,9 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
       <section className="today-hero" aria-label="按事挑日子">
         <p><b>按要办的事挑日子</b>：好日子按七部择日古书合看排好，每一天都写明为什么。</p>
         <div>
-          {(['jiaqu', 'banjia', 'kaiye', 'dongtu'] as EventId[]).map((e) => (
-            <button key={e} type="button" onClick={() => onPick(e)}>{({ jiaqu: '结婚', banjia: '搬家', kaiye: '开业', dongtu: '装修' } as Record<string, string>)[e]}</button>
+          {/* 宝宝的事也放在第一屏（第三轮 B-34：要碰运气点「更多」） */}
+          {(['jiaqu', 'banjia', 'kaiye', 'dongtu', 'manyue'] as EventId[]).map((e) => (
+            <button key={e} type="button" onClick={() => onPick(e)}>{({ jiaqu: '结婚', banjia: '搬家', kaiye: '开业', dongtu: '装修', manyue: '宝宝满月' } as Record<string, string>)[e]}</button>
           ))}
           <button type="button" className="more" onClick={() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })}>更多 ›</button>
         </div>

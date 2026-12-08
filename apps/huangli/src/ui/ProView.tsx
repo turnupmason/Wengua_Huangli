@@ -433,7 +433,7 @@ function ItemPanel({ n, it, c, months, placeShan, warns, onLater, days, error, m
   const needCouple = it.needs.includes('couple') && !(c.couple?.bride && c.couple?.groom);
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
-  const rank = useMemo(() => rankMonth((days ?? []).filter((d) => d.date >= today)), [days, today]);
+  const rank = useMemo(() => rankMonth((days ?? []).filter((d) => d.date >= today), c.type !== 'marriage'), [days, today, c.type]);
   const bestDates = new Set(rank.best.map((d) => d.date));
   const grave = it.ruleEvent === 'anzang';
   const place = { type: c.type, grave, shan: placeShan };

@@ -20,7 +20,7 @@ import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, 
 import { jiaojieOf } from '../domain/jiaojie';
 import type { EntitlementState } from '../services/entitlement';
 import { JiaCard, jiaReady } from './JiaCard';
-import { manyueDay, useJia, zhuOf, type Jia } from '../services/jia';
+import { manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -93,10 +93,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
   const [jia] = useJia();
   // 另外的地方（店铺等）：选按哪一处的大门朝向挑（AI 用户 u5）；选过的记在本机（u5：刷新后回到「家」）
-  const [place, setPlaceState] = useState(() => readLocal<number>('huangli.place') ?? 0);
-  const setPlace = (i: number) => (setPlaceState(i), writeLocal('huangli.place', i));
-  const placeShan = place > 0 ? jia.places?.[place - 1]?.shan : undefined;
-  const placeName = place > 0 ? jia.places?.[place - 1]?.name : undefined;
+  // 按名称记选中的那一处，删改「我家」不会悄悄换成别的店（第三轮 N3、B-20）；同页坐向工具、我家摘要同步
+  const [placeSel, setPlace] = usePlace(jia);
+  const placeHit = jia.places?.find((p) => p.name === placeSel);
+  const placeShan = placeHit?.shan;
+  const placeName = placeHit?.name;
   const zhu = placeShan ? { ...zhuOf(jia), shan: placeShan } : zhuOf(jia);
   const owners = xzOwners(zhu, jia.single);
   const needCouple = event === 'jiaqu' && !couple;
@@ -149,7 +150,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 「平」是诸书有分歧的日子，不算进好日子的天数，另说「可考虑」（AI 用户 u1：宜 3 天里有 1 天是平）
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const top = good.length - flat;
-  const rank = useMemo(() => rankMonth(ahead), [ahead]);
+  const rankShan = eventReady && !!eventData.data!.usesShan;
+  const rank = useMemo(() => rankMonth(ahead, rankShan), [ahead, rankShan]);
   const bestDates = new Set(rank.best.map((d) => d.date));
   const selJudged = selected && marking ? byDate.get(selected) ?? null : null;
   const yearWarn = eventReady ? eventData.data!.yearWarn : [];
@@ -306,7 +308,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <p className="alm-place-pick">
             按哪一处的大门朝向挑：
             {[{ name: jia.noHouse ? '不看房子' : '家', shan: '' }, ...jia.places].map((p, i) => (
-              <button key={i} type="button" aria-pressed={place === i} onClick={() => { setPlace(i); notify(`已按「${p.name}」重新挑好，往下看`); }}>{p.name}</button>
+              <button key={i} type="button" aria-pressed={i ? p.name === placeName : !placeHit} onClick={() => { setPlace(i ? p.name : ''); notify(`已按「${p.name}」重新挑好，往下看`); }}>{p.name}</button>
             ))}
           </p>
         )}

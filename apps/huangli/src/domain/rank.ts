@@ -27,7 +27,7 @@ export function worstWhy(d: AlmanacJudgedData): string {
 }
 
 /** 排在后面的几天各输在哪一条。 */
-function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[]): { date: string; why: string }[] {
+function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: boolean): { date: string; why: string }[] {
   if (!best.length) return [];
   const b = best[0];
   return sorted
@@ -38,17 +38,18 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[]): { dat
       if (tierOf(d) !== tierOf(b)) return { date: d.date, why: `只算「${tierOf(d)}」：${tierWhy(d).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, '')}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
       const i = ka.findIndex((x, j) => x !== kb[j]);
-      return { date: d.date, why: i >= 0 ? `同为${tierOf(d)}，但${KEY_LOSS[i] ?? '排序靠后'}` : '排序靠后' };
+      return { date: d.date, why: i >= 0 ? `同为${tierOf(d)}，但${(i === 0 && !shan ? '与出生年配合较差' : KEY_LOSS[i]) ?? '排序靠后'}` : '排序靠后' };
     });
 }
 
-export function rankMonth(days: AlmanacJudgedData[]): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[] } {
+/** shan：这件事看不看门的朝向；不看时（入学、剃胎头……）排序理由不提朝向（第三轮 B-08）。 */
+export function rankMonth(days: AlmanacJudgedData[], shan = true): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[] } {
   const good = days.filter(isGood).sort(compareZonghe);
   const bad = days.filter((d) => !isGood(d)).sort(compareZonghe);
   const best = good.length ? good.filter((d) => same(d, good[0])) : [];
   const last = bad[bad.length - 1];
   const worst = last ? bad.filter((d) => same(d, last)) : [];
-  return { best, worst, behind: behindOf(good, best) };
+  return { best, worst, behind: behindOf(good, best, shan) };
 }
 
 export const RANK_RULE = [

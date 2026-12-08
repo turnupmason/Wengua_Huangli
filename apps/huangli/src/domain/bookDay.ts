@@ -185,7 +185,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         { label: '昼夜', text: q.day_night_seg3 },
         ...line('禽类', q.kind),
         ...line('四时旺衰', q.wangshuai),
-        ...line('喜忌', q.xing),
+        // 只留与吉凶、宜忌有关的句子；「聋，以鼻闻」「鸡有五德」这类禽兽习性与择日无关（第二轮 n2、第三轮 P-02）
+        ...line('喜忌', (q.xing ?? '').split('；').filter((x: string) => /[宜忌喜恶畏吉凶]/.test(x)).join('；')),
         ...line('暗金', anjin ? '四金宿值日为暗金，诸事忌，尤忌拜官、从军' : ''),
         ...line('伏断', fuduan ? `${zhi}日逢${xiu}宿为伏断，极凶，只宜出兵截路把隘` : ''),
       ],
