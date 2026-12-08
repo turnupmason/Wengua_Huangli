@@ -14,10 +14,10 @@ export function dateLabel(date: string): string {
 /** 品牌网址：分享图、分享文字都印这个，不印当前主机名（AI 用户 u2）。 */
 export const BRAND_URL = 'wengualabs.com/huangli';
 
-/** 推荐时辰：大吉、吉的时辰，白天（7–21 点）在前，最多两个（AI 用户 u3、n5：家里人最关心几点办）。 */
+/** 推荐时辰：大吉、吉的时辰，白天（7–21 点，与今日页「最好」同）在前，最多两个（AI 用户 u3、n5：家里人最关心几点办）。 */
 export function hoursLine(hours?: ZiliaoHour[]): string | undefined {
   if (!hours?.length) return undefined;
-  const day = (h: ZiliaoHour) => '辰巳午未申酉'.includes(h.zhi);
+  const day = (h: ZiliaoHour) => '辰巳午未申酉戌'.includes(h.zhi);
   const pick = hours.filter((h) => h.verdict === '大吉' || h.verdict === '吉').sort((a, b) => Number(day(b)) - Number(day(a)) || (a.verdict === '大吉' ? -1 : 0) - (b.verdict === '大吉' ? -1 : 0)).slice(0, 2);
   return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}）`).join('、')}` : undefined;
 }

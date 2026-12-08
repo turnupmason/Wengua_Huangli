@@ -76,7 +76,7 @@ export const fetchLeaf = (date: string) =>
     return leaf;
   });
 /** v：答复格式改了就加一，免得浏览器拿到缓存里的旧格式（接口按日缓存一天）。 */
-export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=8`));
+export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=9`));
 /** 免费预告：本月几天好、最好的一天在哪一旬（不给日期）。 */
 export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null }
 export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }) =>
