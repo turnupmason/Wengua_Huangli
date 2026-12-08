@@ -14,17 +14,10 @@ import { displayName, useAccount } from '../services/accounts';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, type AccountReason } from './AccountSheet';
+import { ChunkFailed } from './common';
 import { PickView, type PickRoute } from './PickView';
 import { TodayView } from './TodayView';
 
-/** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
-function ChunkFailed() {
-  return (
-    <p className="alm-state is-error" role="alert">
-      这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button>
-    </p>
-  );
-}
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazy(() => import('./dianji/DianjiView').catch(() => ({ default: ChunkFailed })));
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。

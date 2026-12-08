@@ -12,11 +12,11 @@ import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAcc
 import { AlmanacLocked } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
-import { AlmanacLock, useRemote } from '../common';
+import { AlmanacLock, ChunkFailed, useRemote } from '../common';
 import { Markdown, type MdLinks } from './Markdown';
 import '../../dianji.css';
 
-const Tools = lazy(() => import('./Tools'));
+const Tools = lazy(() => import('./Tools').catch(() => ({ default: ChunkFailed })));
 
 export const TOOLS = [
   { id: 'qiming', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },

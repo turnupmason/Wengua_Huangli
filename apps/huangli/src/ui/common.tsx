@@ -326,3 +326,12 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
     </div>
   );
 }
+
+/** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
+export function ChunkFailed() {
+  return (
+    <p className="alm-state is-error" role="alert">
+      这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button>
+    </p>
+  );
+}
