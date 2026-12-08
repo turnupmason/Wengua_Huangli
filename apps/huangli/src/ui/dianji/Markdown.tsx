@@ -114,6 +114,26 @@ export function resolvePath(base: string, href: string): string {
 
 const PAGE_BLOCKS = 250;
 const TABLE_ROWS = 200;
+/** 超过这么多段的长篇按节折叠（第三轮 J-26：《协纪》手机上约 75 屏，只能靠目录）。 */
+const FOLD_BLOCKS = 150;
+
+/**
+ * 按节折叠：取出现 3 次以上的最高一级标题当「节」；每段属于哪一节（节标题所在的下标），不在任何节里的是 -1（照常显示）。
+ * 比节高一级的标题（如全篇总标题）结束上一节。返回 null 表示不折叠。
+ */
+export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: number; owner: number[] } | null {
+  if (blocks.length <= min) return null;
+  const ls = blocks.flatMap((b) => (b.t === 'h' ? [b.level] : []));
+  const level = [1, 2, 3].find((l) => ls.filter((x) => x === l).length >= 3);
+  if (!level) return null;
+  let cur = -1;
+  const owner = blocks.map((b, i) => {
+    if (b.t === 'h' && b.level < level) cur = -1;
+    else if (b.t === 'h' && b.level === level) cur = i;
+    return cur;
+  });
+  return { level, owner };
+}
 
 /** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
 function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean }) {
@@ -252,8 +272,20 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
   const need = Math.max(line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) + 20 : 0, secAt + 20);
   const [limit, setLimit] = useState(Math.max(PAGE_BLOCKS, need));
   const [goto, setGoto] = useState<number | null>(secAt >= 0 ? secAt : null);
+  // 长篇按节折叠（第三轮 J-26）：要跳到的那一节先打开；没有目标时打开第一节。折起的只是不显示，内容都在
+  const fold = useMemo(() => foldSections(blocks), [blocks]);
+  const secs = fold ? blocks.flatMap((_, i) => (fold.owner[i] === i ? [i] : [])) : [];
+  const [open, setOpen] = useState<Set<number>>(() => {
+    if (!fold) return new Set();
+    const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
+    const t = lineAt >= 0 ? lineAt : secAt;
+    return new Set([t >= 0 ? fold.owner[t] : secs[0]]);
+  });
+  const toggle = (i: number, on: boolean) => setOpen((o) => (o.has(i) === on ? o : new Set(on ? [...o, i] : [...o].filter((x) => x !== i))));
+  const allOpen = secs.every((i) => open.has(i));
   const jump = (i: number) => {
-    if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
+    if (fold) toggle(fold.owner[i], true);
+    else if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
     setGoto(i);
   };
   const ref = useRef<HTMLDivElement>(null);
@@ -261,7 +293,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
     if (goto === null || !ref.current) return;
     ref.current.querySelector(`[data-line="${blocks[goto]?.line}"]`)?.scrollIntoView({ block: 'start' });
     setGoto(null);
-  }, [goto, limit, blocks]);
+  }, [goto, limit, blocks, open]);
   useEffect(() => {
     if (!line || !ref.current) return;
     const els = [...ref.current.querySelectorAll<HTMLElement>('[data-line]')];
@@ -272,10 +304,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
     }
   }, [src, line]);
   const il = (t: string) => inline(t, path, links, terms);
-  return (
-    <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
-      <div className="dj-md" ref={ref}>
-        {blocks.slice(0, limit).map((b, i) => {
+  const one = (b: Block, i: number): ReactNode => {
           const at = { 'data-line': b.line };
           switch (b.t) {
             case 'h': {
@@ -298,14 +327,37 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
             default:
               return <hr key={i} {...at} />;
           }
-        })}
-        {blocks.length > limit && (
+  };
+  return (
+    <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
+      <div className="dj-md" ref={ref}>
+        {fold && (
+          <p className="dj-fold-all">
+            全篇分 {secs.length} 节，点标题展开、收起
+            <button type="button" onClick={() => setOpen(new Set(allOpen ? [] : secs))}>{allOpen ? '全部收起' : '全部展开'}</button>
+          </p>
+        )}
+        {fold
+          ? blocks.map((b, i) => {
+              const o = fold.owner[i];
+              if (o < 0) return one(b, i);
+              if (o !== i) return null;
+              const on = open.has(i);
+              return (
+                <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
+                  <summary>{one(b, i)}</summary>
+                  {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
+                </details>
+              );
+            })
+          : blocks.slice(0, limit).map(one)}
+        {!fold && blocks.length > limit && (
           <button type="button" className="pro-back dj-more-blocks" onClick={() => setLimit(limit + PAGE_BLOCKS)}>
             继续显示（还有 {blocks.length - limit} 段）
           </button>
         )}
       </div>
-      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit} />}
+      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} />}
     </div>
   );
 }

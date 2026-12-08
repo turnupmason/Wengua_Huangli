@@ -242,6 +242,15 @@
 .dj-src { display: block; margin-top: 8px; color: var(--mo-3); }
 .dj-more-rows { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--rule); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-more-blocks { display: block; margin: 16px auto 0; }
+/* 长篇按节折叠（第三轮 J-26） */
+.dj-fold-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+.dj-fold-all button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.dj-sec { border-bottom: 1px solid var(--rule); }
+.dj-sec > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+.dj-sec > summary::-webkit-details-marker { display: none; }
+.dj-sec > summary::after { content: '展开 ›'; flex: none; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-sec[open] > summary::after { content: '收起'; }
+.dj-sec > summary > :is(h2, h3, h4) { margin: 0.6em 0; }
 
 .dj-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .dj-share button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }

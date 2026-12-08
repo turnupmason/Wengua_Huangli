@@ -5,7 +5,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { handleKnowledgeRequest, resetKnowledgeIndex, suggestCandidates, type KnowledgeFiles } from '../server/knowledge';
 import { DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
-import { parseMarkdown } from '../src/ui/dianji/Markdown';
+import { foldSections, parseMarkdown } from '../src/ui/dianji/Markdown';
 
 const root = path.resolve('../../docs');
 const files: KnowledgeFiles = {
@@ -234,5 +234,23 @@ describe('/api/knowledge', () => {
     const table = parseMarkdown(text).find((b) => b.t === 'table' && JSON.stringify(b).includes('海中金'));
     expect(table).toBeTruthy();
     expect(JSON.stringify(table)).toContain('城墙土（通行作城头土）');
+  });
+});
+
+describe('典籍长篇按节折叠（第三轮 J-26）', () => {
+  it('协纪导读按「##」分节，内容一段不少；短篇不折', async () => {
+    const blocks = parseMarkdown(await readFile(path.join(root, 'dianji/B007.md'), 'utf8'));
+    const f = foldSections(blocks)!;
+    expect(f.level).toBe(2);
+    const secs = blocks.filter((_, i) => f.owner[i] === i);
+    expect(secs.length).toBe(24);
+    expect(secs.every((b) => b.t === 'h' && b.level === 2)).toBe(true);
+    // 总标题不属于任何节；每一段都归到某一节或照常显示，没有丢的
+    expect(f.owner[0]).toBe(-1);
+    expect(f.owner).toHaveLength(blocks.length);
+    expect(f.owner.every((o, i) => o <= i)).toBe(true);
+    const short = parseMarkdown('# 题\n\n## 一\n\n甲\n\n## 二\n\n乙\n\n## 三\n\n丙');
+    expect(foldSections(short)).toBeNull();
+    expect(foldSections(short, 3)!.owner).toEqual([-1, 1, 1, 3, 3, 5, 5]);
   });
 });
