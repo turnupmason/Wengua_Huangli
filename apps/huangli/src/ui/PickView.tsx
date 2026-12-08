@@ -17,11 +17,10 @@ import { bookVote, dayScope, isInternal, plainBooks, plainCaution, plainLead, pl
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchTeaser, fetchYear, type EventAnswer, type Teaser, type YearAnswer } from '../services/api';
-import { jiaojieOf } from '../domain/jiaojie';
 import type { EntitlementState } from '../services/entitlement';
 import { JiaCard, jiaReady } from './JiaCard';
-import { lunarManyue, manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
-import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, verdictOf, weekday } from './common';
+import { manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
+import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
 
@@ -72,6 +71,7 @@ const hashParam = (k: string) => (typeof location === 'undefined' ? null : new U
 
 export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: { entitlement: EntitlementState; onRetryEntitlement: () => void; initial: PickRoute; onRoute: (r: PickRoute) => void }) {
   const todayStr = ymd(new Date());
+  const jiaojieOf = useJiaojie();
   const [month, setMonth] = useState(initial.month);
   const [selected, setSelected] = useState<string | null>(initial.date);
   // 等这个月的结果到了再自动选日：'month' 切了月（旧选中日已清空），'event' 换了事项（已选日是候选就保留）。
@@ -915,7 +915,7 @@ function Duizhao({ d, ev, yxjNo }: { d: AlmanacDuizhao; ev: EventId; yxjNo: bool
  * 会员（且「我家」已填好）才带那天的结论，与点进去看到的同一个接口；不合适时直接给前后最近的好日子（第三轮 B-24）。
  */
 function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
-  const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth), lunar: lunarManyue(k.birth) })).filter((k) => k.date >= today && k.date <= MAX_DAY);
+  const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth), birth: k.birth })).filter((k) => k.date >= today && k.date <= MAX_DAY);
   return (
     <>
       {!kids?.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)) && <p className="alm-src">在上面「我家」里填上孩子的生日，就能算出满月是哪天，并直接看那天合不合适。</p>}
@@ -924,7 +924,7 @@ function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; e
     </>
   );
 }
-function ManyueLine({ name, date, lunar, event, zhu, today, onPick }: { name: string; date: string; lunar: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+function ManyueLine({ name, date, birth, event, zhu, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
   const key = zhu ? `${date}:${event}:${zhuKey(zhu)}` : null;
   const basis = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, undefined, zhu));
   const j = basis.dataKey === key ? basis.data?.judged : null;
@@ -936,10 +936,11 @@ function ManyueLine({ name, date, lunar, event, zhu, today, onPick }: { name: st
   const before = goods.filter((d) => d.date < date).pop();
   const after = goods.find((d) => d.date > date);
   const alt = [before, after].filter((d): d is Judged => !!d);
+  const lunar = useRemote(`lunarmy:${birth}`, () => import('../domain/lunarManyue').then((x) => x.lunarManyue(birth))).data;
   const [y, m, d] = date.split('-').map(Number);
   const notes = [
     leaf?.festival ? `这天是${leaf.festival}，家里人多半另有安排` : '',
-    lunar !== date ? `按农历满一个月是 ${md(lunar)}，有的地方按这天办，可以点日历看那天` : '',
+    lunar && lunar !== date ? `按农历满一个月是 ${md(lunar)}，有的地方按这天办，可以点日历看那天` : '',
     event === 'titai' && leaf?.ganzhi.startsWith('丁') ? '这天是丁日：老规矩「满月即剃，逢丁挪一天」，往前或往后挪一天剃' : '',
     event === 'titai' && leaf && /十五$/.test(leaf.lunarLabel) ? '这天是农历十五：《玉匣记》说十五剃头大吉，另几部通书忌十五，两说都有' : '',
     event === 'titai' && leaf && !leaf.ganzhi.startsWith('丁') && !/十五$/.test(leaf.lunarLabel) ? '这天不是丁日、也不是十五，照老规矩满月当天就可以剃' : '',

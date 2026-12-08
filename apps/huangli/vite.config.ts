@@ -79,7 +79,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), almanacApi(mode), jsonlText],
   server: { port: 5180 },
   preview: { port: 5181 },
-  build: { target: 'es2020' },
+  // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
+  build: { target: 'es2020', rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] } } } },
   test: {
     globals: true,
     environment: 'jsdom',

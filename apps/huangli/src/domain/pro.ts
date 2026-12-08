@@ -12,6 +12,7 @@
 import { Solar } from 'lunar-javascript';
 import { RULESET_TAG, SHAN_RING, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour } from './almanacShared';
 import { plainXz, plainYxj } from './plain';
+import { birthGz } from './lichun';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
 
@@ -196,18 +197,8 @@ export function finalizeProblems(c: Commission): string[] {
 /** 坟的坐山：单独填了用单独的，否则同房子坐山（旧委托只有一个坐山）。 */
 export const fenOf = (c: Pick<Commission, 'shan' | 'fen'>) => (c.fen === undefined ? c.shan : c.fen);
 
-/** 出生年干支：填了时刻按立春交节的时刻分年，没填按立春当天起算（与「我家」一致）。 */
-export function birthGz(birth?: string, time?: string): string | undefined {
-  const m = birth && /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth);
-  if (!m) return undefined;
-  const t = time && /^\d{2}:\d{2}$/.test(time) ? time.split(':').map(Number) : null;
-  try {
-    const l = Solar.fromYmdHms(Number(m[1]), Number(m[2]), Number(m[3]), t ? t[0] : 12, t ? t[1] : 0, 0).getLunar();
-    return (t ? l.getYearInGanZhiExact() : l.getYearInGanZhiByLiChun()) as string;
-  } catch {
-    return undefined;
-  }
-}
+/** 出生年干支：挪到 lichun.ts（不依赖 lunar-javascript，首屏的「我家」也用；第三轮 M-08）。 */
+export { birthGz };
 
 /** 生成新的定稿版本（快照）。judgedOf 给出每项所选日期在现行规则下的判语。 */
 export function finalize(c: Commission, judgedOf: (itemId: string, date: string) => AlmanacJudgedData | null, now = new Date(), ruleset = RULESET_TAG): Commission {

@@ -15,7 +15,20 @@ import { EVENT_PLAIN } from '../domain/eventPlain';
 import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy } from '../domain/hourSay';
 import { ymd } from '../domain/almanacShared';
-import { jiaojieOf } from '../domain/jiaojie';
+
+// 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
+let jjMod: typeof import('../domain/jiaojie') | null = null;
+let jjLoad: Promise<void> | null = null;
+export function useJiaojie(): (date: string, withQi?: boolean) => string {
+  const [, setReady] = useState(!!jjMod);
+  useEffect(() => {
+    if (jjMod) return;
+    let live = true;
+    (jjLoad ??= import('../domain/jiaojie').then((m) => void (jjMod = m), () => void (jjLoad = null))).then(() => live && setReady(!!jjMod));
+    return () => void (live = false);
+  }, []);
+  return (date, withQi) => jjMod?.jiaojieOf(date, withQi) ?? '';
+}
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
@@ -132,6 +145,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
   const [y, m, d] = date.split('-').map(Number);
   const wd = weekday(date);
   const same = f?.date === date;
+  const jiaojieOf = useJiaojie();
   return (
     <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
       <div className="leaf-ring" aria-hidden="true">

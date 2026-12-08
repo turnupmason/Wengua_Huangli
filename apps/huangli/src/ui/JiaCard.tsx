@@ -6,7 +6,6 @@
  * 性别改按钮；孩子称呼可空（存「宝宝」）；摘要写出各处与孩子，并写现在按哪一处挑。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Lunar, LunarYear, Solar } from 'lunar-javascript';
 import { SHAN_RING, menXiang, zhuPlain } from '../domain/almanacShared';
 import { useJia, usePlace, yearGz, zhuOf, type Jia } from '../services/jia';
 
@@ -48,25 +47,32 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
 export function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
   const [lunar, setLunar] = useState(false);
+  // 农历换算库（lunar-javascript，约 285KB）点「农历」时才加载，不进首屏主包（第三轮 M-08）
+  const [lib, setLib] = useState<{ Lunar: any; LunarYear: any; Solar: any } | null>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [libErr, setLibErr] = useState(false);
   const [l, setL] = useState({ y: 0, m: 0, d: 0 }); // 0＝还没选
-  const months = useMemo(() => (l.y ? LunarYear.fromYear(l.y).getMonthsInYear().map((m: { getMonth: () => number; getDayCount: () => number }) => ({ m: m.getMonth(), n: m.getDayCount() })) : []), [l.y]);
+  const months = useMemo(() => (l.y && lib ? lib.LunarYear.fromYear(l.y).getMonthsInYear().map((m: { getMonth: () => number; getDayCount: () => number }) => ({ m: m.getMonth(), n: m.getDayCount() })) : []), [l.y, lib]);
   const dayCount = months.find((x: { m: number }) => x.m === l.m)?.n ?? 30;
   const apply = (n: typeof l) => {
     setL(n);
-    if (!n.y || !n.m || !n.d) return;
+    if (!n.y || !n.m || !n.d || !lib) return;
     try {
-      const s = Lunar.fromYmd(n.y, n.m, Math.min(n.d, 30)).getSolar();
+      const s = lib.Lunar.fromYmd(n.y, n.m, Math.min(n.d, 30)).getSolar();
       onChange(`${s.getYear()}-${pad(s.getMonth())}-${pad(s.getDay())}`);
     } catch {
       /* 这个农历日不存在（如小月三十）：不改 */
     }
   };
   // 已有公历生日，切到农历时显示它对应的农历
-  const toLunar = () => {
+  const toLunar = async () => {
+    const L = lib ?? (await import('lunar-javascript').catch(() => null));
+    setLibErr(!L);
+    if (!L) return;
+    setLib(L);
     setLunar(true);
     if (!value || l.y) return;
     try {
-      const x = Solar.fromYmd(...(value.split('-').map(Number) as [number, number, number])).getLunar();
+      const x = L.Solar.fromYmd(...(value.split('-').map(Number) as [number, number, number])).getLunar();
       setL({ y: x.getYear(), m: x.getMonth(), d: x.getDay() });
     } catch {
       /* 日期不全：留「请选择」 */
@@ -80,7 +86,8 @@ export function BirthInput({ label, value, onChange, required }: { label: string
         <button type="button" aria-pressed={!lunar} onClick={() => setLunar(false)}>公历</button>
         <button type="button" aria-pressed={lunar} onClick={toLunar}>农历</button>
       </div>
-      {lunar ? (
+      {libErr && <small className="alm-jia-small" role="alert">农历换算没加载出来，请检查网络后再点一次「农历」</small>}
+      {lunar && lib ? (
         <div className="alm-jia-lunar">
           <select aria-label="农历年" value={l.y} onChange={(e) => apply({ ...l, y: Number(e.target.value) })}>
             <option value={0} disabled>请选择</option>

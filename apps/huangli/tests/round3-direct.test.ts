@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lunarManyue, manyueDay } from '../src/services/jia';
+import { manyueDay } from '../src/services/jia';
+import { lunarManyue } from '../src/domain/lunarManyue';
 import { dayHour } from '../src/ui/PickView';
 
 describe('第三轮裁决建议里可直接改的几条', () => {
