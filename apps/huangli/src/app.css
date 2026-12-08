@@ -317,3 +317,10 @@ html[data-fs='2'] .app-main { zoom: 1.25; }
 /* 打印时一律原尺寸（日课表 A4） */
 @media print { html .app-main { zoom: 1 !important; } }
 .app-fs { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 15px var(--sn); cursor: pointer; }
+
+.leaf-sum { margin: 8px 0 0; padding: 6px 12px; border-radius: 10px; font: 600 15px/1.6 var(--sn); text-align: center; }
+.leaf-sum.is-yi { color: var(--ji); background: var(--ji-bg, transparent); }
+.leaf-sum.is-ji { color: var(--xiong); background: var(--xiong-bg, transparent); }
+.pro-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 14px var(--sn); color: var(--mo-2); }
+.pro-hours button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: transparent; color: var(--mo); font: 14px var(--sn); cursor: pointer; }
+.pro-hours button em { margin-left: 6px; font-style: normal; color: var(--ji); font-weight: 600; }

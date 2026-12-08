@@ -135,7 +135,7 @@ const judgedOf = (j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): Almana
   lunarLabel: j.facts.lunarLabel,
   ganzhi: j.facts.ganzhi,
   jianchu: j.facts.jianchu,
-  zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple)),
+  zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple),
 });
 
 export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu): AlmanacEventAnswer {
@@ -150,7 +150,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
       const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
         const j = judge(event, `${mm}-${pad(i)}`, couple);
-        if (isGood({ level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple)) })) nextGood = j.date;
+        if (isGood({ level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple) })) nextGood = j.date;
       }
     }
   }
@@ -187,7 +187,7 @@ function zhuOf(v: unknown): Zhu | undefined | null {
   if (v === undefined || v === null) return undefined;
   if (!isObject(v)) return null;
   const z: Zhu = {};
-  for (const k of ['gz', 'nv', 'shan'] as const) {
+  for (const k of ['gz', 'nv', 'shan', 'fen'] as const) {
     if (v[k] === undefined || v[k] === '') continue;
     if (typeof v[k] !== 'string') return null;
     z[k] = v[k] as string;

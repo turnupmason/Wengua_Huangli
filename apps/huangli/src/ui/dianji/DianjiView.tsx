@@ -81,7 +81,7 @@ function SearchBox({ initial = '' }: { initial?: string }) {
         if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="检索全部古籍：如 涉害、天乙贵人、孤辰" aria-label="检索全部古籍" maxLength={40} />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="检索全部典籍：如 涉害、天乙贵人、孤辰" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
   );

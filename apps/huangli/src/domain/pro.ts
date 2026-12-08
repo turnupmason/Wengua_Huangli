@@ -56,7 +56,7 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'ruzhai',
     label: '入宅日课',
     items: [
-      { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝。不用宅主生肖。' },
+      { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝。填了宅主生日、选了大门朝向，按「我家」同一套规则配合（冲宅主生肖不宜；房子朝向的年家忌只提醒）。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
     ],
   },
@@ -64,8 +64,8 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'zaozang',
     label: '造葬日课',
     items: [
-      { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》（不论坐山）。选了坐山后，另照录《永吉通书》卷八该山本月竖造吉日与当年吉凶、《剋择讲义》该山诸杀，供师傅对照，不改吉凶。' },
-      { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》（不论坐山）。选了坐山后，另照录《永吉通书》卷八该山本月安葬吉日与当年吉凶、《剋择讲义》该山诸杀，供师傅对照，不改吉凶。' },
+      { id: 'shuzao', label: '竖造（起房）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》等七部古书合看；选了坐山、填了主事人生日后，按「我家」同一套规则筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另照录《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供师傅对照。' },
+      { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另照录《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀。' },
     ],
   },
   // 开业日课（2026-12-07）：只组合现有入口，不改判定。
@@ -128,6 +128,8 @@ export interface Commission {
   client: string;
   couple: Couple | null;
   shan?: Shan | null;
+  /** 主事人生日（宅主、店主；安葬填亡者或主祭的人），只存本机，推出生年干支筛日（1.20.0，D-0018）。 */
+  zhuBirth?: string;
   print: { client: boolean; couple: boolean };
   /** 起始月份与月数（1–3）。 */
   from: string;

@@ -12,7 +12,7 @@ import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
-import { leafTags, plainXz } from '../domain/plain';
+import { leafSummary, leafTags, plainXz } from '../domain/plain';
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
@@ -131,6 +131,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
             <p className="leaf-tags">
               {leafTags(f).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>
+            {(() => {
+              const s = leafSummary(f.huangHei, (mine ?? f).yi, (mine ?? f).ji);
+              return <p className={`leaf-sum ${s.good ? 'is-yi' : 'is-ji'}`}>{s.text}</p>;
+            })()}
           </>
         )}
         {judged && event !== 'all' && judged.date === date && (
@@ -143,7 +147,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
       {f ? (
         <>
           <div className="leaf-yiji">
-            <YiJi kind="yi" items={(mine ?? f).yi} none="诸事平平" />
+            <YiJi kind="yi" items={(mine ?? f).yi} none={(mine ?? f).ji.includes('诸事不宜') ? '—' : '诸事平平'} />
             <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
           </div>
           {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!, jia.single)}）</p>}

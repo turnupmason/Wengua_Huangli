@@ -39,7 +39,7 @@ it('等第：多项并见取最重', () => {
   expect(DENG.indexOf(dengdiOf(1, '平', []).grade!)).toBe(DENG.indexOf('中次'));
 });
 
-it('等级规则：上吉须无书言忌、玉匣记可用且至少三家言宜；婚嫁玉匣记忌者不高于凶；诸事不宜为大凶', () => {
+it('等级规则：上吉须无书言忌、玉匣记可用且至少三家言宜；婚嫁冲刑新人者不高于凶；诸事不宜为大凶', () => {
   let buyiSeen = 0;
   for (const d of days(2027))
     for (const ev of ['banjia', 'kaiye', 'anzang', 'jisi'] as const) {
@@ -54,8 +54,9 @@ it('等级规则：上吉须无书言忌、玉匣记可用且至少三家言宜�
       }
     }
   expect(buyiSeen).toBeGreaterThan(0);
+  // 1.20.0（D-0018）：带生肖时看新人——冲刑新人生肖的日子不高于凶（玉匣记不再一票否决）
   const couple = { bride: '子', groom: '午' };
-  for (const mo of ['2027-03', '2027-10']) for (const d of eventMonth(mo, 'jiaqu', couple).days) if (d.level === '忌') expect(['凶', '大凶']).toContain(d.zonghe!.tier);
+  for (const mo of ['2027-03', '2027-10']) for (const d of eventMonth(mo, 'jiaqu', couple).days) if (d.zonghe!.why.some((w) => /^这天(冲|刑)新/.test(w))) expect(['凶', '大凶']).toContain(d.zonghe!.tier);
 });
 
 it('候选排序：等级在前，同级逐项比较；排出来的次序单调', () => {

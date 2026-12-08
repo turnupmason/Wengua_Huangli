@@ -26,6 +26,18 @@ export function leafTags(f: { huangHei: string; jianchu: string; xiu?: string; s
   return out;
 }
 
+/**
+ * 撕页一句总评（创始人 2026-12-07「加一句总评」）：只用撕页已有的百事忌、黄黑道与当天宜忌，不另立规则。
+ */
+export function leafSummary(huangHei: string, yi: string[], ji: string[]): { text: string; good: boolean } {
+  const top = (xs: string[]) => `${xs.slice(0, 3).join('、')}${xs.length > 3 ? '等' : ''}`;
+  if (ji.includes('诸事不宜')) return { text: '总的来说：这天诸事不宜，大事别办。', good: false };
+  const huang = huangHei === '黄道' || huangHei === '可用';
+  if (huang && yi.length) return { text: `总的来说：吉利的一天，宜${top(yi)}。`, good: true };
+  if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
+  return huang ? { text: '总的来说：平常的一天，小事可以办。', good: true } : { text: '总的来说：不太吉利，大事最好另挑日子。', good: false };
+}
+
 /** 九星值日（《玉匣记》金符经）白话。 */
 const STAR: Record<string, string> = {
   妖星: '凶星。古书说上任、嫁娶、盖房、开店、搬家、入宅碰上它，一年内家人有灾、惹官司、失盗、家产败退',

@@ -27,7 +27,7 @@ import NV60 from './data/B050-60nv.json';
 import QUXIAN_FANG from './data/B079-fangshen.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
 import { dayFacts } from './yuxiaji';
-import { xzHours, type XzHour } from './xiangzhu';
+import { classOf, xzHours, type XzHour } from './xiangzhu';
 import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
 import type { EventId, Zhu, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
@@ -231,7 +231,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
   const monthZhi = f.monthZhi;
   const suiZhi = f.yearZhi;
   // 我家
-  const xz = event && zhu && (zhu.gz || zhu.shan || zhu.nv) ? xzHours(f, zhu, event) : undefined;
+  // 葬事按坟的坐山（fen）挑时辰，不用房子坐山
+  const zz = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen } : zhu;
+  const xz = event && zz && (zz.gz || zz.shan || zz.nv) ? xzHours(f, zz, event) : undefined;
   const woman = event === 'jiaqu' ? zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz : undefined;
   const maier = woman ? MAIER.get(woman) : undefined;
   // 参考：时禽（《禽星易见》：时禽＝元首宿＋12×本元第几日＋时序；元首宿＝日禽－第几日）、时家紫白（《鳌头》：冬至后顺行、夏至后逆行）

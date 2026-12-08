@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.19.0',
+  version: '1.20.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -305,6 +305,8 @@ export interface Zhu {
   gz?: string;
   nv?: string;
   shan?: string;
+  /** 坟的坐山（只给安葬等葬事用；出日课造葬填，「我家」的房子坐山不用于葬事，1.20.0）。 */
+  fen?: string;
 }
 /** 二十四山（从子起顺时针，每山 15°，子居 0°）。 */
 export const SHAN_RING = [...'子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬'];
@@ -318,7 +320,7 @@ export function menXiang(shan: string): { dir: string; from: number; to: number 
 /** 「我家」资料的白话：丈夫（单身说「你」）属什么、妻子属什么、大门朝某方（创始人 2026-12-07：直接说人、不出干支）。 */
 const shuOf = (gz: string) => `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}`;
 export const zhuPlain = (z: Zhu, single = false) => [z.gz && `${single ? '你' : '丈夫'}${shuOf(z.gz)}`, !single && z.nv && `妻子${shuOf(z.nv)}`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
-export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}` : '');
+export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');

@@ -29,10 +29,10 @@ const INTERNAL = /yuxiaji|规则集|审定|底本待核|docs\//;
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
   await page.check('label:has-text("打印客户称呼") input');
-  await field(page, '女方生肖').selectOption('子');
-  await field(page, '男方生肖').selectOption('寅');
+  await field(page, '女方生肖').selectOption('丑');
+  await field(page, '男方生肖').selectOption('巳');
   await field(page, '从哪个月起').fill('2027-03');
-  await field(page, '看几个月').selectOption('3'); // 女属鼠、男属虎：现行综合评级下 3–5 月嫁娶只有 4 月 5 日可用
+  await field(page, '看几个月').selectOption('3'); // 女属牛、男属蛇：1.20.0 下 3–5 月嫁娶有 5 月 24 日上吉等
   // 纳采：接「订婚定亲」，有规则候选
   const nacai = card(page, '纳采');
   await nacai.locator('.pro-cands li').first().waitFor();
@@ -62,7 +62,7 @@ const INTERNAL = /yuxiaji|规则集|审定|底本待核|docs\//;
   assert(/&print=client&v=1$/.test(await hash(page)), `打印预览地址：${await hash(page)}`);
   const sheet = await page.textContent('.print-sheet');
   for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
-  assert(!sheet.includes('属鼠'), '未勾选打印生肖时，日课表不印生肖');
+  assert(!sheet.includes('属牛'), '未勾选打印生肖时，日课表不印生肖');
   assert(!INTERNAL.test(sheet), '日课表不出内部用语');
   // 手机上整张 A4 按屏宽缩小：不横向滚动，纸宽不超过屏宽
   const box = await page.locator('.print-sheet').boundingBox();

@@ -105,7 +105,7 @@ export function wuhuangGong(year: number): string {
 }
 
 const gzOk = (s?: string) => !!s && s.length === 2 && GAN.includes(s[0]) && ZHI.includes(s[1]) && (GAN.indexOf(s[0]) % 2 === ZHI.indexOf(s[1]) % 2);
-export const validZhu = (z: Zhu) => (!z.gz || gzOk(z.gz)) && (!z.nv || gzOk(z.nv)) && (!z.shan || !!SHAN_ZHI[z.shan]);
+export const validZhu = (z: Zhu) => (!z.gz || gzOk(z.gz)) && (!z.nv || gzOk(z.nv)) && (!z.shan || !!SHAN_ZHI[z.shan]) && (!z.fen || !!SHAN_ZHI[z.fen]);
 const SIKU = '辰戌丑未';
 /** 《铅弹子》卷二、卷七消灭日（书页 85、402–413）：农历日段内，忌日干之日，被消灭卦纳甲之山忌造葬。 */
 const XIAOMIE: [number, number, string, string][] = [[3, 7, '庚', '坤'], [8, 12, '丁', '震'], [13, 17, '甲', '兑'], [18, 22, '辛', '乾'], [23, 27, '丙', '巽'], [28, 2, '乙', '艮']];
@@ -140,13 +140,17 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     }
   }
   // ---- 扶山
-  const shan = zhu.shan && SHAN_ZHI[zhu.shan] ? zhu.shan : undefined;
-  if (shan && (cls === '山重' || MING_SHAN.has(event))) {
+  // 葬事看坟的坐山（zhu.fen，出日课造葬填）；房子的坐山不用于葬事（D-0011「是住宅房屋，不是坟地」）
+  const sh0 = cls === '葬事' ? zhu.fen : zhu.shan;
+  const shan = sh0 && SHAN_ZHI[sh0] ? sh0 : undefined;
+  // 葬事选了坐山（出日课造葬）也按山重看坐山（1.20.0，D-0018：出日课与「我家」同一套规则）
+  const shanZhong = cls === '山重' || (cls === '葬事' && !!shan);
+  if (shan && (shanZhong || MING_SHAN.has(event))) {
     r.fushan = true;
     const sz = SHAN_ZHI[shan];
     const nian = shanNianSha(shan, date, f);
     const [y] = date.split('-').map(Number);
-    if (cls === '山重') {
+    if (shanZhong) {
       // 岁破、三煞仍不宜；年克山家、阴府太岁各书有争议、有化解法，只算稍有不利（创始人 2026-12-07「放宽成稍有不利」，D-0013）
       for (const x of nian) (/^(阴府|年克)/.test(x) ? r.minor : r.veto).push(`房子坐向（${shan}山）今年逢${x}`);
       if (nian.some((x) => /^(阴府|年克)/.test(x))) r.notes.push('年克山家、阴府太岁：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利');

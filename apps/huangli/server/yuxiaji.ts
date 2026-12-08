@@ -1486,6 +1486,28 @@ const SANSHA: Record<string, string> = { 申: '未', 子: '未', 辰: '未', 巳
 const SANXING: Record<string, string> = { 子: '卯', 丑: '戌', 寅: '巳', 卯: '子', 辰: '辰', 巳: '申寅', 午: '午', 未: '戌', 申: '巳', 酉: '酉', 戌: '未', 亥: '亥' };
 const HUITOU: Record<string, string> = { 丑: '寅午戌', 辰: '巳酉丑', 未: '申子辰', 戌: '亥卯未' };
 
+/**
+ * 新人与日子的配合（1.20.0，D-0018；创始人 2026-12-07「刑冲否决，忌年忌月降一等」）：
+ * veto：当天地支冲或刑新郎、新娘的生肖（互刑；自刑不算）；minor：当年是婚凶年（与合婚同口径）、本月妨翁姑／父母／夫主／本身。
+ * 文字直接写给用户看（白话）。
+ */
+export function coupleChecks(f: DayFacts, c: Couple): { veto: string[]; minor: string[] } {
+  const veto: string[] = [];
+  const minor: string[] = [];
+  for (const [who, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) {
+    if (CHONG[z] === f.zhi) veto.push(`这天冲${who}的生肖（属${ANIMAL[z]}），不宜`);
+    else if (z !== f.zhi && SANXING[z].includes(f.zhi)) veto.push(`这天刑${who}的生肖（属${ANIMAL[z]}），不宜`);
+  }
+  if (step('卯', -ZHI.indexOf(f.yearZhi)) === c.bride) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[c.bride]}的新娘不宜出嫁的年份（合婚说的婚凶年），降一等`);
+  // 男方婚凶年用《八字合婚》（与推算「八字合婚」同口径）：生年支后第五位，如属虎忌未（羊）年。《玉匣记》作「太岁前五相」，方向相反，不取。
+  if (step(c.groom, 5) === f.yearZhi) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[c.groom]}的新郎不宜娶亲的年份（合婚说的婚凶年），降一等`);
+  const row = MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(c.bride))!];
+  const cls = Object.entries(row).find(([, ms]) => ms.includes(f.monthNo))?.[0] ?? '';
+  const who: Record<string, string> = { 妨翁姑: '公婆', 妨父母: '新娘的父母', 妨夫主: '新郎', 妨本身: '新娘自己' };
+  if (who[cls]) minor.push(`这个月（节气月${MONTH_CN[f.monthNo]}月）对${who[cls]}不利，降一等`);
+  return { veto, minor };
+}
+
 /** 当年是否犯女命禁行嫁年、男命禁婚年。 */
 export function marriageYear(yearZhi: string, c: Couple): string[] {
   const out: string[] = [];

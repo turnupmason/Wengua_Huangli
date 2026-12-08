@@ -5,8 +5,8 @@
  */
 import { duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
-import { XIU, dayFacts, huangHei, type DayFacts } from './yuxiaji';
-import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
+import { XIU, coupleChecks, dayFacts, huangHei, type DayFacts } from './yuxiaji';
+import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
  *  由 docs/sources/data/B007-p350-384.json 的 dengdi_table 推出，tests/zonghe.test.ts 逐格对照。 */
@@ -36,7 +36,7 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 
 /** level：该日《玉匣记》专项判定；dz：该事的诸书对照。 */
 /** zhu：事主生年干支与住宅坐山（1.15.0 相主扶山，D-0011）；没填照六票评级。 */
-export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu): AlmanacZonghe {
+export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple): AlmanacZonghe {
   const yes: string[] = [];
   const no: string[] = [];
   (level === '忌' ? no : yes).push('玉匣记');
@@ -61,10 +61,14 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   else if (no.length) tier = '平';
   else if (level !== '忌' && (yes.length >= 3 || (!dz.mapped && level === '上吉' && yes.length >= 2))) tier = '上吉';
   else tier = '次吉';
-  // 婚嫁要看双方生肖，只有玉匣记口径逐条查过；玉匣记作忌的，他书再说宜也不高于「凶」。
-  if (event === 'jiaqu' && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
+  // 婚嫁：填了双方生肖时直接看新人（1.20.0，D-0018）——冲、刑新人生肖封顶凶；婚凶年、妨翁姑等月降一等；
+  // 《玉匣记》只作一票，不再一票否决。没填生肖时（今日撕页等）仍按旧法：玉匣记作忌的不高于「凶」。
+  const hun = event === 'jiaqu' && couple?.bride && couple?.groom ? coupleChecks(f, couple) : null;
+  if (event === 'jiaqu' && !hun && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
+  if (hun?.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
+  else if (hun?.minor.length && TIERS.indexOf(tier) <= TIERS.indexOf('平')) tier = TIERS[TIERS.indexOf(tier) + 1];
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
-  const xz = zhu && (zhu.gz || zhu.shan) ? xiangzhuOf(date, event, f, zhu) : null;
+  const xz = zhu && (zhu.gz || zhu.shan || zhu.fen) ? xiangzhuOf(date, event, f, zhu) : null;
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
     if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
@@ -94,6 +98,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...(big.length ? [`大吉神：${big.join('、')}`] : []),
     `协纪吉神 ${xj.jishen.length}、凶神 ${xj.xiongshen.length}`,
     `${hh}${xiu ? `，${xiu.name}（${xiu.luck}）` : ''}`,
+    ...(hun ? [...hun.veto, ...hun.minor] : []),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
   return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
