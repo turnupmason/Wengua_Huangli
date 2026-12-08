@@ -5,10 +5,30 @@
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const ANIMAL = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
-/** 冲煞：冲某生肖（某干支），煞某方。 */
-export function explainChongSha(chong: string, chongGanzhi: string, sha: string): string {
+const GAN = '甲乙丙丁戊己庚辛壬癸';
+const gzOfYear = (y: number) => GAN[(((y - 4) % 10) + 10) % 10] + ZHI[(((y - 4) % 12) + 12) % 12];
+const gzIndex = (gz: string) => Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).indexOf(gz);
+/**
+ * 某干支年在公历是哪几年、今年虚岁几岁（第四轮 H-15：「生于庚戌年」换算成「1970 年出生、虚岁 57」）。
+ * year：这一天所在的干支年（按立春）对应的公历年；只列虚岁 1–100 的。
+ */
+export function gzBirthYears(gz: string, year: number): { year: number; age: number }[] {
+  if (gzIndex(gz) < 0) return [];
+  const d = (gzIndex(gzOfYear(year)) - gzIndex(gz) + 60) % 60;
+  return [d, d + 60].filter((x) => x < 100).map((x) => ({ year: year - x, age: x + 1 }));
+}
+/** 撕页所在的干支年（按立春）对应的公历年：1、2 月立春前还是上一年。 */
+export const gzYearOf = (date: string, yearGanzhi: string) => {
+  const y = Number(date.slice(0, 4));
+  return gzOfYear(y) === yearGanzhi ? y : y - 1;
+};
+
+/** 冲煞：冲某生肖（某干支），煞某方。year：这一天按立春的干支年对应的公历年（给了就换算出生年份与虚岁）。 */
+export function explainChongSha(chong: string, chongGanzhi: string, sha: string, year?: number): string {
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
-  return `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此，属${animal}的人这天办大事宜谨慎；凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
+  const ys = year ? gzBirthYears(chongGanzhi, year) : [];
+  const born = ys.length ? `（公历${ys.map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或')}；立春前出生的算上一年）` : '';
+  return `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${born}，属${animal}的人这天办大事宜谨慎；凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
 }
 
 /** 彭祖百忌：十天干、十二地支各一句，白话说这天不宜做什么。 */
@@ -25,7 +45,8 @@ export function explainPengzu(dayGz: string): string {
   const z = PENGZU_ZHI[dayGz[1]];
   // 「必见火殃」各本不一（第三轮 H-09，m4）
   const ban = dayGz[0] === '丙' ? '「必见火殃」，《鳌头通书》作「必见灾殃」，都是说会招灾。' : '';
-  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：这天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}`;
+  // 原话「必主重丧」「头主生疮」吓人（第四轮 H-07）
+  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：这天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}口诀后半句说得重，是旧时押韵的口气，只作民俗参考，不必当真。`;
 }
 /** 彭祖百忌地支那半句原文（撕页标题原来只写天干那半句，第三轮 H-09）。 */
 const PENGZU_ZHI_TEXT: Record<string, string> = {

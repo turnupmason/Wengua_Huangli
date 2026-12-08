@@ -9,20 +9,20 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { EVENT_GROUPS, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { HOURS_LINE, banquetLines, hoursLine, shareText } from '../domain/share';
 import { bannedHours, bestHours, hourBads, hourLabel, hourSay, hourWhy, nightGood } from '../domain/hourSay';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
-import { DALIYUE_NOTE, MINNAN_TAIL, bookVote, dayScope, downWhy, hunPlain, isDaliyue, isInternal, minnanJi, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
+import { DALIYUE_NOTE, MINNAN_TAIL, bookVote, dayScope, downWhy, hunPlain, isDaliyue, isInternal, minnanJi, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
-import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchTeaser, fetchYear, type EventAnswer, type Teaser, type YearAnswer } from '../services/api';
+import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchTeaser, fetchYear, fetchZiliao, type EventAnswer, type Teaser, type YearAnswer } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { fxRegion } from '../domain/products';
 import { JiaCard, jiaReady } from './JiaCard';
-import { manyueDay, needsHouse, useJia, usePlace, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
+import { expecting, manyueDay, needsHouse, useJia, usePlace, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
 import { ShareButtons } from './ShareButtons';
 
@@ -77,13 +77,15 @@ function writeLocal(k: string, v: unknown) {
   }
 }
 /** 标哪里的假日（第三轮 F-05）：记过就用记的；没记过按浏览器地区，大陆标大陆、港澳标香港，其余不标。 */
-function holidayDefault(): HolidayRegion | '' {
+export function holidayDefault(): HolidayRegion | '' {
   const saved = readLocal<string>('huangli.holiday');
   if (saved === '' || saved === 'cn' || saved === 'hk') return saved;
   const r = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
   return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : '';
 }
 type HolOf = (date: string) => Holiday | null;
+/** 丧葬类：日历上大凶也用灰色，不用红（第四轮 L-03，k23：满屏红叉压力大）。 */
+const SANG = new Set<string>(EVENT_GROUPS.find((g) => g.label === '丧葬')?.ids ?? []);
 /** 地址里的参数（分享快照、越界的月份）：只在打开页面时读一次。 */
 const hashParam = (k: string) => (typeof location === 'undefined' ? null : new URLSearchParams(location.hash.split('?')[1] ?? '').get(k));
 
@@ -106,8 +108,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 分享卡收起后留一行，不再找不回（第四轮 E-19）
   const [snapOpen, setSnapOpen] = useState(true);
   const [wantJia, setWantJia] = useState(false);
-  // 地址里的月份超出可查范围：说一声，不悄悄回到本月（第三轮 M-06）
-  const [badMonth] = useState(() => { const m = hashParam('m'); return m && m !== initial.month ? m : null; });
   // 新人生肖记在本机：刷新、从底栏重进婚嫁都不丢（AI 用户 u3）
   const saved = initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
   const [bride, setBride] = useState(initial.bride || saved?.bride || '');
@@ -294,6 +294,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     }
     if (!eventReady) return;
     setToast(pending.current);
+    // 保存「我家」后焦点落到结果那一句（第四轮 L-24：焦点掉到 body）
+    if (pending.current.startsWith('已按你家')) requestAnimationFrame(() => document.querySelector<HTMLElement>('.alm-calnote')?.focus());
     pending.current = null;
   }, [tick, eventReady, eventKey, marking, member, waitingMember]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -341,6 +343,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
   return (
     <div className="alm-page">
+      {/* 页面要有 h1（第四轮 L-39） */}
+      <h1 className="sr">选日子</h1>
       <header className="alm-pagehead">
         <div>
           <p className="alm-kicker">按事选日</p>
@@ -371,7 +375,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </div>
       )}
       {placeMissing && <p className="alm-state" role="status">链接是按分享人那边「{placeMissing}」的大门朝向挑的；你的「我家」里没有这一处，下面{zhu?.shan ? '按你家的房子' : '不按哪一处房子'}算，结论可能和分享的不同。</p>}
-      {badMonth && <p className="alm-state is-error" role="alert">地址里的月份「{badMonth}」超出可查范围（只能查 1901 年 2 月到 2099 年 12 月），已显示本月。</p>}
         {event !== 'all' && (
           <p className="alm-picked">
             <span>要办的事：<b>{eventLabel(event)}</b></span>
@@ -518,7 +521,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, -1))} disabled={month <= MIN_MONTH} aria-label="上个月">‹</button>
             <div className="alm-ym">
               <select value={y} onChange={(e) => goMonth(`${e.target.value}-${String(m).padStart(2, '0')}`)} aria-label="年">
-                {years.map((yy) => <option key={yy} value={yy}>{yy}年</option>)}
+                {/* 头尾两年和中间隔开、写明是最早／最晚能查的（第四轮 L-02：「1901年、2016年」像误放） */}
+                {years.flatMap((yy, k) => [
+                  ...(k > 0 && yy - years[k - 1] > 1 ? [<option key={`gap${yy}`} value="" disabled>⋯</option>] : []),
+                  <option key={yy} value={yy}>{yy}年{k === 0 && years[1] - yy > 1 ? '（最早能查）' : k === years.length - 1 && yy - years[k - 1] > 1 ? '（最晚能查）' : ''}</option>,
+                ])}
               </select>
               <select value={m} onChange={(e) => goMonth(`${y}-${String(Number(e.target.value)).padStart(2, '0')}`)} aria-label="月">
                 {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}月</option>)}
@@ -527,7 +534,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, 1))} disabled={month >= MAX_MONTH} aria-label="下个月">›</button>
             <button type="button" className="alm-today-btn" onClick={() => goDate(todayStr)} disabled={selected === todayStr}>今天</button>
           </div>
-          <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status">
+          <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status" tabIndex={-1}>
             {!marking ? (
               needJia ? '填好上面的「我家」，日历上就标出好日子' : needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
             ) : !member ? (
@@ -562,7 +569,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {placeName ? `「${placeName}」` : '你家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子这个朝向今年逢{shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这个方向'}）`).join('、')}，一整年都不宜动土、装修、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}。急着动工的，请择日师到现场看。
             </p>
           ) : null}
-          <div className={`alm-grid ${marking ? 'is-marking' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!sameMonth} onKeyDown={(e) => {
+          <div className={`alm-grid ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!sameMonth} onKeyDown={(e) => {
             // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
             const bs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button.alm-cell')];
             const i = bs.indexOf(document.activeElement as HTMLButtonElement);
@@ -571,7 +578,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             e.preventDefault();
             t.focus();
           }}>
-            {!monthData.data && <p className="alm-wait alm-grid-wait">{monthData.error ? <>{errText(monthData.error, '日历')}{retryBtn}</> : '正在排这个月…'}</p>}
+            {/* 断网翻月：格子还是上个月的（变灰），这里说清楚（第四轮 M-02） */}
+            {!sameMonth && <p className="alm-wait alm-grid-wait">{monthData.error ? <>{errText(monthData.error, '日历')}{retryBtn}</> : '正在排这个月…'}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {cells.map((c) => {
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
@@ -589,7 +597,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
-                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
+                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[weekday(c.date)]}${lv ? ` ${lv}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
                   {h && <i className={`alm-hol ${h.work ? 'is-work' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
                   <b>{c.day}</b>
                   <small className={c.subKind ? `is-${c.subKind}` : ''}>{c.sub}</small>
@@ -598,13 +606,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               );
             })}
           </div>
-          <div className="alm-legend">
+          <div className={`alm-legend${SANG.has(event) ? ' is-sang' : ''}`}>
             {marking && member ? (
               <>
                 <span><em className="seal-key is-top">上吉</em>最好</span>
                 <span><em className="seal-key">次吉</em>还不错，可以办</span>
                 <span><em className="seal-key">平</em>可考虑（古书说法不一）</span>
-                <span><em className="seal-x-key">✕</em>凶</span>
+                <span><em className="seal-x-key is-num" aria-hidden="true">8</em>凶（数字变灰）</span>
                 <span><em className="seal-x-key is-dx">✕</em>大凶</span>
               </>
             ) : (
@@ -618,14 +626,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {holRegion === 'cn' && holMod && <span><i className="alm-hol-key is-work">班</i>调休上班</span>}
           </div>
           <p className="alm-hol-pick">
-            <label>
+            {/* 胶囊按钮，和全站一样（第四轮 L-36：原生下拉） */}
+            <span className="alm-hol-btns" role="group" aria-label="日历标假日">
               <span>日历标假日</span>
-              <select value={holRegion} onChange={(e) => { const v = e.target.value as HolidayRegion | ''; setHolRegion(v); writeLocal('huangli.holiday', v); }}>
-                <option value="">不标</option>
-                <option value="cn">中国大陆</option>
-                <option value="hk">中国香港</option>
-              </select>
-            </label>
+              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港']] as [HolidayRegion | '', string][]).map(([v, t]) => (
+                <button key={v} type="button" aria-pressed={holRegion === v} onClick={() => { setHolRegion(v); writeLocal('huangli.holiday', v); }}>{t}</button>
+              ))}
+            </span>
             {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{y}年的假日没有收录（从 {holMod.FIRST_YEAR} 年起）。</small> : holMod.isGuessYear(y, holRegion) ? <small>{y}年的放假安排官方还没公布，只标法定的节日{holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。</small> : null)}
           </p>
         </div>
@@ -665,10 +672,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {selected ? (
           <>
             <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} zhu={event === 'jiaqu' ? null : famZhu} placeName={placeName} owners={owners} />
+            {/* 孩子预产期在后头＝家里有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29） */}
+            {house && event !== 'all' && expecting(jia, todayStr) && <TaishenNote date={selected} />}
             <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={kidGz ?? (whoAsk && whoIdx === -1 ? 'self' : undefined)} />
           </>
         ) : autoPick ? (
-          <p className="alm-wait">正在找这个月的候选日…</p>
+          // 断网时上面已说「网络断了」，这里不再写「正在找」（第四轮 M-08）
+          !(eventData.error || monthData.error) && <p className="alm-wait">正在找这个月的候选日…</p>
         ) : (
           <p className="alm-empty-detail">本月没有为{eventLabel(event)}标出的候选日。可以点日历上任意一天查看它的宜忌与不宜的原因，或看相邻月份。</p>
         )}
@@ -843,6 +853,13 @@ const origLine = (r: string) =>
 const listBook = (j: Judged) => { const m = [...j.ji, ...j.reasons].map((r) => /（《([^》]+)》）》之列/.exec(r)).find(Boolean); return m ? `《${m[1]}》` : '《玉匣记》'; };
 
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
+/** 胎神占方一句（只作提醒，不影响等级）。 */
+function TaishenNote({ date }: { date: string }) {
+  const z = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date)).data;
+  const now = z?.date === date ? z.sections.find((s) => s.id === 'taishen')?.now : undefined;
+  return now ? <p className="alm-why-note alm-taishen"><b>胎神</b>{taishenOnly(now)}你家有孕妇：这些地方、这个方位这天别动土、钉钉子、搬重物（旧时说法，只作提醒）。</p> : null;
+}
+
 function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entError, owners, whoLine, who }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; entError?: boolean; placeName?: string; owners: Record<string, string>; whoLine?: string; who?: string }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
   const key = member ? `${date}:${ev ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;

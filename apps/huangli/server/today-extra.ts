@@ -106,7 +106,10 @@ const qiOf = (s: string) => `${s}（${LIUQI[s] ?? ''}）`;
 export const JIESU: Record<string, string> = {
   春节: '农历新年，拜年、贴春联（粤港叫「挥春」）、派红包（利是）。',
   人日: '正月初七「人日」，旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。',
-  元宵节: '正月十五，赏花灯、猜灯谜、吃元宵（汤圆）。',
+  元宵节: '正月十五，赏花灯、猜灯谜、吃元宵（汤圆）。南洋叫「十五暝」（Chap Goh Mei），有未婚女子抛柑求姻缘的习俗。',
+  // 第四轮 H-26（n5）：初五、初九也写
+  隔开日: '正月初五俗称「破五」，北方吃饺子；粤闽、南洋多在这天迎财神、开市。',
+  天日: '正月初九玉皇诞，福建、台湾、南洋的福建人「拜天公」，多在初八夜到初九子时摆供祭拜，是正月里最隆重的一拜。',
   龙头节: '二月初二「龙抬头」，北方有理发、吃春饼的习俗，说是讨个好彩头。',
   寒食节: '旧俗这天不生火、吃冷食，后来多和清明合在一起过。',
   端午节: '吃粽子、挂艾草菖蒲，南方有扒龙舟。',
@@ -128,7 +131,7 @@ export function jiesuOf(date: string): [string, string][] {
   const [y, m, d] = date.split('-').map(Number);
   const l = Solar.fromYmd(y, m, d).getLunar();
   const names: string[] = [...l.getFestivals(), ...l.getOtherFestivals(), l.getJieQi()];
-  return [...new Set(names)].filter((n) => JIESU[n]).map((n) => [n.replace(/^龙头节$/, '龙抬头'), JIESU[n]]);
+  return [...new Set(names)].filter((n) => JIESU[n]).map((n) => [({ 龙头节: '龙抬头', 隔开日: '破五', 天日: '拜天公' } as Record<string, string>)[n] ?? n, JIESU[n]]);
 }
 
 // ---------------------------------------------------------------- 汇总
@@ -311,8 +314,9 @@ export function todayZiliao(date: string): AlmanacZiliao {
     // 上下半年与全年底子分开说，不写成「寒气偏重；上半年偏热」两句打架（第三轮 H-02，u1）
     now: (() => {
       const [all, up, down] = [WUYUN[j(dy.wuxing)], LIUQI[j(yq.sitian)], LIUQI[j(yq.zaiquan)]];
-      const base = tai === '太过' ? `全年底子${all}气偏多` : `全年底子${all}气不足`;
-      return `上半年偏${up}，下半年偏${down}；${base}${tai === '太过' && all !== up && all !== down ? '，冷热干湿会交替' : ''}。`;
+      // 第四轮 H-27（u1）：「偏热」和「寒气偏多」放一句仍看不懂到底冷不冷——说清是古书推算、冷热会交替、实际看天气预报
+      const base = tai === '太过' ? `全年还夹着偏多的${all}气` : `全年${all}气不足`;
+      return `按古书推算：上半年偏${up}，下半年偏${down}；${base}${tai === '太过' && all !== up && all !== down ? `，所以不是一直${up}，冷热干湿会交替` : ''}。实际冷不冷看当地天气预报。`;
     })(),
     rows: [
       ['大运', `${j(dy.wuxing)}运${tai}（${j(dy.yin)}，${j(dy.ji)}）`],

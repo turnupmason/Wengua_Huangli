@@ -7,7 +7,7 @@
  * 第三轮裁决（D-0020）：可存 3 套、可改称呼、身份加「准备结婚」（B-11、B-19）；以谁为主（B-12）；只看人的事不问大门朝向（B-09）；
  * 摘要写「大门朝西（坐卯山）」（B-14）；出生时刻可选出生地时区，先换成北京时间（O-04②）。
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { SHAN_RING, menXiang, zhuPlain } from '../domain/almanacShared';
 import { MAX_SETS, TZ_OPTIONS, addSet, dropSet, jiaNames, leadBirth, pickSet, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
@@ -48,11 +48,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
 /** 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），旁边另用中文写一遍，免得看错。 */
-export const ZhDate = ({ value }: { value?: string }) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small> : null;
+export const ZhDate = ({ value, id }: { value?: string; id?: string }) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small> : null;
 
 export function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
   const [lunar, setLunar] = useState(false);
+  // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
+  const zid = useId();
   // 农历换算库（lunar-javascript，约 285KB）点「农历」时才加载，不进首屏主包（第三轮 M-08）
   const [lib, setLib] = useState<{ Lunar: any; LunarYear: any; Solar: any } | null>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
   const [libErr, setLibErr] = useState(false);
@@ -111,8 +113,8 @@ export function BirthInput({ label, value, onChange, required }: { label: string
         </div>
       ) : (
         <>
-          <input type="date" aria-label={label} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
-          <ZhDate value={value} />
+          <input type="date" aria-label={label} aria-describedby={zid} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <ZhDate value={value} id={zid} />
         </>
       )}
     </div>

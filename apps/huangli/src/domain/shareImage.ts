@@ -203,7 +203,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, '#444');
   let y = top;
   for (const r of sum) {
-    text(r, y, `600 46px ${SANS}`, x.good ? '#276a3f' : RED);
+    text(r, y, `600 46px ${SANS}`, x.summary.startsWith('不算吉日') ? '#8a5a00' : x.good ? '#276a3f' : RED);
     y += 66;
   }
   ctx.fillStyle = '#d9cdb4';

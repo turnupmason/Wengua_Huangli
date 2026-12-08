@@ -291,7 +291,10 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (goto === null || !ref.current) return;
-    ref.current.querySelector(`[data-line="${blocks[goto]?.line}"]`)?.scrollIntoView({ block: 'start' });
+    const el = ref.current.querySelector<HTMLElement>(`[data-line="${blocks[goto]?.line}"]`);
+    el?.scrollIntoView({ block: 'start' });
+    // 焦点跟到那一节，读屏不从页首重读（第四轮 L-38）
+    if (el) (el.tabIndex = -1), el.focus({ preventScroll: true });
     setGoto(null);
   }, [goto, limit, blocks, open]);
   useEffect(() => {
@@ -301,6 +304,9 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
     if (hit) {
       hit.classList.add('dj-hit');
       hit.scrollIntoView({ block: 'center' });
+      // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）
+      hit.tabIndex = -1;
+      hit.focus({ preventScroll: true });
     }
   }, [src, line]);
   const il = (t: string) => inline(t, path, links, terms);

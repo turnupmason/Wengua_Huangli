@@ -30,9 +30,9 @@ describe('A 区：同一处说法不打架', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日'] })[0].text).toBe('黄道日，但逢月忌');
     expect(leafTags({ huangHei: '黄道', jianchu: '建', yi: [], ji: ['开业开张'] })[0].text).toBe('黄道日');
   });
-  it('A-23：建除标签不和宜忌打架', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '执' })[1].text).toBe('执日 · 宜守成');
-    expect(leafTags({ huangHei: '黑道', jianchu: '开' })[1].text).toBe('开日 · 宜开始');
+  it('A-23：建除标签不和宜忌打架（第四轮 H-08 合并后：只说日子的性子，不点具体的事）', () => {
+    expect(leafTags({ huangHei: '黑道', jianchu: '执' })[1].text).toBe('执日 · 守成');
+    expect(leafTags({ huangHei: '黑道', jianchu: '开' })[1].text).toBe('开日 · 开通');
   });
   it('A-24：「却去其殃」「其门首用辰时祭则吉」算吉利；A-26：葬日不另写等级', () => {
     expect(plainLine('若人求福，门首立愿，即得神下，却去其殃，其门首用辰时祭则吉。')).toMatch(/^《玉匣记》说这天求福祭祀吉利/);

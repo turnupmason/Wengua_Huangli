@@ -1,6 +1,9 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { docsFiles } from './scripts/docsFiles';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -74,9 +77,27 @@ const jsonlText: Plugin = {
   transform: (code, id) => (id.endsWith('.jsonl') ? { code: `export default ${JSON.stringify(code)};`, map: null } : undefined),
 };
 
+/**
+ * 离线外壳的预存清单（第四轮 M-04、M-05）：把 index.html 引用的首屏 JS/CSS 填进 dist/sw.js 的 CORE，其余栏目的填进 REST，
+ * BUILD 换成这次构建的哈希（换版时旧缓存整个删掉）。付款（RevenueCat）、拼音库不预存：要联网才有用、体积大。
+ */
+const swAssets: Plugin = {
+  name: 'huangli-sw-assets',
+  apply: 'build',
+  writeBundle(o, bundle) {
+    const dir = o.dir!;
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    const files = Object.values(bundle).filter((x) => /\.(js|css)$/.test(x.fileName) && !(x.type === 'chunk' && x.moduleIds.some((m) => /@revenuecat|pinyin-pro/.test(m)))).map((x) => x.fileName);
+    const core = files.filter((f) => html.includes(f));
+    const sw = join(dir, 'sw.js');
+    const build = createHash('sha256').update(files.sort().join()).digest('hex').slice(0, 10);
+    writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+  },
+};
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText],
+  plugins: [react(), almanacApi(mode), jsonlText, swAssets],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）

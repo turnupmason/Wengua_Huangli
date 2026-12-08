@@ -221,7 +221,8 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       <header className="alm-pagehead">
         <div>
           <p className="alm-kicker">职业择日师 · 委托与日课</p>
-          <h2>出日课</h2>
+          {/* 页面要有 h1（第四轮 L-39） */}
+          <h1>出日课</h1>
         </div>
       </header>
       <p className="pro-intro">一次排好几件事的日子（如纳采、安床、嫁娶），分别筛日、比较候选、定日定时、定稿，打印成日课表。择日师傅给客户出单用；家里、公司要一张单子把几件事排在一起的也可以用，署名填自己。只看一件事，直接在「选日子」里选事项即可。</p>

@@ -87,6 +87,10 @@ export function pickHash(r: PickRoute): string {
  * 改的是根字号（app.css html[data-fs]），全站字号走 rem，标准档跟系统字号。
  */
 const FS = ['标准', '大', '特大', '超大'] as const;
+/**
+ * 第四轮 L-22、L-19：不再点一下转一档（点过头回到最小，以为点坏了）；点开列出四档直接选，当前那档标出来。
+ * 按钮上一直写当前档名（320 宽也写），看得出是调字号、现在是哪一档。
+ */
 function FontSize() {
   const [i, setI] = useState(() => {
     try {
@@ -95,6 +99,7 @@ function FontSize() {
       return 0;
     }
   });
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     document.documentElement.dataset.fs = String(i);
     try {
@@ -103,7 +108,18 @@ function FontSize() {
       /* 私密窗口：只在本页生效 */
     }
   }, [i]);
-  return <button type="button" className="app-fs" onClick={() => setI((i + 1) % FS.length)} aria-label={`字号：${FS[i]}，点一下换${FS[(i + 1) % FS.length]}`}>字{FS[i] !== '标准' && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}</button>;
+  return (
+    <span className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button type="button" className="app-fs" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号：现在是${FS[i]}，点开换`}>字<span className="app-fs-n" aria-hidden="true">·{FS[i]}</span></button>
+      {open && (
+        <span className="app-fs-menu" role="group" aria-label="字号">
+          {FS.map((t, k) => (
+            <button key={t} type="button" aria-pressed={k === i} onClick={() => { setI(k); setOpen(false); }}>{k === i ? '✓ ' : ''}{t}</button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** 简／繁（D-0019 第 12 条）：没选过按浏览器语言，点一下换，记在这台设备上。 */
@@ -155,6 +171,10 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const tab = route.page;
+  // 标签页标题随页面变（第四轮 L-41）
+  useEffect(() => {
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '出日课', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
+  }, [tab]);
   return (
     <div className="app">
       {/* 用 # 路由，所以不用 href="#main"，点了只挪焦点（第三轮 L-10：要按 36 次 Tab 才到正文） */}
@@ -175,12 +195,16 @@ export function App() {
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
           </button>
         ) : (
-          <button type="button" className="app-acct" onClick={() => setSheet('account')} disabled={user === undefined}>登录</button>
+          // 字放大或很窄时只留图标，顶栏不折成两行（第四轮 L-01）
+          <button type="button" className="app-acct" onClick={() => setSheet('account')} disabled={user === undefined} aria-label="登录">
+            <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+            <span className="app-acct-t">登录</span>
+          </button>
         )}
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
-        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
+        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && (
           <Suspense fallback={<p className="alm-state" role="status">正在打开出日课…</p>}>
@@ -207,7 +231,8 @@ export function App() {
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
-        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>
+        {/* 第四轮 L-16：页尾会员状态是一句话，不画成像按钮的圆章 */}
+        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '现在是免费版', member: '现在是会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>
       </footer>
     </div>
   );

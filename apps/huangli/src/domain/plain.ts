@@ -13,7 +13,17 @@ const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢
  * 第二轮试用（n1 n2 n5 u3）：黄黑道、建除、星宿、九星四个标签常一吉一凶并排，读者不知信哪个；
  * 只留黄黑道与建除（总评也是按这两样和宜忌说的），星宿收进今日页「其他老说法」，九星挪到撕页下方单列一行（starPlain）。
  */
-const JIANCHU_PLAIN: Record<string, string> = { 建: '宜开始新事', 除: '宜除旧、打扫、治病', 满: '圆满丰收', 平: '平平常常', 定: '宜定下大事', 执: '宜守成', 破: '大事不宜', 危: '凡事小心', 成: '容易办成', 收: '宜收获', 开: '宜开始', 闭: '宜收藏，不宜开张' };
+// 只说这类日子的性子，不点具体的事（第四轮 H-08：「执日 · 宜守成、收账」而忌里有「收账纳财」，两句打架；具体宜忌看下面）
+const JIANCHU_PLAIN: Record<string, string> = { 建: '万事起头', 除: '除旧布新', 满: '圆满丰收', 平: '平平常常', 定: '安定', 执: '守成', 破: '大事不宜', 危: '凡事小心', 成: '容易办成', 收: '收成、收尾', 开: '开通', 闭: '闭藏，不宜开张' };
+/** 撕页宜忌里算「一件事」的名称（其余是神煞名，如「月破（破日）」「诸事不宜」，第四轮 H-25）。「嫁娶」是亥日彭祖忌加的。 */
+export const LEAF_EVENT = new Set<string>([...EVENT_LIST.map((e) => e.label), '嫁娶']);
+/** 胎神一行去掉「家里没有孕妇不用管」（第四轮 H-29：家里有孕妇时；H-30：正文和说明各说一次）。 */
+export const taishenOnly = (now: string) => now.replace(/家里没有孕妇不用管。?/, '');
+/** 老黄历、通胜上的叫法（第四轮 H-14）：现代说法后面小字带上；叫法一样或一看就懂的不带。 */
+export const OLD_NAME: Record<string, string> = {
+  婚嫁: '嫁娶', 订婚定亲: '纳采', 搬家入宅: '入宅、移徙', 求医就诊: '求医疗病', 开业开张: '开市', 签约交易: '立券交易',
+  收账纳财: '纳财', 动土装修: '动土', 上任入职: '上官赴任', 祈福还愿: '祈福', 宴客开席: '会亲友',
+};
 // 标签服从总评（第三轮 A-02、A-03）：诸事不宜、破日旁不挂绿色「吉利」；黑道日而仍有宜办的事，不说「不太吉利」
 export function leafTags(f: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[] }): { text: string; good: boolean | null }[] {
   const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日 · 吉利', true], 黑道: ['黑道日 · 不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
@@ -39,7 +49,8 @@ export function starPlain(star: string): { name: string; text: string; good: boo
 const LABEL_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
 const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.includes(LABEL_ID.get(label)!))?.label;
 /** 总评优先挑的常用事（按这个次序）。 */
-const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'caiyi', 'qiuyi'];
+// 理发、洗浴这类日常小事也排前头（第四轮 H-10：理发剃头在第 40 多项，要「展开全部」）
+const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'caiyi', 'qiuyi', 'muyu'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
 const isSang = (label: string) => groupOf(label) === '丧葬';
 /**
@@ -70,7 +81,8 @@ export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '
   const huang = huangHei === '黄道' || huangHei === '可用';
   if (huang && yi.length) return { text: `总的来说：吉利的一天，宜${top(yi)}。`, good: true };
   if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
-  return huang ? { text: '总的来说：平常的一天，没有特别宜的事，小事可以办。', good: true } : { text: '总的来说：不太吉利，大事最好另挑日子。', good: false };
+  // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
+  return huang ? { text: '总的来说：平常的一天，没有特别宜的事，小事可以办。', good: true } : { text: '总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；平常干活、出门、买卖照常。', good: false };
 }
 
 /** 九星值日（《玉匣记》金符经）白话。 */

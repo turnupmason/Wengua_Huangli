@@ -62,6 +62,8 @@ const daysIn = (month: string) => {
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 };
 const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slice(0, -1) : x);
+/** 撕页、月历上标的节日：农历七月十五另标「中元」（第四轮 H-18：盂兰节没标；只是显示，不进判定）。 */
+const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? shortFestival(f.festival) : f.lunarLabel === '七月十五' ? '中元' : '');
 
 // ---------------------------------------------------------------- 免费
 
@@ -83,7 +85,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     ganzhi: f.ganzhi,
     jianchu: f.jianchu,
     lunarLabel: f.lunarLabel,
-    festival: f.festival ? shortFestival(f.festival) : '',
+    festival: festOf(f),
     jieqi: f.jieqi,
     yearGanzhi: f.yearGanzhi,
     monthGanzhi: f.monthGanzhi,
@@ -116,8 +118,8 @@ export function monthCells(month: string): AlmanacCellData[] {
     const f = t.facts;
     return {
       date,
-      sub: f.festival ? shortFestival(f.festival) : f.jieqi || f.lunarDayLabel,
-      subKind: f.festival ? 'fest' : f.jieqi ? 'jq' : f.lunarDay === 1 ? 'month' : '',
+      sub: festOf(f) || f.jieqi || f.lunarDayLabel,
+      subKind: festOf(f) ? 'fest' : f.jieqi ? 'jq' : f.lunarDay === 1 ? 'month' : '',
       huangdao: t.dao.label === '黄道',
       baishi: t.warnings.length > 0,
     };

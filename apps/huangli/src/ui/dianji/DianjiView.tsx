@@ -258,7 +258,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         <Provenance field={b.field} books={b.title} />
       </header>
       <section className="pro-card dj-summary">
-        <h3>这本书</h3>
+        <h2>这本书</h2>
         <dl className="dj-intro">
           <dt>作者</dt><dd>{b.author}</dd>
           <dt>年代</dt><dd>{b.era}</dd>
@@ -294,7 +294,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       )}
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
-          <h3>{b.docs[at]?.title}</h3>
+          <h2>{b.docs[at]?.title}</h2>
           <Reader path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">

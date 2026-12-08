@@ -3,12 +3,25 @@
  * 只存网页本身：页面、带哈希的 JS/CSS、图标。接口 /api/ 与典籍 /kb/ 不经这里（会员内容不进缓存）；
  * 撕页与时辰另存在本机（src/services/api.ts 的 localStorage），所以断网也能看存过的几天。
  * 页面、图标先上网、失败再用缓存（发版后不会卡在旧页面）；带哈希的构建文件内容不变，先用缓存。只在正式构建里注册（main.tsx）。
+ * 第四轮 M-04：安装时就预存外壳（首屏页面与 JS/CSS），第一次打开、第二天断网也能开；
+ * M-05：页面空闲后发 'rest'，再存其余栏目（出日课、推算、典籍）的 JS/CSS，不和首屏抢带宽（M-10）。
+ * BUILD、CORE、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
  */
-const CACHE = 'huangli-shell-v1';
+const BUILD = 'dev';
+const CORE = [];
+const REST = [];
+const CACHE = `huangli-shell-${BUILD}`;
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', (e) => {
+  // 预存失败（弱网）也照样装上，之后靠下面的边用边存
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...CORE])).catch(() => {}).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('huangli-shell-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', (e) => {
+  if (e.data !== 'rest') return;
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => {}))))));
 });
 
 const put = (req, res) => {
@@ -24,14 +37,15 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb)\//.test(url.pathname)) return;
   if (/\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res))));
+    // ignoreVary：预存时的请求没带 Origin，页面里的 module 脚本带了；服务器回 Vary: Origin 时就对不上（第四轮 M-04 实测）
+    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => put(req, res))));
     return;
   }
   e.respondWith(
     fetch(req)
       .then((res) => put(req, res))
       .catch(() =>
-        caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match(self.registration.scope) : undefined)).then((r) => r || Response.error()),
+        caches.match(req, { ignoreVary: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match(self.registration.scope, { ignoreVary: true }) : undefined)).then((r) => r || Response.error()),
       ),
   );
 });

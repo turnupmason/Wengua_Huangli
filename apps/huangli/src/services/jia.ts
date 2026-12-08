@@ -112,6 +112,21 @@ export function jiaNames(j: Jia): [string, string] {
   const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
   return [j.nanName?.trim() || a, j.nvName?.trim() || b];
 }
+/**
+ * 这天冲到家里谁（第四轮 H-02：「按我们家」一行冲到家里人却不点名）：生年地支与日冲的地支相同即冲，生年干支相同是「正冲」。
+ * 孩子只算已经出生的（还没出生的看胎神，H-29）。today：今天（YYYY-MM-DD）。
+ */
+export function chongFamily(j: Jia, chongGz: string, today: string): { name: string; zheng: boolean }[] {
+  const [a, b] = jiaNames(j);
+  const ppl: [string, string | undefined][] = [
+    [a, yearGz(...bjOf(j))],
+    ...(j.single ? [] : [[b, yearGz(...bjOf(j, true))] as [string, string | undefined]]),
+    ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth)]),
+  ];
+  return ppl.filter(([, gz]) => gz && gz[1] === chongGz[1]).map(([name, gz]) => ({ name, zheng: gz === chongGz }));
+}
+/** 家里有孕妇（第四轮 H-29）：孩子的生日（预产期）在今天之后。 */
+export const expecting = (j: Jia, today: string) => (j.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth > today);
 /** 以妻子为主（B-12）。 */
 export const wifeLead = (j: Jia) => !j.single && j.lead === '妻子';
 /** 主事人的生日（按事选日必填的那一个）。 */

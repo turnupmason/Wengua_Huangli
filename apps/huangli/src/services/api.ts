@@ -50,8 +50,8 @@ export const errText = (e: unknown, what: string) =>
   /almanac 400/.test(String((e as Error)?.message))
     ? `超出可查范围。${RANGE_TEXT}`
     : offline()
-      ? `网络断了，${what}暂时打不开；连上网会自动再试`
-      : `${what}暂时连不上，可能是网络不好，稍后再试`;
+      ? `网络断了，${what}暂时打不开；连上网会自动再试。`
+      : `${what}暂时连不上，可能是网络不好，稍后再试。`;
 
 async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
@@ -61,7 +61,7 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
 
 const LEAF_KEY = 'huangli.days.v1';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
-const ZILIAO_V = 11; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）
+const ZILIAO_V = 12; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮 H-26、H-27、H-30）
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {
@@ -99,7 +99,7 @@ export const fetchZiliao = (date: string) =>
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[date];
     if (hit) return hit;
     const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}`);
-    keep(ZILIAO_KEY, date, z, 8);
+    keep(ZILIAO_KEY, date, z, 10);
     return z;
   });
 /**
@@ -135,7 +135,16 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
   // 第四轮 P-05：生年干支、坐山放在请求体里（POST），不进网址，免得留在服务器与 CDN 的访问日志
   return once(`teaser:${q.toString()}`, () => postFree<Teaser>('/api/almanac/teaser', Object.fromEntries(q)));
 };
-export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
+/** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
+const MONTH_KEY = 'huangli.month.v1';
+export const fetchMonth = (month: string) =>
+  once(`month:${month}`, async () => {
+    const hit = kept<AlmanacCellData[]>(MONTH_KEY)[month];
+    if (hit) return hit;
+    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`)).cells;
+    keep(MONTH_KEY, month, cells, 6);
+    return cells;
+  });
 
 /** 会员资格：每次都问服务器（不缓存），由 useEntitlement 管状态。 */
 export async function fetchEntitlement(): Promise<EntitlementAnswer> {
@@ -145,6 +154,11 @@ export async function fetchEntitlement(): Promise<EntitlementAnswer> {
 /** 会员资格变了（开通、登出）时清掉会员内容。 */
 export function forgetMemberAlmanac() {
   for (const k of [...cache.keys()]) if (k.startsWith('m:')) cache.delete(k);
+  try {
+    localStorage.removeItem(EVENT_KEY);
+  } catch {
+    /* 私密窗口 */
+  }
 }
 
 /** 免费的 POST（免费预告）：不带登录令牌。 */
@@ -173,8 +187,21 @@ export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
 /** relief：整年降级时，不算那一条能办的日子（只作参考）。 */
 export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[] };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
-export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }));
+// 最近查过的几次选日子结果存在本机，断网时还能看（第四轮 M-06）；不是会员了（403）不给旧的，登出时清掉（forgetMemberAlmanac）
+const EVENT_KEY = 'huangli.event.v1';
+export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) => {
+  const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`;
+  return once(`m:event:${k}`, () =>
+    post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }).then(
+      (x) => (keep(EVENT_KEY, k, x, 6), x),
+      (e) => {
+        const hit = !(e instanceof AlmanacLocked) && kept<EventAnswer>(EVENT_KEY)[k];
+        if (hit) return hit;
+        throw e;
+      },
+    ),
+  );
+};
 
 /** 全年可办的日子（从 month 起 12 个月，一次请求）。 */
 export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>

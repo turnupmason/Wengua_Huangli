@@ -31,9 +31,10 @@ div.pro-warn p { margin: 0; }
 }
 
 /* 打印单：时辰栏不少于 5em（第三轮 u4、n4、u2） */
-.ps-table th.ps-hour { width: 5.5em; }
+/* 第四轮 L-33：「巳时（9–11点）」不折行，放宽到 8em */
+.ps-table th.ps-hour { width: 8.5em; }
 /* 表格单元格不认 min-width：用一个 5em 宽的空块撑住最小宽度 */
-.ps-table th.ps-hour::after { content: ''; display: block; width: 5em; }
+.ps-table th.ps-hour::after { content: ''; display: block; width: 8em; }
 
 /* 手机上的打印预览：不再把整张 A4 缩到字看不清（第三轮 n5），按屏宽排开；打印仍按 A4 */
 /* 本文件可能先于 app.css 载入：选择器多带一个类，压过 app.css 同名规则 */
@@ -66,7 +67,8 @@ div.pro-warn p { margin: 0; }
 
 /* 竖排红单（第三轮 G-32）：从右往左；红底要「背景图形」才印得出，印红纸的可不勾 */
 /* 第四轮 G-01：竖排块固定在 A4 纸框里（宽高都定死，从右往左排，不再撑出纸外）；字号随 --red-k 缩（ProView 量过放得下为止）；打印时整页无边距、红底铺满 */
-.print-sheet.ps-red { height: 297mm; overflow: hidden; background: #c8372d; color: #1a0b08; -webkit-print-color-adjust: exact; print-color-adjust: exact; page: hongdan; }
+/* 第四轮 L-13：红底调浅、字纯黑加粗（原来黑字压深红只有 3.7:1）；数字由 G 组改写成汉字，竖排不再一字一行 */
+.print-sheet.ps-red { height: 297mm; overflow: hidden; background: #e0533f; color: #000; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; page: hongdan; }
 .ps-red-body { writing-mode: vertical-rl; text-orientation: upright; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; font: calc(12pt * var(--red-k, 1))/1.9 'Noto Serif SC', 'Songti SC', 'STSong', serif; letter-spacing: 0.06em; }
 .ps-red-body p { margin: 0; }
 .ps-red-body .ps-small { font-size: 0.71em; color: #3a1a14; }
@@ -77,7 +79,7 @@ div.pro-warn p { margin: 0; }
 .ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
 .ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.2em; }
 .print-sheet.ps-red footer { margin: 0; margin-block-start: auto; padding: 0 4mm 0 0; border: 0; border-right: 1px solid rgba(40, 10, 5, 0.5); }
-.print-sheet.ps-red .ps-office { color: #1a0b08; letter-spacing: 0.2em; }
+.print-sheet.ps-red .ps-office { color: #000; letter-spacing: 0.2em; }
 .ps-red-body .ps-seal { margin: 6mm 0; border-color: #1a0b08; color: #3a1a14; }
 /* 屏幕与打印同一个纸框（12mm 内边距），量出来放得下打印也放得下 */
 @media screen { .pro-print.print-wrap .print-sheet.ps-red { width: 210mm; height: 297mm; min-height: 0; padding: 12mm; font-size: 11pt; zoom: var(--ps-zoom, 1); } }

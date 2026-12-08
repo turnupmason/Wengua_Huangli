@@ -72,7 +72,7 @@ async function selectedState(page) {
     await page.click('.alm-list li:nth-child(3) button');
     await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '1');
     s = await selectedState(page);
-    assert(s.list === '1' && s.cell.startsWith('2026-12-01'), `${name}: 点第三个候选 1 日，月历与详情同步`);
+    assert(s.list === '1' && s.cell.startsWith('12月1日 '), `${name}: 点第三个候选 1 日，月历与详情同步`);
     await page.click('.alm-more summary');
     await page.waitForSelector('.alm-rows dt');
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);

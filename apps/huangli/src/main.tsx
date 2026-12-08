@@ -10,7 +10,11 @@ startAccounts();
 
 // 离线外壳（public/sw.js，第三轮 M-02）：只在正式构建里注册，开发服务器不注册（免得缓存挡住热更新）
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // 首屏的宜忌、时辰取完再存其余栏目，断网时没进过的出日课、推算、典籍也打得开（第四轮 M-05、M-10）
+    setTimeout(() => navigator.serviceWorker.ready.then((r) => r.active?.postMessage('rest')), 15000);
+  });
 }
 
 createRoot(document.getElementById('root')!).render(
