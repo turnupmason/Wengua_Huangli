@@ -178,8 +178,10 @@ export const ZG_JIAO: Record<string, [string, string]> = {
   '手中把榖主福禄': ['榖', '谷'],
   '得禾榖者主大吉': ['榖', '谷'],
 };
-/** 义不明的 9 句：只录原句，不写白话。 */
-export const ZG_UNCLEAR = new Set(['天愈铙益寿命吉', '笏硫忧凶三不祥', '裁衣著孛衣皆吉', '众人著紫主情毙', '死央瓦落妇争斗', '棳盆脱底主财散', '毛肩忽持官事至', '涓麹必主枉屈事', '人砍头脑中二吉']);
+/** 义不明的 10 句：只录原句，不写白话（「与人与斫」第三轮 J-17 第 216 条，创始人 2026-12-08 D-0020 追加）。 */
+export const ZG_UNCLEAR = new Set(['天愈铙益寿命吉', '笏硫忧凶三不祥', '裁衣著孛衣皆吉', '众人著紫主情毙', '死央瓦落妇争斗', '棳盆脱底主财散', '毛肩忽持官事至', '涓麹必主枉屈事', '人砍头脑中二吉', '与人与斫大吉庆']);
+/** 义不明句的疑读旁注（只作提示，不据此解释、不改匹配）。 */
+export const ZG_UNCLEAR_NOTE: Record<string, string> = { 与人与斫大吉庆: '「与人与斫」疑为「与人相斫」（和人对砍），待有别的本子佐证' };
 /** 按校读字读的梦象与断语（用于匹配与白话；原句 ju 不动）。 */
 export const zgRead = (e: ZhougongEntry): ZhougongEntry => {
   const j = ZG_JIAO[e.ju];
@@ -258,7 +260,7 @@ export const zgKey = (e: ZhougongEntry) => zgRead(e).duan.replace(/^主/, '');
  * 义不明的不解释；吉凶两说而表里没有的，只说要看情形。
  */
 export function zgPlain(e: ZhougongEntry, baihua: Record<string, string> = {}): string {
-  if (ZG_UNCLEAR.has(e.ju)) return '这句有的字意思不明，暂不解释。';
+  if (ZG_UNCLEAR.has(e.ju)) return `这句有的字意思不明，暂不解释${ZG_UNCLEAR_NOTE[e.ju] ? `（${ZG_UNCLEAR_NOTE[e.ju]}）` : ''}。`;
   const own = baihua[zgKey(e)];
   if (own) return own;
   e = zgRead(e);
