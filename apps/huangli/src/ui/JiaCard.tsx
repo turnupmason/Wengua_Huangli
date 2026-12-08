@@ -27,9 +27,9 @@ const DAY_CN = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。 */
-function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
+function BirthInput({ label, value, onChange, required, y0 = 1980 }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; y0?: number }) {
   const [lunar, setLunar] = useState(false);
-  const [ly, setLy] = useState(1980);
+  const [ly, setLy] = useState(y0);
   const [lm, setLm] = useState(1);
   const [ld, setLd] = useState(1);
   const months = useMemo(() => LunarYear.fromYear(ly).getMonthsInYear().map((m: { getMonth: () => number; getDayCount: () => number }) => ({ m: m.getMonth(), n: m.getDayCount() })), [ly]);
@@ -124,12 +124,14 @@ export function JiaCard({ need, onSaved }: { need?: boolean; onSaved?: () => voi
   const sum = jiaSummary(jia);
   const today = new Date().toISOString().slice(0, 10);
   const places = draft.places ?? [];
-  const missing = [one && !draft.sex && '性别', !draft.birth && `${me}的生日`, !draft.shan && !draft.noHouse && '大门朝向', places.some((p) => !p.name.trim() || !p.shan) && '另一处的名称或朝向'].filter(Boolean);
+  const kids = draft.kids ?? [];
+  const missing = [one && !draft.sex && '性别', !draft.birth && `${me}的生日`, !draft.shan && !draft.noHouse && '大门朝向', places.some((p) => !p.name.trim() || !p.shan) && '另一处的名称或朝向', kids.some((k) => !k.name.trim() || !k.birth) && '孩子的称呼或生日'].filter(Boolean);
   const wrong = [draft.birth && draft.birth > today && `${me}的生日晚于今天`, draft.nvBirth && draft.nvBirth > today && '妻子的生日晚于今天'].filter(Boolean);
   const dirty = JSON.stringify(draft) !== JSON.stringify(jia);
   const setPlace = (i: number, p: Partial<{ name: string; shan: string }>) => setDraft({ ...draft, places: places.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  const setKid = (i: number, k: Partial<{ name: string; birth: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
   const commit = () => {
-    save({ ...draft, places: places.length ? places : undefined });
+    save({ ...draft, places: places.length ? places : undefined, kids: kids.length ? kids.map((k) => ({ ...k, name: k.name.trim() })) : undefined });
     if (ref.current) ref.current.open = false;
     onSaved?.();
   };
@@ -176,6 +178,17 @@ export function JiaCard({ need, onSaved }: { need?: boolean; onSaved?: () => voi
             </div>
           ))}
           {places.length < 3 && <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, places: [...places, { name: '', shan: '' }] })}>＋ 加一处</button>}
+        </div>
+        <div className="alm-jia-places">
+          <span className="alm-jia-label">孩子（选填）：填了生日，起名时可以一键带入</span>
+          {kids.map((k, i) => (
+            <div key={i} className="alm-jia-place">
+              <input aria-label="孩子的称呼" placeholder="如：大宝" value={k.name} maxLength={8} onChange={(e) => setKid(i, { name: e.target.value })} />
+              <BirthInput label={`${k.name.trim() || '孩子'}的生日`} value={k.birth || undefined} y0={new Date().getFullYear()} onChange={(v) => setKid(i, { birth: v })} />
+              <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
+            </div>
+          ))}
+          {kids.length < 6 && <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, kids: [...kids, { name: '', birth: '' }] })}>＋ 加一个孩子</button>}
         </div>
         <div className="alm-jia-save">
           <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || wrong.length > 0 || !dirty} onClick={commit}>保存</button>

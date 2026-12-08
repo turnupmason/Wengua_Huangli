@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { eventHours, nianZibai, qiYuan, todayZiliao, yueZibai } from '../server/today-extra';
+import { eventHours, nianZibai, qiYuan, taishenOf, todayZiliao, yueZibai } from '../server/today-extra';
 import { dayFacts } from '../server/yuxiaji';
 import { answerFree, answerMember } from '../server/almanac';
 import QIN from '../server/data/B043-qinxing.json';
@@ -18,7 +18,7 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const JIAZI = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + ZHI[i % 12]);
 
 describe('服务器数据副本与 docs/sources/data 一致', () => {
-  for (const f of ['B007-p269-305.json', 'B043-qinxing.json', 'B051-yunqi-60.json', 'B064-dimujing.json', 'B079-fangshen.json', 'B079-zhuyue.json', 'B085-zhishi-720.jsonl'])
+  for (const f of ['B007-p269-305.json', 'B043-qinxing.json', 'B051-yunqi-60.json', 'B064-dimujing.json', 'B079-fangshen.json', 'B079-zhuyue.json', 'B085-zhishi-720.jsonl', 'B050-taishen.json'])
     it(f, () => expect(readFileSync(resolve('server/data', f), 'utf8')).toBe(docs(f)));
 });
 
@@ -210,6 +210,33 @@ describe('5–9', () => {
   });
 });
 
+describe('10 胎神占方（D-0019 第 13 条，只作提醒）', () => {
+  const jiazi = (gz: string) => addDays('2026-10-17', JIAZI.indexOf(gz)); // 2026-10-17 甲子
+  it('逐日与《剋择讲义注解》六十甲子日胎神表原文一致', () => {
+    // 原表逐格：书页 103–104
+    const T: Record<string, string> = { 甲子: '占门碓，外东南', 丙寅: '厨灶炉，外正南', 己卯: '占大门，外正西', 癸巳: '占房床，房内北', 戊戌: '房床栖，房内南', 甲辰: '门鸡栖，房内东', 己酉: '占大门，外东北', 癸亥: '占房床，外东南' };
+    for (const [gz, want] of Object.entries(T)) {
+      const d = jiazi(gz);
+      expect(dayFacts(d).ganzhi).toBe(gz);
+      expect(sec(d, 'taishen').now).toBe(`${want}。`);
+    }
+  });
+  it('原书与日干、日支两表不合的五天按两表读，并写明原印', () => {
+    expect(taishenOf('乙酉')).toBe('碓磨门，外西北');
+    expect(sec(jiazi('乙酉'), 'taishen').note).toContain('原书这天印作「碓磨旦」');
+    expect(taishenOf('辛丑')).toBe('厨灶厕，房内南');
+    expect(sec(jiazi('甲子'), 'taishen').note).not.toContain('原书');
+  });
+  it('六十日的所占之处都以日干之物起头（甲己门、乙庚碓磨、丙辛厨灶、丁壬仓库、戊癸房床）', () => {
+    const HEAD: Record<string, string> = { 甲: '门', 己: '门', 乙: '碓磨', 庚: '碓磨', 丙: '厨灶', 辛: '厨灶', 丁: '仓库', 壬: '仓库', 戊: '房床', 癸: '房床' };
+    for (const gz of JIAZI) expect(taishenOf(gz).replace(/^占/, '').startsWith(HEAD[gz[0]]) || taishenOf(gz).startsWith(`占大${HEAD[gz[0]]}`)).toBe(true);
+  });
+  it('逐月按农历月：2026-10-17 农历九月在门房；闰月按本月', () => {
+    expect(row('2026-10-17', 'taishen', '农历九月')).toBe('门房');
+    expect(row('2025-08-01', 'taishen', '农历六月')).toBe('床仓'); // 2025 闰六月
+  });
+});
+
 describe('接口与出处', () => {
   it('GET /api/almanac/ziliao 免费可缓存；坏日期 400', () => {
     const a = answerFree('/api/almanac/ziliao', new URLSearchParams('d=2026-12-06'));
@@ -220,7 +247,7 @@ describe('接口与出处', () => {
   it('一年内每天都排得出，九项俱全，每项都有出处', () => {
     for (let i = 0; i < 366; i++) {
       const z = todayZiliao(addDays('2027-01-01', i));
-      expect(z.sections.map((s) => s.id).sort()).toEqual(['dimu', 'fangwei', 'huangdao', 'jielu', 'qinxing', 'suiming', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
+      expect(z.sections.map((s) => s.id).sort()).toEqual(['dimu', 'fangwei', 'huangdao', 'jielu', 'qinxing', 'suiming', 'taishen', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
       expect(z.sections.every((s) => /《.+》/.test(s.src) && s.now.length > 3)).toBe(true);
       expect(z.hours.every((h) => ['大吉', '吉', '次吉', '平', '凶', '大凶'].includes(h.verdict))).toBe(true);
       expect(z.hours).toHaveLength(12);

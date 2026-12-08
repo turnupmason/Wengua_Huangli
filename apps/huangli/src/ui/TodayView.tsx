@@ -96,11 +96,12 @@ const EXPLAIN: Record<string, string> = {
   jielu: '「截路空亡」只忌走陆路出门，办事易受阻；坐船、修造、安葬不忌。',
   fangwei: '喜神、财神、贵神每天在不同方向。迎亲、出门、开张时，常朝喜神或财神的方向出发、落座。',
   zhuyue: '明代朱权的逐日吉凶表：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，遇「建、破、天罡、河魁、受死」宜避开。',
+  taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。「占门碓，外东南」是说在门和碓（舂米的石臼）一带、屋外东南方；「房内北」是在屋里北边；栖是鸡窝。家有孕妇，这些地方不宜动土、钉钉子、搬重物、修整。旧时说法，只作提醒。',
   suiming: '古人给年份起的雅称，天干、地支各配一名，旧时题字落款常用。',
   dimu: '旧时通书都附的一首诗，每年一首，说这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的鲁、楚、吴、燕是古地名（今山东、两湖、江浙、河北一带）；「天虫」就是蚕。',
   yunqi: '出自《黄帝内经》，按年份干支推这一年的气候：大运看全年偏哪种气，「司天」管上半年，「在泉」管下半年；全年再分六段。只作传统文化资料，不作医疗建议。',
 };
-const SHORT: Record<string, string> = { zibai: '九星（紫白）', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
+const SHORT: Record<string, string> = { zibai: '九星（紫白）', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', taishen: '胎神占方', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
 const HOUR_HELP = [
   '每个时辰看四家古书各说宜还是忌：三家以上说宜、没人说忌的是大吉；有说宜、没人说忌的是吉；说宜多于说忌的是次吉；都不表态的是平；三家以上说忌、没人说宜的是大凶；其余是凶。',
   '贵人登天门的时辰定为大吉，黑道也一样；但又犯五不遇、时破或和这个月相冲的，只算次吉。和这个月相冲的时辰一律算凶。',
@@ -158,6 +159,7 @@ function TodayHours({ date, z, error, member }: { date: string; z: AlmanacZiliao
   const bad = hrs(['凶', '大凶']);
   const jielu = by('jielu');
   const fang = by('fangwei');
+  const taishen = by('taishen');
   return (
     <section className="today-ziliao today-hours">
       <h3>{isToday ? '今天' : '这天'}哪个时辰好</h3>
@@ -172,6 +174,8 @@ function TodayHours({ date, z, error, member }: { date: string; z: AlmanacZiliao
             {bad.length > 0 && <div className="is-xiong"><dt>避开</dt><dd>{bad.join('、')}时</dd></div>}
             {jielu && <div><dt>出远门</dt><dd>{jielu.now.replace(/^走陆路出门/, '走陆路的再')}</dd></div>}
             {fang && <div><dt>方位</dt><dd>{fang.now}</dd></div>}
+            {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌 */}
+            {taishen && <div><dt>胎神占方</dt><dd>{taishen.now}家有孕妇，这天别在这些地方、这个方位动土、钉钉子、搬重物。</dd></div>}
           </dl>
           <TodayShare date={date} z={z} member={member} />
         </>
@@ -200,8 +204,8 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         </div>
       </details>
       <details className="zl-item zl-group">
-        <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>九星、值日星宿、臞仙吉凶日</summary>
-        <div className="zl-body">{items(['zibai', 'qinxing', 'zhuyue'])}</div>
+        <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>九星、值日星宿、臞仙吉凶日、胎神</summary>
+        <div className="zl-body">{items(['zibai', 'qinxing', 'zhuyue', 'taishen'])}</div>
       </details>
       <details className="zl-item zl-group">
         <summary><b>{isToday ? '今年' : '这一年'}</b>年景诗、气候、古年名</summary>

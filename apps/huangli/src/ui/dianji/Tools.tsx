@@ -619,6 +619,7 @@ function poolOf(d: QmData, gender: string, skip: string, pinyin: Pinyin): PoolZi
 }
 
 function QimingTool() {
+  const [jia] = useJia();
   const [form, setForm] = useState<QmForm>({ xing: '', ming: '', gender: '', len: '2', date: '', time: '' });
   const [ran, setRan] = useState<QmRun | null>(null);
   const [fan, setFan] = useState<Record<number, string>>({});
@@ -912,6 +913,8 @@ function QimingTool() {
           </select>
         </label>
         <label>出生日期（可空）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /></label>
+        {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
+        {jia.kids?.some((k) => k.birth) && <p className="dj-share pro-wide">{jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" onClick={() => set({ date: k.birth })}>用{k.name}的生日</button>)}</p>}
         <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
       {err && <p className="alm-state is-error">{err}</p>}

@@ -9,6 +9,7 @@ import QIN from './data/B043-qinxing.json';
 import YUNQI from './data/B051-yunqi-60.json';
 import DIMU from './data/B064-dimujing.json';
 import ZHUYUE from './data/B079-zhuyue.json';
+import TAISHEN from './data/B050-taishen.json';
 import { dayFacts, nianZibai, riZibai } from './yuxiaji';
 import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, toJian } from './today-explain';
 import { shichenOf } from './shichen';
@@ -56,6 +57,17 @@ const plainSrc = (t?: string) =>
     .replace(/；?原书繁体，这里转为简体/g, '')
     .replace(/[^。；]*存疑[^。；]*[。；]?/g, '')
     .replace(/[；，\s]+$/, '');
+
+// ---------------------------------------------------------------- 10 胎神占方（D-0019 第 13 条：只作提醒，不影响任何宜忌、等级）
+
+type TaishenDay = { zhan: string; fang: string; printed?: string; an?: string };
+/** 逐日胎神占方，如「占门碓，外东南」（《剋择讲义注解》六十甲子日胎神占方，数据见 B050-taishen.json）。 */
+export const taishenOf = (ganzhi: string) => {
+  const t = (TAISHEN.day as Record<string, TaishenDay>)[ganzhi];
+  return `${t.zhan}，${t.fang}`;
+};
+/** 逐月胎神按农历月，不问节气；闰月按本月。 */
+const taishenMonth = (lunarMonth: number) => (TAISHEN.month as Record<string, string>)[MONTH_CN[Math.abs(lunarMonth) - 1]];
 
 // ---------------------------------------------------------------- 7 岁阳岁阴
 
@@ -162,6 +174,21 @@ export function todayZiliao(date: string): AlmanacZiliao {
     rows: [[`${MONTH_CN[f.monthNo - 1]}月${f.ganzhi}日`, `${grade}（${level}）`]],
     src: '《臞仙肘后神枢》下卷 神机鬼藏章「逐月吉凶日」（明成化余庆书堂刊本）',
     note: `天和、地和、人和为上吉；天宁、地宁、人宁为中吉；建、破、天罡、河魁、受死、四废、墓为凶，遇到即使有吉星也应回避。${doubt ? '' : ''}`,
+  });
+
+  // 10 胎神占方
+  const ts = (TAISHEN.day as Record<string, TaishenDay>)[f.ganzhi];
+  const tsMonth = taishenMonth(lunar.getMonth());
+  sections.push({
+    id: 'taishen',
+    title: '胎神占方',
+    now: `${taishenOf(f.ganzhi)}。`,
+    rows: [
+      [`${f.ganzhi}日`, taishenOf(f.ganzhi)],
+      [`农历${MONTH_CN[Math.abs(lunar.getMonth()) - 1]}月`, tsMonth],
+    ],
+    src: '《剋择讲义注解》六十甲子日胎神占方、十二个月胎神占方；所占之处与《选择》卷四、《永吉通书》卷九的逐日胎神干支两表相合',
+    note: `逐月的按农历月算，不看节气。${ts.printed ? `原书这天印作「${ts.printed}」，按日干、日支两表读作「${ts.zhan}」。` : ''}`,
   });
 
   // 7 岁阳岁阴

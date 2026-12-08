@@ -1,6 +1,6 @@
 /**
  * 「我家」资料（1.15.0 相主扶山，D-0011）：事主（宅长）生日、女主人生日、住宅坐山。
- * 生日只存在这台设备（localStorage），发给服务器的只有推出来的生年干支与坐山（CLAUDE.md 第七节）。
+ * 生日只存在这台设备（localStorage），发给服务器的只有推出来的生年干支与坐山（CLAUDE.md 第七节）；孩子的资料一概不发。
  * 生年按立春分年（《协纪》论相主只论生年）；出生时刻只用来判断立春当天生的人属哪一年，没填按中午算。
  */
 import { useEffect, useState } from 'react';
@@ -23,6 +23,8 @@ export interface Jia {
   noHouse?: boolean;
   /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。 */
   places?: { name: string; shan: string }[];
+  /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机、不发给服务器；起名时可一键带入生日。 */
+  kids?: { name: string; birth: string }[];
 }
 
 const KEY = 'huangli.jia.v1';
