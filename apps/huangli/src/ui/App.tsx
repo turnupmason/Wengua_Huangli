@@ -59,6 +59,8 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
+        // 为谁办（第四轮 E-16）：孩子的出生年干支或 self
+        ...(/^([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|self)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
       },
     };
   }
@@ -75,6 +77,7 @@ export function pickHash(r: PickRoute): string {
   if (r.bride) q.set('b', r.bride);
   if (r.groom) q.set('g', r.groom);
   if (r.place) q.set('p', r.place);
+  if (r.who) q.set('w', r.who);
   return `#/pick?${q.toString()}`;
 }
 

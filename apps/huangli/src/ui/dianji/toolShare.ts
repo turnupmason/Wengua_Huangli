@@ -4,6 +4,7 @@
  */
 import { follow } from '../../domain/fanti';
 import { BRAND_URL } from '../../domain/share';
+import { drawBrand, sharePng } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -53,13 +54,23 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
 
 function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   canvas.width = W;
-  canvas.height = H;
   const ctx = canvas.getContext('2d')!;
+  const m = (s: string) => ctx.measureText(s).width;
+  // 先量好大字、小字、每条白话各几行，图随内容加高，不在半句处截断（第四轮 E-12：合婚、解梦截成「没有…」「可能…」）
+  ctx.font = `700 84px ${SERIF}`;
+  const big = wrapRows(m, x.big, W - 200, 2);
+  ctx.font = `40px ${SANS}`;
+  const sub = x.sub ? wrapRows(m, x.sub, W - 200, 3) : [];
+  ctx.font = `38px ${SANS}`;
+  const items = x.lines.map((line) => wrapRows(m, line, W - 260, 10));
+  const top = 410 + big.length * 100 + sub.length * 56 + 80;
+  canvas.height = Math.max(H, top + items.reduce((n, rows) => n + rows.length * 56 + 20, 0) + 190);
+  const h = canvas.height;
   ctx.fillStyle = '#f7f1e3';
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, W, h);
   ctx.strokeStyle = RED;
   ctx.lineWidth = 4;
-  ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.strokeRect(40, 40, W - 80, h - 80);
   ctx.textBaseline = 'alphabetic';
   const center = (s: string, y: number, font: string, color: string) => {
     ctx.textAlign = 'center';
@@ -67,31 +78,25 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     ctx.fillStyle = color;
     ctx.fillText(s, W / 2, y);
   };
-  center('问卦•黄历', 160, `600 56px ${SERIF}`, RED);
+  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, RED);
   ctx.fillStyle = RED;
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
   center(x.tool, 290, `500 48px ${SANS}`, '#444');
-  ctx.font = `700 84px ${SERIF}`;
   let y = 410;
-  for (const r of wrapRows((s) => ctx.measureText(s).width, x.big, W - 200, 2)) {
+  for (const r of big) {
     center(r, y, `700 84px ${SERIF}`, '#1d1d1b');
     y += 100;
   }
-  if (x.sub) {
-    ctx.font = `40px ${SANS}`;
-    for (const r of wrapRows((s) => ctx.measureText(s).width, x.sub, W - 200, 2)) {
-      center(r, y, `40px ${SANS}`, '#444');
-      y += 56;
-    }
+  for (const r of sub) {
+    center(r, y, `40px ${SANS}`, '#444');
+    y += 56;
   }
   ctx.fillStyle = '#d9cdb4';
   ctx.fillRect(110, y, W - 220, 2);
   y += 80;
   ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
-  for (const line of x.lines) {
-    const rows = wrapRows((s) => ctx.measureText(s).width, line, W - 260, 3);
-    if (y + (rows.length - 1) * 56 > H - 230) break; // 放不下的整条不画，不压页脚
+  for (const rows of items) {
     ctx.fillStyle = '#2b2b28';
     ctx.fillText('·', 110, y);
     for (const r of rows) {
@@ -100,36 +105,13 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     }
     y += 20;
   }
-  center('传统说法，只作民俗文化参考', H - 170, `32px ${SANS}`, '#777');
-  center(BRAND_URL, H - 110, `36px ${SANS}`, RED);
+  center('传统说法，只作民俗文化参考', h - 170, `32px ${SANS}`, '#777');
+  center(BRAND_URL, h - 110, `36px ${SANS}`, RED);
 }
 
-/** 画好后：能分享文件就调系统分享，否则下载 PNG。繁体设置下图上的字也转繁体。 */
-export async function shareCard(x: ToolCard): Promise<void> {
-  await document.fonts?.ready;
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d')!;
-  const fill = ctx.fillText.bind(ctx);
-  const measure = ctx.measureText.bind(ctx);
-  ctx.fillText = (s, a, b, w) => fill(follow(s), a, b, w);
-  ctx.measureText = (s) => measure(follow(s));
-  draw(canvas, x);
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
-  if (!blob) return;
-  const file = new File([blob], `问卦黄历-${x.file}.png`, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: follow('问卦•黄历') });
-    } catch {
-      /* 用户取消 */
-    }
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+/** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */
+export async function shareCard(x: ToolCard): Promise<'shared' | 'saved' | ''> {
+  return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
 }
 
 /** 分享文字：系统分享面板；不支持时复制到剪贴板。返回给用户看的提示（空串＝已调起分享或取消）。 */

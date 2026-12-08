@@ -123,6 +123,9 @@ html[data-fs='3'] { font-size: 150%; }
 .alm-more { margin: 4px 0 8px; }
 .alm-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 var(--fs-md) var(--sn); color: var(--jin); }
 .alm-share { width: 100%; min-height: 46px; margin: 8px 0 10px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+/* 分享图上加一行字（第四轮 E-07） */
+.alm-share-note { display: grid; gap: 4px; margin: 12px 0 8px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.alm-share-note input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-empty-detail { margin: 0; padding: 20px; border-radius: 18px; border: 1px dashed var(--rule-2); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .alm-list { scroll-margin-top: 72px; }
 

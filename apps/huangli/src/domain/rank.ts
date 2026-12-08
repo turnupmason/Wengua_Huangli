@@ -28,13 +28,17 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
     // 「几部说可以」上面已说，这里说清说不宜的那部书为什么不宜（如「只有《玉匣记》说不宜：这天有凶星「禾刀」」）
     const j0 = z.no.some((b) => b.includes('玉匣记')) ? d.ji.find((j) => !j.includes('不在《')) ?? d.ji[0] : undefined;
     const star = j0 && /^九星值(\S{2})/.exec(j0);
-    const what = star ? `这天有凶星「${star[1]}」` : j0 ? plainYxj(j0).replace(/[：；].*$/, '') : plainZonghe(z).bad[0] ?? '';
+    // 说不宜的不是《协纪》时，不借《协纪》的凶神来说（第四轮 A-13：「只有《臞仙》说不宜：……按《协纪》算较重」两本书混在一起）
+    const xjNo = z.no.some((b) => b.includes('协纪'));
+    const what = star ? `这天有凶星「${star[1]}」` : j0?.includes('不在《') ? '这天不在它列的吉日里' : j0 ? plainYxj(j0).replace(/[：；].*$/, '') : xjNo ? plainZonghe(z).bad.find((b) => b.includes('协纪')) ?? '' : '';
     const who = z.no.length === 1 ? `只有${shortBook(z.no[0])}说不宜` : `${z.no.length} 部书说不宜`;
     return `${who}${what ? `：${what}` : ''}；说可以的有 ${z.yes.length} 部`;
   }
   const xz = [...(z.xz?.veto ?? []), ...(z.xz?.minor ?? [])].map((x) => plainXz(x, opts.single, false, opts.owners));
   const down = z.why.slice(1).filter((w) => /，降一等$/.test(w)).map((w) => (w.startsWith('杨公忌') ? '这天逢杨公忌（老说法），已降一等' : hunPlain(w).replace(/，降一等$/, '，已降一等')));
   const first = [...down, ...xz, ...plainZonghe(z).bad][0];
+  // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
+  if (first && /^这天是黑道日/.test(first)) return `这天按黄道黑道的通用说法是黑道日；那是不论办什么事的说法，对这件事几部古书合看仍是「${z.tier}」，不用太担心`;
   if (first) return first;
   return minnanJi(d.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌；官修《协纪辨方书》不忌，本 App 不降级' : '';
 }

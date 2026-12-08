@@ -57,7 +57,7 @@ describe('F-18 理由第一行说人话', () => {
     expect(plainLead(z(0, 4), '凶')).toBe('不宜办，说到的古书都不赞成');
   });
   it('书都赞成却被降等的，不说成「都赞成」了事', () => {
-    expect(plainBooks(z(3, 0), '平')).toBe('古书都赞成，但另有不利');
-    expect(plainBooks(z(4, 1), '凶')).toBe('多数书赞成，但另有不利');
+    expect(plainBooks(z(3, 0), '平')).toBe('古书都说可以，但另有不利');
+    expect(plainBooks(z(4, 1), '凶')).toBe('多数古书说可以，但另有不利');
   });
 });

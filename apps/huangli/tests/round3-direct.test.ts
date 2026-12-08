@@ -15,9 +15,10 @@ describe('第三轮裁决建议里可直接改的几条', () => {
 });
 
 import { todayShareText } from '../src/domain/share';
-it('胎神说明里已说到孕妇时不再加「家有孕妇留意」', () => {
+it('胎神只说一次孕妇：去掉「家里没有孕妇不用管」，句末有句号（第四轮 E-31、E-32）', () => {
   const leaf = { date: '2026-12-24', lunarLabel: '冬月十六', ganzhi: '壬申', huangHei: '黄道', yi: ['祭祀'], ji: ['开市'], jianchu: '成' } as never;
   const t = todayShareText(leaf, [], '这天在仓库、炉子一带；家里没有孕妇不用管');
-  expect(t).not.toMatch(/家有孕妇留意/);
+  expect(t.match(/孕妇/g)).toHaveLength(1);
+  expect(t).toMatch(/胎神：这天在仓库、炉子一带（家有孕妇留意）。/);
   expect(todayShareText(leaf, [], '房床在外正北')).toMatch(/家有孕妇留意/);
 });

@@ -477,6 +477,8 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
           {c.type === 'zaozang' && c.items.includes('shuzao') && shanSelect('房子坐山（竖造）', c.shan, (s) => set({ shan: s }))}
           {c.type === 'zaozang' && c.items.includes('anzang') && shanSelect('坟的坐山（安葬）', fen, (s) => set({ fen: s }))}
           {needs.has('shan') && <p className="pro-why">候选日按坐山筛（与选日子「我家」同一套规则）；竖造看房子、安葬看坟，两处不是同一座山时分开选。另照录两部通书的坐山表（《永吉通书》卷八、《剋择讲义》二十四山总局）供师傅对照。</p>}
+          {/* 第四轮 A-10：没带生日时，和选日子（按「我家」加判过）的等级可能不同，要说清 */}
+          {c.type !== 'marriage' && !zhuGz && <p className="pro-why">没填主事人生日：这里不按出生年加判（相冲、相合、贵人、禄日等），选日子里按「我家」加判过，所以同一天两边的等级可能不同（可能高也可能低）。填了生日或从「我家」带入后就一致。</p>}
           {(c.type === 'ruzhai' || c.type === 'kaiye') && (
             <label>
               <span>{c.type === 'kaiye' ? '店门' : '大门'}朝向（选填）</span>

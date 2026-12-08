@@ -98,7 +98,7 @@ describe('出日课的说法', () => {
 
   it('客户单的理由不再自带「上吉」「次吉」（免得和综合等级打架）', () => {
     const j = { level: '上吉', reasons: ['甲申日为大葬日，上吉'], jianchu: '成', zonghe: undefined } as unknown as AlmanacJudgedData;
-    expect(clientReasons(j)).toEqual(['这天是「大葬日」']);
+    expect(clientReasons(j)).toEqual(['这天在《玉匣记》「大葬日」的名单里']);
   });
 });
 

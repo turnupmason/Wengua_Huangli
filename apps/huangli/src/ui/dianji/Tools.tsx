@@ -139,15 +139,17 @@ function HehunTool() {
   const jiaFill = { ...fromJia, ...('md' in fromJia ? { mz: '' } : {}), ...('fd' in fromJia ? { fz: '' } : {}) }; // 已换成北京时间
   const box = useReveal(res);
   const animal = (gz: string) => ANIMALS[ZHI.indexOf(gz[1])];
-  const shareLines = (r: HehunResult) => [r.summary, `两人五行：${r.hubu.text}`, `最适合结婚的月份：${r.plan.best.slice(0, 2).join('；')}`];
+  // 分享里去掉只对自己有用的话（「没填出生时刻，少算了一柱」「细节见下面」，第四轮 E-22）
+  const forShare = (t: string) => t.replace(/，(细节)?见下面/g, '').replace(/[^。；]*少算了一柱[^。；]*[。；]?/g, '').trim();
+  const shareLines = (r: HehunResult) => [forShare(r.summary), `两人五行：${forShare(r.hubu.text)}`, `最适合结婚的月份：${r.plan.best.slice(0, 2).join('；')}`].filter((x) => !/：$/.test(x) && x);
   /** 分享文字：系统分享面板；不支持时复制到剪贴板。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
     setShared(
       await shareWords('八字合婚', [
         '八字合婚（问卦•黄历）',
         `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
-        r.summary,
-        `两人五行：${r.hubu.text}`,
+        forShare(r.summary),
+        `两人五行：${forShare(r.hubu.text)}`,
         ...r.items.filter((i) => i.verdict !== '参考').map((i) => `${i.method}（${V_SAY[i.verdict]}）：${i.short}`),
         `最适合结婚的月份：${r.plan.best.join('；')}`,
         '（传统合婚方法，仅作文化参考）',
@@ -227,7 +229,7 @@ function HehunTool() {
                 ))}
               </ul>
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: res.level, sub: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, lines: shareLines(res), file: '八字合婚' })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: `老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚' })}>分享图片</button>
                 <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
                 <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
                 {shared && <span>{shared}</span>}
@@ -312,7 +314,13 @@ function DreamTool() {
       <p>{readable(d.text)}</p>
     </li>
   );
-  const shareLines = () => [summary, ...zgHits.slice(0, 3).map((e) => `「${e.ju}」${zgPlain(e, baihua)}`)];
+  // 第四轮 E-23：分享只放一句总意、一条不吓人的周公原句、一条西方解释，并说明是旧说；凶句、「妻妾」句不进分享
+  const SCARY = /死|丧|葬|凶|病|灾|祸|妻|妾|二心|阴间|官司|口舌|失|盗|哭|血/;
+  const shareLines = () => {
+    const zg = zgHits.map((e) => `「${e.ju}」${zgPlain(e, baihua)}`).find((x) => !SCARY.test(x));
+    const west = hits[0] && `西方解梦：梦见${hits[0].name}，${readable(hits[0].text).replace(/[。；].*$/, '')}`;
+    return [summary.replace(/，见下面/, ''), zg, west, '梦书是旧时的说法（多是写给男人看的），只作民俗参考'].filter((x): x is string => !!x);
+  };
   return (
     <div className="dj-tool">
       <Form title="你梦见了什么" runLabel="解梦" onRun={() => { setTried(true); setShared(''); setRan(text.trim() || null); if (!lib) qmTables().then((t) => setLib(ziLib(t['qiming-zi.json'])), () => {}); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「解梦」，先列中国传统《周公解梦》里对应的句子，再列西方《解梦大全》对梦里象征的解释。目前只支持中文。">

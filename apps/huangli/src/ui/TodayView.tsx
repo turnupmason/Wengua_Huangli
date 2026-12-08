@@ -10,6 +10,7 @@ import { shareTodayImage, todayImageContent } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { starPlain } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
+import { ShareButtons } from './ShareButtons';
 
 const cnDay = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -285,36 +286,9 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
  * 按钮叫「分享图片」「复制文字」（第三轮 E-07）；放在撕页下面，不放时辰卡里（n4）。
  */
 function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
-  const [msg, setMsg] = useState('');
   // 分享的宜忌用通用的，和页面上一样，转给亲戚看到的一样（第三轮 H-04②）
-  const leaf = async () => [await fetchLeaf(date), false] as const;
-  const taishen = () => z?.sections.find((s) => s.id === 'taishen')?.now;
-  const flash = (s: string) => {
-    setMsg(s);
-    setTimeout(() => setMsg(''), 3000);
-  };
-  const image = async () => {
-    try {
-      const [f, mine] = await leaf();
-      await shareTodayImage(todayImageContent(f, z?.hours, taishen(), mine));
-    } catch {
-      flash('没能生成图片，请稍后再试');
-    }
-  };
-  const copy = async () => {
-    try {
-      const [f, mine] = await leaf();
-      await navigator.clipboard.writeText(todayShareText(f, z?.hours, taishen(), mine));
-      flash('已复制，粘贴到聊天里就能发出去');
-    } catch {
-      flash('没能复制：可以截图发出去');
-    }
-  };
-  return (
-    <div className="today-share">
-      <button type="button" onClick={image}>分享图片</button>
-      <button type="button" className="is-plain" onClick={copy}>复制文字</button>
-      {msg && <p role="status">{msg}</p>}
-    </div>
-  );
+  const sec = (id: string) => z?.sections.find((s) => s.id === id)?.now;
+  // 方位（喜神、财神）也带上（第四轮 E-33）；按钮与选日子同一套（第四轮 E-25、E-27）
+  const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei')] as const;
+  return <ShareButtons image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

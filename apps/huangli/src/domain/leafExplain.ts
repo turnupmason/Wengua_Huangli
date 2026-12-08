@@ -8,7 +8,7 @@ const ANIMAL = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 /** 冲煞：冲某生肖（某干支），煞某方。 */
 export function explainChongSha(chong: string, chongGanzhi: string, sha: string): string {
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
-  return `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此，属${animal}的人这天办大事宜谨慎；凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行。`;
+  return `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此，属${animal}的人这天办大事宜谨慎；凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
 }
 
 /** 彭祖百忌：十天干、十二地支各一句，白话说这天不宜做什么。 */
