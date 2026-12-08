@@ -1,5 +1,5 @@
 /**
- * 「典籍」频道取内容（server/knowledge.ts）。书目免费；全文、检索、数据表要会员（401／403 → AlmanacLocked）。
+ * 「典籍」频道取内容（server/knowledge.ts）。书目免费；全文、检索要会员（401／403 → AlmanacLocked）；工具数据表与解梦索引免费试用开放（D-0021 第 26 点）。
  * 同一请求只取一次；失败的不记。会员资格变了由调用方换 key 重取。
  */
 import type { DianjiFile, DianjiIndex, DianjiSearch } from '../domain/dianji';

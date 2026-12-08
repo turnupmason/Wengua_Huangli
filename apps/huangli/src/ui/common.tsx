@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
-import { chongFamily, setWho, useJia, zhuFor } from '../services/jia';
+import { chongFamily, familyGz, setWho, useJia, zhuFor } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
@@ -192,8 +192,9 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   // 忌栏里不是「事」的神煞名（月破、杨公忌日、诸事不宜……）另说一句（第四轮 H-25）
   const jiMarks = f ? f.ji.filter((x) => !LEAF_EVENT.has(x)) : [];
   const jiNote = jiMarks.length ? `${day}逢${jiMarks.filter((x) => x !== '诸事不宜').join('、') || '诸事不宜'}${jiMarks.includes('诸事不宜') && jiMarks.length > 1 ? '，诸事不宜' : ''}：古书说大事都不宜，日常小事照常。` : '';
-  // 冲到家里谁（第四轮 H-02）：会员按你家另算的那一行里点名
-  const hit = f && mine && !placeName ? chongFamily(jia, f.chongGanzhi, ymd(new Date())) : [];
+  // 冲到家里谁（第四轮 H-02）：会员按你家另算的那一行里点名；免费只说冲不冲（D-0021 第 24 点）。只在本机比生年，不发生日
+  const fam = f ? chongFamily(jia, f.chongGanzhi, ymd(new Date())) : [];
+  const hit = mine && !placeName ? fam : [];
   return (
     <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
       <div className="leaf-ring" aria-hidden="true">
@@ -280,8 +281,15 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
           {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}
           {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])} hit={hit} day={day} />}
-          {/* 免费版填了「我家」：说一声按你家另算是会员内容（第四轮 H-13 k8；免费版给不给这一行待创始人定） */}
-          {free && zhuIn === undefined && zhuFor(jia) && <p className="leaf-mine">按{setWho(jia)}的出生年、大门朝向另算宜忌，是会员内容。</p>}
+          {/* 会员没有「按你家另算」那一行时（婚嫁看新人、只填了长辈），冲到家里谁也提醒一句（D-0021 第 23 点，F-35：婚期冲不冲主婚的父母；不降等） */}
+          {member && (zhuIn === null || !zhu) && fam.length > 0 && <p className="leaf-mine is-warn">{day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）：办大事宜谨慎（只作提醒，不影响日子的等级）。</p>}
+          {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
+          {free && familyGz(jia, ymd(new Date())).length > 0 && (
+            <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
+              {fam.length ? `${day}冲${fam.map((h) => h.name).join('、')}（属${f.chong}）。` : `${day}不冲${setWho(jia) === '你' ? '你' : `${setWho(jia)}的人`}。`}
+              <small>为什么、按{setWho(jia)}另算的宜忌和时辰，是会员内容。</small>
+            </p>
+          )}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi))}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>

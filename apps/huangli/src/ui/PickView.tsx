@@ -25,6 +25,7 @@ import { BirthInput, JiaCard, jiaReady } from './JiaCard';
 import { defaultKid, expecting, manyueDay, needsHouse, pickSet, placeAsks, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
 import { ShareButtons } from './ShareButtons';
+import { openAccount } from './AccountSheet';
 
 type Judged = AlmanacJudgedData;
 
@@ -201,18 +202,19 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const famZhu = zhuFor(placeShan ? { ...jia, shan: placeShan } : jia, event);
   const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : famZhu;
   const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { gz: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen ? { fen } : {}) } : undefined;
-  const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : zangZhu ?? adultZhu;
+  // 宝宝的事还没填孩子：不按大人的出生年算，先给通用结论（D-0021 第 21 点）
+  const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : zangZhu ?? adultZhu;
   const owners = kidGz ? { [kidGz[0]]: kidName, [kidGz[1]]: kidName, 事主: kidName } : xzOwners(zhu, jia.single || whoIdx === -2 || !!wangGz);
   /** 「和你家很合」里的「你家」：为孩子办写孩子（第四轮 F-82）。 */
   const jiaWord = kid ? kidName : '你家';
   const needCouple = event === 'jiaqu' && !couple;
-  // 会员按事选日，先要有生日（夫妻填丈夫，单身填自己）与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
-  // 只问这件事用得上的（B-09）：营造、搬家入宅、安床、安灶才要大门朝向，其余只要生日。
-  // 第四轮 B-08：只为孩子办的，填孩子的生日就行（孩子也在「我家」里）；婚嫁选好双方生肖、丧葬填了过世的人，不另要大人的生日
+  // 会员按事选日：「我家」没填（生日；营造、搬家入宅、安床、安灶还有大门朝向，B-09）时提示「填了更准」。
+  // 创始人 2026-12-07 定过必填；D-0021 第 21 点起可跳过：不挡日历，先按通用结论挑（不看你家）。
+  // 第四轮 B-08：只为孩子办的，填孩子的生日就行；婚嫁选好双方生肖、丧葬填了过世的人，不另提示大人的生日
   const house = needsHouse(event);
   const needMode: false | true | 'birth' | 'kid' = !member || event === 'all' ? false : KID_EVENTS.has(event) ? (kids.length ? false : 'kid') : kidGz || wangGz || (event === 'jiaqu' && couple) || jiaReady(jia, house) ? false : house || 'birth';
   const needJia = !!needMode;
-  const marking = event !== 'all' && !needCouple && !needJia;
+  const marking = event !== 'all' && !needCouple;
   const [y, m] = month.split('-').map(Number);
   const listRef = useRef<HTMLDivElement>(null);
   // 节假日（第三轮 F-05）：数据与农历推算按需加载，不进首屏
@@ -610,7 +612,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 <small>{snap ? '这是按你这里的情况挑的，分享人是按他家的情况挑的，两边挑出的日子不同很正常。' : ''}{kid ? `已按${kidName}的出生年算，和会员看到的一样。` : zhu ? `已按${placeLabel || '你家'}的情况算，和会员看到的一样。` : '还没按你家算：填了「我家」的生日，会避开冲你生肖的日子，结果可能会变。'}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
               </p>
             )}
-            <AlmanacLock title={`为${eventLabel(event)}选日子`} text="会员可以按事选日：本月每天对这件事的吉凶、入选理由、不宜的原因，以及每一条所依的原文。每日宜忌、冲煞与月历照常免费。" />
+            {/* D-0021 第 26 点（D-11）：丧葬类不放价格大卡，只放一行；其余锁卡写清会员多看到什么（D-12、D-17） */}
+            {SANG.has(event) ? (
+              <p className="alm-src">想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。</p>
+            ) : (
+              <AlmanacLock title={`为${eventLabel(event)}选日子：开通会员还能看`} text="这天几点办最好；为什么是这一天，哪部古书说宜、哪部说忌（「平」就是几部书说法不一）；本月每一天的吉凶和往后一年的好日子清单；按你家每个人的出生年、房子朝向，冲不冲、为什么。每日宜忌、冲煞与月历照常免费。" />
+            )}
           </>
         )}
         {/* 婚嫁：合婚的忌年忌月写在顶部（D-0019 第 6 条）；中性信息块、默认收起成一行（第三轮 F-27） */}
@@ -625,7 +632,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {yearDown.length > 0 && <YearDownNote items={yearDown} label={eventLabel(event)} single={jia.single} owners={owners} place={placeLabel} shan={zhu?.shan} blocked={shanBlock?.length ? shanBlock : undefined} />}
         {/* 第四轮 B-15、F-05：只列「为谁办」选的那个孩子，和日历用同一个孩子 */}
-        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} event={event} zhu={member && !needJia ? zhu : undefined} today={todayStr} onPick={goDate} />}
+        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} event={event} member={member} today={todayStr} onPick={goDate} />}
         {toast && <p className="alm-toast-inline" role="status">{toast}</p>}
       </div>
 
@@ -650,7 +657,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
           <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status" tabIndex={-1}>
             {!marking ? (
-              needJia ? '填好上面的「我家」，日历上就标出好日子' : needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
+              needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
             ) : !member ? (
               entitlement === 'checking' ? '正在确认会员资格…' : '每日宜忌免费；为这件事选日需要会员'
             ) : !eventReady ? (
@@ -705,7 +712,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {cells.map((c) => {
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               // 还没出生的日子也不标吉凶（第四轮 F-37）
-              const past = c.date < todayStr || (!!bornOn && c.date < bornOn);
+              // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）
+              const early = !!manyueFrom && c.date >= todayStr && c.date < manyueFrom;
+              const past = c.date < todayStr || (!!bornOn && c.date < bornOn) || early;
               const lv = c.judged && !past ? tierOf(c.judged) : undefined;
               const h = hol(c.date); // 月头月尾借来的日子也标（第四轮 O-09：12 月页上 1 月 1 日没标「休」）
               const ok = !!c.judged && !past && isGood(c.judged);
@@ -719,10 +728,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
-                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[weekday(c.date)]}${lv ? ` ${lv}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
+                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[weekday(c.date)]}${lv ? ` ${lv}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${early ? ' 还没满月' : past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
                   {h && <i className={`alm-hol ${h.work ? 'is-work' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
                   <b>{c.day}</b>
-                  <small className={c.subKind ? `is-${c.subKind}` : ''}>{c.sub}</small>
+                  <small className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : ''}>{early ? '还没满月' : c.sub}</small>
                   {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );
@@ -798,9 +807,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {selected ? (
           <>
             {/* 第四轮 B-22：为孩子办时，「按我家」那一行也按孩子；丧葬类不列喜事的「另外适合」（F-49） */}
-            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} zhu={event === 'jiaqu' || zang ? null : kidGz ? { gz: kidGz, who: [kidName, kidName] } : adultZhu} placeName={kid ? kidName : placeName} owners={owners} />
-            {/* 孩子预产期在后头＝家里有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29） */}
-            {house && event !== 'all' && expecting(jia, todayStr) && <TaishenNote date={selected} />}
+            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} free={entitlement === 'free'} zhu={event === 'jiaqu' || zang ? null : kidGz ? { gz: kidGz, who: [kidName, kidName] } : adultZhu} placeName={kid ? kidName : placeName} owners={owners} />
+            {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点） */}
+            {house && event !== 'all' && expecting(jia) && <TaishenNote date={selected} />}
             <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} />
           </>
         ) : autoPick ? (
@@ -1269,25 +1278,30 @@ function Duizhao({ d, ev, yxjNo, sb }: { d: AlmanacDuizhao; ev: EventId; yxjNo: 
 
 /**
  * 「我家」的孩子各列一行满月日（D-0019 追加确认：满三十天），已过去的不列；点了跳到那天。
- * 会员（且「我家」已填好）才带那天的结论，与点进去看到的同一个接口；不合适时直接给前后最近的好日子（第三轮 B-24）。
+ * 会员带那天的结论，与点进去看到的同一个接口；不合适时直接给前后最近的好日子（第三轮 B-24）。
+ * 免费也给满月那天的等级（D-0021 第 26 点，D-10），取自免费预告；理由、最近的好日子仍是会员内容。
  */
-function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+function ManyueLines({ kids, event, member, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; member: boolean; today: string; onPick: (d: string) => void }) {
   const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth), birth: k.birth })).filter((k) => k.date >= today && k.date <= MAX_DAY);
   return (
     <>
       {!kids?.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)) && <p className="alm-src">在上面「我家」里填上孩子的生日，就能算出满月是哪天，并直接看那天合不合适。</p>}
-      {list.map((k) => <ManyueLine key={k.name + k.date} {...k} event={event} zhu={zhu} today={today} onPick={onPick} />)}
+      {list.map((k) => <ManyueLine key={k.name + k.date} {...k} event={event} member={member} today={today} onPick={onPick} />)}
       <p className="alm-src">剖腹产、出院的时间以医生安排为准，这里不挑剖腹产的日子。</p>
     </>
   );
 }
-function ManyueLine({ name, date, birth, event, zhu: on, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+function ManyueLine({ name, date, birth, event, member, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; member: boolean; today: string; onPick: (d: string) => void }) {
   // 宝宝的事按这个孩子的出生年看（1.23.0 B-05）
   const gz = yearGz(birth);
-  const zhu = on && gz ? { gz } : on;
+  const zhu = member && gz ? { gz } : undefined;
   const key = zhu ? `${date}:${event}:${zhuKey(zhu)}` : null;
   const basis = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, undefined, zhu));
-  const j = basis.dataKey === key ? basis.data?.judged : null;
+  // 免费：满月那天的等级从免费预告取（只给等级）
+  const tKey = !member && gz ? `${date}:${event}:${gz}` : null;
+  const free = useRemote<Teaser>(tKey, () => fetchTeaser(date.slice(0, 7), event, date, undefined, { gz }));
+  const fd = free.dataKey === tKey ? free.data?.day : undefined;
+  const j = key && basis.dataKey === key ? basis.data?.judged : fd?.date === date ? ({ date, level: '吉', zonghe: { tier: fd.tier, no: ['x'] } } as unknown as Judged) : null;
   // 这天合不合适都看得到的提醒（免费）：丁日、十五、除夕春节（第三轮 B-24、B-27、B-28）
   const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
   // 满月后最近的好日子：满月日所在的月与下个月（第四轮 F-05：满月前的日子不推荐）

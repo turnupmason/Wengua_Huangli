@@ -28,8 +28,8 @@ export interface Jia {
   /** 两人的称呼（B-19：帮家人看时，如「儿子」「儿媳」「爸爸」「妈妈」）；不填就叫丈夫、妻子（准备结婚叫新郎、新娘）。一个人时 nanName 是这个人的称呼（第四轮 B-39、B-41）。 */
   nanName?: string;
   nvName?: string;
-  /** 以谁为主（B-12）：'妻子'＝主事人换成妻子；不填是丈夫。 */
-  lead?: '妻子';
+  /** 以谁为主（B-12）：'妻子'＝主事人换成妻子；'丈夫' 或不填是丈夫（第四轮 B-13：两人都填了生日时由用户选，不默认）。 */
+  lead?: '妻子' | '丈夫';
   sex?: '男' | '女';
   /** 住宅坐山（二十四山之一）。 */
   shan?: string;
@@ -39,7 +39,12 @@ export interface Jia {
   places?: { name: string; shan: string }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
   kids?: { name: string; birth: string }[];
+  /** 长辈（D-0021 第 23 点，B-17、F-35）：最多 2 位，只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
+  elders?: { name: string; year: number }[];
+  /** 家有孕妇（D-0021 第 23 点，B-27）：勾了才显示胎神提醒。 */
+  pregnant?: boolean;
 }
+export const MAX_ELDERS = 2;
 
 /** 旧版只存一套：留着不删（迁移不动它，出问题还能回到旧版）。 */
 const KEY = 'huangli.jia.v1';
@@ -130,20 +135,29 @@ export function jiaNames(j: Jia): [string, string] {
  * 孩子只算已经出生的（还没出生的看胎神，H-29）。today：今天（YYYY-MM-DD）。
  */
 export function chongFamily(j: Jia, chongGz: string, today: string): { name: string; zheng: boolean }[] {
+  return familyGz(j, today).filter(([, gz]) => gz[1] === chongGz[1]).map(([name, gz]) => ({ name, zheng: gz === chongGz }));
+}
+/** 出生年按公历年数推干支（长辈只填年，D-0021 第 23 点）。shortcut: 立春前出生的会差一年，只用来提醒冲不冲；要准得填生日。 */
+export const gzOfYear = (y: number) => '甲乙丙丁戊己庚辛壬癸'[(((y - 4) % 10) + 10) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(((y - 4) % 12) + 12) % 12];
+/** 家里填了出生年的人：[称呼, 生年干支]。大人、已出生的孩子、长辈（只填年）。 */
+export function familyGz(j: Jia, today: string): [string, string][] {
   const [a, b] = jiaNames(j);
   const ppl: [string, string | undefined][] = [
     [a, yearGz(...bjOf(j))],
     ...(j.single ? [] : [[b, yearGz(...bjOf(j, true))] as [string, string | undefined]]),
     ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth)]),
+    ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e): [string, string] => [e.name || '长辈', gzOfYear(e.year)]),
   ];
-  return ppl.filter(([, gz]) => gz && gz[1] === chongGz[1]).map(([name, gz]) => ({ name, zheng: gz === chongGz }));
+  return ppl.filter((p): p is [string, string] => !!p[1]);
 }
-/** 家里有孕妇（第四轮 H-29）：孩子的生日（预产期）在今天之后。 */
-export const expecting = (j: Jia, today: string) => (j.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth > today);
+/** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
+export const expecting = (j: Jia) => !!j.pregnant;
+/** 两个人只填了一个人的生日（D-0021 第 23 点）：只按已知的一方算，页面标明「只按一方算」。 */
+export const oneSide = (j: Jia) => !j.single && !!j.birth !== !!j.nvBirth;
 /** 以妻子为主（B-12）。 */
 export const wifeLead = (j: Jia) => !j.single && j.lead === '妻子';
-/** 主事人的生日（按事选日必填的那一个）。 */
-export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth : j.birth);
+/** 主事人的生日；主事人没填、另一方填了的，按另一方（D-0021 第 23 点：只按已知一方算）。 */
+export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth || j.birth : j.birth || (j.single ? undefined : j.nvBirth));
 
 /** 生年干支：gz 丈夫一方（单身是自己），nv 妻子一方（单身女性也当女命用）。不管以谁为主，这里不换位。 */
 export const zhuOf = (j: Jia): Zhu | undefined => {
@@ -164,7 +178,9 @@ export function zhuFor(j: Jia, event?: string): Zhu | undefined {
   const z = zhuOf(j);
   if (!z) return undefined;
   const [a, b] = jiaNames(j);
-  return wifeLead(j) && !NV_EVENTS.has(event ?? '') ? { ...z, gz: z.nv, nv: z.gz, who: [b, a] } : { ...z, who: [a, b] };
+  // 主事人没填生日、另一方填了：按另一方算（D-0021 第 23 点）
+  const wife = !!z.nv && !j.single && (wifeLead(j) || !z.gz);
+  return wife && !NV_EVENTS.has(event ?? '') ? { ...z, gz: z.nv, nv: z.gz, who: [b, a] } : { ...z, who: [a, b] };
 }
 
 /** 这件事要不要问大门朝向（B-09）：营造各工序、搬家入宅、安床、安灶（与 server/xiangzhu.ts 山重＋MING_SHAN 同，tests 对照）。只看人的事只要生日。 */

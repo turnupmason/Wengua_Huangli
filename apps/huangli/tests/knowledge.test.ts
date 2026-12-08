@@ -110,14 +110,14 @@ describe('/api/knowledge', () => {
     expect(draftHits('解梦', dream.map((x) => `${x.name}：${x.text}`).join('\n'))).toEqual([]);
   }, 60000);
 
-  it('全文、数据、检索要会员；未登录 401，免费 403', async () => {
+  it('全文、检索要会员；未登录 401，免费 403；工具数据免费试用开放', async () => {
     expect((await call('/api/knowledge/doc?p=knowledge/liuren/B044-大六壬指南.md', null)).status).toBe(401);
     expect((await call('/api/knowledge/doc?p=knowledge/liuren/B044-大六壬指南.md', false)).status).toBe(403);
     const ok = await call('/api/knowledge/doc?p=knowledge/liuren/B044-大六壬指南.md', true);
     expect(ok.status).toBe(200);
     expect((ok.body as { text: string }).text).toContain('九宗门');
-    expect((await call('/api/knowledge/data?p=sources/data/B080-hehun.json', false)).status).toBe(403);
-    expect((await call('/api/knowledge/data?p=sources/data/B080-hehun.json', true)).status).toBe(200);
+    // D-0021 第 26 点：推算每项免费试 1 次（本机计次），工具数据对所有人开放
+    for (const who of [null, false, true]) expect((await call('/api/knowledge/data?p=sources/data/B080-hehun.json', who)).status).toBe(200);
   });
 
   // 第二轮试用（u4、n3、n4）：每本书第一篇（白话讲解）免费试读；第二篇起、检索仍锁。第一篇由服务器按书目判定
@@ -131,7 +131,7 @@ describe('/api/knowledge', () => {
       expect((first.body as { text: string }).text.length).toBeGreaterThan(1000);
       expect((await call(`/api/knowledge/doc?p=${encodeURIComponent('dianji/B007-表.md')}`, who)).status).toBe(who === null ? 401 : 403);
       expect((await call(`/api/knowledge/search?q=${encodeURIComponent('嫁娶')}`, who)).status).toBe(who === null ? 401 : 403);
-      expect((await call('/api/knowledge/dream', who)).status).toBe(who === null ? 401 : 403);
+      expect((await call('/api/knowledge/dream', who)).status).toBe(200); // 解梦免费试 1 次（D-0021 第 26 点）
     }
   });
 

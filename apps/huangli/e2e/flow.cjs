@@ -41,12 +41,14 @@ async function selectedState(page) {
     await page.screenshot({ path: `${shots}/${name}-today.png`, fullPage: name === 'desktop' });
     await page.goto(base + '/#/pick?e=banjia&m=2026-12');
     await page.reload();
-    // 「我家」必填（创始人 2026-12-07）：没填时卡片展开、日历不标候选；填好（虚构：1985-06-12 生、大门朝西）后才出候选
-    await page.waitForSelector('.alm-jia.is-need[open]');
-    assert((await page.textContent('.alm-calnote')).includes('填好上面的「我家」'), `${name}: 没填「我家」时先要求填`);
+    // D-0021 第 21 点：「我家」没填也先给通用结论，顶上提示「填了更准」；填好（虚构：1985-06-12 生、大门朝西）保存后按你家重算
+    await page.waitForSelector('.alm-jia.is-need');
+    assert((await page.textContent('.alm-jia.is-need > summary')).includes('更准'), `${name}: 没填「我家」时提示填了更准`);
+    await page.waitForSelector('.alm-list li');
+    await page.click('.alm-jia.is-need > summary');
     await page.fill('.alm-jia-body input[type=date]', '1985-06-12');
     await page.click('.alm-jia-eight >> text="西"'); // 大门朝西＝卯山
-    assert(!(await page.$('.alm-list li')), `${name}: 没点「保存」前不重算`);
+    assert(!(await page.$('.alm-toast-inline')), `${name}: 没点「保存」前不重算`);
     await page.click('.alm-jia-ok');
     await page.waitForSelector('.alm-toast-inline');
     assert((await page.textContent('.alm-toast-inline')).includes('已按你家重新算好'), `${name}: 保存后选事区下写一句「已算好」`);

@@ -21,8 +21,9 @@ describe('H 今日页', () => {
     expect(chongFamily(jia, '己亥', '2026-12-08')).toEqual([{ name: '小宝', zheng: true }]);
     expect(chongFamily(jia, '癸酉', '2026-12-08')).toEqual([{ name: '妻子', zheng: true }]);
     expect(chongFamily({ single: true, birth: '1970-06-01' }, '庚戌', '2026-12-08')).toEqual([{ name: '你', zheng: true }]);
-    expect(expecting(jia, '2026-12-08')).toBe(true);
-    expect(expecting({ kids: [{ name: 'a', birth: '2018-06-01' }] }, '2026-12-08')).toBe(false);
+    // D-0021 第 23 点：只认「家有孕妇」勾选，不再按预产期推
+    expect(expecting(jia)).toBe(false);
+    expect(expecting({ ...jia, pregnant: true })).toBe(true);
   });
   it('H-03：黑道日总评分开大事和平常干活', () => {
     expect(leafSummary('黑道', [], []).text).toContain('平常干活、出门、买卖照常');

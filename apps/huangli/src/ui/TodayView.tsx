@@ -235,18 +235,19 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
 function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {
   const by = (id: string) => z.sections.find((s) => s.id === id);
   const fang = by('fangwei');
-  const taishen = by('taishen');
   const nayin = by('nayin');
   const [jia] = useJia();
+  // 胎神只给勾了「家有孕妇」的（D-0021 第 23 点，B-27）
+  const taishen = expecting(jia) ? by('taishen') : undefined;
   if (!fang && !taishen) return null;
   return (
     <section className="today-ziliao today-places" aria-labelledby="today-places-h">
-      <h2 id="today-places-h">{date === ymd(new Date()) ? '今天' : '这天'}的方位、胎神与纳音</h2>
+      <h2 id="today-places-h">{date === ymd(new Date()) ? '今天' : '这天'}的方位{taishen ? '、胎神' : ''}与纳音</h2>
       <dl className="zl-sum">
         {/* 方位一句白话怎么用（第四轮 H-11），详细的点下面「方位」 */}
         {fang && <div><dt>方位</dt><dd>{fang.now}出门可先朝喜神方向走；求财朝财神方向。</dd></div>}
-        {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌。第四轮 H-20 备孕一档；H-29 孩子预产期在后头＝家有孕妇；H-30 不和说明重复 */}
-        {taishen && <div><dt>胎神</dt><dd>{taishenOnly(taishen.now)}{expecting(jia, ymd(new Date())) ? '你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。' : '有孕妇的，这些地方别动土、钉钉子、搬重物；家里没有孕妇不用管，备孕的也可以参考，不必紧张。'}</dd></div>}
+        {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌；H-30 不和说明重复 */}
+        {taishen && <div><dt>胎神</dt><dd>{taishenOnly(taishen.now)}你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。</dd></div>}
         {/* 纳音一行（第三轮 H-05） */}
         {nayin && <div><dt>纳音</dt><dd>{nayin.now}</dd></div>}
       </dl>
@@ -312,8 +313,9 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
  * 按钮叫「分享图片」「复制文字」（第三轮 E-07）；放在撕页下面，不放时辰卡里（n4）。
  */
 function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
-  // 分享的宜忌用通用的，和页面上一样，转给亲戚看到的一样（第三轮 H-04②）
-  const sec = (id: string) => z?.sections.find((s) => s.id === id)?.now;
+  // 分享的宜忌用通用的，和页面上一样，转给亲戚看到的一样（第三轮 H-04②）；胎神只在勾了「家有孕妇」时带（D-0021 第 23 点）
+  const [jia] = useJia();
+  const sec = (id: string) => (id === 'taishen' && !expecting(jia) ? undefined : z?.sections.find((s) => s.id === id)?.now);
   // 方位（喜神、财神）也带上（第四轮 E-33）；按钮与选日子同一套（第四轮 E-25、E-27）
   const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei')] as const;
   return <ShareButtons image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;

@@ -41,6 +41,6 @@ describe('婚嫁：会员资格确认前就选好的事项与生肖控件不丢'
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'jiaqu', month: '2027-03', date: null, bride: '子', groom: '寅' }} onRoute={() => {}} />);
     expect(screen.getByLabelText('女方生肖')).toBeTruthy();
-    expect(screen.getByText('为婚嫁选日子')).toBeTruthy();
+    expect(screen.getByText('为婚嫁选日子：开通会员还能看')).toBeTruthy();
   });
 });
