@@ -12,7 +12,7 @@
 | R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
 | R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |
 | R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
-| R9 | 黄历内购商品：`huangli.member.monthly` $14.99、`huangli.member.yearly` $69.99，3 天免费试用（D-0007）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购待壳 |
+| R9 | 黄历内购商品：`huangli.member.monthly` $5.99、`huangli.member.yearly` $29.99，3 天免费试用（D-0017，2026-12-07 由 $14.99／$69.99 改）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购待壳 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
 
 ## 首发平台判断

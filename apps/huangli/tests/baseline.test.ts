@@ -15,6 +15,7 @@
  * 12. 1.11.0（R-YXJ-1B0-001，ZHENGLI 11.1）：栽种第二个「乙亥」认作「己亥」、开池塘补判死气、乘船危日入忌、动土补判天转地转；相对 1.10.0 每个变化都须由这几条解释，婚嫁不变。
  * 13. 1.12.0（R-YXJ-1C0-001，ZHENGLI 11.3）：只新增 24 个入口（日表出《鳌头通书》），原有入口与婚嫁逐日结论与 1.11.0 相同。
  * 16. 1.18.0（D-0014）时辰诸书合看：只改十二时辰，日子等级与 1.17.0 逐日相同；2026-12 每天十二时辰等级另存快照 hours2026_12。
+ * 17. 1.19.0（D-0016）搬家、安床、安灶的坐向年家忌只提醒：只在填了坐向时起作用，不填与 1.18.0 逐日相同（含十二时辰）。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -22,7 +23,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.18.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.19.0.json';
+import v1180 from './fixtures/baseline-yuxiaji-compat-1.18.0.json';
 import v1170 from './fixtures/baseline-yuxiaji-compat-1.17.0.json';
 import v1160 from './fixtures/baseline-yuxiaji-compat-1.16.0.json';
 import v1150 from './fixtures/baseline-yuxiaji-compat-1.15.0.json';
@@ -412,17 +414,29 @@ describe('1.17.0：年克山家、阴府改稍有不利（D-0013），只在填�
 
 describe('1.18.0：只改时辰（D-0014），日子等级与 1.17.0 逐日相同', () => {
   it('玉匣记专项、综合等级、婚嫁、撕页、月历都与 1.17.0 相同', () => {
-    expect(base.events).toEqual(v1170.events);
-    expect(base.jiaqu).toEqual(v1170.jiaqu);
-    expect(base.zonghe).toEqual(v1170.zonghe);
-    expect(base.zongheJiaqu).toEqual(v1170.zongheJiaqu);
-    expect(base.leaves).toEqual(v1170.leaves);
-    expect(base.cells).toEqual(v1170.cells);
+    expect(v1180.events).toEqual(v1170.events);
+    expect(v1180.jiaqu).toEqual(v1170.jiaqu);
+    expect(v1180.zonghe).toEqual(v1170.zonghe);
+    expect(v1180.zongheJiaqu).toEqual(v1170.zongheJiaqu);
+    expect(v1180.leaves).toEqual(v1170.leaves);
+    expect(v1180.cells).toEqual(v1170.cells);
   });
   it('2026-12 每天十二时辰等级与快照相同（今日、搬家入宅）', () => {
     const code = (v: string) => ({ 大吉: 'A', 吉: 'Y', 次吉: 'B', 平: 'P', 凶: 'X', 大凶: 'Z' } as Record<string, string>)[v];
     const month = (e?: 'banjia') => Array.from({ length: 31 }, (_, i) => shichenOf(`2026-12-${String(i + 1).padStart(2, '0')}`, e).hours.map((h) => code(h.verdict)).join(''));
     expect(month()).toEqual(base.hours2026_12.today);
     expect(month('banjia')).toEqual(base.hours2026_12.banjia);
+  });
+});
+
+describe('1.19.0：搬家、安床、安灶的坐向年家忌只提醒（D-0016），不填资料与 1.18.0 逐日相同', () => {
+  it('玉匣记专项、综合等级、婚嫁、撕页、月历、十二时辰都与 1.18.0 相同', () => {
+    expect(base.events).toEqual(v1180.events);
+    expect(base.jiaqu).toEqual(v1180.jiaqu);
+    expect(base.zonghe).toEqual(v1180.zonghe);
+    expect(base.zongheJiaqu).toEqual(v1180.zongheJiaqu);
+    expect(base.leaves).toEqual(v1180.leaves);
+    expect(base.cells).toEqual(v1180.cells);
+    expect(base.hours2026_12).toEqual(v1180.hours2026_12);
   });
 });

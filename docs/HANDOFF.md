@@ -73,7 +73,7 @@
 | 主流程：今日 → 搬家入宅 → 候选 → 详情 → 跨月跨年 | `node e2e/flow.cjs` | 手机、桌面各 13 项通过 |
 | 跨月详情错位、权益加载时序 | `tests/selection.test.ts`、`tests/entitlement.test.tsx` + e2e | 通过（新 App） |
 | 出日课（婚嫁：纳采／安床／嫁娶；入宅） | `tests/pro.test.ts` + `node e2e/pro.cjs` 20 项（纳采接订婚后脚本已改，本机无 Playwright 未重跑；浏览器手动走通纳采候选→定稿→客户日课表） | 通过；A4 PDF 每页带馆号署名 |
-| 定价（D-0007） | `tests/products.test.ts` | 只有包月 $14.99、包年 $69.99，各 3 天免费 |
+| 定价（D-0017，原 D-0007） | `tests/products.test.ts` | 只有包月 $5.99、包年 $29.99，各 3 天免费 |
 | 官网介绍页 `site/huangli/index.html` | 本地静态服务器，手机与桌面 | 通过（**未部署**） |
 | 规则 1.8.0（ZHENGLI 第六节 R18、R20、R22、R26 + 提醒类） | `tests/rule-180.test.ts` + `tests/baseline.test.ts` 第 9 项（相对 1.7.0 的 235 处变化全部可解释，婚嫁不变） | 通过 |
 | 规则 1.9.0：新增 41 个入口（R-YXJ-C41-001） | `tests/rule-190.test.ts` + baseline 第 10 项（原有入口逐日不变）+ 浏览器手机宽实看 | 通过 |

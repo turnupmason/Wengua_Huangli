@@ -163,10 +163,11 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       else if (sz === f.zhi) [w] = [w + 1, r.good.push(`当日${f.zhi}日与房子坐向（${shan}山）同气`)];
       r.shanGood = r.good.length > before;
     } else {
-      r.veto.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `房子坐向（${shan}山）今年逢${x}`));
+      // 搬家、安床、安灶：坐山的年家忌只提醒（1.19.0，D-0016）。《协纪》查日例：搬家同时要修造才看年表；要装修的另挑动土装修。
+      r.notes.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `不动工只提醒：房子坐向（${shan}山）今年逢${x}`));
       // 年家紫白按立春换年：立春前仍算上一年
       const gong = wuhuangGong(f.yearZhi === ZHI[(y - 4) % 12] ? y : y - 1);
-      if (GONG[shan] === gong) r.veto.push(`今年五黄飞到房子坐向（${shan}山，${gong}宫）`);
+      if (GONG[shan] === gong) r.notes.push(`不动工只提醒：今年五黄飞到房子坐向（${shan}山，${gong}宫）`);
     }
   }
   r.score = w - 2 * r.minor.length - 10 * r.veto.length;

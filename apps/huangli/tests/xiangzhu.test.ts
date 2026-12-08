@@ -40,11 +40,16 @@ it('山重：坐山受克一票否决，封顶「凶」（Y3）', () => {
   expect(r.xz!.veto.join()).toContain('（子山）今年逢岁破');
 });
 
-it('命重：搬家的坐山只避岁破、三煞、五黄（Y5）', () => {
+it('命重：搬家的坐山岁破、三煞、五黄只提醒、不否决（Y5 → D-0016，1.19.0）', () => {
   const r = xiangzhuOf('2026-12-08', 'banjia', dayFacts('2026-12-08'), zhu);
-  expect(r.veto.every((x) => /岁破|坐三煞|五黄/.test(x))).toBe(true);
-  // 午山：2026 年五黄到离宫
-  expect(xiangzhuOf('2026-06-01', 'banjia', dayFacts('2026-06-01'), { shan: '午' }).veto.join()).toContain('五黄飞到房子坐向（午山，离宫）');
+  expect(r.veto.some((x) => /岁破|坐三煞|五黄/.test(x))).toBe(false);
+  expect(r.notes.some((x) => x.startsWith('不动工只提醒') && /岁破|坐三煞/.test(x))).toBe(true);
+  // 午山：2026 年五黄到离宫，只提醒
+  const w = xiangzhuOf('2026-06-01', 'banjia', dayFacts('2026-06-01'), { shan: '午' });
+  expect(w.veto.join()).not.toContain('五黄');
+  expect(w.notes.join()).toContain('五黄飞到房子坐向（午山，离宫）');
+  // 动土照旧否决（D-0013 不变）
+  expect(xiangzhuOf('2026-12-08', 'dongtu', dayFacts('2026-12-08'), zhu).veto.join()).toMatch(/岁破|坐三煞/);
 });
 
 const dayOf = (gz: string, from = '2026-12-01') => {

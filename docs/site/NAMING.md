@@ -33,7 +33,7 @@
 | Bundle ID（iOS） | 建议 `com.wengualabs.huangli` | **待申请**（Apple Developer → Identifiers），沿用原命名规范 |
 | applicationId（Android） | 建议 `com.wengualabs.huangli` | 待定（首发平台未定 Android） |
 | App Store Connect 记录 | 建议名称「问卦•黄历」，SKU `huangli-ios` | **待建** |
-| 内购商品 | `huangli.member.monthly`（$14.99/月）、`huangli.member.yearly`（$69.99/年），各 3 天免费（D-0007） | 价格已定，商品待建 |
+| 内购商品 | `huangli.member.monthly`（$5.99/月）、`huangli.member.yearly`（$29.99/年），各 3 天免费（D-0017） | 价格已定，商品待建 |
 | 网址 | 介绍页 `https://wengualabs.com/huangli`（提议）；网页版地址待定 | 见 D-0004 |
 
 ## 三、修改位置清单（正式改名时）
