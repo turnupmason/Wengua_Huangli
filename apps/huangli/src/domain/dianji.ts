@@ -25,7 +25,7 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing']);
+export const TRIAL_TOOLS = new Set(['qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi']);
 function trialMap(): Record<string, number> {
   try {
     const m = JSON.parse(localStorage.getItem(TRIAL_KEY) || '{}');
