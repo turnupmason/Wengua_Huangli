@@ -204,8 +204,10 @@ describe('起名：第三轮试用', () => {
     expect(h).toContain('繁体字');
   });
   it('名字总评只串各节结果', () => {
-    expect(nameVerdict({ grades: ['吉', '吉', '吉'], sancai: '吉', yin: 0, yong: 0, que: ['木'], bu: ['木'] })).toBe('人格、地格、总格都是吉数，三才吉，读音顺口，用字没问题，八字缺的木补上了。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。');
-    expect(nameVerdict({ grades: ['凶', '吉', '凶'], yin: 1, yong: 0, que: [], bu: [] })).toMatch(/^人格、地格、总格里有 2 个凶数，读音有要留意的地方/);
+    // 第四轮 I-58：先给一句结论，再串各节
+    expect(nameVerdict({ grades: ['吉', '吉', '吉'], sancai: '吉', yin: 0, yong: 0, que: ['木'], bu: ['木'] })).toBe('整体不错：人格、地格、总格都是吉数，三才吉，读音顺口，用字没问题，八字缺的木补上了。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。');
+    expect(nameVerdict({ grades: ['凶', '吉', '凶'], yin: 1, yong: 0, que: [], bu: [] })).toMatch(/^笔画上有书里说不吉的地方：人格、地格、总格里有 2 个凶数，读音有要留意的地方/);
+    expect(nameVerdict({ grades: ['吉', '吉', '吉'], yin: 1, yong: 0, que: [], bu: [] })).toMatch(/^大体不错，有一两处可以再斟酌：/);
   });
   it('配名候选去掉老气字，每个字都有五行和字义；常见名字用字也有字义', () => {
     const pz = D('qiming-peizi.json').zi as { z: string; wx: string }[];

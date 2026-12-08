@@ -172,7 +172,7 @@ export interface SancaiTables {
   b095: { items: { 天: string; 人: string; 地: string; 等级: string; 要点: string }[] };
   b093: { chenggong_tian_ren: { pair: string; jx: string; kw: string }[]; jichu_ren_di: { pair: string; jx: string; kw: string }[] };
 }
-export interface Sancai { wx: string; grade: string; say: string; src: string }
+export interface Sancai { wx: string; grade: string; say: string; src: string; alt?: string }
 /** 书中要点里讲疾病、死亡的分句不给用户看（不作医疗、生死断言），其余照列。 */
 // 第三轮试用 u1：给婴儿看的三才断语写「克妻子」太吓人，克妻、克夫、刑偶、伤子一类的分句也不列
 const noIllness = (s: string) => s.split(/[，；]/).filter((x) => x && !/病|脑|肺|心脏|呼吸|血|发狂|死|夭|短命|残|伤身|克妻|克夫|克子|妻子|刑偶|伤子|丧偶|欠子/.test(x)).join('，');
@@ -180,10 +180,11 @@ const noIllness = (s: string) => s.split(/[，；]/).filter((x) => x && !/病|�
 export function sancaiOf(w: Wuge, t: SancaiTables): Sancai {
   const [a, b, c] = [w.tian, w.ren, w.di].map(wxOfNum);
   const hit = t.b095.items.find((x) => x.天 === a && x.人 === b && x.地 === c && x.等级 !== '书中缺');
-  if (hit) return { wx: a + b + c, grade: hit.等级, say: noIllness(hit.要点), src: '《易经与起名》' };
   const cg = t.b093.chenggong_tian_ren.find((x) => x.pair === a + b)!;
   const jc = t.b093.jichu_ren_di.find((x) => x.pair === b + c)!;
   const grade = cg.jx === '吉' && jc.jx === '吉' ? '吉' : cg.jx === '凶' && jc.jx === '凶' ? '凶' : '半吉';
+  // 两书等级不同时带上另一本的（第四轮 I-66：火火土本书判凶，别的书多作吉）
+  if (hit) return { wx: a + b + c, grade: hit.等级, say: noIllness(hit.要点), src: '《易经与起名》', ...(hit.等级 !== grade ? { alt: `《姓名判断术批判》的表算作${grade}` } : {}) };
   return { wx: a + b + c, grade, say: noIllness(`${cg.kw}，${jc.kw}`), src: '《姓名判断术批判》' };
 }
 /** 等级排先后用：吉 > 小吉、中吉 > 半吉 > 半凶 > 凶。 */
@@ -335,7 +336,8 @@ export interface PoolZi { z: string; n: number; wx: string; py: string; sex?: st
  * 两个都阳刚（「刚乾」「威栋」，太硬）；书中一个注男名用、一个注女名用。规则是整理者定的，不是书中原文。
  */
 export const clash = (a: PoolZi, b: PoolZi) => (!!a.lei && !!b.lei && (a.lei !== b.lei || a.lei === '刚')) || (!!a.sex && !!b.sex && a.sex !== b.sex);
-export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill: string[] }
+/** jin：读音和哪位知名人物相同（第四轮 I-23，只标一句）。 */
+export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill: string[]; jin?: string }
 
 /** 稳定的伪随机序（同一个姓每次结果一样，又不按笔画扎堆）。 */
 const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0), 2166136261);
@@ -369,8 +371,36 @@ export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; 
     o.yong ? '用字有要留意的地方' : '用字没问题',
     o.que.length ? (o.bu.length === o.que.length ? `八字缺的${o.que.join('、')}补上了` : o.bu.length ? `八字缺的补上了${o.bu.join('、')}` : `八字缺的${o.que.join('、')}没补上`) : '',
   ].filter(Boolean);
-  return `${parts.join('，')}。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。`;
+  // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
+  const sum = bad || (o.sancai ?? '').includes('凶') ? '笔画上有书里说不吉的地方' : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
+  return `${sum}：${parts.join('，')}。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。`;
 }
+
+/**
+ * 知名人物的名字（第四轮 I-23 k18：配出「李易峰」，自填也说「用字没问题」）：同名的不配，读音相同的标一句。
+ * shortcut: 手写的常见知名人物名单，只防明显撞名；要全面需另备名人库。
+ */
+const FAMOUS: [string, string][] = [
+  ['李易峰', 'li yi feng'], ['吴亦凡', 'wu yi fan'], ['郑爽', 'zheng shuang'], ['张哲瀚', 'zhang zhe han'], ['李云迪', 'li yun di'], ['黄海波', 'huang hai bo'],
+  ['柯震东', 'ke zhen dong'], ['房祖名', 'fang zu ming'], ['罗志祥', 'luo zhi xiang'], ['王力宏', 'wang li hong'], ['高云翔', 'gao yun xiang'], ['李小璐', 'li xiao lu'],
+  ['刘德华', 'liu de hua'], ['张学友', 'zhang xue you'], ['周杰伦', 'zhou jie lun'], ['王菲', 'wang fei'], ['李连杰', 'li lian jie'], ['陈冠希', 'chen guan xi'],
+  ['陈奕迅', 'chen yi xun'], ['林俊杰', 'lin jun jie'], ['张艺谋', 'zhang yi mou'], ['杨幂', 'yang mi'], ['赵丽颖', 'zhao li ying'], ['刘亦菲', 'liu yi fei'],
+  ['范冰冰', 'fan bing bing'], ['王俊凯', 'wang jun kai'], ['王源', 'wang yuan'], ['黄晓明', 'huang xiao ming'], ['邓超', 'deng chao'], ['李晨', 'li chen'],
+  ['吴京', 'wu jing'], ['胡歌', 'hu ge'], ['张杰', 'zhang jie'], ['李宇春', 'li yu chun'], ['周星驰', 'zhou xing chi'], ['梁朝伟', 'liang chao wei'],
+  ['张国荣', 'zhang guo rong'], ['刘翔', 'liu xiang'], ['姚明', 'yao ming'], ['马云', 'ma yun'], ['李嘉诚', 'li jia cheng'], ['成龙', 'cheng long'],
+  ['毛泽东', 'mao ze dong'], ['周恩来', 'zhou en lai'], ['邓小平', 'deng xiao ping'], ['江泽民', 'jiang ze min'], ['胡锦涛', 'hu jin tao'], ['习近平', 'xi jin ping'],
+  ['李克强', 'li ke qiang'], ['孙中山', 'sun zhong shan'], ['蒋介石', 'jiang jie shi'], ['秦桧', 'qin hui'], ['和珅', 'he shen'],
+];
+/** 一个名字（简体）与读音（带不带声调都行）撞了哪位知名人物：same 同名，sound 读音相同。 */
+export function famousOf(name: string, py: string[]): { same?: string; sound?: string } {
+  const key = py.map((s) => s.replace(/\d/g, '').toLowerCase()).join(' ');
+  const same = FAMOUS.find(([n]) => n === name)?.[0];
+  return same ? { same } : { sound: FAMOUS.find(([, p]) => p === key)?.[0] };
+}
+/** 名字偏老气的（第四轮 I-05 n2 m3 点名的），配名字时不列。整理者按试用反馈挑的，不是书中规则。 */
+const OLD_NAMES = new Set(['远君', '修鸣', '懿章', '永林', '立承']);
+/** 姓的末字加名的首字成了常见词（第四轮 I-22：「周易婵」），配名字时不列。shortcut: 手写的常见词，只防明显的。 */
+const XING_WORD = new Set(['周易', '周全', '张扬', '张狂', '王八', '马上', '马虎', '高兴', '胡说', '胡来', '白痴', '白费', '吴用', '钱财', '安全', '方便', '杨柳', '朱砂', '毛病', '史诗', '常见', '童话', '金钱', '黄金', '江湖', '韩信']);
 
 /** 太大众的名字（第三轮试用 n2：「刘雨欣」太常见），配名字时不列。整理者按常见程度挑的，不是书中规则。 */
 const TOO_COMMON = new Set(['雨欣', '欣怡', '诗涵', '雨涵', '思涵', '欣妍', '诗琪', '雨萱', '思雨']);
@@ -412,10 +442,14 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
   const used = new Map<string, number>();
   const kept: (typeof raw)[number][] = [];
   const rest: (typeof raw)[number][] = [];
+  const seen = new Set<string>();
   for (const r of raw) {
     if (!all && kept.length >= max) break;
     const ming = r.zs.map((z) => z.z).join('');
     if (TOO_COMMON.has(ming) || yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
+    // 第四轮：颠倒重复（冠俊、俊冠）只留一个（I-21）；偏老的名、姓加首字成词（I-05 I-22）、知名人物同名（I-23）不列
+    if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same) continue;
+    seen.add(ming);
     if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
       if (all) rest.push(r);
       continue;
@@ -424,7 +458,24 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     kept.push(r);
   }
   const out = interleave(kept, xingN);
-  return all ? [...out, ...interleave(rest, xingN)] : out;
+  const byMing = new Map(raw.map((r) => [r.zs.map((z) => z.z).join(''), r.zs.map((z) => z.py)]));
+  const mark = (l: Peizi[]) => l.map((p) => {
+    const sound = famousOf(xing + p.ming, [...xingPy, ...(byMing.get(p.ming) ?? [])]).sound;
+    return sound ? { ...p, jin: sound } : p;
+  });
+  return mark(all ? [...out, ...spread(interleave(rest, xingN))] : out);
+}
+
+/** 往后翻的名单里同一个字不连着出（第四轮 I-21：「冠」连出 5 次）：每次挑最近 6 个里没用过这些字的下一个。 */
+function spread(l: Peizi[]): Peizi[] {
+  const left = [...l];
+  const out: Peizi[] = [];
+  while (left.length) {
+    const recent = out.slice(-6).flatMap((p) => [...p.ming]);
+    const i = left.findIndex((p) => ![...p.ming].some((c) => recent.includes(c)));
+    out.push(...left.splice(Math.max(i, 0), 1));
+  }
+  return out;
 }
 
 /** 同一档（补五行个数、三才等级相同）里按男、女、不分轮流取。 */

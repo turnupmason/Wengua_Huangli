@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SANCAI_RANK, hkSpell, shengxiaoParts, buSay, buWx, parsePinyin, peizi, sancaiOf, shapeWx, shu81, strokesOf, wuge, yinyunHints, ziLib, type PoolZi } from '../src/domain/qiming';
+import { SANCAI_RANK, famousOf, hkSpell, shengxiaoParts, buSay, buWx, parsePinyin, peizi, sancaiOf, shapeWx, shu81, strokesOf, wuge, yinyunHints, ziLib, type PoolZi } from '../src/domain/qiming';
 
 const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
 const lib = ziLib(D('qiming-zi.json'));
@@ -90,6 +90,30 @@ describe('读音提示说白话；常用字都有五行', () => {
     expect((D('B095-zidian.json').entries as { 字: string; 五行: string }[]).find((e) => e.字 === '怡')?.五行).toBe('土');
     expect(PZ.every((e) => /^[金木水火土]$/.test(e.wx) && e.wxs)).toBe(true);
     expect(pz.get('恒')).toMatchObject({ wx: '水', wxs: '易经与起名' });
+  });
+});
+
+describe('第四轮 I-05 I-21 I-22 I-23', () => {
+  const all = (xing: string, gender: string, len: 1 | 2) =>
+    peizi(xing, [...xing].map((c) => strokesOf(lib.get(c)!, lib.get(c)!.fan)), [...xing].map(num), poolOf(gender, xing), len, t81, [], yy, sc, 120, true);
+  it('没有颠倒重复、明星同名、姓加首字成词、点名偏老的名字；往后翻同一个字不连着出', () => {
+    for (const [xing, g, len] of [...CASES, ['李', '男', 2, []], ['周', '女', 2, []], ['张', '男', 2, []]] as typeof CASES) {
+      const b = all(xing, g, len);
+      const names = new Set(b.map((p) => p.ming));
+      expect(b.filter((p) => p.ming.length === 2 && names.has([...p.ming].reverse().join(''))).map((p) => p.ming)).toEqual([]);
+      expect(b.map((p) => xing + p.ming)).not.toContain('李易峰');
+      expect(b.filter((p) => ['周易'].includes(xing.slice(-1) + p.ming[0]) || ['远君', '修鸣', '懿章', '永林', '立承'].includes(p.ming))).toEqual([]);
+      // 同一个字不连着出现在三个名字里（m3：「冠」连出 5 次）
+      const run3 = b.slice(2).filter((p, i) => [...p.ming].some((c) => b[i].ming.includes(c) && b[i + 1].ming.includes(c)));
+      expect(run3.length, xing + g).toBeLessThanOrEqual(1);
+    }
+  });
+  it('读音和知名人物相同的标一句；自填同名认得出', () => {
+    expect(famousOf('李易峰', [])).toEqual({ same: '李易峰' });
+    expect(famousOf('李宜峰', ['li3', 'yi2', 'feng1'])).toEqual({ sound: '李易峰' });
+    expect(famousOf('李安和', ['li3', 'an1', 'he2'])).toEqual({ sound: undefined });
+    const li = all('李', '男', 2);
+    for (const p of li.filter((x) => x.jin)) expect(p.jin).toBe('李易峰');
   });
 });
 
