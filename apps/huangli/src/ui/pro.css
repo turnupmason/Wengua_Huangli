@@ -9,17 +9,17 @@
 .pro-hours ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; width: 100%; }
 .pro-hours li { display: grid; justify-items: start; gap: 2px; }
 .pro-hours li button { white-space: nowrap; }
-.pro-hours li small { padding-left: 12px; font: 13px/1.6 var(--sn); color: var(--mo-2); }
+.pro-hours li small { padding-left: 12px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .pro-hours li.is-night button { border-style: dashed; color: var(--mo-2); }
 
 /* 定稿处的先后次序提醒、删除确认、撤销 */
-div.pro-warn { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--xiong); font: 14px/1.7 var(--sn); }
+div.pro-warn { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--xiong); font: 0.875rem/1.7 var(--sn); }
 div.pro-warn p { margin: 0; }
-.pro-delask { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--xiong); font: 14px/1.7 var(--sn); color: var(--mo); }
+.pro-delask { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--xiong); font: 0.875rem/1.7 var(--sn); color: var(--mo); }
 .pro-delask p { margin: 0 0 8px; }
-.pro-delask button, .pro-undo button { min-height: 40px; margin-right: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 14px var(--sn); cursor: pointer; }
+.pro-delask button, .pro-undo button { min-height: 44px; margin-right: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 0.875rem var(--sn); cursor: pointer; }
 .pro-delask button.is-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
-.pro-undo { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--rule); font: 14px/1.7 var(--sn); color: var(--mo); }
+.pro-undo { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--rule); font: 0.875rem/1.7 var(--sn); color: var(--mo); }
 .pro-undo button { margin: 0 0 0 8px; }
 
 /* 两日比较：窄屏上下排（第三轮 n4：390 宽仍两栏，字断行） */
