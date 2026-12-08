@@ -7,7 +7,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ZHI } from '../../domain/ganzhi';
 import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
-import { matchDream, readable, type DreamSymbol } from '../../domain/dream';
+import { ZHOUGONG_DATA, matchDream, matchZhougong, readable, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, isGood, menXiang, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId } from '../../domain/almanacShared';
 import { useJia, yearGz } from '../../services/jia';
@@ -223,13 +223,17 @@ function DreamTool() {
   const [theme, setTheme] = useState('');
   const [tried, setTried] = useState(false);
   const [lib, setLib] = useState<ZiLib | null>(null);
+  const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   useEffect(() => {
     fetchDreams().then(setAll, () => setAll('net'));
+    loadBookTables([ZHOUGONG_DATA]).then((t) => setZg((t['B097-zhougong.json'] as { entries: ZhougongEntry[] }).entries), () => setZg('net'));
   }, []);
   const list = Array.isArray(all) ? all : [];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
   // 繁体描述先转简体再匹配；字库第一次点「测算」时才取，取不到就按原文匹配
-  const hits = ran ? matchDream(list, lib ? toJian(lib, ran) : ran) : [];
+  const q = ran ? (lib ? toJian(lib, ran) : ran) : '';
+  const hits = ran ? matchDream(list, q) : [];
+  const zgHits = ran && Array.isArray(zg) ? matchZhougong(zg, q) : [];
   const card = (d: DreamSymbol) => (
     <li key={d.name}>
       <b>梦见{d.name}</b>
@@ -239,15 +243,33 @@ function DreamTool() {
   );
   return (
     <div className="dj-tool">
-      <Form title="你梦见了什么" onRun={() => { setTried(true); setRan(text.trim() || null); if (!lib) loadBookTables([ZI_TABLE]).then((t) => setLib(ziLib(t['qiming-zi.json'] as never)), () => {}); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，会把梦里出现的象征一个个找出来解释。">
+      <Form title="你梦见了什么" onRun={() => { setTried(true); setRan(text.trim() || null); if (!lib) loadBookTables([ZI_TABLE]).then((t) => setLib(ziLib(t['qiming-zi.json'] as never)), () => {}); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，先列中国传统《周公解梦》里对应的句子，再列西方《解梦大全》对梦里象征的解释。">
         <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /></label>
       </Form>
-      {all === 'net' && <p className="alm-state is-error">解梦资料暂时取不到，稍后再试。</p>}
+      {(all === 'net' || zg === 'net') && <p className="alm-state is-error">解梦资料暂时取不到，稍后再试。</p>}
       {ran === null && text.trim() === '' && tried && <p className="alm-state is-error">先写下梦里有什么，再点「测算」。</p>}
+      {ran && Array.isArray(zg) && (
+        <section className="pro-card">
+          <h3>周公解梦（中国传统）<small>找到 {zgHits.length} 句；出自《周公解梦》</small></h3>
+          <p className="dj-lead">旧时民间流传的梦书，一句七个字：前半是梦里的景象，后半是它预示的事。每句后面标吉、凶、平，再用一句白话说它的意思。</p>
+          {zgHits.length ? (
+            <ul className="dj-cards">
+              {zgHits.map((e) => (
+                <li key={`${e.line}${e.ju}`}>
+                  <b>{e.ju}</b> <span className={`alm-tag${e.jx === '吉' ? ' is-yi' : e.jx === '凶' ? ' is-ji' : ''}`} style={e.jx === '平' ? { border: '1px solid var(--rule-2)' } : undefined}>{e.jx}</span>
+                  <p>{zgPlain(e)}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dj-lead">书里没有对上的句子。写出梦里具体见到的东西试试，比如蛇、鱼、牙齿、下雨、棺材。</p>
+          )}
+        </section>
+      )}
       {ran && Array.isArray(all) && (
         <section className="pro-card">
-          <h3>梦里的象征<small>共找到 {hits.length} 个；出自《解梦大全》</small></h3>
-          <p className="dj-lead">这里的解释出自《解梦大全》，是美国人编的西方解梦书，讲梦里东西的象征和做梦人的心理；中国传统的周公解梦，本应用暂未收录。</p>
+          <h3>《解梦大全》（西方）<small>共找到 {hits.length} 个象征</small></h3>
+          <p className="dj-lead">这里的解释出自《解梦大全》，是美国人编的西方解梦书，讲梦里东西的象征和做梦人的心理，和上面中国传统的吉凶说法是两套看法。</p>
           {hits.length ? <ul className="dj-cards">{hits.map(card)}</ul> : <p className="dj-lead">没有找到对应的象征。换个说法试试，比如写出梦里出现的具体东西（蛇、水、房子、考试……），或在下面按类别浏览。</p>}
           <p className="dj-lead">
             怎么看这些解释：书的作者认为，梦主要反映做梦人自己的心理和处境，不是固定的吉凶预言。同一个象征，要结合三样东西来看——梦里出现的「符号」、做梦时的「情绪」、以及你现在生活中的「处境」。先想想梦里的东西在你现实里意味着什么，再参看上面的解释。
@@ -256,13 +278,13 @@ function DreamTool() {
       )}
       {Array.isArray(all) && (
         <section className="pro-card">
-          <h3>按类别浏览<small>{list.length} 个梦中象征</small></h3>
+          <h3>按类别浏览<small>《解梦大全》{list.length} 个梦中象征</small></h3>
           <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>
           {theme && <ul className="dj-cards">{list.filter((d) => d.theme === theme).map(card)}</ul>}
         </section>
       )}
       <p className="dj-related">
-        <a href="#/dianji/book?b=B086">读《解梦大全》</a>
+        <a href="#/dianji/book?b=B097">读《周公解梦》</a> <a href="#/dianji/book?b=B086">读《解梦大全》</a>
       </p>
     </div>
   );
