@@ -46,7 +46,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('出远门')).toEqual(['chuxing']);
     expect(ids('烫头')).toEqual(['titou']);
     expect(ids('买手机')).toEqual(['qiyue']);
-    expect(ids('百天')).toEqual(['yanke', 'manyue']);
+    expect(ids('百天')).toEqual(['manyue']); // D-0021 第 29 条：宝宝的事指到满月酒（Q-20）
     expect(ids('种地')).toContain('zaizhong');
     expect(ids('割麦')).toEqual(['gehe']);
     expect(ids('翻修')).toEqual(['xiuzao', 'dongtu']);

@@ -29,6 +29,7 @@ export const TOOLS = [
   { id: 'riqi', label: '古书论日', text: '选一天，看五部古书对这天的原话（只照录原话；选日子是另把七部古书合起来定等级，两处不是一回事）', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
   { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好；与选日子同一套：七部古书合看，再配上你家朝向和生年', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
+  { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七和百日的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];

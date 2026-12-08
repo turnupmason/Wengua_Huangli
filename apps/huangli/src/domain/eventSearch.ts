@@ -9,7 +9,7 @@ import { toJian } from './fanti';
 /**
  * 现代说法 → 古书里最接近的事；note 写在结果旁边，{q} 换成用户打的词（第四轮 Q-07：提示里的词要和输入一样）。
  * 没有 note 的是同一件事的别称（乔迁、入伙、入厝、移徙＝搬家入宅），直接给结果，不说「古书里没有」（第四轮 Q-19）。
- * 第四轮 Q-01～Q-18 补的说法：只对到现有事项，不新增事项（百日宴、抓周等新入口见 Q-20，需裁决）。
+ * 第四轮 Q-01～Q-18 补的说法：只对到现有事项，不新增事项。D-0021 第 29 条：百日宴、抓周指到满月酒（Q-20），车子开光指到提车（Q-21）。
  */
 const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['面试'], to: ['kaoshi', 'shangren'], note: '面试当天看「应试赴考」，入职报到看「上任入职」' },
@@ -23,6 +23,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['交房', '收房', '交楼', '收楼', '拿钥匙'], to: ['maifang', 'banjia'], note: '古书里没有「{q}」：办手续、交钥匙按「买房置产」看；住进去另看「搬家入宅」' },
   { words: ['搬厂', '厂房', '公司搬迁', '搬公司', '搬办公室', '搬铺', '搬店'], to: ['banjia', 'kaiye'], note: '古书里没有「{q}」：搬进去按「搬家入宅」看，重新开门营业按「开业开张」看' },
   { words: ['旅游', '旅行', '度假', '出差', '出门', '出国', '出远门', '远门', '坐飞机', '坐火车', '坐高铁', '回老家', '回家', '探亲', '自驾', '自驾游', '开车', '长途'], to: ['chuxing'], note: '古书里没有「{q}」，按「出行远行」看' },
+  { words: ['车子开光', '汽车开光', '新车开光', '车开光'], to: ['qiyue', 'chuxing'], note: '古书里没有「{q}」，和提车一起看：签单付款、过户按「签约交易」看；提车后要开远路的，另看「出行远行」' },
   { words: ['提车', '买车', '新车', '攞车', '上牌', '过户'], to: ['qiyue', 'chuxing'], note: '古书里没有「{q}」：签单付款、过户按「签约交易」看；提车后要开远路的，另看「出行远行」' },
   { words: ['签约', '交易'], to: ['qiyue'] },
   { words: ['签合同', '买卖', '成交', '立契', '签租约', '租铺', '租铺面', '租工作室', '落订', '合伙', '谈判', '见客户', '进货', '贷款', '买设备', '买电脑', '买手机', '买家电'], to: ['qiyue'], note: '「{q}」按「签约交易」看' },
@@ -44,7 +45,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['看病', '看医生', '就医', '体检', '求医', '复查', '产检', '住院', '手术', '做手术', '开刀', '拔牙', '治病'], to: ['qiuyi'], note: '看病、手术的时间以医生安排为准；按「求医就诊」只作参考' },
   { words: ['请客', '聚餐', '宴请', '摆酒', '生日宴', '寿宴', '开席', '做生日', '做寿'], to: ['yanke'] },
   { words: ['满月', '满月酒', '弥月'], to: ['manyue'] },
-  { words: ['百天', '百日宴', '百日', '周岁', '抓周', '洗三'], to: ['yanke', 'manyue'], note: '古书里没有「{q}」：宝宝办酒请客按「宴客开席」看' },
+  { words: ['百天', '百日宴', '百日', '周岁', '抓周', '洗三'], to: ['manyue'], note: '古书里没有「{q}」，按「满月酒」看' },
   { words: ['剃胎毛', '剃胎发', '胎毛'], to: ['titai'] },
   { words: ['打耳洞', '穿耳'], to: ['chuaner'] },
   { words: ['断奶'], to: ['duanru'] },
@@ -59,7 +60,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['守孝', '戴孝', '披麻'], to: ['chengfu'] },
   { words: ['迁坟', '挪坟', '捡骨', '拾骨', '起坟', '修坟'], to: ['gaizang'] },
   { words: ['立碑'], to: ['gaizang', 'kezhang'], note: '立碑按「修坟改葬」看；刻碑另看「刻章刻碑」' },
-  { words: ['做七', '头七', '烧七', '七七', '百日'], to: ['jisi'], note: '做七按去世的日子往后数，日子是定的；另挑日子拜祭按「祭祀拜神」看' },
+  { words: ['做七', '作七', '头七', '烧七', '七七', '尾七', '满七'], to: ['jisi'], note: '做七按过世的日子往后数，日子是定的，可以在「推算 › 做七排期」里算出来；另挑日子拜祭按「祭祀拜神」看' },
   { words: ['寿材', '寿木', '生基', '寿坟', '棺材'], to: ['shoumu'] },
   { words: ['新床', '换床', '买床'], to: ['anchuang'] },
   { words: ['做衣服', '定做衣服', '做西装', '裁缝'], to: ['caiyi'] },
@@ -79,13 +80,16 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['灭鼠', '杀虫', '除虫', '白蚁'], to: ['chuchong'] },
   { words: ['洗澡', '洗头', '沐浴'], to: ['muyu'] },
 ];
-/** 古书没有相近的事、不硬对的说法（表白、约会等对到哪一项待裁决，第四轮 Q-04）。 */
+/** 古书没有相近的事、不硬对的说法（第四轮 Q-04，D-0021 第 29 条维持不硬对）。 */
 const NO_MATCH = ['表白', '约会', '相亲', '分手', '见家长', '纪念日', '恋爱', '情人节', '520', '七夕', '美容', '做脸', '美甲', '纹身', '健身'];
 /** 不是挑日子的事，指到推算（第四轮 Q-17）。 */
+/** 不择日、听医生安排的事（D-0021 第 29 条，第四轮 Q-05）。 */
+const DOCTOR = ['剖腹产', '剖宫产', '剖腹', '备孕', '怀孕', '试管', '顺产', '生孩子', '生小孩'];
 const TOOL_WORDS: { words: string[]; href: string; label: string }[] = [
   { words: ['起名', '取名', '改名', '测名', '名字'], href: '#/tuisuan/qiming', label: '推算 › 起名' },
   { words: ['合婚', '八字'], href: '#/tuisuan/hehun', label: '推算 › 八字合婚' },
   { words: ['解梦', '做梦', '梦见'], href: '#/tuisuan/jiemeng', label: '推算 › 解梦' },
+  { words: ['做七', '作七', '头七', '烧七', '七七', '尾七', '满七'], href: '#/tuisuan/zuoqi', label: '推算 › 做七排期' },
 ];
 /** 英文与拼音（第四轮 Q-13）：几个常用词；事项的拼音编号（kaiye、banjia）也认。 */
 const EN: Record<string, EventId> = { wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou' };
@@ -100,6 +104,7 @@ export function searchEvents(q0: string): EventSearch {
   const raw = q0.trim();
   if (!raw) return { hits: [] };
   const q = toJian(raw).toLowerCase();
+  if (DOCTOR.some((w) => q.includes(w))) return { hits: [], none: `「${raw}」不挑日子：生产、剖腹产、备孕的时间听医生安排，古书也不挑产期。` };
   const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
   const label = (id: EventId) => EVENT_LIST.find((e) => e.id === id)!.label;
   const hits: EventHit[] = [];
