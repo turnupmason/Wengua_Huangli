@@ -3,8 +3,8 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SHAN_RING, ZODIAC, menXiang, ymd, compareZonghe, isGood, tierOf, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
-import { KE_TYPES, SHAN_24, SHAN_JIAN, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
+import { MAX_DAY, SHAN_RING, TIME_BASIS, ZODIAC, menXiang, ymd, compareZonghe, isGood, tierOf, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
+import { KE_TYPES, SHAN_24, SHAN_JIAN, chongAnimal, hourSpan, orderWarnings, sortHours, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { fetchBasis, fetchEvent, fetchShan } from '../services/api';
@@ -14,6 +14,15 @@ import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { rankMonth } from '../domain/rank';
 import { isInternal, plainCaution, plainVotes, plainXz, plainYxj } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
+/** 玉匣记专项：判「忌」时只列不宜的原因，不列名单理由（免得「说不宜」又「在名单里」）。 */
+const yxjLines = (d: Pick<Judged, 'level' | 'reasons' | 'ji'>) => (d.level === '忌' ? d.ji : d.reasons);
+/** 接口 400 是日期超出可查范围，不是连不上。 */
+const errText = (e: unknown, what: string) => (/ 400$/.test(String((e as Error)?.message ?? e)) ? '超出可查范围（可查到 2099 年 12 月）' : `${what}暂时连不上，稍后再试`);
+const LAST_MONTH = MAX_DAY.slice(0, 7);
+const FIRST_MONTH = '1901-01';
+const clampMonth = (m: string) => (m > LAST_MONTH ? LAST_MONTH : m < FIRST_MONTH ? FIRST_MONTH : m);
+/** 安葬看的是坟：白话里的「房子朝向」改说坟。 */
+const forFen = (it: KeItemDef, s: string) => (it.ruleEvent === 'anzang' ? s.replace(/房子(这个)?朝向/g, '坟的朝向（坐山）') : s);
 
 type Judged = AlmanacJudgedData;
 
@@ -23,34 +32,34 @@ const GZ_OF: Record<string, string[]> = Object.fromEntries(ZODIAC.map((z, i) => 
 
 function useRange(event: EventId | null, months: string[], couple: Couple | null, enabled: boolean, zhu?: Zhu) {
   const key = enabled && event && (event !== 'jiaqu' || couple) ? `${event}:${months.join(',')}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
-  const [state, setState] = useState<{ key: string | null; days: Judged[] | null; error: boolean }>({ key: null, days: null, error: false });
+  const [state, setState] = useState<{ key: string | null; days: Judged[] | null; error: unknown }>({ key: null, days: null, error: null });
   useEffect(() => {
     if (!key) return;
     let live = true;
     Promise.all(months.map((m) => fetchEvent(m, event!, couple ?? undefined, zhu))).then(
-      (all: AlmanacEventAnswer[]) => live && setState({ key, days: all.flatMap((a) => a.days), error: false }),
-      () => live && setState({ key, days: null, error: true }),
+      (all: AlmanacEventAnswer[]) => live && setState({ key, days: all.flatMap((a) => a.days), error: null }),
+      (error) => live && setState({ key, days: null, error: error ?? true }),
     );
     return () => {
       live = false;
     };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? state : { key, days: null, error: false };
+  return state.key === key ? state : { key, days: null, error: null };
 }
 
 /** 坐山资料（会员）。 */
 function useShan(shan: string, jian: string, months: string[], enabled: boolean) {
   const key = enabled && shan && (!SHAN_JIAN[shan] || jian) ? `${shan}:${jian}:${months.join(',')}` : null;
-  const [state, setState] = useState<{ key: string | null; data: AlmanacShanAnswer | null; error: boolean }>({ key: null, data: null, error: false });
+  const [state, setState] = useState<{ key: string | null; data: AlmanacShanAnswer | null; error: unknown }>({ key: null, data: null, error: null });
   useEffect(() => {
     if (!key) return;
     let live = true;
-    fetchShan(shan, jian, months).then((data) => live && setState({ key, data, error: false }), () => live && setState({ key, data: null, error: true }));
+    fetchShan(shan, jian, months).then((data) => live && setState({ key, data, error: null }), (error) => live && setState({ key, data: null, error: error ?? true }));
     return () => {
       live = false;
     };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? state : { key, data: null, error: false };
+  return state.key === key ? state : { key, data: null, error: null };
 }
 
 type PrintKind = 'client' | 'master';
@@ -147,7 +156,10 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
 
 function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, entitlement, onRetryEntitlement }: { c: Commission; onChange: (c: Commission) => void; onBack: () => void; printing: { kind: PrintKind; v: number } | null; onPrint: (p: { kind: PrintKind; v: number } | null) => void; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   const type = KE_TYPES[c.type];
-  const months = useMemo(() => Array.from({ length: c.months }, (_, i) => shiftMonth(c.from, i)), [c.from, c.months]);
+  // 可查到 2099-12：起始月截到范围内，往后超出的月份不查（AI 用户 u5）
+  const from = clampMonth(c.from);
+  const months = useMemo(() => Array.from({ length: c.months }, (_, i) => shiftMonth(from, i)).filter((m) => m <= LAST_MONTH), [from, c.months]);
+  const cut = months.length < c.months;
   const needs = neededInputs(c);
   const member = entitlement === 'member';
   const printV = printRoute && c.finals.find((v) => v.version === printRoute.v);
@@ -167,6 +179,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, en
   const shanState = useShan(c.shan?.shan ?? '', c.shan?.jian ?? '', months, member && needs.has('shan'));
   const judgedOf = (itemId: string, date: string) => ranges.find((x) => x.it.id === itemId)?.r.days?.find((d) => d.date === date) ?? null;
   const problems = finalizeProblems(c);
+  const warns = orderWarnings(c.type, (id) => (c.items.includes(id) ? c.choices[id]?.date : undefined));
   const allLoaded = ranges.every(({ it, r }) => !c.items.includes(it.id) || !it.ruleEvent || !!r.days);
   const doFinal = () => {
     try {
@@ -261,7 +274,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, en
           )}
           <label>
             <span>从哪个月起</span>
-            <input type="month" value={c.from} onChange={(e) => e.target.value && set({ from: e.target.value })} />
+            <input type="month" min={FIRST_MONTH} max={LAST_MONTH} value={c.from} onChange={(e) => e.target.value && set({ from: clampMonth(e.target.value) })} />
           </label>
           <label>
             <span>看几个月</span>
@@ -269,6 +282,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, en
               {[1, 2, 3].map((n) => <option key={n} value={n}>{n} 个月</option>)}
             </select>
           </label>
+          {cut && <p className="pro-why">可查到 2099 年 12 月，再往后的月份不列。</p>}
         </div>
         <fieldset className="pro-items">
           <legend>这次要择的用事</legend>
@@ -294,7 +308,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, en
 
       {type.items.filter((it) => c.items.includes(it.id)).map((it, i) => {
         const r = ranges.find((x) => x.it.id === it.id)!.r;
-        return <ItemPanel key={it.id} n={i + 2} it={it} c={c} days={r.days} error={r.error} member={member} zhu={ranges.find((x) => x.it.id === it.id)?.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((x) => x.it.id !== it.id && c.items.includes(x.it.id) && x.it.ruleEvent).map((x) => ({ it: x.it, days: x.r.days }))} shanDays={it.needs.includes('shan') ? shanState.data : null} />;
+        return <ItemPanel key={it.id} n={i + 2} it={it} c={c} months={months} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={() => set({ from: clampMonth(shiftMonth(months[months.length - 1], 1)), months: 3 })} days={r.days} error={r.error} member={member} zhu={ranges.find((x) => x.it.id === it.id)?.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((x) => x.it.id !== it.id && c.items.includes(x.it.id) && x.it.ruleEvent).map((x) => ({ it: x.it, days: x.r.days }))} shanDays={it.needs.includes('shan') ? shanState.data : null} />;
       })}
 
       <section className="pro-card">
@@ -327,7 +341,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, en
   );
 }
 
-function ItemPanel({ n, it, c, days, error, member, zhu, couple, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; days: Judged[] | null; error: boolean; member: boolean; zhu?: Zhu; couple: Couple | null; choice: { date?: string; hour?: string; note?: string }; onChoice: (p: { date?: string; hour?: string; note?: string }) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
+function ItemPanel({ n, it, c, months, warns, onLater, days, error, member, zhu, couple, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; months: string[]; warns: { text: string }[]; onLater: () => void; days: Judged[] | null; error: unknown; member: boolean; zhu?: Zhu; couple: Couple | null; choice: ItemChoice; onChoice: (p: Partial<ItemChoice>) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = ['', '', '二', '三', '四', '五'][n] ?? String(n);
   const [cmp, setCmp] = useState<string[]>([]);
   // 已经过去的日子不当候选（AI 用户 u2）
@@ -338,9 +352,12 @@ function ItemPanel({ n, it, c, days, error, member, zhu, couple, choice, onChoic
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
   const rank = useMemo(() => rankMonth((days ?? []).filter((d) => d.date >= today)), [days, today]);
   const bestDates = new Set(rank.best.map((d) => d.date));
+  // 候选为 0 时说原因：坐山整年逢岁破、三煞等（接口已给的否决项）；没有就说通用的一句
+  const yearBlock = good.length ? [] : [...new Set((days ?? []).flatMap((d) => d.zonghe?.xz?.veto ?? []).filter((x) => x.includes('今年逢')).map((x) => forFen(it, plainXz(x))))];
+  const later = shiftMonth(months[months.length - 1] ?? c.from, 1) <= LAST_MONTH;
   return (
     <section className="pro-card">
-      <h3>{cn}、{it.label}<small>（原名：{it.ancient}）</small></h3>
+      <h3>{cn}、{it.label}</h3>
       <p className="pro-why">{it.note}</p>
       {!it.ruleEvent ? (
         <div className="pro-form">
@@ -350,14 +367,15 @@ function ItemPanel({ n, it, c, days, error, member, zhu, couple, choice, onChoic
       ) : needCouple ? (
         <p className="alm-state">先在委托资料里选好女方、男方生肖。</p>
       ) : !member ? null : !days ? (
-        <p className="alm-wait">{error ? '择日暂时连不上，稍后再试' : '正在筛日…'}</p>
+        <p className="alm-wait">{error ? errText(error, '择日') : '正在筛日…'}</p>
       ) : (
         <>
           <p className="pro-count">
-            {c.from} 起 {c.months} 个月内：候选 <b>{good.length}</b> 天{good.length > 1 ? '，好的在前' : ''}
-            {good.length === 0 && '。这段时间诸书合看没有可用的日子，可以放宽月份范围。'}
+            {months[0]} 起 {months.length} 个月内：候选 <b>{good.length}</b> 天{good.length > 1 ? '，好的在前' : ''}
+            {good.length === 0 && (yearBlock.length ? `。这几个月${yearBlock.join('；')}，没有合适的日子，可以再往后看。` : '。这几个月诸书合看没有合适的日子，可以再往后看。')}
           </p>
-          <RankCard rank={rank} label={it.label} scope={`${c.months} 个月内`} onPick={(d) => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
+          {good.length === 0 && later && <button type="button" className="pro-later" onClick={onLater}>往后看三个月</button>}
+          <RankCard rank={rank} label={it.label} scope={`${months.length} 个月内`} onPick={(d) => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
           {good.length > 0 && (
             <ul className="pro-cands">
               {good.map((d) => (
@@ -366,9 +384,9 @@ function ItemPanel({ n, it, c, days, error, member, zhu, couple, choice, onChoic
                     <b>{dateLabel(d.date)}</b>
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
                     {d.zonghe && <small>{plainVotes(d.zonghe)}</small>}
-                    <small>{d.reasons.map(plainYxj).join('；')}</small>
+                    {d.level === '忌' ? <small className="c">《玉匣记》说不宜的原因：{d.ji.map(plainYxj).join('；')}</small> : d.reasons.length > 0 && <small>{d.reasons.map(plainYxj).join('；')}</small>}
                     {d.cautions.some(shown) && <small className="c">留意：{d.cautions.filter(shown).map(plainCaution).join('；')}</small>}
-                    {d.zonghe?.xz && [...d.zonghe.xz.veto, ...d.zonghe.xz.minor].map((x) => <small key={x} className="c">坐山、主命：{plainXz(x)}</small>)}
+                    {d.zonghe?.xz && [...d.zonghe.xz.veto, ...d.zonghe.xz.minor].map((x) => <small key={x} className="c">坐山、主命：{forFen(it, plainXz(x))}</small>)}
                     {shanDays?.days[d.date] && (
                       <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
                         《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
@@ -390,13 +408,14 @@ function ItemPanel({ n, it, c, days, error, member, zhu, couple, choice, onChoic
           {cmp.length === 2 && <Compare a={byDate.get(cmp[0])!} b={byDate.get(cmp[1])!} others={others} />}
         </>
       )}
+      {warns.map((w) => <p key={w.text} className="pro-warn" role="note">先后次序：{w.text}</p>)}
       <div className="pro-form">
         <label>
           <span>时辰（可留空）</span>
-          <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value })} placeholder="例：巳时（9–11 点）" />
+          <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="例：巳时（9–11 点）" />
         </label>
-        {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} onPick={(h) => onChoice({ hour: h })} />}
-        <p className="pro-why">时辰可点上面推荐的，也可自己填；日课表上注明「师傅自填」。</p>
+        {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} />}
+        <p className="pro-why">时辰可点上面推荐的，也可自己填；空着的日课表上印「师傅另定」。</p>
         {it.ruleEvent && (
           <label className="pro-wide"><span>师傅补充意见（可留空）</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} /></label>
         )}
@@ -414,7 +433,7 @@ function Compare({ a, b, others }: { a: Judged; b: Judged; others: { it: KeItemD
       <p>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</p>
       <p className={`seal-inline ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</p>
       {d.zonghe && <p className="c">{plainVotes(d.zonghe)}</p>}
-      {only(d.reasons, o.reasons).map((r) => <p key={r}>＋ {plainYxj(r)}</p>)}
+      {only(yxjLines(d), yxjLines(o)).map((r) => <p key={r} className={d.level === '忌' ? 'c' : undefined}>{d.level === '忌' ? '－' : '＋'} {plainYxj(r)}</p>)}
       {only(d.cautions, o.cautions).filter(shown).map((r) => <p key={r} className="c">· {plainCaution(r)}</p>)}
       {others.map(({ it, days }) => {
         const j = days?.find((x) => x.date === d.date);
@@ -429,7 +448,7 @@ function Compare({ a, b, others }: { a: Judged; b: Judged; others: { it: KeItemD
   );
   return (
     <table className="pro-cmp">
-      <caption>两日比较（只列出各自独有的理由；共同理由：{a.reasons.filter((r) => b.reasons.includes(r)).join('；') || '无'}）</caption>
+      <caption>两日比较（只列出各自独有的理由；共同理由：{yxjLines(a).filter((r) => yxjLines(b).includes(r)).map(plainYxj).join('；') || '无'}）</caption>
       <tbody>
         <tr>
           {col(a, b)}
@@ -440,9 +459,20 @@ function Compare({ a, b, others }: { a: Judged; b: Judged; others: { it: KeItemD
   );
 }
 
+/** 客户单只印有利的一句：玉匣记不忌时用它的名单理由，否则说几部古书说可以。 */
+function goodLine(j: NonNullable<FinalVersion['items'][number]['judged']>): string {
+  if (j.level !== '忌' && j.reasons[0]) return plainYxj(j.reasons[0]);
+  const n = j.zonghe?.yes.length ?? 0;
+  return n ? `古书里有 ${n} 部说这天可以` : `${j.jianchu}日`;
+}
+
 /** A4 日课表：客户版（白话）与师傅核对单（详细依据）。预览即打印内容。 */
 function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; kind: PrintKind; onClose: () => void }) {
   const note = reprintNote(v);
+  // 按日期先后排（同日保持用事次序）
+  const items = [...v.items].sort((a, b) => a.date.localeCompare(b.date));
+  const warns = orderWarnings(c.type, (id) => v.items.find((x) => x.itemId === id)?.date);
+  const meta = [v.print.client && v.client && `致 ${v.client}`, v.print.couple && v.couple && coupleText(v.couple), v.shan && shanText(v.shan)].filter(Boolean).join(' · ');
   // 屏幕预览按可用宽度等比缩小整张 A4（--ps-zoom 只在屏幕样式里用，打印不受影响）。
   const wrap = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -464,18 +494,13 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
         <header>
           <p className="ps-office">{v.office}</p>
           <h1>{kind === 'client' ? KE_TYPES[c.type].label : `${KE_TYPES[c.type].label} · 核对单`}</h1>
-          <p className="ps-meta">
-            委托 {c.id} · 第 {v.version} 版定稿 · {new Date(v.at).toLocaleDateString('zh-CN')}
-            {v.print.client && v.client ? ` · 致 ${v.client}` : ''}
-            {v.print.couple && v.couple ? ` · ${coupleText(v.couple)}` : ''}
-            {v.shan ? ` · ${shanText(v.shan)}` : ''}
-          </p>
+          {meta && <p className="ps-meta">{meta}</p>}
         </header>
         <table className="ps-table">
           <thead>
-            {/* 表头与表尾在每一页重复：换页后也看得到馆号、署名与版次。 */}
+            {/* 表头在每一页重复：委托号与版次只印在这里（馆号在抬头，署名在末尾，各印一次）。 */}
             <tr className="ps-running">
-              <td colSpan={5}>{v.office} · {KE_TYPES[c.type].label} · 委托 {c.id} · 第 {v.version} 版</td>
+              <td colSpan={5}>委托 {c.id} · 第 {v.version} 版定稿 · {new Date(v.at).toLocaleDateString('zh-CN')}</td>
             </tr>
             <tr>
               <th>用事</th>
@@ -486,21 +511,24 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
             </tr>
           </thead>
           <tbody>
-            {v.items.map((it) => (
+            {items.map((it) => (
               <tr key={it.itemId}>
                 <td>{it.label}</td>
                 <td>{dateLabel(it.date)}</td>
-                <td>{it.judged ? `${it.judged.lunarLabel}（${it.judged.ganzhi}日）` : '—'}</td>
-                <td>{it.hour ? (kind === 'client' ? it.hour : `${it.hour}（师傅自填）`) : kind === 'client' ? '' : '未选'}</td>
+                <td>
+                  {it.judged ? `${it.judged.lunarLabel}（${it.judged.ganzhi}日）` : '—'}
+                  {it.judged && chongAnimal(it.judged.ganzhi) && <p>属{chongAnimal(it.judged.ganzhi)}者回避</p>}
+                </td>
+                <td>{it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${it.hour}（推荐）` : it.hour) : '师傅另定'}</td>
                 <td>
                   {it.judged ? (
                     kind === 'client' ? (
-                      <>{levelText(it.judged)}：{it.judged.zonghe ? plainVotes(it.judged.zonghe) : it.judged.reasons[0] ? plainYxj(it.judged.reasons[0]) : `${it.judged.jianchu}日`}</>
+                      <>{levelText(it.judged)}：{goodLine(it.judged)}</>
                     ) : (
                       <>
                         <p>{levelText(it.judged)} · {it.judged.jianchu}日</p>
                         {it.judged.zonghe && <p>{plainVotes(it.judged.zonghe)}</p>}
-                        {it.judged.reasons.map((r) => <p key={r}>✓ {plainYxj(r)}</p>)}
+                        {it.judged.level !== '忌' && it.judged.reasons.map((r) => <p key={r}>✓ {plainYxj(r)}</p>)}
                         {it.judged.cautions.map((r) => <p key={r}>· {plainCaution(r)}</p>)}
                         {it.judged.ji.map((r) => <p key={r}>✕ {plainYxj(r)}</p>)}
                       </>
@@ -513,20 +541,19 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr className="ps-running">
-              <td colSpan={5}>择日师 {v.master} · 馆号 {v.office}</td>
-            </tr>
-          </tfoot>
         </table>
+        {kind === 'master' && warns.length > 0 && (
+          <div className="ps-small">
+            <p>先后次序提醒（只提醒，不改日子）：</p>
+            {warns.map((w) => <p key={w.text}>· {w.text}</p>)}
+          </div>
+        )}
         <footer>
-          <p>择日师：{v.master}　　馆号：{v.office}</p>
+          <p>择日师：{v.master}</p>
           <p className="ps-small">
-            依据：{Number(v.ruleset.split('.')[1] ?? 0) >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : Number(v.ruleset.split('.')[1] ?? 0) >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。{kind === 'client' ? '' : v.timeBasis}
-            {kind === 'client' ? '择日为传统民俗参考。' : ` 日期来源：规则候选／师傅自定；时辰均为师傅自填。`}
+            依据：{Number(v.ruleset.split('.')[1] ?? 0) >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : Number(v.ruleset.split('.')[1] ?? 0) >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。{kind === 'client' ? '择日为传统民俗参考。' : v.timeBasis.replace(TIME_BASIS.civilDate, '')}
           </p>
           {note && <p className="ps-small">{note}</p>}
-          <p className="ps-small">问卦•黄历 出具</p>
         </footer>
 
       </article>
@@ -535,10 +562,10 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
 }
 
 /** 坐山资料：两部通书照录，并列显示，不判吉凶（ZHENGLI R35）。 */
-function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: boolean; key: string | null } }) {
+function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: unknown; key: string | null } }) {
   const d = state.data;
   if (!state.key) return <section className="pro-card"><h3>坐山资料</h3><p className="alm-state">先选坐山（四维山并选兼向）。</p></section>;
-  if (!d) return <section className="pro-card"><h3>坐山资料</h3><p className="alm-wait">{state.error ? '坐山资料暂时连不上，稍后再试' : '正在调坐山资料…'}</p></section>;
+  if (!d) return <section className="pro-card"><h3>坐山资料</h3><p className="alm-wait">{state.error ? errText(state.error, '坐山资料') : '正在调坐山资料…'}</p></section>;
   const y = d.yongji;
   const k = d.kezhe;
   const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
@@ -596,16 +623,16 @@ function ShanPanel({ state }: { state: { data: AlmanacShanAnswer | null; error: 
 
 /** 推荐时辰（1.20.0，D-0018）：取这一天对这件事的十二时辰诸书合看（含新人、主事人生年与坐山），点一下带进时辰栏。 */
 function HourPick({ date, event, couple, zhu, onPick }: { date: string; event: EventId; couple?: Couple; zhu?: Zhu; onPick: (h: string) => void }) {
-  const { data } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple ?? null)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple, zhu));
-  const hours = data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict)) ?? [];
-  const rank: Record<string, number> = { 大吉: 0, 吉: 1, 次吉: 2 };
-  if (!data) return <p className="pro-why">正在排这一天的时辰…</p>;
+  const { data, error } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple ?? null)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple, zhu));
+  const hours = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict)) ?? [], event);
+  if (!data) return <p className="pro-why">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>;
   return (
     <div className="pro-hours">
       <span>推荐时辰（点一下带入）：</span>
-      {hours.length ? [...hours].sort((a, b) => rank[a.verdict] - rank[b.verdict]).map((h) => (
-        <button key={h.zhi} type="button" onClick={() => onPick(`${h.zhi}时（${h.range.replace(/^0/, '').replace(/–0/, '–')}）`)}>{h.zhi}时 {h.range.replace(/^0/, '').replace(/–0/, '–')}<em>{h.verdict}</em></button>
-      )) : <span>这一天没有特别好的时辰，请师傅自定。</span>}
+      {hours.length ? hours.map((h) => {
+        const { span, night } = hourSpan(h.zhi, h.range);
+        return <button key={h.zhi} type="button" onClick={() => onPick(`${h.zhi}时（${span}${night ? '，夜间' : ''}）`)}>{h.zhi}时 {span}{night ? '（夜间）' : ''}<em>{h.verdict}</em></button>;
+      }) : <span>这一天没有特别好的时辰，请师傅自定。</span>}
     </div>
   );
 }

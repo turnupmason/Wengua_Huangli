@@ -1,7 +1,7 @@
 /**
  * 职业日课：委托 → 定稿 → 重印。资料一律虚构。
  */
-import { finalize, finalizeProblems, newCommission, reprintNote, neededInputs, KE_TYPES, type Commission } from '../src/domain/pro';
+import { finalize, finalizeProblems, newCommission, reprintNote, neededInputs, orderWarnings, sortHours, hourSpan, chongAnimal, KE_TYPES, type Commission } from '../src/domain/pro';
 import { judge } from '../server/yuxiaji';
 import { eventMonth } from '../server/almanac';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
@@ -86,5 +86,37 @@ describe('入宅日课（非婚嫁复核通用流程）', () => {
     expect(c.finals[0].couple).toBeNull();
     expect(c.finals[0].items).toHaveLength(1);
     expect(c.finals[0].items[0].judged!.reasons[0]).toContain('入宅移居吉日');
+  });
+});
+
+describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', () => {
+  it('点推荐带入的时辰记为「推荐」，手填与旧数据记为「师傅自填」；时间基准不再写「按你手机所在地」', () => {
+    const day = eventMonth('2026-12', 'banjia').days.find((d) => d.level !== '忌')!.date;
+    const base = { ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'] };
+    const pick = finalize({ ...base, choices: { banjia: { date: day, hour: '巳时（9–11点）', hourFrom: 'pick' as const } } }, asData).finals[0];
+    expect(pick.items[0].hourSource).toBe('推荐');
+    expect(pick.timeBasis).not.toContain('手机');
+    const old = finalize({ ...base, choices: { banjia: { date: day, hour: '巳时' } } }, asData).finals[0];
+    expect(old.items[0].hourSource).toBe('师傅自填');
+  });
+
+  it('先后次序只提醒：纳采、安床晚于嫁娶，安床早于入宅，安门晚于开业', () => {
+    const at = (d: Record<string, string>) => (id: string) => d[id];
+    expect(orderWarnings('marriage', at({ nacai: '2027-02-17', anchuang: '2027-02-05', jiaqu: '2027-01-23' })).map((w) => w.ids)).toEqual([['nacai', 'jiaqu'], ['anchuang', 'jiaqu']]);
+    expect(orderWarnings('marriage', at({ nacai: '2027-01-02', anchuang: '2027-01-20', jiaqu: '2027-01-23' }))).toEqual([]);
+    expect(orderWarnings('marriage', at({ jiaqu: '2027-01-23' }))).toEqual([]);
+    expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-18' }))).toEqual([]);
+    expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-08' }))[0].text).toContain('安床应在入宅当天或之后');
+    expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）应早于开业');
+  });
+
+  it('推荐时辰：不删不改等级；开业等同级里白天在前，深夜注夜间，子时注跨日', () => {
+    const hs = ['子', '丑', '辰', '申', '寅'].map((zhi, i) => ({ zhi, verdict: (i === 4 ? '大吉' : '吉') as '吉' | '大吉' }));
+    expect(sortHours(hs, 'kaiye').map((h) => h.zhi)).toEqual(['寅', '辰', '申', '子', '丑']);
+    expect(sortHours(hs, 'anzang').map((h) => h.zhi)).toEqual(['寅', '子', '丑', '辰', '申']);
+    expect(hourSpan('子', '23–01点')).toEqual({ span: '23 点到次日 1 点', night: true });
+    expect(hourSpan('丑', '01–03点')).toEqual({ span: '1–3点', night: true });
+    expect(hourSpan('巳', '09–11点')).toEqual({ span: '9–11点', night: false });
+    expect(chongAnimal('甲子')).toBe('马');
   });
 });

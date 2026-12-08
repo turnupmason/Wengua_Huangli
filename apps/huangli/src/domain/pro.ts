@@ -4,12 +4,12 @@
  * - 一份委托选一种日课（婚嫁／入宅／造葬／开业），可选其中一项或多项用事，各自在日期范围内得到候选，各自定日（允许异日）。
  * - 只有现行规则集里有条文的用事才给候选；没有可核条文的标「待考证」，师傅可以自定日期，
  *   但必须写明署名意见，日课表上注明「师傅自定」。（纳采 2026-12-06 起接「订婚定亲」，用《玉匣记》纳婿定亲吉日，不再待考证。）
- * - 时辰：现行规则集没有经核实的择时规则，时辰一律为师傅自填（可留空），定稿与打印都注明来源。
+ * - 时辰：可点推荐时辰带入，也可师傅手填（可留空）；记下是推荐的还是手填的（旧数据按手填）。空着的打印「师傅另定」。
  * - 定稿是快照：记下各用事、日期、时辰、时间基准、规则集版本与师傅意见，以及定稿时的判语。
  *   规则以后更新，重印旧单仍按快照（不重新推算）。
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
-import { RULESET_TAG, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId } from './almanacShared';
+import { RULESET_TAG, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour } from './almanacShared';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
 
@@ -47,7 +47,7 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'marriage',
     label: '婚嫁日课',
     items: [
-      { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表（与「订婚定亲」同一条文）、定成日宜、建破日忌。不用新人生肖；原文「魁星、勾绞」未计入，可在嫁娶一项看当梁勾绞。' },
+      { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表（与「订婚定亲」同一条文）、定成日宜、建破日忌。不用新人生肖。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。不用新人生肖。' },
       { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '依女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星；需要女方、男方生肖。' },
     ],
@@ -73,9 +73,9 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'kaiye',
     label: '开业日课',
     items: [
-      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '依《开张店肆吉日》干支表、成满开日宜、闭破日忌、九星开店所忌。不用东主生肖。' },
-      { id: 'qiyue', label: '签约交易', ancient: '立契交易', ruleEvent: 'qiyue', needs: [], note: '依《立契交易吉日》干支表、天德月德与执成日宜、破日与长短星忌。' },
-      { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌；四季不作某方门只作提醒，请师傅按店门朝向自定。' },
+      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '依《开张店肆吉日》干支表、成满开日宜、闭破日忌、九星开店所忌。填了店主生日，和店主生肖相冲的日子不列为候选，另有几种对店主不利的日子降一等。店门朝向对开业日没有影响，只用来排推荐时辰。' },
+      { id: 'qiyue', label: '签约交易', ancient: '立契交易', ruleEvent: 'qiyue', needs: [], note: '依《立契交易吉日》干支表、天德月德与执成日宜、破日与长短星忌。填了店主生日，和店主生肖相冲的日子不列为候选。店门朝向对签约日没有影响，只用来排推荐时辰。' },
+      { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了店门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了店主生日，冲店主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按店门朝向自定。' },
     ],
   },
 };
@@ -83,8 +83,10 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
 export interface ItemChoice {
   /** 选定日期（YYYY-MM-DD）。 */
   date?: string;
-  /** 时辰（师傅自填，可空）。 */
+  /** 时辰（可空）。 */
   hour?: string;
+  /** 时辰是点推荐带入的（pick）还是手填的（hand）；旧数据没有此项，按手填。 */
+  hourFrom?: 'pick' | 'hand';
   /** 师傅意见（待考证项必填）。 */
   note?: string;
 }
@@ -97,7 +99,8 @@ export interface FinalItem {
   hour: string;
   /** 日期来源：规则候选或师傅自定（待考证项）。 */
   dateSource: '规则候选' | '师傅自定';
-  hourSource: '师傅自填' | '未选';
+  /** 「师傅自填」也是旧定稿里所有填了的时辰（当时不分来源）。 */
+  hourSource: '推荐' | '师傅自填' | '未选';
   /** 定稿时规则给出的判语（待考证项为 null）。 */
   judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe'> | null;
   note: string;
@@ -188,7 +191,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         date: ch.date!,
         hour: ch.hour?.trim() ?? '',
         dateSource: it.ruleEvent ? '规则候选' : '师傅自定',
-        hourSource: ch.hour?.trim() ? '师傅自填' : '未选',
+        hourSource: ch.hour?.trim() ? (ch.hourFrom === 'pick' ? '推荐' : '师傅自填') : '未选',
         judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe } : null,
         note: ch.note?.trim() ?? '',
       };
@@ -197,7 +200,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     version: c.finals.length + 1,
     at: now.toISOString(),
     ruleset,
-    timeBasis: `${TIME_BASIS.civilDate}${TIME_BASIS.monthBuild}`,
+    timeBasis: TIME_BASIS.monthBuild,
     office: c.office.trim(),
     master: c.master.trim(),
     client: c.client.trim(),
@@ -212,6 +215,47 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
 export function reprintNote(v: FinalVersion, current = RULESET_TAG): string | null {
   return v.ruleset === current ? null : '本单定稿后规则有更新；重印内容按定稿时的记录，不重新推算。';
+}
+
+/** 用事先后（只提醒，不否决、不改候选）：[先, 后, 可否同日, 提醒]。 */
+const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
+  marriage: [
+    ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
+    ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
+  ],
+  ruzhai: [['banjia', 'anchuang', true, '安床应在入宅当天或之后']],
+  zaozang: [],
+  kaiye: [['anmen', 'kaiye', false, '安门（装店门）应早于开业']],
+};
+const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
+/** 已定日期里先后不对的几处（ids 为涉及的两项）。 */
+export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string | undefined): { ids: [string, string]; text: string }[] {
+  const label = (id: string) => KE_TYPES[type].items.find((i) => i.id === id)!.label;
+  return ORDER[type].flatMap(([a, b, same, text]) => {
+    const [da, db] = [dateOf(a), dateOf(b)];
+    if (!da || !db || da < db || (same && da === db)) return [];
+    return [{ ids: [a, b] as [string, string], text: `${text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
+  });
+}
+
+/** 当日冲的生肖（日支对冲）：打印「属 X 者回避」。 */
+export function chongAnimal(ganzhi: string): string {
+  const i = ZODIAC.findIndex((z) => z.zhi === ganzhi[1]);
+  return i < 0 ? '' : ZODIAC[(i + 6) % 12].animal;
+}
+
+const DAY_HOURS = '辰巳午未申酉戌'; // 07–21 点
+const DAYTIME_FIRST = new Set<EventId>(['kaiye', 'qiyue', 'banjia', 'jiaqu']);
+/** 推荐时辰排序：先按等级；开业、签约、入宅、嫁娶同级里白天（07–21 点）在前。不删时辰，不改等级。 */
+export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'>>(hours: T[], event: EventId): T[] {
+  const rank: Record<string, number> = { 大吉: 0, 吉: 1, 次吉: 2 };
+  const night = (h: T) => (DAYTIME_FIRST.has(event) && !DAY_HOURS.includes(h.zhi) ? 1 : 0);
+  return [...hours].sort((a, b) => (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || night(a) - night(b));
+}
+/** 时辰钟点的白话：深夜（子丑寅）注「夜间」，子时注跨日。 */
+export function hourSpan(zhi: string, range: string): { span: string; night: boolean } {
+  if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
+  return { span: range.replace(/^0/, '').replace(/–0/, '–'), night: '丑寅'.includes(zhi) };
 }
 
 // ---------------------------------------------------------------- 本机存储
