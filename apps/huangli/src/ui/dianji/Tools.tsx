@@ -9,8 +9,8 @@ import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/he
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { ZG_JIAO, ZHOUGONG_DATA, matchDream, matchZhougong, readable, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { SHAN_RING, compareZonghe, isGood, menXiang, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId } from '../../domain/almanacShared';
-import { useJia, yearGz } from '../../services/jia';
+import { SHAN_RING, compareZonghe, isGood, menXiang, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { useJia, usePlace, yearGz, zhuOf, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
@@ -397,8 +397,11 @@ function YearTool() {
 // D-0019 第 8 条「改用选日子同一套」：不在前端另算，直接取选日子的「和你家的配合」（server/xiangzhu.ts xiangzhuOf，
 // 经会员接口 basis／event），时辰取同一张时辰盘里按你家算的项。原来只看天干五行的《铅弹子》吊宫法（relOf）不再用。
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
-/** 和房子朝向相关的几件事（都会看「我家」朝向与生年）。 */
-const ZX_EVENTS: EventId[] = ['dongtu', 'xiuzao', 'shangliang', 'anmen', 'banjia'];
+/** 和房子朝向相关的几件事（都会看「我家」朝向与生年）。开业：店门朝向排推荐时辰（AI 用户 n1、n5、u5）。 */
+const ZX_EVENTS: EventId[] = ['dongtu', 'xiuzao', 'shangliang', 'anmen', 'banjia', 'kaiye'];
+/** 坐向工具发给服务器的「我家」：和选日子同一个 zhuOf（妻子的出生年也带上，AI 用户 u1、u4、n3、y3），只换朝向与（改过的）生日。 */
+export const zxZhu = (jia: Jia, shan: string, birth: string): Zhu =>
+  zhuOf({ ...jia, birth: birth || undefined, time: birth === jia.birth ? jia.time : undefined, shan, noHouse: undefined }) ?? { shan };
 /** 年、月、日、时各指哪一段（古书的年从立春起，月按节气分）。 */
 function spanOf(date: string, time: string) {
   const p = split(date, time || '12:00');
@@ -436,18 +439,22 @@ const xiongH = (v: string) => v === '凶' || v === '大凶';
 function ZuoxiangTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
-  const places = [{ name: jia.noHouse ? '我家' : '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
-  const [form, setForm] = useState({ shan: jia.shan ?? '午', birth: jia.birth ?? '', event: 'dongtu' as EventId, date: now.date, time: '' });
+  const [sel] = usePlace(jia);
+  const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
+  // 默认用「选日子」里现在选的那一处（AI 用户 y1、y4：默认朝北，第一次其实按北算了）；都没填就让人先选
+  const start = places.find((p) => p.name === (sel || '家'));
+  const [form, setForm] = useState({ shan: start?.shan ?? '', place: start?.name ?? '', birth: jia.birth ?? '', event: 'dongtu' as EventId, date: now.date, time: '' });
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | null>(null);
+  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | 'shan' | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   const gzOf = (f: typeof form) => yearGz(f.birth, f.birth === jia.birth ? jia.time : undefined);
+  const nv = jia.single ? undefined : zhuOf(jia)?.nv;
   const run = async () => {
+    if (!form.shan) return setRes('shan');
     setBusy(true);
     setRan(form);
-    const gz = gzOf(form);
-    const zhu = { shan: form.shan, ...(gz ? { gz } : {}) };
+    const zhu = zxZhu(jia, form.shan, form.birth);
     try {
       const [basis, month] = await Promise.all([fetchBasis(form.date, form.event, undefined, zhu), fetchEvent(form.date.slice(0, 7), form.event, undefined, zhu)]);
       setRes({ basis, month });
@@ -475,8 +482,8 @@ function ZuoxiangTool() {
             <b>怎么用</b>
             <ol>
               <li>选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
-              <li>生日默认用「我家」填的，用来推出生年；也可以改。</li>
-              <li>选要办的事和日子，点「测算」：结论和「选日子」里同一天、同一朝向、同一生年完全一样。</li>
+              <li>生日默认用「我家」填的，用来推出生年；也可以改。「我家」里填了妻子的，也一起看她的出生年。</li>
+              <li>选要办的事和日子，点「测算」：不改生日、朝向时，结论和「选日子」里按这一处挑的一样。</li>
             </ol>
           </>
         }
@@ -486,16 +493,18 @@ function ZuoxiangTool() {
           <p className="alm-place-pick pro-wide">
             哪一处：
             {places.map((p) => (
-              <button key={p.name + p.shan} type="button" aria-pressed={form.shan === p.shan} onClick={() => set({ shan: p.shan })}>{p.name}</button>
+              <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name })}>{p.name}</button>
             ))}
           </p>
         )}
         <label>房子大门朝向
-          <select value={form.shan} onChange={(e) => set({ shan: e.target.value })}>
+          <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: '' })}>
+            {!form.shan && <option value="">请选择</option>}
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}</option>)}
           </select>
         </label>
-        <label>生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /></label>
+        <label>{jia.single || !jia.birth ? '你的' : '丈夫的'}生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /></label>
+        {nv && <p className="dj-lead pro-wide">妻子属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <label>要办的事
           <select value={form.event} onChange={(e) => set({ event: e.target.value as EventId })}>
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
@@ -504,7 +513,7 @@ function ZuoxiangTool() {
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
-      {res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
+      {res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rows = zxRows(j.zonghe?.xz, jia.single);
         const hours = res.basis.hours ?? [];
@@ -515,8 +524,8 @@ function ZuoxiangTool() {
         return (
           <>
             <section className="pro-card">
-              <h3>{md(ran.date)}办「{eventLabel(ran.event)}」<small>{dir(ran.shan)}{gzOf(ran) ? ` · 出生年属${ANIMALS[ZHI.indexOf(gzOf(ran)![1])]}` : ''}</small></h3>
-              <p className="dj-lead">这一天：<b>{levelText(j)}</b>，{verdictOf(j)}。和「选日子」里同一天、同一朝向、同一生年的结论一样。</p>
+              <h3>{md(ran.date)}办「{eventLabel(ran.event)}」<small>{[ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), zhuPlain({ ...zxZhu(jia, ran.shan, ran.birth), shan: undefined }, jia.single || !jia.birth)].filter(Boolean).join(' · ')}</small></h3>
+              <p className="dj-lead">这一天：<b>{levelText(j)}</b>，{verdictOf(j)}。{start && ran.shan === start.shan && ran.birth === (jia.birth ?? '') ? `和「选日子」里按${start.name}挑的结论一样。` : '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。'}</p>
               <p className="dj-lead">这个等级是七部古书对这一天的说法，再配上你家房子和出生年算出来的。下面只拆开看「和你家的配合」：那一年、那个月、当天（填了时刻还看时辰）各合不合。古书的「年」从立春算起，「月」按节气分段。</p>
               <table className="dj-zx">
                 <tbody>

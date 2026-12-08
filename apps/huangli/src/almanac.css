@@ -59,7 +59,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 }
 .alm-groups button:hover { border-color: var(--zhu); color: var(--zhu); }
 /* 选中态全站统一：浅底、主色描边、加粗（AI 用户 n4：原有红描边、黑底白字、红底白字三种） */
-.app :is(.alm-events button.on, .alm-groups button[aria-pressed='true'], .app-tabs a[aria-current='page'], .alm-jia-cal button[aria-checked='true'], .alm-jia-eight button[aria-checked='true'], .alm-jia-who button[aria-checked='true'], .alm-place-pick button[aria-pressed='true']) {
+.app :is(.alm-events button.on, .alm-groups button[aria-pressed='true'], .app-tabs a[aria-current='page'], .alm-jia-cal button[aria-pressed='true'], .alm-jia-eight button[aria-pressed='true'], .alm-jia-who button[aria-pressed='true'], .alm-place-pick button[aria-pressed='true']) {
   background: var(--zhu-soft); border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); color: var(--mo); font-weight: 600;
 }
 .alm-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
