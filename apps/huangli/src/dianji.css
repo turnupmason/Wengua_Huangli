@@ -309,5 +309,5 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .qm-advice p b { color: var(--mo); margin-right: 8px; }
 .qm-advice .qm-sc-g { color: var(--ji); }
 .qm-eg span { display: inline-block; margin: 2px 6px 2px 0; padding: 0 8px; border-radius: 8px; border: 1px solid var(--rule-2); color: var(--mo); }
-.qm-eg span small { margin-left: 2px; color: var(--mo-3, var(--mo-2)); font-size: 11px; }
+.qm-eg span small { margin-left: 2px; color: var(--mo-3, var(--mo-2)); font-size: 13px; }
 .qm-eg span.is-bu { border-color: var(--ji); color: var(--ji); }
