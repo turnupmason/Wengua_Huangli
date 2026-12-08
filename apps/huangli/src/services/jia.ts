@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { Zhu } from '../domain/almanacShared';
+import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 import { birthGz } from '../domain/pro';
 
 export interface Jia {
@@ -38,6 +39,14 @@ export function manyueDay(birth: string): string {
   const d = new Date(`${birth}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 29);
   return d.toISOString().slice(0, 10);
+}
+
+/** 农历满一个月（有的地方按这天办，第三轮 B-26，只作参考）：农历下个月的同一天；下个月没有这一天取月底。 */
+export function lunarManyue(birth: string): string {
+  const [y, m, d] = birth.split('-').map(Number);
+  const l = Solar.fromYmd(y, m, d).getLunar();
+  const nm = LunarMonth.fromYm(l.getYear(), l.getMonth()).next(1);
+  return Lunar.fromYmd(nm.getYear(), nm.getMonth(), Math.min(l.getDay(), nm.getDayCount())).getSolar().toYmd();
 }
 
 export const zhuOf = (j: Jia): Zhu | undefined => {

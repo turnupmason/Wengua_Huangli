@@ -384,7 +384,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
           <ul className="pro-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
         ) : warns.length > 0 ? (
           <div className="pro-warn" role="alert">
-            <p>先后次序有 {warns.length} 处不对，请先核对：</p>
+            <p>先后次序有 {warns.length} 处要留意，请先核对：</p>
             {warns.map((w) => <p key={w.text}>· {w.text}</p>)}
             <p>不改也可以定稿；这几处提醒会印在核对单上。</p>
           </div>

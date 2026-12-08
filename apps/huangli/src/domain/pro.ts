@@ -359,7 +359,7 @@ const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
     ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
     ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
   ],
-  ruzhai: [['banjia', 'anchuang', true, '安床应在入宅当天或之后']],
+  ruzhai: [['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）']],
   zaozang: [],
   kaiye: [['anmen', 'kaiye', false, '安门（装店门）应早于开业']],
 };

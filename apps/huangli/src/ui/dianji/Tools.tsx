@@ -459,7 +459,7 @@ function YearTool() {
         {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">请输入 1901 到 2099 之间的年份。</p> : Array.isArray(res) && (
           <>
             <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
-            <p className="alm-state">注意：这里的一年从农历正月初一算起，这是这两本书的算法。黄历其他地方（今日、选日子、生肖、合婚）的一年都从立春算起，正月初一和立春之间那几天，两边会差一年。</p>
+            <p className="alm-state">这里按公历年份查那一年的干支。地母经按立春分年，与全站一致；五运六气按大寒交接，与今日页一致。</p>
             <BookEntries entries={res} />
           </>
         )}
@@ -585,6 +585,7 @@ function ZuoxiangTool() {
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
           </select>
         </label>
+        {form.event === 'kaiye' && <p className="dj-lead pro-wide">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
@@ -1021,7 +1022,7 @@ function QimingTool() {
         {hasMing && (
           <section className="pro-card">
             <h3>用字</h3>
-            {yong.length ? <ul className="dj-steps">{yong.map((x) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <li key={x}>{a}{b && <span data-nofan>{b}</span>}</li>; })}</ul> : <p className="dj-lead">没有发现《起名指南》提到的用字问题。</p>}
+            {yong.length ? <ul className="dj-steps">{yong.map((x) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <li key={x} className={b ? 'qm-dalu' : undefined}>{a}{b && <span data-nofan>{b}</span>}</li>; })}</ul> : <p className="dj-lead">没有发现《起名指南》提到的用字问题。</p>}
           </section>
         )}
         {fav.length > 0 && (

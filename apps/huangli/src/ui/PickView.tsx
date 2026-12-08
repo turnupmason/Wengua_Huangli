@@ -20,7 +20,7 @@ import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, 
 import { jiaojieOf } from '../domain/jiaojie';
 import type { EntitlementState } from '../services/entitlement';
 import { JiaCard, jiaReady } from './JiaCard';
-import { manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
+import { lunarManyue, manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -312,6 +312,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ))}
           </p>
         )}
+        {event === 'kaiye' && /-0[123]$/.test(month) && <p className="alm-src">过年开市：民间习俗正月初五接财神、初八前后开市，各地不一；这是习俗，这里按古书挑日子，等级不因此改变。</p>}
         {event === 'kaoshi' && <p className="alm-src">考试的日子一般是定好的，这里最多用来挑报名、动身去考场的日子；当天几点出门，看详情里的时辰。</p>}
         {event === 'jiaqu' && (
           <div className="alm-couple">
@@ -580,9 +581,9 @@ export function leastBad(ahead: Judged[], opts: { owners?: Record<string, string
   return { d, why: [...new Set(bad)].slice(0, 3).join('；') };
 }
 const HOUR_RANK = ['大吉', '吉', '次吉', '平', '凶', '大凶'];
-/** 白天（卯到酉时，约 5–19 点）里等级最高的时辰；同级取辰到申（上午到下午）的早者。 */
+/** 白天（辰到戌时，7–21 点，与今日页、分享同一口径，第三轮 C-02）里等级最高的时辰；同级取早者。 */
 export function dayHour<H extends { zhi: string; verdict: string }>(hours: H[]): H | undefined {
-  const DAY = '辰巳午未申卯酉';
+  const DAY = '辰巳午未申酉戌';
   return hours.filter((h) => DAY.includes(h.zhi)).sort((a, b) => HOUR_RANK.indexOf(a.verdict) - HOUR_RANK.indexOf(b.verdict) || DAY.indexOf(a.zhi) - DAY.indexOf(b.zhi))[0];
 }
 
@@ -896,7 +897,7 @@ function Duizhao({ d, ev, yxjNo }: { d: AlmanacDuizhao; ev: EventId; yxjNo: bool
  * 会员（且「我家」已填好）才带那天的结论，与点进去看到的同一个接口；不合适时直接给前后最近的好日子（第三轮 B-24）。
  */
 function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
-  const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth) })).filter((k) => k.date >= today && k.date <= MAX_DAY);
+  const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth), lunar: lunarManyue(k.birth) })).filter((k) => k.date >= today && k.date <= MAX_DAY);
   return (
     <>
       {!kids?.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)) && <p className="alm-src">在上面「我家」里填上孩子的生日，就能算出满月是哪天，并直接看那天合不合适。</p>}
@@ -905,7 +906,7 @@ function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; e
     </>
   );
 }
-function ManyueLine({ name, date, event, zhu, today, onPick }: { name: string; date: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+function ManyueLine({ name, date, lunar, event, zhu, today, onPick }: { name: string; date: string; lunar: string; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
   const key = zhu ? `${date}:${event}:${zhuKey(zhu)}` : null;
   const basis = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, undefined, zhu));
   const j = basis.dataKey === key ? basis.data?.judged : null;
@@ -920,6 +921,7 @@ function ManyueLine({ name, date, event, zhu, today, onPick }: { name: string; d
   const [y, m, d] = date.split('-').map(Number);
   const notes = [
     leaf?.festival ? `这天是${leaf.festival}，家里人多半另有安排` : '',
+    lunar !== date ? `按农历满一个月是 ${md(lunar)}，有的地方按这天办，可以点日历看那天` : '',
     event === 'titai' && leaf?.ganzhi.startsWith('丁') ? '这天是丁日：老规矩「满月即剃，逢丁挪一天」，往前或往后挪一天剃' : '',
     event === 'titai' && leaf && /十五$/.test(leaf.lunarLabel) ? '这天是农历十五：《玉匣记》说十五剃头大吉，另几部通书忌十五，两说都有' : '',
     event === 'titai' && leaf && !leaf.ganzhi.startsWith('丁') && !/十五$/.test(leaf.lunarLabel) ? '这天不是丁日、也不是十五，照老规矩满月当天就可以剃' : '',
