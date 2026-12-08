@@ -16,7 +16,7 @@ const TONE: Record<string, [string, number]> = {};
 for (const [v, t] of [['āēīōūǖ', 1], ['áéíóúǘ', 2], ['ǎěǐǒǔǚ', 3], ['àèìòùǜ', 4]] as const) [...v].forEach((c, i) => (TONE[c] = ['aeiouü'[i], t]));
 const num = (z: string) => {
   let t = 5;
-  return [...lib.get(z)!.py[0]].map((c) => (TONE[c] ? ((t = TONE[c][1]), TONE[c][0]) : c)).join('') + t;
+  return [...lib.get(z)!.py![0]].map((c) => (TONE[c] ? ((t = TONE[c][1]), TONE[c][0]) : c)).join('') + t;
 };
 /** 和 Tools.tsx poolOf 一样按性别取字。 */
 const poolOf = (gender: string, xing: string): PoolZi[] =>

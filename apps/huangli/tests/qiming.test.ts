@@ -117,15 +117,15 @@ describe('起名：自动配字', () => {
     const s = [...py].map((c) => (TONE[c] ? ((t = TONE[c][1]), TONE[c][0]) : c)).join('');
     return s + t;
   };
-  for (const p of pool) p.py = num(lib.get(p.z)!.py[0]);
+  for (const p of pool) p.py = num(lib.get(p.z)!.py![0]);
   it('配出的名字：人格、地格、总格都吉；读音没有提示；同一个字最多两次；补五行的排前', () => {
     const zhang = lib.get('张')!;
-    const r = peizi('张', [strokesOf(zhang, zhang.fan)], [num(zhang.py[0])], pool, 2, t81, ['金', '水'], yy);
+    const r = peizi('张', [strokesOf(zhang, zhang.fan)], [num(zhang.py![0])], pool, 2, t81, ['金', '水'], yy);
     expect(r.length).toBeGreaterThan(12); // 第三轮试用去掉一批老气字后，男孩可用的字少了（宁可少给）
     const cnt = new Map<string, number>();
     for (const p of r) {
       for (const k of ['ren', 'di', 'zong'] as const) expect(gradeOf(p.w[k], t81)).toBe('吉');
-      expect(yinyunHints('张' + p.ming, [num(zhang.py[0]), ...[...p.ming].map((c) => num(lib.get(c)!.py[0]))], 1, yy)).toEqual([]);
+      expect(yinyunHints('张' + p.ming, [num(zhang.py![0]), ...[...p.ming].map((c) => num(lib.get(c)!.py![0]))], 1, yy)).toEqual([]);
       for (const c of p.ming) cnt.set(c, (cnt.get(c) ?? 0) + 1);
     }
     expect(Math.max(...cnt.values())).toBeLessThanOrEqual(2);

@@ -15,7 +15,7 @@ import { useJia, usePlace, yearGz, zhuOf, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
-import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { BirthInput } from '../JiaCard';
 
@@ -286,7 +286,7 @@ function DreamTool() {
   const shareLines = () => [summary, ...zgHits.slice(0, 3).map((e) => `「${e.ju}」${zgPlain(e, baihua)}`)];
   return (
     <div className="dj-tool">
-      <Form title="你梦见了什么" runLabel="解梦" onRun={() => { setTried(true); setShared(''); setRan(text.trim() || null); if (!lib) loadBookTables([ZI_TABLE]).then((t) => setLib(ziLib(t['qiming-zi.json'] as never)), () => {}); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「解梦」，先列中国传统《周公解梦》里对应的句子，再列西方《解梦大全》对梦里象征的解释。目前只支持中文。">
+      <Form title="你梦见了什么" runLabel="解梦" onRun={() => { setTried(true); setShared(''); setRan(text.trim() || null); if (!lib) qmTables().then((t) => setLib(ziLib(t['qiming-zi.json'])), () => {}); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「解梦」，先列中国传统《周公解梦》里对应的句子，再列西方《解梦大全》对梦里象征的解释。目前只支持中文。">
         <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /></label>
       </Form>
       <Live say={english ? '目前只支持中文' : summary} />
@@ -659,8 +659,8 @@ function ZuoxiangTool() {
 }
 
 // ================= 起名 =================
-const ZI_TABLE = 'sources/data/qiming-zi.json';
-const QM_TABLES = [ZI_TABLE, 'sources/data/qiming-wuge.json', 'sources/data/B096-yinyun.json', 'sources/data/B096-nannv.json', 'sources/data/B096-yitizi.json', 'sources/data/B095-zidian.json', 'sources/data/qiming-81-baihua.json', 'sources/data/qiming-peizi.json', 'sources/data/B095-sancai.json', 'sources/data/B093-sancai.json', 'sources/data/qiming-ziyi.json'];
+/** 起名（与解梦的繁转简）用的字库、五格、读音等表：只取一个紧凑包，解开后与原表同形（第三轮试用 M-08：原来 11 个原始表约 1.7MB）。 */
+const qmTables = () => loadBookTables(['sources/data/qiming-app.json']).then((r) => unpackQiming(r['qiming-app.json']) as BookTables);
 interface B095Zi { 字: string; 五行: string | null }
 interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei: string | null }
 /** 字五行的依据，给用户看（qiming-peizi.json 的 wxs → 书名）。 */
@@ -668,7 +668,7 @@ const WXS: Record<string, string> = { 易经与起名: '《易经与起名》', 
 interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, readonly [string, string]>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string> }
 let qmP: Promise<QmData> | null = null;
 const loadQm = () => {
-  qmP ??= loadBookTables(QM_TABLES).then((t) => {
+  qmP ??= qmTables().then((t) => {
     const b095 = (t['B095-zidian.json'] as unknown as { entries: B095Zi[] }).entries;
     const peizi = (t['qiming-peizi.json'] as unknown as { zi: PeiziZi[] }).zi;
     return {
@@ -849,7 +849,7 @@ function QimingTool() {
   };
   let res: ReactNode = null;
   let live = '';
-  if (data === 'net') res = <p className="alm-state is-error">起名用的字表暂时取不到，稍后再试。</p>;
+  if (data === 'net') res = <p className="alm-state is-error" role="alert">起名用的字表没取到：网络可能断了或太慢。连上网后再点一次「测算」。</p>;
   else if (data && ran) {
     const { form: rf, py, pz, que, bazi } = ran;
     const fu = [...rf.xing].length;

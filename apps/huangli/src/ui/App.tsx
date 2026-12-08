@@ -15,7 +15,6 @@ import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, type AccountReason } from './AccountSheet';
 import { PickView, type PickRoute } from './PickView';
-import { ProView } from './ProView';
 import { TodayView } from './TodayView';
 
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
@@ -28,6 +27,8 @@ function ChunkFailed() {
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazy(() => import('./dianji/DianjiView').catch(() => ({ default: ChunkFailed })));
+// 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
+const ProView = lazy(() => import('./ProView').then((m) => ({ default: m.ProView }), () => ({ default: ChunkFailed })));
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
@@ -185,7 +186,11 @@ export function App() {
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
-        {route.page === 'pro' && <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
+        {route.page === 'pro' && (
+          <Suspense fallback={<p className="alm-state" role="status">正在打开出日课…</p>}>
+            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+          </Suspense>
+        )}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<p className="alm-state" role="status">正在打开推算…</p>}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />

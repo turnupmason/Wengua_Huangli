@@ -12,7 +12,37 @@ export interface ZiEntry {
   fan_all?: { z: string; kx: number }[];
   kx: number;
   bu: number | null;
-  py: string[];
+  /** 字库读音；紧凑包（qiming-app.json）不带，界面读音用 pinyin-pro。 */
+  py?: string[];
+}
+/**
+ * 解开 qiming-app.json（scripts/build-qiming.ts 生成），还原成按原表文件名取的对象，形状与原表一样，只少了用不到的字段。
+ * 起名第一次只取这一个文件，不再取 11 个原始表（第三轮试用 M-08）。
+ */
+export function unpackQiming(p: {
+  zi: string; shu81: [number, Grade][]; yinyun: YinyunData; nannv: { male_frequency: NannvData['male_frequency']; chars: [string, string][] }; yitizi: string; b095wx: string;
+  baihua: Record<string, string>; peizi: [string, string, string, string | null, string | null][]; sancai95: string[][]; sancai93: Record<'chenggong_tian_ren' | 'jichu_ren_di', string[][]>; ziyi: Record<string, string>;
+}): Record<string, unknown> {
+  const chars = p.zi.split('|').map((s): ZiEntry => {
+    const [, z, fan, kx, bu, all] = /^(\D)(\D?)(\d+)\.(\d*)(?::(.*))?$/u.exec(s)!;
+    const e: ZiEntry = { z, fan: fan || z, kx: +kx, bu: bu ? +bu : null };
+    if (all) e.fan_all = [...all.matchAll(/(\D)(\d+)/gu)].map((m) => ({ z: m[1], kx: +m[2] }));
+    return e;
+  });
+  const pairs = (l: string[][]) => l.map(([pair, jx, kw]) => ({ pair, jx, kw }));
+  return {
+    'qiming-zi.json': { chars },
+    'qiming-wuge.json': { shu81: { 表: p.shu81.map(([数, B092等级]) => ({ 数, B092等级 })) } },
+    'B096-yinyun.json': p.yinyun,
+    'B096-nannv.json': { male_frequency: p.nannv.male_frequency, chars: p.nannv.chars.map(([字, 倾向]) => ({ 字, 倾向 })) },
+    'B096-yitizi.json': { groups: [{ 异体: [...p.yitizi] }] },
+    'B095-zidian.json': { entries: p.b095wx.split('|').map((s) => ({ 字: [...s][0], 五行: [...s][1] })) },
+    'qiming-81-baihua.json': { 白话: p.baihua },
+    'qiming-peizi.json': { zi: p.peizi.map(([z, wx, wxs, sex, lei]) => ({ z, wx, wxs, sex, lei })) },
+    'B095-sancai.json': { items: p.sancai95.map(([天, 人, 地, 等级, 要点]) => ({ 天, 人, 地, 等级, 要点 })) },
+    'B093-sancai.json': { chenggong_tian_ren: pairs(p.sancai93.chenggong_tian_ren), jichu_ren_di: pairs(p.sancai93.jichu_ren_di) },
+    'qiming-ziyi.json': { ziyi: p.ziyi },
+  };
 }
 export interface ZiLib {
   get(ch: string): ZiEntry | undefined;
