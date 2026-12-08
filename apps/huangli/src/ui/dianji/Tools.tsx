@@ -7,7 +7,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ZHI } from '../../domain/ganzhi';
 import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
-import { ZHOUGONG_DATA, matchDream, matchZhougong, readable, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
+import { ZG_JIAO, ZHOUGONG_DATA, matchDream, matchZhougong, readable, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, isGood, menXiang, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId } from '../../domain/almanacShared';
 import { useJia, yearGz } from '../../services/jia';
@@ -257,7 +257,7 @@ function DreamTool() {
             <ul className="dj-cards">
               {zgHits.map((e) => (
                 <li key={`${e.line}${e.ju}`}>
-                  <b>{e.ju}</b> <span className={`alm-tag${e.jx === '吉' ? ' is-yi' : e.jx === '凶' ? ' is-ji' : ''}`} style={e.jx === '平' ? { border: '1px solid var(--rule-2)' } : undefined}>{e.jx}</span>
+                  <b>{e.ju}</b>{ZG_JIAO[e.ju] && <small className="zg-jiao">（「{ZG_JIAO[e.ju][0]}」疑为「{ZG_JIAO[e.ju][1]}」）</small>} <span className={`alm-tag${e.jx === '吉' ? ' is-yi' : e.jx === '凶' ? ' is-ji' : ''}`} style={e.jx === '平' ? { border: '1px solid var(--rule-2)' } : undefined}>{e.jx}</span>
                   <p>{zgPlain(e)}</p>
                 </li>
               ))}

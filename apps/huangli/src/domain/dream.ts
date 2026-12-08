@@ -121,6 +121,38 @@ export const ZG_TONGYI: Record<string, string> = {
 /** 只占位、不对应梦象的说法（「今天」不是梦见天，「手机」不是手）。 */
 const ZG_STOP = ['今天', '昨天', '明天', '天天', '白天', '那天', '每天', '前天', '后天', '几天', '日子', '生日', '个月', '手机', '手表', '东西', '地方', '心里', '自己', '出门'];
 
+/** 疑似错字的校读（D-0019 追加确认「原文不改，白话按校读说」；表与说明见 docs/sources/books/B097.md 第五节）：原句 → [原字, 校读字]。 */
+export const ZG_JIAO: Record<string, [string, string]> = {
+  '蝇汸人衣必有谗': ['汸', '污'],
+  '见鼓不呜凶必至': ['呜', '鸣'],
+  '钟豉大鸣福禄至': ['豉', '鼓'],
+  '钟磐有声远人来': ['磐', '磬'],
+  '自吹臼中妻妾亡': ['吹', '炊'],
+  '铅与钖者主得财': ['钖', '锡'],
+  '入仓库中大吉昂': ['昂', '昌'],
+  '枷销临身疾病至': ['销', '锁'],
+  '蛇蛟人主得大财': ['蛟', '咬'],
+  '入狱爱灾主荣贵': ['爱', '受'],
+  '缓印改迁生贵子': ['缓', '绶'],
+  '老君真入皆主吉': ['入', '人'],
+  '众人闱炉和合吉': ['闱', '围'],
+  '杀猪豖者大吉利': ['豖', '豕'],
+  '手措折者主子病': ['措', '指'],
+  '鹤驾车主征代事': ['代', '伐'],
+  '旗旛竟出主疾病': ['竟', '竞'],
+  '乔麦面饼官事迁': ['乔', '荞'],
+  '蜓蚰主有小财吉': ['蜓', '蜒'],
+  '蝼蝈主有不明事': ['蝈', '蛄'],
+  '蚤飞不茧主小吉': ['蚤', '蚕'],
+};
+/** 义不明的 9 句：只录原句，不写白话。 */
+export const ZG_UNCLEAR = new Set(['天愈铙益寿命吉', '笏硫忧凶三不祥', '裁衣著孛衣皆吉', '众人著紫主情毙', '死央瓦落妇争斗', '棳盆脱底主财散', '毛肩忽持官事至', '涓麹必主枉屈事', '人砍头脑中二吉']);
+/** 按校读字读的梦象与断语（用于匹配与白话；原句 ju 不动）。 */
+export const zgRead = (e: ZhougongEntry): ZhougongEntry => {
+  const j = ZG_JIAO[e.ju];
+  return j ? { ...e, xiang: e.xiang.replace(j[0], j[1]), duan: e.duan.replace(j[0], j[1]) } : e;
+};
+
 /**
  * 梦里出现的象 → 《周公解梦》条目。长词先认（同 matchDream）；认出的长词连带它所含的短词（「大雨」也算「雨」）。
  * 条目的梦象含认出的字词就算对上，按对上的字数排先后（同分按原书次序）；话里有名物时，只对上动作的条目不列。
@@ -144,7 +176,7 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 30): Zhou
   const nouns = [...found].some((w) => !ZG_VERB.has(w));
   return all
     .map((e, i) => {
-      const hit = [...found].filter((w) => e.xiang.includes(w));
+      const hit = [...found].filter((w) => zgRead(e).xiang.includes(w)); // 校读字也认（如搜「咬」对上「蛇蛟人」）
       const ok = nouns ? hit.some((w) => !ZG_VERB.has(w)) : hit.length > 0;
       return { e, i, s: ok ? hit.reduce((n, w) => n + w.length, 0) : 0 };
     })
@@ -165,6 +197,8 @@ const ZG_GLOSS: Record<string, string> = {
 const ZG_GLOSS_RE = new RegExp(Object.keys(ZG_GLOSS).sort((a, b) => b.length - a.length).join('|'), 'g');
 /** 一句很短的白话：「主○○」→「预示○○」，旧词换成今天的说法；断语里吉凶两说的，只说要看情形。 */
 export function zgPlain(e: ZhougongEntry): string {
+  if (ZG_UNCLEAR.has(e.ju)) return '这句有字义不明，暂不解释。';
+  e = zgRead(e);
   // 吉凶交错的（「赤白吉青黑凶」「赤黑口舌青吉」「得官鸣口舌」）不拼白话
   if ((e.duan.includes('吉') && e.duan.includes('凶')) || ['蛇赤黑口舌青吉', '洗鸡得官鸣口舌'].includes(e.ju)) return '吉凶要看梦里的情形，见原句。';
   // 「主有大吉」不说成「预示有很吉利」
