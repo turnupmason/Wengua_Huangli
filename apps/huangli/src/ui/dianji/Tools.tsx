@@ -185,7 +185,7 @@ function HehunTool() {
     try {
       const t = await loadTables();
       // 填了出生地的，先换成北京时间再推（O-04②）
-      const P = (d0: string, t0: string, tz: string) => {
+      const P = (d0: string, t0: string, tz?: string) => {
         const [d, tm] = toBeijing(d0, t0, tz) as [string, string];
         return { ...split(d, tm || '12:00'), hh: tm ? Number(tm.split(':')[0]) : null };
       };
