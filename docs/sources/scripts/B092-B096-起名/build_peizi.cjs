@@ -22,7 +22,7 @@ const D = path.resolve(__dirname, '../../data');
 const J = (f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
 
 // shortcut: 字义筛选是整理者逐字看的一份黑名单，不是书中规则；发现不合适的字就加进来重跑。
-const EXCLUDE = new Set([...'之而由从往有九甲申庚帝物子男妹粉柅阑簪纨绣鸳鸯鹞撷中大水石月斗里枝红银吉小言民位邑陵侯田人生方法西南得冰雷同先好鲜痕寒霜晦蹇虚遁过劳离未次异蒙渝坎困否剥损夬姤蛊噬嗑讼屯巽兑艮震涣睽遇咸豫萃井革渐归旅节孚既济亨自朋含师密素幽宗川向考疆省休时求莅众铉柱擢需庶复始汇']);
+const EXCLUDE = new Set([...'之而由从往有九甲申庚帝物子男妹粉柅阑簪纨绣鸳鸯鹞撷中大水石月斗里枝红银吉小言民位邑陵侯田人生方法西南得冰雷同先好鲜痕寒霜晦蹇虚遁过劳离未次异蒙渝坎困否剥损夬姤蛊噬嗑讼屯巽兑艮震涣睽遇咸豫萃井革渐归旅节孚既济亨自朋含师密素幽宗川向考疆省休时求莅众铉柱擢需庶复始汇豹虎徐杨程陆苏梁']);
 
 const BAD = new Set(J('B095-zidian.json').entries.flatMap((e) => e.警示));
 const badText = (s) => !!s && [...BAD].some((w) => s.includes(w));

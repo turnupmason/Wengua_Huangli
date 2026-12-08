@@ -56,7 +56,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [jia] = useJia();
   const zhu = zhuOf(jia);
   const needCouple = event === 'jiaqu' && !couple;
-  // 会员按事选日，先要有一家之主生日与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
+  // 会员按事选日，先要有生日（夫妻填丈夫，单身填自己）与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
   const needJia = member && event !== 'all' && !jiaReady(jia);
   const marking = event !== 'all' && !needCouple && !needJia;
   const [y, m] = month.split('-').map(Number);
@@ -402,7 +402,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
         <div className="alm-scope">
           <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
           <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的。</p>
-          <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合一家之主的生年和房子朝向来看。</p>
+          <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合家里人的出生年和房子朝向来看。</p>
         </div>
       )}
       {ev && data?.xzHours && data.hours && <XzHours hours={data.hours} gz={data.xzHours} />}
@@ -489,14 +489,15 @@ const SHA_PLAIN: Record<string, string> = {
 
 /** 相主扶山（1.15.0，D-0011）：这一天与事主生年、住宅坐向的配合。 */
 function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> }) {
-  const head = xz.cls === '山重' ? '这件事主要看房子朝向，也看一家之主' : xz.cls === '命重' ? '这件事主要看人的出生年' : xz.cls === '葬事' ? '丧葬只看这天和主祭的人是否正面相冲' : '这件事只避开和一家之主相冲的日子';
+  const [jia] = useJia();
+  const head = xz.cls === '山重' ? '这件事主要看房子朝向，也看家里人的出生年' : xz.cls === '命重' ? '这件事主要看人的出生年' : xz.cls === '葬事' ? '丧葬只看这天和主祭的人是否正面相冲' : '这件事只避开和家里人相冲的日子';
   return (
     <div className="alm-xz">
       <p className="alm-why-note"><b>和你家的配合</b>（{head}）</p>
-      {xz.veto.map((r) => <p key={r}>✕ 不宜：{plainXz(r)}</p>)}
-      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{plainXz(r)}</p>)}
-      {xz.good.map((r) => <p key={r}>✓ 有利：{plainXz(r)}</p>)}
-      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{plainXz(r)}</p>)}
+      {xz.veto.map((r) => <p key={r}>✕ 不宜：{plainXz(r, jia.single)}</p>)}
+      {xz.minor.map((r) => <p key={r}>△ 稍有不利：{plainXz(r, jia.single)}</p>)}
+      {xz.good.map((r) => <p key={r}>✓ 有利：{plainXz(r, jia.single)}</p>)}
+      {xz.notes.map((r) => <p key={r} className="alm-why-note">· 留意：{plainXz(r, jia.single)}</p>)}
       {!xz.veto.length && !xz.minor.length && !xz.good.length && <p className="alm-why-note">· 不冲不克，也没有特别相合</p>}
     </div>
   );
@@ -504,8 +505,9 @@ function XzBlock({ xz }: { xz: NonNullable<NonNullable<Judged['zonghe']>['xz']> 
 
 /** 按你家挑时辰：直接取自上面的时辰盘（已合入你家的冲合与化解），不另算。 */
 function XzHours({ hours, gz }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; gz: NonNullable<AlmanacBasisAnswer['xzHours']> }) {
+  const [jia] = useJia();
   const gzOf = (z: string) => gz.find((h) => h.zhi === z)?.gz ?? z;
-  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3)));
+  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), jia.single));
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
   const good = hours.filter((h) => !xiong(h) && mine(h.good).length);
   const bad = hours.filter((h) => xiong(h) && mine(h.bad).length);

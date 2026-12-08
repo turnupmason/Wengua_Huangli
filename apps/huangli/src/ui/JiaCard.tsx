@@ -1,7 +1,7 @@
 /**
  * 「我家」资料卡（1.15.0 相主扶山，D-0011）：一家之主生日、妻子生日、房子大门朝向（内部存坐山）。
  * 只存在这台设备；服务器只收推出来的生年干支与坐山。界面只说大门朝哪边，不让用户懂「坐山」。
- * 创始人 2026-12-07：会员按事选日必须先填一家之主生日与大门朝向（更准）；称呼说白话，不说「家长」「女主人」。
+ * 创始人 2026-12-07：会员按事选日必须先填生日与大门朝向（更准）；直接说人——夫妻填丈夫、妻子，单身填自己。
  */
 import { useState } from 'react';
 import { SHAN_RING, menXiang, zhuPlain } from '../domain/almanacShared';
@@ -15,7 +15,7 @@ const deg = (x: number) => `${Number.isInteger(x) ? x : x.toFixed(1)}°`;
 
 export function jiaSummary(j: Jia): string {
   const z = zhuOf(j);
-  return z ? zhuPlain(z) : '';
+  return z ? zhuPlain(z, j.single) : '';
 }
 
 /** 按事选日要用的两项是否已填。 */
@@ -25,31 +25,50 @@ export function JiaCard({ need }: { need?: boolean }) {
   const [jia, save] = useJia();
   const [input, setInput] = useState('');
   const set = (k: keyof Jia, v: string) => save({ ...jia, [k]: v || undefined });
+  const one = !!jia.single;
+  const me = one ? '你' : '丈夫';
   const sum = jiaSummary(jia);
   const ok = /^\d{1,3}(\.\d+)?$/.test(input) && Number(input) < 360;
   return (
     <details className={`alm-jia${need ? ' is-need' : ''}`} open={need || undefined}>
       <summary>
         <b>我家</b>
-        {need ? <span className="alm-jia-must">先填一家之主的生日和大门朝向，才能挑日子</span> : sum ? <span>{sum}（点击修改）</span> : <span className="alm-jia-empty">点击填一家之主的生日和房子朝向</span>}
+        {need ? <span className="alm-jia-must">先填生日和大门朝向，才能挑日子</span> : sum ? <span>{sum}（点击修改）</span> : <span className="alm-jia-empty">点击填生日和房子朝向</span>}
       </summary>
       <div className="alm-jia-body">
         <p className="alm-jia-note">按老规矩，挑日子要看两样：家里人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。填了才挑得准。生日只存在这台设备上，不上传。</p>
+        <div className="alm-jia-who" role="radiogroup" aria-label="家里是">
+          <span className="alm-jia-label">家里是</span>
+          <button type="button" role="radio" aria-checked={!one} onClick={() => save({ ...jia, single: undefined, sex: undefined })}>夫妻（有家室）</button>
+          <button type="button" role="radio" aria-checked={one} onClick={() => save({ ...jia, single: true, nvBirth: undefined, nvTime: undefined })}>单身</button>
+        </div>
+        {one && (
+          <label>
+            <span>你是</span>
+            <select value={jia.sex ?? ''} onChange={(e) => set('sex', e.target.value)}>
+              <option value="">请选择</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
+          </label>
+        )}
         <label>
-          <span>一家之主的生日（必填）</span>
+          <span>{one ? '你的生日（必填）' : '丈夫的生日（必填）'}</span>
           <input type="date" value={jia.birth ?? ''} required onChange={(e) => set('birth', e.target.value)} />
-          <small className="alm-jia-small">家里谁当家就填谁；一般填丈夫（孩子的爸爸）。单身就填自己。</small>
+          {!one && <small className="alm-jia-small">就是孩子的爸爸。</small>}
         </label>
         <label>
-          <span>一家之主的出生时刻（选填）</span>
+          <span>{me}的出生时刻（选填）</span>
           <input type="time" value={jia.time ?? ''} onChange={(e) => set('time', e.target.value)} />
-          <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他人不用填。</small>
+          <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>
         </label>
-        <label>
-          <span>妻子的生日（选填）</span>
-          <input type="date" value={jia.nvBirth ?? ''} onChange={(e) => set('nvBirth', e.target.value)} />
-          <small className="alm-jia-small">一家之主的妻子（孩子的妈妈）。安床、安灶按古法看她的出生年。单身，或一家之主本人是女性，就空着不填。</small>
-        </label>
+        {!one && (
+          <label>
+            <span>妻子的生日（建议填）</span>
+            <input type="date" value={jia.nvBirth ?? ''} onChange={(e) => set('nvBirth', e.target.value)} />
+            <small className="alm-jia-small">就是孩子的妈妈。安床、安灶按古法看妻子的出生年。</small>
+          </label>
+        )}
         <div className="alm-jia-compass">
           <span className="alm-jia-label">房子大门朝哪个方向（必填）</span>
           <p>站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门）：</p>

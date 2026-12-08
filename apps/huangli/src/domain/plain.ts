@@ -250,12 +250,12 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
 }
 
 /** 「我家」配合（server/xiangzhu.ts）的白话：不出「事主」「本命」「天克地冲」等术语（创始人 2026-12-07）。原话仍在「看原文」里。 */
-const XZ_WHO: Record<string, string> = { 事主: '一家之主', 女主人: '妻子', 女命: '新娘', 祭主: '主祭的人' };
+const xzWho = (single: boolean): Record<string, string> => ({ 事主: single ? '你' : '丈夫', 女主人: single ? '你' : '妻子', 女命: '新娘', 祭主: '主祭的人' });
 const XZ_NIAN = (x: string) =>
   x.startsWith('岁破') ? '正对着今年的太岁（岁破）' : x.startsWith('坐三煞') ? '今年犯三煞' : x.startsWith('年克') ? '今年的年运克它' : x.startsWith('阴府') ? '今年逢阴府太岁' : x;
-const XZ: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^(事主|女主人|女命|祭主)\S+命与日柱\S+天克地冲$/, (m) => `这天和${XZ_WHO[m[1]]}的出生年正面相冲（天干、地支都冲），古书说最要避开`],
-  [/^日支\S冲(事主|女主人|女命|祭主)本命\S$/, (m) => `这天和${XZ_WHO[m[1]]}的生肖相冲`],
+const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>) => string][] = [
+  [/^(事主|女主人|女命|祭主)\S+命与日柱\S+天克地冲$/, (m, who) => `这天和${who[m[1]]}的出生年正面相冲（天干、地支都冲），古书说最要避开`],
+  [/^日支\S冲(事主|女主人|女命|祭主)本命\S$/, (m, who) => `这天和${who[m[1]]}的生肖相冲`],
   [/^天比地冲/, () => '这天和出生年天干相同、地支相冲：《协纪辨方书》说要避，《永吉通书》说不必'],
   [/^本命羊刃日/, () => '这天是出生年的「羊刃」日，古书说稍有不利'],
   [/^本命天罡四煞/, () => '这天是出生年的「四煞」日，古书说稍有不利'],
@@ -287,10 +287,10 @@ const XZ: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^合解冲：当日冲房子坐向/, () => '这天冲房子朝向，这个时辰相合，能化解'],
   [/^\S时与房子坐向(六合|三合)$/, () => '和房子朝向相合'],
 ];
-export function plainXz(s: string): string {
+export function plainXz(s: string, single = false): string {
   for (const [re, f] of XZ) {
     const m = re.exec(s);
-    if (m) return f(m);
+    if (m) return f(m, xzWho(single));
   }
   return s;
 }

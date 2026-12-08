@@ -2,7 +2,7 @@
  * 起名字库（D-0015）：《通用规范汉字表》8105 字 → 繁体 → 康熙笔画（偏旁按部首本字还原）＋带声调拼音。
  *
  * 用法（仓库根目录）：
- *   node docs/sources/scripts/B092-B096-起名/build_zi.cjs <Unihan 解压目录>
+ *   node docs/sources/scripts/B092-B096-起名/build_zi.cjs <Unihan 解压目录> <cjkvi-ids 的 ids.txt>
  *   Unihan.zip 从 https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip 下载后解压（不进 Git）；
  *   本次用的是 Unicode 18.0.0 版（文件头 2026-07-31），zip 的 sha256 = 4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e。
  *   依赖 apps/huangli 里的 opencc-js（开发依赖）与 pinyin-pro。
@@ -12,7 +12,14 @@
  *   这就是起名书说的「偏旁还原」：氵→水 4、扌→手 4、忄→心 4、犭→犬 4、礻→示 5、王→玉 5、衤→衣 6、艹→艸 6、
  *   月(肉)→肉 6、辶→辵 7、右阝→邑 7、左阝→阜 8（合编稿第一节）。
  *   不是可还原部首的字取繁体实写笔画（Unihan kTotalStrokes 的台湾字形值）。
- *   shortcut: 只还原「作部首」的那个偏旁；合编默认「全部还原」（如酒的氵不是部首），要拆字数据才能做到，遇到再按例外表补。
+ *   偏旁全部还原（创始人 2026-12-07 选定「下载拆字表，全部还原」，D-0015 D8）：不作部首的氵扌忄犭礻衤与左边的王（玉）也按本字计，
+ *     如酒＝氵(水4)＋酉 7＝11、匯＝匚＋淮(氵)＝14、初＝衤(衣6)＋刀＝9。
+ *     拆字用 cjkvi-ids 的 ids.txt（https://github.com/cjkvi/cjkvi-ids，GPLv2；原始文件不进 Git，只入库算出的笔画）；
+ *     本次 ids.txt 的 sha256 = bfc70a8c09f9f5616ebf0543bd6681e67314e9f7ae2307e5ae8c6f15bdc5c6a6（2026-12-07 取自 master）。
+ *     旧字形：「成」作偏旁按 7 画（城 10、誠 14，书中一致）。
+ *     不作部首的艹、辶、阝不还原：试过一并还原（V1，脚本历史见提交说明），与书中已录字的一致数反而下降，且出现蓮 20、護 23 这类书中没有的数；
+ *     B092 自己也是燁 16（華里的艹不还原）。与三书逐字比对：B092 295／317、B094 69／75、B095 1210／1280（B095 只还原部首，差异属预期）。
+ *     shortcut: 「月」作偏旁分不清月亮还是肉，不还原（作部首的肉月照上一步还原）；其他新旧字形差异遇到再补。
  *   一至十按数值计画（合编稿统一口径）。
  * 拼音：以 Unihan kTGHZ2013（《通用规范汉字表》所注读音）为准，另存 pinyin-pro 的多音读法作参考。
  */
@@ -26,7 +33,53 @@ const OpenCC = require(path.join(app, 'opencc-js'));
 const toTrad = OpenCC.Converter({ from: 'cn', to: 't' });
 
 const dir = process.argv[2];
-if (!dir) throw new Error('用法：node build_zi.cjs <Unihan 解压目录>');
+const idsFile = process.argv[3];
+if (!dir || !idsFile) throw new Error('用法：node build_zi.cjs <Unihan 解压目录> <ids.txt>');
+
+// ---- 拆字：字 → 结构式（优先取标 T 的台湾字形写法）
+const IDS = new Map();
+for (const line of fs.readFileSync(idsFile, 'utf8').split(/\r?\n/)) {
+  if (!line.startsWith('U+')) continue;
+  const [, ch, ...alts] = line.split('\t');
+  const pick = alts.find((a) => /\[[^\]]*T[^\]]*\]/.test(a)) ?? alts[0];
+  if (pick) IDS.set(ch, pick.replace(/\[[^\]]*\]/g, '').trim());
+}
+const IDC = (c) => c >= '⿰' && c <= '⿻';
+const arity = (c) => (c === '⿲' || c === '⿳' ? 3 : 2);
+/** 拆成最底层的偏旁，记下是否在左右结构的左边。 */
+function leaves(ch, depth = 0, left = false) {
+  const ids = IDS.get(ch);
+  if (depth > 6 || !ids || ids === ch || ADD[ch] != null) return [{ c: ch, left }];
+  const cs = [...ids];
+  let i = 0;
+  const walk = (l) => {
+    const c = cs[i++];
+    if (c === undefined) return [];
+    if (!IDC(c)) return leaves(c, depth + 1, l);
+    const n = arity(c);
+    const out = [];
+    for (let k = 0; k < n; k++) out.push(...walk((c === '⿰' || c === '⿲') && k === 0));
+    return out;
+  };
+  return walk(left);
+}
+/** 不作部首时也还原的偏旁加几画（相对繁体实写）；王只在左边（玉字旁）才算。 */
+const ADD = { 氵: 1, 扌: 1, 忄: 1, 犭: 1, 礻: 1, 衤: 1, 成: 1 };
+const addOf = (x) => (x.c === '王' ? (x.left ? 1 : 0) : ADD[x.c] ?? 0);
+/** 作部首的那一个偏旁已还原：部首号 → 它在拆字里的样子。 */
+const RAD_FORM = { 85: ['氵'], 64: ['扌'], 61: ['忄'], 94: ['犭'], 113: ['礻'], 145: ['衤'], 96: ['王'] };
+/** 不作部首的偏旁还原后多出的画数。 */
+function extra(ch) {
+  if (ch === '成') return 0;
+  const rad = Number(((U.get(ch)?.kRSUnicode ?? '').match(/^(\d+)/) ?? [])[1]);
+  const ls = leaves(ch).filter((x) => addOf(x) > 0);
+  const own = RAD_FORM[rad];
+  if (own) {
+    const k = ls.findIndex((x) => own.includes(x.c));
+    if (k >= 0) ls.splice(k, 1);
+  }
+  return ls.reduce((s, x) => s + addOf(x), 0);
+}
 
 // ---- 读 Unihan：码位 → 字段 → 值
 const U = new Map();
@@ -59,6 +112,11 @@ const totalHant = (ch) => {
  */
 function kangxi(ch) {
   if (NUM[ch]) return NUM[ch];
+  const b = kangxiRad(ch);
+  return b == null ? b : b + extra(ch);
+}
+/** 只还原作部首的偏旁（上一版算法；全部还原在此基础上加 extra）。 */
+function kangxiRad(ch) {
   const total = totalHant(ch);
   const rs = U.get(ch)?.kRSUnicode;
   const m = rs ? /^(\d+)('*)\.(-?\d+)/.exec(rs.split(' ')[0]) : null;
@@ -125,12 +183,13 @@ const assert = (c, m) => { if (!c) throw new Error('自检失败：' + m); };
 assert(out.length === 8105, `《通用规范汉字表》应为 8105 字，实得 ${out.length}`);
 assert(byZi.get('河').kx === 9 && byZi.get('汇').fan === '匯' && byZi.get('四').kx === 4, '例字：河 9、汇→匯、四按数值 4');
 assert(byZi.get('张').kx === 11 && byZi.get('陈').kx === 16 && byZi.get('芳').kx === 10, '例字：张 11、陈 16（左阝 8）、芳 10（艹 6）');
+assert(byZi.get('酒').kx === 11 && byZi.get('汇').kx === 14 && byZi.get('城').kx === 10 && byZi.get('诚').kx === 14, '偏旁还原：酒 11、匯 14；旧字形 城 10、誠 14');
 assert(out.every((e) => e.py.length > 0), '每字都有拼音');
 
 const meta = {
   source: 'Unicode Unihan 18.0.0（Unicode License v3）：kTGHZ2013《通用规范汉字表》字目与读音、kTraditionalVariant 繁体、kRSUnicode 部首余画、kTotalStrokes；opencc-js 1.4.2（MIT／Apache-2.0）定首选繁体；pinyin-pro 3.29.5（MIT）补多音读法',
   decision: '创始人 2026-12-07：「这个要做选康熙笔画库和带声调的拼音库」「同意，建字库」（D-0015）',
-  rule: '康熙笔画 = 繁体字部首本字笔画 + 余画（偏旁按部首还原）；一至十按数值；一简多繁的字列 fan_all，让用户按字义确认',
+  rule: '康熙笔画 = 繁体字部首本字笔画 + 余画；不作部首的氵扌忄犭礻衤与左王也按本字还原（拆字据 cjkvi-ids，GPLv2）；「成」按旧字形 7 画；一至十按数值；一简多繁的字列 fan_all，让用户按字义确认',
   note: 'z 简体字；fan 首选繁体；kx 康熙笔画（按 fan）；bu 繁体字的康熙部首号（1–214）；bihua_fan 繁体实写笔画；bihua_jian 简体笔画；py 规范读音（带声调）；py_more pinyin-pro 给出的其他读法。生成：docs/sources/scripts/B092-B096-起名/build_zi.cjs',
   count: out.length,
   multi_fan: multi,
@@ -143,3 +202,7 @@ fs.writeFileSync(
 );
 console.log(`字库 ${out.length} 字；一简多繁 ${multi}；查不到康熙笔画 ${noKx}`);
 console.log(`三书已录 ${book.length} 字：一致 ${cmp.same}，不一致 ${cmp.diff.length}，本库未收 ${cmp.notInLib.length}`);
+for (const src of ['B092', 'B094', 'B095']) {
+  const all = book.filter((b) => b.src === src && !cmp.notInLib.includes(b)).length;
+  console.log(`  ${src}：${all - cmp.diff.filter((d) => d.src === src).length}／${all} 一致`);
+}

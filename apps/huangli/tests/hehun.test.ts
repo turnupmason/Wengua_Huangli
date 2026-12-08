@@ -43,6 +43,8 @@ describe('八字合婚（B080）', () => {
     expect(r.summary).not.toMatch(/\d项/); // 不出「几项」这类内部计数（创始人 2026-12-07）
     expect(r.items.every((i) => i.verdict === '参考' || i.short)).toBe(true);
     // 婚期写成公历起止：2026 年农历六月已过，最早是农历十二月（2027 年 1–2 月）
+    expect(r.hubu.text).toMatch(/缺|不缺/);
+    expect(Object.values(r.hubu.male).reduce((x, y) => x + y, 0)).toBe(8);
     expect(r.plan.best[0]).toMatch(/^2027年1月\d+日至2月\d+日（农历十二月）$/);
   });
 

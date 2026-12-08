@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { baziCount, goodCombos, gradeOf, norm81, peizi, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
+import { SANCAI_RANK, baziCount, goodCombos, gradeOf, norm81, peizi, sancaiOf, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
 import { plainXz } from '../src/domain/plain';
 
 const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
@@ -136,7 +136,8 @@ describe('起名：自动配字', () => {
 
 describe('「我家」配合的白话', () => {
   it('不出事主、本命、天克地冲', () => {
-    expect(plainXz('事主庚午命与日柱甲子天克地冲')).toBe('这天和一家之主的出生年正面相冲（天干、地支都冲），古书说最要避开');
+    expect(plainXz('事主庚午命与日柱甲子天克地冲')).toBe('这天和丈夫的出生年正面相冲（天干、地支都冲），古书说最要避开');
+    expect(plainXz('事主庚午命与日柱甲子天克地冲', true)).toContain('这天和你的出生年');
     expect(plainXz('日支子冲女主人本命午')).toBe('这天和妻子的生肖相冲');
     expect(plainXz('房子坐向（子山）今年逢岁破（午年冲子）')).toBe('房子这个朝向正对着今年的太岁（岁破）');
     expect(plainXz('辰时与房子坐向六合')).toBe('和房子朝向相合');
@@ -146,4 +147,24 @@ describe('「我家」配合的白话', () => {
 it('恢复为规范字的异体（淼、喆）不提示淘汰', () => {
   expect(yitizi.has('喆') || yitizi.has('淼')).toBe(true);
   expect(yongziHints('张', '淼喆', '', lib, yitizi, nannv).join('')).not.toContain('淘汰');
+});
+
+describe('起名：三才（D6）', () => {
+  const sc = { b095: D('B095-sancai.json'), b093: D('B093-sancai.json') };
+  it('125 组都判得出等级；书中缺的火金金、火水水用《姓名判断术批判》补', () => {
+    const W = ['木', '火', '土', '金', '水'];
+    const num: Record<string, number> = { 木: 1, 火: 3, 土: 5, 金: 7, 水: 9 };
+    let b93 = 0;
+    for (const a of W) for (const b of W) for (const c of W) {
+      const r = sancaiOf({ tian: num[a], ren: num[b], di: num[c], wai: 2, zong: 1 }, sc);
+      expect(SANCAI_RANK[r.grade], a + b + c).toBeTypeOf('number');
+      if (r.src.includes('姓名判断术批判')) b93++;
+    }
+    expect(b93).toBe(2);
+  });
+});
+
+it('笔画：不作部首的氵等也还原（酒 11、匯 14、初 9），「成」按旧字形（城 10）；艹、辶不作部首时不还原（燁 16）', () => {
+  const kx = (c: string) => lib.get(c)!.kx;
+  expect([kx('酒'), kx('汇'), kx('初'), kx('城'), kx('烨'), kx('河')]).toEqual([11, 14, 9, 10, 16, 9]);
 });

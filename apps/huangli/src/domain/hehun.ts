@@ -7,6 +7,7 @@
  */
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 import { CHONG, GAN, ZHI, ke, xing, zhiAt, zi } from './ganzhi';
+import { WX5, baziCount } from './qiming';
 
 export interface HehunPerson { y: number; m: number; d: number; /** 出生时（0–23），不知可省 */ hh?: number | null }
 export interface Bazi { year: string; month: string; day: string; time: string | null; nayin: string; yearSolar: number }
@@ -20,7 +21,19 @@ export type Verdict = '吉' | '中' | '凶' | '参考';
 export interface HehunItem { method: string; src: string; verdict: Verdict; about: string; text: string; short: string }
 /** 婚期建议：近几年里两人都不忌的年份、宜用与该避的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。 */
 export interface HehunPlan { years: number[]; avoid: string; months: string; avoidMonths: string; best: string[]; ok: string[] }
-export interface HehunResult { male: Bazi; female: Bazi; items: HehunItem[]; summary: string; plan: HehunPlan }
+/** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
+export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
+export interface HehunResult { male: Bazi; female: Bazi; items: HehunItem[]; summary: string; plan: HehunPlan; hubu: Hubu }
+/** 每种方法看的是什么（一句话，总览里放在方法名后）。 */
+export const LOOK: Record<string, string> = {
+  纳音合婚: '看两人出生年的五行配不配',
+  属相合婚: '看两人的生肖合不合、冲不冲',
+  吕才九宫合婚: '按出生年各定一个「命宫」，看两宫配成上、中、下哪一等',
+  配婚年表: '查书末按出生年列的「宜配」名单',
+  孤辰寡宿: '看生辰里有没有古书说主孤单、晚婚的「孤辰」「寡宿」',
+  八字对看: '看两人生日的天干地支是相合还是相冲',
+  生日里的婚姻忌讳: '看两人的生日是不是古书说不利婚姻的那几种',
+};
 
 /** 四柱（年按立春分界；不知时辰则时柱空）。 */
 export function baziOf(p: HehunPerson): Bazi {
@@ -178,8 +191,20 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const graded = items.filter((i) => i.verdict !== '参考');
   const good = graded.filter((i) => i.verdict === '吉').map((i) => i.method);
   const badOnes = graded.filter((i) => i.verdict === '凶').map((i) => i.method);
+  // 五行互补
+  const cnt = (x: Bazi) => baziCount([x.year, x.month, x.day, ...(x.time ? [x.time] : [])]);
+  const mc = cnt(M);
+  const fc = cnt(F);
+  const mq = WX5.filter((w) => !mc[w]);
+  const fq = WX5.filter((w) => !fc[w]);
+  const fills = (q: readonly string[], other: Record<string, number>) => q.filter((w) => other[w] > 0);
+  const hubuText = !mq.length && !fq.length
+    ? '两人的八字五行都不缺，谈不上谁补谁，这一条平常。'
+    : [mq.length ? `男方缺${mq.join('、')}，${fills(mq, fc).length === mq.length ? (mq.length > 1 ? '女方正好都有' : '女方正好有') : fills(mq, fc).length ? `女方有${fills(mq, fc).join('、')}` : '女方也没有'}` : '男方五行不缺',
+       fq.length ? `女方缺${fq.join('、')}，${fills(fq, mc).length === fq.length ? (fq.length > 1 ? '男方正好都有' : '男方正好有') : fills(fq, mc).length ? `男方有${fills(fq, mc).join('、')}` : '男方也没有'}` : '女方五行不缺'].join('；') + '。';
+  const hubuOk = !mq.length && !fq.length ? null : fills(mq, fc).length === mq.length && fills(fq, mc).length === fq.length;
   const head = !badOnes.length ? '整体相合，没有明显不合的地方' : good.length > badOnes.length ? `大体相合，只有${badOnes.join('、')}差一些` : good.length === badOnes.length ? `好坏参半：${good.join('、')}好，${badOnes.join('、')}差一些` : `不合的地方偏多：${badOnes.join('、')}`;
-  const summary = `${head}。古人合婚最看重两人八字能不能互补，下面各项只作参考。`;
+  const summary = `${head}。${hubuOk === true ? '两人八字五行正好互相补上，这是古人合婚最看重的一条。' : hubuOk === false ? '两人八字五行没有完全互相补上，古人合婚最看重这一条，请看下面「两人五行能不能互补」。' : ''}`;
   const avoidZ = new Set([mx1, mx2, fx1]);
   const years: number[] = [];
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) if (!avoidZ.has(ZHI[(((y - 4) % 12) + 12) % 12])) years.push(y);
@@ -206,5 +231,5 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 先说吉，再说平，再说凶；婚期类（参考）单列在后
   const rank: Record<Verdict, number> = { 吉: 0, 中: 1, 凶: 2, 参考: 3 };
   items.sort((x, y) => rank[x.verdict] - rank[y.verdict]);
-  return { male: M, female: F, items, summary, plan };
+  return { male: M, female: F, items, summary, plan, hubu: { male: mc, female: fc, text: hubuText, ok: hubuOk } };
 }

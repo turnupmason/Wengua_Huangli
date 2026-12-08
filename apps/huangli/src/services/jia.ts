@@ -16,6 +16,9 @@ export interface Jia {
   nvTime?: string;
   /** 住宅坐山（二十四山之一）。 */
   shan?: string;
+  /** 单身（创始人 2026-12-07：直接说人——夫妻填丈夫、妻子；单身填自己）。单身女性的生年同时当女命用（安床、作灶）。 */
+  single?: boolean;
+  sex?: '男' | '女';
 }
 
 const KEY = 'huangli.jia.v1';
@@ -34,7 +37,8 @@ export function yearGz(birth?: string, time?: string): string | undefined {
 }
 
 export const zhuOf = (j: Jia): Zhu | undefined => {
-  const z: Zhu = { gz: yearGz(j.birth, j.time), nv: yearGz(j.nvBirth, j.nvTime), shan: j.shan || undefined };
+  const own = yearGz(j.birth, j.time);
+  const z: Zhu = { gz: own, nv: j.single ? (j.sex === '女' ? own : undefined) : yearGz(j.nvBirth, j.nvTime), shan: j.shan || undefined };
   return z.gz || z.nv || z.shan ? z : undefined;
 };
 

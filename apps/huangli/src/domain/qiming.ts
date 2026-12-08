@@ -2,7 +2,7 @@
  * 起名（推算 › 起名；创始人 2026-12-07 定口径，docs/decisions/0015-qiming.md）。纯前端计算，姓名、生辰不上传。
  * - 笔画：起名字库（docs/sources/data/qiming-zi.json）的康熙笔画，偏旁按部首本字还原、一至十按数值。
  * - 五格：《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》三书合编（docs/knowledge/qiming/起名-五格合编.md）。
- * - 81 数等级：只用《五行起名详解》（D4）。三才只列五行，不判吉凶（两书作者都不按生克判凶）。
+ * - 81 数等级：只用《五行起名详解》（D4）。三才判吉凶（D6）：《易经与起名》125 组表，缺的两组用《姓名判断术批判》补。
  * - 读音、用字：《起名指南》第十二章等（docs/sources/scripts/B096-起名指南/yinyun_check.py 的同一套规则）。
  * - 八字（选填，D1）：只数八个字的五行（不计藏干），列出缺的五行，看名字补没补上。
  */
@@ -66,7 +66,7 @@ export const gradeOf = (n: number, t: Shu81) => t.get(norm81(n))!;
 
 const SHENG: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
 const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
-/** a 对 b 的关系，只作说明（三才不判吉凶）。 */
+/** a 对 b 的五行关系（相生、相克、比和），三才一节的说明用。 */
 export function relWord(a: string, b: string): string {
   if (a === b) return '相同';
   if (SHENG[a] === b) return `${a}生${b}`;
@@ -92,6 +92,28 @@ export function goodCombos(xing: number[], len: 1 | 2, t: Shu81): number[][] {
   }
   return out;
 }
+
+// ---------------------------------------------------------------- 三才（D6：判吉凶，创始人 2026-12-07「这些都要做」）
+
+export interface SancaiTables {
+  b095: { items: { 天: string; 人: string; 地: string; 等级: string; 要点: string }[] };
+  b093: { chenggong_tian_ren: { pair: string; jx: string; kw: string }[]; jichu_ren_di: { pair: string; jx: string; kw: string }[] };
+}
+export interface Sancai { wx: string; grade: string; say: string; src: string }
+/** 书中要点里讲疾病、死亡的分句不给用户看（不作医疗、生死断言），其余照列。 */
+const noIllness = (s: string) => s.split(/[，；]/).filter((x) => x && !/病|脑|肺|心脏|呼吸|血|发狂|死|夭|短命|残|伤身/.test(x)).join('，');
+/** 天、人、地三格五行合判：《易经与起名》125 组表；书中缺的两组（火金金、火水水）用《姓名判断术批判》成功运（天配人）＋基础运（人配地）。 */
+export function sancaiOf(w: Wuge, t: SancaiTables): Sancai {
+  const [a, b, c] = [w.tian, w.ren, w.di].map(wxOfNum);
+  const hit = t.b095.items.find((x) => x.天 === a && x.人 === b && x.地 === c && x.等级 !== '书中缺');
+  if (hit) return { wx: a + b + c, grade: hit.等级, say: noIllness(hit.要点), src: '《易经与起名》' };
+  const cg = t.b093.chenggong_tian_ren.find((x) => x.pair === a + b)!;
+  const jc = t.b093.jichu_ren_di.find((x) => x.pair === b + c)!;
+  const grade = cg.jx === '吉' && jc.jx === '吉' ? '吉' : cg.jx === '凶' && jc.jx === '凶' ? '凶' : '半吉';
+  return { wx: a + b + c, grade, say: noIllness(`${cg.kw}，${jc.kw}`), src: '《姓名判断术批判》' };
+}
+/** 等级排先后用：吉 > 小吉、中吉 > 半吉 > 半凶 > 凶。 */
+export const SANCAI_RANK: Record<string, number> = { 吉: 4, 中吉: 3, 小吉: 3, 半吉: 2, 半凶: 1, 凶: 0 };
 
 // ---------------------------------------------------------------- 字形五行（《五行起名详解》偏旁十组，按部首）
 
@@ -211,21 +233,24 @@ const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.codePointAt
 
 /**
  * 给定姓，从候选字里配出人格、地格、总格都是吉数，读音没有《起名指南》所说毛病的名字。
- * que：八字缺的五行（没填生日为空）；配上所缺五行的排在前面。同一个字最多出现两次。
+ * 排序（最吉的在前，创始人 2026-12-07）：补上八字所缺五行多的 → 三才等级高的 → 天格、外格也吉的。同一个字最多出现两次。
  */
-export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, max = 120): Peizi[] {
+export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120): Peizi[] {
   const byN = new Map<number, PoolZi[]>();
   for (const p of pool) byN.set(p.n, [...(byN.get(p.n) ?? []), p]);
-  const raw: { zs: PoolZi[]; c: number[]; fill: string[]; k: number }[] = [];
+  const raw: { zs: PoolZi[]; c: number[]; fill: string[]; k: number; score: number }[] = [];
   for (const c of goodCombos(xingN, len, t81)) {
+    const w = wuge(xingN, c)!;
+    // 同样补五行时：三才等级高的在前，再看天格、外格是否也吉
+    const base = (sancai ? SANCAI_RANK[sancaiOf(w, sancai).grade] ?? 0 : 0) * 10 + [w.tian, w.wai].filter((n) => gradeOf(n, t81) === '吉').length;
     const [la, lb] = c.map((n) => byN.get(n) ?? []);
     const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小').map((b) => [a, b]));
     for (const zs of pairs) {
       const fill = que.filter((q) => zs.some((z) => z.wx === q));
-      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')) });
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });
     }
   }
-  raw.sort((a, b) => b.fill.length - a.fill.length || a.k - b.k);
+  raw.sort((a, b) => b.score - a.score || a.k - b.k);
   const used = new Map<string, number>();
   const out: Peizi[] = [];
   for (const r of raw) {

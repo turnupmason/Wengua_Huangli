@@ -7,7 +7,7 @@ import { TIERS, compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './
 import { plainYxj, plainZonghe } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
-const KEY_LOSS = ['与一家之主的生年、房子朝向配合较差', '说可以的古书比它少、说不宜的比它多', '《协纪辨方书》排的等次较低', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
+const KEY_LOSS = ['与家里人的出生年、房子朝向配合较差', '说可以的古书比它少、说不宜的比它多', '《协纪辨方书》排的等次较低', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
 

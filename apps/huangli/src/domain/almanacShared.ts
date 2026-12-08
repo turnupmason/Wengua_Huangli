@@ -308,9 +308,9 @@ export function menXiang(shan: string): { dir: string; from: number; to: number 
   const c = i * 15;
   return { dir: DIR16[i], from: (c - 7.5 + 360) % 360, to: c + 7.5 };
 }
-/** 「我家」资料的白话：一家之主属什么、妻子属什么、大门朝某方（创始人 2026-12-07：不说「家长」「女主人」、不出干支）。 */
+/** 「我家」资料的白话：丈夫（单身说「你」）属什么、妻子属什么、大门朝某方（创始人 2026-12-07：直接说人、不出干支）。 */
 const shuOf = (gz: string) => `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}`;
-export const zhuPlain = (z: Zhu) => [z.gz && `一家之主${shuOf(z.gz)}`, z.nv && `妻子${shuOf(z.nv)}`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
+export const zhuPlain = (z: Zhu, single = false) => [z.gz && `${single ? '你' : '丈夫'}${shuOf(z.gz)}`, !single && z.nv && `妻子${shuOf(z.nv)}`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
 export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */

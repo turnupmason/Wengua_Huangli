@@ -14,7 +14,7 @@ import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { plainXz } from '../domain/plain';
 /** 时辰盘里按你家算的那几条译成白话。 */
-const mineXz = (x: string) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3))}` : x);
+const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
 /** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
 export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
@@ -145,7 +145,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
             <YiJi kind="yi" items={(mine ?? f).yi} none="诸事平平" />
             <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
           </div>
-          {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!)}）</p>}
+          {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!, jia.single)}）</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
@@ -199,6 +199,7 @@ export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: Re
 
 /** 逐时说明：黄黑道宜忌、算进综合的吉神凶神、单独提示；别家说法收起来。 */
 export function HourList({ hours }: { hours: ZiliaoHour[] }) {
+  const [jia] = useJia();
   return (
     <ol className="zl-hours">
       {hours.map((h) => {
@@ -215,8 +216,8 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
             {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
               <ul className="zl-marks">
-                {h.good.map((x) => <li key={x} className="is-ji"><i>吉</i>{mineXz(x)}</li>)}
-                {h.bad.map((x) => <li key={x} className="is-xiong"><i>凶</i>{mineXz(x)}</li>)}
+                {h.good.map((x) => <li key={x} className="is-ji"><i>吉</i>{mineXz(x, jia.single)}</li>)}
+                {h.bad.map((x) => <li key={x} className="is-xiong"><i>凶</i>{mineXz(x, jia.single)}</li>)}
                 {h.notes.map((x) => <li key={x} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
               </ul>
             )}
