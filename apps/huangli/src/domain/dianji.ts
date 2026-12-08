@@ -18,6 +18,30 @@ export function dianjiAccess(f: DianjiFeature, state: EntitlementState): 'open' 
   return state === 'free' ? 'locked' : state;
 }
 export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCESS[f] === 'free' || member;
+
+/**
+ * 推算每项免费试 1 次（D-0021 第 26 点，D-07、I-13）：第一次点「测算」记下，下次打开这一项就锁上（这一次打开里改了输入还能重算）。
+ * 「房子朝向配日子」用的是选日子的会员接口，不在免费试用之列。
+ * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
+ */
+const TRIAL_KEY = 'huangli.toolTrial';
+export const TRIAL_TOOLS = new Set(['qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing']);
+function trialMap(): Record<string, number> {
+  try {
+    const m = JSON.parse(localStorage.getItem(TRIAL_KEY) || '{}');
+    return m && typeof m === 'object' ? m : {};
+  } catch {
+    return {};
+  }
+}
+export const toolTried = (id: string) => !!trialMap()[id];
+export function markToolTried(id: string) {
+  try {
+    localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: 1 }));
+  } catch {
+    /* 存不了：只在这一次打开里算 */
+  }
+}
 /** 免费试读：这一篇是不是某本书的第一篇（按书目顺序）。服务器用自己建的书目判定，不信客户端。 */
 export const isTrialDoc = (index: DianjiIndex | null | undefined, path: string) =>
   !!index?.fields.some((f) => f.books.some((b) => b.docs[0]?.path === path));

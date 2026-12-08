@@ -1,0 +1,94 @@
+/** D-0021 第 21–24、26 点与第 15 点前半（「我家」可跳过、夫妻都建议填、长辈与孕妇、免费冲不冲、免费试用、满月日等级）。都不改等级。 */
+import { fireEvent, render, screen } from '@testing-library/react';
+import { leafOf, teaserOf } from '../server/almanac';
+import { markToolTried, toolTried } from '../src/domain/dianji';
+import { chongFamily, expecting, familyGz, gzOfYear, oneSide, zhuFor, type Jia } from '../src/services/jia';
+import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
+import { AlmanacLeaf } from '../src/ui/common';
+
+vi.mock('../src/services/api', async (orig) => ({
+  ...(await orig<typeof import('../src/services/api')>()),
+  fetchLeaf: async (d: string) => leafOf(d),
+}));
+
+const putJia = (j: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [j] }));
+
+describe('长辈只填出生年，只提醒冲不冲（第 23 点）', () => {
+  it('出生年推干支；长辈算进「冲到家里谁」', () => {
+    expect(gzOfYear(1956)).toBe('丙申');
+    expect(gzOfYear(1984)).toBe('甲子');
+    const j: Jia = { single: true, birth: '1990-06-15', elders: [{ name: '妈妈', year: 1956 }] };
+    expect(familyGz(j, '2026-12-08')).toEqual([['你', '庚午'], ['妈妈', '丙申']]);
+    expect(chongFamily(j, '甲申', '2026-12-08')).toEqual([{ name: '妈妈', zheng: false }]);
+    expect(chongFamily(j, '丙申', '2026-12-08')).toEqual([{ name: '妈妈', zheng: true }]);
+    expect(jiaSummary(j)).toContain('长辈：妈妈属猴');
+  });
+  it('家有孕妇只认勾选', () => {
+    expect(expecting({ kids: [{ name: '', birth: '2099-01-01' }] })).toBe(false);
+    expect(expecting({ pregnant: true })).toBe(true);
+  });
+});
+
+describe('夫妻只填一个人的生日：只按一方算（第 22、23 点）', () => {
+  it('只填了妻子：按妻子算，摘要写「只按一方算」', () => {
+    const j: Jia = { nvBirth: '1992-03-01', nvName: '儿媳' };
+    expect(oneSide(j)).toBe(true);
+    expect(zhuFor(j, 'kaiye')).toMatchObject({ gz: '壬申', who: ['儿媳', '丈夫'] });
+    expect(jiaSummary(j)).toContain('只按一方算');
+    expect(oneSide({ birth: '1990-06-15', nvBirth: '1992-03-01' })).toBe(false);
+  });
+});
+
+describe('「我家」表单（第 21、22 点）', () => {
+  beforeEach(() => localStorage.clear());
+  it('要填时不再自动摊开，提示「填了更准」', () => {
+    render(<JiaCard need="birth" />);
+    expect(screen.getByText(/下面先按通用结论挑（没按你家算）。填上生日更准/)).toBeTruthy();
+    expect((document.querySelector('details.alm-jia') as HTMLDetailsElement).open).toBe(false);
+  });
+  it('两人都是「建议填」；两人都填了要选以谁为主才能保存', () => {
+    render(<JiaCard />);
+    fireEvent.click(screen.getByRole('button', { name: '已婚' }));
+    expect(screen.getByText('丈夫的生日（建议填）')).toBeTruthy();
+    fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1990-06-15' } });
+    const save = () => screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
+    expect(save().disabled).toBe(false); // 只填一个也能存
+    fireEvent.change(document.querySelector('input[name="nvBirth"]')!, { target: { value: '1992-03-01' } });
+    expect(save().disabled).toBe(true);
+    expect(screen.getByText(/还差：以谁为主/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '妻子' }));
+    expect(save().disabled).toBe(false);
+  });
+});
+
+describe('免费用户点某一天：只给一句冲不冲你家（第 24 点）', () => {
+  beforeEach(() => localStorage.clear());
+  it('冲到长辈就点名，不给理由；不冲也说一声', async () => {
+    const leaf = leafOf('2026-12-08');
+    const year = 1900 + [...Array(120).keys()].find((k) => gzOfYear(1900 + k)[1] === leaf.chongGanzhi[1] && 1900 + k > 1930)!;
+    putJia({ single: true, birth: '1990-06-15', elders: [{ name: '爸爸', year }] });
+    const { unmount } = render(<AlmanacLeaf date="2026-12-08" free />);
+    expect(await screen.findByText(new RegExp(`冲爸爸（属${leaf.chong}）`))).toBeTruthy();
+    expect(screen.getByText(/为什么、按你另算的宜忌和时辰，是会员内容/)).toBeTruthy();
+    unmount();
+    putJia({ single: true, birth: '1990-06-15' });
+    render(<AlmanacLeaf date="2026-12-08" free />);
+    expect(await screen.findByText(/不冲你。|冲你（属/)).toBeTruthy();
+  });
+});
+
+describe('免费试用与满月日等级（第 26 点）', () => {
+  beforeEach(() => localStorage.clear());
+  it('推算每项本机记 1 次', () => {
+    expect(toolTried('hehun')).toBe(false);
+    markToolTried('hehun');
+    expect(toolTried('hehun')).toBe(true);
+    expect(toolTried('jiemeng')).toBe(false);
+  });
+  it('满月、剃胎头的免费预告带上满月那天的等级；别的事不带', () => {
+    const t = teaserOf('2027-01', 'manyue', undefined, '2027-01-05', { gz: '丙午' });
+    expect(t.day?.date).toBe('2027-01-05');
+    expect(['上吉', '次吉', '平', '凶', '大凶']).toContain(t.day?.tier);
+    expect(teaserOf('2027-01', 'banjia', undefined, '2027-01-05').day).toBeUndefined();
+  });
+});

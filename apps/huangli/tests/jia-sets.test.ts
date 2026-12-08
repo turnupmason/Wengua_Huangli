@@ -79,9 +79,13 @@ describe('以谁为主（B-12）：只换主事人', () => {
     expect(zhuPlain(lead)).toBe('妻子属猴，丈夫属马，大门朝西');
     expect(jiaSummary({ ...fam, lead: '妻子' })).toBe('妻子属猴，丈夫属马（以妻子为主）；大门朝西（老说法叫坐卯山）');
   });
-  it('以妻子为主时必填的是妻子的生日', () => {
+  it('以妻子为主：妻子没填、丈夫填了，按丈夫一方算（D-0021 第 23 点）', () => {
     expect(jiaReady({ nvBirth: '1980-09-10', lead: '妻子' }, false)).toBe(true);
-    expect(jiaReady({ birth: '1990-06-15', lead: '妻子' }, false)).toBe(false);
+    expect(jiaReady({ birth: '1990-06-15', lead: '妻子' }, false)).toBe(true);
+    expect(zhuFor({ birth: '1990-06-15', lead: '妻子' }, 'banjia')?.gz).toBe('庚午');
+    // 以丈夫为主、只填了妻子：按妻子算
+    expect(zhuFor({ nvBirth: '1980-09-10' }, 'banjia')).toMatchObject({ gz: '庚申', who: ['妻子', '丈夫'] });
+    expect(jiaReady({}, false)).toBe(false);
   });
 });
 

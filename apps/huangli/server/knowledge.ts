@@ -284,8 +284,10 @@ export async function handleKnowledgeRequest(
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
     const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
-    // 免费试读：每本书的第一篇按服务器自己的书目判定
-    const trial = what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '');
+    // 免费试读：每本书的第一篇按服务器自己的书目判定。
+    // 推算每项免费试 1 次（D-0021 第 26 点）：工具用的数据与解梦索引对所有人开放，次数只在用户本机记。
+    // shortcut: 免费试用只在本机计次（domain/dianji.ts toolTried），直接调接口或清浏览器数据就能再用；要严格限次得按账号在服务器计次
+    const trial = (what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '')) || what === 'data' || what === 'dream';
     if (!trial && !dianjiAllowed(need[what], false)) {
       const member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
       if (!member) return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };

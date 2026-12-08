@@ -415,16 +415,20 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 第三轮 D-03（D-0020）：再给本月最好那一天的日期与等级（best；并列几天给 ties），与会员「最吉」同一个挑法；理由、时辰、其余候选仍不给。
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number }; year?: { top: number; flat: number; first: string | null } } {
-  const good = eventMonth(month, event, couple, zhu).days.filter((d) => isGood(d) && (!from || d.date >= from)).sort(compareZonghe);
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number }; year?: { top: number; flat: number; first: string | null }; day?: { date: string; tier: ZongTier } } {
+  const all = eventMonth(month, event, couple, zhu).days;
+  // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
+  const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
+  const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};
+  const good = all.filter((d) => isGood(d) && (!from || d.date >= from)).sort(compareZonghe);
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const day = good[0] ? Number(good[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
-  if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length } };
+  if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length }, ...dayOf };
   const yd = eventYear(month, event, couple, zhu).days.filter((d) => !from || d.date >= from);
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期
-  return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null } };
+  return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null }, ...dayOf };
 }
 
 /** 会员部分：已核过会员资格之后。 */

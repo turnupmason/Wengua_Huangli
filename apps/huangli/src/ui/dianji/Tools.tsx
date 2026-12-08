@@ -3,7 +3,8 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { markToolTried } from '../../domain/dianji';
 import { ZHI } from '../../domain/ganzhi';
 import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -34,8 +35,12 @@ const split = (date: string, time: string) => {
 const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 寅: '3–5 点', 卯: '5–7 点', 辰: '7–9 点', 巳: '9–11 点', 午: '11–13 点', 未: '13–15 点', 申: '15–17 点', 酉: '17–19 点', 戌: '19–21 点', 亥: '21–23 点' };
 const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
+/** 免费试用中：点「测算」时记下这一项已经试过（D-0021 第 26 点）。 */
+const TrialCtx = createContext<(() => void) | null>(null);
+
 /** 输入区 + 「测算」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。 */
 function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测算' }: { title: string; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string }) {
+  const tried = useContext(TrialCtx);
   return (
     <section className="pro-card">
       <h3>{title}</h3>
@@ -45,6 +50,7 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          tried?.();
           onRun();
         }}
       >
@@ -1378,7 +1384,11 @@ function SetPick() {
   );
 }
 
-export default function Tools({ id }: { id: string }) {
+/** trial：免费用户第一次用这一项（D-0021 第 26 点）。 */
+export default function Tools({ id, trial }: { id: string; trial?: boolean }) {
+  return trial ? <TrialCtx.Provider value={() => markToolTried(id)}><ToolOf id={id} /></TrialCtx.Provider> : <ToolOf id={id} />;
+}
+function ToolOf({ id }: { id: string }) {
   const [store] = useJiaStore();
   // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
   if (id === 'qiming') return <QimingTool />;
