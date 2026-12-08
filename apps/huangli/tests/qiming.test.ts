@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SANCAI_RANK, baziCount, goodCombos, gradeOf, norm81, peizi, sancaiOf, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
+import { SANCAI_RANK, baziCount, clash, goodCombos, gradeOf, norm81, peizi, sancaiOf, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
 import { plainXz } from '../src/domain/plain';
 
 const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
@@ -88,7 +88,7 @@ describe('起名：读音与用字（《起名指南》书中例子）', () => {
     expect(has(yongziHints('李', '莉莉', '', lib, yitizi, nannv), '叠字')).toBe(true);
     expect(has(yongziHints('李', '小娟', '', lib, yitizi, nannv), '「小」字开头')).toBe(true);
     expect(has(yongziHints('王', '建国', '', lib, yitizi, nannv), '重名的人会很多')).toBe(true);
-    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '繁体字')).toBe(true);
+    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '如在中国大陆登记户口，要用规范简化字「伟」')).toBe(true);
     expect(has(yongziHints('王', '明', '', lib, yitizi, nannv), '单名')).toBe(true);
     const yi = [...yitizi].find((c) => !lib.get(c));
     if (yi) expect(has(yongziHints('王', `${yi}明`, '', lib, yitizi, nannv), '异体')).toBe(true);
@@ -131,6 +131,24 @@ describe('起名：自动配字', () => {
     expect(Math.max(...cnt.values())).toBeLessThanOrEqual(2);
     const fills = r.map((p) => p.fill.length);
     expect(fills).toEqual([...fills].sort((a, b) => b - a));
+  });
+});
+
+describe('起名：配字字表与字义', () => {
+  const zi = D('qiming-peizi.json').zi as { z: string; sex: string | null; lei: string | null }[];
+  const ziyi = D('qiming-ziyi.json').ziyi as Record<string, string>;
+  it('每个候选字都有一句不超过 12 字的字义；试用里的怪字已去掉', () => {
+    for (const e of zi) expect([...(ziyi[e.z] ?? '')].length, e.z).toBeGreaterThan(0);
+    expect(Object.values(ziyi).every((y) => [...y].length <= 12)).toBe(true);
+    expect(zi.map((e) => e.z).filter((z) => '豹徐高根严耕剑敦慎季商望'.includes(z))).toEqual([]);
+  });
+  it('刚柔相冲、两个阳刚、男名字配女名字的不配在一起', () => {
+    const P = (z: string, sex: string | null, lei: string | null) => ({ z, n: 1, wx: '', py: '', sex, lei });
+    expect(clash(P('强', '男', '刚'), P('婷', '女', '柔'))).toBe(true);
+    expect(clash(P('刚', null, '刚'), P('威', null, '刚'))).toBe(true);
+    expect(clash(P('诗', '女', null), P('鸣', '男', null))).toBe(true);
+    expect(clash(P('雅', '女', '柔'), P('婷', '女', '柔'))).toBe(false);
+    expect(clash(P('俊', '男', null), P('宁', null, null))).toBe(false);
   });
 });
 
