@@ -105,16 +105,33 @@ export async function shareDayImage(x: ShareImageContent): Promise<void> {
 export type TodayImageContent = TodayShare & { url: string };
 export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => ({ ...todayShare(...a), url: BRAND_URL });
 
-/** 今日卡竖图：日期、农历、总评、宜几项、好时辰，底下印品牌网址。版式与「把这一天告诉家人」一致。 */
+/**
+ * 今日卡竖图：日期、农历、总评、宜、忌、好时辰，底下印品牌网址。版式与「把这一天告诉家人」一致。
+ * 内容紧跟日期往下排，图的高度随内容收（第三轮 E-03：日期和总评之间空一大块）。「时辰」用绿字（E-04：好时辰不用凶色）。
+ */
 export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) {
   canvas.width = W;
-  canvas.height = H;
   const ctx = canvas.getContext('2d')!;
+  ctx.font = `600 46px ${SANS}`;
+  const sum = wrap(ctx, x.summary, W - 220, 3);
+  ctx.font = `40px ${SANS}`;
+  const rows = [
+    x.yi.length ? (['宜', `${x.yi.join('、')}${x.more ? '等' : ''}`, '#276a3f'] as const) : null,
+    x.ji.length ? (['忌', x.ji.join('、'), RED] as const) : null,
+    x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), '#276a3f'] as const) : null,
+  ]
+    .filter((r): r is NonNullable<typeof r> => !!r)
+    .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 3) }));
+  const top = 520;
+  const height = sum.length * 66 + 60 + rows.reduce((n, r) => n + r.lines.length * 58 + 30, 0);
+  // 页脚两行约占 200px；最矮按 3:4 的一半多一点，免得只有一两行时太扁
+  canvas.height = Math.min(H, Math.max(1100, top + height + 230));
+  const h = canvas.height;
   ctx.fillStyle = '#f7f1e3';
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, W, h);
   ctx.strokeStyle = RED;
   ctx.lineWidth = 4;
-  ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.strokeRect(40, 40, W - 80, h - 80);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const text = (s: string, y: number, font: string, color = '#1d1d1b') => {
@@ -127,22 +144,14 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
   text(x.date, 340, `700 92px ${SERIF}`);
   text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, '#444');
-  // 总评（居中，最多三行）、宜、好时辰；整块在日期与页脚之间上下居中，下面不留一大片空（第二轮试用 n4）
-  ctx.font = `600 46px ${SANS}`;
-  const sum = wrap(ctx, x.summary, W - 220, 3);
-  ctx.font = `40px ${SANS}`;
-  const rows = [x.yi.length ? (['宜', `${x.yi.join('、')}${x.more ? '等' : ''}`, '#276a3f'] as const) : null, x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), RED] as const) : null]
-    .filter((r): r is NonNullable<typeof r> => !!r)
-    .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 3) }));
-  const height = sum.length * 66 + 90 + rows.reduce((n, r) => n + r.lines.length * 58 + 30, 0);
-  let y = 520 + Math.max(0, (H - 160 - 520 - height) / 2);
+  let y = top;
   for (const r of sum) {
     text(r, y, `600 46px ${SANS}`, x.good ? '#276a3f' : RED);
     y += 66;
   }
   ctx.fillStyle = '#d9cdb4';
   ctx.fillRect(110, y - 30, W - 220, 2);
-  y += 60;
+  y += 40;
   ctx.textAlign = 'left';
   for (const r of rows) {
     ctx.font = `700 44px ${SERIF}`;
@@ -157,8 +166,8 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     y += 30;
   }
   ctx.textAlign = 'center';
-  text('传统择日为民俗文化参考', H - 170, `32px ${SANS}`, '#777');
-  text(x.url, H - 110, `36px ${SANS}`, RED);
+  text('传统择日为民俗文化参考', h - 170, `32px ${SANS}`, '#777');
+  text(x.url, h - 110, `36px ${SANS}`, RED);
 }
 
 export async function shareTodayImage(x: TodayImageContent): Promise<void> {

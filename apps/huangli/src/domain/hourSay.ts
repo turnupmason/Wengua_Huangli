@@ -77,9 +77,11 @@ export function hourSay(h: ZiliaoHour): string {
       h.notes.some((n) => n.startsWith('大事注意')) && '婚嫁、搬家等大事不用',
       h.notes.some((n) => n.startsWith('出门注意')) && '走陆路出远门的避开',
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
-      h.notes.some((n) => n.startsWith('时刑注意')) && '和这天相刑，介意的可避开',
+      // 前半句已说「和这天相刑」的不再说一遍（第三轮 C-16，u4）
+      h.notes.some((n) => n.startsWith('时刑注意')) && (s.includes('和这天相刑') ? '介意相刑的可避开' : '和这天相刑，介意的可避开'),
     ].filter(Boolean);
-    if (also.length) s += `；${also.join('，')}`;
+    // 「只是」接在好时辰后面，免得读成「大吉……大事不用」自相矛盾（C-16，n3）
+    if (also.length) s += `；只是${also.join('，')}`;
   }
   return `${s}。`;
 }

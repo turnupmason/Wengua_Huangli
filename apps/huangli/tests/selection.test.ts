@@ -28,4 +28,9 @@ describe('跨月详情错位（月历、列表、详情、分享指向同一天�
     expect(parseRoute('#/pick?e=banjia&m=2027-01&d=2026-12-18', '2026-12-06')).toMatchObject({ pick: { month: '2027-01', date: null } });
     expect(parseRoute('#/pick?e=hack', '2026-12-06')).toMatchObject({ pick: { event: 'all', month: '2026-12' } });
   });
+  it('越界的月份、日期回到本月并带上原值，好提示一声（第三轮 M-06）', () => {
+    expect(parseRoute('#/pick?e=banjia&m=2100-01', '2026-12-06')).toMatchObject({ bad: '2100-01', pick: { month: '2026-12' } });
+    expect(parseRoute('#/pick?d=2026-02-30', '2026-12-06')).toMatchObject({ bad: '2026-02-30' });
+    expect(parseRoute('#/pick?e=banjia&m=2027-01', '2026-12-06')).not.toHaveProperty('bad');
+  });
 });

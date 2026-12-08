@@ -14,16 +14,18 @@ const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢
  * 只留黄黑道与建除（总评也是按这两样和宜忌说的），星宿收进今日页「其他老说法」，九星挪到撕页下方单列一行（starPlain）。
  */
 const JIANCHU_PLAIN: Record<string, string> = { 建: '宜开始新事', 除: '宜除旧、打扫、治病', 满: '圆满丰收', 平: '平平常常', 定: '宜定下大事', 执: '宜守成、收账', 破: '大事不宜', 危: '凡事小心', 成: '容易办成', 收: '宜收获、收账', 开: '宜开张、开始', 闭: '宜收藏，不宜开张' };
-export function leafTags(f: { huangHei: string; jianchu: string }): { text: string; good: boolean | null }[] {
+// 诸事不宜、破日那天，黄道标签不再写「吉利」、不标绿（第三轮 A-02：绿色「黄道日·吉利」挨着「诸事不宜」）
+export function leafTags(f: { huangHei: string; jianchu: string; ji?: string[] }): { text: string; good: boolean | null }[] {
   const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日 · 吉利', true], 黑道: ['黑道日 · 不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
   const hh = HH[f.huangHei];
+  const but = hh?.[1] ? (f.ji?.includes('诸事不宜') ? '黄道日，但诸事不宜' : f.jianchu === '破' ? '黄道日，但逢破日' : '') : '';
   return [
-    hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
+    but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
     { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
   ];
 }
 
-/** 九星值日一行：「立早（凶星）」加一句白话。 */
+/** 金符九星值日一行（《玉匣记》金符经；与紫白九星不是一回事，第三轮 A-04 改名）：「立早（凶星）」加一句白话。 */
 export function starPlain(star: string): { name: string; text: string; good: boolean | null } {
   const st = STAR[star];
   if (!st) return { name: star, text: '', good: null };
@@ -38,12 +40,15 @@ const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.inclu
 const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'caiyi', 'qiuyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
 const isSang = (label: string) => groupOf(label) === '丧葬';
-/** 宜栏长列表：农事、畜牧这类城里少用的排到最后，其余照原来的好坏次序。 */
-export const yiOrder = (yi: string[]) => [...yi.filter((x) => !isFarm(x)), ...yi.filter(isFarm)];
-/** 总评挑的几项：常用事在前，其次别的，再次农牧；丧葬类不进总评，除非只剩丧葬类。 */
+/**
+ * 宜栏按常用程度排：常用事（COMMON 的次序）在前，其次别的，再次丧葬，农事畜牧最后；同一档照原来的好坏次序（第三轮 H-03、H-04：
+ * 填了「我家」后宜项变多、安葬排到最前；总评说「宜搬家」，前 8 项里却找不到）。
+ */
+const yiRank = (x: string) => { const i = COMMON.indexOf(LABEL_ID.get(x)!); return i >= 0 ? i : isFarm(x) ? 300 : isSang(x) ? 200 : 100; };
+export const yiOrder = (yi: string[]) => [...yi].sort((a, b) => yiRank(a) - yiRank(b));
+/** 总评挑的几项：与宜栏同一次序，丧葬类不进总评，除非只剩丧葬类。 */
 export function yiTop(yi: string[]): string[] {
-  const rank = (x: string) => { const i = COMMON.indexOf(LABEL_ID.get(x)!); return i >= 0 ? i : isFarm(x) ? 200 : 100; };
-  const rest = yi.filter((x) => !isSang(x)).sort((a, b) => rank(a) - rank(b));
+  const rest = yiOrder(yi).filter((x) => !isSang(x));
   return rest.length ? rest : yi;
 }
 

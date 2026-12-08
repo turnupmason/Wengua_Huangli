@@ -66,6 +66,24 @@ export const taishenOf = (ganzhi: string) => {
   const t = (TAISHEN.day as Record<string, TaishenDay>)[ganzhi];
   return `${t.zhan}，${t.fang}`;
 };
+/** 胎神所占之处的白话（第三轮 H-06，n2：「厨灶栖」没写白话）：先认两字词，再认单字。 */
+const TS_WORD: [string, string][] = [
+  ['仓库', '仓库'], ['房床', '卧房的床'], ['碓磨', '石碓石磨'], ['鸡栖', '鸡窝'], ['大门', '大门'], ['身床', '孕妇睡的床'],
+  ['门', '门口'], ['床', '床'], ['厨', '厨房'], ['灶', '灶台'], ['炉', '炉子'], ['厕', '厕所'], ['碓', '石碓（舂米的石臼）'], ['磨', '石磨'],
+  ['户', '门户'], ['窗', '窗'], ['堂', '厅堂'], ['房', '卧房'], ['仓', '仓房'], ['栖', '鸡窝'],
+];
+export function taishenPlace(zhan: string): string {
+  const out: string[] = [];
+  for (let s = zhan.replace(/^占/, ''); s; ) {
+    const w = TS_WORD.find(([k]) => s.startsWith(k));
+    if (!w) { out.push(s[0]); s = s.slice(1); continue; }
+    if (!out.includes(w[1])) out.push(w[1]);
+    s = s.slice(w[0].length);
+  }
+  return out.join('、');
+}
+/** 「外东南」→「屋外东南方」，「房内北」→「屋里北边」。 */
+const taishenFang = (fang: string) => fang.replace(/^外(.+)$/, '屋外$1方').replace(/^房内(.+)$/, '屋里$1边');
 /** 逐月胎神按农历月，不问节气；闰月按本月。 */
 const taishenMonth = (lunarMonth: number) => (TAISHEN.month as Record<string, string>)[MONTH_CN[Math.abs(lunarMonth) - 1]];
 
@@ -182,7 +200,8 @@ export function todayZiliao(date: string): AlmanacZiliao {
   sections.push({
     id: 'taishen',
     title: '胎神占方',
-    now: `${taishenOf(f.ganzhi)}。`,
+    // 一句白话：日胎神、月胎神都在主行里（第三轮 H-06：月胎神藏在「看依据」里；n2：没有孕妇的不用管）
+    now: `这天在${taishenPlace(ts.zhan)}一带、${taishenFang(ts.fang)}；这个月在${taishenPlace(tsMonth)}。家里没有孕妇不用管。`,
     rows: [
       [`${f.ganzhi}日`, taishenOf(f.ganzhi)],
       [`农历${MONTH_CN[Math.abs(lunar.getMonth()) - 1]}月`, tsMonth],
@@ -227,7 +246,12 @@ export function todayZiliao(date: string): AlmanacZiliao {
     id: 'yunqi',
     title: `五运六气（${yqGz}年）`,
     // 第一层只说一句白话（第二轮试用 n1、u1：「太羽流衍之纪」「君位臣」看不懂），术语表在「看依据」里
-    now: `这一年${WUYUN[j(dy.wuxing)]}气${tai === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[j(yq.sitian)]}，下半年偏${LIUQI[j(yq.zaiquan)]}。`,
+    // 上下半年与全年底子分开说，不写成「寒气偏重；上半年偏热」两句打架（第三轮 H-02，u1）
+    now: (() => {
+      const [all, up, down] = [WUYUN[j(dy.wuxing)], LIUQI[j(yq.sitian)], LIUQI[j(yq.zaiquan)]];
+      const base = tai === '太过' ? `全年底子${all}气偏多` : `全年底子${all}气不足`;
+      return `上半年偏${up}，下半年偏${down}；${base}${tai === '太过' && all !== up && all !== down ? '，冷热干湿会交替' : ''}。`;
+    })(),
     rows: [
       ['大运', `${j(dy.wuxing)}运${tai}（${j(dy.yin)}，${j(dy.ji)}）`],
       ['司天（管上半年）', qiOf(j(yq.sitian))],

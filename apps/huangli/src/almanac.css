@@ -3,7 +3,7 @@
   --xuan: #f6f1e4; --card: #fbf8f0; --leaf: #fffdf8; --mo: #17252a; --mo-2: #3d4a4e; --mo-3: #6b7577; --rule: rgba(23, 37, 42, 0.1); --rule-2: rgba(23, 37, 42, 0.16);
   --ji: #276a3f; --ji-bg: rgba(39, 106, 63, 0.1); --xiong: #b8322a; --xiong-bg: rgba(184, 50, 42, 0.08); --jin: #745f35; --zhu: #ac5145; --zhu-2: #93372d;
   --on-ji: #fff; --zhu-bg: #ac5145; --zhu-soft: rgba(172, 81, 69, 0.1);
-  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 20px; --fs-2xl: 24px;
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   --hd: 'WenguaSerifHeading', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --bd: 'WenguaSerif', 'Noto Serif SC', 'Songti SC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
@@ -24,10 +24,11 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
   .alm-page { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: 'head head' 'pick pick' 'cal side' 'foot foot'; column-gap: 28px; row-gap: 18px; }
   .alm-page > .alm-side { position: sticky; top: 16px; }
 }
-/* 桌面选日子：右栏详情很长，左栏日历跟着屏幕走，不再留一大片空白（AI 用户 n4）。
-   左栏比屏幕高时在栏内滚动，排行和候选列表不会被日历压住。 */
+/* 桌面选日子：右栏详情很长，只让日历跟着屏幕走（AI 用户 n4）；排行、候选列表照常在页面里滚动，
+   往上滚时盖过日历，不再困在一个栏内滚动的小框里（第三轮 n4 B4：1280×720 看不到候选）。 */
 @media (min-width: 1000px) {
-  .app .alm-page > .alm-calwrap { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding: 0 4px 24px 0; scrollbar-width: thin; }
+  .app .alm-page > .alm-calwrap > .alm-cal { position: sticky; top: 72px; z-index: 0; }
+  .app .alm-page > .alm-calwrap > :not(.alm-cal) { position: relative; z-index: 1; }
 }
 /* 平板、桌面：说明小字放大到 15px、行高 1.7（n4） */
 @media (min-width: 681px) {
@@ -38,7 +39,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.16em; color: var(--jin); }
 .alm-pagehead h2 { margin: 2px 0 0; font: 600 var(--fs-2xl)/1.2 var(--hd); letter-spacing: 0.12em; color: var(--mo); }
-.alm-close { align-self: flex-start; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-size: 15px; cursor: pointer; }
+.alm-close { align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-size: var(--fs-md); cursor: pointer; }
 
 /* 选事 */
 .alm-label { margin: 0 0 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
@@ -111,7 +112,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-xz { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--rule); }
 .alm-xz-hours { margin-top: 16px; }
 .alm-xz-hours p { margin: 6px 0; font: var(--fs-md)/1.7 var(--sn); }
-.leaf-mine { margin: 0; padding: 10px 18px; border-top: 1px dashed var(--rule-2); font: 13px/1.6 var(--sn); color: var(--mo-2); }
+.leaf-mine { margin: 0; padding: 10px 18px; border-top: 1px dashed var(--rule-2); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-couple .alm-src { grid-column: 1 / -1; margin: 0; }
 .alm-warnline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--xiong-bg); color: var(--xiong); font: var(--fs-md)/1.7 var(--sn); }
 @media (max-width: 999px) {
@@ -140,7 +141,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 /* 月历 */
 .alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(23, 37, 42, 0.45); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
-.alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: 20px; line-height: 1; cursor: pointer; }
+.alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
 .alm-nav:hover { border-color: var(--zhu); color: var(--zhu); }
 .alm-ym { display: flex; align-items: center; gap: 2px; margin: 0 4px; }
 .alm-ym select {
@@ -151,7 +152,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 }
 .alm-ym select:hover { background-color: var(--rule); }
 .alm-today-btn { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: var(--fs-md) var(--sn); cursor: pointer; }
-.alm-today-btn:disabled { opacity: 0.35; cursor: default; }
+.alm-today-btn:disabled { opacity: 0.6; cursor: default; }
 .alm-calnote { margin: 8px 2px 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
 .alm-calnote b { color: var(--ji); font-size: var(--fs-lg); }
 .alm-calnote.is-empty { color: var(--mo-2); }
@@ -161,12 +162,12 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-wk { padding: 6px 0 8px; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); border-bottom: 1px solid var(--rule-2); }
 .alm-wk.is-weekend { color: var(--zhu); }
 .alm-cell {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; height: 74px; padding: 8px 0 0;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; height: 4.625rem; padding: 0.5rem 0 0;
   border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); cursor: pointer; font-family: inherit; isolation: isolate;
 }
 .alm-cell::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; transition: background 0.15s, box-shadow 0.15s; }
-.alm-cell:hover::before { background: rgba(160, 135, 87, 0.1); }
-.alm-cell b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; }
+.alm-cell:hover::before { background: rgba(160, 135, 87, 0.05); }
+.alm-cell b { display: grid; place-items: center; width: min(1.875rem, 100%); height: 1.875rem; border-radius: 50%; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; }
 .alm-cell small { max-width: 100%; overflow: hidden; white-space: nowrap; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 .alm-cell small.is-fest { color: var(--zhu); font-weight: 600; }
 .alm-list small .is-ygj { color: var(--xiong); font-weight: 600; }
@@ -174,9 +175,9 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-cell small.is-month { color: var(--mo-2); font-weight: 600; }
 .alm-cell .dot { width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; }
 .alm-cell.is-weekend b { color: var(--zhu); }
-.alm-cell.is-out { opacity: 0.3; }
+.alm-cell.is-out { opacity: 0.55; }
 .alm-cell.is-today b { background: var(--zhu-bg); color: #fff; box-shadow: 0 4px 10px -4px rgba(172, 81, 69, 0.8); }
-.alm-cell.is-sel::before { box-shadow: inset 0 0 0 1.5px var(--mo); background: rgba(160, 135, 87, 0.08); }
+.alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--zhu); background: rgba(160, 135, 87, 0.12); }
 .dot.is-yi { background: var(--ji); }
 .dot.is-ji { background: var(--xiong); }
 
@@ -186,9 +187,9 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .alm.is-dark .alm-cell.lv-top::before { background: rgba(99, 196, 135, 0.24); }
 /* 不宜的日子：数字改灰，不再降透明度（原 .35，数字对比只有约 2:1；AI 用户 n4） */
 .alm-cell.lv-ji:not(.is-today) b, .alm-cell.lv-ji small { color: var(--mo-3); }
-.alm-cell.lv-dx .seal-x, .seal-x-key.is-dx { display: inline-grid; place-items: center; width: 16px; height: 16px; color: var(--on-ji); background: var(--xiong); border-radius: 50%; font-weight: 600; }
+.alm-cell.lv-dx .seal-x, .seal-x-key.is-dx { display: inline-grid; place-items: center; width: 1rem; height: 1rem; color: var(--xiong); background: var(--xiong-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xiong) 45%, transparent); border-radius: 50%; font-weight: 600; }
 .alm-cell.lv-dx .seal-x { bottom: 6px; }
-.alm-cell.is-sel.lv-yi::before, .alm-cell.is-sel.lv-top::before { box-shadow: inset 0 0 0 1.5px var(--ji); }
+.alm-cell.is-sel.lv-yi::before, .alm-cell.is-sel.lv-top::before { box-shadow: inset 0 0 0 2px var(--zhu); }
 .seal, .seal-key {
   display: inline-block; padding: 0 4px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji);
   font: 600 var(--fs-xs)/1.45 var(--hd); font-style: normal; letter-spacing: 0.04em; transform: rotate(-5deg);
@@ -197,15 +198,15 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 /* 选了事以后格子里多一枚章（2026-12-04 用户：黄历的「上吉」挡住了农历日子名称）。农历那一行 overflow: hidden，
    在弹性布局里会被压扁，章就盖上去了；所以格子加高，三样东西都不许压缩，章只斜一点。 */
 .alm-cell > * { flex-shrink: 0; }
-.alm-cell small { line-height: 16px; }
+.alm-cell small { line-height: 1rem; }
 /* 2026-12-04 用户再报 iPhone 上仍挡住：iOS 的按钮里，弹性布局与字体行高跟别处不全一样，靠排版推下来的章会上移。
    所以章不再跟在农历后面排，而是钉在格子底部；农历那一行定高。两者之间的距离由数字定死，与字体无关：
    大屏 9 + 30 + 2 + 16 = 57，章顶在 88 − 8 − 18 = 62；手机 7 + 28 + 2 + 14 = 51，章顶在 78 − 7 − 15 = 56。 */
 .alm-cell b { flex: none; }
-.alm-cell small { flex: none; height: 16px; }
-.alm-grid.is-marking .alm-cell { height: 88px; padding-top: 9px; }
+.alm-cell small { flex: none; height: 1rem; }
+.alm-grid.is-marking .alm-cell { height: 5.5rem; padding-top: 0.5625rem; }
 .alm-grid.is-marking .alm-cell .seal {
-  position: absolute; left: 50%; bottom: 8px; margin: 0; box-sizing: border-box; height: 18px; line-height: 16px; white-space: nowrap;
+  position: absolute; left: 50%; bottom: 0.5rem; margin: 0; box-sizing: border-box; height: 1.125rem; line-height: 1rem; white-space: nowrap;
   transform: translateX(-50%) rotate(-3deg);
 }
 .alm-cell.lv-top .seal, .seal.is-top, .seal-key.is-top { background: var(--ji); color: var(--on-ji); }
@@ -243,10 +244,11 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-list h3 { margin: 0 4px 8px; font: 600 var(--fs-lg)/1.5 var(--hd); letter-spacing: 0.06em; color: var(--mo); }
 .alm-list ul { list-style: none; margin: 0; padding: 0; }
 .alm-list li + li { border-top: 1px solid var(--rule); }
-.alm-list button { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
-.alm-list button:hover, .alm-list button.on { background: var(--ji-bg); }
+.alm-list button { display: grid; grid-template-columns: 3em minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.alm-list button:hover { background: var(--rule); }
+.alm-list button.on { background: var(--ji-bg); box-shadow: inset 0 0 0 2px var(--zhu); }
 .alm-list .d { display: grid; justify-items: center; }
-.alm-list .d b { font: 600 24px/1.1 var(--hd); color: var(--ji); }
+.alm-list .d b { font: 600 var(--fs-2xl)/1.1 var(--hd); color: var(--ji); }
 .alm-list .d small { font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 /* 候选卡：标题 17px 行高 1.5，理由 15px 行高 1.7（n4 建议 17／14；六档字号里取 15） */
 .alm-list .t b { display: block; font: 600 var(--fs-lg)/1.5 var(--bd); color: var(--mo); }
@@ -259,7 +261,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-year summary small { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .alm-year-wk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 4px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
 .alm-year h3 { margin-top: 10px; }
-.alm-year .d b { font-size: 18px; }
+.alm-year .d b { font-size: var(--fs-lg); }
 .alm-manyue { display: block; width: 100%; margin: 10px 0 0; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); text-align: left; cursor: pointer; }
 .alm-least { margin: 0 2px 10px; font: var(--fs-md)/1.7 var(--sn); }
 .alm-least button { margin: 0 4px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
@@ -268,23 +270,23 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf { position: relative; overflow: hidden; border-radius: 18px; background: var(--leaf); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(23, 37, 42, 0.6); }
 .leaf-ring { position: absolute; top: 8px; left: 0; right: 0; z-index: 1; display: flex; justify-content: center; gap: 22px; pointer-events: none; }
 .leaf-ring i { width: 9px; height: 9px; border-radius: 50%; background: var(--xuan); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
-.leaf-top { display: flex; justify-content: space-between; padding: 24px 18px 10px; background: linear-gradient(180deg, var(--zhu), var(--zhu-2)); color: #fff; font: 14px var(--sn); letter-spacing: 0.08em; }
+.leaf-top { display: flex; justify-content: space-between; padding: 24px 18px 10px; background: linear-gradient(180deg, var(--zhu), var(--zhu-2)); color: #fff; font: var(--fs-md) var(--sn); letter-spacing: 0.08em; }
 .leaf-body { padding: 14px 18px 16px; text-align: center; }
-.leaf-fest { display: inline-block; min-height: 22px; margin: 0; padding: 0 10px; border-radius: 999px; font: 600 13px/22px var(--sn); letter-spacing: 0.1em; color: #fff; background: var(--zhu); }
+.leaf-fest { display: inline-block; min-height: 22px; margin: 0; padding: 0 10px; border-radius: 999px; font: 600 var(--fs-sm)/1.375rem var(--sn); letter-spacing: 0.1em; color: #fff; background: var(--zhu); }
 .leaf-fest.is-jq { background: none; color: var(--jin); border: 1px solid var(--jin); }
 .leaf-fest.is-blank { display: none; }
-.leaf-day { margin: 2px 0 0; font: 600 112px/1 var(--hd); letter-spacing: -0.02em; color: var(--mo); font-variant-numeric: lining-nums; }
+.leaf-day { margin: 2px 0 0; font: 600 7rem/1 var(--hd); letter-spacing: -0.02em; color: var(--mo); font-variant-numeric: lining-nums; }
 .leaf-day.is-weekend { color: var(--zhu); }
-.leaf-week { margin: 8px 0 0; font: 15px var(--sn); color: var(--mo-2); letter-spacing: 0.06em; }
-.leaf-gz { margin: 8px 0 0; font: 16px var(--bd); color: var(--mo-2); letter-spacing: 0.06em; }
+.leaf-week { margin: 8px 0 0; font: var(--fs-md) var(--sn); color: var(--mo-2); letter-spacing: 0.06em; }
+.leaf-gz { margin: 8px 0 0; font: var(--fs-lg) var(--bd); color: var(--mo-2); letter-spacing: 0.06em; }
 .leaf-gz b { color: var(--zhu); font-weight: 600; }
-.leaf-jj { margin: 4px 0 0; font: 13px/1.5 var(--sn); color: var(--mo-2); }
+.leaf-jj { margin: 4px 0 0; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .leaf-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 0; }
-.leaf-tags span { padding: 2px 10px; border-radius: 999px; background: var(--rule); font: 13px var(--sn); color: var(--mo-2); }
+.leaf-tags span { padding: 2px 10px; border-radius: 999px; background: var(--rule); font: var(--fs-sm) var(--sn); color: var(--mo-2); }
 .leaf-tags span.is-yi { background: var(--ji-bg); color: var(--ji); font-weight: 600; }
 .leaf-tags span.is-ji { background: var(--xiong-bg); color: var(--xiong); font-weight: 600; }
-.leaf-verdict { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 6px 8px 6px 16px; border-radius: 999px; font: 15px var(--sn); }
-.leaf-verdict b { padding: 2px 12px; border-radius: 999px; color: #fff; font: 600 15px var(--hd); letter-spacing: 0.1em; }
+.leaf-verdict { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 6px 8px 6px 16px; border-radius: 999px; font: var(--fs-md) var(--sn); }
+.leaf-verdict b { padding: 2px 12px; border-radius: 999px; color: #fff; font: 600 var(--fs-md) var(--hd); letter-spacing: 0.1em; }
 .leaf-verdict.is-yi { background: var(--ji-bg); color: var(--ji); }
 .leaf-verdict.is-yi b { background: var(--ji); }
 .leaf-verdict.is-ji { background: var(--xiong-bg); color: var(--xiong); }
@@ -292,19 +294,20 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-yiji { display: grid; border-top: 1px dashed var(--rule-2); }
 .leaf-yiji > div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; padding: 14px 18px; }
 .leaf-yiji > div + div { border-top: 1px dashed var(--rule-2); }
-.leaf-yiji i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; font: 600 22px var(--hd); font-style: normal; }
+.leaf-yiji i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; font: 600 var(--fs-2xl) var(--hd); font-style: normal; }
 .leaf-yiji .is-yi i { background: var(--ji); }
 .leaf-yiji .is-ji i { background: var(--xiong); }
-.leaf-yiji p { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding-top: 10px; font: 16px/1.5 var(--bd); }
-.leaf-yiji .is-yi p { color: var(--ji); }
-.leaf-yiji .is-ji p { color: var(--xiong); }
+.leaf-yiji ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 10px 0 0; font: var(--fs-lg)/1.5 var(--bd); }
+.leaf-yiji .is-yi ul { color: var(--ji); }
+.leaf-yiji .is-ji ul { color: var(--xiong); }
+.leaf-yiji > div > div { min-width: 0; }
 .leaf-yiji .none { color: var(--mo-3); }
-.leaf-foot { display: grid; gap: 6px; margin: 0; padding: 12px 18px 14px; border-top: 1px solid var(--rule); background: var(--card); font: 13.5px/1.6 var(--sn); color: var(--mo-2); }
+.leaf-foot { display: grid; gap: 6px; margin: 0; padding: 12px 18px 14px; border-top: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .leaf-foot > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 10px; }
 .leaf-foot dt { color: var(--mo-3); }
 .leaf-foot dd { margin: 0; color: var(--mo); }
-.leaf-foot dd small { display: block; margin-top: 2px; font: 12.5px/1.65 var(--sn); color: var(--mo-3); }
-.leaf-more { align-self: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; font: 13px var(--sn); opacity: 0.85; cursor: pointer; }
+.leaf-foot dd small { display: block; margin-top: 2px; font: var(--fs-md)/1.65 var(--sn); color: var(--mo-2); }
+.leaf-more { align-self: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; font: var(--fs-sm) var(--sn); opacity: 0.85; cursor: pointer; }
 
 /* 依据 */
 .alm-basis { padding: 16px 16px 8px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
@@ -347,14 +350,14 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 
 @media (max-width: 999px) {
   .alm-cal { padding: 14px 10px 12px; }
-  .alm-cell { height: 62px; padding-top: 6px; }
-  .alm-cell b { width: 28px; height: 28px; font-size: var(--fs-lg); }
+  .alm-cell { height: 3.875rem; padding-top: 0.375rem; }
+  .alm-cell b { width: min(1.75rem, 100%); height: 1.75rem; font-size: var(--fs-lg); }
   .alm-cell .seal { padding: 0 3px; }
-  .alm-cell small { line-height: 14px; height: 14px; }
-  .alm-grid.is-marking .alm-cell { height: 78px; padding-top: 7px; }
-  .alm-grid.is-marking .alm-cell .seal { bottom: 6px; height: 17px; line-height: 15px; }
+  .alm-cell small { line-height: 0.875rem; height: 0.875rem; }
+  .alm-grid.is-marking .alm-cell { height: 4.875rem; padding-top: 0.4375rem; }
+  .alm-grid.is-marking .alm-cell .seal { bottom: 0.375rem; height: 1.0625rem; line-height: 0.9375rem; }
   .alm-ym select { font-size: var(--fs-xl); }
-  .leaf-day { font-size: 96px; }
+  .leaf-day { font-size: 6rem; }
 }
 /* 360 宽手机：日历头（上月、年月、下月、今天）原宽 335，放不下；收窄后日历不再撑出屏幕。 */
 @media (max-width: 400px) {
@@ -420,10 +423,10 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-cell.is-past b, .alm-cell.is-past small { color: var(--mo-3); opacity: .7; }
 
 /* 出错重试、日期查不到的提示 */
-.leaf-retry { margin-left: 10px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
-.today-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); font: 14px/1.6 var(--sn); }
+.leaf-retry { margin-left: 10px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
 
 /* 免费预告：本月几天好、最好在哪一旬 */
-.alm-teaser { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ji); background: color-mix(in srgb, var(--ji) 8%, transparent); color: var(--mo); font: 15px/1.7 var(--sn); }
-.alm-teaser b { color: var(--ji); font-size: 17px; }
-.alm-teaser small { display: block; margin-top: 4px; color: var(--mo-2); font-size: 13px; }
+.alm-teaser { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ji); background: color-mix(in srgb, var(--ji) 8%, transparent); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
+.alm-teaser b { color: var(--ji); font-size: var(--fs-lg); }
+.alm-teaser small { display: block; margin-top: 4px; color: var(--mo-2); font-size: var(--fs-sm); }

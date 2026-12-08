@@ -9,7 +9,7 @@ import { useJia, zhuOf } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
 import { openAccount } from './AccountSheet';
-import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
+import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, pengzuZhi } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
@@ -19,9 +19,20 @@ import { jiaojieOf } from '../domain/jiaojie';
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
-/** 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。 */
-export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null } {
+/**
+ * 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。
+ * 出错后网络恢复（online）自动再取一次；retry 给「重试」按钮用（第三轮 M-04：选日子断网恢复后仍「暂时连不上」）。
+ */
+export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null; retry: () => void } {
   const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown }>({ key: null, data: null, error: null });
+  const [tries, setTries] = useState(0);
+  const failed = state.key === key && !!state.error;
+  useEffect(() => {
+    if (!failed) return;
+    const on = () => setTries((n) => n + 1);
+    window.addEventListener('online', on);
+    return () => window.removeEventListener('online', on);
+  }, [failed]);
   useEffect(() => {
     if (key === null) {
       setState({ key: null, data: null, error: null });
@@ -35,8 +46,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
     return () => {
       live = false;
     };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { data: key === null ? null : state.data, error: state.key === key ? state.error : null, loading: key !== null && state.key !== key, dataKey: state.key };
+  }, [key, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { data: key === null ? null : state.data, error: state.key === key ? state.error : null, loading: key !== null && state.key !== key, dataKey: state.key, retry: () => setTries((n) => n + 1) };
 }
 
 export const WEEK = '日一二三四五六';
@@ -79,31 +90,37 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
   );
 }
 
-/** 宜或忌一栏：先列前 8 项，其余点「展开」再看（一天常有二三十项，全列太乱）。 */
+/** 宜或忌一栏：先列前 8 项，其余点「展开」再看（一天常有二三十项，全列太乱）。用列表，读屏能听出几项（第三轮 L-10）。 */
 const YIJI_FIRST = 8;
 function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none: string }) {
   const [all, setAll] = useState(false);
   const fold = items.length > YIJI_FIRST + 1; // 只多一项时直接列出，不为一项设「展开」
   const shown = all || !fold ? items : items.slice(0, YIJI_FIRST);
+  const word = kind === 'yi' ? '宜' : '忌';
   return (
     <div className={kind === 'yi' ? 'is-yi' : 'is-ji'}>
-      <i>{kind === 'yi' ? '宜' : '忌'}</i>
-      <p>
-        {items.length ? shown.map((x) => <span key={x}>{x}</span>) : <span className="none">{none}</span>}
+      <i aria-hidden="true">{word}</i>
+      <div>
+        {items.length ? (
+          <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => <li key={x}>{x}</li>)}</ul>
+        ) : (
+          <p className="none"><span className="sr">{word}：</span>{none}</p>
+        )}
         {fold && (
           <button type="button" className="leaf-more" onClick={() => setAll(!all)} aria-expanded={all}>
             {all ? '收起' : `展开全部 ${items.length} 项`}
           </button>
         )}
-      </p>
+      </div>
     </div>
   );
 }
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 /** zhu：按哪一处房子调宜忌（选日子选了店铺等，AI 用户 n2、n5、u5）；不传用「我家」的家；null 不按家调（婚嫁看新人）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: zhuIn }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; zhu?: Zhu | null }) {
-  const { data: raw, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+/** brief：今日页用，撕页下只留冲煞、彭祖；金符九星、紫白、旺相收进今日页「其他老说法」（第三轮 H-01、A-04）。 */
+export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: zhuIn, brief }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; zhu?: Zhu | null; brief?: boolean }) {
+  const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   const f = raw?.date === date ? raw : null;
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
@@ -133,9 +150,9 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
             <p className="leaf-gz">
               {f.yearGanzhi}年　{f.monthGanzhi}月　<b>{f.ganzhi}日</b>
             </p>
-            {jiaojieOf(date) && <p className="leaf-jj">{jiaojieOf(date)}</p>}
+            {jiaojieOf(date, true) && <p className="leaf-jj">{jiaojieOf(date, true)}</p>}
             <p className="leaf-tags">
-              {leafTags(f).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
+              {leafTags({ ...f, ji: (mine ?? f).ji }).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>
             {(() => {
               const s = leafSummary(f.huangHei, (mine ?? f).yi, (mine ?? f).ji, date === ymd(new Date()) ? '今天' : '这天');
@@ -160,17 +177,17 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
           {mine && <p className="leaf-mine">以上宜忌已按你家情况调整（{zhuPlain(zhu!, jia.single)}）</p>}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
-            <div><dt>彭祖百忌</dt><dd>{f.pengzu}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
-            {f.star && (() => {
+            <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
+            {!brief && f.star && (() => {
               const st = starPlain(f.star);
-              return <div><dt>九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '和下面的「日家紫白」是两套说法。' : ''}</small></dd></div>;
+              return <div><dt>金符九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{st.text}{st.text ? '。' : ''}{f.zibai ? '《玉匣记》金符经的九星，和下面的紫白九星不是一回事。' : ''}</small></dd></div>;
             })()}
-            {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
-            {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
+            {!brief && f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{explainZibai(f.zibai)}</small></dd></div>}
+            {!brief && f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{explainWangxiang(f.wangxiang)}</small></dd></div>}
           </dl>
         </>
       ) : (
-        <p className="leaf-wait">{error ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={() => location.reload()}>重试</button>}</> : '正在排这一天的宜忌…'}</p>
+        <p className="leaf-wait">{error ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '正在排这一天的宜忌…'}</p>
       )}
     </article>
   );
@@ -195,14 +212,15 @@ const verdictClass = (v: string) => (v === '大凶' ? 'is-xiong is-daxiong' : v 
 /** 哪些书说宜、哪些书说忌。 */
 const shuo = (h: ZiliaoHour) => `说宜：${h.yiBy.join('') || '无'}；说忌：${h.jiBy.join('') || '无'}`;
 
-/** 十二时辰综合吉凶格：一眼看哪个时辰好。 */
-export function HourClock({ hours, caption }: { hours: ZiliaoHour[]; caption: ReactNode }) {
+/** 十二时辰综合吉凶格：一眼看哪个时辰好。now：当前时辰的地支（今日页看今天时标「现在」，第三轮 H-08）。 */
+export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; caption: ReactNode; now?: string }) {
   return (
     <>
       <p className="zl-cap">{caption}</p>
       <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
-          <li key={h.zhi} className={verdictClass(h.verdict)}>
+          <li key={h.zhi} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+            {h.zhi === now && <i className="zl-now">现在</i>}
             <b>{h.zhi}时</b>
             <span>{h.range.replace('点', '')}</span>
             <em title={shuo(h)}>{h.verdict}</em>

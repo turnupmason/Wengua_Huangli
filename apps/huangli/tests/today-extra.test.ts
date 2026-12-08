@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { eventHours, nianZibai, qiYuan, taishenOf, todayZiliao, yueZibai } from '../server/today-extra';
+import { eventHours, nianZibai, qiYuan, taishenOf, taishenPlace, todayZiliao, yueZibai } from '../server/today-extra';
 import { dayFacts } from '../server/yuxiaji';
 import { answerFree, answerMember } from '../server/almanac';
 import QIN from '../server/data/B043-qinxing.json';
@@ -183,7 +183,7 @@ describe('5–9', () => {
     expect(row('2026-12-06', 'yunqi', '司天')).toBe('少阴君火（热）');
     expect(sec('2026-12-06', 'yunqi').note).toContain('古籍养生记载，不作医疗建议');
     // 2026-12-06 在小雪之后：终之气，客气阳明燥金、主气太阳寒水
-    expect(sec('2026-12-06', 'yunqi').now).toBe('这一年寒气偏重；上半年偏热，下半年偏燥。');
+    expect(sec('2026-12-06', 'yunqi').now).toBe('上半年偏热，下半年偏燥；全年底子寒气偏多，冷热干湿会交替。');
     expect(sec('2026-12-06', 'yunqi').now).not.toMatch(/流衍|君火|燥金|太过/);
     expect(row('2026-12-06', 'yunqi', '终之气（小雪到大寒）←现在')).toContain('客气阳明燥金（燥），主气太阳寒水（寒）');
     // 大寒后、立春前已入下一运气年（注家通说）
@@ -218,8 +218,16 @@ describe('10 胎神占方（D-0019 第 13 条，只作提醒）', () => {
     for (const [gz, want] of Object.entries(T)) {
       const d = jiazi(gz);
       expect(dayFacts(d).ganzhi).toBe(gz);
-      expect(sec(d, 'taishen').now).toBe(`${want}。`);
+      expect(sec(d, 'taishen').rows[0][1]).toBe(want);
     }
+  });
+  it('第一层一句白话：日胎神、月胎神都在，没有孕妇不用管（第三轮 H-06）', () => {
+    expect(taishenPlace('厨灶栖')).toBe('厨房、灶台、鸡窝');
+    expect(taishenPlace('占门碓')).toBe('门口、石碓（舂米的石臼）');
+    expect(taishenPlace('门鸡栖')).toBe('门口、鸡窝');
+    const now = sec(jiazi('甲子'), 'taishen').now;
+    expect(now).toMatch(/^这天在门口、石碓（舂米的石臼）一带、屋外东南方；这个月在\S+。家里没有孕妇不用管。$/);
+    expect(sec(jiazi('癸巳'), 'taishen').now).toContain('屋里北边');
   });
   it('原书与日干、日支两表不合的五天按两表读，并写明原印', () => {
     expect(taishenOf('乙酉')).toBe('碓磨门，外西北');

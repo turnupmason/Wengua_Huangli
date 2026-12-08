@@ -23,8 +23,16 @@ const PENGZU_ZHI: Record<string, string> = {
 export function explainPengzu(dayGz: string): string {
   const g = PENGZU_GAN[dayGz[0]];
   const z = PENGZU_ZHI[dayGz[1]];
-  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：这天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。`;
+  // 「必见火殃」各本不一（第三轮 H-09，m4）
+  const ban = dayGz[0] === '丙' ? '「必见火殃」，《鳌头通书》作「必见灾殃」，都是说会招灾。' : '';
+  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：这天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}`;
 }
+/** 彭祖百忌地支那半句原文（撕页标题原来只写天干那半句，第三轮 H-09）。 */
+const PENGZU_ZHI_TEXT: Record<string, string> = {
+  子: '子不问卜，自惹灾殃', 丑: '丑不冠带，主不还乡', 寅: '寅不祭祀，鬼神不尝', 卯: '卯不穿井，泉水不香', 辰: '辰不哭泣，必主重丧', 巳: '巳不远行，财物伏藏',
+  午: '午不苫盖，室主更张', 未: '未不服药，毒气入肠', 申: '申不安床，鬼祟入房', 酉: '酉不会客，宾主有伤', 戌: '戌不吃犬，作怪上床', 亥: '亥不嫁娶，必主分张',
+};
+export const pengzuZhi = (dayGz: string) => PENGZU_ZHI_TEXT[dayGz[1]] ?? '';
 
 /** 日家紫白：九星轮流值日；一白、六白、八白、九紫为吉，二黑、五黄最凶。 */
 export function explainZibai(zibai: string): string {

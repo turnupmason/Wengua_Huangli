@@ -38,9 +38,20 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return p;
 }
 
-/** 出错时给用户的一句话：日期超出可查范围（接口回 400）不说「连不上」（AI 用户 u5：像服务器坏了）。 */
+/** 可查的范围，越界提示各页同一句（第三轮 M-06）。 */
+export const RANGE_TEXT = '可以查 1901 年 2 月 19 日到 2099 年 12 月 31 日。';
+/** 设备说自己断网了。 */
+const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+/**
+ * 出错时给用户的一句话：日期超出可查范围（接口回 400）不说「连不上」（AI 用户 u5：像服务器坏了）；
+ * 断网、弱网直说是网络的事（第三轮 M-02、M-03），连上网后页面会自动再取（common.tsx useRemote）。
+ */
 export const errText = (e: unknown, what: string) =>
-  /almanac 400/.test(String((e as Error)?.message)) ? '超出可查范围：只能查 1901 年 2 月 19 日到 2099 年 12 月 31 日' : `${what}暂时连不上，稍后再试`;
+  /almanac 400/.test(String((e as Error)?.message))
+    ? `超出可查范围。${RANGE_TEXT}`
+    : offline()
+      ? `网络断了，${what}暂时打不开；连上网会自动再试`
+      : `${what}暂时连不上，可能是网络不好，稍后再试`;
 
 async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
@@ -49,34 +60,59 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
 }
 
 const LEAF_KEY = 'huangli.days.v1';
-function keptLeaves(): Record<string, AlmanacLeafData> {
+/** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
+const ZILIAO_V = 10;
+const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
+function kept<T>(key: string): Record<string, T> {
   try {
-    return JSON.parse(localStorage.getItem(LEAF_KEY) || '{}') as Record<string, AlmanacLeafData>;
+    return JSON.parse(localStorage.getItem(key) || '{}') as Record<string, T>;
   } catch {
     return {};
   }
 }
+/** 按日期结果固定的东西存在这台设备上，只留日期最晚的 n 天（往后预取的日子会挤掉早先看过的）。 */
+function keep<T>(key: string, date: string, x: T, n: number) {
+  try {
+    const all = { ...kept<T>(key), [date]: x };
+    const days = Object.keys(all).sort().slice(-n);
+    localStorage.setItem(key, JSON.stringify(Object.fromEntries(days.map((d) => [d, all[d]]))));
+  } catch {
+    /* only a convenience */
+  }
+}
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return keptLeaves()[date] ?? null;
+  return kept<AlmanacLeafData>(LEAF_KEY)[date] ?? null;
 }
 
 export const fetchLeaf = (date: string) =>
   once(`day:${date}`, async () => {
-    const kept = peekLeaf(date);
-    if (kept) return kept;
+    const hit = peekLeaf(date);
+    if (hit) return hit;
     const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}`);
-    try {
-      const all = { ...keptLeaves(), [date]: leaf };
-      const days = Object.keys(all).sort().slice(-12);
-      localStorage.setItem(LEAF_KEY, JSON.stringify(Object.fromEntries(days.map((d) => [d, all[d]]))));
-    } catch {
-      /* only a convenience */
-    }
+    keep(LEAF_KEY, date, leaf, 12);
     return leaf;
   });
-/** v：答复格式改了就加一，免得浏览器拿到缓存里的旧格式（接口按日缓存一天）。 */
-export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=9`));
+/** v：答复格式改了就加一，免得浏览器拿到缓存里的旧格式（接口按日缓存一天）。存过的先给。 */
+export const fetchZiliao = (date: string) =>
+  once(`ziliao:${date}`, async () => {
+    const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[date];
+    if (hit) return hit;
+    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}`);
+    keep(ZILIAO_KEY, date, z, 8);
+    return z;
+  });
+/**
+ * 联网时把往后几天的撕页与时辰先存下（每天约 1KB、6KB），明天断网打开也有今天的宜忌（第三轮 M-02，y4）。
+ * 只在空闲时、联网时做，失败不管。
+ */
+export function prefetchDays(dates: string[]) {
+  if (offline()) return;
+  const run = () => dates.forEach((d) => { fetchLeaf(d).catch(() => {}); fetchZiliao(d).catch(() => {}); });
+  const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
+  if (idle) idle(run);
+  else setTimeout(run, 2000);
+}
 /** 免费预告：本月几天好、最好的一天在哪一旬（不给日期）。 */
 export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null }
 export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }) =>

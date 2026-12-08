@@ -11,16 +11,25 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
+import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, type AccountReason } from './AccountSheet';
 import { PickView, type PickRoute } from './PickView';
 import { ProView } from './ProView';
 import { TodayView } from './TodayView';
 
+/** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
+function ChunkFailed() {
+  return (
+    <p className="alm-state is-error" role="alert">
+      这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button>
+    </p>
+  );
+}
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
-const DianjiView = lazy(() => import('./dianji/DianjiView'));
+const DianjiView = lazy(() => import('./dianji/DianjiView').catch(() => ({ default: ChunkFailed })));
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -44,8 +53,11 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
     const e = q.get('e');
     const m = q.get('m');
     const month = isMonth(m) ? m! : isDay(d) ? d!.slice(0, 7) : today.slice(0, 7);
+    // 地址里的月份、日期查不到：回到本月，并说一声（第三轮 M-06：选日子静默跳回）
+    const bad = m && !isMonth(m) ? m : d && !isDay(d) ? d : undefined;
     return {
       page: 'pick',
+      ...(bad ? { bad } : {}),
       pick: {
         event: e && EVENTS.has(e) ? (e as EventId) : 'all',
         month,
@@ -73,8 +85,11 @@ export function pickHash(r: PickRoute): string {
 // 网页版放在 wengualabs.com/huangli/app/：顶栏给一个回官网的入口；原生壳里不显示（本地开发也显示，方便看）。
 const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
-/** 字号：标准、大、特大（AI 用户 u4：老花眼看不清），只存在这台设备上。 */
-const FS = ['标准', '大', '特大'] as const;
+/**
+ * 字号：标准、大、特大、超大（AI 用户 u4：老花眼看不清；第三轮 m4：特大不够大，加超大，正文约 22px），只存在这台设备上。
+ * 改的是根字号（app.css html[data-fs]），全站字号走 rem，标准档跟系统字号。
+ */
+const FS = ['标准', '大', '特大', '超大'] as const;
 function FontSize() {
   const [i, setI] = useState(() => {
     try {
@@ -91,7 +106,7 @@ function FontSize() {
       /* 私密窗口：只在本页生效 */
     }
   }, [i]);
-  return <button type="button" className="app-fs" onClick={() => setI((i + 1) % FS.length)} aria-label={`字号：${FS[i]}，点一下换`}>字{FS[i] !== '标准' && <span className="app-fs-n">·{FS[i]}</span>}</button>;
+  return <button type="button" className="app-fs" onClick={() => setI((i + 1) % FS.length)} aria-label={`字号：${FS[i]}，点一下换${FS[(i + 1) % FS.length]}`}>字{FS[i] !== '标准' && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}</button>;
 }
 
 /** 简／繁（D-0019 第 12 条）：没选过按浏览器语言，点一下换，记在这台设备上。 */
@@ -129,6 +144,8 @@ export function App() {
       setNav((n) => n + 1);
       setSheet(null);
       window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
+      // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
+      requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -142,6 +159,8 @@ export function App() {
   const tab = route.page;
   return (
     <div className="app">
+      {/* 用 # 路由，所以不用 href="#main"，点了只挪焦点（第三轮 L-10：要按 36 次 Tab 才到正文） */}
+      <a className="app-skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>跳到正文</a>
       <header className="app-head">
         <a className="app-brand" href="#/today" aria-label="问卦•黄历 今日">
           <img src="./icon.svg" alt="" width={28} height={28} />
@@ -154,7 +173,7 @@ export function App() {
           <TabLinks tab={tab} />
         </nav>
         {user ? (
-          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}`}>
+          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
           </button>
@@ -162,17 +181,18 @@ export function App() {
           <button type="button" className="app-acct" onClick={() => setSheet('account')} disabled={user === undefined}>登录</button>
         )}
       </header>
-      <main className="app-main">
+      <main className="app-main" id="main" tabIndex={-1}>
+        {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
         {route.page === 'tuisuan' && (
-          <Suspense fallback={<p className="alm-state">正在打开推算…</p>}>
+          <Suspense fallback={<p className="alm-state" role="status">正在打开推算…</p>}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
-          <Suspense fallback={<p className="alm-state">正在打开典籍…</p>}>
+          <Suspense fallback={<p className="alm-state" role="status">正在打开典籍…</p>}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
@@ -184,7 +204,9 @@ export function App() {
       {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
-        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}</span>
+        {/* 320 宽顶栏放不下「官网」，挪到页脚（第三轮 L-11：顶栏太挤；入口本身是否保留由创始人定） */}
+        {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
+        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>
       </footer>
     </div>
   );

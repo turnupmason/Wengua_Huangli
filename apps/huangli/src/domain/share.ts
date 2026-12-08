@@ -4,6 +4,7 @@
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { leafSummary, plainYxj, plainZonghe, yiTop } from './plain';
+import { isDayHour } from './hourSay';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -45,7 +46,19 @@ export interface TodayShare {
   /** 宜的几项（已挑好、去掉丧葬），空则不列。 */
   yi: string[];
   more: boolean;
+  /** 忌的几项（不含「诸事不宜」，总评已说），空则不列（第三轮 E-03：分享图太素，没有忌）。 */
+  ji: string[];
   hours?: string;
+}
+/**
+ * 今日分享的好时辰：与今日页「最好」同一挑法——白天（7–21 点）的大吉；白天没有大吉才列夜里的大吉并注明
+ * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
+ */
+export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
+  const best = (hours ?? []).filter((h) => h.verdict === '大吉');
+  const day = best.filter((h) => isDayHour(h.zhi));
+  const pick = day.length ? day : best;
+  return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}${isDayHour(h.zhi) ? '' : '，夜里'}）`).join('、')}` : undefined;
 }
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'>, hours?: ZiliaoHour[]): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
@@ -60,7 +73,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     good: s.good,
     yi: top.slice(0, 6),
     more: top.length > 6,
-    hours: hoursLine(hours),
+    ji: leaf.ji.filter((x) => x !== '诸事不宜').slice(0, 4),
+    hours: todayHoursLine(hours),
   };
 }
 export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[]): string {
@@ -69,6 +83,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     `${t.date}（${t.week}） ${t.lunar}`,
     t.summary,
     t.yi.length ? `宜：${t.yi.join('、')}${t.more ? '等' : ''}` : '',
+    t.ji.length ? `忌：${t.ji.join('、')}` : '',
     t.hours ?? '',
     '（问卦•黄历；传统民俗参考）',
     BRAND_URL,
