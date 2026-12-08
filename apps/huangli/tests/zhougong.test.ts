@@ -63,10 +63,16 @@ describe('周公解梦：按梦象匹配', () => {
     expect(r).toContain('日入怀贵子月女');
     expect(r.length).toBeLessThanOrEqual(8);
   });
-  it('梦见下大雨：带雨的都列出，凶句「狂风大雨」不排第一', () => {
+  it('梦见下大雨：带雨的列出；梦里没有狂风、阴暗的，「狂风大雨人死亡」「阴雨晦暗」不列（第四轮 I-01）', () => {
     const r = hit('梦见下大雨');
     expect(r[0]).toBe('天晴雨散百忧去');
-    expect(r).toEqual(expect.arrayContaining(['狂风大雨人死亡', '行路逢雨有酒食', '阴雨晦暗主凶事']));
+    expect(r).toContain('行路逢雨有酒食');
+    expect(r).not.toEqual(expect.arrayContaining(['狂风大雨人死亡']));
+    expect(r).not.toEqual(expect.arrayContaining(['阴雨晦暗主凶事']));
+    // 梦里真有狂风大雨，才列，且排在吉句之后
+    const s = hit('梦见刮大风下大雨');
+    expect(s).toContain('狂风大雨人死亡');
+    expect(s.indexOf('狂风大雨人死亡')).toBeGreaterThan(s.indexOf('天晴雨散百忧去'));
   });
   it('梦见死去的母亲：先亡尊长最前，再是死人、尊长；不拆出「天」「死」之外的杂项', () => {
     const r = hit('梦见死去的母亲');
@@ -100,7 +106,7 @@ describe('周公解梦：第三轮试用', () => {
     expect(hit('梦见一条大蛇缠在身上').every((j) => j.includes('蛇'))).toBe(true);
     expect(hit('梦见手机掉进水里')).not.toEqual(expect.arrayContaining(['刀落水中妻妾亡']));
     expect(hit('梦见手机掉进水里')).not.toContain('人家有水儿子亡'.replace('人家', '桶无')); // 句中另有东西（桶）的不列
-    expect(hit('梦见开新车，刹车失灵，掉牙').every((j) => j.includes('齿'))).toBe(true);
+    expect(hit('梦见牙齿掉进车里').every((j) => j.includes('齿'))).toBe(true);
     expect(hit('梦见白蛇钻进怀里，牙齿掉了')).not.toEqual(expect.arrayContaining(['怀中琵琶得人助']));
     expect(hit('梦见白蛇钻进怀里，牙齿掉了')[0]).toBe('蛇入怀中生贵子');
     expect(hit('梦见牙齿掉了满嘴是血').every((j) => j.includes('齿'))).toBe(true);
@@ -110,8 +116,10 @@ describe('周公解梦：第三轮试用', () => {
     expect(hit('梦见搬新家')).toContain('迁入他人新宅吉');
     expect(hit('梦见搬屋')).toContain('迁入他人新宅吉');
     expect(hit('梦见收到红包').length).toBeGreaterThan(0);
-    expect(hit('梦见穿婚纱')).toContain('见嫁娶及孝主凶');
-    expect(hit('发梦生仔')).toEqual(expect.arrayContaining(['妻有孕主外私情']));
+    // 第四轮 I-17 I-09：梦里没有孝服、没有妻子的，「见嫁娶及孝」「妻有孕」不套
+    expect(hit('梦见穿婚纱')).not.toContain('见嫁娶及孝主凶');
+    expect(hit('发梦生仔')).not.toContain('妻有孕主外私情');
+    expect(hit('梦见老婆怀孕')).toContain('妻有孕主外私情');
     expect(hit('发梦见到蛇').every((j) => !j.includes('发'))).toBe(true);
     expect(hit('大水浸屋').length).toBeGreaterThan(0);
   });
@@ -125,9 +133,38 @@ describe('周公解梦：第三轮试用', () => {
     expect(e('河水沙石益文章')).toBe('读书写作会进步。');
     expect(e('天愈铙益寿命吉')).toBe('这句有的字意思不明，暂不解释。');
   });
-  it('总评只数吉凶', () => {
+  it('总评给一句结论；西方条目名被包含的只说一次（第四轮 I-02 I-41）', () => {
     const r = matchZhougong(all, '梦见一条蛇');
-    expect(dreamSummary(r, ['蛇'])).toMatch(/^《周公解梦》对上 8 句，吉的 \d 句、凶的 \d 句，.+；西方解梦书从心理上讲了梦里的蛇，见下面。$/);
+    expect(dreamSummary(r, ['蛇'])).toMatch(/^按《周公解梦》，大体是好兆头（对上 \d 句：吉 \d、凶 \d）；西方解梦书认为，梦里的蛇多半反映你最近的心事和处境，不是吉凶预言。$/);
     expect(dreamSummary([], [])).toBe('《周公解梦》里没有直接对上的句子。');
+    expect(dreamSummary([], ['牙齿脱落', '考试', '牙齿'])).toContain('梦里的牙齿脱落、考试多半');
+  });
+});
+
+describe('周公解梦：第四轮试用', () => {
+  it('凶句一律在吉、平之后；只沾一个字的凶句、多出凶象的句子不列（k6 n2 m1 k8）', () => {
+    for (const q of ['梦见一条蛇', '梦见手机掉进水里', '梦见蛇盘在床上', '梦见刮大风下大雨']) {
+      const r = matchZhougong(all, q).map((e) => e.jx);
+      expect(r.slice(r.indexOf('凶') < 0 ? r.length : r.indexOf('凶')).every((j) => j === '凶')).toBe(true);
+    }
+    expect(hit('梦见自己搬进新房子，房间里很亮')).not.toContain('屋宅无人主死亡');
+    expect(hit('梦见一条蛇')).not.toEqual(expect.arrayContaining(['蛇随人去妻外心']));
+    expect(hit('梦见一条蛇')).not.toEqual(expect.arrayContaining(['龙蛇杀人主大凶']));
+    expect(hit('梦见自己生孩子')).toEqual([]);
+    expect(hit('梦到怀孕')).toEqual([]);
+    expect(hit('梦见蛇盘在床上')[0]).toBe('蛇绕身者生贵子');
+  });
+  it('整词：面试≈见官，不配「面糠」；刹车失灵与开新车不同；丢钱不配「拾得」；粤语甩牙；被人追（y4 y2 u4 m1）', () => {
+    expect(hit('梦见面试')).toEqual(['面对官者主大吉']);
+    expect(hit('刹车失灵')).not.toContain('车行主百事顺和');
+    expect(hit('开新车')[0]).toBe('驾车游行禄位至');
+    expect(hit('在桥上丢了钱包')).not.toEqual(expect.arrayContaining(['拾得钱物皆大吉']));
+    expect(hit('在桥上丢了钱包')).not.toEqual(expect.arrayContaining(['还人钱物疾病去']));
+    expect(hit('梦见中六合彩')).not.toContain('家中分财主离败');
+    expect(hit('甩牙')).toContain('齿落更生子孙兴');
+  });
+  it('太省的白话带上梦见的是什么（I-62）', () => {
+    const baihua = (JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B097-zhougong-baihua.json'), 'utf8')) as { baihua: Record<string, string> }).baihua;
+    expect(zgPlain(all.find((x) => x.ju === '面对官者主大吉')!, baihua)).toBe('梦见面对官，很吉利。');
   });
 });

@@ -45,8 +45,8 @@ describe('八字合婚（B080）', () => {
     // 婚期写成公历起止。2026 马年（立春年）太岁冲女方属鼠，整年降一等，「最好」从 2027 年起（第三轮 I-04）
     expect(r.hubu.text).toMatch(/缺|不缺/);
     expect(Object.values(r.hubu.male).reduce((x, y) => x + y, 0)).toBe(8);
-    expect(r.plan.best[0]).toBe('2027年7月7日至8月7日（六月）');
-    expect(r.plan.best).toContain('2028年1月6日至2月3日（十二月）'); // 节气月：小寒到立春前一天
+    expect(r.plan.best[0]).toBe('2027年7月7日至8月7日（节气六月，未月）');
+    expect(r.plan.best).toContain('2028年1月6日至2月3日（节气十二月，丑月）'); // 节气月：小寒到立春前一天
     expect(r.plan.down).toEqual(['2026 年立春到 2027 年立春前（马年）：太岁冲女方的生肖（属鼠），降一等，仍可办']);
   });
 
@@ -69,9 +69,29 @@ describe('八字合婚（B080）', () => {
     expect(r.items.find((i) => i.method === '婚凶年')!.text).toContain('按立春分');
     const seventh = Array.from({ length: 12 }, (_, i) => hehun({ y: 1988, m: 6, d: 1 }, { y: 1990 + i, m: 6, d: 1 }, tables, 2026, '2026-12-07'))
       .flatMap((x) => [...x.plan.best, ...x.plan.ok])
-      .filter((x) => x.includes('（七月'));
+      .filter((x) => x.includes('（节气七月'));
     expect(seventh.length).toBeGreaterThan(0);
     for (const x of seventh) expect(x).toContain('和农历七月盂兰月大半重叠，民间多避');
+  });
+
+  it('第四轮：好的地方按好的一面说；凶项后有「书里另有说法」；孤寡注明只看一方；已办婚事不说晚婚；最近能办的；长辈已不在', () => {
+    // I-26：男 1998-05-20、女 2004-03-10（虎配猴）
+    const a = hehun({ y: 1998, m: 5, d: 20, hh: 7 }, { y: 2004, m: 3, d: 10 }, tables, 2026, '2026-12-08');
+    expect(a.summary).not.toContain('好的地方：生日里的婚姻忌讳');
+    for (const i of a.items.filter((x) => x.verdict === '凶')) expect(i.jie, i.method).toBeTruthy();
+    const gu = a.items.find((i) => i.method === '孤辰寡宿')!;
+    expect(gu.about).toContain('只看各人自己的生日，和对方是谁无关');
+    // I-08：k11 男 1998-05-20 07:30、女 2000-08-16：最好排到几年后，先给最近能办的（降一等）
+    const b = hehun({ y: 1998, m: 5, d: 20, hh: 7 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-08');
+    if (b.plan.best[0] && !b.plan.best[0].startsWith('2027')) expect(b.plan.soon[0]).toContain('这一年降一等，仍可办');
+    expect(b.plan.bestAt.length).toBe(b.plan.best.length);
+    // u3：已在办婚事
+    const c = hehun({ y: 1998, m: 5, d: 20, hh: 7 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-08', { engaged: true });
+    expect([...c.items.map((i) => i.text + i.short)].join()).not.toMatch(/晚婚(?!（已在办婚事)/);
+    // I-32：公婆、女方父母已不在，这两类月份不再降一等
+    const d = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07', { noWengGu: true, noFumu: true });
+    const e = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
+    expect(d.plan.avoidMonths.split('、').length).toBeLessThan(e.plan.avoidMonths.split('、').length);
   });
 
   it('立春前出生，命年属上一年', () => {

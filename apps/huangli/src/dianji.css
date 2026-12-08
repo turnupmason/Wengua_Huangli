@@ -388,3 +388,4 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 
 /* 起名：繁体（港台）下不提大陆户口用字（第三轮 I-20①） */
 :lang(zh-Hant) .qm-dalu { display: none; }
+.dj-tool .alm-elders label { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); }

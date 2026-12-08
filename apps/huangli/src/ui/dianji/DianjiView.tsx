@@ -21,9 +21,9 @@ const Tools = lazy(() => import('./Tools').catch(() => ({ default: ChunkFailed }
 export const TOOLS = [
   { id: 'qiming', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
   { id: 'hehun', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看西方书对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
+  { id: 'jiemeng', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看当代西方《解梦大全》对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
   { id: 'riqi', label: '古书论日', text: '选一天，看五部古书对这天的原话（只照录原话；选日子是另把七部古书合起来定等级，两处不是一回事）', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
-  { id: 'zuoxiang', label: '房子坐向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好；与选日子同一套：七部古书合看，再配上你家朝向和生年', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好；与选日子同一套：七部古书合看，再配上你家朝向和生年', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
@@ -52,7 +52,7 @@ const LOCK_TEXT = '书目、每本书的摘要与目录免费，每本书的第�
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = '每本书的第一篇免费试读；登录新账号送 3 天会员，可读全部。';
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
-const TOOL_LOCK = '开通会员后可以用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子坐向配日子，都按书中的方法算，并用白话讲清楚。';
+const TOOL_LOCK = '开通会员后可以用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子，都按书中的方法算，并用白话讲清楚。';
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);

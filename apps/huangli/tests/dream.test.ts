@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { dreamIndex } from '../server/knowledge';
 import { readFileSync } from 'node:fs';
-import { TONGYI, matchDream, notChinese, readable } from '../src/domain/dream';
+import { TONGYI, approxOf, isTaiDream, matchDream, notChinese, readable } from '../src/domain/dream';
 import { toJian, ziLib } from '../src/domain/qiming';
 
 const files = { list: async () => [], read: (p: string) => readFile(path.join(path.resolve('../../docs'), p), 'utf8') };
@@ -71,7 +71,7 @@ describe('解梦', () => {
     const texts = all.map((d) => `${d.name}：${readable(d.text)}`);
     expect(texts.filter((t) => /译者|译文|本书仅|核实/.test(t))).toEqual([]);
     const say = (n: string) => texts.find((t) => t.startsWith(`${n}：`))!;
-    expect(say('数字')).toContain('（朝三暮四、三心二意）');
+    expect(say('数字')).toContain('也会联想到「朝三暮四」「三心二意」这类说法'); // 第四轮 I-48：残句补成整句
     expect(say('电话')).toContain('不理会潜意识传来的信息');
     expect(say('鼓')).toContain('进取心');
     expect(say('水')).toContain('弗洛伊德认为与性有关');
@@ -88,6 +88,11 @@ describe('解梦', () => {
     expect(hit('中了万字票')).toContain('钱');
     expect(hit('发了横财')).toContain('财宝');
     expect(hit('最近老梦见考试迟到')).toEqual(['迟到', '考试']);
+    // 第四轮：被人追、怀孕类先给「怀孕」条、前任借「情人」条并标明
+    expect(hit('梦见被人追')).toContain('追逐');
+    expect(hit('梦见自己生孩子')[0]).toBe('怀孕');
+    expect(approxOf('前任来找我复合').map(([, v]) => v)).toContain('情人');
+    expect(isTaiDream('梦到怀孕')).toBe(true);
     expect(notChinese('I dreamed of a snake')).toBe(true);
     expect(notChinese('梦见snake')).toBe(false);
   });

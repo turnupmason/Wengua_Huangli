@@ -536,6 +536,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </select>
             </label>
             <p className="alm-src">按双方生肖看：和新人生肖相冲、相刑的日子不选；新人的婚凶年、对父母公婆不利的月份，降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。出日课按委托里填的资料另看（如双方出生年的羊刃、主事人的贵人等），等级可能和这里不同，高低都有可能。</p>
+            <p className="alm-src">想按两人生日看合不合、哪几个月最好，可以用「<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>」。</p>
             {/* 第三轮 F-32、F-33：两条说法上的分歧只在这里说一次，默认收起 */}
             <details className="alm-infoline">
               <summary>大利月、闽台通书的大忌，本 App 怎么用（点开看）</summary>

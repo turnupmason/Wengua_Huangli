@@ -85,9 +85,10 @@ describe('合婚九宫两书并列（第 9 条）', () => {
   it('男 6 宫配女 2 宫：本书绝体中婚，《鳌头》福德上吉，加按语', () => {
     const it9 = hehun({ y: 1994, m: 6, d: 1 }, { y: 1996, m: 6, d: 1 }, t, 2026, '2026-12-07').items.find((i) => i.method === '吕才九宫合婚')!;
     expect(it9.text).toContain('「绝体」，属于中婚');
-    expect(it9.text).toContain('叫「福德」，算上等婚（上吉）');
-    expect(it9.text).toContain('两书命宫起法相同，两宫配名不同');
-    expect(it9.text).not.toContain('排法不同');
+    expect(it9.more).toContain('叫「福德」，算上等婚（上吉）');
+    expect(it9.more).toContain('两书命宫起法相同，两宫配名不同');
+    expect(it9.text + it9.more).not.toContain('排法不同');
+    expect(it9.text).toContain('《鳌头通书》算上等婚（上吉），两书不同，这里按本书'); // 第四轮 I-14：对照折起来，正文点一句
     expect(it9.verdict).toBe('中'); // 结论仍按本书
   });
 });
