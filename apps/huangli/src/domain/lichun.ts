@@ -1,6 +1,6 @@
 /**
  * 出生年干支（按立春换年），不用 lunar-javascript：首屏不必为这一件事加载整个历法库（第三轮 M-08）。
- * 立春时刻表由 lunar-javascript 逐年算出（北京时间，到分）；tests/lichun.test.ts 逐年、逐分对照 lunar-javascript，结果必须一致。
+ * 立春时刻表由 lunar-javascript 逐年算出（北京时间，到分；重生成：node scripts/make-lichun.cjs）；tests/lichun.test.ts 逐年、逐分对照 lunar-javascript，结果必须一致。
  */
 import { JIAZI } from './ganzhi';
 
