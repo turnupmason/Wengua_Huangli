@@ -39,6 +39,7 @@
  */
 import { LunarMonth, Solar, ShouXingUtil } from 'lunar-javascript';
 import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/domain/almanacShared';
+import { jieClock } from '../src/domain/jiaojie';
 // 《剋择讲义》六十女逐女列便吉凶总局（docs/sources/data/B050-60nv.json 的副本；tests/rule-1100.test.ts 校验两份一致）。
 import NV60 from './data/B050-60nv.json';
 
@@ -178,7 +179,8 @@ export function jieInHours(date: string): { name: string; min: number; clock: st
     if (!jie) continue;
     const s = jie.getSolar();
     const min = (Date.UTC(s.getYear(), s.getMonth() - 1, s.getDay(), s.getHour(), s.getMinute(), s.getSecond()) - day0) / 60_000;
-    if (min >= -60 && min < 1380) return { name: jie.getName(), min, clock: `${k ? '前一天' : ''}北京时间${s.getHour()}时${pad(s.getMinute())}分` };
+    // 第四轮 O-01：按秒四舍五入到分，和页面（src/domain/jiaojie.ts）同一个钟点；前后时辰也按这一分钟分
+    if (min >= -60 && min < 1380) return { name: jie.getName(), min: Math.max(-60, Math.round(min)), clock: `${k ? '前一天' : ''}${jieClock(s)}` };
   }
   return null;
 }
@@ -1599,13 +1601,13 @@ function nvNotes(f: DayFacts, gz: string): string[] {
 }
 
 /** 六十女「时辰勿取」（1.23.0 C-07，D-0020）：年月日已有、只差一字就凑全的忌，缺的那一支作时辰就凑全了（与上面 nvNotes 的提醒同一条件）。 */
-export function nvShiJi(f: Pick<DayFacts, 'yearZhi' | 'monthZhi' | 'zhi'>, gz: string): { zhi: string; name: string }[] {
+export function nvShiJi(f: Pick<DayFacts, 'yearZhi' | 'monthZhi' | 'zhi'>, gz: string): { zhi: string; name: string; have: string }[] {
   const w = (NV60.women as Nv[]).find((x) => x.nv === gz);
   const yz = [f.yearZhi, f.monthZhi, f.zhi];
   return Object.entries(w?.ji ?? {}).flatMap(([name, v]) => {
     const chars = [...v.split(' ')[0]];
     const miss = chars.filter((x) => !yz.includes(x));
-    return chars.length > 1 && miss.length === 1 ? [{ zhi: miss[0], name }] : [];
+    return chars.length > 1 && miss.length === 1 ? [{ zhi: miss[0], name, have: chars.filter((x) => x !== miss[0]).join('') }] : [];
   });
 }
 

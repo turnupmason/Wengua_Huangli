@@ -157,7 +157,9 @@ function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'>, f: DayFacts, 
 function jieCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple): string[] {
   const b = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
   if (!b || !b.worse || b.jie.min < 0) return [];
-  return [`${b.jie.clock}交${b.jie.name}：交节前（时辰在这之前）办的，仍属上个月，按上个月算这天只到「${b.tier}」${b.more.length ? `，犯${b.more.slice(0, 2).join('；')}` : ''}；交节后的时辰按这个月`];
+  // 第四轮 O-18：「月破（破日）」「破日」只说一次；先说犯什么再说只到几等
+  const more = b.more.filter((x, i) => !b.more.some((y, k) => k !== i && y !== x && y.includes(x))).slice(0, 2);
+  return [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」；交节以后的时辰按这个月算`];
 }
 const judgedOf = (j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData => ({
   date: j.date,

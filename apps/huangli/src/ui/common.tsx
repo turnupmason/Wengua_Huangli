@@ -14,7 +14,7 @@ import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../do
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
 import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
-import { hourLead, hourWhy } from '../domain/hourSay';
+import { hourLead, hourWhy, type XzName } from '../domain/hourSay';
 import { ymd } from '../domain/almanacShared';
 
 // 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
@@ -318,7 +318,8 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
  * 逐时说明：每个时辰先一句白话结论（hourSay）；黄黑道、各书宜忌、吉神凶神、别家说法收进「看依据」
  * （第二轮试用 n1、n2、u4：每个时辰 5–10 行，读到午时就放弃了）。
  */
-export function HourList({ hours }: { hours: ZiliaoHour[] }) {
+/** name：「你家」项写明是谁（第四轮 C-09；选日子传，今日页没有「我家」不传）。 */
+export function HourList({ hours, name }: { hours: ZiliaoHour[]; name?: XzName }) {
   const [jia] = useJia();
   return (
     <ol className="zl-hours">
@@ -331,7 +332,7 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
               <span>{h.range}</span>
               <em className={verdictClass(h.verdict)}>{h.verdict}</em>
             </p>
-            <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h)}</p>
+            <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h, name)}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{h.dao}：{h.yi}</p>

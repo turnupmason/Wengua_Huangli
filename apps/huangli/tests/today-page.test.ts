@@ -106,7 +106,7 @@ describe('今日分享', () => {
       const day = best.filter((h) => isDayHour(h.zhi)).map((h) => h.zhi);
       const got = [...(todayHoursLine(hours) ?? '').matchAll(/(\S)时（/g)].map((m) => m[1]);
       expect(got).toEqual(day.length ? day : best.map((h) => h.zhi));
-      if (!day.length && best.length) expect(todayHoursLine(hours)).toContain('夜里');
+      if (!day.length && best.length) expect(todayHoursLine(hours)).toMatch(/夜间|清早/); // 第四轮 C-03：全站同一时段说法
     }
     expect(todayShare(leafOf('2026-12-07'), todayZiliao('2026-12-07').hours).ji).not.toContain('诸事不宜');
   });

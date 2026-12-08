@@ -79,9 +79,12 @@ const WORDS = `
 退出登录 登出 登录 登入 账号 帳號 邮箱地址 電郵地址 邮箱 電郵 粘贴 貼上 获取验证码 取得驗證碼 手机号码 手機號碼 手机号 手機號碼 打印 列印 点击 按此
 `;
 // 港澳另用的写法（香港标准字形「裏」「着」、「公历」叫「西曆」）；台湾与其他地区照上面
-const HK_WORDS = '公历 西曆';
+// 第四轮 O-06：同是东八区，港澳写「香港／北京時間」，台湾写「台灣時間」
+const HK_WORDS = '公历 西曆 北京时间 香港／北京時間';
+const TW_WORDS = '北京时间 台灣時間';
 const HK_CHAR: Record<string, string> = { 里: '裏', 着: '着' };
 const HK = typeof navigator !== 'undefined' && /^zh-(hk|mo)\b/i.test(navigator.language ?? '');
+const TW = typeof navigator !== 'undefined' && /^zh-tw\b/i.test(navigator.language ?? '');
 
 const M = new Map<string, string>();
 {
@@ -93,7 +96,7 @@ const M = new Map<string, string>();
 /** 首字 → [简, 繁][]，长词在前。 */
 const W = new Map<string, [string, string][]>();
 {
-  const t = `${WORDS} ${HK ? HK_WORDS : ''}`.trim().split(/\s+/);
+  const t = `${WORDS} ${HK ? HK_WORDS : TW ? TW_WORDS : ''}`.trim().split(/\s+/);
   for (let i = 0; i < t.length; i += 2) {
     const list = W.get(t[i][0]) ?? [];
     list.push([t[i], t[i + 1]]);

@@ -10,10 +10,13 @@
  *   规则以后更新，重印旧单仍按快照（不重新推算）。
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
+import { jieClock, jieHm } from './jiaojie';
+import { bestHours, isNightHour, orderHours } from './hourSay';
 import { Solar } from 'lunar-javascript';
 import { RULESET_TAG, SHAN_RING, TIME_BASIS, ZODIAC, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
+import { toBeijing } from '../services/jia';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
 
@@ -176,6 +179,9 @@ export interface Commission {
   /** 造葬：安葬的亡者或主祭的人生日（第四轮 G-36）；没填而只择安葬的旧委托，用 zhuBirth。 */
   wangBirth?: string;
   wangTime?: string;
+  /** 出生地时区（IANA，选填）：生日照当地写，算生年时才换成北京时间（第四轮 O-11：从「我家」带入后生日显示成换算后的日子）。 */
+  zhuTz?: string;
+  nvTz?: string;
   print: { client: boolean; couple: boolean };
   /** 起始月份与月数（1–3）。 */
   from: string;
@@ -264,9 +270,9 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     couple: neededInputs(c).has('couple') ? c.couple : null,
     shan: c.type === 'marriage' || (c.type === 'zaozang' && !c.items.includes('shuzao')) ? null : c.shan ?? null,
     ...(c.type === 'zaozang' && c.items.includes('anzang') ? { fen: fenOf(c) ?? null } : {}),
-    ...(c.type !== 'marriage' && (c.type !== 'zaozang' || c.items.includes('shuzao')) && birthGz(c.zhuBirth, c.zhuTime) ? { zhuGz: birthGz(c.zhuBirth, c.zhuTime) } : {}),
+    ...(c.type !== 'marriage' && (c.type !== 'zaozang' || c.items.includes('shuzao')) && gzOfBirth(c, 'zhu') ? { zhuGz: gzOfBirth(c, 'zhu') } : {}),
     ...(c.type === 'zaozang' && c.items.includes('anzang') && wangGzOf(c) ? { wangGz: wangGzOf(c) } : {}),
-    ...(c.type === 'ruzhai' && birthGz(c.nvBirth, c.nvTime) ? { nvGz: birthGz(c.nvBirth, c.nvTime) } : {}),
+    ...(c.type === 'ruzhai' && gzOfBirth(c, 'nv') ? { nvGz: gzOfBirth(c, 'nv') } : {}),
     print: { ...c.print },
     items,
   };
@@ -312,6 +318,9 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
 // owners：生年干支、生肖的字是谁的（第四轮 G-03、G-10、G-11：「这天和生肖三合」写明是谁）
 export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, o.owners).replace(/：这一条整年都在，这一年的日子都降一等$/, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人');
 
+/** 委托里某人的生年干支：生日、时刻照出生地写，先换成北京时间再按立春分年（第四轮 O-11）。 */
+export const gzOfBirth = (c: Pick<Commission, 'zhuBirth' | 'zhuTime' | 'zhuTz' | 'nvBirth' | 'nvTime' | 'nvTz'>, k: 'zhu' | 'nv') => birthGz(...toBeijing(c[`${k}Birth`], c[`${k}Time`], c[`${k}Tz`]));
+
 const solarOf = (date: string, h = 12) => {
   const [y, m, d] = date.split('-').map(Number);
   return Solar.fromYmdHms(y, m, d, h, 0, 0);
@@ -320,11 +329,16 @@ const solarOf = (date: string, h = 12) => {
 export const yearGzOf = (date: string): string => solarOf(date).getLunar().getYearInGanZhiByLiChun();
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
-/** 四柱（第三轮 u2、m2、n3）：年月日按规则口径（立春、交节当天起算），时柱按五鼠遁取这一天的时辰（子时取这天的子时，与推荐时辰一致）；时辰没定只写到日。 */
+/**
+ * 四柱（第三轮 u2、m2、n3）：时柱按五鼠遁取这一天的时辰（子时取这天的子时，与推荐时辰一致）；时辰没定只写到日，年月按规则口径（立春、交节当天起算）。
+ * 第四轮 O-08：定了时辰的，年柱、月柱按这个时辰的时刻（取时辰正中）对交节、立春——交节前的时辰仍是上个月、立春前仍是上一年。
+ * 手打繁体「時」也认（第四轮 C-24）。
+ */
 export function siZhu(date: string, hour = ''): string {
-  const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(hour)?.[1];
+  const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
   const l = solarOf(date, zhi ? ZHI.indexOf(zhi) * 2 : 12).getLunar();
-  return [`${l.getYearInGanZhiByLiChun()}年`, `${l.getMonthInGanZhi()}月`, `${l.getDayInGanZhi()}日`, zhi ? `${l.getTimeInGanZhi()}时` : ''].filter(Boolean).join(' ');
+  const [y, m] = zhi ? [l.getYearInGanZhiExact(), l.getMonthInGanZhiExact()] : [l.getYearInGanZhiByLiChun(), l.getMonthInGanZhi()];
+  return [`${y}年`, `${m}月`, `${l.getDayInGanZhi()}日`, zhi ? `${l.getTimeInGanZhi()}时` : ''].filter(Boolean).join(' ');
 }
 /** 冲某煞某方：「冲猴（戊申）煞北」。 */
 export function chongSha(date: string): string {
@@ -360,27 +374,32 @@ export const cnNums = (s: string) =>
 export const minguo = (date: string) => `民国${[...String(Number(date.slice(0, 4)) - 1911)].map((x) => CN_DIGIT[Number(x)]).join('')}年`;
 
 const JIE_MONTH: Record<string, string> = { 立春: '正月（寅月）', 惊蛰: '二月（卯月）', 清明: '三月（辰月）', 立夏: '四月（巳月）', 芒种: '五月（午月）', 小暑: '六月（未月）', 立秋: '七月（申月）', 白露: '八月（酉月）', 寒露: '九月（戌月）', 立冬: '十月（亥月）', 大雪: '十一月（子月）', 小寒: '十二月（丑月）' };
-/** 交节、中气时刻（第三轮 O-02、O-03、O-06、O-07）：注明北京时间，按秒四舍五入到分；交节说清这天按哪个节气月算，中气注明不换月。 */
-function jieOf(date: string): { name: string; hm: string } | null {
-  const jq = solarOf(date).getLunar().getCurrentJieQi();
-  if (!jq) return null;
-  const s = jq.getSolar();
-  const t = new Date(Date.UTC(s.getYear(), s.getMonth() - 1, s.getDay(), s.getHour(), s.getMinute(), s.getSecond() + 30));
-  // 23:59:30 以后进位会跨到次日，仍写 23:59
-  const hm = t.getUTCDate() === s.getDay() ? `${t.getUTCHours()}:${String(t.getUTCMinutes()).padStart(2, '0')}` : '23:59';
-  return { name: jq.getName(), hm };
-}
+const MONTH_ORDER = Object.keys(JIE_MONTH);
+/**
+ * 交节、中气时刻（第三轮 O-02、O-03、O-06、O-07）：注明北京时间，按秒四舍五入到分；中气注明不换月。
+ * 第四轮 O-01、O-03、A-28：钟点和选日子、时辰盘同一个（jiaojie.ts jieClock）；不再说「这天整天按某月」，写明交节以前是哪几个时辰、仍属哪个月。
+ */
 export function jieText(date: string): string {
-  const j = jieOf(date);
-  if (!j) return '';
-  const mon = JIE_MONTH[j.name];
-  return mon ? `北京时间 ${j.hm} 交${j.name}；这天整天按${j.name === '立春' ? '新一年的' : ''}${mon}算` : `北京时间 ${j.hm} ${j.name}（中气，不换月）`;
+  const jq = solarOf(date).getLunar().getCurrentJieQi();
+  if (!jq) return '';
+  const s = jq.getSolar();
+  const name: string = jq.getName();
+  const mon = JIE_MONTH[name];
+  if (!mon) return `${jieClock(s)}交${name}（中气，不换月）`;
+  const [h, m] = jieHm(s);
+  const min = h * 60 + m;
+  // 时辰起点在交节以前的（子时从前一天 23 点起）；最后一个跨着交节的注明「有一部分」
+  const pre = [...ZHI].filter((_, i) => (2 * i - 1) * 60 < min);
+  const part = pre.length && (2 * pre.length - 1) * 60 > min ? `（${pre[pre.length - 1]}时有一部分在交节以后）` : '';
+  const prev = JIE_MONTH[MONTH_ORDER[(MONTH_ORDER.indexOf(name) + 11) % 12]];
+  const list = pre.length > 3 ? `${pre[0]}时到${pre[pre.length - 1]}时` : `${pre.join('、')}时`;
+  return `${jieClock(s)}交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；交节以前的${list}${part}仍属${name === '立春' ? '上一年的' : ''}${prev}`;
 }
-/** 客户单上的交节提醒（第四轮 G-20）：只在换月的交节日印；时辰没定的提醒定在交节以后（交节前的时辰按上个月算）。 */
+/** 客户单上的交节提醒（第四轮 G-20）：只在换月的交节日印；时辰没定的提醒定在交节以后（交节前的时辰按上个月算）。钟点同 jieClock（第四轮 O-01）。 */
 export function jieClient(date: string, hour = ''): string {
-  const j = jieOf(date);
-  if (!j || !JIE_MONTH[j.name]) return '';
-  return `这天北京时间 ${j.hm} 交${j.name}${hour.trim() ? '' : '，时辰请定在交节以后'}`;
+  const jq = solarOf(date).getLunar().getCurrentJieQi();
+  if (!jq || !JIE_MONTH[jq.getName()]) return '';
+  return `这天${jieClock(jq.getSolar())}交${jq.getName()}${hour.trim() ? '' : '，时辰请定在交节以后'}`;
 }
 
 /** 「春不作东门」一类：只在门朝那一方时提醒；没选朝向不提醒（门的朝向＝坐山的对面；第三轮 u2、u5、m3）。 */
@@ -498,19 +517,15 @@ export function chongAnimal(ganzhi: string): string {
   return i < 0 ? '' : ZODIAC[(i + 6) % 12].animal;
 }
 
-const DAY_HOURS = '辰巳午未申酉戌'; // 07–21 点
 /**
- * 推荐时辰排序（第三轮 C-01，各事一样）：最前面是白天（7–21 点）的大吉、吉——和选日子分享的「好时辰」同一个挑法（share.ts hoursLine，第三轮 C-04）；
- * 其余夜间（子丑寅，23–5 点）不论等级都排在最后，中间先按等级，同级里 7–21 点在卯、亥前。不删时辰，不改等级。
+ * 推荐时辰排序（第三轮 C-01；第四轮 C-01、C-06）：最前面就是选日子「最好的时辰」、分享里的「好时辰」那几个（hourSay.ts bestHours），
+ * 其余按全站同一个排法（hourSay.ts orderHours：先 7–21 点，再清早卯时，最后夜间亥子丑寅；同段先等级、同级没毛病的在前）。不删时辰，不改等级。
  */
-export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'>>(hours: T[]): T[] {
-  const rank: Record<string, number> = { 大吉: 0, 吉: 1, 次吉: 2 };
-  const edge = (h: T) => (DAY_HOURS.includes(h.zhi) ? 0 : 1);
-  const best = (h: T) => (!edge(h) && rank[h.verdict] <= 1 ? 0 : 1);
-  const night = (h: T) => ('子丑寅'.includes(h.zhi) ? 1 : 0);
-  return [...hours].sort((a, b) => best(a) - best(b) || night(a) - night(b) || (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || edge(a) - edge(b));
+export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partial<Pick<ZiliaoHour, 'bad'>>>(hours: T[]): T[] {
+  const best = bestHours(hours).hours;
+  return [...best, ...orderHours(hours.filter((h) => !best.includes(h)))];
 }
-/** 时辰钟点的白话：深夜（子丑寅）注「夜间」，子时注跨日。 */
+/** 时辰钟点的白话：夜间（亥子丑寅）标出，子时注跨日。 */
 /** 1.23.0（F-34，D-0020）：婚嫁日课里纳采、安床也避新人——当天地支冲新郎或新娘生肖的日子不列（同嫁娶）。 */
 export const chongNewlywed = (itemId: string, ganzhi: string, couple?: { bride: string; groom: string } | null) =>
   (itemId === 'nacai' || itemId === 'anchuang') && !!couple && [couple.bride, couple.groom].some((z) => ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]));
@@ -522,7 +537,7 @@ export function hourSpan(zhi: string, range: string, date?: string): { span: str
     return { span: `${p.getUTCMonth() + 1}月${p.getUTCDate()}日23点到${d.getUTCMonth() + 1}月${d.getUTCDate()}日1点`, night: true };
   }
   if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
-  return { span: range.replace(/^0/, '').replace(/–0/, '–'), night: '丑寅'.includes(zhi) };
+  return { span: range.replace(/^0/, '').replace(/–0/, '–'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
 }
 
 // ---------------------------------------------------------------- 本机存储

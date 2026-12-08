@@ -14,6 +14,7 @@ import { SHAN_RING, compareZonghe, isGood, menXiang, zhuPlain, type AlmanacBasis
 import { bjOf, toBeijing, jiaNames, leadBirth, useJia, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz, xzOwners } from '../../domain/plain';
+import { hourLabel, orderHours } from '../../domain/hourSay';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
@@ -183,10 +184,10 @@ function HehunTool() {
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
         <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
-        {form.mt && <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />}
+        <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
-        {form.ft && <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />}
+        <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
       </Form></div>
       <Live say={res && typeof res === 'object' ? `合婚结果：${res.level}` : res === 'empty' ? '请先填男方和女方的出生日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
@@ -654,7 +655,7 @@ function ZuoxiangTool() {
                         <p>{[...mineOf(h.bad, jia.single, ow).map((x) => `✕ ${x}`), ...mineOf(h.good, jia.single, ow).map((x) => `✓ ${x}`)].join('；') || '和你家没有特别的冲合'}</p>
                       ) : (
                         <>
-                          <p>{goodH.length ? `合你家的时辰：${goodH.map((x) => `${x.zhi}时（${x.range}，${x.verdict}）`).join('、')}` : '这天没有特别合你家的时辰'}</p>
+                          <p>{goodH.length ? `合你家的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}`).join('、')}` : '这天没有特别合你家的时辰'}</p>
                           {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${mineOf(x.bad, jia.single, ow).join('、')}）`).join('；')}</p>}
                         </>
                       )}

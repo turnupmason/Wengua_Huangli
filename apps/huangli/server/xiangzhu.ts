@@ -232,10 +232,10 @@ export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
       const [mg, mz] = [ming[0], ming[1]];
       const tkdc = chong(f.zhi, mz) && ganKe(f.gan, mg);
       if (chong(hz, mz)) [ok] = [false, why.push(`时支${hz}冲本命${mz}`)];
-      if (LIUHE[mz] === hz) why.push(tkdc ? `${hz}时与本命六合（但这天天克地冲，时辰化解不了）` : chong(f.zhi, mz) ? `合解冲：日支冲本命，${hz}时与本命六合` : `${hz}时与本命六合`);
-      else if (sanhe(mz, hz)) why.push(`${hz}时与本命三合`);
+      if (LIUHE[mz] === hz) why.push(tkdc ? `${hz}时与本命${mz}六合（但这天天克地冲，时辰化解不了）` : chong(f.zhi, mz) ? `合解冲：日支冲本命${mz}，${hz}时与本命六合` : `${hz}时与本命${mz}六合`);
+      else if (sanhe(mz, hz)) why.push(`${hz}时与本命${mz}三合`);
       if (LU[mg] === hz) why.push(`本命禄到时（${mg}禄在${hz}）`);
-      if (GUI[mg].includes(hz)) why.push(`本命贵人到时`);
+      if (GUI[mg].includes(hz)) why.push(`本命贵人到时（${mg}贵人在${hz}）`); // 写明是谁的生年，页面才能说是谁（第四轮 C-09）
       if (KE[WX_GAN[f.gan]] === WX_GAN[mg]) {
         const tong = SHENG[WX_GAN[f.gan]]; // 克者所生、又生被克者
         if (SHENG[tong] === WX_GAN[mg] && WX_GAN[hg] === tong) why.push(`通关：日干${f.gan}克本命${mg}，${hg}时属${tong}，化克为生`);

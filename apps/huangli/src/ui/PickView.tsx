@@ -11,7 +11,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
-import { banquetLines, hoursLine, isDayHour, shareText } from '../domain/share';
+import { HOURS_LINE, banquetLines, hoursLine, shareText } from '../domain/share';
+import { bannedHours, bestHours, hourBads, hourLabel, hourSay, hourWhy, nightGood } from '../domain/hourSay';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
 import { DALIYUE_NOTE, MINNAN_TAIL, bookVote, dayScope, hunPlain, isDaliyue, isInternal, minnanJi, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
@@ -320,7 +321,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {eventLabel(snap.event)}：<b>{Number(snap.date.slice(0, 4))}年{md(snap.date)}</b> <em className={`seal ${snap.tier === '上吉' ? 'is-top' : ''}`}>{snap.tier}</em>
             {' '}{verdictOf({ level: '吉', zonghe: { tier: snap.tier, no: ['x'] } } as never)}
           </p>
-          {snap.hs.length > 0 && <p>好时辰：{snap.hs.map((z) => `${z}时（${hourRange(z)}）`).join('、')}</p>}
+          {snap.hs.length > 0 && <p>好时辰：{snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、')}</p>}
           <p className="alm-src">这是分享那一刻算出的结论。下面的黄历是这一天通用的宜忌（不论办什么事），对「{eventLabel(snap.event)}」来说，这天是「{snap.tier}」。</p>
           <button type="button" onClick={() => setSnap(null)}>知道了</button>
         </div>
@@ -527,7 +528,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               const past = c.date < todayStr;
               const lv = c.judged && !past ? tierOf(c.judged) : undefined;
-              const h = c.inMonth ? hol(c.date) : null;
+              const h = hol(c.date); // 月头月尾借来的日子也标（第四轮 O-09：12 月页上 1 月 1 日没标「休」）
               const ok = !!c.judged && !past && isGood(c.judged);
               const cls = [
                 'alm-cell',
@@ -780,6 +781,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
   const [copied, setCopied] = useState(false);
   const [shareFail, setShareFail] = useState(false);
   const j = judged ?? data?.judged ?? null;
+  const ban = bannedHours(j?.cautions);
   const plain = j?.zonghe ? plainZonghe(j.zonghe) : null;
   const coupleLine = couple ? `女方属${animalOf(couple.bride)}，男方属${animalOf(couple.groom)}` : undefined;
   const placeLine = placeName ? `按「${placeName}」的大门朝向挑` : undefined;
@@ -787,7 +789,9 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
   const shareUrl = () => {
     if (typeof location === 'undefined') return undefined;
     if (!j || !ev) return location.href;
-    const hs = (data?.hours ?? []).filter((h) => isDayHour(h.zhi) && (h.verdict === '大吉' || h.verdict === '吉')).slice(0, 3).map((h) => h.zhi).join('');
+    // 和分享文字、图、「按你家挑时辰」同一挑法（第四轮 C-01、E-17）
+    const best = bestHours(data?.hours ?? [], bannedHours(j.cautions));
+    const hs = best.fallback ? '' : best.hours.map((h) => h.zhi).join('');
     return `${location.href.replace(/&(v|hs)=[^&]*/g, '')}&v=${encodeURIComponent(tierOf(j))}${hs && isGood(j) ? `&hs=${encodeURIComponent(hs)}` : ''}`;
   };
   const share = async () => {
@@ -839,6 +843,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           </p>
           {/* 第一行说人话，几部书、哪几部、为什么是这一等收进第二层（第三轮 F-18，y1、u2） */}
           <p className="alm-verdict-sum">{j.zonghe ? plainLead(j.zonghe, levelText(j)) : verdictOf(j)}。</p>
+          {/* 体检多在早上空腹 7–9 点：辰时好不好写在结论旁（第四轮 C-23） */}
+          {ev === 'qiuyi' && data?.hours?.find((h) => h.zhi === '辰') && <p className="alm-why-note">早上空腹体检、抽血的，看辰时（07–09点）：{hourSay(data.hours.find((h) => h.zhi === '辰')!, (w) => plainXz(w, jia.single, false, owners))}</p>}
           {/* 等级怎么来的：几部书、降了几等（第三轮 A-05、B-04） */}
           {j.zonghe && plain && (
             <details className="alm-why-all alm-tierwhy">
@@ -912,19 +918,25 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           {!zhu && <p>填了「我家」，还会配合家里人的出生年和房子朝向来看。</p>}
         </div>
       )}
-      {ev && data?.xzHours && data.hours && <XzHours hours={data.hours} gz={data.xzHours} owners={owners} />}
+      {ev && data?.xzHours && data.hours && <XzHours hours={data.hours} owners={owners} ban={ban} badDay={!!j && !isGood(j)} ev={ev} />}
       {data?.duizhao && ev && <Duizhao d={data.duizhao} ev={ev} yxjNo={j?.level === '忌'} />}
       {ev && data?.hours && (
         <div className="alm-hours">
           <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」挑哪个时辰<small>标「吉」的时辰去办最好，标「凶」的时辰避开；这只帮你挑时辰，不改这一天好不好</small></>} />
-          {/* 分享、出日课推荐时辰排最前的都是这几个（第三轮 C-04：几处各说各的） */}
-          {/^(好时辰|白天没有吉时)/.test(hoursLine(data.hours) ?? '') && <p className="alm-why-note">{ev === 'jiaqu' ? '迎亲、拜堂（按嫁娶挑时辰）' : ''}{hoursLine(data.hours)!.replace(/^好时辰：/, ev === 'jiaqu' ? '：' : '白天最好的时辰：').replace(/^白天没有吉时/, ev === 'jiaqu' ? '：白天没有吉时' : '白天没有吉时')}（分享出去写的也是这几个）</p>}
-          {/* 第三轮 C-05：开席另起一行，只照同一张时辰盘看，不另加规则 */}
-          {ev === 'jiaqu' && (() => { const b = banquetLines(data.hours); return <p className="alm-why-note">开席：午宴{b.lunch}；晚宴{b.dinner}。古书择时讲的是迎亲、拜堂，没有专门给开席择时的说法，这里只照上面同一张时辰盘看，供参考。</p>; })()}
+          {/* 推荐时辰全站一套（第四轮 C-01）：填了「我家」的，上面「按你家挑时辰」就是这几个（婚嫁写明迎亲、拜堂），这里不再列第二遍；没填的婚嫁也总有迎亲一行（C-19） */}
+          {!data.xzHours && <BestLine hours={data.hours} ban={ban} ev={ev} shared={!!j && isGood(j)} />}
+          {ev === 'jiaqu' && couple && !(couple.brideGz && couple.groomGz) && <p className="alm-why-note">只填了生肖；填了双方的出生年份，还会按《剋择讲义》六十女、孤辰寡宿再筛一遍时辰。</p>}
+          {/* 第三轮 C-05、第四轮 C-08：开席只照同一张时辰盘看，结论一句，细节折起来；满月酒同样看开席 */}
+          {(ev === 'jiaqu' || ev === 'manyue') && (() => { const b = banquetLines(data.hours); return (
+            <details className="alm-why-all">
+              <summary>开席：{b.short}</summary>
+              <p className="alm-why-note">午宴{b.lunch}；晚宴{b.dinner}。古书没有专门给开席择时的说法，开席时刻落在不凶的时辰里即可；这里只照上面同一张时辰盘看，供参考。</p>
+            </details>
+          ); })()}
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
-              <HourList hours={data.hours} />
+              <HourList hours={data.hours} name={(w) => plainXz(w, jia.single, false, owners)} />
               {data.hoursNote && (
                 <details className="zl-hmore">
                   <summary>看依据：几部书怎么合看</summary>
@@ -1094,33 +1106,58 @@ function XzBlock({ xz, owners }: { xz: NonNullable<NonNullable<Judged['zonghe']>
   );
 }
 
+/** 「最好的时辰」一行（没填「我家」时；婚嫁写「迎亲、拜堂」）：和分享、出日课同一挑法，夜里的另说一句（第四轮 C-01、C-02、C-04、C-28）。 */
+function BestLine({ hours, ban, ev, shared }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; ban: Set<string>; ev: EventId; shared: boolean }) {
+  const line = hoursLine(hours, ban);
+  if (!line || !HOURS_LINE.test(line)) return null;
+  const n = bestHours(hours, ban).hours.length;
+  const night = nightGood(hours, ban);
+  return (
+    <>
+      <p className="alm-why-note">{ev === 'jiaqu' ? '迎亲、拜堂（按嫁娶挑时辰）：' : ''}{line.replace(/^好时辰：/, ev === 'jiaqu' ? '' : '最好的时辰：')}{shared && n > 0 && `（分享出去写的也是${n === 1 ? '这个' : '这几个'}）`}</p>
+      {night.length > 0 && <p className="alm-why-note">夜里还有：{night.map((h) => `${h.zhi}时（${h.range}）${h.verdict}`).join('、')}（太早或太晚，一般用不上）</p>}
+    </>
+  );
+}
+
 /**
- * 按你家挑时辰：直接取自上面的时辰盘（已合入你家的冲合与化解），不另算。
- * 白天的排前面，夜里的标「夜间」放最后；写钟点不写干支；几句「化解」合成一句（第三轮 C-01、C-13、C-17）。时辰吉凶不改。
+ * 按你家挑时辰：直接取自下面的时辰盘（已合入你家的冲合与化解），不另算。
+ * 第四轮 C-01、C-02：和「最好的时辰」、分享、出日课同一张清单（7–21 点的大吉、吉），每个写合你家的理由；夜里的另起一行「夜里还有」；
+ * 写明是谁（C-09）；凶日先说一句（C-20）。时辰吉凶不改。
  */
-function XzHours({ hours, gz, owners }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; gz: NonNullable<AlmanacBasisAnswer['xzHours']>; owners: Record<string, string> }) {
+function XzHours({ hours, owners, ban, badDay, ev }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; owners: Record<string, string>; ban: Set<string>; badDay: boolean; ev: EventId }) {
   const [jia] = useJia();
-  void gz; // 干支只留在依据里，这里写钟点（第三轮 C-13）
-  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), jia.single, false, owners));
-  const say = (l: string[]) => {
-    const raw = l.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
+  const name = (w: string) => plainXz(w, jia.single, false, owners);
+  const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => name(w.slice(3)));
+  const say = (h: (typeof hours)[number]) => {
+    const raw = h.good.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
     const fix = [...new Set(raw.map(xzFixWhat).filter(Boolean))];
-    const rest = raw.filter((w) => !xzFixWhat(w)).map((w) => plainXz(w, jia.single, false, owners));
-    return fix.length ? [...rest, `能化解这天${fix.join('、')}的不利`] : rest;
+    const rest = raw.filter((w) => !xzFixWhat(w)).map(name);
+    const xz = fix.length ? [...rest, `能化解这天${fix.join('、')}的不利`] : rest;
+    // 没有合你家的，就用时辰盘那一句（等级怎么来的、降了什么都在里面）
+    const flaw = hourBads(h, name);
+    return xz.length ? `${xz.join('；')}${flaw ? `；但${flaw}，打了折扣` : ''}` : hourWhy(h, name).replace(/。$/, '');
   };
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
-  const order = (a: (typeof hours)[number], b: (typeof hours)[number]) => Number(!isDayHour(a.zhi)) - Number(!isDayHour(b.zhi)) || HOUR_RANK.indexOf(a.verdict) - HOUR_RANK.indexOf(b.verdict);
-  const good = hours.filter((h) => !xiong(h) && mine(h.good).length).sort(order);
+  const { hours: best, fallback } = bestHours(hours, ban);
+  const night = nightGood(hours, ban);
   const bad = hours.filter((h) => xiong(h) && mine(h.bad).length);
-  const label = (h: (typeof hours)[number]) => `${h.zhi}时（${h.range}${isDayHour(h.zhi) ? '' : '，夜间'}）`;
   return (
     <div className="alm-xz-hours">
-      <h3 className="alm-basis-title">按你家挑时辰</h3>
-      {good.length ? good.map((h) => <p key={h.zhi} className={isDayHour(h.zhi) ? '' : 'is-night'}><b>{label(h)} {h.verdict}</b>：{say(h.good).join('；')}</p>) : <p className="alm-why-note">这一天没有特别合你家的时辰，可按上面的时辰盘挑。</p>}
-      {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${label(h)}（${mine(h.bad).join('、')}）`).join('；')}</p>}
+      <h3 className="alm-basis-title">按你家挑时辰{ev === 'jiaqu' ? '（迎亲、拜堂）' : ''}</h3>
+      {badDay && <p className="alm-why-note">这天不宜办这件事；下面的时辰只在不得不这天办时参考。</p>}
+      {best.length ? (
+        <>
+          {fallback && <p className="alm-why-note">7–21 点没有大吉、吉的时辰，能用的是：</p>}
+          {best.map((h) => <p key={h.zhi}><b>{hourLabel(h)} {h.verdict}</b>：{say(h)}</p>)}
+          {!badDay && <p className="alm-why-note">分享出去写的也是{best.length === 1 ? '这个' : '这几个'}。</p>}
+        </>
+      ) : <p className="alm-why-note">7–21 点没有好时辰，可按下面的时辰盘挑不凶的。</p>}
+      {night.length > 0 && <p className="alm-why-note is-night">夜里还有：{night.map((h) => `${hourLabel(h)} ${h.verdict}`).join('、')}（太早或太晚，一般用不上）</p>}
+      {bad.length > 0 && <p className="alm-why-note">避开：{bad.map((h) => `${hourLabel(h)}（${mine(h.bad).join('、')}）`).join('；')}</p>}
       <details className="alm-src">
-        <summary>已和上面的时辰盘合在一起看；出处 5 部，点开看</summary>
-        《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。
+        <summary>已和下面的时辰盘合在一起看；出处 5 部，点开看</summary>
+        《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克你家人的出生年时，挑能从中调和的时辰。
       </details>
     </div>
   );

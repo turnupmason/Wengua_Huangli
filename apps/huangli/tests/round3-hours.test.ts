@@ -39,7 +39,7 @@ describe('C-17 化解写明化解了什么', () => {
   it('五种化解各对应这天的一种不利；不是化解的给 null', () => {
     expect(xzFixWhat('合解冲：日支冲本命，丑时与本命六合')).toBe('冲家里人生肖');
     expect(xzFixWhat('合解冲：当日冲房子坐向（子山），丑时与坐向六合')).toBe('冲房子朝向');
-    expect(xzFixWhat('通关：日干庚克本命甲，壬时属水，化克为生')).toBe('天干克出生年天干');
+    expect(xzFixWhat('通关：日干庚克本命甲，壬时属水，化克为生')).toBe('和出生年相克');
     expect(xzFixWhat('通关：日柱吊到子山（坎宫水）的是……')).toBe('五行克房子朝向');
     expect(xzFixWhat('化泄：日柱吊到子山的……')).toBe('五行耗泄房子朝向');
     expect(xzFixWhat('丑时与本命六合')).toBeNull();

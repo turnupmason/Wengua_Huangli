@@ -4,7 +4,7 @@
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { isDaliyue, leafSummary, plainXz, plainYxj, plainZonghe, yiTop } from './plain';
-import { isDayHour } from './hourSay';
+import { bannedHours, bestHours, hourLabel, isDayHour } from './hourSay';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -18,35 +18,38 @@ export const BRAND_URL = 'wengualabs.com/huangli';
 
 export { isDayHour };
 /**
- * 分享的好时辰（第三轮 C-03、C-04）：只放白天，先大吉后吉，与今日页「最好」同一个挑法；最多三个。
- * 白天没有吉时就直说，再给白天次吉的；夜里的不放（家里人用不上）。
+ * 分享的好时辰（第三轮 C-03、C-04；第四轮 C-01）：和「按你家挑时辰」、页面「最好的时辰」、分享链接、出日课排最前的同一挑法（hourSay.ts bestHours）。
+ * ban：这天提醒「时辰勿取」的（不推荐）。7–21 点没有大吉、吉时说「能用的」次吉；上午（辰巳午）没有可用的，再给上午不凶的「平」（第四轮 C-07，u3）。
  */
-export function hoursLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>[]): string | undefined {
+export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad'>>)[], ban?: Set<string>): string | undefined {
   if (!hours?.length) return undefined;
-  const day = hours.filter((h) => isDayHour(h.zhi));
-  const of = (v: string) => day.filter((h) => h.verdict === v);
-  const best = [...of('大吉'), ...of('吉')].slice(0, 3);
-  if (best.length) return `好时辰：${best.map((h) => `${h.zhi}时（${h.range}）`).join('、')}`;
-  const ok = of('次吉').slice(0, 2);
-  return ok.length ? `白天没有吉时，较好的是${ok.map((h) => `${h.zhi}时（${h.range}，次吉）`).join('、')}` : '白天没有好时辰';
+  const { hours: pick, fallback } = bestHours(hours, ban);
+  if (!fallback) return `好时辰：${pick.map(hourLabel).join('、')}`;
+  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi));
+  const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
+  return pick.length ? `7–21 点没有大吉、吉的时辰；能用的是${pick.map((h) => `${hourLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `7–21 点没有好时辰${amText}`;
 }
+/** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
+export const HOURS_LINE = /^(好时辰|7–21 点没有)/;
 
 /**
  * 婚礼开席（第三轮 C-05，D-0020）：古书择时讲迎亲、拜堂，已收的书里没有开席专门择时的说法；这里只照同一张时辰盘，
  * 看午宴（午、未时）、晚宴（酉、戌时），凶的写明，并给可用的（两个都凶时往前看巳时、申时）。不另加规则。
  */
-export function banquetLines(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>[]): { lunch: string; dinner: string } {
+export function banquetLines(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>[]): { lunch: string; dinner: string; short: string } {
   const bad = (h: Pick<ZiliaoHour, 'verdict'>) => h.verdict === '凶' || h.verdict === '大凶';
+  // 第四轮 C-08：结论一句（short）先给，细节折起来；不说「附近没有不凶的时辰」这种双重否定
   const say = (zs: string, spare: string) => {
     const hs = [...zs].map((z) => hours.find((h) => h.zhi === z)).filter((h): h is NonNullable<typeof h> => !!h);
     const list = hs.map((h) => `${h.zhi}时（${h.range}）${h.verdict}`).join('、');
-    if (!hs.some(bad)) return `看${list}`;
+    if (!hs.some(bad)) return { full: `看${list}`, short: `${hs.map((h) => h.zhi).join('、')}时都可以` };
     const ok = hs.filter((h) => !bad(h));
     const sp = hours.find((h) => h.zhi === spare);
-    const alt = ok.length ? `可用${ok.map((h) => `${h.zhi}时`).join('、')}` : sp && !bad(sp) ? `可以挪到${sp.zhi}时（${sp.range}，${sp.verdict}）` : '附近没有不凶的时辰，开席时间按习惯即可';
-    return `看${list}，${hs.filter(bad).map((h) => `${h.zhi}时`).join('、')}凶，${alt}`;
+    const [alt, short] = ok.length ? [`可用${ok.map((h) => `${h.zhi}时`).join('、')}`, `用${ok.map((h) => h.zhi).join('、')}时`] : sp && !bad(sp) ? [`可以挪到${sp.zhi}时（${sp.range}，${sp.verdict}）`, `可挪到${sp.zhi}时（${sp.range}）`] : ['这一段都没有吉时，按习惯开席即可', '按习惯开席即可'];
+    return { full: `看${list}，${hs.filter(bad).map((h) => `${h.zhi}时`).join('、')}凶，${alt}`, short };
   };
-  return { lunch: say('午未', '巳'), dinner: say('酉戌', '申') };
+  const [l, d] = [say('午未', '巳'), say('酉戌', '申')];
+  return { lunch: l.full, dinner: d.full, short: `午宴${l.short}；晚宴${d.short}` };
 }
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
@@ -94,7 +97,7 @@ export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
   const best = (hours ?? []).filter((h) => h.verdict === '大吉');
   const day = best.filter((h) => isDayHour(h.zhi));
   const pick = day.length ? day : best;
-  return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}${isDayHour(h.zhi) ? '' : '，夜里'}）`).join('、')}` : undefined;
+  return pick.length ? `好时辰：${pick.map(hourLabel).join('、')}` : undefined;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha'>>, hours?: ZiliaoHour[], taishen?: string, mine = false): TodayShare {
@@ -145,7 +148,7 @@ export function shareText(opts: { date: string; eventLabel?: string; judged?: Al
     if (opts.placeLine) lines.push(opts.placeLine);
     lines.push(...shareReasons(judged, opts.owners, opts.single).slice(0, 3));
     if (coupleLine && chongOf(judged.ganzhi)) lines.push(`这天冲属${chongOf(judged.ganzhi)}的人，属${chongOf(judged.ganzhi)}的亲友当天回避`);
-    const h = isGood(judged) ? hoursLine(opts.hours) : undefined;
+    const h = isGood(judged) ? hoursLine(opts.hours, bannedHours(judged.cautions)) : undefined;
     if (h) lines.push(h);
   } else {
     lines.push(`${dateLabel(date)}`);

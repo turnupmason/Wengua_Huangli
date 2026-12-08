@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
-import { isDayHour } from '../domain/hourSay';
+import { isDayHour, isNightHour } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { shareTodayImage, todayImageContent } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
@@ -69,6 +69,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
           {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
         </div>
         {note && <p className="today-note" role="status">{note}</p>}
+        {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
+        {date === today && new Date().getHours() < 5 && <p className="today-note">已过半夜 0 点，这一页是今天 {cnDay(date)[0].slice(5)}；你说的「明天」是 {cnDay(addDays(date, 1))[0].slice(5)}。</p>}
         <AlmanacLeaf date={date} member={member} brief />
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
         {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}</p>)}
@@ -122,7 +124,7 @@ const EXPLAIN: Record<string, string> = {
 const SHORT: Record<string, string> = { nayin: '纳音', shensha: '吉神宜趋、凶神宜忌', jinfu: '金符九星', wangxiang: '旺相', zibai: '紫白九星', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', taishen: '胎神占方', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
 const HOUR_HELP = [
   '每个时辰看四家古书各说宜还是忌：三家以上说宜、没人说忌的是大吉；有说宜、没人说忌的是吉；说宜多于说忌的是次吉；都不表态的是平；三家以上说忌、没人说宜的是大凶；其余是凶。',
-  '贵人登天门的时辰定为大吉，黑道也一样；但又犯五不遇、时破或和这个月相冲的，只算次吉。和这个月相冲的时辰一律算凶。',
+  '贵人登天门的时辰定为大吉，黑道也一样；但又犯五不遇、时破或和这个月相冲的，只算次吉。其余和这个月相冲的时辰最多算凶。',
   '「出门注意」只管走陆路出门；「嫁娶、上任、修造注意」只管这几件事，办别的事可以不管。',
 ];
 
@@ -183,6 +185,9 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   const ok = hrs(['吉', '次吉']);
   const bad = hrs(['凶', '大凶']);
   const jielu = by('jielu');
+  // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
+  const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const noTravel = leaf?.date === date && leaf.ji.some((x) => /出行|远行/.test(x));
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{isToday ? '今天' : '这天'}哪个时辰好</h2>
@@ -192,10 +197,10 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
           <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，标「凶」的避开（几部古书合看）</small>} />
           <dl className="zl-sum">
             {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时</dd></div>}
-            {bestNight.length > 0 && <div className="is-ji is-night"><dt>夜里还有</dt><dd>{bestNight.join('、')}时</dd></div>}
+            {bestNight.length > 0 && <div className="is-ji is-night"><dt>{bestNight.every(isNightHour) ? '夜里还有' : '清早、夜里还有'}</dt><dd>{bestNight.join('、')}时</dd></div>}
             {ok.length > 0 && <div><dt>也可以</dt><dd>{ok.join('、')}时</dd></div>}
             {bad.length > 0 && <div className="is-xiong"><dt>避开</dt><dd>{bad.join('、')}时</dd></div>}
-            {jielu && <div><dt>出远门</dt><dd>{jielu.now.replace(/^走陆路出门/, '走陆路的再')}</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{noTravel ? `${isToday ? '今天' : '这天'}不宜出远门；非走不可的，${jielu.now.replace(/^走陆路出门/, '走陆路')}` : jielu.now.replace(/^走陆路出门/, '走陆路的再')}</dd></div>}
           </dl>
         </>
       )}

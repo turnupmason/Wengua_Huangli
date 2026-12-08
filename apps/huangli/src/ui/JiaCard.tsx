@@ -170,7 +170,8 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
         <input type="time" value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>
       </label>
-      {time && <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} />}
+      {/* 第四轮 O-13：出生地总是给出来，海外出生的不一定想到先填时刻 */}
+      <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} />
     </>
   );
 }
@@ -185,6 +186,7 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       {tz && bd && bt && <small className="alm-jia-small">换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}</small>}
+      {tz && !time && <small className="alm-jia-small">再填出生时刻，才会换算（只有生日在立春前后的才影响生肖）。</small>}
     </label>
   );
 }

@@ -111,12 +111,12 @@ describe('C-07 六十女「时辰勿取」接进时辰盘', () => {
         }
       }
     expect(n).toBeGreaterThan(0);
-    expect(plainXz('女命甲子年生，丑时：六十女「孤辰寡宿」年月日已有两字，时辰勿取丑时（《剋择讲义》）')).toBe('丑时：古书说新娘（女主人）这个时辰不宜（《剋择讲义》六十女「孤辰寡宿」）');
+    expect(plainXz('女命甲子年生，丑时：六十女「孤辰寡宿」年月日已有两字，时辰勿取丑时（《剋择讲义》）')).toBe('丑时：古书说女方这个时辰不宜（老书说主孤单；《剋择讲义》六十女「孤辰寡宿」）');
   });
   it('与提醒同一条件：年月日已有两字、差一字', () => {
     const f = { yearZhi: '午', monthZhi: '寅', zhi: '卯' };
     // 甲子女孤辰寡宿「寅戌」：已有寅、差戌
-    expect(nvShiJi(f, '甲子')).toContainEqual({ zhi: '戌', name: '孤辰寡宿' });
+    expect(nvShiJi(f, '甲子')).toContainEqual({ zhi: '戌', name: '孤辰寡宿', have: '寅' }); // 第四轮 C-22：写明已有哪一字
   });
 });
 
@@ -216,7 +216,7 @@ describe('G-28 安葬同一等级里《永吉》本山本月列入的排前', ()
 
 describe('O-01 交节日交节前的时辰按旧月重判（日子仍全天按新月）', () => {
   it('交节时刻与旧月历法', () => {
-    expect(jieInHours('2027-03-06')).toMatchObject({ name: '惊蛰', clock: '北京时间3时39分' });
+    expect(jieInHours('2027-03-06')).toMatchObject({ name: '惊蛰', clock: '北京时间3时40分', min: 220 }); // 03:39:33 按秒四舍五入（第四轮 O-01）
     expect(jieInHours('2027-03-07')).toBeNull();
     const f = dayFacts('2027-03-06');
     const o = oldMonthFacts(f, '惊蛰');
@@ -236,7 +236,7 @@ describe('O-01 交节日交节前的时辰按旧月重判（日子仍全天按�
     // 日子等级不变（D-0006），候选卡写一句
     const j = eventMonth('2027-03', 'anzang', undefined, { fen: '午' }).days.find((d) => d.date === '2027-03-06')!;
     expect(isGood(j)).toBe(true);
-    expect(j.cautions.some((c) => /^北京时间3时39分交惊蛰：交节前.*仍属上个月.*月破/.test(c))).toBe(true);
+    expect(j.cautions.some((c) => /^北京时间3时40分交惊蛰：交节以前.*仍属上个月.*月破/.test(c))).toBe(true);
   });
   it('时冲月建按旧月看：2026-12-07 10:52 交大雪，巳时（9–11 点）一部分在节前，冲亥月', () => {
     const si = shichenOf('2026-12-07').hours.find((h) => h.zhi === '巳')!;

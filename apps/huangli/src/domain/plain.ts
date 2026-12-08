@@ -328,7 +328,7 @@ export const plainLead = (z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string) =>
 export function xzFixWhat(raw: string): string | null {
   if (/^合解冲：日支冲本命/.test(raw)) return '冲家里人生肖';
   if (/^合解冲：当日冲房子坐向/.test(raw)) return '冲房子朝向';
-  if (/^通关：日干/.test(raw)) return '天干克出生年天干';
+  if (/^通关：日干/.test(raw)) return '和出生年相克';
   if (/^通关：日柱吊到/.test(raw)) return '五行克房子朝向';
   if (/^化泄：/.test(raw)) return '五行耗泄房子朝向';
   return null;
@@ -430,6 +430,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
 }
 
 /** 「我家」配合（server/xiangzhu.ts）的白话：不出「事主」「本命」「天克地冲」等术语（创始人 2026-12-07）。原话仍在「看原文」里。 */
+const NV_GLOSS: Record<string, string> = { 孤辰寡宿: '主孤单', 箭刃: '主刑伤', 反目: '夫妻易不和', 夫星绝墓死: '对丈夫不利', 天嗣绝墓死: '对子女不利', 河上翁杀: '对公公不利' };
 const xzWho = (single: boolean): Record<string, string> => ({ 事主: single ? '你' : '丈夫', 女主人: single ? '你' : '妻子', 女命: '新娘', 祭主: '主祭的人' });
 const XZ_NIAN = (x: string) =>
   x.startsWith('岁破') ? '正对着今年的太岁（岁破）' : x.startsWith('坐三煞') ? '今年犯三煞' : x.startsWith('年克') ? '今年的年运克它' : x.startsWith('阴府') ? '今年逢阴府太岁' : x;
@@ -461,13 +462,14 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^今年五黄飞到房子坐向/, () => '今年「五黄」（最凶的方位星）到了房子这个朝向，古书说整年不宜动工'],
   // 时辰
   [/^时支\S冲本命(\S)$/, (m, _w, of) => `和${de(of(m[1]))}生肖相冲`],
-  [/^\S时与本命六合（但这天天克地冲，时辰化解不了）$/, () => '和生肖相合，但这天冲得太重，时辰化解不了'],
-  [/^合解冲：日支冲本命，\S时与本命六合$/, () => '这天冲生肖，这个时辰相合，能化解'],
-  [/^\S时与本命(六合|三合)$/, () => '和生肖相合'],
-  [/^本命禄到时/, () => '出生年的「禄」到这个时辰，古书说吉'],
-  [/^本命贵人到时$/, () => '出生年的「贵人」到这个时辰，古书说吉'],
-  // 「化解」写明化解的是什么（第三轮 C-17）
-  [/^通关：日干/, () => '这天的天干克出生年的天干，这个时辰能从中调和'],
+  // 写明是谁的生肖、出生年（第四轮 C-09）
+  [/^\S时与本命(\S?)六合（但这天天克地冲，时辰化解不了）$/, (m, _w, of) => `和${de(of(m[1]))}生肖相合，但这天冲得太重，时辰化解不了`],
+  [/^合解冲：日支冲本命(\S?)，\S时与本命\S?六合$/, (m, _w, of) => `这天冲${de(of(m[1]))}生肖，这个时辰相合，能化解`],
+  [/^\S时与本命(\S?)(六合|三合)$/, (m, _w, of) => `和${de(of(m[1]))}生肖相合`],
+  [/^本命禄到时(?:（(\S)禄)?/, (m, _w, of) => `${of(m[1] ?? '')}出生年的「禄」到这个时辰，古书说吉`],
+  [/^本命贵人到时(?:（(\S)贵人在\S）)?$/, (m, _w, of) => `${of(m[1] ?? '')}出生年的「贵人」到这个时辰，古书说吉`],
+  // 「化解」写明化解的是什么（第三轮 C-17）；第四轮 C-26：不说「天干克天干」
+  [/^通关：日干\S克本命(\S)?/, (m, _w, of) => `这天和${de(of(m[1] ?? ''))}出生年相克，这个时辰能从中调和，对出生年有帮助`],
   [/^通关：日柱吊到/, () => '这天的五行克房子朝向，这个时辰能从中调和'],
   [/^化泄：/, () => '这天的五行耗泄房子朝向，这个时辰能补回'],
   [/^\S时冲房子坐向$/, () => '和房子朝向相冲'],
@@ -497,10 +499,12 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   // 为孩子办（1.23.0 B-05）：owners.事主 是孩子的称呼
   const who = { ...xzWho(single), ...(owners.事主 ? { 事主: owners.事主 } : {}), ...(owners.女主人 ? { 女主人: owners.女主人 } : {}) };
   // 「埋儿杀」等字眼吓人（AI 用户 u1）：说成古书的讲究
-  const mm = /^女命\S+年生，(\S)时犯埋儿杀/.exec(s);
-  if (mm) return `${mm[1]}时：古书说新娘（女主人）这个时辰对小孩不利，避开即可`;
-  const nv = /^女命\S+年生，(\S)时：六十女「(.+?)」/.exec(s);
-  if (nv) return `${nv[1]}时：古书说新娘（女主人）这个时辰不宜（《剋择讲义》六十女「${nv[2]}」）`;
+  // 第四轮 C-13：已婚的不叫「新娘」，有名字写名字；「反目」这类说成白话
+  const her = (gz: string) => owners[gz[1]] ? of(gz[1]) : '女方';
+  const mm = /^女命(\S+)年生，(\S)时犯埋儿杀/.exec(s);
+  if (mm) return `${mm[2]}时：古书说${her(mm[1])}这个时辰对小孩不利，避开即可`;
+  const nv = /^女命(\S+)年生，(\S)时：六十女「(.+?)」/.exec(s);
+  if (nv) return `${nv[2]}时：古书说${her(nv[1])}这个时辰不宜（老书说${NV_GLOSS[nv[3]] ?? '不吉'}；《剋择讲义》六十女「${nv[3]}」）`;
   for (const [re, f] of XZ) {
     const m = re.exec(s);
     if (m) return f(m, who, of);

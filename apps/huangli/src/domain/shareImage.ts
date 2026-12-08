@@ -3,6 +3,7 @@
  */
 import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
+import { bannedHours } from './hourSay';
 import { BRAND_URL, chongOf, dateLabel, hoursLine, shareReasons, todayShare, type TodayShare } from './share';
 
 export interface ShareImageContent {
@@ -21,7 +22,7 @@ export function shareImageContent(opts: { date: string; eventLabel: string; judg
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
   const why = shareReasons(j, opts.owners, opts.single);
   const chong = coupleLine && chongOf(j.ganzhi) ? `这天冲属${chongOf(j.ganzhi)}的人，属${chongOf(j.ganzhi)}的亲友当天回避` : undefined;
-  const lines = [coupleLine, opts.placeLine, why[0], isGood(j) ? hoursLine(opts.hours) : undefined, chong, ...why.slice(1)].filter((x): x is string => !!x).slice(0, 4);
+  const lines = [coupleLine, opts.placeLine, why[0], isGood(j) ? hoursLine(opts.hours, bannedHours(j.cautions)) : undefined, chong, ...why.slice(1)].filter((x): x is string => !!x).slice(0, 4);
   return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL };
 }
 
