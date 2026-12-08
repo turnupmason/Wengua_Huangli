@@ -168,8 +168,9 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '丧葬', ids: ['anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
-  { label: '牛马羊', ids: ['jiaoniu', 'chuanniu', 'jiaomaju', 'yangzhan'] },
 ];
+/** 不在选事里显示的事项（创始人 2026-12-07「牛马羊可以删除了，没人干这个了」）；规则照旧，地址直接带 e= 仍可查。 */
+export const HIDDEN_EVENTS: EventId[] = ['jiaoniu', 'chuanniu', 'jiaomaju', 'yangzhan'];
 
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
 const ANIMAL = [...'鼠牛虎兔龙蛇马羊猴鸡狗猪'];

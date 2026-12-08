@@ -90,7 +90,7 @@ function Ziliao({ date }: { date: string }) {
       {!z && <p className="zl-lead">{error ? '古籍资料暂时连不上，稍后再试' : '正在排这一天的古籍资料…'}</p>}
       {z && (
         <>
-          <HourClock hours={z.hours} caption={<>十二时辰吉凶</>} />
+          <HourClock hours={z.hours} caption={<>今天哪个时辰好<small>办事挑标「吉」的时辰，标「凶」的时辰避开</small></>} />
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰的吉凶和理由</summary>
             <div className="zl-body">

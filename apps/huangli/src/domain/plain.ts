@@ -7,6 +7,25 @@ import type { AlmanacZonghe } from './almanacShared';
 const BOOK: Record<string, string> = { 玉匣记: '《玉匣记》', 协纪辨方书: '《协纪辨方书》', 诹吉便览: '《诹吉便览》', 鳌头通书: '《鳌头通书》' };
 const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢》${s.slice(2)}` : BOOK[s] ?? s);
 
+/** 撕页日期下的四个标签，各配一句白话（创始人 2026-12-07「日子下面的这些东西都啥意思没人看的懂」）。 */
+const JIANCHU_PLAIN: Record<string, string> = { 建: '宜开始新事', 除: '宜除旧、打扫、治病', 满: '圆满丰收', 平: '平平常常', 定: '宜定下大事', 执: '宜守成、收账', 破: '大事不宜', 危: '凡事小心', 成: '容易办成', 收: '宜收获、收账', 开: '宜开张、开始', 闭: '宜收藏，不宜开张' };
+const XIU_LUCK = '角吉亢凶氐凶房吉心凶尾吉箕吉斗吉牛凶女凶虚凶危凶室吉壁吉奎凶娄吉胃吉昴凶毕吉觜凶参吉井吉鬼凶柳凶星凶张吉翼凶轸吉';
+export function leafTags(f: { huangHei: string; jianchu: string; xiu?: string; star: string }): { text: string; good: boolean | null }[] {
+  const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日 · 吉利', true], 黑道: ['黑道日 · 不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
+  const out: { text: string; good: boolean | null }[] = [];
+  const hh = HH[f.huangHei];
+  out.push(hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null });
+  out.push({ text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null });
+  if (f.xiu) {
+    const i = XIU_LUCK.indexOf(f.xiu[0]);
+    const luck = i >= 0 && i % 2 === 0 ? XIU_LUCK[i + 1] : '';
+    out.push({ text: `${f.xiu[0]}宿值日${luck ? ` · ${luck === '吉' ? '吉' : '不吉'}` : ''}`, good: luck ? luck === '吉' : null });
+  }
+  const st = STAR[f.star];
+  out.push({ text: `九星${f.star}${st ? ` · ${st.startsWith('吉') ? '吉星' : '凶星'}` : ''}`, good: st ? st.startsWith('吉') : null });
+  return out;
+}
+
 /** 九星值日（《玉匣记》金符经）白话。 */
 const STAR: Record<string, string> = {
   妖星: '凶星。古书说上任、嫁娶、盖房、开店、搬家、入宅碰上它，一年内家人有灾、惹官司、失盗、家产败退',
@@ -15,9 +34,9 @@ const STAR: Record<string, string> = {
   卜木: '凶星。古书说修造、嫁娶、搬家、开店、安葬碰上它，三年内有惊吓、口舌是非、破财，诸事衰败',
   角己: '凶星。古书说修造、嫁娶、搬家、开店、安葬、上任碰上它，两年内有失盗、家业败退',
   立早: '凶星。古书说修造、嫁娶、开店、上任碰上它，一年内家人离散、做事不顺',
-  煞贡: '吉星，能化解凶神。古书说做大事碰上它，三年内升官或添田宅',
-  直星: '吉星，能化解凶神。古书说三年内有喜事、生财',
-  人专: '吉星，能化解凶神。古书说三年内升官、发财',
+  煞贡: '吉星，能化解不吉。古书说做大事碰上它，三年内升官或添田宅',
+  直星: '吉星，能化解不吉。古书说三年内有喜事、生财',
+  人专: '吉星，能化解不吉。古书说三年内升官、发财',
 };
 
 /** 彭祖百忌二十二句（逐日干、日支各一句）的白话。 */

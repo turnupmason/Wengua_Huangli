@@ -117,7 +117,32 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     setSelected(date);
     setAutoPick(null);
   };
+  // 点了事项、改了生肖、保存了「我家」：算好后浮出一句「已算好」（创始人 2026-12-07：人不知道到底点没点）。
+  const pending = useRef<string | null>(null);
+  const [toast, setToast] = useState('');
+  const [tick, setTick] = useState(0);
+  const notify = (msg: string) => {
+    pending.current = msg;
+    setTick((t) => t + 1);
+  };
+  useEffect(() => {
+    if (!pending.current) return;
+    if (!marking || !member) {
+      if (!waitingMember) pending.current = null;
+      return;
+    }
+    if (!eventReady) return;
+    setToast(pending.current);
+    pending.current = null;
+  }, [tick, eventReady, eventKey, marking, member, waitingMember]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   const pick = (id: EventId | 'all') => {
+    if (id !== 'all') notify(`已为「${eventLabel(id)}」挑好日子，往下看`);
     setEvent(id);
     setPickerOpen(id === 'all');
     // 换了事项：若已选日不在候选里，等新候选到了自动选第一个；已选日仍保留到那时。
@@ -130,6 +155,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
   return (
     <div className="alm-page">
+      {toast && <p className="alm-toast" role="status">{toast}</p>}
       <header className="alm-pagehead">
         <div>
           <p className="alm-kicker">按事选日</p>
@@ -155,19 +181,19 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           locked={!member}
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
-        <JiaCard need={needJia} />
+        <JiaCard need={needJia} onSaved={() => notify('已按你家重新算好，往下看')} />
         {event === 'jiaqu' && (
           <div className="alm-couple">
             <label>
               <span>女方生肖</span>
-              <select value={bride} onChange={(e) => setBride(e.target.value)} aria-label="女方生肖">
+              <select value={bride} onChange={(e) => { setBride(e.target.value); notify('已按双方生肖挑好日子，往下看'); }} aria-label="女方生肖">
                 <option value="">请选择</option>
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
             <label>
               <span>男方生肖</span>
-              <select value={groom} onChange={(e) => setGroom(e.target.value)} aria-label="男方生肖">
+              <select value={groom} onChange={(e) => { setGroom(e.target.value); notify('已按双方生肖挑好日子，往下看'); }} aria-label="男方生肖">
                 <option value="">请选择</option>
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
@@ -400,7 +426,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       )}
       {ev && general && (
         <div className="alm-scope">
-          <p><b>不分什么事的一般吉凶</b>：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
+          <p><b>这一天本身怎么样</b>（不论办什么事）：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
           <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的。</p>
           <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合家里人的出生年和房子朝向来看。</p>
         </div>
@@ -409,7 +435,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       {data?.duizhao && <Duizhao d={data.duizhao} ev={ev} />}
       {ev && data?.hours && (
         <div className="alm-hours">
-          <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」的十二时辰<b>综合</b>吉凶<small>按这件事重算；只作挑时辰参考，不改这一天的判定</small></>} />
+          <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」挑哪个时辰<small>标「吉」的时辰去办最好，标「凶」的时辰避开；这只帮你挑时辰，不改这一天好不好</small></>} />
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">

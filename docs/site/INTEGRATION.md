@@ -127,7 +127,7 @@
 |---|---|
 | 五十一部古籍（`site/huangli/index.html` 各处） | 典籍频道书目（`apps/huangli/src/domain/dianjiBooks.ts`；2026-12-07 第八批起 51 部，含五部当代起名书，书架「起名」一栏） |
 | 五部通书逐日合看、五个等级 | D-0008，`server/zonghe.ts` |
-| 106 件事、13 类 | CLAUDE.md 第四节（规则集 1.12.0 起 106 个入口），选日子分组 |
+| 102 件事、12 类 | 规则集共 106 个入口，选日子不显示「牛马羊」四项（创始人 2026-12-07；`HIDDEN_EVENTS`），分组见 `EVENT_GROUPS` |
 | 200 年、73,049 天与香港天文台逐日比对 | `tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
 | 价格、3 天免费、免费与会员的分界 | D-0007、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS` |
 | 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |

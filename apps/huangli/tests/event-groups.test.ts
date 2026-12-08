@@ -1,11 +1,11 @@
 /**
  * 选事分组（界面）：除「常用」外各组合起来恰好覆盖全部事项，每项只归一组；「常用」里的事都真实存在。
  */
-import { EVENT_GROUPS, EVENT_LIST } from '../src/domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS } from '../src/domain/almanacShared';
 
 describe('选事分组', () => {
-  const all = EVENT_LIST.map((e) => e.id).sort();
-  it('除「常用」外，每个事项恰好在一个分组里', () => {
+  const all = EVENT_LIST.map((e) => e.id).filter((id) => !HIDDEN_EVENTS.includes(id)).sort();
+  it('除「常用」外，每个事项（不显示的牛马羊四项除外）恰好在一个分组里', () => {
     const rest = EVENT_GROUPS.filter((g) => g.label !== '常用').flatMap((g) => g.ids);
     expect([...rest].sort()).toEqual(all);
     expect(new Set(rest).size).toBe(rest.length);

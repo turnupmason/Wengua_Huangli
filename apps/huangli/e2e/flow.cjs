@@ -39,6 +39,10 @@ async function selectedState(page) {
     assert((await page.textContent('.alm-calnote')).includes('填好上面的「我家」'), `${name}: 没填「我家」时先要求填`);
     await page.fill('.alm-jia-body input[type=date]', '1985-06-12');
     await page.selectOption('.alm-jia-body select', '卯');
+    assert(!(await page.$('.alm-list li')), `${name}: 没点「保存」前不重算`);
+    await page.click('.alm-jia-ok');
+    await page.waitForSelector('.alm-toast');
+    assert((await page.textContent('.alm-toast')).includes('已按你家重新算好'), `${name}: 保存后浮出「已算好」提示`);
     await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
     await page.waitForSelector('.alm-list li');
     const bar = await page.textContent('.alm-bar');

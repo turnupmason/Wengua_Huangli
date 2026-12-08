@@ -3,7 +3,7 @@
  * 只存在这台设备；服务器只收推出来的生年干支与坐山。界面只说大门朝哪边，不让用户懂「坐山」。
  * 创始人 2026-12-07：会员按事选日必须先填生日与大门朝向（更准）；直接说人——夫妻填丈夫、妻子，单身填自己。
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SHAN_RING, menXiang, zhuPlain } from '../domain/almanacShared';
 import { useJia, zhuOf, type Jia } from '../services/jia';
 
@@ -21,31 +21,42 @@ export function jiaSummary(j: Jia): string {
 /** 按事选日要用的两项是否已填。 */
 export const jiaReady = (j: Jia) => !!(j.birth && j.shan);
 
-export function JiaCard({ need }: { need?: boolean }) {
+/** onSaved：点「保存」后通知页面（页面据此算好后浮出「已算好」）。改动先放在草稿里，点「保存」才生效（创始人 2026-12-07：动一下就更新，人不知道点没点）。 */
+export function JiaCard({ need, onSaved }: { need?: boolean; onSaved?: () => void }) {
   const [jia, save] = useJia();
+  const [draft, setDraft] = useState<Jia>(jia);
   const [input, setInput] = useState('');
-  const set = (k: keyof Jia, v: string) => save({ ...jia, [k]: v || undefined });
-  const one = !!jia.single;
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => setDraft(jia), [jia]);
+  const set = (k: keyof Jia, v: string) => setDraft({ ...draft, [k]: v || undefined });
+  const one = !!draft.single;
   const me = one ? '你' : '丈夫';
   const sum = jiaSummary(jia);
   const ok = /^\d{1,3}(\.\d+)?$/.test(input) && Number(input) < 360;
+  const missing = [!draft.birth && `${me}的生日`, !draft.shan && '大门朝向'].filter(Boolean);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(jia);
+  const commit = () => {
+    save(draft);
+    if (ref.current) ref.current.open = false;
+    onSaved?.();
+  };
   return (
-    <details className={`alm-jia${need ? ' is-need' : ''}`} open={need || undefined}>
+    <details ref={ref} className={`alm-jia${need ? ' is-need' : ''}`} open={need || undefined}>
       <summary>
         <b>我家</b>
-        {need ? <span className="alm-jia-must">先填生日和大门朝向，才能挑日子</span> : sum ? <span>{sum}（点击修改）</span> : <span className="alm-jia-empty">点击填生日和房子朝向</span>}
+        {need ? <span className="alm-jia-must">先填生日和大门朝向，点「保存」，才能挑日子</span> : sum ? <span>{sum}（点击修改）</span> : <span className="alm-jia-empty">点击填生日和房子朝向</span>}
       </summary>
       <div className="alm-jia-body">
-        <p className="alm-jia-note">按老规矩，挑日子要看两样：家里人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。填了才挑得准。生日只存在这台设备上，不上传。</p>
-        <div className="alm-jia-who" role="radiogroup" aria-label="家里是">
-          <span className="alm-jia-label">家里是</span>
-          <button type="button" role="radio" aria-checked={!one} onClick={() => save({ ...jia, single: undefined, sex: undefined })}>夫妻（有家室）</button>
-          <button type="button" role="radio" aria-checked={one} onClick={() => save({ ...jia, single: true, nvBirth: undefined, nvTime: undefined })}>单身</button>
+        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。生日只存在这台设备上，不上传。</p>
+        <div className="alm-jia-who" role="radiogroup" aria-label="你是">
+          <span className="alm-jia-label">你是</span>
+          <button type="button" role="radio" aria-checked={!one} onClick={() => setDraft({ ...draft, single: undefined, sex: undefined })}>已婚</button>
+          <button type="button" role="radio" aria-checked={one} onClick={() => setDraft({ ...draft, single: true, nvBirth: undefined, nvTime: undefined })}>单身</button>
         </div>
         {one && (
           <label>
-            <span>你是</span>
-            <select value={jia.sex ?? ''} onChange={(e) => set('sex', e.target.value)}>
+            <span>性别</span>
+            <select value={draft.sex ?? ''} onChange={(e) => set('sex', e.target.value)}>
               <option value="">请选择</option>
               <option value="男">男</option>
               <option value="女">女</option>
@@ -53,20 +64,19 @@ export function JiaCard({ need }: { need?: boolean }) {
           </label>
         )}
         <label>
-          <span>{one ? '你的生日（必填）' : '丈夫的生日（必填）'}</span>
-          <input type="date" value={jia.birth ?? ''} required onChange={(e) => set('birth', e.target.value)} />
-          {!one && <small className="alm-jia-small">就是孩子的爸爸。</small>}
+          <span>{me}的生日（必填）</span>
+          <input type="date" value={draft.birth ?? ''} required onChange={(e) => set('birth', e.target.value)} />
         </label>
         <label>
           <span>{me}的出生时刻（选填）</span>
-          <input type="time" value={jia.time ?? ''} onChange={(e) => set('time', e.target.value)} />
+          <input type="time" value={draft.time ?? ''} onChange={(e) => set('time', e.target.value)} />
           <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>
         </label>
         {!one && (
           <label>
             <span>妻子的生日（建议填）</span>
-            <input type="date" value={jia.nvBirth ?? ''} onChange={(e) => set('nvBirth', e.target.value)} />
-            <small className="alm-jia-small">就是孩子的妈妈。安床、安灶按古法看妻子的出生年。</small>
+            <input type="date" value={draft.nvBirth ?? ''} onChange={(e) => set('nvBirth', e.target.value)} />
+            <small className="alm-jia-small">安床、安灶按古法看妻子的出生年。</small>
           </label>
         )}
         <div className="alm-jia-compass">
@@ -78,7 +88,7 @@ export function JiaCard({ need }: { need?: boolean }) {
         </div>
         <label>
           <span>也可以直接选</span>
-          <select value={jia.shan ?? ''} onChange={(e) => set('shan', e.target.value)}>
+          <select value={draft.shan ?? ''} onChange={(e) => set('shan', e.target.value)}>
             <option value="">不填</option>
             {OPTIONS.map((s) => {
               const m = menXiang(s);
@@ -86,7 +96,11 @@ export function JiaCard({ need }: { need?: boolean }) {
             })}
           </select>
         </label>
-        {sum && <button type="button" className="alm-jia-clear" onClick={() => save({})}>清除我家资料</button>}
+        <div className="alm-jia-save">
+          <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || !dirty} onClick={commit}>保存</button>
+          <span>{missing.length ? `还差：${missing.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : '已保存'}</span>
+        </div>
+        {sum && <button type="button" className="alm-jia-clear" onClick={() => { save({}); setDraft({}); }}>清除我家资料</button>}
       </div>
     </details>
   );

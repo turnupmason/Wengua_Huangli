@@ -12,7 +12,7 @@ import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai } from '../domain/leafExplain';
 import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
-import { plainXz } from '../domain/plain';
+import { leafTags, plainXz } from '../domain/plain';
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
@@ -104,7 +104,6 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
   const mine = z.dataKey === zk && z.data?.date === date ? z.data : null;
   const [y, m, d] = date.split('-').map(Number);
   const wd = weekday(date);
-  const good = f && (f.huangHei === '黄道' || f.huangHei === '可用');
   const same = f?.date === date;
   return (
     <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
@@ -125,10 +124,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
               {f.yearGanzhi}年　{f.monthGanzhi}月　<b>{f.ganzhi}日</b>
             </p>
             <p className="leaf-tags">
-              <span className={good ? 'is-yi' : 'is-ji'}>{f.huangHei}</span>
-              <span>{f.jianchu}日</span>
-              {f.xiu && <span>{f.xiu}</span>}
-              <span>九星{f.star}</span>
+              {leafTags(f).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>
           </>
         )}

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { dayFacts, judge } from '../server/yuxiaji';
-import { EVENT_GROUPS, EVENT_LIST } from '../src/domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS } from '../src/domain/almanacShared';
 
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
 const days = (y: number) => Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(y, 0, 1 + i)).toISOString().slice(0, 10));
@@ -18,7 +18,7 @@ describe('数据副本与 docs/sources/data 一致', () => {
 
 describe('24 个新入口', () => {
   it('都在入口表与分组里，且 2027 年各有可用日', () => {
-    const grouped = new Set(EVENT_GROUPS.flatMap((g) => g.ids));
+    const grouped = new Set([...EVENT_GROUPS.flatMap((g) => g.ids), ...HIDDEN_EVENTS]); // 牛马羊四项不显示（创始人 2026-12-07）
     for (const id of NEW) {
       expect(EVENT_LIST.some((e) => e.id === id), id).toBe(true);
       expect(grouped.has(id), id).toBe(true);

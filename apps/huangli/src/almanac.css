@@ -58,6 +58,13 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia-empty { color: var(--mo-3, var(--mo-2)); }
 .alm-jia.is-need { border-color: var(--zhu, var(--xiong)); }
 .alm-jia summary .alm-jia-must { color: var(--zhu, var(--xiong)); font-weight: 600; }
+.alm-jia-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.alm-jia-save span { font: 13px var(--sn); color: var(--mo-2); }
+.alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--zhu); color: #fff; font: 600 16px var(--sn); cursor: pointer; }
+.alm-jia-ok:disabled { opacity: .45; cursor: default; }
+.alm-toast { position: fixed; left: 50%; bottom: 96px; z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: #fff; font: 600 14px var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
+@keyframes alm-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .alm-toast { animation: none; } }
 .alm-jia-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .alm-jia-who .alm-jia-label { flex-basis: 100%; }
 .alm-jia-who button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: 15px var(--sn); cursor: pointer; }
