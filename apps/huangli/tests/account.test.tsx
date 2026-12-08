@@ -138,7 +138,7 @@ describe('登录（开发预览的本机假账号）', () => {
     window.addEventListener('huangli:auth-changed', changed);
     sheet(null, ent('free'), 'join');
     expect(screen.getByRole('heading', { name: '开通会员' })).toBeTruthy();
-    expect(screen.getByText(/\$69\.99 \/ 年/)).toBeTruthy();
+    expect(screen.getByText(/\$29\.99 \/ 年/)).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
     expect(screen.getByRole('alert').textContent).toContain('邮箱地址好像不对');
