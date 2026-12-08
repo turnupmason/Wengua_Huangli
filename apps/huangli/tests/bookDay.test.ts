@@ -111,3 +111,11 @@ describe('bookYear', () => {
     for (let y = 1984; y < 2044; y++) expect(bookYear(y, tables)).toHaveLength(2);
   });
 });
+
+describe('第三轮 P-02 禽星喜忌只留与宜忌有关的句子', () => {
+  it('亢金龙值日（2026-12-11）：留「宜壬癸乡」，不出「聋，以鼻闻」', () => {
+    const q = pick(bookDay(2026, 12, 11, tables), '《禽星易见》');
+    expect(q.title).toBe('值日禽：亢金龙');
+    expect(q.get('喜忌')).toBe('喜猛风细雨云雾，宜壬癸乡');
+  });
+});

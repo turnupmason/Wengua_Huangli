@@ -711,6 +711,8 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
             ))}
           </tbody>
         </table>
+        {/* 第三轮 J-20：卷八 24 山表通篇印「戊巳」，按《铅弹子》戊己都天推法逐年核过 714/720 格相合，是戊己煞，不是错字 */}
+        {Object.values(y.years).some((v) => v.sha.some((s) => s.startsWith('戊巳'))) && <p className="pro-why">表中「戊巳」原书如此，指戊己煞（又称戊己都天），照录未改。</p>}
         <table className="pro-shantable">
           <thead><tr><th>节气月</th><th>竖造吉日（《永吉》）</th><th>安葬吉日（《永吉》）</th></tr></thead>
           <tbody>

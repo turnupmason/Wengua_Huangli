@@ -97,7 +97,11 @@ export function BirthInput({ label, value, onChange, required }: { label: string
           {value && !!l.y && <small className="alm-jia-small">换成公历是 {value}</small>}
         </div>
       ) : (
-        <input type="date" aria-label={label} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
+        <>
+          <input type="date" aria-label={label} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
+          {/* 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），另用中文写一遍，免得看错 */}
+          {/^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && <small className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small>}
+        </>
       )}
     </div>
   );

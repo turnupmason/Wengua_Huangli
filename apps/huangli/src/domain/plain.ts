@@ -379,7 +379,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   const xz = z.xz;
   const px = (x: string) => plainXz(x, opts.single, opts.grave, opts.owners);
   if (xz?.veto.length) cap(`和你家的配合：${px(xz.veto[0])}`);
-  else if (xz?.minor.length) down(`和你家的配合：${xz.minor.map(px).join('；')}`);
+  // 第三轮 B-04（n3）：有相合也有不利时不升等，要写出来，否则看着像「掉了两级」
+  else if (xz?.minor.length) down(`和你家的配合：${xz.minor.map(px).join('；')}${xz.good.length ? '（虽然也有相合的地方，但有不利的就不再升等）' : ''}`);
   else if (xz && xz.good.length && (t === '平' || t === '次吉') && TIER_ORDER.indexOf(z.tier) < TIER_ORDER.indexOf(t)) (t = TIER_ORDER[TIER_ORDER.indexOf(t) - 1]), steps.push(`和你家很合（${xz.good.map(px).join('；')}），升一等`);
   if (z.why.some((w) => w.startsWith('杨公忌日'))) down('逢杨公忌');
   if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
