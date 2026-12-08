@@ -93,6 +93,10 @@ describe('今日分享', () => {
     const text = todayShareText(leaf, todayZiliao(d).hours);
     expect(text.split('\n').at(-1)).toBe('wengualabs.com/huangli');
     expect(text).not.toMatch(/玉匣记|规则集|版本|底本|yuxiaji|localhost/);
+    // 按我家调过的宜忌，分享时说一句（第三轮 H-04：转给亲戚，对方看到的不一样）
+    expect(text).not.toContain('按我家');
+    expect(todayShareText(leaf, todayZiliao(d).hours, undefined, true)).toContain('按我家的出生年、房子朝向调过');
+    expect(todayShare(leaf, undefined, undefined, true).mine).toMatch(/别人手机上看到的可能不一样/);
   });
   it('好时辰与今日页「最好」同一挑法：白天的大吉；白天没有才列夜里的并注明（第三轮 C-04、E-03）', () => {
     for (let i = 0; i < 40; i++) {

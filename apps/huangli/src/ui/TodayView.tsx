@@ -277,22 +277,25 @@ function TodayShare({ date, z, member }: { date: string; z: AlmanacZiliao | null
     const f = await fetchLeaf(date);
     const zhu = member ? zhuOf(jia) : undefined;
     const mine = zhu ? await fetchLeafZhu(date, zhu).catch(() => null) : null;
-    return mine ? { ...f, yi: mine.yi, ji: mine.ji } : f;
+    return [mine ? { ...f, yi: mine.yi, ji: mine.ji } : f, !!mine] as const;
   };
+  const taishen = () => z?.sections.find((s) => s.id === 'taishen')?.now;
   const flash = (s: string) => {
     setMsg(s);
     setTimeout(() => setMsg(''), 3000);
   };
   const image = async () => {
     try {
-      await shareTodayImage(todayImageContent(await leaf(), z?.hours, z?.sections.find((s) => s.id === 'taishen')?.now));
+      const [f, mine] = await leaf();
+      await shareTodayImage(todayImageContent(f, z?.hours, taishen(), mine));
     } catch {
       flash('没能生成图片，请稍后再试');
     }
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(todayShareText(await leaf(), z?.hours, z?.sections.find((s) => s.id === 'taishen')?.now));
+      const [f, mine] = await leaf();
+      await navigator.clipboard.writeText(todayShareText(f, z?.hours, taishen(), mine));
       flash('已复制，粘贴到聊天里就能发出去');
     } catch {
       flash('没能复制：可以截图发出去');

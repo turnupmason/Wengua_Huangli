@@ -63,7 +63,10 @@ export interface TodayShare {
   /** 胎神占方，家有孕妇看。 */
   taishen: string;
   hours?: string;
+  /** 宜忌按「我家」调过时说一句，转给亲戚对方不会以为看错（第三轮 H-04，m1：对方看到的不一样）。 */
+  mine: string;
 }
+export const MINE_NOTE = '这里的宜忌按我家的出生年、房子朝向调过，和别人手机上看到的可能不一样';
 /**
  * 今日分享的好时辰：与今日页「最好」同一挑法——白天（7–21 点）的大吉；白天没有大吉才列夜里的大吉并注明
  * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
@@ -75,7 +78,7 @@ export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
   return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}${isDayHour(h.zhi) ? '' : '，夜里'}）`).join('、')}` : undefined;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
-export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha'>>, hours?: ZiliaoHour[], taishen?: string): TodayShare {
+export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha'>>, hours?: ZiliaoHour[], taishen?: string, mine = false): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji);
   const top = yiTop(leaf.yi);
@@ -93,15 +96,17 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     hours: todayHoursLine(hours),
     chongsha: leaf.chong ? `冲${leaf.chong}（${leaf.chongGanzhi}），煞${leaf.sha}` : '',
     taishen: taishen?.replace(/[。；，\s]+$/, '') ?? '',
+    mine: mine ? MINE_NOTE : '',
   };
 }
-export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string): string {
-  const t = todayShare(leaf, hours, taishen);
+export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false): string {
+  const t = todayShare(leaf, hours, taishen, mine);
   return follow([
     `${t.date}（${t.week}） ${t.lunar}`,
     t.summary,
     t.yi.length ? `宜：${t.yi.join('、')}${t.more ? '等' : ''}` : '',
     t.ji.length ? `忌：${t.ji.join('、')}${t.jiMore ? '等' : ''}` : '',
+    t.mine ? `（${t.mine}）` : '',
     t.hours ?? '',
     t.chongsha,
     t.taishen ? `胎神：${t.taishen}（家有孕妇留意）` : '',
