@@ -99,6 +99,12 @@ html, body { margin: 0; background: #f6f1e4; }
 
 /* 今日页 */
 .today-page { display: grid; gap: 16px; max-width: 560px; margin: 0 auto; }
+.today-hero { margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); }
+.today-hero p { margin: 0 0 8px; font: 15px/1.6 var(--sn); color: var(--mo-2); }
+.today-hero p b { color: var(--zhu); }
+.today-hero div { display: flex; flex-wrap: wrap; gap: 8px; }
+.today-hero button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 15px var(--sn); cursor: pointer; }
+.today-hero button.more { background: transparent; color: var(--zhu); }
 .today-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .today-nav button:disabled { opacity: .35; cursor: default; }
 .today-nav button { flex: none; min-height: 44px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 15px var(--sn); cursor: pointer; }
@@ -125,7 +131,7 @@ html, body { margin: 0; background: #f6f1e4; }
 .zl-cap b { color: var(--jin); }
 .zl-cap small { display: block; font: 400 12px/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); }
 .zl-clock { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.zl-clock li { display: grid; justify-items: center; gap: 1px; padding: 6px 0 5px; border-radius: 10px; border: 1px solid var(--rule); background: var(--leaf); line-height: 1.3; }
+.zl-clock li { cursor: default; display: grid; justify-items: center; gap: 1px; padding: 6px 0 5px; border-radius: 10px; border: 1px solid var(--rule); background: var(--leaf); line-height: 1.3; }
 .zl-clock b { font: 600 15px var(--hd); color: var(--mo); }
 .zl-clock span { font-size: 10px; color: var(--mo-3); font-variant-numeric: tabular-nums; }
 .zl-clock em { font-style: normal; font-size: 12px; font-weight: 600; white-space: nowrap; }
@@ -299,3 +305,11 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-hmore[open] summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }
 .zl-hmore summary::-webkit-details-marker, .alm-orig summary::-webkit-details-marker, .alm-more summary::-webkit-details-marker { display: none; }
 .zl-hmore summary, .alm-orig summary, .alm-more summary { list-style: none; }
+
+/* 字号（App 顶栏「字」按钮）：放大内容区；桌面默认略大（AI 用户 u4、u5：桌面字小） */
+html[data-fs='1'] .app-main { zoom: 1.12; }
+html[data-fs='2'] .app-main { zoom: 1.25; }
+@media (min-width: 1024px) {
+  html:not([data-fs='1']):not([data-fs='2']) .app-main { zoom: 1.08; }
+}
+.app-fs { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 15px var(--sn); cursor: pointer; }

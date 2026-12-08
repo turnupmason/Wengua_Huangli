@@ -41,6 +41,9 @@ export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
 /** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
+/** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
+const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '勉强，古书说法不一', 凶: '别办', 大凶: '千万别办' };
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => VERDICT[tierOf(j)] ?? '';
 
 /**
  * 选事：上面一排分组，下面只列该组的事（入口多了，手机上不再挤掉日历）。
@@ -95,7 +98,9 @@ function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none:
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean }) {
-  const { data: f, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  const { data: raw, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
+  const f = raw?.date === date ? raw : null;
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
   const [jia] = useJia();
   const zhu = member ? zhuOf(jia) : undefined;
@@ -241,8 +246,8 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
     days.length > 0 && (
       <div className={`alm-rank-row is-${kind}`}>
         <p className="alm-rank-head">
-          <i>{kind === 'best' ? '最吉' : '最凶'}</i>
-          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? '最好的一天' : '最该避开的一天'}
+          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对最好' : '最吉') : '最凶'}</i>
+          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点的一天（古书说法不一，最好另挑月份）' : '最好的一天') : '最该避开的一天'}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>

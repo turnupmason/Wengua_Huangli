@@ -38,7 +38,7 @@ async function selectedState(page) {
     await page.waitForSelector('.alm-jia.is-need[open]');
     assert((await page.textContent('.alm-calnote')).includes('填好上面的「我家」'), `${name}: 没填「我家」时先要求填`);
     await page.fill('.alm-jia-body input[type=date]', '1985-06-12');
-    await page.selectOption('.alm-jia-body select', '卯');
+    await page.click('.alm-jia-eight >> text="西"'); // 大门朝西＝卯山
     assert(!(await page.$('.alm-list li')), `${name}: 没点「保存」前不重算`);
     await page.click('.alm-jia-ok');
     await page.waitForSelector('.alm-toast');

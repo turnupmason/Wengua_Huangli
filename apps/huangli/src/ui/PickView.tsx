@@ -19,7 +19,7 @@ import { AlmanacLocked, fetchBasis, fetchEvent, fetchMonth } from '../services/a
 import type { EntitlementState } from '../services/entitlement';
 import { JiaCard, jiaReady } from './JiaCard';
 import { useJia, zhuOf } from '../services/jia';
-import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
 
@@ -54,7 +54,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const member = entitlement === 'member';
   const couple: Couple | undefined = bride && groom ? { bride, groom } : undefined;
   const [jia] = useJia();
-  const zhu = zhuOf(jia);
+  // 另外的地方（店铺等）：选按哪一处的大门朝向挑（AI 用户 u5）
+  const [place, setPlace] = useState(0);
+  const placeShan = place > 0 ? jia.places?.[place - 1]?.shan : undefined;
+  const zhu = placeShan ? { ...zhuOf(jia), shan: placeShan } : zhuOf(jia);
   const needCouple = event === 'jiaqu' && !couple;
   // 会员按事选日，先要有生日（夫妻填丈夫，单身填自己）与大门朝向（创始人 2026-12-07「我家这个要强制填写」）。
   const needJia = member && event !== 'all' && !jiaReady(jia);
@@ -186,8 +189,28 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
         <JiaCard need={needJia} onSaved={() => notify('已按你家重新算好，往下看')} />
+        {!!jia.places?.length && (
+          <p className="alm-place-pick">
+            按哪一处的大门朝向挑：
+            {[{ name: jia.noHouse ? '不看房子' : '家', shan: '' }, ...jia.places].map((p, i) => (
+              <button key={i} type="button" aria-pressed={place === i} onClick={() => { setPlace(i); notify(`已按「${p.name}」重新挑好，往下看`); }}>{p.name}</button>
+            ))}
+          </p>
+        )}
         {event === 'jiaqu' && (
           <div className="alm-couple">
+            {(() => {
+              // 「我家」已有生日：一键带出生肖（AI 用户 u2、u3：要再选一遍）
+              const z = zhuOf(jia);
+              const g = jia.single ? (jia.sex === '男' ? z?.gz : undefined) : z?.gz;
+              const b = jia.single ? (jia.sex === '女' ? z?.gz : undefined) : z?.nv;
+              if (!g && !b) return null;
+              return (
+                <button type="button" className="alm-couple-fill" onClick={() => { if (g) setGroom(g[1]); if (b) setBride(b[1]); notify('已按双方生肖挑好日子，往下看'); }}>
+                  按「我家」填{g ? `：男方属${animalOf(g[1])}` : ''}{b ? `${g ? '、' : '：'}女方属${animalOf(b[1])}` : ''}
+                </button>
+              );
+            })()}
             <label>
               <span>女方生肖</span>
               <select value={bride} onChange={(e) => { setBride(e.target.value); notify('已按双方生肖挑好日子，往下看'); }} aria-label="女方生肖">
@@ -266,7 +289,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 c.weekend ? 'is-weekend' : '',
                 c.date === todayStr ? 'is-today' : '',
                 c.date === selected ? 'is-sel' : '',
-                lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv ? 'lv-ji' : '',
+                lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
                 <button key={c.date} type="button" className={cls} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
@@ -284,6 +307,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 <span><em className="seal-key">次吉</em>可用</span>
                 <span><em className="seal-key">平</em>诸书有分歧</span>
                 <span><em className="seal-x-key">✕</em>凶</span>
+                <span><em className="seal-x-key is-dx">✕</em>大凶</span>
               </>
             ) : (
               <>
@@ -306,13 +330,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   <button type="button" className={f.date === selected ? 'on' : ''} aria-pressed={f.date === selected} onClick={() => goDate(f.date)}>
                     <span className="d"><b>{Number(f.date.slice(8))}</b><small>周{WEEK[weekday(f.date)]}</small></span>
                     <span className="t">
-                      <b>农历{f.lunarLabel} · {f.ganzhi}日</b>
-                      {f.zonghe && <small>{plainVotes(f.zonghe)}</small>}
-                      <small>{f.reasons.map(plainYxj).join('；') || `${f.jianchu}日`}</small>
-                      {f.cautions.some(shown) && <small className="c">留意：{f.cautions.filter(shown).map(plainCaution).join('；')}</small>}
+                      <b className="v">{verdictOf(f)}</b>
+                      <small>农历{f.lunarLabel} · {f.ganzhi}日{f.zonghe ? ` · ${plainVotes(f.zonghe)}` : ''}</small>
                     </span>
                     <span className="seals">
-                      {bestDates.has(f.date) && <em className="seal is-best">最吉</em>}
+                      {bestDates.has(f.date) && tierOf(f) !== '平' && <em className="seal is-best">最吉</em>}
                       <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`}>{tierOf(f)}</em>
                     </span>
                   </button>
@@ -408,7 +430,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       {j && ev && (
         <div className={`alm-verdict ${isGood(j) ? 'is-yi' : 'is-ji'}`}>
           <p className="alm-verdict-head">
-            这一天对「{eventLabel(ev)}」：{levelText(j)}
+            这一天对「{eventLabel(ev)}」：{levelText(j)} · {verdictOf(j)}
           </p>
           {plain && <p className="alm-verdict-sum">{plain.summary}。</p>}
           {j.zonghe?.xz && <XzBlock xz={j.zonghe.xz} />}

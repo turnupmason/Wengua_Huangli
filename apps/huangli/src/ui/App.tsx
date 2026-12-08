@@ -71,6 +71,27 @@ export function pickHash(r: PickRoute): string {
 // 网页版放在 wengualabs.com/huangli/app/：顶栏给一个回官网的入口；原生壳里不显示（本地开发也显示，方便看）。
 const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
+/** 字号：标准、大、特大（AI 用户 u4：老花眼看不清），只存在这台设备上。 */
+const FS = ['标准', '大', '特大'] as const;
+function FontSize() {
+  const [i, setI] = useState(() => {
+    try {
+      return Math.max(0, FS.indexOf((localStorage.getItem('huangli.fs') ?? '标准') as (typeof FS)[number]));
+    } catch {
+      return 0;
+    }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.fs = String(i);
+    try {
+      localStorage.setItem('huangli.fs', FS[i]);
+    } catch {
+      /* 私密窗口：只在本页生效 */
+    }
+  }, [i]);
+  return <button type="button" className="app-fs" onClick={() => setI((i + 1) % FS.length)} aria-label={`字号：${FS[i]}，点一下换`}>字{FS[i] === '标准' ? '' : `·${FS[i]}`}</button>;
+}
+
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
@@ -111,6 +132,7 @@ export function App() {
           <img src="./icon.svg" alt="" width={28} height={28} />
           <span>问卦•黄历</span>
         </a>
+        <FontSize />
         {ON_SITE && <a className="app-site" href="/">官网</a>}
         <nav className="app-tabs" aria-label="主要">
           <TabLinks tab={tab} />

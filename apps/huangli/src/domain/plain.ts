@@ -310,6 +310,9 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>) => string][
   [/^\S时与房子坐向(六合|三合)$/, () => '和房子朝向相合'],
 ];
 export function plainXz(s: string, single = false): string {
+  // 「埋儿杀」等字眼吓人（AI 用户 u1）：说成古书的讲究
+  const mm = /^女命\S+年生，(\S)时犯埋儿杀/.exec(s);
+  if (mm) return `${mm[1]}时：古书说新娘（女主人）这个时辰对小孩不利，避开即可`;
   for (const [re, f] of XZ) {
     const m = re.exec(s);
     if (m) return f(m, xzWho(single));

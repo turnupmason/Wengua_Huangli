@@ -19,6 +19,10 @@ export interface Jia {
   /** 单身（创始人 2026-12-07：直接说人——夫妻填丈夫、妻子；单身填自己）。单身女性的生年同时当女命用（安床、作灶）。 */
   single?: boolean;
   sex?: '男' | '女';
+  /** 还没有房子／不看房子（婚嫁、开业不需要朝向；AI 用户 u3）。 */
+  noHouse?: boolean;
+  /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。 */
+  places?: { name: string; shan: string }[];
 }
 
 const KEY = 'huangli.jia.v1';

@@ -25,6 +25,16 @@ export function TodayView({ date: initial, onDate, onPick, member = false }: { d
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '本机时区';
   return (
     <div className="today-page">
+      {/* 第一屏讲清用途（AI 用户 u3：30 秒内看不出它是干嘛的） */}
+      <section className="today-hero">
+        <p><b>按要办的事挑日子</b>：好日子按七部择日古书合看排好，每一天都写明为什么。</p>
+        <div>
+          {(['jiaqu', 'banjia', 'kaiye', 'dongtu'] as EventId[]).map((e) => (
+            <button key={e} type="button" onClick={() => onPick(e)}>{({ jiaqu: '结婚', banjia: '搬家', kaiye: '开业', dongtu: '装修' } as Record<string, string>)[e]}</button>
+          ))}
+          <button type="button" className="more" onClick={() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })}>更多 ›</button>
+        </div>
+      </section>
       <div className="today-nav">
         <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
         {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
