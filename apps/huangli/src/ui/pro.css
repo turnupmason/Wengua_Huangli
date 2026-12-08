@@ -48,3 +48,38 @@ div.pro-warn p { margin: 0; }
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
   .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #777; }
 }
+
+/* 换机：导出、导入委托（第三轮 G-32） */
+.pro-io { margin-top: 18px; font: 0.875rem/1.7 var(--sn); color: var(--mo); }
+.pro-io h3 { margin: 0 0 4px; }
+.pro-io button, .pro-io label { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 8px 4px 0; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 0.875rem var(--sn); cursor: pointer; }
+.pro-io input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pro-io label:focus-within { outline: 2px solid var(--mo); }
+
+/* 打印单：分金空栏、馆址电话与盖章处（第三轮 G-06、G-32） */
+.ps-fenjin { margin-top: 2mm; }
+.ps-fenjin span + span { margin-left: 6mm; }
+.ps-blank { display: inline-block; width: 28mm; border-bottom: 1px solid #444; vertical-align: bottom; }
+.ps-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
+.ps-seal { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
+.print-tools .ps-style { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
+
+/* 竖排红单（第三轮 G-32）：从右往左；红底要「背景图形」才印得出，印红纸的可不勾 */
+.print-sheet.ps-red { background: #c8372d; color: #1a0b08; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ps-red-body { writing-mode: vertical-rl; text-orientation: upright; display: flex; flex-direction: column; height: 250mm; font: 12pt/1.9 'Noto Serif SC', 'Songti SC', 'STSong', serif; letter-spacing: 0.06em; }
+.ps-red-body p { margin: 0; }
+.ps-red-body .ps-small { font-size: 8.5pt; color: #3a1a14; }
+.print-sheet.ps-red h1 { margin: 0 0 0 6mm; font: 600 24pt 'Noto Serif SC', serif; letter-spacing: 0.4em; }
+.ps-red-meta, .ps-red-body .ps-fenjin { margin: 0 0 0 4mm !important; font-size: 10pt; color: #2a110c; }
+.ps-red-body .ps-blank { width: 1px; height: 28mm; border: 0; border-left: 1px solid #2a110c; }
+.ps-red-body .ps-fenjin span + span { margin: 6mm 0 0; }
+.ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
+.ps-red-item h2 { margin: 0 0 0 1mm; font: 600 15pt 'Noto Serif SC', serif; letter-spacing: 0.2em; }
+.print-sheet.ps-red footer { margin: 0; margin-block-start: auto; padding: 0 4mm 0 0; border: 0; border-right: 1px solid rgba(40, 10, 5, 0.5); }
+.print-sheet.ps-red .ps-office { color: #1a0b08; letter-spacing: 0.2em; }
+.ps-red-body .ps-seal { margin: 6mm 0; border-color: #1a0b08; color: #3a1a14; }
+@media screen and (max-width: 600px) {
+  /* 红单是竖排整页：手机上仍按 A4 等比缩小，不按屏宽重排 */
+  .pro-print.print-wrap .print-sheet.ps-red { width: 210mm; min-height: 297mm; padding: 18mm 16mm; font-size: 11pt; zoom: var(--ps-zoom, 1); }
+}
+@media print { .print-sheet.ps-red { padding: 8mm; } }

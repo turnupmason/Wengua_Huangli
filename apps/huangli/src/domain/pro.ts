@@ -4,6 +4,7 @@
  * - 一份委托选一种日课（婚嫁／入宅／造葬／开业），可选其中一项或多项用事，各自在日期范围内得到候选，各自定日（允许异日）。
  * - 只有现行规则集里有条文的用事才给候选；没有可核条文的标「待考证」，师傅可以自定日期，
  *   但必须写明署名意见，日课表上注明「师傅自定」。（纳采 2026-12-06 起接「订婚定亲」，用《玉匣记》纳婿定亲吉日，不再待考证。）
+ *   有条文的用事，师傅也可以定候选以外的任意日子（第三轮 G-01）：照样看判语，同样须写意见、标「师傅自定」。
  * - 时辰：可点推荐时辰带入，也可师傅手填（可留空）；记下是推荐的还是手填的（旧数据按手填）。空着的客户单印「另定」、核对单印「师傅另定」。
  * - 定稿是快照：记下各用事、日期、时辰、时间基准、规则集版本与师傅意见，以及定稿时的判语。
  *   规则以后更新，重印旧单仍按快照（不重新推算）。
@@ -11,7 +12,7 @@
  */
 import { Solar } from 'lunar-javascript';
 import { RULESET_TAG, SHAN_RING, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour } from './almanacShared';
-import { plainXz, plainYxj } from './plain';
+import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
@@ -94,6 +95,10 @@ export interface ItemChoice {
   note?: string;
   /** 只这一项往后看：起始月（看 3 个月），不改整份委托的起始月（第三轮 m2）。 */
   from?: string;
+  /** 师傅自定的日子（不在候选里；第三轮 G-01）：须写意见，定稿标「师傅自定」。 */
+  custom?: boolean;
+  /** 客户单理由（师傅删改过的，最多两条；没动过为 undefined，用 clientReasons 的建议；第三轮 G-09）。 */
+  reasons?: string[];
 }
 
 export interface FinalItem {
@@ -109,6 +114,8 @@ export interface FinalItem {
   /** 定稿时规则给出的判语（待考证项为 null）。 */
   judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe'> | null;
   note: string;
+  /** 客户单上印的理由（最多两条，师傅可删改；第三轮 G-09 起存；旧定稿没有，按快照里的判语取建议）。 */
+  clientReasons?: string[];
 }
 
 export interface FinalVersion {
@@ -119,6 +126,9 @@ export interface FinalVersion {
   office: string;
   master: string;
   client: string;
+  /** 馆址、电话（第三轮 G-32 起，填了才存）。 */
+  addr?: string;
+  phone?: string;
   couple: Couple | null;
   /** 坐山：造葬为房子坐山（竖造），入宅、开业为大门、店门坐山（第三轮起存；之前只有造葬存）。 */
   shan?: Shan | null;
@@ -139,6 +149,11 @@ export interface Commission {
   office: string;
   master: string;
   client: string;
+  /** 馆址、电话（选填，印在客户单上；第三轮 G-32）。 */
+  addr?: string;
+  phone?: string;
+  /** 客户单样式：竖排红单（第三轮 G-32）；没有为横排表格。不进快照，旧定稿也能换样式重印。 */
+  sheet?: 'red';
   couple: Couple | null;
   shan?: Shan | null;
   /** 坟的坐山（造葬日课：竖造看房子、安葬看坟，可以不是同一座山）；没填（undefined）就用 shan。 */
@@ -186,6 +201,7 @@ export function finalizeProblems(c: Commission): string[] {
     const ch = c.choices[it.id] ?? {};
     if (!ch.date) out.push(`${it.label}还没有定日`);
     if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}为待考证项，师傅自定日期须写明意见`);
+    else if (ch.date && ch.custom && !ch.note?.trim()) out.push(`${it.label}的日子是师傅自定的（不在候选里），须写明意见`);
   }
   if (neededInputs(c).has('couple') && !(c.couple?.bride && c.couple?.groom)) out.push('嫁娶需要女方、男方生肖');
   const shanOk = (s?: Shan | null) => !!(s?.shan && (!SHAN_JIAN[s.shan] || s.jian));
@@ -215,10 +231,11 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         ancient: it.ancient,
         date: ch.date!,
         hour: ch.hour?.trim() ?? '',
-        dateSource: it.ruleEvent ? '规则候选' : '师傅自定',
+        dateSource: it.ruleEvent && !ch.custom ? '规则候选' : '师傅自定',
         hourSource: ch.hour?.trim() ? (ch.hourFrom === 'pick' ? '推荐' : '师傅自填') : '未选',
         judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe } : null,
         note: ch.note?.trim() ?? '',
+        clientReasons: ch.reasons ? ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) : j ? clientReasons(j) : [],
       };
     });
   const v: FinalVersion = {
@@ -229,6 +246,8 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     office: c.office.trim(),
     master: c.master.trim(),
     client: c.client.trim(),
+    ...(c.addr?.trim() ? { addr: c.addr.trim() } : {}),
+    ...(c.phone?.trim() ? { phone: c.phone.trim() } : {}),
     couple: neededInputs(c).has('couple') ? c.couple : null,
     shan: c.type === 'marriage' || (c.type === 'zaozang' && !c.items.includes('shuzao')) ? null : c.shan ?? null,
     ...(c.type === 'zaozang' && c.items.includes('anzang') ? { fen: fenOf(c) ?? null } : {}),
@@ -279,6 +298,25 @@ export function chongSha(date: string): string {
   const l = solarOf(date).getLunar();
   return `冲${chongAnimal(l.getDayInGanZhi())}（${l.getDayChongGan()}${l.getDayChong()}）煞${l.getDaySha()}`;
 }
+const gzIdx = (gz: string) => [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0;
+/**
+ * 单子上的冲煞一句（第三轮 G-06）：「冲马（庚午）煞南，属马 38 岁者回避」。
+ * 岁数是虚岁：生在所冲干支那一年、到办事这天所在的年（立春为界）的岁数，取最近的一轮（60 岁以内）。
+ */
+export function chongLine(date: string): string {
+  const s = chongSha(date);
+  const gz = /（(\S\S)）/.exec(s)![1];
+  const age = ((gzIdx(yearGzOf(date)) - gzIdx(gz) + 60) % 60) + 1;
+  return `${s}，属${animal(gz[1])} ${age} 岁者回避`;
+}
+
+const CN_DIGIT = '〇一二三四五六七八九';
+const cnN = (n: number) => (n <= 10 ? '〇一二三四五六七八九十'[n] : n < 20 ? `十${CN_DIGIT[n % 10]}` : `${CN_DIGIT[Math.floor(n / 10)]}十${n % 10 ? CN_DIGIT[n % 10] : ''}`);
+/** 竖排红单的公历日期用汉字（数字竖排难认）：二〇二七年三月十五日。 */
+export const cnDate = (date: string) => {
+  const [y, m, d] = date.split('-');
+  return `${[...y].map((x) => CN_DIGIT[Number(x)]).join('')}年${cnN(Number(m))}月${cnN(Number(d))}日`;
+};
 
 const JIE_MONTH: Record<string, string> = { 立春: '正月（寅月）', 惊蛰: '二月（卯月）', 清明: '三月（辰月）', 立夏: '四月（巳月）', 芒种: '五月（午月）', 小暑: '六月（未月）', 立秋: '七月（申月）', 白露: '八月（酉月）', 寒露: '九月（戌月）', 立冬: '十月（亥月）', 大雪: '十一月（子月）', 小寒: '十二月（丑月）' };
 /** 交节、中气时刻（第三轮 O-02、O-03、O-06、O-07）：注明北京时间，按秒四舍五入到分；交节说清这天按哪个节气月算，中气注明不换月。 */
@@ -311,11 +349,22 @@ export function splitReasons(a: string[], b: string[]): { common: string[]; only
   return { common: a.filter((r) => kb.has(key(r))), onlyA: a.filter((r) => !kb.has(key(r))), onlyB: b.filter((r) => !ka.has(key(r))) };
 }
 
-/** 客户单只印有利的一句：玉匣记不忌时用它的名单理由（去掉它自己的「上吉」「次吉」，免得和前面的综合等级打架，第三轮 u2），否则说几部古书说可以。 */
-export function goodLine(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'jianchu' | 'zonghe'>): string {
-  if (j.level !== '忌' && j.reasons[0]) return plainYxj(j.reasons[0]).replace(/，[^，]*?(上吉|次吉)$/, '');
-  const n = j.zonghe?.yes.length ?? 0;
-  return n ? `古书里有 ${n} 部说这天可以` : `${j.jianchu}日`;
+/** 客户单不体面的理由：九星长句、大利月、名字带「煞」「杀」的（第三轮 G-09，m1、m2、m5）。 */
+const UGLY = /煞|杀|利月|九星/;
+/**
+ * 客户单理由的建议（第三轮 G-09，不印等级）：最多两条，先吉神（天德、月德、天赦、天愿、三合、六合之类），
+ * 再《玉匣记》名单理由（去掉它自己的「上吉」「次吉」），再黄道、值日宿；都没有才说几部古书说可以。师傅可删改。
+ */
+export function clientReasons(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'zonghe'>): string[] {
+  const z = j.zonghe;
+  const shen = (z?.why ?? []).flatMap((w) => /^大吉神：(.+)$/.exec(w)?.[1].split('、').filter((n) => !UGLY.test(n)) ?? []);
+  const out = [
+    ...(shen.length ? [`这天逢${shen.join('、')}，古书说能化解不吉`] : []),
+    ...(j.level !== '忌' ? j.reasons.map((r) => plainYxj(r).replace(/，[^，]*?(上吉|次吉)$/, '')) : []),
+    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')) : []),
+  ].filter((l) => l && !UGLY.test(l));
+  const n = z?.yes.length ?? 0;
+  return out.length ? out.slice(0, 2) : n ? [`古书里有 ${n} 部说这天可以`] : [];
 }
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'>;
@@ -347,6 +396,7 @@ export function reprintNote(v: FinalVersion, current = RULESET_TAG): string | nu
 /** 用事先后（只提醒，不否决、不改候选）：[先, 后, 可否同日, 提醒]。 */
 const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
   marriage: [
+    ['nacai', 'anchuang', false, '过大礼（纳采）应早于安床'],
     ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
     ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
   ],
@@ -358,11 +408,16 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}�
 /** 已定日期里先后不对的几处（ids 为涉及的两项）。 */
 export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string | undefined): { ids: [string, string]; text: string }[] {
   const label = (id: string) => KE_TYPES[type].items.find((i) => i.id === id)!.label;
-  return ORDER[type].flatMap(([a, b, same, text]) => {
+  const out = ORDER[type].flatMap(([a, b, same, text]) => {
     const [da, db] = [dateOf(a), dateOf(b)];
     if (!da || !db || da < db || (same && da === db)) return [];
     return [{ ids: [a, b] as [string, string], text: `${text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
   });
+  // 安床离婚期太远（第三轮 G-14）：只提醒
+  const [ac, jq] = [dateOf('anchuang'), dateOf('jiaqu')];
+  const gap = ac && jq ? (Date.parse(jq) - Date.parse(ac)) / 86400000 : 0;
+  if (type === 'marriage' && gap > 7) out.push({ ids: ['anchuang', 'jiaqu'], text: `安床定在${md(ac!)}，离嫁娶（${md(jq!)}）有 ${gap} 天：通常婚前几天安床，按当地习惯可不理。` });
+  return out;
 }
 
 /** 当日冲的生肖（日支对冲）：打印「属 X 者回避」。 */
@@ -412,6 +467,43 @@ export function saveCommission(c: Commission): boolean {
     return false;
   }
 }
+
+/** 导出全部委托（换机用；第三轮 G-32）：只生成文件内容，由页面存到本机，不上传。 */
+export const exportText = (list: Commission[], now = new Date()) => JSON.stringify({ app: 'huangli-pro', version: 1, exportedAt: now.toISOString(), commissions: list }, null, 1);
+
+const isStr = (x: unknown) => typeof x === 'string';
+/** 导入的文件来自外部：只收结构对得上的委托（缺这些字段页面会打不开）；新字段都是选填，旧版导出的也收。 */
+function validCommission(x: unknown): x is Commission {
+  const c = x as Commission;
+  return (
+    !!c && typeof c === 'object' && isStr(c.id) && !!c.id && Object.keys(KE_TYPES).includes(c.type) && isStr(c.createdAt) && isStr(c.office) && isStr(c.master) && isStr(c.client) &&
+    isStr(c.from) && typeof c.months === 'number' && Array.isArray(c.items) && c.items.every(isStr) && !!c.choices && typeof c.choices === 'object' &&
+    Array.isArray(c.finals) && c.finals.every((v) => v && typeof v === 'object' && Array.isArray(v.items) && !!v.print) && !!c.print && typeof c.print === 'object'
+  );
+}
+/** 导入：本机已有同号委托的不覆盖（不丢本机的改动）；返回导入、跳过、认不出的份数。文件不是导出的格式时 null。 */
+export function importText(text: string): { added: number; skipped: number; bad: number; ok: boolean } | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const arr = Array.isArray(data) ? data : (data as { commissions?: unknown })?.commissions;
+  if (!Array.isArray(arr)) return null;
+  const local = loadCommissions();
+  const have = new Set(local.map((c) => c.id));
+  const good = arr.filter(validCommission);
+  const fresh = good.filter((c) => !have.has(c.id) && (have.add(c.id), true));
+  let ok = true;
+  try {
+    if (fresh.length) localStorage.setItem(KEY, JSON.stringify([...local, ...fresh]));
+  } catch {
+    ok = false;
+  }
+  return { added: ok ? fresh.length : 0, skipped: good.length - fresh.length, bad: arr.length - good.length, ok };
+}
+
 export function deleteCommission(id: string) {
   try {
     localStorage.setItem(KEY, JSON.stringify(loadCommissions().filter((x) => x.id !== id)));

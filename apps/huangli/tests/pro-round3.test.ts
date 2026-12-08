@@ -2,7 +2,7 @@
  * 出日课第三轮试用（2026-12-08，G、O 区）：快照存朝向与生年、四柱冲煞、交节写法、门向提醒、两日比较、0 候选原因、客户单理由。
  * 资料一律虚构。
  */
-import { birthGz, chongSha, fenOf, finalize, finalizeProblems, goodLine, jieText, menSeasonShown, newCommission, noCandWhy, placeXz, proXz, sameFinal, siZhu, splitReasons, type Commission } from '../src/domain/pro';
+import { birthGz, chongSha, clientReasons, fenOf, finalize, finalizeProblems, jieText, menSeasonShown, newCommission, noCandWhy, placeXz, proXz, sameFinal, siZhu, splitReasons, type Commission } from '../src/domain/pro';
 import { eventMonth } from '../server/almanac';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
 
@@ -92,9 +92,9 @@ describe('出日课的说法', () => {
     expect(r.onlyB).toEqual([]);
   });
 
-  it('客户单的一句理由不再自带「上吉」「次吉」（免得和综合等级打架）', () => {
+  it('客户单的理由不再自带「上吉」「次吉」（免得和综合等级打架）', () => {
     const j = { level: '上吉', reasons: ['甲申日为大葬日，上吉'], jianchu: '成', zonghe: undefined } as unknown as AlmanacJudgedData;
-    expect(goodLine(j)).toBe('这天是「大葬日」');
+    expect(clientReasons(j)).toEqual(['这天是「大葬日」']);
   });
 });
 

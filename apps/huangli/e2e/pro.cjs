@@ -60,6 +60,12 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await jiaqu.locator('.pro-cands li').first().waitFor();
   await jiaqu.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   await jiaqu.locator('label:has-text("时辰") input').fill('巳时（9–11 点）');
+  // G-09：客户单理由预填建议，师傅可改可删
+  const why1 = jiaqu.locator('label:has-text("客户单理由 1") input');
+  assert(!/煞|利月|九星/.test(await why1.inputValue()), `客户单理由建议不带煞、大利月、九星：${await why1.inputValue()}`);
+  await why1.fill('双方家长都方便（示例）');
+  await jiaqu.locator('label:has-text("客户单理由 2") input').fill('');
+  await field(page, '馆址').fill('某某路某号（虚构）');
   await page.screenshot({ path: `${out}/pro-mobile.png`, fullPage: false });
   await page.click('.pro-final');
   await page.waitForSelector('.pro-versions li');
@@ -71,7 +77,10 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
   assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /四柱：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时，没定的到日）');
-  assert(/冲\S（\S\S）煞[东南西北]，属\S者回避/.test(sheet), '日课表印冲某煞某方');
+  assert(/冲\S（\S\S）煞[东南西北]，属\S \d+ 岁者回避/.test(sheet), '日课表印冲某煞某方与岁数（G-06）');
+  const whyCells = await page.locator('.ps-table td[data-k="简要理由"]').allTextContents();
+  assert(whyCells.every((t) => !/^(上吉|次吉|平|凶|大凶)/.test(t) && !/煞|利月|九星/.test(t)), `客户单不印等级、不印带煞的理由（G-09）：${whyCells.join(' | ')}`);
+  assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && sheet.includes('盖章'), '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
   assert(sheet.includes('另定') && !sheet.includes('师傅另定'), '客户单空时辰印「另定」');
   // 手机上每一用事排成小卡，栏名写在格子上方，不再一字一行（第三轮 n5）
   const cell = await page.locator('.ps-table tbody td[data-k="农历"]').first().boundingBox();
@@ -79,7 +88,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(!INTERNAL.test(sheet), '日课表不出内部用语');
   const rowDates = dates(await page.locator('.ps-table tbody').textContent());
   assert(rowDates.join() === [...rowDates].sort().join(), `客户日课表按日期先后排：${rowDates.join(' ')}`);
-  assert(/属.者回避/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞回避，不印先后次序提醒');
+  assert(/属\S \d+ 岁者回避/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞回避，不印先后次序提醒');
   assert((await page.locator('.print-sheet').getByText('某师傅').count()) === 1, '署名只印一次');
   // 手机上整张 A4 按屏宽缩小：不横向滚动，纸宽不超过屏宽
   const box = await page.locator('.print-sheet').boundingBox();
@@ -135,6 +144,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   const rzSheet = await page.textContent('.print-sheet');
   assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
   assert(rzSheet.includes('大门朝南（坐子山）') && rzSheet.includes('宅主庚午年生') && rzSheet.includes('女主人壬申年生'), '入宅日课表印朝向、宅主与女主人生年（快照里存了）');
+  assert(rzSheet.includes('分金：'), '有朝向的单子留分金空栏给师傅手填（G-06）');
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: `${out}/rike-ruzhai.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'screen' });
@@ -212,6 +222,56 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.waitForSelector('.pro-undo');
   await page.click('.pro-undo button');
   assert((await page.locator('.pro-list li', { hasText: '某某商行（虚构）' }).count()) === 1, '删除后可撤销');
+  // G-32：导出成文件、清空本机后再导入（换机）
+  const nList = await page.locator('.pro-list li').count();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=导出全部委托')]);
+  const file = `${out}/weituo-export.json`;
+  await dl.saveAs(file);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForSelector('.pro-io');
+  assert((await page.locator('.pro-list li').count()) === 0, '清空本机后没有委托');
+  await page.locator('.pro-io input[type=file]').setInputFiles(file);
+  await page.waitForSelector('.pro-list li');
+  assert((await page.locator('.pro-list li').count()) === nList && (await page.textContent('.pro-io')).includes(`导入 ${nList} 份委托`), `导入后 ${nList} 份委托齐全`);
+  await page.locator('.pro-io input[type=file]').setInputFiles(file);
+  await page.waitForFunction(() => document.querySelector('.pro-io').textContent.includes('没有覆盖'));
+  assert((await page.locator('.pro-list li').count()) === nList, '再导入一次：本机已有同号的不覆盖，不重复');
+  // G-01：师傅自定候选以外的日子（所看月份以外也行）：照样看判语，须写意见，单子标「师傅自定」；G-32 竖排红单
+  await page.click('text=新建入宅日课');
+  await field(page, '馆号').fill('某某堂');
+  await field(page, '师傅署名').fill('某师傅');
+  await field(page, '电话').fill('000-0000');
+  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, '看几个月').selectOption('1');
+  await page.uncheck('.pro-items label:has-text("安床") input');
+  const own = card(page, '入宅');
+  await own.locator('.pro-count').waitFor();
+  await own.locator('label:has-text("师傅自定日期") input').fill('2027-06-15');
+  await own.locator('.pro-custom li').waitFor();
+  const ownCard = await own.locator('.pro-custom li').textContent();
+  assert(ownCard.includes('2027年6月15日') && ownCard.includes('师傅自定') && /上吉|次吉|平|凶/.test(ownCard), `自定日期（6 月，不在所看月份）照样显示判语：${ownCard.slice(0, 60)}…`);
+  assert((await page.locator('.pro-problems').textContent()).includes('须写明意见'), '自定日期没写意见不能定稿');
+  await own.locator('textarea').fill('宅主另有安排，取此日（示例）');
+  await page.click('.pro-final');
+  await page.click('text=客户日课表');
+  const ownSheet = await page.textContent('.print-sheet');
+  assert(ownSheet.includes('2027年6月15日') && ownSheet.includes('师傅自定') && ownSheet.includes('宅主另有安排') && ownSheet.includes('电话：000-0000'), '客户单标「师傅自定」并印意见、电话');
+  await page.check('label:has-text("竖排红单") input');
+  await page.waitForSelector('.print-sheet.ps-red');
+  const redSheet = await page.textContent('.print-sheet');
+  assert(redSheet.includes('二〇二七年六月十五日') && redSheet.includes('盖章') && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
+  assert(await page.locator('.ps-red-body').evaluate((el) => getComputedStyle(el).writingMode === 'vertical-rl'), '红单竖排');
+  assert(await noHScroll(page), '手机上红单不横向滚动');
+  await page.screenshot({ path: `${out}/pro-red-mobile.png`, fullPage: true });
+  await page.emulateMedia({ media: 'print' });
+  await page.pdf({ path: `${out}/rike-red.pdf`, format: 'A4', printBackground: true });
+  await page.emulateMedia({ media: 'screen' });
+  await page.click('text=‹ 返回');
+  await page.click('text=师傅核对单');
+  assert(!(await page.locator('.print-sheet.ps-red').count()) && (await page.textContent('.print-sheet')).includes('师傅自定'), '核对单仍是横排，标「师傅自定」');
+  await page.click('text=‹ 返回');
+  await page.click('text=‹ 全部委托');
   // 造葬：竖造、安葬分开填坐山；坐山资料不出页码与复核记录；起始 1901-01 时说「已经过去」
   await page.click('text=新建造葬日课');
   await field(page, '房子坐山').selectOption('子');
@@ -220,7 +280,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await field(page, '看几个月').selectOption('1');
   await card(page, '竖造').locator('.pro-count').waitFor();
   assert((await card(page, '竖造').locator('.pro-count').textContent()).includes('都已经过去了'), '1901-01 起看：说日子已经过去，不说「诸书合看」');
-  await page.locator('.pro-shanpanel').first().waitFor();
+  await page.locator('.pro-shanpanel').nth(1).waitFor(); // 两份坐山资料各自加载，等第二份到了再数
   assert((await page.locator('.pro-shanpanel').count()) === 2, '房子、坟两座山各一份坐山资料');
   assert(!INTERNAL.test(await page.textContent('.pro-page')), '造葬委托页（含坐山资料）不出内部用语');
   await page.click('text=‹ 全部委托');

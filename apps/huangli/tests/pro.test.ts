@@ -103,7 +103,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
 
   it('先后次序只提醒：纳采、安床晚于嫁娶，安床早于入宅，安门晚于开业', () => {
     const at = (d: Record<string, string>) => (id: string) => d[id];
-    expect(orderWarnings('marriage', at({ nacai: '2027-02-17', anchuang: '2027-02-05', jiaqu: '2027-01-23' })).map((w) => w.ids)).toEqual([['nacai', 'jiaqu'], ['anchuang', 'jiaqu']]);
+    expect(orderWarnings('marriage', at({ nacai: '2027-02-17', anchuang: '2027-02-05', jiaqu: '2027-01-23' })).map((w) => w.ids)).toEqual([['nacai', 'anchuang'], ['nacai', 'jiaqu'], ['anchuang', 'jiaqu']]);
     expect(orderWarnings('marriage', at({ nacai: '2027-01-02', anchuang: '2027-01-20', jiaqu: '2027-01-23' }))).toEqual([]);
     expect(orderWarnings('marriage', at({ jiaqu: '2027-01-23' }))).toEqual([]);
     expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-18' }))).toEqual([]);
