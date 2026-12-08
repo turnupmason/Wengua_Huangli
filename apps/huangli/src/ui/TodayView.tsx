@@ -37,6 +37,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
     onDate(d);
   };
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '本机时区';
+  const [askOpen, setAskOpen] = useState(() => typeof matchMedia === 'undefined' || matchMedia('(min-width: 681px)').matches);
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
   // 联网时先存下往后两天，明天断网打开也有今天的宜忌（第三轮 M-02）
@@ -53,7 +54,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
           {(['jiaqu', 'banjia', 'kaiye', 'dongtu', 'manyue'] as EventId[]).map((e) => (
             <button key={e} type="button" onClick={() => onPick(e)}>{({ jiaqu: '结婚', banjia: '搬家', kaiye: '开业', dongtu: '装修', manyue: '宝宝满月' } as Record<string, string>)[e]}</button>
           ))}
-          <button type="button" className="more" onClick={() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })}>更多 ›</button>
+          <button type="button" className="more" onClick={() => { setAskOpen(true); requestAnimationFrame(() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })); }}>更多 ›</button>
         </div>
       </section>
       <div className="today-main">
@@ -76,11 +77,12 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
         <TodayHours date={date} z={z} error={zr.error} />
         {z && <TodayPlaces date={date} z={z} />}
         {z && <TodayFolds date={date} z={z} />}
-        <section className="today-ask">
-          <h2>要办什么事？</h2>
+        {/* 手机上先折起（第三轮 H-07：整页太长）；桌面照旧展开；上面「更多」点了会打开 */}
+        <details className="today-ask" open={askOpen} onToggle={(e) => setAskOpen(e.currentTarget.open)}>
+          <summary><h2>要办什么事？</h2><small>{askOpen ? '收起' : '点开选'}</small></summary>
           <p>选一件事，看这个月哪几天合适、为什么。</p>
           <EventPicker value={null} onPick={onPick} />
-        </section>
+        </details>
         <details className="today-basis">
           <summary>点击看时间基准与出处</summary>
           <ul>
