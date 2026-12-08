@@ -28,18 +28,60 @@
 .dj-books span { font: 13px/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 
 .dj-summary p { margin: 0; font: 14.5px/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
-.dj-summary details { margin-top: 10px; font: 14px/1.8 var(--sn); }
-.dj-summary summary { min-height: 40px; line-height: 40px; cursor: pointer; color: var(--mo); }
-.dj-summary ol { margin: 0; padding-left: 1.6em; color: var(--mo-2); }
 .dj-related { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 !important; }
 .dj-related a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); color: var(--zhu); text-decoration: none; font: 14px var(--sn); }
 
-.dj-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.dj-files h3 { margin: 0 0 6px; font: 600 16px var(--hd); }
-.dj-files ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 320px; overflow: auto; }
-.dj-files li { font: 14px/1.5 var(--sn); overflow-wrap: anywhere; }
+/* 书的目录：篇目与第一篇的章节合在一个折叠框里 */
+.dj-files > summary { display: flex; align-items: baseline; gap: 10px; min-height: 40px; line-height: 40px; cursor: pointer; font: 600 17px var(--hd); color: var(--mo); }
+.dj-files > summary small { font: 13px var(--sn); color: var(--mo-3); }
+.dj-files > summary::after { content: '点开看'; margin-left: auto; font: 13px var(--sn); color: var(--jin); }
+.dj-files[open] > summary::after { content: '收起'; }
+.dj-files > ol, .dj-files > .dj-sections { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; max-height: 460px; overflow: auto; }
+.dj-files li { font: 14.5px/1.5 var(--sn); overflow-wrap: anywhere; }
 .dj-files a { display: inline-block; padding: 6px 0; color: var(--mo); }
 .dj-files a[aria-current='page'] { font-weight: 700; color: var(--zhu); }
+.dj-sections { list-style: none; margin: 0 0 4px; padding: 0 0 0 1.2em; border-left: 2px solid var(--rule); }
+.dj-sections a { color: var(--mo-2); font-size: 14px; }
+.dj-back { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: var(--zhu); font: 14px var(--sn); }
+
+/* 篇末「上一篇／下一篇」，检索结果翻页 */
+.dj-pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 20px; }
+.dj-pager a { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; font: 15px/1.5 var(--sn); overflow-wrap: anywhere; }
+.dj-pager a:hover { border-color: var(--mo-3); }
+.dj-pager a.is-next { text-align: right; }
+.dj-pager small { font: 13px var(--sn); color: var(--zhu); }
+
+/* 本篇目录：桌面在正文右侧；手机、平板用右下角按钮拉出 */
+.dj-md [data-line] { scroll-margin-top: 76px; }
+.dj-toc { display: none; }
+.dj-toc ol, .dj-toc-sheet ol { list-style: none; margin: 0; padding: 0; }
+.dj-toc li.is-sub, .dj-toc-sheet li.is-sub { padding-left: 1em; }
+.dj-toc button, .dj-toc-sheet button { display: block; width: 100%; padding: 5px 0; border: 0; background: none; color: var(--mo-2); text-align: left; font: 13.5px/1.5 var(--sn); cursor: pointer; overflow-wrap: anywhere; }
+.dj-toc button:hover, .dj-toc-sheet button:hover { color: var(--zhu); }
+.dj-fab { position: fixed; right: 16px; bottom: 24px; z-index: 35; display: grid; gap: 8px; justify-items: end; }
+.dj-fab button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 600 14px var(--sn); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); cursor: pointer; }
+.dj-toc-mask { position: fixed; inset: 0; z-index: 44; background: rgba(0, 0, 0, 0.25); }
+.dj-toc-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-height: 70vh; overflow: auto; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 18px 18px 0 0; background: var(--card); }
+.dj-toc-sheet header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; background: var(--card); font: 600 16px var(--hd); }
+.dj-toc-sheet header button { width: auto; min-height: 40px; padding: 0 4px; color: var(--zhu); font-size: 14px; }
+.dj-toc-sheet li button { min-height: 44px; padding: 10px 0; font-size: 15px; border-top: 1px solid var(--rule); }
+@media (max-width: 680px) { .dj-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); } }
+@media (min-width: 1024px) {
+  .dj-page.dj-book { max-width: 1060px; }
+  .dj-doc.has-toc { display: grid; grid-template-columns: minmax(0, 700px) 220px; justify-content: space-between; gap: 28px; }
+  .dj-toc { display: block; position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow: auto; padding-left: 14px; border-left: 1px solid var(--rule); }
+  .dj-toc > b { display: block; margin-bottom: 4px; font: 600 14px var(--hd); color: var(--mo); }
+  .dj-fab-toc { display: none; }
+}
+@media print { .dj-fab, .dj-toc, .dj-pager { display: none !important; } }
+
+/* 检索：白话→古书用词提示、筛选 */
+.dj-note { margin: 6px 0 0; font: 13px var(--sn); color: var(--mo-3); }
+.dj-hint { display: grid; gap: 4px; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: 14.5px/1.8 var(--sn); color: var(--mo-2); }
+.dj-hint a { display: inline-flex; align-items: center; min-height: 36px; margin: 0 4px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--zhu); color: var(--zhu); text-decoration: none; }
+.dj-filter { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.dj-filter label { display: flex; align-items: center; gap: 8px; min-width: 0; font: 14px var(--sn); color: var(--mo-2); }
+.dj-filter select { min-height: 40px; max-width: 100%; min-width: 0; padding: 0 8px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 15px var(--sn); }
 
 .dj-reader h3 small { overflow-wrap: anywhere; }
 .dj-md { font: 15px/1.85 var(--bd); color: var(--mo); overflow-wrap: anywhere; }
@@ -181,8 +223,8 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 
 /* 手机阅读（≤680）：篇目不再套小滚动框，点按区够大；正文字号、行距放大一点，标题收小。 */
 @media (max-width: 680px) {
-  .dj-files ul { max-height: none; overflow: visible; gap: 0; }
-  .dj-files li + li { border-top: 1px solid var(--rule); }
+  .dj-files > ol, .dj-files > .dj-sections { max-height: none; overflow: visible; gap: 0; }
+  .dj-files > ol > li + li { border-top: 1px solid var(--rule); }
   .dj-files a { display: block; min-height: 44px; padding: 11px 2px; }
   .dj-md { font-size: 16.5px; line-height: 1.9; }
   .dj-md h2 { font-size: 20px; } .dj-md h3 { font-size: 18px; }
@@ -193,6 +235,13 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 @media (max-width: 680px) {
   .dj-page.has-doc > .dj-reader { order: 1; }
   .dj-page.has-doc > .dj-files { order: 2; }
+}
+/* 桌面与 iPad（≥681）：正文加大、版心收到约 40 个字；手机保持 16.5px、行距 1.9 */
+@media (min-width: 681px) {
+  .dj-md { max-width: 40em; font-size: 17.5px; line-height: 1.9; }
+  .dj-md h2 { font-size: 23px; } .dj-md h3 { font-size: 20px; } .dj-md h4, .dj-md h5, .dj-md h6 { font-size: 18px; }
+  .dj-md blockquote { font-size: 16px; }
+  .dj-table table { font-size: 15px; }
 }
 
 /* 房子坐向配日子：白话结果表 */

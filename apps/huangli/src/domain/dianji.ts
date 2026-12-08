@@ -44,5 +44,28 @@ export interface DianjiDoc { path: string; title: string }
 export interface DianjiBook { id: string; title: string; field: string; author: string; era: string; about: string; method: string; toc: string[]; docs: DianjiDoc[] }
 export interface DianjiIndex { fields: { id: string; books: DianjiBook[] }[]; docCount: number }
 export interface DianjiHit { path: string; title: string; book: string; line: number; heading: string; text: string }
-export interface DianjiSearch { q: string; total: number; hits: DianjiHit[] }
+/** 检索一页的处数；按书、按门类筛选时 total 为筛选后的处数，books 为不筛选时每本书的处数（给筛选框用）。 */
+export const SEARCH_PAGE = 300;
+export interface DianjiSearch {
+  q: string;
+  total: number;
+  offset: number;
+  hits: DianjiHit[];
+  books: { id: string; title: string; field: string; n: number }[];
+  /** 正文里实际命中的写法（含繁简异写），界面拿来标亮。 */
+  forms: string[];
+}
 export interface DianjiFile { path: string; text: string }
+
+/** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
+export const SEARCH_HINTS: Record<string, string[]> = {
+  开业: ['开市', '开张'],
+  搬家: ['移徙', '入宅'],
+  结婚: ['嫁娶'],
+  装修: ['修造', '动土'],
+  签约: ['立券交易'],
+  订婚: ['纳采'],
+  出门: ['出行'],
+  下葬: ['安葬'],
+};
+export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.includes(w)).map(([word, alts]) => ({ word, alts }));
