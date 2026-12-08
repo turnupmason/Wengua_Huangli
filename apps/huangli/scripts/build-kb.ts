@@ -1,7 +1,8 @@
 /**
  * 构建后运行（npm run build / build:site）：把「典籍」「推算」要用的资料算好放进 dist/kb/，给 Worker 读。
  *   built.json      书目、可读篇目、机读数据清单、书名、每篇属于哪本书
- *   book/Bxxx.json  每本书清理后的讲解稿 { 路径: 文字 }
+ *   book/Bxxx.json  每本书清理后的讲解稿 { 路径: 文字 }（检索按书读）
+ *   doc/<路径>.json  单篇清理稿（JSON 字符串）；打开一篇只读这一个，不读整本书（第三轮 M-09）
  *   dream.json      解梦象征表
  *   sources/data/…  机读数据原样复制
  * Worker 冷启动只读 built.json，不再解析 20MB 原稿、逐篇清理（2026-12-07 上线时冷启动超出内存／CPU，回 1101）。
@@ -20,7 +21,13 @@ const built = await buildIndex(docsFiles);
 const json = builtToJson(built);
 const books: Record<string, Record<string, string>> = {};
 for (const [p, id] of Object.entries(json.bookOf)) (books[id] ??= {})[p] = cleanDoc(await docsFiles.read(p), json.titles, p);
-for (const [id, docs] of Object.entries(books)) await writeFile(path.join(out, 'book', `${id}.json`), JSON.stringify(docs));
+for (const [id, docs] of Object.entries(books)) {
+  await writeFile(path.join(out, 'book', `${id}.json`), JSON.stringify(docs));
+  for (const [p, t] of Object.entries(docs)) {
+    await mkdir(path.dirname(path.join(out, 'doc', p)), { recursive: true });
+    await writeFile(path.join(out, 'doc', `${p}.json`), JSON.stringify(t));
+  }
+}
 for (const p of json.data) {
   await mkdir(path.dirname(path.join(out, p)), { recursive: true });
   await copyFile(path.join(docsRoot, p), path.join(out, p));

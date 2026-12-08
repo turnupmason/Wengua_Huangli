@@ -9,6 +9,7 @@ import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { fetchBasis, fetchEvent, fetchShan } from '../services/api';
 import { bjOf, useJia, wifeLead } from '../services/jia';
+import { ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
@@ -301,6 +302,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
       <label>
         <span>{label}</span>
         <input type="date" value={c[`${k}Birth`] ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
+        <ZhDate value={c[`${k}Birth`]} />
       </label>
       <label>
         <span>出生时刻（选填，立春当天出生的要填）</span>
@@ -543,7 +545,7 @@ function ItemPanel({ n, it, c, picked, months, placeShan, warns, onLater, days, 
       <p className="pro-why">{it.note}</p>
       {!it.ruleEvent ? (
         <div className="pro-form">
-          <label><span>师傅自定日期</span><input type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /></label>
+          <label><span>师傅自定日期</span><input type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
           <label className="pro-wide"><span>师傅意见（必填，署名印在日课表上）</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
         </div>
       ) : needCouple ? (
@@ -580,6 +582,7 @@ function ItemPanel({ n, it, c, picked, months, placeShan, warns, onLater, days, 
                   onChoice(v ? { date: v, custom: !good.some((d) => d.date === v), reasons: undefined } : { date: undefined, custom: undefined, reasons: undefined });
                 }}
               />
+              {choice.custom && <ZhDate value={choice.date} />}
             </label>
           </div>
           {choice.custom && choice.date && (picked?.day ? <ul className="pro-cands pro-custom">{dayCard(picked.day, false)}</ul> : <p className="alm-wait">{picked?.error ? errText(picked.error, '判语') : '正在取这一天的判语…'}</p>)}

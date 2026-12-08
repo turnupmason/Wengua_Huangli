@@ -30,6 +30,8 @@ export interface Prebuilt {
   built(): Promise<BuiltJson>;
   /** 清理后的一篇讲解稿；book 为它所属的书。不缓存（Worker 内存有限）。 */
   cleaned(p: string, book: string): Promise<string>;
+  /** 只读这一篇（kb/doc/<路径>.json）；/doc 用它，不读整本书（第三轮 M-09）。 */
+  doc(p: string): Promise<string>;
   dreams(): Promise<DreamSymbol[]>;
 }
 type Built2 = Built & { bookOf?: Record<string, string> };
@@ -300,7 +302,7 @@ export async function handleKnowledgeRequest(
       return { status: 200, body: { symbols: await dreams } };
     }
     const p = req.params.get('p') ?? '';
-    if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await read(p) } };
+    if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await (pre ? pre.doc(p) : read(p)) } };
     if (what === 'data' && b.data.has(p)) return { status: 200, body: { path: p, text: await env.files.read(p) } };
     return { status: 404, body: { error: 'not-found' } };
   } catch (e) {

@@ -47,6 +47,10 @@ const DAY_CN = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
+/** 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），旁边另用中文写一遍，免得看错。 */
+export const ZhDate = ({ value }: { value?: string }) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small> : null;
+
 export function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
   const [lunar, setLunar] = useState(false);
   // 农历换算库（lunar-javascript，约 285KB）点「农历」时才加载，不进首屏主包（第三轮 M-08）
@@ -108,8 +112,7 @@ export function BirthInput({ label, value, onChange, required }: { label: string
       ) : (
         <>
           <input type="date" aria-label={label} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
-          {/* 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），另用中文写一遍，免得看错 */}
-          {/^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && <small className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small>}
+          <ZhDate value={value} />
         </>
       )}
     </div>
@@ -160,7 +163,6 @@ const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结�
 
 /** 出生时刻与出生地时区（O-04②：在外地出生的，先换成北京时间再算生年）。 */
 function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: string; tz?: string; date?: string; onTime: (v: string) => void; onTz: (v: string) => void }) {
-  const [bd, bt] = toBeijing(date, time, tz);
   return (
     <>
       <label>
@@ -168,16 +170,22 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
         <input type="time" value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>
       </label>
-      {time && (
-        <label>
-          <span>{who}的出生地（选填；在外地出生的，先换成北京时间再算）</span>
-          <select value={tz ?? ''} onChange={(e) => onTz(e.target.value)}>
-            {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
-          {tz && bd && bt && <small className="alm-jia-small">换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}</small>}
-        </label>
-      )}
+      {time && <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} />}
     </>
+  );
+}
+
+/** 出生地（选填）：选了外地，旁边写换成北京时间是几月几日几点（O-04②）。「我家」与合婚表单共用。 */
+export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void }) {
+  const [bd, bt] = toBeijing(date, time, tz);
+  return (
+    <label>
+      <span>{who}的出生地（选填；在外地出生的，先换成北京时间再算）</span>
+      <select value={tz ?? ''} onChange={(e) => onTz(e.target.value)}>
+        {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      {tz && bd && bt && <small className="alm-jia-small">换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}</small>}
+    </label>
   );
 }
 

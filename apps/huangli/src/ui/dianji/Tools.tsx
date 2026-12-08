@@ -11,13 +11,13 @@ import { ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, dreamSummary, matchDream, matc
 import { shareCard, shareWords } from './toolShare';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, isGood, menXiang, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
-import { bjOf, jiaNames, leadBirth, useJia, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
+import { bjOf, toBeijing, jiaNames, leadBirth, useJia, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz, xzOwners } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
-import { BirthInput } from '../JiaCard';
+import { BirthInput, BirthPlace, ZhDate } from '../JiaCard';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -124,7 +124,7 @@ function HehunBar({ items }: { items: HehunResult['items'] }) {
 function HehunTool() {
   const [jia] = useJia();
   // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
-  const [form, setForm] = useState({ md: '', mt: '', fd: '', ft: '' });
+  const [form, setForm] = useState({ md: '', mt: '', mz: '', fd: '', ft: '', fz: '' });
   const [ran, setRan] = useState<typeof form | null>(null);
   const [res, setRes] = useState<HehunResult | 'bad' | 'net' | 'empty' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -135,6 +135,7 @@ function HehunTool() {
   const [[b0, t0], [b1, t1]] = [bjOf(jia), bjOf(jia, true)];
   const fromJia = jia.single ? (jia.sex === '女' ? { fd: b0 ?? '', ft: t0 ?? '' } : jia.sex === '男' ? { md: b0 ?? '', mt: t0 ?? '' } : {}) : { md: b0 ?? '', mt: t0 ?? '', fd: b1 ?? '', ft: t1 ?? '' };
   const hasJia = Object.values(fromJia).some(Boolean);
+  const jiaFill = { ...fromJia, ...('md' in fromJia ? { mz: '' } : {}), ...('fd' in fromJia ? { fz: '' } : {}) }; // 已换成北京时间
   const box = useReveal(res);
   const animal = (gz: string) => ANIMALS[ZHI.indexOf(gz[1])];
   const shareLines = (r: HehunResult) => [r.summary, `两人五行：${r.hubu.text}`, `最适合结婚的月份：${r.plan.best.slice(0, 2).join('；')}`];
@@ -160,9 +161,13 @@ function HehunTool() {
     setRan(form);
     try {
       const t = await loadTables();
-      const P = (d: string, tm: string) => ({ ...split(d, tm || '12:00'), hh: tm ? Number(tm.split(':')[0]) : null });
+      // 填了出生地的，先换成北京时间再推（O-04②）
+      const P = (d0: string, t0: string, tz: string) => {
+        const [d, tm] = toBeijing(d0, t0, tz) as [string, string];
+        return { ...split(d, tm || '12:00'), hh: tm ? Number(tm.split(':')[0]) : null };
+      };
       try {
-        setRes(hehun(P(form.md, form.mt), P(form.fd, form.ft), t));
+        setRes(hehun(P(form.md, form.mt, form.mz), P(form.fd, form.ft, form.fz), t));
       } catch {
         setRes('bad');
       }
@@ -175,11 +180,13 @@ function HehunTool() {
   return (
     <div className="dj-tool">
       <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。">
-        {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(fromJia)}>用我家的生日</button></p>}
+        {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
         <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
+        {form.mt && <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />}
         <BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
+        {form.ft && <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />}
       </Form></div>
       <Live say={res && typeof res === 'object' ? `合婚结果：${res.level}` : res === 'empty' ? '请先填男方和女方的出生日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
@@ -435,7 +442,7 @@ function DayTool() {
   return (
     <div className="dj-tool">
       <Form title="选一个日子" onRun={run} busy={busy} stale={!!ran && ran !== date} note="同一天，不同的古书有不同的看法。选一个日期，点「测算」，看《董公选择日要览》《诹吉便览》《宿曜经》《禽星易见》《备急千金要方》各怎么说。">
-        <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /></label>
+        <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : res === 'empty' ? '请先选一个日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
@@ -603,7 +610,7 @@ function ZuoxiangTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}</option>)}
           </select>
         </label>
-        <label>{jia.single || !leadBirth(jia) ? '你' : ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /></label>
+        <label>{jia.single || !leadBirth(jia) ? '你' : ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label>
         {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <label>要办的事
           <select value={form.event} onChange={(e) => set({ event: e.target.value as EventId })}>
@@ -611,7 +618,7 @@ function ZuoxiangTool() {
           </select>
         </label>
         {form.event === 'kaiye' && <p className="dj-lead pro-wide">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
-        <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
+        <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
       {res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
@@ -1196,7 +1203,7 @@ function QimingTool() {
             <option value="1">一个字</option>
           </select>
         </label>
-        <label>出生日期（可空）{sx ? `：属${sx}` : ''}<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /></label>
+        <label>出生日期（可空）{sx ? `：属${sx}` : ''}<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {jia.kids?.some((k) => k.birth) && <p className="dj-share pro-wide">{jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" onClick={() => set({ date: k.birth })}>用{k.name}的生日</button>)}</p>}
         <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>

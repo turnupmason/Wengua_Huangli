@@ -22,7 +22,7 @@ interface Env {
 }
 
 /**
- * 典籍资料经 ASSETS 绑定读构建时算好的 kb/（scripts/build-kb.ts）：书目 built.json、按书分的清理稿 book/Bxxx.json、
+ * 典籍资料经 ASSETS 绑定读构建时算好的 kb/（scripts/build-kb.ts）：书目 built.json、按书分的清理稿 book/Bxxx.json（检索用）、按篇的 doc/<路径>.json（打开一篇用）、
  * 解梦 dream.json、机读数据原样。只读书目里列出的文件（缺文件时资源服务会回首页，不能凭路径直接读）。
  */
 const kbGet = async (env: Env, p: string) => {
@@ -45,6 +45,7 @@ const kbPre = (env: Env): Prebuilt => {
       if (t === undefined) throw new Error(`kb ${p} missing`);
       return t;
     },
+    doc: async (p) => (await kbGet(env, `doc/${p}.json`)).json(),
     dreams: async () => (await kbGet(env, 'dream.json')).json(),
   };
 };
