@@ -18,7 +18,7 @@ const want = new Set(zi.map((e) => e.z));
 const chars = {};
 for (const line of fs.readFileSync(path.join(dir, 'Unihan_Readings.txt'), 'utf8').split(/\r?\n/)) {
   const [cp, key, val] = line.split('\t');
-  if (key !== 'kCantonese') continue;
+  if (key !== 'kCantonese' || !cp.startsWith('U+')) continue; // 文件头注释行也有这个字段名
   const ch = String.fromCodePoint(parseInt(cp.slice(2), 16));
   if (want.has(ch)) chars[ch] = val.trim();
 }
