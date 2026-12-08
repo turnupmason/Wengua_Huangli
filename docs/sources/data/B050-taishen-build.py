@@ -80,6 +80,6 @@ out = {
     'month': month,
     'day': day,
 }
-OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 sys.stdout.reconfigure(encoding='utf-8')
 print('写出', OUT.relative_to(ROOT), '；与干支两表不合', len(diff), '行：', '、'.join(diff))
