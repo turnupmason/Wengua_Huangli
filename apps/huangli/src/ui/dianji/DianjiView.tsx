@@ -512,13 +512,13 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
   if (sub.startsWith('tool/')) return <ToolPage ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
-  if (path === '/tuisuan') return <TuisuanHome />;
+  if (path === '/tuisuan') return <TuisuanHome ent={entitlement} />;
   if (path.startsWith('/tuisuan/')) return <ToolPage ctx={ctx} id={path.slice(9)} />;
   return <Home ctx={ctx} />;
 }
 
-/** 推算频道首页：按古书的方法动手算。 */
-function TuisuanHome() {
+/** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
+function TuisuanHome({ ent }: { ent: EntitlementState }) {
   return (
     <div className="dj-page">
       <header className="dj-head">
@@ -528,7 +528,7 @@ function TuisuanHome() {
       <section className="dj-tools" aria-label="推算">
         {TOOLS.map((t) => (
           <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}</b>
+            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">会员</span>}</b>
             <small>{t.text}</small>
           </a>
         ))}

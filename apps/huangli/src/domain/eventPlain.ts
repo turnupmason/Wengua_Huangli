@@ -82,7 +82,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   qinshe: '盖鸡鸭棚舍',
   baochu: '孵蛋出小鸡、小鸭',
   pochou: '墓地开挖前，除草动土',
-  shoumu: '生前预做寿材（棺木）、预修坟墓',
+  shoumu: '给在世的老人预先做寿材（棺木）、修生基（预修的坟），不是办丧事',
   suxiang: '雕塑神像',
   kaiguang: '为新神像举行开光仪式',
   chuchong: '除白蚁、灭老鼠',

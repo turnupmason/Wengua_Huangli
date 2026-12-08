@@ -122,7 +122,8 @@ export function App() {
   const [nav, setNav] = useState(0);
   const ent = useEntitlement();
   const user = useAccount();
-  const [sheet, setSheet] = useState<AccountReason | null>(null);
+  // 官网价格卡带 join=1 来：直接打开开通页（第四轮 D-16：少走「今日 → 选日子 → 锁卡 → 开通」几步）
+  const [sheet, setSheet] = useState<AccountReason | null>(() => (/[?&]join=1\b/.test(location.hash) ? 'join' : null));
   useEffect(() => {
     const on = (e: Event) => setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
     window.addEventListener('huangli:open-account', on);

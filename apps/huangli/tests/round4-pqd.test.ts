@@ -1,0 +1,91 @@
+/** 第四轮 Q 区（搜索与事项入口）、K-08（繁体搜索）、D 区（价格「约合」、付款说明）可直接改的部分。 */
+import { describe, expect, it } from 'vitest';
+import { searchEvents } from '../src/domain/eventSearch';
+import { toJian } from '../src/domain/fanti';
+import { TRIAL_NOTE, approxBoth, fxRegion, priceLine } from '../src/domain/products';
+
+const ids = (q: string) => searchEvents(q).hits.map((h) => h.id);
+
+describe('K-08、Q-08 繁体输入先转简体', () => {
+  it('繁体词转简体', () => {
+    expect(toJian('裝修 領證 訂婚 結婚 滿月 剃頭 簽約 面試 上樑 喬遷 開張 擺酒 過大禮')).toBe('装修 领证 订婚 结婚 满月 剃头 签约 面试 上梁 乔迁 开张 摆酒 过大礼');
+    expect(toJian('剪頭髮')).toBe('剪头发');
+  });
+  it('繁体搜得到，和简体一样', () => {
+    for (const [fan, jian] of [['裝修', '装修'], ['訂婚', '订婚'], ['領證', '领证'], ['滿月', '满月'], ['開業', '开业'], ['結婚登記', '结婚登记'], ['上樑', '上梁'], ['安門', '安门']])
+      expect(ids(fan), fan).toEqual(ids(jian));
+    expect(ids('裝修')).toEqual(['dongtu']);
+    expect(ids('入厝')).toEqual(['banjia']);
+    expect(ids('出殯')).toEqual(['anzang']);
+    expect(ids('開舖')).toEqual(['kaiye']);
+  });
+});
+
+describe('Q 区别名只对到现有事项', () => {
+  it('各类说法', () => {
+    expect(ids('暖房')).toEqual(['banjia']);
+    expect(ids('搬宿舍')).toEqual(['banjia']);
+    expect(ids('收房')).toEqual(['maifang', 'banjia']);
+    expect(ids('打灶')).toEqual(['anzao']);
+    expect(ids('立契')).toEqual(['qiyue']);
+    expect(ids('剪彩')).toEqual(['kaiye']);
+    expect(ids('搬屋')).toEqual(['banjia']);
+    expect(ids('拜山')).toContain('saomu');
+    expect(ids('上契')).toEqual(['jiebai']);
+    expect(ids('求婚')).toEqual(['dinghun']);
+    expect(ids('过彩礼')).toEqual(['dinghun']);
+    expect(ids('回门')).toEqual(['jiaqu']);
+    expect(ids('产检')).toEqual(['qiuyi']);
+    expect(ids('手术')).toEqual(['qiuyi']);
+    expect(ids('冬至')).toEqual(['jisi']);
+    expect(ids('转运')).toEqual(['qifu']);
+    expect(ids('下葬')).toEqual(['anzang']);
+    expect(ids('迁坟')).toEqual(['gaizang']);
+    expect(ids('守孝')).toEqual(['chengfu']);
+    expect(ids('移徙')).toEqual(['banjia']);
+    expect(ids('出远门')).toEqual(['chuxing']);
+    expect(ids('烫头')).toEqual(['titou']);
+    expect(ids('买手机')).toEqual(['qiyue']);
+    expect(ids('百天')).toEqual(['yanke', 'manyue']);
+    expect(ids('种地')).toContain('zaizhong');
+    expect(ids('割麦')).toEqual(['gehe']);
+    expect(ids('翻修')).toEqual(['xiuzao', 'dongtu']);
+    expect(ids('赶集')).toEqual(['chuxing', 'qiyue']);
+    expect(ids('寿材')).toEqual(['shoumu']);
+  });
+  it('Q-07、Q-19：提示里的词与输入一样；事项本名、同一件事的别称不说「古书里没有」', () => {
+    expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'dongtu']);
+    expect(searchEvents('开工').hits[0].note).toMatch(/^古书里没有「开工」/);
+    expect(searchEvents('合租').hits[0].note).toMatch(/^古书里没有「合租」/);
+    expect(searchEvents('入职').hits[0].note).toBeUndefined();
+    expect(searchEvents('乔迁').hits[0].note).toBeUndefined();
+    expect(searchEvents('面试').hits[0].note).toBe('面试当天看「应试赴考」，入职报到看「上任入职」');
+  });
+  it('Q-14、Q-16：搜不到给最接近的几件，口气统一；Q-13 英文提示只支持中文；Q-17 起名指到推算', () => {
+    const r = searchEvents('种植园');
+    expect(r.none).toMatch(/^没有找到「种植园」/);
+    expect(r.hits.length).toBeGreaterThan(0);
+    expect(searchEvents('表白').none).toMatch(/^没有找到「表白」/);
+    expect(searchEvents('表白').hits).toEqual([]);
+    expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);
+    expect(searchEvents('kaiye').hits.map((h) => h.id)).toEqual(['kaiye']);
+    expect(searchEvents('xyz').none).toMatch(/只能用中文/);
+    expect(searchEvents('520').none).toMatch(/不硬对/);
+    expect(searchEvents('起名').link?.href).toBe('#/tuisuan/qiming');
+  });
+});
+
+describe('D 区：约合本地价、付款与试用说明', () => {
+  it('D-09：按时区认地区，认不出再看语言', () => {
+    expect(fxRegion(['zh-TW'], 'Asia/Shanghai')).toBe('CN');
+    expect(fxRegion(['zh-HK'], 'America/Vancouver')).toBe('CA');
+    expect(fxRegion(['zh-CN'], 'Australia/Sydney')).toBe('AU');
+    expect(fxRegion(['zh-HK'], 'Europe/Paris')).toBe('HK');
+  });
+  it('D-04：锁卡价格一句带约合；D-15：两段 3 天合成一句', () => {
+    expect(approxBoth('CN')).toBe('约合人民币 ¥201 / 年、¥40 / 月');
+    expect(priceLine('CN')).toContain('（约合人民币 ¥201 / 年、¥40 / 月，按美元扣款）');
+    expect(priceLine(null)).not.toContain('约合');
+    expect(TRIAL_NOTE).toMatch(/^新账号登录先送 3 天会员.*之后订阅再送 3 天免费期/);
+  });
+});

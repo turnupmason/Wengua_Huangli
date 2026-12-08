@@ -8,7 +8,7 @@
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { EntitlementAnswer } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PRICE_SHORT, TRIAL_NOTE, approxLocal, fxRegion, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, PRICE_SHORT, TRIAL_NOTE, approxBoth, approxLocal, localRegion, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -49,7 +49,7 @@ const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、�
 const SHARED = '用问卦账号登录，会员与记录随账号保存，换设备也在。';
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
-const FX_REGION = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
+const FX_REGION = localRegion();
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -108,8 +108,9 @@ function Pitch() {
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
       <p className="acct-pitch-price">{PRICE_SHORT}</p>
-      {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION)}、{approxLocal(HUANGLI_PRODUCTS[0].price, FX_REGION)!.replace(/^约合\S+ /, '')}。{APPROX_NOTE}</p>}
+      {approxBoth(FX_REGION) && <p className="acct-muted">{approxBoth(FX_REGION)}。{APPROX_NOTE}</p>}
       <p className="acct-muted">{TRIAL_NOTE}</p>
+      <p className="acct-muted">{PAY_NOTE}</p>
     </div>
   );
 }
@@ -218,6 +219,12 @@ function SignIn({ pitched = false }: { pitched?: boolean }) {
     <div className="acct-signin">
       <p className="acct-lede">{SHARED}</p>
       <div className="acct-social">
+        {/* 第四轮 D-06（k16）：大陆用不了 Google，开了手机号登录就排在 Apple、Google 前面 */}
+        {phoneOn && (
+          <button type="button" className="acct-phone-btn" aria-pressed={step.via === 'phone'} onClick={() => switchTo({ via: 'phone', sent: false })}>
+            手机号登录
+          </button>
+        )}
         <button type="button" className="acct-apple" disabled={busy} onClick={() => social('apple')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
           通过 Apple 登录
@@ -272,7 +279,6 @@ function SignIn({ pitched = false }: { pitched?: boolean }) {
       <p className="acct-row acct-alt">
         {step.via !== 'email' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
         {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>用密码登录</button>}
-        {phoneOn && step.via !== 'phone' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'phone', sent: false })}>手机号登录</button>}
       </p>
       <p className="acct-fine">
         首次登录会自动建立问卦账号，不用另设密码{pitched ? '' : '；新账号自带 3 天会员，不用绑卡'}。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
@@ -396,6 +402,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           {approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
           {!store.available && <p className="acct-note">网页付款尚未接入，请稍后再来。</p>}
           {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '免费试用期内随时取消不扣款，之后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
+          <p className="acct-muted">{PAY_NOTE}</p>
           <p className="acct-muted">{FREE_NOTE}</p>
         </>
       )}

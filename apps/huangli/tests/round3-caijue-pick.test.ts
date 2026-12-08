@@ -72,7 +72,8 @@ describe('C-05 开席时辰', () => {
 
 describe('F-01 搜索与别名', () => {
   it('现代说法对到古书里的事，不新增', () => {
-    expect(searchEvents('面试').hits[0]).toMatchObject({ id: 'shangren', note: '古书里没有「面试」，按「上任入职」看' });
+    // 第四轮 Q-15：面试同时给应试赴考与上任入职
+    expect(searchEvents('面试').hits.map((h) => h.id)).toEqual(['kaoshi', 'shangren']);
     expect(searchEvents('装修').hits.map((h) => h.id)).toEqual(['dongtu']);
     expect(searchEvents('领证').hits[0].id).toBe('jiaqu');
     expect(searchEvents('提车').hits.map((h) => h.id)).toEqual(['qiyue', 'chuxing']);

@@ -298,7 +298,7 @@ export function JiaCard({ need, onSaved }: { need?: boolean | 'birth'; onSaved?:
         <span role="status">{saved ? '已保存' : ''}</span>
       </summary>
       <div className="alm-jia-body">
-        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。生日只存在这台设备上；挑日子时发出去的只有出生年的干支和大门朝向，孩子的资料不发出去。</p>
+        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。生日和称呼只存在这台设备上；挑日子时发出去的只有出生年的干支和大门朝向，为孩子办事时只发孩子出生年的干支（如丙午）。</p>
         <label>
           <span>这一套叫什么（帮爸妈、子女看日子，可以再加一套）</span>
           <input value={draft.name ?? ''} maxLength={8} placeholder="如：我们家、爸妈家、我们俩" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />

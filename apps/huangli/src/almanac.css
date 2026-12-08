@@ -486,8 +486,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-year-wk small { color: var(--mo-3); font-size: var(--fs-sm); }
 /* 杨公忌红字：比 .alm-list .t b 更具体，不被盖掉（F-22） */
 .alm-list .t small b.is-ygj { display: inline; color: var(--xiong); font: 600 var(--fs-md)/1.7 var(--sn); }
-/* 锁卡正文左对齐（D-12） */
-.alm-lock-text { text-align: left; }
+/* 锁卡正文左对齐（D-12）；价格一行同样左对齐，正文不再只在标点处断行（第四轮 D-24） */
+.alm-lock-text, .alm-lock-price { text-align: left; word-break: normal; }
 /* 桌面：左栏不再固定高度、栏内滚动（F-14：最吉卡、候选、全年被切掉，又没有滚动条） */
 @media (min-width: 1000px) {
   .app .alm-page > .alm-calwrap { position: static; max-height: none; overflow: visible; padding: 0; }
@@ -505,7 +505,9 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 
 /* ---------------- 第三轮续：D-03、A-12、F-01、F-05、F-33 ---------------- */
 /* 免费预告里最好那一天：可点，跳到那天 */
-.alm-teaser .alm-teaser-day { display: inline-flex; align-items: center; min-height: 44px; margin: 0 4px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: var(--card); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+/* 第四轮 D-23：日期做成行内链接，不撑开行；点按区域靠上下内边距补足 */
+.alm-teaser .alm-teaser-day { display: inline; margin: 0 2px; padding: 12px 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.alm-teaser b.is-zero { color: var(--mo-2); }
 .alm-teaser .seal { font-style: normal; }
 /* 最吉卡的「要留意」：好处在前，一条留意在后 */
 .alm-rank-row button .alm-rank-heed { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--rule-2); color: var(--mo); font-size: var(--fs-sm); }
@@ -518,6 +520,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-hit button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-hit button.on { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-hit small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.alm-found .alm-why-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--zhu); font-weight: 600; }
 .alm-pick.is-folded .alm-search, .alm-pick.is-folded .alm-found { display: none; }
 /* 日历上的假日角标：休、班 */
 .alm-cell .alm-hol { position: absolute; top: 4px; right: 5px; font: 600 var(--fs-xs)/1 var(--sn); font-style: normal; color: var(--zhu); }

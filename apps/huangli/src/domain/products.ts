@@ -28,7 +28,10 @@ export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY
  * 两种「3 天」是两回事（试用报告 L：读者以为一共 6 天、要不要绑卡、会不会自动扣钱）：
  * 新账号体验按注册时间算（server/almanac.ts wenguaOf），不用付款方式；订阅的免费试用在付款渠道设，过后自动续费（services/store.ts）。
  */
-export const TRIAL_NOTE = `新账号登录后自带 3 天会员：不用绑卡，到期自动结束，不扣钱。之后想继续用再订阅；订阅的前 ${YEARLY.trialDays} 天也免费，期间取消不扣款，不取消就按月或按年自动续费。`;
+// 第四轮 D-15：两段 3 天合成一句，先后说清（k4：读两遍才懂最多 6 天）
+export const TRIAL_NOTE = `新账号登录先送 3 天会员：不用绑卡，到期自动结束，不扣钱。之后订阅再送 ${YEARLY.trialDays} 天免费期，期间取消不扣钱；不取消就按月或按年自动续费。`;
+/** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
+export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；暂时不能用微信支付、支付宝。';
 /** 锁上的一句价格说明。 */
 export const PRICE_LINE = `会员 ${PRICE_SHORT}；新账号登录先送 3 天会员，不用绑卡。`;
 
@@ -48,10 +51,25 @@ const FX: Record<string, { name: string; sign: string; rate: number }> = {
   MO: { name: '澳门币', sign: 'MOP$', rate: 8.072 },
   TW: { name: '新台币', sign: 'NT$', rate: 31.6 },
   SG: { name: '新币', sign: 'S$', rate: 1.299 },
-  MY: { name: '马币', sign: 'RM', rate: 4.18 },
+  MY: { name: '马币（令吉）', sign: 'RM', rate: 4.18 },
+  // 第四轮 D-09（u4）：加元、澳元、英镑。约数，没有查到 2026 年 12 月的数，待核
+  CA: { name: '加元', sign: 'CA$', rate: 1.38 },
+  AU: { name: '澳元', sign: 'A$', rate: 1.53 },
+  GB: { name: '英镑', sign: '£', rate: 0.75 },
 };
-/** 浏览器语言里第一个认得出地区的（zh-Hant 算台湾、zh 算大陆）；认不出给 null。 */
-export function fxRegion(langs: readonly string[]): string | null {
+/**
+ * 第四轮 D-09：先按所在时区认地区（人在厦门用繁体界面也给人民币，k21；住温哥华给加元，u4），认不出再看浏览器语言。
+ */
+const TZ_REGION: Record<string, string> = {
+  'Asia/Shanghai': 'CN', 'Asia/Chongqing': 'CN', 'Asia/Harbin': 'CN', 'Asia/Urumqi': 'CN', 'Asia/Hong_Kong': 'HK', 'Asia/Macau': 'MO', 'Asia/Taipei': 'TW',
+  'Asia/Singapore': 'SG', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Kuching': 'MY', 'Europe/London': 'GB',
+  'America/Vancouver': 'CA', 'America/Toronto': 'CA', 'America/Edmonton': 'CA', 'America/Winnipeg': 'CA', 'America/Halifax': 'CA', 'America/Regina': 'CA', 'America/St_Johns': 'CA', 'America/Montreal': 'CA',
+};
+const tzRegion = (tz?: string) => (tz && (TZ_REGION[tz] ?? (tz.startsWith('Australia/') ? 'AU' : undefined))) || null;
+/** 所在时区认得出就按时区；否则浏览器语言里第一个认得出地区的（zh-Hant 算台湾、zh 算大陆）；认不出给 null。 */
+export function fxRegion(langs: readonly string[], tz?: string): string | null {
+  const byTz = tzRegion(tz);
+  if (byTz) return byTz;
   for (const t of langs) {
     try {
       const r = new Intl.Locale(t).maximize().region;
@@ -70,3 +88,25 @@ export function approxLocal(price: string, region: string | null): string | null
   return `约合${fx.name} ${fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`;
 }
 export const APPROX_NOTE = `「约合」按 ${FX_DATE.slice(0, 4)} 年 ${Number(FX_DATE.slice(5, 7))} 月的汇率估算，只作参考；实际按美元扣款，以银行或卡组织的实际扣款为准。`;
+/** 本机的地区（网页）：时区优先，再看浏览器语言。 */
+export function localRegion(): string | null {
+  if (typeof navigator === 'undefined') return null;
+  let tz: string | undefined;
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    /* 取不到时区：只看语言 */
+  }
+  return fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language], tz);
+}
+/** 年、月两种价的「约合」一句：「约合人民币 ¥201 / 年、¥40 / 月」；地区不在表里给 null（第四轮 D-04：锁卡、开通卡都写）。 */
+export function approxBoth(region: string | null): string | null {
+  const y = approxLocal(YEARLY.price, region);
+  const m = approxLocal(MONTHLY.price, region);
+  return y && m ? `${y}、${m.replace(/^约合\S+ /, '')}` : null;
+}
+/** 锁卡上的价格一句：美元价，后面跟「约合」本地价（按美元扣款）。 */
+export const priceLine = (region: string | null) => {
+  const a = approxBoth(region);
+  return a ? PRICE_LINE.replace(PRICE_SHORT, `${PRICE_SHORT}（${a}，按美元扣款）`) : PRICE_LINE;
+};

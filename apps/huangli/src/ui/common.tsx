@@ -7,7 +7,7 @@ import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type 
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
 import { useJia, zhuFor } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
-import { PRICE_LINE } from '../domain/products';
+import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, pengzuZhi } from '../domain/leafExplain';
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
@@ -95,7 +95,10 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
       )}
       {found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
-          <p className="sr" role="status">{found.hits.length ? `找到 ${found.hits.length} 件` : '没有找到'}</p>
+          <p className="sr" role="status">{found.none ? '没有找到' : `找到 ${found.hits.length} 件`}</p>
+          {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
+          {found.none && <p className="alm-why-note">{found.none}</p>}
+          {found.link && <p className="alm-why-note"><a href={found.link.href}>{found.link.label} ›</a></p>}
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} className={`${h.id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>
@@ -104,7 +107,6 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
             ))}
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => <p key={n} className="alm-why-note">{n}</p>)}
-          {found.none && <p className="alm-why-note">{found.none}</p>}
         </div>
       ) : (
       <>
@@ -281,7 +283,7 @@ export function AlmanacLock({ title, text, action = { label: '开通会员', onC
     <div className="alm-lock">
       <p className="alm-lock-title"><span>会员</span>{title}</p>
       <p className="alm-lock-text">{text}</p>
-      <p className="alm-lock-price">{PRICE_LINE}</p>
+      <p className="alm-lock-price">{priceLine(localRegion())}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
   );

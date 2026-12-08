@@ -1,5 +1,8 @@
 /** 免费预告（第二轮试用第八节）：天数、旬与最好那一天的日期等级（第三轮 D-03），不给理由；与会员候选同一口径。 */
-import { answerFree, eventMonth, teaserOf } from '../server/almanac';
+import { answerFree, eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
+import { zhuWire } from '../src/services/api';
+
+const NOW = new Date('2026-12-07T12:00:00Z');
 import { isGood, tierOf } from '../src/domain/almanacShared';
 
 describe('选日子免费预告', () => {
@@ -16,13 +19,30 @@ describe('选日子免费预告', () => {
     expect(late.top + late.flat).toBeLessThanOrEqual(all.top + all.flat);
   });
   it('接口：只给最好那一天的日期与等级（第三轮 D-03），不给理由；婚嫁缺生肖、参数不对回 400', () => {
-    const ok = answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=banjia&from=2026-12-07'));
+    const ok = answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=banjia&from=2026-12-07'), NOW);
     expect(ok.status).toBe(200);
     expect(JSON.stringify(ok.body).match(/2026-12-\d\d/g)?.length ?? 0).toBeLessThanOrEqual(1);
     expect(Object.keys((ok.body as { best?: object }).best ?? {}).sort()).toEqual(['date', 'tier', 'ties']);
-    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu')).status).toBe(400);
-    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu&b=子&g=寅')).status).toBe(200);
-    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2100-01&e=banjia')).status).toBe(400);
-    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=nope')).status).toBe(400);
+    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu'), NOW).status).toBe(400);
+    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu&b=子&g=寅'), NOW).status).toBe(200);
+    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2100-01&e=banjia'), NOW).status).toBe(400);
+    expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=nope'), NOW).status).toBe(400);
+  });
+  it('第四轮 D-19：过去的月份、改 from 逐段问都不答；满月可从满月日起', () => {
+    const st = (q: string) => answerFree('/api/almanac/teaser', new URLSearchParams(q), NOW).status;
+    expect(st('m=2025-01&e=banjia')).toBe(400);
+    expect(st('m=2026-12&e=banjia&from=2026-12-19')).toBe(400);
+    expect(st('m=2026-12&e=banjia&from=2026-12-01')).toBe(400);
+    expect(st('m=2026-12&e=banjia&from=2026-12-08')).toBe(200);
+    expect(st('m=2027-01&e=manyue&from=2027-01-05')).toBe(200);
+    expect(st('m=2027-03&e=manyue&from=2027-03-05')).toBe(400);
+  });
+  it('第四轮 P-03、P-05：称呼不发出去；预告可用 POST，干支坐山在请求体里', async () => {
+    expect(zhuWire({ gz: '甲午', nv: '丙申', shan: '子', who: ['某甲', '某乙'] })).toEqual({ gz: '甲午', nv: '丙申', shan: '子' });
+    expect(zhuWire({ who: ['某甲', '某乙'] })).toBeUndefined();
+    const today = new Date().toISOString().slice(0, 10);
+    const a = await handleAlmanacRequest({ method: 'POST', path: '/api/almanac/teaser', params: new URLSearchParams(), authorization: null, json: async () => ({ m: today.slice(0, 7), e: 'banjia', from: today, gz: '甲午', shan: '子' }) }, { supabaseUrl: '', supabaseAnonKey: '' });
+    expect(a.status).toBe(200);
+    expect(a.body).toHaveProperty('top');
   });
 });

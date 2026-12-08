@@ -425,7 +425,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <p className="alm-teaser" role="status">
                 {teaserData.top + teaserData.flat > 0 ? (
                   <>
-                    按七部古书合看，{y}年{m}月{month === todayStr.slice(0, 7) ? '剩下的日子里' : ''}宜{doLabel(event)}的好日子 <b>{teaserData.top}</b> 天{teaserData.flat > 0 && `，另有 ${teaserData.flat} 天可以考虑`}。
+                    按七部古书合看，{y}年{m}月{month === todayStr.slice(0, 7) ? '剩下的日子里' : ''}宜{doLabel(event)}的好日子 <b className={teaserData.top ? '' : 'is-zero'}>{teaserData.top}</b> 天{teaserData.flat > 0 && `，另有 ${teaserData.flat} 天可以考虑`}。
                     {teaserData.best ? (
                       <>
                         {teaserData.top ? '最好的一天是' : '相对好一点的是'}
@@ -442,7 +442,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 ) : (
                   <>按七部古书合看，往后 12 个月里宜{doLabel(event)}的日子很少，可以开通后看看原因和相对好一点的日子。</>
                 )}
-                <small>{zhu ? '已按你家的情况算，和会员看到的一样。' : ''}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
+                <small>{kid ? `已按${kidName}的出生年算，和会员看到的一样。` : zhu ? '已按你家的情况算，和会员看到的一样。' : ''}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
               </p>
             )}
             <AlmanacLock title={`为${eventLabel(event)}选日子`} text="会员可以按事选日：本月每天对这件事的吉凶、入选理由、不宜的原因，以及每一条所依的原文。每日宜忌、冲煞与月历照常免费。" />
@@ -614,7 +614,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {selected ? (
           <>
             <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} zhu={event === 'jiaqu' ? null : famZhu} placeName={placeName} />
-            <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} placeName={placeName} owners={owners} />
+            <DayDetail date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} />
           </>
         ) : autoPick ? (
           <p className="alm-wait">正在找这个月的候选日…</p>
@@ -769,7 +769,7 @@ const origLine = (r: string) =>
     .replace(/^协纪吉神 (\d+)、凶神 (\d+)$/, '《协纪辨方书》这天吉神 $1 个、凶神 $2 个');
 
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
-function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeName, owners }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; placeName?: string; owners: Record<string, string> }) {
+function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entError, placeName, owners }: { date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; entError?: boolean; placeName?: string; owners: Record<string, string> }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
   const key = member ? `${date}:${ev ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple, zhu));
@@ -819,7 +819,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
       <section className="alm-basis">
         <h3 className="alm-basis-title">这一天的依据</h3>
         {/* 上面已有一张开通卡时不再放第二张（第三轮 D-11：同一页三张一样的卡） */}
-        {lockShown ? <p className="alm-why-note">为什么宜、为什么忌（建除、二十八宿、九星、彭祖百忌与每一条所依的原文），开通会员后在这里逐条列出。</p> : <AlmanacLock title="为什么宜、为什么忌" text="建除、二十八宿、九星值日、彭祖百忌、吉神与百事忌日，这一天每一条宜忌所依的原文，逐条列出。" />}
+        {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
+        {entError ? <p className="alm-why-note">会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。</p> : lockShown ? <p className="alm-why-note">为什么宜、为什么忌（建除、二十八宿、九星、彭祖百忌与每一条所依的原文），开通会员后在这里逐条列出。</p> : <AlmanacLock title="为什么宜、为什么忌" text="建除、二十八宿、九星值日、彭祖百忌、吉神与百事忌日，这一天每一条宜忌所依的原文，逐条列出。" />}
         {imgBtn}
         {textBtn}
       </section>

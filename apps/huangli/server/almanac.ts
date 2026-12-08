@@ -363,7 +363,7 @@ function coupleOf(v: unknown): Couple | undefined | null {
 }
 
 /** 免费部分：GET /api/almanac/day、/ziliao、/month 与 /teaser（选日子预告）。 */
-export function answerFree(path: string, params: URLSearchParams): Answer {
+export function answerFree(path: string, params: URLSearchParams, now = new Date()): Answer {
   if (path === '/api/almanac/day') {
     const d = params.get('d');
     return validDay(d) ? { status: 200, body: leafOf(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
@@ -376,22 +376,34 @@ export function answerFree(path: string, params: URLSearchParams): Answer {
     const m = params.get('m');
     return validMonth(m) ? { status: 200, body: { cells: monthCells(m) }, cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
-  if (path === '/api/almanac/teaser') {
-    const m = params.get('m');
-    const e = params.get('e');
-    const from = params.get('from');
-    const b = params.get('b') ?? '';
-    const g = params.get('g') ?? '';
-    if (!validMonth(m) || !e || !EVENTS.has(e) || (from !== null && !validDay(from))) return { status: 400, body: { error: 'bad-request' } };
-    const couple = b || g ? coupleOf({ bride: b, groom: g, ...(params.get('nw') === '1' ? { noWengGu: true } : {}), ...(params.get('nf') === '1' ? { noFumu: true } : {}) }) : undefined;
-    if (couple === null || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'couple' } };
-    // 「我家」的生年干支与坐山：免费预告也按我家算，和会员看到的同一套（第三轮 D-01）；只收干支与坐山
-    const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen'].map((k) => [k, params.get(k)]).filter(([, v]) => v));
-    const zhu = Object.keys(zp).length ? zhuOf(zp) : undefined;
-    if (zhu === null) return { status: 400, body: { error: 'bad-request' } };
-    return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu), cache: true };
-  }
+  if (path === '/api/almanac/teaser') return answerTeaser((k) => params.get(k), now);
   return { status: 404, body: { error: 'not-found' } };
+}
+
+const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
+const TEASER_KID = new Set(['manyue', 'titai']);
+/**
+ * 免费预告的参数（GET 查询串或 POST 请求体，客户端用 POST，第四轮 P-05：生年干支、坐山不进网址）。
+ * 第四轮 D-19：不答已过去的月份；from 只能是今天（前后各留两天，照顾各地时区与手机时钟），
+ * 满月、剃胎头可以从满月日起算（往后不超过 45 天）——免得改 from 一段段问出别的好日子。
+ */
+export function answerTeaser(get: (k: string) => string | null, now = new Date()): Answer {
+  const m = get('m');
+  const e = get('e');
+  const lo = isoDay(now.getTime() - 2 * 864e5);
+  const from = get('from') ?? lo;
+  const hi = isoDay(now.getTime() + (e && TEASER_KID.has(e) ? 45 : 2) * 864e5);
+  const b = get('b') ?? '';
+  const g = get('g') ?? '';
+  if (!validMonth(m) || !e || !EVENTS.has(e) || !validDay(from)) return { status: 400, body: { error: 'bad-request' } };
+  if (m < lo.slice(0, 7) || from < lo || from > hi) return { status: 400, body: { error: 'range' } };
+  const couple = b || g ? coupleOf({ bride: b, groom: g, ...(get('nw') === '1' ? { noWengGu: true } : {}), ...(get('nf') === '1' ? { noFumu: true } : {}) }) : undefined;
+  if (couple === null || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'couple' } };
+  // 「我家」的生年干支与坐山：免费预告也按我家算，和会员看到的同一套（第三轮 D-01）；只收干支与坐山
+  const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen'].map((k) => [k, get(k)]).filter(([, v]) => v));
+  const zhu = Object.keys(zp).length ? zhuOf(zp) : undefined;
+  if (zhu === null) return { status: 400, body: { error: 'bad-request' } };
+  return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu) };
 }
 
 /**
@@ -565,6 +577,10 @@ export async function handleAlmanacRequest(
       return { status: 200, body: { status: m.member ? 'member' : 'free', signedIn: true, source: m.source, plan: m.plan, until: m.until } };
     }
     if (req.method === 'GET') return answerFree(req.path, req.params);
+    if (req.method === 'POST' && req.path === '/api/almanac/teaser') {
+      const body = await req.json().catch(() => null);
+      return isObject(body) ? answerTeaser((k) => (typeof body[k] === 'string' ? (body[k] as string) : null)) : { status: 400, body: { error: 'bad-request' } };
+    }
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
     let member: boolean;
     if (env.member) member = await env.member(req.authorization);

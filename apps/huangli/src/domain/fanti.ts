@@ -124,6 +124,41 @@ export function toFan(s: string): string {
   return changed ? out : s;
 }
 
+/**
+ * 繁体 → 简体，只给搜索比对用（第四轮 Q-08、K-08：繁体打「裝修」「訂婚」「入厝」要搜得到）。
+ * 用同一张字表反查：先按词（頭髮→头发），再逐字；台湾、香港两种字形（爲、為）都认，另补几个异体（樑、牀）。
+ */
+const RJ = new Map<string, string>([['樑', '梁'], ['牀', '床'], ['祕', '秘'], ['峯', '峰'], ['羣', '群'], ['衞', '卫'], ['菸', '烟'], ['舖', '铺'], ['媽', '妈']]);
+{
+  const j = [...JIAN];
+  [...FAN].forEach((f, i) => {
+    if (!RJ.has(f)) RJ.set(f, j[i]);
+    if (SHAPE[f] && !RJ.has(SHAPE[f])) RJ.set(SHAPE[f], j[i]);
+  });
+  for (const [k, v] of Object.entries({ ...CHAR, ...HK_CHAR })) if (k !== v && !RJ.has(v)) RJ.set(v, k);
+  RJ.delete('苧'); // 苧也是简体字
+}
+const RW = new Map<string, [string, string][]>();
+{
+  const t = `${WORDS} ${HK_WORDS}`.trim().split(/\s+/);
+  for (let i = 0; i < t.length; i += 2) {
+    const list = RW.get(t[i + 1][0]) ?? [];
+    list.push([t[i + 1], t[i]]);
+    RW.set(t[i + 1][0], list.sort((a, b) => b[0].length - a[0].length));
+  }
+}
+export function toJian(s: string): string {
+  let out = '';
+  for (let i = 0; i < s.length; ) {
+    const w = RW.get(s[i])?.find(([a]) => s.startsWith(a, i));
+    if (w) {
+      out += w[1];
+      i += w[0].length;
+    } else out += RJ.get(s[i++]) ?? s[i - 1];
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- 当前设置
 
 const KEY = 'huangli.zt';

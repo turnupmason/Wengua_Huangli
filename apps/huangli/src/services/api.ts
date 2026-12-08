@@ -113,6 +113,15 @@ export function prefetchDays(dates: string[]) {
   if (idle) idle(run);
   else setTimeout(run, 2000);
 }
+/**
+ * 发给服务器的「我家」只留生年干支与坐山（第四轮 P-03：称呼 who 只给页面用，不随请求发出去，与「我家」说明一致）。
+ */
+export const zhuWire = (z?: Zhu): Zhu | undefined => {
+  if (!z) return undefined;
+  const w: Zhu = {};
+  for (const k of ['gz', 'nv', 'shan', 'fen'] as const) if (z[k]) w[k] = z[k];
+  return Object.keys(w).length ? w : undefined;
+};
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
 export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number }; year?: { top: number; flat: number; first: string | null } }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
@@ -122,8 +131,9 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
   // 1.23.0（F-06）：没有公婆、女方父母在的勾选
   if (couple?.noWengGu) q.set('nw', '1');
   if (couple?.noFumu) q.set('nf', '1');
-  for (const [k, v] of Object.entries(zhu ?? {})) if (v) q.set(k, v);
-  return once(`teaser:${q.toString()}`, () => getJSON<Teaser>(`/api/almanac/teaser?${q.toString()}`));
+  for (const [k, v] of Object.entries(zhuWire(zhu) ?? {})) q.set(k, v);
+  // 第四轮 P-05：生年干支、坐山放在请求体里（POST），不进网址，免得留在服务器与 CDN 的访问日志
+  return once(`teaser:${q.toString()}`, () => postFree<Teaser>('/api/almanac/teaser', Object.fromEntries(q)));
 };
 export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
 
@@ -135,6 +145,13 @@ export async function fetchEntitlement(): Promise<EntitlementAnswer> {
 /** 会员资格变了（开通、登出）时清掉会员内容。 */
 export function forgetMemberAlmanac() {
   for (const k of [...cache.keys()]) if (k.startsWith('m:')) cache.delete(k);
+}
+
+/** 免费的 POST（免费预告）：不带登录令牌。 */
+async function postFree<T>(path: string, body: object): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`almanac ${res.status}`);
+  return (await res.json()) as T;
 }
 
 async function post<T>(body: object): Promise<T> {
@@ -157,17 +174,17 @@ export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
 export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[] };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+  once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }));
 
 /** 全年可办的日子（从 month 起 12 个月，一次请求）。 */
 export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<YearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+  once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<YearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }));
 
 export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }));
 
 /** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */
-export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu }));
+export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }));
 
 export const fetchShan = (shan: string, jian: string, months: string[]) =>
   once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));
