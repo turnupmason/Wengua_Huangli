@@ -126,7 +126,8 @@ function HehunBar({ items }: { items: HehunResult['items'] }) {
 function HehunTool() {
   const [jia] = useJia();
   // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
-  const [form, setForm] = useState({ md: '', mt: '', mz: '', fd: '', ft: '', fz: '', noWengGu: false, noFumu: false });
+  // 出生地没选过是 undefined（第四轮 O-14：海外不默认北京时间）
+  const [form, setForm] = useState({ md: '', mt: '', mz: undefined as string | undefined, fd: '', ft: '', fz: undefined as string | undefined, noWengGu: false, noFumu: false });
   const [ran, setRan] = useState<typeof form | null>(null);
   const [res, setRes] = useState<HehunResult | 'bad' | 'net' | 'empty' | 'future' | null>(null);
   const [bjNote, setBjNote] = useState('');
@@ -185,7 +186,7 @@ function HehunTool() {
     try {
       const t = await loadTables();
       // 填了出生地的，先换成北京时间再推（O-04②）
-      const P = (d0: string, t0: string, tz: string) => {
+      const P = (d0: string, t0: string, tz?: string) => {
         const [d, tm] = toBeijing(d0, t0, tz) as [string, string];
         return { ...split(d, tm || '12:00'), hh: tm ? Number(tm.split(':')[0]) : null };
       };

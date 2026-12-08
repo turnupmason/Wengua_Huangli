@@ -85,12 +85,12 @@ function writeLocal(k: string, v: unknown) {
     /* 存不了就算了 */
   }
 }
-/** 标哪里的假日（第三轮 F-05）：记过就用记的；没记过按浏览器地区，大陆标大陆、港澳标香港，其余不标。 */
+/** 标哪里的假日（第三轮 F-05）：记过就用记的；没记过按浏览器地区，大陆标大陆、港澳标香港、台湾标台湾（第四轮 O-02），其余不标。 */
 export function holidayDefault(): HolidayRegion | '' {
   const saved = readLocal<string>('huangli.holiday');
-  if (saved === '' || saved === 'cn' || saved === 'hk') return saved;
+  if (saved === '' || saved === 'cn' || saved === 'hk' || saved === 'tw') return saved;
   const r = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
-  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : '';
+  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : r === 'TW' ? 'tw' : '';
 }
 type HolOf = (date: string) => Holiday | null;
 /** 丧葬类：日历上大凶也用灰色，不用红（第四轮 L-03，k23：满屏红叉压力大）。 */
@@ -751,11 +751,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 胶囊按钮，和全站一样（第四轮 L-36：原生下拉） */}
             <span className="alm-hol-btns" role="group" aria-label="日历标假日">
               <span>日历标假日</span>
-              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港']] as [HolidayRegion | '', string][]).map(([v, t]) => (
+              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港'], ['tw', '中国台湾']] as [HolidayRegion | '', string][]).map(([v, t]) => (
                 <button key={v} type="button" aria-pressed={holRegion === v} onClick={() => { setHolRegion(v); writeLocal('huangli.holiday', v); }}>{t}</button>
               ))}
             </span>
-            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{y}年的假日没有收录（从 {holMod.FIRST_YEAR} 年起）。</small> : holMod.isGuessYear(y, holRegion) ? <small>{y}年的放假安排官方还没公布，只标法定的节日{holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。</small> : null)}
+            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{y}年的假日没有收录（从 {holMod.FIRST_YEAR} 年起）。</small> : holMod.isGuessYear(y, holRegion) ? <small>{holRegion === 'tw' ? `${y}年台湾的办公日历表官方还没公告，假日没有标。` : `${y}年的放假安排官方还没公布，只标法定的节日${holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。`}</small> : null)}
           </p>
         </div>
 
@@ -1322,7 +1322,7 @@ function ManyueLine({ name, date, birth, event, zhu: on, today, onPick }: { name
 }
 
 /** 坐向年神的白话。 */
-const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港' };
+const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港', tw: '台湾' };
 // 第四轮 F-14：说的是房子坐的那一方（大门背后），不是大门朝的那一方
 const SHA_PLAIN: Record<string, string> = {
   岁破: '当年太岁冲着房子坐的那一面，也就是大门对面的方向，不是大门这一面', // 第四轮 A-18

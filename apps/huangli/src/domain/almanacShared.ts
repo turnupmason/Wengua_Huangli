@@ -23,7 +23,8 @@ export const RULESET_TAG = `${RULESET.id}@${RULESET.version}`;
  */
 export const TIME_BASIS = {
   civilDate: '日期按你手机或电脑所在地的公历日期。',
-  lunar: '农历日期、节气、节日和时辰都按北京时间计算；在海外的，出生时刻请先换成北京时间再填。',
+  // 第四轮 O-07（D-0021 第 30 点）：时辰一律用当地钟点；出生时刻照当地填，出生地选了 App 自己换算，不要先手换
+  lunar: '农历日期、节气按北京时间推；时辰用你所在地的钟点。交节时刻在海外另注当地时间。出生时刻照出生地的钟点填，在「出生地」里选地方，App 会自己换算。',
   monthBuild: '按月份论吉凶的（比如黄道黑道、天德月德、出嫁的吉利月），月份以节气为界，不按农历初一：过了立春才算正月，过了惊蛰才算二月，依此类推；交节气当天，这一天的宜忌按新的月份论，交节时刻以前的时辰仍属上个月；立春当天起算新的一年。',
   lunarDayRules: '杨公忌、月忌、长短星、四不祥这几种日子按农历日子算。',
   supported: '可以查 1901 到 2099 年。已经和香港天文台的历书逐日核对过：7 万多天里只有 42 天对不上，原因都已查清（比如 2057 年农历九月整月差一天）。',
@@ -212,6 +213,25 @@ export const coupleKey = (c?: Couple | null) => (c ? `${c.bride}${c.groom}${c.br
 export type Level = '上吉' | '吉' | '忌';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** 这台设备现在不在东八区（第四轮 O-14：海外的出生地必选；O-12：交节时刻另注当地时间）。 */
+export const overseas = (at = Date.now()) => new Date(at).getTimezoneOffset() !== -480;
+
+/**
+ * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）后面注「（当地M月D日H时MM分）」；
+ * date 是北京时间那天的公历日期。东八区（大陆、港澳、台湾、新加坡等）不注；tz 不给用设备时区。
+ */
+export function bjLocal(text: string, date: string, tz?: string): string {
+  if (!text) return text;
+  return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
+    const [y, mo, d] = date.split('-').map(Number);
+    const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
+    const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}时${p.minute}分`;
+    const bj = new Date(at + 8 * 3600000);
+    return local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分` ? all : `${all}（当地${local}）`;
+  });
+}
+
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 // ---------------------------------------------------------------- 服务器答复的格式（/api/almanac）

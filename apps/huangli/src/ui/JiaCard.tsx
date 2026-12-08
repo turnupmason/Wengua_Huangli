@@ -8,7 +8,7 @@
  * 摘要写「大门朝西（坐卯山）」（B-14）；出生时刻可选出生地时区，先换成北京时间（O-04②）。
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { SHAN_RING, menXiang, zhuPlain } from '../domain/almanacShared';
+import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_SETS, TZ_OPTIONS, addSet, dropSet, isLichunDay, jiaNames, leadBirth, pickSet, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
 /** 大门朝向的度数 → 坐山（背后那一山）。 */
@@ -181,13 +181,18 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
   );
 }
 
-/** 出生地（选填）：选了外地，旁边写换成北京时间是几月几日几点（O-04②）。「我家」与合婚表单共用。 */
+/**
+ * 出生地：选了外地，旁边写换成北京时间是几月几日几点（O-04②）。「我家」、合婚、出日课共用。
+ * 第四轮 O-14、O-07：设备不在东八区、还没选过的，不默认「北京时间」，显示「请选出生地」；出生时刻照当地填，App 自己换算。
+ */
 export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void }) {
   const [bd, bt] = toBeijing(date, time, tz);
+  const ask = tz === undefined && overseas();
   return (
     <label>
-      <span>{who}的出生地（选填；在外地出生的，先换成北京时间再算）</span>
-      <select value={tz ?? ''} onChange={(e) => onTz(e.target.value)}>
+      <span>{who}的出生地（{ask ? '在海外请选；在中国大陆出生的选「中国大陆」' : '选填；出生时刻照出生地的钟点填，选了出生地 App 会自己换算'}）</span>
+      <select value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
+        {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       {tz && bd && bt && <small className="alm-jia-small">换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}</small>}
@@ -254,6 +259,9 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
     need === true && !draft.shan && !draft.noHouse && '大门朝向',
     places.some((p) => !p.name.trim() || !p.shan) && '另一处的名称或朝向',
     kids.some((k) => !k.birth) && '孩子的生日',
+    // 第四轮 O-14：海外填了出生时刻的，出生地要选（不默认北京时间）
+    overseas() && draft.birth && draft.time && draft.tz === undefined && `${me}的出生地`,
+    overseas() && wed && draft.nvBirth && draft.nvTime && draft.nvTz === undefined && `${she}的出生地`,
   ].filter(Boolean);
   const wrong = [
     draft.birth && draft.birth > today && `${me}的生日晚于今天`,

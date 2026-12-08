@@ -166,7 +166,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.chongsha,
     t.fang ? `方位：${t.fang}` : '',
     t.taishen ? `胎神：${t.taishen}` : '',
-    '（问卦•黄历；传统民俗参考）',
+    `（问卦•黄历；${t.hours ? '时辰按当地钟点；' : ''}传统民俗参考）`, // 第四轮 O-10
     BRAND_URL,
   ].filter(Boolean).join('\n'));
 }
@@ -177,6 +177,7 @@ export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未
 export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string }): string {
   const { date, eventLabel, judged, coupleLine, url } = opts;
   const lines: string[] = [];
+  let h: string | undefined;
   if (eventLabel && judged) {
     lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`);
     if (opts.note) lines.push(opts.note);
@@ -186,12 +187,12 @@ export function shareText(opts: { date: string; eventLabel?: string; judged?: Al
     const heed = shareCaution(judged, opts.owners, opts.single);
     if (heed) lines.push(`要留意：${heed}`);
     if (chongLine(judged.ganzhi)) lines.push(chongLine(judged.ganzhi));
-    const h = isGood(judged) ? hoursLine(opts.hours, bannedHours(judged.cautions)) : undefined;
+    h = isGood(judged) ? hoursLine(opts.hours, bannedHours(judged.cautions)) : undefined;
     if (h) lines.push(h);
   } else {
     lines.push(`${dateLabel(date)}`);
   }
-  lines.push(`（问卦•黄历；传统民俗参考）`);
+  lines.push(`（问卦•黄历；${h ? '时辰按当地钟点；' : ''}传统民俗参考）`); // 第四轮 O-10
   lines.push(url ?? BRAND_URL);
   return follow(lines.join('\n')); // 繁体设置下分享文字也是繁体
 }
