@@ -16,7 +16,8 @@ import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz } from '../../domain/plain';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
-import { Lunar, LunarYear, Solar } from 'lunar-javascript';
+import { Solar } from 'lunar-javascript';
+import { BirthInput } from '../JiaCard';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -101,72 +102,8 @@ const loadTables = () => {
   return tablesP;
 };
 
-const LUNAR_MONTH = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-const LUNAR_DAY = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
-
-/**
- * 出生日期：公历或农历（第三轮试用 n1 n4：合婚只能填公历）。农历选好后换成公历交给上层；做法同「我家」的生日（JiaCard BirthInput）。
- * shortcut: 与 JiaCard 的 BirthInput 是同一个做法的两份，那边导出后可改用它。
- */
-function BirthPick({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const [lunar, setLunar] = useState(false);
-  const [ly, setLy] = useState(1990);
-  const [lm, setLm] = useState(1);
-  const [ld, setLd] = useState(1);
-  const months = LunarYear.fromYear(ly).getMonthsInYear().map((m: { getMonth: () => number; getDayCount: () => number }) => ({ m: m.getMonth(), n: m.getDayCount() }));
-  const dayCount = months.find((x: { m: number }) => x.m === lm)?.n ?? 30;
-  const apply = (y: number, m: number, d: number) => {
-    setLy(y);
-    setLm(m);
-    setLd(d);
-    try {
-      onChange(Lunar.fromYmd(y, m, d).getSolar().toYmd());
-    } catch {
-      onChange(''); // 这个农历日不存在（如小月三十、这年没有这个闰月）
-    }
-  };
-  const thisYear = new Date().getFullYear();
-  return (
-    <div className="alm-jia-birth">
-      <span className="alm-jia-label">{label}</span>
-      <div className="alm-jia-cal" role="radiogroup" aria-label={`${label}按公历还是农历`}>
-        <button type="button" role="radio" aria-checked={!lunar} onClick={() => setLunar(false)}>公历</button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={lunar}
-          onClick={() => {
-            setLunar(true);
-            // 已填了公历：换成农历显示，不改日期；没填才按默认年月日推一个
-            if (!value || !inRange(value)) return apply(ly, lm, ld);
-            const l = Solar.fromYmd(...(value.split('-').map(Number) as [number, number, number])).getLunar();
-            setLy(l.getYear());
-            setLm(l.getMonth());
-            setLd(l.getDay());
-          }}
-        >农历</button>
-      </div>
-      {lunar ? (
-        <div className="alm-jia-lunar">
-          <select aria-label={`${label}：农历年`} value={ly} onChange={(e) => apply(Number(e.target.value), 1, ld)}>
-            {Array.from({ length: thisYear - 1901 + 1 }, (_, i) => thisYear - i).map((y) => <option key={y} value={y}>{y}年</option>)}
-          </select>
-          <select aria-label={`${label}：农历月`} value={lm} onChange={(e) => apply(ly, Number(e.target.value), ld)}>
-            {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{LUNAR_MONTH[Math.abs(x.m)]}月</option>)}
-          </select>
-          <select aria-label={`${label}：农历日`} value={Math.min(ld, dayCount)} onChange={(e) => apply(ly, lm, Number(e.target.value))}>
-            {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{LUNAR_DAY(d)}</option>)}
-          </select>
-          {value && <small className="alm-jia-small">换成公历是 {value}</small>}
-        </div>
-      ) : (
-        <input type="date" aria-label={label} value={value} min="1901-01-01" max="2099-12-31" onChange={(e) => onChange(e.target.value)} />
-      )}
-    </div>
-  );
-}
 
 function HehunTool() {
   const [jia] = useJia();
@@ -221,9 +158,9 @@ function HehunTool() {
     <div className="dj-tool">
       <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。">
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(fromJia)}>用我家的生日</button></p>}
-        <BirthPick label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
+        <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
-        <BirthPick label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
+        <BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
       </Form></div>
       <Live say={res && typeof res === 'object' ? `合婚结果：${res.level}` : res === 'empty' ? '请先填男方和女方的出生日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
@@ -1084,7 +1021,7 @@ function QimingTool() {
         {hasMing && (
           <section className="pro-card">
             <h3>用字</h3>
-            {yong.length ? <ul className="dj-steps">{yong.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="dj-lead">没有发现《起名指南》提到的用字问题。</p>}
+            {yong.length ? <ul className="dj-steps">{yong.map((x) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <li key={x}>{a}{b && <span data-nofan>{b}</span>}</li>; })}</ul> : <p className="dj-lead">没有发现《起名指南》提到的用字问题。</p>}
           </section>
         )}
         {fav.length > 0 && (

@@ -46,7 +46,7 @@ const DAY_CN = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
-function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
+export function BirthInput({ label, value, onChange, required }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean }) {
   const [lunar, setLunar] = useState(false);
   const [l, setL] = useState({ y: 0, m: 0, d: 0 }); // 0＝还没选
   const months = useMemo(() => (l.y ? LunarYear.fromYear(l.y).getMonthsInYear().map((m: { getMonth: () => number; getDayCount: () => number }) => ({ m: m.getMonth(), n: m.getDayCount() })) : []), [l.y]);
@@ -97,7 +97,7 @@ function BirthInput({ label, value, onChange, required }: { label: string; value
           {value && !!l.y && <small className="alm-jia-small">换成公历是 {value}</small>}
         </div>
       ) : (
-        <input type="date" aria-label={label} value={value ?? ''} required={required} onChange={(e) => onChange(e.target.value)} />
+        <input type="date" aria-label={label} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} required={required} onChange={(e) => onChange(e.target.value)} />
       )}
     </div>
   );

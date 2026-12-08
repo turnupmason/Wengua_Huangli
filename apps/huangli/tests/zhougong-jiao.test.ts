@@ -7,7 +7,7 @@ const all = (JSON.parse(readFileSync(resolve('../../docs/sources/data/B097-zhoug
 const byJu = new Map(all.map((e) => [e.ju, e]));
 
 it('30 处都在数据里，原字确在原句中', () => {
-  expect(Object.keys(ZG_JIAO).length + ZG_UNCLEAR.size).toBe(30);
+  expect(Object.keys(ZG_JIAO).length + ZG_UNCLEAR.size).toBe(35);
   for (const [ju, [from]] of Object.entries(ZG_JIAO)) expect(byJu.get(ju)?.ju).toContain(from);
   for (const ju of ZG_UNCLEAR) expect(byJu.has(ju)).toBe(true);
 });

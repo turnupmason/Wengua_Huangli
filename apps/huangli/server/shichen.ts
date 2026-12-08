@@ -434,8 +434,10 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
       else other.push(`${it}（《选择》）`);
     }
     if (wubuyuZhi.includes(h)) other.push('支克支五不遇（协纪按语不取）');
-    // 录文的存疑记号 [?] 不给读者看（第二轮 AI 用户试用）
-    if (z.note) other.push(`《选择》原书注：${z.note.replace(/\[\?\][，,\s]*/g, '').replace(/[，,]\s*(?=；|$)/g, '')}`);
+    if (z.note) {
+      const n = zhishiNote(z.note);
+      if (n) other.push(`《选择》校记：${n}`);
+    }
     if (daoName(z.dao) !== name) other.push(`《选择》直时图此时作${z.dao}`);
     return { zhi: h, range: rangeOf(i), dao: `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yiBy, jiBy, yi: DAO_YI[name], good, bad, notes, ref, other };
   });
@@ -516,4 +518,14 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu): Shichen {
         '。只作挑时辰参考，不改这一天的判定。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };
+}
+
+/** 《选择》直时图录文注：只给读者看校勘结论；排版位置记录（挤在第二列、字位偏）与存疑记号 [?] 不显示（第三轮 J-02）。 */
+export function zhishiNote(note: string): string {
+  return note
+    .split('；')
+    .filter((x) => !/挤|第二列|字位|偏在/.test(x))
+    .map((x) => x.replace(/\[\?\][，,\s]*/g, '').replace(/[，,]\s*$/, '').trim())
+    .filter(Boolean)
+    .join('；');
 }
