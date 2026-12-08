@@ -35,10 +35,12 @@
 ## 1. 介绍页 `/huangli`（只加文件）
 
 - 复制本仓库 `site/huangli/index.html` → 原仓库 `site/public/huangli/index.html`
-- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、hunjia、kaiye、qiming、pro 六张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
-- 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。
+- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、hunjia、kaiye、qiming 五张截图各有简体与繁体 `-fan` 两版，加 pro 一张，共 11 张；以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
+- 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。不能改成相对路径：从不带斜杠的 `/huangli` 打开时，`img/…` 会解析到 `/img/…`。
+  - 本地用 `file://` 直接打开时这些绝对路径会 404（第三轮 N-06 核实：属实，是本地打开的限制，不是页面错误；y4 见到 pro.webp 不显示也是这个原因）。本地看页面要把 `/huangli/img/` 路由到本地文件，见 `site-shots.cjs` 旁的做法或下面第 5 节；字体只在线上有，本地显示的是后备字体。接入后在线上复核一次字体与图片都加载。
+- 简繁：页尾一段内嵌脚本（无外部依赖），按 App `src/domain/fanti.ts` 的转法逐字转繁体，`<html lang>` 同步改为 `zh-Hant`／`zh-CN`，截图换成 `-fan` 版，繁体时改用繁体字体。和网页版共用本机记录 `huangli.zt`（同一个域名，两边切换互相带上）；没选过时，浏览器语言是 zh-HK、zh-TW、zh-MO、zh-Hant 就默认繁体。字表只收本页用到的字和词：**改了页面文字，要在 `apps/huangli` 下跑 `MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts` 重做**，否则 `npm test` 里这个测试会失败。
 - 页面内所有「打开」按钮都指向 `/huangli/app/`（带尾斜杠）或其 hash 路由。
-- 页面结构（2026-12-07 第三版，第二轮试用 M）：首屏（主按钮「打开网页版」）→ 三个场景 `#scenes`（结婚、搬家、开业／起名）→ 为什么可信 `#why`（三条＋对照表）→ 推算 `#tools`（起名放第一）→ 价格 `#price` → 给择日师 `#pro` → 常见问题 `#faq`，最后一条是折叠的「方法与依据」`#method`（等级怎么定、其余各书做什么、填了「我家」以后、历法、书目，都写白话）。顶栏吸顶，手机上也有「场景、价格、问答」三个锚点。配色照 App `apps/huangli/src/app.css` 的米纸底、朱红点缀，跟随系统深浅色；正文与按钮文字对比度都过 AA（浅色朱红按钮 `#93372d` 白字 7.4:1，深色 `#a8483a` 白字 5.8:1）。手机 375 宽约 7,750px，1440 宽约 5,360px。
+- 页面结构（2026-12-08 第四版，第三轮试用 N 区）：首屏（主标题、与香港天文台逐日比对一句、主按钮「打开网页版」、黄道吉日的今日截图，手机上也有图）→ 三个场景 `#scenes`（结婚、搬家、开业；手机与平板左右滑，桌面三栏，截图贴满卡片宽）→ 为什么可信 `#why`（三条＋对照表，手机上每项左右并排）→ 推算 `#tools`（标明会员；起名放第一，旁边附起名截图）→ 价格 `#price`（美元计价；免费档写明每本书第一篇免费试读）→ 给择日师 `#pro` → 常见问题 `#faq`（含「有繁体吗？」），最后一条是折叠的「方法与依据」`#method`。顶栏吸顶，左边写全「问卦•黄历」，右边简繁切换与「打开」；手机上留「价格、问答」两个锚点（≥420 宽加「场景」，<360 宽收起「问答」）。字号只用六档（14、16、18、22、28／32、32／36／48px，后两档随宽度放大）；按钮、顶栏和页脚链接都不小于 44px。配色照 App `apps/huangli/src/app.css` 的米纸底、朱红点缀，跟随系统深浅色；正文与按钮文字对比度都过 AA（浅色朱红按钮 `#93372d` 白字 7.4:1，深色 `#a8483a` 白字 5.8:1）。手机 375 宽约 7,800px（第三版 8,372px），1440 宽约 5,600px。
 
 ## 2. 网页版 `/huangli/app/`：官网 Worker 转发
 
@@ -111,7 +113,7 @@
 
 ## 4. sitemap / SEO
 
-原仓库没有 sitemap.xml。建议新增 `site/public/sitemap.xml`，列 `/`、`/about`、`/company`、`/huangli`、`/privacy`、`/support`（`/huangli/app/` 是应用，不列）；`site/public/robots.txt` 指向它。黄历介绍页已带 canonical、og:title、og:description、og:image（`/huangli/img/pick.webp`）。
+原仓库没有 sitemap.xml。建议新增 `site/public/sitemap.xml`，列 `/`、`/about`、`/company`、`/huangli`、`/privacy`、`/support`（`/huangli/app/` 是应用，不列）；`site/public/robots.txt` 指向它。黄历介绍页已带 canonical、og:title、og:description、og:image（`/huangli/img/today.webp`）。
 
 ## 5. 上线后验收
 
@@ -130,11 +132,11 @@
 | 七部古书逐日合看（《协纪》《诹吉》合一票，共六票）、五个等级；「方法与依据」与问答里的分等说法：没有一部说忌、多部说宜＝上吉（代码：说宜 ≥ 3 部，少数情况 2 部），没有书说忌、说宜的少＝次吉，有书说忌但说宜的多＝平，说忌不少于说宜＝凶，《协纪》诸事不宜＝大凶；「古书论日」另列五部原话、不评等级 | D-0008、D-0010，`server/zonghe.ts`；`src/domain/bookDay.ts` |
 | 104 件事、12 类 | 规则集共 106 套判定、108 个入口（1.22.0 加「剃胎头」「满月酒」，新名字沿用理发剃头、宴客开席的判定，`SAME_RULE`），选日子不显示「牛马羊」四项（创始人 2026-12-07；`HIDDEN_EVENTS`）；`EVENT_GROUPS` 共 13 组（1.22.0 加「宝宝」），去掉「常用」（快捷组，与其他组重复）为 12 类 |
 | 可查 1901-02-19 至 2099-12-31，共 72,635 天，都与香港天文台逐日比对过（比对本身覆盖 1901–2100 共 73,049 天） | `src/domain/almanacShared.ts` `MIN_DAY`／`MAX_DAY`；`tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
-| 价格、3 天免费、免费与会员的分界；「新账号自带 3 天会员，不用绑卡，到期自动结束」＋「订阅前 3 天免费，期间取消不扣款，之后自动续费」 | D-0017、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS`；新账号 3 天见 `server/almanac.ts`（按注册时间），订阅试用见 `src/services/store.ts` `freeTrials` |
+| 价格（美元计价，页面写 US$ 并注明「价格以美元（USD）计」，第三轮 D-06）、3 天免费、免费与会员的分界（免费：每日宜忌、今天哪个时辰好、书目与每本书第一篇试读、自定日期的日课表打印；推算全部是会员）；「新账号自带 3 天会员，不用绑卡，到期自动结束」＋「订阅前 3 天免费，期间取消不扣款，之后自动续费」 | D-0017、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS`；新账号 3 天见 `server/almanac.ts`（按注册时间），订阅试用见 `src/services/store.ts` `freeTrials` |
 | 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |
 | 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。`site/huangli/index.html` 推算一节 `#tools` 起名放第一，场景「开业」一卡也提起名 |
 
-页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「常见黄历 App」「纸本通书」两类的常见做法比，不列择日先生（第二轮试用：别得罪师傅；表下注明师傅能当面看你家，软件替代不了）；最后一行写清我方免费的部分。截图（`site/huangli/img/`）是 2026-12-08 在本地开发服务器（模拟会员，规则集 1.22.0）截的浅色版，390 宽两倍图；「我家」与新人生肖、姓名都是虚构示例；出日课截图用虚构资料（某某堂、某某商行、某师傅）。截图脚本在会话草稿区，未入库；重拍时以 `apps/huangli` 开发服务器为准。
+页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「常见黄历 App」「纸本通书」两类的常见做法比，不列择日先生（第二轮试用：别得罪师傅；表下注明师傅能当面看你家，软件替代不了）；最后一行写清我方免费的部分。截图（`site/huangli/img/`）是 2026-12-08 在本地开发服务器（模拟会员，规则集 1.22.0）截的浅色版，390 宽两倍图，简体、繁体各一套：首屏是 2026-12-24 黄道吉日的今日页（第三轮 y1：不用黑道日）；结婚是 2027-10 婚嫁候选列表（新娘属蛇、新郎属龙）、搬家是 2027-01「本月最好的一天」、开业是 2027-04 开业候选列表（第三轮 u3：不截合婚警告、不截满是 ✕ 的月历）；起名是林姓女孩配名。「我家」与新人生肖、姓名都是虚构示例；出日课截图（pro.webp，未重拍，只有简体）用虚构资料（某某堂、某某商行、某师傅）。截图脚本 `docs/site/site-shots.cjs`；重拍时以 `apps/huangli` 开发服务器为准。
 
 ## 7. 价格核对（原问卦，只记录，不改）
 
