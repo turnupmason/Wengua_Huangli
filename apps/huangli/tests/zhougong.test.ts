@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { matchZhougong, zgPlain, ZG_TONGYI, type ZhougongEntry } from '../src/domain/dream';
+import { dreamSummary, matchZhougong, zgKey, zgPlain, ZG_TONGYI, ZG_UNCLEAR, type ZhougongEntry } from '../src/domain/dream';
 import { BOOKS } from '../src/domain/dianjiBooks';
 
 const d = JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B097-zhougong.json'), 'utf8')) as {
@@ -45,32 +45,34 @@ describe('周公解梦：数据', () => {
 });
 
 describe('周公解梦：按梦象匹配', () => {
-  it('梦见一条蛇：书里梦象有蛇的条目都列出', () => {
-    const r = hit('梦见一条蛇');
-    expect(r).toEqual(expect.arrayContaining(['蛇入怀中生贵子', '蛇绕身者生贵子', '蛇化龙得贵人助', '龟蛇相同主生财']));
-    expect(r.length).toBe(all.filter((e) => e.xiang.includes('蛇')).length);
+  it('梦见一条蛇：最多 8 句，都是有蛇的，第一句不是凶句（第三轮试用 n1 y3）', () => {
+    const r = matchZhougong(all, '梦见一条蛇');
+    expect(r.length).toBe(8);
+    expect(r.every((e) => e.xiang.includes('蛇'))).toBe(true);
+    expect(r[0].jx).not.toBe('凶');
   });
-  it('梦见牙齿掉了：牙齿→齿，掉→落；「齿自落」排在最前，不拉进只有「落」的条目', () => {
+  it('梦见牙齿掉了：牙齿→齿，掉→落；凶句不排第一，不拉进只有「落」的条目', () => {
     const r = hit('梦见牙齿掉了');
-    expect(r[0]).toBe('齿自落者父母凶');
-    expect(r).toContain('齿落更生子孙兴');
+    expect(r[0]).toBe('齿落更生子孙兴');
+    expect(r).toContain('齿自落者父母凶');
     expect(r).not.toContain('日月落忧没父母');
   });
   it('梦见金鱼跳进怀里：入怀的胎梦条目在前，鱼的条目也列出', () => {
     const r = hit('梦见金鱼跳进怀里');
     expect(r.slice(0, 6)).toEqual(expect.arrayContaining(['星入怀主生贵子', '蛇入怀中生贵子', '鹤入怀中生贵子', '燕飞入怀妻贵子']));
     expect(r).toContain('日入怀贵子月女');
-    expect(r).toContain('鲤鱼妻有孕大吉');
+    expect(r.length).toBeLessThanOrEqual(8);
   });
-  it('梦见下大雨：「狂风大雨」最前，其余带雨的也列出', () => {
+  it('梦见下大雨：带雨的都列出，凶句「狂风大雨」不排第一', () => {
     const r = hit('梦见下大雨');
-    expect(r[0]).toBe('狂风大雨人死亡');
-    expect(r).toEqual(expect.arrayContaining(['行路逢雨有酒食', '阴雨晦暗主凶事']));
+    expect(r[0]).toBe('天晴雨散百忧去');
+    expect(r).toEqual(expect.arrayContaining(['狂风大雨人死亡', '行路逢雨有酒食', '阴雨晦暗主凶事']));
   });
   it('梦见死去的母亲：先亡尊长最前，再是死人、尊长；不拆出「天」「死」之外的杂项', () => {
     const r = hit('梦见死去的母亲');
     expect(r[0]).toBe('见先亡尊长大吉');
-    expect(r).toEqual(expect.arrayContaining(['死人复活主有信', '身拜尊长大吉昌']));
+    expect(r.length).toBeLessThanOrEqual(8);
+    expect(r.every((j) => /先亡|死人|尊长/.test(j))).toBe(true);
   });
   it('「今天」「手机」不当作梦见天、手；同义词表指向的字都在梦象里出现过', () => {
     expect(hit('今天梦见手机')).toEqual([]);
@@ -89,5 +91,43 @@ describe('周公解梦：白话', () => {
   });
   it('断语吉凶两说的，不硬说', () => {
     expect(zgPlain(e('云赤白吉青黑凶'))).toBe('吉凶要看梦里的情形，见原句。');
+  });
+});
+
+describe('周公解梦：第三轮试用', () => {
+  const baihua = (JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B097-zhougong-baihua.json'), 'utf8')) as { baihua: Record<string, string> }).baihua;
+  it('陪衬的单字（身、水、车、怀、血）不单独拉出不相干的句子', () => {
+    expect(hit('梦见一条大蛇缠在身上').every((j) => j.includes('蛇'))).toBe(true);
+    expect(hit('梦见手机掉进水里')).not.toEqual(expect.arrayContaining(['刀落水中妻妾亡']));
+    expect(hit('梦见手机掉进水里')).not.toContain('人家有水儿子亡'.replace('人家', '桶无')); // 句中另有东西（桶）的不列
+    expect(hit('梦见开新车，刹车失灵，掉牙').every((j) => j.includes('齿'))).toBe(true);
+    expect(hit('梦见白蛇钻进怀里，牙齿掉了')).not.toEqual(expect.arrayContaining(['怀中琵琶得人助']));
+    expect(hit('梦见白蛇钻进怀里，牙齿掉了')[0]).toBe('蛇入怀中生贵子');
+    expect(hit('梦见牙齿掉了满嘴是血').every((j) => j.includes('齿'))).toBe(true);
+    expect(hit('最近老梦见考试迟到')).toEqual([]);
+  });
+  it('现代说法、粤语：搬家、红包、婚纱、生仔、浸；「发梦」不是头发', () => {
+    expect(hit('梦见搬新家')).toContain('迁入他人新宅吉');
+    expect(hit('梦见搬屋')).toContain('迁入他人新宅吉');
+    expect(hit('梦见收到红包').length).toBeGreaterThan(0);
+    expect(hit('梦见穿婚纱')).toContain('见嫁娶及孝主凶');
+    expect(hit('发梦生仔')).toEqual(expect.arrayContaining(['妻有孕主外私情']));
+    expect(hit('发梦见到蛇').every((j) => !j.includes('发'))).toBe(true);
+    expect(hit('大水浸屋').length).toBeGreaterThan(0);
+  });
+  it('白话表：除义不明的 9 句，每条都有真正的白话，不是「预示」加原文', () => {
+    const miss = all.filter((e) => !ZG_UNCLEAR.has(e.ju) && !baihua[zgKey(e)]).map((e) => e.ju);
+    expect(miss).toEqual([]);
+    expect(all.filter((e) => zgPlain(e, baihua).startsWith('预示')).map((e) => e.ju)).toEqual([]);
+    const e = (ju: string) => zgPlain(all.find((x) => x.ju === ju)!, baihua);
+    expect(e('日入怀贵子月女')).toBe('梦见太阳入怀会生儿子，梦见月亮入怀会生女儿。');
+    expect(e('日月照身得重位')).toBe('能当上重要的职位。');
+    expect(e('河水沙石益文章')).toBe('读书写作会进步。');
+    expect(e('天愈铙益寿命吉')).toBe('这句有的字意思不明，暂不解释。');
+  });
+  it('总评只数吉凶', () => {
+    const r = matchZhougong(all, '梦见一条蛇');
+    expect(dreamSummary(r, ['蛇'])).toMatch(/^《周公解梦》对上 8 句，吉的 \d 句、凶的 \d 句，.+；西方解梦书从心理上讲了梦里的蛇，见下面。$/);
+    expect(dreamSummary([], [])).toBe('《周公解梦》里没有直接对上的句子。');
   });
 });

@@ -67,6 +67,18 @@ describe('bookDay', () => {
     expect(r.get('四季人神')).toBe('冬季在腰');
   });
 
+  it('第三轮试用：每本书一句白话；月份写「正月」不写「一月」', () => {
+    expect(day.every((e) => e.plain.length > 4)).toBe(true);
+    expect(pick(day, '《董公选择日要览》').plain).toBe('董公说这天很好，宜小小修为，忌大作。');
+    expect(pick(day, '《宿曜经》').plain).toContain('这天裁新衣，经里说会遭盗贼');
+    const jan = bookDay(2026, 2, 20, tables); // 寅月
+    expect(pick(jan, '《董公选择日要览》').get('月份')).toMatch(/^正月（寅月/);
+    expect(jan.flatMap((e) => [e.title, ...e.lines.map((l) => l.text)]).join('')).not.toMatch(/一月/);
+    // 人神在尻：说明是哪里
+    const all = Array.from({ length: 30 }, (_, i) => bookDay(2026, 3, 1 + i, tables)).map((es) => pick(es, '《备急千金要方》').plain);
+    expect(all.find((p) => p.includes('在尻'))).toContain('尾骨、屁股一带');
+  });
+
   it('逐日两年：董公与诹吉便览的建除一致，输出无英文、无编号', () => {
     for (let i = 0; i < 730; i++) {
       const d = new Date(Date.UTC(2025, 0, 1 + i));
@@ -81,7 +93,9 @@ describe('bookDay', () => {
 describe('bookYear', () => {
   it('2026 丙午：地母经与五运六气', () => {
     const y = bookYear(2026, tables);
-    expect(pick(y, '《太岁地母经》').get('诗')).toMatch(/^太歲丙午年/);
+    expect(pick(y, '《太岁地母经》').get('诗')).toMatch(/^太岁丙午年/); // 与今日页一样转简体（第三轮试用 y1）
+    expect(pick(y, '《太岁地母经》').plain).toContain('春夏');
+    expect(pick(y, '《素问》').plain).toMatch(/^这一年寒气偏重；上半年偏热，下半年偏燥。/);
     const q = pick(y, '《素问》');
     expect(q.title).toBe('丙午年五运六气：水运太过');
     expect(q.get('司天（主上半年）')).toBe('少阴君火');

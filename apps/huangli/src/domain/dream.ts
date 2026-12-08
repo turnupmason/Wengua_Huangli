@@ -34,9 +34,15 @@ export const TONGYI: Record<string, string> = {
   // 第二轮试用认不出的常见说法（n1 n2 n5）
   前任: '情人', 前男友: '情人', 前女友: '情人', 旧情人: '情人', 红包: '钱 礼物', 压岁钱: '钱 礼物',
   新鞋: '鞋子', 鞋: '鞋子', 外孙: '孩子', 孙子: '孩子', 孙女: '孩子', 儿子: '孩子', 彩票: '钱 数字', 买彩票: '钱 数字', 万字: '钱 数字',
+  // 第三轮试用（n1 y1 y3 m1 n5 u1）：表白、婚纱、粤语（生仔、搬屋、浸、六合彩）、横财
+  表白: '情人', 告白: '情人', 喜欢的人: '情人', 暗恋: '情人', 复合: '情人', 婚纱: '婚礼 新郎或新娘', 婚礼: '婚礼',
+  生仔: '生产 婴儿', 生BB: '生产 婴儿', 搬屋: '房子', 搬家: '房子', 搬新家: '房子', 新家: '房子', 新房: '房子', 乔迁: '房子',
+  万字票: '钱 数字', 六合彩: '钱 数字', 横财: '钱 财宝', 浸: '洪水 水', 水浸: '洪水 水',
 };
-/** 只占位、不对应条目的说法：「死去的老母亲」说的是母亲，不是「死」；「手表」不是「手」。 */
-export const STOP = ['死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费'];
+/** 只占位、不对应条目的说法：「死去的老母亲」说的是母亲，不是「死」；「手表」不是「手」；「最近」不是梦见「近」，「发梦」（粤语：做梦）不是头发。 */
+export const STOP = ['死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费', '最近', '附近', '近来', '近期', '将近', '发梦', '發夢'];
+/** 话里没有汉字、只有英文时提示「目前只支持中文」（第三轮试用 m5）。 */
+export const notChinese = (q: string) => /[A-Za-z]{2,}/.test(q) && !/\p{Script=Han}/u.test(q);
 
 /**
  * 梦里出现的象征：描述里含有的条目名（或同义说法对应的条目）优先（长名在前），其次条目名含描述中的词。
@@ -72,9 +78,19 @@ const SCHOOL = /(?:弗洛伊德|荣格|阿德勒|心理分析|精神分析|基�
 /** 条目里的简写符号换成句子：「A=B」→「A代表B」，「A→B」→「A，引申为B」（不说「所以」：前后多半不是因果）。 */
 export const readable = (t: string) =>
   t
+    // 整理稿里的译者注、整理者按语不给用户看（第三轮试用 n5：「此處為譯者替換的中文習語」）
+    .replace(/〔译者注[^〕]*〕/g, '')
+    .replace(/——(?:本书仅|译者在此)[\s\S]*$/, '')
+    .replace(/——[^（）()]*(?:译者|译文)[^（）()]*(?=[）)])/g, '')
+    .replace(/[（(][^（）()]*(?:译者|译文)[^（）()]*[）)]/g, '')
     .replace(/([^；;，,。（(]*?)\s*[=＝]\s*/g, (_, a: string) => (SCHOOL.test(a) ? `${a}认为是` : `${a}代表`))
+    .replace(/认为是性(?=$|[（(，,；;。])/g, '认为与性有关')
+    // 翻译腔与误译（第三轮试用 n1 m4）
+    .replace('忽略来自无意识的信息', '不理会潜意识传来的信息')
+    .replace('企业精神', '进取心')
     .replace(/\s*→\s*/g, '，引申为')
-    .replace(/\//g, '、');
+    .replace(/\//g, '、')
+    .replace(/[；，]\s*$/, '。');
 
 // ================= 《周公解梦》（中国传统，B097） =================
 /** 一条（docs/sources/data/B097-zhougong.json）：门类、原句、梦象、断语、吉凶、原文段号。 */
@@ -95,10 +111,17 @@ const ZG_WORDS = [
     '冢墓 棺 死人 经书 纸 书 历日 书信 笔 砚 墨 纸钱 碁子 球 弓 弩 戈 甲 歌 琵琶 笛 笙 孝服 病人 菩萨 法师 和尚 尼姑 道士 僧 鬼 ' +
     '牢狱 狱 贼 罪人 罗网 田 禾 麦 稻 米 谷 豆 火 灯 烛 烟 泥 沐浴 ' +
     '龙 蛇 凤凰 凤 孔雀 鹤 鹦鹉 鸳鸯 凫 鹞 鸠 燕 鸟 鸦 雀 鸡 卵 鹅 鸭 麒麟 象 狮子 虎 狼 狗 骆驼 熊 兔 獐 鹿 猫 鼠 猴 ' +
-    '牛 黄牛 水牛 犊 马 白马 驴 骡 猪 豚 羊 犬 龟 鳖 鱼 鲤鱼 大鱼 小鱼 虾 螃蟹 蛤 水蛭 螺蛳 蛤蜊 飞蛾 蚤 蜂 蝶 蜣螂 蜻蜓 促织 蝙蝠 蜈蚣 蚯蚓 蚊子 蝇 怀 入怀'
+    '牛 黄牛 水牛 犊 马 白马 驴 骡 猪 豚 羊 犬 龟 鳖 鱼 鲤鱼 大鱼 小鱼 虾 螃蟹 蛤 水蛭 螺蛳 蛤蜊 飞蛾 蚤 蜂 蝶 蜣螂 蜻蜓 促织 蝙蝠 蜈蚣 蚯蚓 蚊子 蝇 怀 入怀 ' +
+    '新宅 搬移 大水 财'
   ).split(' '),
   ...ZG_VERB,
 ];
+/**
+ * 陪衬字（第三轮试用 u1 n1 y1 y2 y3 m3）：梦里的水、雨、身上、车、怀、血这类单字，单独对上时多半不相干
+ * （「蛇缠在身上」配出「雪落身上」，「手机掉进水里」配出「刀落水中」）。话里另有主角（蛇、牙齿……）时，只沾陪衬字的句子不列；
+ * 话里只有陪衬字时，只列句中没有别的东西的（「水上行者」列，「刀落水中」不列）。整理者定的筛法，不是书中规则。
+ */
+const ZG_WEAK = new Set('天 日 月 地 山 石 土 木 树 水 雨 风 云 火 身 头 面 手 足 脚 血 汗 衣 床 帐 席 屋 宅 房 门 墙 楼 路 道 桥 市 城 车 怀 井 田'.split(' '));
 /**
  * 现代说法 → 书中字（空格分隔）。整理者按口语自拟，只把今天的叫法对到书里的字（牙齿→齿、下雨→雨、狗→犬），不添意思。
  * 「死去的母亲」：死去的→先亡、死人；母亲→尊长（书里只说「先亡尊长」「死人」，不分父母）。
@@ -117,9 +140,13 @@ export const ZG_TONGYI: Record<string, string> = {
   老虎: '虎', 狗: '犬 狗', 老鼠: '鼠', 猴子: '猴', 兔子: '兔', 大象: '象', 小鸟: '鸟', 燕子: '燕', 乌鸦: '鸦', 麻雀: '雀', 公鸡: '鸡', 母鸡: '鸡', 鸡蛋: '鸡 卵', 鸭子: '鸭',
   乌龟: '龟', 甲鱼: '鳖', 金鱼: '鱼', 钓鱼: '鱼', 蟹: '螃蟹', 蜜蜂: '蜂', 蝴蝶: '蝶', 苍蝇: '蝇', 蟋蟀: '促织', 蛐蛐: '促织', 蛾子: '飞蛾', 蟒: '蛇', 长虫: '蛇',
   怀里: '怀', 怀中: '怀', 进怀里: '入怀', 跳进怀里: '入怀', 扑进怀里: '入怀', 钻进怀里: '入怀', 飞进怀里: '入怀 飞', 抱在怀里: '怀',
+  // 第三轮试用（u1 n2 n5 m1 y3）：搬家、婚纱、红包、中彩票、生孩子；粤语搬屋、生仔、浸、万字票、六合彩
+  搬家: '新宅 搬移 宅', 搬新家: '新宅 搬移 宅', 搬屋: '新宅 搬移 宅', 乔迁: '新宅 宅', 新家: '新宅 宅', 新房: '新宅 宅',
+  婚纱: '嫁娶', 婚礼: '嫁娶', 红包: '钱', 横财: '钱 财', 中奖: '钱 财', 彩票: '钱 财', 万字票: '钱 财', 六合彩: '钱 财', 发财: '钱 财',
+  生孩子: '孕 小儿', 生小孩: '孕 小儿', 生仔: '孕 小儿', 生宝宝: '孕 小儿', 浸: '水', 水浸: '大水', 淹水: '大水', 发大水: '大水', 洪水: '大水',
 };
-/** 只占位、不对应梦象的说法（「今天」不是梦见天，「手机」不是手）。 */
-const ZG_STOP = ['今天', '昨天', '明天', '天天', '白天', '那天', '每天', '前天', '后天', '几天', '日子', '生日', '个月', '手机', '手表', '东西', '地方', '心里', '自己', '出门'];
+/** 只占位、不对应梦象的说法（「今天」不是梦见天，「手机」不是手，「最近」「发梦」（粤语：做梦）不是梦见什么）。 */
+const ZG_STOP = ['今天', '昨天', '明天', '天天', '白天', '那天', '每天', '前天', '后天', '几天', '日子', '生日', '个月', '手机', '手表', '东西', '地方', '心里', '自己', '出门', '最近', '发梦', '發夢'];
 
 /** 疑似错字的校读（D-0019 追加确认「原文不改，白话按校读说」；表与说明见 docs/sources/books/B097.md 第五节）：原句 → [原字, 校读字]。 */
 export const ZG_JIAO: Record<string, [string, string]> = {
@@ -153,12 +180,8 @@ export const zgRead = (e: ZhougongEntry): ZhougongEntry => {
   return j ? { ...e, xiang: e.xiang.replace(j[0], j[1]), duan: e.duan.replace(j[0], j[1]) } : e;
 };
 
-/**
- * 梦里出现的象 → 《周公解梦》条目。长词先认（同 matchDream）；认出的长词连带它所含的短词（「大雨」也算「雨」）。
- * 条目的梦象含认出的字词就算对上，按对上的字数排先后（同分按原书次序）；话里有名物时，只对上动作的条目不列。
- */
-export function matchZhougong(all: ZhougongEntry[], q: string, limit = 30): ZhougongEntry[] {
-  const text = q.replace(/\s+/g, '');
+/** 长词先认：返回认出的字词（同义说法换成书中字），已被长词占去的字不再拆。 */
+function zgFind(text: string): Set<string> {
   const words: [string, string[]][] = [
     ...ZG_WORDS.map((w): [string, string[]] => [w, [w]]),
     ...Object.entries(ZG_TONGYI).map(([k, v]): [string, string[]] => [k, v.split(' ')]),
@@ -172,18 +195,44 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 30): Zhou
       used.fill(true, at, at + w.length);
       for (const n of to) found.add(n);
     }
-  for (const f of [...found]) for (const w of ZG_WORDS) if (w.length < f.length && f.includes(w)) found.add(w);
+  return found;
+}
+/** 书中名物（不含动作）。 */
+const ZG_NOUNS = ZG_WORDS.filter((w) => !ZG_VERB.has(w));
+
+/**
+ * 梦里出现的象 → 《周公解梦》条目，最多 limit 句（第三轮试用 n1：最多 8 句，按贴合度排）。
+ * - 长词先认；认出的长词连带它所含的短词（「大雨」也算「雨」）。
+ * - 主角：话里认出的名物，不是陪衬字（ZG_WEAK）。话里有主角时，没对上主角的句子不列；只有陪衬字时，句中另有别的东西的不列。
+ * - 贴合度：对上的字数多的在前，句中多出话里没有的东西的往后；同分按原书次序。
+ * - 第一句不放凶句（第三轮试用 y3：「狂风大雨人死亡」排第一吓人），有吉、平的句子时把第一个挪到最前。
+ */
+export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): ZhougongEntry[] {
+  const direct = zgFind(q.replace(/\s+/g, ''));
+  const found = new Set(direct);
+  for (const f of direct) for (const w of ZG_WORDS) if (w.length < f.length && f.includes(w)) found.add(w);
+  const strong = new Set([...direct].filter((w) => !ZG_VERB.has(w) && (w.length > 1 || !ZG_WEAK.has(w))));
   const nouns = [...found].some((w) => !ZG_VERB.has(w));
-  return all
+  const scored = all
     .map((e, i) => {
-      const hit = [...found].filter((w) => zgRead(e).xiang.includes(w)); // 校读字也认（如搜「咬」对上「蛇蛟人」）
-      const ok = nouns ? hit.some((w) => !ZG_VERB.has(w)) : hit.length > 0;
-      return { e, i, s: ok ? hit.reduce((n, w) => n + w.length, 0) : 0 };
+      const x = zgRead(e).xiang; // 校读字也认（如搜「咬」对上「蛇蛟人」）
+      const hit = [...found].filter((w) => x.includes(w));
+      if (nouns ? !hit.some((w) => !ZG_VERB.has(w)) : !hit.length) return null;
+      // 「大雨」「鲤鱼」里的雨、鱼也算主角（中心词在后）；「入怀」的怀不算（「怀中琵琶」不是入怀）
+      const main = hit.some((w) => strong.has(w) || [...strong].some((s) => s.length > w.length && s.endsWith(w) && !s.startsWith('入')));
+      // 句中话里没有的东西：把对上的字盖掉后，再认出的名物
+      const rest = hit.reduce((s, w) => s.split(w).join('　'), x);
+      const extra = ZG_NOUNS.filter((w) => rest.includes(w)).length;
+      if (strong.size ? !main : extra > 0) return null;
+      return { e, i, s: hit.reduce((n, w) => n + w.length, 0) * 2 + (main ? 4 : 0) - extra };
     })
-    .filter((x) => x.s > 0)
+    .filter((x): x is NonNullable<typeof x> => !!x)
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .slice(0, limit)
     .map((x) => x.e);
+  const first = scored.findIndex((e) => e.jx !== '凶');
+  if (first > 0) scored.unshift(...scored.splice(first, 1));
+  return scored;
 }
 
 /** 断语里的旧说法 → 今天的说法（只换词，不添意思）。 */
@@ -195,12 +244,30 @@ const ZG_GLOSS: Record<string, string> = {
   百忧去: '种种忧愁散去', 百忧散: '种种忧愁散去', 病欲痊: '病快好了', 痊: '痊愈', 瘥: '痊愈', 奴婢: '仆人', 奴仆: '仆人', 妻外心: '妻子有二心', 外心: '二心', 移居: '搬家', 迁官: '升官', 欲: '将要',
 };
 const ZG_GLOSS_RE = new RegExp(Object.keys(ZG_GLOSS).sort((a, b) => b.length - a.length).join('|'), 'g');
-/** 一句很短的白话：「主○○」→「预示○○」，旧词换成今天的说法；断语里吉凶两说的，只说要看情形。 */
-export function zgPlain(e: ZhougongEntry): string {
-  if (ZG_UNCLEAR.has(e.ju)) return '这句有字义不明，暂不解释。';
+export const ZHOUGONG_BAIHUA = 'sources/data/B097-zhougong-baihua.json';
+/** 断语的键：去掉开头的「主」，按校读字（白话表 B097-zhougong-baihua.json 的键）。 */
+export const zgKey = (e: ZhougongEntry) => zgRead(e).duan.replace(/^主/, '');
+/**
+ * 一句白话：先查白话表（整理者逐条写的，第三轮试用：不能只在原文前加「预示」）；表里没有的才逐词换成今天的说法。
+ * 义不明的不解释；吉凶两说而表里没有的，只说要看情形。
+ */
+export function zgPlain(e: ZhougongEntry, baihua: Record<string, string> = {}): string {
+  if (ZG_UNCLEAR.has(e.ju)) return '这句有的字意思不明，暂不解释。';
+  const own = baihua[zgKey(e)];
+  if (own) return own;
   e = zgRead(e);
-  // 吉凶交错的（「赤白吉青黑凶」「赤黑口舌青吉」「得官鸣口舌」）不拼白话
   if ((e.duan.includes('吉') && e.duan.includes('凶')) || ['蛇赤黑口舌青吉', '洗鸡得官鸣口舌'].includes(e.ju)) return '吉凶要看梦里的情形，见原句。';
   // 「主有大吉」不说成「预示有很吉利」
   return `预示${e.duan.replace(/^主/, '').replace(/至$/, '到来').replace(ZG_GLOSS_RE, (w) => ZG_GLOSS[w]).replace(/^有(?=很?不?吉利|大吉|大凶)/, '')}。`;
+}
+
+/** 周公解梦的这几句合起来怎么说（第三轮试用 n1 y1：顶部一句总评）。只数吉凶，不另下判断。 */
+export function dreamSummary(zg: ZhougongEntry[], west: string[]): string {
+  const ji = zg.filter((e) => e.jx === '吉').length;
+  const xiong = zg.filter((e) => e.jx === '凶').length;
+  const head = !zg.length
+    ? '《周公解梦》里没有直接对上的句子'
+    : `《周公解梦》对上 ${zg.length} 句，吉的 ${ji} 句、凶的 ${xiong} 句，${ji > xiong ? '说好的多' : xiong > ji ? '说不好的多一些；旧说梦反的不少，不必当真' : '好坏都有'}`;
+  const tail = west.length ? `；西方解梦书从心理上讲了梦里的${west.slice(0, 3).join('、')}${west.length > 3 ? '等' : ''}，见下面` : '';
+  return `${head}${tail}。`;
 }

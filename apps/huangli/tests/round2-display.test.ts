@@ -86,7 +86,8 @@ describe('合婚九宫两书并列（第 9 条）', () => {
     const it9 = hehun({ y: 1994, m: 6, d: 1 }, { y: 1996, m: 6, d: 1 }, t, 2026, '2026-12-07').items.find((i) => i.method === '吕才九宫合婚')!;
     expect(it9.text).toContain('「绝体」，属于中婚');
     expect(it9.text).toContain('叫「福德」，算上等婚（上吉）');
-    expect(it9.text).toContain('两书排法不同，结论不一，仅供参考');
+    expect(it9.text).toContain('两书命宫起法相同，两宫配名不同');
+    expect(it9.text).not.toContain('排法不同');
     expect(it9.verdict).toBe('中'); // 结论仍按本书
   });
 });

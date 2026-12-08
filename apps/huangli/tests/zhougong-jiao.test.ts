@@ -13,7 +13,7 @@ it('30 处都在数据里，原字确在原句中', () => {
 });
 it('白话按校读说，义不明的不解释；匹配认校读字', () => {
   expect(zgPlain(byJu.get('蛇蛟人主得大财')!)).toContain('得大财');
-  expect(zgPlain(byJu.get('天愈铙益寿命吉')!)).toBe('这句有字义不明，暂不解释。');
+  expect(zgPlain(byJu.get('天愈铙益寿命吉')!)).toBe('这句有的字意思不明，暂不解释。');
   expect(matchZhougong(all, '梦见被蛇咬了').map((e) => e.ju)).toContain('蛇蛟人主得大财');
   expect(byJu.get('蛇蛟人主得大财')!.ju).toBe('蛇蛟人主得大财'); // 原句不改
 });

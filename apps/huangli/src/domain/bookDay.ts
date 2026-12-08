@@ -7,9 +7,12 @@
  */
 import { Solar } from 'lunar-javascript';
 import { JIAZI, jiaziIndex, zi } from './ganzhi';
+// 地母经白话、五运六气的一句话与「今日」页同一份（server/today-explain.ts 是纯数据，不含服务器代码）
+import { DIMU_BAIHUA, LIUQI, WUYUN, toJian } from '../../server/today-explain';
 
 export interface BookLine { label: string; text: string }
-export interface BookEntry { book: string; title: string; lines: BookLine[] }
+/** plain：一句白话（第三轮试用 n1 n4 y1：照抄原文，没有白话也没有结论）。 */
+export interface BookEntry { book: string; title: string; plain: string; lines: BookLine[] }
 // 表格是外部 JSON，结构见各文件头的说明。
 export type BookTables = Record<string, any>;
 
@@ -33,6 +36,41 @@ for (let i = 0; i < PAIRS.length; i += 2) T2S[PAIRS[i]] = PAIRS[i + 1];
 const s = (t: string) => [...t].map((c) => T2S[c] ?? c).join('');
 
 const CN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+/** 月份名：第一个月叫「正月」，不叫「一月」（第三轮试用 n5）。 */
+const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
+/** 董公等级 → 白话。 */
+function levelSay(v: string): string {
+  if (/^(上吉|大吉)$/.test(v)) return '很好';
+  if (/^(吉|次吉|又次吉|小吉|可用|小用)$/.test(v)) return '还可以';
+  if (v === '平') return '平常';
+  if (/^(慎用|疑|—)$/.test(v)) return '要谨慎';
+  if (v === '按日干支分别论断') return '要看日干支，书里这个干支没有单列';
+  return '不好';
+}
+/** 《宿曜经》七类宿性的白话。 */
+const GROUP_SAY: Record<string, string> = {
+  和善: '性情温和，适合办喜庆、和善的事',
+  毒害: '性情凶狠，只适合办严厉的事、对付敌人',
+  猛恶: '性情猛烈，适合办刚猛的事',
+  '轻（行宿）': '轻快，适合出行、办快事',
+  '刚柔（平等）': '不刚不柔，适合农事等平常事',
+  安重: '安稳，适合办长久、安定的事',
+  急速: '急快，适合办急事',
+};
+/** 《宿曜经》裁衣歌（「这天裁新衣会怎样」）的白话。 */
+const CAIYI_SAY: Record<string, string> = {
+  必安隐: '会平安', 得美食: '会有好吃的', 必睹友: '会遇见朋友', 必益衣: '衣服会越来越多', 必盗贼: '会遭盗贼', 必坏烂: '衣服容易坏',
+  必得病: '会生病', 得美味: '会有好吃的', 必得疾: '会生病', 必得粮: '会得到粮食', 必毒厄: '会遭毒害', 必水厄: '会遭水灾', 必获财: '会得钱财',
+  必获宝: '会得宝物', 必增衣: '衣服会增多', 必减衣: '衣服会减少', 必火烧: '会遭火烧', 饶事务: '事情会多', 必鼠咬: '衣服会被老鼠咬',
+  必逢厄: '会遇到灾厄', 必吉祥: '吉祥', 必弃失: '衣服会丢', 必丧服: '会遇丧事', 必官夺: '会被官府夺走', 必恒久: '能穿得长久',
+};
+/** 人神所在里不好懂的部位名。 */
+const PART_SAY: Record<string, string> = {
+  尻: '尾骨、屁股一带', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
+  发际: '额头的发际', 胃脘: '胃部', 遍身: '全身', 气冲: '小腹下方、大腿根一带', 腹内: '肚子里', 足趺: '脚背', 伏兔: '大腿前侧',
+  肝俞: '背上肝俞穴一带', 手阳明两胁: '两肋', 足阳明: '腿上足阳明经一线', 阴: '阴部', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
+};
 const join = (a: string[] | null | undefined) => (a ?? []).map(s).join('、');
 const line = (label: string, text: string | undefined | null): BookLine[] => (text ? [{ label, text }] : []);
 
@@ -46,7 +84,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
   const jc: string = lunar.getZhiXing();
   const monthZhi: string = lunar.getMonthZhi(); // 按节交月（寅月起于立春）
   const mon = ((zi(monthZhi) - 2 + 12) % 12) + 1;
-  const monName = `${CN[mon - 1]}月（${monthZhi}月，按节气）`;
+  const monName = `${MON[mon - 1]}月（${monthZhi}月，按节气）`;
   const out: BookEntry[] = [];
 
   // 《董公选择日要览》：月建 × 日支即该月某建除日
@@ -56,9 +94,12 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const day = mo.days.find((x: { zhi: string }) => x.zhi === zhi);
     const g = day.ganzhi[gz] ?? day.ganzhi[`余${zhi}`];
     const verdict = day.verdict === '分干支' ? '按日干支分别论断' : day.verdict;
+    const yi = join(day.yi);
+    const ji = join(day.ji);
     out.push({
       book: '《董公选择日要览》',
-      title: `${CN[mon - 1]}月「${day.jianchu}」日：${g?.level ?? verdict}`,
+      title: `${MON[mon - 1]}月「${day.jianchu}」日：${g?.level ?? verdict}`,
+      plain: `董公说这天${levelSay(g?.level ?? verdict)}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },
@@ -79,7 +120,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const cell = page.months.find((x: { m: number }) => x.m === mon);
     out.push({
       book: '《诹吉便览》',
-      title: `${CN[mon - 1]}月${gz}日：${cell.yi.length ? '有宜事' : '诸事不宜'}`,
+      title: `${MON[mon - 1]}月${gz}日：${cell.yi.length ? '有宜事' : '诸事不宜'}`,
+      plain: cell.yi.length ? `这天适合${cell.yi.slice(0, 6).join('、')}${cell.yi.length > 6 ? '等' : ''}。` : '这天诸事不宜。',
       lines: [
         { label: '月份', text: monName },
         { label: '纳音', text: page.nayin },
@@ -101,11 +143,14 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const ld: number = lunar.getDay();
     const xiu: string = yx.table_by_rule[lm][ld];
     const info = x27.xiu.find((x: { xiu: string }) => x.xiu === xiu);
+    const group = s(info.group_juanxia);
+    const cy = info.caiyi_song ? CAIYI_SAY[s(info.caiyi_song)] : '';
     out.push({
       book: '《宿曜经》',
       title: `月宿：${s(xiu)}宿`,
+      plain: `这天是${s(xiu)}宿，经里归为「${group}」一类${GROUP_SAY[group] ? `，${GROUP_SAY[group]}` : ''}。${cy ? `这天裁新衣，经里说${cy}。` : ''}经里的宜忌多是古印度的事（作法、调象马之类），今天大多用不上。`,
       lines: [
-        { label: '推法', text: `农历${CN[lm - 1]}月十五日为${s(yx.wang_xiu[lm])}宿，${lunar.getDayInChinese()}数得${s(xiu)}宿` },
+        { label: '推法', text: `农历${MON[lm - 1]}月十五日为${s(yx.wang_xiu[lm])}宿，${lunar.getDayInChinese()}数得${s(xiu)}宿` },
         { label: '宿性', text: `${s(info.group_juanxia)}类` },
         ...line('宜', join(info.juanxia_yi)),
         ...line('忌', join(info.juanxia_ji)),
@@ -128,9 +173,12 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const head: string = solar.next(-back).getLunar().getXiu();
     const yuan = qx.qiyuan.find((x: { jiazi_xiu: string }) => x.jiazi_xiu === head);
     const jiang: string = yuan.si_jiang[['甲子', '己卯', '甲午', '己酉'][Math.floor(back / 15)]];
+    const anjin = ss.anyao_anjin_seg3.xiu.includes(xiu);
+    const fuduan = ss.fuduan_seg3.table[zhi] === xiu;
     out.push({
       book: '《禽星易见》',
       title: `值日禽：${q.name}`,
+      plain: `这天值日的是「${q.name}」。${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说极凶。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
       lines: [
         { label: '值日禽', text: `${q.name}（${q.yao}曜）` },
         { label: '七元', text: `第${CN[yuan.yuan - 1]}元第${back + 1}日，当令将星${jiang}宿` },
@@ -138,8 +186,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('禽类', q.kind),
         ...line('四时旺衰', q.wangshuai),
         ...line('喜忌', q.xing),
-        ...line('暗金', ss.anyao_anjin_seg3.xiu.includes(xiu) ? '四金宿值日为暗金，诸事忌，尤忌拜官、从军' : ''),
-        ...line('伏断', ss.fuduan_seg3.table[zhi] === xiu ? `${zhi}日逢${xiu}宿为伏断，极凶，只宜出兵截路把隘` : ''),
+        ...line('暗金', anjin ? '四金宿值日为暗金，诸事忌，尤忌拜官、从军' : ''),
+        ...line('伏断', fuduan ? `${zhi}日逢${xiu}宿为伏断，极凶，只宜出兵截路把隘` : ''),
       ],
     });
   }
@@ -154,9 +202,11 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const jj = rs.jianchu.table.find((x: { jianchu: string }) => s(x.jianchu) === jc);
     const season = ['冬', '冬', '春', '春', '春', '夏', '夏', '夏', '秋', '秋', '秋', '冬'][zi(monthZhi)];
     const alt = (v: string | null) => (v ? `（另说：${s(v)}）` : '');
+    const part = s(zr.part);
     out.push({
       book: '《备急千金要方》',
-      title: `人神在${s(zr.part)}`,
+      title: `人神在${part}`,
+      plain: `古人认为人身上有「人神」，每天在不同的部位，所在之处不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这只是旧时针灸的讲究，和办事吉凶无关。`,
       lines: [
         { label: '逐日人神', text: `农历${lunar.getDayInChinese()}，在${s(zr.part)}${zr.variant ? `（${s(zr.variant)}）` : ''}` },
         { label: '日干人神', text: `${gan}日在${s(rs.shigan.table[gan])}` },
@@ -185,10 +235,12 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《太岁地母经》',
       title: `${gz}年地母经`,
+      plain: DIMU_BAIHUA[gz] ?? '',
+      // 与「今日」页一样转简体（第三轮试用 y1：这里繁体、今日页简体，不一致）
       lines: [
-        { label: '诗', text: dm.shi },
-        { label: '卜', text: dm.bu },
-        { label: '说明', text: '旧时通书都附的一首诗，预卜这一年庄稼、蚕桑、雨水、牲畜的好坏；诗里的鲁、楚、吴等是古代地名。原文繁体照录，只作民俗资料。' },
+        { label: '诗', text: toJian(dm.shi) },
+        { label: '卜', text: toJian(dm.bu) },
+        { label: '说明', text: '旧时通书都附的一首诗，预卜这一年庄稼、蚕桑、雨水、牲畜的好坏；诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。原书繁体，这里转为简体，只作民俗资料。' },
       ],
     });
   }
@@ -199,6 +251,8 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《素问》',
       title: `${gz}年五运六气：${s(dy.wuxing)}运${s(dy.taiguo_buji)}`,
+      // 一句话总结，与「今日」页同一说法（第三轮试用 u1 n1 y3）
+      plain: `这一年${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。下面的术语是推算的依据，不必细看。`,
       lines: [
         { label: '岁运', text: `${s(dy.wuxing)}运${s(dy.taiguo_buji)}（${s(dy.yin)}，${s(dy.ji)}）` },
         ...line('平气', yq.pingqi_tongzheng.length ? `与${join(yq.pingqi_tongzheng)}相同` : ''),

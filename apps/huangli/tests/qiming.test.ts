@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SANCAI_RANK, baziCount, clash, goodCombos, gradeOf, norm81, peizi, sancaiOf, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
+import { SANCAI_RANK, baziCount, buHow, clash, nameVerdict, soundWx, goodCombos, gradeOf, norm81, peizi, sancaiOf, relWord, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type Wuge } from '../src/domain/qiming';
 import { plainXz } from '../src/domain/plain';
 
 const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
@@ -121,7 +121,7 @@ describe('起名：自动配字', () => {
   it('配出的名字：人格、地格、总格都吉；读音没有提示；同一个字最多两次；补五行的排前', () => {
     const zhang = lib.get('张')!;
     const r = peizi('张', [strokesOf(zhang, zhang.fan)], [num(zhang.py[0])], pool, 2, t81, ['金', '水'], yy);
-    expect(r.length).toBeGreaterThan(30);
+    expect(r.length).toBeGreaterThan(12); // 第三轮试用去掉一批老气字后，男孩可用的字少了（宁可少给）
     const cnt = new Map<string, number>();
     for (const p of r) {
       for (const k of ['ren', 'di', 'zong'] as const) expect(gradeOf(p.w[k], t81)).toBe('吉');
@@ -179,6 +179,45 @@ describe('起名：三才（D6）', () => {
       if (r.src.includes('姓名判断术批判')) b93++;
     }
     expect(b93).toBe(2);
+  });
+});
+
+describe('起名：第三轮试用', () => {
+  it('偏旁定不了的字按声母定五行：诺 n→火、知 zh→金、大 d→火、一 y→金（《五行起名详解》声母表）', () => {
+    expect([soundWx('nuo4'), soundWx('zhi1'), soundWx('da4'), soundWx('yi1'), soundWx('ai4')]).toEqual(['火', '金', '火', '金', null]);
+    const b092 = D('B092-zi-wuxing.json').shengmu_wuxing as Record<string, string>;
+    for (const [i, w] of Object.entries(b092)) expect(soundWx(`${i}a1`), i).toBe(w);
+  });
+  it('补五行写明靠字还是靠格：陈俊光三字都属火，木靠总格补', () => {
+    expect(buHow(['木'], [{ z: '俊', wx: '火' }, { z: '光', wx: '火' }], { tian: 17, ren: 25, di: 15, wai: 7, zong: 31 })).toEqual(['木靠总格 31 补']);
+    expect(buHow(['木'], [{ z: '林', wx: '木' }], { tian: 17, ren: 24, di: 9, wai: 2, zong: 24 })).toEqual(['木靠「林」字补']);
+  });
+  it('陈思：ch 翘舌、s 平舌，不说「发音部位相同」，只说混用', () => {
+    const h = yinyunHints('陈思', ['chen2', 'si1'], 1, yy);
+    expect(h.join('')).not.toContain('发音部位相同');
+    expect(h.join('')).toContain('翘舌音（zh ch sh）和平舌音（z c s）混在一起');
+    expect(yinyunHints('陈晨', ['chen2', 'chen2'], 1, yy).join('')).toContain('都以 ch 开头');
+  });
+  it('繁体「詠」是「咏」的繁体，不说成已淘汰的异体字（香港常用）', () => {
+    const h = yongziHints('鄭', '詠仁', '', lib, yitizi, nannv).join('');
+    expect(h).not.toContain('已淘汰的异体字');
+    expect(h).toContain('繁体字');
+  });
+  it('名字总评只串各节结果', () => {
+    expect(nameVerdict({ grades: ['吉', '吉', '吉'], sancai: '吉', yin: 0, yong: 0, que: ['木'], bu: ['木'] })).toBe('人格、地格、总格都是吉数，三才吉，读音顺口，用字没问题，八字缺的木补上了。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。');
+    expect(nameVerdict({ grades: ['凶', '吉', '凶'], yin: 1, yong: 0, que: [], bu: [] })).toMatch(/^人格、地格、总格里有 2 个凶数，读音有要留意的地方/);
+  });
+  it('配名候选去掉老气字，每个字都有五行和字义；常见名字用字也有字义', () => {
+    const pz = D('qiming-peizi.json').zi as { z: string; wx: string }[];
+    const ziyi = D('qiming-ziyi.json').ziyi as Record<string, string>;
+    expect(pz.filter((e) => '雁义祥荣忠宏育云春虹裕耀仁娅燕蕴美丰信光音'.includes(e.z))).toEqual([]);
+    expect(pz.filter((e) => !e.wx || !ziyi[e.z]).map((e) => e.z)).toEqual([]);
+    for (const c of '怡知夏诺一大') expect(ziyi[c], c).toBeTruthy();
+  });
+  it('三才断语不出「克妻子」这类吓人的话', () => {
+    const sc = { b095: D('B095-sancai.json'), b093: D('B093-sancai.json') };
+    const W = [1, 3, 5, 7, 9];
+    for (const a of W) for (const b of W) for (const c of W) expect(sancaiOf({ tian: a, ren: b, di: c, wai: 2, zong: 1 }, sc).say).not.toMatch(/克妻|克夫|刑偶|伤子/);
   });
 });
 

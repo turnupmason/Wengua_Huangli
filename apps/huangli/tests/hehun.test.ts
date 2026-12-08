@@ -48,6 +48,30 @@ describe('八字合婚（B080）', () => {
     expect(r.plan.best[0]).toBe('2027年1月5日至2月3日（十二月）'); // 节气月：小寒到立春前一天
   });
 
+  it('第三轮试用：先说等级，「偏多」过半才说；少一柱要提示；立春、盂兰月加注', () => {
+    const r = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
+    const graded = r.items.filter((i) => i.verdict !== '参考');
+    const good = graded.filter((i) => i.verdict === '吉').length;
+    const bad = graded.filter((i) => i.verdict === '凶').length;
+    expect(r.summary.startsWith(`${r.level}：`)).toBe(true);
+    if (bad > good && bad * 2 <= graded.length) expect(r.level).toBe('中下');
+    expect(r.summary).not.toMatch(/这是古人合婚最看重的一条/); // 「大体相合…没有补上，这是最看重的一条」前后矛盾（u5）
+    // 所有生年组合：凶的不过半数就不说「偏多」
+    for (let y = 1980; y < 1992; y++) {
+      const x = hehun({ y, m: 3, d: 10 }, { y: y + 1, m: 8, d: 20 }, tables, 2026, '2026-12-07');
+      const g = x.items.filter((i) => i.verdict !== '参考');
+      if (x.summary.includes('偏多')) expect(g.filter((i) => i.verdict === '凶').length * 2).toBeGreaterThan(g.length);
+    }
+    const noTime = hehun({ y: 1990, m: 5, d: 1, hh: 8 }, { y: 1992, m: 7, d: 1 }, tables, 2026, '2026-12-07');
+    expect(noTime.hubu.text).toContain('女方没填出生时刻，只数了年、月、日六个字，少算了一柱');
+    expect(r.items.find((i) => i.method === '不宜结婚的年份')!.text).toContain('按立春分');
+    const seventh = Array.from({ length: 12 }, (_, i) => hehun({ y: 1988, m: 6, d: 1 }, { y: 1990 + i, m: 6, d: 1 }, tables, 2026, '2026-12-07'))
+      .flatMap((x) => [...x.plan.best, ...x.plan.ok])
+      .filter((x) => x.includes('（七月'));
+    expect(seventh.length).toBeGreaterThan(0);
+    for (const x of seventh) expect(x).toContain('和农历七月盂兰月大半重叠，民间多避');
+  });
+
   it('立春前出生，命年属上一年', () => {
     expect(baziOf({ y: 1984, m: 1, d: 20 }).year).toBe('癸亥');
     expect(baziOf({ y: 1984, m: 1, d: 20 }).yearSolar).toBe(1983);

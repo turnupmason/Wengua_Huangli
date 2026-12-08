@@ -25,7 +25,8 @@ export interface HehunItem { method: string; src: string; verdict: Verdict; abou
 export interface HehunPlan { years: number[]; avoid: string; months: string; avoidMonths: string; best: string[]; ok: string[] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
-export interface HehunResult { male: Bazi; female: Bazi; items: HehunItem[]; summary: string; plan: HehunPlan; hubu: Hubu }
+/** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
+export interface HehunResult { male: Bazi; female: Bazi; items: HehunItem[]; level: string; summary: string; plan: HehunPlan; hubu: Hubu }
 /** 每种方法看的是什么（一句话，总览里放在方法名后）。 */
 export const LOOK: Record<string, string> = {
   纳音合婚: '看两人出生年的五行配不配',
@@ -124,7 +125,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const aoName = t.aotou && Object.entries(t.aotou.合卦).find(([, ps]) => ps.includes(key))?.[0];
   const aoGrade = aoName && Object.entries(t.aotou!.等級).find(([, ns]) => ns.includes(aoName))?.[0];
   const aoSay = AO_GRADE[aoGrade ?? ''] ?? '书中未分等';
-  const aoLine = aoName ? `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」，算${aoSay}${aoSay[0] === grade[0] ? '，等级和本书相同' : ''}。按语：两书排法不同，结论不一，仅供参考。` : '';
+  // 按语（第三轮试用 n3 y1 y3 y4 m5）：两书命宫起法相同，只是两宫相配的名目不同；不说「排法不同」
+  const aoLine = aoName ? `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」，算${aoSay}。按语：两书命宫起法相同，两宫配名不同（《鳌头》的配名与八宅游年一致，如乾坤为延年、福德），所以有的一对两书等级一样，有的不一样${aoSay[0] === grade[0] ? '；你们这一对两书等级相同' : '；你们这一对两书等级不同，并列参看'}。` : '';
   add('吕才九宫合婚', `${BOOK}《臞仙肘后神枢》${aoName ? '《鳌头通书》' : ''}`, grade === '上婚' ? '吉' : grade === '中婚' ? '中' : '凶',
     '唐代吕才传下的合婚法，又叫九宫合婚、三元合婚。先按出生年给男女各定一个「命宫」（九宫中的一宫，男女算法不同），再看两宫相配属于哪一类：生气、天医、福德为上等婚；归魂、游魂、绝体为中等婚；五鬼、绝命为下等婚。清代北京开「龙凤帖」就用这个法分三等；书中也说下等婚只要不相妨克，也可以成亲。',
     `男方命宫是 ${mg} 宫（${GONG[mg]}）${mg === 5 ? '，中宫按惯例寄坤宫' : ''}；女方命宫是 ${fg} 宫（${GONG[fg]}）${fg === 5 ? '，中宫寄艮宫' : ''}。按本书，两宫相配为「${cls}」，属于${grade}。命宫按立春分年计算。${aoLine}`,
@@ -146,7 +148,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const fx1 = t.peihun.hun_xiong_nian.female[fz];
   add('不宜结婚的年份', `${BOOK}《剋择讲义》`, '参考',
     '按出生年的生肖，推出哪一年结婚不吉（叫「婚凶年」）。男方女方各有一个忌年。女方的忌年也就是她的「红鸾」所在。',
-    `男方${ANIMAL[mx1]}年不宜结婚（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也不宜；女方${ANIMAL[fx1]}年不宜（如 ${nextYearOf(fx1, thisYear)} 年）。`);
+    `男方${ANIMAL[mx1]}年不宜结婚（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也不宜；女方${ANIMAL[fx1]}年不宜（如 ${nextYearOf(fx1, thisYear)} 年）。这里的年按立春分：某年立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -222,8 +224,15 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     : [mq.length ? `男方缺${mq.join('、')}，${fills(mq, fc).length === mq.length ? (mq.length > 1 ? '女方正好都有' : '女方正好有') : fills(mq, fc).length ? `女方有${fills(mq, fc).join('、')}` : '女方也没有'}` : '男方五行不缺',
        fq.length ? `女方缺${fq.join('、')}，${fills(fq, mc).length === fq.length ? (fq.length > 1 ? '男方正好都有' : '男方正好有') : fills(fq, mc).length ? `男方有${fills(fq, mc).join('、')}` : '男方也没有'}` : '女方五行不缺'].join('；') + '。';
   const hubuOk = !mq.length && !fq.length ? null : fills(mq, fc).length === mq.length && fills(fq, mc).length === fq.length;
-  const head = !badOnes.length ? '整体相合，没有明显不合的地方' : good.length > badOnes.length ? `大体相合，只有${badOnes.join('、')}差一些` : good.length === badOnes.length ? `好坏参半：${good.join('、')}好，${badOnes.join('、')}差一些` : `不合的地方偏多：${badOnes.join('、')}`;
-  const summary = `${head}。${hubuOk === true ? '两人八字五行正好互相补上，这是古人合婚最看重的一条。' : hubuOk === false ? '两人八字五行没有完全互相补上，这是古人合婚最看重的一条。' : ''}`;
+  // 没填时刻的一方只数了六个字（第三轮试用 y4）
+  const noTime = [!M.time && '男方', !F.time && '女方'].filter(Boolean).join('、');
+  const hubuFull = noTime ? `${hubuText}${noTime}没填出生时刻，只数了年、月、日六个字，少算了一柱，缺什么可能不准。` : hubuText;
+  // 先给等级，再说好的、要留意的（第三轮试用 n1 y3 u5）。「偏多」要过半数才说（7 项里 3 凶不算偏多）
+  const level = !badOnes.length ? '上等' : good.length > badOnes.length ? '中上' : good.length === badOnes.length ? '中等' : badOnes.length * 2 > graded.length ? '下等' : '中下';
+  const LEVEL_SAY: Record<string, string> = { 上等: '整体相合，没有明显不合的地方', 中上: '大体相合', 中等: '好坏参半', 中下: '要留意的比好的多一些', 下等: '不合的地方偏多' };
+  const nineBad = badOnes.includes('吕才九宫合婚') ? '书中也说下等婚只要不相妨克，也可以成亲。' : '';
+  const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上，细节见下面。' : '';
+  const summary = `${level}：${LEVEL_SAY[level]}。${good.length ? `好的地方：${good.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${hubuSay}`;
   const avoidZ = new Set([mx1, mx2, fx1]);
   const years: number[] = [];
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) if (!avoidZ.has(ZHI[(((y - 4) % 12) + 12) % 12])) years.push(y);
@@ -238,7 +247,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       const b = jieStart(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1).next(-1);
       if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
-      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（${MONTH_CN[m]}月）` });
+      // 节气七月（申月）和农历七月盂兰月大半重叠，民间多不办喜事（第三轮试用 m1）；只加注，不改月份的取舍
+      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（${MONTH_CN[m]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n).map((x) => x.say);
   };
@@ -253,5 +263,5 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 先说吉，再说平，再说凶；婚期类（参考）单列在后
   const rank: Record<Verdict, number> = { 吉: 0, 中: 1, 凶: 2, 参考: 3 };
   items.sort((x, y) => rank[x.verdict] - rank[y.verdict]);
-  return { male: M, female: F, items, summary, plan, hubu: { male: mc, female: fc, text: hubuText, ok: hubuOk } };
+  return { male: M, female: F, items, level, summary, plan, hubu: { male: mc, female: fc, text: hubuFull, ok: hubuOk } };
 }

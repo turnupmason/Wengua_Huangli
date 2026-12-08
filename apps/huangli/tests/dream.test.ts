@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { dreamIndex } from '../server/knowledge';
 import { readFileSync } from 'node:fs';
-import { TONGYI, matchDream, readable } from '../src/domain/dream';
+import { TONGYI, matchDream, notChinese, readable } from '../src/domain/dream';
 import { toJian, ziLib } from '../src/domain/qiming';
 
 const files = { list: async () => [], read: (p: string) => readFile(path.join(path.resolve('../../docs'), p), 'utf8') };
@@ -65,5 +65,30 @@ describe('解梦', () => {
     expect(readable('早期基督徒以鱼为标志→耶稣')).toBe('早期基督徒以鱼为标志，引申为耶稣');
     expect(readable('暴毙=愤怒；基督教=邪恶、诱惑')).toBe('暴毙代表愤怒；基督教认为是邪恶、诱惑');
     expect(texts.find((t) => t.startsWith('鱼：'))).toContain('早期基督徒以鱼作为耶稣的标志');
+  });
+  it('第三轮试用：不露译者注、整理者按语，修翻译腔（n5 n1 m4）', async () => {
+    const all = await dreamIndex(files, {});
+    const texts = all.map((d) => `${d.name}：${readable(d.text)}`);
+    expect(texts.filter((t) => /译者|译文|本书仅|核实/.test(t))).toEqual([]);
+    const say = (n: string) => texts.find((t) => t.startsWith(`${n}：`))!;
+    expect(say('数字')).toContain('（朝三暮四、三心二意）');
+    expect(say('电话')).toContain('不理会潜意识传来的信息');
+    expect(say('鼓')).toContain('进取心');
+    expect(say('水')).toContain('弗洛伊德认为与性有关');
+    expect(say('陌生人')).not.toContain('——');
+  });
+  it('第三轮试用：表白、婚纱、粤语、横财；「最近」「发梦」不拆字；英文提示', async () => {
+    const all = await dreamIndex(files, {});
+    const hit = (q: string) => matchDream(all, q).map((d) => d.name);
+    expect(hit('梦见向喜欢的人表白')).toContain('情人');
+    expect(hit('梦见穿婚纱')).toContain('婚礼');
+    expect(hit('发梦生仔')).toEqual(expect.arrayContaining(['生产', '婴儿']));
+    expect(hit('发梦生仔')).not.toContain('头发');
+    expect(hit('梦见搬屋')).toContain('房子');
+    expect(hit('中了万字票')).toContain('钱');
+    expect(hit('发了横财')).toContain('财宝');
+    expect(hit('最近老梦见考试迟到')).toEqual(['迟到', '考试']);
+    expect(notChinese('I dreamed of a snake')).toBe(true);
+    expect(notChinese('梦见snake')).toBe(false);
   });
 });

@@ -103,7 +103,8 @@ export interface SancaiTables {
 }
 export interface Sancai { wx: string; grade: string; say: string; src: string }
 /** 书中要点里讲疾病、死亡的分句不给用户看（不作医疗、生死断言），其余照列。 */
-const noIllness = (s: string) => s.split(/[，；]/).filter((x) => x && !/病|脑|肺|心脏|呼吸|血|发狂|死|夭|短命|残|伤身/.test(x)).join('，');
+// 第三轮试用 u1：给婴儿看的三才断语写「克妻子」太吓人，克妻、克夫、刑偶、伤子一类的分句也不列
+const noIllness = (s: string) => s.split(/[，；]/).filter((x) => x && !/病|脑|肺|心脏|呼吸|血|发狂|死|夭|短命|残|伤身|克妻|克夫|克子|妻子|刑偶|伤子|丧偶|欠子/.test(x)).join('，');
 /** 天、人、地三格五行合判：《易经与起名》125 组表；书中缺的两组（火金金、火水水）用《姓名判断术批判》成功运（天配人）＋基础运（人配地）。 */
 export function sancaiOf(w: Wuge, t: SancaiTables): Sancai {
   const [a, b, c] = [w.tian, w.ren, w.di].map(wxOfNum);
@@ -134,6 +135,13 @@ const RAD_WX: Record<number, string> = Object.fromEntries(
   }).flatMap(([w, ns]) => ns.map((n) => [n, w])),
 );
 export const shapeWx = (e: ZiEntry | undefined) => (e?.bu ? RAD_WX[e.bu] ?? null : null);
+/**
+ * 偏旁定不了的字，按读音的声母定五行：《五行起名详解》声母表（B092-zi-wuxing.json shengmu_wuxing，p022），
+ * 与 build_peizi.cjs 的 b092Wx 第三步相同。用户自己填的字（「诺」「知」「大」）也能标五行（第三轮试用 m3 y3 y4）。
+ * py 是不带声调的拼音或带数字声调的拼音（如 nuo4）。零声母（a、e、o 开头）书中没列，返回 null。
+ */
+const SOUND_WX: [string, string][] = Object.entries({ g: '木', k: '木', h: '木', d: '火', t: '火', n: '火', l: '火', j: '金', q: '金', x: '金', zh: '金', ch: '金', sh: '金', r: '金', z: '金', c: '金', s: '金', y: '金', b: '水', p: '水', m: '水', f: '水', w: '水' }).sort((a, b) => b[0].length - a[0].length);
+export const soundWx = (py: string) => SOUND_WX.find(([i]) => py.toLowerCase().startsWith(i))?.[1] ?? null;
 
 // ---------------------------------------------------------------- 八字五行（选填）
 
@@ -199,6 +207,9 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
     const [i1, i2] = [P[a][0], P[a + 1][0]];
     const g = group[i1];
     if (!g || g !== group[i2]) continue;
+    // 翘舌（zh ch sh）和平舌（z c s）书中归一组，但发音部位不同（第三轮试用 y1「陈思」）：交给下面「混在一起」那条说
+    const qiao = (i: string) => ['zh', 'ch', 'sh'].includes(i);
+    if (i1 && i2 && i1 !== i2 && g === 'zhchsh-zcs' && qiao(i1) !== qiao(i2)) continue;
     const head = !i1 && !i2 ? '两个字都没有声母，连着读容易粘成一个音' : i1 === i2 ? `两个字都以 ${i1} 开头，读着拗口` : `两个字开头的音（${i1}、${i2}）发音部位相同，连着读费力`;
     out.push(`「${H[a]}${H[a + 1]}」${head}${P[a][1] === P[a + 1][1] ? '；韵母也相同，像绕口令' : ''}`);
   }
@@ -208,7 +219,7 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
       if (P[a][0] && P[a][0] === P[b][0]) out.push(`「${H[a]}」「${H[b]}」都以 ${P[a][0]} 开头，读着拗口`);
   const inis = new Set(P.map((p) => p[0]));
   if (inis.has('n') && inis.has('l')) out.push('同时有 n 和 l 声母，有些地方的人分不清，不如只用其一');
-  if (['zh', 'ch', 'sh'].some((x) => inis.has(x)) && ['z', 'c', 's'].some((x) => inis.has(x))) out.push('翘舌音（zh ch sh）和平舌音（z c s）混在一起，不如只用一组');
+  if (['zh', 'ch', 'sh'].some((x) => inis.has(x)) && ['z', 'c', 's'].some((x) => inis.has(x))) out.push('翘舌音（zh ch sh）和平舌音（z c s）混在一起，发音部位不同，连着读容易咬混，不如只用一组');
   const [, fin, t] = P[P.length - 1];
   if ((rank[fin] ?? 1) <= 1) out.push('最后一个字的韵母不够响亮，叫起来不够亮');
   if (t === 3) out.push('最后一个字是第三声（拐弯的调），响亮程度稍差');
@@ -225,7 +236,8 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
     if (!e) out.push(`「${ch}」不在《通用规范汉字表》里，属生僻字或不规范的字，书中都说不宜用`);
     else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，如在中国大陆登记户口，要用规范简化字「${e.z}」`);
     // 1955 年异体字表里后来恢复为规范字的（邱、於、淼、喆等，已在《通用规范汉字表》里）不算淘汰
-    if (yitizi.has(ch) && !xing.includes(ch) && e?.z !== ch) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
+    // 繁体本字（如「詠」是「咏」的繁体，香港常用）上一条已说，不再说成「已淘汰的异体字」（第三轮试用 m1）
+    if (yitizi.has(ch) && !xing.includes(ch) && e?.z !== ch && !lib.isFan(ch)) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
   }
   const given = [...ming];
   if (given.length === 1) out.push('单名重名的人多，书中建议多用双名');
@@ -259,6 +271,38 @@ const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.codePointAt
 
 /** 名字补上了八字所缺的哪几种五行：名里有这种五行的字，或人格、地格、总格属这种五行（起名书的两种补法）。名单和详情都用它。 */
 export const buWx = (que: string[], ziWx: string[], w: Wuge | null) => que.filter((q) => ziWx.includes(q) || (!!w && [w.ren, w.di, w.zong].some((n) => wxOfNum(n) === q)));
+const GE_NAME = { ren: '人格', di: '地格', zong: '总格' } as const;
+/**
+ * 补上的五行是靠字补的还是靠格补的（第三轮试用 y3：「陈俊光」三个字都属火，名单却说补上了木，其实是总格 31 属木）。
+ * 字里有就说「靠字补」，没有才看人格、地格、总格。返回如「木靠「林」字补」「木靠总格 31 补」，不缺或没补上返回空数组。
+ */
+export function buHow(bu: string[], zis: { z: string; wx: string | null }[], w: Wuge | null): string[] {
+  return bu.map((q) => {
+    const z = zis.find((x) => x.wx === q);
+    if (z) return `${q}靠「${z.z}」字补`;
+    const k = w && (['ren', 'di', 'zong'] as const).find((g) => wxOfNum(w[g]) === q);
+    return k ? `${q}靠${GE_NAME[k]} ${w![k]} 补` : '';
+  }).filter(Boolean);
+}
+
+/**
+ * 填了名字时的一句总评（第三轮试用 y1：「你的名字总体好不好」没有一句结论）。
+ * 只把下面各节的结果串起来：人格、地格、总格吉不吉，三才等级，读音、用字有没有毛病，八字缺的补没补上。不另下判断。
+ */
+export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; yong: number; que: string[]; bu: string[] }): string {
+  const bad = o.grades.filter((g) => g === '凶').length;
+  const parts = [
+    bad ? `人格、地格、总格里有 ${bad} 个凶数` : o.grades.every((g) => g === '吉') ? '人格、地格、总格都是吉数' : '人格、地格、总格没有凶数',
+    o.sancai ? `三才${o.sancai}` : '',
+    o.yin ? '读音有要留意的地方' : '读音顺口',
+    o.yong ? '用字有要留意的地方' : '用字没问题',
+    o.que.length ? (o.bu.length === o.que.length ? `八字缺的${o.que.join('、')}补上了` : o.bu.length ? `八字缺的补上了${o.bu.join('、')}` : `八字缺的${o.que.join('、')}没补上`) : '',
+  ].filter(Boolean);
+  return `${parts.join('，')}。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。`;
+}
+
+/** 太大众的名字（第三轮试用 n2：「刘雨欣」太常见），配名字时不列。整理者按常见程度挑的，不是书中规则。 */
+const TOO_COMMON = new Set(['雨欣', '欣怡', '诗涵', '雨涵', '思涵', '欣妍', '诗琪', '雨萱', '思雨']);
 /** 「补上了……」一句话；不缺返回空串。 */
 export function buSay(que: string[], bu: string[]): string {
   if (!que.length) return '';
@@ -298,7 +342,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
   for (const r of raw) {
     if (kept.length >= max) break;
     const ming = r.zs.map((z) => z.z).join('');
-    if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2)) continue;
+    if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || TOO_COMMON.has(ming)) continue;
     if (yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
     r.zs.forEach((z) => used.set(z.z, (used.get(z.z) ?? 0) + 1));
     kept.push(r);
