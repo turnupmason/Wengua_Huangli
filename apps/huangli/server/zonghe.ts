@@ -5,7 +5,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
-import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, oldMonthFacts, type DayFacts } from './yuxiaji';
+import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
@@ -27,6 +27,8 @@ export const DENG = ['上', '上次', '中', '中次', '下', '下下'];
 const BIG_DE = ['天赦', '天愿', '天德', '月德', '天德合', '月德合', '母仓'];
 /** 降一等，降到「凶」为止（与 1.20.0 婚嫁降等同一写法）。 */
 const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平') ? TIERS[TIERS.indexOf(t) + 1] : t);
+/** 《玉匣记》婚嫁判语里与新人单算重复的几条：妨夫主、妨本身月，冲、害新人生肖（1.25.0 F-38：同一条只算一次）。 */
+const HUN_SAME = /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/;
 
 /** 当日在协纪等第表中的等第（多项并见取最重；都不在表中为 null）。 */
 export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]): { grade: string | null; by: string[] } {
@@ -40,6 +42,15 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 /** zhu：事主生年干支与住宅坐山（1.15.0 相主扶山，D-0011）；没填照六票评级。 */
 /** relax：婚嫁的降等项前几项不算（只给全年视图列「降一等也能办的周末」作参考，1.23.0 F-06；判定一律传 0）。 */
 export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
+  // 婚嫁：填了双方生肖时直接看新人（1.20.0，D-0018）——冲、刑新人生肖封顶凶；婚凶年、妨翁姑等月降一等。
+  // 订婚定亲也看双方冲、刑（1.25.0，D-0021 第 12 点），不看婚凶年、忌月。
+  const hun0 = (event === 'jiaqu' || event === 'dinghun') && couple?.bride && couple?.groom ? coupleChecks(f, couple) : null;
+  const hun = hun0 && event === 'dinghun' ? { veto: hun0.veto, minor: [] } : hun0;
+  // 1.25.0（F-38，D-0021 程序错）：《玉匣记》说不宜只因妨夫主／妨本身月、冲害新人的，这几条下面已按新人各算一次，不再记它一票
+  if (hun && event === 'jiaqu' && level === '忌') {
+    const jm = judgeMarriage(f, couple!);
+    if (jm.ji.every((x) => HUN_SAME.test(x))) level = jm.monthClass === '大利' ? '上吉' : '吉';
+  }
   const yes: string[] = [];
   const no: string[] = [];
   (level === '忌' ? no : yes).push('玉匣记');
@@ -64,9 +75,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   else if (no.length) tier = '平';
   else if (level !== '忌' && (yes.length >= 3 || (!dz.mapped && level === '上吉' && yes.length >= 2))) tier = '上吉';
   else tier = '次吉';
-  // 婚嫁：填了双方生肖时直接看新人（1.20.0，D-0018）——冲、刑新人生肖封顶凶；婚凶年、妨翁姑等月降一等；
   // 《玉匣记》只作一票，不再一票否决。没填生肖时（今日撕页等）仍按旧法：玉匣记作忌的不高于「凶」。
-  const hun = event === 'jiaqu' && couple?.bride && couple?.groom ? coupleChecks(f, couple) : null;
   if (event === 'jiaqu' && !hun && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
   if (hun?.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
   // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
@@ -76,9 +85,12 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
     if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
-    else if (xz.minor.length) tier = i <= TIERS.indexOf('平') ? TIERS[i + 1] : tier;
-    // 1.23.0（H-04①，D-0020）：山重类（动土、修造等）以坐山为体，没填房子的不因本人生肖升等
-    else if ((!xz.ming || xz.mingGood) && (xz.cls !== '山重' || (xz.fushan && xz.shanGood)) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
+    else {
+      // 1.23.0（H-04①，D-0020）：山重类（动土、修造等）以坐山为体，没填房子的不因本人生肖升等
+      if ((!xz.ming || xz.mingGood) && (xz.cls !== '山重' || (xz.fushan && xz.shanGood)) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
+      // 1.25.0（A-21、F-56，D-0021 程序错）：相合照升，有不利再降一等——「降一等」是比不算这一条时低一等（原来有不利就不升，实际掉两等）
+      if (xz.minor.length) tier = down(tier);
+    }
   }
 
   // 杨公忌日降一等（1.21.0，D-0019 第 2 条）；《协纪》卷三十六辨其为伪，白话里注明
@@ -90,8 +102,12 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const hh = dayHuangHei(f).label;
   const xiu = XIU[f.xiu];
   const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
-  // 排序键：越大越好，逐项比较（说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
+  // 同级排后（1.25.0，D-0021 第 7、8 点）：月忌日；搬家、出行逢往亡、归忌
+  const liuyi = [...(baishiJi(f).some((w) => w.name === '月忌日') ? ['月忌'] : []), ...(event === 'banjia' || event === 'chuxing' ? wangGuiOf(f) : [])];
+  // 排序键：越大越好，逐项比较（要留意的日子排后 → 说到的书都赞成排前 → 与我家配合 → 说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
   const key = [
+    0 - liuyi.length,
+    no.length ? 0 : 1,
     xz ? xz.score : 0,
     yes.length - no.length,
     -(grade ? DENG.indexOf(grade) : 0),

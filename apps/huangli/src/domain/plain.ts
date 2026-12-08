@@ -22,7 +22,7 @@ export const taishenOnly = (now: string) => now.replace(/家里没有孕妇不�
 /** 老黄历、通胜上的叫法（第四轮 H-14）：现代说法后面小字带上；叫法一样或一看就懂的不带。 */
 export const OLD_NAME: Record<string, string> = {
   婚嫁: '嫁娶', 订婚定亲: '纳采', 搬家入宅: '入宅、移徙', 求医就诊: '求医疗病', 开业开张: '开市', 签约交易: '立券交易',
-  收账纳财: '纳财', 动土装修: '动土', 上任入职: '上官赴任', 祈福还愿: '祈福', 宴客开席: '会亲友',
+  收账纳财: '纳财', 破土动工: '动土', 上任入职: '上官赴任', 祈福还愿: '祈福', 宴客开席: '会亲友',
 };
 // 标签服从总评（第三轮 A-02、A-03）：诸事不宜、破日旁不挂绿色「吉利」；黑道日而仍有宜办的事，不说「不太吉利」
 export function leafTags(f: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[] }): { text: string; good: boolean | null }[] {
@@ -130,7 +130,7 @@ export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；清代官修的《协纪辨方书》和《选择求真》认为不可靠、不取。两说并存：本 App 照通书给对家里人不利的月份降一等，但不把「大利月」当作这天好的理由。';
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
 export const hunPlain = (w: string, now = new Date()) =>
-  yearOfZhi(w, now).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等，仍可办' : ''}`);
+  yearOfZhi(w, now).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`);
 /** 「今年（未年）」：那一天所在的未年不一定是今年（第四轮 F-52），写成「2027 年（未年）」；正是今年的照旧。 */
 function yearOfZhi(w: string, now: Date): string {
   const m = /^今年（(.)年）/.exec(w);
@@ -360,7 +360,9 @@ export function plainBooks(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string): 
   if (!y) return n === 1 ? '只有一部书说到，它说不宜' : '说到的古书都不赞成'; // 第四轮 A-01：只有一部却说「古书都不赞成」
   if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : `有${CN[n] ?? n}部书不太赞成`;
   // 第四轮 A-12：一样多为什么算凶
-  return n === y ? `赞成和不赞成的书一样多${tier === '凶' || tier === '大凶' ? '，按老规矩从严' : ''}` : `多数书不赞成，只有${CN[y] ?? y}部赞成`;
+  // 1.25.0（A-12，D-0021 第 2 点）：维持从严，写明「一比一按从严」
+  const bi = (k: number) => '零一二三四五六七'[k] ?? k;
+  return n === y ? `赞成和不赞成的书一样多${tier === '凶' || tier === '大凶' ? `，${bi(y)}比${bi(n)}按从严` : ''}` : `多数书不赞成，只有${CN[y] ?? y}部赞成`;
 }
 /**
  * 第一行。o.why：降等的头一条原因，写进「但另有不利」（第四轮 A-17：「古书都说可以，但和大宝相冲」）；
@@ -440,7 +442,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   let head: string;
   if (z.dengdi === '下下') [t, head] = ['大凶', '《协纪辨方书》把这天列为最重的一等（诸事不宜），定为大凶'];
   else if (n >= 3 && !y) [t, head] = ['大凶', `${n} 部书说不宜、没有一部说可以，定为大凶`];
-  else if (n >= y) [t, head] = ['凶', `说不宜的书（${n} 部）不比说可以的（${y} 部）少，按老规矩从严，算「凶」`];
+  else if (n >= y) [t, head] = ['凶', n === y ? `说可以、说不宜的书一样多（${y} 比 ${n}），一比一按从严，算「凶」` : `说不宜的书（${n} 部）比说可以的（${y} 部）多，算「凶」`];
   // 第四轮 A-14：先说几部书合看是「平」，再说升降，不绕
   else if (n) [t, head] = ['平', `几部书合看是「平」：有${only ? `${only}一部` : ` ${n} 部`}说不宜${only === '《玉匣记》' ? '（它有专门的吉日名单，不在名单里、或犯了它的忌就算说不宜，这一条很严）' : ''}，说可以的再多，最高也只算「平」`];
   else if (y >= 3 || (y >= 2 && j.level === '上吉' && z.tier === '上吉')) [t, head] = ['上吉', `${y >= 6 ? '七部古书（《协纪》《诹吉便览》合算一部）都' : `${y} 部书`}说可以、没有一部说不宜，算「上吉」`];
@@ -463,11 +465,17 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(hunPlain(w.replace(/，降一等$/, '')));
   const xz = z.xz;
   const px = (x: string) => plainXz(x, opts.single, opts.grave, opts.owners);
+  const ygj = z.why.some((w) => w.startsWith('杨公忌日'));
   if (xz?.veto.length) cap(`和${jw}的配合：${px(xz.veto[0])}`);
-  // 第三轮 B-04（n3）：有相合也有不利时不升等，要写出来，否则看着像「掉了两级」
-  else if (xz?.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}${xz.good.length ? '（虽然也有相合的地方，但有不利的就不再升等）' : ''}`);
-  else if (xz && xz.good.length && (t === '平' || t === '次吉') && TIER_ORDER.indexOf(z.tier) < TIER_ORDER.indexOf(t)) (t = TIER_ORDER[TIER_ORDER.indexOf(t) - 1]), steps.push(`和${jw}很合（${xz.good.map(px).join('；')}），升一等成「${t}」`);
-  if (z.why.some((w) => w.startsWith('杨公忌日'))) down('逢杨公忌');
+  else if (xz) {
+    // 1.25.0（A-21、F-56，D-0021）：相合照升，有不利再降一等（与 server/zonghe.ts 同）；升没升按最后的等级倒推
+    const dn = (x: string) => (TIER_ORDER.indexOf(x) <= 2 ? TIER_ORDER[TIER_ORDER.indexOf(x) + 1] : x);
+    const up = TIER_ORDER[TIER_ORDER.indexOf(t) - 1];
+    const after = (x: string) => [xz.minor.length > 0, ygj].reduce((r, on) => (on ? dn(r) : r), x);
+    if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合（${xz.good.map(px).join('；')}），升一等成「${t}」`);
+    if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
+  }
+  if (ygj) down('逢杨公忌');
   if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
   return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps };
 }
@@ -515,6 +523,10 @@ const de = (s: string) => (s ? `${s}的` : '');
 const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => string][] = [
   [/^(事主|女主人|女命|祭主)\S+命与日柱\S+天克地冲$/, (m, who) => `这天和${who[m[1]]}的出生年正面相冲（天干相克、地支相冲），古书说最要避开`],
   [/^日支\S冲(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${who[m[1]]}的生肖（属${ANIMAL_OF[m[2]]}）相冲`],
+  // 1.25.0（F-26）：订婚也看相刑
+  [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${who[m[1]]}的生肖（属${ANIMAL_OF[m[2]]}）相刑，订婚和婚嫁一样不选`],
+  // 1.25.0（F-46）：搬家冲房子朝向只提醒
+  [/^只提醒：当日\S日冲房子坐向/, () => '这天和房子朝向相冲：只搬进去、不动工，只提醒，不降等'],
   [/^天比地冲（\S+对(\S)\S）/, (m, _w, of) => `这天和${of(m[1])}出生年天干相同、地支相冲：《协纪辨方书》说要避，《永吉通书》说不必`],
   [/^本命羊刃日（(\S)命/, (m, _w, of) => `这天是${of(m[1])}出生年的「羊刃」日（一种凶煞），古书说稍有不利`],
   [/^本命天罡四煞（(\S)命/, (m, _w, of) => `这天是${of(m[1])}出生年的「四煞」日（一种凶煞），古书说稍有不利`],
@@ -526,8 +538,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^本命(\S)禄在\S日$/, (m, _w, of) => `这天是${of(m[1])}出生年的「禄」日（主有福气、财禄），古书说吉`],
   [/^本命(\S)天乙贵人在\S日$/, (m, _w, of) => `这天有${of(m[1])}出生年的「贵人」（主有人相助），古书说吉`],
   // 第四轮 F-41：「只搬进去不受影响」放在最前；F-14：说房子坐的那一方
-  [/^不动工只提醒：房子坐向（\S+山）今年逢(.+)$/, (m) => `只搬进去、不动工就不受影响（要装修请另挑「动土装修」的日子）：${ZUO}${XZ_NIAN(m[1])}`],
-  [/^不动工只提醒：今年五黄飞到房子坐向/, () => `只搬进去、不动工就不受影响（要装修请另挑「动土装修」的日子）：今年「五黄」到了${ZUO}`],
+  [/^不动工只提醒：房子坐向（\S+山）今年逢(.+)$/, (m) => `只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：${ZUO}${XZ_NIAN(m[1])}`],
+  [/^不动工只提醒：今年五黄飞到房子坐向/, () => `只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：今年「五黄」到了${ZUO}`],
   [/^房子坐向（\S+山）本月逢月三煞/, () => `${ZUO}这个月犯三煞（月家三煞），这个月不宜`],
   [/^房子坐向（\S+山）今年逢(.+)$/, (m) => `${ZUO}${XZ_NIAN(m[1])}${/^(年克|阴府)/.test(m[1]) ? '：这一条整年都在，这一年的日子都降一等' : ''}`],
   [/^年克山家、阴府太岁：/, () => '「年运克」「阴府太岁」各书说法不一，也有化解的办法，所以只降一等，不直接判不宜；但本来只到「平」的日子，降一等就成了「凶」，它又整年都在，这一年能办的日子会少很多'],

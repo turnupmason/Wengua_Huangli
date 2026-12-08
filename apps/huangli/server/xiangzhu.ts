@@ -9,7 +9,7 @@
 import { Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
-import { nianZibai, type DayFacts } from './yuxiaji';
+import { nianZibai, xingOf, type DayFacts } from './yuxiaji';
 import type { EventId, Zhu } from '../src/domain/almanacShared';
 
 export type { Zhu };
@@ -129,6 +129,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     else if (cls !== '葬事') {
       // 主事人当天冲生肖：山重降一等，其余否决（同 1.20.0；创始人 2026-12-07 确认「丈夫仍不选，只妻子降等」）
       if (chong(f.zhi, mz)) (cls === '山重' ? r.minor : r.veto).push(`日支${f.zhi}冲${who}本命${mz}`);
+      // 订婚定亲也看相刑（1.25.0，D-0021 第 12 点；与婚嫁同，刑新人生肖不选）
+      else if (event === 'dinghun' && xingOf(mz, f.zhi)) r.veto.push(`日支${f.zhi}刑${who}本命${mz}`);
       if (f.gan === mg && chong(f.zhi, mz)) r.notes.push(`天比地冲（${f.ganzhi}对${ming}）：《协纪》忌，《永吉》以为不必忌`);
       if (REN[mg] === f.zhi) r.minor.push(`本命羊刃日（${mg}命刃在${f.zhi}）`);
       if (SISHA[mz] === f.zhi) r.minor.push(`本命天罡四煞（${mz}命忌${f.zhi}日）`);
@@ -149,7 +151,9 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     r.ming = true;
     const who = NV_MING.has(event) && zhu.nv ? '事主' : '女主人';
     if (chong(f.zhi, other[1]) && ganKe(f.gan, other[0])) r.veto.push(`${who}${other}命与日柱${f.ganzhi}天克地冲`);
-    else if (chong(f.zhi, other[1])) r.minor.push(`日支${f.zhi}冲${who}本命${other[1]}`);
+    // 订婚定亲按双方算：另一方冲、刑也不选（1.25.0，D-0021 第 12 点）
+    else if (chong(f.zhi, other[1])) (event === 'dinghun' ? r.veto : r.minor).push(`日支${f.zhi}冲${who}本命${other[1]}`);
+    else if (event === 'dinghun' && xingOf(other[1], f.zhi)) r.veto.push(`日支${f.zhi}刑${who}本命${other[1]}`);
   }
   // ---- 扶山
   // 葬事看坟的坐山（zhu.fen，出日课造葬填）；房子的坐山不用于葬事（D-0011「是住宅房屋，不是坟地」）
@@ -186,6 +190,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     } else {
       // 搬家、安床、安灶：坐山的年家忌只提醒（1.19.0，D-0016）。《协纪》查日例：搬家同时要修造才看年表；要装修的另挑动土装修。
       r.notes.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `不动工只提醒：房子坐向（${shan}山）今年逢${x}`));
+      // 搬家当天冲房子坐向：只提醒，不降等（1.25.0，D-0021 第 11 点）
+      if (event === 'banjia' && chong(f.zhi, sz)) r.notes.push(`只提醒：当日${f.zhi}日冲房子坐向（${shan}山）`);
       // 年家紫白按立春换年：立春前仍算上一年
       const gong = wuhuangGong(f.yearZhi === ZHI[(y - 4) % 12] ? y : y - 1);
       if (GONG[shan] === gong) r.notes.push(`不动工只提醒：今年五黄飞到房子坐向（${shan}山，${gong}宫）`);

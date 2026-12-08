@@ -24,6 +24,8 @@
  *     其余逐日与 1.22.0 相同（交节前时辰按旧月见 tests/rule-1230.test.ts）。
  * 22. 1.24.0（D-0020 追加 B-30，R-YXJ-1N0-001）：剃头、剃胎头综合评级里《鳌头》一票改按卷三剃头篇；只有这两件事、且只在篇中说忌或说宜的日子变，
  *     《玉匣记》专项与其余逐日与 1.23.0 相同；撕页只有 2027-02-06 的忌项多了「理发剃头」。
+ * 23. 1.25.0（D-0021，R-YXJ-1O0-001）：第四轮裁决；不带「我家」时只有带生肖的婚嫁变（F-38：《玉匣记》只因冲害新人、妨夫主／妨本身月说不宜的不再记一票），
+ *     另新增「室内装修」（＝破土动工的判定），「动土装修」改名「破土动工」；其余逐日与 1.24.0 相同。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -31,7 +33,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.24.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.25.0.json';
+import v1240 from './fixtures/baseline-yuxiaji-compat-1.24.0.json';
 import v1230 from './fixtures/baseline-yuxiaji-compat-1.23.0.json';
 import v1220 from './fixtures/baseline-yuxiaji-compat-1.22.0.json';
 import v1210 from './fixtures/baseline-yuxiaji-compat-1.21.0.json';
@@ -58,7 +61,7 @@ import prev from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
 import old from './fixtures/baseline-meihua-1549c7c.json';
 import { EVENT_LIST, RULESET, type EventId } from '../src/domain/almanacShared';
 import { eventMonth, leafOf, monthCells } from '../server/almanac';
-import { baishiJi, coupleChecks, dayFacts, dayHuangHei, judge } from '../server/yuxiaji';
+import { baishiJi, coupleChecks, dayFacts, dayHuangHei, judge, judgeMarriage } from '../server/yuxiaji';
 import { aoTitou, duizhaoOf } from '../server/duizhao';
 import { shichenOf, wubuyu } from '../server/shichen';
 
@@ -597,13 +600,13 @@ describe('1.24.0：剃头《鳌头》一票按卷三剃头篇（D-0020 追加 B-
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
   const Z = ['A', 'B', 'P', 'X', 'Z'];
   it('《玉匣记》专项、婚嫁、月历、搬家候选、十二时辰与 1.23.0 相同；撕页只有 2027-02-06 忌项多了理发剃头', () => {
-    expect(base.events).toEqual(v1230.events);
-    expect(base.jiaqu).toEqual(v1230.jiaqu);
-    expect(base.zongheJiaqu).toEqual(v1230.zongheJiaqu);
-    expect(base.cells).toEqual(v1230.cells);
-    expect(base.banjia2026_12).toEqual(v1230.banjia2026_12);
-    expect(base.hours2026_12).toEqual(v1230.hours2026_12);
-    base.leaves.forEach((l, i) => {
+    expect(v1240.events).toEqual(v1230.events);
+    expect(v1240.jiaqu).toEqual(v1230.jiaqu);
+    expect(v1240.zongheJiaqu).toEqual(v1230.zongheJiaqu);
+    expect(v1240.cells).toEqual(v1230.cells);
+    expect(v1240.banjia2026_12).toEqual(v1230.banjia2026_12);
+    expect(v1240.hours2026_12).toEqual(v1230.hours2026_12);
+    v1240.leaves.forEach((l, i) => {
       const was = v1230.leaves[i];
       if (l.date !== '2027-02-06') return expect(l).toEqual(was);
       expect({ ...l, ji: [] }).toEqual({ ...was, ji: [] });
@@ -613,7 +616,7 @@ describe('1.24.0：剃头《鳌头》一票按卷三剃头篇（D-0020 追加 B-
   });
   it('综合等级：只有剃头两件事变；篇中说忌的日子只会变差、只说宜的只会变好，篇中没说到的不变', () => {
     let n = 0;
-    for (const [id, byMonth] of Object.entries(base.zonghe as Record<string, Record<string, string>>))
+    for (const [id, byMonth] of Object.entries(v1240.zonghe as Record<string, Record<string, string>>))
       for (const mo of months) {
         const was = (v1230.zonghe as Record<string, Record<string, string>>)[id][mo];
         const now = byMonth[mo];
@@ -631,5 +634,46 @@ describe('1.24.0：剃头《鳌头》一票按卷三剃头篇（D-0020 追加 B-
         });
       }
     expect(n).toBe(417); // 理发剃头 210 天、剃胎头 207 天（初五、三十另有专项封顶，3 天不变）
+  });
+});
+
+describe('1.25.0：第四轮裁决（D-0021，R-YXJ-1O0-001）；不带「我家」时只有带生肖的婚嫁变，另新增「室内装修」', () => {
+  const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
+  const without = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'zhuangxiu'));
+  it('《玉匣记》专项、不带生肖的综合等级、月历、十二时辰与 1.24.0 相同；室内装修逐日与破土动工相同', () => {
+    expect(without(base.events)).toEqual(v1240.events);
+    expect(without(base.zonghe)).toEqual(v1240.zonghe);
+    expect((base.events as Record<string, unknown>).zhuangxiu).toEqual(v1240.events.dongtu);
+    expect((base.zonghe as Record<string, unknown>).zhuangxiu).toEqual(v1240.zonghe.dongtu);
+    expect(base.jiaqu).toEqual(v1240.jiaqu);
+    expect(base.cells).toEqual(v1240.cells);
+    expect(base.hours2026_12).toEqual(v1240.hours2026_12);
+  });
+  it('撕页：「动土装修」改名「破土动工」，宜忌的事项不变（同级排序键改了，先后可能变）；搬家候选与等级不变', () => {
+    const norm = (x: string[]) => x.map((y) => (y === '动土装修' ? '破土动工' : y)).sort();
+    base.leaves.forEach((l, i) => {
+      const was = v1240.leaves[i];
+      expect({ ...l, yi: norm(l.yi), ji: norm(l.ji) }, l.date).toEqual({ ...was, yi: norm(was.yi), ji: norm(was.ji) });
+    });
+    expect(base.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1240.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
+  });
+  it('带生肖的婚嫁：每个变化都是《玉匣记》只因冲害新人、妨夫主／妨本身月说不宜（F-38，同一条只算一次），且只会变好', () => {
+    const Z = ['A', 'B', 'P', 'X', 'Z'];
+    let n = 0;
+    for (const [pair, byMonth] of Object.entries(base.zongheJiaqu as Record<string, Record<string, string>>)) {
+      const c = { bride: [...pair][0], groom: [...pair][1] };
+      for (const mo of months)
+        dates(mo, byMonth[mo].length).forEach((d, i) => {
+          const was = (v1240.zongheJiaqu as Record<string, Record<string, string>>)[pair][mo][i];
+          const now = byMonth[mo][i];
+          if (now === was) return;
+          n++;
+          expect(Z.indexOf(now), `${pair} ${d}`).toBeLessThan(Z.indexOf(was));
+          const jm = judgeMarriage(dayFacts(d), c);
+          expect(jm.level, `${pair} ${d}`).toBe('忌');
+          expect(jm.ji.every((x) => /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/.test(x)), `${pair} ${d} ${jm.ji.join('；')}`).toBe(true);
+        });
+    }
+    expect(n).toBe(188);
   });
 });

@@ -166,8 +166,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const fx1 = t.peihun.hun_xiong_nian.female[fz];
   // 用词与选日子统一：降一等，仍可办；不说「避开」「不宜结婚」（第三轮 F-30，D-0020）
   add('婚凶年', `${BOOK}《剋择讲义》`, '参考',
-    '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年，选日子里整年降一等，仍可办。',
-    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这一年也是女方的红鸾年，八字书说容易有婚事，择日书列为不宜出嫁，两说并存，本 App 按择日书降一等。逢婚凶年降一等，仍可办。这里的年按立春分：某年立春前的日子还算上一年。`);
+    '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年，选日子里整年降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。',
+    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这一年也是女方的红鸾年，八字书说容易有婚事，择日书列为不宜出嫁，两说并存，本 App 按择日书降一等。逢婚凶年降一等（原本只是「平」的就成了「凶」）。这里的年按立春分：某年立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -276,7 +276,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) {
     const yz = ZHI[(((y - 4) % 12) + 12) % 12];
     const why = downOf(yz);
-    if (why.length) [down.push(`${y} 年立春到 ${y + 1} 年立春前（${ANIMAL[yz]}年）：${why.join('、')}，降一等，仍可办`), downYears.push(y)];
+    if (why.length) [down.push(`${y} 年立春到 ${y + 1} 年立春前（${ANIMAL[yz]}年）：${why.join('、')}，降一等`), downYears.push(y)];
     else years.push(y);
   }
   /**
@@ -292,7 +292,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
       // 节气七月（申月）和农历七月盂兰月大半重叠，民间多不办喜事（第三轮试用 m1）；只加注，不改月份的取舍
-      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等，仍可办' : ''}）` });
+      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等' : ''}）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n);
   };

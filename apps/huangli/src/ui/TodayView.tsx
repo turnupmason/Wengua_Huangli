@@ -24,7 +24,7 @@ const cnDay = (date: string, noYear = false) => {
 /** 今天、明天、昨天（第四轮 H-23）。 */
 export const relDay = (date: string, today: string) => ({ [today]: '今天', [addDays(today, 1)]: '明天', [addDays(today, -1)]: '昨天' })[date] ?? '';
 const cnDate = (date: string) => cnDay(date).join(' ');
-const QUICK: [EventId, string][] = [['jiaqu', '结婚'], ['banjia', '搬家'], ['kaiye', '开业'], ['dongtu', '装修'], ['titou', '理发'], ['chuxing', '出行'], ['kaoshi', '考试'], ['shangren', '面试入职'], ['manyue', '宝宝满月'], ['zaizhong', '种地'], ['saomu', '上坟']];
+const QUICK: [EventId, string][] = [['jiaqu', '结婚'], ['banjia', '搬家'], ['kaiye', '开业'], ['zhuangxiu', '装修'], ['titou', '理发'], ['chuxing', '出行'], ['kaoshi', '考试'], ['shangren', '面试入职'], ['manyue', '宝宝满月'], ['zaizhong', '种地'], ['saomu', '上坟']];
 /** 此刻是哪个时辰（23 点起算子时），给时辰盘标「现在」。 */
 export const zhiAt = (hour: number) => '子丑寅卯辰巳午未申酉戌亥'[Math.floor((hour + 1) / 2) % 12];
 const addDays = (date: string, n: number) => {

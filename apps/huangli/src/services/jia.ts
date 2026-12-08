@@ -7,7 +7,7 @@
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
 import { useEffect, useState } from 'react';
-import { ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
+import { NO_SHAN, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
 import { birthGz } from '../domain/lichun';
 
 export interface Jia {
@@ -169,7 +169,8 @@ export function zhuFor(j: Jia, event?: string): Zhu | undefined {
 
 /** 这件事要不要问大门朝向（B-09）：营造各工序、搬家入宅、安床、安灶（与 server/xiangzhu.ts 山重＋MING_SHAN 同，tests 对照）。只看人的事只要生日。 */
 const HOUSE_EVENTS = new Set<string>(['dongtu', 'xiuzao', 'shangliang', 'anmen', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'kaigou', 'chuanjing', 'zuoce', 'xiuchu', 'chaiwu', 'nibi', 'caihua', 'xietu', 'cangku', 'banjia', 'anchuang', 'anzao']);
-export const needsHouse = (event: string) => HOUSE_EVENTS.has(event === 'all' ? event : ruleOf(event as EventId));
+// 室内装修只看日子，不问大门朝向（1.25.0，D-0021 第 13 点）
+export const needsHouse = (event: string) => !NO_SHAN.has(event as EventId) && HOUSE_EVENTS.has(event === 'all' ? event : ruleOf(event as EventId));
 
 // ---------------------------------------------------------------- 多套资料（B-11）
 

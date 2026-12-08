@@ -19,13 +19,13 @@ describe('坐向工具与选日子同一个结论（AI 用户 u1、u4、n3、y3�
     const her: Jia = { birth: '1995-03-01', single: true, sex: '女' };
     expect(zxZhu(her, '午', '1996-05-01')).toEqual({ gz: yearGz('1996-05-01'), nv: yearGz('1996-05-01'), shan: '午', who: ['你', '你'] });
   });
-  it('2027 年 4 月搬家：工具逐日等级与选日子相同；冲妻子的 4/17、4/29 两边都不是好日子', () => {
+  it('2027 年 4 月搬家：工具逐日等级与选日子相同；冲妻子的 4/17（天克地冲）两边都不是好日子；4/29 只冲生肖，比不算妻子时低一等（1.25.0 A-21）', () => {
     const zhu = zxZhu(jia, '子', jia.birth!);
     const month = eventMonth('2027-04', 'banjia', undefined, zhu).days;
     for (const d of month) expect(tierOf(basisOf(d.date, 'banjia', undefined, zhu).judged!)).toBe(tierOf(d));
     const day = (date: string) => month.find((d) => d.date === date)!;
     expect(isGood(day('2027-04-17'))).toBe(false);
-    expect(isGood(day('2027-04-29'))).toBe(false);
+    expect(tierOf(day('2027-04-29'))).toBe('平');
     // 旧工具只发 {shan, gz}，不看妻子，4/17 会当成好日子
     const old = eventMonth('2027-04', 'banjia', undefined, { shan: '子', gz: yearGz(jia.birth) }).days;
     expect(isGood(old.find((d) => d.date === '2027-04-17')!)).toBe(true);

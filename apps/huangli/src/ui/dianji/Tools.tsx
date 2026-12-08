@@ -290,10 +290,10 @@ function HehunTool() {
                 {res.plan.ok.length > 0 && <li><b>也可以</b>{res.plan.ok.map((x) => <p key={x}>{x}</p>)}</li>}
                 {/* 婚凶年、太岁冲新人：整年降一等，仍可办（第三轮 I-04、F-30：与选日子同一套，不说「避开」） */}
                 {res.plan.down.length > 0 && <li><b>整年降一等的年份</b>{res.plan.down.map((x) => <p key={x}>{x}</p>)}</li>}
-                {res.plan.avoidMonths && <li className="is-xiong"><b>每年降一等的月份</b><p>{res.plan.avoidMonths}（古书说对{[!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、')}不利；按节气算，立春起是正月），仍可办</p></li>}
+                {res.plan.avoidMonths && <li className="is-xiong"><b>每年降一等的月份</b><p>{res.plan.avoidMonths}（古书说对{[!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、')}不利；按节气算，立春起是正月），降一等后原本「平」的就成了「凶」</p></li>}
               </ul>
               {/* 第四轮 I-24：合婚只按女方生年挑月份，月里不一定有好日子 */}
-              <p className="dj-lead">这些月份只按两人的生年挑，月里每天还要看宜忌，不一定都有好日子。年份已算婚凶年和太岁冲新人，和「选日子 › 婚嫁」同一套：逢这几年、这几个月降一等，仍可办。具体哪一天能办，以选日子为准。</p>
+              <p className="dj-lead">这些月份只按两人的生年挑，月里每天还要看宜忌，不一定都有好日子。年份已算婚凶年和太岁冲新人，和「选日子 › 婚嫁」同一套：逢这几年、这几个月降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。具体哪一天能办，以选日子为准。</p>
               {res.items.filter((i) => i.verdict === '参考').map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <b>{it.method}</b>
