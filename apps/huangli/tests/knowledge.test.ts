@@ -61,15 +61,20 @@ describe('/api/knowledge', () => {
   // 合法用法极少，列在 DRAFT_OK 里（如风水书的「孤曜仙宫」不是「曜仙」）。
   const DRAFT_WORDS =
     /\[\?\]|[（(]\?[）)]|【j\d|\bj\d{2}[a-z]|更正表|注译者|知识点|遗漏的知识|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|文本层|未实现|外部数据|需外部|输[入出][：:]|推算校验|机读|KX|象辞要点|建议改|仓库笔记|符合率|写成算法|[（(][^）)]*详录|下半页|卷[〇一二三四五六七八九十]+完|十三（略）|在\s+顶|跨\s+；|论梦\s*\d|曜仙|读书笔记\s*\d|\|\s*实现\s*\|/;
+  // 第三轮试用（u4 J-03、n3、u1、n1）：发布前拦截的草稿词。繁简两种写法都列（页面会转繁）
+  const DRAFT_WORDS3 =
+    /校[验驗]|人工[复複][核覈]|需定[阈閾]值|[阈閾]值\s*T\d|pdf|上框|下框|名衔|名銜|\[\?|\?\]|⚑|看来是照抄|R-形|首行表[头頭]|字缺[）)]|原印"|问卦可用|对问卦|^\|\s*\d{4}(?:[–-]\d{4})?\s*\|\s*象辞|在问卦•黄历里用在哪里/i;
   const DRAFT_OK = /孤曜仙宫/;
   const draftHits = (where: string, text: string) =>
-    text.split('\n').flatMap((l, i) => {
-      const bad = DRAFT_WORDS.test(l.replace(DRAFT_OK, '')) || (l.match(/\*\*/g) ?? []).length % 2 === 1;
+    text.split('\n').flatMap((l, i, all) => {
+      // 段落、列表的最后一句以「；」收尾，像没写完（J-04）
+      const half = /；$/.test(l) && !l.trim().startsWith('|') && !(all[i + 1] ?? '').trim();
+      const bad = half || DRAFT_WORDS.test(l.replace(DRAFT_OK, '')) || DRAFT_WORDS3.test(l.trim()) || (l.match(/\*\*/g) ?? []).length % 2 === 1;
       return bad ? [`${where}:${i + 1}: ${l.slice(0, 80)}`] : [];
     });
   it('书目与每篇全文都不含内部语句', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
-    const shown = JSON.stringify(idx.fields.map((f) => f.books.map((b) => [b.title, b.author, b.era, b.about, b.method, b.toc, b.docs.map((d) => d.title)])));
+    const shown = JSON.stringify(idx.fields.map((f) => f.books.map((b) => [b.title, b.author, b.era, b.about, b.method, b.toc, b.docs.map((d) => d.title)]))).replace('The Dream Encyclopedia', ''); // 《解梦大全》原书名（第三轮 m5）
     const sm = shown.match(FORBIDDEN);
     expect(sm ? shown.slice(Math.max(0, sm.index! - 40), sm.index! + 20) : null).toBeNull();
     const bad: string[] = [];
@@ -116,7 +121,7 @@ describe('/api/knowledge', () => {
     }
   });
 
-  it('导读与门类：选篇都在书目里，且白话讲解里有那一节；《四民月令》归岁时·农事', async () => {
+  it('导读与门类：选篇都在书目里，且白话讲解里有那一节；《四民月令》《地母经》归岁时·年景', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const g = guideLinks(idx);
     expect(g.map((x) => x.picks.length)).toEqual(DIANJI_GUIDES.map((x) => x.picks.length));
@@ -125,8 +130,10 @@ describe('/api/knowledge', () => {
       const heads = parseMarkdown(text).flatMap((b) => (b.t === 'h' && b.level <= 3 ? [b.text.replace(/[*`_]/g, '').trim()] : []));
       expect(heads, `${p.book} ${p.section}`).toContain(p.section);
     }
-    expect(idx.fields.find((f) => f.id === 'suishi')!.books.map((b) => b.id)).toEqual(['B020']);
+    expect(idx.fields.find((f) => f.id === 'suishi')!.books.map((b) => b.id)).toEqual(['B020', 'B064']);
     expect(idx.fields.find((f) => f.id === 'minsu')!.books.map((b) => b.id)).not.toContain('B020');
+    // 第三轮 n1：《地母经》不归「民俗·解梦」
+    expect(idx.fields.find((f) => f.id === 'minsu')!.books.map((b) => b.id)).not.toContain('B064');
     // 门类跳转按书目里的门类生成，每个门类都有书
     expect(idx.fields.every((f) => f.books.length > 0)).toBe(true);
   });
@@ -135,12 +142,35 @@ describe('/api/knowledge', () => {
     expect(suggestCandidates(['结婚'])).toEqual(expect.arrayContaining(['嫁娶']));
     expect(suggestCandidates(['嫁娶', '霓虹灯'])).toEqual(expect.arrayContaining(['嫁娶', '霓虹灯']));
     expect(suggestCandidates(['开业吉日'])).toEqual(expect.arrayContaining(['开市吉日', '开业', '吉日']));
+    // 第三轮：粤语、现代说法、英文都给得出古书用词；不截英文、不只调换次序
+    expect(suggestCandidates(['搬屋'])).toEqual(expect.arrayContaining(['入宅', '移徙']));
+    expect(suggestCandidates(['正月开市'])).toContain('正月 开市');
+    expect(suggestCandidates(['Wedding'])).toEqual(['嫁娶']);
+    expect(suggestCandidates(['提车'])).toEqual(expect.arrayContaining(['交易']));
+    expect(suggestCandidates(['入宅', '先后']).every((x) => x.replace(/\s/g, '') !== '先后入宅')).toBe(true);
+    const zy = await find(`q=${encodeURIComponent('正月開市')}`);
+    expect(zy.total === 0 ? zy.suggest : ['有结果']).not.toEqual([]);
     const r = await find(`q=${encodeURIComponent('嫁娶 霓虹灯')}`);
     expect(r.total).toBe(0);
     expect(r.suggest).toEqual(['嫁娶']);
     const hit = await find(`q=${encodeURIComponent('嫁娶')}`);
     expect(hit.suggest).toBeUndefined();
   }, 60000);
+
+  it('第三轮典籍：协纪篇名不重复、滴天髓算法节撤下、六壬段号与校记旗标清掉、地母经标原文', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    const b007 = idx.fields.flatMap((f) => f.books).find((b) => b.id === 'B007')!.docs.map((d) => d.title);
+    expect(b007).toEqual(expect.arrayContaining(['前言、目录，卷一（上） 本原一', '卷七 义例五，卷八（上）', '卷十四 年表一（甲子至癸酉详注）', '卷十四至十九 年表（六十年）']));
+    expect(new Set(b007).size).toBe(b007.length);
+    const doc = async (p: string) => ((await call(`/api/knowledge/doc?p=${encodeURIComponent(p)}`, true)).body as { text: string }).text;
+    const b087 = await doc('knowledge/bazi/B087-滴天髓.md');
+    expect(b087).not.toMatch(/第 1 步|取用神算法|输入|输出|复核/);
+    expect(await doc('knowledge/liuren/B045/07-课经集一-元首至繁昌.md')).not.toMatch(/（\d{4}）/);
+    const b007j9 = await doc('knowledge/zeri/B007/09-卷九-立成.md');
+    expect(b007j9).toContain('（疑涉甲子行而误）');
+    expect(b007j9).not.toContain('⚑');
+    expect(await doc('dianji/B064.md')).toContain('## 六十甲子年歌（原文）');
+  });
 
   it('只认书目里的文件', async () => {
     expect((await call('/api/knowledge/doc?p=../apps/huangli/.env', true)).status).toBe(404);

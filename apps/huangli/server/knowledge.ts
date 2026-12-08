@@ -170,7 +170,8 @@ export async function search(
           for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
           const text = plain(line.replace(/\|/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
           const at = Math.max(0, text.search(res[0]) - 50);
-          out.hits.push({ path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : '') });
+          const table = line.trim().startsWith('|');
+          out.hits.push({ path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) });
         });
       }
       if (n) out.books.push({ id: b.id, title: b.title, field: f.id, n });
@@ -186,15 +187,20 @@ export function suggestCandidates(terms: string[]): string[] {
   const alias = [...Object.values(SEARCH_HINTS), ...Object.values(ALIASES)];
   for (const t of terms) {
     const swap = (a: string) => terms.map((x) => (x === t ? a : x)).join(' ');
-    for (const [w, alts] of Object.entries(SEARCH_HINTS)) if (t.includes(w)) for (const a of alts) out.push(swap(t.replace(w, a)));
+    const lt = t.toLowerCase();
+    for (const [w, alts] of Object.entries(SEARCH_HINTS)) if (lt.includes(w)) for (const a of alts) out.push(swap(lt.replace(w, a)));
     for (const g of alias) if (g.includes(t)) for (const a of g) if (a !== t) out.push(swap(a));
   }
   if (terms.length > 1) for (const t of terms) out.push(terms.filter((x) => x !== t).join(' '));
-  else if ([...terms[0]].length > 2) {
+  // 截短只对汉字词（英文「wedding」截成「we」「ng」没有意义，第三轮 m5）；四字以上先试拆成两个词（「正月开市」→「正月 开市」，n5）
+  else if ([...terms[0]].length > 2 && /\p{Script=Han}/u.test(terms[0])) {
     const c = [...terms[0]];
+    if (c.length >= 4) out.push(`${c.slice(0, 2).join('')} ${c.slice(2).join('')}`);
     out.push(c.slice(0, 2).join(''), c.slice(-2).join(''));
   }
-  return [...new Set(out)].filter((x) => x && x !== terms.join(' '));
+  // 只是把原词调了个顺序的（「入宅 先后」→「先后入宅」）不算建议（y3）；同样的字拆成更多个词的（「正月 开市」）算
+  const same = (x: string) => [...x.replace(/\s+/g, '')].sort().join('');
+  return [...new Set(out)].filter((x) => x && (same(x) !== same(terms.join('')) || x.split(' ').length > terms.length));
 }
 /** 只留真有结果的候选（每篇读一次，最多 4 个）。 */
 async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>): Promise<string[]> {

@@ -2,7 +2,7 @@
  * 繁体显示（D-0019 第 12 条，创始人 2026-12-07「做，按系统语言自动＋顶栏切换」）。
  * 做法：界面照旧用简体写；选了繁体时，把页面上的文字节点和几个提示属性逐字转成繁体，
  * MutationObserver 跟着 React 的每次更新再转（在同一帧绘制之前，不闪）。换回简体时把记下的原字放回去。
- * 不转：古书原文（KEEP 里的几处）、输入框里用户打的字。
+ * 不转：标了 data-nofan 的块（KEEP）、输入框里用户打的字。古书引文与「」里的原文也转（第三轮 K-01）。
  * 字表：fantiData.ts（起名字库生成，见 scripts/build-fanti.ts）；这里补台湾、香港通行字形，和黄历里一简对多繁的字、词。
  */
 import { FAN, JIAN } from './fantiData';
@@ -21,7 +21,7 @@ const WORDS = `
 头发 頭髮 理发 理髮 剃发 剃髮 胎发 胎髮 剪发 剪髮 白发 白髮 毛发 毛髮 发型 髮型 削发 削髮 落发 落髮 束发 束髮 发髻 髮髻 须发 鬚髮 脱发 脫髮 结发 結髮
 后土 后土 天后 天后 皇后 皇后 太后 太后 王后 王后 后妃 后妃
 历史 歷史 经历 經歷 历代 歷代 历来 歷來 阅历 閱歷 来历 來歷 学历 學歷 简历 簡歷 履历 履歷 历经 歷經 历届 歷屆 历时 歷時 历程 歷程 游历 遊歷 亲历 親歷 病历 病歷 历历 歷歷
-干净 乾淨 干燥 乾燥 干旱 乾旱 干枯 乾枯 晒干 曬乾 烘干 烘乾 阴干 陰乾 风干 風乾 干货 乾貨 饼干 餅乾 干杯 乾杯 干脆 乾脆 干涸 乾涸 干爽 乾爽 干湿 乾濕
+干净 乾淨 干燥 乾燥 干旱 乾旱 干枯 乾枯 晒干 曬乾 晾干 晾乾 吹干 吹乾 擦干 擦乾 焙干 焙乾 烘干 烘乾 风干 風乾 干货 乾貨 饼干 餅乾 干杯 乾杯 干脆 乾脆 干涸 乾涸 干爽 乾爽 干湿 乾濕
 干活 幹活 干部 幹部 能干 能幹 骨干 骨幹 树干 樹幹 主干 主幹 干什么 幹什麼 干嘛 幹嘛 苦干 苦幹 实干 實幹 干劲 幹勁 才干 才幹 干练 幹練
 公里 公里 千里 千里 里程 里程 邻里 鄰里 故里 故里 乡里 鄉里 里长 里長
 面条 麵條 面粉 麵粉 寿面 壽麵 面食 麵食
@@ -67,19 +67,28 @@ const WORDS = `
 饥荒 饑荒
 周期 週期 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 周日 週日 周末 週末
 干这 幹這 干那 幹那
+阴干 陰干 阳干 陽干 能干预 能干預 干预 干預
+丑事 醜事 家丑 家醜 丑化 醜化 丑态 醜態 献丑 獻醜 丑八怪 醜八怪
+历尽 歷盡 历劫 歷劫 历练 歷練 历险 歷險 历遍 歷遍
+鬼谷 鬼谷 谷价 穀價 谷熟 穀熟 谷贵 穀貴 谷贱 穀賤 米谷 米穀 禾谷 禾穀 谷米 穀米 百谷 百穀 六谷 六穀 九谷 九穀 谷类 穀類 谷仓 穀倉 谷物 穀物 新谷 新穀
+退出登录 登出 登录 登入 账号 帳號 邮箱地址 電郵地址 邮箱 電郵 粘贴 貼上 获取验证码 取得驗證碼 手机号码 手機號碼 手机号 手機號碼 打印 列印 点击 按此
 `;
+// 港澳另用的写法（香港标准字形「裏」「着」、「公历」叫「西曆」）；台湾与其他地区照上面
+const HK_WORDS = '公历 西曆';
+const HK_CHAR: Record<string, string> = { 里: '裏', 着: '着' };
+const HK = typeof navigator !== 'undefined' && /^zh-(hk|mo)\b/i.test(navigator.language ?? '');
 
 const M = new Map<string, string>();
 {
   const j = [...JIAN];
   const f = [...FAN];
   j.forEach((c, i) => M.set(c, SHAPE[f[i]] ?? f[i]));
-  for (const [k, v] of Object.entries(CHAR)) M.set(k, v);
+  for (const [k, v] of Object.entries({ ...CHAR, ...(HK ? HK_CHAR : {}) })) M.set(k, v);
 }
 /** 首字 → [简, 繁][]，长词在前。 */
 const W = new Map<string, [string, string][]>();
 {
-  const t = WORDS.trim().split(/\s+/);
+  const t = `${WORDS} ${HK ? HK_WORDS : ''}`.trim().split(/\s+/);
   for (let i = 0; i < t.length; i += 2) {
     const list = W.get(t[i][0]) ?? [];
     list.push([t[i], t[i + 1]]);
@@ -130,14 +139,12 @@ export const follow = (s: string) => (cur === 'fan' ? toFan(s) : s);
 
 // ---------------------------------------------------------------- 页面转换
 
-/** 整块照录不转：每日依据的原文引语、「点击看原文与原始依据」里的原文。输入框里的字另见 text()（提示语照转）。 */
-// 「每部书怎么说」里的 .alm-orig（在 li 里）是各书的宜忌名、神煞名，照「宜忌名都转」转；只留「点击看原文与原始依据」那一处
-export const KEEP = '.alm-quote, :not(li) > .alm-orig > :not(summary), script, style, [contenteditable]';
-/** 典籍讲解稿（正文、检索命中句）白话与原文混排：白话转；「」里的原文、引文块、代码照录。 */
-const MIXED = '.dj-md, .dj-hits li span';
-const MIXED_KEEP = 'blockquote, pre, code';
-// shortcut: 只认同一文字节点里的「」；引文中间夹粗体、链接时，后半截会被转。讲解稿若要更严，给原文加专门标记再改这里
-export const toFanOutsideQuotes = (s: string) => s.replace(/([^「]+)|「[^」]*」?/g, (m, a?: string) => (a ? toFan(a) : m));
+/**
+ * 整块不转：特别标了 data-nofan 的原文块（底本本来就是繁体、或要照简体写的字，如起名里的规范简化字）、代码块。
+ * 古书引文、「」里的原文、引文块一律转（第三轮 K-01，创始人定：典籍稿与依据原文都是简体录入的，不转只是保住了简体）。
+ * 输入框里的字另见 text()（提示语照转）。
+ */
+export const KEEP = '[data-nofan], pre, script, style, [contenteditable]';
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 /** 节点 → { 文字或属性名: [React 写的原字, 我们显示的字] } */
 const memo = new WeakMap<Node, Map<string, [string, string]>>();
@@ -154,12 +161,18 @@ function apply(node: Node, key: string, now: string, put: (v: string) => void, c
     m.set(key, [orig, want]);
   } else m?.delete(key);
 }
+// 「周{WEEK[d]}」在 JSX 里是两个文字节点，「周」单独转不出「週」（第三轮 K-04：列表「周四」、详情「週四」混用）
+const WEEK_NEXT = /^[一二三四五六日天末]/;
+const convText = (t: Text) => (s: string) => {
+  const f = toFan(s);
+  const n = t.nextSibling;
+  return f.endsWith('周') && n instanceof Text && WEEK_NEXT.test(n.data) ? `${f.slice(0, -1)}週` : f;
+};
 // textarea 里的字是用户打的（input 的值不是文字节点，本来就碰不到）
 function text(t: Text) {
   const el = t.parentElement;
   if (!el || el.tagName === 'TEXTAREA') return;
-  const mixed = !!el.closest(MIXED);
-  if (!mixed || !el.closest(MIXED_KEEP)) apply(t, '', t.data, (v) => (t.data = v), mixed ? toFanOutsideQuotes : toFan);
+  apply(t, '', t.data, (v) => (t.data = v), convText(t));
 }
 function attrs(el: Element) {
   for (const a of ATTRS) {

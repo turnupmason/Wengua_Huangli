@@ -167,12 +167,22 @@ interface Head { i: number; level: number; text: string; line: number }
 function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>; shown: number }) {
   const [open, setOpen] = useState(false);
   const [far, setFar] = useState(false);
+  // 往下读时浮钮收起，往回翻或读到底再出来，免得压住正文（第三轮 n4、y1、y3、y4）
+  const [hide, setHide] = useState(false);
   const [cur, setCur] = useState<number | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
   useEffect(() => {
-    const on = () => setFar(window.scrollY > 900);
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY;
+      setFar(y > 900);
+      const end = y + window.innerHeight >= document.documentElement.scrollHeight - 120;
+      if (end || y < last - 8) setHide(false);
+      else if (y > last + 8) setHide(true);
+      if (Math.abs(y - last) > 8) last = y;
+    };
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
@@ -217,7 +227,7 @@ function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) =>
   return (
     <>
       {heads.length > 1 && <nav ref={side} className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
-      <div className="dj-fab">
+      <div className={`dj-fab${hide && !open ? ' is-hidden' : ''}`}>
         {heads.length > 1 && <button ref={btn} type="button" className="dj-fab-toc" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
         {far && <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>回到顶部</button>}
       </div>

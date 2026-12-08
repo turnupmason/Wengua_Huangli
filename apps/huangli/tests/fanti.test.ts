@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FAN, JIAN } from '../src/domain/fantiData';
 import { follow, initialLang, setLang, toFan } from '../src/domain/fanti';
 
@@ -7,7 +7,7 @@ describe('简转繁（D-0019 第 12 条）', () => {
 
   it('常见界面句子', () => {
     expect(toFan('今日宜忌')).toBe('今日宜忌');
-    expect(toFan('按要办的事选日子，点击看原文与原始依据')).toBe('按要辦的事選日子，點擊看原文與原始依據');
+    expect(toFan('按要办的事选日子，点击看原文与原始依据')).toBe('按要辦的事選日子，按此看原文與原始依據');
     expect(toFan('这一天本身怎么样')).toBe('這一天本身怎麼樣');
     expect(toFan('为什么宜、为什么忌')).toBe('為什麼宜、為什麼忌');
     expect(toFan('会员状态未取到')).toBe('會員狀態未取到');
@@ -51,23 +51,26 @@ describe('页面转换', () => {
   });
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
-  it('界面转、原文与输入框不转、换回简体复原', async () => {
+  it('界面、引文、原文块都转；标了 data-nofan 的块与输入框不转；换回简体复原', async () => {
     document.body.innerHTML = `
       <button title="点一下换">选日子</button>
       <p class="alm-quote">择吉日而后发</p>
       <details class="alm-orig"><summary>点击看原文与原始依据</summary><p>玉匣记：宜搬家</p></details>
       <div class="dj-md"><p>书里说：「择吉日而后发」，后来</p><blockquote>择日而后发</blockquote></div>
+      <p id="nf">规范简化字<span data-nofan>「郑」「咏」</span></p>
       <input placeholder="输入梦里见到的" value="头发">
       <textarea>这里</textarea>`;
     setLang('fan', false);
     const $ = (s: string) => document.querySelector(s)!;
     expect($('button').textContent).toBe('選日子');
     expect($('button').getAttribute('title')).toBe('點一下換');
-    expect($('summary').textContent).toBe('點擊看原文與原始依據');
-    expect($('.alm-quote').textContent).toBe('择吉日而后发');
-    expect($('.alm-orig p').textContent).toBe('玉匣记：宜搬家');
-    expect($('.dj-md p').textContent).toBe('書裡說：「择吉日而后发」，後來');
-    expect($('.dj-md blockquote').textContent).toBe('择日而后发');
+    expect($('summary').textContent).toBe('按此看原文與原始依據');
+    // 第三轮 K-01：古书引文是简体录入的，繁体页一律转，不再夹着简体
+    expect($('.alm-quote').textContent).toBe('擇吉日而後發');
+    expect($('.alm-orig p').textContent).toBe('玉匣記：宜搬家');
+    expect($('.dj-md p').textContent).toBe('書裡說：「擇吉日而後發」，後來');
+    expect($('.dj-md blockquote').textContent).toBe('擇日而後發');
+    expect($('#nf').textContent).toBe('規範簡化字「郑」「咏」');
     expect(($('input') as HTMLInputElement).value).toBe('头发');
     expect($('input').getAttribute('placeholder')).toBe('輸入夢裡見到的');
     expect($('textarea').textContent).toBe('这里');
@@ -85,6 +88,66 @@ describe('页面转换', () => {
     expect($('button').textContent).toBe('换个日子');
     expect(p.textContent).toBe('会员');
     expect($('summary').textContent).toBe('点击看原文与原始依据');
+    expect($('.alm-quote').textContent).toBe('择吉日而后发');
     expect(follow('黄历')).toBe('黄历');
   });
+
+  it('「周」「四」分成两个文字节点也转成「週四」；「周公」不动（第三轮 K-04）', async () => {
+    const small = document.createElement('small');
+    small.append('周', '四');
+    const gong = document.createElement('p');
+    gong.append('周', '公解梦');
+    document.body.append(small, gong);
+    setLang('fan', false);
+    expect(small.textContent).toBe('週四');
+    expect(gong.textContent).toBe('周公解夢');
+    // 后来插进页面的也一样（React 先建好整个元素再插入）
+    const late = document.createElement('small');
+    late.append('周', '末');
+    document.body.append(late);
+    await tick();
+    expect(late.textContent).toBe('週末');
+  });
+});
+
+/**
+ * 错转词表（第三轮 K-02、K-03、K-06）：用户在繁体页上实际看到的错转，逐条钉住。
+ * 新发现的错转加在这里，再补 fanti.ts 的 WORDS。
+ */
+const WRONG: [string, string][] = [
+  // K-02：天干的阴阳不是晒干
+  ['阳干顺行，阴干逆行', '陽干順行，陰干逆行'],
+  ['晒干、晾干、阴干', '曬乾、晾乾、陰干'],
+  // K-03
+  ['历尽一生荣辱', '歷盡一生榮辱'],
+  ['鬼谷子', '鬼谷子'],
+  ['不能干预', '不能干預'],
+  ['谷价', '穀價'],
+  ['江东谷熟', '江東穀熟'],
+  ['三五年内见寡妇丑事', '三五年內見寡婦醜事'],
+  ['丑时、丑日', '丑時、丑日'],
+  ['周公解梦', '周公解夢'],
+  // K-06 港台用词
+  ['新账号登录', '新帳號登入'],
+  ['退出登录', '登出'],
+  ['邮箱地址', '電郵地址'],
+  ['可以粘贴给家人', '可以貼上給家人'],
+  ['获取验证码', '取得驗證碼'],
+  ['手机号登录', '手機號碼登入'],
+  ['手机号码', '手機號碼'],
+  ['预览即打印内容', '預覽即列印內容'],
+];
+it.each(WRONG)('错转词表：%s → %s', (j, f) => expect(toFan(j)).toBe(f));
+
+it('港澳用「裏」「着」「西曆」，台湾与其他地区用「裡」「著」', async () => {
+  const spy = vi.spyOn(navigator, 'language', 'get').mockReturnValue('zh-HK');
+  try {
+    vi.resetModules();
+    const hk = await import('../src/domain/fanti');
+    expect(hk.toFan('这里空着，公历')).toBe('這裏空着，西曆');
+  } finally {
+    spy.mockRestore();
+    vi.resetModules();
+  }
+  expect(toFan('这里空着，公历')).toBe('這裡空著，公曆');
 });

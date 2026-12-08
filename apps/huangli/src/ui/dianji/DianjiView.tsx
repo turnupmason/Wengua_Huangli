@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, dianjiAccess, guideLinks, isTrialDoc, searchHints, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -103,11 +103,38 @@ function lixueNote(idx: DianjiIndex) {
   return b && s ? docHref(b.id, b.docs[0].path, `&s=${encodeURIComponent(s)}`) : null;
 }
 
+/** 六壬、奇门、七政、日本历注这类专门的书排到后面、默认收起，首页不那么长（第三轮 m1、m5、y4）。 */
+const DEEP_FIELDS = ['liuren', 'qimen', 'tianwen', 'daojiao', 'riben'];
+
 function Home({ ctx }: { ctx: Ctx }) {
   const idx = ctx.index;
   const lixue = idx && lixueNote(idx);
   const guides = guideLinks(idx);
   const [guide, setGuide] = useState<string | null>(null);
+  const deep = idx?.fields.filter((f) => DEEP_FIELDS.includes(f.id)) ?? [];
+  const common = idx?.fields.filter((f) => !DEEP_FIELDS.includes(f.id)) ?? [];
+  const field = (f: DianjiIndex['fields'][number]) => {
+    const def = fieldOf(f.id);
+    return (
+      <section key={f.id} id={`dj-f-${f.id}`} className="dj-field">
+        <h2>
+          {def?.label ?? f.id}
+          <small>{def?.blurb}</small>
+        </h2>
+        <ul className="dj-books">
+          {f.books.map((b) => (
+            <li key={b.id}>
+              <a href={`#/dianji/book?b=${b.id}`}>
+                <b>{b.title}</b>
+                <small className="dj-by">{b.author} · {b.era}</small>
+                <span>{b.about}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  };
   return (
     <div className="dj-page">
       <header className="dj-head">
@@ -119,14 +146,23 @@ function Home({ ctx }: { ctx: Ctx }) {
         <SearchBox />
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到「<a href="#/tuisuan">推算</a>」。每本书的第一篇白话讲解免费试读。
-        {lixue && <> 选日子理由里说的《历学会通》，收在《选择》卷五，<a href={lixue}>在这里读</a>。</>}
+        要动手算，例如合婚、看房子朝向配日子，请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。每本书的第一篇白话讲解免费试读。
+        {lixue && <> 选日子理由里说的《历学会通》，收在《选择》卷五，<a className="dj-inline" href={lixue}>在这里读</a>。</>}
       </p>
       {!idx && <p className="alm-state">正在取书目…</p>}
       {idx && idx.fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
-          {idx.fields.map((f) => (
-            <button key={f.id} type="button" onClick={() => document.getElementById(`dj-f-${f.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          {[...common, ...deep].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => {
+                const el = document.getElementById(`dj-f-${f.id}`);
+                const box = el?.closest('details');
+                if (box) box.open = true; // 专门的书收在折叠框里，先打开
+                el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
               {fieldOf(f.id)?.label ?? f.id}
             </button>
           ))}
@@ -135,7 +171,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
           <h3>不知从哪读起？按要办的事先读这几篇</h3>
-          {/* 手机上一次只摊开一件事，免得首页更长 */}
+          {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
           <div className="dj-guide-tabs" role="group" aria-label="要办的事">
             {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={() => setGuide(g.id)}>{g.label}</button>)}
           </div>
@@ -154,28 +190,16 @@ function Home({ ctx }: { ctx: Ctx }) {
           ))}
         </section>
       )}
-      {idx?.fields.map((f) => {
-        const def = fieldOf(f.id);
-        return (
-          <section key={f.id} id={`dj-f-${f.id}`} className="dj-field">
-            <h2>
-              {def?.label ?? f.id}
-              <small>{def?.blurb}</small>
-            </h2>
-            <ul className="dj-books">
-              {f.books.map((b) => (
-                <li key={b.id}>
-                  <a href={`#/dianji/book?b=${b.id}`}>
-                    <b>{b.title}</b>
-                    <small className="dj-by">{b.author} · {b.era}</small>
-                    <span>{b.about}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {common.map(field)}
+      {deep.length > 0 && (
+        <details className="pro-card dj-deep">
+          <summary>
+            专门的术数与天文书
+            <small>{deep.map((f) => fieldOf(f.id)?.label ?? f.id).join('、')}，共 {deep.reduce((n, f) => n + f.books.length, 0)} 部</small>
+          </summary>
+          {deep.map(field)}
+        </details>
+      )}
       <Provenance />
     </div>
   );
@@ -328,15 +352,20 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     return s.split(re).map((x, i) => (i % 2 ? <mark key={i}>{x}</mark> : x));
   };
   // 同一篇里连着几处文字完全一样（如协纪卷十一几页都有「开市」小标题）：只列第一处，注明还有几处（第二轮试用 u4）
-  const groups = new Map<string, (DianjiSearch['hits'][number] & { more: number })[]>();
+  // 同一张表连着命中几行（日表整行都是神煞名）：收成一行摘要「这张表里有 N 行」，点进去看第一行（第三轮 y1、n1、u4）
+  const groups = new Map<string, (DianjiSearch['hits'][number] & { more: number; rows: number })[]>();
   for (const h of ready?.hits ?? []) {
     const g = groups.get(h.path) ?? [];
     const last = g[g.length - 1];
     if (last && last.text === h.text) last.more++;
-    else g.push({ ...h, more: 0 });
+    else if (last && h.table && last.table && last.heading === h.heading) last.rows++;
+    else g.push({ ...h, more: 0, rows: 1 });
     groups.set(h.path, g);
   }
+  // 每篇里先列正文句子，表格摘要排在后面
+  for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
+  const notes = searchNotes(q);
   const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
   const all = ready?.books.reduce((n, b) => n + b.n, 0) ?? 0;
   const fieldN = (id: string) => ready?.books.filter((b) => b.field === id).reduce((n, b) => n + b.n, 0) ?? 0;
@@ -357,14 +386,18 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         <p className="dj-note">繁体、简体都能搜到。</p>
       </header>
-      {hints.length > 0 && (
+      {(hints.length > 0 || notes.length > 0) && (
         <p className="dj-hint">
-          {hints.map((h) => (
-            <span key={h.word}>
-              古书里「{h.word}」多写作（点一下改搜）：
-              {h.alts.map((a) => <a key={a} href={searchHref({ q: q.replace(h.word, a) })} aria-label={`改搜「${q.replace(h.word, a)}」`}>{a}</a>)}
-            </span>
-          ))}
+          {notes.map((n) => <span key={n}>{n}</span>)}
+          {hints.map((h) => {
+            const to = (a: string) => q.toLowerCase().replace(h.word, a);
+            return (
+              <span key={h.word}>
+                古书里「{h.word}」多写作（点一下改搜）：
+                {h.alts.map((a) => <a key={a} href={searchHref({ q: to(a) })} aria-label={`改搜「${to(a)}」`}>{a}</a>)}
+              </span>
+            );
+          })}
         </p>
       )}
       <Gate feature="search" ctx={ctx} title="全文检索">
@@ -380,11 +413,17 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             </p>
             {ready.total === 0 && (
               <div className="dj-hint">
-                <span>
-                  没找到。繁体、简体已经一起查过了。可以少打几个字，或换个古书里的说法
-                  {ready.suggest?.length ? '，比如（点一下改搜）：' : '。'}
-                  {ready.suggest?.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
-                </span>
+                {ready.suggest?.length ? (
+                  <span>
+                    没找到。繁体、简体已经一起查过了。换成下面的说法查得到（点一下改搜）：
+                    {ready.suggest.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
+                  </span>
+                ) : (
+                  <span>
+                    没找到。繁体、简体已经一起查过了。古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
+                    {COMMON_TERMS.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
+                  </span>
+                )}
               </div>
             )}
             {(ready.books.length > 1 || fb || ff) && (
@@ -416,7 +455,11 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                         <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={savePos}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
                           {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{h.heading}</small>}
-                          <span>{mark(h.text)}</span>
+                          {h.rows > 1 ? (
+                            <span className="dj-hit-table">表格里有 {h.rows} 行提到「{q}」，点开看整张表</span>
+                          ) : (
+                            <span>{mark(h.text)}</span>
+                          )}
                           {h.more > 0 && <small>同样的字句接着还有 {h.more} 处</small>}
                         </a>
                       </li>

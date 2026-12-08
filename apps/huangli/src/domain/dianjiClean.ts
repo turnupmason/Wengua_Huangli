@@ -15,10 +15,10 @@ export const INTERNAL =
  * 白话书页（docs/dianji/）不套用：那里的「本页」「空白」是正文用语。
  */
 export const DRAFT =
-  /更正|注译者|知识点|遗漏的|未载的|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|影像|文本层|未实现|外部数据|外部表|需外部|译注本|推算校验|机读|疑点|KX|建议改|仓库|符合率|写成算法|下半页|半页|卷[〇一二三四五六七八九十]+完|空白|本页|本段|他段|各段|演变图|\d+\s*幅|输[入出][：:]|回验|校记|放大|刘本|孙本|本稿|主稿|据图|可删|读不清|待查|自拟|整理者|任务书|叶序|\{"|(?<![人代家宋唐明清])笔记|[在跨见]\s+(?:[顶底；;，。、]|$)/;
+  /更正|注译者|知识点|遗漏的|未载的|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|影像|文本层|未实现|外部数据|外部表|需外部|译注本|推算校验|机读|疑点|KX|建议改|仓库|符合率|写成算法|下半页|半页|卷[〇一二三四五六七八九十]+完|空白|本页|本段|他段|各段|演变图|\d+\s*幅|输[入出][：:]|回验|校记|放大|刘本|孙本|本稿|主稿|据图|可删|读不清|待查|自拟|整理者|任务书|叶序|校验|人工复核|需定阈值|阈值\s*T\d|pdf|首行表头|问卦可用|对问卦|\{"|(?<![人代家宋唐明清])笔记|[在跨见]\s+(?:[顶底；;，。、]|$)/;
 /** 知识稿里这些标题下的整节不显示（编辑过程，不是书的内容）。 */
 const DRAFT_SECTION =
-  /更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|^Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|^\(?[a-d]\)|^[a-d]\d\s/;
+  /取用神算法|回归测试|可编程程度|更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|^Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|^\(?[a-d]\)|^[a-d]\d\s/;
 /** 知识稿里这些小标题改名：书的内容保留，只换掉编辑口吻的标题。 */
 const DRAFT_HEADING: [RegExp, string][] = [
   [/^.*(?:遗漏|漏记|未收|未记|缺|未载|没有)的知识点.*$/, '补记'],
@@ -35,6 +35,9 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
   let t = s
     // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
     .replace(/\s*(?:\[\?\]|[（(]\?[）)])/g, '')
+    // 「敬堂[?敬安]」：疑当作某字；「四[鳊?]」：原印字迹不清（第三轮 u4）
+    .replace(/\[\?\s*([^\]\s]+)\]/g, '（疑作$1）')
+    .replace(/\[([^\]\s?]+)\?\]/g, '$1（字迹不清）')
     .replace(/\*\*(.+?)\*\*/g, (m, x: string) => (/[。；;]$/.test(x) ? `**${x.slice(0, -1)}**${x.slice(-1)}` : m))
     .replace(/B\d{3}(?=\s*《)/g, '')
     .replace(/B(\d{3})(?!\d)/g, (_, n) => titles[`B${n}`] ?? '')
@@ -51,8 +54,19 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(]?\[\d{2,5}\](?:\s*[–\-]\s*\[\d{2,5}\])?[）)]?/g, '')
     .replace(/[（(]?¶\d+(?:\s*[–\-]\s*¶?\d+)?[）)]?/g, '')
     .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, '');
+  // 《玉管照神局》「上框／下框：卷上 叶2」是版面位置，整条不显示（第三轮 u4）
+  if (strict && /^(?:上框|下框)/.test(t)) return '';
   if (strict)
     t = t
+      // 编辑旗标 ⚑ 改成正式校记「按：原印某，当作某」（第三轮 n3、u4）
+      .replace(/[，,]?\s*⚑字误[^）)]*/g, '')
+      .replace(/[（(]\s*⚑\s*[=＝]\s*/g, '（当作')
+      .replace(/\s*⚑\s*[=＝]\s*/g, '，当作')
+      .replace(/(^|[—–\-；;。：:]\s*)⚑\s*/g, '$1按：')
+      .replace(/\s*[（(]⚑[）)]|\s*⚑/g, '')
+      .replace(/看来是照抄([^）)]+)/g, '疑涉$1而误')
+      // 「可编程规则 R-形-1」：整理时的规则代号
+      .replace(/R-形-(\d)/g, (_, n: string) => `第${CN[Number(n)]}条`)
       // 知识稿里以数字起头的括注是页段位置，如「（126，卷二末，边界）」；「（属某书详录）」「（见 02 稿）」是篇间指引
       .replace(/[（(]\s*\d+[，,、][^（）()]*[）)]/g, '')
       .replace(/[（(][^（）()]*(?:详录|\d\s*稿)[^（）()]*[）)]/g, '')
@@ -110,6 +124,8 @@ function eachTable(
   dropCol: (head: string, body: string[]) => boolean,
   dropTable: (head: string[]) => boolean = () => false,
   cell: (head: string, c: string) => string = (_, c) => c,
+  /** 整张表的列都该去掉时（如「段｜知识点」，表头都是内部字样），只去这些位置列，正文列留着 */
+  must: (head: string) => boolean = () => false,
 ) {
   for (let i = 0; i < out.length; i++) {
     if (!out[i].startsWith('|') || !SEP.test(out[i + 1] ?? '')) continue;
@@ -121,7 +137,8 @@ function eachTable(
     if (dropTable(head.map((c) => c.trim()))) {
       for (let k = i; k < j; k++) out[k] = '';
     } else {
-      const drop = head.map((h, c) => dropCol(h.trim(), rows.slice(2).map((r) => r[c]?.trim() ?? '')));
+      let drop = head.map((h, c) => dropCol(h.trim(), rows.slice(2).map((r) => r[c]?.trim() ?? '')));
+      if (drop.every(Boolean)) drop = head.map((h) => must(h.trim()));
       const keep = drop.every(Boolean) ? rows : rows.map((r) => r.filter((_, c) => !drop[c]));
       const lines = keep.map((r) => `|${r.join('|')}|`);
       const body = lines.slice(2).filter((l) => !/^\|[\s|]*\|$/.test(l));
@@ -140,12 +157,17 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
   const lines = cleanMarkdown(src, strict).split('\n');
   // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
   // 表头注「（…页）」的列：条目后的页码去掉（如《解梦大全》主题索引「论梦 18–24」）
+  const loc = (h: string) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h));
   eachTable(
     lines,
-    (h) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h)) || (!!h && !cleanText(h, titles, strict)),
+    (h) => loc(h) || (!!h && !cleanText(h, titles, strict)),
     (head) => strict && head.includes('实现'),
     (h, c) => (/页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
+    loc,
   );
+  // 《六壬大全》分篇里「元首婚谐（2657）」的括注是原稿段号（第三轮 u1）
+  if (/^knowledge\/liuren\/B045\//.test(path))
+    for (let i = 0; i < lines.length; i++) lines[i] = lines[i].replace(/\s*[（(]\d{3,4}(?:\s*[、，,–-]\s*\d{3,4})*[）)]/g, '');
   // 代码块整块判断：含内部字样（脚本命令、哈希、路径）的整块不显示，其余原样
   for (let i = 0; i < lines.length; i++) {
     if (!lines[i].startsWith('```')) continue;
@@ -178,6 +200,12 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     const next = out[j]?.match(/^(#{1,6})\s/);
     if (j >= out.length || (next && next[1].length <= h[1].length)) out[i] = '';
   }
+  // 段落、列表的最后一句以「；」收尾（后句被去掉或原稿如此）像没写完，改成句号（第三轮 u1、n1）
+  code = false;
+  for (let i = 0; i < out.length; i++) {
+    if (out[i].startsWith('```')) code = !code;
+    else if (!code && /；$/.test(out[i]) && !out[i].trim().startsWith('|') && !out[i + 1]?.trim()) out[i] = `${out[i].slice(0, -1)}。`;
+  }
   return out.join('\n');
 }
 
@@ -190,7 +218,7 @@ export function cleanTitle(s: string, titles: Record<string, string> = {}): stri
   if (detail) return `详注（${cn(/[A-E]/.test(detail[1]) ? detail[1].charCodeAt(0) - 64 : Number(detail[1]))}）`;
   const juan = last.match(/^卷(\d+)-(\d+)$/);
   if (juan) return `卷${cn(Number(juan[1]))}至卷${cn(Number(juan[2]))}`;
-  return cleanText(
+  const t = cleanText(
     last
       .replace(/^B\d{3}-?/, '')
       .replace(/^\d{2}-¶\d+-\d+-/, '')
@@ -200,7 +228,17 @@ export function cleanTitle(s: string, titles: Record<string, string> = {}): stri
       .replace(/[-_]/g, ' '),
     titles,
   );
+  return TITLE_FIX[t] ?? t;
 }
+/** 《协纪》分篇按文件名取名时重复、跨卷的几篇，改成读得懂的篇名（第三轮 n1）。 */
+const TITLE_FIX: Record<string, string> = {
+  '前言目录 卷一上': '前言、目录，卷一（上） 本原一',
+  '卷一下 本原一': '卷一（下） 本原一',
+  '卷七 义例五 卷八上': '卷七 义例五，卷八（上）',
+  '卷八 义例六': '卷八（下） 义例六',
+  '卷十四 年表一': '卷十四 年表一（甲子至癸酉详注）',
+  '卷十四至十九 年表': '卷十四至十九 年表（六十年）',
+};
 
 /** 泛称或接上篇的小标题，不拿来当篇名。 */
 const GENERIC_HEAD = /^(正文|目录|全书|版本|书名页|.*体例|章首说明|附录标题|表的结构|机读表|逐字表|未见)|（续）|\(续\)|末[：:例]|之末|^衔接|疑点|页眉|后半$|说明」?$/;

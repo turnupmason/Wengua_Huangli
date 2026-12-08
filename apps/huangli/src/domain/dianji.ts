@@ -34,8 +34,9 @@ export const FIELDS: DianjiField[] = [
   { id: 'qinxing', label: '禽星', blurb: '演禽、二十八宿值日' },
   { id: 'xiangshu', label: '相术', blurb: '相法' },
   // 《四民月令》按月安排农事家事，原归「民俗·解梦」不对（第二轮试用 n4）
-  { id: 'suishi', label: '岁时·农事', blurb: '按月令安排农事、蚕桑与家事' },
-  { id: 'minsu', label: '民俗·解梦', blurb: '年景、梦与人生' },
+  // 《地母经》是按年看年景收成的经卷，不是梦书，从「民俗·解梦」挪到这里（第三轮 n1）
+  { id: 'suishi', label: '岁时·年景', blurb: '按月令安排农事家事，按年看年景收成' },
+  { id: 'minsu', label: '民俗·解梦', blurb: '梦书与人生' },
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气·医时', blurb: '五运六气、时日宜忌', health: true },
@@ -49,7 +50,8 @@ export interface DianjiDoc { path: string; title: string }
 /** id 只用于地址，不显示；书名、摘要、目录都已清理。 */
 export interface DianjiBook { id: string; title: string; field: string; author: string; era: string; about: string; method: string; toc: string[]; docs: DianjiDoc[] }
 export interface DianjiIndex { fields: { id: string; books: DianjiBook[] }[]; docCount: number }
-export interface DianjiHit { path: string; title: string; book: string; line: number; heading: string; text: string }
+/** table：命中的是表格的一行（界面把同一张表的几行收成一行摘要）。 */
+export interface DianjiHit { path: string; title: string; book: string; line: number; heading: string; text: string; table?: boolean }
 /** 检索一页的处数；按书、按门类筛选时 total 为筛选后的处数，books 为不筛选时每本书的处数（给筛选框用）。 */
 export const SEARCH_PAGE = 50;
 export interface DianjiSearch {
@@ -78,8 +80,33 @@ export const SEARCH_HINTS: Record<string, string[]> = {
   // 港台叫「通胜」（忌「书」音同「输」），即通书；《象吉通书》是其源头之一
   通胜: ['通书', '象吉通书'],
   通勝: ['通书', '象吉通书'],
+  // 第三轮试用：粤语、现代说法、英文（u4、y1、y2、y3、y4、m5）
+  搬屋: ['入宅', '移徙'],
+  入伙: ['入宅'],
+  考试: ['应试', '赴举'],
+  面试: ['上官赴任', '应试'],
+  求职: ['上官赴任'],
+  上班: ['上官赴任'],
+  婚纱: ['裁衣', '嫁娶'],
+  摆酒: ['嫁娶', '会亲友'],
+  提车: ['交易', '纳财'],
+  买车: ['交易', '纳财'],
+  买房: ['交易', '入宅'],
+  wedding: ['嫁娶'],
+  marriage: ['嫁娶'],
+  moving: ['入宅', '移徙'],
+  funeral: ['安葬'],
+  business: ['开市'],
 };
-export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.includes(w)).map(([word, alts]) => ({ word, alts }));
+/** 检索词旁的一句说明（第三轮 n5：通胜是什么）。 */
+export const SEARCH_NOTES: Record<string, string> = {
+  通胜: '通胜即通书，粤人避「输」字，把「通书」叫作「通胜」。',
+  通勝: '通胜即通书，粤人避「输」字，把「通书」叫作「通胜」。',
+};
+/** 检索 0 处又没有改搜建议时，列出古书里最常见的用事名（点一下改搜）。 */
+export const COMMON_TERMS = ['嫁娶', '入宅', '移徙', '开市', '动土', '安葬', '出行', '纳采', '上官赴任', '应试'];
+export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.toLowerCase().includes(w)).map(([word, alts]) => ({ word, alts }));
+export const searchNotes = (q: string) => [...new Set(Object.entries(SEARCH_NOTES).filter(([w]) => q.includes(w)).map(([, n]) => n))];
 
 /**
  * 书目首页的导读：按要办的事，各挑 2–3 篇先读。都链接到该书第一篇（白话讲解，免费试读）里的某一节。
@@ -122,6 +149,34 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B096', section: '读音', why: '名字顺不顺口、声调怎么配，最实在的讲究' },
       { book: 'B096', section: '重名问题', why: '为什么要避开重名、怎样避' },
       { book: 'B093', section: '姓名判断术从哪里来（第三章）', why: '五格算名从日本传来，读了心里有数' },
+    ],
+  },
+  // 第三轮试用：考试求职（y4）、宝宝孕产（n2、m3、y3）、年轻人爱看的题材（y1）
+  {
+    id: 'kaoshi',
+    label: '考试求职',
+    picks: [
+      { book: 'B011', section: '应试赴举', why: '老通书里赴考挑什么日子，今天考试、面试可作参考' },
+      { book: 'B011', section: '上官赴任', why: '上任、入职挑日子的老讲究' },
+      { book: 'B018', section: '仕进与学业', why: '老黄历里读书、求官的宜忌' },
+    ],
+  },
+  {
+    id: 'baobao',
+    label: '宝宝孕产',
+    picks: [
+      { book: 'B050', section: '胎神', why: '胎神每月在哪，怀孕时家里动土、搬东西的老讲究' },
+      { book: 'B052', section: '二、逐月养胎', why: '孙思邈讲怀孕每个月怎样调养（文化参考，不作医疗建议）' },
+      { book: 'B013', section: '小儿诸事与关煞', why: '小儿剃头、断乳、穿耳挑日子，和旧时说的小儿关煞' },
+    ],
+  },
+  {
+    id: 'nianqing',
+    label: '阴阳师·面相·桃花',
+    picks: [
+      { book: 'B072', section: '这部书是什么', why: '题安倍晴明的日本阴阳道历注，阴阳师故事里的那一套' },
+      { book: 'B082', section: '卷上二：陈抟先生风鉴——形神气色的总纲', why: '古人看面相先看什么：形、神、气、色' },
+      { book: 'B080', section: '桃花', why: '命里的桃花怎么看，墙内墙外各指什么' },
     ],
   },
 ];
