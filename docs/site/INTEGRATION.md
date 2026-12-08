@@ -28,16 +28,17 @@
    - 必须用 `npm run build:site`，不能用 `npm run build`：后者接口打到 `/api/almanac`，在 wengualabs.com 上会打到原问卦的旧接口。
    - 在 Windows 的 Git Bash 里不要写 `VITE_API_BASE=/huangli npm run build`：MSYS 会把 `/huangli` 改写成 `C:/Program Files/Git/huangli`。`build:site` 走 Vite 的 `--mode site` 读 `.env.site`，没有这个问题。
 2. **「典籍」与「推算」在 Worker 上**（2026-12-07 已做）：`npm run build:site` 最后跑 `scripts/build-kb.ts`，把书目（built.json）、每本书清理后的讲解稿（book/Bxxx.json）、解梦表（dream.json）与机读数据放进 `dist/kb/`；`worker/index.ts` 的 `/api/knowledge/*` 经 ASSETS 绑定读现成结果（每个接口 1 次读取，检索 46 次），会员把关与开发服务器相同；`/kb/*` 先进 Worker 回 404，不能绕过会员直接下载。最初让 Worker 冷启动自己读原稿建书目，线上超出内存／CPU 回 1101，故改为构建时算好。
-3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「打开网页版」按钮链到网页版首页 `/huangli/app/`（网页版没有直接打开开通页的地址），在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个按钮改成「即将开放」并加 `aria-disabled="true"`。
+3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「打开网页版」按钮链到网页版首页 `/huangli/app/`（网页版没有直接打开开通页的地址），在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个会员卡的按钮换成不带链接的文字「即将开放」（页面已不带禁用按钮的样式）。
 4. Supabase 回跳地址（R4）：原仓库 `site/README.md` 记 Redirect URLs 已有 `https://wengualabs.com/**`，已覆盖 `/huangli/app/`，不用再加；接入后登录时核对一次。
 5. **官网改动已做好**：原仓库分支 **`site/wengualabs-home`**（见第 3 节）。顺序：先完成上面第 1 步，再把这个分支合并进原仓库 main。
 
 ## 1. 介绍页 `/huangli`（只加文件）
 
 - 复制本仓库 `site/huangli/index.html` → 原仓库 `site/public/huangli/index.html`
-- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、pro、dianji 四张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
+- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、pro 三张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
 - 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。
 - 页面内所有「打开」按钮都指向 `/huangli/app/`（带尾斜杠）或其 hash 路由。
+- 页面结构（2026-12-07 第三版，第二轮试用 M）：首屏（主按钮「打开网页版」）→ 三个场景 `#scenes`（结婚、搬家、开业／起名）→ 为什么可信 `#why`（三条＋对照表）→ 推算 `#tools`（起名放第一）→ 价格 `#price` → 给择日师 `#pro` → 常见问题 `#faq`，最后一条是折叠的「方法与依据」`#method`（等级怎么定、其余各书做什么、填了「我家」以后、历法、书目，都写白话）。顶栏吸顶，手机上也有「场景、价格、问答」三个锚点。配色照 App `apps/huangli/src/app.css` 的米纸底、朱红点缀，跟随系统深浅色；正文与按钮文字对比度都过 AA（浅色朱红按钮 `#93372d` 白字 7.4:1，深色 `#a8483a` 白字 5.8:1）。手机 375 宽约 7,750px，1440 宽约 5,360px。
 
 ## 2. 网页版 `/huangli/app/`：官网 Worker 转发
 
@@ -125,15 +126,15 @@
 
 | 文案 | 依据 |
 |---|---|
-| 主标题「按要办的事挑日子，每一天都说清为什么」（AI 用户 u3：主标题要讲用户得到什么）；「五十一部典籍（其中古籍 41 部、当代著作 10 部）」（创始人 2026-12-07 定，不再统称古籍；当代 10 部：起名五本、《八字合婚》《解梦大全》《中华择吉》《择吉术》《择吉通书》） | 典籍频道书目（`apps/huangli/src/domain/dianjiBooks.ts`；2026-12-07 第八批起 51 部，含五部当代起名书，书架「起名」一栏）；「244 篇」＝ `npm run build:site` 输出的 kb 篇数 |
-| 七部古书逐日合看（《协纪》《诹吉》合一票，共六票）、五个等级；「古书论日」另列五部原话、不评等级 | D-0008、D-0010，`server/zonghe.ts`；`src/domain/bookDay.ts` |
+| 主标题「按要办的事挑日子，每一天都说清为什么」（AI 用户 u3：主标题要讲用户得到什么）；「五十一部典籍（其中古籍 41 部、当代著作 10 部）」（创始人 2026-12-07 定，不再统称古籍；当代 10 部：起名五本、《八字合婚》《解梦大全》《中华择吉》《择吉术》《择吉通书》） | 典籍频道书目（`apps/huangli/src/domain/dianjiBooks.ts`；2026-12-07 第八批起 51 部，含五部当代起名书，书架「起名」一栏）。页面现在不写篇数；若要再写，以 `npm run build:site` 输出的 kb 篇数为准（第一批时为 243） |
+| 七部古书逐日合看（《协纪》《诹吉》合一票，共六票）、五个等级；「方法与依据」与问答里的分等说法：没有一部说忌、多部说宜＝上吉（代码：说宜 ≥ 3 部，少数情况 2 部），没有书说忌、说宜的少＝次吉，有书说忌但说宜的多＝平，说忌不少于说宜＝凶，《协纪》诸事不宜＝大凶；「古书论日」另列五部原话、不评等级 | D-0008、D-0010，`server/zonghe.ts`；`src/domain/bookDay.ts` |
 | 102 件事、11 类 | 规则集共 106 个入口，选日子不显示「牛马羊」四项（创始人 2026-12-07；`HIDDEN_EVENTS`）；`EVENT_GROUPS` 共 12 组，去掉「常用」（快捷组，与其他组重复）为 11 类 |
-| 可查 1901-02-19 至 2099-12-31，共 72,635 天，都与香港天文台逐日比对过（比对本身覆盖 1901–2100 共 73,049 天）；对照表「近 200 年」 | `src/domain/almanacShared.ts` `MIN_DAY`／`MAX_DAY`；`tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
+| 可查 1901-02-19 至 2099-12-31，共 72,635 天，都与香港天文台逐日比对过（比对本身覆盖 1901–2100 共 73,049 天） | `src/domain/almanacShared.ts` `MIN_DAY`／`MAX_DAY`；`tests/calendar-hko.test.ts`、`docs/calendar/HKO_COMPARISON.md` |
 | 价格、3 天免费、免费与会员的分界；「新账号自带 3 天会员，不用绑卡，到期自动结束」＋「订阅前 3 天免费，期间取消不扣款，之后自动续费」 | D-0017、D-0009，`src/domain/products.ts`、`src/domain/dianji.ts` `DIANJI_ACCESS`；新账号 3 天见 `server/almanac.ts`（按注册时间），订阅试用见 `src/services/store.ts` `freeTrials` |
 | 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |
-| 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。`site/huangli/index.html`「07 · 推算」已加起名一条 |
+| 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。`site/huangli/index.html` 推算一节 `#tools` 起名放第一，场景「开业」一卡也提起名 |
 
-页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「一般黄历与择日软件」比。截图（`site/huangli/img/`）是 2026-12-07 在本地按第 2 节的转发规则截的网页版，出日课截图用虚构资料（某某堂、某师傅）。
+页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「常见黄历 App」「纸本通书」两类的常见做法比，不列择日先生（第二轮试用：别得罪师傅；表下注明师傅能当面看你家，软件替代不了）；最后一行写清我方免费的部分。截图（`site/huangli/img/`）是 2026-12-07 在本地按第 2 节的转发规则截的网页版（深色模式；页面已改米纸底，建议补拍浅色版），出日课截图用虚构资料（某某堂、某师傅）。
 
 ## 7. 价格核对（原问卦，只记录，不改）
 
