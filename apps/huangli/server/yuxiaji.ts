@@ -852,6 +852,8 @@ export const EVENTS: EventRule[] = [
       f.lunarDay === 5 && '初五日剃胎头，主儿黑（原文指婴儿胎发）',
       f.lunarDay === 15 && '官修《星历考原》（引《天宝历》）剃头忌每月十五日（人神在头）；专项按《玉匣记》「十五大吉」',
       f.jianchu === '建' && '官修《星历考原》剃头忌建日；专项按《玉匣记》，不忌',
+      // 1.24.0（B-30，D-0020 追加）：《鳌头》那一票已按卷三剃头篇（server/duizhao.ts aoTitou），这里只提醒
+      ('丙丁'.includes(f.gan) || f.jianchu === '建' || f.jianchu === '破' || f.lunarDay === 15) && '《鳌头通书》卷三剃头篇忌丙丁、建破、十五',
     ].filter((x): x is string => !!x),
   },
   {

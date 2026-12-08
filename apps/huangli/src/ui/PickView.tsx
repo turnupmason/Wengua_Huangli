@@ -993,6 +993,7 @@ function Duizhao({ d, ev, yxjNo }: { d: AlmanacDuizhao; ev: EventId; yxjNo: bool
               {b.grade && <span className="alm-tag">这天的等级：{b.grade}</span>}
               <span className={`alm-tag ${votes[i] === 'no' ? 'is-ji' : votes[i] === 'yes' ? 'is-yi' : ''}`}>{tag(b, votes[i])}</span>
             </p>
+            {b.note && <p className="alm-src">{b.note}</p>}
             {(b.yi.length > 0 || b.ji.length > 0 || b.jishen.length > 0 || b.xiongshen.length > 0) && (
               <details className="alm-orig">
                 <summary>点击看这部书当天还说了什么</summary>

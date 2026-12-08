@@ -5,7 +5,8 @@
  * 节气月 × 日干支 720 格），与 docs 副本逐字节相同（tests/duizhao.test.ts）。只作对照与提醒，不改《玉匣记》口径的判定。
  */
 import DZ from './data/duizhao-720.json';
-import { dayFacts, type DayFacts } from './yuxiaji';
+import { aoUse } from './aotou';
+import { dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
 type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean };
@@ -39,6 +40,23 @@ const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉
 
 const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t) => al.some((a) => t.includes(a)));
 
+/**
+ * 《鳌头》卷三「小兒剃頭」篇（书页 193–194）对这一天的说法（1.24.0，D-0020 追加 B-30；R-YXJ-1N0-001）。
+ * 忌：建、破、丙日、丁日、每月十五日、望日（望日按农历十五）。宜：所列八个吉日、四季（辰未戌丑月）午日，
+ * 及天德、月德、益后、续世（照《协纪》当日吉神）、黄道（青龙起例）。逐月表不用。
+ */
+const TT = aoUse('小兒剃頭') as { 吉日: string[]; 宜: string[]; 忌: string[] };
+const S2T: Record<string, string> = { 黃道: '黄道', 益後: '益后', 續世: '续世' };
+export function aoTitou(f: Pick<DayFacts, 'gan' | 'zhi' | 'ganzhi' | 'jianchu' | 'lunarDay' | 'monthZhi'>, jishen: string[]) {
+  const ji = TT.忌.filter((x) => x === f.jianchu || x === `${f.gan}日` || (/十五|望/.test(x) && f.lunarDay === 15));
+  const yi = [
+    ...(TT.吉日.includes(f.ganzhi) ? [`${f.ganzhi}日是所列吉日`] : []),
+    ...('辰未戌丑'.includes(f.monthZhi) && f.zhi === '午' ? ['是季月的午日'] : []),
+    ...TT.宜.map((x) => S2T[x] ?? x).filter((x) => (x === '黄道' ? dayHuangHei(f).label === '黄道' : jishen.includes(x))).map((x) => `逢${x}`),
+  ];
+  return { ji: ji.map((x) => (/^[建破]$/.test(x) ? `${x}日` : x.replace('每月十五日', '十五').replace('望日', '十五'))).filter((x, i, a) => a.indexOf(x) === i), yi };
+}
+
 export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(date)): AlmanacDuizhao {
   const cell = MONTHS[String(f.monthNo)][f.ganzhi];
   const al = event ? ALIASES[event] : undefined;
@@ -60,7 +78,17 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       else if (allJi) [verdict, hits] = ['忌', [(b.ji ?? []).find((t) => /百事|诸事/.test(t)) ?? '诸事不宜']]; // 董公写「百事（凶）」等，照录
       else verdict = '未提';
     }
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi };
+    // 剃头（剃胎头同判）：《鳌头》一票改按卷三剃头篇——篇中说忌的算忌；逐日表说忌的仍忌（从忌）；篇中说宜的算宜；都没说照逐日表（B-30）
+    let note: string | undefined;
+    if (id === 'aotou' && event === 'titou') {
+      const t = aoTitou(f, cell.xieji.jishen);
+      if (t.ji.length) [verdict, hits] = ['忌', [`剃头篇忌${t.ji.join('、')}`]];
+      else if (verdict !== '忌' && t.yi.length) [verdict, hits] = ['宜', [`剃头篇：${t.yi.join('，')}`]];
+      note = `按这部书卷三专讲剃头的一篇（忌丙日、丁日、建日、破日和每月十五；所列吉日及逢天德、月德、黄道、益后、续世的日子为宜）：${
+        t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : '篇中没说到这天，按逐日表'
+      }`;
+    }
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi, ...(note ? { note } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

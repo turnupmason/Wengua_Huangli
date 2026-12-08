@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.23.0',
+  version: '1.24.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -417,7 +417,8 @@ export interface AlmanacDuizhao {
   ganzhi: string;
   /** 所选之事在各书有无对应名目可查。 */
   mapped: boolean;
-  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean }[];
+  /** note：这部书这一票另有依据时的白话说明（1.24.0 起剃头的《鳌头》按卷三剃头篇）。 */
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean; note?: string }[];
   /** 查漏补缺：哪几部书对所选之事说「忌」。 */
   gaps: string[];
 }
