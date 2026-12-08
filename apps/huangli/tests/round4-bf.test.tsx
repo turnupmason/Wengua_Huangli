@@ -1,7 +1,7 @@
 /** 第四轮 B 区（「我家」、为谁办、按哪一处）与 F 区（选日子说法）可直接改的部分。都不改等级。 */
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
-import { aotouTitou, plainXz } from '../src/domain/plain';
+import { aotouTitou, plainLine, plainXz } from '../src/domain/plain';
 import { bestCaution, bestWhy } from '../src/domain/rank';
 import { defaultKid, defaultPlace, isLichunDay, placeAsks, putJia, setWho, usePlace, type Jia } from '../src/services/jia';
 import { JiaCard } from '../src/ui/JiaCard';
@@ -85,6 +85,9 @@ describe('选日子的说法（F 区）', () => {
     expect(plainXz('房子坐向（子山）今年逢坐三煞（亥子丑）')).toBe('房子坐的那一方（大门背后）今年犯三煞（三煞落在背后这一方，三煞宜向不宜坐）');
     expect(plainXz('房子坐向（午山）今年逢阴府太岁', false, true)).toBe('坟的坐山今年逢阴府太岁：这一条整年都在，这一年的日子都降一等');
     expect(plainXz('子时冲房子坐向', false, true)).toBe('和坟的坐山相冲');
+  });
+  it('F-81：交节前「只到大凶」改「会落到」', () => {
+    expect(plainLine('北京时间 22:10交小寒：交节前（时辰在这之前）办的，仍属上个月，按上个月算这天只到「大凶」；交节后的时辰按这个月')).toContain('按上个月算这天会落到「大凶」');
   });
   it('F-16：《鳌头》剃头篇的提醒只说这天犯的那一条', () => {
     expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '丙寅', jianchu: '满', lunarLabel: '冬月初十' })).toBe('这天是丙日，《鳌头通书》卷三剃头篇说不宜剃头');

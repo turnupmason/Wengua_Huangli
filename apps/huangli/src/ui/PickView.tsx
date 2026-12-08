@@ -1081,7 +1081,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
             // 《玉匣记》说不宜时，它的「名单里」不再当有利理由，和不宜的原因写在一起（第三轮 A-07：同一部书两边都有）
             const yxjNo = j.level === '忌';
             const bigDe = (plain?.good ?? []).filter((g) => g.startsWith('这天逢')).join('');
-            const yxjPros = yxjNo ? [] : j.reasons.filter((r) => !isDaliyue(r)).map(plainYxj).filter((r) => { const mm = /^这天有([^，；（]+)/.exec(r); return !(mm && mm[1].split('、').every((x) => bigDe.includes(x))); }); // 第三轮 F-19：天德说两遍
+            const yxjPros = yxjNo ? [] : j.reasons.filter((r) => !isDaliyue(r)).map(plainYxj).map((r) => (KID_EVENTS.has(ev) ? r.replace(/。古书说[^；]*?(升官|发财|添田宅)[^；]*/, '') : r)) /* 第四轮 F-80：婴儿的事不说升官发财 */.filter((r) => { const mm = /^这天有([^，；（]+)/.exec(r); return !(mm && mm[1].split('、').every((x) => bigDe.includes(x))); }); // 第三轮 F-19：天德说两遍
             // 第四轮 A-01：书名对上；「不在名单里」不再接「本在它的名单里」；在名单里而犯了忌的，紧接着写犯的那一条
             const inList = j.reasons.some((r) => /日在《.+》之列/.test(r));
             const yxjCons = yxjNo ? j.ji.map((r, i) => ({ mark: '✕', text: borrow(i === 0 ? `${sb}说不宜：${plainYxj(r)}${inList && !r.includes('不在《') ? `。这天本在${sb}的名单里，但碰上了这一条，所以算说不宜` : ''}` : plainYxj(r)) })) : [];
