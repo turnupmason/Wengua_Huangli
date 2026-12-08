@@ -212,9 +212,11 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
 }
 
 /** 读写当前选中的那一套「我家」；选日子、今日、坐向工具、出日课带入都用它。 */
+// 还没有资料时每次给同一个空对象：每次新建 {} 会让依赖它的副作用反复触发、页面无限重渲染（首次打开、没填「我家」时）
+const NO_JIA: Jia = {};
 export function useJia(): [Jia, (j: Jia) => void] {
   const [s, update] = useJiaStore();
-  return [s.sets[s.cur] ?? {}, (j: Jia) => update((x) => putJia(x, j))];
+  return [s.sets[s.cur] ?? NO_JIA, (j: Jia) => update((x) => putJia(x, j))];
 }
 
 const PLACE_KEY = 'huangli.place';
