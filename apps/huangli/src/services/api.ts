@@ -6,7 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import { coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -113,7 +113,11 @@ async function post<T>(body: object): Promise<T> {
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
   once(`m:event:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacEventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
 
-export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
+/** 全年可办的日子（从 month 起 12 个月，一次请求）。 */
+export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
+  once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacYearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
+
+export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
   once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) }));
 
 /** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */

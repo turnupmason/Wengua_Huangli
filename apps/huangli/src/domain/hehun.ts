@@ -15,6 +15,8 @@ export interface HehunTables {
   hehun: { nayin_hehun: { grade: Record<string, string> }; shengxiao: { he: string[]; hai: string[]; chong: string[] }; lvcai_jiugong: { hehun_tu: Record<string, string>; lvcai_youan: Record<string, string> } };
   peihun: { hun_xiong_nian: { male: Record<string, string>; female: Record<string, string> }; jiaqu_yue: { groups: Record<string, Record<string, number[]>> }; pei_hun_nian: { male: Record<string, { pei: string[] }>; female: Record<string, { pei: string[] }> } };
   nv60: { women: { nv: string; pages: string; months: Record<string, number[]>; chanji: string; fuxing: string; ji: Record<string, string>; pei: string[] }[] };
+  /** 《鳌头通书》三元合婚（docs/sources/data/B013-v3-jiaqu.json 的「三元合婚」，字照原书繁体）；有就在九宫一项并列（D-0019 第 9 条）。 */
+  aotou?: { 合卦: Record<string, string[]>; 等級: Record<string, string[]> };
 }
 export type Verdict = '吉' | '中' | '凶' | '参考';
 /** 每一项：method 方法名；about 这是什么方法（写给不懂的人看）；text 你们的结果（白话）；short 一句话结果（总览用）；verdict 结论；src 出自哪本书。 */
@@ -68,6 +70,10 @@ export function lvcaiGong(year: number): { male: number; female: number } {
   return { male: m9(1900 - year) + 1, female: m9(year - 1905) + 1 };
 }
 
+/** 《鳌头》合卦名与等级（原书繁体）的白话。 */
+const AO_NAME: Record<string, string> = { 生炁: '生气', 天醫: '天医', 福德: '福德', 五鬼: '五鬼', 遊魂: '游魂', 歸魂: '归魂', 絕體: '绝体', 絕命: '绝命' };
+const AO_GRADE: Record<string, string> = { 上吉: '上等婚（上吉）', 中婚: '中等婚', 口舌: '下等婚（书中说主口舌）', 不宜: '下等婚（书中说不宜）' };
+
 const pair = (list: string[], a: string, b: string) => list.some((s) => s === a + b || s === b + a);
 /** 读起来顺：去掉中文之间多余的空格，干支一律加「」。 */
 export const tidy = (t: string) =>
@@ -114,9 +120,14 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const key = `${mgx}-${fgx}`;
   const grade = t.hehun.lvcai_jiugong.hehun_tu[key] ?? (key === '9-9' ? '中婚' : '');
   const cls = t.hehun.lvcai_jiugong.lvcai_youan[key] ?? (key === '9-9' ? '归魂' : '');
-  add('吕才九宫合婚', `${BOOK}《臞仙肘后神枢》`, grade === '上婚' ? '吉' : grade === '中婚' ? '中' : '凶',
+  // 《鳌头》同样按三元起宫，但八宫配名不同（书例 6-2：本书「绝体·中婚」，《鳌头》「福德·上吉」）：并列加按语，不替作者统一（D-0019 第 9 条）
+  const aoName = t.aotou && Object.entries(t.aotou.合卦).find(([, ps]) => ps.includes(key))?.[0];
+  const aoGrade = aoName && Object.entries(t.aotou!.等級).find(([, ns]) => ns.includes(aoName))?.[0];
+  const aoSay = AO_GRADE[aoGrade ?? ''] ?? '书中未分等';
+  const aoLine = aoName ? `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」，算${aoSay}${aoSay[0] === grade[0] ? '，等级和本书相同' : ''}。按语：两书排法不同，结论不一，仅供参考。` : '';
+  add('吕才九宫合婚', `${BOOK}《臞仙肘后神枢》${aoName ? '《鳌头通书》' : ''}`, grade === '上婚' ? '吉' : grade === '中婚' ? '中' : '凶',
     '唐代吕才传下的合婚法，又叫九宫合婚、三元合婚。先按出生年给男女各定一个「命宫」（九宫中的一宫，男女算法不同），再看两宫相配属于哪一类：生气、天医、福德为上等婚；归魂、游魂、绝体为中等婚；五鬼、绝命为下等婚。清代北京开「龙凤帖」就用这个法分三等；书中也说下等婚只要不相妨克，也可以成亲。',
-    `男方命宫是 ${mg} 宫（${GONG[mg]}）${mg === 5 ? '，中宫按惯例寄坤宫' : ''}；女方命宫是 ${fg} 宫（${GONG[fg]}）${fg === 5 ? '，中宫寄艮宫' : ''}。两宫相配为「${cls}」，属于${grade}。命宫按立春分年计算。`,
+    `男方命宫是 ${mg} 宫（${GONG[mg]}）${mg === 5 ? '，中宫按惯例寄坤宫' : ''}；女方命宫是 ${fg} 宫（${GONG[fg]}）${fg === 5 ? '，中宫寄艮宫' : ''}。按本书，两宫相配为「${cls}」，属于${grade}。命宫按立春分年计算。${aoLine}`,
     `按出生年定的命宫相配，是${grade === '上婚' ? '上等' : grade === '中婚' ? '中等' : '下等'}婚`);
 
   // 4. 配婚年表

@@ -12,6 +12,7 @@ import { yearGz } from '../services/jia';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { rankMonth } from '../domain/rank';
+import { jiaojieOf } from '../domain/jiaojie';
 import { isInternal, plainCaution, plainVotes, plainXz, plainYxj } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 /** 玉匣记专项：判「忌」时只列不宜的原因，不列名单理由（免得「说不宜」又「在名单里」）。 */
@@ -383,6 +384,7 @@ function ItemPanel({ n, it, c, months, warns, onLater, days, error, member, zhu,
                   <span className="pro-d">
                     <b>{dateLabel(d.date)}</b>
                     <small>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</small>
+                    {jiaojieOf(d.date) && <small>{jiaojieOf(d.date)}</small>}
                     {d.zonghe && <small>{plainVotes(d.zonghe)}</small>}
                     {d.level === '忌' ? <small className="c">《玉匣记》说不宜的原因：{d.ji.map(plainYxj).join('；')}</small> : d.reasons.length > 0 && <small>{d.reasons.map(plainYxj).join('；')}</small>}
                     {d.cautions.some(shown) && <small className="c">留意：{d.cautions.filter(shown).map(plainCaution).join('；')}</small>}
@@ -518,6 +520,7 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
                 <td>
                   {it.judged ? `${it.judged.lunarLabel}（${it.judged.ganzhi}日）` : '—'}
                   {it.judged && chongAnimal(it.judged.ganzhi) && <p>属{chongAnimal(it.judged.ganzhi)}者回避</p>}
+                  {jiaojieOf(it.date) && <p>{jiaojieOf(it.date)}</p>}
                 </td>
                 <td>{it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${it.hour}（推荐）` : it.hour) : '师傅另定'}</td>
                 <td>

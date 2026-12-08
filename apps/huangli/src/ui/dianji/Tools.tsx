@@ -1,5 +1,5 @@
 /**
- * 「典籍」工具：八字合婚、解梦、古书论日、古书论年、房子坐向配日子（《铅弹子》）、起名（domain/qiming.ts）。六壬起课、奇门起局已移出黄历（创始人 2026-12-07：留到以后的软件），算法仍在 src/domain/liuren.ts、qimen.ts。算法在 src/domain/（hehun.ts、dream.ts、bookDay.ts、diaogong.ts），这里只管输入与显示。
+ * 「典籍」工具：八字合婚、解梦、古书论日、古书论年、房子坐向配日子（与选日子同一套，取服务器结果）、起名（domain/qiming.ts）。六壬起课、奇门起局已移出黄历（创始人 2026-12-07：留到以后的软件），算法仍在 src/domain/liuren.ts、qimen.ts。算法在 src/domain/（hehun.ts、dream.ts、bookDay.ts、diaogong.ts），这里只管输入与显示。
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
@@ -9,9 +9,11 @@ import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/he
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { matchDream, readable, type DreamSymbol } from '../../domain/dream';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
-import { SHAN_RING, menXiang } from '../../domain/almanacShared';
-import { useJia } from '../../services/jia';
+import { SHAN_RING, compareZonghe, isGood, menXiang, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId } from '../../domain/almanacShared';
+import { useJia, yearGz } from '../../services/jia';
+import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
+import { plainXz } from '../../domain/plain';
+import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, buSay, buWx, goodCombos, gradeOf, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 
@@ -71,10 +73,10 @@ function Explain({ title, children, fold }: { title: string; children: ReactNode
 }
 
 // ================= 合婚 =================
-const TABLES = ['sources/data/B080-hehun.json', 'sources/data/B080-peihun.json', 'sources/data/B050-60nv.json'];
+const TABLES = ['sources/data/B080-hehun.json', 'sources/data/B080-peihun.json', 'sources/data/B050-60nv.json', 'sources/data/B013-v3-jiaqu.json'];
 let tablesP: Promise<HehunTables> | null = null;
 const loadTables = () => {
-  tablesP ??= Promise.all(TABLES.map((p) => fetchDianjiData(p))).then(([a, b, c]) => ({ hehun: JSON.parse(a.text), peihun: JSON.parse(b.text), nv60: JSON.parse(c.text) }));
+  tablesP ??= Promise.all(TABLES.map((p) => fetchDianjiData(p))).then(([a, b, c, d]) => ({ hehun: JSON.parse(a.text), peihun: JSON.parse(b.text), nv60: JSON.parse(c.text), aotou: JSON.parse(d.text)['三元合婚'] }));
   tablesP.catch(() => (tablesP = null));
   return tablesP;
 };
@@ -368,17 +370,12 @@ function YearTool() {
   );
 }
 
-// ================= 房子坐向配日子（《铅弹子》） =================
-const ZX_TABLE = ['sources/data/B091-p196-p232-zaoming.json'];
+// ================= 房子坐向配日子 =================
+// D-0019 第 8 条「改用选日子同一套」：不在前端另算，直接取选日子的「和你家的配合」（server/xiangzhu.ts xiangzhuOf，
+// 经会员接口 basis／event），时辰取同一张时辰盘里按你家算的项。原来只看天干五行的《铅弹子》吊宫法（relOf）不再用。
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
-const REL_CLASS: Record<string, string> = { 生山: 'is-ji', 比山: 'is-ji', 山克: '', 泄山: 'is-xiong', 克山: 'is-xiong' };
-/** 给新手看的白话：每一柱对房子是好是坏（判定不变，只换说法；书中原名放在「书中写法」里）。 */
-const REL_TAG: Record<string, string> = { 生山: '好', 比山: '好', 山克: '一般', 泄山: '差一些', 克山: '不好' };
-const REL_SAY: Record<string, string> = { 生山: '帮扶你家房子', 比山: '和你家房子同属一类，互相帮衬', 山克: '不帮也不损', 泄山: '会耗你家房子的气', 克山: '冲克你家房子' };
-const REL_SHORT: Record<string, string> = { 生山: '帮扶', 比山: '帮衬', 山克: '一般', 泄山: '耗气', 克山: '冲克' };
-const REL_BOOK: Record<string, string> = { 生山: '生扶', 比山: '比旺', 山克: '平', 泄山: '泄气', 克山: '克' };
-/** 书中为这个朝向列的所喜干支：本来好的说「而且」，本来差的说「不过」。 */
-const xiSay = (rel: string) => (REL_TAG[rel] === '好' || REL_TAG[rel] === '一般' ? '，而且书中把它列为适合你家朝向的' : '；不过书中把它列为适合你家朝向的，能抵一些');
+/** 和房子朝向相关的几件事（都会看「我家」朝向与生年）。 */
+const ZX_EVENTS: EventId[] = ['dongtu', 'xiuzao', 'shangliang', 'anmen', 'banjia'];
 /** 年、月、日、时各指哪一段（古书的年从立春起，月按节气分）。 */
 function spanOf(date: string, time: string) {
   const p = split(date, time || '12:00');
@@ -391,38 +388,58 @@ function spanOf(date: string, time: string) {
     年: `那一年（${yr} 年）`,
     月: `那个月（${a.getMonth()}月${a.getDay()}日–${b.getMonth()}月${b.getDay()}日）`,
     日: `当天（${p.m}月${p.d}日）`,
-    时: `那个时辰（${ZHI_HOUR[zhi] ?? ''}）`,
+    时: time ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}）` : '时辰',
+    zhi,
   } as Record<string, string>;
 }
 const WEEKDAY = '日一二三四五六';
+type Xz = NonNullable<NonNullable<AlmanacJudgedData['zonghe']>['xz']>;
+/** 「和你家的配合」各条按年、月、当天分行（年：今年、太岁、五黄、年克、阴府；月：月建；其余是当天）。 */
+export function zxRows(xz: Xz | undefined, single?: boolean): Record<'年' | '月' | '日', { mark: string; text: string }[]> {
+  const out: Record<'年' | '月' | '日', { mark: string; text: string }[]> = { 年: [], 月: [], 日: [] };
+  const put = (list: string[] | undefined, mark: string) => {
+    for (const x of list ?? []) out[/今年|太岁|五黄|年克|阴府/.test(x) ? '年' : /月建/.test(x) ? '月' : '日'].push({ mark, text: plainXz(x, single) });
+  };
+  put(xz?.veto, '✕');
+  put(xz?.minor, '△');
+  put(xz?.good, '✓');
+  put(xz?.notes, '·');
+  return out;
+}
+const rowTag = (l: { mark: string }[]) => (l.some((x) => x.mark === '✕') ? ['不好', 'is-xiong'] : l.some((x) => x.mark === '△') ? ['差一些', 'is-xiong'] : l.some((x) => x.mark === '✓') ? ['好', 'is-ji'] : ['一般', '']);
+const mineOf = (l: string[], single?: boolean) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single));
+const xiongH = (v: string) => v === '凶' || v === '大凶';
 
 function ZuoxiangTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
-  const [form, setForm] = useState({ shan: jia.shan ?? '午', date: now.date, time: '' });
+  const places = [{ name: jia.noHouse ? '我家' : '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
+  const [form, setForm] = useState({ shan: jia.shan ?? '午', birth: jia.birth ?? '', event: 'dongtu' as EventId, date: now.date, time: '' });
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<{ day: DiaoResult; best: { date: string; r: DiaoResult }[] } | 'net' | 'bad' | null>(null);
+  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
+  const gzOf = (f: typeof form) => yearGz(f.birth, f.birth === jia.birth ? jia.time : undefined);
   const run = async () => {
     setBusy(true);
     setRan(form);
+    const gz = gzOf(form);
+    const zhu = { shan: form.shan, ...(gz ? { gz } : {}) };
     try {
-      const t = (await loadBookTables(ZX_TABLE)) as unknown as XiganTables;
-      const p = split(form.date, form.time || '12:00');
-      try {
-        setRes({ day: diaoOf(p.y, p.m, p.d, form.time ? p.hh : null, form.shan, t), best: bestDays(p.y, p.m, form.shan, t) });
-      } catch {
-        setRes('bad');
-      }
-    } catch {
-      setRes('net');
+      const [basis, month] = await Promise.all([fetchBasis(form.date, form.event, undefined, zhu), fetchEvent(form.date.slice(0, 7), form.event, undefined, zhu)]);
+      setRes({ basis, month });
+    } catch (e) {
+      setRes(e instanceof AlmanacLocked ? 'locked' : / 400$/.test(String((e as Error)?.message)) ? 'bad' : 'net');
     } finally {
       setBusy(false);
     }
   };
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}）`;
+  const gz = gzOf(form);
+  const j = res && typeof res === 'object' ? res.basis.judged : null;
+  const today = nowParts().date;
+  const best = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && d.date >= today).sort(compareZonghe).slice(0, 5) : [];
   return (
     <div className="dj-tool">
       <Form
@@ -434,81 +451,102 @@ function ZuoxiangTool() {
           <>
             <b>怎么用</b>
             <ol>
-              <li>选你家大门朝哪个方向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
-              <li>选打算办事（搬家、动土、装修等）的日子；知道几点办，可以填上时刻。</li>
-              <li>点「测算」：看这一天对你家房子好不好，再看这个月最合的几天。</li>
+              <li>选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
+              <li>生日默认用「我家」填的，用来推出生年；也可以改。</li>
+              <li>选要办的事和日子，点「测算」：结论和「选日子」里同一天、同一朝向、同一生年完全一样。</li>
             </ol>
           </>
         }
-        note="只在这台设备上计算，不上传。"
+        note="生日只在这台设备上推出生年，发出去的只有出生年的干支和朝向。"
       >
+        {places.length > 0 && (
+          <p className="alm-place-pick pro-wide">
+            哪一处：
+            {places.map((p) => (
+              <button key={p.name + p.shan} type="button" aria-pressed={form.shan === p.shan} onClick={() => set({ shan: p.shan })}>{p.name}</button>
+            ))}
+          </p>
+        )}
         <label>房子大门朝向
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value })}>
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}</option>)}
           </select>
         </label>
+        <label>生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /></label>
+        <label>要办的事
+          <select value={form.event} onChange={(e) => set({ event: e.target.value as EventId })}>
+            {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
+          </select>
+        </label>
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
-      {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res && ran && (
-        <>
-          <section className="pro-card">
-            <h3>{md(ran.date)}对你家房子<small>{dir(ran.shan)}</small></h3>
-            <p className="dj-lead">古书看一个日子，要拆开看它所在的年、月、当天（填了时刻还看时辰），每一样对你家房子各有好坏。古书的「年」从立春算起，「月」按节气分段。<b>最要紧的是「当天」那一行。</b></p>
-            <table className="dj-zx">
-              <tbody>
-                {res.day.pillars.map((p) => (
-                  <tr key={p.name} className={REL_CLASS[p.rel]}>
-                    <th scope="row">{spanOf(ran.date, ran.time)[p.name]}</th>
-                    <td><em>{REL_TAG[p.rel]}</em></td>
-                    <td>{REL_SAY[p.rel]}{p.xi.length ? xiSay(p.rel) : ''}</td>
+      {res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
+        const span = spanOf(ran.date, ran.time);
+        const rows = zxRows(j.zonghe?.xz, jia.single);
+        const hours = res.basis.hours ?? [];
+        const h = ran.time ? hours.find((x) => x.zhi === span.zhi) : undefined;
+        const goodH = hours.filter((x) => !xiongH(x.verdict) && mineOf(x.good, jia.single).length);
+        const badH = hours.filter((x) => xiongH(x.verdict) && mineOf(x.bad, jia.single).length);
+        const cell = (l: { mark: string; text: string }[]) => (l.length ? l.map((x) => <p key={x.text}>{x.mark} {x.text}</p>) : '没有冲克，也没有特别相合');
+        return (
+          <>
+            <section className="pro-card">
+              <h3>{md(ran.date)}办「{eventLabel(ran.event)}」<small>{dir(ran.shan)}{gzOf(ran) ? ` · 出生年属${ANIMALS[ZHI.indexOf(gzOf(ran)![1])]}` : ''}</small></h3>
+              <p className="dj-lead">这一天：<b>{levelText(j)}</b>，{verdictOf(j)}。和「选日子」里同一天、同一朝向、同一生年的结论一样。</p>
+              <p className="dj-lead">这个等级是七部古书对这一天的说法，再配上你家房子和出生年算出来的。下面只拆开看「和你家的配合」：那一年、那个月、当天（填了时刻还看时辰）各合不合。古书的「年」从立春算起，「月」按节气分段。</p>
+              <table className="dj-zx">
+                <tbody>
+                  {(['年', '月', '日'] as const).map((k) => (
+                    <tr key={k} className={rowTag(rows[k])[1]}>
+                      <th scope="row">{span[k]}</th>
+                      <td><em>{rowTag(rows[k])[0]}</em></td>
+                      <td>{cell(rows[k])}</td>
+                    </tr>
+                  ))}
+                  <tr className={h ? (xiongH(h.verdict) ? 'is-xiong' : 'is-ji') : ''}>
+                    <th scope="row">{span.时}</th>
+                    <td><em>{h ? h.verdict : '—'}</em></td>
+                    <td>
+                      {h ? (
+                        <p>{[...mineOf(h.bad, jia.single).map((x) => `✕ ${x}`), ...mineOf(h.good, jia.single).map((x) => `✓ ${x}`)].join('；') || '和你家没有特别的冲合'}</p>
+                      ) : (
+                        <>
+                          <p>{goodH.length ? `合你家的时辰：${goodH.map((x) => `${x.zhi}时（${x.range}，${x.verdict}）`).join('、')}` : '这天没有特别合你家的时辰'}</p>
+                          {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${mineOf(x.bad, jia.single).join('、')}）`).join('；')}</p>}
+                        </>
+                      )}
+                    </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {res.day.xiaomie && <p className="dj-lead dj-warn">这一天是书中说的「消灭日」：盖房、动土、修造都要避开。</p>}
-            {res.day.fixHours.length > 0 && (
-              <p className="dj-lead">这一天对房子不太好。如果一定要在这天办，书中说可以挑这些时辰来化解：{res.day.fixHours.map((h) => `${h.gz[1]}时（${ZHI_HOUR[h.gz[1]]}）`).join('、')}。</p>
-            )}
-            <details className="dj-about">
-              <summary>书中写法（看得懂古书的可以点开）</summary>
-              <ul>
-                {res.day.pillars.map((p) => <li key={p.name}>{p.name}柱{p.pillar}，吊到坐向的干支是{p.dao}：{REL_BOOK[p.rel]}{p.xi.length ? `，是本书为这个坐向列的所喜干支（${p.xi.join('、')}）` : ''}。</li>)}
-                {res.day.xiaomie && <li>消灭日：{res.day.xiaomie}卦纳甲的坐向逢此日。</li>}
-                {res.day.fixHours.map((h) => <li key={h.gz}>{h.gz}时，吊到{h.why}。</li>)}
-              </ul>
-            </details>
-          </section>
-          <section className="pro-card">
-            <h3>{Number(ran.date.slice(5, 7))}月里对你家房子最合的日子</h3>
-            <p className="dj-lead">用上面同样的方法把这个月每一天都看一遍，<b>越靠前越好</b>；书中说要避开的日子已经去掉。没有算时辰。</p>
-            {res.best.length ? (
-              <ol className="dj-zx-best">
-                {res.best.map((b) => {
-                  const [y, m, d] = b.r.pillars;
-                  const rank = 1 + res.best.filter((x) => x.r.score > b.r.score).length;
-                  const tie = res.best.filter((x) => x.r.score === b.r.score).length > 1;
-                  return (
-                    <li key={b.date}>
-                      <span className="dj-zx-rank">{tie ? '并列' : ''}第 {rank}</span>
-                      <b>{md(b.date)}</b>
-                      <span>当天{REL_SHORT[d.rel]}、那个月{REL_SHORT[m.rel]}、那一年{REL_SHORT[y.rel]}{b.r.pillars.some((p) => p.xi.length) ? '；书中专门列为适合你家朝向' : ''}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : <p className="dj-lead">这个月没有合适的日子，可以换下个月再看。</p>}
-            <p className="dj-lead">这里只用了《铅弹子》一部书的方法。真要动工，请到「选日子」看七部古书合看、并按家里人的出生年与房子朝向算过的结论。</p>
-          </section>
-          <Explain title="这是什么方法" fold>
-            <p>出自清代张九仪《地理正义铅弹子砂水要诀》。书里把年、月、日、时的干支按固定次序在八个方位里轮转，看转到你家房子背后那个方位的是什么，再看它和房子的五行是帮扶、相同、相克还是相耗：帮扶、相同为好，相克为不好，相耗为差一些，房子克它为一般。书中还说，日子不好时可以挑能「化解」的时辰；并为二十四个朝向各列了特别适合的干支（排名时加分），以及几天要避开的日子。</p>
-          </Explain>
-          <p className="dj-related no-print">
-            <a href="#/dianji/book?b=B091">读《铅弹子砂水要诀》</a>
-            <a href="#/pick?e=dongtu">挑动土装修的日子</a>
-          </p>
-        </>
-      )}
+                </tbody>
+              </table>
+            </section>
+            <section className="pro-card">
+              <h3>{Number(ran.date.slice(5, 7))}月里办「{eventLabel(ran.event)}」最好的日子</h3>
+              <p className="dj-lead">和「选日子」同一个排法，<b>越靠前越好</b>；已经过去的日子不列。</p>
+              {best.length ? (
+                <ol className="dj-zx-best">
+                  {best.map((b, i) => {
+                    const l = zxRows(b.zonghe?.xz, jia.single);
+                    const first = [...l.日, ...l.月, ...l.年].find((x) => x.mark !== '·');
+                    return (
+                      <li key={b.date}>
+                        <span className="dj-zx-rank">第 {i + 1}</span>
+                        <b>{md(b.date)}</b>
+                        <span>{levelText(b)}：{first ? `${first.mark} ${first.text}` : '和你家不冲不克'}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : <p className="dj-lead">这个月剩下的日子里没有合适的，可以换下个月再看。</p>}
+            </section>
+            <p className="dj-related no-print">
+              <a href={`#/pick?e=${ran.event}`}>到「选日子」看{eventLabel(ran.event)}的日历</a>
+              <a href="#/dianji/book?b=B091">读《铅弹子砂水要诀》</a>
+            </p>
+          </>
+        );
+      })()}
     </div>
   );
 }

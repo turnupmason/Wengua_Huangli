@@ -251,6 +251,16 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-list .t b { display: block; font: 600 var(--fs-lg)/1.5 var(--bd); color: var(--mo); }
 .alm-list .t small { display: block; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
 .alm-list .seal { font-size: var(--fs-sm); padding: 1px 7px; }
+.alm-list .t small.is-jj { white-space: normal; }
+/* 全年可办的日子（D-0019 第 6 条）与整月无好日子时「最不坏的一天」（第 10 条） */
+.alm-year { margin-top: 14px; }
+.alm-year summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 0 4px; cursor: pointer; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.alm-year summary small { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+.alm-year-wk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 4px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
+.alm-year h3 { margin-top: 10px; }
+.alm-year .d b { font-size: 18px; }
+.alm-least { margin: 0 2px 10px; font: var(--fs-md)/1.7 var(--sn); }
+.alm-least button { margin: 0 4px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 撕页 */
 .leaf { position: relative; overflow: hidden; border-radius: 18px; background: var(--leaf); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(23, 37, 42, 0.6); }
@@ -266,6 +276,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-week { margin: 8px 0 0; font: 15px var(--sn); color: var(--mo-2); letter-spacing: 0.06em; }
 .leaf-gz { margin: 8px 0 0; font: 16px var(--bd); color: var(--mo-2); letter-spacing: 0.06em; }
 .leaf-gz b { color: var(--zhu); font-weight: 600; }
+.leaf-jj { margin: 4px 0 0; font: 13px/1.5 var(--sn); color: var(--mo-2); }
 .leaf-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 0; }
 .leaf-tags span { padding: 2px 10px; border-radius: 999px; background: var(--rule); font: 13px var(--sn); color: var(--mo-2); }
 .leaf-tags span.is-yi { background: var(--ji-bg); color: var(--ji); font-weight: 600; }

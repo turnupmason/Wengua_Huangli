@@ -11,12 +11,13 @@
  * - 会员（POST /api/almanac，带登录令牌）：
  *     { kind: 'event', month, event, couple? }   选一件事，本月每天的吉凶与理由，没有就找往后最近一天
  *     { kind: 'basis', date, event?, couple? }   这一天每一条宜忌的《玉匣记》原文依据
+ *     { kind: 'year', month, event, couple?, zhu? }  从 month 起 12 个月里可办的日子（次吉以上与平）
  *   会员资格在服务器上查（Supabase 的 memberships 与新账号三天体验，和断语同一口径），不信客户端说的。
  */
 import { duizhaoOf } from './duizhao';
 import { zongheOf } from './zonghe';
 import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, tierOf, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
-import { dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
+import { coupleChecks, dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { todayZiliao } from './today-extra';
@@ -165,7 +166,50 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
   const mid = `${month}-15`;
   const shanBlock = zhu?.shan && classOf(event) === '山重' ? shanNianSha(zhu.shan, mid, dayFacts(mid)).filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => x.replace(/（.*$/, '').replace(/^坐/, '')) : [];
-  return { ruleset: RULESET_TAG, days, nextGood, yearWarn, ...(shanBlock.length ? { shanBlock } : {}) };
+  const hun = event === 'jiaqu' && couple ? hunNoteOf(month, couple) : '';
+  return { ruleset: RULESET_TAG, days, nextGood, yearWarn, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}) };
+}
+
+const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+/**
+ * 婚嫁页顶部的合婚提示（D-0019 第 6 条）：婚凶年、每年对谁不利的月份。
+ * 不另立规则：拿选日子降等用的 coupleChecks 逐年、逐个节气月试一遍，它说降等的就写出来，两处永远一致。
+ */
+export function hunNoteOf(month: string, couple: Couple): string {
+  const f0 = dayFacts(`${month}-15`);
+  const y0 = Number(month.slice(0, 4));
+  const ZHI12 = ZODIAC.map((z) => z.zhi);
+  const years: string[] = [];
+  for (const who of ['新郎', '新娘'] as const) {
+    const z = who === '新郎' ? couple.groom : couple.bride;
+    const ys = Array.from({ length: 12 }, (_, k) => y0 + k).filter((y) => coupleChecks({ ...f0, yearZhi: ZHI12[(((y - 4) % 12) + 12) % 12] }, couple).minor.some((x) => x.includes('婚凶年') && x.includes(who)));
+    if (ys.length) years.push(`${ys.join('、')} 年是${who}（属${ZODIAC.find((x) => x.zhi === z)!.animal}）的婚凶年`);
+  }
+  const byWho = new Map<string, number[]>();
+  for (let n = 1; n <= 12; n++)
+    for (const x of coupleChecks({ ...f0, monthNo: n }, couple).minor) {
+      const m = /^这个月.*对(.+?)不利/.exec(x);
+      if (m) byWho.set(m[1], [...(byWho.get(m[1]) ?? []), n]);
+    }
+  const months = [...byWho].map(([who, ns]) => `${ns.map((n) => MONTH_CN[n]).join('、')}月对${who}不利`);
+  const parts = [...years, ...(months.length ? [`按节气算，每年${months.join('，')}`] : [])];
+  return parts.length ? `按八字合婚：${parts.join('；')}。这些年份、月份的日子已降一等。` : '';
+}
+
+/** 全年可办的日子（D-0019 第 6 条）：从 month 起 12 个月里次吉以上与「平」的日子，一次算完（12 个月约 400 天，桌面上 50–300 毫秒）。 */
+export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: Zhu): { ruleset: string; days: AlmanacJudgedData[] } {
+  const [y, m] = month.split('-').map(Number);
+  const days: AlmanacJudgedData[] = [];
+  for (let k = 0; k < 12; k++) {
+    const d = new Date(Date.UTC(y, m - 1 + k, 1));
+    const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+    if (mm > MAX_MONTH) break;
+    for (let i = 1; i <= daysIn(mm); i++) {
+      const j = judgedOf(judge(event, `${mm}-${pad(i)}`, couple), event, zhu, couple);
+      if (isGood(j)) days.push(j);
+    }
+  }
+  return { ruleset: RULESET_TAG, days };
 }
 
 export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zhu): AlmanacBasisAnswer {
@@ -266,6 +310,11 @@ export function answerMember(body: unknown): Answer {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
     return { status: 200, body: eventMonth(body.month, event as EventId, couple, zhu) };
+  }
+  if (body.kind === 'year') {
+    if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
+    if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
+    return { status: 200, body: eventYear(body.month, event as EventId, couple, zhu) };
   }
   if (body.kind === 'basis') {
     if (!validDay(body.date)) return { status: 400, body: { error: 'bad-request' } };

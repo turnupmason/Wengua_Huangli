@@ -15,6 +15,7 @@ import { EVENT_PLAIN } from '../domain/eventPlain';
 import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
 import { hourSay } from '../domain/hourSay';
 import { ymd } from '../domain/almanacShared';
+import { jiaojieOf } from '../domain/jiaojie';
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
@@ -132,6 +133,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
             <p className="leaf-gz">
               {f.yearGanzhi}年　{f.monthGanzhi}月　<b>{f.ganzhi}日</b>
             </p>
+            {jiaojieOf(date) && <p className="leaf-jj">{jiaojieOf(date)}</p>}
             <p className="leaf-tags">
               {leafTags(f).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>

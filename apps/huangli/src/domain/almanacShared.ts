@@ -370,6 +370,14 @@ export interface AlmanacEventAnswer {
   yearWarn: string[];
   /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */
   shanBlock?: string[];
+  /** 婚嫁：合婚的婚凶年与每年不利的月份（与降等同一套，server/almanac.ts hunNoteOf）。 */
+  hunNote?: string;
+}
+
+/** 全年可办的日子：从某月起 12 个月里次吉以上与「平」的日子。 */
+export interface AlmanacYearAnswer {
+  ruleset?: string;
+  days: AlmanacJudgedData[];
 }
 
 export interface AlmanacBasisAnswer {
