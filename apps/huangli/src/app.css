@@ -27,7 +27,7 @@
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
 /* 别处（顶栏登录、撕页页眉、今日页按钮）用 var(--zhu) 作实底配白字：在这些元素里 --zhu 取实底色，深色模式白字才够清楚 */
-.app :is(.app-acct:not(.is-in), .acct-primary, .acct-plan-tag, .today-hero button:not(.more), .today-share button:not(.is-plain), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
+.app :is(.app-acct:not(.is-in), .acct-primary, .acct-plan-tag, .today-hero button:not(.more), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
 /* 绿、红、金实底上的字：浅色白字，深色深字（宜忌圆章、等级章、会员章） */
 .app :is(.leaf-yiji i, .leaf-verdict b, .acct-status .acct-badge) { color: var(--on-ji); }
 html, body { margin: 0; background: #f6f1e4; }
@@ -398,8 +398,9 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .leaf-foot dd.is-yi { color: var(--ji); }
 .leaf-foot dd.is-ji { color: var(--xiong); }
 .today-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.today-share button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.today-share button.is-plain { background: transparent; color: var(--zhu); }
+/* 与选日子的分享按钮同一样式：绿色淡底（第三轮 E-07：一页红底实心、一页绿底淡框；红是凶色） */
+.today-share button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-share button.is-plain { background: transparent; }
 .today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
 
 /* 今日页小字收进六档、小标签对比度、窄屏冲煞表上下排（第二轮试用第五节，n4） */

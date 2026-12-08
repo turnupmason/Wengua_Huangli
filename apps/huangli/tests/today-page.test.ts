@@ -109,3 +109,12 @@ describe('今日分享', () => {
     expect(t.summary).toBe('这天诸事不宜，指大事别办；小事、日常出门可以挑好时辰。');
   });
 });
+
+describe('今日分享带冲煞与胎神（第三轮 E-05）', () => {
+  it('文字里有冲煞、胎神两行', () => {
+    const d = '2026-12-08';
+    const t = todayShareText(leafOf(d), todayZiliao(d).hours, '占门床外东南。');
+    expect(t).toMatch(/冲\S+（\S+），煞\S+/);
+    expect(t).toContain('胎神：占门床外东南');
+  });
+});

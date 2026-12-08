@@ -281,14 +281,14 @@ function TodayShare({ date, z, member }: { date: string; z: AlmanacZiliao | null
   };
   const image = async () => {
     try {
-      await shareTodayImage(todayImageContent(await leaf(), z?.hours));
+      await shareTodayImage(todayImageContent(await leaf(), z?.hours, z?.sections.find((s) => s.id === 'taishen')?.now));
     } catch {
       flash('没能生成图片，请稍后再试');
     }
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(todayShareText(await leaf(), z?.hours));
+      await navigator.clipboard.writeText(todayShareText(await leaf(), z?.hours, z?.sections.find((s) => s.id === 'taishen')?.now));
       flash('已复制，粘贴到聊天里就能发出去');
     } catch {
       flash('没能复制：可以截图发出去');

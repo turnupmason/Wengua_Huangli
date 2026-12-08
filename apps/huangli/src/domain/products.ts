@@ -16,8 +16,8 @@ export interface HuangliProduct {
 }
 
 export const HUANGLI_PRODUCTS: HuangliProduct[] = [
-  { id: 'huangli.member.monthly', label: '月度会员', price: '$5.99 / 月', trialDays: 3 },
-  { id: 'huangli.member.yearly', label: '年度会员', price: '$29.99 / 年', perMonth: '折合每月约 $2.50', trialDays: 3 },
+  { id: 'huangli.member.monthly', label: '月度会员', price: 'US$5.99 / 月', trialDays: 3 },
+  { id: 'huangli.member.yearly', label: '年度会员', price: 'US$29.99 / 年', perMonth: '折合每月约 US$2.50', trialDays: 3 },
 ];
 
 const YEARLY = HUANGLI_PRODUCTS[1];

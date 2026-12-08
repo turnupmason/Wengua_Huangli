@@ -141,6 +141,8 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     x.yi.length ? (['宜', `${x.yi.join('、')}${x.more ? '等' : ''}`, '#276a3f'] as const) : null,
     x.ji.length ? (['忌', `${x.ji.join('、')}${x.jiMore ? '等' : ''}`, RED] as const) : null,
     x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), '#276a3f'] as const) : null,
+    x.chongsha ? (['冲煞', x.chongsha, '#5a4a2a'] as const) : null,
+    x.taishen ? (['胎神', `${x.taishen}（家有孕妇留意）`, '#5a4a2a'] as const) : null,
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
     .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 3) }));

@@ -58,6 +58,10 @@ export interface TodayShare {
   /** 忌的几项（不含「诸事不宜」，总评已说），空则不列（第三轮 E-03：分享图太素，没有忌）。 */
   ji: string[];
   jiMore: boolean;
+  /** 冲煞一句，如「冲马（庚午），煞南」。 */
+  chongsha: string;
+  /** 胎神占方，家有孕妇看。 */
+  taishen: string;
   hours?: string;
 }
 /**
@@ -70,7 +74,8 @@ export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
   const pick = day.length ? day : best;
   return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}${isDayHour(h.zhi) ? '' : '，夜里'}）`).join('、')}` : undefined;
 }
-export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'>, hours?: ZiliaoHour[]): TodayShare {
+/** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
+export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha'>>, hours?: ZiliaoHour[], taishen?: string): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji);
   const top = yiTop(leaf.yi);
@@ -86,16 +91,20 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     ji: leaf.ji.filter((x) => x !== '诸事不宜').slice(0, 4),
     jiMore: leaf.ji.filter((x) => x !== '诸事不宜').length > 4,
     hours: todayHoursLine(hours),
+    chongsha: leaf.chong ? `冲${leaf.chong}（${leaf.chongGanzhi}），煞${leaf.sha}` : '',
+    taishen: taishen?.replace(/[。；，\s]+$/, '') ?? '',
   };
 }
-export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[]): string {
-  const t = todayShare(leaf, hours);
+export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string): string {
+  const t = todayShare(leaf, hours, taishen);
   return follow([
     `${t.date}（${t.week}） ${t.lunar}`,
     t.summary,
     t.yi.length ? `宜：${t.yi.join('、')}${t.more ? '等' : ''}` : '',
     t.ji.length ? `忌：${t.ji.join('、')}${t.jiMore ? '等' : ''}` : '',
     t.hours ?? '',
+    t.chongsha,
+    t.taishen ? `胎神：${t.taishen}（家有孕妇留意）` : '',
     '（问卦•黄历；传统民俗参考）',
     BRAND_URL,
   ].filter(Boolean).join('\n'));

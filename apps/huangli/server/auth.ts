@@ -38,11 +38,19 @@ export async function verifiedUser(authorization: string | null, supabaseUrl: st
   const token = authorization?.replace(/^Bearer\s+/i, '') ?? '';
   const parts = token.split('.');
   if (parts.length !== 3) return null;
+  let header: { alg?: string; kid?: string };
+  let payload: Record<string, unknown>;
   try {
-    const header = JSON.parse(new TextDecoder().decode(b64url(parts[0])));
-    const payload = JSON.parse(new TextDecoder().decode(b64url(parts[1])));
-    if (header.alg !== 'ES256' || typeof header.kid !== 'string') return null;
-    const key = (await keysOf(supabaseUrl, fetcher)).get(header.kid);
+    header = JSON.parse(new TextDecoder().decode(b64url(parts[0])));
+    payload = JSON.parse(new TextDecoder().decode(b64url(parts[1])));
+  } catch {
+    return null;
+  }
+  if (header.alg !== 'ES256' || typeof header.kid !== 'string') return null;
+  // 取公钥失败（网络）不算「没登录」：抛出去，接口回 500，前端显示「查询失败」而不是开通卡（第三轮 M-03）
+  const keys = await keysOf(supabaseUrl, fetcher);
+  try {
+    const key = keys.get(header.kid);
     if (!key) return null;
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64url(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
     if (!ok) return null;
