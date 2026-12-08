@@ -217,7 +217,7 @@ function coupleOf(v: unknown): Couple | undefined | null {
   return c;
 }
 
-/** 免费部分：GET /api/almanac/day 与 /api/almanac/month。 */
+/** 免费部分：GET /api/almanac/day、/ziliao、/month 与 /teaser（选日子预告）。 */
 export function answerFree(path: string, params: URLSearchParams): Answer {
   if (path === '/api/almanac/day') {
     const d = params.get('d');
@@ -231,7 +231,26 @@ export function answerFree(path: string, params: URLSearchParams): Answer {
     const m = params.get('m');
     return validMonth(m) ? { status: 200, body: { cells: monthCells(m) }, cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
+  if (path === '/api/almanac/teaser') {
+    const m = params.get('m');
+    const e = params.get('e');
+    const from = params.get('from');
+    const b = params.get('b') ?? '';
+    const g = params.get('g') ?? '';
+    if (!validMonth(m) || !e || !EVENTS.has(e) || (from !== null && !validDay(from))) return { status: 400, body: { error: 'bad-request' } };
+    const couple = b || g ? coupleOf({ bride: b, groom: g }) : undefined;
+    if (couple === null || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'couple' } };
+    return { status: 200, body: teaserOf(m, e as EventId, couple, from), cache: true };
+  }
   return { status: 404, body: { error: 'not-found' } };
+}
+
+/** 免费预告（第二轮试用第八节：付费墙前先给甜头）：本月几天好、几天可考虑、最好的一天在上中下旬；不给日期与理由，不按「我家」算。 */
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null } {
+  const good = eventMonth(month, event, couple).days.filter((d) => isGood(d) && (!from || d.date >= from)).sort(compareZonghe);
+  const flat = good.filter((d) => tierOf(d) === '平').length;
+  const day = good[0] ? Number(good[0].date.slice(8)) : 0;
+  return { top: good.length - flat, flat, part: !day ? null : day <= 10 ? '上旬' : day <= 20 ? '中旬' : '下旬' };
 }
 
 /** 会员部分：已核过会员资格之后。 */

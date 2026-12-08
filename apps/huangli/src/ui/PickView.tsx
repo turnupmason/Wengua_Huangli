@@ -16,7 +16,7 @@ import { shareDayImage, shareImageContent } from '../domain/shareImage';
 import { isInternal, plainCaution, plainVotes, plainXz, plainYxj, plainZonghe } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
-import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchMonth } from '../services/api';
+import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchMonth, fetchTeaser, type Teaser } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
 import { JiaCard, jiaReady } from './JiaCard';
 import { useJia, zhuOf } from '../services/jia';
@@ -92,6 +92,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const monthData = useRemote<AlmanacCellData[]>(`month:${month}`, () => fetchMonth(month));
   const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
   const eventData = useRemote<AlmanacEventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple, zhu));
+  // 免费用户：先告诉他本月有几天、最好的在哪一旬，日期与理由留给会员（第二轮试用第八节）
+  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}` : null;
+  const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, todayStr, couple));
+  const teaserData = teaser.dataKey === teaserKey ? teaser.data : null;
   const eventReady = marking && member && eventData.dataKey === eventKey && !!eventData.data;
   const byDate = useMemo(() => new Map((eventReady ? eventData.data!.days : []).map((d) => [d.date, d])), [eventReady, eventData.data]);
   const cells: Cell[] = (monthData.data ?? []).map((c) => {
@@ -273,7 +277,19 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </p>
         )}
         {event !== 'all' && entitlement === 'free' && (
-          <AlmanacLock title={`为${eventLabel(event)}选日子`} text="会员可以按事选日：本月每天对这件事的吉凶、入选理由、不宜的原因，以及每一条所依的原文。每日宜忌、冲煞与月历照常免费。" />
+          <>
+            {teaserData && (
+              <p className="alm-teaser" role="status">
+                {teaserData.top + teaserData.flat > 0 ? (
+                  <>按七部古书合看，{y}年{m}月{month === todayStr.slice(0, 7) ? '剩下的日子里' : ''}宜{eventLabel(event)}的好日子 <b>{teaserData.top}</b> 天{teaserData.flat > 0 && `，另有 ${teaserData.flat} 天可以考虑`}；最好的一天在<b>{teaserData.part}</b>。</>
+                ) : (
+                  <>按七部古书合看，{y}年{m}月没有宜{eventLabel(event)}的好日子，可以看看下个月。</>
+                )}
+                <small>具体是哪几天、为什么，开通会员就能看；新账号登录送 3 天会员。</small>
+              </p>
+            )}
+            <AlmanacLock title={`为${eventLabel(event)}选日子`} text="会员可以按事选日：本月每天对这件事的吉凶、入选理由、不宜的原因，以及每一条所依的原文。每日宜忌、冲煞与月历照常免费。" />
+          </>
         )}
         {yearWarn.map((w) => <p key={w} className="alm-warnline">⚠ {w}</p>)}
       </div>

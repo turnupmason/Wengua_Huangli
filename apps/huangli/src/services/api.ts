@@ -77,6 +77,12 @@ export const fetchLeaf = (date: string) =>
   });
 /** v：答复格式改了就加一，免得浏览器拿到缓存里的旧格式（接口按日缓存一天）。 */
 export const fetchZiliao = (date: string) => once(`ziliao:${date}`, () => getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=8`));
+/** 免费预告：本月几天好、最好的一天在哪一旬（不给日期）。 */
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null }
+export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }) =>
+  once(`teaser:${month}:${event}:${from}:${couple ? couple.bride + couple.groom : ''}`, () =>
+    getJSON<Teaser>(`/api/almanac/teaser?m=${month}&e=${event}&from=${from}${couple ? `&b=${encodeURIComponent(couple.bride)}&g=${encodeURIComponent(couple.groom)}` : ''}`),
+  );
 export const fetchMonth = (month: string) => once(`month:${month}`, () => getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`).then((x) => x.cells));
 
 /** 会员资格：每次都问服务器（不缓存），由 useEntitlement 管状态。 */

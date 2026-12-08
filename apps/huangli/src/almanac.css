@@ -392,3 +392,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 /* 出错重试、日期查不到的提示 */
 .leaf-retry { margin-left: 10px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
 .today-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); font: 14px/1.6 var(--sn); }
+
+/* 免费预告：本月几天好、最好在哪一旬 */
+.alm-teaser { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ji); background: color-mix(in srgb, var(--ji) 8%, transparent); color: var(--mo); font: 15px/1.7 var(--sn); }
+.alm-teaser b { color: var(--ji); font-size: 17px; }
+.alm-teaser small { display: block; margin-top: 4px; color: var(--mo-2); font-size: 13px; }
