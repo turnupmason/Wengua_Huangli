@@ -25,6 +25,8 @@ export function ziLib(json: { chars: ZiEntry[] }): ZiLib {
   for (const e of json.chars) for (const t of e.fan_all?.map((x) => x.z) ?? [e.fan]) if (!by.has(t) && !fan.has(t)) fan.set(t, e);
   return { get: (ch) => by.get(ch) ?? fan.get(ch), isFan: (ch) => !by.has(ch) && fan.has(ch) };
 }
+/** 繁体转简体：字库里作为繁体出现的字换成对应简体，其余照旧（解梦、检索输入繁体用）。 */
+export const toJian = (lib: ZiLib, s: string) => [...s].map((c) => (lib.isFan(c) ? lib.get(c)!.z : c)).join('');
 /** 选定的繁体字形的康熙笔画（一简多繁时用户可以换）。 */
 export const strokesOf = (e: ZiEntry, fan = e.fan) => e.fan_all?.find((x) => x.z === fan)?.kx ?? e.kx;
 
@@ -202,7 +204,7 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   for (const ch of all) {
     const e = lib.get(ch);
     if (!e) out.push(`「${ch}」不在《通用规范汉字表》里，属生僻字或不规范的字，书中都说不宜用`);
-    else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，登记户口要用规范简化字「${e.z}」`);
+    else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，如在中国大陆登记户口，要用规范简化字「${e.z}」`);
     // 1955 年异体字表里后来恢复为规范字的（邱、於、淼、喆等，已在《通用规范汉字表》里）不算淘汰
     if (yitizi.has(ch) && !xing.includes(ch) && e?.z !== ch) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
   }
@@ -224,8 +226,13 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
 
 // ---------------------------------------------------------------- 自动配字（D-0015；创始人 2026-12-07「自动配字……也要做」）
 
-/** 候选字：字、康熙笔画、字五行（《易经与起名》字库所注）、带声调数字的拼音（如 hao4）。 */
-export interface PoolZi { z: string; n: number; wx: string; py: string }
+/** 候选字：字、康熙笔画、字五行（《易经与起名》字库所注）、带声调数字的拼音（如 hao4）；性别倾向与刚柔（qiming-peizi.json）。 */
+export interface PoolZi { z: string; n: number; wx: string; py: string; sex?: string | null; lei?: string | null }
+/**
+ * 两个字不搭（2026-12-07 试用里的「赵娥剑」「黄诗豹」）就不配在一起：一个阳刚（刚、强、威、峰……）一个阴柔（女字旁、花草、美、雅……）；
+ * 两个都阳刚（「刚乾」「威栋」，太硬）；书中一个注男名用、一个注女名用。规则是整理者定的，不是书中原文。
+ */
+export const clash = (a: PoolZi, b: PoolZi) => (!!a.lei && !!b.lei && (a.lei !== b.lei || a.lei === '刚')) || (!!a.sex && !!b.sex && a.sex !== b.sex);
 export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill: string[] }
 
 /** 稳定的伪随机序（同一个姓每次结果一样，又不按笔画扎堆）。 */
@@ -244,7 +251,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     // 同样补五行时：三才等级高的在前，再看天格、外格是否也吉
     const base = (sancai ? SANCAI_RANK[sancaiOf(w, sancai).grade] ?? 0 : 0) * 10 + [w.tian, w.wai].filter((n) => gradeOf(n, t81) === '吉').length;
     const [la, lb] = c.map((n) => byN.get(n) ?? []);
-    const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小').map((b) => [a, b]));
+    const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小' && !clash(a, b)).map((b) => [a, b]));
     for (const zs of pairs) {
       const fill = que.filter((q) => zs.some((z) => z.wx === q));
       raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });

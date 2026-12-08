@@ -12,7 +12,7 @@ import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type 
 import { bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
 import { SHAN_RING, menXiang } from '../../domain/almanacShared';
 import { useJia } from '../../services/jia';
-import { WX5, baziCount, goodCombos, gradeOf, norm81, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { WX5, baziCount, goodCombos, gradeOf, norm81, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -220,12 +220,14 @@ function DreamTool() {
   const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
   const [theme, setTheme] = useState('');
   const [tried, setTried] = useState(false);
+  const [lib, setLib] = useState<ZiLib | null>(null);
   useEffect(() => {
     fetchDreams().then(setAll, () => setAll('net'));
   }, []);
   const list = Array.isArray(all) ? all : [];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
-  const hits = ran ? matchDream(list, ran) : [];
+  // 繁体描述先转简体再匹配；字库第一次点「测算」时才取，取不到就按原文匹配
+  const hits = ran ? matchDream(list, lib ? toJian(lib, ran) : ran) : [];
   const card = (d: DreamSymbol) => (
     <li key={d.name}>
       <b>梦见{d.name}</b>
@@ -235,7 +237,7 @@ function DreamTool() {
   );
   return (
     <div className="dj-tool">
-      <Form title="你梦见了什么" onRun={() => { setTried(true); setRan(text.trim() || null); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，会把梦里出现的象征一个个找出来解释。">
+      <Form title="你梦见了什么" onRun={() => { setTried(true); setRan(text.trim() || null); if (!lib) loadBookTables([ZI_TABLE]).then((t) => setLib(ziLib(t['qiming-zi.json'] as never)), () => {}); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，会把梦里出现的象征一个个找出来解释。">
         <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /></label>
       </Form>
       {all === 'net' && <p className="alm-state is-error">解梦资料暂时取不到，稍后再试。</p>}
@@ -511,10 +513,11 @@ function ZuoxiangTool() {
 }
 
 // ================= 起名 =================
-const QM_TABLES = ['sources/data/qiming-zi.json', 'sources/data/qiming-wuge.json', 'sources/data/B096-yinyun.json', 'sources/data/B096-nannv.json', 'sources/data/B096-yitizi.json', 'sources/data/B095-zidian.json', 'sources/data/qiming-81-baihua.json', 'sources/data/qiming-peizi.json', 'sources/data/B095-sancai.json', 'sources/data/B093-sancai.json'];
+const ZI_TABLE = 'sources/data/qiming-zi.json';
+const QM_TABLES = [ZI_TABLE, 'sources/data/qiming-wuge.json', 'sources/data/B096-yinyun.json', 'sources/data/B096-nannv.json', 'sources/data/B096-yitizi.json', 'sources/data/B095-zidian.json', 'sources/data/qiming-81-baihua.json', 'sources/data/qiming-peizi.json', 'sources/data/B095-sancai.json', 'sources/data/B093-sancai.json', 'sources/data/qiming-ziyi.json'];
 interface B095Zi { 字: string; 五行: string | null }
-interface PeiziZi { z: string; wx: string | null; sex: string | null }
-interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, string>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables }
+interface PeiziZi { z: string; wx: string | null; sex: string | null; lei: string | null }
+interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, string>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string> }
 let qmP: Promise<QmData> | null = null;
 const loadQm = () => {
   qmP ??= loadBookTables(QM_TABLES).then((t) => {
@@ -531,6 +534,7 @@ const loadQm = () => {
       peizi,
       sancai: { b095: t['B095-sancai.json'] as never, b093: t['B093-sancai.json'] as never },
       baihua: (t['qiming-81-baihua.json'] as unknown as { 白话: Record<string, string> }).白话,
+      ziyi: (t['qiming-ziyi.json'] as unknown as { ziyi: Record<string, string> }).ziyi,
     };
   });
   qmP.catch(() => (qmP = null));
@@ -547,7 +551,7 @@ const GE: { k: 'tian' | 'ren' | 'di' | 'wai' | 'zong'; name: string; say: string
 const isHan = (s: string) => /^[㐀-鿿豈-﫿]+$/u.test(s);
 type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string }
-interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: (Peizi & { mark: string })[]; que: string[]; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null }
+interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: (Peizi & { mark: string; show: string })[]; que: string[]; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null }
 
 /** 八字四柱（没填时刻只排三柱）。 */
 function baziOf(date: string, time: string) {
@@ -562,12 +566,12 @@ function baziOf(date: string, time: string) {
   }
 }
 
-/** 配字的候选字：书中「起名用字」合编表（qiming-peizi.json），按性别取，去掉姓里的字。 */
+/** 配字的候选字：书中「起名用字」合编表（qiming-peizi.json），按性别取（男孩不取阴柔的字、女孩不取阳刚的字），去掉姓里的字。 */
 function poolOf(d: QmData, gender: string, skip: string, pinyin: Pinyin): PoolZi[] {
   return d.peizi.flatMap((e) => {
     const z = d.lib.get(e.z);
-    if (!z || skip.includes(e.z) || (gender && e.sex && e.sex !== gender)) return [];
-    return [{ z: e.z, n: strokesOf(z, z.fan), wx: e.wx ?? '', py: pinyin(e.z, { toneType: 'num' }) as string }];
+    if (!z || skip.includes(e.z) || (gender && e.sex && e.sex !== gender) || (gender === '男' && e.lei === '柔') || (gender === '女' && e.lei === '刚')) return [];
+    return [{ z: e.z, n: strokesOf(z, z.fan), wx: e.wx ?? '', py: pinyin(e.z, { toneType: 'num' }) as string, sex: e.sex, lei: e.lei }];
   });
 }
 
@@ -598,9 +602,12 @@ function QimingTool() {
       const bazi = baziOf(f.date, f.time);
       const que = bazi ? WX5.filter((x) => bazi.count[x] === 0) : [];
       const xe = [...f.xing].map((c) => d.lib.get(c));
+      // 姓写的是繁体（如「黃」），配出的名字也用繁体（字库默认繁体字形，笔画也按它算）
+      const fanXing = [...f.xing].some((c) => d.lib.isFan(c));
       const pz = xe.every(Boolean)
         ? peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), poolOf(d, f.gender, f.xing, pinyin), f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai).map((p) => ({
             ...p,
+            show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
             mark: (pinyin(f.xing + p.ming, { type: 'array', surname: 'head' }) as string[]).join(' '),
           }))
         : [];
@@ -649,6 +656,7 @@ function QimingTool() {
               {chars.map((c, i) => {
                 const e = ents[i];
                 const wx = ziWx(i);
+                const yi = i >= fu ? data.ziyi[e?.z ?? c] : undefined; // 字义表按简体收字
                 return (
                   <li key={i}>
                     <b>{c}</b>
@@ -665,6 +673,7 @@ function QimingTool() {
                     )}
                     {e && <span>{strokes[i]} 画</span>}
                     {wx && <span>五行属{wx}</span>}
+                    {yi && <span className="qm-yi">{yi}</span>}
                   </li>
                 );
               })}
@@ -740,14 +749,15 @@ function QimingTool() {
               <ul className="qm-pz">
                 {shown.map((p, i) => (
                   <li key={p.ming}>
-                    <p className="qm-pz-name"><span className="qm-rank">第 {(page % pages) * PER + i + 1}</span><b>{rf.xing}{p.ming}</b><span>{p.mark}</span></p>
+                    <p className="qm-pz-name"><span className="qm-rank">第 {(page % pages) * PER + i + 1}</span><b>{rf.xing}{p.show}</b><span>{p.mark}</span></p>
+                    <p className="qm-yi">{[...p.ming].map((c, k) => `${[...p.show][k]}：${data.ziyi[c] ?? ''}`).join('；')}</p>
                     <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 都是吉数；三才{sancaiOf(p.w, data.sancai).grade}{p.fill.length ? `；补上了八字缺的${p.fill.join('、')}` : ''}</p>
-                    <button type="button" onClick={() => run({ ming: p.ming })}>看这个名字</button>
+                    <button type="button" onClick={() => run({ ming: p.show })}>看这个名字</button>
                   </li>
                 ))}
               </ul>
               {pages > 1 && <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>换一批（第 {(page % pages) + 1}／{pages} 批）</button></p>}
-              <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字里挑：去掉书里注明有不利说法的字、字义不适合作名的字和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面' : ''}。字义请再查字典，挑自己喜欢的。</p>
+              <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字里挑：去掉书里注明有不利说法的字、字义不适合作名的字和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面' : ''}。每个字后面附一句常用字义，供挑选参考，详细意思请再查字典。</p>
             </>
           ) : (
             <p className="dj-lead">这个姓暂时配不出合适的名字，可以看下面的吉数笔画自己找字。</p>
