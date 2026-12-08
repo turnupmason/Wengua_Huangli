@@ -3,8 +3,8 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { fetchLeaf, fetchLeafZhu } from '../services/api';
+import { EVENT_GROUPS, EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
+import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
 import { useJia, zhuOf } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
@@ -43,7 +43,8 @@ export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id =
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 /** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
 const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '勉强，古书说法不一', 凶: '别办', 大凶: '千万别办' };
-export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => VERDICT[tierOf(j)] ?? '';
+// 「平」若没有一部书说不宜（是和你家、新人不合降下来的），不说「古书说法不一」（AI 用户 u4、n4：后面紧跟「都说可以」）
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => (tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '勉强，有些小不利' : VERDICT[tierOf(j)] ?? '');
 
 /**
  * 选事：上面一排分组，下面只列该组的事（入口多了，手机上不再挤掉日历）。
@@ -97,13 +98,14 @@ function YiJi({ kind, items, none }: { kind: 'yi' | 'ji'; items: string[]; none:
 }
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean }) {
+/** zhu：按哪一处房子调宜忌（选日子选了店铺等，AI 用户 n2、n5、u5）；不传用「我家」的家；null 不按家调（婚嫁看新人）。 */
+export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: zhuIn }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; zhu?: Zhu | null }) {
   const { data: raw, error } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   const f = raw?.date === date ? raw : null;
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
   const [jia] = useJia();
-  const zhu = member ? zhuOf(jia) : undefined;
+  const zhu = member ? (zhuIn === undefined ? zhuOf(jia) : zhuIn ?? undefined) : undefined;
   const zk = zhu ? `leafz:${date}:${zhuKey(zhu)}` : null;
   const z = useRemote<AlmanacLeafData>(zk, () => fetchLeafZhu(date, zhu!));
   const mine = z.dataKey === zk && z.data?.date === date ? z.data : null;
@@ -159,7 +161,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false }: { d
           </dl>
         </>
       ) : (
-        <p className="leaf-wait">{error ? '黄历暂时连不上，稍后再试' : '正在排这一天的宜忌…'}</p>
+        <p className="leaf-wait">{error ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={() => location.reload()}>重试</button>}</> : '正在排这一天的宜忌…'}</p>
       )}
     </article>
   );

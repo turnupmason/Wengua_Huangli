@@ -3,9 +3,10 @@
  */
 import { useState } from 'react';
 import { MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { fetchZiliao } from '../services/api';
+import { errText, fetchZiliao } from '../services/api';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
 
+const RANGE = '可以查 1901 年 2 月 19 日到 2099 年 12 月 31 日。';
 const cnDate = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
   return `${y}年${m}月${d}日 星期${WEEK[new Date(y, m - 1, d).getDay()]}`;
@@ -15,10 +16,15 @@ const addDays = (date: string, n: number) => {
   return ymd(new Date(y, m - 1, d + n));
 };
 
-export function TodayView({ date: initial, onDate, onPick, member = false }: { date: string; onDate: (d: string) => void; onPick: (e: EventId) => void; member?: boolean }) {
+/** onDate：翻日记进浏览器历史，按返回键能退回前一天（AI 用户 u5）。bad：地址里不能查的日期。 */
+export function TodayView({ date: initial, onDate, onPick, member = false, bad }: { date: string; onDate: (d: string) => void; onPick: (e: EventId) => void; member?: boolean; bad?: string }) {
   const today = ymd(new Date());
   const [date, setDate] = useState(initial);
+  const [note, setNote] = useState(bad ? `「${bad}」查不到，已回到今天。${RANGE}` : '');
   const go = (d: string) => {
+    // 手输的日期超出范围：不跳过去（AI 用户 u5：跳过去显示「连不上」，像服务器坏了）
+    if (d < MIN_DAY || d > MAX_DAY) return setNote(RANGE);
+    setNote('');
     setDate(d);
     onDate(d);
   };
@@ -40,11 +46,12 @@ export function TodayView({ date: initial, onDate, onPick, member = false }: { d
         {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
         <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
           <span aria-hidden="true">{cnDate(date)}</span>
-          <input type="date" aria-label="选择日期" value={date} min="1901-02-19" max="2099-12-31" onChange={(e) => e.target.value && go(e.target.value)} />
+          <input type="date" aria-label="选择日期" value={date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => e.target.value && go(e.target.value)} />
         </label>
         <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} disabled={date >= MAX_DAY} aria-label="后一天">›</button>
         {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
       </div>
+      {note && <p className="today-note" role="status">{note}</p>}
       <AlmanacLeaf date={date} member={member} />
       <Ziliao date={date} />
       <section className="today-ask">
@@ -118,6 +125,7 @@ function ZlItem({ s }: { s: AlmanacZiliao['sections'][number] }) {
 function Ziliao({ date }: { date: string }) {
   const { data, error } = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
   const z = data?.date === date ? data : null;
+  const isToday = date === ymd(new Date());
   const by = (id: string) => z?.sections.find((s) => s.id === id);
   // 上面的时辰盘已标钟点，这里只列时辰名
   const hrs = (vs: string[]) => z?.hours.filter((h) => vs.includes(h.verdict)).map((h) => h.zhi) ?? [];
@@ -128,8 +136,8 @@ function Ziliao({ date }: { date: string }) {
   const fang = by('fangwei');
   return (
     <section className="today-ziliao">
-      <h3>今天哪个时辰好</h3>
-      {!z && <p className="zl-lead">{error ? '古籍资料暂时连不上，稍后再试' : '正在排这一天的时辰…'}</p>}
+      <h3>{isToday ? '今天' : '这天'}哪个时辰好</h3>
+      {!z && <p className="zl-lead">{error ? errText(error, '古籍资料') : '正在排这一天的时辰…'}</p>}
       {z && (
         <>
           <HourClock hours={z.hours} caption={<small>办事挑标「吉」的时辰，标「凶」的避开（几部古书合看）</small>} />
@@ -150,7 +158,7 @@ function Ziliao({ date }: { date: string }) {
             </div>
           </details>
           <details className="zl-item zl-group">
-            <summary><b>今天的其他老说法</b>九星、值日星宿、臞仙吉凶日</summary>
+            <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>九星、值日星宿、臞仙吉凶日</summary>
             <div className="zl-body">{['zibai', 'qinxing', 'zhuyue'].map((id) => by(id)).filter(Boolean).map((s) => <ZlItem key={s!.id} s={s!} />)}</div>
           </details>
           <details className="zl-item zl-group">

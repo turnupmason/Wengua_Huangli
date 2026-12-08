@@ -7,23 +7,21 @@ import { TIERS, compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './
 import { plainYxj, plainZonghe } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
-const KEY_LOSS = ['与家里人的出生年、房子朝向配合较差', '说可以的古书比它少、说不宜的比它多', '《协纪辨方书》排的等次较低', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
+const KEY_LOSS = ['与家里人的出生年、房子朝向配合较差', '说可以的古书比它少、说不宜的比它多', '碰上的凶神按《协纪辨方书》算更重', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
 
-/** 为什么是这一天：综合等级、哪几部书说宜说忌、协纪等第、吉神等。 */
-const plainOf = (d: AlmanacJudgedData) => {
-  if (!d.zonghe) return d.level;
-  const p = plainZonghe(d.zonghe);
-  return `「${d.zonghe.tier}」：${[p.summary, ...p.lines].join('；')}。`;
-};
+/** 为什么是这一天：一句几部书怎么说，再只列有利的几条（最吉日不列凶话，AI 用户 u4、n1、n2）。 */
 export function bestWhy(d: AlmanacJudgedData): string {
-  return d.zonghe ? plainOf(d) : `${d.level}；${d.reasons.map(plainYxj).join('；') || `${d.jianchu}日`}`;
+  if (!d.zonghe) return `${d.level}；${d.reasons.map(plainYxj).join('；') || `${d.jianchu}日`}`;
+  const p = plainZonghe(d.zonghe);
+  return `「${d.zonghe.tier}」：${[p.summary, ...p.good].join('；')}。`;
 }
-/** 为什么最凶：综合等级、哪几部书说忌，以及《玉匣记》所犯之忌。 */
+/** 为什么最凶：一句几部书怎么说，只列不利的几条，以及《玉匣记》所犯之忌（最凶日不夹好话，AI 用户 u4）。 */
 export function worstWhy(d: AlmanacJudgedData): string {
   const ji = d.ji.filter((j) => !j.includes('不在《'));
-  return `${plainOf(d)}${ji.length ? `《玉匣记》说不宜的原因：${ji.map(plainYxj).join('；')}。` : ''}`;
+  const head = d.zonghe ? (() => { const p = plainZonghe(d.zonghe!); return `「${d.zonghe!.tier}」：${[p.summary, ...p.bad].join('；')}。`; })() : d.level;
+  return `${head}${ji.length ? `《玉匣记》说不宜的原因：${ji.map(plainYxj).join('；')}。` : ''}`;
 }
 
 /** 排在后面的几天各输在哪一条。 */

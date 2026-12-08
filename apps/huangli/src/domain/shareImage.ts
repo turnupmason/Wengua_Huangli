@@ -1,9 +1,8 @@
 /**
  * 「把这一天告诉家人」的竖版分享图（1080×1440 PNG）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
-import { tierOf, type AlmanacJudgedData } from './almanacShared';
-import { isInternal, plainCaution, plainVotes, plainYxj } from './plain';
-import { dateLabel } from './share';
+import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { BRAND_URL, dateLabel, hoursLine, shareReasons } from './share';
 
 export interface ShareImageContent {
   date: string;
@@ -16,12 +15,12 @@ export interface ShareImageContent {
   url: string;
 }
 
-export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; url: string }): ShareImageContent {
-  const { date, eventLabel, judged: j, coupleLine, url } = opts;
+export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; hours?: ZiliaoHour[] }): ShareImageContent {
+  const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
-  const why = (j.level === '忌' ? j.ji : j.reasons).map(plainYxj);
-  const lines = [coupleLine, j.zonghe && plainVotes(j.zonghe), ...why, ...j.cautions.filter((c) => !isInternal(c)).map((c) => `留意：${plainCaution(c)}`)].filter((x): x is string => !!x).slice(0, 3);
-  return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url };
+  const why = shareReasons(j);
+  const lines = [coupleLine, why[0], isGood(j) ? hoursLine(opts.hours) : undefined, ...why.slice(1)].filter((x): x is string => !!x).slice(0, 4);
+  return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL };
 }
 
 const W = 1080;

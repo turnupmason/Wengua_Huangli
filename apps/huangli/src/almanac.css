@@ -62,7 +62,8 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia-save span { font: 13px var(--sn); color: var(--mo-2); }
 .alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--zhu); color: #fff; font: 600 16px var(--sn); cursor: pointer; }
 .alm-jia-ok:disabled { opacity: .45; cursor: default; }
-.alm-toast { position: fixed; left: 50%; top: 72px; z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: #fff; font: 600 14px var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
+/* 提示浮在屏幕下方，不盖页面标题和大日期（AI 用户 u1、u3、n1、n2） */
+.alm-toast { position: fixed; left: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: #fff; font: 600 14px var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
 @keyframes alm-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } }
 @media (prefers-reduced-motion: reduce) { .alm-toast { animation: none; } }
 .alm-jia-birth { display: grid; gap: 6px; }
@@ -383,3 +384,11 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-books .alm-row-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 .alm-couple-fill { grid-column: 1 / -1; justify-self: start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: transparent; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
+
+/* 已经过去的日子：淡显、不标吉凶（AI 用户 n4） */
+.alm-cell.is-past b { opacity: .45; }
+.alm-cell.is-past small { opacity: .45; }
+
+/* 出错重试、日期查不到的提示 */
+.leaf-retry { margin-left: 10px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 14px var(--sn); cursor: pointer; }
+.today-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); font: 14px/1.6 var(--sn); }

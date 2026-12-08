@@ -19,7 +19,7 @@ import { TodayView } from './TodayView';
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazy(() => import('./dianji/DianjiView'));
 
-type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -55,7 +55,8 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
     };
   }
   const d = q.get('d');
-  return { page: 'today', date: isDay(d) ? d! : today };
+  // 地址里的日期不对时回到今天，并告诉用户一声（AI 用户 u5、n4：悄悄回到今天）
+  return isDay(d) || !d ? { page: 'today', date: isDay(d) ? d! : today } : { page: 'today', date: today, bad: d };
 }
 
 export function pickHash(r: PickRoute): string {
@@ -147,7 +148,7 @@ export function App() {
         )}
       </header>
       <main className="app-main">
-        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} onDate={(d) => quietly(`#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
+        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />}
         {route.page === 'tuisuan' && (

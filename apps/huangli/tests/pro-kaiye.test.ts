@@ -1,3 +1,4 @@
+import { isGood } from '../src/domain/almanacShared';
 /**
  * 开业日课、出日课地址（层级与浏览器返回）、分享图内容。资料一律虚构。
  */
@@ -46,14 +47,29 @@ describe('出日课地址：每一层一条历史', () => {
 describe('分享图内容', () => {
   it('白话：日期、星期、农历、事与等级，最多三条理由，不出内部用语', () => {
     const d = eventMonth('2026-12', 'banjia').days.find((x) => x.date === '2026-12-18')!;
-    const x = shareImageContent({ date: d.date, eventLabel: '搬家入宅', judged: d, url: 'wengualabs.com/huangli/app' });
+    const x = shareImageContent({ date: d.date, eventLabel: '搬家入宅', judged: d });
     expect(x.date).toBe('2026年12月18日');
     expect(x.week).toBe('周五');
     expect(x.lunar).toMatch(/^农历.+ · ..日$/);
     expect(['上吉', '次吉', '平', '凶', '大凶']).toContain(x.tier);
     expect(x.lines.length).toBeGreaterThan(0);
-    expect(x.lines.length).toBeLessThanOrEqual(3);
+    expect(x.lines.length).toBeLessThanOrEqual(4);
+    expect(x.url).toBe('wengualabs.com/huangli');
     const all = Object.values(x).flat().join('\n');
     expect(all).not.toMatch(/yuxiaji|规则集|审定|底本|专项|未计|请师傅复核|\.ts|docs\//);
+  });
+  it('好日子只列好话、带好时辰；坏日子只列不利的（AI 用户 u4、n1、n2）', () => {
+    const days = eventMonth('2026-12', 'banjia').days;
+    const hours = [{ zhi: '子', range: '23–01', verdict: '大吉' }, { zhi: '巳', range: '09–11', verdict: '吉' }, { zhi: '午', range: '11–13', verdict: '凶' }] as never;
+    for (const d of days.filter(isGood)) {
+      const x = shareImageContent({ date: d.date, eventLabel: '搬家入宅', judged: d, hours });
+      const all = x.lines.join('|');
+      expect(all).not.toMatch(/灾|丧|血光|受死|黑道|宿古书说不吉/);
+      // 玉匣记判不宜时，不再同时说它「名单里」有这天
+      if (d.level === '忌') expect(all).not.toContain('名单里');
+      expect(all).toContain('好时辰：巳时（09–11）');
+    }
+    const bad = days.find((d) => !isGood(d))!;
+    expect(shareImageContent({ date: bad.date, eventLabel: '搬家入宅', judged: bad, hours }).lines.join('')).not.toContain('好时辰');
   });
 });

@@ -15,7 +15,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { zongheOf } from './zonghe';
-import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, tierOf, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -142,17 +142,25 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   const days = Array.from({ length: daysIn(month) }, (_, i) => {
     return judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple);
   });
+  // 「最近的好日子」先找次吉以上；只有「平」的话，再往后看半年有没有更好的，没有才给最近的平日（AI 用户 u3：「最近」指向勉强日）。
   let nextGood: string | null = null;
   if (!days.some(isGood)) {
     const [y, m] = month.split('-').map(Number);
-    for (let k = 1; k <= 36 && !nextGood; k++) {
+    let flat: string | null = null;
+    let flatK = 0;
+    for (let k = 1; k <= 36 && !nextGood && !(flat && k > flatK + 6); k++) {
       const d = new Date(Date.UTC(y, m - 1 + k, 1));
       const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+      if (mm > MAX_MONTH) break;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
         const j = judge(event, `${mm}-${pad(i)}`, couple);
-        if (isGood({ level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple) })) nextGood = j.date;
+        const jd = { level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple) };
+        if (!isGood(jd)) continue;
+        if (tierOf(jd) !== '平') nextGood = j.date;
+        else if (!flat) (flat = j.date), (flatK = k);
       }
     }
+    nextGood ??= flat;
   }
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
   const mid = `${month}-15`;

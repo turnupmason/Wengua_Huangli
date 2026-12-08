@@ -47,6 +47,7 @@ html, body { margin: 0; background: #f6f1e4; }
   .app .app-main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
   .app .app-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
   .app .alm-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  .app .alm-toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 }
 @media (max-width: 359px) { .app-brand span { display: none; } .app-site { padding: 0 4px; } .app-site::before { display: none; } }
 @media print { .app-tabbar { display: none !important; } }
@@ -83,7 +84,8 @@ html, body { margin: 0; background: #f6f1e4; }
   background: var(--mo); color: var(--xuan); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5); font: 15px var(--sn);
 }
 .alm-bar b { font: 600 20px var(--hd); color: #8fe0aa; }
-.alm-bar button { margin-left: auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: #fff; font: 600 15px var(--sn); cursor: pointer; }
+.alm-bar > span { min-width: 0; }
+.alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: #fff; font: 600 15px var(--sn); cursor: pointer; }
 @media (prefers-color-scheme: dark) { .alm-bar b { color: #1d6b3a; } }
 
 /* 详情：通用与专项、展开细节、分享 */
@@ -314,6 +316,9 @@ ul.zl-explain li + li { margin-top: 4px; }
 /* 字号（App 顶栏「字」按钮）：放大内容区（AI 用户 u4、u5：字小）；典籍正文桌面另有加大 */
 html[data-fs='1'] .app-main { zoom: 1.12; }
 html[data-fs='2'] .app-main { zoom: 1.25; }
+/* 固定在屏幕上的条与提示不跟着放大，免得放大后右边出屏（AI 用户 u1、u3、u5：「特大」时浮条被切） */
+html[data-fs='1'] .app-main :is(.alm-bar, .alm-toast) { zoom: calc(1 / 1.12); font-size: 17px; }
+html[data-fs='2'] .app-main :is(.alm-bar, .alm-toast) { zoom: 0.8; font-size: 18px; }
 /* 打印时一律原尺寸（日课表 A4） */
 @media print { html .app-main { zoom: 1 !important; } }
 .app-fs { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 15px var(--sn); cursor: pointer; }

@@ -38,6 +38,10 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return p;
 }
 
+/** 出错时给用户的一句话：日期超出可查范围（接口回 400）不说「连不上」（AI 用户 u5：像服务器坏了）。 */
+export const errText = (e: unknown, what: string) =>
+  /almanac 400/.test(String((e as Error)?.message)) ? '超出可查范围：只能查 1901 年 2 月 19 日到 2099 年 12 月 31 日' : `${what}暂时连不上，稍后再试`;
+
 async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
   if (!res.ok) throw new Error(`almanac ${res.status}`);

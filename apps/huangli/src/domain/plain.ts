@@ -5,7 +5,8 @@
 import type { AlmanacZonghe } from './almanacShared';
 
 const BOOK: Record<string, string> = { 玉匣记: '《玉匣记》', 协纪辨方书: '《协纪辨方书》', 诹吉便览: '《诹吉便览》', 鳌头通书: '《鳌头通书》' };
-const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢》${s.slice(2)}` : BOOK[s] ?? s);
+// 没在表里的书名也加书名号（AI 用户 u1、u3、u5：「董公选择日要览说不宜」）
+const bookName = (s: string) => (s.startsWith('臞仙') ? `《臞仙肘后神枢》${s.slice(2)}` : BOOK[s] ?? (s.startsWith('《') ? s : `《${s}》`));
 
 /** 撕页日期下的四个标签，各配一句白话（创始人 2026-12-07「日子下面的这些东西都啥意思没人看的懂」）。 */
 const JIANCHU_PLAIN: Record<string, string> = { 建: '宜开始新事', 除: '宜除旧、打扫、治病', 满: '圆满丰收', 平: '平平常常', 定: '宜定下大事', 执: '宜守成、收账', 破: '大事不宜', 危: '凡事小心', 成: '容易办成', 收: '宜收获、收账', 开: '宜开张、开始', 闭: '宜收藏，不宜开张' };
@@ -249,36 +250,41 @@ export const plainCaution = plainLine;
 const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
 const names = (xs: string[]) => xs.map(shortBook).join('、');
 
-/** 一句话：几部古书说可以、几部说不宜。 */
+/** 一句话：几部古书说可以、几部说不宜。说「七部里几部」，免得「2 部古书都说可以」读成只有两部书（AI 用户 u4、n4、n2）。
+ *  协纪与诹吉便览合一票（D-0010），最多六票；六票齐了说「七部古书都说」。 */
 export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
   const [y, n] = [z.yes.length, z.no.length];
-  // 只有一部书说到时不说「1 部都说」（AI 用户 u2）
-  if (!n) return y === 1 ? `${names(z.yes)}说可以，其他书没有提到` : `${y} 部古书都说可以`;
-  if (!y) return n === 1 ? `${names(z.no)}说不宜，其他书没有提到` : `${n} 部古书都说不宜`;
-  if (n <= y) return `${y} 部古书说可以，${n === 1 ? '只有' : ''}${names(z.no)}说不宜`;
-  return `${n} 部古书说不宜，${y === 1 ? '只有' : ''}${names(z.yes)}说可以`;
+  const part = (k: number, xs: string[]) => (k <= 2 ? names(xs) : `${k} 部`);
+  if (!n) return y >= 6 ? '七部古书都说可以' : y === 1 ? `${names(z.yes)}说可以，其余几部没有提到` : `七部古书里 ${y} 部说可以，其余没有提到`;
+  if (!y) return n >= 6 ? '七部古书都说不宜' : n === 1 ? `${names(z.no)}说不宜，其余几部没有提到` : `七部古书里 ${n} 部说不宜，其余没有提到`;
+  if (n <= y) return `七部古书里 ${y} 部说可以，${n === 1 ? '只有' : ''}${part(n, z.no)}说不宜`;
+  return `七部古书里 ${n} 部说不宜，${y === 1 ? '只有' : ''}${part(y, z.yes)}说可以`;
 }
 
 const HH: Record<string, string> = { 黄道: '是黄道吉日', 黑道: '是黑道日（不太吉利）', 可用: '算是可用的日子', 不宜: '算是不宜的日子' };
-/** 《协纪》卷十六等第的白话名次。 */
-const DENG: Record<string, string> = { 上: '最好的一等', 上次: '第二等', 中: '第三等', 中次: '第四等', 下: '第五等', 下下: '最差的一等' };
+/** 《协纪》卷十「宜忌等第表」给碰上凶神的日子按轻重分六等：「上」是凶日里最轻的一等，不是「最好」（AI 用户 u1、u2、n2、n5）。 */
+const DENG: Record<string, string> = { 上: '最轻的一等，还可以用', 上次: '第二等，较轻', 中: '第三等', 中次: '第四等，偏重', 下: '第五等，较重', 下下: '最重的一等' };
 
-/** 综合评级的白话：一句结论，加几句其他依据（都写成完整的话）。 */
-export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[] } {
+/** 综合评级的白话：一句结论，加几句其他依据（都写成完整的话）。good、bad 是其中有利、不利的几句：
+ *  最吉日只列有利的、最凶日只列不利的（AI 用户 u4、n1、n2：最吉日下面混着凶话吓人）。 */
+export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[]; good: string[]; bad: string[] } {
   const lines: string[] = [];
+  const good: string[] = [];
+  const bad: string[] = [];
+  const put = (s: string, ok: boolean) => (lines.push(s), (ok ? good : bad).push(s));
   for (const w of z.why.slice(1)) {
     let m: RegExpExecArray | null;
     if (w.startsWith('协纪宜忌等第：不在表内')) continue; // 没有扣分项，不必说
     if ((m = /^协纪宜忌等第：(\S+?)（(.+)）$/.exec(w)))
-      lines.push(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `《协纪辨方书》排在${DENG[m[1]] ?? m[1]}（因为碰上${m[2]}）`);
-    else if ((m = /^大吉神：(.+)$/.exec(w))) lines.push(`这天逢${m[1]}，古书说能化解不吉`);
+      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `这天碰上${m[2]}；《协纪辨方书》按凶神轻重分六等，这天属${DENG[m[1]] ?? m[1]}`, false);
+    else if ((m = /^大吉神：(.+)$/.exec(w))) put(`这天逢${m[1]}，古书说能化解不吉`, true);
     else if (/^协纪吉神 \d+、凶神 \d+$/.test(w)) continue; // 只是排序用的计数，不给用户看（创始人 2026-12-07）
     else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶)）)?$/.exec(w))) {
-      lines.push(`这天${HH[m[1]]}`);
-      if (m[2]) lines.push(`值日的${m[2]}宿古书说${m[5] === '吉' ? '吉利' : '不吉'}`);
-    } else lines.push(w);
+      put(`这天${HH[m[1]]}`, m[1] === '黄道' || m[1] === '可用');
+      if (m[2]) put(`值日的${m[2]}宿古书说${m[5] === '吉' ? '吉利' : '不吉'}`, m[5] === '吉');
+    } else put(w, false); // 其余是婚嫁冲刑、婚凶年等不利项
   }
-  return { summary: plainVotes(z), lines };
+  return { summary: plainVotes(z), lines, good, bad };
 }
 
 /** 「我家」配合（server/xiangzhu.ts）的白话：不出「事主」「本命」「天克地冲」等术语（创始人 2026-12-07）。原话仍在「看原文」里。 */

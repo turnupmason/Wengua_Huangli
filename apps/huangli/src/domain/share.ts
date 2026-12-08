@@ -1,8 +1,8 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { tierOf, type AlmanacJudgedData } from './almanacShared';
-import { plainVotes, plainYxj } from './plain';
+import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { plainYxj, plainZonghe } from './plain';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -11,20 +11,39 @@ export function dateLabel(date: string): string {
   return `${y}年${m}月${d}日（周${WEEK[wd]}）`;
 }
 
-export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string }): string {
+/** 品牌网址：分享图、分享文字都印这个，不印当前主机名（AI 用户 u2）。 */
+export const BRAND_URL = 'wengualabs.com/huangli';
+
+/** 推荐时辰：大吉、吉的时辰，白天（7–21 点）在前，最多两个（AI 用户 u3、n5：家里人最关心几点办）。 */
+export function hoursLine(hours?: ZiliaoHour[]): string | undefined {
+  if (!hours?.length) return undefined;
+  const day = (h: ZiliaoHour) => '辰巳午未申酉'.includes(h.zhi);
+  const pick = hours.filter((h) => h.verdict === '大吉' || h.verdict === '吉').sort((a, b) => Number(day(b)) - Number(day(a)) || (a.verdict === '大吉' ? -1 : 0) - (b.verdict === '大吉' ? -1 : 0)).slice(0, 2);
+  return pick.length ? `好时辰：${pick.map((h) => `${h.zhi}时（${h.range}）`).join('、')}` : undefined;
+}
+
+/** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
+export function shareReasons(j: AlmanacJudgedData): string[] {
+  const ok = isGood(j);
+  const z = j.zonghe ? plainZonghe(j.zonghe) : null;
+  // 玉匣记判不宜时不再列它的「名单里」好话，免得「只有玉匣记说不宜」又「在玉匣记名单里」（AI 用户 u4、n1、n5）
+  const yxj = (ok ? (j.level === '忌' ? [] : j.reasons) : j.ji.filter((x) => !x.includes('不在《'))).map(plainYxj);
+  return [z?.summary, ...(z ? (ok ? z.good : z.bad) : []), ...yxj].filter((x): x is string => !!x);
+}
+
+export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[] }): string {
   const { date, eventLabel, judged, coupleLine, url } = opts;
   const lines: string[] = [];
   if (eventLabel && judged) {
     lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${tierOf(judged)}`);
     if (coupleLine) lines.push(coupleLine);
-    if (judged.zonghe) lines.push(plainVotes(judged.zonghe));
-    const why = judged.level === '忌' ? judged.ji : judged.reasons;
-    if (why.length) lines.push(`《玉匣记》${judged.level === '忌' ? '说不宜的原因' : '说可以的原因'}：${why.map(plainYxj).join('；')}`);
-    if (judged.cautions.length) lines.push(`留意：${judged.cautions.join('；')}`);
+    lines.push(...shareReasons(judged).slice(0, 3));
+    const h = isGood(judged) ? hoursLine(opts.hours) : undefined;
+    if (h) lines.push(h);
   } else {
     lines.push(`${dateLabel(date)}`);
   }
   lines.push(`（问卦•黄历；传统民俗参考）`);
-  if (url) lines.push(url);
+  lines.push(url ?? BRAND_URL);
   return lines.join('\n');
 }
