@@ -79,21 +79,24 @@ const loadTables = () => {
 };
 
 function HehunTool() {
-  const [form, setForm] = useState({ md: '1990-05-01', mt: '', fd: '1992-08-15', ft: '' });
+  // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
+  const [form, setForm] = useState({ md: '', mt: '', fd: '', ft: '' });
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<HehunResult | 'bad' | 'net' | null>(null);
+  const [res, setRes] = useState<HehunResult | 'bad' | 'net' | 'empty' | null>(null);
   const [busy, setBusy] = useState(false);
   const [shared, setShared] = useState('');
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
-  /** 分享：系统分享面板；不支持时复制到剪贴板。 */
+  /** 分享：系统分享面板；不支持时复制到剪贴板。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) => {
     const text = [
       '八字合婚（问卦•黄历）',
       `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
       r.summary,
+      `两人五行：${r.hubu.text}`,
       ...r.items.filter((i) => i.verdict !== '参考').map((i) => `${i.method}（${i.verdict}）：${i.short}`),
       `最适合结婚的月份：${r.plan.best.join('；')}`,
       '（传统合婚方法，仅作文化参考）',
+      `${location.origin}${location.pathname}#/tuisuan/hehun`,
     ].join('\n');
     try {
       if (navigator.share) await navigator.share({ title: '八字合婚', text });
@@ -106,6 +109,7 @@ function HehunTool() {
     }
   };
   const run = async () => {
+    if (!form.md || !form.fd) return setRes('empty');
     setBusy(true);
     setRan(form);
     try {
@@ -131,7 +135,9 @@ function HehunTool() {
         <label>女方出生日期<input type="date" value={form.fd} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ fd: e.target.value })} /></label>
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
       </Form></div>
-      {res === 'net' ? (
+      {res === 'empty' ? (
+        <p className="alm-state is-error">请先填男方和女方的出生日期。</p>
+      ) : res === 'net' ? (
         <p className="alm-state is-error">合婚用的资料暂时取不到，稍后再试。</p>
       ) : res === 'bad' ? (
         <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p>
@@ -148,12 +154,12 @@ function HehunTool() {
                 <small>男方生于「{res.male.year}」年（属{animal(res.male.year)}） · 女方生于「{res.female.year}」年（属{animal(res.female.year)}）</small>
               </h3>
               <p className="dj-lead">{res.summary}</p>
-              <h4 className="dj-sub">两人五行能不能互补</h4>
+              <h4 className="dj-h4">两人五行能不能互补</h4>
               <p className="dj-lead">每个人的八字（出生年、月、日、时）有八个字，各属金、木、水、火、土，有的多、有的缺。古人合婚最看重两人能不能互补：一方缺的，另一方正好有，在一起就能补足。</p>
               <p className="qm-wx">男方：{WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)}</p>
               <p className="qm-wx">女方：{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
               <p className="dj-lead">{res.hubu.text}书中说，更细的看法是各自最需要哪一种五行（叫「用神」），要请懂行的师傅看完整八字。</p>
-              <h4 className="dj-sub">各种老方法的结果</h4>
+              <h4 className="dj-h4">各种老方法的结果</h4>
               <ul className="dj-tally">
                 {res.items.filter((i) => i.verdict !== '参考').map((i) => (
                   <li key={i.method} className={`v-${i.verdict}`}>
@@ -184,7 +190,7 @@ function HehunTool() {
               <ul className="dj-cards">
                 <li className="is-ji"><b>最好</b>{res.plan.best.map((x) => <p key={x}>{x}</p>)}</li>
                 {res.plan.ok.length > 0 && <li><b>也可以</b>{res.plan.ok.map((x) => <p key={x}>{x}</p>)}</li>}
-                <li className="is-xiong"><b>每年都要避开</b><p>农历{res.plan.avoidMonths}</p></li>
+                <li className="is-xiong"><b>每年都要避开</b><p>{res.plan.avoidMonths}（按节气算，立春起是正月）</p></li>
               </ul>
               <p className="dj-lead">定了月份，再到「选日子 › 婚嫁」挑具体哪一天。</p>
               {res.items.filter((i) => i.verdict === '参考').map((it) => (
@@ -468,7 +474,7 @@ function ZuoxiangTool() {
             </details>
           </section>
           <section className="pro-card">
-            <h3>这个月对你家房子最合的日子</h3>
+            <h3>{Number(ran.date.slice(5, 7))}月里对你家房子最合的日子</h3>
             <p className="dj-lead">用上面同样的方法把这个月每一天都看一遍，<b>越靠前越好</b>；书中说要避开的日子已经去掉。没有算时辰。</p>
             {res.best.length ? (
               <ol className="dj-zx-best">
@@ -600,7 +606,7 @@ function QimingTool() {
       setPage(0);
       setForm(f);
       setRan({ form: f, py, pz, que, bazi });
-      if (over) requestAnimationFrame(() => resRef.current?.scrollIntoView({ block: 'start' }));
+      requestAnimationFrame(() => resRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })); // 点「测算」后直接看到结果（AI 用户 u1）
     } catch {
       setData('net');
     } finally {

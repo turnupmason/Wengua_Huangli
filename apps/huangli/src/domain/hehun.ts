@@ -5,7 +5,7 @@
  * 表格数据从 docs/sources/data/B080-hehun.json、B080-peihun.json、B050-60nv.json 读入（与知识库同源，不另抄一份）。
  * AI 录入整理；创始人 2026-12-06 授权默认审定。
  */
-import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import { Solar } from 'lunar-javascript';
 import { CHONG, GAN, ZHI, ke, xing, zhiAt, zi } from './ganzhi';
 import { WX5, baziCount } from './qiming';
 
@@ -46,6 +46,13 @@ export function baziOf(p: HehunPerson): Bazi {
 const JIAZI_YEAR = (y: number) => GAN[(((y - 4) % 10) + 10) % 10] + ZHI[(((y - 4) % 12) + 12) % 12];
 const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 const months = (ms: number[]) => ms.map((m) => `${MONTH_CN[m]}月`).join('、');
+/** 节气月的第一天：y 年（立春年）第 m 月（1＝寅月，从立春起；12＝丑月，从次年小寒起）。 */
+const JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
+function jieStart(y: number, m: number) {
+  let d = Solar.fromYmd(m === 12 ? y + 1 : y, m === 12 ? 1 : m === 11 ? 12 : Math.min(m + 1, 12), 1);
+  for (let i = 0; i < 40; i++, d = d.next(1)) if (d.getLunar().getJieQi() === JIE[m - 1]) return d;
+  throw new Error(`找不到 ${y} 年${JIE[m - 1]}`);
+}
 const ANIMAL: Record<string, string> = { 子: '鼠', 丑: '牛', 寅: '虎', 卯: '兔', 辰: '龙', 巳: '蛇', 午: '马', 未: '羊', 申: '猴', 酉: '鸡', 戌: '狗', 亥: '猪' };
 const sx = (z: string) => `属${ANIMAL[z]}（${z}）`;
 const GONG: Record<number, string> = { 1: '坎', 2: '坤', 3: '震', 4: '巽', 5: '中', 6: '乾', 7: '兑', 8: '艮', 9: '离' };
@@ -134,7 +141,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
   add('适合出嫁的月份', BOOK, '参考',
     '以女方的出生年为准，把十二个农历月分成六类：「大利」月最好，「媒人」月也可以用；「翁姑」月对公婆不利，「父母」月对女方父母不利，「夫主」月对丈夫不利，「女身」月对新娘本人不利。',
-    `女方${sx(fz)}，按农历：${months(grp['大利'] ?? [])}最好，${months(grp['媒人'] ?? [])}也可以；${months(grp['翁姑'] ?? [])}对公婆不利，${months(grp['父母'] ?? [])}对娘家父母不利，${months(grp['夫主'] ?? [])}对丈夫不利，${months(grp['女身'] ?? [])}对新娘自己不利。`);
+    `女方${sx(fz)}，按节气算的月份（立春起是正月）：${months(grp['大利'] ?? [])}最好，${months(grp['媒人'] ?? [])}也可以；${months(grp['翁姑'] ?? [])}对公婆不利，${months(grp['父母'] ?? [])}对娘家父母不利，${months(grp['夫主'] ?? [])}对丈夫不利，${months(grp['女身'] ?? [])}对新娘自己不利。`);
 
   // 7. 孤辰寡宿
   const GUCHEN: Record<string, [string, string]> = { 亥: ['寅', '戌'], 子: ['寅', '戌'], 丑: ['寅', '戌'], 寅: ['巳', '丑'], 卯: ['巳', '丑'], 辰: ['巳', '丑'], 巳: ['申', '辰'], 午: ['申', '辰'], 未: ['申', '辰'], 申: ['亥', '未'], 酉: ['亥', '未'], 戌: ['亥', '未'] };
@@ -164,7 +171,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   add('八字对看', BOOK, bad ? '凶' : rel.length ? '吉' : '中',
     '把两人的八字（年、月、日、时四柱）放在一起，先看几个关键处：日干（代表本人）是否「五合」，日支（代表配偶，称夫妻宫）是否相合或相冲，出生月是否相冲。书中强调，真正的八字合婚还要看两人的「用神」能否互补、十神是否协调，这一步要由懂行的师傅看完整八字才能判断。',
     `男方八字：${pillars(M)}；女方八字：${pillars(F)}。${rel.length ? `${rel.join('；')}。` : '日干不五合，日支、生月也没有相合相冲，这几处是平常的。'}`,
-    bad ? '两人的生日、生月有相冲，书中说不利' : rel.length ? '两人的生日相合，是好的' : '两人的生日没有相合相冲，平常');
+    bad ? `两人的${[CHONG(M.day[1]) === F.day[1] && '生日', CHONG(M.month[1]) === F.month[1] && '生月'].filter(Boolean).join('、')}相冲，书中说不利${rel.length > 1 ? '（也有相合之处，见下面）' : ''}` : rel.length ? '两人的生日相合，是好的' : '两人的生日没有相合相冲，平常');
 
   // 9. 婚姻神煞
   const YINCHA = ['丙子', '丁丑', '戊寅', '辛卯', '壬辰', '癸巳', '丙午', '丁未', '戊申', '辛酉', '壬戌', '癸亥'];
@@ -183,10 +190,11 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
 
   // 10. 六十女
   const nv = t.nv60.women.find((w) => w.nv === F.year);
-  if (nv)
+  // 与上面「适合出嫁的月份」大利月相同时不再重复列（AI 用户 u3）
+  if (nv && (nv.months['大利'] ?? []).join() !== (grp['大利'] ?? []).join())
     add('新娘择日要点', '《剋择讲义》', '参考',
       '《剋择讲义》为六十种女命（按出生年干支）各列了一份选结婚日子的要点：哪些月份大利、哪些月份妨公婆或妨父母，以及她的「夫星」、产忌年等。挑结婚日子时用得上。',
-      `女方生于「${nv.nv}」年，按农历：${months(nv.months['大利'] ?? [])}最好，${months(nv.months['吉利'] ?? [])}也吉利；${months(nv.months['妨翁姑'] ?? [])}对公婆不利，${months(nv.months['妨父母'] ?? [])}对娘家父母不利。`);
+      `女方生于「${nv.nv}」年，按节气算的月份：${months(nv.months['大利'] ?? [])}最好，${months(nv.months['吉利'] ?? [])}也吉利；${months(nv.months['妨翁姑'] ?? [])}对公婆不利，${months(nv.months['妨父母'] ?? [])}对娘家父母不利。`);
 
   const graded = items.filter((i) => i.verdict !== '参考');
   const good = graded.filter((i) => i.verdict === '吉').map((i) => i.method);
@@ -204,19 +212,22 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
        fq.length ? `女方缺${fq.join('、')}，${fills(fq, mc).length === fq.length ? (fq.length > 1 ? '男方正好都有' : '男方正好有') : fills(fq, mc).length ? `男方有${fills(fq, mc).join('、')}` : '男方也没有'}` : '女方五行不缺'].join('；') + '。';
   const hubuOk = !mq.length && !fq.length ? null : fills(mq, fc).length === mq.length && fills(fq, mc).length === fq.length;
   const head = !badOnes.length ? '整体相合，没有明显不合的地方' : good.length > badOnes.length ? `大体相合，只有${badOnes.join('、')}差一些` : good.length === badOnes.length ? `好坏参半：${good.join('、')}好，${badOnes.join('、')}差一些` : `不合的地方偏多：${badOnes.join('、')}`;
-  const summary = `${head}。${hubuOk === true ? '两人八字五行正好互相补上，这是古人合婚最看重的一条。' : hubuOk === false ? '两人八字五行没有完全互相补上，古人合婚最看重这一条，请看下面「两人五行能不能互补」。' : ''}`;
+  const summary = `${head}。${hubuOk === true ? '两人八字五行正好互相补上，这是古人合婚最看重的一条。' : hubuOk === false ? '两人八字五行没有完全互相补上，这是古人合婚最看重的一条。' : ''}`;
   const avoidZ = new Set([mx1, mx2, fx1]);
   const years: number[] = [];
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) if (!avoidZ.has(ZHI[(((y - 4) % 12) + 12) % 12])) years.push(y);
-  /** 这几年里的某几个农历月，换成公历起止日，按时间先后取前 n 个（已过去的不列）。 */
+  /**
+   * 这几年里的某几个月，换成公历起止日，按时间先后取前 n 个（已开始的不列，AI 用户 u1）。
+   * 月份按节气分（立春起为正月，与选日子、出日课同口径；AI 用户 u3：按农历初一分时，正月头几天还在上一年的忌年里）。
+   */
   const spans = (ms: number[], n: number) => {
     const out: { key: string; say: string }[] = [];
     for (const y of years) for (const m of ms) {
-      const a = Lunar.fromYmd(y, m, 1).getSolar();
-      const b = a.next(LunarMonth.fromYm(y, m).getDayCount() - 1);
-      if (b.toYmd() < today) continue;
+      const a = jieStart(y, m);
+      const b = jieStart(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1).next(-1);
+      if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
-      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（农历${MONTH_CN[m]}月）` });
+      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（${MONTH_CN[m]}月）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n).map((x) => x.say);
   };

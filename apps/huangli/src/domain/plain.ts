@@ -240,8 +240,9 @@ const names = (xs: string[]) => xs.map(shortBook).join('、');
 /** 一句话：几部古书说可以、几部说不宜。 */
 export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
   const [y, n] = [z.yes.length, z.no.length];
-  if (!n) return `${y} 部古书都说可以`;
-  if (!y) return `${n} 部古书都说不宜`;
+  // 只有一部书说到时不说「1 部都说」（AI 用户 u2）
+  if (!n) return y === 1 ? `${names(z.yes)}说可以，其他书没有提到` : `${y} 部古书都说可以`;
+  if (!y) return n === 1 ? `${names(z.no)}说不宜，其他书没有提到` : `${n} 部古书都说不宜`;
   if (n <= y) return `${y} 部古书说可以，${n === 1 ? '只有' : ''}${names(z.no)}说不宜`;
   return `${n} 部古书说不宜，${y === 1 ? '只有' : ''}${names(z.yes)}说可以`;
 }

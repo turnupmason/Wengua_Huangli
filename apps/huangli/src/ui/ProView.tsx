@@ -3,7 +3,7 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ZODIAC, compareZonghe, isGood, tierOf, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
+import { ZODIAC, ymd, compareZonghe, isGood, tierOf, coupleKey, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId } from '../domain/almanacShared';
 import { KE_TYPES, SHAN_24, SHAN_JIAN, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type KeItemDef, type KeTypeId } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
@@ -263,11 +263,13 @@ function CommissionView({ c, onChange, onBack, entitlement, onRetryEntitlement }
 function ItemPanel({ n, it, c, days, error, member, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; days: Judged[] | null; error: boolean; member: boolean; choice: { date?: string; hour?: string; note?: string }; onChoice: (p: { date?: string; hour?: string; note?: string }) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = ['', '', '二', '三', '四', '五'][n] ?? String(n);
   const [cmp, setCmp] = useState<string[]>([]);
-  const good = (days ?? []).filter(isGood).sort(compareZonghe);
+  // 已经过去的日子不当候选（AI 用户 u2）
+  const today = ymd(new Date());
+  const good = (days ?? []).filter((d) => d.date >= today && isGood(d)).sort(compareZonghe);
   const needCouple = it.needs.includes('couple') && !(c.couple?.bride && c.couple?.groom);
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
-  const rank = useMemo(() => rankMonth(days ?? []), [days]);
+  const rank = useMemo(() => rankMonth((days ?? []).filter((d) => d.date >= today)), [days, today]);
   const bestDates = new Set(rank.best.map((d) => d.date));
   return (
     <section className="pro-card">
@@ -410,7 +412,7 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
                 <td>{it.label}</td>
                 <td>{dateLabel(it.date)}</td>
                 <td>{it.judged ? `${it.judged.lunarLabel}（${it.judged.ganzhi}日）` : '—'}</td>
-                <td>{it.hour ? `${it.hour}（师傅自填）` : '未选'}</td>
+                <td>{it.hour ? (kind === 'client' ? it.hour : `${it.hour}（师傅自填）`) : kind === 'client' ? '' : '未选'}</td>
                 <td>
                   {it.judged ? (
                     kind === 'client' ? (
@@ -441,7 +443,7 @@ function PrintSheet({ c, v, kind, onClose }: { c: Commission; v: FinalVersion; k
         <footer>
           <p>择日师：{v.master}　　馆号：{v.office}</p>
           <p className="ps-small">
-            依据：{Number(v.ruleset.split('.')[1] ?? 0) >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。{v.timeBasis}
+            依据：{Number(v.ruleset.split('.')[1] ?? 0) >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : Number(v.ruleset.split('.')[1] ?? 0) >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。{kind === 'client' ? '' : v.timeBasis}
             {kind === 'client' ? '择日为传统民俗参考。' : ` 日期来源：规则候选／师傅自定；时辰均为师傅自填。`}
           </p>
           {note && <p className="ps-small">{note}</p>}

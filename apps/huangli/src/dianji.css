@@ -139,7 +139,7 @@
 .dj-tally li em { flex: none; }
 .dj-tally li b { margin-right: 8px; color: var(--mo); font-weight: 600; }
 .dj-tally li small { display: block; font: 13px/1.6 var(--sn); color: var(--mo-3, var(--mo-2)); }
-.dj-sub { margin: 16px 0 4px; font: 600 15px var(--sn); color: var(--mo); }
+.dj-h4 { margin: 16px 0 4px; font: 600 15px var(--sn); color: var(--mo); }
 .dj-tally em, .dj-hehun-item h3 em { padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 13px/1.7 var(--sn); font-style: normal; }
 .v-吉 em { color: var(--ji); } .v-凶 em { color: var(--xiong); } .v-中 em { color: var(--jin); } .v-参考 em { color: var(--mo-3); }
 .dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }

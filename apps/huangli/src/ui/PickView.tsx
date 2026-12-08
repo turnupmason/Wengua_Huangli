@@ -78,6 +78,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 综合评级（1.13.0 起）：上吉、次吉、平为候选，好的在前。
   const good = eventReady ? eventData.data!.days.filter(isGood).sort(compareZonghe) : [];
   const nextGood = eventReady && !good.length ? eventData.data!.nextGood : null;
+  // 「平」是诸书有分歧的日子，不算进好日子的天数，另说「可考虑」（AI 用户 u1：宜 3 天里有 1 天是平）
+  const flat = good.filter((d) => tierOf(d) === '平').length;
+  const top = good.length - flat;
   const rank = useMemo(() => rankMonth(eventReady ? eventData.data!.days : []), [eventReady, eventData.data]);
   const bestDates = new Set(rank.best.map((d) => d.date));
   const selJudged = selected && marking ? byDate.get(selected) ?? null : null;
@@ -236,7 +239,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : !eventReady ? (
               eventData.error ? '择日暂时连不上，稍后再试' : <>正在为{eventLabel(event)}择日…</>
             ) : good.length ? (
-              <>本月宜{eventLabel(event)} <b>{good.length}</b> 天，印章为吉</>
+              <>本月宜{eventLabel(event)}的好日子 <b>{top}</b> 天{flat > 0 && <>，另有 {flat} 天可以考虑</>}</>
             ) : (
               <>
                 本月没有宜{eventLabel(event)}的日子
@@ -333,7 +336,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       </div>
 
       <p className="alm-foot">
-        宜忌是把《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书的说法合起来看的。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。
+        宜忌是把《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书的说法合起来看的。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。
       </p>
 
       {showBar && (
@@ -343,7 +346,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           ) : (
             <>
               <span>
-                {m}月宜{eventLabel(event)}：<b>{good.length}</b> 天
+                {m}月宜{eventLabel(event)}：<b>{top}</b> 天{flat > 0 && <small>（另 {flat} 天可考虑）</small>}
               </span>
               {good.length > 0 ? (
                 <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button>

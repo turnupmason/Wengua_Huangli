@@ -46,7 +46,8 @@ async function selectedState(page) {
     await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
     await page.waitForSelector('.alm-list li');
     const bar = await page.textContent('.alm-bar');
-    assert(/宜搬家入宅：5\s*天/.test(bar), `${name}: 底部候选条显示 5 天 (${bar.trim()})`);
+    const bm = /宜搬家入宅：(\d+)\s*天(?:（另 (\d+) 天可考虑）)?/.exec(bar);
+    assert(bm && Number(bm[1]) + Number(bm[2] ?? 0) === 5, `${name}: 底部候选条：好日子加可考虑共 5 天 (${bar.trim()})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
     assert(days.join(',') === '24,12,1,17,8', `${name}: 按你家排好坏 24、12、1、17、8 日 (${days.join(',')})`);
     let s = await selectedState(page);

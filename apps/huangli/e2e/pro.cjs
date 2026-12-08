@@ -59,7 +59,7 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
   await page.click('text=客户日课表');
   await page.waitForSelector('.print-sheet');
   const sheet = await page.textContent('.print-sheet');
-  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aFirst, '2027年4月5日', '巳时（9–11 点）（师傅自填）']) assert(sheet.includes(s), `日课表含「${s}」`);
+  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aFirst, '2027年4月5日', '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('yuxiaji-compat'), '日课表不印规则集名（创始人 2026-12-06）');
   assert(!sheet.includes('属鼠'), '未勾选打印生肖时，日课表不印生肖');
   await page.screenshot({ path: `${out}/pro-print-preview.png`, fullPage: true });

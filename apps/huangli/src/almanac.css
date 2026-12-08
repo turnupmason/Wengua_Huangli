@@ -62,8 +62,8 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia-save span { font: 13px var(--sn); color: var(--mo-2); }
 .alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--zhu); color: #fff; font: 600 16px var(--sn); cursor: pointer; }
 .alm-jia-ok:disabled { opacity: .45; cursor: default; }
-.alm-toast { position: fixed; left: 50%; bottom: 96px; z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: #fff; font: 600 14px var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
-@keyframes alm-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.alm-toast { position: fixed; left: 50%; top: 72px; z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: #fff; font: 600 14px var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
+@keyframes alm-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } }
 @media (prefers-reduced-motion: reduce) { .alm-toast { animation: none; } }
 .alm-jia-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .alm-jia-who .alm-jia-label { flex-basis: 100%; }

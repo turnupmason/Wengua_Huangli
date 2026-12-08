@@ -49,6 +49,8 @@ export function Provenance({ field, books }: { field?: string; books?: ReactNode
 }
 
 const LOCK_TEXT = '书目、摘要与目录免费；全文、全文检索与起课工具为会员内容。';
+/** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
+const TOOL_LOCK = '开通会员后可以用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子坐向配日子，都按书中的方法算，并用白话讲清楚。';
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode }) {
   const a = dianjiAccess(feature, ctx.ent);
@@ -60,7 +62,7 @@ function Gate({ feature, ctx, title, children }: { feature: DianjiFeature; ctx: 
         会员状态未取到。<button type="button" onClick={ctx.retry}>重试</button>
       </p>
     );
-  return <AlmanacLock title={title} text={LOCK_TEXT} />;
+  return <AlmanacLock title={title} text={feature === 'tools' ? TOOL_LOCK : LOCK_TEXT} />;
 }
 
 function Failed({ error }: { error: unknown }) {

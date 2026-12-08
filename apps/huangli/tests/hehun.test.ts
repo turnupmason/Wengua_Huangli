@@ -39,13 +39,13 @@ describe('八字合婚（B080）', () => {
     expect(by('吕才九宫合婚').text).toContain('「游魂」，属于中婚'); // 3-8（女 5 寄艮）
     expect(by('不宜结婚的年份').text).toContain('男方兔年不宜结婚');
     expect(by('适合出嫁的月份').text).toContain('六月、十二月最好');
-    expect(by('新娘择日要点').text).toContain('「壬子」年');
+    expect(r.items.find((i) => i.method === '新娘择日要点')).toBeUndefined(); // 与「适合出嫁的月份」大利月相同，不重复列（AI 用户 u3）
     expect(r.summary).not.toMatch(/\d项/); // 不出「几项」这类内部计数（创始人 2026-12-07）
     expect(r.items.every((i) => i.verdict === '参考' || i.short)).toBe(true);
     // 婚期写成公历起止：2026 年农历六月已过，最早是农历十二月（2027 年 1–2 月）
     expect(r.hubu.text).toMatch(/缺|不缺/);
     expect(Object.values(r.hubu.male).reduce((x, y) => x + y, 0)).toBe(8);
-    expect(r.plan.best[0]).toMatch(/^2027年1月\d+日至2月\d+日（农历十二月）$/);
+    expect(r.plan.best[0]).toBe('2027年1月5日至2月3日（十二月）'); // 节气月：小寒到立春前一天
   });
 
   it('立春前出生，命年属上一年', () => {
