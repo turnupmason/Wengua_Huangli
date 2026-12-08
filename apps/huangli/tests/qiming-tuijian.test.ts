@@ -1,0 +1,94 @@
+/** 起名推荐名单（第二轮试用第三节 I）：三才不凶、不同声母、不分性别时男女轮流、名单与详情的补五行说法一致。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { SANCAI_RANK, buSay, buWx, parsePinyin, peizi, sancaiOf, shapeWx, shu81, strokesOf, wuge, yinyunHints, ziLib, type PoolZi } from '../src/domain/qiming';
+
+const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
+const lib = ziLib(D('qiming-zi.json'));
+const t81 = shu81(D('qiming-wuge.json'));
+const yy = D('B096-yinyun.json');
+const sc = { b095: D('B095-sancai.json'), b093: D('B093-sancai.json') };
+const PZ = D('qiming-peizi.json').zi as { z: string; wx: string; wxs: string; sex: string | null; lei: string | null }[];
+
+// 字库读音（带调号）→ 数字调，如 chén → chen2
+const TONE: Record<string, [string, number]> = {};
+for (const [v, t] of [['āēīōūǖ', 1], ['áéíóúǘ', 2], ['ǎěǐǒǔǚ', 3], ['àèìòùǜ', 4]] as const) [...v].forEach((c, i) => (TONE[c] = ['aeiouü'[i], t]));
+const num = (z: string) => {
+  let t = 5;
+  return [...lib.get(z)!.py[0]].map((c) => (TONE[c] ? ((t = TONE[c][1]), TONE[c][0]) : c)).join('') + t;
+};
+/** 和 Tools.tsx poolOf 一样按性别取字。 */
+const poolOf = (gender: string, xing: string): PoolZi[] =>
+  PZ.flatMap((e) => {
+    const z = lib.get(e.z);
+    if (!z || xing.includes(e.z) || (gender && e.sex && e.sex !== gender) || (gender === '男' && e.lei === '柔') || (gender === '女' && e.lei === '刚')) return [];
+    return [{ z: e.z, n: strokesOf(z, z.fan), wx: e.wx, py: num(e.z), sex: e.sex, lei: e.lei }];
+  });
+const run = (xing: string, gender: string, len: 1 | 2, que: string[] = []) =>
+  peizi(xing, [...xing].map((c) => strokesOf(lib.get(c)!, lib.get(c)!.fan)), [...xing].map(num), poolOf(gender, xing), len, t81, que, yy, sc);
+const CASES: [string, string, 1 | 2, string[]][] = [
+  ['陈', '', 2, []], ['陈', '女', 2, []], ['陈', '', 1, []], ['刘', '男', 2, []], ['刘', '女', 2, []], ['赵', '', 2, []],
+  ['林', '', 2, ['木', '水']], ['王', '', 1, []], ['张', '', 2, ['金']], ['欧阳', '', 2, []],
+];
+
+describe('推荐名单', () => {
+  it('三才不凶（不要凶、半凶）；名字的字不和姓同声母，名里两个字也不同声母', () => {
+    for (const [xing, g, len, que] of CASES) {
+      for (const p of run(xing, g, len, que)) {
+        const tag = xing + p.ming;
+        expect(SANCAI_RANK[sancaiOf(p.w, sc).grade], tag).toBeGreaterThan(SANCAI_RANK.半凶);
+        const xi = [...xing].map((c) => parsePinyin(num(c))[0]).filter(Boolean);
+        const mi = [...p.ming].map((c) => parsePinyin(num(c))[0]);
+        for (const i of mi) if (i) expect(xi, tag).not.toContain(i);
+        if (mi.length === 2 && mi[0]) expect(mi[0], tag).not.toBe(mi[1]);
+      }
+    }
+  });
+  it('试用里的怪名、老气名不再出现', () => {
+    const all = CASES.flatMap(([x, g, l, q]) => run(x, g, l, q).map((p) => x + p.ming));
+    for (const bad of ['陈美元', '陈蕾元', '陈音萌', '陈萱恒', '林珍平', '林珊平', '刘波建', '刘波宏', '刘松洪', '刘建宏', '陈婵', '陈蓓婵', '陈润春']) expect(all).not.toContain(bad);
+    expect(all.filter((n) => /楠珍|琳珍|琪芳/.test(n))).toEqual([]);
+  });
+  it('不分男女时，前四名里有男名或不分男女的名字，不全是女名', () => {
+    const isGirl = (ming: string) => [...ming].some((c) => PZ.find((e) => e.z === c && (e.sex === '女' || e.lei === '柔')));
+    for (const xing of ['赵', '陈', '张', '李', '王', '刘']) {
+      const top = run(xing, '', 2).slice(0, 4);
+      if (top.length < 4) continue;
+      expect(top.every((p) => isGirl(p.ming)), xing + top.map((p) => p.ming).join(',')).toBe(false);
+    }
+  });
+  it('名单上的「补上了……」与详情按同一个名字重算的说法一致', () => {
+    // 详情的字五行：B095 字库优先，其次 qiming-peizi.json（同 Tools.tsx loadQm）
+    const wx = new Map<string, string>([...PZ.map((e) => [e.z, e.wx] as const), ...(D('B095-zidian.json').entries as { 字: string; 五行: string | null }[]).filter((e) => e.五行).map((e) => [e.字, e.五行!] as const)]);
+    for (const que of [['木', '水'], ['金'], ['火', '土']]) {
+      for (const p of run('林', '', 2, que)) {
+        const n = [...p.ming].map((c) => strokesOf(lib.get(c)!, lib.get(c)!.fan));
+        const detail = buSay(que, buWx(que, [...p.ming].map((c) => wx.get(c) ?? shapeWx(lib.get(c)) ?? ''), wuge([strokesOf(lib.get('林')!, lib.get('林')!.fan)], n)));
+        expect(buSay(que, p.fill), p.ming).toBe(detail);
+      }
+    }
+    expect(buSay(['木', '水'], ['木'])).toBe('补上了八字缺的木，还缺水');
+    expect(buSay(['木', '水'], ['木', '水'])).toBe('把八字缺的木、水都补上了');
+    expect(buSay([], [])).toBe('');
+  });
+});
+
+describe('读音提示说白话；常用字都有五行', () => {
+  it('不再出现「声母都是 nl」这类代号', () => {
+    const h = yinyunHints('刘柳', ['liu2', 'liu3'], 1, yy);
+    expect(h.join('')).toContain('两个字都以 l 开头');
+    expect(h.join('')).not.toMatch(/声母都是|nl/);
+    expect(yinyunHints('陈润春', ['chen2', 'run4', 'chun1'], 1, yy).join('')).toContain('「陈」「春」都以 ch 开头');
+  });
+  it('子、竹、珍、杰、咏、怡都标得出五行；候选字表每个字都有五行和依据', () => {
+    expect(['子', '竹', '珍'].map((c) => shapeWx(lib.get(c)))).toEqual(['水', '木', '金']);
+    const pz = new Map(PZ.map((e) => [e.z, e]));
+    expect(pz.get('杰')?.wx).toBe('木');
+    expect(pz.get('咏')?.wx).toBe('金');
+    expect(pz.get('竹')?.wx).toBe('木');
+    expect((D('B095-zidian.json').entries as { 字: string; 五行: string }[]).find((e) => e.字 === '怡')?.五行).toBe('土');
+    expect(PZ.every((e) => /^[金木水火土]$/.test(e.wx) && e.wxs)).toBe(true);
+    expect(pz.get('恒')).toMatchObject({ wx: '水', wxs: '易经与起名' });
+  });
+});

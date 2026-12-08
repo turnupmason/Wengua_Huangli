@@ -10,7 +10,7 @@
  *
  * 去掉：① 任何一处书中注有不利说法的字（B095 字库「警示」、六十四卦用字的 flags 或断语里含同类词）；
  *       ② 字义不宜作名的字（EXCLUDE，整理者判断：虚词、方位干支、带衰败孤寒义的字等）。
- * 五行：B095 字库所注 → 六十四卦用字所注 → 空（空的照样可配，只是不参与补五行）。
+ * 五行：B095 字库所注 → 六十四卦用字所注 → 《五行起名详解》（B092）所注、偏旁、声母（见 b092Wx）；每字都要有五行。
  * 性别：书中「用于男名／女名」与《起名指南》男女倾向；两书相反的记作不分。
  *
  * 用法：node build_peizi.cjs   （在仓库任意目录运行；只读 docs/sources/data，写 qiming-peizi.json）
@@ -29,10 +29,46 @@ const EXCLUDE = new Set([...'之而由从往有九甲申庚帝物子男妹粉柅
   // 第二轮（六个姓、男女各读前 24 个）：纶龄昆泉金鼎廉鹤桂贞娥砚朝闻泰壮奇正照珠庄观莺 配出来多半拗口或过时
   '纶龄昆泉金鼎廉鹤桂贞娥砚朝闻泰壮奇正照珠庄观莺芙爱知' +
   // 第三轮（创始人 2026-12-07「张鸣刚」「赵强超」这类生硬的不要）：过硬、过直白的字
-  '刚强超威军妮']);
+  '刚强超威军妮' +
+  // 第四轮（第二轮试用 u1 n1 n2 u3：「陈美元」「陈蕾元」「陈音萌」「林珍平」「林珊平」「刘波建」「刘波宏」「刘松洪」「刘建宏」「楠珍」「琳珍」「琪芳」）：怪或老气的字
+  '元萌平珍芳建波洪' +
+  // 鸥：「刘鸥婵」拗口，两书又都没注五行（偏旁、声母也定不出）
+  '鸥']);
 
-// 两书都没注男女的字，按现代习惯补注（整理者判断；只补空缺，不改书中所注）
-const SEX_FIX = { 荣: '男', 凝: '女', 容: '女', 伊: '女', 波: '男', 承: '男', 丰: '男', 杰: '男', 鸣: '男', 松: '男', 泽: '男', 志: '男', 扬: '男' };
+// 两书都没注男女的字，按现代习惯补注（整理者判断；只补空缺，不改书中所注）。
+// 恒：《五行起名详解》（B092 p057–p058）列为男名用字（第二轮试用 u3「陈萱恒」）。
+const SEX_FIX = { 荣: '男', 凝: '女', 容: '女', 伊: '女', 波: '男', 承: '男', 丰: '男', 杰: '男', 鸣: '男', 松: '男', 泽: '男', 志: '男', 扬: '男', 恒: '男' };
+
+// 两本书都没注五行的字（第二轮试用：杰、咏、竹等挑字区不显示五行），按《五行起名详解》（B092）补，书中口径「字形为主、音韵为辅」（p020–p023）：
+//   ① 书中直接给了五行的字：B092-zi-wuxing.json 的 zi 与 B092-zi-all.json 第五章实例「字形字意补 X」（如 杰 木、竹 木）；
+//   ② 按偏旁：B092-zi-wuxing.json 的 pang_rule（木、艹、火、日……十组）与 bushou_bihua（部首表，p021），按繁体字的康熙部首号对上；
+//   ③ 偏旁表里没有的，按普通话声母：B092-zi-wuxing.json 的 shengmu_wuxing（只看声母，书中声韵合成规则未成文，不用）。
+// 部首号对照与 src/domain/qiming.ts 的 RAD_WX 相同（App 里用户自己填的字也按这张表）。
+const B092_RAD = {
+  木: [2, 5, 26, 57, 63, 75, 97, 115, 118, 137, 140, 169],
+  火: [4, 61, 72, 86, 109, 155],
+  土: [1, 32, 44, 46, 52, 64, 102, 138, 161, 163, 170],
+  金: [3, 16, 18, 21, 30, 62, 96, 108, 112, 146, 154, 160, 167],
+  水: [8, 15, 39, 47, 74, 85, 128, 162, 173, 195, 203],
+};
+const radWx = new Map(Object.entries(B092_RAD).flatMap(([w, ns]) => ns.map((n) => [n, w])));
+const b092 = J('B092-zi-wuxing.json');
+const b092Zi = new Map([
+  ...b092.zi.filter((e) => /^[金木水火土]$/.test(e.wuxing)).map((e) => [e.zi, e.wuxing]),
+  ...J('B092-zi-all.json').zi.filter((e) => e.bu_wuxing_shili).map((e) => [e.zi, e.bu_wuxing_shili[0].wuxing]),
+]);
+const ZK = new Map(J('qiming-zi.json').chars.map((e) => [e.z, e]));
+const SM = Object.entries(b092.shengmu_wuxing).sort((a, b) => b[0].length - a[0].length);
+const NOTONE = { ā: 'a', á: 'a', ǎ: 'a', à: 'a', ē: 'e', é: 'e', ě: 'e', è: 'e', ī: 'i', í: 'i', ǐ: 'i', ì: 'i', ō: 'o', ó: 'o', ǒ: 'o', ò: 'o', ū: 'u', ú: 'u', ǔ: 'u', ù: 'u', ǖ: 'u', ǘ: 'u', ǚ: 'u', ǜ: 'u', ü: 'u' };
+/** [五行, 依据] 或 null。 */
+function b092Wx(z) {
+  if (b092Zi.has(z)) return [b092Zi.get(z), '五行起名详解'];
+  const e = ZK.get(z);
+  if (e?.bu && radWx.has(e.bu)) return [radWx.get(e.bu), '五行起名详解·偏旁'];
+  const py = [...(e?.py[0] ?? '')].map((c) => NOTONE[c] ?? c).join('');
+  const hit = SM.find(([i]) => py.startsWith(i));
+  return hit ? [hit[1], '五行起名详解·读音'] : null;
+}
 
 // 字的「刚柔」（整理者判断，供配字时避开不搭的组合，见 src/domain/qiming.ts peizi）：
 // 刚＝阳刚、武力、粗重的字；柔＝女字旁、花草、娇美的字。其余不标。
@@ -71,7 +107,9 @@ for (const [z, r] of rec) {
   if (r.bad || (z5 && z5.警示.length) || EXCLUDE.has(z)) continue;
   const sex = r.sex.size === 1 ? [...r.sex][0] : z5 && (z5.性别 === '男' || z5.性别 === '女') ? z5.性别 : SEX_FIX[z] ?? null;
   if (z5?.性别 === '女不宜' && sex === '女') continue;
-  out.push({ z, wx: (z5 && WX.has(z5.五行) ? z5.五行 : r.wx) ?? null, sex, lei: GANG.has(z) ? '刚' : ROU.has(z) ? '柔' : null, from: [...r.from].sort() });
+  // wxs：五行依据（易经与起名＝B095 所注；五行起名详解[·偏旁|·读音]＝上面 B092 补的）
+  const [wx, wxs] = z5 && WX.has(z5.五行) ? [z5.五行, '易经与起名'] : r.wx ? [r.wx, '易经与起名'] : b092Wx(z) ?? [null, null];
+  out.push({ z, wx, wxs, sex, lei: GANG.has(z) ? '刚' : ROU.has(z) ? '柔' : null, from: [...r.from].sort() });
 }
 out.sort((a, b) => a.z.localeCompare(b.z, 'zh'));
 
@@ -80,7 +118,7 @@ const ZIYI = J('qiming-ziyi.json').ziyi;
 for (const e of out) {
   if (!ZIYI[e.z] || [...ZIYI[e.z]].length > 12) throw new Error(`字义缺或超过 12 字：${e.z}`);
   if (!/^[一-鿿]$/.test(e.z)) throw new Error(`不是单个汉字：${e.z}`);
-  if (e.wx && !WX.has(e.wx)) throw new Error(`五行不对：${e.z} ${e.wx}`);
+  if (!e.wx || !WX.has(e.wx)) throw new Error(`五行缺或不对：${e.z} ${e.wx}`);
   if (EXCLUDE.has(e.z)) throw new Error(`排除字漏网：${e.z}`);
 }
 const file = path.join(D, 'qiming-peizi.json');
@@ -90,7 +128,7 @@ fs.writeFileSync(
     {
       source: '《易经与起名》（B095）六十四卦起名用字与《起名指南》（B096）男女用字合编；生成脚本 docs/sources/scripts/B092-B096-起名/build_peizi.cjs',
       decision: '创始人 2026-12-07「自动配字……也要做」；D-0015',
-      note: 'AI 录入整理；创始人 2026-12-06 授权默认审定。去掉书中注有不利说法的字和整理者判断字义不宜作名的字（脚本 EXCLUDE）。wx＝字五行（B095 所注），sex＝男／女／null（不分），lei＝刚／柔／null（整理者判断，配字时刚柔两字不配在一起）。',
+      note: 'AI 录入整理；创始人 2026-12-06 授权默认审定。去掉书中注有不利说法的字和整理者判断字义不宜作名的字（脚本 EXCLUDE）。wx＝字五行，wxs＝依据（易经与起名＝B095 所注；五行起名详解＝B092 所注，·偏旁、·读音＝按 B092 偏旁表、声母表补），sex＝男／女／null（不分），lei＝刚／柔／null（整理者判断，配字时刚柔两字不配在一起）。',
       count: out.length,
       zi: out,
     },

@@ -12,7 +12,7 @@ import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type 
 import { bestDays, diaoOf, type DiaoResult, type XiganTables } from '../../domain/diaogong';
 import { SHAN_RING, menXiang } from '../../domain/almanacShared';
 import { useJia } from '../../services/jia';
-import { SANCAI_RANK, WX5, baziCount, goodCombos, gradeOf, norm81, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, buSay, buWx, goodCombos, gradeOf, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shu81, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -516,8 +516,10 @@ function ZuoxiangTool() {
 const ZI_TABLE = 'sources/data/qiming-zi.json';
 const QM_TABLES = [ZI_TABLE, 'sources/data/qiming-wuge.json', 'sources/data/B096-yinyun.json', 'sources/data/B096-nannv.json', 'sources/data/B096-yitizi.json', 'sources/data/B095-zidian.json', 'sources/data/qiming-81-baihua.json', 'sources/data/qiming-peizi.json', 'sources/data/B095-sancai.json', 'sources/data/B093-sancai.json', 'sources/data/qiming-ziyi.json'];
 interface B095Zi { 字: string; 五行: string | null }
-interface PeiziZi { z: string; wx: string | null; sex: string | null; lei: string | null }
-interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, string>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string> }
+interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei: string | null }
+/** 字五行的依据，给用户看（qiming-peizi.json 的 wxs → 书名）。 */
+const WXS: Record<string, string> = { 易经与起名: '《易经与起名》', 五行起名详解: '《五行起名详解》', '五行起名详解·偏旁': '《五行起名详解》看偏旁', '五行起名详解·读音': '《五行起名详解》看读音' };
+interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, readonly [string, string]>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string> }
 let qmP: Promise<QmData> | null = null;
 const loadQm = () => {
   qmP ??= loadBookTables(QM_TABLES).then((t) => {
@@ -529,8 +531,8 @@ const loadQm = () => {
       yy: t['B096-yinyun.json'] as never,
       nannv: t['B096-nannv.json'] as never,
       yitizi: new Set((t['B096-yitizi.json'] as unknown as { groups: { 异体: string[] }[] }).groups.flatMap((g) => g.异体)),
-      // 字五行：B095 字库优先，字库没收的取六十四卦起名用字所注（都在 qiming-peizi.json 合编时取过）
-      wx: new Map([...peizi.filter((e) => e.wx).map((e) => [e.z, e.wx!] as const), ...b095.filter((e) => e.五行).map((e) => [e.字, e.五行!] as const)]),
+      // 字五行 [五行, 依据]：B095 字库优先，字库没收的取 qiming-peizi.json 合编时定的（六十四卦起名用字所注、《五行起名详解》补）
+      wx: new Map([...peizi.map((e) => [e.z, [e.wx, WXS[e.wxs] ?? '']] as const), ...b095.filter((e) => e.五行).map((e) => [e.字, [e.五行!, WXS.易经与起名]] as const)]),
       peizi,
       sancai: { b095: t['B095-sancai.json'] as never, b093: t['B093-sancai.json'] as never },
       baihua: (t['qiming-81-baihua.json'] as unknown as { 白话: Record<string, string> }).白话,
@@ -548,7 +550,9 @@ const GE: { k: 'tian' | 'ren' | 'di' | 'wai' | 'zong'; name: string; say: string
   { k: 'wai', name: '外格', say: '代表和外人的关系：朋友、同事、社交，叫「副运」。' },
   { k: 'tian', name: '天格', say: '代表祖上和父母，只由姓算出，自己改不了，书中说影响不大。' },
 ];
-const isHan = (s: string) => /^[㐀-鿿豈-﫿]+$/u.test(s);
+const isHan = (s: string) => /^\p{Script=Han}+$/u.test(s); // 含扩展区（如「𠀀」）：字库里没有的字另说「字库里还没有」
+/** 字的声母（姓、名比较开头的音用；没有声母的返回空串）。 */
+const iniOf = (py: string) => parsePinyin(py)[0];
 type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string }
 interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: (Peizi & { mark: string; show: string })[]; pool: PoolZi[]; que: string[]; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null }
@@ -585,7 +589,8 @@ function QimingTool() {
   const [err, setErr] = useState('');
   const resRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
-  const run = async (over?: Partial<QmForm>) => {
+  /** keepPage：从名单点「看这个名字」时名单不换批（第二轮试用 n2）。 */
+  const run = async (over?: Partial<QmForm>, keepPage = false) => {
     const f = { ...form, ...over, xing: (over?.xing ?? form.xing).replace(/\s/g, ''), ming: (over?.ming ?? form.ming).replace(/\s/g, '') };
     const fu = [...f.xing].length;
     const mn = [...f.ming].length;
@@ -614,7 +619,7 @@ function QimingTool() {
         : [];
       setData(d);
       setFan({});
-      setPage(0);
+      if (!keepPage) setPage(0);
       setForm(f);
       setRan({ form: f, py, pz, pool, que, bazi });
       requestAnimationFrame(() => resRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })); // 点「测算」后直接看到结果（AI 用户 u1）
@@ -632,16 +637,33 @@ function QimingTool() {
     const chars = [...rf.xing, ...rf.ming];
     const ents = chars.map((c) => data.lib.get(c));
     const missing = chars.filter((_, i) => !ents[i]);
+    const missingXing = [...rf.xing].filter((c) => !data.lib.get(c));
     const strokes = ents.map((e, i) => (e ? strokesOf(e, fan[i] ?? e.fan) : 0));
     const hasMing = !!rf.ming;
     const w = hasMing && !missing.length ? wuge(strokes.slice(0, fu), strokes.slice(fu)) : null;
     const w94 = hasMing && !missing.length ? wugeB094(strokes.slice(0, fu), strokes.slice(fu)) : null;
-    const ziWx = (i: number) => data.wx.get(chars[i]) ?? data.wx.get(ents[i]?.z ?? '') ?? shapeWx(ents[i]);
-    const mingWx = chars.map((_, i) => (i >= fu ? ziWx(i) : null)).filter(Boolean) as string[];
-    const geWx: string[] = w ? [w.ren, w.di, w.zong].map(wxOfNum) : [];
+    /** [五行, 依据] 或 null。 */
+    const ziWxS = (i: number): readonly [string, string] | null => {
+      const hit = data.wx.get(chars[i]) ?? data.wx.get(ents[i]?.z ?? '');
+      if (hit) return hit;
+      const s = shapeWx(ents[i]);
+      return s ? [s, WXS['五行起名详解·偏旁']] : null;
+    };
+    const ziWx = (i: number) => ziWxS(i)?.[0] ?? null;
+    const mingIdx = chars.map((_, i) => i).filter((i) => i >= fu);
+    const bu = buWx(que, mingIdx.map(ziWx).filter(Boolean) as string[], w);
+    // 补上的依据：哪个字属什么（按哪本书），哪一格属什么（第二轮试用 u3：「恒」标水像算错）
+    const buWhy = [
+      ...mingIdx.flatMap((i) => {
+        const s = ziWxS(i);
+        const sh = shapeWx(ents[i]);
+        return s && bu.includes(s[0]) ? [`「${chars[i]}」属${s[0]}（按${s[1]}${sh && sh !== s[0] ? `；只看偏旁会算作${sh}，书中不这样算` : ''}）`] : [];
+      }),
+      ...(w ? (['ren', 'di', 'zong'] as const).filter((k) => bu.includes(wxOfNum(w[k]))).map((k) => `${GE.find((g) => g.k === k)!.name} ${w[k]} 属${wxOfNum(w[k])}`) : []),
+    ];
     const yin = hasMing ? yinyunHints(rf.xing + rf.ming, py.num, fu, data.yy) : [];
     const yong = hasMing ? yongziHints(rf.xing, rf.ming, rf.gender, data.lib, data.yitizi, data.nannv) : [];
-    const combos = missing.slice(0, fu).length ? [] : goodCombos(strokes.slice(0, fu), rf.len === '1' ? 1 : 2, data.t81);
+    const combos = missingXing.length ? [] : goodCombos(strokes.slice(0, fu), rf.len === '1' ? 1 : 2, data.t81);
     const PER = 12;
     const pages = Math.max(1, Math.ceil(pz.length / PER));
     const shown = pz.slice((page % pages) * PER, (page % pages) * PER + PER);
@@ -652,7 +674,7 @@ function QimingTool() {
         {hasMing && (
           <section className="pro-card">
             <h3>{rf.xing}{rf.ming}<small>每个字的读音、繁体和笔画</small></h3>
-            {missing.length > 0 && <p className="alm-state is-error">「{missing.join('、')}」不在常用的规范汉字里，算不了笔画。起名书都建议不用这样的字。</p>}
+            {missing.length > 0 && <p className="alm-state is-error">字库里还没有「{missing.join('、')}」这个字，算不了笔画。这类生僻字，起名书都建议不用。</p>}
             <ul className="qm-zis">
               {chars.map((c, i) => {
                 const e = ents[i];
@@ -667,7 +689,8 @@ function QimingTool() {
                         {'繁体 '}
                         {e.fan_all ? (
                           <select value={fan[i] ?? e.fan} onChange={(ev) => setFan({ ...fan, [i]: ev.target.value })} aria-label={`「${c}」的繁体`}>
-                            {e.fan_all.map((x) => <option key={x.z} value={x.z}>{x.z}</option>)}
+                            {/* 字库（Unihan）把简体本字也列作一种繁体写法（如「刘」「劉」），标明「不变」 */}
+                            {e.fan_all.map((x) => <option key={x.z} value={x.z}>{x.z === e.z ? `${x.z}（不变）` : x.z}</option>)}
                           </select>
                         ) : e.fan}
                       </span>
@@ -680,12 +703,13 @@ function QimingTool() {
               })}
             </ul>
             {ents.some((e) => e?.fan_all) && <p className="dj-lead">有的简体字对应几个繁体字，笔画不同，请按名字里的意思选对繁体。</p>}
-            <p className="dj-lead">笔画按起名书的规矩：用繁体字，偏旁按本字算（如「氵」按「水」算 4 画、「艹」按「艸」算 6 画），一到十按数目算。字的五行按《易经与起名》；这本书里没有的字，按《五行起名详解》看偏旁。</p>
+            <p className="dj-lead">笔画按起名书的规矩：用繁体字，偏旁按本字算（如「氵」按「水」算 4 画、「艹」按「艸」算 6 画），一到十按数目算。字的五行按《易经与起名》；这本书里没有的字，按《五行起名详解》，先看偏旁，偏旁定不了再看读音。</p>
           </section>
         )}
         {w && (
           <section className="pro-card">
             <h3>五格<small>吉凶和断语按《五行起名详解》</small></h3>
+            <p className="dj-lead"><b>先说一句</b>：五格是近代从日本传来的算法，古书里没有；《姓名判断术批判》认为凭笔画断吉凶没有根据。下面的吉凶和断语只作参考，说得不好的也不必当真。</p>
             <p className="dj-lead">把名字的笔画按固定方法加成五个数，每个数各有吉凶和五行（看个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。前三个最要紧。</p>
             {chars.length === 4 && fu === 1 && <p className="dj-lead">四个字的名字，按《五行起名详解》的做法：前两个字当姓、后两个字当名来算。</p>}
             <ul className="qm-ge">
@@ -722,7 +746,7 @@ function QimingTool() {
             {que.length ? (
               <p className="dj-lead">
                 缺{que.join('、')}。起名书的做法是用名字补上：用五行属{que.join('、')}的字，或让人格、地格、总格属{que.join('、')}。
-                {hasMing && w && (que.every((x) => mingWx.includes(x) || geWx.includes(x)) ? `「${rf.ming}」把缺的都补上了。` : `「${rf.ming}」还没把缺的都补上。`)}
+                {hasMing && w && `「${rf.ming}」${buSay(que, bu)}${buWhy.length ? `：${buWhy.join('，')}` : ''}。`}
                 下面配名字时，已把能补上的排在前面。
               </p>
             ) : (
@@ -752,30 +776,38 @@ function QimingTool() {
                   <li key={p.ming}>
                     <p className="qm-pz-name"><span className="qm-rank">第 {(page % pages) * PER + i + 1}</span><b>{rf.xing}{p.show}</b><span>{p.mark}</span></p>
                     <p className="qm-yi">{[...p.ming].map((c, k) => `${[...p.show][k]}：${data.ziyi[c] ?? ''}`).join('；')}</p>
-                    <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 都是吉数；三才{sancaiOf(p.w, data.sancai).grade}{p.fill.length ? `；补上了八字缺的${p.fill.join('、')}` : ''}</p>
-                    <button type="button" onClick={() => run({ ming: p.show })}>看这个名字</button>
+                    <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 是吉数，三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${buSay(que, p.fill)}` : ''}</p>
+                    <button type="button" onClick={() => run({ ming: p.show }, true)}>看这个名字</button>
                   </li>
                 ))}
               </ul>
               {pages > 1 && <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>换一批（第 {(page % pages) + 1}／{pages} 批）</button></p>}
-              <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字里挑：去掉书里注明有不利说法的字、字义不适合作名的字和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面' : ''}。每个字后面附一句常用字义，供挑选参考，详细意思请再查字典。</p>
+              {pz.length < PER && <p className="dj-lead">条件都合得上的名字只有这 {pz.length} 个，宁可少给，不拿差的凑数。{rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面的笔画建议自己挑字。'}</p>}
+              <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字里挑：去掉书里注明有不利说法的字、字义不适合作名的字和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面' : ''}{rf.gender ? '' : '；没选男孩女孩，男名、女名和不分男女的名字轮流排'}。每个字后面附一句常用字义，供挑选参考，详细意思请再查字典。</p>
             </>
+          ) : missingXing.length ? (
+            <p className="dj-lead">字库里还没有「{missingXing.join('、')}」这个字，配不了名字。</p>
           ) : (
-            <p className="dj-lead">这个姓暂时配不出合适的名字，可以看下面的吉数笔画自己找字。</p>
+            <p className="dj-lead">这个姓配{rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的{rf.len === '1' ? '，可以改成两个字的名字再试' : ''}。</p>
           )}
         </section>
         {combos.length > 0 && (() => {
           // 自己挑字的建议（创始人 2026-12-07：建议笔画、偏旁、五行，多方考虑）：笔画组合按三才、天格外格排，每组举出可用的字
           const xs = strokes.slice(0, fu);
-          const eg = (n: number) => ran.pool.filter((p) => p.n === n).sort((a, b) => Number(que.includes(b.wx)) - Number(que.includes(a.wx))).slice(0, 6);
+          // 和姓同一个声母的字不举（第二轮试用「陈婵」「刘柳」）
+          const xingIni = new Set(py.num.slice(0, fu).map(iniOf).filter(Boolean));
+          const eg = (n: number) => ran.pool.filter((p) => p.n === n && !xingIni.has(iniOf(p.py))).sort((a, b) => Number(que.includes(b.wx)) - Number(que.includes(a.wx))).slice(0, 6);
           const rankC = combos
             .map((c) => {
               const w2 = wuge(xs, c)!;
+              const sc = sancaiOf(w2, data.sancai);
               // 每个位置都有可选的字的排前，再看三才、天格外格
-              return { c, sc: sancaiOf(w2, data.sancai), k: (c.every((n) => eg(n).length) ? 100 : 0) + (SANCAI_RANK[sancaiOf(w2, data.sancai).grade] ?? 0) * 10 + [w2.tian, w2.wai].filter((n) => gradeOf(n, data.t81) === '吉').length };
+              return { c, sc, r: SANCAI_RANK[sc.grade] ?? 0, k: (c.every((n) => eg(n).length) ? 100 : 0) + (SANCAI_RANK[sc.grade] ?? 0) * 10 + [w2.tian, w2.wai].filter((n) => gradeOf(n, data.t81) === '吉').length };
             })
+            .filter((x) => x.r > SANCAI_RANK.半凶) // 三才凶、半凶的笔画不建议
             .sort((a, b) => b.k - a.k)
             .slice(0, 6);
+          if (!rankC.length) return null;
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <section className="pro-card">
@@ -787,7 +819,7 @@ function QimingTool() {
                     <p><b>{c.map((n, i) => `${rf.len === '1' ? '' : i === 0 ? '第一字 ' : '第二字 '}${n} 画`).join('，')}</b><span className="qm-sc-g">三才{sc.grade}</span></p>
                     {c.map((n, i) => {
                       const zs = eg(n);
-                      return zs.length ? <p key={i} className="qm-eg">{rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字'}可选：{zs.map((z) => <span key={z.z} className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}{z.wx ? <small>{z.wx}</small> : null}</span>)}</p> : null;
+                      return zs.length ? <p key={i} className="qm-eg">{rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字'}可选：{zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>·{z.wx}</small></span>{' '}</Fragment>)}</p> : null;
                     })}
                   </li>
                 ))}

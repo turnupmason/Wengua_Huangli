@@ -117,10 +117,22 @@ export function sancaiOf(w: Wuge, t: SancaiTables): Sancai {
 /** 等级排先后用：吉 > 小吉、中吉 > 半吉 > 半凶 > 凶。 */
 export const SANCAI_RANK: Record<string, number> = { 吉: 4, 中吉: 3, 小吉: 3, 半吉: 2, 半凶: 1, 凶: 0 };
 
-// ---------------------------------------------------------------- 字形五行（《五行起名详解》偏旁十组，按部首）
+// ---------------------------------------------------------------- 字形五行（《五行起名详解》偏旁十组与部首表，按部首）
 
-/** 康熙部首号 → 五行：木、艸 → 木；火、日 → 火；土、山 → 土；金、刀 → 金；水、雨 → 水。 */
-const RAD_WX: Record<number, string> = { 75: '木', 140: '木', 86: '火', 72: '火', 32: '土', 46: '土', 167: '金', 18: '金', 85: '水', 173: '水' };
+/**
+ * 康熙部首号 → 五行：《五行起名详解》偏旁十组（木、艸 → 木；火、日 → 火；土、山 → 土；金、刀 → 金；水、雨 → 水）
+ * 加 p021 部首表（B092-zi-wuxing.json bushou_bihua，如 竹 → 木、玉 → 金、子 → 水、口 → 金、心 → 火）。
+ * 与 docs/sources/scripts/B092-B096-起名/build_peizi.cjs 的 B092_RAD 相同。
+ */
+const RAD_WX: Record<number, string> = Object.fromEntries(
+  Object.entries({
+    木: [2, 5, 26, 57, 63, 75, 97, 115, 118, 137, 140, 169],
+    火: [4, 61, 72, 86, 109, 155],
+    土: [1, 32, 44, 46, 52, 64, 102, 138, 161, 163, 170],
+    金: [3, 16, 18, 21, 30, 62, 96, 108, 112, 146, 154, 160, 167],
+    水: [8, 15, 39, 47, 74, 85, 128, 162, 173, 195, 203],
+  }).flatMap(([w, ns]) => ns.map((n) => [n, w])),
+);
 export const shapeWx = (e: ZiEntry | undefined) => (e?.bu ? RAD_WX[e.bu] ?? null : null);
 
 // ---------------------------------------------------------------- 八字五行（选填）
@@ -148,7 +160,6 @@ export interface YinyunData {
 export interface NannvData { male_frequency: { top50_double: string[]; top50_single: string[] }; chars: { 字: string; 倾向: string }[] }
 
 const INITIALS = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's'];
-const GNAME: Record<string, string> = { zero: '零声母', 'zhchsh-zcs': 'zh ch sh 或 z c s' };
 const YW: Record<string, string> = { yi: 'i', ya: 'ia', ye: 'ie', yao: 'iao', you: 'iou', yan: 'ian', yin: 'in', yang: 'iang', ying: 'ing', yong: 'iong', yu: 'ü', yue: 'üe', yuan: 'üan', yun: 'ün', wu: 'u', wa: 'ua', wo: 'uo', wai: 'uai', wei: 'uei', wan: 'uan', wen: 'uen', wang: 'uang', weng: 'ueng' };
 const COMMON_SURNAMES = new Set('王李张刘陈杨周黄赵');
 
@@ -183,10 +194,18 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
     out.push('有相邻两个字声调相同，还可以；最好三个字声调都不同，或第一、三字同调');
   }
   if (fu === 2 && P.length > 2 && tones[0] === tones[1] && tones[2] === tones[1]) out.push('复姓两字同调时，名的第一个字最好不要再同调');
+  const H = [...hanzi];
   for (let a = fu - 1; a < P.length - 1; a++) {
-    const g = group[P[a][0]];
-    if (g && g === group[P[a + 1][0]]) out.push(`「${[...hanzi][a]}${[...hanzi][a + 1]}」声母都是 ${GNAME[g] ?? g}，连着读费力${P[a][1] === P[a + 1][1] ? '，韵母也相同，像绕口令' : ''}`);
+    const [i1, i2] = [P[a][0], P[a + 1][0]];
+    const g = group[i1];
+    if (!g || g !== group[i2]) continue;
+    const head = !i1 && !i2 ? '两个字都没有声母，连着读容易粘成一个音' : i1 === i2 ? `两个字都以 ${i1} 开头，读着拗口` : `两个字开头的音（${i1}、${i2}）发音部位相同，连着读费力`;
+    out.push(`「${H[a]}${H[a + 1]}」${head}${P[a][1] === P[a + 1][1] ? '；韵母也相同，像绕口令' : ''}`);
   }
+  // 不相邻的字（姓和名的第二字、复姓和名）开头的音一样，也拗口（《起名指南》：避开和姓声母相同的字；第二轮试用「陈润春」）
+  for (let a = 0; a < P.length; a++)
+    for (let b = Math.max(a + 2, fu); b < P.length; b++)
+      if (P[a][0] && P[a][0] === P[b][0]) out.push(`「${H[a]}」「${H[b]}」都以 ${P[a][0]} 开头，读着拗口`);
   const inis = new Set(P.map((p) => p[0]));
   if (inis.has('n') && inis.has('l')) out.push('同时有 n 和 l 声母，有些地方的人分不清，不如只用其一');
   if (['zh', 'ch', 'sh'].some((x) => inis.has(x)) && ['z', 'c', 's'].some((x) => inis.has(x))) out.push('翘舌音（zh ch sh）和平舌音（z c s）混在一起，不如只用一组');
@@ -238,9 +257,23 @@ export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill:
 /** 稳定的伪随机序（同一个姓每次结果一样，又不按笔画扎堆）。 */
 const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0), 2166136261);
 
+/** 名字补上了八字所缺的哪几种五行：名里有这种五行的字，或人格、地格、总格属这种五行（起名书的两种补法）。名单和详情都用它。 */
+export const buWx = (que: string[], ziWx: string[], w: Wuge | null) => que.filter((q) => ziWx.includes(q) || (!!w && [w.ren, w.di, w.zong].some((n) => wxOfNum(n) === q)));
+/** 「补上了……」一句话；不缺返回空串。 */
+export function buSay(que: string[], bu: string[]): string {
+  if (!que.length) return '';
+  const rest = que.filter((q) => !bu.includes(q));
+  if (!bu.length) return `还没补上八字缺的${que.join('、')}`;
+  return rest.length ? `补上了八字缺的${bu.join('、')}，还缺${rest.join('、')}` : `把八字缺的${que.join('、')}都补上了`;
+}
+
+/** 名字偏男（0）、不分（1）、偏女（2）：看字的性别倾向和刚柔。 */
+const sexRank = (zs: PoolZi[]) => (zs.some((z) => z.sex === '女' || z.lei === '柔') ? 2 : zs.some((z) => z.sex === '男' || z.lei === '刚') ? 0 : 1);
+
 /**
- * 给定姓，从候选字里配出人格、地格、总格都是吉数，读音没有《起名指南》所说毛病的名字。
+ * 给定姓，从候选字里配出人格、地格、总格都是吉数，三才不凶（不要凶、半凶），读音没有《起名指南》所说毛病的名字。
  * 排序（最吉的在前，创始人 2026-12-07）：补上八字所缺五行多的 → 三才等级高的 → 天格、外格也吉的。同一个字最多出现两次。
+ * 补五行、三才都一样的一档里，男名、女名、不分男女的轮流排（不选性别时前几名不全是女名，第二轮试用 u5）。
  */
 export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120): Peizi[] {
   const byN = new Map<number, PoolZi[]>();
@@ -248,25 +281,38 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
   const raw: { zs: PoolZi[]; c: number[]; fill: string[]; k: number; score: number }[] = [];
   for (const c of goodCombos(xingN, len, t81)) {
     const w = wuge(xingN, c)!;
+    const sc = sancai ? SANCAI_RANK[sancaiOf(w, sancai).grade] ?? 0 : 4;
+    if (sc <= SANCAI_RANK.半凶) continue;
     // 同样补五行时：三才等级高的在前，再看天格、外格是否也吉
-    const base = (sancai ? SANCAI_RANK[sancaiOf(w, sancai).grade] ?? 0 : 0) * 10 + [w.tian, w.wai].filter((n) => gradeOf(n, t81) === '吉').length;
+    const base = sc * 10 + [w.tian, w.wai].filter((n) => gradeOf(n, t81) === '吉').length;
     const [la, lb] = c.map((n) => byN.get(n) ?? []);
     const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小' && !clash(a, b)).map((b) => [a, b]));
     for (const zs of pairs) {
-      const fill = que.filter((q) => zs.some((z) => z.wx === q));
+      const fill = buWx(que, zs.map((z) => z.wx), w);
       raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });
     }
   }
   raw.sort((a, b) => b.score - a.score || a.k - b.k);
   const used = new Map<string, number>();
-  const out: Peizi[] = [];
+  const kept: (typeof raw)[number][] = [];
   for (const r of raw) {
-    if (out.length >= max) break;
+    if (kept.length >= max) break;
     const ming = r.zs.map((z) => z.z).join('');
     if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2)) continue;
     if (yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
     r.zs.forEach((z) => used.set(z.z, (used.get(z.z) ?? 0) + 1));
-    out.push({ ming, n: r.c, w: wuge(xingN, r.c)!, wx: r.zs.map((z) => z.wx), fill: r.fill });
+    kept.push(r);
+  }
+  // 同一档（补五行个数、三才等级相同）里按男、女、不分轮流取
+  const out: Peizi[] = [];
+  for (let i = 0; i < kept.length; ) {
+    const tier = Math.floor(kept[i].score / 10);
+    let j = i;
+    while (j < kept.length && Math.floor(kept[j].score / 10) === tier) j++;
+    const bins: (typeof raw)[number][][] = [[], [], []];
+    for (const r of kept.slice(i, j)) bins[sexRank(r.zs)].push(r);
+    for (let k = 0; out.length < j; k++) for (const b of [bins[0], bins[2], bins[1]]) if (b[k]) out.push({ ming: b[k].zs.map((z) => z.z).join(''), n: b[k].c, w: wuge(xingN, b[k].c)!, wx: b[k].zs.map((z) => z.wx), fill: b[k].fill });
+    i = j;
   }
   return out;
 }
