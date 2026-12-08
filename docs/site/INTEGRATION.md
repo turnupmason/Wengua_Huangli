@@ -35,7 +35,7 @@
 ## 1. 介绍页 `/huangli`（只加文件）
 
 - 复制本仓库 `site/huangli/index.html` → 原仓库 `site/public/huangli/index.html`
-- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、pro 三张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
+- 复制本仓库 `site/huangli/img/` 全部文件（today、pick、hunjia、kaiye、qiming、pro 六张截图，以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
 - 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。
 - 页面内所有「打开」按钮都指向 `/huangli/app/`（带尾斜杠）或其 hash 路由。
 - 页面结构（2026-12-07 第三版，第二轮试用 M）：首屏（主按钮「打开网页版」）→ 三个场景 `#scenes`（结婚、搬家、开业／起名）→ 为什么可信 `#why`（三条＋对照表）→ 推算 `#tools`（起名放第一）→ 价格 `#price` → 给择日师 `#pro` → 常见问题 `#faq`，最后一条是折叠的「方法与依据」`#method`（等级怎么定、其余各书做什么、填了「我家」以后、历法、书目，都写白话）。顶栏吸顶，手机上也有「场景、价格、问答」三个锚点。配色照 App `apps/huangli/src/app.css` 的米纸底、朱红点缀，跟随系统深浅色；正文与按钮文字对比度都过 AA（浅色朱红按钮 `#93372d` 白字 7.4:1，深色 `#a8483a` 白字 5.8:1）。手机 375 宽约 7,750px，1440 宽约 5,360px。
@@ -134,7 +134,7 @@
 | 委托资料只存在设备上 | CLAUDE.md 第七节，`src/domain/pro.ts` |
 | 推算工具（2026-12-07 起 6 个：八字合婚、解梦、古书论日、房子坐向配日子、古书论年、**起名**） | `apps/huangli/src/ui/dianji/DianjiView.tsx` `TOOLS`；起名的口径见 docs/decisions/0015-qiming.md。`site/huangli/index.html` 推算一节 `#tools` 起名放第一，场景「开业」一卡也提起名 |
 
-页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「常见黄历 App」「纸本通书」两类的常见做法比，不列择日先生（第二轮试用：别得罪师傅；表下注明师傅能当面看你家，软件替代不了）；最后一行写清我方免费的部分。截图（`site/huangli/img/`）是 2026-12-07 在本地按第 2 节的转发规则截的网页版（深色模式；页面已改米纸底，建议补拍浅色版），出日课截图用虚构资料（某某堂、某师傅）。
+页面不点名其他产品，不用「最」「第一」之类的绝对用语（比较广告与《广告法》第九条的风险），对照表只和「常见黄历 App」「纸本通书」两类的常见做法比，不列择日先生（第二轮试用：别得罪师傅；表下注明师傅能当面看你家，软件替代不了）；最后一行写清我方免费的部分。截图（`site/huangli/img/`）是 2026-12-08 在本地开发服务器（模拟会员，规则集 1.22.0）截的浅色版，390 宽两倍图；「我家」与新人生肖、姓名都是虚构示例；出日课截图用虚构资料（某某堂、某某商行、某师傅）。截图脚本在会话草稿区，未入库；重拍时以 `apps/huangli` 开发服务器为准。
 
 ## 7. 价格核对（原问卦，只记录，不改）
 
