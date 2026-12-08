@@ -2,7 +2,7 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useState } from 'react';
-import { TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { fetchZiliao } from '../services/api';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
 
@@ -26,13 +26,13 @@ export function TodayView({ date: initial, onDate, onPick, member = false }: { d
   return (
     <div className="today-page">
       <div className="today-nav">
-        <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} aria-label="前一天">‹</button>
+        <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
         {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
         <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
           <span aria-hidden="true">{cnDate(date)}</span>
           <input type="date" aria-label="选择日期" value={date} min="1901-02-19" max="2099-12-31" onChange={(e) => e.target.value && go(e.target.value)} />
         </label>
-        <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} aria-label="后一天">›</button>
+        <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} disabled={date >= MAX_DAY} aria-label="后一天">›</button>
         {date !== today && <button type="button" className="today-back" onClick={() => go(today)}>回到今天</button>}
       </div>
       <AlmanacLeaf date={date} member={member} />

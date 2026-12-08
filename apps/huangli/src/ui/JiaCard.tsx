@@ -32,8 +32,12 @@ export function JiaCard({ need, onSaved }: { need?: boolean; onSaved?: () => voi
   const one = !!draft.single;
   const me = one ? '你' : '丈夫';
   const sum = jiaSummary(jia);
-  const ok = /^\d{1,3}(\.\d+)?$/.test(input) && Number(input) < 360;
-  const missing = [!draft.birth && `${me}的生日`, !draft.shan && '大门朝向'].filter(Boolean);
+  // 全角数字、全角点也认（AI 用户 u5）
+  const degIn = input.trim().replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const ok = /^\d{1,3}(\.\d+)?$/.test(degIn) && Number(degIn) < 360;
+  const today = new Date().toISOString().slice(0, 10);
+  const missing = [one && !draft.sex && '性别', !draft.birth && `${me}的生日`, !draft.shan && '大门朝向'].filter(Boolean);
+  const wrong = [draft.birth && draft.birth > today && `${me}的生日晚于今天`, draft.nvBirth && draft.nvBirth > today && '妻子的生日晚于今天'].filter(Boolean);
   const dirty = JSON.stringify(draft) !== JSON.stringify(jia);
   const commit = () => {
     save(draft);
@@ -83,7 +87,8 @@ export function JiaCard({ need, onSaved }: { need?: boolean; onSaved?: () => voi
           <span className="alm-jia-label">房子大门朝哪个方向（必填）</span>
           <p>站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门）：</p>
           <input inputMode="decimal" placeholder="例如 175" value={input} onChange={(e) => setInput(e.target.value)} aria-label="大门朝向度数" />
-          <button type="button" disabled={!ok} onClick={() => set('shan', shanFromFacing(Number(input)))}>确定</button>
+          <button type="button" disabled={!ok} onClick={() => set('shan', shanFromFacing(Number(degIn)))}>确定</button>
+          {input.trim() !== '' && !ok && <p className="alm-jia-small alm-jia-err">请填 0 到 359 之间的度数，例如 175。</p>}
           <p className="alm-jia-small">手机拿平，离开铁器、电器一米以上，读数稳定了再记；用指南针默认的读数即可。</p>
         </div>
         <label>
@@ -97,8 +102,8 @@ export function JiaCard({ need, onSaved }: { need?: boolean; onSaved?: () => voi
           </select>
         </label>
         <div className="alm-jia-save">
-          <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || !dirty} onClick={commit}>保存</button>
-          <span>{missing.length ? `还差：${missing.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : '已保存'}</span>
+          <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || wrong.length > 0 || !dirty} onClick={commit}>保存</button>
+          <span>{missing.length ? `还差：${missing.join('、')}` : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : '已保存'}</span>
         </div>
         {sum && <button type="button" className="alm-jia-clear" onClick={() => { save({}); setDraft({}); }}>清除我家资料</button>}
       </div>

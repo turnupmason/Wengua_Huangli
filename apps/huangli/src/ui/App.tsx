@@ -8,7 +8,7 @@
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { EVENT_LIST, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
 import { displayName, useAccount } from '../services/accounts';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, type AccountReason } from './AccountSheet';
@@ -23,8 +23,14 @@ type Route = { page: 'today'; date: string } | { page: 'pick'; pick: PickRoute }
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
-const isDay = (s: string | null) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const isMonth = (s: string | null) => !!s && /^\d{4}-\d{2}$/.test(s);
+/** 合法且在范围内的日期、月份（2026-02-30、2026-13、2100-01 之类回到今天，AI 用户 u5）。 */
+const isDay = (s: string | null) => {
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s) || s < MIN_DAY || s > MAX_DAY) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(y, m - 1, d);
+  return t.getMonth() === m - 1 && t.getDate() === d;
+};
+const isMonth = (s: string | null) => !!s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s) && s >= MIN_MONTH && s <= MAX_MONTH;
 
 export function parseRoute(hash: string, today = ymd(new Date())): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');

@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
+import { MAX_MONTH, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
 import { keepsSelection, selectionForMonth, shiftMonth } from '../domain/selection';
 import { shareText } from '../domain/share';
 import { isInternal, plainCaution, plainVotes, plainXz, plainYxj, plainZonghe } from '../domain/plain';
@@ -153,6 +153,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   const years = Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - 3 + i);
   if (!years.includes(y)) years.push(y);
+  years.sort((a, b) => a - b);
 
   const showBar = marking && (eventReady || waitingMember);
 
@@ -219,7 +220,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       <div className="alm-calwrap">
         <div className="alm-cal">
           <div className="alm-calhead">
-            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, -1))} aria-label="上个月">‹</button>
+            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, -1))} disabled={month <= MIN_MONTH} aria-label="上个月">‹</button>
             <div className="alm-ym">
               <select value={y} onChange={(e) => goMonth(`${e.target.value}-${String(m).padStart(2, '0')}`)} aria-label="年">
                 {years.map((yy) => <option key={yy} value={yy}>{yy}年</option>)}
@@ -228,7 +229,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}月</option>)}
               </select>
             </div>
-            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, 1))} aria-label="下个月">›</button>
+            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, 1))} disabled={month >= MAX_MONTH} aria-label="下个月">›</button>
             <button type="button" className="alm-today-btn" onClick={() => goDate(todayStr)} disabled={selected === todayStr}>今天</button>
           </div>
           <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status">
@@ -244,7 +245,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <>
                 本月没有宜{eventLabel(event)}的日子
                 {nextGood ? <button type="button" onClick={() => goDate(nextGood)}>最近是{Number(nextGood.slice(0, 4)) !== y ? `${nextGood.slice(0, 4)}年` : ''}{Number(nextGood.slice(5, 7))}月{Number(nextGood.slice(8))}日 ›</button> : '，往后三年也没有合适的日子'}
-                <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
+                {month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>}
               </>
             )}
           </p>
@@ -351,7 +352,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {good.length > 0 ? (
                 <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button>
               ) : (
-                <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
+                month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
               )}
             </>
           )}
@@ -370,6 +371,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
   // 不显示上一天的依据：换日期时，取到之前只显示「正在查」。
   const data = loading ? null : remote.data;
   const [copied, setCopied] = useState(false);
+  const [shareFail, setShareFail] = useState(false);
   const j = judged ?? data?.judged ?? null;
   const plain = j?.zonghe ? plainZonghe(j.zonghe) : null;
   const coupleLine = couple ? `女方属${animalOf(couple.bride)}，男方属${animalOf(couple.groom)}` : undefined;
@@ -383,8 +385,12 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
         setCopied(true);
         setTimeout(() => setCopied(false), 2500);
       }
-    } catch {
-      /* 用户取消 */
+    } catch (e) {
+      // 用户自己取消不提示；复制被浏览器拒绝时要说（AI 用户 u5：按钮毫无反应）
+      if ((e as Error)?.name !== 'AbortError') {
+        setShareFail(true);
+        setTimeout(() => setShareFail(false), 4000);
+      }
     }
   };
   if (!member || error instanceof AlmanacLocked)
@@ -392,7 +398,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       <section className="alm-basis">
         <h3 className="alm-basis-title">这一天的依据</h3>
         <AlmanacLock title="为什么宜、为什么忌" text="建除、二十八宿、九星值日、彭祖百忌、吉神与百事忌日，这一天每一条宜忌所依的原文，逐条列出。" />
-        <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
+        <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : shareFail ? '没能复制：请截图发给家人' : '把这一天告诉家人'}</button>
       </section>
     );
   const general = data?.rows.find((r) => r.k === '建除');
@@ -429,7 +435,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
       )}
       {ev && general && (
         <div className="alm-scope">
-          <p><b>这一天本身怎么样</b>（不论办什么事）：今天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
+          <p><b>这一天本身怎么样</b>（不论办什么事）：这天是「{general.v.replace(/日$/, '')}」日，按传统的黄道黑道算{general.tag?.[0] === '黄道' ? '是黄道吉日' : general.tag?.[0] === '黑道' ? '是黑道日（不太吉利）' : `属于「${general.tag?.[0]}」的日子`}；{warns.length ? `碰上了${warns.map((w) => plainYxj(w.v).replace(/^今天是/, '')).join('、')}` : '没有碰上诸事不宜的凶日'}。</p>
           <p>上面的结论是把七部古书对「{eventLabel(ev)}」的说法合起来看的。</p>
           <p>古书说法有宽有严，不必因一部书说凶就过分担心；填了「我家」，还会配合家里人的出生年和房子朝向来看。</p>
         </div>
@@ -470,7 +476,7 @@ function DayDetail({ date, event, couple, zhu, member, judged }: { date: string;
           <p className="alm-wait">{error ? '依据暂时连不上，稍后再试' : '正在查这一天的依据…'}</p>
         )}
       </details>
-      <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : '把这一天告诉家人'}</button>
+      <button type="button" className="alm-share" onClick={share}>{copied ? '已复制，可以粘贴给家人' : shareFail ? '没能复制：请截图发给家人' : '把这一天告诉家人'}</button>
     </section>
   );
 }

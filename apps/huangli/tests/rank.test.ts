@@ -7,10 +7,10 @@ describe('最吉、最凶（诸书综合）', () => {
   it('出行：最吉 18 日（六票都说宜）；最凶 31 日（五票说忌，董公未点名出行不计；协纪诸事不宜）', () => {
     const r = rankMonth(eventMonth('2026-12', 'chuxing').days);
     expect(r.best.map((d) => d.date)).toEqual(['2026-12-18']);
-    expect(bestWhy(r.best[0])).toBe('「上吉」：6 部古书都说可以；今天是黑道日（不太吉利）；值日的牛宿古书说不吉。');
+    expect(bestWhy(r.best[0])).toBe('「上吉」：6 部古书都说可以；这天是黑道日（不太吉利）；值日的牛宿古书说不吉。');
     expect(r.worst.map((d) => d.date)).toEqual(['2026-12-31']);
-    expect(worstWhy(r.worst[0])).toMatch(/^「大凶」：5 部古书都说不宜；《协纪辨方书》写明今天「诸事不宜」；/);
-    expect(worstWhy(r.worst[0])).toContain('《玉匣记》说不宜的原因：今天是月忌日（每月初五、十四、二十三），古书说诸事不宜。');
+    expect(worstWhy(r.worst[0])).toMatch(/^「大凶」：5 部古书都说不宜；《协纪辨方书》写明这天「诸事不宜」；/);
+    expect(worstWhy(r.worst[0])).toContain('《玉匣记》说不宜的原因：这天是月忌日（每月初五、十四、二十三），古书说诸事不宜。');
     expect(r.behind[0]).toEqual({ date: '2026-12-17', why: '同为上吉，但说可以的古书比它少、说不宜的比它多' });
   });
   it('最吉就是综合排序第一（与候选列表同序），最凶是最后', () => {

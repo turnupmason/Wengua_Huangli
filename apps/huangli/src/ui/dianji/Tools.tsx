@@ -36,6 +36,7 @@ function Form({ title, lead, note, children, onRun, stale, busy }: { title: stri
       {lead && <div className="dj-howto">{lead}</div>}
       <form
         className="pro-form"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           onRun();
@@ -218,6 +219,7 @@ function DreamTool() {
   const [ran, setRan] = useState<string | null>(null);
   const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
   const [theme, setTheme] = useState('');
+  const [tried, setTried] = useState(false);
   useEffect(() => {
     fetchDreams().then(setAll, () => setAll('net'));
   }, []);
@@ -233,10 +235,11 @@ function DreamTool() {
   );
   return (
     <div className="dj-tool">
-      <Form title="你梦见了什么" onRun={() => setRan(text.trim())} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，会把梦里出现的象征一个个找出来解释。">
+      <Form title="你梦见了什么" onRun={() => { setTried(true); setRan(text.trim() || null); }} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「测算」，会把梦里出现的象征一个个找出来解释。">
         <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /></label>
       </Form>
       {all === 'net' && <p className="alm-state is-error">解梦资料暂时取不到，稍后再试。</p>}
+      {ran === null && text.trim() === '' && tried && <p className="alm-state is-error">先写下梦里有什么，再点「测算」。</p>}
       {ran && Array.isArray(all) && (
         <section className="pro-card">
           <h3>梦里的象征<small>共找到 {hits.length} 个；出自《解梦大全》</small></h3>
@@ -579,7 +582,7 @@ function QimingTool() {
   const resRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
   const run = async (over?: Partial<QmForm>) => {
-    const f = { ...form, ...over, xing: (over?.xing ?? form.xing).trim(), ming: (over?.ming ?? form.ming).trim() };
+    const f = { ...form, ...over, xing: (over?.xing ?? form.xing).replace(/\s/g, ''), ming: (over?.ming ?? form.ming).replace(/\s/g, '') };
     const fu = [...f.xing].length;
     const mn = [...f.ming].length;
     if (!isHan(f.xing) || fu > 2) return setErr('姓请填一个或两个汉字（复姓填两个字，如「欧阳」）。');
@@ -785,8 +788,8 @@ function QimingTool() {
         }
         note="只在这台设备上计算，姓名和生日都不上传。"
       >
-        <label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={2} /></label>
-        <label>名（可空）<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={3} /></label>
+        <label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label>
+        <label>名（可空）<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label>
         <label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
             <option value="">不分</option>

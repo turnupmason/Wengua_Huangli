@@ -212,15 +212,15 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
             <p className="zl-yi">{h.dao.slice(0, 2)}时：{h.yi}</p>
             {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
               <ul className="zl-marks">
-                {h.good.map((x) => <li key={x} className="is-ji"><i>吉</i>{mineXz(x, jia.single)}</li>)}
-                {h.bad.map((x) => <li key={x} className="is-xiong"><i>凶</i>{mineXz(x, jia.single)}</li>)}
-                {h.notes.map((x) => <li key={x} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
+                {h.good.map((x, i) => <li key={i} className="is-ji"><i>吉</i>{mineXz(x, jia.single)}</li>)}
+                {h.bad.map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{mineXz(x, jia.single)}</li>)}
+                {h.notes.map((x, i) => <li key={i} className="is-notice"><i>注意</i>{x.replace(/^[^：]*注意：/, '')}</li>)}
               </ul>
             )}
             {more.length > 0 && (
               <details className="zl-hmore">
                 <summary>点击看其他书的说法（{more.length} 条）</summary>
-                <ul>{more.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul>{more.map((x, i) => <li key={i}>{x}</li>)}</ul>
               </details>
             )}
           </li>

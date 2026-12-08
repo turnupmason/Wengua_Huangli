@@ -172,6 +172,12 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
 /** 不在选事里显示的事项（创始人 2026-12-07「牛马羊可以删除了，没人干这个了」）；规则照旧，地址直接带 e= 仍可查。 */
 export const HIDDEN_EVENTS: EventId[] = ['jiaoniu', 'chuanniu', 'jiaomaju', 'yangzhan'];
 
+/** 能查的日期范围（历法库与逐日核对范围；越界的地址回到今天，翻页按钮在边界停住）。 */
+export const MIN_DAY = '1901-02-19';
+export const MAX_DAY = '2099-12-31';
+export const MIN_MONTH = MIN_DAY.slice(0, 7);
+export const MAX_MONTH = MAX_DAY.slice(0, 7);
+
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
 const ANIMAL = [...'鼠牛虎兔龙蛇马羊猴鸡狗猪'];
 export const ZODIAC = ZHI.map((zhi, i) => ({ zhi, animal: ANIMAL[i] }));
