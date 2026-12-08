@@ -1542,6 +1542,15 @@ const SANXING: Record<string, string> = { 子: '卯', 丑: '戌', 寅: '巳', �
 /** 这天刑某生肖（自刑不算，与 coupleChecks 同；1.25.0 订婚也看，D-0021 第 12 点）。 */
 export const xingOf = (z: string, dayZhi: string) => z !== dayZhi && SANXING[z].includes(dayZhi);
 const HUITOU: Record<string, string> = { 丑: '寅午戌', 辰: '巳酉丑', 未: '申子辰', 戌: '亥卯未' };
+/** 知道生肖的那几方（1.25.0，D-0021 第 23 点，F-44：可以只知道一方，另一方的检查不算）。 */
+const sidesOf = <W extends string>(c: Couple, nv: W, nan: W) => ([[nv, c.bride], [nan, c.groom]] as [W, string | undefined][]).filter((x): x is [W, string] => !!x[1]);
+/** 只知道一方时写在结论里的一句（两方都知道时为空）。 */
+export function oneSideNote(c: Couple): string {
+  if (c.bride && c.groom) return '';
+  return c.groom
+    ? `只按新郎（属${ANIMAL[c.groom]}）一方算：不知道新娘的生肖，按女方生肖查的行嫁月（大利月、对谁不利的月份）、当梁、勾绞、女方婚凶年，以及冲、刑、害新娘的日子都没有算；知道了新娘的生肖请再核一次`
+    : `只按新娘（属${ANIMAL[c.bride!]}）一方算：不知道新郎的生肖，男方婚凶年，以及冲、刑、害新郎的日子都没有算；知道了新郎的生肖请再核一次`;
+}
 
 /**
  * 新人与日子的配合（1.20.0，D-0018；创始人 2026-12-07「刑冲否决，忌年忌月降一等」）：
@@ -1551,39 +1560,38 @@ const HUITOU: Record<string, string> = { 丑: '寅午戌', 辰: '巳酉丑', 未
 export function coupleChecks(f: DayFacts, c: Couple): { veto: string[]; minor: string[] } {
   const veto: string[] = [];
   const minor: string[] = [];
-  for (const [who, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) {
+  for (const [who, z] of sidesOf(c, '新娘', '新郎')) {
     if (CHONG[z] === f.zhi) veto.push(`这天冲${who}的生肖（属${ANIMAL[z]}），不宜`);
     else if (z !== f.zhi && SANXING[z].includes(f.zhi)) veto.push(`这天刑${who}的生肖（属${ANIMAL[z]}），不宜`);
   }
   // 婚凶年与推算「八字合婚」同一套（1.21.0，D-0019 第 6 条；src/domain/hehun.ts 的 avoidZ）：
   // 女方卯上起子逆数；男方生年支后第五位（《八字合婚》），又后第七位（《剋择讲义》，即《玉匣记》「太岁前五相」）。
-  for (const y of hunXiongYears(c)) if (y.zhi === f.yearZhi) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[y.who === '新娘' ? c.bride : c.groom]}的${y.who}${y.who === '新娘' ? '不宜出嫁' : '不宜娶亲'}的年份（合婚说的婚凶年${y.book ? `，${y.book}` : ''}），降一等`);
-  // 忌月：女命行嫁月，与合婚「适合出嫁的月份」同表（B080 jiaqu_yue，tests 逐格对照）
-  const row = MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(c.bride))!];
+  for (const y of hunXiongYears(c)) if (y.zhi === f.yearZhi) minor.push(`今年（${f.yearZhi}年）是属${ANIMAL[(y.who === '新娘' ? c.bride : c.groom)!]}的${y.who}${y.who === '新娘' ? '不宜出嫁' : '不宜娶亲'}的年份（合婚说的婚凶年${y.book ? `，${y.book}` : ''}），降一等`);
+  // 忌月：女命行嫁月，与合婚「适合出嫁的月份」同表（B080 jiaqu_yue，tests 逐格对照）；不知道新娘生肖不算
+  const row = c.bride ? MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(c.bride!))!] : {};
   const cls = Object.entries(row).find(([, ms]) => ms.includes(f.monthNo))?.[0] ?? '';
   const who: Record<string, string> = { 妨翁姑: '公婆', 妨父母: '新娘的父母', 妨夫主: '新郎', 妨本身: '新娘自己' };
   // 1.23.0（F-06，D-0020）：《玉匣记》「无翁姑或父母者不忌」——勾了「没有公婆在」「女方没有父母在」的，不因这两种月份降等
   const free = (cls === '妨翁姑' && c.noWengGu) || (cls === '妨父母' && c.noFumu);
   if (who[cls] && !free) minor.push(`这个月（节气月${MONTH_CN[f.monthNo]}月）对${who[cls]}不利，降一等`);
   // 1.21.0（D-0019 第 5 条）：当年太岁冲新人生肖（有生年干支也只看地支）；当天与新人生肖六害
-  for (const [w, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) if (CHONG[z] === f.yearZhi) minor.push(`今年（${f.yearZhi}年）太岁冲${w}的生肖（属${ANIMAL[z]}），降一等`);
-  for (const [w, z] of [['新娘', c.bride], ['新郎', c.groom]] as const) if (CHUAN[z] === f.zhi) minor.push(`这天与${w}的生肖相害（${f.zhi}${z}六害，属${ANIMAL[z]}），降一等`);
+  for (const [w, z] of sidesOf(c, '新娘', '新郎')) if (CHONG[z] === f.yearZhi) minor.push(`今年（${f.yearZhi}年）太岁冲${w}的生肖（属${ANIMAL[z]}），降一等`);
+  for (const [w, z] of sidesOf(c, '新娘', '新郎')) if (CHUAN[z] === f.zhi) minor.push(`这天与${w}的生肖相害（${f.zhi}${z}六害，属${ANIMAL[z]}），降一等`);
   return { veto, minor };
 }
 
 /** 婚凶年（与推算「八字合婚」同口径）：女方一个、男方两个（《八字合婚》表一、《剋择讲义》）。 */
 export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: string; book: string }[] {
   return [
-    { who: '新娘', zhi: step('卯', -ZHI.indexOf(c.bride)), book: '' },
-    { who: '新郎', zhi: step(c.groom, 5), book: '' },
-    { who: '新郎', zhi: step(c.groom, 7), book: '《剋择讲义》' },
+    ...(c.bride ? [{ who: '新娘' as const, zhi: step('卯', -ZHI.indexOf(c.bride)), book: '' }] : []),
+    ...(c.groom ? [{ who: '新郎' as const, zhi: step(c.groom, 5), book: '' }, { who: '新郎' as const, zhi: step(c.groom, 7), book: '《剋择讲义》' }] : []),
   ];
 }
 
 /** 当年是否犯女命禁行嫁年、男命禁婚年（1.21.0 起与合婚同口径，n3：属龙男方这里原说亥年、合婚说酉年）。 */
 export function marriageYear(yearZhi: string, c: Couple): string[] {
   return hunXiongYears(c).filter((y) => y.zhi === yearZhi).map((y) =>
-    y.who === '新娘' ? `女命禁行嫁年：${yearZhi}年忌属${ANIMAL[c.bride]}的女方出闺` : `男命禁婚年：${yearZhi}年忌属${ANIMAL[c.groom]}的男方娶亲${y.book ? `（${y.book}）` : ''}`);
+    y.who === '新娘' ? `女命禁行嫁年：${yearZhi}年忌属${ANIMAL[c.bride!]}的女方出闺` : `男命禁婚年：${yearZhi}年忌属${ANIMAL[c.groom!]}的男方娶亲${y.book ? `（${y.book}）` : ''}`);
 }
 
 type Nv = { nv: string; days: Record<string, { grade: string; items: string[] }>; ji: Record<string, string> };
@@ -1641,27 +1649,31 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const reasons: string[] = [];
   const cautions: string[] = [];
   const ji: string[] = [];
-  const row = MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(c.bride))!];
+  // 行嫁月、当梁、勾绞从女命查：不知道新娘生肖的不算（1.25.0 F-44）
+  const bride = c.bride;
+  const row = bride ? MARRY_MONTHS[Object.keys(MARRY_MONTHS).find((k) => k.includes(bride))!] : {};
   const monthClass = Object.entries(row).find(([, ms]) => ms.includes(f.monthNo))?.[0] ?? '';
-  if (monthClass === '大利') reasons.push(`${MONTH_CN[f.monthNo]}月为属${ANIMAL[c.bride]}女命行嫁大利月`);
+  if (monthClass === '大利') reasons.push(`${MONTH_CN[f.monthNo]}月为属${ANIMAL[bride!]}女命行嫁大利月`);
   else if (monthClass === '小利') cautions.push(`${MONTH_CN[f.monthNo]}月为小利月（利媒人），可用而次之`);
   else if (monthClass === '妨夫主' || monthClass === '妨本身') ji.push(`${MONTH_CN[f.monthNo]}月${monthClass}`);
-  else cautions.push(`${MONTH_CN[f.monthNo]}月${monthClass}（无翁姑或父母者不忌）`);
+  else if (monthClass) cautions.push(`${MONTH_CN[f.monthNo]}月${monthClass}（无翁姑或父母者不忌）`);
   if (f.zhi === '亥') ji.push('彭祖百忌：亥不嫁娶，必主分张');
   for (const w of baishiJi(f)) ji.push(w.name);
   if (f.jianchu === '闭') ji.push('闭日，闭破不相当');
   // 女命行嫁忌日：当梁（平）、勾绞（收），从女命上起建。
-  const dang = step(c.bride, 3);
-  const gou = step(c.bride, 9);
-  if (f.zhi === dang) ji.push(`女命当梁日（属${ANIMAL[c.bride]}忌${dang}日）`);
-  if (f.zhi === gou) ji.push(`女命勾绞日（属${ANIMAL[c.bride]}忌${gou}日）`);
-  for (const [who, z] of [['女方', c.bride], ['男方', c.groom]] as const) {
+  if (bride) {
+    const dang = step(bride, 3);
+    const gou = step(bride, 9);
+    if (f.zhi === dang) ji.push(`女命当梁日（属${ANIMAL[bride]}忌${dang}日）`);
+    if (f.zhi === gou) ji.push(`女命勾绞日（属${ANIMAL[bride]}忌${gou}日）`);
+  }
+  for (const [who, z] of sidesOf(c, '女方', '男方')) {
     if (CHONG[z] === f.zhi) ji.push(`${f.zhi}日冲${who}本命（属${ANIMAL[z]}）`);
     if (CHUAN[z] === f.zhi) ji.push(`${f.zhi}日与${who}本命相穿（六害）`);
   }
   // ZHENGLI R23（1.8.0）：闽台通书（《剋择讲义》）本命三杀、三刑、回头贡杀，只作提醒。
   const yz = [f.yearZhi, f.monthZhi, f.zhi];
-  for (const [who, z] of [['女方', c.bride], ['男方', c.groom]] as const) {
+  for (const [who, z] of sidesOf(c, '女方', '男方')) {
     if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`);
     if (SANXING[z].includes(f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
     else if (z === '戌' && f.zhi === '丑') cautions.push(`丑日：《剋择讲义》多处作戌刑丑未（通行戌只刑未），${who}属狗，并列两说`);
@@ -1703,7 +1715,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   if (c.brideGz) cautions.push(...nvNotes(f, c.brideGz));
   for (const [who, gz] of [['女方', c.brideGz], ['男方', c.groomGz]] as const) if (gz) cautions.push(...mingNotes(f, who, gz));
   // ZHENGLI R24（1.8.0）：大利月出《玉匣记》，官修已删，只作说明。
-  cautions.push('女命行嫁大利月出《玉匣记》；官修《协纪辨方书》与胡晖《选择求真》（引乾隆钦天监奏）以大利月、周堂为不经，已删');
+  if (bride) cautions.push('女命行嫁大利月出《玉匣记》；官修《协纪辨方书》与胡晖《选择求真》（引乾隆钦天监奏）以大利月、周堂为不经，已删');
   const star = jiuxing(f);
   if (!star.good) ji.push(`九星值${star.star}：${star.text}`);
   else reasons.push(`九星值${star.star}，能解诸凶`);
@@ -1713,6 +1725,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const x = XIU[f.xiu];
   if (x?.luck === '凶') cautions.push(`${x.name}值日，宿歌于婚姻不利`);
   if (yxjHuangHei(f.jianchu).label === '黑道') cautions.push('黑道日：命新人穿黄鞋，解之大吉');
+  if (oneSideNote(c)) cautions.unshift(oneSideNote(c));
   return { date: f.date, facts: f, level: ji.length ? '忌' : monthClass === '大利' ? '上吉' : '吉', reasons, cautions, ji, monthClass };
 }
 
@@ -1722,7 +1735,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
 /** f：可传入改过的历法事实（1.23.0 O-01：交节前按旧月重判）；不传按当天。 */
 export function judge(id: EventId, date: string, couple?: Couple, f: DayFacts = dayFacts(date)): Judged {
   if (id === 'jiaqu') {
-    if (!couple) throw new Error('婚嫁择日需要男女双方生肖');
+    if (!couple?.bride && !couple?.groom) throw new Error('婚嫁择日需要新人的生肖（至少一方）');
     return judgeMarriage(f, couple);
   }
   if (id === 'qifu') {

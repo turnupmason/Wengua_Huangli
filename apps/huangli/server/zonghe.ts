@@ -44,7 +44,8 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
   // 婚嫁：填了双方生肖时直接看新人（1.20.0，D-0018）——冲、刑新人生肖封顶凶；婚凶年、妨翁姑等月降一等。
   // 订婚定亲也看双方冲、刑（1.25.0，D-0021 第 12 点），不看婚凶年、忌月。
-  const hun0 = (event === 'jiaqu' || event === 'dinghun') && couple?.bride && couple?.groom ? coupleChecks(f, couple) : null;
+  // 1.25.0（D-0021 第 23 点，F-44）：只知道一方的，只看这一方（coupleChecks 里另一方的各条不算）
+  const hun0 = (event === 'jiaqu' || event === 'dinghun') && (couple?.bride || couple?.groom) ? coupleChecks(f, couple!) : null;
   const hun = hun0 && event === 'dinghun' ? { veto: hun0.veto, minor: [] } : hun0;
   // 1.25.0（F-38，D-0021 程序错）：《玉匣记》说不宜只因妨夫主／妨本身月、冲害新人的，这几条下面已按新人各算一次，不再记它一票
   if (hun && event === 'jiaqu' && level === '忌') {

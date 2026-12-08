@@ -260,6 +260,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   const years: string[] = [];
   for (const who of ['新郎', '新娘'] as const) {
     const z = who === '新郎' ? couple.groom : couple.bride;
+    if (!z) continue; // 只知道一方（1.25.0 F-44）
     const minorOf = (y: number) => coupleChecks({ ...f0, yearZhi: ZHI12[(((y - 4) % 12) + 12) % 12] }, couple).minor;
     const all = Array.from({ length: 12 }, (_, k) => y0 + k);
     const ys = all.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who)));
@@ -396,10 +397,17 @@ function zhuOf(v: unknown): Zhu | undefined | null {
 
 function coupleOf(v: unknown): Couple | undefined | null {
   if (v === undefined || v === null) return undefined;
-  if (!isObject(v) || typeof v.bride !== 'string' || typeof v.groom !== 'string' || !ZHI.has(v.bride) || !ZHI.has(v.groom)) return null;
-  const c: Couple = { bride: v.bride, groom: v.groom };
+  if (!isObject(v)) return null;
+  // 1.25.0（D-0021 第 23 点，F-44）：可以只知道一方，另一方不给或给空串；两方都没有算请求不对
+  const c: Couple = {};
+  for (const k of ['bride', 'groom'] as const) {
+    if (v[k] === undefined || v[k] === null || v[k] === '') continue;
+    if (typeof v[k] !== 'string' || !ZHI.has(v[k] as string)) return null;
+    c[k] = v[k] as string;
+  }
+  if (!c.bride && !c.groom) return null;
   // 生年干支选填（1.10.0）：须是六十甲子之一，且地支与生肖一致。
-  for (const [k, z] of [['brideGz', v.bride], ['groomGz', v.groom]] as const) {
+  for (const [k, z] of [['brideGz', c.bride], ['groomGz', c.groom]] as const) {
     const gz = v[k];
     if (gz === undefined || gz === '') continue;
     if (typeof gz !== 'string' || !GZ60.has(gz) || gz[1] !== z) return null;

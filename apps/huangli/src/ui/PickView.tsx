@@ -122,9 +122,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const saved = initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
   const [jia] = useJia();
   // 「我家」选了「准备结婚」：婚嫁直接用两人的生肖（第四轮 B-03），不用再点一次
-  const engaged = (() => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz && z.nv ? { groom: z.gz[1], bride: z.nv[1] } : null; })();
-  const [bride, setBride] = useState(initial.bride || (initial.groom ? '' : engaged?.bride || saved?.bride || ''));
-  const [groom, setGroom] = useState(initial.groom || (initial.bride ? '' : engaged?.groom || saved?.groom || ''));
+  // D-0021 第 23 点（F-44）：只填了一方生日的也带过去，只按一方算
+  const engaged = (() => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; })();
+  const [bride, setBride] = useState(initial.bride || (initial.groom ? '' : engaged ? engaged.bride : saved?.bride || ''));
+  const [groom, setGroom] = useState(initial.groom || (initial.bride ? '' : engaged ? engaged.groom : saved?.groom || ''));
   // 1.23.0（F-06）：没有公婆在、女方没有父母在（勾了不因「妨翁姑」「妨父母」降等）；第四轮 B-29：网址里也带，刷新不丢
   const [noWengGu, setNoWengGu] = useState(!!(initial.noWengGu || saved?.noWengGu));
   const [noFumu, setNoFumu] = useState(!!(initial.noFumu || saved?.noFumu));
@@ -132,11 +133,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   useEffect(() => {
     if (engaged && !bride && !groom) (setBride(engaged.bride), setGroom(engaged.groom));
   }, [engaged?.bride, engaged?.groom]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => writeLocal('huangli.couple', bride && groom ? { bride, groom, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : null), [bride, groom, noWengGu, noFumu]);
+  useEffect(() => writeLocal('huangli.couple', bride || groom ? { bride, groom, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : null), [bride, groom, noWengGu, noFumu]);
   // 手机上选定一件事后，选事区收成一行，把屏幕留给日历；点「换一件事」再展开（桌面不受影响，见 almanac.css .alm-pick.is-folded）。
   const [pickerOpen, setPickerOpen] = useState(initial.event === 'all');
   const member = entitlement === 'member';
-  const couple: Couple | undefined = bride && groom ? { bride, groom, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : undefined;
+  // 只知道一方的生肖也能挑（D-0021 第 23 点，F-44）：只按这一方算
+  const couple: Couple | undefined = bride || groom ? { ...(bride ? { bride } : {}), ...(groom ? { groom } : {}), ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : undefined;
   const [store, updateStore] = useJiaStore();
   // 另外的地方（店铺等）：选按哪一处的大门朝向挑（AI 用户 u5）；选过的记在本机（u5：刷新后回到「家」）
   // 按名称记选中的那一处，删改「我家」不会悄悄换成别的店（第三轮 N3、B-20）；同页坐向工具、我家摘要同步
@@ -391,7 +393,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (g !== undefined) setGroom(g);
     if (b !== undefined) setBride(b);
     setAutoPick('month');
-    notify('已按双方生肖挑好日子，往下看');
+    notify('已按选好的生肖挑好日子，往下看');
   };
   // 年份可到 1901–2099 任何一年（AI 用户 u5：只有 2023–2033），下拉只列前后 10 年和两头（第三轮 L-10：199 项读屏读太久）
   const years = yearWindow(y, Number(MIN_MONTH.slice(0, 4)), Number(MAX_MONTH.slice(0, 4)));
@@ -520,7 +522,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               if (!g && !b) return null;
               const setName = store.sets.length > 1 && jia.name ? `「我家·${jia.name}」` : '「我家」';
               // 第四轮 B-03、B-42：准备结婚的已直接带入；帮子女看（「我家」那一套是准备结婚）就说用哪一套里的新郎新娘
-              if ((g && g[1] === groom) && (b && b[1] === bride)) return jia.engaged ? <p className="alm-src">已用{setName}里新郎、新娘的生日；替别人看，在下面改生肖就行。</p> : null;
+              // 准备结婚只填了一方生日的，也算已带入（D-0021 第 23 点）
+              if ((g?.[1] ?? '') === groom && (b?.[1] ?? '') === bride && (jia.engaged || (g && b))) return jia.engaged ? <p className="alm-src">已用{setName}里{g && b ? '新郎、新娘' : g ? '新郎' : '新娘'}的生日；替别人看，在下面改生肖就行。</p> : null;
               return (
                 <button type="button" className="alm-couple-fill" onClick={() => setCouple(g?.[1], b?.[1])}>
                   {jia.engaged ? `用${setName}里新郎新娘的生日` : `是${jia.single ? '你自己' : '你们俩自己'}结婚？点这里用「我家」的生日`}{g ? `：男方属${animalOf(g[1])}` : ''}{b ? `${g ? '、' : '：'}女方属${animalOf(b[1])}` : ''}
@@ -542,7 +545,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
-            <p className="alm-src">按双方生肖看：和新人生肖相冲、相刑的日子不选；新人的婚凶年、对父母公婆不利的月份，降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。出日课按委托里填的资料另看（如双方出生年的羊刃、主事人的贵人等），等级可能和这里不同，高低都有可能。</p>
+            {couple && !(couple.bride && couple.groom) && <p className="alm-why-note">只按一方算：不知道{couple.groom ? '女方' : '男方'}的生肖，{couple.groom ? '按女方生肖查的行嫁月（大利月、对长辈不利的月份）、当梁、勾绞、女方婚凶年' : '男方婚凶年'}，以及和{couple.groom ? '女方' : '男方'}生肖相冲、相刑、相害的日子都没有算。知道了再选上，日子会重新挑一遍。</p>}
+            <p className="alm-src">按双方生肖看（只知道一方的也可以先挑）：和新人生肖相冲、相刑的日子不选；新人的婚凶年、对父母公婆不利的月份，降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。出日课按委托里填的资料另看（如双方出生年的羊刃、主事人的贵人等），等级可能和这里不同，高低都有可能。</p>
             <p className="alm-src">想按两人生日看合不合、哪几个月最好，可以用「<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>」。</p>
             {/* 第三轮 F-32、F-33：两条说法上的分歧只在这里说一次，默认收起 */}
             <details className="alm-infoline">
@@ -662,7 +666,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
           <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status" tabIndex={-1}>
             {!marking ? (
-              needCouple ? '选好双方生肖，日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
+              needCouple ? '选好新人的生肖（只知道一方也行），日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
             ) : !member ? (
               entitlement === 'checking' ? '正在确认会员资格…' : '每日宜忌免费；为这件事选日需要会员'
             ) : !eventReady ? (
@@ -1067,7 +1071,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
   const bk = (x: string) => (sb === '《玉匣记》' ? x : x.replace(/《玉匣记》/g, sb));
   // 第四轮 B-29：勾了长辈已不在的，分享出去也写明；B-51：男方在前
   const elders = couple ? [couple.noWengGu && '男方父母已不在', couple.noFumu && '女方父母已不在'].filter(Boolean).join('、') : '';
-  const coupleLine = couple ? `男方属${animalOf(couple.groom)}，女方属${animalOf(couple.bride)}${elders ? `（${elders}，不按对长辈不利的月份降等）` : ''}` : undefined;
+  const coupleLine = couple ? `${[couple.groom && `男方属${animalOf(couple.groom)}`, couple.bride && `女方属${animalOf(couple.bride)}`].filter(Boolean).join('，')}${couple.bride && couple.groom ? '' : `（不知道${couple.groom ? '女方' : '男方'}的生肖，只按一方算）`}${elders ? `（${elders}，不按对长辈不利的月份降等）` : ''}` : undefined;
   // 分享链接带上这一刻的结论，家里人打开先看到它（第三轮 E-01）；好时辰与分享文字、图片同一挑法（第四轮 E-17）；
   // 不看家里情况时的等级不同的，另带 v0（第四轮 E-01：收件人知道是按分享人家里升降的）
   const shareUrl = () => {
@@ -1121,6 +1125,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           {/* 第一行说人话，几部书、哪几部、为什么是这一等收进第二层（第三轮 F-18，y1、u2） */}
           {/* 第四轮 A-08、A-17：好日子下面还列着不利的，说一声；降等的写出头一条原因。F-50：丧葬不说「很不宜办」，说「请避开」 */}
           <p className="alm-verdict-sum">{j.zonghe ? (ZANG_EVENTS.has(ev) && !isGood(j) ? `${bk(plainBooks(j.zonghe, levelText(j)))}，这天请避开` : bk(plainLead(j.zonghe, levelText(j), { why: downWhy(j.zonghe, { single: jia.single, owners }), bad: isGood(j) ? (plain?.bad.length ?? 0) : 0 }))) : verdictOf(j)}。</p>
+          {/* D-0021 第 23 点（F-44）：只知道一方生肖，结论下面就写明只按一方算 */}
+          {couple && (ev === 'jiaqu' || ev === 'dinghun') && !(couple.bride && couple.groom) && <p className="alm-why-note">{j.cautions.find((c) => c.startsWith('只按新')) ?? `只按${couple.groom ? '男方' : '女方'}一方算：不知道${couple.groom ? '女方' : '男方'}的生肖，冲、刑${couple.groom ? '女方' : '男方'}生肖的日子没有查；知道了请再核一次`}。</p>}
           {/* 体检多在早上空腹 7–9 点：辰时好不好写在结论旁（第四轮 C-23） */}
           {ev === 'qiuyi' && data?.hours?.find((h) => h.zhi === '辰') && <p className="alm-why-note">早上空腹体检、抽血的，看辰时（07–09点）：{hourSay(data.hours.find((h) => h.zhi === '辰')!, (w) => plainXz(w, jia.single, false, owners))}</p>}
           {/* 等级怎么来的：几部书、降了几等（第三轮 A-05、B-04） */}
@@ -1144,6 +1150,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
             const cautions = j.cautions
               .filter(shown)
               .filter((c) => (ev === 'titai' ? titaiNoteShown(c, j) : true))
+              .filter((c) => !c.startsWith('只按新')) // 只按一方算：已写在结论下面
               .filter((c) => ev === 'jiaqu' || c !== '黑道日') // 《玉匣记》口诀的「黑道」只在婚嫁给化解办法，其余事不再说（第三轮 A-01）
               .filter((c) => !c.startsWith('女命行嫁大利月出《玉匣记》')) // 每天都一样，收进上面婚嫁的折叠里说一次（第三轮 F-32）
               .filter((c) => { const mm = /^(春|夏|秋|冬)不作(\S)门$/.exec(c); return !(mm && zhu?.shan && !menXiang(zhu.shan).dir.includes(mm[2])); }) // 第三轮 F-23

@@ -127,7 +127,9 @@ export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' |
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu) => {
   const q = new URLSearchParams({ m: month, e: event, from });
-  if (couple) q.set('b', couple.bride), q.set('g', couple.groom);
+  // 只知道一方的只带这一方（1.25.0 F-44）
+  if (couple?.bride) q.set('b', couple.bride);
+  if (couple?.groom) q.set('g', couple.groom);
   // 1.23.0（F-06）：没有公婆、女方父母在的勾选
   if (couple?.noWengGu) q.set('nw', '1');
   if (couple?.noFumu) q.set('nf', '1');
