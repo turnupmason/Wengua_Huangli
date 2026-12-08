@@ -52,11 +52,8 @@ html[data-fs='3'] { font-size: 150%; }
 .app-brand img { border-radius: 7px; }
 .app-tabs { display: flex; gap: 2px; margin-left: auto; }
 .app-tabs a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); white-space: nowrap; }
-.app-site { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; min-width: 44px; padding: 0 10px 0 4px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); white-space: nowrap; }
-.app-site::before { content: ''; width: 1px; height: 18px; background: var(--rule-2); }
-.app-site:hover { color: var(--mo); }
 @media (max-width: 860px) { .app-tabs a { padding: 0 9px; } }
-/* 手机（≤680）：五个频道放到屏幕底部的标签栏；顶栏只留品牌、官网、登录。 */
+/* 手机（≤680）：五个频道放到屏幕底部的标签栏；顶栏只留品牌、字号、简繁、登录。 */
 .app-tabbar { display: none; }
 @media (max-width: 680px) {
   .app-tabs { display: none; }
@@ -75,11 +72,9 @@ html[data-fs='3'] { font-size: 150%; }
   .app .alm-toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 }
 /* 320 宽：品牌名收小但不藏（第三轮 L-11，y4） */
-/* 「官网」挪到页脚，顶栏留品牌、字、简繁、登录一行放得下 */
-.app-site-foot { display: none; align-items: center; min-height: 44px; color: var(--mo-2); }
+/* 「官网」只在页脚和账号页底部（第三轮 L-11） */
+.app-site-foot { display: inline-flex; align-items: center; min-height: 44px; color: var(--mo-2); }
 @media (max-width: 359px) { .app-brand { gap: 5px; font-size: var(--fs-md); letter-spacing: 0.02em; } .app-brand img { width: 24px; height: 24px; } }
-/* 360–400 宽的手机也挪：否则「登录」折到第二行，多占一行，宜忌被挤出第一屏（第三轮 H-07、L-11） */
-@media (max-width: 400px) { .app-head .app-site { display: none; } .app-site-foot { display: inline-flex; } }
 @media print { .app-tabbar { display: none !important; } }
 .app-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
@@ -368,8 +363,6 @@ ul.zl-explain li + li { margin-top: 4px; }
   .app-head { column-gap: 4px; }
   .app-fs, .app-zt { padding: 0 6px; }
   .app-fs-n { font-size: var(--fs-xs); }
-  .app-site { padding: 0 4px; }
-  .app-site::before { display: none; }
 }
 @media (max-width: 359px) { .app-fs-n { display: none; } }
 

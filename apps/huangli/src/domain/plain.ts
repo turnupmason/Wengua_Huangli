@@ -100,12 +100,26 @@ const GLOSS: Record<string, string> = {
 };
 const termOf = (t: string, at?: string) => { const x = [at, GLOSS[t]].filter(Boolean).join('；'); return x ? `${t}日（${x}）` : `${t}日`; };
 
+/** 闽台通书（《剋择讲义》）的嫁娶大忌：只提醒、不降级（第三轮 F-33）。 */
+export const MINNAN_TAIL = '官修《协纪辨方书》不忌，本 App 不降级';
+/** 这天有闽台通书另列的嫁娶忌（三杀、披麻、天狗、六十女逢凶日等）：好日子的等级旁加小字（第三轮 F-33）。 */
+export const minnanJi = (cautions: string[]) => cautions.some((c) => /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+/** 《玉匣记》行嫁月表的「大利月」：不再当好处说（第三轮 F-32）；妨翁姑等月照旧降等。 */
+export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
+/** 行嫁月表两说并列（第三轮 F-32）：家庭用户折叠里看一次，不在每个候选日重复。 */
+export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；清代官修的《协纪辨方书》和《选择求真》认为不可靠、不取。两说并存：本 App 照通书给对家里人不利的月份降一等，但不把「大利月」当作这天好的理由。';
+/** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
+export const hunPlain = (w: string) =>
+  w.replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等，仍可办' : ''}`);
+
 /** 只给程序与师傅看的说明（某某未计、请复核），不放进白话。 */
 export const isInternal = (s: string) => /未计|尚未计入|请师傅复核/.test(s);
 
 const cleanup = (s: string) =>
   pengzuPlain(s)
     .replace(/；?(专项|本口径)(按|从)《玉匣记》[^；。]*/g, '')
+    // 第三轮 F-33：写清是哪一派、本 App 不降级（创始人 1.8.0、1.10.0 定的「只提醒」）
+    .replace(/《剋择讲义》列为(大忌|嫁娶忌)(（官修不忌）)?/g, (_x, k: string) => `《剋择讲义》（闽台通书）列为${k}；${MINNAN_TAIL}`)
     .replace(/（闽台通书口径，只作提醒）/g, '（闽台通书的说法）')
     .replace(/（只作提醒）|[，；]只作提醒|（排法据通书）/g, '')
     .replace(/不在《(.+?)》所用之列/g, (_x, b: string) => `${yxjBook(b)}不用这种日子`)
@@ -196,10 +210,10 @@ export function plainLine(s0: string): string {
   if ((m = /^年月日已有(\S+)，(女方|男方)(属.)：时辰勿取(\S)时（回头贡杀，《剋择讲义》）$/.exec(s))) return `今年、本月、这天已有${m[1]}，${WHO[m[2]]}${m[3]}：时辰不要选${m[4]}时，否则凑成「回头贡杀」（《剋择讲义》）`;
   if ((m = /^(\S+?)日与(女方|男方)本命(\S+?)天剋地冲：(.+)$/.exec(s))) return `这天（${m[1]}日）和${WHO[m[2]]}出生年（${m[3]}）的干支正好相冲（天干相克、地支相冲），${m[4].replace('称最凶', '说这是最凶的')}`;
   if ((m = /^(\S+?)日旬空落(女方|男方)本命(禄|贵人|驿马)（.+?）：(.+)$/.exec(s))) return `这天会让${WHO[m[2]]}出生年的「${m[3]}」落空，${m[4].replace(/忌$/, '说不宜')}`;
-  if ((m = /^(?:《剋择讲义》六十女：)?(\S+?)女逢(\S)日(凶|半吉|吉)——(.+?)（闽台通书口径，只作提醒）$/.exec(s))) return `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日「${m[3]}」（名目：${m[4]}）`;
+  if ((m = /^(?:《剋择讲义》六十女：)?(\S+?)女逢(\S)日(凶|半吉|吉)——(.+?)（闽台通书口径，只作提醒）$/.exec(s))) return `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日「${m[3]}」（名目：${m[4]}）${m[3] === '吉' ? '' : `；${MINNAN_TAIL}`}`;
   if ((m = /^(\S+?)月妨(父母|翁姑|夫主|本身)(（.+）)?$/.exec(s))) return `按女方生肖，${m[1]}月出嫁对${MARRY_WHO[m[2]]}不利${m[3] ? m[3].replace('（无翁姑或父母者不忌）', '（父母或公婆已不在的不忌）') : ''}`;
   if ((m = /^(\S+?)月为小利月（利媒人），可用而次之$/.exec(s))) return `${m[1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`;
-  if ((m = /^(\S+?)月为(属.)女命行嫁大利月$/.exec(s))) return `${m[1]}月是${m[2]}的女方出嫁的「大利月」，最好`;
+  if ((m = /^(\S+?)月为(属.)女命行嫁大利月$/.exec(s))) return `${m[1]}月是${m[2]}的女方出嫁的「大利月」（通书的说法，官修的书不取）`;
   if ((m = /^(\S+?)值日，宿歌于婚姻不利$/.exec(s))) return `这天值日的星宿是${m[1]}，古书歌诀说对婚姻不利`;
   // 星宿
   if ((m = /^造床忌宿歌：(.+?)（今日(\S)宿）$/.exec(s))) return `这天值日的是${m[2]}宿；古书歌诀说造床、安床碰上心、昴、奎、娄、箕、尾、参、危这几个星宿不吉`;
@@ -246,7 +260,7 @@ export function plainLine(s0: string): string {
   if ((m = /^《剋择讲义》六十女：年月日(\S+?)全，犯(\S+?)女(\S+?)（(.+?)）$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天的地支凑齐了${m[1].split('').join('、')}，犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
   if ((m = /^《剋择讲义》六十女：年月日已有(\S+?)，(\S+?)女(\S+?)——时辰勿取(\S)时$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天已有${m[1].split('').join('、')}，时辰不要选${m[4]}时，否则犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
   if ((m = /^女命(勾绞|当梁)日（(属.)忌(\S)日）$/.exec(s))) return `按女方生肖（${m[2]}），这天（${m[3]}日）是「${m[1]}日」，古书说不宜嫁娶`;
-  if (s.startsWith('女命行嫁大利月出《玉匣记》')) return '「大利月」的说法出自《玉匣记》；清代官修的《协纪辨方书》和《选择求真》认为不可靠，已经不用';
+  if (s.startsWith('女命行嫁大利月出《玉匣记》')) return DALIYUE_NOTE.replace(/。$/, '');
   if ((m = /^岁破日（日支(\S)冲太岁(\S)）$/.exec(s))) return `这天是岁破日（这天的${m[1]}和今年的太岁${m[2]}相冲），古书说诸事不宜`;
   if ((m = /^日冲(属.)：(亡人或孝子|宅主)(属.)者不用.*$/.exec(s))) return `这天冲${m[1]}的人：${m[2] === '宅主' ? '房主' : '去世的人或孝子'}${m[3]}的不要用这天`;
   if (s.startsWith('白虎入中宫：忌坐中席')) return '这天是「白虎入中宫」日，古书说宴席不宜坐正中的位子';
@@ -274,7 +288,7 @@ export function plainLine(s0: string): string {
 export const plainYxj = plainLine;
 export const plainCaution = plainLine;
 
-const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
+export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
 const names = (xs: string[]) => xs.map(shortBook).join('、');
 
 /** 一句话：几部古书说可以、几部说不宜。说「七部里几部」，免得「2 部古书都说可以」读成只有两部书（AI 用户 u4、n4、n2）。
@@ -375,7 +389,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !w.startsWith('杨公忌'));
   const hv = hun.filter((w) => /，不宜$/.test(w));
   if (hv.length) cap(hv.map((w) => w.replace(/，不宜$/, '')).join('；'));
-  else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(w.replace(/，降一等$/, ''));
+  else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(hunPlain(w.replace(/，降一等$/, '')));
   const xz = z.xz;
   const px = (x: string) => plainXz(x, opts.single, opts.grave, opts.owners);
   if (xz?.veto.length) cap(`和你家的配合：${px(xz.veto[0])}`);
@@ -410,7 +424,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶)）)?$/.exec(w))) {
       put(`这天${HH[m[1]]}`, m[1] === '黄道' || m[1] === '可用');
       if (m[2]) put(`值日的${m[2]}宿古书说${m[5] === '吉' ? '吉利' : '不吉'}`, m[5] === '吉');
-    } else put(w, false); // 其余是婚嫁冲刑、婚凶年等不利项
+    } else put(hunPlain(w), false); // 其余是婚嫁冲刑、婚凶年等不利项
   }
   return { summary: plainVotes(z), lines, good, bad };
 }

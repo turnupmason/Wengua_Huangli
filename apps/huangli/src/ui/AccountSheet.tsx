@@ -8,7 +8,7 @@
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { EntitlementAnswer } from '../domain/almanacShared';
-import { HUANGLI_PRODUCTS, PRICE_SHORT, TRIAL_NOTE, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PRICE_SHORT, TRIAL_NOTE, approxLocal, fxRegion, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -30,6 +30,9 @@ import { purchaseProvider as store } from '../services/store';
 
 export type AccountReason = 'account' | 'join';
 
+// 网页版放在 wengualabs.com/huangli/app/：页脚与账号页底部给一个回官网的入口（第三轮 L-11：顶栏不放）；原生壳里不显示（本地开发也显示，方便看）。
+export const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+
 /** 从任何页面打开账号页；'join' 表示是为开通会员来的。 */
 export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
 
@@ -44,6 +47,9 @@ const PERKS = [
 const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课的定稿与打印。';
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 const SHARED = '用问卦账号登录，会员与记录随账号保存，换设备也在。';
+
+/** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
+const FX_REGION = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -89,6 +95,7 @@ export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
               <SignIn pitched={reason === 'join'} />
             </>
           )}
+          {ON_SITE && <p className="acct-site"><a href="/">回官网</a></p>}
         </div>
       </section>
     </div>
@@ -101,6 +108,7 @@ function Pitch() {
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
       <p className="acct-pitch-price">{PRICE_SHORT}</p>
+      {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION)}、{approxLocal(HUANGLI_PRODUCTS[0].price, FX_REGION)!.replace(/^约合\S+ /, '')}。{APPROX_NOTE}</p>}
       <p className="acct-muted">{TRIAL_NOTE}</p>
     </div>
   );
@@ -378,12 +386,14 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
                   {id.endsWith('yearly') && <span className="acct-plan-tag">比按月省 58%</span>}
                   <span className="acct-plan-name">{p.label}</span>
                   <span className="acct-plan-price">{price(id)}</span>
+                  {approxLocal(price(id), FX_REGION) && <span className="acct-plan-sub">{approxLocal(price(id), FX_REGION)}</span>}
                   <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : p.perMonth ?? '按月续费'}</span>
                   {p.perMonth && trial(id) > 0 && <span className="acct-plan-sub">{p.perMonth}</span>}
                 </button>
               );
             })}
           </div>
+          {approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
           {!store.available && <p className="acct-note">网页付款尚未接入，请稍后再来。</p>}
           {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '免费试用期内随时取消不扣款，之后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
           <p className="acct-muted">{FREE_NOTE}</p>

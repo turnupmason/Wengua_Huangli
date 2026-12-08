@@ -10,8 +10,9 @@ import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { PRICE_LINE } from '../domain/products';
 import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, pengzuZhi } from '../domain/leafExplain';
-import { RANK_RULE, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
+import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
+import { searchEvents } from '../domain/eventSearch';
 import { leafSummary, leafTags, plainXz, starPlain, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy } from '../domain/hourSay';
 import { ymd } from '../domain/almanacShared';
@@ -78,12 +79,35 @@ export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => (ti
  * 选事：上面一排分组，下面只列该组的事（入口多了，手机上不再挤掉日历）。
  * 打开时默认显示已选之事所在的分组，否则「常用」。radio 为真时按单选组标注（选日子页）。
  */
-export function EventPicker({ value, onPick, lead, radio, locked }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean }) {
+/** search：上面加搜索框，可搜现代说法（第三轮 F-01：面试、提车、装修……对到古书里最接近的事）。 */
+export function EventPicker({ value, onPick, lead, radio, locked, search }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean }) {
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
+  const [q, setQ] = useState('');
   const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)!.label;
+  const found = search && q.trim() ? searchEvents(q) : null;
   return (
     <>
+      {search && (
+        <p className="alm-search">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜一件事，如 装修、领证、提车、面试" aria-label="搜一件事（可以用现在的说法）" />
+        </p>
+      )}
+      {found ? (
+        <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
+          <p className="sr" role="status">{found.hits.length ? `找到 ${found.hits.length} 件` : '没有找到'}</p>
+          <p className="alm-hit">
+            {found.hits.map((h) => (
+              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} className={`${h.id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>
+                {h.label}
+              </button>
+            ))}
+          </p>
+          {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => <p key={n} className="alm-why-note">{n}</p>)}
+          {found.none && <p className="alm-why-note">{found.none}</p>}
+        </div>
+      ) : (
+      <>
       <div className="alm-groups" aria-label="事项分组">
         {EVENT_GROUPS.map((g, i) => (
           <button key={g.label} type="button" aria-pressed={i === group} onClick={() => setGroup(i)}>
@@ -99,6 +123,8 @@ export function EventPicker({ value, onPick, lead, radio, locked }: { value: Eve
           </button>
         ))}
       </div>
+      </>
+      )}
       {value && value !== 'all' && <p className="alm-event-plain"><b>{labelOf(value)}</b>：{EVENT_PLAIN[value]}</p>}
     </>
   );
@@ -166,17 +192,17 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
             </p>
             {jiaojieOf(date, true) && <p className="leaf-jj">{jiaojieOf(date, true)}</p>}
             <p className="leaf-tags">
-              {leafTags({ ...f, yi: (mine ?? f).yi, ji: (mine ?? f).ji }).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
+              {leafTags(f).map((t) => <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}</span>)}
             </p>
             {(() => {
-              const s = leafSummary(f.huangHei, (mine ?? f).yi, (mine ?? f).ji, date === ymd(new Date()) ? '今天' : '这天');
+              const s = leafSummary(f.huangHei, f.yi, f.ji, date === ymd(new Date()) ? '今天' : '这天');
               // 选了事：总评先针对这件事说，通用的一句退到后面（第三轮 A-13：本月最好的一天却写「不算吉日」）
               if (judged && event !== 'all' && judged.date === date) {
                 const tier = levelText(judged);
                 return (
                   <p className={`leaf-sum ${isGood(judged) ? 'is-yi' : 'is-ji'}`}>
                     对「{eventLabel(event)}」来说：{tier}，{verdictOf(judged)}。
-                    <small>不论办什么事：{s.text.replace(/^总的来说：/, '')}{isGood(judged) && !(mine ?? f).yi.includes(eventLabel(event)) ? `下面的宜忌是通用的，按这件事${member ? '和你家' : ''}单独看，这天宜${eventLabel(event)}。` : ''}</small>
+                    <small>不论办什么事：{s.text.replace(/^总的来说：/, '')}{isGood(judged) && !f.yi.includes(eventLabel(event)) ? `下面的宜忌是通用的，按这件事${member ? '和你家' : ''}单独看，这天宜${eventLabel(event)}。` : ''}</small>
                   </p>
                 );
               }
@@ -195,10 +221,11 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
         <>
           <div className="leaf-yiji">
             {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
-            <YiJi kind="yi" items={yiOrder((mine ?? f).yi)} none={(mine ?? f).ji.includes('诸事不宜') ? `${date === ymd(new Date()) ? '今天' : '这天'}不宜办大事` : '诸事平平'} />
-            <YiJi kind="ji" items={(mine ?? f).ji} none="无特别所忌" />
+            <YiJi kind="yi" items={yiOrder(f.yi)} none={f.ji.includes('诸事不宜') ? `${date === ymd(new Date()) ? '今天' : '这天'}不宜办大事` : '诸事平平'} />
+            <YiJi kind="ji" items={f.ji} none="无特别所忌" />
           </div>
-          {mine && <p className="leaf-mine">以上宜忌已按{placeName ? `「${placeName}」` : '你家'}的情况调整（{zhuPlain(zhu!, jia.single)}）</p>}
+          {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
+          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : '你家'} detail={zhuPlain(zhu!, jia.single)} />}
           <dl className="leaf-foot">
             <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha)}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
@@ -223,6 +250,27 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, zhu: 
         <p className="leaf-wait">{error ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '正在排这一天的宜忌…'}</p>
       )}
     </article>
+  );
+}
+
+/** 按你家：通用宜忌之外另外适合、不太适合的（只是对比两份宜忌，不另判）。 */
+export function mineDiff(f: Pick<AlmanacLeafData, 'yi' | 'ji'>, mine: Pick<AlmanacLeafData, 'yi' | 'ji'>): { more: string[]; less: string[] } {
+  const more = yiOrder(mine.yi.filter((x) => !f.yi.includes(x)));
+  const less = [...new Set([...f.yi.filter((x) => !mine.yi.includes(x)), ...mine.ji.filter((x) => !f.ji.includes(x) && x !== '诸事不宜')])];
+  return { more, less };
+}
+function MineLine({ f, mine, who, detail }: { f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string }) {
+  const { more, less } = mineDiff(f, mine);
+  const list = (xs: string[]) => `${xs.slice(0, 6).join('、')}${xs.length > 6 ? ` 等 ${xs.length} 项` : ''}`;
+  return (
+    <p className="leaf-mine">
+      {more.length || less.length ? (
+        <>按{who}：{more.length > 0 && <>另外适合{list(more)}</>}{more.length > 0 && less.length > 0 && '；'}{less.length > 0 && <>不太适合{list(less)}</>}。</>
+      ) : (
+        <>按{who}看，宜忌和上面一样。</>
+      )}
+      <small>上面的宜忌是通用的，转给亲戚看到的一样；这一行按{who}的情况（{detail}）另算。</small>
+    </p>
   );
 }
 
@@ -313,7 +361,8 @@ export function HourList({ hours }: { hours: ZiliaoHour[] }) {
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 周${WEEK[weekday(d)]}`;
 
 /** 范围内最吉、最凶的日子与理由；点日子跳过去。 */
-export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void }) {
+/** owners、single：「要留意」里写明是家里谁（第三轮 A-12）。 */
+export function RankCard({ rank, label, scope, onPick, owners, single }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean }) {
   if (!rank.best.length && !rank.worst.length) return null;
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
     days.length > 0 && (
@@ -327,6 +376,8 @@ export function RankCard({ rank, label, scope, onPick }: { rank: ReturnType<type
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{md(d.date)}</b>
             <span>{kind === 'best' ? bestWhy(d) : worstWhy(d)}</span>
+            {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
+            {kind === 'best' && bestCaution(d, { owners, single }) && <span className="alm-rank-heed">要留意：{bestCaution(d, { owners, single })}。</span>}
           </button>
         ))}
       </div>

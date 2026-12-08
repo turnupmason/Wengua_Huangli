@@ -3,8 +3,7 @@
  */
 import { useEffect, useState } from 'react';
 import { MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchLeafZhu, fetchZiliao, prefetchDays } from '../services/api';
-import { useJia, zhuOf } from '../services/jia';
+import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
 import { isDayHour } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { shareTodayImage, todayImageContent } from '../domain/shareImage';
@@ -73,7 +72,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, bad }
         <AlmanacLeaf date={date} member={member} brief />
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
         {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}</p>)}
-        <TodayShare date={date} z={z} member={member} />
+        <TodayShare date={date} z={z} />
       </div>
       <div className="today-side">
         <TodayHours date={date} z={z} error={zr.error} />
@@ -277,18 +276,13 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
 
 /**
  * 分享这一天（第二轮试用 n1、n2：今日卡最适合发给家人）：竖图（日期、农历、总评、宜、忌、好时辰、品牌网址），或复制文字。
- * 宜忌按「我家」调过的就用调过的（与撕页一致）。好时辰与页面「最好」同一挑法（share.ts todayHoursLine）。
+ * 宜忌用通用的（第三轮 H-04②：转给亲戚看到的一样；按你家另算的那一行不进分享）。好时辰与页面「最好」同一挑法（share.ts todayHoursLine）。
  * 按钮叫「分享图片」「复制文字」（第三轮 E-07）；放在撕页下面，不放时辰卡里（n4）。
  */
-function TodayShare({ date, z, member }: { date: string; z: AlmanacZiliao | null; member: boolean }) {
-  const [jia] = useJia();
+function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
   const [msg, setMsg] = useState('');
-  const leaf = async () => {
-    const f = await fetchLeaf(date);
-    const zhu = member ? zhuOf(jia) : undefined;
-    const mine = zhu ? await fetchLeafZhu(date, zhu).catch(() => null) : null;
-    return [mine ? { ...f, yi: mine.yi, ji: mine.ji } : f, !!mine] as const;
-  };
+  // 分享的宜忌用通用的，和页面上一样，转给亲戚看到的一样（第三轮 H-04②）
+  const leaf = async () => [await fetchLeaf(date), false] as const;
   const taishen = () => z?.sections.find((s) => s.id === 'taishen')?.now;
   const flash = (s: string) => {
     setMsg(s);

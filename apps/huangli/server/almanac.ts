@@ -218,7 +218,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   // 节气月会被读成公历月（AI 用户 n4、m5）：注上大约从公历哪天起
   const months = [...byWho].map(([who, ns]) => `${ns.map((n) => `${MONTH_CN[n]}月（约${JIE_START[n]}起）`).join('、')}对${who}不利`);
   const parts = [...years, ...(months.length ? [`每年农历（按节气算）${months.join('；')}`] : [])];
-  return parts.length ? `按八字合婚：${parts.join('；')}。年份按立春换年（约 2 月 4 日）。这些年份、月份的日子已各降一等。` : '';
+  return parts.length ? `按八字合婚：${parts.join('；')}。年份按立春换年（约 2 月 4 日）。这些年份、月份的日子各降一等，仍可办。` : '';
 }
 /** 节气月大约从公历哪天起（立春约 2 月 4 日起为正月……），只作对照。 */
 const JIE_START = ['', '2月4日', '3月6日', '4月5日', '5月6日', '6月6日', '7月7日', '8月8日', '9月8日', '10月8日', '11月7日', '12月7日', '1月6日'];
@@ -362,15 +362,16 @@ export function answerFree(path: string, params: URLSearchParams): Answer {
 }
 
 /**
- * 免费预告（第二轮试用第八节：付费墙前先给甜头）：本月几天好、几天可考虑、最好的一天在上中下旬；不给日期与理由。
- * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02）。
+ * 免费预告（第二轮试用第八节：付费墙前先给甜头）：本月几天好、几天可考虑、最好的一天在上中下旬。
+ * 第三轮 D-03（D-0020）：再给本月最好那一天的日期与等级（best；并列几天给 ties），与会员「最吉」同一个挑法；理由、时辰、其余候选仍不给。
+ * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; year?: { top: number; flat: number; first: string | null } } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number }; year?: { top: number; flat: number; first: string | null } } {
   const good = eventMonth(month, event, couple, zhu).days.filter((d) => isGood(d) && (!from || d.date >= from)).sort(compareZonghe);
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const day = good[0] ? Number(good[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
-  if (good.length) return { top: good.length - flat, flat, part };
+  if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length } };
   const yd = eventYear(month, event, couple, zhu).days.filter((d) => !from || d.date >= from);
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期

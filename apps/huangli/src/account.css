@@ -129,3 +129,6 @@ html.acct-open { overflow: hidden; }
 .acct-confirm { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--xiong-bg); color: var(--mo); }
 .acct-confirm .acct-row { margin-top: 10px; gap: 8px; }
 
+/* 回官网：账号页底部（第三轮 L-11） */
+.acct-site { margin: 14px 0 0; text-align: center; }
+.acct-site a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--mo-2); font-size: var(--fs-sm); }

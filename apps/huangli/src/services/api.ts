@@ -113,8 +113,8 @@ export function prefetchDays(dates: string[]) {
   if (idle) idle(run);
   else setTimeout(run, 2000);
 }
-/** 免费预告：本月几天好、最好的一天在哪一旬（不给日期）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; year?: { top: number; flat: number; first: string | null } }
+/** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number }; year?: { top: number; flat: number; first: string | null } }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: { bride: string; groom: string }, zhu?: Zhu) => {
   const q = new URLSearchParams({ m: month, e: event, from });

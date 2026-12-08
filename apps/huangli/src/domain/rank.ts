@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { TIERS, compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './almanacShared';
-import { plainYxj, plainZonghe, tierWhy } from './plain';
+import { hunPlain, minnanJi, plainXz, plainYxj, plainZonghe, shortBook, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 const KEY_LOSS = ['与出生年、门的朝向（房子或店门）配合较差', '说可以的古书比它少、说不宜的比它多', '碰上的凶神按《协纪辨方书》算更重', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
@@ -17,6 +17,28 @@ export function bestWhy(d: AlmanacJudgedData): string {
   const p = plainZonghe(d.zonghe);
   return `「${d.zonghe.tier}」：${[p.summary, ...p.good].join('；')}。`;
 }
+/**
+ * 最吉卡的「要留意」（第三轮 A-12，D-0020）：只写最重的一条不利，用白话、说清是几部书的说法；没有就不写。
+ * 轻重次序：有书说不宜 → 和你家、新人不合而降等 → 《协纪》凶神等不利 → 闽台通书另列的嫁娶忌（只提醒）。分享图、客户单不用它。
+ */
+export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean } = {}): string {
+  const z = d.zonghe;
+  if (!z) return '';
+  if (z.no.length) {
+    // 「几部说可以」上面已说，这里说清说不宜的那部书为什么不宜（如「只有《玉匣记》说不宜：这天有凶星「禾刀」」）
+    const j0 = z.no.some((b) => b.includes('玉匣记')) ? d.ji.find((j) => !j.includes('不在《')) ?? d.ji[0] : undefined;
+    const star = j0 && /^九星值(\S{2})/.exec(j0);
+    const what = star ? `这天有凶星「${star[1]}」` : j0 ? plainYxj(j0).replace(/[：；].*$/, '') : plainZonghe(z).bad[0] ?? '';
+    const who = z.no.length === 1 ? `只有${shortBook(z.no[0])}说不宜` : `${z.no.length} 部书说不宜`;
+    return `${who}${what ? `：${what}` : ''}；说可以的有 ${z.yes.length} 部`;
+  }
+  const xz = [...(z.xz?.veto ?? []), ...(z.xz?.minor ?? [])].map((x) => plainXz(x, opts.single, false, opts.owners));
+  const down = z.why.slice(1).filter((w) => /，降一等$/.test(w)).map((w) => (w.startsWith('杨公忌') ? '这天逢杨公忌（老说法），已降一等' : hunPlain(w).replace(/，降一等$/, '，已降一等')));
+  const first = [...down, ...xz, ...plainZonghe(z).bad][0];
+  if (first) return first;
+  return minnanJi(d.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌；官修《协纪辨方书》不忌，本 App 不降级' : '';
+}
+
 /** 为什么最凶：一句几部书怎么说，只列不利的几条，以及《玉匣记》所犯之忌（最凶日不夹好话，AI 用户 u4）。 */
 export function worstWhy(d: AlmanacJudgedData): string {
   const p = d.zonghe ? plainZonghe(d.zonghe) : null;

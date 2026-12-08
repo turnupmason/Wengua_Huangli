@@ -3,7 +3,7 @@
  */
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { leafSummary, plainXz, plainYxj, plainZonghe, yiTop } from './plain';
+import { isDaliyue, leafSummary, plainXz, plainYxj, plainZonghe, yiTop } from './plain';
 import { isDayHour } from './hourSay';
 
 const WEEK = '日一二三四五六';
@@ -31,12 +31,31 @@ export function hoursLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>[
   return ok.length ? `白天没有吉时，较好的是${ok.map((h) => `${h.zhi}时（${h.range}，次吉）`).join('、')}` : '白天没有好时辰';
 }
 
+/**
+ * 婚礼开席（第三轮 C-05，D-0020）：古书择时讲迎亲、拜堂，已收的书里没有开席专门择时的说法；这里只照同一张时辰盘，
+ * 看午宴（午、未时）、晚宴（酉、戌时），凶的写明，并给可用的（两个都凶时往前看巳时、申时）。不另加规则。
+ */
+export function banquetLines(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>[]): { lunch: string; dinner: string } {
+  const bad = (h: Pick<ZiliaoHour, 'verdict'>) => h.verdict === '凶' || h.verdict === '大凶';
+  const say = (zs: string, spare: string) => {
+    const hs = [...zs].map((z) => hours.find((h) => h.zhi === z)).filter((h): h is NonNullable<typeof h> => !!h);
+    const list = hs.map((h) => `${h.zhi}时（${h.range}）${h.verdict}`).join('、');
+    if (!hs.some(bad)) return `看${list}`;
+    const ok = hs.filter((h) => !bad(h));
+    const sp = hours.find((h) => h.zhi === spare);
+    const alt = ok.length ? `可用${ok.map((h) => `${h.zhi}时`).join('、')}` : sp && !bad(sp) ? `可以挪到${sp.zhi}时（${sp.range}，${sp.verdict}）` : '附近没有不凶的时辰，开席时间按习惯即可';
+    return `看${list}，${hs.filter(bad).map((h) => `${h.zhi}时`).join('、')}凶，${alt}`;
+  };
+  return { lunch: say('午未', '巳'), dinner: say('酉戌', '申') };
+}
+
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
 export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, string>, single?: boolean): string[] {
   const ok = isGood(j);
   const z = j.zonghe ? plainZonghe(j.zonghe) : null;
   // 玉匣记判不宜时不再列它的「名单里」好话，免得「只有玉匣记说不宜」又「在玉匣记名单里」（AI 用户 u4、n1、n5）
-  const yxj = (ok ? (j.level === '忌' ? [] : j.reasons) : j.ji.filter((x) => !x.includes('不在《'))).map(plainYxj);
+  // 「大利月」不当好处说（第三轮 F-32）
+  const yxj = (ok ? (j.level === '忌' ? [] : j.reasons.filter((r) => !isDaliyue(r))) : j.ji.filter((x) => !x.includes('不在《'))).map(plainYxj);
   // 坏日子先说真正的原因：和你家不合（冲妻子等）排在书的票数前面（第三轮 E-06）
   const xz = !ok && j.zonghe?.xz ? [...j.zonghe.xz.veto, ...j.zonghe.xz.minor].map((x) => plainXz(x, single, false, owners)) : [];
   return [...xz, z?.summary, ...(z ? (ok ? z.good : z.bad) : []), ...yxj].filter((x): x is string => !!x);

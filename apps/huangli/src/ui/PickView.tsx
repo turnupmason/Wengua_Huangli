@@ -11,13 +11,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type Couple, type EventId, type Zhu, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
-import { hoursLine, isDayHour, shareText } from '../domain/share';
+import { banquetLines, hoursLine, isDayHour, shareText } from '../domain/share';
 import { shareDayImage, shareImageContent } from '../domain/shareImage';
-import { bookVote, dayScope, isInternal, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
+import { DALIYUE_NOTE, MINNAN_TAIL, bookVote, dayScope, hunPlain, isDaliyue, isInternal, minnanJi, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { rankMonth } from '../domain/rank';
 import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchTeaser, fetchYear, type EventAnswer, type Teaser, type YearAnswer } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
+import type { Holiday, HolidayRegion } from '../domain/holidays';
+import { fxRegion } from '../domain/products';
 import { JiaCard, jiaReady } from './JiaCard';
 import { manyueDay, useJia, usePlace, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useRemote, verdictOf, weekday } from './common';
@@ -66,6 +68,14 @@ function writeLocal(k: string, v: unknown) {
     /* 存不了就算了 */
   }
 }
+/** 标哪里的假日（第三轮 F-05）：记过就用记的；没记过按浏览器地区，大陆标大陆、港澳标香港，其余不标。 */
+function holidayDefault(): HolidayRegion | '' {
+  const saved = readLocal<string>('huangli.holiday');
+  if (saved === '' || saved === 'cn' || saved === 'hk') return saved;
+  const r = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
+  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : '';
+}
+type HolOf = (date: string) => Holiday | null;
 /** 地址里的参数（分享快照、越界的月份）：只在打开页面时读一次。 */
 const hashParam = (k: string) => (typeof location === 'undefined' ? null : new URLSearchParams(location.hash.split('?')[1] ?? '').get(k));
 
@@ -113,6 +123,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const marking = event !== 'all' && !needCouple && !needJia;
   const [y, m] = month.split('-').map(Number);
   const listRef = useRef<HTMLDivElement>(null);
+  // 节假日（第三轮 F-05）：数据与农历推算按需加载，不进首屏
+  const [holRegion, setHolRegion] = useState<HolidayRegion | ''>(holidayDefault);
+  const holMod = useRemote(holRegion ? 'holidays' : null, () => import('../domain/holidays')).data;
+  const hol: HolOf = (d) => (holMod && holRegion ? holMod.holidayOf(d, holRegion) : null);
   // 断网后重试（第三轮 M-04）：网络回来自动再取一次，也可手点「重试」
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -134,9 +148,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const monthData = useRemote<AlmanacCellData[]>(monthKey, () => fetchMonth(month));
   const eventKey = marking && member ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}:${retry}` : null;
   const eventData = useRemote<EventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple, zhu));
-  // 免费用户：先告诉他本月有几天、最好的在哪一旬，日期与理由留给会员（第二轮试用第八节）；按「我家」算，和会员同一套（第三轮 D-01）
-  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
-  const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, todayStr, couple, zhu));
+  // 宝宝的事：只有一个孩子快满月时，从满月日起往后挑（第三轮 B-25：满月之前的日子排成最好）
+  const manyueFrom = event === 'titai' || event === 'manyue' ? (() => { const ds = (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => manyueDay(k.birth)).filter((d) => d >= todayStr); return ds.length === 1 ? ds[0] : null; })() : null;
+  const from = manyueFrom && manyueFrom > todayStr ? manyueFrom : todayStr;
+  // 免费用户：本月有几天、最好那一天的日期与等级（第三轮 D-03），理由与时辰留给会员；按「我家」算，和会员同一套（第三轮 D-01）
+  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}:${from}` : null;
+  const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, from, couple, zhu));
   const teaserData = teaser.dataKey === teaserKey ? teaser.data : null;
   const eventReady = marking && member && eventData.dataKey === eventKey && !!eventData.data;
   const byDate = useMemo(() => new Map((eventReady ? eventData.data!.days : []).map((d) => [d.date, d])), [eventReady, eventData.data]);
@@ -147,9 +164,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
   // 日历里 Tab 只停一个日子：选中的，否则今天，否则本月一日（第三轮 L-10）
   const tabDate = [selected, todayStr, `${month}-01`].find((d) => d && cells.some((c) => c.inMonth && c.date === d));
-  // 宝宝的事：只有一个孩子快满月时，从满月日起往后挑（第三轮 B-25：满月之前的日子排成最好）
-  const manyueFrom = event === 'titai' || event === 'manyue' ? (() => { const ds = (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => manyueDay(k.birth)).filter((d) => d >= todayStr); return ds.length === 1 ? ds[0] : null; })() : null;
-  const from = manyueFrom && manyueFrom > todayStr ? manyueFrom : todayStr;
   // 综合评级（1.13.0 起）：上吉、次吉、平为候选，好的在前。已经过去的日子不当候选（AI 用户 n1、n3、n4、n5：12/7 推荐 12/1）。
   const ahead = useMemo(() => (eventReady ? eventData.data!.days.filter((d) => d.date >= from) : []), [eventReady, eventData.data, from]);
   const good = ahead.filter(isGood).sort(compareZonghe);
@@ -170,7 +184,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 整年降级（第三轮 F-10）：这个月的日子都带的那一条（年运克、太岁冲新人、婚凶年）在首屏讲清影响
   const yearDown = eventReady ? [...new Set(eventData.data!.days.flatMap((d) => [...(d.zonghe?.why ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter(YEAR_DOWN)))] : [];
   // 整月没有可办的日子（连「平」都没有）：给相对最不坏的一天（D-0019 第 10 条；等级不变）。婚礼不会三周内办，婚嫁不给（第三轮 F-12）
-  const least = eventReady && !good.length && !goodPast && event !== 'jiaqu' ? leastBad(ahead, { owners, single: jia.single, extra: [...(shanBlock ?? []).map((x) => `房子朝向今年逢${x}`), ...yearDown.map((w) => w.startsWith('房子') ? plainXz(w, jia.single) : w.replace(/，降一等$/, ''))] }) : null;
+  const least = eventReady && !good.length && !goodPast && event !== 'jiaqu' ? leastBad(ahead, { owners, single: jia.single, extra: [...(shanBlock ?? []).map((x) => `房子朝向今年逢${x}`), ...yearDown.map((w) => w.startsWith('房子') ? plainXz(w, jia.single) : hunPlain(w.replace(/，降一等$/, '')))] }) : null;
   const leastKey = least && member ? `${least.d.date}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
   const leastBasis = useRemote<AlmanacBasisAnswer>(leastKey, () => fetchBasis(least!.d.date, event as EventId, couple, zhu));
   const leastHour = leastKey && leastBasis.dataKey === leastKey && leastBasis.data?.hours ? dayHour(leastBasis.data.hours) : undefined;
@@ -309,6 +323,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           value={event}
           onPick={pick}
           radio
+          search
           locked={!member}
           lead={<button type="button" role="radio" aria-checked={event === 'all'} className={event === 'all' ? 'on' : ''} onClick={() => pick('all')}>只看黄历</button>}
         />
@@ -354,7 +369,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
-            <p className="alm-src">按双方生肖看：和新人生肖相冲、相刑的日子不选；新郎新娘不宜成婚的年份、对父母公婆不利的月份，降一等。出日课里填了双方出生年的，还会看羊刃等，等级可能比这里低一些。</p>
+            <p className="alm-src">按双方生肖看：和新人生肖相冲、相刑的日子不选；新人的婚凶年、对父母公婆不利的月份，降一等，仍可办。出日课里填了双方出生年的，还会看羊刃等，等级可能比这里低一些。</p>
+            {/* 第三轮 F-32、F-33：两条说法上的分歧只在这里说一次，默认收起 */}
+            <details className="alm-infoline">
+              <summary>大利月、闽台通书的大忌，本 App 怎么用（点开看）</summary>
+              <p>{DALIYUE_NOTE}</p>
+              <p>三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌；{MINNAN_TAIL}，只在每天的「留意」里提醒，好日子旁标「闽台通书另有忌」。</p>
+            </details>
           </div>
         )}
         {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">正在确认会员资格…确认后自动标出{eventLabel(event)}的日子，不用重新选。</p>}
@@ -368,14 +389,25 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {teaserData && (
               <p className="alm-teaser" role="status">
                 {teaserData.top + teaserData.flat > 0 ? (
-                  <>按七部古书合看，{y}年{m}月{month === todayStr.slice(0, 7) ? '剩下的日子里' : ''}宜{doLabel(event)}的好日子 <b>{teaserData.top}</b> 天{teaserData.flat > 0 && `，另有 ${teaserData.flat} 天可以考虑`}；最好的一天在<b>{teaserData.part}</b>。</>
+                  <>
+                    按七部古书合看，{y}年{m}月{month === todayStr.slice(0, 7) ? '剩下的日子里' : ''}宜{doLabel(event)}的好日子 <b>{teaserData.top}</b> 天{teaserData.flat > 0 && `，另有 ${teaserData.flat} 天可以考虑`}。
+                    {teaserData.best ? (
+                      <>
+                        {teaserData.top ? '最好的一天是' : '相对好一点的是'}
+                        <button type="button" className="alm-teaser-day" onClick={() => goDate(teaserData.best!.date)}>{md(teaserData.best.date)}</button>
+                        ，<em className={`seal ${teaserData.best.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.best.tier}</em>{teaserData.best.ties > 1 ? `（并列的还有 ${teaserData.best.ties - 1} 天）` : ''}{teaserData.top ? '' : '，古书说法不一'}。
+                      </>
+                    ) : (
+                      <>最好的一天在<b>{teaserData.part}</b>。</>
+                    )}
+                  </>
                 ) : teaserData.year && teaserData.year.top + teaserData.year.flat > 0 ? (
                   // 本月 0 天不劝退：说从这个月起 12 个月里有几天、最近的在哪个月（第三轮 D-02）
                   <>{y}年{m}月宜{doLabel(event)}的日子不多；从这个月起 12 个月里有好日子 <b>{teaserData.year.top}</b> 天{teaserData.year.flat > 0 && `，另有 ${teaserData.year.flat} 天可以考虑`}{teaserData.year.first && <>，最近的在<b>{Number(teaserData.year.first.slice(0, 4))}年{Number(teaserData.year.first.slice(5))}月</b></>}。</>
                 ) : (
                   <>按七部古书合看，往后 12 个月里宜{doLabel(event)}的日子很少，可以开通后看看原因和相对好一点的日子。</>
                 )}
-                <small>{zhu ? '已按你家的情况算，和会员看到的一样。' : ''}具体是哪几天、为什么，开通会员就能看。</small>
+                <small>{zhu ? '已按你家的情况算，和会员看到的一样。' : ''}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
               </p>
             )}
             <AlmanacLock title={`为${eventLabel(event)}选日子`} text="会员可以按事选日：本月每天对这件事的吉凶、入选理由、不宜的原因，以及每一条所依的原文。每日宜忌、冲煞与月历照常免费。" />
@@ -460,6 +492,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               const past = c.date < todayStr;
               const lv = c.judged && !past ? tierOf(c.judged) : undefined;
+              const h = c.inMonth ? hol(c.date) : null;
               const ok = !!c.judged && !past && isGood(c.judged);
               const cls = [
                 'alm-cell',
@@ -471,7 +504,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
-                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected}>
+                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${c.date}${lv ? ` ${lv}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
+                  {h && <i className={`alm-hol ${h.work ? 'is-work' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
                   <b>{c.day}</b>
                   <small className={c.subKind ? `is-${c.subKind}` : ''}>{c.sub}</small>
                   {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
@@ -495,10 +529,23 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 <span><i className="sq-today" />今天</span>
               </>
             )}
+            {holRegion && holMod && <span><i className="alm-hol-key">休</i>{REGION_NAME[holRegion]}假日</span>}
+            {holRegion === 'cn' && holMod && <span><i className="alm-hol-key is-work">班</i>调休上班</span>}
           </div>
+          <p className="alm-hol-pick">
+            <label>
+              <span>日历标假日</span>
+              <select value={holRegion} onChange={(e) => { const v = e.target.value as HolidayRegion | ''; setHolRegion(v); writeLocal('huangli.holiday', v); }}>
+                <option value="">不标</option>
+                <option value="cn">中国大陆</option>
+                <option value="hk">中国香港</option>
+              </select>
+            </label>
+            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{y}年的假日没有收录（从 {holMod.FIRST_YEAR} 年起）。</small> : holMod.isGuessYear(y, holRegion) ? <small>{y}年的放假安排官方还没公布，只标法定的节日{holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。</small> : null)}
+          </p>
         </div>
 
-        {eventReady && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} />}
+        {eventReady && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} owners={owners} single={jia.single} />}
 
         {eventReady && good.length > 0 && (
           <div className="alm-list" ref={listRef} id="candidates">
@@ -510,12 +557,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="d"><b>{Number(f.date.slice(8))}</b><small>{`周${WEEK[weekday(f.date)]}`}</small></span>
                     <span className="t">
                       <b className="v">{verdictOf(f)}</b>
-                      <small>农历{f.lunarLabel} · {f.ganzhi}日{f.zonghe ? ` · ${plainBooks(f.zonghe, tierOf(f))}` : ''}{f.zonghe?.why.some((w) => w.startsWith('杨公忌日')) && <b className="is-ygj"> · 杨公忌日，已降一等</b>}</small>
+                      <small>农历{f.lunarLabel} · {f.ganzhi}日{f.zonghe ? ` · ${plainBooks(f.zonghe, tierOf(f))}` : ''}{f.zonghe?.why.some((w) => w.startsWith('杨公忌日')) && <b className="is-ygj"> · 杨公忌日，已降一等</b>}{hol(f.date) && ` · ${hol(f.date)!.work ? '调休上班' : `假日（${hol(f.date)!.name}）`}`}</small>
                       {jiaojieOf(f.date) && <small className="is-jj">{jiaojieOf(f.date)}</small>}
                     </span>
                     <span className="seals">
                       {bestDates.has(f.date) && tierOf(f) !== '平' && <em className="seal is-best">最吉</em>}
                       <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`}>{tierOf(f)}</em>
+                      {minnanJi(f.cautions) && <small className="alm-minnan">闽台通书另有忌</small>}
                     </span>
                   </button>
                 </li>
@@ -524,7 +572,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
         )}
 
-        {eventReady && <YearList start={month > todayStr.slice(0, 7) ? month : todayStr.slice(0, 7)} event={event as EventId} label={doLabel(event)} couple={couple} zhu={zhu} today={todayStr} onPick={goDate} />}
+        {eventReady && <YearList start={month > todayStr.slice(0, 7) ? month : todayStr.slice(0, 7)} event={event as EventId} label={doLabel(event)} couple={couple} zhu={zhu} today={todayStr} onPick={goDate} hol={holRegion && holMod ? hol : undefined} />}
       </div>
 
       <div className="alm-side" ref={sideRef}>
@@ -568,11 +616,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
 /** 整年降一等（第三轮 F-10）：首屏讲清是哪一条、影响多大、怎么办。 */
 function YearDownNote({ items, label, single, owners, place, shan }: { items: string[]; label: string; single?: boolean; owners: Record<string, string>; place: string; shan?: string }) {
-  const lines = items.map((w) => (w.startsWith('房子') ? `${place ? `${place}` : ''}${shan ? `大门朝${menXiang(shan).dir}，` : ''}${plainXz(w, single, false, owners).replace(/：这一条整年都在，这一年的日子都降一等$/, '')}` : w.replace(/，降一等$/, '')));
+  const lines = items.map((w) => (w.startsWith('房子') ? `${place ? `${place}` : ''}${shan ? `大门朝${menXiang(shan).dir}，` : ''}${plainXz(w, single, false, owners).replace(/：这一条整年都在，这一年的日子都降一等$/, '')}` : hunPlain(w.replace(/，降一等$/, ''))));
   return (
     <div className="alm-infoline alm-yeardown" role="note">
       <p><b>这一年整体降一等：</b>{lines.join('；')}。</p>
-      <p>这一条整年都在，所以这一年{label}的日子都降了一等，能办的日子会少很多。古书对这类年份的说法有宽有严；想照常办的，可以在下面「全年可办」里看「不算这一条时」的周末，只作参考。</p>
+      <p>这一条整年都在，所以这一年{label}的日子都降了一等，仍可办，只是能办的日子会少很多。古书对这类年份的说法有宽有严；想照常办的，可以在下面「全年可办」里看「不算这一条时」的周末，只作参考。</p>
     </div>
   );
 }
@@ -594,7 +642,7 @@ export function leastBad(ahead: Judged[], opts: { owners?: Record<string, string
   const d = [...ahead].sort(compareZonghe)[0];
   if (!d) return null;
   const xz = [...(d.zonghe?.xz?.veto ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter((x) => !YEAR_DOWN(x)).map((x) => plainXz(x, opts.single, false, opts.owners));
-  const hun = (d.zonghe?.why ?? []).slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !YEAR_DOWN(w)).map((w) => w.replace(/，(不宜|降一等)$/, ''));
+  const hun = (d.zonghe?.why ?? []).slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !YEAR_DOWN(w)).map((w) => hunPlain(w.replace(/，(不宜|降一等)$/, '')));
   const bad = [...(opts.extra ?? []), ...hun, ...xz, ...(d.zonghe ? plainZonghe(d.zonghe).bad : []), ...d.ji.filter((j) => !j.includes('不在《')).map(plainYxj)].map((x) => x.replace(/，降一等$/, ''));
   return { d, why: [...new Set(bad)].slice(0, 3).join('；') };
 }
@@ -606,21 +654,24 @@ export function dayHour<H extends { zhi: string; verdict: string }>(hours: H[]):
 }
 
 /** 全年可办的日子（D-0019 第 6 条）：从这个月起 12 个月，按日期列出；可只看周末，点一天跳到那个月。展开时才去取。 */
-function YearList({ start, event, label, couple, zhu, today, onPick }: { start: string; event: EventId; label: string; couple?: Couple; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+/** hol：标了假日时，「只看周末」改成「只看周末和假日」，调休上班的周末不算（第三轮 F-05）。 */
+function YearList({ start, event, label, couple, zhu, today, onPick, hol }: { start: string; event: EventId; label: string; couple?: Couple; zhu?: Zhu; today: string; onPick: (d: string) => void; hol?: HolOf }) {
   const [open, setOpen] = useState(false);
   const [weekend, setWeekend] = useState(false);
   const key = open ? `${start}:${event}:${couple ? couple.bride + couple.groom : ''}:${zhuKey(zhu)}` : null;
   const r = useRemote<YearAnswer>(key, () => fetchYear(start, event, couple, zhu));
   const all = r.dataKey === key && r.data ? r.data.days.filter((d) => d.date >= today) : null;
   const isWk = (d: string) => weekday(d) === 0 || weekday(d) === 6;
-  const days = all?.filter((d) => !weekend || isWk(d.date)) ?? [];
+  const isFree = (d: string) => { const h = hol?.(d); return h ? !h.work : isWk(d); };
+  const wkWord = hol ? '周末和假日' : '周末';
+  const days = all?.filter((d) => !weekend || isFree(d.date)) ?? [];
   const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
     <li key={d.date}>
       <button type="button" onClick={() => onPick(d.date)}>
         <span className="d"><b>{Number(d.date.slice(5, 7))}/{Number(d.date.slice(8))}</b><small>{`周${WEEK[weekday(d.date)]}`}</small></span>
         <span className="t">
           <b className="v">{v}</b>
-          <small>{d.date.slice(0, 4)}年{d.lunarLabel ? ` · 农历${d.lunarLabel}` : ''}{note ? ` · ${note}` : ''}</small>
+          <small>{d.date.slice(0, 4)}年{d.lunarLabel ? ` · 农历${d.lunarLabel}` : ''}{hol?.(d.date) ? ` · ${hol(d.date)!.work ? '调休上班' : `假日（${hol(d.date)!.name}）`}` : ''}{note ? ` · ${note}` : ''}</small>
         </span>
         <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`}>{tier}</em></span>
       </button>
@@ -636,25 +687,25 @@ function YearList({ start, event, label, couple, zhu, today, onPick }: { start: 
     <details className="alm-list alm-year" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary>全年可办{label}的日子<small>从{Number(start.slice(0, 4))}年{Number(start.slice(5))}月起 12 个月 · 点开看 ›</small></summary>
       <p className="alm-year-wk">
-        <button type="button" aria-pressed={weekend} onClick={() => setWeekend(!weekend)}>{weekend ? '✓ 只看周末' : '只看周末'}</button>
-        {weekend && all && hidden > 0 && <small>已隐去 {hidden} 个平日</small>}
+        <button type="button" aria-pressed={weekend} onClick={() => setWeekend(!weekend)}>{weekend ? `✓ 只看${wkWord}` : `只看${wkWord}`}</button>
+        {weekend && all && hidden > 0 && <small>已隐去 {hidden} 个工作日</small>}
       </p>
       {!all ? (
         <p className="alm-wait">{r.error ? errText(r.error, '全年的日子') : '正在算这 12 个月…'}</p>
       ) : (
         <>
           <h3>宜{label}的日子（{top.length}）</h3>
-          {top.length ? <ul>{top.map((d) => row(d, verdictOf(d), tierOf(d)))}</ul> : <p className="alm-why-note">这 12 个月里{weekend ? '周末' : ''}没有次吉以上的日子。</p>}
+          {top.length ? <ul>{top.map((d) => row(d, verdictOf(d), tierOf(d)))}</ul> : <p className="alm-why-note">这 12 个月里{weekend ? wkWord : ''}没有次吉以上的日子。</p>}
           {(flat.length > 0 || (weekend && allFlat > 0)) && (
             <>
               <h3>可以考虑（{flat.length}，都有些不足）</h3>
-              {flat.length ? <ul>{flat.map((d) => row(d, verdictOf(d), tierOf(d)))}</ul> : <p className="alm-why-note">周末没有可以考虑的日子（平日里有 {allFlat} 天，取消「只看周末」可见）。</p>}
+              {flat.length ? <ul>{flat.map((d) => row(d, verdictOf(d), tierOf(d)))}</ul> : <p className="alm-why-note">{wkWord}没有可以考虑的日子（工作日里有 {allFlat} 天，取消「只看{wkWord}」可见）。</p>}
             </>
           )}
           {relief.length > 0 && (
             <>
               <h3>不算整年那一条时的周末（只作参考）</h3>
-              <p className="alm-why-note">下面这些周末，如果不算「{r.data!.relief!.why.map((w) => (w.startsWith('房子') ? plainXz(w).replace(/：这一条整年都在.*$/, '') : w)).join('；')}」，等级会是右边写的；实际等级仍是凶，办不办请自己斟酌，或请择日师看。</p>
+              <p className="alm-why-note">下面这些周末，如果不算「{r.data!.relief!.why.map((w) => (w.startsWith('房子') ? plainXz(w).replace(/：这一条整年都在.*$/, '') : hunPlain(w.replace(/，降一等$/, '')))).join('；')}」，等级会是右边写的；实际等级仍是凶，办不办请自己斟酌，或请择日师看。</p>
               <ul>{relief.slice(0, 12).map((d) => row(d, '未降级时', d.tier, '实际：凶'))}</ul>
             </>
           )}
@@ -739,6 +790,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
         <div className={`alm-verdict ${isGood(j) ? 'is-yi' : 'is-ji'}`}>
           <p className="alm-verdict-head">
             这一天对「{eventLabel(ev)}」：{levelText(j)}
+            {isGood(j) && minnanJi(j.cautions) && <small className="alm-minnan">闽台通书另有忌</small>}
           </p>
           {/* 第一行说人话，几部书、哪几部、为什么是这一等收进第二层（第三轮 F-18，y1、u2） */}
           <p className="alm-verdict-sum">{j.zonghe ? plainLead(j.zonghe, levelText(j)) : verdictOf(j)}。</p>
@@ -755,12 +807,13 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
             // 《玉匣记》说不宜时，它的「名单里」不再当有利理由，和不宜的原因写在一起（第三轮 A-07：同一部书两边都有）
             const yxjNo = j.level === '忌';
             const bigDe = (plain?.good ?? []).filter((g) => g.startsWith('这天逢')).join('');
-            const yxjPros = yxjNo ? [] : j.reasons.map(plainYxj).filter((r) => { const mm = /^这天有([^，；（]+)/.exec(r); return !(mm && mm[1].split('、').every((x) => bigDe.includes(x))); }); // 第三轮 F-19：天德说两遍
+            const yxjPros = yxjNo ? [] : j.reasons.filter((r) => !isDaliyue(r)).map(plainYxj).filter((r) => { const mm = /^这天有([^，；（]+)/.exec(r); return !(mm && mm[1].split('、').every((x) => bigDe.includes(x))); }); // 第三轮 F-19：天德说两遍
             const yxjCons = yxjNo ? j.ji.map((r, i) => ({ mark: '✕', text: i === 0 ? `《玉匣记》说不宜：${plainYxj(r)}${j.reasons.length ? '（这天本在它的名单里，但碰上这一条，所以算说不宜）' : ''}` : plainYxj(r) })) : [];
             const cautions = j.cautions
               .filter(shown)
               .filter((c) => (ev === 'titai' ? titaiNoteShown(c, j) : true))
               .filter((c) => ev === 'jiaqu' || c !== '黑道日') // 《玉匣记》口诀的「黑道」只在婚嫁给化解办法，其余事不再说（第三轮 A-01）
+              .filter((c) => !c.startsWith('女命行嫁大利月出《玉匣记》')) // 每天都一样，收进上面婚嫁的折叠里说一次（第三轮 F-32）
               .filter((c) => { const mm = /^(春|夏|秋|冬)不作(\S)门$/.exec(c); return !(mm && zhu?.shan && !menXiang(zhu.shan).dir.includes(mm[2])); }) // 第三轮 F-23
               .map(plainCaution);
             // 「时辰不要选 X 时」合成一句（第三轮 F-35）
@@ -820,7 +873,9 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, placeN
         <div className="alm-hours">
           <HourClock hours={data.hours} caption={<>办「{eventLabel(ev)}」挑哪个时辰<small>标「吉」的时辰去办最好，标「凶」的时辰避开；这只帮你挑时辰，不改这一天好不好</small></>} />
           {/* 分享、出日课推荐时辰排最前的都是这几个（第三轮 C-04：几处各说各的） */}
-          {/^(好时辰|白天没有吉时)/.test(hoursLine(data.hours) ?? '') && <p className="alm-why-note">{hoursLine(data.hours)!.replace(/^好时辰：/, '白天最好的时辰：')}（分享出去写的也是这几个）</p>}
+          {/^(好时辰|白天没有吉时)/.test(hoursLine(data.hours) ?? '') && <p className="alm-why-note">{ev === 'jiaqu' ? '迎亲、拜堂（按嫁娶挑时辰）' : ''}{hoursLine(data.hours)!.replace(/^好时辰：/, ev === 'jiaqu' ? '：' : '白天最好的时辰：').replace(/^白天没有吉时/, ev === 'jiaqu' ? '：白天没有吉时' : '白天没有吉时')}（分享出去写的也是这几个）</p>}
+          {/* 第三轮 C-05：开席另起一行，只照同一张时辰盘看，不另加规则 */}
+          {ev === 'jiaqu' && (() => { const b = banquetLines(data.hours); return <p className="alm-why-note">开席：午宴{b.lunch}；晚宴{b.dinner}。古书择时讲的是迎亲、拜堂，没有专门给开席择时的说法，这里只照上面同一张时辰盘看，供参考。</p>; })()}
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
@@ -964,6 +1019,7 @@ function ManyueLine({ name, date, birth, event, zhu, today, onPick }: { name: st
 }
 
 /** 坐向年神的白话。 */
+const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港' };
 const SHA_PLAIN: Record<string, string> = {
   岁破: '当年太岁正好冲着这个方向',
   三煞: '当年三煞占了这个方向',

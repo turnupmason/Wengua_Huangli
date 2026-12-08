@@ -13,7 +13,7 @@ import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
-import { AccountSheet, type AccountReason } from './AccountSheet';
+import { AccountSheet, ON_SITE, type AccountReason } from './AccountSheet';
 import { ChunkFailed } from './common';
 import { PickView, type PickRoute } from './PickView';
 import { TodayView } from './TodayView';
@@ -78,8 +78,6 @@ export function pickHash(r: PickRoute): string {
   return `#/pick?${q.toString()}`;
 }
 
-// 网页版放在 wengualabs.com/huangli/app/：顶栏给一个回官网的入口；原生壳里不显示（本地开发也显示，方便看）。
-const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
 /**
  * 字号：标准、大、特大、超大（AI 用户 u4：老花眼看不清；第三轮 m4：特大不够大，加超大，正文约 22px），只存在这台设备上。
@@ -164,7 +162,6 @@ export function App() {
         </a>
         <FontSize />
         <ZiTi />
-        {ON_SITE && <a className="app-site" href="/">官网</a>}
         <nav className="app-tabs" aria-label="主要">
           <TabLinks tab={tab} />
         </nav>
@@ -204,7 +201,7 @@ export function App() {
       {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
-        {/* 320 宽顶栏放不下「官网」，挪到页脚（第三轮 L-11：顶栏太挤；入口本身是否保留由创始人定） */}
+        {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
         <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>
       </footer>

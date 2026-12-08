@@ -1,0 +1,118 @@
+/**
+ * 节假日（第三轮 F-05，D-0020「按建议执行」）：日历上标中国大陆、香港的假日，可勾「只看周末和假日」。只标日子，不改择日等级。
+ *
+ * 两种来源，分开写：
+ * 1. 已公布的年份：照官方公告逐日录入，含大陆的调休上班日、香港的补假。
+ *    - 中国大陆 2026：《国务院办公厅关于2026年部分节假日安排的通知》（国办发明电〔2025〕7号，2025-11-04 发布；新华网、人民日报 2025-11-05 第 4 版刊载全文）。
+ *    - 中国大陆 2027：《国务院办公厅关于2027年部分节假日安排的通知》（国办发明电〔2026〕10号，2026-11-05 发布；www.gov.cn/zhengce/content/202611/content_7085101.htm）。
+ *    - 香港 2026、2027：香港特区政府一站通「公众假期」页（www.gov.hk/sc/about/abouthk/holiday/2026.htm、2027.htm），
+ *      与劳工处「法定假日」页、教育局《2026/27 学年公众假期》表核对（清明节翌日、复活节星期一翌日、佛诞翌日、重阳节翌日等补假照录）。
+ * 2. 还没公布的年份（2028 年起）：只按法定规则推出固定日期与农历节日，不推调休、补假（未公布就不编）。
+ *    - 中国大陆：《全国年节及纪念日放假办法》（2024 年修订，2025-01-01 起施行）——元旦 1 天，春节 4 天（除夕、正月初一至初三），
+ *      清明 1 天（清明节气当天），劳动节 2 天（5 月 1、2 日），端午 1 天，中秋 1 天，国庆 3 天（10 月 1 至 3 日）。
+ *    - 香港：《公众假期条例》（第 149 章）列的 17 天公众假期；逢星期日的补假以政府每年公布为准，这里不推。
+ * 2026 年以前不收（已经过去，日历上只淡显）。每年 11、12 月官方公布下一年安排后，把那一年加进 CN_PUBLISHED、HK_PUBLISHED。
+ *
+ * 这个文件用到农历库，按需加载（第三轮 M-08：农历库不进首屏）。
+ */
+import { Lunar, Solar } from 'lunar-javascript';
+
+export type HolidayRegion = 'cn' | 'hk';
+/** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
+export interface Holiday { name: string; work?: true; guess?: true }
+
+/** 第一个收录的年份。 */
+export const FIRST_YEAR = 2026;
+
+/** 大陆已公布：放假区间 [起, 止, 名]（止含当天），调休上班日。 */
+const CN_PUBLISHED: Record<number, { off: [string, string, string][]; work: string[] }> = {
+  2026: {
+    off: [['01-01', '01-03', '元旦'], ['02-15', '02-23', '春节'], ['04-04', '04-06', '清明节'], ['05-01', '05-05', '劳动节'], ['06-19', '06-21', '端午节'], ['09-25', '09-27', '中秋节'], ['10-01', '10-07', '国庆节']],
+    work: ['01-04', '02-14', '02-28', '05-09', '09-20', '10-10'],
+  },
+  2027: {
+    off: [['01-01', '01-03', '元旦'], ['02-05', '02-13', '春节'], ['04-03', '04-05', '清明节'], ['05-01', '05-05', '劳动节'], ['06-09', '06-09', '端午节'], ['09-15', '09-15', '中秋节'], ['10-01', '10-07', '国庆节']],
+    work: ['01-31', '02-14', '05-08', '09-26', '10-09'],
+  },
+};
+
+/** 香港已公布的公众假期（含补假）。 */
+const HK_PUBLISHED: Record<number, [string, string][]> = {
+  2026: [
+    ['01-01', '一月一日'], ['02-17', '农历年初一'], ['02-18', '农历年初二'], ['02-19', '农历年初三'], ['04-03', '耶稣受难节'], ['04-04', '耶稣受难节翌日'],
+    ['04-06', '清明节翌日（复活节星期一）'], ['04-07', '复活节星期一翌日'], ['05-01', '劳动节'], ['05-25', '佛诞翌日'], ['06-19', '端午节'], ['07-01', '香港特别行政区成立纪念日'],
+    ['09-26', '中秋节翌日'], ['10-01', '国庆日'], ['10-19', '重阳节翌日'], ['12-25', '圣诞节'], ['12-26', '圣诞节后第一个平日'],
+  ],
+  2027: [
+    ['01-01', '一月一日'], ['02-06', '农历年初一'], ['02-08', '农历年初三'], ['02-09', '农历年初四'], ['03-26', '耶稣受难节'], ['03-27', '耶稣受难节翌日'],
+    ['03-29', '复活节星期一'], ['04-05', '清明节'], ['05-01', '劳动节'], ['05-13', '佛诞'], ['06-09', '端午节'], ['07-01', '香港特别行政区成立纪念日'],
+    ['09-16', '中秋节翌日'], ['10-01', '国庆日'], ['10-08', '重阳节'], ['12-25', '圣诞节'], ['12-27', '圣诞节后第一个平日'],
+  ],
+};
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const addDays = (ymd: string, n: number) => { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
+/** 农历某月某日的公历日期。 */
+const lunar = (y: number, m: number, d: number): string => Lunar.fromYmd(y, m, d).getSolar().toYmd();
+/** 清明节气当天。 */
+const qingming = (y: number): string => Solar.fromYmd(y, 4, 15).getLunar().getJieQiTable()['清明'].toYmd();
+/** 复活节（公历，Anonymous Gregorian algorithm）。 */
+export function easter(y: number): string {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${pad(month)}-${pad(day)}`;
+}
+
+function yearTable(y: number, region: HolidayRegion): Map<string, Holiday> {
+  const out = new Map<string, Holiday>();
+  if (y < FIRST_YEAR || y > 2099) return out;
+  const put = (date: string, name: string, extra: Partial<Holiday> = {}) => out.set(date, { name, ...extra });
+  if (region === 'cn') {
+    const pub = CN_PUBLISHED[y];
+    if (pub) {
+      for (const [a, b, name] of pub.off) for (let d = `${y}-${a}`; d <= `${y}-${b}`; d = addDays(d, 1)) put(d, name);
+      for (const w of pub.work) put(`${y}-${w}`, '调休上班', { work: true });
+      return out;
+    }
+    const g = { guess: true as const };
+    put(`${y}-01-01`, '元旦', g);
+    const chunjie = lunar(y, 1, 1);
+    for (let i = -1; i <= 2; i++) put(addDays(chunjie, i), '春节', g);
+    put(qingming(y), '清明节', g);
+    put(`${y}-05-01`, '劳动节', g);
+    put(`${y}-05-02`, '劳动节', g);
+    put(lunar(y, 5, 5), '端午节', g);
+    put(lunar(y, 8, 15), '中秋节', g);
+    for (let i = 1; i <= 3; i++) put(`${y}-10-0${i}`, '国庆节', g);
+    return out;
+  }
+  const pub = HK_PUBLISHED[y];
+  if (pub) {
+    for (const [d, name] of pub) put(`${y}-${d}`, name);
+    return out;
+  }
+  const g = { guess: true as const };
+  const ea = easter(y);
+  const lny = lunar(y, 1, 1);
+  const list: [string, string][] = [
+    [`${y}-01-01`, '一月一日'], [lny, '农历年初一'], [addDays(lny, 1), '农历年初二'], [addDays(lny, 2), '农历年初三'],
+    [addDays(ea, -2), '耶稣受难节'], [addDays(ea, -1), '耶稣受难节翌日'], [addDays(ea, 1), '复活节星期一'], [qingming(y), '清明节'],
+    [`${y}-05-01`, '劳动节'], [lunar(y, 4, 8), '佛诞'], [lunar(y, 5, 5), '端午节'], [`${y}-07-01`, '香港特别行政区成立纪念日'],
+    [addDays(lunar(y, 8, 15), 1), '中秋节翌日'], [`${y}-10-01`, '国庆日'], [lunar(y, 9, 9), '重阳节'], [`${y}-12-25`, '圣诞节'], [`${y}-12-26`, '圣诞节后第一个平日'],
+  ];
+  // 后写的不盖前面的（清明与复活节撞日时两个名字都留）
+  for (const [d, name] of list) out.has(d) ? put(d, `${out.get(d)!.name}、${name}`, g) : put(d, name, g);
+  return out;
+}
+
+const cache = new Map<string, Map<string, Holiday>>();
+/** 某天在某地是不是假日（或大陆的调休上班日）；不是给 null。 */
+export function holidayOf(date: string, region: HolidayRegion): Holiday | null {
+  const y = Number(date.slice(0, 4));
+  const k = `${region}${y}`;
+  if (!cache.has(k)) cache.set(k, yearTable(y, region));
+  return cache.get(k)!.get(date) ?? null;
+}
+/** 这一年的调休或补假是不是还没公布（只按法定规则推的）。 */
+export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && !(region === 'cn' ? CN_PUBLISHED[y] : HK_PUBLISHED[y]);
