@@ -42,6 +42,13 @@ export function yearGz(birth?: string, time?: string): string | undefined {
   }
 }
 
+/** 满月日（D-0019 追加确认「满三十天」）：从出生那天算起第 30 天，即生日加 29 天。 */
+export function manyueDay(birth: string): string {
+  const d = new Date(`${birth}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 29);
+  return d.toISOString().slice(0, 10);
+}
+
 export const zhuOf = (j: Jia): Zhu | undefined => {
   const own = yearGz(j.birth, j.time);
   const z: Zhu = { gz: own, nv: j.single ? (j.sex === '女' ? own : undefined) : yearGz(j.nvBirth, j.nvTime), shan: j.shan || undefined };

@@ -16,7 +16,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { zongheOf } from './zonghe';
-import { EVENT_LIST, RULESET_TAG, TIERS, ZODIAC, compareZonghe, isGood, tierOf, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET_TAG, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { coupleChecks, dayFacts, judge, marriageYear, today, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -128,6 +128,19 @@ export function monthCells(month: string): AlmanacCellData[] {
 
 /** 婚嫁的相主以女命（生年干支选填）为主；其余用「我家」资料。 */
 const zhuFor = (event: EventId, zhu?: Zhu, couple?: Couple): Zhu | undefined => (event === 'jiaqu' ? (couple?.brideGz ? { gz: couple.brideGz } : undefined) : zhu);
+/**
+ * 剃胎头卡的两句提醒（1.22.0，R-YXJ-1L0-001；只提醒、不改等级）。依据见 docs/rules/R-YXJ-1L0-001.md。
+ * 第二句已含理发剃头在十五那天的官修说法，那一句不再重复。
+ */
+export const TITAI_NOTES = [
+  '《选择》说剃胎头「满月即剃」：满月那天若是丁日或碰上破败恶星，就往前或往后挪一天',
+  '农历十五两说：《玉匣记》说十五剃头大吉；《鳌头通书》《永吉通书》《协纪辨方书》《剋择讲义注解》都忌每月十五（人神在头）',
+];
+/** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒。 */
+export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
+  const j = judge(ruleOf(event), date, couple);
+  return event === 'titai' ? { ...j, cautions: [...j.cautions.filter((c) => !c.includes('剃头忌每月十五日')), ...TITAI_NOTES] } : j;
+}
 const judgedOf = (j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData => ({
   date: j.date,
   level: j.level,
@@ -137,12 +150,12 @@ const judgedOf = (j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): Almana
   lunarLabel: j.facts.lunarLabel,
   ganzhi: j.facts.ganzhi,
   jianchu: j.facts.jianchu,
-  zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple),
+  zonghe: zongheOf(j.date, ruleOf(event), j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple),
 });
 
 export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu): AlmanacEventAnswer {
   const days = Array.from({ length: daysIn(month) }, (_, i) => {
-    return judgedOf(judge(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple);
+    return judgedOf(judgeAs(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple);
   });
   // 「最近的好日子」先找次吉以上；只有「平」的话，再往后看半年有没有更好的，没有才给最近的平日（AI 用户 u3：「最近」指向勉强日）。
   let nextGood: string | null = null;
@@ -155,8 +168,8 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
       const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
       if (mm > MAX_MONTH) break;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
-        const j = judge(event, `${mm}-${pad(i)}`, couple);
-        const jd = { level: j.level, zonghe: zongheOf(j.date, event, j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple) };
+        const j = judgeAs(event, `${mm}-${pad(i)}`, couple);
+        const jd = { level: j.level, zonghe: zongheOf(j.date, ruleOf(event), j.level, j.facts, undefined, zhuFor(event, zhu, couple), couple) };
         if (!isGood(jd)) continue;
         if (tierOf(jd) !== '平') nextGood = j.date;
         else if (!flat) (flat = j.date), (flatK = k);
@@ -166,7 +179,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   }
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
   const mid = `${month}-15`;
-  const shanBlock = zhu?.shan && classOf(event) === '山重' ? shanNianSha(zhu.shan, mid, dayFacts(mid)).filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => x.replace(/（.*$/, '').replace(/^坐/, '')) : [];
+  const shanBlock = zhu?.shan && classOf(ruleOf(event)) === '山重' ? shanNianSha(zhu.shan, mid, dayFacts(mid)).filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => x.replace(/（.*$/, '').replace(/^坐/, '')) : [];
   const hun = event === 'jiaqu' && couple ? hunNoteOf(month, couple) : '';
   return { ruleset: RULESET_TAG, days, nextGood, yearWarn, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}) };
 }
@@ -206,7 +219,7 @@ export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: 
     const mm = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
     if (mm > MAX_MONTH) break;
     for (let i = 1; i <= daysIn(mm); i++) {
-      const j = judgedOf(judge(event, `${mm}-${pad(i)}`, couple), event, zhu, couple);
+      const j = judgedOf(judgeAs(event, `${mm}-${pad(i)}`, couple), event, zhu, couple);
       if (isGood(j)) days.push(j);
     }
   }
@@ -225,10 +238,10 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
     ...(t.de.length ? [{ k: '吉神', v: t.de.join('、'), q: '凡嫁娶、动土、交易，宜用天德、月德日。' }] : []),
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];
-  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judge(event, date, couple), event, zhu, couple) : null;
+  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple) : null;
   // 时辰只有一个结论（D-0014）：诸书合看、按事、「我家」都由 server/shichen.ts 统一算，与「今日」同一张盘。
-  const sc = event ? shichenOf(date, event, zhuFor(event, zhu, couple)) : null;
-  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}) };
+  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple)) : null;
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求

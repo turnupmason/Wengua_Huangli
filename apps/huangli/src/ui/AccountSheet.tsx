@@ -34,7 +34,7 @@ export type AccountReason = 'account' | 'join';
 export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
 
 const PERKS = [
-  '按事选日：102 件事，本月逐日吉凶与入选理由',
+  '按事选日：104 件事，本月逐日吉凶与入选理由',
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
   '出日课：按用事筛日、比较候选',

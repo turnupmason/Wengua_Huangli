@@ -83,8 +83,9 @@ describe('玉匣记择日', () => {
 
 describe('黄历接口（server/almanac.ts）', () => {
   it('names the same events on both sides', async () => {
-    const { EVENT_LIST } = await import('../src/domain/almanacShared');
-    expect(EVENT_LIST.filter((e) => e.id !== 'jiaqu' && e.id !== 'qifu').map((e) => [e.id, e.label])).toEqual(EVENTS.map((e) => [e.id, e.label]));
+    const { EVENT_LIST, SAME_RULE } = await import('../src/domain/almanacShared');
+    // 1.22.0：剃胎头、满月酒是新名字、沿用旧判定（SAME_RULE），服务器没有单独的规则
+    expect(EVENT_LIST.filter((e) => e.id !== 'jiaqu' && e.id !== 'qifu' && !SAME_RULE[e.id]).map((e) => [e.id, e.label])).toEqual(EVENTS.map((e) => [e.id, e.label]));
   });
 
   it('gives the day leaf and the month to anyone, and nothing past them', async () => {

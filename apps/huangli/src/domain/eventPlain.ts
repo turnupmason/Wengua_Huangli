@@ -24,6 +24,8 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   jizao: '祭拜灶神，例如腊月送灶',
   qiuyi: '看病、开始治疗',
   titou: '剪头发，或给婴儿剃胎发',
+  titai: '给满月前后的婴儿剃掉胎发',
+  manyue: '孩子满月请亲友吃酒',
   anzang: '下葬',
   chuling: '守孝期满，撤去灵位',
   guanji: '成年礼（古时男子加冠、女子插笄）',

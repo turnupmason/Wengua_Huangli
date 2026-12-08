@@ -1,0 +1,34 @@
+/**
+ * 1.22.0（R-YXJ-1L0-001，D-0019 实施后追加确认）：剃胎头＝理发剃头、满月酒＝宴客开席，新名字、沿用旧判定；
+ * 剃胎头加两句提醒；「我家」孩子的满月日＝出生那天算起第 30 天。
+ */
+import { basisOf, eventMonth, TITAI_NOTES } from '../server/almanac';
+import { manyueDay } from '../src/services/jia';
+
+const strip = (d: { cautions: string[] }) => ({ ...d, cautions: [] });
+
+describe('1.22.0 宝宝入口', () => {
+  it('剃胎头与理发剃头逐日同等级、同理由，只多两句提醒、少一句十五的官修说明（第二句已含）', () => {
+    for (const mo of ['2027-01', '2027-02']) {
+      const a = eventMonth(mo, 'titai').days;
+      const b = eventMonth(mo, 'titou').days;
+      expect(a.map(strip)).toEqual(b.map(strip));
+      for (const [i, d] of a.entries()) {
+        expect(d.cautions.slice(-2)).toEqual(TITAI_NOTES);
+        expect(d.cautions.slice(0, -2)).toEqual(b[i].cautions.filter((c) => !c.includes('剃头忌每月十五日')));
+      }
+    }
+    // 2027-01-22 腊月十五：理发剃头有官修十五的说明，剃胎头不重复
+    expect(eventMonth('2027-01', 'titou').days[21].cautions.some((c) => c.includes('剃头忌每月十五日'))).toBe(true);
+    expect(eventMonth('2027-01', 'titai').days[21].cautions.some((c) => c.includes('剃头忌每月十五日'))).toBe(false);
+  });
+  it('满月酒与宴客开席逐日完全相同（含依据页、时辰）', () => {
+    expect(eventMonth('2027-02', 'manyue')).toEqual(eventMonth('2027-02', 'yanke'));
+    expect(basisOf('2027-02-05', 'manyue')).toEqual(basisOf('2027-02-05', 'yanke'));
+  });
+  it('满月日：满三十天＝生日加 29 天（跨月、闰年二月）', () => {
+    expect(manyueDay('2027-01-07')).toBe('2027-02-05');
+    expect(manyueDay('2028-02-01')).toBe('2028-03-01');
+    expect(manyueDay('2026-12-31')).toBe('2027-01-29');
+  });
+});

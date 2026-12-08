@@ -20,7 +20,7 @@ import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchMonth, fetchTeaser
 import { jiaojieOf } from '../domain/jiaojie';
 import type { EntitlementState } from '../services/entitlement';
 import { JiaCard, jiaReady } from './JiaCard';
-import { useJia, zhuOf } from '../services/jia';
+import { manyueDay, useJia, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useRemote, verdictOf, weekday } from './common';
 
 type Judged = AlmanacJudgedData;
@@ -300,6 +300,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {/* 婚嫁：合婚的忌年忌月写在顶部（D-0019 第 6 条）；与降等同一套，有它就不再列另一套说法的禁婚年，免得两处年份打架 */}
         {hunNote ? <p className="alm-warnline">⚠ {hunNote}</p> : yearWarn.map((w) => <p key={w} className="alm-warnline">⚠ {w}</p>)}
+        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={jia.kids} event={event} zhu={member && !needJia ? zhu : undefined} today={todayStr} onPick={goDate} />}
       </div>
 
       <div className="alm-calwrap">
@@ -711,6 +712,26 @@ function Duizhao({ d, ev }: { d: AlmanacDuizhao; ev?: EventId }) {
   );
 }
 
+
+/**
+ * 「我家」的孩子各列一行满月日（D-0019 追加确认：满三十天），已过去的不列；点了跳到那天。
+ * 会员（且「我家」已填好）才带那天的结论，与点进去看到的同一个接口。
+ */
+function ManyueLines({ kids, event, zhu, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; zhu?: Zhu; today: string; onPick: (d: string) => void }) {
+  const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth) })).filter((k) => k.date >= today && k.date <= MAX_DAY);
+  return <>{list.map((k) => <ManyueLine key={k.name + k.date} {...k} event={event} zhu={zhu} onPick={onPick} />)}</>;
+}
+function ManyueLine({ name, date, event, zhu, onPick }: { name: string; date: string; event: 'titai' | 'manyue'; zhu?: Zhu; onPick: (d: string) => void }) {
+  const key = zhu ? `${date}:${event}:${zhuKey(zhu)}` : null;
+  const basis = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, undefined, zhu));
+  const j = basis.dataKey === key ? basis.data?.judged : null;
+  const [y, m, d] = date.split('-').map(Number);
+  return (
+    <button type="button" className="alm-manyue" onClick={() => onPick(date)}>
+      {name}满月是 {y}年{m}月{d}日（满三十天）{j && <>，这天{event === 'manyue' ? '办满月酒' : '剃胎头'}：<b>{levelText(j)}</b> · {verdictOf(j)}</>} ›
+    </button>
+  );
+}
 
 /** 坐向年神的白话。 */
 const SHA_PLAIN: Record<string, string> = {

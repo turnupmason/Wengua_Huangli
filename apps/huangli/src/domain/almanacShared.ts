@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.21.0',
+  version: '1.22.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -40,7 +40,9 @@ export type EventId =
   // 1.10.0 新增（ZHENGLI R40，《选择求真》）
   | 'chuchong'
   // 1.12.0 新增（ZHENGLI 11.3，《鳌头通书》）
-  | 'jisi' | 'saomu' | 'chuhuo' | 'chaiwu' | 'muyu' | 'yanke' | 'chengfu' | 'gaizang' | 'yangzi' | 'jiebai' | 'susong' | 'xiuqiao' | 'nibi' | 'zhuanglian' | 'kezhang' | 'zuolan' | 'zaochuang' | 'shezhai' | 'jiaoniu' | 'chuanniu' | 'jiaomaju' | 'yangzhan' | 'shixin' | 'zaihua';
+  | 'jisi' | 'saomu' | 'chuhuo' | 'chaiwu' | 'muyu' | 'yanke' | 'chengfu' | 'gaizang' | 'yangzi' | 'jiebai' | 'susong' | 'xiuqiao' | 'nibi' | 'zhuanglian' | 'kezhang' | 'zuolan' | 'zaochuang' | 'shezhai' | 'jiaoniu' | 'chuanniu' | 'jiaomaju' | 'yangzhan' | 'shixin' | 'zaihua'
+  // 1.22.0 新增（R-YXJ-1L0-001）：新名字、沿用旧判定，见 SAME_RULE
+  | 'titai' | 'manyue';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -150,14 +152,25 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'yangzhan', label: '作羊栈' },
   { id: 'shixin', label: '五谷试新' },
   { id: 'zaihua', label: '栽接花果' },
+  { id: 'titai', label: '剃胎头' },
+  { id: 'manyue', label: '满月酒' },
 ];
+
+/**
+ * 新名字、沿用旧判定的入口（1.22.0，R-YXJ-1L0-001；创始人 2026-12-07）：服务器按右边那件事判，等级、理由逐日相同，
+ * 只让家长找得到；剃胎头另加两句提醒（server/almanac.ts）。撕页宜忌不重复列它们。
+ */
+export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke' };
+export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 
 /**
  * 选事分组（界面用，不影响判定）。「常用」与其他组可重复；其余各组合起来须覆盖全部事项（tests/event-groups.test.ts）。
  */
 export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'dongtu', 'anchuang', 'qifu'] },
-  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'duanru', 'chuaner', 'yangzi', 'jiebai', 'zhuanglian', 'zuolan'] },
+  { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'yangzi', 'jiebai', 'zhuanglian'] },
+  // 1.22.0：宝宝的事归一组，家长好找（D-0019 追加确认）
+  { label: '宝宝', ids: ['manyue', 'titai', 'duanru', 'chuaner', 'zuolan'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
   { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu'] },
   { label: '装修杂项', ids: ['chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
