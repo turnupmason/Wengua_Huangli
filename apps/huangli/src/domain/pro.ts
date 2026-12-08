@@ -4,12 +4,14 @@
  * - 一份委托选一种日课（婚嫁／入宅／造葬／开业），可选其中一项或多项用事，各自在日期范围内得到候选，各自定日（允许异日）。
  * - 只有现行规则集里有条文的用事才给候选；没有可核条文的标「待考证」，师傅可以自定日期，
  *   但必须写明署名意见，日课表上注明「师傅自定」。（纳采 2026-12-06 起接「订婚定亲」，用《玉匣记》纳婿定亲吉日，不再待考证。）
- * - 时辰：可点推荐时辰带入，也可师傅手填（可留空）；记下是推荐的还是手填的（旧数据按手填）。空着的打印「师傅另定」。
+ * - 时辰：可点推荐时辰带入，也可师傅手填（可留空）；记下是推荐的还是手填的（旧数据按手填）。空着的客户单印「另定」、核对单印「师傅另定」。
  * - 定稿是快照：记下各用事、日期、时辰、时间基准、规则集版本与师傅意见，以及定稿时的判语。
  *   规则以后更新，重印旧单仍按快照（不重新推算）。
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
-import { RULESET_TAG, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour } from './almanacShared';
+import { Solar } from 'lunar-javascript';
+import { RULESET_TAG, SHAN_RING, TIME_BASIS, ZODIAC, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour } from './almanacShared';
+import { plainXz, plainYxj } from './plain';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye';
 
@@ -49,7 +51,7 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     items: [
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表（与「订婚定亲」同一条文）、定成日宜、建破日忌。不用新人生肖。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。不用新人生肖。' },
-      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '依女命行嫁大利月、当梁勾绞、亥不嫁娶、双方本命冲穿与九星；需要女方、男方生肖。' },
+      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看（《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；需要女方、男方生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。' },
     ],
   },
   ruzhai: {
@@ -73,7 +75,7 @@ export const KE_TYPES: Record<KeTypeId, KeTypeDef> = {
     id: 'kaiye',
     label: '开业日课',
     items: [
-      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '依《开张店肆吉日》干支表、成满开日宜、闭破日忌、九星开店所忌。填了店主生日，和店主生肖相冲的日子不列为候选，另有几种对店主不利的日子降一等。店门朝向对开业日没有影响，只用来排推荐时辰。' },
+      { id: 'kaiye', label: '开业开张', ancient: '开张店肆', ruleEvent: 'kaiye', needs: [], note: '依《开张店肆吉日》干支表、成满开日宜、闭破日忌、九星开店所忌。填了店主生日，和店主生肖相冲的日子不列为候选，另有几种对店主不利的日子降一等；和店主生肖相合、逢店主禄或贵人、又没有不利的日子升一等。店门朝向对开业日没有影响，只用来排推荐时辰。' },
       { id: 'qiyue', label: '签约交易', ancient: '立契交易', ruleEvent: 'qiyue', needs: [], note: '依《立契交易吉日》干支表、天德月德与执成日宜、破日与长短星忌。填了店主生日，和店主生肖相冲的日子不列为候选。店门朝向对签约日没有影响，只用来排推荐时辰。' },
       { id: 'anmen', label: '安门（装店门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了店门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了店主生日，冲店主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按店门朝向自定。' },
     ],
@@ -89,6 +91,8 @@ export interface ItemChoice {
   hourFrom?: 'pick' | 'hand';
   /** 师傅意见（待考证项必填）。 */
   note?: string;
+  /** 只这一项往后看：起始月（看 3 个月），不改整份委托的起始月（第三轮 m2）。 */
+  from?: string;
 }
 
 export interface FinalItem {
@@ -115,8 +119,13 @@ export interface FinalVersion {
   master: string;
   client: string;
   couple: Couple | null;
-  /** 造葬日课的坐山（1.10.0；旧版本没有此项）。 */
+  /** 坐山：造葬为房子坐山（竖造），入宅、开业为大门、店门坐山（第三轮起存；之前只有造葬存）。 */
   shan?: Shan | null;
+  /** 坟的坐山（造葬日课选了安葬时，第三轮起）。 */
+  fen?: Shan | null;
+  /** 主事人（宅主、店主、亡者或主祭）与女主人的生年干支（第三轮起存；生日本身不进快照）。 */
+  zhuGz?: string;
+  nvGz?: string;
   /** 打印时带哪些客户资料。 */
   print: { client: boolean; couple: boolean };
   items: FinalItem[];
@@ -131,8 +140,15 @@ export interface Commission {
   client: string;
   couple: Couple | null;
   shan?: Shan | null;
+  /** 坟的坐山（造葬日课：竖造看房子、安葬看坟，可以不是同一座山）；没填（undefined）就用 shan。 */
+  fen?: Shan | null;
   /** 主事人生日（宅主、店主；安葬填亡者或主祭的人），只存本机，推出生年干支筛日（1.20.0，D-0018）。 */
   zhuBirth?: string;
+  /** 出生时刻 HH:mm（选填）：立春当天出生的才用得上。 */
+  zhuTime?: string;
+  /** 女主人生日与时刻（入宅日课，选填）：只把生年干支作 zhu.nv 发出。 */
+  nvBirth?: string;
+  nvTime?: string;
   print: { client: boolean; couple: boolean };
   /** 起始月份与月数（1–3）。 */
   from: string;
@@ -148,7 +164,7 @@ export const coupleText = (c: Couple) => `女方属${animal(c.bride)}${c.brideGz
 
 export function newCommission(type: KeTypeId, from: string, now = new Date()): Commission {
   const id = `K${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: false, couple: false }, from, months: 2, items: KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [] };
+  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from, months: 2, items: KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [] };
 }
 
 /** 这份委托实际要收集的资料（只问会影响推算的）。 */
@@ -171,8 +187,26 @@ export function finalizeProblems(c: Commission): string[] {
     if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}为待考证项，师傅自定日期须写明意见`);
   }
   if (neededInputs(c).has('couple') && !(c.couple?.bride && c.couple?.groom)) out.push('嫁娶需要女方、男方生肖');
-  if (neededInputs(c).has('shan') && !(c.shan?.shan && (!SHAN_JIAN[c.shan.shan] || c.shan.jian))) out.push('造葬需要坐山（四维山并选兼向）');
+  const shanOk = (s?: Shan | null) => !!(s?.shan && (!SHAN_JIAN[s.shan] || s.jian));
+  if (c.type === 'zaozang' && c.items.includes('shuzao') && !shanOk(c.shan)) out.push('竖造需要房子的坐山（四维山并选兼向）');
+  if (c.type === 'zaozang' && c.items.includes('anzang') && !shanOk(fenOf(c))) out.push('安葬需要坟的坐山（四维山并选兼向）');
   return out;
+}
+
+/** 坟的坐山：单独填了用单独的，否则同房子坐山（旧委托只有一个坐山）。 */
+export const fenOf = (c: Pick<Commission, 'shan' | 'fen'>) => (c.fen === undefined ? c.shan : c.fen);
+
+/** 出生年干支：填了时刻按立春交节的时刻分年，没填按立春当天起算（与「我家」一致）。 */
+export function birthGz(birth?: string, time?: string): string | undefined {
+  const m = birth && /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth);
+  if (!m) return undefined;
+  const t = time && /^\d{2}:\d{2}$/.test(time) ? time.split(':').map(Number) : null;
+  try {
+    const l = Solar.fromYmdHms(Number(m[1]), Number(m[2]), Number(m[3]), t ? t[0] : 12, t ? t[1] : 0, 0).getLunar();
+    return (t ? l.getYearInGanZhiExact() : l.getYearInGanZhiByLiChun()) as string;
+  } catch {
+    return undefined;
+  }
 }
 
 /** 生成新的定稿版本（快照）。judgedOf 给出每项所选日期在现行规则下的判语。 */
@@ -205,11 +239,112 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     master: c.master.trim(),
     client: c.client.trim(),
     couple: neededInputs(c).has('couple') ? c.couple : null,
-    shan: neededInputs(c).has('shan') ? c.shan ?? null : null,
+    shan: c.type === 'marriage' || (c.type === 'zaozang' && !c.items.includes('shuzao')) ? null : c.shan ?? null,
+    ...(c.type === 'zaozang' && c.items.includes('anzang') ? { fen: fenOf(c) ?? null } : {}),
+    ...(c.type !== 'marriage' && birthGz(c.zhuBirth, c.zhuTime) ? { zhuGz: birthGz(c.zhuBirth, c.zhuTime) } : {}),
+    ...(c.type === 'ruzhai' && birthGz(c.nvBirth, c.nvTime) ? { nvGz: birthGz(c.nvBirth, c.nvTime) } : {}),
     print: { ...c.print },
     items,
   };
   return { ...c, finals: [...c.finals, v] };
+}
+
+/** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
+export const sameFinal = (a: FinalVersion, b: FinalVersion) => JSON.stringify({ ...a, version: 0, at: '' }) === JSON.stringify({ ...b, version: 0, at: '' });
+
+/** 主事人的称呼（单子上、时辰理由里用）。 */
+export const zhuWho = (type: KeTypeId) => (type === 'kaiye' ? '店主' : type === 'ruzhai' ? '宅主' : '主事人');
+
+/** 坐山、朝向的说法（第三轮 n3、u2、m2）：坐山不是朝向；店门不说房子；「年运」改用术语「年克山家」；「今年」写明哪一年（跨立春不混）。 */
+export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: string; date?: string }): string {
+  const where = o.grave ? '坟' : o.type === 'kaiye' ? '店门' : '房子';
+  const yr = o.date ? `${yearGzOf(o.date)}年` : '今年';
+  return s
+    .replace(/房子(这个)?朝向(今年)?/g, (_m, _a, y) => (o.shan ? `${where}坐${o.shan}山` : `${where}的坐山`) + (y ? '，今年' : ''))
+    .replace(/今年的年运克它/g, `${yr}年克山家`)
+    .replace(/「年运克」/g, '「年克山家」')
+    .replace(/今年/g, yr);
+}
+/** 相主扶山（xz）原话 → 出日课的白话：「我家」里的丈夫、妻子在委托里是宅主（店主、主事人）与女主人。 */
+export const proXz = (x: string, o: Parameters<typeof placeXz>[1]) => placeXz(plainXz(x), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人');
+
+const solarOf = (date: string, h = 12) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return Solar.fromYmdHms(y, m, d, h, 0, 0);
+};
+/** 这天所属的年干支（立春当天起算新年，与规则口径一致）。 */
+export const yearGzOf = (date: string): string => solarOf(date).getLunar().getYearInGanZhiByLiChun();
+
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+/** 四柱（第三轮 u2、m2、n3）：年月日按规则口径（立春、交节当天起算），时柱按五鼠遁取这一天的时辰（子时取这天的子时，与推荐时辰一致）；时辰没定只写到日。 */
+export function siZhu(date: string, hour = ''): string {
+  const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(hour)?.[1];
+  const l = solarOf(date, zhi ? ZHI.indexOf(zhi) * 2 : 12).getLunar();
+  return [`${l.getYearInGanZhiByLiChun()}年`, `${l.getMonthInGanZhi()}月`, `${l.getDayInGanZhi()}日`, zhi ? `${l.getTimeInGanZhi()}时` : ''].filter(Boolean).join(' ');
+}
+/** 冲某煞某方：「冲猴（戊申）煞北」。 */
+export function chongSha(date: string): string {
+  const l = solarOf(date).getLunar();
+  return `冲${chongAnimal(l.getDayInGanZhi())}（${l.getDayChongGan()}${l.getDayChong()}）煞${l.getDaySha()}`;
+}
+
+const JIE_MONTH: Record<string, string> = { 立春: '正月（寅月）', 惊蛰: '二月（卯月）', 清明: '三月（辰月）', 立夏: '四月（巳月）', 芒种: '五月（午月）', 小暑: '六月（未月）', 立秋: '七月（申月）', 白露: '八月（酉月）', 寒露: '九月（戌月）', 立冬: '十月（亥月）', 大雪: '十一月（子月）', 小寒: '十二月（丑月）' };
+/** 交节、中气时刻（第三轮 O-02、O-03、O-06、O-07）：注明北京时间，按秒四舍五入到分；交节说清这天按哪个节气月算，中气注明不换月。 */
+export function jieText(date: string): string {
+  const jq = solarOf(date).getLunar().getCurrentJieQi();
+  if (!jq) return '';
+  const s = jq.getSolar();
+  const t = new Date(Date.UTC(s.getYear(), s.getMonth() - 1, s.getDay(), s.getHour(), s.getMinute(), s.getSecond() + 30));
+  // 23:59:30 以后进位会跨到次日，仍写 23:59
+  const hm = t.getUTCDate() === s.getDay() ? `${t.getUTCHours()}:${String(t.getUTCMinutes()).padStart(2, '0')}` : '23:59';
+  const name: string = jq.getName();
+  const mon = JIE_MONTH[name];
+  return mon ? `北京时间 ${hm} 交${name}；这天整天按${name === '立春' ? '新一年的' : ''}${mon}算` : `北京时间 ${hm} ${name}（中气，不换月）`;
+}
+
+/** 「春不作东门」一类：只在门朝那一方时提醒；没选朝向不提醒（门的朝向＝坐山的对面；第三轮 u2、u5、m3）。 */
+const MEN_FANG: Record<string, string> = { 东: '甲卯乙', 南: '丙午丁', 西: '庚酉辛', 北: '壬子癸' };
+export function menSeasonShown(caution: string, shan?: string): boolean {
+  const m = /^[春夏秋冬]不作([东南西北])门/.exec(caution);
+  if (!m) return true;
+  return !!shan && MEN_FANG[m[1]].includes(SHAN_RING[(SHAN_RING.indexOf(shan) + 12) % 24]);
+}
+
+const GZ_HEAD = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日/;
+/** 两日比较：理由去掉各自的日干支再比（「庚寅日在…之列」与「壬寅日在…之列」是同一条理由；第三轮 y2）。 */
+export function splitReasons(a: string[], b: string[]): { common: string[]; onlyA: string[]; onlyB: string[] } {
+  const key = (r: string) => r.replace(GZ_HEAD, '');
+  const kb = new Set(b.map(key));
+  const ka = new Set(a.map(key));
+  return { common: a.filter((r) => kb.has(key(r))), onlyA: a.filter((r) => !kb.has(key(r))), onlyB: b.filter((r) => !ka.has(key(r))) };
+}
+
+/** 客户单只印有利的一句：玉匣记不忌时用它的名单理由（去掉它自己的「上吉」「次吉」，免得和前面的综合等级打架，第三轮 u2），否则说几部古书说可以。 */
+export function goodLine(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'jianchu' | 'zonghe'>): string {
+  if (j.level !== '忌' && j.reasons[0]) return plainYxj(j.reasons[0]).replace(/，[^，]*?(上吉|次吉)$/, '');
+  const n = j.zonghe?.yes.length ?? 0;
+  return n ? `古书里有 ${n} 部说这天可以` : `${j.jianchu}日`;
+}
+
+type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'>;
+/** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
+export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string }): string {
+  if (!days.length) return '';
+  const future = days.filter((d) => d.date >= today);
+  if (!future.length) return '这几个月的日子都已经过去了，请把「从哪个月起」改到本月或以后。';
+  const yearOf = (d: DayLike) => [
+    ...[...(d.zonghe?.xz?.veto ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter((x) => /今年逢|太岁\S冲本命/.test(x)).map((x) => proXz(x, { ...o, date: d.date })),
+    ...(d.zonghe?.why ?? []).filter((w) => w.startsWith('今年（')).map((w) => w.replace(/^今年（\S年）/, `${yearGzOf(d.date)}年`).replace(/，降一等$/, '')),
+  ];
+  const lists = future.map(yearOf);
+  // 每一天都犯的才算整段的原因（跨立春时前后两年各自算）
+  const byYear = new Map<string, string[][]>();
+  future.forEach((d, i) => byYear.set(yearGzOf(d.date), [...(byYear.get(yearGzOf(d.date)) ?? []), lists[i]]));
+  const all = [...byYear.values()].flatMap((ls) => ls[0].filter((x) => ls.every((l) => l.includes(x))));
+  if (all.length) return `这几个月${[...new Set(all)].join('；')}，所以没有合适的日子，可以再往后看。`;
+  const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
+  const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
+  return `这几个月诸书合看，没有一天到「次吉」以上（${parts.join('、') || '都不宜'}），可以再往后看。`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
@@ -245,12 +380,12 @@ export function chongAnimal(ganzhi: string): string {
 }
 
 const DAY_HOURS = '辰巳午未申酉戌'; // 07–21 点
-const DAYTIME_FIRST = new Set<EventId>(['kaiye', 'qiyue', 'banjia', 'jiaqu']);
-/** 推荐时辰排序：先按等级；开业、签约、入宅、嫁娶同级里白天（07–21 点）在前。不删时辰，不改等级。 */
-export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'>>(hours: T[], event: EventId): T[] {
+/** 推荐时辰排序（第三轮 C-01，各事一样）：夜间（子丑寅，23–5 点）不论等级都排在最后；其余先按等级，同级里 7–21 点在卯、亥前。不删时辰，不改等级。 */
+export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'>>(hours: T[]): T[] {
   const rank: Record<string, number> = { 大吉: 0, 吉: 1, 次吉: 2 };
-  const night = (h: T) => (DAYTIME_FIRST.has(event) && !DAY_HOURS.includes(h.zhi) ? 1 : 0);
-  return [...hours].sort((a, b) => (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || night(a) - night(b));
+  const night = (h: T) => ('子丑寅'.includes(h.zhi) ? 1 : 0);
+  const edge = (h: T) => (DAY_HOURS.includes(h.zhi) ? 0 : 1);
+  return [...hours].sort((a, b) => night(a) - night(b) || (rank[a.verdict] ?? 9) - (rank[b.verdict] ?? 9) || edge(a) - edge(b));
 }
 /** 时辰钟点的白话：深夜（子丑寅）注「夜间」，子时注跨日。 */
 export function hourSpan(zhi: string, range: string): { span: string; night: boolean } {
@@ -269,12 +404,16 @@ export function loadCommissions(): Commission[] {
     return [];
   }
 }
-export function saveCommission(c: Commission) {
+/** 委托多于这个数时提醒清理（不再静默丢掉旧委托，第三轮 u5）。 */
+export const MANY_COMMISSIONS = 200;
+/** 存进本机；存不下（设备空间满）返回 false，由页面提示，不丢别的委托。 */
+export function saveCommission(c: Commission): boolean {
   const all = loadCommissions().filter((x) => x.id !== c.id);
   try {
-    localStorage.setItem(KEY, JSON.stringify([c, ...all].slice(0, 200)));
+    localStorage.setItem(KEY, JSON.stringify([c, ...all]));
+    return true;
   } catch {
-    /* 存不下就只在本页 */
+    return false;
   }
 }
 export function deleteCommission(id: string) {

@@ -12,8 +12,8 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
 const hash = (page) => page.evaluate(() => location.hash);
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-// App 页面、打印里不出内部用语（规则集名与版本、审定、底本待核、文件路径）。
-const INTERNAL = /yuxiaji|规则集|审定|底本待核|docs\/|问卦•黄历 出具|师傅自填|日期来源|原名：|未计入|手机或电脑/;
+// App 页面、打印里不出内部用语（规则集名与版本、审定、底本待核、文件路径、页码、复核记录）；简繁都查（第三轮 m2）。
+const INTERNAL = /yuxiaji|规则集|規則集|审定|審定|底本待核|docs\/|问卦•黄历 出具|師傅自填|师傅自填|日期来源|日期來源|原名：|未计|未計|请师傅复核|請師傅複核|KX|PDF|复核|複核|存疑|手机或电脑|手機或電腦|全天按新月|你家：/;
 const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
 
 (async () => {
@@ -30,8 +30,10 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
-  await page.check('label:has-text("打印客户称呼") input');
+  assert(await page.isChecked('label:has-text("打印客户称呼") input'), '新委托默认打印客户称呼（第三轮 u1、u3）');
   await field(page, '女方生肖').selectOption('丑');
+  assert((await field(page, '女方生年').locator('option').nth(1).textContent()).includes('年生'), '生年下拉带公历年份');
+  await page.uncheck('label:has-text("打印双方生肖") input');
   await field(page, '男方生肖').selectOption('巳');
   await field(page, '从哪个月起').fill('2027-03');
   await field(page, '看几个月').selectOption('3'); // 女属牛、男属蛇：1.20.0 下 3–5 月嫁娶有 5 月 24 日上吉等
@@ -49,6 +51,9 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
+  const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp td').nth(i).boundingBox()));
+  assert(c2.y >= c1.y + c1.height - 1 && (await noHScroll(page)), '390 宽：两日比较上下排');
+  await page.screenshot({ path: `${out}/pro-compare-390.png`, fullPage: false });
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '定为此日' }).click();
   const aDay = (await anchuang.locator('.pro-cands li').nth(1).locator('.pro-d b').textContent()).replace(/（.*$/, '');
   const jiaqu = card(page, '嫁娶');
@@ -64,7 +69,13 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(/&print=client&v=1$/.test(await hash(page)), `打印预览地址：${await hash(page)}`);
   const sheet = await page.textContent('.print-sheet');
   for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
-  assert(!sheet.includes('属牛'), '未勾选打印生肖时，日课表不印生肖');
+  assert(!sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
+  assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /四柱：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时，没定的到日）');
+  assert(/冲\S（\S\S）煞[东南西北]，属\S者回避/.test(sheet), '日课表印冲某煞某方');
+  assert(sheet.includes('另定') && !sheet.includes('师傅另定'), '客户单空时辰印「另定」');
+  // 手机上每一用事排成小卡，栏名写在格子上方，不再一字一行（第三轮 n5）
+  const cell = await page.locator('.ps-table tbody td[data-k="农历"]').first().boundingBox();
+  assert(cell.width > 120, `手机打印预览按卡片排，农历格宽 ${Math.round(cell.width)}px`);
   assert(!INTERNAL.test(sheet), '日课表不出内部用语');
   const rowDates = dates(await page.locator('.ps-table tbody').textContent());
   assert(rowDates.join() === [...rowDates].sort().join(), `客户日课表按日期先后排：${rowDates.join(' ')}`);
@@ -112,6 +123,9 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await field(page, '看几个月').selectOption('1');
   assert((await page.locator('label:has-text("女方生肖")').count()) === 0, '入宅日课不问生肖');
   await page.uncheck('.pro-items label:has-text("安床") input');
+  await field(page, '大门朝向').selectOption('子');
+  await field(page, '宅主生日').fill('1990-05-01');
+  await field(page, '女主人生日').fill('1992-08-08');
   const rz = card(page, '入宅');
   await rz.locator('.pro-cands li').first().waitFor();
   const rzDay = (await rz.locator('.pro-d b').first().textContent()).replace(/（.*$/, '');
@@ -120,6 +134,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=客户日课表');
   const rzSheet = await page.textContent('.print-sheet');
   assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
+  assert(rzSheet.includes('大门朝南（坐子山）') && rzSheet.includes('宅主庚午年生') && rzSheet.includes('女主人壬申年生'), '入宅日课表印朝向、宅主与女主人生年（快照里存了）');
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: `${out}/rike-ruzhai.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'screen' });
@@ -152,6 +167,13 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await hourBtn.waitFor();
   const hourTxt = await hourBtn.textContent();
   assert(!/^(子|丑|寅)时/.test(hourTxt) || !(await kyCard.locator('.pro-hours button', { hasText: /^(辰|巳|午|未|申|酉|戌)时/ }).count()), `开业推荐时辰白天在前（第一个：${hourTxt}）`);
+  // 安门：夜间不论等级都排在最后，每个时辰带一句理由，不说「你家」
+  await card(page, '安门').locator('.pro-hours li').first().waitFor();
+  const amHours = await card(page, '安门').locator('.pro-hours li').allTextContents();
+  const firstNight = amHours.findIndex((t) => /^(子|丑|寅)时/.test(t));
+  assert(amHours.length > 0 && (firstNight < 0 || amHours.slice(firstNight).every((t) => /^(子|丑|寅)时/.test(t))), `安门推荐时辰夜间都在最后：${amHours.map((t) => t.slice(0, 2)).join(' ')}`);
+  assert(amHours.every((t) => /。$/.test(t) && !t.includes('你家')), '每个推荐时辰带一句理由，不说「你家」');
+  assert(!(await card(page, '安门').textContent()).includes('不宜造'), '没选店门朝向时，不提醒「某季不宜造某方门」');
   await hourBtn.click();
   const picked = await kyCard.locator('label:has-text("时辰") input').inputValue();
   await page.click('.pro-final');
@@ -168,6 +190,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.waitForFunction(() => document.querySelector('.print-sheet').getBoundingClientRect().width > 700, null, { timeout: 5000 }).catch(() => {});
   const wide = await page.locator('.print-sheet').boundingBox();
   assert(Math.abs(wide.width - 794) < 2 && (await noHScroll(page)), `桌面打印预览为原尺寸 A4（${Math.round(wide.width)}px）`);
+  const hourW = await page.locator('.ps-table th.ps-hour').evaluate((el) => el.getBoundingClientRect().width / parseFloat(getComputedStyle(el).fontSize));
+  assert(hourW >= 4.9, `A4 上时辰栏不少于 5em（${hourW.toFixed(1)}em）`);
   await page.screenshot({ path: `${out}/pro-kaiye-print-desktop.png`, fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('text=‹ 返回');
@@ -176,7 +200,29 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   const kyMaster = await page.textContent('.print-sheet');
   assert(kyMaster.includes(`${picked}（推荐）`), `核对单上点选的时辰注「推荐」：${picked}`);
   assert(!warnShown || kyMaster.includes('先后次序提醒'), '核对单印先后次序提醒');
+  assert(!INTERNAL.test(kyMaster) && !kyMaster.includes('不宜造'), '开业核对单不出内部话，不印用不上的门向提醒');
   await page.click('text=‹ 返回');
+  await page.waitForSelector('.pro-versions li');
+  // 内容没改：不再出新版
+  assert(await page.locator('.pro-final').isDisabled(), '刚定稿、内容没改时不能再定稿');
+  // 删除：先确认，删后可撤销
+  await page.click('text=删除这份委托');
+  assert((await page.locator('.pro-delask').textContent()).includes('已定稿的 1 版也会一起删掉'), '删除前确认，并说明已定稿的版本也会删');
+  await page.getByRole('button', { name: '确定删除' }).click();
+  await page.waitForSelector('.pro-undo');
+  await page.click('.pro-undo button');
+  assert((await page.locator('.pro-list li', { hasText: '某某商行（虚构）' }).count()) === 1, '删除后可撤销');
+  // 造葬：竖造、安葬分开填坐山；坐山资料不出页码与复核记录；起始 1901-01 时说「已经过去」
+  await page.click('text=新建造葬日课');
+  await field(page, '房子坐山').selectOption('子');
+  await field(page, '坟的坐山').selectOption('卯');
+  await field(page, '从哪个月起').fill('1901-01');
+  await field(page, '看几个月').selectOption('1');
+  await card(page, '竖造').locator('.pro-count').waitFor();
+  assert((await card(page, '竖造').locator('.pro-count').textContent()).includes('都已经过去了'), '1901-01 起看：说日子已经过去，不说「诸书合看」');
+  await page.locator('.pro-shanpanel').first().waitFor();
+  assert((await page.locator('.pro-shanpanel').count()) === 2, '房子、坟两座山各一份坐山资料');
+  assert(!INTERNAL.test(await page.textContent('.pro-page')), '造葬委托页（含坐山资料）不出内部用语');
   await page.click('text=‹ 全部委托');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」
   await page.click('text=新建入宅日课');

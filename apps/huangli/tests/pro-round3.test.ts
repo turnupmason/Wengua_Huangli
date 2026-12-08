@@ -1,0 +1,123 @@
+/**
+ * 出日课第三轮试用（2026-12-08，G、O 区）：快照存朝向与生年、四柱冲煞、交节写法、门向提醒、两日比较、0 候选原因、客户单理由。
+ * 资料一律虚构。
+ */
+import { birthGz, chongSha, fenOf, finalize, finalizeProblems, goodLine, jieText, menSeasonShown, newCommission, noCandWhy, placeXz, proXz, sameFinal, siZhu, splitReasons, type Commission } from '../src/domain/pro';
+import { eventMonth } from '../server/almanac';
+import type { AlmanacJudgedData } from '../src/domain/almanacShared';
+
+describe('快照：朝向、坟的坐山、主事人与女主人生年', () => {
+  it('入宅存大门坐山、宅主与女主人生年干支；开业存店门坐山；生日本身不进快照', () => {
+    const day = eventMonth('2026-12', 'banjia').days.find((d) => d.level !== '忌')!;
+    const c: Commission = { ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], shan: { shan: '子', jian: '' }, zhuBirth: '1990-05-01', nvBirth: '1992-02-04', nvTime: '09:00', choices: { banjia: { date: day.date } } };
+    const v = finalize(c, () => day).finals[0];
+    expect(v.shan).toEqual({ shan: '子', jian: '' });
+    expect(v.zhuGz).toBe('庚午');
+    expect(v.nvGz).toBe(birthGz('1992-02-04', '09:00'));
+    expect(JSON.stringify(v)).not.toContain('1990-05-01');
+  });
+
+  it('造葬：竖造看房子、安葬看坟，可以分开填；旧委托只有一个坐山时坟同房子', () => {
+    const c = { ...newCommission('zaozang', '2027-03'), office: '某某堂', master: '某师傅', shan: { shan: '子', jian: '' } };
+    expect(fenOf(c)).toEqual({ shan: '子', jian: '' });
+    expect(fenOf({ ...c, fen: { shan: '卯', jian: '' } })).toEqual({ shan: '卯', jian: '' });
+    expect(finalizeProblems({ ...c, fen: null, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('安葬需要坟的坐山（四维山并选兼向）');
+    const v = finalize({ ...c, fen: { shan: '卯', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } }, () => null).finals[0];
+    expect(v.shan!.shan).toBe('子');
+    expect(v.fen!.shan).toBe('卯');
+  });
+
+  it('出生时刻：立春当天生的按交节时刻分年，没填时刻按立春当天起算', () => {
+    // 2027 立春 2 月 4 日 09:46（北京时间）
+    expect(birthGz('2027-02-04')).toBe('丁未');
+    expect(birthGz('2027-02-04', '08:00')).toBe('丙午');
+    expect(birthGz('2027-02-04', '10:00')).toBe('丁未');
+    expect(birthGz('')).toBeUndefined();
+  });
+
+  it('内容没改不出新版；改了才算新版', () => {
+    const day = eventMonth('2026-12', 'banjia').days.find((d) => d.level !== '忌')!;
+    const c = finalize({ ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: day.date } } }, () => day);
+    const again = finalize(c, () => day);
+    expect(sameFinal(again.finals[1], c.finals[0])).toBe(true);
+    const changed = finalize({ ...c, choices: { banjia: { date: day.date, hour: '巳时' } } }, () => day);
+    expect(sameFinal(changed.finals[1], c.finals[0])).toBe(false);
+  });
+
+  it('新委托默认打印客户称呼与双方生肖', () => {
+    expect(newCommission('marriage', '2027-03').print).toEqual({ client: true, couple: true });
+  });
+});
+
+describe('单子上的四柱、冲煞、交节', () => {
+  it('四柱：年月日按立春、交节当天起算；时辰没定只写到日，子时取这一天的子时', () => {
+    expect(siZhu('2027-02-04')).toBe('丁未年 壬寅月 甲寅日');
+    expect(siZhu('2027-02-04', '子时（23 点到次日 1 点，夜间）')).toBe('丁未年 壬寅月 甲寅日 甲子时');
+    expect(siZhu('2027-02-04', '巳时（9–11点）')).toBe('丁未年 壬寅月 甲寅日 己巳时');
+    expect(siZhu('2027-02-04', '师傅另定')).toBe('丁未年 壬寅月 甲寅日');
+  });
+
+  it('冲某煞某方带干支与方位', () => {
+    expect(chongSha('2027-02-04')).toBe('冲猴（戊申）煞北');
+  });
+
+  it('交节写明北京时间、按秒四舍五入，说清这天按哪个节气月；中气注不换月', () => {
+    expect(jieText('2027-03-06')).toBe('北京时间 3:40 交惊蛰；这天整天按二月（卯月）算');
+    expect(jieText('2027-01-05')).toBe('北京时间 22:10 交小寒；这天整天按十二月（丑月）算');
+    expect(jieText('2027-02-04')).toBe('北京时间 9:46 交立春；这天整天按新一年的正月（寅月）算');
+    expect(jieText('2026-12-22')).toBe('北京时间 4:50 冬至（中气，不换月）');
+    expect(jieText('2026-12-23')).toBe('');
+  });
+});
+
+describe('出日课的说法', () => {
+  it('「春不作东门」一类只在门朝那一方时提醒；没选朝向不提醒；别的留意照旧', () => {
+    expect(menSeasonShown('冬不作北门', '午')).toBe(true); // 坐午山＝门朝北
+    expect(menSeasonShown('冬不作北门', '卯')).toBe(false); // 门朝西
+    expect(menSeasonShown('春不作东门', '子')).toBe(false); // 门朝南
+    expect(menSeasonShown('冬不作北门', undefined)).toBe(false);
+    expect(menSeasonShown('日冲属虎：亡人或孝子属虎者不用', undefined)).toBe(true);
+  });
+
+  it('店门不说房子；年克山家；坟说坐山不说朝向；「今年」写明哪一年', () => {
+    expect(proXz('房子坐向（子山）今年逢年克山家（丁未年）', { type: 'kaiye', shan: '子', date: '2027-03-01' })).toBe('店门坐子山，丁未年年克山家');
+    expect(proXz('房子坐向（午山）今年逢阴府太岁（丁未年在乾离）', { type: 'zaozang', grave: true, shan: '午', date: '2027-03-06' })).toBe('坟坐午山，丁未年逢阴府太岁');
+    expect(placeXz('「年运克」「阴府太岁」这两项', { type: 'ruzhai' })).toBe('「年克山家」「阴府太岁」这两项');
+  });
+
+  it('两日比较：去掉日干支再比，同在一张吉日名单里算共同理由', () => {
+    const r = splitReasons(['庚寅日在《入宅移居吉日》之列', '九星值直星，能解诸凶'], ['壬寅日在《入宅移居吉日》之列']);
+    expect(r.common).toEqual(['庚寅日在《入宅移居吉日》之列']);
+    expect(r.onlyA).toEqual(['九星值直星，能解诸凶']);
+    expect(r.onlyB).toEqual([]);
+  });
+
+  it('客户单的一句理由不再自带「上吉」「次吉」（免得和综合等级打架）', () => {
+    const j = { level: '上吉', reasons: ['甲申日为大葬日，上吉'], jianchu: '成', zonghe: undefined } as unknown as AlmanacJudgedData;
+    expect(goodLine(j)).toBe('这天是「大葬日」');
+  });
+});
+
+describe('候选为 0 天时说真正的原因', () => {
+  const day = (date: string, tier: string, xz?: { veto?: string[]; minor?: string[] }, why: string[] = []) =>
+    ({ date, zonghe: { tier, key: [], yes: [], no: [], dengdi: null, why: ['说宜：无；说忌：无', ...why], ...(xz ? { xz: { cls: '山重', veto: xz.veto ?? [], minor: xz.minor ?? [], good: [], notes: [] } } : {}) } }) as unknown as AlmanacJudgedData;
+
+  it('日子都已过去：请改起始月（1901 年起看）', () => {
+    expect(noCandWhy([day('1901-01-05', '凶')], '2026-12-08', { type: 'zaozang' })).toContain('都已经过去了');
+  });
+
+  it('整段都犯年克：说年克，写明哪一年（不说「诸书合看」）', () => {
+    const ds = ['2027-03-01', '2027-03-02'].map((d) => day(d, '平', { minor: ['房子坐向（子山）今年逢年克山家（丁未年）'] }));
+    expect(noCandWhy(ds, '2026-12-08', { type: 'zaozang', shan: '子' })).toBe('这几个月房子坐子山，丁未年年克山家，所以没有合适的日子，可以再往后看。');
+  });
+
+  it('新人太岁冲：从综合评级的说明里取', () => {
+    const ds = ['2026-12-10', '2026-12-11'].map((d) => day(d, '平', undefined, ['今年（午年）太岁冲新郎的生肖（属鼠），降一等']));
+    expect(noCandWhy(ds, '2026-12-08', { type: 'marriage' })).toContain('丙午年太岁冲新郎的生肖（属鼠）');
+  });
+
+  it('没有整段的原因：说各等级几天', () => {
+    const ds = [day('2027-03-01', '平'), day('2027-03-02', '凶')];
+    expect(noCandWhy(ds, '2026-12-08', { type: 'ruzhai' })).toBe('这几个月诸书合看，没有一天到「次吉」以上（平 1 天、凶 1 天），可以再往后看。');
+  });
+});

@@ -110,10 +110,10 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）应早于开业');
   });
 
-  it('推荐时辰：不删不改等级；开业等同级里白天在前，深夜注夜间，子时注跨日', () => {
-    const hs = ['子', '丑', '辰', '申', '寅'].map((zhi, i) => ({ zhi, verdict: (i === 4 ? '大吉' : '吉') as '吉' | '大吉' }));
-    expect(sortHours(hs, 'kaiye').map((h) => h.zhi)).toEqual(['寅', '辰', '申', '子', '丑']);
-    expect(sortHours(hs, 'anzang').map((h) => h.zhi)).toEqual(['寅', '子', '丑', '辰', '申']);
+  it('推荐时辰：不删不改等级；夜间（子丑寅）不论等级排最后，同级里 7–21 点在卯、亥前；深夜注夜间，子时注跨日', () => {
+    const hs = ['子', '丑', '辰', '申', '寅', '卯', '亥'].map((zhi, i) => ({ zhi, verdict: (i === 4 ? '大吉' : i === 6 ? '次吉' : '吉') as '吉' | '大吉' | '次吉' }));
+    expect(sortHours(hs).map((h) => h.zhi)).toEqual(['辰', '申', '卯', '亥', '寅', '子', '丑']);
+    expect(sortHours(hs).map((h) => h.verdict)).toEqual(['吉', '吉', '吉', '次吉', '大吉', '吉', '吉']);
     expect(hourSpan('子', '23–01点')).toEqual({ span: '23 点到次日 1 点', night: true });
     expect(hourSpan('丑', '01–03点')).toEqual({ span: '1–3点', night: true });
     expect(hourSpan('巳', '09–11点')).toEqual({ span: '9–11点', night: false });

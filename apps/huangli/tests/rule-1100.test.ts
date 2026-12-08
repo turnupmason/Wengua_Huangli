@@ -120,6 +120,6 @@ describe('R35 坐山资料', () => {
   });
   it('造葬日课：未选坐山不能定稿', () => {
     const c = newCommission('zaozang', '2027-01', new Date('2027-01-01'));
-    expect(finalizeProblems({ ...c, office: '某某堂', master: '某师傅' })).toContain('造葬需要坐山（四维山并选兼向）');
+    expect(finalizeProblems({ ...c, office: '某某堂', master: '某师傅' })).toEqual(expect.arrayContaining(['竖造需要房子的坐山（四维山并选兼向）', '安葬需要坟的坐山（四维山并选兼向）']));
   });
 });

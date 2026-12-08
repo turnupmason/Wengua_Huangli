@@ -1,0 +1,50 @@
+/* 出日课第三轮试用（2026-12-08）的补充样式；基础样式在 app.css。 */
+
+/* 候选卡：升等理由、杨公忌 */
+.pro-d small.pro-good { color: var(--ji); }
+.pro-d small.is-ygj { color: var(--xiong); font-weight: 600; }
+
+/* 推荐时辰：占满一行，每个时辰一行带理由；夜间的淡一些 */
+.pro-form .pro-hours { grid-column: 1 / -1; }
+.pro-hours ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.pro-hours li { display: grid; justify-items: start; gap: 2px; }
+.pro-hours li button { white-space: nowrap; }
+.pro-hours li small { padding-left: 12px; font: 13px/1.6 var(--sn); color: var(--mo-2); }
+.pro-hours li.is-night button { border-style: dashed; color: var(--mo-2); }
+
+/* 定稿处的先后次序提醒、删除确认、撤销 */
+div.pro-warn { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--xiong); font: 14px/1.7 var(--sn); }
+div.pro-warn p { margin: 0; }
+.pro-delask { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--xiong); font: 14px/1.7 var(--sn); color: var(--mo); }
+.pro-delask p { margin: 0 0 8px; }
+.pro-delask button, .pro-undo button { min-height: 40px; margin-right: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 14px var(--sn); cursor: pointer; }
+.pro-delask button.is-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
+.pro-undo { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--rule); font: 14px/1.7 var(--sn); color: var(--mo); }
+.pro-undo button { margin: 0 0 0 8px; }
+
+/* 两日比较：窄屏上下排（第三轮 n4：390 宽仍两栏，字断行） */
+@media (max-width: 560px) {
+  .pro-card .pro-cmp, .pro-cmp tbody, .pro-cmp tr, .pro-card .pro-cmp td { display: block; width: auto; }
+  .pro-card .pro-cmp { border-spacing: 0; table-layout: auto; }
+  .pro-card .pro-cmp td + td { margin-top: 8px; }
+  .pro-card .pro-cmp caption { display: block; padding: 0 0 6px; }
+}
+
+/* 打印单：时辰栏不少于 5em（第三轮 u4、n4、u2） */
+.ps-table th.ps-hour { width: 5.5em; }
+/* 表格单元格不认 min-width：用一个 5em 宽的空块撑住最小宽度 */
+.ps-table th.ps-hour::after { content: ''; display: block; width: 5em; }
+
+/* 手机上的打印预览：不再把整张 A4 缩到字看不清（第三轮 n5），按屏宽排开；打印仍按 A4 */
+/* 本文件可能先于 app.css 载入：选择器多带一个类，压过 app.css 同名规则 */
+@media screen and (max-width: 600px) {
+  .pro-print.print-wrap .print-sheet { width: 100%; min-height: 0; padding: 8mm 5mm; font-size: 10pt; zoom: 1; }
+  .pro-print.print-wrap .ps-table th, .pro-print.print-wrap .ps-table td { padding: 2mm 1.5mm; }
+  /* 窄屏五栏挤得一字一行：每一用事排成一张小卡，栏名写在格子上方 */
+  .pro-print.print-wrap .ps-table, .pro-print.print-wrap .ps-table tbody { display: block; }
+  .pro-print.print-wrap .ps-table thead tr:not(.ps-running) { display: none; }
+  .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 3mm; border: 1px solid #999; }
+  .pro-print.print-wrap .ps-table tbody td { display: block; border: 0; border-bottom: 1px dotted #ccc; }
+  .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
+  .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #777; }
+}
