@@ -367,3 +367,12 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .today-share button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 15px var(--sn); cursor: pointer; }
 .today-share button.is-plain { background: transparent; color: var(--zhu); }
 .today-share p { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--mo-2); }
+
+/* 今日页小字收进六档、小标签对比度、窄屏冲煞表上下排（第二轮试用第五节，n4） */
+.zl-clock span { font-size: 12px; color: var(--mo-2); }
+.zl-item > summary b { color: var(--mo-2); }
+.zl-marks i { font-size: 12px; }
+.zl-hhead b { font-size: 17px; }
+.zl-explain, .zl-yi, .zl-marks, .zl-body dt { font-size: 15px; }
+.leaf-more { min-height: 44px; opacity: 1; }
+@media (max-width: 360px) { .leaf-foot > div { grid-template-columns: 1fr; gap: 2px; } }
