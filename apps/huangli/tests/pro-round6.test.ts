@@ -231,6 +231,11 @@ describe('一致性：日课每项候选的等级 = 选日子同事同日', () =
     const c: Commission = { ...newCommission('kaidian', '2027-03'), items: KE_TYPES.kaidian.items.map((i) => i.id), zhuBirth: JIA.birth, shan: { shan: '子', jian: '' } };
     for (const it of KE_TYPES.kaidian.items) expect(tiers('2027-03', it.ruleEvent!, undefined, zhuOfItemOf(c, it)), it.label).toEqual(tiers('2027-03', it.ruleEvent!, undefined, zhuFor({ ...JIA, shan: '子' }, it.ruleEvent!)));
   });
+  it('建房安葬：安葬按过世的人生年与坟的坐山（同选日子安葬页填了过世的人生日）', () => {
+    const c: Commission = { ...newCommission('zaozang', '2026-12'), items: ['anzang'], wangBirth: '1956-03-10', fen: { shan: '午', jian: '' } };
+    const it = KE_TYPES.zaozang.items.find((i) => i.id === 'anzang')!;
+    expect(tiers('2026-12', 'anzang', undefined, zhuOfItemOf(c, it))).toEqual(tiers('2026-12', 'anzang', undefined, { gz: '丙申', fen: '午' }));
+  });
   it('定稿快照里的等级就是候选那天的等级（日课单与候选卡同一结论）', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '乙丑', nv: '丁卯', shan: '午' }).days.find(isGood)!;
     const c: Commission = { ...newCommission('ruzhai', '2027-03'), home: true, items: ['banjia'], zhuBirth: JIA.birth, nvBirth: JIA.nvBirth, shan: { shan: '午', jian: '' }, choices: { banjia: { date: d.date } } };
@@ -249,5 +254,23 @@ describe('G-32 交节前的时辰：日的建除也按上个月', () => {
     expect(j.jianchu).toBe('成');
     expect(j.zonghe).toEqual(d.jieOld!.zonghe);
     expect(byHour(d, '2027-01-05', '亥时（22:30 以后）').jianchu).toBe('危');
+  });
+});
+
+describe('G-41 时辰理由点名', () => {
+  it('「和属狗的家人相害」写成「和新郎（属狗）相害」', async () => {
+    const { namedKin } = await import('../src/domain/pro');
+    expect(namedKin('黄道；只是和属狗的家人相害，介意的可避开', { 戌: '新郎', 甲: '新郎' })).toBe('黄道；只是和新郎（属狗）相害，介意的可避开');
+    expect(namedKin('和属狗的家人相害', {})).toBe('和属狗的家人相害');
+  });
+});
+
+describe('G-39 单子上的午时', () => {
+  it('午时注明取前半段（推荐带入的已带的不重复）；子时写清前一晚', async () => {
+    const { hourText } = await import('../src/domain/pro');
+    expect(hourText('午時（11–13點）', '2027-02-21')).toBe('午时（11–13点）（宜取 11 点到 12 点前半段）');
+    expect(hourText('午时（11–13点，宜取 11 点到 12 点前半段）', '2027-02-21')).toBe('午时（11–13点，宜取 11 点到 12 点前半段）');
+    expect(hourText('午时（11:30）', '2027-02-21')).toBe('午时（11:30）');
+    expect(hourText('子时', '2027-03-06')).toBe('子时（3月5日23点到3月6日1点）');
   });
 });
