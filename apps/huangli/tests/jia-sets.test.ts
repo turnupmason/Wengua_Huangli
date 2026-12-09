@@ -97,7 +97,7 @@ describe('身份与称呼（B-11、B-19）', () => {
     // 第四轮 B-39、B-41：一个人也能填称呼
     expect(jiaNames({ single: true, nanName: '王姐' })).toEqual(['王姐', '王姐']);
     expect(jiaSummary({ ...fam, engaged: true })).toContain('新郎属马，新娘属猴');
-    expect(jiaSummary({ ...fam, nanName: '阿仔', nvName: '新抱', kids: [{ name: '孙仔', birth: '2026-11-20' }] })).toBe('阿仔属马，新抱属猴（以阿仔为主）；大门朝西（老说法叫坐卯山）；孩子：孙仔属马');
+    expect(jiaSummary({ ...fam, nanName: '阿仔', nvName: '新抱', kids: [{ name: '孙仔', birth: '2026-11-20' }] })).toBe('阿仔属马，新抱属猴（没选以谁为主，先按阿仔算）；大门朝西（老说法叫坐卯山）；孩子：孙仔属马');
     const z = zhuFor({ ...fam, nanName: '阿仔', nvName: '新抱' }, 'anchuang')!;
     expect(plainXz(`日支子冲女主人本命${z.nv![1]}`, false, false, xzOwners(z))).toBe('这天和新抱的生肖（属猴）相冲');
   });

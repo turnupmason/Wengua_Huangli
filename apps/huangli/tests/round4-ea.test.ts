@@ -12,7 +12,7 @@ const z = (y: number, n: number) => ({ yes: Array(y).fill('协纪辨方书'), no
 
 describe('A 区：同一处说法不打架', () => {
   it('A-02、E-29：部数和「每部书怎么说」对得上', () => {
-    expect(plainVotes(z(6, 0))).toBe('七部古书都说可以（其中《协纪》《诹吉便览》合算一部，共 6 部）');
+    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）');
     expect(plainVotes(z(3, 0))).toBe('3 部古书说可以，没有一部说不宜');
     expect(plainVotes(z(3, 1))).toBe('4 部古书说到这件事：3 部说可以，只有《玉匣记》说不宜');
   });

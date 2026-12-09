@@ -320,6 +320,7 @@ function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
   const [jia] = useJia();
   const sec = (id: string) => (id === 'taishen' && !expecting(jia) ? undefined : z?.sections.find((s) => s.id === id)?.now);
   // 方位（喜神、财神）也带上（第四轮 E-33）；按钮与选日子同一套（第四轮 E-25、E-27）
-  const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei')] as const;
+  // 第五轮 E-39：节俗、交节时刻；E-22：复制文字带这一天的链接（图上仍印品牌网址）
+  const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei'), { jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const;
   return <ShareButtons image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

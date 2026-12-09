@@ -8,11 +8,18 @@ describe('我家卡片', () => {
   it('旧版资料成为「我们家」；再加一套后能切换，切回来资料还在', () => {
     localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1990-06-15', nvBirth: '1980-09-10', shan: '卯' }));
     render(<JiaCard />);
-    expect(screen.getByText(/丈夫属马，妻子属猴（以丈夫为主）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /再加一套/ }));
+    // 第五轮 B-55：旧资料没选以谁为主，摘要说先按谁算
+    expect(screen.getByText(/丈夫属马，妻子属猴（没选以谁为主，先按丈夫算）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
+    // 第五轮 B-15、B-16、B-54：「我家」卡外面就有「再加一套」；新一套保存了才加进去、才成当前
+    fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
+    expect(screen.getByText(/我家·新的一套（还没保存）/)).toBeTruthy();
+    expect(screen.getByText('还没填：填好点「保存」，才会加上这一套')).toBeTruthy();
+    expect(screen.queryByText('已保存')).toBeNull();
+    expect(localStorage.getItem('huangli.jia.v2')).toBeNull();
+    fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1960-03-03' } });
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
     const sets = screen.getByRole('group', { name: '按哪一套资料看' });
     expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('第2套');
-    expect(screen.getByText('点击填生日和房子朝向')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '我们家' }));
     expect(screen.getByText(/丈夫属马，妻子属猴/)).toBeTruthy();
     // 旧版那份没动

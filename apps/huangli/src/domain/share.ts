@@ -3,7 +3,7 @@
  */
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { isDaliyue, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
+import { LEAF_EVENT, isDaliyue, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, windowText } from './hourSay';
 import { bestCaution } from './rank';
 
@@ -25,20 +25,25 @@ export { isDayHour };
  */
 export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>)[], ban?: Set<string>, win?: string): string | undefined {
   if (!hours?.length) return undefined;
-  const { hours: pick, fallback } = bestHours(hours, ban, win);
+  const { hours: best, fallback } = bestHours(hours, ban, win);
+  // 第五轮 E-35：按钟点先后写（按推荐度排，长辈以为写错了）
+  const pick = byClock(best);
   if (!fallback) return `好时辰：${pick.map(hourLabel).join('、')}`;
   const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h));
   const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
   const span = windowText(win ?? '辰巳午未申酉戌');
   return pick.length ? `${span}没有大吉、吉的时辰；能用的是${pick.map((h) => `${hourLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}`;
 }
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
 export const HOURS_LINE = /^(好时辰|\d+–\d+ 点没有)/;
 /** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
 export const BANQUET_LINE = '开席不另择时，落在不凶的时辰即可';
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
-export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, string>, single?: boolean): string[] {
+/** jiaWord：「和你家很合」里的「你家」换成分享人的口吻（第五轮 E-03：「我家」「张哥家」、孩子的称呼）。 */
+export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, string>, single?: boolean, jiaWord?: string): string[] {
   const ok = isGood(j);
   const z = j.zonghe ? plainZonghe(j.zonghe) : null;
   // 玉匣记判不宜时不再列它的「名单里」好话，免得「只有玉匣记说不宜」又「在玉匣记名单里」（AI 用户 u4、n1、n5）
@@ -47,11 +52,29 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
   // 坏日子先说真正的原因：和你家不合（冲妻子等）排在书的票数前面（第三轮 E-06）
   const xz = !ok && j.zonghe?.xz ? [...j.zonghe.xz.veto, ...j.zonghe.xz.minor].map((x) => plainXz(x, single, false, owners)) : [];
   // 第四轮 E-02：升等、降等的原因紧跟几部书怎么说，看的人才知道为什么是这一等
-  const steps = ok && j.zonghe ? tierTrace(j, { single, owners }).steps : [];
+  const steps = ok && j.zonghe ? tierTrace(j, { single, owners, jiaWord }).steps : [];
   // 「三年内升官」这类话不进分享（第四轮 E-26：给宝宝剃胎头的分享写「升官」）
   return [...xz, z?.summary, ...steps, ...(z ? (ok ? z.good : z.bad) : []), ...yxj]
     .filter((x): x is string => !!x)
-    .map((x) => x.replace(/。古书说(做大事碰上它，)?三年内[^；。]*$/, ''));
+    .map((x) =>
+      x
+        .replace(/。古书说(做大事碰上它，)?三年内[^；。]*$/, '')
+        // 第五轮 E-31：和详情页一样说「黄道日」；E-20：「很合（……（……）……），升一等」括号套括号
+        .replace(/^这天是黄道吉日$/, '这天是黄道日')
+        .replace(/很合（(.+)），升一等/, '很合：$1，升一等'),
+    );
+}
+
+/**
+ * 分享的「要留意」（第五轮）：E-31 上面已写「只有《X》说不宜」的不再说一遍；E-12 整年的房子朝向提醒缩成一句，不吓收件人。
+ * why：同一份分享里已写的理由。
+ */
+export function shareHeed(j: AlmanacJudgedData, why: string[], owners?: Record<string, string>, single?: boolean): string {
+  return shareCaution(j, owners, single)
+    .replace(/只有(《[^》]+》)说不宜(：[^；]*)?；说可以的有 \d+ 部/, (all, b: string, w?: string) => (why.some((x) => x.includes(`只有${b}说不宜`)) ? (w ? `${b}说不宜的原因${w}` : '') : all))
+    .replace(/^只搬进去、不动工就不受影响.*$/, '房子朝向今年有些不利，只搬进去、不动工就不受影响')
+    .replace(/^(「年运克」「阴府太岁」各书说法不一|房子坐的那一方（大门背后）今年(的年运克它|逢阴府太岁)).*$/, '这一年房子朝向稍有不利（各书说法不一），已按降一等算')
+    .replace(/^；|；$/g, '');
 }
 
 /** 分享里的「要留意」一条（第四轮 E-14，长辈最在乎）：有书说不宜的说清是哪部、为什么；闽台通书另有忌；太岁冲新人等提醒。 */
@@ -66,10 +89,19 @@ export function shareCaution(j: AlmanacJudgedData, owners?: Record<string, strin
 
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
-export function chongLine(ganzhi: string): string {
+/**
+ * 第五轮 E-09、B-04：names＝「我家」里冲到的人（点名，只作提醒）；known＝填了「我家」、家里人都核过没冲到；small＝考试、理发这类个人小事。
+ * 后两种不再写「家里有属×的人……请择日师再看」。
+ */
+export function chongLine(ganzhi: string, o: { names?: string[]; known?: boolean; small?: boolean } = {}): string {
   const a = chongOf(ganzhi);
-  return a ? `这天冲属${a}、煞${SHA[ganzhi[1]]}；家里有属${a}的人要主事、到场的，可以请择日师再看` : '';
+  if (!a) return '';
+  const head = `这天冲属${a}、煞${SHA[ganzhi[1]]}`;
+  if (o.names?.length) return `${head}；冲到${o.names.join('、')}（属${a}），只作提醒，办事时留意`;
+  return o.known || o.small ? head : `${head}；家里有属${a}的人要主事、到场的，可以请择日师再看`;
 }
+/** 这天冲的地支（日支对冲），给「我家」比生年用。 */
+export const chongZhi = (ganzhi: string) => { const i = ZHI.indexOf(ganzhi[1]); return i < 0 ? '' : ZHI[(i + 6) % 12]; };
 /** 等级后面的白话（第四轮 E-28：复制文字第一行只写「—— 次吉」，长辈看不懂）。 */
 const TIER_SAY: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '可考虑', 凶: '不宜', 大凶: '很不宜' };
 
@@ -89,6 +121,11 @@ export interface TodayShare {
   /** 忌的几项（不含「诸事不宜」，总评已说），空则不列（第三轮 E-03：分享图太素，没有忌）。 */
   ji: string[];
   jiMore: boolean;
+  /** 忌栏里不是「事」的神煞名（月破、月忌日……），另说一句（第五轮 E-15：和事项混在一行看不懂）。 */
+  jiNote: string;
+  /** 节俗、交节时刻（第五轮 E-39：冬至分享没写做冬、几点交节）。 */
+  jiesu: string;
+  jieTime: string;
   /** 冲煞一句，如「冲马（庚午），煞南」。 */
   chongsha: string;
   /** 胎神占方，家有孕妇看。 */
@@ -113,12 +150,16 @@ export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
   return pick.length ? `好时辰：${pick.map(hourLabel).join('、')}` : undefined;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
-export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string): TodayShare {
+/** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
+export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string };
+export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji);
   const top = yiTop(leaf.yi);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
+  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x));
+  const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
   return {
     date: day,
     week,
@@ -128,8 +169,11 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     good: s.good,
     yi: top.slice(0, 6),
     more: top.length > 6,
-    ji: leaf.ji.filter((x) => x !== '诸事不宜').slice(0, 4),
-    jiMore: leaf.ji.filter((x) => x !== '诸事不宜').length > 4,
+    ji: jiEv.slice(0, 4),
+    jiMore: jiEv.length > 4,
+    jiNote: marks.length ? `这天逢${marks.join('、')}，大事都不宜` : '',
+    jiesu: more.jiesu?.replace(/[。；，\s]+$/, '') ?? '',
+    jieTime: more.jiaojie?.split('：')[0] ?? '',
     hours: todayHoursLine(hours),
     chongsha: leaf.chong ? `冲${leaf.chong}（${leaf.chongGanzhi}），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
@@ -138,27 +182,44 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
 }
-export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string): string {
-  const t = todayShare(leaf, hours, taishen, mine, fang);
+/** 忌一栏的话：事项在前，神煞名另说（第五轮 E-15）。 */
+export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => (t.ji.length ? `${t.ji.join('、')}${t.jiMore ? '等' : ''}${t.jiNote ? `（${t.jiNote}）` : ''}` : t.jiNote);
+export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): string {
+  const t = todayShare(leaf, hours, taishen, mine, fang, more);
   return follow([
     `${t.date}（${t.week}） ${t.lunar}`,
+    t.jieTime,
     t.summary,
     `宜：${t.yi.length ? `${t.yi.join('、')}${t.more ? '等' : ''}` : YI_NONE}`,
-    t.ji.length ? `忌：${t.ji.join('、')}${t.jiMore ? '等' : ''}` : '',
+    jiBody(t) ? `忌：${jiBody(t)}` : '',
     t.mine ? `（${t.mine}）` : '',
     t.hours ?? '',
     t.chongsha,
     t.fang ? `方位：${t.fang}` : '',
     t.taishen ? `胎神：${t.taishen}` : '',
+    t.jiesu ? `节俗：${t.jiesu}` : '',
     `（问卦•黄历；${t.hours ? '时辰按当地钟点；' : ''}传统民俗参考）`, // 第四轮 O-10
-    BRAND_URL,
+    more.url ?? BRAND_URL,
   ].filter(Boolean).join('\n'));
 }
 
 /** 这天冲哪个生肖（日支对冲）：婚嫁分享写「属 X 的亲友回避」（第三轮 E-05）。 */
 export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]); return i < 0 ? '' : '鼠牛虎兔龙蛇马羊猴鸡狗猪'[(i + 6) % 12]; };
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
-export function shareText(opts: { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string }): string {
+/** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
+export interface DayShareOpts { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; known?: boolean; small?: boolean }; fang?: string }
+/** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位。 */
+export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; chong: string; hours?: string; fang: string } {
+  const why = shareReasons(o.judged, o.owners, o.single, o.jiaWord).slice(0, 3);
+  return {
+    why,
+    heed: shareHeed(o.judged, why, o.owners, o.single),
+    chong: chongLine(o.judged.ganzhi, o.chong),
+    hours: isGood(o.judged) ? hoursLine(o.hours, bannedHours(o.judged.cautions), o.win) : undefined,
+    fang: o.fang ? `方位：${o.fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}` : '',
+  };
+}
+export function shareText(opts: DayShareOpts): string {
   const { date, eventLabel, judged, coupleLine, url } = opts;
   const lines: string[] = [];
   let h: string | undefined;
@@ -167,12 +228,13 @@ export function shareText(opts: { date: string; eventLabel?: string; judged?: Al
     if (opts.note) lines.push(opts.note);
     if (coupleLine) lines.push(coupleLine);
     if (opts.placeLine) lines.push(opts.placeLine);
-    lines.push(...shareReasons(judged, opts.owners, opts.single).slice(0, 3));
-    const heed = shareCaution(judged, opts.owners, opts.single);
-    if (heed) lines.push(`要留意：${heed}`);
-    if (chongLine(judged.ganzhi)) lines.push(chongLine(judged.ganzhi));
-    h = isGood(judged) ? hoursLine(opts.hours, bannedHours(judged.cautions), opts.win) : undefined;
+    const s = dayShareLines({ ...opts, judged });
+    lines.push(...s.why);
+    if (s.heed) lines.push(`要留意：${s.heed}`);
+    if (s.chong) lines.push(s.chong);
+    h = s.hours;
     if (h) lines.push(h);
+    if (s.fang) lines.push(s.fang);
   } else {
     lines.push(`${dateLabel(date)}`);
   }

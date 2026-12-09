@@ -18,7 +18,8 @@ describe('推荐时辰：一套挑法（C-01、C-02、C-05）', () => {
     expect(bestHours(hours).hours.map((x) => x.zhi)).toEqual(['未', '巳', '戌']);
     expect(nightGood(hours).map((x) => x.zhi)).toEqual(['丑', '寅', '亥']);
     // 分享文字与「最好的时辰」是同一组、同一顺序
-    expect(hoursLine(hours)).toBe('好时辰：未时（未点）、巳时（巳点）、戌时（戌点，晚上）');
+    // 第五轮 E-35：分享文字按钟点先后写（同一组时辰）
+    expect(hoursLine(hours)).toBe('好时辰：巳时（巳点）、未时（未点）、戌时（戌点，晚上）');
   });
   it('这天提醒「时辰勿取」的不推荐', () => {
     const ban = bannedHours(['年月日已有寅午，男方属狗：时辰勿取戌时（回头贡杀，《剋择讲义》）']);

@@ -671,7 +671,9 @@ function ZuoxiangTool() {
   // 主事人（以妻子为主时是妻子）与另一方的称呼与生年（B-12、B-19）
   const [ln, on] = wifeLead(jia) ? jiaNames(jia).reverse() : jiaNames(jia);
   const fz = zxZhu(jia, form.shan, form.birth, form.event);
-  const nv = jia.single ? undefined : fz.nv;
+  // 第五轮 B-01：安床、安灶本来就看女主人、不换位，以妻子为主时 gz 仍是丈夫；按 who 对上名字，生肖不再标反
+  const leadFirst = jia.single || fz.who?.[0] === ln;
+  const nv = jia.single ? undefined : leadFirst ? fz.nv : fz.gz;
   const run = async () => {
     if (!form.shan) return setRes('shan');
     setBusy(true);
@@ -688,7 +690,7 @@ function ZuoxiangTool() {
   };
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}）`;
-  const gz = fz.gz;
+  const gz = leadFirst ? fz.gz : fz.nv;
   const j = res && typeof res === 'object' ? res.basis.judged : null;
   const today = nowParts().date;
   const best = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && d.date >= today).sort(compareZonghe).slice(0, 5) : [];
@@ -723,13 +725,14 @@ function ZuoxiangTool() {
         <label>房子大门朝向
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: '' })}>
             {!form.shan && <option value="">请选择</option>}
-            {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}</option>)}
+            {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label>
         <label>{jia.single || !leadBirth(jia) ? '你' : ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label>
         {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <label>要办的事
-          <select value={form.event} onChange={(e) => set({ event: e.target.value as EventId })}>
+          {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
+          <select value={form.event} onChange={(e) => { const ev = e.target.value as EventId; const nw = ev === 'banjia' && form.place === '家' ? places.find((p) => p.name.includes('新')) : undefined; set({ event: ev, ...(nw ? { shan: nw.shan, place: nw.name } : {}) }); }}>
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
           </select>
         </label>
@@ -1360,7 +1363,7 @@ function QimingTool() {
         {/* 存了几套「我家」：可以切到有孩子的那一套（第四轮 I-51） */}
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
-        {jia.kids?.some((k) => k.birth) && <p className="dj-share pro-wide">{jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" onClick={() => set({ date: k.birth })}>用{k.name}的生日</button>)}</p>}
+        {jia.kids?.some((k) => k.birth) && <p className="dj-share pro-wide">{jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" onClick={() => set({ date: k.birth, ...(k.sex ? { gender: k.sex } : {}), ...(k.time ? { time: k.time } : {}) })}>用{k.name}的生日{k.sex || k.time ? '（连同性别、时刻）' : ''}</button>)}</p>}
         <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         {sx && <p className="pro-wide alm-jia-small">生肖按立春分：立春前出生的，算上一年的生肖。</p>}
       </Form>

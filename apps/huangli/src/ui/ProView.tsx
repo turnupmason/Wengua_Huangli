@@ -354,7 +354,8 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
       return !j.single && g && b ? [{ v: `${si}:m`, t: `${name}：${na}属${animalOf(g)}、${nv}属${animalOf(b)}，带生年` }] : [];
     }
     return [
-      ...(c.type !== 'zaozang' ? placesOf(j).map((p, pi) => ({ v: `${si}:${pi}`, t: `${name}：${p.name}（坐${p.shan}山）${zb ? '，带生日' : ''}` })) : []),
+      // 第五轮 B-34：名字带「新」的（新房、新铺）排前面，和选日子搬家默认按新房一致；现住的写明「房子（现住）」
+      ...(c.type !== 'zaozang' ? placesOf(j).map((p, pi) => ({ v: `${si}:${pi}`, t: `${name}：${p.name === '房子' && j.places?.length ? '房子（现住）' : p.name}（坐${p.shan}山）${zb ? '，带生日' : ''}`, n: p.name.includes('新') })).sort((a, b) => Number(b.n) - Number(a.n)).map(({ v, t }) => ({ v, t })) : []),
       ...(zb ? [{ v: `${si}:-1`, t: `${name}：只带生日` }] : []),
     ];
   });

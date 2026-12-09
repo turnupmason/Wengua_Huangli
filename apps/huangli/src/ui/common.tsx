@@ -283,7 +283,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}
           {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])} hit={hit} day={day} />}
           {/* 会员没有「按你家另算」那一行时（婚嫁看新人、只填了长辈），冲到家里谁也提醒一句（D-0021 第 23 点，F-35：婚期冲不冲主婚的父母；不降等） */}
-          {member && (zhuIn === null || !zhu) && fam.length > 0 && <p className="leaf-mine is-warn">{day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）：办大事宜谨慎（只作提醒，不影响日子的等级）。</p>}
+          {/* 第五轮 B-04、B-13：按新房、为孩子办时那一行不点名，冲到家里谁（长辈、办酒的大人）也另提醒一句 */}
+          {member && (zhuIn === null || !zhu || !!placeName) && fam.length > 0 && <p className="leaf-mine is-warn">{day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）：办大事宜谨慎（只作提醒，不影响日子的等级）。</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
           {free && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
@@ -291,8 +292,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               <small>为什么、按{setWho(jia)}另算的宜忌和时辰，是会员内容。</small>
             </p>
           )}
+          {/* 第五轮 B-35：没填「我家」的，在今日页也告诉他去哪里填，才会写这天冲不冲自己 */}
+          {event === 'all' && !judged && familyGz(jia, ymd(new Date())).length === 0 && <p className="leaf-mine"><small>想知道{day}冲不冲你？在「选日子」页的「我家」里<a href="#/pick">填上生日</a>，这里就会写。</small></p>}
           <dl className="leaf-foot">
-            <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi))}</small></dd></div>
+            <div><dt>冲煞</dt><dd>冲{f.chong}（{f.chongGanzhi}），煞{f.sha}<small>{explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi))}{/* 第五轮 B-37：上面说的年份是正冲的那一年，家里属这个生肖的不一定是那年生 */}{fam.length ? `家里属${f.chong}的：${fam.map((h) => `${h.name}（${h.zheng ? `正是${f.chongGanzhi}年生，正冲` : `不是${f.chongGanzhi}年生，只是同属相`}）`).join('、')}。` : ''}</small></dd></div>
             <div><dt>彭祖百忌</dt><dd>{f.pengzu}{pengzuZhi(f.ganzhi) && `；${pengzuZhi(f.ganzhi)}`}<small>{explainPengzu(f.ganzhi)}</small></dd></div>
           </dl>
           {/* 九星、紫白、旺相是各书的老说法，折起来（第三轮 L-14：选日子页太长）；今日页另收在「其他老说法」 */}
@@ -355,7 +358,8 @@ function MineLine({ f, mine, who, detail, hit, day }: { f: AlmanacLeafData; mine
           <>按{who}看，宜忌和上面一样。</>
         )}
       </p>
-      <small>上面的宜忌是通用的，转给亲戚看到的一样；这一行按{who}的情况（{detail}）另算。</small>
+      {/* 第五轮 B-45：冲到的孩子、长辈不在括号里，说清冲不冲是逐个人看的 */}
+      <small>上面的宜忌是通用的，转给亲戚看到的一样；这一行按{who}的情况（{detail}）另算{hit.length ? '；冲到谁是按家里每个人（孩子、长辈也算）的出生年看的' : ''}。</small>
     </div>
   );
 }

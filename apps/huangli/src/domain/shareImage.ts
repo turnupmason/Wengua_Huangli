@@ -1,10 +1,9 @@
 /**
  * 「把这一天告诉家人」的竖版分享图（1080×1440 PNG）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
-import { isGood, tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { bannedHours } from './hourSay';
-import { BRAND_URL, HOURS_LINE, YI_NONE, chongLine, dateLabel, hoursLine, shareCaution, shareReasons, todayShare, type TodayShare } from './share';
+import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, jiBody, todayShare, type DayShareOpts, type TodayShare } from './share';
 
 export interface ShareImageContent {
   date: string;
@@ -21,13 +20,13 @@ export interface ShareImageContent {
   flatDown?: boolean;
 }
 
-export function shareImageContent(opts: { date: string; eventLabel: string; judged: AlmanacJudgedData; coupleLine?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string }): ShareImageContent {
+export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
-  const why = shareReasons(j, opts.owners, opts.single);
-  const heed = shareCaution(j, opts.owners, opts.single);
-  // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）
-  const lines = [coupleLine, opts.placeLine, why[0], ...why.slice(1, 3), heed && `要留意：${heed}`, isGood(j) ? hoursLine(opts.hours, bannedHours(j.cautions), opts.win) : undefined, chongLine(j.ganzhi)].filter((x): x is string => !!x);
+  // 和复制文字同一套几行（第五轮 E-31：两边说法不一）
+  const s = dayShareLines(opts);
+  // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
+  const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.hours, s.chong, s.fang].filter((x): x is string => !!x);
   return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length };
 }
 
@@ -79,7 +78,8 @@ export function drawBrand(ctx: CanvasRenderingContext2D, cx: number, y: number, 
   ctx.fillText('问卦', x0, y);
   ctx.fillText('黄历', x0 + a + gap, y);
   ctx.beginPath();
-  ctx.arc(x0 + a + gap / 2, y - size * 0.36, size * 0.09, 0, Math.PI * 2);
+  // 第五轮 E-06：点画大一些，免得看成细的「·」
+  ctx.arc(x0 + a + gap / 2, y - size * 0.36, size * 0.13, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -156,6 +156,7 @@ export async function shareDayImage(x: ShareImageContent): Promise<'shared' | 's
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
 
 export type TodayImageContent = TodayShare & { url: string };
+// 图上仍印品牌网址（印哪个地址待创始人定，第四轮 E-06）
 export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => ({ ...todayShare(...a), url: BRAND_URL });
 
 /**
@@ -170,12 +171,14 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.font = `40px ${SANS}`;
   const rows = [
     ['宜', x.yi.length ? `${x.yi.join('、')}${x.more ? '等' : ''}` : YI_NONE, '#276a3f'] as const, // 第四轮 E-15：宜栏空也写一句
-    x.ji.length ? (['忌', `${x.ji.join('、')}${x.jiMore ? '等' : ''}`, RED] as const) : null,
+    jiBody(x) ? (['忌', jiBody(x), RED] as const) : null, // 第五轮 E-15：神煞名另说
     x.mine ? (['注', x.mine, '#5a4a2a'] as const) : null,
     x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), '#276a3f'] as const) : null,
     x.chongsha ? (['冲煞', x.chongsha, '#5a4a2a'] as const) : null,
     x.fang ? (['方位', x.fang, '#5a4a2a'] as const) : null, // 第四轮 E-33
     x.taishen ? (['胎神', x.taishen, '#5a4a2a'] as const) : null,
+    x.jieTime ? (['节气', x.jieTime, '#5a4a2a'] as const) : null, // 第五轮 E-39
+    x.jiesu ? (['节俗', x.jiesu, '#5a4a2a'] as const) : null,
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
     .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 8) }));
@@ -294,5 +297,5 @@ export function drawSheetImage(canvas: HTMLCanvasElement, rows: SheetRow[], plai
   }
 }
 export async function shareSheetImage(rows: SheetRow[], name: string, plain = false): Promise<void> {
-  await sharePng((c) => drawSheetImage(c, rows, plain), name);
+  await sharePng((c) => drawSheetImage(c, rows, plain), follow(name)); // 第五轮 E-42：繁体下档名也繁体
 }

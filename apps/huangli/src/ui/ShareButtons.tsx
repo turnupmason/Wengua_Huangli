@@ -1,10 +1,11 @@
 /**
  * 「分享图片」「复制文字」两个按钮：今日页与选日子同一套样式、同一套提示（第四轮 E-25：下载、复制后没有提示；E-27：两处样式两套）。
+ * link：选日子另给「复制链接」（第五轮 E-43：只想发链接的）。
  */
 import { useState } from 'react';
 import { follow } from '../domain/fanti';
 
-export function ShareButtons({ image, text }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string> }) {
+export function ShareButtons({ image, text, link }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string>; link?: () => string | undefined }) {
   const [msg, setMsg] = useState('');
   const flash = (s: string) => {
     setMsg(s);
@@ -12,17 +13,18 @@ export function ShareButtons({ image, text }: { image?: () => Promise<'shared' |
   };
   const onImage = async () => {
     try {
-      if ((await image!()) === 'saved') flash('图片已保存（在「下载」或相册里），可以发给家人');
+      // 第五轮 E-41：开店、合伙的也发，不只家人
+      if ((await image!()) === 'saved') flash('图片已保存（在「下载」或相册里），可以发给家人朋友');
     } catch {
       flash('没能生成图片，请稍后再试');
     }
   };
-  const onText = async () => {
+  const copy = async (get: () => string | Promise<string>, ok: string) => {
     try {
-      const t = await text();
+      const t = await get();
       try {
         await navigator.clipboard.writeText(t);
-        flash('已复制，粘贴到聊天里就能发出去');
+        flash(ok);
       } catch {
         // 浏览器不让复制时，能调系统分享就调
         if (!navigator.share) throw new Error('no-share');
@@ -32,10 +34,12 @@ export function ShareButtons({ image, text }: { image?: () => Promise<'shared' |
       if ((e as Error)?.name !== 'AbortError') flash('没能复制：可以截图发出去');
     }
   };
+  const url = link?.();
   return (
     <div className="today-share">
       {image && <button type="button" onClick={onImage}>分享图片</button>}
-      <button type="button" className={image ? 'is-plain' : ''} onClick={onText}>复制文字</button>
+      <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')}>复制文字</button>
+      {url && <button type="button" className="is-plain" onClick={() => copy(() => url, '链接已复制，对方点开就是这一天')}>复制链接</button>}
       <p role="status" className={msg ? '' : 'sr'}>{msg}</p>
     </div>
   );

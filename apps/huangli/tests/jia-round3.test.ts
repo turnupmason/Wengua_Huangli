@@ -49,7 +49,7 @@ describe('我家摘要与必填', () => {
     expect(home).toContain('按家挑：大门朝南');
     expect(home).toContain('奶茶店大门朝东');
     expect(home).toContain('孩子：宝宝属马');
-    expect(jiaSummary(jia, '奶茶店')).toContain('按奶茶店挑：大门朝东（老说法叫坐酉山）；另有家大门朝南');
+    expect(jiaSummary(jia, '奶茶店')).toContain('按奶茶店挑：大门朝东（老说法叫坐酉山）；另有住家大门朝南（老说法叫坐子山）'); // 第五轮 B-07、B-50：另一处也写坐山；「住家」
     expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '子' })).toBe('你属马；大门朝南（老说法叫坐子山）');
   });
   it('只看人的事只要生日', () => {

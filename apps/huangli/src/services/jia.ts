@@ -38,7 +38,8 @@ export interface Jia {
   /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。shop：是店铺（分店）、公司、厂房，开业、签约按它的大门朝向排时辰（D-0021 第 20 点）。 */
   places?: { name: string; shan: string; shop?: boolean }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
-  kids?: { name: string; birth: string }[];
+  /** sex、time：性别与出生时刻（选填，第五轮 B-18：起名时直接带入，不用再选一次）。 */
+  kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string }[];
   /** 长辈（D-0021 第 23 点，B-17、F-35）：最多 2 位，只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
   elders?: { name: string; year: number }[];
   /** 家有孕妇（D-0021 第 23 点，B-27）：勾了才显示胎神提醒。 */
@@ -56,6 +57,8 @@ export const SINGLE_NAME = '我';
 const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
 /** 页面上说「按谁看」：一个人又没起名时说「你」，其余「『爸妈家』」（第四轮 B-02）。 */
 export const setWho = (j: Jia) => (j.single && autoName(j.name) ? '你' : j.name ? `「${j.name}」` : '你家');
+/** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
+export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || (autoName(j.name) ? '我' : j.name!) : autoName(j.name) ? '我家' : j.name!);
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
 
@@ -291,7 +294,7 @@ const HOUR_HOUSE = new Set<string>(['kaiye', 'qiyue']);
 export const shopHour = (event?: string) => !!event && HOUR_HOUSE.has(event);
 /** 这件事要不要问「按哪一处的大门朝向挑」：等级看房子朝向的，有另外的地方就问；开业、签约有店铺才问。 */
 export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && needsHouse(event));
-/** 没选过时默认哪一处（第四轮 B-01）：搬家、装修这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业、签约是第一家店铺；其余是家。 */
+/** 没选过时默认哪一处（第四轮 B-01）：搬家、动土这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业、签约是第一家店铺；其余是家。 */
 export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? j.places?.find((p) => p.shop)?.name : event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
 
 /**

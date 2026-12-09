@@ -1,0 +1,153 @@
+/** 第五轮试用 B（我家）、E（分享）区「可直接改」的几处：只改显示、说法与请求里带什么，不改等级。 */
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { chongLine, jiBody, shareHeed, shareReasons, todayShare } from '../src/domain/share';
+import { shareFam, type Jia } from '../src/services/jia';
+import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
+import { PickView, type PickRoute } from '../src/ui/PickView';
+import type { AlmanacJudgedData } from '../src/domain/almanacShared';
+
+const putSets = (sets: Jia[], cur = 0) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur, sets }));
+const route = (r: Partial<PickRoute>): PickRoute => ({ event: 'jiaqu', month: '2027-03', date: null, bride: '', groom: '', ...r });
+const bodies: string[] = [];
+beforeEach(() => {
+  localStorage.clear();
+  bodies.length = 0;
+  vi.stubGlobal('fetch', vi.fn((u: string, init?: RequestInit) => (bodies.push(`${decodeURIComponent(u)} ${String(init?.body ?? '')}`), new Promise(() => {}))));
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const ajie: Jia = { name: '我们俩', engaged: true, nanName: '阿杰', birth: '1990-08-20', nvName: '小唐', nvBirth: '2001-03-15', lead: '妻子' };
+
+describe('婚嫁生肖框（B-01、B-02、B-33）', () => {
+  it('以新娘为主：名字仍对男方、女方，不对调', () => {
+    putSets([ajie]);
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({})} onRoute={() => {}} />);
+    expect(screen.getByText('阿杰（男方）生肖')).toBeTruthy();
+    expect(screen.getByText('小唐（女方）生肖')).toBeTruthy();
+    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
+    expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
+  });
+  it('订婚也能选新人生肖', () => {
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'dinghun' })} onRoute={() => {}} />);
+    expect(screen.getByLabelText('女方生肖')).toBeTruthy();
+  });
+  it('新人生肖不带进别的事的请求（E-26）', async () => {
+    putSets([{ single: true, birth: '1990-06-15', shan: '子' }]);
+    localStorage.setItem('huangli.couple', JSON.stringify({ bride: '寅', groom: '辰' }));
+    render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2099-01' })} onRoute={() => {}} />);
+    await waitFor(() => expect(bodies.some((b) => b.includes('"e":"banjia"'))).toBe(true));
+    expect(bodies.some((b) => /"(couple|b|g)":/.test(b))).toBe(false);
+  });
+});
+
+describe('链接带的另一处房子（E-25、E-13）', () => {
+  it('当前这一套没有这一处：说一声，能切到有的那一套；不带自己起的地名', () => {
+    putSets([{ name: '爸妈家', single: true, birth: '1960-01-01', shan: '卯' }, { name: '我们家', single: true, birth: '1990-06-15', places: [{ name: '新房', shan: '子' }] }]);
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'dongtu', month: '2027-01', date: '2027-01-05', place: '新房' })} onRoute={() => {}} />);
+    expect(screen.getByText(/链接是按分享人那边一处房子的大门朝向挑的/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '切到「我们家」' })).toBeTruthy();
+  });
+  it('没填「我家」的人：说是通用结论，不说「你的我家」', () => {
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-23', place: '新租的房' })} onRoute={() => {}} />);
+    expect(screen.getByText(/下面是通用结论（不按哪一处房子算）/)).toBeTruthy();
+  });
+});
+
+describe('为谁办（E-32、B-40）', () => {
+  it('同一年生的两个孩子，链接带序号认得出第二个', () => {
+    putSets([{ single: true, birth: '1990-06-15', kids: [{ name: '甲宝', birth: '2020-03-01' }, { name: '乙宝', birth: '2020-09-01' }] }]);
+    const seen: PickRoute[] = [];
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'titou', who: '庚子2' })} onRoute={(r) => seen.push(r)} />);
+    expect(screen.getByRole('button', { name: '乙宝' }).getAttribute('aria-pressed')).toBe('true');
+    expect(seen.at(-1)?.who).toBe('庚子2');
+  });
+  it('考试不列不满三岁的孩子', () => {
+    putSets([{ single: true, birth: '1990-06-15', kids: [{ name: '小希', birth: new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10) }] }]);
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'kaoshi' })} onRoute={() => {}} />);
+    expect(screen.queryByRole('button', { name: '小希' })).toBeNull();
+  });
+});
+
+describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
+  const save = () => screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
+  it('加了一个孩子什么都没填，不挡保存', () => {
+    render(<JiaCard />);
+    fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1990-06-15' } });
+    fireEvent.click(screen.getByRole('button', { name: '＋ 加一个孩子' }));
+    expect(save().disabled).toBe(false);
+  });
+  it('1901 年以前的生日不能存', () => {
+    render(<JiaCard />);
+    fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1850-01-01' } });
+    expect(save().disabled).toBe(true);
+    expect(screen.getByText(/生日早于 1901 年/)).toBeTruthy();
+  });
+  it('准备结婚两人都填了，不用选以谁为主', () => {
+    render(<JiaCard />);
+    fireEvent.click(screen.getByRole('button', { name: '准备结婚' }));
+    fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1990-06-15' } });
+    fireEvent.change(document.querySelector('input[name="nvBirth"]')!, { target: { value: '1992-03-01' } });
+    expect(save().disabled).toBe(false);
+  });
+});
+
+describe('摘要（B-07、B-09、B-20、B-21）', () => {
+  const j: Jia = { single: true, birth: '1990-06-15', noHouse: true, places: [{ name: '美甲店', shan: '子', shop: true }, { name: '新房', shan: '酉' }] };
+  it('只有店铺一处时写店名；另一处写坐山、标店铺', () => {
+    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南（老说法叫坐子山）；另有新房大门朝东（老说法叫坐酉山）');
+    expect(jiaSummary({ ...j, places: [j.places![0]] }, '美甲店')).toContain('美甲店（店铺）大门朝南');
+  });
+  it('不看房子的事只写人', () => {
+    expect(jiaSummary(j, '', true)).not.toContain('新房');
+    expect(jiaSummary(j, '', true)).toContain('这件事不看房子朝向');
+  });
+});
+
+describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', () => {
+  it('按谁算用这一套的名字', () => {
+    expect(shareFam({ single: true })).toBe('我');
+    expect(shareFam({ single: true, nanName: '王姐' })).toBe('王姐');
+    expect(shareFam({ name: '我们家' })).toBe('我家');
+    expect(shareFam({ name: '张哥家' })).toBe('张哥家');
+  });
+  it('冲煞：点名冲到谁；家里都核过、小事不再叫人请择日师', () => {
+    expect(chongLine('甲子')).toContain('请择日师再看');
+    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马），只作提醒，办事时留意');
+    expect(chongLine('甲子', { known: true })).toBe('这天冲属马、煞南');
+    expect(chongLine('甲子', { small: true })).toBe('这天冲属马、煞南');
+  });
+  const z = (yes: string[], no: string[], why: string[] = [], xz?: AlmanacJudgedData['zonghe'] extends infer T ? T extends { xz?: infer X } ? X : never : never) =>
+    ({ date: '2027-01-05', level: '吉', ganzhi: '甲子', lunarLabel: '腊月初八', reasons: [], ji: [], cautions: [], jianchu: '成', zonghe: { tier: '次吉', yes, no, why: ['综合', ...why], key: [], xz } }) as unknown as AlmanacJudgedData;
+  it('「只有《X》说不宜」不说两遍；整年朝向的提醒缩成一句', () => {
+    const j = z(['玉匣记', '鳌头'], ['臞仙']);
+    const why = shareReasons(j);
+    expect(why.some((w) => w.includes('只有《臞仙肘后神枢》说不宜'))).toBe(true);
+    expect(shareHeed(j, why)).not.toContain('只有');
+    const j2 = z(['玉匣记', '鳌头', '协纪'], [], [], { veto: [], minor: [], good: [], notes: ['年克山家、阴府太岁：各书不一'] } as never);
+    expect(shareHeed(j2, [])).toBe('这一年房子朝向稍有不利（各书说法不一），已按降一等算');
+  });
+  it('黄道吉日改说黄道日；「很合（…（…）…）」不套括号', () => {
+    const j = z(['玉匣记', '鳌头'], [], ['黄道'], { veto: [], minor: [], good: ['本命甲天乙贵人在子日'], notes: [] } as never);
+    const why = shareReasons({ ...j, zonghe: { ...j.zonghe!, tier: '上吉' } }, { 甲: '我' }, true, '我');
+    expect(why).toContain('这天是黄道日');
+    expect(why.join('；')).toMatch(/和我很合：这天有我出生年的「贵人」（主有人相助），古书说吉，升一等/);
+  });
+  it('今日分享：神煞名和事项分开说', () => {
+    const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间5时50分交冬至' });
+    expect(jiBody(t)).toBe('祈福还愿（这天逢月破（破日），大事都不宜）');
+    expect(t.jiesu).toBe('做冬');
+    expect(t.jieTime).toBe('北京时间5时50分交冬至');
+  });
+});
+
+// 点了「按哪一套资料看」会把资料留在 jia.ts 的页内缓存里，放最后，免得影响别的用例
+describe('换套（B-02）', () => {
+  it('打开别人分享的生肖后，点自己的那一套就用那一套的新人', () => {
+    putSets([{ name: '我们家', single: true, birth: '1985-01-01' }, { ...ajie, name: '女儿婚事' }]);
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ bride: '寅', groom: '子' })} onRoute={() => {}} />);
+    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('子');
+    fireEvent.click(screen.getByRole('button', { name: '女儿婚事' }));
+    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
+    expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
+  });
+});
