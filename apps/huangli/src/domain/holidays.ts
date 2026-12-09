@@ -1,5 +1,5 @@
 /**
- * 节假日（第三轮 F-05，D-0020「按建议执行」）：日历上标中国大陆、香港、台湾（第四轮 O-02，D-0021）、新加坡、马来西亚（第五轮 O-04，D-0022）的假日，可勾「只看周末和假日」。只标日子，不改择日等级。
+ * 节假日（第三轮 F-05，D-0020「按建议执行」）：日历上标中国大陆、香港、台湾（第四轮 O-02，D-0021）、新加坡、马来西亚（第五轮 O-04，D-0022）、美国联邦假日（D-0022）的假日，可勾「只看周末和假日」。只标日子，不改择日等级。
  *
  * 两种来源，分开写：
  * 1. 已公布的年份：照官方公告逐日录入，含大陆的调休上班日、香港的补假。
@@ -27,11 +27,16 @@
  *    - 香港：《公众假期条例》（第 149 章）列的 17 天公众假期；逢星期日的补假以政府每年公布为准，这里不推。
  * 2026 年以前不收（已经过去，日历上只淡显）。每年 11、12 月官方公布下一年安排后，把那一年加进 CN_PUBLISHED、HK_PUBLISHED。
  *
+ * 3. 美国联邦假日（D-0022 第 36 点，F-22）：5 U.S.C. §6103(a) 列的 11 天，按固定规则逐年算，不用等公告——
+ *    元旦 1/1、马丁·路德·金纪念日（1 月第三个周一）、总统日（2 月第三个周一）、阵亡将士纪念日（5 月最后一个周一）、
+ *    六月节 6/19、独立日 7/4、劳工节（9 月第一个周一）、哥伦布日（10 月第二个周一）、退伍军人节 11/11、感恩节（11 月第四个周四）、圣诞节 12/25。
+ *    逢周六在前一天（周五）补假、逢周日在后一天（周一）补假（§6103(b)、第 11582 号行政令）；次年元旦逢周六，补假落在当年 12/31。
+ *
  * 这个文件用到农历库，按需加载（第三轮 M-08：农历库不进首屏）。
  */
 import { Lunar, Solar } from 'lunar-javascript';
 
-export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my';
+export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my' | 'us';
 /** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
 export interface Holiday { name: string; work?: true; guess?: true }
 
@@ -128,6 +133,31 @@ export function easter(y: number): string {
   return `${y}-${pad(month)}-${pad(day)}`;
 }
 
+const weekdayOf = (ymd: string) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
+/** 某年某月第 n 个星期 w（0＝周日）；n = -1 是最后一个。 */
+function nthWeekday(y: number, m: number, w: number, n: number): string {
+  if (n > 0) { const first = weekdayOf(`${y}-${pad(m)}-01`); return `${y}-${pad(m)}-${pad(1 + ((w - first + 7) % 7) + (n - 1) * 7)}`; }
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = weekdayOf(`${y}-${pad(m)}-${pad(lastDay)}`);
+  return `${y}-${pad(m)}-${pad(lastDay - ((last - w + 7) % 7))}`;
+}
+/** 美国联邦假日（含补假）：[日期, 名]。 */
+export function usFederal(y: number): [string, string][] {
+  const fixed: [string, string][] = [[`${y}-01-01`, '元旦'], [`${y}-06-19`, '六月节（Juneteenth）'], [`${y}-07-04`, '独立日'], [`${y}-11-11`, '退伍军人节'], [`${y}-12-25`, '圣诞节']];
+  const out: [string, string][] = [
+    [nthWeekday(y, 1, 1, 3), '马丁·路德·金纪念日'], [nthWeekday(y, 2, 1, 3), '总统日'], [nthWeekday(y, 5, 1, -1), '阵亡将士纪念日'],
+    [nthWeekday(y, 9, 1, 1), '劳工节'], [nthWeekday(y, 10, 1, 2), '哥伦布日'], [nthWeekday(y, 11, 4, 4), '感恩节'],
+  ];
+  for (const [d, name] of fixed) {
+    out.push([d, name]);
+    const wd = weekdayOf(d);
+    // 元旦逢周六的补假在上一年 12/31，由上一年的表放
+    if (wd === 6 && d.slice(5) !== '01-01') out.push([addDays(d, -1), `${name}（补假）`]);
+    if (wd === 0) out.push([addDays(d, 1), `${name}（补假）`]);
+  }
+  return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+
 function yearTable(y: number, region: HolidayRegion): Map<string, Holiday> {
   const out = new Map<string, Holiday>();
   if (y < FIRST_YEAR || y > 2099) return out;
@@ -149,6 +179,12 @@ function yearTable(y: number, region: HolidayRegion): Map<string, Holiday> {
     put(lunar(y, 5, 5), '端午节', g);
     put(lunar(y, 8, 15), '中秋节', g);
     for (let i = 1; i <= 3; i++) put(`${y}-10-0${i}`, '国庆节', g);
+    return out;
+  }
+  if (region === 'us') {
+    for (const [d, name] of usFederal(y)) put(d, name);
+    // 次年元旦逢周六：补假在今年 12/31
+    if (weekdayOf(`${y + 1}-01-01`) === 6) put(`${y}-12-31`, '元旦（补假）');
     return out;
   }
   if (region === 'tw') {
@@ -187,5 +223,5 @@ export function holidayOf(date: string, region: HolidayRegion): Holiday | null {
   if (!cache.has(k)) cache.set(k, yearTable(y, region));
   return cache.get(k)!.get(date) ?? null;
 }
-/** 这一年的放假安排是不是还没公布（或没收录）：大陆、香港只按法定规则推了节日；台湾、新加坡、马来西亚什么都不标。 */
-export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
+/** 这一年的放假安排是不是还没公布（或没收录）：大陆、香港只按法定规则推了节日；台湾、新加坡、马来西亚什么都不标；美国按规则逐年算，不存在没公布。 */
+export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && region !== 'us' && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];

@@ -96,7 +96,25 @@ export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」
   const far = ji.includes('出行远行');
-  return huang ? { text: '总的来说：平常的一天，没有特别宜的事，小事可以办。', good: true } : { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常'}。`, good: false };
+  // D-0022 第 35 点（H-30）：宜栏空时说「没有特别宜办的大事」，不像通用栏漏了
+  return huang ? { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true } : { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常'}。`, good: false };
+}
+
+/**
+ * 节日当天总评先说的节俗（D-0022 第 35 点，H-01：春节总评原来先说「宜学手艺、穿耳洞」）。
+ * 键是撕页的节日名（server/almanac.ts festOf，「元宵节」写作「元宵」）或节气名；只写通行节俗，取自今日页节俗栏（server/today-extra.ts JIESU，民间习俗）。
+ * 春节一句照裁决原话「拜年、出门照常」。
+ */
+export const FEST_LEAD: Record<string, string> = {
+  春节: '拜年、出门照常', 元宵: '赏花灯、吃元宵', 端午: '吃粽子、挂艾草菖蒲', 七夕: '拜七姐、乞巧', 中元: '祭祖', 中秋: '赏月、吃月饼、一家团圆',
+  重阳: '登高、敬老', 腊八: '喝腊八粥', 除夕: '吃团年饭、守岁', 清明: '扫墓祭祖、踏青', 冬至: '做冬、拜祖先、一家团圆',
+};
+/** 节日这一句：节日名或节气名有节俗的给「春节：拜年、出门照常。」；这天书上忌出行远行时，「出门照常」改说出远门另挑（如 2026 年春节）。 */
+export function festLead(names: string[], ji: string[]): string {
+  const n = names.find((x) => x && FEST_LEAD[x]);
+  if (!n) return '';
+  const t = FEST_LEAD[n];
+  return `${n}：${ji.includes('出行远行') && t.includes('出门照常') ? t.replace('出门照常', '走亲戚照常；出远门（出差、旅行）最好改天') : t}。`;
 }
 
 /** 九星值日（《玉匣记》金符经）白话。 */

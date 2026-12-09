@@ -2,13 +2,13 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useEffect, useState } from 'react';
-import { MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { shareTodayImage, todayImageContent } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
-import { leafSummary, starPlain } from '../domain/plain';
+import { laoJi, leafSummary, starPlain } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
@@ -28,6 +28,64 @@ const cnDate = (date: string) => cnDay(date).join(' ');
  * 快捷事项（第五轮 Q-15、H-07：年轻人常看的出行、理发、考试排前头；H-13：面试当天看「应试赴考」，入职另一颗；H-25：加白事直达）。
  */
 const QUICK: [EventId, string][] = [['chuxing', '出行'], ['titou', '理发'], ['kaoshi', '考试面试'], ['jiaqu', '结婚'], ['banjia', '搬家'], ['kaiye', '开业'], ['zhuangxiu', '装修'], ['shangren', '入职'], ['manyue', '宝宝满月'], ['anzang', '出殡安葬'], ['saomu', '上坟'], ['zaizhong', '种地']];
+/** 常看的几件（D-0022 第 35 点，H-41）：默认出行、理发、签约、搬家，可换（最多 5 件），存本机。 */
+const OFTEN_KEY = 'huangli.often';
+const OFTEN_DEFAULT: EventId[] = ['chuxing', 'titou', 'qiyue', 'banjia'];
+const OFTEN_MAX = 5;
+const IDS = new Set(EVENT_LIST.map((e) => e.id));
+function readOften(): EventId[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(OFTEN_KEY) ?? 'null');
+    if (Array.isArray(v)) return v.filter((x): x is EventId => IDS.has(x)).slice(0, OFTEN_MAX);
+  } catch {
+    /* 读不到用默认 */
+  }
+  return OFTEN_DEFAULT;
+}
+const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)?.label ?? id;
+/** 这件事这天在通用宜忌里是宜、忌还是平（书上没列）；诸事不宜、月忌、杨公忌的日子没列的也算忌。同一判定的新名字（宝宝满月→宴客）看原来那一件。 */
+export function oftenMark(id: EventId, f: Pick<AlmanacLeafData, 'yi' | 'ji'>): '宜' | '忌' | '平' {
+  const l = labelOf(ruleOf(id));
+  return f.yi.includes(l) ? '宜' : f.ji.includes(l) || f.ji.includes('诸事不宜') || !!laoJi(f.ji) ? '忌' : '平';
+}
+function OftenRow({ date, onPick }: { date: string; onPick: (e: EventId, date?: string) => void }) {
+  const [ids, setIds] = useState(readOften);
+  const [edit, setEdit] = useState(false);
+  const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const f = leaf?.date === date ? leaf : null;
+  const save = (v: EventId[]) => {
+    setIds(v);
+    try {
+      localStorage.setItem(OFTEN_KEY, JSON.stringify(v));
+    } catch {
+      /* 私密窗口等：只在本页生效 */
+    }
+  };
+  const short = (id: EventId) => QUICK.find(([e]) => e === id)?.[1] ?? labelOf(id);
+  return (
+    <section className="today-often" aria-label="常看的几件">
+      <p>
+        <span>{date === ymd(new Date()) ? '今天' : '这天'}常看的：</span>
+        {ids.map((id) => {
+          const m = f && oftenMark(id, f);
+          return (
+            <button key={id} type="button" onClick={() => onPick(id, date)} aria-label={`${labelOf(id)}${m ? `：${m}` : ''}，点了看这个月哪天合适`}>
+              {short(id)}{m && <b className={m === '宜' ? 'is-yi' : m === '忌' ? 'is-ji' : ''}>{m}</b>}
+            </button>
+          );
+        })}
+        <button type="button" className="today-often-edit" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? '好了' : '换'}</button>
+      </p>
+      {edit && (
+        <div className="today-often-pick">
+          <small>点下面的事加进来（最多 {OFTEN_MAX} 件），点「×」去掉。宜、忌照这天通用的宜忌，「平」是书上这天没特别说。</small>
+          <p>{ids.map((id) => <button key={id} type="button" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`去掉${labelOf(id)}`}>{short(id)} ×</button>)}</p>
+          {ids.length < OFTEN_MAX ? <EventPicker value={null} onPick={(e) => !ids.includes(e) && save([...ids, e])} search /> : <small>已经 {OFTEN_MAX} 件了，先去掉一件再加。</small>}
+        </div>
+      )}
+    </section>
+  );
+}
 /** 下一个周末：看的是周六就到周日，其余到下一个周六（第五轮 H-09：看周末要连点几下）。 */
 export const weekendOf = (date: string) => {
   const wd = new Date(`${date}T12:00:00`).getDay();
@@ -115,10 +173,12 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
         {date === today && new Date().getHours() < 5 && <p className="today-note">已过半夜 0 点，这一页是今天 {cnDay(date)[0].slice(5)}；你说的「明天」是 {cnDay(addDays(date, 1))[0].slice(5)}。</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief hol={hol ? (hol.work ? '调休上班' : `${hol.name}${region === 'hk' ? '，公众假期' : '，放假'}`) : undefined} onJia={openJia} after={z && todayHoursLine(z.hours) ? <p className="leaf-hours">{todayHoursLine(z.hours)}<button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>看十二时辰 ›</button></p> : null} />
+        {/* D-0022 第 35 点（H-41、H-10）：常看的几件放在日子上面，宜忌栏照书上原序不动 */}
+        <OftenRow date={date} onPick={onPick} />
+        <AlmanacLeaf date={date} member={member} free={free} brief hol={hol ? (hol.work ? '调休上班' : `${hol.name}${region === 'hk' ? '，公众假期' : region === 'us' ? '，联邦假日' : '，放假'}`) : undefined} onJia={openJia} after={z && todayHoursLine(z.hours) ? <p className="leaf-hours">{todayHoursLine(z.hours)}<button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>看十二时辰 ›</button></p> : null} />
         <NextGood date={date} onGo={go} />
-        {/* 第四轮 B-38：今日页也能切按哪一套「我家」看 */}
-        {member && <SetSwitch />}
+        {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
+        <SetSwitch />
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
         {jiaOpen && <div className="today-jia"><JiaCard /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
