@@ -240,7 +240,8 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     id: 'taishen',
     title: '胎神占方',
     // 一句白话：日胎神、月胎神都在主行里（第三轮 H-06：月胎神藏在「看依据」里；n2：没有孕妇的不用管）
-    now: `这天在${taishenPlace(ts.zhan)}一带、${taishenFang(ts.fang)}；这个月在${taishenPlace(tsMonth)}。家里没有孕妇不用管。`,
+    // 第五轮 H-49：月胎神按农历月（同一个节气月里前后会不同），主行就说明
+    now: `这天在${taishenPlace(ts.zhan)}一带、${taishenFang(ts.fang)}；农历这个月在${taishenPlace(tsMonth)}。家里没有孕妇不用管。`,
     rows: [
       [`${f.ganzhi}日`, taishenOf(f.ganzhi)],
       [`农历${MONTH_CN[Math.abs(lunar.getMonth()) - 1]}月`, tsMonth],

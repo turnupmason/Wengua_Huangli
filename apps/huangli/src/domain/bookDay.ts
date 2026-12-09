@@ -133,7 +133,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('凶神', cell.xiong.join('、')),
         { label: '宜', text: cell.yi.length ? cell.yi.join('、') : cell.yi_raw || '诸事不宜' },
         ...line('喜神方位', page.xishen),
-        ...line('贵神方位', page.guishen),
+        // 第五轮 H-47：这一栏照原书逐日所列，起法与「今日」页按《协纪》日干天乙贵人（白天、夜里各一方）不同，书中没说起法
+        ...line('贵神方位', page.guishen && `${page.guishen}（原书逐日所列；「今日」页按《协纪辨方书》的天乙贵人分白天、夜里，起法不同，两说并存）`),
       ],
     });
   }

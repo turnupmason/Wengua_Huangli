@@ -242,6 +242,20 @@ export function bjLocal(text: string, date: string, tz?: string): string {
   });
 }
 
+/**
+ * 交节那句（jiaojieOf 经 bjLocal 注了当地时间）：当地是前一天交的，这天整天都在交节以后；当地是后一天交的，整天都在交节以前（第五轮 O-03 y2）。
+ * 时辰盘已按同一时刻比（服务器 tz），这一句跟着改，不再说「交节以前的时辰仍属上个月」。
+ */
+export function jieLocalDay(text: string, date: string): string {
+  const m = /^(\S+?（当地(\d+)月(\d+)日\S+?）交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
+  if (!m) return text;
+  // 节不会落在 1 月 1 日前后（小寒在 1 月 5、6 日），月日直接比
+  const local = Number(m[2]) * 100 + Number(m[3]);
+  const here = Number(date.slice(5, 7)) * 100 + Number(date.slice(8));
+  if (local === here) return text;
+  return local < here ? `${m[1]}：当地这一整天都在交节以后，按节气算${m[4]}` : `${m[1]}：当地这一整天都还在交节以前，仍属${m[5]}`;
+}
+
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 // ---------------------------------------------------------------- 服务器答复的格式（/api/almanac）
