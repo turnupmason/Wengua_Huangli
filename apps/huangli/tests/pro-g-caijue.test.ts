@@ -11,7 +11,7 @@ describe('G-01 师傅自定日期', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   it('自定的日子须写意见；写了才能定稿，快照标「师傅自定」并照存判语', () => {
     const c = { ...base(), choices: { banjia: { date: bad.date, custom: true } } };
-    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）的日子是师傅自定的（不在候选里），须写明意见');
+    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）的日子是师傅自定的（不在候选里），须写明意见（这一项下面的「师傅意见」栏）');
     const v = finalize({ ...c, choices: { banjia: { ...c.choices.banjia, note: '宅主另有安排（示例）' } } }, () => bad).finals[0];
     expect(v.items[0].dateSource).toBe('师傅自定');
     expect(v.items[0].judged?.zonghe?.tier).toBe(bad.zonghe?.tier);
@@ -28,8 +28,9 @@ describe('G-01 师傅自定日期', () => {
 describe('G-06 冲煞加岁数', () => {
   it('虚岁按办事那年（立春换年）算，取最近一轮', () => {
     // 2027-02-04 甲寅日冲戊申，丁未年：1968 年生，虚岁 60
-    expect(chongLine('2027-02-04')).toBe('冲猴（戊申）煞北，属猴 60 岁者回避');
-    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S）煞[东南西北]，属\S \d+ 岁者回避$/);
+    // 第五轮 G-69、G-74：不说「回避」；再大一轮到 100 岁也列
+    expect(chongLine('2027-02-04')).toBe('冲猴（戊申）煞北，属猴 60 岁者当天宜谨慎');
+    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S）煞[东南西北]，属\S \d+(、\d+)? 岁者当天宜谨慎$/);
   });
   it('红单日期写汉字', () => {
     expect(cnDate('2027-03-15')).toBe('二〇二七年三月十五日');

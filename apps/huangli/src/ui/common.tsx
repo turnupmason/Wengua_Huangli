@@ -461,7 +461,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）
       <div className={`alm-rank-row is-${kind}${kind === 'best' && tierOf(days[0]) === '平' ? ' is-flat' : ''}`}>
         <p className="alm-rank-head">
-          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : '本月最好') : gentle ? '请避开' : '最凶'}</i>
+          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i>
           {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : '的一天（只是「平」，古书说法不一，最好另挑月份）') : '最好的一天') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
         </p>
         {days.map((d) => (
@@ -487,7 +487,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
-          <summary>{gentle ? '这个月请避开的一天（点开看）' : '这个月最该避开的一天（点开看）'}</summary>
+          <summary>{scope === '本月' ? '这个月' : `${scope}`}{gentle ? '请避开的一天（点开看）' : '最该避开的一天（点开看）'}</summary>
           {row('worst', rank.worst)}
         </details>
       ) : (
