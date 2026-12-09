@@ -329,7 +329,7 @@ function HehunTool() {
                 ))}
               </ul>
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法，只作参考' : `老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚' })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法，只作参考' : `老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
                 <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
                 <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
                 {shared && <span>{shared}</span>}

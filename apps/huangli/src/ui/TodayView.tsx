@@ -6,7 +6,7 @@ import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeaf
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
-import { shareTodayImage, todayImageContent } from '../domain/shareImage';
+import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, leafSummary, starPlain } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
@@ -445,5 +445,5 @@ function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
   // 第五轮 E-39：节俗、交节时刻；E-22：复制文字带这一天的链接（图上仍印品牌网址）
   const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei'), { jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const;
   const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
-  return <ShareButtons disabled={leaf?.date !== date} image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
+  return <ShareButtons disabled={leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

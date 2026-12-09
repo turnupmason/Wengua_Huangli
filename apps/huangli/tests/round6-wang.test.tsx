@@ -93,7 +93,7 @@ describe('出错与离线（M 区）', () => {
     expect(errText(new Error('almanac 400'), '择日')).toMatch(/^择日查不到：可能没有这一天，或超出可查范围/);
   });
   it('M-18 内容没取到时分享按钮不能按', () => {
-    render(<ShareButtons disabled image={async () => ''} text={() => 'x'} />);
+    render(<ShareButtons disabled image={async () => null} text={() => 'x'} />);
     expect((screen.getByRole('button', { name: '分享图片' }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: '复制文字' }) as HTMLButtonElement).disabled).toBe(true);
   });
