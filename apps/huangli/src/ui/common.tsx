@@ -34,6 +34,7 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
   return (date, withQi) => jieLocalDay(bjLocal(jjMod?.jiaojieOf(date, withQi) ?? '', date), date);
 }
 /** 时辰盘里按你家算的那几条译成白话。 */
+// 第六轮 B-15：选日子传了 name 的，「看依据」里的你家项也按称呼写（新娘（小唐），不写「女方」）
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
 
 /**
@@ -644,8 +645,8 @@ export function HourList({ hours, name, ppl, shop }: { hours: ZiliaoHour[]; name
               <p className="zl-shuo">{shuo(h)}</p>
               {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
                 <ul className="zl-marks">
-                  {h.good.map((x, i) => <li key={i} className="is-ji"><i>吉</i>{mineXz(x, jia.single)}</li>)}
-                  {h.bad.map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{mineXz(x, jia.single)}</li>)}
+                  {h.good.map((x, i) => <li key={i} className="is-ji"><i>吉</i>{name && x.startsWith('你家：') ? `你家：${name(x.slice(3))}` : mineXz(x, jia.single)}</li>)}
+                  {h.bad.map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{name && x.startsWith('你家：') ? `你家：${name(x.slice(3))}` : mineXz(x, jia.single)}</li>)}
                   {[...new Set(h.notes)].map((x, i) => <li key={i} className="is-notice"><i>注意</i>{pplText(x.replace(/^[^：]*注意：/, ''), ppl, shop)}</li>)}
                 </ul>
               )}
