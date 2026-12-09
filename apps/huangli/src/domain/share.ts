@@ -83,7 +83,7 @@ export function shareHeed(j: AlmanacJudgedData, why: string[], owners?: Record<s
   return shareCaution(j, owners, single)
     .replace(/只有(《[^》]+》)说不宜(：[^；]*)?；说可以的有 \d+ 部/, (all, b: string, w?: string) => (why.some((x) => x.includes(`只有${b}说不宜`)) ? (w ? `${b}说不宜的原因${w}` : '') : all))
     .replace(/^只搬进去、不动工就不受影响.*$/, '房子朝向今年有些不利，只搬进去、不动工就不受影响')
-    .replace(/^(「年运克」「阴府太岁」各书说法不一|房子坐的那一方（大门背后）今年(的年运克它|逢阴府太岁)).*$/, '这一年房子朝向稍有不利（各书说法不一），已按降一等算')
+    .replace(/^(「年克山家」「阴府太岁」各书说法不一|房子坐的那一方（大门背后）今年(被这一年的年份五行所克|逢阴府太岁)).*$/, '这一年房子朝向稍有不利（各书说法不一），已按降一等算')
     .replace(/^；|；$/g, '');
 }
 

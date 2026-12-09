@@ -370,6 +370,8 @@ export interface AlmanacZonghe {
   xz?: { cls: string; veto: string[]; minor: string[]; good: string[]; notes: string[] };
   /** 不算整年那几条（岁破、三煞、年运克、阴府、婚凶年、太岁冲新人）时的等级与那几条（1.25.0「退一步」，只作参考，等级不变）。 */
   unYear?: { tier: ZongTier; why: string[] };
+  /** 别的书有没有这件事的名目（只作说明：页面据此推「为什么是这一等」，第六轮 A-26；不影响等级）。 */
+  mapped?: boolean;
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {

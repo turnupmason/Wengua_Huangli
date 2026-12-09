@@ -134,7 +134,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...(wgDown.length ? [`${wgDown.join('、')}日（${wgDown.map((x) => (x === '归忌' ? '《协纪》忌远回、归家' : event === 'banjia' ? '《协纪》等忌入宅、移徙' : '《协纪》《永吉》忌远行')).join('；')}），降一等`] : []),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
-  return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
+  return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
 /**
