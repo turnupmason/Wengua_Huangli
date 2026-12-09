@@ -990,6 +990,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       {dayTags(f).length > 0 && <small className="is-jj">{dayTags(f).join(' · ')}</small>}
                       {f.date === dingShift && <small className="is-jj">满月逢丁，按古书前移一日</small>}
                       {xph(f).length > 0 && <small className="is-jj">{xph(f).join('、')}（只提醒）</small>}
+                      {/* D-0022 第 5 点：冲到家里另一位（不主事的），列表上直接标，不降等 */}
+                      {nvZhi && isChong(f.ganzhi[1], nvZhi) && <small className="is-jj">冲{owners[nvZhi] ?? '家里另一位'}（属{animalOf(nvZhi)}，不降等）</small>}
                       {/* 第五轮 C-27：候选里有今天、已到傍晚，白天的时辰都过了 */}
                       {f.date === todayStr && new Date().getHours() >= 17 && <small className="is-jj">今天已到{new Date().getHours() >= 21 ? '夜里' : '傍晚'}，白天的时辰都过了</small>}
                     </span>

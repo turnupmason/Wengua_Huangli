@@ -111,7 +111,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     expect(shareFam({ name: '张哥家' })).toBe('张哥家');
   });
   it('冲煞：点名冲到谁；家里都核过、小事不再叫人请择日师', () => {
-    expect(chongLine('甲子')).toContain('请择日师再看');
+    expect(chongLine('甲子')).toBe('这天冲属马、煞南；属马的家人当天留意即可');
     expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马），只作提醒，办事时留意');
     expect(chongLine('甲子', { known: true })).toBe('这天冲属马、煞南');
     expect(chongLine('甲子', { small: true })).toBe('这天冲属马、煞南');

@@ -56,7 +56,7 @@ describe('A 区：同一处说法不打架', () => {
 describe('E 区：分享', () => {
   // E-17、E-18 的好时辰挑法已由 co 组统一到 hourSay.ts bestHours（链接 hs、文字、图同一组），测试见 round4-hours
   it('E-10、E-20：冲煞一句，不说「当天回避」', () => {
-    expect(chongLine('甲寅')).toBe('这天冲属猴、煞北；家里有属猴的人要主事、到场的，可以请择日师再看');
+    expect(chongLine('甲寅')).toBe('这天冲属猴、煞北；属猴的家人当天留意即可');
   });
   it('E-02、E-10、E-28：复制文字第一行带白话，写升等原因与冲煞', () => {
     const j = basisOf('2026-12-18', 'kaiye').judged!;

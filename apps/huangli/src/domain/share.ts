@@ -104,14 +104,14 @@ const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '
 export const shaOf = (ganzhi: string) => SHA[ganzhi[1]] ?? '';
 /**
  * 第五轮 E-09、B-04：names＝「我家」里冲到的人（点名，只作提醒）；known＝填了「我家」、家里人都核过没冲到；small＝考试、理发这类个人小事。
- * 后两种不再写「家里有属×的人……请择日师再看」。
+ * 后两种只写冲煞；其余写「属×的家人当天留意即可」（D-0022 第 5 点：不再叫人「请择日师再看」）。
  */
 export function chongLine(ganzhi: string, o: { names?: string[]; known?: boolean; small?: boolean } = {}): string {
   const a = chongOf(ganzhi);
   if (!a) return '';
   const head = `这天冲属${a}、煞${SHA[ganzhi[1]]}`;
   if (o.names?.length) return `${head}；冲到${o.names.join('、')}（属${a}），只作提醒，办事时留意`;
-  return o.known || o.small ? head : `${head}；家里有属${a}的人要主事、到场的，可以请择日师再看`;
+  return o.known || o.small ? head : `${head}；属${a}的家人当天留意即可`;
 }
 /** 这天冲的地支（日支对冲），给「我家」比生年用。 */
 export const chongZhi = (ganzhi: string) => { const i = ZHI.indexOf(ganzhi[1]); return i < 0 ? '' : ZHI[(i + 6) % 12]; };
