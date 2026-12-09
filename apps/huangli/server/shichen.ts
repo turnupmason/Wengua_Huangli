@@ -467,6 +467,10 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       const why = [pre && oldBad && '交节前仍属上个月，按上个月这天不宜', capXz && '和你家相冲', downXz && '和新人生肖相害'].filter(Boolean).join('、');
       notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，${verdict === '大吉' ? '所以仍定大吉' : `本定大吉；但${why || '再按你家的配合'}，最后算${verdict}`}`);
     }
+    // 第五轮 F-103：《臞仙》黄道逢天罡、河魁只是不表态（不算说忌），别家说宜的仍可到吉、大吉；凶神列在不利里，写明为什么还是吉
+    const kuigang = items.filter((n) => n === '天罡' || n === '河魁');
+    if (!tianmen && kuigang.length && sQx === '' && /吉/.test(verdict) && !jiBy.length)
+      notes.push(`两说：这个时辰逢${kuigang.join('、')}，《臞仙》只是不算它好（不算说忌）；${yiBy.join('')}说宜、没有书说忌，所以仍算${verdict}`);
     if (tianmen && hard)
       notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po || chongYue ? `降为凶（${h === po ? '时破' : '时冲月建'}最多算凶）` : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
 

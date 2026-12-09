@@ -852,7 +852,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {!monthFail && cells.map((c) => {
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               // 还没出生的日子也不标吉凶（第四轮 F-37）
-              // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）
+              // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）；格子里写「未满月」（第五轮 F-105：四个字在手机上挤成一串），读屏仍念「还没满月」
               const early = !!manyueFrom && c.date >= todayStr && c.date < manyueFrom;
               const past = c.date < todayStr || (!!bornOn && c.date < bornOn) || early;
               const lv = c.judged && !past ? tierOf(c.judged) : undefined;
@@ -871,7 +871,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[weekday(c.date)]}${lv ? ` ${lv}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${early ? ' 还没满月' : past ? ' 已过' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
                   {h && <i className={`alm-hol ${h.work ? 'is-work' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
                   <b>{c.day}</b>
-                  <small className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : ''}>{early ? '还没满月' : c.sub}</small>
+                  <small className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : ''}>{early ? '未满月' : c.sub}</small>
                   {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );

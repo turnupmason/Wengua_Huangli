@@ -1,0 +1,42 @@
+/** 第五轮收尾 gui 组：待核实条目里能直接改的说法（不改等级）。 */
+import { eventMonth } from '../server/almanac';
+import { shichenOf } from '../server/shichen';
+import { bjLocal, jieLocalDay } from '../src/domain/almanacShared';
+import { jiaojieOf } from '../src/domain/jiaojie';
+import { tierTrace } from '../src/domain/plain';
+
+describe('O-03 y2：海外交节那句按当地日子说', () => {
+  it('当地前一天就交了：这天整天在交节以后', () => {
+    const s = bjLocal(jiaojieOf('2026-12-07'), '2026-12-07', 'America/New_York');
+    expect(jieLocalDay(s, '2026-12-07')).toBe('北京时间10时53分（当地12月6日21时53分）交大雪：当地这一整天都在交节以后，按节气算十一月');
+  });
+  it('当地后一天才交：整天在交节以前；同一天的照旧', () => {
+    expect(jieLocalDay('北京时间23时40分（当地1月6日0时40分）交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月', '2027-01-05')).toBe(
+      '北京时间23时40分（当地1月6日0时40分）交小寒：当地这一整天都还在交节以前，仍属十一月',
+    );
+    const bj = jiaojieOf('2026-12-07');
+    expect(jieLocalDay(bj, '2026-12-07')).toBe(bj);
+    const london = bjLocal(bj, '2026-12-07', 'Europe/London');
+    expect(jieLocalDay(london, '2026-12-07')).toBe(london);
+  });
+});
+
+describe('F-55：已是上吉的，相合不再升也写出来', () => {
+  it('满月酒 12/30：几部书已定上吉，三合不升，空亡降一等', () => {
+    const d = eventMonth('2026-12', 'manyue', undefined, { gz: '丙午' }).days.find((x) => x.date === '2026-12-30')!;
+    expect(d.zonghe!.tier).toBe('次吉');
+    const t = tierTrace(d);
+    expect(t.exact).toBe(true);
+    expect(t.steps[0]).toMatch(/但已经是「上吉」，不再往上升$/);
+    expect(t.steps[1]).toMatch(/降一等成「次吉」$/);
+  });
+});
+
+describe('F-103：《臞仙》因河魁不表态，别家说宜仍大吉，写明两说', () => {
+  it('2027-03-06 坟坐午山安葬巳时', () => {
+    const h = shichenOf('2027-03-06', 'anzang', { fen: '午' }).hours.find((x) => x.zhi === '巳')!;
+    expect(h.verdict).toBe('大吉');
+    expect(h.bad.join()).toContain('河魁');
+    expect(h.notes.join()).toMatch(/逢河魁，《臞仙》只是不算它好（不算说忌）；《协纪》《鳌头》《宗镜》说宜、没有书说忌，所以仍算大吉/);
+  });
+});

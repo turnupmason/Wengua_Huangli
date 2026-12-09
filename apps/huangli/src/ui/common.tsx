@@ -15,7 +15,7 @@ import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
 import { LEAF_EVENT, OLD_NAME, downWhy, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy, jieTag, type XzName } from '../domain/hourSay';
-import { bjLocal, ymd } from '../domain/almanacShared';
+import { bjLocal, jieLocalDay, ymd } from '../domain/almanacShared';
 
 // 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
 let jjMod: typeof import('../domain/jiaojie') | null = null;
@@ -30,7 +30,7 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
     return () => void (live = false);
   }, [need]);
   // 第四轮 O-12：海外另注当地时间
-  return (date, withQi) => bjLocal(jjMod?.jiaojieOf(date, withQi) ?? '', date);
+  return (date, withQi) => jieLocalDay(bjLocal(jjMod?.jiaojieOf(date, withQi) ?? '', date), date);
 }
 /** 时辰盘里按你家算的那几条译成白话。 */
 const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);

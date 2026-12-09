@@ -227,7 +227,7 @@ describe('10 胎神占方（D-0019 第 13 条，只作提醒）', () => {
     expect(taishenPlace('占门碓')).toBe('门口、石碓（舂米的石臼）');
     expect(taishenPlace('门鸡栖')).toBe('门口、鸡窝');
     const now = sec(jiazi('甲子'), 'taishen').now;
-    expect(now).toMatch(/^这天在门口、石碓（舂米的石臼）一带、屋外东南方；这个月在\S+。家里没有孕妇不用管。$/);
+    expect(now).toMatch(/^这天在门口、石碓（舂米的石臼）一带、屋外东南方；农历这个月在\S+。家里没有孕妇不用管。$/);
     expect(sec(jiazi('癸巳'), 'taishen').now).toContain('屋里北边');
   });
   it('原书与日干、日支两表不合的五天按两表读，并写明原印', () => {

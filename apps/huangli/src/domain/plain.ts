@@ -520,6 +520,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
     const up = TIER_ORDER[TIER_ORDER.indexOf(t) - 1];
     const after = (x: string) => [xz.minor.length > 0, ygj].reduce((r, on) => (on ? dn(r) : r), x);
     if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合（${xz.good.map(px).join('；')}），升一等成「${t}」`);
+    // 第五轮 F-55：几部书已定上吉的，相合不再升（升到上吉为止），也写出来，免得同一天别的事「升了一等」这件事没升看着不一致
+    else if (xz.good.length && t === '上吉' && xz.minor.length) steps.push(`和${jw}很合（${xz.good.map(px).join('；')}），但已经是「上吉」，不再往上升`);
     if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
   }
   if (ygj) down('逢杨公忌');
