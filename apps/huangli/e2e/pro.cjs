@@ -79,7 +79,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
   assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /年月日：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「年月日」，到日为止）');
-  assert(/冲\S（\S\S）煞[东南西北]，属\S \d+ 岁者回避/.test(sheet), '日课表印冲某煞某方与岁数（G-06）');
+  // 第五轮 G-69：「回避」改「当天宜谨慎」，与选日子、分享一致
+  assert(/冲\S（\S\S）煞[东南西北]，属\S [\d、]+ 岁者当天宜谨慎/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
   const whyCells = await page.locator('.ps-table td[data-k="简要理由"]').allTextContents();
   assert(whyCells.every((t) => !/^(上吉|次吉|平|凶|大凶)/.test(t) && !/煞|利月|九星/.test(t)), `客户单不印等级、不印带煞的理由（G-09）：${whyCells.join(' | ')}`);
   assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && sheet.includes('盖章'), '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
@@ -90,7 +91,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(!INTERNAL.test(sheet), '日课表不出内部用语');
   const rowDates = dates(await page.locator('.ps-table tbody').textContent());
   assert(rowDates.join() === [...rowDates].sort().join(), `客户日课表按日期先后排：${rowDates.join(' ')}`);
-  assert(/属\S \d+ 岁者回避/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞回避，不印先后次序提醒');
+  assert(/属\S [\d、]+ 岁者当天宜谨慎/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞（宜谨慎），不印先后次序提醒');
   assert((await page.locator('.print-sheet').getByText('某师傅').count()) === 1, '署名只印一次');
   // 手机上整张 A4 按屏宽缩小：不横向滚动，纸宽不超过屏宽
   const box = await page.locator('.print-sheet').boundingBox();
