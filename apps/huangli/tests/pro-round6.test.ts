@@ -6,7 +6,7 @@ import { eventMonth } from '../server/almanac';
 import { tierOf, isGood, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import {
   KE_TYPES, NEW_TYPES, BABY_SPAN, babyDays, bestTierOf, buyiAsk, buyiOn, candBound, candCap, candRange, chongNamedLine, dueNear, finalize, heXing, importText, mainName, nearOrder,
-  newCommission, noUseHour, orderClash, orderWarnings, prevBound, sheetFile, siZhu, stripNoWork, noWorkTail, yearNoteSay, zhuOfItemOf, defaultReasons, type Commission,
+  newCommission, noUseHour, withJiaZang, orderClash, orderWarnings, prevBound, sheetFile, siZhu, stripNoWork, noWorkTail, yearNoteSay, zhuOfItemOf, defaultReasons, type Commission,
 } from '../src/domain/pro';
 import { unitsOf, cellsOf } from '../src/domain/redSheetImage';
 import { zhuFor, type Jia } from '../src/services/jia';
@@ -234,7 +234,33 @@ describe('一致性：日课每项候选的等级 = 选日子同事同日', () =
   it('建房安葬：安葬按过世的人生年与坟的坐山（同选日子安葬页填了过世的人生日）', () => {
     const c: Commission = { ...newCommission('zaozang', '2026-12'), items: ['anzang'], wangBirth: '1956-03-10', fen: { shan: '午', jian: '' } };
     const it = KE_TYPES.zaozang.items.find((i) => i.id === 'anzang')!;
-    expect(tiers('2026-12', 'anzang', undefined, zhuOfItemOf(c, it))).toEqual(tiers('2026-12', 'anzang', undefined, { gz: '丙申', fen: '午' }));
+    // 选日子 PickView zangZhu：填了过世的人生日按 wang 发
+    expect(tiers('2026-12', 'anzang', undefined, zhuOfItemOf(c, it))).toEqual(tiers('2026-12', 'anzang', undefined, { wang: '丙申', fen: '午' }));
+  });
+  // G-55（创始人 2026-12-09）：没填过世的人生日，日课单按「我家」的主祭算，和选日子一样（PickView：有坟的坐山时 {...famZhu, nv、shan 去掉, fen}，没有时 famZhu 整套）
+  for (const lead of ['丈夫', '妻子'] as const)
+    for (const fen of ['午', ''])
+      it(`建房安葬：没填过世的人生日，按「我家」主祭（以${lead}为主，${fen ? '填了' : '没填'}坟的坐山）`, () => {
+        const j: Jia = { ...JIA, lead };
+        const fam = zhuFor(j, 'anzang')!;
+        const pick = fen ? { ...fam, nv: undefined, shan: undefined, fen } : fam;
+        const c = withJiaZang({ ...newCommission('zaozang', '2026-12'), items: ['anzang'], ...(fen ? { fen: { shan: fen, jian: '' } } : {}) }, fam);
+        const it = KE_TYPES.zaozang.items.find((i) => i.id === 'anzang')!;
+        expect(c.jiaZang?.gz).toBe(lead === '丈夫' ? '乙丑' : '丁卯');
+        for (const m of ['2026-12', '2027-01']) expect(tiers(m, 'anzang', undefined, zhuOfItemOf(c, it)), m).toEqual(tiers(m, 'anzang', undefined, pick));
+      });
+  it('G-55：填了过世的人生日、竖造带宅主的旧委托，都不按「我家」主祭；选了「主祭」的按主祭只提醒（不按亡者降等）', () => {
+    const fam = zhuFor(JIA, 'anzang')!;
+    const base = { ...newCommission('zaozang', '2026-12'), items: ['anzang'] };
+    expect(withJiaZang({ ...base, wangBirth: '1956-03-10' }, fam).jiaZang).toBeUndefined();
+    expect(withJiaZang({ ...base, zhuBirth: '1950-01-10' }, fam).jiaZang).toBeUndefined();
+    expect(withJiaZang({ ...base, items: ['shuzao'] }, fam).jiaZang).toBeUndefined();
+    const c = withJiaZang(base, fam);
+    expect(c.wangRole).toBe('主祭');
+    expect(finalize({ ...c, home: true, choices: { anzang: { date: '2026-12-12' } } }, (_id, d) => eventMonth('2026-12', 'anzang').days.find((x) => x.date === d)!).finals[0]).toMatchObject({ wangGz: '乙丑', wangRole: '主祭' });
+    const it = KE_TYPES.zaozang.items.find((i) => i.id === 'anzang')!;
+    expect(zhuOfItemOf({ ...base, wangBirth: '1950-01-10', wangRole: '主祭' }, it)).toMatchObject({ gz: '己丑' });
+    expect(zhuOfItemOf({ ...base, wangBirth: '1956-03-10' }, it)).toMatchObject({ wang: '丙申' });
   });
   it('定稿快照里的等级就是候选那天的等级（日课单与候选卡同一结论）', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '乙丑', nv: '丁卯', shan: '午' }).days.find(isGood)!;

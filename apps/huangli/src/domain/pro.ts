@@ -242,6 +242,8 @@ export interface Commission {
   due?: string;
   /** 安葬填的是谁的生日（第六轮 G-27）：亡者或主祭；没选的旧委托印「亡者或主祭」。 */
   wangRole?: '亡者' | '主祭';
+  /** 只在页面上推出、不存：安葬没填过世的人生日时，按「我家」的主祭算（创始人 2026-12-09 定 G-55，同选日子 PickView zangZhu）。 */
+  jiaZang?: Zhu;
   /** 宝宝日课：孩子的称呼（第六轮 G-52，从「我家」带入时记下），单子与提醒里用它，不叫「宝宝」。 */
   zhuName?: string;
   /** 家有孕妇（第五轮 B-12，同「我家」的勾选）：安床、安灶碰上月胎神在床、在灶时提醒一句，不改候选、不降等，只存本机。 */
@@ -386,8 +388,16 @@ export const zhuWho = (type: KeTypeId, itemId?: string) => (isShop(type) ? '店�
 /** 以女主人为主时两位的称呼（第五轮裁决 27：宅主就是「以谁为主」选的那位）：[填在宅主栏的那位, 女主人]。 */
 export const zhaiNames = (c: Pick<Commission, 'type' | 'nvLead'>): [string, string] => (isZhai(c.type) && c.nvLead ? ['男主人', '女主人'] : [zhuWho(c.type), '女主人']);
 /** 安葬的亡者或主祭的生年：单独填了用单独的；只择安葬的旧委托用主事人生日。 */
-export const wangGzOf = (c: Pick<Commission, 'wangBirth' | 'wangTime' | 'wangTz' | 'zhuBirth' | 'zhuTime' | 'items'>) =>
-  c.wangBirth !== undefined || c.items.includes('shuzao') ? birthGz(...toBeijing(c.wangBirth, c.wangTime, c.wangTz)) : birthGz(c.zhuBirth, c.zhuTime);
+export const wangGzOf = (c: Pick<Commission, 'wangBirth' | 'wangTime' | 'wangTz' | 'zhuBirth' | 'zhuTime' | 'items' | 'jiaZang'>) =>
+  (c.wangBirth !== undefined || c.items.includes('shuzao') ? birthGz(...toBeijing(c.wangBirth, c.wangTime, c.wangTz)) : birthGz(c.zhuBirth, c.zhuTime)) || c.jiaZang?.gz;
+/**
+ * 安葬没填过世的人生日（也没有旧委托的主事人生日）时，按「我家」的主祭算（G-55，创始人 2026-12-09）：页面用这份带 jiaZang 的委托推算、定稿，
+ * 存回本机的仍是原委托。home：选日子同一套「我家」对安葬的资料（services/jia.ts zhuFor(jia, 'anzang')）。
+ */
+export function withJiaZang(c: Commission, home?: Zhu): Commission {
+  if (c.type !== 'zaozang' || !c.items.includes('anzang') || !home?.gz || c.wangBirth || (!c.items.includes('shuzao') && birthGz(c.zhuBirth, c.zhuTime))) return c;
+  return { ...c, jiaZang: { gz: home.gz, nv: home.nv, shan: home.shan }, wangRole: '主祭' };
+}
 /** 主事人在这份委托里的称呼：宝宝用孩子的称呼（G-52），安葬按填的是亡者还是主祭（G-27），入宅看以谁为主。 */
 export const mainName = (c: Pick<Commission, 'type' | 'nvLead' | 'zhuName' | 'wangRole'>, itemId?: string) =>
   isZhai(c.type) ? zhaiNames(c)[0] : c.type === 'baobao' ? c.zhuName?.trim() || '宝宝' : itemId === 'anzang' ? c.wangRole ?? '亡者或主祭' : zhuWho(c.type, itemId);
@@ -977,7 +987,10 @@ export function zhuOfItemOf(c: Commission, it: Pick<KeItemDef, 'id' | 'ruleEvent
   const swap = swapOfItem(c, it.id);
   const gz = it.ruleEvent === 'anzang' ? wangGzOf(c) : c.type === 'zaozang' && !c.items.includes('shuzao') ? undefined : zhuGz;
   // 1.27.0（D-0023 第 6 点）：填了亡者生日的按亡者看（wang：冲生肖的安葬降一等）；只填主祭的人的，冲主祭只提醒
-  const wang = it.ruleEvent === 'anzang' && !!c.wangBirth && !!gz;
+  // G-55：没填过世的人生日、按「我家」主祭的，和选日子一样：填了坟的坐山只带主祭生年，没填带「我家」整套（主祭、配偶、房子）
+  if (it.ruleEvent === 'anzang' && c.jiaZang && !c.wangBirth) return fenOf(c)?.shan ? { gz: c.jiaZang.gz, fen: fenOf(c)!.shan } : { gz: c.jiaZang.gz, ...(c.jiaZang.nv ? { nv: c.jiaZang.nv } : {}), ...(c.jiaZang.shan ? { shan: c.jiaZang.shan } : {}) };
+  // 填的是主祭的人（G-27 选了「主祭」），冲主祭只提醒，不按亡者降等
+  const wang = it.ruleEvent === 'anzang' && !!c.wangBirth && !!gz && c.wangRole !== '主祭';
   const z: Zhu = { ...(wang ? { wang: gz } : { gz: swap ? nvGz : gz }), ...(nvGz ? { nv: swap ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fenOf(c)?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
   return z.gz || z.nv || z.shan || z.fen || z.wang ? z : undefined;
 }
