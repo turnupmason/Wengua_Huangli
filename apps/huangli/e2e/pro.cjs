@@ -273,7 +273,17 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.emulateMedia({ media: 'print' });
   const redPdf = await page.pdf({ path: `${out}/rike-red.pdf`, format: 'A4', printBackground: true, preferCSSPageSize: true });
   assert((redPdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === 1, '红单打印正好一页 A4');
+  // 第五轮 G-21（k20）：勾「不印红底」，PDF 里不再铺红底色（#e23b33）
+  const fills = (buf) => [...buf.toString('latin1').matchAll(/stream\r?\n/g)].map((m) => { try { return require('zlib').inflateSync(buf.subarray(m.index + m[0].length)).toString('latin1'); } catch { return ''; } }).join('');
+  assert(fills(redPdf).includes('.8863 .2314 .2 rg'), '红单 PDF 铺红底');
   await page.emulateMedia({ media: 'screen' });
+  await page.check('label:has-text("不印红底") input');
+  // 先切回打印样式再出 PDF：Playwright 在 emulateMedia screen 之后出的 PDF 用的是屏幕样式（带顶栏底栏，3 页；第五轮 G-88 就是这样来的）
+  await page.emulateMedia({ media: 'print' });
+  const noBgPdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+  await page.emulateMedia({ media: 'screen' });
+  assert(!fills(noBgPdf).includes('.8863 .2314 .2 rg') && (noBgPdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === 1, '勾「不印红底」：PDF 不铺红底，仍是一页');
+  await page.uncheck('label:has-text("不印红底") input');
   await page.click('text=‹ 返回');
   await page.click('text=师傅核对单');
   assert(!(await page.locator('.print-sheet.ps-red').count()) && (await page.textContent('.print-sheet')).includes('师傅自定'), '核对单仍是横排，标「师傅自定」');

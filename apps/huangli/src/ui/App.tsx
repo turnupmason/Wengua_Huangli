@@ -7,21 +7,21 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, ON_SITE, type AccountReason } from './AccountSheet';
-import { ChunkFailed } from './common';
+import { lazyRetry } from './common';
 import { PickView, type PickRoute } from './PickView';
 import { TodayView } from './TodayView';
 
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
-const DianjiView = lazy(() => import('./dianji/DianjiView').catch(() => ({ default: ChunkFailed })));
+const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
-const ProView = lazy(() => import('./ProView').then((m) => ({ default: m.ProView }), () => ({ default: ChunkFailed })));
+const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView));
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 

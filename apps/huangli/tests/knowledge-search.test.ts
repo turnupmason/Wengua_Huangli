@@ -2,7 +2,7 @@
  * 典籍检索的小件：繁简字表展开、白话→古书用词提示、分段笔记取篇名。
  */
 import { termPattern, variantTable } from '../server/knowledge';
-import { searchHints } from '../src/domain/dianji';
+import { searchHints, searchNotes } from '../src/domain/dianji';
 import { cleanDoc, cleanText, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { parseMarkdown } from '../src/ui/dianji/Markdown';
 
@@ -38,6 +38,10 @@ describe('白话提示', () => {
     expect(searchHints('装修')[0].alts).toEqual(['修造', '动土']);
     expect(searchHints('签约')[0].alts).toEqual(['立券交易']);
     expect(searchHints('涉害')).toEqual([]);
+  });
+  it('赤狗日：书里没有，说清是民间习俗（第五轮 J-19）', () => {
+    expect(searchNotes('赤狗日')[0]).toMatch(/民间习俗.*古书里没有/);
+    expect(searchNotes('涉害')).toEqual([]);
   });
 });
 

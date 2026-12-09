@@ -700,6 +700,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 @media screen {
   .pro-print.print-wrap:has(.ps-red) { overflow-x: auto; direction: rtl; }
   .pro-print.print-wrap .print-sheet.ps-red { direction: ltr; zoom: max(var(--ps-zoom, 1), 0.6); }
+  /* 第五轮 G-21 顺带：上面的 rtl 只给纸面滑动用，工具条照常从左往右（原来「‹ 返回」成了「返回 ›」，说明的句号跑到行首） */
+  .pro-print.print-wrap:has(.ps-red) > .print-tools { direction: ltr; }
 }
 /* L-09：窄屏大字时词不拆开：「要办的事：开业开张」、做七表「第 14 天」 */
 .alm-picked > span { display: flex; flex-wrap: wrap; white-space: nowrap; }
