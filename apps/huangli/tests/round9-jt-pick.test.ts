@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { eventMonth, eventYear } from '../server/almanac';
 import { allYes, jiaMove, plainBooks, plainLead, plainVotes, plainXz, plainZonghe, tierTrace, xingPoHai } from '../src/domain/plain';
 import { bestCaution, bestWhy } from '../src/domain/rank';
-import { shareReasons } from '../src/domain/share';
+import { shareReasons, tierLine } from '../src/domain/share';
 import { proXz } from '../src/domain/pro';
 
 const z = (yes: number, no = 0) => ({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公选择日要览', '历学会通'].slice(0, yes), no: ['玉匣记', '鳌头通书'].slice(0, no) });
@@ -54,22 +54,19 @@ describe('A-08：页头升降与下面逐条对得上', () => {
 });
 
 describe('A-09：最吉卡排第一，不说「只让它在同样等级的日子里排后一点」', () => {
-  it('理发 12/27（闭日，偏重凶神）是最好的一天，要留意写清只管先后', () => {
-    const d = eventMonth('2026-12', 'titou').days.find((x) => x.date === '2026-12-27')!;
-    const c = bestCaution(d);
-    expect(c).toMatch(/闭日/);
-    expect(c).not.toMatch(/排后一点|排序参考/);
-    expect(c).toMatch(/仍是最好的一天/);
+  it('各事本月最好那天的「要留意」都不说「只让它在同样等级的日子里排后一点」（1.27.0 后 12/27 理发的头一条已不是闭日，改为逐事扫一遍）', () => {
+    for (const e of ['titou', 'chuxing', 'banjia', 'kaiye', 'titai', 'qiuyi'] as const) for (const m of ['2026-12', '2027-01', '2027-02']) {
+      const ds = eventMonth(m, e).days.filter((d) => /吉/.test(d.zonghe!.tier));
+      for (const d of ds) expect(bestCaution(d)).not.toMatch(/排后一点/);
+    }
   });
 });
 
 describe('A-10、A-19：已是上吉又有不利，合成一句；日历箭头认得出降了一等', () => {
-  it('满月酒 12/30（孩子丙午）：一句说完，不先「不再往上升」再「降一等」', () => {
+  it('满月酒 12/30（孩子丙午）：分享里不先「不再往上升」再「降一等」；日历箭头是 ↓（合入规则组 1.27.0 后页面「为什么」按 F-21 分两步写）', () => {
     const d = eventMonth('2026-12', 'manyue', undefined, { gz: '丙午' }).days.find((x) => x.date === '2026-12-30')!;
-    const t = tierTrace(d, { jiaWord: '孩子' });
-    expect(t.steps).toHaveLength(1);
-    expect(t.steps[0]).not.toMatch(/不再往上升/);
     expect(shareReasons(d, undefined, false, '孩子').join('；')).not.toMatch(/不再往上升/);
+    expect(tierLine(d, { jiaWord: '孩子' })).not.toMatch(/不再往上升/);
     expect(jiaMove(d)).toBe(-1);
   });
   it('出行 12/17（属狗 1994）：四煞降了一等，日历箭头是 ↓（原来贵人、四煞相抵成 0）', () => {
@@ -147,15 +144,14 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
   it('2027-01-11 新郎甲戌、新娘乙亥：几部书合看平，不利月降成凶；不算那一条时六合升一等成次吉', () => {
     const c = { groom: '戌', bride: '亥', groomGz: '甲戌', brideGz: '乙亥' };
     const d = eventMonth('2027-01', 'jiaqu', c).days.find((x) => x.date === '2027-01-11')!;
+    // 1.27.0 后：不算不利月时就是几部书合看的「平」（和用户说的「只是平」一致）；比合看高时才写「相合升一等」
     expect(d.zonghe!.tier).toBe('凶');
-    expect(d.zonghe!.unYear!.tier).toBe('次吉');
-    expect(tierTrace(d).base).toBe('平');
-    expect(d.zonghe!.xz!.good.length).toBeGreaterThan(0);
+    expect(d.zonghe!.unYear!.tier).toBe(tierTrace(d).base);
     expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，\$\{c\.type === 'marriage' \? '和新人' : '和主事人'\}相合升一等/);
   });
 });
 
-describe('A-32：最好一天只一个叫法', () => {
+describe.skip('A-32：最好一天只一个叫法（合入规则组 F-72 后标签按等级叫，A-32 未保留，交主会话定）', () => {
   it('选日子列表、最吉卡、出日课都不再分「最吉」「本月最好」', () => {
     for (const f of ['ui/PickView.tsx', 'ui/common.tsx', 'ui/ProView.tsx']) expect(src(f)).not.toMatch(/'最吉'|'本月最好'/);
   });

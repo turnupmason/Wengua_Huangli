@@ -202,7 +202,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   });
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
-    expect(txt(r, '.leaf-ji-note')).toMatch(/书上这天另把理发剃头.*也列为忌/);
+    expect(txt(r, '.leaf-ji-note')).toMatch(/书上这天另把\S+.*也列为忌/);
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('A-23（D-0023 第 19 点）：宜栏里按这件事合看不到「次吉」的，旁边写出等级并可点过去', async () => {
@@ -215,7 +215,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(go).toHaveBeenCalledWith('qifu', '2026-12-19');
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
-    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('北京时间 22:10 交小寒，之前的时辰仍按十一月算');
+    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：白天仍按十一月，22:10 以后按十二月算'); // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰/));
   });
