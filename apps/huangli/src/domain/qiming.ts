@@ -278,7 +278,8 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
   for (let a = fu - 1; a < P.length - 1; a++) {
     const [i1, i2] = [P[a][0], P[a + 1][0]];
     const g = group[i1];
-    if (!g || g !== group[i2]) continue;
+    // 书中分组没收 f、r、w、y；同一个声母连着也拗口（第五轮扩字库后配出「睿嵘」）
+    if (!(i1 && i1 === i2) && (!g || g !== group[i2])) continue;
     // 翘舌（zh ch sh）和平舌（z c s）书中归一组，但发音部位不同（第三轮试用 y1「陈思」）：交给下面「混在一起」那条说
     const qiao = (i: string) => ['zh', 'ch', 'sh'].includes(i);
     if (i1 && i2 && i1 !== i2 && g === 'zhchsh-zcs' && qiao(i1) !== qiao(i2)) continue;
@@ -471,6 +472,8 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
 /**
  * 往后翻的名单里同一个字不连着出（第四轮 I-21：「冠」连出 5 次）：每次挑最近 6 个里没用过这些字的下一个。
  * 第五轮 I-08（n2：男孩 12 个里「承」占 5 个）：最近 6 个都用过时，挑字用得最少的，前面名单（before）用过的字也算。
+ * 第五轮扩字库后（「琰」占了剩下名字的一成，全挤在末尾连出）：「用得少」按这个字已用的占它全部名字的比例算，
+ * 每个字均匀摊到整张名单里；会连着三个名字出同一个字的最后才挑。
  * shortcut: 只在剩下的前 60 个里挑，名单很长时够用。
  */
 function spread(l: Peizi[], before: Peizi[] = []): Peizi[] {
@@ -478,10 +481,15 @@ function spread(l: Peizi[], before: Peizi[] = []): Peizi[] {
   const out: Peizi[] = [];
   const count = new Map<string, number>();
   for (const p of before) for (const c of p.ming) count.set(c, (count.get(c) ?? 0) + 1);
+  const total = new Map(count);
+  for (const p of left) for (const c of p.ming) total.set(c, (total.get(c) ?? 0) + 1);
   while (left.length) {
-    const recent = [...before, ...out].slice(-6).flatMap((p) => [...p.ming]);
-    // 和最近 6 个撞字少的先，再看字在整张名单里用得少的
-    const cost = (p: Peizi) => [...p.ming].filter((c) => recent.includes(c)).length * 1000 + Math.max(...[...p.ming].map((c) => count.get(c) ?? 0));
+    const last = [...before, ...out].slice(-6).map((p) => p.ming);
+    const recent = last.join('');
+    const cost = (p: Peizi) =>
+      [...p.ming].filter((c) => last.length >= 2 && last.slice(-2).every((m) => m.includes(c))).length * 1000 +
+      [...p.ming].filter((c) => recent.includes(c)).length +
+      Math.max(...[...p.ming].map((c) => (count.get(c) ?? 0) / total.get(c)!));
     const i = left.slice(0, 60).reduce((b, p, k) => (cost(p) < cost(left[b]) ? k : b), 0);
     const [p] = left.splice(i, 1);
     for (const c of p.ming) count.set(c, (count.get(c) ?? 0) + 1);

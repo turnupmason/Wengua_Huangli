@@ -81,12 +81,12 @@ const atText = (iso: string) => {
 function holRegion(): HolidayRegion | '' {
   try {
     const s = JSON.parse(localStorage.getItem('huangli.holiday') || 'null');
-    if (s === '' || s === 'cn' || s === 'hk' || s === 'tw') return s;
+    if (s === '' || ['cn', 'hk', 'tw', 'sg', 'my'].includes(s)) return s;
   } catch {
     /* 读不到按地区 */
   }
   const r = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
-  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : r === 'TW' ? 'tw' : '';
+  return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : r === 'TW' ? 'tw' : r === 'SG' ? 'sg' : r === 'MY' ? 'my' : '';
 }
 /** 接口 400 是日期超出可查范围，不是连不上。 */
 // 断网直说是网络的事（第五轮 M-04，同选日子）

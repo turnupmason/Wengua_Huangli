@@ -22,7 +22,7 @@ const D = path.resolve(__dirname, '../../data');
 const J = (f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
 
 // shortcut: 字义筛选是整理者逐字看的一份黑名单，不是书中规则；发现不合适的字就加进来重跑。
-const EXCLUDE = new Set([...'之而由从往有九甲申庚帝物子男妹粉柅阑簪纨绣鸳鸯鹞撷中大水石月斗里枝红银吉小言民位邑陵侯田人生方法西南得冰雷同先好鲜痕寒霜晦蹇虚遁过劳离未次异蒙渝坎困否剥损夬姤蛊噬嗑讼屯巽兑艮震涣睽遇咸豫萃井革渐归旅节孚既济亨自朋含师密素幽宗川向考疆省休时求莅众铉柱擢需庶复始汇豹虎徐杨程陆苏梁' +
+const EXCLUDE = new Set([...'之而由从往有九甲申庚帝物子男妹粉柅阑簪纨绣鸳鸯鹞撷中大水石月斗里枝红银吉小民位邑陵侯田人生方法西南得冰雷同先好鲜痕寒霜晦蹇虚遁过劳离未次异蒙渝坎困否剥损夬姤蛊噬嗑讼屯巽兑艮震涣睽遇咸豫萃井革渐归旅节孚既济亨自朋含师密素幽宗川向考疆省休时求莅众铉柱擢需庶复始汇豹虎徐杨程陆苏梁' +
   // 2026-12-07 试用里配出「张豹纶」「黄望耕」「赵娥剑」「赵泉敦」「李强慎」「李季聪」「李商荣」等怪名（u1、u4、u5）：
   // 再去掉作名少见、过时（发富贵旺福顺喜学兴进业利……）、兼作排行（伯仲叔季）、像姓（高严商施虞柳）、意思偏冷僻的字
   '发根耕敦高严商慎季剑叔厚实让识俭谋遂施童辅爵魁旺富贵福顺喜娣娆娱荻涤劼舫鹭鹰汶潜业利历经学兴进显征政治权群伯仲增载誉延仰武卫榆非虞道开临圣祖柳坦善望' +
@@ -37,6 +37,7 @@ const EXCLUDE = new Set([...'之而由从往有九甲申庚帝物子男妹粉柅
   // 第五轮（第三轮试用 u1 n1 n2 m3 y1 y3：「陈裕忠」「陈义丰」「周楠雁」「周义祥」「周育乾」「修荣」「沛忠」「远宏」「谦宏」「松翰」
   // 「张云春」「张雅虹」「张耀仁」「张仁冠」「张容娅」「陈美云」「陈美燕」「陈蕾蕴」「陈音凝」「陈俊光」「陈信荣」「陈义鸿」）：老气、拗口或字义怪（「娅」是姻亲）的字
   '雁义祥荣忠宏松育云春虹裕耀仁娅燕蕴美丰信光音']);
+// 「言」原在第一批里，第五轮 I-31（k18：沐、辰、言、一一个没有）按 kangxizidian.cn 常用字放回。
 
 // 两书都没注男女的字，按现代习惯补注（整理者判断；只补空缺，不改书中所注）。
 // 恒：《五行起名详解》（B092 p057–p058）列为男名用字（第二轮试用 u3「陈萱恒」）。
@@ -75,7 +76,7 @@ function b092Wx(z) {
 
 // 字的「刚柔」（整理者判断，供配字时避开不搭的组合，见 src/domain/qiming.ts peizi）：
 // 刚＝阳刚、武力、粗重的字；柔＝女字旁、花草、娇美的字。其余不标。
-const GANG = new Set([...'刚强威壮鼎峰毅坤航栋军乾硕泰跃']);
+const GANG = new Set([...'刚强威壮鼎峰毅坤航栋军乾硕泰跃铠岩擎骥铮峥']);
 const ROU = new Set([...'婵娥婕妮婷婉娴娅妍媛莉芳芙菲蕾茜蓉茹莎薇萱芸蕙茵蓓美雅曼珊琳琪瑶莹珠珍娟柔']);
 
 const BAD = new Set(J('B095-zidian.json').entries.flatMap((e) => e.警示));
@@ -104,15 +105,39 @@ const nn = J('B096-nannv.json');
 for (const e of nn.chars) add(e.字, { sex: e.倾向 === '男' || e.倾向 === '女' ? e.倾向 : null, from: 'B096' });
 for (const e of nn.names) for (const c of e.名) add(c, { sex: e.倾向 === '男' || e.倾向 === '女' ? e.倾向 : null, from: 'B096' });
 
+// 第五轮 I-08、I-31（D-0022，创始人 2026-12-09「起名的男孩字库和常用字……这里面都能搜到，你去搜总结就行」）：
+// 取自 kangxizidian.cn 男孩常用字页（/kangxi/nanhaichangyongzi-{jin,mu,shui,huo,tu}.html）与女孩常用字页（/kangxi/nvhaichangyongzi.html）
+// 标「吉」的字，AI 整理；创始人 2026-12-09 授权。整理者只挑现代常用、寓意好的（去掉生僻、老气、像姓、谐音不好的），按网页所列五行分组。
+// 这些字不再用 B095 字库「警示」（如「宇」忌车、「沐」双妻）去掉：网页标吉、创始人指定这一来源；EXCLUDE 照旧生效。
+// 字五行照旧按 B095 → 《五行起名详解》定（与网页不同的记在 wx_web，供核对）。男＝男孩页，女＝女孩页，NEUTRAL 里的记作不分。
+const KXZD = {
+  男: {
+    金: '舟诚星宣钦钧峻宸铭铮琛然竣楚煦睿穆翼铠铎锐瑞璨骥儒',
+    木: '凯岳杭彦奕胤颂梓翊皓琨祺森憬颢麒昂赫杉尧启枫佳康擎荃桦言',
+    水: '凡泓浩淳霁潇澜澈霖寰灏洲霈文弘帆沐明晖熙墨霄豪飒默',
+    火: '乐廷炜昊昱恺烁晟致哲朗诺琰煜煊彰韬熠璋臻熹曙曜麟天灿晋凌畅腾朔玺',
+    土: '一阳羽屹轩辰佑玮昀昶峥宥恩晏衡宇岩禹允逸嵘',
+  },
+  女: { 金: '心', 木: '语珂', 水: '妤淇汐', 火: '甜念晴珏昕彤晗', 土: '岚悠玥怡' },
+};
+const NEUTRAL = new Set([...'舟星然一乐诺恩凡言沐墨霁澜羽允宥晏颂琰文明熙念珏']);
+const wxWeb = new Map();
+for (const [s, g] of Object.entries(KXZD))
+  for (const [w, zs] of Object.entries(g))
+    for (const z of zs) {
+      wxWeb.set(z, w);
+      add(z, { sex: NEUTRAL.has(z) ? null : s, from: 'KXZD' });
+    }
+
 const out = [];
 for (const [z, r] of rec) {
   const z5 = z95.get(z);
-  if (r.bad || (z5 && z5.警示.length) || EXCLUDE.has(z)) continue;
+  if ((!wxWeb.has(z) && (r.bad || (z5 && z5.警示.length))) || EXCLUDE.has(z)) continue;
   const sex = r.sex.size === 1 ? [...r.sex][0] : z5 && (z5.性别 === '男' || z5.性别 === '女') ? z5.性别 : SEX_FIX[z] ?? null;
   if (z5?.性别 === '女不宜' && sex === '女') continue;
   // wxs：五行依据（易经与起名＝B095 所注；五行起名详解[·偏旁|·读音]＝上面 B092 补的）
   const [wx, wxs] = z5 && WX.has(z5.五行) ? [z5.五行, '易经与起名'] : r.wx ? [r.wx, '易经与起名'] : b092Wx(z) ?? [null, null];
-  out.push({ z, wx, wxs, sex, lei: GANG.has(z) ? '刚' : ROU.has(z) ? '柔' : null, from: [...r.from].sort() });
+  out.push({ z, wx, wxs, sex, lei: GANG.has(z) ? '刚' : ROU.has(z) ? '柔' : null, from: [...r.from].sort(), ...(wxWeb.has(z) && wxWeb.get(z) !== wx ? { wx_web: wxWeb.get(z) } : {}) });
 }
 out.sort((a, b) => a.z.localeCompare(b.z, 'zh'));
 
@@ -124,14 +149,15 @@ for (const e of out) {
   if (!e.wx || !WX.has(e.wx)) throw new Error(`五行缺或不对：${e.z} ${e.wx}`);
   if (EXCLUDE.has(e.z)) throw new Error(`排除字漏网：${e.z}`);
 }
+for (const z of wxWeb.keys()) if (!EXCLUDE.has(z) && !out.some((e) => e.z === z)) throw new Error(`KXZD 字漏收：${z}`);
 const file = path.join(D, 'qiming-peizi.json');
 fs.writeFileSync(
   file,
   JSON.stringify(
     {
-      source: '《易经与起名》（B095）六十四卦起名用字与《起名指南》（B096）男女用字合编；生成脚本 docs/sources/scripts/B092-B096-起名/build_peizi.cjs',
+      source: '《易经与起名》（B095）六十四卦起名用字与《起名指南》（B096）男女用字合编，另收 kangxizidian.cn 男孩、女孩常用字页标「吉」的现代常用字（from 含 KXZD；取自 kangxizidian.cn 男孩常用字页，AI 整理；创始人 2026-12-09 授权）；生成脚本 docs/sources/scripts/B092-B096-起名/build_peizi.cjs',
       decision: '创始人 2026-12-07「自动配字……也要做」；D-0015',
-      note: 'AI 录入整理；创始人 2026-12-06 授权默认审定。去掉书中注有不利说法的字和整理者判断字义不宜作名的字（脚本 EXCLUDE）。wx＝字五行，wxs＝依据（易经与起名＝B095 所注；五行起名详解＝B092 所注，·偏旁、·读音＝按 B092 偏旁表、声母表补），sex＝男／女／null（不分），lei＝刚／柔／null（整理者判断，配字时刚柔两字不配在一起）。',
+      note: 'AI 录入整理；创始人 2026-12-06 授权默认审定。去掉书中注有不利说法的字和整理者判断字义不宜作名的字（脚本 EXCLUDE）。wx＝字五行，wxs＝依据（易经与起名＝B095 所注；五行起名详解＝B092 所注，·偏旁、·读音＝按 B092 偏旁表、声母表补），sex＝男／女／null（不分），lei＝刚／柔／null（整理者判断，配字时刚柔两字不配在一起）。KXZD 的字不按 B095「警示」去掉；wx_web＝网页所列五行与 wx 不同时记下，供核对，App 不用。',
       count: out.length,
       zi: out,
     },
