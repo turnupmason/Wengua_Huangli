@@ -5,11 +5,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, noHourDay, bjLocal, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { taishenMonthWarn } from '../domain/taishen';
-import { KE_TYPES, NEW_TYPES, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, babyDays, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { KE_TYPES, NEW_TYPES, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, babyDays, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan } from '../services/api';
-import { bjOf, familyGz, gzOfYear, jiaNames, loadStore, newHomeOf, useJia, wifeLead, type Jia } from '../services/jia';
+import { bjOf, familyGz, gzOfYear, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
 import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
@@ -335,7 +335,10 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   );
 }
 
-function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, onDelete, saveErrNote, entitlement, onRetryEntitlement }: { c: Commission; onChange: (c: Commission) => void; onBack: () => void; printing: { kind: PrintKind; v: number } | null; onPrint: (p: { kind: PrintKind; v: number } | null) => void; onDelete: (c: Commission) => void; saveErrNote: ReactNode; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
+function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint, onDelete, saveErrNote, entitlement, onRetryEntitlement }: { c: Commission; onChange: (c: Commission) => void; onBack: () => void; printing: { kind: PrintKind; v: number } | null; onPrint: (p: { kind: PrintKind; v: number } | null) => void; onDelete: (c: Commission) => void; saveErrNote: ReactNode; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
+  const [jia] = useJia();
+  // G-55（创始人 2026-12-09）：安葬没填过世的人生日，按「我家」的主祭算（同选日子）；推算、定稿用 c，存回去的仍是 c0
+  const c = withJiaZang(c0, zhuFor(jia, 'anzang'));
   const type = KE_TYPES[c.type];
   // 可查到 2099-12：起始月截到范围内，往后超出的月份不查（AI 用户 u5）
   const from = clampMonth(c.from);
@@ -343,10 +346,9 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   const cut = months.length < c.months;
   const needs = neededInputs(c);
   const member = entitlement === 'member';
-  const [jia] = useJia();
   const [askDel, setAskDel] = useState(false);
   const printV = printRoute && c.finals.find((v) => v.version === printRoute.v);
-  const set = (patch: Partial<Commission>) => onChange({ ...c, ...patch });
+  const set = (patch: Partial<Commission>) => onChange({ ...c0, ...patch });
   const dateOf = (id: string) => (c.items.includes(id) ? c.choices[id]?.date : undefined);
   const setChoice = (id: string, patch: Partial<Commission['choices'][string]>) => set({ choices: { ...c.choices, [id]: { ...c.choices[id], ...patch } } });
   // 每项用事的范围判语（hooks 次序固定：按类型的全部项目各调一次）。
@@ -422,7 +424,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   const next = !problems.length && allLoaded ? finalize(c, judgedOf) : null;
   const last = c.finals[c.finals.length - 1];
   const unchanged = !!(next && last && sameFinal(next.finals[next.finals.length - 1], last));
-  const doFinal = () => next && !unchanged && (!askSure || sure === askSure) && onChange(next);
+  const doFinal = () => next && !unchanged && (!askSure || sure === askSure) && onChange({ ...next, jiaZang: c0.jiaZang, wangRole: c0.wangRole });
   // 从「我家」带入（第三轮 u5：店铺与店主生日）：每一套都列出、写明套名（第四轮 G-29）；婚嫁带两人的生肖与生年（G-04）；
   // 入宅两个人都带：丈夫是宅主、妻子是女主人，以妻子为主的勾上「以女主人为主」（G-27）。在外地出生的先换成北京时间（O-04②）。
   const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return s.length ? s : Object.keys(jia).length ? [jia] : []; }, [jia]);
@@ -529,7 +531,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
         </label>
         {lc && <p className="pro-warn" role="note">这天是立春：没填时刻，按立春以后（{lc[1]}年）算；立春以前出生的是{lc[0]}年，请补上出生时刻。</p>}
         {/* 第五轮 G-33、G-83：写明是谁的出生地；亡者、主祭也可选 */}
-        <BirthPlace who={k === 'nv' ? '女主人' : k === 'wang' ? mainName(c, 'anzang') : c.type === 'zaozang' ? '宅主' : mainName(c)} date={b} time={t} tz={c[`${k}Tz`]} onTz={(v) => set({ [`${k}Tz`]: v })} />
+        <BirthPlace who={k === 'nv' ? '女主人' : k === 'wang' ? mainName(c0, 'anzang') : c.type === 'zaozang' ? '宅主' : mainName(c)} date={b} time={t} tz={c[`${k}Tz`]} onTz={(v) => set({ [`${k}Tz`]: v })} />
       </div>
     );
   };
@@ -648,14 +650,16 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
           {c.type === 'zaozang' && c.items.includes('anzang') && (
             <label>
               <span>安葬填谁的生日</span>
-              <select value={c.wangRole ?? ''} onChange={(e) => set({ wangRole: (e.target.value || undefined) as Commission['wangRole'] })}>
+              <select value={c0.wangRole ?? ''} onChange={(e) => set({ wangRole: (e.target.value || undefined) as Commission['wangRole'] })}>
                 <option value="">亡者或主祭（不分）</option>
                 <option value="亡者">亡者（过世的人）</option>
                 <option value="主祭">主祭的人</option>
               </select>
             </label>
           )}
-          {c.type === 'zaozang' && c.items.includes('anzang') && birthInputs(`${mainName(c, 'anzang')}${c.wangRole ? '' : '的人'}生日（安葬；选填）`, 'wang')}
+          {c.type === 'zaozang' && c.items.includes('anzang') && birthInputs(`${mainName(c0, 'anzang')}${c0.wangRole ? '' : '的人'}生日（安葬；选填）`, 'wang')}
+          {/* G-55（创始人 2026-12-09）：没填过世的人生日，按「我家」的主祭算，和选日子一样 */}
+          {c.jiaZang && <p className="pro-why">没填过世的人生日：先按「我家」的主祭（{zhuFor(jia, 'anzang')?.who?.[0] ?? '主事人'}，属{ZODIAC.find((z) => z.zhi === c.jiaZang!.gz![1])?.animal}）看，和「选日子」一样；填了过世的人生日，就按过世的人看。</p>}
           {c.type === 'zaozang' && c.items.includes('anzang') && !c.wangBirth && pickWang && <button type="button" className="pro-later" onClick={() => set({ wangBirth: pickWang, wangTime: undefined, wangRole: '亡者' })}>带入「选日子」里填的过世的人生日（{dateLabel(pickWang).replace(/（.*$/, '')}）</button>}
           {isZhai(c.type) && birthInputs(c.nvLead ? '女主人生日（选填；以女主人为主）' : '女主人生日（选填；安床、安灶以女主人为主，入宅兼看）', 'nv')}
           {/* 第五轮裁决 27、47：以女主人为主时，宅主就是女主人，入宅、安门、装修开工都按她看；从「我家」带入时照「以谁为主」勾好 */}
