@@ -1,5 +1,5 @@
 /**
- * 节假日（第三轮 F-05，D-0020「按建议执行」）：日历上标中国大陆、香港、台湾（第四轮 O-02，D-0021）的假日，可勾「只看周末和假日」。只标日子，不改择日等级。
+ * 节假日（第三轮 F-05，D-0020「按建议执行」）：日历上标中国大陆、香港、台湾（第四轮 O-02，D-0021）、新加坡、马来西亚（第五轮 O-04，D-0022）的假日，可勾「只看周末和假日」。只标日子，不改择日等级。
  *
  * 两种来源，分开写：
  * 1. 已公布的年份：照官方公告逐日录入，含大陆的调休上班日、香港的补假。
@@ -15,6 +15,12 @@
  *      公告网页只登条文（《纪念日及节日实施条例》第 4、6 条的放假日，逢星期六前一上班日补假、逢星期日次一上班日补假，2025 年起不再调移补班），
  *      逐日表在附件（未下载）；下面按网页条文与新闻稿逐日排出，与两年公告的总放假日数、各连假天数逐一核对一致。
  *      2028 年起官方还没公告（每年 6 月底前公告下一年），不推、不编：日历上写明没有。
+ *    - 新加坡 2026、2027：人力部「Public holidays」页（www.mom.gov.sg/employment-practices/public-holidays，2026-06-19 更新，2026-12-09 网页上读）；
+ *      2026 年的表与创始人 2026-12-09 所给一致。法定假日逢星期日，次一工作日补假（2026：6/1、8/10、11/9；2027：2/8）；逢星期六不补。
+ *    - 马来西亚 2027：创始人 2026-12-09 所给联邦及主要跨州假日表（官方表是首相署 BKPP「Hari Kelepasan Am」页 www.kabinet.gov.my/hari-kelepasan-am/ 挂的 PDF，未下载核对）。
+ *      App 不分州：全国性的照名字标；只在部分州放的标「，部分州」（只收创始人列的跨州那几条），单州的州属假日（各州苏丹诞辰等）不收。
+ *      马来西亚 2026：官方表只有 PDF（HKA-2026.pdf，网页上读不到、按要求不下载），没收；日历上写明没有收录。
+ *      新加坡、马来西亚 2028 年起官方还没公告，不推、不编。
  * 2. 还没公布的年份（2028 年起）：只按法定规则推出固定日期与农历节日，不推调休、补假（未公布就不编）。
  *    - 中国大陆：《全国年节及纪念日放假办法》（2024 年修订，2025-01-01 起施行）——元旦 1 天，春节 4 天（除夕、正月初一至初三），
  *      清明 1 天（清明节气当天），劳动节 2 天（5 月 1、2 日），端午 1 天，中秋 1 天，国庆 3 天（10 月 1 至 3 日）。
@@ -25,7 +31,7 @@
  */
 import { Lunar, Solar } from 'lunar-javascript';
 
-export type HolidayRegion = 'cn' | 'hk' | 'tw';
+export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my';
 /** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
 export interface Holiday { name: string; work?: true; guess?: true }
 
@@ -71,6 +77,43 @@ const TW_PUBLISHED: Record<number, [string, string, string][]> = {
   ],
 };
 
+/** 新加坡人力部公布的公众假期（含逢星期日的补假）。 */
+const SG_PUBLISHED: Record<number, [string, string][]> = {
+  2026: [
+    ['01-01', '元旦'], ['02-17', '农历新年'], ['02-18', '农历新年'], ['03-21', '开斋节'], ['04-03', '耶稣受难日'], ['05-01', '劳动节'], ['05-27', '哈芝节'],
+    ['05-31', '卫塞节'], ['06-01', '卫塞节补假'], ['08-09', '国庆日'], ['08-10', '国庆日补假'], ['11-08', '屠妖节'], ['11-09', '屠妖节补假'], ['12-25', '圣诞节'],
+  ],
+  2027: [
+    ['01-01', '元旦'], ['02-06', '农历新年'], ['02-07', '农历新年'], ['02-08', '农历新年补假'], ['03-10', '开斋节'], ['03-26', '耶稣受难日'], ['05-01', '劳动节'],
+    ['05-17', '哈芝节'], ['05-20', '卫塞节'], ['08-09', '国庆日'], ['10-28', '屠妖节'], ['12-25', '圣诞节'],
+  ],
+};
+
+/** 马来西亚联邦及主要跨州假日；「，部分州」＝只在部分州放（括号里是创始人表中的州）。 */
+const MY_PUBLISHED: Record<number, [string, string][]> = {
+  2027: [
+    ['01-01', '元旦，部分州'], // 柔佛、吉打、吉兰丹、玻璃市、登嘉楼不放
+    ['01-22', '大宝森节，部分州'], // 吉隆坡、布城、雪兰莪、柔佛、森美兰、槟城、霹雳
+    ['02-01', '联邦直辖区日，部分州'], // 吉隆坡、布城、纳闽
+    ['02-06', '农历新年'], ['02-07', '农历新年'], ['02-08', '农历新年补假，部分州'],
+    ['02-24', '可兰经降世日，部分州'],
+    ['03-10', '开斋节'], ['03-11', '开斋节'],
+    ['03-26', '耶稣受难日，部分州'], // 沙巴、砂拉越
+    ['05-01', '劳动节'], ['05-17', '哈芝节'], ['05-20', '卫塞节'],
+    ['05-30', '丰收节，部分州'], ['05-31', '丰收节，部分州'], // 沙巴、纳闽
+    ['06-01', '达雅节，部分州'], ['06-02', '达雅节，部分州'], // 砂拉越
+    ['06-06', '回历元旦'], ['06-07', '最高元首诞辰'], ['06-08', '回历元旦补假，部分州'], // 多数州 6/7 或 6/8 补假，6/7 已是元首诞辰
+    ['08-15', '先知诞辰'], ['08-16', '先知诞辰补假，部分州'],
+    ['08-31', '国庆日'], ['09-16', '马来西亚日'],
+    ['10-28', '屠妖节，部分州'], // 砂拉越不放
+    ['12-25', '圣诞节'],
+  ],
+};
+/** 只照官方公告录、不推算的地区。 */
+const LISTED: Partial<Record<HolidayRegion, Record<number, [string, string][]>>> = { sg: SG_PUBLISHED, my: MY_PUBLISHED };
+/** 台湾、新加坡、马来西亚从哪一年起有收录（更早的年份是没收，不是官方没公告）。 */
+export const listedFrom = (region: 'tw' | 'sg' | 'my'): number => Math.min(...Object.keys(region === 'tw' ? TW_PUBLISHED : LISTED[region]!).map(Number));
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (ymd: string, n: number) => { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
 /** 农历某月某日的公历日期。 */
@@ -112,6 +155,11 @@ function yearTable(y: number, region: HolidayRegion): Map<string, Holiday> {
     for (const [a, b, name] of TW_PUBLISHED[y] ?? []) for (let d = `${y}-${a}`; d <= `${y}-${b}`; d = addDays(d, 1)) put(d, name);
     return out;
   }
+  const listed = LISTED[region];
+  if (listed) {
+    for (const [d, name] of listed[y] ?? []) put(`${y}-${d}`, name);
+    return out;
+  }
   const pub = HK_PUBLISHED[y];
   if (pub) {
     for (const [d, name] of pub) put(`${y}-${d}`, name);
@@ -139,5 +187,5 @@ export function holidayOf(date: string, region: HolidayRegion): Holiday | null {
   if (!cache.has(k)) cache.set(k, yearTable(y, region));
   return cache.get(k)!.get(date) ?? null;
 }
-/** 这一年的放假安排是不是还没公布：大陆、香港只按法定规则推了节日；台湾什么都不标。 */
-export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : TW_PUBLISHED)[y];
+/** 这一年的放假安排是不是还没公布（或没收录）：大陆、香港只按法定规则推了节日；台湾、新加坡、马来西亚什么都不标。 */
+export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
