@@ -163,7 +163,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-calnote { margin: 8px 2px 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
 .alm-calnote b { color: var(--ji); font-size: var(--fs-lg); }
 .alm-calnote.is-empty { color: var(--mo-2); }
-.alm-calnote button { margin: 2px 0 2px 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-calnote button, .alm-wait button { margin: 2px 0 2px 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 .alm-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .alm-wk { padding: 6px 0 8px; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); border-bottom: 1px solid var(--rule-2); }
@@ -541,4 +541,5 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-zang label { display: grid; gap: 6px; }
 .alm-zang select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-zang .alm-src { margin: 0; }
-.alm-list .alm-year-wk { margin: 0 0 8px; }
+.alm-list .alm-year-wk { margin: 0 0 8px; }/* 第五轮 M-05（m4）：WebKit 下 keep-all 遇到全角标点也不折行，断网提示右半截被切；放不下时任意处折行 */
+.alm-page .alm-calnote, .alm-wait { overflow-wrap: anywhere; }

@@ -404,6 +404,7 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 /* 与选日子的分享按钮同一样式：绿色淡底（第三轮 E-07：一页红底实心、一页绿底淡框；红是凶色） */
 .today-share button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .today-share button.is-plain { background: transparent; }
+.today-share button:disabled { opacity: .45; cursor: default; } /* 第五轮 M-18：内容没取到 */
 .today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
 /* 节俗一句（第三轮 H-05） */
 .today-jiesu { margin: 0; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }

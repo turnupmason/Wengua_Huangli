@@ -214,11 +214,18 @@ describe('/api/knowledge', () => {
     expect(fan.forms).toContain('开市');
   });
 
+  it('第五轮 J-14：搜的不是诅咒一类的词，就不列诅咒、厌胜的段落', async () => {
+    const qq = await find(`q=${encodeURIComponent('七七')}`);
+    expect(qq.total).toBeGreaterThan(0);
+    expect(qq.hits.some((h) => /使对方|针扎/.test(h.text))).toBe(false);
+    expect((await find(`q=${encodeURIComponent('针扎')}`)).total).toBeGreaterThan(0);
+  });
+
   it('检索翻页、按书按门类筛选；筛选框的计数不随筛选变', async () => {
     const q = `q=${encodeURIComponent('吉')}`;
     const p1 = await find(q);
     expect(p1.total).toBeGreaterThan(600);
-    expect(SEARCH_PAGE).toBe(50);
+    expect(SEARCH_PAGE).toBe(20);
     expect(p1.hits).toHaveLength(SEARCH_PAGE);
     const p2 = await find(`${q}&o=${SEARCH_PAGE}`);
     expect(p2.offset).toBe(SEARCH_PAGE);

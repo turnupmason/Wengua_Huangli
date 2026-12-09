@@ -1,0 +1,119 @@
+/**
+ * 第五轮 N、J、M、P 区（wang 组）：官网新稿与 App 的件数、日课种类、推算、约合价一致；典籍与离线的几处修改。
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
+import { useEntitlement } from '../src/services/entitlement';
+import { EVENT_GROUPS, PICK_COUNT } from '../src/domain/almanacShared';
+import { DIANJI_GUIDES } from '../src/domain/dianji';
+import { deEng } from '../src/domain/dianjiClean';
+import { HUANGLI_PRODUCTS, approxLocal } from '../src/domain/products';
+import { KE_TYPES } from '../src/domain/pro';
+import { foldSections, nextGzDay, parseMarkdown } from '../src/ui/dianji/Markdown';
+import { TOOLS } from '../src/ui/dianji/DianjiView';
+import { ShareButtons } from '../src/ui/ShareButtons';
+import { errText } from '../src/services/api';
+
+const site = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+const body = site.slice(site.indexOf('<body>'));
+
+describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () => {
+  it('件数、分类数按代码数（不写死）', () => {
+    expect(PICK_COUNT).toBe(105);
+    const n = EVENT_GROUPS.length - 1; // 不算「常用」
+    expect(body).toContain(`选日子里共 ${PICK_COUNT} 件事，分 ${n} 类`);
+    expect(body).toContain(`<li>${PICK_COUNT} 件事按事选日`);
+    expect(body).toContain(`<h4>${PICK_COUNT} 件事怎么数</h4>`);
+    expect(body).toContain(`「选日子」里能选的事共 ${PICK_COUNT} 件，分 ${n} 类`);
+    expect(body).not.toMatch(/10[46] 件/);
+  });
+  it('日课种类与出日课页一样多，名字都写到', () => {
+    const kinds = Object.values(KE_TYPES).map((t) => t.label.replace(/日课$/, ''));
+    expect(kinds).toHaveLength(5);
+    const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
+    expect(li[2]).toBe('五');
+    for (const k of kinds) expect(li[1]).toContain(k);
+    expect(body).toContain('家用版');
+  });
+  it('推算列出每一项（古书论年并在古书论日那一格）', () => {
+    for (const t of TOOLS.filter((x) => x.id !== 'nianjing')) expect(body).toContain(`href="/huangli/app/#/tuisuan/${t.id}"><b>`);
+    expect(body).toContain('<b>做七排期 ›</b>');
+  });
+  it('年度卡的约合价与页底附注都照 App 的汇率表，币种一样多', () => {
+    const [monthly, yearly] = HUANGLI_PRODUCTS;
+    const spans = [...body.matchAll(/<span data-fx="(\w+)"[^>]*>([^<]+)<\/span>/g)];
+    expect(spans.map((m) => m[1])).toEqual(['CN', 'HK', 'MO', 'TW', 'SG', 'MY', 'CA', 'AU', 'GB']);
+    for (const [, r, t] of spans) {
+      expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', ''));
+      const y = approxLocal(yearly.price, r)!.replace(/^约合(\S+) (\S+) \/ 年$/, '$1 $2／年');
+      const m = approxLocal(monthly.price, r)!.replace(/^约合\S+ (\S+) \/ 月$/, '$1／月');
+      expect(body).toContain(`${y}、${m}`);
+    }
+    // 没有脚本时只露人民币一个
+    expect(spans.filter((m) => !m[0].includes(' hidden')).map((m) => m[1])).toEqual(['CN']);
+  });
+  it('解梦写「当代西方」；不再写「附古书原句」「不会差一天」', () => {
+    expect(body).toContain('当代西方《解梦大全》');
+    expect(site).not.toMatch(/附古书原句|附原句|不会差一天|不会算错一天/);
+    expect(body).toContain('只有 42 天不同');
+  });
+  it('「还有这些」每一格都能点', () => {
+    const ul = body.slice(body.indexOf('<ul class="more">'), body.indexOf('</ul>', body.indexOf('<ul class="more">')));
+    const lis = ul.match(/<li>/g)!.length;
+    expect(ul.match(/<li><a href=/g)!.length).toBe(lis);
+    expect(ul).toContain('室内装修只看日子');
+  });
+});
+
+describe('典籍（J 区）', () => {
+  it('J-16 整理者写给自己的话改成读书的说法', () => {
+    expect(deEng('此处一律照本书所印要旨记录，未改；入软件前须与《协纪辨方书》或通书对校。')).toBe('此处一律照本书所印要旨记录，未改；用时以《协纪辨方书》或通书为准。');
+    expect(deEng('### 节日日期速查（本章，供软件「节日」字段）')).toBe('### 节日日期速查（本章）');
+    expect(deEng('原表错乱较多，只作资料，不宜直接作软件规则。')).toBe('原表错乱较多，只作资料。');
+    expect(deEng('判定表：由合的两干推出宜／不宜')).toBe('怎么判：由合的两干推出宜／不宜');
+    expect(deEng('2. **泄伤帮助四分判定表**：')).toBe('2. **泄伤帮助四分判法**：');
+  });
+  it('J-09 导读有丧葬', () => {
+    expect(DIANJI_GUIDES.map((g) => g.label)).toContain('丧葬');
+  });
+  it('J-07 表格合起来很多行的篇也按节折叠', () => {
+    const md = ['# 全书逐条', ...Array.from({ length: 4 }, (_, i) => `## ${i + 1}. 门\n\n| 梦 | 解 |\n|---|---|\n${Array.from({ length: 100 }, (_, j) => `| 梦${j} | 吉 |`).join('\n')}`)].join('\n\n');
+    expect(foldSections(parseMarkdown(md))!.level).toBe(2);
+  });
+  it('J-11 干支点到下一个这样的日子', () => {
+    expect(nextGzDay('丙辰', '2026-12-08')).toBe('2026-12-08'); // 当天就是
+    expect(nextGzDay('丁巳', '2026-12-08')).toBe('2026-12-09');
+    expect(nextGzDay('乙卯', '2026-12-08')).toBe('2027-02-05');
+  });
+});
+
+describe('出错与离线（M 区）', () => {
+  it('M-10 接口 400 不一律说超出范围', () => {
+    expect(errText(new Error('almanac 400'), '择日')).toMatch(/^择日查不到：可能没有这一天，或超出可查范围/);
+  });
+  it('M-18 内容没取到时分享按钮不能按', () => {
+    render(<ShareButtons disabled image={async () => ''} text={() => 'x'} />);
+    expect((screen.getByRole('button', { name: '分享图片' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: '复制文字' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+  it('M-17 上次是会员、这次断网查不到：先当会员（只给本机存过的结果）；联网答复同上次不清本机结果', async () => {
+    localStorage.setItem('huangli.ent.last', 'member');
+    localStorage.setItem('huangli.event.v1', '{"x":1}');
+    const on = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Load failed'))));
+    const a = renderHook(() => useEntitlement());
+    await waitFor(() => expect(a.result.current.state).toBe('member'));
+    on.mockReturnValue(true);
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ status: 'member', signedIn: true })))));
+    const b = renderHook(() => useEntitlement());
+    await waitFor(() => expect(b.result.current.state).toBe('member'));
+    expect(localStorage.getItem('huangli.event.v1')).toBe('{"x":1}');
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ status: 'free', signedIn: false })))));
+    const c = renderHook(() => useEntitlement());
+    await waitFor(() => expect(c.result.current.state).toBe('free'));
+    expect(localStorage.getItem('huangli.event.v1')).toBeNull();
+    vi.unstubAllGlobals();
+    on.mockRestore();
+  });
+});

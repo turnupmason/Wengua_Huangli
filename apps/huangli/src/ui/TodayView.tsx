@@ -43,6 +43,9 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const go = (d: string) => {
     // 手输的日期超出范围：不跳过去（AI 用户 u5：跳过去显示「连不上」，像服务器坏了）
     if (d < MIN_DAY || d > MAX_DAY) return setNote(RANGE);
+    // 第五轮 M-14（w9）：WebKit 的日期框是文本框，能输 2 月 30 日；没有这一天就不跳
+    const [y, m, dd] = d.split('-').map(Number);
+    if (new Date(y, m - 1, dd).getDate() !== dd) return setNote('没有这一天，请重选。');
     setNote('');
     setDate(d);
     onDate(d);
@@ -322,5 +325,6 @@ function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
   // 方位（喜神、财神）也带上（第四轮 E-33）；按钮与选日子同一套（第四轮 E-25、E-27）
   // 第五轮 E-39：节俗、交节时刻；E-22：复制文字带这一天的链接（图上仍印品牌网址）
   const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei'), { jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const;
-  return <ShareButtons image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
+  const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
+  return <ShareButtons disabled={leaf?.date !== date} image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

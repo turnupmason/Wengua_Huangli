@@ -9,7 +9,7 @@
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, TRIAL_TOOLS, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
-import { AlmanacLocked } from '../../services/api';
+import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, ChunkFailed, useRemote } from '../common';
@@ -34,7 +34,7 @@ export const TOOLS = [
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
-interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null }
+interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }
 
 const fieldOf = (id: string) => FIELDS.find((f) => f.id === id);
 function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined {
@@ -53,13 +53,17 @@ export function Provenance({ field, books }: { field?: string; books?: ReactNode
   );
 }
 
-const LOCK_TEXT = '书目、每本书的摘要与目录免费，每本书的第一篇免费试读；推算每项可免费试 1 次；其余篇目、全文检索与推算工具为会员内容。';
+// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；N-30：房子朝向配日子不能免费试
+const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
+const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算除房子朝向配日子外，每项可免费试 1 次；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
-const TRIAL_LOCK = '每本书的第一篇免费试读；登录新账号送 3 天会员，可读全部。';
+const TRIAL_LOCK = `${FREE_DOCS}；登录新账号送 3 天会员，可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 免费试过一次之后的锁（D-0021 第 26 点）。 */
 const TOOL_LOCK_USED = `这一项的免费试用（每项 1 次）已经用过了。${TOOL_LOCK}`;
+/** 房子朝向配日子用选日子的会员接口，不在免费试用之列（第五轮 N-30）。 */
+const TOOL_LOCK_ZUOXIANG = `「房子朝向配日子」用的是选日子的会员功能，不能免费试；其余几项每项可以免费试 1 次。${TOOL_LOCK}`;
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
@@ -74,9 +78,20 @@ function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiF
   return <AlmanacLock title={title} text={lock ?? (feature === 'tools' ? TOOL_LOCK : LOCK_TEXT)} />;
 }
 
+/** 书目还没取到：断网时直说（第五轮 M-16：断网一直「正在取书目…」）。 */
+function IndexWait({ ctx }: { ctx: Ctx }) {
+  if (!ctx.indexError) return <p className="alm-state">正在取书目…</p>;
+  return (
+    <p className="alm-state is-error">
+      {errText(ctx.indexError, '书目')}
+      <button type="button" onClick={ctx.retryIndex}>重试</button>
+    </p>
+  );
+}
+
 function Failed({ error }: { error: unknown }) {
   if (error instanceof AlmanacLocked) return <AlmanacLock title={error.reason === 'sign-in' ? '请先登录' : '会员内容'} text={LOCK_TEXT} />;
-  return <p className="alm-state is-error">内容暂时取不到，稍后再试。</p>;
+  return <p className="alm-state is-error">{errText(error, '内容')}</p>;
 }
 
 function SearchBox({ initial = '' }: { initial?: string }) {
@@ -110,6 +125,29 @@ function lixueNote(idx: DianjiIndex) {
   return b && s ? docHref(b.id, b.docs[0].path, `&s=${encodeURIComponent(s)}`) : null;
 }
 
+/** 每个门类先列 4 部，其余点开再列（第五轮 J-03 y4：360 宽首页 7304px）。 */
+const BOOKS_SHOWN = 4;
+function BookList({ books }: { books: DianjiBook[] }) {
+  const [all, setAll] = useState(false);
+  const rest = books.length - BOOKS_SHOWN;
+  return (
+    <>
+      <ul className="dj-books">
+        {(all || rest <= 1 ? books : books.slice(0, BOOKS_SHOWN)).map((b) => (
+          <li key={b.id}>
+            <a href={`#/dianji/book?b=${b.id}`}>
+              <b>{b.title}</b>
+              <small className="dj-by">{b.author} · {b.era}</small>
+              <span>{b.about}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {rest > 1 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => setAll(true)}>再列其余 {rest} 部</button>}
+    </>
+  );
+}
+
 /** 六壬、奇门、七政、日本历注这类专门的书排到后面、默认收起，首页不那么长（第三轮 m1、m5、y4）。 */
 const DEEP_FIELDS = ['liuren', 'qimen', 'tianwen', 'daojiao', 'riben'];
 
@@ -128,17 +166,7 @@ function Home({ ctx }: { ctx: Ctx }) {
           {def?.label ?? f.id}
           <small>{def?.blurb}</small>
         </h2>
-        <ul className="dj-books">
-          {f.books.map((b) => (
-            <li key={b.id}>
-              <a href={`#/dianji/book?b=${b.id}`}>
-                <b>{b.title}</b>
-                <small className="dj-by">{b.author} · {b.era}</small>
-                <span>{b.about}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <BookList books={f.books} />
       </section>
     );
   };
@@ -153,10 +181,10 @@ function Home({ ctx }: { ctx: Ctx }) {
         <SearchBox />
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。每本书的第一篇白话讲解免费试读。
+        要动手算，例如合婚、看房子朝向配日子，请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。{FREE_DOCS}。
         {lixue && <> 选日子理由里说的《历学会通》，收在《选择》卷五，<a className="dj-inline" href={lixue}>在这里读</a>。</>}
       </p>
-      {!idx && <p className="alm-state">正在取书目…</p>}
+      {!idx && <IndexWait ctx={ctx} />}
       {idx && idx.fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
           {[...common, ...deep].map((f) => (
@@ -234,14 +262,14 @@ function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; t
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc />}
+      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
 
 function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const b = ctx.index?.fields.flatMap((f) => f.books).find((x) => x.id === q.get('b'));
-  if (!ctx.index) return <p className="alm-state">正在取书目…</p>;
+  if (!ctx.index) return <IndexWait ctx={ctx} />;
   if (!b) return <p className="alm-state">书目里没有这本书。<a href="#/dianji">回典籍</a></p>;
   const d = b.docs.find((x) => x.path === q.get('d'))?.path ?? b.docs[0]?.path;
   const at = b.docs.findIndex((x) => x.path === d);
@@ -273,7 +301,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；别的日子是什么干支，可以在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
+        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；表里只写干支的，点一下就跳到下一个这样的日子看黄历；别的日子是什么干支，也可以在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -413,13 +441,21 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {error ? (
           <Failed error={error} />
         ) : !q ? null : !ready ? (
-          <p className="alm-state">正在检索…</p>
+          <p className="alm-state">正在检索…第一次检索要几秒，之后就快了。</p>
         ) : (
           <>
             <p className="pro-intro">
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
-              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句。
+              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 ? '；可以分别搜每个词' : ''}。
             </p>
+            {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
+            {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
+              <p className="dj-hint">
+                <span>
+                  梦书里也有 {fieldN('minsu')} 处：<a href={searchHref({ q, f: 'minsu' })}>只看梦书</a>；想查梦见什么，用「<a href="#/tuisuan/jiemeng">推算 › 解梦</a>」。
+                </span>
+              </p>
+            )}
             {ready.total === 0 && (
               <div className="dj-hint">
                 {ready.suggest?.length ? (
@@ -502,9 +538,9 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         </h1>
         <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
       </header>
-      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial} lock={tried && TRIAL_TOOLS.has(id) ? TOOL_LOCK_USED : undefined}>
+      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial} lock={tried && TRIAL_TOOLS.has(id) ? TOOL_LOCK_USED : TRIAL_TOOLS.has(id) ? undefined : TOOL_LOCK_ZUOXIANG}>
         {trial && <p className="alm-state" role="note">免费试用：这一项可以免费用 1 次，点「测算」就算用过了；开通会员可以一直用。</p>}
-        <Suspense fallback={<p className="alm-state">正在载入工具…</p>}>
+        <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
           <Tools id={t.id} trial={trial} />
         </Suspense>
       </Gate>
@@ -513,13 +549,13 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
 }
 
 export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { hash: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
-  const { data: index } = useRemote('index', fetchDianjiIndex);
+  const { data: index, error: indexError, retry: retryIndex } = useRemote('index', fetchDianjiIndex);
   useEffect(() => {
     if (entitlement !== 'member') forgetDianji();
   }, [entitlement]);
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
-  const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index };
+  const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index, indexError, retryIndex };
   const sub = path.replace(/^\/dianji\/?/, '');
   if (sub === 'book') return <BookPage ctx={ctx} q={q} />;
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;

@@ -282,6 +282,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
   const sameMonth = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
+  const monthFail = !sameMonth && !!monthData.error;
   // 日历里 Tab 只停一个日子：选中的，否则今天，否则本月一日（第三轮 L-10）
   const tabDate = [selected, todayStr, `${month}-01`].find((d) => d && cells.some((c) => c.inMonth && c.date === d));
   // 综合评级（1.13.0 起）：上吉、次吉、平为候选，好的在前。已经过去的日子不当候选（AI 用户 n1、n3、n4、n5：12/7 推荐 12/1）。
@@ -670,6 +671,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 <small>{snap ? '这是按你这里的情况挑的，分享人是按他家的情况挑的，两边挑出的日子不同很正常。' : ''}{kid ? `已按${kidName}的出生年算，和会员看到的一样。` : kidGz ? '按链接里孩子的出生年算，和会员看到的一样。' : KID_EVENTS.has(event) ? '还没填孩子的生日：这件事按孩子的出生年看，在「我家」加一个孩子就能算。' : zhu ? `已按${placeLabel || '你家'}的情况算，和会员看到的一样。` : '还没按你家算：填了「我家」的生日，会避开冲你生肖的日子，结果可能会变。'}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
               </p>
             )}
+            {/* 第五轮 M-09（k22）：断网时预告取不到，说一声，不悄悄不见 */}
+            {!teaserData && teaser.error && teaserKey && <p className="alm-wait">{errText(teaser.error, '本月好日子的预告')}<button type="button" onClick={teaser.retry}>重试</button></p>}
             {/* D-0021 第 26 点（D-11）：丧葬类不放价格大卡，只放一行；其余锁卡写清会员多看到什么（D-12、D-17） */}
             {SANG.has(event) ? (
               <p className="alm-src">想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。</p>
@@ -690,7 +693,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {yearDown.length > 0 && <YearDownNote items={yearDown} label={eventLabel(event)} single={jia.single} owners={owners} place={placeLabel} shan={zhu?.shan} blocked={shanBlock?.length ? shanBlock : undefined} />}
         {/* 第四轮 B-15、F-05：只列「为谁办」选的那个孩子，和日历用同一个孩子 */}
-        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} event={event} member={member} today={todayStr} onPick={goDate} />}
+        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} event={event} member={member} free={entitlement === 'free'} today={todayStr} onPick={goDate} />}
         {toast && <p className="alm-toast-inline" role="status">{toast}</p>}
       </div>
 
@@ -719,7 +722,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : !member ? (
               entitlement === 'checking' ? '正在确认会员资格…' : '每日宜忌免费；为这件事选日需要会员'
             ) : !eventReady ? (
-              eventData.error ? <>{errText(eventData.error, '择日')}{retryBtn}</> : <>正在为{eventLabel(event)}择日…</>
+              // 第五轮 M-05：日历也没取到时只在日历上说一次，不再两句、两个重试
+              eventData.error ? (monthFail ? <>日历取到后再为{eventLabel(event)}择日</> : <>{errText(eventData.error, '择日')}{retryBtn}</>) : <>正在为{eventLabel(event)}择日…</>
             ) : good.length ? (
               <>本月{manyueFrom && manyueFrom > todayStr ? '满月之后' : ''}宜{doLabel(event)}的好日子 <b className={top ? '' : 'is-zero'}>{top}</b> 天{flat > 0 && <>，另有 {flat} 天可以考虑</>}</>
             ) : manyueLater ? (
@@ -765,9 +769,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             t.focus();
           }}>
             {/* 断网翻月：格子还是上个月的（变灰），这里说清楚（第四轮 M-02） */}
-            {!sameMonth && <p className="alm-wait alm-grid-wait">{monthData.error ? <>{errText(monthData.error, '日历')}{retryBtn}</> : '正在排这个月…'}</p>}
+            {!sameMonth && <p className="alm-wait alm-grid-wait">{monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{retryBtn}</> : '正在排这个月…'}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
-            {cells.map((c) => {
+            {/* 第五轮 M-20：取不到这个月时不留上个月的格子（标题已是新月份，格子还是旧数字） */}
+            {!monthFail && cells.map((c) => {
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               // 还没出生的日子也不标吉凶（第四轮 F-37）
               // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）
@@ -1132,7 +1137,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
     const best = bestHours(banquet ? [] : data?.hours ?? [], bannedHours(j.cautions), win);
     const hs = best.fallback ? '' : byClock(best.hours).map((h) => h.zhi).join('');
     const v0 = j.zonghe && zhu ? tierTrace(j, { single: jia.single, owners }).base : '';
-    const href = location.href.replace(/&(v|v0|hs|w)=[^&]*/g, '');
+    // 第五轮 P-03（k2）：自己起的处所名（店名、「陈太新屋」之类）不进分享出去的网址
+    const href = location.href.replace(/&(v|v0|hs|w|p)=[^&]*/g, '');
     return `${href}&v=${encodeURIComponent(tierOf(j))}${v0 && v0 !== tierOf(j) ? `&v0=${encodeURIComponent(v0)}` : ''}${hs && isGood(j) ? `&hs=${encodeURIComponent(hs)}` : ''}${who ? `&w=${encodeURIComponent(who)}` : ''}`;
   };
   // 图上加一行字（店名、队名电话等，第四轮 E-07）：记在本机
@@ -1333,6 +1339,8 @@ function FangLine({ date }: { date: string }) {
   return f ? <p className="alm-why-note">这天的方位：{f.now}（出门、迎亲、开张常朝喜神或财神的方向）</p> : null;
 }
 
+/** 这部书是按哪一项说宜、说不宜的（第五轮 J-12 k18：「说不宜办满月酒」下面照抄四十多项忌，看不出是哪一项）；剃头篇另有说明的不写。 */
+const hitOf = (b: AlmanacDuizhao['books'][number]) => (b.note || !b.hits.length ? '' : `（这天${b.verdict === '忌' ? '忌' : '宜'}「${b.hits.join('、')}」）`);
 /** 诸书对照（ZHENGLI 11.4）：每部书对这一天怎么说；每一行标明算不算一票，和上面「几部说可以」数得上（第三轮 A-06）。 */
 function Duizhao({ d, ev, yxjNo, sb }: { d: AlmanacDuizhao; ev: EventId; yxjNo: boolean; sb: string }) {
   const lbl = doLabel(ev);
@@ -1340,7 +1348,7 @@ function Duizhao({ d, ev, yxjNo, sb }: { d: AlmanacDuizhao; ev: EventId; yxjNo: 
   const yes = [sb, ...d.books.filter((_, i) => votes[i] === 'yes').map((b) => `《${b.short}》`)].filter((_x, i) => i > 0 || !yxjNo);
   const no = [...(yxjNo ? [sb] : []), ...d.books.filter((_, i) => votes[i] === 'no').map((b) => `《${b.short}》`)];
   const tag = (b: AlmanacDuizhao['books'][number], v: string) =>
-    v === 'merged' ? `和《协纪辨方书》合算一部（这部书照它逐日编成）` : v === 'yes' ? (b.id === 'quxian' ? '算说可以' : `说可以${lbl}`) : v === 'no' ? (b.id === 'quxian' ? '算说不宜' : `说不宜${lbl}`) : b.id === 'quxian' ? '天宁、地宁、人宁不算票' : `这天没说到${lbl}`; // 第四轮 A-29：有专篇、只是没说到这天的，不写「没有提到」
+    v === 'merged' ? `和《协纪辨方书》合算一部（这部书照它逐日编成）` : v === 'yes' ? (b.id === 'quxian' ? '算说可以' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '算说不宜' : `说不宜${lbl}${hitOf(b)}`) : b.id === 'quxian' ? '天宁、地宁、人宁不算票' : `这天没说到${lbl}`; // 第四轮 A-29：有专篇、只是没说到这天的，不写「没有提到」
   return (
     <section className="alm-duizhao">
       {/* 整块折起，只露部数（第三轮 L-14：搬家页太长） */}
@@ -1354,8 +1362,8 @@ function Duizhao({ d, ev, yxjNo, sb }: { d: AlmanacDuizhao; ev: EventId; yxjNo: 
             <b>{sb}{sb === '《玉匣记》' ? '' : '（专门名单）'}</b>
             <span className={`alm-tag ${yxjNo ? 'is-ji' : 'is-yi'}`}>{yxjNo ? `说不宜${lbl}` : `说可以${lbl}`}</span>
           </p>
-          {/* 第四轮 F-73：白话在上面，原句在「各书判定一览（原话）」里 */}
-          <p className="alm-src">{sb === '《玉匣记》' ? '它有专门的吉日名单与忌日；白话理由见上面，原句在上面「点击看各书判定一览（原话）」里。' : `《玉匣记》没有这件事的专篇，这一票用${sb}的专门吉日名单，理由见上面。`}</p>
+          {/* 第五轮 J-01（k18、m4）：判定一览里是按名单逐条怎么判，不是原句；按钮也不叫「（原话）」了 */}
+          <p className="alm-src">{sb === '《玉匣记》' ? '它有专门的吉日名单与忌日；白话理由见上面，按名单逐条怎么判，在上面「点击看各书判定一览」里。' : `《玉匣记》没有这件事的专篇，这一票用${sb}的专门吉日名单，理由见上面。`}</p>
         </li>
         {d.books.map((b, i) => (
           <li key={b.id}>
@@ -1388,24 +1396,25 @@ function Duizhao({ d, ev, yxjNo, sb }: { d: AlmanacDuizhao; ev: EventId; yxjNo: 
  * 会员带那天的结论，与点进去看到的同一个接口；不合适时直接给前后最近的好日子（第三轮 B-24）。
  * 免费也给满月那天的等级（D-0021 第 26 点，D-10），取自免费预告；理由、最近的好日子仍是会员内容。
  */
-function ManyueLines({ kids, event, member, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; member: boolean; today: string; onPick: (d: string) => void }) {
+function ManyueLines({ kids, event, member, free, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; member: boolean; free: boolean; today: string; onPick: (d: string) => void }) {
   const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth), birth: k.birth })).filter((k) => k.date >= today && k.date <= MAX_DAY);
   return (
     <>
       {!kids?.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)) && <p className="alm-src">在上面「我家」里填上孩子的生日，就能算出满月是哪天，并直接看那天合不合适。</p>}
-      {list.map((k) => <ManyueLine key={k.name + k.date} {...k} event={event} member={member} today={today} onPick={onPick} />)}
+      {list.map((k) => <ManyueLine key={k.name + k.date} {...k} event={event} member={member} free={free} today={today} onPick={onPick} />)}
       <p className="alm-src">剖腹产、出院的时间以医生安排为准，这里不挑剖腹产的日子。</p>
     </>
   );
 }
-function ManyueLine({ name, date, birth, event, member, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; member: boolean; today: string; onPick: (d: string) => void }) {
+function ManyueLine({ name, date, birth, event, member, free: isFree, today, onPick }: { name: string; date: string; birth: string; event: 'titai' | 'manyue'; member: boolean; free: boolean; today: string; onPick: (d: string) => void }) {
   // 宝宝的事按这个孩子的出生年看（1.23.0 B-05）
   const gz = yearGz(birth);
   const zhu = member && gz ? { gz } : undefined;
   const key = zhu ? `${date}:${event}:${zhuKey(zhu)}` : null;
   const basis = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, undefined, zhu));
   // 免费：满月那天的等级从免费预告取（只给等级）
-  const tKey = !member && gz ? `${date}:${event}:${gz}` : null;
+  // 第五轮 M-15（w2）：确认是免费版才取（会员确认前不取）；已经过去的满月日不取（接口只算今天以后）
+  const tKey = isFree && gz && date >= today ? `${date}:${event}:${gz}` : null;
   const free = useRemote<Teaser>(tKey, () => fetchTeaser(date.slice(0, 7), event, date, undefined, { gz }));
   const fd = free.dataKey === tKey ? free.data?.day : undefined;
   const j = key && basis.dataKey === key ? basis.data?.judged : fd?.date === date ? ({ date, level: '吉', zonghe: { tier: fd.tier, no: ['x'] } } as unknown as Judged) : null;

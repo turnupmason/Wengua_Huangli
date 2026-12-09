@@ -48,7 +48,8 @@ const offline = () => typeof navigator !== 'undefined' && navigator.onLine === f
  */
 export const errText = (e: unknown, what: string) =>
   /almanac 400/.test(String((e as Error)?.message))
-    ? `超出可查范围。${RANGE_TEXT}`
+    ? // 第五轮 M-10（w9）：400 也可能是没有这一天（2 月 30 日），不一律说超出范围
+      `${what}查不到：可能没有这一天，或超出可查范围（${RANGE_TEXT.replace(/。$/, '')}）。`
     : offline()
       ? `网络断了，${what}暂时打不开；连上网会自动再试。`
       : `${what}暂时连不上，可能是网络不好，稍后再试。`;

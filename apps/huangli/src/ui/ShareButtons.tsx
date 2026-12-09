@@ -5,7 +5,8 @@
 import { useState } from 'react';
 import { follow } from '../domain/fanti';
 
-export function ShareButtons({ image, text, link }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string>; link?: () => string | undefined }) {
+/** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。 */
+export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string>; link?: () => string | undefined; disabled?: boolean }) {
   const [msg, setMsg] = useState('');
   const flash = (s: string) => {
     setMsg(s);
@@ -37,8 +38,8 @@ export function ShareButtons({ image, text, link }: { image?: () => Promise<'sha
   const url = link?.();
   return (
     <div className="today-share">
-      {image && <button type="button" onClick={onImage}>分享图片</button>}
-      <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')}>复制文字</button>
+      {image && <button type="button" onClick={onImage} disabled={disabled}>分享图片</button>}
+      <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {url && <button type="button" className="is-plain" onClick={() => copy(() => url, '链接已复制，对方点开就是这一天')}>复制链接</button>}
       <p role="status" className={msg ? '' : 'sr'}>{msg}</p>
     </div>

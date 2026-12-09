@@ -166,7 +166,7 @@ function YiJi({ kind, items, none, note }: { kind: 'yi' | 'ji'; items: string[];
   );
 }
 
-/** 已并入别的事、选事里不单列的四件（教牛等）不在宜忌里列，件数和「104 件事」对得上（第四轮 A-20）。 */
+/** 已并入别的事、选事里不单列的四件（教牛等）不在宜忌里列，件数和开通卡、官网写的件数（PICK_COUNT）对得上（第四轮 A-20）。 */
 const HIDDEN_LABELS = new Set(EVENT_LIST.filter((e) => HIDDEN_EVENTS.includes(e.id)).map((e) => e.label));
 const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 
