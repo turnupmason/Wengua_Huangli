@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, TRIAL_TOOLS, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, TRIAL_TOOLS, toolSaved, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -60,10 +60,10 @@ const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；�
 const TRIAL_LOCK = `${FREE_DOCS}；登录新账号送 3 天会员，可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
-/** 免费试过一次之后的锁（D-0021 第 26 点）。 */
-const TOOL_LOCK_USED = `这一项的免费试用（每项 1 次）已经用过了。${TOOL_LOCK}`;
-/** 房子朝向配日子用选日子的会员接口，不在免费试用之列（第五轮 N-30）。 */
-const TOOL_LOCK_ZUOXIANG = `「房子朝向配日子」用的是选日子的会员功能，不能免费试；其余几项每项可以免费试 1 次。${TOOL_LOCK}`;
+/** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
+const RUN_LABEL: Record<string, string> = { jiemeng: '解梦', zuoqi: '排日期' };
+/** 房子朝向配日子用选日子的会员接口，不在免费试用之列（第五轮 N-30；I-03 n3、D-15：说明为什么）。 */
+const TOOL_LOCK_ZUOXIANG = `「房子朝向配日子」要按你家每个人的出生年和房子朝向逐日推算，用的是「选日子」的会员功能，不能免费试；其余几项每项可以免费试 1 次。${TOOL_LOCK}`;
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
@@ -524,9 +524,11 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
 
 function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const t = TOOLS.find((x) => x.id === id);
-  // 推算每项免费试 1 次（D-0021 第 26 点）：按进页面时有没有试过定，这一次打开里点了「测算」也不会马上锁
+  // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
+  // 那次的结果、解梦的分类浏览和读书入口都留着
   const [tried] = useState(() => toolTried(id));
-  const trial = ctx.ent === 'free' && TRIAL_TOOLS.has(id) && !tried;
+  const [saved] = useState(() => toolSaved(id) !== undefined);
+  const trial = ctx.ent === 'free' && TRIAL_TOOLS.has(id);
   if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
   return (
     <div className="dj-page">
@@ -538,10 +540,11 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         </h1>
         <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
       </header>
-      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial} lock={tried && TRIAL_TOOLS.has(id) ? TOOL_LOCK_USED : TRIAL_TOOLS.has(id) ? undefined : TOOL_LOCK_ZUOXIANG}>
-        {trial && <p className="alm-state" role="note">免费试用：这一项可以免费用 1 次，点「测算」就算用过了；开通会员可以一直用。</p>}
+      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial} lock={TRIAL_TOOLS.has(id) ? undefined : TOOL_LOCK_ZUOXIANG}>
+        {/* 第五轮 I-01：按各页按钮的名字说 */}
+        {trial && <p className="alm-state" role="note">{tried ? `这一项的免费试用（每项 1 次）已经用过了${saved ? '，下面是你那次算的结果' : ''}；开通会员可以一直用。` : `免费试用：这一项可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」算出结果就算用过了（没填好、没对上的不算），结果会留在这台设备上；开通会员可以一直用。`}</p>}
         <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
-          <Tools id={t.id} trial={trial} />
+          <Tools id={t.id} trial={trial} spent={tried} />
         </Suspense>
       </Gate>
     </div>

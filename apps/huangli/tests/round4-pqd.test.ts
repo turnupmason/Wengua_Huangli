@@ -34,7 +34,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('上契')).toEqual(['jiebai']);
     expect(ids('求婚')).toEqual(['dinghun']);
     expect(ids('过彩礼')).toEqual(['dinghun']);
-    expect(ids('回门')).toEqual(['jiaqu']);
+    expect(ids('回门')).toEqual(['jiaqu', 'chuxing']); // 第五轮 Q-13：回门跟着婚期，另挑日子回娘家看出行
     expect(ids('产检')).toEqual(['qiuyi']);
     expect(ids('手术')).toEqual(['qiuyi']);
     expect(ids('冬至')).toEqual(['jisi']);
@@ -62,9 +62,10 @@ describe('Q 区别名只对到现有事项', () => {
     expect(searchEvents('面试').hits[0].note).toBe('面试当天看「应试赴考」，入职报到看「上任入职」');
   });
   it('Q-14、Q-16：搜不到给最接近的几件，口气统一；Q-13 英文提示只支持中文；Q-17 起名指到推算', () => {
+    // 第五轮 Q-01～Q-04：只共一个字的不猜，直说没有
     const r = searchEvents('种植园');
-    expect(r.none).toMatch(/^没有找到「种植园」/);
-    expect(r.hits.length).toBeGreaterThan(0);
+    expect(r.none).toMatch(/^没有找到「种植园」.*不硬猜/);
+    expect(r.hits).toEqual([]);
     expect(searchEvents('表白').none).toMatch(/^没有找到「表白」/);
     expect(searchEvents('表白').hits).toEqual([]);
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);
@@ -84,8 +85,9 @@ describe('D 区：约合本地价、付款与试用说明', () => {
   });
   it('D-04：锁卡价格一句带约合；D-15：两段 3 天合成一句', () => {
     expect(approxBoth('CN')).toBe('约合人民币 ¥201 / 年、¥40 / 月');
-    expect(priceLine('CN')).toContain('（约合人民币 ¥201 / 年、¥40 / 月，按美元扣款）');
+    // 第五轮 D-27：约合价各跟在年价、月价后面
+    expect(priceLine('CN')).toBe('会员 US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款；新账号登录先送 3 天会员，不用绑卡。');
     expect(priceLine(null)).not.toContain('约合');
-    expect(TRIAL_NOTE).toMatch(/^新账号登录先送 3 天会员.*之后订阅再送 3 天免费期/);
+    expect(TRIAL_NOTE).toMatch(/^新账号登录送 3 天会员（不用绑卡.*）；之后订阅还有 3 天免费期/);
   });
 });

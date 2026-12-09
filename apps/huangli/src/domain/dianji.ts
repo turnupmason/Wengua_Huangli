@@ -20,7 +20,8 @@ export function dianjiAccess(f: DianjiFeature, state: EntitlementState): 'open' 
 export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCESS[f] === 'free' || member;
 
 /**
- * 推算每项免费试 1 次（D-0021 第 26 点，D-07、I-13）：第一次点「测算」记下，下次打开这一项就锁上（这一次打开里改了输入还能重算）。
+ * 推算每项免费试 1 次（D-0021 第 26 点，D-07、I-13）。第五轮 D-06、D-11、I-04：算出结果才算用过（没填好、零结果不算）；
+ * 用过后同一页也不能再算；那次的输入留在本机，回来还能看到那次的结果（只看，不能改了再算）。
  * 「房子朝向配日子」用的是选日子的会员接口，不在免费试用之列。
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
@@ -35,9 +36,21 @@ function trialMap(): Record<string, number> {
   }
 }
 export const toolTried = (id: string) => !!trialMap()[id];
-export function markToolTried(id: string) {
+const LAST_KEY = 'huangli.toolTrial.last';
+function lastMap(): Record<string, unknown> {
+  try {
+    const m = JSON.parse(localStorage.getItem(LAST_KEY) || '{}');
+    return m && typeof m === 'object' ? m : {};
+  } catch {
+    return {};
+  }
+}
+/** 试用那次的输入（没有给 undefined）。 */
+export const toolSaved = (id: string): unknown => lastMap()[id] ?? undefined;
+export function markToolTried(id: string, input?: unknown) {
   try {
     localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: 1 }));
+    if (input !== undefined) localStorage.setItem(LAST_KEY, JSON.stringify({ ...lastMap(), [id]: input }));
   } catch {
     /* 存不了：只在这一次打开里算 */
   }

@@ -25,12 +25,13 @@ export type Verdict = '吉' | '中' | '凶' | '参考';
  */
 export interface HehunItem { method: string; src: string; verdict: Verdict; about: string; text: string; short: string; jie?: string; more?: string; /** 只看一方自己生日的个人提示，不算进两人合不合（D-0021 第 30 条，第四轮 I-33） */ personal?: boolean }
 /** 合婚的选项：engaged 已在办婚事（「我家」选了准备结婚，I-03 u3）；noWengGu／noFumu 男方父母、女方父母已不在（与选日子同一说法，I-32）。 */
-export interface HehunOpts { engaged?: boolean; noWengGu?: boolean; noFumu?: boolean }
+/** married：用的是「我家」里已婚夫妻的生日（第五轮 I-05、I-36：总评不写「中下」这类等级字眼）。 */
+export interface HehunOpts { engaged?: boolean; married?: boolean; noWengGu?: boolean; noFumu?: boolean }
 /**
  * 婚期建议：近几年里不降等的年份、宜用与降等的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。
  * down：这几年里整年降一等的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30），仍可办。
  */
-export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[] }
+export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
 /** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
@@ -244,7 +245,10 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 「好的地方」按好的一面说（第四轮 I-26：「好的地方：生日里的婚姻忌讳」语义反了）
   const GOOD_SAY: Record<string, string> = { 生日里的婚姻忌讳: '两人生日都没有婚姻忌讳', 孤辰寡宿: '两人生辰都不带孤寡' };
   const good = graded.filter((i) => i.verdict === '吉').map((i) => GOOD_SAY[i.method] ?? i.method);
-  const badOnes = graded.filter((i) => i.verdict === '凶').map((i) => i.method);
+  // 第五轮 I-43：「八字对看」四个字看不懂，后面带上是哪里冲
+  const badOnes = graded.filter((i) => i.verdict === '凶').map((i) => (i.method === '八字对看' ? `八字对看（${i.short}）` : i.method));
+  // 第五轮 I-05（y3）：没有「吉」的项时，先说不冲的几项，不一开口就是要留意的
+  const mids = graded.filter((i) => i.verdict === '中').map((i) => i.method);
   // 五行互补
   const cnt = (x: Bazi) => baziCount([x.year, x.month, x.day, ...(x.time ? [x.time] : [])]);
   const mc = cnt(M);
@@ -267,7 +271,9 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上。' : '';
   // 第一句先说好的，再说要留意的，等级放在后头（D-0021 第 30 条，第四轮 I-03 k11）；孤寡只看一方，另起一句个人提示（I-33）
   const gu = items.find((i) => i.personal && i.verdict === '凶');
-  const summary = `${good.length ? `好的地方：${good.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}合起来看：${level}，${LEVEL_SAY[level]}。${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu.short}。` : ''}`;
+  // 已婚、在办婚事的（第五轮 I-05、I-36）：不写「中下」这类等级字眼，只说好坏多少
+  const whole = opts.married || opts.engaged ? `合起来看：${LEVEL_SAY[level]}，老方法只作参考。` : `合起来看：${level}，${LEVEL_SAY[level]}。`;
+  const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `没有冲克的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu.short}。` : ''}`;
   // 整年降一等：婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04）；「最好」「也可以」只从不降等的年份里挑
   const downOf = (yz: string) => [
     yz === mx1 && '男方的婚凶年', yz === mx2 && '男方的婚凶年（《剋择讲义》）', yz === fx1 && '女方的婚凶年',
@@ -313,6 +319,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     bestAt: best.map((x) => x.key.slice(0, 7)),
     ok: spans([...(grp['媒人'] ?? []), ...freed], 4).map((x) => x.say),
     soon: soon.map((x) => x.say),
+    soonAt: soon.map((x) => x.key.slice(0, 7)),
   };
   // 先说吉，再说平，再说凶；婚期类（参考）单列在后
   const rank: Record<Verdict, number> = { 吉: 0, 中: 1, 凶: 2, 参考: 3 };

@@ -140,6 +140,9 @@ function ZiTi() {
   );
 }
 
+/** 官网价格卡的链接带 join=1（第五轮 D-08：同一个标签页里已开着 App 时只换 hash，换页时也要认）。 */
+const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : null);
+
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
@@ -147,7 +150,7 @@ export function App() {
   const ent = useEntitlement();
   const user = useAccount();
   // 官网价格卡带 join=1 来：直接打开开通页（第四轮 D-16：少走「今日 → 选日子 → 锁卡 → 开通」几步）
-  const [sheet, setSheet] = useState<AccountReason | null>(() => (/[?&]join=1\b/.test(location.hash) ? 'join' : null));
+  const [sheet, setSheet] = useState<AccountReason | null>(joinAsked);
   useEffect(() => {
     const on = (e: Event) => setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
     window.addEventListener('huangli:open-account', on);
@@ -161,7 +164,7 @@ export function App() {
     const on = () => {
       setRoute(parseRoute(location.hash));
       setNav((n) => n + 1);
-      setSheet(null);
+      setSheet(joinAsked());
       window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
       requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));

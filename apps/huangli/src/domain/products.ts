@@ -28,8 +28,8 @@ export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY
  * 两种「3 天」是两回事（试用报告 L：读者以为一共 6 天、要不要绑卡、会不会自动扣钱）：
  * 新账号体验按注册时间算（server/almanac.ts wenguaOf），不用付款方式；订阅的免费试用在付款渠道设，过后自动续费（services/store.ts）。
  */
-// 第四轮 D-15：两段 3 天合成一句，先后说清（k4：读两遍才懂最多 6 天）
-export const TRIAL_NOTE = `新账号登录先送 3 天会员：不用绑卡，到期自动结束，不扣钱。之后订阅再送 ${YEARLY.trialDays} 天免费期，期间取消不扣钱；不取消就按月或按年自动续费。`;
+// 第四轮 D-15：两段 3 天合成一句，先后说清（k4：读两遍才懂最多 6 天）；第五轮 D-33：主句短，细节放括号
+export const TRIAL_NOTE = `新账号登录送 3 天会员（不用绑卡，到期自动结束、不扣钱）；之后订阅还有 ${YEARLY.trialDays} 天免费期（期间取消不扣钱，不取消就按月或按年自动续费）。`;
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；暂时不能用微信支付、支付宝。';
 /** 锁上的一句价格说明。 */
@@ -105,8 +105,11 @@ export function approxBoth(region: string | null): string | null {
   const m = approxLocal(MONTHLY.price, region);
   return y && m ? `${y}、${m.replace(/^约合\S+ /, '')}` : null;
 }
-/** 锁卡上的价格一句：美元价，后面跟「约合」本地价（按美元扣款）。 */
+/** 锁卡上的价格一句：美元价，「约合」本地价各跟在年价、月价后面，按美元扣款（第五轮 D-27：括号别乱套）。 */
 export const priceLine = (region: string | null) => {
-  const a = approxBoth(region);
-  return a ? PRICE_LINE.replace(PRICE_SHORT, `${PRICE_SHORT}（${a}，按美元扣款）`) : PRICE_LINE;
+  const y = approxLocal(YEARLY.price, region);
+  const m = approxLocal(MONTHLY.price, region);
+  if (!y || !m) return PRICE_LINE;
+  const short = (s: string) => s.replace(/ \/ .*$/, '');
+  return PRICE_LINE.replace(PRICE_SHORT, `${YEARLY.price}（${short(y)}，${YEARLY.perMonth}），或 ${MONTHLY.price}（约 ${short(m).replace(/^约合\S+ /, '')}），按美元扣款`);
 };

@@ -445,14 +445,15 @@ const TEASER_KID = new Set(['manyue', 'titai']);
 /**
  * 免费预告的参数（GET 查询串或 POST 请求体，客户端用 POST，第四轮 P-05：生年干支、坐山不进网址）。
  * 第四轮 D-19：不答已过去的月份；from 只能是今天（前后各留两天，照顾各地时区与手机时钟），
- * 满月、剃胎头可以从满月日起算（往后不超过 45 天）——免得改 from 一段段问出别的好日子。
+ * 满月、剃胎头可以从满月日起算——免得改 from 一段段问出别的好日子。
+ * 第五轮 D-09：满月日原限 45 天内，孩子还没出生或刚出生、满月在一个半月以后的都 400；放到 330 天（预产期最远约九个半月，再加满月一个月）。
  */
 export function answerTeaser(get: (k: string) => string | null, now = new Date()): Answer {
   const m = get('m');
   const e = get('e');
   const lo = isoDay(now.getTime() - 2 * 864e5);
   const from = get('from') ?? lo;
-  const hi = isoDay(now.getTime() + (e && TEASER_KID.has(e) ? 45 : 2) * 864e5);
+  const hi = isoDay(now.getTime() + (e && TEASER_KID.has(e) ? 330 : 2) * 864e5);
   const b = get('b') ?? '';
   const g = get('g') ?? '';
   if (!validMonth(m) || !e || !EVENTS.has(e) || !validDay(from)) return { status: 400, body: { error: 'bad-request' } };
@@ -471,7 +472,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 第三轮 D-03（D-0020）：再给本月最好那一天的日期与等级（best；并列几天给 ties），与会员「最吉」同一个挑法；理由、时辰、其余候选仍不给。
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number }; year?: { top: number; flat: number; first: string | null }; day?: { date: string; tier: ZongTier } } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier } } {
   const all = eventMonth(month, event, couple, zhu).days;
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
@@ -483,8 +484,8 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length }, ...dayOf };
   const yd = eventYear(month, event, couple, zhu).days.filter((d) => !from || d.date >= from);
   const yf = yd.filter((d) => tierOf(d) === '平').length;
-  // 只给月份，不给日期
-  return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null }, ...dayOf };
+  // 只给月份，不给日期；第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
+  return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null }, ...dayOf };
 }
 
 /** 会员部分：已核过会员资格之后。 */

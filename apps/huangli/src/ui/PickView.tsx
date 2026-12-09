@@ -71,6 +71,10 @@ const shiftDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`
 /** 时辰的钟点（子时 23–1 点）。 */
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
 const hourRange = (zhi: string) => { const a = (ZHI12.indexOf(zhi) * 2 + 23) % 24; return `${String(a).padStart(2, '0')}–${String((a + 2) % 24).padStart(2, '0')}点`; };
+/** 免费预告全年那句的「最近在哪个月」（第五轮 D-14）：好日子与可以考虑的分开说。 */
+const ym = (m: string) => `${Number(m.slice(0, 4))}年${Number(m.slice(5))}月`;
+export const yearFirst = (y: { top: number; flat: number; first: string | null; firstTop?: string | null }) =>
+  !y.first ? '' : y.firstTop === undefined ? `，最近的在${ym(y.first)}` : y.firstTop === y.first ? `，最近的好日子在${ym(y.first)}` : y.firstTop ? `，最近的好日子在${ym(y.firstTop)}；可以考虑的最近在${ym(y.first)}` : `，可以考虑的最近在${ym(y.first)}`;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[weekday(d)]}）`;
 /** 整年降级的项目（与 server/almanac.ts 的 YEAR_DOWN 同）：婚凶年、太岁冲新人；房子朝向逢年克山家、阴府太岁。 */
 const YEAR_DOWN = (w: string) => /^今年（.年）/.test(w) || /^房子坐向（\S+山）今年逢(年克|阴府)/.test(w);
@@ -528,7 +532,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <JiaCard need={needMode || undefined} event={event} fold={event !== 'all' && !house} onSaved={() => notify('已按你家重新算好，往下看')} />
         )}
         {/* 这件事的等级或推荐时辰看房子朝向时让人选按哪一处（第三轮 B-06、B-22；第四轮 B-06、B-07：开业、签约的时辰也按朝向排，免费也能选） */}
-        {placeAsk && (
+        {/* 第五轮 D-26：开业、签约的店铺朝向只管推荐时辰，免费看不到时辰，不放按钮 */}
+        {placeAsk && !(shopHour(event) && !member) && (
           <p className="alm-place-pick">
             {shopHour(event) ? '推荐时辰按哪家店铺的大门朝向排（日子好坏只看人）' : '按哪一处的大门朝向挑'}：
             {[{ name: shopHour(event) ? '不按朝向' : jia.noHouse ? '不看房子' : '家', shan: '' }, ...jia.places!.filter((p) => !shopHour(event) || p.shop)].map((p, i) => (
@@ -539,7 +544,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </p>
         )}
         {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
-        {shopHour(event) && !placeAsk && <p className="alm-src">推荐时辰没有按大门朝向排：开业、签约按店铺（分店）的大门朝向排时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就会按店门排；住家的朝向不用在这里。</p>}
+        {shopHour(event) && !placeAsk && member && <p className="alm-src">推荐时辰没有按大门朝向排：开业、签约按店铺（分店）的大门朝向排时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就会按店门排；住家的朝向不用在这里。</p>}
         {event === 'kaiye' && /-0[123]$/.test(month) && <p className="alm-src">过年开市：民间习俗正月初四到初八开市，各地不一（有的初五接财神）；这是习俗，这里按古书挑日子，等级不因此改变。</p>}
         {/* 第四轮 F-25、F-29（k4、k7）、F-27（k15）、F-57（k3）、F-71（k17）：这件事看的是哪一步、和别的事怎么配 */}
         {event === 'banjia' && <p className="alm-src">要先装修再入住的，先在「室内装修」（楼房、旧房）或「破土动工」（新建、自建房）里定开工的日子，再挑之后的入宅日子。搬家当天要安床的，安床另看「安床」这件事，两件都合适的日子最好。</p>}
@@ -550,6 +555,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'maifang' && <p className="alm-src">买铺位、买车位、买地也看这一件。</p>}
         {event === 'qiusi' && <p className="alm-src">这里挑的是去庙里求子、拜神祈求子嗣的日子，不是挑同房受孕的日子。</p>}
         {event === 'kaoshi' && <p className="alm-src">考试的日子一般是定好的，这里最多用来挑报名、动身去考场的日子；当天几点出门，看详情里的时辰。</p>}
+        {/* 第五轮 Q-26：订婚也按双方生肖算冲刑（D-0021），和婚嫁一样能直接选生肖 */}
         {COUPLE_EVENTS.has(event) && (
           <div className="alm-couple">
             {(() => {
@@ -584,8 +590,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {ZODIAC.map((z) => <option key={z.zhi} value={z.zhi}>属{z.animal}</option>)}
               </select>
             </label>
-            {couple && !(couple.bride && couple.groom) && <p className="alm-why-note">只按一方算：不知道{couple.groom ? '女方' : '男方'}的生肖，{couple.groom ? '按女方生肖查的行嫁月（大利月、对长辈不利的月份）、当梁、勾绞、女方婚凶年' : '男方婚凶年'}，以及和{couple.groom ? '女方' : '男方'}生肖相冲、相刑、相害的日子都没有算。知道了再选上，日子会重新挑一遍。</p>}
-            {event === 'dinghun' && <p className="alm-src">替别人看订婚的，选上新人的生肖，就按新人看冲刑（只知道一方也行），不按「我家」；不选就按「我家」看。</p>}
+            {event === 'jiaqu' && couple && !(couple.bride && couple.groom) && <p className="alm-why-note">只按一方算：不知道{couple.groom ? '女方' : '男方'}的生肖，{couple.groom ? '按女方生肖查的行嫁月（大利月、对长辈不利的月份）、当梁、勾绞、女方婚凶年' : '男方婚凶年'}，以及和{couple.groom ? '女方' : '男方'}生肖相冲、相刑、相害的日子都没有算。知道了再选上，日子会重新挑一遍。</p>}
+            {event === 'dinghun' && <p className="alm-src">按双方生肖看：和男女双方生肖相冲、相刑的日子不选。替别人看订婚的，选上新人的生肖，就按新人看冲刑（只知道一方也行），不按「我家」；不选就按「我家」看。</p>}
             {event === 'jiaqu' && <>
             <p className="alm-src">按双方生肖看（只知道一方的也可以先挑）：和新人生肖相冲、相刑的日子不选；新人的婚凶年、对父母公婆不利的月份，降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。出日课按委托里填的资料另看（如双方出生年的羊刃、主事人的贵人等），等级可能和这里不同，高低都有可能。</p>
             <p className="alm-src">想按两人生日看合不合、哪几个月最好，可以用「<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>」。</p>
@@ -663,19 +669,20 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   </>
                 ) : teaserData.year && teaserData.year.top + teaserData.year.flat > 0 ? (
                   // 本月 0 天不劝退：说从这个月起 12 个月里有几天、最近的在哪个月（第三轮 D-02）
-                  <>{y}年{m}月宜{doLabel(event)}的日子不多；从这个月起 12 个月里有好日子 <b>{teaserData.year.top}</b> 天{teaserData.year.flat > 0 && `，另有 ${teaserData.year.flat} 天可以考虑`}{teaserData.year.first && <>，最近的在<b>{Number(teaserData.year.first.slice(0, 4))}年{Number(teaserData.year.first.slice(5))}月</b></>}。</>
+                  <>{y}年{m}月宜{doLabel(event)}的日子不多；从这个月起 12 个月里有好日子 <b>{teaserData.year.top}</b> 天{teaserData.year.flat > 0 && `，另有 ${teaserData.year.flat} 天可以考虑`}{yearFirst(teaserData.year)}。</>
                 ) : (
-                  <>按七部古书合看，往后 12 个月里宜{doLabel(event)}的日子很少，可以开通后看看原因和相对好一点的日子。</>
+                  // 第五轮 D-28：一天都没有时直说没有，不写「很少」
+                  <>按七部古书合看，从这个月起 12 个月里没有宜{doLabel(event)}的日子，可以开通后看看原因和相对好一点的日子。</>
                 )}
                 {/* 第四轮 F-04：没填「我家」时说清还没按你家算；B-07：按哪一处算的写出来 */}
-                <small>{snap ? '这是按你这里的情况挑的，分享人是按他家的情况挑的，两边挑出的日子不同很正常。' : ''}{kid ? `已按${kidName}的出生年算，和会员看到的一样。` : kidGz ? '按链接里孩子的出生年算，和会员看到的一样。' : KID_EVENTS.has(event) ? '还没填孩子的生日：这件事按孩子的出生年看，在「我家」加一个孩子就能算。' : zhu ? `已按${placeLabel || '你家'}的情况算，和会员看到的一样。` : '还没按你家算：填了「我家」的生日，会避开冲你生肖的日子，结果可能会变。'}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
+                <small>{snap ? '这是按你这里的情况挑的，分享人是按他家的情况挑的，两边挑出的日子不同很正常。' : ''}{kid ? `已按${kidName}的出生年算，和会员看到的一样。` : kidGz ? '按链接里孩子的出生年算，和会员看到的一样。' : KID_EVENTS.has(event) ? '还没填孩子的生日：这件事按孩子的出生年看，在「我家」加一个孩子就能算。' : COUPLE_EVENTS.has(event) && couple ? '已按双方的生肖算，和会员看到的一样。' : zhu ? (needsHouse(event) ? `已按${placeLabel || '你家'}的情况算，和会员看到的一样。` : `已按${zhu.nv ? '你家大人' : zhu.who?.[0] ?? '你'}的出生年算（这件事日子好坏只看人），和会员看到的一样。`) : event === 'dinghun' ? '还没按双方生肖算：在上面选好男女双方的生肖，会避开冲刑双方的日子，结果可能会变。' : '还没按你家算：填了「我家」的生日，会避开冲你生肖的日子，结果可能会变。'}{teaserData.best ? '为什么是这一天、哪个时辰好、其余几天是哪几天，开通会员就能看。' : '具体是哪几天、为什么，开通会员就能看。'}</small>
               </p>
             )}
             {/* 第五轮 M-09（k22）：断网时预告取不到，说一声，不悄悄不见 */}
             {!teaserData && teaser.error && teaserKey && <p className="alm-wait">{errText(teaser.error, '本月好日子的预告')}<button type="button" onClick={teaser.retry}>重试</button></p>}
             {/* D-0021 第 26 点（D-11）：丧葬类不放价格大卡，只放一行；其余锁卡写清会员多看到什么（D-12、D-17） */}
             {SANG.has(event) ? (
-              <p className="alm-src">想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。</p>
+              <p className="alm-src">想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>；新账号登录先送 3 天会员，不用绑卡，到期不扣钱。</p>
             ) : (
               <AlmanacLock title={`为${eventLabel(event)}选日子：开通会员还能看`} text="这天几点办最好；为什么是这一天，哪部古书说宜、哪部说忌（「平」就是几部书说法不一）；本月每一天的吉凶和往后一年的好日子清单；按你家每个人的出生年、房子朝向，冲不冲、为什么。每日宜忌、冲煞与月历照常免费。" />
             )}

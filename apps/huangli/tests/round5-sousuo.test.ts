@@ -45,3 +45,57 @@ describe('F-36 做七排期', () => {
     expect(zuoqi('2028-02-23')[0].date).toBe('2028-02-29');
   });
 });
+
+describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
+  it('Q-01～Q-03、Q-05：拜拜、搬东西、看病一类、考驾照', () => {
+    expect(ids('拜拜')).toEqual(['qifu', 'jisi']);
+    for (const q of ['搬东西', '搬東西', '搬个柜子', '搬个小东西', '搬货']) {
+      expect(ids(q), q).toEqual(['banjia']);
+      expect(searchEvents(q).hits[0].note).toMatch(/一般不用挑日子/);
+    }
+    for (const q of ['打疫苗', '打针', '去医院', '看牙', '睇醫生']) expect(ids(q), q).toEqual(['qiuyi']);
+    for (const q of ['考驾照', '驾照', '四六级']) expect(ids(q), q).toEqual(['kaoshi']);
+  });
+  it('Q-04：只共一个字的不猜；日常小事直说没有，给今日宜忌链接', () => {
+    for (const q of ['买彩票', '直播', '辞职', '上夜班', '开会', '西藏', '安灵', '纹眉', '飲茶']) {
+      const r = searchEvents(q);
+      expect(r.hits, q).toEqual([]);
+      expect(r.none, q).toMatch(/^没有找到/);
+      expect(r.link?.href, q).toBe('#/today');
+    }
+    expect(ids('实习')).toEqual(['shangren']);
+    expect(ids('谈生意')).toEqual(['chuxing', 'qiyue']);
+  });
+  it('Q-06～Q-13：出行、装修、门、开店、回娘家', () => {
+    for (const q of ['蜜月', '回国', '行山', '回鄉', '騎車', '回娘家']) expect(ids(q), q).toEqual(['chuxing']);
+    expect(ids('装新房')).toEqual(['zhuangxiu']);
+    expect(ids('水电')).toEqual(['zhuangxiu']);
+    expect(ids('盖新房')[0]).toBe('xiuzao');
+    expect(ids('垒院墙')).toEqual(['zhuqiang']);
+    expect(ids('婚房')).toEqual(['zhuangxiu', 'banjia', 'anchuang']);
+    expect(ids('见客户')).toEqual(['chuxing', 'qiyue']);
+    for (const q of ['装门', '换门', '换门锁']) expect(ids(q), q).toEqual(['anmen']);
+    for (const q of ['开咖啡店', '挂招牌', '试营业']) expect(ids(q), q).toEqual(['kaiye']);
+    expect(ids('招聘')).toEqual(['kaiye', 'shangren']);
+    expect(ids('簽合約')).toEqual(['qiyue']);
+    expect(ids('歸寧')).toEqual(['jiaqu', 'chuxing']);
+    expect(ids('拜地基主')).toEqual(['jisi']);
+  });
+  it('Q-17、Q-19～Q-25、Q-27、Q-28', () => {
+    expect(ids('剃頭')).toEqual(['titou', 'titai']);
+    expect(searchEvents('火化').hits[0].note).toMatch(/殡仪馆/);
+    for (const q of ['移柩', '进塔', '树葬', '海葬']) expect(ids(q), q).toEqual(['anzang']);
+    expect(ids('除服')).toEqual(['chuling']);
+    expect(ids('百日')).toEqual(['manyue']);
+    expect(searchEvents('百日').link?.href).toBe('#/tuisuan/zuoqi');
+    expect(searchEvents('百日宴').link).toBeUndefined();
+    expect(ids('jiehun')).toEqual(['jiaqu']);
+    expect(ids('开光')).toEqual(['kaiguang', 'qifu']);
+    expect(searchEvents('回老家').hits[0].note).toMatch(/归忌/);
+    expect(searchEvents('备孕').none).toMatch(/求子.*胎神/);
+    expect(searchEvents('剖腹产').none).not.toMatch(/求子/);
+    expect(searchEvents('买铺').hits[0].note).toMatch(/买车位/);
+    expect(searchEvents('室内装修').hits).toEqual([{ id: 'zhuangxiu', label: '室内装修' }]);
+    expect(searchEvents('提车').hits[0].note).toMatch(/提车看这两件/);
+  });
+});

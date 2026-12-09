@@ -35,7 +35,13 @@ describe('选日子免费预告', () => {
     expect(st('m=2026-12&e=banjia&from=2026-12-01')).toBe(400);
     expect(st('m=2026-12&e=banjia&from=2026-12-08')).toBe(200);
     expect(st('m=2027-01&e=manyue&from=2027-01-05')).toBe(200);
-    expect(st('m=2027-03&e=manyue&from=2027-03-05')).toBe(400);
+    // 第五轮 D-09：满月在一个半月以后（孩子还没出生）也要答，满月日等级免费
+    expect(st('m=2027-03&e=manyue&from=2027-03-16')).toBe(200);
+    expect(st('m=2027-10&e=manyue&from=2027-10-30')).toBe(200);
+    expect(st('m=2027-02&e=titai&from=2027-02-05&gz=丙午')).toBe(200);
+    expect((answerFree('/api/almanac/teaser', new URLSearchParams('m=2027-03&e=manyue&from=2027-03-16'), NOW).body as { day?: { date: string } }).day?.date).toBe('2027-03-16');
+    expect(st('m=2028-01&e=manyue&from=2028-01-05')).toBe(400);
+    expect(st('m=2026-12&e=banjia&from=2027-03-05')).toBe(400);
   });
   it('第四轮 P-03、P-05：称呼不发出去；预告可用 POST，干支坐山在请求体里', async () => {
     expect(zhuWire({ gz: '甲午', nv: '丙申', shan: '子', who: ['某甲', '某乙'] })).toEqual({ gz: '甲午', nv: '丙申', shan: '子' });

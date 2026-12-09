@@ -56,7 +56,8 @@ describe('八字合婚（B080）', () => {
     const good = graded.filter((i) => i.verdict === '吉').length;
     const bad = graded.filter((i) => i.verdict === '凶').length;
     // D-0021 第 30 条（I-03）：第一句先说好的，等级放后头
-    expect(r.summary.startsWith(good ? '好的地方：' : '要留意的：')).toBe(true);
+    const mid = graded.filter((i) => i.verdict === '中').length;
+    expect(r.summary.startsWith(good ? '好的地方：' : mid ? '没有冲克的：' : '要留意的：')).toBe(true);
     expect(r.summary).toContain(`合起来看：${r.level}，`);
     if (bad > good && bad * 2 <= graded.length) expect(r.level).toBe('中下');
     expect(r.summary).not.toMatch(/这是古人合婚最看重的一条/); // 「大体相合…没有补上，这是最看重的一条」前后矛盾（u5）
@@ -125,5 +126,17 @@ describe('八字合婚（B080）', () => {
     const all = r.items.map((i) => i.text).join() + r.plan.down.join();
     expect(all).not.toMatch(/避开|不宜结婚/);
     expect(r.items.find((i) => i.method === '婚凶年')!.text).toContain('这一年也是女方的红鸾年，八字书说容易有婚事，择日书列为不宜出嫁，两说并存，本 App 按择日书降一等');
+  });
+  it('第五轮 I-05、I-36、I-43：已婚不写等级字眼；八字对看带上哪里冲；最近能办的也能连到选日子', () => {
+    const a = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
+    const b = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07', { married: true });
+    expect(a.summary).toContain(`合起来看：${a.level}，`);
+    expect(b.summary).not.toMatch(/上等|中上|中等|中下|下等/);
+    expect(b.summary).toContain('老方法只作参考');
+    expect(a.plan.soonAt.length).toBe(a.plan.soon.length);
+    for (const y of [1980, 1985, 1990, 1995]) {
+      const x = hehun({ y, m: 3, d: 8, hh: 9 }, { y: y + 2, m: 9, d: 15, hh: 9 }, tables, 2026, '2026-12-07');
+      if (x.items.some((i) => i.method === '八字对看' && i.verdict === '凶')) expect(x.summary).toMatch(/八字对看（[^）]+）/);
+    }
   });
 });

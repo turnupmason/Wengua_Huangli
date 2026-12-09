@@ -508,7 +508,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 /* 第四轮 D-23：日期做成行内链接，不撑开行；点按区域靠上下内边距补足 */
 .alm-teaser .alm-teaser-day { display: inline; margin: 0 2px; padding: 12px 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .alm-teaser b.is-zero { color: var(--mo-2); }
-.alm-teaser .seal { font-style: normal; }
+/* 第五轮 D-35：预告句里的等级按正文排，不用带框印章（撑高那一行） */
+.alm-teaser .seal, .alm-teaser .seal.is-top { font-style: normal; border: 0; padding: 0; transform: none; background: none; font-family: var(--sn); font-weight: 600; font-size: inherit; line-height: inherit; color: var(--ji); }
 /* 最吉卡的「要留意」：好处在前，一条留意在后 */
 .alm-rank-row button .alm-rank-heed { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--rule-2); color: var(--mo); font-size: var(--fs-sm); }
 /* 事项搜索 */
