@@ -61,11 +61,11 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     const b = await ctxOf(engine, dev, w);
     const fl = link.replace(M, F);
     await b.page.goto(fl);
-    await b.page.waitForSelector('text=要留意：这天逢归忌，古书说忌回家');
+    await b.page.waitForSelector('text=要留意：这天是忌回家的日子（归忌），古书说忌远行回家');
     const t = await body(b.page);
     assert(/这是分享的人按自己家里的情况（家里人的出生年）算的；为什么是这一天，看分享给你的那段文字/.test(t) && !/分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
     await b.page.reload();
-    await b.page.waitForSelector('text=要留意：这天逢归忌，古书说忌回家');
+    await b.page.waitForSelector('text=要留意：这天是忌回家的日子（归忌），古书说忌远行回家');
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
     if (shots) await b.page.screenshot({ path: `${shots}/landing-${tag}.png` });
     await b.page.goto(fl.replace(/v=[^&]+/, 'v=' + encodeURIComponent('大吉')));
@@ -88,8 +88,8 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await c.page.waitForFunction(() => window.__clip.length > 0);
     const al = (await c.page.evaluate(() => window.__clip.at(-1))).replace(M, F);
     await c.page.goto(al);
-    await c.page.waitForSelector('text=这是分享的人按过世的人（或主祭的人）的出生年和坟的坐山算的', { timeout: 15000 });
-    assert(await btn(c.page, '填一下').isVisible() && !(await c.page.isVisible('text=坟的坐山（选填）')), `${tag}: 安葬落地页坐山收成一行（E-35、E-13）`);
+    await c.page.waitForSelector('text=这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的', { timeout: 15000 });
+    assert(await btn(c.page, '填一下').isVisible() && !(await c.page.isVisible('text=坟背靠的方向（坐山，选填）')), `${tag}: 安葬落地页坐山收成一行（E-35、E-13）`);
     await c.browser.close();
 
     // 海外（洛杉矶）打开今天的链接（根因⑥）

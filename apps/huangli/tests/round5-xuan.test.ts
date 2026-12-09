@@ -74,7 +74,7 @@ describe('F-04、F-06：鬼月、中元、归忌、往亡在列表与最吉卡�
   });
   it('出行 12/18 归忌：最吉卡要留意、列表小标', () => {
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('归忌：回家、回程另挑'); // 第六轮 F-57：按这件事写
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑'); // 第六轮 F-57：按这件事写
     expect(bestCaution(d)).toMatch(/归忌/);
   });
 });

@@ -3,7 +3,7 @@
  */
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
+import { FEN_ZUO, LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
@@ -89,7 +89,7 @@ export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天�
  * 链接只带这几个码（签名照样防改），落地页照码写出同一句；家里人的提醒（太岁冲谁、和谁相冲）不进链接。
  */
 export const HEED_CODE: Record<string, string> = {
-  gj: '这天逢归忌，古书说忌回家',
+  gj: '这天是忌回家的日子（归忌），古书说忌远行回家',
   wg: '这天逢往亡，古书说忌出行、搬家',
   zy: '七月十五是中元节（鬼节），民间不办喜事',
   gy: '农历七月（鬼月），民间多不办喜事',
@@ -100,7 +100,7 @@ export const HEED_CODE: Record<string, string> = {
   cx: '除夕在家团圆守岁，一般不办喜事',
   mt: '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒',
   // 1.27.0（D-0023 第 3、4、11 点）新加的提醒
-  gb: '这天逢归忌，古书说忌搬家，已降一等',
+  gb: '这天是忌搬家的日子（归忌），已降一等',
   wj: '这天逢往亡，古书说忌嫁娶，已降一等',
   wq: '这天逢往亡，古书说不宜求医；看病照常去，只提醒',
   qw: '这天逢气往亡（交节后固定的第几天），古书说和往亡一样忌讳，已降一等',
@@ -139,7 +139,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
  * 和家里人生年、房子朝向的配合只写是哪一类，不写是谁、属什么。
  */
 const XZ_SHORT: [RegExp, string | ((m: RegExpExecArray) => string)][] = [
-  [/天克地冲/, '正面相冲'], [/^日支\S冲/, '相冲'], [/^日支\S刑/, '相刑'], [/羊刃/, '羊刃日'], [/天罡四煞/, '四煞日'], [/旬空/, '空亡日'], [/^月建\S冲本命/, '这个月相冲'], [/^天比地冲/, '天比地冲'],
+  [/天克地冲/, '正面相冲'], [/^日支\S冲/, '相冲'], [/^日支\S刑/, '相刑'], [/羊刃/, '羊刃日'], [/天罡四煞/, '小有不利（四煞日）'], [/旬空/, '空亡日'], [/^月建\S冲本命/, '这个月相冲'], [/^天比地冲/, '天比地冲'],
   [/^(?:不动工只提醒：)?房子坐向（\S+山）今年逢(.+?)(?:：.*)?$/, (m) => (/^年克山家/.test(m[1]) ? '房子朝向今年被年份五行所克' : `房子朝向今年逢${m[1].replace(/（.*$/, '')}`)], // 第六轮 A-36：「年运克」读不懂
   [/^(?:不动工只提醒：)?今年五黄飞到房子坐向/, '房子朝向今年逢五黄'], [/^房子坐向（\S+山）本月逢月三煞/, '房子朝向这个月犯三煞'],
   [/^(本月月建|当日)\S日?冲房子坐向|^只提醒：当日\S日冲房子坐向/, '和房子朝向相冲'], [/^消灭日/, '消灭日'],
@@ -147,7 +147,7 @@ const XZ_SHORT: [RegExp, string | ((m: RegExpExecArray) => string)][] = [
 const xzShort = (x: string, grave = false) => {
   for (const [re, f] of XZ_SHORT) {
     const m = re.exec(x);
-    if (m) { const t = typeof f === 'string' ? f : f(m); return grave ? t.replace('房子朝向', '坟的坐山') : t; }
+    if (m) { const t = typeof f === 'string' ? f : f(m); return grave ? t.replace('房子朝向', FEN_ZUO) : t; }
   }
   return '';
 };

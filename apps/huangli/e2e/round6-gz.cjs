@@ -22,7 +22,7 @@ const C = [
   { id: 'F-05', url: '#/pick?e=kaoshi&m=2026-12', has: [/日子定了就照常去，挑个好时辰/] },
   { id: 'F-38', url: '#/pick?e=banjia&m=2026-12', jia: J.K16, has: [/最近的好日子是2027年/], webkit: true },
   { id: 'F-39', url: '#/pick?e=saomu&m=2027-04&d=2027-04-05', has: [/另外择日办「扫墓祭墓」的：/], not: [/这一天对「扫墓祭墓」：/] },
-  { id: 'F-41', url: '#/pick?e=chengfu&m=2026-12', ls: { 'huangli.fen': '"子"' }, has: [/成服戴孝一般在过世当天或第二天就办/], not: [/坟的坐山（选填）/, /坟坐子山/] },
+  { id: 'F-41', url: '#/pick?e=chengfu&m=2026-12', ls: { 'huangli.fen': '"子"' }, has: [/成服戴孝一般在过世当天或第二天就办/], not: [/坟背靠的方向（坐山，选填）/, /坟坐北（子山）/] }, // L-11 后的说法
   { id: 'F-46', url: '#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=辰&g=午', not: [/三年内升官/] },
   { id: 'J-07', url: '#/pick?e=manyue&m=2026-12&d=2026-12-14', has: [/铺筵设席的出处/], not: [/《玉匣记》「铺筵设席/] },
   { id: 'F-55', url: '#/pick?e=anzang&m=2026-12&d=2026-12-12', not: [/不论办什么事：吉利的一天/] },
@@ -45,7 +45,15 @@ const C = [
   { id: 'F-03', url: '#/pick?e=titou&m=2026-12&d=2026-12-27', not: [/要留意：排序参考/, /偏重的一等/] },
   { id: 'F-02', url: '#/pick?e=kaiye&m=2027-01&d=2027-01-05', has: [/只有北京时间22时10分以后能用/], not: [/本月最好：本月办「开业开张」|最吉：本月办「开业开张」最好的一天\s*1月5日/] },
   // D-0023 第 2 点：今日页交节当天（傍晚以后才交节）写「白天仍按上个月」；宜栏不列开业（7–19 点没有能用的时辰）
-  { id: 'P2-today', url: '#/today?d=2027-01-05', has: [/白天仍按上个月（十一月），22时10分以后才按十二月算/], webkit: true },
+  { id: 'P2-today', url: '#/today?d=2027-01-05', has: [/白天仍按十一月，22:10 以后按十二月算/], webkit: true }, // 今日组（D-0023）把这句改成钟点写法
+  // O-06：洛杉矶当地 6:10 已交小寒，白天能用，开业不封顶「平」；最吉卡的「要留意」也注当地时间；今日宜栏列开业
+  { id: 'O-06', url: '#/pick?e=kaiye&m=2027-01&d=2027-01-05', tz: 'America/Los_Angeles', has: [/最吉：本月办「开业开张」最好的一天\s*1月5日/, /要留意：只有北京时间22时10分（当地1月5日6时10分）以后能用/, /交节以后 7–19 点里能用的只有辰时/], not: [/7–19 点办，这段时间里没有能用的时辰/], webkit: true },
+  // L-11：坐山、归忌、四煞、凶煞说白话，括号留原名（理由、列表小标、时辰表、今日冲煞）
+  { id: 'L-11a', url: '#/pick?e=chuxing&m=2026-12&d=2026-12-18', jia: J.K16, has: [/忌回家的日子（归忌）：回程另挑/, /逢忌回家的日子（归忌；《协纪》忌远回、归家）/], not: [/(^|[^（])归忌：/m, /逢归忌（/] },
+  { id: 'L-11b', url: '#/pick?e=qiuyi&m=2026-12&d=2026-12-17', jia: { name: '我', single: true, sex: '男', birth: '1994-05-01' }, has: [/对你出生年小有不利（四煞），降了一等/, /这天对你（属狗）出生年小有不利（四煞日；/], not: [/「四煞」日/] },
+  { id: 'L-11c', url: '#/pick?e=anzang&m=2026-12&d=2026-12-12', ls: { 'huangli.fen': '"子"' }, has: [/坟坐北（子山）/, /辰时（07–09点） 大吉：和坟背靠的方向（坐山）相合/], not: [/坟的坐山/], webkit: true },
+  { id: 'L-11d', url: '#/today?d=2026-12-18', has: [/不吉的方位（凶煞）在/], not: [/。凶煞在/] },
+  { id: 'O-06t', url: '#/today?d=2027-01-05', tz: 'America/Los_Angeles', has: [/开业开张（开市）/] },
 ];
 (async () => {
   const errs = [];
@@ -54,7 +62,7 @@ const C = [
   const browsers = { c: await pw.chromium.launch(), w: await pw.webkit.launch() };
   for (const k of C.filter((x) => !process.env.ONLY || process.env.ONLY.split(',').includes(x.id))) {
     for (const eng of k.webkit ? ['c', 'w'] : ['c']) {
-      const ctx = await browsers[eng].newContext(eng === 'w' ? { ...pw.devices['iPhone 17'], locale: 'zh-CN', timezoneId: 'Asia/Shanghai' } : { viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
+      const ctx = await browsers[eng].newContext(eng === 'w' ? { ...pw.devices['iPhone 17'], locale: 'zh-CN', timezoneId: k.tz || 'Asia/Shanghai' } : { viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: k.tz || 'Asia/Shanghai' });
       const ls = { ...(k.ls || {}), ...(k.jia ? { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [k.jia] }) } : {}) };
       await ctx.addInitScript((ls) => { try { if (!sessionStorage.getItem('__g')) { for (const x in ls) localStorage.setItem(x, ls[x]); sessionStorage.setItem('__g', '1'); } } catch (e) {} }, ls);
       const p = await ctx.newPage();
