@@ -667,10 +667,9 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 .alm-bar-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
 .alm-bar > span > b { flex: none; margin-right: 0.2em; }
 .app:has(.alm-jia[open], .alm-zang :focus, .alm-couple :focus) .alm-bar { display: none; }
-/* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开；等级章不压住后面的句号 */
+/* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
 .alm-member-tag, .alm-lock-title span { white-space: nowrap; }
 .alm-nw { white-space: nowrap; }
-.alm-teaser .seal { margin: 0 3px 0 1px; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }
 .alm-year-wk button { white-space: nowrap; }
@@ -678,9 +677,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 .alm-couple .alm-src { text-wrap: wrap; }
 /* L-24：页内跳转、点「更多 ›」「看十二时辰 ›」后，小标题不被吸顶的顶栏盖住 */
 .app :is(h2, h3, .today-ask, .alm-list, .alm-jia) { scroll-margin-top: 84px; }
-/* L-25：出日课复选框、「时段外还有几个吉时」点按区不小于 44px */
-.app .pro-card label:has(> input[type='checkbox']) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-.app .pro-card input[type='checkbox'] { width: 22px; height: 22px; }
+/* L-25：「时段外还有几个吉时」点按区不小于 44px（出日课复选框 .pro-check 已是 44 高） */
 .app .alm-xz-hours details > summary { min-height: 44px; display: flex; align-items: center; }
 /* L-20（u4）：桌面、平板上最小的说明字也不小于 14px */
 @media (min-width: 681px) { .app { --fs-xs: 0.875rem; } }
@@ -699,10 +696,10 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 .app .dj-explain > h2.dj-h { margin-bottom: 10px; }
 .app-zt-w { font-size: inherit; }
 @media (max-width: 420px) { .app-zt-w { display: none; } }
-/* L-21、L-37：竖排红单屏幕预览：手机上不缩得太小（可左右滑，从右边看起）；屏幕上红底调浅，黑字好读（打印仍是原来的红） */
+/* L-21：竖排红单屏幕预览：手机上不缩得太小（可左右滑，从右边看起）；红底颜色以出日课组定的为准 */
 @media screen {
   .pro-print.print-wrap:has(.ps-red) { overflow-x: auto; direction: rtl; }
-  .pro-print.print-wrap .print-sheet.ps-red { direction: ltr; zoom: max(var(--ps-zoom, 1), 0.6); background: #f2a596; }
+  .pro-print.print-wrap .print-sheet.ps-red { direction: ltr; zoom: max(var(--ps-zoom, 1), 0.6); }
 }
 /* L-09：窄屏大字时词不拆开：「要办的事：开业开张」、做七表「第 14 天」 */
 .alm-picked > span { display: flex; flex-wrap: wrap; white-space: nowrap; }
@@ -712,4 +709,17 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
   html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select { font-size: var(--fs-sm); padding-left: 2px; padding-right: 16px; background-position: right 6px center, right 2px center; }
   html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select:first-child { width: calc(3.3em + 18px); }
   html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select:last-child { width: calc(2.2em + 18px); }
+}
+/* H-03（合并后）：好时辰一行变长（C-02 加了出远门提醒），手机上收小字、「看十二时辰 ›」跟在句尾，宜栏仍回到第一屏 */
+@media (max-width: 680px) {
+  .today-page .leaf-hours { display: block; font-size: var(--fs-sm); line-height: 1.55; }
+  .today-page .leaf-hours button { margin: -12px 0 -12px 4px; }
+  .today-page .leaf-sum { padding-top: 4px; padding-bottom: 4px; }
+}
+@media (max-width: 680px) {
+  .today-page .leaf-top { padding-top: 6px; padding-bottom: 4px; }
+  .today-page .leaf-body { padding-bottom: 4px; }
+  .today-page .leaf-yiji > div { padding-top: 8px; }
+  .today-page .leaf-yiji ul, .today-page .leaf-yiji p.none { padding-top: 6px; }
+  .today-page .leaf-chong-top { margin-top: 4px; padding-top: 2px; padding-bottom: 2px; }
 }

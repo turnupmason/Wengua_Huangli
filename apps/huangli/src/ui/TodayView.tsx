@@ -258,8 +258,8 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
             {bad.length > 0 && <div className="is-xiong"><dt>避开</dt><dd>{bad.join('、')}时</dd></div>}
             {preJie.length > 0 && <div><dt>交节前，按上月</dt><dd>{preJie.join('、')}时</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
-            {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说；H-45：要避开的时辰和上面「最好」撞上时点明 */}
-            {jielu && <div><dt>出远门</dt><dd>{noTravel ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}{clashBest(jielu.now, [...bestDay, ...bestNight])}</dd></div>}
+            {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
+            {jielu && <div><dt>出远门</dt><dd>{noTravel ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}</dd></div>}
           </dl>
         </>
       )}
@@ -285,13 +285,6 @@ function NextGood({ date, onGo }: { date: string; onGo: (d: string) => void }) {
     </p>
   );
 }
-
-/** 出远门要避开的时辰里有上面「最好」的，说一句（第五轮 H-45：避开巳时，「最好」又是巳时）。 */
-export const clashBest = (jieluNow: string, best: string[]) => {
-  const avoid = jieluNow.match(/避开([子丑寅卯辰巳午未申酉戌亥、]+)时/)?.[1].split('、') ?? [];
-  const both = best.filter((x) => avoid.includes(x));
-  return both.length ? `（上面「最好」的${both.join('、')}时是办事用的，出远门的仍要避开）` : '';
-};
 
 /** 方位与胎神（第三轮 H-06：胎神只出现这一次，月胎神也在主行；n4：不放在时辰卡里）。 */
 function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {

@@ -1,7 +1,7 @@
 /** 第五轮试用 H（今日页）、L（视觉字号）里能用纯函数核的几处。 */
 import { describe, expect, it } from 'vitest';
 import { folkYear } from '../src/ui/common';
-import { clashBest, weekendOf } from '../src/ui/TodayView';
+import { weekendOf } from '../src/ui/TodayView';
 import { leafSummary } from '../src/domain/plain';
 import { jiesuOf } from '../server/today-extra';
 import { leafOf } from '../server/almanac';
@@ -18,10 +18,6 @@ describe('第五轮 H 区', () => {
     expect(weekendOf('2026-12-08')).toBe('2026-12-12'); // 周二 → 周六
     expect(weekendOf('2026-12-12')).toBe('2026-12-13'); // 周六 → 周日
     expect(weekendOf('2026-12-13')).toBe('2026-12-19'); // 周日 → 下周六
-  });
-  it('H-45：出远门要避开的时辰和「最好」撞上时点明', () => {
-    expect(clashBest('走陆路出门避开辰、巳时。', ['巳', '申'])).toContain('巳时');
-    expect(clashBest('走陆路出门避开辰、巳时。', ['申'])).toBe('');
   });
   it('H-01：总评只挑常见事说，冷门的留在宜栏', () => {
     const s = leafSummary('黄道', ['学手艺', '穿耳洞', '建鸡鸭舍', '雕塑神像', '认亲结拜'], []).text;
