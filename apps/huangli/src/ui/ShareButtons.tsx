@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import { follow } from '../domain/fanti';
 
-export function ShareButtons({ image, text }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string> }) {
+/** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。 */
+export function ShareButtons({ image, text, disabled }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string>; disabled?: boolean }) {
   const [msg, setMsg] = useState('');
   const flash = (s: string) => {
     setMsg(s);
@@ -34,8 +35,8 @@ export function ShareButtons({ image, text }: { image?: () => Promise<'shared' |
   };
   return (
     <div className="today-share">
-      {image && <button type="button" onClick={onImage}>分享图片</button>}
-      <button type="button" className={image ? 'is-plain' : ''} onClick={onText}>复制文字</button>
+      {image && <button type="button" onClick={onImage} disabled={disabled}>分享图片</button>}
+      <button type="button" className={image ? 'is-plain' : ''} onClick={onText} disabled={disabled}>复制文字</button>
       <p role="status" className={msg ? '' : 'sr'}>{msg}</p>
     </div>
   );

@@ -85,7 +85,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       if (t.ji.length) [verdict, hits] = ['忌', [`剃头篇忌${t.ji.join('、')}`]];
       else if (verdict !== '忌' && t.yi.length) [verdict, hits] = ['宜', [`剃头篇：${t.yi.join('，')}`]];
       note = `按这部书卷三专讲剃头的一篇（忌丙日、丁日、建日、破日和每月十五；所列吉日及逢天德、月德、黄道、益后、续世的日子为宜）：${
-        t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : '篇中没说到这天，按逐日表'
+        t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
       }`;
     }
     return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi, ...(note ? { note } : {}) };

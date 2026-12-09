@@ -54,7 +54,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     const p = await ctx.newPage();
     await p.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
     await p.goto(B + '/#/pro'); await p.waitForTimeout(1500);
-    const field = (label) => p.locator('.pro-form label', { hasText: label }).locator('input, select, textarea').first();
+    const field = (label) => p.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」（第五轮重拍）
     const card = (title) => p.locator('.pro-card', { has: p.locator('h3', { hasText: title }) });
     await p.click('text=新建开业日课');
     await field('馆号').fill('某某堂');

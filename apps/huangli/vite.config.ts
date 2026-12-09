@@ -91,7 +91,7 @@ const swAssets: Plugin = {
     const core = files.filter((f) => html.includes(f));
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(files.sort().join()).digest('hex').slice(0, 10);
-    writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+    writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
   },
 };
 

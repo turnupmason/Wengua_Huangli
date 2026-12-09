@@ -18,6 +18,27 @@ import type { EntitlementAnswer } from '../domain/almanacShared';
 
 export type EntitlementState = 'checking' | 'free' | 'member' | 'error';
 
+/**
+ * 上次确认的会员状态记在本机（第五轮 M-17 y4：关了重开、断网时看过的选日子结果不在）：
+ * 重开时服务器答复和上次一样就不清本机存的会员结果；断网查不到、上次是会员的，先当会员，只给本机存过的结果看。
+ */
+const LAST_KEY = 'huangli.ent.last';
+const savedState = (): 'free' | 'member' | null => {
+  try {
+    const s = localStorage.getItem(LAST_KEY);
+    return s === 'member' || s === 'free' ? s : null;
+  } catch {
+    return null;
+  }
+};
+const saveState = (s: 'free' | 'member') => {
+  try {
+    localStorage.setItem(LAST_KEY, s);
+  } catch {
+    /* 私密窗口：只是重开时多清一次 */
+  }
+};
+
 export function useEntitlement(): { state: EntitlementState; signedIn: boolean; detail: EntitlementAnswer | null; refresh: () => void } {
   const [state, setState] = useState<EntitlementState>('checking');
   const [signedIn, setSignedIn] = useState(false);
@@ -31,8 +52,10 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
     fetchEntitlement().then(
       (a) => {
         if (n !== seq.current) return;
-        const next: EntitlementState = a.status === 'member' ? 'member' : 'free';
-        if (next !== last.current) forgetMemberAlmanac();
+        const next = a.status === 'member' ? 'member' : 'free';
+        const was = last.current === 'member' || last.current === 'free' ? last.current : savedState();
+        if (was && next !== was) forgetMemberAlmanac();
+        saveState(next);
         last.current = next;
         setState(next);
         setSignedIn(a.signedIn);
@@ -41,8 +64,9 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
       () => {
         if (n !== seq.current) return;
         if (last.current === 'checking' || last.current === 'error') {
-          last.current = 'error';
-          setState('error');
+          const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+          last.current = offline && savedState() === 'member' ? 'member' : 'error';
+          setState(last.current);
         }
       },
     );

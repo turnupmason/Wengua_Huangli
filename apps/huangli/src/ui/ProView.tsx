@@ -7,7 +7,7 @@ import { MAX_DAY, SHAN_RING, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, 
 import { BUYI, KE_TYPES, MANY_COMMISSIONS, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, splitReasons, zhuWho, coupleText, shanText, deleteCommission, finalize, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
-import { fetchBasis, fetchEvent, fetchShan } from '../services/api';
+import { errText as netText, fetchBasis, fetchEvent, fetchShan } from '../services/api';
 import { bjOf, jiaNames, loadStore, useJia, wifeLead, type Jia } from '../services/jia';
 import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
@@ -74,7 +74,8 @@ function holRegion(): HolidayRegion | '' {
 /** 玉匣记专项：判「忌」时只列不宜的原因，不列名单理由（免得「说不宜」又「在名单里」）。 */
 const yxjLines = (d: Pick<Judged, 'level' | 'reasons' | 'ji'>) => (d.level === '忌' ? d.ji : d.reasons);
 /** 接口 400 是日期超出可查范围，不是连不上。 */
-const errText = (e: unknown, what: string) => (/ 400$/.test(String((e as Error)?.message ?? e)) ? '超出可查范围（可查到 2099 年 12 月）' : `${what}暂时连不上，稍后再试`);
+// 断网直说是网络的事（第五轮 M-04，同选日子）
+const errText = (e: unknown, what: string) => (/ 400$/.test(String((e as Error)?.message ?? e)) ? '超出可查范围（可查到 2099 年 12 月）' : netText(e, what));
 const LAST_MONTH = MAX_DAY.slice(0, 7);
 const FIRST_MONTH = '1901-01';
 const clampMonth = (m: string) => (m > LAST_MONTH ? LAST_MONTH : m < FIRST_MONTH ? FIRST_MONTH : m);
@@ -91,9 +92,35 @@ const gzYears = (gz: string) => {
   return [...Array(3).keys()].map((k) => 1924 + i + 60 * k).filter((y) => y <= new Date().getFullYear());
 };
 
+/**
+ * 取不到时：先自动再取一次（WebKit 偶发请求失败，第五轮 M-04 k14、k23、m3），还不行给「重试」按钮；连上网也再取。
+ * 返回 tries（放进取数的依赖里）与 retry。
+ */
+function useRetry(key: string | null, failed: boolean) {
+  const [tries, setTries] = useState(0);
+  const auto = useRef<string | null>(null);
+  useEffect(() => {
+    if (!failed || !key) return;
+    const on = () => setTries((n) => n + 1);
+    window.addEventListener('online', on);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (auto.current !== key) {
+      auto.current = key;
+      t = setTimeout(on, 1500);
+    }
+    return () => {
+      window.removeEventListener('online', on);
+      clearTimeout(t);
+    };
+  }, [key, failed]);
+  return { tries, retry: () => setTries((n) => n + 1) };
+}
+const RetryBtn = ({ onClick }: { onClick: () => void }) => <button type="button" onClick={onClick}>重试</button>;
+
 function useRange(event: EventId | null, months: string[], couple: Couple | null, enabled: boolean, zhu?: Zhu) {
   const key = enabled && event && (event !== 'jiaqu' || couple) ? `${event}:${months.join(',')}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const [state, setState] = useState<{ key: string | null; days: Judged[] | null; error: unknown }>({ key: null, days: null, error: null });
+  const { tries, retry } = useRetry(key, state.key === key && !!state.error);
   useEffect(() => {
     if (!key) return;
     let live = true;
@@ -104,14 +131,15 @@ function useRange(event: EventId | null, months: string[], couple: Couple | null
     return () => {
       live = false;
     };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? state : { key, days: null, error: null };
+  }, [key, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { ...(state.key === key ? state : { key, days: null, error: null }), retry };
 }
 
 /** 坐山资料（会员）。 */
 function useShan(shan: string, jian: string, months: string[], enabled: boolean) {
   const key = enabled && shan && (!SHAN_JIAN[shan] || jian) ? `${shan}:${jian}:${months.join(',')}` : null;
   const [state, setState] = useState<{ key: string | null; data: AlmanacShanAnswer | null; error: unknown }>({ key: null, data: null, error: null });
+  const { tries, retry } = useRetry(key, state.key === key && !!state.error);
   useEffect(() => {
     if (!key) return;
     let live = true;
@@ -119,8 +147,8 @@ function useShan(shan: string, jian: string, months: string[], enabled: boolean)
     return () => {
       live = false;
     };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? state : { key, data: null, error: null };
+  }, [key, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { ...(state.key === key ? state : { key, data: null, error: null }), retry };
 }
 
 type PrintKind = 'client' | 'master';
@@ -539,7 +567,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
         const grave = it.ruleEvent === 'anzang';
         const pick = c.choices[it.id]?.date;
         const picked = pick ? { day: judgedOf(it.id, pick), error: x.extra.error } : null;
-        return <ItemPanel key={it.id} n={i + 2} it={it} c={c} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.days} error={x.r.error} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
+        return <ItemPanel key={it.id} n={i + 2} it={it} c={c} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.days} error={x.r.error} onRetry={x.r.retry} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
       })}
 
       <section className="pro-card">
@@ -597,7 +625,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   );
 }
 
-function ItemPanel({ n, it, c, owners, picked, months, placeShan, warns, onLater, days, error, member, zhu, couple, choice, onChoice, others, shanDays }: { n: number; it: KeItemDef; c: Commission; owners: Record<string, string>; picked: { day: Judged | null; error: unknown } | null; months: string[]; placeShan?: string; warns: { text: string }[]; onLater: (from: string | undefined) => void; days: Judged[] | null; error: unknown; member: boolean; zhu?: Zhu; couple: Couple | null; choice: ItemChoice; onChoice: (p: Partial<ItemChoice>) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
+function ItemPanel({ n, it, c, owners, picked, months, placeShan, warns, onLater, days, error, onRetry, member, zhu, couple, choice, onChoice, others, shanDays }: { onRetry?: () => void; n: number; it: KeItemDef; c: Commission; owners: Record<string, string>; picked: { day: Judged | null; error: unknown } | null; months: string[]; placeShan?: string; warns: { text: string }[]; onLater: (from: string | undefined) => void; days: Judged[] | null; error: unknown; member: boolean; zhu?: Zhu; couple: Couple | null; choice: ItemChoice; onChoice: (p: Partial<ItemChoice>) => void; others: { it: KeItemDef; days: Judged[] | null }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = ['', '', '二', '三', '四', '五'][n] ?? String(n);
   const [cmp, setCmp] = useState<string[]>([]);
   // 已经过去的日子不当候选（AI 用户 u2）
@@ -708,7 +736,7 @@ function ItemPanel({ n, it, c, owners, picked, months, placeShan, warns, onLater
       ) : needCouple ? (
         <p className="alm-state">先在委托资料里选好女方、男方生肖。</p>
       ) : !member ? null : !days ? (
-        <p className="alm-wait">{error ? errText(error, '择日') : '正在筛日…'}</p>
+        <p className="alm-wait">{error ? <>{errText(error, '择日')}{onRetry && <RetryBtn onClick={onRetry} />}</> : '正在筛日…'}</p>
       ) : (
         <>
           <p className="pro-count">
@@ -889,7 +917,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
     const el = wrap.current!;
     const fit = () => el.style.setProperty('--ps-zoom', String(Math.min(1, el.clientWidth / 794)));
     fit();
-    const ro = new ResizeObserver(fit);
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit)); // 下一帧再改（第五轮 M-07：WebKit 报 ResizeObserver loop）
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -1097,10 +1125,10 @@ const cleanShan = (t: string) =>
     .join('；')
     .replace(/，?存疑照录/g, '，照录');
 
-function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacShanAnswer | null; error: unknown; key: string | null }; title?: string }) {
+function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacShanAnswer | null; error: unknown; key: string | null; retry?: () => void }; title?: string }) {
   const d = state.data;
   if (!state.key) return <section className="pro-card"><h3>{title}</h3><p className="alm-state">先选坐山（四维山并选兼向）。</p></section>;
-  if (!d) return <section className="pro-card"><h3>{title}</h3><p className="alm-wait">{state.error ? errText(state.error, '坐山资料') : '正在调坐山资料…'}</p></section>;
+  if (!d) return <section className="pro-card"><h3>{title}</h3><p className="alm-wait">{state.error ? <>{errText(state.error, '坐山资料')}{state.retry && <RetryBtn onClick={state.retry} />}</> : '正在调坐山资料…'}</p></section>;
   const y = d.yongji;
   const k = d.kezhe;
   const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];

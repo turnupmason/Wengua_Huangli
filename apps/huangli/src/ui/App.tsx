@@ -170,6 +170,10 @@ export function App() {
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
   const quietly = (hash: string) => history.replaceState(null, '', hash);
+  // 第五轮 M-14（w9）：地址里的日期查不到、已回到今天，把坏参数从地址里去掉（刷新、分享不再带着它）
+  useEffect(() => {
+    if (route.page === 'today' && route.bad) quietly('#/today');
+  }, [route]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (hash: string) => {
     location.hash = hash;
     window.scrollTo(0, 0);

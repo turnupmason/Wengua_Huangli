@@ -154,6 +154,9 @@ export async function search(
   if (!terms.length) return out;
   const res = terms.map((t) => termPattern(t, opt.variants ?? new Map()));
   const forms = new Set<string>();
+  // 诅咒、厌胜一类的段落：搜的不是这类词就不列（第五轮 J-14 k23：搜「七七」搜出「使对方病、疯或死」）
+  const DARK = /诅咒|咒[人死]|针扎|厌胜|魇|使对方/;
+  const wantDark = DARK.test(q);
   // 先收齐命中再排：白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
   const all: { hit: (typeof out.hits)[number]; rank: number }[] = [];
   for (const f of built0.index.fields)
@@ -167,6 +170,7 @@ export async function search(
         doc.split('\n').forEach((line, i) => {
           if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
           if (!res.every((r) => r.test(line))) return;
+          if (!wantDark && DARK.test(line)) return;
           n++;
           if (!shown) return;
           out.total++;
@@ -175,7 +179,7 @@ export async function search(
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
           all.push({
-            rank: /诅咒|咒[人死]|针扎|厌胜|魇|使对方/.test(line) ? 2 : table ? 1 : 0,
+            rank: DARK.test(line) ? 2 : table ? 1 : 0,
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
           });
         });

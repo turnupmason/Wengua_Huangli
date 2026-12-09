@@ -58,6 +58,8 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
         <div className="dj-run pro-wide">
           <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
           {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
+          {/* 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了 */}
+          {busy && <span role="status">第一次要取书里的表，要几秒</span>}
         </div>
       </form>
       {note && <p className="pro-why">{note}</p>}

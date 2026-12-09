@@ -77,7 +77,7 @@ export interface DianjiIndex { fields: { id: string; books: DianjiBook[] }[]; do
 /** table：命中的是表格的一行（界面把同一张表的几行收成一行摘要）。 */
 export interface DianjiHit { path: string; title: string; book: string; line: number; heading: string; text: string; table?: boolean }
 /** 检索一页的处数；按书、按门类筛选时 total 为筛选后的处数，books 为不筛选时每本书的处数（给筛选框用）。 */
-export const SEARCH_PAGE = 50;
+export const SEARCH_PAGE = 20; // 第五轮 J-10（k22）：每页 50 处手机上太长
 export interface DianjiSearch {
   q: string;
   total: number;
@@ -193,6 +193,16 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B018', section: '十二、出行', why: '老黄历里出门、远行挑什么日子，哪些日子不宜动身' },
       { book: 'B007', section: '卷六：义例四——三合系月神与往亡、归忌等', why: '「往亡」「归忌」是什么：黄历上说不宜出行、不宜回家的日子从哪来' },
       { book: 'B011', section: '出行与经商', why: '出行、行船、经商的逐月吉日，喜神方位一类讲究' },
+    ],
+  },
+  // 第五轮 J-09（w6）：有结婚、搬家、开业，也要有丧葬
+  {
+    id: 'sangzang',
+    label: '丧葬',
+    picks: [
+      { book: 'B081', section: '第七章 丧葬择吉', why: '当代人写的白话：传统丧礼的次序、安葬怎么挑日子' },
+      { book: 'B018', section: '十四、丧葬', why: '民间最熟的老黄历，斩草破土、安葬的逐月吉日' },
+      { book: 'B011', section: '寿木与丧葬', why: '老通书从合寿木、开生坟讲到安葬、改墓' },
     ],
   },
   {

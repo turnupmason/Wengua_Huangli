@@ -48,7 +48,7 @@ describe('B-30 《鳌头》剃头一票按卷三剃头篇', () => {
     const f = dayFacts('2025-02-03');
     expect(aoTitou(f, duizhaoOf('2025-02-03').books.find((b) => b.id === 'xieji')!.jishen)).toEqual({ ji: [], yi: [] });
     expect(ao('2025-02-03')).toMatchObject({ verdict: '宜', hits: ['剃头'] });
-    expect(ao('2025-02-03').note).toContain('篇中没说到这天，按逐日表');
+    expect(ao('2025-02-03').note).toContain('篇中没说到这天；按它的逐日表，这天说可以'); // 第五轮 J-13
   });
   it('其他事不受影响：搬家的《鳌头》一票仍照逐日表，没有剃头篇说明', () => {
     expect(ao('2026-12-18', 'banjia' as never).note).toBeUndefined();

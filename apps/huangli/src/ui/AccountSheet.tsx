@@ -7,7 +7,7 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import type { EntitlementAnswer } from '../domain/almanacShared';
+import { PICK_COUNT, type EntitlementAnswer } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, PRICE_SHORT, TRIAL_NOTE, approxBoth, approxLocal, localRegion, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
@@ -37,14 +37,15 @@ export const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com
 export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
 
 const PERKS = [
-  '按事选日：104 件事，本月逐日吉凶与入选理由',
+  `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
   '出日课：按用事筛日、比较候选',
   '推算：八字合婚、起名、解梦、房子朝向配日子、古书论日、古书论年、做七排期',
   '典籍全文、白话讲解、检索与数据表',
 ];
-const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课的定稿与打印。';
+// 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子
+const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课委托资料可以先填好，已定稿的单子照常能打印。';
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 const SHARED = '用问卦账号登录，会员与记录随账号保存，换设备也在。';
 

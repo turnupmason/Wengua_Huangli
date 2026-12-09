@@ -3,6 +3,7 @@
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { JIAZI, dayGz } from '../../domain/ganzhi';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -116,13 +117,15 @@ const PAGE_BLOCKS = 250;
 const TABLE_ROWS = 200;
 /** 超过这么多段的长篇按节折叠（第三轮 J-26：《协纪》手机上约 75 屏，只能靠目录）。 */
 const FOLD_BLOCKS = 150;
+/** 表格合起来超过这么多行的也按节折叠（第五轮 J-07：《周公解梦》全部表格 988 条只有几十段，一口气铺开）。 */
+const FOLD_ROWS = 300;
 
 /**
  * 按节折叠：取出现 3 次以上的最高一级标题当「节」；每段属于哪一节（节标题所在的下标），不在任何节里的是 -1（照常显示）。
  * 比节高一级的标题（如全篇总标题）结束上一节。返回 null 表示不折叠。
  */
 export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: number; owner: number[] } | null {
-  if (blocks.length <= min) return null;
+  if (blocks.length <= min && blocks.reduce((n, b) => n + (b.t === 'table' ? b.rows.length : 0), 0) <= FOLD_ROWS) return null;
   const ls = blocks.flatMap((b) => (b.t === 'h' ? [b.level] : []));
   const level = [1, 2, 3].find((l) => ls.filter((x) => x === l).length >= 3);
   if (!level) return null;
@@ -135,8 +138,26 @@ export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: numbe
   return { level, owner };
 }
 
+const GZ_CELL = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?:[\s、，,]+[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])*$/;
+/** 本机的今天（YYYY-MM-DD）。 */
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+/** 从今天起下一个某干支日（今天就是的给今天）。 */
+export function nextGzDay(gz: string, from = today()): string {
+  const n = (JIAZI.indexOf(gz) - JIAZI.indexOf(dayGz(from)) + 60) % 60;
+  return new Date(Date.parse(`${from}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+}
+/** 吉日表里只写干支的格子：每个干支点了看下一个这天的黄历（第五轮 J-11 k16：表里干支不能点到日历）。 */
+function gzCell(c: string): ReactNode {
+  return c.split(/([\s、，,]+)/).map((x, i) => {
+    if (i % 2) return x;
+    const d = nextGzDay(x);
+    const md = `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`下一个${x}日是${md}，点开看那天的黄历`} aria-label={`${x}（下一个${x}日：${md}）`}>{x}</a>;
+  });
+}
+
 /** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
-function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean }) {
+function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean; gz?: boolean }) {
   const [all, setAll] = useState(hit);
   const shown = all ? rows : rows.slice(0, TABLE_ROWS);
   const ref = useRef<HTMLDivElement>(null);
@@ -151,7 +172,8 @@ function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]
     };
     on();
     el.addEventListener('scroll', on, { passive: true });
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(on);
+    // 下一帧再量（第五轮 M-07：WebKit 在回调里改样式报「ResizeObserver loop completed with undelivered notifications」）
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => requestAnimationFrame(on));
     ro?.observe(el);
     return () => {
       el.removeEventListener('scroll', on);
@@ -166,7 +188,7 @@ function Table({ head, rows, il, line, hit }: { head: string[]; rows: string[][]
     <div ref={ref} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`} data-line={line}>
       <table>
         <thead><tr>{head.map((c, j) => <th key={j}>{il(c)}</th>)}</tr></thead>
-        <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{il(c)}</td>)}</tr>)}</tbody>
+        <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{gz && GZ_CELL.test(c) ? gzCell(c) : il(c)}</td>)}</tr>)}</tbody>
       </table>
       {rows.length > shown.length && (
         <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
@@ -271,7 +293,8 @@ function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) =>
   );
 }
 
-export function Markdown({ src, path, links, terms = [], line, section, toc }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean }) {
+/** gz：择日书的吉日表，只写干支的格子可点到日历。 */
+export function Markdown({ src, path, links, terms = [], line, section, toc, gz }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean }) {
   const blocks = useMemo(() => parseMarkdown(src), [src]);
   const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text), line: b.line }] : [])), [blocks]);
   // 长篇分段显示；要跳到的那一行（或那一节）所在的块一定先显示出来
@@ -334,7 +357,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc }: {
               return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{il(s.slice(1))}</li> : <li key={j}>{il(s)}</li>))}</L>;
             }
             case 'table':
-              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} hit={!!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line} />;
+              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} hit={!!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line} gz={gz} />;
             case 'code':
               return <pre key={i} {...at}><code>{marked(b.text, terms)}</code></pre>;
             default:
