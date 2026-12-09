@@ -118,8 +118,10 @@ describe('R35 坐山资料', () => {
     expect(k.sha['刺穴杀']).toContain('兼亥水 正线土 兼子木');
     expect(k.sha['冲山']).toContain('（');
   });
-  it('造葬日课：未选坐山不能定稿', () => {
+  it('造葬日课：竖造未选坐山不能定稿；坟的坐山可以不知道（第五轮 G-24）', () => {
     const c = newCommission('zaozang', '2027-01', new Date('2027-01-01'));
-    expect(finalizeProblems({ ...c, items: ['shuzao', 'anzang'], office: '某某堂', master: '某师傅' })).toEqual(expect.arrayContaining(['竖造需要房子的坐山（四维山并选兼向）', '安葬需要坟的坐山（四维山并选兼向）']));
+    const ps = finalizeProblems({ ...c, items: ['shuzao', 'anzang'], office: '某某堂', master: '某师傅' });
+    expect(ps).toContain('竖造需要房子的坐山（四维山并选兼向）');
+    expect(ps.join()).not.toContain('坟的坐山');
   });
 });

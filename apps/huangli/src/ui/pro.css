@@ -68,19 +68,22 @@ div.pro-warn p { margin: 0; }
 /* 竖排红单（第三轮 G-32）：从右往左；红底要「背景图形」才印得出，印红纸的可不勾 */
 /* 第四轮 G-01：竖排块固定在 A4 纸框里（宽高都定死，从右往左排，不再撑出纸外）；字号随 --red-k 缩（ProView 量过放得下为止）；打印时整页无边距、红底铺满 */
 /* 第四轮 L-13：红底调浅、字纯黑加粗（原来黑字压深红只有 3.7:1）；数字由 G 组改写成汉字，竖排不再一字一行 */
-.print-sheet.ps-red { height: 297mm; overflow: hidden; background: #e0533f; color: #000; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; page: hongdan; }
+.print-sheet.ps-red { height: 297mm; overflow: hidden; background: #e23b33; color: #000; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; page: hongdan; }
 .ps-red-body { writing-mode: vertical-rl; text-orientation: upright; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; font: calc(12pt * var(--red-k, 1))/1.9 'Noto Serif SC', 'Songti SC', 'STSong', serif; letter-spacing: 0.06em; }
 .ps-red-body p { margin: 0; }
-.ps-red-body .ps-small { font-size: 0.71em; color: #3a1a14; }
+.ps-red-body .ps-small { font-size: 0.71em; color: #000; }
+/* 第五轮 G-21：底色改正红（不偏橙），小字、抬头也用纯黑，对比都在 4.5 以上（原 #3a1a14 只有 4.1） */
+/* 第五轮 G-12、G-34：委托号、电话整串横躺（竖排里英文数字的通例），不一字一行 */
+.ps-red-body .ps-lat { text-orientation: mixed; }
 .print-sheet.ps-red h1 { margin: 0 0 0 6mm; font: 600 2em 'Noto Serif SC', serif; letter-spacing: 0.4em; }
-.ps-red-meta, .ps-red-body .ps-fenjin { margin: 0 0 0 4mm !important; font-size: 0.83em; color: #2a110c; }
+.ps-red-meta, .ps-red-body .ps-fenjin { margin: 0 0 0 4mm !important; font-size: 0.83em; color: #000; }
 .ps-red-body .ps-blank { width: 1px; height: 28mm; border: 0; border-left: 1px solid #2a110c; }
 .ps-red-body .ps-fenjin span + span { margin: 6mm 0 0; }
 .ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
 .ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.2em; }
 .print-sheet.ps-red footer { margin: 0; margin-block-start: auto; padding: 0 4mm 0 0; border: 0; border-right: 1px solid rgba(40, 10, 5, 0.5); }
 .print-sheet.ps-red .ps-office { color: #000; letter-spacing: 0.2em; }
-.ps-red-body .ps-seal { margin: 6mm 0; border-color: #1a0b08; color: #3a1a14; }
+.ps-red-body .ps-seal { margin: 6mm 0; border-color: #1a0b08; color: #000; }
 /* 屏幕与打印同一个纸框（12mm 内边距），量出来放得下打印也放得下 */
 @media screen { .pro-print.print-wrap .print-sheet.ps-red { width: 210mm; height: 297mm; min-height: 0; padding: 12mm; font-size: 11pt; zoom: var(--ps-zoom, 1); } }
 @page hongdan { size: A4; margin: 0; }
@@ -92,3 +95,6 @@ div.pro-warn p { margin: 0; }
 .pro-d details.pro-minnan, .pro-card details.pro-minnan { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .pro-minnan summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .pro-minnan small { display: block; }
+/* 第五轮 G-64：勾选框不被长说明挤窄；客户单公历日期「（周一）」不折开 */
+.pro-check input[type='checkbox'] { flex: none; width: 22px; height: 22px; }
+.ps-nw { white-space: nowrap; }

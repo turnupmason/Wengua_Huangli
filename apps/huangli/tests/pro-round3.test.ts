@@ -21,7 +21,9 @@ describe('快照：朝向、坟的坐山、主事人与女主人生年', () => {
     const c = { ...newCommission('zaozang', '2027-03'), office: '某某堂', master: '某师傅', items: ['shuzao', 'anzang'], shan: { shan: '子', jian: '' } };
     expect(fenOf(c)).toEqual({ shan: '子', jian: '' });
     expect(fenOf({ ...c, fen: { shan: '卯', jian: '' } })).toEqual({ shan: '卯', jian: '' });
-    expect(finalizeProblems({ ...c, fen: null, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('安葬需要坟的坐山（四维山并选兼向）');
+    // 第五轮 G-24：坟的坐山可以不知道；选了四维山要选兼向
+    expect(finalizeProblems({ ...c, fen: null, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toEqual([]);
+    expect(finalizeProblems({ ...c, fen: { shan: '艮', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('坟的坐山选了四维山，请再选兼向');
     const v = finalize({ ...c, fen: { shan: '卯', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } }, () => null).finals[0];
     expect(v.shan!.shan).toBe('子');
     expect(v.fen!.shan).toBe('卯');
@@ -65,10 +67,10 @@ describe('单子上的四柱、冲煞、交节', () => {
   });
 
   it('交节写明北京时间、按秒四舍五入，说清这天按哪个节气月；中气注不换月', () => {
-    // 第四轮 O-01、A-28：钟点写法与选日子一致；写明交节以前是哪几个时辰、仍属哪个月
-    expect(jieText('2027-03-06')).toBe('北京时间3时40分交惊蛰：日子按二月（卯月）论；交节以前的子、丑、寅时（寅时有一部分在交节以后）仍属正月（寅月）');
-    expect(jieText('2027-01-05')).toBe('北京时间22时10分交小寒：日子按十二月（丑月）论；交节以前的子时到亥时（亥时有一部分在交节以后）仍属十一月（子月）');
-    expect(jieText('2027-02-04')).toBe('北京时间9时46分交立春：日子按新一年的正月（寅月）论；交节以前的子时到巳时（巳时有一部分在交节以后）仍属上一年的十二月（丑月）');
+    // 第四轮 O-01、A-28：钟点写法与选日子一致；第五轮 G-73：直说当天几点以前仍属哪个月
+    expect(jieText('2027-03-06')).toBe('北京时间3时40分交惊蛰：日子按二月（卯月）论；当天3时40分以前仍属正月（寅月）');
+    expect(jieText('2027-01-05')).toBe('北京时间22时10分交小寒：日子按十二月（丑月）论；当天22时10分以前仍属十一月（子月）');
+    expect(jieText('2027-02-04')).toBe('北京时间9时46分交立春：日子按新一年的正月（寅月）论；当天9时46分以前仍属上一年的十二月（丑月）');
     expect(jieText('2026-12-22')).toBe('北京时间4时50分交冬至（中气，不换月）');
     expect(jieText('2026-12-23')).toBe('');
   });
