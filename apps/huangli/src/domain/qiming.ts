@@ -398,7 +398,8 @@ export function famousOf(name: string, py: string[]): { same?: string; sound?: s
   return same ? { same } : { sound: FAMOUS.find(([, p]) => p === key)?.[0] };
 }
 /** 名字偏老气的（第四轮 I-05 n2 m3 点名的），配名字时不列。整理者按试用反馈挑的，不是书中规则。 */
-const OLD_NAMES = new Set(['远君', '修鸣', '懿章', '永林', '立承']);
+// 第五轮 I-33（m3）：杰栋、永承
+const OLD_NAMES = new Set(['远君', '修鸣', '懿章', '永林', '立承', '杰栋', '永承']);
 /** 姓的末字加名的首字成了常见词（第四轮 I-22：「周易婵」），配名字时不列。shortcut: 手写的常见词，只防明显的。 */
 const XING_WORD = new Set(['周易', '周全', '张扬', '张狂', '王八', '马上', '马虎', '高兴', '胡说', '胡来', '白痴', '白费', '吴用', '钱财', '安全', '方便', '杨柳', '朱砂', '毛病', '史诗', '常见', '童话', '金钱', '黄金', '江湖', '韩信']);
 
@@ -448,7 +449,8 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const ming = r.zs.map((z) => z.z).join('');
     if (TOO_COMMON.has(ming) || yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
     // 第四轮：颠倒重复（冠俊、俊冠）只留一个（I-21）；偏老的名、姓加首字成词（I-05 I-22）、知名人物同名（I-23）不列
-    if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same) continue;
+    // 第五轮 I-32（k18）：和知名人物读音相同或相近（不论声调，如「李宜峰」近「李易峰」）的也不列
+    if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same || famousOf(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)]).sound) continue;
     seen.add(ming);
     if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
       if (all) rest.push(r);
@@ -463,17 +465,27 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const sound = famousOf(xing + p.ming, [...xingPy, ...(byMing.get(p.ming) ?? [])]).sound;
     return sound ? { ...p, jin: sound } : p;
   });
-  return mark(all ? [...out, ...spread(interleave(rest, xingN))] : out);
+  return mark(all ? [...out, ...spread(interleave(rest, xingN), out)] : out);
 }
 
-/** 往后翻的名单里同一个字不连着出（第四轮 I-21：「冠」连出 5 次）：每次挑最近 6 个里没用过这些字的下一个。 */
-function spread(l: Peizi[]): Peizi[] {
+/**
+ * 往后翻的名单里同一个字不连着出（第四轮 I-21：「冠」连出 5 次）：每次挑最近 6 个里没用过这些字的下一个。
+ * 第五轮 I-08（n2：男孩 12 个里「承」占 5 个）：最近 6 个都用过时，挑字用得最少的，前面名单（before）用过的字也算。
+ * shortcut: 只在剩下的前 60 个里挑，名单很长时够用。
+ */
+function spread(l: Peizi[], before: Peizi[] = []): Peizi[] {
   const left = [...l];
   const out: Peizi[] = [];
+  const count = new Map<string, number>();
+  for (const p of before) for (const c of p.ming) count.set(c, (count.get(c) ?? 0) + 1);
   while (left.length) {
-    const recent = out.slice(-6).flatMap((p) => [...p.ming]);
-    const i = left.findIndex((p) => ![...p.ming].some((c) => recent.includes(c)));
-    out.push(...left.splice(Math.max(i, 0), 1));
+    const recent = [...before, ...out].slice(-6).flatMap((p) => [...p.ming]);
+    // 和最近 6 个撞字少的先，再看字在整张名单里用得少的
+    const cost = (p: Peizi) => [...p.ming].filter((c) => recent.includes(c)).length * 1000 + Math.max(...[...p.ming].map((c) => count.get(c) ?? 0));
+    const i = left.slice(0, 60).reduce((b, p, k) => (cost(p) < cost(left[b]) ? k : b), 0);
+    const [p] = left.splice(i, 1);
+    for (const c of p.ming) count.set(c, (count.get(c) ?? 0) + 1);
+    out.push(p);
   }
   return out;
 }

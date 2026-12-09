@@ -15,7 +15,7 @@ import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type 
 import { SHAN_RING, compareZonghe, isGood, menXiang, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
-import { plainXz, xzOwners } from '../../domain/plain';
+import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { hourLabel, orderHours } from '../../domain/hourSay';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
@@ -396,19 +396,33 @@ function DreamTool() {
   const ready = !!ran && !english && Array.isArray(zg) && Array.isArray(all);
   const summary = ready ? dreamSummary(zgHits, hits.map((d) => d.name)) : '';
   const box = useReveal(ran && (ready || english) ? ran + String(ready) : null);
-  const card = (d: DreamSymbol) => (
-    <li key={d.name}>
-      <b>梦见{d.name}</b>
-      {d.theme && <small className="dj-by"> {d.theme}</small>}
-      <p>{readable(d.text)}{/死亡|衰落|大凶/.test(d.text) && <small className="dj-by">（这是书中列的一种说法；作者本人认为梦主要反映心理，不是吉凶预言，不必当真）</small>}</p>
-    </li>
-  );
+  // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
+  const card = (d: DreamSymbol) => {
+    const parts = readable(d.text).split(/(?<=[；。])/).filter(Boolean);
+    const odd = (x: string) => /死亡|衰落|大凶|弗洛伊德|荣格|基督|耶稣/.test(x);
+    const fold = parts.filter(odd);
+    const keep = fold.length < parts.length ? parts.filter((x) => !odd(x)) : parts;
+    return (
+      <li key={d.name}>
+        <b>梦见{d.name}</b>
+        {d.theme && <small className="dj-by"> {d.theme}</small>}
+        <p>{keep.join('').replace(/[；，]$/, '。')}</p>
+        {keep !== parts && (
+          <details className="dj-about">
+            <summary>书里另列的说法（旧传说、学派或宗教的看法）</summary>
+            {fold.join('').replace(/^书中又说，/, '')}{/死亡|衰落|大凶/.test(fold.join('')) && <small className="dj-by">（这是书中列的一种说法；作者本人认为梦主要反映心理，不是吉凶预言，不必当真）</small>}
+          </details>
+        )}
+      </li>
+    );
+  };
   const tai = !!ran && isTaiDream(q);
   const approx = ran ? approxOf(q) : [];
   // 第四轮 E-23：分享只放一句总意、一条不吓人的周公原句、一条西方解释，并说明是旧说；凶句、「妻妾」句不进分享
   const SCARY = /死|丧|葬|凶|病|灾|祸|妻|妾|二心|阴间|官司|口舌|失|盗|哭|血/;
   const shareLines = () => {
-    const zg = zgHits.map((e) => `「${e.ju}」${zgPlain(e, baihua)}`).find((x) => !SCARY.test(x));
+    // 第五轮 I-45：分享也带页面上的校注
+    const zg = zgHits.map((e) => `「${e.ju}」${ZG_JIAO[e.ju] ? `（「${ZG_JIAO[e.ju][0]}」疑为「${ZG_JIAO[e.ju][1]}」）` : ''}${zgPlain(e, baihua)}`).find((x) => !SCARY.test(x));
     const west = hits[0] && `西方解梦：梦见${hits[0].name}，${readable(hits[0].text).replace(/[。；].*$/, '')}`;
     return [summary.replace(/，见下面/, ''), zg, west, '梦书是旧时的说法（多是写给男人看的），只作民俗参考'].filter((x): x is string => !!x);
   };
@@ -416,7 +430,7 @@ function DreamTool() {
   const zgCard = ready && (
     <section className="pro-card">
       <h3>周公解梦（中国传统）<small>{zgHits.length ? `最贴近的 ${zgHits.length} 句；出自《周公解梦》` : '出自《周公解梦》'}</small></h3>
-      <p className="dj-lead">旧时民间流传的梦书，一句七个字：前半是梦里的景象，后半是它预示的事。按和你的梦贴近的程度排，吉的在前、凶的在后，每句标吉、凶、平，再用一句白话说它的意思。书是旧时写给男人看的，说到「妻妾」的，可以当作说伴侣、家人。</p>
+      <p className="dj-lead">旧时民间流传的梦书，一句七个字：前半是梦里的景象，后半是它预示的事。按和你的梦贴近的程度排，吉的在前，平的其次，凶的在后，每句标吉、凶、平，再用一句白话说它的意思。书是旧时写给男人看的，说到「妻妾」的，可以当作说伴侣、家人。</p>
       {tai && !zgHits.some((e) => e.ju.includes('妻有孕')) && <p className="dj-lead">《周公解梦》里说到怀孕的只有「妻有孕」一句，是旧时丈夫梦见妻子怀孕的说法，这里不套用；自己梦见怀孕、生孩子，旧书没有对应的句子。孕期、备孕时做这类梦很常见，见《解梦大全》的说法。</p>}
       {zgHits.length ? (
         <ul className="dj-cards">
@@ -428,7 +442,7 @@ function DreamTool() {
           ))}
         </ul>
       ) : tai ? null : (
-        <p className="dj-lead">书里没有对上的句子。《周公解梦》是古书，没有手机、考试这类今天才有的东西；写出梦里具体见到的东西试试，比如蛇、鱼、牙齿、下雨、棺材。</p>
+        <p className="dj-lead">书里没有对上的句子。《周公解梦》只有几百句，很多常见的梦（比如被人追）书里没有；手机、高铁这类今天才有的东西也没有。写出梦里具体见到的东西试试，比如蛇、鱼、牙齿、下雨、棺材。</p>
       )}
     </section>
   );
@@ -436,7 +450,8 @@ function DreamTool() {
     <section className="pro-card">
       <h3>《解梦大全》（当代西方）<small>共找到 {hits.length} 个象征</small></h3>
       <p className="dj-lead">这里的解释出自《解梦大全》，是美国人编的当代西方解梦书，讲梦里东西的象征和做梦人的心理，和《周公解梦》按梦象断吉凶是两套看法。</p>
-      {approx.map(([k, v]) => <p key={k} className="dj-lead">书里没有「{k}」这一条，下面是相近的「{v}」条，仅供参考。</p>)}
+      {/* 第五轮 I-15：「前任」「复合」借的是同一条，合成一句，并说一句这类梦多半在说什么 */}
+      {[...new Set(approx.map(([, v]) => v))].map((v) => <p key={v} className="dj-lead">书里没有{approx.filter(([, x]) => x === v).map(([k]) => `「${k}」`).join('')}这一条，下面是相近的「{v}」条，仅供参考{v === '情人' ? '；梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : ''}。</p>)}
       {hits.length ? <ul className="dj-cards">{hits.map(card)}</ul> : <p className="dj-lead">没有找到对应的象征。换个说法试试，比如写出梦里出现的具体东西（蛇、水、房子、考试……），或在下面按类别浏览。</p>}
       <p className="dj-lead">
         怎么看这些解释：书的作者认为，梦主要反映做梦人自己的心理和处境，不是固定的吉凶预言。同一个象征，要结合三样东西来看——梦里出现的「符号」、做梦时的「情绪」、以及你现在生活中的「处境」。先想想梦里的东西在你现实里意味着什么，再参看上面的解释。
@@ -664,7 +679,8 @@ function YearTool() {
 // 经会员接口 basis／event），时辰取同一张时辰盘里按你家算的项。原来只看天干五行的《铅弹子》吊宫法（relOf）不再用。
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 /** 和房子朝向相关的几件事（都会看「我家」朝向与生年）。开业：店门朝向排推荐时辰（AI 用户 n1、n5、u5）。 */
-const ZX_EVENTS: EventId[] = ['dongtu', 'nibi', 'xiuzao', 'shangliang', 'anmen', 'banjia', 'anchuang', 'anzao', 'kaiye']; // 第四轮 I-37：加安床、安灶、泥壁粉刷
+// 第四轮 I-37：加安床、安灶、泥壁粉刷；第五轮 I-10：加室内装修（只看日子，不按朝向开山，下面另说一句）
+const ZX_EVENTS: EventId[] = ['zhuangxiu', 'dongtu', 'nibi', 'xiuzao', 'shangliang', 'anmen', 'banjia', 'anchuang', 'anzao', 'kaiye'];
 /** 白天的时辰（卯到酉）排在夜里前面（第四轮 I-15，与选日子一样先列白天）。 */
 const DAY_ZHI = '卯辰巳午未申酉';
 const dayFirst = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => Number(!DAY_ZHI.includes(a.zhi)) - Number(!DAY_ZHI.includes(b.zhi)));
@@ -704,7 +720,8 @@ export function zxRows(xz: Xz | undefined, single?: boolean, owners?: Record<str
   return out;
 }
 const rowTag = (l: { mark: string }[]) => (l.some((x) => x.mark === '✕') ? ['不好', 'is-xiong'] : l.some((x) => x.mark === '△') ? ['差一些', 'is-xiong'] : l.some((x) => x.mark === '✓') ? ['好', 'is-ji'] : ['一般', '']);
-const mineOf = (l: string[], single?: boolean, owners?: Record<string, string>) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single, false, owners));
+// 第五轮 I-60：已婚夫妻安床看到「主孤单」不舒服，只说《剋择讲义》说不宜、避开即可
+const mineOf = (l: string[], single?: boolean, owners?: Record<string, string>) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single, false, owners).replace(/（老书说主孤单；(《剋择讲义》六十女「孤辰寡宿」)）/, '（$1），避开即可'));
 const xiongH = (v: string) => v === '凶' || v === '大凶';
 
 function ZuoxiangTool() {
@@ -717,7 +734,7 @@ function ZuoxiangTool() {
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
   const [form, setForm] = useState({ shan: start?.shan ?? '', place: start?.name ?? '', birth: leadBirth(jia) ?? '', event: 'dongtu' as EventId, date: now.date, time: '' });
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | 'shan' | null>(null);
+  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | 'shan' | 'birth' | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   // 主事人（以妻子为主时是妻子）与另一方的称呼与生年（B-12、B-19）
@@ -728,6 +745,7 @@ function ZuoxiangTool() {
   const nv = jia.single ? undefined : leadFirst ? fz.nv : fz.gz;
   const run = async () => {
     if (!form.shan) return setRes('shan');
+    if (form.birth && form.birth > now.date) return setRes('birth'); // 第五轮 I-26：生日框填了未来的日子
     setBusy(true);
     setRan(form);
     const zhu = zxZhu(jia, form.shan, form.birth, form.event);
@@ -758,7 +776,7 @@ function ZuoxiangTool() {
             <b>怎么用</b>
             <ol>
               <li>选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
-              <li>生日默认用「我家」填的，用来推出生年；也可以改。「我家」里填了妻子的，也一起看她的出生年。</li>
+              <li>生日默认用「我家」填的，用来推出生年；也可以改。{jia.single ? '' : `「我家」里填了${on}的，也一起看${on}的出生年。`}</li>
               <li>选要办的事和日子，点「测算」：不改生日、朝向时，结论和「选日子」里按这一处挑的一样。</li>
             </ol>
           </>
@@ -775,12 +793,12 @@ function ZuoxiangTool() {
           </p>
         )}
         <label>房子大门朝向
-          <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: '' })}>
+          <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '' })}>
             {!form.shan && <option value="">请选择</option>}
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label>
-        <label>{jia.single || !leadBirth(jia) ? '你' : ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label>
+        <label>{jia.single || !leadBirth(jia) ? '你' : ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label>
         {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <label>要办的事
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
@@ -789,10 +807,11 @@ function ZuoxiangTool() {
           </select>
         </label>
         {form.event === 'kaiye' && <p className="dj-lead pro-wide">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
+        {form.event === 'zhuangxiu' && <p className="dj-lead pro-wide">楼房、旧房里面装修只看日子本身和家里人的出生年，不按房子朝向的开山年月算；要破土、打地基的选「破土动工」。</p>}
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
-      {res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
+      {res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
         const ow = xzOwners(rz, jia.single);
@@ -802,12 +821,24 @@ function ZuoxiangTool() {
         const goodH = dayFirst(hours.filter((x) => !xiongH(x.verdict) && mineOf(x.good, jia.single, ow).length));
         const badH = dayFirst(hours.filter((x) => xiongH(x.verdict) && mineOf(x.bad, jia.single, ow).length));
         // 第四轮 I-04：按「我家」里哪一处测的，就说和选日子按那一处挑的一样；只有改了生日或朝向才提醒
-        const pl = places.find((p) => p.name === ran.place);
+        // 第五轮 I-59：在下拉框里重选同一个朝向，也认得出是哪一处
+        const pl = places.find((p) => p.name === ran.place) ?? places.find((p) => p.shan === ran.shan);
         const same = !!pl && pl.shan === ran.shan && ran.birth === (leadBirth(jia) ?? '');
         const plName = pl?.name === '家' ? '我家' : pl?.name;
         // 第四轮 I-27：结论偏凶而分项看不出时，说清是哪一条拉低的
         const xz = j.zonghe?.xz;
-        const whyLow = xz?.veto.length ? '有一条和你家不合（下表标「不好」的一行），所以这一天最多算凶。' : xz?.minor.length ? '七部古书合看之后，又因为和你家有一条稍不合（下表标「差一些」的一行），再降了一等。' : xiongH(j.zonghe?.tier ?? '') ? '七部古书合看本身就偏凶，和你家的配合没有再往下降。' : '';
+        // 第五轮 I-61：年份栏也提一句太岁冲家里人（只提醒，等级不变），和安床、出日课的说法一致
+        const yz = Solar.fromYmd(...(ran.date.split('-').map(Number) as [number, number, number])).getLunar().getYearZhiByLiChun();
+        const taisui = [[rz.gz, rz.who?.[0]], ...(jia.single ? [] : [[rz.nv, rz.who?.[1]]])].filter(([g, n]) => g && n && ZHI[(ZHI.indexOf(g[1]) + 6) % 12] === yz).map(([g, n]) => `${n}属${ANIMALS[ZHI.indexOf(g![1])]}，这一年太岁相冲，整年留意（只提醒，不改等级）`);
+        if (!rows.年.some((x) => x.text.includes('太岁'))) rows.年.push(...taisui.map((text) => ({ mark: '·', text })));
+        // 第五轮 I-17：说清本来是几等、降成几等，「差一些」有几行
+        const lowRows = (['年', '月', '日'] as const).filter((k) => rowTag(rows[k])[0] === '差一些').length;
+        const lowWhy = () => {
+          const tr = tierTrace(j, { single: jia.single, owners: ow });
+          const where = `（下表标「差一些」的${lowRows > 1 ? '几行' : '一行'}）`;
+          return tr.exact && tr.base ? `七部古书合看本来是「${tr.base}」；${tr.steps.join('；')}${where}。` : `七部古书合看之后，又因为和你家有稍不合的地方${where}，再降了一等。`;
+        };
+        const whyLow = xz?.veto.length ? '有一条和你家不合（下表标「不好」的一行），所以这一天最多算凶。' : xz?.minor.length ? lowWhy() : xiongH(j.zonghe?.tier ?? '') ? '七部古书合看本身就偏凶，和你家的配合没有再往下降。' : '';
         const cell = (l: { mark: string; text: string }[]) => (l.length ? l.map((x) => <p key={x.text}>{x.mark} {x.text}</p>) : '没有冲克，也没有特别相合');
         return (
           <>
@@ -1102,7 +1133,7 @@ function QimingTool() {
     // 和知名人物同名、同音的，算作用字要留意的一条（第四轮 I-23：自填「李易峰」说「用字没问题」）
     const fame = hasMing ? famousOf(toJian(data.lib, rf.xing + rf.ming), py.num) : {};
     const yong = hasMing
-      ? [...yongziHints(rf.xing, rf.ming, rf.gender, data.lib, data.yitizi, data.nannv), ...(fame.same ? [`和知名人物「${fame.same}」同名，叫起来容易被联想到，起名时最好避开`] : fame.sound ? [`读音和知名人物「${fame.sound}」相同，叫起来容易被联想到`] : [])]
+      ? [...yongziHints(rf.xing, rf.ming, rf.gender, data.lib, data.yitizi, data.nannv), ...(fame.same ? [`和知名人物「${fame.same}」同名，叫起来容易被联想到，起名时最好避开`] : fame.sound ? [`读音和知名人物「${fame.sound}」相同或相近，叫起来容易被联想到`] : [])]
       : [];
     // 读音规则按普通话；繁体（多是港澳台）用户不因普通话读音扣分（第四轮 I-25）
     const putonghua = typeof document === 'undefined' || document.documentElement.lang !== 'zh-Hant';
@@ -1136,7 +1167,7 @@ function QimingTool() {
                 <p className="qm-pz-name"><span className="qm-rank">第 {i + 1}</span><b>{name}</b><span>{p.mark}</span></p>
                 {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
                 {yueLine([...rf.xing, ...p.ming]) && <p className="qm-yue">{yueLine([...rf.xing, ...p.ming])}</p>}
-                {p.jin && <p className="dj-lead">读音和知名人物「{p.jin}」相同，叫起来容易被联想到。</p>}
+                {p.jin && <p className="dj-lead">读音和知名人物「{p.jin}」相同或相近，叫起来容易被联想到。</p>}
                 <p className="qm-yi">{[...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；')}</p>
                 <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 是吉数，三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${buSay(que, p.fill)}${how.length ? `（${how.join('，')}）` : ''}` : ''}</p>
                 <p className="dj-share">
@@ -1181,10 +1212,11 @@ function QimingTool() {
                       <span>
                         {'繁体 '}
                         {/* 第四轮 I-16：只在简体字真有两种以上繁体写法时给选；填的就是繁体（黃、詠）或只有一种的，直接写 */}
-                        {multiFan(c, e) ? (
+                        {multiFan(c, e) && !(i < fu && c === '苏') ? (
                           <select value={fan[i] ?? e.fan} onChange={(ev) => setFan({ ...fan, [i]: ev.target.value })} aria-label={`「${c}」的繁体`}>
                             {/* 字库（Unihan）把简体本字也列作一种繁体写法（如「刘」「劉」），标明「不变」 */}
-                            {e.fan_all!.filter((x) => x.z !== e.z).map((x) => <option key={x.z} value={x.z}>{x.z}</option>)}
+                            {/* 第五轮 I-27（w3）：姓先列常用的繁体（苏→蘇），不列「囌」这种只作别义的写法 */}
+                            {e.fan_all!.filter((x) => x.z !== e.z && !(i < fu && x.z === '囌')).sort((a, b) => (i < fu ? Number(b.z === e.fan) - Number(a.z === e.fan) : 0)).map((x) => <option key={x.z} value={x.z}>{x.z}</option>)}
                           </select>
                         ) : c === e.z ? e.fan : c}
                       </span>

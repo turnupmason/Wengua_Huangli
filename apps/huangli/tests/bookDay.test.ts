@@ -78,7 +78,7 @@ describe('bookDay', () => {
   it('第三轮试用：每本书一句白话；月份写「正月」不写「一月」', () => {
     expect(day.every((e) => e.plain.length > 4)).toBe(true);
     expect(pick(day, '《董公选择日要览》').plain).toBe('董公说这天很好，宜小小修为，忌大作。');
-    expect(pick(day, '《宿曜经》').plain).toContain('比如经里说这天裁新衣会遭盗贼，只是旧说');
+    expect(pick(day, '《宿曜经》').plain).not.toContain('裁新衣会遭盗贼'); // 第五轮 I-55：吓人的裁衣旧说不进白话
     const jan = bookDay(2026, 2, 20, tables); // 寅月
     expect(pick(jan, '《董公选择日要览》').get('月份')).toMatch(/^正月（寅月/);
     expect(jan.flatMap((e) => [e.title, ...e.lines.map((l) => l.text)]).join('')).not.toMatch(/一月/);
@@ -134,5 +134,12 @@ describe('第三轮 P-02 禽星喜忌只留与宜忌有关的句子', () => {
     const q = pick(bookDay(2026, 12, 11, tables), '《禽星易见》');
     expect(q.title).toBe('值日禽：亢金龙');
     expect(q.get('喜忌')).toBe('喜猛风细雨云雾，宜壬癸乡');
+  });
+  it('第五轮 I-53、I-55：董公细判的「宜慎」不丢；宿曜经白话不写裁新衣会生病', () => {
+    const days = Array.from({ length: 366 }, (_, i) => { const d = new Date(Date.UTC(2026, 0, 1 + i)); return bookDay(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), tables); });
+    const dong = days.map((es) => pick(es, '《董公选择日要览》'));
+    for (const x of dong) if (x.lines.some((l) => /细判$/.test(l.label) && /宜慎/.test(l.text))) expect(x.plain).toMatch(/要谨慎/);
+    expect(dong.some((x) => /要谨慎/.test(x.plain))).toBe(true);
+    for (const es of days) expect(pick(es, '《宿曜经》').plain).not.toMatch(/裁新衣会(生病|遭)/);
   });
 });

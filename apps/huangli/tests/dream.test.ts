@@ -23,8 +23,18 @@ describe('解梦', () => {
   it('描述里出现的象征都找得到，长名优先', async () => {
     const all = await dreamIndex(files, {});
     const names = matchDream(all, '我梦见一条蛇在水里，后来坐船过河，牙齿掉了').map((d) => d.name);
-    expect(names).toEqual(expect.arrayContaining(['蛇', '水', '船', '河', '牙齿']));
-    expect(names.indexOf('牙齿')).toBeLessThan(names.indexOf('蛇'));
+    // 第五轮 I-44：「牙齿脱落」「牙齿」只列长的那条
+    expect(names).toEqual(expect.arrayContaining(['蛇', '水', '船', '河', '牙齿脱落']));
+    expect(names).not.toContain('牙齿');
+    expect(names.indexOf('牙齿脱落')).toBeLessThan(names.indexOf('蛇'));
+  });
+  it('第五轮 I-06、I-49：高铁、一直、店、客人不拆错字', async () => {
+    const all = await dreamIndex(files, {});
+    const hit = (q: string) => matchDream(all, q).map((d) => d.name);
+    expect(hit('梦见坐高铁赶不上车')).not.toContain('高');
+    expect(hit('梦见坐高铁赶不上车')).toContain('火车');
+    expect(hit('梦见面试，面试官一直问我问题')).not.toContain('直');
+    expect(hit('梦见店里来了很多客人')).toEqual(expect.arrayContaining(['杂货店', '访客']));
   });
   it('常见说法与繁体也找得到：同义词表指向的条目都在书里', async () => {
     const all = await dreamIndex(files, {});

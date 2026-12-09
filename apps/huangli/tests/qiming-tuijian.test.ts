@@ -150,3 +150,22 @@ describe('第三轮 I-16、I-17、I-20②', () => {
     expect(say('zi2 si1 ji4 gaa1 waa4 jyun4 syu1 seon3 git6')).toBe('TSZ SZE YEE KA WAH YUEN SHU SHUN KIT');
   });
 });
+
+describe('第五轮 I-08、I-32、I-33', () => {
+  const all = (xing: string, gender: string, len: 1 | 2, que: string[] = []) =>
+    peizi(xing, [...xing].map((c) => strokesOf(lib.get(c)!, lib.get(c)!.fan)), [...xing].map(num), poolOf(gender, xing), len, t81, que, yy, sc, 120, true);
+  it('读音近知名人物的不列；杰栋、永承不列；头 12 个里同一个字不超过 3 次', () => {
+    for (const [xing, g] of [['李', '男'], ['刘', '男'], ['陈', '男'], ['张', '男'], ['周', '女']]) {
+      for (const que of [[], ['金', '水'], ['火']]) {
+        const b = all(xing, g, 2, que);
+        expect(b.filter((p) => p.jin).map((p) => p.ming), xing).toEqual([]);
+        expect(b.filter((p) => ['杰栋', '永承'].includes(p.ming))).toEqual([]);
+        const top = b.slice(0, 12).flatMap((p) => [...p.ming]);
+        const most = Math.max(0, ...[...new Set(top)].map((c) => top.filter((x) => x === c).length));
+        // 男孩字库只有两本书 52 个字（需创始人提供），名单只有十来个时躲不开重复，只在名单够长时查
+        if (b.length >= 30) expect(most, `${xing}${g}${que}`).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+});
+

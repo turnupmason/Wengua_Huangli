@@ -65,6 +65,7 @@ const CAIYI_SAY: Record<string, string> = {
   必获宝: '会得宝物', 必增衣: '衣服会增多', 必减衣: '衣服会减少', 必火烧: '会遭火烧', 饶事务: '事情会多', 必鼠咬: '衣服会被老鼠咬',
   必逢厄: '会遇到灾厄', 必吉祥: '吉祥', 必弃失: '衣服会丢', 必丧服: '会遇丧事', 必官夺: '会被官府夺走', 必恒久: '能穿得长久',
 };
+const CAIYI_BAD = /病|盗|坏|毒|厄|灾|火|丧|夺|丢|减少|老鼠/;
 /** 人神所在里不好懂的部位名。 */
 const PART_SAY: Record<string, string> = {
   尻: '尾骨、屁股一带', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
@@ -99,7 +100,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《董公选择日要览》',
       title: `${MON[mon - 1]}月「${day.jianchu}」日：${g?.level ?? verdict}`,
-      plain: `董公说这天${levelSay(g?.level ?? verdict)}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
+      // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
+      plain: `董公说这天${levelSay(g?.level ?? verdict)}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，不过书里又说「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },
@@ -150,7 +152,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       book: '《宿曜经》',
       title: `月宿：${s(xiu)}宿`,
       // 第四轮 I-19（y3）：裁衣一句放在「古印度的旧说」之后，不单独吓人
-      plain: `这天是${s(xiu)}宿，经里归为「${group}」一类${GROUP_SAY[group] ? `，${GROUP_SAY[group]}` : ''}。经里的宜忌多是古印度的事（作法、调象马之类），今天大多用不上${cy ? `；比如经里说这天裁新衣${cy}，只是旧说` : ''}。`,
+      // 第五轮 I-55：「裁新衣会生病」这类吓人的旧说不进白话（原话仍在下面「裁衣」一行）
+      plain: `这天是${s(xiu)}宿，经里归为「${group}」一类${GROUP_SAY[group] ? `，${GROUP_SAY[group]}` : ''}。经里的宜忌多是古印度的事（作法、调象马之类），今天大多用不上${cy && !CAIYI_BAD.test(cy) ? `；比如经里说这天裁新衣${cy}，只是旧说` : ''}。`,
       lines: [
         { label: '推法', text: `农历${MON[lm - 1]}月十五日为${s(yx.wang_xiu[lm])}宿，${lunar.getDayInChinese()}数得${s(xiu)}宿` },
         { label: '宿性', text: `${s(info.group_juanxia)}类` },

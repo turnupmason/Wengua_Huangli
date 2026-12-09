@@ -165,6 +165,20 @@ describe('周公解梦：第四轮试用', () => {
   });
   it('太省的白话带上梦见的是什么（I-62）', () => {
     const baihua = (JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B097-zhougong-baihua.json'), 'utf8')) as { baihua: Record<string, string> }).baihua;
-    expect(zgPlain(all.find((x) => x.ju === '面对官者主大吉')!, baihua)).toBe('梦见面对官，很吉利。');
+    expect(zgPlain(all.find((x) => x.ju === '面对官者主大吉')!, baihua)).toBe('梦见去见官（今天可以当作面试、见领导），很吉利。'); // 第五轮 I-48
+  });
+});
+
+describe('周公解梦：第五轮试用', () => {
+  it('I-14：平句排在吉句之后；I-06：指甲不拆出甲、鞋子丢了不配穿鞋；I-46：钱按季节说', () => {
+    for (const q of ['梦见蛇', '梦见下雨', '梦见钱', '梦见鱼']) {
+      const jx = matchZhougong(all, q).map((e) => e.jx);
+      expect(jx.join(''), q).toMatch(/^吉*平*凶*$/);
+    }
+    expect(hit('梦见做美甲，指甲断了').some((j) => j.includes('甲'))).toBe(false);
+    expect(hit('梦见穿婚纱在海边，鞋子丢了一只').some((j) => /著|穿/.test(j))).toBe(false);
+    const qian = all.find((x) => x.ju === '钱春夏吉秋冬凶')!;
+    expect(zgPlain(qian, {}, 12)).toMatch(/现在是冬天，按这句偏不吉/);
+    expect(zgPlain(qian, {}, 6)).toMatch(/现在是夏天，按这句偏吉/);
   });
 });
