@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { lazy, useEffect, useLayoutEffect, useReducer, useState, type ComponentType, type ReactNode } from 'react';
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
 import { chongFamily, chongPartners, expecting, familyGz, fanTaisui, gzOfYear, newHomeOf, setWho, useJia, zhuFor } from '../services/jia';
 import { taishenMonthWarn } from '../domain/taishen';
@@ -70,7 +70,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
 
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
-export const eventLabel = (id: EventId | 'all') => EVENT_LIST.find((e) => e.id === id)?.label ?? '';
+export const eventLabel = (id: EventId | 'all') => showLabel(EVENT_LIST.find((e) => e.id === id)?.label ?? '');
 /** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 /** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
@@ -79,7 +79,22 @@ export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tie
 // 第五轮 A-33：「次吉」看不懂，说清是第二好
 const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办（第二好，比上吉差一点）', 平: '可考虑，古书说法不一', 凶: '不宜，另挑日子', 大凶: '很不宜，另挑日子' };
 // 「平」若没有一部书说不宜（是和你家、新人不合降下来的），不说「古书说法不一」（AI 用户 u4、n4：后面紧跟「都说可以」）
-export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => (tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利' : VERDICT[tierOf(j)] ?? '');
+/** 日子定死了的事（考试、看病、签约、出行）：凶日不劝人「另挑日子」（第五轮 F-05、F-95；D-0022 第 7 点）。 */
+export const FIXED_DAY = new Set<EventId | 'all'>(['kaoshi', 'qiuyi', 'qiyue', 'chuxing']);
+const tierSay = (t: string, ev?: EventId | 'all') => (ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('另挑日子', '日子定了就照常去，挑个好时辰') : VERDICT[t]) ?? '';
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, ev?: EventId | 'all') => (tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利' : tierSay(tierOf(j), ev));
+/**
+ * 节令当天按节令扫墓、拜祭、上香（D-0022 第 8 点）：撕页第一句「按节令办，不必另择」，等级照存。
+ * 会员取逐日结论里的那句提醒（server/almanac.ts folkNotes）；免费没有逐日结论，按撕页自己的节令认（同一口径）。
+ */
+export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, 'cautions'> | null, f?: Pick<AlmanacLeafData, 'jieqi' | 'festival' | 'lunarLabel'> | null): string {
+  const c = jd?.cautions.find((x) => /^这天是\S+：按节令/.test(x));
+  if (c) return /^这天是(\S+)：/.exec(c)![1];
+  if (jd || !f || !['saomu', 'jisi', 'qifu'].includes(event)) return '';
+  const day = /初一$/.test(f.lunarLabel) ? '农历初一' : /十五$/.test(f.lunarLabel) ? '农历十五' : '';
+  if (event === 'qifu') return day;
+  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day;
+}
 
 /**
  * 选事：上面一排分组，下面只列该组的事（入口多了，手机上不再挤掉日历）。
@@ -90,7 +105,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
   const [q, setQ] = useState('');
-  const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)!.label;
+  const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const found = search && q.trim() ? searchEvents(q) : null;
   return (
     <>
@@ -158,7 +173,7 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord, tip }: { kind: 
         {allBad && items.length > 0 && items.length <= 3 && <p className="leaf-ji-lead">书上另单列：</p>}
         {/* 老黄历、通胜的叫法小字跟在后面（第四轮 H-14） */}
         {items.length ? (
-          shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => <li key={x}>{x}{OLD_NAME[x] && <small>（{OLD_NAME[x]}）</small>}{mark?.includes(x) && <em className="leaf-yi-mark">{markWord}</em>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>)}</ul>
+          shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => <li key={x}>{showLabel(x)}{OLD_NAME[x] && <small>（{OLD_NAME[x]}）</small>}{mark?.includes(x) && <em className="leaf-yi-mark">{markWord}</em>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>)}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
           none && <p className="none">{none}</p>
@@ -261,6 +276,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               <span>{f.yearGanzhi}年</span>　<span>{f.monthGanzhi}月</span>　<b>{f.ganzhi}日</b>
             </p>
             {jiaojieOf(date, true) && <p className="leaf-jj">{jiaojieOf(date, true)}</p>}
+            {/* D-0022 第 39 点（O-12）：本机不在东八区（温哥华等海外），节日、节气当天写明按北京日期 */}
+            {(f.festival || f.jieqi) && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">节日按北京日期{f.jieqi === '冬至' ? '：做冬按这一天' : ''}。</p>}
             {/* 第五轮 H-37：立春到春节之间（或春节到立春之间）页头的年和民间说的不一样 */}
             {brief && folkYear(f) && <p className="leaf-jj">{folkYear(f)}</p>}
             <p className="leaf-tags">
@@ -285,11 +302,15 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
                 const noItem = good && !f.yi.includes(ev);
+                const jl = jielingOf(event, jd, f);
                 return (
                   <p className={`leaf-sum ${good ? 'is-yi' : 'is-ji'}`}>
-                    {/* 第五轮 F-02：清明、冬至、初一十五按节令办的，先说这一句，再说等级 */}
-                    {jd?.cautions.find((c) => /^这天是\S+：按节令/.test(c)) && <b className="leaf-jieling">{jd.cautions.find((c) => /^这天是\S+：按节令/.test(c))}。</b>}
-                    对「{ev}」来说：{tier}，{jd ? verdictOf(jd) : VERDICT[tier]}{why ? `——${why}` : ''}。
+                    {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
+                    {jl ? (
+                      <><b className="leaf-jieling">这天是{jl}，按节令办，不必另择。</b>另外择日办的，对「{ev}」来说：{tier}{why ? `——${why}` : ''}。</>
+                    ) : (
+                      <>对「{ev}」来说：{tier}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}。</>
+                    )}
                     <small>
                       {!jd && '为什么是这一等，是会员内容。'}
                       不论办什么事：{s.text.replace(/^总的来说：/, '')}

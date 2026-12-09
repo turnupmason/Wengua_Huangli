@@ -61,7 +61,7 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
         // 为谁办（第四轮 E-16、B-15、B-23）：孩子的出生年干支，或 self（一个人）、丈夫、妻子；长辈已不在（B-29）。刷新、分享不丢
         // 第五轮 E-32：同一年生的第二个孩子后面带序号（如「丙午2」）
-        ...(/^([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥][2-9]?|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
+        ...(/^([甲乙丙丁戊己庚辛壬癸]?[子丑寅卯辰巳午未申酉戌亥][2-9]?|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
         ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
       },

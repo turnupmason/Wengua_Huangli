@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { follow } from '../domain/fanti';
 
 /** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。 */
-export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string>; link?: () => string | undefined; disabled?: boolean }) {
+export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<'shared' | 'saved' | ''>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
   const [msg, setMsg] = useState('');
   const flash = (s: string) => {
     setMsg(s);
@@ -22,6 +22,15 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
   };
   const copy = async (get: () => string | Promise<string>, ok: string) => {
     try {
+      // 内容要等网络（签名链接）时，iPhone Safari 只认点按当下交给剪贴板的 ClipboardItem（内容可以是 Promise）
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': Promise.resolve(get()).then((t) => new Blob([t], { type: 'text/plain' })) })]);
+          return flash(ok);
+        } catch {
+          /* 不支持 Promise 内容的浏览器：照旧写文字 */
+        }
+      }
       const t = await get();
       try {
         await navigator.clipboard.writeText(t);
@@ -35,12 +44,11 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       if ((e as Error)?.name !== 'AbortError') flash('没能复制：可以截图发出去');
     }
   };
-  const url = link?.();
   return (
     <div className="today-share">
       {image && <button type="button" onClick={onImage} disabled={disabled}>分享图片</button>}
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
-      {url && <button type="button" className="is-plain" onClick={() => copy(() => url, '链接已复制，对方点开就是这一天')}>复制链接</button>}
+      {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
       <p role="status" className={msg ? '' : 'sr'}>{msg}</p>
     </div>
   );

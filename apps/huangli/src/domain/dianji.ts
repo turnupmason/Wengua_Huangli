@@ -22,12 +22,15 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
 /**
  * 推算每项免费试 1 次（D-0021 第 26 点，D-07、I-13）。第五轮 D-06、D-11、I-04：算出结果才算用过（没填好、零结果不算）；
  * 用过后同一页也不能再算；那次的输入留在本机，回来还能看到那次的结果（只看，不能改了再算）。
- * 「房子朝向配日子」用的是选日子的会员接口，不在免费试用之列。
+ * D-0022 第 30 点：「房子朝向配日子」也给试 1 次（走免费的试用接口 /api/almanac/trial）；解梦改每天免费 1 次（记的是试的那天，换一天又能用）。
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi']);
-function trialMap(): Record<string, number> {
+export const TRIAL_TOOLS = new Set(['qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang']);
+/** 每天可免费用 1 次的（其余每项一共 1 次）。 */
+export const DAILY_TOOLS = new Set(['jiemeng']);
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function trialMap(): Record<string, number | string> {
   try {
     const m = JSON.parse(localStorage.getItem(TRIAL_KEY) || '{}');
     return m && typeof m === 'object' ? m : {};
@@ -35,7 +38,7 @@ function trialMap(): Record<string, number> {
     return {};
   }
 }
-export const toolTried = (id: string) => !!trialMap()[id];
+export const toolTried = (id: string) => (DAILY_TOOLS.has(id) ? trialMap()[id] === localDay() : !!trialMap()[id]);
 const LAST_KEY = 'huangli.toolTrial.last';
 function lastMap(): Record<string, unknown> {
   try {
@@ -49,7 +52,7 @@ function lastMap(): Record<string, unknown> {
 export const toolSaved = (id: string): unknown => lastMap()[id] ?? undefined;
 export function markToolTried(id: string, input?: unknown) {
   try {
-    localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: 1 }));
+    localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: DAILY_TOOLS.has(id) ? localDay() : 1 }));
     if (input !== undefined) localStorage.setItem(LAST_KEY, JSON.stringify({ ...lastMap(), [id]: input }));
   } catch {
     /* 存不了：只在这一次打开里算 */
@@ -152,7 +155,8 @@ export const searchNotes = (q: string) => [...new Set(Object.entries(SEARCH_NOTE
  * section 为白话讲解里的标题原文（## 或 ###），tests/knowledge.test.ts 核对它们都在。
  * 选篇理由：都是白话、篇幅短、和这件事直接相关；同一件事尽量一本当代讲解 + 一两本老通书。
  */
-export interface DianjiGuidePick { book: string; section: string; why: string }
+/** doc：不在这本书的第一篇时，篇名后缀（如「-表」＝dianji/B085-表.md）。 */
+export interface DianjiGuidePick { book: string; section: string; why: string; doc?: string }
 export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[] }[] = [
   {
     id: 'jiehun',
@@ -227,6 +231,8 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B050', section: '胎神', why: '胎神每月在哪，怀孕时家里动土、搬东西的老讲究' },
       { book: 'B052', section: '二、逐月养胎', why: '孙思邈讲怀孕每个月怎样调养（文化参考，不作医疗建议）' },
       { book: 'B013', section: '小儿诸事与关煞', why: '小儿剃头、断乳、穿耳挑日子，和旧时说的小儿关煞' },
+      // D-0022 第 39 点（J-18）：《选择》「满月即剃」
+      { book: 'B085', doc: '-表', section: '择日断例·胎养类', why: '剃胎头「满月即剃」：满月那天剃，碰上丁日或破败恶星就前后挪一天' },
     ],
   },
   {
@@ -246,7 +252,7 @@ export function guideLinks(index: DianjiIndex | null | undefined) {
     ...g,
     picks: g.picks.flatMap((p) => {
       const b = books.find((x) => x.id === p.book);
-      const d = b?.docs[0]?.path;
+      const d = p.doc ? b?.docs.find((x) => x.path === `dianji/${p.book}${p.doc}.md`)?.path : b?.docs[0]?.path;
       return b && d ? [{ ...p, title: b.title, href: `#/dianji/book?b=${b.id}&d=${encodeURIComponent(d)}&s=${encodeURIComponent(p.section)}` }] : [];
     }),
   })).filter((g) => g.picks.length);

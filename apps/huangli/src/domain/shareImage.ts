@@ -5,6 +5,33 @@ import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared
 import { follow } from './fanti';
 import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, jiBody, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
+import qrcode from 'qrcode-generator';
+
+// 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
+qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+/** 二维码边长（像素）与下面一行字占的高度（D-0022 第 34 点，E-10：扫了打开分享的那一天）。 */
+const QR = 260;
+const QR_H = QR + 80;
+/** 在 (cx 居中, y 顶) 画二维码，下面写一行「扫码看这一天」。 */
+function drawQr(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number) {
+  const q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount();
+  const cell = Math.floor(QR / (n + 8));
+  const size = cell * (n + 8);
+  const x0 = Math.round(cx - size / 2);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x0, y, size, size);
+  ctx.fillStyle = '#1d1d1b';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(x0 + (c + 4) * cell, y + (r + 4) * cell, cell, cell);
+  ctx.save();
+  ctx.font = `30px ${SANS}`;
+  ctx.fillStyle = '#555';
+  ctx.textAlign = 'center';
+  ctx.fillText('扫码打开这一天', cx, y + size + 46);
+  ctx.restore();
+}
 
 export interface ShareImageContent {
   date: string;
@@ -21,6 +48,8 @@ export interface ShareImageContent {
   flatDown?: boolean;
   /** 交节当天只有交节以后能用、或没有能用的时辰（第五轮 F-01）：不盖「好日子」章。 */
   late?: string;
+  /** 二维码里的链接（这一天的分享链接，D-0022 第 34 点）。 */
+  qr?: string;
 }
 
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
@@ -108,7 +137,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const dy = x.note ? 60 : 0;
   const top = 880 + dy;
   const need = items.reduce((n, rows) => n + rows.length * 56 + 20, 0);
-  canvas.height = Math.max(1180, top + need + 190);
+  canvas.height = Math.max(1180, top + need + 190) + (x.qr ? QR_H : 0);
   const h = canvas.height;
   ctx.fillStyle = '#f7f1e3';
   ctx.fillRect(0, 0, W, h);
@@ -149,6 +178,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
     y += 20;
   }
   ctx.textAlign = 'center';
+  if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
   text(`${x.lines.some((l) => HOURS_LINE.test(l)) ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, '#777'); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, RED);
 }
@@ -160,9 +190,9 @@ export async function shareDayImage(x: ShareImageContent): Promise<'shared' | 's
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
 
-export type TodayImageContent = TodayShare & { url: string };
-// 图上仍印品牌网址（印哪个地址待创始人定，第四轮 E-06）
-export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => ({ ...todayShare(...a), url: BRAND_URL });
+export type TodayImageContent = TodayShare & { url: string; qr?: string };
+// 图上印品牌网址 wengualabs.com/huangli（D-0022 第 34 点，E-22）；二维码是这一天的链接（E-10）
+export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => ({ ...todayShare(...a), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) });
 
 /**
  * 今日卡竖图：日期、农历、总评、宜、忌、好时辰，底下印品牌网址。版式与「把这一天告诉家人」一致。
@@ -190,7 +220,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const top = 520;
   const height = sum.length * 66 + 60 + rows.reduce((n, r) => n + r.lines.length * 58 + 30, 0);
   // 页脚两行约占 200px；内容多就加高，不压页脚、不截断；内容少时底下不留一大块空（第四轮 E-11：下部留白约 12%）
-  canvas.height = Math.max(960, top + height + 210);
+  canvas.height = Math.max(960, top + height + 210) + (x.qr ? QR_H : 0);
   const h = canvas.height;
   ctx.fillStyle = '#f7f1e3';
   ctx.fillRect(0, 0, W, h);
@@ -211,7 +241,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, '#444');
   let y = top;
   for (const r of sum) {
-    text(r, y, `600 46px ${SANS}`, x.summary.startsWith('不算吉日') ? '#8a5a00' : x.good ? '#276a3f' : RED);
+    text(r, y, `600 46px ${SANS}`, x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)宜/.test(x.summary)) ? '#8a5a00' : x.good ? '#276a3f' : RED);
     y += 66;
   }
   ctx.fillStyle = '#d9cdb4';
@@ -231,6 +261,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     y += 30;
   }
   ctx.textAlign = 'center';
+  if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
   text(`${x.hours ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, '#777'); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, RED);
 }

@@ -87,7 +87,7 @@ describe('今日分享', () => {
     const t = todayShare(leaf, todayZiliao(d).hours);
     expect(t.date).toBe('2026年12月8日');
     expect(t.lunar).toBe(`农历${leaf.lunarLabel} · ${leaf.ganzhi}日`);
-    expect(t.summary).toMatch(/^不算吉日，但宜/); // 1.21.0 青龙起例：12-08 丙辰为天牢黑道
+    expect(t.summary).toMatch(/^(今天|这天)宜[^；]+；别的大事最好另挑日子。$/); // 1.21.0 青龙起例：12-08 丙辰为天牢黑道；D-0022 第 34 点（H-39）黑道日先说宜什么
     expect(t.yi.length).toBeLessThanOrEqual(6);
     expect(t.yi.join()).not.toMatch(/安葬|寿木/);
     expect(t.hours).toMatch(/^好时辰：/);

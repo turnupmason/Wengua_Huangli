@@ -45,6 +45,7 @@ export const LOOK: Record<string, string> = {
   孤辰寡宿: '看生辰里有没有古书说主孤单、晚婚的「孤辰」「寡宿」',
   八字对看: '看两人生日的天干地支是相合还是相冲',
   生日里的婚姻忌讳: '看两人的生日是不是古书说不利婚姻的那几种',
+  阴差阳错: '看各人自己的日柱是不是「阴差阳错」（只作个人提示）',
 };
 
 /** 四柱（年按立春分界；不知时辰则时柱空）。 */
@@ -214,24 +215,30 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const YINCHA = ['丙子', '丁丑', '戊寅', '辛卯', '壬辰', '癸巳', '丙午', '丁未', '戊申', '辛酉', '壬戌', '癸亥'];
   const GULUAN = ['乙巳', '丁巳', '辛亥', '戊申', '壬寅', '戊午', '壬子', '丙午'];
   const KUIGANG = ['壬辰', '庚戌', '庚辰', '戊戌'];
+  // D-0022 第 39 点（I-23）：阴差阳错只看各人自己的日柱，另起一项个人提示，不算进两人合不合
   const sha = (x: Bazi, who: string) => [
-    YINCHA.includes(x.day) && `${who}日柱 ${x.day} 带「阴差阳错」（书中说易与对方家人不睦、晚婚）`,
     x.time && GULUAN.includes(x.day) && GULUAN.includes(x.time) && `${who}日柱、时柱都是「孤鸾」（书中说婚姻多波折）`,
     KUIGANG.includes(x.day) && `${who}日柱 ${x.day} 是「魁罡」（书中说性格刚强、婚姻多不顺、主晚婚）`,
   ].filter(Boolean) as string[];
   const shas = [...sha(M, '男方'), ...sha(F, '女方')];
   const kg = KUIGANG.includes(M.day) || KUIGANG.includes(F.day);
-  const yc = YINCHA.includes(M.day) || YINCHA.includes(F.day);
+  const ycWho = [YINCHA.includes(M.day) && `男方日柱 ${M.day}`, YINCHA.includes(F.day) && `女方日柱 ${F.day}`].filter(Boolean) as string[];
   add('生日里的婚姻忌讳', BOOK, shas.length ? '凶' : '吉',
-    '有几种日柱被认为不利婚姻：阴差阳错（十二个日柱）、魁罡（壬辰、庚戌、庚辰、戊戌）、孤鸾（日柱和时柱都在八个特定干支里）。带了也不必紧张，只是合婚时要多留意的一项。',
-    shas.length ? `${shas.join('；')}。` : '两人的日柱都不带阴差阳错、魁罡，也没有孤鸾，这一项没有妨碍。',
+    '有几种日柱被认为不利婚姻：魁罡（壬辰、庚戌、庚辰、戊戌）、孤鸾（日柱和时柱都在八个特定干支里）。带了也不必紧张，只是合婚时要多留意的一项。（阴差阳错只看各人自己的生日，另作个人提示。）',
+    shas.length ? `${shas.join('；')}。` : '两人的日柱都不带魁罡，也没有孤鸾，这一项没有妨碍。',
     shas.length ? '生日里带古书说不利婚姻的日子，要多留意' : '两人的生日都不在古书说不利婚姻的日子里',
     [
       '这一项也只看各人自己的生日，不是两人合不合。',
       kg && '书中又把魁罡列为「魁罡贵人」，说这样的人耿直、聪明果断、有领导才能；婚姻上多一分体谅就好。',
-      yc && '阴差阳错书中说的主要是和对方家人相处，婚后多和长辈、亲戚走动沟通就好。',
       WHOLE,
     ].filter(Boolean).join(''));
+  add('阴差阳错', BOOK, ycWho.length ? '凶' : '吉',
+    '阴差阳错是十二个日柱（丙子、丁丑、戊寅、辛卯、壬辰、癸巳、丙午、丁未、戊申、辛酉、壬戌、癸亥）。书中说生在这几天的人和对方家人相处易有不睦、晚婚。只看各人自己的生日，和对方是谁无关。',
+    ycWho.length ? `${ycWho.join('、')}带「阴差阳错」（书中说易与对方家人不睦、晚婚）。` : '两人的日柱都不带阴差阳错。',
+    ycWho.length ? `${ycWho.map((x) => x.slice(0, 2)).join('、')}的日柱带「阴差阳错」，书中说的主要是和对方家人相处，婚后多和长辈、亲戚走动沟通就好` : '两人的日柱都不带阴差阳错',
+    undefined,
+    '这一项只看各人自己的生日，不是两人合不合，只作提醒。');
+  items[items.length - 1].personal = true;
 
   // 10. 六十女
   const nv = t.nv60.women.find((w) => w.nv === F.year);
@@ -270,10 +277,10 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const nineBad = badOnes.includes('吕才九宫合婚') ? '书中也说下等婚只要不相妨克，也可以成亲。' : '';
   const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上。' : '';
   // 第一句先说好的，再说要留意的，等级放在后头（D-0021 第 30 条，第四轮 I-03 k11）；孤寡只看一方，另起一句个人提示（I-33）
-  const gu = items.find((i) => i.personal && i.verdict === '凶');
+  const gu = items.filter((i) => i.personal && i.verdict === '凶').map((i) => i.short).join('；');
   // 已婚、在办婚事的（第五轮 I-05、I-36）：不写「中下」这类等级字眼，只说好坏多少
   const whole = opts.married || opts.engaged ? `合起来看：${LEVEL_SAY[level]}，老方法只作参考。` : `合起来看：${level}，${LEVEL_SAY[level]}。`;
-  const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `没有冲克的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu.short}。` : ''}`;
+  const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `没有冲克的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu}。` : ''}`;
   // 整年降一等：婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04）；「最好」「也可以」只从不降等的年份里挑
   const downOf = (yz: string) => [
     yz === mx1 && '男方的婚凶年', yz === mx2 && '男方的婚凶年（《剋择讲义》）', yz === fx1 && '女方的婚凶年',

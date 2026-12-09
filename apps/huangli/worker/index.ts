@@ -5,7 +5,7 @@
  * - 其余：静态页面（dist/，ASSETS 绑定）
  * 需要的变量（wrangler vars，非密钥）：SUPABASE_URL、SUPABASE_ANON_KEY —— 与原问卦 App 共用账号体系时
  * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
- * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）。
+ * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）；SHARE_SIGNING_KEY（分享链接签名，D-0022 第 33 点）。
  */
 import { handleAlmanacRequest } from '../server/almanac';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
@@ -19,6 +19,8 @@ interface Env {
   /** '1'：也认沙盒（测试卡）买的 huangli_member。正式环境不要设。 */
   REVENUECAT_ALLOW_SANDBOX?: string;
   ALLOWED_ORIGINS?: string;
+  /** 密钥（npx wrangler secret put SHARE_SIGNING_KEY）：分享链接签名（D-0022 第 33 点）。没设时分享链接不带签名，收件人那边不显示等级。 */
+  SHARE_SIGNING_KEY?: string;
 }
 
 /**
@@ -65,7 +67,7 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       const answer = await handleAlmanacRequest(
         { method: request.method, path: url.pathname, params: url.searchParams, authorization: request.headers.get('Authorization'), json: () => request.json() },
-        { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1' },
+        { supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1', shareKey: env.SHARE_SIGNING_KEY },
       );
       return new Response(JSON.stringify(answer.body), {
         status: answer.status,

@@ -220,6 +220,14 @@ export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: 
 export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
   once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) }));
 
+/** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
+export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }).then((x) => x.s);
+/** 核对分享链接（免费）：q 同上，带着 s。 */
+export const verifyLink = (q: string) => postFree<{ ok: boolean }>('/api/almanac/verify', { q }).then((x) => x.ok);
+/** 房子朝向配日子的免费试用（D-0022 第 30 点）：那一天的依据加那个月最前的五天。 */
+export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
+  postFree<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer }>('/api/almanac/trial', { kind: 'zuoxiang', date, event, zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) });
+
 /** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */
 export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }));
 

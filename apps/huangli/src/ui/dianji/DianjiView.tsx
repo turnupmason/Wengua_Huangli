@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, TRIAL_TOOLS, toolSaved, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolSaved, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -29,7 +29,7 @@ export const TOOLS = [
   { id: 'riqi', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书对这天的原话（只照录原话；选日子是另把七部古书合起来定等级，两处不是一回事）', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
   { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好；与选日子同一套：七部古书合看，再配上你家朝向和生年', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
-  { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七和百日的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
+  { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
@@ -53,17 +53,15 @@ export function Provenance({ field, books }: { field?: string; books?: ReactNode
   );
 }
 
-// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；N-30：房子朝向配日子不能免费试
+// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；D-0022 第 30 点：房子朝向配日子也能试 1 次，解梦每天 1 次
 const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
-const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算除房子朝向配日子外，每项可免费试 1 次；其余篇目、全文检索与推算工具为会员内容。`;
+const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（解梦每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；登录新账号送 3 天会员，可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
 const RUN_LABEL: Record<string, string> = { jiemeng: '解梦', zuoqi: '排日期' };
-/** 房子朝向配日子用选日子的会员接口，不在免费试用之列（第五轮 N-30；I-03 n3、D-15：说明为什么）。 */
-const TOOL_LOCK_ZUOXIANG = `「房子朝向配日子」要按你家每个人的出生年和房子朝向逐日推算，用的是「选日子」的会员功能，不能免费试；其余几项每项可以免费试 1 次。${TOOL_LOCK}`;
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
@@ -544,9 +542,10 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         </h1>
         <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
       </header>
-      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial} lock={TRIAL_TOOLS.has(id) ? undefined : TOOL_LOCK_ZUOXIANG}>
+      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第五轮 I-01：按各页按钮的名字说 */}
-        {trial && <p className="alm-state" role="note">{tried ? `这一项的免费试用（每项 1 次）已经用过了${saved ? '，下面是你那次算的结果' : ''}；开通会员可以一直用。` : `免费试用：这一项可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」算出结果就算用过了（没填好、没对上的不算），结果会留在这台设备上；开通会员可以一直用。`}</p>}
+        {/* D-0022 第 30 点：解梦每天免费 1 次 */}
+        {trial && <p className="alm-state" role="note">{DAILY_TOOLS.has(id) ? (tried ? `今天的免费解梦（每天 1 次）已经用过了${saved ? '，下面是你那次解的结果' : ''}，明天可以再解一次；开通会员可以一直用。` : `免费试用：解梦每天可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」解出结果就算用过了（没填好、没对上的不算）；开通会员可以一直用。`) : tried ? `这一项的免费试用（每项 1 次）已经用过了${saved ? '，下面是你那次算的结果' : ''}；开通会员可以一直用。` : `免费试用：这一项可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」算出结果就算用过了（没填好、没对上的不算），结果会留在这台设备上；开通会员可以一直用。`}</p>}
         <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
           <Tools id={t.id} trial={trial} spent={tried} />
         </Suspense>
@@ -584,7 +583,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       <section className="dj-tools" aria-label="推算">
         {TOOLS.map((t) => (
           <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? '可免费试 1 次' : '会员'}</span>}</b>
+            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : '会员'}</span>}</b>
             <small>{t.text}</small>
           </a>
         ))}

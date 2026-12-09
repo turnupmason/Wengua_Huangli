@@ -3,7 +3,7 @@ import { eventMonth, judgeAs, teaserOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { shanNianSha } from '../server/xiangzhu';
 import { dayFacts } from '../server/yuxiaji';
-import { tuiYiBu, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { URGENT_SANG, tuiYiBu, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { hourWindow, recLabel, windowText } from '../src/domain/hourSay';
 import { hunLax, tierTrace, xingPoHai } from '../src/domain/plain';
 import { byHour, preJieHour } from '../src/domain/pro';
@@ -109,6 +109,13 @@ describe('第 12 点：丧事按离今天最近', () => {
     const first = m.filter((d) => ['上吉', '次吉', '平'].includes(d.zonghe!.tier) && !d.cautions.some((c) => c.startsWith('这天没有能用的时辰')))[0];
     expect(r.best.map((d) => d.date)).toEqual([first.date]);
     expect(teaserOf('2026-12', 'anzang', undefined, '2026-12-10').best?.date).toBe(first.date);
+  });
+  it('F-59：成服戴孝跟丧事走，同安葬按离今天最近排；除灵、修坟改葬不急', () => {
+    expect([...URGENT_SANG].sort()).toEqual(['anzang', 'chengfu', 'pochou']);
+    const m = eventMonth('2026-12', 'chengfu').days.filter((d) => d.date >= '2026-12-10');
+    const first = m.filter((d) => ['上吉', '次吉', '平'].includes(d.zonghe!.tier) && !d.cautions.some((c) => c.startsWith('这天没有能用的时辰')))[0];
+    expect(rankMonth(m, true, undefined, { byDate: true }).best.map((d) => d.date)).toEqual([first.date]);
+    expect(teaserOf('2026-12', 'chengfu', undefined, '2026-12-10').best?.date).toBe(first.date);
   });
   it('出殡下葬、破土先挑上午（5–11 点），其余事不变', () => {
     expect(windowText(hourWindow('anzang'))).toBe('5–11 点');

@@ -1,9 +1,9 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { isGood, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { LEAF_EVENT, isDaliyue, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
+import { LEAF_EVENT, isDaliyue, laoJi, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, recLabel, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
@@ -151,7 +151,8 @@ export interface TodayShare {
 }
 export const MINE_NOTE = '这里的宜忌按我家的出生年、房子朝向调过，和别人手机上看到的可能不一样';
 /** 宜栏空时也写一句（第四轮 E-15：只写忌，发出去看着都是不好）。 */
-export const YI_NONE = '这天没有特别宜的事，日常小事照常';
+// D-0022（H-30）：和今日页通用宜栏空时同一句
+export const YI_NONE = '没有特别宜办的大事';
 /**
  * 今日分享的好时辰：与今日页「最好」同一挑法——白天（7–21 点）的大吉；白天没有大吉才列夜里的大吉并注明
  * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
@@ -170,18 +171,20 @@ export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji);
-  const top = yiTop(leaf.yi);
+  const top = yiTop(leaf.yi).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
-  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x));
+  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(showLabel);
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
+  const black = leaf.huangHei === '黑道' && !leaf.ji.includes('诸事不宜') && !laoJi(leaf.ji);
   return {
     date: day,
     week,
     lunar: `农历${leaf.lunarLabel} · ${leaf.ganzhi}日${jie ? ` · ${jie}` : ''}`,
     // 分享里没有「下面」的时辰表；「不太吉利」的大字没人愿意发，说成能做什么（第四轮 E-31）
-    summary: s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', '这天办大事最好另挑日子，日常小事照常。'),
-    good: s.good,
+    // D-0022 第 34 点（H-39）：黑道日的今日图用「今天宜……」开头
+    summary: black ? blackDay(leaf.date, top, leaf.ji.includes('出行远行')) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', '这天办大事最好另挑日子，日常小事照常。'),
+    good: s.good && !black,
     yi: top.slice(0, 6),
     more: top.length > 6,
     ji: jiEv.slice(0, 4),
@@ -196,6 +199,17 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     mine: mine ? MINE_NOTE : '',
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
+}
+/**
+ * 黑道日的分享总评（D-0022 第 34 点，H-39：「不太吉利」的图不会发）：先说宜什么。宜栏有事说那几件，没有就说平常的事；
+ * 大事另挑那一句放后面。逢诸事不宜、月忌的另有说法（leafSummary），不走这里。
+ */
+export function blackDay(date: string, yi: string[], far = false): string {
+  const d = new Date();
+  const day = date === `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` ? '今天' : '这天';
+  const big = `${far ? '出远门、' : ''}搬家、结婚、开业这类大事最好另挑日子。`;
+  // 宜栏里可能就有搬家：有宜的只说「别的大事另挑日子」，免得宜搬家又叫搬家另挑
+  return yi.length ? `${day}宜${yi.slice(0, 3).join('、')}${yi.length > 3 ? '等' : ''}；别的大事最好另挑日子。` : `${day}宜平常干活、${far ? '' : '出门、'}买卖；${big}`;
 }
 /** 忌一栏的话：事项在前，神煞名另说（第五轮 E-15）。 */
 export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => (t.ji.length ? `${t.ji.join('、')}${t.jiMore ? '等' : ''}${t.jiNote ? `（${t.jiNote}）` : ''}` : t.jiNote);
