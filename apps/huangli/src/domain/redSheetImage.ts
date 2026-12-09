@@ -44,7 +44,8 @@ function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): 
 }
 const colW = (kind: RedBlock['kind'], f: number) => f * SCALE[kind] * 1.55;
 
-export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[]) {
+/** bg：底色，默认红；白事（建房安葬日课有安葬）用白底（第五轮裁决 38，G-47）。 */
+export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg = RED_BG) {
   const blocks = blocks0.map((b) => ({ ...b, text: follow(b.text) }));
   canvas.width = W;
   canvas.height = H;
@@ -53,7 +54,7 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[]) {
   let f = 40;
   let cols = columns(ctx, blocks, f);
   while (f > 16 && cols.reduce((n, c) => n + colW(c.kind, f), 0) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
-  ctx.fillStyle = RED_BG;
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#000';
   ctx.textAlign = 'center';
@@ -84,6 +85,6 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[]) {
   }
 }
 
-export async function shareRedSheet(blocks: RedBlock[], name: string): Promise<void> {
-  await sharePng((c) => drawRedSheet(c, blocks), name);
+export async function shareRedSheet(blocks: RedBlock[], name: string, bg?: string): Promise<void> {
+  await sharePng((c) => drawRedSheet(c, blocks, bg), name);
 }

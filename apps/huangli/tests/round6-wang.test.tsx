@@ -30,9 +30,9 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   });
   it('日课种类与出日课页一样多，名字都写到', () => {
     const kinds = Object.values(KE_TYPES).map((t) => t.label.replace(/日课$/, ''));
-    expect(kinds).toHaveLength(5);
+    expect(kinds).toHaveLength(7);
     const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
-    expect(li[2]).toBe('五');
+    expect(li[2]).toBe('七');
     for (const k of kinds) expect(li[1]).toContain(k);
     expect(body).toContain('家用版');
   });
