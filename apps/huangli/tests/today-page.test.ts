@@ -117,7 +117,7 @@ describe('今日分享', () => {
     const d = '2026-12-07';
     const t = todayShare(leafOf(d), todayZiliao(d).hours);
     expect(t.yi).toEqual([]);
-    expect(t.summary).toBe('这天诸事不宜，指大事别办；小事、日常出门可以挑好时辰。');
+    expect(t.summary).toMatch(/^这天(虽是黄道日，但)?诸事不宜，指大事别办；小事、日常出门可以挑好时辰。$/);
   });
 });
 

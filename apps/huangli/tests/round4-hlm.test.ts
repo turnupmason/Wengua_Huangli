@@ -12,7 +12,7 @@ describe('H 今日页', () => {
     expect(gzBirthYears('丙午', 2026)).toEqual([{ year: 2026, age: 1 }, { year: 1966, age: 61 }]);
     expect(gzYearOf('2027-01-20', '丙午')).toBe(2026);
     expect(gzYearOf('2027-03-01', '丁未')).toBe(2027);
-    expect(explainChongSha('狗', '庚戌', '北', 2026)).toContain('公历1970 年出生、今年虚岁 57');
+    expect(explainChongSha('狗', '庚戌', '北', 2026)).toContain('公历 1970 年出生、今年虚岁 57');
   });
   it('H-02：这天冲到家里谁；生年干支相同是正冲；还没出生的孩子不算，算孕妇（H-29）', () => {
     const jia = { birth: '1970-06-01', nvBirth: '1993-06-01', nanName: '老公', kids: [{ name: '小宝', birth: '2019-06-01' }, { name: '', birth: '2099-10-01' }] };

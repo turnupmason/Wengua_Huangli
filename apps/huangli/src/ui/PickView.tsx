@@ -718,8 +718,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     {snap ? null : teaserData.best ? (
                       <>
                         {teaserData.top ? '最好的一天是' : '相对好一点的是'}
-                        <button type="button" className="alm-teaser-day" onClick={() => goDate(teaserData.best!.date)}>{md(teaserData.best.date)}</button>
-                        ，<em className={`seal ${teaserData.best.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.best.tier}</em>{teaserData.best.ties > 1 ? `（并列的还有 ${teaserData.best.ties - 1} 天）` : ''}{teaserData.top ? '' : '，古书说法不一'}
+                        {/* 第五轮 L-34：WebKit 里逗号掉到下一行开头 */}
+                        <span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => goDate(teaserData.best!.date)}>{md(teaserData.best.date)}</button>，</span><em className={`seal ${teaserData.best.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.best.tier}</em>{teaserData.best.ties > 1 ? `（并列的还有 ${teaserData.best.ties - 1} 天）` : ''}{teaserData.top ? '' : '，古书说法不一'}
                         {/* 第五轮 F-01：交节以后才能用的直说；F-33：冲家里另一位的写明；F-30：没填宝宝生日的是通用结论 */}
                         {teaserData.best.late ? `，但${bjLocal(teaserData.best.late, teaserData.best.date)}` : ''}
                         {teaserData.best.chong ? `；这天冲${owners[teaserData.best.chong] ?? '家里另一位'}（属${animalOf(teaserData.best.chong)}），${owners[teaserData.best.chong] ?? '他'}要到场的可以另挑` : ''}
@@ -774,11 +774,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, -1))} disabled={month <= MIN_MONTH} aria-label="上个月">‹</button>
             <div className="alm-ym">
               <select value={y} onChange={(e) => goMonth(`${e.target.value}-${String(m).padStart(2, '0')}`)} aria-label="年">
-                {/* 头尾两年和中间隔开、写明是最早／最晚能查的（第四轮 L-02：「1901年、2016年」像误放） */}
-                {years.flatMap((yy, k) => [
-                  ...(k > 0 && yy - years[k - 1] > 1 ? [<option key={`gap${yy}`} value="" disabled>⋯</option>] : []),
-                  <option key={yy} value={yy}>{yy}年{k === 0 && years[1] - yy > 1 ? '（最早能查）' : k === years.length - 1 && yy - years[k - 1] > 1 ? '（最晚能查）' : ''}</option>,
-                ])}
+                {/* 头尾两年写明是最早／最晚能查的（第四轮 L-02：「1901年、2016年」像误放）；第五轮 L-29：不再插「⋯」，像能选的项 */}
+                {years.map((yy, k) => (
+                  <option key={yy} value={yy}>{yy}年{k === 0 && years[1] - yy > 1 ? '（最早能查）' : k === years.length - 1 && yy - years[k - 1] > 1 ? '（最晚能查）' : ''}</option>
+                ))}
               </select>
               <select value={m} onChange={(e) => goMonth(`${y}-${String(Number(e.target.value)).padStart(2, '0')}`)} aria-label="月">
                 {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}月</option>)}
@@ -1008,13 +1007,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <span>正在确认会员资格…</span>
           ) : (
             <>
+              {/* 第五轮 L-11：窄屏大字只截前面的事名，天数一直看得见 */}
               <span>
-                {m}月宜{doLabel(event)}：<b className={top ? '' : 'is-zero'}>{top}</b> 天{flat > 0 && <small>（另 {flat} 天可考虑）</small>}
+                <i className="alm-bar-what">{m}月宜{doLabel(event)}：</i><b className={top ? '' : 'is-zero'}>{top}</b> 天{flat > 0 && <small>（另 {flat} 天可考虑）</small>}
               </span>
               {good.length > 0 ? (
                 <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button>
               ) : (
-                month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
+                // 第五轮 L-33：下个月也是 0 天时「看下个月」没用，直接到最近有好日子的那天
+                nextGood ? <button type="button" onClick={() => goDate(nextGood)}>最近是{Number(nextGood.slice(0, 4)) !== y ? `${nextGood.slice(0, 4)}年` : ''}{md(nextGood)} ›</button> : month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>
               )}
             </>
           )}
@@ -1267,7 +1268,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
       {j && ev && (
         <label className="alm-share-note">
           <span>图上加一行字（选填，如店名、队名和电话）</span>
-          <input value={note} maxLength={24} onChange={(e) => keepNote(e.target.value)} placeholder="不填就不加" />
+          <input value={note} maxLength={24} onChange={(e) => keepNote(e.target.value)} placeholder="不填就不加" aria-label="图上加一行字（选填）" />
           {/* 第五轮 E-40：超长不再悄悄截掉 */}
           {note && <small>{note.length >= 24 ? '最多 24 个字' : `还能写 ${24 - note.length} 个字`}</small>}
         </label>
@@ -1585,7 +1586,7 @@ function ManyueLine({ name, date, birth, event, member, free: isFree, today, onP
     <div className="alm-manyue-box">
       <button type="button" className="alm-manyue" onClick={() => onPick(date)}>
         {/* 第五轮 F-104：不合适的不先摆「大凶」，先说不宜、改到哪天 */}
-        {name}满月是 {y}年{m}月{d}日（出生当天算第 1 天，这是第 30 天）{j && (isGood(j) ? <>，这天{event === 'manyue' ? '办满月酒' : '剃胎头'}：<b>{levelText(j)}</b> · {verdictOf(j)}</> : <>，这天不宜{event === 'manyue' ? '办满月酒' : '剃胎头'}（古书合看是「{levelText(j)}」）{alt.length ? '，可以改到下面的日子' : ''}</>)} ›
+        {name}满月是 {y}年{m}月{d}日（出生当天算第 1 天，这是第 30 天）{j && (isGood(j) ? <>，这天{event === 'manyue' ? '办满月酒' : '剃胎头'}：<b className="alm-tier-yi">{levelText(j)}</b> · {verdictOf(j)}</> : <>，这天不宜{event === 'manyue' ? '办满月酒' : '剃胎头'}（古书合看是「{levelText(j)}」）{alt.length ? '，可以改到下面的日子' : ''}</>)} ›
       </button>
       {alt.length > 0 && (
         <p className="alm-manyue-alt">

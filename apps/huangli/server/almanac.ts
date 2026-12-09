@@ -102,6 +102,8 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     wangxiang: t.wangxiang,
     yi,
     ji,
+    // 按「我家」另算：降等的头几条相主原因（第五轮 H-17，只给页面说为什么；等级不变）
+    ...(zhu ? { xzWhy: [...new Set(zs.flatMap((r) => [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]))].slice(0, 3) } : {}),
   };
 }
 

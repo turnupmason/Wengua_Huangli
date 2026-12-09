@@ -378,6 +378,10 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const key = `${q}|${o}|${fb}|${ff}`;
   const { data, error, dataKey } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
+  // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
+  useEffect(() => {
+    if (ready && document.activeElement?.id === 'main') document.getElementById('dj-total')?.focus({ preventScroll: true });
+  }, [ready]);
   useEffect(() => {
     const pos = ready && lastSearch();
     if (pos && pos.h === location.hash) window.scrollTo(0, pos.y);
@@ -444,7 +448,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <p className="alm-state">正在检索…第一次检索要几秒，之后就快了。</p>
         ) : (
           <>
-            <p className="pro-intro">
+            <p className="pro-intro" id="dj-total" tabIndex={-1}>
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
               {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 ? '；可以分别搜每个词' : ''}。
             </p>

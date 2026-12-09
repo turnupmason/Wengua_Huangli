@@ -67,7 +67,8 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
   const used = !!trial?.spent;
   return (
     <section className="pro-card">
-      <h3>{title}</h3>
+      {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
+      <h2 className="dj-h">{title}</h2>
       {lead && <div className="dj-howto">{lead}</div>}
       <form
         className="pro-form"
@@ -124,7 +125,7 @@ function Explain({ title, children, fold }: { title: string; children: ReactNode
     );
   return (
     <section className="pro-card dj-explain">
-      <h3>{title}</h3>
+      <h2 className="dj-h">{title}</h2>
       {children}
     </section>
   );

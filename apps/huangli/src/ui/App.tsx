@@ -135,7 +135,8 @@ function ZiTi() {
   useLayoutEffect(() => setLang(l, saved), [l, saved]);
   return (
     <button type="button" className="app-fs app-zt" onClick={() => { setSaved(true); setL(l === 'fan' ? 'jian' : 'fan'); }} aria-label={l === 'fan' ? '现在是繁体，点一下换简体' : '现在是简体，点一下换繁体'}>
-      <span className={l === 'jian' ? 'is-on' : ''}>简</span><i>/</i><span className={l === 'fan' ? 'is-on' : ''}>繁</span>
+      {/* 第五轮 L-35：宽屏写全「简体/繁体」，一看就知道是换字体 */}
+      <span className={l === 'jian' ? 'is-on' : ''}>简<small className="app-zt-w">体</small></span><i>/</i><span className={l === 'fan' ? 'is-on' : ''}>繁<small className="app-zt-w">体</small></span>
     </button>
   );
 }
@@ -216,7 +217,7 @@ export function App() {
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
-        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e) => go(`#/pick?e=${e}`)} />}
+        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && (
           <Suspense fallback={<p className="alm-state" role="status">正在打开出日课…</p>}>

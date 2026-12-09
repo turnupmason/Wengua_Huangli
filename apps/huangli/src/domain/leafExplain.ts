@@ -27,7 +27,7 @@ export const gzYearOf = (date: string, yearGanzhi: string) => {
 export function explainChongSha(chong: string, chongGanzhi: string, sha: string, year?: number): string {
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
   const ys = year ? gzBirthYears(chongGanzhi, year) : [];
-  const born = ys.length ? `（公历${ys.map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或')}；立春前出生的算上一年）` : '';
+  const born = ys.length ? `（公历 ${ys.map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或')}；立春前出生的算上一年）` : '';
   return `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${born}，属${animal}的人这天办大事宜谨慎；凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
 }
 

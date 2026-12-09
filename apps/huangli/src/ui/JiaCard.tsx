@@ -149,7 +149,7 @@ function Direction({ value, onChange, allowNone, none, onNone }: { value?: strin
         <div className="alm-jia-compass">
           <p>站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门；商场、市场里的铺位，以铺门、卷闸门朝外的方向为准，拿不准可以问管理处或看图纸）：</p>
           <input inputMode="decimal" placeholder="例如 175" value={input} onChange={(e) => setInput(e.target.value)} aria-label="大门朝向度数" />
-          <button type="button" disabled={!ok} onClick={() => { onNone?.(false); onChange(shanFromFacing(Number(degIn))); }}>确定</button>
+          <button type="button" disabled={!ok} aria-label="按填的度数定大门朝向" onClick={() => { onNone?.(false); onChange(shanFromFacing(Number(degIn))); }}>确定</button>
           {input.trim() !== '' && !ok && <p className="alm-jia-small alm-jia-err">请填 0 到 359 之间的度数，例如 175。</p>}
           <p className="alm-jia-small">手机拿平，离开铁器、电器一米以上，读数稳定了再记。</p>
         </div>

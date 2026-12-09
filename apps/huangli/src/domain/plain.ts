@@ -52,7 +52,8 @@ const LABEL_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
 const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.includes(LABEL_ID.get(label)!))?.label;
 /** 总评优先挑的常用事（按这个次序）。 */
 // 理发、洗浴这类日常小事也排前头（第四轮 H-10：理发剃头在第 40 多项，要「展开全部」）
-const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'caiyi', 'qiuyi', 'muyu'];
+// 第五轮 H-01：认亲结拜（会亲友）、考试、学手艺也算常见
+const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'kaoshi', 'caiyi', 'qiuyi', 'muyu', 'jiebai', 'xueyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
 const isSang = (label: string) => groupOf(label) === '丧葬';
 /**
@@ -75,11 +76,18 @@ export const laoJi = (ji: string[]) => (ji.includes('月忌日') ? '月忌' : ji
  * 诸事不宜时讲清它和时辰的关系（第二轮试用 n1、u1：「诸事不宜」与时辰表上的大吉看着矛盾）。
  */
 export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '今天' | '这天' = '这天'): { text: string; good: boolean } {
-  const top = (xs0: string[]) => { const xs = yiTop(xs0); return `${xs.slice(0, 3).join('、')}${xs.length > 3 ? '等' : ''}`; };
+  // 第五轮 H-01：有常见事就只挑常见事说（春节总评原来是「宜学手艺、穿耳洞、雕塑神像」），冷门的留在下面宜栏
+  const top = (xs0: string[]) => {
+    const all = yiTop(xs0);
+    const common = all.filter((x) => COMMON.includes(LABEL_ID.get(x)!));
+    const xs = common.length ? common : all;
+    return `${xs.slice(0, 3).join('、')}${xs0.length > Math.min(3, xs.length) ? '等' : ''}`;
+  };
   // 月忌、杨公忌与「诸事不宜」同一套写法（第四轮 A-06：12/13 月忌写「平常的一天」，12/22 月忌写「诸事不宜」）
   const wang = laoJi(ji);
   if (wang && !ji.includes('诸事不宜')) return { text: `总的来说：${day}逢${wang}（老说法里诸事不宜），大事最好另挑日子；小事、日常出门可以挑下面的好时辰。`, good: false };
-  if (ji.includes('诸事不宜')) return { text: `总的来说：${day}诸事不宜，指大事别办；小事、日常出门可以挑下面的好时辰。`, good: false };
+  // 第五轮 H-05：黄道日又诸事不宜，头一句就说清以哪个为准
+  if (ji.includes('诸事不宜')) return { text: `总的来说：${day}${huangHei === '黄道' ? '虽是黄道日，但' : ''}诸事不宜，指大事别办；小事、日常出门可以挑下面的好时辰。`, good: false };
   const huang = huangHei === '黄道' || huangHei === '可用';
   // 第五轮 A-34：黄道而逢破日，忌一大串，不说「吉利的一天」
   if (huang && yi.length && ji.some((x) => /破日/.test(x))) return { text: `总的来说：${day}逢破日，大事不宜；只宜${top(yi)}。`, good: false };
@@ -123,6 +131,8 @@ const GLOSS: Record<string, string> = {
   正四废: '一季里五行最衰弱的日子', 四废: '一季里五行最衰弱的日子', 傍四废: '一季里五行较衰的日子', 归忌: '古书说忌远行回家、搬家', 往亡: '古书说忌出行、搬家', 受死: '凶日，只宜打猎、除虫', 伏断: '古书说诸事难成',
   土符: '古书说忌动土', 土瘟: '古书说忌动土', 天转: '古书说忌动土', 地转: '古书说忌动土', 四离: '季节交替的前一天，古书说忌出行、嫁娶', 四绝: '季节交替的前一天，古书说忌出行、嫁娶', 天狗: '凶神', 红沙: '凶日', 九丑: '凶日', 杨公忌: '老说法里每年十三个左右的凶日，有闰月的年份多一个', 月忌: '每月初五、十四、二十三', 门光星: '古书说值这颗星的日子宜安门',
   江河离: '古书说忌行船', 河伯死: '古书说忌行船', 天地转杀: '古书说忌动土', 冰消瓦解: '凶日', 四逆: '凶日',
+  // 第五轮 H-43
+  劫煞: '一种凶神，古书说主破财、失盗', 月德合: '一种吉神，古书说办喜事、修造都好', 空亡: '古书说办事容易落空', 旬空: '古书说办事容易落空',
 };
 const termOf = (t: string, at?: string) => { const x = [at, GLOSS[t]].filter(Boolean).join('；'); return x ? `${t}日（${x}）` : `${t}日`; };
 

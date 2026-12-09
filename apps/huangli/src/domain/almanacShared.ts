@@ -270,6 +270,8 @@ export interface AlmanacLeafData {
   wangxiang?: string;
   yi: string[];
   ji: string[];
+  /** 按「我家」另算时（POST kind:'leaf'）：降等的头几条相主原因（原话，页面译成白话；第五轮 H-17：只说不太适合、不说为什么）。 */
+  xzWhy?: string[];
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */

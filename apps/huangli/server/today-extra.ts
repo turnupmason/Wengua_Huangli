@@ -124,14 +124,18 @@ export const JIESU: Record<string, string> = {
   立春: '北方叫「打春」，有吃春饼、咬萝卜「咬春」的习俗。',
   惊蛰: '粤港旧俗「打小人」，这天前后最盛；北方有吃梨的习俗。',
   清明: '扫墓祭祖、踏青。',
-  冬至: '粤港叫「做冬」，一家人早点回家吃团圆饭，有「冬大过年」的说法；北方多吃饺子，江南吃汤圆。',
+  // 第五轮 H-40：冬至祭祖
+  冬至: '粤港叫「做冬」，一家人早点回家吃团圆饭、拜祖先，有「冬大过年」的说法；北方多吃饺子，江南吃汤圆。',
 };
 /** 这天的节俗：节日、节气各取有说法的，如「冬至：粤港叫「做冬」……」；没有就空。 */
 export function jiesuOf(date: string): [string, string][] {
   const [y, m, d] = date.split('-').map(Number);
   const l = Solar.fromYmd(y, m, d).getLunar();
   const names: string[] = [...l.getFestivals(), ...l.getOtherFestivals(), l.getJieQi()];
-  return [...new Set(names)].filter((n) => JIESU[n]).map((n) => [({ 龙头节: '龙抬头', 隔开日: '破五', 天日: '拜天公' } as Record<string, string>)[n] ?? n, JIESU[n]]);
+  const out: [string, string][] = [...new Set(names)].filter((n) => JIESU[n]).map((n) => [({ 龙头节: '龙抬头', 隔开日: '破五', 天日: '拜天公' } as Record<string, string>)[n] ?? n, JIESU[n]]);
+  // 第五轮 H-38：正月初三赤狗日（选日子喜事里已有提醒，今日页也说）
+  if (l.getMonth() === 1 && l.getDay() === 3) out.push(['赤狗日', '正月初三俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事。']);
+  return out;
 }
 
 // ---------------------------------------------------------------- 汇总
