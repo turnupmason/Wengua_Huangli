@@ -518,6 +518,9 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 @media (max-width: 359px) {
   html:is([data-fs='2'], [data-fs='3']) .app-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
+@media (max-width: 389px) {
+  html[data-fs='3'] .app-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
 .app-fs-wrap { position: relative; display: inline-flex; }
 .app-fs-menu { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 50; transform: translateX(-50%); display: grid; gap: 4px; min-width: 7em; padding: 6px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.35); }
 .app-fs-menu button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: none; color: var(--mo); font: var(--fs-md) var(--sn); text-align: left; white-space: nowrap; cursor: pointer; }
@@ -704,3 +707,9 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 /* L-09：窄屏大字时词不拆开：「要办的事：开业开张」、做七表「第 14 天」 */
 .alm-picked > span { display: flex; flex-wrap: wrap; white-space: nowrap; }
 .dj-table.is-short1 td:first-child { white-space: nowrap; }
+/* L-03：320 宽大字号时年月下拉再收窄一点，「‹ 年 月 ›」仍在一行 */
+@media (max-width: 359px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select { font-size: var(--fs-sm); padding-left: 2px; padding-right: 16px; background-position: right 6px center, right 2px center; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select:first-child { width: calc(3.3em + 18px); }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select:last-child { width: calc(2.2em + 18px); }
+}
