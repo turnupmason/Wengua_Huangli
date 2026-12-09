@@ -1,14 +1,27 @@
 /**
  * 做七排期（D-0021 第 29 条，第四轮 F-36）：按常见算法，过世当天算第一天，每七天一七（头七＝第 7 天……七七＝第 49 天），
  * 百日＝第 100 天。只排日期，不择日、不判吉凶。各地算法不同（有的从第二天算起，现代也有缩成二十四天的），页面另写明。
+ * D-0022 第 39 点（I-20）：加周年、三周年，按农历过世那天（闰月按同号的平月；那个月没有这一天取月底）。
  */
+import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+
 const NAMES = ['头七', '二七', '三七', '四七', '五七', '六七', '七七'];
 
 export interface ZuoqiDay { label: string; day: number; date: string }
 
-/** death：公历 YYYY-MM-DD。返回头七到七七与百日，date 同样是 YYYY-MM-DD。 */
+/** 农历满 n 年的那一天（公历 YYYY-MM-DD）。 */
+function lunarYears(death: string, n: number): string {
+  const [y, m, d] = death.split('-').map(Number);
+  const l = Solar.fromYmd(y, m, d).getLunar();
+  const mo = LunarMonth.fromYm(l.getYear() + n, Math.abs(l.getMonth()));
+  return Lunar.fromYmd(mo.getYear(), mo.getMonth(), Math.min(l.getDay(), mo.getDayCount())).getSolar().toYmd();
+}
+
+/** death：公历 YYYY-MM-DD。返回头七到七七、百日、周年、三周年，date 同样是 YYYY-MM-DD。 */
 export function zuoqi(death: string): ZuoqiDay[] {
   const t0 = Date.parse(`${death}T00:00:00Z`);
   const at = (day: number) => new Date(t0 + (day - 1) * 86400000).toISOString().slice(0, 10);
-  return [...NAMES.map((label, i) => ({ label, day: (i + 1) * 7 })), { label: '百日', day: 100 }].map((x) => ({ ...x, date: at(x.day) }));
+  const nth = (date: string) => Math.round((Date.parse(`${date}T00:00:00Z`) - t0) / 86400000) + 1;
+  const years = ([['周年', 1], ['三周年', 3]] as const).map(([label, n]) => { const date = lunarYears(death, n); return { label, day: nth(date), date }; });
+  return [...[...NAMES.map((label, i) => ({ label, day: (i + 1) * 7 })), { label: '百日', day: 100 }].map((x) => ({ ...x, date: at(x.day) })), ...years];
 }

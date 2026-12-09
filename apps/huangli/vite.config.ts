@@ -17,6 +17,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  *   HUANGLI_DEV_ENTITLEMENT=free     每个请求都当作免费
  *   HUANGLI_DEV_ENTITLEMENT=error    会员查询失败（验证「查询失败」状态）
  *   HUANGLI_DEV_DELAY_MS=1500        会员查询延迟（验证慢网、冷启动时序）
+ *   HUANGLI_SHARE_KEY=…              分享链接签名密钥（不设用固定的开发密钥；正式 Worker 用密钥 SHARE_SIGNING_KEY）
  */
 function almanacApi(mode: string): Plugin {
   const env = loadEnv(mode, here, 'VITE_');
@@ -41,7 +42,8 @@ function almanacApi(mode: string): Plugin {
           : undefined;
         const answer = await handleAlmanacRequest(
           { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null, json: async () => JSON.parse(Buffer.concat(chunks).toString('utf8')) },
-          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, revenueCatSandbox: true, ...(member ? { member } : {}) },
+          // 分享链接签名（D-0022 第 33 点）：开发服务器没设 HUANGLI_SHARE_KEY 就用固定的开发密钥（只在本地）
+          { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, revenueCatSandbox: true, shareKey: process.env.HUANGLI_SHARE_KEY || 'huangli-dev-share-key', ...(member ? { member } : {}) },
         );
         res.statusCode = answer.status;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');

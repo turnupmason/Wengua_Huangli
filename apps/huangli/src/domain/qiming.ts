@@ -421,7 +421,8 @@ const sexRank = (zs: PoolZi[]) => (zs.some((z) => z.sex === '女' || z.lei === '
  * 给定姓，从候选字里配出人格、地格、总格都是吉数，三才不凶（不要凶、半凶），读音没有《起名指南》所说毛病的名字。
  * 排序（最吉的在前，创始人 2026-12-07）：补上八字所缺五行多的 → 三才等级高的 → 天格、外格也吉的。同一个字最多出现两次。
  * 补五行、三才都一样的一档里，男名、女名、不分男女的轮流排（不选性别时前几名不全是女名，第二轮试用 u5）。
- * all：门槛不降、名单不设上限（第三轮 I-16，D-0020）。「同一个字最多两次」的名单排在前面，其余同样合格、只是字重复的接在后面，一批批往下翻。
+ * all：门槛不降（第三轮 I-16，D-0020）。「同一个字最多两次」的名单排在前面，其余同样合格、只是字重复的接在后面，一批批往下翻；
+ * 往后翻的同一个字最多再出两次（D-0022 第 39 点，I-33）。
  */
 export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120, all = false): Peizi[] {
   const byN = new Map<number, PoolZi[]>();
@@ -466,7 +467,10 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const sound = famousOf(xing + p.ming, [...xingPy, ...(byMing.get(p.ming) ?? [])]).sound;
     return sound ? { ...p, jin: sound } : p;
   });
-  return mark(all ? [...out, ...spread(interleave(rest, xingN), out)] : out);
+  // D-0022 第 39 点（I-33）：往后翻的名单里同一个字最多再出两次（「冠」前面两次，后面不再一直出），其余不列
+  const more = new Map<string, number>();
+  const rest2 = rest.filter((r) => !r.zs.some((z) => (more.get(z.z) ?? 0) >= 2) && (r.zs.forEach((z) => more.set(z.z, (more.get(z.z) ?? 0) + 1)), true));
+  return mark(all ? [...out, ...spread(interleave(rest2, xingN), out)] : out);
 }
 
 /**

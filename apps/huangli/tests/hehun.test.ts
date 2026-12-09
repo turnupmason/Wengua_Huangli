@@ -105,7 +105,7 @@ describe('八字合婚（B080）', () => {
       const graded = x.items.filter((i) => i.verdict !== '参考' && !i.personal);
       const bad = graded.filter((i) => i.verdict === '凶').length;
       if (!bad) expect(x.level).toBe('上等'); // 只有孤寡带凶也是上等
-      expect(x.summary.includes('个人提示（不算进两人合不合）')).toBe(gu.verdict === '凶');
+      expect(x.summary.includes('个人提示（不算进两人合不合）')).toBe(x.items.some((i) => i.personal && i.verdict === '凶')); // D-0022 第 39 点：阴差阳错也是个人提示
       expect(x.summary).not.toMatch(/(好的地方|要留意的)：[^。]*孤/);
     }
   });

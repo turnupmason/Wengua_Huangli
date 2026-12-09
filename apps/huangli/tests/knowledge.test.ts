@@ -140,7 +140,7 @@ describe('/api/knowledge', () => {
     const g = guideLinks(idx);
     expect(g.map((x) => x.picks.length)).toEqual(DIANJI_GUIDES.map((x) => x.picks.length));
     for (const p of DIANJI_GUIDES.flatMap((x) => x.picks)) {
-      const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(`dianji/${p.book}.md`)}`, false)).body as { text: string }).text;
+      const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(`dianji/${p.book}${p.doc ?? ''}.md`)}`, !!p.doc)).body as { text: string }).text;
       const heads = parseMarkdown(text).flatMap((b) => (b.t === 'h' && b.level <= 3 ? [b.text.replace(/[*`_]/g, '').trim()] : []));
       expect(heads, `${p.book} ${p.section}`).toContain(p.section);
     }

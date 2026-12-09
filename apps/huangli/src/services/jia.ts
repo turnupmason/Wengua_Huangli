@@ -320,11 +320,15 @@ export function placeOf(j: Jia, raw: unknown): string {
  */
 const HOUR_HOUSE = new Set<string>(['kaiye', 'qiyue']);
 export const shopHour = (event?: string) => !!event && HOUR_HOUSE.has(event);
-/** 这件事要不要问「按哪一处的大门朝向挑」：等级看房子朝向的，有另外的地方就问；开业、签约有店铺才问。 */
-export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && needsHouse(event));
+/**
+ * 这件事要不要问「按哪一处的大门朝向挑」：等级看房子朝向的，有另外的地方就问；开业、签约有店铺才问。
+ * 室内装修不看朝向，有另外的地方也问「按哪一处」（D-0022 第 10 点：只影响冲谁、以谁为主，不按那一处的朝向算）。
+ */
+const placeEvent = (event: string) => needsHouse(event) || NO_SHAN.has(event as EventId);
+export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && placeEvent(event));
 /** 没选过时默认哪一处（第四轮 B-01）：搬家、动土这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业是第一家店铺（签约不按朝向）；其余是家。 */
 // 第五轮 C-33：签约（买车、签房租多是私事）默认不按店门；开业才默认第一家店铺
-export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && needsHouse(event) && newHomeOf(j)?.name) || '';
+export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && placeEvent(event) && newHomeOf(j)?.name) || '';
 /** 要搬进的新家：勾了「要搬进的新家」的那一处，没勾就是名称带「新」的（第五轮 B-11：叫「出租屋」「二厂」的也能指定）。 */
 export const newHomeOf = (j: Pick<Jia, 'places'>) => j.places?.find((p) => p.newHome) ?? j.places?.find((p) => p.name.includes('新'));
 

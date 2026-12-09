@@ -3,7 +3,7 @@
  * 跳到古书里最接近的那件事，并写一句「古书里没有『面试』，按『上任入职』看」。表白、约会古书没有相近的事，不硬对。
  * 对照表按裁决建议与试用用户（n1、y1、y2、y4）提的说法整理；只影响找事，不影响判定。
  */
-import { EVENT_LIST, HIDDEN_EVENTS, type EventId } from './almanacShared';
+import { EVENT_LIST, HIDDEN_EVENTS, showLabel, type EventId } from './almanacShared';
 import { toJian } from './fanti';
 
 /**
@@ -90,7 +90,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['迁坟', '挪坟', '捡骨', '拾骨', '起坟', '修坟'], to: ['gaizang'] },
   { words: ['立碑'], to: ['gaizang', 'kezhang'], note: '立碑按「修坟改葬」看；刻碑文另看「刻章刻碑」（古书把刻图章、刻碑放在同一项）' },
   { words: ['做七', '作七', '头七', '烧七', '七七', '尾七', '满七'], to: ['jisi'], note: '做七按过世的日子往后数，日子是定的，可以在「推算 › 做七排期」里算出来；另挑日子拜祭按「祭祀拜神」看' },
-  { words: ['寿材', '寿木', '生基', '寿坟', '棺材'], to: ['shoumu'] },
+  { words: ['寿材', '寿木', '生基', '寿坟', '棺材', '做寿材', '修生基'], to: ['shoumu'] },
   { words: ['新床', '换床', '买床'], to: ['anchuang'] },
   { words: ['做衣服', '定做衣服', '做西装', '裁缝'], to: ['caiyi'] },
   { words: ['借钱', '借款', '放贷'], to: ['jiechu'] },
@@ -108,11 +108,13 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string }[] = [
   { words: ['刻章', '刻印章'], to: ['kezhang'] },
   { words: ['灭鼠', '杀虫', '除虫', '白蚁'], to: ['chuchong'] },
   { words: ['洗澡', '洗头', '沐浴'], to: ['muyu'] },
+  // D-0022 第 39 点（Q-12）：《协纪辨方书》卷十宜忌把「整容」「剃头」「整手足甲」排在一起，美容、做脸、美甲按「理发剃头」看
+  { words: ['美容', '做脸', '美甲', '做指甲'], to: ['titou'], note: '古书里没有「{q}」：《协纪辨方书》宜忌里「整容」「剃头」「整手足甲」（修指甲）排在一起，按「理发剃头」看' },
 ];
 /** 古书没有相近的事、不硬对的说法（第四轮 Q-04，D-0021 第 29 条维持不硬对）。 */
-const NO_MATCH = ['表白', '约会', '相亲', '分手', '见家长', '纪念日', '恋爱', '情人节', '520', '七夕', '美容', '做脸', '美甲', '纹身', '健身',
+const NO_MATCH = ['表白', '约会', '相亲', '分手', '见家长', '纪念日', '恋爱', '情人节', '520', '七夕', '纹身', '健身',
   // 第五轮 Q-04、Q-12：日常小事、古书不讲的事，直说没有，不按字面猜
-  '纹眉', '美睫', '做指甲', '医美', '买彩票', '彩票', '直播', '辞职', '离职', '上夜班', '夜班', '开会', '订酒店', '饮茶', '喝茶', '杀猪', '宰猪', '杀鸡', '坐月子'];
+  '纹眉', '美睫', '医美', '买彩票', '彩票', '直播', '辞职', '离职', '上夜班', '夜班', '开会', '订酒店', '饮茶', '喝茶', '杀猪', '宰猪', '杀鸡', '坐月子'];
 /** 不是挑日子的事，指到推算（第四轮 Q-17）。 */
 /** 不择日、听医生安排的事（D-0021 第 29 条，第四轮 Q-05）。 */
 const DOCTOR = ['剖腹产', '剖宫产', '剖腹', '备孕', '怀孕', '试管', '顺产', '生孩子', '生小孩'];
@@ -139,7 +141,7 @@ export function searchEvents(q0: string): EventSearch {
   // 第五轮 Q-25：备孕的人另指到求子、胎神
   if (DOCTOR.some((w) => q.includes(w))) return { hits: [], none: `「${raw}」不挑日子：生产、剖腹产、备孕的时间听医生安排，古书也不挑产期。${/备孕|怀孕|试管/.test(q) ? '想去庙里求子，看「求子」；家有孕妇的，在「我家」勾上「家有孕妇」，每天就能看胎神在哪。' : ''}` };
   const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
-  const label = (id: EventId) => EVENT_LIST.find((e) => e.id === id)!.label;
+  const label = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const hits: EventHit[] = [];
   const add = (h: EventHit) => !hits.some((x) => x.id === h.id) && hits.push(h);
   // 打的词里含整个说法（或事项名）时只认这些；只是某个说法的一段时才放宽（「订婚」不再带出「订婚纱」）

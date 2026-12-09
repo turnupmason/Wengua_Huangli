@@ -128,7 +128,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'qinshe', label: '建鸡鸭舍' },
   { id: 'baochu', label: '孵小鸡鸭' },
   { id: 'pochou', label: '斩草破土（葬）' },
-  { id: 'shoumu', label: '合寿木开生坟' },
+  { id: 'shoumu', label: '合寿木开生坟' }, // 显示为「做寿材、修生基」（SHOW_LABEL）
   { id: 'suxiang', label: '雕塑神像' },
   { id: 'kaiguang', label: '神像开光' },
   { id: 'chuchong', label: '除白蚁灭鼠' },
@@ -164,6 +164,11 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
  * 新名字、沿用旧判定的入口（1.22.0，R-YXJ-1L0-001；创始人 2026-12-07）：服务器按右边那件事判，等级、理由逐日相同，
  * 只让家长找得到；剃胎头另加两句提醒（server/almanac.ts）。撕页宜忌不重复列它们。
  */
+/**
+ * 只改显示的事项名（D-0022 第 39 点，Q-22：「合寿木开生坟」看不懂）：内部名、接口与基线照旧用古书名，页面、分享上显示这里的名字。
+ */
+export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基' };
+export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', zhuangxiu: 'dongtu' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 /**
