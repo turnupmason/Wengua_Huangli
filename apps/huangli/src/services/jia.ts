@@ -36,7 +36,8 @@ export interface Jia {
   /** 还没有房子／不看房子（婚嫁、开业不需要朝向；AI 用户 u3）。 */
   noHouse?: boolean;
   /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。shop：是店铺（分店）、公司、厂房，开业、签约按它的大门朝向排时辰（D-0021 第 20 点）。 */
-  places?: { name: string; shan: string; shop?: boolean }[];
+  /** newHome：要搬进的新家（第五轮 B-11），搬家、动土默认按它，不靠名字里有「新」字。 */
+  places?: { name: string; shan: string; shop?: boolean; newHome?: boolean }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
   /** sex、time：性别与出生时刻（选填，第五轮 B-18：起名时直接带入，不用再选一次）。 */
   kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string }[];
@@ -44,6 +45,9 @@ export interface Jia {
   elders?: { name: string; year: number }[];
   /** 家有孕妇（D-0021 第 23 点，B-27）：勾了才显示胎神提醒。 */
   pregnant?: boolean;
+  /** 准备结婚：男方父母（公婆）、女方父母已不在（第五轮 B-17：和婚嫁页「家里长辈的情况」同步，存在「我家」里）。 */
+  noWengGu?: boolean;
+  noFumu?: boolean;
 }
 export const MAX_ELDERS = 2;
 
@@ -301,7 +305,9 @@ export const shopHour = (event?: string) => !!event && HOUR_HOUSE.has(event);
 export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && needsHouse(event));
 /** 没选过时默认哪一处（第四轮 B-01）：搬家、动土这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业是第一家店铺（签约不按朝向）；其余是家。 */
 // 第五轮 C-33：签约（买车、签房租多是私事）默认不按店门；开业才默认第一家店铺
-export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
+export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && needsHouse(event) && newHomeOf(j)?.name) || '';
+/** 要搬进的新家：勾了「要搬进的新家」的那一处，没勾就是名称带「新」的（第五轮 B-11：叫「出租屋」「二厂」的也能指定）。 */
+export const newHomeOf = (j: Pick<Jia, 'places'>) => j.places?.find((p) => p.newHome) ?? j.places?.find((p) => p.name.includes('新'));
 
 /**
  * 读写「按哪一处挑」（存 huangli.place）：按套、按事各记各的（第四轮 B-48：几套共用；B-06：开业悄悄沿用搬家时选的）。

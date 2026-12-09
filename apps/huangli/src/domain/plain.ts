@@ -527,11 +527,21 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps };
 }
 
+/** 「我家」让这一天升还是降了一等（日历格标 ↑↓，第五轮 F-14）：1 升、-1 降、0 没变（升降相抵也算没变）。 */
+export function jiaMove(j: { level: string; zonghe?: AlmanacZonghe }): 1 | -1 | 0 {
+  const s = tierTrace(j, { jiaWord: '\u0000' }).steps;
+  const up = s.some((x) => x.startsWith('和\u0000很合'));
+  const dn = s.some((x) => x.startsWith('和\u0000的配合') && /降一等成|最多只算/.test(x));
+  return up === dn ? 0 : up ? 1 : -1;
+}
+
 const HH: Record<string, string> = { 黄道: '是黄道吉日', 黑道: '是黑道日（不太吉利）', 可用: '算是可用的日子', 不宜: '算是不宜的日子' };
 /** 《协纪》卷十「宜忌等第表」给碰上凶神的日子按轻重分六等：「上」是凶日里最轻的一等，不是「最好」（AI 用户 u1、u2、n2、n5）。 */
 /** 等第只说轻重，几等几等留在「原话」里（第三轮 A-11：「第四等」「第五等」看不出哪头重）。 */
 const DENG: Record<string, string> = { 上: '最轻', 上次: '较轻', 中: '中等', 中次: '偏重', 下: '较重', 下下: '最重' };
 /** 《协纪》等第表里常见凶神的白话（第五轮 F-13）。 */
+/** 神煞名的一句白话（今日页「吉神宜趋、凶神宜忌」名单用，第五轮 H-43）；没收的给空。 */
+export const shenGloss = (n: string): string => XIONG_GLOSS[n] ?? GLOSS[n] ?? '';
 const XIONG_GLOSS: Record<string, string> = { 劫煞: '一年四季轮着的「三煞」之一，主劫夺', 灾煞: '「三煞」之一，主灾祸', 月煞: '「三煞」之一', 月刑: '月建与日支相刑', 月害: '月建与日支相害', 天吏: '主官非', 致死: '即天吏', 四废: '这季节五行最衰的日子' };
 
 /** 综合评级的白话：一句结论，加几句其他依据（都写成完整的话）。good、bad 是其中有利、不利的几句：
