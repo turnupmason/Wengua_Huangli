@@ -566,8 +566,9 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       <div className={`alm-rank-row is-${kind}${kind === 'best' && tierOf(days[0]) === '平' ? ' is-flat' : ''}`}>
         <p className="alm-rank-head">
           {/* 第五轮 F-87、F-97：次吉打头时标签与标题不重复「最好」；两个月内的不叫「本月」 */}
-          <i>{kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i>
-          {scope}办「{label}」{days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : '的一天（只是「平」，古书说法不一，最好另挑月份）') : tierOf(days[0]) === '上吉' ? '最好的一天' : '没有上吉的日子，这天在次吉里排第一') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
+          {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
+          <i>{kind === 'best' && rank.byDate ? '最近能用' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i>
+          {scope}办「{label}」{kind === 'best' && rank.byDate ? `离今天最近、能用的一天（丧事不能等，按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : '的一天（只是「平」，古书说法不一，最好另挑月份）') : tierOf(days[0]) === '上吉' ? '最好的一天' : '没有上吉的日子，这天在次吉里排第一') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
@@ -585,7 +586,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>另外 {rank.behind.length} 天为什么差一点（点开看）</summary>
+          <summary>{rank.byDate ? `再往后能用的 ${rank.behind.length} 天（点开看）` : `另外 ${rank.behind.length} 天为什么差一点（点开看）`}</summary>
           <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{say(b.why, b.date)}</li>)}</ul>
         </details>
       )}

@@ -18,7 +18,7 @@ const day = (ev: Parameters<typeof eventMonth>[1], d: string, zhu?: Parameters<t
 describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只说明）', () => {
   it('室内装修 2027-01-05：一句话说清没有能用的时辰；不再另起一句', () => {
     const d = day('zhuangxiu', '2027-01-05');
-    expect(d.zonghe?.tier).toBe('上吉');
+    expect(d.zonghe?.tier).toBe('平'); // 1.26.0（D-0022 第 1 点）：没有能用的时辰，最多算「平」
     expect(d.cautions.filter((c) => c.includes('交小寒'))).toEqual(['这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天犯土符日，只到「凶」；交节以后的时辰也不合适']);
     expect(lateHead(d.cautions)).toBe('这天没有能用的时辰');
   });
@@ -28,7 +28,9 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
     expect(d.cautions[0]).toContain('交节以前的时辰仍属上个月，不推荐');
   });
   it('免费那一句、最吉卡、分享都带上', () => {
-    expect(teaserOf('2027-01', 'zhuangxiu', undefined, '2027-01-01').best).toMatchObject({ date: '2027-01-05', late: '这天没有能用的时辰' });
+    // 1.26.0（D-0022 第 1 点）：没有能用时辰的不当「最好」，免费那一句改指别的日子
+    expect(teaserOf('2027-01', 'zhuangxiu', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
+    expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01').best).toMatchObject({ late: '只有北京时间22时10分以后能用' });
     const d = day('zhuangxiu', '2027-01-05');
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);

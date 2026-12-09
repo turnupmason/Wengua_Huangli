@@ -4,7 +4,7 @@
 import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { LEAF_EVENT, isDaliyue, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
-import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, windowText } from './hourSay';
+import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, recLabel, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
 const WEEK = '日一二三四五六';
@@ -28,11 +28,12 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   const { hours: best, fallback } = bestHours(hours, ban, win);
   // 第五轮 E-35：按钟点先后写（按推荐度排，长辈以为写错了）
   const pick = byClock(best);
-  if (!fallback) return `好时辰：${pick.map(hourLabel).join('、')}`;
+  if (!fallback) return `好时辰：${pick.map(recLabel).join('、')}`;
   const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h));
   const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
   const span = windowText(win ?? '辰巳午未申酉戌');
-  return pick.length ? `${span}没有大吉、吉的时辰；能用的是${pick.map((h) => `${hourLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}`;
+  // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
+  return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}`;
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));

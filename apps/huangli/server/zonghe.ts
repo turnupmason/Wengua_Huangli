@@ -97,14 +97,18 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   // 杨公忌日降一等（1.21.0，D-0019 第 2 条）；《协纪》卷三十六辨其为伪，白话里注明
   const ygj = baishiJi(f).some((w) => w.name === '杨公忌日');
   if (ygj) tier = down(tier);
+  // 1.26.0（D-0022 第 3 点）：出行（含回老家）逢归忌、往亡，搬家逢往亡，降一等（同一天两样也只降一等）；搬家逢归忌仍只排同级最后
+  const wg = wangGuiOf(f);
+  const wgDown = event === 'chuxing' ? wg : event === 'banjia' ? wg.filter((x) => x === '往亡') : [];
+  if (wgDown.length) tier = down(tier);
 
   const big = BIG_DE.filter((s) => xj.jishen.includes(s));
   // 黄黑道用青龙起例（1.21.0，D-0019 第 1 条）；《玉匣记》建除口诀只在专项判语里用
   const hh = dayHuangHei(f).label;
   const xiu = XIU[f.xiu];
   const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
-  // 同级排后（1.25.0，D-0021 第 7、8 点）：月忌日；搬家、出行逢往亡、归忌
-  const liuyi = [...(baishiJi(f).some((w) => w.name === '月忌日') ? ['月忌'] : []), ...(event === 'banjia' || event === 'chuxing' ? wangGuiOf(f) : [])];
+  // 同级排后（1.25.0，D-0021 第 7、8 点）：月忌日；搬家逢归忌（1.26.0 起出行的往亡归忌、搬家的往亡改降一等，不再在这里）
+  const liuyi = [...(baishiJi(f).some((w) => w.name === '月忌日') ? ['月忌'] : []), ...(event === 'banjia' ? wg.filter((x) => x === '归忌') : [])];
   // 排序键：越大越好，逐项比较（要留意的日子排后 → 说到的书都赞成排前 → 与我家配合 → 说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
   const key = [
     0 - liuyi.length,
@@ -127,6 +131,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     `${hh}${xiu ? `，${xiu.name}（${xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
     ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
+    ...(wgDown.length ? [`${wgDown.join('、')}日（${wgDown.map((x) => (x === '归忌' ? '《协纪》忌远回、归家' : event === 'banjia' ? '《协纪》等忌入宅、移徙' : '《协纪》《永吉》忌远行')).join('；')}），降一等`] : []),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
   return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
@@ -151,6 +156,7 @@ export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Co
   const short = (s: string) => s.replace(/^房子坐向（(\S+)山）本月逢月三煞.*$/, '坐$1山逢月三煞').replace(/^本月月建(\S)冲房子坐向（(\S+)山）.*$/, '月建$1冲坐$2山').replace(/^房子坐向（(\S+)山）/, '坐$1山');
   const list = (x: typeof now) => [...x.j.ji.filter((s) => !s.includes('不在《')).map((s) => s.split(/[，：]/)[0]), ...(x.z.xz?.veto ?? []).map(short), ...(event === 'jiaqu' && couple ? coupleChecks(x.j.facts, couple).veto : [])];
   const more = [...new Set(list(was).filter((s) => !list(now).includes(s)))];
-  return { jie, monthZhi: old.monthZhi, tier: was.z.tier, worse: TIERS.indexOf(was.z.tier) > TIERS.indexOf(now.z.tier), more };
+  // old：交节前按上个月这天的判语（1.26.0，D-0022 第 1 点：出日课定在交节前的时辰，理由按上月写）
+  return { jie, monthZhi: old.monthZhi, tier: was.z.tier, worse: TIERS.indexOf(was.z.tier) > TIERS.indexOf(now.z.tier), more, old: { level: was.j.level, reasons: was.j.reasons, zonghe: was.z } };
 }
 

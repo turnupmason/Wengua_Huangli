@@ -16,7 +16,11 @@ const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) 
 describe('按事限定推荐时段（第 16、19 点）', () => {
   it('婚嫁 5–21 点，白天办的事 7–19 点，其余 7–21 点；搬厂按白天办', () => {
     expect(windowText(hourWindow('jiaqu'))).toBe('5–21 点');
-    for (const e of ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu']) expect(windowText(hourWindow(e))).toBe('7–19 点');
+    for (const e of ['kaiye', 'qiyue', 'kaoshi', 'anmen', 'qifu']) expect(windowText(hourWindow(e))).toBe('7–19 点');
+    // 1.26.0（D-0022 第 19 点）：出行 5–21 点，理发 7–21 点；第 12 点：出殡下葬、破土先挑上午 5–11 点
+    expect(windowText(hourWindow('chuxing'))).toBe('5–21 点');
+    expect(windowText(hourWindow('titou'))).toBe('7–21 点');
+    expect(windowText(hourWindow('anzang'))).toBe('5–11 点');
     expect(windowText(hourWindow('banjia'))).toBe('7–21 点');
     expect(windowText(hourWindow('banjia', true))).toBe('7–19 点');
     expect(windowText(hourWindow())).toBe('7–21 点');
@@ -28,7 +32,7 @@ describe('按事限定推荐时段（第 16、19 点）', () => {
   });
   it('开业：戌时不推，只剩次吉；分享一句写「7–19 点没有」', () => {
     expect(bestHours(hours, undefined, hourWindow('kaiye'))).toEqual({ hours: [hours[2]], fallback: true });
-    expect(hoursLine(hours, undefined, hourWindow('kaiye'))).toMatch(/^7–19 点没有大吉、吉的时辰；能用的是巳时/);
+    expect(hoursLine(hours, undefined, hourWindow('kaiye'))).toMatch(/^7–19 点没有大吉、吉的时辰；也可以：巳时/);
     // 出日课排最前的也是同一挑法
     expect(sortHours(hours, hourWindow('kaiye'))[0].zhi).toBe('巳');
   });

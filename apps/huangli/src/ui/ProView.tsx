@@ -3,8 +3,8 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MAX_DAY, SHAN_RING, bjLocal, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { KE_TYPES, MANY_COMMISSIONS, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { MAX_DAY, SHAN_RING, URGENT_SANG, bjLocal, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
+import { KE_TYPES, MANY_COMMISSIONS, byHour, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan } from '../services/api';
@@ -13,13 +13,13 @@ import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
-import { bannedHours, evFlawed, hourTag, hourWhy, hourWindow, jieTag } from '../domain/hourSay';
+import { NOON_NOTE, bannedHours, evFlawed, hourTag, hourWhy, hourWindow, jieTag } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
 import { fxRegion } from '../domain/products';
 import type { HolidayRegion } from '../domain/holidays';
-import { DALIYUE_NOTE, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
+import { DALIYUE_NOTE, hunLax, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe } from '../domain/plain';
 import './pro.css';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
@@ -345,6 +345,11 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   const swapOf = (it: KeItemDef) => isZhai(c.type) && !!c.nvLead && it.id === 'banjia' && !!zhuGz && !!nvGz;
   const zhuOfItem = (it: KeItemDef): Zhu | undefined => {
     if (it.ruleEvent === 'jiaqu') return undefined;
+    // 1.26.0（D-0022 第 18 点）：婚嫁日课的纳采、安床，填了新人生年就按新人生年（新郎为主、新娘为女主人），和选日子「我家」准备结婚那一对同一套
+    if (c.type === 'marriage' && (it.ruleEvent === 'dinghun' || it.ruleEvent === 'anchuang') && (couple?.groomGz || couple?.brideGz)) {
+      const z: Zhu = { gz: couple.groomGz, nv: couple.brideGz, shan: c.shan?.shan || undefined };
+      return z.gz ? z : { ...z, gz: z.nv, nv: undefined };
+    }
     const gz = it.ruleEvent === 'anzang' ? wangGzOf(c) : c.type === 'zaozang' && !c.items.includes('shuzao') ? undefined : zhuGz;
     const z: Zhu = { gz: swapOf(it) ? nvGz : gz, ...(nvGz ? { nv: swapOf(it) ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fen?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
     return z.gz || z.nv || z.shan || z.fen ? z : undefined;
@@ -689,18 +694,22 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, dateOf, owners, picked, mont
   const grave = it.ruleEvent === 'anzang';
   // 1.23.0（F-34，D-0020）：婚嫁日课的纳采、安床也看新人——冲新郎或新娘生肖的日子不列（同嫁娶）
   // 第四轮 G-34、G-27：入宅日课也不列冲宅主、女主人生肖的日子（同婚嫁不列冲新人的；等级不改，师傅自定仍可定）
+  const xphPeople: [string, string][] = [...peopleOf(c, it.id), ...(c.family ?? []).map((p) => [p.name, p.gz] as [string, string])].filter(([, g]) => !!g).map(([w, g]) => [w, g[1]]);
+  const xph = (d: Judged) => (grave ? [] : xingPoHai(d.ganzhi[1], xphPeople, c.type === 'marriage' && (it.ruleEvent === 'jiaqu' || it.ruleEvent === 'dinghun') ? (it.ruleEvent === 'jiaqu' ? ['刑', '害'] : ['刑']) : []));
   const chongNew = (d: Judged) => (c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple)) || (isZhai(c.type) && chongWho(c, it.id, d.ganzhi).length > 0);
   const pool = (days ?? []).filter((d) => !chongNew(d));
   // 1.23.0（G-28）：安葬同一等级里，《永吉》该山本月列入的排前（不改等级）
   const yj = (d: Judged) => (grave && shanDays?.days[d.date]?.anzang ? 1 : 0);
   const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : undefined;
-  const good = pool.filter((d) => d.date >= today && isGood(d)).sort(compareWith(prefer));
+  // 1.26.0（D-0022 第 12 点）：安葬按离今天最近的可用日子排（等级照标）
+  const urgent = !!it.ruleEvent && URGENT_SANG.has(it.ruleEvent);
+  const good = pool.filter((d) => d.date >= today && isGood(d)).sort(urgent ? (a, b) => (a.date < b.date ? -1 : 1) : compareWith(prefer));
   const needCouple = it.needs.includes('couple') && !couple;
   // 第五轮 G-14、G-22：只知一方生肖，按这一方挑，写明
   const one = c.type === 'marriage' && !!couple && !couple.bride !== !couple.groom ? (couple.bride ? ['女方', '男方'] : ['男方', '女方']) : null;
   const toggleCmp = (d: string) => setCmp((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].slice(-2)));
   const byDate = new Map((days ?? []).map((d) => [d.date, d]));
-  const rank = useMemo(() => rankMonth(pool.filter((d) => d.date >= today), c.type !== 'marriage', prefer), [days, today, c.type, couple?.bride, couple?.groom, shanDays]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rank = useMemo(() => rankMonth(pool.filter((d) => d.date >= today), c.type !== 'marriage', prefer, { byDate: urgent }), [days, today, c.type, couple?.bride, couple?.groom, shanDays, urgent]); // eslint-disable-line react-hooks/exhaustive-deps
   const bestDates = new Set(rank.best.map((d) => d.date));
   const skipped = pool.length < (days ?? []).length ? (days ?? []).filter((d) => d.date >= today && isGood(d) && chongNew(d)).length : 0;
   const place = { type: c.type, grave, shan: placeShan };
@@ -763,6 +772,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, dateOf, owners, picked, mont
           {who.length > 0 && <small className="c is-ygj">这天冲{who.join('、')}{!acts && good0 ? '（这类日子不列为候选；这里的等级没有因为相冲降下来，请掂量）' : ''}</small>}
           {/* 第五轮 G-16：冲到家里其他人（孩子、长辈）只提醒 */}
           {fam.length > 0 && <small className="c">这天冲家里的{fam.join('、')}：办大事宜谨慎（只提醒，不改等级）</small>}
+          {/* 1.26.0（D-0022 第 17、41 点）：维持只避冲；刑、破、害标出来，只提醒（婚嫁、纳采的新人刑已不列、嫁娶害新人已降一等） */}
+          {xph(d).length > 0 && <small className="c">这天{xph(d).join('、')}（只提醒，不改等级）</small>}
           {/* 第五轮 G-07：和已定的几项先后反了，标出来（不删候选、不改排序） */}
           {clash.length > 0 && <small className="c">先后：这天{clash.join('、')}</small>}
           {/* 第五轮 G-79：自定的日子不是吉日，说为什么 */}
@@ -807,7 +818,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, dateOf, owners, picked, mont
     );
   };
   // 第五轮 G-08 u2：输入框里的默认理由和定稿同一个（自定的凶日、冲人的默认留空）
-  const rs = choice.reasons ?? defaultReasons(c, it.id, choice, picked?.day ?? null);
+  const rs = choice.reasons ?? defaultReasons(c, it.id, choice, picked?.day && choice.date ? byHour(picked.day, choice.date, choice.hour) : picked?.day ?? null);
   const shownCands = all ? good : good.filter((d, k) => k < 5 || d.date === choice.date);
   const jump = (d: string) => {
     setAll(true);
@@ -874,7 +885,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, dateOf, owners, picked, mont
             const tui = tuiYiBu(pool.filter((d) => d.date >= today), grave);
             return tui.length > 0 && (
               <p className="pro-why">
-                {grave ? '丧事不能等——退一步：不算坟的坐山整年那几条时不凶、最好的几天' : '退一步：只犯整年一条、其余都吉的几天'}（实际仍不宜，等级没有放宽）：{tui.map((d) => `${dateLabel(d.date)}（不算时${d.zonghe!.unYear!.tier}）`).join('、')}。
+                {grave ? '丧事不能等——退一步：不算坟的坐山整年那几条时不凶、离今天最近的几天' : '退一步：只犯整年一条（或对新人不利月一条）、其余都吉的几天'}（实际仍不宜，等级没有放宽）：{tui.map((d) => `${dateLabel(d.date)}（不算时${d.zonghe!.unYear!.tier}${it.ruleEvent === 'jiaqu' ? `；犯的是${d.zonghe!.unYear!.why.map((w) => `${hunPlain(w.replace(/，降一等$/, ''))}${hunLax(w) ? `，${hunLax(w)}` : ''}`).join('；')}` : ''}）`).join('、')}。
                 {grave ? '民间常见先暂厝，或请师傅调整兼向；' : ''}要用其中一天，请在下面「{home ? '自己定日期' : '师傅自定日期'}」定，并写明{home ? '备注' : '意见'}。
               </p>
             );
@@ -1407,7 +1418,7 @@ function HourPick({ date, event, couple, zhu, who, home = false, typed, note, on
     const { span, night } = hourSpan(h.zhi, h.range, date);
     return (
       <li key={h.zhi} className={night ? 'is-night' : undefined}>
-        <button type="button" onClick={() => onPick(follow(`${h.zhi}时（${span}${tag(h.zhi)}）`))}>{h.zhi}时 {span}{hourTag(h.zhi) ? `（${hourTag(h.zhi)}）` : ''}<em>{h.verdict}</em></button>
+        <button type="button" onClick={() => onPick(follow(`${h.zhi}时（${span}${tag(h.zhi)}）`))}>{h.zhi}时 {span}{hourTag(h.zhi) ? `（${hourTag(h.zhi)}）` : ''}{h.zhi === '午' ? `（${NOON_NOTE}）` : ''}<em>{h.verdict}</em></button>
         <small>{say(h)}</small>
       </li>
     );

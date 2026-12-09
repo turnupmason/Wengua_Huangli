@@ -270,7 +270,8 @@ describe('选了要办的事：按这件事重算时辰（诸书合看＋《选�
   it('出行：截路空亡、旬中空亡都算凶；青龙、天德、明堂时利出行', () => {
     const h = eventHours(D, 'chuxing').hours;
     expect(h[0].bad).toContain('旬中空亡（本事所忌，《选择》择时断例）');
-    expect(h[0].verdict).toBe('大吉'); // 贵登天门定大吉；出行不是大事，冲太岁只提醒
+    expect(h[0].verdict).toBe('次吉'); // 1.26.0（D-0022 第 16 点）：出行逢旬空，旬空优先，贵登天门不再定大吉，按诸书合看
+    expect(h[0].notes.some((x) => x.includes('旬空优先'))).toBe(true);
     expect(h[0].jiBy).toContain('《选择》');
     expect(h[9].bad).toContain('截路空亡（本事所忌，《选择》择时断例）');
     expect(h[5].good).toContain('天德时出行吉（《选择》择时断例）');

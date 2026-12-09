@@ -16,7 +16,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
-import { EVENT_LIST, NO_SHAN, RULESET_TAG, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { EVENT_LIST, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -161,9 +161,16 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
     if (zheng && f.lunarDay === 1) out.push('民间习俗：正月初一（春节）一般不办喜事（只提醒，等级不变）');
     if (zheng && f.lunarDay === 3) out.push('民间习俗：正月初三俗称「赤狗日」，台湾、闽南不访客、不办喜事（只提醒，等级不变）');
     if (zheng && f.lunarDay === 15) out.push('民间习俗：正月十五元宵，一般在家团圆，少办喜事（只提醒，等级不变）');
+    // 1.26.0（D-0022 第 8 点）：清明、除夕办喜事只提醒（中元见上）；「最吉」卡同级有别的日子时不挑这几天
+    if (f.jieqi === '清明') out.push('民间习俗：清明是扫墓祭祖的日子，民间少办喜事（只提醒，等级不变）');
+    if (f.festival === '除夕') out.push('民间习俗：除夕在家团圆守岁，一般不办喜事（只提醒，等级不变）');
   }
   if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：大年初一多忌看病吃药，不急的可以挪一挪；急病照常就医（只提醒，等级不变）');
-  if (SANGSHI.has(event) && f.zhi === '寅') out.push('寅日：彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）');
+  if (SANGSHI.has(event) && f.zhi === '寅') {
+    // 1.26.0（D-0022 第 42 点）：《协纪》《鳌头》这天也忌祭祀的，一并说（安葬仍只看本事，等级不变）
+    const also = duizhaoOf(f.date, undefined, f).books.filter((b) => (b.id === 'xieji' || b.id === 'aotou') && b.ji.some((x) => x.includes('祭祀'))).map((b) => (b.id === 'xieji' ? '《协纪》' : '《鳌头》'));
+    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）`);
+  }
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
     const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
     if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子；下面的等级是给另外择日办的人看的`);
@@ -183,11 +190,23 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   const cautions = [...j.cautions.filter((c) => !c.includes('剃头忌每月十五日') && !c.startsWith('初五日剃胎头')), ...notes];
   return tj ? { ...j, level: '忌', reasons: [], ji: [tj, ...j.ji], cautions } : { ...j, cautions };
 }
+/**
+ * 同级排后的俗忌（1.26.0，D-0022 第 8、9 点；只改先后，不改等级）：民间习俗提醒（鬼月、中元、正月初一初三元宵、清明除夕办喜事、大年初一看病）、
+ * 闽台通书（《剋择讲义》）另列的嫁娶忌、寅日丧事「寅不祭祀」。「最吉」卡同级有别的日子时就不挑这几天。
+ */
+export const sujiOf = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+/** 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰，最多算「平」（不进最吉、本月最好与全年好日子）。tierTrace（src/domain/plain.ts）认这一句。 */
+export const NO_HOUR_WHY = '交节当天没有能用的时辰，最多算「平」';
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
-function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'>, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
-  const z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax);
-  if (event !== 'titai' || !TITAI_JI[f.lunarDay]) return z;
-  return { ...z, tier: TIERS.indexOf(z.tier) < TIERS.indexOf('凶') ? '凶' : z.tier, why: [...z.why, TITAI_WHY] };
+/** 1.26.0：交节当天没有能用的时辰最多算「平」；只有交节以后能用的、逢俗忌的，同级排最后（排序键第一项）。 */
+function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?: string[] }, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
+  let z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax);
+  if (event === 'titai' && TITAI_JI[f.lunarDay]) z = { ...z, tier: TIERS.indexOf(z.tier) < TIERS.indexOf('凶') ? '凶' : z.tier, why: [...z.why, TITAI_WHY] };
+  const jc = jieCaution(event, j.date, zhu, couple);
+  const none = jc.some((c) => c.startsWith('这天没有能用的时辰'));
+  if (none && TIERS.indexOf(z.tier) < TIERS.indexOf('平')) z = { ...z, tier: '平', why: [...z.why, NO_HOUR_WHY] };
+  const back = (none || jc.some((c) => /^只有\S+以后能用/.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0);
+  return back ? { ...z, key: [z.key[0] - back, ...z.key.slice(1)] } : z;
 }
 /** 交节日（1.23.0 O-01）：交节前办的按上个月这天更差的，候选卡写一句「X 时前办属上个月，犯……」（日子等级不变）。 */
 function jieCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple): string[] {
@@ -205,7 +224,10 @@ function jieCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple): s
   return b.worse ? [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」；交节以后的时辰按这个月算`] : [];
 }
 function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData {
+  // 交节前按上个月这天的判语（1.26.0，D-0022 第 1 点：出日课定在交节前的时辰，等级与理由按上月写）
+  const old = beforeJieOf(j.date, ruleOf(event), zhuFor(event, zhu, couple), couple, j.facts)?.old;
   const d: AlmanacJudgedData = {
+    ...(old ? { jieOld: { level: old.level, reasons: old.reasons, zonghe: old.zonghe } } : {}),
     date: j.date,
     level: j.level,
     reasons: j.reasons,
@@ -238,8 +260,9 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
         const j = judgeAs(event, `${mm}-${pad(i)}`, couple);
         const jd = { level: j.level, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple) };
-        if (!isGood(jd)) continue;
-        if (tierOf(jd) !== '平') nextGood = j.date;
+        // 1.26.0：没有能用时辰的不算；丧事不能等，最近一天能用的（「平」也算）就是
+        if (!isGood(jd) || jd.zonghe.why.includes(NO_HOUR_WHY)) continue;
+        if (tierOf(jd) !== '平' || URGENT_SANG.has(event)) nextGood = j.date;
         else if (!flat) (flat = j.date), (flatK = k);
       }
     }
@@ -326,7 +349,8 @@ export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: 
         if (j.zonghe?.unYear) bad.push(j);
         // 与 judgedOf 已算的是同一个结果；岁破、三煞这类整年不宜的这里不放宽（只进下面的「退一步」）
         const u = j.zonghe?.xz?.veto.some((v) => /^房子坐向（\S+山）今年逢/.test(v)) ? null : j.zonghe?.unYear;
-        if (!u) continue;
+        // 不利月不是整年那一条，只进「退一步」（1.26.0 第 6 点）
+        if (!u || u.why.some((w) => HUN_MONTH.test(w))) continue;
         u.why.forEach((w) => why.add(w));
         if (isGood({ level: j.level, zonghe: { ...j.zonghe!, tier: u.tier } })) relief.push({ date: j.date, tier: u.tier });
       }
@@ -338,6 +362,8 @@ export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: 
 
 /** 整年降级的项目：婚凶年、太岁冲新人（婚嫁）；房子朝向逢年克山家、阴府太岁（降一等；岁破、三煞不在内）。 */
 export const YEAR_DOWN = (w: string) => /^今年（.年）/.test(w) || /^房子坐向（\S+山）今年逢(年克|阴府)/.test(w);
+/** 婚嫁「这个月对新人（或父母、公婆）不利」（coupleChecks）。 */
+const HUN_MONTH = /^这个月（节气月/;
 /**
  * 不算整年降级那一条时这一天的等级（只作参考，不改等级）：把年份换成不犯这条的年份重算，当天、当月、各书照旧。
  * 房子朝向同年还逢岁破、三煞的不放宽。
@@ -346,18 +372,16 @@ export const YEAR_DOWN = (w: string) => /^今年（.年）/.test(w) || /^房子�
 export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple?: Couple, hard = false): { tier: ZongTier; why: string[] } | null {
   const z = j.zonghe;
   if (!z) return null;
-  const hunY = event === 'jiaqu' ? z.why.filter(YEAR_DOWN) : [];
+  // 1.26.0（D-0022 第 6 点）：婚嫁「退一步」另加只犯「对新人不利月」一条的日子（与婚凶年、太岁冲新人同算，月份那一条只给退一步，不进「不算整年那一条」）
+  const hunY = event === 'jiaqu' ? z.why.filter((w) => YEAR_DOWN(w) || HUN_MONTH.test(w)) : [];
   const vetoY = (z.xz?.veto ?? []).filter((v) => /^房子坐向（\S+山）今年逢/.test(v));
   const shanY = [...(z.xz?.minor ?? []).filter(YEAR_DOWN), ...(hard ? vetoY : [])];
   if (!hunY.length && !shanY.length) return null;
   if (!hard && vetoY.length) return null;
   const f = dayFacts(j.date);
   let f2 = f;
-  if (hunY.length && couple) {
-    const zz = ZODIAC.map((x) => x.zhi).find((x) => !coupleChecks({ ...f, yearZhi: x }, couple).minor.some(YEAR_DOWN));
-    if (!zz) return null;
-    f2 = { ...f2, yearZhi: zz };
-  }
+  // 新人的婚凶年、不利月、太岁冲排在 coupleChecks 降等项的最前面（六害在后），不算它们就是跳过前几项
+  const relax = hunY.length && couple ? hunY.length : 0;
   // 葬事看坟的坐山（与 xiangzhuOf 同）；室内装修不带坐山
   const zs = zhuFor(event, zhu, couple);
   const shan = classOf(ruleOf(event)) === '葬事' ? zs?.fen : zs?.shan;
@@ -366,7 +390,7 @@ export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple
     if (!g) return null;
     f2 = { ...f2, yearGanzhi: g };
   }
-  const tier = zongOf(event, j, f2, duizhaoOf(j.date, ruleOf(event), f), zhu, couple).tier;
+  const tier = zongOf(event, j, f2, duizhaoOf(j.date, ruleOf(event), f), zhu, couple, relax).tier;
   return { tier, why: [...hunY, ...shanY].map((w) => w.replace(/，降一等$/, '')) };
 }
 
@@ -500,14 +524,18 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};
   const good = all.filter((d) => isGood(d) && (!from || d.date >= from)).sort(compareZonghe);
   const flat = good.filter((d) => tierOf(d) === '平').length;
-  const day = good[0] ? Number(good[0].date.slice(8)) : 0;
+  // 1.26.0（D-0022 第 1、12 点）：没有能用时辰的不当「最好」；丧事按离今天最近的可用日子
+  const pickable = good.filter((d) => !noHourDay(d));
+  const top = URGENT_SANG.has(event) ? [...pickable].sort((a, b) => (a.date < b.date ? -1 : 1)) : pickable;
+  const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
   // 第五轮 F-01：这天交节以后才能用（或没有能用的时辰）的，免费那一句也写明；F-33：这天冲家里另一位的，写明冲谁
-  const late = good.length ? /^(只有\S+以后能用|这天没有能用的时辰)：/.exec(good[0].cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)) ?? '')?.[1] : undefined;
+  const late = top.length ? /^(只有\S+以后能用|这天没有能用的时辰)：/.exec(top[0].cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)) ?? '')?.[1] : undefined;
   const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
   const nv = zhu?.nv?.[1];
-  const chong = good.length && nv && ZHI12.indexOf(good[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
-  if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}) }, ...dayOf };
+  const chong = top.length && nv && ZHI12.indexOf(top[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
+  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => compareZonghe(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}) }, ...dayOf };
+  if (good.length) return { top: good.length - flat, flat, part, ...dayOf };
   const yd = eventYear(month, event, couple, zhu).days.filter((d) => !from || d.date >= from);
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期；第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子

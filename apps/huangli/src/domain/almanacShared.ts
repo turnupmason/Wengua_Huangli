@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.25.0',
+  version: '1.26.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -345,6 +345,8 @@ export interface AlmanacJudgedData {
   jianchu: string;
   /** 综合评级（1.13.0 起；1.14.0 起六票合看，D-0010）：等级与排序依据。 */
   zonghe?: AlmanacZonghe;
+  /** 交节当天：交节以前（时辰在交节之前）按上个月这天的判语（1.26.0，D-0022 第 1 点；出日课定在交节前的时辰时，等级与理由按它写）。 */
+  jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
@@ -395,15 +397,24 @@ export const isGood = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => TIERS.
 /**
  * 退一步的日子（1.25.0，D-0021 第 4、5 点；等级不放宽，只另列，写明是退一步）：
  * 一般的事——只犯整年的一条、不算这一条时到「次吉」以上（其余都吉）的，最多 10 天；
- * 葬事（丧事不能等）——不算整年那几条时不凶（「平」以上）的，挑最好的 3 天。按不算时的等级排先后。
+ * 葬事（丧事不能等）——不算整年那几条时不凶（「平」以上）的，离今天最近的 3 天（1.26.0 起按日子先后）。一般的事按不算时的等级排先后。
  */
+/**
+ * 1.26.0（D-0022 第 45 点）：只降一等的房子坐向逢年克山家、阴府太岁，不算进「只犯一条」的那一条（坐癸新房整年犯坐三煞＋阴府、岁破＋年克，也有退一步名单）。
+ * 第 12 点：葬事的退一步按离今天最近排（丧事不能等），列最近的几天「平」以上的日子供和师傅商量。
+ */
+const SOFT_YEAR = /^房子坐向（\S+山）今年逢(年克|阴府)/;
 export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>>(days: T[], grave = false): T[] {
   const as = (d: T) => ({ ...d, zonghe: { ...d.zonghe!, tier: d.zonghe!.unYear!.tier } });
   return days
-    .filter((d) => { const u = d.zonghe?.unYear; return !!u && !isGood(d) && TIERS.indexOf(u.tier) <= (grave ? 2 : 1) && (grave || u.why.length === 1); })
-    .sort((a, b) => compareZonghe(as(a), as(b)))
+    .filter((d) => { const u = d.zonghe?.unYear; return !!u && !isGood(d) && TIERS.indexOf(u.tier) <= (grave ? 2 : 1) && (grave || u.why.filter((w) => !SOFT_YEAR.test(w)).length <= 1); })
+    .sort((a, b) => (grave ? (a.date < b.date ? -1 : 1) : compareZonghe(as(a), as(b))))
     .slice(0, grave ? 3 : 10);
 }
+/** 丧事不能等（1.26.0，D-0022 第 12 点）：安葬（出殡下葬）、斩草破土、成服戴孝按离今天最近的可用日子排先后，等级照标。 */
+export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu']);
+/** 交节当天没有能用的时辰（服务器 jieCaution；1.26.0 起最多「平」，不进最吉、本月最好）。 */
+export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => c.startsWith('这天没有能用的时辰'));
 /** 排先后：等级优先，同级再逐项比较排序键（越大越好）。 */
 export function compareZonghe(a: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>): number {
   const t = TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));

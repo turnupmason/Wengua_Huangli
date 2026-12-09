@@ -74,10 +74,10 @@ describe('第 6 点：交节当天能用的时辰只剩交节后一两个时，�
 });
 
 describe('第 7、8 点：同级排序', () => {
-  it('出行 2026-12-18 逢归忌：照列，同级排在后面', () => {
+  it('出行 2026-12-18 逢归忌：照列（1.26.0 起出行逢归忌降一等，不再只排后，见 rule-1260）', () => {
     const m = eventMonth('2026-12', 'chuxing');
-    expect(tierOf(day(m, '2026-12-18'))).toBe('上吉');
-    expect(day(m, '2026-12-18').zonghe!.key[0]).toBe(-1);
+    expect(tierOf(day(m, '2026-12-18'))).toBe('次吉');
+    expect(day(m, '2026-12-18').zonghe!.key[0]).toBe(0);
     expect(day(m, '2026-12-17').zonghe!.key[0]).toBe(0);
   });
   it('说到的书都赞成的排在有书反对的前面（第二个排序键）；月忌日第一个排序键为负', () => {

@@ -26,6 +26,9 @@ export const jieTag = (h: { notes?: string[] }) => {
 /** 「巳时（09–11点）」「戌时（19–21点，晚上）」「卯时（05–07点，清早，交节前，按上月）」。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
 export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天23点到1点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
+/** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
+export const NOON_NOTE = '宜取 11 点到 12 点前半段';
+export const recLabel = (h: { zhi: string; range: string; notes?: string[] }) => (h.zhi === '午' ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
 const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
@@ -123,6 +126,8 @@ export function hourWhy(h: ZiliaoHour, name?: XzName): string {
       h.notes.some((n) => n.startsWith('出门注意')) && '坐车、开车出远门的避开',
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
       h.notes.some((n) => n.startsWith('时刑注意')) && !s.includes('稍有相犯') && '和这天稍有相犯，介意的可避开',
+      // 1.26.0（D-0022 第 17、41 点）：和家里人、新人、坐向相刑、相破、相害，只提醒
+      ...h.notes.filter((n) => n.startsWith('刑破害注意')).map((n) => n.replace(/^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/, '和$1$2，介意的可避开')),
     ].filter(Boolean);
     // 前半句已说「相犯」的不再说一遍，紧接着说「介意的可避开」，免得接在别的事后面指代不清（第三轮 C-16，u4）
     if (h.notes.some((n) => n.startsWith('时刑注意')) && s.includes('稍有相犯')) s += '，介意的可避开';
@@ -161,10 +166,13 @@ export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap
  * 婚嫁 5–21 点（卯到戌）；白天办的事 7–19 点（辰到酉）；其余 7–21 点（辰到戌）。
  */
 const WINDOW: [string, string[]][] = [
-  ['卯辰巳午未申酉戌', ['jiaqu']],
-  // 开业、签约、理发、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
-  // 第五轮 F-80：室内装修，装修队晚上不开工
-  ['辰巳午未申酉', ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  // 1.26.0（D-0022 第 19 点）：出行放宽到 5–21 点（赶早班车、夜里开车回家）
+  ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
+  // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
+  // 第五轮 F-80：室内装修，装修队晚上不开工；1.26.0（第 19 点）：理发 7–21 点（下班后去剪），不在这里
+  ['辰巳午未申酉', ['kaiye', 'qiyue', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
+  ['卯辰巳', ['anzang', 'pochou']],
 ];
 const DEFAULT_WINDOW = '辰巳午未申酉戌';
 /** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */

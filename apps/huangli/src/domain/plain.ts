@@ -147,6 +147,26 @@ export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
 export const hunPlain = (w: string, now = new Date()) =>
   yearOfZhi(w, now).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`);
+/**
+ * 婚嫁「退一步」写明那一条有多少部书不讲究（1.26.0，D-0022 第 6 点）：
+ * 婚凶年（男命禁婚年等）《协纪辨方书》《象吉通书》都没有这一条（B007、B011 全书检索无「禁婚」）；
+ * 对新人、父母公婆不利的月份（行嫁月表）《协纪辨方书》判为伪托、《选择求真》不取。
+ */
+export const hunLax = (w: string) => (/婚凶年|不宜(出嫁|娶亲)的年份/.test(w) ? '《协纪辨方书》《象吉通书》都没有这一条' : /^这个月（节气月/.test(w) ? '《协纪辨方书》判为伪托、《选择求真》不取（2 部书不讲究）' : '');
+const XPH_XING: Record<string, string> = Object.fromEntries([...'子丑寅卯辰巳午未申酉戌亥'].map((z, i) => [z, '卯戌巳子辰申午丑寅酉未亥'[i]]));
+const XPH_PO: Record<string, string> = { 子: '酉', 酉: '子', 丑: '辰', 辰: '丑', 寅: '亥', 亥: '寅', 卯: '午', 午: '卯', 巳: '申', 申: '巳', 未: '戌', 戌: '未' };
+const XPH_HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
+/**
+ * 这天和谁相刑、相破、相害（1.26.0，D-0022 第 17、41 点：维持只避冲，候选卡上标出，只提醒、不改等级）。
+ * people：[称呼, 生肖地支]；自刑（辰午酉亥）不算；skip 里的几样已另算（婚嫁、订婚的新人刑已不列候选）。
+ */
+export function xingPoHai(dayZhi: string, people: [string, string][], skip: string[] = []): string[] {
+  const ani = (z: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(z)];
+  return people.flatMap(([who, z]) => {
+    const k = z !== dayZhi && (XPH_XING[z] === dayZhi || XPH_XING[dayZhi] === z) ? '刑' : XPH_PO[z] === dayZhi ? '破' : XPH_HAI[z] === dayZhi ? '害' : '';
+    return k && !skip.includes(k) ? [`和${who}（属${ani(z)}）相${k}`] : [];
+  });
+}
 /** 「今年（未年）」：那一天所在的未年不一定是今年（第四轮 F-52），写成「2027 年（未年）」；正是今年的照旧。 */
 function yearOfZhi(w: string, now: Date): string {
   const m = /^今年（(.)年）/.exec(w);
@@ -225,8 +245,10 @@ export function plainLine(s0: string): string {
     if (parts.length > 1 && outs.every((o, i) => o !== parts[i])) return outs.filter(Boolean).join('；');
   }
   // 第五轮 A-25：出行上吉、「七部都赞成」又「《协纪》忌远回」字面打架：说清出门可以、回程另挑
-  if (s.startsWith('归忌日：《协纪辨方书》忌远回、归家')) return '这天是归忌日：出门可以，只是《协纪辨方书》说这天忌远行回家，回程最好另挑日子（只是提醒，不改等级）';
-  if (s.startsWith('往亡日：《协纪辨方书》《永吉通书》均忌远行')) return '这天是往亡日：《协纪辨方书》《永吉通书》另说这天忌远行（只是提醒，不改等级）';
+  // 1.26.0（D-0022 第 3 点）：出行逢归忌、往亡，搬家逢往亡，合看降一等
+  if (s.startsWith('归忌日：《协纪辨方书》忌远回、归家')) return '这天是归忌日：《协纪辨方书》说这天忌远行回家（回老家、回程最忌），已降一等；回家的最好另挑日子';
+  if (s.startsWith('往亡日：《协纪辨方书》《永吉通书》均忌远行')) return '这天是往亡日：《协纪辨方书》《永吉通书》说这天忌远行，已降一等';
+  if (s.startsWith('往亡日：《协纪》《永吉通书》《剋择讲义》均忌入宅、移徙')) return '这天是往亡日：《协纪》《永吉通书》《剋择讲义》都说这天忌搬家入宅，已降一等';
   if ((m = /^农历(\S+?)周堂值(夫|妇)（(大|小)月）：(.+)$/.exec(s))) return `农历${m[1]}这天，按「周堂」的排法（${m[3]}月从${m[3] === '大' ? '夫顺数' : '妇逆数'}）正落在${m[2] === '夫' ? '新郎' : '新娘'}身上：${cleanup(m[4])}`;
   if ((m = /^农历(\S+?)周堂值夫或值妇：(.+)$/.exec(s))) return `农历${m[1]}这天，按「周堂」的排法正落在新郎或新娘身上：${cleanup(m[2])}`;
   if ((m = /^《(.+?)》只言「宜吉日」，本日无所忌$/.exec(s))) return `${yxjBook(m[1])}只说要选吉日，这天没有它忌讳的`;
@@ -506,25 +528,32 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
     else steps.push(why);
   };
   // 婚嫁：新人的冲刑封顶凶，其余各降一等
-  const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !w.startsWith('杨公忌'));
+  // 杨公忌、往亡归忌（1.26.0）在相主扶山之后降，不算在这里
+  const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !/^(杨公忌|往亡|归忌)/.test(w));
   const hv = hun.filter((w) => /，不宜$/.test(w));
   if (hv.length) cap(hv.map((w) => w.replace(/，不宜$/, '')).join('；'));
   else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(hunPlain(w.replace(/，降一等$/, '')));
   const xz = z.xz;
   const px = (x: string) => plainXz(x, opts.single, opts.grave, opts.owners);
   const ygj = z.why.some((w) => w.startsWith('杨公忌日'));
+  const wg = z.why.find((w) => /^(往亡|归忌)\S*日（/.test(w));
+  // 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰，最多算「平」
+  const noHour = z.why.find((w) => w.startsWith('交节当天没有能用的时辰'));
+  const capPing = (x: string) => (noHour && TIER_ORDER.indexOf(x) < 2 ? '平' : x);
   if (xz?.veto.length) cap(`和${jw}的配合：${px(xz.veto[0])}`);
   else if (xz) {
     // 1.25.0（A-21、F-56，D-0021）：相合照升，有不利再降一等（与 server/zonghe.ts 同）；升没升按最后的等级倒推
     const dn = (x: string) => (TIER_ORDER.indexOf(x) <= 2 ? TIER_ORDER[TIER_ORDER.indexOf(x) + 1] : x);
     const up = TIER_ORDER[TIER_ORDER.indexOf(t) - 1];
-    const after = (x: string) => [xz.minor.length > 0, ygj].reduce((r, on) => (on ? dn(r) : r), x);
+    const after = (x: string) => capPing([xz.minor.length > 0, ygj, !!wg].reduce((r, on) => (on ? dn(r) : r), x));
     if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合（${xz.good.map(px).join('；')}），升一等成「${t}」`);
     // 第五轮 F-55：几部书已定上吉的，相合不再升（升到上吉为止），也写出来，免得同一天别的事「升了一等」这件事没升看着不一致
     else if (xz.good.length && t === '上吉' && xz.minor.length) steps.push(`和${jw}很合（${xz.good.map(px).join('；')}），但已经是「上吉」，不再往上升`);
     if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
   }
   if (ygj) down('逢杨公忌');
+  if (wg) down(`逢${/^(\S+?)日（/.exec(wg)![1]}（${/（(.+)）/.exec(wg)![1]}）`);
+  if (noHour && TIER_ORDER.indexOf(t) < 2) (t = '平'), steps.push('交节当天没有能用的时辰（交节以前按上个月不宜，交节以后的时辰也不合适），所以最多只算「平」');
   if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
   return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps };
 }

@@ -282,7 +282,9 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     .filter((it) => c.items.includes(it.id))
     .map((it) => {
       const ch = c.choices[it.id]!;
-      const j = it.ruleEvent ? judgedOf(it.id, ch.date!) : null;
+      const j0 = it.ruleEvent ? judgedOf(it.id, ch.date!) : null;
+      // 1.26.0（D-0022 第 1 点，G-42）：定在交节以前的时辰，等级与理由按上个月这天写
+      const j = j0 && byHour(j0, ch.date!, ch.hour);
       const buyi = buyiOn(c, ch, j);
       return {
         itemId: it.id,
@@ -482,6 +484,24 @@ export function jieText(date: string): string {
   // 第五轮 G-73：不再列「交节以前的子时到亥时（亥时有一部分在交节以后）」，直说几点以前
   return `${jieClock(s)}交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；当天${h}时${String(m).padStart(2, '0')}分以前仍属${name === '立春' ? '上一年的' : ''}${prev}`;
 }
+/** 定的时辰整个在交节以前（手填了钟点的按钟点）：true。没定时辰、不是换月的交节日、跨着交节或在交节以后：false。 */
+export function preJieHour(date: string, hour = ''): boolean {
+  const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
+  const jq = zhi ? solarOf(date).getLunar().getCurrentJieQi() : null;
+  if (!zhi || !jq || !JIE_MONTH[jq.getName()]) return false;
+  const [h, m] = jieHm(jq.getSolar());
+  const hm = clockIn(hour, zhi);
+  const i = ZHI.indexOf(zhi);
+  return (hm ? hm[0] * 60 + hm[1] : i === 0 ? 59 : (2 * i + 1) * 60 - 1) < h * 60 + m;
+}
+/**
+ * 定在交节以前的时辰：这天的等级、理由按上个月这天（服务器 jieOld；1.26.0，D-0022 第 1 点，G-42：子时在交惊蛰前，
+ * 核对单与客户单不再印新月才有的「月德」）。没有 jieOld、时辰不在交节前的照旧。
+ */
+export function byHour<T extends Pick<AlmanacJudgedData, 'level' | 'reasons' | 'zonghe' | 'jieOld'>>(j: T, date: string, hour = ''): T {
+  return j.jieOld && preJieHour(date, hour) ? { ...j, level: j.jieOld.level, reasons: j.jieOld.reasons, zonghe: j.jieOld.zonghe } : j;
+}
+
 /**
  * 客户单上的交节提醒（第四轮 G-20）：只在换月的交节日印。钟点同 jieClock（第四轮 O-01）。
  * 第五轮 G-41：时辰没定的不再说「时辰请定在交节以后」（交节以后的时辰这天也可能不合适），只说交节前后按不同的月算（单子另印「时辰另定」）；

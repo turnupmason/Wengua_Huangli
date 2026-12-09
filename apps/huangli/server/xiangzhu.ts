@@ -88,8 +88,8 @@ function afterDongzhi(date: string, f: DayFacts): boolean {
 export function shanNianSha(shan: string, date: string, f: DayFacts): string[] {
   const y = KS[f.yearGanzhi];
   const out: string[] = [];
-  const zhi = SHAN_ZHI[shan];
-  if (y.岁破 === zhi) out.push(`岁破（${f.yearZhi}年冲${zhi}）`);
+  // 1.26.0（D-0022 第 15 点）：岁破只按本山。《协纪》年表（卷十四起）「岁破午」只列一支，不并同宫的干维山（双山只用于五行、通天窍）
+  if (y.岁破 === shan) out.push(`岁破（${f.yearZhi}年冲${shan}）`);
   if (y.三煞.includes(shan) || y.坐煞.includes(shan)) out.push(`坐三煞（${f.yearGanzhi}年三煞在${y.三煞}、坐煞${y.坐煞}）`);
   const ke = [...y.年克山家, ...(afterDongzhi(date, f) ? y.冬至后年克山家 : '')].map((c) => GUA_SHAN[c] ?? c);
   if (ke.includes(shan)) out.push(`年克山家（${f.yearGanzhi}年）`);

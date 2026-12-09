@@ -26,6 +26,9 @@
  *     《玉匣记》专项与其余逐日与 1.23.0 相同；撕页只有 2027-02-06 的忌项多了「理发剃头」。
  * 23. 1.25.0（D-0021，R-YXJ-1O0-001）：第四轮裁决；不带「我家」时只有带生肖的婚嫁变（F-38：《玉匣记》只因冲害新人、妨夫主／妨本身月说不宜的不再记一票），
  *     另新增「室内装修」（＝破土动工的判定），「动土装修」改名「破土动工」；其余逐日与 1.24.0 相同。
+ * 24. 1.26.0（D-0022，R-YXJ-1P0-001～009）：第五轮裁决；《玉匣记》专项、带生肖的婚嫁、撕页、月历、搬家候选与 1.25.0 相同。
+ *     综合等级 307 个「事×日」变化，都由两条解释：交节当天没有能用的时辰最多算「平」（240 个），出行逢往亡归忌、搬家逢往亡降一等（66 个），两样都有 1 个；
+ *     2026-12 十二时辰只有搬家 6 日子时、7 日丑时变（旬空优先于贵人登天门）。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -33,7 +36,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.25.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.26.0.json';
+import v1250 from './fixtures/baseline-yuxiaji-compat-1.25.0.json';
 import v1240 from './fixtures/baseline-yuxiaji-compat-1.24.0.json';
 import v1230 from './fixtures/baseline-yuxiaji-compat-1.23.0.json';
 import v1220 from './fixtures/baseline-yuxiaji-compat-1.22.0.json';
@@ -61,7 +65,7 @@ import prev from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
 import old from './fixtures/baseline-meihua-1549c7c.json';
 import { EVENT_LIST, RULESET, type EventId } from '../src/domain/almanacShared';
 import { eventMonth, leafOf, monthCells } from '../server/almanac';
-import { baishiJi, coupleChecks, dayFacts, dayHuangHei, judge, judgeMarriage } from '../server/yuxiaji';
+import { baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, wangGuiOf } from '../server/yuxiaji';
 import { aoTitou, duizhaoOf } from '../server/duizhao';
 import { shichenOf, wubuyu } from '../server/shichen';
 
@@ -641,19 +645,19 @@ describe('1.25.0：第四轮裁决（D-0021，R-YXJ-1O0-001）；不带「我家
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
   const without = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'zhuangxiu'));
   it('《玉匣记》专项、不带生肖的综合等级、月历与 1.24.0 相同；室内装修逐日与破土动工相同', () => {
-    expect(without(base.events)).toEqual(v1240.events);
-    expect(without(base.zonghe)).toEqual(v1240.zonghe);
-    expect((base.events as Record<string, unknown>).zhuangxiu).toEqual(v1240.events.dongtu);
-    expect((base.zonghe as Record<string, unknown>).zhuangxiu).toEqual(v1240.zonghe.dongtu);
-    expect(base.jiaqu).toEqual(v1240.jiaqu);
-    expect(base.cells).toEqual(v1240.cells);
+    expect(without(v1250.events)).toEqual(v1240.events);
+    expect(without(v1250.zonghe)).toEqual(v1240.zonghe);
+    expect((v1250.events as Record<string, unknown>).zhuangxiu).toEqual(v1240.events.dongtu);
+    expect((v1250.zonghe as Record<string, unknown>).zhuangxiu).toEqual(v1240.zonghe.dongtu);
+    expect(v1250.jiaqu).toEqual(v1240.jiaqu);
+    expect(v1250.cells).toEqual(v1240.cells);
   });
   it('十二时辰（R-YXJ-1O0-002）：只变 14 个，都变差——司命入夜不算黄道（戌、子、酉）、时冲月建压过贵人登天门（12-07 巳）', () => {
     const ZHI = '子丑寅卯辰巳午未申酉戌亥';
     const order = ['A', 'B', 'P', 'X', 'Z'];
     const changed: string[] = [];
     for (const k of ['today', 'banjia'] as const)
-      base.hours2026_12[k].forEach((row, i) =>
+      v1250.hours2026_12[k].forEach((row, i) =>
         [...row].forEach((c, h) => {
           const was = v1240.hours2026_12[k][i][h];
           if (c === was) return;
@@ -665,16 +669,16 @@ describe('1.25.0：第四轮裁决（D-0021，R-YXJ-1O0-001）；不带「我家
   });
   it('撕页：「动土装修」改名「破土动工」，宜忌的事项不变（同级排序键改了，先后可能变）；搬家候选与等级不变', () => {
     const norm = (x: string[]) => x.map((y) => (y === '动土装修' ? '破土动工' : y)).sort();
-    base.leaves.forEach((l, i) => {
+    v1250.leaves.forEach((l, i) => {
       const was = v1240.leaves[i];
       expect({ ...l, yi: norm(l.yi), ji: norm(l.ji) }, l.date).toEqual({ ...was, yi: norm(was.yi), ji: norm(was.ji) });
     });
-    expect(base.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1240.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
+    expect(v1250.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1240.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
   });
   it('带生肖的婚嫁：每个变化都是《玉匣记》只因冲害新人、妨夫主／妨本身月说不宜（F-38，同一条只算一次），且只会变好', () => {
     const Z = ['A', 'B', 'P', 'X', 'Z'];
     let n = 0;
-    for (const [pair, byMonth] of Object.entries(base.zongheJiaqu as Record<string, Record<string, string>>)) {
+    for (const [pair, byMonth] of Object.entries(v1250.zongheJiaqu as Record<string, Record<string, string>>)) {
       const c = { bride: [...pair][0], groom: [...pair][1] };
       for (const mo of months)
         dates(mo, byMonth[mo].length).forEach((d, i) => {
@@ -689,5 +693,53 @@ describe('1.25.0：第四轮裁决（D-0021，R-YXJ-1O0-001）；不带「我家
         });
     }
     expect(n).toBe(188);
+  });
+});
+
+describe('1.26.0：第五轮裁决（D-0022，R-YXJ-1P0-001～009）；变化都由交节当天没有能用的时辰、往亡归忌降等、旬空优先解释', () => {
+  const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
+  const Z = ['A', 'B', 'P', 'X', 'Z'];
+  const down = (c: string) => (Z.indexOf(c) <= 2 ? Z[Z.indexOf(c) + 1] : c);
+  it('《玉匣记》专项、带生肖的婚嫁、撕页、月历、搬家候选与 1.25.0 相同', () => {
+    expect(base.events).toEqual(v1250.events);
+    expect(base.jiaqu).toEqual(v1250.jiaqu);
+    expect(base.zongheJiaqu).toEqual(v1250.zongheJiaqu);
+    expect(base.leaves).toEqual(v1250.leaves);
+    expect(base.cells).toEqual(v1250.cells);
+    expect(base.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1250.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
+  });
+  it('综合等级：每个变化都是交节当天（封顶「平」）或出行往亡归忌、搬家往亡（降一等），共 307 个', { timeout: 120_000 }, () => {
+    const memo = new Map<string, { jie: boolean; wg: string[] }>();
+    const at = (d: string) => memo.get(d) ?? memo.set(d, { jie: !!jieInHours(d), wg: wangGuiOf(dayFacts(d)) }).get(d)!;
+    let n = 0;
+    for (const [id, byMonth] of Object.entries(base.zonghe as Record<string, Record<string, string>>))
+      for (const mo of months)
+        dates(mo, byMonth[mo].length).forEach((d, i) => {
+          const was = (v1250.zonghe as Record<string, Record<string, string>>)[id][mo][i];
+          const now = byMonth[mo][i];
+          const { jie, wg } = at(d);
+          const wgDown = id === 'chuxing' ? wg.length > 0 : id === 'banjia' && wg.includes('往亡');
+          const want = wgDown ? down(was) : was;
+          if (jie && now !== want) expect([now, Z.indexOf(want) < 2], `${id} ${d}`).toEqual(['P', true]);
+          else expect(now, `${id} ${d}`).toBe(want);
+          if (now !== was) n++;
+        });
+    expect(n).toBe(307);
+  });
+  it('十二时辰：只变搬家 12-06 子时、12-07 丑时（入宅逢旬空，旬空优先于贵人登天门），都变差', () => {
+    const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+    const changed: string[] = [];
+    for (const k of ['today', 'banjia'] as const)
+      base.hours2026_12[k].forEach((row, i) =>
+        [...row].forEach((c, h) => {
+          if (c !== v1250.hours2026_12[k][i][h]) changed.push(`${k} ${i + 1}日${ZHI[h]}`);
+        }),
+      );
+    expect(changed).toEqual(['banjia 6日子', 'banjia 7日丑']);
+    for (const [d, z] of [['2026-12-06', '子'], ['2026-12-07', '丑']]) {
+      const h = shichenOf(d, 'banjia').hours.find((x) => x.zhi === z)!;
+      expect(h.good.some((x) => x.startsWith('贵人登天门')) && h.bad.some((x) => x.startsWith('旬中空亡')), d).toBe(true);
+      expect(h.verdict).toBe('凶');
+    }
   });
 });
