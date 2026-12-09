@@ -28,7 +28,8 @@ describe('推荐时辰：一套挑法（C-01、C-02、C-05）', () => {
   });
   it('分享文字也剔掉勿取的时辰', () => {
     const judged = { level: '吉', reasons: [], ji: [], cautions: ['时辰勿取戌时（回头贡杀）'], lunarLabel: '腊月初一', ganzhi: '甲子', zonghe: { tier: '次吉', yes: ['a'], no: [], why: [] } } as never;
-    expect(shareText({ date: '2027-01-23', eventLabel: '婚嫁', judged, hours: hours as never })).not.toMatch(/戌时/);
+    // 推荐时辰那一行不含戌时（「要留意」里照详情写「时辰不要选戌时」，第六轮根因④）
+    expect(shareText({ date: '2027-01-23', eventLabel: '婚嫁', judged, hours: hours as never }).split('\n').find((l) => l.startsWith('好时辰'))).not.toMatch(/戌时/);
   });
   it('时段口径：卯清早、酉傍晚、戌晚上、亥子丑寅夜间', () => {
     expect(['卯', '辰', '酉', '戌', '亥', '子'].map((z) => hourLabel({ zhi: z, range: 'x' }))).toEqual(['卯时（x，清早）', '辰时（x）', '酉时（x，傍晚）', '戌时（x，晚上）', '亥时（x，夜间）', '子时（x，夜间）']);

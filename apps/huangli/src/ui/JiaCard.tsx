@@ -157,7 +157,7 @@ function Direction({ value, onChange, allowNone, none, onNone }: { value?: strin
         </div>
         <label>
           <span>24 个方向</span>
-          <select value={value ?? ''} onChange={(e) => { onNone?.(false); onChange(e.target.value); }}>
+          <select aria-label="大门朝向（24 个方向）" value={value ?? ''} onChange={(e) => { onNone?.(false); onChange(e.target.value); }}>
             <option value="">不填</option>
             {OPTIONS.map((s) => {
               const m = menXiang(s);
@@ -194,7 +194,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
     <>
       <label>
         <span>{who}的出生时刻（选填）</span>
-        <input type="time" value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
+        <input type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         {/* 第四轮 B-56：正好是立春那天，主动说 */}
         {isLichunDay(date) ? <small className="alm-jia-small" role="note">{who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。</small> : <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>}
       </label>
@@ -214,7 +214,7 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
   return (
     <label>
       <span>{who}的出生地（{ask ? '在海外请选；在中国大陆出生的选「中国大陆」' : '选填；出生时刻照出生地的钟点填，选了出生地 App 会自己换算'}）</span>
-      <select value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
+      <select aria-label={`${who}的出生地`} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -516,13 +516,13 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
               {/* 第五轮 B-18：性别、出生时刻选填，起名时一起带入 */}
               <label className="alm-jia-small">
                 性别（选填）
-                <select value={k.sex ?? ''} onChange={(e) => setKid(i, { sex: (e.target.value || undefined) as '男' | '女' | undefined })}>
+                <select aria-label="孩子的性别" value={k.sex ?? ''} onChange={(e) => setKid(i, { sex: (e.target.value || undefined) as '男' | '女' | undefined })}>
                   <option value="">不填</option>
                   <option value="男">男孩</option>
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /></label>
+              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           ))}
@@ -550,7 +550,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           {elders.length < MAX_ELDERS ? <button type="button" className="alm-jia-add" onClick={() => setDraft({ ...draft, elders: [...elders, { name: '', year: 0 }] })}>＋ 加一位长辈</button> : <small className="alm-jia-small">最多 {MAX_ELDERS} 位长辈；要加别人，先删去一位。</small>}
         </div>
         <label className="alm-jia-check">
-          <input type="checkbox" checked={!!draft.pregnant} onChange={(e) => setDraft((d) => ({ ...d, pregnant: e.target.checked || undefined }))} />
+          <input type="checkbox" aria-label="家有孕妇" checked={!!draft.pregnant} onChange={(e) => setDraft((d) => ({ ...d, pregnant: e.target.checked || undefined }))} />
           家有孕妇（勾了才提醒胎神方位：这天哪里别动土、钉钉子、搬重物；预产期填在上面「孩子」里，填了会自动勾上）
         </label>
         </details>
@@ -680,7 +680,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         <label>
           <span>给这一套起个名字（可不填，不填就叫「{adding ? `第${store.sets.length + 1}套` : who === '一个人' || !wed ? '我' : '我们家'}」）</span>
           {/* 第五轮 B-46：店铺、公司也是常见的一套；B-08：放宽到 12 个字，到上限说一声 */}
-          <input value={draft.name ?? ''} maxLength={12} placeholder="如：我们家、爸妈家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
+          <input aria-label="给这一套起个名字" value={draft.name ?? ''} maxLength={12} placeholder="如：我们家、爸妈家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
           <MaxNote v={draft.name} n={12} />
         </label>
         <div className="alm-jia-save">

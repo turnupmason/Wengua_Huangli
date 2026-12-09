@@ -35,7 +35,9 @@ describe('G-08 自定的凶日', () => {
   it('家用版自定了不是吉日的，「此日另有不宜」默认印；取消勾选就不印', () => {
     expect(buyiOn({ home: true }, { date: bad.date, custom: true }, bad)).toBe(true);
     expect(buyiOn({ home: true }, { date: bad.date, custom: true, buyi: false }, bad)).toBe(false);
-    expect(buyiOn({}, { date: bad.date, custom: true }, bad)).toBe(false);
+    // 第六轮 G-64：职业版同样默认勾上
+    expect(buyiOn({}, { date: bad.date, custom: true }, bad)).toBe(true);
+    expect(buyiOn({}, { date: bad.date, custom: true, buyi: false }, bad)).toBe(false);
   });
   it('值日宿：这件事的歌诀忌它的，不当理由', () => {
     expect(suClash('值日的娄宿古书说吉利', { ji: ['造床忌宿歌：心昴奎娄箕尾参，危宿逢之总不安（今日娄宿）'] })).toBe(true);
@@ -69,22 +71,26 @@ describe('G-06、G-07、G-11、G-70 先后次序', () => {
   });
   it('候选卡标出和已定项先后反了的', () => {
     const d = at({ dongtu: '2027-01-05' });
-    expect(orderClash('zhuangxiu', 'anchuang', '2026-12-17', d)).toEqual(['早于装修开工（1月5日）']);
+    expect(orderClash('zhuangxiu', 'anchuang', '2026-12-17', d)).toEqual(['早于装修开工（1月5日）：按理装修开工要在安床之前']);
     expect(orderClash('zhuangxiu', 'anchuang', '2027-01-17', d)).toEqual([]);
-    expect(orderClash('kaiye', 'anmen', '2027-03-09', at({ kaiye: '2027-02-26' }))).toEqual(['晚于开业开张（2月26日）']);
+    expect(orderClash('kaiye', 'anmen', '2027-03-09', at({ kaiye: '2027-02-26' }))).toEqual(['晚于开业开张（2月26日）：按理安门要在开业开张之前']);
+    // 第六轮 G-22：同一天不说「晚于」
+    expect(orderClash('kaidian', 'anmen', '2027-02-26', at({ kaiye: '2027-02-26' }))).toEqual(['和开业开张同一天（2月26日）：按理安门要在开业开张之前']);
   });
   it('签约、开业同一天只说一条；安门早于签约提醒', () => {
     const w = orderWarnings('kaiye', at({ qiyue: '2027-02-20', kaiye: '2027-02-20' }));
     expect(w).toHaveLength(1);
     expect(w[0].text).toContain('签约和开业定在同一天');
-    expect(orderWarnings('kaiye', at({ anmen: '2026-12-16', qiyue: '2026-12-17' }))[0].text).toContain('先签约再装店门');
+    expect(orderWarnings('kaiye', at({ anmen: '2026-12-16', qiyue: '2026-12-17' }))[0].text).toContain('安门（装店门）（12月16日）排在了签约交易（12月17日）之前');
   });
 });
 
 describe('G-16 冲家里其他人', () => {
   it('孩子、长辈只提醒', () => {
     // 2027-01-09 戊子日冲马
-    expect(chongFamilyOf({ family: [{ name: '宝宝', gz: '丙午' }, { name: '妈妈', gz: '戊申' }] }, '戊子')).toEqual(['宝宝（属马）']);
+    expect(chongFamilyOf({ family: [{ name: '宝宝', gz: '丙午' }, { name: '妈妈', gz: '戊申' }] }, '戊子')).toEqual(['家里的宝宝（属马）']);
+    // 第六轮 G-21：合伙人写「合伙人某某」
+    expect(chongFamilyOf({ family: [{ name: '阿明叔', gz: '庚午', rel: '合伙人' }] }, '戊子')).toEqual(['合伙人阿明叔（属马）']);
   });
 });
 

@@ -115,7 +115,7 @@ describe('B-15、C-05、C-03、I-15：六十女、埋儿杀按新娘本人称呼
   });
   it('白话主语清楚', () => {
     const ow = xzOwners(zhuFor(tang, 'jiaqu'));
-    expect(plainXz('女命辛巳年生，申时犯埋儿杀', false, false, ow)).toBe('申时：古书按小唐的出生年说，这个时辰对日后子女不利（旧说），避开即可');
+    expect(plainXz('女命辛巳年生，申时犯埋儿杀', false, false, ow)).toBe('申时：古书按小唐的出生年说，这个时辰对以后的子女不利（旧说），避开即可');
     expect(plainXz('女命辛巳年生，戌时：六十女「反目」年月日已有寅，差戌字就凑全，时辰勿取戌时（《剋择讲义》）', false, false, ow)).toBe('戌时：古书按小唐的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可');
   });
 });
