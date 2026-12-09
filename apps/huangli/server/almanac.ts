@@ -17,7 +17,7 @@
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
 import { EVENT_LIST, NO_SHAN, RULESET_TAG, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
-import { coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
+import { EVENTS as YXJ_EVENTS, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { todayZiliao } from './today-extra';
@@ -252,7 +252,13 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   const hun = event === 'jiaqu' && couple ? hunNoteOf(month, couple) : '';
   // 这件事看不看房子朝向（不看的，选日子页不显示「按哪一处的大门朝向挑」，AI 用户 u5、n1、n2、y3、m3）
   const usesShan = !NO_SHAN.has(event) && !!xiangzhuOf(mid, ruleOf(event), dayFacts(mid), { shan: '子' }).fushan;
-  return { ruleset: RULESET_TAG, days, nextGood, yearWarn, usesShan, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}) };
+  // 第五轮 F-44：立春前三四个月（10 月到次年 1 月）还没进入下一年，下一年房子朝向整年降一等的那几条提前说；
+  // 拿下一年 3 月 1 日照常判一次，取它带的整年那几条，只作展示，等级不变
+  const [yy, mo] = month.split('-').map(Number);
+  const ny = mo >= 10 ? yy + 1 : mo === 1 ? yy : 0;
+  const cur = new Set(days.flatMap((d) => d.zonghe?.xz?.minor ?? []));
+  const nextWhy = ny && zs?.shan && `${ny}-03` <= MAX_MONTH ? (judgedOf(judgeAs(event, `${ny}-03-01`, couple), event, zhu, couple).zonghe?.xz?.minor ?? []).filter((w) => w.startsWith('房子') && YEAR_DOWN(w) && !cur.has(w)) : [];
+  return { ruleset: RULESET_TAG, days, nextGood, yearWarn, usesShan, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}), ...(nextWhy.length ? { nextYearDown: { year: ny, why: nextWhy } } : {}) };
 }
 
 const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
@@ -388,7 +394,9 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple) : null;
   // 时辰只有一个结论（D-0014）：诸书合看、按事、「我家」都由 server/shichen.ts 统一算，与「今日」同一张盘。
   const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift) : null;
-  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}) };
+  // 第五轮 J-01：这件事专门吉日名单的原文（只是显示，不参与判定）
+  const er = event ? YXJ_EVENTS.find((e) => e.id === ruleOf(event)) : undefined;
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote ? { listQuote: { section: er.section, quote: er.listQuote } } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求

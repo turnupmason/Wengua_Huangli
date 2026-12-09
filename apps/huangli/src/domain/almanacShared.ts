@@ -450,6 +450,8 @@ export interface AlmanacEventAnswer {
   shanBlock?: string[];
   /** 婚嫁：合婚的婚凶年与每年不利的月份（与降等同一套，server/almanac.ts hunNoteOf）。 */
   hunNote?: string;
+  /** 立春前几个月：下一年（year 为立春起的那一年）房子朝向整年降一等的几条（第五轮 F-44，只作展示，不改等级）。 */
+  nextYearDown?: { year: number; why: string[] };
 }
 
 /** 全年可办的日子：从某月起 12 个月里次吉以上与「平」的日子。 */
@@ -464,6 +466,8 @@ export interface AlmanacBasisAnswer {
   judged: AlmanacJudgedData | null;
   /** 选了事时：办这件事的十二时辰吉凶（1.18.0 诸书合看＋《选择》择时断例的本事宜忌＋「我家」，只作择时参考，不改日子的判定）。 */
   hours?: ZiliaoHour[];
+  /** 选了事时：这件事专门吉日名单的篇名与原文（第五轮 J-01，只是显示，不参与判定）。 */
+  listQuote?: { section: string; quote: string };
   hoursNote?: string;
   /** 填了「我家」时与你家相关的逐时项（1.15.0，D-0011 Y7）；1.18.0 起已合进 hours，这里只供显示时柱干支。 */
   xzHours?: { zhi: string; gz: string; ok: boolean; why: string[] }[];

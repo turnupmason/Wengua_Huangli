@@ -31,7 +31,7 @@ export interface HehunOpts { engaged?: boolean; married?: boolean; noWengGu?: bo
  * 婚期建议：近几年里不降等的年份、宜用与降等的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。
  * down：这几年里整年降一等的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30），仍可办。
  */
-export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[] }
+export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
 /** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
@@ -294,14 +294,14 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
    * 月名写「节气四月，巳月」，不写「（四月）」（第四轮 I-55：第一眼读成 April）。
    */
   const spans = (ms: number[], n: number, ys = years) => {
-    const out: { key: string; say: string }[] = [];
+    const out: { key: string; end: string; say: string }[] = [];
     for (const y of ys) for (const m of ms) {
       const a = jieStart(y, m);
       const b = jieStart(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1).next(-1);
       if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
       // 节气七月（申月）和农历七月盂兰月大半重叠，民间多不办喜事（第三轮试用 m1）；只加注，不改月份的取舍
-      out.push({ key: a.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等' : ''}）` });
+      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等' : ''}）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n);
   };
@@ -320,6 +320,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     ok: spans([...(grp['媒人'] ?? []), ...freed], 4).map((x) => x.say),
     soon: soon.map((x) => x.say),
     soonAt: soon.map((x) => x.key.slice(0, 7)),
+    bestSpan: best.map((x) => [x.key, x.end]),
+    soonSpan: soon.map((x) => [x.key, x.end]),
   };
   // 先说吉，再说平，再说凶；婚期类（参考）单列在后
   const rank: Record<Verdict, number> = { 吉: 0, 中: 1, 凶: 2, 参考: 3 };

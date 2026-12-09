@@ -333,6 +333,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-why-all summary::before { content: '▸ '; }
 .alm-why-all[open] summary::before { content: '▾ '; }
 .alm-why-note { color: var(--mo-3); }
+/* 第五轮 L-42：「时段外还有」「这天的方位」原来跟着正文 16，收进 15 一档 */
+.alm-why-note:is(.is-night, .alm-fang) { font: var(--fs-md)/1.7 var(--sn); }
 .alm-verdict-sum { font-weight: 600; color: var(--mo) !important; }
 .alm-orig { margin-top: 6px; font-size: var(--fs-sm); color: var(--mo-3); }
 .alm-orig summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
@@ -453,7 +455,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-snap p { margin: 0 0 4px; }
 .alm-snap-head { font: 600 var(--fs-sm) var(--sn); color: var(--ji); letter-spacing: 0.06em; }
 .alm-snap b { font: 600 var(--fs-lg) var(--hd); }
-.alm-snap .seal { transform: none; vertical-align: 2px; }
+.alm-snap .seal { transform: none; vertical-align: 2px; font-size: var(--fs-md); padding: 1px 8px; } /* 第五轮 L-36：「次吉」框字大一点 */
 .alm-snap button { min-height: 44px; margin-top: 4px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--ji); background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 合婚提示、整年降级：中性信息块，不用整块红色警告（F-27、F-10） */
 .alm-infoline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo-2); font: var(--fs-md)/1.7 var(--sn); }
@@ -544,3 +546,12 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-zang .alm-src { margin: 0; }
 .alm-list .alm-year-wk { margin: 0 0 8px; }/* 第五轮 M-05（m4）：WebKit 下 keep-all 遇到全角标点也不折行，断网提示右半截被切；放不下时任意处折行 */
 .alm-page .alm-calnote, .alm-wait { overflow-wrap: anywhere; }
+/* 第五轮 F-14：填了「我家」升、降了一等的日子，格子左上角标 ↑↓ */
+.alm-cell .alm-mv { position: absolute; top: 4px; left: 5px; font: 700 var(--fs-xs)/1 var(--sn); font-style: normal; }
+.alm-mv.is-up, .alm-mv-key .is-up { color: var(--ji); }
+.alm-mv.is-down, .alm-mv-key .is-down { color: var(--amber); }
+.alm-mv-key { display: inline-flex; gap: 2px; font-style: normal; }
+.alm-mv-key b { font: 700 var(--fs-sm)/1 var(--sn); }
+/* 第五轮 F-12：婚嫁「怎么挑……」一个外层折叠，里面几块不再各套一层框 */
+.alm-hun-more .alm-infoline, .alm-hun-more .alm-elders { margin: 0; padding: 0 0 0 4px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
+.alm-hun-more .alm-infoline summary, .alm-hun-more .alm-elders summary { font-weight: 400; }

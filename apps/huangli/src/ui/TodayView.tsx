@@ -13,7 +13,7 @@ import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from '
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursLine } from '../domain/share';
-import { taishenOnly } from '../domain/plain';
+import { shenGloss, taishenOnly } from '../domain/plain';
 import { expecting, useJia } from '../services/jia';
 import { JiaCard, SetSwitch } from './JiaCard';
 
@@ -342,7 +342,12 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         </div>
       </details>
       {/* 吉神宜趋、凶神宜忌默认折叠（第三轮 H-05） */}
-      {items(['shensha'], true)}
+      {/* 第五轮 H-43：名单里劫煞、月德合这类有白话的，在说明里逐个说一句 */}
+      {by('shensha') && (() => {
+        const s = by('shensha')!;
+        const gl = s.rows.flatMap(([, v]) => v.split('、')).map((n) => [n, shenGloss(n)]).filter(([, g]) => g).map(([n, g]) => `${n}：${g}`);
+        return <ZlItem s={gl.length ? { ...s, note: `${s.note ?? ''}其中${gl.join('；')}。` } : s} flat />;
+      })()}
       <details className="zl-item zl-group">
         <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>紫白九星、金符九星、值日星宿、旺相、臞仙吉凶日</summary>
         <div className="zl-body">
