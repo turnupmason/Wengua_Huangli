@@ -188,6 +188,7 @@ html[data-fs='3'] { font-size: 150%; }
 .zl-clock li .zl-now { position: absolute; top: -0.9em; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-xs)/1.3 var(--sn); font-style: normal; white-space: nowrap; }
 .zl-clock li.is-pre { position: relative; } /* 第五轮 A-20：交节前 */
 .zl-clock li .zl-now.is-pre { background: var(--mo-2); color: var(--leaf); }
+.zl-clock li.is-off { opacity: .55; } /* 第六轮 C-20：交节前不能用的时辰标灰 */
 .zl-clock { padding-top: 0.8em; row-gap: 12px; }
 em.is-daxiong { color: var(--leaf); background: var(--xiong); padding: 0 5px; border-radius: 5px; }
 /* 每一条：摘要一句，点开看说明 */

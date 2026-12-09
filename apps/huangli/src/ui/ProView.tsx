@@ -9,7 +9,7 @@ import { KE_TYPES, MANY_COMMISSIONS, byHour, afterBound, babyDays, candBound, is
 import { shiftMonth } from '../domain/selection';
 import { dateLabel } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan } from '../services/api';
-import { bjOf, familyGz, jiaNames, loadStore, newHomeOf, useJia, wifeLead, type Jia } from '../services/jia';
+import { bjOf, familyGz, gzOfYear, jiaNames, loadStore, newHomeOf, useJia, wifeLead, type Jia } from '../services/jia';
 import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
@@ -64,7 +64,7 @@ function sortCautions(cs: string[]): { main: string[]; minnan: string[] } {
   const rest = ps.filter((c) => !/时辰不要选\S时，否则/.test(c));
   return {
     // 第五轮 G-31：同一个时辰的几样合在一个括号里
-    main: [...(ban.length ? [`这天时辰不要选${[...new Set(ban.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(ban.filter((x) => x[1] === z).map((x) => x[2]))].join('、')}）`).join('、')}（按《剋择讲义》看新人的出生年）`] : []), ...rest.filter((c) => !isMinnan(c))],
+    main: [...(ban.length ? [`这天时辰不要选${[...new Set(ban.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(ban.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? '新娘本命的孤辰寡宿' : x[2])))].join('、')}）`).join('、')}（按《剋择讲义》看新娘的出生年）`] : []), ...rest.filter((c) => !isMinnan(c))],
     minnan: rest.filter(isMinnan),
   };
 }
@@ -456,7 +456,9 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
     // 第五轮 G-16：孩子、长辈和没当宅主、女主人的那一位，只提醒冲不冲
     const [na, nvn] = jiaNames(j);
     const used = new Set(two ? [na, nvn] : [wifeLead(j) ? nvn : na]);
-    const family = familyGz(j, ymd(new Date())).filter(([n]) => !used.has(n)).map(([name, gz]) => ({ name, gz }));
+    // 第六轮 B-14：开业、开店日课带入店铺时，店铺的合伙人一起带（只提醒冲不冲，不降等）
+    const partner = p && 'partner' in p && p.partner && p.partner.year >= 1901 && isShop(c.type) ? [{ name: `合伙人${p.partner.name || ''}`, gz: gzOfYear(p.partner.year) }] : [];
+    const family = [...familyGz(j, ymd(new Date())).filter(([n]) => !used.has(n)).map(([name, gz]) => ({ name, gz })), ...partner];
     // 第四轮 O-11：生日、时刻照「我家」原样带入，出生地一起带，算生年时才换成北京时间（亡者没有出生地一栏，仍先换好）
     const raw = (nv: boolean) => (nv ? { birth: j.nvBirth, time: j.nvTime, tz: j.nvTz } : { birth: j.birth, time: j.time, tz: j.tz });
     const z = raw(two ? false : wifeLead(j));
@@ -948,7 +950,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
           <span>时辰（可留空）</span>
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="例：巳时（9–11 点）" />
         </label>
-        {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} home={home} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} />}
+        {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} home={home} shop={isShop(c.type)} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} />}
         <p className="pro-why">时辰可点上面推荐的，也可自己填；空着的，{home ? '单子' : '给客户的单子'}上印「时辰另定」。</p>
         {/* 客户单理由（第三轮 G-09）：客户单不印等级，最多两条，师傅可删改，定稿存进快照 */}
         {it.ruleEvent && choice.date && picked?.day && (
@@ -1433,7 +1435,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
 /** 推荐时辰（1.20.0，D-0018）：取这一天对这件事的十二时辰诸书合看（含新人、主事人生年与坐山），点一下带进时辰栏。
  *  第三轮（C-01、C-12）：每个时辰附一句理由（等级不改）。第四轮 C-01、C-06：排在最前的就是选日子、分享里的那几个；夜间（亥子丑寅）同一口径标出、排最后。
  *  第四轮 C-05：这天提醒「时辰勿取」的不推荐，放进避开；C-18、G-38、G-39：所定时辰（点的、手打的都算，认繁体）是凶时、勿取时提醒，并把等级与原因记进委托、核对单印出。 */
-function HourPick({ date, event, couple, zhu, who, home = false, typed, note, onNote, onPick }: { date: string; event: EventId; couple?: Couple; zhu?: Zhu; who: string; home?: boolean; typed: string; note?: string; onNote: (n: string | undefined) => void; onPick: (h: string) => void }) {
+function HourPick({ date, event, couple, zhu, who, home = false, shop = false, typed, note, onNote, onPick }: { date: string; event: EventId; couple?: Couple; zhu?: Zhu; who: string; home?: boolean; shop?: boolean; typed: string; note?: string; onNote: (n: string | undefined) => void; onPick: (h: string) => void }) {
   const { data, error } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple ?? null)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple, zhu));
   const ban = bannedHours(data?.judged?.cautions);
   // 推荐时段按事定（D-0021 第 16、19 点，与选日子、分享同一张表）；交节前的不推荐，放进避开（第 6 点）
@@ -1445,7 +1447,10 @@ function HourPick({ date, event, couple, zhu, who, home = false, typed, note, on
   const outer = all.filter((h) => !evFlawed(h) && !win.includes(h.zhi));
   const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶' || ban.has(h.zhi) || jieTag(h)) ?? [];
   // 师傅工具不说「你家」（第三轮 u2）
-  const say = (h: ZiliaoHour) => hourWhy(h).replace(/你家房子朝向/g, '坐山').replace(/你家人|你家/g, who);
+  // 第六轮 C-18：「和属猴的家人相刑」写明是谁（亡者或主祭、宅主、女主人）
+  const ppl: [string, string][] = [...(zhu?.gz ? [[who, zhu.gz[1]] as [string, string]] : []), ...(zhu?.nv ? [['女主人', zhu.nv[1]] as [string, string]] : [])];
+  // 第六轮 B-20、C-09：开业、开店日课说店的坐向，不说房子
+  const say = (h: ZiliaoHour) => hourWhy(h, undefined, ppl).replace(/你家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/你家人|你家/g, who);
   const tag = (z: string) => (hourTag(z) ? `，${hourTag(z)}` : '');
   const tz = hourZhi(typed);
   const th = tz ? data?.hours?.find((h) => h.zhi === tz) : undefined;

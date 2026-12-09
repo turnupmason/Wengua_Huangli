@@ -183,7 +183,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         <SetSwitch />
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
-        {jiaOpen && <div className="today-jia"><JiaCard /></div>}
+        {jiaOpen && <div className="today-jia"><JiaCard lite /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
         {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}</p>)}
         <TodayShare date={date} z={z} />

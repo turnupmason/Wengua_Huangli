@@ -217,11 +217,15 @@ function jieCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple): s
   const more = b.more.filter((x, i) => !b.more.some((y, k) => k !== i && y !== x && y.includes(x))).slice(0, 2);
   // 1.25.0（D-0021 第 6 点，C-14、F-23、O-05）：整天等级仍按交节后的月份；交节以前的时辰不进推荐，能用的只剩交节后一两个时辰时，卡上直说
   // 第五轮 F-01、O-01：交节前按上个月不更差的（如开业）也一样——交节前的时辰仍不推荐；O-09：并成一句
-  const n = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple).hours.filter((h, i) => 120 * i + 60 > b.jie.min && !/凶/.test(h.verdict)).length;
+  const usable = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple).hours.map((h, i) => ({ h, i })).filter(({ h, i }) => 120 * i + 60 > b.jie.min && !/凶/.test(h.verdict));
+  const n = usable.length;
+  // 第六轮 C-06：点名是哪个时辰；跨交节的写「X时后段（22:10 以后）」
+  const hhmm = /(\d+)时(\d+)分/.exec(b.jie.clock);
+  const named = usable.map(({ h, i }) => (120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后）` : `${h.zhi}时（${h.range}）`)).join('、');
   const clock = b.jie.clock.replace(/^前一天/, '');
   const pre = b.worse ? `交节以前按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」` : '交节以前的时辰仍属上个月，不推荐';
   if (!n) return [`这天没有能用的时辰：${clock}才交${b.jie.name}，${pre}；交节以后的时辰也不合适`];
-  if (n <= 2) return [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后能用的时辰只有 ${n} 个`];
+  if (n <= 2) return [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后能用的只有${named}`];
   return b.worse ? [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」；交节以后的时辰按这个月算`] : [];
 }
 function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData {

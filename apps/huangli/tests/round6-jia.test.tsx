@@ -94,7 +94,7 @@ describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
 describe('摘要（B-07、B-09、B-20、B-21）', () => {
   const j: Jia = { single: true, birth: '1990-06-15', noHouse: true, places: [{ name: '美甲店', shan: '子', shop: true }, { name: '新房', shan: '酉' }] };
   it('只有店铺一处时写店名；另一处写坐山、标店铺', () => {
-    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南（老说法叫坐子山）；另有新房大门朝东（老说法叫坐酉山）');
+    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南；另有新房大门朝东（老说法叫坐酉山）');
     expect(jiaSummary({ ...j, places: [j.places![0]] }, '美甲店')).toContain('美甲店（店铺）大门朝南');
   });
   it('不看房子的事只写人', () => {
