@@ -7,7 +7,8 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { jieSay } from '../src/domain/hourSay';
 import { hasKaishi } from '../src/domain/lunarManyue';
 import { downWhy, plainCaution, plainXz, plainZonghe, xzOwners } from '../src/domain/plain';
-import { bestCaution, leadWhy, rankMonth } from '../src/domain/rank';
+import { bestCaution, compareWith, leadWhy, rankMonth } from '../src/domain/rank';
+import { taishenMonthWarn } from '../src/domain/taishen';
 import { BANQUET_LINE, banquetLine, chongLine } from '../src/domain/share';
 
 const day = (ev: Parameters<typeof eventMonth>[1], d: string, zhu?: Parameters<typeof eventMonth>[3]) => eventMonth(d.slice(0, 7), ev, undefined, zhu).days.find((x) => x.date === d)!;
@@ -87,6 +88,21 @@ describe('第六轮 F 区排序与免费预告', () => {
     if (t.best?.date === '2026-12-18') expect(t.best.wg).toContain('归忌');
     const d18 = day('chuxing', '2026-12-18', { gz: '丙辰' });
     expect(tierOf(d18)).not.toBe('上吉');
+  });
+  it('F-15（D-0023 第 10 点）：家有孕妇，胎神在床的月份安床同级排后、不当最吉', () => {
+    const mk = (date: string, lunarLabel: string) => ({ date, level: '吉', reasons: [], cautions: [], ji: [], lunarLabel, ganzhi: '甲子', jianchu: '开', zonghe: { tier: '上吉', key: [0, 1, 0, 3], yes: ['a', 'b', 'c'], no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
+    const bed = mk('2027-06-10', '五月初六'); // 五月胎神在身床
+    const ok = mk('2027-08-20', '七月十九'); // 七月胎神在碓磨
+    const prefer = { of: (d: AlmanacJudgedData) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床' };
+    expect(rankMonth([bed, ok], true, prefer).best.map((d) => d.date)).toEqual(['2027-08-20']);
+    expect([bed, ok].sort(compareWith(prefer))[0].date).toBe('2027-08-20');
+  });
+  it('F-66、F-42（D-0023 第 11 点）：农历七月嫁娶、正月初三订婚逢俗忌，同级排后（排序键第一项）', () => {
+    const c = { bride: '午', groom: '戌' };
+    const aug = eventMonth('2027-08', 'jiaqu', c).days.filter((d) => d.cautions.some((x) => x.startsWith('民间习俗：农历七月')));
+    expect(aug.length).toBeGreaterThan(0);
+    for (const d of aug) expect(d.zonghe!.key[0], d.date).toBeLessThan(0);
+    expect(eventMonth('2027-02', 'dinghun').days.find((d) => d.date === '2027-02-08')!.zonghe!.key[0]).toBeLessThan(0);
   });
   it('F-56：免费版丧事列本月和下个月能用的日子', () => {
     const t = teaserOf('2026-12', 'anzang', undefined, '2026-12-10');
