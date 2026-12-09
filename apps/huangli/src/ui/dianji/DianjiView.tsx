@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolSaved, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -530,7 +530,6 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
   // 那次的结果、解梦的分类浏览和读书入口都留着
   const [tried] = useState(() => toolTried(id));
-  const [saved] = useState(() => toolSaved(id) !== undefined);
   const trial = ctx.ent === 'free' && TRIAL_TOOLS.has(id);
   if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
   return (
@@ -544,11 +543,9 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
       </header>
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
-        {/* 第五轮 I-01：按各页按钮的名字说 */}
-        {/* D-0022 第 30 点：解梦每天免费 1 次 */}
-        {trial && <p className="alm-state" role="note">{DAILY_TOOLS.has(id) ? (tried ? `今天的免费解梦（每天 1 次）已经用过了${saved ? '，下面是你那次解的结果' : ''}，明天可以再解一次；开通会员可以一直用。` : `免费试用：解梦每天可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」解出结果就算用过了（没填好、没对上的不算）；开通会员可以一直用。`) : tried ? `这一项的免费试用（每项 1 次）已经用过了${saved ? '，下面是你那次算的结果' : ''}；开通会员可以一直用。` : `免费试用：这一项可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」算出结果就算用过了（没填好、没对上的不算），结果会留在这台设备上；开通会员可以一直用。`}</p>}
+        {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
         <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
-          <Tools id={t.id} trial={trial} spent={tried} />
+          <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
         </Suspense>
       </Gate>
     </div>
@@ -568,7 +565,8 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
   if (sub.startsWith('tool/')) return <ToolPage key={sub} ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
-  if (path === '/tuisuan') return <TuisuanHome ent={entitlement} />;
+  // 第六轮 I-36：#/tuisuan/（带斜杠）也是推算首页
+  if (path === '/tuisuan' || path === '/tuisuan/') return <TuisuanHome ent={entitlement} />;
   if (path.startsWith('/tuisuan/')) return <ToolPage key={path} ctx={ctx} id={path.slice(9)} />;
   return <Home ctx={ctx} />;
 }
@@ -584,7 +582,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       <section className="dj-tools" aria-label="推算">
         {TOOLS.map((t) => (
           <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : '会员'}</span>}</b>
+            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : DAILY_TOOLS.has(t.id) ? '明天可再免费 1 次' : '会员'}</span>}</b>
             <small>{t.text}</small>
           </a>
         ))}
