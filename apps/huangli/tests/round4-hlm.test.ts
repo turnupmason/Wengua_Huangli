@@ -73,18 +73,18 @@ describe('M 断网', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(answer), { status: 200 })));
     const api = await import('../src/services/api');
     expect(await api.fetchEvent('2031-03', 'banjia')).toEqual(answer);
-    const kept = JSON.parse(localStorage.getItem('huangli.event.v1')!);
+    const kept = JSON.parse(localStorage.getItem('huangli.event.v2')!);
     expect(Object.values(kept)).toEqual([answer]);
     // 断网：内存里没有的那一次，拿本机存的
-    localStorage.setItem('huangli.event.v1', JSON.stringify({ [Object.keys(kept)[0].replace('2031-03', '2031-06')]: answer }));
+    localStorage.setItem('huangli.event.v2', JSON.stringify({ [Object.keys(kept)[0].replace('2031-03', '2031-06')]: answer }));
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
     expect(await api.fetchEvent('2031-06', 'banjia')).toEqual(answer);
     // 不是会员了：不给旧的
-    localStorage.setItem('huangli.event.v1', JSON.stringify({ [Object.keys(kept)[0].replace('2031-03', '2031-07')]: answer }));
+    localStorage.setItem('huangli.event.v2', JSON.stringify({ [Object.keys(kept)[0].replace('2031-03', '2031-07')]: answer }));
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 403 })));
     await expect(api.fetchEvent('2031-07', 'banjia')).rejects.toBeInstanceOf(api.AlmanacLocked);
     api.forgetMemberAlmanac();
-    expect(localStorage.getItem('huangli.event.v1')).toBeNull();
+    expect(localStorage.getItem('huangli.event.v2')).toBeNull();
   });
   it('M-01：断网提示以句号结束，不和「重试」粘成「再试重试」', async () => {
     const { errText } = await import('../src/services/api');

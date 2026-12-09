@@ -24,7 +24,7 @@ import { DALIYUE_NOTE, hunLax, hunPlain, xingPoHai, isDaliyue, isInternal, plain
 import './pro.css';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
-const isYgj = (d: Pick<Judged, 'zonghe'>) => !!d.zonghe?.why.some((w) => w.startsWith('杨公忌日'));
+const isYgj = (d: Pick<Judged, 'zonghe'>) => !!d.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等'));
 /** 第五轮 A-05：婚嫁已按新人「太岁冲……降一等」，「我家」那条「太岁冲本命（只提醒，不降等）」不再另印。 */
 const tsDup = (x: string, d: Pick<Judged, 'zonghe'>) => /^太岁\S冲本命/.test(x) && !!d.zonghe?.why.some((w) => /太岁冲\S+的生肖.*降一等$/.test(w));
 /**
@@ -354,8 +354,10 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
       return z.gz ? z : { ...z, gz: z.nv, nv: undefined };
     }
     const gz = it.ruleEvent === 'anzang' ? wangGzOf(c) : c.type === 'zaozang' && !c.items.includes('shuzao') ? undefined : zhuGz;
-    const z: Zhu = { gz: swapOf(it) ? nvGz : gz, ...(nvGz ? { nv: swapOf(it) ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fen?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
-    return z.gz || z.nv || z.shan || z.fen ? z : undefined;
+    // 1.27.0（D-0023 第 6 点）：填了亡者生日的按亡者看（wang：冲生肖的安葬降一等）；只填主祭的人的，冲主祭只提醒
+    const wang = it.ruleEvent === 'anzang' && !!c.wangBirth && !!gz;
+    const z: Zhu = { ...(wang ? { wang: gz } : { gz: swapOf(it) ? nvGz : gz }), ...(nvGz ? { nv: swapOf(it) ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fen?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
+    return z.gz || z.nv || z.shan || z.fen || z.wang ? z : undefined;
   };
   // 某一项点了「往后看」：只这一项改看那几个月（第三轮 m2：不改整份委托的起始月）
   // 第五轮 G-07、裁决 37：没单独改起始月的，从排在前面、已定的最晚那一项的日子那个月起看；宝宝日课从满月、百日那个月起看
@@ -712,11 +714,14 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
   // 第四轮 G-34、G-27：入宅日课也不列冲宅主、女主人生肖的日子（同婚嫁不列冲新人的；等级不改，师傅自定仍可定）
   const xphPeople: [string, string][] = [...peopleOf(c, it.id), ...(c.family ?? []).map((p) => [p.name, p.gz] as [string, string])].filter(([, g]) => !!g).map(([w, g]) => [w, g[1]]);
   const xph = (d: Judged) => (grave ? [] : xingPoHai(d.ganzhi[1], xphPeople, c.type === 'marriage' && (it.ruleEvent === 'jiaqu' || it.ruleEvent === 'dinghun') ? (it.ruleEvent === 'jiaqu' ? ['刑', '害'] : ['刑']) : []));
-  const chongNew = (d: Judged) => (c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple)) || (isZhai(c.type) && chongWho(c, it.id, d.ganzhi).length > 0);
+  // 1.27.0（D-0023 第 5 点，A-13）：入宅等日课不再隐去冲家里人的日子——冲主事的那位服务器已判不宜（不会是候选），冲另一位只提醒、照列并标冲谁
+  const chongNew = (d: Judged) => c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple);
   const pool = (days ?? []).filter((d) => !chongNew(d));
   // 1.23.0（G-28）：安葬同一等级里，《永吉》该山本月列入的排前（不改等级）
   const yj = (d: Judged) => (grave && shanDays?.days[d.date]?.anzang ? 1 : 0);
-  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : undefined;
+  // 1.27.0（D-0023 第 10 点）：家有孕妇，这个月胎神在床的，安床同一等级里排后、不当最吉（不改等级）
+  const taiBed = (d: Judged) => (c.pregnant && it.ruleEvent === 'anchuang' && taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1);
+  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : c.pregnant && it.ruleEvent === 'anchuang' ? { of: taiBed, loss: '这个月胎神在床（家有孕妇，安床排后）' } : undefined;
   // 1.26.0（D-0022 第 12 点）：安葬按离今天最近的可用日子排（等级照标）
   const urgent = !!it.ruleEvent && URGENT_SANG.has(it.ruleEvent);
   const good0 = pool.filter((d) => d.date >= today && isGood(d)).sort(urgent ? (a, b) => (a.date < b.date ? -1 : 1) : compareWith(prefer));
@@ -791,7 +796,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
           {/* 第五轮裁决 38（G-18）：嫁娶周堂，只作资料，不改等级 */}
           {it.ruleEvent === 'jiaqu' && <small>{zhouTangText(d.date, couple?.noWengGu)}</small>}
           {/* 第四轮 G-18：冲到新人、主事人的，红字写明冲谁 */}
-          {who.length > 0 && <small className="c is-ygj">这天冲{who.join('、')}{!acts && good0 ? '（这类日子不列为候选；这里的等级没有因为相冲降下来，请掂量）' : ''}</small>}
+          {who.length > 0 && <small className="c is-ygj">这天冲{who.join('、')}{c.type === 'marriage' ? (!acts && good0 ? '（这类日子不列为候选；这里的等级没有因为相冲降下来，请掂量）' : '') : good0 ? '：只作提醒，不降等' : ''}</small>}
           {/* 第五轮 G-16：冲到家里其他人（孩子、长辈）只提醒 */}
           {fam.length > 0 && <small className="c">这天冲家里的{fam.join('、')}：办大事宜谨慎（只提醒，不改等级）</small>}
           {/* 1.26.0（D-0022 第 17、41 点）：维持只避冲；刑、破、害标出来，只提醒（婚嫁、纳采的新人刑已不列、嫁娶害新人已降一等） */}

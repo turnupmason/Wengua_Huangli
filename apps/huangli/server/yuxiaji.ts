@@ -466,8 +466,21 @@ const ZHONGSANG = '甲乙戊丙丁己庚辛戊壬癸己';
 /** 归忌（正丑二寅三子，三月一轮）、往亡（正寅二巳三申……）：入宅提醒用（ZHENGLI R27）。 */
 const GUIJI = '丑寅子';
 const WANGWANG = '寅巳申亥卯午酉子辰未戌丑';
-/** 当天逢往亡、归忌（1.25.0 D-0021 第 7 点：搬家、出行同级排最后）。 */
-export const wangGuiOf = (f: Pick<DayFacts, 'monthNo' | 'zhi'>): string[] => [WANGWANG[f.monthNo - 1] === f.zhi && '往亡', GUIJI[(f.monthNo - 1) % 3] === f.zhi && '归忌'].filter((x): x is string => !!x);
+/**
+ * 气往亡（1.27.0，D-0023 第 4 点，R-YXJ-1Q0-004）：立春后七日、惊蛰后十四日、清明后二十一日、立夏后八日、芒种后十六日、小暑后二十四日、
+ * 立秋后九日、白露后十八日、寒露后二十七日、立冬后十日、大雪后二十日、小寒后三十日。交节当天算第一日：《协纪》卷六「皆自交节日数之」；
+ * 《鳌头通书》卷四钟义明按语例「正月十二立春，气往亡在正月十八」；《剋择讲义》表九「立春第七日」，两书一致。
+ */
+const QI_WANG = [7, 14, 21, 8, 16, 24, 9, 18, 27, 10, 20, 30];
+const JIE12 = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
+export function isQiWang(f: Pick<DayFacts, 'date' | 'monthNo'>): boolean {
+  const [y, m, d] = f.date.split('-').map(Number);
+  const jd = Solar.fromYmd(y, m, d).getJulianDay() - (QI_WANG[f.monthNo - 1] - 1);
+  return Solar.fromJulianDay(jd).getLunar().getJieQi() === JIE12[f.monthNo - 1];
+}
+/** 当天逢往亡、气往亡、归忌（1.25.0 D-0021 第 7 点；1.27.0 加气往亡）。 */
+export const wangGuiOf = (f: Pick<DayFacts, 'monthNo' | 'zhi' | 'date'>): string[] =>
+  [WANGWANG[f.monthNo - 1] === f.zhi && '往亡', isQiWang(f) && '气往亡', GUIJI[(f.monthNo - 1) % 3] === f.zhi && '归忌'].filter((x): x is string => !!x);
 // ---- 1.9.0 新入口所用（推法见 docs/rules/R-YXJ-C41-001.md）
 /** 月厌（节气月→日支）：正戌逆行。 */
 const YUEYAN = '戌酉申未午巳辰卯寅丑子亥';
@@ -660,9 +673,10 @@ export const EVENTS: EventRule[] = [
     list: ganzhiList('甲子，乙丑，丙寅，丁卯，庚午，辛未，甲戌，乙亥，丁丑，己卯，甲申，丙戌，庚寅，辛卯，甲午，庚子，辛丑，壬寅，癸卯，丙午，丁未，已酉，癸丑，甲寅，乙卯，庚申。'),
     listQuote: '甲子，乙丑，丙寅，丁卯，庚午，辛未，甲戌，乙亥，丁丑，己卯，甲申，丙戌，庚寅，辛卯，甲午，庚子，辛丑，壬寅，癸卯，丙午，丁未，己酉，癸丑，甲寅，乙卯，庚申。宜满、成、开日。',
     extraJi: (f) => (f.zhi === '巳' ? '彭祖百忌：巳不远行，财物伏藏' : f.zhi === '申' ? '四逆日：申不行' : null),
-    // 1.11.0（ZHENGLI 11.1 D4）：《玉匣记》出行原文无往亡、归忌，专项不忌；1.26.0（D-0022 第 3 点）起综合评级降一等。
+    // 1.11.0（ZHENGLI 11.1 D4）：《玉匣记》出行原文无往亡、归忌，专项不忌；1.26.0（D-0022 第 3 点）起综合评级降一等；1.27.0 加气往亡（D-0023 第 4 点）。
     notes: (f) => [
       WANGWANG[f.monthNo - 1] === f.zhi && '往亡日：《协纪辨方书》《永吉通书》均忌远行；《玉匣记》不忌，合看降一等',
+      isQiWang(f) && '气往亡日：《协纪辨方书》与往亡同忌远行；《玉匣记》不忌，合看降一等',
       GUIJI[(f.monthNo - 1) % 3] === f.zhi && '归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等',
     ].filter((x): x is string => !!x),
   },
@@ -681,10 +695,12 @@ export const EVENTS: EventRule[] = [
     id: 'banjia', label: '搬家入宅', section: '入宅移居吉日', ji: '破', star: ['移徙', '入宅'], liJue: true,
     list: ganzhiList('甲子，乙丑，丙寅，戊辰，庚午，丁丑，戊寅，乙酉，庚寅，壬辰，癸巳，乙未，壬寅，癸卯，甲辰，丙午，辛亥，癸丑，丙辰，丁巳，壬成。'),
     listQuote: '甲子，乙丑，丙寅，戊辰，庚午，丁丑，戊寅，乙酉，庚寅，壬辰，癸巳，乙未，壬寅，癸卯，甲辰，丙午，辛亥，癸丑，丙辰，丁巳，壬戌。',
-    // ZHENGLI R27（1.8.0）：《玉匣记》入宅无宜忌文字，只加提醒，不降级；1.26.0（D-0022 第 3 点）起往亡合看降一等，归忌仍只提醒（同级排后）。
+    // ZHENGLI R27（1.8.0）：《玉匣记》入宅无宜忌文字，只加提醒，不降级；1.26.0（D-0022 第 3 点）起往亡合看降一等；
+    // 1.27.0（D-0023 第 3、4 点）：归忌也降一等（《协纪》卷十「归忌：忌般移、远回；与德合赦愿并犹忌」，与往亡同一分量），加气往亡。
     notes: (f) => [
-      GUIJI[(f.monthNo - 1) % 3] === f.zhi && '归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙；专项按《玉匣记》，只作提醒',
+      GUIJI[(f.monthNo - 1) % 3] === f.zhi && '归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙；《玉匣记》不忌，合看降一等',
       WANGWANG[f.monthNo - 1] === f.zhi && '往亡日：《协纪》《永吉通书》《剋择讲义》均忌入宅、移徙；《玉匣记》不忌，合看降一等',
+      isQiWang(f) && '气往亡日：《协纪辨方书》与往亡同忌入宅、移徙；《玉匣记》不忌，合看降一等',
     ].filter((x): x is string => !!x),
   },
   {
@@ -842,7 +858,8 @@ export const EVENTS: EventRule[] = [
       QIUYI.has(f.ganzhi) ? { top: true, reason: `${f.ganzhi}日在《求医治病吉日》之列` } : '执除成开'.includes(f.jianchu) ? { top: false, reason: `${f.jianchu}日，《求医治病吉日》所宜` } : null,
     miss: (f) => `${f.ganzhi}日不在《求医治病吉日》之列，亦非执、除、成、开日`,
     listQuote: '己酉，丙辰，壬辰。宜天医、生气、普护、要安、神在，及执、除、成、开日。',
-    notes: () => ['只作民俗参考：身体不适请及时就医，急症不择日'],
+    // 1.27.0（D-0023 第 3、4 点）：往亡、气往亡《协纪》卷十忌求医疗病；看病日子定死，只提醒、不降等
+    notes: (f) => ['只作民俗参考：身体不适请及时就医，急症不择日', ...(WANGWANG[f.monthNo - 1] === f.zhi || isQiWang(f) ? [`${WANGWANG[f.monthNo - 1] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》说忌求医疗病；看病日子定了照常去，只提醒（等级不变）`] : [])],
   },
   {
     id: 'titou', label: '理发剃头', section: '小儿剃头吉日',
@@ -1484,7 +1501,7 @@ export interface Judged {
   ji: string[];
 }
 
-function judgeEvent(rule: EventRule, f: DayFacts): Judged {
+function judgeEvent(rule: EventRule, f: DayFacts, skip?: (name: string) => boolean): Judged {
   const reasons: string[] = [];
   const cautions: string[] = [];
   const ji: string[] = [];
@@ -1500,7 +1517,7 @@ function judgeEvent(rule: EventRule, f: DayFacts): Judged {
     if (list?.has(f.ganzhi)) reasons.push(`${f.ganzhi}日在《${rule.section}》之列`);
     else ji.push(`${f.ganzhi}日不在《${rule.section}》之列`);
   }
-  for (const w of baishiJi(f)) if (!w.name.startsWith('四') || rule.liJue) ji.push(w.name);
+  for (const w of baishiJi(f)) if ((!w.name.startsWith('四') || rule.liJue) && !skip?.(w.name)) ji.push(w.name);
   if (rule.ji && rule.ji.includes(f.jianchu)) ji.push(`${f.jianchu}日，${rule.section}所忌`);
   const extra = rule.extraJi?.(f);
   if (extra) ji.push(...[extra].flat());
@@ -1694,7 +1711,6 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const folk: [string, boolean][] = [
     ['月厌（有翁则忌）', '戌酉申未午巳辰卯寅丑子亥'[m] === f.zhi],
     ['厌对（有姑则忌）', '辰卯寅丑子亥戌酉申未午巳'[m] === f.zhi],
-    ['往亡', WANGWANG[m] === f.zhi],
     ['归忌', GUIJI[m % 3] === f.zhi],
     ['受死', '戌辰亥巳子午丑未寅申卯酉'[m] === f.zhi],
     ['披麻', '子酉午卯'[m % 4] === f.zhi],
@@ -1710,6 +1726,8 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
     ['阴错', YINCUO[m] === f.ganzhi],
   ];
   for (const [name, on] of folk) if (on) cautions.push(`${name}日：《剋择讲义》列为嫁娶忌（官修不忌）`);
+  // 1.27.0（D-0023 第 3、4 点）：往亡、气往亡《协纪》卷十明文忌嫁娶，合看降一等（server/zonghe.ts）
+  if (WANGWANG[m] === f.zhi || isQiWang(f)) cautions.push(`${WANGWANG[m] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》《剋择讲义》均忌嫁娶；《玉匣记》不忌，合看降一等`);
   // ZHENGLI R37、R44（1.10.0，只提醒）：白虎入中宫日、麒麟凤凰日（《选择求真》卷四、卷七）。
   if (BAIHU_ZHONG.includes(f.ganzhi)) cautions.push(`${f.ganzhi}日白虎大杀入中宫：《选择求真》忌嫁娶鼓乐`);
   const season = Math.floor((f.monthNo - 1) / 3);
@@ -1737,7 +1755,8 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
 
 
 /** f：可传入改过的历法事实（1.23.0 O-01：交节前按旧月重判）；不传按当天。 */
-export function judge(id: EventId, date: string, couple?: Couple, f: DayFacts = dayFacts(date)): Judged {
+/** skip：不算的百事忌（1.27.0：综合评级里月忌日对《协纪》卷十所宜十事、杨公忌对日常小事不算忌，server/zonghe.ts）；专项判语不传。 */
+export function judge(id: EventId, date: string, couple?: Couple, f: DayFacts = dayFacts(date), skip?: (name: string) => boolean): Judged {
   if (id === 'jiaqu') {
     if (!couple?.bride && !couple?.groom) throw new Error('婚嫁择日需要新人的生肖（至少一方）');
     return judgeMarriage(f, couple);
@@ -1747,7 +1766,7 @@ export function judge(id: EventId, date: string, couple?: Couple, f: DayFacts = 
     const ji = q.verdict === '凶' ? [q.quote] : [];
     return { date, facts: f, level: q.verdict === '大吉' ? '上吉' : q.verdict === '凶' || q.verdict === '未载' ? '忌' : '吉', reasons: q.verdict === '凶' ? [] : [q.quote], cautions: [], ji };
   }
-  return judgeEvent(EVENTS.find((e) => e.id === id)!, f);
+  return judgeEvent(EVENTS.find((e) => e.id === id)!, f, skip);
 }
 
 /** 从某日起往后找吉日（不含忌日）。 */

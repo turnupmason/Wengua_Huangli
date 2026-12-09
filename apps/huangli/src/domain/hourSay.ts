@@ -31,7 +31,7 @@ export const NOON_NOTE = '宜取 11 点到 12 点前半段';
 export const recLabel = (h: { zhi: string; range: string; notes?: string[] }) => (h.zhi === '午' ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
-const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
+export const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
 const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '很不宜，避开' };
 
 // 逐条吉凶项 → 短语（按严重程度排，句子里最多说两样）；不出术语（第三轮 C-15：五不遇、相刑、空亡看不懂）
@@ -168,15 +168,20 @@ export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap
 const WINDOW: [string, string[]][] = [
   // 1.26.0（D-0022 第 19 点）：出行放宽到 5–21 点（赶早班车、夜里开车回家）
   ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
-  // 开业、签约、理发、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
-  // 第五轮 F-80：室内装修，装修队晚上不开工；1.26.0（第 19 点）：理发维持 7–19 点
-  ['辰巳午未申酉', ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
+  // 第五轮 F-80：室内装修，装修队晚上不开工；1.27.0（D-0023 第 24 点，C-17）：理发放到 7–21 点（下班理发常见）
+  ['辰巳午未申酉', ['kaiye', 'qiyue', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
   // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
   ['卯辰巳', ['anzang', 'pochou']],
 ];
 const DEFAULT_WINDOW = '辰巳午未申酉戌';
 /** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */
 export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia' ? WINDOW[1][0] : WINDOW.find(([, ids]) => ids.includes(ev ?? ''))?.[0] ?? DEFAULT_WINDOW);
+/**
+ * 「这天还有没有能用的时辰」按这件事的时段看（1.27.0，D-0023 第 2 点）：与推荐同一时段；丧事（安葬、斩草破土、成服）上午优先、下午也算，看 5–19 点。
+ * 服务器 server/almanac.ts hourCaution 用它定「最多算平」。shop（店里搬家按白天办）服务器不知道，按默认算。
+ */
+export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' ? '卯辰巳午未申酉' : hourWindow(ev));
 /** 时段的钟点说法：「7–21 点」。 */
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const windowText = (win: string) => `${2 * ZHI.indexOf(win[0]) - 1}–${2 * ZHI.indexOf(win[win.length - 1]) + 1} 点`;

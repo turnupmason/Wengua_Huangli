@@ -72,13 +72,14 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '庚午', nv: '乙未' }).days.find((x) => x.zonghe?.xz?.minor.length && isGood(x) === false);
     if (d) expect(tierTrace(d, { owners: xzOwners({ gz: '庚午', nv: '乙未' }) }).text).toMatch(/降一等|不再往下降/);
   });
-  it('有相合又有冲妻子：相合照升、冲妻子再降一等（1.25.0 A-21、F-56；签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
+  it('有相合又有冲妻子：相合照升；1.27.0（D-0023 第 5 点）冲妻子只提醒、不再降（签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
     const one = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子' }).days.find((x) => x.date === '2026-12-20')!;
     const two = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子', nv: '庚戌' }).days.find((x) => x.date === '2026-12-20')!;
-    expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '平']); // 各书定「平」；只填丈夫升一等，加妻子再降一等（比只填丈夫时低一等）
+    expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '次吉']); // 各书定「平」；只填丈夫升一等；冲妻子只提醒
     const t = tierTrace(two, { owners: xzOwners({ gz: '甲子', nv: '庚戌' }) });
     expect(t.exact).toBe(true);
-    expect(t.text).toMatch(/最高也只算「平」.*升一等成「次吉」.*降一等成「平」/);
+    expect(t.text).toMatch(/最高也只算「平」.*升一等成「次吉」/);
+    expect(t.text).not.toMatch(/降一等/);
   });
 });
 

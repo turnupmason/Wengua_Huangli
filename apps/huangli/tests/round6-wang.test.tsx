@@ -99,7 +99,7 @@ describe('出错与离线（M 区）', () => {
   });
   it('M-17 上次是会员、这次断网查不到：先当会员（只给本机存过的结果）；联网答复同上次不清本机结果', async () => {
     localStorage.setItem('huangli.ent.last', 'member');
-    localStorage.setItem('huangli.event.v1', '{"x":1}');
+    localStorage.setItem('huangli.event.v2', '{"x":1}');
     const on = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Load failed'))));
     const a = renderHook(() => useEntitlement());
@@ -108,11 +108,11 @@ describe('出错与离线（M 区）', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ status: 'member', signedIn: true })))));
     const b = renderHook(() => useEntitlement());
     await waitFor(() => expect(b.result.current.state).toBe('member'));
-    expect(localStorage.getItem('huangli.event.v1')).toBe('{"x":1}');
+    expect(localStorage.getItem('huangli.event.v2')).toBe('{"x":1}');
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ status: 'free', signedIn: false })))));
     const c = renderHook(() => useEntitlement());
     await waitFor(() => expect(c.result.current.state).toBe('free'));
-    expect(localStorage.getItem('huangli.event.v1')).toBeNull();
+    expect(localStorage.getItem('huangli.event.v2')).toBeNull();
     vi.unstubAllGlobals();
     on.mockRestore();
   });

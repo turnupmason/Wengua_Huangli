@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { isGood, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { LATE_RE, isGood, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { LEAF_EVENT, isDaliyue, laoJi, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, recLabel, windowText } from './hourSay';
@@ -93,7 +93,7 @@ export function shareCaution(j: AlmanacJudgedData, owners?: Record<string, strin
   if (!z || !isGood(j)) return '';
   if (z.no.length) return bestCaution(j, { owners, single });
   // 第五轮 F-01、F-04、F-06：交节以后才能用、鬼月中元、归忌往亡，分享里也写
-  const lead = [j.cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)), ...dayTags(j)].filter(Boolean).join('；');
+  const lead = [j.cautions.find((c) => LATE_RE.test(c)), ...dayTags(j)].filter(Boolean).join('；');
   const rest = minnanJi(j.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒' : z.xz?.notes[0] ? plainXz(z.xz.notes[0], single, false, owners) : '';
   return [lead, rest].filter(Boolean).join('；');
 }

@@ -11,10 +11,10 @@ import { searchEvents } from '../src/domain/eventSearch';
 const day = (m: ReturnType<typeof eventMonth>, d: string) => m.days.find((x) => x.date === d)!;
 
 describe('A-21、F-56：「降一等」就是比不算这一条时低一等', () => {
-  it('搬家 2026-12-12：只填丈夫（庚子，相合升到次吉）；加妻子（壬寅，被冲）降一等成平，不是凶', () => {
+  it('搬家 2026-12-12：只填丈夫（庚子，相合升到次吉）；加妻子（壬寅，被冲）1.27.0 起只提醒、不降等（D-0023 第 5 点）', () => {
     const one = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', shan: '子' });
     const two = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', nv: '壬寅', shan: '子' });
-    for (const d of ['2026-12-12', '2026-12-24']) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual(['次吉', '平']);
+    for (const d of ['2026-12-12', '2026-12-24']) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual(['次吉', '次吉']);
   });
   it('动土、整年降一等（年克、阴府）：实际等级与「不算这一条时」最多差一等', () => {
     let n = 0;
@@ -94,7 +94,7 @@ describe('第 9、10 点：民俗、节令只提醒，不降等', () => {
     expect(cau('manyue', '2027-08-16')).toContain('七月十五是中元节');
     expect(cau('banjia', '2027-08-11')).toContain('闽台尤忌这个月入厝、搬家');
     expect(cau('dinghun', '2027-02-08')).toContain('赤狗日');
-    expect(cau('qiuyi', '2027-02-06')).toContain('大年初一多忌看病吃药');
+    expect(cau('qiuyi', '2027-02-06')).toContain('俗说大年初一不看病，急病照看'); // 1.27.0（D-0023 第 11 点）照建议说法
     expect(cau('anzang', '2026-12-18')).toContain('寅不祭祀');
     expect(cau('kaoshi', '2027-08-16')).not.toContain('中元');
   });
