@@ -20,7 +20,7 @@ export const CLOUD = {
 /** 订阅旁边按 App Store 规则要给的隐私政策与使用条款（与问卦同一份）。 */
 export const LEGAL = {
   privacy: env.VITE_PRIVACY_URL || 'https://wengualabs.com/privacy',
-  terms: env.VITE_TERMS_URL || 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+  terms: env.VITE_TERMS_URL || 'https://wengualabs.com/terms',
 };
 
 /** 能登录（配了 Supabase）。 */
