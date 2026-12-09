@@ -81,7 +81,7 @@ const atText = (iso: string) => {
 function holRegion(): HolidayRegion | '' {
   try {
     const s = JSON.parse(localStorage.getItem('huangli.holiday') || 'null');
-    if (s === '' || s === 'cn' || s === 'hk' || s === 'tw') return s;
+    if (s === '' || s === 'cn' || s === 'hk' || s === 'tw' || s === 'us') return s;
   } catch {
     /* 读不到按地区 */
   }

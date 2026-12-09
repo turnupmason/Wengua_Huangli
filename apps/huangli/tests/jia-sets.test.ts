@@ -35,15 +35,18 @@ describe('多套资料（B-11）', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 5, sets: [{ name: 'a' }] }));
     expect(loadStore().cur).toBe(0);
   });
-  it('加、切换、改名、删，最多 3 套', () => {
+  it('加、切换、改名、删，最多 5 套（D-0022 第 24 点）', () => {
     let s = putJia({ cur: 0, sets: [] }, { birth: '1990-06-15' });
     expect(s.sets[0].name).toBe('我们家');
     s = addSet(s);
     expect(s.cur).toBe(1);
     s = putJia(s, { ...s.sets[1], name: ' 爸妈家 ', birth: '1960-03-03' });
     expect(s.sets.map((x) => x.name)).toEqual(['我们家', '爸妈家']);
-    s = addSet(addSet(s));
+    s = addSet(s);
     expect(s.sets).toHaveLength(3);
+    const full = addSet(addSet(s));
+    expect(full.sets).toHaveLength(5);
+    expect(addSet(full)).toBe(full);
     s = pickSet(s, 1);
     expect(s.sets[s.cur].birth).toBe('1960-03-03');
     expect(pickSet(s, 7)).toBe(s);
