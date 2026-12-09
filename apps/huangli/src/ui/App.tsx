@@ -157,6 +157,11 @@ export function App() {
     window.addEventListener('huangli:open-account', on);
     return () => window.removeEventListener('huangli:open-account', on);
   }, []);
+  // 第六轮 J-06（k16）：首屏出来后空闲时先把「典籍」分包取好，点进去不再先停在「正在打开典籍…」
+  useEffect(() => {
+    const t = window.setTimeout(DianjiView.preload, 2500);
+    return () => window.clearTimeout(t);
+  }, []);
   // 为开通而来、登录后已是会员：不必再停在开通页。
   useEffect(() => {
     if (sheet === 'join' && user && ent.state === 'member') setSheet(null);

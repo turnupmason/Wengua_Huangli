@@ -181,7 +181,8 @@ export const NO_SHAN = new Set<EventId>(['zhuangxiu']);
  * 选事分组（界面用，不影响判定）。「常用」与其他组可重复；其余各组合起来须覆盖全部事项（tests/event-groups.test.ts）。
  */
 export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
-  { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'zhuangxiu', 'dongtu', 'anchuang', 'qifu'] },
+  // 第六轮 Q-12（x1）：和今日页快捷条一样，出行、理发、考试面试排前头
+  { label: '常用', ids: ['chuxing', 'titou', 'kaoshi', 'jiaqu', 'banjia', 'kaiye', 'qiyue', 'zhuangxiu', 'dongtu', 'anchuang', 'qifu'] },
   { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'yangzi', 'jiebai', 'zhuanglian'] },
   // 1.22.0：宝宝的事归一组，家长好找（D-0019 追加确认）
   { label: '宝宝', ids: ['manyue', 'titai', 'duanru', 'chuaner', 'zuolan'] },

@@ -644,7 +644,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'zhuangxiu' && <p className="alm-src">楼房、旧房里面装修（吊顶、铺地砖、刷墙、换门窗）看这一件：只看日子本身和家里人的出生年，不看房子朝向；要破土、打地基、新建的看「破土动工」。古书没有专讲室内装修的篇章，装修也算动工，所以借「动土」「修造」的吉日和忌日（如土瘟日）来看，挑出的日子和「破土动工」很像。</p>}
         {event === 'maifang' && <p className="alm-src">买铺位、买车位、买地也看这一件。</p>}
         {event === 'qiusi' && <p className="alm-src">这里挑的是去庙里求子、拜神祈求子嗣的日子，不是挑同房受孕的日子。</p>}
-        {event === 'kaoshi' && <p className="alm-src">考试的日子一般是定好的，定了就照常去，不用改；这里最多用来挑报名、动身去考场的日子；当天几点出门，看详情里的时辰。</p>}
+        {/* 第六轮 Q-22（k16）：快捷按钮叫「考试面试」，这里也说面试 */}
+        {event === 'kaoshi' && <p className="alm-src">考试、面试的日子一般是定好的，定了就照常去，不用改；这里最多用来挑报名、动身去考场的日子；考试、面试当天几点出门，看详情里的时辰；入职报到看<a className="dj-inline" href="#/pick?e=shangren">「上任入职」</a>。</p>}
         {/* 第五轮 F-95：看病页常驻 */}
         {event === 'qiuyi' && <p className="alm-src">看病、手术、体检以医生安排为准，急病马上去；这里只给不急、能自己定日子的参考。</p>}
         {/* 第五轮 F-02：初一、十五拜神不用挑日子 */}
@@ -1573,6 +1574,13 @@ function FangLine({ date }: { date: string }) {
   return f ? <p className="alm-why-note alm-fang">这天的方位：{f.now}（出门、迎亲、开张常朝喜神或财神的方向）</p> : null;
 }
 
+/** 专门名单原文折叠的标题（第六轮 J-07 k18：满月酒《玉匣记》名下挂的是《鳌头通书》原文）：名单出自别的书时写明《玉匣记》没有专篇、按哪部书看。 */
+export function listSummary(sb: string, section: string, lbl: string): string {
+  const other = /（(《[^》]+》)）$/.exec(section)?.[1];
+  const name = section.replace(/（.*）$/, '');
+  if (sb !== '《玉匣记》') return `${name}的出处（点开看）`;
+  return other ? `《玉匣记》没有专讲${lbl.replace(/^办/, '')}的名单，这里按${other}《${name}》看（点开看原文）` : `《玉匣记》「${section}」原文（点开看）`;
+}
 /** 这部书是按哪一项说宜、说不宜的（第五轮 J-12 k18：「说不宜办满月酒」下面照抄四十多项忌，看不出是哪一项）；剃头篇另有说明的不写。 */
 const hitOf = (b: AlmanacDuizhao['books'][number]) => (b.note || !b.hits.length ? '' : `（这天${b.verdict === '忌' ? '忌' : '宜'}「${b.hits.join('、')}」）`);
 /** 诸书对照（ZHENGLI 11.4）：每部书对这一天怎么说；每一行标明算不算一票，和上面「几部说可以」数得上（第三轮 A-06）。 */
@@ -1601,7 +1609,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
           <p className="alm-src">{why ? `${why}。` : ''}{sb === '《玉匣记》' ? '按名单逐条怎么判，在上面「点击看各书判定一览」里。' : `《玉匣记》没有这件事的专篇，这一票用${sb}的专门吉日名单。`}</p>
           {list && (
             <details className="alm-src alm-listquote">
-              <summary>{sb === '《玉匣记》' ? `《玉匣记》「${list.section}」原文` : `${list.section.replace(/（.*）$/, '')}的出处`}（点开看）</summary>
+              <summary>{listSummary(sb, list.section, lbl)}</summary>
               <p>{list.quote}</p>
             </details>
           )}

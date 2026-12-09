@@ -150,6 +150,7 @@
 .dj-table td { min-width: 3em; max-width: 28em; }
 .dj-table.is-short1 th:first-child, .dj-table.is-short1 td:first-child { white-space: nowrap; }
 /* 宽表：上方一行小字，右缘 56px 渐隐提示还有（第三轮 J-13：原先 28px、淡到 0.35，看不出来） */
+.dj-table-how { margin: 0.8em 0 0; font: var(--fs-sm) var(--sn); color: var(--mo-2); }
 .dj-swipe { margin: 0.8em 0 -0.6em; font: var(--fs-sm) var(--sn); color: var(--mo-3); text-align: right; }
 .dj-table.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, 0.12)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, 0.12)); }
 

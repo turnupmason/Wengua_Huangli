@@ -12,7 +12,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   zhuangxiu: '楼房、旧房里面装修（吊顶、铺地砖、刷墙、换门窗），不破土',
   shangren: '新官上任、到新单位报到上班',
   ruxue: '开学、拜师学艺',
-  kaoshi: '参加考试',
+  kaoshi: '参加考试、面试',
   shoucai: '收回欠款、收进钱财',
   anchuang: '把新床摆放到位（结婚、搬家时常看）',
   caiyi: '裁剪布料做新衣服',

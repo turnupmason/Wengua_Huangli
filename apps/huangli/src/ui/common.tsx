@@ -672,12 +672,14 @@ export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean
  * （第五轮 M-19：原来连网就整页重载，和刚点的栏目抢，落回断网时那一页）。只是这一块没取到的，再取能成（Chromium、WebKit 实测）。
  */
 const reload = () => location.reload();
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+/** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> & { preload: () => void } {
   const subs = new Set<() => void>();
+  let ready: ComponentType<P> | null = null;
   const make = () =>
     lazy(() =>
       load().then(
-        (c) => ({ default: c }),
+        (c) => ({ default: (ready = c) }),
         () => {
           // 断网时没取到的，连上网再取这一块；连上网再取还失败（它依赖的块断网时也失败过，浏览器记着），整页重载一次；
           // 联网时就没取到的，「重试」整页重载
@@ -694,13 +696,16 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
     L = make();
     subs.forEach((f) => f());
   }
-  return function Retry(props: P) {
+  function Retry(props: P) {
     const [, bump] = useReducer((n: number) => n + 1, 0);
     // 布局阶段就登记：子组件 ChunkFailed 一挂上就可能自动再取（auto），要在它的 useEffect 之前登记好
     useLayoutEffect(() => {
       subs.add(bump);
       return () => void subs.delete(bump);
     }, []);
-    return <L {...props} />;
-  };
+    const R = ready;
+    return R ? <R {...props} /> : <L {...props} />;
+  }
+  Retry.preload = () => void load().then((c) => (ready = c), () => {});
+  return Retry;
 }
