@@ -174,7 +174,8 @@ describe('第五轮 I-08、I-32、I-33', () => {
     for (const c of '沐辰言一宇轩睿泽浩') expect(boy.map((e) => e.z), c).toContain(c);
     for (const [xing, g] of [['刘', '男'], ['陈', '男'], ['李', '男'], ['张', '']]) {
       const b = all(xing, g, 2);
-      expect(b.length, xing).toBeGreaterThan(200);
+      // 往后翻同一个字最多再出两次（D-0022 第 39 点，I-33）后，各姓名单仍有六十个以上
+      expect(b.length, xing).toBeGreaterThanOrEqual(60);
       // 前 4 批（每批 12 个）里：用到的字多，同一个字不超过 4 次
       const zs = b.slice(0, 48).flatMap((p) => [...p.ming]);
       const most = Math.max(...[...new Set(zs)].map((c) => zs.filter((x) => x === c).length));
