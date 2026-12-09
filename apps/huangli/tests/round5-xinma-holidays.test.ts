@@ -36,11 +36,14 @@ describe('马来西亚', () => {
     expect(holidayOf('2027-06-07', 'my')?.name).toBe('最高元首诞辰');
     expect(holidayOf('2027-06-08', 'my')?.name).toBe('回历元旦补假，部分州');
   });
-  it('2026 年没收录（官方表只有 PDF），2028 年还没公布', () => {
-    expect(listedFrom('my')).toBe(2027);
+  it('2026 年照官方 PDF 收录，2028 年还没公布', () => {
+    expect(listedFrom('my')).toBe(2026);
+    expect(holidayOf('2026-02-17', 'my')?.name).toBe('农历新年');
+    expect(holidayOf('2026-11-08', 'my')?.name).toBe('屠妖节，部分州');
+    expect(holidayOf('2026-12-24', 'my')).toBeFalsy(); // 只沙巴放，单州不收
     expect(listedFrom('sg')).toBe(2026);
-    expect(isGuessYear(2026, 'my')).toBe(true);
-    expect(days(2026).some((d) => holidayOf(d, 'my'))).toBe(false);
+    expect(isGuessYear(2026, 'my')).toBe(false);
+    expect(days(2026).filter((d) => holidayOf(d, 'my')).length).toBe(24);
     expect(isGuessYear(2027, 'my')).toBe(false);
   });
 });

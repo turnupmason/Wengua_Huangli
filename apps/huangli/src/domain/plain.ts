@@ -85,9 +85,9 @@ export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '
   };
   // 月忌、杨公忌与「诸事不宜」同一套写法（第四轮 A-06：12/13 月忌写「平常的一天」，12/22 月忌写「诸事不宜」）
   const wang = laoJi(ji);
-  if (wang && !ji.includes('诸事不宜')) return { text: `总的来说：${day}逢${wang}（老说法里诸事不宜），大事最好另挑日子；小事、日常出门可以挑下面的好时辰。`, good: false };
+  if (wang && !ji.includes('诸事不宜')) return { text: `总的来说：${day}逢${wang}（老说法里诸事不宜），大事最好另挑日子；没单独列忌的小事、日常出门可以挑下面的好时辰。`, good: false };
   // 第五轮 H-05：黄道日又诸事不宜，头一句就说清以哪个为准
-  if (ji.includes('诸事不宜')) return { text: `总的来说：${day}${huangHei === '黄道' ? '虽是黄道日，但' : ''}诸事不宜，指大事别办；小事、日常出门可以挑下面的好时辰。`, good: false };
+  if (ji.includes('诸事不宜')) return { text: `总的来说：${day}${huangHei === '黄道' ? '虽是黄道日，但' : ''}诸事不宜，指大事别办；没单独列忌的小事、日常出门可以挑下面的好时辰。`, good: false };
   const huang = huangHei === '黄道' || huangHei === '可用';
   // 第五轮 A-34：黄道而逢破日，忌一大串，不说「吉利的一天」
   if (huang && yi.length && ji.some((x) => /破日/.test(x))) return { text: `总的来说：${day}逢破日，大事不宜；只宜${top(yi)}。`, good: false };

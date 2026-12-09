@@ -167,11 +167,12 @@ describe('第五轮 I-08、I-32、I-33', () => {
       }
     }
   });
-  it('男孩字库扩到约 200 字（kangxizidian.cn 常用字）；同姓换几批不总是那几个字', () => {
+  it('男孩字库扩到约 150 字（kangxizidian.cn 常用字，按《易经与起名》「警示」去字）；同姓换几批不总是那几个字', () => {
     const boy = PZ.filter((e) => e.sex !== '女' && e.lei !== '柔');
-    expect(boy.length).toBeGreaterThanOrEqual(170);
-    // 第五轮 k18 点名缺的现代常用字
-    for (const c of '沐辰言一宇轩睿泽浩') expect(boy.map((e) => e.z), c).toContain(c);
+    expect(boy.length).toBeGreaterThanOrEqual(150);
+    // 第五轮 k18 点名缺的现代常用字；沐、宇等书上注有「警示」的照创始人 2026-12-09 去掉
+    for (const c of '辰言一轩睿泽浩') expect(boy.map((e) => e.z), c).toContain(c);
+    for (const c of '沐宇明熙文') expect(PZ.map((e) => e.z), c).not.toContain(c);
     for (const [xing, g] of [['刘', '男'], ['陈', '男'], ['李', '男'], ['张', '']]) {
       const b = all(xing, g, 2);
       // 往后翻同一个字最多再出两次（D-0022 第 39 点，I-33）后，各姓名单仍有六十个以上
@@ -179,7 +180,7 @@ describe('第五轮 I-08、I-32、I-33', () => {
       // 前 4 批（每批 12 个）里：用到的字多，同一个字不超过 4 次
       const zs = b.slice(0, 48).flatMap((p) => [...p.ming]);
       const most = Math.max(...[...new Set(zs)].map((c) => zs.filter((x) => x === c).length));
-      expect(new Set(zs).size, xing).toBeGreaterThanOrEqual(40);
+      expect(new Set(zs).size, xing).toBeGreaterThanOrEqual(36);
       expect(most, xing).toBeLessThanOrEqual(4);
     }
   });

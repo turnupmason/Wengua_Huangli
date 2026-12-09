@@ -43,10 +43,13 @@ function readOften(): EventId[] {
   return OFTEN_DEFAULT;
 }
 const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)?.label ?? id;
-/** 这件事这天在通用宜忌里是宜、忌还是平（书上没列）；诸事不宜、月忌、杨公忌的日子没列的也算忌。同一判定的新名字（宝宝满月→宴客）看原来那一件。 */
+/** 日常小事：诸事不宜、月忌、杨公忌只管大事（总评「小事、日常出门可以」），书上没单独列忌就不标忌（创始人 2026-12-09）。 */
+const DAILY = new Set<EventId>(['titou', 'muyu', 'kaoshi', 'qiuyi', 'caiyi', 'xiezhen', 'jisi', 'saomu', 'qifu', 'chuaner', 'diaoyu', 'zaihua', 'duanru', 'zuolan', 'titai']);
+/** 这件事这天在通用宜忌里是宜、忌还是平（书上没列）；诸事不宜、月忌、杨公忌的日子，日常小事以外没列的也算忌。同一判定的新名字（宝宝满月→宴客）看原来那一件。 */
 export function oftenMark(id: EventId, f: Pick<AlmanacLeafData, 'yi' | 'ji'>): '宜' | '忌' | '平' {
-  const l = labelOf(ruleOf(id));
-  return f.yi.includes(l) ? '宜' : f.ji.includes(l) || f.ji.includes('诸事不宜') || !!laoJi(f.ji) ? '忌' : '平';
+  const r = ruleOf(id);
+  const l = labelOf(r);
+  return f.yi.includes(l) ? '宜' : f.ji.includes(l) || (!DAILY.has(r) && (f.ji.includes('诸事不宜') || !!laoJi(f.ji))) ? '忌' : '平';
 }
 function OftenRow({ date, onPick }: { date: string; onPick: (e: EventId, date?: string) => void }) {
   const [ids, setIds] = useState(readOften);
@@ -78,7 +81,7 @@ function OftenRow({ date, onPick }: { date: string; onPick: (e: EventId, date?: 
       </p>
       {edit && (
         <div className="today-often-pick">
-          <small>点下面的事加进来（最多 {OFTEN_MAX} 件），点「×」去掉。宜、忌照这天通用的宜忌，「平」是书上这天没特别说。</small>
+          <small>点下面的事加进来（最多 {OFTEN_MAX} 件），点「×」去掉。宜、忌照这天通用的宜忌，「平」是书上这天没特别说；诸事不宜的日子，理发、洗澡这类日常小事书上没单独列忌，标「平」。</small>
           <p>{ids.map((id) => <button key={id} type="button" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`去掉${labelOf(id)}`}>{short(id)} ×</button>)}</p>
           {ids.length < OFTEN_MAX ? <EventPicker value={null} onPick={(e) => !ids.includes(e) && save([...ids, e])} search /> : <small>已经 {OFTEN_MAX} 件了，先去掉一件再加。</small>}
         </div>

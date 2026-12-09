@@ -13,7 +13,7 @@ const hour = (d: string, zhi: string) => todayZiliao(d).hours.find((h) => h.zhi 
 
 describe('撕页总评 leafSummary', () => {
   it('诸事不宜：讲清只指大事，小事挑好时辰；今天、这天分开说', () => {
-    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天诸事不宜，指大事别办；小事、日常出门可以挑下面的好时辰。');
+    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天诸事不宜，指大事别办；没单独列忌的小事、日常出门可以挑下面的好时辰。');
     expect(leafSummary('黑道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天诸事不宜/);
   });
   it('丧葬不进总评，常用事在前（n2：填「我家」后总评成了「宜安床、安葬、合寿木开生坟」）', () => {
@@ -117,7 +117,7 @@ describe('今日分享', () => {
     const d = '2026-12-07';
     const t = todayShare(leafOf(d), todayZiliao(d).hours);
     expect(t.yi).toEqual([]);
-    expect(t.summary).toMatch(/^这天(虽是黄道日，但)?诸事不宜，指大事别办；小事、日常出门可以挑好时辰。$/);
+    expect(t.summary).toMatch(/^这天(虽是黄道日，但)?诸事不宜，指大事别办；没单独列忌的小事、日常出门可以挑好时辰。$/);
   });
 });
 

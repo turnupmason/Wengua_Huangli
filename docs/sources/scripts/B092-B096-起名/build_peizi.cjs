@@ -108,7 +108,7 @@ for (const e of nn.names) for (const c of e.名) add(c, { sex: e.倾向 === '男
 // 第五轮 I-08、I-31（D-0022，创始人 2026-12-09「起名的男孩字库和常用字……这里面都能搜到，你去搜总结就行」）：
 // 取自 kangxizidian.cn 男孩常用字页（/kangxi/nanhaichangyongzi-{jin,mu,shui,huo,tu}.html）与女孩常用字页（/kangxi/nvhaichangyongzi.html）
 // 标「吉」的字，AI 整理；创始人 2026-12-09 授权。整理者只挑现代常用、寓意好的（去掉生僻、老气、像姓、谐音不好的），按网页所列五行分组。
-// 这些字不再用 B095 字库「警示」（如「宇」忌车、「沐」双妻）去掉：网页标吉、创始人指定这一来源；EXCLUDE 照旧生效。
+// 这些字同样按 B095 字库「警示」（如「宇」忌车、「沐」双妻）去掉（创始人 2026-12-09「照《易经与起名》的「警示」去掉」），EXCLUDE 照旧生效。
 // 字五行照旧按 B095 → 《五行起名详解》定（与网页不同的记在 wx_web，供核对）。男＝男孩页，女＝女孩页，NEUTRAL 里的记作不分。
 const KXZD = {
   男: {
@@ -132,7 +132,7 @@ for (const [s, g] of Object.entries(KXZD))
 const out = [];
 for (const [z, r] of rec) {
   const z5 = z95.get(z);
-  if ((!wxWeb.has(z) && (r.bad || (z5 && z5.警示.length))) || EXCLUDE.has(z)) continue;
+  if (r.bad || (z5 && z5.警示.length) || EXCLUDE.has(z)) continue;
   const sex = r.sex.size === 1 ? [...r.sex][0] : z5 && (z5.性别 === '男' || z5.性别 === '女') ? z5.性别 : SEX_FIX[z] ?? null;
   if (z5?.性别 === '女不宜' && sex === '女') continue;
   // wxs：五行依据（易经与起名＝B095 所注；五行起名详解[·偏旁|·读音]＝上面 B092 补的）
@@ -149,7 +149,9 @@ for (const e of out) {
   if (!e.wx || !WX.has(e.wx)) throw new Error(`五行缺或不对：${e.z} ${e.wx}`);
   if (EXCLUDE.has(e.z)) throw new Error(`排除字漏网：${e.z}`);
 }
-for (const z of wxWeb.keys()) if (!EXCLUDE.has(z) && !out.some((e) => e.z === z)) throw new Error(`KXZD 字漏收：${z}`);
+const warned = (z) => rec.get(z).bad || (z95.get(z)?.警示.length ?? 0) > 0;
+for (const z of wxWeb.keys()) if (!EXCLUDE.has(z) && !warned(z) && !out.some((e) => e.z === z)) throw new Error(`KXZD 字漏收：${z}`);
+console.log('KXZD 因「警示」去掉：', [...wxWeb.keys()].filter(warned).join(''));
 const file = path.join(D, 'qiming-peizi.json');
 fs.writeFileSync(
   file,
@@ -157,7 +159,7 @@ fs.writeFileSync(
     {
       source: '《易经与起名》（B095）六十四卦起名用字与《起名指南》（B096）男女用字合编，另收 kangxizidian.cn 男孩、女孩常用字页标「吉」的现代常用字（from 含 KXZD；取自 kangxizidian.cn 男孩常用字页，AI 整理；创始人 2026-12-09 授权）；生成脚本 docs/sources/scripts/B092-B096-起名/build_peizi.cjs',
       decision: '创始人 2026-12-07「自动配字……也要做」；D-0015',
-      note: 'AI 录入整理；创始人 2026-12-06 授权默认审定。去掉书中注有不利说法的字和整理者判断字义不宜作名的字（脚本 EXCLUDE）。wx＝字五行，wxs＝依据（易经与起名＝B095 所注；五行起名详解＝B092 所注，·偏旁、·读音＝按 B092 偏旁表、声母表补），sex＝男／女／null（不分），lei＝刚／柔／null（整理者判断，配字时刚柔两字不配在一起）。KXZD 的字不按 B095「警示」去掉；wx_web＝网页所列五行与 wx 不同时记下，供核对，App 不用。',
+      note: 'AI 录入整理；创始人 2026-12-06 授权默认审定。去掉书中注有不利说法的字和整理者判断字义不宜作名的字（脚本 EXCLUDE）。wx＝字五行，wxs＝依据（易经与起名＝B095 所注；五行起名详解＝B092 所注，·偏旁、·读音＝按 B092 偏旁表、声母表补），sex＝男／女／null（不分），lei＝刚／柔／null（整理者判断，配字时刚柔两字不配在一起）。KXZD 的字同样按 B095「警示」去掉；wx_web＝网页所列五行与 wx 不同时记下，供核对，App 不用。',
       count: out.length,
       zi: out,
     },

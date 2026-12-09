@@ -44,6 +44,11 @@ describe('今日页', () => {
     expect(oftenMark('qiyue', { yi: [], ji: [] })).toBe('平');
     expect(oftenMark('banjia', { yi: [], ji: ['诸事不宜'] })).toBe('忌');
     expect(oftenMark('banjia', { yi: [], ji: ['月忌日'] })).toBe('忌');
+    // 诸事不宜只管大事：理发这类日常小事书上没单独列忌就标平，列了才标忌（创始人 2026-12-09）
+    expect(oftenMark('titou', { yi: [], ji: ['诸事不宜'] })).toBe('平');
+    expect(oftenMark('titou', { yi: [], ji: ['月忌日'] })).toBe('平');
+    expect(oftenMark('titou', { yi: [], ji: ['月忌日', '理发剃头'] })).toBe('忌');
+    expect(oftenMark('qiyue', { yi: [], ji: ['杨公忌日'] })).toBe('忌');
     expect(oftenMark('manyue', { yi: ['宴客开席'], ji: [] })).toBe('宜');
   });
   it('第 36 点：美国联邦假日 11 天，逢周末补假', () => {
