@@ -82,6 +82,11 @@ const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: 
 /** 日子定死了的事（考试、看病、签约、出行）：凶日不劝人「另挑日子」（第五轮 F-05、F-95；D-0022 第 7 点）。 */
 /** 吉星说「升官、添田宅」对得上题的事（第六轮 F-46）：修造、上任、买房。 */
 const UP_OK = new Set<EventId | 'all'>(['xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shangren', 'shoufeng', 'maifang', 'kaiye']);
+/** 交节在傍晚 5 点以后的（白天整段都在交节前）：「北京时间22时10分交小寒：白天按上个月（十一月），22时10分以后才按十二月算」（第六轮，D-0023 第 2 点）。 */
+const jieDay = (t: string) => {
+  const m = /^北京时间(\d+)时(\d+)分交(\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(t);
+  return m && Number(m[1]) >= 17 ? `北京时间${m[1]}时${m[2]}分交${m[3]}：白天仍按上个月（${m[5]}），${m[1]}时${m[2]}分以后才按${m[4]}算` : t;
+};
 /** 丧葬（选日子详情不放「不论办什么事：吉利的一天……」那一行，第六轮 F-55）。 */
 const ZANG_LEAF = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
 export const FIXED_DAY = new Set<EventId | 'all'>(['kaoshi', 'qiuyi', 'qiyue', 'chuxing']);
@@ -281,7 +286,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             <p className="leaf-gz">
               <span>{f.yearGanzhi}年</span>　<span>{f.monthGanzhi}月</span>　<b>{f.ganzhi}日</b>
             </p>
-            {jiaojieOf(date, true) && <p className="leaf-jj">{jiaojieOf(date, true)}</p>}
+            {/* 第六轮 D-0023 第 2 点：交节在白天以后的，直说「白天按上个月，X 点以后能用」 */}
+            {jiaojieOf(date, true) && <p className="leaf-jj">{jieDay(jiaojieOf(date, true))}</p>}
             {/* D-0022 第 39 点（O-12）：本机不在东八区（温哥华等海外），节日、节气当天写明按北京日期 */}
             {(f.festival || f.jieqi) && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">节日按北京日期{f.jieqi === '冬至' ? '：做冬按这一天' : ''}。</p>}
             {/* 第五轮 H-37：立春到春节之间（或春节到立春之间）页头的年和民间说的不一样 */}
