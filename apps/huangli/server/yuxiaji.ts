@@ -171,7 +171,16 @@ export function dayFacts(date: string): DayFacts {
  * 交节时刻落在这一天的十二时辰里（1.23.0 O-01，D-0020）：子时从前一天 23 点起，到当天 23 点为止。
  * min：交节时刻距当天 0 点的分钟数（前一天 23 点后交节为负）；没有返回 null。时刻为北京时间（lunar-javascript）。
  */
+const JIE_MEMO = new Map<string, { name: string; min: number; clock: string } | null>();
 export function jieInHours(date: string): { name: string; min: number; clock: string } | null {
+  // 1.27.0 起每件事都要看一次（hourCaution），同一天只算一次
+  if (JIE_MEMO.has(date)) return JIE_MEMO.get(date)!;
+  if (JIE_MEMO.size > 5000) JIE_MEMO.clear();
+  const r = jieInHours0(date);
+  JIE_MEMO.set(date, r);
+  return r;
+}
+function jieInHours0(date: string): { name: string; min: number; clock: string } | null {
   const [y, m, d] = date.split('-').map(Number);
   const day0 = Date.UTC(y, m - 1, d);
   for (const k of [0, -1]) {
