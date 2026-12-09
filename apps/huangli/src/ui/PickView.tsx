@@ -1063,7 +1063,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {/* 第六轮 E-18：从满月酒、剃胎头的分享链接进来（链接里只有孩子的生肖、没有生日），会员这边也说清最吉卡没按满月日算 */}
         {eventReady && !needKid && KID_EVENTS.has(event) && !kid && rank.best.length > 0 && <p className="alm-why-note">{linkGz ? `这里不知道链接里孩子的生日：下面「最吉」和列表没按宝宝的满月日算，还没满月的日子也算在内；分享的那一天看上面「有人分享给你的日子」。` : '还没填宝宝的生日：下面是不论宝宝生日的通用结论，还没满月的日子也算在内；在上面「我家」填了生日，就只从满月那天起挑。'}</p>}
         {eventReady && needKid && <p className="alm-why-note alm-needkid">{KID_ASK}</p>}
-        {eventReady && !needKid && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} fixed={FIXED_DAY.has(event)} />}
+        {eventReady && !needKid && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} fixed={FIXED_DAY.has(event)} say={bjLocal} />}
 
         {eventReady && good.length > 0 && (
           <div className="alm-list" ref={listRef} id="candidates">

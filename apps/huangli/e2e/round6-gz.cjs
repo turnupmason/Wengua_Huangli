@@ -45,7 +45,10 @@ const C = [
   { id: 'F-03', url: '#/pick?e=titou&m=2026-12&d=2026-12-27', not: [/要留意：排序参考/, /偏重的一等/] },
   { id: 'F-02', url: '#/pick?e=kaiye&m=2027-01&d=2027-01-05', has: [/只有北京时间22时10分以后能用/], not: [/本月最好：本月办「开业开张」|最吉：本月办「开业开张」最好的一天\s*1月5日/] },
   // D-0023 第 2 点：今日页交节当天（傍晚以后才交节）写「白天仍按上个月」；宜栏不列开业（7–19 点没有能用的时辰）
-  { id: 'P2-today', url: '#/today?d=2027-01-05', has: [/白天仍按上个月（十一月），22时10分以后才按十二月算/], webkit: true },
+  { id: 'P2-today', url: '#/today?d=2027-01-05', has: [/白天仍按十一月，22:10 以后按十二月算/], webkit: true }, // 今日组（D-0023）把这句改成钟点写法
+  // O-06：洛杉矶当地 6:10 已交小寒，白天能用，开业不封顶「平」；最吉卡的「要留意」也注当地时间；今日宜栏列开业
+  { id: 'O-06', url: '#/pick?e=kaiye&m=2027-01&d=2027-01-05', tz: 'America/Los_Angeles', has: [/最吉：本月办「开业开张」最好的一天\s*1月5日/, /要留意：只有北京时间22时10分（当地1月5日6时10分）以后能用/, /交节以后 7–19 点里能用的只有辰时/], not: [/7–19 点办，这段时间里没有能用的时辰/], webkit: true },
+  { id: 'O-06t', url: '#/today?d=2027-01-05', tz: 'America/Los_Angeles', has: [/开业开张（开市）/] },
 ];
 (async () => {
   const errs = [];
@@ -54,7 +57,7 @@ const C = [
   const browsers = { c: await pw.chromium.launch(), w: await pw.webkit.launch() };
   for (const k of C.filter((x) => !process.env.ONLY || process.env.ONLY.split(',').includes(x.id))) {
     for (const eng of k.webkit ? ['c', 'w'] : ['c']) {
-      const ctx = await browsers[eng].newContext(eng === 'w' ? { ...pw.devices['iPhone 17'], locale: 'zh-CN', timezoneId: 'Asia/Shanghai' } : { viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
+      const ctx = await browsers[eng].newContext(eng === 'w' ? { ...pw.devices['iPhone 17'], locale: 'zh-CN', timezoneId: k.tz || 'Asia/Shanghai' } : { viewport: { width: 390, height: 844 }, locale: 'zh-CN', timezoneId: k.tz || 'Asia/Shanghai' });
       const ls = { ...(k.ls || {}), ...(k.jia ? { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [k.jia] }) } : {}) };
       await ctx.addInitScript((ls) => { try { if (!sessionStorage.getItem('__g')) { for (const x in ls) localStorage.setItem(x, ls[x]); sessionStorage.setItem('__g', '1'); } } catch (e) {} }, ls);
       const p = await ctx.newPage();
