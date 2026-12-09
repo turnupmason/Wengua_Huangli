@@ -1685,7 +1685,11 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
     }
   }
   // ZHENGLI R25（1.8.0）：嫁娶周堂与俗忌，《剋择讲义》列为嫁娶忌，官修不忌；只作提醒。
-  if ([1, 7, 9, 15, 17, 23, 25].includes(f.lunarDay)) cautions.push(`农历${LUNAR_DAY[f.lunarDay]}周堂值夫或值妇：《剋择讲义》《永吉通书》忌嫁娶（官修已删周堂）`);
+  // 第五轮 F-71：写明值夫还是值妇——大月从夫顺数、小月从妇逆数（夫姑堂翁第灶妇厨，《协纪》卷三十五附录、《永吉通书》），只改提醒的说法
+  if ([1, 7, 9, 15, 17, 23, 25].includes(f.lunarDay)) {
+    const big = f.lunarMonthDays === 30;
+    cautions.push(`农历${LUNAR_DAY[f.lunarDay]}周堂值${((f.lunarDay - 1) % 8 === 0) === big ? '夫' : '妇'}（${big ? '大' : '小'}月）：《剋择讲义》《永吉通书》忌嫁娶（官修已删周堂）`);
+  }
   const m = f.monthNo - 1;
   const folk: [string, boolean][] = [
     ['月厌（有翁则忌）', '戌酉申未午巳辰卯寅丑子亥'[m] === f.zhi],

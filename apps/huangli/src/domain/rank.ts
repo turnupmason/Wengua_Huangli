@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { TIERS, compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './almanacShared';
-import { hunPlain, minnanJi, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, shortBook, tierWhy } from './plain';
+import { hunPlain, minnanJi, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, shortBook, tierTrace, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 // 1.25.0（D-0021 第 7、8 点）：排序键前面加了两项——月忌、往亡、归忌排后；说到的书都赞成排前
@@ -14,21 +14,48 @@ const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b)
 
 /** 为什么是这一天：一句几部书怎么说，再只列有利的几条（最吉日不列凶话，AI 用户 u4、n1、n2）。 */
 /** 第四轮 F-55：第一句说人话（能不能办、有没有书不赞成），书名、部数放「几部书怎么说」；F-39：靠「我家」升了一等的写出来，等级才推得出来。 */
+/** 第五轮 F-91：升一等、降一等都写；F-112：相合那一句不再套几层括号（「三合是什么」留在详情里）。 */
 export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string } = {}): string {
   if (!d.zonghe) return `${d.level}；${d.reasons.map(plainYxj).join('；') || `${d.jianchu}日`}`;
   const p = plainZonghe(d.zonghe);
-  const up = /和[^；]+?很合（[^；]+?），升一等/.exec(tierWhy(d, opts))?.[0];
-  return `「${d.zonghe.tier}」：${[plainLead(d.zonghe, d.zonghe.tier), ...p.good, ...(up ? [up.replace(/，升一等$/, '，所以升了一等')] : [])].join('；')}。`;
+  // 整年那一条（年运克、婚凶年等）页顶已说、「要留意」也会说，这里不再说
+  const steps = tierTrace(d, opts).steps.filter((x) => /，(升|降)一等成「/.test(x) && !/整年|婚凶年|太岁冲/.test(x)).map((x) =>
+    x
+      .replace(/（(三个生肖相配成一组|十二生肖里最相配的一对|主有福气、财禄|主有人相助|一种凶煞)）/g, '')
+      .replace(/^和(.+?)很合（这天和(.+?)的生肖(三合|六合)，(?:最好|好)）/, '和$2$3，很合')
+      .replace(/，(升|降)一等成「.+?」$/, '，所以$1了一等'),
+  );
+  return `「${d.zonghe.tier}」：${[plainLead(d.zonghe, d.zonghe.tier), ...p.good, ...steps].join('；')}。`;
+}
+/** 交节当天能用的时辰只剩交节以后一两个、或一个都没有（server/almanac.ts jieCaution）：给那一句的开头，如「这天没有能用的时辰」；没有给空（第五轮 F-01）。 */
+export const lateHead = (cautions: string[]) => /^(只有\S+以后能用|这天没有能用的时辰)：/.exec(cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)) ?? '')?.[1] ?? '';
+/**
+ * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
+ */
+export function dayTags(d: Pick<AlmanacJudgedData, 'cautions'>): string[] {
+  const c = d.cautions;
+  return [
+    c.some((x) => x.startsWith('民间习俗：七月十五是中元节')) ? '中元节，民间不办喜事' : c.some((x) => x.startsWith('民间习俗：农历七月俗称鬼月')) ? '农历七月（鬼月），民间多不办喜事' : '',
+    c.some((x) => x.startsWith('民间习俗：正月初一')) ? '正月初一，一般不办喜事' : '',
+    c.some((x) => x.startsWith('民间习俗：正月初三')) ? '正月初三（赤狗日）' : '',
+    c.some((x) => x.startsWith('民间习俗：正月十五元宵')) ? '元宵' : '',
+    c.some((x) => x.startsWith('归忌日')) ? '归忌：忌回家' : '',
+    c.some((x) => x.startsWith('往亡日')) ? '往亡：忌出行、搬家' : '',
+  ].filter(Boolean);
 }
 /**
  * 最吉卡的「要留意」（第三轮 A-12，D-0020）：只写最重的一条不利，用白话、说清是几部书的说法；没有就不写。
  * 轻重次序：有书说不宜 → 和你家、新人不合而降等 → 《协纪》凶神等不利 → 闽台通书另列的嫁娶忌（只提醒）。分享图、客户单不用它。
  */
 export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean } = {}): string {
+  // 第五轮 F-01：交节以后才能用（或没有能用的时辰）最要紧，放最前
+  const late = d.cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c));
   // 第四轮 F-08：往亡（往而不返）、归忌（忌回家）对搬家、出行最要紧，放在第一句
   const wg = d.cautions.filter((c) => /^(往亡|归忌)日：/.test(c)).map(plainCaution);
+  // 第五轮 F-04：鬼月、中元、正月初一不办喜事（只提醒）
+  const folk = d.cautions.filter((c) => /^民间习俗：(七月十五|农历七月|正月)/.test(c)).map((c) => c.replace(/^民间习俗：/, '').replace(/（只提醒，等级不变）$/, '（只提醒）'));
   const rest = bestCaution0(d, opts);
-  return [...wg, rest].filter(Boolean).join('；');
+  return [late, ...wg, ...folk, rest].filter(Boolean).join('；');
 }
 function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean }): string {
   const z = d.zonghe;
@@ -46,6 +73,8 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   }
   const xz = [...(z.xz?.veto ?? []), ...(z.xz?.minor ?? [])].map((x) => plainXz(x, opts.single, false, opts.owners));
   const down = z.why.slice(1).filter((w) => /，降一等$/.test(w)).map((w) => (w.startsWith('杨公忌') ? '这天逢杨公忌（老说法），已降一等' : hunPlain(w).replace(/，降一等$/, '，已降一等')));
+  // 第五轮 F-81：两条都降了一等的（婚凶年、这个月对新娘不利）都写
+  if (down.length > 1) return `${down.map((x) => x.replace(/，已降一等$/, '').replace(/：降一等$/, '')).join('；')}；各降一等`;
   const first = [...down, ...xz, ...plainZonghe(z).bad][0];
   // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
   if (first && /^这天是黑道日/.test(first)) return `这天按黄道黑道的通用说法是黑道日；那是不论办什么事的说法，对这件事几部古书合看仍是「${z.tier}」，不用太担心`;
@@ -64,19 +93,19 @@ export function worstWhy(d: AlmanacJudgedData): string {
 
 /** 排在后面的几天各输在哪一条。 */
 /** 第四轮 F-17：同级时写清比哪一天差、差在哪（m3：「配合较差」其实只是不如那天三合；y2：说可以的书 3 对 2）。 */
-function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: boolean, first?: Prefer): { date: string; why: string }[] {
+function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: boolean, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string } = {}): { date: string; why: string }[] {
   if (!best.length) return [];
   const b = best[0];
   const bd = `${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8))}日`;
   const loss = (i: number, d: AlmanacJudgedData) =>
-    i === 0 ? `这天逢${[d.ji.some((x) => x.startsWith('月忌')) && '月忌', d.cautions.some((c) => c.startsWith('往亡日')) && '往亡', d.cautions.some((c) => c.startsWith('归忌日')) && '归忌'].filter(Boolean).join('、') || '月忌'}，同级排在后面` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : i === 3 && b.zonghe && d.zonghe && b.zonghe.yes.length !== d.zonghe.yes.length ? `说可以的书比 ${bd} 少（${d.zonghe.yes.length} 部对 ${b.zonghe.yes.length} 部）` : KEY_LOSS[i];
+    i === 0 ? `这天逢${[d.ji.some((x) => x.startsWith('月忌')) && '月忌', d.cautions.some((c) => c.startsWith('往亡日')) && '往亡', d.cautions.some((c) => c.startsWith('归忌日')) && '归忌'].filter(Boolean).join('、') || '月忌'}，同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都赞成）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : i === 3 && b.zonghe && d.zonghe && b.zonghe.yes.length !== d.zonghe.yes.length ? `说可以的书比 ${bd} 少（${d.zonghe.yes.length} 部对 ${b.zonghe.yes.length} 部）` : KEY_LOSS[i];
   return sorted
     .filter((d) => !best.includes(d))
     .slice(0, 3)
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       // 第五轮 B-22：靠「我家」升上来的不说「只算」（读反了）
-      if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
+      if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d, opts).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
       if (first && first.of(d) !== first.of(b)) return { date: d.date, why: `同为${tierOf(d)}，但${first.loss}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
       const i = ka.findIndex((x, j) => x !== kb[j]);
@@ -91,7 +120,8 @@ export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: Almanac
   TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || (first ? first.of(b) - first.of(a) : 0) || compareZonghe(a, b);
 
 /** shan：这件事看不看门的朝向；不看时（入学、剃胎头……）排序理由不提朝向（第三轮 B-08）。 */
-export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[] } {
+/** opts：「和你家很合」写明是谁（第五轮 F-28）。 */
+export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[] } {
   const cmp = compareWith(first);
   const eq = (a: AlmanacJudgedData, b: AlmanacJudgedData) => same(a, b) && (!first || first.of(a) === first.of(b));
   const good = days.filter(isGood).sort(cmp);
@@ -99,12 +129,13 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   const best = good.length ? good.filter((d) => eq(d, good[0])) : [];
   const last = bad[bad.length - 1];
   const worst = last ? bad.filter((d) => eq(d, last)) : [];
-  return { best, worst, behind: behindOf(good, best, shan, first) };
+  return { best, worst, behind: behindOf(good, best, shan, first, opts) };
 }
 
 export const RANK_RULE = [
   '综合七部古书来看：《玉匣记》《钦定协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》对这件事各有说法，定出上吉、次吉、平、凶、大凶。',
   // 原来逐项列出比较次序（开发说明，AI 用户 n4）；次序见 rankMonth 与 compareZonghe
-  '同一等级的，逢月忌（搬家、出行还有往亡、归忌）的排后，说到的古书都赞成的排前，再按古书说宜的多少排先后。',
+  // 第五轮 F-07：写全同级的先后，免得以为书多的就排前
+  '同一等级的：逢月忌（搬家、出行还有往亡、归忌）的排后；说到的古书都赞成的排前；再看和你家出生年（看朝向的事还有门的朝向）配合得好不好；然后才比说可以的书多少、凶神轻重、有没有天德月德、是不是黄道日、值日星宿吉不吉。所以说可以的书多的，不一定排在前面。',
   `等级从好到坏：${TIERS.join('、')}。这是本 App 综合各书排的先后，不是某一本书的原话。`,
 ];

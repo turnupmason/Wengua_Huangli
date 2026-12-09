@@ -157,7 +157,8 @@ export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap
 const WINDOW: [string, string[]][] = [
   ['卯辰巳午未申酉戌', ['jiaqu']],
   // 开业、签约、理发、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
-  ['辰巳午未申酉', ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu']],
+  // 第五轮 F-80：室内装修，装修队晚上不开工
+  ['辰巳午未申酉', ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
 ];
 const DEFAULT_WINDOW = '辰巳午未申酉戌';
 /** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */

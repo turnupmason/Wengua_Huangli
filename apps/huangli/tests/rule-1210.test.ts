@@ -49,7 +49,7 @@ describe('第 2 条 杨公忌日降一等', () => {
     const r = z('2026-12-01', 'qifu');
     expect(r.tier).toBe('次吉');
     expect(r.why).toContain('杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）');
-    expect(plainZonghe(r).bad).toContain('这天逢杨公忌（老说法里每年十三个左右的凶日），按老规矩降一等；《协纪辨方书》认为这个说法不可靠');
+    expect(plainZonghe(r).bad).toContain('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》认为不可靠），按老规矩降一等'); // 第五轮 F-09：一句说完
   });
   it('平降为凶，凶不再往下降；非杨公忌日不加这一句', () => {
     expect(z('2026-12-29', 'qiyue').tier).toBe('凶');

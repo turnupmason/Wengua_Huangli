@@ -569,7 +569,8 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const lcOf = (y: number): string => Solar.fromYmd(y, 3, 1).getLunar().getJieQiTable()['立春'].toYmd();
     const lc = lcOf(Number(last.slice(0, 4))) > last ? lcOf(Number(last.slice(0, 4))) : lcOf(Number(last.slice(0, 4)) + 1);
     const yearly = [...byYear.keys()].length === 1;
-    return `这几个月${[...new Set(all)].join('；')}，所以没有合适的日子${yearly ? `；这一条整年都在，要到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）以后才不犯` : '，可以再往后看'}。`;
+    // 第五轮 F-42：下一年可能又犯别的（如岁破），不说「以后就不犯」
+    return `这几个月${[...new Set(all)].join('；')}，所以没有合适的日子${yearly ? `；这一条整年都在，到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）才换年，换年后可能又犯别的，请点「往后看」逐月核对` : '，可以再往后看'}。`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);

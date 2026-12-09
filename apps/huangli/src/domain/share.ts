@@ -5,7 +5,7 @@ import { isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type Zili
 import { follow } from './fanti';
 import { LEAF_EVENT, isDaliyue, leafSummary, minnanJi, plainXz, plainYxj, plainZonghe, tierTrace, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, windowText } from './hourSay';
-import { bestCaution } from './rank';
+import { bestCaution, dayTags } from './rank';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -82,13 +82,16 @@ export function shareCaution(j: AlmanacJudgedData, owners?: Record<string, strin
   const z = j.zonghe;
   if (!z || !isGood(j)) return '';
   if (z.no.length) return bestCaution(j, { owners, single });
-  if (minnanJi(j.cautions)) return '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒';
-  const n = z.xz?.notes[0];
-  return n ? plainXz(n, single, false, owners) : '';
+  // 第五轮 F-01、F-04、F-06：交节以后才能用、鬼月中元、归忌往亡，分享里也写
+  const lead = [j.cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)), ...dayTags(j)].filter(Boolean).join('；');
+  const rest = minnanJi(j.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒' : z.xz?.notes[0] ? plainXz(z.xz.notes[0], single, false, owners) : '';
+  return [lead, rest].filter(Boolean).join('；');
 }
 
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
+/** 这天煞在哪一方（日支三合局的对冲方，第五轮 F-34：出行不宜往这边去）。 */
+export const shaOf = (ganzhi: string) => SHA[ganzhi[1]] ?? '';
 /**
  * 第五轮 E-09、B-04：names＝「我家」里冲到的人（点名，只作提醒）；known＝填了「我家」、家里人都核过没冲到；small＝考试、理发这类个人小事。
  * 后两种不再写「家里有属×的人……请择日师再看」。

@@ -22,7 +22,7 @@ export function jieHm(s: S): [number, number] {
 export const jieClock = (s: S) => { const [h, m] = jieHm(s); return `北京时间${h}时${String(m).padStart(2, '0')}分`; };
 
 /**
- * 交节当天：「北京时间22时10分交小寒：这天起按节气算十二月，交节以前的时辰仍属十一月」；withQi 时中气日写「北京时间…交冬至」；其余返回空。
+ * 交节当天：「北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月」；withQi 时中气日写「北京时间…交冬至」；其余返回空。
  * 第四轮 O-03、A-28：不再说「这天整天按某月」——交节以前的时辰按上个月看（时辰盘、候选卡同一口径）。
  */
 export function jiaojieOf(date: string, withQi = false): string {
@@ -32,7 +32,7 @@ export function jiaojieOf(date: string, withQi = false): string {
   if (jie) {
     const name: string = jie.getName();
     const [now, before] = JIE_MONTH[name];
-    return `${jieClock(jie.getSolar())}交${name}：这天起按节气算${now}，交节以前的时辰仍属${before}`;
+    return `${jieClock(jie.getSolar())}交${name}：交节以后才按节气算${now}，交节以前的时辰仍属${before}`; // 第五轮 O-01：「这天起」读着像整天
   }
   const qi = withQi ? lunar.getCurrentQi() : null;
   return qi ? `${jieClock(qi.getSolar())}交${qi.getName()}` : '';

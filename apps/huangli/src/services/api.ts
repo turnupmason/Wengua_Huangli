@@ -95,12 +95,19 @@ export const fetchLeaf = (date: string) =>
     return leaf;
   });
 /** v：答复格式改了就加一，免得浏览器拿到缓存里的旧格式（接口按日缓存一天）。存过的先给。 */
+/**
+ * 设备在这一天的时区（东经为正的分钟数）；东八区给 null（第五轮 O-03：海外的时辰按当地钟点，交节前后按同一时刻比，服务器据此换算）。
+ * 按那一天中午取，夏令时跟着日子走。
+ */
+export const tzOf = (date: string): number | null => { const n = -new Date(`${date}T12:00:00`).getTimezoneOffset(); return n === 480 ? null : n; };
 export const fetchZiliao = (date: string) =>
   once(`ziliao:${date}`, async () => {
-    const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[date];
+    const tz = tzOf(date);
+    const k = tz === null ? date : `${date}@${tz}`;
+    const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
-    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}`);
-    keep(ZILIAO_KEY, date, z, 10);
+    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`);
+    keep(ZILIAO_KEY, k, z, 10);
     return z;
   });
 /**
@@ -124,7 +131,7 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string } }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string } }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu) => {
   const q = new URLSearchParams({ m: month, e: event, from });
@@ -211,7 +218,7 @@ export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: 
   once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<YearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }));
 
 export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu) }));
+  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) }));
 
 /** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */
 export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }));

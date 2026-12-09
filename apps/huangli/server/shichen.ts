@@ -208,7 +208,8 @@ export interface Shichen {
 /**
  * 某日（可选某事、「我家」）的十二时辰。zhu 由调用方按事取好（婚嫁传女命，见 almanac.ts zhuFor）。
  */
-export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple): Shichen {
+/** tzShift：设备所在时区比北京快几分钟（海外为负，第五轮 O-03）：时辰按当地钟点，交节前后按同一时刻比；不传按北京。 */
+export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple, tzShift = 0): Shichen {
   const f = dayFacts(date);
   const { gan, zhi, ganzhi } = f;
   const [y, m, d] = date.split('-').map(Number);
@@ -248,7 +249,10 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   // 1.23.0（C-07）：六十女「时辰勿取」接进时辰盘，婚嫁、安床最多算凶（同埋儿时）
   const nvShi = woman ? nvShiJi(f, woman) : [];
   // 1.23.0（O-01）：交节时刻落在这天的时辰里：交节前的时辰按上个月重判（时冲月建；办事的，按上个月这天不宜就最多算凶）
-  const jie = jieInHours(date);
+  const jie0 = jieInHours(date);
+  // 第五轮 O-03：当地的时辰换成同一时刻再和交节比；当地这天开始前已交节的，这天没有交节前的时辰（日子仍按北京日期算）
+  const jm = jie0 ? jie0.min + tzShift : 0;
+  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500) };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
   const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f) : null;
   const oldBad = !!oldDay && oldDay.worse && (oldDay.tier === '凶' || oldDay.tier === '大凶');

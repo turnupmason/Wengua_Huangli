@@ -16,8 +16,10 @@ describe('1.22.0 宝宝入口', () => {
       const b = eventMonth(mo, 'titou').days.filter(not530);
       expect(a.map(strip)).toEqual(b.map(strip));
       for (const [i, d] of a.entries()) {
-        expect(d.cautions.slice(-2)).toEqual(TITAI_NOTES);
-        expect(d.cautions.slice(0, -2)).toEqual(b[i].cautions.filter((c) => !c.includes('剃头忌每月十五日')));
+        // 第五轮 F-72：逢丁才带「满月逢丁」，十五才带「十五两说」
+        const exp = [d.ganzhi.startsWith('丁') && TITAI_NOTES[0], d.lunarLabel.endsWith('十五') && TITAI_NOTES[1]].filter(Boolean);
+        expect(d.cautions.slice(d.cautions.length - exp.length)).toEqual(exp);
+        expect(d.cautions.slice(0, d.cautions.length - exp.length)).toEqual(b[i].cautions.filter((c) => !c.includes('剃头忌每月十五日')));
       }
     }
     // 2027-01-22 腊月十五：理发剃头有官修十五的说明，剃胎头不重复

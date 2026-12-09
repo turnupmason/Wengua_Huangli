@@ -164,7 +164,7 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   if (SANGSHI.has(event) && f.zhi === '寅') out.push('寅日：彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）');
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
     const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
-    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗办就行，按节令办，不必另择；这里的等级说的是另外择日办的`);
+    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子；下面的等级是给另外择日办的人看的`);
   }
   return out;
 }
@@ -172,10 +172,13 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
 export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   const j0 = judge(ruleOf(event), date, couple);
   const folk = folkNotes(event, j0.facts);
-  const j = folk.length ? { ...j0, cautions: [...j0.cautions, ...folk] } : j0;
+  // 第五轮 F-21：「清明当日：俗例扫墓，不拘日表」和节令那一句说的是一件事，留白话那一句
+  const j = folk.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk] } : j0;
   if (event !== 'titai') return j;
   const tj = TITAI_JI[j.facts.lunarDay];
-  const cautions = [...j.cautions.filter((c) => !c.includes('剃头忌每月十五日') && !c.startsWith('初五日剃胎头')), ...TITAI_NOTES];
+  // 第五轮 F-72：逢丁才说「满月逢丁挪一天」，农历十五才说十五两说（接口里也不再天天带）
+  const notes = [j.facts.ganzhi.startsWith('丁') && TITAI_NOTES[0], j.facts.lunarDay === 15 && TITAI_NOTES[1]].filter((x): x is string => !!x);
+  const cautions = [...j.cautions.filter((c) => !c.includes('剃头忌每月十五日') && !c.startsWith('初五日剃胎头')), ...notes];
   return tj ? { ...j, level: '忌', reasons: [], ji: [tj, ...j.ji], cautions } : { ...j, cautions };
 }
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
@@ -187,14 +190,17 @@ function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'>, f: DayFacts, 
 /** 交节日（1.23.0 O-01）：交节前办的按上个月这天更差的，候选卡写一句「X 时前办属上个月，犯……」（日子等级不变）。 */
 function jieCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple): string[] {
   const b = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
-  if (!b || !b.worse || b.jie.min < 0) return [];
+  if (!b || b.jie.min < 0) return [];
   // 第四轮 O-18：「月破（破日）」「破日」只说一次；先说犯什么再说只到几等
   const more = b.more.filter((x, i) => !b.more.some((y, k) => k !== i && y !== x && y.includes(x))).slice(0, 2);
-  // 1.25.0（D-0021 第 6 点，C-14、F-23、O-05）：整天等级仍按交节后的月份；交节以前的时辰不能用，能用的只剩交节后一两个时辰时，卡上直说
+  // 1.25.0（D-0021 第 6 点，C-14、F-23、O-05）：整天等级仍按交节后的月份；交节以前的时辰不进推荐，能用的只剩交节后一两个时辰时，卡上直说
+  // 第五轮 F-01、O-01：交节前按上个月不更差的（如开业）也一样——交节前的时辰仍不推荐；O-09：并成一句
   const n = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple).hours.filter((h, i) => 120 * i + 60 > b.jie.min && !/凶/.test(h.verdict)).length;
   const clock = b.jie.clock.replace(/^前一天/, '');
-  const only = !n ? [`这天没有能用的时辰：${clock}交节以前的时辰按上个月算不宜，交节以后的时辰也不合适`] : n <= 2 ? [`只有${clock}以后能用：交节以前的时辰按上个月算不宜，这天能用的时辰只剩交节后的 ${n} 个`] : [];
-  return [...only, `${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」；交节以后的时辰按这个月算`];
+  const pre = b.worse ? `交节以前按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」` : '交节以前的时辰仍属上个月，不推荐';
+  if (!n) return [`这天没有能用的时辰：${clock}才交${b.jie.name}，${pre}；交节以后的时辰也不合适`];
+  if (n <= 2) return [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后能用的时辰只有 ${n} 个`];
+  return b.worse ? [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」；交节以后的时辰按这个月算`] : [];
 }
 function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData {
   const d: AlmanacJudgedData = {
@@ -271,6 +277,10 @@ export function hunNoteOf(month: string, couple: Couple): string {
     const ts = all.filter((y) => minorOf(y).some((x) => x.includes('太岁冲') && x.includes(who)));
     if (ts.length) years.push(`${ts.join('、')} 年太岁冲${who}（属${animal(z)}）`);
   }
+  // 第五轮 F-99：直接说哪一年起不再逢婚凶年、太岁冲新人
+  const allMinor = (y: number) => coupleChecks({ ...f0, yearZhi: ZHI12[(((y - 4) % 12) + 12) % 12] }, couple).minor;
+  const clear = years.length ? Array.from({ length: 12 }, (_, k) => y0 + k).find((y) => !allMinor(y).some((x) => x.includes('婚凶年') || x.includes('太岁冲'))) : undefined;
+  if (clear) years.push(`往后最近一个不逢婚凶年、太岁冲的是 ${clear} 年`);
   const byWho = new Map<string, number[]>();
   for (let n = 1; n <= 12; n++)
     for (const x of coupleChecks({ ...f0, monthNo: n }, couple).minor) {
@@ -358,7 +368,8 @@ export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple
   return { tier, why: [...hunY, ...shanY].map((w) => w.replace(/，降一等$/, '')) };
 }
 
-export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zhu): AlmanacBasisAnswer {
+/** tzShift：设备所在时区比北京快几分钟（第五轮 O-03），只影响时辰的交节前后。 */
+export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zhu, tzShift = 0): AlmanacBasisAnswer {
   const t = today(date);
   const f = t.facts;
   const rows: AlmanacBasisRow[] = [
@@ -374,7 +385,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   ];
   const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple) : null;
   // 时辰只有一个结论（D-0014）：诸书合看、按事、「我家」都由 server/shichen.ts 统一算，与「今日」同一张盘。
-  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple) : null;
+  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift) : null;
   return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}) };
 }
 
@@ -422,6 +433,13 @@ function coupleOf(v: unknown): Couple | undefined | null {
   return c;
 }
 
+/** 设备时区（东经为正的分钟数，如洛杉矶 -480）→ 比北京快几分钟；不给是 0（按北京），不对给 null（第五轮 O-03）。 */
+function tzShiftOf(v: unknown): number | null {
+  if (v === undefined || v === null || v === '') return 0;
+  const n = Number(v);
+  return Number.isInteger(n) && Math.abs(n) <= 840 ? n - 480 : null;
+}
+
 /** 免费部分：GET /api/almanac/day、/ziliao、/month 与 /teaser（选日子预告）。 */
 export function answerFree(path: string, params: URLSearchParams, now = new Date()): Answer {
   if (path === '/api/almanac/day') {
@@ -430,7 +448,8 @@ export function answerFree(path: string, params: URLSearchParams, now = new Date
   }
   if (path === '/api/almanac/ziliao') {
     const d = params.get('d');
-    return validDay(d) ? { status: 200, body: todayZiliao(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
+    const tz = tzShiftOf(params.get('tz'));
+    return validDay(d) && tz !== null ? { status: 200, body: todayZiliao(d, tz), cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
   if (path === '/api/almanac/month') {
     const m = params.get('m');
@@ -472,7 +491,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 第三轮 D-03（D-0020）：再给本月最好那一天的日期与等级（best；并列几天给 ties），与会员「最吉」同一个挑法；理由、时辰、其余候选仍不给。
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier } } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; late?: string; chong?: string }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier } } {
   const all = eventMonth(month, event, couple, zhu).days;
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
@@ -481,7 +500,12 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const day = good[0] ? Number(good[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
-  if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length }, ...dayOf };
+  // 第五轮 F-01：这天交节以后才能用（或没有能用的时辰）的，免费那一句也写明；F-33：这天冲家里另一位的，写明冲谁
+  const late = good.length ? /^(只有\S+以后能用|这天没有能用的时辰)：/.exec(good[0].cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)) ?? '')?.[1] : undefined;
+  const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
+  const nv = zhu?.nv?.[1];
+  const chong = good.length && nv && ZHI12.indexOf(good[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
+  if (good.length) return { top: good.length - flat, flat, part, best: { date: good[0].date, tier: tierOf(good[0]), ties: good.filter((d) => compareZonghe(d, good[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}) }, ...dayOf };
   const yd = eventYear(month, event, couple, zhu).days.filter((d) => !from || d.date >= from);
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期；第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
@@ -508,8 +532,9 @@ export function answerMember(body: unknown): Answer {
     return { status: 200, body: eventYear(body.month, event as EventId, couple, zhu) };
   }
   if (body.kind === 'basis') {
-    if (!validDay(body.date)) return { status: 400, body: { error: 'bad-request' } };
-    return { status: 200, body: basisOf(body.date, event as EventId | undefined, couple, zhu) };
+    const tz = tzShiftOf(body.tz);
+    if (!validDay(body.date) || tz === null) return { status: 400, body: { error: 'bad-request' } };
+    return { status: 200, body: basisOf(body.date, event as EventId | undefined, couple, zhu, tz) };
   }
   if (body.kind === 'leaf') {
     if (!validDay(body.date) || !zhu) return { status: 400, body: { error: 'bad-request' } };

@@ -4,6 +4,7 @@
 import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, jiBody, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { lateHead } from './rank';
 
 export interface ShareImageContent {
   date: string;
@@ -18,6 +19,8 @@ export interface ShareImageContent {
   note?: string;
   /** 「平」是古书都说可以、因别的不利降下来的（第四轮 E-02：印章下写「古书说法不一」不对）。 */
   flatDown?: boolean;
+  /** 交节当天只有交节以后能用、或没有能用的时辰（第五轮 F-01）：不盖「好日子」章。 */
+  late?: string;
 }
 
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
@@ -27,11 +30,13 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
   const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.hours, s.chong, s.fang].filter((x): x is string => !!x);
-  return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length };
+  return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false): { text: string; color: string; sub: string } {
+export function sealOf(tier: string, flatDown = false, late = ''): { text: string; color: string; sub: string } {
+  // 第五轮 F-01：等级是上吉、次吉，但这天交节以后才能用（或没有能用的时辰）——不盖「好日子」章，写明
+  if (late && (tier === '上吉' || tier === '次吉')) return { text: '留意', color: '#3f6b4f', sub: `等级：${tier}，但${late}` };
   if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: RED, sub: `等级：${tier}` };
   if (tier === '平') return { text: '可考虑', color: '#3f6b4f', sub: flatDown ? '等级：平（古书都说可以，因另有不利降等）' : '等级：平（古书说法不一）' };
   return { text: '不宜', color: '#4a4a46', sub: `等级：${tier}` };
@@ -125,7 +130,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   text(x.date, 430 + dy, `700 92px ${SERIF}`);
   text(`${x.week} · ${x.lunar}`, 510 + dy, `44px ${SANS}`, '#444');
   // 等级印章
-  const seal = sealOf(x.tier, x.flatDown);
+  const seal = sealOf(x.tier, x.flatDown, x.late);
   ctx.strokeStyle = seal.color;
   ctx.lineWidth = 8;
   ctx.strokeRect(W / 2 - 190, 570 + dy, 380, 170);

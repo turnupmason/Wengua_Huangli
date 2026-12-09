@@ -139,7 +139,7 @@ export function jiesuOf(date: string): [string, string][] {
 type Yunqi = { ganzhi: string; dayun: { wuxing: string; taiguo_buji: string; yin: string; ji: string }; sitian: string; zaiquan: string; zhuyun: string[]; keyun: string[]; kezhu: { step: string; keqi: string; zhuqi: string; note: string }[]; source_line: number };
 type ZhuyueData = { days: Record<string, string[]>; _doubtful: { day: string; month: number; read: string; note: string }[] };
 
-export function todayZiliao(date: string): AlmanacZiliao {
+export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   const f = dayFacts(date);
   const [y, m, d] = date.split('-').map(Number);
   const lunar = Solar.fromYmd(y, m, d).getLunar();
@@ -188,7 +188,7 @@ export function todayZiliao(date: string): AlmanacZiliao {
   });
 
   // 3、4 时辰
-  const h = shichenOf(date);
+  const h = shichenOf(date, undefined, undefined, undefined, tzShift); // 第五轮 O-03：时辰按当地钟点比交节
   sections.push(...h.sections);
 
   // 8 喜神、财神、贵神

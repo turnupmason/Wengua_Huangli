@@ -68,7 +68,8 @@ describe('第 4、5 点：退一步（等级不放宽，只另列）', () => {
 describe('第 6 点：交节当天能用的时辰只剩交节后一两个时，卡上直说', () => {
   it('动土 2027-01-05（22:10 交小寒，房子坐午）：整天等级仍按交节后；写明这天没有能用的时辰', () => {
     const d = day(eventMonth('2027-01', 'dongtu', undefined, { gz: '庚午', shan: '午' }), '2027-01-05');
-    expect(d.cautions[0]).toMatch(/^这天没有能用的时辰：北京时间22时10分交节以前/);
+    expect(d.cautions[0]).toMatch(/^这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天/); // 第五轮 O-09：并成一句
+    expect(d.cautions.filter((c) => c.includes('交小寒'))).toHaveLength(1);
   });
 });
 
@@ -98,7 +99,8 @@ describe('第 9、10 点：民俗、节令只提醒，不降等', () => {
     expect(cau('kaoshi', '2027-08-16')).not.toContain('中元');
   });
   it('清明、冬至、初一十五：按节令办，不必另择；等级与不加提醒时相同', () => {
-    expect(cau('saomu', '2027-04-05')).toContain('这天是清明：按节令扫墓、上坟的，照习俗办就行，按节令办，不必另择');
+    expect(cau('saomu', '2027-04-05')).toContain('这天是清明：按节令扫墓、上坟的，照习俗当天办，不必另挑日子'); // 第五轮 F-21：不再说两遍
+    expect(cau('saomu', '2027-04-05')).not.toContain('清明当日：俗例扫墓');
     expect(cau('jisi', '2026-12-22')).toContain('这天是冬至');
     expect(cau('qifu', '2026-12-09')).toContain('这天是农历初一');
     for (const [e, d] of [['saomu', '2027-04-05'], ['jisi', '2026-12-22'], ['qifu', '2026-12-09']] as const) expect(judgeAs(e, d).level).toBe(judge(e, d).level);

@@ -88,6 +88,6 @@ describe('只加提醒（不改等级）', () => {
   });
   it('R25 婚嫁：农历初一周堂值夫或值妇', () => {
     const d = first((f) => f.lunarDay === 1);
-    expect(has(judge('jiaqu', d, { bride: '子', groom: '午' }).cautions, '周堂值夫或值妇')).toBe(true);
+    expect(has(judge('jiaqu', d, { bride: '子', groom: '午' }).cautions, '周堂值')).toBe(true); // 第五轮 F-71：写明值夫还是值妇
   });
 });
