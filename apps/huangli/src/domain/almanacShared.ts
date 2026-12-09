@@ -415,12 +415,12 @@ export const isGood = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => TIERS.
  * 第 12 点：葬事的退一步按离今天最近排（丧事不能等），列最近的几天「平」以上的日子供和师傅商量。
  */
 const SOFT_YEAR = /^房子坐向（\S+山）今年逢(年克|阴府)/;
-export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>>(days: T[], grave = false): T[] {
+export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'> & { cautions?: string[] }>(days: T[], grave = false): T[] {
   const as = (d: T) => ({ ...d, zonghe: { ...d.zonghe!, tier: d.zonghe!.unYear!.tier } });
-  return days
-    .filter((d) => { const u = d.zonghe?.unYear; return !!u && !isGood(d) && TIERS.indexOf(u.tier) <= (grave ? 2 : 1) && (grave || u.why.filter((w) => !SOFT_YEAR.test(w)).length <= 1); })
-    .sort((a, b) => (grave ? (a.date < b.date ? -1 : 1) : compareZonghe(as(a), as(b))))
-    .slice(0, grave ? 3 : 10);
+  const ok = days.filter((d) => { const u = d.zonghe?.unYear; return !!u && !isGood(d) && TIERS.indexOf(u.tier) <= (grave ? 2 : 1) && (grave || u.why.filter((w) => !SOFT_YEAR.test(w)).length <= 1); });
+  // 第六轮 F-86（D-0023 第 11 点）：丧事退一步按日子先后，除夕、大年初一、辰日这类俗忌日有别的日子时不排第一
+  if (grave) return nearFirst(ok.map((d) => ({ ...d, cautions: d.cautions ?? [] })) as (T & { cautions: string[] })[]).slice(0, 3);
+  return ok.sort((a, b) => compareZonghe(as(a), as(b))).slice(0, 10);
 }
 /** 丧事不能等（1.26.0，D-0022 第 12 点）：安葬（出殡下葬）、斩草破土、成服戴孝按离今天最近的可用日子排先后，等级照标。 */
 export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu']);

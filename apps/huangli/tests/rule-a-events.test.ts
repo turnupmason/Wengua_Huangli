@@ -99,7 +99,7 @@ describe('安葬（安葬吉日、殡葬忌七星）', () => {
     expect(has(j.ji, '收日')).toBe(true);
     expect(has(judge('anzang', '2027-01-03').ji, '天贼日')).toBe(true);
     expect(has(j.cautions, '亡人或孝子属马者不用')).toBe(true);
-    expect(has(j.cautions, '请师傅复核')).toBe(true);
+    expect(has(j.cautions, '讲究的人家可以再请师傅看')).toBe(true); // 第六轮 F-75
   });
 });
 

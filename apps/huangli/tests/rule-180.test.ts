@@ -45,7 +45,7 @@ describe('R20 安葬补判重丧、重复、天罡河魁、阴阳错', () => {
     expect(has(judge('anzang', first((f) => f.monthNo === 1 && f.ganzhi === '庚戌')).ji, '阴错日')).toBe(true);
   });
   it('提示只剩勾绞、土禁、八座冰消', () => {
-    expect(has(judge('anzang', '2027-03-27').cautions, '勾绞、土禁、八座冰消尚未计入')).toBe(true);
+    expect(has(judge('anzang', '2027-03-27').cautions, '另有几种讲究（勾绞、土禁、八座冰消）这里没有算')).toBe(true);
   });
 });
 

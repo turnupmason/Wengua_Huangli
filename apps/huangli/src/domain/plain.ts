@@ -365,7 +365,9 @@ export function plainLine(s0: string): string {
   if ((m = /^女命(勾绞|当梁)日（(属.)忌(\S)日）$/.exec(s))) return `按女方生肖（${m[2]}），这天（${m[3]}日）是「${m[1]}日」，古书说不宜嫁娶`;
   if (s.startsWith('女命行嫁大利月出《玉匣记》')) return DALIYUE_NOTE.replace(/。$/, '');
   if ((m = /^岁破日（日支(\S)冲太岁(\S)）$/.exec(s))) return `这天是岁破日（这天的${m[1]}和今年的太岁${m[2]}相冲），古书说诸事不宜`;
-  if ((m = /^日冲(属.)：(亡人或孝子|宅主)(属.)者不用.*$/.exec(s))) return `这天冲${m[1]}的人：${m[2] === '宅主' ? '房主' : '去世的人或孝子'}${m[3]}的不要用这天`;
+  // 第六轮 F-22、A-16（D-0023 第 6 点）：过世的人属这个的，安葬降一等；孝子属这个的只提醒——不再说「不要用这天」
+  if ((m = /^日冲(属.)：亡人或孝子(属.)者不用.*$/.exec(s))) return `这天冲${m[1]}的人：过世的人${m[2]}的，安葬降一等（填了过世的人的生日会自动算进去）；${m[2]}的孝子当天留意即可`;
+  if ((m = /^日冲(属.)：(宅主)(属.)者不用.*$/.exec(s))) return `这天冲${m[1]}的人：房主${m[3]}的不要用这天`;
   if (s.startsWith('白虎入中宫：忌坐中席')) return '这天是「白虎入中宫」日，古书说宴席不宜坐正中的位子';
   if ((m = /^(春|夏|秋|冬)不作(\S)门$/.exec(s))) return `${m[1]}天不宜造${m[2]}门（大门朝${m[2]}的才要留意）`;
   if ((m = /^(上梁|殡葬日)忌二十八宿中七星：(.+?)（今日(\S)宿）$/.exec(s))) return `这天值日的是${m[3]}宿，古书说${m[1] === '上梁' ? '上梁' : '出殡下葬'}碰上${m[3]}宿不吉（角、亢、奎、娄、鬼、牛、星这七个星宿都忌）`; // 第五轮 F-64：直接说这个宿为什么不行
@@ -447,9 +449,11 @@ export function plainBooks(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string): 
  */
 /** o.up：靠「我家」升了一等时的半句（第五轮 A-14：「可以办，有两部书不太赞成」推不出次吉）。 */
 /** o.pros：不宜的日子下面还列着几处有利（第五轮 A-39：「古书都不赞成」下面又有「✓ 有利」）。 */
-export function plainLead(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string, o: { why?: string; bad?: number; up?: string; pros?: number } = {}): string {
+/** first：最要紧的降等原因（第六轮 F-53：出行逢归忌、往亡），紧跟几部书那一句说，不等「另 3 条」展开。 */
+export function plainLead(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string, o: { why?: string; bad?: number; up?: string; pros?: number; first?: string } = {}): string {
   let b = plainBooks(z, tier);
   if (o.up) b += `（${o.up}）`;
+  if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
   if (o.why && b.endsWith('但另有不利')) b = b.replace(/另有不利$/, o.why);
   else if (o.bad && b === ALL_SEVEN) b = b.replace(/）$/, `；另有${CN[o.bad] ?? o.bad}处小不利，见下）`);
   else if (o.bad && /^(说到的 \d+ 部古书都赞成|只有一部书说到，它赞成)$/.test(b)) b += `（另有${CN[o.bad] ?? o.bad}处小不利，见下）`;
@@ -627,9 +631,11 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if (w.startsWith('杨公忌日：')) lines.push('这天逢杨公忌：老说法只管婚嫁、动土这类大事，这件事不降等');
     // 第六轮 F-01：往亡、气往亡、归忌降一等由留意那一句说（plainLine），这里不再说一遍
     else if (/^(往亡|气往亡|归忌)\S*日（/.test(w)) continue;
-    else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶)）)?$/.exec(w))) {
+    else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶|伏断)）)?$/.exec(w))) {
       put(`这天${HH[m[1]]}`, m[1] === '黄道' || m[1] === '可用');
-      if (m[2]) put(`值日的${m[2]}宿古书说${m[5] === '吉' ? '吉利' : '不吉'}`, m[5] === '吉');
+      // 第六轮 F-20（D-0023 第 9 点）：伏断日不拿值日宿当吉利理由，只写一句提醒
+      if (m[2] && m[5] === '伏断') lines.push(`这天是伏断日（${m[2]}宿值日）：有的书说伏断日诸事难成，七部古书合看不算这一条（《协纪辨方书》不取），只提醒`);
+      else if (m[2]) put(`值日的${m[2]}宿古书说${m[5] === '吉' ? '吉利' : '不吉'}`, m[5] === '吉');
     } else put(hunPlain(w), false); // 其余是婚嫁冲刑、婚凶年等不利项
   }
   return { summary: plainVotes(z), lines, good, bad };
@@ -659,7 +665,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^天比地冲（\S+对(\S)\S）/, (m, _w, of) => `这天和${of(m[1])}出生年天干相同、地支相冲：《协纪辨方书》说要避，《永吉通书》说不必`],
   // 第六轮 F-07：「一种凶煞」吓人（求医分享图也印），说成小有不利
   [/^本命羊刃日（(\S)命/, (m, _w, of) => `这天是${of(m[1])}出生年的「羊刃」日（小有不利）`],
-  [/^本命天罡四煞（(\S)命/, (m, _w, of) => `这天是${of(m[1])}出生年的「四煞」日（小有不利）`],
+  // 第六轮 F-71：写明推法出处
+  [/^本命天罡四煞（(\S)命忌(\S)日）/, (m, _w, of) => `这天是${of(m[1])}出生年的「四煞」日（小有不利；《协纪辨方书》卷三十三：属${['寅午戌', '申子辰', '巳酉丑', '亥卯未'].find((g) => g.includes(m[1]))!.split('').map((z) => ANIMAL_OF[z]).join('、')}的忌${m[2]}日）`],
   [/^本命旬空日（(\S)/, (m, _w, of) => `这天是${of(m[1])}出生年的「空亡」日，古书说办事容易落空`],
   [/^月建\S冲本命(\S)/, (m, _w, of) => `这个月和${de(of(m[1]))}生肖相冲（比当天相冲轻，只提醒）`],
   [/^太岁\S冲本命(\S)/, (m, _w, of) => `今年太岁冲${de(of(m[1]))}生肖，整年都要留意（只提醒，不降等；民间习惯年初拜太岁）`],

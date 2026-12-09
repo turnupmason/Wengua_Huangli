@@ -11,6 +11,18 @@ import { hunPlain, minnanJi, plainCaution, plainLead, plainXz, plainYxj, plainZo
 // 1.26.0（D-0022 第 1、8、9 点）：第一项再加交节以后才能用、俗忌（节令喜事、鬼月、闽台通书忌等）
 const KEY_LOSS = ['这天要留意的事多，同级排在后面', '有古书不赞成（那一天说到的书都赞成）', '与出生年、门的朝向（房子或店门）配合较差', '说可以的古书比它少、说不宜的比它多', '碰上的凶神按《协纪辨方书》算更重', '少了天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处少、坏处多', '《臞仙肘后神枢》的等级较低', '不是黄道日', '值日星宿古书说不吉', '《玉匣记》不是上吉'];
 
+/** 同级时这一天赢在哪一项（与 KEY_LOSS 同序；第六轮 F-17：最吉卡上一句说清书少的为什么排前）。 */
+const KEY_WIN = ['别的日子要留意的事更多', '说到的古书都赞成', '和出生年、门的朝向配合更好', '说可以的古书更多', '碰上的凶神更轻', '有天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处更多', '《臞仙肘后神枢》的等级更高', '是黄道日', '值日星宿古书说吉', '《玉匣记》说上吉'];
+/** 最好的一天和同级排第二的比，赢在哪一项：「同为上吉的还有 3 天，这天排前：和出生年配合更好」；没有同级的给空。 */
+export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[]): string {
+  const peers = sorted.filter((d) => d !== best && tierOf(d) === tierOf(best));
+  if (!peers.length || !best.zonghe || !peers[0].zonghe) return '';
+  const [ka, kb] = [best.zonghe.key, peers[0].zonghe.key];
+  const i = ka.findIndex((x, j) => x !== kb[j]);
+  const fewer = peers.some((d) => (d.zonghe?.yes.length ?? 0) > best.zonghe!.yes.length);
+  return i < 0 ? '' : `同为${tierOf(best)}的还有 ${peers.length} 天，这天排前：${KEY_WIN[i]}${fewer && i !== 3 ? '（说可以的书多少排在这一项后面才比）' : ''}`;
+}
+
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
 
 /** 为什么是这一天：一句几部书怎么说，再只列有利的几条（最吉日不列凶话，AI 用户 u4、n1、n2）。 */
@@ -89,6 +101,8 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
   if (first && /^这天是黑道日/.test(first)) return `这天按黄道黑道的通用说法是黑道日；那是不论办什么事的说法，对这件事几部古书合看仍是「${z.tier}」，不用太担心`;
   if (first) return first;
+  // 第六轮 F-20：伏断日最吉卡也提一句（不算进等级）
+  if (z.why.some((w) => /（伏断）$/.test(w))) return '这天是伏断日：有的书说诸事难成，七部古书合看不算，只提醒';
   return minnanJi(d.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌；官修《协纪辨方书》不忌，本 App 不降级' : '';
 }
 
@@ -163,7 +177,7 @@ export function kidOrder<T extends AlmanacJudgedData>(days: T[], from: string, s
   return days.filter((d) => d.date >= from && d.date <= until && isGood(d) && !noHourDay(d)).sort((a, b) => Number(tierOf(a) === '平') - Number(tierOf(b) === '平') || (a.date < b.date ? -1 : 1));
 }
 /** kidFrom：宝宝的事从满月（百日）那天起按远近排（kidOrder）。 */
-export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string; byDate?: boolean; kidFrom?: string; kidLabel?: string } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[]; byDate?: boolean } {
+export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string; byDate?: boolean; kidFrom?: string; kidLabel?: string } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[]; byDate?: boolean; lead?: string } {
   const cmp = compareWith(first);
   const eq = (a: AlmanacJudgedData, b: AlmanacJudgedData) => same(a, b) && (!first || first.of(a) === first.of(b));
   // 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰的，不当最吉、本月最好
@@ -189,7 +203,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   const best = good.length ? good.filter((d) => eq(d, good[0])) : [];
   const last = bad[bad.length - 1];
   const worst = last ? bad.filter((d) => eq(d, last)) : [];
-  return { best, worst, behind: behindOf(good, best, shan, first, opts) };
+  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && good[0] ? { lead: leadWhy(good[0], good) } : {}) };
 }
 
 export const RANK_RULE = [

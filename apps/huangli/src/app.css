@@ -112,6 +112,7 @@ html[data-fs='3'] { font-size: 150%; }
 .alm-bar > span { min-width: 0; }
 .alm-bar small { font-size: var(--fs-sm); white-space: nowrap; }
 .alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-bar button.is-flat { background: var(--card); color: var(--mo); border: 1px solid var(--rule-2); white-space: normal; }
 /* 深色模式：浮条跟页面同一色系（原来是米色底，跟深色页面脱节；AI 用户 n4） */
 @media (prefers-color-scheme: dark) { .alm-bar { background: #26302c; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
 

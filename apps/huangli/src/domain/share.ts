@@ -33,14 +33,19 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
   const span = windowText(win ?? '辰巳午未申酉戌');
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
-  return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}`;
+  // 第六轮 F-62：一个好时辰都没有时，分享里也给退路——时段里不凶的时辰，没有就直说另挑一天
+  const w = win ?? '辰巳午未申酉戌';
+  const calm = am ? [] : byClock(hours.filter((h) => w.includes(h.zhi) && !/凶/.test(h.verdict) && !ban?.has(h.zhi) && !jieTag(h))).slice(0, 2);
+  const way = am ? '' : calm.length ? `；不凶的有${calm.map((h) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
+  return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}${way}`;
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
 export const HOURS_LINE = /^(好时辰|\d+–\d+ 点没有)/;
 /** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
-export const BANQUET_LINE = '开席不另择时，落在不凶的时辰即可';
+// 第六轮 F-82（D-0023 第 15 点）：满月酒、宴客写「开席不择时」
+export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）';
 /**
  * 开席一行（第五轮 A-48）：午宴（午、未时）或晚宴（酉、戌时）那几个时辰全标凶时，不能只说「落在不凶的时辰」（等于说办不了）：
  * 说清开席古书没有另外的忌，按习惯开席也可以。
@@ -48,7 +53,7 @@ export const BANQUET_LINE = '开席不另择时，落在不凶的时辰即可';
 export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): string {
   const allBad = (zs: string) => { const hs = (hours ?? []).filter((h) => zs.includes(h.zhi)); return hs.length > 0 && hs.every((h) => /凶/.test(h.verdict)); };
   const slot = [allBad('午未') && '午宴（11–15 点）', allBad('酉戌') && '晚宴（17–21 点）'].filter(Boolean);
-  return slot.length ? `${BANQUET_LINE}；这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，介意的请师傅再看` : BANQUET_LINE;
+  return slot.length ? `开席不择时：这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，介意的请师傅再看` : BANQUET_LINE;
 }
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
@@ -110,6 +115,8 @@ export function chongLine(ganzhi: string, o: { names?: string[]; known?: boolean
   const a = chongOf(ganzhi);
   if (!a) return '';
   const head = `这天冲属${a}、煞${SHA[ganzhi[1]]}`;
+  // 第六轮 F-48：考试、理发这类个人小事只按本人，冲到不去办的家里人不提
+  if (o.small) return head;
   if (o.names?.length) return `${head}；冲到${o.names.join('、')}（属${a}），只作提醒，办事时留意`;
   return o.known || o.small ? head : `${head}；属${a}的家人当天留意即可`;
 }

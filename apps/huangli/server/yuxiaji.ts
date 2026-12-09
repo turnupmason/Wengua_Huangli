@@ -897,7 +897,7 @@ export const EVENTS: EventRule[] = [
       if (sp) out.push(sp);
       return out;
     },
-    notes: (f) => [`日冲属${f.chong}：亡人或孝子属${f.chong}者不用（忌冲亡人命、孝子命）`, '勾绞、土禁、八座冰消尚未计入，请师傅复核'],
+    notes: (f) => [`日冲属${f.chong}：亡人或孝子属${f.chong}者不用（忌冲亡人命、孝子命）`, '另有几种讲究（勾绞、土禁、八座冰消）这里没有算，讲究的人家可以再请师傅看'], // 第六轮 F-75：家用不说「尚未计入，请师傅复核」
   },
   {
     id: 'chuling', label: '除灵', section: '除灵罢服吉日', yi: '除', ji: '破',

@@ -207,8 +207,12 @@ export function jieSay(hours: H[]): string {
   if (!pre.length) return '';
   const n = pre.flatMap((h) => h.notes ?? []).find((x) => x.startsWith('交节注意'));
   const m = n ? /在(.+?)交(\S+?)之前/.exec(n) : null;
-  const good = pre.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict));
-  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${pre.length >= 6 ? '时辰' : `${pre.map((h) => h.zhi).join('、')}时`}仍属上个月，不进推荐${good.length ? `；时辰盘上${good.map((h) => h.zhi).join('、')}时标的「${[...new Set(good.map((h) => h.verdict))].join('、')}」是按交节以后的月份算的，这几个时辰在交节前，不作数` : ''}`;
+  // 第六轮 F-14：跨交节的那个时辰（如亥时 21–23 点，22:10 交节），交节以后的后半段按这个月算，能用就说出来，不和「不作数」混在一起
+  const half = pre.filter((h) => h.notes?.some((x) => x.startsWith('交节注意') && x.includes('有一部分')));
+  const whole = pre.filter((h) => !half.includes(h));
+  const good = whole.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict));
+  const halfOk = half.filter((h) => !/凶/.test(h.verdict));
+  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，不进推荐${good.length ? `；时辰盘上${good.map((h) => h.zhi).join('、')}时标的「${[...new Set(good.map((h) => h.verdict))].join('、')}」是按交节以后的月份算的，这几个时辰在交节前，不作数` : ''}${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时${m[1]}以后的那半段已交节，按这个月算是「${halfOk[0].verdict}」，能用的就是这半段` : ''}`;
 }
 /**
  * 时段里没进推荐、但也能用的（第五轮 C-06：时段内的次吉既不推荐也不列避开，没说为什么）：有大吉、吉时没轮上的次吉，
