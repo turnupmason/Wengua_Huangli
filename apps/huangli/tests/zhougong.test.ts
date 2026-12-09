@@ -69,10 +69,9 @@ describe('周公解梦：按梦象匹配', () => {
     expect(r).toContain('行路逢雨有酒食');
     expect(r).not.toEqual(expect.arrayContaining(['狂风大雨人死亡']));
     expect(r).not.toEqual(expect.arrayContaining(['阴雨晦暗主凶事']));
-    // 梦里真有狂风大雨，才列，且排在吉句之后
+    // 梦里真有狂风大雨，才列；D-0022 第 39 点（I-14）起按贴合度排，最贴近的这一句在前
     const s = hit('梦见刮大风下大雨');
-    expect(s).toContain('狂风大雨人死亡');
-    expect(s.indexOf('狂风大雨人死亡')).toBeGreaterThan(s.indexOf('天晴雨散百忧去'));
+    expect(s[0]).toBe('狂风大雨人死亡');
   });
   it('梦见死去的母亲：先亡尊长最前，再是死人、尊长；不拆出「天」「死」之外的杂项', () => {
     const r = hit('梦见死去的母亲');
@@ -143,11 +142,7 @@ describe('周公解梦：第三轮试用', () => {
 });
 
 describe('周公解梦：第四轮试用', () => {
-  it('凶句一律在吉、平之后；只沾一个字的凶句、多出凶象的句子不列（k6 n2 m1 k8）', () => {
-    for (const q of ['梦见一条蛇', '梦见手机掉进水里', '梦见蛇盘在床上', '梦见刮大风下大雨']) {
-      const r = matchZhougong(all, q).map((e) => e.jx);
-      expect(r.slice(r.indexOf('凶') < 0 ? r.length : r.indexOf('凶')).every((j) => j === '凶')).toBe(true);
-    }
+  it('只沾一个字的凶句、多出凶象的句子不列（k6 n2 m1 k8；凶句排后改为按贴合度排，见 D-0022 第 39 点 I-14）', () => {
     expect(hit('梦见自己搬进新房子，房间里很亮')).not.toContain('屋宅无人主死亡');
     expect(hit('梦见一条蛇')).not.toEqual(expect.arrayContaining(['蛇随人去妻外心']));
     expect(hit('梦见一条蛇')).not.toEqual(expect.arrayContaining(['龙蛇杀人主大凶']));
@@ -172,11 +167,9 @@ describe('周公解梦：第四轮试用', () => {
 });
 
 describe('周公解梦：第五轮试用', () => {
-  it('I-14：平句排在吉句之后；I-06：指甲不拆出甲、鞋子丢了不配穿鞋；I-46：钱按季节说', () => {
-    for (const q of ['梦见蛇', '梦见下雨', '梦见钱', '梦见鱼']) {
-      const jx = matchZhougong(all, q).map((e) => e.jx);
-      expect(jx.join(''), q).toMatch(/^吉*平*凶*$/);
-    }
+  it('I-14（D-0022 第 39 点）：按贴合度排，最贴近的在前；I-06：指甲不拆出甲、鞋子丢了不配穿鞋；I-46：钱按季节说', () => {
+    expect(hit('梦见手机掉进水里')[0]).toBe('自跌水中不出凶'); // n1：最贴近的一句不再排到第 7
+    expect(hit('梦见一条蛇')[0]).toBe('蛇蛟人主得大财');
     expect(hit('梦见做美甲，指甲断了').some((j) => j.includes('甲'))).toBe(false);
     expect(hit('梦见穿婚纱在海边，鞋子丢了一只').some((j) => /著|穿/.test(j))).toBe(false);
     const qian = all.find((x) => x.ju === '钱春夏吉秋冬凶')!;

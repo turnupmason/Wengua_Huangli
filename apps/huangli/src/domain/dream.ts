@@ -274,8 +274,8 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
     .slice(0, limit)
     .map((x) => x.e);
   if (isTaiDream(raw)) scored.sort((a, b) => Number(!/贵子|生子/.test(a.duan)) - Number(!/贵子|生子/.test(b.duan))); // 胎梦句在前
-  // 凶句一律放在吉、平之后（第四轮 I-09 I-17：凶句不先出）；第五轮 I-14：「平」句排在吉句之后
-  return [...scored.filter((e) => e.jx === '吉'), ...scored.filter((e) => e.jx === '平'), ...scored.filter((e) => e.jx === '凶')];
+  // D-0022 第 39 点（I-14）：按和梦贴近的程度排（同样贴近的，吉、平在凶前），不再把吉句一律提到前面
+  return scored;
 }
 
 /** 断语里的旧说法 → 今天的说法（只换词，不添意思）。 */

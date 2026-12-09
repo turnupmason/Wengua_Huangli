@@ -35,6 +35,8 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     };
     // 今日：黄道吉日（2026-12-24 成日），从日期切换那一行起
     await shot('today', '/#/today', () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top + scrollY - 12, r.top + scrollY + 588]; }, '2026-12-24');
+    // 今日吉凶（D-0022 第 39 点，N-06：场景大卡改今日吉凶、结婚、搬家）：同一天撕页从日子到总评那一句
+    await shot('jixiong', '/#/today', () => { const a = document.querySelector('.leaf').getBoundingClientRect(); const b = document.querySelector('.leaf-sum').getBoundingClientRect(); return [a.top + scrollY - 8, b.bottom + scrollY + 14]; }, '2026-12-24');
     // 搬家：本月最好的一天与「为什么不是其他日子」，不含最凶
     await shot('pick', '/#/pick?e=banjia&m=2027-01', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
     // 婚嫁：本月最好的一天（这对新人 2027-10 只有一天上吉，其余是「平」，不截候选列表，第四轮 N-38）

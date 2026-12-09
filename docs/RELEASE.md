@@ -14,6 +14,7 @@
 | R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
 | R9 | 黄历内购商品：`huangli.member.monthly` $5.99、`huangli.member.yearly` $29.99，3 天免费试用（D-0017，2026-12-07 由 $14.99／$69.99 改）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购待壳 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
+| R11 | 黄历 Worker 设密钥 `SHARE_SIGNING_KEY`（随机长串，`npx wrangler secret put SHARE_SIGNING_KEY`）：选日子分享链接的签名（D-0022 第 33 点，`server/shareSign.ts`）。不设时分享链接不带签名，收件人打开只引导自己查、不显示等级；换密钥后旧链接核对不上 | R2 | 未执行 |
 
 ## 首发平台判断
 

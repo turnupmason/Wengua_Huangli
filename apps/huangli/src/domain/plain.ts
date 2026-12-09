@@ -2,7 +2,7 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, type AlmanacZonghe, type EventId } from './almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type AlmanacZonghe, type EventId } from './almanacShared';
 
 const BOOK: Record<string, string> = { 玉匣记: '《玉匣记》', 协纪辨方书: '《协纪辨方书》', 诹吉便览: '《诹吉便览》', 鳌头通书: '《鳌头通书》' };
 // 没在表里的书名也加书名号（AI 用户 u1、u3、u5：「董公选择日要览说不宜」）
@@ -81,7 +81,7 @@ export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '
     const all = yiTop(xs0);
     const common = all.filter((x) => COMMON.includes(LABEL_ID.get(x)!));
     const xs = common.length ? common : all;
-    return `${xs.slice(0, 3).join('、')}${xs0.length > Math.min(3, xs.length) ? '等' : ''}`;
+    return `${xs.slice(0, 3).map(showLabel).join('、')}${xs0.length > Math.min(3, xs.length) ? '等' : ''}`;
   };
   // 月忌、杨公忌与「诸事不宜」同一套写法（第四轮 A-06：12/13 月忌写「平常的一天」，12/22 月忌写「诸事不宜」）
   const wang = laoJi(ji);

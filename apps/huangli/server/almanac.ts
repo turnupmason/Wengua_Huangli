@@ -16,6 +16,7 @@
  */
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
+import { signShare, verifyShare } from './shareSign';
 import { EVENT_LIST, NO_SHAN, RULESET_TAG, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { EVENTS as YXJ_EVENTS, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
@@ -559,6 +560,46 @@ export function answerMember(body: unknown): Answer {
   return { status: 400, body: { error: 'bad-request' } };
 }
 
+/** 房子朝向配日子的免费试用（D-0022 第 30 点，D-16、I-03）：和其他推算一样每台设备试 1 次（客户端记次）。只答营造、搬家这几件事的一天：
+ * 那一天的依据，加那个月排在最前的五天（和「选日子」同一排法）；整月逐日仍是会员。
+ * shortcut: 服务器不计次（与其他推算的试用一样只记在本机），绕过客户端能多问；要严格限次得按账号在服务器计次。 */
+const ZX_TRIAL = new Set<string>(['zhuangxiu', 'dongtu', 'nibi', 'xiuzao', 'shangliang', 'anmen', 'banjia', 'anchuang', 'anzao', 'kaiye']);
+export function answerTrial(body: unknown, now = new Date()): Answer {
+  if (!isObject(body) || body.kind !== 'zuoxiang') return { status: 400, body: { error: 'bad-request' } };
+  const zhu = zhuOf(body.zhu);
+  const tz = tzShiftOf(body.tz);
+  const { date, event } = body;
+  if (zhu === null || tz === null || !validDay(date) || typeof event !== 'string' || !ZX_TRIAL.has(event)) return { status: 400, body: { error: 'bad-request' } };
+  const from = isoDay(now.getTime() - 2 * 86400_000);
+  const days = eventMonth(date.slice(0, 7), event as EventId, undefined, zhu).days.filter((d) => isGood(d) && d.date >= from).sort(compareZonghe).slice(0, 5);
+  return { status: 200, body: { basis: basisOf(date, event as EventId, undefined, zhu, tz), month: { ruleset: RULESET_TAG, days } } };
+}
+
+/**
+ * 给分享链接签名（D-0022 第 33 点，E-11）：会员分享时把链接的参数和算这一天用的「我家」、新人一起交来，
+ * 服务器自己再判一次这一天，等级对得上才签（不替人签改过的结论）；新人生肖、长辈已不在也要和算等级用的一致。
+ */
+export async function answerSign(body: Record<string, unknown>, key?: string): Promise<Answer> {
+  if (!key) return { status: 503, body: { error: 'not-configured' } };
+  const link = typeof body.link === 'string' && body.link.length <= 2000 ? body.link : '';
+  const q = new URLSearchParams(link);
+  const couple = coupleOf(body.couple);
+  const zhu = zhuOf(body.zhu);
+  const e = q.get('e') ?? '';
+  const d = q.get('d');
+  if (couple === null || zhu === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
+  const same = (q.get('b') ?? '') === (couple?.bride ?? '') && (q.get('g') ?? '') === (couple?.groom ?? '') && (q.get('wg') === '1') === !!couple?.noWengGu && (q.get('fm') === '1') === !!couple?.noFumu;
+  if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
+  return { status: 200, body: { s: await signShare(key, q) } };
+}
+
+/** 核对分享链接（免费，谁打开都能核）：q 是链接 # 后问号后面的那一串。 */
+export async function answerVerify(body: unknown, key?: string): Promise<Answer> {
+  if (!key) return { status: 503, body: { error: 'not-configured' } };
+  if (!isObject(body) || typeof body.q !== 'string' || body.q.length > 2000) return { status: 400, body: { error: 'bad-request' } };
+  return { status: 200, body: { ok: await verifyShare(key, new URLSearchParams(body.q)) } };
+}
+
 // ---------------------------------------------------------------- 会员资格
 
 /** 会员资格与到期（账号页显示用）。plan：yearly／monthly＝订阅，permanent＝内部会员，trial＝新账号三天。 */
@@ -662,7 +703,7 @@ export async function memberOf(sub: string, env: AccountEnv, authorization: stri
 /** 整个请求。Worker 与开发服务器共用。 */
 export async function handleAlmanacRequest(
   req: { method: string; path: string; params: URLSearchParams; authorization: string | null; json(): Promise<unknown> },
-  env: AccountEnv & { member?: (authorization: string | null) => Promise<boolean> },
+  env: AccountEnv & { member?: (authorization: string | null) => Promise<boolean>; shareKey?: string },
 ): Promise<Answer> {
   try {
     // 问卦•黄历（2026-12-06）：客户端先问会员资格，好分清「查询中／免费／会员／查询失败」四种状态。
@@ -681,6 +722,8 @@ export async function handleAlmanacRequest(
       const body = await req.json().catch(() => null);
       return isObject(body) ? answerTeaser((k) => (typeof body[k] === 'string' ? (body[k] as string) : null)) : { status: 400, body: { error: 'bad-request' } };
     }
+    if (req.method === 'POST' && req.path === '/api/almanac/trial') return answerTrial(await req.json().catch(() => null));
+    if (req.method === 'POST' && req.path === '/api/almanac/verify') return answerVerify(await req.json().catch(() => null), env.shareKey);
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
     let member: boolean;
     if (env.member) member = await env.member(req.authorization);
@@ -691,7 +734,8 @@ export async function handleAlmanacRequest(
       member = (await memberOf(user.sub, env, req.authorization!)).member;
     }
     if (!member) return { status: 403, body: { error: 'member' } };
-    return answerMember(await req.json().catch(() => null));
+    const body = await req.json().catch(() => null);
+    return isObject(body) && body.kind === 'sign' ? answerSign(body, env.shareKey) : answerMember(body);
   } catch {
     return { status: 500, body: { error: 'unavailable' } };
   }

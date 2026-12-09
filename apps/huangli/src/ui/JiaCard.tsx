@@ -37,7 +37,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false): string {
   return [
     // 第五轮 B-55：旧资料没选以谁为主，摘要不说「以丈夫为主」，说先按谁算
     z && `${zhuPlain(z, j.single)}${j.single ? '' : oneSide(j) ? '（只填了一个人的生日，只按一方算）' : !z.nv ? '' : j.lead ? `（以${jiaNames(j)[wifeLead(j) ? 1 : 0]}为主）` : `（没选以谁为主，先按${jiaNames(j)[0]}算）`}`,
-    at ? (doors.length > 1 ? `按${at.name === '家' ? '家' : nm(at)}挑：${door(at.shan)}` : at.name === '家' ? door(at.shan) : `${nm(at)}${door(at.shan)}`) : noDoors ? '这件事不看房子朝向' : j.noHouse && '不看房子',
+    at ? (doors.length > 1 ? `按${at.name === '家' ? '家' : nm(at)}挑：${door(at.shan)}` : at.name === '家' ? door(at.shan) : `${nm(at)}${door(at.shan)}`) : noDoors ? `${place ? `按${place}挑，` : ''}这件事不看房子朝向` : j.noHouse && '不看房子',
     rest.length && `${at ? '另有' : ''}${rest.map((p) => `${nm(p)}${door(p.shan)}`).join('、')}`,
     kids.length && `孩子：${kids.join('、')}`,
     j.elders?.length && `长辈：${j.elders.map((e) => `${e.name || '长辈'}属${animal(gzOfYear(e.year))}`).join('、')}`,

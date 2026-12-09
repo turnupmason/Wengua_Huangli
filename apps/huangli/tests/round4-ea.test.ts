@@ -73,7 +73,7 @@ describe('E 区：分享', () => {
     const leaf = { date: '2026-12-22', lunarLabel: '冬月初四', ganzhi: '甲寅', huangHei: '黄道', yi: [], ji: ['开市'], jianchu: '成', jieqi: '冬至', festival: '' } as never;
     const t = todayShareText(leaf, [], undefined, false, '喜神东北，财神正北，贵神白天西南、夜里东北。');
     expect(t).toMatch(/· 冬至/);
-    expect(t).toMatch(/宜：这天没有特别宜的事，日常小事照常/);
+    expect(t).toMatch(/宜：没有特别宜办的大事/);
     expect(t).toMatch(/方位：喜神东北，财神正北。/);
   });
   it('E-16：分享链接带「为谁办」，打开时读回来；乱填的不收', () => {
