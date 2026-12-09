@@ -23,7 +23,7 @@ async function selectedState(page) {
 (async () => {
   const browser = await chromium.launch();
   for (const [name, ctxOpts] of [['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }]]) {
-    const ctx = await browser.newContext(ctxOpts);
+    const ctx = await browser.newContext({ ...ctxOpts, timezoneId: 'Asia/Shanghai' }); // 第六轮 O-06：固定东八区，等级不随机器所在地变
     const page = await ctx.newPage();
     // 断言写死 2026-12 的候选：把「今天」定在 2026-11-30，已过去的日子不当候选（第二轮试用）不影响这些断言
     await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));

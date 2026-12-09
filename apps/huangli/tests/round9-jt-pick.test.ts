@@ -151,9 +151,12 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
   });
 });
 
-describe.skip('A-32：最好一天只一个叫法（合入规则组 F-72 后标签按等级叫，A-32 未保留，交主会话定）', () => {
-  it('选日子列表、最吉卡、出日课都不再分「最吉」「本月最好」', () => {
-    for (const f of ['ui/PickView.tsx', 'ui/common.tsx', 'ui/ProView.tsx']) expect(src(f)).not.toMatch(/'最吉'|'本月最好'/);
+describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () => {
+  it('上吉叫「最吉」，次吉叫「本月最好」（两个月以上「最好」），平叫「相对好一点」：最吉卡、选日子列表、出日课首张同一说法', () => {
+    expect(src('ui/common.tsx')).toMatch(/tierOf\(days\[0\]\) === '平' \? '相对好一点' : tierOf\(days\[0\]\) === '上吉' \? '最吉' : scope === '本月' \? '本月最好' : '最好'/);
+    expect(src('ui/common.tsx')).toMatch(/「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」/);
+    expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : '本月最好'\}<\/em>/);
+    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
   });
 });
 

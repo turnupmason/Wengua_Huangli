@@ -860,8 +860,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
   const tsDays = c.pregnant ? good.filter((d) => taishenMonthWarn(d.lunarLabel, it.id)) : [];
   const tsMonths = [...new Set(tsDays.map((d) => /^闰?(.+?月)/.exec(d.lunarLabel)?.[1] ?? ''))].filter(Boolean);
   // 第五轮 G-09：首张的章按它的等级叫：上吉「最吉」，次吉「最好」，平「相对好一点」
-  // 第六轮 A-32：上吉、次吉都叫「最好」，不再分「最吉」
-  const bestSeal = rank.best.length ? (tierOf(rank.best[0]) === '平' ? '相对好一点' : '最好') : '';
+  // 第六轮 A-32 未改：维持 F-72（D-0022）按等级叫
+  const bestSeal = rank.best.length ? (tierOf(rank.best[0]) === '上吉' ? '最吉' : tierOf(rank.best[0]) === '平' ? '相对好一点' : '最好') : '';
   // 第五轮 G-49：坐山、生日改了以后候选会变：所定日子在所看的月份里的，按现在的候选重认是不是自定
   const goodKey = good0.map((d) => d.date).join();
   useEffect(() => {

@@ -16,7 +16,7 @@ const day = (ev: Parameters<typeof eventMonth>[1], d: string, zhu?: Parameters<t
 describe('第六轮 F 区说法', () => {
   it('F-07、F-71：四煞说成小有不利，写明推法出处', () => {
     const t = plainXz('本命天罡四煞（戌命忌丑日）', false, false, xzOwners({ gz: '甲戌' }, true));
-    expect(t).toContain('（小有不利；《协纪辨方书》卷三十三：属虎、马、狗的忌丑日）');
+    expect(t).toContain('小有不利（四煞日；《协纪辨方书》卷三十三：属虎、马、狗的忌丑日）');
     expect(t).not.toContain('一种凶煞');
   });
   it('F-03、F-70：闭日不叫凶神，排序参考不当「要留意」', () => {
@@ -149,5 +149,22 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     expect(answerMember({ kind: 'event', month: '2027-01', event: 'kaiye', tzn: 'x y' }).status).toBe(400);
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).status).toBe(200);
     expect(answerOften({ d: '2027-01-05', items: [{ e: 'kaiye' }], tzn: 'America/Los_Angeles' }).body).toEqual({ days: [{ date: '2027-01-05', tiers: [{ tier: '上吉' }] }] });
+  });
+});
+
+describe('第六轮 L-11：坐山、归忌、四煞、凶煞说白话，括号留原名', () => {
+  it('理由、列表小标、时辰表、今日冲煞', async () => {
+    const { FEN_ZUO, fenZuo, plainCaution: pc, tierTrace } = await import('../src/domain/plain');
+    const { dayTags } = await import('../src/domain/rank');
+    const { explainChongSha } = await import('../src/domain/leafExplain');
+    expect(fenZuo('子')).toBe('坟坐北（子山）');
+    expect(plainXz('子时冲房子坐向', false, true)).toBe(`和${FEN_ZUO}相冲`);
+    const d = day('chuxing', '2026-12-18');
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑');
+    expect(tierTrace(d).text).toContain('逢忌回家的日子（归忌；《协纪》忌远回、归家）');
+    expect(pc('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/^这天是忌回家的日子（归忌日，/);
+    expect(plainXz('本命天罡四煞（戌命忌丑日）', true, false, xzOwners({ gz: '甲戌' }, true))).toMatch(/^这天对你（属狗）出生年小有不利（四煞日；/);
+    expect(explainChongSha('猴', '壬申', '北', 2026, '丙寅')).toContain('不吉的方位（凶煞）在北方');
+    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌）');
   });
 });

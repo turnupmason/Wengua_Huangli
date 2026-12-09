@@ -35,7 +35,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
   const born = zheng.map((g) => `${g}${yrs(g) ? `（公历 ${yrs(g)}）` : ''}`).join('、');
   const fold = year ? '；立春前出生的算上一年' : '';
-  const sha2 = `凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
+  const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
   return dayGz
     ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲，古书说最要避开${fold}；其余属${animal}的只是同属相，当天留意即可。${sha2}`
     : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历 ${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;

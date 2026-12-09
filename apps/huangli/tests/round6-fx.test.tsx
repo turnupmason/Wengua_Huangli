@@ -116,7 +116,7 @@ describe('分享文字（E 区）', () => {
     expect(HEED_CODE.cg).toContain('台湾、闽南习俗这天不访客、不办喜事');
     const t = shareText(opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }));
     expect(t).toContain(`要留意：${HEED_CODE.cg}`);
-    expect(shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }))).toContain('要留意：这天逢归忌，古书说忌回家');
+    expect(shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }))).toContain('要留意：这天是忌回家的日子（归忌），古书说忌远行回家');
   });
   it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
     const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });
@@ -225,7 +225,7 @@ describe('落地页（E 区）', () => {
   });
   it('E-13 丧事写过世的人和坟的坐山；E-35 坐山、生日收成一行，不推会员', async () => {
     open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&s=abc', { event: 'anzang', date: '2026-12-12' });
-    expect(await screen.findByText(/这是分享的人按过世的人（或主祭的人）的出生年和坟的坐山算的/)).toBeTruthy();
+    expect(await screen.findByText(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/)).toBeTruthy();
     expect(screen.getByRole('button', { name: '填一下' })).toBeTruthy();
     expect(screen.queryByText(/想按你自己家再看一遍/)).toBeNull();
   });

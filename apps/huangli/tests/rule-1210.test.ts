@@ -150,7 +150,7 @@ describe('第 7 条 造葬坐山：月家三煞不选；年克山家新安葬不
     expect(xiangzhuOf('2027-01-05', 'xiuzao', f, { shan: '卯' }).veto.join()).toContain('本月逢月三煞');
     expect(xiangzhuOf('2027-01-05', 'xiuzao', f, { shan: '乙' }).veto.join()).not.toContain('月三煞');
     expect(xiangzhuOf('2027-01-05', 'dongtu', f, { shan: '卯' }).veto.join()).not.toContain('月三煞');
-    expect(plainXz('房子坐向（卯山）本月逢月三煞（丑月三煞在寅卯辰）', false, true)).toBe('坟的坐山这个月犯三煞（月家三煞），这个月不宜');
+    expect(plainXz('房子坐向（卯山）本月逢月三煞（丑月三煞在寅卯辰）', false, true)).toBe('坟背靠的方向（坐山）这个月犯三煞（月家三煞），这个月不宜');
   });
   it('2027（丁未）子山年克山家：安葬否决，竖造只降一等', () => {
     const f = dayFacts('2027-03-10');

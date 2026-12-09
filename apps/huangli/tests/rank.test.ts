@@ -16,7 +16,7 @@ describe('最吉、最凶（诸书综合）', () => {
     // D-0022 第 3 点：出行逢往亡、归忌降一等
     const d18 = eventMonth('2026-12', 'chuxing').days.find((d) => d.date === '2026-12-18')!;
     expect(d18.zonghe!.tier).toBe('次吉');
-    expect(tierTrace(d18).text).toContain('逢归忌（《协纪》忌远回、归家），降一等成「次吉」');
+    expect(tierTrace(d18).text).toContain('逢忌回家的日子（归忌；《协纪》忌远回、归家），降一等成「次吉」');
   });
   it('最吉就是综合排序第一（与候选列表同序），最凶是最后', () => {
     const days = eventMonth('2026-12', 'banjia').days;
