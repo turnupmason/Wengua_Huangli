@@ -7,7 +7,7 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
-import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
@@ -105,6 +105,19 @@ function FontSize() {
     }
   });
   const [open, setOpen] = useState(false);
+  // 第六轮 L-09：点别处（含简／繁）、换页时收起，不盖在页面上
+  const wrap = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const shut = () => setOpen(false);
+    document.addEventListener('pointerdown', away);
+    window.addEventListener('hashchange', shut);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      window.removeEventListener('hashchange', shut);
+    };
+  }, [open]);
   useEffect(() => {
     document.documentElement.dataset.fs = String(i);
     try {
@@ -114,7 +127,7 @@ function FontSize() {
     }
   }, [i]);
   return (
-    <span className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <span className="app-fs-wrap" ref={wrap} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <button type="button" className="app-fs" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号：现在是${FS[i]}，点开换`}>字<span className="app-fs-n" aria-hidden="true">·{FS[i]}</span></button>
       {open && (
         <span className="app-fs-menu" role="group" aria-label="字号">
@@ -142,7 +155,9 @@ function ZiTi() {
 }
 
 /** 官网价格卡的链接带 join=1（第五轮 D-08：同一个标签页里已开着 App 时只换 hash，换页时也要认）。 */
-const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : null);
+// 第六轮 R-05：#/account 打开账号页（底下是今日），关掉后地址回到 #/today
+const ACCOUNT_HASH = /^#\/account\/?$/;
+const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : ACCOUNT_HASH.test(location.hash) ? 'account' : null);
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
@@ -195,7 +210,8 @@ export function App() {
       <header className="app-head">
         <a className="app-brand" href="#/today" aria-label="问卦•黄历 今日">
           <img src="./icon.svg" alt="" width={28} height={28} />
-          <span>问卦•黄历</span>
+          {/* 第六轮 L-27：圆点单独用无衬线字，衬线字体里「•」小、两边空，像「 · 」 */}
+          <span>问卦<span className="app-dot">•</span>黄历</span>
         </a>
         <FontSize />
         <ZiTi />
@@ -239,7 +255,7 @@ export function App() {
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
       </nav>
-      {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
+      {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => { setSheet(null); if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today'); }} />}
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}

@@ -20,9 +20,9 @@ describe('wenguaOf：梅花易数会员的来源与到期', () => {
     expect(await wenguaOf('u', 'k', 'Bearer t', reply(rows, { created_at: long }), NOW)).toEqual({ member: true, source: 'wengua', plan: 'yearly', until: '2027-12-01T00:00:00Z' });
     expect((await wenguaOf('u', 'k', 'Bearer t', reply([rows[0]], { created_at: long }), NOW)).plan).toBe('monthly');
   });
-  it('内部会员永久，新账号三天体验，过期与游客不算', async () => {
+  it('内部会员永久；新账号不再送体验（D-0023 试用只在订阅时一次）；过期与游客不算', async () => {
     expect(await wenguaOf('u', 'k', 'Bearer t', reply([], { created_at: long }, [{ user_id: 'u' }]), NOW)).toEqual({ member: true, source: 'wengua', plan: 'permanent', until: null });
-    expect(await wenguaOf('u', 'k', 'Bearer t', reply([], { created_at: '2026-12-05T00:00:00Z' }), NOW)).toEqual({ member: true, source: 'wengua', plan: 'trial', until: '2026-12-08T00:00:00.000Z' });
+    expect(await wenguaOf('u', 'k', 'Bearer t', reply([], { created_at: '2026-12-05T00:00:00Z' }), NOW)).toEqual({ member: false, source: null, plan: null, until: null });
     expect((await wenguaOf('u', 'k', 'Bearer t', reply([], { created_at: '2026-12-05T00:00:00Z', is_anonymous: true }), NOW)).member).toBe(false);
     expect((await wenguaOf('u', 'k', 'Bearer t', reply([{ expires_at: '2026-12-01T00:00:00Z', product_id: 'wengua.member.yearly' }], { created_at: long }), NOW)).member).toBe(false);
   });
@@ -64,7 +64,7 @@ describe('membershipOf：黄历会员 = 梅花易数会员 或 huangli_member（
     const none = both([], { created_at: long }, rcEnt());
     expect((await membershipOf('u', env(none.f), 'Bearer t', NOW)).member).toBe(false);
   });
-  it('过期的 huangli_member 不算；两边都有取到期晚的；永久优先；体验排最后', async () => {
+  it('过期的 huangli_member 不算；两边都有取到期晚的；永久优先', async () => {
     const old = both([], { created_at: long }, rcEnt({ expires_date: '2026-12-01T00:00:00Z' }));
     expect((await membershipOf('u', env(old.f), 'Bearer t', NOW)).member).toBe(false);
     const two = both([{ expires_at: '2027-01-01T00:00:00Z', product_id: 'wengua.member.monthly' }], { created_at: long }, rcEnt({ expires_date: '2027-06-01T00:00:00Z', product_identifier: 'huangli.member.yearly' }));
@@ -84,8 +84,10 @@ describe('membershipOf：黄历会员 = 梅花易数会员 或 huangli_member（
     expect((await membershipOf('u', env(paid.f), 'Bearer t', NOW)).member).toBe(true);
     const free = both([], { created_at: long }, null);
     await expect(membershipOf('u', env(free.f), 'Bearer t', NOW)).rejects.toThrow('revenuecat');
-    const trialOnly = both([], { created_at: '2026-12-05T00:00:00Z' }, null);
-    await expect(membershipOf('u', env(trialOnly.f), 'Bearer t', NOW)).rejects.toThrow();
+    const newAcct = both([], { created_at: '2026-12-05T00:00:00Z' }, null);
+    await expect(membershipOf('u', env(newAcct.f), 'Bearer t', NOW)).rejects.toThrow();
+    const newOk = both([], { created_at: '2026-12-05T00:00:00Z' }, rcEnt());
+    expect((await membershipOf('u', env(newOk.f), 'Bearer t', NOW)).member).toBe(false); // 新注册不再自动是会员
     const sbDown = (async (url: string) => (url.includes('revenuecat') ? new Response(JSON.stringify(rcEnt({ expires_date: '2027-06-01T00:00:00Z' }))) : new Response('', { status: 500 }))) as unknown as typeof fetch;
     expect((await membershipOf('u', env(sbDown), 'Bearer t', NOW)).source).toBe('huangli');
   });
@@ -139,10 +141,13 @@ describe('登录（开发预览的本机假账号）', () => {
     sheet(null, ent('free'), 'join');
     expect(screen.getByRole('heading', { name: '开通会员' })).toBeTruthy();
     expect(screen.getByText(/\$29\.99 \/ 年/)).toBeTruthy();
-    // 试用报告 L：权益列上推算工具；两种 3 天各说一次；「换设备也在」不重复。
+    // 试用报告 L：权益列上推算工具；D-0023：试用只一句、不再有「新账号送 3 天」；D-11：只说会员随账号走；退款一行。
     expect(document.body.textContent).toContain('八字合婚、起名、解梦');
-    expect(document.body.textContent!.split('新账号').length - 1).toBe(1);
-    expect(document.body.textContent!.split('换设备也在').length - 1).toBe(1);
+    expect(document.body.textContent).not.toMatch(/新账号|3 天/);
+    expect(document.body.textContent!.split('先免费试用 7 天').length - 1).toBe(1);
+    expect(document.body.textContent).toContain('退款规则见使用条款');
+    expect(document.body.textContent).toContain('「我家」和日课委托只存在这台设备上');
+    expect(document.body.textContent).not.toContain('记录随账号保存');
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
     expect(screen.getByRole('alert').textContent).toContain('邮箱地址好像不对');

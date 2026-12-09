@@ -16,6 +16,7 @@ export const RED_BG = '#e23b33';
 const W = 1240;
 const H = 1754;
 const M = 90;
+const PX = 2;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SCALE: Record<RedBlock['kind'], number> = { title: 2, head: 1.25, body: 1, small: 0.72 };
 /** 竖排标点：换成竖排字形（画布不会自己换）。 */
@@ -47,9 +48,11 @@ const colW = (kind: RedBlock['kind'], f: number) => f * SCALE[kind] * 1.55;
 /** bg：底色，默认红；白事（建房安葬日课有安葬）用白底（第五轮裁决 38，G-47）。 */
 export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg = RED_BG) {
   const blocks = blocks0.map((b) => ({ ...b, text: follow(b.text) }));
-  canvas.width = W;
-  canvas.height = H;
+  // 第六轮 L-18：按两倍像素画（2480×3508，约 300dpi 的 A4），手机上放大看字也清楚
+  canvas.width = W * PX;
+  canvas.height = H * PX;
   const ctx = canvas.getContext('2d')!;
+  ctx.scale(PX, PX);
   // 字号：从大往小试，所有栏的宽度合起来放得进纸宽为止（同 ProView 竖排红单的缩字）
   let f = 40;
   let cols = columns(ctx, blocks, f);

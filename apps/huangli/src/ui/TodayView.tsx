@@ -9,7 +9,7 @@ import { todayShareText } from '../domain/share';
 import { shareTodayImage, todayImageContent } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, leafSummary, starPlain } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
+import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useRemote } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursLine } from '../domain/share';
@@ -281,6 +281,7 @@ function ZlItem({ s, flat }: { s: AlmanacZiliao['sections'][number]; flat?: bool
  * 「最好」只列白天 7–21 点，夜里的另起一行（第二轮试用 n2、n4）。方位、胎神、分享另放（第三轮 n4：放在时辰卡里归类不对）。
  */
 function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null; error: unknown }) {
+  const netShow = useNetOnce(error, 4); // 第六轮 M-07：断网时黄历那一行已说过
   const isToday = date === ymd(new Date());
   // 看今天时标出现在的时辰（第三轮 H-08）
   const [now, setNow] = useState(() => zhiAt(new Date().getHours()));
@@ -309,7 +310,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{isToday ? '今天' : '这天'}哪个时辰好</h2>
-      {!z && <p className="zl-lead">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>}
+      {!z && <p className="zl-lead">{error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…'}</p>}
       {z && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}

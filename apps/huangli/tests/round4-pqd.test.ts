@@ -83,11 +83,11 @@ describe('D 区：约合本地价、付款与试用说明', () => {
     expect(fxRegion(['zh-CN'], 'Australia/Sydney')).toBe('AU');
     expect(fxRegion(['zh-HK'], 'Europe/Paris')).toBe('HK');
   });
-  it('D-04：锁卡价格一句带约合；D-15：两段 3 天合成一句', () => {
+  it('D-04：锁卡价格一句带约合；D-0023：试用只一句（订阅先试用 7 天）', () => {
     expect(approxBoth('CN')).toBe('约合人民币 ¥201 / 年、¥40 / 月');
     // 第五轮 D-27：约合价各跟在年价、月价后面
-    expect(priceLine('CN')).toBe('会员 US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款；新账号登录先送 3 天会员，不用绑卡。');
+    expect(priceLine('CN')).toBe('会员 US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款。订阅月付或年付，先免费试用 7 天，7 天后开始扣费，期间随时可取消；每个账号限试用一次。');
     expect(priceLine(null)).not.toContain('约合');
-    expect(TRIAL_NOTE).toMatch(/^新账号登录送 3 天会员（不用绑卡.*）；之后订阅还有 3 天免费期/);
+    expect(TRIAL_NOTE).not.toMatch(/新账号|3 天/);
   });
 });

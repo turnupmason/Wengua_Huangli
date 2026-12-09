@@ -1,0 +1,548 @@
+/**
+ * 第六轮杂项组（zw）逐条复现：付费说法、字号与顶栏、底部浮条、断网与出错、出日课打印预览、官网介绍页。
+ * 每条一个检查，照用户原复现步骤走；改前跑出来是「问题在」，改后全部 ok。
+ * 用法：node e2e/zw.cjs <会员端口地址> <免费端口地址> <输出目录> [--report]
+ *   --report：只记录不失败（改前取证用）。需要 Playwright（chromium、webkit）。
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium, webkit, devices } = require('playwright');
+
+const M = process.argv[2] || 'http://127.0.0.1:5451';
+const F = process.argv[3] || 'http://127.0.0.1:5452';
+const out = process.argv[4] || '.';
+const report = process.argv.includes('--report');
+fs.mkdirSync(out, { recursive: true });
+const site = 'file:///' + (process.env.ZW_SITE || path.resolve(__dirname, '../../../site/huangli/index.html')).replace(/\\/g, '/');
+
+const JIA_ONE = { cur: 0, sets: [{ name: '我', single: true, sex: '女', birth: '1995-06-10' }] };
+const JIA_FAM = { cur: 0, sets: [{ name: '我们家', birth: '1988-04-12', nvBirth: '1990-09-03', nanName: '阿杰', nvName: '小美', shan: '子', kids: [{ name: '小希', birth: '2026-11-20' }] }] };
+const results = [];
+const check = (id, ok, info) => {
+  results.push({ id, ok: !!ok, info });
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${id} ${info}`);
+};
+
+async function open(engine, opts, ls = {}) {
+  const b = engine === 'webkit' ? wk : cr;
+  const { fs: size, ...rest } = opts;
+  const ctx = await b.newContext({ locale: 'zh-CN', timezoneId: 'Asia/Shanghai', ...rest });
+  await ctx.addInitScript(([ls, size]) => {
+    if (sessionStorage.getItem('zw-init')) return;
+    sessionStorage.setItem('zw-init', '1');
+    for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    if (size) localStorage.setItem('huangli.fs', size);
+  }, [ls, size]);
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(String(e)));
+  return { ctx, page };
+}
+const shot = (page, name) => page.screenshot({ path: `${out}/${name}.png` }).catch(() => {});
+const txt = (page, sel) => page.locator(sel).first().textContent({ timeout: 8000 }).then((t) => t ?? '', () => '');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const I17 = devices['iPhone 17'];
+const E16 = devices['iPhone 16e'];
+const PM = devices['iPhone 17 Pro Max'];
+
+let cr, wk;
+const tasks = {
+  // D-12、D-09（第 31 点）、L-08、L-13：免费预告绿框
+  async teaser() {
+    const { ctx, page } = await open('webkit', I17, { 'huangli.jia.v2': JIA_ONE });
+    await page.goto(F + '/#/pick?e=titou');
+    await page.locator('.alm-teaser').waitFor({ timeout: 15000 });
+    const t = await txt(page, '.alm-teaser');
+    check('D-12', !/你家大人/.test(t) && /已按你的出生年算/.test(t), t.match(/已按[^，。]*算/)?.[0] ?? '（没有「已按…算」）');
+    check('D-09', /周末/.test(t), (t.match(/[^。]*周末[^。]*。/) ?? ['（没提周末）'])[0]);
+    const m = await page.evaluate(() => {
+      const p = document.querySelector('.alm-teaser');
+      const fsz = (el) => parseFloat(getComputedStyle(el).fontSize);
+      const b = p.querySelector('b');
+      const day = p.querySelector('.alm-teaser-day');
+      const lh = parseFloat(getComputedStyle(p).lineHeight);
+      return { pf: fsz(p), bf: b ? fsz(b) : 0, dayH: day ? day.getBoundingClientRect().height : 0, lh, wrap: getComputedStyle(p).textWrap || getComputedStyle(p).textWrapStyle || '' };
+    });
+    check('L-08', m.bf <= m.pf + 0.5 && m.dayH <= m.lh + 1, `正文 ${m.pf}px、天数 ${m.bf}px；日期按钮高 ${Math.round(m.dayH)}px、行高 ${m.lh}px`);
+    check('L-13', !/pretty/.test(m.wrap), `绿框 text-wrap：${m.wrap || '（默认）'}`);
+    await shot(page, 'teaser-i17');
+    await ctx.close();
+  },
+  // D-16、D-10、D-15、D-05、D-11、D-21：开通弹窗
+  async join() {
+    const { ctx, page } = await open('webkit', I17);
+    await page.goto(F + '/#/pick?join=1');
+    await page.locator('.acct-pitch').waitFor({ timeout: 15000 });
+    await wait(800);
+    const t = await txt(page, '.acct');
+    check('D-16', /US\$29\.99 \/ 年（约合人民币 ¥201，折合每月约 US\$2\.50），或 US\$5\.99 \/ 月（约 ¥40），按美元扣款/.test(t), (t.match(/US\$29[^\n]*/) ?? [''])[0]);
+    const trial = !/新账号|3 天/.test(t) && (t.match(/先免费试用 7 天/g) ?? []).length === 1;
+    check('D-10', trial, (t.match(/[^\n]*(试用|3 天)[^\n]*/g) ?? []).join(' / '));
+    check('D-15', trial, '开通卡只有一句试用');
+    check('D-05', trial, 'App 试用说法：订阅先免费试用 7 天、每个账号一次');
+    check('D-11', !/记录随账号保存/.test(t) && /「我家」和日课委托只存在这台设备上/.test(t), (t.match(/用问卦账号登录[^\n]*/) ?? [''])[0]);
+    check('D-21', /退款规则见使用条款/.test(t), '开通卡退款一行');
+    await shot(page, 'join-i17');
+    await ctx.close();
+  },
+  // L-01、L-06：底部浮条（320 超大深色），往下读时不盖正文
+  async bar() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 320, height: 640 }, colorScheme: 'dark', fs: '超大' }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia');
+    await page.locator('.alm-bar button').waitFor({ timeout: 15000 });
+    await shot(page, 'bar-320-before-scroll');
+    await page.mouse.wheel(0, 160);
+    await wait(700);
+    const st = await page.evaluate(() => {
+      const bar = document.querySelector('.alm-bar');
+      if (!bar) return { shown: false, covered: 0, text: '（浮条不在）' };
+      const r = bar.getBoundingClientRect();
+      const cs = getComputedStyle(bar);
+      const shown = cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1 && r.top < innerHeight;
+      // 浮条底下有没有正文字（中心点取到的不是浮条自己）
+      let covered = 0;
+      if (shown) for (let x = r.left + 4; x < r.right - 4; x += 12) { bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, r.top + r.height / 2); bar.style.pointerEvents = ''; if (el && !bar.contains(el) && el.closest('p, li, small, span, label') && (el.textContent || '').trim()) covered++; }
+      return { shown, covered, text: bar.innerText.replace(/\s+/g, ' ') };
+    });
+    check('L-01', !st.shown || st.covered === 0, `往下滑后浮条${st.shown ? `仍在，压着正文 ${st.covered} 处` : '让开'}`);
+    await page.mouse.wheel(0, -200);
+    await wait(700);
+    const back = await page.evaluate(() => { const b = document.querySelector('.alm-bar'); const cs = getComputedStyle(b); return parseFloat(cs.opacity) > 0.5 && cs.visibility !== 'hidden'; });
+    const t = await txt(page, '.alm-bar');
+    check('L-06', back && /\d+月\s*\d+\s*天/.test(t.replace(/\s+/g, ' ')), `往上滑浮条回来：${back}；胶囊文字「${t.replace(/\s+/g, ' ')}」`);
+    await shot(page, 'bar-320-after-scroll');
+    await ctx.close();
+  },
+  // L-07：大字号「登录」只剩图标（iPhone 16e 大、超大）
+  async login() {
+    for (const size of ['大', '超大']) {
+      const { ctx, page } = await open('webkit', { ...E16, fs: size });
+      await page.goto(F + '/#/today');
+      await page.locator('.app-acct').waitFor();
+      const vis = await page.evaluate(() => { const t = document.querySelector('.app-acct-t'); const r = t.getBoundingClientRect(); return r.width > 10 && getComputedStyle(t).clip !== 'rect(0px, 0px, 0px, 0px)'; });
+      const head = await page.evaluate(() => { const h = document.querySelector('.app-head'); return { h: h.getBoundingClientRect().height, sw: document.documentElement.scrollWidth }; });
+      check(`L-07(${size})`, vis && head.sw <= 390, `「登录」字${vis ? '看得见' : '藏起来只剩图标'}；顶栏高 ${Math.round(head.h)}px，页宽 ${head.sw}`);
+      await shot(page, `login-16e-${size}`);
+      await ctx.close();
+    }
+  },
+  // L-17：iPhone 17 Pro Max 深色特大顶栏不折行
+  async head() {
+    const { ctx, page } = await open('webkit', { ...PM, colorScheme: 'dark', fs: '特大' });
+    await page.goto(F + '/#/pick?e=banjia');
+    await page.locator('.app-acct').waitFor();
+    const r = await page.evaluate(() => { const a = document.querySelector('.app-brand').getBoundingClientRect(); const b = document.querySelector('.app-acct').getBoundingClientRect(); return { a: a.top, b: b.top, h: document.querySelector('.app-head').getBoundingClientRect().height }; });
+    check('L-17', Math.abs(r.a - r.b) < 12, `品牌名 top ${Math.round(r.a)}、账号 top ${Math.round(r.b)}，顶栏高 ${Math.round(r.h)}`);
+    await shot(page, 'head-17pm-dark-teda');
+    await ctx.close();
+  },
+  // L-09：字号菜单点简繁、换页后收起
+  async fsmenu() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+    await page.goto(F + '/#/today');
+    await page.click('.app-fs:not(.app-zt)');
+    await page.click('.app-zt');
+    const a = await page.locator('.app-fs-menu').count();
+    await page.click('.app-fs:not(.app-zt)');
+    await page.evaluate(() => (location.hash = '#/pick'));
+    await wait(400);
+    const b = await page.locator('.app-fs-menu').count();
+    check('L-09', a === 0 && b === 0, `点简繁后菜单${a ? '还开着' : '收起'}；换页后${b ? '还开着' : '收起'}`);
+    await shot(page, 'fsmenu-390-dark');
+    await page.click('.app-zt'); // 换回简体
+    await ctx.close();
+  },
+  // L-10：iPad 上升降标记靠着自己的日期数字
+  async mv() {
+    const { ctx, page } = await open('webkit', devices['iPad (gen 7)'], { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia&m=2027-01');
+    await page.locator('.alm-cell .alm-mv').first().waitFor({ timeout: 20000 }).catch(() => {});
+    const r = await page.evaluate(() => {
+      const mv = document.querySelector('.alm-cell .alm-mv');
+      if (!mv) return null;
+      const cell = mv.closest('.alm-cell');
+      const own = cell.querySelector('b').getBoundingClientRect();
+      const m = mv.getBoundingClientRect();
+      const prev = cell.previousElementSibling?.querySelector('b')?.getBoundingClientRect();
+      const d = (a, b) => Math.hypot(a.x + a.width / 2 - (b.x + b.width / 2), a.y + a.height / 2 - (b.y + b.height / 2));
+      return { own: d(m, own), prev: prev ? d(m, prev) : 999, fs: parseFloat(getComputedStyle(mv).fontSize) };
+    });
+    check('L-10', r && r.own < r.prev / 2 && r.fs >= 13, r ? `离自己的数字 ${Math.round(r.own)}px、离前一天 ${Math.round(r.prev)}px，字号 ${r.fs}px` : '没有升降标记');
+    await shot(page, 'mv-ipad');
+    await ctx.close();
+  },
+  // L-15、L-21、L-23、L-18：出日课打印预览（婚嫁定稿 → 客户日课表 → 竖排红单）
+  async print() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    await page.goto(M + '/#/pro');
+    await page.click('text=新建婚嫁日课');
+    const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
+    const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
+    await field('馆号').fill('某某堂');
+    await field('师傅署名').fill('某师傅');
+    await field('客户称呼').fill('甲先生、乙女士（虚构）');
+    await field('女方生肖').selectOption('丑');
+    await field('男方生肖').selectOption('巳');
+    await field('从哪个月起').fill('2027-03');
+    await field('看几个月').selectOption('3');
+    await card('纳采').locator('.pro-cands li').first().waitFor({ timeout: 20000 });
+    await card('纳采').locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字
+    for (const t of ['纳采', '安床', '嫁娶']) {
+      await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
+      await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+    }
+    const sure = page.locator('label:has-text("已核对，仍按现在的日子定稿") input');
+    if (await sure.count()) await sure.check();
+    await page.click('.pro-final');
+    await page.waitForSelector('.pro-versions li');
+    await page.click('text=客户日课表');
+    await page.waitForSelector('.print-sheet');
+    await page.locator('.ps-style', { hasText: '竖排' }).locator('input').check();
+    await page.waitForSelector('.ps-red');
+    const tools = await page.evaluate(() => [...document.querySelectorAll('.print-tools > button, .print-tools > label')].map((b) => { const r = b.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right) }; }));
+    check('L-15', tools.every((b) => b.h <= 52 && b.right <= 390), `工具条按钮 ${tools.map((b) => `${b.w}×${b.h}`).join('、')}`);
+    await shot(page, 'print-390-tools');
+    const url = page.url();
+    // L-18：存成图片的分辨率
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), page.click('text=存成图片')]);
+    let png = null;
+    if (dl) { const p = await dl.path(); const b = fs.readFileSync(p); png = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
+    check('L-18', png && png.w >= 2400, png ? `存图 ${png.w}×${png.h}` : '没拿到图片');
+    await page.setViewportSize({ width: 794, height: 1123 });
+    await page.goto(url);
+    await page.waitForSelector('.ps-red');
+    await wait(400);
+    const sw = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, back: document.querySelector('.print-tools button').getBoundingClientRect().left }));
+    check('L-21', sw.sw <= 794 && sw.back >= 0, `794 宽预览页宽 ${sw.sw}，「返回」左边 ${Math.round(sw.back)}`);
+    await shot(page, 'print-794-red');
+    await page.emulateMedia({ media: 'print' });
+    await wait(300);
+    const min = await page.evaluate(() => {
+      let m = 99, at = '';
+      const w = document.createTreeWalker(document.querySelector('.ps-red-body'), NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim()) { const f = parseFloat(getComputedStyle(n.parentElement).fontSize); if (f < m) (m = f), (at = n.data.trim().slice(0, 16)); }
+      return { m, at };
+    });
+    check('L-23', min.m >= 11.9, `竖排红单最小字 ${min.m.toFixed(1)}px（${min.at}）`);
+    await page.emulateMedia({ media: 'screen' });
+    await ctx.close();
+  },
+  // L-19：做七表 iPhone 16e 不拆「第 14 天」与农历
+  async zuoqi() {
+    const { ctx, page } = await open('webkit', E16);
+    await page.goto(M + '/#/tuisuan/zuoqi');
+    await page.locator('input[type=date], input[placeholder*="1980"]').first().fill('2026-11-20');
+    await page.getByRole('button', { name: '排日期' }).click();
+    await page.locator('.dj-table td').first().waitFor();
+    const r = await page.evaluate(() => [...document.querySelectorAll('.dj-table tbody tr')].map((tr) => { const td = tr.children[1]; const lh = parseFloat(getComputedStyle(td).lineHeight) || 24; const n = td.getClientRects()[0]; const sp = tr.children[2].querySelector('.alm-nw'); return { t: td.innerText, lines: Math.round(td.getBoundingClientRect().height / lh), lun: sp ? sp.getClientRects().length : -1 }; }));
+    const bad = r.filter((x) => (x.lines > 1 && /第 \d+ 天/.test(x.t)) || x.lun > 1);
+    const dayCol = await page.evaluate(() => [...document.querySelectorAll('.dj-table tbody tr td:nth-child(2)')].map((td) => { const sp = td.querySelector('.alm-nw'); if (sp) return sp.getClientRects().length; const lh = parseFloat(getComputedStyle(td).lineHeight) || 24; return Math.round((td.getBoundingClientRect().height - parseFloat(getComputedStyle(td).paddingTop) - parseFloat(getComputedStyle(td).paddingBottom)) / lh); }));
+    check('L-19', dayCol.every((n) => n <= 1) && r.every((x) => x.lun === 1), `「第几天」各占 ${[...new Set(dayCol)].join('/')} 行；农历括号${r.every((x) => x.lun === 1) ? '不拆' : '拆开或没包'}`);
+    await shot(page, 'zuoqi-16e');
+    await ctx.close();
+  },
+  // L-20：过世的人生日框字号跟「特大」
+  async zangDate() {
+    const { ctx, page } = await open('webkit', { ...E16, colorScheme: 'dark', fs: '特大' });
+    await page.goto(M + '/#/pick?e=anzang');
+    const inp = page.locator('.alm-zang input').first();
+    await inp.waitFor({ timeout: 15000 });
+    const f = await inp.evaluate((e) => ({ f: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily }));
+    check('L-20', f.f >= 18.5, `过世的人生日框字号 ${f.f}px（${f.ff.slice(0, 30)}）`);
+    await shot(page, 'zang-16e-teda');
+    await ctx.close();
+  },
+  // L-24：对比度与点按区
+  async a11y() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia&m=2027-01&d=2027-01-14');
+    await page.waitForTimeout(2500);
+    const r = await page.evaluate(() => {
+      const small = [...document.querySelectorAll('.leaf-sum small')][0];
+      const a = [...document.querySelectorAll('a.dj-inline')].find((x) => /看「安床」的日子/.test(x.textContent));
+      const box = (el) => { if (!el) return null; const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return { h: r.height + parseFloat(cs.paddingTop) * 0 , pt: parseFloat(cs.paddingTop), pb: parseFloat(cs.paddingBottom), disp: cs.display }; };
+      return { op: small ? getComputedStyle(small).opacity : 'none', a: box(a) };
+    });
+    await page.goto(M + '/#/today');
+    const edit = await page.locator('.today-often-edit').first().boundingBox().catch(() => null);
+    const tap = r.a ? r.a.pt + r.a.pb + 20 : 0;
+    check('L-24', r.op === '1' && (!edit || edit.width >= 44) && tap >= 40, `「不论办什么事」不透明度 ${r.op}；「换」${edit ? `${Math.round(edit.width)}×${Math.round(edit.height)}` : '无'}；「看安床的日子」点按区约 ${Math.round(tap)}px 高`);
+    await ctx.close();
+  },
+  // L-16：「我家」表单每个控件都有自己的 aria-label
+  async form() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia');
+    await page.evaluate(() => document.querySelectorAll('details.alm-jia, .alm-jia details').forEach((d) => (d.open = true)));
+    await wait(500);
+    await page.evaluate(() => document.querySelectorAll('.alm-jia details').forEach((d) => (d.open = true)));
+    await wait(500);
+    const bad = await page.evaluate(() => [...document.querySelectorAll('.alm-jia select, .alm-jia input:not([type=checkbox]):not([type=radio]), .alm-zang select')].filter((e) => e.offsetParent && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')).map((e) => e.outerHTML.slice(0, 80)));
+    check('L-16', bad.length === 0, bad.length ? `没有 aria-label：${bad.join(' | ')}` : '我家表单控件都有 aria-label');
+    await ctx.close();
+  },
+  // L-25：选日子页字号档
+  async sizes() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia');
+    await page.waitForTimeout(2500);
+    const s = await page.evaluate(() => { const set = new Map(); for (const el of document.querySelectorAll('body *')) { if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue; const f = getComputedStyle(el).fontSize; set.set(f, (set.get(f) || '') || el.className || el.tagName); } return [...set.entries()]; });
+    const odd = s.filter(([f]) => f === '12.5px');
+    check('L-25', odd.length === 0, `字号：${s.map(([f]) => f).sort((a, b) => parseFloat(a) - parseFloat(b)).join(' ')}${odd.length ? `；12.5px 在 ${odd.map((x) => x[1]).join(',')}` : ''}`);
+    await ctx.close();
+  },
+  // L-27：标题里的「•」不像「 · 」
+  async dot() {
+    const { ctx, page } = await open('webkit', I17);
+    await page.goto(F + '/#/today');
+    await page.locator('.app-brand').waitFor();
+    const r = await page.evaluate(() => { const s = document.querySelector('.app-brand span'); const d = s.querySelector('.app-dot'); return d ? { ff: getComputedStyle(d).fontFamily, w: d.getBoundingClientRect().width } : null; });
+    check('L-27', !!r, r ? `圆点单独排：${r.ff.slice(0, 40)}，宽 ${r.w.toFixed(1)}px` : '圆点跟衬线字体走');
+    await ctx.close();
+  },
+  // K-02：繁体模式不改用户填的称呼
+  async fan() {
+    const { ctx, page } = await open('webkit', { ...I17, locale: 'zh-TW' }, { 'huangli.jia.v2': JIA_FAM, 'huangli.zt': 'fan' });
+    await page.goto(M + '/#/pick?e=banjia');
+    await page.waitForTimeout(2500);
+    const t = await page.locator('body').innerText();
+    check('K-02', t.includes('阿杰') && !t.includes('阿傑'), `页面里「阿杰」${(t.match(/阿杰/g) ?? []).length} 处、「阿傑」${(t.match(/阿傑/g) ?? []).length} 处`);
+    await shot(page, 'fan-i17');
+    await ctx.close();
+  },
+  // R-05：#/account 打开账号页
+  async account() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
+    await page.goto(F + '/#/account');
+    const ok = await page.locator('.acct').waitFor({ timeout: 6000 }).then(() => true, () => false);
+    check('R-05', ok, ok ? '#/account 打开账号页' : '#/account 回到今日、没有账号页');
+    await shot(page, 'account');
+    await ctx.close();
+  },
+  // M-01：第一次取数网络失败，自动再取一次，不直接报「择日暂时连不上」
+  async retry() {
+    const { ctx, page } = await open('webkit', PM, { 'huangli.jia.v2': JIA_FAM });
+    let n = 0;
+    await page.route('**/api/almanac', (route) => (route.request().method() === 'POST' && n++ === 0 ? route.abort('failed') : route.continue()));
+    await page.goto(M + '/#/pick?e=banjia');
+    await wait(5000);
+    const t = await page.locator('body').innerText();
+    check('M-01', !/择日暂时连不上/.test(t) && n >= 2, `请求 ${n} 次；${/择日暂时连不上/.test(t) ? '页面报「择日暂时连不上」' : '自动再取，页面正常'}`);
+    await shot(page, 'retry-17pm');
+    await ctx.close();
+  },
+  // M-07、M-09、M-14、M-16：断网
+  async offline() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
+    await page.goto(M + '/#/today');
+    await page.locator('.leaf-sum').first().waitFor({ timeout: 15000 });
+    await ctx.setOffline(true);
+    const cnt = async () => (await page.locator('body').innerText()).split('网络断了').length - 1;
+    await page.evaluate(() => (location.hash = '#/today?d=2027-03-15'));
+    await wait(3500);
+    const todayN = await cnt();
+    const t9 = await page.locator('body').innerText();
+    check('M-09', /网络断了/.test(t9) && !/正在排这一天的宜忌/.test(t9), /正在排这一天/.test(t9) ? '一直「正在排这一天…」' : '说网络断了');
+    const dis = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => /分享图片|复制文字/.test(b.textContent)).map((b) => b.disabled));
+    check('M-14', dis.length > 0 && dis.every(Boolean), `断网换日期后分享按钮：${dis.map((d) => (d ? '灰' : '亮')).join('、') || '（没有）'}`);
+    check('M-07(今日)', todayN <= 1, `今日页「网络断了」${todayN} 条`);
+    // M-09（w10）：1280 宽断网点「›」翻到下一天
+    const w = await open('chromium', { viewport: { width: 1280, height: 900 } });
+    await w.page.goto(M + '/#/today');
+    await w.page.locator('.leaf-sum').first().waitFor({ timeout: 15000 });
+    await wait(2500);
+    await w.ctx.setOffline(true);
+    const h0 = await w.page.evaluate(() => location.hash);
+    await w.page.locator('button[aria-label="后一天"]').click();
+    await wait(2000);
+    const h1 = await w.page.evaluate(() => location.hash);
+    const t1 = await w.page.locator('main').innerText();
+    check('M-09(1280 点›)', h1 !== h0 && !/正在排这一天的宜忌/.test(t1), `地址 ${h0} → ${h1}；${/正在排这一天/.test(t1) ? '停在「正在排…」' : /网络断了/.test(t1) ? '说网络断了' : '显示了下一天'}`);
+    await shot(w.page, 'offline-today-1280-next');
+    await w.ctx.close();
+    await shot(page, 'offline-today');
+    await page.evaluate(() => (location.hash = '#/pick?e=jiaqu&b=丑&g=巳&m=2027-04'));
+    await wait(3500);
+    const jq = await cnt();
+    check('M-07(婚嫁)', jq <= 1, `婚嫁页「网络断了」${jq} 条`);
+    const cells = await page.locator('.alm-cell').count();
+    const lunar = await page.locator('.alm-cell small').first().innerText().catch(() => '');
+    check('M-16', cells >= 28 && !!lunar, `断网没看过的月份：格子 ${cells} 个，农历「${lunar}」`);
+    await shot(page, 'offline-pick');
+    await ctx.close();
+    const f = await open('chromium', { viewport: { width: 390, height: 844 } });
+    await f.page.goto(F + '/#/pick?e=chuxing');
+    await f.page.locator('.alm-teaser').waitFor({ timeout: 15000 });
+    await f.ctx.setOffline(true);
+    await f.page.locator('.alm-nav').last().click();
+    await wait(3500);
+    const fn = (await f.page.locator('body').innerText()).split('网络断了').length - 1;
+    check('M-07(免费换月)', fn <= 1, `免费换月「网络断了」${fn} 条`);
+    await shot(f.page, 'offline-free-month');
+    await f.ctx.close();
+  },
+  // M-18：断网打开解梦直说断网
+  async dream() {
+    // 正式站断网打开（外壳由离线缓存给）：本机开发服务器断网打不开，这里让浏览器说自己断网、会员查询取不到来模拟
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+    await page.route('**/api/entitlement', (r) => r.abort('internetdisconnected'));
+    await page.goto(F + '/#/tuisuan/jiemeng');
+    await wait(3000);
+    const t = await page.locator('main').innerText().catch(() => '');
+    check('M-18', /网络断了/.test(t) && !/会员状态未取到/.test(t), (t.match(/[^\n]*(网络|会员状态)[^\n]*/) ?? ['（无提示）'])[0]);
+    await shot(page, 'offline-jiemeng');
+    await ctx.close();
+  },
+  // M-17：我家资料不合法时说清楚
+  async bad400() {
+    const bad = { cur: 0, sets: [{ name: '我们家', birth: '1988-04-12', shan: '坎' }] };
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': bad });
+    await page.goto(M + '/#/pick?e=banjia');
+    await wait(4000);
+    const t = await page.locator('main').innerText();
+    check('M-17', !/可能没有这一天/.test(t) || /我家/.test((t.match(/[^\n]*查不到[^\n]*/) ?? [''])[0]), (t.match(/[^\n]*(查不到|资料有误)[^\n]*/) ?? ['（没报错）'])[0]);
+    await ctx.close();
+  },
+  // M-15：分享落地页打开已过去的日子不报 400
+  async landing() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
+    const bad = [];
+    page.on('response', (r) => r.status() >= 400 && bad.push(`${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`));
+    await page.goto(F + '/#/pick?e=banjia&m=2026-12&d=2026-12-02&v=%E4%B8%8A%E5%90%89');
+    await wait(4000);
+    check('M-15', bad.length === 0, bad.join('；') || '没有 4xx');
+    await ctx.close();
+  },
+  // M-04：WebKit 快速换页不报未接住的错
+  async abort() {
+    const { ctx, page } = await open('webkit', E16);
+    await page.goto(M + '/#/today');
+    await wait(300);
+    await page.goto(M + '/#/pick');
+    await wait(200);
+    await page.goto(M + '/#/pro');
+    await wait(1500);
+    check('M-04', page.errors.length === 0, page.errors.slice(0, 3).join(' | ') || '没有 pageerror');
+    await ctx.close();
+  },
+  // M-11：新建婚嫁日课不先报「择日暂时连不上」
+  async newPro() {
+    const { ctx, page } = await open('webkit', devices['iPhone 16']);
+    await page.goto(M + '/#/pro');
+    await page.click('text=新建婚嫁日课');
+    let seen = false;
+    for (let i = 0; i < 8; i++) { await wait(500); if (/择日暂时连不上/.test(await page.locator('main').innerText())) seen = true; }
+    check('M-11', !seen, seen ? '先显示「择日暂时连不上」' : '没有误报');
+    await ctx.close();
+  },
+  // D-20：免费出日课页会员说明只一次
+  async proFree() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
+    await page.goto(F + '/#/pro');
+    await page.click('text=新建婚嫁日课');
+    await wait(2500);
+    const t = await page.locator('main').innerText();
+    const n = (t.match(/需要会员|要开通会员/g) ?? []).length;
+    check('D-20', n <= 1, `「需要会员／要开通会员」${n} 处`);
+    await shot(page, 'pro-free');
+    await ctx.close();
+  },
+  // P-04：合婚隐私说法照实
+  async hehun() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
+    await page.goto(F + '/#/tuisuan/hehun');
+    await wait(2000);
+    const t = await page.locator('main').innerText();
+    check('P-04', !/生辰只在这台设备上计算，不会上传/.test(t) && /生肖/.test((t.match(/[^\n。]*上传[^\n。]*/) ?? [''])[0]), (t.match(/[^\n。]*上传[^\n。]*/) ?? ['（没提）'])[0]);
+    await ctx.close();
+  },
+  // L-12：iPhone 17 Pro Max 选日子日历离页顶多远
+  async cal() {
+    const { ctx, page } = await open('webkit', { ...PM, colorScheme: 'dark' }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia&m=2027-01');
+    await page.locator('.alm-grid').waitFor({ timeout: 15000 });
+    await wait(1500);
+    const y = await page.evaluate(() => document.querySelector('.alm-grid').getBoundingClientRect().top + scrollY);
+    check('L-12', y <= 1.2 * 956, `日历在 ${Math.round(y)}px 处（屏高 956）`);
+    await shot(page, 'cal-17pm');
+    await ctx.close();
+  },
+  // 改到的页面在五种屏上：无横向溢出、无 pageerror（硬要求 4）
+  async overflow() {
+    const envs = [['webkit', I17, 'i17'], ['webkit', E16, '16e'], ['webkit', PM, '17pm'], ['chromium', { viewport: { width: 390, height: 844 } }, 'c390'], ['chromium', { viewport: { width: 1280, height: 900 } }, 'c1280']];
+    const pages = [[F, '/#/today'], [M, '/#/pick?e=banjia'], [F, '/#/pick?e=titou'], [F, '/#/pick?join=1'], [M, '/#/tuisuan/zuoqi'], [M, '/#/pro'], [F, '/#/account']];
+    const bad = [];
+    for (const [eng, dev, name] of envs) {
+      for (const size of ['标准', '超大']) {
+        const { ctx, page } = await open(eng, { ...dev, fs: size }, { 'huangli.jia.v2': JIA_FAM });
+        for (const [base, h] of pages) {
+          await page.goto(base + h);
+          await wait(1500);
+          const sw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          if (sw > 0) bad.push(`${name}/${size} ${h} 横向多 ${sw}px`);
+        }
+        if (page.errors.length) bad.push(`${name}/${size} pageerror：${page.errors[0].slice(0, 80)}`);
+        await ctx.close();
+      }
+    }
+    check('溢出与报错', bad.length === 0, bad.join('；') || 'iPhone 17、16e、17 Pro Max（WebKit）与 390、1280（Chromium），标准与超大字，7 个页面都没有横向溢出、没有 pageerror');
+  },
+  // 官网介绍页：N 区、D-07、第 27、31 点、试用一句
+  async site() {
+    for (const w of [390, 768, 1280]) {
+      const { ctx, page } = await open('chromium', { viewport: { width: w, height: 900 } });
+      await page.goto(site);
+      const t = (await page.locator('body').innerText()) + '\n' + (await page.evaluate(() => [...document.querySelectorAll('details')].map((d) => d.textContent).join('\n')));
+      const h = await page.evaluate(() => document.documentElement.scrollHeight);
+      if (w === 390) {
+        check('N-02', !(await page.locator('.hero .hko').count()), (await page.locator('.hero .hko').count()) ? '首屏仍有历法核对一段' : '首屏不放历法核对，挪到「为什么可信」');
+        check('N-03', h < 7400, `390 宽页高 ${h}px`);
+        check('N-04', /胎神/.test(t) && /家有孕妇/.test(t.match(/[^\n]*胎神在哪一处[^\n]*/)?.[0] ?? ''), (t.match(/[^\n]*胎神在哪一处[^\n]*/) ?? [''])[0].slice(0, 80));
+        check('N-07', /看某一天合不合、本月哪天最合/.test(t), (t.match(/房子朝向配日子 ›[^\n]*/) ?? [''])[0]);
+        check('N-08', /犯太岁/.test(t), '提到本命年、犯太岁');
+        check('N-09', (await page.locator('.more a[href*="tuisuan/zuoqi"]').count()) > 0, '白事格里做七排期能点');
+        check('N-10', /有安葬的为白底/.test(t), (t.match(/客户日课表[^\n，]*/) ?? [''])[0]);
+        check('N-11', !/冲到另一位降一等|冲到另一位家人的降一等/.test(t), (t.match(/[^\n]*冲到[^\n]{0,30}/) ?? [''])[0].slice(0, 60));
+        const ml = await page.locator('a[href="#method"]').first().boundingBox();
+        const ma = await page.locator('a[href="#method"]').first().innerText();
+        check('N-12', ml.height >= 44 && !/「「|」」/.test(ma), `「方法与依据」链接 ${Math.round(ml.width)}×${Math.round(ml.height)}，文字「${ma}」`);
+        check('N-13', /发微信、WhatsApp/.test(t), '客户单存图发微信、WhatsApp');
+        check('N-14', /美区 App Store/.test(t) && /网页版/.test(t), (t.match(/[^\n·]*App Store[^\n·]*/) ?? [''])[0]);
+        check('N-05', (await page.locator('.scene').count()) === 3 && /装修/.test(await page.locator('.more li').first().innerText()), '三张大卡维持；装修放第二排第一格');
+        check('D-09(官网)', /最近的周末/.test(t), '免费：本月最好的一天＋最近的周末好日子');
+        check('D-05(官网)', !/新账号/.test(t) && /先免费试用 7 天/.test(t), (t.match(/[^\n]*免费试用[^\n]*/) ?? [''])[0].slice(0, 80));
+        check('D-21(官网)', /退款规则见使用条款/.test(t), '价格段写退款规则见使用条款');
+        await page.screenshot({ path: `${out}/site-390.png`, fullPage: true });
+      }
+      if (w === 768) {
+        const sc = await page.evaluate(() => { const s = document.querySelector('.scenes'); return { sw: s.scrollWidth, cw: s.clientWidth }; });
+        check('N-06', sc.sw <= sc.cw + 1, `768 宽三张卡 scrollWidth ${sc.sw} / ${sc.cw}`);
+        await page.screenshot({ path: `${out}/site-768.png` });
+      }
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      check(`官网无横向溢出(${w})`, sw <= w, `页宽 ${sw}`);
+      await ctx.close();
+    }
+  },
+};
+
+(async () => {
+  cr = await chromium.launch();
+  wk = await webkit.launch();
+  const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
+  for (const [k, f] of Object.entries(tasks)) {
+    if (only && !only.includes(k)) continue;
+    try {
+      await f();
+    } catch (e) {
+      check(`${k}（脚本出错）`, false, String(e).split('\n')[0]);
+    }
+  }
+  await cr.close();
+  await wk.close();
+  fs.writeFileSync(`${out}/zw-results.json`, JSON.stringify(results, null, 1));
+  const bad = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - bad.length}/${results.length} ok`);
+  if (bad.length && !report) process.exit(1);
+})();
