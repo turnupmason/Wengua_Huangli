@@ -7,8 +7,8 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolSaved, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -57,7 +57,7 @@ export function Provenance({ field, books }: { field?: string; books?: ReactNode
 const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
 const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（解梦每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
-const TRIAL_LOCK = `${FREE_DOCS}；登录新账号送 3 天会员，可读全部。`;
+const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
@@ -70,7 +70,9 @@ function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiF
   if (a === 'error')
     return (
       <p className="alm-state is-error">
-        会员状态未取到。<button type="button" onClick={ctx.retry}>重试</button>
+        {/* 第六轮 M-18：断网直说断网，不说成会员状态的事 */}
+        {typeof navigator !== 'undefined' && navigator.onLine === false ? `网络断了，${title}要联网；连上网会自动再试。` : '会员状态未取到。'}
+        <button type="button" onClick={ctx.retry}>重试</button>
       </p>
     );
   return <AlmanacLock title={title} text={lock ?? (feature === 'tools' ? TOOL_LOCK : LOCK_TEXT)} />;
@@ -123,15 +125,15 @@ function lixueNote(idx: DianjiIndex) {
   return b && s ? docHref(b.id, b.docs[0].path, `&s=${encodeURIComponent(s)}`) : null;
 }
 
-/** 每个门类先列 4 部，其余点开再列（第五轮 J-03 y4：360 宽首页 7304px）。 */
-const BOOKS_SHOWN = 4;
+/** 每个门类先列 1 部（该门最常用的那部），其余点开再列（第五轮 J-03 y4：360 宽首页 7304px；第六轮 J-05 k12：列 4 部仍约 5243px）。 */
+const BOOKS_SHOWN = 1;
 function BookList({ books }: { books: DianjiBook[] }) {
   const [all, setAll] = useState(false);
   const rest = books.length - BOOKS_SHOWN;
   return (
     <>
       <ul className="dj-books">
-        {(all || rest <= 1 ? books : books.slice(0, BOOKS_SHOWN)).map((b) => (
+        {(all || rest <= 0 ? books : books.slice(0, BOOKS_SHOWN)).map((b) => (
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
               <b>{b.title}</b>
@@ -141,7 +143,7 @@ function BookList({ books }: { books: DianjiBook[] }) {
           </li>
         ))}
       </ul>
-      {rest > 1 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => setAll(true)}>再列其余 {rest} 部</button>}
+      {rest > 0 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => setAll(true)}>再列其余 {rest} 部</button>}
     </>
   );
 }
@@ -303,7 +305,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
-            {ZUOSHAN_BOOKS.includes(b.id) && <a href="#/pro">坐山资料（出日课 › 建房安葬日课）</a>}
+            {ZUOSHAN_BOOKS.includes(b.id) && <a href="#/pro">坐山资料（日课单 › 建房安葬日课）</a>}
           </p>
         )}
       </section>
@@ -448,7 +450,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
-              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 ? '；可以分别搜每个词' : ''}。
+              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 && !ready.suggest?.length ? '；可以分别搜每个词' : ''}。
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
@@ -462,8 +464,9 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               <div className="dj-hint">
                 {ready.suggest?.length ? (
                   <span>
-                    没找到。繁体、简体已经一起查过了。换成下面的说法查得到（点一下改搜）：
-                    {ready.suggest.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
+                    没找到。繁体、简体已经一起查过了。{suggestLead(terms, ready.suggest)}
+                    {/* 读屏、复制时几个建议之间有顿号，不连成一个词 */}
+                    {ready.suggest.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a })} aria-label={`改搜「${a}」`}>{a}</a></Fragment>)}
                   </span>
                 ) : (
                   <span>
@@ -529,7 +532,6 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
   // 那次的结果、解梦的分类浏览和读书入口都留着
   const [tried] = useState(() => toolTried(id));
-  const [saved] = useState(() => toolSaved(id) !== undefined);
   const trial = ctx.ent === 'free' && TRIAL_TOOLS.has(id);
   if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
   return (
@@ -543,11 +545,9 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
       </header>
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
-        {/* 第五轮 I-01：按各页按钮的名字说 */}
-        {/* D-0022 第 30 点：解梦每天免费 1 次 */}
-        {trial && <p className="alm-state" role="note">{DAILY_TOOLS.has(id) ? (tried ? `今天的免费解梦（每天 1 次）已经用过了${saved ? '，下面是你那次解的结果' : ''}，明天可以再解一次；开通会员可以一直用。` : `免费试用：解梦每天可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」解出结果就算用过了（没填好、没对上的不算）；开通会员可以一直用。`) : tried ? `这一项的免费试用（每项 1 次）已经用过了${saved ? '，下面是你那次算的结果' : ''}；开通会员可以一直用。` : `免费试用：这一项可以免费用 1 次，点「${RUN_LABEL[id] ?? '测算'}」算出结果就算用过了（没填好、没对上的不算），结果会留在这台设备上；开通会员可以一直用。`}</p>}
+        {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
         <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
-          <Tools id={t.id} trial={trial} spent={tried} />
+          <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
         </Suspense>
       </Gate>
     </div>
@@ -567,7 +567,8 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
   if (sub.startsWith('tool/')) return <ToolPage key={sub} ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
-  if (path === '/tuisuan') return <TuisuanHome ent={entitlement} />;
+  // 第六轮 I-36：#/tuisuan/（带斜杠）也是推算首页
+  if (path === '/tuisuan' || path === '/tuisuan/') return <TuisuanHome ent={entitlement} />;
   if (path.startsWith('/tuisuan/')) return <ToolPage key={path} ctx={ctx} id={path.slice(9)} />;
   return <Home ctx={ctx} />;
 }
@@ -583,7 +584,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       <section className="dj-tools" aria-label="推算">
         {TOOLS.map((t) => (
           <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : '会员'}</span>}</b>
+            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : DAILY_TOOLS.has(t.id) ? '明天可再免费 1 次' : '会员'}</span>}</b>
             <small>{t.text}</small>
           </a>
         ))}

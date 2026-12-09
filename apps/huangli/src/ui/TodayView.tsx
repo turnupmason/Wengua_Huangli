@@ -7,16 +7,16 @@ import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchOften, fetchZiliao, prefe
 import { pickDefaults } from '../services/pickArgs';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
-import { shareTodayImage, todayImageContent } from '../domain/shareImage';
+import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, starPlain, yiOrder } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
+import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useRemote } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursShort } from '../domain/share';
 import { shenGloss, taishenOnly } from '../domain/plain';
-import { expecting, familyGz, useJia } from '../services/jia';
-import { BirthInput, JiaCard, SetSwitch } from './JiaCard';
+import { expecting, useJia } from '../services/jia';
+import { JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -155,22 +155,6 @@ function TopHours({ z }: { z: AlmanacZiliao }) {
   return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>{text} ›</button></p>;
 }
 
-/** 第六轮 H-18：没填「我家」时点「填生日」，先只给一个生日框；要填家里人、孩子、房子再点「填完整的我家」。 */
-function BirthQuick({ onFull }: { onFull: () => void }) {
-  const [jia, save] = useJia();
-  const [b, setB] = useState('');
-  return (
-    <div className="today-birth">
-      <BirthInput label="你的生日" value={b} onChange={setB} />
-      <p>
-        <button type="button" className="today-birth-save" disabled={!b} onClick={() => save({ ...jia, single: true, birth: b })}>保存，看冲不冲你</button>
-        <button type="button" className="today-birth-full" onClick={onFull}>填完整的我家（家人、孩子、房子）›</button>
-      </p>
-      <small>只存在这台设备上，只用来看这天冲不冲你。</small>
-    </div>
-  );
-}
-
 /** onDate：翻日记进浏览器历史，按返回键能退回前一天（AI 用户 u5）。bad：地址里不能查的日期。 */
 /** onPick 带上正在看的那天（第五轮 H-26：翻到明天再点「理发」，跳去的是今天）。 */
 export function TodayView({ date: initial, onDate, onPick, member = false, free = false, bad }: { date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
@@ -194,7 +178,6 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const [askOpen, setAskOpen] = useState(() => typeof matchMedia === 'undefined' || matchMedia('(min-width: 681px)').matches);
   // 没填「我家」时，总评下面「填生日」点了在这里展开（第五轮 H-14：今日页没有填生日的入口）
   const [jiaOpen, setJiaOpen] = useState(false);
-  const [fullJia, setFullJia] = useState(false);
   const openJia = () => {
     setJiaOpen(true);
     requestAnimationFrame(() => {
@@ -218,7 +201,6 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     const t = id && yiOften.tierOn(id);
     return id && t ? { tier: t.tier, go: () => onPick(id, date) } : undefined;
   };
-  const famIn = familyGz(jia, today).length > 0;
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
@@ -256,7 +238,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         <SetSwitch />
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
-        {jiaOpen && <div className="today-jia">{famIn || fullJia ? <JiaCard /> : <BirthQuick onFull={() => setFullJia(true)} />}</div>}
+        {jiaOpen && <div className="today-jia"><JiaCard lite /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
         {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}{leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天逢${laoJi(leafNow.ji) || '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : ''}</p>)}
         <TodayShare date={date} z={z} />
@@ -354,6 +336,7 @@ function ZlItem({ s, flat }: { s: AlmanacZiliao['sections'][number]; flat?: bool
  * 「最好」只列白天 7–21 点，夜里的另起一行（第二轮试用 n2、n4）。方位、胎神、分享另放（第三轮 n4：放在时辰卡里归类不对）。
  */
 function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null; error: unknown }) {
+  const netShow = useNetOnce(error, 4); // 第六轮 M-07：断网时黄历那一行已说过
   const isToday = date === ymd(new Date());
   // 看今天时标出现在的时辰（第三轮 H-08）
   const [now, setNow] = useState(() => zhiAt(new Date().getHours()));
@@ -382,7 +365,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{isToday ? '今天' : '这天'}哪个时辰好</h2>
-      {!z && <p className="zl-lead">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>}
+      {!z && <p className="zl-lead">{error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…'}</p>}
       {z && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
@@ -527,5 +510,5 @@ function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
   // 第五轮 E-39：节俗、交节时刻；E-22：复制文字带这一天的链接（图上仍印品牌网址）
   const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei'), { jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const;
   const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
-  return <ShareButtons disabled={leaf?.date !== date} image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
+  return <ShareButtons disabled={leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

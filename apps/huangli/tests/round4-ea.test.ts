@@ -12,8 +12,7 @@ const z = (y: number, n: number) => ({ yes: Array(y).fill('协纪辨方书'), no
 
 describe('A 区：同一处说法不打架', () => {
   it('A-02、E-29：部数和「每部书怎么说」对得上', () => {
-    // 第六轮 A-01：和列表、详情同一句
-    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都赞成（《协纪》《诹吉便览》算一部）');
+    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都赞成（《协纪》《诹吉便览》算一部）'); // 第六轮 E-15：页面、分享同一句
     expect(plainVotes(z(3, 0))).toBe('说到的 3 部古书都赞成');
     expect(plainVotes(z(3, 1))).toBe('4 部古书说到这件事：3 部说可以，只有《玉匣记》说不宜');
   });

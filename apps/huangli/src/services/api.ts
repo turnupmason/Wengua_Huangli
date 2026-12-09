@@ -47,16 +47,38 @@ const offline = () => typeof navigator !== 'undefined' && navigator.onLine === f
  * 断网、弱网直说是网络的事（第三轮 M-02、M-03），连上网后页面会自动再取（common.tsx useRemote）。
  */
 export const errText = (e: unknown, what: string) =>
-  /almanac 400/.test(String((e as Error)?.message))
+  // 第六轮 M-17：服务器说「我家」资料不合法（坐山、生年干支对不上），直说去改，不说成没有这一天
+  /almanac 400 zhu/.test(String((e as Error)?.message))
+    ? `${what}查不到：这一套「我家」资料有误，请点「我家」里的「点击修改」重填。`
+    : /almanac 400/.test(String((e as Error)?.message))
     ? // 第五轮 M-10（w9）：400 也可能是没有这一天（2 月 30 日），不一律说超出范围
       `${what}查不到：可能没有这一天，或超出可查范围（${RANGE_TEXT.replace(/。$/, '')}）。`
     : offline()
       ? `网络断了，${what}暂时打不开；连上网会自动再试。`
       : `${what}暂时连不上，可能是网络不好，稍后再试。`;
 
+/**
+ * 第六轮 M-01：网络层偶发失败（WebKit「rewinding of the data stream」、复用了已断开的连接）先自动再取一次，再不行才报错；
+ * 设备说断网了不重试；服务器答了错（4xx、5xx）不重试。
+ */
+async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    if (offline()) throw e;
+    await new Promise((r) => setTimeout(r, 400));
+    return fetch(url, init);
+  }
+}
+/** 出错的答复：400 带上服务器说的原因（如 zhu），其余只带状态码。 */
+async function failOf(res: Response): Promise<Error> {
+  const why = res.status === 400 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined;
+  return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
+}
+
 async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
-  if (!res.ok) throw new Error(`almanac ${res.status}`);
+  const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
+  if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }
 
@@ -131,7 +153,7 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string } }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string } }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu) => {
   const q = new URLSearchParams({ m: month, e: event, from });
@@ -183,21 +205,21 @@ export function forgetMemberAlmanac() {
 
 /** 免费的 POST（免费预告）：不带登录令牌。 */
 async function postFree<T>(path: string, body: object): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(`almanac ${res.status}`);
+  const res = await fetchAgain(`${apiBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }
 
 async function post<T>(body: object): Promise<T> {
   const auth = await tokenProvider();
-  const res = await fetch(`${apiBase()}/api/almanac`, {
+  const res = await fetchAgain(`${apiBase()}/api/almanac`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
     body: JSON.stringify(body),
   });
   if (res.status === 401) throw new AlmanacLocked('sign-in');
   if (res.status === 403) throw new AlmanacLocked('member');
-  if (!res.ok) throw new Error(`almanac ${res.status}`);
+  if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }
 

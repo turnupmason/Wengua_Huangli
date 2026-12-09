@@ -90,12 +90,14 @@ export function pickArgs(i: PickInput) {
   // 另一位大人（第四轮 B-23：「大人」只代表丈夫）
   const otherGz = !jia.single ? zhuFor(jia, event)?.nv : undefined;
   const adultNames = zhuFor(jia, event)?.who ?? ['大人', '大人'];
-  const whoAsk = !linkGz && ((KID_EVENTS.has(event) && kids.length > 0) || (FOR_WHO.has(event) && (kids.length > 0 || !!otherGz)));
+  const whoAsk = !linkGz && ((KID_EVENTS.has(event) && kids.length > 0) || (FOR_WHO.has(event) && (kids.some((k) => k.birth <= today) || !!otherGz)));
   // 宝宝的事默认满月还没过的（没有就最小的）；入学、应试默认满三岁的孩子里最小的，没有就自己
   const school = kids.map((k, n) => ({ k, n })).filter(({ k }) => k.birth <= shiftDay(today, -3 * 365)).sort((a, b) => (a.k.birth < b.k.birth ? 1 : -1))[0];
   const kidDefault = KID_EVENTS.has(event) ? defaultKid(kids, today) : KID_FIRST.has(event) ? school?.n ?? -1 : -1;
   const whoSel = i.whoSel;
-  const whoIdx = !whoAsk ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
+  // 第六轮 B-05：考试、理发、看病这类只看去办的那个人，没选过不替用户挑（不默认丈夫、大宝），先给通用结论
+  const unpicked = whoAsk && FOR_WHO.has(event) && !linkGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
+  const whoIdx = !whoAsk ? -1 : unpicked ? -3 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
   const kidGz = kid ? yearGz(kid.birth) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
@@ -103,12 +105,13 @@ export function pickArgs(i: PickInput) {
   const wangGz = zang && i.wangBirth ? yearGz(i.wangBirth) : undefined;
   // 开业、签约只按店铺的大门朝向排时辰，没选店铺就不按朝向（D-0021 第 20 点），不拿住家的朝向顶
   const famZhu = zhuFor(i.placeShan ? { ...jia, shan: i.placeShan } : shopHour(event) ? { ...jia, shan: undefined } : jia, event);
-  const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : famZhu;
+  // 第六轮 B-08：考试、理发、看病等只按去办的那个人算，不带另一位
+  const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : FOR_WHO.has(event) && famZhu?.gz ? { ...famZhu, nv: undefined, who: [famZhu.who?.[0] ?? '你', famZhu.who?.[0] ?? '你'] } : famZhu;
   const fen = i.fen;
   const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { gz: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen ? { fen } : {}) } : undefined;
   // 宝宝的事还没填孩子：不按大人的出生年算（D-0021 第 21 点）；第五轮 B-27：订婚选了别人的生肖，不夹「我家」
-  const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : zangZhu ?? adultZhu;
-  return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };
+  const zhu: Zhu | undefined = unpicked ? undefined : kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : zangZhu ?? adultZhu;
+  return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };
 }
 
 /**

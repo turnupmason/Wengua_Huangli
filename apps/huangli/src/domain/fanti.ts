@@ -196,8 +196,58 @@ export function initialLang(nav: { language?: string } | undefined = typeof navi
 }
 
 let cur: Lang = 'jian';
+
+/**
+ * 第六轮 K-02：用户自己填的称呼、人名、店名不转（「阿杰」不显示成「阿傑」）。
+ * 从本机「我家」与出日课委托里读出这些字，转换时原样留下；本机记录没变就不重读。
+ */
+const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1'];
+let ownRaw = '';
+let own: string[] = [];
+type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; office?: string; master?: string; client?: string };
+/** 一份本机记录里用户填的名字（只留转了会变的，长的在前）。 */
+export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string[] {
+  const out = new Set<string>();
+  const add = (v: unknown) => typeof v === 'string' && v.trim() && toFan(v.trim()) !== v.trim() && out.add(v.trim());
+  try {
+    for (const j of (JSON.parse(jiaRaw || '{}') as { sets?: Named[] }).sets ?? []) {
+      [j.name, j.nanName, j.nvName].forEach(add);
+      for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? [])]) add(x?.name);
+      for (const p of j.places ?? []) add(p?.partner?.name);
+    }
+  } catch {
+    /* 坏记录：不留 */
+  }
+  try {
+    for (const c of (JSON.parse(proRaw || '[]') as Named[]) ?? []) [c?.office, c?.master, c?.client].forEach(add);
+  } catch {
+    /* 同上 */
+  }
+  return [...out].sort((a, b) => b.length - a.length);
+}
+function ownNames(): string[] {
+  let j: string | null = null;
+  let p: string | null = null;
+  try {
+    [j, p] = OWN_KEYS.map((k) => localStorage.getItem(k));
+  } catch {
+    return own;
+  }
+  const raw = `${j?.length ?? -1}:${j ?? ''}${p ?? ''}`;
+  if (raw !== ownRaw) {
+    ownRaw = raw;
+    own = ownNamesIn(j, p);
+  }
+  return own;
+}
+/** 转繁体，但用户填的名字原样。 */
+export function keepOwn(s: string, conv: (x: string) => string = toFan, names = ownNames()): string {
+  const hit = names.find((n) => s.includes(n));
+  if (!hit) return conv(s);
+  return s.split(hit).map((x) => keepOwn(x, conv, names)).join(hit);
+}
 /** 分享文字、分享图等不经过页面的文字：跟随当前设置。 */
-export const follow = (s: string) => (cur === 'fan' ? toFan(s) : s);
+export const follow = (s: string) => (cur === 'fan' ? keepOwn(s) : s);
 
 // ---------------------------------------------------------------- 页面转换
 
@@ -226,7 +276,7 @@ function apply(node: Node, key: string, now: string, put: (v: string) => void, c
 // 「周{WEEK[d]}」在 JSX 里是两个文字节点，「周」单独转不出「週」（第三轮 K-04：列表「周四」、详情「週四」混用）
 const WEEK_NEXT = /^[一二三四五六日天末]/;
 const convText = (t: Text) => (s: string) => {
-  const f = toFan(s);
+  const f = keepOwn(s);
   const n = t.nextSibling;
   return f.endsWith('周') && n instanceof Text && WEEK_NEXT.test(n.data) ? `${f.slice(0, -1)}週` : f;
 };

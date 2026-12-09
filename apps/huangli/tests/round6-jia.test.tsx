@@ -59,7 +59,8 @@ describe('为谁办（E-32、B-40）', () => {
     const seen: PickRoute[] = [];
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'titou', who: '庚子2' })} onRoute={(r) => seen.push(r)} />);
     expect(screen.getByRole('button', { name: '乙宝' }).getAttribute('aria-pressed')).toBe('true');
-    expect(seen.at(-1)?.who).toBe('庚子2');
+    // 第六轮 E-20：地址里改写成「生肖＋同生肖序号」（不带出生年），旧的干支链接照认
+    expect(seen.at(-1)?.who).toBe('子2');
   });
   it('考试不列不满三岁的孩子', () => {
     putSets([{ single: true, birth: '1990-06-15', kids: [{ name: '小希', birth: new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10) }] }]);
@@ -94,7 +95,7 @@ describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
 describe('摘要（B-07、B-09、B-20、B-21）', () => {
   const j: Jia = { single: true, birth: '1990-06-15', noHouse: true, places: [{ name: '美甲店', shan: '子', shop: true }, { name: '新房', shan: '酉' }] };
   it('只有店铺一处时写店名；另一处写坐山、标店铺', () => {
-    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南（老说法叫坐子山）；另有新房大门朝东（老说法叫坐酉山）');
+    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南；另有新房大门朝东（老说法叫坐酉山）');
     expect(jiaSummary({ ...j, places: [j.places![0]] }, '美甲店')).toContain('美甲店（店铺）大门朝南');
   });
   it('不看房子的事只写人', () => {
@@ -130,11 +131,14 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     const j = z(['玉匣记', '鳌头'], [], ['黄道'], { veto: [], minor: [], good: ['本命甲天乙贵人在子日'], notes: [] } as never);
     const why = shareReasons({ ...j, zonghe: { ...j.zonghe!, tier: '上吉' } }, { 甲: '我' }, true, '我');
     expect(why).toContain('这天是黄道日');
-    expect(why.join('；')).toMatch(/和我很合：这天有我出生年的「贵人」（主有人相助），古书说吉，升一等/);
+    // 第六轮 E-06、P-05：升降合成一句，不写家里人出生年的细节
+    expect(why.join('；')).toContain('几部古书合看是「次吉」；和我很合，升一等；最后是「上吉」');
+    expect(why.join('；')).not.toMatch(/出生年的「贵人」/);
   });
   it('今日分享：神煞名和事项分开说', () => {
     const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间5时50分交冬至' });
-    expect(jiBody(t)).toBe('这天逢月破（破日），大事都不宜；书上另忌祈福还愿'); // 第六轮 H-08
+    // 第六轮 E-03：先说大结论，书上单列的事放后面
+    expect(jiBody(t)).toBe('大事都不宜（逢月破）；书上另单列祈福还愿');
     expect(t.jiesu).toBe('做冬');
     expect(t.jieTime).toBe('北京时间5时50分交冬至');
   });

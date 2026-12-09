@@ -233,7 +233,9 @@ export function zhuFor(j: Jia, event?: string): Zhu | undefined {
   const [a, b] = jiaNames(j);
   // 主事人没填生日、另一方填了：按另一方算（D-0021 第 23 点）
   const wife = !!z.nv && !j.single && (wifeLead(j) || !z.gz);
-  return wife && !NV_EVENTS.has(event ?? '') ? { ...z, gz: z.nv, nv: z.gz, who: [b, a] } : { ...z, who: [a, b] };
+  // her：女命那一格是谁，不跟着「以谁为主」换（第六轮 B-15、C-05：六十女写成新郎的名字）
+  const her = j.single ? (j.sex === '女' ? a : undefined) : b;
+  return wife && !NV_EVENTS.has(event ?? '') ? { ...z, gz: z.nv, nv: z.gz, who: [b, a], her } : { ...z, who: [a, b], her };
 }
 
 /** 这件事要不要问大门朝向（B-09）：营造各工序、搬家入宅、安床、安灶（与 server/xiangzhu.ts 山重＋MING_SHAN 同，tests 对照）。只看人的事只要生日。 */

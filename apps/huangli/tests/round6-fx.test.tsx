@@ -1,0 +1,268 @@
+/**
+ * 第六轮 E 区（分享）与 P-05、P-09（链接部分）、D-0023 第 25 点。
+ * 一致性：分享文字、分享图、落地页与详情对同一天同一件事的等级、升降原因、提醒一致（规则组改了等级后照样要过）。
+ */
+import { StrictMode } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { basisOf, eventMonth } from '../server/almanac';
+import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
+import { tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
+import { HEED_CODE, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, shareText, tierLine, todayShare, type DayShareOpts } from '../src/domain/share';
+import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
+import { PickView, type PickRoute } from '../src/ui/PickView';
+import { ShareButtons } from '../src/ui/ShareButtons';
+
+const MONTHS = new Map<string, AlmanacJudgedData[]>();
+const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
+  const k = `${d.slice(0, 7)}|${ev}|${JSON.stringify(couple ?? '')}|${JSON.stringify(zhu ?? '')}`;
+  if (!MONTHS.has(k)) MONTHS.set(k, eventMonth(d.slice(0, 7), ev, couple, zhu).days as AlmanacJudgedData[]);
+  return MONTHS.get(k)!.find((x) => x.date === d)!;
+};
+const opts = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu, extra: Partial<Omit<DayShareOpts, 'judged'>> = {}): DayShareOpts & { judged: AlmanacJudgedData; eventLabel: string } => {
+  const j = day(ev, d, couple, zhu);
+  return { date: d, eventLabel: ev, judged: j, hours: basisOf(d, ev, couple, zhu).hours, ev, shan: zhu?.shan, couple, owners: Object.fromEntries([...(zhu?.gz ?? '')].map((c) => [c, '我'])), jiaWord: couple ? '新人' : '我', single: true, ...extra };
+};
+const STEP_UP = /，升一等成「/;
+const STEP_DOWN = /降一等成「|最多只算「/;
+
+describe('一致性：分享文字、分享图、落地页与详情同一份结论（第六轮根因④）', () => {
+  const cases: [EventId, string, Couple | undefined, Zhu | undefined][] = [];
+  const ZHU: Zhu = { gz: '丙子', shan: '癸' };
+  const COUPLE: Couple = { bride: '卯', groom: '戌', brideGz: '己卯', groomGz: '甲戌' };
+  for (const m of ['2026-12', '2027-01', '2027-02', '2027-05']) {
+    for (const ev of ['banjia', 'chuxing', 'dongtu', 'kaiye', 'titou', 'anzang'] as EventId[]) for (const d of eventMonth(m, ev, undefined, ZHU).days) cases.push([ev, d.date, undefined, ZHU]);
+    for (const ev of ['jiaqu', 'dinghun'] as EventId[]) for (const d of eventMonth(m, ev, COUPLE).days) cases.push([ev, d.date, COUPLE, undefined]);
+  }
+  it(`逐日比对（${cases.length} 天次）`, () => {
+    for (const [ev, d, c, z] of cases) {
+      const o = opts(ev, d, c, z, { grave: ev === 'anzang' });
+      const j = o.judged;
+      const text = shareText(o);
+      const img = shareImageContent(o);
+      const s = dayShareLines(o);
+      const at = `${ev} ${d}`;
+      // 等级：文字第一行、图上印章、详情（judged）同一等
+      expect(text.split('\n')[0], at).toContain(`—— ${tierOf(j)}（`);
+      expect(img.tier, at).toBe(tierOf(j));
+      // 图上的每一行，文字里都有（同一份）
+      for (const l of img.lines) expect(text, at).toContain(l);
+      // 升降原因：详情「为什么」里每一次升、降，分享里都有，最后一等对得上
+      const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
+      const line = tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave });
+      if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
+        expect(text, at).toContain(line);
+        expect(line, at).toMatch(new RegExp(`最后是「${tierOf(j)}」$`));
+        expect(line.split('升一等').length - 1, at).toBe(steps.filter((x) => STEP_UP.test(x)).length);
+      }
+      // 提醒：详情「留意」各条都进分享（认得的写成短句）
+      const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
+      for (const x of detailCautions(j, ev, o.shan)) {
+        const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && i.code === (x.raw.match(/^归忌日/) ? 'gj' : i.code));
+        expect(text.includes(x.text.replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
+      }
+      // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
+      expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);
+      expect(s.heedCodes.length, at).toBeLessThan(40);
+      for (const h of heedFromCodes(s.heedCodes, c)) expect(text, `${at} ${h}`).toContain(h);
+      // 不出内部说法、家里人出生年的干支
+      expect(text, at).not.toMatch(/排序参考|yuxiaji|规则集|（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]）/);
+    }
+  }, 300_000);
+});
+
+describe('分享文字（E 区）', () => {
+  it('E-03 今日诸事不宜：先说大结论，书上单列的放后面，不套括号', () => {
+    const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月十四', ganzhi: '庚午', huangHei: '黄道', yi: [], ji: ['诸事不宜', '月忌日', '月破（破日）', '祈福还愿'] });
+    expect(jiBody(t)).toBe('大事都不宜（逢月忌日、月破）；书上另单列祈福还愿');
+  });
+  it('E-06 升降一句：先几部书合看，再升、再降，最后给结论；「已是上吉不再升」不写', () => {
+    const j = day('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子', who: ['张哥', '张嫂'] });
+    const line = tierLine(j, { jiaWord: '张哥家' });
+    expect(line).toBe('几部古书合看是「上吉」；和张哥家的配合：房子朝向今年被年份五行所克，降一等；最后是「次吉」'); // 第六轮 A-36：不写「年运克」
+    expect(shareText({ ...opts('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子' }), jiaWord: '张哥家' })).not.toMatch(/不再往上升/);
+  });
+  it('E-26 婚嫁的羊刃降等不被截掉；E-10 婚嫁不写新娘称呼、套名', () => {
+    const t = shareText(opts('jiaqu', '2027-02-21', { bride: '卯', groom: '戌', brideGz: '己卯', groomGz: '甲戌' }, undefined, { owners: { 己: '新人', 卯: '新人', 甲: '新人', 戌: '新人' } }));
+    expect(t).toContain('和新人的配合：羊刃日');
+    expect(t).not.toMatch(/小林|我们俩|（己卯）/);
+  });
+  it('E-37 「对新娘自己不利」说成「稍有不利」', () => {
+    const j = { level: '吉', ganzhi: '甲子', lunarLabel: '四月初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '次吉', yes: ['a', 'b', 'c'], no: [], why: ['综合', '这个月（节气月四月）对新娘自己不利，降一等'], key: [] } } as unknown as AlmanacJudgedData;
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看是「上吉」；这个月对新娘稍有不利，降一等；最后是「次吉」');
+  });
+  it('P-05 家里人的出生年细节不写：「爸爸出生年的禄日」→「和我家很合」', () => {
+    const j = { level: '吉', ganzhi: '甲申', lunarLabel: '初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '上吉', yes: ['a', 'b'], no: [], why: ['综合'], key: [], xz: { veto: [], minor: [], good: ['本命丙禄在巳日'], notes: ['月建寅冲本命申'] } } } as unknown as AlmanacJudgedData;
+    const t = shareText({ date: '2027-01-01', eventLabel: '理发剃头', judged: j, owners: { 丙: '爸爸', 申: '爸爸' }, jiaWord: '我家' });
+    expect(t).toContain('和我家很合，升一等');
+    expect(t).toContain('和家里人的配合有一处小不合（这个月相冲，只提醒）');
+    expect(t).not.toMatch(/爸爸|禄」日|属猴/);
+  });
+  it('E-27、P-09 整年的太岁提醒不进分享，链接短码里没有生肖', () => {
+    const j = day('titou', '2026-12-17', undefined, { gz: '甲子' });
+    const s = dayShareLines({ date: j.date, judged: j, owners: { 甲: '我', 子: '我' }, ev: 'titou' });
+    expect(s.heed).not.toMatch(/太岁/);
+    expect(s.heedCodes).toBe('');
+  });
+  it('E-05 链接只带短码，落地页照码写回同一句', () => {
+    const o = opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' });
+    const s = dayShareLines(o);
+    expect(s.heedCodes).toBe('gj');
+    expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, HEED_CODE.mt, '这天交节，只有北京时间22时10分以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（只提醒）']);
+    expect(heedFromCodes('zz.x')).toEqual([]);
+  });
+  it('E-23 赤狗日写明意思；E-36 不再两个冒号连着', () => {
+    expect(HEED_CODE.cg).toContain('台湾、闽南习俗这天不访客、不办喜事');
+    const t = shareText(opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }));
+    expect(t).toContain(`要留意：${HEED_CODE.cg}`);
+    expect(shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }))).toContain('要留意：这天逢归忌，古书说忌回家');
+  });
+  it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
+    const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });
+    const s = dayShareLines(o);
+    expect(s.heed).toContain('和新娘（属兔）相破（只提醒）');
+    expect(s.heedCodes.split('.')).toContain('xbp');
+    // 家里人的：不写是谁、属什么
+    expect(heedItems(o.judged, [], { xph: ['和爸爸（属马）相刑'] }).map((x) => x.text)).toContain('和家里人相刑（只提醒）');
+  });
+  it('E-28 胎神：详情提醒了的，分享也带同一句', () => {
+    const s = dayShareLines({ ...opts('banjia', '2026-12-24'), taishen: '这天在仓库、炉子一带、屋外西南方。' });
+    expect(s.taishen).toBe('胎神：这天在仓库、炉子一带、屋外西南方（家有孕妇留意）');
+    expect(shareImageContent({ ...opts('banjia', '2026-12-24'), taishen: '仓库。' }).lines).toContain('胎神：仓库（家有孕妇留意）');
+  });
+  it('E-29 推荐时辰和房子朝向相刑的，紧跟着说（不写坐山）', () => {
+    const hours = [{ zhi: '戌', range: '19–21', verdict: '大吉', notes: ['刑破害注意：戌时与房子坐向（癸山）相刑（只提醒，不改等级）'] }] as never;
+    expect(hourHeed(hours)).toBe('戌时和房子朝向相刑');
+    expect(shareText({ date: '2027-01-14', eventLabel: '搬家入宅', judged: day('banjia', '2027-01-14', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('（戌时和房子朝向相刑，介意的可避开）');
+  });
+  it('E-31 「排序参考」不进分享', () => {
+    expect(shareText(opts('kaoshi', '2026-12-09', undefined, { gz: '丙子' }))).not.toContain('排序参考');
+  });
+  it('E-15 书数说法：页面、分享同一句', () => {
+    expect(plainVotes({ yes: ['a', 'b', 'c', 'd', 'e', 'f'], no: [] })).toBe(ALL_SEVEN);
+    expect(plainVotes({ yes: ['a', 'b', 'c', 'd'], no: [] })).toBe('说到的 4 部古书都赞成');
+  });
+  it('E-32 为孩子办时，冲到的另一个孩子写「家里另一个孩子」', () => {
+    expect(chongLine('辛未', { names: ['家里另一个孩子'] })).toBe('这天冲属牛、煞西；冲到家里另一个孩子（属牛），只作提醒，办事时留意');
+  });
+  it('E-09 v0：去掉家里的配合后的等级（归忌这类日子本身的降等算在里面）', () => {
+    const j = day('chuxing', '2026-12-18', undefined, { gz: '甲戌' });
+    expect(tierTrace({ ...j, zonghe: { ...j.zonghe!, xz: undefined } }).final).toBe(tierOf(j));
+  });
+});
+
+describe('分享图（E 区）', () => {
+  it('E-25 丧事素色，不盖红章「好日子」', () => {
+    expect(sealOf('上吉', false, '', { sang: true })).toEqual({ text: '可以办', color: '#4a4a46', sub: '等级：上吉' });
+    expect(sealOf('上吉').text).toBe('好日子');
+    expect(shareImageContent({ ...opts('anzang', '2026-12-12'), grave: true }).sang).toBe(true);
+  });
+  it('E-30 交节当天前后都没有能用的时辰：印章下直说', () => {
+    expect(sealOf('平', true, '', { noHour: true }).sub).toBe('等级：平（古书说可以，但这天交节，前后都没有能用的时辰）');
+  });
+  it('E-34 加一行字最多 24 个字，图上不超', () => {
+    const x = shareImageContent({ ...opts('kaiye', '2026-12-18'), note: '小美美甲 · 开业大吉 · 电话 000-0000 1234' });
+    expect(x.note!.length).toBe(NOTE_MAX);
+  });
+});
+
+describe('签名（E-40）', () => {
+  it('改了等级就核对不上，原样核对得上', async () => {
+    const q = new URLSearchParams('e=banjia&d=2026-12-24&v=平&hs=辰巳未&h=n1');
+    q.set('s', await signShare(DEV_SHARE_KEY, q));
+    expect(await verifyShare(DEV_SHARE_KEY, q)).toBe(true);
+    for (const [k, v] of [['v', '大吉'], ['v', '上吉'], ['h', 'gj'], ['hs', '辰']]) {
+      const t = new URLSearchParams(q);
+      t.set(k, v);
+      expect(await verifyShare(DEV_SHARE_KEY, t)).toBe(false);
+    }
+  });
+});
+
+// ---------------------------------------------------------------- 落地页（组件）
+const route = (r: Partial<PickRoute>): PickRoute => ({ event: 'banjia', month: '2026-12', date: '2026-12-24', bride: '', groom: '', ...r });
+let verifyOk = true;
+beforeEach(() => {
+  localStorage.clear();
+  verifyOk = true;
+  vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/verify') ? Promise.resolve(new Response(JSON.stringify({ ok: verifyOk }), { headers: { 'content-type': 'application/json' } })) : new Promise(() => {}))));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  history.replaceState(null, '', '#/');
+});
+const open = (hash: string, r: Partial<PickRoute>, ent: 'free' | 'member' | 'checking' = 'free', onRoute = vi.fn()) => {
+  history.replaceState(null, '', hash);
+  render(<StrictMode><PickView entitlement={ent} onRetryEntitlement={() => {}} initial={route(r)} onRoute={onRoute} /></StrictMode>);
+  return onRoute;
+};
+
+describe('落地页（E 区）', () => {
+  it('E-02 等级改成不存在的值：照样出分享卡，说「内容被改过」', async () => {
+    open('#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%A4%A7%E5%90%89&s=abc', {});
+    expect(await screen.findByText(/内容被改过，请向分享人核对/)).toBeTruthy();
+    expect(screen.getByText('有人分享给你的日子')).toBeTruthy();
+  });
+  it('E-21、根因①：还停在分享的那天就不改写地址（刷新后分享卡还在）', async () => {
+    const hash = '#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%B9%B3&hs=%E8%BE%B0&h=n1&s=abc';
+    const onRoute = open(hash, {});
+    await screen.findByText(/要留意：有 1 部古书说不宜/);
+    expect(location.hash).toBe(hash);
+    expect(onRoute).not.toHaveBeenCalled();
+  });
+  it('E-08（y3）：链接、书签里的新人生肖打开后还在（开发模式副作用跑两遍也不清）', () => {
+    const onRoute = open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' }, 'checking');
+    expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('亥');
+    expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('丑');
+    expect(onRoute.mock.calls.at(-1)?.[0]).toMatchObject({ bride: '丑', groom: '亥' });
+  });
+  it('E-13、E-07、E-14：说明只一句，婚嫁写双方生肖；不再写「分享人是按他家」「几点办」', async () => {
+    open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5&v=%E6%AC%A1%E5%90%89&h=mt&s=abc', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' });
+    expect(await screen.findByText(/这是分享的人按男方属猪、女方属牛算的（不看房子朝向）；为什么是这一天，看分享给你的那段文字/)).toBeTruthy();
+    expect(screen.getByText(`要留意：${HEED_CODE.mt}`)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/分享人是按他家|为什么、几点办|这是分享人那边算好的结果/);
+  });
+  it('E-13 丧事写过世的人和坟的坐山；E-35 坐山、生日收成一行，不推会员', async () => {
+    open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&s=abc', { event: 'anzang', date: '2026-12-12' });
+    expect(await screen.findByText(/这是分享的人按过世的人（或主祭的人）的出生年和坟的坐山算的/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '填一下' })).toBeTruthy();
+    expect(screen.queryByText(/想按你自己家再看一遍/)).toBeNull();
+  });
+  it('E-16、E-19：链接里的孩子没有生日，不说「和会员看到的一样」；说明按孩子的生肖', async () => {
+    open('#/pick?e=manyue&m=2026-12&d=2026-12-30&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&w=%E5%8D%88&s=abc', { event: 'manyue', date: '2026-12-30', who: '午' });
+    expect(await screen.findByText(/这是分享的人按孩子（属马）的生肖算的；不看孩子的生肖时是「上吉」，因为和孩子的配合降了等/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/按链接里孩子的出生年算，和会员看到的一样/);
+  });
+  it('E-20：同生肖两个孩子，链接带同生肖序号（甲午、丙午都属马）', () => {
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1990-06-15', kids: [{ name: '大宝', birth: '2014-06-01' }, { name: '小宝', birth: '2026-11-20' }] }] }));
+    const onRoute = open('#/pick?e=titai&m=2027-02&w=%E5%8D%882', { event: 'titai', month: '2027-02', date: null, who: '午2' }, 'checking');
+    expect(screen.getByRole('button', { name: '小宝' }).getAttribute('aria-pressed')).toBe('true');
+    expect(onRoute.mock.calls.at(-1)?.[0].who).toBe('午2');
+  });
+  it('E-22：从分享链接进来选了生肖，仍停在分享的那天', async () => {
+    const onRoute = open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
+    fireEvent.change(screen.getByLabelText('男方生肖'), { target: { value: '巳' } });
+    await waitFor(() => expect(onRoute.mock.calls.at(-1)?.[0]).toMatchObject({ groom: '巳', date: '2027-02-08' }));
+  });
+  it('根因⑥：分享的是今天，不说「已经过去了」（按打开的人这里的日期）', async () => {
+    const t = new Date();
+    const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    open(`#/pick?e=chuxing&m=${today.slice(0, 7)}&d=${today}&v=%E5%B9%B3&s=abc`, { event: 'chuxing', month: today.slice(0, 7), date: today });
+    await screen.findByText('有人分享给你的日子');
+    expect(screen.queryByText(/这一天已经过去了/)).toBeNull();
+  });
+});
+
+describe('分享图预览（E-11）', () => {
+  it('点「分享图片」先出预览，再选保存或关闭', async () => {
+    const file = new File(['x'], 'a.png', { type: 'image/png' });
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
+    render(<ShareButtons image={async () => file} text={() => 'x'} />);
+    fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
+    expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '保存图片' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

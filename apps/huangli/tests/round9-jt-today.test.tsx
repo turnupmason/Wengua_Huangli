@@ -125,19 +125,18 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     const r2 = await page('2026-12-09');
     await waitFor(() => expect(txt(r2, '.today-places')).toMatch(/胎神.*家有孕妇才要留意/));
   });
-  it('H-39：填了我家以后，冲不冲那一句可点，打开我家', async () => {
+  it('H-39：填了我家以后，冲不冲那一行有「改我家 ›」，打开我家', async () => {
     const r = await page('2026-12-09', { jia: TIGER });
-    const b = r.container.querySelector('.leaf-chong-line')!;
-    expect(b.getAttribute('aria-label')).toMatch(/改我家/);
+    const b = [...r.container.querySelectorAll('.leaf-chong-top button')].find((x) => x.textContent === '改我家 ›')!;
+    expect(b).toBeTruthy();
     fireEvent.click(b);
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
   });
-  it('H-18：没填我家，点「填生日」只给一个生日框', async () => {
+  it('H-18：没填我家，点「填生日」先只露生日（合入主线后用 B 组的 JiaCard lite）', async () => {
     const r = await page('2026-12-09');
     fireEvent.click(screen.getByRole('button', { name: /填生日/ }));
-    await waitFor(() => expect(r.container.querySelector('.today-birth')).not.toBeNull());
-    expect(r.container.querySelector('.today-jia details.alm-jia')).toBeNull();
-    expect(txt(r, '.today-birth')).toMatch(/填完整的我家/);
+    await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
+    expect(txt(r, '.today-jia')).toMatch(/只填生日就能看这天冲不冲你/);
   });
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
     // 丈夫乙亥年生：这天是他的羊刃日（不冲）

@@ -73,10 +73,12 @@ describe('F-01 搜索与别名', () => {
     expect(searchEvents('搬家').hits[0]).toEqual({ id: 'banjia', label: '搬家入宅' });
     expect(searchEvents('剃头').hits.map((h) => h.id)).toContain('titou');
   });
-  it('表白、约会不硬对', () => {
+  // D-0023 第 23 点取代：表白、约会仍不硬对古书条目，改给「今天宜不宜出门见人」与「出行」两个出口
+  it('表白、约会不硬对古书条目，给今日与出行两个出口', () => {
     const r = searchEvents('表白');
-    expect(r.hits).toEqual([]);
-    expect(r.none).toMatch(/不硬对/);
+    expect(r.hits.map((h) => h.id)).toEqual(['chuxing']);
+    expect(r.hits[0].note).toMatch(/古书里没有「表白」的专条/);
+    expect(r.link?.href).toBe('#/today');
     expect(searchEvents('').hits).toEqual([]);
   });
 });

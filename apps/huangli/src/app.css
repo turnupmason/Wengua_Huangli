@@ -126,6 +126,7 @@ html[data-fs='3'] { font-size: 150%; }
 /* 分享图上加一行字（第四轮 E-07） */
 .alm-share-note { display: grid; gap: 4px; margin: 12px 0 8px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-share-note input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
+.alm-share-note small.is-over { color: var(--xiong); } /* 第六轮 E-34 */
 .alm-empty-detail { margin: 0; padding: 20px; border-radius: 18px; border: 1px dashed var(--rule-2); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .alm-list { scroll-margin-top: 72px; }
 
@@ -188,6 +189,7 @@ html[data-fs='3'] { font-size: 150%; }
 .zl-clock li .zl-now { position: absolute; top: -0.9em; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-xs)/1.3 var(--sn); font-style: normal; white-space: nowrap; }
 .zl-clock li.is-pre { position: relative; } /* 第五轮 A-20：交节前 */
 .zl-clock li .zl-now.is-pre { background: var(--mo-2); color: var(--leaf); }
+.zl-clock li.is-off { opacity: .55; } /* 第六轮 C-20：交节前不能用的时辰标灰 */
 .zl-clock { padding-top: 0.8em; row-gap: 12px; }
 em.is-daxiong { color: var(--leaf); background: var(--xiong); padding: 0 5px; border-radius: 5px; }
 /* 每一条：摘要一句，点开看说明 */
@@ -408,6 +410,13 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .today-share button.is-plain { background: transparent; }
 .today-share button:disabled { opacity: .45; cursor: default; } /* 第五轮 M-18：内容没取到 */
 .today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
+/* 第六轮 E-11：分享图预览层 */
+.share-preview { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.share-preview-box { display: flex; flex-direction: column; gap: 10px; max-width: min(480px, 100%); max-height: 100%; padding: 12px; border-radius: 14px; background: var(--card); }
+.share-preview-box img { display: block; width: 100%; min-height: 0; flex: 1 1 auto; object-fit: contain; border-radius: 8px; }
+.share-preview-tip { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--mo-2); }
+.share-preview-btns { display: flex; gap: 8px; }
+.share-preview-btns button { flex: 1; }
 /* 节俗一句（第三轮 H-05） */
 .today-jiesu { margin: 0; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-jiesu b { margin-right: 8px; color: var(--zhu); font-weight: 600; }
@@ -516,10 +525,10 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
 }
 @media (max-width: 359px) {
-  html:is([data-fs='2'], [data-fs='3']) .app-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  html:is([data-fs='2'], [data-fs='3']) .app-brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 @media (max-width: 389px) {
-  html[data-fs='3'] .app-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  html[data-fs='3'] .app-brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 .app-fs-wrap { position: relative; display: inline-flex; }
 .app-fs-menu { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 50; transform: translateX(-50%); display: grid; gap: 4px; min-width: 7em; padding: 6px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.35); }
@@ -820,3 +829,42 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* 首行下面的一句提醒、「换」面板占满整宽，不把横滑那一排挤没（手机上 .today-hero 是一行 flex） */
 .today-hero { flex-wrap: wrap; }
 .today-hero > .today-often-tip, .today-hero > .today-often-pick { flex: 1 0 100%; }
+
+/* ---------------------------------------------------------------- 第六轮杂项（zw） */
+/* L-08：免费绿框里天数、日期不放大一档；日期按钮不靠上下内边距撑高这一行（点按区用 ::after 补足 44px） */
+.alm-teaser b { font-size: inherit; }
+.alm-teaser .alm-teaser-day { position: relative; padding: 0; line-height: inherit; vertical-align: baseline; }
+.alm-teaser .alm-teaser-day::after { content: ''; position: absolute; inset: -12px -2px; }
+/* L-07：大字号窄屏「登录」不再只剩小人图标：圆钮里写「登录」两个字（字小一号放得下 44px）；320 宽仍只留图标 */
+@media (min-width: 360px) and (max-width: 560px) {
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app-acct:not(.is-in) .app-acct-ico { display: none; }
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app-acct:not(.is-in) .app-acct-t { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 0.75rem; white-space: nowrap; }
+}
+/* L-17：特大、超大字时顶栏「简体／繁体」只写「简／繁」，宽屏手机也不把账号挤到第二行 */
+@media (max-width: 560px) { html:is([data-fs='2'], [data-fs='3']) .app-zt-w { display: none; } }
+/* L-10：升降标记紧挨着自己的日期数字（左边），字大一档；不再画在格子左上角、看着像前一天的 */
+.alm-cell .alm-mv { top: calc(0.5625rem + 0.45rem); left: auto; right: calc(50% + 0.95rem); font-size: var(--fs-sm); }
+/* L-24：「不论办什么事」一句不再半透明（对比度不够 4.5）；「换」按钮宽也到 44；行内小链接点按区（原规则只在典籍样式里，选日子页没载入） */
+.leaf-sum small { opacity: 1; }
+.today-often-edit { min-width: 44px; min-height: 44px; }
+.app .dj-inline { padding: 11px 2px; margin: -11px -2px; }
+/* L-20、L-03：日期、时间框（WebKit 下是文本框）用站内字体与字号，随字号档放大；不再是衬线白框 */
+:where(.app) input:where([type='date'], [type='time']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.alm-zang input:where([type='date'], [type='time'], [type='text']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+/* L-01、L-06：往下读时底部浮条让开（不盖正文），往上滑或回到顶上再出来；收成胶囊时前面写「本月」 */
+.alm-bar { transition: transform 0.2s, opacity 0.2s; }
+.alm-bar.is-away { opacity: 0; pointer-events: none; transform: translate(-50%, 120%); }
+html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(120%); }
+.alm-bar-short { display: none; font-style: normal; margin-right: 0.2em; }
+html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
+/* L-15：手机打印预览工具条：按钮小一号、各占半行，不挤成一排 */
+@media (max-width: 600px) {
+  .print-tools > button, .print-tools > .ps-style { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 0 10px; font-size: var(--fs-sm); }
+  .print-tools > span { flex: 1 1 100%; }
+}
+/* L-27：标题里的「•」单独用无衬线字体，不在衬线字里显得像「 · 」 */
+.app-dot { font-family: var(--sn); font-weight: 700; letter-spacing: 0; }
+/* L-23：竖排红单整张缩字时，落款、依据、分金说明这些小字不小于 9pt（约 12px），放不下就把整张再缩一点 */
+.print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }
+.print-sheet.ps-red .ps-red-body :is(.ps-red-meta, .ps-fenjin) { font-size: max(0.83em, 9pt); }
+.print-sheet.ps-red .ps-red-body .ps-fenjin .ps-small { font-size: max(0.71em, 9pt); }

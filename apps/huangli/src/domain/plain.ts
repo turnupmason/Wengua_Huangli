@@ -537,10 +537,10 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  */
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
 export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
-export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[] } {
+export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
   const jw = opts.jiaWord ?? '你家';
   const z = j.zonghe;
-  if (!z) return { text: '', exact: false, base: '', steps: [] };
+  if (!z) return { text: '', exact: false, base: '', steps: [], final: '' };
   const [y, n] = [z.yes.length, z.no.length];
   const only = n === 1 ? `${shortBook(z.no[0])}` : '';
   let t: string;
@@ -553,7 +553,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   // 「各书无对应名目」的事（只有《玉匣记》《臞仙》能说到）两部、《玉匣记》上吉就算上吉（server/zonghe.ts）；
   // 有别的书说到，说明各书有这件事的名目，两部只算次吉，上吉是靠「我家」升上来的（第五轮 A-14：剃胎头靠外甥贵人升到上吉，却写「2 部算上吉」）
   // 第六轮 A-26：别的书有没有这件事的名目，服务器直接给（mapped）；旧缓存没有时才按「只有《玉匣记》《臞仙》说到」猜（剃胎头、理发有名目，猜错就推不出靠孩子贵人升的一等）
-  else if (y >= 3 || (y >= 2 && j.level === '上吉' && (z.mapped === undefined ? ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)) : !z.mapped))) [t, head] = ['上吉', `${y >= 6 ? `说到的 ${y} 部古书（《协纪》《诹吉便览》算一部）都` : `${y} 部书`}说可以、没有一部说不宜，算「上吉」`];
+  else if (y >= 3 || (y >= 2 && j.level === '上吉' && (z.mapped === undefined ? ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)) : !z.mapped))) [t, head] = ['上吉', `${allYes(y)}，算「上吉」`];
   else [t, head] = ['次吉', `说可以的书不到三部（其余没有提到），算「次吉」`];
   const base = t; // 只按几部书定的等级（升降之前），分享链接带给对方（第四轮 E-01）
   const steps: string[] = [];
@@ -595,8 +595,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   if (ygj) down('逢杨公忌');
   if (wg) down(`逢${/^(\S+?)日（/.exec(wg)![1]}（${/（(.+)）/.exec(wg)![1]}）`);
   if (noHour && TIER_ORDER.indexOf(t) < 2) (t = '平'), steps.push('交节当天没有能用的时辰（交节以前按上个月不宜，交节以后的时辰也不合适），所以最多只算「平」');
-  if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
-  return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps };
+  if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps, final: t }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
+  return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps, final: t };
 }
 
 /** 「我家」让这一天升还是降了一等（日历格标 ↑↓，第五轮 F-14）：1 升、-1 降、0 没变（升降相抵也算没变）。 */
@@ -703,10 +703,11 @@ const ANIMAL_OF: Record<string, string> = Object.fromEntries([...'子丑寅卯�
  * 「我家」生年干支 → 「谁的」：天干、地支各对上丈夫（单身是你）或妻子；两人相同时说「你们俩」。
  * zhu 只有生年干支（生日不在这里）。
  */
-export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string] } | undefined, single = false): Record<string, string> {
+export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string]; her?: string } | undefined, single = false): Record<string, string> {
   const [a, b] = zhu?.who ?? (single ? ['你', '你'] : ['丈夫', '妻子']);
   // 事主、女主人两个角色也按 who 称呼（「我家」改了称呼、准备结婚或以妻子为主，B-11、B-12、B-19）
-  const out: Record<string, string> = zhu?.who ? { 事主: a, 女主人: b } : {};
+  // 第六轮 B-15、C-05：女主人按本人（her）取，不按换位后的第二格
+  const out: Record<string, string> = zhu?.who ? { 事主: a, 女主人: zhu.her ?? b } : {};
   for (const [gz, who] of [[zhu?.gz, a], [zhu?.nv, b]] as const)
     for (const c of gz ?? '') out[c] = out[c] && out[c] !== who ? '你们俩' : who;
   return out;
@@ -729,10 +730,11 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   // 第五轮 B-47：称呼填了「我」的，读成「古书说我……」，改说「女主人（我）」
   const her = (gz: string) => (owners.女主人 === '我' ? '女主人（我）' : owners.女主人) ?? (owners[gz[1]] ? of(gz[1]) : '女方');
   const mm = /^女命(\S+)年生，(\S)时犯埋儿杀/.exec(s);
-  if (mm) return `${mm[2]}时：古书说${her(mm[1])}这个时辰对小孩不利，避开即可`;
+  // 第六轮 G-75：「对小孩不利」读着像婚礼上的小孩，说清是她以后的子女；C-03、I-15：主语写清按谁的出生年
+  if (mm) return `${mm[2]}时：古书按${her(mm[1])}的出生年说，这个时辰对以后的子女不利（旧说），避开即可`;
   const nv = /^女命(\S+)年生，(\S)时：六十女「(.+?)」/.exec(s);
   // 第五轮 C-36：「对子女不利」「主刑伤」吓孕妇，白话只说不宜，名目留在「看依据」原话里
-  if (nv) return `${nv[2]}时：古书说${her(nv[1])}这个时辰不宜（《剋择讲义》六十女）`;
+  if (nv) return `${nv[2]}时：古书按${her(nv[1])}的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可`;
   for (const [re, f] of XZ) {
     const m = re.exec(s);
     if (m) return f(m, who, of);

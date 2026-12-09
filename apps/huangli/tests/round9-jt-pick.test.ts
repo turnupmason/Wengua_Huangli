@@ -96,8 +96,8 @@ describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () 
     expect(pick).toMatch(/xph\(d\)\.length \? `这天\$\{xph\(d\)\.join\('、'\)\}（只提醒，不改等级）`/);
     expect(pick).toMatch(/<DayDetail xph=\{xph\}/);
     const pro = src('ui/ProView.tsx');
-    expect(pro).toMatch(/const xph = \(d: Judged\) => xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\]\)/);
-    expect(pro).toMatch(/xphOf\(\{ \.\.\.c, couple: v\.couple \?\? c\.couple \}, it\.itemId/);
+    expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\]\)\)/);
+    expect(pro).toMatch(/xphOf\(cpl, it\.itemId, rule, j\.ganzhi\[1\]\)/);
   });
 });
 
@@ -185,14 +185,15 @@ describe('A-36：年克山家整年降等只管看房子朝向的事', () => {
 
 describe('A-37：免费婚嫁只选一方，不说「已按双方」', () => {
   it('按选了的那一方说', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/couple\.bride && couple\.groom \? '已按双方的生肖算，和会员看到的一样。' : `已按\$\{couple\.groom/);
+    // 合入主线后用的是 B 组同一处的写法：已按双方／男方属X／女方属X 的生肖算
+    expect(src('ui/PickView.tsx')).toMatch(/已按\$\{couple\.bride && couple\.groom \? '双方' : couple\.groom \? `男方属/);
   });
 });
 
 describe('A-14：丧事按远近排后，总述按候选里最好的等级说', () => {
   it('不再只看排第一（最近）那天', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toMatch(/const bestTier = good\.length \? good\.map\(tierOf\)\.sort/);
+    expect(s).toMatch(/const bestTier = bestTierOf\(good\)/);
     expect(s).toMatch(/最近能用的\$\{md\(good\[0\]\.date\)\}只是「平」/);
   });
   it('2027-01 坟午山安葬：最近一天平、后面有上吉', () => {
@@ -204,7 +205,7 @@ describe('A-14：丧事按远近排后，总述按候选里最好的等级说', 
 
 describe('C-19（u5）：交节当天子时盘上写「前一天」', () => {
   it('时辰盘', () => {
-    expect(src('ui/common.tsx')).toMatch(/h\.zhi === '子' && jieTag\(h\) \? <>前一天<br \/>23–01<\/>/);
+    expect(src('ui/common.tsx')).toMatch(/jieTag\(h\) && h\.zhi === '子' \? '前一天23–01'/);
   });
 });
 
