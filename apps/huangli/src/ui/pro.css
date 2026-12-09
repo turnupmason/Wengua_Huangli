@@ -90,6 +90,10 @@ div.pro-warn p { margin: 0; }
 /* 第五轮 G-21（k20）：不印红底（红纸上直接印，或白纸省红墨）；屏幕上留一道框看得出纸边 */
 .print-sheet.ps-red.is-nobg { background: #fff; box-shadow: inset 0 0 0 1px #e23b33; }
 @media print { .print-sheet.ps-red.is-nobg { box-shadow: none; } }
+/* 第五轮裁决 38（G-47）：白事竖排单白底，屏幕上纸边用灰线 */
+.print-sheet.ps-red.is-mourn { box-shadow: inset 0 0 0 1px #999; }
+.print-sheet.ps-red.is-mourn .ps-seal { border-color: #555; color: #888; }
+@media print { .print-sheet.ps-red.is-mourn { box-shadow: none; } }
 @media print { .print-sheet.ps-red { width: 210mm; height: 297mm; padding: 12mm; } }
 /* 造葬客户单：丧事不用红线、红字（第四轮 G-31） */
 .print-sheet.ps-mourn header { border-bottom-color: #333; }
