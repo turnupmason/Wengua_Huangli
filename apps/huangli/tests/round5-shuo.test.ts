@@ -18,7 +18,7 @@ describe('A 区：说法不打架', () => {
     const six = z({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公', '历学会通'] });
     expect(plainBooks(six, '上吉')).toBe(ALL_SEVEN);
     expect(ALL_SEVEN).toContain('说到的 6 部'); // 第六轮 E-15：和分享同一句
-    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都赞成（《协纪》《诹吉便览》算一部；另有一处小不利，见下）');
+    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）；另有一处小不利，见下'); // 第六轮 A-15
   });
   it('A-04、A-07：黑道日不接两个括号；月忌先说逢月忌，诸事不宜先说结论', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日，但对下面几件事不碍事');

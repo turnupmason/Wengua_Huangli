@@ -748,6 +748,88 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .today-often > p .today-often-edit { border: 0; background: none; color: var(--zhu); }
 .today-often-pick { display: grid; gap: 6px; margin-top: 6px; }
 .today-often-pick > p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+/* 第六轮 D-0023 第 18 点（H-01、H-11、H-12、H-15）：常看的几件和挑日子合成一排横滑；按钮不用红底实心，等级灰底小字 */
+.app .today-hero button { background: var(--card); color: var(--mo); border-color: var(--rule-2); font-weight: 400; }
+.app .today-hero button.is-often { color: var(--mo); }
+.today-hero button b { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: var(--rule); color: var(--mo-2); font: 600 var(--fs-xs)/1.6 var(--sn); white-space: nowrap; }
+.today-hero button b.is-yi { color: var(--ji); }
+.app .today-hero button.today-often-edit { border-style: dashed; color: var(--zhu); }
+.app .today-hero button.more { border-color: transparent; background: transparent; color: var(--zhu); }
+.today-hero button { white-space: nowrap; }
+.today-often-tip { margin: 6px 0 0 !important; font: var(--fs-sm)/1.5 var(--sn) !important; color: var(--mo-2); }
+.today-often-pick { display: grid; gap: 6px; margin-top: 8px; }
+.today-often-pick small { font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+.today-often-pick > p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.today-often-pick > p button { min-height: 44px; padding: 0 10px; }
+.today-often-pick > p.today-note { display: block; }
+/* H-05、H-07：半夜提示一行小字 */
+.today-night { margin: -6px 0 0; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo-2); text-align: center; }
+.today-next button { margin-right: 6px; }
+/* 手机上左边两行小字「今天／常看的」 */
+@media (max-width: 680px) {
+  .today-hero p b > span { display: block; }
+  .today-hero p b { display: block; text-align: center; }
+}
+/* 第六轮 H-01、H-41：首屏好时辰一行，整行可点到十二时辰 */
+.app .leaf-hours > button { min-height: 32px; margin: 0; padding: 0 4px; color: var(--ji); font: var(--fs-md)/1.5 var(--sn); text-align: center; }
+/* 第六轮 H-01：手机今日页首屏固定四样（总评、冲不冲你、好时辰、宜第一行）；撕页头、大日子再收一点 */
+@media (max-width: 680px) {
+  .today-page .leaf-top { padding-top: 4px; padding-bottom: 3px; font-size: var(--fs-sm); }
+  .today-page .leaf-day { font-size: 2.75rem; }
+  .today-page .leaf-fest { margin-bottom: 0; }
+  .today-page .leaf-week, .today-page .leaf-gz { margin-top: 2px; }
+  .today-page .leaf-sum { margin-top: 6px; }
+  .today-page .leaf-hours { margin-top: 0; }
+  .app .today-page .leaf-hours > button { margin: -6px 0; min-height: 44px; }
+}
+/* 第六轮今日页：节日写进星期一行、上香一句挪到宜忌下面、宜栏按这件事合看、冲煞长句折起、冲不冲一行里的犯太岁与胎神、只填生日 */
+.leaf-week-fest { font-weight: 600; color: var(--zhu); }
+.leaf-xiang { grid-column: 1 / -1; margin: 6px 0 0; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+.leaf-yi-tier { margin-left: 6px; padding: 0 6px; min-height: 28px; border: 0; border-radius: 6px; background: var(--rule); color: var(--mo-2); font: var(--fs-xs)/1.6 var(--sn); cursor: pointer; }
+.leaf-foot-why { display: inline; }
+.leaf-foot-why > summary { display: inline; margin-left: 6px; color: var(--jin); font: var(--fs-sm) var(--sn); cursor: pointer; list-style: none; }
+.leaf-foot-why > summary::-webkit-details-marker { display: none; }
+.leaf-foot-why[open] > summary { display: none; }
+.leaf-chong-top .leaf-taisui { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
+.app .leaf-chong-top button.leaf-chong-edit { min-height: 32px; margin: -6px 0 -6px 6px; font-weight: 400; font-size: var(--fs-sm); }
+.today-birth { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); }
+.today-birth p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.today-birth button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-birth button:disabled { opacity: .45; cursor: default; }
+.today-birth .today-birth-full { background: transparent; color: var(--zhu); border-color: transparent; font-weight: 400; }
+.today-birth small { font: var(--fs-sm) var(--sn); color: var(--mo-2); }
+.app .leaf-chong-top button.leaf-chong-line { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+@media (max-width: 680px) {
+  .today-page .leaf-gz { margin-top: 0; font-size: var(--fs-md); }
+  .today-page .leaf-tags { margin-top: 4px; }
+  .today-page .leaf-jj { margin-top: 2px; font-size: var(--fs-sm); line-height: 1.45; }
+  .today-page .leaf-yiji > div:first-child { padding-top: 6px; }
+  .today-page .leaf-yiji ul { padding-top: 4px; }
+}
+@media (max-width: 680px) { .today-night { margin: -10px 0 -4px; line-height: 1.3; } .today-page .leaf-week { line-height: 1.4; } }
+.leaf-chong-top .leaf-taisui { display: inline; margin-left: 4px; font-weight: 400; font-size: var(--fs-sm); line-height: 1.5; color: var(--mo-2); }
+/* 第六轮 H-01：手机今日页大日子放左边，星期农历、干支两行放右边（少占一行半） */
+@media (max-width: 680px) {
+  .today-page .leaf-body { display: grid; grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); column-gap: 14px; }
+  .today-page .leaf-body > * { grid-column: 1 / -1; }
+  .today-page .leaf-body > .leaf-day { grid-column: 1; grid-row: span 2; align-self: center; justify-self: end; margin: 0; }
+  .today-page .leaf-body > .leaf-week, .today-page .leaf-body > .leaf-gz { grid-column: 2; text-align: left; margin: 0; }
+  .today-page .leaf-hours > button { font-size: var(--fs-sm); }
+}
+@media (max-width: 680px) { .leaf-chong-top .leaf-taisui { font-size: var(--fs-xs); } }
+/* 第六轮 H-01：手机今日页撕页头收成一道红边（年、月在日期条和干支行里都有），首屏多留一行 */
+@media (max-width: 680px) {
+  .today-page .leaf-top { padding: 0; height: 8px; overflow: hidden; font-size: 0; }
+}
+/* 第六轮 H-01：矮屏手机（iPhone 16e 一类，可视高 700 以下）总评、冲不冲一行用小一号字，四样都留在第一屏 */
+@media (max-width: 680px) and (max-height: 700px) {
+  .today-page .leaf-sum, .today-page .leaf-chong-top { font-size: var(--fs-sm); line-height: 1.5; }
+  .today-page .leaf-day { font-size: 2.4rem; }
+  .today-page .leaf-tags span { font-size: var(--fs-xs); padding: 1px 8px; }
+}
+/* 首行下面的一句提醒、「换」面板占满整宽，不把横滑那一排挤没（手机上 .today-hero 是一行 flex） */
+.today-hero { flex-wrap: wrap; }
+.today-hero > .today-often-tip, .today-hero > .today-often-pick { flex: 1 0 100%; }
 
 /* ---------------------------------------------------------------- 第六轮杂项（zw） */
 /* L-08：免费绿框里天数、日期不放大一档；日期按钮不靠上下内边距撑高这一行（点按区用 ::after 补足 44px） */
@@ -787,3 +869,20 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 .print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }
 .print-sheet.ps-red .ps-red-body :is(.ps-red-meta, .ps-fenjin) { font-size: max(0.83em, 9pt); }
 .print-sheet.ps-red .ps-red-body .ps-fenjin .ps-small { font-size: max(0.71em, 9pt); }
+/* 第六轮 L-02：快捷一排横滑按整颗对齐（scroll-snap），右边渐隐收窄，看得出能滑、不像排坏了 */
+@media (max-width: 680px) {
+  .today-quick > div { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
+  .today-quick > div > button { scroll-snap-align: start; }
+}
+/* 第六轮 L-22、L-05：窄屏大字时「看周六」不再单独占第二行（用 › 一天天翻；看的不是今天时「今天」按钮照留） */
+@media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump button:not(.today-back) { display: none; } }
+@media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump button:not(.today-back) { display: none; } }
+/* 第六轮 L-05：超大字的手机今日页：半夜提示、撕页头、大日子再收，吉凶总评回到第一屏 */
+@media (max-width: 680px) {
+  html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 2rem; }
+  html:is([data-fs='2'], [data-fs='3']) .today-hero p { display: none; }
+  html:is([data-fs='2'], [data-fs='3']) .today-night { font-size: var(--fs-xs); }
+  html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-gz { font-size: var(--fs-sm); }
+}
+@media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
+@media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }

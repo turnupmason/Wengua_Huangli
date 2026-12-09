@@ -21,11 +21,11 @@ describe('A 区：同一处说法不打架', () => {
     expect(plainBooks(z(1, 1), '凶')).toBe('赞成和不赞成的书一样多，一比一按从严');
   });
   it('A-08：好日子下面还有不利时说一声；A-17：降等写出原因', () => {
-    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都赞成（另有两处小不利，见下）') // 第四轮 F-86：写上几部;
+    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都说可以；另有两处小不利，见下'); // 第六轮 A-15：「都赞成」不紧跟「另有不利」
     expect(plainLead(z(3, 0), '凶', { why: '这天和大宝的生肖（属龙）相冲' })).toBe('不宜办，古书都说可以，但这天和大宝的生肖（属龙）相冲');
   });
   it('A-06：月忌、杨公忌和诸事不宜一套写法；黄道日而宜栏空不挂「吉利」', () => {
-    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天逢月忌（老说法里诸事不宜）/);
+    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天虽是黄道日，但逢月忌，老说法诸事不宜，大事别办；小事、日常出门照常。$/) // 第六轮 H-22：月忌、诸事不宜同一句;
     expect(leafSummary('黄道', [], ['杨公忌日']).good).toBe(false);
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日'] })[0].text).toBe('黄道日，但逢月忌');
     expect(leafTags({ huangHei: '黄道', jianchu: '建', yi: [], ji: ['开业开张'] })[0].text).toBe('黄道日');

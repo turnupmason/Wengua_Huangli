@@ -147,9 +147,14 @@ export function jiaNames(j: Jia): [string, string] {
  * 这天冲到家里谁（第四轮 H-02：「按我们家」一行冲到家里人却不点名）：生年地支与日冲的地支相同即冲，生年干支相同是「正冲」。
  * 孩子只算已经出生的（还没出生的看胎神，H-29）。today：今天（YYYY-MM-DD）。
  */
-export function chongFamily(j: Jia, chongGz: string, today: string): { name: string; zheng: boolean }[] {
-  return familyGz(j, today).filter(([, gz]) => gz[1] === chongGz[1]).map(([name, gz]) => ({ name, zheng: gz === chongGz }));
+/** 第六轮 D-0023 第 13 点（A-21）：正冲只指天克地冲（地支相冲、天干相克，与选日子「我家」口径 server/xiangzhu.ts 同）；dayGz 不给时按旧口径（生年干支等于冲的干支）。 */
+export function chongFamily(j: Jia, chongGz: string, today: string, dayGz?: string): { name: string; zheng: boolean; gz: string }[] {
+  return familyGz(j, today).filter(([, gz]) => gz[1] === chongGz[1]).map(([name, gz]) => ({ name, gz, zheng: dayGz ? tkdc(dayGz, gz) : gz === chongGz }));
 }
+const WX_GAN: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
+const KE_WX: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+/** 天克地冲：日支冲生年支，日干与生年干相克（哪边克哪边都算；与 server/xiangzhu.ts ganKe 同）。 */
+export const tkdc = (dayGz: string, gz: string) => (ZHI.indexOf(dayGz[1]) + 6) % 12 === ZHI.indexOf(gz[1]) && (KE_WX[WX_GAN[dayGz[0]]] === WX_GAN[gz[0]] || KE_WX[WX_GAN[gz[0]]] === WX_GAN[dayGz[0]]);
 /** 出生年按公历年数推干支（长辈只填年，D-0021 第 23 点）。shortcut: 立春前出生的会差一年，只用来提醒冲不冲；要准得填生日。 */
 export const gzOfYear = (y: number) => '甲乙丙丁戊己庚辛壬癸'[(((y - 4) % 10) + 10) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(((y - 4) % 12) + 12) % 12];
 /** 家里填了出生年的人：[称呼, 生年干支]。大人、已出生的孩子、长辈（只填年）。 */
@@ -164,12 +169,12 @@ export function familyGz(j: Jia, today: string): [string, string][] {
   return ppl.filter((p): p is [string, string] => !!p[1]);
 }
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
-export function chongPartners(j: Jia, chongGz: string, place = ''): { name: string; zheng: boolean }[] {
+export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean }[] {
   return (j.places ?? [])
     .filter((p) => p.shop && p.partner && p.partner.year >= 1901 && (!place || p.name === place))
     .map((p) => ({ name: p.partner!.name || '合伙人', gz: gzOfYear(p.partner!.year) }))
     .filter((x) => x.gz[1] === chongGz[1])
-    .map((x) => ({ name: x.name, zheng: x.gz === chongGz }));
+    .map((x) => ({ name: x.name, zheng: dayGz ? tkdc(dayGz, x.gz) : x.gz === chongGz }));
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 /**
@@ -177,9 +182,26 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
  * 冲太岁与选日子「太岁冲本命」同一口径（server/xiangzhu.ts）。yearZhi：这一年的年支。
  */
 export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: '值' | '冲' }[] {
+  // 第六轮 D-0023 第 8 点（H-24）：今年出生的孩子不提本命年（出生这一年就是本命年）
+  const born = new Set((j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth)?.[1] === yearZhi).map((k) => k.name || '孩子'));
   return familyGz(j, today)
+    .filter(([name, gz]) => !(born.has(name) && gz[1] === yearZhi))
     .map(([name, gz]) => ({ name, zhi: gz[1], kind: gz[1] === yearZhi ? ('值' as const) : (ZHI.indexOf(gz[1]) + 6) % 12 === ZHI.indexOf(yearZhi) ? ('冲' as const) : null }))
     .filter((x): x is { name: string; zhi: string; kind: '值' | '冲' } => !!x.kind);
+}
+/**
+ * 民间另说的刑、害、破太岁（第六轮 D-0023 第 8 点，H-04）：值、冲以外，生年地支与太岁相刑、相害、相破的，只作一行轻提醒。
+ * 2026 午年：害丑、破卯（刑午即值太岁，不另提）；2027 未年：刑丑戌、害子、破戌。
+ */
+const HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
+const PO: Record<string, string> = { 子: '酉', 酉: '子', 丑: '辰', 辰: '丑', 寅: '亥', 亥: '寅', 卯: '午', 午: '卯', 巳: '申', 申: '巳', 未: '戌', 戌: '未' };
+const XING: Record<string, string> = { 寅: '巳申', 巳: '寅申', 申: '寅巳', 丑: '戌未', 戌: '丑未', 未: '丑戌', 子: '卯', 卯: '子' };
+export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: string }[] {
+  const heavy = new Set(fanTaisui(j, yearZhi, today).map((x) => x.name));
+  return familyGz(j, today)
+    .filter(([name, gz]) => !heavy.has(name) && gz[1] !== yearZhi)
+    .map(([name, gz]) => ({ name, zhi: gz[1], kind: [XING[yearZhi]?.includes(gz[1]) && '刑', HAI[yearZhi] === gz[1] && '害', PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
+    .filter((x) => x.kind);
 }
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
 export const expecting = (j: Jia) => !!j.pregnant;
@@ -302,7 +324,7 @@ export function useJia(): [Jia, (j: Jia) => void] {
 
 const PLACE_KEY = 'huangli.place';
 const placeListeners = new Set<(v: unknown) => void>();
-function readPlace(): unknown {
+export function readPlace(): unknown {
   try {
     return JSON.parse(localStorage.getItem(PLACE_KEY) ?? 'null');
   } catch {
@@ -345,9 +367,8 @@ export function usePlace(j: Jia, event?: string): [string, (name: string) => voi
     placeListeners.add(setRaw);
     return () => void placeListeners.delete(setRaw);
   }, []);
-  const map: Record<string, unknown> = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : raw == null ? {} : { [`${j.name ?? ''}|`]: raw };
-  const ev = event && event !== 'all' ? event : '';
-  const k = `${j.name ?? ''}|${ev}`;
+  const map = placeMap(raw, j);
+  const k = `${j.name ?? ''}|${event && event !== 'all' ? event : ''}`;
   const set = (name: string) => {
     const next = { ...map, [k]: name, [`${j.name ?? ''}|`]: name };
     try {
@@ -357,10 +378,18 @@ export function usePlace(j: Jia, event?: string): [string, (name: string) => voi
     }
     placeListeners.forEach((l) => l(next));
   };
-  if (ev && !placeAsks(j, ev)) return ['', set];
+  return [placeFrom(raw, j, event), set];
+}
+const placeMap = (raw: unknown, j: Jia): Record<string, unknown> => (raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : raw == null ? {} : { [`${j.name ?? ''}|`]: raw });
+/** 这件事按哪一处挑（usePlace 与今日「常看的几件」共用，raw 是 readPlace() 读到的）。 */
+export function placeFrom(raw: unknown, j: Jia, event?: string): string {
+  const map = placeMap(raw, j);
+  const ev = event && event !== 'all' ? event : '';
+  const k = `${j.name ?? ''}|${ev}`;
+  if (ev && !placeAsks(j, ev)) return '';
   const name = placeOf(j, ev && !(k in map) ? defaultPlace(j, ev) : map[k]);
   // 开业、签约只认店铺：记着的是住家以外的别处（如新房）就回到默认那家店铺
-  return [shopHour(ev) && name && !j.places?.some((p) => p.name === name && p.shop) ? defaultPlace(j, ev) : name, set];
+  return shopHour(ev) && name && !j.places?.some((p) => p.name === name && p.shop) ? defaultPlace(j, ev) : name;
 }
 
 /** 为谁办默认哪个孩子（第四轮 B-15）：满月还没过的（最早到的那个），否则最小的；返回下标，没有孩子给 -1。 */

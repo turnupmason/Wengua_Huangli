@@ -19,8 +19,8 @@ describe('长辈只填出生年，只提醒冲不冲（第 23 点）', () => {
     expect(gzOfYear(1984)).toBe('甲子');
     const j: Jia = { single: true, birth: '1990-06-15', elders: [{ name: '妈妈', year: 1956 }] };
     expect(familyGz(j, '2026-12-08')).toEqual([['你', '庚午'], ['妈妈', '丙申']]);
-    expect(chongFamily(j, '甲申', '2026-12-08')).toEqual([{ name: '妈妈', zheng: false }]);
-    expect(chongFamily(j, '丙申', '2026-12-08')).toEqual([{ name: '妈妈', zheng: true }]);
+    expect(chongFamily(j, '甲申', '2026-12-08')).toMatchObject([{ name: '妈妈', zheng: false }]);
+    expect(chongFamily(j, '丙申', '2026-12-08')).toMatchObject([{ name: '妈妈', zheng: true }]);
     expect(jiaSummary(j)).toContain('长辈：妈妈属猴');
   });
   it('家有孕妇只认勾选', () => {

@@ -140,7 +140,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
  */
 const XZ_SHORT: [RegExp, string | ((m: RegExpExecArray) => string)][] = [
   [/天克地冲/, '正面相冲'], [/^日支\S冲/, '相冲'], [/^日支\S刑/, '相刑'], [/羊刃/, '羊刃日'], [/天罡四煞/, '四煞日'], [/旬空/, '空亡日'], [/^月建\S冲本命/, '这个月相冲'], [/^天比地冲/, '天比地冲'],
-  [/^(?:不动工只提醒：)?房子坐向（\S+山）今年逢(.+?)(?:：.*)?$/, (m) => `房子朝向今年逢${m[1].replace('年克山家', '年运克').replace(/（.*$/, '')}`],
+  [/^(?:不动工只提醒：)?房子坐向（\S+山）今年逢(.+?)(?:：.*)?$/, (m) => (/^年克山家/.test(m[1]) ? '房子朝向今年被年份五行所克' : `房子朝向今年逢${m[1].replace(/（.*$/, '')}`)], // 第六轮 A-36：「年运克」读不懂
   [/^(?:不动工只提醒：)?今年五黄飞到房子坐向/, '房子朝向今年逢五黄'], [/^房子坐向（\S+山）本月逢月三煞/, '房子朝向这个月犯三煞'],
   [/^(本月月建|当日)\S日?冲房子坐向|^只提醒：当日\S日冲房子坐向/, '和房子朝向相冲'], [/^消灭日/, '消灭日'],
 ];
@@ -174,7 +174,8 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
   const xzKinds = (l: string[]) => [...new Set(l.map((x) => xzShort(x, o.grave) || plainXz(x, o.single, o.grave, o.owners)))].join('、');
   for (const s of t.steps) {
     if (/不再往上升/.test(s)) continue;
-    const why = s.replace(/，(升|降)一等成「.+?」$/, '').replace(/（已经是.+?，不再往下降）$/, '').replace(/，所以最多只算「.+?」$/, '');
+    // 第六轮 A-10：tierTrace 把「本是上吉、相合也升不上去」并进了降等那一句，这里已先说「几部古书合看是……」，去掉那半句
+    const why = s.replace(/^几部书合看本是「.+?」，和.+?很合（.*?）也升不上去；又因/, '').replace(/，(升|降)一等成「.+?」$/, '').replace(/（已经是.+?，不再往下降）$/, '').replace(/，所以最多只算「.+?」$/, '');
     const tail = /，所以最多只算「(.+?)」$/.exec(s)?.[1];
     const fam = why.startsWith(`和${jw}的配合：`);
     const text = /，升一等成「/.test(s) ? `和${jw}很合，升一等` : `${fam ? `和${jw}的配合：${xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])])}` : why.split('；').map(hunShort).join('、')}${tail ? `，最多只算「${tail}」` : /不再往下降/.test(s) ? `（已是「${/已经是(.+?)，/.exec(s)?.[1] ?? z.tier}」，不再往下降）` : '，降一等'}`;
@@ -230,7 +231,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     if (/^太岁\S冲本命/.test(n)) continue;
     if (/^(年克山家、阴府太岁|房子坐向（\S+山）今年逢(年克|阴府))/.test(n)) {
       // 升降那一句已写「房子朝向今年逢年运克」的，不再说第二遍
-      if (!why.some((w) => /房子朝向今年逢(年运克|阴府)/.test(w))) items.push({ code: '', text: '这一年房子朝向稍有不利（各书说法不一），已按降一等算' });
+      if (!why.some((w) => /房子朝向今年(被年份五行所克|逢阴府)/.test(w))) items.push({ code: '', text: '这一年房子朝向稍有不利（各书说法不一），已按降一等算' });
       continue;
     }
     const k = xzShort(n, o.grave);
@@ -321,13 +322,33 @@ export const YI_NONE = '没有特别宜办的大事';
  * 今日分享的好时辰：与今日页「最好」同一挑法——白天（7–21 点）的大吉；白天没有大吉才列夜里的大吉并注明
  * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
  */
+/** 今日好时辰挑哪几个（首屏一行与分享同一份，第六轮 H-41）：白天的大吉，没有用夜里的大吉；都没有退到吉、次吉（H-23）。交节前的不推荐。 */
+export function todayHoursPick(hours?: ZiliaoHour[]): { pick: ZiliaoHour[]; level: '大吉' | '吉' | '次吉' | ''; far: string[] } {
+  for (const lv of ['大吉', '吉', '次吉'] as const) {
+    const best = (hours ?? []).filter((h) => h.verdict === lv && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
+    const day = best.filter((h) => isDayHour(h.zhi));
+    const pick = day.length ? day : best;
+    // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
+    if (pick.length) return { pick, level: lv, far: pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi) };
+  }
+  return { pick: [], level: '', far: [] };
+}
 export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
-  const best = (hours ?? []).filter((h) => h.verdict === '大吉' && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-  const day = best.filter((h) => isDayHour(h.zhi));
-  const pick = day.length ? day : best;
-  // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
-  const far = pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
-  return pick.length ? `好时辰：${pick.map(hourLabel).join('、')}${far.length ? `（坐车、开车出远门的避开${far.join('、')}时）` : ''}` : undefined;
+  const { pick, level, far } = todayHoursPick(hours);
+  return pick.length ? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：${pick.map(hourLabel).join('、')}${far.length ? `（坐车、开车出远门的避开${far.join('、')}时）` : ''}` : undefined;
+}
+/** 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：7–11、13–15 点（辰、巳、未时）」，和分享同一组时辰。 */
+export function todayHoursShort(hours?: ZiliaoHour[]): string | undefined {
+  const { pick, level, far } = todayHoursPick(hours);
+  if (!pick.length) return undefined;
+  const spans: [number, number][] = [];
+  for (const h of byClock(pick)) {
+    const a = (('子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) * 2 + 23) % 24);
+    const last = spans[spans.length - 1];
+    if (last && last[1] === a) last[1] = (a + 2) % 24;
+    else spans.push([a, (a + 2) % 24]);
+  }
+  return `好时辰${level === '大吉' ? '' : `（${level}）`}：${spans.map(([a, b]) => `${a}–${b}`).join('、')}点（${pick.map((h) => h.zhi).join('')}时）${far.length ? `，出远门避开${far.join('')}时` : ''}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */

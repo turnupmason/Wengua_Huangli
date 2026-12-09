@@ -3,16 +3,17 @@
  */
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
+import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchOften, fetchZiliao, prefetchDays, type OftenAnswer, type OftenItem } from '../services/api';
+import { pickDefaults } from '../services/pickArgs';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
-import { laoJi, leafSummary, starPlain } from '../domain/plain';
+import { laoJi, noTravel, starPlain, yiOrder } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useRemote } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
-import { todayHoursLine } from '../domain/share';
+import { todayHoursShort } from '../domain/share';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { expecting, useJia } from '../services/jia';
 import { JiaCard, SetSwitch } from './JiaCard';
@@ -43,6 +44,7 @@ function readOften(): EventId[] {
   return OFTEN_DEFAULT;
 }
 const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)?.label ?? id;
+/** 规则组 1.27.0 的 oftenMark：按 leaf.tiers（通用、不按我家）标宜平忌；今日首行用下面 useOften（按我家、为谁办，和选日子同一个判定），两者在一致性测试里互相对照。 */
 /** 日常小事：诸事不宜、月忌、杨公忌只管大事（总评「小事、日常出门可以」），书上没单独列忌就不标忌（创始人 2026-12-09）。 */
 const DAILY = new Set<EventId>(['titou', 'muyu', 'kaoshi', 'qiuyi', 'caiyi', 'xiezhen', 'jisi', 'saomu', 'qifu', 'chuaner', 'diaoyu', 'zaihua', 'duanru', 'zuolan', 'titai']);
 /** 这件事这天在通用宜忌里是宜、忌还是平（书上没列）；诸事不宜、月忌、杨公忌的日子，日常小事以外没列的也算忌。同一判定的新名字（宝宝满月→宴客）看原来那一件。 */
@@ -54,39 +56,89 @@ export function oftenMark(id: EventId, f: Pick<AlmanacLeafData, 'yi' | 'ji' | 't
   const l = labelOf(r);
   return f.yi.includes(l) ? '宜' : f.ji.includes(l) || (!DAILY.has(r) && (f.ji.includes('诸事不宜') || !!laoJi(f.ji))) ? '忌' : '平';
 }
-function OftenRow({ date, onPick }: { date: string; onPick: (e: EventId, date?: string) => void }) {
+const short = (id: EventId) => QUICK.find(([e]) => e === id)?.[1] ?? labelOf(id);
+const GOOD = new Set(['上吉', '次吉']);
+/** 「换」面板先摆出年轻人常加的几件（第六轮 H-25：考试、看病要切分组才找得到）。 */
+const OFTEN_ADD: EventId[] = [...QUICK.map(([e]) => e), 'qiuyi', 'muyu', 'qiyue', 'dinghun'].filter((e, i, a): e is EventId => IDS.has(e as EventId) && a.indexOf(e) === i) as EventId[];
+/**
+ * 常看的几件这几天的等级（第六轮 D-0023 第 1 点，A-02、A-03、A-04）：和「选日子」同一个结论——同一天同一件事，
+ * 按选日子默认按的人（我家、为谁办、新人、店铺）由服务器同一个判定函数算，今日页不再按通用宜忌自己判。
+ * 婚嫁没选新人生肖时没有结论（选日子那边也要先选），不标。days：从 date 起 8 天（「最近的好日子」也用）。
+ */
+export function useOften(date: string, ids: EventId[], n = 8) {
+  const [jia] = useJia();
+  const today = ymd(new Date());
+  const items: OftenItem[] = ids.flatMap((e) => {
+    const a = pickDefaults(e, jia, today);
+    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
+  });
+  const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
+  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items));
+  const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
+  const tierOn = (id: EventId, k = 0) => {
+    const i = items.findIndex((x) => x.e === id);
+    return ok && i >= 0 ? ok.days[k]?.tiers[i] : undefined;
+  };
+  return { ok, tierOn };
+}
+/** 宝宝满百日前（第六轮 H-26）：快捷条把「宝宝满月」提到前面。 */
+const quickFor = (kidNew: boolean) => (kidNew ? [...QUICK.filter(([e]) => e === 'manyue'), ...QUICK.filter(([e]) => e !== 'manyue')] : QUICK);
+/**
+ * 第一行（第六轮 D-0023 第 18 点，H-01、H-11、H-12、H-15）：「常看的几件」和「挑日子」快捷条合成一排横滑；
+ * 常看的标「选日子」里那件事这天的等级，灰底小字（不用大红「忌」）；其余快捷事项跟在后面。
+ */
+function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, date?: string) => void; onMore: () => void }) {
   const [ids, setIds] = useState(readOften);
   const [edit, setEdit] = useState(false);
-  const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
-  const f = leaf?.date === date ? leaf : null;
+  const [full, setFull] = useState(false);
+  const { tierOn } = useOften(date, ids);
+  const [jia] = useJia();
+  const today = ymd(new Date());
+  const kidNew = (jia.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && addDays(k.birth, 100) >= today);
   const save = (v: EventId[]) => {
     setIds(v);
+    setFull(false);
     try {
       localStorage.setItem(OFTEN_KEY, JSON.stringify(v));
     } catch {
       /* 私密窗口等：只在本页生效 */
     }
   };
-  const short = (id: EventId) => QUICK.find(([e]) => e === id)?.[1] ?? labelOf(id);
+  // 第六轮 H-46：满 5 件再加，说一声
+  const add = (e: EventId) => (ids.includes(e) ? undefined : ids.length >= OFTEN_MAX ? setFull(true) : save([...ids, e]));
+  const day = date === today ? '今天' : '这天';
+  // 第六轮 H-27：考试、看病这天不好，紧跟一句「日子定了照常去」
+  const fixedBad = ids.filter((id) => (id === 'kaoshi' || id === 'qiuyi') && /凶/.test(tierOn(id)?.tier ?? ''));
   return (
-    <section className="today-often" aria-label="常看的几件">
-      <p>
-        <span>{date === ymd(new Date()) ? '今天' : '这天'}常看的：</span>
-        {ids.map((id) => {
-          const m = f && oftenMark(id, f);
-          return (
-            <button key={id} type="button" onClick={() => onPick(id, date)} aria-label={`${labelOf(id)}${m ? `：${m}` : ''}，点了看这个月哪天合适`}>
-              {short(id)}{m && <b className={m === '宜' ? 'is-yi' : m === '忌' ? 'is-ji' : ''}>{m}</b>}
-            </button>
-          );
-        })}
-        <button type="button" className="today-often-edit" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? '好了' : '换'}</button>
-      </p>
+    <section className="today-hero" aria-label={`${day}常看的几件与按事挑日子`}>
+      <p><b><span>{day}</span>常看的</b><span>：后面写的是「选日子」里那件事{day}的结论；点一件看为什么、这个月哪天合适。</span></p>
+      <div className="today-quick">
+        <div>
+          {ids.map((id) => {
+            const t = tierOn(id);
+            return (
+              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-label={`${labelOf(id)}${t ? `：${day}按这件事合看是${t.tier}${t.none ? '，没有能用的时辰' : ''}` : ''}，点了看为什么、这个月哪天合适`}>
+                {short(id)}{t && <b className={GOOD.has(t.tier) ? 'is-yi' : ''}>{t.tier}</b>}
+              </button>
+            );
+          })}
+          <button type="button" className="today-often-edit" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? '好了' : '换'}</button>
+          {/* 其余快捷事项（宝宝的事也放在第一屏，第三轮 B-34；第四轮 H-05：理发、出行、考试、种地、上坟，不只喜事） */}
+          {quickFor(kidNew).filter(([e]) => !ids.includes(e)).map(([e, t]) => (
+            <button key={e} type="button" onClick={() => onPick(e, date)}>{t}</button>
+          ))}
+        </div>
+        {/* 「更多」在一排外面，不盖住按钮（第五轮 L-05） */}
+        <button type="button" className="more" onClick={onMore}>更多 ›</button>
+      </div>
+      {fixedBad.length > 0 && <p className="today-often-tip">{fixedBad.map(short).join('、')}的日子定了就照常去，挑个好时辰就行。</p>}
       {edit && (
         <div className="today-often-pick">
-          <small>点下面的事加进来（最多 {OFTEN_MAX} 件），点「×」去掉。宜、平、忌和点进去「选日子」看到的同一个结论（上吉、次吉标宜，凶、大凶标忌）；月忌日的理发、洗澡、看病等，古书说宜，不算忌。</small>
+          <small>常看的最多 {OFTEN_MAX} 件：点「×」去掉，点下面的事加进来。后面写的等级和点进去「选日子」看到的同一个结论（填了「我家」就按你家算）；月忌日的理发、洗澡、看病等，古书说宜，不算忌。</small>
           <p>{ids.map((id) => <button key={id} type="button" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`去掉${labelOf(id)}`}>{short(id)} ×</button>)}</p>
-          {ids.length < OFTEN_MAX ? <EventPicker value={null} onPick={(e) => !ids.includes(e) && save([...ids, e])} search /> : <small>已经 {OFTEN_MAX} 件了，先去掉一件再加。</small>}
+          {full && <p className="today-note" role="status">最多 {OFTEN_MAX} 件，先点上面的「×」去掉一件再加。</p>}
+          <p>{OFTEN_ADD.filter((e) => !ids.includes(e)).map((e) => <button key={e} type="button" onClick={() => add(e)}>+ {short(e)}</button>)}</p>
+          <EventPicker value={null} onPick={add} search />
         </div>
       )}
     </section>
@@ -104,6 +156,17 @@ const addDays = (date: string, n: number) => {
   return ymd(new Date(y, m - 1, d + n));
 };
 
+/**
+ * 首屏好时辰一行（第四轮 H-04；第六轮 H-01、H-41：一行写完，和分享同一组时辰；H-23：没有大吉退到吉、次吉；
+ * H-19：交节当天白天的时辰都在交节前，写明按上个月、不推荐，不让整行消失）。点了到十二时辰。
+ */
+function TopHours({ z }: { z: AlmanacZiliao }) {
+  const line = todayHoursShort(z.hours);
+  const pre = z.hours.filter((h) => jieTag(h)).length;
+  const text = line ?? (pre ? '好时辰：交节前的按上个月算，不推荐' : '好时辰：这天没有吉的时辰');
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>{text} ›</button></p>;
+}
+
 /** onDate：翻日记进浏览器历史，按返回键能退回前一天（AI 用户 u5）。bad：地址里不能查的日期。 */
 /** onPick 带上正在看的那天（第五轮 H-26：翻到明天再点「理发」，跳去的是今天）。 */
 export function TodayView({ date: initial, onDate, onPick, member = false, free = false, bad }: { date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
@@ -115,7 +178,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const [note, setNote] = useState(bad ? `「${bad}」查不到，已回到今天。${RANGE}` : '');
   const go = (d: string) => {
     // 手输的日期超出范围：不跳过去（AI 用户 u5：跳过去显示「连不上」，像服务器坏了）
-    if (d < MIN_DAY || d > MAX_DAY) return setNote(RANGE);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < MIN_DAY || d > MAX_DAY) return setNote(`「${d}」查不到。${RANGE}`);
     // 第五轮 M-14（w9）：WebKit 的日期框是文本框，能输 2 月 30 日；没有这一天就不跳
     const [y, m, dd] = d.split('-').map(Number);
     if (new Date(y, m - 1, dd).getDate() !== dd) return setNote('没有这一天，请重选。');
@@ -132,32 +195,32 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     requestAnimationFrame(() => {
       const d = document.querySelector<HTMLDetailsElement>('.today-jia details.alm-jia');
       if (d) d.open = true;
-      d?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      (d ?? document.querySelector('.today-jia'))?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     });
   };
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
+  const [jia] = useJia();
+  // 第六轮 H-28：勾了「家有孕妇」，胎神放到首屏冲不冲那一行
+  const ts = z?.sections.find((s) => s.id === 'taishen');
+  const taishenTop = expecting(jia) && ts ? taishenOnly(ts.now) : undefined;
+  // 第六轮 D-0023 第 19 点（A-23）：宜栏里选日子能查的事，这天按这件事合看的等级（和选日子同一个结论）
+  const leafNow = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const yiIds = leafNow?.date === date ? yiOrder(leafNow.yi).map((l) => EVENT_LIST.find((e) => e.label === l)?.id).filter((x): x is EventId => !!x && IDS.has(x)).slice(0, 12) : [];
+  const yiOften = useOften(date, yiIds, 1);
+  const yiTier = (label: string) => {
+    const id = EVENT_LIST.find((e) => e.label === label)?.id;
+    const t = id && yiOften.tierOn(id);
+    return id && t ? { tier: t.tier, go: () => onPick(id, date) } : undefined;
+  };
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
     <div className="today-page">
       <h1 className="sr">{cnDate(date)} 黄历</h1>
-      {/* 第一屏讲清用途（AI 用户 u3：30 秒内看不出它是干嘛的） */}
-      <section className="today-hero" aria-label="按事挑日子">
-        {/* 手机上标题收成左边两行小字、和按钮同一行，宣传卡只占一行（第五轮 H-03：快捷条＋日期条＋大日子占满第一屏） */}
-        <p><b><span>按要办的事</span>挑日子</b><span>：好日子按七部择日古书合看排好，每一天都写明为什么。</span></p>
-        <div className="today-quick">
-          <div>
-            {/* 宝宝的事也放在第一屏（第三轮 B-34）；第四轮 H-05、L-28：加理发、出行、考试、种地、上坟，不只喜事 */}
-            {QUICK.map(([e, t]) => (
-              <button key={e} type="button" onClick={() => onPick(e, date)}>{t}</button>
-            ))}
-          </div>
-          {/* 「更多」在一排外面，不盖住按钮（第五轮 L-05：盖住半个「装修」，像叠错了） */}
-          <button type="button" className="more" onClick={() => { setAskOpen(true); requestAnimationFrame(() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })); }}>更多 ›</button>
-        </div>
-      </section>
+      {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
+      <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); requestAnimationFrame(() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })); }} />
       <div className="today-main">
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
@@ -166,29 +229,30 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
           <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
             {/* 翻到明天写「明天」（第四轮 H-23）；今年的日子不写年份，「今天」按钮不把一行挤成两行（L-21） */}
             <span aria-hidden="true">{[relDay(date, today), ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t) => <span key={t}>{t}</span>)}</span>
-            <input type="date" aria-label="选择日期" value={date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => e.target.value && go(e.target.value)} />
+            {/* 第六轮 H-37：手输 2100-01-01 这类越界日期，浏览器把值判为无效（不触发或给空），也要提示 */}
+            <input type="date" aria-label="选择日期" value={date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => (e.target.value ? go(e.target.value) : e.target.validity.badInput || e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow ? setNote(RANGE) : undefined)} onBlur={(e) => { if (e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow || e.target.validity.badInput) setNote(RANGE); }} />
           </label>
           <button type="button" className="today-step" onClick={() => go(addDays(date, 1))} disabled={date >= MAX_DAY} aria-label="后一天">›</button>
           {/* 第五轮 H-09：一下翻到周末；窄屏大字时和「今天」一起放到下一行，「›」不掉行（L-14） */}
           <span className="today-jump">
-            {weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))} aria-label={`跳到${new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}`}>{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}</button>}
+            {/* 第六轮 H-02：只写「周六」看着像在说今天星期几，写成动作 */}
+            {weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))} aria-label={`跳到${new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}`}>看{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'} ›</button>}
             {date !== today && <button type="button" className="today-back" onClick={() => go(today)} aria-label="回到今天">今天</button>}
           </span>
         </div>
         {note && <p className="today-note" role="status">{note}</p>}
         {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
-        {date === today && new Date().getHours() < 5 && <p className="today-note">已过半夜 0 点，这一页是今天 {cnDay(date)[0].slice(5)}；你说的「明天」是 {cnDay(addDays(date, 1))[0].slice(5)}。</p>}
+        {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
+        {date === today && new Date().getHours() < 5 && <p className="today-night">已过半夜 0 点，这页已是 {cnDay(date)[0].slice(5)}（今天）。</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        {/* D-0022 第 35 点（H-41、H-10）：常看的几件放在日子上面，宜忌栏照书上原序不动 */}
-        <OftenRow date={date} onPick={onPick} />
-        <AlmanacLeaf date={date} member={member} free={free} brief hol={hol ? (hol.work ? '调休上班' : `${hol.name}${region === 'hk' ? '，公众假期' : region === 'us' ? '，联邦假日' : '，放假'}`) : undefined} onJia={openJia} after={z && todayHoursLine(z.hours) ? <p className="leaf-hours">{todayHoursLine(z.hours)}<button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>看十二时辰 ›</button></p> : null} />
-        <NextGood date={date} onGo={go} />
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol ? (hol.work ? '调休上班' : `${hol.name}${region === 'hk' ? '，公众假期' : region === 'us' ? '，联邦假日' : '，放假'}`) : undefined} onJia={openJia} after={z ? <TopHours z={z} /> : null} />
+        <NextGood date={date} onPick={onPick} />
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         <SetSwitch />
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
         {jiaOpen && <div className="today-jia"><JiaCard lite /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
-        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}</p>)}
+        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}{leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天逢${laoJi(leafNow.ji) || '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : ''}</p>)}
         <TodayShare date={date} z={z} />
       </div>
       <div className="today-side">
@@ -309,7 +373,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
   // 第五轮 H-28：诸事不宜（月破、月忌、杨公忌）的日子也说不宜出远门，不比普通忌出行的日子还松
-  const noTravel = leaf?.date === date && leaf.ji.some((x) => /出行|远行|诸事不宜|月忌日|杨公忌日/.test(x));
+  const noFar = leaf?.date === date && noTravel(leaf.ji);
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{isToday ? '今天' : '这天'}哪个时辰好</h2>
@@ -326,7 +390,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
             {preJie.length > 0 && <div><dt>交节前，按上月</dt><dd>{preJie.join('、')}时</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
-            {jielu && <div><dt>出远门</dt><dd>{noTravel ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}（出远门另算，和上面的通用吉时不同）` : jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}（出远门另算：这几个时辰办别的事照常，上面标「吉」的也一样）</dd></div>}
           </dl>
         </>
       )}
@@ -335,20 +399,27 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
 }
 
 /**
- * 不吉的日子给一句往前看的话（第五轮 H-27：黑道日只说「大事另挑日子」，不说哪天好）：往后七天里最近的吉利日子（只看通用总评）。
+ * 最近的好日子（第五轮 H-27；第六轮 D-0023 第 1 点）：常看的几件里这天不到「次吉」的，往后七天里最近一天到「次吉」以上的，
+ * 和选日子同一个结论（填了我家就按我家）；点了去选日子看那一天。
  */
-function NextGood({ date, onGo }: { date: string; onGo: (d: string) => void }) {
-  const days = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => addDays(date, n)).filter((d) => d <= MAX_DAY);
-  const r = useRemote<AlmanacLeafData[]>(`week:${date}`, () => Promise.all(days.map((d) => fetchLeaf(d))));
-  const ls = r.data?.[0]?.date === date ? r.data : null;
-  if (!ls || leafSummary(ls[0].huangHei, ls[0].yi, ls[0].ji).good) return null;
-  const next = ls.slice(1).find((l) => (l.huangHei === '黄道' || l.huangHei === '可用') && l.yi.length && leafSummary(l.huangHei, l.yi, l.ji).good);
-  if (!next) return null;
-  const [, m, d] = next.date.split('-').map(Number);
+function NextGood({ date, onPick }: { date: string; onPick: (e: EventId, date?: string) => void }) {
+  const [ids] = useState(readOften);
+  const { ok, tierOn } = useOften(date, ids);
+  if (!ok) return null;
+  const next = ids.flatMap((id) => {
+    const t0 = tierOn(id);
+    if (!t0 || GOOD.has(t0.tier)) return [];
+    const k = [1, 2, 3, 4, 5, 6, 7].find((n) => { const t = tierOn(id, n); return !!t && GOOD.has(t.tier) && !t.none; });
+    return k ? [{ id, d: ok.days[k].date }] : [];
+  });
+  if (!next.length) return null;
   return (
     <p className="today-next">
-      最近的吉利日子：<button type="button" onClick={() => onGo(next.date)}>{m}月{d}日（星期{WEEK[new Date(`${next.date}T12:00:00`).getDay()]}）›</button>
-      <small>要办哪件事，点上面的事看这个月哪天最合适。</small>
+      最近的好日子：{next.map(({ id, d }) => {
+        const [, m, dd] = d.split('-').map(Number);
+        return <button key={id} type="button" onClick={() => onPick(id, d)}>{short(id)} {m}月{dd}日（周{WEEK[new Date(`${d}T12:00:00`).getDay()]}）›</button>;
+      })}
+      <small>和「选日子」里那件事的结论一样，点了看那一天。</small>
     </p>
   );
 }
@@ -359,8 +430,9 @@ function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {
   const fang = by('fangwei');
   const nayin = by('nayin');
   const [jia] = useJia();
-  // 胎神只给勾了「家有孕妇」的（D-0021 第 23 点，B-27）
-  const taishen = expecting(jia) ? by('taishen') : undefined;
+  // 第六轮 D-0023 第 10 点（H-10）：不勾「家有孕妇」也在方位栏写胎神一行（和介绍页说法一致）；勾了另放到首屏
+  const taishen = by('taishen');
+  const preg = expecting(jia);
   if (!fang && !taishen) return null;
   return (
     <section className="today-ziliao today-places" aria-labelledby="today-places-h">
@@ -369,7 +441,7 @@ function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {
         {/* 方位一句白话怎么用（第四轮 H-11），详细的点下面「方位」 */}
         {fang && <div><dt>方位</dt><dd>{fang.now}出门可先朝喜神方向走；求财朝财神方向。</dd></div>}
         {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌；H-30 不和说明重复 */}
-        {taishen && <div><dt>胎神</dt><dd>{taishenOnly(taishen.now)}你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。</dd></div>}
+        {taishen && <div><dt>胎神</dt><dd>{taishenOnly(taishen.now)}{preg ? '你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。' : '家有孕妇才要留意（在「我家」里勾「家有孕妇」，会放到上面）。'}</dd></div>}
         {/* 纳音一行（第三轮 H-05） */}
         {nayin && <div><dt>纳音</dt><dd>{nayin.now}</dd></div>}
       </dl>
@@ -425,7 +497,8 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
           {jinfu && <ZlItem s={jinfu} />}
           {items(['qinxing'])}
           {wang && <ZlItem s={wang} />}
-          {items(['zhuyue'])}
+          {/* 第六轮 H-42：「凶，宜回避」先说是老说法 */}
+          {by('zhuyue') && <ZlItem s={{ ...by('zhuyue')!, now: by('zhuyue')!.now.replace(/，?凶，宜回避/, '，老说法算凶、说宜回避，只作参考') }} />}
         </div>
       </details>
       <details className="zl-item zl-group">

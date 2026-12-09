@@ -100,6 +100,8 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   const first = [...down, ...xz, ...plainZonghe(z).bad.filter((b) => !b.startsWith('排序参考'))][0];
   // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
   if (first && /^这天是黑道日/.test(first)) return `这天按黄道黑道的通用说法是黑道日；那是不论办什么事的说法，对这件事几部古书合看仍是「${z.tier}」，不用太担心`;
+  // 第六轮 A-09：最吉卡排第一，不说「只让它在同样等级的日子里排后一点」
+  if (first?.startsWith('排序参考：')) return first.replace(/^排序参考：/, '').replace(/；只让它在同样等级的日子里排后一点，不改等级$/, '；这只管同等级里的先后、不改等级，几样合起来比，这天仍是最好的一天');
   if (first) return first;
   // 第六轮 F-20：伏断日最吉卡也提一句（不算进等级）
   if (z.why.some((w) => /（伏断）$/.test(w))) return '这天是伏断日：有的书说诸事难成，七部古书合看不算，只提醒';

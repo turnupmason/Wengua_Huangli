@@ -159,7 +159,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...soft.map((n) => (n === '月忌日' ? '月忌日：《协纪辨方书》卷十说月忌日宜这件事，不算忌（只提醒）' : '杨公忌日：只管大事，这件事不降等（只提醒）')),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
-  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}) };
+  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
 /**

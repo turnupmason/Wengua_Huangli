@@ -80,7 +80,7 @@ describe('分享文字（E 区）', () => {
   it('E-06 升降一句：先几部书合看，再升、再降，最后给结论；「已是上吉不再升」不写', () => {
     const j = day('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子', who: ['张哥', '张嫂'] });
     const line = tierLine(j, { jiaWord: '张哥家' });
-    expect(line).toBe('几部古书合看是「上吉」；和张哥家的配合：房子朝向今年逢年运克，降一等；最后是「次吉」');
+    expect(line).toBe('几部古书合看是「上吉」；和张哥家的配合：房子朝向今年被年份五行所克，降一等；最后是「次吉」'); // 第六轮 A-36：不写「年运克」
     expect(shareText({ ...opts('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子' }), jiaWord: '张哥家' })).not.toMatch(/不再往上升/);
   });
   it('E-26 婚嫁的羊刃降等不被截掉；E-10 婚嫁不写新娘称呼、套名', () => {
