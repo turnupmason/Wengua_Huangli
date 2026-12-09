@@ -39,7 +39,7 @@ describe('撕页标签与九星', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日 · 不太吉利', '平日 · 平平常常']);
   });
   it('诸事不宜、破日那天黄道标签不写「吉利」、不标绿（第三轮 A-02）', () => {
-    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '黄道日，但诸事不宜', good: null });
+    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '诸事不宜（虽是黄道日）', good: null });
     expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })[0]).toEqual({ text: '黄道日，但逢破日', good: null });
     expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: [] })[0]).toEqual({ text: '黄道日 · 吉利', good: true });
   });
@@ -60,7 +60,7 @@ describe('时辰一句结论 hourSay', () => {
     // 冲太岁只忌大事：不再「大吉……大事不用」（n3）
     expect(hourSay(hour('2026-12-16', '子'))).toBe('半夜 11–1 点办小事很好：黄道，又有贵人当值；和今年太岁相冲，婚嫁、搬家等大事不用。');
     // 相犯只说一次，「介意的可避开」紧跟着它（u4）
-    expect(hourSay(hour('2026-12-08', '辰'))).toBe('早上 7–9 点还行：有贵人当值，本来很好，但和这天相克、稍有相犯，打了折扣，介意的可避开；只是走陆路出远门的避开。');
+    expect(hourSay(hour('2026-12-08', '辰'))).toBe('早上 7–9 点还行：有贵人当值，本来很好，但和这天相克、稍有相犯，打了折扣，介意的可避开；只是坐车、开车出远门的避开。');
   });
   it('六十日逐时：一句话、不出书名和术语，原因不重复等级，且与等级同向', () => {
     for (let i = 0; i < 60; i++) {

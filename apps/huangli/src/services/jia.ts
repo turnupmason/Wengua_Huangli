@@ -299,8 +299,9 @@ const HOUR_HOUSE = new Set<string>(['kaiye', 'qiyue']);
 export const shopHour = (event?: string) => !!event && HOUR_HOUSE.has(event);
 /** 这件事要不要问「按哪一处的大门朝向挑」：等级看房子朝向的，有另外的地方就问；开业、签约有店铺才问。 */
 export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && needsHouse(event));
-/** 没选过时默认哪一处（第四轮 B-01）：搬家、动土这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业、签约是第一家店铺；其余是家。 */
-export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? j.places?.find((p) => p.shop)?.name : event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
+/** 没选过时默认哪一处（第四轮 B-01）：搬家、动土这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业是第一家店铺（签约不按朝向）；其余是家。 */
+// 第五轮 C-33：签约（买车、签房租多是私事）默认不按店门；开业才默认第一家店铺
+export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
 
 /**
  * 读写「按哪一处挑」（存 huangli.place）：按套、按事各记各的（第四轮 B-48：几套共用；B-06：开业悄悄沿用搬家时选的）。

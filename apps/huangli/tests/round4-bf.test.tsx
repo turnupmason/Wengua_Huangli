@@ -20,7 +20,9 @@ describe('按哪一处挑（B-01、B-06、B-48）', () => {
     const shop: Jia = { ...fam, places: [{ name: '二店', shan: '酉', shop: true }, { name: '新房', shan: '午' }] };
     expect(placeAsks(shop, 'kaiye')).toBe(true);
     expect(placeAsks(shop, 'qiyue')).toBe(true);
-    expect(defaultPlace(shop, 'qiyue')).toBe('二店');
+    expect(defaultPlace(shop, 'kaiye')).toBe('二店');
+    // 第五轮 C-33：签约默认不按店门
+    expect(defaultPlace(shop, 'qiyue')).toBe('');
     expect(placeAsks(fam, 'jisi')).toBe(false);
     expect(placeAsks({ ...fam, places: [] }, 'banjia')).toBe(false);
   });

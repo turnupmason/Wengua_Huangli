@@ -99,7 +99,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   jiebai: '认干亲、结拜兄弟姐妹',
   susong: '起诉、打官司',
   xiuqiao: '修路、建桥',
-  nibi: '抹墙、刷墙',
+  nibi: '抹墙、粉刷，只做这一道工序的（装修时刷墙看「室内装修」）',
   zhuanglian: '打首饰、置办嫁妆',
   kezhang: '刻印章、刻碑',
   zuolan: '让婴儿开始学坐（放进坐栏）',

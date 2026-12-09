@@ -377,6 +377,9 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
         <b>我家{adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''}</b>
         {adding ? (
           <span className="alm-jia-empty">填好点「保存」才会加上这一套</span>
+        ) : need === true && leadBirth(jia) ? (
+          /* 第五轮 A-16：已填生日的，日历已按生日算，不再说「没按你家算」 */
+          place ? <span>{sum}（点击修改）</span> : <span className="alm-jia-must">已按生日算（{sum}）；大门朝向没填，房子那部分没算，点这里填</span>
         ) : need ? (
           <span className="alm-jia-must">下面先按通用结论挑（没按你家算）。{need === 'kid' ? '填上孩子的生日' : need === 'birth' ? '填上生日' : '填上生日和大门朝向'}更准，点这里填</span>
         ) : sum ? (
@@ -388,7 +391,7 @@ export function JiaCard({ need, onSaved, event, fold }: { need?: boolean | 'birt
       </summary>
       <div className="alm-jia-body">
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
-        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。装修动土主要看房子朝向，结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。生日和称呼只存在这台设备上；挑日子时发出去的只有出生年的干支和大门朝向，为孩子办事时只发孩子出生年的干支（如丙午）。</p>
+        <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。破土动工、盖房主要看房子朝向（楼房里面装修只看日子），结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。生日和称呼只存在这台设备上；挑日子时发出去的只有出生年的干支和大门朝向，为孩子办事时只发孩子出生年的干支（如丙午）。</p>
         <div className="alm-jia-who" role="group" aria-label="身份">
           {/* 第四轮 B-19、B-20 */}
           <span className="alm-jia-label">你现在是（可以不选，不选就按一个人算）</span>

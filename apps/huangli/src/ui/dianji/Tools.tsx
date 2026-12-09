@@ -16,7 +16,8 @@ import { SHAN_RING, compareZonghe, isGood, menXiang, zhuPlain, type AlmanacBasis
 import { toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { AlmanacLocked, fetchBasis, fetchEvent } from '../../services/api';
 import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
-import { hourLabel, orderHours } from '../../domain/hourSay';
+import { bannedHours, hourLabel, hourWindow, jieTag, orderHours } from '../../domain/hourSay';
+import { hoursLine } from '../../domain/share';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
@@ -721,7 +722,8 @@ export function zxRows(xz: Xz | undefined, single?: boolean, owners?: Record<str
 }
 const rowTag = (l: { mark: string }[]) => (l.some((x) => x.mark === '✕') ? ['不好', 'is-xiong'] : l.some((x) => x.mark === '△') ? ['差一些', 'is-xiong'] : l.some((x) => x.mark === '✓') ? ['好', 'is-ji'] : ['一般', '']);
 // 第五轮 I-60：已婚夫妻安床看到「主孤单」不舒服，只说《剋择讲义》说不宜、避开即可
-const mineOf = (l: string[], single?: boolean, owners?: Record<string, string>) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single, false, owners).replace(/（老书说主孤单；(《剋择讲义》六十女「孤辰寡宿」)）/, '（$1），避开即可'));
+// 第五轮 C-01：按店铺测时，「房子朝向」说成店门
+const mineOf = (l: string[], single?: boolean, owners?: Record<string, string>, shop?: string) => l.filter((w) => w.startsWith('你家：')).map((w) => plainXz(w.slice(3), single, false, owners).replace(/（老书说主孤单；(《剋择讲义》六十女「孤辰寡宿」)）/, '（$1），避开即可')).map((x) => (shop ? x.replace(/房子(这个)?朝向/g, `「${shop}」大门朝向`) : x));
 const xiongH = (v: string) => v === '凶' || v === '大凶';
 
 function ZuoxiangTool() {
@@ -818,8 +820,10 @@ function ZuoxiangTool() {
         const rows = zxRows(j.zonghe?.xz, jia.single, ow);
         const hours = res.basis.hours ?? [];
         const h = ran.time ? hours.find((x) => x.zhi === span.zhi) : undefined;
-        const goodH = dayFirst(hours.filter((x) => !xiongH(x.verdict) && mineOf(x.good, jia.single, ow).length));
-        const badH = dayFirst(hours.filter((x) => xiongH(x.verdict) && mineOf(x.bad, jia.single, ow).length));
+        // 第五轮 C-08：交节前的时辰不算「合你家」
+        const shopN = places.find((p) => p.name === ran.place)?.shop ? ran.place : undefined;
+        const goodH = dayFirst(hours.filter((x) => !xiongH(x.verdict) && !jieTag(x) && mineOf(x.good, jia.single, ow, shopN).length));
+        const badH = dayFirst(hours.filter((x) => xiongH(x.verdict) && mineOf(x.bad, jia.single, ow, shopN).length));
         // 第四轮 I-04：按「我家」里哪一处测的，就说和选日子按那一处挑的一样；只有改了生日或朝向才提醒
         // 第五轮 I-59：在下拉框里重选同一个朝向，也认得出是哪一处
         const pl = places.find((p) => p.name === ran.place) ?? places.find((p) => p.shan === ran.shan);
@@ -860,12 +864,14 @@ function ZuoxiangTool() {
                     <td><em>{h ? h.verdict : '没填时刻'}</em></td>
                     <td>
                       {h ? (
-                        <p>{[...mineOf(h.bad, jia.single, ow).map((x) => `✕ ${x}`), ...mineOf(h.good, jia.single, ow).map((x) => `✓ ${x}`)].join('；') || '和你家没有特别的冲合'}</p>
+                        <p>{[...mineOf(h.bad, jia.single, ow, shopN).map((x) => `✕ ${x}`), ...mineOf(h.good, jia.single, ow, shopN).map((x) => `✓ ${x}`)].join('；') || '和你家没有特别的冲合'}</p>
                       ) : (
                         <>
-                          <p>{goodH.length ? `合你家的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}`).join('、')}` : '这天没有特别合你家的时辰'}</p>
+                          {/* 第五轮 C-09：先给和选日子、分享同一挑法的推荐时辰，「合你家」只是其中和生肖、朝向相合的 */}
+                          {hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event, !!pl?.shop)) && <p>推荐时辰（和选日子、分享同一挑法）：{hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event, !!pl?.shop))!.replace(/^好时辰：/, '')}</p>}
+                          <p>{goodH.length ? `和你家生肖、朝向相合的时辰（只看相合，不论时段）：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}`).join('、')}` : '这天没有特别合你家的时辰'}</p>
                           {/* 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点） */}
-                          {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${x.range}，${mineOf(x.bad, jia.single, ow).join('、')}）`).join('；')}{ran.event === 'kaiye' ? '。开门、剪彩这一刻避开就行，营业照常。' : ''}</p>}
+                          {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${x.range}，${mineOf(x.bad, jia.single, ow, shopN).join('、')}）`).join('；')}{ran.event === 'kaiye' ? '。开门、剪彩这一刻避开就行，营业照常。' : ''}</p>}
                         </>
                       )}
                     </td>

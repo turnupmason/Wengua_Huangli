@@ -13,7 +13,7 @@ import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
-import { bannedHours, hourTag, hourWhy, hourWindow, jieTag } from '../domain/hourSay';
+import { bannedHours, evFlawed, hourTag, hourWhy, hourWindow, jieTag } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
@@ -24,6 +24,8 @@ import './pro.css';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
 const isYgj = (d: Pick<Judged, 'zonghe'>) => !!d.zonghe?.why.some((w) => w.startsWith('杨公忌日'));
+/** 第五轮 A-05：婚嫁已按新人「太岁冲……降一等」，「我家」那条「太岁冲本命（只提醒，不降等）」不再另印。 */
+const tsDup = (x: string, d: Pick<Judged, 'zonghe'>) => /^太岁\S冲本命/.test(x) && !!d.zonghe?.why.some((w) => /太岁冲\S+的生肖.*降一等$/.test(w));
 /**
  * 坐山、主命那几条写明是谁（第四轮 G-03、G-10、G-11）：不再统一冠「宅主、朝向」「房子坐山、主事人」，
  * 每句自己说「女主人（属牛）」「新郎（属龙）」「店坐酉山（店门朝东）」。swap：入宅以女主人为主时服务器的事主是女主人。
@@ -1041,9 +1043,16 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   const CHECK_NAMES: [string, RegExp][] = [['岁破', /岁破/], ['三煞', /(^|[^月])三煞/], ['月三煞', /月三煞/], ['年克山家', /年克/], ['阴府太岁', /阴府/], ['月建冲山', /月建\S*冲/], ['当日冲山', /当日\S*冲|这天和\S+相冲/]];
   const checked = (it: FinalVersion['items'][number], cls: string, place: string, notes: string[] = []) => {
     const who = c.type === 'marriage' ? '新人' : [it.itemId === 'anzang' ? v.wangGz && '亡者或主祭' : v.zhuGz && zhuName, isZhai(c.type) && v.nvGz && '女主人'].filter(Boolean).join('、');
+    const rule = KE_TYPES[c.type].items.find((x) => x.id === it.itemId)?.ruleEvent;
+    // 第五轮 A-26：另一位只查冲，不说「已查女主人……没有空亡」（安床、安灶以女主人为主，搬家以妻子为主时也是）
+    const nvMain = rule === 'anchuang' || rule === 'anzao' || (rule === 'banjia' && !!c.nvLead);
+    const two = cls === '命重' && isZhai(c.type) && !!v.zhuGz && !!v.nvGz;
+    const [main, other] = nvMain ? ['女主人', zhuName] : [zhuName, '女主人'];
     const parts = [
-      who && (c.type === 'marriage' ? '新人的生肖、生年：没有冲、刑等降等的项目' : cls === '葬事' ? `${who}的生年：没有天克地冲` : `${who}的生年：没有冲、羊刃、四煞、空亡`),
-      place && (cls === '山重' || cls === '葬事') && `${place}：${CHECK_NAMES.filter(([n, re]) => (n !== '月三煞' || ['shuzao', 'anzang'].includes(it.itemId)) && !notes.some((x) => re.test(x))).map(([n]) => n).join('、')}都没有犯`,
+      // 第五轮 A-05：婚嫁降等项（太岁冲新人等）另外印着，这里不说「没有降等的项目」
+      who && (c.type === 'marriage' ? '新人的生肖、生年：没有冲、刑' : cls === '葬事' ? `${who}的生年：没有天克地冲` : two ? `${main}的生年：没有冲、羊刃、四煞、空亡；${other}的生肖：没有冲` : `${who}的生年：没有冲、羊刃、四煞、空亡`),
+      // 第五轮 A-27：室内装修不按坐向查，不写「都没有犯」
+      place && (cls === '山重' || cls === '葬事') && (rule === 'zhuangxiu' ? '室内装修不按房子坐向查岁破、三煞（破土、动工另看）' : `${place}：${CHECK_NAMES.filter(([n, re]) => (n !== '月三煞' || ['shuzao', 'anzang'].includes(it.itemId)) && !notes.some((x) => re.test(x))).map(([n]) => n).join('、')}都没有犯`),
     ].filter(Boolean);
     return parts.length ? `✓ 已查${parts.join('；')}` : '';
   };
@@ -1229,7 +1238,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
                         {(() => {
                           const who = chongWho({ ...c, couple: v.couple ?? c.couple }, it.itemId, j.ganzhi);
                           const zh = j.zonghe && plainZonghe(j.zonghe);
-                          const notes = xz ? mergeNotes(xz.notes.map((x) => proXz(x, pl)), it.itemId) : [];
+                          const notes = xz ? mergeNotes(xz.notes.filter((x) => !tsDup(x, j)).map((x) => proXz(x, pl)), it.itemId) : [];
                           const ck = xz && !xz.veto.length && !xz.minor.length ? checked(it, xz.cls, placeName, notes) : '';
                           const lines: [string, string][] = [
                             ...who.map((w): [string, string] => ['✕', `这天冲${w}`]),
@@ -1370,21 +1379,28 @@ function HourPick({ date, event, couple, zhu, who, home = false, typed, note, on
   const ban = bannedHours(data?.judged?.cautions);
   // 推荐时段按事定（D-0021 第 16、19 点，与选日子、分享同一张表）；交节前的不推荐，放进避开（第 6 点）
   const win = hourWindow(event);
-  const hours = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && !ban.has(h.zhi) && !jieTag(h)) ?? [], win);
+  const all = sortHours(data?.hours?.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && !ban.has(h.zhi) && !jieTag(h)) ?? [], win);
+  // 第五轮 C-05：犯这件事专门忌讳的（嫁娶孤辰寡宿、出行截路、入宅旬空等）不进推荐，另说；C-07：时段外的清早、夜间折起来，和选日子同一口径
+  const flawed = all.filter(evFlawed);
+  const hours = all.filter((h) => !evFlawed(h) && win.includes(h.zhi));
+  const outer = all.filter((h) => !evFlawed(h) && !win.includes(h.zhi));
   const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶' || ban.has(h.zhi) || jieTag(h)) ?? [];
   // 师傅工具不说「你家」（第三轮 u2）
   const say = (h: ZiliaoHour) => hourWhy(h).replace(/你家房子朝向/g, '坐山').replace(/你家人|你家/g, who);
   const tag = (z: string) => (hourTag(z) ? `，${hourTag(z)}` : '');
   const tz = hourZhi(typed);
   const th = tz ? data?.hours?.find((h) => h.zhi === tz) : undefined;
-  const now = th ? `${th.zhi}时这天「${th.verdict}」${ban.has(th.zhi) ? '（这天提醒时辰勿取）' : ''}${jieTag(th) ? `（${jieTag(th)}）` : ''}：${say(th).replace(/。$/, '')}` : undefined;
+  // 第五轮 C-08：交节前的时辰不印「大吉」，说清仍属上个月、不能用（和选日子、坐向工具同一结论）
+  const now = th ? (jieTag(th) ? `${th.zhi}时在交节前，仍属上个月，不能用（${jieTag(th)}；按这个月算是「${th.verdict}」）` : `${th.zhi}时这天「${th.verdict}」${ban.has(th.zhi) ? '（这天提醒时辰勿取）' : ''}：${say(th).replace(/。$/, '')}`) : undefined;
   useEffect(() => {
     if (data && now !== note) onNote(now);
   }, [data, now]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!data) return <p className="pro-why">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>;
   // 第五轮 G-44：这件事的时段（白天）里的才列在前面；时段外的（夜里、清早）折起来，不排第一
-  const inWin = hours.filter((h) => win.includes(h.zhi));
-  const outWin = hours.filter((h) => !win.includes(h.zhi));
+  const inWin = hours; // 已去掉时段外与犯本事专门忌的（第五轮 C-05）
+  const outWin = outer;
+  // 第五轮 C-35：白天（7–17 点）没有吉时也说一句
+  const noDaytime = inWin.length > 0 && !inWin.some((h) => '辰巳午未申'.includes(h.zhi));
   const typedBad = tz ? avoid.find((h) => h.zhi === tz) : undefined;
   const self = home ? '请自己定' : '请师傅自定';
   const item = (h: ZiliaoHour) => {
@@ -1399,15 +1415,17 @@ function HourPick({ date, event, couple, zhu, who, home = false, typed, note, on
   return (
     <div className="pro-hours">
       <span>推荐时辰（点一下带入；和选日子、分享里的「好时辰」同一挑法）：</span>
-      {inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{hours.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : `这一天没有特别好的时辰，${self}。`}</span>}
+      {noDaytime && <span>这天白天（7–17 点）没有吉时；白天搬东西、做准备不算，{event === 'banjia' ? '入宅（进门、开火）' : '正式办的那一下'}放在下面的时辰即可。</span>}
+      {inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {outWin.length > 0 && (
         <details className="pro-minnan">
           <summary>时段外还有 {outWin.length} 个（夜里、清早，点开看）</summary>
           <ul>{outWin.map(item)}</ul>
         </details>
       )}
+      {flawed.length > 0 && <p className="pro-why">不推荐（这件事专门忌这个时辰，等级不改）：{flawed.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${h.verdict}）：${say(h).replace(/。$/, '')}`).join('；')}</p>}
       {/* 凶时也说出来，免得把开席、迎亲排进去（第三轮 C-04：婚宴的酉时大凶没有提示） */}
-      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${['凶', '大凶'].includes(h.verdict) ? h.verdict : ban.has(h.zhi) ? '这天提醒时辰勿取' : jieTag(h)}）`).join('、')}</p>}
+      {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${['凶', '大凶'].includes(h.verdict) ? h.verdict : ban.has(h.zhi) ? '这天提醒时辰勿取' : `${jieTag(h)}，不能用`}）`).join('、')}</p>}
       {typedBad && <p className="pro-warn" role="note">时辰栏填的{tz}时这天{['凶', '大凶'].includes(typedBad.verdict) ? `是「${typedBad.verdict}」：${say(typedBad)}` : ban.has(typedBad.zhi) ? '提醒时辰勿取' : `${jieTag(typedBad)}，`}{home ? '请留意' : '请师傅留意'}；照填会照印在单子上。</p>}
     </div>
   );

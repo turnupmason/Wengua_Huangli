@@ -41,7 +41,8 @@ describe('A 区：同一处说法不打架', () => {
   });
   it('A-13：协纪凶神轻重说明不算说不宜；A-14、A-15：升降写明成了什么', () => {
     const p = plainZonghe({ tier: '上吉', yes: ['协纪辨方书', '臞仙（天和）', '鳌头通书'], no: [], why: ['', '协纪宜忌等第：中次（闭日）'] } as unknown as AlmanacZonghe);
-    expect(p.bad[0]).toMatch(/不算说不宜，不改等级/);
+    expect(p.bad[0]).toMatch(/不改等级$/);
+    expect(p.bad[0]).not.toContain('不算说不宜'); // 第五轮 A-06
     const t = tierTrace({ level: '忌', zonghe: { tier: '次吉', yes: ['协纪辨方书', '鳌头通书', '臞仙（天和）'], no: ['玉匣记'], why: [''], xz: { cls: '命重', veto: [], minor: [], good: ['本命丙禄在巳日'], notes: [] } } as unknown as AlmanacZonghe });
     expect(t.base).toBe('平');
     expect(t.text).toMatch(/几部书合看是「平」.*升一等成「次吉」/);

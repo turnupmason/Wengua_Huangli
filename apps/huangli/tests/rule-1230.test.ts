@@ -84,7 +84,7 @@ describe('C-06、C-08 婚嫁时辰两位新人都看', () => {
       }
     }
     expect(hai).toBeGreaterThan(0);
-    expect(hourSay(shichenOf('2027-05-10', 'jiaqu', undefined, couple).hours[0])).toContain('和新人的生肖相冲');
+    expect(hourSay(shichenOf('2027-05-10', 'jiaqu', undefined, couple).hours[0])).toContain('和新郎（属马）的生肖相冲');
   });
   it('填了新娘生年：新娘那条冲不重复写', () => {
     const b = basisOf('2027-05-10', 'jiaqu', { ...couple, brideGz: '甲子' });
@@ -111,7 +111,7 @@ describe('C-07 六十女「时辰勿取」接进时辰盘', () => {
         }
       }
     expect(n).toBeGreaterThan(0);
-    expect(plainXz('女命甲子年生，丑时：六十女「孤辰寡宿」年月日已有两字，时辰勿取丑时（《剋择讲义》）')).toBe('丑时：古书说女方这个时辰不宜（老书说主孤单；《剋择讲义》六十女「孤辰寡宿」）');
+    expect(plainXz('女命甲子年生，丑时：六十女「孤辰寡宿」年月日已有两字，时辰勿取丑时（《剋择讲义》）')).toBe('丑时：古书说女方这个时辰不宜（《剋择讲义》六十女）');
   });
   it('与提醒同一条件：年月日已有两字、差一字', () => {
     const f = { yearZhi: '午', monthZhi: '寅', zhi: '卯' };

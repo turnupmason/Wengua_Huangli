@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, isGood, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
 import { chongFamily, familyGz, setWho, useJia, zhuFor } from '../services/jia';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
@@ -75,7 +75,8 @@ export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tie
 /** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
 // 凶日用中性的说法（第三轮 B-24：「千万别办」太吓人）
 // 第四轮 A-33：「平」统一叫「可考虑」
-const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '可考虑，古书说法不一', 凶: '不宜，另挑日子', 大凶: '很不宜，另挑日子' };
+// 第五轮 A-33：「次吉」看不懂，说清是第二好
+const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办（第二好，比上吉差一点）', 平: '可考虑，古书说法不一', 凶: '不宜，另挑日子', 大凶: '很不宜，另挑日子' };
 // 「平」若没有一部书说不宜（是和你家、新人不合降下来的），不说「古书说法不一」（AI 用户 u4、n4：后面紧跟「都说可以」）
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => (tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利' : VERDICT[tierOf(j)] ?? '');
 
@@ -174,8 +175,8 @@ const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 /** zhu：按哪一处房子调宜忌（选日子选了店铺等，AI 用户 n2、n5、u5）；不传用「我家」的家；null 不按家调（婚嫁看新人）。 */
 /** owners：降等原因里「谁」的称呼（选日子为孩子办时按孩子），不传按「我家」。 */
 /** after：总评下面再放一行（今日页放「好时辰」，第四轮 H-04：首屏就看到几点好）。free：确定是免费版（不是还在查会员）。 */
-/** only：只提醒冲到这几位（为谁办选了某个人时，第五轮 F-46）；foldYiji：通用宜忌折起来（丧葬，第五轮 F-94）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean }) {
+/** freeTier：免费版预告里已给出的这一天等级（第五轮 A-02）。only：只提醒冲到这几位（为谁办选了某个人时，第五轮 F-46）；foldYiji：通用宜忌折起来（丧葬，第五轮 F-94）。 */
+export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean }) {
   const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   const f = raw?.date === date ? raw : null;
@@ -197,6 +198,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   // 冲到家里谁（第四轮 H-02）：会员按你家另算的那一行里点名；免费只说冲不冲（D-0021 第 24 点）。只在本机比生年，不发生日
   const fam = (f ? chongFamily(jia, f.chongGanzhi, ymd(new Date())) : []).filter((h) => !only || only.includes(h.name));
   const hit = mine && !placeName ? fam : [];
+  // 这件事这一天的等级：会员取逐日结论，免费取预告（只有等级，没有理由）
+  const jd = judged && judged.date === date ? judged : null;
+  const jt = event === 'all' ? null : jd ? levelText(jd) : free && freeTier ? freeTier : null;
+  const jGood = !!jt && ['上吉', '次吉', '平'].includes(jt);
   return (
     <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
       <div className="leaf-ring" aria-hidden="true">
@@ -224,33 +229,39 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             <p className="leaf-tags">
               {leafTags(f).map((t) => {
                 // 从某件事进来、这件事可以办：凶的标签注明不碍这件事（第四轮 A-03：上吉与「危日 · 凡事小心」同屏）
-                const ok = judged && event !== 'all' && judged.date === date && isGood(judged) && (t.good === false || /^黑道日/.test(t.text));
-                return <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{t.text}{ok ? `（对${eventLabel(event)}不碍事）` : ''}</span>;
+                const ok = jGood && (t.good === false || /^黑道日/.test(t.text));
+                // 第五轮 A-04：黑道日不再接两个括号，写成「黑道日，对××不碍事」
+                const text = ok && /^黑道日/.test(t.text) ? `黑道日，对${eventLabel(event)}不碍事` : `${t.text}${ok ? `（对${eventLabel(event)}不碍事）` : ''}`;
+                return <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{text}</span>;
               })}
             </p>
             {(() => {
               const s = leafSummary(f.huangHei, f.yi, f.ji, day);
               // 选了事：总评先针对这件事说，通用的一句退到后面（第三轮 A-13：本月最好的一天却写「不算吉日」）
-              if (judged && event !== 'all' && judged.date === date) {
-                const tier = levelText(judged);
+              if (jt) {
+                const tier = jt;
                 const ev = eventLabel(event);
-                const good = isGood(judged);
+                const good = jGood;
                 const by = `按这件事${member ? '和你家' : ''}单独看`;
                 // 不宜时把头一条原因放在结论后面（第四轮 A-16：原因在很下面）
-                const why = !good && judged.zonghe ? downWhy(judged.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single) }) : '';
+                const why = !good && jd?.zonghe ? downWhy(jd.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single) }) : '';
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
+                const noItem = good && !f.yi.includes(ev);
                 return (
                   <p className={`leaf-sum ${good ? 'is-yi' : 'is-ji'}`}>
                     {/* 第五轮 F-02：清明、冬至、初一十五按节令办的，先说这一句，再说等级 */}
-                    {judged.cautions.find((c) => /^这天是\S+：按节令/.test(c)) && <b className="leaf-jieling">{judged.cautions.find((c) => /^这天是\S+：按节令/.test(c))}。</b>}
-                    对「{ev}」来说：{tier}，{verdictOf(judged)}{why ? `——${why}` : ''}。
+                    {jd?.cautions.find((c) => /^这天是\S+：按节令/.test(c)) && <b className="leaf-jieling">{jd.cautions.find((c) => /^这天是\S+：按节令/.test(c))}。</b>}
+                    对「{ev}」来说：{tier}，{jd ? verdictOf(jd) : VERDICT[tier]}{why ? `——${why}` : ''}。
                     <small>
+                      {!jd && '为什么是这一等，是会员内容。'}
                       不论办什么事：{s.text.replace(/^总的来说：/, '')}
-                      {clash ? `这是不论办什么事的通用说法；对「${ev}」，几部古书合看是「${tier}」，以这件事的结论为准。` : ''}
-                      {/* 第四轮 A-11：只到「平」不说「这天宜」；A-16：宜栏里有这件事却不宜，要说以上面为准 */}
-                      {good && !f.yi.includes(ev) ? `下面的宜忌是通用的，没有单列「${ev}」；${by}，这天${tier === '平' ? '勉强可以' : '宜'}${ev}。` : ''}
+                      {/* 第五轮 A-02（w1）：同一意思不再绕三遍，只说一次「以上面这句为准」；第四轮 A-11：只到「平」不说「这天宜」 */}
+                      {clash || noItem ? `${noItem ? `下面的宜忌也是通用的，没有单列「${ev}」；` : '这是通用说法；'}对「${ev}」以上面这句为准。` : ''}
+                      {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
                       {!good && f.yi.includes(ev) ? `下面通用的宜栏里有「${ev}」，但${by}不宜，以这一句为准。` : ''}
+                      {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}
+                      {good && event === 'zhuangxiu' && f.ji.some((x) => x === '彩画装饰' || x === '泥壁粉刷') ? `忌栏里的${f.ji.filter((x) => x === '彩画装饰' || x === '泥壁粉刷').map((x) => `「${x}」`).join('')}是单做那一道工序的另一件事，不改室内装修的结论。` : ''}
                     </small>
                   </p>
                 );
@@ -267,10 +278,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             {after}
           </>
         )}
-        {judged && event !== 'all' && judged.date === date && (
-          <p className={`leaf-verdict ${isGood(judged) ? 'is-yi' : 'is-ji'}`}>
+        {jt && (
+          <p className={`leaf-verdict ${jGood ? 'is-yi' : 'is-ji'}`}>
             {eventLabel(event)}
-            <b>{levelText(judged)}</b>
+            <b>{jt}</b>
           </p>
         )}
       </div>
@@ -287,9 +298,11 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             );
             return foldYiji ? <details className="leaf-foot-more"><summary>这一天通用的宜忌（不论办什么事，点开看）</summary>{yj}</details> : yj;
           })()}
+          {/* 第五轮 A-31、A-32：今日页的宜忌是通用的，婚嫁上吉、考试最好的那天这里可能没列，说一句 */}
+          {event === 'all' && <p className="leaf-general">这是通用宜忌，没列的事不等于不宜；要办哪件事，以「选日子」里那件事的结论为准。</p>}
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
           {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}
-          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])} hit={hit} day={day} />}
+          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])} hit={hit} day={day} skip={jt ? eventLabel(event) : undefined} />}
           {/* 会员没有「按你家另算」那一行时（婚嫁看新人、只填了长辈），冲到家里谁也提醒一句（D-0021 第 23 点，F-35：婚期冲不冲主婚的父母；不降等） */}
           {/* 第五轮 B-04、B-13：按新房、为孩子办时那一行不点名，冲到家里谁（长辈、办酒的大人）也另提醒一句 */}
           {member && (zhuIn === null || !zhu || !!placeName) && fam.length > 0 && <p className="leaf-mine is-warn">{day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）：办大事宜谨慎（只作提醒，不影响日子的等级）。</p>}
@@ -329,6 +342,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   );
 }
 
+/** 喜事（冲到家里人那天不在「另外适合」里列，第五轮 A-40）。 */
+const XI_SHI = new Set(['婚嫁', '订婚定亲', '安床', '宴客开席', '满月酒', '开业开张', '搬家入宅', '求子', '收养入赘', '认亲结拜', '冠笄成人礼']);
 /** 按你家：通用宜忌之外另外适合、不太适合的（只是对比两份宜忌，不另判）。 */
 export function mineDiff(f: Pick<AlmanacLeafData, 'yi' | 'ji'>, mine: Pick<AlmanacLeafData, 'yi' | 'ji'>): { more: string[]; less: string[] } {
   const more = yiOrder(mine.yi.filter((x) => !f.yi.includes(x)));
@@ -339,8 +354,12 @@ export function mineDiff(f: Pick<AlmanacLeafData, 'yi' | 'ji'>, mine: Pick<Alman
  * 按你家另算的一行（第四轮 H-02、H-06、H-12、H-31）：冲到家里谁先点名；先说适合、再说不适合；
  * 只列前三项，「等 N 项」点开看全部；上面宜里有、按你家不合的，点明是哪几项（琥珀色，不和上面的宜打架）。
  */
-function MineLine({ f, mine, who, detail, hit, day }: { f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean }[]; day: string }) {
-  const { more, less: less0 } = mineDiff(f, mine);
+/** skip：从某件事进来、上面已单说这件事的结论时，这一行不再列它（第五轮 A-22：「平，可考虑」又「不太适合搬家入宅」）。 */
+function MineLine({ f, mine, who, detail, hit, day, skip }: { f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean }[]; day: string; skip?: string }) {
+  const d0 = mineDiff(f, mine);
+  // 第五轮 A-40：冲到家里人的日子，「另外适合」不列喜事
+  const more = d0.more.filter((x) => x !== skip && !(hit.length && XI_SHI.has(x)));
+  const less0 = d0.less.filter((x) => x !== skip);
   const less = yiOrder(less0);
   const clash = less.filter((x) => f.yi.includes(x));
   const [all, setAll] = useState(false);
@@ -398,8 +417,10 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
       <p className="zl-cap">{caption}</p>
       <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
-          <li key={h.zhi} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+          <li key={h.zhi} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === now && <i className="zl-now">现在</i>}
+            {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
+            {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">交节前</i>}
             <b>{h.zhi}时</b>
             <span>{h.range.replace('点', '')}</span>
             <em title={shuo(h)}>{h.verdict}</em>

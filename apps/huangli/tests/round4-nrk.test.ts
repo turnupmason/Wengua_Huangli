@@ -50,7 +50,7 @@ describe('K-17：繁体界面带入的时辰（午時）照样排出时柱', () 
 describe('K-18：已婚的不叫新娘', () => {
   const raw = '女命甲子年生，丑时：六十女「孤辰寡宿」年月日已有两字，时辰勿取丑时（《剋择讲义》）';
   it('「我家」给了称呼就用它', () => {
-    expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['丈夫', '妻子'] }))).toBe('丑时：古书说妻子这个时辰不宜（老书说主孤单；《剋择讲义》六十女「孤辰寡宿」）');
+    expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['丈夫', '妻子'] }))).toBe('丑时：古书说妻子这个时辰不宜（《剋择讲义》六十女）');
     expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['新郎', '新娘'] }))).toMatch(/^丑时：古书说新娘这个/);
   });
   it('出日课：婚嫁写新娘，入宅写女主人', () => {

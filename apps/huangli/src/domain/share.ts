@@ -40,6 +40,15 @@ export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b)
 export const HOURS_LINE = /^(好时辰|\d+–\d+ 点没有)/;
 /** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
 export const BANQUET_LINE = '开席不另择时，落在不凶的时辰即可';
+/**
+ * 开席一行（第五轮 A-48）：午宴（午、未时）或晚宴（酉、戌时）那几个时辰全标凶时，不能只说「落在不凶的时辰」（等于说办不了）：
+ * 说清开席古书没有另外的忌，按习惯开席也可以。
+ */
+export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): string {
+  const allBad = (zs: string) => { const hs = (hours ?? []).filter((h) => zs.includes(h.zhi)); return hs.length > 0 && hs.every((h) => /凶/.test(h.verdict)); };
+  const slot = [allBad('午未') && '午宴（11–15 点）', allBad('酉戌') && '晚宴（17–21 点）'].filter(Boolean);
+  return slot.length ? `${BANQUET_LINE}；这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，介意的请师傅再看` : BANQUET_LINE;
+}
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
 /** jiaWord：「和你家很合」里的「你家」换成分享人的口吻（第五轮 E-03：「我家」「张哥家」、孩子的称呼）。 */
@@ -150,7 +159,9 @@ export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
   const best = (hours ?? []).filter((h) => h.verdict === '大吉' && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
   const day = best.filter((h) => isDayHour(h.zhi));
   const pick = day.length ? day : best;
-  return pick.length ? `好时辰：${pick.map(hourLabel).join('、')}` : undefined;
+  // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
+  const far = pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
+  return pick.length ? `好时辰：${pick.map(hourLabel).join('、')}${far.length ? `（坐车、开车出远门的避开${far.join('、')}时）` : ''}` : undefined;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */

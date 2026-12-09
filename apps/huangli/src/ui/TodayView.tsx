@@ -209,6 +209,8 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   const best = hrs(['大吉'], true);
   const bestDay = best.filter(isDayHour);
   const bestNight = best.filter((x) => !isDayHour(x));
+  // 第五轮 C-02：「最好」里有出远门要避开的，紧跟着说，不让只看第一屏的人正好挑这个时辰出门
+  const farBad = (z?.hours ?? []).filter((h) => bestDay.includes(h.zhi) && h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
   const ok = hrs(['吉', '次吉'], true);
   const bad = hrs(['凶', '大凶']);
   const jielu = by('jielu');
@@ -221,10 +223,10 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
       {!z && <p className="zl-lead">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>}
       {z && (
         <>
-          {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人） */}
-          <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，标「凶」的避开（几部古书合看）。「凶」只是说办事别挑这个时辰，不是说会出事。</small>} />
+          {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
+          <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，标「凶」的避开（几部古书合看）。「凶」只是说办事别挑这个时辰，不是说会出事。这是不论办什么事的通用时辰；按某件事、按你家另看，去「选日子」选那件事。</small>} />
           <dl className="zl-sum">
-            {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时</dd></div>}
+            {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时{farBad.length > 0 && `（坐车、开车出远门的避开${farBad.join('、')}时）`}</dd></div>}
             {bestNight.length > 0 && <div className="is-ji is-night"><dt>{bestNight.every(isNightHour) ? '夜里还有' : '清早、夜里还有'}</dt><dd>{bestNight.join('、')}时</dd></div>}
             {ok.length > 0 && <div><dt>也可以</dt><dd>{ok.join('、')}时</dd></div>}
             {bad.length > 0 && <div className="is-xiong"><dt>避开</dt><dd>{bad.join('、')}时</dd></div>}

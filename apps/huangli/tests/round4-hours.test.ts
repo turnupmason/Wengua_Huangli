@@ -46,16 +46,16 @@ describe('一句理由（C-05、C-09、C-10、C-13）', () => {
   const base = { range: '', dao: '青龙黄道', huang: true, yiBy: [], jiBy: [], yi: '', notes: [], ref: [], other: [] };
   it('吉时有降等原因的要说出来', () => {
     const x = { ...base, zhi: '午', verdict: '吉', good: ['你家：午时与本命寅三合'], bad: ['你家：午时与新娘的生肖相害（属牛）'] } as unknown as ZiliaoHour;
-    expect(hourWhy(x)).toMatch(/但和新人的生肖相害，打了折扣/);
+    expect(hourWhy(x)).toMatch(/但和新娘（属牛）的生肖相害，打了折扣/);
     // 写明是谁
     expect(hourWhy(x, (w) => plainXz(w, false, false, { 寅: '丈夫' }))).toMatch(/和丈夫（属虎）的生肖相合/);
   });
   it('司命黄道入夜不算黄道：按黑道说（D-0021 第 18 点，C-10）', () => {
     const x = { ...base, zhi: '戌', verdict: '凶', dao: '司命黄道（入夜按黑道）', huang: false, good: [], bad: ['司命只管白天，酉时到丑时入夜不算黄道，按黑道定级（《臞仙》）'] } as unknown as ZiliaoHour;
-    expect(hourWhy(x)).toBe('入夜不算黄道（司命只管白天），几部古书说不宜。');
+    expect(hourWhy(x)).toBe('已入夜（这天的吉神「司命」只管白天，晚上按黑道算），几部古书说不宜。');
   });
   it('女命时辰：不叫「新娘」，有名字写名字，「反目」说成白话', () => {
-    expect(plainXz('女命癸酉年生，丑时：六十女「反目」年月日已有寅，差丑字就凑全，时辰勿取丑时（《剋择讲义》）', false, false, { 酉: '妻子' })).toBe('丑时：古书说妻子（属鸡）这个时辰不宜（老书说夫妻易不和；《剋择讲义》六十女「反目」）');
+    expect(plainXz('女命癸酉年生，丑时：六十女「反目」年月日已有寅，差丑字就凑全，时辰勿取丑时（《剋择讲义》）', false, false, { 酉: '妻子' })).toBe('丑时：古书说妻子（属鸡）这个时辰不宜（《剋择讲义》六十女）');
     expect(plainXz('本命贵人到时（甲贵人在丑）', false, false, { 甲: '老伴' })).toBe('老伴出生年的「贵人」（主有人相助）到这个时辰，古书说吉');
   });
 });
