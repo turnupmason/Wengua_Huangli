@@ -52,7 +52,8 @@ const BAD: [RegExp, string][] = [
   [/^截路空亡/, '坐车、开车出远门犯忌'],
   // 第五轮 C-21：「容易落空」吓人；C-30：「对婚姻不利」写明是哪一条
   [/^旬中空亡/, '这件事逢旬空，古书说不太稳妥'],
-  [/^(孤辰|寡宿)/, '逢孤辰寡宿（婚嫁忌）'],
+  // 第六轮 C-07：和《剋择讲义》按新娘生年的「本命孤辰寡宿」分开叫
+  [/^(孤辰|寡宿)/, '逢时家孤辰寡宿（按日排，婚嫁忌）'],
   [/择时断例/, '这件事最忌这个时辰'],
   [/^时刑/, '和这天稍有相犯'],
   [/^时害/, '和这天有些不和'],
@@ -88,8 +89,24 @@ const phrases = (xs: string[], table: [RegExp, string][], name?: XzName) => {
 /** 「和这天相克、和这天稍有相犯」→「和这天相克、稍有相犯」。 */
 const join2 = (ps: string[]) => ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p)).join('、');
 
-/** 原因（不含等级）：出日课的推荐时辰按钮已写等级，只接这一句（第三轮 C-12、C-16）。 */
-export function hourWhy(h: ZiliaoHour, name?: XzName): string {
+/** 家里人：[称呼, 生年地支]（第六轮 C-02、B-16：时辰和「属牛的家人」相刑，属牛的就是本人，写「你（属牛）」或称呼）。 */
+export type HourPeople = [string, string][];
+const SHU = (z: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(z)];
+/** 「属牛的家人」→ 填了的人名（同属相几个人一起写）；对不上的照旧。 */
+const pplWord = (t: string, ppl?: HourPeople) => {
+  const m = /^属(\S)的家人$/.exec(t);
+  const zhi = m ? zhiOfShu(m[1]) : '';
+  const names = zhi && ppl ? [...new Set(ppl.filter(([, z]) => z === zhi).map(([n]) => n))] : [];
+  return names.length ? `${names.join('、')}（属${SHU(zhi)}）` : t;
+};
+const zhiOfShu = (shu: string) => '子丑寅卯辰巳午未申酉戌亥'['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(shu)] ?? '';
+/** 这个时辰和哪几个家里人的生年地支相合（六合、三合）。 */
+const heZhi = (h: Pick<ZiliaoHour, 'good'>) => h.good.filter((g) => g.startsWith('你家：') && /(六合|三合)/.test(g)).flatMap((g) => [...(/本命(\S)/.exec(g)?.[1] ?? '')]);
+/** 「看依据」里的原话也换成人名、店名（第六轮 C-02、C-09）。 */
+export const pplText = (s: string, ppl?: HourPeople, shop?: string) => s.replace(/属\S的家人/g, (t) => pplWord(t, ppl)).replace(/房子坐向/g, (t) => (shop ? `「${shop}」的坐向` : t));
+/** 原因（不含等级）：出日课的推荐时辰按钮已写等级，只接这一句（第三轮 C-12、C-16）。ppl：家里人的称呼，「属X的家人」换成人名。 */
+/** shop：按店铺的大门排时辰时的店名（第六轮 C-09、B-20：「和房子坐向相害」写成店）。 */
+export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string): string {
   const bads = join2(phrases(h.bad, BAD, name));
   const goods = join2(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值'));
   const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
@@ -125,13 +142,18 @@ export function hourWhy(h: ZiliaoHour, name?: XzName): string {
     const also = [
       h.notes.some((n) => n.startsWith('出门注意')) && '坐车、开车出远门的避开',
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
-      h.notes.some((n) => n.startsWith('时刑注意')) && !s.includes('稍有相犯') && '和这天稍有相犯，介意的可避开',
+      // 第六轮 C-04：已说「和这天有些不和」（时害，同一时辰常又相刑）的不再补「稍有相犯」
+      h.notes.some((n) => n.startsWith('时刑注意')) && !s.includes('稍有相犯') && !s.includes('和这天有些不和') && '和这天稍有相犯，介意的可避开',
       // 1.26.0（D-0022 第 17、41 点）：和家里人、新人、坐向相刑、相破、相害，只提醒
-      ...h.notes.filter((n) => n.startsWith('刑破害注意')).map((n) => n.replace(/^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/, '和$1$2，介意的可避开')),
+      // 第六轮 C-18：同一个人这个时辰已说相合的，不再同一句里又说相刑
+      ...h.notes
+        .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
+        .filter((m): m is RegExpExecArray => !!m && !(/^属\S的家人$/.test(m[1]) && heZhi(h).includes(zhiOfShu(m[1][1]))))
+        .map((m) => `和${shop ? m[1].replace(/^房子坐向/, `「${shop}」的坐向`) : pplWord(m[1], ppl)}${m[2]}，介意的可避开`),
     ].filter(Boolean);
     // 前半句已说「相犯」的不再说一遍，紧接着说「介意的可避开」，免得接在别的事后面指代不清（第三轮 C-16，u4）
     if (h.notes.some((n) => n.startsWith('时刑注意')) && s.includes('稍有相犯')) s += '，介意的可避开';
-    if (also.length) s += `；只是${also.join('，')}`;
+    if (also.length) s += `；只是${[...new Set(also)].join('，')}`;
     // 冲太岁只忌大事：结论先说「办小事」，这里说原因，不再「大吉……大事不用」（第三轮 C-16，n3）
     if (bigOnly(h)) s += '；和今年太岁相冲，婚嫁、搬家等大事不用';
   }
@@ -143,7 +165,7 @@ const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdic
 export const hourLead = (h: ZiliaoHour) => `${PERIOD[h.zhi] ?? `${h.zhi}时`}${bigOnly(h) ? `办小事${PLAIN[h.verdict]}` : PLAIN[h.verdict] ?? h.verdict}`;
 
 /** 一个时辰一句话：结论 + 原因。今日页、选日子的「为什么」都用这一句。 */
-export const hourSay = (h: ZiliaoHour, name?: XzName) => `${hourLead(h)}：${hourWhy(h, name)}`;
+export const hourSay = (h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string) => `${hourLead(h)}：${hourWhy(h, name, ppl, shop)}`;
 
 // ---------------------------------------------------------------- 推荐时辰：全站一套挑法（第四轮 C-01）
 
@@ -153,11 +175,14 @@ type H = Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partial<Pick<ZiliaoHour, 'bad' | 
 export const hourBads = (h: Pick<ZiliaoHour, 'bad'>, name?: XzName) => join2(phrases(h.bad, BAD, name).filter((p) => p !== '和这天稍有相犯'));
 /** 有降等原因（句子里会说「但……」的；时刑只提醒不算）。 */
 export const hourFlawed = (h: H) => phrases(h.bad ?? [], BAD).some((p) => p !== '和这天稍有相犯');
-const band = (z: string) => (isDayHour(z) ? 0 : z === '卯' ? 1 : 2);
+const band = (z: string, win?: string) => (win ? (win.includes(z) ? 0 : 1) : isDayHour(z) ? 0 : z === '卯' ? 1 : 2);
 /** 全站一个排法：先 7–21 点，再清早卯时，最后夜间（亥子丑寅）；同一段里先等级，同级没毛病的在前，再按钟点。 */
-export function orderHours<T extends H>(hours: T[]): T[] {
-  return [...hours].sort((a, b) => band(a.zhi) - band(b.zhi) || RANK.indexOf(a.verdict) - RANK.indexOf(b.verdict) || Number(hourFlawed(a)) - Number(hourFlawed(b)));
+/** win：这件事的时段（第六轮 C-21：出行 5–21 点，卯时的大吉不排在戌时的吉后面）。 */
+export function orderHours<T extends H>(hours: T[], win?: string): T[] {
+  return [...hours].sort((a, b) => band(a.zhi, win) - band(b.zhi, win) || RANK.indexOf(a.verdict) - RANK.indexOf(b.verdict) || Number(hourFlawed(a)) - Number(hourFlawed(b)));
 }
+/** 冲这几个生肖（地支）的时辰（第六轮 C-10、u5：订婚、婚嫁下拉选的新人生肖，冲哪一方的时辰都不进推荐）。 */
+export const chongBan = (zhis: (string | undefined)[]) => new Set(zhis.filter((z): z is string => !!z && '子丑寅卯辰巳午未申酉戌亥'.includes(z)).map((z) => '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12]));
 /** 某天的「时辰勿取」（六十女、回头贡杀，只作提醒的）：推荐里不放这几个（第四轮 C-05：同页说不要选戌时，又推荐戌时）。 */
 export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap((c) => /时辰勿取(\S)时/.exec(c)?.[1] ?? []));
 
@@ -194,7 +219,7 @@ export const evFlawed = (h: H) => (h.bad ?? []).some((x) => /本事所忌|^(孤�
  * 没有就给时段里的次吉，最多两个（fallback）。时段外的不进推荐，另列「夜里还有」；交节前的不进推荐。
  */
 export function bestHours<T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { hours: T[]; fallback: boolean } {
-  const day = orderHours(hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !evFlawed(h)));
+  const day = orderHours(hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !evFlawed(h)), win);
   const top = day.filter((h) => h.verdict === '大吉' || h.verdict === '吉').slice(0, 3);
   return top.length ? { hours: top, fallback: false } : { hours: day.filter((h) => h.verdict === '次吉').slice(0, 2), fallback: true };
 }
@@ -222,8 +247,8 @@ export function dayOthers<T extends H>(hours: T[], ban: Set<string> = new Set(),
   const { hours: best } = bestHours(hours, ban, win);
   const inWin = hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !best.includes(h));
   return {
-    second: orderHours(inWin.filter((h) => h.verdict === '次吉' && !evFlawed(h))),
-    flawed: orderHours(inWin.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && evFlawed(h))),
+    second: orderHours(inWin.filter((h) => h.verdict === '次吉' && !evFlawed(h)), win),
+    flawed: orderHours(inWin.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && evFlawed(h)), win),
   };
 }
 /** 时段外（夜里、清早）的大吉、吉：不进推荐，折起来另列「夜里还有」，不叫首选。 */

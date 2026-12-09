@@ -4,7 +4,7 @@
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
-import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, recLabel, windowText } from './hourSay';
+import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
 const WEEK = '日一二三四五六';
@@ -33,10 +33,11 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
   const span = windowText(win ?? '辰巳午未申酉戌');
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
-  // 第六轮 F-62：一个好时辰都没有时，分享里也给退路——时段里不凶的时辰，没有就直说另挑一天
+  // 第六轮 F-62：一个好时辰都没有时，分享里也给退路——先给时段里不凶的；没有就写时段外能用的（C-08，我家组）；都没有直说另挑一天
   const w = win ?? '辰巳午未申酉戌';
   const calm = am ? [] : byClock(hours.filter((h) => w.includes(h.zhi) && !/凶/.test(h.verdict) && !ban?.has(h.zhi) && !jieTag(h))).slice(0, 2);
-  const way = am ? '' : calm.length ? `；不凶的有${calm.map((h) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
+  const night = pick.length ? [] : byClock(nightGood(hours, ban, win));
+  const way = am ? '' : calm.length ? `；不凶的有${calm.map((h) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`).join('、')}` : night.length ? `；能用的只在时段外：${night.map(hourLabel).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
   return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}${way}`;
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -406,7 +407,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
 export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]); return i < 0 ? '' : '鼠牛虎兔龙蛇马羊猴鸡狗猪'[(i + 6) % 12]; };
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
-export interface DayShareOpts { date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; known?: boolean; small?: boolean }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
+export interface DayShareOpts { ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; known?: boolean; small?: boolean }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
 /**
  * 推荐时辰里和家里人、房子朝向相刑相破相害的，紧跟着说（第六轮 E-29：详情时辰旁有、分享没有）；不写坐山、不写家里人属什么（P-05）。
  */
@@ -420,7 +421,8 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   // 几部书怎么说、升降一句总在前两条，其余好处、坏处再补一条（E-26：降等原因不被截掉）
   const why = shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, 3);
   const items = heedItems(o.judged, why, { ev: o.ev, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph });
-  const ban = bannedHours(o.judged.cautions);
+  // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
+  const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);
   const hl = isGood(o.judged) ? hoursLine(o.hours, ban, o.win) : undefined;
   const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win) : '';
   return {

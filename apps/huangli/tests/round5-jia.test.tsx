@@ -49,8 +49,8 @@ describe('「我家」表单（第 21、22 点）', () => {
   it('两人都是「建议填」；两人都填了要选以谁为主才能保存', () => {
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('button', { name: '已婚' }));
-    // D-0022 第 23 点（B-14）：没保存前标题固定「第 1 位」，保存后才换成称呼
-    expect(screen.getByText('第 1 位的生日（建议填）')).toBeTruthy();
+    // 第六轮 B-01（D-0023）：没保存前也按身份叫「丈夫的生日」，不再叫「第 1 位」
+    expect(screen.getByText('丈夫的生日（建议填）')).toBeTruthy();
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1990-06-15' } });
     const save = () => screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
     expect(save().disabled).toBe(false); // 只填一个也能存

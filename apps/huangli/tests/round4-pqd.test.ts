@@ -54,7 +54,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('寿材')).toEqual(['shoumu']);
   });
   it('Q-07、Q-19：提示里的词与输入一样；事项本名、同一件事的别称不说「古书里没有」', () => {
-    expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'dongtu']);
+    expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'zhuangxiu', 'dongtu']); // 第六轮 Q-21：装修开工也给
     expect(searchEvents('开工').hits[0].note).toMatch(/^古书里没有「开工」/);
     expect(searchEvents('合租').hits[0].note).toMatch(/^古书里没有「合租」/);
     expect(searchEvents('入职').hits[0].note).toBeUndefined();
@@ -66,12 +66,12 @@ describe('Q 区别名只对到现有事项', () => {
     const r = searchEvents('种植园');
     expect(r.none).toMatch(/^没有找到「种植园」.*不硬猜/);
     expect(r.hits).toEqual([]);
-    expect(searchEvents('表白').none).toMatch(/^没有找到「表白」/);
-    expect(searchEvents('表白').hits).toEqual([]);
+    // D-0023 第 23 点：表白改给今日与出行两个出口（见 round9-jia-search）
+    expect(searchEvents('表白').link?.href).toBe('#/today');
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);
     expect(searchEvents('kaiye').hits.map((h) => h.id)).toEqual(['kaiye']);
     expect(searchEvents('xyz').none).toMatch(/只能用中文/);
-    expect(searchEvents('520').none).toMatch(/不硬对/);
+    expect(searchEvents('520').link?.href).toBe('#/today'); // D-0023 第 23 点：520 给今日与出行两个出口
     expect(searchEvents('起名').link?.href).toBe('#/tuisuan/qiming');
   });
 });

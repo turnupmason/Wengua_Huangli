@@ -708,10 +708,11 @@ const ANIMAL_OF: Record<string, string> = Object.fromEntries([...'子丑寅卯�
  * 「我家」生年干支 → 「谁的」：天干、地支各对上丈夫（单身是你）或妻子；两人相同时说「你们俩」。
  * zhu 只有生年干支（生日不在这里）。
  */
-export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string] } | undefined, single = false): Record<string, string> {
+export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string]; her?: string } | undefined, single = false): Record<string, string> {
   const [a, b] = zhu?.who ?? (single ? ['你', '你'] : ['丈夫', '妻子']);
   // 事主、女主人两个角色也按 who 称呼（「我家」改了称呼、准备结婚或以妻子为主，B-11、B-12、B-19）
-  const out: Record<string, string> = zhu?.who ? { 事主: a, 女主人: b } : {};
+  // 第六轮 B-15、C-05：女主人按本人（her）取，不按换位后的第二格
+  const out: Record<string, string> = zhu?.who ? { 事主: a, 女主人: zhu.her ?? b } : {};
   for (const [gz, who] of [[zhu?.gz, a], [zhu?.nv, b]] as const)
     for (const c of gz ?? '') out[c] = out[c] && out[c] !== who ? '你们俩' : who;
   return out;
@@ -732,11 +733,11 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   // 第五轮 B-47：称呼填了「我」的，读成「古书说我……」，改说「女主人（我）」
   const her = (gz: string) => (owners.女主人 === '我' ? '女主人（我）' : owners.女主人) ?? (owners[gz[1]] ? of(gz[1]) : '女方');
   const mm = /^女命(\S+)年生，(\S)时犯埋儿杀/.exec(s);
-  // 第六轮 G-75：「对小孩不利」读着像婚礼上的小孩，说清是她以后的子女
-  if (mm) return `${mm[2]}时：古书说这个时辰对${her(mm[1])}以后的子女不利，避开即可`;
+  // 第六轮 G-75：「对小孩不利」读着像婚礼上的小孩，说清是她以后的子女；C-03、I-15：主语写清按谁的出生年
+  if (mm) return `${mm[2]}时：古书按${her(mm[1])}的出生年说，这个时辰对以后的子女不利（旧说），避开即可`;
   const nv = /^女命(\S+)年生，(\S)时：六十女「(.+?)」/.exec(s);
   // 第五轮 C-36：「对子女不利」「主刑伤」吓孕妇，白话只说不宜，名目留在「看依据」原话里
-  if (nv) return `${nv[2]}时：古书说${her(nv[1])}这个时辰不宜（《剋择讲义》六十女）`;
+  if (nv) return `${nv[2]}时：古书按${her(nv[1])}的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可`;
   for (const [re, f] of XZ) {
     const m = re.exec(s);
     if (m) return f(m, who, of);

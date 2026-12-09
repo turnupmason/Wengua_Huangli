@@ -251,11 +251,13 @@ function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, t
     // 第四轮 O-18：「月破（破日）」「破日」只说一次；先说犯什么再说只到几等
     const more = b.more.filter((x, i) => !b.more.some((y, k) => k !== i && y !== x && y.includes(x))).slice(0, 2);
     const clock = b.jie.clock.replace(/^前一天/, '');
+    const hhmm = /(\d+)时(\d+)分/.exec(b.jie.clock);
+    const named = (hs: typeof hours) => hs.map((h) => { const i = hours.indexOf(h); return 120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后）` : `${h.zhi}时（${h.range}）`; }).join('、');
     const pre = b.worse ? `交节以前按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」` : '交节以前的时辰仍属上个月，不推荐';
     if (!inWin.length && !outWin.length) out = [`这天没有能用的时辰：${clock}才交${b.jie.name}，${pre}；交节以后的时辰也不合适`];
-    // 第六轮 F-14：跨交节的那个时辰写明「亥时 22:10 以后那半段」，不说整个时辰
-    else if (!inWin.length) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${outWin.map((h) => { const i = hours.indexOf(h); return (2 * i - 1) * 60 < b.jie.min ? `${h.zhi}时${clock.replace(/^北京时间/, '')}以后那半段` : PERIOD[h.zhi]; }).join('、')}`];
-    else if (inWin.length <= 2) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后 ${span}里能用的时辰只有 ${inWin.length} 个（${inWin.map((h) => h.zhi).join('、')}时）`];
+    // 第六轮 C-06（我家组）：点名是哪个时辰，跨交节的写「X时后段（22:10 以后）」；F-14：不说整个时辰
+    else if (!inWin.length) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
+    else if (inWin.length <= 2) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后 ${span}里能用的只有${named(inWin)}`];
     else if (b.worse) out = [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}只到「${b.tier}」；交节以后的时辰按这个月算`];
   } else if (!inWin.length) out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : ['这天没有能用的时辰：十二个时辰都不合适'];
   HC_MEMO.set(key, out);

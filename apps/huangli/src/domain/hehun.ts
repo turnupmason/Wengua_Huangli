@@ -31,7 +31,7 @@ export interface HehunOpts { engaged?: boolean; married?: boolean; noWengGu?: bo
  * 婚期建议：近几年里不降等的年份、宜用与降等的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。
  * down：这几年里整年降一等的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30），仍可办。
  */
-export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][] }
+export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][]; /** ok 各月（第六轮 I-22：「也可以」也写选日子里有几天、能点过去） */ okAt: string[]; okSpan: [string, string][] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
 /** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
@@ -208,7 +208,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   add('八字对看', BOOK, bad ? '凶' : rel.length ? '吉' : '中',
     '把两人的八字（年、月、日、时四柱）放在一起，先看几个关键处：日干（代表本人）是否「五合」，日支（代表配偶，称夫妻宫）是否相合或相冲，出生月是否相冲。书中强调，真正的八字合婚还要看两人的「用神」能否互补、十神是否协调，这一步要由懂行的师傅看完整八字才能判断。',
     `男方八字：${pillars(M)}；女方八字：${pillars(F)}。${rel.length ? `${rel.join('；')}。` : '日干不五合，日支、生月也没有相合相冲，这几处是平常的。'}`,
-    bad ? `两人的${[CHONG(M.day[1]) === F.day[1] && '生日', CHONG(M.month[1]) === F.month[1] && '生月'].filter(Boolean).join('、')}相冲，书中说不利${rel.length > 1 ? '（也有相合之处）' : ''}` : rel.length ? '两人的生日相合，是好的' : '两人的生日没有相合相冲，平常',
+    bad ? `两人的${[CHONG(M.day[1]) === F.day[1] && '生日', CHONG(M.month[1]) === F.month[1] && '生月'].filter(Boolean).join('、')}相冲，书中说不利${rel.length > 1 ? '，也有相合之处' : ''}` : rel.length ? '两人的生日相合，是好的' : '两人的生日没有相合相冲，平常',
     `相冲只是八字里的几个关键处。${WHOLE}`);
 
   // 9. 婚姻神煞
@@ -226,7 +226,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   add('生日里的婚姻忌讳', BOOK, shas.length ? '凶' : '吉',
     '有几种日柱被认为不利婚姻：魁罡（壬辰、庚戌、庚辰、戊戌）、孤鸾（日柱和时柱都在八个特定干支里）。带了也不必紧张，只是合婚时要多留意的一项。（阴差阳错只看各人自己的生日，另作个人提示。）',
     shas.length ? `${shas.join('；')}。` : '两人的日柱都不带魁罡，也没有孤鸾，这一项没有妨碍。',
-    shas.length ? '生日里带古书说不利婚姻的日子，要多留意' : '两人的生日都不在古书说不利婚姻的日子里',
+    // 第六轮 I-26：阴差阳错另作个人提示，这里说「两人合看」，并点一句那一方另有提示
+    shas.length ? '生日里带古书说不利婚姻的日子，要多留意' : `两人合看，生日都不在古书说不利婚姻的日子里${ycWho.length ? `（${ycWho.map((x) => x.slice(0, 2)).join('、')}个人另有一条提示）` : ''}`,
     [
       '这一项也只看各人自己的生日，不是两人合不合。',
       kg && '书中又把魁罡列为「魁罡贵人」，说这样的人耿直、聪明果断、有领导才能；婚姻上多一分体谅就好。',
@@ -250,7 +251,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
 
   const graded = items.filter((i) => i.verdict !== '参考' && !i.personal);
   // 「好的地方」按好的一面说（第四轮 I-26：「好的地方：生日里的婚姻忌讳」语义反了）
-  const GOOD_SAY: Record<string, string> = { 生日里的婚姻忌讳: '两人生日都没有婚姻忌讳', 孤辰寡宿: '两人生辰都不带孤寡' };
+  const ycSay = ycWho.length ? `（${ycWho.map((x) => x.slice(0, 2)).join('、')}个人另有一条提示）` : '';
+  const GOOD_SAY: Record<string, string> = { 生日里的婚姻忌讳: `两人合看没有婚姻忌讳${ycSay}`, 孤辰寡宿: '两人生辰都不带孤寡' };
   const good = graded.filter((i) => i.verdict === '吉').map((i) => GOOD_SAY[i.method] ?? i.method);
   // 第五轮 I-43：「八字对看」四个字看不懂，后面带上是哪里冲
   const badOnes = graded.filter((i) => i.verdict === '凶').map((i) => (i.method === '八字对看' ? `八字对看（${i.short}）` : i.method));
@@ -308,15 +310,19 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
       // 节气七月（申月）和农历七月盂兰月大半重叠，民间多不办喜事（第三轮试用 m1）；只加注，不改月份的取舍
-      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等' : ''}）` });
+      // 第六轮 I-16：降一等的年份写明原本上吉、次吉的仍可办，不读成「这几年都不能结婚」
+      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等，原本上吉、次吉的日子仍可办' : ''}）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n);
   };
   // 长辈已不在的，对公婆、对女方父母不利的月份不再降一等，挪到「也可以」（第四轮 I-32，与选日子同一说法）
   const freed = [...(opts.noWengGu ? grp['翁姑'] ?? [] : []), ...(opts.noFumu ? grp['父母'] ?? [] : [])];
   const best = spans(grp['大利'] ?? [], 6);
+  const okList = spans([...(grp['媒人'] ?? []), ...freed], 4);
   // 最近能办的：降一等的年份也算，比「最好」第一个还早才列（第四轮 I-08：最好的排到几年后）
-  const soon = spans(grp['大利'] ?? [], 2, [...downYears, ...years].sort((x, y) => x - y)).filter((x) => !best.length || x.key < best[0].key);
+  // 第六轮 I-22：书里「也可以」的月份（不降等）比它还近的，也算最近能办的，按时间先后取两个
+  const okSoon = okList.map((x) => ({ ...x, say: x.say.replace(/）$/, '；书里「也可以」的月份）') }));
+  const soon = [...spans(grp['大利'] ?? [], 2, [...downYears, ...years].sort((x, y) => x - y)), ...okSoon].sort((x, y) => x.key.localeCompare(y.key)).filter((x) => !best.length || x.key < best[0].key).slice(0, 2);
   const plan: HehunPlan = {
     years,
     down,
@@ -324,7 +330,9 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     avoidMonths: months([...(opts.noWengGu ? [] : grp['翁姑'] ?? []), ...(opts.noFumu ? [] : grp['父母'] ?? []), ...(grp['夫主'] ?? []), ...(grp['女身'] ?? [])].sort((x, y) => x - y)),
     best: best.map((x) => x.say),
     bestAt: best.map((x) => x.key.slice(0, 7)),
-    ok: spans([...(grp['媒人'] ?? []), ...freed], 4).map((x) => x.say),
+    ok: okList.map((x) => x.say),
+    okAt: okList.map((x) => x.key.slice(0, 7)),
+    okSpan: okList.map((x) => [x.key, x.end]),
     soon: soon.map((x) => x.say),
     soonAt: soon.map((x) => x.key.slice(0, 7)),
     bestSpan: best.map((x) => [x.key, x.end]),

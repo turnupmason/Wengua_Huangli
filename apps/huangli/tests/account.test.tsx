@@ -148,6 +148,7 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).toContain('退款规则见使用条款');
     expect(document.body.textContent).toContain('「我家」和日课委托只存在这台设备上');
     expect(document.body.textContent).not.toContain('记录随账号保存');
+    expect(document.body.textContent).not.toContain('换设备也在'); // 第六轮 B-30
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
     expect(screen.getByRole('alert').textContent).toContain('邮箱地址好像不对');

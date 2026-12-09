@@ -17,7 +17,7 @@ describe('坐向工具与选日子同一个结论（AI 用户 u1、u4、n3、y3�
     expect(zxZhu(jia, '子', jia.birth!).nv).toBe(yearGz(jia.nvBirth));
     // 单身女性：自己的出生年同时当女命，改了生日也跟着改
     const her: Jia = { birth: '1995-03-01', single: true, sex: '女' };
-    expect(zxZhu(her, '午', '1996-05-01')).toEqual({ gz: yearGz('1996-05-01'), nv: yearGz('1996-05-01'), shan: '午', who: ['你', '你'] });
+    expect(zxZhu(her, '午', '1996-05-01')).toEqual({ gz: yearGz('1996-05-01'), nv: yearGz('1996-05-01'), shan: '午', who: ['你', '你'], her: '你' }); // 第六轮 B-15：her＝女命那一格是谁（只给页面用）
   });
   it('2027 年 4 月搬家：工具逐日等级与选日子相同；1.27.0（D-0023 第 5 点）冲妻子（不主事）只提醒：4/17、4/29 与不算妻子时同一等级', () => {
     const zhu = zxZhu(jia, '子', jia.birth!);

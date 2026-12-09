@@ -181,7 +181,8 @@ export const NO_SHAN = new Set<EventId>(['zhuangxiu']);
  * 选事分组（界面用，不影响判定）。「常用」与其他组可重复；其余各组合起来须覆盖全部事项（tests/event-groups.test.ts）。
  */
 export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
-  { label: '常用', ids: ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'qiyue', 'zhuangxiu', 'dongtu', 'anchuang', 'qifu'] },
+  // 第六轮 Q-12（x1）：和今日页快捷条一样，出行、理发、考试面试排前头
+  { label: '常用', ids: ['chuxing', 'titou', 'kaoshi', 'jiaqu', 'banjia', 'kaiye', 'qiyue', 'zhuangxiu', 'dongtu', 'anchuang', 'qifu'] },
   { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'yangzi', 'jiebai', 'zhuanglian'] },
   // 1.22.0：宝宝的事归一组，家长好找（D-0019 追加确认）
   { label: '宝宝', ids: ['manyue', 'titai', 'duanru', 'chuaner', 'zuolan'] },
@@ -386,6 +387,8 @@ export interface Zhu {
   wang?: string;
   /** gz、nv 两格各是谁（「我家」的称呼，如丈夫、妻子、新郎、新娘；以妻子为主时换位）。只给页面用，服务器不收。 */
   who?: [string, string];
+  /** 女主人（安床、安灶、六十女看的女命）的称呼：不随「以谁为主」换位（第六轮 B-15、C-05）。只给页面用，服务器不收。 */
+  her?: string;
 }
 /** 二十四山（从子起顺时针，每山 15°，子居 0°）。 */
 export const SHAN_RING = [...'子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬'];

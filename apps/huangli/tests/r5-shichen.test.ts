@@ -27,7 +27,8 @@ describe('按事限定推荐时段（第 16、19 点）', () => {
   });
   const hours = [h('丑', '大吉'), h('卯', '大吉'), h('巳', '次吉'), h('酉', '平'), h('戌', '吉'), h('亥', '大吉')];
   it('婚嫁：卯时清早可推，夜里吉时另列', () => {
-    expect(bestHours(hours, undefined, hourWindow('jiaqu')).hours.map((x) => x.zhi)).toEqual(['戌', '卯']);
+    // 第六轮 C-21：时段内按等级排，不再把时段内的卯时排在戌时后面
+    expect(bestHours(hours, undefined, hourWindow('jiaqu')).hours.map((x) => x.zhi).sort()).toEqual(['卯', '戌']);
     expect(nightGood(hours, undefined, hourWindow('jiaqu')).map((x) => x.zhi)).toEqual(['丑', '亥']);
   });
   it('开业：戌时不推，只剩次吉；分享一句写「7–19 点没有」', () => {

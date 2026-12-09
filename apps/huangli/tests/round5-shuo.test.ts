@@ -97,7 +97,7 @@ describe('C 区：推荐时辰', () => {
     expect(defaultPlace(shop, 'qiyue')).toBe('');
   });
   it('C-26、C-34：摘要不把店门说成家门', () => {
-    expect(jiaSummary({ birth: '1990-06-15', single: true, places: [{ name: '奶茶店', shan: '巽', shop: true }] }, '奶茶店')).toBe('你属马；奶茶店（店铺）大门朝西北（老说法叫坐巽山）');
+    expect(jiaSummary({ birth: '1990-06-15', single: true, places: [{ name: '奶茶店', shan: '巽', shop: true }] }, '奶茶店')).toBe('你属马；奶茶店（店铺）大门朝西北');
     expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '子', places: [{ name: '奶茶店', shan: '巽', shop: true }] }, '奶茶店')).toContain('另有住家大门朝南');
   });
 });
