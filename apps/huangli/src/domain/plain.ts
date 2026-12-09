@@ -404,7 +404,8 @@ export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
   const part = (k: number, xs: string[]) => (k <= 2 ? names(xs) : `${k} 部`);
   // 第四轮 A-02、E-29：「七部都说可以」下面却数出 6 部；「七部里 3 部」被读成 3/7。写清合算一部、几部说到
   // 第五轮 E-21：「七部都说可以（共 6 部）」读着像算错；说成说到的几部
-  if (!n) return y >= 6 ? `说到的 ${y} 部古书都说可以（《协纪》《诹吉便览》算一部）` : y === 1 ? `${names(z.yes)}说可以，其余几部没有提到` : `${y} 部古书说可以，没有一部说不宜`;
+  // 第六轮 E-15：和页面、最吉卡同一句（「说到的 N 部古书都赞成」），分享图、核对单、出日课候选卡都走这里
+  if (!n) return y >= 6 ? ALL_SEVEN : y === 1 ? `${names(z.yes)}说可以，其余几部没有提到` : `说到的 ${y} 部古书都赞成`;
   if (!y) return n >= 6 ? `说到的 ${n} 部古书都说不宜（《协纪》《诹吉便览》算一部）` : n === 1 ? `${names(z.no)}说不宜，其余几部没有提到` : `${n} 部古书说不宜，没有一部说可以`;
   if (n <= y) return `${y + n} 部古书说到这件事：${y} 部说可以，${n === 1 ? '只有' : ''}${part(n, z.no)}说不宜`;
   return `${y + n} 部古书说到这件事：${n} 部说不宜，${y === 1 ? '只有' : ''}${part(y, z.yes)}说可以`;
@@ -416,7 +417,8 @@ export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
  */
 const CN = ['零', '一', '两', '三', '四', '五', '六', '七'];
 /** 六票齐了（第五轮 A-01：「七部都赞成」下面数出 6 部）：和分享、「为什么」同一写法，写明合算一部。 */
-export const ALL_SEVEN = '七部古书都赞成（《协纪》《诹吉便览》合算一部，共 6 部）';
+// 第六轮 E-15：页面「七部古书都赞成（…共 6 部）」与分享「说到的 6 部古书都说可以」两种说法统一成这一句
+export const ALL_SEVEN = '说到的 6 部古书都赞成（《协纪》《诹吉便览》算一部）';
 // 第五轮 F-113：「平」和列表、日历同叫「可考虑」
 const LEAD_WORD: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '可考虑', 凶: '不宜办', 大凶: '很不宜办' };
 /** 后半句：书里有没有反对的（选日子列表每行也用这半句）。 */
@@ -517,10 +519,10 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  */
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
 export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
-export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[] } {
+export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
   const jw = opts.jiaWord ?? '你家';
   const z = j.zonghe;
-  if (!z) return { text: '', exact: false, base: '', steps: [] };
+  if (!z) return { text: '', exact: false, base: '', steps: [], final: '' };
   const [y, n] = [z.yes.length, z.no.length];
   const only = n === 1 ? `${shortBook(z.no[0])}` : '';
   let t: string;
@@ -532,7 +534,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   else if (n) [t, head] = ['平', `几部书合看是「平」：有${only ? `${only}一部` : ` ${n} 部`}说不宜${only === '《玉匣记》' ? '（它有专门的吉日名单，不在名单里、或犯了它的忌就算说不宜，这一条很严）' : ''}，说可以的再多，最高也只算「平」`];
   // 「各书无对应名目」的事（只有《玉匣记》《臞仙》能说到）两部、《玉匣记》上吉就算上吉（server/zonghe.ts）；
   // 有别的书说到，说明各书有这件事的名目，两部只算次吉，上吉是靠「我家」升上来的（第五轮 A-14：剃胎头靠外甥贵人升到上吉，却写「2 部算上吉」）
-  else if (y >= 3 || (y >= 2 && j.level === '上吉' && ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)))) [t, head] = ['上吉', `${y >= 6 ? `说到的 ${y} 部古书（《协纪》《诹吉便览》算一部）都` : `${y} 部书`}说可以、没有一部说不宜，算「上吉」`];
+  else if (y >= 3 || (y >= 2 && j.level === '上吉' && ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)))) [t, head] = ['上吉', `${y >= 6 ? ALL_SEVEN : `说到的 ${y} 部古书都赞成`}，算「上吉」`];
   else [t, head] = ['次吉', `说可以的书不到三部（其余没有提到），算「次吉」`];
   const base = t; // 只按几部书定的等级（升降之前），分享链接带给对方（第四轮 E-01）
   const steps: string[] = [];
@@ -572,8 +574,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   if (ygj) down('逢杨公忌');
   if (wg) down(`逢${/^(\S+?)日（/.exec(wg)![1]}（${/（(.+)）/.exec(wg)![1]}）`);
   if (noHour && TIER_ORDER.indexOf(t) < 2) (t = '平'), steps.push('交节当天没有能用的时辰（交节以前按上个月不宜，交节以后的时辰也不合适），所以最多只算「平」');
-  if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
-  return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps };
+  if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps, final: t }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
+  return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps, final: t };
 }
 
 /** 「我家」让这一天升还是降了一等（日历格标 ↑↓，第五轮 F-14）：1 升、-1 降、0 没变（升降相抵也算没变）。 */

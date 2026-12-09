@@ -53,7 +53,8 @@ describe('分享图内容', () => {
     expect(x.lunar).toMatch(/^农历.+ · ..日$/);
     expect(['上吉', '次吉', '平', '凶', '大凶']).toContain(x.tier);
     expect(x.lines.length).toBeGreaterThan(0);
-    expect(x.lines.length).toBeLessThanOrEqual(4);
+    // 理由最多三条（要留意、冲煞、时辰、方位、胎神另算，第六轮根因④）
+    expect(x.lines.filter((l) => !/^(要留意|这天冲|好时辰|方位|胎神)/.test(l)).length).toBeLessThanOrEqual(3);
     expect(x.url).toBe('wengualabs.com/huangli');
     const all = Object.values(x).flat().join('\n');
     expect(all).not.toMatch(/yuxiaji|规则集|审定|底本|专项|未计|请师傅复核|\.ts|docs\//);

@@ -126,6 +126,7 @@ html[data-fs='3'] { font-size: 150%; }
 /* 分享图上加一行字（第四轮 E-07） */
 .alm-share-note { display: grid; gap: 4px; margin: 12px 0 8px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-share-note input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
+.alm-share-note small.is-over { color: var(--xiong); } /* 第六轮 E-34 */
 .alm-empty-detail { margin: 0; padding: 20px; border-radius: 18px; border: 1px dashed var(--rule-2); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .alm-list { scroll-margin-top: 72px; }
 
@@ -408,6 +409,13 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .today-share button.is-plain { background: transparent; }
 .today-share button:disabled { opacity: .45; cursor: default; } /* 第五轮 M-18：内容没取到 */
 .today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
+/* 第六轮 E-11：分享图预览层 */
+.share-preview { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.share-preview-box { display: flex; flex-direction: column; gap: 10px; max-width: min(480px, 100%); max-height: 100%; padding: 12px; border-radius: 14px; background: var(--card); }
+.share-preview-box img { display: block; width: 100%; min-height: 0; flex: 1 1 auto; object-fit: contain; border-radius: 8px; }
+.share-preview-tip { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--mo-2); }
+.share-preview-btns { display: flex; gap: 8px; }
+.share-preview-btns button { flex: 1; }
 /* 节俗一句（第三轮 H-05） */
 .today-jiesu { margin: 0; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-jiesu b { margin-right: 8px; color: var(--zhu); font-weight: 600; }
