@@ -868,3 +868,20 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 .print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }
 .print-sheet.ps-red .ps-red-body :is(.ps-red-meta, .ps-fenjin) { font-size: max(0.83em, 9pt); }
 .print-sheet.ps-red .ps-red-body .ps-fenjin .ps-small { font-size: max(0.71em, 9pt); }
+/* 第六轮 L-02：快捷一排横滑按整颗对齐（scroll-snap），右边渐隐收窄，看得出能滑、不像排坏了 */
+@media (max-width: 680px) {
+  .today-quick > div { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
+  .today-quick > div > button { scroll-snap-align: start; }
+}
+/* 第六轮 L-22、L-05：窄屏大字时「看周六」不再单独占第二行（用 › 一天天翻；看的不是今天时「今天」按钮照留） */
+@media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump button:not(.today-back) { display: none; } }
+@media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump button:not(.today-back) { display: none; } }
+/* 第六轮 L-05：超大字的手机今日页：半夜提示、撕页头、大日子再收，吉凶总评回到第一屏 */
+@media (max-width: 680px) {
+  html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 2rem; }
+  html:is([data-fs='2'], [data-fs='3']) .today-hero p { display: none; }
+  html:is([data-fs='2'], [data-fs='3']) .today-night { font-size: var(--fs-xs); }
+  html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-gz { font-size: var(--fs-sm); }
+}
+@media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
+@media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }

@@ -35,7 +35,7 @@ const four = (p) => p.evaluate(() => {
   return { H: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
 });
 (async () => {
-  for (const dev of ['iPhone 17', 'iPhone 16e', 'iPhone 17 Pro Max']) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
+  for (const dev of ['iPhone 17', 'iPhone 16e', 'iPhone 17 Pro Max', 'iPhone 13']) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
     const { browser, p } = await ctx({ dev, jia, time: `${d}T${h}:00+08:00` });
     await go(p, `#/today?d=${d}`);
     const f = await four(p);
