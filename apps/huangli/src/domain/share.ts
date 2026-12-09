@@ -83,7 +83,7 @@ export function shareHeed(j: AlmanacJudgedData, why: string[], owners?: Record<s
   return shareCaution(j, owners, single)
     .replace(/只有(《[^》]+》)说不宜(：[^；]*)?；说可以的有 \d+ 部/, (all, b: string, w?: string) => (why.some((x) => x.includes(`只有${b}说不宜`)) ? (w ? `${b}说不宜的原因${w}` : '') : all))
     .replace(/^只搬进去、不动工就不受影响.*$/, '房子朝向今年有些不利，只搬进去、不动工就不受影响')
-    .replace(/^(「年运克」「阴府太岁」各书说法不一|房子坐的那一方（大门背后）今年(的年运克它|逢阴府太岁)).*$/, '这一年房子朝向稍有不利（各书说法不一），已按降一等算')
+    .replace(/^(「年克山家」「阴府太岁」各书说法不一|房子坐的那一方（大门背后）今年(被这一年的年份五行所克|逢阴府太岁)).*$/, '这一年房子朝向稍有不利（各书说法不一），已按降一等算')
     .replace(/^；|；$/g, '');
 }
 
@@ -232,7 +232,8 @@ export function blackDay(date: string, yi: string[], far = false): string {
   return yi.length ? `${day}宜${yi.slice(0, 3).join('、')}${yi.length > 3 ? '等' : ''}；别的大事最好另挑日子。` : `${day}宜平常干活、${far ? '' : '出门、'}买卖；${big}`;
 }
 /** 忌一栏的话：事项在前，神煞名另说（第五轮 E-15）。 */
-export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => (t.ji.length ? `${t.ji.join('、')}${t.jiMore ? '等' : ''}${t.jiNote ? `（${t.jiNote}）` : ''}` : t.jiNote);
+/** 第六轮 H-08：诸事不宜的日子先说「大事都不宜」，书上另点名的写「书上另忌……」，不让图上只印「忌 祈福还愿」像只忌拜拜。 */
+export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => (t.ji.length && t.jiNote ? `${t.jiNote}；书上另忌${t.ji.join('、')}${t.jiMore ? '等' : ''}` : t.ji.length ? `${t.ji.join('、')}${t.jiMore ? '等' : ''}` : t.jiNote);
 export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): string {
   const t = todayShare(leaf, hours, taishen, mine, fang, more);
   return follow([

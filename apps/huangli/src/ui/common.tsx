@@ -548,7 +548,7 @@ function ChongTop({ f, day, fam, member, free, onJia, taishen, why }: { f: Alman
         {line(<>
           {zheng.length > 0 && `${day}正冲${zheng.map((h) => `${h.name}（${h.gz}年生，属${f.chong}）`).join('、')}：古书说最要避开`}
           {zheng.length > 0 && same.length > 0 && '；'}
-          {same.length > 0 && `${zheng.length ? '也' : day}冲${same.map((h) => h.name).join('、')}（属${f.chong}）：同属相，当天留意即可`}
+          {same.length > 0 && `${zheng.length ? '也' : day}冲${same.map((h) => h.name).join('、')}（属${f.chong}）：办大事宜谨慎`}
           {also.length > 0 && `；${also.map((x) => x.name).join('、')}${yr}也${also[0].kind === '值' ? '是本命年' : '冲太岁'}`}。
         </>)}
         {free && <small>为什么、按{who}另算的宜忌和时辰，是会员内容。</small>}
@@ -637,7 +637,8 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
             {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">交节前</i>}
             <b>{h.zhi}时</b>
-            <span>{h.range.replace('点', '')}</span>
+            {/* 第六轮 C-19（u5）：交节当天的子时是前一天 23 点起，盘上也写「前一天」 */}
+            <span>{h.zhi === '子' && jieTag(h) ? <>前一天<br />23–01</> : h.range.replace('点', '')}</span>
             <em title={shuo(h)}>{h.verdict}</em>
           </li>
         ))}
@@ -712,10 +713,10 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）
       <div className={`alm-rank-row is-${kind}${kind === 'best' && tierOf(days[0]) === '平' ? ' is-flat' : ''}`}>
         <p className="alm-rank-head">
-          {/* 第五轮 F-87、F-97：次吉打头时标签与标题不重复「最好」；两个月内的不叫「本月」 */}
+          {/* 第五轮 F-87、F-97：两个月内的不叫「本月」；第六轮 A-32：上吉、次吉都叫「最好」，后面写等级，不再分「最吉」「本月最好」两个名字 */}
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
-          <i>{kind === 'best' && rank.byDate ? '最近能用' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i>
-          {scope}办「{label}」{kind === 'best' && rank.byDate ? `离今天最近、能用的一天（丧事不能等，按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : '的一天（只是「平」，古书说法不一，最好另挑月份）') : tierOf(days[0]) === '上吉' ? '最好的一天' : '没有上吉的日子，这天在次吉里排第一') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
+          <i>{kind === 'best' && rank.byDate ? '最近能用' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : '最好') : gentle ? '请避开' : '最凶'}</i>
+          {scope}办「{label}」{kind === 'best' && rank.byDate ? `离今天最近、能用的一天（丧事不能等，按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : '的一天（只是「平」，古书说法不一，最好另挑月份）') : tierOf(days[0]) === '上吉' ? '最好的一天（上吉）' : '最好的一天（次吉；没有上吉的日子）') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>

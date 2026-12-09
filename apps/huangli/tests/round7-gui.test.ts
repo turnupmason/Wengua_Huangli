@@ -27,8 +27,9 @@ describe('F-55：已是上吉的，相合不再升也写出来', () => {
     expect(d.zonghe!.tier).toBe('次吉');
     const t = tierTrace(d);
     expect(t.exact).toBe(true);
-    expect(t.steps[0]).toMatch(/但已经是「上吉」，不再往上升$/);
-    expect(t.steps[1]).toMatch(/降一等成「次吉」$/);
+    // 第六轮 A-10：不再先说「不再往上升」再说降，合成一句
+    expect(t.steps).toHaveLength(1);
+    expect(t.steps[0]).toMatch(/^几部书合看本是「上吉」，和你家很合（.+）也升不上去；又因和你家的配合：.+，降一等成「次吉」$/);
   });
 });
 

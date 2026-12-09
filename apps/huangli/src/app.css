@@ -800,10 +800,23 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-chong-top .leaf-taisui { display: inline; margin-left: 4px; font-weight: 400; font-size: var(--fs-sm); line-height: 1.5; color: var(--mo-2); }
 /* 第六轮 H-01：手机今日页大日子放左边，星期农历、干支两行放右边（少占一行半） */
 @media (max-width: 680px) {
-  .today-page .leaf-body { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 14px; }
+  .today-page .leaf-body { display: grid; grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); column-gap: 14px; }
   .today-page .leaf-body > * { grid-column: 1 / -1; }
-  .today-page .leaf-body > .leaf-day { grid-column: 1; grid-row: span 2; align-self: center; margin: 0; }
+  .today-page .leaf-body > .leaf-day { grid-column: 1; grid-row: span 2; align-self: center; justify-self: end; margin: 0; }
   .today-page .leaf-body > .leaf-week, .today-page .leaf-body > .leaf-gz { grid-column: 2; text-align: left; margin: 0; }
   .today-page .leaf-hours > button { font-size: var(--fs-sm); }
 }
 @media (max-width: 680px) { .leaf-chong-top .leaf-taisui { font-size: var(--fs-xs); } }
+/* 第六轮 H-01：手机今日页撕页头收成一道红边（年、月在日期条和干支行里都有），首屏多留一行 */
+@media (max-width: 680px) {
+  .today-page .leaf-top { padding: 0; height: 8px; overflow: hidden; font-size: 0; }
+}
+/* 第六轮 H-01：矮屏手机（iPhone 16e 一类，可视高 700 以下）总评、冲不冲一行用小一号字，四样都留在第一屏 */
+@media (max-width: 680px) and (max-height: 700px) {
+  .today-page .leaf-sum, .today-page .leaf-chong-top { font-size: var(--fs-sm); line-height: 1.5; }
+  .today-page .leaf-day { font-size: 2.4rem; }
+  .today-page .leaf-tags span { font-size: var(--fs-xs); padding: 1px 8px; }
+}
+/* 首行下面的一句提醒、「换」面板占满整宽，不把横滑那一排挤没（手机上 .today-hero 是一行 flex） */
+.today-hero { flex-wrap: wrap; }
+.today-hero > .today-often-tip, .today-hero > .today-often-pick { flex: 1 0 100%; }
