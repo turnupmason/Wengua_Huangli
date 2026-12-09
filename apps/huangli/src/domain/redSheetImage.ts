@@ -1,14 +1,15 @@
 /**
  * 出日课客户单「竖排红单」存成图片（第五轮 G-13：勾了竖排红单，存出来的图也要是竖排红单，不是白底横排）。
  * A4 比例，从右往左一栏一栏竖排；字号取放得下的最大一档。只画已有的文字，不另加判断。
+ * 第六轮 G-15：换栏避头尾（句号、右括号不落栏首，左括号不留栏尾，连着的汉字数字不拆开）；每一项之间画分栏线，有盖章框。
  */
 import { follow } from './fanti';
 import { sharePng } from './shareImage';
 
 export interface RedBlock {
   text: string;
-  /** title 标题；head 用事名；body 正文；small 落款小字。 */
-  kind: 'title' | 'head' | 'body' | 'small';
+  /** title 标题；head 用事名（之前画分栏线）；body 正文；small 落款小字；seal 盖章框（text 是框里的字）。 */
+  kind: 'title' | 'head' | 'body' | 'small' | 'seal';
 }
 
 /** 竖排红单的底色（与 pro.css .ps-red 同；第五轮 G-21：不偏橙，黑字对比 4.5 以上）。 */
@@ -18,34 +19,72 @@ const H = 1754;
 const M = 90;
 const PX = 2;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
-const SCALE: Record<RedBlock['kind'], number> = { title: 2, head: 1.25, body: 1, small: 0.72 };
+const SCALE: Record<RedBlock['kind'], number> = { title: 2, head: 1.25, body: 1, small: 0.72, seal: 1 };
 /** 竖排标点：换成竖排字形（画布不会自己换）。 */
 const VERT: Record<string, string> = { '，': '︐', '、': '︑', '。': '︒', '：': '︓', '；': '︔', '！': '︕', '？': '︖', '（': '︵', '）': '︶', '「': '﹁', '」': '﹂', '《': '︽', '》': '︾', '—': '︱', '–': '︱', '…': '︙', '·': '・' };
 /** 一段字切成竖排的「格」：汉字一格一字直立；连着的英文、数字（委托号、电话）横躺成一格（第五轮 G-12）。 */
 export const cellsOf = (s: string) => s.match(/[\x21-\x7e]+(?: [\x21-\x7e]+)*|./gu) ?? [];
+/** 不落栏首的（句读、右括号）与不留栏尾的（左括号）。 */
+const NO_HEAD = new Set([...'。，、：；！？）」》…']);
+const NO_TAIL = new Set([...'（「《']);
+const NUM = /^[〇一二三四五六七八九十百]$/;
+/**
+ * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格。
+ * 返回一组组的格。
+ */
+export function unitsOf(cells: string[]): string[][] {
+  // 短括号（八格以内，如「（丁亥）」）整个连在一起
+  const glued = new Set<number>();
+  cells.forEach((x, i) => {
+    if (x !== '（') return;
+    const j = cells.indexOf('）', i);
+    if (j > i && j - i <= 8) for (let k = i + 1; k <= j; k++) glued.add(k);
+  });
+  const out: string[][] = [];
+  let cur: string[] = [];
+  for (let i = 0; i < cells.length; i++) {
+    const x = cells[i];
+    const prev = cells[i - 1];
+    const join = cur.length > 0 && (glued.has(i) || NO_HEAD.has(x) || NO_TAIL.has(prev) || (NUM.test(x) && NUM.test(prev)));
+    if (!join && cur.length) out.push(cur), (cur = []);
+    cur.push(x);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
 
-type Col = { cells: string[]; kind: RedBlock['kind'] };
-/** 按字号 f 排成栏：每段从新的一栏起，一栏放满再换下一栏。 */
+type Col = { cells: string[]; kind: RedBlock['kind']; first: boolean };
+/** 按字号 f 排成栏：每段从新的一栏起，一栏放满再换下一栏；一组格不拆到两栏（一组比一栏还长的才拆）。 */
 function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): Col[] {
   const cols: Col[] = [];
+  const room = H - 2 * M;
   for (const b of blocks) {
     const size = f * SCALE[b.kind];
+    if (b.kind === 'seal') {
+      cols.push({ cells: [b.text], kind: 'seal', first: true });
+      continue;
+    }
     ctx.font = `600 ${size}px ${SERIF}`;
+    const len = (cell: string) => (cell.length > 1 ? ctx.measureText(cell).width + size * 0.2 : size * 1.08);
     let cur: string[] = [];
     let used = 0;
-    for (const cell of cellsOf(b.text)) {
-      const len = cell.length > 1 ? ctx.measureText(cell).width + size * 0.2 : size * 1.08;
-      if (used + len > H - 2 * M && cur.length) cols.push({ cells: cur, kind: b.kind }), (cur = []), (used = 0);
-      cur.push(cell);
-      used += len;
+    let first = true;
+    for (const unit of unitsOf(cellsOf(b.text))) {
+      const ul = unit.reduce((n, x) => n + len(x), 0);
+      if (used + ul > room && cur.length && ul <= room) cols.push({ cells: cur, kind: b.kind, first }), (cur = []), (used = 0), (first = false);
+      for (const cell of unit) {
+        if (used + len(cell) > room && cur.length) cols.push({ cells: cur, kind: b.kind, first }), (cur = []), (used = 0), (first = false);
+        cur.push(cell);
+        used += len(cell);
+      }
     }
-    if (cur.length) cols.push({ cells: cur, kind: b.kind });
+    if (cur.length) cols.push({ cells: cur, kind: b.kind, first });
   }
   return cols;
 }
-const colW = (kind: RedBlock['kind'], f: number) => f * SCALE[kind] * 1.55;
+const colW = (kind: RedBlock['kind'], f: number) => (kind === 'seal' ? f * 3.6 : f * SCALE[kind] * 1.55);
 
-/** bg：底色，默认红；白事（建房安葬日课有安葬）用白底（第五轮裁决 38，G-47）。 */
+/** bg：底色，默认红；白事（建房安葬日课有安葬）、勾了「不印红底」的用白底（第五轮裁决 38，G-47；第六轮 G-25）。 */
 export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg = RED_BG) {
   const blocks = blocks0.map((b) => ({ ...b, text: follow(b.text) }));
   // 第六轮 L-18：按两倍像素画（2480×3508，约 300dpi 的 A4），手机上放大看字也清楚
@@ -59,6 +98,8 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
   while (f > 16 && cols.reduce((n, c) => n + colW(c.kind, f), 0) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
+  // 白底时画一道纸边（同屏幕预览）
+  if (bg !== RED_BG) (ctx.strokeStyle = bg === '#fff' ? '#999' : '#000'), ctx.strokeRect(2, 2, W - 4, H - 4);
   ctx.fillStyle = '#000';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -67,6 +108,31 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
     const size = f * SCALE[col.kind];
     const w = colW(col.kind, f);
     const cx = x - w / 2;
+    // 每一项（用事名）之前画一道分栏线，同打印版 .ps-red-item 的左线
+    if (col.kind === 'head' && col.first) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(40, 10, 5, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + f * 0.2, M - f * 0.3);
+      ctx.lineTo(x + f * 0.2, H - M + f * 0.3);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (col.kind === 'seal') {
+      // 盖章框：虚线方框，框里小字
+      const side = f * 3;
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = '#1a0b08';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - side / 2, H - M - side, side, side);
+      ctx.restore();
+      ctx.font = `600 ${f * 0.6}px ${SERIF}`;
+      ctx.fillText(col.cells[0], cx, H - M - side / 2);
+      x -= w;
+      continue;
+    }
     ctx.font = `600 ${size}px ${SERIF}`;
     let y = M;
     for (const cell of col.cells) {

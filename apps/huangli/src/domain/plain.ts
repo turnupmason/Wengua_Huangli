@@ -704,7 +704,8 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   // 第五轮 B-47：称呼填了「我」的，读成「古书说我……」，改说「女主人（我）」
   const her = (gz: string) => (owners.女主人 === '我' ? '女主人（我）' : owners.女主人) ?? (owners[gz[1]] ? of(gz[1]) : '女方');
   const mm = /^女命(\S+)年生，(\S)时犯埋儿杀/.exec(s);
-  if (mm) return `${mm[2]}时：古书说${her(mm[1])}这个时辰对小孩不利，避开即可`;
+  // 第六轮 G-75：「对小孩不利」读着像婚礼上的小孩，说清是她以后的子女
+  if (mm) return `${mm[2]}时：古书说这个时辰对${her(mm[1])}以后的子女不利，避开即可`;
   const nv = /^女命(\S+)年生，(\S)时：六十女「(.+?)」/.exec(s);
   // 第五轮 C-36：「对子女不利」「主刑伤」吓孕妇，白话只说不宜，名目留在「看依据」原话里
   if (nv) return `${nv[2]}时：古书说${her(nv[1])}这个时辰不宜（《剋择讲义》六十女）`;

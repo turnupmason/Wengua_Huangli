@@ -305,7 +305,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
-            {ZUOSHAN_BOOKS.includes(b.id) && <a href="#/pro">坐山资料（出日课 › 建房安葬日课）</a>}
+            {ZUOSHAN_BOOKS.includes(b.id) && <a href="#/pro">坐山资料（日课单 › 建房安葬日课）</a>}
           </p>
         )}
       </section>

@@ -8,24 +8,27 @@ import { shareImageContent } from '../src/domain/shareImage';
 import { eventMonth } from '../server/almanac';
 import { EVENT_LIST } from '../src/domain/almanacShared';
 
-describe('开业日课（虚构委托：某某堂 / 某师傅）', () => {
-  it('用事只接现有入口（开业开张、签约交易、安门），不问生肖与坐山', () => {
+describe('开业开店日课（虚构委托：某某堂 / 某师傅；D-0023 第 20 点合并）', () => {
+  it('用事只接现有入口（签约、装修开工、安门、拜神入伙、开张），不问生肖与坐山；旧的开业日课按合并后的看', () => {
     const ids = new Set(EVENT_LIST.map((e) => e.id));
-    expect(KE_TYPES.kaiye.items.map((i) => i.ruleEvent)).toEqual(['kaiye', 'qiyue', 'anmen']);
-    for (const it of KE_TYPES.kaiye.items) expect(ids.has(it.ruleEvent!)).toBe(true);
-    expect([...neededInputs(newCommission('kaiye', '2027-03'))]).toEqual([]);
+    expect(KE_TYPES.kaidian.items.map((i) => i.ruleEvent)).toEqual(['qiyue', 'zhuangxiu', 'anmen', 'banjia', 'kaiye']);
+    expect(KE_TYPES.kaiye.items).toEqual(KE_TYPES.kaidian.items);
+    for (const it of KE_TYPES.kaidian.items) expect(ids.has(it.ruleEvent!)).toBe(true);
+    expect([...neededInputs({ ...newCommission('kaiye', '2027-03'), items: ['kaiye', 'qiyue', 'anmen'] })]).toEqual([]);
+    // 进去勾要哪几项：新建不默认勾
+    expect(newCommission('kaidian', '2027-03').items).toEqual([]);
   });
 
   it('各用事按现行规则候选定稿，判语与「选日子」同一口径', () => {
     const pick = (ev: 'kaiye' | 'qiyue' | 'anmen') => eventMonth('2027-03', ev).days.find((d) => d.level !== '忌')!;
     const days = { kaiye: pick('kaiye'), qiyue: pick('qiyue'), anmen: pick('anmen') };
-    let c: Commission = { ...newCommission('kaiye', '2027-03'), office: '某某堂', master: '某师傅', choices: { kaiye: { date: days.kaiye.date, hour: '辰时' }, qiyue: { date: days.qiyue.date }, anmen: { date: days.anmen.date } } };
+    let c: Commission = { ...newCommission('kaiye', '2027-03'), items: ['kaiye', 'qiyue', 'anmen'], office: '某某堂', master: '某师傅', choices: { kaiye: { date: days.kaiye.date, hour: '辰时' }, qiyue: { date: days.qiyue.date }, anmen: { date: days.anmen.date } } };
     expect(finalizeProblems(c)).toEqual([]);
     c = finalize(c, (id, date) => (days[id as keyof typeof days].date === date ? days[id as keyof typeof days] : null));
     const v = c.finals[0];
-    expect(v.items.map((i) => i.label)).toEqual(['开业开张', '签约交易', '安门（装店门）']);
-    expect(v.items[0].judged!.reasons.join()).toContain('开张店肆吉日');
-    expect(v.items[0].hourSource).toBe('师傅自填');
+    expect(v.items.map((i) => i.label)).toEqual(['签约交易', '安门（装店门）', '开业开张']);
+    expect(v.items[2].judged!.reasons.join()).toContain('开张店肆吉日');
+    expect(v.items[2].hourSource).toBe('师傅自填');
     expect(v.couple).toBeNull();
     expect(v.shan).toBeNull();
   });

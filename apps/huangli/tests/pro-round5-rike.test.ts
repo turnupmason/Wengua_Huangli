@@ -28,11 +28,13 @@ describe('G-05 家用版', () => {
 describe('G-08 u3 另有不宜', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   const c: Commission = { ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'] };
-  it('自定日勾了才印；候选日勾了也不印', () => {
+  it('自定日勾了才印；候选里的吉日勾了也不印；候选日因时辰成了凶的照印（第六轮 G-66）', () => {
     const v = finalize({ ...c, choices: { banjia: { date: bad.date, custom: true, note: '另有安排（示例）', buyi: true } } }, () => bad).finals[0];
     expect(v.items[0].buyi).toBe(true);
     expect(BUYI).toBe('此日另有不宜，经师傅权衡选定');
-    expect(finalize({ ...c, choices: { banjia: { date: bad.date, buyi: true } } }, () => bad).finals[0].items[0].buyi).toBeUndefined();
+    const good = eventMonth('2027-01', 'banjia').days.find(isGood)!;
+    expect(finalize({ ...c, choices: { banjia: { date: good.date, buyi: true } } }, () => good).finals[0].items[0].buyi).toBeUndefined();
+    expect(finalize({ ...c, choices: { banjia: { date: bad.date } } }, () => bad).finals[0].items[0].buyi).toBe(true);
   });
 });
 
