@@ -90,7 +90,7 @@ function holRegion(): HolidayRegion | '' {
 }
 /** 接口 400 是日期超出可查范围，不是连不上。 */
 // 断网直说是网络的事（第五轮 M-04，同选日子）
-const errText = (e: unknown, what: string) => (/ 400$/.test(String((e as Error)?.message ?? e)) ? '超出可查范围（可查到 2099 年 12 月）' : netText(e, what));
+const errText = (e: unknown, what: string) => (/ 400\b/.test(String((e as Error)?.message ?? e)) ? '超出可查范围（可查到 2099 年 12 月）' : netText(e, what));
 const LAST_MONTH = MAX_DAY.slice(0, 7);
 const FIRST_MONTH = '1901-01';
 const clampMonth = (m: string) => (m > LAST_MONTH ? LAST_MONTH : m < FIRST_MONTH ? FIRST_MONTH : m);
@@ -648,7 +648,8 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
             <ul className="pro-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
             {/* 第四轮 G-41：定稿键灰着时说清怎么办 */}
             {/* 第五轮 G-20：免费版看不到候选、自定日期 */}
-            {problems.some((p) => p.endsWith('还没有定日')) && <p className="pro-why">{member ? `在上面各项里点「定为此日」或填「${c.home ? '自己定日期' : '师傅自定日期'}」` : '筛日、定日要开通会员；开通后在上面各项里定日'}；这次不办的事，到「一、委托资料」最下面「这次要择的用事」里取消勾选。</p>}
+            {/* 第六轮 D-20（u2）：「要会员」上面的锁卡已说过，这里不再重复 */}
+            {problems.some((p) => p.endsWith('还没有定日')) && <p className="pro-why">{member ? `在上面各项里点「定为此日」或填「${c.home ? '自己定日期' : '师傅自定日期'}」` : '开通后在上面各项里定日'}；这次不办的事，到「一、委托资料」最下面「这次要择的用事」里取消勾选。</p>}
           </>
         ) : askSure && !unchanged ? (
           <div className="pro-warn" role="alert">

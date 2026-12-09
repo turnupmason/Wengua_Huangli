@@ -12,7 +12,7 @@
  *     { kind: 'event', month, event, couple? }   选一件事，本月每天的吉凶与理由，没有就找往后最近一天
  *     { kind: 'basis', date, event?, couple? }   这一天每一条宜忌的《玉匣记》原文依据
  *     { kind: 'year', month, event, couple?, zhu? }  从 month 起 12 个月里可办的日子（次吉以上与平）
- *   会员资格在服务器上查（Supabase 的 memberships 与新账号三天体验，和断语同一口径），不信客户端说的。
+ *   会员资格在服务器上查（Supabase 的 memberships、内部会员与 RevenueCat 的 huangli_member），不信客户端说的。
  */
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
@@ -517,7 +517,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   // 「我家」的生年干支与坐山：免费预告也按我家算，和会员看到的同一套（第三轮 D-01）；只收干支与坐山
   const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen'].map((k) => [k, get(k)]).filter(([, v]) => v));
   const zhu = Object.keys(zp).length ? zhuOf(zp) : undefined;
-  if (zhu === null) return { status: 400, body: { error: 'bad-request' } };
+  if (zhu === null) return { status: 400, body: { error: 'zhu' } }; // 第六轮 M-17：我家资料不合法单说，客户端不再说成「没有这一天」
   return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu) };
 }
 
@@ -526,7 +526,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 第三轮 D-03（D-0020）：再给本月最好那一天的日期与等级（best；并列几天给 ties），与会员「最吉」同一个挑法；理由、时辰、其余候选仍不给。
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; late?: string; chong?: string }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier } } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; late?: string; chong?: string }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier } } {
   const all = eventMonth(month, event, couple, zhu).days;
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
@@ -543,7 +543,10 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
   const nv = zhu?.nv?.[1];
   const chong = top.length && nv && ZHI12.indexOf(top[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
-  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => compareZonghe(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}) }, ...dayOf };
+  // D-0023 第 31 点：免费另给「最近的周末好日子」一天（随手看的人多问周末）；最好的那天就是最近的周末，不另给
+  const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => [0, 6].includes(new Date(`${d.date}T00:00:00Z`).getUTCDay()));
+  const weekend = wk && wk.date !== top[0]?.date ? { weekend: { date: wk.date, tier: tierOf(wk) } } : {};
+  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => compareZonghe(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}) }, ...weekend, ...dayOf };
   if (good.length) return { top: good.length - flat, flat, part, ...dayOf };
   const yd = eventYear(month, event, couple, zhu).days.filter((d) => !from || d.date >= from);
   const yf = yd.filter((d) => tierOf(d) === '平').length;
@@ -557,7 +560,7 @@ export function answerMember(body: unknown): Answer {
   const couple = coupleOf(body.couple);
   if (couple === null) return { status: 400, body: { error: 'bad-request' } };
   const zhu = zhuOf(body.zhu);
-  if (zhu === null) return { status: 400, body: { error: 'bad-request' } };
+  if (zhu === null) return { status: 400, body: { error: 'zhu' } };
   const event = body.event;
   if (event !== undefined && (typeof event !== 'string' || !EVENTS.has(event))) return { status: 400, body: { error: 'bad-request' } };
   if (body.kind === 'event') {
@@ -630,12 +633,12 @@ export async function answerVerify(body: unknown, key?: string): Promise<Answer>
 
 // ---------------------------------------------------------------- 会员资格
 
-/** 会员资格与到期（账号页显示用）。plan：yearly／monthly＝订阅，permanent＝内部会员，trial＝新账号三天。 */
+/** 会员资格与到期（账号页显示用）。plan：yearly／monthly＝订阅（订阅的 7 天免费试用也算在里面），permanent＝内部会员。 */
 export interface Membership {
   member: boolean;
   /** 会员从哪来：wengua＝梅花易数会员（D-0005），huangli＝黄历自己的权益 huangli_member（D-0009）。 */
   source: 'wengua' | 'huangli' | null;
-  plan: 'yearly' | 'monthly' | 'permanent' | 'trial' | null;
+  plan: 'yearly' | 'monthly' | 'permanent' | null;
   until: string | null;
 }
 const NONE: Membership = { member: false, source: null, plan: null, until: null };
@@ -654,26 +657,22 @@ export interface AccountEnv {
 const memberCache = new Map<string, { at: number; m: Membership }>();
 
 /**
- * 梅花易数会员，与断语同一口径（supabase/migrations 的 reading_access）：memberships 里未过期、内部会员（comp_members），
- * 或注册不满三天的正式（非游客）账号。用调用者自己的令牌去查（memberships 只许读自己的那一行），不需要服务端密钥。
+ * 梅花易数会员：memberships 里未过期、内部会员（comp_members）。用调用者自己的令牌去查（memberships 只许读自己的那一行），不需要服务端密钥。
+ * D-0023（创始人 2026-12-09）：黄历不再按注册时间送新账号 3 天体验；免费试用只在订阅时有一次（7 天，付款渠道设）。
  */
 export async function wenguaOf(supabaseUrl: string, anonKey: string, authorization: string, fetcher: typeof fetch = fetch, now = Date.now()): Promise<Membership> {
   const headers = { apikey: anonKey, Authorization: authorization };
-  const [m, u, c] = await Promise.all([
+  const [m, c] = await Promise.all([
     fetcher(`${supabaseUrl}/rest/v1/memberships?select=expires_at,product_id`, { headers }),
-    fetcher(`${supabaseUrl}/auth/v1/user`, { headers }),
     // 内部会员 (permanent, 2026-12-04). Before its table exists the answer is an error: not counted.
     fetcher(`${supabaseUrl}/rest/v1/comp_members?select=user_id`, { headers }).catch(() => null),
   ]);
-  if (!m.ok || !u.ok) throw new Error('membership');
+  if (!m.ok) throw new Error('membership');
   if (c?.ok && ((await c.json().catch(() => [])) as unknown[]).length > 0) return { member: true, source: 'wengua', plan: 'permanent', until: null };
   const rows = (await m.json()) as { expires_at: string | null; product_id?: string | null }[];
   const paid = rows.filter((r) => r.expires_at && Date.parse(r.expires_at) > now).sort((a, b) => Date.parse(b.expires_at!) - Date.parse(a.expires_at!))[0];
   // claim-purchases 按问卦的商品 ID 存（网页年度也换成 wengua.member.yearly）。
   if (paid) return { member: true, source: 'wengua', plan: paid.product_id === 'wengua.member.yearly' ? 'yearly' : 'monthly', until: paid.expires_at };
-  const user = (await u.json()) as { created_at?: string; is_anonymous?: boolean };
-  const trialEnd = user.created_at ? Date.parse(user.created_at) + 3 * 86400_000 : 0;
-  if (!user.is_anonymous && trialEnd > now) return { member: true, source: 'wengua', plan: 'trial', until: new Date(trialEnd).toISOString() };
   return NONE;
 }
 
@@ -701,17 +700,17 @@ export async function huangliOf(sub: string, secretKey: string, fetcher: typeof 
   return { member: true, source: 'huangli', plan: yearly ? 'yearly' : 'monthly', until };
 }
 
-/** 黄历服务器的会员 = 梅花易数会员 或 huangli_member 有效（D-0009）。两边都是会员时，取永久、再取到期晚的，新账号体验排最后。 */
+/** 黄历服务器的会员 = 梅花易数会员 或 huangli_member 有效（D-0009）。两边都是会员时，取永久、再取到期晚的。 */
 export async function membershipOf(sub: string, env: AccountEnv, authorization: string, now = Date.now()): Promise<Membership> {
   const [w, h] = await Promise.all([
     wenguaOf(env.supabaseUrl, env.supabaseAnonKey, authorization, env.fetcher, now).catch((e: Error) => e),
     env.revenueCatKey ? huangliOf(sub, env.revenueCatKey, env.fetcher, now, !!env.revenueCatSandbox).catch((e: Error) => e) : NONE,
   ]);
   const ok = [w, h].filter((m): m is Membership => !(m instanceof Error) && m.member);
-  const rank = (m: Membership) => (m.plan === 'permanent' ? Infinity : m.plan === 'trial' ? 0 : Date.parse(m.until!));
+  const rank = (m: Membership) => (m.plan === 'permanent' ? Infinity : Date.parse(m.until!));
   const best = ok.sort((a, b) => rank(b) - rank(a))[0];
   // 一边查不到：另一边已是付费或永久会员就够了；否则不能断定，报查询失败。
-  if (best && (best.plan !== 'trial' || !(h instanceof Error))) return best;
+  if (best) return best;
   if (w instanceof Error) throw w;
   if (h instanceof Error) throw h;
   return best ?? NONE;

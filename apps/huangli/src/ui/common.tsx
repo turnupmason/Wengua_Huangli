@@ -2,7 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { lazy, useEffect, useLayoutEffect, useReducer, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
 import { chongFamily, chongPartners, expecting, familyGz, fanTaisui, gzOfYear, newHomeOf, setWho, useJia, zhuFor } from '../services/jia';
@@ -214,6 +214,7 @@ const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void }) {
   const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  const netShow = useNetOnce(error, 3);
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   const f = raw?.date === date ? raw : null;
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
@@ -400,10 +401,47 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           )}
         </>
       ) : (
-        <p className="leaf-wait">{error ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '正在排这一天的宜忌…'}</p>
+        <p className="leaf-wait">{error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…'}</p>
       )}
     </article>
   );
+}
+
+// ---------------------------------------------------------------- 断网只说一次（第六轮 M-07）
+
+/**
+ * 断网时同一页只说一次「网络断了」：日历（0）优先，其次择日（1）、预告（2）、黄历（3）、时辰（4）；其余各块不再各说一遍。
+ * 联网时的出错（服务器答错）各块照旧各说各的。
+ */
+const netSay = new Map<number, number>();
+const netSubs = new Set<() => void>();
+let netSeq = 0;
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+export function useNetOnce(error: unknown, rank: number): boolean {
+  const id = useRef(0);
+  if (!id.current) id.current = ++netSeq;
+  const [, force] = useReducer((x: number) => x + 1, 0);
+  const active = !!error && isOffline();
+  // 先订阅再登记：最后一个登记的块通知到所有块，各自重算谁来说
+  useLayoutEffect(() => {
+    netSubs.add(force);
+    return () => void netSubs.delete(force);
+  }, []);
+  useLayoutEffect(() => {
+    const me = id.current;
+    if (active) netSay.set(me, rank);
+    else netSay.delete(me);
+    netSubs.forEach((f) => f());
+    return () => {
+      netSay.delete(me);
+      netSubs.forEach((f) => f());
+    };
+  }, [active, rank]);
+  if (!active) return true;
+  let best = 0;
+  let bestRank = Infinity;
+  for (const [k, r] of netSay) if (r < bestRank || (r === bestRank && k < best)) (best = k), (bestRank = r);
+  return !netSay.size || best === id.current;
 }
 
 /** 喜事（冲到家里人那天不在「另外适合」里列，第五轮 A-40）。 */

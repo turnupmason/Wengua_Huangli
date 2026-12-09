@@ -57,7 +57,7 @@ export function Provenance({ field, books }: { field?: string; books?: ReactNode
 const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
 const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（解梦每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
-const TRIAL_LOCK = `${FREE_DOCS}；登录新账号送 3 天会员，可读全部。`;
+const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
@@ -70,7 +70,9 @@ function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiF
   if (a === 'error')
     return (
       <p className="alm-state is-error">
-        会员状态未取到。<button type="button" onClick={ctx.retry}>重试</button>
+        {/* 第六轮 M-18：断网直说断网，不说成会员状态的事 */}
+        {typeof navigator !== 'undefined' && navigator.onLine === false ? `网络断了，${title}要联网；连上网会自动再试。` : '会员状态未取到。'}
+        <button type="button" onClick={ctx.retry}>重试</button>
       </p>
     );
   return <AlmanacLock title={title} text={lock ?? (feature === 'tools' ? TOOL_LOCK : LOCK_TEXT)} />;

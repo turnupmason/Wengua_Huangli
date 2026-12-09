@@ -411,7 +411,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-lock-title span { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); }
 .alm-lock-text { word-break: keep-all; margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); text-wrap: pretty; }
 .alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.alm-page p, .alm-page dd { text-wrap: pretty; }
+/* 第六轮 L-13：正文段落不再用 text-wrap: pretty（WebKit 下提前折行、右边空一大块；上轮只取消了一段） */
 .alm-page .alm-label, .alm-page .alm-calnote, .alm-page .leaf-foot span { word-break: keep-all; }
 
 /* 从服务器取数据时（2026-12-03 起黄历在服务器推算）：保留上一页，淡一点；第一次打开时一句等待。 */

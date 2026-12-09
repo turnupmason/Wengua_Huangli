@@ -509,8 +509,8 @@ export interface EntitlementAnswer {
   signedIn: boolean;
   /** 会员从哪来：wengua 梅花易数会员，huangli 黄历会员（权益 huangli_member，D-0009）。 */
   source?: 'wengua' | 'huangli' | null;
-  /** yearly／monthly 订阅、permanent 永久、trial 新账号三天（开发开关下没有）。 */
-  plan?: 'yearly' | 'monthly' | 'permanent' | 'trial' | null;
+  /** yearly／monthly 订阅（含订阅的 7 天免费试用）、permanent 永久（开发开关下没有）。 */
+  plan?: 'yearly' | 'monthly' | 'permanent' | null;
   /** 会员到期（ISO；永久会员为 null）。 */
   until?: string | null;
 }

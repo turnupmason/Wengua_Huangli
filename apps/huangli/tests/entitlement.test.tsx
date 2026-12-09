@@ -20,7 +20,8 @@ describe('useEntitlement', () => {
     await waitFor(() => expect(result.current.state).toBe('member'));
   });
   it('error → retry → free', async () => {
-    const f = vi.fn().mockImplementationOnce(() => Promise.reject(new Error('offline'))).mockImplementation(() => reply({ status: 'free', signedIn: false }));
+    // 第六轮 M-01：网络失败先自动再取一次，两次都失败才报错
+    const f = vi.fn().mockImplementationOnce(() => Promise.reject(new Error('offline'))).mockImplementationOnce(() => Promise.reject(new Error('offline'))).mockImplementation(() => reply({ status: 'free', signedIn: false }));
     vi.stubGlobal('fetch', f);
     const { result } = renderHook(() => useEntitlement());
     await waitFor(() => expect(result.current.state).toBe('error'));
