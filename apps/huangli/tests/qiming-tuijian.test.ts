@@ -167,5 +167,23 @@ describe('第五轮 I-08、I-32、I-33', () => {
       }
     }
   });
+  it('男孩字库扩到约 200 字（kangxizidian.cn 常用字）；同姓换几批不总是那几个字', () => {
+    const boy = PZ.filter((e) => e.sex !== '女' && e.lei !== '柔');
+    expect(boy.length).toBeGreaterThanOrEqual(170);
+    // 第五轮 k18 点名缺的现代常用字
+    for (const c of '沐辰言一宇轩睿泽浩') expect(boy.map((e) => e.z), c).toContain(c);
+    for (const [xing, g] of [['刘', '男'], ['陈', '男'], ['李', '男'], ['张', '']]) {
+      const b = all(xing, g, 2);
+      expect(b.length, xing).toBeGreaterThan(200);
+      // 前 4 批（每批 12 个）里：用到的字多，同一个字不超过 4 次
+      const zs = b.slice(0, 48).flatMap((p) => [...p.ming]);
+      const most = Math.max(...[...new Set(zs)].map((c) => zs.filter((x) => x === c).length));
+      expect(new Set(zs).size, xing).toBeGreaterThanOrEqual(40);
+      expect(most, xing).toBeLessThanOrEqual(4);
+    }
+  });
+  it('名里两个字同一个声母（f r w y 书中分组没收）也算拗口', () => {
+    expect(yinyunHints('欧阳睿嵘', ['ou1', 'yang2', 'rui4', 'rong2'], 2, yy).join('')).toContain('两个字都以 r 开头');
+  });
 });
 

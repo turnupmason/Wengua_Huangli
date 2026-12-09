@@ -3,7 +3,7 @@
  * 生日只存在这台设备（localStorage），发给服务器的只有推出来的生年干支与坐山（CLAUDE.md 第七节）；孩子的生日、称呼不发，
  * 为孩子办事时（1.23.0 B-05）只发孩子的生年干支。
  * 生年按立春分年（《协纪》论相主只论生年）；出生时刻只用来判断立春当天生的人属哪一年，没填按中午算。
- * 第三轮裁决（D-0020）：可存多套（最多 3 套，B-11）；身份加「准备结婚」；可「以妻子为主」（B-12，只换主事人，规则不变）；
+ * 第三轮裁决（D-0020）：可存多套（B-11；第五轮 D-0022 第 24 点起最多 5 套）；身份加「准备结婚」；可「以妻子为主」（B-12，只换主事人，规则不变）；
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
 import { useEffect, useState } from 'react';
@@ -36,21 +36,26 @@ export interface Jia {
   /** 还没有房子／不看房子（婚嫁、开业不需要朝向；AI 用户 u3）。 */
   noHouse?: boolean;
   /** 另外的地方（店铺、新房），各有坐山；按事选日时可选按哪一处（AI 用户 u5）。shop：是店铺（分店）、公司、厂房，开业、签约按它的大门朝向排时辰（D-0021 第 20 点）。 */
-  places?: { name: string; shan: string; shop?: boolean }[];
+  /** newHome：要搬进的新家（第五轮 B-11），搬家、动土默认按它，不靠名字里有「新」字。 */
+  /** partner：店铺的合伙人（D-0022 第 26 点，B-30）：只填出生年，开业、签约只提醒冲不冲，不改等级，不发给服务器。 */
+  places?: { name: string; shan: string; shop?: boolean; newHome?: boolean; partner?: { name: string; year: number } }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
   /** sex、time：性别与出生时刻（选填，第五轮 B-18：起名时直接带入，不用再选一次）。 */
   kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string }[];
-  /** 长辈（D-0021 第 23 点，B-17、F-35）：最多 2 位，只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
+  /** 长辈（D-0021 第 23 点，B-17、F-35；D-0022 第 24 点起最多 4 位，婚嫁要看双方父母）：只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
   elders?: { name: string; year: number }[];
   /** 家有孕妇（D-0021 第 23 点，B-27）：勾了才显示胎神提醒。 */
   pregnant?: boolean;
+  /** 准备结婚：男方父母（公婆）、女方父母已不在（第五轮 B-17：和婚嫁页「家里长辈的情况」同步，存在「我家」里）。 */
+  noWengGu?: boolean;
+  noFumu?: boolean;
 }
-export const MAX_ELDERS = 2;
+export const MAX_ELDERS = 4;
 
 /** 旧版只存一套：留着不删（迁移不动它，出问题还能回到旧版）。 */
 const KEY = 'huangli.jia.v1';
 const KEY2 = 'huangli.jia.v2';
-export const MAX_SETS = 3;
+export const MAX_SETS = 5;
 export const FIRST_NAME = '我们家';
 /** 一个人、没自己起名时这一套叫「我」（第四轮 B-02：单身看到「按『我们家』」读着怪）。 */
 export const SINGLE_NAME = '我';
@@ -158,6 +163,24 @@ export function familyGz(j: Jia, today: string): [string, string][] {
   ];
   return ppl.filter((p): p is [string, string] => !!p[1]);
 }
+/** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
+export function chongPartners(j: Jia, chongGz: string, place = ''): { name: string; zheng: boolean }[] {
+  return (j.places ?? [])
+    .filter((p) => p.shop && p.partner && p.partner.year >= 1901 && (!place || p.name === place))
+    .map((p) => ({ name: p.partner!.name || '合伙人', gz: gzOfYear(p.partner!.year) }))
+    .filter((x) => x.gz[1] === chongGz[1])
+    .map((x) => ({ name: x.name, zheng: x.gz === chongGz }));
+}
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+/**
+ * 今年犯太岁的家里人（D-0022 第 36 点，H-32）：生年地支与太岁（年支，立春分年）相同是值太岁（本命年），相冲是冲太岁；
+ * 冲太岁与选日子「太岁冲本命」同一口径（server/xiangzhu.ts）。yearZhi：这一年的年支。
+ */
+export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: '值' | '冲' }[] {
+  return familyGz(j, today)
+    .map(([name, gz]) => ({ name, zhi: gz[1], kind: gz[1] === yearZhi ? ('值' as const) : (ZHI.indexOf(gz[1]) + 6) % 12 === ZHI.indexOf(yearZhi) ? ('冲' as const) : null }))
+    .filter((x): x is { name: string; zhi: string; kind: '值' | '冲' } => !!x.kind);
+}
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
 export const expecting = (j: Jia) => !!j.pregnant;
 /** 两个人只填了一个人的生日（D-0021 第 23 点）：只按已知的一方算，页面标明「只按一方算」。 */
@@ -234,7 +257,7 @@ export function putJia(s: JiaStore, j: Jia): JiaStore {
   sets[i] = { ...j, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` };
   return { cur: i, sets };
 }
-/** 再加一套（空的，切到它）；满 3 套不加。 */
+/** 再加一套（空的，切到它）；满 MAX_SETS 套不加。 */
 export const addSet = (s: JiaStore): JiaStore => (s.sets.length >= MAX_SETS ? s : { cur: s.sets.length, sets: [...s.sets, { name: `第${s.sets.length + 1}套` }] });
 /** 删去第 i 套；删的是当前这套就回到第一套。 */
 export const dropSet = (s: JiaStore, i: number): JiaStore => {
@@ -301,7 +324,9 @@ export const shopHour = (event?: string) => !!event && HOUR_HOUSE.has(event);
 export const placeAsks = (j: Jia, event?: string) => !!event && event !== 'all' && (shopHour(event) ? !!j.places?.some((p) => p.shop) : !!j.places?.length && needsHouse(event));
 /** 没选过时默认哪一处（第四轮 B-01）：搬家、动土这类看房子的事，名称带「新」的一处（新房、新厂房）优先；开业是第一家店铺（签约不按朝向）；其余是家。 */
 // 第五轮 C-33：签约（买车、签房租多是私事）默认不按店门；开业才默认第一家店铺
-export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && needsHouse(event) && j.places?.find((p) => p.name.includes('新'))?.name) || '';
+export const defaultPlace = (j: Jia, event?: string) => (shopHour(event) ? (event === 'kaiye' ? j.places?.find((p) => p.shop)?.name : '') : event && event !== 'all' && needsHouse(event) && newHomeOf(j)?.name) || '';
+/** 要搬进的新家：勾了「要搬进的新家」的那一处，没勾就是名称带「新」的（第五轮 B-11：叫「出租屋」「二厂」的也能指定）。 */
+export const newHomeOf = (j: Pick<Jia, 'places'>) => j.places?.find((p) => p.newHome) ?? j.places?.find((p) => p.name.includes('新'));
 
 /**
  * 读写「按哪一处挑」（存 huangli.place）：按套、按事各记各的（第四轮 B-48：几套共用；B-06：开业悄悄沿用搬家时选的）。

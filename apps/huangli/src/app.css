@@ -512,7 +512,7 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 @media (max-width: 420px) {
   html:is([data-fs='2'], [data-fs='3']) .app-head { padding-left: 10px; padding-right: 10px; }
   /* 第五轮 L-13：大字号时品牌名不收起，只收小；放不下的 320 宽才只留图标 */
-  html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: 0.875rem; letter-spacing: 0; }
+  html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
 }
 @media (max-width: 359px) {
@@ -550,6 +550,9 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar { gap: 8px; padding: 4px 4px 4px 
 html:is([data-fs='2'], [data-fs='3']) .alm-bar > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html:is([data-fs='2'], [data-fs='3']) .alm-bar small { display: none; }
 html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
+/* 第五轮 L-08：特大、超大字时浮条只留「N 天」和按钮，靠右收成一颗胶囊，不再横着盖住整行正文 */
+html:is([data-fs='2'], [data-fs='3']) .alm-bar { left: auto; right: 12px; width: auto; max-width: calc(100% - 24px); transform: none; }
+html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-08：月历角标、等级章不压格：格里的小字仍按 12px 算（随字号档放大），章不超出格子 */
 .alm-cell small { font-size: 0.75rem; }
 .alm-cell .alm-hol { top: 2px; right: 2px; font-size: 0.6875rem; }
@@ -633,6 +636,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 .leaf-chong-top button { min-height: 44px; margin: -10px 0 -10px 6px; padding: 0 6px; border: 0; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* H-06：诸事不宜的日子忌栏「书上另单列」；H-21：宜里按你家不太合适的就地标出 */
 .leaf-ji-lead { margin: 6px 0 0; font: var(--fs-sm) var(--sn); color: var(--mo-2); }
+.leaf-yiji li .leaf-yi-tip { display: block; margin: 0; color: var(--amber); font: var(--fs-sm)/1.5 var(--sn); opacity: 1; }
 .leaf-yi-mark { margin-left: 4px; padding: 0 6px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); font: normal 600 var(--fs-xs)/1.6 var(--sn); white-space: nowrap; }
 /* L-44：「点开看全部」点按区仍 44 高，不把那一行撑开 */
 .leaf-mine-more { margin-top: -12px; margin-bottom: -12px; }
@@ -700,6 +704,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 @media screen {
   .pro-print.print-wrap:has(.ps-red) { overflow-x: auto; direction: rtl; }
   .pro-print.print-wrap .print-sheet.ps-red { direction: ltr; zoom: max(var(--ps-zoom, 1), 0.6); }
+  /* 第五轮 G-21 顺带：上面的 rtl 只给纸面滑动用，工具条照常从左往右（原来「‹ 返回」成了「返回 ›」，说明的句号跑到行首） */
+  .pro-print.print-wrap:has(.ps-red) > .print-tools { direction: ltr; }
 }
 /* L-09：窄屏大字时词不拆开：「要办的事：开业开张」、做七表「第 14 天」 */
 .alm-picked > span { display: flex; flex-wrap: wrap; white-space: nowrap; }
@@ -723,3 +729,12 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
   .today-page .leaf-yiji ul, .today-page .leaf-yiji p.none { padding-top: 6px; }
   .today-page .leaf-chong-top { margin-top: 4px; padding-top: 2px; padding-bottom: 2px; }
 }
+/* D-0022 第 35 点（H-41）：今日顶部「常看的几件」一行 */
+.today-often > p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: var(--fs-md) var(--sn); color: var(--mo-2); }
+.today-often > p button, .today-often-pick > p button { min-height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.today-often > p button b { margin-left: 4px; font-weight: 700; color: var(--mo-2); }
+.today-often > p button b.is-yi { color: var(--ji); }
+.today-often > p button b.is-ji { color: var(--xiong); }
+.today-often > p .today-often-edit { border: 0; background: none; color: var(--zhu); }
+.today-often-pick { display: grid; gap: 6px; margin-top: 6px; }
+.today-often-pick > p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }

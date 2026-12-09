@@ -168,9 +168,9 @@ export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap
 const WINDOW: [string, string[]][] = [
   // 1.26.0（D-0022 第 19 点）：出行放宽到 5–21 点（赶早班车、夜里开车回家）
   ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
-  // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
-  // 第五轮 F-80：室内装修，装修队晚上不开工；1.26.0（第 19 点）：理发 7–21 点（下班后去剪），不在这里
-  ['辰巳午未申酉', ['kaiye', 'qiyue', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  // 开业、签约、理发、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
+  // 第五轮 F-80：室内装修，装修队晚上不开工；1.26.0（第 19 点）：理发维持 7–19 点
+  ['辰巳午未申酉', ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
   // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
   ['卯辰巳', ['anzang', 'pochou']],
 ];

@@ -96,7 +96,25 @@ export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」
   const far = ji.includes('出行远行');
-  return huang ? { text: '总的来说：平常的一天，没有特别宜的事，小事可以办。', good: true } : { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常'}。`, good: false };
+  // D-0022 第 35 点（H-30）：宜栏空时说「没有特别宜办的大事」，不像通用栏漏了
+  return huang ? { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true } : { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常'}。`, good: false };
+}
+
+/**
+ * 节日当天总评先说的节俗（D-0022 第 35 点，H-01：春节总评原来先说「宜学手艺、穿耳洞」）。
+ * 键是撕页的节日名（server/almanac.ts festOf，「元宵节」写作「元宵」）或节气名；只写通行节俗，取自今日页节俗栏（server/today-extra.ts JIESU，民间习俗）。
+ * 春节一句照裁决原话「拜年、出门照常」。
+ */
+export const FEST_LEAD: Record<string, string> = {
+  春节: '拜年、出门照常', 元宵: '赏花灯、吃元宵', 端午: '吃粽子、挂艾草菖蒲', 七夕: '拜七姐、乞巧', 中元: '祭祖', 中秋: '赏月、吃月饼、一家团圆',
+  重阳: '登高、敬老', 腊八: '喝腊八粥', 除夕: '吃团年饭、守岁', 清明: '扫墓祭祖、踏青', 冬至: '做冬、拜祖先、一家团圆',
+};
+/** 节日这一句：节日名或节气名有节俗的给「春节：拜年、出门照常。」；这天书上忌出行远行时，「出门照常」改说出远门另挑（如 2026 年春节）。 */
+export function festLead(names: string[], ji: string[]): string {
+  const n = names.find((x) => x && FEST_LEAD[x]);
+  if (!n) return '';
+  const t = FEST_LEAD[n];
+  return `${n}：${ji.includes('出行远行') && t.includes('出门照常') ? t.replace('出门照常', '走亲戚照常；出远门（出差、旅行）最好改天') : t}。`;
 }
 
 /** 九星值日（《玉匣记》金符经）白话。 */
@@ -558,11 +576,21 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps };
 }
 
+/** 「我家」让这一天升还是降了一等（日历格标 ↑↓，第五轮 F-14）：1 升、-1 降、0 没变（升降相抵也算没变）。 */
+export function jiaMove(j: { level: string; zonghe?: AlmanacZonghe }): 1 | -1 | 0 {
+  const s = tierTrace(j, { jiaWord: '\u0000' }).steps;
+  const up = s.some((x) => x.startsWith('和\u0000很合'));
+  const dn = s.some((x) => x.startsWith('和\u0000的配合') && /降一等成|最多只算/.test(x));
+  return up === dn ? 0 : up ? 1 : -1;
+}
+
 const HH: Record<string, string> = { 黄道: '是黄道吉日', 黑道: '是黑道日（不太吉利）', 可用: '算是可用的日子', 不宜: '算是不宜的日子' };
 /** 《协纪》卷十「宜忌等第表」给碰上凶神的日子按轻重分六等：「上」是凶日里最轻的一等，不是「最好」（AI 用户 u1、u2、n2、n5）。 */
 /** 等第只说轻重，几等几等留在「原话」里（第三轮 A-11：「第四等」「第五等」看不出哪头重）。 */
 const DENG: Record<string, string> = { 上: '最轻', 上次: '较轻', 中: '中等', 中次: '偏重', 下: '较重', 下下: '最重' };
 /** 《协纪》等第表里常见凶神的白话（第五轮 F-13）。 */
+/** 神煞名的一句白话（今日页「吉神宜趋、凶神宜忌」名单用，第五轮 H-43）；没收的给空。 */
+export const shenGloss = (n: string): string => XIONG_GLOSS[n] ?? GLOSS[n] ?? '';
 const XIONG_GLOSS: Record<string, string> = { 劫煞: '一年四季轮着的「三煞」之一，主劫夺', 灾煞: '「三煞」之一，主灾祸', 月煞: '「三煞」之一', 月刑: '月建与日支相刑', 月害: '月建与日支相害', 天吏: '主官非', 致死: '即天吏', 四废: '这季节五行最衰的日子' };
 
 /** 综合评级的白话：一句结论，加几句其他依据（都写成完整的话）。good、bad 是其中有利、不利的几句：

@@ -151,9 +151,9 @@ describe('第 17、41 点：刑、破、害只提醒', () => {
 });
 
 describe('第 19、20 点：时段', () => {
-  it('出行 5–21 点；理发 7–21 点', () => {
+  it('出行 5–21 点；理发维持 7–19 点', () => {
     expect(windowText(hourWindow('chuxing'))).toBe('5–21 点');
-    expect(windowText(hourWindow('titou'))).toBe('7–21 点');
+    expect(windowText(hourWindow('titou'))).toBe('7–19 点');
   });
   it('推荐里的午时注明取前半段', () => {
     expect(recLabel({ zhi: '午', range: '11–13点' })).toBe('午时（11–13点，宜取 11 点到 12 点前半段）');

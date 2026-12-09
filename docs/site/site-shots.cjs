@@ -9,6 +9,8 @@
 const { chromium } = require('playwright');
 const B = process.env.HUANGLI_URL || 'http://127.0.0.1:5243';
 const OUT = (process.argv[2] || '.') + '/';
+// 只重拍几张：ONLY=qiming,pro（逗号分隔，第五轮 N-24 只重拍起名）
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ name: '大宝', birth: '2027-01-07' }] };
 (async () => {
   const b = await chromium.launch();
@@ -17,6 +19,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await ctx.addInitScript(([j, z]) => { try { localStorage.setItem('huangli.jia.v1', JSON.stringify(j)); localStorage.setItem('huangli.zt', z); } catch {} }, [JIA, zt]);
     // box(p) 回 [上, 下]（页面坐标）
     const shot = async (name, url, box, now = '2026-12-08', fn) => {
+      if (ONLY && !ONLY.includes(name)) return;
       const p = await ctx.newPage();
       await p.clock.setFixedTime(new Date(now + 'T10:00:00'));
       await p.goto(B + url); await p.waitForTimeout(3000);
@@ -38,7 +41,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await shot('hunjia', '/#/pick?e=jiaqu&m=2027-10&b=%E5%B7%B3&g=%E8%BE%B0', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
     // 开业：候选列表前两天（2027 年 5 月：24 日上吉、2 日次吉；4 月首日带交节一行，第四轮 N-31），截到第二条的下边
     await shot('kaiye', '/#/pick?e=kaiye&m=2027-05', () => { const r = document.querySelector('#candidates').getBoundingClientRect(); const li = document.querySelectorAll('#candidates li')[1].getBoundingClientRect(); return [r.top + scrollY - 16, li.bottom + scrollY + 10]; });
-    // 起名：林姓女孩配名
+    // 起名：林姓女孩配名；繁体界面每个名字下另有粤语拼音与香港证件拼法（第五轮 N-24：旧图拍于粤拼上列表之前）
     await shot('qiming', '/#/tuisuan/qiming', () => { const h = [...document.querySelectorAll('h3,h4')].find((x) => /帮你配名字|幫你配名字/.test(x.textContent)); const r = h.getBoundingClientRect(); return [r.top + scrollY - 16, r.top + scrollY + 424]; }, '2026-12-08', async (p) => {
       await p.fill('input[placeholder="如：张、欧阳"], input[placeholder="如：張、歐陽"]', '林');
       await p.selectOption('select >> nth=0', '女');
@@ -48,7 +51,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await ctx.close();
   }
   // 出日课：开业日课竖排红单（第四轮 N-12、N-28、N-39），只放开业一件。先在简体里建委托、定稿，再切繁体重开同一张单子
-  {
+  if (!ONLY || ONLY.includes('pro')) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 1300 }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'zh-CN' });
     await ctx.addInitScript(() => { try { if (!localStorage.getItem('huangli.zt')) localStorage.setItem('huangli.zt', 'jian'); } catch {} });
     const p = await ctx.newPage();

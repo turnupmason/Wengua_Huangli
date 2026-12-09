@@ -2,10 +2,11 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, useEffect, useLayoutEffect, useReducer, useState, type ComponentType, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
-import { chongFamily, familyGz, gzOfYear, setWho, useJia, zhuFor } from '../services/jia';
+import { chongFamily, chongPartners, expecting, familyGz, fanTaisui, gzOfYear, newHomeOf, setWho, useJia, zhuFor } from '../services/jia';
+import { taishenMonthWarn } from '../domain/taishen';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
@@ -13,7 +14,7 @@ import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearO
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
-import { LEAF_EVENT, OLD_NAME, downWhy, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
+import { LEAF_EVENT, festLead, OLD_NAME, downWhy, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy, jieTag, type XzName } from '../domain/hourSay';
 import { bjLocal, jieLocalDay, ymd } from '../domain/almanacShared';
 
@@ -141,7 +142,8 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
 const YIJI_FIRST = 8;
 /** note：列表前的一句（忌栏里的神煞名「月破（破日）」「诸事不宜」不是一件事，放这里说，第四轮 H-25）。 */
 /** allBad：诸事不宜、月忌、杨公忌的日子，忌栏不先摊开（第五轮 H-06）：只有几项的写明「书上另单列」，多的全收起。mark：宜里按你家不太合适的几项，就地标出（H-21）。 */
-function YiJi({ kind, items, none, note, allBad, mark, markWord }: { kind: 'yi' | 'ji'; items: string[]; none: string; note?: string; allBad?: boolean; mark?: string[]; markWord?: string }) {
+/** tip：某一项后面跟的一句提醒（第五轮 B-12：家有孕妇，这个月胎神在床时「安床」后提醒）。 */
+function YiJi({ kind, items, none, note, allBad, mark, markWord, tip }: { kind: 'yi' | 'ji'; items: string[]; none: string; note?: string; allBad?: boolean; mark?: string[]; markWord?: string; tip?: (x: string) => string }) {
   const [all, setAll] = useState(false);
   const first = allBad && items.length > 3 ? 0 : YIJI_FIRST;
   const fold = items.length > first + 1; // 只多一项时直接列出，不为一项设「展开」
@@ -156,7 +158,7 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord }: { kind: 'yi' 
         {allBad && items.length > 0 && items.length <= 3 && <p className="leaf-ji-lead">书上另单列：</p>}
         {/* 老黄历、通胜的叫法小字跟在后面（第四轮 H-14） */}
         {items.length ? (
-          shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => <li key={x}>{x}{OLD_NAME[x] && <small>（{OLD_NAME[x]}）</small>}{mark?.includes(x) && <em className="leaf-yi-mark">{markWord}</em>}</li>)}</ul>
+          shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => <li key={x}>{x}{OLD_NAME[x] && <small>（{OLD_NAME[x]}）</small>}{mark?.includes(x) && <em className="leaf-yi-mark">{markWord}</em>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>)}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
           none && <p className="none">{none}</p>
@@ -171,6 +173,8 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord }: { kind: 'yi' 
   );
 }
 
+/** 西方节日（D-0022 第 36 点，H-22）：只标名。 */
+const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节' };
 const animalOf = (gz: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])];
 /** 立春到春节之间（或春节到立春之间），页头按立春算的年和民间（过了春节才算）不一样，说一句（第五轮 H-37：除夕写「丁未羊年」像错了）。 */
 export function folkYear(f: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'yearGanzhi'>): string {
@@ -212,7 +216,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   // 忌栏里不是「事」的神煞名（月破、杨公忌日、诸事不宜……）另说一句（第四轮 H-25）
   const jiMarks = f ? f.ji.filter((x) => !LEAF_EVENT.has(x)) : [];
   // 第五轮 H-16：冬至、清明等节令当天诸事不宜，做冬、拜祖先照节俗办
-  const jieling = f && (['冬至', '清明'].includes(f.jieqi) ? f.jieqi : ['除夕', '中元节'].includes(f.festival) ? f.festival : '');
+  const jieling = f && (['冬至', '清明'].includes(f.jieqi) ? f.jieqi : ['除夕', '中元'].includes(f.festival) ? f.festival : '');
   const jiNote = jiMarks.length ? `${day}逢${jiMarks.filter((x) => x !== '诸事不宜').join('、') || '诸事不宜'}${jiMarks.includes('诸事不宜') && jiMarks.length > 1 ? '，诸事不宜' : ''}：古书说大事都不宜，日常小事照常${jieling ? `；${jieling}${jieling === '冬至' ? '做冬、' : ''}拜祖先照节俗办，不用另挑日子` : ''}。` : '';
   // 诸事不宜、月忌、杨公忌的日子：忌栏不先摊开一长串（第五轮 H-06：月忌「展开全部 101 项」吓人；破日只列「祈福还愿」像只忌祈福）
   const allBad = !!f && (f.ji.includes('诸事不宜') || !!laoJi(f.ji));
@@ -226,6 +230,9 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   const jd = judged && judged.date === date ? judged : null;
   const jt = event === 'all' ? null : jd ? levelText(jd) : free && freeTier ? freeTier : null;
   const jGood = !!jt && ['上吉', '次吉', '平'].includes(jt);
+  const fest = f ? festLead([f.festival, f.jieqi], f.ji) : '';
+  // D-0022 第 26 点（B-30）：开业、签约冲到店铺的合伙人，只提醒，不改等级
+  const partners = f && (event === 'kaiye' || event === 'qiyue') ? chongPartners(jia, f.chongGanzhi, placeName) : [];
   return (
     <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
       <div className="leaf-ring" aria-hidden="true">
@@ -240,7 +247,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
         {(() => {
           const lday = f && !f.festival && !f.jieqi ? (/初一$/.test(f.lunarLabel) ? '初一' : /十五$/.test(f.lunarLabel) ? '十五（望日）' : '') : '';
           // 公众假期放在日子上面（第五轮 H-31：原来在冲煞、彭祖之后，第一屏看不到）
-          const name = f?.festival || f?.jieqi || lday;
+          // D-0022 第 36 点（H-22）：情人节、圣诞节只标名，不说节俗、不进判定
+          const name = [f?.festival || f?.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join(' · ');
           return <p className={`leaf-fest ${f?.festival || (!name && hol) ? '' : name ? 'is-jq' : 'is-blank'}`}>{[name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join(' · ')}</p>;
         })()}
         <p className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{d}</p>
@@ -298,6 +306,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）
               return (
                 <p className={`leaf-sum ${s.text.includes('不算吉日') ? 'is-mid' : s.good ? 'is-yi' : 'is-ji'}`}>
+                  {/* D-0022 第 35 点（H-01）：节日当天先说节俗，再说宜忌 */}
+                  {event === 'all' && fest && <b className="leaf-jieling">{fest}</b>}
                   {s.text}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}
@@ -322,7 +332,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             const yj = (
               <div className="leaf-yiji">
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
-                <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={f.ji.includes('诸事不宜') ? '没有宜办的大事，日常小事照常' : '没有特别宜办的事，日常照常'} mark={mine ? mineDiff(f, mine).less : undefined} markWord={`对${placeName ? `「${placeName}」` : setWho(jia)}不太合适`} />
+                <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={f.ji.includes('诸事不宜') ? '没有宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常'} mark={mine ? mineDiff(f, mine).less : undefined} markWord={`对${placeName ? `「${placeName}」` : setWho(jia)}不太合适`} tip={expecting(jia) ? (x) => taishenMonthWarn(f.lunarLabel, x) : undefined} />
                 {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
                 <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '' : '无特别所忌'} note={jiNote + xiang} allBad={allBad} />
               </div>
@@ -333,10 +343,11 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           {event === 'all' && <p className="leaf-general">这是通用宜忌，没列的事不等于不宜；要办哪件事，以「选日子」里那件事的结论为准。</p>}
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
           {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}
-          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])} hit={hit} day={day} skip={jt ? eventLabel(event) : undefined} noChong={brief} why={mine.xzWhy?.length ? plainXz(mine.xzWhy[0], jia.single, false, owners ?? xzOwners(zhu, jia.single)) : ''} />}
+          {mine && <MineLine f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={`${zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])}${!placeName && zhu!.shan && newHomeOf(jia) ? `；房子按现住的算，搬进「${newHomeOf(jia)!.name}」的日子看「选日子」里的搬家入宅` : ''}`} hit={hit} day={day} skip={jt ? eventLabel(event) : undefined} noChong={brief} why={mine.xzWhy?.length ? plainXz(mine.xzWhy[0], jia.single, false, owners ?? xzOwners(zhu, jia.single)) : ''} />}
           {/* 会员没有「按你家另算」那一行时（婚嫁看新人、只填了长辈），冲到家里谁也提醒一句（D-0021 第 23 点，F-35：婚期冲不冲主婚的父母；不降等） */}
           {/* 第五轮 B-04、B-13：按新房、为孩子办时那一行不点名，冲到家里谁（长辈、办酒的大人）也另提醒一句 */}
           {member && !brief && (zhuIn === null || !zhu || !!placeName) && fam.length > 0 && <p className="leaf-mine is-warn">{day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）：办大事宜谨慎（只作提醒，不影响日子的等级）。</p>}
+          {partners.length > 0 && <p className="leaf-mine is-warn">{day}冲合伙人{partners.map((h) => h.name).join('、')}（属{f.chong}）{partners.some((h) => h.zheng) ? `，${partners.filter((h) => h.zheng).map((h) => h.name).join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
@@ -416,6 +427,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why }: { f: A
         </p>
       )}
       <p>
+        {/* D-0022 第 35 点（H-42）：冲到家里人时，这一行先说冲谁，再说宜什么（今日页上面已点名，这里也先说一句） */}
+        {noChong && hit.length > 0 && <>{day}冲{hit.map((h) => h.name).join('、')}；</>}
         {more.length || less.length ? (
           <>
             按{who}另算：{more.length > 0 && <>另外适合{list(more)}</>}{keep.length > 0 && less.length > 0 && <>上面的宜里，{list(keep)}也合适</>}{(more.length > 0 || keep.length > 0) && less.length > 0 && '；'}
@@ -447,17 +460,27 @@ function ChongTop({ f, day, fam, member, free, onJia }: { f: AlmanacLeafData; da
   const ppl = familyGz(jia, ymd(new Date()));
   if (!ppl.length) return <p className="leaf-chong-top">{day}冲属{f.chong}的人。{onJia && <button type="button" onClick={onJia}>填生日，看冲不冲你 ›</button>}</p>;
   const who = setWho(jia);
+  // D-0022 第 36 点（H-32）：今年犯太岁（值太岁＝本命年、冲太岁），按属相分组说一句；只作提醒
+  const ts = fanTaisui(jia, f.yearGanzhi[1], ymd(new Date()));
+  const groups = [...new Set(ts.map((x) => x.zhi))].map((z) => {
+    const xs = ts.filter((x) => x.zhi === z);
+    return `${day === '今天' ? '今年' : '这一年'}犯太岁（属${animalOf(`?${z}`)}）：${xs.map((x) => x.name).join('、')}${xs[0].kind === '值' ? '值太岁（本命年）' : '冲太岁'}`;
+  });
+  const sui = groups.length > 0 && <p className="leaf-chong-top leaf-taisui">{groups.join('；')}。只作提醒，日常照常。</p>;
   if (fam.length) {
     const zheng = member ? fam.filter((h) => h.zheng).map((h) => h.name) : [];
     return (
-      <p className="leaf-chong-top is-warn">
-        {day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）{zheng.length ? `，${zheng.join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：办大事宜谨慎。
-        {free && <small>为什么、按{who}另算的宜忌和时辰，是会员内容。</small>}
-      </p>
+      <>
+        <p className="leaf-chong-top is-warn">
+          {day}冲{fam.map((h) => h.name).join('、')}（属{f.chong}）{zheng.length ? `，${zheng.join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：办大事宜谨慎。
+          {free && <small>为什么、按{who}另算的宜忌和时辰，是会员内容。</small>}
+        </p>
+        {sui}
+      </>
     );
   }
   const one = ppl.length === 1 ? `${ppl[0][0]}（属${animalOf(ppl[0][1])}）` : who === '你' ? '你和家里人' : `${who}的人`;
-  return <p className="leaf-chong-top">{day}不冲{one}。</p>;
+  return <><p className="leaf-chong-top">{day}不冲{one}。</p>{sui}</>;
 }
 
 /** 免费用户看到的锁：说明会员能看什么。 */
@@ -608,16 +631,55 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
 }
 
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
-export function ChunkFailed() {
+/** retry：重新取这一块（lazyRetry 给）；auto：断网时没取到的，现在已连上网就自动再取一次。 */
+export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean }) {
   // 网络回来自动再试（第四轮 M-07：选日子会自动，推算、典籍要手点）
   useEffect(() => {
-    const on = () => location.reload();
-    window.addEventListener('online', on);
-    return () => window.removeEventListener('online', on);
-  }, []);
+    if (auto && navigator.onLine) return retry();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [retry, auto]);
   return (
     <p className="alm-state is-error" role="alert">
-      这一页没打开：网络可能断了或太慢，连上网会自动再试。<button type="button" onClick={() => location.reload()}>重试</button>
+      这一页没打开：网络可能断了或太慢，连上网会自动再试。<button type="button" onClick={retry}>重试</button>
     </p>
   );
+}
+
+/**
+ * 按需加载的栏目：没取到时显示 ChunkFailed；连上网或点「重试」只重新取这一块，不整页重载
+ * （第五轮 M-19：原来连网就整页重载，和刚点的栏目抢，落回断网时那一页）。只是这一块没取到的，再取能成（Chromium、WebKit 实测）。
+ */
+const reload = () => location.reload();
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+  const subs = new Set<() => void>();
+  const make = () =>
+    lazy(() =>
+      load().then(
+        (c) => ({ default: c }),
+        () => {
+          // 断网时没取到的，连上网再取这一块；连上网再取还失败（它依赖的块断网时也失败过，浏览器记着），整页重载一次；
+          // 联网时就没取到的，「重试」整页重载
+          const off = !navigator.onLine;
+          if (!off && soft) reload();
+          return { default: (() => <ChunkFailed retry={off ? again : reload} auto={off} />) as ComponentType<P> };
+        },
+      ),
+    );
+  let soft = false;
+  let L = make();
+  function again() {
+    soft = true;
+    L = make();
+    subs.forEach((f) => f());
+  }
+  return function Retry(props: P) {
+    const [, bump] = useReducer((n: number) => n + 1, 0);
+    // 布局阶段就登记：子组件 ChunkFailed 一挂上就可能自动再取（auto），要在它的 useEffect 之前登记好
+    useLayoutEffect(() => {
+      subs.add(bump);
+      return () => void subs.delete(bump);
+    }, []);
+    return <L {...props} />;
+  };
 }
