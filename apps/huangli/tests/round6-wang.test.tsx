@@ -9,7 +9,7 @@ import { EVENT_GROUPS, PICK_COUNT } from '../src/domain/almanacShared';
 import { DIANJI_GUIDES } from '../src/domain/dianji';
 import { deEng } from '../src/domain/dianjiClean';
 import { HUANGLI_PRODUCTS, approxLocal } from '../src/domain/products';
-import { KE_TYPES } from '../src/domain/pro';
+import { NEW_TYPES, KE_TYPES } from '../src/domain/pro';
 import { foldSections, nextGzDay, parseMarkdown } from '../src/ui/dianji/Markdown';
 import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { ShareButtons } from '../src/ui/ShareButtons';
@@ -28,11 +28,11 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     expect(body).toContain(`「选日子」里能选的事共 ${PICK_COUNT} 件，分 ${n} 类`);
     expect(body).not.toMatch(/10[46] 件/);
   });
-  it('日课种类与出日课页一样多，名字都写到', () => {
-    const kinds = Object.values(KE_TYPES).map((t) => t.label.replace(/日课$/, ''));
-    expect(kinds).toHaveLength(7);
+  it('日课种类与日课单页一样多，名字都写到（D-0023 第 20 点：开业、开店合成一个）', () => {
+    const kinds = NEW_TYPES.map((t) => KE_TYPES[t].label.replace(/日课$/, ''));
+    expect(kinds).toHaveLength(6);
     const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
-    expect(li[2]).toBe('七');
+    expect(li[2]).toBe('六');
     for (const k of kinds) expect(li[1]).toContain(k);
     expect(body).toContain('家用版');
   });
@@ -93,7 +93,7 @@ describe('出错与离线（M 区）', () => {
     expect(errText(new Error('almanac 400'), '择日')).toMatch(/^择日查不到：可能没有这一天，或超出可查范围/);
   });
   it('M-18 内容没取到时分享按钮不能按', () => {
-    render(<ShareButtons disabled image={async () => ''} text={() => 'x'} />);
+    render(<ShareButtons disabled image={async () => null} text={() => 'x'} />);
     expect((screen.getByRole('button', { name: '分享图片' }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: '复制文字' }) as HTMLButtonElement).disabled).toBe(true);
   });

@@ -265,7 +265,7 @@ function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生辰只在这台设备上计算，不会上传。合婚是两个人对看，要两人的出生日期；只知道一方生肖、想先挑婚期的，可以到「选日子 › 婚嫁」只选这一方，按一方算。">
+      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生日只在这台设备上计算，不会上传；查婚期的好日子时，只把两人的生肖发给服务器。合婚是两个人对看，要两人的出生日期；只知道一方生肖、想先挑婚期的，可以到「选日子 › 婚嫁」只选这一方，按一方算。">
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
@@ -329,7 +329,7 @@ function HehunTool() {
                 ))}
               </ul>
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法，只作参考' : `老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚' })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法，只作参考' : `老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
                 <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
                 <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
                 {shared && <span>{shared}</span>}
@@ -643,8 +643,9 @@ function ZuoqiTool() {
                   {res.map((x) => (
                     <tr key={x.label}>
                       <td>{x.label}</td>
-                      <td>第 {x.day} 天</td>
-                      <td>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}{lunar(x.date) && `（${lunar(x.date)}）`}{x.date < nowParts().date && '，已过'}</td>
+                      {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
+                      <td><span className="alm-nw">第 {x.day} 天</span></td>
+                      <td>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}{lunar(x.date) && <span className="alm-nw">（{lunar(x.date)}）</span>}{x.date < nowParts().date && '，已过'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -782,7 +783,7 @@ function ZuoxiangTool() {
       const [basis, month] = trial ? await fetchZuoxiangTrial(form.date, form.event, zhu).then((r) => [r.basis, r.month] as const) : await Promise.all([fetchBasis(form.date, form.event, undefined, zhu), fetchEvent(form.date.slice(0, 7), form.event, undefined, zhu)]);
       setRes({ basis, month });
     } catch (e) {
-      setRes(e instanceof AlmanacLocked ? 'locked' : / 400$/.test(String((e as Error)?.message)) ? 'bad' : 'net');
+      setRes(e instanceof AlmanacLocked ? 'locked' : / 400\b/.test(String((e as Error)?.message)) ? 'bad' : 'net');
     } finally {
       setBusy(false);
     }

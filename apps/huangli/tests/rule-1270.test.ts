@@ -194,3 +194,17 @@ describe('第六轮 C-10、F-37：订婚只选了新人生肖，时辰也避冲'
     expect(['凶', '大凶']).toContain(h.verdict);
   });
 });
+
+describe('第六轮（主会话转）：安床只有确有女命才查六十女、埋儿杀', () => {
+  const hits = (zhu: Parameters<typeof shichenOf>[2]) => {
+    let n = 0;
+    for (let d = 1; d <= 31; d++) for (const h of shichenOf(`2026-12-${String(d).padStart(2, '0')}`, 'anchuang', zhu).hours) if (h.bad.some((x) => x.includes('女命'))) n++;
+    return n;
+  };
+  it('一个男的（只有 gz）：一个时辰都不按女命查', () => {
+    expect(hits({ gz: '甲子' })).toBe(0);
+  });
+  it('有女命（nv）照查', () => {
+    expect(hits({ gz: '甲子', nv: '甲子' })).toBeGreaterThan(0);
+  });
+});

@@ -258,7 +258,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const zz1 = event && zz0 && !houseHour(event) ? { ...zz0, shan: undefined } : zz0;
   const zz = event && zz1 && PERSONAL.has(event) ? { ...zz1, nv: undefined } : zz1;
   const xz = event && zz && (zz.gz || zz.shan || zz.nv) ? xzHours(f, zz, event) : undefined;
-  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz || couple?.brideGz : undefined;
+  // 1.27.0（第六轮，主会话转）：安床只有确有女命（nv：妻子，或一个人且填了女）才查六十女、埋儿杀；一个男的、没填性别的不拿他的生年当女命
+  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || couple?.brideGz : undefined;
   const maier = woman ? MAIER.get(woman) : undefined;
   // 1.23.0（C-07）：六十女「时辰勿取」接进时辰盘，婚嫁、安床最多算凶（同埋儿时）
   const nvShi = woman ? nvShiJi(f, woman) : [];
