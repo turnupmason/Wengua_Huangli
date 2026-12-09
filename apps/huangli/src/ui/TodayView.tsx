@@ -2,7 +2,7 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useEffect, useState } from 'react';
-import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchOften, fetchZiliao, prefetchDays, type OftenAnswer, type OftenItem } from '../services/api';
 import { pickDefaults } from '../services/pickArgs';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
@@ -44,6 +44,18 @@ function readOften(): EventId[] {
   return OFTEN_DEFAULT;
 }
 const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)?.label ?? id;
+/** 规则组 1.27.0 的 oftenMark：按 leaf.tiers（通用、不按我家）标宜平忌；今日首行用下面 useOften（按我家、为谁办，和选日子同一个判定），两者在一致性测试里互相对照。 */
+/** 日常小事：诸事不宜、月忌、杨公忌只管大事（总评「小事、日常出门可以」），书上没单独列忌就不标忌（创始人 2026-12-09）。 */
+const DAILY = new Set<EventId>(['titou', 'muyu', 'kaoshi', 'qiuyi', 'caiyi', 'xiezhen', 'jisi', 'saomu', 'qifu', 'chuaner', 'diaoyu', 'zaihua', 'duanru', 'zuolan', 'titai']);
+/** 这件事这天在通用宜忌里是宜、忌还是平（书上没列）；诸事不宜、月忌、杨公忌的日子，日常小事以外没列的也算忌。同一判定的新名字（宝宝满月→宴客）看原来那一件。 */
+export function oftenMark(id: EventId, f: Pick<AlmanacLeafData, 'yi' | 'ji' | 'tiers'>): '宜' | '忌' | '平' {
+  // 1.27.0（D-0023 第 1 点）：和选日子同一个等级（服务器 leaf.tiers）：上吉、次吉标宜，凶、大凶标忌，平标平
+  const t = f.tiers?.[id];
+  if (t) return t === '上吉' || t === '次吉' ? '宜' : t === '平' ? '平' : '忌';
+  const r = ruleOf(id);
+  const l = labelOf(r);
+  return f.yi.includes(l) ? '宜' : f.ji.includes(l) || (!DAILY.has(r) && (f.ji.includes('诸事不宜') || !!laoJi(f.ji))) ? '忌' : '平';
+}
 const short = (id: EventId) => QUICK.find(([e]) => e === id)?.[1] ?? labelOf(id);
 const GOOD = new Set(['上吉', '次吉']);
 /** 「换」面板先摆出年轻人常加的几件（第六轮 H-25：考试、看病要切分组才找得到）。 */
@@ -122,7 +134,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
       {fixedBad.length > 0 && <p className="today-often-tip">{fixedBad.map(short).join('、')}的日子定了就照常去，挑个好时辰就行。</p>}
       {edit && (
         <div className="today-often-pick">
-          <small>常看的最多 {OFTEN_MAX} 件：点「×」去掉，点下面的事加进来。后面写的等级和「选日子」里那件事这天的结论一样（填了「我家」就按你家算）。</small>
+          <small>常看的最多 {OFTEN_MAX} 件：点「×」去掉，点下面的事加进来。后面写的等级和点进去「选日子」看到的同一个结论（填了「我家」就按你家算）；月忌日的理发、洗澡、看病等，古书说宜，不算忌。</small>
           <p>{ids.map((id) => <button key={id} type="button" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`去掉${labelOf(id)}`}>{short(id)} ×</button>)}</p>
           {full && <p className="today-note" role="status">最多 {OFTEN_MAX} 件，先点上面的「×」去掉一件再加。</p>}
           <p>{OFTEN_ADD.filter((e) => !ids.includes(e)).map((e) => <button key={e} type="button" onClick={() => add(e)}>+ {short(e)}</button>)}</p>

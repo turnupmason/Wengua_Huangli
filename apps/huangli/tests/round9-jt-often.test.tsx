@@ -53,6 +53,18 @@ describe('今日常看的几件 = 选日子的结论（2026-12、2027-01 逐日�
       expect(off).toEqual([]);
     });
   }
+  it('规则组的撕页 leaf.tiers（通用、不按我家）与选日子、今日首行三处同一等级', () => {
+    const off: string[] = [];
+    for (const d of DAYS) {
+      const leaf = answerFree('/api/almanac/day', new URLSearchParams({ d })).body as { tiers?: Record<string, string> };
+      const chips = chipTiers(d, null);
+      EVENTS.forEach((e, i) => {
+        const t = pickTier(e, d, null);
+        if (leaf.tiers?.[e] !== t || chips[i] !== t) off.push(`${d} ${e} 撕页${leaf.tiers?.[e]} 今日${chips[i]} 选日子${t}`);
+      });
+    }
+    expect(off).toEqual([]);
+  });
   it('免费：选日子的免费预告「本月最好的一天」与今日那天的标记同一等级', () => {
     for (const e of ['titou', 'chuxing'] as EventId[]) {
       const t = answerTeaser((k) => ({ m: '2026-12', e, from: TODAY } as Record<string, string>)[k] ?? null, new Date(`${TODAY}T10:00:00+08:00`));

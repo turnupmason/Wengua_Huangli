@@ -2,7 +2,7 @@
  * 第三轮试用 B 区：坐向工具与选日子同一套「我家」（带上妻子），店铺按名称记，我家摘要写出各处与孩子，只填生日也算填好。
  */
 import { basisOf, eventMonth } from '../server/almanac';
-import { isGood, tierOf } from '../src/domain/almanacShared';
+import { tierOf } from '../src/domain/almanacShared';
 import { placeOf, yearGz, zhuFor, type Jia } from '../src/services/jia';
 import { jiaReady, jiaSummary } from '../src/ui/JiaCard';
 import { zxZhu } from '../src/ui/dianji/Tools';
@@ -19,16 +19,14 @@ describe('坐向工具与选日子同一个结论（AI 用户 u1、u4、n3、y3�
     const her: Jia = { birth: '1995-03-01', single: true, sex: '女' };
     expect(zxZhu(her, '午', '1996-05-01')).toEqual({ gz: yearGz('1996-05-01'), nv: yearGz('1996-05-01'), shan: '午', who: ['你', '你'], her: '你' }); // 第六轮 B-15：her＝女命那一格是谁（只给页面用）
   });
-  it('2027 年 4 月搬家：工具逐日等级与选日子相同；冲妻子的 4/17（天克地冲）两边都不是好日子；4/29 只冲生肖，比不算妻子时低一等（1.25.0 A-21）', () => {
+  it('2027 年 4 月搬家：工具逐日等级与选日子相同；1.27.0（D-0023 第 5 点）冲妻子（不主事）只提醒：4/17、4/29 与不算妻子时同一等级', () => {
     const zhu = zxZhu(jia, '子', jia.birth!);
     const month = eventMonth('2027-04', 'banjia', undefined, zhu).days;
     for (const d of month) expect(tierOf(basisOf(d.date, 'banjia', undefined, zhu).judged!)).toBe(tierOf(d));
     const day = (date: string) => month.find((d) => d.date === date)!;
-    expect(isGood(day('2027-04-17'))).toBe(false);
-    expect(tierOf(day('2027-04-29'))).toBe('平');
-    // 旧工具只发 {shan, gz}，不看妻子，4/17 会当成好日子
     const old = eventMonth('2027-04', 'banjia', undefined, { shan: '子', gz: yearGz(jia.birth) }).days;
-    expect(isGood(old.find((d) => d.date === '2027-04-17')!)).toBe(true);
+    for (const d of ['2027-04-17', '2027-04-29']) expect(tierOf(day(d)), d).toBe(tierOf(old.find((x) => x.date === d)!));
+    expect(day('2027-04-17').zonghe!.xz!.notes.some((x) => x.startsWith('只提醒：日支寅冲女主人'))).toBe(true);
   });
 });
 

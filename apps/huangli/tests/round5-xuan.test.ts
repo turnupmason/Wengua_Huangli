@@ -30,7 +30,8 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
   it('免费那一句、最吉卡、分享都带上', () => {
     // 1.26.0（D-0022 第 1 点）：没有能用时辰的不当「最好」，免费那一句改指别的日子
     expect(teaserOf('2027-01', 'zhuangxiu', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
-    expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01').best).toMatchObject({ late: '只有北京时间22时10分以后能用' });
+    // 1.27.0（D-0023 第 2 点）：开业 7–19 点没有能用的时辰，也不当「最好」
+    expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
     const d = day('zhuangxiu', '2027-01-05');
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
@@ -73,7 +74,7 @@ describe('F-04、F-06：鬼月、中元、归忌、往亡在列表与最吉卡�
   });
   it('出行 12/18 归忌：最吉卡要留意、列表小标', () => {
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('归忌：忌回家');
+    expect(dayTags(d)).toContain('归忌：回家、回程另挑'); // 第六轮 F-57：按这件事写
     expect(bestCaution(d)).toMatch(/归忌/);
   });
 });
@@ -93,7 +94,8 @@ describe('说法', () => {
   it('F-08：轻凶神标「排序参考」；F-09：杨公忌一句说完', () => {
     const z = { tier: '上吉', yes: ['a'], no: [], why: ['x', '协纪宜忌等第：上（劫煞）', '杨公忌日，降一等'], key: [] } as unknown as Parameters<typeof plainZonghe>[0];
     const bad = plainZonghe(z).bad;
-    expect(bad[0]).toMatch(/^排序参考：这天碰上凶神（劫煞，.*「三煞」之一.*），《协纪辨方书》算最轻的一等/);
+    // 第六轮 F-03、F-07：说短，不说「主劫夺」「偏重的一等」
+    expect(bad[0]).toBe('排序参考：碰上一个较轻的凶神（劫煞，「三煞」之一），只在同样等级的日子里排后一点；等级不变，照常可以办');
     expect(bad[1]).toBe('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》认为不可靠），按老规矩降一等');
   });
   it('F-09：「一定要这个月办」里杨公忌只说一次', () => {

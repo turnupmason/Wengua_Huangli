@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
@@ -33,16 +33,20 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
   const span = windowText(win ?? '辰巳午未申酉戌');
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
-  // 第六轮 C-08：时段里一个好时辰都没有，写明能用的只在清早、夜里，不让人以为这天整天都好
+  // 第六轮 F-62：一个好时辰都没有时，分享里也给退路——先给时段里不凶的；没有就写时段外能用的（C-08，我家组）；都没有直说另挑一天
+  const w = win ?? '辰巳午未申酉戌';
+  const calm = am ? [] : byClock(hours.filter((h) => w.includes(h.zhi) && !/凶/.test(h.verdict) && !ban?.has(h.zhi) && !jieTag(h))).slice(0, 2);
   const night = pick.length ? [] : byClock(nightGood(hours, ban, win));
-  return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}${night.length ? `；能用的只在时段外：${night.map(hourLabel).join('、')}` : ''}`;
+  const way = am ? '' : calm.length ? `；不凶的有${calm.map((h) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`).join('、')}` : night.length ? `；能用的只在时段外：${night.map(hourLabel).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
+  return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}${way}`;
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
 export const HOURS_LINE = /^(好时辰|\d+–\d+ 点没有)/;
 /** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
-export const BANQUET_LINE = '开席不另择时，落在不凶的时辰即可';
+// 第六轮 F-82（D-0023 第 15 点）：满月酒、宴客写「开席不择时」
+export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）';
 /**
  * 开席一行（第五轮 A-48）：午宴（午、未时）或晚宴（酉、戌时）那几个时辰全标凶时，不能只说「落在不凶的时辰」（等于说办不了）：
  * 说清开席古书没有另外的忌，按习惯开席也可以。
@@ -50,7 +54,7 @@ export const BANQUET_LINE = '开席不另择时，落在不凶的时辰即可';
 export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): string {
   const allBad = (zs: string) => { const hs = (hours ?? []).filter((h) => zs.includes(h.zhi)); return hs.length > 0 && hs.every((h) => /凶/.test(h.verdict)); };
   const slot = [allBad('午未') && '午宴（11–15 点）', allBad('酉戌') && '晚宴（17–21 点）'].filter(Boolean);
-  return slot.length ? `${BANQUET_LINE}；这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，介意的请师傅再看` : BANQUET_LINE;
+  return slot.length ? `开席不择时：这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，介意的请师傅再看` : BANQUET_LINE;
 }
 
 /**
@@ -73,10 +77,10 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string):
     .filter((c, _i, all) => !(c === '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' && all.some((x) => x.startsWith('农历十五两说') && (ev !== 'titai' || titaiNoteShown(x, j))) && aotouTitou(c, j) === '这天是农历十五，《鳌头通书》卷三剃头篇说不宜剃头'))
     .map((c) => ({ raw: c, text: borrow(plainCaution(aotouTitou(c, j))) }))
     // 第四轮 F-08：往亡、归忌（搬家、出行最怕）排在留意的最前
-    .sort((a, b) => Number(!/^这天是(往亡|归忌)日/.test(a.text)) - Number(!/^这天是(往亡|归忌)日/.test(b.text)));
+    .sort((a, b) => Number(!/^这天是(往亡|气往亡|归忌)日/.test(a.text)) - Number(!/^这天是(往亡|气往亡|归忌)日/.test(b.text)));
 }
-/** 交节当天只有交节以后能用、或没有能用的时辰（结论下面单列）。 */
-const LATE = /^(只有\S+以后能用|这天没有能用的时辰)：/;
+/** 能用的时辰那一句（结论下面单列；1.27.0 起不限交节当天，见 almanacShared LATE_RE）。 */
+const LATE = LATE_RE;
 /** 清明、冬至、初一十五按节令办的那一句（结论第一行，第五轮 F-02）。 */
 export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天是\S+：按节令/.test(c));
 
@@ -95,9 +99,19 @@ export const HEED_CODE: Record<string, string> = {
   qm: '清明是扫墓祭祖的日子，民间少办喜事',
   cx: '除夕在家团圆守岁，一般不办喜事',
   mt: '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒',
+  // 1.27.0（D-0023 第 3、4、11 点）新加的提醒
+  gb: '这天逢归忌，古书说忌搬家，已降一等',
+  wj: '这天逢往亡，古书说忌嫁娶，已降一等',
+  wq: '这天逢往亡，古书说不宜求医；看病照常去，只提醒',
+  qw: '这天逢气往亡（交节后固定的第几天），古书说和往亡一样忌讳，已降一等',
+  sx: '除夕、大年初一一般不出殡、不办丧事，闽南等地年关尤其避开',
+  cn: '彭祖百忌「辰不哭泣」是民间口诀，辰日安葬、出殡是否回避按各地习俗',
+  cy: '俗说大年初一不看病，急病照看',
+  D: '这件事一般办的时段里没有能用的时辰',
 };
 /** 按服务器原文认短码（与 rank.ts dayTags 同一认法）。 */
 const CODE_OF: [RegExp, string][] = [
+  [/^归忌日：《协纪》《象吉通书》/, 'gb'], [/^往亡日：\S*均忌嫁娶/, 'wj'], [/^往亡日：《协纪辨方书》说忌求医/, 'wq'], [/^气往亡日：/, 'qw'], [/^民间习俗：(除夕|大年初一)一般不出殡/, 'sx'], [/^民间习俗：彭祖百忌「辰不哭泣」/, 'cn'], [/^民间习俗：俗说大年初一不看病/, 'cy'],
   [/^归忌日/, 'gj'], [/^往亡日/, 'wg'], [/^民间习俗：七月十五/, 'zy'], [/^民间习俗：农历七月/, 'gy'], [/^民间习俗：正月初一/, 'c1'], [/^民间习俗：正月初三/, 'cg'], [/^民间习俗：正月十五元宵/, 'yx'], [/^民间习俗：清明/, 'qm'], [/^民间习俗：除夕/, 'cx'],
   [/《剋择讲义》列为(大忌|嫁娶忌)|女逢\S日凶——.*闽台通书口径/, 'mt'],
 ];
@@ -198,7 +212,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   const z = j.zonghe;
   const items: HeedItem[] = [];
   const late = j.cautions.find((c) => LATE.test(c));
-  if (late) { const m = /^只有北京时间(\d+)时(\d+)分以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') ? 'J' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') ? heedFromCodes('J')[0] : late.replace(/：.*$/, '') }); }
+  if (late) { const m = /^只有北京时间(\d+)时(\d+)分以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
   const jl = jieLingOf(j.cautions);
   if (jl) items.push({ code: '', text: jl.replace(/：/, '，') });
   for (const c of detailCautions(j, o.ev ?? '', o.shan)) {
@@ -242,7 +256,7 @@ export function shareCaution(j: AlmanacJudgedData, owners?: Record<string, strin
   if (!z || !isGood(j)) return '';
   if (z.no.length) return bestCaution(j, { owners, single });
   // 第五轮 F-01、F-04、F-06：交节以后才能用、鬼月中元、归忌往亡，分享里也写
-  const lead = [j.cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)), ...dayTags(j)].filter(Boolean).join('；');
+  const lead = [j.cautions.find((c) => LATE_RE.test(c)), ...dayTags(j)].filter(Boolean).join('；');
   const rest = minnanJi(j.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒' : z.xz?.notes[0] ? plainXz(z.xz.notes[0], single, false, owners) : '';
   return [lead, rest].filter(Boolean).join('；');
 }
@@ -259,6 +273,8 @@ export function chongLine(ganzhi: string, o: { names?: string[]; known?: boolean
   const a = chongOf(ganzhi);
   if (!a) return '';
   const head = `这天冲属${a}、煞${SHA[ganzhi[1]]}`;
+  // 第六轮 F-48：考试、理发这类个人小事只按本人，冲到不去办的家里人不提
+  if (o.small) return head;
   if (o.names?.length) return `${head}；冲到${o.names.join('、')}（属${a}），只作提醒，办事时留意`;
   return o.known || o.small ? head : `${head}；属${a}的家人当天留意即可`;
 }

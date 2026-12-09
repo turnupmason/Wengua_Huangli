@@ -13,7 +13,7 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { RULESET_TAG, SHAN_RING, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { LATE_RE, RULESET_TAG, SHAN_RING, nearFirst, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
 import { manyueDay, toBeijing } from '../services/jia';
@@ -760,14 +760,18 @@ export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) 
 /** 这一天在不在上限之前。 */
 export const beforeCap = (date: string, b?: { date: string; strict: boolean }) => !b || date < b.date || (!b.strict && date === b.date);
 /** 交节当天能用的时辰只剩交节以后（或一个都没有）的日子（server/almanac.ts jieCaution）。 */
-export const lateDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((x) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(x));
+export const lateDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((x) => LATE_RE.test(x));
 /**
  * 按日期挑（第六轮根因「出日课按名次取日子」，G-07、G-04、G-11、G-10）：有前一件（满月、百日）的，从它之后最近的好日子排起——
  * 先次吉以上、再平，同一档按日期先后；交节当天只有交节以后才能用（或没有能用时辰）的排最后。丧事（nearOnly）只按日期，等级照标。
  */
 export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[], nearOnly = false): T[] {
   const band = (d: T) => (lateDay(d) ? 2 : nearOnly || TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
-  return [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const sorted = [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  // 1.27.0（D-0023 第 6、11 点）：丧事冲过世的人、俗忌日（除夕初一、辰日）有别的日子时不当第一张（同选日子 nearFirst）
+  if (!nearOnly) return sorted;
+  const first = sorted.filter((d) => band(d) === 0);
+  return [...nearFirst(first), ...sorted.filter((d) => band(d) !== 0)];
 }
 /**
  * 某一项定在 date 会和已定的哪几项先后反了（第五轮 G-07：候选卡标出「早于装修开工（1月5日）」「晚于开业（2月26日）」）。只标，不删候选、不改排序。
@@ -972,8 +976,10 @@ export function zhuOfItemOf(c: Commission, it: Pick<KeItemDef, 'id' | 'ruleEvent
   const [zhuGz, nvGz] = [gzOfBirth(c, 'zhu'), isZhai(c.type) ? gzOfBirth(c, 'nv') : undefined];
   const swap = swapOfItem(c, it.id);
   const gz = it.ruleEvent === 'anzang' ? wangGzOf(c) : c.type === 'zaozang' && !c.items.includes('shuzao') ? undefined : zhuGz;
-  const z: Zhu = { gz: swap ? nvGz : gz, ...(nvGz ? { nv: swap ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fenOf(c)?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
-  return z.gz || z.nv || z.shan || z.fen ? z : undefined;
+  // 1.27.0（D-0023 第 6 点）：填了亡者生日的按亡者看（wang：冲生肖的安葬降一等）；只填主祭的人的，冲主祭只提醒
+  const wang = it.ruleEvent === 'anzang' && !!c.wangBirth && !!gz;
+  const z: Zhu = { ...(wang ? { wang: gz } : { gz: swap ? nvGz : gz }), ...(nvGz ? { nv: swap ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fenOf(c)?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
+  return z.gz || z.nv || z.shan || z.fen || z.wang ? z : undefined;
 }
 
 /**

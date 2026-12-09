@@ -17,6 +17,8 @@ export const SCHOOL = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'xueyi']);
 export const COUPLE_EVENTS = new Set<EventId | 'all'>(['jiaqu', 'dinghun']);
 /** 丧葬（与 server/xiangzhu.ts ZANG 同）：可填坟的坐山、过世的人的生日（第四轮 B-25、B-26）。 */
 export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
+/** 成服戴孝、除灵在家里办，不看坟的坐山（1.27.0，D-0023 第 7 点；同 server/xiangzhu.ts FEN_NO）。 */
+export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling']);
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
 /** 某天往后 n 天。 */
 export const shiftDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -108,7 +110,8 @@ export function pickArgs(i: PickInput) {
   // 第六轮 B-08：考试、理发、看病等只按去办的那个人算，不带另一位
   const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : FOR_WHO.has(event) && famZhu?.gz ? { ...famZhu, nv: undefined, who: [famZhu.who?.[0] ?? '你', famZhu.who?.[0] ?? '你'] } : famZhu;
   const fen = i.fen;
-  const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { gz: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen ? { fen } : {}) } : undefined;
+  // 1.27.0（D-0023 第 6、7 点）：过世的人的生年发 wang；成服戴孝、除灵在家里办，不看坟的坐山
+  const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { wang: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen && !FEN_NO_EV.has(event) ? { fen } : {}) } : undefined;
   // 宝宝的事还没填孩子：不按大人的出生年算（D-0021 第 21 点）；第五轮 B-27：订婚选了别人的生肖，不夹「我家」
   const zhu: Zhu | undefined = unpicked ? undefined : kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : zangZhu ?? adultZhu;
   return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };

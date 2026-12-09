@@ -253,11 +253,13 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const suiZhi = f.yearZhi;
   // 我家
   // 葬事按坟的坐山（fen）挑时辰，不用房子坐山；不在房子（店、坟）里办的事不看朝向（1.23.0 B-07）
-  const zz0 = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen } : zhu;
+  // 1.27.0：填了过世的人（wang）按过世的人避冲（同日子那一层）
+  const zz0 = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen, gz: zhu.wang ?? zhu.gz } : zhu;
   const zz1 = event && zz0 && !houseHour(event) ? { ...zz0, shan: undefined } : zz0;
   const zz = event && zz1 && PERSONAL.has(event) ? { ...zz1, nv: undefined } : zz1;
   const xz = event && zz && (zz.gz || zz.shan || zz.nv) ? xzHours(f, zz, event) : undefined;
-  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz || couple?.brideGz : undefined;
+  // 1.27.0（第六轮，主会话转）：安床只有确有女命（nv：妻子，或一个人且填了女）才查六十女、埋儿杀；一个男的、没填性别的不拿他的生年当女命
+  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || couple?.brideGz : undefined;
   const maier = woman ? MAIER.get(woman) : undefined;
   // 1.23.0（C-07）：六十女「时辰勿取」接进时辰盘，婚嫁、安床最多算凶（同埋儿时）
   const nvShi = woman ? nvShiJi(f, woman) : [];
@@ -320,7 +322,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (h === po) bad.push('时破（与日支相冲；协纪：破、刑、害则凶）');
     if (h === xing) {
       bad.push('时刑（与日支相刑；协纪：破、刑、害则凶）');
-      notes.push('时刑注意：这个时辰与当天相刑，只作提醒，不改等级');
+      // 第六轮 A-30：日与时相刑照《协纪》「破、刑、害则凶」算进等级（只提醒的是和家里人、坐向相刑）
+      notes.push('时刑注意：这个时辰与当天相刑，《协纪》说破、刑、害则凶，已算进等级');
     }
     if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
     if (wubuyuXj.includes(h)) bad.push('五不遇（时干克日干），诸事不宜');
@@ -479,14 +482,15 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       }
     // 1.23.0（C-06、C-08）：婚嫁两位新人都看——冲新郎或新娘生肖的最多算凶（只填生肖也看），与新人生肖相害的降一等
     let downXz = false;
-    if (event === 'jiaqu' && couple)
+    // 1.27.0（第六轮 C-10、F-37）：订婚定亲选了新人生肖（只选一方也算）的，时辰冲新人的同样最多算凶（相害只婚嫁降等）
+    if ((event === 'jiaqu' || event === 'dinghun') && couple)
       for (const [who, z] of [['新娘', couple.bride], ['新郎', couple.groom]] as const) {
         if (!z) continue; // 只知道一方：只看这一方（1.25.0 F-44）
         if (chong(h, z) && !x?.why.includes(`时支${h}冲本命${z}`)) {
           capXz = true;
           bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
         }
-        if (LIUHAI[z] === h) {
+        if (event === 'jiaqu' && LIUHAI[z] === h) {
           downXz = true;
           bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）`);
         }

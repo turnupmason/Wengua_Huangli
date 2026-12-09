@@ -59,7 +59,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       // 提醒：详情「留意」各条都进分享（认得的写成短句）
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       for (const x of detailCautions(j, ev, o.shan)) {
-        const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && i.code === (x.raw.match(/^归忌日/) ? 'gj' : i.code));
+        const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）
         expect(text.includes(x.text.replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有

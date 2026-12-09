@@ -82,7 +82,8 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
   return (await res.json()) as T;
 }
 
-const LEAF_KEY = 'huangli.days.v1';
+// v2：1.27.0 撕页带每件事的等级（tiers），规则集改了，旧存的不用
+const LEAF_KEY = 'huangli.days.v2';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
 const ZILIAO_V = 13; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
@@ -149,11 +150,11 @@ export function prefetchDays(dates: string[]) {
 export const zhuWire = (z?: Zhu): Zhu | undefined => {
   if (!z) return undefined;
   const w: Zhu = {};
-  for (const k of ['gz', 'nv', 'shan', 'fen'] as const) if (z[k]) w[k] = z[k];
+  for (const k of ['gz', 'nv', 'shan', 'fen', 'wang'] as const) if (z[k]) w[k] = z[k];
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string } }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string; wg?: string[] }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu) => {
   const q = new URLSearchParams({ m: month, e: event, from });
@@ -230,7 +231,7 @@ export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
 export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[]; tuiyibu?: AlmanacJudgedData[] };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 // 最近查过的几次选日子结果存在本机，断网时还能看（第四轮 M-06）；不是会员了（403）不给旧的，登出时清掉（forgetMemberAlmanac）
-const EVENT_KEY = 'huangli.event.v1';
+const EVENT_KEY = 'huangli.event.v2'; // v2：规则集 1.27.0
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) => {
   const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`;
   return once(`m:event:${k}`, () =>
