@@ -267,6 +267,13 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const jm = jie0 ? jie0.min + tzShift : 0;
   const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500) };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
+  // 第六轮 D-0023 第 14 点（O-01）：海外（北京以西）当地这一天里已过了北京明天的交节时刻：那以后的时辰按下个月看（时冲月建、立春冲太岁按新的）；
+  // 日子（宜忌、建除）仍按北京日期
+  const [ny, nm, nd] = date.split('-').map(Number);
+  const jn = tzShift < 0 ? jieInHours(new Date(Date.UTC(ny, nm - 1, nd + 1)).toISOString().slice(0, 10)) : null;
+  const ln = jn ? jn.min + 1440 + tzShift : Infinity;
+  const nextMonth = ln > -60 && ln < 1380 ? ZHI[(ZHI.indexOf(f.monthZhi) + 1) % 12] : '';
+  const nextSui = nextMonth && jn!.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 1) % 12] : f.yearZhi;
   // 1.26.0（D-0022 第 2 点）：立春当天交节以前的时辰仍属上一年，冲太岁按旧年（与交节前按上月一致）
   const oldSui = jie?.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 11) % 12] : f.yearZhi;
   const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f) : null;
@@ -374,9 +381,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 交节前后（O-01）：时辰有一部分在交节前（子时从前一天 23 点起）就按上个月看，有一部分在交节后就按这个月看
     const pre = !!jie && (2 * i - 1) * 60 < jie.min;
     const post = !jie || (2 * i + 1) * 60 > jie.min;
-    const yueZhi = post && chong(h, monthZhi) ? monthZhi : pre && chong(h, oldMonth) ? oldMonth : '';
+    const postN = !!nextMonth && (2 * i + 1) * 60 > ln;
+    const yueZhi = postN ? (chong(h, nextMonth) ? nextMonth : '') : post && chong(h, monthZhi) ? monthZhi : pre && chong(h, oldMonth) ? oldMonth : '';
     const chongYue = !!yueZhi;
-    const suiHit = post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
+    const suiHit = postN ? (chong(h, nextSui) ? nextSui : '') : post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
+    if (postN) notes.push(`交节后：${h}时${(2 * i - 1) * 60 < ln ? '有一部分' : ''}在当地今天 ${Math.floor(ln / 60)}:${String(ln % 60).padStart(2, '0')}（北京时间明天）交${jn!.name}以后，按下个月（${nextMonth}月）`);
     const chongSui = !!suiHit;
     if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${jie!.clock}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
     if (chongYue) zb.push('冲月建');

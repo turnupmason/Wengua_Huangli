@@ -235,6 +235,8 @@ export const overseas = (at = Date.now()) => new Date(at).getTimezoneOffset() !=
  * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）后面注「（当地M月D日H时MM分）」；
  * date 是北京时间那天的公历日期。东八区（大陆、港澳、台湾、新加坡等）不注；tz 不给用设备时区。
  */
+const CN_TZ = new Set(['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei', 'ROC', '']);
+const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
@@ -243,7 +245,9 @@ export function bjLocal(text: string, date: string, tz?: string): string {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
     const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}时${p.minute}分`;
     const bj = new Date(at + 8 * 3600000);
-    return local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分` ? all : `${all}（当地${local}）`;
+    // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
+    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? all : `${all}（当地同一时间）`;
+    return `${all}（当地${local}）`;
   });
 }
 

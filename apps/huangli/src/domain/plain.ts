@@ -2,7 +2,7 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type AlmanacZonghe, type EventId } from './almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, overseas, showLabel, type AlmanacZonghe, type EventId } from './almanacShared';
 
 const BOOK: Record<string, string> = { 玉匣记: '《玉匣记》', 协纪辨方书: '《协纪辨方书》', 诹吉便览: '《诹吉便览》', 鳌头通书: '《鳌头通书》' };
 // 没在表里的书名也加书名号（AI 用户 u1、u3、u5：「董公选择日要览说不宜」）
@@ -32,7 +32,7 @@ export function leafTags(f: { huangHei: string; jianchu: string; yi?: string[]; 
   // 第四轮 A-06：黄道日而宜栏空（月忌、杨公忌、没有特别宜的事）不挂「吉利」
   // 第五轮 A-04、A-23：「黑道日（下面几件事仍宜）」和「不算吉日，但宜……」第一眼像矛盾，说成不碍事
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
-  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? '黄道日' : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，但对下面几件事不碍事' : '';
+  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? '黄道日' : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但宜少忌多' : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，但对下面几件事不碍事' : '';
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
     { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
@@ -60,6 +60,8 @@ const isSang = (label: string) => groupOf(label) === '丧葬';
  * 宜栏按常用程度排：常用事（COMMON 的次序）在前，其次别的，再次丧葬，农事畜牧最后；同一档照原来的好坏次序（第三轮 H-03、H-04：
  * 填了「我家」后宜项变多、安葬排到最前；总评说「宜搬家」，前 8 项里却找不到）。
  */
+/** 常见事（第六轮 H-34：举例先挑这些）。 */
+export const isCommonLabel = (x: string) => COMMON.includes(LABEL_ID.get(x)!);
 const yiRank = (x: string) => { const i = COMMON.indexOf(LABEL_ID.get(x)!); return i >= 0 ? i : isFarm(x) ? 300 : isSang(x) ? 200 : 100; };
 export const yiOrder = (yi: string[]) => [...yi].sort((a, b) => yiRank(a) - yiRank(b));
 /** 总评挑的几项：与宜栏同一次序，丧葬类不进总评，除非只剩丧葬类。 */
@@ -85,12 +87,19 @@ export function leafSummary(huangHei: string, yi: string[], ji: string[], day: '
   };
   // 月忌、杨公忌与「诸事不宜」同一套写法（第四轮 A-06：12/13 月忌写「平常的一天」，12/22 月忌写「诸事不宜」）
   const wang = laoJi(ji);
-  if (wang && !ji.includes('诸事不宜')) return { text: `总的来说：${day}逢${wang}（老说法里诸事不宜），大事最好另挑日子；没单独列忌的小事、日常出门可以挑下面的好时辰。`, good: false };
-  // 第五轮 H-05：黄道日又诸事不宜，头一句就说清以哪个为准
-  if (ji.includes('诸事不宜')) return { text: `总的来说：${day}${huangHei === '黄道' ? '虽是黄道日，但' : ''}诸事不宜，指大事别办；没单独列忌的小事、日常出门可以挑下面的好时辰。`, good: false };
   const huang = huangHei === '黄道' || huangHei === '可用';
+  // 第五轮 H-05：黄道日又诸事不宜，头一句就说清以哪个为准；第六轮 H-22：月忌、杨公忌、月破等诸事不宜的日子同一句（原来两种说法读着像两种轻重）
+  if (wang || ji.includes('诸事不宜')) {
+    const mark = wang || ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
+    return { text: `总的来说：${day}${huang ? '虽是黄道日，但' : ''}${mark ? `逢${mark}，` : ''}老说法诸事不宜，大事别办；小事、日常出门照常。`, good: false };
+  }
   // 第五轮 A-34：黄道而逢破日，忌一大串，不说「吉利的一天」
   if (huang && yi.length && ji.some((x) => /破日/.test(x))) return { text: `总的来说：${day}逢破日，大事不宜；只宜${top(yi)}。`, good: false };
+  // 第六轮 H-29、A-20：黄道日只宜一两件、忌一大串，不说「吉利的一天」
+  if (huang && yi.length && fewYi(yi, ji)) {
+    const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
+    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌` : ''}。`, good: false };
+  }
   if (huang && yi.length) return { text: `总的来说：吉利的一天，宜${top(yi)}。`, good: true };
   if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
@@ -114,8 +123,13 @@ export function festLead(names: string[], ji: string[]): string {
   const n = names.find((x) => x && FEST_LEAD[x]);
   if (!n) return '';
   const t = FEST_LEAD[n];
-  return `${n}：${ji.includes('出行远行') && t.includes('出门照常') ? t.replace('出门照常', '走亲戚照常；出远门（出差、旅行）最好改天') : t}。`;
+  // 第六轮 A-34：和今日页「出远门」那一行同一个判断（诸事不宜、月忌的春节也说出远门改天）
+  return `${n}：${noTravel(ji) && t.includes('出门照常') ? t.replace('出门照常', '走亲戚照常；出远门（出差、旅行）最好改天') : t}。`;
 }
+/** 这天不宜出远门（第四轮 A-25、第五轮 H-28）：书上忌出行，或诸事不宜、月忌、杨公忌。今日页「出远门」一行、节日总评共用。 */
+export const noTravel = (ji: string[]) => ji.some((x) => /出行|远行|诸事不宜|月忌日|杨公忌日/.test(x));
+/** 宜少忌多（第六轮 H-29）：宜只有一两件，忌二十件以上。 */
+const fewYi = (yi: string[], ji: string[]) => yi.length <= 2 && ji.filter((x) => LEAF_EVENT.has(x)).length >= 20;
 
 /** 九星值日（《玉匣记》金符经）白话。 */
 const STAR: Record<string, string> = {
@@ -381,8 +395,9 @@ export function plainLine(s0: string): string {
   if (s === '月破（破日）') return '这天是月破日（与本月相冲），诸事不宜';
   if (s === '月忌日') return '这天是月忌日（每月初五、十四、二十三），古书说诸事不宜';
   if (s === '杨公忌日') return '这天逢杨公忌（老说法里每年十三个左右的凶日，《玉匣记》说诸事不宜）';
-  if ((m = /^四[离绝]日（明日(\S+)）$/.exec(s))) return `明天是${m[1]}，这天是季节交替的前一天，古书说诸事不宜`;
-  if ((m = /^四[离绝]日（明日(\S+)）：(.+)$/.exec(s))) return `明天是${m[1]}，这天是季节交替的前一天（四离四绝日）：${cleanup(m[2])}`;
+  // 第六轮 D-0023 第 14 点（O-01）：日期级按北京日期，海外写明
+  if ((m = /^四[离绝]日（明日(\S+)）$/.exec(s))) return `${overseas() ? '按北京日期，' : ''}明天是${m[1]}，这天是季节交替的前一天，古书说诸事不宜`;
+  if ((m = /^四[离绝]日（明日(\S+)）：(.+)$/.exec(s))) return `${overseas() ? '按北京日期，' : ''}明天是${m[1]}，这天是季节交替的前一天（四离四绝日）：${cleanup(m[2])}`;
   if ((m = /^(\S)宿值日：《(.+?)》云「余宿不利」$/.exec(s))) return `这天值日的是${m[1]}宿；${yxjBook(m[2])}说除了它列的吉宿，其余星宿不利`;
   if ((m = /^四逆日：(\S)不行$/.exec(s))) return `这天是四逆日，古书说${m[1]}日不宜出行`;
   if (s === '黑道日') return '按《玉匣记》建除口诀，这天（满、平、收、建这类日子）算「黑道」；和上面的黄道黑道是两套说法，只影响《玉匣记》这一部书';

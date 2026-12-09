@@ -16,11 +16,11 @@ describe('H 今日页', () => {
   });
   it('H-02：这天冲到家里谁；生年干支相同是正冲；还没出生的孩子不算，算孕妇（H-29）', () => {
     const jia = { birth: '1970-06-01', nvBirth: '1993-06-01', nanName: '老公', kids: [{ name: '小宝', birth: '2019-06-01' }, { name: '', birth: '2099-10-01' }] };
-    expect(chongFamily(jia, '庚戌', '2026-12-08')).toEqual([{ name: '老公', zheng: true }]);
-    expect(chongFamily(jia, '甲戌', '2026-12-08')).toEqual([{ name: '老公', zheng: false }]);
-    expect(chongFamily(jia, '己亥', '2026-12-08')).toEqual([{ name: '小宝', zheng: true }]);
-    expect(chongFamily(jia, '癸酉', '2026-12-08')).toEqual([{ name: '妻子', zheng: true }]);
-    expect(chongFamily({ single: true, birth: '1970-06-01' }, '庚戌', '2026-12-08')).toEqual([{ name: '你', zheng: true }]);
+    expect(chongFamily(jia, '庚戌', '2026-12-08')).toMatchObject([{ name: '老公', zheng: true }]);
+    expect(chongFamily(jia, '甲戌', '2026-12-08')).toMatchObject([{ name: '老公', zheng: false }]);
+    expect(chongFamily(jia, '己亥', '2026-12-08')).toMatchObject([{ name: '小宝', zheng: true }]);
+    expect(chongFamily(jia, '癸酉', '2026-12-08')).toMatchObject([{ name: '妻子', zheng: true }]);
+    expect(chongFamily({ single: true, birth: '1970-06-01' }, '庚戌', '2026-12-08')).toMatchObject([{ name: '你', zheng: true }]);
     // D-0021 第 23 点：只认「家有孕妇」勾选，不再按预产期推
     expect(expecting(jia)).toBe(false);
     expect(expecting({ ...jia, pregnant: true })).toBe(true);

@@ -157,13 +157,33 @@ export const YI_NONE = '没有特别宜办的大事';
  * 今日分享的好时辰：与今日页「最好」同一挑法——白天（7–21 点）的大吉；白天没有大吉才列夜里的大吉并注明
  * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
  */
+/** 今日好时辰挑哪几个（首屏一行与分享同一份，第六轮 H-41）：白天的大吉，没有用夜里的大吉；都没有退到吉、次吉（H-23）。交节前的不推荐。 */
+export function todayHoursPick(hours?: ZiliaoHour[]): { pick: ZiliaoHour[]; level: '大吉' | '吉' | '次吉' | ''; far: string[] } {
+  for (const lv of ['大吉', '吉', '次吉'] as const) {
+    const best = (hours ?? []).filter((h) => h.verdict === lv && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
+    const day = best.filter((h) => isDayHour(h.zhi));
+    const pick = day.length ? day : best;
+    // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
+    if (pick.length) return { pick, level: lv, far: pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi) };
+  }
+  return { pick: [], level: '', far: [] };
+}
 export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
-  const best = (hours ?? []).filter((h) => h.verdict === '大吉' && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-  const day = best.filter((h) => isDayHour(h.zhi));
-  const pick = day.length ? day : best;
-  // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
-  const far = pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
-  return pick.length ? `好时辰：${pick.map(hourLabel).join('、')}${far.length ? `（坐车、开车出远门的避开${far.join('、')}时）` : ''}` : undefined;
+  const { pick, level, far } = todayHoursPick(hours);
+  return pick.length ? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：${pick.map(hourLabel).join('、')}${far.length ? `（坐车、开车出远门的避开${far.join('、')}时）` : ''}` : undefined;
+}
+/** 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：7–11、13–15 点（辰、巳、未时）」，和分享同一组时辰。 */
+export function todayHoursShort(hours?: ZiliaoHour[]): string | undefined {
+  const { pick, level, far } = todayHoursPick(hours);
+  if (!pick.length) return undefined;
+  const spans: [number, number][] = [];
+  for (const h of byClock(pick)) {
+    const a = (('子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) * 2 + 23) % 24);
+    const last = spans[spans.length - 1];
+    if (last && last[1] === a) last[1] = (a + 2) % 24;
+    else spans.push([a, (a + 2) % 24]);
+  }
+  return `好时辰${level === '大吉' ? '' : `（${level}）`}：${spans.map(([a, b]) => `${a}–${b}`).join('、')}点（${pick.map((h) => h.zhi).join('')}时）${far.length ? `，出远门避开${far.join('')}时` : ''}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */

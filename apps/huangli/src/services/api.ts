@@ -62,7 +62,7 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
 
 const LEAF_KEY = 'huangli.days.v1';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
-const ZILIAO_V = 12; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮 H-26、H-27、H-30）
+const ZILIAO_V = 13; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {
@@ -144,6 +144,16 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
   for (const [k, v] of Object.entries(zhuWire(zhu) ?? {})) q.set(k, v);
   // 第四轮 P-05：生年干支、坐山放在请求体里（POST），不进网址，免得留在服务器与 CDN 的访问日志
   return once(`teaser:${q.toString()}`, () => postFree<Teaser>('/api/almanac/teaser', Object.fromEntries(q)));
+};
+/**
+ * 今日「常看的几件」「最近的好日子」（第六轮 D-0023 第 1 点）：这几件事从 date 起 n 天的等级，和选日子同一个判定（免费）。
+ * items 的新人、我家由 services/pickArgs.ts 的 pickDefaults 给（与选日子页默认按的人一样）；生年干支、坐山放请求体，不进网址。
+ */
+export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
+export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true }[] }[] }
+export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
+  const body = { d: date, n, items: items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) })) };
+  return once(`often:${JSON.stringify(body)}`, () => postFree<OftenAnswer>('/api/almanac/often', body));
 };
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';

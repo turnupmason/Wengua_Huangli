@@ -1,0 +1,135 @@
+/**
+ * 选日子按哪个人、哪对新人、哪处房子判（第六轮 D-0023 第 1 点今日侧，A-02、A-04）：
+ * 选日子页和今日「常看的几件」「最近的好日子」共用这一份，同一天同一件事得同一个结论。
+ * 只算「发给服务器的新人与我家」（couple、zhu）以及选日子页要显示的几样中间结果；不另判吉凶。
+ */
+import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
+import { defaultKid, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
+
+/** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
+export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'titai', 'duanru', 'chuaner', 'zuolan']);
+export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi']); // 第四轮 B-54：学手艺也可选
+/** 家里有孩子时默认按孩子的（第四轮 B-15，m4：入学、应试默认「自己」）。 */
+export const KID_FIRST = new Set<EventId | 'all'>(['ruxue', 'kaoshi']);
+/** 上学、考试、学手艺：「为谁办」不列不满三岁的孩子（第五轮 B-40：列出 10 天大的婴儿）。 */
+export const SCHOOL = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'xueyi']);
+/** 新人生肖只用在婚嫁、订婚（第五轮 B-02、E-26：带进搬家的请求、考试的复制文字）。 */
+export const COUPLE_EVENTS = new Set<EventId | 'all'>(['jiaqu', 'dinghun']);
+/** 丧葬（与 server/xiangzhu.ts ZANG 同）：可填坟的坐山、过世的人的生日（第四轮 B-25、B-26）。 */
+export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
+const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
+/** 某天往后 n 天。 */
+export const shiftDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+/** 本机小记忆（无痕模式等读写失败就当没有）。 */
+export function readLocal<T>(k: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem(k) || 'null') as T | null;
+  } catch {
+    return null;
+  }
+}
+
+/** 「我家」准备结婚的那一对（第四轮 B-03）：只填了一方的也带（F-44）。 */
+export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; };
+/** 这件事「为谁办」能选的孩子。 */
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
+/** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
+export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
+  if (!t) return null;
+  if (t === 'self') return -1;
+  if (t === '丈夫' || t === '妻子') return jia.single ? -1 : (t === '妻子') === wifeLead(jia) ? -1 : -2;
+  // D-0022 第 32 点：分享链接里只带孩子的生肖（「午」「午2」），不带出生年；旧链接的干支（「丙午」）照认
+  const zo = ZHI12.includes(t[0]);
+  const [g, n] = zo ? [t[0], Number(t.slice(1)) || 1] : [t.slice(0, 2), Number(t.slice(2)) || 1];
+  let c = 0;
+  const i = kids.findIndex((k) => (zo ? yearGz(k.birth)?.[1] : yearGz(k.birth)) === g && ++c === n);
+  return i >= 0 ? i : null;
+}
+/** 本机记的「为谁办」（第五轮 B-03：这件事没选过，就用上次在别的事里选的）。 */
+export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readLocal<string>(`huangli.who:${jia.name ?? ''}:${ev}`) ?? (FOR_WHO.has(ev) ? readLocal<string>(`huangli.who:${jia.name ?? ''}:*`) : null);
+
+export interface PickInput {
+  event: EventId | 'all';
+  jia: Jia;
+  today: string;
+  bride: string;
+  groom: string;
+  noWengGu?: boolean;
+  noFumu?: boolean;
+  /** 点了「用我家的生日」 */
+  fromJia?: boolean;
+  /** 选的那一处（店铺、新房）的坐山 */
+  placeShan?: string;
+  whoSel: number | null;
+  /** 链接里带的孩子生年干支（我家里没有这个孩子时） */
+  linkGz?: string;
+  fen?: string;
+  wangBirth?: string;
+}
+
+/** 选日子按谁判：新人（婚嫁、订婚）与「我家」（为谁办、店铺、丧葬的过世的人与坟）。 */
+export function pickArgs(i: PickInput) {
+  const { event, jia, today } = i;
+  const engaged = engagedOf(jia);
+  // 第五轮 C-03：新人就是「我家」里的两人时，带上出生年，时辰按六十女、孤辰寡宿再筛
+  const jiaGz = (() => {
+    if (!jia.engaged && !i.fromJia) return {};
+    const z = zhuOf(jia);
+    const g = jia.single ? (jia.sex === '男' ? z?.gz : undefined) : z?.gz;
+    const b = jia.single ? (jia.sex === '女' ? z?.gz : undefined) : z?.nv;
+    return { ...(g && i.groom && g[1] === i.groom ? { groomGz: g } : {}), ...(b && i.bride && b[1] === i.bride ? { brideGz: b } : {}) };
+  })();
+  const { bride, groom, noWengGu, noFumu } = i;
+  const couple: Couple | undefined = COUPLE_EVENTS.has(event) && (bride || groom) ? { ...(bride ? { bride } : {}), ...(groom ? { groom } : {}), ...jiaGz, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : undefined;
+  // 选的就是「我家」准备结婚的那一对
+  const ownCouple = !!engaged && engaged.groom === groom && engaged.bride === bride;
+  const kids = kidsFor(jia, event, today);
+  const forWho = KID_EVENTS.has(event) || FOR_WHO.has(event);
+  const linkGz = forWho ? i.linkGz : undefined;
+  // 另一位大人（第四轮 B-23：「大人」只代表丈夫）
+  const otherGz = !jia.single ? zhuFor(jia, event)?.nv : undefined;
+  const adultNames = zhuFor(jia, event)?.who ?? ['大人', '大人'];
+  const whoAsk = !linkGz && ((KID_EVENTS.has(event) && kids.length > 0) || (FOR_WHO.has(event) && (kids.length > 0 || !!otherGz)));
+  // 宝宝的事默认满月还没过的（没有就最小的）；入学、应试默认满三岁的孩子里最小的，没有就自己
+  const school = kids.map((k, n) => ({ k, n })).filter(({ k }) => k.birth <= shiftDay(today, -3 * 365)).sort((a, b) => (a.k.birth < b.k.birth ? 1 : -1))[0];
+  const kidDefault = KID_EVENTS.has(event) ? defaultKid(kids, today) : KID_FIRST.has(event) ? school?.n ?? -1 : -1;
+  const whoSel = i.whoSel;
+  const whoIdx = !whoAsk ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
+  const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
+  const kidGz = kid ? yearGz(kid.birth) : linkGz;
+  // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
+  const zang = ZANG_EVENTS.has(event);
+  const wangGz = zang && i.wangBirth ? yearGz(i.wangBirth) : undefined;
+  // 开业、签约只按店铺的大门朝向排时辰，没选店铺就不按朝向（D-0021 第 20 点），不拿住家的朝向顶
+  const famZhu = zhuFor(i.placeShan ? { ...jia, shan: i.placeShan } : shopHour(event) ? { ...jia, shan: undefined } : jia, event);
+  const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : famZhu;
+  const fen = i.fen;
+  const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { gz: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen ? { fen } : {}) } : undefined;
+  // 宝宝的事还没填孩子：不按大人的出生年算（D-0021 第 21 点）；第五轮 B-27：订婚选了别人的生肖，不夹「我家」
+  const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : zangZhu ?? adultZhu;
+  return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };
+}
+
+/**
+ * 不带网址参数打开选日子页时，这件事默认按谁判（今日「常看的几件」用）：新人生肖、为谁办、店铺、坟与过世的人都读本机记的，和选日子页打开时一样。
+ * 婚嫁没有新人生肖时 couple 为空（选日子页这时也没有结论）。
+ */
+export function pickDefaults(event: EventId, jia: Jia, today: string) {
+  const saved = readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
+  const engaged = engagedOf(jia);
+  const place = placeFrom(readPlace(), jia, event);
+  return pickArgs({
+    event,
+    jia,
+    today,
+    bride: engaged ? engaged.bride : saved?.bride || '',
+    groom: engaged ? engaged.groom : saved?.groom || '',
+    noWengGu: !!(saved?.noWengGu || (jia.engaged && jia.noWengGu)),
+    noFumu: !!(saved?.noFumu || (jia.engaged && jia.noFumu)),
+    placeShan: jia.places?.find((p) => p.name === place)?.shan,
+    whoSel: tokenIdxOf(readWhoOf(jia, event), jia, kidsFor(jia, event, today)),
+    fen: readLocal<string>('huangli.fen') ?? '',
+    wangBirth: readLocal<string>('huangli.wang') ?? '',
+  });
+}

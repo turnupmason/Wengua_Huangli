@@ -24,12 +24,25 @@ export const gzYearOf = (date: string, yearGanzhi: string) => {
 };
 
 /** 冲煞：冲某生肖（某干支），煞某方。year：这一天按立春的干支年对应的公历年（给了就换算出生年份与虚岁）。 */
-export function explainChongSha(chong: string, chongGanzhi: string, sha: string, year?: number): string {
+/**
+ * 第六轮 D-0023 第 13 点（A-21）：给了这天的日柱 dayGz，正冲按天克地冲说（天干相克、地支相冲的那几个生年，与「冲不冲你」、选日子同一口径）；
+ * 其余属这个生肖的只是同属相，当天留意即可。不给 dayGz 照旧写「生于某干支年的人尤其如此」。H-36：「或 1950」补空格。
+ */
+export function explainChongSha(chong: string, chongGanzhi: string, sha: string, year?: number, dayGz?: string): string {
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
-  const ys = year ? gzBirthYears(chongGanzhi, year) : [];
-  const born = ys.length ? `（公历 ${ys.map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或')}；立春前出生的算上一年）` : '';
-  return `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${born}，属${animal}的人这天办大事宜谨慎；凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
+  const zhi = ZHI[ANIMAL.indexOf(animal)];
+  const zheng = dayGz ? Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])) : [chongGanzhi];
+  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
+  const born = zheng.map((g) => `${g}${yrs(g) ? `（公历 ${yrs(g)}）` : ''}`).join('、');
+  const fold = year ? '；立春前出生的算上一年' : '';
+  const sha2 = `凶煞在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门朝的方向，和你家大门朝哪边不是一回事）。`;
+  return dayGz
+    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲，古书说最要避开${fold}；其余属${animal}的只是同属相，当天留意即可。${sha2}`
+    : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历 ${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
 }
+const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
+const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+const ganKe = (a: string, b: string) => KE[WX[a]] === WX[b] || KE[WX[b]] === WX[a];
 
 /** 彭祖百忌：十天干、十二地支各一句，白话说这天不宜做什么。 */
 const PENGZU_GAN: Record<string, string> = {

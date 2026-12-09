@@ -17,7 +17,7 @@
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
-import { EVENT_LIST, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { EVENT_LIST, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { EVENTS as YXJ_EVENTS, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -551,6 +551,40 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null }, ...dayOf };
 }
 
+/**
+ * 今日「常看的几件」与「最近的好日子」（第六轮 D-0023 第 1 点，A-02、A-03、A-04）：这几件事从 date 起 n 天每天的等级，
+ * 和选日子同一个判定（judgedOf，含交节封顶、我家、新人），不另写一份规则。免费（今日页本来免费）；只给等级，不给理由。
+ * none：这天没有能用的时辰（交节当天封顶成「平」的），今日页写明，不当好日子。
+ */
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[]): { days: { date: string; tiers: { tier: ZongTier; none?: true }[] }[] } {
+  return {
+    days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
+      date: d,
+      tiers: items.map(({ e, couple, zhu }) => {
+        const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple);
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}) };
+      }),
+    })),
+  };
+}
+const OFTEN_MAX = 12;
+const OFTEN_DAYS = 8;
+/** POST /api/almanac/often { d, n?, items: [{ e, couple?, zhu? }] }：参数与会员接口同样校验（生年干支、坐山，生日不上传）。 */
+export function answerOften(body: unknown): Answer {
+  if (!isObject(body) || !validDay(body.d) || !Array.isArray(body.items) || !body.items.length || body.items.length > OFTEN_MAX) return { status: 400, body: { error: 'bad-request' } };
+  const n = body.n === undefined ? 1 : Number(body.n);
+  if (!Number.isInteger(n) || n < 1 || n > OFTEN_DAYS) return { status: 400, body: { error: 'bad-request' } };
+  const items: { e: EventId; couple?: Couple; zhu?: Zhu }[] = [];
+  for (const it of body.items) {
+    if (!isObject(it) || typeof it.e !== 'string' || !EVENTS.has(it.e)) return { status: 400, body: { error: 'bad-request' } };
+    const couple = coupleOf(it.couple);
+    const zhu = zhuOf(it.zhu);
+    if (couple === null || zhu === null || (it.e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
+    items.push({ e: it.e as EventId, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) });
+  }
+  return { status: 200, body: oftenOf(body.d, n, items) };
+}
+
 /** 会员部分：已核过会员资格之后。 */
 export function answerMember(body: unknown): Answer {
   if (!isObject(body)) return { status: 400, body: { error: 'bad-request' } };
@@ -750,6 +784,7 @@ export async function handleAlmanacRequest(
       const body = await req.json().catch(() => null);
       return isObject(body) ? answerTeaser((k) => (typeof body[k] === 'string' ? (body[k] as string) : null)) : { status: 400, body: { error: 'bad-request' } };
     }
+    if (req.method === 'POST' && req.path === '/api/almanac/often') return answerOften(await req.json().catch(() => null));
     if (req.method === 'POST' && req.path === '/api/almanac/trial') return answerTrial(await req.json().catch(() => null));
     if (req.method === 'POST' && req.path === '/api/almanac/verify') return answerVerify(await req.json().catch(() => null), env.shareKey);
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
