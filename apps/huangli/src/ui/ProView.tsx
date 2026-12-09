@@ -1069,6 +1069,8 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   // 竖排红单整张排进一页 A4（第四轮 G-01）：内容多就逐步缩字，缩到六成还放不下就提示
   const body = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(false);
+  // 第五轮 G-21（k20）：红底用 print-color-adjust 强制印出，打印设置里不勾「背景图形」也照印；要省红墨或印在红纸上的，勾「不印红底」
+  const [noBg, setNoBg] = useState(false);
   useLayoutEffect(() => {
     const b = body.current;
     if (!b) return;
@@ -1142,13 +1144,19 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
             竖排红单
           </label>
         )}
+        {red && (
+          <label className="ps-style">
+            <input type="checkbox" checked={noBg} onChange={(e) => setNoBg(e.target.checked)} />
+            不印红底（印在红纸上，或白纸省红墨）
+          </label>
+        )}
         {/* 第五轮 G-05：手机上竖排红单只是缩小的整页预览，说一句怎么看清 */}
-        <span>{red ? '竖排红单排一页 A4，红底铺满整页。要印出红底，请在打印设置里勾选「背景图形」、边距选「无」；直接印在红纸上的不必勾。手机上看是缩小的整页，字看不清的点「存成图片」后放大看。' : '预览即打印内容（A4；手机上按屏宽排开便于看，打印仍是 A4）'}</span>
+        <span>{red ? `竖排红单排一页 A4，${noBg ? '不印红底，只印黑字' : '红底铺满整页；印在红纸上或想省红墨的，勾「不印红底」'}。打印设置里边距选「无」。手机上看是缩小的整页，字看不清的点「存成图片」后放大看。` : '预览即打印内容（A4；手机上按屏宽排开便于看，打印仍是 A4）'}</span>
         {red && tight && <span className="pro-warn" role="alert">内容太多，竖排一页放不下：请删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由，或改用横排。</span>}
       </div>
       {red ? (
         // 竖排红单（第三轮 G-32）：从右往左读；公历日期写汉字；馆址、电话、盖章处在最左
-        <article className="print-sheet ps-red" aria-label="客户日课表">
+        <article className={`print-sheet ps-red${noBg ? ' is-nobg' : ''}`} aria-label="客户日课表">
           <div className="ps-red-body" ref={body}>
             <h1>{KE_TYPES[c.type].label}</h1>
             {meta && <p className="ps-red-meta">{r(meta)}</p>}

@@ -132,6 +132,7 @@ describe('周公解梦：第三轮试用', () => {
     expect(e('日月照身得重位')).toBe('能当上重要的职位。');
     expect(e('河水沙石益文章')).toBe('读书写作会进步。');
     expect(e('天愈铙益寿命吉')).toBe('这句有的字意思不明，暂不解释。');
+    expect(e('自跌水中不出凶')).toMatch(/^梦见自己跌进水里出不来，/); // 第五轮 J-23
   });
   it('总评给一句结论；西方条目名被包含的只说一次（第四轮 I-02 I-41）', () => {
     const r = matchZhougong(all, '梦见一条蛇');
@@ -150,7 +151,8 @@ describe('周公解梦：第四轮试用', () => {
     expect(hit('梦见自己搬进新房子，房间里很亮')).not.toContain('屋宅无人主死亡');
     expect(hit('梦见一条蛇')).not.toEqual(expect.arrayContaining(['蛇随人去妻外心']));
     expect(hit('梦见一条蛇')).not.toEqual(expect.arrayContaining(['龙蛇杀人主大凶']));
-    expect(hit('梦见自己生孩子')).toEqual([]);
+    expect(hit('梦见自己生孩子')).toEqual(['新生男女主大吉']); // 第五轮 I-07：生孩子对上「新生男女」
+    expect(hit('梦见生了个女儿')).toEqual(['新生男女主大吉']);
     expect(hit('梦到怀孕')).toEqual([]);
     expect(hit('梦见蛇盘在床上')[0]).toBe('蛇绕身者生贵子');
   });

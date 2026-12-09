@@ -7,12 +7,12 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, TRIAL_TOOLS, toolSaved, toolTried, searchHints, searchNotes, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
-import { AlmanacLock, ChunkFailed, useRemote } from '../common';
+import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, type MdLinks } from './Markdown';
 import { dayGz } from '../../domain/ganzhi';
 
@@ -20,7 +20,7 @@ import { dayGz } from '../../domain/ganzhi';
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 import '../../dianji.css';
 
-const Tools = lazy(() => import('./Tools').catch(() => ({ default: ChunkFailed })));
+const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
 
 export const TOOLS = [
   { id: 'qiming', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },

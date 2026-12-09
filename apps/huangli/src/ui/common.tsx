@@ -2,7 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, useEffect, useLayoutEffect, useReducer, useState, type ComponentType, type ReactNode } from 'react';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu } from '../services/api';
 import { chongFamily, familyGz, gzOfYear, setWho, useJia, zhuFor } from '../services/jia';
@@ -607,16 +607,55 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
 }
 
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
-export function ChunkFailed() {
+/** retry：重新取这一块（lazyRetry 给）；auto：断网时没取到的，现在已连上网就自动再取一次。 */
+export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean }) {
   // 网络回来自动再试（第四轮 M-07：选日子会自动，推算、典籍要手点）
   useEffect(() => {
-    const on = () => location.reload();
-    window.addEventListener('online', on);
-    return () => window.removeEventListener('online', on);
-  }, []);
+    if (auto && navigator.onLine) return retry();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [retry, auto]);
   return (
     <p className="alm-state is-error" role="alert">
-      这一页没打开：网络可能断了或太慢，连上网会自动再试。<button type="button" onClick={() => location.reload()}>重试</button>
+      这一页没打开：网络可能断了或太慢，连上网会自动再试。<button type="button" onClick={retry}>重试</button>
     </p>
   );
+}
+
+/**
+ * 按需加载的栏目：没取到时显示 ChunkFailed；连上网或点「重试」只重新取这一块，不整页重载
+ * （第五轮 M-19：原来连网就整页重载，和刚点的栏目抢，落回断网时那一页）。只是这一块没取到的，再取能成（Chromium、WebKit 实测）。
+ */
+const reload = () => location.reload();
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+  const subs = new Set<() => void>();
+  const make = () =>
+    lazy(() =>
+      load().then(
+        (c) => ({ default: c }),
+        () => {
+          // 断网时没取到的，连上网再取这一块；连上网再取还失败（它依赖的块断网时也失败过，浏览器记着），整页重载一次；
+          // 联网时就没取到的，「重试」整页重载
+          const off = !navigator.onLine;
+          if (!off && soft) reload();
+          return { default: (() => <ChunkFailed retry={off ? again : reload} auto={off} />) as ComponentType<P> };
+        },
+      ),
+    );
+  let soft = false;
+  let L = make();
+  function again() {
+    soft = true;
+    L = make();
+    subs.forEach((f) => f());
+  }
+  return function Retry(props: P) {
+    const [, bump] = useReducer((n: number) => n + 1, 0);
+    // 布局阶段就登记：子组件 ChunkFailed 一挂上就可能自动再取（auto），要在它的 useEffect 之前登记好
+    useLayoutEffect(() => {
+      subs.add(bump);
+      return () => void subs.delete(bump);
+    }, []);
+    return <L {...props} />;
+  };
 }
