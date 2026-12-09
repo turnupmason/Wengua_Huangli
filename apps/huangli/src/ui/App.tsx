@@ -186,7 +186,7 @@ export function App() {
   const tab = route.page;
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '出日课', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">
@@ -220,7 +220,7 @@ export function App() {
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开出日课…</p>}>
+          <Suspense fallback={<p className="alm-state" role="status">正在打开日课单…</p>}>
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
@@ -255,7 +255,7 @@ export function App() {
 const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
-  { page: 'pro', href: '#/pro', label: '出日课', hint: '给择日师傅：承接委托、筛日、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
+  { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师傅承接委托、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
   { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、八字合婚、解梦、房子朝向配日子', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
 ];

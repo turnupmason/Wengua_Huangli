@@ -87,11 +87,11 @@ describe('G-32 馆址电话、导出导入', () => {
     const old = { ...a, id: 'K20261208-BBBB' } as Partial<Commission>;
     delete old.fen; // 旧数据没有新字段也收
     const text = exportText([a, old as Commission]);
-    expect(importText(text)).toEqual({ added: 2, skipped: 0, bad: 0, ok: true });
+    expect(importText(text)).toEqual({ added: 2, skipped: 0, bad: 0, long: 0, ok: true });
     expect(loadCommissions().map((c) => c.id).sort()).toEqual(['K20261208-AAAA', 'K20261208-BBBB']);
     saveCommission({ ...a, client: '本机改过（虚构）' });
     const r = importText(JSON.stringify({ commissions: [a, { id: 'x', type: 'toString' }, 'junk'] }));
-    expect(r).toEqual({ added: 0, skipped: 1, bad: 2, ok: true });
+    expect(r).toEqual({ added: 0, skipped: 1, bad: 2, long: 0, ok: true });
     expect(loadCommissions().find((c) => c.id === a.id)!.client).toBe('本机改过（虚构）');
     expect(importText('不是 JSON')).toBeNull();
     expect(importText('{"a":1}')).toBeNull();

@@ -59,7 +59,7 @@ describe('竖排与纪年（G-15、G-40）、交节（G-20）', () => {
 describe('先后次序（G-13）', () => {
   it('签约离开业太近、入宅后很久才安床，都提醒', () => {
     expect(orderWarnings('kaiye', at({ qiyue: '2026-12-17', kaiye: '2026-12-18' })).map((w) => w.text).join()).toContain('只隔 1 天');
-    expect(orderWarnings('kaiye', at({ qiyue: '2026-12-19', kaiye: '2026-12-18' }))[0].text).toContain('一般早于开业');
+    expect(orderWarnings('kaiye', at({ qiyue: '2026-12-19', kaiye: '2026-12-18' }))[0].text).toContain('排在了签约交易（12月19日）之前');
     expect(orderWarnings('ruzhai', at({ banjia: '2027-03-01', anchuang: '2027-03-26' }))[0].text).toContain('之后 25 天');
     expect(orderWarnings('ruzhai', at({ banjia: '2027-03-01', anchuang: '2027-03-03' }))).toEqual([]);
   });
@@ -71,9 +71,9 @@ describe('导入覆盖（G-26）', () => {
     const a = { ...newCommission('ruzhai', '2027-01'), client: '甲先生（虚构）' };
     saveCommission(a);
     const text = exportText([{ ...a, client: '乙女士（虚构）' }]);
-    expect(importText(text)).toEqual({ added: 0, skipped: 1, bad: 0, ok: true });
+    expect(importText(text)).toEqual({ added: 0, skipped: 1, bad: 0, long: 0, ok: true });
     expect(loadCommissions()[0].client).toBe('甲先生（虚构）');
-    expect(importText(text, true)).toEqual({ added: 1, skipped: 0, bad: 0, ok: true });
+    expect(importText(text, true)).toEqual({ added: 1, skipped: 0, bad: 0, long: 0, ok: true });
     expect(loadCommissions()).toHaveLength(1);
     expect(loadCommissions()[0].client).toBe('乙女士（虚构）');
   });
