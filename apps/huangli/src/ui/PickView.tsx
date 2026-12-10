@@ -1486,7 +1486,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
             );
           })()}
           <details className="alm-orig">
-            <summary>点击看各书判定一览</summary>
+            <summary>点开看各书判定一览</summary>
             {/* 第五轮 A-11：这一票用的是《鳌头》的专门名单时，一览里也写《鳌头》，不写玉匣记 */}
             {j.zonghe?.why.filter((r) => !(r.startsWith('《玉匣记》专讲胎头') && j.ji.some((x) => /^(初五|三十)日剃胎头/.test(x)))).map((r) => <p key={r}>{origLine(sb === '《玉匣记》' || !r.startsWith('说宜：') ? r : r.replace(/玉匣记/g, `${sb.slice(1, -1)}（专门名单）`))}</p>)}
             {/* 第四轮 F-16：剃胎头的两说只在相关那天列 */}
@@ -1526,7 +1526,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           {/* D-0021 第 17 点（C-08）：开席不择时，婚嫁、满月酒、宴客只说一行 */}
           {(ev === 'jiaqu' || banquet) && <p className="alm-why-note">{banquetLine(data.hours)}。</p>}
           <details className="zl-item">
-            <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
+            <summary><b>时辰</b>点开看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
               <HourList hours={data.hours} name={(w) => shopWord(plainXz(w, jia.single, false, owners), shop)} />
               {data.hoursNote && (
@@ -1540,7 +1540,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
         </div>
       )}
       <details className="alm-more">
-        <summary>点击看黄黑道、建除、二十八宿、九星、彭祖百忌等细节</summary>
+        <summary>点开看黄黑道、建除、二十八宿、九星、彭祖百忌等细节</summary>
         {data ? (
           <dl className="alm-rows">
             {data.rows.map((r) => (
@@ -1598,7 +1598,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
             <span className={`alm-tag ${yxjNo ? 'is-ji' : 'is-yi'}`}>{yxjNo ? `说不宜${lbl}` : `说可以${lbl}`}</span>
           </p>
           {/* 第五轮 J-01（k18、m4）：判定一览里是按名单逐条怎么判，不是原句；F-53：理由直接写在这一栏 */}
-          <p className="alm-src">{why ? `${why}。` : ''}{sb === '《玉匣记》' ? '按名单逐条怎么判，在上面「点击看各书判定一览」里。' : `《玉匣记》没有这件事的专篇，这一票用${sb}的专门吉日名单。`}</p>
+          <p className="alm-src">{why ? `${why}。` : ''}{sb === '《玉匣记》' ? '按名单逐条怎么判，在上面「点开看各书判定一览」里。' : `《玉匣记》没有这件事的专篇，这一票用${sb}的专门吉日名单。`}</p>
           {list && (
             <details className="alm-src alm-listquote">
               <summary>{sb === '《玉匣记》' ? `《玉匣记》「${list.section}」原文` : `${list.section.replace(/（.*）$/, '')}的出处`}（点开看）</summary>
@@ -1616,7 +1616,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
             {b.note && <p className="alm-src">{b.note}</p>}
             {(b.yi.length > 0 || b.ji.length > 0 || b.jishen.length > 0 || b.xiongshen.length > 0) && (
               <details className="alm-orig">
-                <summary>点击看这部书当天还说了什么</summary>
+                <summary>点开看这部书当天还说了什么</summary>
                 {b.yi.length > 0 && <p>宜做的事：{b.yi.join('、')}</p>}
                 {b.ji.length > 0 && <p>忌做的事：{b.ji.join('、')}</p>}
                 {(b.jishen.length > 0 || b.xiongshen.length > 0) && <p>当天的吉神：{b.jishen.join('、') || '无'}；凶神：{b.xiongshen.join('、') || '无'}（神煞名照原书）</p>}

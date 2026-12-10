@@ -2,7 +2,7 @@
  * 出日课（职业择日师）：承接委托 → 各用事分别筛日 → 比较两个候选 → 定日定时 → 定稿 → 打印 A4 日课表。
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_DAY, SHAN_RING, URGENT_SANG, bjLocal, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { taishenMonthWarn } from '../domain/taishen';
 import { KE_TYPES, MANY_COMMISSIONS, byHour, afterBound, babyDays, candBound, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
@@ -285,7 +285,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       <div className="pro-start">
         {/* 第五轮 G-60：小字和里面的用事同一叫法 */}
         {(Object.keys(KE_TYPES) as KeTypeId[]).map((t) => (
-          <button key={t} type="button" onClick={() => start(t)}>新建{KE_TYPES[t].label}<small>{[...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])].join(' · ')}</small></button>
+          <button key={t} type="button" onClick={() => start(t)}>新建{KE_TYPES[t].label}<small>{[...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])].map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? ' ·' : ''}</span>{k < a.length - 1 ? ' ' : ''}</Fragment>)}</small></button>
         ))}
       </div>
       {list.length > 0 && (
@@ -1404,16 +1404,16 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
         </table>
       </div>
       <details>
-        <summary>点击看《永吉通书》{y.title}：山论与避忌</summary>
+        <summary>点开看《永吉通书》{y.title}：山论与避忌</summary>
         {y.text.map((t) => <p key={t}>{t}</p>)}
         {y.notes.map(cleanShan).filter(Boolean).map((t) => <p key={t} className="c">注：{t}</p>)}
       </details>
       <details>
-        <summary>点击看《永吉通书》造命名课</summary>
+        <summary>点开看《永吉通书》造命名课</summary>
         {y.ke.map((t) => <p key={t}>{t}</p>)}
       </details>
       <details>
-        <summary>点击看《剋择讲义》{d.shan}山总局</summary>
+        <summary>点开看《剋择讲义》{d.shan}山总局</summary>
         <p>{k.basic.join('；')}</p>
         <p>山运：{k.shanyun.join('；')}</p>
         <p>龙运：{k.longyun.join('；')}</p>
@@ -1422,7 +1422,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
         <ul>{Object.entries(k.sha).map(([n, v]) => <li key={n}><b>{n}</b> {cleanShan(v)}</li>)}</ul>
       </details>
       <details>
-        <summary>点击看《剋择讲义》{d.shan}山：时宪度、透地、三元、开禧、七政、剋择</summary>
+        <summary>点开看《剋择讲义》{d.shan}山：时宪度、透地、三元、开禧、七政、剋择</summary>
         <ul>{Object.entries(k.more).map(([n, v]) => <li key={n}><b>{n}</b> {v.join('；')}</li>)}</ul>
       </details>
     </section>

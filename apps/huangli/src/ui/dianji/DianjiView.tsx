@@ -174,13 +174,13 @@ function Home({ ctx }: { ctx: Ctx }) {
         <h1>典籍</h1>
         <p className="pro-intro">
           历代择日、合婚、风水、天文历算等典籍的要义，按领域分门，每本附摘要、目录与全文。
-          {idx && ` ${bookCount(idx)}`}
+          {idx && bookCount(idx)}
         </p>
         <SearchBox />
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。{FREE_DOCS}。
-        {lixue && <> 选日子理由里说的《历学会通》，收在《选择》卷五，<a className="dj-inline" href={lixue}>在这里读</a>。</>}
+        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>{FREE_DOCS}。
+        {lixue && <>选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></>}
       </p>
       {!idx && <IndexWait ctx={ctx} />}
       {idx && idx.fields.length > 1 && (
@@ -203,7 +203,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       )}
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
-          <h3>不知从哪读起？按要办的事先读这几篇</h3>
+          <h3><span className="nobr">不知从哪读起？</span><wbr /><span className="nobr">按要办的事先读这几篇</span></h3>
           {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
           <div className="dj-guide-tabs" role="group" aria-label="要办的事">
             {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={() => setGuide(g.id)}>{g.label}</button>)}
