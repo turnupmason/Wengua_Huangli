@@ -5,7 +5,7 @@
 ## 0. 最新状态（2026-12-09；后来的会话先读这里）
 
 ### 0.1 线上与分支
-- **【下次先看】第六轮修改到哪了（2026-12-09 晚）**：`claude/qiming` 上一个已知提交 `a942eb1`（规则集 1.27.0，vitest 1621 passed，e2e flow／pro 过）。已合：第一轮六组（r9-*）＋第二轮回归后修复 5 组（r10-fx、r10-gz、r10-pr、r10-zw、r10-jia）＋午时前半段只给婚嫁。**未合：今日组第二轮 `claude/r10-jt`**（worktree `.claude/worktrees/r10-jt`，合并 a942eb1 后在跑验证；交付 `scratchpad/fix11/jt2.md`）——它交回后先 `git merge-base --is-ancestor claude/qiming claude/r10-jt` 再快进合并、全量测试、推送。
+- **【下次先看】第六轮修改到哪了（2026-12-09 晚）**：`claude/qiming` 上一个已知提交 `a942eb1`（规则集 1.27.0，vitest 1621 passed，e2e flow／pro 过）。已合：第一轮六组（r9-*）＋第二轮回归后修复 5 组（r10-fx、r10-gz、r10-pr、r10-zw、r10-jia）＋午时前半段只给婚嫁。今日组第二轮 `claude/r10-jt`（ed8fd84）也已快进合入（vitest 1650 passed，首屏 98 个状态全过，no-code-leak 212 页过；交付 `scratchpad/fix11/jt2.md`）。第二轮六组全部合完。
   - 独立回归第一次结果（`scratchpad/regress6/`）：第六轮 551 条过 428、不过 61；第五轮已修 561 条过 543、不过 15；新发现 59。不过与新发现已全部派给第二轮修复（`fix11/BRIEF2.md`，各组交付 `fix11/*2.md`）。
   - **下一步（创始人 2026-12-09：等用量恢复再做）**：缩小版第二次回归——只走这 135 条（`regress6/FAILS.md`、`regress6/NEW.md`）加按改动页面抽查第一轮已过条目，约 5 组；版式类（浮条、顶栏、首屏、日历首屏、红单预览）等创始人新界面合入后再一次性回归，同时重量首屏四样、重拍官网样图（`docs/site/site-shots.cjs`）。全部过了才问创始人合主线。
   - 创始人正在另一处更新界面（UI），代码里出现界面变动属正常；合并时保留创始人的界面，只套文字与逻辑。
