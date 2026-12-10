@@ -969,7 +969,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </>
             ) : kidPast ? (
               // 第六轮回归 F-98：满月酒、剃胎头只看满月后 30 天（D-0023 第 15 点），过了这段的月份不说「最近的好日子是本月某天」
-              <>{kidName}{eventLabel(event)}一般在{kidFrom === manyueFrom ? '满月' : '那天'}后 {KID_SPAN} 天内办（{md(kidFrom!)}到{md(shiftDay(kidFrom!, KID_SPAN))}），这个月已过了这段时间；还想这个月办的，点日历上的日子看等级</>
+              <>{kidName}{eventLabel(event)}一般在{kidFrom === manyueFrom ? '满月' : '那天'}后 {KID_SPAN} 天内办（{[kidFrom!, shiftDay(kidFrom!, KID_SPAN)].map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('到')}），这个月已过了这段时间；还想这个月办的，点日历上的日子看等级</>
             ) : goodPast ? (
               // 第四轮 F-10（k4）：不是「都已过去」，是剩下的日子都不合适
               <>
