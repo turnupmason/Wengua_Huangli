@@ -233,8 +233,9 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
   if (store.sets.length < 2 && !add) return null;
   // 第六轮 B-04：满 5 套时按钮不再悄悄消失
   return (
-    <div className="alm-jia-who alm-jia-sets" role="group" aria-label="按哪一套资料看">
-      <span className="alm-jia-label">按哪一套资料看</span>
+    <div className={`alm-jia-who alm-jia-sets${store.sets.length < 2 ? ' is-one' : ''}`} role="group" aria-label="按哪一套资料看">
+      {/* 第六轮 L-12：只有一套时不写这行标签，手机上日历往上提 */}
+      {store.sets.length >= 2 && <span className="alm-jia-label">按哪一套资料看</span>}
       {store.sets.map((x, i) => (
         <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => update((s) => pickSet(s, i))}>{x.name}</button>
       ))}
@@ -631,13 +632,13 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
               {/* 第五轮 B-18：性别、出生时刻选填，起名时一起带入 */}
               <label className="alm-jia-small">
                 性别（选填）
-                <select value={k.sex ?? ''} onChange={(e) => setKid(i, { sex: (e.target.value || undefined) as '男' | '女' | undefined })}>
+                <select aria-label="孩子的性别" value={k.sex ?? ''} onChange={(e) => setKid(i, { sex: (e.target.value || undefined) as '男' | '女' | undefined })}>
                   <option value="">不填</option>
                   <option value="男">男孩</option>
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /></label>
+              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           ))}

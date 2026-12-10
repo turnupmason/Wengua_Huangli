@@ -379,8 +379,23 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const { data, error, dataKey } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
+  // 第六轮回归（第五轮 L-26）：WebKit 点按钮不给按钮焦点（停在 body），直接打开检索地址时也在 body／main；
+  // 换页时 App 在下一帧把焦点放到 main，这里再晚一帧，免得被盖回去
   useEffect(() => {
-    if (ready && document.activeElement?.id === 'main') document.getElementById('dj-total')?.focus({ preventScroll: true });
+    if (!ready) return;
+    // 焦点还在页头、body 上才挪（正在输入框里打字时不动）；结果块可能重画一次，稍后再补两次
+    const go = () => {
+      const a = document.activeElement as HTMLElement | null;
+      if (!a || a === document.body || a.id === 'main') document.getElementById('dj-total')?.focus({ preventScroll: true });
+    };
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => (r2 = requestAnimationFrame(go)));
+    const t = [250, 800].map((ms) => setTimeout(go, ms));
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+      t.forEach(clearTimeout);
+    };
   }, [ready]);
   useEffect(() => {
     const pos = ready && lastSearch();

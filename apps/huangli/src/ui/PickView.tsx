@@ -84,9 +84,13 @@ const isChong = (a: string, b: string) => !!a && !!b && ('子丑寅卯辰巳午�
 const lateOf = (j: Pick<Judged, 'cautions' | 'date'>) => bjLocal(lateHead(j.cautions), j.date);
 /** 台湾的连假：周末落在假期里的写「连假」，不写成那个节日本身（第五轮 F-26：12/26 周六写成行宪纪念日）。 */
 const TW_DAY: [string, string][] = [['开国纪念日', '01-01'], ['和平纪念日', '02-28'], ['国庆日', '10-10'], ['光复', '10-25'], ['行宪纪念日', '12-25']];
+/** 手机宽度（≤680，底部标签栏那一档）。 */
+const PHONE = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 680px)').matches;
 const holText = (d: string, h: Holiday, tw: boolean) => {
   if (h.work) return '调休上班';
   const fix = tw ? TW_DAY.find(([k]) => h.name.includes(k)) : undefined;
+  // 第六轮 R-07：马来西亚只在部分州放的写「部分州放假」
+  if (/，部分州$/.test(h.name)) return `部分州放假（${h.name.replace(/，部分州$/, '')}）`;
   return fix && !h.name.includes('补假') && weekday(d) % 6 === 0 && d.slice(5) !== fix[1] ? `周末连假（${h.name}）` : `假日（${h.name}）`;
 };
 /** 整年降级的项目（与 server/almanac.ts 的 YEAR_DOWN 同）：婚凶年、太岁冲新人；房子朝向逢年克山家、阴府太岁。 */
@@ -715,30 +719,34 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {event === 'banjia' && !placeHit && <small>现在按家挑；要搬进的是另一处，就点它。</small>}
           </p>
         )}
-        {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
-        {shopHour(event) && !placeAsk && member && <p className="alm-src">推荐时辰没有按大门朝向排：开业、签约按店铺（分店）的大门朝向排时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就会按店门排；住家的朝向不用在这里。</p>}
-        {event === 'kaiye' && kaishi && <p className="alm-src">过年开市：民间习俗正月初四到初八开市，各地不一（有的初五接财神）；这是习俗，这里按古书挑日子，等级不因此改变。</p>}
-        {/* 第四轮 F-25、F-29（k4、k7）、F-27（k15）、F-57（k3）、F-71（k17）：这件事看的是哪一步、和别的事怎么配 */}
-        {event === 'banjia' && <p className="alm-src">要先装修再入住的，先在「室内装修」（楼房、旧房）或「破土动工」（新建、自建房）里定开工的日子，再挑之后的入宅日子。搬家当天要安床的，安床另看「安床」这件事，两件都合适的日子最好。</p>}
-        {/* 第五轮 F-20：平常出门不用挑日子 */}
-        {event === 'chuxing' && <p className="alm-src">看的是出发那一天；<span className="alm-nw">回程的日子</span>不在这里挑。平常出门不用挑日子，这里挑的是出远门、回老家这类讲究的日子；不是好日子也可以照常出门。</p>}
-        {/* 1.25.0（D-0021 第 13 点，F-21）：动土装修拆成两件 */}
-        {/* 第五轮 A-38：刷墙统一看「室内装修」 */}
-        {event === 'dongtu' && <p className="alm-src">破土、打地基、新建或自建房开工看这一件，要看房子坐向当年、当月犯不犯煞；楼房、旧房里面装修看「室内装修」，整栋拆了重盖看「修造起房」。</p>}
-        {/* 第五轮 F-15：古书没有单讲室内装修的，借动土修造的吉日、忌日看 */}
-        {event === 'zhuangxiu' && <p className="alm-src">楼房、旧房里面装修（吊顶、铺地砖、刷墙、换门窗）看这一件：只看日子本身和家里人的出生年，不看房子朝向；要破土、打地基、新建的看「破土动工」。古书没有专讲室内装修的篇章，装修也算动工，所以借「动土」「修造」的吉日和忌日（如土瘟日）来看，挑出的日子和「破土动工」很像。</p>}
-        {event === 'maifang' && <p className="alm-src">买铺位、买车位、买地也看这一件。</p>}
-        {/* 第六轮 F-85：成服一般当天或次日就办，照节令那样先说 */}
-        {event === 'chengfu' && <p className="alm-src">成服戴孝一般在过世当天或第二天就办，不另择日；这里给要另挑日子的人参考（在家里办，不看坟的朝向）。</p>}
-        {event === 'chuling' && <p className="alm-src">除灵在家里办，不看坟的朝向，只看日子和过世的人。</p>}
-        {event === 'qiusi' && <p className="alm-src">这里挑的是去庙里求子、拜神祈求子嗣的日子，不是挑同房受孕的日子。</p>}
-        {/* 第六轮 Q-22（k16）：快捷按钮叫「考试面试」，这里也说面试 */}
-        {event === 'kaoshi' && <p className="alm-src">考试、面试的日子一般是定好的，定了就照常去，不用改；这里最多用来挑报名、动身去考场的日子；考试、面试当天几点出门，看详情里的时辰；入职报到看<a className="dj-inline" href="#/pick?e=shangren">「上任入职」</a>。</p>}
-        {/* 第五轮 F-95：看病页常驻 */}
-        {event === 'qiuyi' && <p className="alm-src">看病、手术、体检以医生安排为准，急病马上去；这里只给不急、能自己定日子的参考。</p>}
-        {/* 第五轮 F-02：初一、十五拜神不用挑日子 */}
-        {event === 'qifu' && <p className="alm-src">初一、十五和神诞上香拜神，照习俗当天去，不用挑日子；这里挑的是另外择日的祈福、还愿。</p>}
-        {(event === 'saomu' || event === 'jisi') && <p className="alm-src">清明、冬至、中元、除夕按节令{event === 'saomu' ? '上坟' : '祭祖'}的，照习俗当天办，不用挑日子；这里挑的是另外择日{event === 'saomu' ? '扫墓、修坟' : '拜祭'}的日子。</p>}
+        {/* 第六轮 L-12：手机上这件事的说明先折成一行，日历往上提（k13：说明能折起来）；桌面照旧展开 */}
+        <details className="alm-notes" open={!PHONE || undefined}>
+          <summary>关于「{eventLabel(event)}」，先看这几句</summary>
+          {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
+          {shopHour(event) && !placeAsk && member && <p className="alm-src">推荐时辰没有按大门朝向排：开业、签约按店铺（分店）的大门朝向排时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就会按店门排；住家的朝向不用在这里。</p>}
+          {event === 'kaiye' && kaishi && <p className="alm-src">过年开市：民间习俗正月初四到初八开市，各地不一（有的初五接财神）；这是习俗，这里按古书挑日子，等级不因此改变。</p>}
+          {/* 第四轮 F-25、F-29（k4、k7）、F-27（k15）、F-57（k3）、F-71（k17）：这件事看的是哪一步、和别的事怎么配 */}
+          {event === 'banjia' && <p className="alm-src">要先装修再入住的，先在「室内装修」（楼房、旧房）或「破土动工」（新建、自建房）里定开工的日子，再挑之后的入宅日子。搬家当天要安床的，安床另看「安床」这件事，两件都合适的日子最好。</p>}
+          {/* 第五轮 F-20：平常出门不用挑日子 */}
+          {event === 'chuxing' && <p className="alm-src">看的是出发那一天；<span className="alm-nw">回程的日子</span>不在这里挑。平常出门不用挑日子，这里挑的是出远门、回老家这类讲究的日子；不是好日子也可以照常出门。</p>}
+          {/* 1.25.0（D-0021 第 13 点，F-21）：动土装修拆成两件 */}
+          {/* 第五轮 A-38：刷墙统一看「室内装修」 */}
+          {event === 'dongtu' && <p className="alm-src">破土、打地基、新建或自建房开工看这一件，要看房子坐向当年、当月犯不犯煞；楼房、旧房里面装修看「室内装修」，整栋拆了重盖看「修造起房」。</p>}
+          {/* 第五轮 F-15：古书没有单讲室内装修的，借动土修造的吉日、忌日看 */}
+          {event === 'zhuangxiu' && <p className="alm-src">楼房、旧房里面装修（吊顶、铺地砖、刷墙、换门窗）看这一件：只看日子本身和家里人的出生年，不看房子朝向；要破土、打地基、新建的看「破土动工」。古书没有专讲室内装修的篇章，装修也算动工，所以借「动土」「修造」的吉日和忌日（如土瘟日）来看，挑出的日子和「破土动工」很像。</p>}
+          {event === 'maifang' && <p className="alm-src">买铺位、买车位、买地也看这一件。</p>}
+          {/* 第六轮 F-85：成服一般当天或次日就办，照节令那样先说 */}
+          {event === 'chengfu' && <p className="alm-src">成服戴孝一般在过世当天或第二天就办，不另择日；这里给要另挑日子的人参考（在家里办，不看坟的朝向）。</p>}
+          {event === 'chuling' && <p className="alm-src">除灵在家里办，不看坟的朝向，只看日子和过世的人。</p>}
+          {event === 'qiusi' && <p className="alm-src">这里挑的是去庙里求子、拜神祈求子嗣的日子，不是挑同房受孕的日子。</p>}
+          {/* 第六轮 Q-22（k16）：快捷按钮叫「考试面试」，这里也说面试 */}
+          {event === 'kaoshi' && <p className="alm-src">考试、面试的日子一般是定好的，定了就照常去，不用改；这里最多用来挑报名、动身去考场的日子；考试、面试当天几点出门，看详情里的时辰；入职报到看<a className="dj-inline" href="#/pick?e=shangren">「上任入职」</a>。</p>}
+          {/* 第五轮 F-95：看病页常驻 */}
+          {event === 'qiuyi' && <p className="alm-src">看病、手术、体检以医生安排为准，急病马上去；这里只给不急、能自己定日子的参考。</p>}
+          {/* 第五轮 F-02：初一、十五拜神不用挑日子 */}
+          {event === 'qifu' && <p className="alm-src">初一、十五和神诞上香拜神，照习俗当天去，不用挑日子；这里挑的是另外择日的祈福、还愿。</p>}
+          {(event === 'saomu' || event === 'jisi') && <p className="alm-src">清明、冬至、中元、除夕按节令{event === 'saomu' ? '上坟' : '祭祖'}的，照习俗当天办，不用挑日子；这里挑的是另外择日{event === 'saomu' ? '扫墓、修坟' : '拜祭'}的日子。</p>}
+        </details>
         {/* 第五轮 Q-26：订婚也按双方生肖算冲刑（D-0021），和婚嫁一样能直接选生肖 */}
         {COUPLE_EVENTS.has(event) && (
           <div className="alm-couple">
@@ -957,8 +965,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : good.length ? (
               // 第五轮 F-98：只有满月落在这个月才说「满月之后」；F-11：「平」也能办；F-79：0 天时指到全年
               <>
-                本月{manyueFrom && manyueFrom > todayStr && manyueFrom.slice(0, 7) === month ? '满月之后' : ''}宜{doLabel(event)}的好日子 <b className={top ? '' : 'is-zero'}>{top}</b> 天{flat > 0 && <>，另有 {flat} 天可以考虑（「平」也能办，只是几部书说法不一或另有小不利）</>}
+                本月{manyueFrom && manyueFrom > todayStr && manyueFrom.slice(0, 7) === month ? '满月之后' : ''}宜{doLabel(event)}的好日子 <b className={top ? '' : 'is-zero'}>{top}</b> 天{flat > 0 && <>，另有 {flat} 天可以考虑<span className="alm-calnote-ping">（「平」也能办，只是几部书说法不一或另有小不利）</span></>}
                 {/* 第六轮 F-87：全年列表在页面最下方不好找，这里一直给一个入口 */}
+                {/* 第六轮 L-01：手机上没有底部浮条，跳到候选的入口放这里 */}
+                <span className="alm-calnote-go"> <button type="button" className="dj-inline" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button></span>
                 {top ? <> <button type="button" className="dj-inline" onClick={openYear}>看全年可办的日子 ↓</button></> : <button type="button" onClick={openYear}>看全年的好日子 ↓</button>}
                 {sujiAlt && <>。这个月能办的日子都碰上民间俗忌（如春节、鬼月），想避开的，往后最近的好日子是<button type="button" onClick={() => goDate(sujiAlt)}>{Number(sujiAlt.slice(0, 4)) !== y ? `${sujiAlt.slice(0, 4)}年` : ''}{md(sujiAlt)} ›</button></>}
               </>
@@ -1040,12 +1050,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
               ].join(' ');
               return (
-                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[weekday(c.date)]}${lv ? ` ${lv}${mv ? `（${moveWhy(c.judged!)}）` : ''}` : ''}${h ? (h.work ? ' 调休上班' : ` ${h.name}放假`) : ''}${early ? ' 还没满月' : past ? ' 已过' : dingDay ? ' 满月逢丁，按古书前移一日' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
-                  {h && <i className={`alm-hol ${h.work ? 'is-work' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
+                <button key={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={() => goDate(c.date)} aria-label={`${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[weekday(c.date)]}${lv ? ` ${lv}${mv ? `（${moveWhy(c.judged!)}）` : ''}` : ''}${h ? ` ${holMod!.holidayLine(h, holRegion as HolidayRegion)}` : ''}${early ? ' 还没满月' : past ? ' 已过' : dingDay ? ' 满月逢丁，按古书前移一日' : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
+                  {/* 第六轮 R-07：只在部分州放的，「休」画虚框，图例写明 */}
+                  {h && <i className={`alm-hol${h.work ? ' is-work' : ''}${holMod?.partialHoliday(h) ? ' is-part' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
                   {marking && mv !== 0 && <i className={`alm-mv ${mv > 0 ? 'is-up' : 'is-down'}`} aria-hidden="true">{mv > 0 ? '↑' : '↓'}</i>}
                   <b>{c.day}</b>
                   {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
-                  <small className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{early ? '未满月' : dingDay ? '逢丁前移' : !c.subKind && westHol(h) ? h!.name.replace(/（.*$/, '').replace(/节$/, '').slice(0, 4) : c.sub}</small>
+                  <small className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{early ? '未满月' : dingDay ? '逢丁前移' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.sub}</small>
                   {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );
@@ -1069,6 +1080,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </>
             )}
             {holRegion && holMod && <span><i className="alm-hol-key">休</i>{REGION_NAME[holRegion]}假日</span>}
+            {holRegion && holMod && cells.some((c) => { const h = hol(c.date); return !!h && holMod.partialHoliday(h); }) && <span><i className="alm-hol-key is-part">休</i>虚框的只在部分州放</span>}
             {holRegion === 'cn' && holMod && <span><i className="alm-hol-key is-work">班</i>调休上班</span>}
           </div>
           <p className="alm-hol-pick">
@@ -1168,7 +1180,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 F-46：为谁办选了一位大人，只提醒冲不冲这一位；F-94：丧葬把通用宜忌折起来；室内装修不看房子朝向，「按我家另算」不带朝向 */}
             {/* 第五轮 F-60：免费婚嫁选了生肖，点到冲新人的日子也提醒；第六轮 A-37：放在日卡最上面，不用滚过彭祖、九星 */}
             {!member && couple && (event === 'jiaqu' || event === 'dinghun') && [couple.groom && isChong(dayZhi(selected), couple.groom) && `新郎（属${animalOf(couple.groom)}）`, couple.bride && isChong(dayZhi(selected), couple.bride) && `新娘（属${animalOf(couple.bride)}）`].filter(Boolean).map((w) => <p key={String(w)} className="alm-state is-error">这天冲{w}的生肖，{event === 'jiaqu' ? '婚嫁' : '订婚'}不选这天。</p>)}
-            <AlmanacLeaf date={selected} judged={selJudged} event={event} member={member} free={entitlement === 'free'} freeTier={teaserData?.best?.date === selected ? teaserData.best.tier : teaserData?.weekend?.date === selected ? teaserData.weekend.tier : teaserData?.day?.date === selected ? teaserData.day.tier : freeDayTier} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : NO_SHAN.has(event as EventId) && adultZhu ? { ...adultZhu, shan: undefined } : adultZhu} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : undefined} foldYiji={zang} />
+            <AlmanacLeaf date={selected} judged={selJudged} hol={hol(selected) ? holMod!.holidayLine(hol(selected)!, holRegion as HolidayRegion) : undefined} event={event} member={member} free={entitlement === 'free'} freeTier={teaserData?.best?.date === selected ? teaserData.best.tier : teaserData?.weekend?.date === selected ? teaserData.weekend.tier : teaserData?.day?.date === selected ? teaserData.day.tier : freeDayTier} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : NO_SHAN.has(event as EventId) && adultZhu ? { ...adultZhu, shan: undefined } : adultZhu} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : undefined} foldYiji={zang} />
             {/* 第五轮 F-67：搬家当天要安床的，直接去看安床 */}
             {event === 'banjia' && member && <p className="alm-src">搬家当天要安床的，安床另看：<a className="dj-inline" href={`#/pick?e=anchuang&m=${month}`}>看「安床」的日子</a>；入宅、安床想一起排，可以在「日课单」做入宅日课。</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}

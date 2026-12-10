@@ -849,7 +849,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-24：「不论办什么事」一句不再半透明（对比度不够 4.5）；「换」按钮宽也到 44；行内小链接点按区（原规则只在典籍样式里，选日子页没载入） */
 .leaf-sum small { opacity: 1; }
 .today-often-edit { min-width: 44px; min-height: 44px; }
-.app .dj-inline { padding: 11px 2px; margin: -11px -2px; }
+.app a.dj-inline { padding: 11px 2px; margin: -11px -2px; } /* 只给行内小链接；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
 /* L-20、L-03：日期、时间框（WebKit 下是文本框）用站内字体与字号，随字号档放大；不再是衬线白框 */
 :where(.app) input:where([type='date'], [type='time']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-zang input:where([type='date'], [type='time'], [type='text']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
@@ -889,3 +889,45 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 /* 第六轮回归 O-02：海外选办事地 */
 .app .zl-local .zl-where { min-height: 44px; margin: -10px 0 -10px 6px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-sm) var(--sn); cursor: pointer; }
+
+/* ---------------------------------------------------------------- 第六轮回归后（zw2） */
+/* R-07：马来西亚只在部分州放的假日，「休」画虚框（图例同）；格子里的假日短名不出格 */
+.alm-cell .alm-hol.is-part, .alm-hol-key.is-part { padding: 0 1px; border: 1px dashed currentColor; border-radius: 3px; }
+.alm-cell small.is-fest { max-width: 100%; overflow: hidden; white-space: nowrap; }
+/* 第五轮 L-21（第六轮回归改坏）：竖排红单手机预览不缩到 0.45 倍——上面的 zoom 下限被后载入的 pro.css 同选择器盖掉，这里多带一层 .app 压过它 */
+@media screen { .app .pro-print.print-wrap .print-sheet.ps-red { zoom: max(var(--ps-zoom, 1), 0.6); } }
+/* L-12：这件事的说明折成一行（手机上默认收起）；没有说明时整块不显示 */
+.alm-notes:not(:has(p)) { display: none; }
+.alm-notes > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); list-style: none; }
+.alm-notes > summary::-webkit-details-marker { display: none; }
+.alm-notes > summary::before { content: '▸ '; white-space: pre; color: var(--zhu); }
+.alm-notes[open] > summary::before { content: '▾ '; }
+.alm-notes > p:first-of-type { margin-top: 0; }
+@media (max-width: 680px) {
+  /* L-12：选好了事以后，手机上不再留「按事选日 / 要看什么事？」两行大标题 */
+  .alm-page:has(.alm-pick.is-folded) > .alm-pagehead { display: none; }
+  /* L-01、L-06：手机上不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
+  .app .alm-bar { display: none; }
+}
+.alm-calnote-go { display: none; }
+@media (max-width: 680px) { .alm-calnote-go { display: inline; } }
+/* L-02（第五轮 L-05）：手机快捷一排不横滑、不渐隐：放不下的整颗收起（TodayView 量过），一颗都不切半 */
+@media (max-width: 680px) {
+  .today-quick > div { flex-wrap: wrap; overflow: hidden; scroll-snap-type: none; -webkit-mask-image: none; mask-image: none; }
+}
+/* L-17：特大、超大字的 421–560 宽（17 Pro Max）顶栏也照窄屏收紧，不折两行 */
+@media (max-width: 560px) {
+  html:is([data-fs='2'], [data-fs='3']) .app-head { column-gap: 4px; padding-left: 10px; padding-right: 10px; }
+  html:is([data-fs='2'], [data-fs='3']) :is(.app-fs, .app-zt) { padding: 0 6px; }
+  html:is([data-fs='2'], [data-fs='3']) .app-fs-n { font-size: var(--fs-xs); }
+  html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }
+  html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
+}
+/* L-01、L-12：日历上方那一句里的几个按钮（看候选、看全年）手机上排成一行，不叠在一起 */
+@media (max-width: 680px) { .alm-calnote button { margin: 6px 6px 0 0; } }
+@media (max-width: 680px) {
+  /* L-12：只有一套「我家」时，选日子页不单占一行放「我们家 ＋再加一套」（展开「我家」卡里有「＋ 再加一套」）；「平」的解释在日历图例里，这句不再重复 */
+  .alm-pick .alm-jia-sets.is-one, .alm-calnote-ping { display: none; }
+}
+/* 第五轮 L-21 跟进：红单预览可左右滑时，工具条只占看得见的那一屏、贴在右边起看的位置，不跟着纸面一起滑出屏外（「‹ 返回」不被切） */
+@media screen { .app .pro-print.print-wrap:has(.ps-red) > .print-tools { position: sticky; inset-inline-start: 0; justify-self: start; width: auto; max-width: min(210mm, calc(100vw - 32px)); } }

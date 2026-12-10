@@ -273,7 +273,7 @@ function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生日只在这台设备上计算，不会上传；查婚期的好日子时，只把两人的生肖发给服务器。合婚是两个人对看，要两人的出生日期；只知道一方生肖、想先挑婚期的，可以到「选日子 › 婚嫁」只选这一方，按一方算。">
+      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生日只在这台设备上计算，不会上传；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向（和选日子同一套）。合婚是两个人对看，要两人的出生日期；只知道一方生肖、想先挑婚期的，可以到「选日子 › 婚嫁」只选这一方，按一方算。">
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
