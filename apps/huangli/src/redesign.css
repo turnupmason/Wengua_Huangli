@@ -68,7 +68,7 @@
 .app .alm-cell.lv-dx .seal-x { color: var(--xiong); background: none; box-shadow: none; }
 .app .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--mo); }
 
-/* ---------- 顶栏「Aa」：字号、简繁、师傅版一个菜单 ---------- */
+/* ---------- 顶栏「Aa」：字号、简繁一个菜单 ---------- */
 .app .app-aa { font: 600 var(--fs-md) var(--hd); letter-spacing: 0.02em; white-space: nowrap; }
 .app .app-fs-wrap { margin-left: auto; }
 @media (min-width: 681px) { .app .app-fs-wrap { margin-left: 0; order: 3; } .app .app-tabs { order: 2; } .app .app-acct { order: 4; } }
@@ -80,9 +80,6 @@
 .app .app-seg-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 3px; border-radius: 10px; background: var(--rule); }
 .app .app-seg-row button { min-height: 40px; padding: 0 6px; border-radius: 8px; text-align: center; color: var(--mo-2); }
 .app .app-seg-row button[aria-pressed='true'] { background: var(--leaf); color: var(--mo); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); font-weight: 600; }
-.app .app-shifu { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; margin-top: 6px; padding: 12px 2px 4px; border-top: 1px solid var(--rule); font: var(--fs-sm)/1.55 var(--sn); color: var(--mo-2); cursor: pointer; }
-.app .app-shifu input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--mo); }
-.app .app-shifu b { display: block; color: var(--mo); font-size: var(--fs-md); }
 .app .app-fs-menu .app-fs-done { margin-top: 4px; justify-content: center; text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 
 /* ---------- 选日子顶上的分段：按事挑日子 / 专项推算 ---------- */
@@ -90,7 +87,7 @@
 .app .app-seg a { display: grid; place-items: center; min-height: 42px; border-radius: 9px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); }
 .app .app-seg a[aria-current='page'] { background: var(--leaf); color: var(--mo); font-weight: 600; box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); }
 
-/* ---------- 底栏：三格（师傅版四格），选中的那格墨色加粗 ---------- */
+/* ---------- 底栏：四格（今日、选日子、日课单、典籍），选中的那格墨色加粗 ---------- */
 @media (max-width: 680px) {
   .app .app-tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .app .app-tabbar a[aria-current='page'] { color: var(--mo); }
@@ -132,19 +129,19 @@
 .app .leaf-yiji li { line-height: 1.45; }
 .app .leaf-more { border-radius: 10px; }
 
-/* ---------- 分享预览：先看到图，再发（iPhone 系统分享要点按当下调） ---------- */
-.share-sheet { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; justify-items: center; }
-.app .today-share .share-sheet-bg { position: absolute; inset: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: rgba(23, 21, 17, 0.55); cursor: default; }
-.share-sheet-box {
-  position: relative; display: grid; gap: 12px; width: min(440px, 100%); max-height: 92vh; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+/* ---------- 分享预览（全站一个 SharePreview，第六轮 E-11）：手机从底部升起，电脑居中；先看到图再发 ---------- */
+.share-preview { z-index: 70; align-items: flex-end; padding: 0; background: rgba(23, 21, 17, 0.55); }
+.share-preview-box {
+  display: grid; gap: 12px; width: min(440px, 100%); max-width: none; max-height: 92vh; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
   border-radius: 18px 18px 0 0; background: var(--xuan); box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.5);
 }
-@media (min-width: 681px) { .share-sheet { align-items: center; } .share-sheet-box { border-radius: 18px; } }
-.share-sheet-box img { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); -webkit-touch-callout: default; }
-.share-sheet-tip { margin: 0; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.share-sheet-acts { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-.app .today-share .share-sheet-acts button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.app .today-share .share-sheet-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+@media (min-width: 681px) { .share-preview { align-items: center; padding: 16px; } .share-preview-box { border-radius: 18px; } }
+/* 图多高框就多宽，不左右留白条；图本身带淡影，像一张纸 */
+.share-preview-box img { width: auto; max-width: 100%; height: auto; max-height: 62vh; justify-self: center; object-fit: contain; border-radius: 6px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); -webkit-touch-callout: default; }
+.share-preview-tip { text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+.share-preview-btns { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.share-preview-btns button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.share-preview-btns button.is-plain { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 
 /* ---------- 今日页细节（逐屏过一遍） ---------- */
 /* 「换」是文字链接，不要框 */
@@ -526,8 +523,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media print { .app { color-scheme: light; } }
 /* 「会员」「可免费试 1 次」小标：说明而非提醒——描边小章、墨二，不抢标题 */
 .app .alm-member-tag { padding: 0 6px; border-radius: 4px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 500; vertical-align: 0.15em; }
-/* 分享预览：图多高框就多宽，不再左右留白条；图本身带细边与淡影，像一张纸 */
-.share-sheet-box img { width: auto; max-width: 100%; height: auto; justify-self: center; object-fit: initial; border-radius: 6px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); }
 /* 第五轮（iPhone 逐页）：页脚「回官网」与上面文字左对齐。不用 text-wrap: pretty——Safari 下中文段落右边会空出一大截 */
 .app .app-site-foot { padding: 0; justify-content: flex-start; }
 /* 月份说明后面的按钮（看全年的好日子、重试）另起一行，不挤在句尾 */

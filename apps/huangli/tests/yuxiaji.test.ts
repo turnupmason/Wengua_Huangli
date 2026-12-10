@@ -122,7 +122,7 @@ describe('黄历接口（server/almanac.ts）', () => {
     expect(noAccounts.status).toBe(503);
   });
 
-  it('counts a live membership or a new signed-in account as a member', async () => {
+  it('counts a live membership as a member; a new account gets no free days (D-0023)', async () => {
     const { isMember } = await import('../server/almanac');
     const reply = (rows: unknown, user: unknown, comp: unknown = []) =>
       (async (url: string) => new Response(JSON.stringify(url.includes('/comp_members') ? comp : url.includes('/rest/') ? rows : user))) as unknown as typeof fetch;
@@ -130,7 +130,7 @@ describe('黄历接口（server/almanac.ts）', () => {
     const long = new Date(Date.now() - 30 * 86400_000).toISOString();
     expect(await isMember('u', 'k', 'Bearer t', reply([{ expires_at: later }], { created_at: long }))).toBe(true);
     expect(await isMember('u', 'k', 'Bearer t', reply([], { created_at: long }))).toBe(false);
-    expect(await isMember('u', 'k', 'Bearer t', reply([], { created_at: new Date().toISOString() }))).toBe(true);
+    expect(await isMember('u', 'k', 'Bearer t', reply([], { created_at: new Date().toISOString() }))).toBe(false);
     expect(await isMember('u', 'k', 'Bearer t', reply([], { created_at: new Date().toISOString(), is_anonymous: true }))).toBe(false);
     // 内部会员 (permanent): a row of one's own in comp_members.
     expect(await isMember('u', 'k', 'Bearer t', reply([], { created_at: long }, [{ user_id: 'u' }]))).toBe(true);

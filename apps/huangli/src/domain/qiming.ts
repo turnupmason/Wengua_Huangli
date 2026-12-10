@@ -374,7 +374,9 @@ export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; 
   ].filter(Boolean);
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
   const sum = bad || (o.sancai ?? '').includes('凶') ? '笔画上有书里说不吉的地方' : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
-  return `${sum}：${parts.join('，')}。笔画算法只作参考，名字好不好，主要还在意思、读音和字形。`;
+  // 第六轮 I-19：先说凶数、三才凶，后面又说五格不必当真，读着打架；有凶的时候在同一句结论里说清这套算法的分量
+  const tail = sum === '笔画上有书里说不吉的地方' ? '凶数、三才是近代从日本传来的五格算法，古书里没有，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
+  return `${sum}：${parts.join('，')}。${tail}`;
 }
 
 /**
@@ -401,6 +403,10 @@ export function famousOf(name: string, py: string[]): { same?: string; sound?: s
 /** 名字偏老气的（第四轮 I-05 n2 m3 点名的），配名字时不列。整理者按试用反馈挑的，不是书中规则。 */
 // 第五轮 I-33（m3）：杰栋、永承
 const OLD_NAMES = new Set(['远君', '修鸣', '懿章', '永林', '立承', '杰栋', '永承']);
+/** 名字两个字连起来是个常用词、意思不适合作名的（第六轮 I-32 k18：「李宣言」），不列。shortcut: 手写的，只防明显的。 */
+const WORD_MING = new Set(['宣言', '宣传', '宣布', '宣判', '言论', '文件', '文章', '文字', '明白', '和平', '安全', '国家', '世界', '新闻', '信息', '东西', '天气', '天下', '经济']);
+/** 偏女气或是树名、做男孩名末字的（第六轮 I-32：「彬飒」「泓杉」），男孩名单里往后排。 */
+const SOFT_TAIL = new Set(['飒', '杉']);
 /** 姓的末字加名的首字成了常见词（第四轮 I-22：「周易婵」），配名字时不列。shortcut: 手写的常见词，只防明显的。 */
 const XING_WORD = new Set(['周易', '周全', '张扬', '张狂', '王八', '马上', '马虎', '高兴', '胡说', '胡来', '白痴', '白费', '吴用', '钱财', '安全', '方便', '杨柳', '朱砂', '毛病', '史诗', '常见', '童话', '金钱', '黄金', '江湖', '韩信']);
 
@@ -438,7 +444,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小' && !clash(a, b)).map((b) => [a, b]));
     for (const zs of pairs) {
       const fill = buWx(que, zs.map((z) => z.wx), w);
-      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base - (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女') ? 5 : 0) });
     }
   }
   raw.sort((a, b) => b.score - a.score || a.k - b.k);
@@ -452,7 +458,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     if (TOO_COMMON.has(ming) || yinyunHints(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)], xingN.length, yy).length) continue;
     // 第四轮：颠倒重复（冠俊、俊冠）只留一个（I-21）；偏老的名、姓加首字成词（I-05 I-22）、知名人物同名（I-23）不列
     // 第五轮 I-32（k18）：和知名人物读音相同或相近（不论声调，如「李宜峰」近「李易峰」）的也不列
-    if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same || famousOf(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)]).sound) continue;
+    if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || WORD_MING.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same || famousOf(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)]).sound) continue;
     seen.add(ming);
     if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
       if (all) rest.push(r);

@@ -27,8 +27,9 @@ describe('A-01 黄黑道四处同一个说法（青龙起例）', () => {
       // 理由：综合依据里的黄黑道与撕页同；《玉匣记》判语里的黄黑都标明是口诀
       const j = b.judged!;
       const lines = plainZonghe(j.zonghe!).lines.join('\n');
-      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道吉日' : '这天是黑道日');
-      expect(lines).not.toContain(dao === '黄道' ? '黑道日' : '黄道吉日');
+      // 第六轮回归新发现 7：从源头说「黄道日」；A-02（第五轮）：合看不凶的黑道日说「对这件事不碍事」
+      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道日' : /凶/.test(j.zonghe!.tier) ? '这天是黑道日' : '按通用说法是黑道日');
+      expect(lines).not.toContain(dao === '黄道' ? '黑道日' : '黄道日');
       for (const r of [...j.reasons, ...j.cautions, ...j.ji].map(plainYxj)) {
         expect(r, `${date} ${r}`).not.toMatch(/黄道吉日|是黑道日|又是黄道日/);
         if (/黄道|黑道/.test(r)) expect(r).toContain('《玉匣记》建除口诀');
@@ -72,13 +73,14 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '庚午', nv: '乙未' }).days.find((x) => x.zonghe?.xz?.minor.length && isGood(x) === false);
     if (d) expect(tierTrace(d, { owners: xzOwners({ gz: '庚午', nv: '乙未' }) }).text).toMatch(/降一等|不再往下降/);
   });
-  it('有相合又有冲妻子：相合照升、冲妻子再降一等（1.25.0 A-21、F-56；签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
+  it('有相合又有冲妻子：相合照升；1.27.0（D-0023 第 5 点）冲妻子只提醒、不再降（签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
     const one = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子' }).days.find((x) => x.date === '2026-12-20')!;
     const two = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子', nv: '庚戌' }).days.find((x) => x.date === '2026-12-20')!;
-    expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '平']); // 各书定「平」；只填丈夫升一等，加妻子再降一等（比只填丈夫时低一等）
+    expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '次吉']); // 各书定「平」；只填丈夫升一等；冲妻子只提醒
     const t = tierTrace(two, { owners: xzOwners({ gz: '甲子', nv: '庚戌' }) });
     expect(t.exact).toBe(true);
-    expect(t.text).toMatch(/最高也只算「平」.*升一等成「次吉」.*降一等成「平」/);
+    expect(t.text).toMatch(/最高也只算「平」.*升一等成「次吉」/);
+    expect(t.text).not.toMatch(/降一等/);
   });
 });
 
@@ -156,7 +158,10 @@ describe('C、E 分享与时辰', () => {
   it('分享只放白天时辰；白天没有吉时就直说', () => {
     expect(hoursLine([h('丑', '大吉', '01–03点'), h('巳', '吉', '09–11点'), h('申', '大吉', '15–17点')])).toBe('好时辰：巳时（09–11点）、申时（15–17点）');
     expect(hoursLine([h('丑', '大吉'), h('卯', '次吉', '05–07点'), h('辰', '次吉', '07–09点')])).toBe('7–21 点没有大吉、吉的时辰；也可以：辰时（07–09点，次吉）'); // 第四轮 C-07：「次吉」也是吉，不说「没有吉时」
-    expect(hoursLine([h('丑', '大吉'), h('辰', '凶')])).toBe('7–21 点没有好时辰');
+    expect(hoursLine([h('丑', '大吉'), h('辰', '凶')])).toMatch(/^7–21 点没有好时辰；能用的只在时段外：丑时/); // 第六轮 C-08
+    // 第六轮 F-62：时段里有不凶的先给；什么都没有直说另挑一天
+    expect(hoursLine([h('丑', '大吉'), h('辰', '凶'), h('未', '平', '13–15点')])).toBe('7–21 点没有好时辰；不凶的有未时（13–15点，平）');
+    expect(hoursLine([h('丑', '凶'), h('辰', '凶')])).toBe('7–21 点没有好时辰；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天');
   });
   it('分享图折行：标点不落行首，引号书名号不留在行尾', () => {
     const measure = (s: string) => s.length * 10;

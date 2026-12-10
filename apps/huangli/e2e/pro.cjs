@@ -12,7 +12,8 @@ const field = (page, label) => page.locator('.pro-form label', { hasText: label 
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
 const hash = (page) => page.evaluate(() => location.hash);
 // 有先后次序、冲新人主事人的提醒时，定稿前要先勾「已核对」（第四轮 G-13、G-08）
-const final = async (page) => { const sure = page.locator('label:has-text("已核对，仍按现在的日子定稿") input'); if (await sure.count()) await sure.check(); await page.click('.pro-final'); };
+// 第六轮 G-74：「已核对」紧挨定稿键
+const final = async (page) => { const sure = page.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); await page.click('.pro-final'); };
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 // App 页面、打印里不出内部用语（规则集名与版本、审定、底本待核、文件路径、页码、复核记录）；简繁都查（第三轮 m2）。
 const INTERNAL = /yuxiaji|规则集|規則集|审定|審定|底本待核|docs\/|问卦•黄历 出具|師傅自填|师傅自填|日期来源|日期來源|原名：|未计|未計|请师傅复核|請師傅複核|KX|PDF|复核|複核|存疑|手机或电脑|手機或電腦|全天按新月|你家：/;
@@ -20,7 +21,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  // 第六轮 O-06：等级按设备时区判时段里能用的时辰，固定东八区，结果不随跑测试的机器所在地变
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Shanghai' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -161,24 +163,31 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.goBack();
   await page.waitForSelector('.pro-start');
   assert((await hash(page)) === '#/pro', '浏览器返回两次：打印预览 → 委托页 → 委托列表');
-  // 开业日课：开业、签约、安门各取第一个候选
-  await page.click('text=新建开业日课');
+  // 开业开店日课（D-0023 第 20 点，原开业日课）：进去勾开业、签约、安门；签约、安门、开业依次取最早的候选
+  await page.click('text=新建开业开店日课');
+  assert((await page.locator('.pro-items .pro-why').textContent()).includes('先勾这次要择的事'), '开业开店日课新建先请勾要择的事');
+  for (const t of ['签约交易', '安门', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('某某商行（虚构）');
   await page.check('label:has-text("打印客户称呼") input');
   await field(page, '从哪个月起').fill('2027-03');
   await field(page, '看几个月').selectOption('1');
-  // 开业取日期最早的候选、安门取最晚的，尽量逼出「安门应早于开业」的提醒
-  for (const t of ['开业开张', '签约交易', '安门']) {
+  // 第六轮根因：后一件从前一件之后最近的好日子排起，第一张就是最近的
+  let kyPrev = '';
+  for (const t of ['签约交易', '安门', '开业开张']) {
     const k = card(page, t);
     await k.locator('.pro-cands li').first().waitFor();
     const ds = (await k.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
-    // 签约也取最早的：安门的候选只列签约之后的（第五轮裁决 37，G-07）
-    const want = t === '安门' ? [...ds].sort().pop() : [...ds].sort()[0];
+    assert(ds.every((d) => d >= kyPrev), `「${t}」候选都不早于前一件（${kyPrev || '无'}）`);
+    // 签约取最早的（没有前一件，候选按好坏排）；安门、开业取第一张（前一件之后最近的）
+    const want = t === '签约交易' ? [...ds].sort()[0] : ds[0];
     await k.locator('.pro-cands li').nth(ds.indexOf(want)).getByRole('button', { name: '定为此日' }).click();
+    kyPrev = want;
   }
   const kyCard = card(page, '开业开张');
+  // 第六轮回归新发现 5：最吉卡读得通（「…办「开业开张」的一天：排在「安门（装店门）」…之后、最近的好日子」）
+  assert(!/办「开业开张」「/.test(await kyCard.locator('.alm-rank').innerText()), '开业开张最吉卡句子不缺字');
   const kyDay = dates(await kyCard.locator('.pro-cands li.on .pro-d b').textContent())[0];
   const amDay = dates(await card(page, '安门').locator('.pro-cands li.on .pro-d b').textContent())[0];
   const warnShown = (await card(page, '安门').locator('.pro-warn').count()) > 0;
@@ -199,7 +208,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await final(page);
   await page.click('text=客户日课表');
   const kySheet = await page.textContent('.print-sheet');
-  for (const s of ['开业日课', '某某商行（虚构）', '开业开张', '签约交易', '安门（装店门）', picked]) assert(kySheet.includes(s), `开业日课表含「${s}」`);
+  for (const s of ['开业开店日课', '某某商行（虚构）', '开业开张', '签约交易', '安门（装店门）', picked]) assert(kySheet.includes(s), `开业开店日课表含「${s}」`);
   assert(!INTERNAL.test(kySheet), '开业日课表不出内部用语');
   await page.screenshot({ path: `${out}/pro-kaiye-print-mobile.png`, fullPage: true });
   await page.emulateMedia({ media: 'print' });
@@ -269,7 +278,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(ownSheet.includes('2027年6月15日') && !ownSheet.includes('师傅自定') && ownSheet.includes('宅主另有安排') && ownSheet.includes('电话：000-0000'), '客户单印意见、电话；「师傅自定」只印在核对单（第四轮 G-06）');
   await page.check('label:has-text("竖排红单") input');
   await page.waitForSelector('.print-sheet.ps-red');
-  const redSheet = await page.textContent('.print-sheet');
+  // 第六轮 G-15：竖排里数字、短括号字间有不断行的连接符（U+2060），比对文字时去掉
+  const redSheet = (await page.textContent('.print-sheet')).replace(/⁠/g, '');
   assert(redSheet.includes('二〇二七年六月十五日') && redSheet.includes('盖章') && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
   assert(await page.locator('.ps-red-body').evaluate((el) => getComputedStyle(el).writingMode === 'vertical-rl'), '红单竖排');
   assert(await noHScroll(page), '手机上红单不横向滚动');
@@ -300,7 +310,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(!(await page.textContent('.pro-start')).includes('造葬日课'), '委托列表不再叫「造葬日课」');
   await page.click('text=新建建房安葬日课');
   assert(!(await page.isChecked('label:has-text("竖造") input')), '新建建房安葬日课不默认勾竖造（第四轮 G-32）');
-  await page.check('label:has-text("竖造（起房）") input');
+  await page.check('label:has-text("竖造（起房、上梁）") input');
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '房子坐山').selectOption('子');
   await field(page, '坟的坐山').selectOption('卯');
@@ -323,7 +333,9 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   if (await az.locator('.pro-cands li').count()) await az.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   else await az.locator('label:has-text("自己定日期") input').fill('2027-03-20');
   await final(page);
-  await page.click('text=客户日课表');
+  // 第六轮 G-01：家用版叫「日课单」「核对单」
+  assert((await page.locator('.pro-versions button').allTextContents()).join() === '日课单,核对单', '家用版定稿后按钮叫「日课单」「核对单」');
+  await page.click('.pro-versions button:has-text("日课单")');
   await page.check('label:has-text("竖排白底单") input');
   await page.waitForSelector('.print-sheet.ps-red.is-mourn');
   assert((await page.locator('.print-sheet').evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgb(255, 255, 255)' && !(await page.locator('label:has-text("不印红底")').count()), '安葬的竖排单白底，没有「不印红底」（本来就不印红）');
@@ -331,9 +343,10 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.screenshot({ path: `${out}/pro-zang-white-mobile.png`, fullPage: true });
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
-  // 第五轮裁决 38（G-19）：开店日课（家用版）：签约→装修开工→拜神入伙→开张，后一件只列前一件之后的日子（裁决 37，G-07）
-  await page.click('text=新建开店日课');
+  // 开业开店日课（家用版）：签约→装修开工→拜神入伙→开张，后一件只列前一件之后的日子（裁决 37，G-07）
+  await page.click('text=新建开业开店日课');
   await page.check('label.pro-check:has-text("家用版") input');
+  for (const t of ['签约交易', '装修开工', '拜神入伙', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '从哪个月起').fill('2027-03');
   await field(page, '看几个月').selectOption('2');
   let prev = '';
@@ -341,34 +354,41 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
     const k = card(page, t);
     await k.locator('.pro-cands li').first().waitFor();
     const ds = (await k.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
-    assert(ds.length > 0 && ds.every((d) => d >= prev), `开店「${t}」候选 ${ds.length} 天，都不早于前一件（${prev || '无'}）`);
+    // 第六轮 G-34：拜神入伙、开张不和装修开工同一天
+    assert(ds.length > 0 && ds.every((d) => (t === '拜神入伙' || t === '开张' ? d > prev : d >= prev)), `开店「${t}」候选 ${ds.length} 天，都不早于前一件（${prev || '无'}）`);
     const pick = ds[Math.min(2, ds.length - 1)];
     await k.locator('.pro-cands li').nth(ds.indexOf(pick)).getByRole('button', { name: '定为此日' }).click();
     prev = pick;
   }
   await final(page);
-  await page.click('text=客户日课表');
+  await page.click('.pro-versions button:has-text("日课单")');
   const kdSheet = await page.textContent('.print-sheet');
-  for (const s of ['开店日课', '签约', '装修开工', '拜神入伙', '开张']) assert(kdSheet.includes(s), `开店日课表含「${s}」`);
+  for (const s of ['开业开店日课', '签约', '装修开工', '拜神入伙', '开张']) assert(kdSheet.includes(s), `开业开店日课表含「${s}」`);
+  // D-0023 第 26 点（G-69）：家用版印等级，「平」也印
+  assert(/等级：(上吉|次吉|平)/.test(kdSheet), '家用版日课单印等级');
   assert(!INTERNAL.test(kdSheet) && !kdSheet.includes('择日师'), '开店日课（家用版）不出内部用语、不印择日师');
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-19）：宝宝日课（家用版）：满月酒、剃胎头从满月起，百日在满月之后；家用版自定日期不写备注也能定稿（裁决 37，G-39）
   await page.click('text=新建宝宝日课');
-  await page.check('label.pro-check:has-text("家用版") input');
+  assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课默认家用版（第六轮 G-49）');
+  // D-0023 第 15 点：没填生日先不列日子
+  await card(page, '满月酒').locator('.alm-state').waitFor();
+  assert((await card(page, '满月酒').locator('.pro-cands li').count()) === 0, '宝宝日课没填生日不列候选');
   await field(page, '宝宝生日').fill('2027-02-10'); // 虚构；满月 2027-03-11，百日 2027-05-20
   await field(page, '从哪个月起').fill('2027-03');
   await field(page, '看几个月').selectOption('2');
   const my = card(page, '满月酒');
   await my.locator('.pro-cands li').first().waitFor();
   const myDs = (await my.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
-  assert(myDs.every((d) => d >= '2027-03-11'), `满月酒候选都在满月（3月11日）以后：${myDs.slice(0, 3).join(' ')}…`);
+  assert(myDs.every((d) => d >= '2027-03-11' && d <= '2027-04-10'), `满月酒候选都在满月（3月11日）以后 30 天内：${myDs.slice(0, 3).join(' ')}…`);
   await my.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   const br = card(page, '百日');
   await br.locator('.pro-cands li').first().waitFor();
   assert((await br.textContent()).includes('现在跟着百日（5月20日）那个月起'), '百日从出生第 100 天那个月起看');
   const brDs = (await br.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
-  assert(brDs.length > 0 && brDs.every((d) => d > myDs[0] && d >= '2027-05-01'), `百日候选在满月酒之后、5 月起：${brDs.slice(0, 3).join(' ')}…`);
+  // 第六轮 G-11：百日从第 100 天起、最多 30 天
+  assert(brDs.length > 0 && brDs.every((d) => d >= '2027-05-20' && d <= '2027-06-19'), `百日候选在第 100 天（5月20日）起 30 天内：${brDs.slice(0, 3).join(' ')}…`);
   await br.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   const tt = card(page, '剃胎头');
   await tt.locator('.pro-count').waitFor();
@@ -376,11 +396,59 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await tt.locator('.pro-custom li').waitFor();
   assert(!(await page.locator('.pro-problems').count()) || !(await page.textContent('.pro-problems')).includes('备注'), '家用版自定日期：备注选填，不拦定稿');
   await final(page);
-  await page.click('text=客户日课表');
+  await page.click('.pro-versions button:has-text("日课单")');
   const bbSheet = await page.textContent('.print-sheet');
   for (const s of ['宝宝日课', '满月酒', '剃胎头', '百日', '宝宝丁未年生']) assert(bbSheet.includes(s), `宝宝日课表含「${s}」`);
   assert(!INTERNAL.test(bbSheet), '宝宝日课表不出内部用语');
   await page.screenshot({ path: `${out}/pro-baobao-print-mobile.png`, fullPage: true });
+  await page.click('text=‹ 返回');
+  await page.click('text=‹ 全部委托');
+  // 第六轮 G-08、M-10：两日比较开着时改前一项（定前项、自定前项日期），不白屏；比较的日子不在候选里了就收起
+  await page.click('text=新建婚嫁日课');
+  await field(page, '女方生肖').selectOption('卯');
+  await field(page, '男方生肖').selectOption('辰');
+  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, '看几个月').selectOption('6');
+  const ac8 = card(page, '安床');
+  await ac8.locator('.pro-cands li').nth(1).waitFor();
+  await ac8.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
+  await ac8.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
+  await ac8.locator('.pro-cmp').waitFor();
+  await ac8.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+  await card(page, '纳采').locator('label:has-text("师傅自定日期") input').fill('2027-03-03');
+  await page.waitForTimeout(2500);
+  const jq8 = card(page, '嫁娶');
+  if ((await jq8.locator('.pro-cands li').count()) > 1) {
+    await jq8.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
+    await jq8.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
+    await card(page, '纳采').locator('.pro-cands li').last().getByRole('button', { name: '定为此日' }).click().catch(() => {});
+    await page.waitForTimeout(2500);
+  }
+  assert((await page.locator('body').innerText()).length > 500 && errors.length === 0, `比较开着时改前一项不白屏：${errors.join(' | ')}`);
+  await page.click('text=‹ 全部委托');
+  // 第六轮回归（rG 新发现 1、A-05、A-26、G-01、G-42）：入宅家用版、以女主人为主（男主人 1992 属猴、女主人 1994 属狗），入宅自定 1/23（丙申冲猴）、安床自定 1/9
+  const LEAK = /\$|undefined|NaN|\[object|[{}]/;
+  await page.click('text=新建入宅日课');
+  await page.check('label.pro-check:has-text("家用版") input');
+  await field(page, '大门朝向').selectOption('子');
+  await page.locator('label', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
+  await page.locator('label', { hasText: '女主人生日' }).locator('input[type=date]').first().fill('1994-05-01');
+  await page.check('label.pro-check:has-text("以女主人为主") input');
+  await field(page, '从哪个月起').fill('2027-01');
+  await field(page, '看几个月').selectOption('2');
+  await card(page, '入宅').locator('.pro-count').waitFor();
+  await card(page, '入宅').locator('label:has-text("定日期") input[type=date]').fill('2027-01-23');
+  await card(page, '安床').locator('label:has-text("定日期") input[type=date]').fill('2027-01-09');
+  await page.waitForTimeout(2500);
+  const k21page = await page.locator('body').innerText();
+  assert(!k21page.includes('由师傅定') && !LEAK.test(k21page), '家用版委托页不说「由师傅定」，不露代码残留（G-01）');
+  await final(page);
+  await page.click('.pro-versions button:has-text("核对单")');
+  await page.waitForSelector('.print-sheet');
+  const k21 = await page.textContent('.print-sheet');
+  assert(!k21.includes('✕ 这天冲男主人') && !/男主人的生肖：没有冲/.test(k21.split('入宅（搬家入宅）')[1]?.split('安床')[0] ?? ''), '以女主人为主：核对单不给男主人打 ✕，也不再说他「没有冲」（rG 新发现 1、A-05、A-26）');
+  assert(!k21.includes('由师傅定') && !LEAK.test(k21), '家用版核对单不说「由师傅定」、不露代码残留（G-01）');
+  assert(!/只安床、不动工就不受影响（要装修/.test(k21), '核对单安床不带「要装修请另挑室内装修」（G-42；入宅一格照留）');
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」

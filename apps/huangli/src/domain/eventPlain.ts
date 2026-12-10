@@ -8,11 +8,11 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   qiyue: '签合同、做买卖成交',
   banjia: '搬进新家、入住新房',
   maifang: '买房子、买地等置办产业',
-  dongtu: '破土动工：打地基、新建或自建房开工、挖地动土',
+  dongtu: '打地基、新建或自建房开工、挖地动土', // 第六轮 F-78：页面已在前面写事名，这里不再以事名开头
   zhuangxiu: '楼房、旧房里面装修（吊顶、铺地砖、刷墙、换门窗），不破土',
   shangren: '新官上任、到新单位报到上班',
   ruxue: '开学、拜师学艺',
-  kaoshi: '参加考试',
+  kaoshi: '参加考试、面试',
   shoucai: '收回欠款、收进钱财',
   anchuang: '把新床摆放到位（结婚、搬家时常看）',
   caiyi: '裁剪布料做新衣服',

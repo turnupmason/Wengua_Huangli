@@ -8,14 +8,15 @@ describe('最吉、最凶（诸书综合）', () => {
   it('出行：最吉 17 日（18 日六票都说宜，但逢归忌，1.26.0 起降一等成次吉）；最凶 31 日（五票说忌，董公未点名出行不计；协纪诸事不宜）', () => {
     const r = rankMonth(eventMonth('2026-12', 'chuxing').days);
     expect(r.best.map((d) => d.date)).toEqual(['2026-12-17']);
-    expect(bestWhy(r.best[0])).toBe('「上吉」：很好，可以办，说到的 4 部古书都赞成；这天是黄道吉日；值日的斗宿古书说吉利。') // 第四轮 F-55：第一句说人话; // 最吉日不列黑道、牛宿不吉（AI 用户 u4）
+    // 第六轮 F-20（D-0023 第 9 点）：12/17 乙丑斗宿是伏断，值日宿不再当吉利理由
+    expect(bestWhy(r.best[0])).toBe('「上吉」：很好，可以办，说到的 4 部古书都说可以；这天是黄道日。') // 第四轮 F-55：第一句说人话; // 最吉日不列黑道、牛宿不吉（AI 用户 u4）
     expect(r.worst.map((d) => d.date)).toEqual(['2026-12-31']);
     expect(worstWhy(r.worst[0])).toMatch(/^「大凶」：5 部古书说不宜，没有一部说可以；《协纪辨方书》写明这天「诸事不宜」[；。]/); // 1.21.0 青龙起例：31 日为黄道，不再列黑道
     expect(worstWhy(r.worst[0])).toContain('《玉匣记》说不宜，主要是：这天是月忌日（每月初五、十四、二十三），古书说诸事不宜。');
     // D-0022 第 3 点：出行逢往亡、归忌降一等
     const d18 = eventMonth('2026-12', 'chuxing').days.find((d) => d.date === '2026-12-18')!;
     expect(d18.zonghe!.tier).toBe('次吉');
-    expect(tierTrace(d18).text).toContain('逢归忌（《协纪》忌远回、归家），降一等成「次吉」');
+    expect(tierTrace(d18).text).toContain('逢忌回家的日子（归忌；《协纪》忌远回、归家），降一等成「次吉」');
   });
   it('最吉就是综合排序第一（与候选列表同序），最凶是最后', () => {
     const days = eventMonth('2026-12', 'banjia').days;

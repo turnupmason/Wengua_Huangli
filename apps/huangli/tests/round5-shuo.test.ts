@@ -17,8 +17,8 @@ describe('A 区：说法不打架', () => {
   it('A-01：六部都赞成写明合算一部，和「说可以 6 部」对得上', () => {
     const six = z({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公', '历学会通'] });
     expect(plainBooks(six, '上吉')).toBe(ALL_SEVEN);
-    expect(ALL_SEVEN).toContain('共 6 部');
-    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，七部古书都赞成（《协纪》《诹吉便览》合算一部，共 6 部；另有一处小不利，见下）');
+    expect(ALL_SEVEN).toContain('说到的 6 部'); // 第六轮 E-15：和分享同一句
+    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）；另有一处小不利，见下'); // 第六轮 A-15
   });
   it('A-04、A-07：黑道日不接两个括号；月忌先说逢月忌，诸事不宜先说结论', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日，但对下面几件事不碍事');
@@ -52,7 +52,7 @@ describe('A 区：说法不打架', () => {
   });
   it('A-25：出行归忌说清出门可以、回程另挑；A-45：犯了几条之后也不说「只到」', () => {
     // 1.26.0（D-0022 第 3 点）：出行逢归忌降一等，说清回家的另挑
-    expect(plainCaution('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/已降一等；回家的最好另挑日子/);
+    expect(plainCaution('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/已降一等；回老家、回程的另挑日子/); // 第六轮 F-01：一句说完
     const j = plainCaution('22:10交小寒：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天犯月破（破日）；重丧日（正月甲日），只到「大凶」；交节以后的时辰按这个月算');
     expect(j).toContain('会落到「大凶」');
     expect(j).not.toContain('只到「');
@@ -78,7 +78,7 @@ describe('C 区：推荐时辰', () => {
   it('A-20、C-08、C-31：交节前的时辰说清不作数；子时写前一天', () => {
     const note = '交节注意：巳时在22时10分交小寒之前，仍属上个月（十一月）';
     const hs = [hour({ zhi: '巳', notes: [note] }), hour({ zhi: '子', range: '23–01点', verdict: '凶', notes: [note.replace('巳', '子')] })];
-    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，不进推荐；时辰盘上巳时标的「大吉」/);
+    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，不用（时辰盘上标「不用」）/); // 第六轮回归 C-20
     expect(hourLabel(hs[1])).toBe('子时（前一天23点到1点，夜间，交节前，按上月）');
     expect(jieSay([hour({})])).toBe('');
   });
@@ -97,7 +97,7 @@ describe('C 区：推荐时辰', () => {
     expect(defaultPlace(shop, 'qiyue')).toBe('');
   });
   it('C-26、C-34：摘要不把店门说成家门', () => {
-    expect(jiaSummary({ birth: '1990-06-15', single: true, places: [{ name: '奶茶店', shan: '巽', shop: true }] }, '奶茶店')).toBe('你属马；奶茶店（店铺）大门朝西北（老说法叫坐巽山）');
+    expect(jiaSummary({ birth: '1990-06-15', single: true, places: [{ name: '奶茶店', shan: '巽', shop: true }] }, '奶茶店')).toBe('你属马；奶茶店（店铺）大门朝西北');
     expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '子', places: [{ name: '奶茶店', shan: '巽', shop: true }] }, '奶茶店')).toContain('另有住家大门朝南');
   });
 });

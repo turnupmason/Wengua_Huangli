@@ -68,8 +68,9 @@ it('天克地冲：两类都否决；主事人日冲命而干不克，山重降�
   const d2 = dayOf('戊子'); // 戊与庚不相克
   expect(xiangzhuOf(d2, 'dongtu', dayFacts(d2), { gz: '庚午' }).minor.join()).toContain('冲事主本命午');
   expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '庚午' }).veto.join()).toContain('冲事主本命午');
-  // 妻子只冲生肖：降一等，不否决
-  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '丙寅', nv: '庚午' }).minor.join()).toContain('冲女主人本命午');
+  // 妻子只冲生肖：1.27.0（D-0023 第 5 点）不主事的只提醒，不降等
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '丙寅', nv: '庚午' }).notes.join()).toContain('冲女主人本命午');
+  expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '丙寅', nv: '庚午' }).minor).toEqual([]);
   expect(xiangzhuOf(d2, 'kaiye', dayFacts(d2), { gz: '丙寅', nv: '庚午' }).veto).toEqual([]);
   expect(xiangzhuOf(d2, 'muyu', dayFacts(d2), { gz: '庚午' }).veto.join()).toContain('冲事主本命午');
 });

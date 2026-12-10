@@ -52,7 +52,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     });
     await ctx.close();
   }
-  // 出日课：开业日课竖排红单（第四轮 N-12、N-28、N-39），只放开业一件。先在简体里建委托、定稿，再切繁体重开同一张单子
+  // 日课单：开业开店日课竖排红单（第四轮 N-12、N-28、N-39；第六轮回归重拍，D-0023 第 20 点合并后的名字），只放开业开张一件。先在简体里建委托、定稿，再切繁体重开同一张单子
   if (!ONLY || ONLY.includes('pro')) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 1300 }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'zh-CN' });
     await ctx.addInitScript(() => { try { if (!localStorage.getItem('huangli.zt')) localStorage.setItem('huangli.zt', 'jian'); } catch {} });
@@ -61,7 +61,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await p.goto(B + '/#/pro'); await p.waitForTimeout(1500);
     const field = (label) => p.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」（第五轮重拍）
     const card = (title) => p.locator('.pro-card', { has: p.locator('h3', { hasText: title }) });
-    await p.click('text=新建开业日课');
+    await p.click('text=新建开业开店日课'); // D-0023 第 20 点：开业、开店合成一个，进去勾
     await field('馆号').fill('某某堂');
     await field('师傅署名').fill('某师傅');
     await field('客户称呼').fill('某某商行（虚构）');
@@ -69,8 +69,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await field('从哪个月起').fill('2027-05');
     await field('看几个月').selectOption('1');
     // 红单只排一页，两件事以上理由长时会挤出纸外（App 已知限制，2026-12-08 第四轮报给出日课一组），官网示例只放开业一件
-    await p.uncheck('.pro-items label:has-text("安门") input');
-    await p.uncheck('.pro-items label:has-text("签约交易") input');
+    await p.check('.pro-items label:has-text("开业开张") input');
     for (const t of ['开业开张']) {
       const k = card(t);
       await k.locator('.pro-cands li').first().waitFor();
@@ -78,6 +77,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
       const h = k.locator('.pro-hours button').first();
       if (await h.waitFor({ timeout: 8000 }).then(() => true, () => false)) await h.click();
     }
+    const sure = p.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); // 有先后、冲人提醒时先勾「已核对」
     await p.click('.pro-final');
     await p.click('text=客户日课表');
     await p.waitForSelector('.print-sheet');

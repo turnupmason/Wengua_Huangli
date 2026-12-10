@@ -91,8 +91,8 @@ const PHRASES: [string, string][] = [['通过 Apple 登录', '使用 Apple 登�
 // 第五轮 O-02：出生地第一项整句另写，不让「北京時間」换成「香港／北京時間」「台灣時間」后变成「中國大陸（台灣時間…）」
 const HK_WORDS = '中国大陆（北京时间，不用换算） 中國大陸（與香港同一時區，不用換算） 公历 西曆 卧房 睡房 账号 帳戶 北京时间 香港／北京時間';
 const HK_CHAR: Record<string, string> = { 里: '裏', 着: '着' };
-// 台湾的说法（第四轮 K-10、K-11、K-16）：时刻同为东八区，「北京时间」写「台灣時間」；婚礼用台湾叫法；称呼举例不用粤语
-const TW_WORDS = '中国大陆（北京时间，不用换算） 中國大陸（與台灣同一時區，不用換算） 北京时间 台灣時間 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
+// 台湾的说法（第四轮 K-10、K-11、K-16）：时刻同为东八区，「北京时间」写「北京時間（台灣同一時間）」（第六轮 O-07：交节时刻是北京时间这件事不换，人在厦门看「台灣時間」怪）；婚礼用台湾叫法；称呼举例不用粤语
+const TW_WORDS = '中国大陆（北京时间，不用换算） 中國大陸（與台灣同一時區，不用換算） 北京时间 北京時間（台灣同一時間） 纳采（过大礼） 訂婚（文定・納采） 过大礼（纳采） 文定（納采） 嫁娶（迎亲） 嫁娶（迎娶） 「阿仔」「新抱」 「兒子」「媳婦」';
 export type Region = 'hk' | 'tw' | '';
 const regionOf = (lang = ''): Region => (/^zh-(hk|mo)\b/i.test(lang) ? 'hk' : /^zh-tw\b/i.test(lang) ? 'tw' : '');
 
@@ -117,6 +117,7 @@ function tables(region: Region) {
 }
 
 /** 某地区的简 → 繁（测试与官网字表用）。 */
+const NUM_BEFORE = /[\d〇一二两三四五六七八九十几百千]\s?$/;
 export function toFanFor(region: Region): (s: string) => string {
   const { M, W } = tables(region);
   return (s) => {
@@ -125,7 +126,9 @@ export function toFanFor(region: Region): (s: string) => string {
     let changed = false;
     for (let i = 0; i < s.length; ) {
       const c = s[i];
-      const w = W.get(c)?.find(([a]) => s.startsWith(a, i));
+      let w = W.get(c)?.find(([a]) => s.startsWith(a, i));
+      // 第六轮新发现：「7 天后」「三天后」里的「天后」不是女神天后，照「後」转
+      if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
       if (w) {
         out += w[1];
         changed ||= w[0] !== w[1];
@@ -196,8 +199,60 @@ export function initialLang(nav: { language?: string } | undefined = typeof navi
 }
 
 let cur: Lang = 'jian';
+
+/**
+ * 第六轮 K-02：用户自己填的称呼、人名、店名不转（「阿杰」不显示成「阿傑」）。
+ * 从本机「我家」与出日课委托里读出这些字，转换时原样留下；本机记录没变就不重读。
+ */
+const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1'];
+let ownRaw = '';
+let own: string[] = [];
+type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; office?: string; master?: string; client?: string };
+/** 一份本机记录里用户填的名字（只留转了会变的，长的在前）。 */
+export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string[] {
+  const out = new Set<string>();
+  const add = (v: unknown) => typeof v === 'string' && v.trim() && toFan(v.trim()) !== v.trim() && out.add(v.trim());
+  try {
+    for (const j of (JSON.parse(jiaRaw || '{}') as { sets?: Named[] }).sets ?? []) {
+      // App 自己起的套名（我们家、我、第 N 套）照常转，只留用户自己填的
+      if (j.name && !/^(我们家|我|第\d+套)$/.test(j.name)) add(j.name);
+      [j.nanName, j.nvName].forEach(add);
+      for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? [])]) add(x?.name);
+      for (const p of j.places ?? []) add(p?.partner?.name);
+    }
+  } catch {
+    /* 坏记录：不留 */
+  }
+  try {
+    for (const c of (JSON.parse(proRaw || '[]') as Named[]) ?? []) [c?.office, c?.master, c?.client].forEach(add);
+  } catch {
+    /* 同上 */
+  }
+  return [...out].sort((a, b) => b.length - a.length);
+}
+function ownNames(): string[] {
+  let j: string | null = null;
+  let p: string | null = null;
+  try {
+    [j, p] = OWN_KEYS.map((k) => localStorage.getItem(k));
+  } catch {
+    return own;
+  }
+  const raw = `${j?.length ?? -1}:${j ?? ''}${p ?? ''}`;
+  if (raw !== ownRaw) {
+    ownRaw = raw;
+    own = ownNamesIn(j, p);
+  }
+  return own;
+}
+/** 转繁体，但用户填的名字原样。 */
+export function keepOwn(s: string, conv: (x: string) => string = toFan, names = ownNames()): string {
+  const hit = names.find((n) => s.includes(n));
+  if (!hit) return conv(s);
+  return s.split(hit).map((x) => keepOwn(x, conv, names)).join(hit);
+}
 /** 分享文字、分享图等不经过页面的文字：跟随当前设置。 */
-export const follow = (s: string) => (cur === 'fan' ? toFan(s) : s);
+export const follow = (s: string) => (cur === 'fan' ? keepOwn(s) : s);
 
 // ---------------------------------------------------------------- 页面转换
 
@@ -226,7 +281,7 @@ function apply(node: Node, key: string, now: string, put: (v: string) => void, c
 // 「周{WEEK[d]}」在 JSX 里是两个文字节点，「周」单独转不出「週」（第三轮 K-04：列表「周四」、详情「週四」混用）
 const WEEK_NEXT = /^[一二三四五六日天末]/;
 const convText = (t: Text) => (s: string) => {
-  const f = toFan(s);
+  const f = keepOwn(s);
   const n = t.nextSibling;
   return f.endsWith('周') && n instanceof Text && WEEK_NEXT.test(n.data) ? `${f.slice(0, -1)}週` : f;
 };

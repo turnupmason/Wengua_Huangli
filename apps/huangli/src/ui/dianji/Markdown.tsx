@@ -156,6 +156,9 @@ function gzCell(c: string): ReactNode {
   });
 }
 
+/** 按月排的吉日干支表（首列是正月、二月……）：表上先说一句怎么读（第六轮 J-04 x4：《象吉通书·开张店肆》满屏干支看不懂）。 */
+export const isMonthGzTable = (rows: string[][]) => rows.some((r) => /^(正|[二三四五六七八九十]|十一|十二|冬|腊)月$/.test(r[0] ?? '')) && rows.some((r) => r.slice(1).some((c) => GZ_CELL.test(c)));
+
 /** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
 function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean; gz?: boolean }) {
   const [all, setAll] = useState(hit);
@@ -184,6 +187,7 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
   const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
   return (
     <>
+      {gz && isMonthGzTable(rows) && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看下一个这天是几月几日。</p>}
       {wide && <p className="dj-swipe" aria-hidden="true">左右滑动看全表 ›</p>}
     <div ref={ref} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`} data-line={line}>
       <table>
@@ -222,7 +226,9 @@ function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) =>
       const y = window.scrollY;
       setFar(y > 900);
       const end = y + window.innerHeight >= document.documentElement.scrollHeight - 120;
-      if (end || y < last - 8) setHide(false);
+      // 第六轮 J-08（n4）：页顶还没往下读时不露浮钮，免得压住开头那张卡的末行；页顶另有目录
+      if (y < 200 && !end) setHide(true);
+      else if (end || y < last - 8) setHide(false);
       else if (y > last + 8) setHide(true);
       if (Math.abs(y - last) > 8) last = y;
       // 停下来读的时候（3 秒不动）也收起，免得压住表格右边的字（第四轮 J-13）；读到底不收

@@ -12,8 +12,8 @@ const z = (y: number, n: number) => ({ yes: Array(y).fill('协纪辨方书'), no
 
 describe('A 区：同一处说法不打架', () => {
   it('A-02、E-29：部数和「每部书怎么说」对得上', () => {
-    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）');
-    expect(plainVotes(z(3, 0))).toBe('3 部古书说可以，没有一部说不宜');
+    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）'); // 第六轮 E-15：页面、分享同一句
+    expect(plainVotes(z(3, 0))).toBe('说到的 3 部古书都说可以');
     expect(plainVotes(z(3, 1))).toBe('4 部古书说到这件事：3 部说可以，只有《玉匣记》说不宜');
   });
   it('A-01：只有一部书说到时不说「古书都不赞成」；A-12：一样多判凶说按老规矩从严', () => {
@@ -21,11 +21,11 @@ describe('A 区：同一处说法不打架', () => {
     expect(plainBooks(z(1, 1), '凶')).toBe('赞成和不赞成的书一样多，一比一按从严');
   });
   it('A-08：好日子下面还有不利时说一声；A-17：降等写出原因', () => {
-    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都赞成（另有两处小不利，见下）') // 第四轮 F-86：写上几部;
+    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都说可以；另有两处小不利，见下'); // 第六轮 A-15：「都赞成」不紧跟「另有不利」
     expect(plainLead(z(3, 0), '凶', { why: '这天和大宝的生肖（属龙）相冲' })).toBe('不宜办，古书都说可以，但这天和大宝的生肖（属龙）相冲');
   });
   it('A-06：月忌、杨公忌和诸事不宜一套写法；黄道日而宜栏空不挂「吉利」', () => {
-    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天逢月忌（老说法里诸事不宜）/);
+    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天虽是黄道日，但逢月忌，老说法诸事不宜，大事别办；小事、日常出门照常。$/) // 第六轮 H-22：月忌、诸事不宜同一句;
     expect(leafSummary('黄道', [], ['杨公忌日']).good).toBe(false);
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日'] })[0].text).toBe('黄道日，但逢月忌');
     expect(leafTags({ huangHei: '黄道', jianchu: '建', yi: [], ji: ['开业开张'] })[0].text).toBe('黄道日');
@@ -41,7 +41,7 @@ describe('A 区：同一处说法不打架', () => {
   });
   it('A-13：协纪凶神轻重说明不算说不宜；A-14、A-15：升降写明成了什么', () => {
     const p = plainZonghe({ tier: '上吉', yes: ['协纪辨方书', '臞仙（天和）', '鳌头通书'], no: [], why: ['', '协纪宜忌等第：中次（闭日）'] } as unknown as AlmanacZonghe);
-    expect(p.bad[0]).toMatch(/不改等级$/);
+    expect(p.bad[0]).toMatch(/等级不变，照常可以办$/);
     expect(p.bad[0]).not.toContain('不算说不宜'); // 第五轮 A-06
     const t = tierTrace({ level: '忌', zonghe: { tier: '次吉', yes: ['协纪辨方书', '鳌头通书', '臞仙（天和）'], no: ['玉匣记'], why: [''], xz: { cls: '命重', veto: [], minor: [], good: ['本命丙禄在巳日'], notes: [] } } as unknown as AlmanacZonghe });
     expect(t.base).toBe('平');

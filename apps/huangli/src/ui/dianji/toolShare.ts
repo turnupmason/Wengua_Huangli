@@ -4,7 +4,7 @@
  */
 import { follow } from '../../domain/fanti';
 import { BRAND_URL } from '../../domain/share';
-import { drawBrand, sharePng } from '../../domain/shareImage';
+import { QR_H, drawBrand, drawQr, sharePng } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -17,6 +17,8 @@ export interface ToolCard {
   lines: string[];
   /** 下载时的文件名（不含扩展名）。 */
   file: string;
+  /** 二维码（第六轮 E-33：合婚图和选日子、今日图一样带二维码，扫了打开这个工具；不带两人的生日）。 */
+  qr?: { url: string; caption: string };
 }
 
 const W = 1080;
@@ -64,7 +66,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   ctx.font = `38px ${SANS}`;
   const items = x.lines.map((line) => wrapRows(m, line, W - 260, 10));
   const top = 410 + big.length * 100 + sub.length * 56 + 80;
-  canvas.height = Math.max(H, top + items.reduce((n, rows) => n + rows.length * 56 + 20, 0) + 190);
+  canvas.height = Math.max(H, top + items.reduce((n, rows) => n + rows.length * 56 + 20, 0) + 190 + (x.qr ? QR_H : 0));
   const h = canvas.height;
   ctx.fillStyle = '#f7f1e3';
   ctx.fillRect(0, 0, W, h);
@@ -105,12 +107,13 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     }
     y += 20;
   }
+  if (x.qr) drawQr(ctx, x.qr.url, W / 2, h - 190 - QR_H, x.qr.caption);
   center('传统说法，只作民俗文化参考', h - 170, `32px ${SANS}`, '#777');
   center(BRAND_URL, h - 110, `36px ${SANS}`, RED);
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */
-export async function shareCard(x: ToolCard): Promise<'shared' | 'saved' | ''> {
+export async function shareCard(x: ToolCard) {
   return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
 }
 

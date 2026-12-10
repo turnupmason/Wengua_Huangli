@@ -1,5 +1,5 @@
 /**
- * 问卦•黄历 应用外壳：底栏今日、选日子（含专项推算）、典籍；打开师傅版多一个出日课（职业择日师）。
+ * 问卦•黄历 应用外壳：底栏今日、选日子（含专项推算）、日课单、典籍（D-0023：「出日课」改「日课单」，家里也能出，人人可见）。
  * 路由用 # 片段（同一份构建可放在任意静态主机与将来的原生壳里），链接可直接分享：
  *   #/today?d=2026-12-05
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
@@ -14,6 +14,7 @@ import { displayName, useAccount } from '../services/accounts';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, ON_SITE, type AccountReason } from './AccountSheet';
+import { SharePreview } from './ShareButtons';
 import { lazyRetry } from './common';
 import { PickView, type PickRoute } from './PickView';
 import { TodayView } from './TodayView';
@@ -108,12 +109,11 @@ const save = (k: string, v: string) => {
 };
 
 /**
- * 改版：顶栏只留一个「Aa」，点开是字号四档、简繁、师傅版（原来「字」「简/繁」两个按钮挤在顶栏）。
+ * 改版：顶栏只留一个「Aa」，点开是字号四档、简繁（原来「字」「简/繁」两个按钮挤在顶栏）。
  * 第四轮 L-22、L-19：字号列出四档直接选，当前那档打勾；按钮上写当前档名，看得出现在是哪一档。
  * 简／繁（D-0019 第 12 条）：没选过按浏览器语言，选了记在这台设备上。
- * 师傅版：打开后底栏多一个「出日课」（给择日师傅；普通用户用不上，不占底栏）。
  */
-function Display({ shifu, onShifu }: { shifu: boolean; onShifu: (on: boolean) => void }) {
+function Display() {
   const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', '标准') as (typeof FS)[number])));
   const [l, setL] = useState(initialLang);
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
@@ -129,8 +129,13 @@ function Display({ shifu, onShifu }: { shifu: boolean; onShifu: (on: boolean) =>
   useEffect(() => {
     if (!open) return;
     const off = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const shut = () => setOpen(false); // 第六轮 L-09：换页也收起
     document.addEventListener('pointerdown', off);
-    return () => document.removeEventListener('pointerdown', off);
+    window.addEventListener('hashchange', shut);
+    return () => {
+      document.removeEventListener('pointerdown', off);
+      window.removeEventListener('hashchange', shut);
+    };
   }, [open]);
   return (
     <span ref={wrap} className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
@@ -151,10 +156,6 @@ function Display({ shifu, onShifu }: { shifu: boolean; onShifu: (on: boolean) =>
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
-          <label className="app-shifu">
-            <input type="checkbox" checked={shifu} onChange={(e) => onShifu(e.target.checked)} />
-            <span><b>师傅版</b>给择日师傅：底栏多一个「出日课」，承接委托、打印日课表</span>
-          </label>
           <button type="button" className="app-fs-done" onClick={() => setOpen(false)}>好了</button>
         </div>
       )}
@@ -163,7 +164,9 @@ function Display({ shifu, onShifu }: { shifu: boolean; onShifu: (on: boolean) =>
 }
 
 /** 官网价格卡的链接带 join=1（第五轮 D-08：同一个标签页里已开着 App 时只换 hash，换页时也要认）。 */
-const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : null);
+// 第六轮 R-05：#/account 打开账号页（底下是今日），关掉后地址回到 #/today
+const ACCOUNT_HASH = /^#\/account\/?$/;
+const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : ACCOUNT_HASH.test(location.hash) ? 'account' : null);
 
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
@@ -177,6 +180,11 @@ export function App() {
     const on = (e: Event) => setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
     window.addEventListener('huangli:open-account', on);
     return () => window.removeEventListener('huangli:open-account', on);
+  }, []);
+  // 第六轮 J-06（k16）：首屏出来后空闲时先把「典籍」分包取好，点进去不再先停在「正在打开典籍…」
+  useEffect(() => {
+    const t = window.setTimeout(DianjiView.preload, 2500);
+    return () => window.clearTimeout(t);
   }, []);
   // 为开通而来、登录后已是会员：不必再停在开通页。
   useEffect(() => {
@@ -205,18 +213,9 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const tab = route.page;
-  // 师傅版：从出日课的链接进来的就是师傅，自动打开（原来用出日课的人底栏照旧有它）
-  const [shifu, setShifuState] = useState(() => load('huangli.shifu', '') === '1' || route.page === 'pro');
-  const setShifu = (on: boolean) => {
-    setShifuState(on);
-    save('huangli.shifu', on ? '1' : '');
-  };
-  useEffect(() => {
-    if (tab === 'pro' && !shifu) setShifu(true);
-  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '出日课', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">
@@ -228,9 +227,9 @@ export function App() {
           {/* 宋体里「•」是全角宽，看着像「问卦 · 黄历」：两边各收 .27em（与官网 .nm-dot 同法），字仍是 U+2022 */}
           <span>问卦<span className="nm-dot">•</span>黄历</span>
         </a>
-        <Display shifu={shifu} onShifu={setShifu} />
+        <Display />
         <nav className="app-tabs" aria-label="主要">
-          <TabLinks tab={tab} shifu={shifu} />
+          <TabLinks tab={tab} />
         </nav>
         {user ? (
           <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
@@ -257,7 +256,7 @@ export function App() {
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
         {route.page === 'pro' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开出日课…</p>}>
+          <Suspense fallback={<p className="alm-state" role="status">正在打开日课单…</p>}>
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
@@ -274,9 +273,10 @@ export function App() {
       </main>
       {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
       <nav className="app-tabbar" aria-label="主要">
-        <TabLinks tab={tab} shifu={shifu} icons />
+        <TabLinks tab={tab} icons />
       </nav>
-      {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
+      {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => { setSheet(null); if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today'); }} />}
+      <SharePreview />
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
@@ -292,16 +292,16 @@ export function App() {
 const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
+  { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师傅承接委托、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
-  { page: 'pro', href: '#/pro', label: '出日课', hint: '给择日师傅：承接委托、筛日、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
 ];
 
-function TabLinks({ tab, shifu, icons }: { tab: Route['page']; shifu: boolean; icons?: boolean }) {
+function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
   // 推算在选日子里，所以在推算页时「选日子」亮着
   const on = tab === 'tuisuan' ? 'pick' : tab;
   return (
     <>
-      {CHANNELS.filter((c) => c.page !== 'pro' || shifu).map((c) => (
+      {CHANNELS.map((c) => (
         <a key={c.page} href={c.href} title={c.hint} aria-current={on === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

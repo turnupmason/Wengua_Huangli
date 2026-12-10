@@ -19,7 +19,7 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
   it('室内装修 2027-01-05：一句话说清没有能用的时辰；不再另起一句', () => {
     const d = day('zhuangxiu', '2027-01-05');
     expect(d.zonghe?.tier).toBe('平'); // 1.26.0（D-0022 第 1 点）：没有能用的时辰，最多算「平」
-    expect(d.cautions.filter((c) => c.includes('交小寒'))).toEqual(['这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天犯土符日，只到「凶」；交节以后的时辰也不合适']);
+    expect(d.cautions.filter((c) => c.includes('交小寒'))).toEqual(['这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天犯土符日，会落到「凶」；交节以后的时辰也不合适']);
     expect(lateHead(d.cautions)).toBe('这天没有能用的时辰');
   });
   it('开业 2027-01-05：交节前按上个月不更差，也写明只有交节以后能用（以前只字不提）', () => {
@@ -30,7 +30,8 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
   it('免费那一句、最吉卡、分享都带上', () => {
     // 1.26.0（D-0022 第 1 点）：没有能用时辰的不当「最好」，免费那一句改指别的日子
     expect(teaserOf('2027-01', 'zhuangxiu', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
-    expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01').best).toMatchObject({ late: '只有北京时间22时10分以后能用' });
+    // 1.27.0（D-0023 第 2 点）：开业 7–19 点没有能用的时辰，也不当「最好」
+    expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
     const d = day('zhuangxiu', '2027-01-05');
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
@@ -73,8 +74,10 @@ describe('F-04、F-06：鬼月、中元、归忌、往亡在列表与最吉卡�
   });
   it('出行 12/18 归忌：最吉卡要留意、列表小标', () => {
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('归忌：忌回家');
-    expect(bestCaution(d)).toMatch(/归忌/);
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑'); // 第六轮 F-57：按这件事写
+    // 回归 F-01：最吉卡第一句（bestWhy）已说归忌降一等，「要留意」只留回程另挑
+    expect(bestCaution(d)).toMatch(/回老家、回程的另挑日子/);
+    expect(bestCaution(d)).not.toMatch(/归忌/);
   });
 });
 
@@ -93,7 +96,8 @@ describe('说法', () => {
   it('F-08：轻凶神标「排序参考」；F-09：杨公忌一句说完', () => {
     const z = { tier: '上吉', yes: ['a'], no: [], why: ['x', '协纪宜忌等第：上（劫煞）', '杨公忌日，降一等'], key: [] } as unknown as Parameters<typeof plainZonghe>[0];
     const bad = plainZonghe(z).bad;
-    expect(bad[0]).toMatch(/^排序参考：这天碰上凶神（劫煞，.*「三煞」之一.*），《协纪辨方书》算最轻的一等/);
+    // 第六轮 F-03、F-07：说短，不说「主劫夺」「偏重的一等」
+    expect(bad[0]).toBe('排序参考：碰上一个较轻的凶神（劫煞，「三煞」之一），只管同样等级的日子里谁先谁后（有更好的同级日子才排到它后面）；等级不变，照常可以办');
     expect(bad[1]).toBe('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》认为不可靠），按老规矩降一等');
   });
   it('F-09：「一定要这个月办」里杨公忌只说一次', () => {
@@ -120,6 +124,6 @@ describe('O-02：繁体出生地第一项', () => {
   it('台湾、香港不把「北京时间」换成「台灣時間」「香港／北京時間」', () => {
     expect(toFanFor('tw')('中国大陆（北京时间，不用换算）')).toBe('中國大陸（與台灣同一時區，不用換算）');
     expect(toFanFor('hk')('中国大陆（北京时间，不用换算）')).toBe('中國大陸（與香港同一時區，不用換算）');
-    expect(toFanFor('tw')('北京时间22时10分交小寒')).toBe('台灣時間22時10分交小寒');
+    expect(toFanFor('tw')('北京时间22时10分交小寒')).toBe('北京時間（台灣同一時間）22時10分交小寒');
   });
 });

@@ -411,7 +411,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-lock-title span { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); }
 .alm-lock-text { word-break: keep-all; margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); text-wrap: pretty; }
 .alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.alm-page p, .alm-page dd { text-wrap: pretty; }
+/* 第六轮 L-13：正文段落不再用 text-wrap: pretty（WebKit 下提前折行、右边空一大块；上轮只取消了一段） */
 .alm-page .alm-label, .alm-page .alm-calnote, .alm-page .leaf-foot span { word-break: keep-all; }
 
 /* 从服务器取数据时（2026-12-03 起黄历在服务器推算）：保留上一页，淡一点；第一次打开时一句等待。 */
@@ -515,6 +515,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-teaser .seal, .alm-teaser .seal.is-top { font-style: normal; border: 0; padding: 0; transform: none; background: none; font-family: var(--sn); font-weight: 600; font-size: inherit; line-height: inherit; color: var(--ji); }
 /* 最吉卡的「要留意」：好处在前，一条留意在后 */
 .alm-rank-row button .alm-rank-heed { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--rule-2); color: var(--mo); font-size: var(--fs-sm); }
+.alm-rank-row button .alm-rank-lead { margin-top: 4px; color: var(--mo); font-size: var(--fs-sm); }
 /* 事项搜索 */
 .alm-search { margin: 0 0 12px; }
 .alm-search input { box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
@@ -556,3 +557,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 /* 第五轮 F-12：婚嫁「怎么挑……」一个外层折叠，里面几块不再各套一层框 */
 .alm-hun-more .alm-infoline, .alm-hun-more .alm-elders { margin: 0; padding: 0 0 0 4px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
 .alm-hun-more .alm-infoline summary, .alm-hun-more .alm-elders summary { font-weight: 400; }
+/* 第六轮 F-12：丧葬的坐山、过世的人的生日折起来 */
+.alm-zang-fen > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--mo-2); font-size: var(--fs-md); }
+.alm-teaser-sang { display: block; margin-top: 6px; }
+.alm-needkid { margin: 8px 0; }
+.alm-fixed-lead { display: block; margin-bottom: 4px; }

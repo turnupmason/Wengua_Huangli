@@ -9,7 +9,7 @@ import { EVENT_GROUPS, PICK_COUNT } from '../src/domain/almanacShared';
 import { DIANJI_GUIDES } from '../src/domain/dianji';
 import { deEng } from '../src/domain/dianjiClean';
 import { HUANGLI_PRODUCTS, approxLocal } from '../src/domain/products';
-import { KE_TYPES } from '../src/domain/pro';
+import { NEW_TYPES, KE_TYPES } from '../src/domain/pro';
 import { foldSections, nextGzDay, parseMarkdown } from '../src/ui/dianji/Markdown';
 import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { ShareButtons } from '../src/ui/ShareButtons';
@@ -28,11 +28,11 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     expect(body).toContain(`「选日子」里能选的事共 ${PICK_COUNT} 件，分 ${n} 类`);
     expect(body).not.toMatch(/10[46] 件/);
   });
-  it('日课种类与出日课页一样多，名字都写到', () => {
-    const kinds = Object.values(KE_TYPES).map((t) => t.label.replace(/日课$/, ''));
-    expect(kinds).toHaveLength(7);
+  it('日课种类与日课单页一样多，名字都写到（D-0023 第 20 点：开业、开店合成一个）', () => {
+    const kinds = NEW_TYPES.map((t) => KE_TYPES[t].label.replace(/日课$/, ''));
+    expect(kinds).toHaveLength(6);
     const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
-    expect(li[2]).toBe('七');
+    expect(li[2]).toBe('六');
     for (const k of kinds) expect(li[1]).toContain(k);
     expect(body).toContain('家用版');
   });
@@ -99,7 +99,7 @@ describe('出错与离线（M 区）', () => {
   });
   it('M-17 上次是会员、这次断网查不到：先当会员（只给本机存过的结果）；联网答复同上次不清本机结果', async () => {
     localStorage.setItem('huangli.ent.last', 'member');
-    localStorage.setItem('huangli.event.v1', '{"x":1}');
+    localStorage.setItem('huangli.event.v2', '{"x":1}');
     const on = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Load failed'))));
     const a = renderHook(() => useEntitlement());
@@ -108,11 +108,11 @@ describe('出错与离线（M 区）', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ status: 'member', signedIn: true })))));
     const b = renderHook(() => useEntitlement());
     await waitFor(() => expect(b.result.current.state).toBe('member'));
-    expect(localStorage.getItem('huangli.event.v1')).toBe('{"x":1}');
+    expect(localStorage.getItem('huangli.event.v2')).toBe('{"x":1}');
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ status: 'free', signedIn: false })))));
     const c = renderHook(() => useEntitlement());
     await waitFor(() => expect(c.result.current.state).toBe('free'));
-    expect(localStorage.getItem('huangli.event.v1')).toBeNull();
+    expect(localStorage.getItem('huangli.event.v2')).toBeNull();
     vi.unstubAllGlobals();
     on.mockRestore();
   });

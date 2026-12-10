@@ -108,7 +108,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     expect(orderWarnings('marriage', at({ jiaqu: '2027-01-23' }))).toEqual([]);
     expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-18' }))).toEqual([]);
     expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-08' }))[0].text).toContain('一般入宅当天或之后安床');
-    expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）应早于开业');
+    expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）和开业开张定在同一天（3月5日）');
   });
 
   it('推荐时辰：不删不改等级；先 7–21 点，再清早卯时，夜间（亥子丑寅）不论等级排最后；夜间标出，子时注跨日', () => {
