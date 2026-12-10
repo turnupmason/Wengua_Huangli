@@ -138,8 +138,9 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   it('N-02 首屏不放历法核对；N-14 写明 iPhone 版先上美区、其他地区先用网页版', () => {
     const hero = body.slice(body.indexOf('<section class="hero">'), body.indexOf('</section>'));
     expect(hero).not.toMatch(/香港天文台|42 天/);
-    expect(body).toContain('只有 42 天不同'); // 挪到「为什么可信」
-    expect(hero).toContain('iPhone 版先上美区 App Store（筹备中），其他地区先用网页版');
+    expect(body).not.toMatch(/42 天|原因都已查清/); // 创始人 2026-12-10：自言自语，删
+    expect(body).toContain('香港天文台'); // 历法比对只在「为什么可信」说一次
+    expect(hero).toMatch(/iPhone 版将?先在?美区 App Store[^。]*其他地区[^。]*网页版/); // 官网 PR #10 改写了句子，意思不变
   });
   it('N-05 三张大卡维持今日吉凶、结婚、搬家；装修放第二排第一格', () => {
     expect([...body.matchAll(/<article class="scene">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['今日吉凶', '结婚', '搬家']);

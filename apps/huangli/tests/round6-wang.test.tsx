@@ -56,7 +56,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   it('解梦写「当代西方」；不再写「附古书原句」「不会差一天」', () => {
     expect(body).toContain('当代西方《解梦大全》');
     expect(site).not.toMatch(/附古书原句|附原句|不会差一天|不会算错一天/);
-    expect(body).toContain('只有 42 天不同');
+    expect(body).not.toMatch(/42 天|原因都已查清/); // 创始人 2026-12-10：自言自语，删
   });
   it('「还有这些」每一格都能点', () => {
     const ul = body.slice(body.indexOf('<ul class="more">'), body.indexOf('</ul>', body.indexOf('<ul class="more">')));
