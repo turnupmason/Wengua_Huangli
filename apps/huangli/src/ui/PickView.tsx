@@ -13,7 +13,7 @@ import { EVENT_GROUPS, LATE_RE, NO_SHAN, noHourDay, sujiDay, SHAN_RING, URGENT_S
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { HOURS_LINE, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
-import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
+import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, mindOf, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX, dayImageFile, shareImageContent } from '../domain/shareImage';
 import { FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, isDaliyue, minnanJi, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 import { KID_SPAN, bestWhy, compareWith, dayTags, kidOrder, lateHead, rankMonth } from '../domain/rank';
@@ -2006,7 +2006,7 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
   // 第四轮 F-14（n3）：丧葬说坟的坐山，不说房子
   const name = (w: string) => shopWord(plainXz(w, jia.single, grave, owners), shop);
   const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => name(w.slice(3)));
-  const say = (h: (typeof hours)[number]) => {
+  const say = (h: (typeof hours)[number], rec = false) => {
     const raw = h.good.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
     const fix = [...new Set(raw.map(xzFixWhat).filter(Boolean))];
     const rest = raw.filter((w) => !xzFixWhat(w)).map(name);
@@ -2015,7 +2015,10 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
     const flaw = hourBads(h, name);
     // 第五轮 A-46：大吉不说「打了折扣」，说吉多于凶
     // 第六轮回归 C-09、C 新发现：「能化解这天五行耗泄房子朝向」按店铺写店、安葬写坟的坐山
-    const out = xz.length ? `${xz.join('；')}${flaw ? (h.verdict === '大吉' ? `；虽${flaw}，吉多于凶` : `；但${flaw}，打了折扣`) : ''}` : hourWhy(h, name, ppl, shop).replace(/。$/, '');
+    // 第六轮回归 C-15：合你家的理由后面也带上相刑相破害提醒（原来漏了，推荐第二名的提醒看不到）；推荐里只说「只作提醒」，不叫人避开推荐的时辰
+    const mind = xz.length ? mindOf(h, ppl, shop) : [];
+    const out0 = xz.length ? `${xz.join('；')}${flaw ? (h.verdict === '大吉' ? `；虽${flaw}，吉多于凶` : `；但${flaw}，打了折扣`) : ''}${mind.length ? `；只是${mind.join('、')}，介意的可避开` : ''}` : hourWhy(h, name, ppl, shop).replace(/。$/, '');
+    const out = rec ? out0.replace(/，介意的可避开/g, '（只作提醒，不影响推荐）') : out0;
     return grave ? out.replace(/房子(这个)?朝向/g, '坟的坐山') : shopWord(out, shop);
   };
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
@@ -2034,7 +2037,7 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
       {best.length ? (
         <>
           {fallback && <p className="alm-why-note">{span}没有大吉、吉的时辰，也可以用这几个（次吉）：</p>}
-          {best.map((h) => <p key={h.zhi}><b>{recLabel(h, ev)} {h.verdict}</b>：{say(h)}</p>)}
+          {best.map((h) => <p key={h.zhi}><b>{recLabel(h, ev)} {h.verdict}</b>：{say(h, true)}</p>)}
           {!badDay && <p className="alm-why-note">分享出去写的也是{best.length === 1 ? '这个' : '这几个'}。</p>}
         </>
       ) : <p className="alm-why-note">{/* 第六轮 C-08、回归 C-06：和分享、卡上同一份（usableWhenNone），交节后段能用的直说 */}{span}没有好时辰{noneWay}。</p>}

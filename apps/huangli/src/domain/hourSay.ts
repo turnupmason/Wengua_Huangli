@@ -105,6 +105,17 @@ const zhiOfShu = (shu: string) => '子丑寅卯辰巳午未申酉戌亥'['鼠牛
 const heZhi = (h: Pick<ZiliaoHour, 'good'>) => h.good.filter((g) => g.startsWith('你家：') && /(六合|三合)/.test(g)).flatMap((g) => [...(/本命(\S)/.exec(g)?.[1] ?? '')]);
 /** 「看依据」里的原话也换成人名、店名（第六轮 C-02、C-09）。 */
 export const pplText = (s: string, ppl?: HourPeople, shop?: string) => s.replace(/属\S的家人/g, (t) => pplWord(t, ppl)).replace(/房子坐向/g, (t) => (shop ? `「${shop}」的坐向` : t));
+/** 这个时辰要提醒的相犯、刑破害（第六轮回归 C-15：推荐里的也要说，按你挑时辰的理由不能漏）。said：前半句已说过的，「相犯」不重复。 */
+export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, shop?: string, said = ''): string[] {
+  const mind = [
+      h.notes.some((n) => n.startsWith('时刑注意')) && !said.includes('稍有相犯') && !said.includes('和这天有些不和') && '和这天稍有相犯',
+      ...h.notes
+        .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
+        .filter((m): m is RegExpExecArray => !!m && !(/^属\S的家人$/.test(m[1]) && heZhi(h).includes(zhiOfShu(m[1][1]))))
+        .map((m) => `和${pplText(m[1], ppl, shop)}${m[2]}`),
+  ].filter(Boolean) as string[];
+  return [...new Set(mind)];
+}
 /** 原因（不含等级）：出日课的推荐时辰按钮已写等级，只接这一句（第三轮 C-12、C-16）。ppl：家里人的称呼，「属X的家人」换成人名。 */
 /** shop：按店铺的大门排时辰时的店名（第六轮 C-09、B-20：「和房子坐向相害」写成店）。 */
 export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string): string {
@@ -145,16 +156,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
     ].filter(Boolean);
     // 第六轮回归 C 新发现：相犯、相刑相破相害几条合成一句，「介意的可避开」只说一次
-    const mind = [
-      // 第六轮 C-04：已说「和这天有些不和」（时害，同一时辰常又相刑）的不再补「稍有相犯」
-      h.notes.some((n) => n.startsWith('时刑注意')) && !s.includes('稍有相犯') && !s.includes('和这天有些不和') && '和这天稍有相犯',
-      // 1.26.0（D-0022 第 17、41 点）：和家里人、新人、坐向相刑、相破、相害，只提醒
-      // 第六轮 C-18：同一个人这个时辰已说相合的，不再同一句里又说相刑；回归 C-02：按店排时辰也写人名
-      ...h.notes
-        .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
-        .filter((m): m is RegExpExecArray => !!m && !(/^属\S的家人$/.test(m[1]) && heZhi(h).includes(zhiOfShu(m[1][1]))))
-        .map((m) => `和${pplText(m[1], ppl, shop)}${m[2]}`),
-    ].filter(Boolean) as string[];
+    const mind = mindOf(h, ppl, shop, s);
     // 前半句已说「相犯」的不再说一遍，紧接着说「介意的可避开」，免得接在别的事后面指代不清（第三轮 C-16，u4）
     if (h.notes.some((n) => n.startsWith('时刑注意')) && s.includes('稍有相犯')) s += '，介意的可避开';
     const parts = [...new Set(also as string[]), ...(mind.length ? [`${[...new Set(mind)].join('、')}，介意的可避开`] : [])];

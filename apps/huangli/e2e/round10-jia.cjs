@@ -10,11 +10,16 @@ const X3 = { name: '我', single: true, sex: '女', birth: '1998-07-16', noHouse
 const K23 = { name: '我', single: true, sex: '女', nanName: '蔡小姐', birth: '1990-07-15', noHouse: true, elders: [{ name: '妈妈', year: 1960 }] };
 const W4 = { name: '我们家', nanName: '老许', nvName: '阿芳', birth: '1991-04-12', nvBirth: '1993-08-20', lead: '丈夫', shan: '子', places: [{ name: '一店', shan: '酉', shop: true }, { name: '二店', shan: '巽', shop: true }] };
 const W6 = { name: '我们家', nanName: '张磊', nvName: '小芳', birth: '1988-05-20', nvBirth: '1990-08-12', lead: '丈夫', shan: '子' };
+const X4 = { name: '我', single: true, sex: '男', nanName: '小马', birth: '2001-08-15', noHouse: true, places: [{ name: '小吃门面', shan: '子', shop: true, partner: { name: '老刘', year: 1998 } }] };
 const LEAK = ['undefined', 'NaN', '[object', '${', '{', '}'];
 
 // [编号, 端口, 路径, 我家, 另存的本机键, 要有, 不能有, 正则不能有]
 const S = [
   ['C-02', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(K12), {}, ['小美（属蛇）'], ['的家人相'], []],
+  // C-15：推荐的时辰不叫人避开
+  ['C-15', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(X4), {}, ['（只作提醒，不影响推荐）'], [], [/按小吃门面挑时辰
++[^
+]*介意的可避开/]],
   ['C-04', 'm', '#/pick?e=jiaqu&m=2027-01&d=2027-01-23', one(K14), {}, [], ['你家：戌时：古书按新娘'], [/时辰不要选[^。\n]*戌时（[^。\n]*戌时（/]],
   ['C-11', 'm', '#/pick?e=qiuyi&m=2026-12&d=2026-12-16', one(X3), {}, ['看病听医院安排'], ['挑个好时辰'], []],
   ['C-16', 'm', '#/pick?e=qiyue&m=2026-12', one(K12), {}, [], ['开业、签约按店铺（分店）的大门朝向排时辰'], []],
