@@ -12,7 +12,7 @@ import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
 import { HEED_CODE, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, shareText, tierLine, todayShare, type DayShareOpts } from '../src/domain/share';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
-import { ShareButtons } from '../src/ui/ShareButtons';
+import { SharePreview, ShareButtons } from '../src/ui/ShareButtons';
 
 const MONTHS = new Map<string, AlmanacJudgedData[]>();
 const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
@@ -60,12 +60,15 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       for (const x of detailCautions(j, ev, o.shan)) {
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）
-        expect(text.includes(x.text.replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
+        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
       expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);
       expect(s.heedCodes.length, at).toBeLessThan(40);
-      for (const h of heedFromCodes(s.heedCodes, c)) expect(text, `${at} ${h}`).toContain(h);
+      // 「有 N 部古书说不宜」：分享文字上面已写「只有《X》说不宜」时不再说第二遍（第五轮 E-31），落地页照写
+      for (const h of heedFromCodes(s.heedCodes, c)) if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text, `${at} ${h}`).toContain(h);
+      expect(text, at).not.toMatch(/\$|undefined|NaN|\[object|[{}]/);
+      expect(text, at).not.toMatch(/；；|：；|；\n/); // 第六轮回归：空的一条不留下多余的分号
       // 不出内部说法、家里人出生年的干支
       expect(text, at).not.toMatch(/排序参考|yuxiaji|规则集|（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]）/);
     }
@@ -80,7 +83,7 @@ describe('分享文字（E 区）', () => {
   it('E-06 升降一句：先几部书合看，再升、再降，最后给结论；「已是上吉不再升」不写', () => {
     const j = day('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子', who: ['张哥', '张嫂'] });
     const line = tierLine(j, { jiaWord: '张哥家' });
-    expect(line).toBe('几部古书合看是「上吉」；和张哥家的配合：房子朝向今年被年份五行所克，降一等；最后是「次吉」'); // 第六轮 A-36：不写「年运克」
+    expect(line).toBe('几部古书合看是「上吉」；房子朝向今年被年份五行所克，降一等；最后是「次吉」'); // 第六轮 A-36：不写「年运克」
     expect(shareText({ ...opts('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子' }), jiaWord: '张哥家' })).not.toMatch(/不再往上升/);
   });
   it('E-26 婚嫁的羊刃降等不被截掉；E-10 婚嫁不写新娘称呼、套名', () => {
@@ -141,7 +144,7 @@ describe('分享文字（E 区）', () => {
   });
   it('E-15 书数说法：页面、分享同一句', () => {
     expect(plainVotes({ yes: ['a', 'b', 'c', 'd', 'e', 'f'], no: [] })).toBe(ALL_SEVEN);
-    expect(plainVotes({ yes: ['a', 'b', 'c', 'd'], no: [] })).toBe('说到的 4 部古书都赞成');
+    expect(plainVotes({ yes: ['a', 'b', 'c', 'd'], no: [] })).toBe('说到的 4 部古书都说可以'); // 第六轮回归 E-15：全站一种说法
   });
   it('E-32 为孩子办时，冲到的另一个孩子写「家里另一个孩子」', () => {
     expect(chongLine('辛未', { names: ['家里另一个孩子'] })).toBe('这天冲属牛、煞西；冲到家里另一个孩子（属牛），只作提醒，办事时留意');
@@ -159,7 +162,7 @@ describe('分享图（E 区）', () => {
     expect(shareImageContent({ ...opts('anzang', '2026-12-12'), grave: true }).sang).toBe(true);
   });
   it('E-30 交节当天前后都没有能用的时辰：印章下直说', () => {
-    expect(sealOf('平', true, '', { noHour: true }).sub).toBe('等级：平（古书说可以，但这天交节，前后都没有能用的时辰）');
+    expect(sealOf('平', true, '', { noHour: '这天交节，前后都没有能用的时辰' }).sub).toBe('等级：平（古书说可以，但这天交节，前后都没有能用的时辰）');
   });
   it('E-34 加一行字最多 24 个字，图上不超', () => {
     const x = shareImageContent({ ...opts('kaiye', '2026-12-18'), note: '小美美甲 · 开业大吉 · 电话 000-0000 1234' });
@@ -258,7 +261,7 @@ describe('分享图预览（E-11）', () => {
   it('点「分享图片」先出预览，再选保存或关闭', async () => {
     const file = new File(['x'], 'a.png', { type: 'image/png' });
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
-    render(<ShareButtons image={async () => file} text={() => 'x'} />);
+    render(<><ShareButtons image={async () => file} text={() => 'x'} /><SharePreview /></>);
     fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '保存图片' })).toBeTruthy();

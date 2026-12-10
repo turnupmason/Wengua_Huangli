@@ -186,6 +186,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
     kyPrev = want;
   }
   const kyCard = card(page, '开业开张');
+  // 第六轮回归新发现 5：最吉卡读得通（「…办「开业开张」的一天：排在「安门（装店门）」…之后、最近的好日子」）
+  assert(!/办「开业开张」「/.test(await kyCard.locator('.alm-rank').innerText()), '开业开张最吉卡句子不缺字');
   const kyDay = dates(await kyCard.locator('.pro-cands li.on .pro-d b').textContent())[0];
   const amDay = dates(await card(page, '安门').locator('.pro-cands li.on .pro-d b').textContent())[0];
   const warnShown = (await card(page, '安门').locator('.pro-warn').count()) > 0;
@@ -423,6 +425,31 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
     await page.waitForTimeout(2500);
   }
   assert((await page.locator('body').innerText()).length > 500 && errors.length === 0, `比较开着时改前一项不白屏：${errors.join(' | ')}`);
+  await page.click('text=‹ 全部委托');
+  // 第六轮回归（rG 新发现 1、A-05、A-26、G-01、G-42）：入宅家用版、以女主人为主（男主人 1992 属猴、女主人 1994 属狗），入宅自定 1/23（丙申冲猴）、安床自定 1/9
+  const LEAK = /\$|undefined|NaN|\[object|[{}]/;
+  await page.click('text=新建入宅日课');
+  await page.check('label.pro-check:has-text("家用版") input');
+  await field(page, '大门朝向').selectOption('子');
+  await page.locator('label', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
+  await page.locator('label', { hasText: '女主人生日' }).locator('input[type=date]').first().fill('1994-05-01');
+  await page.check('label.pro-check:has-text("以女主人为主") input');
+  await field(page, '从哪个月起').fill('2027-01');
+  await field(page, '看几个月').selectOption('2');
+  await card(page, '入宅').locator('.pro-count').waitFor();
+  await card(page, '入宅').locator('label:has-text("定日期") input[type=date]').fill('2027-01-23');
+  await card(page, '安床').locator('label:has-text("定日期") input[type=date]').fill('2027-01-09');
+  await page.waitForTimeout(2500);
+  const k21page = await page.locator('body').innerText();
+  assert(!k21page.includes('由师傅定') && !LEAK.test(k21page), '家用版委托页不说「由师傅定」，不露代码残留（G-01）');
+  await final(page);
+  await page.click('.pro-versions button:has-text("核对单")');
+  await page.waitForSelector('.print-sheet');
+  const k21 = await page.textContent('.print-sheet');
+  assert(!k21.includes('✕ 这天冲男主人') && !/男主人的生肖：没有冲/.test(k21.split('入宅（搬家入宅）')[1]?.split('安床')[0] ?? ''), '以女主人为主：核对单不给男主人打 ✕，也不再说他「没有冲」（rG 新发现 1、A-05、A-26）');
+  assert(!k21.includes('由师傅定') && !LEAK.test(k21), '家用版核对单不说「由师傅定」、不露代码残留（G-01）');
+  assert(!/只安床、不动工就不受影响（要装修/.test(k21), '核对单安床不带「要装修请另挑室内装修」（G-42；入宅一格照留）');
+  await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」
   await page.click('text=新建入宅日课');

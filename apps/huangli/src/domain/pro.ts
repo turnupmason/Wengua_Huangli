@@ -455,7 +455,9 @@ export function mergeNotes(notes: string[], itemId: string): string[] {
     if (!groups.has(k)) groups.set(k, { tail: m[1] ?? '', parts: [] }), out.push(k);
     groups.get(k)!.parts.push(m[4]);
   }
-  return [...new Set(out.map((x) => (groups.has(x) ? `${x.slice(1)}${groups.get(x)!.parts.join('、')}：只${act}、不动工就不受影响${groups.get(x)!.tail}` : x)))];
+  const res = [...new Set(out.map((x) => (groups.has(x) ? `${x.slice(1)}${groups.get(x)!.parts.join('、')}：只${act}、不动工就不受影响${groups.get(x)!.tail}` : x)))];
+  // 第六轮回归 G-42：安床、安灶不说「要装修请另挑室内装修」（不对题），核对单与页面同一句
+  return act === '搬进去' ? res : res.map((x) => x.replace(/（要装修请另挑「室内装修」的日子）/g, ''));
 }
 
 /** 整年提醒里「只搬进去（安床、安灶）、不动工就不受影响」这一尾巴（第六轮 G-42：跨年份的几条各带一遍）：先去掉，整段末尾只说一次。 */
@@ -637,7 +639,7 @@ export function clientReasons(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | '
     // 吉神已在上一句说过的不再说（第四轮 G-48：「这天有月德合吉神」「这天有月德合（嫁娶宜用的吉神）」）
     ...(j.level !== '忌' ? j.reasons.map((r) => plainYxj(r).replace(/，[^，]*?(上吉|次吉)$/, '')).filter((r) => !/^这天有([^，；（]+)/.exec(r)?.[1].split('、').every((n) => shen.includes(n))) : []),
     // 第四轮 G-42：黄道日不等于吉日，写明值的是哪位黄道神
-    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道吉日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
+    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
   ].filter((l) => l && !UGLY.test(l) && !suClash(l, j));
   const n = z?.yes.length ?? 0;
   return out.length ? out.slice(0, 2) : n ? [`古书里有 ${n} 部说这天可以`] : [];
@@ -654,7 +656,8 @@ export function suClash(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'>;
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
-export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string }): string {
+/** later：服务器往后找到的最近一天（丧事）；在下一个立春以后的，不说「换年后再看」（回归 F-83）。 */
+export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string; later?: string | null }): string {
   if (!days.length) return '';
   const future = days.filter((d) => d.date >= today);
   if (!future.length) return '这几个月的日子都已经过去了，请把「从哪个月起」改到本月或以后。';
@@ -675,7 +678,12 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const yearly = [...byYear.keys()].length === 1;
     // 第五轮 F-42：下一年可能又犯别的（如岁破），不说「以后就不犯」
     // 第五轮裁决 37（G-66）：说法不吓人——是整年的讲究，不是这些天本身不好
-    return `这几个月${[...new Set(all)].join('；')}：这是按年份论的整年讲究，不是这些天本身不好，只是这几个月按它挑不出日子${yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看（换年后可能另有讲究，可点「往后看」逐月核对）` : '，可以再往后看'}。`;
+    // 回归 F-29、F-83：「坟坐子山，」「店坐子山（店门朝南），」这类同一个开头只说一次
+    const items = [...new Set(all)];
+    const head = /^[^，]+，/.exec(items[0])?.[0];
+    const said = head && items.length > 1 && items.every((x) => x.startsWith(head)) ? `${head}${items.map((x) => x.slice(head.length)).join('；')}` : items.join('；');
+    const after = o.later && o.later >= lc ? '；换年后仍有讲究，最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看（换年后可能另有讲究，可点「往后看」逐月核对）` : '，可以再往后看';
+    return `这几个月${said}：这是按年份论的整年讲究，不是这些天本身不好，只是这几个月按它挑不出日子${after}。`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
@@ -695,7 +703,7 @@ const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
     ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
     ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
   ],
-  ruzhai: [['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）']],
+  ruzhai: [['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）']], // 家用版「由师傅定」→「自己定」（第六轮回归 G-01，见 orderWarnings）
   zaozang: [],
   zhuangxiu: [], // 按 KE_TYPES.zhuangxiu 的次序，已定日子的两两都比（见 orderWarnings）
   kaidian: [], // 同上，按签约、装修开工、安门、拜神入伙、开张的次序
@@ -806,7 +814,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
     if (!da || !db || da < db || (same && da === db)) return [];
     // 第五轮 G-11：签约、开业同一天，和下面「只隔 0 天」合成一条
     if (a === 'qiyue' && b === 'kaiye' && da === db) return [{ ids: [a, b], text: `签约和开业定在同一天（${md(da)}）：签的若是租铺、买铺的约，一般要早于开业，中间留出收铺、装修的时间；开业当天和客户签单的不用管。` }];
-    return [{ ids: [a, b], text: `${text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
+    return [{ ids: [a, b], text: `${home ? text.replace(/由师傅定/g, '自己定') : text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
   });
   // 装修入伙（第四轮裁决 28）、开店（第五轮裁决 38）：按 KE_TYPES 的先后，每一项都和排在它前面的所有已定项比（第五轮 G-06；同一天不算反）
   if (SEQ.has(type)) {
@@ -1046,3 +1054,27 @@ export function hourText(hour: string, date: string): string {
   if (zhi === '午' && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
   return zhi === '子' && !/日23点/.test(h) ? `${h}（${hourSpan('子', '', date).span}）` : h;
 }
+
+/**
+ * 核对单同一格里说同一件事的几条只留一条（第六轮回归 G-40、新发现 2）：冲某人、和某人生肖相冲；刑某人、和某人生肖相刑；太岁冲某人。
+ * 留最重的那条（✕ 先于 ·），已查（✓）的不动。lines：[记号, 文字]。
+ */
+const SHU12 = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+export function topicOf(x: string): string {
+  if (/^已查|^✓/.test(x)) return '';
+  const shu = /（属(\S)）/.exec(x)?.[1] ?? (/（(\S\S)年生/.exec(x) ? SHU12[ZHI.indexOf(/（(\S\S)年生/.exec(x)![1][1])] : '');
+  if (!shu) return '';
+  // 是谁：「冲新郎（属龙）」「和男方的生肖（属龙）相冲」「刑新娘的生肖」「和新娘（属牛）相刑」；男方、女方就是新郎、新娘
+  const who0 = /(?:冲|刑|和)(?:家里的)?([^\s（，、：]+?)(?:的生肖)?（(?:属\S|\S\S年生)/.exec(x.replace(/^提醒：/, '').replace(/^这天(（\S\S?日）)?/, ''))?.[1] ?? '';
+  const who = who0 === '男方' ? '新郎' : who0 === '女方' ? '新娘' : who0;
+  const k = /太岁/.test(x) ? '岁' : /相刑|刑\S*的生肖/.test(x) ? '刑' : /冲/.test(x) && !/冲\S（\S\S）煞/.test(x) ? '冲' : '';
+  return k ? `${k}:${who}:${shu}` : '';
+}
+export function dedupeLines(lines: [string, string][]): [string, string][] {
+  const rank = (m: string) => (m === '✕' ? 0 : m === '·' ? 1 : 2);
+  const best = new Map<string, number>();
+  lines.forEach(([m, x], i) => { const k = topicOf(x); if (k && (!best.has(k) || rank(m) < rank(lines[best.get(k)!][0]))) best.set(k, i); });
+  return lines.filter(([, x], i) => { const k = topicOf(x); return !k || best.get(k) === i; });
+}
+/** 黑道日对上吉、次吉、平的日子不算不利（第五轮 A-02，同选日子「黑道日，对××不碍事」）。 */
+export const heidaoOk = (l: string, label: string) => (/^这天是黑道日/.test(l) ? `这天按通用说法是黑道日（对${label}不碍事）` : l);
