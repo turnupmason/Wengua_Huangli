@@ -113,7 +113,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */
-export async function shareCard(x: ToolCard): Promise<'shared' | 'saved' | ''> {
+export async function shareCard(x: ToolCard) {
   return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
 }
 

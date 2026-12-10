@@ -27,8 +27,8 @@ describe('A-01 黄黑道四处同一个说法（青龙起例）', () => {
       // 理由：综合依据里的黄黑道与撕页同；《玉匣记》判语里的黄黑都标明是口诀
       const j = b.judged!;
       const lines = plainZonghe(j.zonghe!).lines.join('\n');
-      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道吉日' : '这天是黑道日');
-      expect(lines).not.toContain(dao === '黄道' ? '黑道日' : '黄道吉日');
+      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道日' : '这天是黑道日'); // 第六轮回归新发现 7：从源头说「黄道日」
+      expect(lines).not.toContain(dao === '黄道' ? '黑道日' : '黄道日');
       for (const r of [...j.reasons, ...j.cautions, ...j.ji].map(plainYxj)) {
         expect(r, `${date} ${r}`).not.toMatch(/黄道吉日|是黑道日|又是黄道日/);
         if (/黄道|黑道/.test(r)) expect(r).toContain('《玉匣记》建除口诀');

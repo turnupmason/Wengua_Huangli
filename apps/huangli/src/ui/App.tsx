@@ -14,6 +14,7 @@ import { displayName, useAccount } from '../services/accounts';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, ON_SITE, type AccountReason } from './AccountSheet';
+import { SharePreview } from './ShareButtons';
 import { lazyRetry } from './common';
 import { PickView, type PickRoute } from './PickView';
 import { TodayView } from './TodayView';
@@ -261,6 +262,7 @@ export function App() {
         <TabLinks tab={tab} icons />
       </nav>
       {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => { setSheet(null); if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today'); }} />}
+      <SharePreview />
       <footer className="app-foot">
         <span>Wengua Labs · 问卦•黄历 · 传统择日为民俗文化参考，不替代专业意见</span>
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
