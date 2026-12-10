@@ -244,3 +244,20 @@ export function holidayOf(date: string, region: HolidayRegion): Holiday | null {
 }
 /** 这一年的放假安排是不是还没公布（或没收录）：大陆、香港只按法定规则推了节日；台湾、新加坡、马来西亚什么都不标；美国按规则逐年算，不存在没公布。 */
 export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && region !== 'us' && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
+
+// ---------------------------------------------------------------- 页面上的说法（第六轮 R-07）
+
+/** 只在部分州放的（马来西亚，名字带「，部分州」）。 */
+export const partialHoliday = (h: Holiday) => /，部分州$/.test(h.name);
+/** 今日页、选日子详情那一行：「可兰经降世日，部分州放假」「圣诞节，公众假期」「调休上班」。 */
+export function holidayLine(h: Holiday, region: HolidayRegion): string {
+  if (h.work) return '调休上班';
+  const n = h.name.replace(/，部分州$/, '');
+  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${region === 'hk' ? '，公众假期' : region === 'us' ? '，联邦假日' : '，放假'}`;
+}
+const SHORT: Record<string, string> = { 联邦直辖区日: '直辖区', 可兰经降世日: '可兰经', 最高元首诞辰: '元首诞', 屠妖节: '屠妖节', 大宝森节: '大宝森' };
+/** 格子里的假日短名：最多三个字，不出格子（第六轮新发现：「可兰经降」压过格子边框）。 */
+export function holidayShort(h: Holiday): string {
+  const n = h.name.replace(/，部分州$/, '').replace(/（.*$/, '').split('、')[0];
+  return (SHORT[n] ?? n.replace(/[节日]$/, '')).slice(0, 3);
+}

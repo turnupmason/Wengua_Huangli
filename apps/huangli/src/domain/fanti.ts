@@ -117,6 +117,7 @@ function tables(region: Region) {
 }
 
 /** 某地区的简 → 繁（测试与官网字表用）。 */
+const NUM_BEFORE = /[\d〇一二两三四五六七八九十几百千]\s?$/;
 export function toFanFor(region: Region): (s: string) => string {
   const { M, W } = tables(region);
   return (s) => {
@@ -125,7 +126,9 @@ export function toFanFor(region: Region): (s: string) => string {
     let changed = false;
     for (let i = 0; i < s.length; ) {
       const c = s[i];
-      const w = W.get(c)?.find(([a]) => s.startsWith(a, i));
+      let w = W.get(c)?.find(([a]) => s.startsWith(a, i));
+      // 第六轮新发现：「7 天后」「三天后」里的「天后」不是女神天后，照「後」转
+      if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
       if (w) {
         out += w[1];
         changed ||= w[0] !== w[1];
@@ -211,7 +214,9 @@ export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string
   const add = (v: unknown) => typeof v === 'string' && v.trim() && toFan(v.trim()) !== v.trim() && out.add(v.trim());
   try {
     for (const j of (JSON.parse(jiaRaw || '{}') as { sets?: Named[] }).sets ?? []) {
-      [j.name, j.nanName, j.nvName].forEach(add);
+      // App 自己起的套名（我们家、我、第 N 套）照常转，只留用户自己填的
+      if (j.name && !/^(我们家|我|第\d+套)$/.test(j.name)) add(j.name);
+      [j.nanName, j.nvName].forEach(add);
       for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? [])]) add(x?.name);
       for (const p of j.places ?? []) add(p?.partner?.name);
     }
