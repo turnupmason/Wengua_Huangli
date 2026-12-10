@@ -5,7 +5,9 @@
 //   node ../../docs/site/site-shots.cjs <输出目录>        # 需 Playwright
 //   python -c "import sys,os;from PIL import Image;d=sys.argv[1];[Image.open(os.path.join(d,f)).convert('RGB').save('../../site/huangli/img/'+f[:-4]+'.webp','WEBP',quality=80,method=6) for f in os.listdir(d) if f.endswith('.png')]" <输出目录>
 // 选图的讲究：首屏用黄道吉日（2026-12-24）；场景卡不截满是 ✕ 的月历、不截合婚警告、不截「勉强」「平」的日子和交节那一行，
-// 截「最好的一天」与候选列表；截取边界落在整条之间（第四轮 N-45）。规则改了、App 结论变了，要重拍并核对 index.html 里的 alt。
+// 截「最好的一天」与候选列表；截取边界落在整条之间（第四轮 N-45）。
+// 2026-12-09 界面改版后：今日从撕页顶起截 700px（只截日期切换那一行会截不到宜忌）；最凶的一行收进折叠，截到第二个「差一点」为止；
+// 婚嫁链接的 b、g 不再预填生肖，改在页面上选（女方辰、男方巳）。规则改了、App 结论变了，要重拍并核对 index.html 里的 alt。
 const { chromium } = require('playwright');
 const B = process.env.HUANGLI_URL || 'http://127.0.0.1:5243';
 const OUT = (process.argv[2] || '.') + '/';
@@ -34,13 +36,13 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
       await p.close();
     };
     // 今日：黄道吉日（2026-12-24 成日），从日期切换那一行起
-    await shot('today', '/#/today', () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top + scrollY - 12, r.top + scrollY + 588]; }, '2026-12-24');
+    await shot('today', '/#/today', () => { const r = document.querySelector('.leaf').getBoundingClientRect(); return [r.top + scrollY - 5, r.top + scrollY + 700]; }, '2026-12-24');
     // 今日吉凶（D-0022 第 39 点，N-06：场景大卡改今日吉凶、结婚、搬家）：同一天撕页从日子到总评那一句
     await shot('jixiong', '/#/today', () => { const a = document.querySelector('.leaf').getBoundingClientRect(); const b = document.querySelector('.leaf-sum').getBoundingClientRect(); return [a.top + scrollY - 8, b.bottom + scrollY + 14]; }, '2026-12-24');
     // 搬家：本月最好的一天与「为什么不是其他日子」，不含最凶
-    await shot('pick', '/#/pick?e=banjia&m=2027-01', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
+    await shot('pick', '/#/pick?e=banjia&m=2027-01', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelectorAll('.alm-rank .alm-rank-behind')[1].getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 2]; });
     // 婚嫁：本月最好的一天（这对新人 2027-10 只有一天上吉，其余是「平」，不截候选列表，第四轮 N-38）
-    await shot('hunjia', '/#/pick?e=jiaqu&m=2027-10&b=%E5%B7%B3&g=%E8%BE%B0', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
+    await shot('hunjia', '/#/pick?e=jiaqu&m=2027-10&b=%E5%B7%B3&g=%E8%BE%B0', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelectorAll('.alm-rank .alm-rank-behind')[1].getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 2]; }, '2026-12-08', async (p) => { const sels = p.locator('select:visible:has(option[value="子"])'); await sels.nth(0).selectOption('辰'); await sels.nth(1).selectOption('巳'); await p.waitForTimeout(2500); });
     // 开业：候选列表前两天（2027 年 5 月：24 日上吉、2 日次吉；4 月首日带交节一行，第四轮 N-31），截到第二条的下边
     await shot('kaiye', '/#/pick?e=kaiye&m=2027-05', () => { const r = document.querySelector('#candidates').getBoundingClientRect(); const li = document.querySelectorAll('#candidates li')[1].getBoundingClientRect(); return [r.top + scrollY - 16, li.bottom + scrollY + 10]; });
     // 起名：林姓女孩配名；繁体界面每个名字下另有粤语拼音与香港证件拼法（第五轮 N-24：旧图拍于粤拼上列表之前）

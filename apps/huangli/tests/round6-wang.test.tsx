@@ -38,7 +38,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   });
   it('推算列出每一项（古书论年并在古书论日那一格）', () => {
     for (const t of TOOLS.filter((x) => x.id !== 'nianjing')) expect(body).toContain(`href="/huangli/app/#/tuisuan/${t.id}"><b>`);
-    expect(body).toContain('<b>做七排期 ›</b>');
+    expect(body).toMatch(/<b>做七排期(?: |&nbsp;)›<\/b>/); // 2026-12-10 官网细修：「›」用不换行空格连着，不单独掉一行
   });
   it('年度卡的约合价与页底附注都照 App 的汇率表，币种一样多', () => {
     const [monthly, yearly] = HUANGLI_PRODUCTS;

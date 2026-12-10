@@ -1,5 +1,9 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-10 · 官网介绍页 /huangli 细修（分支 claude/site-huangli；规则与等级不改）
+- `site/huangli/index.html`：小标字距 .2em→.08em；「打开网页版」按钮去掉「→」；工具卡标题的「›」用不换行空格连着，不单独掉一行；正文段落 `text-wrap: pretty`（Safari 上改普通换行，它的 pretty 会让右边空一截）。与 Wengua_Meihua `site/public/huangli/index.html` 逐字节相同。
+- 验证：见本提交说明。
+
 ## 2026-12-10 · 界面改版第六轮：大字、小屏、iPad、横屏、iPhone 键盘与打印（分支 claude/ui-redesign；规则与等级不改）
 - 大字：「特大」「超大」字号的手机上，撕页宜、忌改上下两段，各自事项排两列（原来两栏窄到一行两三字）；320 宽「超大」日历格农历缩到 16px、标记章缩到 13px，不再挤出格子。
 - 句中链接（八字以内）整条不拆行，不再断在「」中间。
@@ -61,6 +65,12 @@
 - 今日页：日期一行去框；宜、忌左右两栏、方章；总评墨色宋体、左边色条说吉凶（原来整块红底）；日子标签改描边小章；周末日期不再标红。
 - 分享：iPhone 上「分享图片」原来静默失败（等画图、签链接之后才调系统分享，点按已失效）。改为先画好、弹出预览，「发给家人朋友」当下调系统分享；也可长按图片存相册；其他错误退回下载，不再静默。
 - 验证：`NODE_OPTIONS=--no-experimental-webstorage npx vitest run` 1286 passed / 1 skipped；`npm run build` 通过；iPhone 模拟器 Safari 今日、时辰、分享（弹出系统分享）已看；浏览器 375 宽浅色、深色与 1280 宽已看。e2e 本机没装 playwright，未跑。
+
+## 2026-12-09 · 官网介绍页 /huangli 跟 App 改版（分支 claude/site-huangli；截图拍的是界面改版 claude/ui-redesign，宜在它之后合；规则与等级不改）
+- `site/huangli/index.html`：配色改成 App 改版的纸黄底、墨色按钮（绿只给宜吉、红只给忌凶），按钮圆角 10、大卡 16；主标题去掉单独标红的「每一天」；首屏截图改为能看到当天宜忌；canonical、og:url 改 `/huangli/`，og:image 改 1200×630 的 `img/og.png`；图片宽高与 alt 跟新截图。繁体字表按新文字重做。
+- `site/huangli/img/`：14 张截图按改版第四轮（855f506）重拍；新增 `og.png`。同一批文件已放进原仓库官网分支 `claude/site-redesign`（turnupmason/Wengua_Meihua，未推送）。
+- `docs/site/site-shots.cjs`：今日从撕页顶截 705px；搬家、婚嫁截到第二个「差一点」（最凶一行已收进折叠）；婚嫁生肖改在页面上选（`b`、`g` 参数不再预填）。
+- 验证：`NODE_OPTIONS=--no-experimental-webstorage npx vitest run` 1286 passed / 1 skipped；介绍页 375／768／1280 亮暗两套截图、iPhone 模拟器 Safari 已看。
 
 ## 2026-12-09 · 第五轮裁决补充（D-0022 再补充）
 - 今日「常看的几件」：诸事不宜、月忌、杨公忌的日子，理发、洗浴、考试、看病等日常小事书上没单独列忌标「平」（原来一律「忌」，与总评「小事照常」矛盾）；总评改「没单独列忌的小事、日常出门可以挑下面的好时辰」。
