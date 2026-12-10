@@ -5,6 +5,7 @@
 - 推算：起名配名候选、房子朝向「最好的日子」改浅边、序号墨三（原绿框绿字，排名不等于吉，房子朝向那几天其实是「平」）；合婚两人五行改成一行五格等宽表（原来「土」单独掉一行），各法等级章方角 4，细节卡之间留 12 间距；结果下面分享、复制、打印在手机上排两列；做七「星期几」不拆开，「已过」并入农历行。
 - 免费状态：「可免费试 1 次」「会员」小标由赭色实心胶囊改成描边小章（赭色只给提醒）。
 - 分享预览：图多宽框多宽，去掉左右留白条，图带细边淡影。
+- 部署配置：`apps/huangli/wrangler.jsonc` 加 `previews` 段（Supabase、ALLOWED_ORIGINS 全空）。Cloudflare 对非主线分支跑 `wrangler preview`，缺这段就部署失败（PR 的 Workers Builds 检查一直红）；预览不接账号，所有人按免费。
 - 验证：`NODE_OPTIONS=--no-experimental-webstorage npx vitest run` 1286 passed / 1 skipped；`npm run build` 通过；375px 深色逐个推算工具与客户单、竖排红单、核对单；免费状态推算列表与用过试用后的样子；1280px 深色选日子；iPhone 模拟器 Safari 分享图片→「发给家人朋友」调起系统分享（PNG 216 KB）。
 
 ## 2026-12-09 · 界面改版第三轮：剩下的页面与状态逐一看完（分支 claude/ui-redesign，未合主线；规则与等级不改）
