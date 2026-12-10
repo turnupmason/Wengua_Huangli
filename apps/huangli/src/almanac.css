@@ -152,7 +152,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
 .alm-nav:hover { border-color: var(--zhu); color: var(--zhu); }
 .alm-ym { display: flex; align-items: center; gap: 2px; margin: 0 4px; }
-.alm-ym select {
+.alm-ym select, .alm-ymsel::after {
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 20px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--mo); cursor: pointer;
   font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.04em;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -366,14 +366,14 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
   .alm-cell small { line-height: 0.875rem; height: 0.875rem; }
   .alm-grid.is-marking .alm-cell { height: 4.875rem; padding-top: 0.4375rem; }
   .alm-grid.is-marking .alm-cell .seal { bottom: 0.375rem; height: 1.0625rem; line-height: 0.9375rem; }
-  .alm-ym select { font-size: var(--fs-xl); }
+  .alm-ym select, .alm-ymsel::after { font-size: var(--fs-xl); }
   .leaf-day { font-size: 6rem; }
 }
 /* 360 宽手机：日历头（上月、年月、下月、今天）原宽 335，放不下；收窄后日历不再撑出屏幕。 */
 @media (max-width: 400px) {
   .alm-cal { min-width: 0; }
   .alm-ym { margin: 0; }
-  .alm-ym select { font-size: var(--fs-lg); }
+  .alm-ym select, .alm-ymsel::after { font-size: var(--fs-lg); }
   .alm-today-btn { padding: 0 10px; }
 }
 /* 320 宽：上月、下月、今天都保持 44px，放不下时「今天」折到下一行 */

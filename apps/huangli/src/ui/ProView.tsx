@@ -283,9 +283,9 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </p>
       )}
       <div className="pro-start">
-        {/* 第五轮 G-60：小字和里面的用事同一叫法 */}
+        {/* 第五轮 G-60：小字和里面的用事同一叫法；「·」跟前一项连排（行首不出现「·」），「）」本身带右空，后面不再加空格 */}
         {(Object.keys(KE_TYPES) as KeTypeId[]).map((t) => (
-          <button key={t} type="button" onClick={() => start(t)}>新建{KE_TYPES[t].label}<small>{[...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])].map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? ' ·' : ''}</span>{k < a.length - 1 ? ' ' : ''}</Fragment>)}</small></button>
+          <button key={t} type="button" onClick={() => start(t)}>新建{KE_TYPES[t].label}<small>{[...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])].map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? ' ' : ''}</Fragment>)}</small></button>
         ))}
       </div>
       {list.length > 0 && (
@@ -391,6 +391,18 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
     return x?.r.days?.find((d) => d.date === date) ?? x?.extra.days?.find((d) => d.date === date) ?? null;
   };
   const problems = finalizeProblems(c);
+  // 缺项点了就跳到要填的那一栏（手机上定稿在页尾，不用再往回翻找）
+  const jumpOf = (p: string) => {
+    if (p === '请填写馆号') return 'pro-office';
+    if (p === '请填写师傅署名') return 'pro-master';
+    const it = [...KE_TYPES[c.type].items].sort((a, b) => b.label.length - a.label.length).find((i) => p.startsWith(i.label));
+    return it ? `pro-item-${it.id}` : null;
+  };
+  const goTo = (id: string) => {
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ block: 'center' });
+    if (el instanceof HTMLInputElement) el.focus({ preventScroll: true });
+  };
   const warns = orderWarnings(c.type, dateOf, !!c.home);
   // 定的日子冲到新人、主事人（第四轮 G-08、G-18）：定稿前和先后次序一起再确认一次（G-13 n1）
   const chongs = type.items.flatMap((it) => {
@@ -519,8 +531,8 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
         <div className="pro-form">
           {/* 第四轮 G-05：家用版馆号、署名选填，客户单不印择日师、盖章处 */}
           <label className="pro-check pro-wide"><input type="checkbox" checked={!!c.home} onChange={(e) => set({ home: e.target.checked || undefined })} />家用版（自家、公司自用：馆号、署名选填，客户单不印择日师、盖章处）</label>
-          <label><span>{hint(c.home ? '抬头（选填，例：某家）' : '馆号')}</span><input value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={c.home ? '可留空' : '例：某某堂'} /></label>
-          <label><span>{hint(c.home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={c.home ? '可留空' : '例：某师傅'} /></label>
+          <label><span>{hint(c.home ? '抬头（选填，例：某家）' : '馆号')}</span><input id="pro-office" value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={c.home ? '可留空' : '例：某某堂'} /></label>
+          <label><span>{hint(c.home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input id="pro-master" value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={c.home ? '可留空' : '例：某师傅'} /></label>
           <label><span>{hint('馆址（选填，印在客户单上）')}</span><input value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="例：某某路某号" /></label>
           <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>
           <label><span>客户称呼</span><input value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder="可留空" /></label>
@@ -645,7 +657,10 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
         <h3>定稿与打印</h3>
         {problems.length > 0 ? (
           <>
-            <ul className="pro-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="pro-problems">{problems.map((p) => {
+              const id = jumpOf(p);
+              return <li key={p}>{id ? <button type="button" onClick={() => goTo(id)}>{p}</button> : p}</li>;
+            })}</ul>
             {/* 第四轮 G-41：定稿键灰着时说清怎么办 */}
             {/* 第五轮 G-20：免费版看不到候选、自定日期 */}
             {problems.some((p) => p.endsWith('还没有定日')) && <p className="pro-why">{member ? `在上面各项里点「定为此日」或填「${c.home ? '自己定日期' : '师傅自定日期'}」` : '筛日、定日要开通会员；开通后在上面各项里定日'}；这次不办的事，到「一、委托资料」最下面「这次要择的用事」里取消勾选。</p>}
@@ -850,7 +865,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
     setTimeout(() => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0);
   };
   return (
-    <section className="pro-card">
+    <section className="pro-card" id={`pro-item-${it.id}`}>
       <h3>{cn}、{it.label}</h3>
       <p className="pro-why">{home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note}</p>
       {/* 装修入伙日课（第四轮裁决 28）、开店、宝宝日课（第五轮裁决 38）：几件事前后隔几个月，各项各自从哪个月起看 */}
@@ -1238,6 +1253,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
           {fenjinLine}
         </header>
         <table className="ps-table">
+          <colgroup><col className="ps-c-ev" /><col /><col className="ps-c-lunar" /><col /><col /></colgroup>
           <thead>
             {/* 表头在每一页重复：委托号与版次只印在这里（馆号在抬头，署名在末尾，各印一次）。 */}
             <tr className="ps-running">
@@ -1266,11 +1282,12 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
               return (
               <tr key={it.itemId}>
                 <td data-k="用事">{it.label}</td>
-                <td data-k="公历"><span className="ps-nw">{dateLabel(it.date)}</span>{dateText(it.date).slice(dateLabel(it.date).length)}</td>
+                <td data-k="公历">{dateLabel(it.date).split(/(?=（)/).map((x, k) => <span key={k} className="ps-nw">{x}</span>)}{dateText(it.date).slice(dateLabel(it.date).length)}</td>
                 <td data-k="农历">
                   {j ? `${j.lunarLabel}（${j.ganzhi}日）` : '—'}
                   {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
-                  <p>{pillars(it)}</p>
+                  {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
+                  <p>{pillars(it).split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>)}</p>
                   <p>{chongLine(it.date)}</p>
                   {kind === 'master' && jieText(it.date) && <p>{jieText(it.date)}</p>}
                   {/* 第四轮 G-20：客户单也印交节 */}

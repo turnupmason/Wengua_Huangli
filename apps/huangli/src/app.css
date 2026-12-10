@@ -310,7 +310,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 .print-sheet h1 { margin: 3mm 0 2mm; font: 600 22pt 'Noto Serif SC', serif; letter-spacing: 0.3em; }
 .ps-meta { margin: 0; font: 9.5pt 'Noto Sans SC', sans-serif; color: #444; }
 .ps-table { width: 100%; border-collapse: collapse; }
-.ps-table th, .ps-table td { border: 1px solid #999; padding: 3mm 2.5mm; vertical-align: top; text-align: left; }
+.ps-table th, .ps-table td { border: 1px solid #999; padding: 3mm 1.8mm; vertical-align: top; text-align: left; }
 .ps-table th { background: #f3eee2; font-weight: 600; white-space: nowrap; }
 .ps-table tr { break-inside: avoid; page-break-inside: avoid; }
 .ps-table td p { margin: 0; }
@@ -325,7 +325,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 /* 屏幕预览：整张 A4 按可用宽度等比缩小（--ps-zoom 由 ProView 的 PrintSheet 算出）；只在屏幕上，打印不受影响。 */
 @media screen {
   .pro-print .print-sheet { width: 210mm; max-width: none; min-height: 297mm; padding: 18mm 16mm; font-size: 11pt; zoom: var(--ps-zoom, 1); }
-  .pro-print .ps-table th, .pro-print .ps-table td { padding: 3mm 2.5mm; }
+  .pro-print .ps-table th, .pro-print .ps-table td { padding: 3mm 1.8mm; }
 }
 @page { size: A4; margin: 12mm; }
 @media print {
@@ -595,12 +595,13 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-15：「家有孕妇」「是店铺」勾选框和文字放一行，框不单独占一行 */
 .app :is(.alm-jia-body label.alm-jia-check, .alm-jia-place label.alm-jia-small) { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .app :is(.alm-jia-check, .alm-jia-place .alm-jia-small) input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--zhu); }
-/* L-03：年份下拉按最长选项「1901年（最早能查）」定宽，箭头离「2026年」很远，把「›」挤到第二行；按「2026年」「12月」的宽度 */
-.app .alm-ym select:first-child { width: calc(3.4em + 26px); }
-.app .alm-ym select:last-child { width: calc(2.3em + 26px); }
+/* L-03：下拉框默认按最长选项定宽（「1901年（最早能查）」「12月」），箭头离字远近不一。外面包一层，用看不见的同字号副本按当前这一项撑宽，下拉框铺满 */
+.alm-ymsel { position: relative; display: block; }
+.alm-ymsel > select { position: absolute; inset: 0; width: 100%; }
+.alm-ymsel::after { content: attr(data-l); display: block; visibility: hidden; white-space: pre; }
 .app .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .app .alm-calhead .alm-today-btn { margin-left: auto; }
-@media (max-width: 400px) { html:is([data-fs='2'], [data-fs='3']) .alm-ym select { font-size: var(--fs-md); } }
+@media (max-width: 400px) { html:is([data-fs='2'], [data-fs='3']) .alm-ym select, html:is([data-fs='2'], [data-fs='3']) .alm-ymsel::after { font-size: var(--fs-md); } }
 /* L-17：「八字合婚」等段落里的链接用站内赭红，深色下也看得见 */
 .app a.dj-inline { color: var(--zhu); text-underline-offset: 3px; }
 /* H-03、H-07、L-05：手机宣传卡只占一行：左边「挑日子」，中间按钮横滑（右边渐隐看得出还有），「更多 ›」在一排外面，不再盖住按钮 */
@@ -712,9 +713,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .dj-table.is-short1 td:first-child { white-space: nowrap; }
 /* L-03：320 宽大字号时年月下拉再收窄一点，「‹ 年 月 ›」仍在一行 */
 @media (max-width: 359px) {
-  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select { font-size: var(--fs-sm); padding-left: 2px; padding-right: 16px; background-position: right 6px center, right 2px center; }
-  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select:first-child { width: calc(3.3em + 18px); }
-  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select:last-child { width: calc(2.2em + 18px); }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-ym select, html:is([data-fs='2'], [data-fs='3']) .app .alm-ymsel::after { font-size: var(--fs-sm); padding-left: 2px; padding-right: 16px; background-position: right 6px center, right 2px center; }
 }
 /* H-03（合并后）：好时辰一行变长（C-02 加了出远门提醒），手机上收小字、「看十二时辰 ›」跟在句尾，宜栏仍回到第一屏 */
 @media (max-width: 680px) {
