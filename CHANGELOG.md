@@ -343,6 +343,13 @@
 - 选日子：手机上选定一件事后，选事区收成一行「要办的事：××｜换一件事」，日历直接露出；点「换一件事」再展开全部分组。页头收小。
 - 典籍阅读：手机上篇目不再套小滚动框、每条点按区 44px；从篇目点进某一篇时，正文排在篇目表前面；正文 16.5px、行距 1.9。
 - 验证：npx vitest run 608 passed／1 skipped；npm run build:site 通过；浏览器 320、375、390、412 宽和 1280 桌面逐页看过（今日、选日子、婚嫁、出日课、典籍、书页、推算、合婚），均无横向滚动。e2e/flow.cjs、pro.cjs 本机无 Playwright，未跑。
+## 2026-12-07 · iOS 壳准备（分支 claude/ios-shell；网页行为不变，未上架）
+- Capacitor 8 壳配置（`apps/huangli/capacitor.config.ts`，appId `com.wengualabs.huangli`，名称 问卦•黄历）；`npm run build:app`／`ios:sync`，App 构建读 `.env.app`，接口走 https://wengualabs.com/huangli/api。
+- App 内购：iOS 壳里自动换用 RevenueCat iOS SDK（`store.ts` nativeStore），只卖黄历两个商品、权益 huangli_member，含恢复购买；App 里不走网页付款。
+- 原生「通过 Apple 登录」（`native.ts`），iOS 壳里不显示 Google；「官网」链接在壳里不显示。
+- 黄历 Worker `ALLOWED_ORIGINS` 加 `capacitor://localhost`（合进主线部署后生效）。
+- 上架步骤、各后台要填的值、真机核对表：docs/ios/IOS.md；RELEASE R6–R8 已更新。
+- 验证：npx tsc --noEmit；npx vitest run 608 passed／1 skipped；npm run build:site、build:app 通过。**iOS 工程未生成、未真机测试**（Capacitor 8 CLI 要 Node ≥ 22，需 Mac）。
 
 ## 2026-12-07 · 网页版上线最新版；典籍、推算在线上可用；手机窄屏不溢出
 - 创始人「修复完部署啊，肯定最新的」：主线 claude/huangli-bootstrap 推送后由 Cloudflare 自动部署 wengua-huangli；线上 /huangli/api/almanac/ziliao 已是 1.18.0 时辰口径。

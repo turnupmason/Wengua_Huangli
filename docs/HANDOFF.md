@@ -82,6 +82,8 @@
 - `claude/qiming`：第八批起名用书 B092–B096 全部逐页整理完（1 214 页，覆盖自检全过），每本一个提交（7ee27de 登记、64c1c6d B093、c96b199 B092、be87505 B094、4bb1932 B096、b75de3a B095），结论另一提交。起名工具未做，等创始人拍板。**未合进主线**。
 - `claude/mobile-ui`：手机版界面（底部标签栏、选日子选事区折叠、典籍阅读排版）、「房子坐向配日子」白话重排、e2e 按 1.18.0 更新且全部通过（最新 e630dea）。已推送，未合主线。`claude/qiming` 已合入它（起名工具用到它的界面件）。
 - `claude/ios-shell`：iOS 壳准备（f564ce9），已推送未合主线；iOS 工程需在 Mac 上生成。
+- `claude/ios-shell`：iOS 壳准备（Capacitor 8 配置、App 内购、原生 Apple 登录、App 内隐藏 Google 与网页付款、ALLOWED_ORIGINS）。已推送，**未合进主线**；iOS 工程要在 Mac 上 `npx cap add ios` 生成（Node ≥ 22），步骤见 docs/ios/IOS.md。待创始人定：Keychain 存会话。
+- `claude/mobile-ui`、`claude/qiming`：见各自分支的本节。
 
 ## 1. 仓库与分支
 
