@@ -235,7 +235,8 @@ function zgFind(text: string): Set<string> {
 /** matchZhougong 列出的「只沾到」的句子（句中另有梦里没有的动物；第六轮 I-07）。 */
 export const LOOSE = new WeakSet<ZhougongEntry>();
 /** 书中的动物（第六轮 I-07）。 */
-const ZG_ANIMAL = '龙 蛇 凤凰 凤 孔雀 鹤 鹦鹉 鸳鸯 凫 鹞 鸠 燕 鸟 鸦 雀 鸡 鹅 鸭 麒麟 象 狮子 虎 狼 狗 骆驼 熊 兔 獐 鹿 猫 鼠 猴 牛 马 驴 骡 猪 豚 羊 犬 龟 鳖 鱼 虾 螃蟹 蛤 水蛭 螺蛳 蛤蜊 飞蛾 蚤 蜂 蝶 蜣螂 蜻蜓 促织 蝙蝠 蜈蚣 蚯蚓 蚊子 蝇'.split(' ');
+// 第十轮 I-07：「蚤飞不茧」校读作「蚕飞」，蚕也算动物（梦见自己飞起来不配蚕飞）
+const ZG_ANIMAL = '蚕 龙 蛇 凤凰 凤 孔雀 鹤 鹦鹉 鸳鸯 凫 鹞 鸠 燕 鸟 鸦 雀 鸡 鹅 鸭 麒麟 象 狮子 虎 狼 狗 骆驼 熊 兔 獐 鹿 猫 鼠 猴 牛 马 驴 骡 猪 豚 羊 犬 龟 鳖 鱼 虾 螃蟹 蛤 水蛭 螺蛳 蛤蜊 飞蛾 蚤 蜂 蝶 蜣螂 蜻蜓 促织 蝙蝠 蜈蚣 蚯蚓 蚊子 蝇'.split(' ');
 /** 书中名物（不含动作）。 */
 const ZG_NOUNS = ZG_WORDS.filter((w) => !ZG_VERB.has(w));
 
@@ -337,9 +338,11 @@ export function zgPlain(e: ZhougongEntry, baihua: Record<string, string> = {}, m
  * 西方条目名里被别的条目包含的（「牙齿」与「牙齿脱落」）只说一次（I-41）。
  */
 export function dreamSummary(zg: ZhougongEntry[], west: string[], q = ''): string {
-  const ji = zg.filter((e) => e.jx === '吉').length;
-  const xiong = zg.filter((e) => e.jx === '凶').length;
-  const tally = `（对上 ${zg.length} 句：吉 ${ji}、凶 ${xiong}）`;
+  // 第十轮 I-07：只沾到的句子不算「对上」，不进吉凶（页面也另折起来）
+  const close = zg.filter((e) => !LOOSE.has(e));
+  const ji = close.filter((e) => e.jx === '吉').length;
+  const xiong = close.filter((e) => e.jx === '凶').length;
+  const tally = `（对上 ${close.length} 句：吉 ${ji}、凶 ${xiong}）`;
   // 第六轮 I-07：只对上梦里的一部分（雪山开车差点滑下去，只对上「雪」），说出对上的是哪几样
   const raw = q.replace(/\s+/g, '');
   const words = raw ? [...zgFind(raw)].filter((w) => !ZG_VERB.has(w)) : [];
@@ -347,11 +350,11 @@ export function dreamSummary(zg: ZhougongEntry[], west: string[], q = ''): strin
   // 说用户自己的话（牙，不说书里的「齿」）
   const say = (w: string) => (raw.includes(w) ? w : Object.keys(ZG_TONGYI).find((k) => raw.includes(k) && ZG_TONGYI[k].split(' ').includes(w)) ?? w);
   const part = hitW.length === 1 && words.some((w) => !zg.some((e) => zgRead(e).xiang.includes(w)) && !hitW.some((h) => h.includes(w))) ? `，只对上梦里的「${say(hitW[0])}」` : '';
-  const first = zg[0];
+  const first = close[0];
   const head = !zg.length
     ? '《周公解梦》里没有直接对上的句子'
-    : zg.every((e) => LOOSE.has(e))
-      ? `《周公解梦》里没有贴近的句子：列出的${zg.length > 1 ? '几句' : '一句'}只沾到梦里的${hitW.map((w) => `「${say(w)}」`).join('') || '一样东西'}，说的是别的情景，只作参考`
+    : !close.length
+      ? `《周公解梦》里没有贴近的句子：列出的${zg.length > 1 ? '几句' : '一句'}只沾到梦里的${(hitW.length ? hitW : [...zgFind(raw)].filter((w) => zg.some((e) => zgRead(e).xiang.includes(w)))).map((w) => `「${say(w)}」`).join('') || '一样东西'}，说的是别的情景，只作参考`
       // 第六轮 I-27：最贴近的一句和多数句子吉凶相反时，先说最贴近的那句，不只数句数
       : first.jx === '凶' && ji > xiong
         ? `按《周公解梦》${part}，最贴近的一句${ZG_HEAVY.test(zgRead(first).duan) ? '是凶兆（说得很重的旧说，已收起）' : `「${first.ju}」是凶兆`}，其余几句多说吉，好坏都有，不必当真${tally}`
