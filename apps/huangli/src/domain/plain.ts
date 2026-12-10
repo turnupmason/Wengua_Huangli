@@ -391,7 +391,7 @@ export function plainLine(s0: string): string {
   if (s.startsWith('女命行嫁大利月出《玉匣记》')) return DALIYUE_NOTE.replace(/。$/, '');
   if ((m = /^岁破日（日支(\S)冲太岁(\S)）$/.exec(s))) return `这天是岁破日（这天的${m[1]}和今年的太岁${m[2]}相冲），古书说诸事不宜`;
   // 第六轮 F-22、A-16（D-0023 第 6 点）：过世的人属这个的，安葬降一等；孝子属这个的只提醒——不再说「不要用这天」
-  if ((m = /^日冲(属.)：亡人或孝子(属.)者不用.*$/.exec(s))) return `这天冲${m[1]}的人：过世的人${m[2]}的，安葬降一等（填了过世的人的生日会自动算进去）；${m[2]}的孝子当天留意即可`;
+  if ((m = /^日冲(属.)：(?:亡人或孝子(属.)者不用|过世的人(属.)的降一等).*$/.exec(s))) return `这天冲${m[1]}的人：过世的人${m[2] ?? m[3]}的，安葬降一等（填了过世的人的生日会自动算进去）；${m[2] ?? m[3]}的孝子当天留意即可`;
   if ((m = /^日冲(属.)：(宅主)(属.)者不用.*$/.exec(s))) return `这天冲${m[1]}的人：房主${m[3]}的不要用这天`;
   if (s.startsWith('白虎入中宫：忌坐中席')) return '这天是「白虎入中宫」日，古书说宴席不宜坐正中的位子';
   if ((m = /^(春|夏|秋|冬)不作(\S)门$/.exec(s))) return `${m[1]}天不宜造${m[2]}门（大门朝${m[2]}的才要留意）`;
@@ -535,9 +535,10 @@ export function bookVote(b: { id: string; verdict: string | null; grade: string 
 
 /** 「这一天本身怎么样」：黄黑道只用青龙起例这一套（与撕页同，第三轮 A-01）；百事忌写成「逢某某」。 */
 /** god：青龙起例这天值的神（如「白虎」）。建除与黄道黑道分两句说，免得读成「因为定日所以黑道」（第四轮 A-34）。 */
-export function dayScope(dao: string, jianchu: string, warns: string[], god = ''): string {
+/** ygjDown：这件事逢杨公忌降了等（第六轮回归 A-03：理发、看病等小事不降，不说「已按老规矩降一等」）。 */
+export function dayScope(dao: string, jianchu: string, warns: string[], god = '', ygjDown = true): string {
   const ws = warns.map((w) => w.replace(/日$/, '').replace(/（.*$/, ''));
-  return `建除是「${jianchu}」日；另按传统的黄道黑道（青龙起例）${god ? `这天值${god}，` : ''}${dao === '黄道' ? '是黄道日' : dao === '黑道' ? '是黑道日' : `是${dao}`}${ws.length ? `；又逢${ws.join('、')}（老说法里的凶日${ws.includes('杨公忌') ? '，已按老规矩降一等' : ''}）` : ''}`;
+  return `建除是「${jianchu}」日；另按传统的黄道黑道（青龙起例）${god ? `这天值${god}，` : ''}${dao === '黄道' ? '是黄道日' : dao === '黑道' ? '是黑道日' : `是${dao}`}${ws.length ? `；又逢${ws.join('、')}（老说法里的凶日${ws.includes('杨公忌') ? (ygjDown ? '，已按老规矩降一等' : '；这件事是小事，不降等') : ''}）` : ''}`;
 }
 
 /** 剃胎头的两句提醒只在相关的日子出现（第三轮 B-24、B-28）：逢丁日才说「满月逢丁挪一天」，农历十五才说十五两说。 */

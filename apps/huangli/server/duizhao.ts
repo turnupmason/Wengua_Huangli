@@ -6,7 +6,7 @@
  */
 import DZ from './data/duizhao-720.json';
 import { aoUse } from './aotou';
-import { dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
+import { baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
 type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean };
@@ -57,9 +57,22 @@ export function aoTitou(f: Pick<DayFacts, 'gan' | 'zhi' | 'ganzhi' | 'jianchu' |
   return { ji: ji.map((x) => (/^[建破]$/.test(x) ? `${x}日` : x.replace('每月十五日', '十五').replace('望日', '十五'))).filter((x, i, a) => a.indexOf(x) === i), yi };
 }
 
+/**
+ * 1.27.0（D-0023 第 1 点，R-YXJ-1Q0-001）：《协纪辨方书》卷十「月忌日〔止注〕宜：祭祀、宴会、沐浴、整容剃头、整手足甲、求医疗病、补垣、
+ * 扫舍宇、修饰垣墙、平治道途（余事不注）」——这几件事月忌日不算忌、不排后（《玉匣记》专项判语照旧）。宴会含满月酒，剃头含剃胎头（同一判定）。
+ */
+export const YUEJI_YI = new Set<EventId>(['jisi', 'yanke', 'muyu', 'titou', 'qiuyi', 'zhuqiang', 'xiuqiao']);
+/** 第六轮回归 A-03：月忌日（不逢月破）《协纪》月表、《诹吉》只写「诸事不宜」的，卷十所宜这几件事按卷十算说可以（逢月破的照月破，忌整容剃头）。 */
+const yuejiYi = (event: EventId | undefined, f: DayFacts) => {
+  if (!event || !YUEJI_YI.has(event)) return false;
+  const ns = baishiJi(f).map((w) => w.name);
+  return ns.includes('月忌日') && !ns.some((n) => n.startsWith('月破'));
+};
+
 export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(date)): AlmanacDuizhao {
   const cell = MONTHS[String(f.monthNo)][f.ganzhi];
   const al = event ? ALIASES[event] : undefined;
+  const yy = yuejiYi(event, f);
   const books = ORDER.map((id) => {
     if (id === 'quxian') {
       const g = cell.quxian;
@@ -75,11 +88,12 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       const allJi = b.buyi || [...(b.ji ?? []), ...b.yi].some((t) => ALL_JI.test(t));
       if (ji.length) [verdict, hits] = ['忌', ji];
       else if (yi.length) [verdict, hits] = ['宜', yi];
+      else if (allJi && yy && (id === 'xieji' || id === 'zhuji')) [verdict, hits] = ['宜', [al[0]]];
       else if (allJi) [verdict, hits] = ['忌', [(b.ji ?? []).find((t) => /百事|诸事/.test(t)) ?? '诸事不宜']]; // 董公写「百事（凶）」等，照录
       else verdict = '未提';
     }
     // 剃头（剃胎头同判）：《鳌头》一票改按卷三剃头篇——篇中说忌的算忌；逐日表说忌的仍忌（从忌）；篇中说宜的算宜；都没说照逐日表（B-30）
-    let note: string | undefined;
+    let note: string | undefined = verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事按卷十算说可以' : undefined;
     if (id === 'aotou' && event === 'titou') {
       const t = aoTitou(f, cell.xieji.jishen);
       if (t.ji.length) [verdict, hits] = ['忌', [`剃头篇忌${t.ji.join('、')}`]];
@@ -88,7 +102,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
         t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
       }`;
     }
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi, ...(note ? { note } : {}) };
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

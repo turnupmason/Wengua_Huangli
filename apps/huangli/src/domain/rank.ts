@@ -72,7 +72,9 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   // 第五轮 F-01：交节以后才能用（或没有能用的时辰）最要紧，放最前
   const late = d.cautions.find((c) => LATE_RE.test(c));
   // 第四轮 F-08：往亡（往而不返）、归忌（忌回家）对搬家、出行最要紧，放在第一句
-  const wg = d.cautions.filter((c) => /^(往亡|气往亡|归忌)日：/.test(c) && !/《剋择讲义》列为嫁娶忌/.test(c)).map(plainCaution);
+  // 回归 F-01、新发现 1：降了一等的，卡上第一句已说，这里只留「回老家、回程的另挑日子」这类办法
+  const wgDown = !!d.zonghe?.why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w));
+  const wg = d.cautions.filter((c) => /^(往亡|气往亡|归忌)日：/.test(c) && !/《剋择讲义》列为嫁娶忌/.test(c)).map(plainCaution).map((t) => (wgDown && /已降一等/.test(t) ? t.replace(/^[^；]*已降一等；?/, '') : t)).filter(Boolean);
   // 第五轮 F-04：鬼月、中元、正月初一不办喜事（只提醒）
   const folk = d.cautions.filter((c) => /^民间习俗：(七月十五|农历七月|正月|清明|除夕)/.test(c)).map((c) => c.replace(/^民间习俗：/, '').replace(/（只提醒，等级不变）$/, '（只提醒）'));
   const rest = bestCaution0(d, opts);
@@ -112,9 +114,10 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
 /** 为什么最凶：一句几部书怎么说，只列不利的几条，以及《玉匣记》所犯之忌（最凶日不夹好话，AI 用户 u4）。 */
 export function worstWhy(d: AlmanacJudgedData): string {
   const p = d.zonghe ? plainZonghe(d.zonghe) : null;
-  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...p.bad].join('；')}。` : d.level;
-  // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）
-  const ji = d.ji.filter((j) => !j.includes('不在《')).map(plainYxj).filter((x) => !(/破日|月破/.test(x) && /破日|月破|诸事不宜/.test(head)));
+  // 第六轮回归 F-03：最该避开的一天不接「排序参考……照常可以办」
+  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...p.bad.filter((x) => !x.startsWith('排序参考'))].join('；')}。` : d.level;
+  // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）；月忌、杨公忌对这件事不算的不说（回归 A-03）
+  const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破/.test(x) && /破日|月破|诸事不宜/.test(head)));
   return `${head}${ji.length ? `《玉匣记》说不宜，主要是：${ji[0]}。` : ''}`;
 }
 
@@ -213,7 +216,8 @@ export const RANK_RULE = [
   '综合七部古书来看：《玉匣记》《钦定协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》对这件事各有说法，定出上吉、次吉、平、凶、大凶。',
   // 原来逐项列出比较次序（开发说明，AI 用户 n4）；次序见 rankMonth 与 compareZonghe
   // 第五轮 F-07：写全同级的先后，免得以为书多的就排前
-  '同一等级的：逢月忌、搬家逢忌回家的日子（归忌），交节当天只有交节以后才能用的，以及节令办喜事、鬼月、正月初一初三、闽台通书另列的忌这类俗忌日排后（出行逢往亡、归忌，搬家逢往亡，已降一等）；说到的古书都赞成的排前；再看和你家出生年（看朝向的事还有门的朝向）配合得好不好；然后才比说可以的书多少、凶神轻重、有没有天德月德、是不是黄道日、值日星宿吉不吉。所以说可以的书多的，不一定排在前面。',
+  // 第六轮回归 F-31：按 1.27.0 写——搬家逢归忌、嫁娶逢往亡已直接降一等，不在排后里
+  '同一等级的：逢月忌（理发、洗浴、看病、祭祀、宴会这几件月忌不忌的不算），交节当天只有交节以后才能用的，以及节令办喜事、鬼月、正月初一初三、闽台通书另列的忌这类俗忌日排后；出行、搬家逢往亡、归忌，嫁娶逢往亡、气往亡的，已直接降一等，不在这里；说到的古书都赞成的排前；再看和你家出生年（看朝向的事还有门的朝向）配合得好不好；然后才比说可以的书多少、凶神轻重、有没有天德月德、是不是黄道日、值日星宿吉不吉。所以说可以的书多的，不一定排在前面。',
   '丧事（安葬、斩草破土、成服戴孝）不能等，按离今天最近的可用日子排先后，等级照标；交节当天没有能用的时辰的，最多算「平」，不当最好的一天。',
   `等级从好到坏：${TIERS.join('、')}。这是本 App 综合各书排的先后，不是某一本书的原话。`,
 ];
