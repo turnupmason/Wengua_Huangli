@@ -78,7 +78,7 @@ describe('C 区：推荐时辰', () => {
   it('A-20、C-08、C-31：交节前的时辰说清不作数；子时写前一天', () => {
     const note = '交节注意：巳时在22时10分交小寒之前，仍属上个月（十一月）';
     const hs = [hour({ zhi: '巳', notes: [note] }), hour({ zhi: '子', range: '23–01点', verdict: '凶', notes: [note.replace('巳', '子')] })];
-    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，不用（时辰盘上标「不用」）/); // 第六轮回归 C-20
+    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，不用/); // 第六轮回归 C-20
     expect(hourLabel(hs[1])).toBe('子时（前一天23点到1点，夜间，交节前，按上月）');
     expect(jieSay([hour({})])).toBe('');
   });

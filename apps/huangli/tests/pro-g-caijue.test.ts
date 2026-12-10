@@ -11,7 +11,7 @@ describe('G-01 师傅自定日期', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   it('自定的日子须写意见；写了才能定稿，快照标「师傅自定」并照存判语', () => {
     const c = { ...base(), choices: { banjia: { date: bad.date, custom: true } } };
-    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）的日子是师傅自定的（不在候选里），须写明意见（这一项下面的「师傅意见」栏）');
+    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）是自定的日子，须写明意见：填在这一项的「师傅意见」栏');
     const v = finalize({ ...c, choices: { banjia: { ...c.choices.banjia, note: '宅主另有安排（示例）' } } }, () => bad).finals[0];
     expect(v.items[0].dateSource).toBe('师傅自定');
     expect(v.items[0].judged?.zonghe?.tier).toBe(bad.zonghe?.tier);

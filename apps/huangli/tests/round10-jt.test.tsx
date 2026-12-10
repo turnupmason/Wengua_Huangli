@@ -105,17 +105,17 @@ describe('新发现 1（rH）、H-32、H-34、新发现 4（rH）：按你家另
 });
 
 describe('A-04、新发现 3（rH）：出远门一行', () => {
-  it('12/26 往亡：说不宜出远门并点出往亡；12/18 归忌：说回家、回程另挑；「出远门另算」只一次', async () => {
+  it('12/26 往亡：说不宜出远门并点出往亡；12/18 归忌：说回家、回程另挑；「只管出远门」只一次', async () => {
     let r = await page('2026-12-26');
     await waitFor(() => expect(T(r, '.today-hours')).toMatch(/不宜出远门（[^）]*往亡/), { timeout: 5000 });
-    expect(count(T(r, '.today-hours'), '出远门另算')).toBe(1);
+    expect(count(T(r, '.today-hours'), '只管出远门')).toBe(1);
     r.unmount();
     r = await page('2026-12-18');
     await waitFor(() => expect(T(r, '.today-hours')).toMatch(/归忌，回家、回程的另挑/), { timeout: 5000 });
     r.unmount();
     r = await page('2026-12-09');
     await waitFor(() => expect(T(r, '.today-hours')).toMatch(/出远门/), { timeout: 5000 });
-    expect(count(T(r, '.today-hours'), '出远门另算')).toBe(1);
+    expect(count(T(r, '.today-hours'), '只管出远门')).toBe(1);
   });
 });
 

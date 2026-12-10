@@ -71,7 +71,7 @@ describe('婚嫁日课（虚构委托：某某堂 / 某师傅）', () => {
     expect(v.items[2].judged!.level).not.toBe('忌');
     // 规则升级后：快照不变，重印注明
     expect(reprintNote(v, 'yuxiaji-compat@1.0.0')).toBeNull();
-    expect(reprintNote(v, 'yuxiaji-compat@1.1.0')).toContain('不重新推算');
+    expect(reprintNote(v, 'yuxiaji-compat@1.1.0')).toContain('重印按定稿时的内容');
     const v2 = finalize(c, asData, new Date(), 'yuxiaji-compat@1.1.0').finals;
     expect(v2.map((x) => x.version)).toEqual([1, 2]);
     expect(v2[0]).toEqual(v);

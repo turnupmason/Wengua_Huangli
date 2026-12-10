@@ -425,13 +425,13 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           <span className="alm-jia-empty">填好点「保存」才会加上这一套</span>
         ) : need === true && leadBirth(jia) ? (
           /* 第五轮 A-16：已填生日的，日历已按生日算，不再说「没按你家算」 */
-          place ? <span>{sum}（点击修改）</span> : <span className="alm-jia-must">已按生日算（{sum}）；大门朝向没填，房子那部分没算，点这里填</span>
+          place ? <span>{sum}（点开修改）</span> : <span className="alm-jia-must">已按生日算（{sum}）；大门朝向没填，房子那部分没算，点这里填</span>
         ) : need ? (
           <span className="alm-jia-must">下面先按通用结论挑（没按你家算）。{need === 'kid' ? '填上孩子的生日' : need === 'birth' ? '填上生日' : '填上生日和大门朝向'}更准，点这里填</span>
         ) : sum ? (
-          <span>{sum}（点击修改）</span>
+          <span>{sum}（点开修改）</span>
         ) : (
-          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : '点击填生日和房子朝向'}</span>
+          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : '点开填生日和房子朝向'}</span>
         )}
         <span role="status">{saved ? '已保存' : ''}</span>
       </summary>
@@ -493,7 +493,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         {/* 第五轮 B-26：选「中国大陆」（值是空字符串）要存成空字符串，不能当没选 */}
         <TimeTz who={meR} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => setDraft((d) => ({ ...d, tz: v }))} />
         {wed && <BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />}
-        {wed && oneSide(eff) && <p className="alm-jia-small">不知道{eff.birth ? she : me}的生日也行：只按{eff.birth ? me : she}一方算，页面上会写「只按一方算」。</p>}
+        {wed && oneSide(eff) && <p className="alm-jia-small">不知道{eff.birth ? she : me}的生日也行：只按{eff.birth ? me : she}一方算。</p>}
         {wed && <TimeTz who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />}
         {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填；第四轮 B-14：免费版也一样 */}
         {folded ? (
@@ -608,7 +608,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         {/* 第五轮 B-26：选「中国大陆」（值是空字符串）要存成空字符串，不能当没选 */}
         <TimeTz who={meR} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => setDraft((d) => ({ ...d, tz: v }))} />
         {wed && <BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />}
-        {wed && oneSide(eff) && <p className="alm-jia-small">不知道{eff.birth ? she : me}的生日也行：只按{eff.birth ? me : she}一方算，页面上会写「只按一方算」。</p>}
+        {wed && oneSide(eff) && <p className="alm-jia-small">不知道{eff.birth ? she : me}的生日也行：只按{eff.birth ? me : she}一方算。</p>}
         {wed && <TimeTz who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />}
         {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填；第四轮 B-14：免费版也一样 */}
         {folded ? (

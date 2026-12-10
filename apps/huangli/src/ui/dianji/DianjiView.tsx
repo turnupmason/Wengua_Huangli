@@ -26,8 +26,8 @@ export const TOOLS = [
   { id: 'qiming', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
   { id: 'hehun', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
   { id: 'jiemeng', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看当代西方《解梦大全》对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
-  { id: 'riqi', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书对这天的原话（只照录原话；选日子是另把七部古书合起来定等级，两处不是一回事）', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
-  { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好；与选日子同一套：七部古书合看，再配上你家朝向和生年', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'riqi', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
+  { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
   { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
 ] as const;
@@ -301,7 +301,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；表里只写干支的，点一下就跳到下一个这样的日子看黄历；别的日子是什么干支，也可以在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
+        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -479,13 +479,13 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               <div className="dj-hint">
                 {ready.suggest?.length ? (
                   <span>
-                    没找到。繁体、简体已经一起查过了。{suggestLead(terms, ready.suggest)}
+                    没找到。{suggestLead(terms, ready.suggest)}
                     {/* 读屏、复制时几个建议之间有顿号，不连成一个词 */}
                     {ready.suggest.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a })} aria-label={`改搜「${a}」`}>{a}</a></Fragment>)}
                   </span>
                 ) : (
                   <span>
-                    没找到。繁体、简体已经一起查过了。古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
+                    没找到。古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
                     {COMMON_TERMS.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
                   </span>
                 )}

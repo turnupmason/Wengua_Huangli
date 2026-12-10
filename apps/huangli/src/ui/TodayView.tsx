@@ -132,7 +132,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   const fixedBad = ids.filter((id) => (id === 'kaoshi' || id === 'qiuyi') && /凶/.test(tierOn(id)?.tier ?? ''));
   return (
     <section className="today-hero" aria-label={`${day}常看的几件与按事挑日子`}>
-      <p><b><span>{day}</span>常看的</b><span>：后面写的是「选日子」里那件事{day}的结论；点一件看为什么、这个月哪天合适。</span></p>
+      <p><b><span>{day}</span>常看的</b><span>：后面是{day}办这件事的等级，点一件看为什么、这个月哪天合适。</span></p>
       <div className="today-quick">
         <div ref={row}>
           {/* 第六轮回归 H-26：家里有满月前后的宝宝，「宝宝满月」放在这一排最前（常看的前面），不用横滑 */}
@@ -140,7 +140,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
           {ids.map((id) => {
             const t = tierOn(id);
             return (
-              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-label={`${labelOf(id)}${t ? `：${day}按这件事合看是${t.tier}${t.none ? '，没有能用的时辰' : ''}` : ''}，点了看为什么、这个月哪天合适`}>
+              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-label={`${labelOf(id)}${t ? `：${day}按这件事合看是${t.tier}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
                 {short(id)}{t && <b className={GOOD.has(t.tier) ? 'is-yi' : ''}>{t.tier}</b>}
               </button>
             );
@@ -158,7 +158,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
       {fixedBad.length > 0 && <p className="today-often-tip">{[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}的日子定了就照常去，挑个好时辰就行`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；')}。</p>}
       {edit && (
         <div className="today-often-pick">
-          <small>常看的最多 {OFTEN_MAX} 件：点「×」去掉，点下面的事加进来。后面写的等级和点进去「选日子」看到的同一个结论（填了「我家」就按你家算）；月忌日的理发、洗澡、看病等，古书说宜，不算忌。</small>
+          <small>常看的最多 {OFTEN_MAX} 件：点「×」去掉，点下面的事加进来。填了「我家」，等级按你家算；月忌日的理发、洗澡、看病等，古书说宜，不算忌。</small>
           <p>{ids.map((id) => <button key={id} type="button" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`去掉${labelOf(id)}`}>{short(id)} ×</button>)}</p>
           {full && <p className="today-note" role="status">最多 {OFTEN_MAX} 件，先点上面的「×」去掉一件再加。</p>}
           <p>{OFTEN_ADD.filter((e) => !ids.includes(e)).map((e) => <button key={e} type="button" onClick={() => add(e)}>+ {short(e)}</button>)}</p>
@@ -298,7 +298,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
             <li>{TIME_BASIS.monthBuild}</li>
             <li>{TIME_BASIS.lunarDayRules}</li>
             <li>{TIME_BASIS.supported}</li>
-            <li>区分：上面的干支、农历、节气是历法数据；宜忌、冲煞是传统择日说法。</li>
+            <li>干支、农历、节气是历法；宜忌、冲煞是传统择日的说法。</li>
           </ul>
         </details>
       </div>
@@ -314,16 +314,16 @@ const EXPLAIN: Record<string, string> = {
   tianmen: '古书说「贵人登天门」的时辰凶神都会躲开，是选时辰的头一件事；但同时又犯五不遇等大忌的，合看只算次吉。白天、夜里各看一位贵人，所以可能有两个时辰。',
   wubuyu: '「五不遇」是不顺的时辰，办事、出门尽量避开。',
   jielu: '「截路空亡」只忌走陆路出门，办事易受阻；坐船、修造、安葬不忌。',
-  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边；财神管钱财，开张、开铺、求财时朝财神的方向出发、拜财神、坐收银台；贵神主贵人相助，求人办事、见上司时可朝这边。只是旧俗讨个好意头，不照着做也没关系。',
+  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边；财神管钱财，开张、开铺、求财时朝财神的方向出发、拜财神、坐收银台；贵神主贵人相助，求人办事、见上司时可朝这边。都是旧俗讨个好意头。',
   zhuyue: '明代朱权的逐日吉凶表：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，遇「建、破、天罡、河魁、受死」宜避开。',
-  taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。家有孕妇，这些地方、这个方位不宜动土、钉钉子、搬重物、修整。旧时说法，只作提醒。',
+  taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。家有孕妇，这些地方、这个方位不宜动土、钉钉子、搬重物、修整。',
   jinfu: '《玉匣记》金符经的九颗星（妖星、惑星、禾刀、煞贡、直星、卜木、角己、人专、立早）按日轮值，三颗吉星、六颗凶星，主要管修造、嫁娶、开店、上任。和上面的紫白九星不是一回事。',
   wangxiang: '按五行看这天的日干在这个月是旺、相、休、囚还是死：旺、相是得时，休、囚、死是失时。择日时作参考。',
   suiming: '古人给年份起的雅称，天干、地支各配一名，旧时题字落款常用。',
   dimu: '旧时通书都附的一首诗，每年一首，说这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的鲁、楚、吴、燕是古地名（今山东、两湖、江浙、河北一带）；「天虫」就是蚕。',
-  nayin: '六十甲子两两一组，各配一个五行名，如甲子、乙丑叫「海中金」。旧时用来看年、月、日各属什么五行，和人的生年纳音对照，看相生还是相克。只作资料。',
-  shensha: '通胜上每天那一排「吉神宜趋」「凶神宜忌」：当天值日的吉神、凶神的名字。这天宜什么、忌什么已经按它们合看过，写在上面的宜忌里，这里只是照原书列名目。',
-  yunqi: '出自《黄帝内经》，按年份干支推这一年的气候：大运看全年偏哪种气，「司天」管上半年，「在泉」管下半年；全年再分六段。只作传统文化资料，不作医疗建议。',
+  nayin: '六十甲子两两一组，各配一个五行名，如甲子、乙丑叫「海中金」。旧时用来看年、月、日各属什么五行，和人的生年纳音对照，看相生还是相克。',
+  shensha: '通胜上每天那一排「吉神宜趋」「凶神宜忌」：当天值日的吉神、凶神的名字。上面的宜忌就是按它们定的。',
+  yunqi: '出自《黄帝内经》，按年份干支推这一年的气候：大运看全年偏哪种气，「司天」管上半年，「在泉」管下半年；全年再分六段。不作医疗建议。',
 };
 const SHORT: Record<string, string> = { nayin: '纳音', shensha: '吉神宜趋、凶神宜忌', jinfu: '金符九星', wangxiang: '旺相', zibai: '紫白九星', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', taishen: '胎神占方', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
 const HOUR_HELP = [
@@ -408,7 +408,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
       {z && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
-          <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，标「凶」的避开（几部古书合看）。「凶」只是说办事别挑这个时辰，不是说会出事。这是不论办什么事的通用时辰；按某件事、按你家另看，去「选日子」选那件事。</small>} />
+          <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，避开标「凶」的（不是说会出事）。这是通用时辰；要按某件事、按你家看，去「选日子」选那件事。</small>} />
           <dl className="zl-sum">
             {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时{farBad.length > 0 && `（坐车、开车出远门的避开${farBad.join('、')}时）`}</dd></div>}
             {bestNight.length > 0 && <div className="is-ji is-night"><dt>{bestNight.every(isNightHour) ? '夜里还有' : '清早、夜里还有'}</dt><dd>{bestNight.join('、')}时</dd></div>}
@@ -417,7 +417,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
             {preJie.length > 0 && <div><dt>交节前，按上月</dt><dd>{preJie.join('、')}时</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
-            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : `${wgSay ? `${wgSay.slice(1)}。` : ''}${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}`}（出远门另算：这几个时辰办别的事照常，上面标「吉」的也一样）</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : `${wgSay ? `${wgSay.slice(1)}。` : ''}${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}`}（只管出远门，办别的事照常）</dd></div>}
           </dl>
         </>
       )}
@@ -446,7 +446,7 @@ function NextGood({ date, onPick }: { date: string; onPick: (e: EventId, date?: 
         const [, m, dd] = d.split('-').map(Number);
         return <button key={id} type="button" onClick={() => onPick(id, d)}>{short(id)} {m}月{dd}日（周{WEEK[new Date(`${d}T12:00:00`).getDay()]}）›</button>;
       })}
-      <small>和「选日子」里那件事的结论一样，点了看那一天。</small>
+      <small>点开看那一天。</small>
     </p>
   );
 }
@@ -468,13 +468,13 @@ function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {
         {/* 方位一句白话怎么用（第四轮 H-11），详细的点下面「方位」 */}
         {fang && <div><dt>方位</dt><dd>{fang.now}出门可先朝喜神方向走；求财朝财神方向。</dd></div>}
         {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌；H-30 不和说明重复 */}
-        {taishen && <div><dt>胎神</dt><dd>{taishenOnly(taishen.now)}{preg ? '你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。' : '家有孕妇才要留意（在「我家」里勾「家有孕妇」，会放到上面）。'}</dd></div>}
+        {taishen && <div><dt>胎神</dt><dd>{taishenOnly(taishen.now)}{preg ? '你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。' : '家有孕妇才要留意（在「我家」里勾「家有孕妇」）。'}</dd></div>}
         {/* 纳音一行（第三轮 H-05） */}
         {nayin && <div><dt>纳音</dt><dd>{nayin.now}</dd></div>}
       </dl>
       {/* 上面已有「方位」「纳音」两行答案，说明行不再重复标题 */}
       {fang && <ZlItem bare s={{ ...fang, now: '点开看喜神、财神、贵神是什么、怎么用' }} />}
-      {taishen && <ZlItem bare s={{ ...taishen, now: '旧时说法，点开看是什么、原书怎么写' }} />}
+      {taishen && <ZlItem bare s={{ ...taishen, now: '点开看胎神是什么、原书怎么写' }} />}
       {nayin && <ZlItem bare s={{ ...nayin, now: '点开看纳音是什么，年、月、日各是什么纳音' }} flat />}
     </section>
   );
@@ -491,7 +491,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
   const st = f?.star ? starPlain(f.star) : null;
   // 第五轮 H-02：凶星先说白话「办这几件大事不吉，只作参考」，「一年内家人有灾」这类原话收进「看依据」
   const soft = st && st.good === false ? st.text.match(/^古书说(.+?)碰上它/)?.[1] : '';
-  const jinfu = st && { id: 'jinfu', title: '金符九星', now: soft ? `${st.name}值日：古书说这天${soft}不吉，只作参考。` : `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star], ...(soft ? [['古书原话（白话）', `${st.text}。旧时的口气，不是说这天会出事。`]] : [])] as [string, string][], src: '《玉匣记》金符经九星值日' };
+  const jinfu = st && { id: 'jinfu', title: '金符九星', now: soft ? `${st.name}值日：古书说这天${soft}不吉。` : `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star], ...(soft ? [['古书原话（白话）', `${st.text}。`]] : [])] as [string, string][], src: '《玉匣记》金符经九星值日' };
   const wang = f?.wangxiang && { id: 'wangxiang', title: '旺相', now: explainWangxiang(f.wangxiang) || f.wangxiang, rows: [['这天', f.wangxiang]] as [string, string][], src: '五行旺相休囚' };
   return (
     <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
@@ -504,7 +504,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
             <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
             {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
             {items(['tianmen', 'wubuyu', 'jielu', 'fangwei'])}
-            <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞照录《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
+            <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>
           </details>
         </div>
       </details>
@@ -520,13 +520,13 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         <div className="zl-body">
           {/* 各书各说，和上面的宜忌、黄黑道常不一致（第三轮 A-03） */}
           {/* 原话吓人的先打招呼（第四轮 H-07：「一年内家人离散」「只宜安葬」） */}
-          <p className="zl-explain">下面是几部古书各自的说法，好坏常常不一致，只作参考；办事看上面的宜忌和时辰。古书原话常说得很重，收在各项的「看依据」里，是旧时的口气，不是说这天会出事。</p>
+          <p className="zl-explain">几部古书各自的说法，好坏常不一致；办事看上面的宜忌和时辰。原话常说得很重，是旧时的口气，不是说这天会出事。</p>
           {items(['zibai'])}
           {jinfu && <ZlItem s={jinfu} />}
           {items(['qinxing'])}
           {wang && <ZlItem s={wang} />}
           {/* 第六轮 H-42：「凶，宜回避」先说是老说法 */}
-          {by('zhuyue') && <ZlItem s={{ ...by('zhuyue')!, now: by('zhuyue')!.now.replace(/，?凶，宜回避/, '，老说法算凶、说宜回避，只作参考') }} />}
+          {by('zhuyue') && <ZlItem s={{ ...by('zhuyue')!, now: by('zhuyue')!.now.replace(/，?凶，宜回避/, '，老说法算凶、宜回避') }} />}
         </div>
       </details>
       <details className="zl-item zl-group">

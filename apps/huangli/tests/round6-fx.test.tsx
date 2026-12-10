@@ -119,7 +119,7 @@ describe('分享文字（E 区）', () => {
     expect(HEED_CODE.cg).toContain('台湾、闽南习俗这天不访客、不办喜事');
     const t = shareText(opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }));
     expect(t).toContain(`要留意：${HEED_CODE.cg}`);
-    expect(shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }))).toContain('要留意：这天是忌回家的日子（归忌），古书说忌远行回家');
+    expect(shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }))).toContain('要留意：这天是忌远行回家的日子（归忌）');
   });
   it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
     const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });

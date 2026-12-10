@@ -323,7 +323,7 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   if (gender === '男' || gender === '女') {
     const other = gender === '男' ? '女' : '男';
     const hit = [...new Set(nannv.chars.filter((e) => e.倾向 === other && given.includes(e.字)).map((e) => e.字))];
-    if (hit.length) out.push(`${hit.join('、')}多用在${other}孩名字里（仅供参考，不必太拘泥）`);
+    if (hit.length) out.push(`${hit.join('、')}多用在${other}孩名字里（不必太拘泥）`);
   }
   return out;
 }

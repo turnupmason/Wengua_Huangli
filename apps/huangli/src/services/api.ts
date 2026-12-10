@@ -49,7 +49,7 @@ const offline = () => typeof navigator !== 'undefined' && navigator.onLine === f
 export const errText = (e: unknown, what: string) =>
   // 第六轮 M-17：服务器说「我家」资料不合法（坐山、生年干支对不上），直说去改，不说成没有这一天
   /almanac 400 zhu/.test(String((e as Error)?.message))
-    ? `${what}查不到：这一套「我家」资料有误，请点「我家」里的「点击修改」重填。`
+    ? `${what}查不到：这一套「我家」资料有误，请点开「我家」改正。`
     : /almanac 400/.test(String((e as Error)?.message))
     ? // 第五轮 M-10（w9）：400 也可能是没有这一天（2 月 30 日），不一律说超出范围
       `${what}查不到：可能没有这一天，或超出可查范围（${RANGE_TEXT.replace(/。$/, '')}）。`

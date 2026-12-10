@@ -228,7 +228,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=师傅核对单');
   const kyMaster = await page.textContent('.print-sheet');
   assert(kyMaster.includes(`${picked}（推荐）`), `核对单上点选的时辰注「推荐」：${picked}`);
-  assert(!warnShown || kyMaster.includes('先后次序提醒'), '核对单印先后次序提醒');
+  assert(!warnShown || kyMaster.includes('先后次序（只提醒'), '核对单印先后次序提醒');
   assert(!INTERNAL.test(kyMaster) && !kyMaster.includes('不宜造'), '开业核对单不出内部话，不印用不上的门向提醒');
   await page.click('text=‹ 返回');
   await page.waitForSelector('.pro-versions li');

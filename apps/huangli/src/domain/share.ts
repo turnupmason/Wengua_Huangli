@@ -96,7 +96,7 @@ export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天�
  * 链接只带这几个码（签名照样防改），落地页照码写出同一句；家里人的提醒（太岁冲谁、和谁相冲）不进链接。
  */
 export const HEED_CODE: Record<string, string> = {
-  gj: '这天是忌回家的日子（归忌），古书说忌远行回家',
+  gj: '这天是忌远行回家的日子（归忌）',
   wg: '这天逢往亡，古书说忌出行、搬家',
   zy: '七月十五是中元节（鬼节），民间不办喜事',
   gy: '农历七月（鬼月），民间多不办喜事',

@@ -404,7 +404,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </div>
           {approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
           {!store.available && <p className="acct-note">网页付款尚未接入，请稍后再来。</p>}
-          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '免费试用期内随时取消不扣款，之后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
+          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。`}</p>}
           <p className="acct-muted">{TRIAL_NOTE}</p>
           <p className="acct-muted">{PAY_NOTE}</p>
           <Refund />

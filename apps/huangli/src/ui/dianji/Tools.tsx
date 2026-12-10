@@ -90,7 +90,7 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
             <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
             {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
             {/* 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了 */}
-            {busy && <span role="status">第一次要取书里的表，要几秒</span>}
+            {busy && <span role="status">第一次要几秒，请稍候</span>}
           </div>
         )}
       </form>
@@ -231,7 +231,7 @@ function HehunTool() {
   const goodBad = (r: HehunResult) => {
     const g = r.items.filter((i) => i.verdict === '吉' && !i.personal).map((i) => i.short);
     const b = r.items.filter((i) => i.verdict === '凶' && !i.personal).map((i) => i.short);
-    return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的（仅作参考）：${b.join('；')}` : ''].filter(Boolean);
+    return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行：${forShare(r.hubu.text)}`;
   // 第五轮 I-09（k6）：分享不写「这一年降一等」，免得和选日子当月的等级对不上
@@ -286,7 +286,7 @@ function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填上两人的出生日期，公历、农历都可以；知道出生时刻就一起填，不知道可以空着。生日只在这台设备上计算，不会上传；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向（和选日子同一套）。合婚是两个人对看，要两人的出生日期；只知道一方生肖、想先挑婚期的，可以到「选日子 › 婚嫁」只选这一方，按一方算。">
+      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="填两人的出生日期，公历、农历都可以；出生时刻不知道可以空着。生日只在这台设备上计算；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向。只知道一方生肖、想先挑婚期的，到「选日子 › 婚嫁」只选这一方。">
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
@@ -300,11 +300,11 @@ function HehunTool() {
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
         <details className="alm-elders pro-wide" open={form.noWengGu || form.noFumu}>
           <summary>家里长辈的情况（选填）</summary>
-          <p className="alm-src">古书说「对公婆不利」「对女方父母不利」的月份，长辈已不在的可以不忌，这些月份就不再降一等。</p>
+          <p className="alm-src">长辈已不在的，古书说对公婆、对女方父母不利的月份就不再降一等。</p>
           <label><input type="checkbox" checked={form.noWengGu} onChange={(e) => set({ noWengGu: e.target.checked })} />男方父母（公婆）已不在</label>
           <label><input type="checkbox" checked={form.noFumu} onChange={(e) => set({ noFumu: e.target.checked })} />女方父母已不在</label>
         </details>
-        <label className="pro-wide"><input type="checkbox" checked={!!form.wed} onChange={(e) => set({ wed: e.target.checked })} />两人已经结婚了（总评不写等级，婚期只作参考）</label>
+        <label className="pro-wide"><input type="checkbox" checked={!!form.wed} onChange={(e) => set({ wed: e.target.checked })} />两人已经结婚了</label>
 
 
 
@@ -346,7 +346,7 @@ function HehunTool() {
               <p className="dj-lead">{res.hubu.text}书中说，更细的看法是各自最需要哪一种五行（叫「用神」），要请懂行的师傅看完整八字。</p>
               <h4 className="dj-h4">各种老方法的结果（好的在前，要留意的在后）</h4>
               {/* 第六轮 I-06：等级只数两人合看的几项，个人提示不算，免得两次看到的等级不同不知为什么 */}
-              <p className="dj-lead">下面只数两个人合看的几项；孤辰寡宿、阴差阳错只看一个人自己的生日，另作个人提示，不算进条数，也不改等级。</p>
+              <p className="dj-lead">孤辰寡宿、阴差阳错只看一个人自己的生日，另作个人提示，不算在下面的条数里。</p>
               {/* 孤辰寡宿只看一方生日，不算进两人的条数（D-0021 第 30 条，第四轮 I-33） */}
               <HehunBar items={res.items.filter((i) => !i.personal)} />
               <ul className="dj-tally">
@@ -358,7 +358,7 @@ function HehunTool() {
                 ))}
               </ul>
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法，只作参考' : `老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法' :`老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
                 <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
                 <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
                 {shared && <span>{shared}</span>}
@@ -403,17 +403,17 @@ function HehunTool() {
                       <details className="dj-print-open">
                         <summary><b>按书最理想</b>{res.plan.bestAt[0] ? `（${res.plan.bestAt[0].slice(0, 4)} 年起；点开看）` : '（点开看）'}</summary>
                         {bestLi}
-                        {downLi.length > 0 && <><b>整年降一等的年份</b>（原本上吉、次吉的日子仍可办）{downLi}</>}
+                        {downLi.length > 0 && <><b>整年降一等的年份</b>{downLi}</>}
                       </details>
                     </li>
                   );
                 })()}
                 {/* 第六轮 I-22：「也可以」也写选日子里这段有几天、能点过去 */}
                 {res.plan.ok.length > 0 && <li><b>也可以</b>{res.plan.ok.map((x, i) => <p key={x}>{x}{res.plan.okSpan?.[i] && <JiaquCount span={res.plan.okSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} />} {res.plan.okAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.okAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
-                {res.plan.avoidMonths && <li className="is-xiong"><b>每年降一等的月份</b><p>{res.plan.avoidMonths}（古书说对{[!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、')}不利；按节气算，立春起是正月），降一等后原本「平」的就成了「凶」</p></li>}
+                {res.plan.avoidMonths && <li className="is-xiong"><b>每年降一等的月份</b><p>{res.plan.avoidMonths}（古书说对{[!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、')}不利；按节气算，立春起是正月）</p></li>}
               </ul>
               {/* 第四轮 I-24：合婚只按女方生年挑月份，月里不一定有好日子 */}
-              <p className="dj-lead">这些月份只按两人的生年挑，月里每天还要看宜忌，不一定都有好日子。年份已算婚凶年和太岁冲新人，和「选日子 › 婚嫁」同一套：逢这几年、这几个月降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」。具体哪一天能办，以选日子为准。</p>
+              <p className="dj-lead">这些月份只按两人的生年挑，月里不一定天天都好。逢降一等的年份、月份，原本上吉、次吉的仍可办，原本「平」的就成了「凶」。具体哪一天能办，以「选日子 › 婚嫁」为准。</p>
               {res.items.filter((i) => i.verdict === '参考').map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <b>{it.method}</b>
@@ -489,7 +489,7 @@ function DreamTool() {
         {keep !== parts && (
           <details className="dj-about">
             <summary>书里另列的说法（旧传说、学派或宗教的看法）</summary>
-            {fold.join('').replace(/^书中又说，/, '')}{/死亡|衰落|大凶/.test(fold.join('')) && <small className="dj-by">（这是书中列的一种说法；作者本人认为梦主要反映心理，不是吉凶预言，不必当真）</small>}
+            {fold.join('').replace(/^书中又说，/, '')}{/死亡|衰落|大凶/.test(fold.join('')) && <small className="dj-by">（书中列的一种旧说，不必当真）</small>}
           </details>
         )}
       </li>
@@ -506,7 +506,8 @@ function DreamTool() {
     // 第十轮 I-28、第五轮 I-16：西方一句取页面上显示的那段（折起来的学派、性象征说法不带；借来的「情人」条不带，只带页面那句白话）
     const w = hits.find((d) => !borrowed.has(d.name));
     const west = w ? `西方解梦：梦见${w.name}，${westKeep(w).replace(/[。；].*$/, '')}` : borrowed.has('情人') ? '西方解梦：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : '';
-    return [summary.replace(/，见下面/, ''), zg, west, '梦书是旧时的说法（多是写给男人看的），只作民俗参考'].filter((x): x is string => !!x);
+    // 免责只留一句：图片底部、复制文字末尾各自带
+    return [summary.replace(/，见下面/, ''), zg, west].filter((x): x is string => !!x);
   };
 
   const heavy = (e: ZhougongEntry) => e.jx === '凶' && ZG_HEAVY.test(zgRead(e).duan);
@@ -514,43 +515,43 @@ function DreamTool() {
   const zgLi = (e: ZhougongEntry) => (
     <li key={`${e.line}${e.ju}`}>
       <b>{e.ju}</b> <span className={`alm-tag${e.jx === '吉' ? ' is-yi' : e.jx === '凶' ? ' is-ji' : ''}`} style={e.jx === '平' ? { border: '1px solid var(--rule-2)' } : undefined}>{e.jx}</span>
-      <p>{zgPlain(e, baihua)}{e.jx === '凶' && <small className="dj-by">（旧说，梦反的不少，不必当真）</small>}</p>
+      <p>{zgPlain(e, baihua)}</p>
       {ZG_JIAO[e.ju] && <details className="dj-about"><summary>原句校读</summary>原书作「{ZG_JIAO[e.ju][0]}」，疑为「{ZG_JIAO[e.ju][1]}」，白话按「{ZG_JIAO[e.ju][1]}」讲。</details>}
     </li>
   );
   const zgCard = ready && (
     <section className="pro-card">
       <h3>周公解梦（中国传统）<small>{zgClose.length ? `最贴近的 ${zgClose.length} 句；出自《周公解梦》` : '出自《周公解梦》'}</small></h3>
-      <p className="dj-lead">旧时民间流传的梦书，一句七个字：前半是梦里的景象，后半是它预示的事。按和你的梦贴近的程度排，最贴近的在前（一样贴近的，吉、平的在凶的前面），每句标吉、凶、平，再用一句白话说它的意思。书是旧时写给男人看的，说到「妻妾」的，可以当作说伴侣、家人。</p>
-      {tai && !zgHits.some((e) => e.ju.includes('妻有孕')) && <p className="dj-lead">《周公解梦》里说到怀孕的只有「妻有孕」一句，是旧时丈夫梦见妻子怀孕的说法，这里不套用；自己梦见怀孕、生孩子，旧书没有对应的句子。孕期、备孕时做这类梦很常见，见《解梦大全》的说法。</p>}
+      <p className="dj-lead">旧时民间流传的梦书，一句七个字：前半是梦里的景象，后半是它预示的事。最贴近你这个梦的排在前面，每句标吉、凶、平，附一句白话。书是旧时写给男人看的，说到「妻妾」的，可以当作说伴侣、家人。</p>
+      {tai && !zgHits.some((e) => e.ju.includes('妻有孕')) && <p className="dj-lead">《周公解梦》里说到怀孕的只有「妻有孕」一句，说的是丈夫梦见妻子怀孕；自己梦见怀孕、生孩子，旧书没有对应的句子。孕期、备孕时做这类梦很常见，见《解梦大全》的说法。</p>}
       {zgHits.length ? (
         <>
           {zgClose.length ? <ul className="dj-cards">{zgClose.filter((e) => !heavy(e)).map(zgLi)}</ul> : <p className="dj-lead">书里没有贴近你这个梦的句子。</p>}
           {/* 第六轮 I-09：「人死亡」「妻有孕主外私情」这类说得很重的凶句收起来，点开才看，不排在第一眼 */}
           {zgClose.some(heavy) && (
             <details className="dj-about">
-              <summary>书里另有 {zgClose.filter(heavy).length} 句说得很重的旧说（梦反的不少，不必当真；点开看）</summary>
+              <summary>书里另有 {zgClose.filter(heavy).length} 句说得很重的旧说，点开看</summary>
               <ul className="dj-cards">{zgClose.filter(heavy).map(zgLi)}</ul>
             </details>
           )}
           {zgLoose.length > 0 && (
             <details className="dj-about">
-              <summary>只沾到梦里一个字的 {zgLoose.length} 句（说的是别的情景，不算进总评；点开看）</summary>
+              <summary>只沾到梦里一个字的 {zgLoose.length} 句（说的是别的情景），点开看</summary>
               <ul className="dj-cards">{zgLoose.map(zgLi)}</ul>
             </details>
           )}
         </>
       ) : tai ? null : (
-        <p className="dj-lead">书里没有对上的句子。《周公解梦》只有几百句，很多常见的梦（比如被人追）书里没有；手机、高铁这类今天才有的东西也没有。写出梦里具体见到的东西试试，比如蛇、鱼、牙齿、下雨、棺材。</p>
+        <p className="dj-lead">书里没有对上的句子。很多常见的梦（比如被人追）和手机、高铁这类今天才有的东西，书里都没有。写出梦里具体见到的东西试试，比如蛇、鱼、牙齿、下雨、棺材。</p>
       )}
     </section>
   );
   const westCard = ready && (
     <section className="pro-card">
       <h3>《解梦大全》（当代西方）<small>共找到 {hits.length} 个象征</small></h3>
-      <p className="dj-lead">这里的解释出自《解梦大全》，是美国人编的当代西方解梦书，讲梦里东西的象征和做梦人的心理，和《周公解梦》按梦象断吉凶是两套看法。</p>
+      <p className="dj-lead">《解梦大全》是美国人编的当代解梦书，讲梦里东西的象征和做梦人的心理，和《周公解梦》按梦象断吉凶是两套看法。</p>
       {/* 第五轮 I-15：「前任」「复合」借的是同一条，合成一句，并说一句这类梦多半在说什么 */}
-      {[...new Set(approx.map(([, v]) => v))].map((v) => <p key={v} className="dj-lead">书里没有{approx.filter(([, x]) => x === v).map(([k]) => `「${k}」`).join('')}这一条，下面是相近的「{v}」条，仅供参考{v === '情人' ? '；梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : ''}。</p>)}
+      {[...new Set(approx.map(([, v]) => v))].map((v) => <p key={v} className="dj-lead">书里没有{approx.filter(([, x]) => x === v).map(([k]) => `「${k}」`).join('')}这一条，相近的是「{v}」条{v === '情人' ? '：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : ''}。</p>)}
       {/* 第六轮 I-28：借来的相近条目（「前任」借「情人」）原条说的是别的事，不列，只留上面一句 */}
       {hits.some((d) => !borrowed.has(d.name)) ? <ul className="dj-cards">{hits.filter((d) => !borrowed.has(d.name)).map(card)}</ul> : borrowed.size ? null : <p className="dj-lead">没有找到对应的象征。换个说法试试，比如写出梦里出现的具体东西（蛇、水、房子、考试……），或在下面按类别浏览。</p>}
       <p className="dj-lead">
@@ -562,7 +563,7 @@ function DreamTool() {
   useReplay(go);
   return (
     <div className="dj-tool">
-      <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。点「解梦」，先列中国传统《周公解梦》里对应的句子，再列当代西方《解梦大全》对梦里象征的解释。目前只支持中文。">
+      <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={!!ran && ran !== text.trim()} note="用几句话写下梦里的人、物、地方和感受，比如「梦见一条蛇在水里，我坐船过河，掉了牙齿」。目前只支持中文。">
         <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /></label>
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
@@ -669,7 +670,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="选一个日子" lead={<><b>怎么用</b>：日期已填好今天，想看别的日子就改一下，再点下面的「测算」。</>} onRun={run} busy={busy} stale={!!ran && ran !== date} note="同一天，不同的古书有不同的看法。选一个日期，点「测算」，看《董公选择日要览》《诹吉便览》《宿曜经》《禽星易见》《备急千金要方》各怎么说。">
+      <Form title="选一个日子" lead={<><b>怎么用</b>：日期已填好今天，想看别的日子就改一下，再点下面的「测算」。</>} onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : res === 'empty' ? '请先选一个日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
@@ -679,7 +680,7 @@ function DayTool() {
             {res.length > 0 && <Spend input={ran} />}
             {/* 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法） */}
             {ran && jiaojieOf(ran) && <p className="dj-lead"><b>这天</b>{jiaojieOf(ran)}。下面各书按交节以后的月份说。</p>}
-            <p className="dj-lead"><b>先说一句</b>：这里是每本书单独的说法，并列给出，不合成一个结论。「选日子」是好几本书合起来看、再按要办的事定的等级，所以和这里某一本书说的不一样很正常（比如这本书说凶，选日子可能仍是次吉）。要按事挑日子，以「选日子」为准。</p>
+            <p className="dj-lead">这里是每本书各自的说法。「选日子」是几本书合看、再按要办的事定的等级，和某一本书说的不同很正常；按事挑日子，以「选日子」为准。</p>
             <BookEntries entries={res} />
           </>
         )}
@@ -713,7 +714,7 @@ function ZuoqiTool() {
   const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${ymd(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
   return (
     <div className="dj-tool">
-      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} note="按常见算法：过世当天算第一天，每七天一七，第 7 天是头七，第 49 天是七七（满七）；第 100 天是百日；周年、三周年按农历过世那天算（也有按公历的）。闽南、潮汕一带把做七叫「做旬」（头旬、二旬……），算法一样。这里只排日期，不挑日子、不论吉凶。">
+      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} note="按常见算法：过世当天算第一天，每七天一七，第 7 天是头七，第 49 天是七七（满七）；第 100 天是百日；周年、三周年按农历过世那天算（也有按公历的）。闽南、潮汕一带把做七叫「做旬」（头旬、二旬……），算法一样。">
         <label>公历日期<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : res === 'empty' ? '请先选过世的日子' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
@@ -774,7 +775,7 @@ function YearTool() {
   const y = Number(ran ?? year);
   return (
     <div className="dj-tool">
-      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} note="输入公历年份，点「测算」，看《太岁地母经》的年景诗和《素问》五运六气怎么说这一年。">
+      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} note="输入公历年份，点「测算」。">
         <label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : res === 'bad' ? '请输入 1901 到 2099 之间的年份' : ''} />
@@ -783,7 +784,7 @@ function YearTool() {
           <>
             <Spend input={ran} />
             <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
-            <p className="alm-state">这里按公历年份查那一年的干支。地母经按立春分年，与全站一致；五运六气按大寒交接，与今日页一致。</p>
+            <p className="alm-state">地母经按立春分年，五运六气从大寒算起。</p>
             <BookEntries entries={res} />
           </>
         )}
@@ -941,7 +942,7 @@ function ZuoxiangTool() {
             <ol>
               <li>选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
               <li>生日默认用「我家」填的，用来推出生年；也可以改。{jia.single ? '' : solo ? '「我家」里填了配偶的，也一起看配偶的出生年。' : `「我家」里填了${on}的，也一起看${on}的出生年。`}</li>
-              <li>选要办的事和日子，点「测算」：不改生日、朝向时，结论和「选日子」里按这一处挑的一样。</li>
+              <li>选要办的事和日子，点「测算」。</li>
             </ol>
           </>
         }
@@ -975,7 +976,7 @@ function ZuoxiangTool() {
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
       </Form>
-      {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」那一套算的，结果在那一套下面；在上面「哪一套：」那一栏点回「{saved!.set || '我家'}」就能再看。</p>}
+      {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」算的，结果在那一套下面；在上面「哪一套」点回「{saved!.set || '我家'}」就能再看。</p>}
       {res === 'event' ? <p className="alm-state is-error">先选要办的事，再点「测算」。</p> : res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
@@ -1023,7 +1024,7 @@ function ZuoxiangTool() {
               <p className="dj-lead">这一天：<b className={`seal-inline${levelText(j) === '上吉' ? ' is-top' : ''}`} data-lv={levelText(j)}>{levelText(j)}</b>，{verdictOf(j)}。{same ? `和「选日子」里按「${plName}」挑的结论一样。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
               {/* 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级） */}
               {expecting(jia) && taishenMonthWarn(j.lunarLabel, ran.event as EventId) && <p className="dj-lead">{taishenMonthWarn(j.lunarLabel, ran.event as EventId)}。</p>}
-              <p className="dj-lead">这个等级是七部古书对这一天的说法，再配上你家房子和出生年算出来的。下面只拆开看「和你家的配合」：那一年、那个月、当天（填了时刻还看时辰）各合不合。古书的「年」从立春算起，「月」按节气分段。</p>
+              <p className="dj-lead">这个等级是七部古书合看，再配上你家房子和出生年得出的。下表看那一年、那个月、当天（填了时刻还看时辰）和你家合不合；「年」从立春算起，「月」按节气分。</p>
               <table className="dj-zx">
                 <tbody>
                   {(['年', '月', '日'] as const).map((k) => (
@@ -1042,9 +1043,9 @@ function ZuoxiangTool() {
                       ) : (
                         <>
                           {/* 第五轮 C-09：先给和选日子、分享同一挑法的推荐时辰，「合你家」只是其中和生肖、朝向相合的 */}
-                          {hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop)) && <p>推荐时辰（和选日子、分享同一挑法）：{hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop))!.replace(/^好时辰：/, '')}</p>}
+                          {hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop)) && <p>推荐时辰：{hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop))!.replace(/^好时辰：/, '')}</p>}
                           {/* 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、不在时段里……），不和上一行打架 */}
-                          <p>{goodH.length ? `和你家生肖、朝向相合的时辰（只看相合）：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}${notRec(x)}`).join('、')}` : '这天没有特别合你家的时辰'}</p>
+                          <p>{goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}${notRec(x)}`).join('、')}` : '这天没有特别合你家的时辰'}</p>
                           {/* 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点） */}
                           {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${x.range}，${[...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又')}）`).join('；')}{ran.event === 'kaiye' ? '。开门、剪彩这一刻避开就行，营业照常。' : ''}</p>}
                         </>
@@ -1056,7 +1057,7 @@ function ZuoxiangTool() {
             </section>
             <section className="pro-card">
               <h3>{Number(ran.date.slice(5, 7))}月里办「{eventLabel(ran.event as EventId)}」最好的日子</h3>
-              <p className="dj-lead">和「选日子」同一个排法，<b>越靠前越好</b>；已经过去的日子不列。{trial ? '免费试用列前三名，开通会员可看前五名。' : ''}</p>
+              <p className="dj-lead"><b>越靠前越好</b>，已过的日子不列。{trial ? '免费试用列前三名，开通会员可看前五名。' : ''}</p>
               {best.length ? (
                 <ol className="dj-zx-best">
                   {best.map((b, i) => {
@@ -1253,7 +1254,7 @@ function QimingTool() {
     const mn = [...f.ming].length;
     if (!isHan(f.xing) || fu > 2) return setErr('姓请填一个或两个汉字（复姓填两个字，如「欧阳」）。');
     if (f.ming && (!isHan(f.ming) || mn > 3)) return setErr('名请填一到三个汉字；不填名，就只帮你配名字。');
-    if (fu === 2 && mn === 3) return setErr('复姓配三个字的名字，三本起名书都没有算法，这里算不了。');
+    if (fu === 2 && mn === 3) return setErr('复姓配三个字的名字，起名书里没有算法，算不了。');
     if (f.date && !inRange(f.date)) return setErr('出生日期请填 1901–2099 年间的日期。');
     setErr('');
     setShared('');
@@ -1372,9 +1373,9 @@ function QimingTool() {
         {left > 0 ? (
           <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个（还有 {left} 个）</button></p>
         ) : (
-          <p className="dj-lead">条件都合得上的名字一共 {pz.length} 个，都列在这里了；宁可少给，不拿差的凑数。{rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面的笔画建议自己挑字。'}</p>
+          <p className="dj-lead">条件都合得上的名字一共 {pz.length} 个，都列在这里了。{rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面的笔画建议自己挑字。'}</p>
         )}
-        <p className="dj-lead">从《易经与起名》《起名指南》列出的起名用字和现在常用的起名字里挑：去掉生僻、字义不适合作名、老气和不合性别的字，两本书里的字另去掉书里注明有不利说法的；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病{que.length ? '，能补上八字所缺五行的排在前面；括号里写的是靠哪个字、哪一格补上的' : ''}{rf.gender ? '' : '；没选男孩女孩，男名、女名和不分男女的名字轮流排'}；前面的名单里同一个字最多出现两次，往后翻的同样合格，同一个字最多再出两次。每个字后面附五行（大体按读音定，和按偏旁定的书常不一样：如「峰」这里属水，按山字旁算是土；「乾」照《易经与起名》字表属木，按八卦常说属金）和一句常用字义，供挑选参考，详细意思请再查字典。</p>
+        <p className="dj-lead">用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病{que.length ? '；能补上八字所缺五行的排在前面，括号里写靠哪个字、哪一格补上' : ''}{rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」这里属水，按山字旁是土）。</p>
       </>
     ) : missingXing.length ? (
       <p className="dj-lead">字库里还没有「{missingXing.join('、')}」{theseZi(missingXing.length)}，配不了名字。</p>
@@ -1426,14 +1427,14 @@ function QimingTool() {
               if (all.some((x) => !x)) return null;
               const yue = all.map((x) => x.split(' ')[0]);
               const multi = all.some((x) => x.includes(' '));
-              return <p className="dj-lead qm-yue"><b>粤语拼音</b>：{yue.join(' ')}；<b>香港证件拼法参考</b>：{yue.map(hkSpell).join(' ')}（仅供参考：港府拼法没有统一规则，同一个音常有几种写法，以入境处登记为准{multi ? '；有多音字，请自己确认读法' : ''}）。</p>;
+              return <p className="dj-lead qm-yue"><b>粤语拼音</b>：{yue.join(' ')}；<b>香港证件拼法参考</b>：{yue.map(hkSpell).join(' ')}（港府拼法没有统一规则，以入境处登记为准{multi ? '；有多音字，请自己确认读法' : ''}）。</p>;
             })()}
             <p className="dj-lead">笔画按起名书的规矩：用繁体字，偏旁按本字算（如「氵」按「水」算 4 画、「艹」按「艸」算 6 画），一到十按数目算。字的五行按《易经与起名》；这本书里没有的字，按《五行起名详解》，先看偏旁，偏旁定不了再看读音。《易经与起名》的字库大体按读音（声母）定五行，和常见网站按偏旁、字义定的常不一样：比如「李」常说属木（木子李），这本书按读音算作火。</p>
             {mineFav && (
               <div className="dj-share no-print">
                 <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav)}>{isFav(mineFav.name) ? '已收藏' : '收藏这个名字'}</button>
                 <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [verdict, mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；')].filter(Boolean), file: `起名-${mineFav.name}` })}>分享图片</button>
-                <button type="button" onClick={async () => setShared(await shareWords('起名', [`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, '（起名书的算法，只作参考）', `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+                <button type="button" onClick={async () => setShared(await shareWords('起名', [`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
                 {shared && <span>{shared}</span>}
               </div>
             )}
@@ -1442,7 +1443,7 @@ function QimingTool() {
         {w && (
           <section className="pro-card">
             <h3>五格<small>吉凶和断语按《五行起名详解》</small></h3>
-            <p className="dj-lead"><b>先说一句</b>：五格是近代从日本传来的算法，古书里没有；《姓名判断术批判》认为凭笔画断吉凶没有根据。下面的吉凶和断语只作参考，说得不好的也不必当真。</p>
+            <p className="dj-lead">五格是近代从日本传来的算法，古书里没有；《姓名判断术批判》认为凭笔画断吉凶没有根据，下面的断语看看就好。</p>
             <p className="dj-lead">把名字的笔画按固定方法加成五个数，每个数各有吉凶和五行（看个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。前三个最要紧。</p>
             {chars.length === 4 && fu === 1 && <p className="dj-lead">四个字的名字，按《五行起名详解》的做法：前两个字当姓、后两个字当名来算。</p>}
             <ul className="qm-ge">
@@ -1453,7 +1454,7 @@ function QimingTool() {
                   <li key={g.k} className={GRADE_CLASS[gr]}>
                     <p className="qm-ge-head"><b>{g.name}</b><span className="qm-num">{n}</span><span>属{wxOfNum(n)}</span><em>{gr}</em></p>
                     <p className="qm-ge-say">{g.say}</p>
-                    <p>书中说这个数：{data.baihua[String(norm81(n))]}{gr === '凶' && '（旧书的说法，凭笔画断吉凶没有根据，看看就好）'}</p>
+                    <p>书中说这个数：{data.baihua[String(norm81(n))]}</p>
                   </li>
                 );
               })}
@@ -1468,7 +1469,7 @@ function QimingTool() {
             <h3>三才<small>天格、人格、地格三者的五行配合；按{sc.src}</small></h3>
             <p className="qm-ge-head qm-sc"><b>{sc.wx.split('').join('、')}</b><span>{relWord(wxOfNum(w.tian), wxOfNum(w.ren))}；{relWord(wxOfNum(w.ren), wxOfNum(w.di))}</span><em className={GRADE_CLASS[sc.grade] ?? (sc.grade.includes('凶') ? 'is-xiong' : '')}>{sc.grade}</em></p>
             {/* 第四轮 I-31：半吉的断语也有「终流亡失败」这类话，同样加安抚；I-66：两书等级不同的并列 */}
-            {sc.say && <p className="dj-lead">书中说：{sc.say}。{sc.grade !== '吉' && '这是旧书的说法，不必当真。'}</p>}
+            {sc.say && <p className="dj-lead">书中说：{sc.say}。</p>}
             {sc.alt && <p className="dj-lead">{sc.alt}，两书不同，并列参看。</p>}
             <p className="dj-lead">三才是把祖上（天格）、本人（人格）、前运（地格）连起来看，相生的顺、相克的不顺。《五行起名详解》《宝宝起名实用宝典》认为它不如人格、地格、总格要紧。</p>
           </section>
@@ -1497,10 +1498,10 @@ function QimingTool() {
           const parts = sxr ? shengxiaoParts(sxr, data.sx.b095, data.sx.b094) : [];
           return parts.length > 0 && (
             <section className="pro-card">
-              <h3>按生肖用字<small>属{sxr}，只作参考</small></h3>
+              <h3>按生肖用字<small>属{sxr}</small></h3>
               <p className="dj-lead">起名书里说属{sxr}的，宜用含下面这些部件的字：</p>
               <ul className="dj-steps">{parts.map((p) => <li key={p.book}>{p.book}：{p.parts}</li>)}</ul>
-              <p className="dj-lead">配名字时不按这个筛。《宝宝起名实用宝典》的作者自己也说，生肖法只看出生年，牵强附会，应以八字五行为主；名字好不好，主要还在意思、读音和字形。</p>
+              <p className="dj-lead">配名字时不按这个筛。《宝宝起名实用宝典》的作者自己也说，生肖法只看出生年，牵强附会，应以八字五行为主。</p>
             </section>
           );
         })()}
@@ -1509,7 +1510,7 @@ function QimingTool() {
             <h3>读音<small>按普通话</small></h3>
             {!putonghua && yin.length > 0 && <p className="dj-lead">下面几条是按普通话说的；用粤语、闽南语叫名字的，不必因此改名，上面的总评也不算这几条。</p>}
             {yin.length ? <ul className="dj-steps">{yin.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="dj-lead">读起来顺口，没有发现《起名指南》提到的毛病。</p>}
-            <p className="dj-lead">多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。声调、声母这些规则按普通话（《起名指南》）；粤语读起来顺不顺，书里没有讲，这里不判。</p>
+            <p className="dj-lead">多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。粤语读起来顺不顺，书里没有讲。</p>
           </section>
         )}
         {hasMing && (
@@ -1562,15 +1563,14 @@ function QimingTool() {
                   </li>
                 ))}
               </ul>
-              <p className="dj-lead"><b>二、五行与偏旁</b>：{que.length ? `八字缺${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : '填了出生日期，会告诉你八字缺哪种五行、该挑什么偏旁的字。'}书中字五行的分法不一，这里按《易经与起名》，偏旁按《五行起名详解》。</p>
+              <p className="dj-lead"><b>二、五行与偏旁</b>：{que.length ? `八字缺${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : '填了出生日期，会告诉你八字缺哪种五行、该挑什么偏旁的字。'}</p>
               <p className="dj-lead"><b>三、读音</b>：名的声调最好和姓不同，三个字不要同一个声调；最后一个字最好响亮（如 ang、ong、an、ing 这类韵），不用第三声；避开和姓声母相同的字。（《起名指南》）</p>
               <p className="dj-lead"><b>四、字义</b>：挑意思好、好认好写、不生僻的字；男孩女孩用字各有习惯，太硬或太柔的字不要配在一起。</p>
             </section>
           );
         })()}
         <Explain title="这是什么方法" fold>
-          <p>五格（天格、人格、地格、外格、总格）和 81 数是近代起名书的通行做法，书中考证源出日本，后来在台湾流行，不是古书里的方法。这里的算法取《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》三本书一致的部分；81 数的吉凶和断语用《五行起名详解》的表，断语是把书中要点改成白话。读音和用字的提醒出自《起名指南》（从语言、规范字角度讲起名）；配名字用的字出自《易经与起名》的六十四卦起名用字和《起名指南》的男女用字，字的五行按《易经与起名》。</p>
-          <p>《姓名判断术批判》的作者认为凭笔画判断命运没有根据，名字好不好主要在意思、读音和字形。这里的结果只作参考。</p>
+          <p>五格（天格、人格、地格、外格、总格）和 81 数是近代起名书的通行做法，书中考证源出日本，后来在台湾流行，不是古书里的方法。这里的算法取《五行起名详解》《姓名判断术批判》《宝宝起名实用宝典》三本书一致的部分；81 数的吉凶和断语用《五行起名详解》的表。读音和用字的提醒出自《起名指南》（从语言、规范字角度讲起名）；配名字用的字出自《易经与起名》的六十四卦起名用字和《起名指南》的男女用字，字的五行按《易经与起名》。</p>
         </Explain>
       </>
     );
@@ -1671,8 +1671,8 @@ function SetPick() {
  * 只在这里说一次，随用没用过换掉；用过后输入框锁住、留着那次填的（I-02）。
  */
 export function trialNote(id: string, used: boolean, saved: boolean, runLabel: string): string {
-  if (DAILY_TOOLS.has(id)) return used ? `今天的免费解梦（每天 1 次）已经用过了${saved ? '，下面是你那次解的结果（框里是那次写的梦）' : ''}，明天可以再解一次；开通会员可以一直用。` : `免费试用：解梦每天可以免费用 1 次，点「${runLabel}」解出结果就算用过了（没填好、没对上的不算）；开通会员可以一直用。`;
-  return used ? `这一项的免费试用（每项 1 次）已经用过了${saved ? '，下面是你那次算的结果（上面的框里是那次填的，改不了）' : ''}；开通会员可以一直用。` : `免费试用：这一项可以免费用 1 次，点「${runLabel}」算出结果就算用过了（没填好、没对上的不算），结果会留在这台设备上；开通会员可以一直用。`;
+  if (DAILY_TOOLS.has(id)) return used ? `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次；开通会员可以一直用。` : `解梦每天可以免费用 1 次，点「${runLabel}」解出结果才算用过；开通会员可以一直用。`;
+  return used ? `这一项的免费 1 次已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}；开通会员可以一直用。` : `这一项可以免费用 1 次，点「${runLabel}」算出结果才算用过，结果会留在这台设备上；开通会员可以一直用。`;
 }
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */

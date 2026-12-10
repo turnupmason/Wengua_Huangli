@@ -201,7 +201,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(`${x.lines.some((l) => HOURS_LINE.test(l)) ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(`${x.lines.some((l) => HOURS_LINE.test(l)) ? '时辰按当地钟点，' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, red);
 }
 
@@ -279,7 +279,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(`${x.hours ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(`${x.hours ? '时辰按当地钟点，' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, INK);
 }
 

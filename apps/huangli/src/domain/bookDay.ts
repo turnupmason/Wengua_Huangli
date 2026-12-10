@@ -111,7 +111,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('忌', day.ji.join('、')),
         // 第四轮 I-19（n1）：吓人的应验之说加一句白话
         // 第六轮 I-39：「不必当真」放在吓人的旧说前面，先看到这一句
-        ...line('应验之说', day.ying && (/杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? `旧时的应验说法，只是老说法，不必当真：${day.ying}` : day.ying)),
+        ...line('应验之说', day.ying && (/杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? `旧时的应验说法，不必当真：${day.ying}` : day.ying)),
         ...line(`${gz}日细判`, g ? `${g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '书中未单列此干支' : ''),
       ],
     });
@@ -135,7 +135,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         { label: '宜', text: cell.yi.length ? cell.yi.join('、') : cell.yi_raw || '诸事不宜' },
         ...line('喜神方位', page.xishen),
         // 第五轮 H-47：这一栏照原书逐日所列，起法与「今日」页按《协纪》日干天乙贵人（白天、夜里各一方）不同，书中没说起法
-        ...line('贵神方位', page.guishen && `${page.guishen}（原书逐日所列；「今日」页按《协纪辨方书》的天乙贵人分白天、夜里，起法不同，两说并存）`),
+        ...line('贵神方位', page.guishen && `${page.guishen}（原书逐日所列，和「今日」页按《协纪辨方书》的起法不同）`),
       ],
     });
   }
@@ -222,7 +222,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         { label: '日支人神', text: `${zhi}日在${s(zz.part)}${alt(zz.waitai)}` },
         { label: '建除人神', text: `${jc}日${jj.hour}时在${s(jj.part)}${alt(jj.waitai)}` },
         { label: '四季人神', text: `${season}季在${s(rs.siji.table[season])}` },
-        { label: '说明', text: '古书说人神所在之处不宜针灸。这里只作传统文化资料，不作任何医疗建议。' },
+        { label: '说明', text: '只作传统文化资料，不作任何医疗建议。' },
       ],
     });
   }
@@ -248,7 +248,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       lines: [
         { label: '诗', text: dimuText(dm.shi) },
         { label: '卜', text: dimuText(dm.bu) },
-        { label: '说明', text: '旧时通书都附的一首诗，预卜这一年庄稼、蚕桑、雨水、牲畜的好坏；诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。原书繁体，这里转为简体，只作民俗资料。' },
+        { label: '说明', text: '旧时通书都附的一首诗，预卜这一年庄稼、蚕桑、雨水、牲畜的好坏；诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。' },
       ],
     });
   }

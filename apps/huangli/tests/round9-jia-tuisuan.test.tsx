@@ -114,7 +114,7 @@ describe('做七、论日、起名、坐向', () => {
       const e = bookDay(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), t).find((x) => x.book === '《董公选择日要览》')!;
       hit = e.lines.find((l) => l.label === '应验之说' && /死|亡/.test(l.text))?.text ?? '';
     }
-    expect(hit).toMatch(/^旧时的应验说法，只是老说法，不必当真：/);
+    expect(hit).toMatch(/^旧时的应验说法，不必当真：/);
   });
   it('I-19：笔画有凶时，同一句结论里说清五格是近代算法、不必为此改名', () => {
     const v = nameVerdict({ grades: ['凶', '吉', '凶'], sancai: '凶', yin: 0, yong: 0, que: [], bu: [] });

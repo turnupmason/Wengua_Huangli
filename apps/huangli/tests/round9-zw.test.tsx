@@ -62,7 +62,7 @@ describe('第六轮 M-17：「我家」资料不合法单说', () => {
   it('服务器 400 带原因 zhu；客户端说去改「我家」，不说没有这一天', () => {
     expect(answerMember({ kind: 'event', month: '2027-01', event: 'banjia', zhu: { gz: '甲子', shan: '坎' } })).toMatchObject({ status: 400, body: { error: 'zhu' } });
     expect(answerTeaser((k) => ({ m: '2099-12', e: 'banjia', shan: '坎' })[k] ?? null).status).toBe(400);
-    expect(errText(new Error('almanac 400 zhu'), '择日')).toBe('择日查不到：这一套「我家」资料有误，请点「我家」里的「点击修改」重填。');
+    expect(errText(new Error('almanac 400 zhu'), '择日')).toBe('择日查不到：这一套「我家」资料有误，请点开「我家」改正。');
     expect(errText(new Error('almanac 400 bad-request'), '择日')).toMatch(/可能没有这一天/);
   });
 });

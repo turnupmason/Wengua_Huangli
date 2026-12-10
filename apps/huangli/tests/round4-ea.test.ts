@@ -49,7 +49,7 @@ describe('A 区：同一处说法不打架', () => {
   });
   it('A-07：最吉卡的黑道日说清仍是这一等', () => {
     const j = basisOf('2026-12-18', 'kaiye').judged!;
-    expect(bestCaution(j)).toMatch(/黑道日；那是不论办什么事的说法，对这件事几部古书合看仍是「上吉」/);
+    expect(bestCaution(j)).toMatch(/黑道日，对这件事不碍事，几部古书合看仍是「上吉」/);
   });
 });
 

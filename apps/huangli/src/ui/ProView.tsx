@@ -49,8 +49,7 @@ const swapItem = (type: KeTypeId, nvLead: boolean | undefined, itemId: string) =
 const proSay = (s: string) =>
   s
     .replace(/（填了过世的人的生日会自动算进去）/g, '') // 第六轮回归新发现 2：选日子的操作说明不进日课单、核对单
-    .replace(/本 App 不降级/g, '只提醒、不降级')
-    .replace(/本 App 照通书/g, '本单照通书')
+    .replace(/这里对家里人不利/g, '本单对家里人不利')
     .replace(/这天（满、平、收、建这类日子）算「黑道」；和上面的黄道黑道是两套说法/g, '满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事）')
     .replace(/这天算「黑道」（和上面的黄道黑道是两套说法）/g, '这天也叫「黑道」（与常说的黄道黑道不是一回事）')
     .replace(/；和上面的黄道黑道是两套说法/g, '（与常说的黄道黑道是两套说法）')
@@ -282,12 +281,12 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       <header className="alm-pagehead">
         <div>
           {/* D-0023 第 21 点（G-14）：底栏改「日课单」，入口先说家里自己也能出 */}
-          <p className="alm-kicker">几件事排一张单 · 家里自己也能出</p>
+          <p className="alm-kicker">几件事排一张单，家里自己也能出</p>
           {/* 页面要有 h1（第四轮 L-39） */}
           <h1>日课单</h1>
         </div>
       </header>
-      <p className="pro-intro">家里自己也能出：一次排好几件事的日子（如纳采、安床、嫁娶，或装修、入伙、安床），分别挑日子、比较、定日定时，打印或存成图片给家里人看。新建后勾「家用版」，馆号、署名都不用填。择日师傅给客户出单也用这里。只看一件事，直接在「选日子」里选事项即可。</p>
+      <p className="pro-intro">一次排好几件事的日子（如纳采、安床、嫁娶，或装修、入伙、安床），逐件挑日子、比较、定日定时，打印或存成图片给家里人看。新建后勾「家用版」，馆号、署名都不用填。择日师傅给客户出单也用这里。只看一件事的，直接到「选日子」。</p>
       {saveErrNote}
       {trash && (
         <p className="pro-undo" role="status">
@@ -308,7 +307,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {list.length > 0 && (
         <section className="pro-list">
           <h3>本机保存的委托（{list.length}）</h3>
-          {list.length > MANY_COMMISSIONS && <p className="pro-warn">本机已存 {list.length} 份委托，超过 {MANY_COMMISSIONS} 份。设备空间有限，存满了新的改动会存不下；建议把用不着的旧委托打印存档后删掉。</p>}
+          {list.length > MANY_COMMISSIONS && <p className="pro-warn">本机已存 {list.length} 份委托，存满后新的改动会存不下；用不着的旧委托可以打印存档后删掉。</p>}
           <ul>
             {list.map((c) => (
               <li key={c.id}>
@@ -331,7 +330,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </label>
         {ioMsg && <p role="status">{ioMsg}</p>}
         {/* 第五轮 G-46：本机的定稿版本比导入的多，覆盖会丢掉，先说 */}
-        {dup?.newer && <p className="pro-warn" role="alert">本机的 {dup.newer.join('、')} 定稿版本比导入的多，覆盖会丢掉本机较新的定稿（重印要用）。不覆盖就不用点下面的键。</p>}
+        {dup?.newer && <p className="pro-warn" role="alert">本机的 {dup.newer.join('、')} 定稿版本比导入的多，覆盖会丢掉这些定稿。不覆盖就不用点下面的键。</p>}
         {dup && <button type="button" onClick={() => doImport(dup.text, true)}>用导入的覆盖本机同号的委托</button>}
       </section>
       <p className="alm-src">委托资料只存在这台设备上，不上传。</p>
@@ -630,7 +629,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               {/* 第四轮 G-35：与选日子同一对勾选（《玉匣记》「无翁姑或父母者不忌」） */}
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noWengGu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noWengGu: e.target.checked || undefined } })} />男方父母（公婆）已不在</label>
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
-              <p className="pro-why">生肖主要用于「嫁娶」一项（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年干支（立春为界）选填：填了加看《剋择讲义》六十女逐日判语、本命羊刃与禄贵马空亡等提示，只提醒、不改吉凶。</p>
+              <p className="pro-why">生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了另看《剋择讲义》六十女逐日的说法、本命羊刃与禄贵马空亡，只提醒、不改吉凶。</p>
             </>
           )}
           {jiaOpts.length > 0 && (
@@ -647,11 +646,11 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {(c.type === 'marriage' || isZhai(c.type)) && c.pregnant && <label><span>预产期（选填；入宅、安床落在前后一个月内会提醒）</span><input type="date" value={c.due ?? ''} onChange={(e) => set({ due: e.target.value || undefined })} /><ZhDate value={c.due} /></label>}
           {c.type === 'zaozang' && c.items.includes('shuzao') && shanSelect('房子坐山（竖造）', c.shan, (s) => set({ shan: s }))}
           {c.type === 'zaozang' && c.items.includes('anzang') && shanSelect('坟的坐山（安葬；选填）', fen, (s) => set({ fen: s.shan ? s : null }), true)}
-          {needs.has('shan') && <p className="pro-why">候选日按坐山筛（与选日子「我家」同一套规则）；竖造看房子、安葬看坟，两处不是同一座山时分开选。另照录两部通书的坐山表（《永吉通书》卷八、《剋择讲义》二十四山总局）供师傅对照。</p>}
+          {needs.has('shan') && <p className="pro-why">候选日按坐山筛；竖造看房子、安葬看坟，不是同一座山时分开选。下面另列《永吉通书》卷八、《剋择讲义》二十四山总局的坐山表，供对照。</p>}
           {/* 第四轮 A-10：没带生日时，和选日子（按「我家」加判过）的等级可能不同，要说清 */}
           {/* 第五轮 G-23：造葬按勾的那几项看填了谁 */}
           {/* 第五轮裁决 37（G-57）：只说怎么挑的，不说「两边等级不同」吓人 */}
-          {c.type !== 'marriage' && (c.type === 'zaozang' ? (c.items.includes('shuzao') && !zhuGz) || (c.items.includes('anzang') && !wangGzOf(c)) : !zhuGz) && <p className="pro-why">{c.type === 'baobao' ? `先填宝宝生日${jiaOpts.length ? '，或从「我家」带入孩子' : '（在「我家」加上孩子后，可以从这里带入）'}：满月酒、剃胎头从满月那天起挑，百日从出生第 100 天起挑，按离满月、百日近的排；没填生日先不列日子。` : `没填${c.type === 'zaozang' ? [c.items.includes('shuzao') && !zhuGz && '宅主', c.items.includes('anzang') && !wangGzOf(c) && mainName(c, 'anzang')].filter(Boolean).join('、') : zhuWho(c.type)}生日：现在只按日子本身挑。填了生日或从「我家」带入，会再按出生年看冲合，和「选日子」按「我家」挑的一样。`}</p>}
+          {c.type !== 'marriage' && (c.type === 'zaozang' ? (c.items.includes('shuzao') && !zhuGz) || (c.items.includes('anzang') && !wangGzOf(c)) : !zhuGz) && <p className="pro-why">{c.type === 'baobao' ? `先填宝宝生日${jiaOpts.length ? '，或从「我家」带入孩子' : '（在「我家」加上孩子后，可以从这里带入）'}：满月酒、剃胎头从满月那天起挑，百日从出生第 100 天起挑，按离满月、百日近的排；没填生日先不列日子。` : `没填${c.type === 'zaozang' ? [c.items.includes('shuzao') && !zhuGz && '宅主', c.items.includes('anzang') && !wangGzOf(c) && mainName(c, 'anzang')].filter(Boolean).join('、') : zhuWho(c.type)}生日：现在只按日子本身挑；填了生日或从「我家」带入，再按出生年看冲合。`}</p>}
           {(isZhai(c.type) || isShop(c.type)) && (
             <label>
               <span>{hint(`${isShop(c.type) ? '店门' : '大门'}朝向（选填）`)}</span>
@@ -675,7 +674,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           )}
           {c.type === 'zaozang' && c.items.includes('anzang') && birthInputs(`${mainName(c0, 'anzang')}${c0.wangRole ? '' : '的人'}生日（安葬；选填）`, 'wang')}
           {/* G-55（创始人 2026-12-09）：没填过世的人生日，按「我家」的主祭算，和选日子一样 */}
-          {c.jiaZang && <p className="pro-why">没填过世的人生日：先按「我家」的主祭（{zhuFor(jia, 'anzang')?.who?.[0] ?? '主事人'}，属{ZODIAC.find((z) => z.zhi === c.jiaZang!.gz![1])?.animal}）看，和「选日子」一样；填了过世的人生日，就按过世的人看。</p>}
+          {c.jiaZang && <p className="pro-why">没填过世的人生日：先按「我家」的主祭（{zhuFor(jia, 'anzang')?.who?.[0] ?? '主事人'}，属{ZODIAC.find((z) => z.zhi === c.jiaZang!.gz![1])?.animal}）看；填了过世的人生日，就按过世的人看。</p>}
           {c.type === 'zaozang' && c.items.includes('anzang') && !c.wangBirth && pickWang && <button type="button" className="pro-later" onClick={() => set({ wangBirth: pickWang, wangTime: undefined, wangRole: '亡者' })}>带入「选日子」里填的过世的人生日（{dateLabel(pickWang).replace(/（.*$/, '')}）</button>}
           {isZhai(c.type) && birthInputs(c.nvLead ? '女主人生日（选填；以女主人为主）' : '女主人生日（选填；安床、安灶以女主人为主，入宅兼看）', 'nv')}
           {/* 第五轮裁决 27、47：以女主人为主时，宅主就是女主人，入宅、安门、装修开工都按她看；从「我家」带入时照「以谁为主」勾好 */}
@@ -732,7 +731,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
             {/* 第四轮 G-41：定稿键灰着时说清怎么办 */}
             {/* 第五轮 G-20：免费版看不到候选、自定日期 */}
             {/* 第六轮 D-20（u2）：「要会员」上面的锁卡已说过，这里不再重复 */}
-            {problems.some((p) => p.endsWith('还没有定日')) && <p className="pro-why">{member ? `在上面各项里点「定为此日」或填「${c.home ? '自己定日期' : '师傅自定日期'}」` : '开通后在上面各项里定日'}；这次不办的事，到「一、委托资料」最下面「这次要择的用事」里取消勾选。</p>}
+            {problems.some((p) => p.endsWith('还没有定日')) && <p className="pro-why">{member ? `在上面各项里点「定为此日」或填「${c.home ? '自己定日期' : '师傅自定日期'}」` : '开通后在上面各项里定日'}；这次不办的事，在上面「这次要择的用事」里取消勾选。</p>}
           </>
         ) : askSure && !unchanged ? (
           <div className="pro-warn" role="alert">
@@ -742,9 +741,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
             <p>这几处会印在核对单上。</p>
           </div>
         ) : unchanged ? (
-          <p className="pro-why">第 {last!.version} 版定稿之后内容没有改动，不必再定稿；要改日期、时辰或意见，改完再定稿。</p>
+          <p className="pro-why">第 {last!.version} 版定稿后没有改动；要改日期、时辰或意见，改完再定稿。</p>
         ) : (
-          <p className="pro-why">资料齐全。定稿会记下各用事的日期、时辰、时间基准与{noteName(c.home)}；以后规则更新，旧单仍按定稿重印。</p>
+          <p className="pro-why">资料齐全，可以定稿。定稿后的单子以后重印，内容不变。</p>
         )}
         {/* 第四轮 G-22：没选时辰的，客户单印「时辰另定」 */}
         {!problems.length && noHour.length > 0 && <p className="pro-why">{noHour.join('、')}还没选时辰：{home ? '单子' : '客户单'}上印「时辰另定」。可在各项下面点推荐的时辰带入。</p>}
@@ -754,7 +753,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
         </button>
         {/* 第五轮 G-30：定稿键灰着，就近说为什么 */}
-        {!unchanged && (problems.length > 0 ? <p className="pro-why" role="note">定稿键要等上面列的 {problems.length} 项补齐才能点。</p> : !next ? <p className="pro-why" role="note">正在取各项的判语，取到就能定稿。</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">先勾定稿键上面的「已核对」，定稿键才能点。</p> : null)}
+        {!unchanged && (problems.length > 0 ? <p className="pro-why" role="note">定稿键要等上面列的 {problems.length} 项补齐才能点。</p> : !next ? <p className="pro-why" role="note">正在取各项的资料，取到就能定稿。</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">先勾定稿键上面的「已核对」，定稿键才能点。</p> : null)}
         {c.finals.length > 0 && (
           <ul className="pro-versions">
             {[...c.finals].reverse().map((v) => (
@@ -919,7 +918,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
         {/* 第四轮 G-02 m2：否决、降等的放在前面 */}
         {/* 第六轮 F-43：朝向整年的讲究（岁破、三煞、年克、阴府）合成一句，先说对这件事的影响，不逐条摆术语 */}
         {xz && [...xz.veto, ...xz.minor].filter((x) => !/今年逢/.test(x)).map((x) => <small key={x} className="c">{xz.veto.includes(x) ? '不宜' : '降一等'}：{xzT(x, d.date)}</small>)}
-        {xz && [...xz.veto, ...xz.minor].some((x) => /今年逢/.test(x)) && <small className="c">{[...xz.veto, ...xz.minor].some((x) => /今年逢/.test(x) && xz.veto.includes(x)) ? '不宜' : '降一等'}：{grave ? '坟' : c.type === 'marriage' ? '' : '房子（店门）'}的朝向这一年有整年的讲究（{[...new Set([...xz.veto, ...xz.minor].filter((x) => /今年逢/.test(x)).map((x) => (/今年逢(.+?)（/.exec(x)?.[1] ?? '').replace('年克山家', '年运克').replace('坐三煞', '三煞')))].filter(Boolean).join('、')}），这一年动工都受影响，不是这天本身不好</small>}
+        {xz && [...xz.veto, ...xz.minor].some((x) => /今年逢/.test(x)) && <small className="c">{[...xz.veto, ...xz.minor].some((x) => /今年逢/.test(x) && xz.veto.includes(x)) ? '不宜' : '降一等'}：{grave ? '坟' : c.type === 'marriage' ? '' : '房子（店门）'}的朝向有整年的讲究（{[...new Set([...xz.veto, ...xz.minor].filter((x) => /今年逢/.test(x)).map((x) => (/今年逢(.+?)（/.exec(x)?.[1] ?? '').replace('年克山家', '年运克').replace('坐三煞', '三煞')))].filter(Boolean).join('、')}）），这一年动工都受影响，不是这天本身不好</small>}
         {d.level === '忌' ? <small className="c">《玉匣记》说不宜的原因：{d.ji.map((x) => tx(plainYxj(x))).join('；')}</small> : yxj.length > 0 && <small>{yxj.map(tx).join('；')}</small>}
         {/* 第五轮 G-08 y2：值日宿是一般的说法，这件事自己的歌诀忌它的，注明不算 */}
         {zh && zh.good.length > 0 && <small className="pro-good">另有：{zh.good.map((l) => (suClash(l, d) ? `${l}（这是一般的说法，对${it.label}不算）` : l)).join('；')}</small>}
@@ -938,7 +937,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
         {notesOf(d).filter((x) => !noteDays.has(yearNoteSay(x))).map((x) => <small key={x}>提醒：{x}</small>)}
         {shanDays?.days[d.date] && (
           <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
-            《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? `列入${grave ? '（同一等级排在前面）' : ''}` : '未列'}
+            《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
           </small>
         )}
       </>
@@ -956,7 +955,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {/* 第五轮裁决 38（G-18）：嫁娶周堂，只作资料，不改等级 */}
           {it.ruleEvent === 'jiaqu' && <small>{zhouTangText(d.date, couple?.noWengGu)}</small>}
           {/* 第四轮 G-18：冲到新人、主事人的，红字写明冲谁 */}
-          {who.length > 0 && <small className="c is-ygj">这天冲{who.join('、')}{c.type === 'marriage' ? (!acts && good0 ? '（这类日子不列为候选；这里的等级没有因为相冲降下来，请掂量）' : '') : good0 ? '：只作提醒，不降等' : ''}</small>}
+          {who.length > 0 && <small className="c is-ygj">这天冲{who.join('、')}{c.type === 'marriage' ? (!acts && good0 ? '（等级没算相冲，请掂量）' : '') : good0 ? '：只作提醒，不降等' : ''}</small>}
           {/* 第五轮 G-16：冲到家里其他人（孩子、长辈）只提醒 */}
           {/* D-0023 第 5、15 点：冲不主事的家人（合伙人）只作提醒；宝宝日课只印在核对单 */}
           {fam.length > 0 && c.type !== 'baobao' && <small className="c">这天冲{fam.join('、')}，只作提醒</small>}
@@ -1027,7 +1026,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
       ) : needCouple ? (
         <p className="alm-state">先在委托资料里选好女方、男方生肖。</p>
       ) : !member ? null : noBirth ? (
-        <p className="alm-state">先在上面填宝宝生日{c.family || (loadStore().sets ?? []).some((j) => j.kids?.length) ? '（或从「我家」带入孩子）' : '（在「我家」加上孩子后，可以一键带入）'}：{it.id === 'bairi' ? '百日从出生第 100 天起挑' : '满月酒、剃胎头从满月那天起挑'}，按离{it.id === 'bairi' ? '百日' : '满月'}近的排。</p>
+        <p className="alm-state">先在上面填宝宝生日，填了才列日子。</p>
       ) : !days ? (
         <p className="alm-wait">{error ? <>{errText(error, '择日')}{onRetry && <RetryBtn onClick={onRetry} />}</> : '正在筛日…'}</p>
       ) : (
@@ -1057,7 +1056,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {it.ruleEvent === 'jiaqu' && daliyue && (
             <details className="pro-minnan">
               <summary>大利月、闽台通书的大忌怎么看（点开看）</summary>
-              <small>{DALIYUE_NOTE.replace('本 App ', '这里')}</small>
+              <small>{DALIYUE_NOTE}</small>
               <small>三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌；官修《协纪辨方书》不忌，只在每天的「留意」里收起来提醒，不降级。</small>
             </details>
           )}
@@ -1066,7 +1065,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {tsMonths.length > 0 && <p className="pro-why">家有孕妇：农历{tsMonths.join('、')}胎神在卧房的床{tsDays.length === good.length ? '，这几个月的候选都碰上' : `（${tsDays.length} 天碰上）`}；在意的话，{it.id === 'anzao' ? '安灶' : '安床'}可以提前或延后到别的月份，或搬家时床先不动（只作提醒，等级不变）。</p>}
           {choice.from && <button type="button" className="pro-later" onClick={() => onLater(undefined)}>回到委托的月份</button>}
           {/* 第五轮 G-75：最该避开的一天折起来、说得轻些（同选日子）；G-15：「你家」写实际是谁 */}
-          <RankCard rank={rank} label={it.label} scope={`${months.length} 个月内`} owners={owners} foldWorst gentle={grave} say={(s, d) => proSay(placeXz(s, { ...place, date: d })).replace(/这天是黄道吉日/g, '这天是黄道日').replace(/你家人|你家/g, c.type === 'marriage' ? '新人' : hourWho)} onPick={jump} near={near && !urgent ? { tag: '最近的好日子', text: (d) => `的一天：排在${bound!.label}之后、最近的好日子（等级是「${tierOf(d)}」${TIERS.indexOf(tierOf(d)) > 1 ? '，之后没有次吉以上的' : ''}；等级更好的在下面列表里）` } : undefined} heed={(d) => [c.pregnant && taishenMonthWarn(d.lunarLabel, it.id) ? `这个月胎神在床，${it.id === 'anzao' ? '安灶' : '安床'}可提前或延后` : '', dueNear(c, it.id, d.date), /* 第六轮回归 rB 新发现：开业开店日课最吉卡也提醒冲合伙人 */ ...(isShop(c.type) ? chongFamilyOf({ family: c.family?.filter((p) => p.rel === '合伙人') }, d.ganzhi).map((w) => `这天冲合伙人${w}，只作提醒、不降等`) : [])].filter(Boolean)} />
+          <RankCard rank={rank} label={it.label} scope={`${months.length} 个月内`} owners={owners} foldWorst gentle={grave} say={(s, d) => proSay(placeXz(s, { ...place, date: d })).replace(/这天是黄道吉日/g, '这天是黄道日').replace(/你家人|你家/g, c.type === 'marriage' ? '新人' : hourWho)} onPick={jump} near={near && !urgent ? { tag: '最近的好日子', text: (d) => `的一天：排在${bound!.label}之后、最近的好日子（等级是「${tierOf(d)}」${TIERS.indexOf(tierOf(d)) > 1 ? '，之后没有次吉以上的' : ''}）` } : undefined} heed={(d) => [c.pregnant && taishenMonthWarn(d.lunarLabel, it.id) ? `这个月胎神在床，${it.id === 'anzao' ? '安灶' : '安床'}可提前或延后` : '', dueNear(c, it.id, d.date), /* 第六轮回归 rB 新发现：开业开店日课最吉卡也提醒冲合伙人 */ ...(isShop(c.type) ? chongFamilyOf({ family: c.family?.filter((p) => p.rel === '合伙人') }, d.ganzhi).map((w) => `这天冲合伙人${w}，只作提醒、不降等`) : [])].filter(Boolean)} />
           {good.length > 0 && (
             <ul className="pro-cands">
               {shownCands.map((d, k) => dayCard(d, true, k > 0 && d.date !== choice.date))}
@@ -1078,8 +1077,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
             const tui = tuiYiBu(pool.filter((d) => d.date >= today && inBound(d)), grave);
             return tui.length > 0 && (
               <p className="pro-why">
-                {grave ? '丧事不能等——退一步：不算坟的坐山整年那几条时不凶、离今天最近的几天' : '退一步：只犯整年一条（或对新人不利月一条）、其余都吉的几天'}（实际仍不宜，等级没有放宽）：{tui.map((d) => `${dateLabel(d.date)}（实际：${tierOf(d)}；不算这几条时${d.zonghe!.unYear!.tier}${tuiUp(d)}${it.ruleEvent === 'jiaqu' ? `；犯的是${d.zonghe!.unYear!.why.map((w) => `${hunPlain(w.replace(/，降一等$/, ''))}${hunLax(w) ? `，${hunLax(w)}` : ''}`).join('；')}` : ''}）`).join('、')}。
-                {grave ? '民间常见先暂厝，或请师傅调整兼向；' : ''}要用其中一天，请在下面「{home ? '自己定日期' : '师傅自定日期'}」定{home ? '' : '，并写明意见'}。
+                {grave ? '退一步：不算坟的坐山整年那几条时不凶、离今天最近的几天' : '退一步：只犯整年一条（或对新人不利月一条）、其余都吉的几天'}：{tui.map((d) => `${dateLabel(d.date)}（实际：${tierOf(d)}；不算这几条时${d.zonghe!.unYear!.tier}${tuiUp(d)}${it.ruleEvent === 'jiaqu' ? `；犯的是${d.zonghe!.unYear!.why.map((w) => `${hunPlain(w.replace(/，降一等$/, ''))}${hunLax(w) ? `，${hunLax(w)}` : ''}`).join('；')}` : ''}）`).join('、')}。
+                {grave && !(urgent && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '')) ? '民间常见先暂厝，或请师傅调整兼向；' : ''}要用其中一天，请在下面「{home ? '自己定日期' : '师傅自定日期'}」定{home ? '' : '，并写明意见'}。
               </p>
             );
           })()}
@@ -1105,7 +1104,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
             {choice.date && !choice.custom && <p className="pro-why">已定 {dateLabel(choice.date)}：这一天在候选里，见上面标「已定此日」的那张。</p>}
           </div>
           {/* 第六轮 M-10：取不到不崩，给「重试」 */}
-          {choice.custom && choice.date && (picked?.day ? <ul className="pro-cands pro-custom">{dayCard(picked.day, false)}</ul> : <p className="alm-wait">{picked?.error ? <>{errText(picked.error, '判语')}{retryPicked && <RetryBtn onClick={retryPicked} />}</> : '正在取这一天的判语…'}</p>)}
+          {choice.custom && choice.date && (picked?.day ? <ul className="pro-cands pro-custom">{dayCard(picked.day, false)}</ul> : <p className="alm-wait">{picked?.error ? <>{errText(picked.error, '这一天的资料')}{retryPicked && <RetryBtn onClick={retryPicked} />}</> : '正在取这一天的资料…'}</p>)}
           {/* 第四轮 G-08 u3：自定了不宜的日子，可让客户单说一句 */}
           {/* 第五轮 G-08 u3：家用版自定了不是吉日的，默认勾上 */}
           {/* 第六轮 G-66：手填的时辰在交节以前、按上月成了凶的，同样问 */}
@@ -1121,13 +1120,13 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="例：巳时（9–11 点）" />
         </label>
         {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} owners={owners} home={home} shop={isShop(c.type)} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} />}
-        <p className="pro-why">时辰可点上面推荐的，也可自己填；空着的，{home ? '单子' : '给客户的单子'}上印「时辰另定」。</p>
+        <p className="pro-why">时辰空着的，{home ? '单子' : '客户单'}上印「时辰另定」。</p>
         {/* 客户单理由（第三轮 G-09）：客户单不印等级，最多两条，师傅可删改，定稿存进快照 */}
         {it.ruleEvent && choice.date && picked?.day && (
           <>
             {[0, 1].map((k) => (
               <label key={k} className="pro-wide">
-                <span>{hint(`${home ? '单子上的理由' : '客户单理由'} ${k + 1}（可改可删；${home ? '单子' : '客户单'}不印等级）`)}</span>
+                <span>{hint(`${home ? '单子上的理由' : '客户单理由'} ${k + 1}（可改可删）`)}</span>
                 {/* 第五轮 G-25：繁体界面预填的也是繁体 */}
                 <input value={choice.reasons ? rs[k] ?? '' : follow(rs[k] ?? '')} onChange={(e) => onChoice({ reasons: [0, 1].map((i) => (i === k ? e.target.value : follow(rs[i] ?? ''))) })} />
               </label>
@@ -1240,7 +1239,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   const mourn = c.type === 'zaozang' && v.items.some((x) => x.itemId === 'anzang');
   const red = kind === 'client' && c.sheet === 'red';
   // 第六轮 G-36：有安葬的写明出白底竖排单
-  const sheetLabel = mourn ? '竖排白底单（办丧事不用红单）' : '竖排红单';
+  const sheetLabel = mourn ? '竖排白底单' : '竖排红单';
   // 客户单理由（第三轮 G-09）：快照里存了用存的；旧定稿没有，按快照里的判语取建议（不重新推算）
   // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶，客户单、核对单都提醒一句
   const tsWarn = (it: FinalVersion['items'][number]) => (c.pregnant && it.judged ? taishenMonthWarn(it.judged.lunarLabel, it.itemId) : '');
@@ -1420,8 +1419,8 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
           </label>
         )}
         {/* 第五轮 G-05：手机上竖排红单只是缩小的整页预览，说一句怎么看清 */}
-        <span>{red ? `${sheetLabel}排${two ? '两页' : '一页'} A4，${mourn ? '办丧事的单子白底黑字、不用红' : noBg ? '不印红底，只印黑字' : '红底铺满整页；印在红纸上或想省红墨的，勾「不印红底」'}。打印设置里边距选「无」。手机上看是缩小的整页，字看不清的点「存成图片」后放大看。` : '预览即打印内容（A4；手机上按屏宽排开便于看，打印仍是 A4）'}</span>
-        {red && two && !tight && <span className="pro-warn" role="note">内容多，竖排分成两页印（字不缩得太小）；想印成一页的，删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由。</span>}
+        <span>{red ? `${sheetLabel}排${two ? '两页' : '一页'} A4${mourn || noBg ? '' : '，红底铺满整页'}。打印时边距选「无」；手机上字看不清的，存成图片后放大看。` : '预览即打印内容；手机上按屏宽排开，打印仍是 A4。'}</span>
+        {red && two && !tight && <span className="pro-warn" role="note">内容多，竖排分成两页印；想印成一页的，删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由。</span>}
         {red && tight && <span className="pro-warn" role="alert">内容太多，竖排两页也放不下：请删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由，或改用横排。</span>}
       </div>
       {red ? (
@@ -1450,7 +1449,6 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
                     {!home && <span className="ps-seal">盖章</span>}
                     <p className="ps-small">{verNote}{!home && <>　委托编号 <span className="ps-lat">{c.id}</span></>}</p>
                     <p className="ps-small">{r(basis)}</p>
-                    {note && <p className="ps-small">{note}</p>}
                   </footer>
                 )}
               </div>
@@ -1559,7 +1557,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
                             ...notes.map((x): [string, string] => ['·', `提醒：${x}`]),
                             ...(ck ? [['', ck] as [string, string]] : []),
                             ...[...cau.main.map(heidaoFor(j)), ...cau.minnan].map((x): [string, string] => ['·', x]),
-                            ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('本 App ', '本单')] as [string, string]] : []),
+                            ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             ...j.ji.map((x): [string, string] => ['✕', plainYxj(x)]),
                           ];
                           // 第五轮 G-77：不是吉日的，不利的（✕）放在前面
@@ -1581,7 +1579,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
         </table>
         {kind === 'master' && warns.length > 0 && (
           <div className="ps-small">
-            <p>先后次序提醒（只提醒，不改日子）：</p>
+            <p>先后次序（只提醒，不改日子）：</p>
             {warns.map((w) => <p key={w.text}>· {w.text}</p>)}
           </div>
         )}
@@ -1595,7 +1593,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
             {kind === 'client' && !v.home && <span className="ps-seal">盖章</span>}
           </div>
           <p className="ps-small">{basis}</p>
-          {note && <p className="ps-small">{note}</p>}
+          {note && kind === 'master' && <p className="ps-small">{note}</p>}
         </footer>
 
       </article>
@@ -1627,7 +1625,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
   return (
     <section className="pro-card pro-shanpanel">
       <h3>{title} · {shanText(d)}</h3>
-      <p className="pro-why">两部通书照录，只供对照，不改候选日吉凶。两书口径不同处并列，由师傅取舍。</p>
+      <p className="pro-why">两部通书的坐山表，只供对照，不改候选日的吉凶；两书说法不同的都列出。</p>
       <div className="pro-scroll">
         <table className="pro-shantable">
           <thead><tr><th>年</th><th>《永吉通书》卷八</th><th>《剋择讲义》六十年吉凶神</th></tr></thead>
@@ -1642,7 +1640,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
           </tbody>
         </table>
         {/* 第三轮 J-20：卷八 24 山表通篇印「戊巳」，按《铅弹子》戊己都天推法逐年核过 714/720 格相合，是戊己煞，不是错字 */}
-        {Object.values(y.years).some((v) => v.sha.some((s) => s.startsWith('戊巳'))) && <p className="pro-why">表中「戊巳」原书如此，指戊己煞（又称戊己都天），照录未改。</p>}
+        {Object.values(y.years).some((v) => v.sha.some((s) => s.startsWith('戊巳'))) && <p className="pro-why">表中「戊巳」是原书写法，即戊己煞（又称戊己都天）。</p>}
         <table className="pro-shantable">
           <thead><tr><th>节气月</th><th>竖造吉日（《永吉》）</th><th>安葬吉日（《永吉》）</th></tr></thead>
           <tbody>
@@ -1731,7 +1729,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   };
   return (
     <div className="pro-hours">
-      <span>推荐时辰（点一下带入；和选日子、分享里的「好时辰」同一挑法）：</span>
+      <span>推荐时辰（点一下带入）：</span>
       {/* 第五轮 C-27：定的是今天、推荐的时辰都已经过了，直说 */}
       {date === ymd(new Date()) && inWin.length > 0 && inWin.every((h) => 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) + 1 <= new Date().getHours()) && <span>这是今天：推荐的时辰都已经过了，今天还要办的，{self}。</span>}
       {noDaytime && <span>这天白天（7–17 点）没有吉时；白天搬东西、做准备不算，{event === 'banjia' ? '入宅（进门、开火）' : '正式办的那一下'}放在下面的时辰即可。</span>}
@@ -1746,7 +1744,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
         </details>
       )}
       {/* 第六轮 G-46：不推荐的只说不利的那几样，不再好处、折扣、提醒绕三圈 */}
-      {flawed.length > 0 && <p className="pro-why">不推荐（这件事专门忌这个时辰，等级不改）：{flawed.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}）：${[named(hourBads(h)), ...(/只是(和\S+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰'}，不推荐`).join('；')}</p>}
+      {flawed.length > 0 && <p className="pro-why">不推荐（这件事专门忌这个时辰，等级不改）：{flawed.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}）：${[named(hourBads(h)), ...(/只是(和\S+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰'}`).join('；')}</p>}
       {/* 凶时也说出来，免得把开席、迎亲排进去（第三轮 C-04：婚宴的酉时大凶没有提示） */}
       {/* 第六轮 G-33：跨着交节的时辰拆开说：前段不能用，交节以后可用 */}
       {avoid.length > 0 && <p className="pro-why">避开：{avoid.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}，${['凶', '大凶'].includes(h.verdict) ? h.verdict : ban.has(h.zhi) ? '这天提醒时辰勿取' : jieTag(h).startsWith('跨交节') && jieAt ? `前段在交节以前不能用，${jieAt[1]}:${jieAt[2]} 以后可用（「${h.verdict}」，时辰栏里写明钟点）` : `${jieTag(h)}，不能用`}）`).join('、')}</p>}

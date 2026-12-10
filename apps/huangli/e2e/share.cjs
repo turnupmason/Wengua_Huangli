@@ -61,11 +61,11 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     const b = await ctxOf(engine, dev, w);
     const fl = link.replace(M, F);
     await b.page.goto(fl);
-    await b.page.waitForSelector('text=要留意：这天是忌回家的日子（归忌），古书说忌远行回家');
+    await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     const t = await body(b.page);
     assert(/这是分享的人按自己家里的情况（家里人的出生年）算的；为什么是这一天，看分享给你的那段文字/.test(t) && !/分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
     await b.page.reload();
-    await b.page.waitForSelector('text=要留意：这天是忌回家的日子（归忌），古书说忌远行回家');
+    await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
     if (shots) await b.page.screenshot({ path: `${shots}/landing-${tag}.png` });
     await b.page.goto(fl.replace(/v=[^&]+/, 'v=' + encodeURIComponent('大吉')));

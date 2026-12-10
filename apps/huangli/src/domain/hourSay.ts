@@ -249,7 +249,7 @@ export function jieSay(hours: H[]): string {
   const whole = pre.filter((h) => !half.includes(h));
   const halfOk = half.filter((h) => !/凶/.test(h.verdict));
   // 第六轮回归 C-20：时辰盘上交节前的已标「不用」，不再说「标的大吉不作数」
-  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，不用（时辰盘上标「不用」）${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时${m[1]}以后的那半段已交节，按这个月算是「${halfOk[0].verdict}」，能用的就是这半段` : ''}`;
+  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，不用${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时${m[1]}以后的那半段已交节，按这个月算是「${halfOk[0].verdict}」，这半段能用` : ''}`;
 }
 /**
  * 时段里没进推荐、但也能用的（第五轮 C-06：时段内的次吉既不推荐也不列避开，没说为什么）：有大吉、吉时没轮上的次吉，

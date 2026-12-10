@@ -85,7 +85,7 @@ export function approxLocal(price: string, region: string | null): string | null
   if (!m || !fx) return null;
   return `约合${fx.name} ${fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`;
 }
-export const APPROX_NOTE = `「约合」按 ${FX_DATE.slice(0, 4)} 年 ${Number(FX_DATE.slice(5, 7))} 月的汇率估算，只作参考；实际按美元扣款，以银行或卡组织的实际扣款为准。`;
+export const APPROX_NOTE = `「约合」按 ${FX_DATE.slice(0, 4)} 年 ${Number(FX_DATE.slice(5, 7))} 月的汇率估算，实际扣款金额以银行或卡组织为准。`;
 /** 本机的地区（网页）：时区优先，再看浏览器语言。 */
 export function localRegion(): string | null {
   if (typeof navigator === 'undefined') return null;

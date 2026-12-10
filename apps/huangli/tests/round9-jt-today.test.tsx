@@ -239,7 +239,7 @@ describe('时辰（H-20、H-23、H-41）', () => {
   });
   it('H-20：出远门一行说明和上面的通用吉时不同', async () => {
     const r = await page('2026-12-14');
-    await waitFor(() => expect(txt(r, '.today-hours')).toMatch(/出远门另算/));
+    await waitFor(() => expect(txt(r, '.today-hours')).toMatch(/只管出远门/));
   });
 });
 
@@ -271,7 +271,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   });
   it('H-42：臞仙「凶，宜回避」先说是老说法', async () => {
     const r = await page('2026-12-10');
-    await waitFor(() => expect(r.container.textContent).toMatch(/老说法算凶、说宜回避，只作参考/));
+    await waitFor(() => expect(r.container.textContent).toMatch(/老说法算凶、宜回避/));
   });
 });
 
