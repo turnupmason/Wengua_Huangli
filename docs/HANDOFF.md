@@ -2,7 +2,15 @@
 
 最后更新：2026-12-09 · 第五轮裁决后（D-0022，规则集 1.26.0，分支 `claude/qiming`）。第 0 节是最新状态；第 1 节起是 2026-12-06 的旧记录，以第 0 节和 `git log` 为准。
 
-## 0. 最新状态（2026-12-09；后来的会话先读这里）
+## 0. 最新状态（2026-12-10，界面改版会话；先读这里）
+
+- 本地分支 `claude/merge-qiming-ui`（未推送）= `claude/ui-redesign` ＋ 合并 `origin/claude/qiming` ＋ App 文案审查。上一个已知提交 a9bb9fc（合并）。等创始人同意再推送、再决定何时进主线（进主线即上线）。
+- 七天试用：代码已在本分支；App Store Connect、RevenueCat、Stripe 的 7 天设置记为「待创始人」，本会话看不到后台，未核对。原仓库 PR #7（条款、隐私写 7 天）仍开着。
+- 官网 PR #10（`claude/site-redesign`）c82db0b 有前 12 条；7 天、删「42 天」三处、全站文案审查已交官网会话，未见提交。官网定稿后把 `site/public/huangli/index.html` 同步回本仓库 `site/huangli/`，同时把 `tests/round6-wang.test.tsx` 的「只有 42 天不同」改成不应出现。
+- 梅花易数界面对齐（同一套骨架、各自气质，创始人 2026-12-10「按这个做」）：原仓库另开会话 meihua-design-align，独立分支、只开 draft PR；共用深色底色待三边一起定。
+- 待创始人看：server/ 里还有几句会显示给用户的同类话（改要走规则流程）：yuxiaji.ts「只作民俗参考；《玉匣记》无求嗣专篇，此据…」、「（闽台通书口径，只作提醒）」、shichen.ts「…只作参考」、today-extra.ts「神煞名照原书…」；典籍书页 B092「下面照实转述」、B090「照实介绍」、B094 指向隐藏小节的一句。
+
+## 0b. 上一版最新状态（2026-12-09）
 
 ### 0.1 线上与分支
 - **【下次先看】第六轮修改到哪了（2026-12-09 晚）**：`claude/qiming` 上一个已知提交 `a942eb1`（规则集 1.27.0，vitest 1621 passed，e2e flow／pro 过）。已合：第一轮六组（r9-*）＋第二轮回归后修复 5 组（r10-fx、r10-gz、r10-pr、r10-zw、r10-jia）＋午时前半段只给婚嫁。今日组第二轮 `claude/r10-jt`（ed8fd84）也已快进合入（vitest 1650 passed，首屏 98 个状态全过，no-code-leak 212 页过；交付 `scratchpad/fix11/jt2.md`）。第二轮六组全部合完。
