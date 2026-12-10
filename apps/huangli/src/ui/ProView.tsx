@@ -14,7 +14,7 @@ import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
-import { NOON_NOTE, afterLabel, bannedHours, bestHours, evFlawed, hourBads, hourTag, hourWhy, hourWindow, jieTag, windowText } from '../domain/hourSay';
+import { NOON_NOTE, noonNote, afterLabel, bannedHours, bestHours, evFlawed, hourBads, hourTag, hourWhy, hourWindow, jieTag, windowText } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
@@ -1268,7 +1268,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   // 时辰：认繁体「時」；手填的子时写清是前一晚（第四轮 G-28）；没定的印「时辰另定」（G-22）
   // D-0023 第 15 点：满月酒、百日没定时辰的写「开席不择时」
   const noHourText = (it: FinalVersion['items'][number], master = false) => (['manyue', 'bairi'].includes(it.itemId) ? '开席不择时' : master && !home ? '师傅另定' : '时辰另定');
-  const hourOf = (it: FinalVersion['items'][number]) => hourText(it.hour, it.date);
+  const hourOf = (it: FinalVersion['items'][number]) => hourText(it.hour, it.date, it.itemId);
   const pillars = (it: FinalVersion['items'][number]) => `${hourZhi(it.hour) ? '四柱' : '年月日'}：${siZhu(it.date, normHour(it.hour))}`;
   // 核对单「已查」逐项写（第四轮 G-10、G-52）：查了谁、坐山查了哪几样
   // 第五轮 G-72：提醒里说了「按上个月算犯了」的那几样，不再写「都没有犯」
@@ -1704,7 +1704,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
     return (
       <li key={h.zhi} className={night ? 'is-night' : undefined}>
         {/* 第六轮 G-39：午时带上「宜取 11 点到 12 点前半段」，单子上也印 */}
-        <button type="button" onClick={() => onPick(follow(`${h.zhi}时（${span}${tag(h.zhi)}${h.zhi === '午' ? `，${NOON_NOTE}` : ''}）`))}>{h.zhi}时 {span}{hourTag(h.zhi) ? `（${hourTag(h.zhi)}）` : ''}{h.zhi === '午' ? `（${NOON_NOTE}）` : ''}<em>{h.verdict}</em></button>
+        <button type="button" onClick={() => onPick(follow(`${h.zhi}时（${span}${tag(h.zhi)}${h.zhi === '午' && noonNote(event) ? `，${NOON_NOTE}` : ''}）`))}>{h.zhi}时 {span}{hourTag(h.zhi) ? `（${hourTag(h.zhi)}）` : ''}{h.zhi === '午' && noonNote(event) ? `（${NOON_NOTE}）` : ''}<em>{h.verdict}</em></button>
         <small>{say(h)}</small>
       </li>
     );

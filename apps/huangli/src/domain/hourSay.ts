@@ -28,8 +28,9 @@ export const jieTag = (h: { notes?: string[] }) => {
 export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天23点到1点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
 /** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
 export const NOON_NOTE = '宜取 11 点到 12 点前半段';
-// D-0022 第 20 点：午时注明取前半段（裁决原文没限定婚嫁；回归组提的「只给婚嫁」待创始人定，ev 先留着不用）
-export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, _ev?: string) => (h.zhi === '午' ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
+/** 午时注明只给婚嫁：D-0022 第 20 点这句出自 C-18「台湾新娘中午 12 点前进门」（第六轮回归 rC 新发现：别的事不该加）。 */
+export const noonNote = (ev?: string) => ev === 'jiaqu';
+export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
 export const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
