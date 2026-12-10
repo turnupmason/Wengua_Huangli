@@ -61,7 +61,7 @@ const tasks = {
     check('R-07(长名不出格)', c24?.inside && c1?.inside, `2/24「${c24?.sub}」、2/1「${c1?.sub}」都在格子里：${c24?.inside && c1?.inside}`);
     await shot(page, 'r07-cal');
     await page.goto(M + '/#/pick?e=banjia&m=2027-02&d=2027-02-24');
-    await wait(2500);
+    await page.getByText('可兰经降世日，部分州放假').first().waitFor({ timeout: 20000 }).catch(() => {});
     const leaf = await page.locator('main').innerText();
     check('R-07(点开)', /可兰经降世日，部分州放假/.test(leaf), (leaf.match(/[^\n]*部分州[^\n]*/) ?? ['（没写假日名）'])[0].slice(0, 80));
     await shot(page, 'r07-day');
