@@ -5,8 +5,8 @@
 ## 0. 最新状态（2026-12-10，界面改版会话；先读这里）
 
 - 本地分支 `claude/merge-qiming-ui`（未推送）= `claude/ui-redesign` ＋ 合并 `origin/claude/qiming` ＋ App 文案审查。上一个已知提交 a9bb9fc（合并）。等创始人同意再推送、再决定何时进主线（进主线即上线）。
-- 七天试用：代码已在本分支；App Store Connect、RevenueCat、Stripe 的 7 天设置记为「待创始人」，本会话看不到后台，未核对。原仓库 PR #7（条款、隐私写 7 天）仍开着。
-- 官网 PR #10（`claude/site-redesign`）c82db0b 有前 12 条；7 天、删「42 天」三处、全站文案审查已交官网会话，未见提交。官网定稿后把 `site/public/huangli/index.html` 同步回本仓库 `site/huangli/`，同时把 `tests/round6-wang.test.tsx` 的「只有 42 天不同」改成不应出现。
+- 七天试用：创始人 2026-12-10 确认梅花易数 App 与 RevenueCat 也是「先免费试用 7 天、每账号一次」，官网 PR #10 照此写。代码已在本分支；App Store Connect、RevenueCat、Stripe 的 7 天设置记为「待创始人」，本会话看不到后台，未核对。原仓库 PR #7（条款、隐私写 7 天）仍开着。
+- 官网 PR #10（`claude/site-redesign`）c82db0b 有前 12 条；e6c7f99 已含 7 天、删「42 天」、全站文案审查；`site/huangli/` 已同步（7f2f329），PR #7 的内容已全部在 PR #10 里，合 PR #10 后可关 PR #7。线上仍是旧版，等创始人决定合并。
 - 梅花易数界面对齐（同一套骨架、各自气质，创始人 2026-12-10「按这个做」）：原仓库另开会话 meihua-design-align，独立分支、只开 draft PR；共用深色底色待三边一起定。
 - 待创始人看：server/ 里还有几句会显示给用户的同类话（改要走规则流程）：yuxiaji.ts「只作民俗参考；《玉匣记》无求嗣专篇，此据…」、「（闽台通书口径，只作提醒）」、shichen.ts「…只作参考」、today-extra.ts「神煞名照原书…」；典籍书页 B092「下面照实转述」、B090「照实介绍」、B094 指向隐藏小节的一句。
 
