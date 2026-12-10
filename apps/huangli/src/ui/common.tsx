@@ -654,7 +654,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
         row('worst', rank.worst)
       )}
       <details className="alm-rank-rule">
-        <summary>点击看怎么比出来的</summary>
+        <summary>点开看怎么比出来的</summary>
         <ul>{RANK_RULE.map((t) => <li key={t}>{t}</li>)}</ul>
       </details>
     </div>

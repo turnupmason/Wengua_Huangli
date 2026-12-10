@@ -32,7 +32,7 @@
 .app .leaf-day.is-weekend { color: var(--mo); } /* 周末不再标红：红只说凶 */
 .app .leaf-gz b { color: var(--jin); }
 .app .leaf-yiji i { border-radius: 4px; font-weight: 900; }
-.app .leaf-yiji .is-ji ul { color: var(--mo); } /* 忌的事项用墨，只有「忌」字印章是红的，免得满屏红 */
+.app .leaf-yiji :is(.is-yi, .is-ji) ul { color: var(--mo); } /* 宜、忌的事项都用墨，颜色只在「宜」「忌」两个印章上（老黄历的印法），两栏一致 */
 .app .alm-cell.is-today b { box-shadow: none; }
 
 /* ---------- 形状：按钮 10px 方角，胶囊只留给可切换的标签 ---------- */
@@ -528,3 +528,22 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-member-tag { padding: 0 6px; border-radius: 4px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 500; vertical-align: 0.15em; }
 /* 分享预览：图多高框就多宽，不再左右留白条；图本身带细边与淡影，像一张纸 */
 .share-sheet-box img { width: auto; max-width: 100%; height: auto; justify-self: center; object-fit: initial; border-radius: 6px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); }
+/* 第五轮（iPhone 逐页）：页脚「回官网」与上面文字左对齐。不用 text-wrap: pretty——Safari 下中文段落右边会空出一大截 */
+.app .app-site-foot { padding: 0; justify-content: flex-start; }
+/* 月份说明后面的按钮（看全年的好日子、重试）另起一行，不挤在句尾 */
+.app .alm-calnote button { display: flex; align-items: center; width: fit-content; margin: 10px 0 2px; }
+/* 「日历标假日」一行：手机上折行时跟标签左对齐，不居中散开 */
+@media (max-width: 680px) { .app .alm-hol-pick, .app .alm-hol-btns { justify-content: flex-start; } }
+/* 候选列表：日期和等级章跟第一行对齐，长行不再浮在中间 */
+.app .alm-list button { align-items: start; }
+.app .alm-list button > :last-child { align-self: start; margin-top: 2px; }
+/* 「每部书怎么说」：票数是说明，不是提醒，改墨三；箭头跟在同一行末尾，不单独掉一行 */
+.app .alm-basis .alm-duizhao > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+.app .alm-basis .alm-duizhao > details > summary small { grid-column: 1; grid-row: 2; display: block; font-weight: 400; color: var(--mo-3); }
+.app .alm-basis .alm-duizhao > details > summary::after { grid-column: 2; grid-row: 1 / span 2; }
+/* 链接和后面的「」。」连在一起，行首不出现收尾标点 */
+.app .nobr { white-space: nowrap; }
+/* 标题折行时两行均匀，不剩一个字（只用在标题；正文不用，见上） */
+.app :is(h1, h2, h3) { text-wrap: balance; }
+/* 页眉小标是说明，不是提醒：墨三（赭色只给提醒） */
+.app .alm-kicker { color: var(--mo-3); }

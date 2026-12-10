@@ -114,7 +114,7 @@
 | 择吉通书逐页研读 | B084 | 16b507b |
 | 择吉术与中华择吉研读 | B083、B081 | 16b507b |
 | 选择与永宁通书PDF研读 | B085、B012（PDF） | 16b507b |
-| 界面改版（配色、宋体、吉凶分等、三格导航、iPhone 分享预览） | `claude/ui-redesign`：apps/huangli 的样式（新增 src/redesign.css）、App.tsx 顶栏与底栏、ShareButtons、shareImage；第二轮逐页细修（JiaCard 标签拆两层、会员锁清单）；第三轮（出日课表单标签同样拆两层、分享图配色归一、账号页会员改墨色、查询失败改中性、推算与典籍细节、iPhone 日期框）；第四轮（深色只管屏幕、打印一律浅色，推算排名与免费小标去色，iPhone 分享已重测）；规则与文案不动；目前仅本地 | c681374（首轮 cedd015） |
+| 界面改版（配色、宋体、吉凶分等、三格导航、iPhone 分享预览） | `claude/ui-redesign`：apps/huangli 的样式（新增 src/redesign.css）、App.tsx 顶栏与底栏、ShareButtons、shareImage；第二轮逐页细修（JiaCard 标签拆两层、会员锁清单）；第三轮（出日课表单标签同样拆两层、分享图配色归一、账号页会员改墨色、查询失败改中性、推算与典籍细节、iPhone 日期框）；第四轮（深色只管屏幕、打印一律浅色，推算排名与免费小标去色，iPhone 分享已重测）；PR #2 已合入 claude/huangli-bootstrap 并上线（d4e28b1）；第五轮（线上 iPhone 逐页：重复标题、点开看统一、行首标点、对齐）；规则不动 | d4e28b1（首轮 cedd015） |
 | 八字合婚与玉管照神局研读 | B080、B082 | 16b507b |
 | 地理辨正疏与解梦大全研读 | B049、B086 | 16b507b |
 | 补齐永吉其余卷·剋择上册·诹吉逐日 | B078、B050、B066 | 16b507b |
