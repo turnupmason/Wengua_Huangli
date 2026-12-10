@@ -314,8 +314,8 @@ function HehunTool() {
               <p className="dj-lead">这些都是老辈的合婚方法，只作参考；已经结婚或决定要结婚的，看看就好，不必因此改主意。</p>
               <h4 className="dj-h4">两人五行能不能互补</h4>
               <p className="dj-lead">每个人的八字（出生年、月、日、时）有八个字，各属金、木、水、火、土，有的多、有的缺。古人合婚很看重两人能不能互补：一方缺的，另一方正好有，在一起就能补足。</p>
-              <p className="qm-wx">男方：{WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)}</p>
-              <p className="qm-wx">女方：{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
+              <p className="qm-wx is-who"><b>男方</b>{WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)}</p>
+              <p className="qm-wx is-who"><b>女方</b>{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
               <p className="dj-lead">{res.hubu.text}书中说，更细的看法是各自最需要哪一种五行（叫「用神」），要请懂行的师傅看完整八字。</p>
               <h4 className="dj-h4">各种老方法的结果（好的在前，要留意的在后）</h4>
               {/* 孤辰寡宿只看一方生日，不算进两人的条数（D-0021 第 30 条，第四轮 I-33） */}
@@ -551,7 +551,10 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
             {e.lines.map((l, i) => (
               <Fragment key={i}>
                 <dt>{l.label}</dt>
-                <dd>{l.text}</dd>
+                {/* 地母经的诗、卜是韵文：宋体，一句一行（字不改） */}
+                {l.label === '诗' || l.label === '卜'
+                  ? <dd className="dj-verse">{l.text.split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>)}</dd>
+                  : <dd>{l.text}</dd>}
               </Fragment>
             ))}
           </dl>
@@ -629,7 +632,7 @@ function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} note="按常见算法：过世当天算第一天，每七天一七，第 7 天是头七，第 49 天是七七（满七）；第 100 天是百日；周年、三周年按农历过世那天算（也有按公历的）。闽南、潮汕一带把做七叫「做旬」（头旬、二旬……），算法一样。这里只排日期，不挑日子、不论吉凶。">
-        <label>过世的日子（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
+        <label>公历日期<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : res === 'empty' ? '请先选过世的日子' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
@@ -641,10 +644,10 @@ function ZuoqiTool() {
                 <thead><tr><th>哪一次</th><th>第几天</th><th>日期</th></tr></thead>
                 <tbody>
                   {res.map((x) => (
-                    <tr key={x.label}>
+                    <tr key={x.label} className={x.date < nowParts().date ? 'is-past' : undefined}>
                       <td>{x.label}</td>
                       <td>第 {x.day} 天</td>
-                      <td>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}{lunar(x.date) && `（${lunar(x.date)}）`}{x.date < nowParts().date && '，已过'}</td>
+                      <td><span className="dj-zq-day">{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日</span> <span className="dj-zq-day">星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}</span>{lunar(x.date) && <small className="dj-zq-lunar">{lunar(x.date)}{x.date < nowParts().date && ' · 已过'}</small>}{!lunar(x.date) && x.date < nowParts().date && '，已过'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -877,7 +880,7 @@ function ZuoxiangTool() {
             <Spend input={ran} />
             <section className="pro-card">
               <h3>{md(ran.date)}办「{eventLabel(ran.event)}」<small>{[ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), zhuPlain({ ...rz, shan: undefined }, jia.single || !leadBirth(jia))].filter(Boolean).join(' · ')}</small></h3>
-              <p className="dj-lead">这一天：<b>{levelText(j)}</b>，{verdictOf(j)}。{same ? `和「选日子」里按「${plName}」挑的结论一样。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
+              <p className="dj-lead">这一天：<b className={`seal-inline${levelText(j) === '上吉' ? ' is-top' : ''}`} data-lv={levelText(j)}>{levelText(j)}</b>，{verdictOf(j)}。{same ? `和「选日子」里按「${plName}」挑的结论一样。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
               {/* 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级） */}
               {expecting(jia) && taishenMonthWarn(j.lunarLabel, ran.event) && <p className="dj-lead">{taishenMonthWarn(j.lunarLabel, ran.event)}。</p>}
               <p className="dj-lead">这个等级是七部古书对这一天的说法，再配上你家房子和出生年算出来的。下面只拆开看「和你家的配合」：那一年、那个月、当天（填了时刻还看时辰）各合不合。古书的「年」从立春算起，「月」按节气分段。</p>

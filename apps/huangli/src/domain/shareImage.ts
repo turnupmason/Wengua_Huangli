@@ -23,11 +23,11 @@ function drawQr(ctx: CanvasRenderingContext2D, text: string, cx: number, y: numb
   const x0 = Math.round(cx - size / 2);
   ctx.fillStyle = '#fff';
   ctx.fillRect(x0, y, size, size);
-  ctx.fillStyle = '#1d1d1b';
+  ctx.fillStyle = INK;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(x0 + (c + 4) * cell, y + (r + 4) * cell, cell, cell);
   ctx.save();
   ctx.font = `30px ${SANS}`;
-  ctx.fillStyle = '#555';
+  ctx.fillStyle = INK2;
   ctx.textAlign = 'center';
   ctx.fillText('扫码打开这一天', cx, y + size + 46);
   ctx.restore();
@@ -65,17 +65,24 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
 export function sealOf(tier: string, flatDown = false, late = ''): { text: string; color: string; sub: string } {
   // 第五轮 F-01：等级是上吉、次吉，但这天交节以后才能用（或没有能用的时辰）——不盖「好日子」章，写明
-  if (late && (tier === '上吉' || tier === '次吉')) return { text: '留意', color: '#3f6b4f', sub: `等级：${tier}，但${late}` };
-  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: RED, sub: `等级：${tier}` };
-  if (tier === '平') return { text: '可考虑', color: '#3f6b4f', sub: flatDown ? '等级：平（古书都说可以，因另有不利降等）' : '等级：平（古书说法不一）' };
-  return { text: '不宜', color: '#4a4a46', sub: `等级：${tier}` };
+  if (late && (tier === '上吉' || tier === '次吉')) return { text: '留意', color: JIN, sub: `等级：${tier}，但${late}` };
+  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: `等级：${tier}` };
+  if (tier === '平') return { text: '可考虑', color: INK2, sub: flatDown ? '等级：平（古书都说可以，因另有不利降等）' : '等级：平（古书说法不一）' };
+  return { text: '不宜', color: INK3, sub: `等级：${tier}` };
 }
 
 const W = 1080;
 
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-const RED = '#8a2c22';
+// 改版配色：墨黑做品牌与边框，绿只给吉、红只给凶（和页面一致）
+const RED = '#b8261a';
+const GREEN = '#276a3f';
+const INK = '#1f1c17';
+// 页面同一套：墨二、墨三（灰）、赭（提醒）
+const INK2 = '#4a453c';
+const INK3 = '#6e675b';
+const JIN = '#7a5a22';
 
 /** 不能放在行首的标点、不能留在行尾的开引号（第三轮 E-02：「」」「》」甩到行首）。 */
 const NO_HEAD = '，。、；：？！）」』》〉…·';
@@ -139,35 +146,35 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const need = items.reduce((n, rows) => n + rows.length * 56 + 20, 0);
   canvas.height = Math.max(1180, top + need + 190) + (x.qr ? QR_H : 0);
   const h = canvas.height;
-  ctx.fillStyle = '#f7f1e3';
+  ctx.fillStyle = '#f4ecd6';
   ctx.fillRect(0, 0, W, h);
-  ctx.strokeStyle = RED;
+  ctx.strokeStyle = INK;
   ctx.lineWidth = 4;
   ctx.strokeRect(40, 40, W - 80, h - 80);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  const text = (s: string, y: number, font: string, color = '#1d1d1b') => {
+  const text = (s: string, y: number, font: string, color = INK) => {
     ctx.font = font;
     ctx.fillStyle = color;
     ctx.fillText(s, W / 2, y);
   };
-  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, RED);
-  ctx.fillStyle = RED;
+  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, INK);
+  ctx.fillStyle = INK;
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
-  text(`要办的事：${x.event}`, 300, `500 48px ${SANS}`, '#444');
-  if (x.note) text(x.note, 360, `600 44px ${SANS}`, RED);
+  text(`要办的事：${x.event}`, 300, `500 48px ${SANS}`, INK2);
+  if (x.note) text(x.note, 360, `600 44px ${SANS}`, INK);
   text(x.date, 430 + dy, `700 92px ${SERIF}`);
-  text(`${x.week} · ${x.lunar}`, 510 + dy, `44px ${SANS}`, '#444');
+  text(`${x.week} · ${x.lunar}`, 510 + dy, `44px ${SANS}`, INK2);
   // 等级印章
   const seal = sealOf(x.tier, x.flatDown, x.late);
   ctx.strokeStyle = seal.color;
   ctx.lineWidth = 8;
   ctx.strokeRect(W / 2 - 190, 570 + dy, 380, 170);
   text(seal.text, 695 + dy, `700 110px ${SERIF}`, seal.color);
-  text(seal.sub, 790 + dy, `36px ${SANS}`, '#555');
+  text(seal.sub, 790 + dy, `36px ${SANS}`, INK2);
   ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
-  ctx.fillStyle = '#2b2b28';
+  ctx.fillStyle = INK;
   let y = top;
   for (const rows of items) {
     ctx.fillText('·', 110, y);
@@ -179,13 +186,13 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(`${x.lines.some((l) => HOURS_LINE.test(l)) ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, '#777'); // 第四轮 O-10
-  text(x.url, h - 110, `36px ${SANS}`, RED);
+  text(`${x.lines.some((l) => HOURS_LINE.test(l)) ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(x.url, h - 110, `36px ${SANS}`, INK);
 }
 
-/** 画好后：能分享文件就调系统分享，否则下载 PNG。 */
-export async function shareDayImage(x: ShareImageContent): Promise<'shared' | 'saved' | ''> {
-  return sharePng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
+/** 选日子那一天的分享图（画好，交给预览页分享）。 */
+export async function dayImage(x: ShareImageContent): Promise<File | null> {
+  return makePng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
 }
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
@@ -205,15 +212,15 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const sum = wrap(ctx, x.summary, W - 220, 6);
   ctx.font = `40px ${SANS}`;
   const rows = [
-    ['宜', x.yi.length ? `${x.yi.join('、')}${x.more ? '等' : ''}` : YI_NONE, '#276a3f'] as const, // 第四轮 E-15：宜栏空也写一句
+    ['宜', x.yi.length ? `${x.yi.join('、')}${x.more ? '等' : ''}` : YI_NONE, GREEN] as const, // 第四轮 E-15：宜栏空也写一句
     jiBody(x) ? (['忌', jiBody(x), RED] as const) : null, // 第五轮 E-15：神煞名另说
-    x.mine ? (['注', x.mine, '#5a4a2a'] as const) : null,
-    x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), '#276a3f'] as const) : null,
-    x.chongsha ? (['冲煞', x.chongsha, '#5a4a2a'] as const) : null,
-    x.fang ? (['方位', x.fang, '#5a4a2a'] as const) : null, // 第四轮 E-33
-    x.taishen ? (['胎神', x.taishen, '#5a4a2a'] as const) : null,
-    x.jieTime ? (['节气', x.jieTime, '#5a4a2a'] as const) : null, // 第五轮 E-39
-    x.jiesu ? (['节俗', x.jiesu, '#5a4a2a'] as const) : null,
+    x.mine ? (['注', x.mine, JIN] as const) : null,
+    x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), GREEN] as const) : null,
+    x.chongsha ? (['冲煞', x.chongsha, JIN] as const) : null,
+    x.fang ? (['方位', x.fang, JIN] as const) : null, // 第四轮 E-33
+    x.taishen ? (['胎神', x.taishen, JIN] as const) : null,
+    x.jieTime ? (['节气', x.jieTime, JIN] as const) : null, // 第五轮 E-39
+    x.jiesu ? (['节俗', x.jiesu, JIN] as const) : null,
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
     .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 8) }));
@@ -222,26 +229,26 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   // 页脚两行约占 200px；内容多就加高，不压页脚、不截断；内容少时底下不留一大块空（第四轮 E-11：下部留白约 12%）
   canvas.height = Math.max(960, top + height + 210) + (x.qr ? QR_H : 0);
   const h = canvas.height;
-  ctx.fillStyle = '#f7f1e3';
+  ctx.fillStyle = '#f4ecd6';
   ctx.fillRect(0, 0, W, h);
-  ctx.strokeStyle = RED;
+  ctx.strokeStyle = INK;
   ctx.lineWidth = 4;
   ctx.strokeRect(40, 40, W - 80, h - 80);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  const text = (s: string, y: number, font: string, color = '#1d1d1b') => {
+  const text = (s: string, y: number, font: string, color = INK) => {
     ctx.font = font;
     ctx.fillStyle = color;
     ctx.fillText(s, W / 2, y);
   };
-  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, RED);
-  ctx.fillStyle = RED;
+  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, INK);
+  ctx.fillStyle = INK;
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
   text(x.date, 340, `700 92px ${SERIF}`);
-  text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, '#444');
+  text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, INK2);
   let y = top;
   for (const r of sum) {
-    text(r, y, `600 46px ${SANS}`, x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)宜/.test(x.summary)) ? '#8a5a00' : x.good ? '#276a3f' : RED);
+    text(r, y, `600 46px ${SANS}`, x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)宜/.test(x.summary)) ? INK : x.good ? GREEN : RED);
     y += 66;
   }
   ctx.fillStyle = '#d9cdb4';
@@ -253,7 +260,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     ctx.fillStyle = r.color;
     ctx.fillText(r.label, 110, y);
     ctx.font = `40px ${SANS}`;
-    ctx.fillStyle = '#2b2b28';
+    ctx.fillStyle = INK;
     for (const line of r.lines) {
       ctx.fillText(line, 220, y);
       y += 58;
@@ -262,42 +269,66 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(`${x.hours ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, '#777'); // 第四轮 O-10
-  text(x.url, h - 110, `36px ${SANS}`, RED);
+  text(`${x.hours ? '时辰按当地钟点 · ' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(x.url, h - 110, `36px ${SANS}`, INK);
 }
 
-export async function shareTodayImage(x: TodayImageContent): Promise<'shared' | 'saved' | ''> {
-  return sharePng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
+export async function todayImage(x: TodayImageContent): Promise<File | null> {
+  return makePng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
 }
 
-/** 返回 shared（调起了系统分享）、saved（下载了 PNG，要提示一声，第四轮 E-25）或空（没画成、取消）。 */
-export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shared' | 'saved' | ''> {
+/**
+ * 画成 PNG 文件（等字体、编码都在这里，可以慢）。
+ * 改版：iPhone Safari 的系统分享必须在点按当下调用，中间等了字体、编码、签链接就静默失败；
+ * 所以先画好，预览页上「发给家人」那一下再调 shareFile（ShareButtons）。
+ */
+export async function makePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<File | null> {
+  const paint = (canvas: HTMLCanvasElement, seen?: Map<string, string>) => {
+    // 繁体设置下图上的字也转繁体（量字宽同样按转后的字）
+    const ctx = canvas.getContext('2d')!;
+    const fill = ctx.fillText.bind(ctx);
+    const measure = ctx.measureText.bind(ctx);
+    ctx.fillText = (s, x, y, w) => {
+      seen?.set(ctx.font, (seen.get(ctx.font) ?? '') + follow(s));
+      fill(follow(s), x, y, w);
+    };
+    ctx.measureText = (s) => measure(follow(s));
+    draw(canvas);
+  };
+  // 宋体按字分片下载：先空画一遍记下用到的字，把这些字的字形取来再真画（不然图上的字退成别的字体）
+  const seen = new Map<string, string>();
+  paint(document.createElement('canvas'), seen);
+  await Promise.all([...seen].map(([font, text]) => document.fonts?.load(font, text).catch(() => [])));
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
-  // 繁体设置下图上的字也转繁体（量字宽同样按转后的字）
-  const ctx = canvas.getContext('2d')!;
-  const fill = ctx.fillText.bind(ctx);
-  const measure = ctx.measureText.bind(ctx);
-  ctx.fillText = (s, x, y, w) => fill(follow(s), x, y, w);
-  ctx.measureText = (s) => measure(follow(s));
-  draw(canvas);
+  paint(canvas);
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
-  if (!blob) return '';
-  const file = new File([blob], name, { type: 'image/png' });
+  return blob ? new File([blob], name, { type: 'image/png' }) : null;
+}
+
+/** 已画好的图：能分享文件就调系统分享（要在点按当下调），否则下载。返回 shared、saved（要提示一声，第四轮 E-25）或空（取消）。 */
+export async function shareFile(file: File): Promise<'shared' | 'saved' | ''> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: follow('问卦•黄历') });
       return 'shared';
-    } catch {
-      return ''; // 用户取消
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return ''; // 用户取消
+      // 其他错误（如点按已失效）：退回下载，不再静默
     }
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = URL.createObjectURL(file);
   a.download = file.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   return 'saved';
+}
+
+/** 画好就分享（出日课客户单用；电脑上用得多）。 */
+export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shared' | 'saved' | ''> {
+  const file = await makePng(draw, name);
+  return file ? shareFile(file) : '';
 }
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）

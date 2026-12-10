@@ -6,7 +6,7 @@ import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeaf
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
-import { shareTodayImage, todayImageContent } from '../domain/shareImage';
+import { todayImage, todayImageContent } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, leafSummary, starPlain } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useRemote } from './common';
@@ -200,7 +200,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
           <EventPicker value={null} onPick={(e) => onPick(e, date)} search />
         </details>
         <details className="today-basis">
-          <summary>点击看时间基准与出处</summary>
+          <summary>点开看时间基准与出处</summary>
           <ul>
             <li>{TIME_BASIS.civilDate}（你的设备：{tz}）</li>
             <li>{TIME_BASIS.lunar}</li>
@@ -245,7 +245,7 @@ const HOUR_HELP = [
  * 一个资料项：标题、一句白话（第一层）；点开看说明，术语表、出处再收进「看依据」（第二轮试用 n1、u1：五运六气术语看不懂）。
  * flat：已在别的「看依据」里，不再套一层。地母经的诗是正文，不收。
  */
-function ZlItem({ s, flat }: { s: AlmanacZiliao['sections'][number]; flat?: boolean }) {
+function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?: boolean; bare?: boolean }) {
   const basis = (
     <>
       <dl>
@@ -262,7 +262,7 @@ function ZlItem({ s, flat }: { s: AlmanacZiliao['sections'][number]; flat?: bool
   );
   return (
     <details className="zl-item">
-      <summary><b>{SHORT[s.id]}</b>{s.now}</summary>
+      <summary>{!bare && <b>{SHORT[s.id]}</b>}{s.now}</summary>
       <div className="zl-body">
         <p className="zl-explain">{EXPLAIN[s.id]}</p>
         {flat || s.id === 'dimu' ? basis : (
@@ -369,9 +369,10 @@ function TodayPlaces({ date, z }: { date: string; z: AlmanacZiliao }) {
         {/* 纳音一行（第三轮 H-05） */}
         {nayin && <div><dt>纳音</dt><dd>{nayin.now}</dd></div>}
       </dl>
-      {fang && <ZlItem s={{ ...fang, now: '点开看喜神、财神、贵神是什么、怎么用' }} />}
-      {taishen && <ZlItem s={{ ...taishen, now: '旧时说法，点开看是什么、原书怎么写' }} />}
-      {nayin && <ZlItem s={{ ...nayin, now: '点开看纳音是什么，年、月、日各是什么纳音' }} flat />}
+      {/* 上面已有「方位」「纳音」两行答案，说明行不再重复标题 */}
+      {fang && <ZlItem bare s={{ ...fang, now: '点开看喜神、财神、贵神是什么、怎么用' }} />}
+      {taishen && <ZlItem bare s={{ ...taishen, now: '旧时说法，点开看是什么、原书怎么写' }} />}
+      {nayin && <ZlItem bare s={{ ...nayin, now: '点开看纳音是什么，年、月、日各是什么纳音' }} flat />}
     </section>
   );
 }
@@ -392,7 +393,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
   return (
     <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
       <details className="zl-item">
-        <summary><b>为什么</b>点击看每个时辰为什么好、为什么不好</summary>
+        <summary><b>为什么</b>点开看每个时辰为什么好、为什么不好</summary>
         <div className="zl-body">
           <HourList hours={z.hours} />
           <details className="zl-hmore zl-why-basis">
@@ -445,5 +446,5 @@ function TodayShare({ date, z }: { date: string; z: AlmanacZiliao | null }) {
   // 第五轮 E-39：节俗、交节时刻；E-22：复制文字带这一天的链接（图上仍印品牌网址）
   const args = async () => [await fetchLeaf(date), z?.hours, sec('taishen'), false, sec('fangwei'), { jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const;
   const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
-  return <ShareButtons disabled={leaf?.date !== date} image={async () => shareTodayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
+  return <ShareButtons disabled={leaf?.date !== date} image={async () => todayImage(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

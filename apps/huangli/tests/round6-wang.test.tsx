@@ -38,7 +38,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   });
   it('推算列出每一项（古书论年并在古书论日那一格）', () => {
     for (const t of TOOLS.filter((x) => x.id !== 'nianjing')) expect(body).toContain(`href="/huangli/app/#/tuisuan/${t.id}"><b>`);
-    expect(body).toContain('<b>做七排期 ›</b>');
+    expect(body).toMatch(/<b>做七排期(?: |&nbsp;)›<\/b>/); // 2026-12-10 官网细修：「›」用不换行空格连着，不单独掉一行
   });
   it('年度卡的约合价与页底附注都照 App 的汇率表，币种一样多', () => {
     const [monthly, yearly] = HUANGLI_PRODUCTS;
@@ -93,7 +93,7 @@ describe('出错与离线（M 区）', () => {
     expect(errText(new Error('almanac 400'), '择日')).toMatch(/^择日查不到：可能没有这一天，或超出可查范围/);
   });
   it('M-18 内容没取到时分享按钮不能按', () => {
-    render(<ShareButtons disabled image={async () => ''} text={() => 'x'} />);
+    render(<ShareButtons disabled image={async () => null} text={() => 'x'} />);
     expect((screen.getByRole('button', { name: '分享图片' }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: '复制文字' }) as HTMLButtonElement).disabled).toBe(true);
   });

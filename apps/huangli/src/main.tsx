@@ -5,6 +5,11 @@ import { App } from './ui/App';
 import './almanac.css';
 import './app.css';
 import './account.css';
+// 思源宋体（按字分片，只下载页面用到的字）：iPhone 没有宋体，不载入就退成黑体（改版评审第 1 条）
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/600.css';
+import '@fontsource/noto-serif-sc/900.css';
+import './redesign.css';
 
 startAccounts();
 

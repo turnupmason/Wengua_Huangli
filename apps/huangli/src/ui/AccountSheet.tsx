@@ -371,7 +371,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       <div className={`acct-status is-${state}`}>
         <p className="acct-status-line">
-          <span className="acct-badge">{member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'}</span>
+          {/* 小标和后面的字一样时（如只写「会员」）不重复显示 */}
+          {(() => { const b = member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'; return b === status ? null : <span className="acct-badge">{b}</span>; })()}
           {status}
         </p>
         {state === 'error' && (

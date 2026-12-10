@@ -1,7 +1,7 @@
 /* 账号入口（顶栏）与账号页（AccountSheet.tsx）。色票沿用 app.css。 */
 .app-acct {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
-  background: var(--zhu); color: #fff; font: 600 var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer;
+  background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer;
 }
 .app-acct:disabled { opacity: 0.5; cursor: default; }
 .app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 500; }
@@ -22,7 +22,7 @@
 html.acct-open { overflow: hidden; }
 .acct-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(10, 16, 14, 0.55); backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
+  background: rgba(23, 21, 17, 0.55); backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
 }
 .acct {
   display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); border-radius: 20px 20px 0 0;
@@ -34,7 +34,7 @@ html.acct-open { overflow: hidden; }
 }
 @keyframes acct-fade { from { opacity: 0; } }
 @keyframes acct-up { from { transform: translateY(24px); opacity: 0; } }
-@media (prefers-color-scheme: dark) { .acct-backdrop { background: rgba(0, 0, 0, 0.66); } .acct { border: 1px solid var(--rule-2); } }
+@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: rgba(0, 0, 0, 0.66); } .acct { border: 1px solid var(--rule-2); } }
 @media (prefers-reduced-motion: reduce) { .acct-backdrop, .acct { animation: none; } }
 
 .acct-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px; }
@@ -61,8 +61,8 @@ html.acct-open { overflow: hidden; }
 .acct-apple { border: 0; background: #000; color: #fff; }
 .acct-google { border: 1px solid var(--rule-2); background: #fff; color: #1f1f1f; }
 .acct-phone-btn { border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); }
-.acct-phone-btn[aria-pressed='true'] { background: var(--zhu-bg); color: #fff; }
-@media (prefers-color-scheme: dark) { .acct-apple { background: #fff; color: #000; } }
+.acct-phone-btn[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); }
+@media screen and (prefers-color-scheme: dark) { .acct-apple { background: #fff; color: #000; } }
 .acct-social button:disabled, .acct-primary:disabled { opacity: 0.55; cursor: default; }
 .acct-or { display: flex; align-items: center; gap: 12px; margin: 16px 0 !important; color: var(--mo-3); font-size: var(--fs-sm); }
 .acct-or::before, .acct-or::after { content: ''; flex: 1; height: 1px; background: var(--rule-2); }
@@ -77,7 +77,7 @@ html.acct-open { overflow: hidden; }
 .acct-pw { position: relative; }
 .acct-pw input { padding-right: 64px; }
 .acct-pw .acct-link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
-.acct-primary { border: 0; background: var(--zhu); color: #fff; }
+.acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
 .acct-primary:not(:disabled):hover { background: var(--zhu-2); }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
@@ -99,9 +99,9 @@ html.acct-open { overflow: hidden; }
 .acct-status .acct-muted { margin-top: 4px !important; }
 .acct-status-line { display: flex; align-items: center; gap: 8px; font: 600 var(--fs-md) var(--sn); }
 .acct-badge { padding: 0 8px; border-radius: 999px; background: var(--mo-3); color: var(--card); font: 600 var(--fs-xs)/1.8 var(--sn); }
-.acct-status.is-member .acct-badge { background: var(--ji); color: #fff; }
-.acct-status.is-free .acct-badge { background: var(--jin); color: #fff; }
-.acct-status.is-error .acct-badge { background: var(--xiong); color: #fff; }
+.acct-status.is-member .acct-badge { background: var(--ji); color: var(--on-ji); }
+.acct-status.is-free .acct-badge { background: var(--jin); color: var(--on-ji); }
+.acct-status.is-error .acct-badge { background: var(--xiong); color: var(--on-ji); }
 
 .acct-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .acct-pitch .acct-perks { margin: 0; }
@@ -116,7 +116,7 @@ html.acct-open { overflow: hidden; }
 .acct-plan.is-best { border-color: var(--zhu); box-shadow: 0 10px 24px -18px var(--zhu); }
 .acct-plan:not(:disabled):hover { border-color: var(--zhu-2); }
 .acct-plan:disabled { opacity: 0.6; cursor: default; }
-.acct-plan-tag { position: absolute; top: -10px; right: 10px; padding: 0 8px; border-radius: 999px; background: var(--zhu); color: #fff; font: 600 var(--fs-xs)/1.8 var(--sn); }
+.acct-plan-tag { position: absolute; top: -10px; right: 10px; padding: 0 8px; border-radius: 999px; background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-xs)/1.8 var(--sn); }
 .acct-plan-name { font: 600 var(--fs-md) var(--hd); }
 .acct-plan-price { font: 700 var(--fs-lg) var(--sn); font-variant-numeric: tabular-nums; }
 .acct-plan-sub { color: var(--mo-3); font-size: var(--fs-xs); }
@@ -126,7 +126,7 @@ html.acct-open { overflow: hidden; }
 .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .acct-ghost, .acct-danger { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .acct-ghost:hover { border-color: var(--mo-3); }
-.acct-danger { border-color: var(--xiong); background: var(--xiong); color: #fff; font-weight: 600; }
+.acct-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
 .acct-legal { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); }
 .acct-confirm { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--xiong-bg); color: var(--mo); }
 .acct-confirm .acct-row { margin-top: 10px; gap: 8px; }

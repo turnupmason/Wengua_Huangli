@@ -1,8 +1,8 @@
 /* 黄历（ui/AlmanacSheet）：撕页 + 月历 + 本月吉日 + 依据。吉绿、忌红。 */
 .alm-page {
-  --xuan: #f6f1e4; --card: #fbf8f0; --leaf: #fffdf8; --mo: #17252a; --mo-2: #3d4a4e; --mo-3: #6b7577; --rule: rgba(23, 37, 42, 0.1); --rule-2: rgba(23, 37, 42, 0.16);
-  --ji: #276a3f; --ji-bg: rgba(39, 106, 63, 0.1); --xiong: #b8322a; --xiong-bg: rgba(184, 50, 42, 0.08); --jin: #745f35; --zhu: #ac5145; --zhu-2: #93372d;
-  --on-ji: #fff; --zhu-bg: #ac5145; --zhu-soft: rgba(172, 81, 69, 0.1);
+  --xuan: #f4ecd6; --card: #fbf6e8; --leaf: #fffcf4; --mo: #1f1c17; --mo-2: #4a453c; --mo-3: #6e675b; --rule: rgba(31, 28, 23, 0.1); --rule-2: rgba(31, 28, 23, 0.18);
+  --ji: #276a3f; --ji-bg: rgba(39, 106, 63, 0.13); --xiong: #b8261a; --xiong-bg: rgba(184, 38, 26, 0.1); --jin: #7a5a22; --zhu: #1f1c17; --zhu-2: #000;
+  --on-ji: #fffaf0; --zhu-bg: #1f1c17; --zhu-soft: rgba(31, 28, 23, 0.07); --on-zhu: #f4ecd6;
   --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   --hd: 'WenguaSerifHeading', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --bd: 'WenguaSerif', 'Noto Serif SC', 'Songti SC', serif;
@@ -11,9 +11,9 @@
   color: var(--mo); font-family: var(--bd); padding: 4px 2px 24px;
 }
 body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
-  --xuan: #151b19; --card: #1c2421; --leaf: #1f2825; --mo: #ece6d6; --mo-2: rgba(236, 230, 214, 0.8); --mo-3: rgba(236, 230, 214, 0.55); --rule: rgba(198, 177, 139, 0.14); --rule-2: rgba(198, 177, 139, 0.24);
-  --ji: #63c487; --ji-bg: rgba(99, 196, 135, 0.13); --xiong: #ef8875; --xiong-bg: rgba(232, 115, 95, 0.12); --jin: #c6b18b; --zhu: #dc7260; --zhu-2: #a8483a;
-  --on-ji: #0f2a1b; --zhu-bg: #a8483a; --zhu-soft: rgba(220, 114, 96, 0.16);
+  --xuan: #171511; --card: #221f19; --leaf: #1c1a15; --mo: #ede3c8; --mo-2: #cfc4aa; --mo-3: #a39880; --rule: rgba(237, 227, 200, 0.12); --rule-2: rgba(237, 227, 200, 0.22);
+  --ji: #6db585; --ji-bg: rgba(109, 181, 133, 0.16); --xiong: #e8705f; --xiong-bg: rgba(232, 112, 95, 0.14); --jin: #c9a86a; --zhu: #ede3c8; --zhu-2: #fff;
+  --on-ji: #171511; --zhu-bg: #ede3c8; --zhu-soft: rgba(237, 227, 200, 0.1); --on-zhu: #171511;
 }
 .alm-page > .alm-pagehead { grid-area: head; }
 .alm-page > .alm-pick { grid-area: pick; }
@@ -75,7 +75,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia summary .alm-jia-must { color: var(--zhu, var(--xiong)); font-weight: 600; }
 .alm-jia-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .alm-jia-save span { font: var(--fs-sm) var(--sn); color: var(--mo-2); }
-.alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
+.alm-jia-ok { min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
 .alm-jia-ok:disabled { opacity: .45; cursor: default; }
 /* 提示浮在屏幕下方，不盖页面标题和大日期（AI 用户 u1、u3、n1、n2） */
 .alm-toast { position: fixed; left: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
@@ -147,12 +147,12 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 }
 
 /* 月历 */
-.alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(23, 37, 42, 0.45); }
+.alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(31, 28, 23, 0.35); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
 .alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
 .alm-nav:hover { border-color: var(--zhu); color: var(--zhu); }
 .alm-ym { display: flex; align-items: center; gap: 2px; margin: 0 4px; }
-.alm-ym select {
+.alm-ym select, .alm-ymsel::after {
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 20px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--mo); cursor: pointer;
   font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.04em;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -184,7 +184,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-cell .dot { width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; }
 .alm-cell.is-weekend b { color: var(--zhu); }
 .alm-cell.is-out { opacity: 0.55; }
-.alm-cell.is-today b { background: var(--zhu-bg); color: #fff; box-shadow: 0 4px 10px -4px rgba(172, 81, 69, 0.8); }
+.alm-cell.is-today b { background: var(--zhu-bg); color: var(--on-zhu); box-shadow: none; }
 .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--zhu); background: rgba(160, 135, 87, 0.12); }
 .dot.is-yi { background: var(--ji); }
 .dot.is-ji { background: var(--xiong); }
@@ -275,12 +275,12 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-least button { margin: 0 4px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 撕页 */
-.leaf { position: relative; overflow: hidden; border-radius: 18px; background: var(--leaf); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(23, 37, 42, 0.6); }
+.leaf { position: relative; overflow: hidden; border-radius: 18px; background: var(--leaf); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
 .leaf-ring { position: absolute; top: 8px; left: 0; right: 0; z-index: 1; display: flex; justify-content: center; gap: 22px; pointer-events: none; }
 .leaf-ring i { width: 9px; height: 9px; border-radius: 50%; background: var(--xuan); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
-.leaf-top { display: flex; justify-content: space-between; padding: 24px 18px 10px; background: linear-gradient(180deg, var(--zhu), var(--zhu-2)); color: #fff; font: var(--fs-md) var(--sn); letter-spacing: 0.08em; }
+.leaf-top { display: flex; justify-content: space-between; padding: 24px 18px 10px; background: linear-gradient(180deg, var(--zhu), var(--zhu-2)); color: var(--on-zhu); font: var(--fs-md) var(--sn); letter-spacing: 0.08em; }
 .leaf-body { padding: 14px 18px 16px; text-align: center; }
-.leaf-fest { display: inline-block; min-height: 22px; margin: 0; padding: 0 10px; border-radius: 999px; font: 600 var(--fs-sm)/1.375rem var(--sn); letter-spacing: 0.1em; color: #fff; background: var(--zhu); }
+.leaf-fest { display: inline-block; min-height: 22px; margin: 0; padding: 0 10px; border-radius: 999px; font: 600 var(--fs-sm)/1.375rem var(--sn); letter-spacing: 0.1em; color: var(--on-zhu); background: var(--zhu); }
 .leaf-fest.is-jq { background: none; color: var(--jin); border: 1px solid var(--jin); }
 .leaf-fest.is-blank { display: none; }
 .leaf-day { margin: 2px 0 0; font: 600 7rem/1 var(--hd); letter-spacing: -0.02em; color: var(--mo); font-variant-numeric: lining-nums; }
@@ -294,7 +294,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-tags span.is-yi { background: var(--ji-bg); color: var(--ji); font-weight: 600; }
 .leaf-tags span.is-ji { background: var(--xiong-bg); color: var(--xiong); font-weight: 600; }
 .leaf-verdict { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 6px 8px 6px 16px; border-radius: 999px; font: var(--fs-md) var(--sn); }
-.leaf-verdict b { padding: 2px 12px; border-radius: 999px; color: #fff; font: 600 var(--fs-md) var(--hd); letter-spacing: 0.1em; }
+.leaf-verdict b { padding: 2px 12px; border-radius: 999px; color: var(--on-ji); font: 600 var(--fs-md) var(--hd); letter-spacing: 0.1em; }
 .leaf-verdict.is-yi { background: var(--ji-bg); color: var(--ji); }
 .leaf-verdict.is-yi b { background: var(--ji); }
 .leaf-verdict.is-ji { background: var(--xiong-bg); color: var(--xiong); }
@@ -302,7 +302,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-yiji { display: grid; border-top: 1px dashed var(--rule-2); }
 .leaf-yiji > div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; padding: 14px 18px; }
 .leaf-yiji > div + div { border-top: 1px dashed var(--rule-2); }
-.leaf-yiji i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; font: 600 var(--fs-2xl) var(--hd); font-style: normal; }
+.leaf-yiji i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--on-ji); font: 600 var(--fs-2xl) var(--hd); font-style: normal; }
 .leaf-yiji .is-yi i { background: var(--ji); }
 .leaf-yiji .is-ji i { background: var(--xiong); }
 .leaf-yiji ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 10px 0 0; font: var(--fs-lg)/1.5 var(--bd); }
@@ -366,14 +366,14 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
   .alm-cell small { line-height: 0.875rem; height: 0.875rem; }
   .alm-grid.is-marking .alm-cell { height: 4.875rem; padding-top: 0.4375rem; }
   .alm-grid.is-marking .alm-cell .seal { bottom: 0.375rem; height: 1.0625rem; line-height: 0.9375rem; }
-  .alm-ym select { font-size: var(--fs-xl); }
+  .alm-ym select, .alm-ymsel::after { font-size: var(--fs-xl); }
   .leaf-day { font-size: 6rem; }
 }
 /* 360 宽手机：日历头（上月、年月、下月、今天）原宽 335，放不下；收窄后日历不再撑出屏幕。 */
 @media (max-width: 400px) {
   .alm-cal { min-width: 0; }
   .alm-ym { margin: 0; }
-  .alm-ym select { font-size: var(--fs-lg); }
+  .alm-ym select, .alm-ymsel::after { font-size: var(--fs-lg); }
   .alm-today-btn { padding: 0 10px; }
 }
 /* 320 宽：上月、下月、今天都保持 44px，放不下时「今天」折到下一行 */
@@ -383,7 +383,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 }
 
 /* 弹层（网站首页） */
-.alm-backdrop { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 13, 0.55); animation: fadeIn 0.2s ease; }
+.alm-backdrop { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); animation: fadeIn 0.2s ease; }
 .alm { width: min(1180px, 100%); max-height: min(94vh, 1000px); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35); animation: almUp 0.28s ease; }
 @keyframes almUp { from { transform: translateY(30px); opacity: 0; } }
 @media (min-width: 900px) { .alm-backdrop { align-items: center; padding: 20px; } .alm { border-radius: 22px; } }
@@ -410,7 +410,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-lock-title { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
 .alm-lock-title span { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); }
 .alm-lock-text { word-break: keep-all; margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); text-wrap: pretty; }
-.alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .alm-page p, .alm-page dd { text-wrap: pretty; }
 .alm-page .alm-label, .alm-page .alm-calnote, .alm-page .leaf-foot span { word-break: keep-all; }
 

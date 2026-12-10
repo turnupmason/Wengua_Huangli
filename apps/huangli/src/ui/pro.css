@@ -43,7 +43,7 @@ div.pro-warn p { margin: 0; }
   .pro-print.print-wrap .ps-table th, .pro-print.print-wrap .ps-table td { padding: 2mm 1.5mm; }
   /* 窄屏五栏挤得一字一行：每一用事排成一张小卡，栏名写在格子上方 */
   .pro-print.print-wrap .ps-table, .pro-print.print-wrap .ps-table tbody { display: block; }
-  .pro-print.print-wrap .ps-table thead tr:not(.ps-running) { display: none; }
+  .pro-print.print-wrap .ps-table thead tr:not(.ps-running), .pro-print.print-wrap .ps-table colgroup { display: none; }
   .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 3mm; border: 1px solid #999; }
   .pro-print.print-wrap .ps-table tbody td { display: block; border: 0; border-bottom: 1px dotted #ccc; }
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }

@@ -510,7 +510,17 @@ export function AlmanacLock({ title, text, action = { label: '开通会员', onC
   return (
     <div className="alm-lock">
       <p className="alm-lock-title"><span>会员</span>{title}</p>
-      <p className="alm-lock-text">{text}</p>
+      {/* 改版：「；」分开的几样做成勾选清单，最后一句（免费照常有的）另起小字；原文一字不改 */}
+      {(() => {
+        const [body, ...tail] = text.split('。').filter(Boolean);
+        const items = body.split('；');
+        return items.length < 2 ? <p className="alm-lock-text">{text}</p> : (
+          <>
+            <ul className="alm-lock-list">{items.map((t) => <li key={t}>{t}</li>)}</ul>
+            {tail.length > 0 && <p className="alm-lock-text">{tail.join('。')}。</p>}
+          </>
+        );
+      })()}
       <p className="alm-lock-price">{priceLine(localRegion())}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
@@ -530,7 +540,7 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
       <p className="zl-cap">{caption}</p>
       <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
-          <li key={h.zhi} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+          <li key={h.zhi} data-lv={h.verdict} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === now && <i className="zl-now">现在</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
             {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">交节前</i>}
@@ -644,7 +654,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
         row('worst', rank.worst)
       )}
       <details className="alm-rank-rule">
-        <summary>点击看怎么比出来的</summary>
+        <summary>点开看怎么比出来的</summary>
         <ul>{RANK_RULE.map((t) => <li key={t}>{t}</li>)}</ul>
       </details>
     </div>
@@ -704,3 +714,11 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
     return <L {...props} />;
   };
 }
+
+/** 表单标签：「问题（提示）」拆成问题＋下一行小字提示，括号不要；以「必填」开头的提示标赭色 */
+export const hint = (t: string) => {
+  const i = t.indexOf('（');
+  // 括号拆到第二行后就不要了：「（选填）：店铺……」→「选填：店铺……」
+  const rest = t.slice(i + 1).replace('）', '');
+  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}`}>{rest}</small></>;
+};
