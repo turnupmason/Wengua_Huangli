@@ -54,7 +54,7 @@ const four = (p) => p.evaluate(() => {
     await go(p, '#/today?d=2026-12-22');
     const t = await p.innerText('body');
     if (!/冬至按北京的日期算，就是你这边日历上的这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「就是你这边日历上的这一天」');
-    if (!/你手机所在地（当地）的钟点；在国内办事的，按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指手机所在地');
+    if (!/你手机所在地（当地）的钟点排/.test(t) || !/在国内办事？改按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指手机所在地，或没有改按北京时间的入口');
     await browser.close();
   }
   // O-01：洛杉矶 12/6 晚上，北京 12/7 上午交大雪

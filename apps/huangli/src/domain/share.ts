@@ -3,7 +3,7 @@
  */
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { FEN_ZUO, LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
+import { FEN_ZUO, LEAF_EVENT, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
 import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
@@ -353,9 +353,9 @@ export function todayHoursShort(hours?: ZiliaoHour[]): string | undefined {
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
 export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string };
-export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
+export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'tiers'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
-  const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji);
+  const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers);
   const top = yiTop(leaf.yi).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
@@ -368,7 +368,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     lunar: `农历${leaf.lunarLabel} · ${leaf.ganzhi}日${jie ? ` · ${jie}` : ''}`,
     // 分享里没有「下面」的时辰表；「不太吉利」的大字没人愿意发，说成能做什么（第四轮 E-31）
     // D-0022 第 34 点（H-39）：黑道日的今日图用「今天宜……」开头
-    summary: black ? blackDay(leaf.date, top, leaf.ji.includes('出行远行')) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', '这天办大事最好另挑日子，日常小事照常。'),
+    summary: black ? blackDay(leaf.date, top, leaf.ji.includes('出行远行')) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', `这天办大事最好另挑日子，${smallSay(leaf.tiers)}。`),
     good: s.good && !black,
     yi: top.slice(0, 6),
     more: top.length > 6,

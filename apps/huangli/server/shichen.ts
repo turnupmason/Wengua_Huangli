@@ -389,7 +389,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     const yueZhi = postN ? (chong(h, nextMonth) ? nextMonth : '') : post && chong(h, monthZhi) ? monthZhi : pre && chong(h, oldMonth) ? oldMonth : '';
     const chongYue = !!yueZhi;
     const suiHit = postN ? (chong(h, nextSui) ? nextSui : '') : post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
-    if (postN) notes.push(`交节后：${h}时${(2 * i - 1) * 60 < ln ? '有一部分' : ''}在当地今天 ${Math.floor(ln / 60)}:${String(ln % 60).padStart(2, '0')}（北京时间明天）交${jn!.name}以后，按下个月（${nextMonth}月）`);
+    if (postN) notes.push(`交节后：${h}时${(2 * i - 1) * 60 < ln ? '有一部分' : ''}在当地这天 ${Math.floor(ln / 60)}:${String(ln % 60).padStart(2, '0')}（北京时间次日）交${jn!.name}以后，按下个月（${nextMonth}月）`);
     const chongSui = !!suiHit;
     if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${jie!.clock}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
     if (chongYue) zb.push('冲月建');

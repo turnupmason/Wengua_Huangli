@@ -4,7 +4,7 @@
  * 只算「发给服务器的新人与我家」（couple、zhu）以及选日子页要显示的几样中间结果；不另判吉凶。
  */
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
-import { defaultKid, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
+import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'titai', 'duanru', 'chuaner', 'zuolan']);
@@ -113,7 +113,10 @@ export function pickArgs(i: PickInput) {
   // 1.27.0（D-0023 第 6、7 点）：过世的人的生年发 wang；成服戴孝、除灵在家里办，不看坟的坐山
   const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { wang: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen && !FEN_NO_EV.has(event) ? { fen } : {}) } : undefined;
   // 宝宝的事还没填孩子：不按大人的出生年算（D-0021 第 21 点）；第五轮 B-27：订婚选了别人的生肖，不夹「我家」
-  const zhu: Zhu | undefined = unpicked ? undefined : kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : zangZhu ?? adultZhu;
+  // 第六轮回归 A-13（k1）：订婚定亲（纳采）按新人生年，新郎为主、新娘为另一方（D-0022 第 18 点，和婚嫁日课 zhuOfItemOf 同一套），不跟「我家」以谁为主走
+  const ding = event === 'dinghun' && couple && ownCouple && (couple.groomGz || couple.brideGz) ? (couple.groomGz ? { gz: couple.groomGz, nv: couple.brideGz } : { gz: couple.brideGz }) : null;
+  const dingZhu: Zhu | undefined = ding ? { ...ding, ...(adultZhu?.shan ? { shan: adultZhu.shan } : {}), who: couple!.groomGz ? jiaNames(jia) : [jiaNames(jia)[1], jiaNames(jia)[1]] } : undefined;
+  const zhu: Zhu | undefined = unpicked ? undefined : kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : dingZhu ?? zangZhu ?? adultZhu;
   return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };
 }
 

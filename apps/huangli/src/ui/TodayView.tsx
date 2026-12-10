@@ -114,6 +114,8 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
       <p><b><span>{day}</span>常看的</b><span>：后面写的是「选日子」里那件事{day}的结论；点一件看为什么、这个月哪天合适。</span></p>
       <div className="today-quick">
         <div>
+          {/* 第六轮回归 H-26：家里有满月前后的宝宝，「宝宝满月」放在这一排最前（常看的前面），不用横滑 */}
+          {kidNew && !ids.includes('manyue') && <button type="button" onClick={() => onPick('manyue', date)}>宝宝满月</button>}
           {ids.map((id) => {
             const t = tierOn(id);
             return (
@@ -124,7 +126,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
           })}
           <button type="button" className="today-often-edit" aria-expanded={edit} onClick={() => setEdit(!edit)}>{edit ? '好了' : '换'}</button>
           {/* 其余快捷事项（宝宝的事也放在第一屏，第三轮 B-34；第四轮 H-05：理发、出行、考试、种地、上坟，不只喜事） */}
-          {quickFor(kidNew).filter(([e]) => !ids.includes(e)).map(([e, t]) => (
+          {quickFor(kidNew).filter(([e]) => !ids.includes(e) && !(kidNew && e === 'manyue')).map(([e, t]) => (
             <button key={e} type="button" onClick={() => onPick(e, date)}>{t}</button>
           ))}
         </div>
@@ -373,7 +375,10 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
   // 第五轮 H-28：诸事不宜（月破、月忌、杨公忌）的日子也说不宜出远门，不比普通忌出行的日子还松
-  const noFar = leaf?.date === date && noTravel(leaf.ji);
+  // 第六轮回归 A-04：和常看的「出行」同一个来源（选日子的结论）：出行合看是凶的也说不宜出远门；逢往亡、归忌点出来
+  const far = useOften(date, ['chuxing'], 1).tierOn('chuxing');
+  const noFar = leaf?.date === date && (noTravel(leaf.ji) || /凶/.test(far?.tier ?? ''));
+  const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{isToday ? '今天' : '这天'}哪个时辰好</h2>
@@ -390,7 +395,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
             {preJie.length > 0 && <div><dt>交节前，按上月</dt><dd>{preJie.join('、')}时</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
-            {jielu && <div><dt>出远门</dt><dd>{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}（出远门另算，和上面的通用吉时不同）` : jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}（出远门另算：这几个时辰办别的事照常，上面标「吉」的也一样）</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : `${wgSay ? `${wgSay.slice(1)}。` : ''}${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}`}（出远门另算：这几个时辰办别的事照常，上面标「吉」的也一样）</dd></div>}
           </dl>
         </>
       )}

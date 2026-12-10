@@ -886,3 +886,5 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 }
 @media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
+/* 第六轮回归 O-02：海外选办事地 */
+.app .zl-local .zl-where { min-height: 44px; margin: -10px 0 -10px 6px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-sm) var(--sn); cursor: pointer; }

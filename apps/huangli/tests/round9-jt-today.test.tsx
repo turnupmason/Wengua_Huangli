@@ -89,7 +89,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(tkdc('丙辰', '甲戌')).toBe(false);
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
-    expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲，古书说最要避开/);
+    expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
     expect(t).toMatch(/其余属狗的只是同属相，当天留意即可/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：古书说最要避开/);
@@ -178,7 +178,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
-    expect(txt(r, '.leaf-sum')).toMatch(/虽是黄道日，但宜的事少，只宜祈福还愿/);
+    expect(txt(r, '.leaf-sum')).toMatch(/虽是黄道日，但宜的事少/); // 第六轮回归：祈福还愿按这件事合看不吉，不再说「只宜祈福还愿」
     expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但宜少忌多/);
   });
   it('A-34：春节逢诸事不宜（不宜出远门），节俗句说出远门改天，和「出远门」一行一致', () => {
@@ -277,7 +277,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
 describe('交节时刻、时区（O-01、O-04、O-05、O-07）', () => {
   it('O-01：洛杉矶 12/6 傍晚已过北京 12/7 的交大雪，之后的时辰按十一月（时冲月建用子月）', () => {
     const z = shichenOf('2026-12-06', undefined, undefined, undefined, -480 - 480);
-    expect(z.hours.find((x) => x.zhi === '戌')!.notes.some((n) => /交节后：戌时在当地今天 18:53（北京时间明天）交大雪以后，按下个月（子月）/.test(n))).toBe(true);
+    expect(z.hours.find((x) => x.zhi === '戌')!.notes.some((n) => /交节后：戌时在当地这天 18:53（北京时间次日）交大雪以后，按下个月（子月）/.test(n))).toBe(true);
     expect(z.hours.find((x) => x.zhi === '申')!.notes.some((n) => n.startsWith('交节后'))).toBe(false);
     // 北京本地不受影响
     expect(shichenOf('2026-12-06').hours.some((x) => x.notes.some((n) => n.startsWith('交节后')))).toBe(false);

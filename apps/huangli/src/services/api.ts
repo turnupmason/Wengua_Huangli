@@ -126,12 +126,28 @@ export const fetchLeaf = (date: string) => {
  * 设备在这一天的时区（东经为正的分钟数）；东八区给 null（第五轮 O-03：海外的时辰按当地钟点，交节前后按同一时刻比，服务器据此换算）。
  * 按那一天中午取，夏令时跟着日子走。
  */
-export const tzOf = (date: string): number | null => { const n = -new Date(`${date}T12:00:00`).getTimezoneOffset(); return n === 480 ? null : n; };
+/**
+ * 办事地（第六轮回归 O-02，D-0023 第 14 点）：人在海外、替国内的家里人挑的，可选「按北京时间排」——时辰、交节前后都按北京算，
+ * 页面写「办事地（北京时间）」；不选就按手机所在地（当地）的钟点。记在本机。
+ */
+const WHERE_KEY = 'huangli.where';
+export const whereCn = () => { try { return localStorage.getItem(WHERE_KEY) === 'cn'; } catch { return false; } };
+export function setWhereCn(v: boolean) {
+  try {
+    if (v) localStorage.setItem(WHERE_KEY, 'cn');
+    else localStorage.removeItem(WHERE_KEY);
+  } catch {
+    /* 私密窗口：只在这一页 */
+  }
+  cache.clear();
+}
+export const tzOf = (date: string): number | null => { if (whereCn()) return null; const n = -new Date(`${date}T12:00:00`).getTimezoneOffset(); return n === 480 ? null : n; };
 /**
  * 设备时区名（第六轮 O-06）：选日子、今日、出日课的等级按当地钟点判「这件事的时段里有没有能用的时辰」，服务器按名字逐日换算（夏令时跟着日子走）。
  * 这一年整年都是东八区的不给（按北京，缓存与以前一样）。
  */
 export const tzName = (date: string): string | null => {
+  if (whereCn()) return null;
   const y = date.slice(0, 4);
   if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => tzOf(d) === null)) return null;
   try {
@@ -193,7 +209,7 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  * items 的新人、我家由 services/pickArgs.ts 的 pickDefaults 给（与选日子页默认按的人一样）；生年干支、坐山放请求体，不进网址。
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
-export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true }[] }[] }
+export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string }[] }[] }
 export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
   const body = { d: date, n, ...tzBody(date), items: items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) })) };
   return once(`often:${JSON.stringify(body)}`, () => postFree<OftenAnswer>('/api/almanac/often', body));
@@ -271,7 +287,7 @@ export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: 
   once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzName(month) ?? ''}`, () => post<YearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(month) }));
 
 export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) }));
+  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzOf(date) ?? ''}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) }));
 
 /** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
 export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);

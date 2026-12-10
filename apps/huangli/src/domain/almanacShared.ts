@@ -240,6 +240,8 @@ const CN_TZ = new Set(['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asi
 const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
+  // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
+  try { if (!tz && typeof localStorage !== 'undefined' && localStorage.getItem('huangli.where') === 'cn') return text; } catch { /* 读不到按当地 */ }
   return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
