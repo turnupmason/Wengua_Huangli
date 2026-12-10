@@ -1,7 +1,7 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchOften, fetchZiliao, prefetchDays, type OftenAnswer, type OftenItem } from '../services/api';
 import { pickDefaults } from '../services/pickArgs';
@@ -108,12 +108,33 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   const add = (e: EventId) => (ids.includes(e) ? undefined : ids.length >= OFTEN_MAX ? setFull(true) : save([...ids, e]));
   const day = date === today ? '今天' : '这天';
   // 第六轮 H-27：考试、看病这天不好，紧跟一句「日子定了照常去」
+  // 第六轮 L-02（第五轮 L-05）：手机上一排只放得下的整颗按钮，放不下的收起来（在「更多 ›」里），不留切了一半、渐隐的按钮
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el || typeof matchMedia === 'undefined' || !matchMedia('(max-width: 680px)').matches) return;
+    const fit = () => {
+      const kids = [...el.children] as HTMLElement[];
+      kids.forEach((k) => (k.hidden = false));
+      const top = kids[0]?.offsetTop ?? 0;
+      kids.forEach((k) => (k.hidden = k.offsetTop > top + 4));
+      // 「换」一直留着：放不下时把它前面常看的几件从后往前收起，直到它回到这一排
+      const ed = kids.find((k) => k.classList.contains('today-often-edit'));
+      if (ed) ed.hidden = false;
+      for (let i = kids.indexOf(ed!) - 1; ed && i >= 1 && ed.offsetTop > top + 4; i--) kids[i].hidden = true;
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const fixedBad = ids.filter((id) => (id === 'kaoshi' || id === 'qiuyi') && /凶/.test(tierOn(id)?.tier ?? ''));
   return (
     <section className="today-hero" aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b><span>{day}</span>常看的</b><span>：后面写的是「选日子」里那件事{day}的结论；点一件看为什么、这个月哪天合适。</span></p>
       <div className="today-quick">
-        <div>
+        <div ref={row}>
           {ids.map((id) => {
             const t = tierOn(id);
             return (
@@ -245,7 +266,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">已过半夜 0 点，这页已是 {cnDay(date)[0].slice(5)}（今天）。</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol ? (hol.work ? '调休上班' : `${hol.name}${region === 'hk' ? '，公众假期' : region === 'us' ? '，联邦假日' : '，放假'}`) : undefined} onJia={openJia} after={z ? <TopHours z={z} /> : null} />
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol && holMod && region ? holMod.holidayLine(hol, region) : undefined} onJia={openJia} after={z ? <TopHours z={z} /> : null} />
         <NextGood date={date} onPick={onPick} />
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         <SetSwitch />

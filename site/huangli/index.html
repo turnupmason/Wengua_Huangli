@@ -532,6 +532,7 @@ function toFan(s) {
   for (i = 0; i < s.length; ) {
     w = null;
     for (k = 0; k < FWL.length; k++) if (s.startsWith(FWL[k][0], i)) { w = FWL[k]; break; }
+    if (w && w[0] === '天后' && /[\d〇一二两三四五六七八九十几百千]\s?$/.test(s.slice(Math.max(0, i - 2), i))) w = null; // 「7 天后」不是女神天后（同 App fanti.ts）
     if (w) { o += w[1]; i += w[0].length; continue; }
     c = s[i]; n = FJ.indexOf(c);
     o += n < 0 ? c : FF[n];

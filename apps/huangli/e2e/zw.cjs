@@ -47,6 +47,194 @@ const PM = devices['iPhone 17 Pro Max'];
 
 let cr, wk;
 const tasks = {
+  // ---------------------------------------------------------------- 第六轮回归后（zw2），照回归组 rD、rL 的原步骤
+  // R-07：马来西亚只在部分州放的假日，格子上看得出、点开那天写假日名；长名不出格（新发现）
+  async r07() {
+    const { ctx, page } = await open('webkit', { ...I17, locale: 'zh-MY', timezoneId: 'Asia/Kuala_Lumpur' }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia&m=2027-02');
+    await page.locator('.alm-cell .alm-hol').first().waitFor({ timeout: 20000 });
+    const cell = (d) => page.evaluate((d) => { const b = [...document.querySelectorAll('.alm-cell')].find((x) => x.getAttribute('aria-label')?.startsWith(`2月${d}日`)); if (!b) return null; const s = b.querySelector('small'); const r = b.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(s); const sr = g.getBoundingClientRect(); return { part: !!b.querySelector('.alm-hol.is-part'), sub: s.textContent, inside: sr.left >= r.left + 3 && sr.right <= r.right - 3 }; }, d);
+    const c24 = await cell(24);
+    const c1 = await cell(1);
+    const legend = await txt(page, '.alm-legend');
+    check('R-07(格子)', c24?.part && c1?.part && /部分州/.test(legend), `2/24「${c24?.sub}」虚框：${c24?.part}；2/1「${c1?.sub}」虚框：${c1?.part}；图例${/部分州/.test(legend) ? '写了部分州' : '没写'}`);
+    check('R-07(长名不出格)', c24?.inside && c1?.inside, `2/24「${c24?.sub}」、2/1「${c1?.sub}」都在格子里：${c24?.inside && c1?.inside}`);
+    await shot(page, 'r07-cal');
+    await page.goto(M + '/#/pick?e=banjia&m=2027-02&d=2027-02-24');
+    await wait(2500);
+    const leaf = await page.locator('main').innerText();
+    check('R-07(点开)', /可兰经降世日，部分州放假/.test(leaf), (leaf.match(/[^\n]*部分州[^\n]*/) ?? ['（没写假日名）'])[0].slice(0, 80));
+    await shot(page, 'r07-day');
+    await ctx.close();
+  },
+  // L-01、L-06：手机上刚打开、没滑动时也不压正文（回归组：16e 超大、320 深色超大 banjia／qiuyi、320 特大 manyue、0 天 320／360）
+  async bar2() {
+    const c320 = { viewport: { width: 320, height: 640 } };
+    const cases = [['webkit', { ...E16, fs: '超大' }, '/#/pick?e=banjia', '16e-超大-banjia'], ['chromium', { ...c320, colorScheme: 'dark', fs: '超大' }, '/#/pick?e=banjia', 'c320-超大-banjia'], ['chromium', { ...c320, colorScheme: 'dark', fs: '超大' }, '/#/pick?e=qiuyi', 'c320-超大-qiuyi'], ['chromium', { ...c320, fs: '特大' }, '/#/pick?e=manyue', 'c320-特大-manyue'], ['chromium', { ...c320, colorScheme: 'dark', fs: '超大' }, '/#/pick?e=dongtu&m=2026-12', 'c320-超大-dongtu0'], ['chromium', { viewport: { width: 360, height: 740 }, fs: '超大' }, '/#/pick?e=jiaqu&b=%E4%BA%A5&g=%E5%B7%B3&m=2026-12', 'c360-超大-jiaqu']];
+    const bad = [];
+    for (const [eng, dev, h, name] of cases) {
+      const { ctx, page } = await open(eng, dev, { 'huangli.jia.v2': JIA_FAM });
+      await page.goto(M + h);
+      await page.locator('.alm-calnote').waitFor({ timeout: 20000 });
+      await wait(2500);
+      const st = await page.evaluate(() => { const b = document.querySelector('.alm-bar'); return b && getComputedStyle(b).display !== 'none' ? b.getBoundingClientRect().width : 0; });
+      if (st) bad.push(`${name} 浮条还在（宽 ${Math.round(st)}）`);
+      await shot(page, `bar2-${name}`);
+      await ctx.close();
+    }
+    check('L-01、L-06(没滑动时)', bad.length === 0, bad.join('；') || '六种情况刚打开都没有浮在正文上的浮条；跳到候选在日历上方那一句里');
+    const { ctx, page } = await open('webkit', E16, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=banjia&m=2027-01');
+    await page.locator('.alm-calnote-go button').waitFor({ timeout: 20000 });
+    await page.click('.alm-calnote-go button');
+    await wait(1200);
+    const inView = await page.evaluate(() => { const r = document.getElementById('candidates')?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; });
+    check('L-01(看候选入口)', inView, `点日历上方「看候选 ↓」后候选列表${inView ? '在屏上' : '不在屏上'}`);
+    await ctx.close();
+  },
+  // L-12：17 Pro Max（视口 440×763）深色 zh-HK 特大，日历的日子格在第一屏（底栏以上）
+  async cal2() {
+    const out = [];
+    for (const size of ['标准', '特大']) {
+      const { ctx, page } = await open('webkit', { ...PM, colorScheme: 'dark', locale: 'zh-HK', timezoneId: 'Asia/Hong_Kong', fs: size }, { 'huangli.jia.v2': JIA_FAM });
+      await page.goto(M + '/#/pick?e=banjia&m=2027-01');
+      await page.locator('.alm-grid .alm-cell').first().waitFor({ timeout: 20000 });
+      await wait(2000);
+      const o = await page.evaluate(() => { const c = document.querySelector('.alm-grid .alm-cell').getBoundingClientRect(); const bar = document.querySelector('.app-tabbar')?.getBoundingClientRect().top ?? innerHeight; return { cellBottom: Math.round(c.bottom + scrollY), limit: Math.round(bar) }; });
+      out.push({ size, ...o });
+      await shot(page, `cal2-17pm-${size}`);
+      await ctx.close();
+    }
+    check('L-12', out.every((o) => o.cellBottom <= o.limit), out.map((o) => `${o.size}：第一行日子格底 ${o.cellBottom}，底栏顶 ${o.limit}`).join('；'));
+  },
+  // L-17：17 Pro Max、16e 的特大、超大顶栏都是一行
+  async head2() {
+    const r = [];
+    for (const [dev, name] of [[PM, '17pm'], [E16, '16e']])
+      for (const size of ['特大', '超大']) {
+        const { ctx, page } = await open('webkit', { ...dev, colorScheme: 'dark', fs: size });
+        await page.goto(F + '/#/pick?e=banjia');
+        await page.locator('.app-acct').waitFor();
+        const x = await page.evaluate(() => { const a = document.querySelector('.app-brand').getBoundingClientRect(); const b = document.querySelector('.app-acct').getBoundingClientRect(); return { d: Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)), h: Math.round(document.querySelector('.app-head').getBoundingClientRect().height), login: document.querySelector('.app-acct').innerText.trim() }; });
+        r.push({ name: `${name}/${size}`, ...x });
+        await shot(page, `head2-${name}-${size}`);
+        await ctx.close();
+      }
+    check('L-17(超大)', r.every((x) => x.d < 14 && x.h < 80), r.map((x) => `${x.name} 顶栏高 ${x.h}「${x.login}」`).join('；'));
+  },
+  // L-02（第五轮 L-05）：今日快捷一排没有切了一半、渐隐的按钮；「换」一直在
+  async quick() {
+    const c320 = { viewport: { width: 320, height: 640 } };
+    const cases = [['webkit', E16, F, 'jian', '', '16e'], ['webkit', I17, F, 'jian', '', 'i17'], ['webkit', I17, M, 'jian', '', 'i17-会员'], ['chromium', c320, F, 'fan', '特大', 'c320-繁-特大'], ['chromium', c320, F, 'fan', '超大', 'c320-繁-超大']];
+    const bad = [];
+    for (const [eng, dev, base, zt, size, name] of cases) {
+      const { ctx, page } = await open(eng, { ...dev, fs: size }, { 'huangli.jia.v2': JIA_FAM, 'huangli.zt': zt });
+      await page.goto(base + '/#/today');
+      await page.locator('.today-quick > div > button').first().waitFor({ timeout: 15000 });
+      await wait(1500);
+      const r = await page.evaluate(() => { const row = document.querySelector('.today-quick > div'); const rr = row.getBoundingClientRect(); const bs = [...row.children].filter((b) => !b.hidden); const cs = getComputedStyle(row); return { cut: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.right > rr.right + 1 || r.top > rr.bottom - 2; }).map((b) => b.textContent), edit: bs.some((b) => b.classList.contains('today-often-edit')), mask: cs.maskImage || cs.webkitMaskImage || 'none' }; });
+      if (r.cut.length || !r.edit || r.mask !== 'none') bad.push(`${name}：切半 ${r.cut.join('、') || '无'}，「换」${r.edit ? '在' : '不在'}，渐隐 ${r.mask}`);
+      await shot(page, `quick-${name}`);
+      await ctx.close();
+    }
+    check('L-02', bad.length === 0, bad.join('；') || '16e、17、17 会员、320 繁体特大与超大：一排只有整颗按钮，没有渐隐，「换」都在');
+  },
+  // 第五轮 L-21（改坏）：竖排红单手机预览不缩到 0.45 倍
+  async red2() {
+    const r = [];
+    for (const [eng, dev, name] of [['chromium', { viewport: { width: 390, height: 844 } }, 'c390'], ['webkit', E16, '16e']]) {
+      const { ctx, page } = await open(eng, dev);
+      await page.goto(M + '/#/pro');
+      await page.locator('text=新建婚嫁日课').waitFor({ timeout: 45000 });
+      await page.click('text=新建婚嫁日课');
+      const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
+      const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
+      await field('馆号').fill('某某堂');
+      await field('师傅署名').fill('某师傅');
+      await field('女方生肖').selectOption('丑');
+      await field('男方生肖').selectOption('巳');
+      await field('从哪个月起').fill('2027-03');
+      await field('看几个月').selectOption('3');
+      for (const t of ['纳采', '安床', '嫁娶']) {
+        await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
+        await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+      }
+      const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
+      if (await sure.count()) await sure.check();
+      await page.click('.pro-final');
+      await page.waitForSelector('.pro-versions li');
+      await page.click('text=客户日课表');
+      await page.waitForSelector('.print-sheet');
+      await page.locator('.ps-style', { hasText: '竖排' }).locator('input').check();
+      await page.waitForSelector('.ps-red');
+      await wait(500);
+      r.push({ name, z: await page.evaluate(() => Number(getComputedStyle(document.querySelector('.ps-red')).zoom)), sw: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), back: await page.evaluate(() => Math.round(document.querySelector('.print-tools button').getBoundingClientRect().left)) });
+      await shot(page, `red2-${name}`);
+      await ctx.close();
+    }
+    check('第五轮 L-21', r.every((x) => x.z >= 0.59 && x.sw <= 0 && x.back >= 0), r.map((x) => `${x.name} zoom ${x.z.toFixed(2)}，页面横向多 ${x.sw}，「返回」左边 ${x.back}`).join('；'));
+  },
+  // 第五轮 L-26：WebKit 检索后焦点落到「共 N 处」；Chromium 直接打开检索地址也一样
+  async focus2() {
+    const r = [];
+    {
+      const { ctx, page } = await open('webkit', E16);
+      await page.goto(M + '/#/dianji');
+      await page.locator('input[type=search]').first().fill('入学');
+      await page.locator('input[type=search]').first().press('Enter');
+      await page.locator('#dj-total').waitFor({ timeout: 45000 });
+      await wait(1500);
+      r.push(`WebKit 16e 检索后：${await page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id}`)}`);
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open('chromium', { viewport: { width: 1280, height: 900 } });
+      await page.goto(M + '/#/dianji/search?q=%E5%85%A5%E5%AD%A6');
+      await page.locator('#dj-total').waitFor({ timeout: 15000 });
+      await wait(1500);
+      r.push(`Chromium 直接打开：${await page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id}`)}`);
+      await ctx.close();
+    }
+    check('第五轮 L-26', r.every((x) => /#dj-total$/.test(x)), r.join('；'));
+  },
+  // L-11：图例那一句术语先说白话；P-04：合婚说明照实；新发现：繁体「7 天后」转「後」
+  async words() {
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': JIA_FAM });
+    await page.goto(M + '/#/pick?e=chuxing&m=2027-01');
+    await wait(3000);
+    const t = await page.evaluate(() => document.body.textContent);
+    check('L-11', !/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/.test(t) && /忌出远门、忌搬家的日子（往亡、气往亡）/.test(t), (t.match(/同一等级的：[^。]*。[^；]*；/) ?? ['（没找到图例句）'])[0].slice(0, 120));
+    await page.goto(M + '/#/tuisuan/hehun');
+    await wait(1500);
+    const h = await page.locator('main').innerText();
+    check('P-04', /另带你家两人的出生年干支和房子朝向/.test(h) && !/只把两人的生肖/.test(h), (h.match(/[^\n。]*上传[^\n]*/) ?? [''])[0].slice(0, 120));
+    await ctx.close();
+    const hk = await open('webkit', { ...I17, locale: 'zh-HK', timezoneId: 'Asia/Hong_Kong' }, { 'huangli.zt': 'fan' });
+    await hk.page.goto(F + '/#/pick?join=1');
+    await hk.page.locator('.acct-pitch').waitFor({ timeout: 15000 });
+    await wait(800);
+    const a = await hk.page.locator('.acct').textContent();
+    await hk.page.goto(site);
+    await wait(800);
+    const s2 = await hk.page.locator('body').innerText();
+    check('天后（新发现）', /7 天後開始扣費/.test(a) && /7 天後開始扣費/.test(s2), `App「${(a.match(/7 天.開始扣費/) ?? [''])[0]}」，官網「${(s2.match(/7 天.開始扣費/) ?? [''])[0]}」`);
+    await hk.ctx.close();
+  },
+  // 硬规则 2：改到的页面不露代码残留
+  async leak() {
+    const pages = [[M, '/#/pick?e=banjia&m=2027-02'], [M, '/#/pick?e=chuxing&m=2027-01'], [M, '/#/today'], [F, '/#/today'], [F, '/#/pick?join=1'], [M, '/#/tuisuan/hehun'], [M, '/#/dianji/search?q=%E5%85%A5%E5%AD%A6']];
+    const bad = [];
+    const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 }, locale: 'zh-MY', timezoneId: 'Asia/Kuala_Lumpur' }, { 'huangli.jia.v2': JIA_FAM });
+    for (const [b, h] of pages) {
+      await page.goto(b + h);
+      await wait(2500);
+      const t = (await page.locator('main').innerText()) + (await page.locator('.acct').innerText().catch(() => ''));
+      const m = t.match(/(?<![A-Z])\$|undefined|NaN|\[object|[{}]/); // 价格里的 US$、HK$ 不算
+      if (m) bad.push(`${h}：「${t.slice(Math.max(0, m.index - 12), m.index + 12)}」`);
+    }
+    await ctx.close();
+    check('代码残留', bad.length === 0, bad.join('；') || '7 个页面没有 $、undefined、NaN、[object、{ }');
+  },
   // D-12、D-09（第 31 点）、L-08、L-13：免费预告绿框
   async teaser() {
     const { ctx, page } = await open('webkit', I17, { 'huangli.jia.v2': JIA_ONE });
@@ -85,34 +273,7 @@ const tasks = {
     await shot(page, 'join-i17');
     await ctx.close();
   },
-  // L-01、L-06：底部浮条（320 超大深色），往下读时不盖正文
-  async bar() {
-    const { ctx, page } = await open('chromium', { viewport: { width: 320, height: 640 }, colorScheme: 'dark', fs: '超大' }, { 'huangli.jia.v2': JIA_FAM });
-    await page.goto(M + '/#/pick?e=banjia');
-    await page.locator('.alm-bar button').waitFor({ timeout: 15000 });
-    await shot(page, 'bar-320-before-scroll');
-    await page.mouse.wheel(0, 160);
-    await wait(700);
-    const st = await page.evaluate(() => {
-      const bar = document.querySelector('.alm-bar');
-      if (!bar) return { shown: false, covered: 0, text: '（浮条不在）' };
-      const r = bar.getBoundingClientRect();
-      const cs = getComputedStyle(bar);
-      const shown = cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1 && r.top < innerHeight;
-      // 浮条底下有没有正文字（中心点取到的不是浮条自己）
-      let covered = 0;
-      if (shown) for (let x = r.left + 4; x < r.right - 4; x += 12) { bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, r.top + r.height / 2); bar.style.pointerEvents = ''; if (el && !bar.contains(el) && el.closest('p, li, small, span, label') && (el.textContent || '').trim()) covered++; }
-      return { shown, covered, text: bar.innerText.replace(/\s+/g, ' ') };
-    });
-    check('L-01', !st.shown || st.covered === 0, `往下滑后浮条${st.shown ? `仍在，压着正文 ${st.covered} 处` : '让开'}`);
-    await page.mouse.wheel(0, -200);
-    await wait(700);
-    const back = await page.evaluate(() => { const b = document.querySelector('.alm-bar'); const cs = getComputedStyle(b); return parseFloat(cs.opacity) > 0.5 && cs.visibility !== 'hidden'; });
-    const t = await txt(page, '.alm-bar');
-    check('L-06', back && /\d+月\s*\d+\s*天/.test(t.replace(/\s+/g, ' ')), `往上滑浮条回来：${back}；胶囊文字「${t.replace(/\s+/g, ' ')}」`);
-    await shot(page, 'bar-320-after-scroll');
-    await ctx.close();
-  },
+  // L-01、L-06 第一轮的「往下滑让开」检查已由 bar2 取代：手机上不再用浮条（第六轮回归）
   // L-07：大字号「登录」只剩图标（iPhone 16e 大、超大）
   async login() {
     for (const size of ['大', '超大']) {
@@ -186,12 +347,12 @@ const tasks = {
     await field('从哪个月起').fill('2027-03');
     await field('看几个月').selectOption('3');
     await card('纳采').locator('.pro-cands li').first().waitFor({ timeout: 20000 });
-    await card('纳采').locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字
     for (const t of ['纳采', '安床', '嫁娶']) {
       await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
       await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
     }
-    const sure = page.locator('label:has-text("已核对，仍按现在的日子定稿") input');
+    await card('纳采').locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
+    const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
     if (await sure.count()) await sure.check();
     await page.click('.pro-final');
     await page.waitForSelector('.pro-versions li');
@@ -245,6 +406,8 @@ const tasks = {
   async zangDate() {
     const { ctx, page } = await open('webkit', { ...E16, colorScheme: 'dark', fs: '特大' });
     await page.goto(M + '/#/pick?e=anzang');
+    await page.locator('.alm-zang').waitFor({ timeout: 20000 });
+    await page.evaluate(() => document.querySelectorAll('.alm-zang details').forEach((d) => (d.open = true))); // 坟的坐山、过世的人生日现在先折着
     const inp = page.locator('.alm-zang input').first();
     await inp.waitFor({ timeout: 15000 });
     const f = await inp.evaluate((e) => ({ f: parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily }));
