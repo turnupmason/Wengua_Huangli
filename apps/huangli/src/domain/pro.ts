@@ -637,7 +637,7 @@ export function clientReasons(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | '
     // 吉神已在上一句说过的不再说（第四轮 G-48：「这天有月德合吉神」「这天有月德合（嫁娶宜用的吉神）」）
     ...(j.level !== '忌' ? j.reasons.map((r) => plainYxj(r).replace(/，[^，]*?(上吉|次吉)$/, '')).filter((r) => !/^这天有([^，；（]+)/.exec(r)?.[1].split('、').every((n) => shen.includes(n))) : []),
     // 第四轮 G-42：黄道日不等于吉日，写明值的是哪位黄道神
-    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道吉日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
+    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
   ].filter((l) => l && !UGLY.test(l) && !suClash(l, j));
   const n = z?.yes.length ?? 0;
   return out.length ? out.slice(0, 2) : n ? [`古书里有 ${n} 部说这天可以`] : [];
