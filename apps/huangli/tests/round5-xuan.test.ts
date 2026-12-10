@@ -34,7 +34,7 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
     const d = day('zhuangxiu', '2027-01-05');
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
-    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '留意', color: '#3f6b4f', sub: '等级：上吉，但这天没有能用的时辰' });
+    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '留意', color: '#7a5a22', sub: '等级：上吉，但这天没有能用的时辰' });
     expect(sealOf('上吉').text).toBe('好日子');
   });
   it('客户单：交节以后也没有能用的时辰，不印「时辰请定在交节以后」', () => {

@@ -12,6 +12,10 @@
     "SUPABASE_ANON_KEY": "sb_publishable_9CKsmwIBXhXb3Z7_kZwFGw__cZWV2uC",
     "ALLOWED_ORIGINS": "https://wengualabs.com"
   },
+  // 非主线分支的 Cloudflare 构建跑 `wrangler preview`，必须有这一段。预览一律不接账号：空值时服务器把所有人当免费、不放跨站。
+  "previews": {
+    "vars": { "SUPABASE_URL": "", "SUPABASE_ANON_KEY": "", "ALLOWED_ORIGINS": "" }
+  },
   // server/data/*.jsonl 按文本导入（「今日」古籍资料）。
   "rules": [{ "type": "Text", "globs": ["**/*.jsonl"], "fallthrough": true }],
   "workers_dev": true,

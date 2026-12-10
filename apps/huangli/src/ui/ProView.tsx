@@ -12,7 +12,7 @@ import { errText as netText, fetchBasis, fetchEvent, fetchShan } from '../servic
 import { bjOf, familyGz, jiaNames, loadStore, newHomeOf, useJia, wifeLead, type Jia } from '../services/jia';
 import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
-import { AlmanacLock, RankCard, levelText, useRemote } from './common';
+import { AlmanacLock, RankCard, hint, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
 import { NOON_NOTE, bannedHours, evFlawed, hourTag, hourWhy, hourWindow, jieTag } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
@@ -490,12 +490,12 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
   const birthInputs = (label: string, k: 'zhu' | 'nv' | 'wang') => (
     <div className="pro-pair">
       <label>
-        <span>{label}</span>
+        <span>{hint(label)}</span>
         <input type="date" value={c[`${k}Birth`] ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
         <ZhDate value={c[`${k}Birth`]} />
       </label>
       <label>
-        <span>出生时刻（选填，立春当天出生的要填）</span>
+        <span>{hint('出生时刻（选填，立春当天出生的要填）')}</span>
         <input type="time" value={c[`${k}Time`] ?? ''} disabled={!c[`${k}Birth`]} onChange={(e) => set({ [`${k}Time`]: e.target.value || undefined })} />
       </label>
       {/* 第五轮 G-33、G-83：写明是谁的出生地；亡者、主祭也可选 */}
@@ -519,10 +519,10 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
         <div className="pro-form">
           {/* 第四轮 G-05：家用版馆号、署名选填，客户单不印择日师、盖章处 */}
           <label className="pro-check pro-wide"><input type="checkbox" checked={!!c.home} onChange={(e) => set({ home: e.target.checked || undefined })} />家用版（自家、公司自用：馆号、署名选填，客户单不印择日师、盖章处）</label>
-          <label><span>{c.home ? '抬头（选填，例：某家）' : '馆号'}</span><input value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={c.home ? '可留空' : '例：某某堂'} /></label>
-          <label><span>{c.home ? '经办人（选填，只印在核对单上）' : '师傅署名'}</span><input value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={c.home ? '可留空' : '例：某师傅'} /></label>
-          <label><span>馆址（选填，印在客户单上）</span><input value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="例：某某路某号" /></label>
-          <label><span>电话（选填，印在客户单上）</span><input type="tel" value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>
+          <label><span>{hint(c.home ? '抬头（选填，例：某家）' : '馆号')}</span><input value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={c.home ? '可留空' : '例：某某堂'} /></label>
+          <label><span>{hint(c.home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={c.home ? '可留空' : '例：某师傅'} /></label>
+          <label><span>{hint('馆址（选填，印在客户单上）')}</span><input value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="例：某某路某号" /></label>
+          <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>
           <label><span>客户称呼</span><input value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder="可留空" /></label>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />打印客户称呼</label>
           {needs.has('couple') && (
@@ -542,7 +542,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
                       </select>
                     </label>
                     <label>
-                      <span>{who}生年（选填）</span>
+                      <span>{hint(`${who}生年（选填）`)}</span>
                       <select value={c.couple?.[gzKey] ?? ''} disabled={!z} onChange={(e) => set({ couple: { ...cp, [gzKey]: e.target.value } })}>
                         <option value="">不填</option>
                         {/* 按出生年排、年份写在前面（第四轮 G-55：只看干支容易点错） */}
@@ -561,7 +561,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
           )}
           {jiaOpts.length > 0 && (
             <label>
-              <span>从「我家」带入（选填）</span>
+              <span>{hint('从「我家」带入（选填）')}</span>
               <select value="" onChange={(e) => e.target.value && fromJia(e.target.value)}>
                 <option value="">不带入</option>
                 {jiaOpts.map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
@@ -578,7 +578,7 @@ function CommissionView({ c, onChange, onBack, printing: printRoute, onPrint, on
           {c.type !== 'marriage' && (c.type === 'zaozang' ? (c.items.includes('shuzao') && !zhuGz) || (c.items.includes('anzang') && !wangGzOf(c)) : !zhuGz) && <p className="pro-why">没填{c.type === 'zaozang' ? [c.items.includes('shuzao') && !zhuGz && '宅主', c.items.includes('anzang') && !wangGzOf(c) && '亡者或主祭'].filter(Boolean).join('、') : zhuWho(c.type)}生日：现在只按日子本身挑{c.type === 'baobao' ? '（满月前的日子也算在内）' : ''}。填了生日或从「我家」带入，会再按出生年看冲合{c.type === 'baobao' ? '、从满月那天起挑' : ''}，和「选日子」按「我家」挑的一样。</p>}
           {(isZhai(c.type) || isShop(c.type)) && (
             <label>
-              <span>{isShop(c.type) ? '店门' : '大门'}朝向（选填）</span>
+              <span>{hint(`${isShop(c.type) ? '店门' : '大门'}朝向（选填）`)}</span>
               <select value={c.shan?.shan ?? ''} onChange={(e) => set({ shan: e.target.value ? { shan: e.target.value, jian: '' } : null })}>
                 <option value="">不看朝向</option>
                 {SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]).map((x) => <option key={x} value={x}>{isShop(c.type) ? '店门' : '大门'}朝{menXiang(x).dir}（坐{x}山）</option>)}
@@ -829,7 +829,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
         </span>
         <span className="seals">
           {acts && bestDates.has(d.date) && <em className="seal is-best">{bestSeal}</em>}
-          <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</em>
+          <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tierOf(d)}</em>
         </span>
         {acts ? (
           <span className="pro-acts">
@@ -858,7 +858,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
         <div className="pro-form">
           <label>
             {/* 第五轮 G-29：括号跟实际看几个月；G-07：没改过的跟着前一项定的日子 */}
-            <span>这一项从哪个月起（看 {months.length} 个月{c.type === 'zhuangxiu' ? '；装修要几个月的，入宅、安床往后挑' : ''}{fo && !choice.from ? `；现在跟着${fo.after}那个月起` : ''}）</span>
+            <span>{hint(`这一项从哪个月起（看 ${months.length} 个月${c.type === 'zhuangxiu' ? '；装修要几个月的，入宅、安床往后挑' : ''}${fo && !choice.from ? `；现在跟着${fo.after}那个月起` : ''}）`)}</span>
             <input type="month" min={FIRST_MONTH} max={LAST_MONTH} value={choice.from ?? months[0] ?? c.from} onChange={(e) => e.target.value && onLater(clampMonth(e.target.value))} />
           </label>
         </div>
@@ -866,7 +866,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
       {!it.ruleEvent ? (
         <div className="pro-form">
           <label><span>师傅自定日期</span><input type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
-          <label className="pro-wide"><span>师傅意见（必填，署名印在日课表上）</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
+          <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
         </div>
       ) : needCouple ? (
         <p className="alm-state">先在委托资料里选好女方、男方生肖。</p>
@@ -945,7 +945,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
       {warns.map((w) => <p key={w.text} className="pro-warn" role="note">先后次序：{w.text}</p>)}
       <div className="pro-form">
         <label>
-          <span>时辰（可留空）</span>
+          <span>{hint('时辰（可留空）')}</span>
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="例：巳时（9–11 点）" />
         </label>
         {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} home={home} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} />}
@@ -955,7 +955,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
           <>
             {[0, 1].map((k) => (
               <label key={k} className="pro-wide">
-                <span>{home ? '单子上的理由' : '客户单理由'} {k + 1}（可改可删；{home ? '单子' : '客户单'}不印等级）</span>
+                <span>{hint(`${home ? '单子上的理由' : '客户单理由'} ${k + 1}（可改可删；${home ? '单子' : '客户单'}不印等级）`)}</span>
                 {/* 第五轮 G-25：繁体界面预填的也是繁体 */}
                 <input value={choice.reasons ? rs[k] ?? '' : follow(rs[k] ?? '')} onChange={(e) => onChoice({ reasons: [0, 1].map((i) => (i === k ? e.target.value : follow(rs[i] ?? ''))) })} />
               </label>
@@ -964,7 +964,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, dateOf, owners, picke
           </>
         )}
         {it.ruleEvent && (
-          <label className="pro-wide"><span>{home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（可留空）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）'}</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
+          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（可留空）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
         )}
       </div>
     </section>
@@ -994,7 +994,7 @@ function Compare({ a, b, others, shown, tx, xzT }: { a: Judged; b: Judged; other
     <td>
       <b>{dateLabel(d.date)}</b>
       <p>农历{d.lunarLabel} · {d.ganzhi}日 · {d.jianchu}日</p>
-      <p className={`seal-inline ${tierOf(d) === '上吉' ? 'is-top' : ''}`}>{tierOf(d)}</p>
+      <p className={`seal-inline ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tierOf(d)}</p>
       {d.zonghe && <p className="c">{plainVotes(d.zonghe)}</p>}
       {l.lines.filter((x) => !other.has(key(x))).map(([m, x]) => <p key={m + x} className={m === '＋' ? undefined : 'c'}>{m} {x}</p>)}
       {l.minnan.length > 0 && (

@@ -50,7 +50,7 @@ describe('「我家」表单（第 21、22 点）', () => {
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('button', { name: '已婚' }));
     // D-0022 第 23 点（B-14）：没保存前标题固定「第 1 位」，保存后才换成称呼
-    expect(screen.getByText('第 1 位的生日（建议填）')).toBeTruthy();
+    expect(screen.getByText((_, el) => !!el?.classList.contains('alm-jia-label') && el.textContent === '第 1 位的生日建议填')).toBeTruthy();
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1990-06-15' } });
     const save = () => screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
     expect(save().disabled).toBe(false); // 只填一个也能存

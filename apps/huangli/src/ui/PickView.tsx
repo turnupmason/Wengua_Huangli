@@ -14,7 +14,7 @@ import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } fr
 import { dayGz } from '../domain/ganzhi';
 import { HOURS_LINE, banquetLine, byClock, chongZhi, dayShareLines, hoursLine, shaOf, shareText } from '../domain/share';
 import { bannedHours, bestHours, dayOthers, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, windowText } from '../domain/hourSay';
-import { shareDayImage, shareImageContent } from '../domain/shareImage';
+import { dayImage, shareImageContent } from '../domain/shareImage';
 import { DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, isDaliyue, isInternal, minnanJi, plainBooks, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 const shown = (c: string) => !isInternal(c);
 import { bestWhy, dayTags, lateHead, rankMonth } from '../domain/rank';
@@ -559,7 +559,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <p className="alm-snap-head">有人分享给你的日子</p>
           <p>
             {eventLabel(snap.event)}：<b>{Number(snap.date.slice(0, 4))}年{md(snap.date)}</b>
-            {snapOk && <> <em className={`seal ${snap.tier === '上吉' ? 'is-top' : ''}`}>{snap.tier}</em>{' '}{verdictOf({ level: '吉', zonghe: { tier: snap.tier, no: ['x'] } } as never)}</>}
+            {snapOk && <> <em className={`seal ${snap.tier === '上吉' ? 'is-top' : ''}`} data-lv={snap.tier}>{snap.tier}</em>{' '}{verdictOf({ level: '吉', zonghe: { tier: snap.tier, no: ['x'] } } as never)}</>}
           </p>
           {snapState === 'old' && <p className="alm-src">这条分享链接没带核对信息（旧版的链接），这里不显示分享时的结论；可以在下面自己查这一天。</p>}
           {snapState === 'checking' && <p className="alm-src" role="status">正在核对分享的内容…</p>}
@@ -926,7 +926,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   {marking && mv !== 0 && <i className={`alm-mv ${mv > 0 ? 'is-up' : 'is-down'}`} aria-hidden="true">{mv > 0 ? '↑' : '↓'}</i>}
                   <b>{c.day}</b>
                   <small className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : ''}>{early ? '未满月' : dingDay ? '逢丁前移' : c.sub}</small>
-                  {marking && lv ? ok ? <em className="seal">{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+                  {marking && lv ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );
             })}
@@ -935,8 +935,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {marking && member ? (
               <>
                 <span><em className="seal-key is-top">上吉</em>最好</span>
-                <span><em className="seal-key">次吉</em>还不错，可以办</span>
-                <span><em className="seal-key">平</em>可考虑（古书说法不一）</span>
+                <span><em className="seal-key" data-lv="次吉">次吉</em>还不错，可以办</span>
+                <span><em className="seal-key" data-lv="平">平</em>可考虑（古书说法不一）</span>
                 <span><em className="seal-x-key is-num" aria-hidden="true">8</em>凶（数字变灰）</span>
                 <span><em className="seal-x-key is-dx">✕</em>大凶</span>
                 {zhu && cells.some((c) => c.judged && c.date >= todayStr && jiaMove(c.judged)) && <span><i className="alm-mv-key"><b className="is-up">↑</b><b className="is-down">↓</b></i>和{jiaWord}相合升了一等、不合降了一等</span>}
@@ -998,7 +998,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="seals">
                       {/* 第四轮 A-31：「最吉」只配上吉；次吉的最好一天写「本月最好」 */}
                       {bestDates.has(f.date) && tierOf(f) !== '平' && <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : '本月最好'}</em>}
-                      <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`}>{tierOf(f)}</em>
+                      <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(f)}>{tierOf(f)}</em>
                       {minnanJi(f.cautions) && <small className="alm-minnan">闽台通书另有忌</small>}
                     </span>
                   </button>
@@ -1021,7 +1021,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       <span className="d"><b>{Number(f.date.slice(8))}</b><small>{`周${WEEK[weekday(f.date)]}`}</small></span>
                       {/* 第五轮 F-35：印章写实际等级，「不算这几条时」放小字，免得一眼看成上吉 */}
                       <span className="t"><b className="v">实际：{tierOf(f)}（不算这几条时{f.zonghe!.unYear!.tier}）</b><small>农历{f.lunarLabel} · {f.ganzhi}日</small></span>
-                      <span className="seals"><em className="seal">{tierOf(f)}</em></span>
+                      <span className="seals"><em className="seal" data-lv={tierOf(f)}>{tierOf(f)}</em></span>
                     </button>
                   </li>
                 ))}
@@ -1185,7 +1185,7 @@ function YearList({ start, event, label, couple, zhu, today, onPick, hol, tw = f
           <b className="v">{v}</b>
           <small>{d.date.slice(0, 4)}年{d.lunarLabel ? ` · 农历${d.lunarLabel}` : ''}{hol?.(d.date) ? ` · ${holText(d.date, hol(d.date)!, tw)}` : ''}{note ? ` · ${note}` : ''}</small>
         </span>
-        <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`}>{tier}</em></span>
+        <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`} data-lv={tier}>{tier}</em></span>
       </button>
     </li>
   );
@@ -1365,7 +1365,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
         </label>
       )}
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
-      <ShareButtons image={j && ev ? async () => shareDayImage({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr: await shareUrl() }) : undefined} text={async () => shareText({ ...opts(), url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
+      <ShareButtons image={j && ev ? async () => dayImage({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr: await shareUrl() }) : undefined} text={async () => shareText({ ...opts(), url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
     </>
   );
   if (!member || error instanceof AlmanacLocked)
