@@ -1,12 +1,12 @@
 # 问卦•黄历 iOS 上架步骤（Capacitor 壳；RELEASE R5–R9）
 
-> 2026-12-07 · 分支 `claude/ios-shell`。本仓库环境是 Windows、Node 20，没有 Mac、Xcode，**iOS 工程尚未生成、未编译、未真机测试**。下面分三部分：已做的；创始人在各后台要做的（只写步骤与要填的值，密钥、密码不进仓库，不替创始人点同意条款或付款）；在 Mac 上要做的。
+> 2026-12-07 · 分支 `claude/ios-shell` 做了配置（当时在 Windows，未生成工程）。2026-12-10 · 分支 `claude/ios-app` 在 Mac（Xcode 27.2）上生成了 `apps/huangli/ios/`，模拟器编译、运行通过；**未签名、未真机测试****。下面分三部分：已做的；创始人在各后台要做的（只写步骤与要填的值，密钥、密码不进仓库，不替创始人点同意条款或付款）；在 Mac 上要做的。
 
 ## 1. 已在本仓库做好的
 
 | 项 | 位置 | 说明 |
 |---|---|---|
-| Capacitor 8 依赖 | `apps/huangli/package.json` | `@capacitor/core`、`@capacitor/ios` 8.3.8，`@capacitor/cli` 8.3.8（开发依赖），`@revenuecat/purchases-capacitor` 15.1.0（要求 Capacitor 8），`@capacitor-community/apple-sign-in` 7.1.0 |
+| Capacitor 8 依赖 | `apps/huangli/package.json` | `@capacitor/core`、`@capacitor/ios` 8.3.8，`@capacitor/cli` 8.3.8（开发依赖），`@revenuecat/purchases-capacitor` 15.1.0（要求 Capacitor 8），原生 Apple 登录改用工程自带插件 `ios/App/App/AppleSignIn.swift`（`@capacitor-community/apple-sign-in` 最新 7.1.0 锁在 Capacitor 7，与 8 解析冲突，2026-12-10 移除） |
 | 壳配置 | `apps/huangli/capacitor.config.ts` | `appId` = `com.wengualabs.huangli`，`appName` = 问卦•黄历，`webDir` = `dist` |
 | App 用的构建 | `npm run build:app`（`vite build --mode app`，读 `.env.app`）；`npm run ios:sync` = 构建＋`cap sync ios` | 接口走 `https://wengualabs.com/huangli/api`（页面在 `capacitor://localhost`，要写完整地址） |
 | 跨域 | `apps/huangli/wrangler.jsonc` `ALLOWED_ORIGINS` 加 `capacitor://localhost` | **合进主线、Worker 重新部署后才生效**；官网 Worker 转发 `/huangli/api/*` 时要把 `Origin` 与 CORS 响应头原样转过去（在 Wengua_Meihua 仓库，由官网会话核对） |
@@ -36,8 +36,8 @@
 
 | 参考名称 | 产品 ID | 时长 | 价格 | 推介优惠 |
 |---|---|---|---|---|
-| 黄历会员 包月 | `huangli.member.monthly` | 1 个月 | US$14.99 | 免费试用 3 天（新订阅者） |
-| 黄历会员 包年 | `huangli.member.yearly` | 1 年 | US$69.99 | 免费试用 3 天（新订阅者） |
+| 黄历会员 包月 | `huangli.member.monthly` | 1 个月 | US$5.99 | 免费，1 周（新订阅者；每账号一次，D-0023） |
+| 黄历会员 包年 | `huangli.member.yearly` | 1 年 | US$29.99 | 免费，1 周（新订阅者；每账号一次，D-0023） |
 
    每项填本地化显示名称与描述（例：「黄历会员（包月）」「按事选日、候选理由、典籍全文、推算工具」），上传审核截图（开通页截图即可）。
 3. App 信息 → App 隐私 → 数据收集（据现行代码如实填）：
@@ -55,7 +55,7 @@
 3. Entitlements → `huangli_member` → 挂上这两个 App Store 商品（**不要挂到 `member`**，D-0009）。
 4. Offerings → `huangli`（网页已有）→ 套餐 `$rc_monthly`、`$rc_annual` 各加上对应的 App Store 商品（与 Stripe 商品并列）。
 5. API keys → 复制 App Store 应用的 **Public SDK key（`appl_…`）**，交给在 Mac 上打包的人，写进 `apps/huangli/.env.app` 的 `VITE_REVENUECAT_IOS_KEY=`（公开值，可以提交；也可只在本机填）。
-6. 网页版的 3 天试用：Stripe 后台给两个 price 加 3 天试用（R9 待办），与 App Store 的推介优惠分开设。
+6. 网页版的 7 天试用：在 RevenueCat Web Billing（Stripe）给两个商品设 7 天试用，与 App Store 的推介优惠分开设。
 
 ## 3. 在 Mac 上要做的（Node ≥ 22、Xcode、CocoaPods 或 SPM）
 
@@ -83,7 +83,7 @@ Xcode 里：
 | T3 | 通过 Apple 登录 | 账号页点「通过 Apple 登录」 | 原生弹窗，登录后显示账号；不显示 Google |
 | T4 | 邮箱验证码登录 | 填邮箱收码 | 登录成功 |
 | T5 | 关 App 再开 | 杀进程重开 | 仍是登录状态 |
-| T6 | 开通（沙盒账号） | 开通页点包年 | App Store 付款弹窗，显示 3 天免费；买完会员生效（选日子出候选） |
+| T6 | 开通（沙盒账号） | 开通页点包年 | App Store 付款弹窗，显示 1 周免费；买完会员生效（选日子出候选） |
 | T7 | 恢复购买 | 退出登录→重登→恢复购买 | 会员恢复 |
 | T8 | 跨端 | 同账号在网页登录 | 网页也是会员 |
 | T9 | 梅花易数会员 | 只有梅花易数会员的账号 | 黄历会员功能可用（服务器 `membershipOf`），页面不出现梅花易数字样 |
@@ -92,3 +92,14 @@ Xcode 里：
 ## 5. 记录
 
 - 2026-12-07 · Claude（`claude/ios-shell`）：第 1 节代码与配置；`npx tsc --noEmit` 通过，`npx vitest run` 608 passed／1 skipped，`npm run build:site`、`npm run build:app` 通过。`npx cap add ios` 用 Capacitor 7 在 Windows 试过能生成工程，但 RevenueCat 插件要 Capacitor 8，而 Capacitor 8 的 CLI 要 Node ≥ 22（本机 20），所以工程留到 Mac 上生成，未入库。
+
+## 2026-12-10 · 在 Mac 上生成工程（分支 `claude/ios-app`）
+
+- `npx cap add ios`（Capacitor 8.3.8，Swift Package Manager），工程在 `apps/huangli/ios/App`；Bundle ID `com.wengualabs.huangli`，显示名「问卦•黄历」。
+- 图标：`brand/huangli/png/huangli-app-icon-1024.png` 去掉透明通道后放进 AppIcon。
+- `App.entitlements`：Sign in with Apple；两套构建设置都指向它。
+- iOS 27 SDK 要求 UIScene 生命周期：Info.plist 加 `UIApplicationSceneManifest`，`AppDelegate.swift` 加 `SceneDelegate`（链接回调转给 Capacitor）。
+- `AppleSignIn.swift`：`MainViewController`（Main.storyboard 指向它）注册自带的 `AppleSignIn` 插件，前端 `src/services/native.ts` 用 `registerPlugin('AppleSignIn')`。
+- 模拟器（iPhone 18 Pro，iOS 27）：编译通过；今日、选日子、登录页与网页版一致；登录页不显示 Google；点「通过 Apple 登录」已调到系统登录服务，因未签名返回 AKAuthenticationError -7026（缺权限），签名后再测。
+- 接口：App 页面来源是 `capacitor://localhost`，`wrangler.jsonc` 的 `ALLOWED_ORIGINS` 已含它，**合进主线、Worker 重新部署后才生效**；在那之前 App 里显示「黄历暂时连不上」。
+- 构建：`cd apps/huangli && npm run ios:sync`，再用 Xcode 打开 `ios/App/App.xcodeproj`，选团队 MQCLK7GGD2 签名。

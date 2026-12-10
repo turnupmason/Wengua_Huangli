@@ -1,5 +1,14 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-10 · 问卦•黄历 iPhone 版：在 Mac 上生成工程，模拟器跑通（分支 claude/ios-app；规则与等级不改）
+- 合并 `claude/ios-shell`（12-07 的 Capacitor 8 配置、App 内购、原生 Apple 登录）进现行版本；iPhone 版就是网页版原样套壳，界面、功能一致。
+- `npx cap add ios` 生成 `apps/huangli/ios/`：黄历图标（去透明通道）、启动画面改成页面纸色（浅色 #f4ecd6、深色 #171511，原是 Capacitor 标志）、Sign in with Apple 权限。
+- iOS 27 SDK 要求 UIScene 生命周期，不加一启动就被关：补 `SceneDelegate` 与 Info.plist 的场景配置。
+- `@capacitor-community/apple-sign-in` 最新版锁在 Capacitor 7、与 8 冲突，改用工程自带的 `AppleSignIn.swift` 小插件，前端接口不变。
+- App 里的会员说明说 App Store 付款、在 iPhone 设置里取消，不显示网页付款方式与汇率估算；不显示 Google 登录与「回官网」。
+- 验证：tsc 通过；vitest 1650 通过 1 跳过；`npm run build:app`、`xcodebuild`（模拟器）通过；iPhone 18 Pro 模拟器看过今日、选日子、登录页（连本机开发服务器）；Apple 登录已调到系统服务，未签名返回 -7026，待签名后测。
+- 未做：签名、真机、沙盒内购；线上接口要合进主线后才放行 App 来源（`capacitor://localhost`）。
+
 ## 2026-12-10 · 合并七天试用进界面改版；App 全部界面文案删自言自语、删啰嗦（分支 claude/merge-qiming-ui；规则与等级不改）
 - 合并 `claude/qiming`（D-0023 订阅先免费试用 7 天、规则集 1.27.0、第六轮修复）进界面改版：底栏四格「今日／选日子／日课单／典籍」，日课单人人可见，去掉改版加的「师傅版」开关；分享走全站预览层，样式用改版的底部抽屉。
 - 表单标签「丈夫（爸爸）的生日（建议填）」不再被拆错（`hint()` 从结尾配对括号）；今日页常看测试固定北京时区（纽约时区下 qiming 上也失败）。
