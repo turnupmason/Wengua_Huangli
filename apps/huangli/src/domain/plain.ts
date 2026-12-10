@@ -737,12 +737,13 @@ const ANIMAL_OF: Record<string, string> = Object.fromEntries([...'子丑寅卯�
  * 「我家」生年干支 → 「谁的」：天干、地支各对上丈夫（单身是你）或妻子；两人相同时说「你们俩」。
  * zhu 只有生年干支（生日不在这里）。
  */
-export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string]; her?: string } | undefined, single = false): Record<string, string> {
+export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string]; her?: string; wang?: string } | undefined, single = false): Record<string, string> {
   const [a, b] = zhu?.who ?? (single ? ['你', '你'] : ['丈夫', '妻子']);
   // 事主、女主人两个角色也按 who 称呼（「我家」改了称呼、准备结婚或以妻子为主，B-11、B-12、B-19）
   // 第六轮 B-15、C-05：女主人按本人（her）取，不按换位后的第二格
   const out: Record<string, string> = zhu?.who ? { 事主: a, 女主人: zhu.her ?? b } : {};
-  for (const [gz, who] of [[zhu?.gz, a], [zhu?.nv, b]] as const)
+  // 第六轮回归 C-18：过世的人的生年（wang，1.27.0 起单发）也认得出是谁
+  for (const [gz, who] of [[zhu?.gz, a], [zhu?.nv, b], [zhu?.wang, '过世的人']] as const)
     for (const c of gz ?? '') out[c] = out[c] && out[c] !== who ? '你们俩' : who;
   return out;
 }

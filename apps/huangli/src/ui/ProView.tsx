@@ -14,7 +14,7 @@ import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
-import { NOON_NOTE, bannedHours, bestHours, evFlawed, hourBads, hourTag, hourWhy, hourWindow, jieTag, windowText } from '../domain/hourSay';
+import { NOON_NOTE, afterLabel, bannedHours, bestHours, evFlawed, hourBads, hourTag, hourWhy, hourWindow, jieTag, windowText } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
@@ -1044,7 +1044,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {tsMonths.length > 0 && <p className="pro-why">家有孕妇：农历{tsMonths.join('、')}胎神在卧房的床{tsDays.length === good.length ? '，这几个月的候选都碰上' : `（${tsDays.length} 天碰上）`}；在意的话，{it.id === 'anzao' ? '安灶' : '安床'}可以提前或延后到别的月份，或搬家时床先不动（只作提醒，等级不变）。</p>}
           {choice.from && <button type="button" className="pro-later" onClick={() => onLater(undefined)}>回到委托的月份</button>}
           {/* 第五轮 G-75：最该避开的一天折起来、说得轻些（同选日子）；G-15：「你家」写实际是谁 */}
-          <RankCard rank={rank} label={it.label} scope={`${months.length} 个月内`} owners={owners} foldWorst gentle={grave} say={(s, d) => hdDay(proSay(placeXz(s, { ...place, date: d }))).replace(/这天是黄道吉日/g, '这天是黄道日').replace(/你家人|你家/g, c.type === 'marriage' ? '新人' : hourWho)} onPick={jump} near={near && !urgent ? { tag: '最近的好日子', text: (d) => `${bound!.label}之后最近的好日子（等级是「${tierOf(d)}」${TIERS.indexOf(tierOf(d)) > 1 ? '，之后没有次吉以上的' : ''}；等级更好的在下面列表里）` } : undefined} heed={(d) => [c.pregnant && taishenMonthWarn(d.lunarLabel, it.id) ? `这个月胎神在床，${it.id === 'anzao' ? '安灶' : '安床'}可提前或延后` : '', dueNear(c, it.id, d.date)].filter(Boolean)} />
+          <RankCard rank={rank} label={it.label} scope={`${months.length} 个月内`} owners={owners} foldWorst gentle={grave} say={(s, d) => hdDay(proSay(placeXz(s, { ...place, date: d }))).replace(/这天是黄道吉日/g, '这天是黄道日').replace(/你家人|你家/g, c.type === 'marriage' ? '新人' : hourWho)} onPick={jump} near={near && !urgent ? { tag: '最近的好日子', text: (d) => `${bound!.label}之后最近的好日子（等级是「${tierOf(d)}」${TIERS.indexOf(tierOf(d)) > 1 ? '，之后没有次吉以上的' : ''}；等级更好的在下面列表里）` } : undefined} heed={(d) => [c.pregnant && taishenMonthWarn(d.lunarLabel, it.id) ? `这个月胎神在床，${it.id === 'anzao' ? '安灶' : '安床'}可提前或延后` : '', dueNear(c, it.id, d.date), /* 第六轮回归 rB 新发现：开业开店日课最吉卡也提醒冲合伙人 */ ...(isShop(c.type) ? chongFamilyOf({ family: c.family?.filter((p) => p.rel === '合伙人') }, d.ganzhi).map((w) => `这天冲合伙人${w}，只作提醒、不降等`) : [])].filter(Boolean)} />
           {good.length > 0 && (
             <ul className="pro-cands">
               {shownCands.map((d, k) => dayCard(d, true, k > 0 && d.date !== choice.date))}
@@ -1683,6 +1683,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   if (!data) return <p className="pro-why">{error ? errText(error, '时辰') : '正在排这一天的时辰…'}</p>;
   // 第五轮 G-44：这件事的时段（白天）里的才列在前面；时段外的（夜里、清早）折起来，不排第一
   const inWin = hours; // 已去掉时段外与犯本事专门忌的（第五轮 C-05）
+  const afterOk = (data.hours ?? []).filter((h) => jieTag(h).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(h.verdict) && !ban.has(h.zhi));
   const outWin = outer;
   // 第五轮 C-35：白天（7–17 点）没有吉时也说一句
   const noDaytime = inWin.length > 0 && !inWin.some((h) => '辰巳午未申'.includes(h.zhi));
@@ -1704,7 +1705,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {/* 第五轮 C-27：定的是今天、推荐的时辰都已经过了，直说 */}
       {date === ymd(new Date()) && inWin.length > 0 && inWin.every((h) => 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) + 1 <= new Date().getHours()) && <span>这是今天：推荐的时辰都已经过了，今天还要办的，{self}。</span>}
       {noDaytime && <span>这天白天（7–17 点）没有吉时；白天搬东西、做准备不算，{event === 'banjia' ? '入宅（进门、开火）' : '正式办的那一下'}放在下面的时辰即可。</span>}
-      {inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : `这一天没有特别好的时辰，${self}。`}</span>}
+      {inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {/* D-0023 第 15 点：满月酒、百日晚宴开席不择时 */}
       {event === 'manyue' && <span>满月酒、百日晚上开席的，开席不择时；下面是白天办（剃头、拜神、请客）的好时辰。</span>}
       {outWin.length > 0 && (

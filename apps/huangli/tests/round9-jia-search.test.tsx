@@ -50,7 +50,8 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
 describe('第六轮 Q 区：常见说法补上、说明对路', () => {
   it('Q-02 考试面试类', () => {
     for (const q of ['报名', '教练证', '考车牌', '国考', '省考', '事业编', '考研', '答辩']) expect(ids(q), q).toEqual(['kaoshi']);
-    for (const q of ['面签', '签证']) expect(ids(q), q).toEqual(['kaoshi']);
+    expect(ids('面签')).toEqual(['kaoshi']);
+    expect(ids('签证')).toEqual(['kaoshi', 'chuxing']); // 第六轮回归 rL：办签证不是面谈，另给出行
     expect(ids('签offer')).toEqual(['shangren']);
   });
   it('Q-03 开店类：开业开张排第一，「健身房」不让整句判成没有，「开工作室」不再说「开工」', () => {

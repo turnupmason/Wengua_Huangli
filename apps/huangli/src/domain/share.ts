@@ -4,7 +4,7 @@
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
-import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
+import { afterLabel, bannedHours, bestHours, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
 const WEEK = '日一二三四五六';
@@ -23,22 +23,23 @@ export { isDayHour };
  * ban：这天提醒「时辰勿取」的（不推荐）；win：这件事的推荐时段（hourSay.ts hourWindow）。时段里没有大吉、吉时说「能用的」次吉；
  * 上午（辰巳午）没有可用的，再给上午不凶的「平」（第四轮 C-07，u3）。
  */
-export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>)[], ban?: Set<string>, win?: string): string | undefined {
+export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>)[], ban?: Set<string>, win?: string, ev?: string): string | undefined {
   if (!hours?.length) return undefined;
   const { hours: best, fallback } = bestHours(hours, ban, win);
   // 第五轮 E-35：按钟点先后写（按推荐度排，长辈以为写错了）
   const pick = byClock(best);
-  if (!fallback) return `好时辰：${pick.map(recLabel).join('、')}`;
-  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h));
-  const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
+  const rec = (h: (typeof hours)[number]) => recLabel(h, ev);
+  if (!fallback) return `好时辰：${pick.map(rec).join('、')}`;
   const span = windowText(win ?? '辰巳午未申酉戌');
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
-  // 第六轮 F-62：一个好时辰都没有时，分享里也给退路——先给时段里不凶的；没有就写时段外能用的（C-08，我家组）；都没有直说另挑一天
-  const w = win ?? '辰巳午未申酉戌';
-  const calm = am ? [] : byClock(hours.filter((h) => w.includes(h.zhi) && !/凶/.test(h.verdict) && !ban?.has(h.zhi) && !jieTag(h))).slice(0, 2);
-  const night = pick.length ? [] : byClock(nightGood(hours, ban, win));
-  const way = am ? '' : calm.length ? `；不凶的有${calm.map((h) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`).join('、')}` : night.length ? `；能用的只在时段外：${night.map(hourLabel).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
-  return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}${way}`;
+  // 第四轮 C-07：次吉里没有上午的，再给上午不凶的「平」
+  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h));
+  if (pick.length) return `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${rec(h).slice(0, -1)}，次吉）`).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
+  // 第六轮 F-62、C-08（回归）：一个都没有时，和页面「按你挑时辰」同一份（usableWhenNone）：时段里不凶的 → 交节后段 → 时段外能用的 → 直说
+  const u = usableWhenNone(hours, ban, win);
+  const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
+  const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${u.after.map(afterLabel).join('、')}` : u.out.length ? `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
+  return `${span}没有好时辰${way}`;
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
@@ -444,7 +445,7 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   const items = heedItems(o.judged, why, { ev: o.ev, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph });
   // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
   const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);
-  const hl = isGood(o.judged) ? hoursLine(o.hours, ban, o.win) : undefined;
+  const hl = isGood(o.judged) ? hoursLine(o.hours, ban, o.win, o.ev) : undefined;
   const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win) : '';
   return {
     why,
