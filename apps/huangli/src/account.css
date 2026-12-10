@@ -34,7 +34,7 @@ html.acct-open { overflow: hidden; }
 }
 @keyframes acct-fade { from { opacity: 0; } }
 @keyframes acct-up { from { transform: translateY(24px); opacity: 0; } }
-@media (prefers-color-scheme: dark) { .acct-backdrop { background: rgba(0, 0, 0, 0.66); } .acct { border: 1px solid var(--rule-2); } }
+@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: rgba(0, 0, 0, 0.66); } .acct { border: 1px solid var(--rule-2); } }
 @media (prefers-reduced-motion: reduce) { .acct-backdrop, .acct { animation: none; } }
 
 .acct-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px; }
@@ -62,7 +62,7 @@ html.acct-open { overflow: hidden; }
 .acct-google { border: 1px solid var(--rule-2); background: #fff; color: #1f1f1f; }
 .acct-phone-btn { border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); }
 .acct-phone-btn[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); }
-@media (prefers-color-scheme: dark) { .acct-apple { background: #fff; color: #000; } }
+@media screen and (prefers-color-scheme: dark) { .acct-apple { background: #fff; color: #000; } }
 .acct-social button:disabled, .acct-primary:disabled { opacity: 0.55; cursor: default; }
 .acct-or { display: flex; align-items: center; gap: 12px; margin: 16px 0 !important; color: var(--mo-3); font-size: var(--fs-sm); }
 .acct-or::before, .acct-or::after { content: ''; flex: 1; height: 1px; background: var(--rule-2); }

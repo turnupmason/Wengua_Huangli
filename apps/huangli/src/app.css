@@ -12,7 +12,7 @@
   --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .app, .app .alm-page {
     --xuan: #171511; --card: #221f19; --leaf: #1c1a15; --mo: #ede3c8; --mo-2: #cfc4aa; --mo-3: #a39880; --rule: rgba(237, 227, 200, 0.12); --rule-2: rgba(237, 227, 200, 0.22);
     --ji: #6db585; --ji-bg: rgba(109, 181, 133, 0.16); --xiong: #e8705f; --xiong-bg: rgba(232, 112, 95, 0.14); --jin: #c9a86a; --zhu: #ede3c8; --zhu-2: #fff;
@@ -31,7 +31,7 @@
 /* 绿、红、金实底上的字：浅色白字，深色深字（宜忌圆章、等级章、会员章） */
 .app :is(.leaf-yiji i, .leaf-verdict b, .acct-status .acct-badge) { color: var(--on-ji); }
 html, body { margin: 0; background: #f4ecd6; }
-@media (prefers-color-scheme: dark) { html, body { background: #171511; } }
+@media screen and (prefers-color-scheme: dark) { html, body { background: #171511; } }
 * { box-sizing: border-box; }
 .app { min-height: 100vh; background: var(--xuan); color: var(--mo); font-family: var(--sn); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -113,7 +113,7 @@ html[data-fs='3'] { font-size: 150%; }
 .alm-bar small { font-size: var(--fs-sm); white-space: nowrap; }
 .alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 深色模式：浮条跟页面同一色系（原来是米色底，跟深色页面脱节；AI 用户 n4） */
-@media (prefers-color-scheme: dark) { .alm-bar { background: #2a261f; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
+@media screen and (prefers-color-scheme: dark) { .alm-bar { background: #2a261f; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
 
 /* 详情：通用与专项、展开细节、分享 */
 .alm-scope { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
@@ -687,12 +687,12 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 @media (min-width: 681px) { .app { --fs-xs: 0.875rem; } }
 /* L-43：邻月格、占位字、简繁分隔符对比度 */
 .app .alm-page { --mo-3: #6e675b; }
-@media (prefers-color-scheme: dark) { .app .alm-page { --mo-3: #a39880; } }
+@media screen and (prefers-color-scheme: dark) { .app .alm-page { --mo-3: #a39880; } }
 .app-zt i { opacity: 0.85; }
 /* L-36：等级小框（次吉）字不小、颜色不淡 */
 .app .seal { font-weight: 600; }
 /* L-18：深色模式「大凶 · 不宜」用红字，凶格红字亮一点 */
-@media (prefers-color-scheme: dark) { .app, .app .alm-page { --xiong: #e8705f; } }
+@media screen and (prefers-color-scheme: dark) { .app, .app .alm-page { --xiong: #e8705f; } }
 .app b.alm-tier-ji { color: var(--xiong); }
 .app b.alm-tier-yi { color: var(--ji); }
 /* L-41：推算页各卡标题改 h2，样子照旧 */

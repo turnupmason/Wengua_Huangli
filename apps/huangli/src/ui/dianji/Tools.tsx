@@ -314,8 +314,8 @@ function HehunTool() {
               <p className="dj-lead">这些都是老辈的合婚方法，只作参考；已经结婚或决定要结婚的，看看就好，不必因此改主意。</p>
               <h4 className="dj-h4">两人五行能不能互补</h4>
               <p className="dj-lead">每个人的八字（出生年、月、日、时）有八个字，各属金、木、水、火、土，有的多、有的缺。古人合婚很看重两人能不能互补：一方缺的，另一方正好有，在一起就能补足。</p>
-              <p className="qm-wx">男方：{WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)}</p>
-              <p className="qm-wx">女方：{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
+              <p className="qm-wx is-who"><b>男方</b>{WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)}</p>
+              <p className="qm-wx is-who"><b>女方</b>{WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)}</p>
               <p className="dj-lead">{res.hubu.text}书中说，更细的看法是各自最需要哪一种五行（叫「用神」），要请懂行的师傅看完整八字。</p>
               <h4 className="dj-h4">各种老方法的结果（好的在前，要留意的在后）</h4>
               {/* 孤辰寡宿只看一方生日，不算进两人的条数（D-0021 第 30 条，第四轮 I-33） */}
@@ -647,7 +647,7 @@ function ZuoqiTool() {
                     <tr key={x.label} className={x.date < nowParts().date ? 'is-past' : undefined}>
                       <td>{x.label}</td>
                       <td>第 {x.day} 天</td>
-                      <td>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}{lunar(x.date) && <small className="dj-zq-lunar">{lunar(x.date)}</small>}{x.date < nowParts().date && '，已过'}</td>
+                      <td><span className="dj-zq-day">{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日</span> <span className="dj-zq-day">星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}</span>{lunar(x.date) && <small className="dj-zq-lunar">{lunar(x.date)}{x.date < nowParts().date && ' · 已过'}</small>}{!lunar(x.date) && x.date < nowParts().date && '，已过'}</td>
                     </tr>
                   ))}
                 </tbody>

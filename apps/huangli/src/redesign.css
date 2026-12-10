@@ -55,7 +55,7 @@
 }
 .app :is(.today-share button, .alm-snap button, .qm-pz button, .alm-calnote button, .alm-wait button):hover { border-color: var(--mo); }
 .app .alm-bar button { background: var(--xuan); color: var(--mo); border-radius: 10px; } /* 浮条是墨底，按钮反过来用纸色 */
-@media (prefers-color-scheme: dark) { .app .alm-bar button { background: var(--zhu-bg); color: var(--on-zhu); } }
+@media screen and (prefers-color-scheme: dark) { .app .alm-bar button { background: var(--zhu-bg); color: var(--on-zhu); } }
 .app :is(.pro-acts button[aria-pressed='true'], .alm-year-wk button[aria-pressed='true']) { border-color: var(--mo); background: var(--zhu-soft); color: var(--mo); box-shadow: inset 0 0 0 1px var(--mo); }
 .app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
 
@@ -498,3 +498,33 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app input[type='date'] { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
 .app input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .app .dj-zq-lunar { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
+
+/* 配名候选：不是「吉」的标记——浅边卡、名字宋体、序号墨三 */
+.app .qm-pz li { border-color: var(--rule-2); }
+.app .qm-pz-name .qm-rank { color: var(--mo-3); font-weight: 400; }
+.app .qm-pz-name b { font-family: var(--hd); letter-spacing: 0.08em; }
+/* 五行数：五格等宽一行排下，不剩一个掉到下一行；合婚前面加「男方」「女方」一列 */
+.app .qm-wx { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.app .qm-wx.is-who { grid-template-columns: auto repeat(5, minmax(0, 1fr)); }
+.app .qm-wx.is-who > b { padding-right: 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
+.app .qm-wx span { padding: 4px 0; text-align: center; white-space: nowrap; border-radius: 4px; }
+/* 合婚各法的等级是章：方角 4，与日子等级章一致 */
+.app :is(.v-吉, .v-中, .v-凶, .v-资料, .v-参考) > em, .app .dj-hehun-item :is(h2, h3, header) em { border-radius: 4px; }
+.app details.dj-fold > .dj-hehun-item + .dj-hehun-item { margin-top: 12px; }
+/* 结果下面的分享、复制、打印：手机上排成整齐的两列，打印占一行 */
+@media (max-width: 560px) {
+  .app .dj-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .app .dj-share button { width: 100%; }
+  .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
+}
+/* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
+.app .dj-zx-best li { border-color: var(--rule-2); }
+.app .dj-zx-best .dj-zx-rank { color: var(--mo-3); font-weight: 400; }
+.app .dj-zx-best b { font-family: var(--hd); }
+.app .dj-zq-day { white-space: nowrap; }
+/* 深色模式只管屏幕；打印一律浅色纸面（深色模式下打印合婚、日课不再出深底色块） */
+@media print { .app { color-scheme: light; } }
+/* 「会员」「可免费试 1 次」小标：说明而非提醒——描边小章、墨二，不抢标题 */
+.app .alm-member-tag { padding: 0 6px; border-radius: 4px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 500; vertical-align: 0.15em; }
+/* 分享预览：图多高框就多宽，不再左右留白条；图本身带细边与淡影，像一张纸 */
+.share-sheet-box img { width: auto; max-width: 100%; height: auto; justify-self: center; object-fit: initial; border-radius: 6px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); }
