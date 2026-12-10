@@ -1,5 +1,14 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-10 · 问卦•黄历 iPhone 版：在 Mac 上生成工程，模拟器跑通（分支 claude/ios-app；规则与等级不改）
+- 合并 `claude/ios-shell`（12-07 的 Capacitor 8 配置、App 内购、原生 Apple 登录）进现行版本；iPhone 版就是网页版原样套壳，界面、功能一致。
+- `npx cap add ios` 生成 `apps/huangli/ios/`：黄历图标（去透明通道）、启动画面改成页面纸色（浅色 #f4ecd6、深色 #171511，原是 Capacitor 标志）、Sign in with Apple 权限。
+- iOS 27 SDK 要求 UIScene 生命周期，不加一启动就被关：补 `SceneDelegate` 与 Info.plist 的场景配置。
+- `@capacitor-community/apple-sign-in` 最新版锁在 Capacitor 7、与 8 冲突，改用工程自带的 `AppleSignIn.swift` 小插件，前端接口不变。
+- App 里的会员说明说 App Store 付款、在 iPhone 设置里取消，不显示网页付款方式与汇率估算；不显示 Google 登录与「回官网」。
+- 验证：tsc 通过；vitest 1650 通过 1 跳过；`npm run build:app`、`xcodebuild`（模拟器）通过；iPhone 18 Pro 模拟器看过今日、选日子、登录页（连本机开发服务器）；Apple 登录已调到系统服务，未签名返回 -7026，待签名后测。
+- 未做：签名、真机、沙盒内购；线上接口要合进主线后才放行 App 来源（`capacitor://localhost`）。
+
 ## 2026-12-10 · 合并七天试用进界面改版；App 全部界面文案删自言自语、删啰嗦（分支 claude/merge-qiming-ui；规则与等级不改）
 - 合并 `claude/qiming`（D-0023 订阅先免费试用 7 天、规则集 1.27.0、第六轮修复）进界面改版：底栏四格「今日／选日子／日课单／典籍」，日课单人人可见，去掉改版加的「师傅版」开关；分享走全站预览层，样式用改版的底部抽屉。
 - 表单标签「丈夫（爸爸）的生日（建议填）」不再被拆错（`hint()` 从结尾配对括号）；今日页常看测试固定北京时区（纽约时区下 qiming 上也失败）。
@@ -343,6 +352,13 @@
 - 选日子：手机上选定一件事后，选事区收成一行「要办的事：××｜换一件事」，日历直接露出；点「换一件事」再展开全部分组。页头收小。
 - 典籍阅读：手机上篇目不再套小滚动框、每条点按区 44px；从篇目点进某一篇时，正文排在篇目表前面；正文 16.5px、行距 1.9。
 - 验证：npx vitest run 608 passed／1 skipped；npm run build:site 通过；浏览器 320、375、390、412 宽和 1280 桌面逐页看过（今日、选日子、婚嫁、出日课、典籍、书页、推算、合婚），均无横向滚动。e2e/flow.cjs、pro.cjs 本机无 Playwright，未跑。
+## 2026-12-07 · iOS 壳准备（分支 claude/ios-shell；网页行为不变，未上架）
+- Capacitor 8 壳配置（`apps/huangli/capacitor.config.ts`，appId `com.wengualabs.huangli`，名称 问卦•黄历）；`npm run build:app`／`ios:sync`，App 构建读 `.env.app`，接口走 https://wengualabs.com/huangli/api。
+- App 内购：iOS 壳里自动换用 RevenueCat iOS SDK（`store.ts` nativeStore），只卖黄历两个商品、权益 huangli_member，含恢复购买；App 里不走网页付款。
+- 原生「通过 Apple 登录」（`native.ts`），iOS 壳里不显示 Google；「官网」链接在壳里不显示。
+- 黄历 Worker `ALLOWED_ORIGINS` 加 `capacitor://localhost`（合进主线部署后生效）。
+- 上架步骤、各后台要填的值、真机核对表：docs/ios/IOS.md；RELEASE R6–R8 已更新。
+- 验证：npx tsc --noEmit；npx vitest run 608 passed／1 skipped；npm run build:site、build:app 通过。**iOS 工程未生成、未真机测试**（Capacitor 8 CLI 要 Node ≥ 22，需 Mac）。
 
 ## 2026-12-07 · 网页版上线最新版；典籍、推算在线上可用；手机窄屏不溢出
 - 创始人「修复完部署啊，肯定最新的」：主线 claude/huangli-bootstrap 推送后由 Cloudflare 自动部署 wengua-huangli；线上 /huangli/api/almanac/ziliao 已是 1.18.0 时辰口径。

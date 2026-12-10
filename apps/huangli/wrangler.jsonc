@@ -10,7 +10,7 @@
     // 原问卦项目的公开 URL 与 publishable key（非密钥，与原仓库 apps/mobile/wrangler.jsonc 相同）：问卦账号与会员共用。
     "SUPABASE_URL": "https://yjrldtbxorarrfkndzzt.supabase.co",
     "SUPABASE_ANON_KEY": "sb_publishable_9CKsmwIBXhXb3Z7_kZwFGw__cZWV2uC",
-    "ALLOWED_ORIGINS": "https://wengualabs.com"
+    "ALLOWED_ORIGINS": "https://wengualabs.com,capacitor://localhost"
   },
   // 非主线分支的 Cloudflare 构建跑 `wrangler preview`，必须有这一段。预览一律不接账号：空值时服务器把所有人当免费、不放跨站。
   "previews": {

@@ -9,10 +9,10 @@
 | R3 | 官网接入 `/huangli` 介绍页、`/huangli/app/` 转发与首页「黄历」入口 | 原仓库单独分支，见 docs/site/INTEGRATION.md | **2026-12-07 已上线**：原仓库 main `3dcbb35`、`87df399`；线上实测 `/`、`/huangli/`、`/huangli/app/`、`/huangli/api/*` 正常 |
 | R4 | Supabase：在 Authentication → URL Configuration 加黄历网页版回跳地址 | 地址 `https://wengualabs.com/huangli/app/` | 不需要：已有 `https://wengualabs.com/**` |
 | R5 | 客户端登录界面接入（Apple、Google、邮箱验证码、内部号密码、手机号） | 已迁（`src/services/accounts.ts`、`src/ui/AccountSheet.tsx`）；需 `VITE_SUPABASE_*`，Supabase 后台 Redirect URLs 加黄历网址；真账号待验证 | 已开发待验证 |
-| R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple | 团队 MQCLK7GGD2 管理员 | 未执行 |
-| R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议） | R6 | 未执行 |
-| R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode（本环境没有） | 未开发 |
-| R9 | 黄历内购商品：`huangli.member.monthly` $5.99、`huangli.member.yearly` $29.99，3 天免费试用（D-0017，2026-12-07 由 $14.99／$69.99 改）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购待壳 |
+| R6 | iOS：Apple Developer 新建 App ID `com.wengualabs.huangli`（建议），开 Sign in with Apple；Supabase 的 Apple Client IDs 加上它 | 团队 MQCLK7GGD2 管理员 | 未执行（步骤见 docs/ios/IOS.md 2.1、2.2） |
+| R7 | App Store Connect 新建 App「问卦•黄历」，SKU `huangli-ios`（建议）。现有的 App 记录「问卦 · 梅花易数」（iOS 1.0 准备提交）留给梅花易数，黄历另开一条（创始人 2026-12-10） | R6 | 未执行（步骤、内购商品表、App 隐私填法见 docs/ios/IOS.md 2.3） |
+| R8 | Capacitor 壳：`npx cap add ios`，`appId` = R6，`appName` = 问卦•黄历；Keychain 与登录回调、推送、关联域名、恢复购买逐项核对 | Mac + Xcode | 未开发 |
+| R9 | 黄历内购商品：`huangli.member.monthly` $5.99、`huangli.member.yearly` $29.99，先免费试用 7 天、每个账号一次（App Store 里设「推介促销优惠：免费，1 周」；D-0023 2026-12-09 由 3 天改；价格 D-0017）；RevenueCat 新建权益 `huangli_member`，只挂这两个商品，**不挂 `member`**；黄历单独的 Offering；黄历 Worker 设密钥 `REVENUECAT_SECRET_KEY` 查该权益（D-0009）。网页端代码已做：`src/services/store.ts`（只读 Offering `huangli`）、`server/almanac.ts` `membershipOf`（梅花易数会员或 `huangli_member`） | R7；RevenueCat 后台 | 网页已验证（2026-12-07 Stripe 沙盒测试卡：黄历月度开通，`huangli_member` 生效，梅花易数 `member` 未生效）；正式 Worker 不认沙盒购买（`REVENUECAT_ALLOW_SANDBOX` 不设）；3 天试用未设；App 内购待壳 |
 | R10 | 生产数据库迁移（如需黄历专用表） | 目前不需要 | — |
 | R11 | 黄历 Worker 设密钥 `SHARE_SIGNING_KEY`（随机长串，`npx wrangler secret put SHARE_SIGNING_KEY`）：选日子分享链接的签名（D-0022 第 33 点，`server/shareSign.ts`）。不设时分享链接不带签名，收件人打开只引导自己查、不显示等级；换密钥后旧链接核对不上 | R2 | 未执行 |
 

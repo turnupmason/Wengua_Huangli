@@ -26,12 +26,14 @@ import {
   type CloudUser,
 } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
+import { isNative, signInWithAppleNative } from '../services/native';
 import { purchaseProvider as store } from '../services/store';
 
 export type AccountReason = 'account' | 'join';
 
 // 网页版放在 wengualabs.com/huangli/app/：页脚与账号页底部给一个回官网的入口（第三轮 L-11：顶栏不放）；原生壳里不显示（本地开发也显示，方便看）。
-export const ON_SITE = typeof location !== 'undefined' && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+// iOS 壳里页面是 capacitor://localhost，也叫 localhost，所以先认 http(s)。
+export const ON_SITE = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && /(^|\.)wengualabs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 
 /** 从任何页面打开账号页；'join' 表示是为开通会员来的。 */
 export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
@@ -176,7 +178,8 @@ function SignIn() {
       setBusy(false);
     }
   };
-  const social = (m: 'apple' | 'google') => run(async () => (await signInWith(m), null), '登录未完成，请重试。');
+  // iOS 壳：Apple 用原生登录；Google 网页跳转回不到 App，不显示（native.ts）。
+  const social = (m: 'apple' | 'google') => run(async () => (await (isNative() && m === 'apple' ? signInWithAppleNative() : signInWith(m)), null), '登录未完成，请重试。');
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (step.via === 'password') {
@@ -234,10 +237,12 @@ function SignIn() {
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
           通过 Apple 登录
         </button>
+{!isNative() && (
         <button type="button" className="acct-google" disabled={busy} onClick={() => social('google')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9C3.9 20.6 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
           使用 Google 登录
         </button>
+        )}
       </div>
       <p className="acct-or"><span>或</span></p>
       <form className="acct-form" onSubmit={submit} noValidate>
@@ -402,11 +407,11 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
               );
             })}
           </div>
-          {approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
-          {!store.available && <p className="acct-note">网页付款尚未接入，请稍后再来。</p>}
-          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。`}</p>}
+          {!isNative() && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
+          {!store.available && <p className="acct-note">{isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。'}</p>}
+          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`}</p>}
           <p className="acct-muted">{TRIAL_NOTE}</p>
-          <p className="acct-muted">{PAY_NOTE}</p>
+          {!isNative() && <p className="acct-muted">{PAY_NOTE}</p>}
           <Refund />
           <p className="acct-muted">{FREE_NOTE}</p>
         </>

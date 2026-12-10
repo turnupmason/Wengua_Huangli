@@ -1,0 +1,33 @@
+{
+  "originHash" : "5141a2598e3464cbf8ae868cef6840ef38ef914bb837408a5d5dfe4db0fe9d90",
+  "pins" : [
+    {
+      "identity" : "capacitor-swift-pm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ionic-team/capacitor-swift-pm.git",
+      "state" : {
+        "revision" : "8be9e084cb0bc82afca5d299210396c53b37346a",
+        "version" : "8.3.8"
+      }
+    },
+    {
+      "identity" : "purchases-hybrid-common",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-hybrid-common.git",
+      "state" : {
+        "revision" : "fff485e09dce800de183bcd922979ec3ce66dc64",
+        "version" : "21.3.0"
+      }
+    },
+    {
+      "identity" : "purchases-ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-ios-spm",
+      "state" : {
+        "revision" : "f526476bcdbcb460a1948ccf25de8755406e357c",
+        "version" : "5.106.0"
+      }
+    }
+  ],
+  "version" : 3
+}
