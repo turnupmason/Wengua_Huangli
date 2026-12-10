@@ -560,7 +560,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
   };
   const zheng = hit.filter((h) => h.zheng).map((h) => h.name);
   // 第六轮回归 rB 新发现：被冲的家里人（如正冲的外婆）在原因里没提到的，一并说
-  const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => `${h.name}${h.zheng ? `（${f.chongGanzhi}年生，正冲）` : ''}`).join('、') : '';
+  const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => h.name).join('、') : '';
   // 第五轮 H-15：祭祀、祈福按你家不太合适时，说日常上香不受影响（台湾家里天天拜拜）
   const xiang = less.some((x) => x === '祭祀拜神' || x === '祈福还愿');
   return (
