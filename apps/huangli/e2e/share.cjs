@@ -108,7 +108,13 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await e.page.goto(M + '/#/tuisuan/hehun');
     await btn(e.page, '用我家的生日').click();
     await e.page.locator('button[type=submit]').first().click();
-    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '分享图片').click()]);
+    // 第六轮回归 E-11：合婚页也先出预览，点「保存图片」才下载；u2：下载后不说「已保存」
+    await btn(e.page, '分享图片').click();
+    await e.page.waitForSelector('.share-preview img');
+    assert(true, '合婚页分享图片先出预览（E-11）');
+    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '保存图片').click()]);
+    await e.page.waitForSelector('text=已交给浏览器下载');
+    assert(!(await e.page.isVisible('text=图片已保存')), '下载后不说「已保存」（u2）');
     const png = require('fs').readFileSync(await dl.path());
     // 二维码底是纯白（图的底色是米色）：看二维码那一块的左上角
     const white = await e.page.evaluate(async (b64) => {
@@ -124,6 +130,27 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     }, png.toString('base64'));
     assert(white, '合婚分享图带二维码（E-33）');
     await e.browser.close();
+  }
+  // 第六轮回归：订婚不带套名（E-10）；安葬分享不说房子朝向、「和我家的配合」、操作说明（新发现 1、2）；一个人不说「家里人」（新发现 5）
+  {
+    const copied = async (sets, url, ls = {}) => {
+      const f = await ctxOf('chromium', null, 390);
+      await f.page.addInitScript(([j, o]) => { localStorage.setItem('huangli.jia.v2', j); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, JSON.stringify(v)); }, [JSON.stringify({ cur: 0, sets }), ls]);
+      await f.page.goto(M + url);
+      await f.page.waitForSelector('.alm-verdict');
+      await btn(f.page, '复制文字').click();
+      await f.page.waitForFunction(() => window.__clip.length > 0);
+      const t = await f.page.evaluate(() => window.__clip.at(-1));
+      await f.browser.close();
+      return t;
+    };
+    const a = await copied([{ name: '我们俩', engaged: true, birth: '1998-05-20', nvBirth: '2000-08-16', nanName: '阿哲', nvName: '小雨', lead: '丈夫', noHouse: true }], '/#/pick?e=dinghun&m=2027-02&d=2027-02-08');
+    assert(/男方属虎，女方属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
+    const b = await copied([{ name: '我们家', birth: '1988-05-20', nvBirth: '1990-08-12', nanName: '张磊', nvName: '小芳', lead: '丈夫', shan: '子' }], '/#/pick?e=anzang&m=2026-12&d=2026-12-12', { 'huangli.wang': '1955-02-10', 'huangli.fen': '子' });
+    assert(!/房子朝向|和我家的配合|填了过世的人的生日|家里的情况/.test(b), '安葬分享不说房子朝向、「和我家的配合」、操作说明（新发现 1、2）');
+    const c = await copied([{ name: '我', single: true, sex: '男', birth: '1994-03-01', noHouse: true }], '/#/pick?e=chuxing&m=2026-12&d=2026-12-18');
+    assert(!/家里人/.test(c), '一个人用时分享不说「家里人」（新发现 5）');
+    assert(!/\$|undefined|NaN|\[object|[{}]/.test(a + b + c), '分享文字不露代码残留');
   }
   console.log('share e2e: all ok');
 })().catch((e) => { console.error(e); process.exit(1); });

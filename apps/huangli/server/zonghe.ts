@@ -3,7 +3,7 @@
  * 六票合看定等级（1.14.0，D-0010）：玉匣记专项、协纪（与诹吉便览合一票）、鳌头、臞仙逐月吉凶日、董公、历学会通；
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
-import { duizhaoOf } from './duizhao';
+import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
 import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
@@ -30,11 +30,8 @@ const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平'
 /** 《玉匣记》婚嫁判语里与新人单算重复的几条：妨夫主、妨本身月，冲、害新人生肖（1.25.0 F-38：同一条只算一次）。 */
 const HUN_SAME = /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/;
 
-/**
- * 1.27.0（D-0023 第 1 点，R-YXJ-1Q0-001）：《协纪辨方书》卷十「月忌日〔止注〕宜：祭祀、宴会、沐浴、整容剃头、整手足甲、求医疗病、补垣、
- * 扫舍宇、修饰垣墙、平治道途（余事不注）」——这几件事月忌日不算忌、不排后（《玉匣记》专项判语照旧）。宴会含满月酒，剃头含剃胎头（同一判定）。
- */
-export const YUEJI_YI = new Set<EventId>(['jisi', 'yanke', 'muyu', 'titou', 'qiuyi', 'zhuqiang', 'xiuqiao']);
+/** 月忌日所宜（定义见 duizhao.ts）。 */
+export { YUEJI_YI } from "./duizhao";
 /** 杨公忌只管大事（D-0023 第 1 点）：理发、洗浴、看病、考试不降等、不算忌，只提醒。 */
 export const YANGGONG_SMALL = new Set<EventId>(['titou', 'muyu', 'qiuyi', 'kaoshi']);
 /** 综合评级里不算的百事忌（专项判语照旧）。 */

@@ -286,7 +286,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         ...(event === 'jiaqu' || event === 'dinghun'
           ? (([['新娘', couple?.bride], ['新郎', couple?.groom]] as [string, string | undefined][]).filter(([, z]) => !!z) as [string, string][])
           : // 第六轮 B-16、C-04：一个人（女）gz、nv 是同一个人，夫妻同属相也只说一次
-            ([...new Set([zz?.gz, zz?.nv].filter((g): g is string => !!g).map((g) => g[1]))].map((z) => [`${SHU(z)}的家人`, z]) as [string, string][])),
+            ([...new Set([zz?.gz, zz?.nv].filter((g): g is string => !!g).map((g) => g[1]))].map((z) => [classOf(event) === '葬事' && zhu?.wang ? `过世的人（${SHU(z)}）` : `${SHU(z)}的家人`, z]) as [string, string][])), // 回归 F-22：葬事按过世的人的，不叫「家人」
         ...(zz?.shan ? [[`${classOf(event) === '葬事' ? '坟' : '房子'}坐向（${zz.shan}山）`, SHAN_ZHI[zz.shan]] as [string, string]] : []),
       ];
   const oldBad = !!oldDay && oldDay.worse && (oldDay.tier === '凶' || oldDay.tier === '大凶');

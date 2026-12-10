@@ -637,7 +637,7 @@ export function clientReasons(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | '
     // 吉神已在上一句说过的不再说（第四轮 G-48：「这天有月德合吉神」「这天有月德合（嫁娶宜用的吉神）」）
     ...(j.level !== '忌' ? j.reasons.map((r) => plainYxj(r).replace(/，[^，]*?(上吉|次吉)$/, '')).filter((r) => !/^这天有([^，；（]+)/.exec(r)?.[1].split('、').every((n) => shen.includes(n))) : []),
     // 第四轮 G-42：黄道日不等于吉日，写明值的是哪位黄道神
-    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道吉日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
+    ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
   ].filter((l) => l && !UGLY.test(l) && !suClash(l, j));
   const n = z?.yes.length ?? 0;
   return out.length ? out.slice(0, 2) : n ? [`古书里有 ${n} 部说这天可以`] : [];
@@ -654,7 +654,8 @@ export function suClash(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'>;
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
-export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string }): string {
+/** later：服务器往后找到的最近一天（丧事）；在下一个立春以后的，不说「换年后再看」（回归 F-83）。 */
+export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string; later?: string | null }): string {
   if (!days.length) return '';
   const future = days.filter((d) => d.date >= today);
   if (!future.length) return '这几个月的日子都已经过去了，请把「从哪个月起」改到本月或以后。';
@@ -675,7 +676,12 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const yearly = [...byYear.keys()].length === 1;
     // 第五轮 F-42：下一年可能又犯别的（如岁破），不说「以后就不犯」
     // 第五轮裁决 37（G-66）：说法不吓人——是整年的讲究，不是这些天本身不好
-    return `这几个月${[...new Set(all)].join('；')}：这是按年份论的整年讲究，不是这些天本身不好，只是这几个月按它挑不出日子${yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看（换年后可能另有讲究，可点「往后看」逐月核对）` : '，可以再往后看'}。`;
+    // 回归 F-29、F-83：「坟坐子山，」「店坐子山（店门朝南），」这类同一个开头只说一次
+    const items = [...new Set(all)];
+    const head = /^[^，]+，/.exec(items[0])?.[0];
+    const said = head && items.length > 1 && items.every((x) => x.startsWith(head)) ? `${head}${items.map((x) => x.slice(head.length)).join('；')}` : items.join('；');
+    const after = o.later && o.later >= lc ? '；换年后仍有讲究，最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看（换年后可能另有讲究，可点「往后看」逐月核对）` : '，可以再往后看';
+    return `这几个月${said}：这是按年份论的整年讲究，不是这些天本身不好，只是这几个月按它挑不出日子${after}。`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);

@@ -6,7 +6,7 @@ import { render, waitFor } from '@testing-library/react';
 import { eventMonth, handleAlmanacRequest, leafOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { bjLocal, type AlmanacJudgedData, type AlmanacZonghe } from '../src/domain/almanacShared';
-import { BLACK_OK, dayScope, downWhy, leafSummary, leafTags, plainXz, plainZonghe, smallBad, xzOwners } from '../src/domain/plain';
+import { BLACK_OK, dayScope, downWhy, leafSummary, leafTags, plainXz, plainZonghe, smallBad, smallSay, xzOwners } from '../src/domain/plain';
 import { bestCaution, leadWhy, rankMonth } from '../src/domain/rank';
 import { setWhereCn, tzOf, whereCn } from '../src/services/api';
 import { zhuFor, type Jia } from '../src/services/jia';
@@ -49,6 +49,15 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
       if (smallBad(f.tiers).length) expect(T(r)).not.toMatch(/日常小事照常|小事、日常出门照常/);
       r.unmount();
     }
+  });
+  it('按逐事等级说哪件照常、哪件不宜（规则组 gz2 表：12/13 理发平，洗浴、求医、考试凶；1/30 只有考试凶）', async () => {
+    expect(smallSay(leafOf('2026-12-13').tiers)).toBe('理发照常；洗澡、看病、考试这天也不宜，不急的改天');
+    expect(smallSay(leafOf('2027-01-30').tiers)).toBe('理发、洗澡、看病照常；考试这天也不宜，不急的改天');
+    expect(smallSay(leafOf('2026-12-22').tiers)).toBe('理发、洗澡、看病、考试这天也不宜，不急的改天');
+    const r = await page('2026-12-13');
+    expect(T(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病、考试这天也不宜/);
+    expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);
+    r.unmount();
   });
 });
 
@@ -146,7 +155,7 @@ describe('A 区选日子、日课单', () => {
     expect(plainXz('日支卯冲事主本命酉', false, false, xzOwners(z2))).toMatch(/和妻子的生肖（属鸡）相冲/);
   });
   it('新发现 2（rA）：看病逢杨公忌不降等，日卡不说「已按老规矩降一等」', () => {
-    expect(dayScope('黄道', '除', ['杨公忌日'], '', false)).toMatch(/这件事只提醒、不降等/);
+    expect(dayScope('黄道', '除', ['杨公忌日'], '', false)).toMatch(/这件事是小事，不降等/); // 规则组第二轮的说法
     expect(dayScope('黄道', '除', ['杨公忌日'], '', false)).not.toMatch(/已按老规矩降一等/);
   });
   it('A-08（k4）：同一天往亡、气往亡只说一次降一等', () => {

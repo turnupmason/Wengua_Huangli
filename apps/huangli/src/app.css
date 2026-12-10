@@ -417,7 +417,8 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .share-preview-box img { display: block; width: 100%; min-height: 0; flex: 1 1 auto; object-fit: contain; border-radius: 8px; }
 .share-preview-tip { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--mo-2); }
 .share-preview-btns { display: flex; gap: 8px; }
-.share-preview-btns button { flex: 1; }
+.share-preview-btns button { flex: 1; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.share-preview-btns button.is-plain { background: transparent; }
 /* 节俗一句（第三轮 H-05） */
 .today-jiesu { margin: 0; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-jiesu b { margin-right: 8px; color: var(--zhu); font-weight: 600; }

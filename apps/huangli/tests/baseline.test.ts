@@ -760,7 +760,7 @@ describe('1.27.0：第六轮裁决（D-0023，R-YXJ-1Q0-001～010）；变化都
     expect(base.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1260.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
     expect(base.leaves.map((l) => { const { tiers, ...x } = l as typeof l & { tiers?: unknown }; expect(tiers).toBeTruthy(); return x; })).toEqual(v1260.leaves);
   });
-  it('综合等级：每个变化都由三条之一解释，共 649 个（婚嫁三对 9 个：往亡 3、气往亡 6）', { timeout: 300_000 }, () => {
+  it('综合等级：每个变化都由三条之一解释，共 779 个（婚嫁三对 9 个：往亡 3、气往亡 6；第六轮回归 A-03 月忌日卷十所宜十事 130 个）', { timeout: 300_000 }, () => {
     let n = 0;
     const check = (id: string, mo: string, was: string, now: string, couple?: { bride: string; groom: string }) => {
       if (was === now) return;
@@ -786,6 +786,6 @@ describe('1.27.0：第六轮裁决（D-0023，R-YXJ-1Q0-001～010）；变化都
         nj += n - before;
       }
     expect(nj).toBe(9);
-    expect(n).toBe(649);
+    expect(n).toBe(779);
   });
 });

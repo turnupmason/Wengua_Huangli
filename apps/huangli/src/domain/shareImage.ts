@@ -3,7 +3,7 @@
  */
 import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, jiBody, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 
@@ -52,7 +52,7 @@ export interface ShareImageContent {
   /** 二维码里的链接（这一天的分享链接，D-0022 第 34 点）。 */
   qr?: string;
   /** 交节当天前后都没有能用的时辰（第六轮 E-30）。 */
-  noHour?: boolean;
+  noHour?: string;
   /** 丧事（第六轮 E-25）：素色，不盖红章「好日子」。 */
   sang?: boolean;
 }
@@ -68,18 +68,18 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   // 第六轮根因④：和复制文字同一套几行、同一顺序（胎神也在）
   const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x);
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
-  const noHour = !!j.zonghe?.why.some((w) => w.startsWith('交节当天没有能用的时辰'));
+  const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
   return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note?.slice(0, NOTE_MAX), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false, late = '', o: { noHour?: boolean; sang?: boolean } = {}): { text: string; color: string; sub: string } {
+export function sealOf(tier: string, flatDown = false, late = '', o: { noHour?: string; sang?: boolean } = {}): { text: string; color: string; sub: string } {
   // 第五轮 F-01：等级是上吉、次吉，但这天交节以后才能用（或没有能用的时辰）——不盖「好日子」章，写明
   if (late && (tier === '上吉' || tier === '次吉')) return { text: '留意', color: '#3f6b4f', sub: `等级：${tier}，但${late}` };
   // 第六轮 E-25：丧事发到家族群里不用红章「好日子」，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
   if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: RED, sub: `等级：${tier}` };
-  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : '#3f6b4f', sub: o.noHour ? '等级：平（古书说可以，但这天交节，前后都没有能用的时辰）' : flatDown ? '等级：平（古书都说可以，因另有不利降等）' : '等级：平（古书说法不一）' };
+  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : '#3f6b4f', sub: o.noHour ? `等级：平（古书说可以，但${o.noHour}）` : flatDown ? '等级：平（古书都说可以，因另有不利降等）' : '等级：平（古书说法不一）' };
   return { text: '不宜', color: '#4a4a46', sub: `等级：${tier}` };
 }
 
@@ -198,7 +198,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG。 */
-export async function shareDayImage(x: ShareImageContent): Promise<'shared' | 'saved' | ''> {
+export async function shareDayImage(x: ShareImageContent) {
   return sharePng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
 }
 
@@ -280,7 +280,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   text(x.url, h - 110, `36px ${SANS}`, RED);
 }
 
-export async function shareTodayImage(x: TodayImageContent): Promise<'shared' | 'saved' | ''> {
+export async function shareTodayImage(x: TodayImageContent) {
   return sharePng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
 }
 
@@ -299,27 +299,41 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   return blob ? new File([blob], name, { type: 'image/png' }) : null;
 }
 /** 能分享文件就调系统分享（shared；取消给空），否则下载 PNG（saved，要提示一声，第四轮 E-25）。 */
-export async function deliverPng(file: File): Promise<'shared' | 'saved' | ''> {
+export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail' | ''> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: follow('问卦•黄历') });
       return 'shared';
-    } catch {
-      return ''; // 用户取消
+    } catch (e) {
+      return (e as Error)?.name === 'AbortError' ? '' : 'fail'; // 取消不算失败
     }
   }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(file);
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-  return 'saved';
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    return 'saved';
+  } catch {
+    return 'fail';
+  }
 }
-/** 返回 shared（调起了系统分享）、saved（下载了 PNG）或空（没画成、取消）。 */
-export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shared' | 'saved' | ''> {
+/**
+ * 全站的分享图都先出预览（第六轮回归 E-11：合婚、解梦、起名、日课单图点了直接下载）：画好后交给页面上的预览层（ShareButtons.tsx SharePreview），
+ * 在预览里再点「分享」或「保存图片」。页面上没有预览层时（单测）照旧直接分享或下载。
+ */
+export const PREVIEW_EVENT = 'huangli:share-image';
+let previewReady = false;
+export const setPreviewReady = (on: boolean) => { previewReady = on; };
+export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
   const file = await renderPng(draw, name);
-  return file ? deliverPng(file) : '';
+  if (!file) return '';
+  if (previewReady) return window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: file })), 'shown';
+  return deliverPng(file);
 }
+/** 预览：把画好的图交给预览层。 */
+export const showPreview = (file: File) => (previewReady ? (window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: file })), 'shown' as const) : deliverPng(file));
 /** 第六轮 E-11：选日子、今日的分享图先出预览，再选分享或保存（电脑上点了直接下载、看不到图）。 */
 export const dayImageFile = (x: ShareImageContent) => renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
 export const todayImageFile = (x: TodayImageContent) => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));

@@ -237,7 +237,8 @@ function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, t
   const b0 = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
   const jl = b0 ? b0.jie.min + sh : -1;
   const b = b0 && jl >= 0 ? { ...b0, jie: { ...b0.jie, min: Math.min(jl, 1500) } } : null;
-  if (!b && !(TIERS.indexOf(tier) <= 1 || (URGENT_SANG.has(event) && tier === '平'))) return [];
+  // 回归 C-08：「平」也看（平日也会当「相对好一点」、可以考虑），时段里没有能用的不当好日子
+  if (!b && !(TIERS.indexOf(tier) <= 2)) return [];
   const key = `${event}|${date}|${sh}|${JSON.stringify(zhu ?? null)}|${JSON.stringify(couple ?? null)}`;
   const hit = HC_MEMO.get(key);
   if (hit) return hit;

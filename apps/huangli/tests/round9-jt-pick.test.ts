@@ -17,7 +17,7 @@ const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8')
 describe('A-01：书数一个说法（列表、详情、复制文字）', () => {
   it('六部齐了不再「七部……共 6 部」，三处同一句', () => {
     const six = z(6);
-    expect(plainBooks(six, '上吉')).toBe('说到的 6 部古书都赞成（《协纪》《诹吉便览》算一部）');
+    expect(plainBooks(six, '上吉')).toBe('说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）'); // 第六轮回归 E-15
     expect(plainVotes(six)).toBe(plainBooks(six, '上吉'));
     expect(plainVotes(z(4))).toBe(plainBooks(z(4), '上吉'));
     for (let y = 2; y <= 6; y++) expect(plainBooks(z(y), '次吉')).toBe(allYes(y));

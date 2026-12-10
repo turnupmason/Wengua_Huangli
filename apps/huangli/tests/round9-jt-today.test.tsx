@@ -202,7 +202,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   });
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
-    expect(txt(r, '.leaf-ji-note')).toMatch(/书上这天另把\S+.*也列为忌/);
+    // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
+    expect(txt(r, '.leaf-ji-note')).toMatch(/照常；\S+这天也不宜/);
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('A-23（D-0023 第 19 点）：宜栏里按这件事合看不到「次吉」的，旁边写出等级并可点过去', async () => {
