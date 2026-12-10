@@ -7,7 +7,7 @@
   /* 文字用的字号六种（n4；第四轮 L-11 注脚、小字各放大 1px）：13 注脚、14 小字、15 正文、17 标题、20 小大标题、24 页标题。这是排版用的六种字号，不是顶栏「字」的档位（顶栏四档：标准、大、特大、超大，第四轮 L-04）。用 rem：跟系统字号走，顶栏「字」按钮改的是根字号（第三轮 L-02、L-05） */
   --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   /* 吉凶四色（第三轮 L-06）：吉绿、平绿描边、留意琥珀、凶红 */
-  --amber: #8a5a00; --amber-bg: rgba(176, 120, 20, 0.12);
+  --amber: #7a5a22; --amber-bg: rgba(122, 90, 34, 0.1);
   --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
   --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
@@ -17,7 +17,7 @@
     --xuan: #171511; --card: #221f19; --leaf: #1c1a15; --mo: #ede3c8; --mo-2: #cfc4aa; --mo-3: #a39880; --rule: rgba(237, 227, 200, 0.12); --rule-2: rgba(237, 227, 200, 0.22);
     --ji: #6db585; --ji-bg: rgba(109, 181, 133, 0.16); --xiong: #e8705f; --xiong-bg: rgba(232, 112, 95, 0.14); --jin: #c9a86a; --zhu: #ede3c8; --zhu-2: #fff;
     --on-ji: #171511; --zhu-bg: #ede3c8; --zhu-soft: rgba(237, 227, 200, 0.1); --on-zhu: #171511;
-    --amber: #e3b45c; --amber-bg: rgba(227, 180, 92, 0.14);
+    --amber: #c9a86a; --amber-bg: rgba(201, 168, 106, 0.14);
   }
 }
 /* 繁体用繁体字形的字体（第三轮 K-05） */
@@ -108,7 +108,7 @@ html[data-fs='3'] { font-size: 150%; }
   display: flex; align-items: center; gap: 14px; width: min(560px, calc(100% - 24px)); padding: 10px 10px 10px 18px; border-radius: 999px;
   background: var(--mo); color: var(--xuan); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5); font: var(--fs-md)/1.4 var(--sn);
 }
-.alm-bar b { font: 600 var(--fs-xl) var(--hd); color: #8fe0aa; }
+.alm-bar b { font: 600 var(--fs-xl) var(--hd); color: #9fd3ae; }
 .alm-bar > span { min-width: 0; }
 .alm-bar small { font-size: var(--fs-sm); white-space: nowrap; }
 .alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }

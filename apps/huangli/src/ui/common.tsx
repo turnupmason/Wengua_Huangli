@@ -510,7 +510,17 @@ export function AlmanacLock({ title, text, action = { label: '开通会员', onC
   return (
     <div className="alm-lock">
       <p className="alm-lock-title"><span>会员</span>{title}</p>
-      <p className="alm-lock-text">{text}</p>
+      {/* 改版：「；」分开的几样做成勾选清单，最后一句（免费照常有的）另起小字；原文一字不改 */}
+      {(() => {
+        const [body, ...tail] = text.split('。').filter(Boolean);
+        const items = body.split('；');
+        return items.length < 2 ? <p className="alm-lock-text">{text}</p> : (
+          <>
+            <ul className="alm-lock-list">{items.map((t) => <li key={t}>{t}</li>)}</ul>
+            {tail.length > 0 && <p className="alm-lock-text">{tail.join('。')}。</p>}
+          </>
+        );
+      })()}
       <p className="alm-lock-price">{priceLine(localRegion())}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>

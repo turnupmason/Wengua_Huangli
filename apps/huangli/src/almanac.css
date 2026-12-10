@@ -147,7 +147,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 }
 
 /* 月历 */
-.alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(23, 37, 42, 0.45); }
+.alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(31, 28, 23, 0.35); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
 .alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
 .alm-nav:hover { border-color: var(--zhu); color: var(--zhu); }
@@ -184,7 +184,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-cell .dot { width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; }
 .alm-cell.is-weekend b { color: var(--zhu); }
 .alm-cell.is-out { opacity: 0.55; }
-.alm-cell.is-today b { background: var(--zhu-bg); color: var(--on-zhu); box-shadow: 0 4px 10px -4px rgba(172, 81, 69, 0.8); }
+.alm-cell.is-today b { background: var(--zhu-bg); color: var(--on-zhu); box-shadow: none; }
 .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--zhu); background: rgba(160, 135, 87, 0.12); }
 .dot.is-yi { background: var(--ji); }
 .dot.is-ji { background: var(--xiong); }
@@ -275,7 +275,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-least button { margin: 0 4px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 撕页 */
-.leaf { position: relative; overflow: hidden; border-radius: 18px; background: var(--leaf); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(23, 37, 42, 0.6); }
+.leaf { position: relative; overflow: hidden; border-radius: 18px; background: var(--leaf); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
 .leaf-ring { position: absolute; top: 8px; left: 0; right: 0; z-index: 1; display: flex; justify-content: center; gap: 22px; pointer-events: none; }
 .leaf-ring i { width: 9px; height: 9px; border-radius: 50%; background: var(--xuan); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
 .leaf-top { display: flex; justify-content: space-between; padding: 24px 18px 10px; background: linear-gradient(180deg, var(--zhu), var(--zhu-2)); color: var(--on-zhu); font: var(--fs-md) var(--sn); letter-spacing: 0.08em; }
@@ -383,7 +383,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 }
 
 /* 弹层（网站首页） */
-.alm-backdrop { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 13, 0.55); animation: fadeIn 0.2s ease; }
+.alm-backdrop { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); animation: fadeIn 0.2s ease; }
 .alm { width: min(1180px, 100%); max-height: min(94vh, 1000px); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35); animation: almUp 0.28s ease; }
 @keyframes almUp { from { transform: translateY(30px); opacity: 0; } }
 @media (min-width: 900px) { .alm-backdrop { align-items: center; padding: 20px; } .alm { border-radius: 22px; } }

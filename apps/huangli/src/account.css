@@ -22,7 +22,7 @@
 html.acct-open { overflow: hidden; }
 .acct-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(10, 16, 14, 0.55); backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
+  background: rgba(23, 21, 17, 0.55); backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
 }
 .acct {
   display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); border-radius: 20px 20px 0 0;
