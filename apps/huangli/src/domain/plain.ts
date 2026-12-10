@@ -452,7 +452,8 @@ export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
  */
 const CN = ['零', '一', '两', '三', '四', '五', '六', '七'];
 /** 说到的书都赞成（第六轮 A-01：「七部……共 6 部」先七后六像算错；列表、详情、分享、复制文字一律这一句，六部齐了注一次合算）。 */
-export const allYes = (y: number) => `说到的 ${y} 部古书都赞成${y >= 6 ? '（《协纪》《诹吉便览》算一部）' : ''}`;
+// 第六轮回归 E-15：详情结论块、列表、最吉卡、分享、核对单同一句「都说可以」（「都赞成」紧跟「另有不利」读着打架，A-15）
+export const allYes = (y: number) => `说到的 ${y} 部古书都说可以${y >= 6 ? '（《协纪》《诹吉便览》算一部）' : ''}`;
 export const ALL_SEVEN = allYes(6);
 // 第五轮 F-113：「平」和列表、日历同叫「可考虑」
 const LEAD_WORD: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '可考虑', 凶: '不宜办', 大凶: '很不宜办' };
@@ -463,7 +464,7 @@ export function plainBooks(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string): 
   const down = ['平', '凶', '大凶'].includes(tier);
   if (!y && !n) return '几部古书都没有明说';
   // 第四轮 A-17：「不宜办，多数书赞成」——赞成什么？说成「古书说可以」；F-86：上吉、次吉都写「都赞成」看不出差别，写上几部
-  if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '只有一部书说到，它赞成' : allYes(y);
+  if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '只有一部书说到，它说可以' : allYes(y);
   if (!y) return n === 1 ? '只有一部书说到，它说不宜' : '说到的古书都不赞成'; // 第四轮 A-01：只有一部却说「古书都不赞成」
   if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : `有${CN[n] ?? n}部书不太赞成`;
   // 第四轮 A-12：一样多为什么算凶
@@ -484,7 +485,7 @@ export function plainLead(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string, o:
   if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
   if (o.why && b.endsWith('但另有不利')) b = b.replace(/另有不利$/, o.why);
   // 第六轮 A-15：「都赞成」紧跟「另有不利」读着打架：改说「都说可以」，小不利另见下面逐条
-  else if (o.bad && /^(说到的 \d+ 部古书都赞成|只有一部书说到，它赞成)/.test(b)) b = `${b.replace('都赞成', '都说可以').replace('它赞成', '它说可以')}；另有${CN[o.bad] ?? o.bad}处小不利，见下`;
+  else if (o.bad && /^(说到的 \d+ 部古书都说可以|只有一部书说到，它说可以)/.test(b)) b = `${b}；另有${CN[o.bad] ?? o.bad}处小不利，见下`;
   else if (o.pros && /^(说到的古书都不赞成|只有一部书说到，它说不宜)$/.test(b)) b += `（另有${CN[o.pros] ?? o.pros}处小有利，抵不过，见下）`;
   return `${LEAD_WORD[tier] ?? tier}，${b}`;
 }
@@ -630,7 +631,8 @@ export function jiaMove(j: { level: string; zonghe?: AlmanacZonghe }): 1 | -1 | 
   return up === dn ? 0 : up ? 1 : -1;
 }
 
-const HH: Record<string, string> = { 黄道: '是黄道吉日', 黑道: '是黑道日（不太吉利）', 可用: '算是可用的日子', 不宜: '算是不宜的日子' };
+// 第六轮回归新发现 7：最吉卡、落地页「为什么」也说「黄道日」（详情、分享、日课单已改），从源头改
+const HH: Record<string, string> = { 黄道: '是黄道日', 黑道: '是黑道日（不太吉利）', 可用: '算是可用的日子', 不宜: '算是不宜的日子' };
 /** 《协纪》等第表里常见凶神的白话（第五轮 F-13）。 */
 /** 神煞名的一句白话（今日页「吉神宜趋、凶神宜忌」名单用，第五轮 H-43）；没收的给空。 */
 export const shenGloss = (n: string): string => XIONG_GLOSS[n] ?? GLOSS[n] ?? '';

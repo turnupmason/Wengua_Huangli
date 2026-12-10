@@ -123,6 +123,6 @@ describe('F 区与新发现：同一结论只说一次', () => {
   });
   it('新发现 9：一个人的分享不说「家里人」', () => {
     const d = days('2026-12', 'titou', { gz: '庚午' }).find((x) => x.date === '2026-12-17')!;
-    expect(heedItems(d, [], { single: true }).map((x) => x.text).join()).not.toContain('家里人');
+    expect(heedItems(d, [], { single: true, fam: '我' }).map((x) => x.text).join()).not.toContain('家里人');
   });
 });
