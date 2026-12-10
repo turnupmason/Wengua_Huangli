@@ -61,25 +61,27 @@ describe('第 2 条 杨公忌日降一等', () => {
 
 describe('第 3 条 命重类夫妻都看', () => {
   const zhu = { gz: '庚午', nv: '庚申' };
-  it('2027-04-17 丙寅：与妻子庚申天克地冲，搬家否决（u1 的例子）', () => {
+  // 1.27.0（D-0023 第 5 点）：不主事的那一位被冲（天克地冲也一样）只提醒，不降等
+  it('2027-04-17 丙寅：与妻子庚申天克地冲，只提醒（u1 的例子）', () => {
     const r = xiangzhuOf('2027-04-17', 'banjia', dayFacts('2027-04-17'), zhu);
-    expect(r.veto).toContain('女主人庚申命与日柱丙寅天克地冲');
-    expect(plainXz(r.veto[0])).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲），古书说最要避开');
-    expect(['凶', '大凶']).toContain(z('2027-04-17', 'banjia', zhu).tier);
+    expect(r.veto.join()).not.toContain('女主人');
+    expect(r.notes).toContain('只提醒：日支寅冲女主人本命申（庚申命与日柱丙寅天克地冲）');
+    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲）：妻子不主事，只作提醒，不降等');
   });
-  it('只冲妻子生肖（戊寅日，戊不克庚）：降一等，不否决；写明冲妻子', () => {
+  it('只冲妻子生肖（戊寅日，戊不克庚）：只提醒，写明冲妻子', () => {
     const d = dayOf('戊寅');
     const r = xiangzhuOf(d, 'banjia', dayFacts(d), zhu);
     expect(r.veto).toEqual([]);
-    expect(r.minor).toContain('日支寅冲女主人本命申');
-    expect(plainXz('日支寅冲女主人本命申')).toBe('这天和妻子的生肖（属猴）相冲');
+    expect(r.minor.join()).not.toContain('女主人');
+    expect(plainXz('只提醒：日支寅冲女主人本命申')).toBe('这天冲妻子（属猴）：妻子不主事，只作提醒，不降等');
   });
-  it('单身只看本人；安床以女主人为主，丈夫也看冲', () => {
+  it('单身只看本人；安床以女主人为主，丈夫被冲只提醒', () => {
     const d = dayOf('戊寅');
     expect(xiangzhuOf(d, 'banjia', dayFacts(d), { gz: '庚午' }).minor.join()).not.toContain('女主人');
     const jz = dayOf('甲子');
     const r = xiangzhuOf(jz, 'anchuang', dayFacts(jz), zhu);
-    expect(r.veto).toContain('事主庚午命与日柱甲子天克地冲');
+    expect(r.veto.join()).not.toContain('事主');
+    expect(r.notes.some((x) => x.startsWith('只提醒：日支子冲事主本命午'))).toBe(true);
   });
 });
 
@@ -148,7 +150,7 @@ describe('第 7 条 造葬坐山：月家三煞不选；年克山家新安葬不
     expect(xiangzhuOf('2027-01-05', 'xiuzao', f, { shan: '卯' }).veto.join()).toContain('本月逢月三煞');
     expect(xiangzhuOf('2027-01-05', 'xiuzao', f, { shan: '乙' }).veto.join()).not.toContain('月三煞');
     expect(xiangzhuOf('2027-01-05', 'dongtu', f, { shan: '卯' }).veto.join()).not.toContain('月三煞');
-    expect(plainXz('房子坐向（卯山）本月逢月三煞（丑月三煞在寅卯辰）', false, true)).toBe('坟的坐山这个月犯三煞（月家三煞），这个月不宜');
+    expect(plainXz('房子坐向（卯山）本月逢月三煞（丑月三煞在寅卯辰）', false, true)).toBe('坟背靠的方向（坐山）这个月犯三煞（月家三煞），这个月不宜');
   });
   it('2027（丁未）子山年克山家：安葬否决，竖造只降一等', () => {
     const f = dayFacts('2027-03-10');

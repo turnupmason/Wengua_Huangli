@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { holidayOf, isGuessYear, usFederal } from '../src/domain/holidays';
 import { MAX_ELDERS, MAX_SETS, chongPartners, fanTaisui, type Jia } from '../src/services/jia';
 import { festLead, leafSummary } from '../src/domain/plain';
-import { oftenMark } from '../src/ui/TodayView';
 import { jiaSummary } from '../src/ui/JiaCard';
 
 describe('「我家」', () => {
@@ -38,19 +37,7 @@ describe('今日页', () => {
   it('第 35 点：没有宜时说「没有特别宜办的大事」', () => {
     expect(leafSummary('黄道', [], []).text).toContain('没有特别宜办的大事');
   });
-  it('第 35 点：常看的几件——宜、忌、平；诸事不宜的日子没列的也算忌；同一判定的新名字看原来那件', () => {
-    expect(oftenMark('titou', { yi: ['理发剃头'], ji: [] })).toBe('宜');
-    expect(oftenMark('chuxing', { yi: [], ji: ['出行远行'] })).toBe('忌');
-    expect(oftenMark('qiyue', { yi: [], ji: [] })).toBe('平');
-    expect(oftenMark('banjia', { yi: [], ji: ['诸事不宜'] })).toBe('忌');
-    expect(oftenMark('banjia', { yi: [], ji: ['月忌日'] })).toBe('忌');
-    // 诸事不宜只管大事：理发这类日常小事书上没单独列忌就标平，列了才标忌（创始人 2026-12-09）
-    expect(oftenMark('titou', { yi: [], ji: ['诸事不宜'] })).toBe('平');
-    expect(oftenMark('titou', { yi: [], ji: ['月忌日'] })).toBe('平');
-    expect(oftenMark('titou', { yi: [], ji: ['月忌日', '理发剃头'] })).toBe('忌');
-    expect(oftenMark('qiyue', { yi: [], ji: ['杨公忌日'] })).toBe('忌');
-    expect(oftenMark('manyue', { yi: ['宴客开席'], ji: [] })).toBe('宜');
-  });
+  // 第六轮 D-0023 第 1 点：常看的几件改取选日子同一个结论，旧的按通用宜忌标宜忌平（oftenMark）已删，见 tests/round9-jt-often.test.ts
   it('第 36 点：美国联邦假日 11 天，逢周末补假', () => {
     const y26 = usFederal(2026);
     expect(y26.filter(([, n]) => !n.includes('补假'))).toHaveLength(11);

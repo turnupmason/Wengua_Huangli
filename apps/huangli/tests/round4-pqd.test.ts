@@ -54,7 +54,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('寿材')).toEqual(['shoumu']);
   });
   it('Q-07、Q-19：提示里的词与输入一样；事项本名、同一件事的别称不说「古书里没有」', () => {
-    expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'dongtu']);
+    expect(searchEvents('开工').hits.map((h) => h.id)).toEqual(['kaiye', 'zhuangxiu', 'dongtu']); // 第六轮 Q-21：装修开工也给
     expect(searchEvents('开工').hits[0].note).toMatch(/^古书里没有「开工」/);
     expect(searchEvents('合租').hits[0].note).toMatch(/^古书里没有「合租」/);
     expect(searchEvents('入职').hits[0].note).toBeUndefined();
@@ -66,12 +66,12 @@ describe('Q 区别名只对到现有事项', () => {
     const r = searchEvents('种植园');
     expect(r.none).toMatch(/^没有找到「种植园」.*不硬猜/);
     expect(r.hits).toEqual([]);
-    expect(searchEvents('表白').none).toMatch(/^没有找到「表白」/);
-    expect(searchEvents('表白').hits).toEqual([]);
+    // D-0023 第 23 点：表白改给今日与出行两个出口（见 round9-jia-search）
+    expect(searchEvents('表白').link?.href).toBe('#/today');
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);
     expect(searchEvents('kaiye').hits.map((h) => h.id)).toEqual(['kaiye']);
     expect(searchEvents('xyz').none).toMatch(/只能用中文/);
-    expect(searchEvents('520').none).toMatch(/不硬对/);
+    expect(searchEvents('520').link?.href).toBe('#/today'); // D-0023 第 23 点：520 给今日与出行两个出口
     expect(searchEvents('起名').link?.href).toBe('#/tuisuan/qiming');
   });
 });
@@ -83,11 +83,11 @@ describe('D 区：约合本地价、付款与试用说明', () => {
     expect(fxRegion(['zh-CN'], 'Australia/Sydney')).toBe('AU');
     expect(fxRegion(['zh-HK'], 'Europe/Paris')).toBe('HK');
   });
-  it('D-04：锁卡价格一句带约合；D-15：两段 3 天合成一句', () => {
+  it('D-04：锁卡价格一句带约合；D-0023：试用只一句（订阅先试用 7 天）', () => {
     expect(approxBoth('CN')).toBe('约合人民币 ¥201 / 年、¥40 / 月');
     // 第五轮 D-27：约合价各跟在年价、月价后面
-    expect(priceLine('CN')).toBe('会员 US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款；新账号登录先送 3 天会员，不用绑卡。');
+    expect(priceLine('CN')).toBe('会员 US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款。订阅月付或年付，先免费试用 7 天，7 天后开始扣费，期间随时可取消；每个账号限试用一次。');
     expect(priceLine(null)).not.toContain('约合');
-    expect(TRIAL_NOTE).toMatch(/^新账号登录送 3 天会员（不用绑卡.*）；之后订阅还有 3 天免费期/);
+    expect(TRIAL_NOTE).not.toMatch(/新账号|3 天/);
   });
 });

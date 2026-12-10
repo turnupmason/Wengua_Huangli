@@ -3,7 +3,7 @@
  * 六票合看定等级（1.14.0，D-0010）：玉匣记专项、协纪（与诹吉便览合一票）、鳌头、臞仙逐月吉凶日、董公、历学会通；
  * 同一等级内依说宜减说忌的书数、《协纪辨方书》卷十「宜忌等第表」、大吉神、吉凶神数、臞仙等级、黄道、二十八宿依次比较排先后。
  */
-import { duizhaoOf } from './duizhao';
+import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
 import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
@@ -30,6 +30,16 @@ const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平'
 /** 《玉匣记》婚嫁判语里与新人单算重复的几条：妨夫主、妨本身月，冲、害新人生肖（1.25.0 F-38：同一条只算一次）。 */
 const HUN_SAME = /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/;
 
+/** 月忌日所宜（定义见 duizhao.ts）。 */
+export { YUEJI_YI } from "./duizhao";
+/** 杨公忌只管大事（D-0023 第 1 点）：理发、洗浴、看病、考试不降等、不算忌，只提醒。 */
+export const YANGGONG_SMALL = new Set<EventId>(['titou', 'muyu', 'qiuyi', 'kaoshi']);
+/** 综合评级里不算的百事忌（专项判语照旧）。 */
+export const softBaishi = (event: EventId, f: DayFacts): string[] =>
+  baishiJi(f).map((w) => w.name).filter((n) => (n === '月忌日' && YUEJI_YI.has(event)) || (n === '杨公忌日' && YANGGONG_SMALL.has(event)));
+/** 往亡、气往亡、归忌降一等的事（1.26.0 出行、搬家往亡；1.27.0 D-0023 第 3、4 点：搬家归忌、嫁娶往亡气往亡）。求医只提醒（日子定死）。 */
+export const wangGuiDown = (event: EventId, wg: string[]) => (event === 'chuxing' || event === 'banjia' ? wg : event === 'jiaqu' ? wg.filter((x) => x !== '归忌') : []);
+
 /** 当日在协纪等第表中的等第（多项并见取最重；都不在表中为 null）。 */
 export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]): { grade: string | null; by: string[] } {
   const keys = [`${jianchu}日`, ...xiongshen].filter((k) => DENGDI[k]);
@@ -51,6 +61,12 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   if (hun && event === 'jiaqu' && level === '忌') {
     const jm = judgeMarriage(f, couple!);
     if (jm.ji.every((x) => HUN_SAME.test(x))) level = jm.monthClass === '大利' ? '上吉' : '吉';
+  }
+  // 1.27.0（D-0023 第 1 点）：《玉匣记》说不宜只因月忌（卷十所宜十事）、杨公忌（日常小事）的，这一票按不算这两样重判
+  const soft = softBaishi(event, f);
+  if (soft.length && level === '忌' && event !== 'jiaqu') {
+    const j0 = judge(event, date, couple, f);
+    if (j0.level === '忌' && j0.ji.every((x) => soft.includes(x))) level = judge(event, date, couple, f, (n) => soft.includes(n)).level;
   }
   const yes: string[] = [];
   const no: string[] = [];
@@ -78,11 +94,13 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   else tier = '次吉';
   // 《玉匣记》只作一票，不再一票否决。没填生肖时（今日撕页等）仍按旧法：玉匣记作忌的不高于「凶」。
   if (event === 'jiaqu' && !hun && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
+  // 几部书合看的等级（升降之前；1.27.0 起随结果给出，页面「为什么」从这里起算，不再自己倒推——第六轮 A-26 剃胎头推不出升等）
+  const base = tier;
   if (hun?.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
   // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
   else for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
-  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen) ? xiangzhuOf(date, event, f, zhu) : null;
+  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu) : null;
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
     if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
@@ -95,11 +113,12 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   }
 
   // 杨公忌日降一等（1.21.0，D-0019 第 2 条）；《协纪》卷三十六辨其为伪，白话里注明
-  const ygj = baishiJi(f).some((w) => w.name === '杨公忌日');
+  const ygj = baishiJi(f).some((w) => w.name === '杨公忌日') && !soft.includes('杨公忌日');
   if (ygj) tier = down(tier);
-  // 1.26.0（D-0022 第 3 点）：出行（含回老家）逢归忌、往亡，搬家逢往亡，降一等（同一天两样也只降一等）；搬家逢归忌仍只排同级最后
+  // 1.26.0（D-0022 第 3 点）：出行（含回老家）逢归忌、往亡，搬家逢往亡，降一等（同一天两样也只降一等）
+  // 1.27.0（D-0023 第 3、4 点）：搬家逢归忌也降一等；嫁娶逢往亡、气往亡降一等；气往亡同往亡
   const wg = wangGuiOf(f);
-  const wgDown = event === 'chuxing' ? wg : event === 'banjia' ? wg.filter((x) => x === '往亡') : [];
+  const wgDown = wangGuiDown(event, wg);
   if (wgDown.length) tier = down(tier);
 
   const big = BIG_DE.filter((s) => xj.jishen.includes(s));
@@ -107,8 +126,8 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const hh = dayHuangHei(f).label;
   const xiu = XIU[f.xiu];
   const qx = (dz.books.find((b) => b.id === 'quxian')?.grade ?? '');
-  // 同级排后（1.25.0，D-0021 第 7、8 点）：月忌日；搬家逢归忌（1.26.0 起出行的往亡归忌、搬家的往亡改降一等，不再在这里）
-  const liuyi = [...(baishiJi(f).some((w) => w.name === '月忌日') ? ['月忌'] : []), ...(event === 'banjia' ? wg.filter((x) => x === '归忌') : [])];
+  // 同级排后（1.25.0，D-0021 第 7、8 点）：月忌日（1.27.0 起《协纪》卷十所宜十事不算）；搬家逢归忌 1.27.0 起改降一等，不再在这里
+  const liuyi = baishiJi(f).some((w) => w.name === '月忌日') && !soft.includes('月忌日') ? ['月忌'] : [];
   // 排序键：越大越好，逐项比较（要留意的日子排后 → 说到的书都赞成排前 → 与我家配合 → 说宜减说忌的书数 → 等第 → 大吉神 → 吉神减凶神 → 臞仙 → 黄道 → 二十八宿 → 玉匣记上吉）。
   const key = [
     0 - liuyi.length,
@@ -128,13 +147,16 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     grade ? `协纪宜忌等第：${grade}${buyi ? '（诸事不宜）' : `（${dd.by.join('、')}）`}` : '协纪宜忌等第：不在表内（无等第表所列凶神）',
     ...(big.length ? [`大吉神：${big.join('、')}`] : []),
     `协纪吉神 ${xj.jishen.length}、凶神 ${xj.xiongshen.length}`,
-    `${hh}${xiu ? `，${xiu.name}（${xiu.luck}）` : ''}`,
+    // 1.27.0（D-0023 第 9 点）：伏断日（子虚、丑斗、寅室……）值日宿不当吉利理由，只写伏断（等级、排序照旧）
+    `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? '伏断' : xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
     ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
-    ...(wgDown.length ? [`${wgDown.join('、')}日（${wgDown.map((x) => (x === '归忌' ? '《协纪》忌远回、归家' : event === 'banjia' ? '《协纪》等忌入宅、移徙' : '《协纪》《永吉》忌远行')).join('；')}），降一等`] : []),
+    ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),
+    // 1.27.0（D-0023 第 1 点）：不算的百事忌写明（只提醒）
+    ...soft.map((n) => (n === '月忌日' ? '月忌日：《协纪辨方书》卷十说月忌日宜这件事，不算忌（只提醒）' : '杨公忌日：只管大事，这件事不降等（只提醒）')),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
-  return { tier, key, yes, no, dengdi: grade, why, ...(xzOut ? { xz: xzOut } : {}) };
+  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
 /**

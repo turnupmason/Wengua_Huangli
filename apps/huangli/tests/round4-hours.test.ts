@@ -28,7 +28,8 @@ describe('推荐时辰：一套挑法（C-01、C-02、C-05）', () => {
   });
   it('分享文字也剔掉勿取的时辰', () => {
     const judged = { level: '吉', reasons: [], ji: [], cautions: ['时辰勿取戌时（回头贡杀）'], lunarLabel: '腊月初一', ganzhi: '甲子', zonghe: { tier: '次吉', yes: ['a'], no: [], why: [] } } as never;
-    expect(shareText({ date: '2027-01-23', eventLabel: '婚嫁', judged, hours: hours as never })).not.toMatch(/戌时/);
+    // 推荐时辰那一行不含戌时（「要留意」里照详情写「时辰不要选戌时」，第六轮根因④）
+    expect(shareText({ date: '2027-01-23', eventLabel: '婚嫁', judged, hours: hours as never }).split('\n').find((l) => l.startsWith('好时辰'))).not.toMatch(/戌时/);
   });
   it('时段口径：卯清早、酉傍晚、戌晚上、亥子丑寅夜间', () => {
     expect(['卯', '辰', '酉', '戌', '亥', '子'].map((z) => hourLabel({ zhi: z, range: 'x' }))).toEqual(['卯时（x，清早）', '辰时（x）', '酉时（x，傍晚）', '戌时（x，晚上）', '亥时（x，夜间）', '子时（x，夜间）']);
@@ -38,7 +39,7 @@ describe('推荐时辰：一套挑法（C-01、C-02、C-05）', () => {
     expect(hoursLine([h('丑', '大吉'), h('辰', '平'), h('戌', '次吉')])).toBe('7–21 点没有大吉、吉的时辰；也可以：戌时（戌点，晚上，次吉）；上午不凶的有辰时（辰点，平）');
   });
   it('开席不择时，只一行（D-0021 第 17 点，C-08）', () => {
-    expect(BANQUET_LINE).toBe('开席不另择时，落在不凶的时辰即可');
+    expect(BANQUET_LINE).toBe('开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）'); // 第六轮 F-82
   });
 });
 
@@ -55,7 +56,7 @@ describe('一句理由（C-05、C-09、C-10、C-13）', () => {
     expect(hourWhy(x)).toBe('已入夜（这天的吉神「司命」只管白天，晚上按黑道算），几部古书说不宜。');
   });
   it('女命时辰：不叫「新娘」，有名字写名字，「反目」说成白话', () => {
-    expect(plainXz('女命癸酉年生，丑时：六十女「反目」年月日已有寅，差丑字就凑全，时辰勿取丑时（《剋择讲义》）', false, false, { 酉: '妻子' })).toBe('丑时：古书说妻子（属鸡）这个时辰不宜（《剋择讲义》六十女）');
+    expect(plainXz('女命癸酉年生，丑时：六十女「反目」年月日已有寅，差丑字就凑全，时辰勿取丑时（《剋择讲义》）', false, false, { 酉: '妻子' })).toBe('丑时：古书按妻子（属鸡）的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可');
     expect(plainXz('本命贵人到时（甲贵人在丑）', false, false, { 甲: '老伴' })).toBe('老伴出生年的「贵人」（主有人相助）到这个时辰，古书说吉');
   });
 });

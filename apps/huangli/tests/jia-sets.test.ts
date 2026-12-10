@@ -4,6 +4,7 @@
  */
 import { describe, expect, it, beforeEach } from 'vitest';
 import { EVENT_LIST, NO_SHAN, ruleOf, zhuPlain } from '../src/domain/almanacShared';
+import { zhuWire } from '../src/services/api';
 import { plainXz, xzOwners } from '../src/domain/plain';
 import { dayFacts } from '../server/yuxiaji';
 import { xiangzhuOf } from '../server/xiangzhu';
@@ -107,8 +108,9 @@ describe('身份与称呼（B-11、B-19）', () => {
   it('称呼只在本机，发给服务器的仍只有生年干支与坐山', () => {
     const z = zhuFor({ ...fam, nanName: '阿仔' }, 'banjia')!;
     const sent = JSON.parse(JSON.stringify(z));
-    // 服务器的 zhuOf 只收 gz、nv、shan、fen（server/almanac.ts），who 只是页面称呼
-    expect(Object.keys(sent).filter((k) => !['gz', 'nv', 'shan', 'fen'].includes(k))).toEqual(['who']);
+    // 服务器的 zhuOf 只收 gz、nv、shan、fen（server/almanac.ts），who、her（第六轮 B-15）只是页面称呼，zhuWire 发出前去掉
+    expect(Object.keys(sent).filter((k) => !['gz', 'nv', 'shan', 'fen'].includes(k))).toEqual(['who', 'her']);
+    expect(Object.keys(zhuWire(z)!).sort()).toEqual(['gz', 'nv', 'shan']);
   });
 });
 

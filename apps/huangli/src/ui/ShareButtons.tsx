@@ -1,46 +1,86 @@
 /**
  * 「分享图片」「复制文字」两个按钮：今日页与选日子同一套样式、同一套提示（第四轮 E-25：下载、复制后没有提示；E-27：两处样式两套）。
  * link：选日子另给「复制链接」（第五轮 E-43：只想发链接的）。
+ * 第六轮 E-11：「分享图片」先出预览（电脑上点了直接下载、发之前看不到图），预览里再点「分享」或「保存图片」；手机上也可以长按图片存相册。
+ * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { follow } from '../domain/fanti';
-import { shareFile } from '../domain/shareImage';
+import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareImage';
 
-/** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。 */
+/** 全站一个分享图预览层（App 里挂一次）。 */
+export function SharePreview() {
+  const [shot, setShot] = useState<{ file: File; url: string } | null>(null);
+  const [msg, setMsg] = useState('');
+  const dlg = useRef<HTMLDivElement>(null);
+  const back = useRef<Element | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const file = (e as CustomEvent<File>).detail;
+      back.current = document.activeElement;
+      setMsg('');
+      setShot({ file, url: URL.createObjectURL(file) });
+    };
+    window.addEventListener(PREVIEW_EVENT, on);
+    setPreviewReady(true);
+    return () => (window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
+  }, []);
+  useEffect(() => {
+    if (!shot) return;
+    dlg.current?.focus();
+    return () => URL.revokeObjectURL(shot.url);
+  }, [shot]);
+  const close = () => {
+    setShot(null);
+    (back.current as HTMLElement | null)?.focus?.();
+  };
+  const canShare = !!shot && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [shot.file] });
+  const deliver = async () => {
+    if (!shot) return;
+    const r = await deliverPng(shot.file);
+    if (r === 'shared') return close();
+    // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
+    if (r === 'saved') setMsg('已交给浏览器下载（在「下载」里）；没看到的话，长按或右键点上面的图片存下来');
+    if (r === 'fail') setMsg('没能保存：请长按或右键点上面的图片存下来');
+  };
+  if (!shot) return null;
+  return (
+    <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={(e) => e.key === 'Escape' && close()} onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className="share-preview-box">
+        <img src={shot.url} alt="要分享的图片" />
+        <p className="share-preview-tip" role="status">{msg || '手机上也可以长按图片，存到相册再发。'}</p>
+        <div className="share-preview-btns">
+          <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
+          <button type="button" className="is-plain" onClick={close}>关闭</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。image：画好的 PNG 文件。 */
 export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
   const [msg, setMsg] = useState('');
   const flash = (s: string) => {
     setMsg(s);
     setTimeout(() => setMsg(''), 3500);
   };
-  // 改版：先画好图、弹出预览；「发给家人」那一下直接调系统分享（iPhone 要求点按当下调用，原来等画图、签链接后再调会静默失败）
-  const [file, setFile] = useState<File | null>(null);
-  const [url, setUrl] = useState('');
+  // 画图要等字体，按钮先写「正在生成…」，免得以为没点上
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!file) return;
-    const u = URL.createObjectURL(file);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
-  }, [file]);
-  const close = () => setFile(null);
   const onImage = async () => {
     setBusy(true);
     try {
-      const f = await image!();
-      if (f) setFile(f);
-      else flash('没能生成图片，请稍后再试');
+      const file = await image!();
+      if (!file) throw new Error('no-image');
+      // 没有预览层时（单测）直接分享或下载；下载了不说「已保存」（u2）
+      const r = await showPreview(file);
+      if (r === 'saved') flash('已交给浏览器下载（在「下载」里）');
+      if (r === 'fail') flash('没能保存图片，请稍后再试');
     } catch {
       flash('没能生成图片，请稍后再试');
     } finally {
       setBusy(false);
     }
-  };
-  const send = async () => {
-    // 第五轮 E-41：开店、合伙的也发，不只家人
-    const r = await shareFile(file!);
-    if (r) close();
-    if (r === 'saved') flash('图片已保存（在「下载」或相册里），可以发给家人朋友');
   };
   const copy = async (get: () => string | Promise<string>, ok: string) => {
     try {
@@ -72,19 +112,6 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
       <p role="status" className={msg ? '' : 'sr'}>{msg}</p>
-      {file && url && (
-        <div className="share-sheet" role="dialog" aria-modal="true" aria-label="分享图片" onKeyDown={(e) => e.key === 'Escape' && close()}>
-          <button type="button" className="share-sheet-bg" aria-label="关闭" tabIndex={-1} onClick={close} />
-          <div className="share-sheet-box">
-            <img src={url} alt="要分享的图片" />
-            <p className="share-sheet-tip">手机上也可以长按图片，存到相册</p>
-            <div className="share-sheet-acts">
-              <button type="button" className="is-main" onClick={send} autoFocus>发给家人朋友</button>
-              <button type="button" onClick={close}>关闭</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

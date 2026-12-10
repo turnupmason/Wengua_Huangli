@@ -11,7 +11,7 @@ describe('G-01 师傅自定日期', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   it('自定的日子须写意见；写了才能定稿，快照标「师傅自定」并照存判语', () => {
     const c = { ...base(), choices: { banjia: { date: bad.date, custom: true } } };
-    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）的日子是师傅自定的（不在候选里），须写明意见（这一项下面的「师傅意见」栏）');
+    expect(finalizeProblems(c)).toContain('入宅（搬家入宅）是自定的日子，须写明意见：填在这一项的「师傅意见」栏');
     const v = finalize({ ...c, choices: { banjia: { ...c.choices.banjia, note: '宅主另有安排（示例）' } } }, () => bad).finals[0];
     expect(v.items[0].dateSource).toBe('师傅自定');
     expect(v.items[0].judged?.zonghe?.tier).toBe(bad.zonghe?.tier);
@@ -87,11 +87,11 @@ describe('G-32 馆址电话、导出导入', () => {
     const old = { ...a, id: 'K20261208-BBBB' } as Partial<Commission>;
     delete old.fen; // 旧数据没有新字段也收
     const text = exportText([a, old as Commission]);
-    expect(importText(text)).toEqual({ added: 2, skipped: 0, bad: 0, ok: true });
+    expect(importText(text)).toEqual({ added: 2, skipped: 0, bad: 0, long: 0, ok: true });
     expect(loadCommissions().map((c) => c.id).sort()).toEqual(['K20261208-AAAA', 'K20261208-BBBB']);
     saveCommission({ ...a, client: '本机改过（虚构）' });
     const r = importText(JSON.stringify({ commissions: [a, { id: 'x', type: 'toString' }, 'junk'] }));
-    expect(r).toEqual({ added: 0, skipped: 1, bad: 2, ok: true });
+    expect(r).toEqual({ added: 0, skipped: 1, bad: 2, long: 0, ok: true });
     expect(loadCommissions().find((c) => c.id === a.id)!.client).toBe('本机改过（虚构）');
     expect(importText('不是 JSON')).toBeNull();
     expect(importText('{"a":1}')).toBeNull();

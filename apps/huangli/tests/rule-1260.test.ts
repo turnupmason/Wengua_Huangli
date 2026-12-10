@@ -17,12 +17,12 @@ describe('第 1 点：交节当天没有能用的时辰', () => {
     const m = eventMonth('2027-01', 'zhuangxiu').days;
     const d = m.find((x) => x.date === '2027-01-05')!;
     expect(d.zonghe!.tier).toBe('平');
-    expect(tierTrace(d).text).toContain('交节当天没有能用的时辰');
+    expect(tierTrace(d).text).toContain('没有能用的时辰'); // 1.27.0 起说「这件事一般办的时段里没有能用的时辰」
     expect(rankMonth(m).best.map((x) => x.date)).not.toContain('2027-01-05');
   });
-  it('开业 2027-01-05：交节以后还有能用的时辰，等级不变，同级排最后', () => {
+  it('开业 2027-01-05：交节以后只有夜里能用，1.27.0（D-0023 第 2 点）按开业 7–19 点算没有能用的时辰，最多平、同级排最后', () => {
     const d = day('kaiye', '2027-01-05');
-    expect(['上吉', '次吉']).toContain(d.zonghe!.tier);
+    expect(d.zonghe!.tier).toBe('平');
     expect(d.zonghe!.key[0]).toBeLessThan(0);
     expect(day('kaiye', '2027-01-11').zonghe!.key[0]).toBe(0);
   });
@@ -53,13 +53,13 @@ describe('第 3 点：往亡、归忌降一等', () => {
     expect(d.zonghe!.tier).toBe('次吉');
     expect(d.zonghe!.why.some((w) => w.startsWith('归忌日（《协纪》忌远回、归家），降一等'))).toBe(true);
   });
-  it('搬家：往亡降一等（不再只排后），归忌仍只同级排后（key[0]）', () => {
+  it('搬家：往亡降一等（不再只排后）；1.27.0（D-0023 第 3 点）归忌也降一等、不再排后', () => {
     const w = day('banjia', '2027-01-10');
     expect(w.zonghe!.why.some((x) => x.startsWith('往亡日'))).toBe(true);
     expect(w.zonghe!.key[0]).toBe(0);
     const g = day('banjia', '2027-01-09');
-    expect(g.zonghe!.why.some((x) => x.startsWith('归忌'))).toBe(false);
-    expect(g.zonghe!.key[0]).toBe(-1);
+    expect(g.zonghe!.why.some((x) => x.startsWith('归忌'))).toBe(true);
+    expect(g.zonghe!.key[0]).toBe(0);
   });
 });
 
@@ -158,12 +158,14 @@ describe('第 17、41 点：刑、破、害只提醒', () => {
 });
 
 describe('第 19、20 点：时段', () => {
-  it('出行 5–21 点；理发维持 7–19 点', () => {
+  it('出行 5–21 点；理发 1.27.0 起 7–21 点（D-0023 第 24 点）', () => {
     expect(windowText(hourWindow('chuxing'))).toBe('5–21 点');
-    expect(windowText(hourWindow('titou'))).toBe('7–19 点');
+    expect(windowText(hourWindow('titou'))).toBe('7–21 点');
   });
   it('推荐里的午时注明取前半段', () => {
-    expect(recLabel({ zhi: '午', range: '11–13点' })).toBe('午时（11–13点，宜取 11 点到 12 点前半段）');
+    expect(recLabel({ zhi: '午', range: '11–13点' }, 'jiaqu')).toBe('午时（11–13点，宜取 11 点到 12 点前半段）');
+    // 只给婚嫁（第六轮回归 rC 新发现：装修、安床等不加）
+    expect(recLabel({ zhi: '午', range: '11–13点' }, 'zhuangxiu')).toBe('午时（11–13点）');
     expect(recLabel({ zhi: '未', range: '13–15点' })).toBe('未时（13–15点）');
   });
 });

@@ -16,7 +16,8 @@ const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) 
 describe('按事限定推荐时段（第 16、19 点）', () => {
   it('婚嫁 5–21 点，白天办的事 7–19 点，其余 7–21 点；搬厂按白天办', () => {
     expect(windowText(hourWindow('jiaqu'))).toBe('5–21 点');
-    for (const e of ['kaiye', 'qiyue', 'titou', 'kaoshi', 'anmen', 'qifu']) expect(windowText(hourWindow(e))).toBe('7–19 点');
+    for (const e of ['kaiye', 'qiyue', 'kaoshi', 'anmen', 'qifu']) expect(windowText(hourWindow(e))).toBe('7–19 点');
+    expect(windowText(hourWindow('titou'))).toBe('7–21 点'); // 1.27.0（D-0023 第 24 点）理发放到 21 点
     // 1.26.0（D-0022 第 19 点）：出行 5–21 点，理发维持 7–19 点；第 12 点：出殡下葬、破土先挑上午 5–11 点
     expect(windowText(hourWindow('chuxing'))).toBe('5–21 点');
     expect(windowText(hourWindow('anzang'))).toBe('5–11 点');
@@ -26,7 +27,8 @@ describe('按事限定推荐时段（第 16、19 点）', () => {
   });
   const hours = [h('丑', '大吉'), h('卯', '大吉'), h('巳', '次吉'), h('酉', '平'), h('戌', '吉'), h('亥', '大吉')];
   it('婚嫁：卯时清早可推，夜里吉时另列', () => {
-    expect(bestHours(hours, undefined, hourWindow('jiaqu')).hours.map((x) => x.zhi)).toEqual(['戌', '卯']);
+    // 第六轮 C-21：时段内按等级排，不再把时段内的卯时排在戌时后面
+    expect(bestHours(hours, undefined, hourWindow('jiaqu')).hours.map((x) => x.zhi).sort()).toEqual(['卯', '戌']);
     expect(nightGood(hours, undefined, hourWindow('jiaqu')).map((x) => x.zhi)).toEqual(['丑', '亥']);
   });
   it('开业：戌时不推，只剩次吉；分享一句写「7–19 点没有」', () => {

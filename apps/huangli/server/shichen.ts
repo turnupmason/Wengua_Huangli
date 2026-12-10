@@ -253,11 +253,13 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const suiZhi = f.yearZhi;
   // 我家
   // 葬事按坟的坐山（fen）挑时辰，不用房子坐山；不在房子（店、坟）里办的事不看朝向（1.23.0 B-07）
-  const zz0 = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen } : zhu;
+  // 1.27.0：填了过世的人（wang）按过世的人避冲（同日子那一层）
+  const zz0 = event && zhu && classOf(event) === '葬事' ? { ...zhu, shan: zhu.fen, gz: zhu.wang ?? zhu.gz } : zhu;
   const zz1 = event && zz0 && !houseHour(event) ? { ...zz0, shan: undefined } : zz0;
   const zz = event && zz1 && PERSONAL.has(event) ? { ...zz1, nv: undefined } : zz1;
   const xz = event && zz && (zz.gz || zz.shan || zz.nv) ? xzHours(f, zz, event) : undefined;
-  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || zhu?.gz || couple?.brideGz : undefined;
+  // 1.27.0（第六轮，主会话转）：安床只有确有女命（nv：妻子，或一个人且填了女）才查六十女、埋儿杀；一个男的、没填性别的不拿他的生年当女命
+  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || couple?.brideGz : undefined;
   const maier = woman ? MAIER.get(woman) : undefined;
   // 1.23.0（C-07）：六十女「时辰勿取」接进时辰盘，婚嫁、安床最多算凶（同埋儿时）
   const nvShi = woman ? nvShiJi(f, woman) : [];
@@ -267,6 +269,13 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const jm = jie0 ? jie0.min + tzShift : 0;
   const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500) };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
+  // 第六轮 D-0023 第 14 点（O-01）：海外（北京以西）当地这一天里已过了北京明天的交节时刻：那以后的时辰按下个月看（时冲月建、立春冲太岁按新的）；
+  // 日子（宜忌、建除）仍按北京日期
+  const [ny, nm, nd] = date.split('-').map(Number);
+  const jn = tzShift < 0 ? jieInHours(new Date(Date.UTC(ny, nm - 1, nd + 1)).toISOString().slice(0, 10)) : null;
+  const ln = jn ? jn.min + 1440 + tzShift : Infinity;
+  const nextMonth = ln > -60 && ln < 1380 ? ZHI[(ZHI.indexOf(f.monthZhi) + 1) % 12] : '';
+  const nextSui = nextMonth && jn!.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 1) % 12] : f.yearZhi;
   // 1.26.0（D-0022 第 2 点）：立春当天交节以前的时辰仍属上一年，冲太岁按旧年（与交节前按上月一致）
   const oldSui = jie?.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 11) % 12] : f.yearZhi;
   const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f) : null;
@@ -276,7 +285,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     : [
         ...(event === 'jiaqu' || event === 'dinghun'
           ? (([['新娘', couple?.bride], ['新郎', couple?.groom]] as [string, string | undefined][]).filter(([, z]) => !!z) as [string, string][])
-          : ([zz?.gz, zz?.nv].filter((g): g is string => !!g).map((g) => [`${SHU(g[1])}的家人`, g[1]]) as [string, string][])),
+          : // 第六轮 B-16、C-04：一个人（女）gz、nv 是同一个人，夫妻同属相也只说一次
+            ([...new Set([zz?.gz, zz?.nv].filter((g): g is string => !!g).map((g) => g[1]))].map((z) => [classOf(event) === '葬事' && zhu?.wang ? `过世的人（${SHU(z)}）` : `${SHU(z)}的家人`, z]) as [string, string][])), // 回归 F-22：葬事按过世的人的，不叫「家人」
         ...(zz?.shan ? [[`${classOf(event) === '葬事' ? '坟' : '房子'}坐向（${zz.shan}山）`, SHAN_ZHI[zz.shan]] as [string, string]] : []),
       ];
   const oldBad = !!oldDay && oldDay.worse && (oldDay.tier === '凶' || oldDay.tier === '大凶');
@@ -312,7 +322,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (h === po) bad.push('时破（与日支相冲；协纪：破、刑、害则凶）');
     if (h === xing) {
       bad.push('时刑（与日支相刑；协纪：破、刑、害则凶）');
-      notes.push('时刑注意：这个时辰与当天相刑，只作提醒，不改等级');
+      // 第六轮 A-30：日与时相刑照《协纪》「破、刑、害则凶」算进等级（只提醒的是和家里人、坐向相刑）
+      notes.push('时刑注意：这个时辰与当天相刑，《协纪》说破、刑、害则凶，已算进等级');
     }
     if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
     if (wubuyuXj.includes(h)) bad.push('五不遇（时干克日干），诸事不宜');
@@ -374,9 +385,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 交节前后（O-01）：时辰有一部分在交节前（子时从前一天 23 点起）就按上个月看，有一部分在交节后就按这个月看
     const pre = !!jie && (2 * i - 1) * 60 < jie.min;
     const post = !jie || (2 * i + 1) * 60 > jie.min;
-    const yueZhi = post && chong(h, monthZhi) ? monthZhi : pre && chong(h, oldMonth) ? oldMonth : '';
+    const postN = !!nextMonth && (2 * i + 1) * 60 > ln;
+    const yueZhi = postN ? (chong(h, nextMonth) ? nextMonth : '') : post && chong(h, monthZhi) ? monthZhi : pre && chong(h, oldMonth) ? oldMonth : '';
     const chongYue = !!yueZhi;
-    const suiHit = post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
+    const suiHit = postN ? (chong(h, nextSui) ? nextSui : '') : post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
+    if (postN) notes.push(`交节后：${h}时${(2 * i - 1) * 60 < ln ? '有一部分' : ''}在当地这天 ${Math.floor(ln / 60)}:${String(ln % 60).padStart(2, '0')}（北京时间次日）交${jn!.name}以后，按下个月（${nextMonth}月）`);
     const chongSui = !!suiHit;
     if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${jie!.clock}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
     if (chongYue) zb.push('冲月建');
@@ -469,14 +482,15 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       }
     // 1.23.0（C-06、C-08）：婚嫁两位新人都看——冲新郎或新娘生肖的最多算凶（只填生肖也看），与新人生肖相害的降一等
     let downXz = false;
-    if (event === 'jiaqu' && couple)
+    // 1.27.0（第六轮 C-10、F-37）：订婚定亲选了新人生肖（只选一方也算）的，时辰冲新人的同样最多算凶（相害只婚嫁降等）
+    if ((event === 'jiaqu' || event === 'dinghun') && couple)
       for (const [who, z] of [['新娘', couple.bride], ['新郎', couple.groom]] as const) {
         if (!z) continue; // 只知道一方：只看这一方（1.25.0 F-44）
         if (chong(h, z) && !x?.why.includes(`时支${h}冲本命${z}`)) {
           capXz = true;
           bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
         }
-        if (LIUHAI[z] === h) {
+        if (event === 'jiaqu' && LIUHAI[z] === h) {
           downXz = true;
           bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）`);
         }

@@ -42,8 +42,8 @@ describe('F-30、F-32、F-33 用词', () => {
   });
   it('闽台通书的大忌写明是哪一派、本 App 不降级', () => {
     const c = '未日为男方本命（属龙）三杀：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒';
-    expect(plainLine(c)).toMatch(/《剋择讲义》（闽台通书）列为大忌；官修《协纪辨方书》不忌，本 App 不降级$/);
-    expect(plainLine('披麻日：《剋择讲义》列为嫁娶忌（官修不忌）')).toMatch(/闽台通书.*本 App 不降级/);
+    expect(plainLine(c)).toMatch(/《剋择讲义》（闽台通书）列为大忌；官修《协纪辨方书》不忌，只提醒、不降级$/);
+    expect(plainLine('披麻日：《剋择讲义》列为嫁娶忌（官修不忌）')).toMatch(/闽台通书.*只提醒、不降级/);
     expect(minnanJi([c])).toBe(true);
     expect(minnanJi(['黑道日'])).toBe(false);
   });
@@ -73,10 +73,12 @@ describe('F-01 搜索与别名', () => {
     expect(searchEvents('搬家').hits[0]).toEqual({ id: 'banjia', label: '搬家入宅' });
     expect(searchEvents('剃头').hits.map((h) => h.id)).toContain('titou');
   });
-  it('表白、约会不硬对', () => {
+  // D-0023 第 23 点取代：表白、约会仍不硬对古书条目，改给「今天宜不宜出门见人」与「出行」两个出口
+  it('表白、约会不硬对古书条目，给今日与出行两个出口', () => {
     const r = searchEvents('表白');
-    expect(r.hits).toEqual([]);
-    expect(r.none).toMatch(/不硬对/);
+    expect(r.hits.map((h) => h.id)).toEqual(['chuxing']);
+    expect(r.hits[0].note).toMatch(/古书里没有「表白」的专条/);
+    expect(r.link?.href).toBe('#/today');
     expect(searchEvents('').hits).toEqual([]);
   });
 });

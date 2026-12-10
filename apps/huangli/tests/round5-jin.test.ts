@@ -25,7 +25,7 @@ describe('第五轮 H 区', () => {
     expect(s).not.toContain('穿耳洞');
   });
   it('H-05：黄道日又诸事不宜，头一句说清', () => {
-    expect(leafSummary('黄道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天虽是黄道日，但诸事不宜/);
+    expect(leafSummary('黄道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天虽是黄道日，但老说法诸事不宜/);
   });
   it('H-38、H-40：正月初三赤狗日、冬至拜祖先进节俗', () => {
     expect(jiesuOf('2027-02-08').map(([k]) => k)).toContain('赤狗日');

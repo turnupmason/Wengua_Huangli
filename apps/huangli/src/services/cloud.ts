@@ -1,6 +1,6 @@
 /**
  * 账号与付款的线上服务（迁自 Wengua_Meihua apps/mobile/src/services/cloud.ts，只留网页部分）。
- * 问卦•黄历与问卦 · 梅花易数用同一个问卦账号（同一 Supabase 项目、同一 RevenueCat 项目），会员分开（D-0009）。
+ * 问卦•黄历与问卦•梅花易数用同一个问卦账号（同一 Supabase 项目、同一 RevenueCat 项目），会员分开（D-0009）。
  * 会话存在 'wengua.auth.v1'，与梅花易数网页同名，
  * 两者在同一域名下时登录一次即可。键值只从构建环境读（.env.example），不写进代码。
  */

@@ -5,10 +5,11 @@ import { zuoqi } from '../src/domain/zuoqi';
 const ids = (q: string) => searchEvents(q).hits.map((h) => h.id);
 
 describe('D-0021 第 29 条：搜索', () => {
-  it('Q-04 表白、约会维持不硬对', () => {
+  // D-0023 第 23 点取代：不硬对古书条目，给今日与出行两个出口
+  it('Q-04 表白、约会不硬对古书条目', () => {
     for (const q of ['表白', '约会']) {
-      expect(ids(q)).toEqual([]);
-      expect(searchEvents(q).none).toMatch(/不硬对/);
+      expect(ids(q)).toEqual(['chuxing']);
+      expect(searchEvents(q).hits[0].note).toMatch(/的专条/);
     }
   });
   it('Q-05 剖腹产、备孕不择日，听医生安排', () => {
@@ -57,7 +58,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     for (const q of ['考驾照', '驾照', '四六级']) expect(ids(q), q).toEqual(['kaoshi']);
   });
   it('Q-04：只共一个字的不猜；日常小事直说没有，给今日宜忌链接', () => {
-    for (const q of ['买彩票', '直播', '辞职', '上夜班', '开会', '西藏', '安灵', '纹眉', '飲茶']) {
+    for (const q of ['买彩票', '直播', '辞职', '上夜班', '开会', '西藏', '安灵', '飲茶'] /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
       expect(r.none, q).toMatch(/^没有找到/);

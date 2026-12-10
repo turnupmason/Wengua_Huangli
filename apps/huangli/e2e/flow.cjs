@@ -23,7 +23,7 @@ async function selectedState(page) {
 (async () => {
   const browser = await chromium.launch();
   for (const [name, ctxOpts] of [['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }]]) {
-    const ctx = await browser.newContext(ctxOpts);
+    const ctx = await browser.newContext({ ...ctxOpts, timezoneId: 'Asia/Shanghai' }); // 第六轮 O-06：固定东八区，等级不随机器所在地变
     const page = await ctx.newPage();
     // 断言写死 2026-12 的候选：把「今天」定在 2026-11-30，已过去的日子不当候选（第二轮试用）不影响这些断言
     await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));
@@ -37,6 +37,8 @@ async function selectedState(page) {
     await page.waitForSelector('.today-share');
     const bestRow = await page.$$eval('.zl-sum > div', (ds) => ds.map((d) => d.textContent).find((t) => t.startsWith('最好')) ?? '');
     assert(!/[子丑寅卯亥]/.test(bestRow.slice(2)), `${name}: 「最好」只列白天时辰 (${bestRow})`);
+    // 1.27.0 起撕页要按每件事的时段看能不能用（多算一会儿），时辰那一块可能比分享按钮晚到：等它出来再数
+    await page.waitForSelector('.zl-hours .zl-say', { state: 'attached' });
     assert((await page.$$('.zl-hours .zl-say')).length === 12, `${name}: 「为什么」12 个时辰各一句`);
     await page.screenshot({ path: `${shots}/${name}-today.png`, fullPage: name === 'desktop' });
     await page.goto(base + '/#/pick?e=banjia&m=2026-12');

@@ -27,7 +27,9 @@ describe('F-55：已是上吉的，相合不再升也写出来', () => {
     expect(d.zonghe!.tier).toBe('次吉');
     const t = tierTrace(d);
     expect(t.exact).toBe(true);
-    expect(t.steps[0]).toMatch(/但已经是「上吉」，不再往上升$/);
+    // 规则组 F-21：「很合：……，但已经是上吉，不再往上升」与降等分两步（分享里不写前一步，见 round9-jt-pick A-10）
+    expect(t.steps).toHaveLength(2);
+    expect(t.steps[0]).toMatch(/不再往上升/);
     expect(t.steps[1]).toMatch(/降一等成「次吉」$/);
   });
 });

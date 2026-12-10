@@ -1,6 +1,8 @@
 /**
- * 问卦•黄历 会员商品（2026-12-06 创始人定：只有包月、包年，价格与问卦 · 梅花易数大致相同）。
- * 创始人 2026-12-07 改价（D-0017）：$5.99 / 月、$29.99 / 年，两种都先免费 3 天；再调只改这里与 site/huangli/index.html（App Store／RevenueCat 后台价格由创始人改）。
+ * 问卦•黄历 会员商品（2026-12-06 创始人定：只有包月、包年，价格与问卦•梅花易数大致相同）。
+ * 创始人 2026-12-07 改价（D-0017）：$5.99 / 月、$29.99 / 年；再调只改这里与 site/huangli/index.html（App Store／RevenueCat 后台价格由创始人改）。
+ * D-0023（创始人 2026-12-09）：试用只有一次——订阅月付或年付先免费试用 7 天，7 天后开始扣款，每个账号一次；不再有「新账号登录送 3 天」。
+ * 7 天试用在 App Store Connect（首次优惠）、RevenueCat、Stripe 后台设。
  * D-0009（2026-12-07）：黄历会员只开黄历——RevenueCat 权益 huangli_member，只挂这两个商品，放在黄历自己的 Offering；
  * 梅花易数会员（权益 member）也能用黄历。付款见 services/store.ts；会员资格由服务器判定（server/almanac.ts membershipOf）。
  */
@@ -16,24 +18,20 @@ export interface HuangliProduct {
 }
 
 export const HUANGLI_PRODUCTS: HuangliProduct[] = [
-  { id: 'huangli.member.monthly', label: '月度会员', price: 'US$5.99 / 月', trialDays: 3 },
-  { id: 'huangli.member.yearly', label: '年度会员', price: 'US$29.99 / 年', perMonth: '折合每月约 US$2.50', trialDays: 3 },
+  { id: 'huangli.member.monthly', label: '月度会员', price: 'US$5.99 / 月', trialDays: 7 },
+  { id: 'huangli.member.yearly', label: '年度会员', price: 'US$29.99 / 年', perMonth: '折合每月约 US$2.50', trialDays: 7 },
 ];
 
 const YEARLY = HUANGLI_PRODUCTS[1];
 const MONTHLY = HUANGLI_PRODUCTS[0];
 /** 价格一句，年度在前（试用报告 L：年度先看到、写明折合每月）。 */
 export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY.price}`;
-/**
- * 两种「3 天」是两回事（试用报告 L：读者以为一共 6 天、要不要绑卡、会不会自动扣钱）：
- * 新账号体验按注册时间算（server/almanac.ts wenguaOf），不用付款方式；订阅的免费试用在付款渠道设，过后自动续费（services/store.ts）。
- */
-// 第四轮 D-15：两段 3 天合成一句，先后说清（k4：读两遍才懂最多 6 天）；第五轮 D-33：主句短，细节放括号
-export const TRIAL_NOTE = `新账号登录送 3 天会员（不用绑卡，到期自动结束、不扣钱）；之后订阅还有 ${YEARLY.trialDays} 天免费期（期间取消不扣钱，不取消就按月或按年自动续费）。`;
+/** 试用一句，App 开通卡、锁卡、官网、条款同一说法（D-0023）。 */
+export const TRIAL_NOTE = `订阅月付或年付，先免费试用 ${YEARLY.trialDays} 天，${YEARLY.trialDays} 天后开始扣费，期间随时可取消；每个账号限试用一次。`;
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；暂时不能用微信支付、支付宝。';
 /** 锁上的一句价格说明。 */
-export const PRICE_LINE = `会员 ${PRICE_SHORT}；新账号登录先送 3 天会员，不用绑卡。`;
+export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
 
 // ---------------------------------------------------------------- 「约合」本地货币参考价（第三轮 D-05，D-0020）
 
@@ -87,7 +85,7 @@ export function approxLocal(price: string, region: string | null): string | null
   if (!m || !fx) return null;
   return `约合${fx.name} ${fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`;
 }
-export const APPROX_NOTE = `「约合」按 ${FX_DATE.slice(0, 4)} 年 ${Number(FX_DATE.slice(5, 7))} 月的汇率估算，只作参考；实际按美元扣款，以银行或卡组织的实际扣款为准。`;
+export const APPROX_NOTE = `「约合」按 ${FX_DATE.slice(0, 4)} 年 ${Number(FX_DATE.slice(5, 7))} 月的汇率估算，实际扣款金额以银行或卡组织为准。`;
 /** 本机的地区（网页）：时区优先，再看浏览器语言。 */
 export function localRegion(): string | null {
   if (typeof navigator === 'undefined') return null;
@@ -105,11 +103,13 @@ export function approxBoth(region: string | null): string | null {
   const m = approxLocal(MONTHLY.price, region);
   return y && m ? `${y}、${m.replace(/^约合\S+ /, '')}` : null;
 }
-/** 锁卡上的价格一句：美元价，「约合」本地价各跟在年价、月价后面，按美元扣款（第五轮 D-27：括号别乱套）。 */
-export const priceLine = (region: string | null) => {
+/** 价格半句：美元价，「约合」本地价各跟在年价、月价后面，按美元扣款（第五轮 D-27：括号别乱套）；地区不在表里只给美元价。 */
+export const priceText = (region: string | null) => {
   const y = approxLocal(YEARLY.price, region);
   const m = approxLocal(MONTHLY.price, region);
-  if (!y || !m) return PRICE_LINE;
+  if (!y || !m) return PRICE_SHORT;
   const short = (s: string) => s.replace(/ \/ .*$/, '');
-  return PRICE_LINE.replace(PRICE_SHORT, `${YEARLY.price}（${short(y)}，${YEARLY.perMonth}），或 ${MONTHLY.price}（约 ${short(m).replace(/^约合\S+ /, '')}），按美元扣款`);
+  return `${YEARLY.price}（${short(y)}，${YEARLY.perMonth}），或 ${MONTHLY.price}（约 ${short(m).replace(/^约合\S+ /, '')}），按美元扣款`;
 };
+/** 锁卡上的价格一句；开通弹窗用同一个价格半句（第六轮 D-16：两处一个格式）。 */
+export const priceLine = (region: string | null) => PRICE_LINE.replace(PRICE_SHORT, priceText(region));

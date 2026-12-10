@@ -37,7 +37,7 @@ describe('K 区：繁体用词按地区', () => {
     expect(tw('纳采（过大礼）')).toBe('訂婚（文定・納采）');
     expect(tw('嫁娶（迎亲）')).toBe('嫁娶（迎娶）');
     expect(tw('如「阿仔」「新抱」「爸爸」')).toBe('如「兒子」「媳婦」「爸爸」');
-    expect(tw('北京时间10时')).toBe('台灣時間10時');
+    expect(tw('北京时间10时')).toBe('北京時間（台灣同一時間）10時');
     expect(hk('纳采（过大礼）')).toBe('納采（過大禮）');
     expect(hk('北京时间10时')).toBe('香港／北京時間10時'); // 第四轮 O-06：港澳写「香港／北京時間」
   });
@@ -50,11 +50,11 @@ describe('K-17：繁体界面带入的时辰（午時）照样排出时柱', () 
 describe('K-18：已婚的不叫新娘', () => {
   const raw = '女命甲子年生，丑时：六十女「孤辰寡宿」年月日已有两字，时辰勿取丑时（《剋择讲义》）';
   it('「我家」给了称呼就用它', () => {
-    expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['丈夫', '妻子'] }))).toBe('丑时：古书说妻子这个时辰不宜（《剋择讲义》六十女）');
-    expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['新郎', '新娘'] }))).toMatch(/^丑时：古书说新娘这个/);
+    expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['丈夫', '妻子'] }))).toBe('丑时：古书按妻子的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可');
+    expect(plainXz(raw, false, false, xzOwners({ gz: '甲子', nv: '乙丑', who: ['新郎', '新娘'] }))).toMatch(/^丑时：古书按新娘的出生年说，这个/);
   });
   it('出日课：婚嫁写新娘，入宅写女主人', () => {
-    expect(proXz(raw, { type: 'marriage' })).toMatch(/^丑时：古书说新娘这个/);
-    expect(proXz(raw, { type: 'ruzhai' })).toMatch(/^丑时：古书说女主人这个/);
+    expect(proXz(raw, { type: 'marriage' })).toMatch(/^丑时：古书按新娘的出生年说，这个/);
+    expect(proXz(raw, { type: 'ruzhai' })).toMatch(/^丑时：古书按女主人的出生年说，这个/);
   });
 });

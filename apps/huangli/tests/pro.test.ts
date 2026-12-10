@@ -71,7 +71,7 @@ describe('婚嫁日课（虚构委托：某某堂 / 某师傅）', () => {
     expect(v.items[2].judged!.level).not.toBe('忌');
     // 规则升级后：快照不变，重印注明
     expect(reprintNote(v, 'yuxiaji-compat@1.0.0')).toBeNull();
-    expect(reprintNote(v, 'yuxiaji-compat@1.1.0')).toContain('不重新推算');
+    expect(reprintNote(v, 'yuxiaji-compat@1.1.0')).toContain('重印按定稿时的内容');
     const v2 = finalize(c, asData, new Date(), 'yuxiaji-compat@1.1.0').finals;
     expect(v2.map((x) => x.version)).toEqual([1, 2]);
     expect(v2[0]).toEqual(v);
@@ -108,7 +108,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     expect(orderWarnings('marriage', at({ jiaqu: '2027-01-23' }))).toEqual([]);
     expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-18' }))).toEqual([]);
     expect(orderWarnings('ruzhai', at({ banjia: '2026-12-18', anchuang: '2026-12-08' }))[0].text).toContain('一般入宅当天或之后安床');
-    expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）应早于开业');
+    expect(orderWarnings('kaiye', at({ kaiye: '2027-03-05', anmen: '2027-03-05' }))[0].text).toContain('安门（装店门）和开业开张定在同一天（3月5日）');
   });
 
   it('推荐时辰：不删不改等级；先 7–21 点，再清早卯时，夜间（亥子丑寅）不论等级排最后；夜间标出，子时注跨日', () => {

@@ -2,13 +2,13 @@
  * 账号与会员（迁自 Wengua_Meihua 的登录页与 MembershipSheet.tsx，只留黄历用得到的部分）。
  * 未登录：Apple、Google、邮箱验证码（内部号可用密码）、手机号（Supabase 开了才显示）。
  * 已登录：头像与称呼、会员状态与到期、开通（包年、包月）、恢复购买、管理订阅、退出登录、删除账号。
- * 问卦•黄历与问卦 · 梅花易数同一个问卦账号；会员分开（D-0009）：黄历会员只开黄历，梅花易数会员也能用黄历。
+ * 问卦•黄历与问卦•梅花易数同一个问卦账号；会员分开（D-0009）：黄历会员只开黄历，梅花易数会员也能用黄历。
  *
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { PICK_COUNT, type EntitlementAnswer } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, PRICE_SHORT, TRIAL_NOTE, approxBoth, approxLocal, localRegion, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -40,14 +40,15 @@ const PERKS = [
   `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
-  '出日课：按用事筛日、比较候选',
+  '日课单：按用事筛日、比较候选',
   '推算：八字合婚、起名、解梦、房子朝向配日子、古书论日、古书论年、做七排期',
   '典籍全文、白话讲解、检索与数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
 const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课委托资料可以先填好，已定稿的单子照常能打印；推算每项可免费试 1 次（解梦每天 1 次）。';
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
-const SHARED = '用问卦账号登录，会员与记录随账号保存，换设备也在。';
+// 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
+const SHARED = '用问卦账号登录，会员随账号走，换设备登录就能用；「我家」和日课委托只存在这台设备上，换设备要重填。';
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
 const FX_REGION = localRegion();
@@ -93,7 +94,7 @@ export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
           ) : (
             <>
               {reason === 'join' && <Pitch />}
-              <SignIn pitched={reason === 'join'} />
+              <SignIn />
             </>
           )}
           {ON_SITE && <p className="acct-site"><a href="/">回官网</a></p>}
@@ -108,10 +109,11 @@ function Pitch() {
   return (
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="acct-pitch-price">{PRICE_SHORT}</p>
-      {approxBoth(FX_REGION) && <p className="acct-muted">{approxBoth(FX_REGION)}。{APPROX_NOTE}</p>}
+      <p className="acct-pitch-price">{priceText(FX_REGION)}</p>
+      {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{APPROX_NOTE}</p>}
       <p className="acct-muted">{TRIAL_NOTE}</p>
       <p className="acct-muted">{PAY_NOTE}</p>
+      <Refund />
     </div>
   );
 }
@@ -133,8 +135,10 @@ const COUNTRIES = [
   ['+81', '日本'],
 ] as const;
 
-/** pitched：上面开通说明已讲过新账号 3 天，这里不再重复。 */
-function SignIn({ pitched = false }: { pitched?: boolean }) {
+/** 退款一行（D-0023 第 30 点）。 */
+const Refund = () => <p className="acct-fine">退款规则见<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>。</p>;
+
+function SignIn() {
   const [step, setStep] = useState<Step>({ via: 'email', sent: false });
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -282,7 +286,7 @@ function SignIn({ pitched = false }: { pitched?: boolean }) {
         {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>用密码登录</button>}
       </p>
       <p className="acct-fine">
-        首次登录会自动建立问卦账号，不用另设密码{pitched ? '' : '；新账号自带 3 天会员，不用绑卡'}。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
+        首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
     </div>
   );
@@ -355,9 +359,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         ? '会员状态未取到'
         : !member
           ? '免费版'
-          : plan === 'trial'
-              ? `新账号体验${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`
-              : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
+          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
 
   return (
     <div className="acct-me">
@@ -380,10 +382,9 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             免费内容照常可用。<button type="button" className="acct-link" onClick={refresh}>重试</button>
           </p>
         )}
-        {member && plan === 'trial' && <p className="acct-muted">新账号体验不用绑卡，到期自动结束、不扣钱；想继续用，开通包年或包月。</p>}
       </div>
 
-      {(state === 'free' || (member && plan === 'trial')) && (
+      {state === 'free' && (
         <>
           <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
           <div className="acct-plans">
@@ -403,8 +404,10 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </div>
           {approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
           {!store.available && <p className="acct-note">网页付款尚未接入，请稍后再来。</p>}
-          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买 · 不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '免费试用期内随时取消不扣款，之后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费。付款由 Stripe 安全处理，支持银行卡、Apple Pay、Google Pay 等，我们看不到你的卡号；随时可在「管理订阅」里取消。`}</p>}
+          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。`}</p>}
+          <p className="acct-muted">{TRIAL_NOTE}</p>
           <p className="acct-muted">{PAY_NOTE}</p>
+          <Refund />
           <p className="acct-muted">{FREE_NOTE}</p>
         </>
       )}

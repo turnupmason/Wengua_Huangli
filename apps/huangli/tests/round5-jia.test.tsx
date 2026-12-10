@@ -19,8 +19,8 @@ describe('长辈只填出生年，只提醒冲不冲（第 23 点）', () => {
     expect(gzOfYear(1984)).toBe('甲子');
     const j: Jia = { single: true, birth: '1990-06-15', elders: [{ name: '妈妈', year: 1956 }] };
     expect(familyGz(j, '2026-12-08')).toEqual([['你', '庚午'], ['妈妈', '丙申']]);
-    expect(chongFamily(j, '甲申', '2026-12-08')).toEqual([{ name: '妈妈', zheng: false }]);
-    expect(chongFamily(j, '丙申', '2026-12-08')).toEqual([{ name: '妈妈', zheng: true }]);
+    expect(chongFamily(j, '甲申', '2026-12-08')).toMatchObject([{ name: '妈妈', zheng: false }]);
+    expect(chongFamily(j, '丙申', '2026-12-08')).toMatchObject([{ name: '妈妈', zheng: true }]);
     expect(jiaSummary(j)).toContain('长辈：妈妈属猴');
   });
   it('家有孕妇只认勾选', () => {
@@ -49,8 +49,8 @@ describe('「我家」表单（第 21、22 点）', () => {
   it('两人都是「建议填」；两人都填了要选以谁为主才能保存', () => {
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('button', { name: '已婚' }));
-    // D-0022 第 23 点（B-14）：没保存前标题固定「第 1 位」，保存后才换成称呼
-    expect(screen.getByText((_, el) => !!el?.classList.contains('alm-jia-label') && el.textContent === '第 1 位的生日建议填')).toBeTruthy();
+    // 第六轮 B-01（D-0023）：没保存前也按身份叫「丈夫的生日」，不再叫「第 1 位」
+    expect(screen.getByText((_, el) => !!el?.classList.contains('alm-jia-label') && el.textContent === '丈夫的生日建议填')).toBeTruthy();
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1990-06-15' } });
     const save = () => screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
     expect(save().disabled).toBe(false); // 只填一个也能存
