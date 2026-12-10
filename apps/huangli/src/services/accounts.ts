@@ -1,7 +1,7 @@
 /**
  * 账号（迁自 Wengua_Meihua apps/mobile/src/services/accounts.ts 与 appAuth.ts 的网页部分）：
  * 通过 Apple 登录、Google（网页跳转）、邮箱六位验证码、内部号的邮箱＋密码、手机短信验证码（Supabase 开了才显示）。
- * 与问卦 · 梅花易数同一个 Supabase 账号体系（cloud.ts）。
+ * 与问卦•梅花易数同一个 Supabase 账号体系（cloud.ts）。
  *
  * 与原文件的差别：黄历不建游客账号（要登录才开通会员），所以没有 ensureGuestAccount／adopt-guest；
  * 原生 Apple／Google 登录等 iOS 壳建立时再迁（docs/RELEASE.md）。

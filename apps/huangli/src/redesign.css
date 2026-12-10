@@ -576,3 +576,5 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
    不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
 .ps-table .ps-c-ev { width: 5em; }
 .ps-table .ps-c-lunar { width: 10.4em; }
+/* 顶栏产品名「问卦•黄历」：宋体全角「•」两边各收 .27em（官网同法） */
+.app .app-brand .nm-dot { margin-inline: -0.27em; }
