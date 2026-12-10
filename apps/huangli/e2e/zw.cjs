@@ -365,7 +365,10 @@ const tasks = {
     await shot(page, 'print-390-tools');
     const url = page.url();
     // L-18：存成图片的分辨率
-    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), page.click('text=存成图片')]);
+    // 分享组第二轮：存图先出预览，在预览里点「保存图片」才下载
+    await page.click('text=存成图片');
+    const save = page.getByRole('button', { name: /^(保存图片|分享)$/ });
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), save.waitFor({ timeout: 8000 }).then(() => save.click(), () => null)]);
     let png = null;
     if (dl) { const p = await dl.path(); const b = fs.readFileSync(p); png = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
     check('L-18', png && png.w >= 2400, png ? `存图 ${png.w}×${png.h}` : '没拿到图片');
