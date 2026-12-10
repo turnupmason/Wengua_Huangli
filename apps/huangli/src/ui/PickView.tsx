@@ -13,7 +13,7 @@ import { EVENT_GROUPS, LATE_RE, NO_SHAN, noHourDay, sujiDay, SHAN_RING, URGENT_S
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { HOURS_LINE, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
-import { bannedHours, bestHours, chongBan, dayOthers, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, windowText, type HourPeople } from '../domain/hourSay';
+import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, mindOf, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX, dayImageFile, shareImageContent } from '../domain/shareImage';
 import { BLACK_OK, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 import { KID_SPAN, bestWhy, compareWith, wgSay, dayTags, kidOrder, lateHead, rankMonth } from '../domain/rank';
@@ -723,7 +723,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         <details className="alm-notes" open={!PHONE || undefined}>
           <summary>关于「{eventLabel(event)}」，先看这几句</summary>
           {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
-          {shopHour(event) && !placeAsk && member && <p className="alm-src">推荐时辰没有按大门朝向排：开业、签约按店铺（分店）的大门朝向排时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就会按店门排；住家的朝向不用在这里。</p>}
+          {shopHour(event) && !placeAsk && member && <p className="alm-src">{/* 第六轮回归 C-16：签约默认不按店门 */}{event === 'qiyue' ? '推荐时辰没有按大门朝向排：签约默认不按店门；要按店门排，在「我家」的「另外的地方」加上店铺、勾「是店铺」，再在这页点店名。住家的朝向不用在这里。' : '推荐时辰没有按大门朝向排：开业按店铺（分店）的大门朝向排时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就会按店门排；住家的朝向不用在这里。'}</p>}
           {event === 'kaiye' && kaishi && <p className="alm-src">过年开市：民间习俗正月初四到初八开市，各地不一（有的初五接财神）；这是习俗，这里按古书挑日子，等级不因此改变。</p>}
           {/* 第四轮 F-25、F-29（k4、k7）、F-27（k15）、F-57（k3）、F-71（k17）：这件事看的是哪一步、和别的事怎么配 */}
           {event === 'banjia' && <p className="alm-src">要先装修再入住的，先在「室内装修」（楼房、旧房）或「破土动工」（新建、自建房）里定开工的日子，再挑之后的入宅日子。搬家当天要安床的，安床另看「安床」这件事，两件都合适的日子最好。</p>}
@@ -954,7 +954,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
           <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status" tabIndex={-1}>
             {/* 第六轮 F-05、F-26、F-27（D-0023 第 12 点）：考试、看病、签约、出行这类日子定死的事，第一句先说照常去 */}
-            {marking && member && eventReady && FIXED_DAY.has(event) && <b className="alm-fixed-lead">日子定了就照常去，挑个好时辰。</b>}
+            {marking && member && eventReady && FIXED_DAY.has(event) && <b className="alm-fixed-lead">{event === 'qiuyi' ? '看病听医院安排，不必择时。' : '日子定了就照常去，挑个好时辰。'}</b>}
             {!marking ? (
               needCouple ? '选好新人的生肖（只知道一方也行），日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
             ) : !member ? (
@@ -1556,7 +1556,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
   const fuduan = j && xiu && '虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(j.ganzhi[1])] === xiu[0] ? `${j.ganzhi[1]}日逢${xiu[0]}宿` : '';
   const jieLing = j ? jieLingOf(j.cautions) : undefined;
   // 第六轮 C-02：时辰和「属X的家人」相刑害，写成人名（一个人写「你」或称呼）
-  const hourPpl: HourPeople = [zhu?.gz, zhu?.nv].filter((g): g is string => !!g).map((g) => [owners[g[1]] ?? '家里人', g[1]]);
+  // 回归 C-18：过世的人的生年（wang）也写名，不叫「属猴的家人」
+  const hourPpl: HourPeople = [...[zhu?.gz, zhu?.nv].filter((g): g is string => !!g).map((g): [string, string] => [owners[g[1]] ?? '家里人', g[1]]), ...(zhu?.wang ? [['过世的人', zhu.wang[1]] as [string, string]] : [])];
   const lateCau = j ? bjLocal(j.cautions.find((c) => LATE_RE.test(c)) ?? '', date) : '';
   // 第五轮 A-14、A-49：靠「我家」升了一等的，第一行就说，免得「有两部书不太赞成」推不出次吉
   const steps = j?.zonghe ? tierTrace(j, { single: jia.single, owners, jiaWord }).steps : [];
@@ -1619,11 +1620,11 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
             const yxjCons = yxjNo ? j.ji.filter((r) => !(r === '杨公忌日' && ygj) && !softJi(r) && !hunDup(r)).map((r, i) => ({ mark: '✕', text: borrow(i === 0 ? `${sb}说不宜：${plainYxj(r)}${inList && !r.includes('不在《') ? `。这天本在${sb}的名单里，但碰上了这一条，所以算说不宜` : ''}` : plainYxj(r)) })) : [];
               // 第六轮根因④：和分享文字、分享图同一份（share.ts detailCautions）；F-53：往亡、归忌降等已写在结论第一句的，这里不再列
               const cautions = detailCautions(j, ev, zhu?.shan, zhu?.who?.[0] === '过世的人').filter((c) => !(wgFirst(j) && /^(往亡|气往亡|归忌)日：/.test(c.raw) && !/《剋择讲义》列为嫁娶忌/.test(c.raw))).map((c) => bjLocal(c.text, date)); // O-02：「X 时交节」换成当地钟点
-            // 「时辰不要选 X 时」合成一句（第三轮 F-35）
+            // 「时辰不要选 X 时」合成一句（第三轮 F-35）；第六轮回归 C-04：同一个时辰只写一次，名目合在括号里
             const hourBan = cautions.map((c) => /时辰不要选(\S)时，否则(?:凑成|犯)「(.+?)」/.exec(c)).filter((x): x is RegExpExecArray => !!x);
             const restCau = cautions.filter((c) => !/时辰不要选\S时，否则/.test(c));
             const cauLines: WhyLine[] = [
-              ...(hourBan.length ? [{ mark: '·', text: `留意：这天时辰不要选${hourBan.map((x) => `${x[1]}时（${x[2] === '孤辰寡宿' ? '新娘本命的孤辰寡宿' : x[2]}）`).join('、')}（按《剋择讲义》看新娘的出生年）`, note: true }] : []),
+              ...(hourBan.length ? [{ mark: '·', text: `留意：这天时辰不要选${[...new Set(hourBan.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(hourBan.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? '新娘本命的孤辰寡宿' : x[2])))].join('、')}）`).join('、')}（按《剋择讲义》看新娘的出生年）`, note: true }] : []),
               ...restCau.map((r) => ({ mark: '·', text: `留意：${r}`, note: true })),
             ];
             const why = splitWhy(
@@ -1704,11 +1705,11 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           <details className="zl-item">
             <summary><b>时辰</b>点击看每个时辰为什么吉、为什么凶</summary>
             <div className="zl-body">
-              <HourList hours={data.hours} name={(w) => shopWord(plainXz(w, jia.single, false, owners), shop)} ppl={hourPpl} shop={shop} />
+              <HourList hours={data.hours} name={(w) => shopWord(plainXz(w, jia.single, !!ev && ZANG_EVENTS.has(ev), owners), shop)} ppl={hourPpl} shop={shop} />
               {data.hoursNote && (
                 <details className="zl-hmore">
                   <summary>看依据：几部书怎么合看</summary>
-                  <p className="zl-explain">{data.hoursNote}</p>
+                  <p className="zl-explain">{/* 第六轮回归 C-09、C-18：说明里的「房子朝向」按店铺写店、安葬写坟的坐山；一个人不写「你家」 */}{(ev && ZANG_EVENTS.has(ev) ? data.hoursNote.replace(/房子朝向/g, '坟的坐山').replace(/家里人生肖/g, wangGzOf(zhu) ? '过世的人的生肖' : '家里人生肖') : shopWord(data.hoursNote, shop)).replace(/你家/g, jia.single ? '你' : '你家')}</p>
                 </details>
               )}
             </div>
@@ -1942,7 +1943,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '你家', ev, shop }: { xz: Non
 
 /** 「最好的时辰」一行（没填「我家」时；婚嫁写「迎亲、拜堂」）：和分享、出日课同一挑法，夜里的另说一句（第四轮 C-01、C-02、C-04、C-28）。 */
 function BestLine({ hours, ban, win, ev, shared }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; ban: Set<string>; win?: string; ev: EventId; shared: boolean }) {
-  const line = hoursLine(hours, ban, win);
+  const line = hoursLine(hours, ban, win, ev);
   if (!line || !HOURS_LINE.test(line)) return null;
   const n = bestHours(hours, ban, win).hours.length;
   const night = nightGood(hours, ban, win);
@@ -1983,6 +1984,7 @@ function OtherHours({ hours, ban, win, why, say }: { hours: NonNullable<AlmanacB
   );
 }
 
+const wangGzOf = (z?: Zhu) => z?.wang;
 /** 看病的时辰收起来（第六轮 C-11，D-0023 第 24 点）。 */
 const qiuyiFold = (ev: EventId, node: ReactNode) => (ev === 'qiuyi' ? <details className="alm-why-note"><summary>想讲究的，点开看时辰</summary>{node}</details> : node);
 /** 按店铺排时辰时，「房子朝向」说成店门（第五轮 C-01）。 */
@@ -2000,7 +2002,8 @@ function NightGood({ hours, win, ev }: { hours: { zhi: string; range: string; ve
     <details className="alm-why-note is-night">
       {/* 第五轮 C-04：不说「一般用不上」——赶早班车、清早出发的正用得上 */}
       {/* 第六轮 C-01：按事说，「出发」只给出行 */}
-      <summary>{am ? `午后能用的还有 ${hours.length} 个吉时（出殡下葬一般不过午，按当地习惯）` : `时段外还有 ${hours.length} 个吉时（${nightUse(ev, hours.some((h) => h.zhi === '卯' || h.zhi === '寅'))}）`}</summary>
+      {/* 第五轮 C-16（回归）：凌晨、夜里的不叫「午后」 */}
+      <summary>{am ? `${[hours.some((h) => '午未申酉'.includes(h.zhi)) && '午后', hours.some((h) => !'午未申酉'.includes(h.zhi)) && '夜里、凌晨'].filter(Boolean).join('和')}能用的还有 ${hours.length} 个吉时（出殡下葬一般不过午，按当地习惯）` : `时段外还有 ${hours.length} 个吉时（${nightUse(ev, hours.some((h) => h.zhi === '卯' || h.zhi === '寅'))}）`}</summary>
       {hours.map((h) => `${hourLabel(h)} ${h.verdict}`).join('、')}
     </details>
   );
@@ -2017,7 +2020,7 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
   // 第四轮 F-14（n3）：丧葬说坟的坐山，不说房子
   const name = (w: string) => shopWord(plainXz(w, jia.single, grave, owners), shop);
   const mine = (l: string[]) => l.filter((w) => w.startsWith('你家：')).map((w) => name(w.slice(3)));
-  const say = (h: (typeof hours)[number]) => {
+  const say = (h: (typeof hours)[number], rec = false) => {
     const raw = h.good.filter((w) => w.startsWith('你家：')).map((w) => w.slice(3));
     const fix = [...new Set(raw.map(xzFixWhat).filter(Boolean))];
     const rest = raw.filter((w) => !xzFixWhat(w)).map(name);
@@ -2025,12 +2028,20 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
     // 没有合你家的，就用时辰盘那一句（等级怎么来的、降了什么都在里面）
     const flaw = hourBads(h, name);
     // 第五轮 A-46：大吉不说「打了折扣」，说吉多于凶
-    return xz.length ? `${xz.join('；')}${flaw ? (h.verdict === '大吉' ? `；虽${flaw}，吉多于凶` : `；但${flaw}，打了折扣`) : ''}` : hourWhy(h, name, ppl, shop).replace(/。$/, '');
+    // 第六轮回归 C-09、C 新发现：「能化解这天五行耗泄房子朝向」按店铺写店、安葬写坟的坐山
+    // 第六轮回归 C-15：合你家的理由后面也带上相刑相破害提醒（原来漏了，推荐第二名的提醒看不到）；推荐里只说「只作提醒」，不叫人避开推荐的时辰
+    const mind = xz.length ? mindOf(h, ppl, shop) : [];
+    const out0 = xz.length ? `${xz.join('；')}${flaw ? (h.verdict === '大吉' ? `；虽${flaw}，吉多于凶` : `；但${flaw}，打了折扣`) : ''}${mind.length ? `；只是${mind.join('、')}，介意的可避开` : ''}` : hourWhy(h, name, ppl, shop).replace(/。$/, '');
+    const out = rec ? out0.replace(/，介意的可避开/g, '（只作提醒，不影响推荐）') : out0;
+    return grave ? out.replace(/房子(这个)?朝向/g, '坟的坐山') : shopWord(out, shop);
   };
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
   const { hours: best, fallback } = bestHours(hours, ban, win);
   const night = nightGood(hours, ban, win);
   const span = windowText(win ?? hourWindow());
+  const u = usableWhenNone(hours, ban, win ?? hourWindow());
+  const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
+  const noneWay = u.calm.length ? `，不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${u.after.map(afterLabel).join('、')}` : u.out.length ? `，能用的只在时段外：${byClock(u.out).map(lab).join('、')}；这件事白天办的，建议另挑一天` : '，时辰盘上也没有不凶的；建议另挑一天';
   // 第五轮 C-25：白天办的事不列夜里冲你家的时辰（时段外的本来就不推荐）
   const bad = hours.filter((h) => xiong(h) && mine(h.bad).length && (win ?? hourWindow()).includes(h.zhi));
   return (
@@ -2040,10 +2051,10 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
       {best.length ? (
         <>
           {fallback && <p className="alm-why-note">{span}没有大吉、吉的时辰，也可以用这几个（次吉）：</p>}
-          {best.map((h) => <p key={h.zhi}><b>{recLabel(h)} {h.verdict}</b>：{say(h)}</p>)}
+          {best.map((h) => <p key={h.zhi}><b>{recLabel(h, ev)} {h.verdict}</b>：{say(h, true)}</p>)}
           {!badDay && <p className="alm-why-note">分享出去写的也是{best.length === 1 ? '这个' : '这几个'}。</p>}
         </>
-      ) : <p className="alm-why-note">{/* 第六轮 C-08 */}{span}没有好时辰{night.length ? `，能用的只在时段外：${byClock(night).map(hourLabel).join('、')}` : '，时辰盘上也没有不凶的'}；这件事白天办的，建议另挑一天。</p>}
+      ) : <p className="alm-why-note">{/* 第六轮 C-08、回归 C-06：和分享、卡上同一份（usableWhenNone），交节后段能用的直说 */}{span}没有好时辰{noneWay}。</p>}
       <OtherHours hours={hours} ban={ban} win={win} why={(h) => hourBads(h, name)} say={say} />
       {jieSay(hours) && <p className="alm-why-note">{jieSay(hours)}。</p>}
       {night.length > 0 && <NightGood hours={night} win={win} ev={ev} />}
@@ -2051,7 +2062,7 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
       {bad.map((h) => <p key={h.zhi} className="alm-why-note">避开{hourLabel(h)}：{[...new Set(mine(h.bad).map((r) => r.replace(/^\S时：/, '')))].join('；又')}</p>)}
       <details className="alm-src">
         <summary>已和下面的时辰盘合在一起看；出处 5 部，点开看</summary>
-        《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克你家人的出生年时，挑能从中调和的时辰。
+        《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克{jia.single ? '你' : '家里人'}的出生年时，挑能从中调和的时辰。
       </details>
     </div>
   );

@@ -141,7 +141,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
     // 丈夫乙亥年生：这天是他的羊刃日（不冲）
     const r = await page('2027-02-06', { jia: { name: '我们家', birth: '1995-05-02', nvBirth: '1992-08-09', lead: '丈夫' } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件按你家不太合适，见下/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件按「我们家」的情况不太合适，见下/), { timeout: 5000 });
   });
 });
 

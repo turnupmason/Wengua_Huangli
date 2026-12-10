@@ -35,8 +35,12 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
   return (date, withQi) => (whereCn() ? jjMod?.jiaojieOf(date, withQi) ?? '' : jieLocalDay(bjLocal(jjMod?.jiaojieOf(date, withQi) ?? '', date), date));
 }
 /** 时辰盘里按你家算的那几条译成白话。 */
-// 第六轮 B-15：选日子传了 name 的，「看依据」里的你家项也按称呼写（新娘（小唐），不写「女方」）
-const mineXz = (x: string, single?: boolean) => (x.startsWith('你家：') ? `你家：${plainXz(x.slice(3), single)}` : x);
+/** 「看依据」里的一条：你家项写成白话；白话里已写明是谁（你、称呼、新娘……）就不再冠「你家：」。 */
+const markText = (x: string, single?: boolean, name?: XzName) => {
+  if (!x.startsWith('你家：')) return x;
+  const t = name ? name(x.slice(3)) : plainXz(x.slice(3), single);
+  return single || /（属.）|新娘|新郎|女主人|过世的人|坟|「/.test(t) ? t : `你家：${t}`;
+};
 
 /**
  * 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。
@@ -92,7 +96,8 @@ const jieDay = (t: string) => {
 /** 丧葬（选日子详情不放「不论办什么事：吉利的一天……」那一行，第六轮 F-55）。 */
 const ZANG_LEAF = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
 export const FIXED_DAY = new Set<EventId | 'all'>(['kaoshi', 'qiuyi', 'qiyue', 'chuxing']);
-const tierSay = (t: string, ev?: EventId | 'all') => (ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('另挑日子', '日子定了就照常去，挑个好时辰') : VERDICT[t]) ?? '';
+// 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
+const tierSay = (t: string, ev?: EventId | 'all') => (ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('另挑日子', ev === 'qiuyi' ? '看病听医院安排，急病照常去' : '日子定了就照常去，挑个好时辰') : VERDICT[t]) ?? '';
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[] }, ev?: EventId | 'all') =>
   tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? '但这件事的时段里没有能用的时辰，要白天办的另挑一天' : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利' : tierSay(tierOf(j), ev);
@@ -436,7 +441,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           {event === 'all' && <p className="leaf-general">这是通用宜忌，没列的事不等于不宜；要办哪件事，以「选日子」里那件事的结论为准。{!f.ji.includes('嫁娶') && !f.ji.includes('诸事不宜') && <> 婚嫁要按双方生肖合看，这里不列：<a className="dj-inline" href={`#/pick?e=jiaqu&m=${date.slice(0, 7)}&d=${date}`}>看这天婚嫁 ›</a>{/* 第六轮 F-91 */}</>}</p>}
           {/* 宜忌保持通用，转给亲戚看到的一样；按你家多出、少了的另起一行（第三轮 H-04②，D-0020） */}
           {/* 第四轮 B-02：一个人没起名时说「按你」，不说「按『我们家』」 */}
-          {mine && <MineLine notGood={(x) => { const t = yiTier?.(x)?.tier ?? f.tiers?.[EVENT_LIST.find((e) => e.label === x)?.id as EventId]; return !!t && !/吉/.test(t); }} fest={!!(f.festival || festLead([f.festival, f.jieqi], []))} f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={`${zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])}${!placeName && zhu!.shan && newHomeOf(jia) ? `；房子按现住的算，搬进「${newHomeOf(jia)!.name}」的日子看「选日子」里的搬家入宅` : ''}`} hit={hit.filter((h) => !saidOther.includes(h.name))} day={day} skip={jt ? eventLabel(event) : undefined} noChong={brief} why={mine.xzWhy?.length ? placeWord(plainXz(mine.xzWhy[0], jia.single, false, owners ?? xzOwners(zhu, jia.single))) : ''} />}
+          {mine && <MineLine poor={(x) => { const t = yiTier?.(x)?.tier ?? f.tiers?.[EVENT_LIST.find((e) => e.label === x)?.id as EventId]; return !!t && !/吉/.test(t); }} fest={!!(f.festival || festLead([f.festival, f.jieqi], []))} f={f} mine={mine} who={placeName ? `「${placeName}」` : setWho(jia)} detail={`${zhuPlain(zhu!, jia.single || zhu!.who?.[0] === zhu!.who?.[1])}${!placeName && zhu!.shan && newHomeOf(jia) ? `；房子按现住的算，搬进「${newHomeOf(jia)!.name}」的日子看「选日子」里的搬家入宅` : ''}`} hit={hit.filter((h) => !saidOther.includes(h.name))} day={day} skip={jt ? eventLabel(event) : undefined} noChong={brief} why={mine.xzWhy?.length ? placeWord(plainXz(mine.xzWhy[0], jia.single, false, owners ?? xzOwners(zhu, jia.single))) : ''} />}
           {/* 会员没有「按你家另算」那一行时（婚嫁看新人、只填了长辈），冲到家里谁也提醒一句（D-0021 第 23 点，F-35：婚期冲不冲主婚的父母；不降等） */}
           {/* 第五轮 B-04、B-13：按新房、为孩子办时那一行不点名，冲到家里谁（长辈、办酒的大人）也另提醒一句 */}
           {/* 第六轮 A-05（D-0023 第 5 点）：这件事就是为他办的（如为孩子办满月酒），冲他最多只算凶；冲到别人只提醒，不降等 */}
@@ -544,13 +549,13 @@ export function mineDiff(f: Pick<AlmanacLeafData, 'yi' | 'ji'>, mine: Pick<Alman
  */
 /** skip：从某件事进来、上面已单说这件事的结论时，这一行不再列它（第五轮 A-22：「平，可考虑」又「不太适合搬家入宅」）。 */
 /** noChong：冲到谁已在上面说过（今日页，第五轮 H-04），这一行不再点名；why：降等的头一条原因（H-17）。 */
-function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, notGood }: { notGood?: (label: string) => boolean; f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean }[]; day: string; skip?: string; noChong?: boolean; why?: string; fest?: boolean }) {
+function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, poor }: { poor?: (label: string) => boolean; f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean }[]; day: string; skip?: string; noChong?: boolean; why?: string; fest?: boolean }) {
   const [jia] = useJia();
   const many = familyGz(jia, ymd(new Date())).length > 1;
   const d0 = mineDiff(f, mine);
   // 第五轮 A-40：冲到家里人的日子，「另外适合」不列喜事
   // 第六轮回归新发现 1：按这件事合看不吉的（宜栏旁标了「按这件事合看：凶」），不再说「也合适」「另外适合」
-  const more = d0.more.filter((x) => x !== skip && !(hit.length && XI_SHI.has(x)) && !notGood?.(x));
+  const more = d0.more.filter((x) => x !== skip && !(hit.length && XI_SHI.has(x)) && !poor?.(x));
   const less0 = d0.less.filter((x) => x !== skip);
   // 第六轮 H-30：节日聚餐、拜神照常，不说「不太合适」；H-31、A-17：理发、看病、考试这类一个人的事不按全家算
   const softFest = fest ? less0.filter((x) => FEST_SOFT.has(x)) : [];
@@ -558,7 +563,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, no
   const less = yiOrder(less0.filter((x) => !softFest.includes(x) && !personal.includes(x)));
   const clash = less.filter((x) => f.yi.includes(x));
   // 第五轮 H-51：只有不太适合时，先说上面的宜里哪些按你家也合适
-  const keep = more.length ? [] : yiOrder(f.yi.filter((x) => mine.yi.includes(x) && !notGood?.(x)));
+  // 第六轮回归 rB 新发现：宜栏旁已写「按这件事合看：凶」的，这里不再说「也合适」
+  const keep = more.length ? [] : yiOrder(f.yi.filter((x) => mine.yi.includes(x) && !poor?.(x)));
   const [all, setAll] = useState(false);
   const long = more.length > 4 || less.length > 4 || keep.length > 4;
   // 第五轮 H-19：农事、畜牧放在最后，点开才列（城里人看着像凑数）
@@ -569,6 +575,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, no
     return farm.length && farm.length < xs.length ? `${xs.filter((x) => !FARM.has(x)).join('、')}；农事、畜牧：${farm.join('、')}` : xs.join('、');
   };
   const zheng = hit.filter((h) => h.zheng).map((h) => h.name);
+  // 第六轮回归 rB 新发现：被冲的家里人（如正冲的外婆）在原因里没提到的，一并说
+  const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => h.name).join('、') : '';
   // 第五轮 H-15：祭祀、祈福按你家不太合适时，说日常上香不受影响（台湾家里天天拜拜）
   const xiang = less.some((x) => x === '祭祀拜神' || x === '祈福还愿');
   return (
@@ -588,7 +596,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, no
             {/* 第五轮 H-17：先说为什么（和谁的出生年、房子朝向不合） */}
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}
-            {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (/今年(逢|犯|的年运)/.test(why) ? <>主要因为{who}的朝向今年有整年的讲究，只影响在里面动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响（{why.replace(/^房子坐的那一方（大门背后）/, '')}）。</> : <>主要因为{why}。</>)}
+            {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (/今年(逢|犯|的年运)/.test(why) ? <>主要因为{who}的朝向今年有整年的讲究，只影响在里面动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响（{why.replace(/^房子坐的那一方（大门背后）/, '')}）。</> : <>主要因为{why}{alsoHit ? `；这天也冲${alsoHit}` : ''}。</>)}
             {/* 第六轮 H-32：上面宜栏已逐项标「不太合适」，这里不再说第三遍 */}
             {xiang && <>日常上香不受影响。</>}
             {long && <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '点开看全部'}</button>}
@@ -660,7 +668,7 @@ function ChongTop({ f, day, fam, member, free, onJia, taishen, why }: { f: Alman
   }
   return (
     <p className="leaf-chong-top">
-      {day}不冲{noChongWho(jia)}{why ? '；宜栏几件按你家不太合适，见下' : ''}。{edit}
+      {day}不冲{noChongWho(jia)}{why ? `；宜栏几件按${setWho(jia) === '你' ? '你' : setWho(jia)}的情况不太合适，见下` : ''}。{edit}
       {suiLine}
       {tai}
     </p>
@@ -756,7 +764,7 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
           <li key={h.zhi} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === now && <i className="zl-now">现在</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
-            {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">{preOff(h) ? '交节前' : `${jieAt(h)}后可用`}</i>}
+            {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">{preOff(h) ? '交节前' : /凶/.test(h.verdict) ? '跨交节' : `${jieAt(h)}后可用`}</i>}
             <b>{h.zhi}时</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
             <span>{jieTag(h) && h.zhi === '子' ? '前一天23–01' : h.range.replace('点', '')}</span>
@@ -791,7 +799,8 @@ export function HourList({ hours, name, ppl, shop }: { hours: ZiliaoHour[]; name
               <span>{jieTag(h) && h.zhi === '子' ? '前一天23–01点' : h.range}</span>
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
               {jieTag(h) && <small>{jieTag(h)}</small>}
-              <em className={verdictClass(h.verdict)}>{h.verdict}</em>
+              {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
+              <em className={verdictClass(preOff(h) ? '平' : h.verdict)}>{preOff(h) ? '不用' : h.verdict}</em>
             </p>
             <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h, name, ppl, shop)}</p>
             <details className="zl-hmore">
@@ -800,8 +809,9 @@ export function HourList({ hours, name, ppl, shop }: { hours: ZiliaoHour[]; name
               <p className="zl-shuo">{shuo(h)}</p>
               {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
                 <ul className="zl-marks">
-                  {h.good.map((x, i) => <li key={i} className="is-ji"><i>吉</i>{name && x.startsWith('你家：') ? `你家：${name(x.slice(3))}` : mineXz(x, jia.single)}</li>)}
-                  {h.bad.map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{name && x.startsWith('你家：') ? `你家：${name(x.slice(3))}` : mineXz(x, jia.single)}</li>)}
+                  {/* 第六轮回归 C-04：白话相同的只列一次；C 新发现：已写明是谁的不再冠「你家：」 */}
+                  {[...new Set(h.good.map((x) => markText(x, jia.single, name)))].map((x, i) => <li key={i} className="is-ji"><i>吉</i>{x}</li>)}
+                  {[...new Set(h.bad.map((x) => markText(x, jia.single, name)))].map((x, i) => <li key={i} className="is-xiong"><i>凶</i>{x}</li>)}
                   {[...new Set(h.notes)].map((x, i) => <li key={i} className="is-notice"><i>注意</i>{pplText(x.replace(/^[^：]*注意：/, ''), ppl, shop)}</li>)}
                 </ul>
               )}

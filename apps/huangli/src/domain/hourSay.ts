@@ -28,7 +28,9 @@ export const jieTag = (h: { notes?: string[] }) => {
 export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天23点到1点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
 /** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
 export const NOON_NOTE = '宜取 11 点到 12 点前半段';
-export const recLabel = (h: { zhi: string; range: string; notes?: string[] }) => (h.zhi === '午' ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
+/** 午时注明只给婚嫁：D-0022 第 20 点这句出自 C-18「台湾新娘中午 12 点前进门」（第六轮回归 rC 新发现：别的事不该加）。 */
+export const noonNote = (ev?: string) => ev === 'jiaqu';
+export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
 export const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
@@ -104,6 +106,17 @@ const zhiOfShu = (shu: string) => '子丑寅卯辰巳午未申酉戌亥'['鼠牛
 const heZhi = (h: Pick<ZiliaoHour, 'good'>) => h.good.filter((g) => g.startsWith('你家：') && /(六合|三合)/.test(g)).flatMap((g) => [...(/本命(\S)/.exec(g)?.[1] ?? '')]);
 /** 「看依据」里的原话也换成人名、店名（第六轮 C-02、C-09）。 */
 export const pplText = (s: string, ppl?: HourPeople, shop?: string) => s.replace(/属\S的家人/g, (t) => pplWord(t, ppl)).replace(/房子坐向/g, (t) => (shop ? `「${shop}」的坐向` : t));
+/** 这个时辰要提醒的相犯、刑破害（第六轮回归 C-15：推荐里的也要说，按你挑时辰的理由不能漏）。said：前半句已说过的，「相犯」不重复。 */
+export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, shop?: string, said = ''): string[] {
+  const mind = [
+      h.notes.some((n) => n.startsWith('时刑注意')) && !said.includes('稍有相犯') && !said.includes('和这天有些不和') && '和这天稍有相犯',
+      ...h.notes
+        .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
+        .filter((m): m is RegExpExecArray => !!m && !(/^属\S的家人$/.test(m[1]) && heZhi(h).includes(zhiOfShu(m[1][1]))))
+        .map((m) => `和${pplText(m[1], ppl, shop)}${m[2]}`),
+  ].filter(Boolean) as string[];
+  return [...new Set(mind)];
+}
 /** 原因（不含等级）：出日课的推荐时辰按钮已写等级，只接这一句（第三轮 C-12、C-16）。ppl：家里人的称呼，「属X的家人」换成人名。 */
 /** shop：按店铺的大门排时辰时的店名（第六轮 C-09、B-20：「和房子坐向相害」写成店）。 */
 export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string): string {
@@ -142,18 +155,13 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     const also = [
       h.notes.some((n) => n.startsWith('出门注意')) && '坐车、开车出远门的避开',
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
-      // 第六轮 C-04：已说「和这天有些不和」（时害，同一时辰常又相刑）的不再补「稍有相犯」
-      h.notes.some((n) => n.startsWith('时刑注意')) && !s.includes('稍有相犯') && !s.includes('和这天有些不和') && '和这天稍有相犯，介意的可避开',
-      // 1.26.0（D-0022 第 17、41 点）：和家里人、新人、坐向相刑、相破、相害，只提醒
-      // 第六轮 C-18：同一个人这个时辰已说相合的，不再同一句里又说相刑
-      ...h.notes
-        .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
-        .filter((m): m is RegExpExecArray => !!m && !(/^属\S的家人$/.test(m[1]) && heZhi(h).includes(zhiOfShu(m[1][1]))))
-        .map((m) => `和${shop ? m[1].replace(/^房子坐向/, `「${shop}」的坐向`) : pplWord(m[1], ppl)}${m[2]}，介意的可避开`),
     ].filter(Boolean);
+    // 第六轮回归 C 新发现：相犯、相刑相破相害几条合成一句，「介意的可避开」只说一次
+    const mind = mindOf(h, ppl, shop, s);
     // 前半句已说「相犯」的不再说一遍，紧接着说「介意的可避开」，免得接在别的事后面指代不清（第三轮 C-16，u4）
     if (h.notes.some((n) => n.startsWith('时刑注意')) && s.includes('稍有相犯')) s += '，介意的可避开';
-    if (also.length) s += `；只是${[...new Set(also)].join('，')}`;
+    const parts = [...new Set(also as string[]), ...(mind.length ? [`${[...new Set(mind)].join('、')}，介意的可避开`] : [])];
+    if (parts.length) s += `；只是${parts.join('，')}`;
     // 冲太岁只忌大事：结论先说「办小事」，这里说原因，不再「大吉……大事不用」（第三轮 C-16，n3）
     if (bigOnly(h)) s += '；和今年太岁相冲，婚嫁、搬家等大事不用';
   }
@@ -179,8 +187,10 @@ const band = (z: string, win?: string) => (win ? (win.includes(z) ? 0 : 1) : isD
 /** 全站一个排法：先 7–21 点，再清早卯时，最后夜间（亥子丑寅）；同一段里先等级，同级没毛病的在前，再按钟点。 */
 /** win：这件事的时段（第六轮 C-21：出行 5–21 点，卯时的大吉不排在戌时的吉后面）。 */
 export function orderHours<T extends H>(hours: T[], win?: string): T[] {
-  return [...hours].sort((a, b) => band(a.zhi, win) - band(b.zhi, win) || RANK.indexOf(a.verdict) - RANK.indexOf(b.verdict) || Number(hourFlawed(a)) - Number(hourFlawed(b)));
+  return [...hours].sort((a, b) => band(a.zhi, win) - band(b.zhi, win) || RANK.indexOf(a.verdict) - RANK.indexOf(b.verdict) || Number(hourFlawed(a)) - Number(hourFlawed(b)) || Number(hourMind(a)) - Number(hourMind(b)));
 }
+/** 带「介意的可避开」提醒的时辰（和家里人、坐向相刑相破相害，或和这天相刑）。 */
+export const hourMind = (h: H) => (h.notes ?? []).some((n) => n.startsWith('刑破害注意') || n.startsWith('时刑注意'));
 /** 冲这几个生肖（地支）的时辰（第六轮 C-10、u5：订婚、婚嫁下拉选的新人生肖，冲哪一方的时辰都不进推荐）。 */
 export const chongBan = (zhis: (string | undefined)[]) => new Set(zhis.filter((z): z is string => !!z && '子丑寅卯辰巳午未申酉戌亥'.includes(z)).map((z) => '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12]));
 /** 某天的「时辰勿取」（六十女、回头贡杀，只作提醒的）：推荐里不放这几个（第四轮 C-05：同页说不要选戌时，又推荐戌时）。 */
@@ -220,7 +230,9 @@ export const evFlawed = (h: H) => (h.bad ?? []).some((x) => /本事所忌|^(孤�
  */
 export function bestHours<T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { hours: T[]; fallback: boolean } {
   const day = orderHours(hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !evFlawed(h)), win);
-  const top = day.filter((h) => h.verdict === '大吉' || h.verdict === '吉').slice(0, 3);
+  // 第六轮 C-15（D-0023 补记：推荐第一名又叫人避开属错误）：大吉、吉里没有「介意的可避开」的排在前面
+  const good = day.filter((h) => h.verdict === '大吉' || h.verdict === '吉');
+  const top = [...good.filter((h) => !hourMind(h)), ...good.filter(hourMind)].slice(0, 3);
   return top.length ? { hours: top, fallback: false } : { hours: day.filter((h) => h.verdict === '次吉').slice(0, 2), fallback: true };
 }
 /**
@@ -232,12 +244,12 @@ export function jieSay(hours: H[]): string {
   if (!pre.length) return '';
   const n = pre.flatMap((h) => h.notes ?? []).find((x) => x.startsWith('交节注意'));
   const m = n ? /在(.+?)交(\S+?)之前/.exec(n) : null;
-  // 第六轮 F-14：跨交节的那个时辰（如亥时 21–23 点，22:10 交节），交节以后的后半段按这个月算，能用就说出来，不和「不作数」混在一起
+  // 第六轮 F-14：跨交节的那个时辰（如亥时 21–23 点，22:10 交节），交节以后的后半段按这个月算，能用就说出来
   const half = pre.filter((h) => h.notes?.some((x) => x.startsWith('交节注意') && x.includes('有一部分')));
   const whole = pre.filter((h) => !half.includes(h));
-  const good = whole.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict));
   const halfOk = half.filter((h) => !/凶/.test(h.verdict));
-  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，不进推荐${good.length ? `；时辰盘上${good.map((h) => h.zhi).join('、')}时标的「${[...new Set(good.map((h) => h.verdict))].join('、')}」是按交节以后的月份算的，这几个时辰在交节前，不作数` : ''}${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时${m[1]}以后的那半段已交节，按这个月算是「${halfOk[0].verdict}」，能用的就是这半段` : ''}`;
+  // 第六轮回归 C-20：时辰盘上交节前的已标「不用」，不再说「标的大吉不作数」
+  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，不用（时辰盘上标「不用」）${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时${m[1]}以后的那半段已交节，按这个月算是「${halfOk[0].verdict}」，能用的就是这半段` : ''}`;
 }
 /**
  * 时段里没进推荐、但也能用的（第五轮 C-06：时段内的次吉既不推荐也不列避开，没说为什么）：有大吉、吉时没轮上的次吉，
@@ -251,5 +263,18 @@ export function dayOthers<T extends H>(hours: T[], ban: Set<string> = new Set(),
     flawed: orderHours(inWin.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && evFlawed(h)), win),
   };
 }
+/**
+ * 时段里一个大吉、吉、次吉都没有时，还能用的（第六轮回归 C-06、C-08：页面「按你挑时辰」、复制文字、分享图同一份）：
+ * 先给时段里不凶、也不犯这件事专门忌的；没有就给时段外的大吉、吉、次吉；交节当天跨交节、后段能用的另算（after）。
+ */
+export function usableWhenNone<T extends H & { range?: string }>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { calm: T[]; out: T[]; after: T[] } {
+  const ok = (h: T) => !ban.has(h.zhi) && !evFlawed(h);
+  const calm = hours.filter((h) => win.includes(h.zhi) && ok(h) && !preJie(h) && !/凶/.test(h.verdict));
+  const out = hours.filter((h) => !win.includes(h.zhi) && ok(h) && !preJie(h) && ['大吉', '吉', '次吉'].includes(h.verdict));
+  const after = hours.filter((h) => ok(h) && jieTag(h).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(h.verdict));
+  return { calm, out, after };
+}
+/** 跨交节、后段能用的时辰：「亥时后段（22:10 以后）」。 */
+export const afterLabel = (h: { zhi: string; notes?: string[] }) => { const m = /在(?:北京时间)?(\d+)时(\d+)分交/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? ''); return `${h.zhi}时后段（${m ? `${m[1]}:${m[2]} 以后` : '交节以后'}）`; };
 /** 时段外（夜里、清早）的大吉、吉：不进推荐，折起来另列「夜里还有」，不叫首选。 */
 export const nightGood = <T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW) => orderHours(hours.filter((h) => !win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !evFlawed(h) && (h.verdict === '大吉' || h.verdict === '吉')));

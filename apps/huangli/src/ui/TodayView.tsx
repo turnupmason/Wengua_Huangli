@@ -154,7 +154,8 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
         {/* 「更多」在一排外面，不盖住按钮（第五轮 L-05） */}
         <button type="button" className="more" onClick={onMore}>更多 ›</button>
       </div>
-      {fixedBad.length > 0 && <p className="today-often-tip">{fixedBad.map(short).join('、')}的日子定了就照常去，挑个好时辰就行。</p>}
+      {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
+      {fixedBad.length > 0 && <p className="today-often-tip">{[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}的日子定了就照常去，挑个好时辰就行`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；')}。</p>}
       {edit && (
         <div className="today-often-pick">
           <small>常看的最多 {OFTEN_MAX} 件：点「×」去掉，点下面的事加进来。后面写的等级和点进去「选日子」看到的同一个结论（填了「我家」就按你家算）；月忌日的理发、洗澡、看病等，古书说宜，不算忌。</small>

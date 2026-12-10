@@ -11,7 +11,7 @@
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
 import { jieClock, jieHm } from './jiaojie';
-import { NOON_NOTE, bestHours, isNightHour, orderHours } from './hourSay';
+import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { LATE_RE, RULESET_TAG, SHAN_RING, nearFirst, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe } from './plain';
@@ -1048,10 +1048,10 @@ export const namedKin = (t: string, owners: Record<string, string>) =>
 /**
  * 单子上的时辰（认繁体「時」）：手填的子时写清是前一晚（第四轮 G-28）；午时注明取前半段（第六轮 G-39，同推荐时辰），写了钟点的不加。
  */
-export function hourText(hour: string, date: string): string {
+export function hourText(hour: string, date: string, ev?: string): string {
   const h = hour.replace(/時/g, '时').replace(/點/g, '点');
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
-  if (zhi === '午' && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
+  if (zhi === '午' && noonNote(ev) && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
   return zhi === '子' && !/日23点/.test(h) ? `${h}（${hourSpan('子', '', date).span}）` : h;
 }
 
