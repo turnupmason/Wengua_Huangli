@@ -1,0 +1,83 @@
+# 问卦•黄历 iPhone 显示检查：在 GitHub 的 macOS 机器上用 Apple 的 Xcode iOS 模拟器跑（与 iOS 软件环境一致；创始人 2026-12-10）。
+# 触发：推到 ios-check/** 分支，或在 Actions 页手动运行。结果（文字＋截图）在本次运行的 Artifacts「ios-check」里。
+# 只读打开线上页面，不登录、不付款；App 用 Debug、不签名，只装进模拟器看。
+name: iOS 模拟器显示检查
+
+on:
+  push:
+    branches: ['ios-check/**']
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 要测的网页版地址
+        default: https://wengualabs.com/huangli/app/
+      devices:
+        description: 机型（逗号分隔）
+        default: iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      SITE: ${{ github.event.inputs.site || 'https://wengualabs.com/huangli/app/' }}
+      IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max' }}
+      SIM_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max' }}
+      OUT: ${{ github.workspace }}/ios-check
+    defaults:
+      run:
+        working-directory: apps/huangli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 用最新的 Xcode，列出有哪些 iPhone 模拟器
+        run: |
+          X=$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          mkdir -p "$OUT"
+          { xcodebuild -version; echo; xcrun simctl list runtimes; echo; xcrun simctl list devices available | grep -E "iPhone 1[78]"; } | tee "$OUT/环境.txt"
+      - name: 装依赖
+        run: |
+          npm ci
+          npm i --no-save selenium-webdriver
+      - name: 打开 Safari 自动化
+        run: sudo safaridriver --enable
+      - name: 首屏四样（真 Safari，iOS 模拟器）
+        continue-on-error: true
+        run: node e2e/ios-fold.cjs "$SITE" "$OUT/首屏-Safari" 2>&1 | tee "$OUT/首屏-Safari.log"
+      - name: 逐页截图（真 Safari，iOS 模拟器）
+        continue-on-error: true
+        run: bash e2e/ios-sim-shots.sh "${SITE%/huangli/app/}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
+      - name: 编译问卦•黄历 App（模拟器用，不签名）
+        continue-on-error: true
+        run: |
+          npm run build:app
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+            2>&1 | tail -40 | tee "$OUT/App编译.log"
+      - name: App 装进各机型打开截图
+        continue-on-error: true
+        run: |
+          APP=$(find build/Build/Products -name "*.app" -maxdepth 3 | head -1)
+          echo "App：$APP" | tee "$OUT/App截图.log"
+          mkdir -p "$OUT/App"
+          IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
+          for name in "${DEVS[@]}"; do
+            udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -z "$udid" ]; then echo "缺：$name" | tee -a "$OUT/App截图.log"; continue; fi
+            xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
+            xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true
+            xcrun simctl install "$udid" "$APP" && xcrun simctl launch "$udid" com.wengualabs.huangli
+            sleep 15
+            xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-今日.png" && echo "截图：$name" | tee -a "$OUT/App截图.log"
+            xcrun simctl shutdown "$udid"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-check
+          path: ios-check
+          retention-days: 14
