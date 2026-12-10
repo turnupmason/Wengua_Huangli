@@ -6,7 +6,7 @@ import { dayFacts, isQiWang, wangGuiOf } from '../server/yuxiaji';
 import { chongWang, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { hourWindow, usableWindow, windowText } from '../src/domain/hourSay';
 import { jiaMove, plainZonghe, tierTrace } from '../src/domain/plain';
-import { bestCaution, dayTags, kidOrder, rankMonth } from '../src/domain/rank';
+import { bestCaution, bestWhy, dayTags, kidOrder, rankMonth } from '../src/domain/rank';
 import { oftenMark } from '../src/ui/TodayView';
 
 type Ev = Parameters<typeof eventMonth>[1];
@@ -101,8 +101,9 @@ describe('第 3、4 点：往亡、气往亡、归忌', () => {
   });
   it('F-01：出行 12/18 归忌只说一遍', () => {
     const d = day('chuxing', '2026-12-18');
+    // 回归 F-01：卡片第一句（bestWhy）说归忌降一等，「要留意」不再说一遍
     const c = bestCaution(d);
-    expect(c.match(/归忌/g)?.length).toBe(1);
+    expect(`${bestWhy(d)}${c}`.match(/归忌/g)?.length).toBe(1);
     expect(c).toContain('回老家、回程的另挑日子');
     expect(plainZonghe(d.zonghe!).lines.some((l) => l.includes('归忌'))).toBe(false);
   });

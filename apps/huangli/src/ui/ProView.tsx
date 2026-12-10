@@ -1016,7 +1016,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
             {cut > 0 && `；早于${bound!.label}的 ${cut} 天不列`}
             {cutHigh > 0 && `；晚于${cap!.label}的 ${cutHigh} 天不列`}
             {good.length > 0 && '。'}
-            {good.length === 0 && (cut > 0 || cutHigh > 0 ? `。这几个月的候选都${cut > 0 ? `早于${bound!.label}` : `晚于${cap!.label}`}，请${cut > 0 ? '往后看' : '改前后的日子'}。` : `。${noCandWhy(days, today, place)}`)}
+            {good.length === 0 && (cut > 0 || cutHigh > 0 ? `。这几个月的候选都${cut > 0 ? `早于${bound!.label}` : `晚于${cap!.label}`}，请${cut > 0 ? '往后看' : '改前后的日子'}。` : `。${noCandWhy(days, today, { ...place, later: urgent && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') ? next : null })}`)}
             {/* 第六轮 G-55：丧事一天都没有的，和选日子一样说最早要到哪天（服务器往后三年找的最近能用的一天） */}
             {good.length === 0 && urgent && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && <button type="button" className="pro-later" onClick={() => onLater(next.slice(0, 7))}>{`${grave ? '按坟的坐山算，' : ''}最早要到${dateLabel(next)} ›`}</button>}
             {good.length === 0 && urgent && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && `丧事不能久等：民间常见的做法是先火化寄存（暂厝），到那时前后再下葬，或请师傅调整兼向，${home ? '和家里人商量' : '和家属商量'}。`}

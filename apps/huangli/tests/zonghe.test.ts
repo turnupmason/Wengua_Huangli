@@ -49,7 +49,8 @@ it('等级规则：上吉须无书言忌、玉匣记可用且至少三家言宜�
       if (z.tier === '上吉') expect(z.no.length === 0 && (lv !== '忌' || z.yes.includes('玉匣记')) && z.yes.length >= 3, `${ev} ${d}`).toBe(true);
       if (z.tier === '次吉') expect(z.no, `${ev} ${d}`).toEqual([]);
       if (z.no.length > z.yes.length) expect(['凶', '大凶']).toContain(z.tier);
-      if (duizhaoOf(d).books.find((b) => b.id === 'xieji')?.buyi) {
+      // 回归 A-03：月忌日（不逢月破）《协纪》只写诸事不宜的，祭祀等卷十所宜十事按卷十不算（duizhao.ts YUEJI_YI）
+      if (duizhaoOf(d, ev).books.find((b) => b.id === 'xieji')?.buyi) {
         buyiSeen++;
         expect(z.tier).toBe('大凶');
       }

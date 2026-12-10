@@ -4,7 +4,7 @@
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
-import { bannedHours, bestHours, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
+import { bannedHours, bestHours, evFlawed, hourLabel, isDayHour, jieTag, nightGood, recLabel, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
 const WEEK = '日一二三四五六';
@@ -29,13 +29,13 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   // 第五轮 E-35：按钟点先后写（按推荐度排，长辈以为写错了）
   const pick = byClock(best);
   if (!fallback) return `好时辰：${pick.map(recLabel).join('、')}`;
-  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h));
+  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h) && !evFlawed(h as ZiliaoHour));
   const amText = am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : '';
   const span = windowText(win ?? '辰巳午未申酉戌');
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
   // 第六轮 F-62：一个好时辰都没有时，分享里也给退路——先给时段里不凶的；没有就写时段外能用的（C-08，我家组）；都没有直说另挑一天
   const w = win ?? '辰巳午未申酉戌';
-  const calm = am ? [] : byClock(hours.filter((h) => w.includes(h.zhi) && !/凶/.test(h.verdict) && !ban?.has(h.zhi) && !jieTag(h))).slice(0, 2);
+  const calm = am ? [] : byClock(hours.filter((h) => w.includes(h.zhi) && !/凶/.test(h.verdict) && !ban?.has(h.zhi) && !jieTag(h) && !evFlawed(h as ZiliaoHour) /* 回归 C-08：页面标「不推荐」的（逢旬空等）分享也不写 */)).slice(0, 2);
   const night = pick.length ? [] : byClock(nightGood(hours, ban, win));
   const way = am ? '' : calm.length ? `；不凶的有${calm.map((h) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`).join('、')}` : night.length ? `；能用的只在时段外：${night.map(hourLabel).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
   return pick.length ? `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${recLabel(h).slice(0, -1)}，次吉）`).join('、')}${amText}` : `${span}没有好时辰${amText}${way}`;
@@ -61,11 +61,14 @@ export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): stri
  * 选日子详情里「留意：……」那几条（第六轮根因④：分享文字、分享图与详情取同一份，不再另拼一份漏掉只提醒的项）。
  * 不含结论下面单列的交节、节令两句（late、jieLing 另取）。raw：服务器原文（分享链接按它取短码）；text：详情上的白话。
  */
+/** 往亡、归忌那一句的开头（L-11 后归忌写「忌回家的日子」「忌搬家的日子」）。 */
+const WG_HEAD = /^这天是(往亡|气往亡|忌回家的日子|忌搬家的日子)/;
 // wang：已填过世的人的生日（第六轮回归新发现 2：已填仍写「填了过世的人的生日会自动算进去」）
 export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, wang = false): { raw: string; text: string }[] {
   // 第四轮 F-13：大人理发借的是小孩剃头的名单，理由里说明；F-65：「求嗣」说成「求子」
   const borrow = (t: string) => (ev === 'titou' && /小儿剃头/.test(t) ? `${t}（古书只有小孩剃头的名单，大人理发借来看）` : ev === 'qiusi' ? t.replace(/求嗣/g, '求子') : t);
   const jieLing = jieLingOf(j.cautions);
+  const noDown = !!j.zonghe && tierTrace(j).steps.some((x) => /^逢(往亡|气往亡|忌回家|忌搬家)/.test(x) && /不再往下降）$/.test(x));
   return j.cautions
     .filter((c) => !isInternal(c))
     .filter((c) => (ev === 'titai' ? titaiNoteShown(c, j) : true))
@@ -76,9 +79,11 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, 
     .filter((c) => { const mm = /^(春|夏|秋|冬)不作(\S)门$/.exec(c); return !(mm && shan && !menXiang(shan).dir.includes(mm[2])); }) // 第三轮 F-23
     // 第五轮 A-42：农历十五已有「两说」一句，《鳌头》只犯十五的那句不再另说
     .filter((c, _i, all) => !(c === '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' && all.some((x) => x.startsWith('农历十五两说') && (ev !== 'titai' || titaiNoteShown(x, j))) && aotouTitou(c, j) === '这天是农历十五，《鳌头通书》卷三剃头篇说不宜剃头'))
+    // 回归新发现 2：已经是凶、降不下去的，不说「已降一等」（和「为什么」里「不再往下降」一致）
     .map((c) => ({ raw: c, text: borrow(plainCaution(aotouTitou(c, j))).replace(wang ? /（填了过世的人的生日会自动算进去）/ : /^$^/, '') }))
+    .map((c) => (noDown && /^(往亡|气往亡|归忌)日：/.test(c.raw) ? { ...c, text: c.text.replace(/，已降一等/, `（这天已经是「${tierOf(j)}」，不再往下降）`) } : c))
     // 第四轮 F-08：往亡、归忌（搬家、出行最怕）排在留意的最前
-    .sort((a, b) => Number(!/^这天是(往亡|气往亡|归忌)日/.test(a.text)) - Number(!/^这天是(往亡|气往亡|归忌)日/.test(b.text)));
+    .sort((a, b) => Number(!WG_HEAD.test(a.text)) - Number(!WG_HEAD.test(b.text)));
 }
 /** 能用的时辰那一句（结论下面单列；1.27.0 起不限交节当天，见 almanacShared LATE_RE）。 */
 const LATE = LATE_RE;
