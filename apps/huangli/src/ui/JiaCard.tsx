@@ -8,16 +8,11 @@
  * 摘要写「大门朝西（坐卯山）」（B-14）；出生时刻可选出生地时区，先换成北京时间（O-04②）。
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { hint } from './common';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
-const hint = (t: string) => {
-  const i = t.indexOf('（');
-  // 括号拆到第二行后就不要了：「（选填）：店铺……」→「选填：店铺……」
-  const rest = t.slice(i + 1).replace('）', '');
-  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}`}>{rest}</small></>;
-};
 
 /** 大门朝向的度数 → 坐山（背后那一山）。 */
 export const shanFromFacing = (deg: number) => SHAN_RING[Math.round((((deg + 180) % 360) + 360) % 360 / 15) % 24];

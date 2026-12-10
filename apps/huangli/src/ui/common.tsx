@@ -714,3 +714,11 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
     return <L {...props} />;
   };
 }
+
+/** 表单标签：「问题（提示）」拆成问题＋下一行小字提示，括号不要；以「必填」开头的提示标赭色 */
+export const hint = (t: string) => {
+  const i = t.indexOf('（');
+  // 括号拆到第二行后就不要了：「（选填）：店铺……」→「选填：店铺……」
+  const rest = t.slice(i + 1).replace('）', '');
+  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}`}>{rest}</small></>;
+};
