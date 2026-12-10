@@ -43,8 +43,8 @@ const four = (p) => p.evaluate(() => {
     const line = `${dev} ${jn} ${d} ${h} ${JSON.stringify(f)} ${miss.length ? '✗ 看不到：' + miss.join('、') : '✓'}`;
     log.push(line);
     if (miss.length || f.横向 > 0) { fails.push(line); await p.screenshot({ path: `${OUT}/fold-${dev.replace(/ /g, '')}-${jn}-${d}-${h.replace(':', '')}.png` }); }
-    // 常看的几件一行：按钮所在那排不折行
-    const rows = await p.evaluate(() => { const bs = [...document.querySelectorAll('.today-hero .today-quick > div > button')]; return new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size; });
+    // 常看的几件一行：按钮所在那排不折行（杂项组 L-02 起放不下的整颗收起，收起的不算）
+    const rows = await p.evaluate(() => { const bs = [...document.querySelectorAll('.today-hero .today-quick > div > button')].filter((b) => !b.hidden && b.getClientRects().length); return new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size; });
     if (rows !== 1) fails.push(`${dev} ${jn} ${d} 常看的一排折成 ${rows} 行`);
     await browser.close();
   }

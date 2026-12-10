@@ -97,6 +97,8 @@ export const smallBad = (tiers?: Tiers) => (tiers ? SMALL.filter(([id]) => /凶/
 export const smallSay = (tiers?: Tiers) => {
   const b = smallBad(tiers);
   if (!b.length) return '小事、日常出门照常';
+  // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
+  if (b.length === SMALL.length) return '小事也都不宜，不急的改天';
   const ok = SMALL.filter(([id, l]) => tiers?.[id] && !b.includes(l)).map(([, l]) => l);
   return `${ok.length ? `${ok.join('、')}照常；` : ''}${b.join('、')}这天也不宜，不急的改天`;
 };
