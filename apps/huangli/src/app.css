@@ -1,9 +1,9 @@
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 .app, .app .alm-page {
-  --xuan: #f6f1e4; --card: #fbf8f0; --leaf: #fffdf8; --mo: #17252a; --mo-2: #3d4a4e; --mo-3: #525d5f; --rule: rgba(23, 37, 42, 0.1); --rule-2: rgba(23, 37, 42, 0.18);
-  --ji: #276a3f; --ji-bg: rgba(39, 106, 63, 0.1); --xiong: #b8322a; --xiong-bg: rgba(184, 50, 42, 0.08); --jin: #745f35; --zhu: #ac5145; --zhu-2: #93372d;
+  --xuan: #f4ecd6; --card: #fbf6e8; --leaf: #fffcf4; --mo: #1f1c17; --mo-2: #4a453c; --mo-3: #6e675b; --rule: rgba(31, 28, 23, 0.1); --rule-2: rgba(31, 28, 23, 0.18);
+  --ji: #276a3f; --ji-bg: rgba(39, 106, 63, 0.13); --xiong: #b8261a; --xiong-bg: rgba(184, 38, 26, 0.1); --jin: #7a5a22; --zhu: #1f1c17; --zhu-2: #000;
   /* 实底上的字（绿、金、红底）、朱红实底按钮、选中态浅底（AI 用户 n4：深色模式白字只有 2–4:1） */
-  --on-ji: #fff; --zhu-bg: #ac5145; --zhu-soft: rgba(172, 81, 69, 0.1);
+  --on-ji: #fffaf0; --zhu-bg: #1f1c17; --zhu-soft: rgba(31, 28, 23, 0.07); --on-zhu: #f4ecd6;
   /* 文字用的字号六种（n4；第四轮 L-11 注脚、小字各放大 1px）：13 注脚、14 小字、15 正文、17 标题、20 小大标题、24 页标题。这是排版用的六种字号，不是顶栏「字」的档位（顶栏四档：标准、大、特大、超大，第四轮 L-04）。用 rem：跟系统字号走，顶栏「字」按钮改的是根字号（第三轮 L-02、L-05） */
   --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   /* 吉凶四色（第三轮 L-06）：吉绿、平绿描边、留意琥珀、凶红 */
@@ -14,9 +14,9 @@
 }
 @media (prefers-color-scheme: dark) {
   .app, .app .alm-page {
-    --xuan: #151b19; --card: #1c2421; --leaf: #1f2825; --mo: #ece6d6; --mo-2: rgba(236, 230, 214, 0.82); --mo-3: rgba(236, 230, 214, 0.7); --rule: rgba(198, 177, 139, 0.14); --rule-2: rgba(198, 177, 139, 0.26);
-    --ji: #63c487; --ji-bg: rgba(99, 196, 135, 0.13); --xiong: #ef8875; --xiong-bg: rgba(232, 115, 95, 0.12); --jin: #c6b18b; --zhu: #dc7260; --zhu-2: #a8483a;
-    --on-ji: #0f2a1b; --zhu-bg: #a8483a; --zhu-soft: rgba(220, 114, 96, 0.16);
+    --xuan: #171511; --card: #221f19; --leaf: #1c1a15; --mo: #ede3c8; --mo-2: #cfc4aa; --mo-3: #a39880; --rule: rgba(237, 227, 200, 0.12); --rule-2: rgba(237, 227, 200, 0.22);
+    --ji: #6db585; --ji-bg: rgba(109, 181, 133, 0.16); --xiong: #e8705f; --xiong-bg: rgba(232, 112, 95, 0.14); --jin: #c9a86a; --zhu: #ede3c8; --zhu-2: #fff;
+    --on-ji: #171511; --zhu-bg: #ede3c8; --zhu-soft: rgba(237, 227, 200, 0.1); --on-zhu: #171511;
     --amber: #e3b45c; --amber-bg: rgba(227, 180, 92, 0.14);
   }
 }
@@ -30,8 +30,8 @@
 .app :is(.app-acct:not(.is-in), .acct-primary, .acct-plan-tag, .today-hero button:not(.more), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
 /* 绿、红、金实底上的字：浅色白字，深色深字（宜忌圆章、等级章、会员章） */
 .app :is(.leaf-yiji i, .leaf-verdict b, .acct-status .acct-badge) { color: var(--on-ji); }
-html, body { margin: 0; background: #f6f1e4; }
-@media (prefers-color-scheme: dark) { html, body { background: #151b19; } }
+html, body { margin: 0; background: #f4ecd6; }
+@media (prefers-color-scheme: dark) { html, body { background: #171511; } }
 * { box-sizing: border-box; }
 .app { min-height: 100vh; background: var(--xuan); color: var(--mo); font-family: var(--sn); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -113,7 +113,7 @@ html[data-fs='3'] { font-size: 150%; }
 .alm-bar small { font-size: var(--fs-sm); white-space: nowrap; }
 .alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 深色模式：浮条跟页面同一色系（原来是米色底，跟深色页面脱节；AI 用户 n4） */
-@media (prefers-color-scheme: dark) { .alm-bar { background: #26302c; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
+@media (prefers-color-scheme: dark) { .alm-bar { background: #2a261f; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
 
 /* 详情：通用与专项、展开细节、分享 */
 .alm-scope { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
@@ -135,7 +135,7 @@ html[data-fs='3'] { font-size: 150%; }
 .today-hero p { margin: 0 0 8px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .today-hero p b { color: var(--zhu); }
 .today-quick, .today-quick > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.today-hero button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-hero button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .today-hero button.more { background: transparent; color: var(--zhu); }
 .today-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .today-nav button:disabled { opacity: .35; cursor: default; }
@@ -185,7 +185,7 @@ html[data-fs='3'] { font-size: 150%; }
 .zl-clock li.is-daxiong > em { color: var(--leaf); background: var(--xiong); padding: 0 4px; border-radius: 4px; }
 /* 当前时辰：主色框加「现在」（第三轮 H-08） */
 .zl-clock li.is-now { position: relative; box-shadow: inset 0 0 0 2px var(--zhu); }
-.zl-clock li .zl-now { position: absolute; top: -0.9em; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-xs)/1.3 var(--sn); font-style: normal; white-space: nowrap; }
+.zl-clock li .zl-now { position: absolute; top: -0.9em; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-xs)/1.3 var(--sn); font-style: normal; white-space: nowrap; }
 .zl-clock li.is-pre { position: relative; } /* 第五轮 A-20：交节前 */
 .zl-clock li .zl-now.is-pre { background: var(--mo-2); color: var(--leaf); }
 .zl-clock { padding-top: 0.8em; row-gap: 12px; }
@@ -287,7 +287,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 .seal-inline { display: inline-block; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 var(--fs-sm) var(--hd); }
 .seal-inline.is-top { background: var(--ji); color: var(--on-ji); }
 .pro-problems { margin: 0 0 10px; padding-left: 18px; font: var(--fs-md)/1.8 var(--sn); color: var(--xiong); }
-.pro-final { min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: #fff; font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
+.pro-final { min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
 .pro-final:disabled { opacity: 0.4; cursor: default; }
 .pro-versions { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .pro-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md) var(--sn); }
@@ -686,13 +686,13 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-20（u4）：桌面、平板上最小的说明字也不小于 14px */
 @media (min-width: 681px) { .app { --fs-xs: 0.875rem; } }
 /* L-43：邻月格、占位字、简繁分隔符对比度 */
-.app .alm-page { --mo-3: #525d5f; }
-@media (prefers-color-scheme: dark) { .app .alm-page { --mo-3: rgba(236, 230, 214, 0.72); } }
+.app .alm-page { --mo-3: #6e675b; }
+@media (prefers-color-scheme: dark) { .app .alm-page { --mo-3: #a39880; } }
 .app-zt i { opacity: 0.85; }
 /* L-36：等级小框（次吉）字不小、颜色不淡 */
 .app .seal { font-weight: 600; }
 /* L-18：深色模式「大凶 · 不宜」用红字，凶格红字亮一点 */
-@media (prefers-color-scheme: dark) { .app, .app .alm-page { --xiong: #f4927f; } }
+@media (prefers-color-scheme: dark) { .app, .app .alm-page { --xiong: #e8705f; } }
 .app b.alm-tier-ji { color: var(--xiong); }
 .app b.alm-tier-yi { color: var(--ji); }
 /* L-41：推算页各卡标题改 h2，样子照旧 */

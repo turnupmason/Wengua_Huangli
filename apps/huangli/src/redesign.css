@@ -1,0 +1,147 @@
+/*
+ * 改版（2026-12-09 设计稿「问卦•黄历 UI 评审与改版样稿」）：纸黄墨黑、绿吉红凶、墨色办事。
+ * 色值在 app.css / almanac.css 的变量里；这里只放形状、字重与吉凶分等。放在其他样式之后载入（main.tsx）。
+ * 颜色规矩：绿只给宜、吉；红只给忌、凶；按钮、选中、日历牌抬头一律用墨（--zhu 现为墨色）。
+ */
+
+/* ---------- 吉凶分等：实心最重，浅底次之，描边最轻；平不着色 ----------
+   时辰六级：大吉 吉 次吉 平 凶 大凶；日子五级：上吉 次吉 平 凶 大凶。等级的字一直写出来（分不清红绿也看得懂）。 */
+.app :is(.seal, .seal-key, .seal-inline)[data-lv='平'] { border-color: var(--mo-3); color: var(--mo-2); background: none; }
+.app :is(.seal, .seal-key, .seal-inline)[data-lv='次吉'] { border-color: var(--ji); color: var(--ji); background: none; }
+.app :is(.seal, .seal-key, .seal-inline)[data-lv='凶'] { border-color: transparent; color: var(--xiong); background: var(--xiong-bg); }
+.app :is(.seal, .seal-key, .seal-inline)[data-lv='大凶'] { border-color: var(--xiong); color: var(--on-ji); background: var(--xiong); }
+.app :is(.seal, .seal-key) { border-width: 1.5px; }
+
+.app .zl-clock li { border-width: 1.5px; }
+.app .zl-clock li[data-lv='大吉'] { background: var(--ji); border-color: var(--ji); }
+.app .zl-clock li[data-lv='大吉'] :is(b, span, em) { color: var(--on-ji); }
+.app .zl-clock li[data-lv='吉'] { background: var(--ji-bg); border-color: transparent; }
+.app .zl-clock li[data-lv='次吉'] { background: var(--leaf); border-color: var(--ji); }
+.app .zl-clock li[data-lv='次吉'] > em { color: var(--ji); }
+.app .zl-clock li[data-lv='平'] { background: transparent; border-color: var(--rule-2); }
+.app .zl-clock li[data-lv='凶'] { background: var(--xiong-bg); border-color: transparent; }
+.app .zl-clock li[data-lv='大凶'] { background: var(--xiong); border-color: var(--xiong); }
+.app .zl-clock li[data-lv='大凶'] :is(b, span, em) { color: var(--on-ji); background: none; padding: 0; }
+/* 当前时辰：墨色外框，和等级的底色分开 */
+.app .zl-clock li.is-now { box-shadow: none; outline: 2px solid var(--mo); outline-offset: 2px; }
+
+/* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
+.app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
+.app .leaf-top { background: var(--zhu-bg); }
+.app .leaf-day { font-weight: 900; font-size: clamp(6.5rem, 30vw, 9.25rem); }
+.app .leaf-day.is-weekend { color: var(--mo); } /* 周末不再标红：红只说凶 */
+.app .leaf-gz b { color: var(--jin); }
+.app .leaf-yiji i { border-radius: 4px; font-weight: 900; }
+.app .leaf-yiji .is-ji ul { color: var(--mo); } /* 忌的事项用墨，只有「忌」字印章是红的，免得满屏红 */
+.app .alm-cell.is-today b { box-shadow: none; }
+
+/* ---------- 形状：按钮 10px 方角，胶囊只留给可切换的标签 ---------- */
+.app :is(.today-hero button, .pro-final, .acct-primary, .alm-jia-ok, .alm-lock button, .dj-run button) { border-radius: 10px; }
+.app :is(.pro-final, .alm-jia-ok, .dj-run button) { min-height: 52px; letter-spacing: 0.04em; }
+.app :is(.acct-primary) { min-height: 52px; }
+
+/* ---------- 宋体：标题、日期、印章用思源宋体（main.tsx 载入 400/600/900 三档，iPhone 上也是宋体） ---------- */
+.app :is(h1, h2) { font-family: var(--hd); }
+
+/* ---------- 今日页「挑日子」一排：描边小标签，不用实底（一排黑块太重） ---------- */
+.app .today-hero { border-color: var(--rule-2); }
+.app .today-hero button:not(.more) { background: var(--leaf); color: var(--mo); border-color: var(--rule-2); border-radius: 10px; font-weight: 500; }
+.app .today-hero button:not(.more):hover { border-color: var(--mo); }
+.app .today-hero button.more { color: var(--mo); }
+
+/* ---------- 普通操作按钮一律墨色（原来有绿的）；跳到吉日的按钮（最近吉日、满月改日）留绿，因为说的就是吉 ---------- */
+.app :is(.today-share button, .alm-snap button, .qm-pz button, .alm-calnote button, .alm-wait button) {
+  border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); border-radius: 10px;
+}
+.app :is(.today-share button, .alm-snap button, .qm-pz button, .alm-calnote button, .alm-wait button):hover { border-color: var(--mo); }
+.app .alm-bar button { background: var(--xuan); color: var(--mo); border-radius: 10px; } /* 浮条是墨底，按钮反过来用纸色 */
+@media (prefers-color-scheme: dark) { .app .alm-bar button { background: var(--zhu-bg); color: var(--on-zhu); } }
+.app :is(.pro-acts button[aria-pressed='true'], .alm-year-wk button[aria-pressed='true']) { border-color: var(--mo); background: var(--zhu-soft); color: var(--mo); box-shadow: inset 0 0 0 1px var(--mo); }
+.app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
+
+/* ---------- 月历：上吉实心绿底，次吉绿框，平虚线框不上色，凶数字变灰，大凶红叉 ---------- */
+.app .alm-cell.lv-top::before { background: var(--ji); }
+.app .alm-cell.lv-top:not(.is-today) :is(b, small) { color: var(--on-ji); }
+.app .alm-cell.lv-top .seal { background: var(--leaf); color: var(--ji); border-color: var(--leaf); }
+.app .alm-cell:has(> .seal[data-lv='次吉'])::before { background: none; border: 1.5px solid var(--ji); }
+.app .alm-cell:has(> .seal[data-lv='平'])::before { background: none; border: 1.5px dashed var(--mo-3); }
+.app .alm-cell.lv-dx .seal-x { color: var(--xiong); background: none; box-shadow: none; }
+.app .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--mo); }
+
+/* ---------- 顶栏「Aa」：字号、简繁、师傅版一个菜单 ---------- */
+.app .app-aa { font: 600 var(--fs-md) var(--hd); letter-spacing: 0.02em; white-space: nowrap; }
+.app .app-fs-wrap { margin-left: auto; }
+@media (min-width: 681px) { .app .app-fs-wrap { margin-left: 0; order: 3; } .app .app-tabs { order: 2; } .app .app-acct { order: 4; } }
+.app .app-fs-menu {
+  left: auto; right: 0; transform: none; width: min(300px, calc(100vw - 24px)); gap: 6px; padding: 14px; border-radius: 14px;
+  box-shadow: 0 18px 40px -16px rgba(31, 28, 23, 0.45);
+}
+.app .app-fs-menu > p { margin: 4px 2px 0; font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
+.app .app-seg-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 3px; border-radius: 10px; background: var(--rule); }
+.app .app-seg-row button { min-height: 40px; padding: 0 6px; border-radius: 8px; text-align: center; color: var(--mo-2); }
+.app .app-seg-row button[aria-pressed='true'] { background: var(--leaf); color: var(--mo); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); font-weight: 600; }
+.app .app-shifu { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; margin-top: 6px; padding: 12px 2px 4px; border-top: 1px solid var(--rule); font: var(--fs-sm)/1.55 var(--sn); color: var(--mo-2); cursor: pointer; }
+.app .app-shifu input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--mo); }
+.app .app-shifu b { display: block; color: var(--mo); font-size: var(--fs-md); }
+.app .app-fs-menu .app-fs-done { margin-top: 4px; justify-content: center; text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
+
+/* ---------- 选日子顶上的分段：按事挑日子 / 专项推算 ---------- */
+.app .app-seg { display: grid; grid-template-columns: 1fr 1fr; max-width: 420px; margin: 0 0 14px; padding: 3px; border-radius: 12px; background: var(--rule); }
+.app .app-seg a { display: grid; place-items: center; min-height: 42px; border-radius: 9px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); }
+.app .app-seg a[aria-current='page'] { background: var(--leaf); color: var(--mo); font-weight: 600; box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); }
+
+/* ---------- 底栏：三格（师傅版四格），选中的那格墨色加粗 ---------- */
+@media (max-width: 680px) {
+  .app .app-tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .app .app-tabbar a[aria-current='page'] { color: var(--mo); }
+}
+.app :is(.app-tabs a[aria-current='page']) { background: var(--zhu-soft); box-shadow: none; border-color: transparent; color: var(--mo); }
+
+/* ---------- 今日页（样稿「今日」） ---------- */
+/* 日期一行：左右箭头不加框，日期是字不是按钮样子，安静一点，把视线留给日历牌 */
+.app .today-nav .today-step { border-color: transparent; background: none; }
+.app .today-date { border-color: transparent; background: none; font-family: var(--hd); font-weight: 700; }
+.app .today-date:hover { border-color: var(--rule-2); }
+.app .today-nav :is(.today-jump button) { border-radius: 10px; background: none; }
+.app .today-nav .today-back { border-color: var(--mo); color: var(--mo); }
+/* 常看的几件：小标签方角 */
+.app .today-often > p button { border-radius: 10px; background: var(--leaf); }
+.app .today-often > p .today-often-edit { color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; }
+/* 日子标签：描边小章，不铺底（黑道日红框，黄道日绿框，其余灰框） */
+.app .leaf-tags span { background: none; border: 1px solid var(--rule-2); border-radius: 4px; }
+.app .leaf-tags span.is-yi { background: none; border-color: var(--ji); }
+.app .leaf-tags span.is-ji { background: none; border-color: var(--xiong); }
+/* 总评：一句宋体大字，墨色；吉凶由左边的色条说，不再整块红底 */
+.app .leaf-sum { margin: 14px 0 0; padding: 4px 0 4px 14px; border-radius: 0; background: none; border-left: 3px solid var(--rule-2); text-align: left; color: var(--mo); font: 600 var(--fs-lg)/1.6 var(--hd); }
+.app .leaf-sum.is-yi { background: none; color: var(--mo); border-left-color: var(--ji); }
+.app .leaf-sum.is-ji { background: none; color: var(--mo); border-left-color: var(--xiong); }
+.app .leaf-sum.is-mid { background: none; color: var(--mo); border-left-color: var(--jin); }
+.app .leaf-hours { color: var(--mo-2); }
+.app .leaf-hours button { color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
+/* 宜、忌左右两栏，方章在上（窄到 340 以下才上下排） */
+@media (min-width: 340px) {
+  .app .leaf-yiji:has(> div + div) { grid-template-columns: 1fr 1fr; }
+  .app .leaf-yiji > div { grid-template-columns: 1fr; align-content: start; gap: 10px; padding: 16px; }
+  .app .leaf-yiji > div + div { border-top: 0; border-left: 1px solid var(--rule); }
+  .app .leaf-yiji ul { display: grid; gap: 4px; padding-top: 0; font-size: var(--fs-md); }
+}
+.app .leaf-yiji i { width: 36px; height: 36px; font-size: var(--fs-xl); }
+.app .leaf-yiji p.none { padding-top: 0; font-size: var(--fs-md); }
+.app .leaf-ji-note { color: var(--mo-2); }
+.app .leaf-yiji li small { display: block; margin-top: -2px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo-3); }
+.app .leaf-yiji li { line-height: 1.45; }
+.app .leaf-more { border-radius: 10px; }
+
+/* ---------- 分享预览：先看到图，再发（iPhone 系统分享要点按当下调） ---------- */
+.share-sheet { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; justify-items: center; }
+.app .today-share .share-sheet-bg { position: absolute; inset: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: rgba(23, 21, 17, 0.55); cursor: default; }
+.share-sheet-box {
+  position: relative; display: grid; gap: 12px; width: min(440px, 100%); max-height: 92vh; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  border-radius: 18px 18px 0 0; background: var(--xuan); box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 681px) { .share-sheet { align-items: center; } .share-sheet-box { border-radius: 18px; } }
+.share-sheet-box img { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); -webkit-touch-callout: default; }
+.share-sheet-tip { margin: 0; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+.share-sheet-acts { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.app .today-share .share-sheet-acts button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .today-share .share-sheet-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }

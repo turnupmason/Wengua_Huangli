@@ -530,7 +530,7 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
       <p className="zl-cap">{caption}</p>
       <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
-          <li key={h.zhi} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+          <li key={h.zhi} data-lv={h.verdict} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === now && <i className="zl-now">现在</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
             {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">交节前</i>}

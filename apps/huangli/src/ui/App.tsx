@@ -1,5 +1,5 @@
 /**
- * 问卦•黄历 应用外壳：三处——今日、按事选日、日课（职业择日师）。
+ * 问卦•黄历 应用外壳：底栏今日、选日子（含专项推算）、典籍；打开师傅版多一个出日课（职业择日师）。
  * 路由用 # 片段（同一份构建可放在任意静态主机与将来的原生壳里），链接可直接分享：
  *   #/today?d=2026-12-05
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
@@ -7,7 +7,7 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
-import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
@@ -92,52 +92,73 @@ export function pickHash(r: PickRoute): string {
  * 改的是根字号（app.css html[data-fs]），全站字号走 rem，标准档跟系统字号。
  */
 const FS = ['标准', '大', '特大', '超大'] as const;
-/**
- * 第四轮 L-22、L-19：不再点一下转一档（点过头回到最小，以为点坏了）；点开列出四档直接选，当前那档标出来。
- * 按钮上一直写当前档名（320 宽也写），看得出是调字号、现在是哪一档。
- */
-function FontSize() {
-  const [i, setI] = useState(() => {
-    try {
-      return Math.max(0, FS.indexOf((localStorage.getItem('huangli.fs') ?? '标准') as (typeof FS)[number]));
-    } catch {
-      return 0;
-    }
-  });
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    document.documentElement.dataset.fs = String(i);
-    try {
-      localStorage.setItem('huangli.fs', FS[i]);
-    } catch {
-      /* 私密窗口：只在本页生效 */
-    }
-  }, [i]);
-  return (
-    <span className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <button type="button" className="app-fs" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号：现在是${FS[i]}，点开换`}>字<span className="app-fs-n" aria-hidden="true">·{FS[i]}</span></button>
-      {open && (
-        <span className="app-fs-menu" role="group" aria-label="字号">
-          {FS.map((t, k) => (
-            <button key={t} type="button" aria-pressed={k === i} onClick={() => { setI(k); setOpen(false); }}>{k === i ? '✓ ' : ''}{t}</button>
-          ))}
-        </span>
-      )}
-    </span>
-  );
-}
+const load = (k: string, d: string) => {
+  try {
+    return localStorage.getItem(k) ?? d;
+  } catch {
+    return d; // 私密窗口：只在本页生效
+  }
+};
+const save = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* 私密窗口：只在本页生效 */
+  }
+};
 
-/** 简／繁（D-0019 第 12 条）：没选过按浏览器语言，点一下换，记在这台设备上。 */
-function ZiTi() {
+/**
+ * 改版：顶栏只留一个「Aa」，点开是字号四档、简繁、师傅版（原来「字」「简/繁」两个按钮挤在顶栏）。
+ * 第四轮 L-22、L-19：字号列出四档直接选，当前那档打勾；按钮上写当前档名，看得出现在是哪一档。
+ * 简／繁（D-0019 第 12 条）：没选过按浏览器语言，选了记在这台设备上。
+ * 师傅版：打开后底栏多一个「出日课」（给择日师傅；普通用户用不上，不占底栏）。
+ */
+function Display({ shifu, onShifu }: { shifu: boolean; onShifu: (on: boolean) => void }) {
+  const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', '标准') as (typeof FS)[number])));
   const [l, setL] = useState(initialLang);
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    document.documentElement.dataset.fs = String(i);
+    save('huangli.fs', FS[i]);
+  }, [i]);
   useLayoutEffect(() => setLang(l, saved), [l, saved]);
+  // 点菜单外面就收起
+  const wrap = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('pointerdown', off);
+    return () => document.removeEventListener('pointerdown', off);
+  }, [open]);
   return (
-    <button type="button" className="app-fs app-zt" onClick={() => { setSaved(true); setL(l === 'fan' ? 'jian' : 'fan'); }} aria-label={l === 'fan' ? '现在是繁体，点一下换简体' : '现在是简体，点一下换繁体'}>
-      {/* 第五轮 L-35：宽屏写全「简体/繁体」，一看就知道是换字体 */}
-      <span className={l === 'jian' ? 'is-on' : ''}>简<small className="app-zt-w">体</small></span><i>/</i><span className={l === 'fan' ? 'is-on' : ''}>繁<small className="app-zt-w">体</small></span>
-    </button>
+    <span ref={wrap} className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button type="button" className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
+        <span aria-hidden="true">Aa</span>
+        {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
+      </button>
+      {open && (
+        <div className="app-fs-menu">
+          <p>字号</p>
+          <span role="group" aria-label="字号" className="app-seg-row">
+            {FS.map((t, k) => (
+              <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>
+            ))}
+          </span>
+          <p>字体</p>
+          <span role="group" aria-label="简繁" className="app-seg-row">
+            <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
+            <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
+          </span>
+          <label className="app-shifu">
+            <input type="checkbox" checked={shifu} onChange={(e) => onShifu(e.target.checked)} />
+            <span><b>师傅版</b>给择日师傅：底栏多一个「出日课」，承接委托、打印日课表</span>
+          </label>
+          <button type="button" className="app-fs-done" onClick={() => setOpen(false)}>好了</button>
+        </div>
+      )}
+    </span>
   );
 }
 
@@ -184,6 +205,15 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const tab = route.page;
+  // 师傅版：从出日课的链接进来的就是师傅，自动打开（原来用出日课的人底栏照旧有它）
+  const [shifu, setShifuState] = useState(() => load('huangli.shifu', '') === '1' || route.page === 'pro');
+  const setShifu = (on: boolean) => {
+    setShifuState(on);
+    save('huangli.shifu', on ? '1' : '');
+  };
+  useEffect(() => {
+    if (tab === 'pro' && !shifu) setShifu(true);
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
     document.title = `${{ today: '今日黄历', pick: '选日子', pro: '出日课', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
@@ -197,10 +227,9 @@ export function App() {
           <img src="./icon.svg" alt="" width={28} height={28} />
           <span>问卦•黄历</span>
         </a>
-        <FontSize />
-        <ZiTi />
+        <Display shifu={shifu} onShifu={setShifu} />
         <nav className="app-tabs" aria-label="主要">
-          <TabLinks tab={tab} />
+          <TabLinks tab={tab} shifu={shifu} />
         </nav>
         {user ? (
           <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
@@ -216,6 +245,13 @@ export function App() {
         )}
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
+        {/* 改版：推算并进选日子，顶上分两段（按事挑日子、专项推算），底栏少一格 */}
+        {(tab === 'pick' || tab === 'tuisuan') && (
+          <nav className="app-seg" aria-label="选日子的方式">
+            <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>按事挑日子</a>
+            <a href="#/tuisuan" aria-current={tab === 'tuisuan' ? 'page' : undefined} title="起名、八字合婚、解梦、房子朝向配日子">专项推算</a>
+          </nav>
+        )}
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
@@ -237,7 +273,7 @@ export function App() {
       </main>
       {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
       <nav className="app-tabbar" aria-label="主要">
-        <TabLinks tab={tab} icons />
+        <TabLinks tab={tab} shifu={shifu} icons />
       </nav>
       {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => setSheet(null)} />}
       <footer className="app-foot">
@@ -255,16 +291,17 @@ export function App() {
 const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
-  { page: 'pro', href: '#/pro', label: '出日课', hint: '给择日师傅：承接委托、筛日、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
-  { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、八字合婚、解梦、房子朝向配日子', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' },
+  { page: 'pro', href: '#/pro', label: '出日课', hint: '给择日师傅：承接委托、筛日、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
 ];
 
-function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
+function TabLinks({ tab, shifu, icons }: { tab: Route['page']; shifu: boolean; icons?: boolean }) {
+  // 推算在选日子里，所以在推算页时「选日子」亮着
+  const on = tab === 'tuisuan' ? 'pick' : tab;
   return (
     <>
-      {CHANNELS.map((c) => (
-        <a key={c.page} href={c.href} title={c.hint} aria-current={tab === c.page ? 'page' : undefined}>
+      {CHANNELS.filter((c) => c.page !== 'pro' || shifu).map((c) => (
+        <a key={c.page} href={c.href} title={c.hint} aria-current={on === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={c.icon} />
