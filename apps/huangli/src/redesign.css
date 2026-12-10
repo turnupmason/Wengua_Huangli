@@ -532,8 +532,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .app-site-foot { padding: 0; justify-content: flex-start; }
 /* 月份说明后面的按钮（看全年的好日子、重试）另起一行，不挤在句尾 */
 .app .alm-calnote button { display: flex; align-items: center; width: fit-content; margin: 10px 0 2px; }
-/* 「日历标假日」一行：手机上折行时跟标签左对齐，不居中散开 */
-@media (max-width: 680px) { .app .alm-hol-pick, .app .alm-hol-btns { justify-content: flex-start; } }
+/* 图例、「日历标假日」一行：跟上面月份说明同一左边线；居中时一折行就剩一个钮孤零零在中间（iPad 竖屏「美国（联邦）」） */
+.app :is(.alm-legend, .alm-hol-pick, .alm-hol-btns) { justify-content: flex-start; }
 /* 候选列表：日期和等级章跟第一行对齐，长行不再浮在中间 */
 .app .alm-list button { align-items: start; }
 .app .alm-list button > :last-child { align-self: start; margin-top: 2px; }
@@ -547,3 +547,32 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app :is(h1, h2, h3) { text-wrap: balance; }
 /* 页眉小标是说明，不是提醒：墨三（赭色只给提醒） */
 .app .alm-kicker { color: var(--mo-3); }
+/* 「特大」「超大」字号的手机上，宜、忌两栏太窄（按钮折行、说明五六个字一行）：改上下排，各占整行，事项排两列 */
+@media (max-width: 560px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: 1fr; }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji > div + div { border-left: 0; border-top: 1px dashed var(--rule-2); }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji ul { grid-template-columns: 1fr 1fr; gap: 6px 16px; align-items: start; }
+}
+/* 句中链接都很短（八字以内），整条不拆行，免得断在「」中间 */
+.app .dj-inline { white-space: nowrap; }
+/* 320 宽「特大」「超大」：日格只有 37px，两个农历字（18px）连成一串、「次吉」章撑满整格压住格框；农历缩到 16px，章缩到 13px */
+@media (max-width: 359px) {
+  html[data-fs='3'] .app .alm-cell small { font-size: 16px; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-grid.is-marking .alm-cell .seal { font-size: 13px; height: 20px; line-height: 18px; }
+}
+/* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
+.app .alm-pagehead :is(h1, h2) { font-weight: 700; letter-spacing: 0.04em; }
+/* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来 */
+.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { display: none; }
+/* 定稿缺项：每条可点，跳到要填的栏 */
+.app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
+.app .pro-problems button:hover { text-decoration-color: currentColor; }
+/* 日课表打印（iPhone 实打）：.app 的 min-height:100vh 在打印里等于一整页，表格稍长就多出一张空白第二页；窄屏给底栏留的 150px 底距也不该进纸 */
+@media print {
+  .app { min-height: 0; }
+  .app .app-main { padding: 0 !important; }
+}
+/* A4 表格栏宽：用事至少四字一行、农历「腊月初七（癸巳日）」一行不折（曾挤成「壬寅／日）」）；其余自动，长的依据、理由拿走余下宽度。
+   不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
+.ps-table .ps-c-ev { width: 5em; }
+.ps-table .ps-c-lunar { width: 10.4em; }
