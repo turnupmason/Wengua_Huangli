@@ -4,7 +4,9 @@
 
 ## 0. 最新状态（2026-12-10，界面改版会话；先读这里）
 
-- 本地分支 `claude/merge-qiming-ui`（未推送）= `claude/ui-redesign` ＋ 合并 `origin/claude/qiming` ＋ App 文案审查。上一个已知提交 a9bb9fc（合并）。等创始人同意再推送、再决定何时进主线（进主线即上线）。
+- **已上线**：创始人 2026-12-10「合进主线上线」，`claude/merge-qiming-ui`（= 界面改版 ＋ qiming 七天试用与 1.27.0 ＋ App 文案审查 ＋ 官网介绍页同步）经 PR turnupmason/Wengua_Huangli#5 合入主线 `claude/huangli-bootstrap` @ 7ed1fb6。线上新包 `index-DLXEJDWD.js` 已核：「3 天」「新账号登录」「出日课」「师傅版」「各书判定一览」「本 App」均为 0，「日课单」在；/huangli/api 正常；iPhone 模拟器看过（老用户第一次打开可能先看到离线缓存的旧版，刷新即新版）。
+- 官网 PR #10 已由创始人「合并上线」（原仓库 main e6a13375），PR #7 已关。
+- App Store：现有 App 记录「问卦 · 梅花易数」（iOS 1.0 准备提交）留给梅花易数；黄历另开一条（RELEASE R6、R7），内购试用 7 天（R9 已改）。
 - 七天试用：创始人 2026-12-10 确认梅花易数 App 与 RevenueCat 也是「先免费试用 7 天、每账号一次」，官网 PR #10 照此写。代码已在本分支；App Store Connect、RevenueCat、Stripe 的 7 天设置记为「待创始人」，本会话看不到后台，未核对。原仓库 PR #7（条款、隐私写 7 天）仍开着。
 - 官网 PR #10（`claude/site-redesign`）c82db0b 有前 12 条；e6c7f99 已含 7 天、删「42 天」、全站文案审查；`site/huangli/` 已同步（7f2f329），PR #7 的内容已全部在 PR #10 里，合 PR #10 后可关 PR #7。线上仍是旧版，等创始人决定合并。
 - 梅花易数界面对齐（同一套骨架、各自气质，创始人 2026-12-10「按这个做」）：原仓库另开会话 meihua-design-align，独立分支、只开 draft PR；共用深色底色待三边一起定。
