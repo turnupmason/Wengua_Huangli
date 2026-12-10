@@ -1,0 +1,61 @@
+// 首屏四样（总评、冲不冲你、好时辰、宜第一行）在 **iOS 模拟器里的真 Safari** 上量（显示类结论以此为准；创始人 2026-12-10「必须要跟 iOS 软件环境一模一样」）。
+// 只能在 Mac 上跑：Xcode 装好 iOS 模拟器；终端先执行一次 `safaridriver --enable`；Mac 的 Safari「开发」菜单勾「允许远程自动化」。
+// 用法：npm i --no-save selenium-webdriver
+//       node e2e/ios-fold.cjs <站点，如 http://192.168.x.x:5198/ 或 https://wengualabs.com/huangli/app/> [输出目录]
+// 机型：IOS_DEVICES 环境变量（逗号分隔，名字照 Xcode 模拟器）；默认 iPhone 17、17 Pro、17 Pro Max、18、18 Pro、18 Pro Max。没有的机型记「缺」，不悄悄跳过。
+// 限制：模拟器里的钟改不了，只量白天打开的样子；半夜那种状态看 today-fold.cjs（Mac 上 Playwright）。
+const fs = require('fs');
+let wd;
+try { wd = require('selenium-webdriver'); } catch { console.error('先装：npm i --no-save selenium-webdriver'); process.exit(2); }
+const [BASE, OUT = 'ios-fold-out'] = process.argv.slice(2);
+if (!BASE) { console.error('用法：node e2e/ios-fold.cjs <站点> [输出目录]'); process.exit(2); }
+const U = BASE.replace(/#.*$/, '').replace(/\/?$/, '/');
+fs.mkdirSync(OUT, { recursive: true });
+const DEVS = (process.env.IOS_DEVICES || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max').split(',').map((s) => s.trim()).filter(Boolean);
+// 虚构的「我家」（与 today-fold.cjs 同一套）
+const JIAS = {
+  无: null,
+  一个人: { name: '我', single: true, sex: '男', birth: '1998-05-16' },
+  带孩子长辈: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] },
+  夫妻孕妇: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true, shan: '子', kids: [{ name: '大宝', birth: '2021-06-01' }] },
+};
+const DAYS = ['2026-12-13', '2026-12-22', '2026-12-31', '2027-01-05', '2027-02-04', '2027-02-06'];
+const FOUR = `
+  const nav = document.querySelector('.app-tabbar');
+  const H = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight;
+  const b = (el) => (el ? Math.round(el.getBoundingClientRect().bottom) : null);
+  const yi = document.querySelector('.leaf-yiji .is-yi li') || document.querySelector('.leaf-yiji .is-yi .none');
+  let yiLine = null;
+  if (yi) { const r = document.createRange(); r.selectNodeContents(yi.firstChild || yi); const rs = r.getClientRects(); yiLine = Math.round((rs[0] || yi.getBoundingClientRect()).bottom); }
+  return { 屏宽: innerWidth, 屏高: innerHeight, H: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth,
+    残留: /\\$\\{|undefined|NaN|\\[object/.test(document.body.innerText) };`;
+const fails = [];
+const log = [];
+(async () => {
+  for (const dev of DEVS) {
+    let driver;
+    try {
+      driver = await new wd.Builder().forBrowser('safari').withCapabilities({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': dev }).build();
+    } catch (e) { log.push(`${dev} 缺（模拟器里没有或开不起来：${String(e.message || e).split('\n')[0]}）`); fails.push(`${dev} 缺`); continue; }
+    try {
+      for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) {
+        await driver.get(U + '#/today');
+        await driver.executeScript((j) => { try { if (j) localStorage.setItem('huangli.jia.v2', j); else localStorage.removeItem('huangli.jia.v2'); } catch { /* 私密模式 */ } }, jia ? JSON.stringify({ cur: 0, sets: [jia] }) : null);
+        await driver.get(U + `#/today?d=${d}`);
+        await driver.navigate().refresh();
+        await driver.sleep(2500);
+        const f = await driver.executeScript(FOUR);
+        const miss = ['总评', '冲不冲', '好时辰', '宜第一行'].filter((k) => f[k] === null || f[k] > f.H);
+        const bad = miss.length || f.横向 > 0 || f.残留;
+        const line = `${dev} ${jn} ${d} ${JSON.stringify(f)} ${bad ? '✗' + (miss.length ? ' 看不到：' + miss.join('、') : '') + (f.横向 > 0 ? ' 横向溢出' : '') + (f.残留 ? ' 页面露代码' : '') : '✓'}`;
+        log.push(line);
+        if (bad) fails.push(line);
+        fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-${jn}-${d}.png`, await driver.takeScreenshot(), 'base64');
+      }
+    } finally { await driver.quit(); }
+  }
+  fs.writeFileSync(`${OUT}/ios-fold.txt`, log.join('\n') + '\n');
+  console.log(log.join('\n'));
+  console.log(fails.length ? `\n不过 ${fails.length} 条` : '\n全部过');
+  process.exit(fails.length ? 1 : 0);
+})();

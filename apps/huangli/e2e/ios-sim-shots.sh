@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# 在 Mac 的 Xcode iOS 模拟器里，用真 Safari（真 iOS 字体与排版）逐页截图，给显示类检查（首屏、折行、溢出、字号、颜色）当准绳。
+# 用法：bash apps/huangli/e2e/ios-sim-shots.sh [站点根，默认 https://wengualabs.com] [输出目录，默认 ios-shots]
+# 机型：SIM_DEVICES 环境变量可改（逗号分隔，名字照 `xcrun simctl list devicetypes`）；默认 iPhone 17、18 系列及 Pro／Pro Max（创始人 2026-12-10：只测 17、18）。
+# 找不到的机型写进 missing.txt，不悄悄跳过。只读打开页面，不登录、不付款。
+set -u
+BASE="${1:-https://wengualabs.com}"
+OUT="${2:-ios-shots}"
+IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max}"
+# 要看的页面（不填「我家」的状态；填了我家的最挤情况由 Playwright 在 Mac 上跑 today-fold.cjs 核）
+PAGES=(
+  "huangli/app/#/today?d=2026-12-13|今日-月忌"
+  "huangli/app/#/today?d=2026-12-22|今日-冬至月破"
+  "huangli/app/#/today?d=2027-01-05|今日-交节"
+  "huangli/app/#/today?d=2027-02-06|今日-春节"
+  "huangli/app/#/pick?e=chuxing&m=2027-01|选日子-出行"
+  "huangli/app/#/pick?e=jiaqu&m=2027-03|选日子-婚嫁"
+  "huangli/app/#/pick?e=banjia&m=2027-01&d=2027-01-23|选日子-搬家详情"
+  "huangli/app/#/pick?e=anzang&m=2027-01|选日子-安葬"
+  "huangli/app/#/pro|日课单"
+  "huangli/app/#/tuisuan|推算"
+  "huangli/app/#/dianji|典籍"
+  "huangli/|黄历介绍页"
+  "|公司首页"
+)
+mkdir -p "$OUT"; : > "$OUT/missing.txt"
+for name in "${DEVS[@]}"; do
+  udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+  if [ -z "$udid" ]; then
+    type=$(xcrun simctl list devicetypes | grep -E "^${name} \(" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
+    rt=$(xcrun simctl list runtimes | grep -E '^iOS' | tail -1 | sed -E 's/.* - (com\.apple[^ ]*).*/\1/')
+    if [ -n "$type" ] && [ -n "$rt" ]; then udid=$(xcrun simctl create "$name" "$type" "$rt"); fi
+  fi
+  if [ -z "$udid" ]; then echo "$name" >> "$OUT/missing.txt"; echo "没有机型：$name"; continue; fi
+  echo "== $name ($udid)"
+  xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
+  dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
+  for item in "${PAGES[@]}"; do
+    url="${BASE%/}/${item%%|*}"; label="${item##*|}"
+    xcrun simctl openurl "$udid" "$url"; sleep 6
+    xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
+  done
+  xcrun simctl shutdown "$udid"
+done
+echo "截图在 $OUT/；缺的机型见 $OUT/missing.txt"
