@@ -117,7 +117,7 @@ describe('R12（pk5 K19 遗留）：日课单委托资料的出生时刻同「�
 describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () => {
   it('折起的候选卡，「民间习俗：」那条从「看理由和留意」移到卡头（不重复）', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain("const folk = fold ? heed0.filter((x) => /^民间习俗：/.test(x)) : [];");
+    expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日：彭祖百忌/.test(x)) : [];');
     expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
     expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{x}</small>)}');
   });
@@ -155,5 +155,13 @@ describe('R15（w6）：日课单坐子山的说法同选日子', () => {
     expect(dom).toContain("又犯${nx.join('、')}${o.grave ? '' : '（只降一等）'}，最早能办的日子见下面");
     expect(pro).toContain('nextDown: all.map((a) => a.nextYearDown).find(Boolean) ?? null');
     expect(pro).toContain("{good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && <button");
+  });
+});
+
+describe('R16（w4）：不能同一天的两件，同一天那天说清', () => {
+  it('签约与开张（G-34 不同一天）：说「和「签约交易」同一天和更早的 N 天不列（这两件不在同一天办）」，不只说「早于」', () => {
+    const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
+    expect(pro).toContain("const sameLow = !!bound?.strict && good0.some((d) => d.date === bound.date && d.date !== choice.date);");
+    expect(pro).toContain("（这两件不在同一天办）");
   });
 });

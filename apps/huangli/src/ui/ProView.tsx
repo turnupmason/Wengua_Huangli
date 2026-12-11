@@ -894,6 +894,9 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
   const good = noBirth ? [] : good0.filter(inBound);
   const cut = good0.filter((d) => !afterBound(d.date, bound) && d.date !== choice.date).length;
   const cutHigh = good0.filter((d) => afterBound(d.date, bound) && !beforeCap(d.date, cap) && d.date !== choice.date).length;
+  // 第七轮 R16（w4）：不能同一天的两件（G-34：签约、安门、装修开工要早于开张），同一天那天也不列，说成「同一天和早于……」，不只说「早于」
+  const sameLow = !!bound?.strict && good0.some((d) => d.date === bound.date && d.date !== choice.date);
+  const sameHigh = !!cap?.strict && good0.some((d) => d.date === cap.date && d.date !== choice.date && afterBound(d.date, bound));
   const needCouple = it.needs.includes('couple') && !couple;
   // 第五轮 G-14、G-22：只知一方生肖，按这一方挑，写明
   const one = c.type === 'marriage' && !!couple && !couple.bride !== !couple.groom ? (couple.bride ? ['女方', '男方'] : ['男方', '女方']) : null;
@@ -982,7 +985,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
     // 第七轮 k4：卡头已写「这天冲宅主（属X）」的，留意里同一句不再说
     const heed0 = cau.main.map(heidaoFor(d, genericHei(d))).map((x) => bjLocal(tx(x), d.date)).filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`))).sort((a, b) => Number(/民间/.test(b)) - Number(/民间/.test(a))); // 第二次回归 O-02：交节时刻另注当地钟点；第七轮 k10：俗忌（中元节、鬼月）放第一条
     // 第七轮 R13（u5）：理由折起的候选卡，俗忌（赤狗日等）放到卡头露出来，不折在「看理由和留意」里（师傅顺手点「定为此日」前看得到）
-    const folk = fold ? heed0.filter((x) => /^民间习俗：/.test(x)) : [];
+    const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日：彭祖百忌/.test(x)) : []; // 同 sujiDay 认的俗忌（R16 w4：安葬 12/18 寅日）
     const heed = heed0.filter((x) => !folk.includes(x));
     const heiMerged = heed.some((x) => x.startsWith('按通用说法是黑道日，「'));
     const who = chongWho(c, it.id, d.ganzhi);
@@ -1133,9 +1136,9 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           <p className="pro-count">
             {months[0]} 起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{good.length}</b> 天{good.length > 1 ? (urgent ? `，按日子先后${pushed.length ? `；${pushedWhy(pushed)}，有别的日子时不排第一，列在${md(good[0].date)}之后` : ''}` : toWed ? `，从${toWed.label}往前、离婚期最近的好日子排起` : near ? `，从${bound!.label}${bound!.strict ? '之后' : '当天起'}最近的好日子排起${pushed.length ? `（${pushedWhy(pushed)}，有别的日子时不排第一）` : ''}${bound!.strict && choice.date && !afterBound(choice.date, bound) ? `（已定的${md(choice.date)}照列在前）` : ''}` : '，好的在前') : ''}
             {skipped > 0 && `；冲${c.type === 'marriage' ? (one ? (one[0] === '女方' ? '新娘' : '新郎') : '新郎或新娘') : zhaiNames(c).join('或')}生肖的 ${skipped} 天不列`}
-            {cut > 0 && `；早于${bound!.label}的 ${cut} 天不列`}
+            {cut > 0 && `；${sameLow ? '和' : '早于'}${bound!.label}${sameLow ? `同一天${cut > 1 ? '和更早' : ''}` : ''}的 ${cut} 天不列${sameLow ? '（这两件不在同一天办）' : ''}`}
             {/* 第七轮 k9：已定的日子本身晚于后一项（自定了更早的后一项）照列，说清，不和「晚于……不列」打架 */}
-            {cutHigh > 0 && `；晚于${cap!.label}的${choice.date && !beforeCap(choice.date, cap) ? `其余 ${cutHigh} 天不列（已定的${md(choice.date)}也晚于它，照列；按理${it.label.replace(/（.*?）/g, '')}要在前面，见下面的先后提醒）` : ` ${cutHigh} 天不列`}`}
+            {cutHigh > 0 && `；${sameHigh ? `和${cap!.label}同一天${cutHigh > 1 ? '和更晚' : ''}` : `晚于${cap!.label}`}的${choice.date && !beforeCap(choice.date, cap) ? `其余 ${cutHigh} 天不列（已定的${md(choice.date)}也晚于它，照列；按理${it.label.replace(/（.*?）/g, '')}要在前面，见下面的先后提醒）` : ` ${cutHigh} 天不列${sameHigh ? '（这两件不在同一天办）' : ''}`}`}
             {good.length > 0 && '。'}
             {good.length === 0 && (cut > 0 || cutHigh > 0 ? `。这几个月的候选都${cut > 0 ? `早于${bound!.label}` : `晚于${cap!.label}`}，请${cut > 0 ? '往后看' : '改前后的日子'}。` : `。${noCandWhy(days, today, { ...place, later: !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') ? next : null, nextDown })}`)}
             {/* 第六轮 G-55：丧事一天都没有的，和选日子一样说最早要到哪天（服务器往后三年找的最近能用的一天） */}
