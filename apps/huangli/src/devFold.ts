@@ -1,13 +1,20 @@
 // 只在开发服务器上用（main.tsx 里 import.meta.env.DEV 才载入）：iOS 模拟器真 Safari 量今日首屏四样（总评、冲不冲你、好时辰、宜第一行）。
-// e2e/ios-sim-shots.sh 用 simctl openurl 打开 `/?fold=<标签>&jia=<我家 JSON 或 none>#/today?d=…`：
+// e2e/ios-sim-shots.sh 用 simctl openurl 打开 `/?fold=<标签>&jia=<预设名或 none>#/today?d=…`：
 // 先按 jia 写好「我家」再去掉 jia 重开；第二次打开等页面排好，量位置发给开发服务器 /__fold（vite.config.ts，设了 HUANGLI_FOLD_OUT 才收）。
 const q = new URLSearchParams(location.search);
 const tag = q.get('fold');
 const jia = q.get('jia');
+// 虚构的「我家」预设（与 e2e/ios-fold.cjs 同一套）。地址只传英文名字（single 一个人、couple 夫妻孕妇、kids 带孩子长辈）：长串 JSON 经 simctl openurl 传过去会被弄坏（云端第八次四套量出来一样）
+const PRESETS: Record<string, object> = {
+  single: { name: '我', single: true, sex: '男', birth: '1998-05-16' },
+  couple: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true, shan: '子', kids: [{ name: '大宝', birth: '2021-06-01' }] },
+  kids: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] },
+};
 if (tag && jia !== null) {
   try {
-    if (jia === 'none') localStorage.removeItem('huangli.jia.v2');
-    else localStorage.setItem('huangli.jia.v2', jia);
+    const set = PRESETS[jia];
+    if (!set) localStorage.removeItem('huangli.jia.v2');
+    else localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [set] }));
   } catch {
     /* 私密模式 */
   }

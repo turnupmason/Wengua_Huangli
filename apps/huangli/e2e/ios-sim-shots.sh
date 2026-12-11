@@ -54,17 +54,14 @@ for name in "${DEVS[@]}"; do
   # safaridriver 在云端连不上模拟器（第五到七次都「Could not find Simulator.app」），改走这条。机型名＋我家＋日子当标签
   if [ -n "${FOLD:-}" ]; then
     short=$(echo "$name" | tr -d ' ')
-    while IFS='|' read -r jn enc; do
+    # 我家用 devFold 的预设名（none 不填、single 一个人、couple 夫妻孕妇、kids 带孩子长辈）；长串 JSON 经 openurl 会被弄坏（第八次）
+    for jn in none single couple kids; do
       for d in "${FOLD_DAYS[@]}"; do
-        url="${APP%/}/?fold=${short}_${jn}_${d}&jia=${enc}#/today?d=${d}"
+        url="${APP%/}/?fold=${short}_${jn}_${d}&jia=${jn}#/today?d=${d}"
         xcrun simctl openurl "$udid" "$url" & op=$!; sleep 22; kill "$op" 2>/dev/null
         xcrun simctl io "$udid" screenshot "$dir/首屏-${jn}-${d}.png" >/dev/null 2>&1 && echo "  首屏 $jn $d"
       done
-    done < <(node -e '
-      const J = { 无: null, 一个人: { name: "我", single: true, sex: "男", birth: "1998-05-16" },
-        夫妻孕妇: { name: "我们家", birth: "1990-03-02", nvBirth: "1997-08-09", lead: "妻子", pregnant: true, shan: "子", kids: [{ name: "大宝", birth: "2021-06-01" }] },
-        带孩子长辈: { name: "我", single: true, sex: "男", birth: "2002-05-16", kids: [{ name: "小宝", birth: "2026-11-20" }], elders: [{ name: "奶奶", year: 1948 }, { name: "姥爷", year: 1963 }] } };
-      for (const [n, v] of Object.entries(J)) console.log(n + "|" + (v ? encodeURIComponent(JSON.stringify({ cur: 0, sets: [v] })) : "none"));')
+    done
   fi
   xcrun simctl shutdown "$udid"
 done
