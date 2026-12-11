@@ -120,7 +120,8 @@ export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, 
 }
 /** 原因（不含等级）：出日课的推荐时辰按钮已写等级，只接这一句（第三轮 C-12、C-16）。ppl：家里人的称呼，「属X的家人」换成人名。 */
 /** shop：按店铺的大门排时辰时的店名（第六轮 C-09、B-20：「和房子坐向相害」写成店）。 */
-export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string): string {
+/** rec：这个时辰在推荐里（第二次回归 C-15，D-0023 补记：推荐了就不能再叫人避开），相刑相破相害只说「只作提醒，不影响推荐」。 */
+export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string, rec = false): string {
   const bads = join2(phrases(h.bad, BAD, name));
   const goods = join2(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值'));
   const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
@@ -166,15 +167,17 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     // 冲太岁只忌大事：结论先说「办小事」，这里说原因，不再「大吉……大事不用」（第三轮 C-16，n3）
     if (bigOnly(h)) s += '；和今年太岁相冲，婚嫁、搬家等大事不用';
   }
-  return `${s}。`;
+  return `${rec ? recMind(s) : s}。`;
 }
+/** 推荐里的时辰：「介意的可避开」换成「只作提醒，不影响推荐」（逐时说明、按你挑、日课单推荐栏同一说法）。 */
+export const recMind = (s: string) => s.replace(/，介意的可避开/g, '（只作提醒，不影响推荐）');
 const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdict) && h.notes.some((n) => n.startsWith('大事注意'));
 
 /** 一句结论：「早上 7–9 点还行」（第三轮 C-16，y1）。 */
 export const hourLead = (h: ZiliaoHour) => `${PERIOD[h.zhi] ?? `${h.zhi}时`}${bigOnly(h) ? `办小事${PLAIN[h.verdict]}` : PLAIN[h.verdict] ?? h.verdict}`;
 
 /** 一个时辰一句话：结论 + 原因。今日页、选日子的「为什么」都用这一句。 */
-export const hourSay = (h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string) => `${hourLead(h)}：${hourWhy(h, name, ppl, shop)}`;
+export const hourSay = (h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string, rec = false) => `${hourLead(h)}：${hourWhy(h, name, ppl, shop, rec)}`;
 
 // ---------------------------------------------------------------- 推荐时辰：全站一套挑法（第四轮 C-01）
 

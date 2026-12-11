@@ -3,7 +3,7 @@
  */
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { FEN_ZUO, LEAF_EVENT, goodYi, smallBad, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
+import { FEN_ZUO, LEAF_EVENT, goodYi, smallBad, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
@@ -69,7 +69,7 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, 
   // 第四轮 F-13：大人理发借的是小孩剃头的名单，理由里说明；F-65：「求嗣」说成「求子」
   const borrow = (t: string) => (ev === 'titou' && /小儿剃头/.test(t) ? `${t}（古书只有小孩剃头的名单，大人理发借来看）` : ev === 'qiusi' ? t.replace(/求嗣/g, '求子') : t);
   const jieLing = jieLingOf(j.cautions);
-  const noDown = !!j.zonghe && tierTrace(j).steps.some((x) => /^逢(往亡|气往亡|忌回家|忌搬家)/.test(x) && /不再往下降）$/.test(x));
+  const nd = noDownFix(j);
   return j.cautions
     .filter((c) => !isInternal(c))
     .filter((c) => (ev === 'titai' ? titaiNoteShown(c, j) : true))
@@ -82,7 +82,8 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, 
     .filter((c, _i, all) => !(c === '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' && all.some((x) => x.startsWith('农历十五两说') && (ev !== 'titai' || titaiNoteShown(x, j))) && aotouTitou(c, j) === '这天是农历十五，《鳌头通书》卷三剃头篇说不宜剃头'))
     // 回归新发现 2：已经是凶、降不下去的，不说「已降一等」（和「为什么」里「不再往下降」一致）
     .map((c) => ({ raw: c, text: borrow(plainCaution(aotouTitou(c, j))).replace(wang ? /（填了过世的人的生日会自动算进去）/ : /^$^/, '') }))
-    .map((c) => (noDown && /^(往亡|气往亡|归忌)日：/.test(c.raw) ? { ...c, text: c.text.replace(/，已降一等/, `（这天已经是「${tierOf(j)}」，不再往下降）`) } : c))
+    // 第二次回归 F 新 2：和结论、「为什么」、一览同一个说法（plain.ts noDownFix）
+    .map((c) => ({ ...c, text: nd(c.text) }))
     // 第四轮 F-08：往亡、归忌（搬家、出行最怕）排在留意的最前
     .sort((a, b) => Number(!WG_HEAD.test(a.text)) - Number(!WG_HEAD.test(b.text)));
 }
@@ -111,6 +112,10 @@ export const HEED_CODE: Record<string, string> = {
   wj: '这天逢往亡，古书说忌嫁娶，已降一等',
   wq: '这天逢往亡，古书说不宜求医；看病照常去，只提醒',
   qw: '这天逢气往亡（交节后固定的第几天），古书说和往亡一样忌讳，已降一等',
+  // 第二次回归 F 新 2：这天本来就是凶、大凶，没再往下降（落地页不知道是哪一等，不写等级）
+  gb0: '这天是忌搬家的日子（归忌），这天本来就不宜，不再往下降',
+  wj0: '这天逢往亡，古书说忌嫁娶，这天本来就不宜，不再往下降',
+  qw0: '这天逢气往亡（交节后固定的第几天），古书说和往亡一样忌讳，这天本来就不宜，不再往下降',
   sx: '除夕、大年初一一般不出殡、不办丧事，闽南等地年关尤其避开',
   cn: '彭祖百忌「辰不哭泣」是民间口诀，辰日安葬、出殡是否回避按各地习俗',
   cy: '俗说大年初一不看病，急病照看',
@@ -249,7 +254,9 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   for (const c of detailCautions(j, o.ev ?? '', o.shan)) {
     // 第二次回归 s4 新发现 4、s2：「日冲属×」（安葬、上梁）并进冲煞一句（chongRule），这里不再说一遍
     if (CHONG_RULE.test(c.raw)) continue;
-    const code = CODE_OF.find(([re]) => re.test(c.raw))?.[1] ?? '';
+    const code0 = CODE_OF.find(([re]) => re.test(c.raw))?.[1] ?? '';
+    // 第二次回归 F 新 2：已经是凶、降不下去的，链接带「没再降」的码，落地页不说「已降一等」
+    const code = code0 && HEED_CODE[`${code0}0`] && noDownFix(j)(HEED_CODE[code0]) !== HEED_CODE[code0] ? `${code0}0` : code0;
     // 第六轮 E-36：「要留意：归忌：忌回家」两个冒号连着读不顺；认得的写成一句话
     // 第六轮回归新发现 2：「（填了过世的人的生日会自动算进去）」是给自己看的操作说明，不进分享
     items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，') });
@@ -524,7 +531,8 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
     heed: items.map((x) => x.text).filter(Boolean).join('；'),
     heedCodes: items.map((x) => x.code).filter(Boolean).join('.'),
     chong: chongLine(o.judged.ganzhi, { ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, o.grave && o.jiaWord === '过世的人') }),
-    hours: hl && hx ? `${hl}（${hx}，介意的可避开）` : hl,
+    // 第二次回归 C-15（D-0023 补记）：推荐的好时辰不再叫人避开
+    hours: hl && hx ? `${hl}（${hx}，只作提醒）` : hl,
     fang: o.fang ? `方位：${o.fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}` : '',
     // 第六轮 E-28：详情提醒胎神的（家有孕妇、动房子的事），分享也带，和今日分享同一句
     taishen: o.taishen ? `胎神：${o.taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）` : '',

@@ -40,7 +40,8 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
 const markText = (x: string, single?: boolean, name?: XzName) => {
   if (!x.startsWith('你家：')) return x;
   const t = name ? name(x.slice(3)) : plainXz(x.slice(3), single);
-  return single || /（属.）|新娘|新郎|女主人|过世的人|坟|「/.test(t) ? t : `你家：${t}`;
+  // 第二次回归 C 新发现：白话里已换成人名（与不带称呼的说法不同，如「和Amy的出生年相克」）的也不冠
+  return single || t !== plainXz(x.slice(3), single) || /（属.）|新娘|新郎|丈夫|妻子|女主人|主祭的人|过世的人|坟|「/.test(t) ? t : `你家：${t}`;
 };
 
 /**
@@ -282,7 +283,8 @@ const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 /** freeTier：免费版预告里已给出的这一天等级（第五轮 A-02）。only：只提醒冲到这几位（为谁办选了某个人时，第五轮 F-46）；foldYiji：通用宜忌折起来（丧葬，第五轮 F-94）。 */
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 /** taishen：今日页勾了「家有孕妇」时首屏一句胎神（第六轮 H-28）；yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier }: { date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: (label: string) => { tier: string; go: () => void } | undefined }) {
+/** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
+export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord }: { jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: (label: string) => { tier: string; go: () => void } | undefined }) {
   const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   const netShow = useNetOnce(error, 3);
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
@@ -417,9 +419,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
                 const tier = jt;
                 const ev = eventLabel(event);
                 const good = jGood;
-                const by = `按这件事${member ? '和你家' : ''}单独看`;
+                // 第二次回归 F-54：只填过世的人的安葬不叫「你家」；没按人算（没填我家）的不说「和你家」
+                const by = `按这件事${member && jd?.zonghe?.xz ? `和${jiaWord ?? '你家'}` : ''}单独看`;
                 // 不宜时把头一条原因放在结论后面（第四轮 A-16：原因在很下面）
-                const why = !good && jd?.zonghe ? downWhy(jd.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single) }) : '';
+                const why = !good && jd?.zonghe ? downWhy(jd.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single), ji: jd.ji }) : '';
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
                 const noItem = good && !f.yi.includes(ev);
@@ -847,7 +850,8 @@ export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; captio
  * （第二轮试用 n1、n2、u4：每个时辰 5–10 行，读到午时就放弃了）。
  */
 /** name：「你家」项写明是谁（第四轮 C-09；选日子传，今日页没有「我家」不传）。 */
-export function HourList({ hours, name, ppl, shop }: { hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string }) {
+/** rec：推荐的几个时辰（第二次回归 C-15：推荐了就不再写「介意的可避开」）。 */
+export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string> }) {
   const [jia] = useJia();
   return (
     <ol className="zl-hours">
@@ -863,7 +867,7 @@ export function HourList({ hours, name, ppl, shop }: { hours: ZiliaoHour[]; name
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
               <em className={verdictClass(preOff(h) ? '平' : h.verdict)}>{preOff(h) ? '不用' : h.verdict}</em>
             </p>
-            <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h, name, ppl, shop)}</p>
+            <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi))}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{h.dao}：{h.yi}</p>
@@ -902,7 +906,8 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 �
 /** fixed：考试、看病、签约这类日子定死的事（第六轮 F-06：「平」打头时不劝另挑月份）。 */
 /** near：按日期挑、不是丧事的（出日课后一件跟着前一件、宝宝跟着满月百日；第六轮 G-07、G-04）那一张的叫法。 */
 export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, fixed, near }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; fixed?: boolean; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
-  const heedOf = (d: AlmanacJudgedData) => [bestCaution(d, { owners, single }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
+  // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
+  const heedOf = (d: AlmanacJudgedData) => [bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
   if (!rank.best.length && !rank.worst.length) return null;
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
     days.length > 0 && (

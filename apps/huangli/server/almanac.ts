@@ -619,10 +619,11 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
   const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};
-  const good = all.filter((d) => isGood(d) && (!from || d.date >= from)).sort(compareZonghe);
-  const flat = good.filter((d) => tierOf(d) === '平').length;
   // 1.26.0（D-0022 第 1、12 点）：没有能用时辰的不当「最好」；丧事按离今天最近的可用日子
-  const pickable = good.filter((d) => !noHourDay(d));
+  // 第二次回归新发现 4（1.27.0 第 14 条）：也不算「可以考虑」，免费的天数和会员列表一致
+  const good = all.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(compareZonghe);
+  const flat = good.filter((d) => tierOf(d) === '平').length;
+  const pickable = good;
   const top = URGENT_SANG.has(event) ? nearFirst(pickable) : pickable;
   const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
@@ -642,7 +643,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const weekend = wk && wk.date !== top[0]?.date ? { weekend: { date: wk.date, tier: tierOf(wk) } } : {};
   if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => compareZonghe(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   if (good.length) return { top: good.length - flat, flat, part, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
-  const yd = eventYear(month, event, couple, zhu, tz).days.filter((d) => !from || d.date >= from);
+  const yd = eventYear(month, event, couple, zhu, tz).days.filter((d) => (!from || d.date >= from) && !noHourDay(d));
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期；第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
   return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null }, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
