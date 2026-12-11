@@ -3,7 +3,7 @@
  */
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { FEN_ZUO, LEAF_EVENT, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
+import { FEN_ZUO, LEAF_EVENT, goodYi, smallBad, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
@@ -395,14 +395,16 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
   const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(showLabel);
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
-  const black = leaf.huangHei === '黑道' && !leaf.ji.includes('诸事不宜') && !laoJi(leaf.ji);
+  // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
+  const good = yiTop(goodYi(leaf.yi, leaf.tiers)).map(showLabel);
+  const black = leaf.huangHei === '黑道' && !leaf.ji.includes('诸事不宜') && !laoJi(leaf.ji) && (good.length > 0 || (!leaf.yi.length && !smallBad(leaf.tiers).length));
   return {
     date: day,
     week,
     lunar: `农历${leaf.lunarLabel} · ${leaf.ganzhi}日${jie ? ` · ${jie}` : ''}`,
     // 分享里没有「下面」的时辰表；「不太吉利」的大字没人愿意发，说成能做什么（第四轮 E-31）
     // D-0022 第 34 点（H-39）：黑道日的今日图用「今天宜……」开头
-    summary: black ? blackDay(leaf.date, top, leaf.ji.includes('出行远行')) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', `这天办大事最好另挑日子，${smallSay(leaf.tiers)}。`),
+    summary: black ? blackDay(leaf.date, good, leaf.ji.includes('出行远行')) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', `这天办大事最好另挑日子，${smallSay(leaf.tiers)}。`),
     good: s.good && !black,
     yi: top.slice(0, 6),
     more: top.length > 6,

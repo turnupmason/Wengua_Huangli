@@ -666,7 +666,8 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
     })),
   };
 }
-const OFTEN_MAX = 12;
+// 今日页、选日子撕页宜栏前 12 件＋理发、洗澡、看病、考试 4 件一次取（第二次回归新发现 3、6，client common.tsx useYiTier）
+const OFTEN_MAX = 16;
 const OFTEN_DAYS = 8;
 /** POST /api/almanac/often { d, n?, items: [{ e, couple?, zhu? }] }：参数与会员接口同样校验（生年干支、坐山，生日不上传）。 */
 export function answerOften(body: unknown): Answer {
