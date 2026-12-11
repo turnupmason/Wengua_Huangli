@@ -66,9 +66,9 @@ describe('D-0023 第 15 点：宝宝日课（G-04、G-11、G-51、G-53、G-49）
     if (top.length) expect(list[0].date).toBe(top.map((d) => d.date).sort()[0]);
     expect(list.every((d) => d.date <= '2027-01-27')).toBe(true);
   });
-  it('没填生日不给日子（无下限也无上限，由页面先请填生日）；新建默认家用版；称呼用孩子的名字（G-52）', () => {
+  it('没填生日不给日子（无下限也无上限，由页面先请填生日）；新建不默认家用版（第七轮 x7、x9：六种一致）；称呼用孩子的名字（G-52）', () => {
     expect(babyDays({ zhuBirth: undefined })).toBeNull();
-    expect(newCommission('baobao', '2026-12').home).toBe(true);
+    expect(newCommission('baobao', '2026-12').home).toBeUndefined();
     expect(newCommission('ruzhai', '2026-12').home).toBeUndefined();
     expect(mainName(c)).toBe('小希');
     expect(mainName({ ...c, zhuName: undefined })).toBe('宝宝');

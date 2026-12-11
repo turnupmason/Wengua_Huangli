@@ -371,7 +371,10 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-19）：宝宝日课（家用版）：满月酒、剃胎头从满月起，百日在满月之后；家用版自定日期不写备注也能定稿（裁决 37，G-39）
   await page.click('text=新建宝宝日课');
-  assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课默认家用版（第六轮 G-49）');
+  // 第七轮 x7、x9、x1：六种日课新建都不默认勾家用版（照首页「新建后勾『家用版』」点下去不会反而取消），这里照首页说的勾上
+  assert(!(await page.isChecked('label.pro-check:has-text("家用版") input')), '宝宝日课新建不默认家用版（与其余五种一致）');
+  await page.check('label.pro-check:has-text("家用版") input');
+  assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课勾上家用版');
   // D-0023 第 15 点：没填生日先不列日子
   await card(page, '满月酒').locator('.alm-state').waitFor();
   assert((await card(page, '满月酒').locator('.pro-cands li').count()) === 0, '宝宝日课没填生日不列候选');

@@ -722,7 +722,8 @@ export function answerMember(body: unknown): Answer {
   if (body.kind === 'shan') {
     const { shan, jian = '', months } = body;
     if (typeof shan !== 'string' || !SHAN_24.includes(shan) || typeof jian !== 'string' || (jian && !SHAN_JIAN[shan].includes(jian))) return { status: 400, body: { error: 'bad-request' } };
-    if (!Array.isArray(months) || months.length < 1 || months.length > 3 || !months.every(validMonth)) return { status: 400, body: { error: 'bad-request' } };
+    // 第七轮 k7：日课单每项最多看 6 个月，竖造、安葬各自的月份合起来再加自定日期那个月，最多 14 个月；留到 24（原 3 个月，看 4 个月起回 400）
+    if (!Array.isArray(months) || months.length < 1 || months.length > 24 || !months.every(validMonth)) return { status: 400, body: { error: 'bad-request' } };
     return { status: 200, body: { ruleset: RULESET_TAG, ...shanAnswer(shan, jian, months as string[]) } };
   }
   return { status: 400, body: { error: 'bad-request' } };

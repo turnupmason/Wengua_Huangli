@@ -92,7 +92,8 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   return [late, ...wg, ...folk, rest].filter((x) => x && !saidIn(x, opts.said)).join('；');
 }
 /** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
-const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已降一等$/, '').replace(/（老说法）/, '').replace(/^这天/, ''));
+// 第七轮 x10：「要留意」里的「……，降一等」（没有「已」字）也算已说过（婚嫁 1/23「对新郎不利」卡上说了两遍）
+const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已?降一等$/, '').replace(/（老说法）/, '').replace(/^这天/, ''));
 function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; said?: string }): string {
   const z = d.zonghe;
   if (!z) return '';
