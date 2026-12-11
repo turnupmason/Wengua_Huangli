@@ -468,23 +468,38 @@ export function plainLine(s0: string): string {
   if ((m = /^([^：《]{1,8}?)日：(.+)$/.exec(s))) return `这天是${termOf(m[1])}：${cleanup(m[2])}`;
   return cleanup(s);
 }
+/** 月忌、杨公忌对这件事不算忌（只提醒，服务器 why 里写了「月忌日：…不算忌」）的那一条（第二次回归新发现、第七轮 C13：选日子、核对单同一判断）。 */
+export const softJi = (j: { zonghe?: { why: string[] } }, x: string) => (x === '月忌日' || x === '杨公忌日') && !!j.zonghe?.why.some((w) => w.startsWith(`${x}：`));
 /** 旧名：判语与留意都走 plainLine。 */
 export const plainYxj = plainLine;
 export const plainCaution = plainLine;
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
-const names = (xs: string[]) => xs.map(shortBook).join('、');
+type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot'>;
+/**
+ * 第七轮 C4（x19）：《玉匣记》没有专篇、那一票用《鳌头通书》专门名单的事（满月酒、宴客等），《鳌头通书》逐日表另有一票，
+ * 「说到的 5 部古书」里《鳌头通书》出现两次。部数按书算（不重数），票数照旧（等级不变），两票分开叫「专门名单」「逐日表」。
+ */
+export const dupBook = (z: Partial<Votes>) => !!z.slot && [...(z.yes ?? []), ...(z.no ?? [])].includes(z.slot) && [...(z.yes ?? []), ...(z.no ?? [])].includes('玉匣记');
+export const slotBook = (z: Partial<Votes>, s: string) => (z.slot && s === '玉匣记' ? `《${z.slot}》${dupBook(z) ? '专门名单' : ''}` : dupBook(z) && s === z.slot ? `《${s}》逐日表` : shortBook(s));
+const DUP_NOTE = (z: Partial<Votes>, k: number) => `（《${z.slot}》的专门名单、逐日表各算一票，共 ${k} 票）`;
+const names = (xs: string[], z: Partial<Votes> = {}) => xs.map((s) => slotBook(z, s)).join('、');
 
 /** 一句话：几部古书说可以、几部说不宜。说「七部里几部」，免得「2 部古书都说可以」读成只有两部书（AI 用户 u4、n4、n2）。
  *  协纪与诹吉便览合一票（D-0010），最多六票；六票齐了说「说到的 6 部古书都说」（第五轮 E-21）。 */
-export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
+export function plainVotes(z: Votes): string {
   const [y, n] = [z.yes.length, z.no.length];
-  const part = (k: number, xs: string[]) => (k <= 2 ? names(xs) : `${k} 部`);
+  const dup = dupBook(z);
+  const u = dup ? '票' : '部';
+  const part = (k: number, xs: string[]) => (k <= 2 ? names(xs, z) : `${k} ${u}`);
+  // 第七轮 C4：两票都是《鳌头通书》的，部数少算一部，注明各算一票
+  if (dup && n && y) return `${y + n - 1} 部古书说到这件事${DUP_NOTE(z, y + n)}：${y} 票说可以，${part(n, z.no)}说不宜`;
+  if (dup && !y) return `说到的 ${n - 1} 部古书都说不宜${DUP_NOTE(z, n)}`;
   // 第四轮 A-02、E-29：「七部都说可以」下面却数出 6 部；「七部里 3 部」被读成 3/7。写清合算一部、几部说到
   // 第五轮 E-21：「七部都说可以（共 6 部）」读着像算错；说成说到的几部
   // 第六轮 A-01：列表、详情、复制文字同一句「说到的 N 部古书都赞成」
-  if (!n) return y === 1 ? `${names(z.yes)}说可以，其余几部没有提到` : allYes(y);
-  if (!y) return n >= 6 ? `说到的 ${n} 部古书都说不宜（《协纪》《诹吉便览》算一部）` : n === 1 ? `${names(z.no)}说不宜，其余几部没有提到` : `${n} 部古书说不宜，没有一部说可以`;
+  if (!n) return y === 1 ? `${names(z.yes, z)}说可以，其余几部没有提到` : allYes(y, z);
+  if (!y) return n >= 6 ? `说到的 ${n} 部古书都说不宜（《协纪》《诹吉便览》算一部）` : n === 1 ? `${names(z.no, z)}说不宜，其余几部没有提到` : `${n} 部古书说不宜，没有一部说可以`;
   if (n <= y) return `${y + n} 部古书说到这件事：${y} 部说可以，${n === 1 ? '只有' : ''}${part(n, z.no)}说不宜`;
   return `${y + n} 部古书说到这件事：${n} 部说不宜，${y === 1 ? '只有' : ''}${part(y, z.yes)}说可以`;
 }
@@ -496,18 +511,18 @@ export function plainVotes(z: Pick<AlmanacZonghe, 'yes' | 'no'>): string {
 const CN = ['零', '一', '两', '三', '四', '五', '六', '七'];
 /** 说到的书都赞成（第六轮 A-01：「七部……共 6 部」先七后六像算错；列表、详情、分享、复制文字一律这一句，六部齐了注一次合算）。 */
 // 第六轮回归 E-15：详情结论块、列表、最吉卡、分享、核对单同一句「都说可以」（「都赞成」紧跟「另有不利」读着打架，A-15）
-export const allYes = (y: number) => `说到的 ${y} 部古书都说可以${y >= 6 ? '（《协纪》《诹吉便览》算一部）' : ''}`;
+export const allYes = (y: number, z: Partial<Votes> = {}) => (dupBook(z) ? `说到的 ${y - 1} 部古书都说可以${DUP_NOTE(z, y)}` : `说到的 ${y} 部古书都说可以${y >= 6 ? '（《协纪》《诹吉便览》算一部）' : ''}`);
 export const ALL_SEVEN = allYes(6);
 // 第五轮 F-113：「平」和列表、日历同叫「可考虑」
 const LEAD_WORD: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '可考虑', 凶: '不宜办', 大凶: '很不宜办' };
 /** 后半句：书里有没有反对的（选日子列表每行也用这半句）。 */
-export function plainBooks(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string): string {
+export function plainBooks(z: Votes, tier: string): string {
   const [y, n] = [z.yes.length, z.no.length];
   // 书都赞成却只算平、凶的，是和你家、新人不合或逢杨公忌降下来的，不说成「都赞成」了事
   const down = ['平', '凶', '大凶'].includes(tier);
   if (!y && !n) return '几部古书都没有明说';
   // 第四轮 A-17：「不宜办，多数书赞成」——赞成什么？说成「古书说可以」；F-86：上吉、次吉都写「都赞成」看不出差别，写上几部
-  if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '只有一部书说到，它说可以' : allYes(y);
+  if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '只有一部书说到，它说可以' : allYes(y, z);
   if (!y) return n === 1 ? '只有一部书说到，它说不宜' : '说到的古书都不赞成'; // 第四轮 A-01：只有一部却说「古书都不赞成」
   if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : `有${CN[n] ?? n}部书不太赞成`;
   // 第四轮 A-12：一样多为什么算凶
@@ -522,7 +537,7 @@ export function plainBooks(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string): 
 /** o.up：靠「我家」升了一等时的半句（第五轮 A-14：「可以办，有两部书不太赞成」推不出次吉）。 */
 /** o.pros：不宜的日子下面还列着几处有利（第五轮 A-39：「古书都不赞成」下面又有「✓ 有利」）。 */
 /** first：最要紧的降等原因（第六轮 F-53：出行逢归忌、往亡），紧跟几部书那一句说，不等「另 3 条」展开。 */
-export function plainLead(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string, o: { why?: string; bad?: number; up?: string; pros?: number; first?: string } = {}): string {
+export function plainLead(z: Votes, tier: string, o: { why?: string; bad?: number; up?: string; pros?: number; first?: string } = {}): string {
   let b = plainBooks(z, tier);
   if (o.up) b += `（${o.up}）`;
   if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
@@ -612,21 +627,23 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   const z = j.zonghe;
   if (!z) return { text: '', exact: false, base: '', steps: [], final: '' };
   const [y, n] = [z.yes.length, z.no.length];
-  const only = n === 1 ? `${shortBook(z.no[0])}` : '';
+  const only = n === 1 ? slotBook(z, z.no[0]) : '';
   let t: string;
   let head: string;
   if (z.dengdi === '下下') [t, head] = ['大凶', '《协纪辨方书》把这天列为最重的一等（诸事不宜），定为大凶'];
   else if (n >= 3 && !y) [t, head] = ['大凶', `${n} 部书说不宜、没有一部说可以，定为大凶`];
   else if (n >= y) [t, head] = ['凶', n === y ? `说可以、说不宜的书一样多（${y} 比 ${n}），一比一按从严，算「凶」` : `说不宜的书（${n} 部）比说可以的（${y} 部）多，算「凶」`];
   // 第四轮 A-14：先说几部书合看是「平」，再说升降，不绕
-  else if (n) [t, head] = ['平', `几部书合看是「平」：有${only ? `${only}一部` : ` ${n} 部`}说不宜${only === '《玉匣记》' ? '（它有专门的吉日名单，不在名单里或犯了它的忌就算说不宜）' : ''}，说可以的再多，最高也只算「平」`];
+  else if (n) [t, head] = ['平', `几部书合看是「平」：有${only ? `${only}一部` : ` ${n} 部`}说不宜${n === 1 && z.no[0] === '玉匣记' ? '（它有专门的吉日名单，不在名单里或犯了它的忌就算说不宜）' : ''}，说可以的再多，最高也只算「平」`];
   // 「各书无对应名目」的事（只有《玉匣记》《臞仙》能说到）两部、《玉匣记》上吉就算上吉（server/zonghe.ts）；
   // 有别的书说到，说明各书有这件事的名目，两部只算次吉，上吉是靠「我家」升上来的（第五轮 A-14：剃胎头靠外甥贵人升到上吉，却写「2 部算上吉」）
   // 第六轮 A-26：别的书有没有这件事的名目，服务器直接给（mapped）；旧缓存没有时才按「只有《玉匣记》《臞仙》说到」猜（剃胎头、理发有名目，猜错就推不出靠孩子贵人升的一等）
-  else if (y >= 3 || (y >= 2 && j.level === '上吉' && (z.mapped === undefined ? ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)) : !z.mapped))) [t, head] = ['上吉', `${allYes(y)}，算「上吉」`];
+  else if (y >= 3 || (y >= 2 && j.level === '上吉' && (z.mapped === undefined ? ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)) : !z.mapped))) [t, head] = ['上吉', `${allYes(y, z)}，算「上吉」`];
   else [t, head] = ['次吉', `说可以的书不到三部（其余没有提到），算「次吉」`];
   // 1.27.0：服务器给了几部书合看的等级（z.base）就照它起算（第六轮 A-26：剃胎头这类各书有名目、只有两部说可以的，页面倒推成上吉，推不出升等）
   if (z.base && z.base !== t) [t, head] = [z.base, z.base === '上吉' ? `${y} 部书说可以、没有一部说不宜，算「上吉」` : z.base === '次吉' ? `说可以的有 ${y} 部、没有一部说不宜，说到的书不到三部，算「次吉」` : head];
+  // 第七轮 C4：两票都是《鳌头通书》的（专门名单、逐日表），这一句按票数说，不说成几部书
+  if (dupBook(z) && !head.startsWith('说到的')) head = head.replace(/(\d+) 部书?/g, '$1 票').replace(/一部书?/g, '一票').replace(/三部/g, '三票').replace(/的书/g, '的');
   const base = t; // 只按几部书定的等级（升降之前），分享链接带给对方（第四轮 E-01）
   const steps: string[] = [];
   const down = (why: string) => {

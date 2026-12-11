@@ -5,7 +5,7 @@
  */
 import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
-import { XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
+import { EVENTS, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
@@ -156,7 +156,9 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...soft.map((n) => (n === '月忌日' ? '月忌日：《协纪辨方书》卷十说月忌日宜这件事，不算忌（只提醒）' : '杨公忌日：只管大事，这件事不降等（只提醒）')),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
-  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped }; // mapped 只给页面说明用（第六轮 A-26）
+  // 第七轮 C4：《玉匣记》那一票用的是哪部书的专门名单（只给页面叫名字）
+  const slot = /（《([^》]+)》）$/.exec(EVENTS.find((e) => e.id === event)?.section ?? '')?.[1];
+  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
 /**

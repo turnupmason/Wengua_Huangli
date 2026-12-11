@@ -3,7 +3,7 @@
  * 数据同今日页「胎神占方」（server/today-extra.ts，《剋择讲义注解》十二个月胎神占方，按农历月、不问节气，闰月按本月）。
  * 按服务器给的农历标签（如「冬月初九」「闰六月初三」）取月，不在首屏加载历法库。
  */
-import { month as MONTH } from '../../server/data/B050-taishen.json';
+import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json';
 
 /** 农历标签所在月的月胎神，如「房床」「炉灶」；认不出为空。 */
 export function monthTaishen(lunarLabel: string): string {
@@ -18,4 +18,32 @@ export function taishenMonthWarn(lunarLabel: string, what: string): string {
   if ((what === '安床' || what === 'anchuang') && t.includes('床')) return `家有孕妇：这个月胎神在${t === '身床' ? '孕妇睡的床' : '卧房的床'}，旧说不宜随便移床、安床（只作提醒）`;
   if ((what === '安灶' || what === 'anzao') && t.includes('灶')) return `家有孕妇：这个月胎神在${t === '炉灶' ? '炉子、灶台' : '厨房灶台'}，旧说不宜动灶、安灶（只作提醒）`;
   return '';
+}
+
+/** 这天的日胎神占不占床（安床）、灶（安灶）：如癸巳日「占房床」（《剋择讲义》六十甲子日胎神占方）。 */
+export function taishenDayHit(ganzhi: string, what: string): boolean {
+  const z = (DAY as Record<string, { zhan: string }>)[ganzhi]?.zhan ?? '';
+  return what === 'anchuang' || what === '安床' ? z.includes('床') : what === 'anzao' || what === '安灶' ? /灶|炉/.test(z) : false;
+}
+/**
+ * 家有孕妇时安床、安灶（搬家按安床）碰上胎神的一句（第七轮 C12，x5）：选日子的最吉卡、免费预告、分享和日课单同一句；
+ * 这个月胎神在床（D-0023 第 10 点，同级排后）照日课单说「可提前或延后」，这天日胎神正占床的另点名。只作提醒，等级不变。
+ */
+export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): string {
+  const w = what === 'banjia' ? 'anchuang' : what;
+  if (w !== 'anchuang' && w !== 'anzao') return '';
+  const m = !!taishenMonthWarn(lunarLabel, w);
+  const d = taishenDayHit(ganzhi, w);
+  if (!m && !d) return '';
+  const at = w === 'anzao' ? '灶' : '床';
+  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}` : `这天胎神正在${at}`;
+  if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
+  return `${head}，${w === 'anzao' ? '安灶' : '安床'}${m ? '可提前或延后' : '另挑一天'}`;
+}
+/** 候选卡、核对单那一句（第七轮 C12：月胎神之外，这天日胎神正占床、灶的也写）。 */
+export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): string {
+  const m = taishenMonthWarn(lunarLabel, what);
+  if (!taishenDayHit(ganzhi, what)) return m;
+  const at = what === 'anzao' || what === '安灶' ? '灶' : '床';
+  return m ? m.replace(/，旧说/, `，这天胎神也正在${at}，旧说`) : `家有孕妇：这天胎神正在${at}，旧说不宜${at === '灶' ? '动灶、安灶' : '随便移床、安床'}（只作提醒）`;
 }

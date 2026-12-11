@@ -7,7 +7,7 @@ import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type Almana
 import { errText, fetchLeaf, fetchLeafZhu, fetchOften, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
-import { taishenMonthWarn } from '../domain/taishen';
+import { taishenWarn } from '../domain/taishen';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
@@ -487,7 +487,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             const yj = (
               <div className="leaf-yiji">
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
-                <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={yiNone(f.ji, tiers)} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], []))) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia) ? taishenMonthWarn(f.lunarLabel, x) : '', chigou && XI_SHI.has(x) ? '赤狗日闽台俗忌办喜事' : ''].filter(Boolean).join('；')} tier={yiTier} />
+                <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={yiNone(f.ji, tiers)} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], []))) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia) ? taishenWarn(f.lunarLabel, f.ganzhi, x) /* 第七轮 C12：日胎神正在床也说 */ : '', chigou && XI_SHI.has(x) ? '赤狗日闽台俗忌办喜事' : ''].filter(Boolean).join('；')} tier={yiTier} />
                 {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
                 <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '' : '无特别所忌'} note={jiNote} allBad={allBad} />
                 {xiang && <p className="leaf-xiang">{xiang}</p>}
@@ -516,7 +516,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               </>
             );
           })()}
-          {partners.length > 0 && <p className="leaf-mine is-warn">{day}冲{partners.map((h) => partnerLabel(h.name)).join('、')}（属{f.chong}）{partners.some((h) => h.zheng) ? `，${partners.filter((h) => h.zheng).map((h) => h.name).join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。</p>}
+          {partners.length > 0 && <p className="leaf-mine is-warn">{day}冲{partners.map((h) => partnerLabel(h.name)).join('、')}（属{f.chong}）{/* 第七轮 C3：写这个人自己的生年干支 */ partners.some((h) => h.zheng) ? `，${partners.filter((h) => h.zheng).map((h) => `${h.name}是${h.gz}年生的`).join('、')}，正冲` : ''}：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
@@ -609,7 +609,7 @@ export function mineDiff(f: Pick<AlmanacLeafData, 'yi' | 'ji'>, mine: Pick<Alman
  */
 /** skip：从某件事进来、上面已单说这件事的结论时，这一行不再列它（第五轮 A-22：「平，可考虑」又「不太适合搬家入宅」）。 */
 /** noChong：冲到谁已在上面说过（今日页，第五轮 H-04），这一行不再点名；why：降等的头一条原因（H-17）。 */
-function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, poor }: { poor?: (label: string) => boolean; f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean }[]; day: string; skip?: string; noChong?: boolean; why?: string; fest?: boolean }) {
+function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, poor }: { poor?: (label: string) => boolean; f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean; gz: string }[]; day: string; skip?: string; noChong?: boolean; why?: string; fest?: boolean }) {
   const [jia] = useJia();
   const many = familyGz(jia, ymd(new Date())).length > 1;
   const d0 = mineDiff(f, mine);
@@ -635,7 +635,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
     const farm = xs.filter((x) => FARM.has(x));
     return farm.length && farm.length < xs.length ? `${xs.filter((x) => !FARM.has(x)).join('、')}；农事、畜牧：${farm.join('、')}` : xs.join('、');
   };
-  const zheng = hit.filter((h) => h.zheng).map((h) => h.name);
+  // 第七轮 C3（x14、x5）：正冲写这个人自己的生年干支（原来写成当天冲的干支，1992 年的写成庚申）
+  const zheng = hit.filter((h) => h.zheng).map((h) => `${h.name}是${h.gz}年生的`);
   // 第六轮回归 rB 新发现：被冲的家里人（如正冲的外婆）在原因里没提到的，一并说
   const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => h.name).join('、') : '';
   // 第五轮 H-15：祭祀、祈福按你家不太合适时，说日常上香不受影响（台湾家里天天拜拜）
@@ -644,7 +645,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
     <div className={`leaf-mine${clash.length || hit.length ? ' is-warn' : ''}`}>
       {hit.length > 0 && !noChong && (
         <p className="leaf-mine-chong">
-          {day}冲{hit.map((h) => h.name).join('、')}（属{f.chong}）{zheng.length ? `，${zheng.join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：办大事宜谨慎。
+          {day}冲{hit.map((h) => h.name).join('、')}（属{f.chong}）{zheng.length ? `，${zheng.join('、')}，正冲` : ''}：办大事宜谨慎。
         </p>
       )}
       <p>

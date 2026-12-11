@@ -10,7 +10,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
+import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, partnerLabel, isLichunDay, LICHUN_NOTE, jiaNames, leadBirth, moveForWho, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -199,7 +199,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
         <span>{hint(`${who}的出生时刻（选填）`)}</span>
         <input type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         {/* 第四轮 B-56：正好是立春那天，主动说 */}
-        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。</small> : <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>}
+        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{LICHUN_NOTE(who)}</small> : <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>}
       </label>
       {/* 第四轮 O-13：出生地总是给出来，海外出生的不一定想到先填时刻 */}
       <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} />
@@ -301,6 +301,12 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
   }, [saved]);
   const set = (k: keyof Jia, v: string) => setDraft((d) => ({ ...d, [k]: v || undefined }));
   const wed = who === '已婚' || who === '准备结婚';
+  // 第七轮 C2：一个人↔已婚／准备结婚时，本人那一行（选了「女」的）跟着挪到妻子／新娘
+  const pickWho = (w: Who) => {
+    const toWed = w === '已婚' || w === '准备结婚';
+    if (toWed !== wed) setDraft((d) => moveForWho(d, toWed));
+    setWho(w);
+  };
   // 照身份整理过的草稿：一个人不留另一方、称呼与「以谁为主」
   const eff: Jia = wed
     ? { ...draft, single: undefined, sex: undefined, engaged: who === '准备结婚' || undefined, nanName: draft.nanName?.trim() || undefined, nvName: draft.nvName?.trim() || undefined }
@@ -463,9 +469,9 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           {/* 第四轮 B-19、B-20 */}
           <span className="alm-jia-label">你现在是（可以不选，不选就按一个人算）</span>
           {(['已婚', '准备结婚'] as const).map((w) => (
-            <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)}>{w}</button>
+            <button key={w} type="button" aria-pressed={who === w} onClick={() => pickWho(w)}>{w}</button>
           ))}
-          <button type="button" aria-pressed={who === '一个人'} onClick={() => setWho('一个人')}>一个人</button>
+          <button type="button" aria-pressed={who === '一个人'} onClick={() => pickWho('一个人')}>一个人</button>
         </div>
         {/* 第四轮 B-09：称呼举例用各地都懂的；B-32：放宽到 10 个字；B-39、B-41：一个人也能填称呼 */}
         {wed ? (
@@ -568,9 +574,9 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           {/* 第四轮 B-19、B-20 */}
           <span className="alm-jia-label">{hint(`你现在是（可以不选，不选就按一个人算）`)}</span>
           {(['已婚', '准备结婚'] as const).map((w) => (
-            <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)}>{w}</button>
+            <button key={w} type="button" aria-pressed={who === w} onClick={() => pickWho(w)}>{w}</button>
           ))}
-          <button type="button" aria-pressed={who === '一个人'} onClick={() => setWho('一个人')}>一个人</button>
+          <button type="button" aria-pressed={who === '一个人'} onClick={() => pickWho('一个人')}>一个人</button>
         </div>
         {/* 第四轮 B-09：称呼举例用各地都懂的；B-32：放宽到 10 个字；B-39、B-41：一个人也能填称呼 */}
         {wed ? (

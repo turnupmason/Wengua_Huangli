@@ -70,6 +70,8 @@ export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : j.name ? `「${j.
 export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || '我' : autoName(j.name) ? '我家' : j.name!);
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
+/** 立春当天出生的提醒（「我家」、合婚同一句，第七轮 C6）。 */
+export const LICHUN_NOTE = (who: string) => `${who}的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。`;
 
 /** 生年干支（按立春分年）。 */
 // 填了出生时刻按立春交节时刻分年，没填按立春当天（与出日课同一函数）
@@ -141,6 +143,16 @@ export function manyueDay(birth: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * 改身份时把本人那一行挪到对的位置（第七轮 C2，x13、x5）：一个人选了「女」、填了自己的生日（称呼、时刻、出生地），
+ * 再点「已婚／准备结婚」，挪进妻子／新娘那一行（原来留在丈夫那行、「女」那行消失，所有结论按「丈夫」算）；
+ * 反过来只填了妻子一方的改回「一个人」，挪回本人那一行并记成「女」。
+ */
+export function moveForWho(d: Jia, wed: boolean): Jia {
+  if (wed && d.sex === '女' && !d.nvBirth) return { ...d, sex: undefined, birth: undefined, time: undefined, tz: undefined, nanName: undefined, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvName: d.nvName ?? d.nanName };
+  if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvName: undefined, lead: undefined };
+  return d;
+}
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
   if (j.single) { const me = j.nanName?.trim() || '你'; return [me, me]; }
@@ -175,12 +187,13 @@ export function familyGz(j: Jia, today: string): [string, string][] {
 /** 合伙人的叫法：没起称呼的存成「合伙人」，不写成「合伙人合伙人」（第二次回归 rB 新发现 5）。 */
 export const partnerLabel = (name: string) => (!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`);
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
-export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean }[] {
+/** gz：合伙人自己的生年干支（第七轮 C3，x14：正冲那句要写他自己的，不是当天冲的干支）。 */
+export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean; gz: string }[] {
   return (j.places ?? [])
     .filter((p) => p.shop && p.partner && p.partner.year >= 1901 && (!place || p.name === place))
     .map((p) => ({ name: p.partner!.name || '合伙人', gz: gzOfYear(p.partner!.year) }))
     .filter((x) => x.gz[1] === chongGz[1])
-    .map((x) => ({ name: x.name, zheng: dayGz ? tkdc(dayGz, x.gz) : x.gz === chongGz }));
+    .map((x) => ({ name: x.name, gz: x.gz, zheng: dayGz ? tkdc(dayGz, x.gz) : x.gz === chongGz }));
 }
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 /**

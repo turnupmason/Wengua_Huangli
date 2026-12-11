@@ -240,7 +240,7 @@ export interface Commission {
   family?: { name: string; gz: string; rel?: string }[];
   /** 预产期（第六轮 G-70，从「我家」还没出生的孩子带入或手填）：入宅、安床落在前后一个月内提醒一句，只存本机。 */
   due?: string;
-  /** 安葬填的是谁的生日（第六轮 G-27）：亡者或主祭；没选的旧委托印「亡者或主祭」。 */
+  /** 安葬填的是谁的生日（第六轮 G-27）：亡者或主祭；没选的旧委托印「亡者或主祭」。第七轮 C10：新建的默认「亡者」（不选时本来就按亡者算），客户单印「亡者」。 */
   wangRole?: '亡者' | '主祭';
   /** 只在页面上推出、不存：安葬没填过世的人生日时，按「我家」的主祭算（创始人 2026-12-09 定 G-55，同选日子 PickView zangZhu）。 */
   jiaZang?: Zhu;
@@ -272,7 +272,7 @@ export const coupleOf = (c?: Couple | null): Couple | null =>
 /** 开业开店日课进去勾要哪几项（D-0023 第 20 点），建房安葬同；宝宝日课默认家用版（第六轮 G-49：多是家里自己用）。 */
 export function newCommission(type: KeTypeId, from: string, now = new Date()): Commission {
   const id = `K${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from, months: 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [], ...(type === 'baobao' ? { home: true } : {}) };
+  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from, months: 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [], ...(type === 'baobao' ? { home: true } : {}), ...(type === 'zaozang' ? { fen: null, wangRole: '亡者' as const } : {}) };
 }
 
 /** 这份委托实际要收集的资料（只问会影响推算的）。 */
@@ -306,7 +306,7 @@ export function finalizeProblems(c: Commission): string[] {
   return out;
 }
 
-/** 坟的坐山：单独填了用单独的，否则同房子坐山（旧委托只有一个坐山）。 */
+/** 坟的坐山：单独填了用单独的，否则同房子坐山（旧委托只有一个坐山）。第七轮 C9（x15）：新建的建房安葬日课 fen 先是 null（不知道），不随房子坐山。 */
 export const fenOf = (c: Pick<Commission, 'shan' | 'fen'>) => (c.fen === undefined ? c.shan : c.fen);
 
 /** 出生年干支：挪到 lichun.ts（不依赖 lunar-javascript，首屏的「我家」也用；第三轮 M-08）。 */
@@ -575,6 +575,8 @@ export const cnDate = (date: string) => {
 /** 竖排里的阿拉伯数字改汉字（第四轮 G-15：「1 1 岁」「7–9 点」竖排一字一行或横躺）：百以内读作十一、二十七，长的逐位写；「7–9」写「七至九」。 */
 export const cnNums = (s: string) =>
   s
+    // 第七轮 C11（x20）：备注里的「頭七 12/14」写成「頭七　十二月十四日」（原来空格被吃掉、连成「頭七十二/十四」）
+    .replace(/(\s*)(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?!\d)/g, (_m, sp: string, y: string | undefined, mo: string, d: string) => `${sp ? '　' : ''}${y ? `${[...y].map((x) => CN_DIGIT[Number(x)]).join('')}年` : ''}${cnN(Number(mo))}月${cnN(Number(d))}日`)
     .replace(/\s*(\d{1,2}):(\d{2})\s*/g, (_m, h: string, m: string) => `${cnN(Number(h))}点${Number(m) ? `${cnN(Number(m))}分` : '整'}`)
     .replace(/(\d+)\s*[–-]\s*(\d+)(?=\s*点)/g, '$1至$2')
     .replace(/\s*(\d+)\s*/g, (_m, n: string) => (n.length <= 2 ? cnN(Number(n)) : [...n].map((x) => CN_DIGIT[Number(x)]).join('')));
@@ -1085,9 +1087,14 @@ export function chongNamedLine(c: Commission, itemId: string, date: string, ganz
   const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home && c.type !== 'baobao' ? chongFamilyOf(c, ganzhi) : [])] : [];
   return `${chongLine(date)}${ns.length ? `；${ns.join('、')}当天也留意` : ''}`;
 }
+/** 升等的相合是和谁（第七轮 C8，x16）：相主扶山的吉项里写「坐向」的是坐山（坟、房子、店门），其余是人；没填生日时只有坐山能合，不说成「和主事人」。 */
+export const upWhoOf = (good: string[], person: string, place: string) => [good.some((g) => !/坐向/.test(g)) && person, good.some((g) => /坐向/.test(g)) && place].filter(Boolean).join('、');
+/** 单子的标题（第七轮 C11，x20）：建房安葬日课只勾了安葬的叫「安葬日课」、只勾竖造的叫「建房日课」；其余照日课名。 */
+export const sheetTitle = (type: KeTypeId, itemIds: string[]) =>
+  type === 'zaozang' && itemIds.length && itemIds.every((x) => x === 'anzang') ? '安葬日课' : type === 'zaozang' && itemIds.length && itemIds.every((x) => x === 'shuzao') ? '建房日课' : KE_TYPES[type].label;
 /** 存图的文件名（第六轮 G-63）：红单另标；家用版不带委托编号，用抬头和版次。 */
-export const sheetFile = (c: Pick<Commission, 'id' | 'type'>, v: Pick<FinalVersion, 'office' | 'version' | 'home'>, red: '' | '红单' | '竖排单') =>
-  `${v.home ? `${v.office ? `${v.office}-` : ''}${KE_TYPES[c.type].label}` : `${KE_TYPES[c.type].label}-${c.id}`}${red ? `-${red}` : ''}${v.home ? `-第${v.version}版` : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
+export const sheetFile = (c: Pick<Commission, 'id' | 'type'>, v: Pick<FinalVersion, 'office' | 'version' | 'home'> & Partial<Pick<FinalVersion, 'items'>>, red: '' | '红单' | '竖排单') =>
+  `${v.home ? `${v.office ? `${v.office}-` : ''}${sheetTitle(c.type, v.items?.map((x) => x.itemId) ?? [])}` : `${sheetTitle(c.type, v.items?.map((x) => x.itemId) ?? [])}-${c.id}`}${red ? `-${red}` : ''}${v.home ? `-第${v.version}版` : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
 /** 时辰理由里「和属狗的家人相害」点名是谁（第六轮 G-41）：owners 是生年干支的字 → 称呼（婚嫁里是新郎、新娘）。认不出的照旧。 */
 export const namedKin = (t: string, owners: Record<string, string>) =>
   t.replace(/属(\S)的家人/g, (m, a: string) => { const z = ZHI['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(a)]; return owners[z] ? `${owners[z]}（属${a}）` : m; });

@@ -1,0 +1,202 @@
+/** 第七轮试用中途先修（fix14，core4 算法与资料错）：C2–C13。C1（海外时区等级按北京）见 tests/round6-gz.test.ts。都不改等级。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { eventMonth, teaserOf } from '../server/almanac';
+import { isGood, noHourDay, tierOf } from '../src/domain/almanacShared';
+import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
+import { birthGz } from '../src/domain/lichun';
+import { allYes, plainLead, plainVotes, slotBook, softJi, tierTrace } from '../src/domain/plain';
+import { cnNums, fenOf, mainName, newCommission, sheetFile, sheetTitle, upWhoOf } from '../src/domain/pro';
+import { rankMonth } from '../src/domain/rank';
+import { shareText } from '../src/domain/share';
+import { taishenHeed, taishenMonthWarn, taishenWarn } from '../src/domain/taishen';
+import { chongFamily, chongPartners, LICHUN_NOTE, moveForWho, type Jia } from '../src/services/jia';
+import { JiaCard } from '../src/ui/JiaCard';
+import Tools from '../src/ui/dianji/Tools';
+import { toolSaved } from '../src/domain/dianji';
+
+const src = (f: string) => readFileSync(resolve(f), 'utf8');
+
+describe('C2（x13、x5）：一个人选了「女」再点已婚／准备结婚，生日进妻子／新娘那一行', () => {
+  it('moveForWho：挪过去、挪回来', () => {
+    const me: Jia = { sex: '女', birth: '1994-03-20', time: '08:30', tz: '', nanName: '小雅' };
+    const w = moveForWho(me, true);
+    expect(w).toMatchObject({ nvBirth: '1994-03-20', nvTime: '08:30', nvTz: '', nvName: '小雅' });
+    expect(w.birth).toBeUndefined();
+    expect(w.sex).toBeUndefined();
+    expect(moveForWho(w, false)).toMatchObject({ sex: '女', birth: '1994-03-20', time: '08:30', nanName: '小雅' });
+    // 男的、没选性别的、妻子已填的不挪
+    expect(moveForWho({ sex: '男', birth: '1990-01-01' }, true)).toEqual({ sex: '男', birth: '1990-01-01' });
+    expect(moveForWho({ birth: '1990-01-01' }, true)).toEqual({ birth: '1990-01-01' });
+    expect(moveForWho({ sex: '女', birth: '1994-03-20', nvBirth: '1993-01-01' }, true).birth).toBe('1994-03-20');
+  });
+  for (const w of ['已婚', '准备结婚'] as const)
+    it(`今日页「填生日」：点「女」、填生日，再点「${w}」`, () => {
+      localStorage.clear();
+      render(<JiaCard lite />);
+      fireEvent.click(screen.getByRole('button', { name: '女' }));
+      fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1994-03-20' } });
+      fireEvent.click(screen.getByRole('button', { name: w }));
+      expect((document.querySelector('input[name="nvBirth"]') as HTMLInputElement).value).toBe('1994-03-20');
+      expect((document.querySelector('input[name="birth"]') as HTMLInputElement).value).toBe('');
+      // 改回一个人，生日回到本人那一行，「女」仍选着
+      fireEvent.click(screen.getByRole('button', { name: '一个人' }));
+      expect((document.querySelector('input[name="birth"]') as HTMLInputElement).value).toBe('1994-03-20');
+      expect(screen.getByRole('button', { name: '女' }).getAttribute('aria-pressed')).toBe('true');
+    });
+});
+
+describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
+  it('合伙人 1992（壬申）：丙寅日冲申、水克火，正冲，gz 是壬申', () => {
+    const j: Jia = { places: [{ name: '二店', shan: '子', shop: true, partner: { name: '老刘', year: 1992 } }] };
+    expect(chongPartners(j, '?申', '', '丙寅')).toEqual([{ name: '老刘', gz: '壬申', zheng: true }]);
+    // 合伙人 1988 戊辰：甲戌日天克地冲
+    const k: Jia = { places: [{ name: '店', shan: '子', shop: true, partner: { name: '阿杰', year: 1988 } }] };
+    expect(chongPartners(k, '?辰', '', '甲戌')[0]).toMatchObject({ gz: '戊辰', zheng: true });
+    expect(chongFamily({ single: true, birth: '1988-06-12' }, '?辰', '2026-12-11', '甲戌')[0]).toMatchObject({ gz: '戊辰', zheng: true });
+  });
+  it('页面那两句不再用当天冲的干支当这个人的生年', () => {
+    const c = src('src/ui/common.tsx');
+    expect(c).not.toMatch(/是\$\{f\.chongGanzhi\}年生的/);
+  });
+});
+
+describe('C4（x19）：《鳌头通书》专门名单和逐日表各算一票，部数不重算（等级不变）', () => {
+  const d = eventMonth('2026-12', 'manyue').days.find((x) => x.date === '2026-12-14')!;
+  it('满月酒 2026-12-14：上吉不变，「说到的 4 部古书」，注明共 5 票', () => {
+    expect(tierOf(d)).toBe('上吉');
+    expect(d.zonghe!.slot).toBe('鳌头通书');
+    expect(d.zonghe!.yes).toHaveLength(5);
+    const say = '说到的 4 部古书都说可以（《鳌头通书》的专门名单、逐日表各算一票，共 5 票）';
+    expect(plainVotes(d.zonghe!)).toBe(say);
+    expect(plainLead(d.zonghe!, '上吉')).toContain(say);
+    expect(tierTrace(d).text).toContain(say);
+    expect(tierTrace(d).text).not.toContain('5 部');
+    expect(slotBook(d.zonghe!, '玉匣记')).toBe('《鳌头通书》专门名单');
+    expect(slotBook(d.zonghe!, '鳌头通书')).toBe('《鳌头通书》逐日表');
+    // 分享文字同一句
+    const t = shareText({ date: d.date, judged: d, eventLabel: '满月酒', ev: 'manyue' });
+    expect(t).toContain(say);
+    expect(t).not.toContain('5 部');
+  });
+  it('有专篇的事照旧（搬家）；只有一票是《鳌头》名单的叫《鳌头通书》', () => {
+    const b = [...eventMonth('2026-12', 'banjia').days, ...eventMonth('2027-01', 'banjia').days].find((x) => !x.zonghe!.no.length && x.zonghe!.yes.length >= 2)!;
+    expect(b.zonghe!.slot).toBeUndefined();
+    expect(plainVotes(b.zonghe!)).toBe(allYes(b.zonghe!.yes.length));
+    expect(slotBook({ slot: '鳌头通书', yes: ['玉匣记'], no: [] }, '玉匣记')).toBe('《鳌头通书》');
+  });
+});
+
+describe('C5（x12）：推算的输入先校验，再算、再记免费次数', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+  it('古书论年：2027.5、2.027e3 拦下，不记次数', () => {
+    render(<Tools id="nianjing" trial />);
+    const input = document.querySelector('input[type="number"]')!;
+    for (const v of ['2027.5', '2.027e3']) {
+      fireEvent.change(input, { target: { value: v } });
+      fireEvent.click(screen.getByRole('button', { name: '测算' }));
+      expect(screen.getAllByText(/请输入 1901 到 2099 之间的年份/).length).toBeGreaterThan(0);
+      expect(toolSaved('nianjing')).toBeUndefined();
+    }
+  });
+  it('做七排期：过世的日子晚于今天拦下，不记次数', () => {
+    render(<Tools id="zuoqi" trial runLabel="排日期" />);
+    fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2099-01-01' } });
+    fireEvent.click(screen.getByRole('button', { name: '排日期' }));
+    expect(screen.getAllByText(/过世的日子不能晚于今天/).length).toBeGreaterThan(0);
+    expect(toolSaved('zuoqi')).toBeUndefined();
+    expect(document.body.textContent).not.toMatch(/头七 2099/);
+  });
+});
+
+describe('C6（x17）：合婚、起名不填时刻的立春当天生日，和「我家」同一口径（当天就算新的一年）', () => {
+  it('1995-02-04（立春在下午）：不填时刻乙亥（猪），填中午甲戌（狗）', () => {
+    expect(birthGz('1995-02-04')).toBe('乙亥');
+    expect(baziOf({ y: 1995, m: 2, d: 4 }).year).toBe('乙亥');
+    expect(baziOf({ y: 1995, m: 2, d: 4 }).month).toBe('戊寅');
+    expect(baziOf({ y: 1995, m: 2, d: 4 }).day).toBe(baziOf({ y: 1995, m: 2, d: 4, hh: 12 }).day);
+    expect(baziOf({ y: 1995, m: 2, d: 4, hh: 12 }).year).toBe('甲戌');
+    // 不是立春那天的照旧按中午
+    expect(baziOf({ y: 1995, m: 2, d: 5 }).year).toBe('乙亥');
+    expect(baziOf({ y: 1995, m: 2, d: 3 }).year).toBe('甲戌');
+  });
+  it('提醒一句与「我家」同一句', () => {
+    expect(LICHUN_NOTE('女方')).toBe('女方的生日正好是立春那天：几点出生会影响属相，请填出生时刻（不填按当天就算新的一年）。');
+  });
+});
+
+describe('C7（x16）：合婚总括写出各几项', () => {
+  const json = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
+  const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
+  it('男 2002-03-10、女 2001-08-15：4 项半吉、2 项留意，不说成坏的占多', () => {
+    const r = hehun({ y: 2002, m: 3, d: 10 }, { y: 2001, m: 8, d: 15 }, tables, 2026, '2026-12-11', { engaged: true });
+    expect(r.summary).toContain('合起来看：没有特别好的一项（4 项半吉、2 项留意）。');
+    expect(r.summary).not.toContain('要留意的比好的多一些');
+  });
+});
+
+describe('C8（x16）：建房安葬「退一步」升等写清是和谁相合', () => {
+  it('只有坟的坐山相合：和坟的坐山；人和山都有：两个都写', () => {
+    expect(upWhoOf(['当日申日与房子坐向（壬山）三合'], '亡者', '坟的坐山')).toBe('坟的坐山');
+    expect(upWhoOf(['当日申日与本命（戊寅）三合'], '亡者', '坟的坐山')).toBe('亡者');
+    expect(upWhoOf(['当日申日与本命（戊寅）三合', '当日子日与房子坐向（壬山）同气'], '主事人', '房子坐山')).toBe('主事人、房子坐山');
+    expect(src('src/ui/ProView.tsx')).not.toContain("'和主事人'}相合升一等");
+  });
+});
+
+describe('C9（x15）、C10（x17）、C11（x20）：建房安葬日课', () => {
+  it('C9：新建的坟的坐山是「不知道」，不随房子坐山', () => {
+    const c = { ...newCommission('zaozang', '2027-01'), items: ['shuzao', 'anzang'], shan: { shan: '午', jian: '' } };
+    expect(fenOf(c)).toBeNull();
+    expect(fenOf({ shan: { shan: '午', jian: '' } })).toEqual({ shan: '午', jian: '' }); // 旧委托只有一个坐山照旧
+  });
+  it('C10：新建的安葬默认亡者（算法本来按亡者），单子印「亡者」', () => {
+    expect(mainName(newCommission('zaozang', '2027-01'), 'anzang')).toBe('亡者');
+  });
+  it('C11：竖排备注的日期写「十二月十四日」，前面留空；只勾安葬的标题叫安葬日课', () => {
+    expect(cnNums('頭七 12/14、三七 12/28')).toBe('頭七　十二月十四日、三七　十二月二十八日');
+    expect(cnNums('出殡2027/2/23')).toBe('出殡二〇二七年二月二十三日');
+    expect(cnNums('巳时 9:00')).toBe('巳时九点整');
+    expect(sheetTitle('zaozang', ['anzang'])).toBe('安葬日课');
+    expect(sheetTitle('zaozang', ['shuzao'])).toBe('建房日课');
+    expect(sheetTitle('zaozang', ['shuzao', 'anzang'])).toBe('建房安葬日课');
+    expect(sheetTitle('ruzhai', ['banjia'])).toBe('入宅日课');
+    expect(sheetFile({ id: 'K1', type: 'zaozang' }, { office: '', version: 1, home: true, items: [{ itemId: 'anzang' }] as never }, '竖排单')).toBe('安葬日课-竖排单-第1版.png');
+  });
+});
+
+describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同一句胎神提醒', () => {
+  it('一句话：月胎神、日胎神（癸巳占房床）、安灶说灶、搬家说床先不动', () => {
+    expect(taishenMonthWarn('腊月初七', 'anchuang')).not.toBe('');
+    expect(taishenHeed('腊月初七', '癸巳', 'anchuang')).toBe('这个月胎神在床，这天胎神也正在床，安床可提前或延后');
+    expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('这个月胎神在床，安床可提前或延后');
+    expect(taishenHeed('二月初八', '癸巳', 'anchuang')).toBe('这天胎神正在床，安床另挑一天');
+    expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('这个月胎神在床：搬家时床先不动，安床可提前或延后');
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，安灶可提前或延后');
+    expect(taishenHeed('二月初八', '甲午', 'chuxing')).toBe('');
+    expect(taishenWarn('腊月初七', '癸巳', 'anchuang')).toContain('这天胎神也正在床');
+  });
+  it('2027-01 安床：免费预告与会员最吉同一天（胎神在床的同级排后），并带同一句', () => {
+    const days = eventMonth('2027-01', 'anchuang').days.filter((d) => d.date >= '2027-01-01');
+    const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '' };
+    const best = rankMonth(days.filter((d) => isGood(d) && !noHourDay(d)), false, prefer).best[0];
+    const t = teaserOf('2027-01', 'anchuang', undefined, '2027-01-01', undefined, true);
+    expect(t.best!.date).toBe(best.date);
+    expect(t.best!.ts ?? '').toBe(taishenHeed(best.lunarLabel, best.ganzhi, 'anchuang'));
+    expect(teaserOf('2027-01', 'anchuang', undefined, '2027-01-01').best!.ts).toBeUndefined();
+  });
+});
+
+describe('C13（x5）：宝宝日课核对单不同时说「不算忌」和「诸事不宜」', () => {
+  it('月忌日这件事不算忌的，那一条 ji 不再打 ✕', () => {
+    const j = { zonghe: { why: ['月忌日：《协纪辨方书》卷十说月忌日宜这件事，不算忌（只提醒）'] } };
+    expect(softJi(j, '月忌日')).toBe(true);
+    expect(softJi({ zonghe: { why: [] } }, '月忌日')).toBe(false);
+    expect(softJi(j, '受死日')).toBe(false);
+    expect(src('src/ui/ProView.tsx')).toContain("j.ji.filter((x) => !softJi(j, x))");
+  });
+});

@@ -14,8 +14,8 @@ import { shareCard, shareWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
-import { expecting, newHomeOf, toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
-import { taishenMonthWarn } from '../../domain/taishen';
+import { LICHUN_NOTE, expecting, isLichunDay, newHomeOf, toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
+import { taishenWarn } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchZuoxiangTrial } from '../../services/api';
 import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { bannedHours, bestHours, hourLabel, hourWindow, jieTag, orderHours, windowText } from '../../domain/hourSay';
@@ -292,9 +292,12 @@ function HehunTool() {
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
         <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
+        {/* 第七轮 C6：立春当天出生的提醒，和「我家」同一句 */}
+        {isLichunDay(form.md) && !form.mt && <small className="alm-jia-small pro-wide" role="note">{LICHUN_NOTE('男方')}</small>}
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
+        {isLichunDay(form.fd) && !form.ft && <small className="alm-jia-small pro-wide" role="note">{LICHUN_NOTE('女方')}</small>}
         <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {(form.mt >= '23:00' || form.ft >= '23:00') && <p className="dj-lead pro-wide">23 点以后出生的（夜里的子时），各家算法不同：有的算作第二天，有的仍算当天。这里日柱按当天、时辰按子时算。</p>}
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
@@ -693,11 +696,13 @@ function DayTool() {
 function ZuoqiTool() {
   const [date, setDate] = useState(useSaved<string>() ?? nowParts().date);
   const [ran, setRan] = useState<string | null>(null);
-  const [res, setRes] = useState<ZuoqiDay[] | 'empty' | 'bad' | null>(null);
+  const [res, setRes] = useState<ZuoqiDay[] | 'empty' | 'bad' | 'future' | null>(null);
   const box = useReveal(res);
   const run = () => {
     if (!date) return setRes('empty');
     if (!inRange(date)) return setRes('bad');
+    // 第七轮 C5（x12）：过世的日子不能晚于今天（原来 2030-01-01 也照排，还用掉免费 1 次；校验不过不出结果、不记次数）
+    if (date > nowParts().date) return setRes('future');
     setRan(date);
     setRes(zuoqi(date));
   };
@@ -715,11 +720,11 @@ function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} note="按常见算法：过世当天算第一天，每七天一七，第 7 天是头七，第 49 天是七七（满七）；第 100 天是百日；周年、三周年按农历过世那天算（也有按公历的）。闽南、潮汕一带把做七叫「做旬」（头旬、二旬……），算法一样。">
-        <label>公历日期<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
+        <label>公历日期<input type="date" value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
-      <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : res === 'empty' ? '请先选过世的日子' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
+      <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : res === 'empty' ? '请先选过世的日子' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : res === 'future' ? '过世的日子不能晚于今天' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
-        {res === 'empty' ? <p className="alm-state is-error">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error">请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && ran && (
+        {res === 'empty' ? <p className="alm-state is-error">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error">请换一个 1901–2099 年间的日期。</p> : res === 'future' ? <p className="alm-state is-error">过世的日子不能晚于今天，请再看一下填的日子。</p> : Array.isArray(res) && ran && (
           <>
             <Spend input={ran} />
             {/* 第六轮 I-02：表上写明按哪天排的 */}
@@ -759,12 +764,14 @@ function YearTool() {
   const [busy, setBusy] = useState(false);
   const box = useReveal(res);
   const run = async () => {
-    setBusy(true);
+    // 第七轮 C5（x12）：先校验再取资料、再记次数——只收四位整数年份（原来「2027.5」「2.027e3」照收，结果空、还用掉免费 1 次）
+    const y = Number(year.trim());
     setRan(year);
+    if (!/^\d{4}$/.test(year.trim()) || y < 1901 || y > 2099) return setRes('bad');
+    setBusy(true);
     try {
       const t = await loadBookTables(BOOK_YEAR_TABLES);
-      const y = Number(year);
-      setRes(year.trim() && y >= 1901 && y <= 2099 ? bookYear(y, t) : 'bad');
+      setRes(bookYear(y, t));
     } catch {
       setRes('net');
     } finally {
@@ -1023,7 +1030,7 @@ function ZuoxiangTool() {
               <h3>{md(ran.date)}办「{eventLabel(ran.event as EventId)}」<small>{[ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia))].filter(Boolean).join(' · ')}</small></h3>
               <p className="dj-lead">这一天：<b className={`seal-inline${levelText(j) === '上吉' ? ' is-top' : ''}`} data-lv={levelText(j)}>{levelText(j)}</b>，{verdictOf(j)}。{same ? `和「选日子」里按「${plName}」挑的结论一样。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
               {/* 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级） */}
-              {expecting(jia) && taishenMonthWarn(j.lunarLabel, ran.event as EventId) && <p className="dj-lead">{taishenMonthWarn(j.lunarLabel, ran.event as EventId)}。</p>}
+              {expecting(jia) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) && <p className="dj-lead">{taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。</p>}
               <p className="dj-lead">这个等级是七部古书合看，再配上你家房子和出生年得出的。下表看那一年、那个月、当天（填了时刻还看时辰）和你家合不合；「年」从立春算起，「月」按节气分。</p>
               <table className="dj-zx">
                 <tbody>
@@ -1140,9 +1147,11 @@ const PY_OPT = { toneSandhi: false } as const;
 const theseZi = (n: number) => (n === 1 ? '这个字' : n === 2 ? '这两个字' : '这几个字');
 
 /** 八字四柱（没填时刻只排三柱）。 */
+/** 没填时刻按中午；立春当天出生的按当天就算新的一年（与「我家」、合婚同一口径，第七轮 C6）。 */
+const noonOr = (date: string, time: string) => time || (isLichunDay(date) ? '23:59' : '12:00');
 function baziOf(date: string, time: string) {
   if (!date) return null;
-  const p = split(date, time || '12:00');
+  const p = split(date, noonOr(date, time));
   try {
     const ec = Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getEightChar();
     const pillars = [ec.getYear(), ec.getMonth(), ec.getDay(), ...(time ? [ec.getTime()] : [])];
@@ -1164,7 +1173,7 @@ function jieNear(date: string): string {
 }
 function shengxiaoOf(date: string, time: string): string {
   if (!date || !inRange(date)) return '';
-  const p = split(date, time || '12:00');
+  const p = split(date, noonOr(date, time));
   try {
     return Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getYearShengXiaoByLiChun() as string;
   } catch {

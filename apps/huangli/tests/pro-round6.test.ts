@@ -169,7 +169,8 @@ describe('G-63 存图文件名、G-27 亡者主祭、G-68 四柱、G-75 六十�
   it('安葬按填的人称呼', () => {
     const c = { ...newCommission('zaozang', '2027-01'), items: ['anzang'] };
     expect(mainName({ ...c, wangRole: '亡者' }, 'anzang')).toBe('亡者');
-    expect(mainName(c, 'anzang')).toBe('亡者或主祭');
+    expect(mainName(c, 'anzang')).toBe('亡者'); // 第七轮 C10：新建的默认亡者
+    expect(mainName({ ...c, wangRole: undefined }, 'anzang')).toBe('亡者或主祭'); // 没选过的旧委托
   });
   it('时辰没定的交节日写明交节前后的月柱', () => {
     expect(siZhu('2027-01-05')).toContain('庚子月（22时10分交小寒以后为辛丑月）');

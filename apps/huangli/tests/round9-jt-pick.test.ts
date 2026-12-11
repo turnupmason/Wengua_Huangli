@@ -149,7 +149,9 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     // 1.27.0 后：不算不利月时就是几部书合看的「平」（和用户说的「只是平」一致）；比合看高时才写「相合升一等」
     expect(d.zonghe!.tier).toBe('凶');
     expect(d.zonghe!.unYear!.tier).toBe(tierTrace(d).base);
-    expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，\$\{c\.type === 'marriage' \? '和新人' : '和主事人'\}相合升一等/);
+    // 第七轮 C8：和谁相合按吉项分人、坐山（upWhoOf），婚嫁是新人
+    expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，和\$\{upWho\(d\.zonghe\.xz\.good\)\}相合升一等/);
+    expect(src('ui/ProView.tsx')).toContain("upWhoOf(good, c.type === 'marriage' ? '新人'");
   });
 });
 

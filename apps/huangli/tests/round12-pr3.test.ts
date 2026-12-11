@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { eventMonth } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { afterLabel } from '../src/domain/hourSay';
-import { bjLocal, LATE_RE } from '../src/domain/almanacShared';
+import { BJ_HOURS, bjLocal, LATE_RE } from '../src/domain/almanacShared';
 import { plainCaution } from '../src/domain/plain';
 import { chongFamilyOf, dayHits, jieClient, jieText, newlywedChecked, noCandWhy, noUseHour, preJieHour, setJieShift, siZhu } from '../src/domain/pro';
 import { partnerLabel } from '../src/services/jia';
@@ -45,13 +45,15 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(jieText('2027-01-05')).toContain('日子按十二月（丑月）论；当地这一整天的时辰都还在交节以前，时辰仍按十一月（子月）看（日子照北京时间换月，时辰照当地钟点）');
   });
   it('同一天跨页：选日子与日课候选卡的「能用的时辰」同一句（都注当地时间）', () => {
-    const d = eventMonth('2027-01', 'banjia', undefined, undefined, LA).days.find((x) => x.date === '2027-01-05')!;
+    // 第七轮 C1：日子的等级按北京时间判，海外看到的「能用的时辰」那句是北京的时辰，另注当地交节时刻并说明
+    const d = eventMonth('2027-01', 'banjia').days.find((x) => x.date === '2027-01-05')!;
     const late = d.cautions.find((c) => LATE_RE.test(c))!;
     const pick = bjLocal(late, d.date, 'America/Los_Angeles');
     const pro = bjLocal(plainCaution(late), d.date, 'America/Los_Angeles');
     expect(pro).toBe(pick);
     expect(pick).toContain('（当地1月5日6时10分）');
-    expect(pick).toContain('辰时');
+    expect(pick).toContain(BJ_HOURS);
+    expect(pick.split(BJ_HOURS).length).toBe(2);
   });
   it('纽约 1/5（当地 9:10 交小寒）：跨交节的巳时写「巳时后段（9:10 以后）」，不写北京的 22:10', () => {
     const si = shichenOf('2027-01-05', 'kaiye', undefined, undefined, -780).hours.find((h) => h.zhi === '巳')!;

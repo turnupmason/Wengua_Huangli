@@ -243,7 +243,8 @@ export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
   try { if (!tz && typeof localStorage !== 'undefined' && localStorage.getItem('huangli.where') === 'cn') return text; } catch { /* 读不到按当地 */ }
-  return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
+  let moved = false;
+  const out = text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
@@ -251,9 +252,13 @@ export function bjLocal(text: string, date: string, tz?: string): string {
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
     if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? all : `${all}（当地同一时间）`;
+    moved = true;
     return `${all}（当地${local}）`;
   });
+  // 第七轮 C1：日子的等级按北京时间判，「能用的时辰」那句点的时辰也是北京时间的，和按当地钟点排的时辰表分开说
+  return moved && /能用/.test(out) && !out.includes(BJ_HOURS) ? `${out}${BJ_HOURS}` : out;
 }
+export const BJ_HOURS = '（这句里的时辰按北京时间，日子的等级也按北京时间算；你那边的钟点看时辰表）';
 
 /**
  * 交节那句（jiaojieOf 经 bjLocal 注了当地时间）：当地是前一天交的，这天整天都在交节以后；当地是后一天交的，整天都在交节以前（第五轮 O-03 y2）。
@@ -384,6 +389,8 @@ export interface AlmanacZonghe {
   mapped?: boolean;
   /** 几部书合看的等级（升降之前，1.27.0）：页面「为什么」从这里起算（旧定稿快照没有这一项，按书数倒推）。 */
   base?: ZongTier;
+  /** 《玉匣记》没有这件事的专篇、那一票用别的书的专门吉日名单时，是哪部书（第七轮 C4，x19：满月酒、宴客用《鳌头通书》）；只给页面叫名字，不影响等级。 */
+  slot?: string;
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {

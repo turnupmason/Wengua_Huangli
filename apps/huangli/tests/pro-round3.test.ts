@@ -19,7 +19,9 @@ describe('快照：朝向、坟的坐山、主事人与女主人生年', () => {
 
   it('造葬：竖造看房子、安葬看坟，可以分开填；旧委托只有一个坐山时坟同房子', () => {
     const c = { ...newCommission('zaozang', '2027-03'), office: '某某堂', master: '某师傅', items: ['shuzao', 'anzang'], shan: { shan: '子', jian: '' } };
-    expect(fenOf(c)).toEqual({ shan: '子', jian: '' });
+    // 第七轮 C9：新建的坟坐山先是「不知道」，不随房子；旧委托（没有 fen 这一项）坟同房子
+    expect(fenOf(c)).toBeNull();
+    expect(fenOf({ ...c, fen: undefined })).toEqual({ shan: '子', jian: '' });
     expect(fenOf({ ...c, fen: { shan: '卯', jian: '' } })).toEqual({ shan: '卯', jian: '' });
     // 第五轮 G-24：坟的坐山可以不知道；选了四维山要选兼向
     expect(finalizeProblems({ ...c, fen: null, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toEqual([]);

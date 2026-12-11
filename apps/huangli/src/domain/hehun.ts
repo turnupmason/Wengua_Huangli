@@ -7,6 +7,7 @@
  */
 import { Solar } from 'lunar-javascript';
 import { CHONG, GAN, ZHI, ke, xing, zhiAt, zi } from './ganzhi';
+import { birthGz } from './lichun';
 import { WX5, baziCount } from './qiming';
 
 export interface HehunPerson { y: number; m: number; d: number; /** 出生时（0–23），不知可省 */ hh?: number | null }
@@ -50,7 +51,11 @@ export const LOOK: Record<string, string> = {
 
 /** 四柱（年按立春分界；不知时辰则时柱空）。 */
 export function baziOf(p: HehunPerson): Bazi {
-  const ec = Solar.fromYmdHms(p.y, p.m, p.d, p.hh ?? 12, 0, 0).getLunar().getEightChar();
+  // 第七轮 C6（x17）：不知时辰、生在立春当天的，和「我家」同一口径——当天就算新的一年（D-0006 立春当天即算新年；lichun.ts birthGz）。
+  // 原来按中午 12 点推，立春在下午的（如 1995-02-04）属相差一年。按当天最后一刻排年柱、月柱（日柱照当天，时柱本来就空）。
+  const ymd = `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
+  const late = p.hh == null && birthGz(ymd, '00:00') !== birthGz(ymd, '23:59');
+  const ec = (late ? Solar.fromYmdHms(p.y, p.m, p.d, 23, 59, 59) : Solar.fromYmdHms(p.y, p.m, p.d, p.hh ?? 12, 0, 0)).getLunar().getEightChar();
   const year = ec.getYear() as string;
   // 立春前出生，命年属上一年。
   const yearSolar = p.y - (JIAZI_YEAR(p.y) === year ? 0 : 1);
@@ -275,7 +280,9 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const hubuFull = noTime ? `${hubuText}${noTime}没填出生时刻，只数了年、月、日六个字，少算了一柱，缺什么可能不准。` : hubuText;
   // 「偏多」要过半数才说（7 项里 3 凶不算偏多）
   const level = !badOnes.length ? '上等' : good.length > badOnes.length ? '中上' : good.length === badOnes.length ? '中等' : badOnes.length * 2 > graded.length ? '下等' : '中下';
-  const LEVEL_SAY: Record<string, string> = { 上等: '整体相合，没有明显不合的地方', 中上: '大体相合', 中等: '好坏参半', 中下: '要留意的比好的多一些', 下等: '不合的地方偏多' };
+  // 第七轮 C7（x16）：「中下」多是没有「吉」、只有半吉和几项留意（如 4 项半吉、2 项留意），只说「要留意的比好的多一些」像坏的占多数；写出各几项
+  const counts = [good.length && `${good.length} 项吉`, mids.length && `${mids.length} 项半吉`, `${badOnes.length} 项留意`].filter(Boolean).join('、');
+  const LEVEL_SAY: Record<string, string> = { 上等: '整体相合，没有明显不合的地方', 中上: '大体相合', 中等: '好坏参半', 中下: `${good.length ? '要留意的比好的多一些' : '没有特别好的一项'}（${counts}）`, 下等: '不合的地方偏多' };
   const nineBad = badOnes.includes('吕才九宫合婚') ? '书中也说下等婚只要不相妨克，也可以成亲。' : '';
   const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上。' : '';
   // 第一句先说好的，再说要留意的，等级放在后头（D-0021 第 30 条，第四轮 I-03 k11）；孤寡只看一方，另起一句个人提示（I-33）

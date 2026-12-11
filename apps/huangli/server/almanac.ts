@@ -25,6 +25,7 @@ import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
+import { taishenHeed, taishenMonthWarn } from '../src/domain/taishen';
 
 export interface Answer {
   status: number;
@@ -71,15 +72,15 @@ const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? sh
 // ---------------------------------------------------------------- 免费
 
 /** zhu（会员、填了「我家」资料时）：宜忌按事主生年与住宅坐山重算（D-0011 Y9）。 */
-export function leafOf(date: string, zhu?: Zhu, tz?: Tz): AlmanacLeafData {
+export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const t = today(date);
   const f = t.facts;
   // 综合评级（1.13.0 起）：宜＝诸书合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
   const buyi = !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi;
   // 1.27.0（D-0023 第 1、2 点）：与选日子同一个等级（zongOf：这件事的时段里没有能用的时辰最多「平」、剃胎头初五三十等），宜栏、常看的几件、选日子取同一结论
-  const zs = t.all.map((r) => ({ id: r.id, label: r.label, level: r.j.level, date, zonghe: zongOf(r.id, { date, level: r.j.level }, f, undefined, zhu, undefined, 0, tz) }));
+  const zs = t.all.map((r) => ({ id: r.id, label: r.label, level: r.j.level, date, zonghe: zongOf(r.id, { date, level: r.j.level }, f, undefined, zhu, undefined, 0) }));
   const byId = new Map<string, ZongTier>(zs.map((r) => [r.id, r.zonghe.tier]));
-  const tiers = Object.fromEntries(EVENT_LIST.filter((e) => e.id !== 'jiaqu').map((e) => [e.id, byId.get(e.id) ?? zongOf(e.id, judgeAs(e.id, date), f, undefined, zhu, undefined, 0, tz).tier])) as Partial<Record<EventId, ZongTier>>;
+  const tiers = Object.fromEntries(EVENT_LIST.filter((e) => e.id !== 'jiaqu').map((e) => [e.id, byId.get(e.id) ?? zongOf(e.id, judgeAs(e.id, date), f, undefined, zhu, undefined, 0).tier])) as Partial<Record<EventId, ZongTier>>;
   const named = new Set(t.ji.map((r) => r.label));
   const yi = buyi ? [] : zs.filter((r) => TIERS.indexOf(r.zonghe.tier) <= 1).sort(compareZonghe).map((r) => r.label);
   if (!buyi && (t.qifu.verdict === '大吉' || t.qifu.verdict === '吉')) yi.push('祈福还愿');
@@ -215,10 +216,10 @@ export const sujiOf = sujiDay;
 export const NO_HOUR_WHY = '这件事的时段里没有能用的时辰，最多算「平」';
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
 /** 1.26.0：交节当天没有能用的时辰最多算「平」；只有交节以后能用的、逢俗忌的，同级排最后（排序键第一项）。 */
-function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?: string[] }, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0, tz?: Tz): AlmanacZonghe {
+function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?: string[] }, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
   let z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax);
   if (event === 'titai' && TITAI_JI[f.lunarDay]) z = { ...z, tier: TIERS.indexOf(z.tier) < TIERS.indexOf('凶') ? '凶' : z.tier, why: [...z.why, TITAI_WHY] };
-  const hc = hourCaution(event, j.date, zhu, couple, z.tier, tz);
+  const hc = hourCaution(event, j.date, zhu, couple, z.tier);
   const none = noHourDay({ cautions: hc });
   if (none && TIERS.indexOf(z.tier) < TIERS.indexOf('平')) z = { ...z, tier: '平', why: [...z.why, NO_HOUR_WHY] };
   const back = (none || hc.some((c) => LATE_RE.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0);
@@ -231,19 +232,17 @@ const HC_MEMO = new Map<string, string[]>();
  * 等级最多「平」（zongOf）；交节当天时段里只剩一两个的，同级排后；交节前按上个月更差的，写一句（日子等级不变）。
  * tier：这天先按几部书合看的等级——不是交节日、又不是好日子（丧事「平」也算）的不必看时辰，省得逐日排时辰盘。
  */
-function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): string[] {
-  // 第六轮 O-06：带时区的按当地钟点（与时辰盘 shichenOf 同一换算）：交节时刻换成当地这一天的第几分钟，当地这天开始前已交节的就没有交节前的时辰
-  const sh = tz ? tz(date) : 0;
-  const b0 = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
-  const jl = b0 ? b0.jie.min + sh : -1;
-  const b = b0 && jl >= 0 ? { ...b0, jie: { ...b0.jie, min: Math.min(jl, 1500) } } : null;
+function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉'): string[] {
+  // 第七轮 C1（x18、x16）：日子的等级、宜忌一律按北京时间判（日子本来就按北京的日期算），不随设备时区变；海外只有时辰盘按当地钟点（basisOf 的 tzShift）。
+  // 第六轮 O-06 曾按当地钟点判，同一天海外「上吉」、北京「平」，已撤回。
+  const b = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
   // 回归 C-08：「平」也看（平日也会当「相对好一点」、可以考虑），时段里没有能用的不当好日子
   if (!b && !(TIERS.indexOf(tier) <= 2)) return [];
-  const key = `${event}|${date}|${sh}|${JSON.stringify(zhu ?? null)}|${JSON.stringify(couple ?? null)}`;
+  const key = `${event}|${date}|${JSON.stringify(zhu ?? null)}|${JSON.stringify(couple ?? null)}`;
   const hit = HC_MEMO.get(key);
   if (hit) return hit;
   if (HC_MEMO.size > 20000) HC_MEMO.clear();
-  const hours = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, sh).hours;
+  const hours = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple).hours;
   const win = usableWindow(event);
   const ok = (h: (typeof hours)[number], i: number) => (!b || 120 * i + 60 > b.jie.min) && !/凶/.test(h.verdict) && !evFlawed(h);
   const inWin = hours.filter((h, i) => ok(h, i) && win.includes(h.zhi));
@@ -255,8 +254,7 @@ function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, t
     // 第四轮 O-18：「月破（破日）」「破日」只说一次；先说犯什么再说只到几等
     const more = b.more.filter((x, i) => !b.more.some((y, k) => k !== i && y !== x && y.includes(x))).slice(0, 2);
     const clock = b.jie.clock.replace(/^前一天/, '');
-    // 海外写当地几点（交节时刻 clock 仍是北京时间，页面另注当地）
-    const hhmm = sh ? ['', String(Math.floor(b.jie.min / 60)), String(b.jie.min % 60).padStart(2, '0')] : /(\d+)时(\d+)分/.exec(b.jie.clock);
+    const hhmm = /(\d+)时(\d+)分/.exec(b.jie.clock);
     const named = (hs: typeof hours) => hs.map((h) => { const i = hours.indexOf(h); return 120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后）` : `${h.zhi}时（${h.range}）`; }).join('、');
     // 第六轮回归 A-45：「只到「凶」」不通，说「会落到」（选日子结论下、留意栏、日课单同一句）
     const pre = b.worse ? `交节以前按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」` : '交节以前的时辰仍属上个月，不推荐';
@@ -269,16 +267,16 @@ function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, t
   HC_MEMO.set(key, out);
   return out;
 }
-function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz): AlmanacJudgedData {
+function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple): AlmanacJudgedData {
   // 交节前按上个月这天的判语（1.26.0，D-0022 第 1 点：出日课定在交节前的时辰，等级与理由按上月写）
   const old = beforeJieOf(j.date, ruleOf(event), zhuFor(event, zhu, couple), couple, j.facts)?.old;
-  const zonghe = zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz);
+  const zonghe = zongOf(event, j, j.facts, undefined, zhu, couple, 0);
   const d: AlmanacJudgedData = {
     ...(old ? { jieOld: { level: old.level, reasons: old.reasons, zonghe: old.zonghe } } : {}),
     date: j.date,
     level: j.level,
     reasons: j.reasons,
-    cautions: [...j.cautions, ...hourCaution(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)],
+    cautions: [...j.cautions, ...hourCaution(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier)],
     ji: j.ji,
     lunarLabel: j.facts.lunarLabel,
     ganzhi: j.facts.ganzhi,
@@ -286,13 +284,13 @@ function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz
     zonghe,
   };
   // 不算整年那几条时的等级（1.25.0，D-0021 第 4、5 点「退一步」；只作参考，等级不变）
-  const u = unYearOf(d, event, zhu, couple, true, tz);
+  const u = unYearOf(d, event, zhu, couple, true);
   return u ? { ...d, zonghe: { ...d.zonghe!, unYear: u } } : d;
 }
 
-export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz): AlmanacEventAnswer & { usesShan?: boolean } {
+export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu): AlmanacEventAnswer & { usesShan?: boolean } {
   const days = Array.from({ length: daysIn(month) }, (_, i) => {
-    return judgedOf(judgeAs(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple, tz);
+    return judgedOf(judgeAs(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple);
   });
   // 「最近的好日子」先找次吉以上；只有「平」的话，再往后看半年有没有更好的，没有才给最近的平日（AI 用户 u3：「最近」指向勉强日）。
   let nextGood: string | null = null;
@@ -307,7 +305,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
       if (mm > MAX_MONTH) break;
       for (let i = 1; i <= daysIn(mm) && !nextGood; i++) {
         const j = judgeAs(event, `${mm}-${pad(i)}`, couple);
-        const jd = { level: j.level, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz) };
+        const jd = { level: j.level, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple, 0) };
         // 1.26.0：没有能用时辰的不算；丧事不能等，最近一天能用的（「平」也算）就是
         if (!isGood(jd) || jd.zonghe.why.includes(NO_HOUR_WHY)) continue;
         if (tierOf(jd) !== '平' || URGENT_SANG.has(event)) (nextGood = j.date), (nextFlat = tierOf(jd) === '平');
@@ -383,7 +381,7 @@ const JIE_START = ['', '2月4日', '3月6日', '4月5日', '5月6日', '6月6日
 /** 全年可办的日子（D-0019 第 6 条）：从 month 起 12 个月里次吉以上与「平」的日子，一次算完（12 个月约 400 天，桌面上 50–300 毫秒）。
  *  relief：整年降级（婚凶年、太岁冲新人、房子朝向逢年克山家／阴府太岁）时，不算这一条能办的日子与原因，只作参考展示，不改等级（第三轮 y3）。 */
 /** tuiyibu：一整年一天都没有时，只犯整年一条、其余都到次吉以上的几天（葬事：不算整年那几条时不凶的最好 3 天）；1.25.0，D-0021 第 4、5 点「退一步」，等级不变。 */
-export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz): { ruleset: string; days: AlmanacJudgedData[]; relief?: { why: string[]; days: { date: string; tier: ZongTier }[] }; downOne?: { date: string; tier: ZongTier; why: string[] }[]; tuiyibu?: AlmanacJudgedData[] } {
+export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: Zhu): { ruleset: string; days: AlmanacJudgedData[]; relief?: { why: string[]; days: { date: string; tier: ZongTier }[] }; downOne?: { date: string; tier: ZongTier; why: string[] }[]; tuiyibu?: AlmanacJudgedData[] } {
   const [y, m] = month.split('-').map(Number);
   const days: AlmanacJudgedData[] = [];
   const why = new Set<string>();
@@ -397,13 +395,13 @@ export function eventYear(month: string, event: EventId, couple?: Couple, zhu?: 
     if (mm > MAX_MONTH) break;
     for (let i = 1; i <= daysIn(mm); i++) {
       const jj = judgeAs(event, `${mm}-${pad(i)}`, couple);
-      const j = judgedOf(jj, event, zhu, couple, tz);
+      const j = judgedOf(jj, event, zhu, couple);
       if (isGood(j)) days.push(j);
       else {
         const wd = new Date(`${j.date}T12:00:00Z`).getUTCDay();
         if (event === 'jiaqu' && couple && (wd === 0 || wd === 6)) {
           const hun = coupleChecks(jj.facts, couple);
-          const t1 = !hun.veto.length && hun.minor.length ? zongOf(event, jj, jj.facts, undefined, zhu, couple, 1, tz).tier : null;
+          const t1 = !hun.veto.length && hun.minor.length ? zongOf(event, jj, jj.facts, undefined, zhu, couple, 1).tier : null;
           if (t1 && isGood({ level: j.level, zonghe: { ...j.zonghe!, tier: t1 } })) downOne.push({ date: j.date, tier: t1, why: hun.minor.map((w) => w.replace(/，降一等$/, '')) });
         }
         if (j.zonghe?.unYear) bad.push(j);
@@ -429,7 +427,7 @@ const HUN_MONTH = /^这个月（节气月/;
  * 房子朝向同年还逢岁破、三煞的不放宽。
  */
 /** hard：连岁破、三煞、新安葬逢年克这类整年不宜的也不算（1.25.0「退一步」用）；不传时照旧不放宽这几条。 */
-export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple?: Couple, hard = false, tz?: Tz): { tier: ZongTier; why: string[] } | null {
+export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple?: Couple, hard = false): { tier: ZongTier; why: string[] } | null {
   const z = j.zonghe;
   if (!z) return null;
   // 1.26.0（D-0022 第 6 点）：婚嫁「退一步」另加只犯「对新人不利月」一条的日子（与婚凶年、太岁冲新人同算，月份那一条只给退一步，不进「不算整年那一条」）
@@ -450,11 +448,11 @@ export function unYearOf(j: AlmanacJudgedData, event: EventId, zhu?: Zhu, couple
     if (!g) return null;
     f2 = { ...f2, yearGanzhi: g };
   }
-  const tier = zongOf(event, j, f2, duizhaoOf(j.date, ruleOf(event), f), zhu, couple, relax, tz).tier;
+  const tier = zongOf(event, j, f2, duizhaoOf(j.date, ruleOf(event), f), zhu, couple, relax).tier;
   return { tier, why: [...hunY, ...shanY].map((w) => w.replace(/，降一等$/, '')) };
 }
 
-/** tzShift：设备所在时区比北京快几分钟（第五轮 O-03），只影响时辰的交节前后。 */
+/** tzShift：设备所在时区比北京快几分钟（第五轮 O-03），只影响时辰盘的交节前后；日子的等级按北京（第七轮 C1）。 */
 export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zhu, tzShift = 0): AlmanacBasisAnswer {
   const t = today(date);
   const f = t.facts;
@@ -469,7 +467,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
     ...(t.de.length ? [{ k: '吉神', v: t.de.join('、'), q: '凡嫁娶、动土、交易，宜用天德、月德日。' }] : []),
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];
-  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple, tzShift ? () => tzShift : undefined) : null;
+  const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple) : null;
   // 时辰只有一个结论（D-0014）：诸书合看、按事、「我家」都由 server/shichen.ts 统一算，与「今日」同一张盘。
   const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift) : null;
   // 第五轮 J-01：这件事专门吉日名单的原文（只是显示，不参与判定）
@@ -527,46 +525,11 @@ function tzShiftOf(v: unknown): number | null {
   const n = Number(v);
   return Number.isInteger(n) && Math.abs(n) <= 840 ? n - 480 : null;
 }
-/** 某一天比北京快几分钟（海外为负）：判「这件事的时段里有没有能用的时辰」用（第六轮 O-06）。 */
-export type Tz = (date: string) => number;
-const ZONE_MEMO = new Map<string, number>();
-/**
- * 请求里的时区（第六轮 O-06）：tzn 是设备时区名（如 America/Los_Angeles，按每一天各自换算，夏令时跟着日子走），
- * 或 tz 是单日的分钟数（同 tzShiftOf）。都不给是北京；格式不对给 null（400）；时区名服务器认不得的按北京。
- */
-export function tzFnOf(tzn: unknown, tz?: unknown): Tz | undefined | null {
-  if (tzn === undefined || tzn === null || tzn === '') {
-    const n = tzShiftOf(tz);
-    return n === null ? null : n ? () => n : undefined;
-  }
-  if (typeof tzn !== 'string' || tzn.length > 64 || !/^[A-Za-z0-9_+\-/]+$/.test(tzn)) return null;
-  let fmt: Intl.DateTimeFormat;
-  try {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: tzn, timeZoneName: 'longOffset' });
-  } catch {
-    return undefined;
-  }
-  return (date) => {
-    const k = `${tzn}|${date}`;
-    let v = ZONE_MEMO.get(k);
-    if (v === undefined) {
-      // 取那一天世界时正午（各地都已过夏令时切换的凌晨），与客户端 tzOf 取本地正午同一天
-      const off = fmt.formatToParts(new Date(`${date}T12:00:00Z`)).find((x) => x.type === 'timeZoneName')?.value ?? '';
-      const m = /GMT([+-])(\d\d):(\d\d)/.exec(off);
-      v = (m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0) - 480;
-      if (ZONE_MEMO.size > 5000) ZONE_MEMO.clear();
-      ZONE_MEMO.set(k, v);
-    }
-    return v;
-  };
-}
-
 /** 免费部分：GET /api/almanac/day、/ziliao、/month 与 /teaser（选日子预告）。 */
 export function answerFree(path: string, params: URLSearchParams, now = new Date()): Answer {
   if (path === '/api/almanac/day') {
     const d = params.get('d');
-    const tz = tzFnOf(params.get('tzn'));
-    return validDay(d) && tz !== null ? { status: 200, body: leafOf(d, undefined, tz), cache: true } : { status: 400, body: { error: 'bad-request' } };
+    return validDay(d) ? { status: 200, body: leafOf(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
   if (path === '/api/almanac/ziliao') {
     const d = params.get('d');
@@ -605,9 +568,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen', 'wang'].map((k) => [k, get(k)]).filter(([, v]) => v));
   const zhu = Object.keys(zp).length ? zhuOf(zp) : undefined;
   if (zhu === null) return { status: 400, body: { error: 'zhu' } }; // 第六轮 M-17：我家资料不合法单说，客户端不再说成「没有这一天」
-  const tz = tzFnOf(get('tzn'));
-  if (tz === null) return { status: 400, body: { error: 'bad-request' } };
-  return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu, tz) };
+  return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu, get('p') === '1') };
 }
 
 /**
@@ -615,14 +576,17 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 第三轮 D-03（D-0020）：再给本月最好那一天的日期与等级（best；并列几天给 ties），与会员「最吉」同一个挑法；理由、时辰、其余候选仍不给。
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; late?: string; chong?: string; wg?: string[] }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
-  const all = eventMonth(month, event, couple, zhu, tz).days;
+/** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后（D-0023 第 10 点，与会员 PickView taiPrefer 同一挑法），最好那天带胎神一句。 */
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, preg = false): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; late?: string; chong?: string; wg?: string[]; ts?: string }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
+  const all = eventMonth(month, event, couple, zhu).days;
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
   const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};
   // 1.26.0（D-0022 第 1、12 点）：没有能用时辰的不当「最好」；丧事按离今天最近的可用日子
   // 第二次回归新发现 4（1.27.0 第 14 条）：也不算「可以考虑」，免费的天数和会员列表一致
-  const good = all.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(compareZonghe);
+  const tb = (d: AlmanacJudgedData) => (preg && event === 'anchuang' && taishenMonthWarn(d.lunarLabel, 'anchuang') ? 1 : 0);
+  const cmp = (a: AlmanacJudgedData, b: AlmanacJudgedData) => TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || tb(a) - tb(b) || compareZonghe(a, b);
+  const good = all.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(cmp);
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const pickable = good;
   const top = URGENT_SANG.has(event) ? nearFirst(pickable) : pickable;
@@ -635,16 +599,16 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const chong = top.length && nv && ZHI12.indexOf(top[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
   // 第六轮 F-56（D-0023 第 16 点）：丧事不卡人，免费也列本月和下个月能用的日子（等级与理由会员看）
   const sangDays = URGENT_SANG.has(event)
-    ? [...pickable, ...(month < MAX_MONTH ? eventMonth(shiftMonthS(month, 1), event, couple, zhu, tz).days.filter((d) => isGood(d) && !noHourDay(d)) : [])].map((d) => d.date).sort()
+    ? [...pickable, ...(month < MAX_MONTH ? eventMonth(shiftMonthS(month, 1), event, couple, zhu).days.filter((d) => isGood(d) && !noHourDay(d)) : [])].map((d) => d.date).sort()
     : [];
   // 第六轮 F-11：最好的那天逢往亡、气往亡、归忌（降等的），免费那一句也带上
   const wg = top.length ? top[0].cautions.filter((c) => /^(往亡|气往亡|归忌)日：/.test(c) && !/列为嫁娶忌/.test(c) && /降一等/.test(c)).map((c) => c.slice(0, c.indexOf('日：'))) : [];
   // D-0023 第 31 点：免费另给「最近的周末好日子」一天（随手看的人多问周末）；最好的那天就是最近的周末，不另给
   const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => [0, 6].includes(new Date(`${d.date}T00:00:00Z`).getUTCDay()));
   const weekend = wk && wk.date !== top[0]?.date ? { weekend: { date: wk.date, tier: tierOf(wk) } } : {};
-  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => compareZonghe(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
+  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(preg && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   if (good.length) return { top: good.length - flat, flat, part, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
-  const yd = eventYear(month, event, couple, zhu, tz).days.filter((d) => (!from || d.date >= from) && !noHourDay(d));
+  const yd = eventYear(month, event, couple, zhu).days.filter((d) => (!from || d.date >= from) && !noHourDay(d));
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期；第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子
   return { top: 0, flat: 0, part, year: { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null }, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
@@ -655,12 +619,12 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
  * 和选日子同一个判定（judgedOf，含交节封顶、我家、新人），不另写一份规则。免费（今日页本来免费）；只给等级，不给理由。
  * none：这天没有能用的时辰（交节当天封顶成「平」的），今日页写明，不当好日子。
  */
-export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz): { days: { date: string; tiers: { tier: ZongTier; none?: true; wg?: string }[] }[] } {
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[]): { days: { date: string; tiers: { tier: ZongTier; none?: true; wg?: string }[] }[] } {
   return {
     days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
       date: d,
       tiers: items.map(({ e, couple, zhu }) => {
-        const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
+        const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
         return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(wg ? { wg } : {}) };
@@ -684,9 +648,7 @@ export function answerOften(body: unknown): Answer {
     if (couple === null || zhu === null || (it.e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
     items.push({ e: it.e as EventId, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) });
   }
-  const tz = tzFnOf(body.tzn);
-  if (tz === null) return { status: 400, body: { error: 'bad-request' } };
-  return { status: 200, body: oftenOf(body.d, n, items, tz) };
+  return { status: 200, body: oftenOf(body.d, n, items) };
 }
 
 /** 会员部分：已核过会员资格之后。 */
@@ -698,17 +660,15 @@ export function answerMember(body: unknown): Answer {
   if (zhu === null) return { status: 400, body: { error: 'zhu' } };
   const event = body.event;
   if (event !== undefined && (typeof event !== 'string' || !EVENTS.has(event))) return { status: 400, body: { error: 'bad-request' } };
-  const tzf = tzFnOf(body.tzn);
-  if (tzf === null) return { status: 400, body: { error: 'bad-request' } };
   if (body.kind === 'event') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
-    return { status: 200, body: eventMonth(body.month, event as EventId, couple, zhu, tzf) };
+    return { status: 200, body: eventMonth(body.month, event as EventId, couple, zhu) };
   }
   if (body.kind === 'year') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
-    return { status: 200, body: eventYear(body.month, event as EventId, couple, zhu, tzf) };
+    return { status: 200, body: eventYear(body.month, event as EventId, couple, zhu) };
   }
   if (body.kind === 'basis') {
     const tz = tzShiftOf(body.tz);
@@ -717,7 +677,7 @@ export function answerMember(body: unknown): Answer {
   }
   if (body.kind === 'leaf') {
     if (!validDay(body.date) || !zhu) return { status: 400, body: { error: 'bad-request' } };
-    return { status: 200, body: leafOf(body.date, zhu, tzf) };
+    return { status: 200, body: leafOf(body.date, zhu) };
   }
   if (body.kind === 'shan') {
     const { shan, jian = '', months } = body;
@@ -739,7 +699,7 @@ export function answerTrial(body: unknown, now = new Date()): Answer {
   const { date, event } = body;
   if (zhu === null || tz === null || !validDay(date) || typeof event !== 'string' || !ZX_TRIAL.has(event)) return { status: 400, body: { error: 'bad-request' } };
   const from = isoDay(now.getTime() - 2 * 86400_000);
-  const days = eventMonth(date.slice(0, 7), event as EventId, undefined, zhu, tz ? () => tz : undefined).days.filter((d) => isGood(d) && d.date >= from).sort(compareZonghe).slice(0, 5);
+  const days = eventMonth(date.slice(0, 7), event as EventId, undefined, zhu).days.filter((d) => isGood(d) && d.date >= from).sort(compareZonghe).slice(0, 5);
   return { status: 200, body: { basis: basisOf(date, event as EventId, undefined, zhu, tz), month: { ruleset: RULESET_TAG, days } } };
 }
 
@@ -755,10 +715,9 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   const zhu = zhuOf(body.zhu);
   const e = q.get('e') ?? '';
   const d = q.get('d');
-  const tz = tzFnOf(body.tzn);
-  if (couple === null || zhu === null || tz === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
+  if (couple === null || zhu === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
   const same = (q.get('b') ?? '') === (couple?.bride ?? '') && (q.get('g') ?? '') === (couple?.groom ?? '') && (q.get('wg') === '1') === !!couple?.noWengGu && (q.get('fm') === '1') === !!couple?.noFumu;
-  if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
+  if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };
 }
 
