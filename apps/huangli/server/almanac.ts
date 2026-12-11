@@ -668,14 +668,15 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
     })),
   };
 }
-// 今日页、选日子撕页宜栏前 12 件＋理发、洗澡、看病、考试 4 件一次取（第二次回归新发现 3、6，client common.tsx useYiTier）
+// 常看的几件取 8 天（最多 16 件）；今日页、选日子撕页宜栏每一项＋理发、洗澡、看病、考试只取当天一天，件数上限是全部事项（第七轮 J9，client common.tsx useYiTier）
 const OFTEN_MAX = 16;
 const OFTEN_DAYS = 8;
+const OFTEN_ONE_DAY_MAX = EVENT_LIST.length;
 /** POST /api/almanac/often { d, n?, items: [{ e, couple?, zhu? }] }：参数与会员接口同样校验（生年干支、坐山，生日不上传）。 */
 export function answerOften(body: unknown): Answer {
-  if (!isObject(body) || !validDay(body.d) || !Array.isArray(body.items) || !body.items.length || body.items.length > OFTEN_MAX) return { status: 400, body: { error: 'bad-request' } };
+  if (!isObject(body) || !validDay(body.d) || !Array.isArray(body.items) || !body.items.length) return { status: 400, body: { error: 'bad-request' } };
   const n = body.n === undefined ? 1 : Number(body.n);
-  if (!Number.isInteger(n) || n < 1 || n > OFTEN_DAYS) return { status: 400, body: { error: 'bad-request' } };
+  if (!Number.isInteger(n) || n < 1 || n > OFTEN_DAYS || body.items.length > (n === 1 ? OFTEN_ONE_DAY_MAX : OFTEN_MAX)) return { status: 400, body: { error: 'bad-request' } };
   const items: { e: EventId; couple?: Couple; zhu?: Zhu }[] = [];
   for (const it of body.items) {
     if (!isObject(it) || typeof it.e !== 'string' || !EVENTS.has(it.e)) return { status: 400, body: { error: 'bad-request' } };

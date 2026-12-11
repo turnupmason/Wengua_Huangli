@@ -61,12 +61,14 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     const row = r.container.querySelector('.today-hero .today-quick > div')!;
     expect(row.querySelectorAll('button.is-often').length).toBe(4);
     expect(row.querySelector('button.today-often-edit')).not.toBeNull();
-    expect(row.querySelectorAll('button:not(.is-often):not(.today-often-edit)').length).toBeGreaterThan(3);
+    // 第七轮 J7：这一排只放常看的、宝宝满月、「换」，其它快捷事项不再跟在后面（要办别的点「更多 ›」）
+    expect(row.querySelectorAll('button:not(.is-often):not(.today-often-edit)').length).toBe(0);
     expect(txt(r, '.today-hero button.is-often b')).not.toMatch(/^忌$|\| 忌/);
   });
-  it('H-27：考试、看病这天不好，紧跟一句「日子定了照常去」', async () => {
+  it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/日子定了就照常去/));
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/考试面试(今天|这天)不宜；日子已定改不了的，挑个好时辰/));
+    expect(txt(r, '.today-often-tip')).not.toMatch(/照常去/);
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -77,8 +79,9 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   });
   it('H-26：家里有满月前后的宝宝，「宝宝满月」排在快捷事项最前', async () => {
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2004-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }] } });
-    const rest = [...r.container.querySelectorAll('.today-hero .today-quick > div > button:not(.is-often):not(.today-often-edit)')].map((b) => b.textContent);
-    expect(rest[0]).toBe('宝宝满月');
+    // 第七轮 J7：宝宝满月排第一，也带等级
+    const first = r.container.querySelector('.today-hero .today-quick > div > button');
+    expect(first?.textContent).toMatch(/^宝宝满月(上吉|次吉|平|凶|大凶)$/);
   });
 });
 
@@ -90,7 +93,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
     expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
-    expect(t).toMatch(/其余属狗的只是同属相，当天留意即可/);
+    expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲，当天留意即可/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：古书说最要避开/);
     expect(txt(r, '.leaf-foot')).toMatch(/丈夫（壬戌年生，天干相克、地支相冲，正冲）/);
@@ -174,7 +177,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('H-22：月忌、诸事不宜同一句', () => {
     const a = leafSummary('黄道', [], ['月忌日']).text;
     const b = leafSummary('黄道', [], ['诸事不宜']).text;
-    expect(a.replace(/逢月忌，/, '')).toBe(b);
+    // 第七轮 J1：大结论同一句；后半句月忌另说「月忌不管理发、洗澡、看病」
+    expect(a.replace(/逢月忌，/, '').split('大事别办；')[0]).toBe(b.split('大事别办；')[0]);
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
@@ -203,7 +207,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(txt(r, '.leaf-ji-note')).toMatch(/照常；\S+这天也不宜/);
+    expect(txt(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病这天另有不宜/); // 第七轮 J1
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('A-23（D-0023 第 19 点）：宜栏里按这件事合看不到「次吉」的，旁边写出等级并可点过去', async () => {

@@ -97,9 +97,10 @@ export function pickArgs(i: PickInput) {
   const school = kids.map((k, n) => ({ k, n })).filter(({ k }) => k.birth <= shiftDay(today, -3 * 365)).sort((a, b) => (a.k.birth < b.k.birth ? 1 : -1))[0];
   const kidDefault = KID_EVENTS.has(event) ? defaultKid(kids, today) : KID_FIRST.has(event) ? school?.n ?? -1 : -1;
   const whoSel = i.whoSel;
-  // 第六轮 B-05：考试、理发、看病这类只看去办的那个人，没选过不替用户挑（不默认丈夫、大宝），先给通用结论
+  // 第六轮 B-05：考试、理发、看病这类只看去办的那个人；第七轮 J14（k6）：没选过默认按本人（主事的人）算，不再给通用结论
+  // （「我家」加了孩子后，冲本人的日子常看写「理发 平」、总评「理发照常」，同屏「这天冲你」）。宝宝的事照旧默认孩子
   const unpicked = whoAsk && FOR_WHO.has(event) && !linkGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
-  const whoIdx = !whoAsk ? -1 : unpicked ? -3 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
+  const whoIdx = !whoAsk ? -1 : unpicked ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
   const kidGz = kid ? yearGz(kid.birth) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
@@ -116,7 +117,7 @@ export function pickArgs(i: PickInput) {
   // 第六轮回归 A-13（k1）：订婚定亲（纳采）按新人生年，新郎为主、新娘为另一方（D-0022 第 18 点，和婚嫁日课 zhuOfItemOf 同一套），不跟「我家」以谁为主走
   const ding = event === 'dinghun' && couple && ownCouple && (couple.groomGz || couple.brideGz) ? (couple.groomGz ? { gz: couple.groomGz, nv: couple.brideGz } : { gz: couple.brideGz }) : null;
   const dingZhu: Zhu | undefined = ding ? { ...ding, ...(adultZhu?.shan ? { shan: adultZhu.shan } : {}), who: couple!.groomGz ? jiaNames(jia) : [jiaNames(jia)[1], jiaNames(jia)[1]] } : undefined;
-  const zhu: Zhu | undefined = unpicked ? undefined : kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : dingZhu ?? zangZhu ?? adultZhu;
+  const zhu: Zhu | undefined = kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : dingZhu ?? zangZhu ?? adultZhu;
   return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };
 }
 

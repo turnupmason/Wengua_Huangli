@@ -55,7 +55,8 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
     expect(smallSay(leafOf('2027-01-30').tiers)).toBe('理发、洗澡、看病照常；考试这天也不宜，不急的改天');
     expect(smallSay(leafOf('2026-12-22').tiers)).toBe('小事也都不宜，不急的改天');
     const r = await page('2026-12-13');
-    expect(T(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病、考试这天也不宜/);
+    // 第七轮 J1：月忌不管理发、洗澡、看病，这几件不宜另有原因，分开说
+    expect(T(r, '.leaf-ji-note')).toMatch(/月忌不管理发、洗澡、看病，理发照常；洗澡、看病这天另有不宜；考试这天不宜/);
     expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);
     r.unmount();
   });
@@ -127,7 +128,8 @@ describe('H-01、H-26', () => {
   });
   it('H-26：有满月前后的宝宝，「宝宝满月」是这一排第一个', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-05-02', nvBirth: '1992-08-09', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-11-29' }] } });
-    expect(r.container.querySelector('.today-hero .today-quick > div > button')?.textContent).toBe('宝宝满月');
+    // 第七轮 J7：宝宝满月也带等级
+    expect(r.container.querySelector('.today-hero .today-quick > div > button')?.textContent).toMatch(/^宝宝满月(上吉|次吉|平|凶|大凶)$/);
   });
 });
 
