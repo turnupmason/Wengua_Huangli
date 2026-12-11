@@ -87,7 +87,7 @@ describe('换资料复走 w8 爸妈家：升降一句已按爸爸算的冲，不
     for (const jia of [W8, W8N]) {
       const t = shareText(build('banjia', '2026-12-24', jia));
       expect(t).toContain('和爸妈家的配合：相冲，最多只算「凶」');
-      expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎），只作提醒');
+      expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎）：不主事，只作提醒');
       expect(t).not.toMatch(/冲到爸爸|天比地冲/);
     }
   });

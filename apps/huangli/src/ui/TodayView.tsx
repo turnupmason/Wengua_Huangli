@@ -9,10 +9,10 @@ import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, starPlain } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
-import { todayHoursPick, todayHoursShort } from '../domain/share';
+import { farPickSay, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, useJia, zhuFor, type Jia } from '../services/jia';
@@ -75,7 +75,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   const kidNew = (jia.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && addDays(k.birth, 100) >= today);
   // 第七轮 J7：宝宝满月也标等级（和选日子满月酒同一个结论，按孩子算）
   const kidChip = kidNew && !ids.includes('manyue');
-  const { tierOn } = useOften(date, kidChip ? [...ids, 'manyue'] : ids);
+  const { tierOn, failed } = useOften(date, kidChip ? [...ids, 'manyue'] : ids);
   const save = (v: EventId[]) => {
     setIds(v);
     setFull(false);
@@ -118,6 +118,8 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
       {(() => { const xs = ids.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); return xs.length ? <TzDiffNote text={xs.map(([id, t]) => `${short(id)}：${tzDiffSay(t!.tier, t!.tzDiff)}`).join('；')} /> : null; })()}
       {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
       {/* 第七轮 J2：凶日不说「日子定了就照常去」 */}
+      {/* fix15 T6（k22）：断网又没存过这天的等级，不让几件事光秃秃地摆着 */}
+      {failed && <p className="today-often-tip">网络断了，{day}的等级连上网后显示。</p>}
       {sc && <p className="today-often-tip">{day}{sc}点进去选人（{anyone.map(short).join('、')}现在标的是通用等级）。</p>}
       {fixedBad.length > 0 && <p className="today-often-tip">{[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}${day}不宜${FIXED_BAD}`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；')}。</p>}
       {edit && (
@@ -413,7 +415,10 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
   // 第五轮 H-28：诸事不宜（月破、月忌、杨公忌）的日子也说不宜出远门，不比普通忌出行的日子还松
   // 第六轮回归 A-04：和常看的「出行」同一个来源（选日子的结论）：出行合看是凶的也说不宜出远门；逢往亡、归忌点出来
   const far = useOften(date, ['chuxing'], 1).tierOn('chuxing');
-  const noFar = leaf?.date === date && (noTravel(leaf.ji) || /凶/.test(far?.tier ?? ''));
+  // fix15 T4（k22 A-04 剩余，x8）：有常看「出行」的等级就只跟它走——平以上不说「不宜出远门」（原来书上一说忌出行就写不宜，常看却是平、次吉）；
+  // 等级还没取到（断网、慢网）才按书上的忌退一步说
+  const noFar = leaf?.date === date && (far ? /凶/.test(far.tier) : noTravel(leaf.ji));
+  const pingSay = far && far.tier === '平' && leaf?.date === date && noTravel(leaf.ji) ? `出远门几部古书合看是「平」（书上另有忌出行的说法），不急的可以另挑好些的日子。` : '';
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
@@ -424,7 +429,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
           <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，避开标「凶」的（不是说会出事）。这是通用时辰；要按某件事、按你家看，去「选日子」选那件事。</small>} />
           <dl className="zl-sum">
-            {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时{farBad.length > 0 && `（坐车、开车出远门的避开${farBad.join('、')}时）`}</dd></div>}
+            {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时{farPickSay(bestDay.map((zhi) => ({ zhi })), farBad, false, false, ok.filter((x) => isDayHour(x) && !(z?.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意')))).slice(0, 1))}</dd></div>}
             {bestNight.length > 0 && <div className="is-ji is-night"><dt>{bestNight.every(isNightHour) ? '夜里还有' : '清早、夜里还有'}</dt><dd>{bestNight.join('、')}时</dd></div>}
             {ok.length > 0 && <div><dt>也可以</dt><dd>{ok.join('、')}时</dd></div>}
             {after && <div className="is-ji"><dt>交节以后</dt><dd>{after}</dd></div>}
@@ -432,7 +437,7 @@ function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null;
             {preJie.length > 0 && <div><dt>交节前</dt><dd>{jieAt ? `${Number(jieAt[1])}:${jieAt[2]} 交节以前的` : ''}{preJie.length > 3 ? `${preJie[0]}时到${preJie[preJie.length - 1]}时` : `${preJie.join('、')}时`}按上个月算，不推荐</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
-            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : `${wgSay ? `${wgSay.slice(1)}。` : ''}${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}`}（只管出远门，办别的事照常）</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}` : far?.none ? `出远门这天白天没有能用的时辰${after ? `（${after}）` : ''}，不急的另挑一天。${wgSay ? `${wgSay.slice(1)}。` : ''}` /* fix15 T7（n2）：白天都在交节前的，不再另说「只避申、酉时」 */ : `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}`}（只管出远门，办别的事照常）</dd></div>}
           </dl>
         </>
       )}
@@ -571,9 +576,11 @@ function TodayShare({ date, z, yiTier }: { date: string; z: AlmanacZiliao | null
     const night = (['titou', 'muyu', 'qiuyi', 'kaoshi'] as EventId[]).filter((id) => !!yiTier(EVENT_LIST.find((e) => e.id === id)!.label)?.none);
     // 第七轮 k9：按我家冲到谁，分享也带（今日页顶上同一句；分享人口吻，「你」写「我」）
     const fam = chongFamily(jia, f.chongGanzhi, ymd(new Date()), f.ganzhi).map((h) => ({ ...h, name: h.name === '你' ? '我' : h.name }));
-    return { chong: fam.length ? chongSay(fam, f.chong, '这天') : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) };
+    return { chong: fam.length ? chongSay(fam, f.chong, '这天', minorOf(jia, fam)) : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) };
   };
-  const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const; };
+  // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
+  const far = useOften(date, ['chuxing'], 1).tierOn('chuxing');
+  const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, wg: far?.wg, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const; };
   const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
   return <ShareButtons disabled={leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }

@@ -87,9 +87,11 @@ describe('C 区：推荐时辰', () => {
     expect(banquetLine(bad)).toMatch(/午宴（11–15 点）、晚宴（17–21 点）的时辰都标凶.*按习惯的时间开席也可以/);
     expect(banquetLine([hour({ zhi: '午', verdict: '吉' })])).toBe(BANQUET_LINE);
   });
-  it('C-02：今日好时辰里出远门要避开的紧跟着说', () => {
+  // fix15 T8（D-0023 补记 C-15：推荐了又叫人避开属错误）：改说出远门挑哪个
+  it('C-02：今日好时辰里出远门要避开的紧跟着说（说挑哪个，不说避开推荐的）', () => {
     const hs = [hour({ zhi: '巳', notes: ['出门注意：截路空亡（协纪、臞仙），忌走陆路、行军；坐船、修造、安葬不忌'] }), hour({ zhi: '申', range: '15–17点' })];
-    expect(todayHoursLine(hs)).toMatch(/（坐车、开车出远门的避开巳时）$/);
+    expect(todayHoursLine(hs)).toMatch(/（坐车、开车出远门的挑申时）$/);
+    expect(todayHoursLine(hs)).not.toMatch(/避开/);
   });
   it('C-33：签约默认不按店门，开业默认第一家店铺', () => {
     const shop: Jia = { birth: '1990-06-15', single: true, shan: '子', places: [{ name: '二店', shan: '酉', shop: true }] };

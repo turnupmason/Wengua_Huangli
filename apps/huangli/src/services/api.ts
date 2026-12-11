@@ -213,9 +213,40 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
 export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
+/** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；只留日期最晚的一千来条。 */
+const OFTEN_KEY = 'huangli.often.v1';
 export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
-  const body = { d: date, n, ...tzBody(date), items: items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) })) };
-  return once(`often:${JSON.stringify(body)}`, () => postFree<OftenAnswer>('/api/almanac/often', body));
+  const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
+  const body = { d: date, n, ...tzBody(date), items: wire };
+  const sig = (d: string, i: number) => `${d}|${JSON.stringify([wire[i], tzBody(d)])}`;
+  return once(`often:${JSON.stringify(body)}`, () =>
+    postFree<OftenAnswer>('/api/almanac/often', body).then(
+      (x) => {
+        try {
+          const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };
+          for (const d of x.days) d.tiers.forEach((t, i) => { all[sig(d.date, i)] = t; });
+          const ks = Object.keys(all).sort().slice(-1200);
+          localStorage.setItem(OFTEN_KEY, JSON.stringify(Object.fromEntries(ks.map((k) => [k, all[k]]))));
+        } catch { /* 存不了就算了 */ }
+        return x;
+      },
+      (e) => {
+        // 断网：存过的照给（从 date 起连着有的几天）；一天都没有才报错
+        const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
+        const days: OftenAnswer['days'] = [];
+        for (let k = 0; k < n; k++) {
+          const d = new Date(`${date}T12:00:00Z`);
+          d.setUTCDate(d.getUTCDate() + k);
+          const ds = d.toISOString().slice(0, 10);
+          const tiers = wire.map((_, i) => all[sig(ds, i)]);
+          if (!tiers.length || tiers.some((t) => !t)) break;
+          days.push({ date: ds, tiers });
+        }
+        if (days.length) return { days };
+        throw e;
+      },
+    ),
+  );
 };
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';

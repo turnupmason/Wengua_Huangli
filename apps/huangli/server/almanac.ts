@@ -283,7 +283,11 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     else if (!inWin.length) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
     else if (inWin.length <= 2) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后 ${span}里能用的只有${named(inWin)}`];
     else if (b.worse) out = [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」；交节以后的时辰按这个月算`];
-  } else if (!inWin.length) out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : ['这天没有能用的时辰：十二个时辰都不合适'];
+  } else if (!inWin.length) {
+    // fix15 T3（u3）：时辰盘上标吉、只因这件事另有忌（婚嫁的孤辰寡宿等）不能用的，点名，不说「十二个时辰都不合适」（盘上明明标吉）
+    const flawed = hours.filter((h) => !/凶/.test(h.verdict) && evFlawed(h));
+    out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : [flawed.length ? `这天没有能用的时辰：时辰盘上不凶的只有${flawed.map((h) => `${h.zhi}时（标「${h.verdict}」）`).join('、')}，这件事另有忌，也不能用` : '这天没有能用的时辰：十二个时辰都不合适'];
+  }
   HC_MEMO.set(key, { out, use });
   return { out, use };
 }

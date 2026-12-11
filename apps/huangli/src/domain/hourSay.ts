@@ -244,7 +244,9 @@ export function bestHours<T extends H>(hours: T[], ban: Set<string> = new Set(),
   const day = orderHours(hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !evFlawed(h)), win);
   // 第六轮 C-15（D-0023 补记：推荐第一名又叫人避开属错误）：大吉、吉里没有「介意的可避开」的排在前面
   const good = day.filter((h) => h.verdict === '大吉' || h.verdict === '吉');
-  const top = [...good.filter((h) => !hourMind(h)), ...good.filter(hourMind)].slice(0, 3);
+  // fix15 T23（w7）：大吉排在吉前面（原来带「只作提醒」的大吉排到两个吉后面）；同一等里没有提醒的在前（C-15）
+  const rank = (h: T) => (h.verdict === '大吉' ? 0 : 2) + (hourMind(h) ? 1 : 0);
+  const top = [...good].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   return top.length ? { hours: top, fallback: false } : { hours: day.filter((h) => h.verdict === '次吉').slice(0, 2), fallback: true };
 }
 /**

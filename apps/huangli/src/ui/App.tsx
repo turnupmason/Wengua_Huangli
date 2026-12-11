@@ -176,6 +176,8 @@ export function App() {
   const user = useAccount();
   // 官网价格卡带 join=1 来：直接打开开通页（第四轮 D-16：少走「今日 → 选日子 → 锁卡 → 开通」几步）
   const [sheet, setSheet] = useState<AccountReason | null>(joinAsked);
+  // fix15 T1（u3）：从官网链接一打开就弹的开通卡不放淡入动画——iPhone WebKit 页面还在加载时动画迟迟不走，开通卡在 DOM 里却几秒都看不见
+  const [still, setStill] = useState(() => !!joinAsked());
   useEffect(() => {
     const on = (e: Event) => setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
     window.addEventListener('huangli:open-account', on);
@@ -275,7 +277,7 @@ export function App() {
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
       </nav>
-      {sheet && <AccountSheet reason={sheet} user={user} entitlement={ent} onClose={() => { setSheet(null); if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today'); }} />}
+      {sheet && <AccountSheet still={still} reason={sheet} user={user} entitlement={ent} onClose={() => { setSheet(null); setStill(false); if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today'); }} />}
       <SharePreview />
       <footer className="app-foot">
         <span>问卦•黄历由 Wengua Labs 出品。传统择日是民俗文化，仅供参考，不替代专业意见。</span>

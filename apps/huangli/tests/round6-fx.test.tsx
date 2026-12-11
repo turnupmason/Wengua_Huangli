@@ -58,19 +58,22 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       }
       // 提醒：详情「留意」各条都进分享（认得的写成短句）
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
+      // fix15 T13（m5）：「要留意」多于三条时分享只留三条，其余写「另有 N 条小提醒，打开链接能看到」（链接短码照带，落地页照写）
+      const kept = items.map((i) => i.text).filter(Boolean);
+      const cut = kept.length > 3 && text.includes(`另有 ${kept.length - 3} 条小提醒，打开链接能看到`);
       for (const x of detailCautions(j, ev, o.shan)) {
         // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         // 第三次回归 t2 新发现 2、3：升降一句已说的降等原因（归忌、妨翁姑、刑新人等）不在「要留意」再说一遍
-        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why), `${at} ${x.text}`).toBe(true);
+        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut, `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
       expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);
       expect(s.heedCodes.length, at).toBeLessThan(40);
       // 「有 N 部古书说不宜」：分享文字上面已写「只有《X》说不宜」时不再说第二遍（第五轮 E-31），落地页照写
       // 第三次回归 t2 新发现 2：归忌、往亡已在升降一句说了的，分享文字不再说第二遍，落地页（没有升降那一句）照短码说
-      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text.includes(h) || (!!k && s.why.join('').includes(k)), `${at} ${h}`).toBe(true); }
+      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text.includes(h) || (!!k && s.why.join('').includes(k)) || cut, `${at} ${h}`).toBe(true); }
       expect(text, at).not.toMatch(/\$|undefined|NaN|\[object|[{}]/);
       expect(text, at).not.toMatch(/；；|：；|；\n/); // 第六轮回归：空的一条不留下多余的分号
       // 不出内部说法、家里人出生年的干支
@@ -134,8 +137,8 @@ describe('分享文字（E 区）', () => {
     const s = dayShareLines(o);
     expect(s.heed).toContain('和新娘（属兔）相破（只提醒）');
     expect(s.heedCodes.split('.')).toContain('xbp');
-    // 家里人的：不写是谁、属什么
-    expect(heedItems(o.judged, [], { xph: ['和爸爸（属马）相刑'] }).map((x) => x.text)).toContain('和家里人相刑（只提醒）');
+    // fix15 T25（w8，主会话）：家里人的点名是谁（称呼、属相；不写生年），和冲煞一句「冲到爸爸（属马）」一样
+    expect(heedItems(o.judged, [], { xph: ['和爸爸（属马）相刑'] }).map((x) => x.text)).toContain('和爸爸（属马）相刑（只提醒）');
   });
   it('E-28 胎神：详情提醒了的，分享也带同一句', () => {
     const s = dayShareLines({ ...opts('banjia', '2026-12-24'), taishen: '这天在仓库、炉子一带、屋外西南方。' });
@@ -145,7 +148,7 @@ describe('分享文字（E 区）', () => {
   it('E-29 推荐时辰和房子朝向相刑的，紧跟着说（不写坐山）', () => {
     const hours = [{ zhi: '戌', range: '19–21', verdict: '大吉', notes: ['刑破害注意：戌时与房子坐向（癸山）相刑（只提醒，不改等级）'] }] as never;
     expect(hourHeed(hours)).toBe('戌时和房子朝向相刑');
-    expect(shareText({ date: '2027-01-14', eventLabel: '搬家入宅', judged: day('banjia', '2027-01-14', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('（戌时和房子朝向相刑，只作提醒）'); // 第二次回归 C-15：推荐的好时辰不再叫人避开
+    expect(shareText({ date: '2027-01-14', eventLabel: '搬家入宅', judged: day('banjia', '2027-01-14', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('；戌时和房子朝向相刑，只作提醒'); // fix15（w8 文字 12）：不再两层括号 // 第二次回归 C-15：推荐的好时辰不再叫人避开
   });
   it('E-31 「排序参考」不进分享', () => {
     expect(shareText(opts('kaoshi', '2026-12-09', undefined, { gz: '丙子' }))).not.toContain('排序参考');
@@ -155,7 +158,7 @@ describe('分享文字（E 区）', () => {
     expect(plainVotes({ yes: ['a', 'b', 'c', 'd'], no: [] })).toBe('说到的 4 部古书都说可以'); // 第六轮回归 E-15：全站一种说法
   });
   it('E-32 为孩子办时，冲到的另一个孩子写「家里另一个孩子」', () => {
-    expect(chongLine('辛未', { names: ['家里另一个孩子'] })).toBe('这天冲属牛、煞西；冲到家里另一个孩子（属牛），只作提醒，办事时留意');
+    expect(chongLine('辛未', { names: ['家里另一个孩子'] })).toBe('这天冲属牛、煞西；冲到家里另一个孩子（属牛）：不主事，只作提醒，要去的可以另挑' /* fix15 T20 */);
   });
   it('E-09 v0：去掉家里的配合后的等级（归忌这类日子本身的降等算在里面）', () => {
     const j = day('chuxing', '2026-12-18', undefined, { gz: '甲戌' });

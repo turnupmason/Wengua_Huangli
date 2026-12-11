@@ -706,7 +706,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   };
   const cap = (why: string) => {
     if (TIER_ORDER.indexOf(t) < 3) (t = '凶'), steps.push(`${why}，所以最多只算「凶」`);
-    else steps.push(why);
+    // fix15 T2（u3）：已经是凶、大凶的，封顶没再降，写明（分享原来把这一条补成「，降一等」，看着像降了两次）
+    else steps.push(`${why}（已经是${t}，不再往下降）`);
   };
   // 婚嫁：新人的冲刑封顶凶，其余各降一等
   // 杨公忌、往亡归忌（1.26.0）在相主扶山之后降，不算在这里
@@ -726,7 +727,11 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   // 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰，最多算「平」；1.27.0（D-0023 第 2 点）：按这件事的时段，不限交节当天
   const noHour = z.why.find((w) => w.startsWith('交节当天没有能用的时辰') || w.startsWith('这件事的时段里没有能用的时辰'));
   const capPing = (x: string) => (noHour && TIER_ORDER.indexOf(x) < 2 ? '平' : x);
-  if (xz?.veto.length) cap(`和${jw}的配合：${px(xz.veto[0])}`);
+  // fix15 T2（u3）：婚嫁冲新娘（新郎）上面「这天冲新娘的生肖」已封顶过，「和新人的配合：相冲」是同一个冲，不再算第二次
+  const hunSaid = (v: string) => { const m = /^日支\S(冲|刑)\S*本命(\S)$/.exec(v); return !!m && hv.some((w) => w.includes(`${m[1]}新`) && w.includes(`属${ANIMAL_OF[m[2]]}`)); };
+  const veto = xz?.veto.filter((v) => !hunSaid(v)) ?? [];
+  if (veto.length) cap(`和${jw}的配合：${px(veto[0])}`);
+  else if (xz?.veto.length) { /* 同一个冲上面已说 */ }
   else if (xz) {
     // 1.25.0（A-21、F-56，D-0021）：相合照升，有不利再降一等（与 server/zonghe.ts 同）；升没升按最后的等级倒推
     const dn = (x: string) => (TIER_ORDER.indexOf(x) <= 2 ? TIER_ORDER[TIER_ORDER.indexOf(x) + 1] : x);

@@ -138,9 +138,10 @@ const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
 /** 一条「要留意」：code 是链接里的短码（空＝不进链接，如家里人的提醒），text 是分享文字、图上的那一句。 */
 export interface HeedItem { code: string; text: string }
 /** 落地页：照链接里的短码写回「要留意」（couple 用链接里的新人生肖写「新娘（属兔）」）；认不出的码不写。 */
-export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}): string[] {
+/** tier：链接带的等级（fix15 T5，k22：落地页「这天本来就不宜」和分享文字「已是「凶」，不再往下降」两种说法，有等级就照分享写）。 */
+export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = ''): string[] {
   return h.split('.').flatMap((c) => {
-    if (HEED_CODE[c]) return [HEED_CODE[c]];
+    if (HEED_CODE[c]) return [tier ? HEED_CODE[c].replace('这天本来就不宜，不再往下降', `已是「${tier}」，不再往下降`) : HEED_CODE[c]];
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     if (late) return [`这天交节，只有北京时间${Number(late[1])}时${late[2]}分以后能用`];
     if (c === 'J') return ['这天交节，前后都没有能用的时辰'];
@@ -242,7 +243,9 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
   // 第四轮 E-02、第六轮 E-06：升等、降等（含和家里不合）合成一句，紧跟几部书怎么说
   const line = tierLine(j, { single, owners, jiaWord, grave });
   // 「三年内升官」这类话不进分享（第四轮 E-26：给宝宝剃胎头的分享写「升官」）；第六轮 E-31：「排序参考」只给自己看
-  return [z?.summary, line, ...(z ? (ok ? z.good : z.bad) : []), ...yxj]
+  // fix15 T2：升降一句已说的（「这天冲新娘的生肖（属牛）」），理由里不再单列一行「……，不宜」
+  const said = (x: string) => !!line && /，(不宜|降一等)$/.test(x) && line.includes(x.replace(/，(不宜|降一等)$/, ''));
+  return [z?.summary, line, ...(z ? (ok ? z.good : z.bad).filter((x) => !said(x)) : []), ...yxj]
     .filter((x): x is string => !!x && !x.startsWith('排序参考'))
     .map((x) =>
       x
@@ -272,7 +275,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   const fam = o.fam ?? '家里人';
   const items: HeedItem[] = [];
   const late = j.cautions.find((c) => LATE.test(c));
-  if (late) { const m = /^只有北京时间(\d+)时(\d+)分以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
+  if (late) { const m = /^只有北京时间(\d+)时(\d+)分以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.startsWith('这天没有能用的时辰') ? HEED_CODE.D /* fix15（u3 文字 4）：不再「时段里没有能用的时辰，这天没有能用的时辰」说两遍 */ : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
   // 升降一句已写「没有能用的时辰」的，「要留意」不再说第二遍（链接短码照带，落地页没有升降那一句）
   if (items[0] && /没有能用的时辰/.test(items[0].text) && why.some((w) => w.includes(items[0].text.replace(/，.*$/, '')))) items[0] = { ...items[0], text: '' };
   // fix14 K12（x9）：节令、做七「照常办」改在分享第一行（文字）和印章（图）说，这里不再说第二遍
@@ -295,7 +298,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     // 第五轮 E-31（回归仍说两遍）：上面已写「只有《X》说不宜」的，这里只补原因；原因已在别的「要留意」里（如《鳌头》剃头篇）就不写。短码照带给落地页
     const named = why.some((w) => /说不宜/.test(w));
     const dup = !!m?.[1] && items.some((x) => x.text.includes(m[1]));
-    items.push({ code: `n${z.no.length}`, text: named ? (m?.[2] && !dup ? `${m[1] ?? ''}说不宜的原因：${m[2]}` : '') : m?.[2] ? `${head}：${m[1] ? `${m[1]}说` : ''}${m[2]}` : head });
+    // fix15 T25（w8）：「要留意：说不宜的原因：……」两个冒号连着，改成一句话
+    items.push({ code: `n${z.no.length}`, text: named ? (m?.[2] && !dup ? `${m[1] ? `${m[1]}说不宜` : '有书说不宜'}，因为${m[2]}` : '') : m?.[2] ? `${head}，${m[1] ? `${m[1]}说` : ''}${m[2]}` : head });
   }
   const noWork: string[] = [];
   // 家里人的提醒（详情「和你家的配合」里的「留意」）：太岁冲谁（整年的、页顶已说，第六轮 E-27）不进分享；其余只写是哪一类（P-05）
@@ -320,7 +324,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   // 第六轮 E-24：和新人相刑、相破、相害（只提醒），列表上有，分享也要有；新人生肖在链接里，落地页照写
   for (const x of o.xph ?? []) {
     const m = /^和(新娘|新郎)（属.）相(刑|破|害)$/.exec(x);
-    items.push({ code: m ? `x${m[1] === '新娘' ? 'b' : 'g'}${XPH_CODE[m[2]]}` : '', text: m ? `${x}（只提醒）` : `${x.replace(/^和.+?（属.）/, `和${fam}`)}（只提醒）` });
+    // fix15 T25（w8）：「和家里人相破」点名是谁（和冲煞一句「冲到妈妈（属龙）」同样写称呼和属相，不写生年）
+    items.push({ code: m ? `x${m[1] === '新娘' ? 'b' : 'g'}${XPH_CODE[m[2]]}` : '', text: m ? `${x}（只提醒）` : `${x.replace(/^和你（/, `和${fam === '家里人' ? '我' : fam}（`)}（只提醒）` });
   }
   // 详情「留意」里按新人、家里人出生年写的干支（「女方的出生年（己卯）」「天干（己）」）不进分享（P-05）
   return items.map((x) => ({ ...x, text: x.text.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '') })).filter((x, i, all) => (x.text || x.code) && (!x.text || all.findIndex((y) => y.text === x.text) === i));
@@ -349,13 +354,19 @@ export const shaOf = (ganzhi: string) => SHA[ganzhi[1]] ?? '';
  * 第五轮 E-09、B-04：names＝「我家」里冲到的人（点名，只作提醒）；known＝填了「我家」、家里人都核过没冲到；small＝考试、理发这类个人小事。
  * 后两种只写冲煞；其余写「属×的家人当天留意即可」（D-0022 第 5 点：不再叫人「请择日师再看」）。
  */
-export function chongLine(ganzhi: string, o: { names?: string[]; known?: boolean; small?: boolean; lead?: string; who?: string } = {}): string {
+/** zheng：names 里天克地冲（正冲）的那几位（fix15 T20：和今日、选日子同一句，正冲照写，不主事只作提醒；分享不写出生年）。 */
+export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; lead?: string; who?: string } = {}): string {
   const a = chongOf(ganzhi);
   if (!a) return '';
   const head = `这天冲属${a}、煞${SHA[ganzhi[1]]}${o.lead ? `；${o.lead}` : ''}`;
   // 第六轮 F-48：考试、理发这类个人小事只按本人，冲到不去办的家里人不提
   if (o.small) return head;
-  if (o.names?.length) return `${head}；冲到${o.names.join('、')}（属${a}），只作提醒，办事时留意`;
+  if (o.names?.length) {
+    const zn = o.names.filter((n) => o.zheng?.includes(n));
+    const rest = o.names.filter((n) => !zn.includes(n));
+    if (!zn.length) return `${head}；冲到${rest.join('、')}（属${a}）：不主事，只作提醒，要去的可以另挑`;
+    return `${head}；正冲${zn.join('、')}（属${a}，天克地冲），古书说最要避开${rest.length ? `；也冲到${rest.join('、')}（属${a}）` : ''}；${o.names.join('、')}不主事，只作提醒，要去的可以另挑`;
+  }
   // 孝子不只「我家」里的人，填了我家也照说
   return o.known && o.who !== '孝子' ? head : `${head}；属${a}的${o.who ?? '家人'}当天留意即可`;
 }
@@ -420,23 +431,40 @@ export const YI_NONE = '没有特别宜办的大事';
  * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
  */
 /** 今日好时辰挑哪几个（首屏一行与分享同一份，第六轮 H-41）：白天的大吉，没有用夜里的大吉；都没有退到吉、次吉（H-23）。交节前的不推荐。 */
-export function todayHoursPick(hours?: ZiliaoHour[]): { pick: ZiliaoHour[]; level: '大吉' | '吉' | '次吉' | ''; far: string[] } {
+export function todayHoursPick(hours?: ZiliaoHour[]): { pick: ZiliaoHour[]; level: '大吉' | '吉' | '次吉' | ''; far: string[]; alt: string[] } {
   for (const lv of ['大吉', '吉', '次吉'] as const) {
     const best = (hours ?? []).filter((h) => h.verdict === lv && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
     const day = best.filter((h) => isDayHour(h.zhi));
     const pick = day.length ? day : best;
     // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
-    if (pick.length) return { pick, level: lv, far: pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi) };
+    if (pick.length) {
+      const far = pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
+      // 出远门另能用的（白天、不在交节前、不犯截路，吉的先）：推荐的都犯截路时给出远门的人
+      const alt = far.length === pick.length ? (['大吉', '吉', '次吉'] as const).flatMap((v) => (hours ?? []).filter((h) => h.verdict === v && !jieTag(h) && isDayHour(h.zhi) && !h.notes.some((n) => n.startsWith('出门注意')))).slice(0, 1).map((h) => h.zhi) : [];
+      return { pick, level: lv, far, alt };
+    }
   }
-  return { pick: [], level: '', far: [] };
+  return { pick: [], level: '', far: [], alt: [] };
+}
+/**
+ * 好时辰里有出远门犯截路的（fix15 T8，D-0023 补记 C-15：推荐了又叫人避开属错误）：不说「避开某时」，单说出远门挑哪个；
+ * 推荐的几个出远门都不合适时，叫人看「出远门」那一行（分享里没有那一行，写「出远门另挑时辰」）。
+ */
+export function farPickSay(pick: { zhi: string }[], far: string[], short = false, share = false, alt: string[] = []): string {
+  if (!far.length) return '';
+  // 推荐的几个出远门都不合适时，给一个出远门能用的（w7：2/5 首屏「好时辰：未时，出远门避开未时」，出远门的人首屏拿不到能用的时辰）
+  const rest0 = pick.map((h) => h.zhi).filter((z) => !far.includes(z));
+  const rest = rest0.length ? rest0 : alt;
+  if (short) return rest.length ? `，出远门挑${rest.join('')}时` : share ? '，出远门另挑时辰' : '，出远门另看下面';
+  return rest.length ? `（坐车、开车出远门的挑${rest.join('、')}时）` : `（坐车、开车出远门的${share ? '这几个时辰都不合适，另挑' : '另看下面「出远门」一行'}）`;
 }
 export function todayHoursLine(hours?: ZiliaoHour[]): string | undefined {
-  const { pick, level, far } = todayHoursPick(hours);
-  return pick.length ? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：${pick.map(hourLabel).join('、')}${far.length ? `（坐车、开车出远门的避开${far.join('、')}时）` : ''}` : undefined;
+  const { pick, level, far, alt } = todayHoursPick(hours);
+  return pick.length ? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：${pick.map(hourLabel).join('、')}${farPickSay(pick, far, false, true, alt)}` : undefined;
 }
 /** 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：7–11、13–15 点（辰、巳、未时）」，和分享同一组时辰。 */
 export function todayHoursShort(hours?: ZiliaoHour[]): string | undefined {
-  const { pick, level, far } = todayHoursPick(hours);
+  const { pick, level, far, alt } = todayHoursPick(hours);
   if (!pick.length) return undefined;
   const spans: [number, number][] = [];
   for (const h of byClock(pick)) {
@@ -445,13 +473,14 @@ export function todayHoursShort(hours?: ZiliaoHour[]): string | undefined {
     if (last && last[1] === a) last[1] = (a + 2) % 24;
     else spans.push([a, (a + 2) % 24]);
   }
-  return `好时辰${level === '大吉' ? '' : `（${level}）`}：${spans.map(([a, b]) => `${a}–${b}`).join('、')}点（${pick.map((h) => h.zhi).join('')}时）${far.length ? `，出远门避开${far.join('')}时` : ''}`;
+  return `好时辰${level === '大吉' ? '' : `（${level}）`}：${spans.map(([a, b]) => `${a}–${b}`).join('、')}点（${pick.map((h) => h.zhi).join('')}时）${farPickSay(pick, far, true, false, alt)}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
 /** night：理发、洗澡、看病、考试里这天时段没有能用时辰的（交节当天，和今日页总评同一份，第七轮 J3）。 */
 /** chong：按我家这天冲到谁那一句（今日页顶上同一句，第七轮 k9：页面说冲属龙，分享没提）。 */
-export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string };
+/** wg：这天出行逢往亡、归忌（常看「出行」同一份，fix15 T5：宜栏有出行远行、页面「出远门」一行说归忌，分享原来不提）。 */
+export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'tiers'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   const o = { night: more.night };
@@ -488,7 +517,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     chongsha: leaf.chong ? `冲${leaf.chong}（${leaf.chongGanzhi}），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
     taishen: taishen ? `${taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）。` : '',
-    mine: [more.chong, mine ? MINE_NOTE : ''].filter(Boolean).join('；'),
+    mine: [more.chong, more.wg && leaf.yi.includes('出行远行') ? `出远门：这天逢${more.wg}${more.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '', mine ? MINE_NOTE : ''].filter(Boolean).join('；'),
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
 }
@@ -535,17 +564,37 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
 export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]); return i < 0 ? '' : '鼠牛虎兔龙蛇马羊猴鸡狗猪'[(i + 6) % 12]; };
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
-export interface DayShareOpts { fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; known?: boolean; small?: boolean }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
+/** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
+export interface DayShareOpts { leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
 /**
  * 推荐时辰里和家里人、房子朝向相刑相破相害的，紧跟着说（第六轮 E-29：详情时辰旁有、分享没有）；不写坐山、不写家里人属什么（P-05）。
  */
-export function hourHeed(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range' | 'notes'>[] | undefined, ban?: Set<string>, win?: string, o: { fam?: string; shop?: boolean; grave?: boolean } = {}): string {
+export function hourHeed(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range' | 'notes'>[] | undefined, ban?: Set<string>, win?: string, o: { fam?: string; shop?: boolean; grave?: boolean; owners?: Record<string, string> } = {}): string {
   if (!hours?.length) return '';
   // 第六轮回归新发现 5：一个人用时说「和我」，不说「家里人」；店铺写「店门朝向」，丧事写坟
   const where = o.grave ? FEN_ZUO : o.shop ? '店门朝向' : '房子朝向';
   // fix14 K26（k23）：时辰刑破害按服务器写的那个人认：过世的人照写过世的人（一个人用时不再安到「我」头上）；别的人才用 fam（fam 是「过世的人」时别人写「家里人」）
-  const notes = byClock(bestHours(hours as ZiliaoHour[], ban, win).hours).flatMap((h) => (h.notes ?? []).map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)/.exec(n)).filter((m): m is RegExpExecArray => !!m && !heAlso(h as ZiliaoHour, m[1])).map((m) => `${h.zhi}时和${m[1].replace(/（\S+山）/, '').replace(/^「.+?」的坐向$|^店的坐向$|^房子坐向$/, where).replace(/^过世的人（属\S）$/, '过世的人').replace(/^属\S的家人$|^(?!过世的人$)\S+（属\S）$/, o.fam === '过世的人' ? '家里人' : o.fam ?? '家里人')}${m[2]}`));
+  const who = (x: string): string => {
+    // fix15 T25（w8）：点名是谁（「和妈妈（属龙）相破」），本人写称呼；过世的人那一套里别的家人仍写「家里人」（fix14 K26）
+    if (/^过世的人（属\S）$/.test(x)) return '过世的人';
+    const named = /^(\S+?)（属(\S)）$/.exec(x);
+    if (named) return named[1] === o.fam ? named[1] : o.fam === '过世的人' ? '家里人' : x;
+    const anon = /^属(\S)的家人$/.exec(x);
+    if (anon) { const n = o.owners?.[ZHI['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(anon[1])]]; return n && !/^(新人|孩子|我们俩|家里人)$/.test(n) && o.fam !== '过世的人' ? (n === o.fam ? n : `${n}（属${anon[1]}）`) : o.fam === '过世的人' ? '家里人' : o.fam ?? '家里人'; }
+    return x;
+  };
+  const notes = byClock(bestHours(hours as ZiliaoHour[], ban, win).hours).flatMap((h) => (h.notes ?? []).map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)/.exec(n)).filter((m): m is RegExpExecArray => !!m && !heAlso(h as ZiliaoHour, m[1])).map((m) => `${h.zhi}时和${who(m[1].replace(/（\S+山）/, '').replace(/^「.+?」的坐向$|^店的坐向$|^房子坐向$/, where))}${m[2]}`));
   return [...new Set(notes)].join('，');
+}
+/**
+ * 「要留意」只留最要紧的三条（fix15 T13，m5：婚嫁一段塞了 11 条，「夫妻失和」「主孤独」发给长辈会吓到）：
+ * 先留叫人怎么做的（时辰不要选、没有能用的时辰、交节），再留归忌往亡，其余按原序；多出的说「另有 N 条小提醒，打开链接能看到」。
+ */
+export function shortHeed(xs: string[], n = 3): string {
+  if (xs.length <= n) return xs.join('；');
+  const rank = (t: string) => (/时辰不要选|没有能用的时辰|交节|以后能用/.test(t) ? 0 : /归忌|往亡/.test(t) ? 1 : /(相刑|相破|相害)（只提醒）|古书说主|古书歌诀|古书说夫妻|古书说对/.test(t) ? 3 : 2);
+  const keep = xs.map((t, i) => ({ t, i, r: rank(t) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i);
+  return `${keep.map((x) => x.t).join('；')}；另有 ${xs.length - n} 条小提醒，打开链接能看到`;
 }
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
 export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
@@ -566,14 +615,14 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
     const n = m ? ow[m[2]] ?? ow[m[1]] : undefined;
     return n === '我们俩' || n === '你们俩' ? [ow.事主, ow.女主人] : [n];
   }));
-  const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win, { fam: o.fam, shop: o.shop, grave: o.grave }) : '';
+  const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win, { fam: o.fam, shop: o.shop, grave: o.grave, owners: o.owners }) : '';
   return {
     why,
-    heed: items.map((x) => x.text).filter(Boolean).join('；'),
+    heed: shortHeed(items.map((x) => x.text).filter(Boolean)),
     heedCodes: items.map((x) => x.code).filter(Boolean).join('.'),
     chong: chongLine(o.judged.ganzhi, { ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, o.grave && o.jiaWord === '过世的人') }),
     // 第二次回归 C-15（D-0023 补记）：推荐的好时辰不再叫人避开
-    hours: hl && hx ? `${hl}（${hx}，只作提醒）` : hl,
+    hours: hl && hx ? `${hl}；${hx}，只作提醒` /* fix15（w8 文字 12）：不再两层括号连着 */ : hl,
     fang: o.fang ? `方位：${o.fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}` : '',
     // 第六轮 E-28：详情提醒胎神的（家有孕妇、动房子的事），分享也带，和今日分享同一句
     taishen: o.taishen ? `胎神：${o.taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）` : '',
@@ -600,6 +649,13 @@ export function shareText(opts: DayShareOpts): string {
     if (s.taishen) lines.push(s.taishen);
   } else {
     lines.push(`${dateLabel(date)}`);
+    if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
+    if (opts.leaf) {
+      const yi = yiTop(opts.leaf.yi.filter((x) => LEAF_EVENT.has(x))).map(showLabel);
+      const ji = opts.leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(showLabel);
+      const all = opts.leaf.ji.includes('诸事不宜') || !!laoJi(opts.leaf.ji);
+      lines.push(`这天通用的宜忌：${all ? '诸事不宜' : yi.length ? `宜${yi.slice(0, 4).join('、')}${yi.length > 4 ? '等' : ''}` : YI_NONE}${ji.length && !all ? `；忌${ji.slice(0, 4).join('、')}${ji.length > 4 ? '等' : ''}` : ''}`);
+    }
   }
   lines.push(`（问卦•黄历；${h ? '时辰按当地钟点；' : ''}传统民俗参考）`); // 第四轮 O-10
   lines.push(url ?? BRAND_URL);

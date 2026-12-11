@@ -19,7 +19,8 @@ export function wgSay(cs: string[]): string[] {
   const ps = cs.map(plainCaution);
   if (ps.length < 2) return ps;
   const names = cs.slice(1).map((c) => /^(往亡|气往亡|归忌)日/.exec(c)?.[1] ?? '');
-  return [`${ps[0].replace(/，已降一等$/, '')}；又逢${names.join('、')}日，同一天合起来只降一等`];
+  // fix15 T5（k22）：结尾留「，已降一等」，这天已是凶、没再降的由 noDownFix 换成「不再往下降」（原来写死「合起来只降一等」，和分享「已是凶，不再往下降」打架）
+  return [`${ps[0].replace(/，已降一等$/, '')}；又逢${names.join('、')}日（同一天两样只算一次），已降一等`];
 }
 export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[]): string {
   const peers = sorted.filter((d) => d !== best && tierOf(d) === tierOf(best));

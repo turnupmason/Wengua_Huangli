@@ -62,9 +62,11 @@ interface Props {
   user: CloudUser | null | undefined;
   entitlement: { state: EntitlementState; detail: EntitlementAnswer | null; refresh: () => void };
   onClose: () => void;
+  /** 打开页面时就弹的（官网「开通会员」链接）：不放淡入动画（fix15 T1） */
+  still?: boolean;
 }
 
-export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
+export function AccountSheet({ reason, user, entitlement, onClose, still }: Props) {
   const title = useId();
   const box = useRef<HTMLElement>(null);
   const close = useRef(onClose);
@@ -82,7 +84,7 @@ export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
     };
   }, []);
   return (
-    <div className="acct-backdrop" onClick={onClose}>
+    <div className={`acct-backdrop${still ? ' is-still' : ''}`} onClick={onClose}>
       <section ref={box} tabIndex={-1} className="acct" role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.stopPropagation()}>
         <header className="acct-head">
           <h2 id={title}>{user ? '我的账号' : reason === 'join' ? '开通会员' : '登录问卦'}</h2>

@@ -342,7 +342,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
   // D-0021 第 21、22 点：生日、朝向都可以不填（不填先给通用结论）；两人都填了生日才要选以谁为主
   const missing = [
     // 第五轮 B-25：准备结婚两人一起看，不用选以谁为主（不选先按新郎算）
-    who === '已婚' && eff.birth && eff.nvBirth && !eff.lead && '以谁为主',
+    // fix15 T17（u3）：已定不改（D-0021 第 22 点：已婚两人都填由用户选、不默认丈夫；第五轮 B-25：准备结婚不用选），说清为什么已婚要选
+    who === '已婚' && eff.birth && eff.nvBirth && !eff.lead && '以谁为主（已婚的搬家、开业等按主事的那位算，不默认丈夫，要选一位）',
     keptPlaces.some((p) => !p.name.trim() || !p.shan) && '另一处的名称或朝向',
     keptKids.some((k) => !k.birth) && '孩子的生日（不填就点「删去这个孩子」）',
     // 第四轮 O-14：海外填了出生时刻的，出生地要选（不默认北京时间）
@@ -500,7 +501,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         {wed && (
           <div className="alm-jia-who" role="group" aria-label="以谁为主">
             {/* D-0021 第 22 点：两人都填了生日由用户选，不默认男方；只填了一个就按填了的那一个 */}
-            <span className="alm-jia-label">以谁为主（{who === '准备结婚' ? `结婚、订婚两人一起看，不用选，不选先按${me}算` : '两人都填了生日的请选一位'}；房子在谁名下、谁主事；搬家、开业等以这个人的出生年为主，安床、安灶照老规矩看{she}）</span>
+            <span className="alm-jia-label">以谁为主（{who === '准备结婚' ? `结婚、订婚两人一起看，不用选，不选先按${me}算` : '两人都填了生日的请选一位，不默认丈夫（准备结婚的才不用选：婚嫁两人一起看）'}；房子在谁名下、谁主事；搬家、开业等以这个人的出生年为主，安床、安灶照老规矩看{she}）</span>
             <button type="button" aria-pressed={eff.lead === '丈夫'} onClick={() => setDraft((d) => ({ ...d, lead: '丈夫' }))}>{me}</button>
             <button type="button" aria-pressed={eff.lead === '妻子'} onClick={() => setDraft((d) => ({ ...d, lead: '妻子' }))}>{she}</button>
           </div>
@@ -605,7 +606,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         {wed && (
           <div className="alm-jia-who" role="group" aria-label="以谁为主">
             {/* D-0021 第 22 点：两人都填了生日由用户选，不默认男方；只填了一个就按填了的那一个 */}
-            <span className="alm-jia-label">{hint(`以谁为主（${who === '准备结婚' ? `结婚、订婚两人一起看，不用选，不选先按${me}算` : '两人都填了生日的请选一位'}；房子在谁名下、谁主事；搬家、开业等以这个人的出生年为主，安床、安灶照老规矩看${she}）`)}</span>
+            <span className="alm-jia-label">{hint(`以谁为主（${who === '准备结婚' ? `结婚、订婚两人一起看，不用选，不选先按${me}算` : '两人都填了生日的请选一位，不默认丈夫（准备结婚的才不用选：婚嫁两人一起看）'}；房子在谁名下、谁主事；搬家、开业等以这个人的出生年为主，安床、安灶照老规矩看${she}）`)}</span>
             <button type="button" aria-pressed={eff.lead === '丈夫'} onClick={() => setDraft((d) => ({ ...d, lead: '丈夫' }))}>{me}</button>
             <button type="button" aria-pressed={eff.lead === '妻子'} onClick={() => setDraft((d) => ({ ...d, lead: '妻子' }))}>{she}</button>
           </div>

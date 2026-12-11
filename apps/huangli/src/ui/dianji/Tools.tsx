@@ -537,7 +537,7 @@ function DreamTool() {
     <li key={`${e.line}${e.ju}`}>
       <b>{e.ju}</b> <span className={`alm-tag${e.jx === '吉' ? ' is-yi' : e.jx === '凶' ? ' is-ji' : ''}`} style={e.jx === '平' ? { border: '1px solid var(--rule-2)' } : undefined}>{e.jx}</span>
       <p>{zgPlain(e, baihua)}</p>
-      {ZG_JIAO[e.ju] && <details className="dj-about"><summary>原句校读</summary>原书作「{ZG_JIAO[e.ju][0]}」，疑为「{ZG_JIAO[e.ju][1]}」，白话按「{ZG_JIAO[e.ju][1]}」讲。</details>}
+      {ZG_JIAO[e.ju] && <details className="dj-about"><summary>原句校读：「{ZG_JIAO[e.ju][0]}」疑为「{ZG_JIAO[e.ju][1]}」{/* fix15 T18（m2）：「蛇蛟人」不点开也看得到是哪个字 */}</summary>原书作「{ZG_JIAO[e.ju][0]}」，疑为「{ZG_JIAO[e.ju][1]}」，白话按「{ZG_JIAO[e.ju][1]}」讲。</details>}
     </li>
   );
   const zgCard = ready && (
