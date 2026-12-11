@@ -152,6 +152,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       // 第五轮 B-22：靠「我家」升上来的不说「只算」（读反了）
+      if (first?.notTop && first.of(d) < first.of(b)) return { date: d.date, why: `「${tierOf(d)}」，但${first.loss.replace('安床排后', '不当最吉')}` };
       if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d, opts).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
       if (first && first.of(d) !== first.of(b)) return { date: d.date, why: `同为${tierOf(d)}，但${first.loss}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
@@ -179,7 +180,8 @@ function backWhy(d: AlmanacJudgedData): string {
 const minnanJiR = (c: string[]) => c.some((x) => /《剋择讲义》列为(大忌|嫁娶忌)/.test(x) || /女逢\S日凶——.*闽台通书口径/.test(x));
 
 /** 同一等级里先比的一项（越大越前；如出日课安葬《永吉》本山本月列入的排前，1.23.0 G-28）与输在这一项时的说法。 */
-export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string };
+/** notTop：输在这一项的，有别的好日子时也不当第一张（D-0023 第 10 点：家有孕妇，胎神在床月份的安床「同级排后、不当最吉」；第七轮 C12，k1）。 */
+export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string; notTop?: boolean };
 /** 先比等级，同级先比 first，再逐项比较排序键。 */
 export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>
   TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || (first ? first.of(b) - first.of(a) : 0) || compareZonghe(a, b);
@@ -223,10 +225,12 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
         : `「${tierOf(d)}」，比 ${md0}晚${tierOf(d) !== tierOf(near[0]) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(near[0])) ? '（等级更好，时间来得及的可以等这天）' : ''}`;
     return { best: near.slice(0, 1), worst: last ? bad.filter((d) => eq(d, last)) : [], behind: near.slice(1, 4).map((d) => ({ date: d.date, why: why(d) })), byDate: true };
   }
-  const best = good.length ? good.filter((d) => eq(d, good[0])) : [];
+  // 第七轮 C12（k1）：notTop 的（胎神在床月份的安床）有别的好日子（上吉、次吉）时不当第一张；不拿「平」顶；等级不变，仍在列表里
+  const top = first?.notTop ? good.find((d) => first.of(d) > 0 && tierOf(d) !== '平') ?? good[0] : good[0];
+  const best = top ? good.filter((d) => eq(d, top)) : [];
   const last = bad[bad.length - 1];
   const worst = last ? bad.filter((d) => eq(d, last)) : [];
-  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && good[0] ? { lead: leadWhy(good[0], good) } : {}) };
+  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && top ? { lead: leadWhy(top, good) } : {}) };
 }
 
 export const RANK_RULE = [

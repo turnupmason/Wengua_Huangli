@@ -2,8 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { eventMonth, teaserOf } from '../server/almanac';
-import { isGood, noHourDay, tierOf } from '../src/domain/almanacShared';
+import { answerMember, eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
+import { isGood, noHourDay, tierOf, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { fetchTeaser, zhuWire } from '../src/services/api';
+import { pickDefaults } from '../src/services/pickArgs';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
 import { birthGz } from '../src/domain/lichun';
 import { allYes, plainLead, plainVotes, slotBook, softJi, tierTrace } from '../src/domain/plain';
@@ -182,12 +184,31 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
   });
   it('2027-01 安床：免费预告与会员最吉同一天（胎神在床的同级排后），并带同一句', () => {
     const days = eventMonth('2027-01', 'anchuang').days.filter((d) => d.date >= '2027-01-01');
-    const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '' };
-    const best = rankMonth(days.filter((d) => isGood(d) && !noHourDay(d)), false, prefer).best[0];
+    const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true };
+    const r = rankMonth(days.filter((d) => isGood(d) && !noHourDay(d)), false, prefer);
+    const best = r.best[0];
     const t = teaserOf('2027-01', 'anchuang', undefined, '2027-01-01', undefined, true);
     expect(t.best!.date).toBe(best.date);
     expect(t.best!.ts ?? '').toBe(taishenHeed(best.lunarLabel, best.ganzhi, 'anchuang'));
     expect(teaserOf('2027-01', 'anchuang', undefined, '2027-01-01').best!.ts).toBeUndefined();
+  });
+  it('D-0023 第 10 点「同级排后、不当最吉」：有别的好日子时，胎神在床月份的安床不当最吉（k1：1/23 上吉在腊月）', () => {
+    const zhu = { gz: '癸酉', nv: '乙亥', shan: '卯' };
+    for (const z of [undefined, zhu]) {
+      const days = [...eventMonth('2027-01', 'anchuang', undefined, z).days, ...eventMonth('2027-02', 'anchuang', undefined, z).days].filter((d) => d.date >= '2026-12-11');
+      const good = days.filter((d) => isGood(d) && !noHourDay(d));
+      const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true };
+      const r = rankMonth(good, false, prefer);
+      // 有不在胎神月的好日子（上吉、次吉）就不拿胎神月的当最吉；只有「平」的不顶
+      const alt = good.find((d) => prefer.of(d) && tierOf(d) !== '平');
+      if (alt) expect(taishenMonthWarn(r.best[0].lunarLabel, 'anchuang')).toBe('');
+      else expect(tierOf(r.best[0])).not.toBe('平');
+      // 等级更高的胎神日，说明里写「不当最吉」
+      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉/.test(x.why))).toBe(true);
+      // 不带 notTop（安葬《永吉》同级排前那种）照旧按等级取第一
+      const rank = (t: string) => ['上吉', '次吉', '平'].indexOf(t);
+      expect(rank(tierOf(rankMonth(good, false, { ...prefer, notTop: undefined }).best[0]))).toBe(Math.min(...good.map((d) => rank(tierOf(d)))));
+    }
   });
 });
 
@@ -198,5 +219,59 @@ describe('C13（x5）：宝宝日课核对单不同时说「不算忌」和「�
     expect(softJi({ zonghe: { why: [] } }, '月忌日')).toBe(false);
     expect(softJi(j, '受死日')).toBe(false);
     expect(src('src/ui/ProView.tsx')).toContain("j.ji.filter((x) => !softJi(j, x))");
+  });
+});
+
+describe('C14（k1）：免费预告与会员同一套资料、同一等级与天数（免费只是看得少）', () => {
+  const K1: Jia = { name: '我們倆', engaged: true, nanName: '阿宏', nvName: '小雯', birth: '1993-03-02', tz: 'Asia/Taipei', nvBirth: '1995-06-18', nvTz: 'Asia/Taipei', lead: '妻子', shan: '卯', places: [{ name: '新房', shan: '乾', newHome: true }], elders: [{ name: '婆婆', year: 1966 }] };
+  const ONE: Jia = { name: '我', single: true, sex: '男', birth: '1998-08-16', time: '09:30' };
+  const WED: Jia = { name: '我们家', birth: '1991-11-02', nvBirth: '1993-07-18', shan: '子', lead: '丈夫' };
+  const TODAY = '2026-12-11';
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${TODAY}T10:00:00+08:00`));
+    vi.stubGlobal('fetch', vi.fn(async (u: string, init?: RequestInit) => {
+      const url = new URL(u, 'http://x');
+      const a = await handleAlmanacRequest(
+        { method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body ?? 'null')) },
+        { supabaseUrl: '', supabaseAnonKey: '', member: async () => true },
+      );
+      return new Response(JSON.stringify(a.body), { status: a.status });
+    }));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const cnt = (ds: AlmanacJudgedData[]) => ({ top: ds.filter((d) => tierOf(d) !== '平').length, flat: ds.filter((d) => tierOf(d) === '平').length });
+  for (const [jn, jia] of [['k1 准备结婚以妻子为主', K1], ['一个人', ONE], ['已婚', WED], ['不填', {} as Jia]] as const)
+    it(jn, async () => {
+      const off: string[] = [];
+      for (const ev of ['jiaqu', 'dinghun', 'banjia', 'kaiye', 'chuxing'] as const)
+        for (const month of ['2026-12', '2027-01', '2027-02', '2027-03']) {
+          const a = pickDefaults(ev, jia, TODAY);
+          if (ev === 'jiaqu' && !a.couple) continue;
+          const from = TODAY; // 选日子页免费预告的 from 是今天（满月等另算）
+          const t = await fetchTeaser(month, ev, from, a.couple, a.zhu);
+          const m = (answerMember(JSON.parse(JSON.stringify({ kind: 'event', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as AlmanacEventAnswer).days;
+          const good = m.filter((d) => d.date >= from && isGood(d) && !noHourDay(d));
+          const c = cnt(good);
+          if (t.top !== c.top || t.flat !== c.flat) off.push(`${ev} ${month} 天数 免费 ${t.top}+${t.flat} 会员 ${c.top}+${c.flat}`);
+          if (t.best) {
+            const best = good.find((d) => d.date === t.best!.date);
+            const topTier = good.map(tierOf).sort((x, y) => ['上吉', '次吉', '平'].indexOf(x) - ['上吉', '次吉', '平'].indexOf(y))[0];
+            if (!best || tierOf(best) !== t.best.tier || (!URGENT_SANG.has(ev) && t.best.tier !== topTier)) off.push(`${ev} ${month} 最好 免费 ${t.best.date} ${t.best.tier} 会员 ${best ? tierOf(best) : '无'}/${topTier}`);
+          }
+          if (t.year) {
+            const y = (answerMember(JSON.parse(JSON.stringify({ kind: 'year', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as { days: AlmanacJudgedData[] }).days.filter((d) => d.date >= from && !noHourDay(d));
+            const yc = cnt(y);
+            if (t.year.top !== yc.top || t.year.flat !== yc.flat) off.push(`${ev} ${month} 全年 免费 ${t.year.top}+${t.year.flat} 会员 ${yc.top}+${yc.flat}`);
+          }
+        }
+      expect(off).toEqual([]);
+    });
+  it('k1 婚嫁 2027-02-21：免费与会员都是上吉', async () => {
+    const a = pickDefaults('jiaqu', K1, TODAY);
+    expect(a.couple?.brideGz && a.couple?.groomGz).toBeTruthy();
+    const t = await fetchTeaser('2027-02', 'jiaqu', TODAY, a.couple, a.zhu);
+    expect(t.best).toMatchObject({ date: '2027-02-21', tier: '上吉' });
   });
 });

@@ -562,7 +562,8 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const g = get('g') ?? '';
   if (!validMonth(m) || !e || !EVENTS.has(e) || !validDay(from)) return { status: 400, body: { error: 'bad-request' } };
   if (m < lo.slice(0, 7) || from < lo || from > hi) return { status: 400, body: { error: 'range' } };
-  const couple = b || g ? coupleOf({ bride: b, groom: g, ...(get('nw') === '1' ? { noWengGu: true } : {}), ...(get('nf') === '1' ? { noFumu: true } : {}) }) : undefined;
+  // 第七轮 C14（k1）：新人生年干支（bg、gg）也收，和会员同一套
+  const couple = b || g ? coupleOf({ bride: b, groom: g, brideGz: get('bg') ?? '', groomGz: get('gg') ?? '', ...(get('nw') === '1' ? { noWengGu: true } : {}), ...(get('nf') === '1' ? { noFumu: true } : {}) }) : undefined;
   if (couple === null || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'couple' } };
   // 「我家」的生年干支与坐山：免费预告也按我家算，和会员看到的同一套（第三轮 D-01）；只收干支与坐山
   const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen', 'wang'].map((k) => [k, get(k)]).filter(([, v]) => v));
@@ -588,7 +589,9 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const cmp = (a: AlmanacJudgedData, b: AlmanacJudgedData) => TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || tb(a) - tb(b) || compareZonghe(a, b);
   const good = all.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(cmp);
   const flat = good.filter((d) => tierOf(d) === '平').length;
-  const pickable = good;
+  // 第七轮 C12（k1）：D-0023 第 10 点「不当最吉」——家有孕妇，有别的好日子时，胎神在床月份的安床不当最好的一天（与会员 rankMonth notTop 同）
+  const alt = preg ? good.find((d) => !tb(d) && tierOf(d) !== '平') : undefined;
+  const pickable = alt && tb(good[0]) ? [alt, ...good.filter((d) => d !== alt)] : good;
   const top = URGENT_SANG.has(event) ? nearFirst(pickable) : pickable;
   const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);

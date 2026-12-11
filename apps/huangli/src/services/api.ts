@@ -180,6 +180,9 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
   // 只知道一方的只带这一方（1.25.0 F-44）
   if (couple?.bride) q.set('b', couple.bride);
   if (couple?.groom) q.set('g', couple.groom);
+  // 第七轮 C14（k1）：新人生年干支也带上（会员按它看三合、六十女等升降等；原来免费少传，2/21 免费次吉、会员上吉）
+  if (couple?.bride && couple.brideGz) q.set('bg', couple.brideGz);
+  if (couple?.groom && couple.groomGz) q.set('gg', couple.groomGz);
   // 1.23.0（F-06）：没有公婆、女方父母在的勾选
   if (couple?.noWengGu) q.set('nw', '1');
   if (couple?.noFumu) q.set('nf', '1');
