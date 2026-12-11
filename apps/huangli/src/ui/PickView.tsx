@@ -981,7 +981,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {/* 第五轮 F-86：太岁冲生肖整年都在，只在顶上说一次，不在每天重复 */}
         {taisui.length > 0 && <p className="alm-infoline">{taisui.map((t) => plainXz(t, jia.single, false, owners)).join('；')}。</p>}
         {/* 第四轮 B-15、F-05：只列「为谁办」选的那个孩子，和日历用同一个孩子 */}
-        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} event={event} member={member} free={entitlement === 'free'} today={todayStr} onPick={goDate} />}
+        {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} hint={member && !!linkGz} event={event} member={member} free={entitlement === 'free'} today={todayStr} onPick={goDate} />}
         {toast && <p className="alm-toast-inline" role="status">{toast}</p>}
       </div>
 
@@ -1937,11 +1937,12 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
  * 会员带那天的结论，与点进去看到的同一个接口；不合适时直接给前后最近的好日子（第三轮 B-24）。
  * 免费也给满月那天的等级（D-0021 第 26 点，D-10），取自免费预告；理由、最近的好日子仍是会员内容。
  */
-function ManyueLines({ kids, event, member, free, today, onPick }: { kids: Jia['kids']; event: 'titai' | 'manyue'; member: boolean; free: boolean; today: string; onPick: (d: string) => void }) {
+function ManyueLines({ kids, hint, event, member, free, today, onPick }: { kids: Jia['kids']; hint: boolean; event: 'titai' | 'manyue'; member: boolean; free: boolean; today: string; onPick: (d: string) => void }) {
   const list = (kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)).map((k) => ({ name: k.name || '孩子', date: manyueDay(k.birth), birth: k.birth })).filter((k) => k.date >= today && k.date <= MAX_DAY);
   return (
     <>
-      {!kids?.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)) && <p className="alm-src">在上面「我家」里填上孩子的生日，就能算出满月是哪天，并直接看那天合不合适。</p>}
+      {/* 第七轮 R10（k18）：没填孩子生日的那句，上面「宝宝哪天出生？」、免费预告已说过的不再说；只剩会员从分享链接进来时说 */}
+      {hint && !kids?.some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth)) && <p className="alm-src">在上面「我家」里填上孩子的生日，就能算出满月是哪天，并直接看那天合不合适。</p>}
       {list.map((k) => <ManyueLine key={k.name + k.date} {...k} event={event} member={member} free={free} today={today} onPick={onPick} />)}
       {/* 第五轮 F-98：满月过了很久的，说明是补办的参考 */}
       {(kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && shiftDay(k.birth, 90) < today).map((k) => <p key={k.birth} className="alm-src">{k.name || '孩子'}满月已过，下面挑的日子是给补办的参考。</p>)}

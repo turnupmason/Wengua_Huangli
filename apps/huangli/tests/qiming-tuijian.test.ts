@@ -189,3 +189,14 @@ describe('第五轮 I-08、I-32、I-33', () => {
   });
 });
 
+
+describe('第七轮 R10（k18）：男孩名不以「飒」「杉」收尾', () => {
+  it('李姓男孩、不分性别，全部名单里没有「彬飒」「鸿杉」这类', () => {
+    const all = (xing: string, gender: string, que: string[] = []) =>
+      peizi(xing, [...xing].map((c) => strokesOf(lib.get(c)!, lib.get(c)!.fan)), [...xing].map(num), poolOf(gender, xing), 2, t81, que, yy, sc, 120, true);
+    for (const g of ['男', '']) for (const que of [[], ['金'], ['木', '水']]) {
+      const bad = all('李', g, que).filter((p) => /[飒杉]$/.test(p.ming) && ![...p.ming].some((c) => PZ.find((e) => e.z === c)?.sex === '女'));
+      expect(bad.map((p) => p.ming), `${g}${que}`).toEqual([]);
+    }
+  });
+});
