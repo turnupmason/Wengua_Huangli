@@ -88,6 +88,7 @@ describe('s3 rB 新发现 5：「合伙人」不重复', () => {
     expect(chongFamilyOf({ family: [{ name: '合伙人', gz: '庚申', rel: '合伙人' }] }, '丙寅')).toEqual(['合伙人（属猴）']);
     expect(partnerLabel('老王')).toBe('合伙人老王');
     expect(partnerLabel('合伙人')).toBe('合伙人');
+    expect(partnerLabel('合伙人小陈')).toBe('合伙人小陈'); // 第三次回归 t3 新发现 1
     expect(partnerLabel('')).toBe('合伙人');
   });
   it('全站拼接处不再写「冲合伙人${…}」再接称呼', () => {

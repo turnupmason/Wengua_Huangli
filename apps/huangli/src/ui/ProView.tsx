@@ -1049,7 +1049,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
       ) : (
         <>
           <p className="pro-count">
-            {months[0]} 起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{good.length}</b> 天{good.length > 1 ? (urgent ? '，按日子先后' : near ? `，从${bound!.label}${bound!.strict ? '之后' : '当天起'}最近的好日子排起` : '，好的在前') : ''}
+            {months[0]} 起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{good.length}</b> 天{good.length > 1 ? (urgent ? '，按日子先后' : near ? `，从${bound!.label}${bound!.strict ? '之后' : '当天起'}最近的好日子排起${bound!.strict && choice.date && !afterBound(choice.date, bound) ? `（已定的${md(choice.date)}照列在前）` : ''}` : '，好的在前') : ''}
             {skipped > 0 && `；冲${c.type === 'marriage' ? (one ? (one[0] === '女方' ? '新娘' : '新郎') : '新郎或新娘') : zhaiNames(c).join('或')}生肖的 ${skipped} 天不列`}
             {cut > 0 && `；早于${bound!.label}的 ${cut} 天不列`}
             {cutHigh > 0 && `；晚于${cap!.label}的 ${cutHigh} 天不列`}
