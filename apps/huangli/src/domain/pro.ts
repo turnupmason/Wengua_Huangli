@@ -712,7 +712,7 @@ export function suClash(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
 /** later：服务器往后找到的最近一天（丧事）；在下一个立春以后的，不说「换年后再看」（回归 F-83）。 */
-export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string; later?: string | null }): string {
+export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string; later?: string | null; nextDown?: { year: number; why: string[] } | null }): string {
   if (!days.length) return '';
   const future = days.filter((d) => d.date >= today);
   if (!future.length) return '这几个月的日子都已经过去了，请把「从哪个月起」改到本月或以后。';
@@ -748,7 +748,9 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
       return `这几个月${sd}：这一年办都降一等（不是不能办），降一等后没有一天到「次吉」以上；往后几个月可能还有降一等后仍是「次吉」的日子，可以再往后看，不用等到换年。${hourNote}`;
     }
     const said = head && items.length > 1 && items.every((x) => x.startsWith(head)) ? `${head}${items.map((x) => x.slice(head.length)).join('；')}` : items.join('；');
-    const after = o.later && o.later >= lc ? '；换年后仍有讲究，最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
+    // 第七轮 R15（w6）：换年后又犯的（年克山家等）点名，和选日子同一说法；最早的日子见下面按钮
+    const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter(Boolean);
+    const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year} 年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（只降一等）'}，最早能办的日子见下面` : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
     return `这几个月${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
@@ -1139,10 +1141,12 @@ export function yearXzLine(raw: string[], place: string): string {
   const ys = raw.filter((x) => /今年逢/.test(x));
   if (!ys.length) return '';
   const names = [...new Set(ys.map((x) => (/今年逢(.+?)（/.exec(x)?.[1] ?? '').replace('年克山家', '年运克').replace('坐三煞', '三煞')))].filter(Boolean).join('、');
-  return `${place}的朝向有整年的讲究（${names}），这一年动工都受影响，不是这天本身不好`;
+  return `${place}的朝向有整年的讲究（${names}），这一年${place === '坟' ? '下葬、修坟' : '动工'}都受影响，不是这天本身不好`; // 第七轮 R15（w6）：坟说下葬
 }
 /** 「年克山家」「阴府太岁」那一句提醒只说这天真碰上的（第七轮 k12：店只逢阴府太岁，却也说年克山家）。raw：服务器 xz.veto、xz.minor 原文。 */
 export const softYearNote = (note: string, raw: string[]) => {
+  // 第七轮 R15（w6）：这一年本身犯岁破、三煞（整年不宜）的，「只降一等，不像岁破、三煞那样整年不宜」读着矛盾，不说
+  if (/各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞/.test(note) && raw.some((x) => /今年逢(岁破|坐三煞|三煞)/.test(x))) return '';
   const hit = [raw.some((x) => /年克山家/.test(x)) && '「年克山家」', raw.some((x) => /阴府/.test(x)) && '「阴府太岁」'].filter(Boolean).join('');
   return hit ? note.replace(/^「年克山家」「阴府太岁」各书说法不一/, `${hit}各书说法不一`) : note;
 };

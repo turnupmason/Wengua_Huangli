@@ -138,3 +138,22 @@ describe('R14（u2）：自定「平」（时段里没有能用的时辰）与�
     expect(buyiOn(c, { date: '2027-01-05', custom: true, buyi: false }, ping)).toBe(false);
   });
 });
+
+describe('R15（w6）：日课单坐子山的说法同选日子', () => {
+  it('坟说「下葬、修坟都受影响」；这一年本身犯岁破、三煞的，不说「只降一等，不像岁破、三煞那样整年不宜」', async () => {
+    const { yearXzLine, softYearNote } = await import('../src/domain/pro');
+    const raw = ['房子坐向（子山）今年逢岁破（日支冲太岁）', '房子坐向（子山）今年逢坐三煞（三煞在北）', '房子坐向（子山）今年逢阴府太岁（丙午年）'];
+    expect(yearXzLine(raw, '坟')).toContain('这一年下葬、修坟都受影响');
+    expect(yearXzLine(raw, '房子')).toContain('这一年动工都受影响');
+    const note = '「阴府太岁」各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞那样整年不宜；但它整年都在';
+    expect(softYearNote(note, raw)).toBe('');
+    expect(softYearNote(note, [raw[2]])).not.toBe('');
+  });
+  it('候选 0 天、最早的日子在换年后：点名下一年又犯什么；不急的事也给最早日期（不说「换年后再看」）', () => {
+    const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
+    const dom = readFileSync(resolve('src/domain/pro.ts'), 'utf8');
+    expect(dom).toContain("又犯${nx.join('、')}${o.grave ? '' : '（只降一等）'}，最早能办的日子见下面");
+    expect(pro).toContain('nextDown: all.map((a) => a.nextYearDown).find(Boolean) ?? null');
+    expect(pro).toContain("{good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && <button");
+  });
+});
