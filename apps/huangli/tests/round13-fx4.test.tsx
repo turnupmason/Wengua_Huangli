@@ -6,7 +6,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
 import { isGood, tierOf, type AlmanacJudgedData, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { downWhy, tierWhy, xzOwners } from '../src/domain/plain';
-import { bestWhy, worstWhy } from '../src/domain/rank';
+import { bestCaution, bestWhy, worstWhy } from '../src/domain/rank';
 import { chongLine, chongOf, dayShareLines, detailCautions, heedFromCodes, hunSaid, saidInTier, snapChongLine, shareText, tierLine, type DayShareOpts } from '../src/domain/share';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -337,4 +337,22 @@ describe('页面（组件）：同一屏同一说法', () => {
       location.hash = '';
     }
   }, 120_000);
+});
+
+describe('第三次回归后（主会话页面核）：最吉卡「要留意」不再重说第一句已说的降等原因', () => {
+  it('T3 婚嫁 2027-01 到 06：第一句说过「所以降了一等」的原因，「要留意」不再说', () => {
+    let seen = 0;
+    for (const m of ['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06']) {
+      const { a, owners } = build('jiaqu', `${m}-01`, T3('妻子'), { bride: '戌', groom: '未' });
+      for (const j of (eventMonth(m, 'jiaqu', a.couple, a.zhu).days as AlmanacJudgedData[]).filter(isGood)) {
+        const said = bestWhy(j, { owners, single: false });
+        const heed = bestCaution(j, { owners, single: false, said });
+        for (const r of said.split('；').filter((x) => /所以降了一等$/.test(x)).map((x) => x.replace(/，所以降了一等$/, '').replace(/^这天/, ''))) {
+          seen++;
+          expect(heed, `${j.date} ${r}`).not.toContain(r);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
 });

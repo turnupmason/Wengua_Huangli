@@ -109,7 +109,9 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   }
   const xz = [...(z.xz?.veto ?? []), ...(z.xz?.minor ?? [])].map((x) => plainXz(x, opts.single, z.xz?.cls === '葬事', opts.owners));
   // 第六轮 F-01：往亡、归忌已在上面（wg）说过，不再说一遍
-  const down = z.why.slice(1).filter((w) => /，降一等$/.test(w) && !/^(往亡|气往亡|归忌)\S*日（/.test(w)).map((w) => (w.startsWith('杨公忌') ? '这天逢杨公忌（老说法），已降一等' : hunPlain(w).replace(/，降一等$/, '，已降一等')));
+  const down0 = z.why.slice(1).filter((w) => /，降一等$/.test(w) && !/^(往亡|气往亡|归忌)\S*日（/.test(w)).map((w) => (w.startsWith('杨公忌') ? '这天逢杨公忌（老说法），已降一等' : hunPlain(w).replace(/，降一等$/, '，已降一等')));
+  // 第三次回归后：卡上第一句已说过的降等原因先去掉，再看剩几条（婚嫁最吉卡「对新娘的父母不利、与新郎相害」说了两遍）
+  const down = down0.filter((x) => !saidIn(x, opts.said));
   // 第五轮 F-81：两条都降了一等的（婚凶年、这个月对新娘不利）都写
   if (down.length > 1) return `${down.map((x) => x.replace(/，已降一等$/, '').replace(/：降一等$/, '')).join('；')}；各降一等`;
   // 第六轮 F-03：只影响排序的轻凶神不当「要留意」
