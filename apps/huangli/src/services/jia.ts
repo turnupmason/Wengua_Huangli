@@ -68,6 +68,26 @@ export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : j.name ? `「${j.
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
 // 第二次回归 rH 新 4：一个人只用称呼或「我」（和分享里冲到谁、为谁办同一个叫法），不再用自己起的套名（「我自己」和「我」并列）
 export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || '我' : autoName(j.name) ? '我家' : j.name!);
+/** 时刻规范成 HH:MM（第七轮 K19，k8 k18）：「9:30」「09:30:00」「9：30」都认；「9点」「25:00」等看不懂的给 undefined，按没填算。 */
+export const normTime = (t?: string): string | undefined => {
+  const m = t ? /^\s*([01]?\d|2[0-3])[:：]([0-5]\d)(?:[:：][0-5]\d)?\s*$/.exec(t) : null;
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : undefined;
+};
+/** 填了却看不懂的时刻（框下提示一句）。 */
+export const badTime = (t?: string) => !!t?.trim() && !normTime(t);
+/** 「我家」里的时刻存之前、读出来时都规范一遍：看不懂的去掉（旧数据里已存的「9点」读出也不出错）。 */
+function fixTimes<T extends { time?: string; nvTime?: string }>(o: T): T {
+  const r = { ...o };
+  for (const k of ['time', 'nvTime'] as const) {
+    if (r[k] === undefined) continue;
+    const v = normTime(r[k]);
+    if (v) r[k] = v;
+    else delete r[k];
+  }
+  return r;
+}
+export const cleanJia = (j: Jia): Jia => fixTimes(j.kids ? { ...j, kids: j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k)) } : j);
+
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
 
@@ -264,7 +284,7 @@ export function loadStore(): JiaStore {
     if (raw) {
       const s = JSON.parse(raw) as JiaStore;
       if (Array.isArray(s?.sets)) {
-        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS);
+        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia);
         return { cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets };
       }
     }
@@ -273,7 +293,7 @@ export function loadStore(): JiaStore {
   }
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}') as Jia;
-    return old && typeof old === 'object' && Object.keys(old).length ? { cur: 0, sets: [{ ...old, name: old.name || FIRST_NAME }] } : EMPTY;
+    return old && typeof old === 'object' && Object.keys(old).length ? { cur: 0, sets: [cleanJia({ ...old, name: old.name || FIRST_NAME })] } : EMPTY;
   } catch {
     return EMPTY;
   }
@@ -284,7 +304,7 @@ export function putJia(s: JiaStore, j: Jia): JiaStore {
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
   const typed = j.name?.trim();
-  sets[i] = { ...j, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` };
+  sets[i] = cleanJia({ ...j, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` });
   return { cur: i, sets };
 }
 /** 再加一套（空的，切到它）；满 MAX_SETS 套不加。 */

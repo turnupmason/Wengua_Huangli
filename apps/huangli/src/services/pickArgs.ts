@@ -7,8 +7,9 @@ import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
 import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
-export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'titai', 'duanru', 'chuaner', 'zuolan']);
-export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi']); // 第四轮 B-54：学手艺也可选
+export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'titai', 'duanru', 'zuolan']);
+// 第七轮 x9、k23（fix14 K11）：穿耳洞大人小孩都可能办，改为「为谁办」可选自己或已出生的孩子
+export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner']); // 第四轮 B-54：学手艺也可选
 /** 家里有孩子时默认按孩子的（第四轮 B-15，m4：入学、应试默认「自己」）。 */
 export const KID_FIRST = new Set<EventId | 'all'>(['ruxue', 'kaoshi']);
 /** 上学、考试、学手艺：「为谁办」不列不满三岁的孩子（第五轮 B-40：列出 10 天大的婴儿）。 */
@@ -35,7 +36,8 @@ export function readLocal<T>(k: string): T | null {
 /** 「我家」准备结婚的那一对（第四轮 B-03）：只填了一方的也带（F-44）。 */
 export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; };
 /** 这件事「为谁办」能选的孩子。 */
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
+/** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
 /** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
 export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
   if (!t) return null;
@@ -49,7 +51,8 @@ export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth
   return i >= 0 ? i : null;
 }
 /** 本机记的「为谁办」（第五轮 B-03：这件事没选过，就用上次在别的事里选的）。 */
-export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readLocal<string>(`huangli.who:${jia.name ?? ''}:${ev}`) ?? (FOR_WHO.has(ev) ? readLocal<string>(`huangli.who:${jia.name ?? ''}:*`) : null);
+/** 第七轮 x19（fix14 K11）：别的事里选的孩子不带过来（看病选了宝宝，理发不该按宝宝算）；带过来的只有大人。 */
+export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readLocal<string>(`huangli.who:${jia.name ?? ''}:${ev}`) ?? (FOR_WHO.has(ev) ? ((t) => (t === 'self' || t === '丈夫' || t === '妻子' ? t : null))(readLocal<string>(`huangli.who:${jia.name ?? ''}:*`)) : null);
 
 export interface PickInput {
   event: EventId | 'all';

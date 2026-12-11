@@ -156,7 +156,10 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...soft.map((n) => (n === '月忌日' ? '月忌日：《协纪辨方书》卷十说月忌日宜这件事，不算忌（只提醒）' : '杨公忌日：只管大事，这件事不降等（只提醒）')),
   ];
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
-  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped }; // mapped 只给页面说明用（第六轮 A-26）
+  // fix14 K1：《董公》干支细判说到这件事却没算票的，汇总句如实带一句（不改等级）
+  const dx = dz.books.find((b) => b.id === 'dong')?.xi;
+  const unvoted = dx ? `《董公选择日要览》这天的干支细判说${dx === '忌' ? '不宜' : '可以'}，没算票` : undefined;
+  return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
 /**

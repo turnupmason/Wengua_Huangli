@@ -35,7 +35,7 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
     const d = day('zhuangxiu', '2027-01-05');
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
-    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '留意', color: '#7a5a22', sub: '等级：上吉，但这天没有能用的时辰' });
+    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '好日子', color: '#276a3f', sub: '等级：上吉' }); // fix14 K23：印章只按等级，提醒在正文
     expect(sealOf('上吉').text).toBe('好日子');
   });
   it('客户单：交节以后也没有能用的时辰，不印「时辰请定在交节以后」', () => {
@@ -74,7 +74,7 @@ describe('F-04、F-06：鬼月、中元、归忌、往亡在列表与最吉卡�
   });
   it('出行 12/18 归忌：最吉卡要留意、列表小标', () => {
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑'); // 第六轮 F-57：按这件事写
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑，已降一等'); // 第六轮 F-57：按这件事写；第七轮 x2：降了等的写明
     // 回归 F-01：最吉卡第一句（bestWhy）已说归忌降一等，「要留意」只留回程另挑
     expect(bestCaution(d)).toMatch(/回老家、回程的另挑日子/);
     expect(bestCaution(d)).not.toMatch(/归忌/);

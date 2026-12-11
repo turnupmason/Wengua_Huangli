@@ -58,7 +58,7 @@ describe('八字合婚（B080）', () => {
     // D-0021 第 30 条（I-03）：第一句先说好的，等级放后头
     const mid = graded.filter((i) => i.verdict === '中').length;
     expect(r.summary.startsWith(good ? '好的地方：' : mid ? '没有冲克的：' : '要留意的：')).toBe(true);
-    expect(r.summary).toContain(`合起来看：${r.level}，`);
+    expect(r.summary).toContain(`合起来看：`); expect(r.summary).not.toMatch(/合起来看：(上等|中上|中等|中下|下等)/); // 第七轮 k1（fix14 K9）：手填也不写等级字眼
     if (bad > good && bad * 2 <= graded.length) expect(r.level).toBe('中下');
     expect(r.summary).not.toMatch(/这是古人合婚最看重的一条/); // 「大体相合…没有补上，这是最看重的一条」前后矛盾（u5）
     // 所有生年组合：凶的不过半数就不说「偏多」
@@ -130,7 +130,7 @@ describe('八字合婚（B080）', () => {
   it('第五轮 I-05、I-36、I-43：已婚不写等级字眼；八字对看带上哪里冲；最近能办的也能连到选日子', () => {
     const a = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
     const b = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07', { married: true });
-    expect(a.summary).toContain(`合起来看：${a.level}，`);
+    expect(a.summary).not.toMatch(/上等|中上|中等|中下|下等/); // 第七轮 k1（fix14 K9）：没说已婚的也不写
     expect(b.summary).not.toMatch(/上等|中上|中等|中下|下等/);
     expect(b.summary).toContain(`合起来看：`);
     expect(a.plan.soonAt.length).toBe(a.plan.soon.length);

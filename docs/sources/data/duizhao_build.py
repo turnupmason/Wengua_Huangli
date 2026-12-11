@@ -49,6 +49,16 @@ for mo in json.loads((D / "B015-dong-yueri.json").read_text(encoding="utf-8"))["
             yi = list(day["yi"]) if ok else []
             dong[(m, gz)] = {"jishen": [], "xiongshen": [], "yi": yi, "ji": ji,
                              "buyi": any("百事" in t or "诸事" in t for t in ji)}
+            # fix14 K1：干支细判原话（「同上」「同甲申」照所指那条展开），只给页面如实说明，不记票（不改等级）
+            why = det.get("why") or ""
+            keys = list(day["ganzhi"])
+            while why == "同上" or (why.startswith("同") and why[1:] in day["ganzhi"]):
+                ref = keys[keys.index(next(k for k in keys if day["ganzhi"][k] is det)) - 1] if why == "同上" else why[1:]
+                det = day["ganzhi"][ref]
+                why = det.get("why") or ""
+            if why:
+                dong[(m, gz)]["xi"] = why
+                dong[(m, gz)]["xl"] = lv
 assert len(dong) == 720
 
 assert len(set(T2S)) == len(T2S)

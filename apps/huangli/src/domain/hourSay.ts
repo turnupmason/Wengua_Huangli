@@ -104,7 +104,13 @@ const pplWord = (t: string, ppl?: HourPeople) => {
 };
 const zhiOfShu = (shu: string) => '子丑寅卯辰巳午未申酉戌亥'['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(shu)] ?? '';
 /** 这个时辰和哪几个家里人的生年地支相合（六合、三合）。 */
-const heZhi = (h: Pick<ZiliaoHour, 'good'>) => h.good.filter((g) => g.startsWith('你家：') && /(六合|三合)/.test(g)).flatMap((g) => [...(/本命(\S)/.exec(g)?.[1] ?? '')]);
+const heZhi = (h: Pick<ZiliaoHour, 'good'>) => (h.good ?? []).filter((g) => g.startsWith('你家：') && /(六合|三合)/.test(g)).flatMap((g) => [...(/本命(\S)/.exec(g)?.[1] ?? '')]);
+/**
+ * 这个人和这个时辰已说了相合（六合、三合），刑破害就不再说（巳申既六合又相刑：同一个人一句里不又合又刑）。
+ * who：服务器原话里的人（「属猴的家人」「过世的人（属猴）」「蔡小姐（属马）」），按其生肖认人（fix14 K26，k23：以前只认「属×的家人」）。
+ * 选日子逐时说明、按你挑、日课单（hourWhy）与分享（share.ts hourHeed）同一条。
+ */
+export const heAlso = (h: Pick<ZiliaoHour, 'good'>, who: string) => { const shu = /属(\S)/.exec(who)?.[1]; return !!shu && heZhi(h).includes(zhiOfShu(shu)); };
 /** 「看依据」里的原话也换成人名、店名（第六轮 C-02、C-09）。 */
 export const pplText = (s: string, ppl?: HourPeople, shop?: string) => s.replace(/属\S的家人/g, (t) => pplWord(t, ppl)).replace(/房子坐向/g, (t) => (shop ? `「${shop}」的坐向` : t));
 /** 这个时辰要提醒的相犯、刑破害（第六轮回归 C-15：推荐里的也要说，按你挑时辰的理由不能漏）。said：前半句已说过的，「相犯」不重复。 */
@@ -113,7 +119,7 @@ export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, 
       h.notes.some((n) => n.startsWith('时刑注意')) && !said.includes('稍有相犯') && !said.includes('和这天有些不和') && '和这天稍有相犯',
       ...h.notes
         .map((n) => /^刑破害注意：\S时与(.+?)(相刑|相破|相害)（只提醒，不改等级）$/.exec(n))
-        .filter((m): m is RegExpExecArray => !!m && !(/^属\S的家人$/.test(m[1]) && heZhi(h).includes(zhiOfShu(m[1][1]))))
+        .filter((m): m is RegExpExecArray => !!m && !heAlso(h, m[1]))
         .map((m) => `和${pplText(m[1], ppl, shop)}${m[2]}`),
   ].filter(Boolean) as string[];
   return [...new Set(mind)];
@@ -202,14 +208,16 @@ export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap
 
 /**
  * 推荐时段按事定（D-0021 第 16、19 点；C-07、C-11、C-17）：只此一表。
- * 婚嫁 5–21 点（卯到戌）；白天办的事 7–19 点（辰到酉）；其余 7–21 点（辰到戌）。
+ * 婚嫁 5–21 点（卯到戌）；白天办的事 7–19 点（辰到酉），签约 9–19 点（巳到酉）；其余 7–21 点（辰到戌）。
  */
 const WINDOW: [string, string[]][] = [
   // 1.26.0（D-0022 第 19 点）：出行放宽到 5–21 点（赶早班车、夜里开车回家）
   ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
   // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
   // 第五轮 F-80：室内装修，装修队晚上不开工；1.27.0（D-0023 第 24 点，C-17）：理发放到 7–21 点（下班理发常见）
-  ['辰巳午未申酉', ['kaiye', 'qiyue', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  ['辰巳午未申酉', ['kaiye', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  // 第六、七轮 C-13（x2，问题清单「可直接改」）：签约按上班时间推荐 9–19 点（巳到酉）；「能不能用」仍按 7–19 点看（usableWindow），等级不变
+  ['巳午未申酉', ['qiyue']],
   // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
   ['卯辰巳', ['anzang', 'pochou']],
 ];
@@ -220,7 +228,7 @@ export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia
  * 「这天还有没有能用的时辰」按这件事的时段看（1.27.0，D-0023 第 2 点）：与推荐同一时段；丧事（安葬、斩草破土、成服）上午优先、下午也算，看 5–19 点。
  * 服务器 server/almanac.ts hourCaution 用它定「最多算平」。shop（店里搬家按白天办）服务器不知道，按默认算。
  */
-export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' ? '卯辰巳午未申酉' : hourWindow(ev));
+export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : hourWindow(ev));
 /** 时段的钟点说法：「7–21 点」。 */
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const windowText = (win: string) => `${2 * ZHI.indexOf(win[0]) - 1}–${2 * ZHI.indexOf(win[win.length - 1]) + 1} 点`;

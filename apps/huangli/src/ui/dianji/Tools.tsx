@@ -14,15 +14,16 @@ import { shareCard, shareWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
-import { expecting, newHomeOf, toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
+import { expecting, newHomeOf, normTime, toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenMonthWarn } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchZuoxiangTrial } from '../../services/api';
 import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { bannedHours, bestHours, hourLabel, hourWindow, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine } from '../../domain/share';
 import { eventLabel, levelText, verdictOf } from '../common';
-import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
+import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate } from '../JiaCard';
 import { zuoqi, type ZuoqiDay } from '../../domain/zuoqi';
 
@@ -31,9 +32,13 @@ function nowParts() {
   const d = new Date();
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
+/** 时刻框的值能不能用（第七轮 K19，k8：不认 time 控件的浏览器里能填「9点」，排时辰时报错整页变空）；不能用的按没填算。 */
+export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
+/** 时刻框填了看不懂的字时，在框下提示一句。 */
+export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">时刻「{t}」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。</p> : null);
 const split = (date: string, time: string) => {
   const [y, m, d] = date.split('-').map(Number);
-  const [hh, mm] = (time || '12:00').split(':').map(Number);
+  const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
   return { y, m, d, hh, mm };
 };
 const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 寅: '3–5 点', 卯: '5–7 点', 辰: '7–9 点', 巳: '9–11 点', 午: '11–13 点', 未: '13–15 点', 申: '15–17 点', 酉: '17–19 点', 戌: '19–21 点', 亥: '21–23 点' };
@@ -192,6 +197,18 @@ function JiaquCount({ span: [from, to], couple, zhu, onZero }: { span: [string, 
   return <span className="dj-count">（选日子里这段{n[0] ? `好日子 ${n[0]} 天` : '没有次吉以上的好日子'}{n[1] ? `，另 ${n[1]} 天「平」可考虑` : ''}）</span>;
 }
 
+/** 合婚「最合的月份」的叫法：页面与分享同一说（第七轮 k11：旧叫法写「2032 年」读不懂，像要等到 2032 年）。 */
+export const HUN_BEST = '按《八字合婚》最合的月份';
+/**
+ * 分享里的婚期一句（第五轮 I-09（k6）：不写「这一年降一等」，免得和选日子当月的等级对不上）。
+ * 第七轮 k11：有「最近能办的」就只给这一句，最合的月份排到几年后的不放进分享（页面上照列、可点开）；没有才给最合的月份，并写明是哪本书。
+ */
+export function hehunWhen(plan: HehunResult['plan'], zero: string[] = []): string[] {
+  const near = plan.soon.find((_, i) => !zero.includes(plan.soonSpan?.[i]?.join('~') ?? ''));
+  if (near) return [`最近能办的：${near.replace(/；这一年降一等/, '')}`];
+  return plan.best.length ? [`${HUN_BEST}（女方生肖的大利月，避开婚凶年和太岁冲两人的年份）：${plan.best.slice(0, 2).join('；')}`] : [];
+}
+
 function HehunTool() {
   const [jia] = useJia();
   // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
@@ -234,8 +251,7 @@ function HehunTool() {
     return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行：${forShare(r.hubu.text)}`;
-  // 第五轮 I-09（k6）：分享不写「这一年降一等」，免得和选日子当月的等级对不上
-  const when = (r: HehunResult) => [r.plan.soon.some((_, i) => !zero.includes(r.plan.soonSpan?.[i]?.join('~') ?? '')) ? `最近能办的：${r.plan.soon.find((_, i) => !zero.includes(r.plan.soonSpan?.[i]?.join('~') ?? ''))!.replace(/；这一年降一等/, '')}` : '', r.plan.best.length ? `按书最理想：${r.plan.best.slice(0, 2).join('；')}` : ''].filter(Boolean);
+  const when = (r: HehunResult) => hehunWhen(r.plan, zero);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
   /** 分享文字：系统分享面板；不支持时复制到剪贴板。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
@@ -263,8 +279,8 @@ function HehunTool() {
       const t = await loadTables();
       // 填了出生地的，先换成北京时间再推（O-04②）
       const P = (d0: string, t0: string, tz?: string) => {
-        const [d, tm] = toBeijing(d0, t0, tz) as [string, string];
-        return { ...split(d, tm || '12:00'), hh: tm ? Number(tm.split(':')[0]) : null };
+        const [d, tm] = toBeijing(d0, normTime(t0) ?? '', tz) as [string, string];
+        return { ...split(d, tm || '12:00'), hh: okTime(tm) ? Number(tm.split(':')[0]) : null };
       };
       try {
         setRes(hehun(P(form.md, form.mt, form.mz), P(form.fd, form.ft, form.fz), t, undefined, undefined, { engaged, married, noWengGu: form.noWengGu, noFumu: form.noFumu }));
@@ -292,9 +308,11 @@ function HehunTool() {
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
         <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
+        <BadTime t={form.mt} />
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
+        <BadTime t={form.ft} />
         <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {(form.mt >= '23:00' || form.ft >= '23:00') && <p className="dj-lead pro-wide">23 点以后出生的（夜里的子时），各家算法不同：有的算作第二天，有的仍算当天。这里日柱按当天、时辰按子时算。</p>}
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
@@ -358,7 +376,7 @@ function HehunTool() {
                 ))}
               </ul>
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: married ? '老辈合婚方法' :`老辈合婚方法合看：${res.level}`, lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
                 <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
                 <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
                 {shared && <span>{shared}</span>}
@@ -386,22 +404,22 @@ function HehunTool() {
             {/* 第五轮 I-36：已婚的，婚期这段收起来，只作参考 */}
             <details className="pro-card dj-plan dj-fold dj-print-open" open={!married}>
               <summary>什么时候结婚好</summary>
-              <p className="dj-lead">{married ? '你们已经结婚，这一段只作参考。' : '「按书最理想」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年。'}</p>
+              <p className="dj-lead">{married ? '你们已经结婚，这一段只作参考。' : `「${HUN_BEST}」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年。`}</p>
               <ul className="dj-cards">
                 {/* 最好的排到几年后时，先给最近能办的（第四轮 I-08）；第五轮 I-09：也能点去看那个月的日子 */}
                 {/* 第五轮 I-09：直接写那段在选日子里能办几天；链接带上两人的生肖，和选日子对得上 */}
                 {/* 第十轮（回归新发现）：选日子里一天次吉以上都没有的那段不当「最近能办的」 */}
-                {res.plan.soon.length > 0 && <li><b>最近能办的</b>{!soonIdx.length && <p>按书能办的最近几段，选日子里都没有次吉以上的好日子；看下面「也可以」或「按书最理想」。</p>}{res.plan.soon.map((x, i) => soonIdx.includes(i) && <p key={x}>{x}{res.plan.soonSpan?.[i] && <JiaquCount span={res.plan.soonSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} onZero={() => setZero((z) => [...z, res.plan.soonSpan![i].join('~')])} />} {res.plan.soonAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.soonAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
+                {res.plan.soon.length > 0 && <li><b>最近能办的</b>{!soonIdx.length && <p>按书能办的最近几段，选日子里都没有次吉以上的好日子；{`看下面「也可以」或「${HUN_BEST}」。`}</p>}{res.plan.soon.map((x, i) => soonIdx.includes(i) && <p key={x}>{x}{res.plan.soonSpan?.[i] && <JiaquCount span={res.plan.soonSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} onZero={() => setZero((z) => [...z, res.plan.soonSpan![i].join('~')])} />} {res.plan.soonAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.soonAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
                 {/* 第六轮 I-16：先给最近能办的；按书最理想排到几年后、中间每年都「降一等」时，收起来，点开再看 */}
                 {(() => {
                   const bestLi = res.plan.best.map((x, i) => <p key={x}>{x}{res.plan.bestSpan?.[i] && <JiaquCount span={res.plan.bestSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} />} <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.bestAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a></p>);
                   const downLi = res.plan.down.map((x) => <p key={x}>{x}</p>);
                   // 最近能办的都不降等时，最理想也不远，照常列出
-                  if (!res.plan.soon.some((x) => x.includes('降一等'))) return <><li className="is-ji"><b>按书最理想</b>{bestLi}</li>{downLi.length > 0 && <li><b>整年降一等的年份</b>{downLi}</li>}</>;
+                  if (!res.plan.soon.some((x) => x.includes('降一等'))) return <><li className="is-ji"><b>{HUN_BEST}</b>{bestLi}</li>{downLi.length > 0 && <li><b>整年降一等的年份</b>{downLi}</li>}</>;
                   return (
                     <li className="is-ji">
                       <details className="dj-print-open">
-                        <summary><b>按书最理想</b>{res.plan.bestAt[0] ? `（${res.plan.bestAt[0].slice(0, 4)} 年起；点开看）` : '（点开看）'}</summary>
+                        <summary><b>{HUN_BEST}</b>{res.plan.bestAt[0] ? `（不降等的年份最早在 ${res.plan.bestAt[0].slice(0, 4)} 年；上面最近能办的照样能办；点开看）` : '（点开看）'}</summary>
                         {bestLi}
                         {downLi.length > 0 && <><b>整年降一等的年份</b>{downLi}</>}
                       </details>
@@ -733,14 +751,14 @@ function ZuoqiTool() {
                       <td>{x.label}</td>
                       {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
                       <td><span className="alm-nw">第 {x.day} 天</span></td>
-                      <td>{/* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神；I-14：周年、三周年写明按农历、取月底 */}<a className="dj-inline" href={`#/pick?e=jisi&m=${x.date.slice(0, 7)}&d=${x.date}`}>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}</a>{lunar(x.date) && <span className="alm-nw">（{lunar(x.date)}）</span>}{x.date < nowParts().date && '，已过'}{x.note && <small className="dj-by">（{x.note}）</small>}</td>
+                      <td>{/* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神；I-14：周年、三周年写明按农历、取月底 */}<a className="dj-inline" href={`#/pick?e=jisi&m=${x.date.slice(0, 7)}&d=${x.date}&zq=${encodeURIComponent(x.label)}`}>{Number(x.date.slice(0, 4))}年{Number(x.date.slice(5, 7))}月{Number(x.date.slice(8))}日 星期{'日一二三四五六'[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}</a>{lunar(x.date) && <span className="alm-nw">（{lunar(x.date)}）</span>}{x.date < nowParts().date && '，已过'}{x.note && <small className="dj-by">（{x.note}）</small>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <div className="dj-share no-print">
-              <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `过世 ${ymd(ran)}`, sub: lunar(ran), lines: lines(res), file: '做七排期' })}>分享图片</button>
+              <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `过世 ${ymd(ran)}`, sub: lunar(ran), lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
               <button type="button" onClick={async () => setShared(await shareWords('做七排期', ['做七排期（问卦•黄历）', `过世的日子：${ymd(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
               {shared && <span>{shared}</span>}
             </div>
@@ -815,18 +833,18 @@ const zxOtherSet = (saved: unknown, jia: Jia) => { const s = (saved as { set?: s
 /** 坐向工具按一个人称呼：「我家」选了一个人，或还没填大人的生日（第六轮 I-03）。 */
 const soloOf = (jia: Jia) => !!jia.single || (!jia.birth && !jia.nvBirth);
 /** 年、月、日、时各指哪一段（古书的年从立春起，月按节气分）。 */
-function spanOf(date: string, time: string) {
+export function spanOf(date: string, time: string) {
   const p = split(date, time || '12:00');
   const l = Solar.fromYmd(p.y, p.m, p.d).getLunar();
   const a = l.getPrevJie(true).getSolar();
   const b = l.getNextJie(true).getSolar().next(-1);
   const yr = l.getYearInGanZhiByLiChun() === yearGanzhi(p.y) ? p.y : p.y - 1;
-  const zhi = time ? Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getTimeZhi() : '';
+  const zhi = okTime(time) ? Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getTimeZhi() : '';
   return {
     年: `那一年（${yr} 年）`,
     月: `那个月（${a.getMonth()}月${a.getDay()}日–${b.getMonth()}月${b.getDay()}日）`,
     日: `当天（${p.m}月${p.d}日）`,
-    时: time ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}）` : '时辰',
+    时: zhi ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}）` : '时辰',
     zhi,
   } as Record<string, string>;
 }
@@ -975,6 +993,7 @@ function ZuoxiangTool() {
         {form.event === 'zhuangxiu' && <p className="dj-lead pro-wide">楼房、旧房里面装修只看日子本身和家里人的出生年，不按房子朝向的开山年月算；要破土、打地基的选「破土动工」。</p>}
         <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <BadTime t={form.time} />
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」算的，结果在那一套下面；在上面「哪一套」点回「{saved!.set || '我家'}」就能再看。</p>}
       {res === 'event' ? <p className="alm-state is-error">先选要办的事，再点「测算」。</p> : res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
@@ -983,7 +1002,7 @@ function ZuoxiangTool() {
         const ow = xzOwners(rz, solo);
         const rows = zxRows(j.zonghe?.xz, solo, ow);
         const hours = res.basis.hours ?? [];
-        const h = ran.time ? hours.find((x) => x.zhi === span.zhi) : undefined;
+        const h = okTime(ran.time) ? hours.find((x) => x.zhi === span.zhi) : undefined;
         // 第五轮 C-08：交节前的时辰不算「合你家」
         const shopN = places.find((p) => p.name === ran.place)?.shop ? ran.place : undefined;
         const goodH = dayFirst(hours.filter((x) => !xiongH(x.verdict) && !jieTag(x) && mineOf(x.good, solo, ow, shopN).length));
@@ -1008,9 +1027,9 @@ function ZuoxiangTool() {
           const where = `（下表标「差一些」的${lowRows > 1 ? '几行' : '一行'}）`;
           // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
           const steps = zxSteps(tr.steps, ran.event as EventId);
-          return tr.exact && tr.base ? `七部古书合看本来是「${tr.base}」；${steps.join('；')}${where}。` : `七部古书合看之后，又因为和你家有稍不合的地方${where}，再降了一等。`;
+          return tr.exact && tr.base ? `几部古书合看本来是「${tr.base}」；${steps.join('；')}${where}。` : `几部古书合看之后，又因为和你家有稍不合的地方${where}，再降了一等。`;
         };
-        const whyLow = xz?.veto.length ? '有一条和你家不合（下表标「不好」的一行），所以这一天最多算凶。' : xz?.minor.length ? lowWhy() : xiongH(j.zonghe?.tier ?? '') ? '七部古书合看本身就偏凶，和你家的配合没有再往下降。' : '';
+        const whyLow = xz?.veto.length ? '有一条和你家不合（下表标「不好」的一行），所以这一天最多算凶。' : xz?.minor.length ? lowWhy() : xiongH(j.zonghe?.tier ?? '') ? '几部古书合看本身就偏凶，和你家的配合没有再往下降。' : '';
         const ban = bannedHours(j.cautions);
         const win = hourWindow(ran.event as EventId, !!pl?.shop);
         const rec = new Set(bestHours(hours, ban, win).hours.map((x) => x.zhi));
@@ -1024,7 +1043,7 @@ function ZuoxiangTool() {
               <p className="dj-lead">这一天：<b className={`seal-inline${levelText(j) === '上吉' ? ' is-top' : ''}`} data-lv={levelText(j)}>{levelText(j)}</b>，{verdictOf(j)}。{same ? `和「选日子」里按「${plName}」挑的结论一样。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
               {/* 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级） */}
               {expecting(jia) && taishenMonthWarn(j.lunarLabel, ran.event as EventId) && <p className="dj-lead">{taishenMonthWarn(j.lunarLabel, ran.event as EventId)}。</p>}
-              <p className="dj-lead">这个等级是七部古书合看，再配上你家房子和出生年得出的。下表看那一年、那个月、当天（填了时刻还看时辰）和你家合不合；「年」从立春算起，「月」按节气分。</p>
+              <p className="dj-lead">这个等级是几部古书合看，再配上你家房子和出生年得出的。下表看那一年、那个月、当天（填了时刻还看时辰）和你家合不合；「年」从立春算起，「月」按节气分。</p>
               <table className="dj-zx">
                 <tbody>
                   {(['年', '月', '日'] as const).map((k) => (
@@ -1145,8 +1164,8 @@ function baziOf(date: string, time: string) {
   const p = split(date, time || '12:00');
   try {
     const ec = Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getEightChar();
-    const pillars = [ec.getYear(), ec.getMonth(), ec.getDay(), ...(time ? [ec.getTime()] : [])];
-    return { pillars, count: baziCount(pillars), withTime: !!time };
+    const pillars = [ec.getYear(), ec.getMonth(), ec.getDay(), ...(okTime(time) ? [ec.getTime()] : [])];
+    return { pillars, count: baziCount(pillars), withTime: okTime(time) };
   } catch {
     return null;
   }
@@ -1340,8 +1359,11 @@ function QimingTool() {
     const mineFav = hasMing && w ? favOf(data, rf.xing, rf.ming, py.num, py.mark, que) : null;
     live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : `已配出 ${pz.length} 个名字`;
     const isFav = (name: string) => fav.some((x) => x.name === name);
-    /** 粤拼与香港证件拼法（字库没有粤语读音的字就不给）。 */
-    const yueLine = (cs: string[]) => {
+    /** 粤拼与香港证件拼法（字库没有粤语读音的字就不给）；台湾的给注音与台湾护照拼法（第七轮 K10，x20）。 */
+    const tw = localRegion() === 'TW';
+    const twLine = (marks: string[]) => `注音 ${marks.map(zhuyin).join(' ')}；台湾护照拼法参考（威妥玛）${twPassport(marks.slice(0, fu), marks.slice(fu))}`;
+    const yueLine = (cs: string[], marks: string[]) => {
+      if (tw) return marks.length === cs.length ? twLine(marks) : '';
       const all = cs.map((c) => data.yue[data.lib.get(c)?.z ?? c]);
       if (all.some((x) => !x)) return '';
       const yue = all.map((x) => x.split(' ')[0]);
@@ -1358,7 +1380,7 @@ function QimingTool() {
               <li key={p.ming}>
                 <p className="qm-pz-name"><span className="qm-rank">第 {i + 1}</span><b>{name}</b><span>{p.mark}</span></p>
                 {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
-                {yueLine([...rf.xing, ...p.ming]) && <p className="qm-yue">{yueLine([...rf.xing, ...p.ming])}</p>}
+                {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{yueLine([...rf.xing, ...p.ming], p.mark.split(' '))}</p>}
                 {p.jin && <p className="dj-lead">读音和知名人物「{p.jin}」相同或相近，叫起来容易被联想到。</p>}
                 <p className="qm-yi">{[...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；')}</p>
                 <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 是吉数，三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${buSay(que, p.fill)}${how.length ? `（${how.join('，')}）` : ''}` : ''}</p>
@@ -1423,6 +1445,8 @@ function QimingTool() {
             {chars.some((c, i) => multiFan(c, ents[i])) && <p className="dj-lead">有的简体字对应几个繁体字，笔画不同，请按名字里的意思选对繁体。</p>}
             {(() => {
               // 粤语拼音与香港证件拼法参考（第三轮 I-20②）：字库没有粤语读音的字就不显示
+              // 台湾（时区或浏览器语言）给注音与台湾护照拼法，不给粤拼、香港证件拼法（第七轮 K10，x20）
+              if (tw) return py.mark.length === chars.length ? <p className="dj-lead qm-yue">{twLine(py.mark)}（台湾护照外文姓名也可用汉语拼音、通用拼音等，以外交部领事事务局登记为准）。</p> : null;
               const all = chars.map((c, i) => data.yue[ents[i]?.z ?? c]);
               if (all.some((x) => !x)) return null;
               const yue = all.map((x) => x.split(' ')[0]);
@@ -1644,6 +1668,7 @@ function QimingTool() {
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {jia.kids?.some((k) => k.birth) && <p className="dj-share pro-wide">{jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" onClick={() => set({ date: k.birth, ...(k.sex ? { gender: k.sex } : {}), ...(k.time ? { time: k.time } : {}) })}>用{k.name}的生日{k.sex || k.time ? '（连同性别、时刻）' : ''}</button>)}</p>}
         <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <BadTime t={form.time} />
         {sx && <p className="pro-wide alm-jia-small">生肖按立春分：立春前出生的，算上一年的生肖。</p>}
       </Form>
       {err && <p className="alm-state is-error">{err}</p>}

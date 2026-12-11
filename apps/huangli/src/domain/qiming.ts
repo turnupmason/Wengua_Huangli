@@ -85,6 +85,76 @@ export function hkSpell(jp: string): string {
   const i = ini === 'z' || ini === 'c' ? (/^(ang|eoi|e)$/.test(fin) ? 'TS' : 'CH') : ini === 's' ? (/^(yu|eon|eot|oeng|oek)$/.test(fin) ? 'SH' : 'S') : I[ini] ?? ini.toUpperCase();
   return i + f;
 }
+
+/** 带声调号的拼音（lǚ）→ 数字调（lü3）；已是数字调的照旧。 */
+function toNum(py: string): string {
+  const T = 'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ';
+  let tone = '';
+  const base = [...py.toLowerCase()].map((c) => {
+    const k = T.indexOf(c);
+    if (k < 0) return c;
+    tone = String((k % 4) + 1);
+    return 'aeiouü'[Math.floor(k / 4)];
+  }).join('').replace(/v/g, 'ü');
+  return /\d$/.test(base) ? base : base + (tone || '0');
+}
+/** 拼音拆成声母与（还原 y、w 写法后的）韵母：yi→i、wu→u、yu→ü，j q x 后的 u 是 ü，iu→iou、ui→uei、un→uen。 */
+function splitPy(num: string): { ini: string; fin: string; tone: number } | null {
+  const m = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)([a-zü]*)(\d)$/.exec(toNum(num));
+  if (!m) return null;
+  let [, ini, fin] = m;
+  const tone = Number(m[3]);
+  if (ini === 'y') [ini, fin] = ['', fin.startsWith('u') ? 'ü' + fin.slice(1) : fin.startsWith('i') ? fin : 'i' + fin];
+  else if (ini === 'w') [ini, fin] = ['', fin.startsWith('u') ? fin : 'u' + fin];
+  if (/^[jqx]$/.test(ini) && fin.startsWith('u')) fin = 'ü' + fin.slice(1);
+  if (ini) fin = fin.replace(/^iu$/, 'iou').replace(/^ui$/, 'uei').replace(/^un$/, 'uen');
+  return { ini, fin, tone };
+}
+
+/**
+ * 拼音 → 注音符号（第七轮 K10，x20：台湾用户要注音）。轻声记号「˙」放前面。拆不出的原样返回。
+ */
+export function zhuyin(py: string): string {
+  const p = splitPy(py);
+  if (!p) return py;
+  const I: Record<string, string> = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };
+  const R: Record<string, string> = { '': '', a: 'ㄚ', o: 'ㄛ', e: 'ㄜ', ai: 'ㄞ', ei: 'ㄟ', ao: 'ㄠ', ou: 'ㄡ', an: 'ㄢ', en: 'ㄣ', ang: 'ㄤ', eng: 'ㄥ', er: 'ㄦ', n: 'ㄣ', ng: 'ㄥ' };
+  let fin = p.fin.replace(/^iong$/, 'üng').replace(/^ong$/, 'ung');
+  // zhi chi shi ri zi ci si 的「i」不写
+  if (/^(zh|ch|sh|r|z|c|s)$/.test(p.ini) && fin === 'i') fin = '';
+  const med = /^[iuü]/.test(fin) ? fin[0] : '';
+  const rest = fin.slice(med.length);
+  const M: Record<string, string> = { i: 'ㄧ', u: 'ㄨ', ü: 'ㄩ' };
+  const r = med && rest === 'e' ? 'ㄝ' : R[rest];
+  if (r === undefined) return py;
+  const body = (I[p.ini] ?? '') + (M[med] ?? '') + r;
+  return p.tone === 0 || p.tone === 5 ? `˙${body}` : body + ['', '', 'ˊ', 'ˇ', 'ˋ'][p.tone];
+}
+
+/**
+ * 拼音 → 台湾护照常用的威妥玛拼法（去掉送气撇号与 ü 上两点，全大写，如 lin2→LIN、zhi4→CHIH、xue2→HSUEH）。
+ * 第七轮 K10（x20）。台湾护照外文姓名可选汉语拼音、通用拼音、威妥玛等，这里只给威妥玛作参考，以领事事务局登记为准。
+ */
+export function wgSpell(py: string): string {
+  const p = splitPy(py);
+  if (!p) return py.toUpperCase();
+  const { ini, fin } = p;
+  if (!ini) {
+    const Z: Record<string, string> = { i: 'I', ia: 'YA', ie: 'YEH', iao: 'YAO', iou: 'YU', ian: 'YEN', in: 'YIN', iang: 'YANG', ing: 'YING', iong: 'YUNG', ü: 'YU', üe: 'YUEH', üan: 'YUAN', ün: 'YUN', u: 'WU', ua: 'WA', uo: 'WO', uai: 'WAI', uei: 'WEI', uan: 'WAN', uen: 'WEN', uang: 'WANG', ueng: 'WENG', e: 'O', er: 'ERH' };
+    return Z[fin] ?? fin.toUpperCase();
+  }
+  const whole: Record<string, string> = { zi: 'TZU', ci: 'TZU', si: 'SSU', zhi: 'CHIH', chi: 'CHIH', shi: 'SHIH', ri: 'JIH' };
+  if (whole[ini + fin]) return whole[ini + fin];
+  const I: Record<string, string> = { b: 'P', p: 'P', d: 'T', t: 'T', g: 'K', k: 'K', j: 'CH', q: 'CH', x: 'HS', zh: 'CH', ch: 'CH', r: 'J', z: 'TS', c: 'TS' };
+  const gkh = /^[gkh]$/.test(ini);
+  const F: Record<string, string> = {
+    e: gkh ? 'O' : 'E', uo: gkh || ini === 'sh' ? 'UO' : 'O', uei: ini === 'g' || ini === 'k' ? 'UEI' : 'UI', uen: 'UN', ong: 'UNG', iong: 'IUNG',
+    ie: 'IEH', ian: 'IEN', iou: 'IU', ü: 'U', üe: 'UEH', üan: 'UAN', ün: 'UN',
+  };
+  return (I[ini] ?? ini.toUpperCase()) + (F[fin] ?? fin.toUpperCase());
+}
+/** 台湾护照式的整名拼法：姓、名之间空一格，名字两个字以上用连字号连起来（如 LIN CHIH-MING）。 */
+export const twPassport = (xing: string[], ming: string[]) => `${xing.map(wgSpell).join('')} ${ming.map(wgSpell).join('-')}`;
 export interface ZiLib {
   get(ch: string): ZiEntry | undefined;
   /** 用户直接输入的是繁体字（字库里作为某个简体的繁体出现）。 */

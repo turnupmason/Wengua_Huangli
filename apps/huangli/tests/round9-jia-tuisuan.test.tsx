@@ -184,7 +184,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     expect(await screen.findByRole('button', { name: '复制文字' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '分享图片' })).toBeTruthy();
     expect(screen.getByText(/按过世的日子 2026年12月8日（农历十月/)).toBeTruthy();
-    expect(document.querySelector('a[href="#/pick?e=jisi&m=2026-12&d=2026-12-14"]')).toBeTruthy();
+    expect(document.querySelector(`a[href="#/pick?e=jisi&m=2026-12&d=2026-12-14&zq=${encodeURIComponent('头七')}"]`)).toBeTruthy();
     const copied: string[] = [];
     Object.assign(navigator, { clipboard: { writeText: async (t: string) => void copied.push(t) } });
     Object.assign(navigator, { share: undefined });

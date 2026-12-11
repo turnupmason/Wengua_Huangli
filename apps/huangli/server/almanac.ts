@@ -196,6 +196,8 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   const folk = folkNotes(event, j0.facts);
   // 第五轮 F-21：「清明当日：俗例扫墓，不拘日表」和节令那一句说的是一件事，留白话那一句
   const j = folk.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk] } : j0;
+  // 第七轮 x11（fix14 K11）：「初五剃胎头」只说婴儿胎发，大人理发不提（剃胎头另在下面单说）
+  if (event === 'titou') return { ...j, cautions: j.cautions.filter((c) => !c.startsWith('初五日剃胎头')) };
   if (event !== 'titai') return j;
   const tj = TITAI_JI[j.facts.lunarDay];
   // 第五轮 F-72：逢丁才说「满月逢丁挪一天」，农历十五才说十五两说（接口里也不再天天带）
