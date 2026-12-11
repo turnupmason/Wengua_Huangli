@@ -172,3 +172,12 @@ describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，�
     expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{yearXzLine\(j\.zonghe\?\.xz\?\.veto/);
   });
 });
+
+describe('R5 补（w5）：宝宝日课定在满月以前，卡上说还没满月、定稿前要核对', () => {
+  it('babyEarly 只认满月（逢丁前移）那条下限，卡头与「定稿前请再核对」同一句', () => {
+    const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
+    expect(pro).toContain("return b && b.label.startsWith('满月') && date < b.date ? `还没满月：${b.label}以前不办");
+    expect(pro).toContain('{babyEarly(c, it.id, d.date, dateOf) && <small className="c">{babyEarly(c, it.id, d.date, dateOf)}</small>}');
+    expect(pro).toContain('...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}；确定要用这一天`] : []),');
+  });
+});

@@ -93,6 +93,11 @@ function TimeField({ value, disabled, onChange }: { value?: string; disabled: bo
     </>
   );
 }
+/** 第七轮 R5 补（w5）：宝宝日课满月酒、剃胎头定在满月（逢丁前移那天）以前：还没满月，同选日子日历「未满月」。 */
+const babyEarly = (c: Commission, id: string, date: string, dateOf: (id: string) => string | undefined) => {
+  const b = c.type === 'baobao' && (id === 'manyue' || id === 'titai') ? candBound(c, id, dateOf) : undefined;
+  return b && b.label.startsWith('满月') && date < b.date ? `还没满月：${b.label}以前不办${KE_TYPES[c.type].items.find((i) => i.id === id)!.label}` : '';
+};
 // dead：已填过世的人生日（第七轮 R7，见 pro.ts deadKnownSay）
 function sortCautions(cs: string[], dead = false): { main: string[]; minnan: string[] } {
   const ps = cs.filter((c) => !c.startsWith(DALI)).map((c) => proSay(plainCaution(c))).map((c) => (dead ? deadKnownSay(c) : c));
@@ -464,6 +469,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       ...(c.type === 'baobao' ? [] : chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)),
       ...(late ? [`${at}：${late}（时辰另择，或改挑别的日子）`] : []),
       ...(dueNear(c, it.id, d!) ? [`${at}：${dueNear(c, it.id, d!)}`] : []),
+      // 第七轮 R5 补（w5）：宝宝日课定在满月（剃胎头逢丁前移那天）以前，同选日子「未满月」，要核对
+      ...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}；确定要用这一天`] : []),
       // 第七轮 x10：自定的凶、大凶日也要核对（冲到家里人都要勾，大凶日反而不用，轻重倒了）
       // 第七轮 R17（w2）：坐山整年逢岁破、三煞等的，点明是整年的讲究
       ...(ch?.custom && ['凶', '大凶'].includes(tierOf(j)) ? [`${at}是自己定的日子，几部古书合看是「${tierOf(j)}」${yearXzLine(j.zonghe?.xz?.veto ?? [], it.id === 'anzang' ? '坟' : c.type === 'marriage' ? '' : isShop(c.type) ? '店' : '房子') ? `：${yearXzLine(j.zonghe!.xz!.veto, it.id === 'anzang' ? '坟' : isShop(c.type) ? '店' : '房子')}；` : '：'}确定要用这一天`] : []),
@@ -1063,6 +1070,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {xphShown.length > 0 && <small className="c">{xphLine(xphShown)}</small>}
           {c.pregnant && taishenWarn(d.lunarLabel, d.ganzhi, it.id) && <small className="c">{taishenWarn(d.lunarLabel, d.ganzhi, it.id)}</small>}
           {due && <small className="c">{due}</small>}
+          {babyEarly(c, it.id, d.date, dateOf) && <small className="c">{babyEarly(c, it.id, d.date, dateOf)}</small>}
           {folk.map((x) => <small key={x} className="c">{x}</small>)}
           {/* 第五轮 C-27：候选里有今天，提醒已经过去的时辰不能用 */}
           {d.date === ymd(new Date()) && new Date().getHours() >= 17 && <small className="c">这是今天：已经{new Date().getHours() >= 21 ? '入夜' : '傍晚'}，白天的时辰都过了，要今天办的先看还剩哪些时辰。</small>}
