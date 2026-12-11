@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sujiDay, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { taishenHeed, taishenMonthWarn, taishenWarn } from '../domain/taishen';
-import { KE_TYPES, NEW_TYPES, chongHead, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, backOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, babyDays, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, backOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, babyDays, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, tzOf, whereCn } from '../services/api';
@@ -969,6 +969,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
     const heed = cau.main.map(heidaoFor(d, genericHei(d))).map((x) => bjLocal(tx(x), d.date)).filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`))).sort((a, b) => Number(/民间/.test(b)) - Number(/民间/.test(a))); // 第二次回归 O-02：交节时刻另注当地钟点；第七轮 k10：俗忌（中元节、鬼月）放第一条
     const heiMerged = heed.some((x) => x.startsWith('按通用说法是黑道日，「'));
     const who = chongWho(c, it.id, d.ganzhi);
+    // 第七轮 R2（k22 m5）：主事人（宅主等）被冲、服务器已降一等（山重类、安葬），卡头说「已降一等」，下面不再另列「降一等：这天和宅主的生肖相冲」
+    const chongDown = who.length > 0 && (xz?.minor ?? []).some((x) => CHONG_DOWN_RE.test(x));
     const fam = chongFamilyOf(c, d.ganzhi);
     const clash = orderClash(c.type, it.id, d.date, dateOf);
     const hol = holOf(d.date);
@@ -991,7 +993,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
         {d.zonghe && <small>{plainVotes(d.zonghe)}</small>}
         {/* 第四轮 G-02 m2：否决、降等的放在前面 */}
         {/* 第六轮 F-43：朝向整年的讲究（岁破、三煞、年克、阴府）合成一句，先说对这件事的影响，不逐条摆术语 */}
-        {xz && [...xz.veto, ...xz.minor].filter((x) => !/今年逢/.test(x)).map((x) => <small key={x} className="c">{xz.veto.includes(x) ? '不宜' : '降一等'}：{xzT(x, d.date)}</small>)}
+        {xz && [...xz.veto, ...xz.minor].filter((x) => !/今年逢/.test(x) && !(chongDown && CHONG_DOWN_RE.test(x))).map((x) => <small key={x} className="c">{xz.veto.includes(x) ? '不宜' : '降一等'}：{xzT(x, d.date)}</small>)}
         {xz && [...xz.veto, ...xz.minor].some((x) => /今年逢/.test(x)) && <small className="c">{[...xz.veto, ...xz.minor].some((x) => /今年逢/.test(x) && xz.veto.includes(x)) ? '不宜' : '降一等'}：{yearXzLine([...xz.veto, ...xz.minor], grave ? '坟' : c.type === 'marriage' ? '' : isShop(c.type) ? '店' : '房子')}</small>}
         {/* 第七轮 k4：《玉匣记》名单里有、只因行嫁月降等的，不说「说不宜」 */}
         {d.level === '忌' ? <small className="c">{yxjMonthOnly(d) ? tx(yxjMonthLine(d.ji.map(plainYxj))) : `《玉匣记》说不宜的原因：${d.ji.map((x) => tx(plainYxj(x))).join('；')}`}</small> : yxj.length > 0 && <small>{yxj.map(tx).join('；')}</small>}
@@ -1032,7 +1034,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {it.ruleEvent === 'jiaqu' && <small>{zhouTangText(d.date, couple?.noWengGu)}</small>}
           {/* 第四轮 G-18：冲到新人、主事人的，红字写明冲谁 */}
           {/* 第七轮 x9：安葬按过世的人看，冲生肖的服务器已降一等（同选日子「△ 降一等」），不说「只作提醒，不降等」；「亡者」同全站叫「过世的人」 */}
-          {who.length > 0 && <small className="c is-ygj">{chongHead(who, c.type, grave && chongWang(d), good0, acts)}</small>}
+          {who.length > 0 && <small className="c is-ygj">{chongHead(who, c.type, (grave && chongWang(d)) || chongDown, good0, acts)}</small>}
           {/* 第五轮 G-16：冲到家里其他人（孩子、长辈）只提醒 */}
           {/* D-0023 第 5、15 点：冲不主事的家人（合伙人）只作提醒；宝宝日课只印在核对单 */}
           {fam.length > 0 && c.type !== 'baobao' && <small className="c">这天冲{fam.join('、')}，只作提醒</small>}

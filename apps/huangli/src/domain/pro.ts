@@ -1137,8 +1137,11 @@ export const softYearNote = (note: string, raw: string[]) => {
 };
 /**
  * 候选卡头上「这天冲某某」那一句（第四轮 G-18）。第七轮 x9：安葬按过世的人看，冲生肖的服务器已降一等（同选日子「△ 降一等」），
- * 说「已降一等」，不说「只作提醒，不降等」；「亡者」同全站叫「过世的人」。wangDown：这天冲过世的人且已降等（almanacShared chongWang）。
+ * 说「已降一等」，不说「只作提醒，不降等」；「亡者」同全站叫「过世的人」。wangDown：这天冲过世的人且已降等（almanacShared chongWang），
+ * 或主事人被冲、服务器已降一等（CHONG_DOWN_RE，第七轮 R2：竖造、装修开工冲宅主）。
  */
+/** 服务器相主「主事人当天被冲、降一等」那一条原文（xiangzhu：山重类、安葬 minor「日支X冲事主本命Y」）。第七轮 R2。 */
+export const CHONG_DOWN_RE = /^日支.冲\S+本命.$/;
 export function chongHead(who: string[], type: KeTypeId, wangDown: boolean, good: boolean, acts: boolean): string {
   const ws = who.map((w) => w.replace(/^亡者（/, '过世的人（')).join('、');
   return `这天冲${ws}${type === 'marriage' ? (!acts && good ? '（等级没算相冲，请掂量）' : '') : wangDown ? '，已降一等' : good ? '：只作提醒，不降等' : ''}`;
