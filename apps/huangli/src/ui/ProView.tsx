@@ -640,7 +640,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
           {needs.has('couple') && (
             <>
-              {(['bride', 'groom'] as const).map((k) => {
+              {/* 第七轮 R3（k21）：和选日子同一顺序，男方在前（原来女方在前，照选日子的顺序填会把新郎新娘填反） */}
+              {(['groom', 'bride'] as const).map((k) => {
                 const who = k === 'bride' ? '女方' : '男方';
                 const z = c.couple?.[k] ?? '';
                 const gzKey = k === 'bride' ? 'brideGz' : 'groomGz';
@@ -798,6 +799,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : (
           <p className="pro-why">资料齐全，可以定稿。定稿后的单子以后重印，内容不变。</p>
         )}
+        {/* 第七轮 R3（k21）：定稿前把新人生肖照单子上的写法再摆一次，防新郎新娘填反 */}
+        {!problems.length && !unchanged && c.type === 'marriage' && c.couple && (c.couple.bride || c.couple.groom) && <p className="pro-why">新人：{coupleText(c.couple)}{c.print.couple ? `，${home ? '单子' : '客户单'}上照此印` : ''}；新郎、新娘请别填反。</p>}
         {/* 第四轮 G-22：没选时辰的，客户单印「时辰另定」 */}
         {!problems.length && noHour.length > 0 && <p className="pro-why">{noHour.join('、')}还没选时辰：{home ? '单子' : '客户单'}上印「时辰另定」。可在各项下面点推荐的时辰带入。</p>}
         {/* 第六轮 G-74：「已核对」紧挨定稿键，做大一点 */}
@@ -1103,7 +1106,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
         </div>
       ) : needCouple ? (
-        <p className="alm-state">先在委托资料里选好女方、男方生肖。</p>
+        <p className="alm-state">先在委托资料里选好男方、女方生肖。</p>
       ) : !member ? null : noBirth ? (
         <p className="alm-state">先在上面填宝宝生日，填了才列日子。</p>
       ) : !days ? (

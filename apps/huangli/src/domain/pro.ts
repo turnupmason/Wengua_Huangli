@@ -271,8 +271,9 @@ export interface Commission {
 const animal = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
 export const shanText = (s: Shan) => `坐${s.shan}山${s.jian ? `（${s.jian}）` : ''}`;
 // 只知一方的写明只按这一方算（第五轮 G-14）
+/** 单子上的新人生肖。第七轮 R3（k21）：男方在前，和选日子、委托资料栏位同一顺序。 */
 export const coupleText = (c: Couple) =>
-  [c.bride && `女方属${animal(c.bride)}${c.brideGz ? `（${c.brideGz}年生）` : ''}`, c.groom && `男方属${animal(c.groom)}${c.groomGz ? `（${c.groomGz}年生）` : ''}`].filter(Boolean).join('，') + (!c.bride !== !c.groom ? `（只按${c.bride ? '女方' : '男方'}算）` : '');
+  [c.groom && `男方属${animal(c.groom)}${c.groomGz ? `（${c.groomGz}年生）` : ''}`, c.bride && `女方属${animal(c.bride)}${c.brideGz ? `（${c.brideGz}年生）` : ''}`].filter(Boolean).join('，') + (!c.bride !== !c.groom ? `（只按${c.bride ? '女方' : '男方'}算）` : '');
 /** 发给服务器的新人生肖：只知一方的只发这一方（空串不发；第五轮 G-14、G-22，同选日子）；一方都没选为 null。 */
 export const coupleOf = (c?: Couple | null): Couple | null =>
   c && (c.bride || c.groom) ? { ...c, bride: c.bride || undefined, groom: c.groom || undefined, brideGz: (c.bride && c.brideGz) || undefined, groomGz: (c.groom && c.groomGz) || undefined } : null;
