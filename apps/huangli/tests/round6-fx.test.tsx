@@ -59,6 +59,8 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       // 提醒：详情「留意」各条都进分享（认得的写成短句）
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       for (const x of detailCautions(j, ev, o.shan)) {
+        // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
+        if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
       }

@@ -99,7 +99,8 @@ const pplWord = (t: string, ppl?: HourPeople) => {
   const m = /^属(\S)的家人$/.exec(t);
   const zhi = m ? zhiOfShu(m[1]) : '';
   const names = zhi && ppl ? [...new Set(ppl.filter(([, z]) => z === zhi).map(([n]) => n))] : [];
-  return names.length ? `${names.join('、')}（属${SHU(zhi)}）` : t;
+  // 「属马的孩子」不再补「（属马）」（第二次回归 s4 新发现 5）
+  return names.length ? `${names.join('、')}${names.some((n) => n.includes(`属${SHU(zhi)}`)) ? '' : `（属${SHU(zhi)}）`}` : t;
 };
 const zhiOfShu = (shu: string) => '子丑寅卯辰巳午未申酉戌亥'['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(shu)] ?? '';
 /** 这个时辰和哪几个家里人的生年地支相合（六合、三合）。 */

@@ -72,8 +72,15 @@ const isSang = (label: string) => groupOf(label) === '丧葬';
  */
 /** 常见事（第六轮 H-34：举例先挑这些）。 */
 export const isCommonLabel = (x: string) => COMMON.includes(LABEL_ID.get(x)!);
-const yiRank = (x: string) => { const i = COMMON.indexOf(LABEL_ID.get(x)!); return i >= 0 ? i : isFarm(x) ? 300 : isSang(x) ? 200 : 100; };
+/**
+ * 第二档：不在 COMMON 里、但一看就懂的居家、生活事（第二次回归 rH H-34：「定磉立柱础、泥壁粉刷」这类工序术语打头）。
+ * 宜栏、总评、「按我家另算」、宜栏下合成的一句都按 yiOrder 这一个次序（全站一套）。
+ */
+const COMMON2: EventId[] = ['zhuangxiu', 'xiuzao', 'anmen', 'anzao', 'xiuchu', 'pingji', 'shangliang', 'gaiwu', 'chaiwu', 'zuoce', 'zhuqiang', 'chuanjing', 'jizao', 'saomu', 'xiezhen', 'namao', 'naquan', 'shangren', 'jiechu'];
+const yiRank = (x: string) => { const id = LABEL_ID.get(x)!; const i = COMMON.indexOf(id); const j = COMMON2.indexOf(id); return i >= 0 ? i : j >= 0 ? 50 + j : isFarm(x) ? 300 : isSang(x) ? 200 : 100; };
 export const yiOrder = (yi: string[]) => [...yi].sort((a, b) => yiRank(a) - yiRank(b));
+/** 一句话里举例的几项（第二次回归 H-34）：只举常见的（COMMON、COMMON2），一项常见的都没有才按次序举；后面「等 N 项」由调用处接。 */
+export const exampleOf = (xs: string[], n = 3) => { const o = yiOrder(xs); const c = o.filter((x) => yiRank(x) < 100); return (c.length ? c : o).slice(0, n); };
 /** 总评挑的几项：与宜栏同一次序，丧葬类不进总评，除非只剩丧葬类。 */
 export function yiTop(yi: string[]): string[] {
   const rest = yiOrder(yi).filter((x) => !isSang(x));
@@ -102,15 +109,23 @@ export const smallSay = (tiers?: Tiers) => {
   const ok = SMALL.filter(([id, l]) => tiers?.[id] && !b.includes(l)).map(([, l]) => l);
   return `${ok.length ? `${ok.join('、')}照常；` : ''}${b.join('、')}这天也不宜，不急的改天`;
 };
-export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: '今天' | '这天' = '这天', tiers?: Tiers): { text: string; good: boolean } {
+/** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
+const dailySay = (tiers: Tiers | undefined, far: boolean) => {
+  const b = smallBad(tiers);
+  if (!b.length) return far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常';
+  return `${smallSay(tiers)}${far && b.length < SMALL.length ? '；出远门最好改天' : ''}`;
+};
+/** 宜栏空时那一句（今日页、选日子页撕页同一句）：「日常照常」也只在四件小事都不凶时说（第二次回归 A-06、新发现 3）。 */
+export const yiNone = (ji: string[], tiers?: Tiers) => (ji.includes('诸事不宜') ? (smallBad(tiers).length ? '没有宜办的事' : '没有宜办的大事，日常小事照常') : smallBad(tiers).length ? '没有特别宜办的大事' : '没有特别宜办的大事，日常照常');
+/** notYi：同一页「按我家另算」说不太合适的几项，总评不拿来举例（第二次回归 A-07、新发现 5）。 */
+export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: '今天' | '这天' = '这天', tiers?: Tiers, notYi: string[] = []): { text: string; good: boolean } {
   // 第六轮回归 A-07、新发现 6：总评说「宜某事」，只说按这件事合看也吉的（不和宜栏旁「按这件事合看：凶」打架）
-  const yi = goodYi(yi0, tiers);
+  const yi = goodYi(yi0, tiers).filter((x) => !notYi.includes(x));
   // 第五轮 H-01：有常见事就只挑常见事说（春节总评原来是「宜学手艺、穿耳洞、雕塑神像」），冷门的留在下面宜栏
   const top = (xs0: string[]) => {
     const all = yiTop(xs0);
-    const common = all.filter((x) => COMMON.includes(LABEL_ID.get(x)!));
-    const xs = common.length ? common : all;
-    return `${xs.slice(0, 3).map(showLabel).join('、')}${xs0.length > Math.min(3, xs.length) ? '等' : ''}`;
+    const xs = exampleOf(all);
+    return `${xs.map(showLabel).join('、')}${xs0.length > xs.length ? '等' : ''}`;
   };
   // 月忌、杨公忌与「诸事不宜」同一套写法（第四轮 A-06：12/13 月忌写「平常的一天」，12/22 月忌写「诸事不宜」）
   const wang = laoJi(ji);
@@ -132,13 +147,15 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   if (yi0.length) {
     // 宜少忌多的（第六轮 H-29、A-20）照旧点出都忌的几件
     const bad = fewYi(yi0, ji) ? yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel) : [];
-    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}按这件事合看也不算吉${bad.length ? `；${bad.join('、')}这些都忌` : '，大事另挑日子'}；平常干活、出门照常。`, good: false };
+    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}${yi0.length > 2 ? '宜栏里列的这些事，按各件事合看都不太合适' : `宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}按这件事合看也不算吉`}${bad.length ? `；${bad.join('、')}这些都忌` : '，大事另挑日子'}；${smallBad(tiers).length ? smallSay(tiers) : '平常干活、出门照常'}。`, good: false };
   }
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」
   const far = ji.includes('出行远行');
   // D-0022 第 35 点（H-30）：宜栏空时说「没有特别宜办的大事」，不像通用栏漏了
-  return huang ? { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true } : { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常'}。`, good: false };
+  // 第二次回归新发现 3、4：理发、洗澡、看病、考试这天有凶的，不说「小事可以办」「平常干活、买卖照常」（和忌栏「小事也都不宜」、常看「考试 凶」打架）
+  if (huang) return smallBad(tiers).length ? { text: `总的来说：没有特别宜办的大事；${smallSay(tiers)}。`, good: false } : { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true };
+  return { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${dailySay(tiers, far)}。`, good: false };
 }
 
 /**
@@ -233,7 +250,7 @@ export function xingPoHai(dayZhi: string, people: [string, string][], skip: stri
     const k = z !== dayZhi && (XPH_XING[z] === dayZhi || XPH_XING[dayZhi] === z) ? '刑' : XPH_PO[z] === dayZhi ? '破' : XPH_HAI[z] === dayZhi ? '害' : '';
     // 第六轮 A-24：寅亥、巳申既六合又相破（刑），说清按六合算，相破只提醒
     const heOk = !xzGood || xzGood.some((g) => g.includes(`与本命${z}六合`));
-    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? (heOk ? `和${who}（属${ani(z)}）既六合又相${k}，按六合算，相${k}` : `和${who}（属${ani(z)}）既六合又相${k}，这件事不因这个六合升等，相${k}`) : `和${who}（属${ani(z)}）相${k}`] : [];
+    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? (heOk ? `和${withShu(who, ani(z))}既六合又相${k}，按六合算，相${k}` : `和${withShu(who, ani(z))}既六合又相${k}，这件事不因这个六合升等，相${k}`) : `和${withShu(who, ani(z))}相${k}`] : [];
   }))];
 }
 /** 「今年（未年）」：那一天所在的未年不一定是今年（第四轮 F-52），写成「2027 年（未年）」；正是今年的照旧。 */
@@ -746,17 +763,19 @@ const ZUO = '房子坐的那一方（大门背后）';
 type Of = (c: string) => string;
 const de = (s: string) => (s ? `${s}的` : '');
 /** 按被冲、被刑的生肖认人（owners 里地支→称呼）；两人同生肖或没有时按角色。 */
+/** 「属马的孩子」后面不再补「（属马）」（第二次回归 s4 新发现 5：链接里的孩子叫「属马的孩子」，写成「属马的孩子（属马）」）。 */
+export const withShu = (name: string, a?: string) => (!a || name.includes(`属${a}`) ? name : `${name}（属${a}）`);
 const byZhi = (who: Record<string, string>, zhi: string, role: string) => (who[zhi] && who[zhi] !== '你们俩' ? who[zhi] : who[role]);
 const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => string][] = [
   [/^(事主|女主人|女命|祭主|亡命)\S+命与日柱\S+天克地冲$/, (m, who) => `这天和${who[m[1]]}的出生年正面相冲（天干相克、地支相冲），古书说最要避开`],
   // 第六轮回归新发现 1：以妻子为主时，服务器的「事主」「女主人」是按换位后的格子说的；认人先按被冲的生肖（地支）找，找不到再按角色
-  [/^日支\S冲(事主|女主人|女命|祭主|亡命)本命(\S)$/, (m, who) => `这天和${byZhi(who, m[2], m[1])}的生肖（属${ANIMAL_OF[m[2]]}）相冲`],
+  [/^日支\S冲(事主|女主人|女命|祭主|亡命)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相冲`],
   // 1.27.0（D-0023 第 5、6 点）：冲到不主事的家人、主祭的人只提醒，不降等；全站一个说法
   [/^只提醒：日支\S冲祭主本命(\S)/, (m, who) => `这天冲${who.祭主}（属${ANIMAL_OF[m[1]]}）：丧事按过世的人看，冲主祭的人、孝子只提醒，不降等；属${ANIMAL_OF[m[1]]}的孝子当天留意`],
   [/^只提醒：日支\S冲(事主|女主人|亡命)本命(\S)(（\S+命与日柱\S+天克地冲）)?$/, (m, who) =>
-    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等` : `这天冲${byZhi(who, m[2], m[1])}（属${ANIMAL_OF[m[2]]}）：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等`}`],
+    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等` : `这天冲${withShu(byZhi(who, m[2], m[1]), ANIMAL_OF[m[2]])}：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等`}`],
   // 1.25.0（F-26）：订婚也看相刑
-  [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${byZhi(who, m[2], m[1])}的生肖（属${ANIMAL_OF[m[2]]}）相刑，订婚和婚嫁一样不选`],
+  [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相刑，订婚和婚嫁一样不选`],
   // 1.25.0（F-46）：搬家冲房子朝向只提醒
   [/^只提醒：当日\S日冲房子坐向/, () => '这天和房子朝向相冲：只搬进去、不动工，只提醒，不降等'],
   [/^天比地冲（\S+对(\S)\S）/, (m, _w, of) => `这天和${of(m[1])}出生年天干相同、地支相冲：《协纪辨方书》说要避，《永吉通书》说不必`],
@@ -822,7 +841,7 @@ export function plainXz(s: string, single = false, grave = false, owners: Record
   return grave ? out.replace(YEAR_TAIL, '这一条整年都在，这一年在这处坟地安葬、修坟的事都降一等').replace(ZUO, FEN_ZUO).replace(/房子(这个)?朝向/g, FEN_ZUO) : out;
 }
 function plainXz0(s: string, single: boolean, owners: Record<string, string>): string {
-  const of: Of = (c) => (owners[c] ? `${owners[c]}${ANIMAL_OF[c] ? `（属${ANIMAL_OF[c]}）` : ''}` : '');
+  const of: Of = (c) => (owners[c] ? withShu(owners[c], ANIMAL_OF[c]) : '');
   // 为孩子办（1.23.0 B-05）：owners.事主 是孩子的称呼
   // 第五轮 F-47：填了过世的人，「祭主」那一格说的就是过世的人
   const who = { ...owners, ...xzWho(single), ...(owners.事主 ? { 事主: owners.事主 } : {}), ...(owners.女主人 ? { 女主人: owners.女主人 } : {}), ...(owners.事主 === '过世的人' ? { 祭主: '过世的人' } : {}) };
