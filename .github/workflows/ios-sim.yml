@@ -55,6 +55,11 @@ jobs:
       - name: 打开 Safari 自动化、启动 Xcode 自带的模拟器程序
         run: |
           sudo safaridriver --enable
+          # 云端第五次 safaridriver 报「Could not find Simulator.app」：它只认 /Applications/Xcode.app，指到选中的那一版并登记 Simulator.app
+          X=$(xcode-select -p | sed 's#/Contents/Developer$##')
+          if [ "$X" != /Applications/Xcode.app ] && { [ -L /Applications/Xcode.app ] || [ ! -e /Applications/Xcode.app ]; }; then sudo ln -sfn "$X" /Applications/Xcode.app; fi
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$X/Contents/Developer/Applications/Simulator.app" || true
+          ls -l /Applications/Xcode.app | tee -a "$OUT/环境.txt"
           open -a "$(xcode-select -p)/Applications/Simulator.app"
           sleep 20
       # 2026-12-11 云端第三次整体超时被取消、什么都没传上来：每步各设时限，首屏结果先单独上传

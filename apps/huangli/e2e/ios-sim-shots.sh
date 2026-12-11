@@ -45,6 +45,8 @@ for name in "${DEVS[@]}"; do
     case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
     # openurl 偶尔不返回（弹窗等），放后台、12 秒后不管它
     xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
+    # 开发服务器头一回编译慢（云端第五次今日页截到「正在排这一天的宜忌…」）：每页再等 8 秒
+    sleep 8
     xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
   done
   xcrun simctl shutdown "$udid"
