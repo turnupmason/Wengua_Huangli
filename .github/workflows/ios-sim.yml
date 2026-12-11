@@ -21,7 +21,7 @@ on:
 jobs:
   ios:
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       SITE: ${{ github.event.inputs.site || 'http://127.0.0.1:5198/,http://127.0.0.1:5271/' }}
       IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
@@ -57,14 +57,24 @@ jobs:
           sudo safaridriver --enable
           open -a "$(xcode-select -p)/Applications/Simulator.app"
           sleep 20
+      # 2026-12-11 云端第三次整体超时被取消、什么都没传上来：每步各设时限，首屏结果先单独上传
       - name: 首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
+        timeout-minutes: 60
         run: node e2e/ios-fold.cjs "$SITE" "$OUT/首屏-Safari" 2>&1 | tee "$OUT/首屏-Safari.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-fold
+          path: ios-check
+          retention-days: 14
       - name: 逐页截图（真 Safari，iOS 模拟器）
         continue-on-error: true
+        timeout-minutes: 25
         run: bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 编译问卦•黄历 App（模拟器用，不签名）
         continue-on-error: true
+        timeout-minutes: 25
         run: |
           npm run build:app
           npx cap sync ios
@@ -73,6 +83,7 @@ jobs:
             2>&1 | tail -40 | tee "$OUT/App编译.log"
       - name: App 装进各机型打开截图
         continue-on-error: true
+        timeout-minutes: 15
         run: |
           APP=$(find build/Build/Products -name "*.app" -maxdepth 3 | head -1)
           echo "App：$APP" | tee "$OUT/App截图.log"

@@ -35,6 +35,7 @@ for name in "${DEVS[@]}"; do
   fi
   if [ -z "$udid" ]; then echo "$name" >> "$OUT/missing.txt"; echo "没有机型：$name"; continue; fi
   echo "== $name ($udid)"
+  xcrun simctl shutdown all 2>/dev/null
   xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
@@ -42,7 +43,8 @@ for name in "${DEVS[@]}"; do
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
     case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
-    xcrun simctl openurl "$udid" "$url"; sleep 12
+    # openurl 偶尔不返回（弹窗等），放后台、12 秒后不管它
+    xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
     xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
   done
   xcrun simctl shutdown "$udid"
