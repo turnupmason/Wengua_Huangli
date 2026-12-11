@@ -275,6 +275,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     }
     // 冲到不主事的家人、主祭的人（只提醒）：冲煞一句已点名（chongLine names），不再说一遍，也不误写成「房子朝向有些不利」
     if (/^只提醒：日支\S冲/.test(n)) continue;
+    // 天比地冲是同一个人的同一个冲（升降一句已写「相冲」），不再说成「一处小不合（只提醒）」（换资料复走 w8 爸妈家）
+    if (/^天比地冲/.test(n) && [...(z?.xz?.veto ?? []), ...(z?.xz?.minor ?? [])].some((x) => /^日支\S冲/.test(x))) continue;
     const k = xzShort(n, o.grave);
     if (/^不动工只提醒|^只提醒：/.test(n)) noWork.push(k || '房子朝向有些不利');
     else items.push({ code: '', text: `和${fam}的配合有一处小不合（${k ? `${k}，` : ''}只提醒）` });
@@ -507,12 +509,19 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
   const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);
   const hl = isGood(o.judged) ? hoursLine(o.hours, ban, o.win, o.ev) : undefined;
+  // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
+  const ow = o.owners ?? {};
+  const counted = new Set([...(o.judged.zonghe?.xz?.veto ?? []), ...(o.judged.zonghe?.xz?.minor ?? [])].flatMap((x) => {
+    const m = /^日支\S冲(事主|女主人|女命|祭主|亡命)本命(\S)$/.exec(x) ?? /^(事主|女主人|女命|祭主|亡命)\S(\S)命与日柱\S+天克地冲$/.exec(x);
+    const n = m ? ow[m[2]] ?? ow[m[1]] : undefined;
+    return n === '我们俩' || n === '你们俩' ? [ow.事主, ow.女主人] : [n];
+  }));
   const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win, { fam: o.fam, shop: o.shop, grave: o.grave }) : '';
   return {
     why,
     heed: items.map((x) => x.text).filter(Boolean).join('；'),
     heedCodes: items.map((x) => x.code).filter(Boolean).join('.'),
-    chong: chongLine(o.judged.ganzhi, { ...o.chong, ...chongRule(o.judged.cautions, o.grave && o.jiaWord === '过世的人') }),
+    chong: chongLine(o.judged.ganzhi, { ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, o.grave && o.jiaWord === '过世的人') }),
     hours: hl && hx ? `${hl}（${hx}，介意的可避开）` : hl,
     fang: o.fang ? `方位：${o.fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}` : '',
     // 第六轮 E-28：详情提醒胎神的（家有孕妇、动房子的事），分享也带，和今日分享同一句

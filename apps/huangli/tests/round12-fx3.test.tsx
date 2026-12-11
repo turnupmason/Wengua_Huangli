@@ -29,6 +29,7 @@ export function oneSay(t: string): string[] {
   }
   if (count(t, '不动工就不受影响') > 1) bad.push('「不动工就不受影响」说了两遍');
   if (/最多只算「凶」/.test(t) && /已按降一等算/.test(t)) bad.push('封顶凶又说已按降一等算');
+  if (/相冲，(最多只算|降一等)/.test(t) && /天比地冲，只提醒/.test(t)) bad.push('同一个冲又说成天比地冲只提醒');
   for (const m of t.match(/[^；\n]*当天留意即可/g) ?? []) if (count(t, m) > 1) bad.push(`「${m}」说了两遍`);
   if (count(t, '当天留意即可') > 1) bad.push('「当天留意即可」说了两遍');
   return bad;
@@ -77,6 +78,18 @@ describe('s4 新发现 2：搬家「只搬进去、不动工就不受影响」�
     const t = shareText(build('anchuang', '2026-12-24', K8));
     if (/不动工就不受影响/.test(t)) expect(t).toContain('只安床、不动工就不受影响');
     expect(t).not.toContain('只搬进去');
+  });
+});
+
+describe('换资料复走 w8 爸妈家：升降一句已按爸爸算的冲，不再列进「只作提醒」', () => {
+  it('搬家 12/24：外婆照点名，爸爸不再说「只作提醒」，天比地冲不再另说', () => {
+    const W8N: Jia = { ...W8, shan: '午', places: [{ name: '新房', shan: '子', newHome: true }] } as Jia;
+    for (const jia of [W8, W8N]) {
+      const t = shareText(build('banjia', '2026-12-24', jia));
+      expect(t).toContain('和爸妈家的配合：相冲，最多只算「凶」');
+      expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎），只作提醒');
+      expect(t).not.toMatch(/冲到爸爸|天比地冲/);
+    }
   });
 });
 
