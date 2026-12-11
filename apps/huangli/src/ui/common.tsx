@@ -360,6 +360,15 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   // 第六轮 B-20：按店铺、新房另算时，「房子坐的那一方」写成那一处（店铺写店门）
   const placeShop = !!placeName && !!jia.places?.some((p) => p.name === placeName && p.shop);
   const placeWord = (t: string) => (placeName ? t.replace(/房子坐的那一方（大门背后）/g, `「${placeName}」坐的那一方（${placeShop ? '店门' : '大门'}背后）`) : t);
+  const jjLines = f ? (
+    <>
+      {jiaojieOf(date, true) && <p className="leaf-jj">{brief ? jjShort(jiaojieOf(date, true)) : jieDay(jiaojieOf(date, true))}</p>}
+      {/* 第六轮 D-0023 第 2 点：交节在傍晚以后的，直说「白天仍按上个月」（jieDay；今日页首屏用 jjShort 写短）；O-01：海外当地今天已过了北京明天的交节时刻，写「当地今天几点已交节」（日子仍按北京日期） */}
+      {localJie(date) && <p className="leaf-jj">{localJie(date)}</p>}
+      {/* D-0022 第 39 点（O-12）；第六轮 O-04：海外写明节日按北京日期，就是这一天，不用再换算 */}
+      {(f.festival || f.jieqi) && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">{f.festival || f.jieqi}按北京的日期算，就是你这边日历上的这一天{f.jieqi === '冬至' ? '，做冬按这一天' : ''}。</p>}
+    </>
+  ) : null;
   return (
     <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
       <div className="leaf-ring" aria-hidden="true">
@@ -395,11 +404,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             <p className="leaf-gz">
               <span>{f.yearGanzhi}年</span>　<span>{f.monthGanzhi}月</span>　<b>{f.ganzhi}日</b>
             </p>
-            {jiaojieOf(date, true) && <p className="leaf-jj">{brief ? jjShort(jiaojieOf(date, true)) : jieDay(jiaojieOf(date, true))}</p>}
-            {/* 第六轮 D-0023 第 2 点：交节在傍晚以后的，直说「白天仍按上个月」（jieDay；今日页首屏用 jjShort 写短）；O-01：海外当地今天已过了北京明天的交节时刻，写「当地今天几点已交节」（日子仍按北京日期） */}
-            {localJie(date) && <p className="leaf-jj">{localJie(date)}</p>}
-            {/* D-0022 第 39 点（O-12）；第六轮 O-04：海外写明节日按北京日期，就是这一天，不用再换算 */}
-            {(f.festival || f.jieqi) && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">{f.festival || f.jieqi}按北京的日期算，就是你这边日历上的这一天{f.jieqi === '冬至' ? '，做冬按这一天' : ''}。</p>}
+            {/* 第三次回归 U-1：今日页（brief）这几行交节说明挪到宜忌下面，首屏先露出宜第一行；其他页照旧 */}
+            {!brief && jjLines}
             {/* 第五轮 H-37：立春到春节之间（或春节到立春之间）页头的年和民间说的不一样 */}
             {/* 第二次回归 U-1（2026-12-11）：今日页这句「立春到春节之间的年份」挪到宜忌下面，首屏四样先露出来 */}
             <p className="leaf-tags">
@@ -486,6 +492,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
                 <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '' : '无特别所忌'} note={jiNote} allBad={allBad} />
                 {xiang && <p className="leaf-xiang">{xiang}</p>}
                 {brief && folkYear(f) && <p className="leaf-xiang">{folkYear(f)}</p>}
+                {brief && jjLines}
               </div>
             );
             return foldYiji ? <details className="leaf-foot-more"><summary>这一天通用的宜忌（不论办什么事，点开看）</summary>{yj}</details> : yj;

@@ -596,10 +596,11 @@ export function jieText(date: string): string {
   if (!mon) return `${jieClock(s)}交${name}（中气，不换月）`;
   const prev = `${name === '立春' ? '上一年的' : ''}${JIE_MONTH[MONTH_ORDER[(MONTH_ORDER.indexOf(name) + 11) % 12]]}`;
   // 第五轮 G-73：不再列「交节以前的子时到亥时（亥时有一部分在交节以后）」，直说几点以前
+  // 第三次回归 t1 新发现 4：当地整天在交节以前的，写明日子照北京时间、时辰照当地钟点，不然「日子按新月、时辰按旧月」读着绕
   // 第二次回归 O-02：海外按当地钟点说（与时辰盘同一时区）；当地整天都在交节以后（以前）的直说
   const jm = jieMinOf(date, s);
   const sh = !!jieShift(date);
-  const tail = !sh ? `当天${hm2(jm)}以前仍属${prev}` : jm < 0 ? '当地这一整天都在交节以后' : jm >= 1440 ? `当地这一整天都还在交节以前，时辰仍属${prev}` : `当地当天${hm2(jm)}以前仍属${prev}`;
+  const tail = !sh ? `当天${hm2(jm)}以前仍属${prev}` : jm < 0 ? '当地这一整天都在交节以后' : jm >= 1440 ? `当地这一整天的时辰都还在交节以前，时辰仍按${prev}看（日子照北京时间换月，时辰照当地钟点）` : `当地当天${hm2(jm)}以前仍属${prev}`;
   return `${jieClock(s)}交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；${tail}`;
 }
 /** 定的时辰整个在交节以前（手填了钟点的按钟点）：true。没定时辰、不是换月的交节日、跨着交节或在交节以后：false。 */

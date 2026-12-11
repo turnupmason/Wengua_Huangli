@@ -40,6 +40,10 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(jieClient('2027-01-05')).not.toContain('交节前后');
     expect(preJieHour('2027-01-05', '子时')).toBe(false);
   });
+  it('当地整天都在交节以前的，写明日子照北京时间、时辰照当地钟点（第三次回归 t1 新发现 4）', () => {
+    setJieShift(() => 200); // 假设当地比北京快 200 分钟：北京 22:10 交节，当地已是次日 1:30
+    expect(jieText('2027-01-05')).toContain('日子按十二月（丑月）论；当地这一整天的时辰都还在交节以前，时辰仍按十一月（子月）看（日子照北京时间换月，时辰照当地钟点）');
+  });
   it('同一天跨页：选日子与日课候选卡的「能用的时辰」同一句（都注当地时间）', () => {
     const d = eventMonth('2027-01', 'banjia', undefined, undefined, LA).days.find((x) => x.date === '2027-01-05')!;
     const late = d.cautions.find((c) => LATE_RE.test(c))!;

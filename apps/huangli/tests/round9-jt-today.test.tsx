@@ -301,3 +301,15 @@ describe('交节时刻、时区（O-01、O-04、O-05、O-07）', () => {
 describe('杂项', () => {
   it('leafTags 黄道日宜栏空照旧不挂吉利', () => expect(leafTags({ huangHei: '黄道', jianchu: '平', yi: [], ji: [] })[0].text).toBe('黄道日'));
 });
+
+describe('第三次回归 U-1：手机首屏四样先露出', () => {
+  it('今日页交节说明挪到宜忌下面（宜第一行在它前面）', async () => {
+    const r = await page('2027-01-05');
+    const jj = r.container.querySelector('.leaf-jj');
+    const yi = r.container.querySelector('.leaf-yiji .is-yi');
+    expect(jj?.textContent).toMatch(/交小寒/);
+    expect(yi).not.toBeNull();
+    expect(yi!.compareDocumentPosition(jj!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(r.container.querySelector('.leaf-yiji .leaf-jj')).not.toBeNull();
+  });
+});

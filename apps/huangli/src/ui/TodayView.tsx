@@ -172,6 +172,17 @@ function TopHours({ z }: { z: AlmanacZiliao }) {
   return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>{text} ›</button></p>;
 }
 
+// 第三次回归 t1 新发现 1：平滑滚动偶尔被展开后的重排打断、停在半路；等展开排好再滚，0.8 秒后还不在屏上就直接跳过去
+function scrollToAsk() {
+  setTimeout(() => {
+    const el = document.querySelector<HTMLElement>('.today-ask');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const r = el?.getBoundingClientRect();
+      if (el && r && (r.top < -4 || r.top > window.innerHeight * 0.5)) el.scrollIntoView({ block: 'start' });
+    }, 800);
+  }, 60);
+}
 /** onDate：翻日记进浏览器历史，按返回键能退回前一天（AI 用户 u5）。bad：地址里不能查的日期。 */
 /** onPick 带上正在看的那天（第五轮 H-26：翻到明天再点「理发」，跳去的是今天）。 */
 export function TodayView({ date: initial, onDate, onPick, member = false, free = false, bad }: { date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
@@ -220,7 +231,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     <div className="today-page">
       <h1 className="sr">{cnDate(date)} 黄历</h1>
       {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
-      <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); requestAnimationFrame(() => document.querySelector('.today-ask')?.scrollIntoView({ behavior: 'smooth' })); }} />
+      <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} />
       <div className="today-main">
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
