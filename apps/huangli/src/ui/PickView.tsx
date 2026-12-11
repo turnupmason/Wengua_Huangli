@@ -501,7 +501,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         if (selected && next && next !== selected) notify(`${why ? `${why}：` : ''}原来选的${md(selected)}${was ? `现在是「${tierOf(was)}」，` : ''}不合适，已换到${md(next)}`);
         else if (why) notify(`${why}，往下看`);
         setSelected(next);
-      } else if (why) notify(`${why}：原来选的${md(selected!)}${!was ? '仍可以' : isGood(was) ? `仍可以（「${tierOf(was)}」）` : `仍是「${tierOf(was)}」，只能算退一步的选择`}`); // 第七轮 R7（u3）：凶的不说「仍可以」
+      } else if (why) notify(`${why}：原来选的${md(selected!)}${!was ? '仍可以' : isGood(was) ? `仍可以（「${tierOf(was)}」）` : `仍是「${tierOf(was)}」，只能算退一步的选择`}${URGENT_SANG.has(event as EventId) && rank.best[0] && rank.best[0].date !== selected ? `；离今天最近能用的是${md(rank.best[0].date)}，见下面` : ''}`); // 第七轮 R7（u3）：凶的不说「仍可以」；R11（k23）：丧事留在原来那天时点出最近能用的
     } else {
       const next = selectionForMonth(month, { marking: marking && member, candidates, today: todayStr });
       // 第六轮回归 F-23：填坟的朝向、过世的人的生日后跳日子，说原来那天怎样、跳到哪天
@@ -896,7 +896,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {!FEN_NO_EV.has(event) && (
                 <label>
                   <span>{FEN_ZUO.replace('）', '，选填）')}：墓碑背后那一方。坐北朝南（碑面朝南）就是子山</span>
-                  <select aria-label="坟背靠的方向（坐山，24 个方向）" value={fen} onChange={(e) => { setFen(e.target.value); writeLocal('huangli.fen', e.target.value || null); jumpWhy.current = '已按坟背靠的方向重新挑好'; setAutoPick('month'); }}>
+                  <select aria-label="坟背靠的方向（坐山，24 个方向）" value={fen} onChange={(e) => { setFen(e.target.value); writeLocal('huangli.fen', e.target.value || null); jumpWhy.current = '已按坟背靠的方向重新挑好'; setAutoPick('event'); /* 第七轮 R11（k23）：同填过世的人，原来选的仍能用就留着 */ }}>
                     <option value="">不知道／不填</option>
                     {SHAN_RING.map((s) => <option key={s} value={s}>坐{menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir}、碑面朝{menXiang(s).dir}（{s}山）</option>)}
                   </select>
