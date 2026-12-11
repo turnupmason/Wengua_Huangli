@@ -7,7 +7,9 @@ import { eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
 import { isGood, tierOf, type AlmanacJudgedData, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { downWhy, tierWhy, xzOwners } from '../src/domain/plain';
 import { bestWhy, worstWhy } from '../src/domain/rank';
-import { chongLine, chongOf, dayShareLines, heedFromCodes, saidInTier, snapChongLine, shareText, type DayShareOpts } from '../src/domain/share';
+import { chongLine, chongOf, dayShareLines, detailCautions, heedFromCodes, hunSaid, saidInTier, snapChongLine, shareText, tierLine, type DayShareOpts } from '../src/domain/share';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { recMind } from '../src/domain/hourSay';
 import { pickArgs, ZANG_EVENTS } from '../src/services/pickArgs';
 import { shareFam, type Jia } from '../src/services/jia';
@@ -183,6 +185,66 @@ describe('fx3 照实记录①：落地页冲一句和分享文字、选日子详
     });
 });
 
+describe('附带 1：升降一句同一处（坟、房子）只说一次开头', () => {
+  const cnt = (t: string, x: string) => t.split(x).length - 1;
+  it('原步骤：T1 坟午 安葬 12/18「坟背靠的方向（坐山）这个月犯三煞、和它相冲」', () => {
+    expect(tierLine(build('anzang', '2026-12-18', T1, { wang: '1956-03-10', fen: '午' }).j, { grave: true, single: true })).toContain('坟背靠的方向（坐山）这个月犯三煞、和它相冲');
+  });
+  // 换资料：葬事（坟午、坟卯、只填过世的人坟子），山重类（修造坐子、动土坐午、上梁坐卯）、搬家坐酉
+  const cases: [EventId, Jia, { wang?: string; fen?: string }][] = [
+    ['anzang', T1, { wang: '1956-03-10', fen: '午' }], ['anzang', T2, { wang: '1949-12-01', fen: '卯' }], ['anzang', {} as Jia, { wang: '1970-08-08', fen: '子' }],
+    ['xiuzao', { name: '我', single: true, sex: '男', birth: '1975-07-07', shan: '子' } as Jia, {}], ['dongtu', { name: '我', single: true, sex: '女', birth: '1979-08-08', shan: '午' } as Jia, {}],
+    ['shangliang', T1, {}], ['banjia', T2, {}], ['dongtu', K13, {}],
+  ];
+  for (const [ev, jia, x] of cases)
+    it(`${ev} ${jia.name ?? '只填过世的人'} 2026-12～2027-03 逐日`, () => {
+      for (const m of ['2026-12', '2027-01', '2027-02', '2027-03']) {
+        const { a, o } = build(ev, `${m}-01`, jia, x);
+        for (const j of eventMonth(m, ev, a.couple, a.zhu).days as AlmanacJudgedData[]) {
+          const l = tierLine(j, { grave: o.grave, single: o.single, owners: o.owners, jiaWord: o.jiaWord }); // 分享升降一句（dayShareLines 同一份）
+          for (const h of ['坟背靠的方向（坐山）', '房子朝向']) expect(cnt(l, h), `${ev} ${j.date} ${l}`).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+  it('修造坐子 3/16、动土坐午 2/14（改前「和房子朝向相冲」重说）', () => {
+    const a = build('xiuzao', '2027-03-16', { name: '我', single: true, sex: '男', birth: '1975-07-07', shan: '子' } as Jia);
+    expect(dayShareLines(a.o).why.join('\n')).toContain('房子朝向今年被年份五行所克、和它相冲');
+    const b = build('dongtu', '2027-02-14', { name: '我', single: true, sex: '女', birth: '1979-08-08', shan: '午' } as Jia);
+    expect(dayShareLines(b.o).why.join('\n')).toContain('房子朝向今年逢阴府太岁、和它相冲');
+  });
+});
+
+describe('附带 2：婚嫁详情、日课单「留意」和分享同一口径（降等理由已列的妨翁姑／父母、刑新人不再说）', () => {
+  it('hunSaid 认服务器原文（「这个月（节气月十二月）对公婆」），归忌、往亡不归它管', () => {
+    expect(hunSaid('十二月妨翁姑（无翁姑或父母者不忌）', ['这个月（节气月十二月）对公婆不利，降一等'])).toBe(true);
+    expect(hunSaid('正月妨父母（无翁姑或父母者不忌）', ['这个月（节气月正月）对新娘的父母不利，降一等'])).toBe(true);
+    expect(hunSaid('十二月妨翁姑（无翁姑或父母者不忌）', [])).toBe(false); // 勾了公婆已不在：不降等，提醒照留
+    expect(hunSaid('未日与女方本命（属狗）相刑：《剋择讲义》称有三合、六合、贵人可化', ['这天刑新娘的生肖（属狗），不宜'])).toBe(true);
+    expect(hunSaid('归忌日：……', ['逢忌搬家的日子（归忌）'])).toBe(false);
+  });
+  // 原资料 T3（1/23 以妻子为主、2/21 以新郎为主）；换张哥家（夫妻）、阿哲／小雨，勾「公婆已不在」的提醒照留
+  const K11: Jia = { name: '我们俩', engaged: true, nanName: '阿哲', nvName: '小雨', birth: '1998-05-20', nvBirth: '2000-08-16', lead: '丈夫', noHouse: true } as Jia;
+  for (const [name, jia, bride, groom] of [['T3', T3('妻子'), '戌', '未'], ['张哥家', K13, '戌', '未'], ['阿哲／小雨', K11, '辰', '午']] as const)
+    it(`${name} 2027-01～06 逐日：降等理由里有的，详情留意不再说；没降等的照说`, () => {
+      for (const m of ['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06']) {
+        const { a } = build('jiaqu', `${m}-01`, jia, { bride, groom });
+        for (const j of eventMonth(m, 'jiaqu', a.couple, a.zhu).days as AlmanacJudgedData[]) {
+          const left = detailCautions(j, 'jiaqu').filter((c) => !hunSaid(c.raw, j.zonghe?.why ?? []));
+          const why = (j.zonghe?.why ?? []).join('\n');
+          if (/这个月（[^）]*）对公婆不利/.test(why)) expect(left.map((c) => c.text).join(''), j.date).not.toMatch(/出嫁对公婆不利/);
+          if (j.cautions.some((c) => /月妨翁姑/.test(c)) && !/对公婆不利/.test(why)) expect(left.map((c) => c.text).join(''), j.date).toMatch(/出嫁对公婆不利/);
+        }
+        const free = eventMonth(m, 'jiaqu', { ...a.couple!, noWengGu: true, noFumu: true }, a.zhu).days as AlmanacJudgedData[];
+        for (const j of free) if (j.cautions.some((c) => /月妨(翁姑|父母)/.test(c))) expect(detailCautions(j, 'jiaqu').filter((c) => !hunSaid(c.raw, j.zonghe?.why ?? [])).some((c) => /出嫁对/.test(c.text)), j.date).toBe(true);
+      }
+    });
+  it('日课单（候选卡、两日比较、核对单）共用 tsCauDup，接了 hunSaid', () => {
+    const pro = readFileSync(resolve(__dirname, '../src/ui/ProView.tsx'), 'utf8');
+    expect(pro).toMatch(/const tsCauDup = [^\n]*\|\| hunSaid\(x, d\.zonghe\?\.why \?\? \[\]\)/);
+    expect(pro.match(/\.filter\(\(x\) => !tsCauDup\(x, [dj]\)\)/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('页面（组件）：同一屏同一说法', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -237,6 +299,16 @@ describe('页面（组件）：同一屏同一说法', () => {
     expect(t).not.toContain('最近的周末好日子是');
     r.unmount();
   }, 60_000);
+  it('附带 2：婚嫁详情 T3 1/23（以妻子为主）、2/21（以新郎为主）留意不再说妨公婆／父母、刑新娘，✕ 照列', async () => {
+    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利，降一等'], ['2027-02-21', '丈夫', '刑新娘的生肖（属狗），不宜']] as const) {
+      const r = await open('jiaqu', d, T3(lead), {}, { bride: '戌', groom: '未' });
+      const notes = [...r.container.querySelectorAll('.alm-verdict *')].map((x) => x.textContent ?? '').filter((x) => x.startsWith('· 留意'));
+      for (const n of notes) expect(n).not.toMatch(/出嫁对(公婆|女方的父母)不利|和女方的生肖（属狗）相刑/);
+      expect(r.container.querySelector('.alm-verdict')?.textContent).toContain(want);
+      r.unmount();
+      localStorage.clear();
+    }
+  }, 120_000);
   it('pk3：k13 装修 12/18、T3 订婚 2/8 的「也可以」备选不叫人避开，逐时说明同一个时辰也一样', async () => {
     for (const [ev, d, jia] of [['zhuangxiu', '2026-12-18', K13], ['dinghun', '2027-02-08', T3('丈夫')]] as const) {
       const r = await open(ev, d, jia);

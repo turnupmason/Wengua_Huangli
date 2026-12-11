@@ -188,7 +188,14 @@ export function noHourSay(j: Pick<AlmanacJudgedData, 'cautions' | 'zonghe'>): st
 const PLACE_KIND = /朝向|坐山|^消灭日/;
 /** 同一处说了几件（「坟背靠的方向（坐山）今年逢岁破、坟背靠的方向（坐山）今年逢坐三煞」）只说一次开头。 */
 // 第二次回归 s4 新发现 2：「房子朝向今年逢岁破、房子朝向今年逢坐三煞」也只说一次「房子朝向」
-const foldKinds = (ks: string[]) => ks.map((k, i) => { const p = /^(.+?）|房子朝向|店门朝向)/.exec(ks[0])?.[0]; return i && p && k.startsWith(p) ? k.slice(p.length) : k; }).join('、');
+// 第三次回归 t2 附带：「坟背靠的方向（坐山）这个月犯三煞、和坟背靠的方向（坐山）相冲」→「……犯三煞、和它相冲」（房子朝向同）；以这一处开头的排前面
+const PLACE_HEAD = /坟背靠的方向（坐山）|房子朝向|店门朝向/;
+const foldKinds = (ks0: string[]) => {
+  const p = PLACE_HEAD.exec(ks0.join('、'))?.[0];
+  if (!p) return ks0.join('、');
+  const ks = [...ks0.filter((k) => k.startsWith(p)), ...ks0.filter((k) => !k.startsWith(p))];
+  return ks.map((k, i) => (i && ks[0].startsWith(p) ? (k.startsWith(p) ? k.slice(p.length) : k.replace(p, '它')) : k)).join('、');
+};
 export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean } = {}): string {
   const z = j.zonghe;
   if (!z) return '';
@@ -247,10 +254,12 @@ export function saidInTier(raw: string, why: string[]): boolean {
   const wg = /^(气往亡|往亡|归忌)日/.exec(raw)?.[1];
   if (wg) return new RegExp(wg === '往亡' ? '(?<!气)往亡' : wg).test(t);
   const fang = /^\S+月妨(翁姑|父母)/.exec(raw)?.[1];
-  if (fang) return t.includes(`这个月对${fang === '翁姑' ? '公婆' : '新娘的父母'}`);
+  if (fang) return new RegExp(`这个月(（[^）]*）)?对${fang === '翁姑' ? '公婆' : '新娘的父母'}`).test(t); // 分享写短（这个月对公婆），详情、日课单照服务器原文（这个月（节气月十二月）对公婆）
   const xing = /^\S日与(女方|男方)本命（属(.)）相刑/.exec(raw);
   return !!xing && t.includes(`刑${xing[1] === '女方' ? '新娘' : '新郎'}的生肖（属${xing[2]}）`);
 }
+/** 婚嫁的妨翁姑／父母、刑新人：服务器降等理由（zonghe.why）已列了的，详情、日课单的「留意」不再说一遍（第三次回归 t2 附带：和分享同一口径）。归忌、往亡另有规矩（wgFirst），不在这里。 */
+export const hunSaid = (raw: string, why: string[]) => !/^(气往亡|往亡|归忌)日/.test(raw) && saidInTier(raw, why);
 export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {}): HeedItem[] {
   const z = j.zonghe;
   const fam = o.fam ?? '家里人';
