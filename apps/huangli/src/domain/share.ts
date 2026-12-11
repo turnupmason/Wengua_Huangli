@@ -444,7 +444,8 @@ export function todayHoursShort(hours?: ZiliaoHour[]): string | undefined {
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
 /** night：理发、洗澡、看病、考试里这天时段没有能用时辰的（交节当天，和今日页总评同一份，第七轮 J3）。 */
-export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string; night?: EventId[] };
+/** chong：按我家这天冲到谁那一句（今日页顶上同一句，第七轮 k9：页面说冲属龙，分享没提）。 */
+export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'tiers'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   const o = { night: more.night };
@@ -458,7 +459,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
   const goodRaw = yiTop(goodYi(leaf.yi, leaf.tiers));
   const good = goodRaw.map(showLabel);
-  const black = leaf.huangHei === '黑道' && !leaf.ji.includes('诸事不宜') && !laoJi(leaf.ji) && (good.length > 0 || (!leaf.yi.length && !smallOff(leaf.tiers, o).length));
+  // 第七轮 k9：页面总评是「不算吉日，但宜……」的，分享照页面这一句（不另写「今天宜……」）；黑道日的「今天宜」只替「不太吉利」那一种（D-0022 第 34 点）
+  const black = !s.text.startsWith('总的来说：不算吉日') && leaf.huangHei === '黑道' && !leaf.ji.includes('诸事不宜') && !laoJi(leaf.ji) && (good.length > 0 || (!leaf.yi.length && !smallOff(leaf.tiers, o).length));
   return {
     date: day,
     week,
@@ -480,7 +482,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     chongsha: leaf.chong ? `冲${leaf.chong}（${leaf.chongGanzhi}），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
     taishen: taishen ? `${taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）。` : '',
-    mine: mine ? MINE_NOTE : '',
+    mine: [more.chong, mine ? MINE_NOTE : ''].filter(Boolean).join('；'),
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
 }

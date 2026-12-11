@@ -435,3 +435,39 @@ describe('J14（第七轮 k6）：加了孩子，理发等「为谁办」没选�
     }, 90000);
   }
 });
+
+describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复制文字同一句，并说冲谁；常看后面不多出不带等级的按钮', () => {
+  const K9: Jia = { name: '我', single: true, sex: '男', birth: '2000-08-15', noHouse: true, places: [{ name: '工作室', shan: '子', shop: true, partner: { name: '老王', year: 1980 } }] } as Jia;
+  for (const [name, jia, free] of [['k9 会员', K9, false], ['k9 免费', K9, true], ['x18 会员', X18, false], ['不填', undefined, false]] as const) {
+    it(`${name}：复制文字第二行＝页面总评；冲到我家的人，分享也说`, async () => {
+      const r = await today('2026-12-14', { jia, free });
+      const sum = /总的来说：([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
+      const share = await shareOf(r);
+      expect(share.split('\n')[1]).toBe(sum);
+      if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
+      else expect(share).not.toMatch(/这天(正)?冲我/);
+      const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
+      expect(btns.filter((t) => !/(上吉|次吉|平|凶|大凶)$/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
+      r.unmount();
+    }, 30000);
+  }
+});
+
+describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——撕页总评、忌栏不一刀「大事别办」', () => {
+  const JIE: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1986-04-04', nvBirth: '1988-10-10', lead: '妻子', shan: '子', kids: [{ name: '宝宝', birth: '2026-11-20', sex: '男' }], elders: [{ name: '奶奶', year: 1940 }], places: [{ name: '奶茶店', shan: '卯', shop: true, partner: { name: '老李', year: 1985 } }] } as Jia;
+  it('选日子签约 1/21 与今日 1/21：签约可以办，同页不说「大事别办」，说签约仍可办', async () => {
+    const p = await pick('qiyue', '2027-01-21', { jia: JIE });
+    const v = T(p, '.alm-verdict-head');
+    expect(v).toMatch(/次吉/); // 第七轮 k10 复现：和姐姐三合升到次吉
+    {
+      expect(T(p, '.leaf-sum') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
+      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*仍可办/);
+    }
+    p.unmount();
+    const r = await today('2027-01-21', { jia: JIE });
+    const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('签约'))!.textContent!;
+    expect(chip).toMatch(/吉$/);
+    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*仍可办/);
+    r.unmount();
+  }, 60000);
+});

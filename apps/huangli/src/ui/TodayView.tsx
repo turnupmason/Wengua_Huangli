@@ -9,13 +9,13 @@ import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, starPlain } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, HourClock, HourList, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, HourClock, HourList, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
-import { expecting, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, expecting, useJia, zhuFor, type Jia } from '../services/jia';
 import { JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
@@ -561,9 +561,11 @@ function TodayShare({ date, z, yiTier }: { date: string; z: AlmanacZiliao | null
     const f = await fetchLeaf(date);
     const tiers = { ...f.tiers, ...Object.fromEntries(f.yi.concat(TIER_LABELS).flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiTier(l)?.tier; return id && t ? [[id, t]] : []; })) };
     const night = (['titou', 'muyu', 'qiuyi', 'kaoshi'] as EventId[]).filter((id) => !!yiTier(EVENT_LIST.find((e) => e.id === id)!.label)?.none);
-    return { f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) };
+    // 第七轮 k9：按我家冲到谁，分享也带（今日页顶上同一句；分享人口吻，「你」写「我」）
+    const fam = chongFamily(jia, f.chongGanzhi, ymd(new Date()), f.ganzhi).map((h) => ({ ...h, name: h.name === '你' ? '我' : h.name }));
+    return { chong: fam.length ? chongSay(fam, f.chong, '这天') : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) };
   };
-  const args = async () => { const { f, night, mine } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const; };
+  const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}#/today?d=${date}` }] as const; };
   const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
   return <ShareButtons disabled={leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} />;
 }
