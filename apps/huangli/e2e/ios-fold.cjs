@@ -5,11 +5,19 @@
 // 机型：IOS_DEVICES 环境变量（逗号分隔，名字照 Xcode 模拟器）；默认 iPhone 17、17 Pro、17 Pro Max（18 系列尺寸相同，结果同时代表 18，创始人 2026-12-11）。没有的机型记「缺」，不悄悄跳过。
 // 限制：模拟器里的钟改不了，只量白天打开的样子；半夜那种状态看 today-fold.cjs（Mac 上 Playwright）。
 const fs = require('fs');
+const { execSync } = require('child_process');
 let wd;
 try { wd = require('selenium-webdriver'); } catch { console.error('先装：npm i --no-save selenium-webdriver'); process.exit(2); }
+// 站点可写多个，逗号分隔（如会员、免费两个开发服务器：http://127.0.0.1:5198/,http://127.0.0.1:5271/）；结果里标第几个
 const [BASE, OUT = 'ios-fold-out'] = process.argv.slice(2);
-if (!BASE) { console.error('用法：node e2e/ios-fold.cjs <站点> [输出目录]'); process.exit(2); }
-const U = BASE.replace(/#.*$/, '').replace(/\/?$/, '/');
+if (!BASE) { console.error('用法：node e2e/ios-fold.cjs <站点[,站点2]> [输出目录]'); process.exit(2); }
+const BASES = BASE.split(',').map((b) => b.trim().replace(/#.*$/, '').replace(/\/?$/, '/'));
+// 机型名对应的模拟器编号（同名多个取第一个），先开机再连 safaridriver：没开机时 safaridriver 报「找不到 Simulator.app」
+const udidOf = (name) => {
+  const all = JSON.parse(execSync('xcrun simctl list -j devices available').toString()).devices;
+  for (const list of Object.values(all)) for (const d of list) if (d.name === name) return d.udid;
+  return null;
+};
 fs.mkdirSync(OUT, { recursive: true });
 const DEVS = (process.env.IOS_DEVICES || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max').split(',').map((s) => s.trim()).filter(Boolean);
 // 虚构的「我家」（与 today-fold.cjs 同一套）
@@ -38,11 +46,19 @@ const log = [];
 (async () => {
   for (const dev of DEVS) {
     let driver;
+    const udid = udidOf(dev);
+    if (!udid) { log.push(`${dev} 缺（Xcode 里没有这个模拟器）`); fails.push(`${dev} 缺`); continue; }
+    try { execSync(`xcrun simctl boot ${udid}`, { stdio: 'ignore' }); } catch { /* 已开机 */ }
+    execSync(`xcrun simctl bootstatus ${udid} -b`, { stdio: 'ignore' });
+    let err = '';
+    for (let i = 0; i < 3 && !driver; i++) {
+      try {
+        driver = await new wd.Builder().forBrowser('safari').withCapabilities({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid, 'safari:deviceName': dev }).build();
+      } catch (e) { err = String(e.message || e).split('\n')[0]; await new Promise((r) => setTimeout(r, 15000)); }
+    }
+    if (!driver) { log.push(`${dev} 连不上模拟器里的 Safari：${err}`); fails.push(`${dev} 连不上`); continue; }
     try {
-      driver = await new wd.Builder().forBrowser('safari').withCapabilities({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': dev }).build();
-    } catch (e) { log.push(`${dev} 缺（模拟器里没有或开不起来：${String(e.message || e).split('\n')[0]}）`); fails.push(`${dev} 缺`); continue; }
-    try {
-      for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) {
+      for (const [bi, U] of BASES.entries()) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) {
         await driver.get(U + '#/today');
         await driver.executeScript((j) => { try { if (j) localStorage.setItem('huangli.jia.v2', j); else localStorage.removeItem('huangli.jia.v2'); } catch { /* 私密模式 */ } }, jia ? JSON.stringify({ cur: 0, sets: [jia] }) : null);
         await driver.get(U + `#/today?d=${d}`);
@@ -51,13 +67,13 @@ const log = [];
         const f = await driver.executeScript(FOUR);
         const miss = ['总评', '冲不冲', '好时辰', '宜第一行'].filter((k) => f[k] === null || f[k] > f.H);
         const bad = miss.length || f.横向 > 0 || f.残留;
-        const line = `${dev} ${jn} ${d} ${JSON.stringify(f)} ${bad ? '✗' + (miss.length ? ' 看不到：' + miss.join('、') : '') + (f.横向 > 0 ? ' 横向溢出' : '') + (f.残留 ? ' 页面露代码' : '') : '✓'}`;
+        const line = `${dev} 站点${bi + 1} ${jn} ${d} ${JSON.stringify(f)} ${bad ? '✗' + (miss.length ? ' 看不到：' + miss.join('、') : '') + (f.横向 > 0 ? ' 横向溢出' : '') + (f.残留 ? ' 页面露代码' : '') : '✓'}`;
         log.push(line);
         if (bad) fails.push(line);
-        fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-${jn}-${d}.png`, await driver.takeScreenshot(), 'base64');
+        fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-站点${bi + 1}-${jn}-${d}.png`, await driver.takeScreenshot(), 'base64');
       }
       for (const [path, label] of PAGES) {
-        await driver.get(U + path);
+        await driver.get(BASES[0] + path);
         await driver.sleep(3000);
         const t = await driver.executeScript(PAGE_CHECK);
         const line = `${dev} 页面 ${label} ${JSON.stringify(t)} ${t.横向 > 0 || t.残留 ? '✗' : '✓'}`;
@@ -65,7 +81,7 @@ const log = [];
         if (t.横向 > 0 || t.残留) fails.push(line);
         fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-页面-${label}.png`, await driver.takeScreenshot(), 'base64');
       }
-    } finally { await driver.quit(); }
+    } finally { await driver.quit(); try { execSync(`xcrun simctl shutdown ${udid}`, { stdio: 'ignore' }); } catch { /* 已关 */ } }
   }
   fs.writeFileSync(`${OUT}/ios-fold.txt`, log.join('\n') + '\n');
   console.log(log.join('\n'));

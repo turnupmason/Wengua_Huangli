@@ -558,7 +558,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
 .app .alm-pagehead :is(h1, h2) { font-weight: 700; letter-spacing: 0.04em; }
 /* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来 */
-.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { display: none; }
+.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
 .app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
 .app .pro-problems button:hover { text-decoration-color: currentColor; }
@@ -573,3 +573,33 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .ps-table .ps-c-lunar { width: 10.4em; }
 /* 顶栏产品名「问卦•黄历」：宋体全角「•」两边各收 .27em（官网同法） */
 .app .app-brand .nm-dot { margin-inline: -0.27em; }
+/* ---------- 第二次回归（2026-12-11，非界面会话经创始人授权代改，只改影响第七轮试用的三处） ---------- */
+/* U-1：手机今日页首屏四样（总评、冲不冲你、好时辰、宜第一行）要在底栏以上。改版的大日子（clamp 6.5–9.25rem）
+   盖过了 app.css 里手机收紧的规则；手机上大日子回到和星期、干支并排的大小，总评回到正文字号 */
+@media (max-width: 680px) {
+  .app .today-page .leaf-day { font-size: 3.25rem; line-height: 1; }
+  .app .today-page .leaf-sum { margin: 8px 0 2px; font-size: var(--fs-md); line-height: 1.55; }
+  .app .today-page .leaf-tags { margin-top: 6px; }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  .app .today-page .leaf-day { font-size: 2.75rem; }
+  .app .today-page .leaf-sum { font-size: var(--fs-sm); line-height: 1.5; }
+}
+@media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-day { font-size: 2.5rem; } }
+/* U-2：常看的几件一件都不收起。手机上「今天常看的」小字、常看按钮、「换」、「更多 ›」排成一股，放不下折到第二行；
+   原来左边一列标题、右边一列「更多」把按钮挤到 170px 宽，只露得下 1 件。其它快捷事项只补在「换」那一行的空处（TodayView fit） */
+@media (max-width: 680px) {
+  .app .today-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
+  .app .today-hero > p { flex: none; margin: 0 2px 0 0; }
+  .app .today-hero p b, .app .today-hero p b > span { display: inline; text-align: left; }
+  .app .today-quick, .app .today-quick > div { display: contents; }
+  .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex: 1 0 100%; }
+  .app .today-hero button:not(.more) { min-height: 40px; padding: 0 10px; }
+  .app .today-hero button.more { min-height: 40px; padding: 0 6px; }
+  .app .today-page, .app .today-main { gap: 10px; }
+}
+/* U-4：输入时收起的底栏、候选条、目录钮，输完晚 0.4 秒再出来：点输入框下面贴底的按钮时，
+   第一下不再被刚冒出来的底栏挡掉（原来失焦一瞬间底栏回来，点击落空） */
+.app .app-tabbar { transition: visibility 0s linear 0.4s; }
+.app .dj-fab { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
+.app .alm-bar { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }

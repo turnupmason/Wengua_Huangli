@@ -1,5 +1,7 @@
 # 问卦•黄历 iPhone 显示检查：在 GitHub 的 macOS 机器上用 Apple 的 Xcode iOS 模拟器跑（与 iOS 软件环境一致；创始人 2026-12-10）。
 # 触发：推到 ios-check/** 分支，或在 Actions 页手动运行。结果（文字＋截图）在本次运行的 Artifacts「ios-check」里。
+# 测的是这次推上去的代码（创始人 2026-12-11「每次要最新的」）：在这台 Mac 上用本次提交起会员、免费两个开发服务器给模拟器里的 Safari 打开，App 也用本次提交现编；
+# 手动运行时 site 填线上地址（如 https://wengualabs.com/huangli/app/）可改测线上。
 # 只读打开线上页面，不登录、不付款；App 用 Debug、不签名，只装进模拟器看。
 # 机型：iPhone 17、17 Pro、17 Pro Max；创始人 2026-12-11「17 18 这两个尺寸应该是一样的」，17 系列的结果同时代表 18 系列。
 name: iOS 模拟器显示检查
@@ -10,8 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       site:
-        description: 要测的网页版地址
-        default: https://wengualabs.com/huangli/app/
+        description: 要测的网页版地址（留空＝本次提交起的开发服务器，会员与免费两个）
+        default: ''
       devices:
         description: 机型（逗号分隔）
         default: iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max
@@ -21,7 +23,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 90
     env:
-      SITE: ${{ github.event.inputs.site || 'https://wengualabs.com/huangli/app/' }}
+      SITE: ${{ github.event.inputs.site || 'http://127.0.0.1:5198/,http://127.0.0.1:5271/' }}
       IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
       SIM_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
       OUT: ${{ github.workspace }}/ios-check
@@ -43,17 +45,24 @@ jobs:
         run: |
           npm ci
           npm i --no-save selenium-webdriver
-      - name: 打开 Safari 自动化、启动模拟器程序
+      - name: 用本次提交起开发服务器（会员 5198、免费 5271）
+        run: |
+          HUANGLI_DEV_ENTITLEMENT=member nohup npx vite --host 127.0.0.1 --port 5198 > "$OUT/dev-member.log" 2>&1 &
+          HUANGLI_DEV_ENTITLEMENT=free nohup npx vite --host 127.0.0.1 --port 5271 > "$OUT/dev-free.log" 2>&1 &
+          for i in $(seq 60); do curl -fs http://127.0.0.1:5198/ >/dev/null && curl -fs http://127.0.0.1:5271/ >/dev/null && break; sleep 2; done
+          curl -s "http://127.0.0.1:5198/" | head -c 200 || true; echo
+          git log -1 --format='测的提交：%H %s' | tee "$OUT/提交.txt"
+      - name: 打开 Safari 自动化、启动 Xcode 自带的模拟器程序
         run: |
           sudo safaridriver --enable
-          open -a Simulator
+          open -a "$(xcode-select -p)/Applications/Simulator.app"
           sleep 20
       - name: 首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
         run: node e2e/ios-fold.cjs "$SITE" "$OUT/首屏-Safari" 2>&1 | tee "$OUT/首屏-Safari.log"
       - name: 逐页截图（真 Safari，iOS 模拟器）
         continue-on-error: true
-        run: bash e2e/ios-sim-shots.sh "${SITE%/huangli/app/}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
+        run: bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 编译问卦•黄历 App（模拟器用，不签名）
         continue-on-error: true
         run: |
