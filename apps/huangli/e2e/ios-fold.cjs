@@ -28,7 +28,11 @@ const FOUR = `
   let yiLine = null;
   if (yi) { const r = document.createRange(); r.selectNodeContents(yi.firstChild || yi); const rs = r.getClientRects(); yiLine = Math.round((rs[0] || yi.getBoundingClientRect()).bottom); }
   return { 屏宽: innerWidth, 屏高: innerHeight, H: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth,
-    残留: /\\$\\{|undefined|NaN|\\[object/.test(document.body.innerText) };`;
+    残留: /\\$\\{|undefined|NaN|\\[object/.test(document.body.innerText),
+    常看显示: [...document.querySelectorAll('.today-hero .today-quick > div > button')].filter((b) => !b.hidden && b.getClientRects().length).map((b) => b.innerText.replace(/\\s+/g, '')).join('、') };`;
+// 逐页截图（视口），与首屏同一个真 Safari
+const PAGES = [['#/pick?e=chuxing&m=2027-01', '选日子-出行'], ['#/pick?e=jiaqu&m=2027-03', '选日子-婚嫁'], ['#/pick?e=banjia&m=2027-01&d=2027-01-23', '选日子-搬家详情'], ['#/pick?e=anzang&m=2027-01', '选日子-安葬'], ['#/pro', '日课单'], ['#/tuisuan', '推算'], ['#/dianji', '典籍']];
+const PAGE_CHECK = 'return { 横向: document.documentElement.scrollWidth - innerWidth, 残留: /\\$\\{|undefined|NaN|\\[object/.test(document.body.innerText) };';
 const fails = [];
 const log = [];
 (async () => {
@@ -51,6 +55,15 @@ const log = [];
         log.push(line);
         if (bad) fails.push(line);
         fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-${jn}-${d}.png`, await driver.takeScreenshot(), 'base64');
+      }
+      for (const [path, label] of PAGES) {
+        await driver.get(U + path);
+        await driver.sleep(3000);
+        const t = await driver.executeScript(PAGE_CHECK);
+        const line = `${dev} 页面 ${label} ${JSON.stringify(t)} ${t.横向 > 0 || t.残留 ? '✗' : '✓'}`;
+        log.push(line);
+        if (t.横向 > 0 || t.残留) fails.push(line);
+        fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-页面-${label}.png`, await driver.takeScreenshot(), 'base64');
       }
     } finally { await driver.quit(); }
   }

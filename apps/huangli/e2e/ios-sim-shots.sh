@@ -37,7 +37,7 @@ for name in "${DEVS[@]}"; do
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   for item in "${PAGES[@]}"; do
     url="${BASE%/}/${item%%|*}"; label="${item##*|}"
-    xcrun simctl openurl "$udid" "$url"; sleep 6
+    xcrun simctl launch "$udid" com.apple.mobilesafari "$url" >/dev/null 2>&1 || xcrun simctl openurl "$udid" "$url"; sleep 12
     xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
   done
   xcrun simctl shutdown "$udid"

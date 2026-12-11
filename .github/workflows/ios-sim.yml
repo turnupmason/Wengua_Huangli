@@ -42,8 +42,11 @@ jobs:
         run: |
           npm ci
           npm i --no-save selenium-webdriver
-      - name: 打开 Safari 自动化
-        run: sudo safaridriver --enable
+      - name: 打开 Safari 自动化、启动模拟器程序
+        run: |
+          sudo safaridriver --enable
+          open -a Simulator
+          sleep 20
       - name: 首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
         run: node e2e/ios-fold.cjs "$SITE" "$OUT/首屏-Safari" 2>&1 | tee "$OUT/首屏-Safari.log"
@@ -70,6 +73,7 @@ jobs:
             if [ -z "$udid" ]; then echo "缺：$name" | tee -a "$OUT/App截图.log"; continue; fi
             xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
             xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true
+            xcrun simctl ui "$udid" appearance light 2>/dev/null || true
             xcrun simctl install "$udid" "$APP" && xcrun simctl launch "$udid" com.wengualabs.huangli
             sleep 15
             xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-今日.png" && echo "截图：$name" | tee -a "$OUT/App截图.log"
