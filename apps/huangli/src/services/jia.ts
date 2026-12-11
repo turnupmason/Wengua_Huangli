@@ -60,10 +60,14 @@ export const FIRST_NAME = '我们家';
 /** 一个人、没自己起名时这一套叫「我」（第四轮 B-02：单身看到「按『我们家』」读着怪）。 */
 export const SINGLE_NAME = '我';
 const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
-/** 页面上说「按谁看」：一个人又没起名时说「你」，其余「『爸妈家』」（第四轮 B-02）。 */
-export const setWho = (j: Jia) => (j.single && autoName(j.name) ? '你' : j.name ? `「${j.name}」` : '你家');
+/**
+ * 页面上说「按谁看」：一家人写「『爸妈家』」（第四轮 B-02）；一个人和冲不冲、冲煞里点名的同一个叫法（jiaNames：填了称呼写称呼，没填写「你」），
+ * 不再一会儿「小周」一会儿「你」、一会儿「你」一会儿「『我自己』」（第二次回归 rH 新 4）。
+ */
+export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : j.name ? `「${j.name}」` : '你家');
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
-export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || (autoName(j.name) ? '我' : j.name!) : autoName(j.name) ? '我家' : j.name!);
+// 第二次回归 rH 新 4：一个人只用称呼或「我」（和分享里冲到谁、为谁办同一个叫法），不再用自己起的套名（「我自己」和「我」并列）
+export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || '我' : autoName(j.name) ? '我家' : j.name!);
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
 

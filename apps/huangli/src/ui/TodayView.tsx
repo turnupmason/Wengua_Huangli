@@ -3,14 +3,13 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchOften, fetchZiliao, prefetchDays, type OftenAnswer, type OftenItem } from '../services/api';
-import { pickDefaults } from '../services/pickArgs';
+import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
-import { laoJi, noTravel, starPlain, yiOrder } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useRemote } from './common';
+import { laoJi, noTravel, starPlain } from '../domain/plain';
+import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursShort } from '../domain/share';
@@ -60,27 +59,6 @@ const short = (id: EventId) => QUICK.find(([e]) => e === id)?.[1] ?? labelOf(id)
 const GOOD = new Set(['上吉', '次吉']);
 /** 「换」面板先摆出年轻人常加的几件（第六轮 H-25：考试、看病要切分组才找得到）。 */
 const OFTEN_ADD: EventId[] = [...QUICK.map(([e]) => e), 'qiuyi', 'muyu', 'qiyue', 'dinghun'].filter((e, i, a): e is EventId => IDS.has(e as EventId) && a.indexOf(e) === i) as EventId[];
-/**
- * 常看的几件这几天的等级（第六轮 D-0023 第 1 点，A-02、A-03、A-04）：和「选日子」同一个结论——同一天同一件事，
- * 按选日子默认按的人（我家、为谁办、新人、店铺）由服务器同一个判定函数算，今日页不再按通用宜忌自己判。
- * 婚嫁没选新人生肖时没有结论（选日子那边也要先选），不标。days：从 date 起 8 天（「最近的好日子」也用）。
- */
-export function useOften(date: string, ids: EventId[], n = 8) {
-  const [jia] = useJia();
-  const today = ymd(new Date());
-  const items: OftenItem[] = ids.flatMap((e) => {
-    const a = pickDefaults(e, jia, today);
-    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
-  });
-  const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
-  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items));
-  const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
-  const tierOn = (id: EventId, k = 0) => {
-    const i = items.findIndex((x) => x.e === id);
-    return ok && i >= 0 ? ok.days[k]?.tiers[i] : undefined;
-  };
-  return { ok, tierOn };
-}
 /** 宝宝满百日前（第六轮 H-26）：快捷条把「宝宝满月」提到前面。 */
 const quickFor = (kidNew: boolean) => (kidNew ? [...QUICK.filter(([e]) => e === 'manyue'), ...QUICK.filter(([e]) => e !== 'manyue')] : QUICK);
 /**
@@ -233,13 +211,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const taishenTop = expecting(jia) && ts ? taishenOnly(ts.now) : undefined;
   // 第六轮 D-0023 第 19 点（A-23）：宜栏里选日子能查的事，这天按这件事合看的等级（和选日子同一个结论）
   const leafNow = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
-  const yiIds = leafNow?.date === date ? yiOrder(leafNow.yi).map((l) => EVENT_LIST.find((e) => e.label === l)?.id).filter((x): x is EventId => !!x && IDS.has(x)).slice(0, 12) : [];
-  const yiOften = useOften(date, yiIds, 1);
-  const yiTier = (label: string) => {
-    const id = EVENT_LIST.find((e) => e.label === label)?.id;
-    const t = id && yiOften.tierOn(id);
-    return id && t ? { tier: t.tier, go: () => onPick(id, date) } : undefined;
-  };
+  // 第二次回归新发现 6：宜栏旁的等级与选日子详情页撕页同一份（common.tsx useYiTier）
+  const yiTier = useYiTier(date, onPick);
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
@@ -279,7 +252,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
         {jiaOpen && <div className="today-jia"><JiaCard lite /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
-        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}{leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天逢${laoJi(leafNow.ji) || '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : ''}</p>)}
+        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}{leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : ''}</p>)}
         <TodayShare date={date} z={z} />
       </div>
       <div className="today-side">
