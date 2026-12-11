@@ -362,6 +362,18 @@ export interface AlmanacJudgedData {
   zonghe?: AlmanacZonghe;
   /** 交节当天：交节以前（时辰在交节之前）按上个月这天的判语（1.26.0，D-0022 第 1 点；出日课定在交节前的时辰时，等级与理由按它写）。 */
   jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
+  /** 海外（第六轮 O-06 按当地钟点判时段里能用的时辰）等级和按北京时间不同的那天：北京的等级、当地这件事时段里能用的钟点（第七轮 C1，只给页面说明）。 */
+  tzDiff?: { bj: ZongTier; hours: string };
+}
+/**
+ * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
+ * 日子的干支、宜忌按北京日期；这件事能不能用按所在地的钟点。
+ */
+export function tzDiffSay(tier: string, t?: { bj: string; hours: string }, who = '你'): string {
+  if (!t || t.bj === tier) return '';
+  return TIERS.indexOf(tier as ZongTier) < TIERS.indexOf(t.bj as ZongTier)
+    ? `按${who}所在地的钟点，这天 ${t.hours}有能用的时辰，所以是「${tier}」；在国内办（按北京时间）只算「${t.bj}」`
+    : `按${who}所在地的钟点，这天这件事一般办的时段里没有能用的时辰，所以只算「${tier}」；在国内办（按北京时间）是「${t.bj}」`;
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';

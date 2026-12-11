@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EVENT_GROUPS, LATE_RE, NO_SHAN, noHourDay, sujiDay, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { EVENT_GROUPS, LATE_RE, NO_SHAN, tzDiffSay, noHourDay, sujiDay, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { HOURS_LINE, hunSaid, snapChongLine, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
@@ -24,7 +24,7 @@ import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuOf, type Jia } from '../services/jia';
-import { AlmanacLeaf, AlmanacLock, EventPicker, FIXED_DAY, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, EventPicker, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
 import { openAccount } from './AccountSheet';
@@ -620,6 +620,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     xph(d).length ? `这天${xph(d).join('、')}（只提醒，不改等级）` : '',
     // 第七轮 C12（x5）：家有孕妇，安床、安灶、搬家的最吉卡和日课单同一句胎神提醒
     jia.pregnant ? taishenHeed(d.lunarLabel, d.ganzhi, event) : '',
+    // 第七轮 C1：海外按当地钟点的等级和北京不同的那天
+    tzDiffSay(tierOf(d), d.tzDiff),
   ].filter(Boolean);
   // 第五轮 F-79：本月没有好日子时，一键打开下面的「全年可办」
   const openYear = () => { const el = document.querySelector<HTMLDetailsElement>('.alm-year'); if (el) (el.open = true), el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -906,6 +908,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                         {teaserData.best.late ? `，但${bjLocal(teaserData.best.late, teaserData.best.date)}` : ''}
                         {teaserData.best.wg?.length ? `；这天逢${teaserData.best.wg.map((w) => (w === '归忌' ? guijiSay(event === 'banjia' ? '入宅' : '') : w)).join('、')}，已降一等${teaserData.best.wg.includes('归忌') && event === 'chuxing' ? '，回老家、回程的另挑日子' : ''}` : ''}
                         {teaserData.best.ts ? `；家有孕妇：${teaserData.best.ts}` : ''}
+                        {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，免费也说一句 */}
+                        {tzDiffSay(teaserData.best.tier, teaserData.best.tzDiff) ? `；${tzDiffSay(teaserData.best.tier, teaserData.best.tzDiff)}` : ''}
                         {teaserData.best.chong ? `；这天冲${withShu(owners[teaserData.best.chong] ?? '家里另一位', animalOf(teaserData.best.chong))}，${owners[teaserData.best.chong] ?? '他'}要到场的可以另挑` : ''}
                         {KID_EVENTS.has(event) && !kidGz ? '（这是不论宝宝生日的通用结论，满月前的日子也算在内）' : ''}。
                         {/* D-0023 第 31 点：另给最近的周末好日子一天 */}
@@ -1613,6 +1617,8 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           {/* 第五轮 F-02：清明、冬至、初一十五按节令办的，放在结论第一行，不折叠 */}
           {/* 第五轮 F-01、O-01：交节以后才能用、或没有能用的时辰，紧跟结论说 */}
           {lateCau && <p className="alm-state is-error">{lateCau}</p>}
+          {/* 第七轮 C1（x18、x16）：海外按当地钟点的等级和北京不同的，结论下面直说，就近给「改按北京时间」 */}
+          <TzDiffNote text={tzDiffSay(tierOf(j), j.tzDiff)} />
           {/* 第五轮 F-05：考试、看病日子定了的，不劝人另挑 */}
           {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{ev === 'kaoshi' ? '这天不算好日子；考试、面试的日子定了就照常去，挑下面的好时辰出门。' : ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : `这天不算好日子；${ev === 'qiyue' ? '签约' : '出门'}的日子定了就照常去，挑下面的好时辰。`}</p>}
           {/* 第五轮 F-43：面试按「应试赴考」看 */}

@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { LATE_RE, isGood, menXiang, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallBad, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
@@ -535,7 +535,9 @@ export function hourHeed(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range' | '
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
 export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
   // 几部书怎么说、升降一句总在前两条，其余好处、坏处再补一条（E-26：降等原因不被截掉）
-  const why = shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, 3);
+  // 第七轮 C1：海外按当地钟点的等级和北京不同的，先说一句（收到的人多在国内）
+  const tzLine = tzDiffSay(tierOf(o.judged), o.judged.tzDiff, '分享人');
+  const why = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, 3)];
   const items = heedItems(o.judged, why, { ev: o.ev, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam });
   // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
   const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);

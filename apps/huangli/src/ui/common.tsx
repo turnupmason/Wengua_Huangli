@@ -366,7 +366,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
       {/* 第六轮 D-0023 第 2 点：交节在傍晚以后的，直说「白天仍按上个月」（jieDay；今日页首屏用 jjShort 写短）；O-01：海外当地今天已过了北京明天的交节时刻，写「当地今天几点已交节」（日子仍按北京日期） */}
       {localJie(date) && <p className="leaf-jj">{localJie(date)}</p>}
       {/* D-0022 第 39 点（O-12）；第六轮 O-04：海外写明节日按北京日期，就是这一天，不用再换算 */}
-      {(f.festival || f.jieqi) && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">{f.festival || f.jieqi}按北京的日期算，就是你这边日历上的这一天{f.jieqi === '冬至' ? '，做冬按这一天' : ''}。</p>}
+      {(f.festival || f.jieqi) && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">{f.festival || f.jieqi}按北京的日期算，就是你这边日历上的这一天{f.jieqi === '冬至' ? '，做冬按这一天' : ''}；日子的干支、宜忌按北京日期，哪件事这天能不能用按你所在地的钟点。</p>}
     </>
   ) : null;
   return (
@@ -805,6 +805,16 @@ export function AlmanacLock({ title, text, action = { label: '开通会员', onC
   );
 }
 
+/** 海外等级和北京不同的那天（第七轮 C1）：说一句，旁边就给「改按北京时间」的开关（与 WhereLine 同一个开关）。 */
+export function TzDiffNote({ text, lead = '' }: { text: string; lead?: string }) {
+  if (!text) return null;
+  return (
+    <p className="alm-why-note zl-local">
+      {lead}{text}。
+      <button type="button" className="zl-where" onClick={() => { setWhereCn(true); location.reload(); }}>在国内办事？改按北京时间 ›</button>
+    </p>
+  );
+}
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。 */
 export function WhereLine() {
   const cn = whereCn();

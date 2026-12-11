@@ -2,14 +2,14 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, starPlain } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, HourClock, HourList, TzDiffNote, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursPick, todayHoursShort } from '../domain/share';
@@ -135,6 +135,8 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
         {/* 「更多」在一排外面，不盖住按钮（第五轮 L-05） */}
         <button type="button" className="more" onClick={onMore}>更多 ›</button>
       </div>
+      {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
+      {(() => { const xs = ids.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); return xs.length ? <TzDiffNote text={xs.map(([id, t]) => `${short(id)}：${tzDiffSay(t!.tier, t!.tzDiff)}`).join('；')} /> : null; })()}
       {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
       {fixedBad.length > 0 && <p className="today-often-tip">{[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}的日子定了就照常去，挑个好时辰就行`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；')}。</p>}
       {edit && (

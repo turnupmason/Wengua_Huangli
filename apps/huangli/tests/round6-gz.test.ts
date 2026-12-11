@@ -130,11 +130,10 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     // 东京当地 23:10 才交节，白天都在交节前，仍封顶
     expect(tierOf(kaiye(tzFnOf('Asia/Tokyo')!))).toBe('平');
   });
-  it('今日宜栏、常看的几件、免费预告、出日课（同一 eventMonth）、依据页（tz 分钟）同一个判定', () => {
+  it('常看的几件、免费预告、出日课（同一 eventMonth）、依据页（tz 分钟）同一个判定；撕页宜栏照书按北京日期（第七轮 C1）', () => {
     expect(leafOf('2027-01-05').yi.some((x) => x.startsWith('开业'))).toBe(false);
-    expect(leafOf('2027-01-05', undefined, LA).yi.some((x) => x.startsWith('开业'))).toBe(true);
-    expect(leafOf('2027-01-05', undefined, LA).tiers?.kaiye).toBe('上吉');
-    expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], LA).days[0].tiers[0]).toEqual({ tier: '上吉' });
+    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).body).toEqual(leafOf('2027-01-05'));
+    expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], LA).days[0].tiers[0]).toEqual({ tier: '上吉', tzDiff: { bj: '平', hours: '7–11 点' } });
     expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }]).days[0].tiers[0]).toEqual({ tier: '平', none: true });
     expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01', undefined, LA).best?.date).toBe('2027-01-05');
     expect(tierOf(basisOf('2027-01-05', 'kaiye', undefined, undefined, -960).judged!)).toBe('上吉');
@@ -152,7 +151,7 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     expect(tierOf((ev.body as AlmanacEventAnswer).days[4])).toBe('上吉');
     expect(answerMember({ kind: 'event', month: '2027-01', event: 'kaiye', tzn: 'x y' }).status).toBe(400);
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).status).toBe(200);
-    expect(answerOften({ d: '2027-01-05', items: [{ e: 'kaiye' }], tzn: 'America/Los_Angeles' }).body).toEqual({ days: [{ date: '2027-01-05', tiers: [{ tier: '上吉' }] }] });
+    expect(answerOften({ d: '2027-01-05', items: [{ e: 'kaiye' }], tzn: 'America/Los_Angeles' }).body).toEqual({ days: [{ date: '2027-01-05', tiers: [{ tier: '上吉', tzDiff: { bj: '平', hours: '7–11 点' } }] }] });
   });
 });
 

@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { answerMember, eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
-import { isGood, noHourDay, tierOf, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
+import { isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { fetchTeaser, zhuWire } from '../src/services/api';
 import { pickDefaults } from '../src/services/pickArgs';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
@@ -275,5 +275,50 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
     expect(a.couple?.brideGz && a.couple?.groomGz).toBeTruthy();
     const t = await fetchTeaser('2027-02', 'jiaqu', TODAY, a.couple, a.zhu);
     expect(t.best).toMatchObject({ date: '2027-02-21', tier: '上吉' });
+  });
+});
+
+describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌照书按北京日期；不同的那天才说一句', () => {
+  const ZONES = { 洛杉矶: 'America/Los_Angeles', 伦敦: 'Europe/London', 东京: 'Asia/Tokyo', 北京: 'Asia/Shanghai' } as const;
+  it('等级符合 O-06：小寒 2027-01-05 开业——洛杉矶上吉、北京与东京平；平常日各地相同', () => {
+    const t = (z: string, d: string, e: 'kaiye' | 'banjia' = 'kaiye') => eventMonth(d.slice(0, 7), e, undefined, undefined, tzFnOf(z)!).days.find((x) => x.date === d)!;
+    expect(tierOf(t(ZONES.洛杉矶, '2027-01-05'))).toBe('上吉');
+    expect(tierOf(t(ZONES.东京, '2027-01-05'))).toBe('平');
+    expect(tierOf(t(ZONES.北京, '2027-01-05'))).toBe('平');
+    for (const z of Object.values(ZONES)) expect(tierOf(t(z, '2027-01-16'))).toBe(tierOf(t(ZONES.北京, '2027-01-16')));
+  });
+  it('说明只在和北京不同的那天出现（2027-01、2027-02 × 开业、搬家、出行 × 四地）', () => {
+    for (const [zn, z] of Object.entries(ZONES))
+      for (const e of ['kaiye', 'banjia', 'chuxing'] as const)
+        for (const m of ['2027-01', '2027-02']) {
+          const bj = eventMonth(m, e).days;
+          for (const d of eventMonth(m, e, undefined, undefined, tzFnOf(z)!).days) {
+            const b = bj.find((x) => x.date === d.date)!;
+            const diff = tierOf(d) !== tierOf(b);
+            expect(!!d.tzDiff, `${zn} ${e} ${d.date}`).toBe(diff);
+            expect(!!tzDiffSay(tierOf(d), d.tzDiff), `${zn} ${e} ${d.date}`).toBe(diff);
+            if (diff) expect(d.tzDiff!.bj).toBe(tierOf(b));
+          }
+        }
+  });
+  it('洛杉矶 1/5 开业：详情、常看、分享同一句；改按北京就没有', () => {
+    const la = basisOf('2027-01-05', 'kaiye', undefined, undefined, -960).judged!;
+    const say = '按你所在地的钟点，这天 7–11 点有能用的时辰，所以是「上吉」；在国内办（按北京时间）只算「平」';
+    expect(tzDiffSay(tierOf(la), la.tzDiff)).toBe(say);
+    const often = oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], tzFnOf(ZONES.洛杉矶)!).days[0].tiers[0];
+    expect(tzDiffSay(often.tier, often.tzDiff)).toBe(say);
+    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('按分享人所在地的钟点，这天 7–11 点有能用的时辰');
+    expect(basisOf('2027-01-05', 'kaiye').judged!.tzDiff).toBeUndefined();
+    // 东京反过来：当地 23:10 才交节
+    const tk = eventMonth('2027-01', 'kaiye', undefined, undefined, tzFnOf(ZONES.东京)!).days.find((x) => x.date === '2027-01-05')!;
+    expect(tk.tzDiff).toBeUndefined(); // 东京和北京都「平」，不说
+  });
+  it('宜忌照书按北京日期，不随时区变（今日页撕页、会员按我家的撕页）', () => {
+    for (const d of ['2027-01-05', '2027-02-04', '2027-01-16'])
+      for (const z of Object.values(ZONES)) {
+        expect(answerFree('/api/almanac/day', new URLSearchParams({ d, tzn: z })).body).toEqual(leafOf(d));
+        expect(answerMember({ kind: 'leaf', date: d, zhu: { gz: '戊寅' }, tzn: z }).body).toEqual(leafOf(d, { gz: '戊寅' }));
+      }
+    expect(leafOf('2027-01-05').yi).toEqual(['祈福还愿']);
   });
 });
