@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { docsFiles } from './scripts/docsFiles';
@@ -52,6 +52,17 @@ function almanacApi(mode: string): Plugin {
       };
       server.middlewares.use('/api/almanac', handler);
       server.middlewares.use('/api/entitlement', handler);
+      // iOS 模拟器真 Safari 量首屏（e2e/ios-sim-shots.sh；safaridriver 在云端连不上模拟器）：页面带 ?fold= 时把量得的位置发回这里，
+      // 只在设了 HUANGLI_FOLD_OUT 的开发服务器上收，写一行到那个文件；构建产物里没有这段
+      const foldOut = process.env.HUANGLI_FOLD_OUT;
+      if (foldOut)
+        server.middlewares.use('/__fold', async (req, res) => {
+          const chunks: Buffer[] = [];
+          for await (const c of req) chunks.push(c as Buffer);
+          appendFileSync(foldOut, Buffer.concat(chunks).toString('utf8').replace(/\s*\n\s*/g, ' ') + '\n');
+          res.statusCode = 204;
+          res.end();
+        });
       server.middlewares.use('/api/knowledge', async (req, res, next) => {
         try {
           const { handleKnowledgeRequest } = (await server.ssrLoadModule('/server/knowledge.ts')) as typeof import('./server/knowledge');

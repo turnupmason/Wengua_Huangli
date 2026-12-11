@@ -25,6 +25,7 @@ PAGES=(
   "site:huangli/|黄历介绍页"
   "site:|公司首页"
 )
+FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
 for name in "${DEVS[@]}"; do
   udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
@@ -49,6 +50,22 @@ for name in "${DEVS[@]}"; do
     sleep 8
     xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
   done
+  # 首屏四样（真 Safari 量）：页面带 ?fold= 时自己量、发回开发服务器（src/devFold.ts、vite.config.ts；开发服务器要设 HUANGLI_FOLD_OUT）。
+  # safaridriver 在云端连不上模拟器（第五到七次都「Could not find Simulator.app」），改走这条。机型名＋我家＋日子当标签
+  if [ -n "${FOLD:-}" ]; then
+    short=$(echo "$name" | tr -d ' ')
+    while IFS='|' read -r jn enc; do
+      for d in "${FOLD_DAYS[@]}"; do
+        url="${APP%/}/?fold=${short}_${jn}_${d}&jia=${enc}#/today?d=${d}"
+        xcrun simctl openurl "$udid" "$url" & op=$!; sleep 22; kill "$op" 2>/dev/null
+        xcrun simctl io "$udid" screenshot "$dir/首屏-${jn}-${d}.png" >/dev/null 2>&1 && echo "  首屏 $jn $d"
+      done
+    done < <(node -e '
+      const J = { 无: null, 一个人: { name: "我", single: true, sex: "男", birth: "1998-05-16" },
+        夫妻孕妇: { name: "我们家", birth: "1990-03-02", nvBirth: "1997-08-09", lead: "妻子", pregnant: true, shan: "子", kids: [{ name: "大宝", birth: "2021-06-01" }] },
+        带孩子长辈: { name: "我", single: true, sex: "男", birth: "2002-05-16", kids: [{ name: "小宝", birth: "2026-11-20" }], elders: [{ name: "奶奶", year: 1948 }, { name: "姥爷", year: 1963 }] } };
+      for (const [n, v] of Object.entries(J)) console.log(n + "|" + (v ? encodeURIComponent(JSON.stringify({ cur: 0, sets: [v] })) : "none"));')
+  fi
   xcrun simctl shutdown "$udid"
 done
 echo "截图在 $OUT/；缺的机型见 $OUT/missing.txt"

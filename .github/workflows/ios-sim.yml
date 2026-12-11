@@ -47,7 +47,8 @@ jobs:
           npm i --no-save selenium-webdriver
       - name: 用本次提交起开发服务器（会员 5198、免费 5271）
         run: |
-          HUANGLI_DEV_ENTITLEMENT=member nohup npx vite --host 127.0.0.1 --port 5198 > "$OUT/dev-member.log" 2>&1 &
+          # HUANGLI_FOLD_OUT：真 Safari 量首屏，页面量完发回这里写一行（src/devFold.ts）
+          HUANGLI_FOLD_OUT="$OUT/首屏-真Safari.txt" HUANGLI_DEV_ENTITLEMENT=member nohup npx vite --host 127.0.0.1 --port 5198 > "$OUT/dev-member.log" 2>&1 &
           HUANGLI_DEV_ENTITLEMENT=free nohup npx vite --host 127.0.0.1 --port 5271 > "$OUT/dev-free.log" 2>&1 &
           for i in $(seq 60); do curl -fs http://127.0.0.1:5198/ >/dev/null && curl -fs http://127.0.0.1:5271/ >/dev/null && break; sleep 2; done
           curl -s "http://127.0.0.1:5198/" | head -c 200 || true; echo
@@ -62,21 +63,21 @@ jobs:
           ls -l /Applications/Xcode.app | tee -a "$OUT/环境.txt"
           open -a "$(xcode-select -p)/Applications/Simulator.app"
           sleep 20
-      # 2026-12-11 云端第三次整体超时被取消、什么都没传上来：每步各设时限，首屏结果先单独上传
-      - name: 首屏四样（真 Safari，iOS 模拟器）
+      # 2026-12-11：safaridriver 在云端第五到七次都连不上模拟器（Could not find Simulator.app），首屏四样改在逐页截图里量
+      # （页面带 ?fold= 自己量、发回开发服务器，结果在 首屏-真Safari.txt）；e2e/ios-fold.cjs 留给本地 Mac 用
+      - name: 逐页截图＋首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
-        timeout-minutes: 60
-        run: node e2e/ios-fold.cjs "$SITE" "$OUT/首屏-Safari" 2>&1 | tee "$OUT/首屏-Safari.log"
+        timeout-minutes: 55
+        run: FOLD=1 bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
+      - name: 首屏四样结果
+        if: always()
+        run: cat "$OUT/首屏-真Safari.txt" || echo "没有首屏结果"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ios-fold
           path: ios-check
           retention-days: 14
-      - name: 逐页截图（真 Safari，iOS 模拟器）
-        continue-on-error: true
-        timeout-minutes: 25
-        run: bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 编译问卦•黄历 App（模拟器用，不签名）
         continue-on-error: true
         timeout-minutes: 25
