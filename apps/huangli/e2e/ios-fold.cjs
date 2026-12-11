@@ -42,23 +42,32 @@ const FOUR = `
 const PAGES = [['#/pick?e=chuxing&m=2027-01', '选日子-出行'], ['#/pick?e=jiaqu&m=2027-03', '选日子-婚嫁'], ['#/pick?e=banjia&m=2027-01&d=2027-01-23', '选日子-搬家详情'], ['#/pick?e=anzang&m=2027-01', '选日子-安葬'], ['#/pro', '日课单'], ['#/tuisuan', '推算'], ['#/dianji', '典籍']];
 const PAGE_CHECK = 'return { 横向: document.documentElement.scrollWidth - innerWidth, 残留: /\\$\\{|undefined|NaN|\\[object/.test(document.body.innerText) };';
 const fails = [];
-const log = [];
+// 2026-12-11 云端第五次：卡在连 Safari 上 60 分钟一行没出。每一步先打一行、结果边跑边写，开机、连接、开页都设时限
+fs.writeFileSync(`${OUT}/ios-fold.txt`, '');
+const say = (s) => { console.log(s); fs.appendFileSync(`${OUT}/ios-fold.txt`, s + '\n'); };
+const log = { push: say };
+const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(`${what}超过 ${ms / 1000} 秒`)), ms))]);
+const first = (e) => String((e && e.message) || e).split('\n')[0];
 (async () => {
   for (const dev of DEVS) {
     let driver;
     const udid = udidOf(dev);
     if (!udid) { log.push(`${dev} 缺（Xcode 里没有这个模拟器）`); fails.push(`${dev} 缺`); continue; }
-    try { execSync(`xcrun simctl boot ${udid}`, { stdio: 'ignore' }); } catch { /* 已开机 */ }
-    execSync(`xcrun simctl bootstatus ${udid} -b`, { stdio: 'ignore' });
+    say(`== ${dev}（${udid}）开机…`);
+    try { execSync(`xcrun simctl boot ${udid}`, { stdio: 'ignore', timeout: 120000 }); } catch { /* 已开机 */ }
+    try { execSync(`xcrun simctl bootstatus ${udid} -b`, { stdio: 'ignore', timeout: 300000 }); } catch (e) { say(`${dev} 开机没等到：${first(e)}`); }
+    say(`${dev} 已开机，连模拟器里的 Safari…`);
     let err = '';
     for (let i = 0; i < 3 && !driver; i++) {
       try {
-        driver = await new wd.Builder().forBrowser('safari').withCapabilities({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid, 'safari:deviceName': dev }).build();
-      } catch (e) { err = String(e.message || e).split('\n')[0]; await new Promise((r) => setTimeout(r, 15000)); }
+        driver = await within(new wd.Builder().forBrowser('safari').withCapabilities({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid, 'safari:deviceName': dev }).build(), 120000, '连 Safari');
+        await driver.manage().setTimeouts({ pageLoad: 45000, script: 20000 });
+      } catch (e) { err = first(e); say(`${dev} 第 ${i + 1} 次连不上：${err}`); await new Promise((r) => setTimeout(r, 15000)); }
     }
     if (!driver) { log.push(`${dev} 连不上模拟器里的 Safari：${err}`); fails.push(`${dev} 连不上`); continue; }
+    say(`${dev} 已连上`);
     try {
-      for (const [bi, U] of BASES.entries()) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) {
+      for (const [bi, U] of BASES.entries()) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) try {
         await driver.get(U + '#/today');
         await driver.executeScript((j) => { try { if (j) localStorage.setItem('huangli.jia.v2', j); else localStorage.removeItem('huangli.jia.v2'); } catch { /* 私密模式 */ } }, jia ? JSON.stringify({ cur: 0, sets: [jia] }) : null);
         await driver.get(U + `#/today?d=${d}`);
@@ -71,7 +80,7 @@ const log = [];
         log.push(line);
         if (bad) fails.push(line);
         fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-站点${bi + 1}-${jn}-${d}.png`, await driver.takeScreenshot(), 'base64');
-      }
+      } catch (e) { const line = `${dev} 站点${bi + 1} ${jn} ${d} 出错：${first(e)}`; say(line); fails.push(line); }
       for (const [path, label] of PAGES) {
         await driver.get(BASES[0] + path);
         await driver.sleep(3000);
@@ -81,10 +90,8 @@ const log = [];
         if (t.横向 > 0 || t.残留) fails.push(line);
         fs.writeFileSync(`${OUT}/${dev.replace(/ /g, '')}-页面-${label}.png`, await driver.takeScreenshot(), 'base64');
       }
-    } finally { await driver.quit(); try { execSync(`xcrun simctl shutdown ${udid}`, { stdio: 'ignore' }); } catch { /* 已关 */ } }
+    } finally { await within(driver.quit(), 30000, '关 Safari').catch(() => {}); try { execSync(`xcrun simctl shutdown ${udid}`, { stdio: 'ignore' }); } catch { /* 已关 */ } }
   }
-  fs.writeFileSync(`${OUT}/ios-fold.txt`, log.join('\n') + '\n');
-  console.log(log.join('\n'));
-  console.log(fails.length ? `\n不过 ${fails.length} 条` : '\n全部过');
+  say(fails.length ? `\n不过 ${fails.length} 条` : '\n全部过');
   process.exit(fails.length ? 1 : 0);
 })();
