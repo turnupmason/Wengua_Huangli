@@ -412,11 +412,11 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
   }
 });
 
-describe('J14（第七轮 k6）：加了孩子，理发等「为谁办」没选时默认按本人，常看、总评、选日子、分享同一结论', () => {
+describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没选时——只有一个大人按本人；夫妻给通用结论，冲到夫妻一位时说一句选人', () => {
   const J1: Jia = { name: '我', single: true, sex: '女', birth: '1999-05-17' } as Jia;
   const J2: Jia = { ...J1, kids: [{ name: '宝宝', birth: '2026-12-01' }], pregnant: true } as Jia;
   for (const d of ['2026-12-13', '2026-12-12']) {
-    it(`${d}：有孩子、没孩子常看「理发」一样，和选日子理发、总评、分享同一结论`, async () => {
+    it(`一个人＋孩子 ${d}：和没孩子一样按本人，常看、总评、选日子、分享同一结论`, async () => {
       const tiers: string[] = [];
       for (const jia of [J1, J2]) {
         const r = await today(d, { jia });
@@ -426,12 +426,37 @@ describe('J14（第七轮 k6）：加了孩子，理发等「为谁办」没选�
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
         expect(share.split('\n')[1]).toBe(sum);
+        expect(T(r, '.today-often-tip')).not.toContain('点进去选人');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p, '.alm-verdict-head')).toContain(chip);
+        expect(T(p)).not.toContain('没选时下面是通用结论');
         p.unmount();
       }
       expect(tiers[1]).toBe(tiers[0]);
+      if (d === '2026-12-13') expect(tiers[0]).toMatch(/凶/); // 12/13 辛酉日冲属兔的本人
+    }, 90000);
+  }
+  // 丈夫 1987 属兔：12/13（辛酉）冲丈夫，12/12（庚申，冲虎）谁也不冲
+  const HUSB: Jia = { name: '我们家', birth: '1987-05-17', nvBirth: '1990-06-18', lead: '丈夫', kids: [{ name: '宝宝', birth: '2020-02-02' }] } as Jia;
+  const WIFE: Jia = { ...HUSB, lead: '妻子' } as Jia;
+  const ENG: Jia = { name: '我们俩', birth: '1987-05-17', nvBirth: '1990-06-18', engaged: true, nanName: '阿强', nvName: '小美' } as Jia;
+  for (const [name, jia, who] of [['夫妻以丈夫为主', HUSB, '丈夫'], ['夫妻以妻子为主', WIFE, '丈夫'], ['准备结婚', ENG, '阿强']] as const) {
+    it(`${name}：没选时常看、选日子是通用结论；冲到（12/13）时结论旁说「冲${who}…点进去／点上面选人」，不冲到（12/12）不说`, async () => {
+      for (const d of ['2026-12-13', '2026-12-12']) {
+        const hit = d === '2026-12-13';
+        const r = await today(d, { jia });
+        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
+        expect(chip).toBe(leafOf(d).tiers!.titou);
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`冲${who}（属兔），${who}去办的点进去选人`);
+        else expect(T(r, '.today-often-tip')).not.toContain('点进去选人');
+        r.unmount();
+        const p = await pick('titou', d, { jia });
+        expect(T(p)).toContain('没选时下面是通用结论');
+        if (hit) expect(T(p, '.alm-why-note')).toContain(`这天冲${who}（属兔），${who}去办的点上面选人`);
+        else expect(T(p, '.alm-why-note')).not.toContain('点上面选人');
+        p.unmount();
+      }
     }, 90000);
   }
 });

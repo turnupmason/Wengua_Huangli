@@ -9,13 +9,14 @@ import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, starPlain } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, HourClock, HourList, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, spouseChong, HourClock, HourList, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, useJia, zhuFor, type Jia } from '../services/jia';
+import { FOR_WHO, pickDefaults } from '../services/pickArgs';
 import { JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
@@ -90,6 +91,10 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   // 第六轮 H-27：考试、看病这天不好，紧跟一句「日子定了照常去」
   // 第二次回归 U-2：常看的几件、宝宝满月和「换」都不收，放不下就折到第二行（CSS 允许折行）；第七轮 J7 起后面不再跟其它快捷事项，不用再量行收按钮
   const fixedBad = ids.filter((id) => (id === 'kaoshi' || id === 'qiuyi') && /凶/.test(tierOn(id)?.tier ?? ''));
+  // 第七轮 J14：夫妻家理发、看病、考试没选「为谁办」标的是通用等级；这天冲到夫妻一位的，说一句点进去选人
+  const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const anyone = ids.filter((id) => FOR_WHO.has(id) && pickDefaults(id, jia, today).unpicked);
+  const sc = anyone.length && leaf?.date === date ? spouseChong(jia, leaf, today) : '';
   return (
     <section className="today-hero" aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b><span>{day}</span>常看的</b><span>：后面是{day}办这件事的等级，点一件看为什么、这个月哪天合适。</span></p>
@@ -111,6 +116,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
       </div>
       {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
       {/* 第七轮 J2：凶日不说「日子定了就照常去」 */}
+      {sc && <p className="today-often-tip">{day}{sc}点进去选人（{anyone.map(short).join('、')}现在标的是通用等级）。</p>}
       {fixedBad.length > 0 && <p className="today-often-tip">{[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}${day}不宜${FIXED_BAD}`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；')}。</p>}
       {edit && (
         <div className="today-often-pick">

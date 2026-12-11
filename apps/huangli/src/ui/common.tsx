@@ -691,6 +691,17 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
 }
 const FARM = new Set(EVENT_LIST.filter((e) => HIDDEN_EVENTS.includes(e.id) || EVENT_GROUPS.some((g) => (g.label === '农事' || g.label === '畜牧') && g.ids.includes(e.id))).map((e) => e.label));
 
+/**
+ * 第七轮 J14：夫妻家理发、看病、考试这类「为谁办」没选（给的是通用结论，第六轮 B-05）时，这天冲到夫妻哪一位，结论旁说一句，
+ * 不让「理发 平」和同屏「这天冲妻子」读着打架。返回「冲妻子（属鸡），妻子去办的」；不冲到夫妻给空。
+ */
+export function spouseChong(jia: Jia, f: Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'ganzhi'> | null | undefined, today: string): string {
+  if (!f) return '';
+  const who: string[] = zhuFor(jia)?.who ?? [];
+  const hit = chongFamily(jia, f.chongGanzhi, today, f.ganzhi).filter((h) => who.includes(h.name));
+  const n = hit.map((h) => h.name).join('、');
+  return hit.length ? `冲${n}（属${f.chong}），${hit.length > 1 ? '他们' : n}去办的` : '';
+}
 /** 不是天克地冲、只是属相相冲的（D-0023 第 13 点「当天留意即可」；第七轮 J5：「同属相」看不懂）。 */
 const CHONG_LIGHT = '属相相冲，不是正冲，当天留意即可';
 /**
