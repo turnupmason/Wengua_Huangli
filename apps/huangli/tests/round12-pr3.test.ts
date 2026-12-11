@@ -4,6 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { eventMonth } from '../server/almanac';
+import { shichenOf } from '../server/shichen';
+import { afterLabel } from '../src/domain/hourSay';
 import { bjLocal, LATE_RE } from '../src/domain/almanacShared';
 import { plainCaution } from '../src/domain/plain';
 import { chongFamilyOf, dayHits, jieClient, jieText, newlywedChecked, noCandWhy, noUseHour, preJieHour, setJieShift, siZhu } from '../src/domain/pro';
@@ -47,6 +49,13 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(pick).toContain('（当地1月5日6时10分）');
     expect(pick).toContain('辰时');
   });
+  it('纽约 1/5（当地 9:10 交小寒）：跨交节的巳时写「巳时后段（9:10 以后）」，不写北京的 22:10', () => {
+    const si = shichenOf('2027-01-05', 'kaiye', undefined, undefined, -780).hours.find((h) => h.zhi === '巳')!;
+    expect(si.notes?.find((n) => n.startsWith('交节注意'))).toContain('在当地9时10分（北京时间22时10分）交小寒之前');
+    expect(afterLabel(si)).toBe('巳时后段（9:10 以后）');
+    const hai = shichenOf('2027-01-05', 'kaiye').hours.find((h) => h.zhi === '亥')!;
+    expect(afterLabel(hai)).toBe('亥时后段（22:10 以后）');
+  });
   it('日课页面：留意、核对单、客户单都过 bjLocal；时辰栏有「改按北京时间」开关', () => {
     const s = src('ui/ProView.tsx');
     expect(s).toMatch(/setJieShift\(proShift\)/);
@@ -82,6 +91,7 @@ describe('s3 rB 新发现 5：「合伙人」不重复', () => {
     expect(partnerLabel('')).toBe('合伙人');
   });
   it('全站拼接处不再写「冲合伙人${…}」再接称呼', () => {
+    expect(src('ui/ProView.tsx')).toContain("`${p.name === p.rel ? '' : p.rel ?? ''}${p.name}`"); // 刑、破、害那句（xphOf）
     for (const f of ['ui/ProView.tsx', 'ui/PickView.tsx', 'ui/common.tsx', 'ui/JiaCard.tsx']) expect(src(f)).not.toMatch(/冲合伙人\$\{|冲合伙人\{|`合伙人\$\{p\.name\}`|，合伙人\$\{p\.partner\.name\}/);
   });
 });

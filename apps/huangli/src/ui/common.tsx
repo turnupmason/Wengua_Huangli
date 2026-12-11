@@ -764,7 +764,7 @@ const shuo = (h: ZiliaoHour) => `说宜：${h.yiBy.join('') || '无'}；说忌�
 /** 整个时辰都在交节前（仍属上个月，不能用）；跨交节的只前一段不能用。 */
 const preOff = (h: ZiliaoHour) => jieTag(h) === '交节前，按上月';
 /** 交节时刻「22:10」（从「交节注意」那一句取）。 */
-const jieAt = (h: ZiliaoHour) => { const m = /在(?:北京时间)?(\d+)时(\d+)分交/.exec(h.notes.find((x) => x.startsWith('交节注意')) ?? ''); return m ? `${m[1]}:${m[2]}` : '交节'; };
+const jieAt = (h: ZiliaoHour) => { const m = /在(?:北京时间|当地)?(\d+)时(\d+)分/.exec(h.notes.find((x) => x.startsWith('交节注意')) ?? ''); return m ? `${m[1]}:${m[2]}` : '交节'; };
 export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; caption: ReactNode; now?: string }) {
   return (
     <>

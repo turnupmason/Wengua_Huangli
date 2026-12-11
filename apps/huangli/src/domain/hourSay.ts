@@ -275,6 +275,6 @@ export function usableWhenNone<T extends H & { range?: string }>(hours: T[], ban
   return { calm, out, after };
 }
 /** 跨交节、后段能用的时辰：「亥时后段（22:10 以后）」。 */
-export const afterLabel = (h: { zhi: string; notes?: string[] }) => { const m = /在(?:北京时间)?(\d+)时(\d+)分交/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? ''); return `${h.zhi}时后段（${m ? `${m[1]}:${m[2]} 以后` : '交节以后'}）`; };
+export const afterLabel = (h: { zhi: string; notes?: string[] }) => { const m = /在(?:北京时间|当地)?(\d+)时(\d+)分/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? ''); return `${h.zhi}时后段（${m ? `${m[1]}:${m[2]} 以后` : '交节以后'}）`; };
 /** 时段外（夜里、清早）的大吉、吉：不进推荐，折起来另列「夜里还有」，不叫首选。 */
 export const nightGood = <T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW) => orderHours(hours.filter((h) => !win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !evFlawed(h) && (h.verdict === '大吉' || h.verdict === '吉')));

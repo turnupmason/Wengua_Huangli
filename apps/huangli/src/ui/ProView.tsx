@@ -802,7 +802,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
 
 /** 刑破害（只提醒）：候选卡与师傅核对单同一份（第六轮 A-12：列表标了相刑，核对单不提）。 */
 function xphOf(c: Commission, itemId: string, rule: string | null | undefined, dayZhi: string): string[] {
-  const people: [string, string][] = [...peopleOf(c, itemId), ...(c.type === 'baobao' ? [] : c.family ?? []).map((p) => [`${p.rel ?? ''}${p.name}`, p.gz] as [string, string])].filter(([, g]) => !!g).map(([w, g]) => [w, g[1]]);
+  const people: [string, string][] = [...peopleOf(c, itemId), ...(c.type === 'baobao' ? [] : c.family ?? []).map((p) => [`${p.name === p.rel ? '' : p.rel ?? ''}${p.name}`, p.gz] as [string, string])].filter(([, g]) => !!g).map(([w, g]) => [w, g[1]]);
   return xingPoHai(dayZhi, people, c.type === 'marriage' && (rule === 'jiaqu' || rule === 'dinghun') ? (rule === 'jiaqu' ? ['刑', '害'] : ['刑']) : []);
 }
 
