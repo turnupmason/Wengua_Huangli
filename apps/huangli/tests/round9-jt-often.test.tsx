@@ -78,8 +78,10 @@ describe('今日常看的几件 = 选日子的结论（2026-12、2027-01 逐日�
     EVENTS.forEach((e, i) => expect(t[i]).toBe(pickTier(e, '2026-12-12', tiger)));
     expect(t[EVENTS.indexOf('titou')]).not.toMatch(/吉/);
   });
-  it('参数校验：多于 12 件、超过 8 天、婚嫁没有新人、坏的干支都 400', () => {
-    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 13 }, () => ({ e: 'titou' })) }).status).toBe(400);
+  // 第二次回归（jt3）：撕页宜栏前 12 件＋理发、洗澡、看病、考试 4 件一次取，上限由 12 改 16
+  it('参数校验：多于 16 件、超过 8 天、婚嫁没有新人、坏的干支都 400', () => {
+    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 17 }, () => ({ e: 'titou' })) }).status).toBe(400);
+    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 16 }, () => ({ e: 'titou' })) }).status).toBe(200);
     expect(answerOften({ d: '2026-12-01', n: 9, items: [{ e: 'titou' }] }).status).toBe(400);
     expect(answerOften({ d: '2026-12-01', items: [{ e: 'jiaqu' }] }).status).toBe(400);
     expect(answerOften({ d: '2026-12-01', items: [{ e: 'titou', zhu: { gz: '甲甲' } }] }).status).toBe(400);
