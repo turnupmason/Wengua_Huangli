@@ -108,7 +108,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   const add = (e: EventId) => (ids.includes(e) ? undefined : ids.length >= OFTEN_MAX ? setFull(true) : save([...ids, e]));
   const day = date === today ? '今天' : '这天';
   // 第六轮 H-27：考试、看病这天不好，紧跟一句「日子定了照常去」
-  // 第六轮 L-02（第五轮 L-05）：手机上一排只放得下的整颗按钮，放不下的收起来（在「更多 ›」里），不留切了一半、渐隐的按钮
+  // 第六轮 L-02（第五轮 L-05）：手机上不留切了一半、渐隐的按钮；放不下的其它快捷事项收起来（在「更多 ›」里）
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = row.current;
@@ -116,12 +116,15 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
     const fit = () => {
       const kids = [...el.children] as HTMLElement[];
       kids.forEach((k) => (k.hidden = false));
-      const top = kids[0]?.offsetTop ?? 0;
-      kids.forEach((k) => (k.hidden = k.offsetTop > top + 4));
-      // 「换」一直留着：放不下时把它前面常看的几件从后往前收起，直到它回到这一排
+      // 第二次回归 U-2（2026-12-11）：常看的几件、宝宝满月和「换」一件都不收（放不下就折到第二行，CSS 允许折行）；
+      // 只收后面的其它快捷事项里另起一行的（在「更多 ›」里）。原来一排只露 1 件常看，免费用户点不到理发
       const ed = kids.find((k) => k.classList.contains('today-often-edit'));
-      if (ed) ed.hidden = false;
-      for (let i = kids.indexOf(ed!) - 1; ed && i >= 1 && ed.offsetTop > top + 4; i--) kids[i].hidden = true;
+      const last = ed ? ed.offsetTop : (kids[0]?.offsetTop ?? 0);
+      const extra = kids.slice(ed ? kids.indexOf(ed) + 1 : 0);
+      extra.forEach((k) => (k.hidden = k.offsetTop > last + 4));
+      // 「更多 ›」接在最后，也要留在「换」那一行：挤不下就从后往前再收其它快捷事项
+      const more = el.parentElement?.querySelector<HTMLElement>(':scope > .more');
+      for (let i = extra.length - 1; more && i >= 0 && more.offsetTop > last + 4; i--) extra[i].hidden = true;
     };
     fit();
     if (typeof ResizeObserver === 'undefined') return;

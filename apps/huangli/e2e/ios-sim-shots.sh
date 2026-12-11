@@ -1,27 +1,29 @@
 #!/usr/bin/env bash
 # 在 Mac 的 Xcode iOS 模拟器里，用真 Safari（真 iOS 字体与排版）逐页截图，给显示类检查（首屏、折行、溢出、字号、颜色）当准绳。
-# 用法：bash apps/huangli/e2e/ios-sim-shots.sh [站点根，默认 https://wengualabs.com] [输出目录，默认 ios-shots]
+# 用法：bash apps/huangli/e2e/ios-sim-shots.sh [App 网页版地址，默认 https://wengualabs.com/huangli/app/] [输出目录，默认 ios-shots] [官网根，默认 https://wengualabs.com]
+# 测本次推上去的最新代码：第一个参数给本机开发服务器（模拟器和 Mac 共用网络，http://127.0.0.1:5198/ 即可）
 # 机型：SIM_DEVICES 环境变量可改（逗号分隔，名字照 `xcrun simctl list devicetypes`）；默认 iPhone 17、17 Pro、17 Pro Max（18 系列尺寸相同，创始人 2026-12-11）。
 # 找不到的机型写进 missing.txt，不悄悄跳过。只读打开页面，不登录、不付款。
 set -u
-BASE="${1:-https://wengualabs.com}"
+APP="${1:-https://wengualabs.com/huangli/app/}"; APP="${APP%/}/"
 OUT="${2:-ios-shots}"
+SITE="${3:-https://wengualabs.com}"; SITE="${SITE%/}/"
 IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max}"
 # 要看的页面（不填「我家」的状态；填了我家的最挤情况由 Playwright 在 Mac 上跑 today-fold.cjs 核）
 PAGES=(
-  "huangli/app/#/today?d=2026-12-13|今日-月忌"
-  "huangli/app/#/today?d=2026-12-22|今日-冬至月破"
-  "huangli/app/#/today?d=2027-01-05|今日-交节"
-  "huangli/app/#/today?d=2027-02-06|今日-春节"
-  "huangli/app/#/pick?e=chuxing&m=2027-01|选日子-出行"
-  "huangli/app/#/pick?e=jiaqu&m=2027-03|选日子-婚嫁"
-  "huangli/app/#/pick?e=banjia&m=2027-01&d=2027-01-23|选日子-搬家详情"
-  "huangli/app/#/pick?e=anzang&m=2027-01|选日子-安葬"
-  "huangli/app/#/pro|日课单"
-  "huangli/app/#/tuisuan|推算"
-  "huangli/app/#/dianji|典籍"
-  "huangli/|黄历介绍页"
-  "|公司首页"
+  "app:#/today?d=2026-12-13|今日-月忌"
+  "app:#/today?d=2026-12-22|今日-冬至月破"
+  "app:#/today?d=2027-01-05|今日-交节"
+  "app:#/today?d=2027-02-06|今日-春节"
+  "app:#/pick?e=chuxing&m=2027-01|选日子-出行"
+  "app:#/pick?e=jiaqu&m=2027-03|选日子-婚嫁"
+  "app:#/pick?e=banjia&m=2027-01&d=2027-01-23|选日子-搬家详情"
+  "app:#/pick?e=anzang&m=2027-01|选日子-安葬"
+  "app:#/pro|日课单"
+  "app:#/tuisuan|推算"
+  "app:#/dianji|典籍"
+  "site:huangli/|黄历介绍页"
+  "site:|公司首页"
 )
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
 for name in "${DEVS[@]}"; do
@@ -35,9 +37,12 @@ for name in "${DEVS[@]}"; do
   echo "== $name ($udid)"
   xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
+  # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
+  xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8
   for item in "${PAGES[@]}"; do
-    url="${BASE%/}/${item%%|*}"; label="${item##*|}"
-    xcrun simctl launch "$udid" com.apple.mobilesafari "$url" >/dev/null 2>&1 || xcrun simctl openurl "$udid" "$url"; sleep 12
+    path="${item%%|*}"; label="${item##*|}"
+    case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
+    xcrun simctl openurl "$udid" "$url"; sleep 12
     xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
   done
   xcrun simctl shutdown "$udid"
