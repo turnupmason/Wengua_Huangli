@@ -80,8 +80,11 @@ describe('今日常看的几件 = 选日子的结论（2026-12、2027-01 逐日�
   });
   // 第二次回归（jt3）：撕页宜栏前 12 件＋理发、洗澡、看病、考试 4 件一次取，上限由 12 改 16
   it('参数校验：多于 16 件、超过 8 天、婚嫁没有新人、坏的干支都 400', () => {
-    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 17 }, () => ({ e: 'titou' })) }).status).toBe(400);
-    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 16 }, () => ({ e: 'titou' })) }).status).toBe(200);
+    // 第七轮 J9：只取一天（今日、选日子撕页宜栏每一项）时件数上限是全部事项；取多天时仍最多 16 件
+    expect(answerOften({ d: '2026-12-01', n: 8, items: Array.from({ length: 17 }, () => ({ e: 'titou' })) }).status).toBe(400);
+    expect(answerOften({ d: '2026-12-01', n: 8, items: Array.from({ length: 16 }, () => ({ e: 'titou' })) }).status).toBe(200);
+    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 40 }, () => ({ e: 'titou' })) }).status).toBe(200);
+    expect(answerOften({ d: '2026-12-01', items: Array.from({ length: 200 }, () => ({ e: 'titou' })) }).status).toBe(400);
     expect(answerOften({ d: '2026-12-01', n: 9, items: [{ e: 'titou' }] }).status).toBe(400);
     expect(answerOften({ d: '2026-12-01', items: [{ e: 'jiaqu' }] }).status).toBe(400);
     expect(answerOften({ d: '2026-12-01', items: [{ e: 'titou', zhu: { gz: '甲甲' } }] }).status).toBe(400);

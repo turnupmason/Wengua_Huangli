@@ -37,7 +37,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const fold = year ? '；立春前出生的算上一年' : '';
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
   return dayGz
-    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲${fold}；其余属${animal}的只是同属相，当天留意即可。${sha2}`
+    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲${fold}；其余属${animal}的只是属相相冲，不是正冲，当天留意即可。${sha2}`
     : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历 ${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
 }
 const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };

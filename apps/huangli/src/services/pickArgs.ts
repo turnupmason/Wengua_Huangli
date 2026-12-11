@@ -97,9 +97,11 @@ export function pickArgs(i: PickInput) {
   const school = kids.map((k, n) => ({ k, n })).filter(({ k }) => k.birth <= shiftDay(today, -3 * 365)).sort((a, b) => (a.k.birth < b.k.birth ? 1 : -1))[0];
   const kidDefault = KID_EVENTS.has(event) ? defaultKid(kids, today) : KID_FIRST.has(event) ? school?.n ?? -1 : -1;
   const whoSel = i.whoSel;
-  // 第六轮 B-05：考试、理发、看病这类只看去办的那个人，没选过不替用户挑（不默认丈夫、大宝），先给通用结论
-  const unpicked = whoAsk && FOR_WHO.has(event) && !linkGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
-  const whoIdx = !whoAsk ? -1 : unpicked ? -3 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
+  // 第六轮 B-05：考试、理发、看病这类只看去办的那个人，夫妻家没选过不替用户挑（不默认丈夫），先给通用结论；
+  // 第七轮 J14（k6）：「我家」只有一个大人（孩子不算）时没得挑，默认按本人（原来加了孩子就落到通用结论，冲本人的日子常看写「理发 平」）。宝宝的事照旧默认孩子
+  const unpicked = whoAsk && FOR_WHO.has(event) && !linkGz && !!otherGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
+  const oneSelf = whoAsk && FOR_WHO.has(event) && !linkGz && !otherGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
+  const whoIdx = !whoAsk ? -1 : unpicked ? -3 : oneSelf ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
   const kidGz = kid ? yearGz(kid.birth) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山

@@ -176,7 +176,8 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
 describe('A-36：年克山家整年降等只管看房子朝向的事', () => {
   it('白话写明开业、出行不受影响，不写「年运克它」', () => {
     const s = plainXz('房子坐向（酉山）今年逢年克山家', false, false, {});
-    expect(s).toMatch(/开业、出行等不看朝向的不受影响/);
+    expect(s).toMatch(/搬进去住、开业、出行等不受影响/); // 第七轮 x10：年克、阴府只降动工的事
+    expect(s).not.toMatch(/搬进去这类/);
     expect(s).not.toMatch(/年运克/);
     expect(proXz('房子坐向（酉山）今年逢年克山家', { type: 'ruzhai', shan: '酉', date: '2027-03-01' })).not.toMatch(/这一条整年都在/);
   });
