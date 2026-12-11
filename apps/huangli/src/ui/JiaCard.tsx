@@ -10,7 +10,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
+import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -30,7 +30,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false): string {
   const z = zhuFor({ ...j, shan: undefined });
   const doors: NonNullable<Jia['places']> = noDoors ? [] : [...(j.shan ? [{ name: '家', shan: j.shan }] : []), ...(j.places ?? [])];
   // 第五轮 B-07、B-20、B-50：另一处也写坐山、标店铺；住处叫「住家」；只有店铺一处时写店名，不像住家大门
-  const nm = (p: NonNullable<Jia['places']>[number]) => `${p.name === '家' ? '住家' : p.name}${p.shop ? `（店铺${p.partner ? `，合伙人${p.partner.name}属${animal(gzOfYear(p.partner.year))}` : ''}）` : ''}`;
+  const nm = (p: NonNullable<Jia['places']>[number]) => `${p.name === '家' ? '住家' : p.name}${p.shop ? `（店铺${p.partner ? `，${partnerLabel(p.partner.name)}属${animal(gzOfYear(p.partner.year))}` : ''}）` : ''}`;
   const at = doors.find((p) => p.name === (place || '家'));
   const rest = doors.filter((p) => p !== at);
   const kids = (j.kids ?? []).map((k) => {

@@ -6,7 +6,7 @@ import { lazy, useEffect, useLayoutEffect, useReducer, useRef, useState, type Co
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu, fetchOften, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { pickDefaults } from '../services/pickArgs';
-import { chongFamily, chongPartners, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { taishenMonthWarn } from '../domain/taishen';
 import { zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
@@ -505,7 +505,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               </>
             );
           })()}
-          {partners.length > 0 && <p className="leaf-mine is-warn">{day}冲合伙人{partners.map((h) => h.name).join('、')}（属{f.chong}）{partners.some((h) => h.zheng) ? `，${partners.filter((h) => h.zheng).map((h) => h.name).join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。</p>}
+          {partners.length > 0 && <p className="leaf-mine is-warn">{day}冲{partners.map((h) => partnerLabel(h.name)).join('、')}（属{f.chong}）{partners.some((h) => h.zheng) ? `，${partners.filter((h) => h.zheng).map((h) => h.name).join('、')}是${f.chongGanzhi}年生的，正冲` : ''}：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
@@ -794,7 +794,7 @@ export function AlmanacLock({ title, text, action = { label: '开通会员', onC
 }
 
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。 */
-function WhereLine() {
+export function WhereLine() {
   const cn = whereCn();
   return (
     <p className="zl-local">
@@ -814,7 +814,7 @@ const shuo = (h: ZiliaoHour) => `说宜：${h.yiBy.join('') || '无'}；说忌�
 /** 整个时辰都在交节前（仍属上个月，不能用）；跨交节的只前一段不能用。 */
 const preOff = (h: ZiliaoHour) => jieTag(h) === '交节前，按上月';
 /** 交节时刻「22:10」（从「交节注意」那一句取）。 */
-const jieAt = (h: ZiliaoHour) => { const m = /在(?:北京时间)?(\d+)时(\d+)分交/.exec(h.notes.find((x) => x.startsWith('交节注意')) ?? ''); return m ? `${m[1]}:${m[2]}` : '交节'; };
+const jieAt = (h: ZiliaoHour) => { const m = /在(?:北京时间|当地)?(\d+)时(\d+)分/.exec(h.notes.find((x) => x.startsWith('交节注意')) ?? ''); return m ? `${m[1]}:${m[2]}` : '交节'; };
 export function HourClock({ hours, caption, now }: { hours: ZiliaoHour[]; caption: ReactNode; now?: string }) {
   return (
     <>

@@ -267,7 +267,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const jie0 = jieInHours(date);
   // 第五轮 O-03：当地的时辰换成同一时刻再和交节比；当地这天开始前已交节的，这天没有交节前的时辰（日子仍按北京日期算）
   const jm = jie0 ? jie0.min + tzShift : 0;
-  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500) };
+  // 第二次回归 O-02：海外的「交节注意」先写当地几点（时辰是当地钟点；「巳时后段（9:10 以后）」从这里取），北京时间放括号里
+  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地${Math.floor(jm / 60)}时${String(jm % 60).padStart(2, '0')}分（${jie0.clock}）` : jie0.clock };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
   // 第六轮 D-0023 第 14 点（O-01）：海外（北京以西）当地这一天里已过了北京明天的交节时刻：那以后的时辰按下个月看（时冲月建、立春冲太岁按新的）；
   // 日子（宜忌、建除）仍按北京日期

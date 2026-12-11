@@ -13,7 +13,7 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { LATE_RE, RULESET_TAG, SHAN_RING, nearFirst, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { LATE_RE, RULESET_TAG, SHAN_RING, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
 import { manyueDay, toBeijing } from '../services/jia';
@@ -414,10 +414,26 @@ export const chongWho = (c: Commission, itemId: string, ganzhi: string): string[
   peopleOf(c, itemId)
     .filter(([, g]) => (ZHI12.indexOf(g[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1]))
     .map(([w, g]) => `${w}（属${animal(g[1])}）`);
+/**
+ * 核对单「已查」那一句要和同一格上面列的对得上（第二次回归 s3 新发现：上面「✕ 这天冲新郎」「这天刑新娘」，下面又「已查……当天没有冲、刑」）。
+ * lines：同一格里其余各条（整年的太岁冲、婚凶年不算当天）。返回上面已说到当天冲、刑的人。
+ */
+export function dayHits(lines: string[], names: string[]): { chong: string[]; xing: string[] } {
+  const day = lines.filter((x) => !/太岁|婚凶年|整年/.test(x));
+  return {
+    chong: names.filter((w) => day.some((x) => new RegExp(`冲${w}[（的，：]`).test(x))),
+    xing: names.filter((w) => day.some((x) => new RegExp(`刑${w}[（的，：]|和${w}[^，；：]{0,12}相刑`).test(x))),
+  };
+}
+/** 婚嫁「已查新人」那一句：上面已列了冲、刑的不再说「没有」；两样都列了就不写这一句。 */
+export const newlywedChecked = (h: { chong: string[]; xing: string[] }, yearNote = false) => {
+  const no = [!h.chong.length && '冲', !h.xing.length && '刑'].filter(Boolean);
+  return no.length ? `新人的生肖、生年：当天没有${no.join('、')}${yearNote ? '（整年的太岁冲、婚凶年见上面）' : ''}` : '';
+};
 /** 这天冲到从「我家」带入的其他家人（孩子、长辈；第五轮 G-16）：只提醒，不改候选、不降等。 */
 // 第六轮 G-21：开业开店带入的合伙人写「合伙人某某」，不叫「家里的」
 export const chongFamilyOf = (c: Pick<Commission, 'family'>, ganzhi: string): string[] =>
-  (c.family ?? []).filter((p) => (ZHI12.indexOf(p.gz[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1])).map((p) => `${p.rel ?? '家里的'}${p.name}（属${animal(p.gz[1])}）`);
+  (c.family ?? []).filter((p) => (ZHI12.indexOf(p.gz[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1])).map((p) => `${p.name === p.rel ? '' : p.rel ?? '家里的'}${p.name}（属${animal(p.gz[1])}）`);
 
 /** 坐山、朝向的说法（第三轮 n3、u2、m2）：坐山不是朝向；店门不说房子；「年运」改用术语「年克山家」；「今年」写明哪一年（跨立春不混）。 */
 export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: string; date?: string }): string {
@@ -471,6 +487,21 @@ export const yearNoteSay = (x: string) => stripNoWork(x).replace(/（只提醒�
 /** 委托里某人的生年干支：生日、时刻照出生地写，先换成北京时间再按立春分年（第四轮 O-11）。 */
 export const gzOfBirth = (c: Pick<Commission, 'zhuBirth' | 'zhuTime' | 'zhuTz' | 'nvBirth' | 'nvTime' | 'nvTz'>, k: 'zhu' | 'nv') => birthGz(...toBeijing(c[`${k}Birth`], c[`${k}Time`], c[`${k}Tz`]));
 
+/**
+ * 海外按当地钟点（第二次回归 O-02；与时辰盘、服务器 tz 同一换算，D-0021 第 30 点）：当地比北京差多少分钟（美洲为负）。
+ * 出日课页面按办事地设（services/api tzOf；选了「按北京时间」或在东八区就是 0）；默认 0＝北京时间，测试与旧调用不变。
+ */
+let jieShift: (date: string) => number = () => 0;
+export const setJieShift = (f: (date: string) => number) => void (jieShift = f);
+/** 交节在当地这一天的第几分钟（<0：当地这天开始前已交；≥1440：当地这天过完才交）。 */
+const jieMinOf = (date: string, s: Parameters<typeof jieHm>[0]) => { const [h, m] = jieHm(s); return h * 60 + m + jieShift(date); };
+const hm2 = (n: number) => `${Math.floor(n / 60)}时${String(n % 60).padStart(2, '0')}分`;
+/** 当地 date 这天第 min 分钟是北京的哪一刻（年柱、月柱按这一刻对节气）。 */
+const bjSolar = (date: string, min: number) => {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d, 0, min - jieShift(date)));
+  return Solar.fromYmdHms(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), 0);
+};
 const solarOf = (date: string, h = 12) => {
   const [y, m, d] = date.split('-').map(Number);
   return Solar.fromYmdHms(y, m, d, h, 0, 0);
@@ -490,16 +521,21 @@ export function siZhu(date: string, hour = ''): string {
   const hm = zhi ? clockIn(hour, zhi) : null;
   const ymd3 = date.split('-').map(Number) as [number, number, number];
   const l = (hm ? Solar.fromYmdHms(...ymd3, hm[0], hm[1], 0) : solarOf(date, zhi ? ZHI.indexOf(zhi) * 2 : 12)).getLunar();
+  // 第二次回归 O-02：海外按当地钟点——日柱、时柱按当地这天这个时辰，年柱、月柱按同一刻（北京）对节气
+  const sh = jieShift(date);
+  const ab = zhi && sh ? bjSolar(date, hm ? hm[0] * 60 + hm[1] : ZHI.indexOf(zhi) * 120).getLunar() : l;
   // 第六轮 G-68：时辰没定、这天又交节换月的，月柱（立春还有年柱）写明交节前后各是哪个
   const jq = zhi ? null : l.getCurrentJieQi();
-  if (jq && JIE_MONTH[jq.getName()]) {
-    const [h, m] = jieHm(jq.getSolar());
-    const a = Solar.fromYmdHms(...ymd3, 0, 30, 0).getLunar();
-    const b = Solar.fromYmdHms(...ymd3, 23, 30, 0).getLunar();
+  const jm = jq && JIE_MONTH[jq.getName()] ? jieMinOf(date, jq.getSolar()) : -1;
+  if (jq && jm >= 0 && jm < 1440) {
+    const a = (sh ? bjSolar(date, 30) : Solar.fromYmdHms(...ymd3, 0, 30, 0)).getLunar();
+    const b = (sh ? bjSolar(date, 1410) : Solar.fromYmdHms(...ymd3, 23, 30, 0)).getLunar();
     const [ya, yb] = [a.getYearInGanZhiExact(), b.getYearInGanZhiExact()];
-    return `${ya}年 ${a.getMonthInGanZhiExact()}月（${h}时${String(m).padStart(2, '0')}分交${jq.getName()}以后为${ya === yb ? '' : `${yb}年`}${b.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
+    return `${ya}年 ${a.getMonthInGanZhiExact()}月（${sh ? '当地' : ''}${hm2(jm)}交${jq.getName()}以后为${ya === yb ? '' : `${yb}年`}${b.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
   }
-  const [y, m] = zhi ? [l.getYearInGanZhiExact(), l.getMonthInGanZhiExact()] : [l.getYearInGanZhiByLiChun(), l.getMonthInGanZhi()];
+  // 海外当地整天都在交节以后（以前）：月柱按当地这一天的那一刻
+  const ow = !zhi && jq && JIE_MONTH[jq.getName()] && sh ? bjSolar(date, 720).getLunar() : null;
+  const [y, m] = ow ? [ow.getYearInGanZhiExact(), ow.getMonthInGanZhiExact()] : zhi ? [ab.getYearInGanZhiExact(), ab.getMonthInGanZhiExact()] : [l.getYearInGanZhiByLiChun(), l.getMonthInGanZhi()];
   return [`${y}年`, `${m}月`, `${l.getDayInGanZhi()}日`, zhi ? `${l.getTimeInGanZhi()}时` : ''].filter(Boolean).join(' ');
 }
 /** 时辰里手填的钟点（22:30、22点30分）：在这个时辰的两个钟头里才认（子时 23 点起算这一天的，取不了前一天，不认 23 点）。 */
@@ -558,20 +594,23 @@ export function jieText(date: string): string {
   const name: string = jq.getName();
   const mon = JIE_MONTH[name];
   if (!mon) return `${jieClock(s)}交${name}（中气，不换月）`;
-  const [h, m] = jieHm(s);
-  const prev = JIE_MONTH[MONTH_ORDER[(MONTH_ORDER.indexOf(name) + 11) % 12]];
+  const prev = `${name === '立春' ? '上一年的' : ''}${JIE_MONTH[MONTH_ORDER[(MONTH_ORDER.indexOf(name) + 11) % 12]]}`;
   // 第五轮 G-73：不再列「交节以前的子时到亥时（亥时有一部分在交节以后）」，直说几点以前
-  return `${jieClock(s)}交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；当天${h}时${String(m).padStart(2, '0')}分以前仍属${name === '立春' ? '上一年的' : ''}${prev}`;
+  // 第二次回归 O-02：海外按当地钟点说（与时辰盘同一时区）；当地整天都在交节以后（以前）的直说
+  const jm = jieMinOf(date, s);
+  const sh = !!jieShift(date);
+  const tail = !sh ? `当天${hm2(jm)}以前仍属${prev}` : jm < 0 ? '当地这一整天都在交节以后' : jm >= 1440 ? `当地这一整天都还在交节以前，时辰仍属${prev}` : `当地当天${hm2(jm)}以前仍属${prev}`;
+  return `${jieClock(s)}交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；${tail}`;
 }
 /** 定的时辰整个在交节以前（手填了钟点的按钟点）：true。没定时辰、不是换月的交节日、跨着交节或在交节以后：false。 */
 export function preJieHour(date: string, hour = ''): boolean {
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
   const jq = zhi ? solarOf(date).getLunar().getCurrentJieQi() : null;
   if (!zhi || !jq || !JIE_MONTH[jq.getName()]) return false;
-  const [h, m] = jieHm(jq.getSolar());
   const hm = clockIn(hour, zhi);
   const i = ZHI.indexOf(zhi);
-  return (hm ? hm[0] * 60 + hm[1] : i === 0 ? 59 : (2 * i + 1) * 60 - 1) < h * 60 + m;
+  // 第二次回归 O-02：海外的时辰是当地钟点，交节也换成当地这一天的第几分钟再比
+  return (hm ? hm[0] * 60 + hm[1] : i === 0 ? 59 : (2 * i + 1) * 60 - 1) < jieMinOf(date, jq.getSolar());
 }
 /**
  * 定在交节以前的时辰：这天的等级、理由按上个月这天（服务器 jieOld；1.26.0，D-0022 第 1 点，G-42：子时在交惊蛰前，
@@ -597,13 +636,14 @@ export function jieClient(date: string, hour = ''): string {
   const jq = solarOf(date).getLunar().getCurrentJieQi();
   if (!jq || !JIE_MONTH[jq.getName()]) return '';
   const head = `这天${jieClock(jq.getSolar())}交${jq.getName()}`;
+  const jm = jieMinOf(date, jq.getSolar()); // 海外按当地钟点（第二次回归 O-02）
+  if (jm < 0 || jm >= 1440) return head; // 海外当地整天都在交节以后（以前），不说「交节前后按不同的月份」
   if (!hour.trim()) return `${head}，交节前后的时辰按不同的月份算`;
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
-  const [h, m] = jieHm(jq.getSolar());
   const i = zhi ? ZHI.indexOf(zhi) : -1;
   // 子时这一天的从前一天 23 点起，交节在 0–1 点之间才算跨
   const [a, b] = i === 0 ? [-60, 60] : [(2 * i - 1) * 60, (2 * i + 1) * 60];
-  const span = i >= 0 && a < h * 60 + m && h * 60 + m < b && !clockIn(hour, zhi!);
+  const span = i >= 0 && a < jm && jm < b && !clockIn(hour, zhi!);
   return span ? `${head}，${zhi}时跨着交节：交节以前的那一段仍属上个月，四柱的月柱以交节为准` : head;
 }
 
@@ -654,7 +694,7 @@ export function suClash(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 
   return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => /忌/.test(x) && x.includes(`（今日${su}宿）`));
 }
 
-type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'>;
+type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
 /** later：服务器往后找到的最近一天（丧事）；在下一个立春以后的，不说「换年后再看」（回归 F-83）。 */
 export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string; later?: string | null }): string {
@@ -666,6 +706,11 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     ...(d.zonghe?.why ?? []).filter((w) => w.startsWith('今年（')).map((w) => w.replace(/^今年（\S年）/, `${yearGzOf(d.date)}年`).replace(/，降一等$/, '')),
   ];
   const lists = future.map(yearOf);
+  // 第二次回归 s3（k14）：等级够、但这件事一般办的钟点里没有能用时辰的不当候选（1.27.0，C-08），也要说出来，免得以为只差整年的讲究
+  const noHour = future.filter((d) => TIERS.indexOf(d.zonghe?.tier ?? '凶') <= 2 && noHourDay({ cautions: d.cautions ?? [] }));
+  const span = noHour.map((d) => /这件事一般在 ?([^办]+?) ?办/.exec((d.cautions ?? []).find((x) => LATE_RE.test(x)) ?? '')?.[1]).find(Boolean);
+  const tiers = [...new Set(noHour.map((d) => d.zonghe!.tier))].map((t) => `「${t}」`).join('、');
+  const hourNote = noHour.length ? `另有 ${noHour.length} 天（${noHour.slice(0, 3).map((d) => md(d.date)).join('、')}${noHour.length > 3 ? '等' : ''}）等级是${tiers}，但${span ? `这件事一般在 ${span}办，这段时间里` : '这件事一般办的钟点里'}没有能用的时辰，所以不列；要在别的钟点办的，可以自定日期。` : '';
   // 每一天都犯的才算整段的原因（跨立春时前后两年各自算）
   const byYear = new Map<string, string[][]>();
   future.forEach((d, i) => byYear.set(yearGzOf(d.date), [...(byYear.get(yearGzOf(d.date)) ?? []), lists[i]]));
@@ -683,11 +728,11 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const head = /^[^，]+，/.exec(items[0])?.[0];
     const said = head && items.length > 1 && items.every((x) => x.startsWith(head)) ? `${head}${items.map((x) => x.slice(head.length)).join('；')}` : items.join('；');
     const after = o.later && o.later >= lc ? '；换年后仍有讲究，最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
-    return `这几个月${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。`;
+    return `这几个月${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
-  return `这几个月诸书合看，没有一天到「次吉」以上（${parts.join('、') || '都不宜'}），可以再往后看。`;
+  return `这几个月诸书合看，没有一天到「次吉」以上（${parts.join('、') || '都不宜'}），可以再往后看。${hourNote}`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
