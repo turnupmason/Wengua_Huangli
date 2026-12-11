@@ -165,3 +165,10 @@ describe('R16（w4）：不能同一天的两件，同一天那天说清', () =>
     expect(pro).toContain("（这两件不在同一天办）");
   });
 });
+
+describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，坐山整年逢岁破三煞的点明', () => {
+  it('核对一句带上整年的讲究（yearXzLine），坟说下葬', () => {
+    const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
+    expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{yearXzLine\(j\.zonghe\?\.xz\?\.veto/);
+  });
+});
