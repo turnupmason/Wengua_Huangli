@@ -377,8 +377,10 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
  * 客户单理由的默认（页面输入框与定稿同一个，第五轮 G-08 u2）：自定的日子冲到主事人、新人（第四轮 G-08 u5），
  * 或自定的日子本身不是吉日（第五轮 G-08：别让客户以为「有书说可以」），默认留空，要写再写。
  */
+/** 第七轮 R14（u2）：自定的日子不是吉日，或是「这件事的时段里没有能用的时辰、最多算平」的日子（noHourDay）：理由默认留空、「此日另有不宜」默认勾，平、凶一样。 */
+const oddDay = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<AlmanacJudgedData, 'cautions'>>) => !isGood(j) || noHourDay({ cautions: j.cautions ?? [] });
 export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'reasons' | 'zonghe' | 'ganzhi' | 'date'> & Partial<Pick<AlmanacJudgedData, 'ji' | 'cautions'>>) | null): string[] {
-  if (!j || (ch.custom && (chongWho(c, itemId, j.ganzhi).length || !isGood(j)))) return [];
+  if (!j || (ch.custom && (chongWho(c, itemId, j.ganzhi).length || oddDay(j)))) return [];
   // 第六轮 G-16：这天没有能用的时辰（或定的时辰在交节以前、交节以后才能用）的，不列好处
   if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有\S+以后能用：/.test(x) && (!/[子丑寅卯辰巳午未申酉戌亥][时時]/.test(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
   return clientReasons(j);
@@ -388,7 +390,7 @@ export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j:
  */
 export const buyiAsk = (ch: ItemChoice, j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> | null) => !!ch.custom || (!!j && !isGood(j));
 /** 印「此日另有不宜」：勾了就印；没动过勾选的，日子（或按时辰）不是吉日默认印（第五轮 G-08 u3；第六轮 G-64：职业版同家用版默认勾上）。 */
-export const buyiOn = (_c: Pick<Commission, 'home'>, ch: ItemChoice, j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> | null) => buyiAsk(ch, j) && (ch.buyi ?? (!!j && !isGood(j)));
+export const buyiOn = (_c: Pick<Commission, 'home'>, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<AlmanacJudgedData, 'cautions'>>) | null) => buyiAsk(ch, j) && (ch.buyi ?? (!!j && (!isGood(j) || (!!ch.custom && oddDay(j)))));
 
 /** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
 export const sameFinal = (a: FinalVersion, b: FinalVersion) => JSON.stringify({ ...a, version: 0, at: '' }) === JSON.stringify({ ...b, version: 0, at: '' });

@@ -122,3 +122,19 @@ describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () =>
     expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{x}</small>)}');
   });
 });
+
+describe('R14（u2）：自定「平」（时段里没有能用的时辰）与「凶」日默认一样', () => {
+  it('理由默认留空、「此日另有不宜」默认勾，选了交节后的时辰也一样；吉日自定照旧给理由', async () => {
+    const { defaultReasons, buyiOn, newCommission } = await import('../src/domain/pro');
+    const c = { ...newCommission('kaidian', '2027-01'), items: ['qiyue'] };
+    const { eventMonth } = await import('../server/almanac');
+    const ping = eventMonth('2027-01', 'qiyue', undefined, { gz: '庚申', shan: '子' }).days.find((x) => x.date === '2027-01-05')!;
+    expect(ping.zonghe?.tier).toBe('平');
+    for (const hour of [undefined, '亥时 22:30']) {
+      const ch = { date: '2027-01-05', custom: true as const, hour };
+      expect(defaultReasons(c, 'qiyue', ch, ping)).toEqual([]);
+      expect(buyiOn(c, ch, ping)).toBe(true);
+    }
+    expect(buyiOn(c, { date: '2027-01-05', custom: true, buyi: false }, ping)).toBe(false);
+  });
+});
