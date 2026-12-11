@@ -2,7 +2,7 @@
 // 只能在 Mac 上跑：Xcode 装好 iOS 模拟器；终端先执行一次 `safaridriver --enable`；Mac 的 Safari「开发」菜单勾「允许远程自动化」。
 // 用法：npm i --no-save selenium-webdriver
 //       node e2e/ios-fold.cjs <站点，如 http://192.168.x.x:5198/ 或 https://wengualabs.com/huangli/app/> [输出目录]
-// 机型：IOS_DEVICES 环境变量（逗号分隔，名字照 Xcode 模拟器）；默认 iPhone 17、17 Pro、17 Pro Max、18、18 Pro、18 Pro Max。没有的机型记「缺」，不悄悄跳过。
+// 机型：IOS_DEVICES 环境变量（逗号分隔，名字照 Xcode 模拟器）；默认 iPhone 17、17 Pro、17 Pro Max（18 系列尺寸相同，结果同时代表 18，创始人 2026-12-11）。没有的机型记「缺」，不悄悄跳过。
 // 限制：模拟器里的钟改不了，只量白天打开的样子；半夜那种状态看 today-fold.cjs（Mac 上 Playwright）。
 const fs = require('fs');
 let wd;
@@ -11,7 +11,7 @@ const [BASE, OUT = 'ios-fold-out'] = process.argv.slice(2);
 if (!BASE) { console.error('用法：node e2e/ios-fold.cjs <站点> [输出目录]'); process.exit(2); }
 const U = BASE.replace(/#.*$/, '').replace(/\/?$/, '/');
 fs.mkdirSync(OUT, { recursive: true });
-const DEVS = (process.env.IOS_DEVICES || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max').split(',').map((s) => s.trim()).filter(Boolean);
+const DEVS = (process.env.IOS_DEVICES || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max').split(',').map((s) => s.trim()).filter(Boolean);
 // 虚构的「我家」（与 today-fold.cjs 同一套）
 const JIAS = {
   无: null,

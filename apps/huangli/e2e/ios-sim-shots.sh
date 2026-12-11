@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 在 Mac 的 Xcode iOS 模拟器里，用真 Safari（真 iOS 字体与排版）逐页截图，给显示类检查（首屏、折行、溢出、字号、颜色）当准绳。
 # 用法：bash apps/huangli/e2e/ios-sim-shots.sh [站点根，默认 https://wengualabs.com] [输出目录，默认 ios-shots]
-# 机型：SIM_DEVICES 环境变量可改（逗号分隔，名字照 `xcrun simctl list devicetypes`）；默认 iPhone 17、18 系列及 Pro／Pro Max（创始人 2026-12-10：只测 17、18）。
+# 机型：SIM_DEVICES 环境变量可改（逗号分隔，名字照 `xcrun simctl list devicetypes`）；默认 iPhone 17、17 Pro、17 Pro Max（18 系列尺寸相同，创始人 2026-12-11）。
 # 找不到的机型写进 missing.txt，不悄悄跳过。只读打开页面，不登录、不付款。
 set -u
 BASE="${1:-https://wengualabs.com}"
 OUT="${2:-ios-shots}"
-IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max}"
+IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max}"
 # 要看的页面（不填「我家」的状态；填了我家的最挤情况由 Playwright 在 Mac 上跑 today-fold.cjs 核）
 PAGES=(
   "huangli/app/#/today?d=2026-12-13|今日-月忌"

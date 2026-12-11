@@ -1,6 +1,7 @@
 # 问卦•黄历 iPhone 显示检查：在 GitHub 的 macOS 机器上用 Apple 的 Xcode iOS 模拟器跑（与 iOS 软件环境一致；创始人 2026-12-10）。
 # 触发：推到 ios-check/** 分支，或在 Actions 页手动运行。结果（文字＋截图）在本次运行的 Artifacts「ios-check」里。
 # 只读打开线上页面，不登录、不付款；App 用 Debug、不签名，只装进模拟器看。
+# 机型：iPhone 17、17 Pro、17 Pro Max；创始人 2026-12-11「17 18 这两个尺寸应该是一样的」，17 系列的结果同时代表 18 系列。
 name: iOS 模拟器显示检查
 
 on:
@@ -13,7 +14,7 @@ on:
         default: https://wengualabs.com/huangli/app/
       devices:
         description: 机型（逗号分隔）
-        default: iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max
+        default: iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max
 
 jobs:
   ios:
@@ -21,8 +22,8 @@ jobs:
     timeout-minutes: 90
     env:
       SITE: ${{ github.event.inputs.site || 'https://wengualabs.com/huangli/app/' }}
-      IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max' }}
-      SIM_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone 18,iPhone 18 Pro,iPhone 18 Pro Max' }}
+      IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
+      SIM_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
       OUT: ${{ github.workspace }}/ios-check
     defaults:
       run:

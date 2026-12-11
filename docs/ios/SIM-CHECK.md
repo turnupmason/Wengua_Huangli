@@ -1,6 +1,6 @@
 # iPhone 显示检查（Mac 上做）
 
-创始人 2026-12-10：越接近 iOS 越好，就怕分辨率、显示不一样；机型只测 iPhone 17、17 Pro、17 Pro Max、18、18 Pro、18 Pro Max（「16e 啥的不需要，就 17 18」）。
+创始人 2026-12-10：越接近 iOS 越好，就怕分辨率、显示不一样；机型测 iPhone 17、17 Pro、17 Pro Max（「16e 啥的不需要，就 17 18」；2026-12-11「17 18 这两个尺寸应该是一样的」，17 系列的结果同时代表 18 系列）。云端也可跑：推到 `ios-check/**` 分支或在 Actions 手动运行 `.github/workflows/ios-sim.yml`，结果在本次运行的 Artifacts「ios-check」。
 
 本机（Windows）的 WebKit 模拟只能先筛：Windows 没有 iOS 的「宋体-简」「苹方」，换成思源宋体、思源黑体，折行和行高会略有出入；另外按 Safari 算可视高度（iPhone 17 是 681 点），App 里没有地址栏、接近整屏。**显示类结论（首屏四样、折行、溢出、字号、颜色）以 Mac 上的结果为准。**
 
