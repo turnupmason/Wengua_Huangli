@@ -9,7 +9,7 @@ import { KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine
 import { shiftMonth } from '../domain/selection';
 import { dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, tzOf, whereCn } from '../services/api';
-import { bjOf, familyGz, gzOfYear, partnerLabel, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
+import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
 import { BirthPlace, ZhDate } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, WhereLine, hint, levelText, useRemote } from './common';
@@ -83,6 +83,16 @@ const isHeiLine = (l: string) => l === BLACK_OK || /^这天(按通用说法)?是
 const isMinnan = (c: string) => /闽台|黄鞋/.test(c);
 const DALI = '女命行嫁大利月出《玉匣记》';
 /** 留意的整理（第四轮 G-02）：大利月两说只在用事开头说一次；「时辰不要选 X 时」合成一句；闽台通书、只提醒不降级的另收起来。 */
+/** 委托资料的出生时刻（第七轮 R12，同「我家」pk5 K19）：看不懂的（「9点」「25:00」）按没填存，框下说一句。 */
+function TimeField({ value, disabled, onChange }: { value?: string; disabled: boolean; onChange: (v: string | undefined) => void }) {
+  const [bad, setBad] = useState('');
+  return (
+    <>
+      <input type="time" value={value ?? ''} disabled={disabled} onChange={(e) => { const v = e.target.value; setBad(badTime(v) ? v : ''); onChange(normTime(v)); }} />
+      {bad && <small className="pro-warn" role="alert">时刻「{bad}」看不懂，按没填算；请按 24 小时制填，如 09:30。</small>}
+    </>
+  );
+}
 // dead：已填过世的人生日（第七轮 R7，见 pro.ts deadKnownSay）
 function sortCautions(cs: string[], dead = false): { main: string[]; minnan: string[] } {
   const ps = cs.filter((c) => !c.startsWith(DALI)).map((c) => proSay(plainCaution(c))).map((c) => (dead ? deadKnownSay(c) : c));
@@ -583,7 +593,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         </label>
         <label>
           <span>{hint('出生时刻（选填，立春当天出生的要填）')}</span>
-          <input type="time" value={t ?? ''} disabled={!b} onChange={(e) => set({ [`${k}Time`]: e.target.value || undefined })} />
+          <TimeField value={t} disabled={!b} onChange={(v) => set({ [`${k}Time`]: v })} />
         </label>
         {lc && <p className="pro-warn" role="note">这天是立春：没填时刻，按立春以后（{lc[1]}年）算；立春以前出生的是{lc[0]}年，请补上出生时刻。</p>}
         {/* 第五轮 G-33、G-83：写明是谁的出生地；亡者、主祭也可选 */}

@@ -92,3 +92,24 @@ describe('R11（k23）：安葬选坟的坐山后，原来选的仍能用就留�
     expect(pick).toContain('；离今天最近能用的是${md(rank.best[0].date)}，见下面');
   });
 });
+
+describe('R12（pk5 K19 遗留）：日课单委托资料的出生时刻同「我家」一套校验', () => {
+  it('本机旧数据、导入的「9点」「25:00」读出按没填算，正常的规范成 HH:MM', async () => {
+    const { loadCommissions, newCommission, importText } = await import('../src/domain/pro');
+    localStorage.clear();
+    const c = { ...newCommission('ruzhai', '2027-01'), id: 'K20261211-T12A', zhuBirth: '1990-02-04', zhuTime: '9点', nvBirth: '1992-05-05', nvTime: '25:00', wangTime: '7:05' };
+    localStorage.setItem('huangli.pro.v1', JSON.stringify([c]));
+    const [r] = loadCommissions();
+    expect([r.zhuTime, r.nvTime, r.wangTime]).toEqual([undefined, undefined, '07:05']);
+    localStorage.clear();
+    importText(JSON.stringify([{ ...c, id: 'K20261211-T12B' }]));
+    const im = loadCommissions().find((x) => x.id === 'K20261211-T12B');
+    expect(im).toBeTruthy();
+    expect(im!.zhuTime).toBeUndefined();
+  });
+  it('委托资料的时刻框看不懂的按没填存，框下说一句（同我家）', () => {
+    const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
+    expect(pro).toContain('<TimeField value={t} disabled={!b} onChange={(v) => set({ [`${k}Time`]: v })} />');
+    expect(pro).toContain('按没填算；请按 24 小时制填，如 09:30。');
+  });
+});

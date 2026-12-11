@@ -17,7 +17,7 @@ import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, nearFirst, noHourD
 import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
-import { manyueDay, toBeijing } from '../services/jia';
+import { manyueDay, normTime, toBeijing } from '../services/jia';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye' | 'zhuangxiu' | 'kaidian' | 'baobao';
 /** 开业、开店两种日课看店主与店门朝向（开店日课，第五轮裁决 38）。 */
@@ -985,10 +985,15 @@ export function hourSpan(zhi: string, range: string, date?: string): { span: str
 // ---------------------------------------------------------------- 本机存储
 
 const KEY = 'huangli.pro.v1';
+/** 第七轮 R12（同「我家」pk5 K19）：旧数据、导入文件里看不懂的出生时刻（「9点」）读出时按没填算，不让推生年时出错。 */
+export function fixTimes(c: Commission): Commission {
+  const bad = (['zhuTime', 'nvTime', 'wangTime'] as const).filter((k) => c[k] !== undefined && normTime(c[k]) !== c[k]);
+  return bad.length ? { ...c, ...Object.fromEntries(bad.map((k) => [k, normTime(c[k])])) } : c;
+}
 export function loadCommissions(): Commission[] {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) || '[]');
-    return Array.isArray(all) ? (all as Commission[]) : [];
+    return Array.isArray(all) ? (all as Commission[]).map(fixTimes) : [];
   } catch {
     return [];
   }
