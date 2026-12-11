@@ -3,7 +3,7 @@
  */
 import { basisOf, eventMonth, eventYear, leafOf, teaserOf, unYearOf } from '../server/almanac';
 import { dayFacts, dayHuangHei } from '../server/yuxiaji';
-import { isGood, tierOf, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { isGood, noHourDay, tierOf, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { bookVote, dayScope, leafTags, plainCaution, plainYxj, plainZonghe, plainXz, tierTrace, titaiNoteShown, xzOwners } from '../src/domain/plain';
 import { hoursLine } from '../src/domain/share';
 import { wrapRows } from '../src/domain/shareImage';
@@ -117,7 +117,8 @@ describe('D-01、D-02 免费预告与会员同一套', () => {
   it('带上「我家」后天数与会员一致', () => {
     const zhu: Zhu = { gz: '甲午', shan: '子' };
     for (const ev of ['banjia', 'dongtu', 'kaiye', 'ruxue'] as EventId[]) {
-      const good = eventMonth('2027-01', ev, undefined, zhu).days.filter(isGood);
+      // 第二次回归新发现 4（1.27.0 第 14 条）：会员列表不算时段里没有能用时辰的日子，免费天数同一口径
+      const good = eventMonth('2027-01', ev, undefined, zhu).days.filter((d) => isGood(d) && !noHourDay(d));
       const t = teaserOf('2027-01', ev, undefined, null, zhu);
       expect(t.top + t.flat, ev).toBe(good.length);
     }

@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { LATE_RE, TIERS, chongWang, compareZonghe, isGood, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
-import { BLACK_OK, guijiSay, hunPlain, MINNAN_TAIL, minnanJi, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, shortBook, tierTrace, tierWhy } from './plain';
+import { BLACK_OK, guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, shortBook, tierTrace, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 // 1.25.0（D-0021 第 7、8 点）：排序键前面加了两项——月忌、往亡、归忌排后；说到的书都赞成排前
@@ -78,7 +78,8 @@ export function dayTags(d: Pick<AlmanacJudgedData, 'cautions'>): string[] {
  * 最吉卡的「要留意」（第三轮 A-12，D-0020）：只写最重的一条不利，用白话、说清是几部书的说法；没有就不写。
  * 轻重次序：有书说不宜 → 和你家、新人不合而降等 → 《协纪》凶神等不利 → 闽台通书另列的嫁娶忌（只提醒）。分享图、客户单不用它。
  */
-export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean } = {}): string {
+/** said：卡上第一句已说的（bestWhy）；里面已说过的降等原因不再在「要留意」里说一遍（第二次回归 F 新 1）。 */
+export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; said?: string } = {}): string {
   // 第五轮 F-01：交节以后才能用（或没有能用的时辰）最要紧，放最前
   const late = d.cautions.find((c) => LATE_RE.test(c));
   // 第四轮 F-08：往亡（往而不返）、归忌（忌回家）对搬家、出行最要紧，放在第一句
@@ -88,9 +89,11 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   // 第五轮 F-04：鬼月、中元、正月初一不办喜事（只提醒）
   const folk = d.cautions.filter((c) => /^民间习俗：(七月十五|农历七月|正月|清明|除夕)/.test(c)).map((c) => c.replace(/^民间习俗：/, '').replace(/（只提醒，等级不变）$/, '（只提醒）'));
   const rest = bestCaution0(d, opts);
-  return [late, ...wg, ...folk, rest].filter(Boolean).join('；');
+  return [late, ...wg, ...folk, rest].filter((x) => x && !saidIn(x, opts.said)).join('；');
 }
-function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean }): string {
+/** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
+const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已降一等$/, '').replace(/（老说法）/, '').replace(/^这天/, ''));
+function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; said?: string }): string {
   const z = d.zonghe;
   if (!z) return '';
   if (z.no.length) {
@@ -111,7 +114,7 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   if (down.length > 1) return `${down.map((x) => x.replace(/，已降一等$/, '').replace(/：降一等$/, '')).join('；')}；各降一等`;
   // 第六轮 F-03：只影响排序的轻凶神不当「要留意」
   const pz = plainZonghe(z);
-  const first = [...down, ...xz, ...pz.lines.filter((b) => (b === BLACK_OK || pz.bad.includes(b)) && !b.startsWith('排序参考'))][0];
+  const first = [...down, ...xz, ...pz.lines.filter((b) => (b === BLACK_OK || pz.bad.includes(b)) && !b.startsWith('排序参考'))].filter((x) => !saidIn(x, opts.said))[0];
   // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
   if (first && (first === BLACK_OK || /^这天是黑道日/.test(first))) return `这天按通用说法是黑道日，对这件事不碍事，几部古书合看仍是「${z.tier}」`;
   // 第六轮 A-09：最吉卡排第一，不说「只让它在同样等级的日子里排后一点」
@@ -126,7 +129,8 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
 export function worstWhy(d: AlmanacJudgedData): string {
   const p = d.zonghe ? plainZonghe(d.zonghe) : null;
   // 第六轮回归 F-03：最该避开的一天不接「排序参考……照常可以办」
-  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...p.bad.filter((x) => !x.startsWith('排序参考'))].join('；')}。` : d.level;
+  // 第二次回归 F 新 2：已是凶、大凶，降不下去的不说「降一等」
+  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...p.bad.filter((x) => !x.startsWith('排序参考')).map(noDownFix(d))].join('；')}。` : d.level;
   // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）；月忌、杨公忌对这件事不算的不说（回归 A-03）
   const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破/.test(x) && /破日|月破|诸事不宜/.test(head)));
   return `${head}${ji.length ? `《玉匣记》说不宜，主要是：${ji[0]}。` : ''}`;
@@ -228,7 +232,9 @@ export const RANK_RULE = [
   // 原来逐项列出比较次序（开发说明，AI 用户 n4）；次序见 rankMonth 与 compareZonghe
   // 第五轮 F-07：写全同级的先后，免得以为书多的就排前
   // 第六轮回归 F-31（规则组）：按 1.27.0 写——搬家逢归忌、嫁娶逢往亡已直接降一等，不在排后里；L-11（杂项组）：术语先说白话，括号里留原名
-  '同一等级的：逢月忌日（每月初五、十四、廿三；理发、洗浴、看病、祭祀、宴会不算）、交节当天只有交节以后才能用的、逢俗忌（节令办喜事、鬼月、正月初一初三、闽台通书另列的忌）的排后；说到的古书都说可以的排前；再看和你家出生年（看朝向的事还有门的朝向）配合得好不好；然后才比说可以的书多少、凶神轻重、有没有天德月德、是不是黄道日、值日星宿吉不吉。出行、搬家碰上古书说忌出远门、忌搬家的日子（往亡、气往亡）或忌远行回家、搬家的日子（归忌），嫁娶碰上往亡、气往亡的，已直接降一等。',
-  '丧事（安葬、斩草破土、成服戴孝）不能等，按离今天最近的可用日子排先后，等级照标；交节当天没有能用的时辰的，最多算「平」，不当最好的一天。',
+  // 第二次回归新发现 3：按 1.27.0 第 2、8、10、14 条写——不限交节当天，「平」日时段里没有能用时辰的也排后；俗忌扩到除夕、辰日丧事；胎神在床的月份安床排后
+  '同一等级的：逢月忌日（每月初五、十四、廿三；理发、洗浴、看病、祭祀、宴会不算）、这件事一般办的时段里没有能用的时辰（交节当天时段里只剩交节以后一两个能用的也算）、逢俗忌（节令办喜事、鬼月中元、除夕、正月初一初三元宵、闽台通书另列的嫁娶忌，丧事逢辰日、寅日）的排后；家有孕妇的，这个月胎神在床的安床也排后；说到的古书都说可以的排前；再看和你家出生年（看朝向的事还有门的朝向）配合得好不好；然后才比说可以的书多少、凶神轻重、有没有天德月德、是不是黄道日、值日星宿吉不吉。出行、搬家碰上古书说忌出远门、忌搬家的日子（往亡、气往亡）或忌远行回家、搬家的日子（归忌），嫁娶碰上往亡、气往亡的，已直接降一等。',
+  '这件事一般办的时段里一个能用的时辰都没有的（不限交节当天），最多算「平」，不当最好的一天，也不列进「可以考虑」。',
+  '丧事（安葬、斩草破土、成服戴孝）不能等，按离今天最近的可用日子排先后，等级照标；冲过世的人的生肖、逢俗忌的，有别的日子时不排第一。',
   `等级从好到坏：${TIERS.join('、')}。是几部书合看定的，不是某一本书的原话。`,
 ];

@@ -13,7 +13,7 @@ import { laoJi, noTravel, starPlain, yiOrder } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, HourClock, HourList, WEEK, useNetOnce, useRemote } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
-import { todayHoursShort } from '../domain/share';
+import { todayHoursPick, todayHoursShort } from '../domain/share';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { expecting, useJia } from '../services/jia';
 import { JiaCard, SetSwitch } from './JiaCard';
@@ -498,7 +498,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
       <details className="zl-item">
         <summary><b>为什么</b>点开看每个时辰为什么好、为什么不好</summary>
         <div className="zl-body">
-          <HourList hours={z.hours} />
+          <HourList hours={z.hours} rec={new Set(todayHoursPick(z.hours).pick.map((h) => h.zhi))} />
           <details className="zl-hmore zl-why-basis">
             <summary>看依据：怎么合看、贵人时辰、不顺的时辰、方位、出处</summary>
             <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>

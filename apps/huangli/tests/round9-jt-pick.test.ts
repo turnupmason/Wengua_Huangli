@@ -93,8 +93,8 @@ describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () 
     expect(pick).toMatch(/xph\(d\)\.length \? `这天\$\{xph\(d\)\.join\('、'\)\}（只提醒，不改等级）`/);
     expect(pick).toMatch(/<DayDetail xph=\{xph\}/);
     const pro = src('ui/ProView.tsx');
-    expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\]\)\)/);
-    expect(pro).toMatch(/xphOf\(cpl, it\.itemId, rule, j\.ganzhi\[1\]\)/);
+    expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\], d\.zonghe\?\.xz\?\.good\)\)/);
+    expect(pro).toMatch(/xphOf\(cpl, it\.itemId, rule, j\.ganzhi\[1\], j\.zonghe\?\.xz\?\.good\)/);
   });
 });
 

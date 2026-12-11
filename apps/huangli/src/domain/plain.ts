@@ -225,13 +225,15 @@ const XPH_HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', �
  * 这天和谁相刑、相破、相害（1.26.0，D-0022 第 17、41 点：维持只避冲，候选卡上标出，只提醒、不改等级）。
  * people：[称呼, 生肖地支]；自刑（辰午酉亥）不算；skip 里的几样已另算（婚嫁、订婚的新人刑已不列候选）。
  */
-export function xingPoHai(dayZhi: string, people: [string, string][], skip: string[] = []): string[] {
+/** xzGood：这天「我家」算进等级的相合（服务器 xz.good）；给了的话，六合不在里面（这件事不按这位升降，如订婚的新娘、不主事的家人）就不说「按六合算」（第二次回归 A-13）。 */
+export function xingPoHai(dayZhi: string, people: [string, string][], skip: string[] = [], xzGood?: string[]): string[] {
   const ani = (z: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(z)];
   // 第六轮 A-11：一个人（单身女性）既当主事人又当女命，按人只说一次
   return [...new Set(people.flatMap(([who, z]) => {
     const k = z !== dayZhi && (XPH_XING[z] === dayZhi || XPH_XING[dayZhi] === z) ? '刑' : XPH_PO[z] === dayZhi ? '破' : XPH_HAI[z] === dayZhi ? '害' : '';
     // 第六轮 A-24：寅亥、巳申既六合又相破（刑），说清按六合算，相破只提醒
-    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? `和${who}（属${ani(z)}）既六合又相${k}，按六合算，相${k}` : `和${who}（属${ani(z)}）相${k}`] : [];
+    const heOk = !xzGood || xzGood.some((g) => g.includes(`与本命${z}六合`));
+    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? (heOk ? `和${who}（属${ani(z)}）既六合又相${k}，按六合算，相${k}` : `和${who}（属${ani(z)}）既六合又相${k}，这件事不因这个六合升等，相${k}`) : `和${who}（属${ani(z)}）相${k}`] : [];
   }))];
 }
 /** 「今年（未年）」：那一天所在的未年不一定是今年（第四轮 F-52），写成「2027 年（未年）」；正是今年的照旧。 */
@@ -514,7 +516,9 @@ export function plainLead(z: Pick<AlmanacZonghe, 'yes' | 'no'>, tier: string, o:
   return `${LEAD_WORD[tier] ?? tier}，${b}`;
 }
 /** 降等的头一条原因（白话）：和你家不合、新人冲刑婚凶年、杨公忌；没有给空。 */
-export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string> } = {}): string {
+export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; ji?: string[] } = {}): string {
+  // 第二次回归新发现：剃胎头初五、三十判凶，结论处说出原因（ji：这天《玉匣记》所忌，认出是初五还是三十）
+  if (z.why.some((w) => w.startsWith(TITAI_HEAD))) return titaiJi(opts.ji ?? []) || '这天是农历初五或三十：《玉匣记》专讲胎头，这两天剃胎头是老忌讳';
   const x = z.xz?.veto[0] ?? z.xz?.minor[0];
   // 第五轮 F-40：书里多数说不宜的，主因是书，先说书，和你家不合的（如空亡）放后面
   if (z.no.length && z.no.length >= z.yes.length) {
@@ -584,8 +588,8 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  * 先按几部书说可以、说不宜定一个等级，再逐条写降了几等、升了几等。与 server/zonghe.ts 同一个算法；推不回同一个等级时只列原因。
  */
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
-export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
-export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
+export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
+export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
   const jw = opts.jiaWord ?? '你家';
   const z = j.zonghe;
   if (!z) return { text: '', exact: false, base: '', steps: [], final: '' };
@@ -620,8 +624,11 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   // 杨公忌、往亡归忌（1.26.0）在相主扶山之后降，不算在这里
   const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !/^(杨公忌|往亡|归忌|气往亡)/.test(w));
   const hv = hun.filter((w) => /，不宜$/.test(w));
-  if (hv.length) cap(hv.map((w) => w.replace(/，不宜$/, '')).join('；'));
-  else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(hunPlain(w.replace(/，降一等$/, '')));
+  if (hv.length) {
+    cap(hv.map((w) => w.replace(/，不宜$/, '')).join('；'));
+    // 第二次回归 F 新 2：封顶「凶」后，降一等的几条没再降（服务器同），写明，不让下面「✕ 降一等」各说各的
+    for (const w of hun.filter((x) => /，降一等$/.test(x))) steps.push(`${hunPlain(w.replace(/，降一等$/, ''))}（已经是${t}，不再往下降）`);
+  } else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(hunPlain(w.replace(/，降一等$/, '')));
   const xz = z.xz;
   const px = (x: string) => plainXz(x, opts.single, opts.grave, opts.owners);
   // 1.27.0：「杨公忌日：只管大事，这件事不降等」只提醒，不算
@@ -643,9 +650,33 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe }, opts: { 
   }
   if (ygj) down('逢杨公忌');
   if (wg) { const [n, src] = [/^(\S+?)日（/.exec(wg)![1], /（(.+)）/.exec(wg)![1]]; down(n === '归忌' ? `逢${guijiSay(src).replace(/）$/, `；${src}）`)}` : `逢${n}（${src}）`); }
+  // 第二次回归新发现：剃胎头初五、三十（服务器 zongOf 在合看、我家、降等之后封顶「凶」），「为什么」里说出来
+  if (z.why.some((w) => w.startsWith(TITAI_HEAD))) cap(titaiJi(j.ji ?? []) || '这天是农历初五或三十：《玉匣记》专讲胎头，这两天剃胎头是老忌讳');
   if (noHour && TIER_ORDER.indexOf(t) < 2) (t = '平'), steps.push(noHour.startsWith('交节') ? '交节当天没有能用的时辰（交节以前按上个月不宜，交节以后的时辰也不合适），所以最多只算「平」' : '这件事一般办的时段里没有能用的时辰，所以最多只算「平」');
   if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps, final: t }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
   return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps, final: t };
+}
+
+/** 服务器 TITAI_WHY 的开头（server/almanac.ts）。 */
+const TITAI_HEAD = '《玉匣记》专讲胎头';
+/** 剃胎头逢初五、三十（1.23.0 B-29）那一句白话：「这天是农历初五：……」；不是这两天给空（第二次回归新发现：判凶却不写原因）。 */
+export function titaiJi(ji: string[]): string {
+  const m = ji.map((x) => /^(初五|三十)日剃胎头/.exec(x)?.[1]).find(Boolean);
+  return m ? `这天是农历${m}：《玉匣记》专讲胎头，说${m === '初五' ? '初五剃胎头孩子会黑' : '三十剃胎头对孩子不利'}，是老忌讳，不宜剃胎头` : '';
+}
+/**
+ * 写着「降一等」、这天其实没降下去的（已经是凶、大凶，或婚嫁已因冲刑新人封顶「凶」；tierTrace 记作「不再往下降」）：
+ * 返回一个函数，把这几条白话里的「，降一等」「，已降一等」换成「（这天已经是「凶」，不再往下降）」（第二次回归 F 新 2：同一处降等只一种说法）。
+ */
+export function noDownFix(j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }): (t: string) => string {
+  const nd = tierTrace(j).steps.map((s) => /^(.*)（已经是(.+?)，不再往下降）$/.exec(s)).filter((m): m is RegExpExecArray => !!m);
+  if (!nd.length) return (t) => t;
+  return (t) => {
+    if (!/，已?降一等/.test(t)) return t;
+    const m = nd.find((x) => (/^逢(往亡|气往亡|忌回家|忌搬家)/.test(x[1]) ? /往亡|归忌|忌回家|忌搬家/.test(t) : t.includes(x[1].replace(/^逢/, ''))));
+    // 前面紧接着括号的不再套一层括号
+    return m ? t.replace(/，已?降一等/, (_x, at: number) => (t[at - 1] === '）' ? `，这天已经是「${m[2]}」，不再往下降` : `（这天已经是「${m[2]}」，不再往下降）`)) : t;
+  };
 }
 
 /** 「我家」让这一天升还是降了一等（日历格标 ↑↓，第五轮 F-14）：1 升、-1 降、0 没变（升降相抵也算没变）。 */
@@ -681,7 +712,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
       // 第四轮 A-13：凶神轻重只排先后、不算「说不宜」，和上吉并列时要说清
       // 第五轮 A-06：不写「不算说不宜」（《协纪》那一票可能正是说不宜）；F-08：不改等级的轻凶神说短，标「排序参考」（详情里不放进「✕ 不利」）；F-13：名目加白话
       // 第六轮 F-03、F-70：说短；建除日（平、收、闭）不叫凶神；不说「偏重的一等」（看不懂，以为这天有问题）
-      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `排序参考：${(() => { const ks = m[2].split('、'); const jc = ks.filter((x) => /^[平收闭]日$/.test(x)); const xs = ks.filter((x) => !jc.includes(x)); return [jc.length ? `这天逢${jc.join('、')}（建除十二日之一）` : '', xs.length ? `碰上一个较轻的凶神（${xs.map((x) => (XIONG_GLOSS[x] ? `${x}，${XIONG_GLOSS[x]}` : x)).join('；')}）` : ''].filter(Boolean).join('，又'); })()}，只管同样等级的日子里谁先谁后，等级不变，照常可以办`, false);
+      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `排序参考：${(() => { const ks = m[2].split('、'); const jc = ks.filter((x) => /^[平收闭]日$/.test(x)); const xs = ks.filter((x) => !jc.includes(x)); return [jc.length ? `这天逢${jc.join('、')}（建除十二日之一）` : '', xs.length ? `碰上一个较轻的凶神（${xs.map((x) => (XIONG_GLOSS[x] ? `${x}，${XIONG_GLOSS[x]}` : x)).join('；')}）` : ''].filter(Boolean).join('，又'); })()}，只管同样等级的日子里谁先谁后，等级不变${/凶/.test(z.tier) ? '' : '，照常可以办'}`, false); // 第二次回归 F-03：凶、大凶日不说「照常可以办」
     else if ((m = /^大吉神：(.+)$/.exec(w))) put(`这天逢${m[1]}，古书说能化解不吉`, true);
     else if (/^协纪吉神 \d+、凶神 \d+$/.test(w)) continue; // 只是排序用的计数，不给用户看（创始人 2026-12-07）
     // 第五轮 F-09：一句说完，不和《玉匣记》那一条各说一遍

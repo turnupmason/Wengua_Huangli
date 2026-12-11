@@ -59,7 +59,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       // 提醒：详情「留意」各条都进分享（认得的写成短句）
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       for (const x of detailCautions(j, ev, o.shan)) {
-        const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）
+        const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
@@ -137,7 +137,7 @@ describe('分享文字（E 区）', () => {
   it('E-29 推荐时辰和房子朝向相刑的，紧跟着说（不写坐山）', () => {
     const hours = [{ zhi: '戌', range: '19–21', verdict: '大吉', notes: ['刑破害注意：戌时与房子坐向（癸山）相刑（只提醒，不改等级）'] }] as never;
     expect(hourHeed(hours)).toBe('戌时和房子朝向相刑');
-    expect(shareText({ date: '2027-01-14', eventLabel: '搬家入宅', judged: day('banjia', '2027-01-14', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('（戌时和房子朝向相刑，介意的可避开）');
+    expect(shareText({ date: '2027-01-14', eventLabel: '搬家入宅', judged: day('banjia', '2027-01-14', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('（戌时和房子朝向相刑，只作提醒）'); // 第二次回归 C-15：推荐的好时辰不再叫人避开
   });
   it('E-31 「排序参考」不进分享', () => {
     expect(shareText(opts('kaoshi', '2026-12-09', undefined, { gz: '丙子' }))).not.toContain('排序参考');
