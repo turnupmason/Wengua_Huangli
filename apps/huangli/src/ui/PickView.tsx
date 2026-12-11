@@ -12,10 +12,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EVENT_GROUPS, LATE_RE, NO_SHAN, noHourDay, sujiDay, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
-import { HOURS_LINE, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
+import { HOURS_LINE, snapChongLine, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
 import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, mindOf, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX, dayImageFile, shareImageContent } from '../domain/shareImage';
-import { BLACK_OK, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
+import { BLACK_OK, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 import { KID_SPAN, bestWhy, compareWith, wgSay, dayTags, kidOrder, lateHead, rankMonth } from '../domain/rank';
 import { taishenMonthWarn } from '../domain/taishen';
 import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchOften, fetchTeaser, fetchYear, fetchZiliao, signLink, verifyLink, type EventAnswer, type OftenAnswer, type Teaser, type YearAnswer } from '../services/api';
@@ -600,7 +600,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const rankHeed = (d: Judged) => [
     partnerOf(d.ganzhi).length ? `这天冲合伙人${partnerOf(d.ganzhi).map((p) => p.name).join('、')}（属${animalOf(chongZhi(d.ganzhi))}），只作提醒、不降等；要一起出面的，可以另挑` : '',
     // 第六轮 F-50：一次相冲只说一句
-    nvZhi && isChong(d.ganzhi[1], nvZhi) ? `这天冲${owners[nvZhi] ?? '家里另一位'}（属${animalOf(nvZhi)}），只提醒、不降等；${owners[nvZhi] ?? '他'}也要去的，可以另挑` : '',
+    nvZhi && isChong(d.ganzhi[1], nvZhi) ? `这天冲${withShu(owners[nvZhi] ?? '家里另一位', animalOf(nvZhi))}，只提醒、不降等；${owners[nvZhi] ?? '他'}也要去的，可以另挑` : '',
     ...kidAdults.filter(([, z]) => isChong(d.ganzhi[1], z)).map(([w, z]) => `这天冲${w}（属${animalOf(z)}），只提醒、不降等；${w}要到场的，可以另挑`),
     event === 'chuxing' && shaOf(d.ganzhi) ? `这天煞${shaOf(d.ganzhi)}，往${shaOf(d.ganzhi)}边出行古书说不宜` : '',
     // 第六轮 A-12：列表标了相刑、相害的，最吉卡「要留意」也写
@@ -663,7 +663,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {/* D-0022 第 34 点（E-12、E-19）：分享时的「要留意」也带上，长辈看得到 */}
               {snapOk && snap.heed && <p>要留意：{snap.heed}</p>}
               {/* 第五轮 E-24：第一屏就说冲谁、为什么（为什么按你这里算，是会员内容） */}
-              {snapLeaf?.date === snap.date && snapLeaf.chong && <p>这天冲属{snapLeaf.chong}的人，属{snapLeaf.chong}的办大事宜谨慎。</p>}
+              {/* 第二次回归 s4 新发现 4：安葬、上梁的冲和分享文字的冲煞一句同一说法（share.ts chongRule） */}
+              {snapLeaf?.date === snap.date && snapLeaf.chong && <p>{snapChongLine(snap.event, snapLeaf.chong)}</p>}
               {snapOk && snapMine && isGood(snapMine) && <p className="alm-src">为什么（按你这里算）：{bestWhy(snapMine, { owners, single: jia.single, jiaWord })}</p>}
               {/* 第四轮 E-01：写明是按分享人家里的情况算的，升降了几等 */}
               {/* 第五轮 E-08：分享人不一定是男的，不说「他」 */}
@@ -889,7 +890,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                         {/* 第五轮 F-01：交节以后才能用的直说；F-33：冲家里另一位的写明；F-30：没填宝宝生日的是通用结论 */}
                         {teaserData.best.late ? `，但${bjLocal(teaserData.best.late, teaserData.best.date)}` : ''}
                         {teaserData.best.wg?.length ? `；这天逢${teaserData.best.wg.map((w) => (w === '归忌' ? guijiSay(event === 'banjia' ? '入宅' : '') : w)).join('、')}，已降一等${teaserData.best.wg.includes('归忌') && event === 'chuxing' ? '，回老家、回程的另挑日子' : ''}` : ''}
-                        {teaserData.best.chong ? `；这天冲${owners[teaserData.best.chong] ?? '家里另一位'}（属${animalOf(teaserData.best.chong)}），${owners[teaserData.best.chong] ?? '他'}要到场的可以另挑` : ''}
+                        {teaserData.best.chong ? `；这天冲${withShu(owners[teaserData.best.chong] ?? '家里另一位', animalOf(teaserData.best.chong))}，${owners[teaserData.best.chong] ?? '他'}要到场的可以另挑` : ''}
                         {KID_EVENTS.has(event) && !kidGz ? '（这是不论宝宝生日的通用结论，满月前的日子也算在内）' : ''}。
                         {/* D-0023 第 31 点：另给最近的周末好日子一天 */}
                         {teaserData.weekend && <>最近的周末好日子是<span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => goDate(teaserData.weekend!.date)}>{md(teaserData.weekend.date)}</button>，</span><em className={`seal ${teaserData.weekend.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.weekend.tier}</em>。</>}
@@ -1919,7 +1920,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '你家', ev, shop }: { xz: Non
   const dz = j?.ganzhi?.[1];
   // 第六轮：一个人（女）gz、nv 是同一个人，不算「另一位」
   const nz = zhu?.nv && zhu.nv !== zhu.gz ? zhu.nv[1] : undefined;
-  const otherChong = dz && nz && '子丑寅卯辰巳午未申酉戌亥'.indexOf(dz) === ('子丑寅卯辰巳午未申酉戌亥'.indexOf(nz) + 6) % 12 && !all.some((r) => r.includes(`冲`) && r.includes(nz)) ? `这天和${owners[nz] ?? '另一位'}（属${animalOf(nz)}）的生肖相冲；这件事按${zhu?.who?.[0] ?? '主事的人'}看，不因此降等，在意的可以另挑` : '';
+  const otherChong = dz && nz && '子丑寅卯辰巳午未申酉戌亥'.indexOf(dz) === ('子丑寅卯辰巳午未申酉戌亥'.indexOf(nz) + 6) % 12 && !all.some((r) => r.includes(`冲`) && r.includes(nz)) ? `这天和${withShu(owners[nz] ?? '另一位', animalOf(nz))}的生肖相冲；这件事按${zhu?.who?.[0] ?? '主事的人'}看，不因此降等，在意的可以另挑` : '';
   // 第四轮 F-92：有相合却没升等的，说一句为什么
   const raised = j ? tierWhy(j, { single: jia.single, owners }).includes('升一等') : true;
   const hunDown = (j?.zonghe?.why.slice(1) ?? []).filter((w) => /，降一等$/.test(w) && !/^(杨公忌|往亡|归忌)/.test(w)).map((w) => hunPlain(w.replace(/，降一等$/, '')));
