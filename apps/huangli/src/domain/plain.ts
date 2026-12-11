@@ -231,7 +231,7 @@ export function xingPoHai(dayZhi: string, people: [string, string][], skip: stri
   return [...new Set(people.flatMap(([who, z]) => {
     const k = z !== dayZhi && (XPH_XING[z] === dayZhi || XPH_XING[dayZhi] === z) ? '刑' : XPH_PO[z] === dayZhi ? '破' : XPH_HAI[z] === dayZhi ? '害' : '';
     // 第六轮 A-24：寅亥、巳申既六合又相破（刑），说清按六合算，相破只提醒
-    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? `和${who}（属${ani(z)}）既六合又相${k}，按六合算，相${k}` : `和${who}（属${ani(z)}）相${k}`] : [];
+    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? `和${withShu(who, ani(z))}既六合又相${k}，按六合算，相${k}` : `和${withShu(who, ani(z))}相${k}`] : [];
   }))];
 }
 /** 「今年（未年）」：那一天所在的未年不一定是今年（第四轮 F-52），写成「2027 年（未年）」；正是今年的照旧。 */
@@ -715,17 +715,19 @@ const ZUO = '房子坐的那一方（大门背后）';
 type Of = (c: string) => string;
 const de = (s: string) => (s ? `${s}的` : '');
 /** 按被冲、被刑的生肖认人（owners 里地支→称呼）；两人同生肖或没有时按角色。 */
+/** 「属马的孩子」后面不再补「（属马）」（第二次回归 s4 新发现 5：链接里的孩子叫「属马的孩子」，写成「属马的孩子（属马）」）。 */
+export const withShu = (name: string, a?: string) => (!a || name.includes(`属${a}`) ? name : `${name}（属${a}）`);
 const byZhi = (who: Record<string, string>, zhi: string, role: string) => (who[zhi] && who[zhi] !== '你们俩' ? who[zhi] : who[role]);
 const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => string][] = [
   [/^(事主|女主人|女命|祭主|亡命)\S+命与日柱\S+天克地冲$/, (m, who) => `这天和${who[m[1]]}的出生年正面相冲（天干相克、地支相冲），古书说最要避开`],
   // 第六轮回归新发现 1：以妻子为主时，服务器的「事主」「女主人」是按换位后的格子说的；认人先按被冲的生肖（地支）找，找不到再按角色
-  [/^日支\S冲(事主|女主人|女命|祭主|亡命)本命(\S)$/, (m, who) => `这天和${byZhi(who, m[2], m[1])}的生肖（属${ANIMAL_OF[m[2]]}）相冲`],
+  [/^日支\S冲(事主|女主人|女命|祭主|亡命)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相冲`],
   // 1.27.0（D-0023 第 5、6 点）：冲到不主事的家人、主祭的人只提醒，不降等；全站一个说法
   [/^只提醒：日支\S冲祭主本命(\S)/, (m, who) => `这天冲${who.祭主}（属${ANIMAL_OF[m[1]]}）：丧事按过世的人看，冲主祭的人、孝子只提醒，不降等；属${ANIMAL_OF[m[1]]}的孝子当天留意`],
   [/^只提醒：日支\S冲(事主|女主人|亡命)本命(\S)(（\S+命与日柱\S+天克地冲）)?$/, (m, who) =>
-    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等` : `这天冲${byZhi(who, m[2], m[1])}（属${ANIMAL_OF[m[2]]}）：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等`}`],
+    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等` : `这天冲${withShu(byZhi(who, m[2], m[1]), ANIMAL_OF[m[2]])}：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等`}`],
   // 1.25.0（F-26）：订婚也看相刑
-  [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${byZhi(who, m[2], m[1])}的生肖（属${ANIMAL_OF[m[2]]}）相刑，订婚和婚嫁一样不选`],
+  [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相刑，订婚和婚嫁一样不选`],
   // 1.25.0（F-46）：搬家冲房子朝向只提醒
   [/^只提醒：当日\S日冲房子坐向/, () => '这天和房子朝向相冲：只搬进去、不动工，只提醒，不降等'],
   [/^天比地冲（\S+对(\S)\S）/, (m, _w, of) => `这天和${of(m[1])}出生年天干相同、地支相冲：《协纪辨方书》说要避，《永吉通书》说不必`],
@@ -791,7 +793,7 @@ export function plainXz(s: string, single = false, grave = false, owners: Record
   return grave ? out.replace(YEAR_TAIL, '这一条整年都在，这一年在这处坟地安葬、修坟的事都降一等').replace(ZUO, FEN_ZUO).replace(/房子(这个)?朝向/g, FEN_ZUO) : out;
 }
 function plainXz0(s: string, single: boolean, owners: Record<string, string>): string {
-  const of: Of = (c) => (owners[c] ? `${owners[c]}${ANIMAL_OF[c] ? `（属${ANIMAL_OF[c]}）` : ''}` : '');
+  const of: Of = (c) => (owners[c] ? withShu(owners[c], ANIMAL_OF[c]) : '');
   // 为孩子办（1.23.0 B-05）：owners.事主 是孩子的称呼
   // 第五轮 F-47：填了过世的人，「祭主」那一格说的就是过世的人
   const who = { ...owners, ...xzWho(single), ...(owners.事主 ? { 事主: owners.事主 } : {}), ...(owners.女主人 ? { 女主人: owners.女主人 } : {}), ...(owners.事主 === '过世的人' ? { 祭主: '过世的人' } : {}) };

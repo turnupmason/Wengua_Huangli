@@ -288,7 +288,8 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
   const scored = scored0
     .sort((a, b) => Number(a.loose) - Number(b.loose) || b.s - a.s || Number(a.e.jx === '凶') - Number(b.e.jx === '凶') || a.i - b.i)
     .slice(0, limit)
-    .map((x) => (x.loose && LOOSE.add(x.e), x.e));
+    // 第二次回归 s4 新发现 4：同一句换个梦就可能贴近（先解「飞起来」标了蚕飞只沾到，再解「蚕在飞」不能沿用），每次按这次的梦重标
+    .map((x) => (x.loose ? LOOSE.add(x.e) : LOOSE.delete(x.e), x.e));
   if (isTaiDream(raw)) scored.sort((a, b) => Number(!/贵子|生子/.test(a.duan)) - Number(!/贵子|生子/.test(b.duan))); // 胎梦句在前
   // D-0022 第 39 点（I-14）：按和梦贴近的程度排（同样贴近的，吉、平在凶前），不再把吉句一律提到前面
   return scored;
