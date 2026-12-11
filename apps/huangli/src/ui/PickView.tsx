@@ -315,7 +315,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const eventKey = marking && member ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${retry}` : null;
   const eventData = useRemote<EventAnswer>(eventKey, () => fetchEvent(month, event as EventId, couple, zhu));
   // 宝宝的事：从这个孩子的满月日起往后挑（第三轮 B-25：满月之前的日子排成最好；第四轮 F-05：按「为谁办」选的那个孩子，全年列表、最近好日子也一样）
-  const manyueFrom = (event === 'titai' || event === 'manyue') && kid && manyueDay(kid.birth) >= todayStr ? manyueDay(kid.birth) : null;
+  // 第七轮 R6（m3）：理发剃头为还没满月的孩子办，同剃胎头从满月起排、满月前的日子灰掉（满月第一次剃头引到「剃胎头」）
+  const manyueFrom = (event === 'titai' || event === 'manyue' || event === 'titou') && kid && manyueDay(kid.birth) >= todayStr ? manyueDay(kid.birth) : null;
   // 晚上 8 点以后今天不再当候选（第四轮 F-33：22:30 仍推今天）
   // 第五轮 O-05：在海外替国内家人挑，北京那边已经过去（或已过晚上 8 点）的日子也不推荐：两边取晚的
   const bjNow = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
@@ -1158,6 +1159,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {/* 第五轮 F-30：没填宝宝生日时，说清这是通用结论，满月前的日子也算在内 */}
         {/* 第六轮 E-18：从满月酒、剃胎头的分享链接进来（链接里只有孩子的生肖、没有生日），会员这边也说清最吉卡没按满月日算 */}
         {eventReady && !needKid && KID_EVENTS.has(event) && !kid && rank.best.length > 0 && <p className="alm-why-note">{linkGz ? `这里不知道链接里孩子的生日：下面「最吉」和列表没按宝宝的满月日算，还没满月的日子也算在内；分享的那一天看上面「有人分享给你的日子」。` : '还没填宝宝的生日：下面是不论宝宝生日的通用结论，还没满月的日子也算在内；在上面「我家」填了生日，就只从满月那天起挑。'}</p>}
+        {event === 'titou' && manyueFrom && <p className="alm-why-note">{kidName}还没满月（满月是{dayLabel(manyueFrom)}）：满月第一次剃头看<a className="dj-inline" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>；这里从满月起排，满月前的日子灰掉、不推荐。</p>}
         {eventReady && needKid && <p className="alm-why-note alm-needkid">{KID_ASK}</p>}
         {eventReady && !needKid && <RankCard rank={rank} label={eventLabel(event)} scope="本月" onPick={goDate} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} fixed={FIXED_DAY.has(event)} say={bjLocal} />}
 

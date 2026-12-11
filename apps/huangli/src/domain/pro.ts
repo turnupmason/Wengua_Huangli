@@ -16,6 +16,7 @@ import { LunarMonth, Solar } from 'lunar-javascript';
 import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe } from './plain';
 import { birthGz } from './lichun';
+import { dayGz } from './ganzhi';
 import { manyueDay, toBeijing } from '../services/jia';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye' | 'zhuangxiu' | 'kaidian' | 'baobao';
@@ -819,7 +820,9 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
   const done = dt ? { date: plusDays(dt, c.gongqi!), strict: false, label: `装修完工（开工后约${gongqiText(c.gongqi!)}，${md(plusDays(dt, c.gongqi!))}）` } : undefined;
   const prev = done && (!prev0 || done.date > prev0.date) ? done : prev0;
   const bb = c.type === 'baobao' ? babyDays(c) : null;
-  const own = bb && (itemId === 'manyue' || itemId === 'titai') ? { date: bb.manyue, label: `满月（${md(bb.manyue)}）` } : bb && itemId === 'bairi' ? { date: bb.bairi, label: `百日（${md(bb.bairi)}）` } : null;
+  // 第七轮 R6（n3）：剃胎头满月逢丁，按《选择》前移一天，那一天也列（同选日子 dingShift）
+  const ding = bb && itemId === 'titai' && dayGz(bb.manyue)[0] === '丁' ? plusDays(bb.manyue, -1) : null;
+  const own = ding ? { date: ding, label: `满月逢丁前移一天（${md(ding)}）` } : bb && (itemId === 'manyue' || itemId === 'titai') ? { date: bb.manyue, label: `满月（${md(bb.manyue)}）` } : bb && itemId === 'bairi' ? { date: bb.bairi, label: `百日（${md(bb.bairi)}）` } : null;
   return own && (!prev || own.date > prev.date) ? { ...own, strict: false } : prev;
 }
 /** 这一天在不在下限之后（已定的那天另算）。 */

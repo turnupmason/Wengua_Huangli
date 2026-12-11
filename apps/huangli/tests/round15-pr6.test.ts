@@ -41,3 +41,26 @@ describe('R5（n1）：满月前的日子不说满月酒、剃胎头「可以办
     expect(pick).toContain('还没满月（满月是');
   });
 });
+
+describe('R6（n3）：宝宝日课剃胎头满月逢丁，前移的前一天也列（同选日子）', () => {
+  it('满月 12月19日（丁丑）逢丁：剃胎头从 12月18日起；满月酒仍从满月起；不逢丁照旧', async () => {
+    const { babyDays, candBound, newCommission } = await import('../src/domain/pro');
+    const { dayGz } = await import('../src/domain/ganzhi');
+    const at = () => () => undefined;
+    const c = { ...newCommission('baobao', '2026-12'), zhuBirth: '2026-11-20' };
+    expect(babyDays(c)!.manyue).toBe('2026-12-19');
+    expect(dayGz('2026-12-19')[0]).toBe('丁');
+    expect(candBound(c, 'titai', at())).toEqual({ date: '2026-12-18', strict: false, label: '满月逢丁前移一天（12月18日）' });
+    expect(candBound(c, 'manyue', at())!.date).toBe('2026-12-19');
+    const c2 = { ...c, zhuBirth: '2026-11-21' };
+    expect(candBound(c2, 'titai', at())!.date).toBe('2026-12-20');
+  });
+});
+
+describe('R6（m3）：理发剃头为还没满月的孩子办，从满月起排、引到剃胎头', () => {
+  it('理发剃头选了孩子（kid）时，满月日当下限（同剃胎头）；页上说满月第一次剃头看「剃胎头」', () => {
+    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    expect(pick).toContain("const manyueFrom = (event === 'titai' || event === 'manyue' || event === 'titou') && kid &&");
+    expect(pick).toContain("满月第一次剃头看<a className=\"dj-inline\" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>");
+  });
+});
