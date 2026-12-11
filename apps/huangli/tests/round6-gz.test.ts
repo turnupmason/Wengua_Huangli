@@ -163,11 +163,11 @@ describe('第六轮 L-11：坐山、归忌、四煞、凶煞说白话，括号�
     expect(fenZuo('子')).toBe('坟坐北（子山）');
     expect(plainXz('子时冲房子坐向', false, true)).toBe(`和${FEN_ZUO}相冲`);
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑');
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑，已降一等');
     expect(tierTrace(d).text).toContain('逢忌回家的日子（归忌；《协纪》忌远回、归家）');
     expect(pc('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/^这天是忌回家的日子（归忌日，/);
     expect(plainXz('本命天罡四煞（戌命忌丑日）', true, false, xzOwners({ gz: '甲戌' }, true))).toMatch(/^这天对你（属狗）出生年小有不利（四煞日；/);
     expect(explainChongSha('猴', '壬申', '北', 2026, '丙寅')).toContain('不吉的方位（凶煞）在北方');
-    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌）');
+    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌），已降一等');
   });
 });

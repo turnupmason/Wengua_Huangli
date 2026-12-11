@@ -114,7 +114,7 @@ describe('A-25：日历读屏按实际原因写（禄日、贵人），不一律
   it('读屏、图例不再写死「相合，升了一等」', () => {
     const s = src('ui/PickView.tsx');
     expect(s).not.toMatch(/'相合，升了一等' : '不合，降了一等'/);
-    expect(s).toMatch(/\$\{lv \? ` \$\{lv\}\$\{mv \? `（\$\{moveWhy\(c\.judged!\)\}）`/);
+    expect(s).toMatch(/ \$\{lv\}\$\{mv \? `（\$\{moveWhy\(c\.judged!\)\}）`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
   });
   it('禄日升等的原因句', () => {
     expect(plainXz('本命丁禄在午日', true, false, {}).replace(/^这天/, '').replace(/（[^）]*）/g, '').replace(/，古书说.*$/, '')).toMatch(/禄/);
@@ -159,8 +159,9 @@ describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () 
   it('上吉叫「最吉」，次吉叫「本月最好」（两个月以上「最好」），平叫「相对好一点」：最吉卡、选日子列表、出日课首张同一说法', () => {
     expect(src('ui/common.tsx')).toMatch(/tierOf\(days\[0\]\) === '平' \? '相对好一点' : tierOf\(days\[0\]\) === '上吉' \? '最吉' : scope === '本月' \? '本月最好' : '最好'/);
     expect(src('ui/common.tsx')).toMatch(/「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」/);
-    expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : '本月最好'\}<\/em>/);
-    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
+    // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
+    expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : '本月最好'\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">最近能用<\/em>/);
+    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? '最近能用' : tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
   });
 });
 

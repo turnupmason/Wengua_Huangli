@@ -221,7 +221,7 @@ describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
       const sum = T(r, '.leaf-sum');
       const tag = T(r, '.leaf-tags');
       expect(T(r, '.today-hero')).toMatch(/理发大凶/);
-      expect(sum).toMatch(/理发[^。]*(不宜|都忌)/);
+      expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       if (/吉利/.test(tag)) expect(sum).toContain('吉利的一天');
       else expect(sum).not.toContain('吉利的一天');
       r.unmount();
@@ -406,7 +406,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const share = await shareOf(r);
       expect(share.split('\n')[1]).toBe(sum);
       if (!/^吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
-      expect(sum).toMatch(/理发[^。]*(不宜|都忌)/);
+      expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();
     }, 30000);
   }

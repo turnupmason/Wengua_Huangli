@@ -63,16 +63,30 @@ export function dayTags(d: Pick<AlmanacJudgedData, 'cautions'>): string[] {
     c.some((x) => x.startsWith('民间习俗：正月初三')) ? '正月初三（赤狗日）' : '',
     c.some((x) => x.startsWith('民间习俗：正月十五元宵')) ? '元宵' : '',
     c.some((x) => x.startsWith('民间习俗：清明')) ? '清明，民间少办喜事' : '',
-    c.some((x) => x.startsWith('民间习俗：除夕')) ? '除夕，一般不办喜事' : '',
+    c.some((x) => x.startsWith('民间习俗：除夕在家')) ? '除夕，一般不办喜事' : '',
+    // fix14 K2（x20）：丧事的俗忌也标出来
+    c.some((x) => x.startsWith('寅日：彭祖百忌')) ? '寅日（「寅不祭祀」）' : '',
+    c.some((x) => x.startsWith('民间习俗：彭祖百忌「辰不哭泣」')) ? '辰日（「辰不哭泣」）' : '',
+    c.some((x) => /^民间习俗：(除夕|大年初一)一般不出殡/.test(x)) ? '年关，一般不办丧事' : '',
     // 第六轮 F-57：按这件事写，降不降等写明（1.27.0 搬家逢归忌、嫁娶逢往亡降一等；婚嫁逢归忌不降；看病逢往亡只提醒）
     ...(['归忌', '往亡', '气往亡'] as const).map((n) => {
       const x = c.find((y) => y.startsWith(`${n}日：`));
       if (!x) return '';
       const what = /远回|远行/.test(x) ? (n === '归忌' ? '回程另挑' : '忌出行') : /入宅/.test(x) ? '忌搬家' : /《剋择讲义》列为嫁娶忌/.test(x) ? '婚嫁不降级' : /忌嫁娶/.test(x) ? '忌嫁娶' : /求医/.test(x) ? '看病只提醒' : '';
+      // 第七轮 x2、x18：等级里已降一等的写明（「忌出行」又列在候选里，说清已算进等级）
+      const down = /合看降一等/.test(x) ? '，已降一等' : '';
       // 第六轮 L-11：归忌说白话；「忌搬家的日子（归忌）：忌搬家」不重复
-      return n === '归忌' ? `${guijiSay(x)}${what && !what.startsWith('忌') ? `：${what}` : ''}` : `${n}：${what}`;
+      return n === '归忌' ? `${guijiSay(x)}${what && !what.startsWith('忌') ? `：${what}` : ''}${down}` : `${n}：${what}${down}`;
     }),
-  ].filter(Boolean);
+  ].filter(Boolean)
+    // 往亡、气往亡同一天说法相同的并成一条，「已降一等」只说一次（两样合起来只降一等）
+    .reduce<string[]>((a, t) => {
+      const m = /^气往亡：(.*)$/.exec(t);
+      const i = m ? a.findIndex((y) => y === `往亡：${m[1]}`) : -1;
+      if (i >= 0) a[i] = `往亡、气往亡：${m![1]}`;
+      else a.push(t);
+      return a;
+    }, []);
 }
 /**
  * 最吉卡的「要留意」（第三轮 A-12，D-0020）：只写最重的一条不利，用白话、说清是几部书的说法；没有就不写。
@@ -87,7 +101,8 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   const wgDown = !!d.zonghe?.why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w));
   const wg = d.cautions.filter((c) => /^(往亡|气往亡|归忌)日：/.test(c) && !/《剋择讲义》列为嫁娶忌/.test(c)).map(plainCaution).map((t) => (wgDown && /已降一等/.test(t) ? t.replace(/^[^；]*已降一等；?/, '') : t)).filter(Boolean);
   // 第五轮 F-04：鬼月、中元、正月初一不办喜事（只提醒）
-  const folk = d.cautions.filter((c) => /^民间习俗：(七月十五|农历七月|正月|清明|除夕)/.test(c)).map((c) => c.replace(/^民间习俗：/, '').replace(/（只提醒，等级不变）$/, '（只提醒）'));
+  // fix14 K2（x20）：丧事逢寅日、辰日、年关这类俗忌也写（修坟改葬 12/18 上吉卡原来一个字没提）
+  const folk = d.cautions.filter((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c)).map((c) => c.replace(/^民间习俗：/, '').replace(/^寅日：/, '这天是寅日，').replace(/（只提醒，等级不变）$/, '（只提醒）'));
   const rest = bestCaution0(d, opts);
   return [late, ...wg, ...folk, rest].filter((x) => x && !saidIn(x, opts.said)).join('；');
 }

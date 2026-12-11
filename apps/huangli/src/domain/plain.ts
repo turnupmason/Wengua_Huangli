@@ -524,7 +524,7 @@ export const plainYxj = plainLine;
 export const plainCaution = plainLine;
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
-type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot'>;
+type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'>;
 /**
  * 第七轮 C4（x19）：《玉匣记》没有专篇、那一票用《鳌头通书》专门名单的事（满月酒、宴客等），《鳌头通书》逐日表另有一票，
  * 「说到的 5 部古书」里《鳌头通书》出现两次。部数按书算（不重数），票数照旧（等级不变），两票分开叫「专门名单」「逐日表」。
@@ -537,6 +537,10 @@ const names = (xs: string[], z: Partial<Votes> = {}) => xs.map((s) => slotBook(z
 /** 一句话：几部古书说可以、几部说不宜。说「七部里几部」，免得「2 部古书都说可以」读成只有两部书（AI 用户 u4、n4、n2）。
  *  协纪与诹吉便览合一票（D-0010），最多六票；六票齐了说「说到的 6 部古书都说」（第五轮 E-21）。 */
 export function plainVotes(z: Votes): string {
+  // fix14 K1：《董公》干支细判说到却没算票的，不说「其余几部没有提到」，另带一句如实说明
+  return z.unvoted ? `${votesSay(z).replace('其余几部没有提到', '其余几部没有算票')}；${z.unvoted}` : votesSay(z);
+}
+function votesSay(z: Votes): string {
   const [y, n] = [z.yes.length, z.no.length];
   const dup = dupBook(z);
   const u = dup ? '票' : '部';
@@ -797,7 +801,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
       // 第四轮 A-13：凶神轻重只排先后、不算「说不宜」，和上吉并列时要说清
       // 第五轮 A-06：不写「不算说不宜」（《协纪》那一票可能正是说不宜）；F-08：不改等级的轻凶神说短，标「排序参考」（详情里不放进「✕ 不利」）；F-13：名目加白话
       // 第六轮 F-03、F-70：说短；建除日（平、收、闭）不叫凶神；不说「偏重的一等」（看不懂，以为这天有问题）
-      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `排序参考：${(() => { const ks = m[2].split('、'); const jc = ks.filter((x) => /^[平收闭]日$/.test(x)); const xs = ks.filter((x) => !jc.includes(x)); return [jc.length ? `这天逢${jc.join('、')}（建除十二日之一）` : '', xs.length ? `碰上一个较轻的凶神（${xs.map((x) => (XIONG_GLOSS[x] ? `${x}，${XIONG_GLOSS[x]}` : x)).join('；')}）` : ''].filter(Boolean).join('，又'); })()}，只管同样等级的日子里谁先谁后，等级不变${/凶/.test(z.tier) ? '' : '，照常可以办'}`, false); // 第二次回归 F-03：凶、大凶日不说「照常可以办」
+      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `排序参考：${(() => { const ks = m[2].split('、'); const jc = ks.filter((x) => /^[平收闭]日$/.test(x)); const xs = ks.filter((x) => !jc.includes(x)); return [jc.length ? `这天逢${jc.join('、')}（建除十二日之一）` : '', xs.length ? `碰上一个较轻的凶神（${xs.map((x) => (XIONG_GLOSS[x] ? `${x}，${XIONG_GLOSS[x]}` : x)).join('；')}）` : ''].filter(Boolean).join('，又'); })()}，只管同样等级的日子里谁先谁后，等级不变${/凶/.test(z.tier) || z.why.some((w) => w.includes('没有能用的时辰')) ? '' : '，照常可以办'}`, false); // 第二次回归 F-03：凶、大凶日不说「照常可以办」；第七轮 k6（fix14 K4）：时段里没有能用时辰的也不说
     else if ((m = /^大吉神：(.+)$/.exec(w))) put(`这天逢${m[1]}，古书说能化解不吉`, true);
     else if (/^协纪吉神 \d+、凶神 \d+$/.test(w)) continue; // 只是排序用的计数，不给用户看（创始人 2026-12-07）
     // 第五轮 F-09：一句说完，不和《玉匣记》那一条各说一遍
@@ -864,8 +868,10 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^不动工只提醒：今年五黄飞到房子坐向/, () => `只搬进去、不动工就不受影响（要装修请另挑「室内装修」的日子）：今年「五黄」到了${ZUO}`],
   [/^房子坐向（\S+山）本月逢月三煞/, () => `${ZUO}这个月犯三煞（月家三煞），这个月不宜`],
   // 第六轮 A-36：整年降等只管看房子朝向的事，开业、出行等不受影响，写明
-  [/^房子坐向（\S+山）今年逢(.+)$/, (m) => `${ZUO}${XZ_NIAN(m[1])}${/^(年克|阴府)/.test(m[1]) ? `：${YEAR_TAIL}` : ''}`],
-  [/^年克山家、阴府太岁：/, () => '「年克山家」「阴府太岁」各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞那样整年不宜；但它整年都在，本来是「平」的日子都成了「凶」，这一年能办的日子会少很多'],
+  // fix14 K18：新安葬逢年克山家不选（D-0019 第 7 条，封顶凶），不说「降一等」
+  [/^房子坐向（\S+山）今年逢(.+)$/, (m) => `${ZUO}${XZ_NIAN(m[1])}${/新安葬不选$/.test(m[1]) ? `：${ZANG_KE_TAIL}` : /^(年克|阴府)/.test(m[1]) ? `：${YEAR_TAIL}` : ''}`],
+  // fix14 K18：新安葬逢年克是不选，这句只列实际只降一等的那几条
+  [/^((?:年克山家|阴府太岁)(?:、阴府太岁)?)：/, (m) => `${m[1].split('、').map((x) => `「${x}」`).join('')}各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞那样整年不宜；但它整年都在，本来是「平」的日子都成了「凶」，这一年能办的日子会少很多`],
   [/^本月月建\S冲房子坐向（\S+山）(，这个坐向不甚忌冲)?$/, (m) => `这个月和房子朝向相冲${m[1] ? '，不过这个朝向不太怕冲' : ''}`],
   [/^当日\S日冲房子坐向（\S+山）(，这个坐向不甚忌冲)?$/, (m) => `这天和房子朝向相冲${m[1] ? '，不过这个朝向不太怕冲' : ''}`],
   [/^消灭日：/, () => '这天是《铅弹子》说的「消灭日」，盖房、动土都要避开'],
@@ -904,6 +910,8 @@ export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string]
 }
 /** grave：丧葬看的是坟的坐山，不说「房子朝向」（AI 用户 u2、n3）。 */
 /** 年克山家、阴府太岁（整年降一等）后面那半句：只管看房子朝向的事（第六轮 A-36）。 */
+/** 新安葬逢年克山家（D-0019 第 7 条）：不选，最多只算凶（fix14 K18）。以「这一条整年都在」起头，和 YEAR_TAIL 一样能被截掉。 */
+export const ZANG_KE_TAIL = '这一条整年都在，新安葬逢年克山家不选，这一年在这处坟地安葬的日子最多只算凶';
 // 第七轮（x10 Bug 3）：年克、阴府只降营造动工的事（server/xiangzhu.ts 山重类），搬家入住不降，不再写「搬进去……都降一等」
 export const YEAR_TAIL = '这一条整年都在，这一年在这处房子动土、修造、上梁这类动工的事都降一等（搬进去住、开业、出行等不受影响）';
 export function plainXz(s: string, single = false, grave = false, owners: Record<string, string> = {}): string {

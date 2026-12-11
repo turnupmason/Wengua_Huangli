@@ -101,7 +101,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       book: '《董公选择日要览》',
       title: `${MON[mon - 1]}月「${day.jianchu}」日：${g?.level ?? verdict}`,
       // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
-      plain: `董公说这天${levelSay(g?.level ?? verdict)}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，不过书里又说「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
+      plain: `董公说这天${levelSay(g?.level ?? verdict)}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(g?.level ?? verdict)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },

@@ -82,7 +82,8 @@ describe('C4（x19）：《鳌头通书》专门名单和逐日表各算一票�
     expect(d.zonghe!.slot).toBe('鳌头通书');
     expect(d.zonghe!.yes).toHaveLength(5);
     const say = '说到的 4 部古书都说可以（《鳌头通书》的专门名单、逐日表各算一票，共 5 票）';
-    expect(plainVotes(d.zonghe!)).toBe(say);
+    // 合并 pk5 K1：《董公》干支细判说到却没算票的，后面如实带一句（不改等级）
+    expect(plainVotes(d.zonghe!)).toBe(d.zonghe!.unvoted ? `${say}；${d.zonghe!.unvoted}` : say);
     expect(plainLead(d.zonghe!, '上吉')).toContain(say);
     expect(tierTrace(d).text).toContain(say);
     expect(tierTrace(d).text).not.toContain('5 部');

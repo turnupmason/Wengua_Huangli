@@ -10,7 +10,7 @@
 import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
-import { FIELDS, SEARCH_HINTS, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
@@ -204,7 +204,8 @@ export function suggestCandidates(terms: string[]): string[] {
   }
   if (terms.length > 1) for (const t of terms) out.push(terms.filter((x) => x !== t).join(' '));
   // 截短只对汉字词（英文「wedding」截成「we」「ng」没有意义，第三轮 m5）；四字以上先试拆成两个词（「正月开市」→「正月 开市」，n5）
-  else if ([...terms[0]].length > 2 && /\p{Script=Han}/u.test(terms[0])) {
+  // 第七轮 x18：民间俗忌（三娘煞、赤狗日）已有一句说明，不再截成「三娘」去配不相干的句子
+  else if ([...terms[0]].length > 2 && /\p{Script=Han}/u.test(terms[0]) && !Object.keys(SEARCH_NOTES).some((w) => terms[0].includes(w))) {
     const c = [...terms[0]];
     if (c.length >= 4) out.push(`${c.slice(0, 2).join('')} ${c.slice(2).join('')}`);
     out.push(c.slice(0, 2).join(''), c.slice(-2).join(''));

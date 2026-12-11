@@ -19,6 +19,8 @@ export interface ToolCard {
   file: string;
   /** 二维码（第六轮 E-33：合婚图和选日子、今日图一样带二维码，扫了打开这个工具；不带两人的生日）。 */
   qr?: { url: string; caption: string };
+  /** 白事（做七排期）：素色，不用红框红字（fix14 K12，x9：发家族群用红色长辈会说不吉利）。 */
+  sang?: boolean;
 }
 
 const W = 1080;
@@ -26,6 +28,10 @@ const H = 1440;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 const RED = '#8a2c22';
+/** 白事素色：灰墨框、灰墨字，白底（和选日子丧事分享图同一个灰，shareImage.ts SANG）。 */
+const SANG = '#4a4a46';
+/** 这张图的品牌、边框、网址用什么颜色、什么底色。 */
+export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: RED, bg: '#f7f1e3' });
 /** 不放在行首的标点（放不下时连同前一个字一起换行）。 */
 const NO_HEAD = /^[，。、；：！？）」』》〉”’…]/;
 
@@ -68,9 +74,10 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const top = 410 + big.length * 100 + sub.length * 56 + 80;
   canvas.height = Math.max(H, top + items.reduce((n, rows) => n + rows.length * 56 + 20, 0) + 190 + (x.qr ? QR_H : 0));
   const h = canvas.height;
-  ctx.fillStyle = '#f7f1e3';
+  const { ink, bg } = cardInk(x);
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, h);
-  ctx.strokeStyle = RED;
+  ctx.strokeStyle = ink;
   ctx.lineWidth = 4;
   ctx.strokeRect(40, 40, W - 80, h - 80);
   ctx.textBaseline = 'alphabetic';
@@ -80,8 +87,8 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     ctx.fillStyle = color;
     ctx.fillText(s, W / 2, y);
   };
-  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, RED);
-  ctx.fillStyle = RED;
+  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, ink);
+  ctx.fillStyle = ink;
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
   center(x.tool, 290, `500 48px ${SANS}`, '#444');
   let y = 410;
@@ -109,7 +116,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   }
   if (x.qr) drawQr(ctx, x.qr.url, W / 2, h - 190 - QR_H, x.qr.caption);
   center('传统说法，只作民俗文化参考', h - 170, `32px ${SANS}`, '#777');
-  center(BRAND_URL, h - 110, `36px ${SANS}`, RED);
+  center(BRAND_URL, h - 110, `36px ${SANS}`, ink);
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */

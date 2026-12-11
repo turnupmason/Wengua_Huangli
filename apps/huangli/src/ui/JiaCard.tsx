@@ -10,7 +10,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, partnerLabel, isLichunDay, LICHUN_NOTE, jiaNames, leadBirth, moveForWho, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, type Jia } from '../services/jia';
+import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia } from '../services/jia';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -191,6 +191,9 @@ const FOR_WHO: [string, { who?: Who; draft: Partial<Jia> } | null][] = [
 ];
 const NEW_SET: Jia = {};
 
+/** 时刻填了看不懂的字（第七轮 K19，k18：不认 time 控件的浏览器能填「9点」）：提示一句，存的时候按没填算。 */
+const TimeBad = ({ t }: { t?: string }) => (badTime(t) ? <small className="alm-jia-small is-error" role="alert">时刻「{t}」看不懂，存的时候按没填算；请按 24 小时制填，如 09:30。</small> : null);
+
 /** 出生时刻与出生地时区（O-04②：在外地出生的，先换成北京时间再算生年）。 */
 function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: string; tz?: string; date?: string; onTime: (v: string) => void; onTz: (v: string) => void }) {
   return (
@@ -198,6 +201,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
       <label>
         <span>{hint(`${who}的出生时刻（选填）`)}</span>
         <input type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
+        <TimeBad t={time} />
         {/* 第四轮 B-56：正好是立春那天，主动说 */}
         {isLichunDay(date) ? <small className="alm-jia-small" role="note">{LICHUN_NOTE(who)}</small> : <small className="alm-jia-small">只有生日正好是立春那天才用得上，其他日子出生的不用填。</small>}
       </label>
@@ -233,17 +237,22 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
 export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
   const [store, update] = useJiaStore();
   const add = onAdd && store.sets.length >= 1 && store.sets.length < MAX_SETS;
+  const [full, setFull] = useState(false);
   if (store.sets.length < 2 && !add) return null;
-  // 第六轮 B-04：满 5 套时按钮不再悄悄消失
+  // 第七轮 x8（fix14 K16）：三套以上收成一个下拉，手机首屏不再被一排套名占满；两套仍是两个按钮
+  const pick = store.sets.length >= 3;
+  // 第六轮 B-04：满 5 套时按钮不再悄悄消失；第七轮 x8：「最多 5 套」点了「再加一套」才说
   return (
     <div className={`alm-jia-who alm-jia-sets${store.sets.length < 2 ? ' is-one' : ''}`} role="group" aria-label="按哪一套资料看">
       {/* 第六轮 L-12：只有一套时不写这行标签，手机上日历往上提 */}
-      {store.sets.length >= 2 && <span className="alm-jia-label">按哪一套资料看</span>}
-      {store.sets.map((x, i) => (
+      {store.sets.length >= 2 && !pick && <span className="alm-jia-label">按哪一套资料看</span>}
+      {pick ? (
+        <label className="alm-jia-label">按哪一套资料看 <select value={store.cur} onChange={(e) => update((s) => pickSet(s, Number(e.target.value)))}>{store.sets.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select></label>
+      ) : store.sets.map((x, i) => (
         <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => update((s) => pickSet(s, i))}>{x.name}</button>
       ))}
-      {add && <button type="button" className="alm-jia-add" onClick={onAdd}>＋ 再加一套</button>}
-      {onAdd && store.sets.length >= MAX_SETS && <small className="alm-jia-small">最多 {MAX_SETS} 套；要加新的，先删去一套。</small>}
+      {(add || (onAdd && store.sets.length >= MAX_SETS)) && <button type="button" className="alm-jia-add" onClick={add ? onAdd : () => setFull(true)}>＋ 再加一套</button>}
+      {full && store.sets.length >= MAX_SETS && <small className="alm-jia-small">最多 {MAX_SETS} 套；要加新的，先删去一套。</small>}
     </div>
   );
 }
@@ -534,7 +543,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /></label>
+              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           ))}
@@ -649,7 +658,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /></label>
+              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           ))}

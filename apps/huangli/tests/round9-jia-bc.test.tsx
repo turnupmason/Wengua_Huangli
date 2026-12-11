@@ -73,6 +73,9 @@ describe('B 区小项', () => {
   it('B-04：满 5 套、长辈满 4 位说明上限', () => {
     putStore([1, 2, 3, 4, 5].map((i) => ({ name: `第${i}套`, single: true, birth: '2000-08-15', elders: i === 1 ? [1950, 1951, 1952, 1953].map((y) => ({ name: '长辈', year: y })) : undefined })));
     render(<SetSwitch onAdd={() => undefined} />);
+    // 第七轮 x8（fix14 K16）：点了「再加一套」才说上限
+    expect(screen.queryByText('最多 5 套；要加新的，先删去一套。')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
     expect(screen.getByText('最多 5 套；要加新的，先删去一套。')).toBeTruthy();
   });
   it('B-04：长辈满 4 位', () => {
