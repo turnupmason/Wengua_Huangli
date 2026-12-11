@@ -29,3 +29,15 @@ describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺�
     expect(pro).toContain('新郎、新娘请别填反');
   });
 });
+
+describe('R5（n1）：满月前的日子不说满月酒、剃胎头「可以办」', () => {
+  it('日历「未满月」与详情同一认法；详情只给通用宜忌、不出这件事的等级与依据，先说从哪天起挑', () => {
+    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    expect(pick).toContain('const early = !!kidFrom && c.date >= todayStr && c.date < kidFrom;');
+    expect(pick).toContain('const selEarly = !!kidFrom && !!selected && selected >= todayStr && selected < kidFrom;');
+    expect(pick).toContain("judged={selEarly ? null : selJudged}");
+    expect(pick).toContain("event={selEarly ? 'all' : event}");
+    expect(pick).toContain('{!selEarly && <DayDetail');
+    expect(pick).toContain('还没满月（满月是');
+  });
+});
