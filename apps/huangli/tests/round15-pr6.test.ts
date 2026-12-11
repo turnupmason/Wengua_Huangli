@@ -113,3 +113,12 @@ describe('R12（pk5 K19 遗留）：日课单委托资料的出生时刻同「�
     expect(pro).toContain('按没填算；请按 24 小时制填，如 09:30。');
   });
 });
+
+describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () => {
+  it('折起的候选卡，「民间习俗：」那条从「看理由和留意」移到卡头（不重复）', () => {
+    const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
+    expect(pro).toContain("const folk = fold ? heed0.filter((x) => /^民间习俗：/.test(x)) : [];");
+    expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
+    expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{x}</small>)}');
+  });
+});

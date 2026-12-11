@@ -980,7 +980,10 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
     const xz = d.zonghe?.xz;
     const cau = sortCautions(d.cautions.filter(shown).filter((x) => !tsCauDup(x, d)), grave && !!zhu?.wang);
     // 第七轮 k4：卡头已写「这天冲宅主（属X）」的，留意里同一句不再说
-    const heed = cau.main.map(heidaoFor(d, genericHei(d))).map((x) => bjLocal(tx(x), d.date)).filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`))).sort((a, b) => Number(/民间/.test(b)) - Number(/民间/.test(a))); // 第二次回归 O-02：交节时刻另注当地钟点；第七轮 k10：俗忌（中元节、鬼月）放第一条
+    const heed0 = cau.main.map(heidaoFor(d, genericHei(d))).map((x) => bjLocal(tx(x), d.date)).filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`))).sort((a, b) => Number(/民间/.test(b)) - Number(/民间/.test(a))); // 第二次回归 O-02：交节时刻另注当地钟点；第七轮 k10：俗忌（中元节、鬼月）放第一条
+    // 第七轮 R13（u5）：理由折起的候选卡，俗忌（赤狗日等）放到卡头露出来，不折在「看理由和留意」里（师傅顺手点「定为此日」前看得到）
+    const folk = fold ? heed0.filter((x) => /^民间习俗：/.test(x)) : [];
+    const heed = heed0.filter((x) => !folk.includes(x));
     const heiMerged = heed.some((x) => x.startsWith('按通用说法是黑道日，「'));
     const who = chongWho(c, it.id, d.ganzhi);
     // 第七轮 R2（k22 m5）：主事人（宅主等）被冲、服务器已降一等（山重类、安葬），卡头说「已降一等」，下面不再另列「降一等：这天和宅主的生肖相冲」
@@ -1056,6 +1059,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {xphShown.length > 0 && <small className="c">{xphLine(xphShown)}</small>}
           {c.pregnant && taishenWarn(d.lunarLabel, d.ganzhi, it.id) && <small className="c">{taishenWarn(d.lunarLabel, d.ganzhi, it.id)}</small>}
           {due && <small className="c">{due}</small>}
+          {folk.map((x) => <small key={x} className="c">{x}</small>)}
           {/* 第五轮 C-27：候选里有今天，提醒已经过去的时辰不能用 */}
           {d.date === ymd(new Date()) && new Date().getHours() >= 17 && <small className="c">这是今天：已经{new Date().getHours() >= 21 ? '入夜' : '傍晚'}，白天的时辰都过了，要今天办的先看还剩哪些时辰。</small>}
           {/* 第五轮 G-07：和已定的几项先后反了，标出来（不删候选、不改排序） */}
