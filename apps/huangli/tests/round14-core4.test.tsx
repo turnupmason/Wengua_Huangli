@@ -187,7 +187,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
     const prefer = { of: (d: (typeof days)[number]) => (taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true };
     const r = rankMonth(days.filter((d) => isGood(d) && !noHourDay(d)), false, prefer);
     const best = r.best[0];
-    const t = teaserOf('2027-01', 'anchuang', undefined, '2027-01-01', undefined, true);
+    const t = teaserOf('2027-01', 'anchuang', undefined, '2027-01-01', undefined, undefined, true);
     expect(t.best!.date).toBe(best.date);
     expect(t.best!.ts ?? '').toBe(taishenHeed(best.lunarLabel, best.ganzhi, 'anchuang'));
     expect(teaserOf('2027-01', 'anchuang', undefined, '2027-01-01').best!.ts).toBeUndefined();
@@ -231,6 +231,8 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
     localStorage.clear();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(`${TODAY}T10:00:00+08:00`));
+    // 按北京时间比（海外按当地钟点判时段里能用的时辰，O-06；那一路见 round6-gz 第七轮 C1）
+    vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-480);
     vi.stubGlobal('fetch', vi.fn(async (u: string, init?: RequestInit) => {
       const url = new URL(u, 'http://x');
       const a = await handleAlmanacRequest(
@@ -240,7 +242,7 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
       return new Response(JSON.stringify(a.body), { status: a.status });
     }));
   });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
   const cnt = (ds: AlmanacJudgedData[]) => ({ top: ds.filter((d) => tierOf(d) !== '平').length, flat: ds.filter((d) => tierOf(d) === '平').length });
   for (const [jn, jia] of [['k1 准备结婚以妻子为主', K1], ['一个人', ONE], ['已婚', WED], ['不填', {} as Jia]] as const)
     it(jn, async () => {
