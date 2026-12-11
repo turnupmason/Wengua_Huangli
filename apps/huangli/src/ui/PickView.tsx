@@ -23,7 +23,7 @@ import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
-import { chongFamily, chongPartners, expecting, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuOf, type Jia } from '../services/jia';
+import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, EventPicker, FIXED_DAY, HourClock, HourList, RankCard, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, verdictOf, weekday } from './common';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
@@ -596,7 +596,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第六轮 B-14：开业、签约冲到店铺合伙人，列表、最吉卡、分享都提醒（只提醒，不降等）
   const partnerOf = (gz: string) => (event === 'kaiye' || event === 'qiyue' ? chongPartners(jia, `?${chongZhi(gz)}`, placeName) : []);
   const rankHeed = (d: Judged) => [
-    partnerOf(d.ganzhi).length ? `这天冲合伙人${partnerOf(d.ganzhi).map((p) => p.name).join('、')}（属${animalOf(chongZhi(d.ganzhi))}），只作提醒、不降等；要一起出面的，可以另挑` : '',
+    partnerOf(d.ganzhi).length ? `这天冲${partnerOf(d.ganzhi).map((p) => partnerLabel(p.name)).join('、')}（属${animalOf(chongZhi(d.ganzhi))}），只作提醒、不降等；要一起出面的，可以另挑` : '',
     // 第六轮 F-50：一次相冲只说一句
     nvZhi && isChong(d.ganzhi[1], nvZhi) ? `这天冲${owners[nvZhi] ?? '家里另一位'}（属${animalOf(nvZhi)}），只提醒、不降等；${owners[nvZhi] ?? '他'}也要去的，可以另挑` : '',
     ...kidAdults.filter(([, z]) => isChong(d.ganzhi[1], z)).map(([w, z]) => `这天冲${w}（属${animalOf(z)}），只提醒、不降等；${w}要到场的，可以另挑`),
@@ -1132,7 +1132,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       {xph(f).length > 0 && <small className="is-jj">{xph(f).join('、')}（只提醒）</small>}
                       {/* D-0022 第 5 点：冲到家里另一位（不主事的），列表上直接标，不降等 */}
                       {nvZhi && isChong(f.ganzhi[1], nvZhi) && <small className="is-jj">冲{owners[nvZhi] ?? '家里另一位'}（属{animalOf(nvZhi)}，不降等）</small>}
-                      {partnerOf(f.ganzhi).length > 0 && <small className="is-jj">冲合伙人{partnerOf(f.ganzhi).map((p) => p.name).join('、')}（属{animalOf(chongZhi(f.ganzhi))}，不降等）</small>}
+                      {partnerOf(f.ganzhi).length > 0 && <small className="is-jj">冲{partnerOf(f.ganzhi).map((p) => partnerLabel(p.name)).join('、')}（属{animalOf(chongZhi(f.ganzhi))}，不降等）</small>}
                       {kidAdults.filter(([, z]) => isChong(f.ganzhi[1], z)).map(([w, z]) => <small key={z} className="is-jj">冲{w}（属{animalOf(z)}，不降等）</small>)}
                       {/* 第五轮 C-27：候选里有今天、已到傍晚，白天的时辰都过了 */}
                       {f.date === todayStr && new Date().getHours() >= 17 && <small className="is-jj">今天已到{new Date().getHours() >= 21 ? '夜里' : '傍晚'}，白天的时辰都过了</small>}
@@ -1523,7 +1523,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
   const kidNames = new Set((jia.kids ?? []).map((k) => k.name || '孩子'));
   // 第六轮 E-32：为孩子办时，冲到的另一个孩子写「家里另一个孩子」，免得和「为孩子（属马）办」读成同一个
   // 第六轮 B-14：开业、签约冲到店铺合伙人也写进分享
-  const hit = j ? [...new Set([...chongFamily(jia, `?${chongZhi(j.ganzhi)}`, today).map((h) => (h.name === '你' ? '我' : kidNames.has(h.name) ? (share?.kid ? '家里另一个孩子' : '孩子') : h.name)), ...(ev === 'kaiye' || ev === 'qiyue' ? chongPartners(jia, `?${chongZhi(j.ganzhi)}`, shop).map((p) => `合伙人${p.name}`) : [])])] : [];
+  const hit = j ? [...new Set([...chongFamily(jia, `?${chongZhi(j.ganzhi)}`, today).map((h) => (h.name === '你' ? '我' : kidNames.has(h.name) ? (share?.kid ? '家里另一个孩子' : '孩子') : h.name)), ...(ev === 'kaiye' || ev === 'qiyue' ? chongPartners(jia, `?${chongZhi(j.ganzhi)}`, shop).map((p) => partnerLabel(p.name)) : [])])] : [];
   const chong = { names: hit, known: familyGz(jia, today).length > 0, small: share?.small };
   const opts = () => ({ ban: coupleBan, date, eventLabel: ev ? eventLabel(ev) : undefined, judged: j, coupleLine, hours: banquet ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop });
   // 两处分享按钮同一套样式与提示（第三轮 E-07；第四轮 E-25、E-27）

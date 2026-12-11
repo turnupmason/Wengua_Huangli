@@ -9,7 +9,7 @@ import { eventMonth, eventYear } from '../server/almanac';
 import { allYes, jiaMove, plainBooks, plainLead, plainVotes, plainXz, plainZonghe, tierTrace, xingPoHai } from '../src/domain/plain';
 import { bestCaution, bestWhy } from '../src/domain/rank';
 import { shareReasons, tierLine } from '../src/domain/share';
-import { proXz } from '../src/domain/pro';
+import { newlywedChecked, proXz } from '../src/domain/pro';
 
 const z = (yes: number, no = 0) => ({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公选择日要览', '历学会通'].slice(0, yes), no: ['玉匣记', '鳌头通书'].slice(0, no) });
 const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
@@ -104,7 +104,9 @@ describe('A-22、A-28：整年降等与「只提醒」、当天核查不打架',
     expect(s).toMatch(/const taisui = eventReady && !yearDown\.some\(\(w\) => w\.includes\('太岁冲'\)\)/);
   });
   it('核对单写「当天没有冲、刑」并指向整年那一条', () => {
-    expect(src('ui/ProView.tsx')).toMatch(/新人的生肖、生年：当天没有冲、刑\$\{yearNote \? '（整年的太岁冲、婚凶年见上面）'/);
+    // 第二次回归 s3：这句改由 newlywedChecked 出（上面已列冲、刑的不再说没有）；没有冲刑时原句不变
+    expect(newlywedChecked({ chong: [], xing: [] }, true)).toBe('新人的生肖、生年：当天没有冲、刑（整年的太岁冲、婚凶年见上面）');
+    expect(src('ui/ProView.tsx')).toMatch(/newlywedChecked\(hit, yearNote\)/);
   });
 });
 
@@ -165,7 +167,7 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
     const { heidaoFor } = await import('../src/ui/ProView');
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' })('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
     expect(out).toBe('（「满」日在《玉匣记》建除口诀里叫「黑道」，但这件事《玉匣记》正取满日，不受影响）');
-    expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j\)\)/);
+    expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
   });
 });
 

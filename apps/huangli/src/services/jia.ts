@@ -168,6 +168,8 @@ export function familyGz(j: Jia, today: string): [string, string][] {
   ];
   return ppl.filter((p): p is [string, string] => !!p[1]);
 }
+/** 合伙人的叫法：没起称呼的存成「合伙人」，不写成「合伙人合伙人」（第二次回归 rB 新发现 5）。 */
+export const partnerLabel = (name: string) => (!name || name === '合伙人' ? '合伙人' : `合伙人${name}`);
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
 export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean }[] {
   return (j.places ?? [])
