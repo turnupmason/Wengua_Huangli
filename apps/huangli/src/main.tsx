@@ -13,6 +13,9 @@ import './redesign.css';
 
 startAccounts();
 
+// iOS 模拟器真 Safari 量首屏（只在开发服务器、地址带 ?fold= 时）
+if (import.meta.env.DEV && /[?&]fold=/.test(location.search)) void import('./devFold');
+
 // 离线外壳（public/sw.js，第三轮 M-02）：只在正式构建里注册，开发服务器不注册（免得缓存挡住热更新）
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => {

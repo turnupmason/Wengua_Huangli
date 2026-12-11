@@ -38,7 +38,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb)\//.test(url.pathname)) return;
   if (/\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
     // ignoreVary：预存时的请求没带 Origin，页面里的 module 脚本带了；服务器回 Vary: Origin 时就对不上（第四轮 M-04 实测）
-    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => put(req, res))));
+    // 第七轮 k16：断网时没存过的分片（改版加的宋体按字分片，几百个）上网失败要回网络错误，不能让 respondWith 抛异常（正式站断网刷新报 196 条）
+    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => Response.error()));
     return;
   }
   e.respondWith(

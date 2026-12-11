@@ -546,7 +546,10 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (max-width: 560px) {
   html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: 1fr; }
   html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji > div + div { border-left: 0; border-top: 1px dashed var(--rule-2); }
-  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji ul { grid-template-columns: 1fr 1fr; gap: 6px 16px; align-items: start; }
+  /* 第七轮 k21：1fr 的最小宽跟着内容撑，繁体加「我家」时小字「對『我們家』不太合適」不折行，第二列伸到 450–515px 被切；列改 minmax(0,1fr)，小字可折行 */
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; align-items: start; }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji li { min-width: 0; overflow-wrap: anywhere; }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji .leaf-yi-mark { white-space: normal; }
 }
 /* 句中链接都很短（八字以内），整条不拆行，免得断在「」中间 */
 .app .dj-inline { white-space: nowrap; }
