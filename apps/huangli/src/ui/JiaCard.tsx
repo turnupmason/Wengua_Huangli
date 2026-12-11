@@ -65,6 +65,23 @@ export const ZhDate = ({ value, id }: { value?: string; id?: string }) =>
 
 /** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
 /** example：日期框示例（第六轮 B-10：孩子用孩子的年份，不用大人的 1968）。 */
+/**
+ * 第七轮 R9（m3）：「家有孕妇」旁边直接填预产期：填了记成上面「孩子」里一个还没出生的孩子（同 D-0022 第 25 点，满月、胎神都按它算）；
+ * 已填过的只说填在哪儿，不重复。
+ */
+function DueInput({ kids, today, onAdd }: { kids: { name: string; birth: string }[]; today: string; onAdd: (v: string) => void }) {
+  const [bad, setBad] = useState(false);
+  const due = kids.find((k) => k.birth > today);
+  if (due) return <p className="alm-jia-small">预产期：{Number(due.birth.slice(0, 4))}年{Number(due.birth.slice(5, 7))}月{Number(due.birth.slice(8))}日（在上面「孩子」里改；生了以后改成真实生日）</p>;
+  if (kids.length >= 6) return null;
+  return (
+    <label className="alm-jia-small">
+      预产期（选填，填了记在上面「孩子」里）
+      <input type="date" aria-label="预产期" min={today} onChange={(e) => { const v = e.target.value; setBad(!!v && v <= today); if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v > today) onAdd(v); }} />
+      {bad && <small> 预产期要晚于今天；已出生的，在上面「孩子」里填生日。</small>}
+    </label>
+  );
+}
 export function BirthInput({ label, value, onChange, required, name, example = '1968-03-15' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
@@ -574,6 +591,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           <input type="checkbox" aria-label="家有孕妇" checked={!!draft.pregnant} onChange={(e) => setDraft((d) => ({ ...d, pregnant: e.target.checked || undefined }))} />
           家有孕妇（勾了才提醒胎神方位：这天哪里别动土、钉钉子、搬重物；预产期填在上面「孩子」里，填了会自动勾上）
         </label>
+        <DueInput kids={kids} today={today} onAdd={(v) => setDraft((d) => ({ ...d, pregnant: true, kids: [...(d.kids ?? []), { name: '', birth: v }] }))} />
         </details>
             </details>
           </>
@@ -689,6 +707,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           <input type="checkbox" checked={!!draft.pregnant} onChange={(e) => setDraft((d) => ({ ...d, pregnant: e.target.checked || undefined }))} />
           家有孕妇（勾了才提醒胎神方位：这天哪里别动土、钉钉子、搬重物；预产期填在上面「孩子」里，填了会自动勾上）
         </label>
+        <DueInput kids={kids} today={today} onAdd={(v) => setDraft((d) => ({ ...d, pregnant: true, kids: [...(d.kids ?? []), { name: '', birth: v }] }))} />
         </details>
           </>
         )}
