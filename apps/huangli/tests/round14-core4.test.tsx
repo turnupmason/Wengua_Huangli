@@ -15,6 +15,7 @@ import { shareText } from '../src/domain/share';
 import { taishenHeed, taishenMonthWarn, taishenWarn } from '../src/domain/taishen';
 import { chongFamily, chongPartners, LICHUN_NOTE, moveForWho, type Jia } from '../src/services/jia';
 import { JiaCard } from '../src/ui/JiaCard';
+import { zhengSay } from '../src/ui/common';
 import Tools from '../src/ui/dianji/Tools';
 import { toolSaved } from '../src/domain/dianji';
 
@@ -57,6 +58,16 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
     const k: Jia = { places: [{ name: '店', shan: '子', shop: true, partner: { name: '阿杰', year: 1988 } }] };
     expect(chongPartners(k, '?辰', '', '甲戌')[0]).toMatchObject({ gz: '戊辰', zheng: true });
     expect(chongFamily({ single: true, birth: '1988-06-12' }, '?辰', '2026-12-11', '甲戌')[0]).toMatchObject({ gz: '戊辰', zheng: true });
+  });
+  it('k13：张哥 1982 壬戌，2027-02-06 正冲写壬戌，口气同今日页「古书说最要避开」', () => {
+    const f = leafOf('2027-02-06');
+    const j: Jia = { nanName: '张哥', nvName: '张嫂', birth: '1982-05-10', nvBirth: '1984-08-20', lead: '丈夫', elders: [{ name: '张大爷', year: 1958 }] };
+    const hit = chongFamily(j, f.chongGanzhi, '2026-12-11', f.ganzhi);
+    const zg = hit.find((h) => h.name === '张哥')!;
+    expect(zg).toMatchObject({ gz: '壬戌', zheng: true });
+    expect(f.chongGanzhi).not.toBe('壬戌');
+    expect(zhengSay([zg])).toBe('张哥是壬戌年生，天干相克、地支相冲，是正冲，古书说最要避开');
+    expect(src('src/ui/common.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
   });
   it('页面那两句不再用当天冲的干支当这个人的生年', () => {
     const c = src('src/ui/common.tsx');
