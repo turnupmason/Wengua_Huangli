@@ -241,6 +241,16 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
 /** 分享与详情同一份「要留意」（第六轮根因④）：交节、节令、详情「留意」各条、家里人的提醒（去掉出生年细节）、和新人相刑破害、说不宜的书。 */
 /** fam：分享里怎么称呼家里的人（一个人用时是「我」，为孩子办是「孩子」，第六轮回归新发现 5）。 */
 export interface HeedOpts { ev?: string; shan?: string; owners?: Record<string, string>; single?: boolean; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; fam?: string }
+/** 详情「留意」的一条（服务器原文 raw）是不是升降一句（why）已说过的降等原因：归忌、往亡、气往亡、妨翁姑／父母、刑新人（第三次回归 t2 新发现 2、3）。 */
+export function saidInTier(raw: string, why: string[]): boolean {
+  const t = why.join('\n');
+  const wg = /^(气往亡|往亡|归忌)日/.exec(raw)?.[1];
+  if (wg) return new RegExp(wg === '往亡' ? '(?<!气)往亡' : wg).test(t);
+  const fang = /^\S+月妨(翁姑|父母)/.exec(raw)?.[1];
+  if (fang) return t.includes(`这个月对${fang === '翁姑' ? '公婆' : '新娘的父母'}`);
+  const xing = /^\S日与(女方|男方)本命（属(.)）相刑/.exec(raw);
+  return !!xing && t.includes(`刑${xing[1] === '女方' ? '新娘' : '新郎'}的生肖（属${xing[2]}）`);
+}
 export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {}): HeedItem[] {
   const z = j.zonghe;
   const fam = o.fam ?? '家里人';
@@ -257,6 +267,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     const code0 = CODE_OF.find(([re]) => re.test(c.raw))?.[1] ?? '';
     // 第二次回归 F 新 2：已经是凶、降不下去的，链接带「没再降」的码，落地页不说「已降一等」
     const code = code0 && HEED_CODE[`${code0}0`] && noDownFix(j)(HEED_CODE[code0]) !== HEED_CODE[code0] ? `${code0}0` : code0;
+    // 第三次回归 t2 新发现 2、3：升降一句已说了的降等原因（归忌、往亡、妨翁姑／父母、刑新人），「要留意」不再说第二遍；短码照带给落地页（落地页没有升降那一句）
+    if (saidInTier(c.raw, why)) { if (code) items.push({ code, text: '' }); continue; }
     // 第六轮 E-36：「要留意：归忌：忌回家」两个冒号连着读不顺；认得的写成一句话
     // 第六轮回归新发现 2：「（填了过世的人的生日会自动算进去）」是给自己看的操作说明，不进分享
     items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，') });
@@ -310,7 +322,7 @@ export function shareCaution(j: AlmanacJudgedData, owners?: Record<string, strin
   if (z.no.length) return bestCaution(j, { owners, single });
   // 第五轮 F-01、F-04、F-06：交节以后才能用、鬼月中元、归忌往亡，分享里也写
   const lead = [j.cautions.find((c) => LATE_RE.test(c)), ...dayTags(j)].filter(Boolean).join('；');
-  const rest = minnanJi(j.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒' : z.xz?.notes[0] ? plainXz(z.xz.notes[0], single, false, owners) : '';
+  const rest = minnanJi(j.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌，只作提醒' : z.xz?.notes[0] ? plainXz(z.xz.notes[0], single, z.xz.cls === '葬事', owners) : '';
   return [lead, rest].filter(Boolean).join('；');
 }
 
@@ -345,8 +357,9 @@ export function chongRule(cautions: string[], dead = false): { lead?: string; wh
   return m[2] === '宅主' ? { lead: `房主属${m[1]}的不要用这天`, who: '其他家人' } : { lead: dead ? undefined : `过世的人属${m[1]}的，安葬降一等`, who: '孝子' };
 }
 /** 落地页的冲一句（第二次回归 s4 新发现 4：安葬、上梁和分享文字冲煞一句同一说法，见 chongRule）。 */
-export const snapChongLine = (ev: string, a: string) =>
-  ev === 'anzang' ? `这天冲属${a}的人：过世的人属${a}的，安葬降一等；属${a}的孝子当天留意即可。` : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : `这天冲属${a}的人，属${a}的办大事宜谨慎。`;
+/** small：考试、理发这类个人小事（同 chongLine small），只说冲谁，不提家人。 */
+export const snapChongLine = (ev: string, a: string, small = false) =>
+  ev === 'anzang' ? `这天冲属${a}的人：过世的人属${a}的，安葬降一等；属${a}的孝子当天留意即可。` : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
 /** 这天冲的地支（日支对冲），给「我家」比生年用。 */
 export const chongZhi = (ganzhi: string) => { const i = ZHI.indexOf(ganzhi[1]); return i < 0 ? '' : ZHI[(i + 6) % 12]; };
 /** 等级后面的白话（第四轮 E-28：复制文字第一行只写「—— 次吉」，长辈看不懂）。 */

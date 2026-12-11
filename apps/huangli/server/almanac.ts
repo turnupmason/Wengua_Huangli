@@ -296,6 +296,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   });
   // 「最近的好日子」先找次吉以上；只有「平」的话，再往后看半年有没有更好的，没有才给最近的平日（AI 用户 u3：「最近」指向勉强日）。
   let nextGood: string | null = null;
+  let nextFlat = false;
   if (!days.some(isGood)) {
     const [y, m] = month.split('-').map(Number);
     let flat: string | null = null;
@@ -309,11 +310,11 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
         const jd = { level: j.level, zonghe: zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz) };
         // 1.26.0：没有能用时辰的不算；丧事不能等，最近一天能用的（「平」也算）就是
         if (!isGood(jd) || jd.zonghe.why.includes(NO_HOUR_WHY)) continue;
-        if (tierOf(jd) !== '平' || URGENT_SANG.has(event)) nextGood = j.date;
+        if (tierOf(jd) !== '平' || URGENT_SANG.has(event)) (nextGood = j.date), (nextFlat = tierOf(jd) === '平');
         else if (!flat) (flat = j.date), (flatK = k);
       }
     }
-    nextGood ??= flat;
+    if (!nextGood && flat) (nextGood = flat), (nextFlat = true);
   }
   const yearWarn = couple ? marriageYear(dayFacts(`${month}-15`).yearZhi, couple) : [];
   const mid = `${month}-15`;
@@ -334,7 +335,7 @@ export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?:
   const nextWhy = grave
     ? [...(nextXz?.veto ?? []), ...(nextXz?.minor ?? [])].filter((w) => /^房子坐向（\S+山）今年逢/.test(w) && !curV.has(w) && !cur.has(w))
     : (nextXz?.minor ?? []).filter((w) => w.startsWith('房子') && YEAR_DOWN(w) && !cur.has(w));
-  return { ruleset: RULESET_TAG, days, nextGood, yearWarn, usesShan, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}), ...(nextWhy.length ? { nextYearDown: { year: ny, why: nextWhy } } : {}) };
+  return { ruleset: RULESET_TAG, days, nextGood, ...(nextFlat ? { nextFlat } : {}), yearWarn, usesShan, ...(shanBlock.length ? { shanBlock } : {}), ...(hun ? { hunNote: hun } : {}), ...(nextWhy.length ? { nextYearDown: { year: ny, why: nextWhy } } : {}) };
 }
 
 const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];

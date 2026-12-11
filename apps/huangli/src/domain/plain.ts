@@ -537,15 +537,16 @@ export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: bool
   // 第二次回归新发现：剃胎头初五、三十判凶，结论处说出原因（ji：这天《玉匣记》所忌，认出是初五还是三十）
   if (z.why.some((w) => w.startsWith(TITAI_HEAD))) return titaiJi(opts.ji ?? []) || '这天是农历初五或三十：《玉匣记》专讲胎头，这两天剃胎头是老忌讳';
   const x = z.xz?.veto[0] ?? z.xz?.minor[0];
+  const grave = opts.grave ?? z.xz?.cls === '葬事'; // 第三次回归 t2 新发现 1：葬事说坟，不说房子
   // 第五轮 F-40：书里多数说不宜的，主因是书，先说书，和你家不合的（如空亡）放后面
   if (z.no.length && z.no.length >= z.yes.length) {
     const h = z.why.slice(1).find((w) => /，(不宜|降一等)$/.test(w) && !w.startsWith('杨公忌'));
     if (h) return hunPlain(h.replace(/，(不宜|降一等)$/, ''));
-    return `${plainBooks(z, z.tier)}${x ? `；另外${plainXz(x, opts.single, opts.grave, opts.owners).replace(/^这天/, '')}` : ''}`;
+    return `${plainBooks(z, z.tier)}${x ? `；另外${plainXz(x, opts.single, grave, opts.owners).replace(/^这天/, '')}` : ''}`;
   }
   // 第五轮 F-54：又逢杨公忌的一起说，不漏
   if (x) {
-    const t = plainXz(x, opts.single, opts.grave, opts.owners);
+    const t = plainXz(x, opts.single, grave, opts.owners);
     // 第六轮 F-80：两样叠起来降成凶的，不再说「稍有不利」
     if (z.why.some((w) => w.startsWith('杨公忌日，降一等'))) return `这天逢杨公忌，又${t.replace(/^这天/, '').replace(/，古书说稍有不利$/, '')}，两样叠起来，所以是「${z.tier}」`;
     // 第六轮回归 A-29：「凶」配「（小有不利）」读着矛盾：降等的原因写明降了一等（几部书合看本来就低的，降一等后才到这一等）
@@ -647,7 +648,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
     for (const w of hun.filter((x) => /，降一等$/.test(x))) steps.push(`${hunPlain(w.replace(/，降一等$/, ''))}（已经是${t}，不再往下降）`);
   } else for (const w of hun.filter((x) => /，降一等$/.test(x))) down(hunPlain(w.replace(/，降一等$/, '')));
   const xz = z.xz;
-  const px = (x: string) => plainXz(x, opts.single, opts.grave, opts.owners);
+  // 第三次回归 t2 新发现 1：葬事说坟的坐山，按服务器给的类别认，不靠各处调用记得传 grave
+  const px = (x: string) => plainXz(x, opts.single, opts.grave ?? xz?.cls === '葬事', opts.owners);
   // 1.27.0：「杨公忌日：只管大事，这件事不降等」只提醒，不算
   const ygj = z.why.some((w) => w.startsWith('杨公忌日，降一等'));
   const wg = z.why.find((w) => /^(往亡|归忌|气往亡)\S*日（/.test(w));

@@ -496,6 +496,8 @@ export interface AlmanacEventAnswer {
   days: AlmanacJudgedData[];
   /** 本月没有吉日时，往后三年里最近的一天。 */
   nextGood: string | null;
+  /** nextGood 那天只是「平」（往后没有次吉以上，或丧事按远近取）：页面不叫它「好日子」（第三次回归 t2 新发现 4）。 */
+  nextFlat?: boolean;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
   /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */

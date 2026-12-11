@@ -107,7 +107,7 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
     const who = z.no.length === 1 ? `只有${shortBook(z.no[0])}说不宜` : `${z.no.length} 部书说不宜`;
     return `${who}${what ? `：${what}` : ''}；说可以的有 ${z.yes.length} 部`;
   }
-  const xz = [...(z.xz?.veto ?? []), ...(z.xz?.minor ?? [])].map((x) => plainXz(x, opts.single, false, opts.owners));
+  const xz = [...(z.xz?.veto ?? []), ...(z.xz?.minor ?? [])].map((x) => plainXz(x, opts.single, z.xz?.cls === '葬事', opts.owners));
   // 第六轮 F-01：往亡、归忌已在上面（wg）说过，不再说一遍
   const down = z.why.slice(1).filter((w) => /，降一等$/.test(w) && !/^(往亡|气往亡|归忌)\S*日（/.test(w)).map((w) => (w.startsWith('杨公忌') ? '这天逢杨公忌（老说法），已降一等' : hunPlain(w).replace(/，降一等$/, '，已降一等')));
   // 第五轮 F-81：两条都降了一等的（婚凶年、这个月对新娘不利）都写

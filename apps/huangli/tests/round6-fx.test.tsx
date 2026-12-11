@@ -9,7 +9,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
 import { tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, shareText, tierLine, todayShare, type DayShareOpts } from '../src/domain/share';
+import { HEED_CODE, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts } from '../src/domain/share';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { SharePreview, ShareButtons } from '../src/ui/ShareButtons';
@@ -62,13 +62,15 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
         // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
-        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want, `${at} ${x.text}`).toBe(true);
+        // 第三次回归 t2 新发现 2、3：升降一句已说的降等原因（归忌、妨翁姑、刑新人等）不在「要留意」再说一遍
+        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why), `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
       expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);
       expect(s.heedCodes.length, at).toBeLessThan(40);
       // 「有 N 部古书说不宜」：分享文字上面已写「只有《X》说不宜」时不再说第二遍（第五轮 E-31），落地页照写
-      for (const h of heedFromCodes(s.heedCodes, c)) if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text, `${at} ${h}`).toContain(h);
+      // 第三次回归 t2 新发现 2：归忌、往亡已在升降一句说了的，分享文字不再说第二遍，落地页（没有升降那一句）照短码说
+      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text.includes(h) || (!!k && s.why.join('').includes(k)), `${at} ${h}`).toBe(true); }
       expect(text, at).not.toMatch(/\$|undefined|NaN|\[object|[{}]/);
       expect(text, at).not.toMatch(/；；|：；|；\n/); // 第六轮回归：空的一条不留下多余的分号
       // 不出内部说法、家里人出生年的干支
@@ -121,7 +123,11 @@ describe('分享文字（E 区）', () => {
     expect(HEED_CODE.cg).toContain('台湾、闽南习俗这天不访客、不办喜事');
     const t = shareText(opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }));
     expect(t).toContain(`要留意：${HEED_CODE.cg}`);
-    expect(shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }))).toContain('要留意：这天是忌远行回家的日子（归忌）');
+    // 第三次回归 t2 新发现 2：升降一句已说归忌（降一等），「要留意」不再说第二遍；不出现两个冒号
+    const cx = shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }));
+    expect(cx).toContain('逢忌回家的日子（归忌、《协纪》忌远回、归家），降一等');
+    expect(cx.split('归忌').length - 1).toBe(1);
+    expect(cx).not.toMatch(/：[^\n]{0,4}：/);
   });
   it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
     const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });
