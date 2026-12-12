@@ -89,9 +89,9 @@ function IndexWait({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function Failed({ error }: { error: unknown }) {
+function Failed({ error, retry }: { error: unknown; retry: () => void }) {
   if (error instanceof AlmanacLocked) return <AlmanacLock title={error.reason === 'sign-in' ? '请先登录' : '会员内容'} text={LOCK_TEXT} />;
-  return <p className="alm-state is-error">{errText(error, '内容')}</p>;
+  return <p className="alm-state is-error" role="alert">{errText(error, '内容')}<button type="button" onClick={retry}>重试</button></p>;
 }
 
 function SearchBox({ initial = '' }: { initial?: string }) {
@@ -189,14 +189,15 @@ function Home({ ctx }: { ctx: Ctx }) {
       <header className="dj-head">
         <h1>典籍</h1>
         <p className="pro-intro">
-          历代择日、合婚、风水、天文历算等典籍的要义，按领域分门，每本附摘要、目录与全文。
+          按门类查古籍要义、白话讲解和表格。当代著作只整理要点。
           {idx && bookCount(idx)}
         </p>
+        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
         <SearchBox />
         {idx && <ContinueReading index={idx} />}
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>{FREE_DOCS}。
+        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
         {/* fix16 F-16：和上一句的「推算」链接分两行，两个链接的点按区不上下叠 */}
         {lixue && <span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span>}
       </p>
@@ -269,7 +270,13 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
 function Reader({ path, ctx, terms, line, section, back }: { back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const trial = isTrialDoc(ctx.index, path);
   const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
-  const { data, error } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
+  const { data, error, retry } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
+  useEffect(() => {
+    if (!data || line || section) return;
+    const title = document.querySelector<HTMLElement>('.dj-book.has-doc .dj-reader > h2');
+    title?.scrollIntoView({ block: 'start' });
+    title?.focus({ preventScroll: true });
+  }, [data, line, section]);
   const links: MdLinks = {
     resolve(p) {
       const b = bookOf(ctx.index, p);
@@ -278,7 +285,7 @@ function Reader({ path, ctx, terms, line, section, back }: { back?: string; path
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -348,7 +355,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       )}
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
-          <h2>{b.docs[at]?.title}</h2>
+          <h2 tabIndex={-1}>{b.docs[at]?.title}</h2>
           <Reader back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
@@ -393,7 +400,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const ff = p.get('f') ?? '';
   const open = dianjiAccess('search', ctx.ent) === 'open';
   const key = `${q}|${o}|${fb}|${ff}`;
-  const { data, error, dataKey } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
+  const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
   // 第六轮回归（第五轮 L-26）：WebKit 点按钮不给按钮焦点（停在 body），直接打开检索地址时也在 body／main；
@@ -484,7 +491,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       )}
       <Gate feature="search" ctx={ctx} title="全文检索">
         {error ? (
-          <Failed error={error} />
+          <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
           <p className="alm-state">正在检索…第一次检索要几秒，之后就快了。</p>
         ) : (
@@ -493,6 +500,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
               {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 && !ready.suggest?.length ? '；可以分别搜每个词' : ''}。
             </p>
+            {pages > 1 && <p className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</p>}
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <p className="dj-hint">
@@ -578,13 +586,13 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   return (
     <div className="dj-page">
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
-      <header className="dj-head">
-        <h1>
-          {t.label}
-          <small>{t.text}</small>
-        </h1>
-        {/* fix16 E-27：论日、论年页顶不再印「不作医疗建议」（人神、五运六气那几条下面已各自写明） */}
-        <Provenance books={t.books.join('')} />
+      <header className="dj-head dj-tool-head">
+        <h1>{t.label}</h1>
+        <details>
+          <summary>说明与出处 · {CULTURE_LINE}</summary>
+          <p>{t.text}</p>
+          <p>出处：{t.books.join('')}</p>
+        </details>
       </header>
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}

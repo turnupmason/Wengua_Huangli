@@ -218,10 +218,10 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('src/ui/PickView.tsx')).toMatch(/jia\.single \? '按你的出生年' : '按你家每个人的出生年'/);
     expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
     expect(PAY_NOTE).toMatch(/银联/);
-    expect(src('../../site/huangli/index.html')).toMatch(/「银联」标志的卡能不能付以付款页为准/);
+    expect(src('../../site/huangli/index.html')).toMatch(/「银联」标志的卡是否可用，以付款页和发卡行为准/);
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
-    expect(src('src/ui/AccountSheet.tsx')).toMatch(/日课委托可以在「日课单」里导出、到新设备导入/);
+    expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上.*分别导出备份，再到新设备导入/);
   });
   it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));

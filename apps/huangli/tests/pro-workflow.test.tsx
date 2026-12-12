@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { newCommission, saveCommission } from '../src/domain/pro';
+import { exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, previewImport, saveCommission } from '../src/domain/pro';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
 afterEach(() => {
@@ -51,4 +51,48 @@ describe('日课单填写与核对', () => {
     expect(warnings.map((w) => w.ids)).toContainEqual(['banjia', 'anchuang']);
     expect(warnings.map((w) => w.ids)).not.toContainEqual(['dongtu', 'banjia']);
   });
+});
+
+describe('换机导入预览', () => {
+  const a = { ...newCommission('ruzhai', '2027-01'), client: '甲（虚构）' };
+  const b = { ...newCommission('baobao', '2027-02'), client: '乙（虚构）' };
+  const file = { ...a, client: '甲的新称呼（虚构）' };
+
+  it('逐项列出新增、重复、冲突与坏记录，确认前不写入，默认保留本机', () => {
+    saveCommission(a);
+    const input = JSON.stringify([file, b, b, null, { ...a, createdAt: '' }, { ...b, id: '甲'.repeat(101) }]);
+    const plan = previewImport(input, loadCommissions())!;
+    expect(plan.rows.map((r) => r.status)).toEqual(['冲突', '新增', '重复', '跳过', '跳过', '跳过']);
+    expect(loadCommissions()).toEqual([a]);
+    expect(importText(plan)).toEqual({ added: 1, skipped: 2, bad: 3, long: 1, ok: true });
+    expect(loadCommissions()).toEqual([a, b]);
+  });
+
+  it('只覆盖勾选的那一份，选文件之后本机有变化则终止', () => {
+    saveCommission(a);
+    saveCommission(b);
+    const input = exportText([file, { ...b, client: '乙的新称呼（虚构）' }]);
+    const plan = previewImport(input, loadCommissions())!;
+    expect(importText(plan, new Set([a.id]))).toMatchObject({ added: 1, skipped: 1, ok: true });
+    expect(loadCommissions()).toEqual([b, file]);
+    expect(importText(plan, new Set([b.id]))).toMatchObject({ added: 0, ok: false, changed: true });
+    expect(loadCommissions()).toEqual([b, file]);
+  });
+
+  it('本机数据无法读取时，不得用导入文件覆盖', () => {
+    localStorage.setItem('huangli.pro.v1', '损坏');
+    expect(importText(exportText([a]))).toMatchObject({ added: 0, ok: false });
+    expect(localStorage.getItem('huangli.pro.v1')).toBe('损坏');
+  });
+});
+
+it('重印按原版的生年、家庭和工期，不取后来改动的资料', () => {
+  const c = { ...newCommission('zhuangxiu', '2027-01'), home: true, zhuBirth: '1990-05-01', gongqi: 30,
+    family: [{ name: '甲（虚构）', gz: '甲子' }], items: ['banjia'], choices: { banjia: { date: '2027-01-23' } } };
+  const v = finalize(c, () => null).finals[0];
+  const printed = forPrint({ ...c, zhuBirth: '1992-05-01', family: [], gongqi: 60 }, v);
+  expect(peopleOf(printed, 'banjia')).toEqual([['宅主', '庚午']]);
+  expect(printed.gongqi).toBe(30);
+  expect(printed.family).toEqual(c.family);
+  expect(JSON.stringify(v)).not.toContain(c.zhuBirth);
 });

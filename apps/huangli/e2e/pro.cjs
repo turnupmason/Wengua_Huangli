@@ -32,6 +32,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + '/#/pro');
   await page.click('text=新建婚嫁日课');
+  await page.locator('#pro-info').waitFor();
   assert(/^#\/pro\?c=K\d{8}-\w{4}$/.test(await hash(page)), `进入委托，地址带委托号：${await hash(page)}`);
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
@@ -253,10 +254,15 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.waitForSelector('.pro-io');
   assert((await page.locator('.pro-list li').count()) === 0, '清空本机后没有委托');
   await page.locator('.pro-io input[type=file]').setInputFiles(file);
+  await page.waitForSelector('.pro-import');
+  assert((await page.locator('.pro-list li').count()) === 0 && (await page.locator('.pro-import li').count()) === nList, '导入前逐份预览，确认前不写入');
+  await page.getByRole('button', { name: /确认导入/ }).click();
   await page.waitForSelector('.pro-list li');
   assert((await page.locator('.pro-list li').count()) === nList && (await page.textContent('.pro-io')).includes(`导入 ${nList} 份委托`), `导入后 ${nList} 份委托齐全`);
   await page.locator('.pro-io input[type=file]').setInputFiles(file);
-  await page.waitForFunction(() => document.querySelector('.pro-io').textContent.includes('没有覆盖'));
+  await page.waitForSelector('.pro-import');
+  assert((await page.textContent('.pro-import')).includes(`重复 ${nList} 份`) && await page.getByRole('button', { name: /确认导入/ }).isDisabled(), '重复文件无需覆盖');
+  await page.locator('.pro-import').getByText('取消').click();
   assert((await page.locator('.pro-list li').count()) === nList, '再导入一次：本机已有同号的不覆盖，不重复');
   // G-01：师傅自定候选以外的日子（所看月份以外也行）：照样看判语，须写意见，单子标「师傅自定」；G-32 竖排红单
   await page.click('text=新建入宅日课');
@@ -378,7 +384,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.check('label.pro-check:has-text("家用版") input');
   assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课勾上家用版');
   // D-0023 第 15 点：没填生日先不列日子
-  await card(page, '满月酒').locator('.alm-state').waitFor();
+  await page.locator('.pro-problems').getByText('请先填写宝宝生日').click();
+  assert(await page.locator('#pro-baby').evaluate((el) => document.activeElement === el), '未填生日仅提示一次，点击返回生日栏');
   assert((await card(page, '满月酒').locator('.pro-cands li').count()) === 0, '宝宝日课没填生日不列候选');
   await field(page, '宝宝生日').fill('2027-02-10'); // 虚构；满月 2027-03-11，百日 2027-05-20
   await field(page, '从哪个月起').fill('2027-03');

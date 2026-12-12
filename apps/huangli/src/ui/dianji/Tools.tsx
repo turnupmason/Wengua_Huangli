@@ -49,7 +49,7 @@ const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
  * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>），用过后「测算」换成开通的一句；
  * saved 是上次试用的输入：回来时按它重算一次，只给看。
  */
-type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown };
+type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string };
 const TrialCtx = createContext<Trial | null>(null);
 /** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）。 */
 function Spend({ input }: { input: unknown }) {
@@ -61,6 +61,21 @@ function Spend({ input }: { input: unknown }) {
 }
 /** 上次试用的输入（用作输入框的初值）。 */
 const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
+// 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
+const drafts = new Map<string, { value: unknown; scope: string }>();
+if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => drafts.clear());
+function useDraft<T>(id: string, initial: T, scope = '') {
+  const trial = useContext(TrialCtx);
+  const [value, setValue] = useState<T>(() => {
+    const draft = drafts.get(id);
+    return trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
+  });
+  const update = (v: T) => {
+    if (!trial?.spent) drafts.set(id, { value: v, scope });
+    setValue(v);
+  };
+  return [value, update] as const;
+}
 /** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。 */
 function useReplay(run: () => void) {
   const saved = useSaved();
@@ -84,11 +99,12 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (!used) onRun();
+          if (!used && !busy) onRun();
         }}
       >
         {/* 第六轮 I-02：用过免费试用后输入框锁住（留着那次填的），免得改了日子、下面还是上次的结果 */}
-        <fieldset className="dj-lockset" disabled={used}>{children}</fieldset>
+        <fieldset className="dj-lockset" disabled={used || busy}>{children}</fieldset>
+        {trial && !used && <p className="dj-lead pro-wide" role="note">{trial.note}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
         {used ? (
           <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
@@ -234,7 +250,7 @@ function HehunTool() {
   const hasJia = !!(fromJia.md || fromJia.fd);
   // 第五轮 I-37：「我家」两人的生日都填了，进来就带上（替别人看，改掉就行）
   const saved = useSaved<typeof blank>();
-  const [form, setForm] = useState(() => saved ?? (!jia.single && jia.birth && jia.nvBirth ? { ...blank, ...fromJia } : blank));
+  const [form, setForm] = useDraft('hehun', saved ?? (!jia.single && jia.birth && jia.nvBirth ? { ...blank, ...fromJia } : blank), JSON.stringify([jia.name, fromJia]));
   const [ran, setRan] = useState<typeof form | null>(null);
   const [res, setRes] = useState<HehunResult | 'bad' | 'net' | 'empty' | 'future' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -502,7 +518,7 @@ const westParts = (d: DreamSymbol) => {
 };
 export const westKeep = (d: DreamSymbol) => westParts(d).keep.join('').replace(/[；，]$/, '。');
 function DreamTool() {
-  const [text, setText] = useState(useSaved<string>() ?? '');
+  const [text, setText] = useDraft('jiemeng', useSaved<string>() ?? '');
   const [ran, setRan] = useState<string | null>(null);
   const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
   const [theme, setTheme] = useState('');
@@ -511,7 +527,9 @@ function DreamTool() {
   const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   const [baihua, setBaihua] = useState<Record<string, string>>({});
   const [shared, setShared] = useState('');
-  useEffect(() => {
+  const loadDreams = () => {
+    setAll(null);
+    setZg(null);
     fetchDreams().then(setAll, () => setAll('net'));
     loadBookTables([ZHOUGONG_DATA, ZHOUGONG_BAIHUA]).then(
       (t) => {
@@ -520,7 +538,8 @@ function DreamTool() {
       },
       () => setZg('net'),
     );
-  }, []);
+  };
+  useEffect(loadDreams, []);
   const list = Array.isArray(all) ? all : [];
   const DREAM_EXAMPLES = ['蛇', '鱼', '牙齿', '下雨', '棺材', '大水'];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
@@ -629,7 +648,7 @@ function DreamTool() {
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
-      {(all === 'net' || zg === 'net') && <p className="alm-state is-error" role="alert">解梦资料暂时取不到，稍后再试。</p>}
+      {(all === 'net' || zg === 'net') && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
       {ran === null && text.trim() === '' && tried && <p className="alm-state is-error" role="alert">先写下梦里有什么，再点「解梦」。</p>}
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
         {english && <p className="alm-state is-error" role="alert">目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。</p>}
@@ -707,7 +726,7 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
 
 function DayTool() {
   const [now] = useState(nowParts);
-  const [date, setDate] = useState(useSaved<string>() ?? now.date);
+  const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | 'empty' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -735,7 +754,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="选一个日子" lead="可查 1901 至 2099 年的公历日期。先看各书的白话解释，想核对时再展开依据。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。按事合看七部书，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
@@ -778,7 +797,7 @@ async function exportDates(days: ZuoqiDay[]) {
 }
 
 function ZuoqiTool() {
-  const [date, setDate] = useState(useSaved<string>() ?? nowParts().date);
+  const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '');
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<ZuoqiDay[] | 'empty' | 'bad' | 'future' | null>(null);
   const box = useReveal(res);
@@ -803,8 +822,8 @@ function ZuoqiTool() {
   const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
   return (
     <div className="dj-tool">
-      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="过世当天算第一天，往后数 6 天就是头七。请核对公历年份，日期不能晚于今天。">
-        <label>公历日期<input type="date" value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
+      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="当天算第一天，往后数 6 天是头七。周年按农历算，请核对公历年份。">
+        <label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
@@ -830,12 +849,12 @@ function ZuoqiTool() {
                 </tbody>
               </table>
             </div>
-            <div className="dj-share no-print">
+            <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
               <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
               <button type="button" onClick={async () => setShared(await shareWords('做七排期', ['做七排期（问卦•黄历）', `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
-              <button type="button" disabled={ran !== date} onClick={async () => setShared(await exportDates(res))}>导出日历</button>
+              <button type="button" onClick={async () => setShared(await exportDates(res))}>导出日历</button>
               {shared && <span role="status">{shared}</span>}
-            </div>
+            </fieldset>
             <p className="dj-scope">日历文件包含表中全部 {res.length} 个日期，包括已过的日期。请导入私人日历，避免重复导入。</p>
             <p className="pro-why">有的地方从次日起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。点日期可看祭祀时辰，做七无需另挑日子。</p>
           </>
@@ -846,7 +865,7 @@ function ZuoqiTool() {
 }
 
 function YearTool() {
-  const [year, setYear] = useState(useSaved<string>() ?? String(new Date().getFullYear()));
+  const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear()));
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -984,7 +1003,7 @@ function ZuoxiangTool() {
   const blank = { shan: start?.shan ?? '', place: start?.name ?? '', birth: leadBirth(jia) ?? '', event: shopEv(start?.name), date: now.date, time: '', set: jia.name ?? '' };
   const saved = useSaved<typeof blank>();
   const otherSet = zxOtherSet(saved, jia);
-  const [form, setForm] = useState(saved && !otherSet ? saved : blank);
+  const [form, setForm] = useDraft('zuoxiang', saved && !otherSet ? saved : blank, JSON.stringify([jia.name, start, blank.birth]));
   // D-0022 第 30 点（D-16、I-03）：免费也能试 1 次，走免费的试用接口（那一天的依据和那个月最前的五天）
   const trial = useContext(TrialCtx);
   const [ran, setRan] = useState<typeof form | null>(null);
@@ -1002,6 +1021,7 @@ function ZuoxiangTool() {
     if (otherSet && trial?.spent) return;
     if (!form.shan) return setRes('shan');
     if (!form.event) return setRes('event');
+    if (!inRange(form.date) || (form.birth && !inRange(form.birth))) return setRes('bad');
     if (form.birth && form.birth > now.date) return setRes('birth'); // 第五轮 I-26：生日框填了未来的日子
     setBusy(true);
     setRan(form);
@@ -1037,14 +1057,14 @@ function ZuoxiangTool() {
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead={
-          <>
-            <b>怎么用</b>
+          <details>
+            <summary>怎么确认大门朝向和生日</summary>
             <ol>
               <li>选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>
               <li>生日默认用「我家」填的，用来推出生年；也可以改。{jia.single ? '' : solo ? '「我家」里填了配偶的，也一起看配偶的出生年。' : `「我家」里填了${on}的，也一起看${on}的出生年。`}</li>
               <li>选要办的事和日子，点「测算」。</li>
             </ol>
-          </>
+          </details>
         }
         note="生日只在这台设备上推出生年，发出去的只有出生年的干支和朝向。"
       >
@@ -1062,6 +1082,7 @@ function ZuoxiangTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label>
+        {form.shan && <p className="dj-lead pro-wide">{form.place && `${form.place} · `}{dir(form.shan)}（{menXiang(form.shan).from}° 至 {menXiang(form.shan).to}°），坐{form.shan}山。</p>}
         <label>{ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label>
         {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <label>要办的事
@@ -1073,7 +1094,7 @@ function ZuoxiangTool() {
         </label>
         {form.event === 'kaiye' && <p className="dj-lead pro-wide">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
         {form.event === 'zhuangxiu' && <p className="dj-lead pro-wide">楼房、旧房里面装修只看日子本身和家里人的出生年，不按房子朝向的开山年月算；要破土、打地基的选「破土动工」。</p>}
-        <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => e.target.value && set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
+        <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
@@ -1325,7 +1346,7 @@ function favOf(d: QmData, xing: string, ming: string, num: string[], mark: strin
 
 function QimingTool() {
   const [jia] = useJia();
-  const [form, setForm] = useState<QmForm>(useSaved<QmForm>() ?? { xing: '', ming: '', gender: '', len: '2', date: '', time: '' });
+  const [form, setForm] = useDraft<QmForm>('qiming', useSaved<QmForm>() ?? { xing: '', ming: '', gender: '', len: '2', date: '', time: '' }, jia.name);
   const [ran, setRan] = useState<QmRun | null>(null);
   const [fan, setFan] = useState<Record<number, string>>({});
   const [data, setData] = useState<QmData | 'net' | null>(null);
@@ -1734,7 +1755,7 @@ function QimingTool() {
         onRun={() => run()}
         busy={busy}
         stale={stale}
-        lead={<><b>只填姓</b>就能配名字，复姓填两个字。已有名字的，姓和名分开填，比如「欧阳」「浩然」。</>}
+        lead={<><b>帮我起名</b>只填姓，复姓填两个字。<b>看已有名字</b>，姓和名分开填。</>}
         note="只在这台设备上计算，姓名和生日都不上传。"
       >
         <label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label>
@@ -1795,17 +1816,17 @@ export function trialNote(id: string, used: boolean, saved: boolean, runLabel: s
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
 export default function Tools({ id, trial, spent, runLabel = '测算' }: { id: string; trial?: boolean; spent?: boolean; runLabel?: string }) {
   const [used, setUsed] = useState(!!spent);
-  const [saved, setSaved] = useState(() => (spent ? toolSaved(id) : undefined));
+  const [saved, setSaved] = useState(() => (spent || toolRetry(id) ? toolSaved(id) : undefined));
   // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
   // fix16 E-22：做七排期第一次算出后还能改一次，第二次算出才锁
-  const ctx: Trial = { spent: used, saved, spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
   const [store] = useJiaStore();
   if (!trial) return <ToolOf id={id} />;
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
   const below = used && (saved !== undefined || !spent) && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
+  const ctx: Trial = { spent: used, saved, note: trialNote(id, used, below, runLabel), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
   return (
     <TrialCtx.Provider value={ctx}>
-      <p className="alm-state" role="note">{trialNote(id, used, below, runLabel)}</p>
+      {used && <p className="alm-state" role="note">{ctx.note}</p>}
       <ToolOf id={id} />
     </TrialCtx.Provider>
   );

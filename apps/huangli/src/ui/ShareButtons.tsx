@@ -28,7 +28,11 @@ export function SharePreview() {
   useEffect(() => {
     if (!shot) return;
     dlg.current?.focus();
-    return () => URL.revokeObjectURL(shot.url);
+    document.documentElement.classList.add('preview-open');
+    return () => {
+      document.documentElement.classList.remove('preview-open');
+      URL.revokeObjectURL(shot.url);
+    };
   }, [shot]);
   const shut = () => {
     setShot(null);
@@ -60,7 +64,16 @@ export function SharePreview() {
   };
   if (!shot) return null;
   return (
-    <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={(e) => e.key === 'Escape' && close()} onClick={(e) => e.target === e.currentTarget && close()}>
+    <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={e => {
+      if (e.key === 'Escape') close();
+      if (e.key !== 'Tab') return;
+      const buttons = e.currentTarget.querySelectorAll('button');
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (e.target === e.currentTarget || e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="share-preview-box">
         <img src={shot.url} alt="要分享的图片" />
         <p className="share-preview-tip" role="status">{msg || '手机上也可以长按图片，存到相册再发。'}</p>

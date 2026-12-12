@@ -798,6 +798,7 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   const d = q.get('d');
   const tz = tzFnOf(body.tzn);
   if (couple === null || zhu === null || tz === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
+  if (q.has('off') && q.get('off') !== String(480 + (tz?.(d) ?? 0))) return { status: 409, body: { error: 'mismatch' } };
   const same = (q.get('b') ?? '') === (couple?.bride ?? '') && (q.get('g') ?? '') === (couple?.groom ?? '') && (q.get('wg') === '1') === !!couple?.noWengGu && (q.get('fm') === '1') === !!couple?.noFumu;
   if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };

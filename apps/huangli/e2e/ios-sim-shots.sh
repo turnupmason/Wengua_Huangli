@@ -23,8 +23,9 @@ PAGES=(
   "app:#/tuisuan|推算"
   "app:#/dianji|典籍"
   "site:huangli/|黄历介绍页"
-  "site:|公司首页"
 )
+# 黄历仓只含产品介绍；官网需明确提供同版预览地址。
+if [ "${PRODUCT_ONLY:-0}" != 1 ]; then PAGES+=("site:|公司首页"); fi
 FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
 for name in "${DEVS[@]}"; do
@@ -36,7 +37,7 @@ for name in "${DEVS[@]}"; do
   fi
   if [ -z "$udid" ]; then echo "$name" >> "$OUT/missing.txt"; echo "没有机型：$name"; continue; fi
   echo "== $name ($udid)"
-  xcrun simctl shutdown all 2>/dev/null
+  xcrun simctl shutdown "$udid" 2>/dev/null
   xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
@@ -58,7 +59,13 @@ for name in "${DEVS[@]}"; do
     for jn in none single couple kids couple5 kids5; do
       for d in "${FOLD_DAYS[@]}"; do
         url="${APP%/}/?fold=${short}_${jn}_${d}&jia=${jn}#/today?d=${d}"
-        xcrun simctl openurl "$udid" "$url" & op=$!; sleep 22; kill "$op" 2>/dev/null
+        xcrun simctl openurl "$udid" "$url" & op=$!
+        # 只在本次运行的测量结果写入后截图；超时仍留图供诊断。
+        for i in $(seq 22); do
+          sleep 1
+          if [ -n "${FOLD_LOG:-}" ] && grep -Fq "${short}_${jn}_${d} " "$FOLD_LOG" 2>/dev/null; then sleep 1; break; fi
+        done
+        kill "$op" 2>/dev/null
         xcrun simctl io "$udid" screenshot "$dir/首屏-${jn}-${d}.png" >/dev/null 2>&1 && echo "  首屏 $jn $d"
       done
     done

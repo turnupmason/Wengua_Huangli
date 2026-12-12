@@ -52,7 +52,7 @@ const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、�
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
-const SHARED = '用问卦账号登录，会员随账号走，换设备登录就能用；「我家」和日课委托只存在这台设备上：「我家」换设备要重填，日课委托可以在「日课单」里导出、到新设备导入。';
+const SHARED = '用问卦账号登录，会员随账号走，换设备登录就能用；「我家」和日课委托只存在这台设备上：换设备前请分别导出备份，再到新设备导入。';
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
 const FX_REGION = localRegion();
@@ -122,13 +122,21 @@ export function AccountSheet({ reason, user, entitlement, onClose, still }: Prop
   );
 }
 
+function requestedProduct() {
+  const query = new URLSearchParams(location.hash.split('?')[1]);
+  if (query.get('join') !== '1') return;
+  const plan = query.get('plan');
+  return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
+}
+
 /** 未登录、为开通而来：先说会员有什么，再登录。 */
 function Pitch() {
+  const requested = requestedProduct();
   return (
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="acct-pitch-price">{priceText(FX_REGION)}</p>
-      {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{APPROX_NOTE}</p>}
+      <p className="acct-pitch-price">{requested ? `已选${requested.label} · ${requested.price}，登录后确认` : priceText(FX_REGION)}</p>
+      {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{APPROX_NOTE}</p>}
       <p className="acct-muted">{TRIAL_NOTE}</p>
       <p className="acct-muted">{PAY_NOTE}</p>
       <Refund />
@@ -260,7 +268,10 @@ function SignIn() {
         </button>
         )}
       </div>
-      <p className="acct-or"><span>或</span></p>
+      {!sent && <button className="acct-email-link" type="button" disabled={busy} onClick={() => {
+        switchTo({ via: 'email', sent: false });
+        requestAnimationFrame(() => document.getElementById('acct-email')?.focus());
+      }}>邮箱登录</button>}
       <form className="acct-form" onSubmit={submit} noValidate>
         {step.via === 'phone' ? (
           <div className="acct-phone">
@@ -303,7 +314,7 @@ function SignIn() {
         {DEV_ACCOUNTS && <p className="acct-dev">开发预览（未配账号服务）：本机假账号，验证码填 000000。</p>}
       </form>
       <p className="acct-row acct-alt">
-        {step.via !== 'email' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
+        {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
         {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>已设过密码的账号，用密码登录</button>}
       </p>
       <p className="acct-fine">
@@ -333,6 +344,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     };
   }, []);
   const member = state === 'member';
+  const preferred = requestedProduct();
   const plan = detail?.plan ?? null;
   const price = (id: HuangliProductId) => {
     const own = prices[id];
@@ -340,8 +352,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     if (!own) return p.price;
     return own.includes('/') ? own : `${own} / ${id.endsWith('yearly') ? '年' : '月'}`;
   };
-  // 免费试用只在付款渠道说有时才讲（用过的账号没有）；测试与未接入时按定价显示。
-  const trial = (id: HuangliProductId) => (store.available && !store.isTest ? trials[id] ?? 0 : HUANGLI_PRODUCTS.find((x) => x.id === id)!.trialDays);
+  // 未取得账号资格时，不承诺试用。
+  const trial = (id: HuangliProductId) => trials[id] ?? 0;
   const perform = async (action: () => Promise<string | null>, failed: string) => {
     if (busy) return;
     setBusy(true);
@@ -362,7 +374,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       if (!r.ok) throw new Error(r.error);
       refresh();
       return store.isTest ? '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' : '已开通，谢谢护持。';
-    }, '开通未完成，请重试；没有扣款。');
+    }, '暂时无法确认开通结果。请先核对订阅记录，已付款可点「恢复购买」。');
   const restore = () =>
     perform(async () => {
       const active = await store.restore();
@@ -412,13 +424,13 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
               return (
-                <button key={id} type="button" className={`acct-plan${id.endsWith('yearly') ? ' is-best' : ''}`} disabled={busy || !store.available} onClick={() => buy(id)}>
-                  {id.endsWith('yearly') && <span className="acct-plan-tag">比按月省 58%</span>}
+                <button key={id} type="button" className={`acct-plan${preferred?.id === id ? ' is-best' : ''}`} disabled={busy || !store.available} onClick={() => buy(id)}>
+                  {preferred?.id === id && <span className="acct-plan-tag">官网已选</span>}
                   <span className="acct-plan-name">{p.label}</span>
                   <span className="acct-plan-price">{price(id)}</span>
                   {approxLocal(price(id), FX_REGION) && <span className="acct-plan-sub">{approxLocal(price(id), FX_REGION)}</span>}
-                  <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : p.perMonth ?? '按月续费'}</span>
-                  {p.perMonth && trial(id) > 0 && <span className="acct-plan-sub">{p.perMonth}</span>}
+                  <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : id.endsWith('yearly') ? '按年续费' : '按月续费'}</span>
+
                 </button>
               );
             })}
@@ -426,7 +438,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           {!isNative() && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
           {!store.available && <p className="acct-note">{isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。'}</p>}
           {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`}</p>}
-          <p className="acct-muted">{TRIAL_NOTE}</p>
+          <p className="acct-muted">确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。</p>
           {!isNative() && <p className="acct-muted">{PAY_NOTE}</p>}
           <Refund />
           <p className="acct-muted">{FREE_NOTE}</p>
@@ -437,7 +449,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
-        {member && detail?.source === 'huangli' && plan !== 'permanent' && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void store.manage?.()}>管理订阅</button>}
+        {member && detail?.source === 'huangli' && plan !== 'permanent' && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
         <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
       </div>
 

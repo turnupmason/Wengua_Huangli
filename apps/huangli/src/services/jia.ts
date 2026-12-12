@@ -7,7 +7,7 @@
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { NO_SHAN, SHAN_RING, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
+import { offsetMin, NO_SHAN, SHAN_RING, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
 import { birthGz } from '../domain/lichun';
 
 export interface Jia {
@@ -138,14 +138,6 @@ export const TZ_OPTIONS: [string, string][] = [
   ['Australia/Sydney', '澳洲悉尼、墨尔本'],
   ['Pacific/Auckland', '新西兰'],
 ];
-
-/** 某一瞬间（UTC 毫秒）在 tz 的钟面比 UTC 快多少分钟。 */
-function offsetMin(utc: number, tz: string): number {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utc).map((x) => [x.type, x.value]),
-  );
-  return (Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute)) - Math.floor(utc / 60000) * 60000) / 60000;
-}
 
 /** 出生地的钟点 → 北京时间（UTC+8）的日期与时刻（O-04②）。没填时刻或时区、或认不出，原样返回。 */
 export function toBeijing(date?: string, time?: string, tz?: string): [string | undefined, string | undefined] {

@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
+import { chosenZone, cityName, workOffset, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
@@ -17,6 +17,13 @@ export function dateLabel(date: string): string {
 
 /** 品牌网址：分享图、分享文字都印这个，不印当前主机名（AI 用户 u2）。 */
 export const BRAND_URL = 'wengualabs.com/huangli';
+// 原生 WebView 的 capacitor://localhost 只能在应用内打开。
+export function shareBase(loc: Pick<Location, 'protocol' | 'origin' | 'pathname'> = location) {
+  return /^https?:$/.test(loc.protocol) ? loc.origin + loc.pathname : 'https://' + BRAND_URL + '/app/';
+}
+export function utcLabel(off: number) {
+  return `UTC${off < 0 ? '−' : '+'}${Math.floor(Math.abs(off) / 60)}:${String(Math.abs(off) % 60).padStart(2, '0')}`;
+}
 
 export { isDayHour };
 /**
@@ -657,10 +664,10 @@ export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
  * 海外写分享人当地，比北京早／晚几小时（按那一天算，夏令时跟着走）。
  */
 export function clockSay(date: string): string {
-  let cn = false;
-  try { cn = localStorage.getItem('huangli.where') === 'cn'; } catch { /* 没有 localStorage（测试、私密窗口） */ }
-  const off = -new Date(`${date.slice(0, 10)}T12:00:00`).getTimezoneOffset();
-  if (cn || off === 480) return '时辰按北京时间';
+  const zone = chosenZone();
+  const off = workOffset(date, zone);
+  if (zone && zone !== 'Asia/Shanghai') return `时辰按${cityName(zone)}时间（${utcLabel(off)}）`;
+  if (off === 480) return '时辰按北京时间';
   const d = (480 - off) / 60;
   return `时辰按分享人当地的钟点（比北京${d > 0 ? '晚' : '早'} ${Math.abs(d)} 小时）`;
 }
@@ -692,7 +699,7 @@ export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
 /** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
-export interface DayShareOpts { leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
+export interface DayShareOpts { previewTier?: string; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
 /**
  * 推荐时辰里和家里人、房子朝向相刑相破相害的，紧跟着说（第六轮 E-29：详情时辰旁有、分享没有）；不写坐山、不写家里人属什么（P-05）。
  */
@@ -776,7 +783,8 @@ export function shareText(opts: DayShareOpts): string {
     if (s.fang) lines.push(s.fang);
     if (s.taishen) lines.push(s.taishen);
   } else {
-    lines.push(`${dateLabel(date)}`);
+    if (eventLabel && opts.previewTier) lines.push(`${eventLabel} · ${dateLabel(date)} —— ${opts.previewTier}（免费预告，按分享方的条件）`);
+    else lines.push(eventLabel ? `${eventLabel} · ${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
     if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
     if (opts.leaf) {
       const yi = yiTop(opts.leaf.yi.filter((x) => LEAF_EVENT.has(x))).map(showLabel);

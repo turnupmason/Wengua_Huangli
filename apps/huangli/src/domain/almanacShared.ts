@@ -237,12 +237,53 @@ export const overseas = (at = Date.now()) => new Date(at).getTimezoneOffset() !=
  * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）后面注「（当地M月D日H时MM分）」；
  * date 是北京时间那天的公历日期。东八区（大陆、港澳、台湾、新加坡等）不注；tz 不给用设备时区。
  */
+/** 某一瞬间（UTC 毫秒）在 tz 的钟面比 UTC 快多少分钟。 */
+export function offsetMin(utc: number, tz: string): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utc).map((x) => [x.type, x.value]),
+  );
+  return (Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute)) - Math.floor(utc / 60000) * 60000) / 60000;
+}
+
+export const WHERE_KEY = 'huangli.where';
+export function validZone(zone?: string | null): zone is string {
+  if (!zone || !/^[A-Za-z0-9_+\-/]{1,64}$/.test(zone)) return false;
+  try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true; } catch { return false; }
+}
+export function chosenZone(): string | undefined {
+  try {
+    const zone = localStorage.getItem(WHERE_KEY);
+    if (zone === 'cn') return 'Asia/Shanghai';
+    if (validZone(zone)) return zone;
+  } catch { /* 无本机存储时按设备时区 */ }
+}
+/** 「现在」是哪天几点：按当地；选了「按办事地（北京时间）」的按北京（fix16 B3-16）。 */
+export function nowClock(d = new Date()): { day: string; h: number } {
+  const timeZone = chosenZone();
+  if (!timeZone) return { day: ymd(d), h: d.getHours() };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, h: Number(p.hour) };
+}
+const CITIES: Record<string, string> = {
+  'Asia/Shanghai': '北京', 'Asia/Hong_Kong': '香港', 'Asia/Taipei': '台北', 'Asia/Tokyo': '东京',
+  'Asia/Singapore': '新加坡', 'Asia/Bangkok': '曼谷', 'Asia/Kuala_Lumpur': '吉隆坡', 'Australia/Sydney': '悉尼',
+  'America/New_York': '纽约', 'America/Los_Angeles': '洛杉矶', 'America/Denver': '丹佛', 'America/Chicago': '芝加哥',
+  'America/Vancouver': '温哥华', 'America/Toronto': '多伦多', 'Europe/London': '伦敦', 'Europe/Paris': '巴黎',
+};
+export const cityName = (zone: string) => CITIES[zone] ?? zone.split('/').pop()!.replace(/_/g, ' ');
+export const cityZones = () => [...new Set([...Object.keys(CITIES), ...Intl.supportedValuesOf?.('timeZone') ?? []])];
+// 与服务端逐日判定一致，采用选定日期的 UTC 正午偏移。
+export function workOffset(date: string, zone = chosenZone()) {
+  return zone ? offsetMin(Date.parse(date.slice(0, 10) + 'T12:00:00Z'), zone) : -new Date(date.slice(0, 10) + 'T12:00:00').getTimezoneOffset();
+}
+
 const CN_TZ = new Set(['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei', 'ROC', '']);
 const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
-  try { if (!tz && typeof localStorage !== 'undefined' && localStorage.getItem('huangli.where') === 'cn') return text; } catch { /* 读不到按当地 */ }
+  tz ??= chosenZone();
+  if (tz === 'Asia/Shanghai') return text;
   return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
@@ -371,9 +412,11 @@ export interface AlmanacJudgedData {
  */
 export function tzDiffSay(tier: string, t?: { bj: string; hours: string }, who = '你'): string {
   if (!t || t.bj === tier) return '';
+  const zone = chosenZone();
+  const place = zone ? cityName(zone) : who + '所在地';
   return TIERS.indexOf(tier as ZongTier) < TIERS.indexOf(t.bj as ZongTier)
-    ? `按${who}所在地的钟点，这天 ${t.hours}有能用的时辰，所以是「${tier}」；在国内办（按北京时间）只算「${t.bj}」`
-    : `按${who}所在地的钟点，这天这件事一般办的时段里没有能用的时辰，所以只算「${tier}」；在国内办（按北京时间）是「${t.bj}」`;
+    ? `按${place}的钟点，这天 ${t.hours}有能用的时辰，所以是「${tier}」；在国内办（按北京时间）只算「${t.bj}」`
+    : `按${place}的钟点，这天这件事一般办的时段里没有能用的时辰，所以只算「${tier}」；在国内办（按北京时间）是「${t.bj}」`;
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';

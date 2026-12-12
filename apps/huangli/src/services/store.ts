@@ -146,7 +146,8 @@ const webStore: PurchaseProvider = {
   async manage() {
     const { purchases } = await ready();
     const url = (await purchases.getCustomerInfo()).managementURL;
-    if (url) window.open(url, '_blank', 'noopener');
+    if (!url) throw new Error('no-management-url');
+    window.open(url, '_blank', 'noopener');
   },
 };
 
@@ -224,7 +225,8 @@ export const nativeStore: PurchaseProvider = {
   },
   async manage() {
     const { customerInfo } = await (await rcNative()).getCustomerInfo();
-    if (customerInfo.managementURL) window.open(customerInfo.managementURL, '_blank');
+    if (!customerInfo.managementURL) throw new Error('no-management-url');
+    window.open(customerInfo.managementURL, '_blank');
   },
 };
 

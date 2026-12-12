@@ -3,7 +3,7 @@ import { basisOf, eventMonth, leafOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { banquetLine, shareClock, shareText, todayShareText } from '../src/domain/share';
 import { shareImageContent, todayImageContent } from '../src/domain/shareImage';
-import { setWhereCn } from '../src/services/api';
+import { setWhereCn, setZone, tzOf, tzName } from '../src/services/api';
 import { jieHoursSay, nowClock, pastRecommendations } from '../src/ui/TodayView';
 
 describe('从纽约替北京家人查时辰', () => {
@@ -54,4 +54,50 @@ it('所选时区内整段结束才算已过，子时保留当天 23 点', () => 
   expect(pastRecommendations(picks, 8)).toEqual([]);
   expect(pastRecommendations(picks, 9)).toEqual([{ zhi: '辰' }]);
   expect(pastRecommendations(picks, 23)).toEqual(picks.slice(1));
+});
+
+it('按自选城市逐日换算，日评、即时钟点、图片和文字共用同一时区', () => {
+  try {
+    expect(setZone('America/New_York')).toBe(true);
+    expect(setZone('Bad/City')).toBe(false);
+    expect(tzName('2026-12')).toBe('America/New_York');
+    expect(nowClock(new Date('2026-12-13T02:00:00Z'))).toEqual({ day: '2026-12-12', h: 21 });
+    for (const [date, offset, code] of [['2026-07-12', -240, 'UTC−4:00'], ['2026-12-17', -300, 'UTC−5:00']] as const) {
+      expect(tzOf(date)).toBe(offset);
+      const leaf = leafOf(date);
+      const hours = todayZiliao(date, offset - 480).hours;
+      const expected = `时辰按纽约时间（${code}）`;
+      expect(todayImageContent(leaf, hours).clock).toBe(expected);
+      expect(todayShareText(leaf, hours)).toContain(expected);
+    }
+    expect(setZone('Asia/Kathmandu')).toBe(true);
+    expect(tzOf('2026-02-01')).toBe(345);
+  } finally { setWhereCn(false); }
+});
+
+it('原生容器分享可访问的网页，网页保留原路径，通用宜忌标明事项', async () => {
+  const { shareBase, utcLabel } = await import('../src/domain/share');
+  expect(shareBase(new URL('capacitor://localhost/'))).toBe('https://wengualabs.com/huangli/app/');
+  expect(shareBase(new URL('https://example.com/app/?token=x'))).toBe('https://example.com/app/');
+  expect(utcLabel(-210)).toBe('UTC−3:30');
+  expect(shareText({ date: '2026-12-12', eventLabel: '搬家入宅' })).toContain('搬家入宅 · 2026年12月12日');
+});
+
+it('分享时差签入链接，老链接仍可核验', async () => {
+  const { signShare, verifyShare, canonical } = await import('../server/shareSign');
+  const q = new URLSearchParams('e=kaiye&d=2026-12-18');
+  expect(canonical(q)).not.toContain('off=');
+  q.set('s', await signShare('test', q));
+  expect(await verifyShare('test', q)).toBe(true);
+  q.set('off', '480');
+  expect(await verifyShare('test', q)).toBe(false);
+  q.set('s', await signShare('test', q));
+  q.set('off', '-300');
+  expect(await verifyShare('test', q)).toBe(false);
+});
+
+it('游客已看到的周末预告保留等级，平不写好日子', () => {
+  const text = shareText({ date: '2026-12-20', eventLabel: '破土动工', previewTier: '平' });
+  expect(text).toContain('破土动工 · 2026年12月20日（周日） —— 平');
+  expect(text).not.toMatch(/未作专项判断|好日子/);
 });

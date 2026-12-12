@@ -3,8 +3,8 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { lazy, useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
-import { errText, fetchLeaf, fetchLeafZhu, fetchOften, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
+import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
+import { errText, fetchLeaf, fetchLeafZhu, fetchOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn } from '../domain/taishen';
@@ -185,13 +185,15 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
   const [q, setQ] = useState('');
+  const searchBox = useRef<HTMLInputElement>(null);
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const found = search && q.trim() ? searchEvents(q) : null;
   return (
     <>
       {search && (
         <p className="alm-search">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜一件事，如 装修、领证、提车、面试" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜一件事，如 装修、领证、提车、面试" aria-label="搜一件事（可以用现在的说法）" />
+          {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
       {found ? (
@@ -199,7 +201,10 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
-          {found.none && <p className="alm-why-note">{found.none}</p>}
+          {found.none && <p className="alm-why-note">{found.none} <button type="button" className="dj-inline" onClick={() => {
+            setQ('');
+            requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
+          }}>查看全部事项</button></p>}
           {found.link && <p className="alm-why-note"><a href={found.link.href}>{found.link.label} ›</a></p>}
           <p className="alm-hit">
             {found.hits.map((h) => (
@@ -415,7 +420,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
       {/* 第六轮 D-0023 第 2 点：交节在傍晚以后的，直说「白天仍按上个月」（jieDay；今日页首屏用 jjShort 写短）；O-01：海外当地今天已过了北京明天的交节时刻，写「当地今天几点已交节」（日子仍按北京日期） */}
       {localJie(date) && <p className="leaf-jj">{localJie(date)}</p>}
       {/* D-0022 第 39 点（O-12）；第六轮 O-04：海外写明节日按北京日期，就是这一天，不用再换算 */}
-      {(f.festival || f.jieqi) && !whereCn() && new Date(`${date}T12:00:00`).getTimezoneOffset() !== -480 && <p className="leaf-jj">{f.festival || f.jieqi}按北京的日期算，就是你这边日历上的这一天{f.jieqi === '冬至' ? '，做冬按这一天' : ''}；日子的干支、宜忌按北京日期，哪件事这天能不能用按你所在地的钟点。</p>}
+      {(f.festival || f.jieqi) && !whereCn() && workOffset(date) !== 480 && <p className="leaf-jj">历书日期（北京）：{Number(date.slice(5, 7))}月{Number(date.slice(8))}日 · {f.festival || f.jieqi}{f.jieqi === '冬至' ? '，做冬按这一天' : ''}。干支和宜忌按历书日期，时辰按办事地钟点。</p>}
     </>
   ) : null;
   return (
@@ -489,7 +494,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
                 const noItem = good && !f.yi.includes(ev);
                 const jl = jielingOf(event, jd, f);
                 return (
-                  <p className={`leaf-sum ${good ? 'is-yi' : jl ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
+                  <p className={`leaf-sum ${jt === '平' ? 'is-flat' : good ? 'is-yi' : jl ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
@@ -534,7 +539,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
           </>
         )}
         {jt && (
-          <p className={`leaf-verdict ${jGood ? 'is-yi' : jielingOf(event, jd, f) ? 'is-jl' : 'is-ji'}`}>{/* fix16 B3-17（k23）：节令、做七照常办的当天，事项章不用粉底红字，和第一句、日历「节令」一致 */}
+          <p className={`leaf-verdict ${jt === '平' ? 'is-flat' : jGood ? 'is-yi' : jielingOf(event, jd, f) ? 'is-jl' : 'is-ji'}`}>{/* fix16 B3-17（k23）：节令、做七照常办的当天，事项章不用粉底红字，和第一句、日历「节令」一致 */}
             {eventLabel(event)}
             <b>{jt}</b>
           </p>
@@ -881,7 +886,7 @@ export function jjShort(t: string): string {
  */
 export function localJie(date: string): string {
   if (whereCn()) return '';
-  const off = -new Date(`${date}T12:00:00`).getTimezoneOffset();
+  const off = workOffset(date);
   if (off >= 480 || !jjMod) return '';
   const [y, m, d] = date.split('-').map(Number);
   const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
@@ -953,17 +958,32 @@ export function TzDiffNote({ text, lead = '' }: { text: string; lead?: string })
   return (
     <p className="alm-why-note zl-local">
       {lead}{text}。
-      <button type="button" className="zl-where" onClick={() => { setWhereCn(true); location.reload(); }}>在国内办事？改按北京时间 ›</button>
+      <button type="button" className="zl-where" onClick={() => { if (setWhereCn(true)) location.reload(); else alert('未能保存，仍用原时区。请检查本机存储设置。'); }}>在国内办事？改按北京时间 ›</button>
     </p>
   );
 }
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。 */
+const zones = cityZones();
+export function ZoneSelect() {
+  const [error, setError] = useState(false);
+  return <label className="work-zone">办事地时区
+    <select value={chosenZone() ?? ''} onChange={e => {
+      if (setZone(e.target.value)) location.reload();
+      else setError(true);
+    }}>
+      <option value="">跟随设备 · {cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}</option>
+      {zones.map(zone => <option key={zone} value={zone}>{cityName(zone)} · {zone}</option>)}
+    </select>
+    {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
+  </label>;
+}
 export function WhereLine() {
   const cn = whereCn();
+  const zone = chosenZone();
   return (
     <p className="zl-local">
-      {cn ? '几点几分按办事地（北京时间）排，交节前后也按北京时间算。' : '几点几分按你手机所在地（当地）的钟点排。'}
-      <button type="button" className="zl-where" onClick={() => { setWhereCn(!cn); location.reload(); }}>{cn ? '改按当地钟点 ›' : '在国内办事？改按北京时间 ›'}</button>
+      {cn ? '几点几分按办事地（北京时间）排，交节前后也按北京时间算。' : zone ? `时辰和交节按${cityName(zone)}时间排。` : '几点几分按你手机所在地（当地）的钟点排。'}
+      <button type="button" className="zl-where" onClick={() => { if (setWhereCn(!cn)) location.reload(); else alert('未能保存，仍用原时区。请检查本机存储设置。'); }}>{cn ? '改按当地钟点 ›' : '在国内办事？改按北京时间 ›'}</button>
     </p>
   );
 }
@@ -1002,7 +1022,8 @@ export function HourClock({ hours, caption, now, off }: { hours: ZiliaoHour[]; c
       {/* 第四轮 O-10：时辰几点是当地钟点 */}
       {/* 第六轮 D-0023 第 14 点（O-02）：「当地」一律指手机所在地；海外替国内的家人办事，按北京时间对着办 */}
       {/* 第六轮回归 O-02（D-0023 第 14 点）：人在海外，可选办事地；选了国内，时辰、交节前后都按北京时间排，写「办事地（北京时间）」 */}
-      {overseas() ? <WhereLine /> : <p className="zl-local">几点几分是你手机所在地的钟点。</p>}
+      {(overseas() || chosenZone()) && <WhereLine />}
+      <details className="zone-settings"><summary>更换办事地时区</summary><ZoneSelect /></details>
     </>
   );
 }

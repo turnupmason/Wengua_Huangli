@@ -5,6 +5,7 @@ import Tools from '../src/ui/dianji/Tools';
 
 describe('专项推算 · 家庭用户', () => {
   beforeEach(() => {
+    window.dispatchEvent(new Event('huangli:auth-changed'));
     localStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
@@ -53,6 +54,38 @@ describe('专项推算 · 家庭用户', () => {
     submit('排日期');
     expect(screen.getByText(/2025年1月5日 星期日/)).toBeTruthy();
     expect(screen.getByText(/周年和三周年按农历同月同日算/)).toBeTruthy();
+    change(document.querySelector('input[type=date]')!, '2024-12-31');
+    for (const name of ['分享图片', '复制文字', '导出日历']) {
+      expect(screen.getByRole('button', { name }).matches(':disabled')).toBe(true);
+    }
+  });
+  it('做七先填日期，空值不计次，首次排出的结果可以回来查看并更正一次', () => {
+    const view = render(<Tools id="zuoqi" trial />);
+    submit('排日期');
+    expect(screen.getByRole('alert').textContent).toContain('请先选过世的日子');
+    expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
+    change(document.querySelector('input[type=date]')!, '2024-12-30');
+    submit('排日期');
+    view.unmount();
+    render(<Tools id="zuoqi" trial />);
+    expect(screen.getByText(/2025年1月5日 星期日/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '排日期' }).matches(':disabled')).toBe(false);
+    change(document.querySelector('input[type=date]')!, '2024-12-31');
+    submit('排日期');
+    expect(screen.getByText(/2025年1月6日 星期一/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '开通会员继续排日期' })).toBeTruthy();
+  });
+  it('未提交的姓名只留在当前页内存，切换账号清除', () => {
+    const view = render(<Tools id="qiming" trial />);
+    change(screen.getByLabelText('姓'), '欧阳');
+    view.unmount();
+    const next = render(<Tools id="qiming" trial />);
+    expect((screen.getByLabelText('姓') as HTMLInputElement).value).toBe('欧阳');
+    expect(JSON.stringify(localStorage)).not.toContain('欧阳');
+    next.unmount();
+    window.dispatchEvent(new Event('huangli:auth-changed'));
+    render(<Tools id="qiming" trial />);
+    expect((screen.getByLabelText('姓') as HTMLInputElement).value).toBe('');
   });
   it('坐向只列平日时不当成吉日，也不假设核对过未填的生年', async () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };

@@ -34,7 +34,7 @@ describe('R-07：马来西亚只在部分州放的假日', () => {
 
 describe('新发现：繁体里「7 天后」的「后」照「後」转，女神「天后」不动', () => {
   it('App 的转换', () => {
-    expect(toFan(TRIAL_NOTE)).toContain('7 天後開始扣費');
+    expect(toFan('7 天后开始扣费')).toContain('7 天後開始扣費');
     expect(toFanFor('hk')('三天后再说')).toContain('天後');
     expect(toFan('天后诞')).toContain('天后');
   });
@@ -43,7 +43,7 @@ describe('新发现：繁体里「7 天后」的「后」照「後」转，女�
     const block = html.match(/\/\/ <fanti>([\s\S]*?)\/\/ <\/fanti>/)![1];
     const fan = new Function(`${block}; return toFan;`)() as (s: string) => string;
     expect(fan(TRIAL_NOTE)).toBe(toFan(TRIAL_NOTE));
-    expect(fan(TRIAL_NOTE)).toContain('天後');
+    expect(fan('7 天后')).toContain('天後');
   });
 });
 

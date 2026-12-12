@@ -46,4 +46,35 @@ describe('典籍阅读', () => {
       expect(readingPosition()).toBeNull();
     }
   });
+  it('从宽表横滑到末列，切换路由时旧文档不覆盖进度，续读回到末列', async () => {
+    const view = render(<Markdown src={src} path={path} links={links} toc />);
+    const table = document.querySelector<HTMLElement>('.dj-table')!;
+    Object.defineProperties(table, { scrollWidth: { value: 800 }, clientWidth: { value: 300 } });
+    table.scrollLeft = 500;
+    fireEvent.scroll(table);
+    await waitFor(() => expect(readingPosition()?.x).toBe(1));
+    fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
+    fireEvent.change(screen.getByLabelText('选择表格行'), { target: { value: '1' } });
+    expect(document.querySelector('.dj-row-read dd')?.textContent).toBe('阴贵');
+    history.replaceState(null, '', '#/dianji');
+    table.scrollLeft = 0;
+    fireEvent.scroll(table);
+    await new Promise(requestAnimationFrame);
+    expect(readingPosition()?.x).toBe(1);
+    view.unmount();
+    render(<Markdown src={src} path={path} links={links} line={11} toc />);
+    const again = document.querySelector<HTMLElement>('.dj-table')!;
+    Object.defineProperties(again, { scrollWidth: { value: 900 }, clientWidth: { value: 300 } });
+    await waitFor(() => expect(again.scrollLeft).toBe(600));
+  });
+  it('可用繁体查找长篇目录中的简体表名并跳转', () => {
+    const text = Array.from({ length: 12 }, (_, i) => `## 第${i}节\n\n正文\n`).join('') + '## 天乙贵人表\n';
+    render(<Markdown src={text} path={path} links={links} toc />);
+    fireEvent.click(screen.getByRole('button', { name: '目录' }));
+    const sheet = within(screen.getByRole('dialog'));
+    fireEvent.change(sheet.getByRole('searchbox'), { target: { value: '貴人' } });
+    expect(sheet.queryByText('第5节')).toBeNull();
+    fireEvent.click(sheet.getByText('天乙贵人表'));
+    expect(document.activeElement?.textContent).toBe('天乙贵人表');
+  });
 });

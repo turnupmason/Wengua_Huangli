@@ -9,7 +9,7 @@
 export const SIGNED_KEYS = ['e', 'd', 'v', 'v0', 'hs', 'w', 'b', 'g', 'wg', 'fm', 'h'] as const;
 export const DEV_SHARE_KEY = 'huangli-dev-share-key';
 
-export const canonical = (q: URLSearchParams) => SIGNED_KEYS.map((k) => `${k}=${q.get(k) ?? ''}`).join('&');
+export const canonical = (q: URLSearchParams) => SIGNED_KEYS.map((k) => `${k}=${q.get(k) ?? ''}`).join('&') + (q.has('off') ? `&off=${q.get('off')}` : '');
 
 const enc = new TextEncoder();
 const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

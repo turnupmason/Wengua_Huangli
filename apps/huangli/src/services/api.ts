@@ -6,7 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import { coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -128,24 +128,24 @@ export const fetchLeaf = (date: string) => {
  * 办事地（第六轮回归 O-02，D-0023 第 14 点）：人在海外、替国内的家里人挑的，可选「按北京时间排」——时辰、交节前后都按北京算，
  * 页面写「办事地（北京时间）」；不选就按手机所在地（当地）的钟点。记在本机。
  */
-const WHERE_KEY = 'huangli.where';
-export const whereCn = () => { try { return localStorage.getItem(WHERE_KEY) === 'cn'; } catch { return false; } };
-export function setWhereCn(v: boolean) {
+export const whereCn = () => chosenZone() === 'Asia/Shanghai';
+export const setWhereCn = (v: boolean) => setZone(v ? 'Asia/Shanghai' : '');
+export function setZone(zone: string) {
+  if (zone && !validZone(zone)) return false;
   try {
-    if (v) localStorage.setItem(WHERE_KEY, 'cn');
+    if (zone) localStorage.setItem(WHERE_KEY, zone === 'Asia/Shanghai' ? 'cn' : zone);
     else localStorage.removeItem(WHERE_KEY);
-  } catch {
-    /* 私密窗口：只在这一页 */
-  }
+  } catch { return false; }
   cache.clear();
+  return true;
 }
-export const tzOf = (date: string): number | null => { if (whereCn()) return null; const n = -new Date(`${date}T12:00:00`).getTimezoneOffset(); return n === 480 ? null : n; };
-/**
- * 设备时区名（第六轮 O-06）：选日子、今日、出日课的等级按当地钟点判「这件事的时段里有没有能用的时辰」，服务器按名字逐日换算（夏令时跟着日子走）。
- * 这一年整年都是东八区的不给（按北京，缓存与以前一样）。
- */
+export const tzOf = (date: string): number | null => {
+  const offset = workOffset(date);
+  return offset === 480 ? null : offset;
+};
 export const tzName = (date: string): string | null => {
-  if (whereCn()) return null;
+  const zone = chosenZone();
+  if (zone) return zone === 'Asia/Shanghai' ? null : zone;
   const y = date.slice(0, 4);
   if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => tzOf(d) === null)) return null;
   try {

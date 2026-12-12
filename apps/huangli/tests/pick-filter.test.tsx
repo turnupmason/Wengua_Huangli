@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 
-function setup(event: PickRoute['event'], date: string | null, member = true) {
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12') {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -15,7 +15,7 @@ function setup(event: PickRoute['event'], date: string | null, member = true) {
     }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member });
     return new Response(JSON.stringify(res.body), { status: res.status });
   });
-  let route: PickRoute = { event, month: '2026-12', date, bride: '', groom: '' };
+  let route: PickRoute = { event, month, date, bride: '', groom: '' };
   const view = render(<PickView initial={route} entitlement={member ? 'member' : 'free'}
     onRetryEntitlement={() => {}} onRoute={(r) => { route = r; }} />);
   return { ...view, current: () => route.date, node: (selector: string) => view.container.querySelector<HTMLElement>(selector) };
@@ -35,7 +35,7 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
   expect(node('.alm-side .leaf-day')).toBeNull();
   expect(node('.alm-rank-row.is-best')).toBeNull();
   expect(node('.alm-side')?.textContent).not.toContain('复制文字');
-  fireEvent.click(getByText('换一件事'));
+  fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
   await waitFor(() => expect(current()).toBe('2026-12-26'));
   expect(node('.alm-rank-row.is-best')?.textContent).toContain('12月26日');
@@ -56,7 +56,7 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
 it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
   const { node, getByText, current } = setup('anchuang', '2026-12-26');
   await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('次吉'), { timeout: 8000 });
-  fireEvent.click(getByText('换一件事'));
+  fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('搬家入宅', { selector: '[role=radio]' }));
   await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('搬家入宅'));
   expect(current()).toBe('2026-12-26');
@@ -76,3 +76,24 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   fireEvent.click(node('.alm-teaser-day')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
 }, 12000);
+
+it('先手选周四、再筛周末，保留原日和筛选，可明确改看周六', async () => {
+  const { node, current } = setup('anchuang', '2026-12-24');
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('.alm-side .pick-outside')?.textContent).toContain('12月24日'));
+  expect(current()).toBe('2026-12-24');
+  expect(node('.pick-outside button')?.textContent).toContain('12月26日');
+  fireEvent.click(node('.pick-outside button')!);
+  await waitFor(() => expect(current()).toBe('2026-12-26'));
+  expect(node('.pick-outside')).toBeNull();
+  expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true');
+}, 12000);
+
+it('周末筛选的时段例外不带工作日', async () => {
+  const { node } = setup('kaiye', null, true, '2027-01');
+  await waitFor(() => expect(node('.alm-calnote-nohour')?.textContent).toContain('1月5日'), { timeout: 8000 });
+  fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true'));
+  expect(node('.alm-calnote-nohour')?.textContent ?? '').not.toContain('1月5日');
+});

@@ -131,7 +131,7 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
 
 describe('B3-17 节令当天事项章不用红', () => {
   it('撕页事项章按节令另配灰色', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/leaf-verdict \$\{jGood \? 'is-yi' : jielingOf\(event, jd, f\) \? 'is-jl' : 'is-ji'\}/);
+    expect(src('src/ui/common.tsx')).toMatch(/leaf-verdict \$\{jt === '平' \? 'is-flat' : jGood \? 'is-yi' : jielingOf\(event, jd, f\) \? 'is-jl' : 'is-ji'\}/);
     expect(src('src/almanac.css')).toMatch(/\.leaf-verdict\.is-jl b \{ background: var\(--mo-2\); \}/);
   });
 });

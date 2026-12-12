@@ -22,7 +22,7 @@ async function run(browser, name, desc, landscape) {
       await aa.click();
       await page.locator('.app-seg-row').first().getByRole('button', {name: size, exact: true}).click();
       await page.keyboard.press('Escape');
-      assert.equal(await aa.evaluate(el => el === document.activeElement), true);
+      await page.waitForFunction(() => document.activeElement === document.querySelector('.app-aa'));
       await page.waitForSelector('html[data-fs="' + i + '"]');
       const result = await page.evaluate(() => {
         const rect = sel => document.querySelector(sel)?.getBoundingClientRect();

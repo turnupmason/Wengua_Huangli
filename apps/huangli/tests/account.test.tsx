@@ -217,3 +217,16 @@ it('退出登录发出状态变化（开发假账号）', async () => {
   expect(localStorage.getItem('huangli.dev-account')).toBeNull();
   await waitFor(() => true);
 });
+
+it.each([['month', '月度会员'], ['year', '年度会员']])('官网 %s 选择在登录前后均保留，不承诺付费资格', (plan, label) => {
+  const before = location.href;
+  try {
+    history.replaceState(null, '', '#/pick?join=1&plan=' + plan);
+    const guest = sheet(null, ent('free'), 'join');
+    expect(screen.getByText(/登录后确认/).textContent).toContain(label);
+    guest.unmount();
+    sheet(USER, ent('free'), 'join');
+    expect(screen.getByText('官网已选').closest('button')?.textContent).toContain(label);
+    expect(document.body.textContent).not.toContain('先免费试用');
+  } finally { history.replaceState(null, '', before); }
+});

@@ -44,10 +44,28 @@ div.pro-warn p { margin: 0; }
   /* 窄屏五栏挤得一字一行：每一用事排成一张小卡，栏名写在格子上方 */
   .pro-print.print-wrap .ps-table, .pro-print.print-wrap .ps-table tbody { display: block; }
   .pro-print.print-wrap .ps-table thead tr:not(.ps-running), .pro-print.print-wrap .ps-table colgroup { display: none; }
-  .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 3mm; border: 1px solid #999; }
+  .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 3mm; border: 1px solid #999; }
   .pro-print.print-wrap .ps-table tbody td { display: block; border: 0; border-bottom: 1px dotted #ccc; }
+  .pro-print.print-wrap .ps-table tbody td[data-k="用事"] { grid-column: 1 / -1; font-weight: 600; }
+  .pro-print.print-wrap .ps-table tbody td[data-k="时辰"] { grid-area: 2 / 2; }
+  .pro-print.print-wrap .ps-table tbody td[data-k="农历"] { grid-column: 1 / -1; }
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
   .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #777; }
+}
+
+.print-sheet { overflow-wrap: anywhere; }
+.ps-sign > div { min-width: 0; }
+.print-sheet.ps-check { page: hedui; }
+@page hedui {
+  size: A4;
+  margin: 12mm;
+  @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font: 9pt sans-serif; color: #555; }
+}
+@media print {
+  .pro-print.print-wrap { display: block; }
+  .pro-print .ps-table thead { break-inside: avoid; }
+  /* 长备注允许跨页，否则首行会连表头一起被推到第二页。 */
+  .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
 }
 
 /* 换机：导出、导入委托（第三轮 G-32） */
@@ -56,6 +74,12 @@ div.pro-warn p { margin: 0; }
 .pro-io button, .pro-io label { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 8px 4px 0; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
 .pro-io input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pro-io label:focus-within { outline: 2px solid var(--mo); }
+.pro-import { margin-top: 10px; padding: 14px; background: var(--leaf); border: 1px solid var(--rule-2); border-radius: 12px; overflow-wrap: anywhere; }
+.pro-import h4, .pro-import p { margin: 0 0 6px; }
+.pro-import ol { padding-left: 2em; margin-block: 8px; }
+.pro-import li { border-top: 1px solid var(--rule); padding-block: 8px; }
+.pro-import button:disabled { opacity: .55; cursor: default; }
+.pro-import button:enabled:first-of-type { background: var(--mo); color: var(--leaf); }
 
 /* 打印单：分金空栏、馆址电话与盖章处（第三轮 G-06、G-32） */
 .ps-fenjin { margin-top: 2mm; }
@@ -123,6 +147,8 @@ div.pro-warn p { margin: 0; }
   .pro-page { max-width: 1180px; }
   .pro-cands { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
   .pro-cands.pro-custom { grid-template-columns: 1fr; }
+  .pro-cands li { align-items: start; }
+  .pro-cands .pro-acts { align-self: end; }
 }
 
 /* 两种版式先选再建，已有委托可在资料里切换。 */
@@ -166,3 +192,20 @@ div.pro-warn p { margin: 0; }
 .pro-page .pro-versions li:first-child { border-color: var(--mo); }
 .pro-page .pro-versions span { flex-wrap: wrap; }
 .pro-page .pro-versions li:first-child button:first-child { background: var(--zhu-bg); color: var(--on-zhu); }
+
+.pro-stages .pro-summary button[aria-current] { background: var(--zhu-soft); }
+.pro-stages .pro-summary button { padding-inline: 8px; }
+.pro-items .pro-acts { flex-basis: 100%; flex-wrap: wrap; }
+.pro-cmp .pro-acts { margin-top: 8px; }
+@media (min-width: 960px) {
+  .pro-stages { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
+  .pro-stages .pro-summary { position: sticky; top: calc(68px + 5rem); }
+}
+
+.ps-paper { display: contents; }
+@media screen and (max-width: 850px) {
+  .pro-print.print-wrap { grid-template-columns: minmax(0, 1fr); }
+  .ps-paper.is-zoomed { display: block; width: 100%; overflow: auto; direction: rtl; }
+  .ps-paper.is-zoomed .print-sheet.ps-red { direction: ltr; --ps-zoom: 1; }
+}
+@media (min-width: 851px) { .print-tools button.ps-zoom { display: none; } }

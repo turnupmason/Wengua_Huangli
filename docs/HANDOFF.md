@@ -1,5 +1,14 @@
 # 交接（HANDOFF）
 
+## 2026-12-12 · 续改与验证范围
+
+配套官网 [PR #12](https://github.com/turnupmason/Wengua_Meihua/pull/12) 的产品页和隐私说明已同步。两条分支分别验证，不以正式站替代预览。第 16 次 Actions 只代表 63bdc0c，此后以新提交的产物为准。
+
+- 在 apps/huangli 用会员与游客开发服务分别运行 e2e/iphone-layout.cjs、iphone-navigation.cjs、iphone-december.cjs。布局脚本每种身份实测三机、四档、五日，每次从竖屏进入两种横向尺寸并回竖屏。大字允许滚动，首屏四项另测。
+- e2e/pro-templates.cjs 覆盖六模板与两种模式。先用虚构资料核对导入冲突和旧版定稿，避免用真实备份。
+- 选日二维码新增签名时差，旧签名兼容。客户端与服务端需同版部署。今日链接只带日期和时差，接收端按自己的资料重算。
+- iOS 工作流先单独上传 ios-native，再传 ios-fold 与 ios-check。官网需要从另一仓库预览。本轮只验证本地模拟账号，不能据此验收 Apple 登录、沙盒扣款和恢复、日历导入、实体机或打印机。
+
 ## 2026-12-12 · 官网、黄历与 iOS 体验改版（基于 24232ca）
 
 - 分支 `ios-check/wengua-polish-20261212`，配套官网 [PR 12](https://github.com/turnupmason/Wengua_Meihua/pull/12)。未修改历法规则、订阅价格和权限。
