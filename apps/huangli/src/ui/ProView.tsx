@@ -689,7 +689,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               {/* 第四轮 G-35：与选日子同一对勾选（《玉匣记》「无翁姑或父母者不忌」） */}
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noWengGu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noWengGu: e.target.checked || undefined } })} />男方父母（公婆）已不在</label>
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
-              <p className="pro-why">生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了另看《剋择讲义》六十女逐日的说法、本命羊刃与禄贵马空亡，只提醒、不改吉凶。</p>
+              <p className="pro-why">生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。{/* 第七轮 N11（y1）：照实说生年会改等级 */}</p>
             </>
           )}
           {jiaOpts.length > 0 && (
@@ -1697,18 +1697,19 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
                             ...(zt(it) ? [['·', zt(it)] as [string, string]] : []),
                             ...yxj.map((x): [string, string] => ['✓', x]),
                             // 综合评级的其他依据与坐山、主命（第三轮 u2 #7、m2 #5：否决、降等、已查项都印）；第五轮 G-82：冲新人已在上面打 ✕ 的不再重复
-                            ...(zh ? zh.lines.filter((l) => !who.some((w) => l.includes(`冲${w.split('（')[0]}的生肖`)) && !(heiM && isHeiLine(l))).map((l): [string, string] => [zh.good.includes(l) ? '✓' : '·', isGood(j) ? heidaoOk(l, it.label) : l]) : []),
+                            ...(zh ? zh.lines.filter((l) => !who.some((w) => l.includes(`冲${w.split('（')[0]}的生肖`)) && !(heiM && isHeiLine(l)) && !(yxjMonthOnly(j) && HUN_MONTH_RE.test(l))).map((l): [string, string] => (suClash(l, j) ? ['·', `${l}（这是一般的说法，对${it.label}不算）`] /* 第七轮 N4（y2）：同候选卡，不再和歌诀的「✕ 不吉」同列成「✓ 吉利」 */ : [zh.good.includes(l) ? '✓' : '·', isGood(j) ? heidaoOk(l, it.label) : l])) : []),
                             // 第七轮 k12：朝向整年的讲究（岁破、三煞、阴府……）同候选卡合成一句，不逐条列；「年克山家」「阴府太岁」那句提醒只说碰上的
                             ...(xz && yearXzLine([...xz.veto, ...xz.minor], grave ? '坟' : c.type === 'marriage' ? '' : isShop(c.type) ? '店' : '房子') ? [[xz.veto.some((x) => /今年逢/.test(x)) ? '✕' : '·', `${yearXzLine([...xz.veto, ...xz.minor], grave ? '坟' : c.type === 'marriage' ? '' : isShop(c.type) ? '店' : '房子')}（${xz.veto.some((x) => /今年逢/.test(x)) ? '不宜' : '降一等'}）`] as [string, string]] : []),
                             ...vetoes.filter((x, k) => !who.some((w) => zheng(w) === x) && !/今年逢/.test(xz!.veto[k])).map((x): [string, string] => ['✕', `${x}（不宜）`]),
                             ...(xz ? xz.minor.filter((x) => !/今年逢/.test(x)).map((x): [string, string] => ['·', `${proXz(x, pl)}（降一等）`]) : []),
-                            ...(xz ? xz.good.map((x): [string, string] => ['✓', proXz(x, pl)]) : []),
+                            ...(xz ? xz.good.map((x, k, all): [string, string] => ['✓', `${proXz(x, pl)}${!isGood(j) && k === all.length - 1 ? '（这天另有不利，相合不升等）' : ''}`]) : []), // 第七轮 N4：同候选卡
                             ...notes.map((x) => softYearNote(x, [...(xz?.veto ?? []), ...(xz?.minor ?? [])])).filter(Boolean).map((x): [string, string] => ['·', `提醒：${x}`]),
                             ['', '\u0000ck'],
                             ...[...heed, ...cau.minnan].map((x): [string, string] => ['·', x]),
                             ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             // 第七轮 C13（x5）：月忌、杨公忌对这件事不算忌（上面已写「不算忌」）的，不再打 ✕ 说「诸事不宜」
-                            ...j.ji.filter((x) => !softJi(j, x)).map((x): [string, string] => ['✕', plainYxj(x)]),
+                            // 第七轮 N11（y1）：只因行嫁月降等的（《玉匣记》名单里有这天），同候选卡合成一句「已降一等」，不打 ✕ 和上吉打架
+                            ...(yxjMonthOnly(j) ? [['·', yxjMonthLine(j.ji.map(plainYxj))] as [string, string]] : j.ji.filter((x) => !softJi(j, x)).map((x): [string, string] => ['✕', plainYxj(x)])),
                           ];
                           // 第五轮 G-77：不是吉日的，不利的（✕）放在前面
                           // 第六轮回归 G-40、新发现 2：同一件事（冲、刑、太岁冲同一人）只留最重的一条

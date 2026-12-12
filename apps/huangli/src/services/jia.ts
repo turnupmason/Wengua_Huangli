@@ -328,6 +328,11 @@ export const dropSet = (s: JiaStore, i: number): JiaStore => {
   return { cur: s.cur === i ? 0 : s.cur > i ? s.cur - 1 : s.cur, sets };
 };
 export const pickSet = (s: JiaStore, i: number): JiaStore => (s.sets[i] ? { ...s, cur: i } : s);
+/** 第 i 套是不是替自己看的（第七轮 N1，x7 y4）：第一套；或一个人的那套、叫「我」或生日和第一套的本人一样。 */
+export const isSelfSet = (s: JiaStore, i: number): boolean => {
+  const x = s.sets[i], first = s.sets[0];
+  return i === 0 || (!!x?.single && (x.name === SINGLE_NAME || (!!x.birth && (x.birth === first?.birth || x.birth === first?.nvBirth))));
+};
 
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
 const listeners = new Set<(s: JiaStore) => void>();

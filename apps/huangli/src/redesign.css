@@ -24,6 +24,11 @@
 .app .zl-clock li[data-lv='大凶'] :is(b, span, em) { color: var(--on-ji); background: none; padding: 0; }
 /* 当前时辰：墨色外框，和等级的底色分开 */
 .app .zl-clock li.is-now { box-shadow: none; outline: 2px solid var(--mo); outline-offset: 2px; }
+/* 第七轮 N6（w9）：交节前写「不用」的格子不带吉凶底色（盘上看着像能用、又像不能用） */
+.app .zl-clock li.is-off[data-lv] { background: transparent; border-color: var(--rule-2); }
+.app .zl-clock li.is-off[data-lv] :is(b, span, em) { color: var(--mo-3); background: none; padding: 0; }
+/* 第七轮 N6（w9）：交节那几个角标（「交节前」「22:10后可用」）比格子宽，骑在格子上边时左右互相盖住；放进格子里、放不下就折行 */
+.app .zl-clock li .zl-now.is-pre { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; white-space: normal; text-align: center; }
 
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
@@ -121,6 +126,10 @@
   .app .leaf-yiji > div { grid-template-columns: 1fr; align-content: start; gap: 10px; padding: 16px; }
   .app .leaf-yiji > div + div { border-top: 0; border-left: 1px solid var(--rule); }
   .app .leaf-yiji ul { display: grid; gap: 4px; padding-top: 0; font-size: var(--fs-md); }
+  /* 第七轮 N9（w10，同 k21 根因）：1fr 跟着不折行的小黄签撑宽、越过中线压到忌栏；两栏各占一半，小签在本栏内折行 */
+  .app .leaf-yiji:has(> div + div) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .leaf-yiji li { min-width: 0; overflow-wrap: anywhere; }
+  .app .leaf-yiji .leaf-yi-mark { white-space: normal; }
 }
 .app .leaf-yiji i { width: 36px; height: 36px; font-size: var(--fs-xl); }
 .app .leaf-yiji p.none { padding-top: 0; font-size: var(--fs-md); }
@@ -459,7 +468,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .dj-intro dd + dt { margin-top: 6px; }
 /* 做七：已过的灰掉；「第几天」不折行；「哪一次」宋体加粗 */
 .app .dj-table tr.is-past td { color: var(--mo-3); }
-.app .dj-table td:nth-child(2) { white-space: nowrap; }
+/* 第七轮 N7（w9）：只给做七表（第几天）不折行；典籍里的表第二列照常折行，WebKit 下不再挤进右边一列 */
+.app .dj-table.dj-zuoqi td:nth-child(2) { white-space: nowrap; }
 .app .dj-table.is-short1 td:first-child { font: 700 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
 .app .dj-table.is-short1 tr.is-past td:first-child { color: var(--mo-3); }
 .app .alm-year > summary { font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
@@ -532,6 +542,10 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 候选列表：日期和等级章跟第一行对齐，长行不再浮在中间 */
 .app .alm-list button { align-items: start; }
 .app .alm-list button > :last-child { align-self: start; margin-top: 2px; }
+/* 第七轮 N2（x4 k9）：日历上方那句里的「最好的一天」按行内链接排（同免费预告），不成一颗胶囊钮掉到下一行 */
+.app .alm-calnote .alm-calnote-best { display: inline; min-height: 0; margin: 0 2px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ji); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* 第七轮 N5（y2）：「只看周末和假日」钮在候选列表里，不套列表行的三栏网格（字挤进 3em 那一栏，框和字错开） */
+.app .alm-list .alm-year-wk button { display: inline-flex; align-items: center; width: auto; }
 /* 「每部书怎么说」：票数是说明，不是提醒，改墨三；箭头跟在同一行末尾，不单独掉一行 */
 .app .alm-basis .alm-duizhao > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
 .app .alm-basis .alm-duizhao > details > summary small { grid-column: 1; grid-row: 2; display: block; font-weight: 400; color: var(--mo-3); }
