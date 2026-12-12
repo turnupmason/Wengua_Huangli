@@ -10,7 +10,8 @@ import { JIAZI, jiaziIndex, zi } from './ganzhi';
 // 地母经白话、五运六气的一句话与「今日」页同一份（server/today-explain.ts 是纯数据，不含服务器代码）
 import { DIMU_BAIHUA, LIUQI, WUYUN, dimuText } from '../../server/today-explain';
 
-export interface BookLine { label: string; text: string }
+/** fold：吓人的旧说默认收起，text 里「：」前是收起时露出的一句（fix16 E-16）。 */
+export interface BookLine { label: string; text: string; fold?: true }
 /** plain：一句白话（第三轮试用 n1 n4 y1：照抄原文，没有白话也没有结论）。 */
 export interface BookEntry { book: string; title: string; plain: string; lines: BookLine[] }
 // 表格是外部 JSON，结构见各文件头的说明。
@@ -111,7 +112,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('忌', day.ji.join('、')),
         // 第四轮 I-19（n1）：吓人的应验之说加一句白话
         // 第六轮 I-39：「不必当真」放在吓人的旧说前面，先看到这一句
-        ...line('应验之说', day.ying && (/杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? `旧时的应验说法，不必当真：${day.ying}` : day.ying)),
+        // fix16 E-16：吓人的那几条默认收起，点开才看
+        ...(day.ying && /杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? [{ label: '应验之说', text: `旧时的应验说法，不必当真：${day.ying}`, fold: true as const }] : line('应验之说', day.ying)),
         ...line(`${gz}日细判`, g ? `${g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '书中未单列此干支' : ''),
       ],
     });

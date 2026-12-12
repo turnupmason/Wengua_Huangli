@@ -23,7 +23,7 @@ describe('K-08、Q-08 繁体输入先转简体', () => {
 
 describe('Q 区别名只对到现有事项', () => {
   it('各类说法', () => {
-    expect(ids('暖房')).toEqual(['banjia']);
+    expect(ids('暖房')).toEqual(['banjia', 'yanke']); // fix16 E-04f：暖房另给宴客开席
     expect(ids('搬宿舍')).toEqual(['banjia']);
     expect(ids('收房')).toEqual(['maifang', 'banjia']);
     expect(ids('打灶')).toEqual(['anzao']);
@@ -71,7 +71,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);
     expect(searchEvents('kaiye').hits.map((h) => h.id)).toEqual(['kaiye']);
     expect(searchEvents('xyz').none).toMatch(/只能用中文/);
-    expect(searchEvents('520').link?.href).toBe('#/today'); // D-0023 第 23 点：520 给今日与出行两个出口
+    expect(searchEvents('520', new Date(2026, 11, 11)).link?.href).toBe('#/today?d=2027-05-20'); // D-0023 第 23 点给今日与出行两个出口；fix16 E-04g 今日链到 5 月 20 日那天
     expect(searchEvents('起名').link?.href).toBe('#/tuisuan/qiming');
   });
 });

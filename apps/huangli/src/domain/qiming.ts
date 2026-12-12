@@ -435,17 +435,19 @@ export function buHow(bu: string[], zis: { z: string; wx: string | null }[], w: 
  */
 export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; yong: number; que: string[]; bu: string[] }): string {
   const bad = o.grades.filter((g) => g === '凶').length;
+  // fix16 E-13：没有凶数、只是三才凶的，结论直说「三才凶」，不先说「没有凶数」又说凶
+  const sancaiOnly = !bad && (o.sancai ?? '').includes('凶');
   const parts = [
-    bad ? `人格、地格、总格里有 ${bad} 个凶数` : o.grades.every((g) => g === '吉') ? '人格、地格、总格都是吉数' : '人格、地格、总格没有凶数',
-    o.sancai ? `三才${o.sancai}` : '',
+    sancaiOnly ? '' : bad ? `人格、地格、总格里有 ${bad} 个凶数` : o.grades.every((g) => g === '吉') ? '人格、地格、总格都是吉数' : '人格、地格、总格没有凶数',
+    o.sancai && !sancaiOnly ? `三才${o.sancai}` : '',
     o.yin ? '读音有要留意的地方' : '读音顺口',
     o.yong ? '用字有要留意的地方' : '用字没问题',
     o.que.length ? (o.bu.length === o.que.length ? `八字缺的${o.que.join('、')}补上了` : o.bu.length ? `八字缺的补上了${o.bu.join('、')}` : `八字缺的${o.que.join('、')}没补上`) : '',
   ].filter(Boolean);
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
-  const sum = bad || (o.sancai ?? '').includes('凶') ? '笔画上有书里说不吉的地方' : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
+  const sum = bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
   // 第六轮 I-19：先说凶数、三才凶，后面又说五格不必当真，读着打架；有凶的时候在同一句结论里说清这套算法的分量
-  const tail = sum === '笔画上有书里说不吉的地方' ? '凶数、三才是近代从日本传来的五格算法，古书里没有，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
+  const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的五格算法，古书里没有，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
   return `${sum}：${parts.join('，')}。${tail}`;
 }
 

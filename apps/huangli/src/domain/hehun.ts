@@ -110,7 +110,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const F = baziOf(female);
   const items: HehunItem[] = [];
   // 已在办婚事：「晚婚」一说可以不看（I-03 u3）
-  const wan = (s: string) => (opts.engaged ? s.replace(/(容易晚婚|、晚婚|主晚婚)/g, '$1（已在办婚事，这一说可以不看）') : s);
+  const wan = (s: string) => (opts.engaged ? s.replace('，只是旧说，不必当真', '').replace(/(容易晚婚|、晚婚|主晚婚)/g, '$1（已在办婚事，这一说可以不看）') : s);
   const add = (method: string, src: string, verdict: Verdict, about: string, text: string, short = '', jie?: string, more?: string) =>
     items.push({ method, src, verdict, about, text: wan(tidy(text)), short: wan(short), ...(verdict === '凶' && jie ? { jie } : {}), ...(more ? { more: tidy(more) } : {}) });
   /** 凶项都提醒：书的作者说合婚要看两人八字全局，单凭一项不能定（「八字对看」一节所述）。 */
@@ -197,7 +197,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   add('孤辰寡宿', BOOK, mHit || fHit ? '凶' : '吉',
     '孤辰、寡宿是按出生年推出的两个神煞。男命怕「孤辰」，女命怕「寡宿」：如果它出现在本人的出生月、日、时里，书中认为婚姻较难、容易晚婚。这一项只看各人自己的生日，和对方是谁无关。',
     `男方的孤辰是 ${GUCHEN[mz][0]}，${mHit ? '在他的出生月日时里出现了，这一项对男方不利' : '没有出现在他的出生月日时里'}；女方的寡宿是 ${GUCHEN[fz][1]}，${fHit ? '在她的出生月日时里出现了，这一项对女方不利' : '没有出现在她的出生月日时里'}。${M.time && F.time ? '' : '没填出生时刻的一方只看了月和日。'}`,
-    mHit || fHit ? `${[mHit && '男方', fHit && '女方'].filter(Boolean).join('、')}的生辰带「孤寡」（只看本人生日，和对方无关），书中说容易晚婚` : '两人的生辰都不带「孤寡」',
+    mHit || fHit ? `${[mHit && '男方', fHit && '女方'].filter(Boolean).join('、')}的生辰带「孤寡」（只看本人生日，和对方无关），书中说容易晚婚，只是旧说，不必当真` : '两人的生辰都不带「孤寡」',
     `这一项只看${[mHit && '男方', fHit && '女方'].filter(Boolean).join('、')}自己的生日，不是两人合不合。书中又说孤辰寡宿「有贵神相扶不为害」，要看完整八字才能定轻重。`);
   items[items.length - 1].personal = true;
 

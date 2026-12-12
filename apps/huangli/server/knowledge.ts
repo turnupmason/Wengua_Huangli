@@ -117,6 +117,8 @@ const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
 // ---------- 繁简通查 ----------
 const ZI = 'sources/data/qiming-zi.json';
 let variants: Promise<Map<string, string>> | null = null;
+/** 字库里没有的常见异体（古书里「安牀」「上樑」常见）。 */
+const VARIANT_EXTRA = [['床', '牀'], ['梁', '樑'], ['秘', '祕'], ['峰', '峯'], ['群', '羣'], ['卫', '衛', '衞'], ['铺', '鋪', '舖'], ['周', '週']];
 /** 起名字库（z 简体、fan 首选繁体、fan_all 全部繁体）→ 每个字的全部写法（含自身）；只收有异写的字。 */
 export function variantTable(json: string): Map<string, string> {
   const { chars } = JSON.parse(json) as { chars: Record<string, { z: string; fan: string; fan_all?: { z: string }[] }> };
@@ -128,6 +130,11 @@ export function variantTable(json: string): Map<string, string> {
       for (const g of group) s.add(g);
       m.set(ch, s);
     }
+  }
+  // fix16 E-05：字库里没有的异体（牀、樑……）也互查，与 fanti.ts 搜索用的异体同一份
+  for (const g of VARIANT_EXTRA) {
+    const all = new Set(g.flatMap((ch) => [...(m.get(ch) ?? [ch])]));
+    for (const ch of all) m.set(ch, all);
   }
   return new Map([...m].filter(([, s]) => s.size > 1).map(([k, s]) => [k, [...s].join('')]));
 }

@@ -1,0 +1,237 @@
+/**
+ * fix16 E 组（第七轮修复后回归 regress9）：搜索、解梦、推算、起名、典籍、开通卡、登录框文字。
+ */
+import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { searchEvents } from '../src/domain/eventSearch';
+import { EventPicker } from '../src/ui/common';
+import { markToolTried, searchHints, toolTried } from '../src/domain/dianji';
+import { termPattern, variantTable, dreamIndex } from '../server/knowledge';
+import { LOOSE, dreamSummary, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { nameVerdict } from '../src/domain/qiming';
+import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
+import { hehun, type HehunTables } from '../src/domain/hehun';
+import Tools, { HUN_BEST, hehunWhen, spanOf, trialNote } from '../src/ui/dianji/Tools';
+import { nextGzDay } from '../src/ui/dianji/Markdown';
+import { PAY_NOTE } from '../src/domain/products';
+
+const DOCS = resolve(__dirname, '../../../docs');
+const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
+const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
+const ids = (q: string) => searchEvents(q).hits.map((h) => h.id);
+const note = (q: string) => searchEvents(q).hits.map((h) => h.note).filter(Boolean).join('；');
+const NOW = new Date(2026, 11, 11, 10);
+
+describe('E-01～E-04 搜一件事', () => {
+  it('E-01：几点出门、几点出发给出行远行，另给今天的好时辰', () => {
+    for (const q of ['几点出门', '几点出发', '几点出門']) {
+      expect(ids(q), q).toEqual(['chuxing']);
+      expect(searchEvents(q).link, q).toEqual({ href: '#/today', label: '看今天的好时辰' });
+    }
+    expect(searchEvents('什么时辰').link?.label).toBe('看今天的好时辰');
+  });
+  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', () => {
+    render(<EventPicker value={null} onPick={() => {}} search />);
+    const box = screen.getByRole('searchbox');
+    fireEvent.change(box, { target: { value: '约会' } });
+    expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/);
+    fireEvent.change(box, { target: { value: '搬家好日子' } });
+    expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);
+    expect(searchEvents('搬家好日子').none).not.toMatch(/^没有找到/);
+  });
+  it('E-03：原来搜不到的词都有去处（繁体同）', () => {
+    const want: Record<string, string> = {
+      facial: 'titou', 做facial: 'titou', 護膚: 'titou', 美睫: 'titou', 拜老爷: 'qifu', 拜伯公: 'qifu', 去香港: 'chuxing', 见工: 'kaoshi', 去日本: 'chuxing',
+      影相: 'xiezhen', 理个发: 'titou', 复试: 'kaoshi', 公务员: 'kaoshi', 搬摊位: 'kaiye', 婚宴: 'jiaqu', 办酒席: 'yanke', 绿卡: 'kaoshi', 搬床: 'anchuang', 挪床: 'anchuang',
+      买相机: 'qiyue', 谈客户: 'chuxing', 搬设备: 'anji', 装橱柜: 'zhuangxiu', 进场: 'zhuangxiu', 砸墙: 'zhuangxiu', 开荒保洁: 'banjia', 铺地板: 'zhuangxiu', 安装灯具: 'zhuangxiu',
+      櫥櫃: 'zhuangxiu', 砸牆: 'zhuangxiu', 鋪地板: 'zhuangxiu', 安裝燈具: 'zhuangxiu', 開荒保潔: 'banjia',
+    };
+    for (const [q, id] of Object.entries(want)) {
+      expect(ids(q)[0], q).toBe(id);
+      expect(searchEvents(q).none, q).toBeUndefined();
+    }
+    expect(note('美睫')).toMatch(/古书里没有「美睫」，按「理发剃头」看/);
+    expect(searchEvents('生BB').none).toMatch(/听医生安排/);
+    expect(searchEvents('去世').hits).toEqual([]); // 去世不当出行
+  });
+  it('E-03c：只说「看日子」的，先说要选一件事，给常用几件', () => {
+    for (const q of ['看日子', '挑个好日子', '选日子']) {
+      const r = searchEvents(q);
+      expect(r.none, q).toMatch(/^挑日子要先选一件事/);
+      expect(r.hits.length, q).toBeGreaterThanOrEqual(6);
+    }
+    expect(ids('搬家好日子')).toContain('banjia');
+  });
+  it('E-04：去处与说明', () => {
+    expect(searchEvents('過年大掃除').none).toMatch(/不用挑日子/);
+    expect(ids('過年大掃除')).toEqual([]);
+    expect(ids('宝宝剃头')).toEqual(['titai', 'titou']);
+    expect(note('宝宝剃头')).toMatch(/第一次剃头（满月头）看「剃胎头」/);
+    for (const q of ['上香', '進香']) expect(note(q), q).toMatch(/初一十五上香照常，不用挑日子/);
+    expect(note('换锁')).toMatch(/^只换锁、换锁芯不用挑日子/);
+    expect(note('换门')).toMatch(/装门、换门按「安门」看/);
+    expect(ids('暖房')).toEqual(['banjia', 'yanke']);
+  });
+  it('E-04g：520、七夕、情人节链到那一天，说明里不说「今天」', () => {
+    expect(searchEvents('520', NOW).link?.href).toBe('#/today?d=2027-05-20');
+    expect(searchEvents('520', NOW).link?.label).toMatch(/^5月20日（周四）宜不宜出门见人/);
+    expect(searchEvents('七夕', NOW).link?.href).toBe('#/today?d=2027-08-08');
+    expect(searchEvents('情人节', NOW).link?.href).toBe('#/today?d=2027-02-14');
+    expect(searchEvents('520', new Date(2027, 4, 20, 9)).link?.href).toBe('#/today?d=2027-05-20'); // 当天就是
+    expect(searchEvents('520', NOW).hits[0].note).not.toMatch(/今天|今日/);
+  });
+});
+
+describe('E-05 典籍检索', () => {
+  it('「安牀」「安床」互查；做旬提示作旬', () => {
+    const v = variantTable(JSON.stringify({ chars: { 0: { z: '开', fan: '開' } } }));
+    expect(termPattern('安牀', v).test('安床')).toBe(true);
+    expect(termPattern('安床', v).test('安牀')).toBe(true);
+    expect(termPattern('上梁', v).test('上樑')).toBe(true);
+    expect(searchHints('做旬')).toEqual([{ word: '做旬', alts: ['作旬'] }]);
+  });
+});
+
+describe('E-06～E-11 解梦', () => {
+  const zg: ZhougongEntry[] = JSON.parse(doc('sources/data/B097-zhougong.json')).entries;
+  const files = { list: async () => [], read: (p: string) => readFile(resolve(DOCS, p), 'utf8') };
+  it('E-06：坐高铁赶不上车不配书里的车马', () => {
+    expect(matchZhougong(zg, '梦见坐高铁赶不上车').map((e) => e.ju)).toEqual([]);
+    expect(dreamSummary([], [], '梦见坐高铁赶不上车')).not.toMatch(/好兆头/);
+    expect(matchZhougong(zg, '梦见开车').length).toBeGreaterThan(0); // 只说开车的照旧对车
+  });
+  it('E-07、E-08：总评同一说法只说一次，说用户自己的词', () => {
+    const q = '梦见过世的父亲回家吃饭，还跟我说话';
+    const s = dreamSummary(matchZhougong(zg, q), [], q);
+    expect(s.match(/「过世的」/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    const q2 = '梦见开车上高速，车子抛锚，掉了一颗牙齿';
+    expect(dreamSummary(matchZhougong(zg, q2), [], q2)).not.toMatch(/「齿」/);
+  });
+  it('E-08、E-09：高速、抛锚、奶茶店不拆字；蛇绕身、蛇入怀没梦到的算「只沾到」', async () => {
+    const all = await dreamIndex(files, {});
+    const n1 = matchDream(all, '梦见开车上高速，车子抛锚，掉了一颗牙齿').map((d) => d.name);
+    expect(n1).not.toContain('高');
+    expect(n1).not.toContain('锚');
+    const q = '梦见自己在奶茶店里，杯子全碎了，外面下大雨，还有一条白蛇';
+    const n2 = matchDream(all, q).map((d) => d.name);
+    for (const w of ['奶', '杂货店', '市场']) expect(n2, w).not.toContain(w);
+    const close = matchZhougong(zg, q).filter((e) => !LOOSE.has(e)).map((e) => e.ju);
+    expect(close).not.toContain('蛇绕身者生贵子');
+    expect(close).not.toContain('蛇入怀中生贵子');
+    expect(matchZhougong(zg, '梦见蛇缠在身上').filter((e) => !LOOSE.has(e)).map((e) => e.ju)).toContain('蛇绕身者生贵子');
+  });
+  it('E-10：没对上时举的例子不再用刚搜的词', () => {
+    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/DREAM_EXAMPLES\.filter\(\(w\) => !q\.includes\(w\)/);
+  });
+  it('E-11：祖母一条读得通', async () => {
+    const all = await dreamIndex(files, {});
+    expect(all.find((d) => d.name === '祖母')!.text).toMatch(/和童年时期的需要有关/);
+  });
+});
+
+describe('E-12～E-22 推算、起名', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+  it('E-13：没有凶数、只三才凶，不先说没有凶数再说凶', () => {
+    const v = nameVerdict({ grades: ['吉', '半吉', '吉'], sancai: '凶', yin: 0, yong: 0, que: [], bu: [] });
+    expect(v).toMatch(/^人格、地格、总格本身都不凶，只是三才配起来书里说凶：/);
+    expect(v).not.toMatch(/没有凶数/);
+    expect(v).toMatch(/不必为此改名/);
+  });
+  it('E-14：配名没带孩子生日时提醒一句', () => {
+    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/还没用\{jia\.kids\.filter/);
+  });
+  it('E-15：用过之后不再教「改一下日期再点测算」', () => {
+    render(<Tools id="riqi" trial spent />);
+    expect(document.body.textContent).not.toMatch(/日期已填好今天/);
+    localStorage.clear();
+  });
+  it('E-16：董公吓人的应验之说收起来', () => {
+    const t = Object.fromEntries(BOOK_DAY_TABLES.map((p) => [p.split('/').pop()!, JSON.parse(doc(p))]));
+    const e = bookDay(2027, 2, 5, t).find((x) => x.book === '《董公选择日要览》')!;
+    const l = e.lines.find((x) => x.label === '应验之说')!;
+    expect(l.fold).toBe(true);
+    expect(l.text).toMatch(/^旧时的应验说法，不必当真：/);
+  });
+  it('E-17b：立春前的日子，年份一栏说清还算上一年', () => {
+    expect(spanOf('2027-01-14', '').年).toBe('那一年（还没到立春，算 2026 年）');
+    expect(spanOf('2027-03-01', '').年).toBe('那一年（2027 年）');
+  });
+  it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
+    const t = src('src/ui/dianji/Tools.tsx');
+    expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
+    expect(t).toMatch(/!isGood\(j\) && <p>这天不宜办这件事，下面的时辰只在不得不这天办时参考。<\/p>/);
+    expect(t).toMatch(/trial && best\.length >= 3 \? '免费试用列前三名/);
+  });
+  it('E-20：孤寡后写明只是旧说；在办婚事的不重复', () => {
+    const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));
+    const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
+    let found = '';
+    for (let d = 1; d <= 28 && !found; d++) {
+      const r = hehun({ y: 1995, m: 3, d }, { y: 1996, m: 4, d }, tables, 2026, '2026-12-11');
+      found = r.items.find((i) => i.method === '孤辰寡宿' && i.verdict === '凶')?.short ?? '';
+    }
+    expect(found).toMatch(/书中说容易晚婚，只是旧说，不必当真/);
+  });
+  it('E-21：两人生日一样时问一句', () => {
+    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/ran\.md === ran\.fd && <p className="alm-state">男方、女方填的出生日期一样/);
+  });
+  it('E-22：做七排期填错了还能改一次，第二次算出才锁', () => {
+    render(<Tools id="zuoqi" trial runLabel="排日期" />);
+    const input = () => document.querySelector('input[type="date"]') as HTMLInputElement;
+    fireEvent.change(input(), { target: { value: '2026-11-01' } });
+    fireEvent.click(screen.getByRole('button', { name: '排日期' }));
+    expect(toolTried('zuoqi')).toBe(false);
+    expect(input().closest('fieldset')!.disabled).toBe(false);
+    expect(trialNote('zuoqi', false, false, '排日期')).toMatch(/可以改好再点「排日期」重排一次/);
+    fireEvent.change(input(), { target: { value: '2026-11-02' } });
+    fireEvent.click(screen.getByRole('button', { name: '排日期' }));
+    expect(toolTried('zuoqi')).toBe(true);
+    expect(input().closest('fieldset')!.disabled).toBe(true);
+  });
+  it('E-22：同一个日子记两次（开发时严格模式）不算改了一次', () => {
+    markToolTried('zuoqi', '2026-11-01');
+    markToolTried('zuoqi', '2026-11-01');
+    expect(toolTried('zuoqi')).toBe(false);
+    markToolTried('zuoqi', '2026-11-03');
+    expect(toolTried('zuoqi')).toBe(true);
+  });
+  it('E-12：论年非整数说「整数年份」，整页一次', () => {
+    render(<Tools id="nianjing" trial />);
+    fireEvent.change(document.querySelector('input[type="number"]')!, { target: { value: '2027.5' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    expect(document.body.textContent!.match(/请输入/g)!.length).toBe(1);
+  });
+});
+
+describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
+  it('E-23：按月排的吉日表点干支，跳那一行月份里的下一个', () => {
+    expect(nextGzDay('甲申', '2026-12-11')).toBe('2027-01-05');
+    expect(nextGzDay('甲申', '2026-12-11', '辰')).toBe('2027-05-05'); // 三月（清明到立夏）
+    expect(src('src/ui/common.tsx')).toMatch(/x === '买房置产' && f\.ji\.includes\('签约交易'\)/);
+  });
+  it('E-24：一个人不说「你家每个人」；白话讲解不列为会员；银联一句', () => {
+    expect(src('src/ui/PickView.tsx')).toMatch(/jia\.single \? '按你的出生年' : '按你家每个人的出生年'/);
+    expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
+    expect(PAY_NOTE).toMatch(/银联/);
+    expect(src('../../site/huangli/index.html')).toMatch(/「银联」标志的卡能不能付以付款页为准/);
+  });
+  it('E-25：登录窗说日课委托可导出导入', () => {
+    expect(src('src/ui/AccountSheet.tsx')).toMatch(/日课委托可以在「日课单」里导出、到新设备导入/);
+  });
+  it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {
+    const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));
+    const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
+    const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-11');
+    const zero = r.plan.soonSpan.map((s) => s.join('~'));
+    expect(hehunWhen(r.plan, zero, { date: '2027-06-16', tier: '次吉' })).toEqual(['选日子 › 婚嫁里最近的好日子：2027年6月16日，次吉']);
+    expect(hehunWhen(r.plan, zero)[0].startsWith(HUN_BEST)).toBe(true); // 取不到时仍照旧
+  });
+  it('E-27：论日、论年页顶不印「不作医疗建议」', () => {
+    expect(src('src/ui/dianji/DianjiView.tsx')).not.toMatch(/t\.id === 'riqi' \|\| t\.id === 'nianjing' \? 'yunqi'/);
+  });
+});
