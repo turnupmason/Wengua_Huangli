@@ -748,6 +748,7 @@ function DayTool() {
     if (!date) return setRes('empty');
     if (!inRange(date)) return setRes('bad');
     setBusy(true);
+    setRes(null);
     setRan(date);
     try {
       const t = await loadBookTables(BOOK_DAY_TABLES);
@@ -888,6 +889,7 @@ function YearTool() {
     setRan(year);
     if (!/^\d{4}$/.test(year.trim()) || y < 1901 || y > 2099) return setRes('bad');
     setBusy(true);
+    setRes(null);
     try {
       const t = await loadBookTables(BOOK_YEAR_TABLES);
       setRes(bookYear(y, t));
@@ -1036,6 +1038,7 @@ function ZuoxiangTool() {
     if (!inRange(form.date) || (form.birth && !inRange(form.birth))) return setRes('bad');
     if (form.birth && form.birth > now.date) return setRes('birth'); // 第五轮 I-26：生日框填了未来的日子
     setBusy(true);
+    setRes(null);
     setRan(form);
     const zhu = zxZhu(jia, form.shan, form.birth, form.event);
     try {

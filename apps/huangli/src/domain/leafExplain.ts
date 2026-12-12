@@ -54,7 +54,7 @@ const PENGZU_GAN: Record<string, string> = {
 // 第五轮 A-29：丑日原白话「远赴他乡」和出行上吉同页打架
 const PENGZU_ZHI: Record<string, string> = {
   子: '不宜占卜问事', 丑: '不宜戴冠、上任（不是说这天不能出门）', 寅: '不宜祭祀', 卯: '不宜打井', 辰: '不宜哭泣', 巳: '不宜远行',
-  午: '不宜修盖屋顶', 未: '不宜吃药', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
+  午: '不宜修盖屋顶', 未: '有服药的旧忌讳，仅作民俗参考，服药请遵医嘱', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
 };
 export function explainPengzu(dayGz: string): string {
   const g = PENGZU_GAN[dayGz[0]];
@@ -75,8 +75,8 @@ export const pengzuZhi = (dayGz: string) => PENGZU_ZHI_TEXT[dayGz[1]] ?? '';
 export function explainZibai(zibai: string): string {
   const star = zibai.match(/[一二三四五六七八九][白黑碧绿黄赤紫]/)?.[0] ?? '';
   const good = ['一白', '六白', '八白', '九紫'].includes(star);
-  const bad = ['二黑', '五黄'].includes(star);
-  return `九颗星轮流值日，这天轮到「${star}」。传统上一白、六白、八白、九紫是吉星，二黑、五黄最凶，其余平常；这天${good ? '值吉星' : bad ? '值凶星，诸事宜收敛' : '值平常之星'}。`;
+  const bad = ['二黑', '三碧', '五黄', '七赤'].includes(star);
+  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，四绿为平，二黑、三碧、五黄、七赤为凶。这天${good ? '值吉星' : bad ? '值凶星，诸事宜收敛' : '值平常之星'}。`;
 }
 
 /** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */

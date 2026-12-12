@@ -98,6 +98,21 @@ describe('专项推算 · 家庭用户', () => {
     expect(await screen.findByText(/候选日都只是「平」/)).toBeTruthy();
     expect(document.querySelector('.dj-zx-best')!.textContent).toContain('未核对家人出生年');
   });
+  it('再次测算坐向，等待期间不沿用上次的结果', async () => {
+    const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };
+    vi.stubGlobal('fetch', vi.fn(async (_url, init) =>
+      Response.json(JSON.parse(init.body).kind === 'basis' ? { judged } : { days: [judged] })));
+    render(<Tools id="zuoxiang" />);
+    change(screen.getByLabelText(/房子大门朝向/), '午');
+    change(screen.getByLabelText(/要办的事/), 'kaiye');
+    change(document.querySelectorAll('input[type=date]')[1], judged.date);
+    submit();
+    await screen.findByText(/候选日都只是「平」/);
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    change(screen.getByLabelText(/房子大门朝向/), '子');
+    submit();
+    expect(document.querySelector('.dj-zx-best')).toBeNull();
+  });
   it.each(['riqi', 'nianjing'])('%s：输入前提示范围，测算后白话可直接读，依据可展开', async (id) => {
     render(<Tools id={id} />);
     expect(screen.getByText(/1901 至 2099/)).toBeTruthy();
