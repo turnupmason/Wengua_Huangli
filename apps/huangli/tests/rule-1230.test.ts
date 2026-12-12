@@ -175,7 +175,7 @@ describe('F-06 没有公婆、女方父母在的勾选', () => {
     });
     expect(better).toBeGreaterThan(0);
   });
-  it('全年视图：降一等也能办的周末只列周末，写明犯了哪一条，等级不变', () => {
+  it('全年视图：婚嫁降等参考只列周末，写明犯了哪一条，等级不变', () => {
     const y = eventYear('2027-01', 'jiaqu', { bride: '子', groom: '午' });
     expect(y.downOne?.length).toBeGreaterThan(0);
     for (const d of y.downOne!) {

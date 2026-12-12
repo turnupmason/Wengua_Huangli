@@ -235,7 +235,8 @@
 .app .alm-jia-eight button:nth-child(6) { grid-area: sw; }
 .app .alm-jia-eight button:nth-child(7) { grid-area: w; }
 .app .alm-jia-eight button:nth-child(8) { grid-area: nw; }
-.app .alm-jia-eight button.none { grid-area: x; font-weight: 400; color: var(--mo-2); }
+.app .alm-jia-eight button.none { grid-area: x; font-weight: 400; }
+.app .alm-jia-eight button.none[aria-pressed='false'] { color: var(--mo-2); }
 .app .alm-jia-fine[open] { gap: 18px; }
 .app .alm-jia-places { gap: 10px; }
 .app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
@@ -333,7 +334,7 @@
 .app .pro-form :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { min-height: 48px; border-radius: 10px; border-color: var(--rule-2); background: var(--leaf); }
 .app .pro-form :is(input, select, textarea):focus { border-color: var(--mo); outline: none; box-shadow: 0 0 0 3px var(--zhu-soft); }
 /* 面包屑只有一级时就是「返回」 */
-.app .dj-crumb a { color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md) var(--sn); }
+.app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md) var(--sn); }
 .app .dj-crumb a:only-child::before { content: '‹ '; font-size: var(--fs-lg); }
 .app .dj-crumb a:not(:only-child) { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 /* 五行缺的不是「凶」：虚线灰框，不用红 */
@@ -349,7 +350,7 @@
 .app .dj-jump::-webkit-scrollbar { display: none; }
 .app .dj-jump button { scroll-snap-align: start; border-radius: 10px; color: var(--mo); }
 /* 选中的筛选一律墨底（和选日子的分组一样） */
-.app .dj-guide-tabs button { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); background: transparent; }
+.app .dj-guide-tabs button { min-height: 44px; padding: 0 12px; font-size: var(--fs-sm); background: transparent; }
 .app .dj-guide-tabs button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); box-shadow: none; }
 .app .dj-intro { row-gap: 10px; }
 .app .dj-intro dt { color: var(--mo-3); font-size: var(--fs-sm); }
@@ -378,7 +379,7 @@
 }
 /* 委托页头：「‹ 全部委托」放到标题上方当返回，不折行；委托号不拆开 */
 .app .alm-pagehead:has(> .pro-back) { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
-.app .pro-back { min-height: 36px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 500; }
+.app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 500; }
 .app .alm-kicker { letter-spacing: 0.04em; overflow-wrap: normal; word-break: keep-all; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }

@@ -86,7 +86,7 @@ html.acct-open { overflow: hidden; }
 .acct-primary:not(:disabled):hover { background: var(--zhu-2); }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
-.acct-link { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .acct-link:disabled { color: var(--mo-3); text-decoration: none; cursor: default; }
 .acct-link.is-danger { min-height: 0; padding: 0; color: var(--mo-3); font-size: var(--fs-xs); }
 

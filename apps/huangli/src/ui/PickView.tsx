@@ -163,10 +163,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     const v0 = hashParam('v0');
     // 好时辰：十二个时辰都收（第五轮 E-19：分享文字有「卯时」，落地页丢了），按钟点先后（E-35）
     // D-0022 第 33、34 点：s 是服务器的签名（打开时交回核对），h 是分享时的「要留意」一句
-    // 第六轮 E-02：等级改成不存在的值（「大吉」）也照样出分享卡，走「内容被改过」，不整块消失
+    // 第六轮 E-02：等级改成不存在的值（「大吉」）也照样出分享卡，走「分享内容未通过核对」，不整块消失
     // 第六轮 E-05：h 是「要留意」短码（gj.n1…），落地页照码写句子；旧链接的整句照旧显示
     const h = hashParam('h') ?? '';
-    // fix16 B2-10（r2·x6）：v= 空值也出分享卡，走「内容被改过」，不整块消失
+    // fix16 B2-10（r2·x6）：v= 空值也出分享卡，走「分享内容未通过核对」，不整块消失
     return v !== null && initial.date && initial.event !== 'all' ? { date: initial.date, event: initial.event, tier: T.includes(v) ? v : '', offset: hashParam('off'), fz: hashParam('fz') === '1', base: v0 && T.includes(v0) && v0 !== v ? v0 : '', hs: byClock([...(hashParam('hs') ?? '')].filter((z) => ZHI12.includes(z)).slice(0, 3).map((zhi) => ({ zhi }))).map((h) => h.zhi), heed: /^[\x20-\x7e]*$/.test(h) ? heedFromCodes(h, { bride: initial.bride, groom: initial.groom }, T.includes(v) ? v : '').join('；') : h.slice(0, 80), sig: hashParam('s') ?? '', q: location.hash.split('?')[1] ?? '' } : null;
   });
   // 第六轮根因①（E-21、E-08）：打开分享链接后，日子、事项、新人没变就不改写地址——刷新、Safari 切回来重载都还看得到分享卡
@@ -450,7 +450,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const snapMine = snap && member && event === snap.event && eventReady ? byDate.get(snap.date) : undefined;
   // 第五轮 E-11：会员也先看破日、诸事不宜（谁家都不会是好日子），不说「以分享人为准」
   const snapBad = snap && snapLeaf?.date === snap.date && ['上吉', '次吉'].includes(snap.tier) ? [snapLeaf.jianchu === '破' && '破日', snapLeaf.ji.includes('诸事不宜') && '诸事不宜'].filter(Boolean).join('、') : '';
-  // D-0022 第 33 点（E-11）：链接交服务器核对签名。改过的不显示结论，说「内容被改过」；旧的不带签名的照常打开，但不显示等级，只引导自己查
+  // D-0022 第 33 点（E-11）：链接交服务器核对签名。改过的不显示结论，说「分享内容未通过核对」；旧的不带签名的照常打开，但不显示等级，只引导自己查
   const snapVerify = useRemote<boolean>(snap?.sig && snap.tier ? `verify:${snap.q}` : null, () => verifyLink(snap!.q));
   const snapState: 'old' | 'checking' | 'ok' | 'bad' | 'error' = snap && !snap.tier ? 'bad' : !snap?.sig ? 'old' : snapVerify.data === true ? 'ok' : snapVerify.data === false ? 'bad' : snapVerify.error ? 'error' : 'checking';
   const snapOk = snapState === 'ok';
@@ -661,7 +661,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const sideRef = useRef<HTMLDivElement>(null);
   // fix15 T10（k19、k7、k22）：从今日「常看的」点进来（带 d、不是分享链接）落在页顶，「这一天对理发来说」在五六屏以下；
   // 那一天的结论出来后滚到它（只滚一次，之后点日历不跳）
-  const jumpTo = useRef(initial.event !== 'all' && initial.date && !hashParam('v') ? initial.date : '');
+  const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap ? initial.date : '');
   useEffect(() => {
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
@@ -806,7 +806,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {/* fix16 B2-05d（r6·y1）：去掉签名的（复制时少了末尾）和旧版链接分不出，两种都说 */}
           {snapState === 'old' && <p className="alm-src">这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截），不显示分享时的结论；可以请分享人再发一次完整的链接，或在下面自己查这一天。</p>}
           {snapState === 'checking' && <p className="alm-src" role="status">正在核对分享的内容…</p>}
-          {snapState === 'bad' && <p className="alm-state is-error" role="alert">内容被改过，请向分享人核对。下面可以自己查这一天。</p>}
+          {snapState === 'bad' && <p className="alm-state is-error" role="alert">分享内容未通过核对，暂不显示原结论。请向分享人索取完整链接，或在下方自行查询。</p>}
           {snapState === 'error' && <p className="alm-state is-error" role="alert">暂时没能核对分享的内容（网络不通），稍后再打开看看；下面可以自己查这一天。<button type="button" onClick={snapVerify.retry}>重试</button></p>}
           {/* 第五轮 O-06：分享的日子已经过去（按这里或北京的日期）就说一声 */}
           {/* 第六轮根因⑥：按打开的人这里的日期算（和今日页同一个「今天」），海外打开当天的链接不说已经过去 */}
@@ -1665,9 +1665,9 @@ function YearList({ start, event, label, couple, zhu, today, onPick, hol, tw = f
           )}
           {downOne.length > 0 && (
             <>
-              <h3>降一等也能办的周末（只作参考）</h3>
-              <p className="alm-why-note">这 12 个月里没有能办的周末。下面这些周末只因为一条降了一等，不算那一条时等级是右边写的；实际等级仍是凶，办不办请自己斟酌，或请择日师看。</p>
-              <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（不算这一条时${d.tier}）`, '凶', d.why.join('；')))}</ul>
+              <h3>婚嫁降等后为「凶」的周末</h3>
+              <p className="alm-why-note">这 12 个月里没有符合条件的周末。下列日期因婚嫁条件降等，实际等级仍是凶。括号里是未计入这些条件时的等级。</p>
+              <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', d.why.join('；')))}</ul>
             </>
           )}
           {tui.length > 0 && (

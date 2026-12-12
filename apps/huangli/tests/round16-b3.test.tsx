@@ -181,6 +181,10 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
   it('列表：几条合起来降一等的都写出来', () => expect(s).toMatch(/合起来降了一等/));
   it('安床、安灶页三煞不说「只搬进去」', () => expect(s).toMatch(/ev === 'anchuang' \? '只安床、不动工就不受影响'/));
   it('今日「现在」按北京时间的设定走', () => expect(src('src/ui/TodayView.tsx')).toMatch(/const clock = nowClock\(\);/));
+  it('婚嫁降等参考不写成可办的周末', () => {
+    expect(s).toContain('婚嫁降等后为「凶」的周末');
+    expect(s).not.toContain('降一等也能办');
+  });
   it('全年列表标题和正文同一说法、同一条数', () => expect(s).toMatch(/如果不算「\{reliefWhy\.short\}」\{reliefN > 1/));
   it('「我家」已填的不说「填了我家」', () => expect(s).toMatch(/!zhu && \(!zhuOf\(jia\) \?/));
   it('考试：对方定的照常去，只说一次', () => {
