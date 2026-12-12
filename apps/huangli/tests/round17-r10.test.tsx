@@ -55,3 +55,24 @@ describe('g2：为孩子办的事，详情「和宝宝的配合」、满月前�
     expect(pick).toMatch(/chongEv=\{selEarly && event !== 'all' \? event : undefined\}/);
   });
 });
+
+import { dreamSummary, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+describe('g6：解梦', () => {
+  const zg: ZhougongEntry[] = JSON.parse(readFileSync(resolve(__dirname, '../../../docs/sources/data/B097-zhougong.json'), 'utf8')).entries;
+  it('开车上高速抛锚不配车行、四路通吉句，不说好兆头', () => {
+    const q = '梦见开车上高速公路，车子抛锚了';
+    const ju = matchZhougong(zg, q).map((e) => e.ju).join('|');
+    expect(ju).not.toMatch(/车|四路通/);
+    expect(dreamSummary(matchZhougong(zg, q), [], q)).not.toMatch(/好兆头/);
+    expect(matchZhougong(zg, '梦见开车').length).toBeGreaterThan(0);
+  });
+  it('奶茶洒了一地不配地裂、地动', () => {
+    expect(matchZhougong(zg, '梦见奶茶洒了一地').map((e) => e.ju).join('|')).not.toMatch(/地裂|地动/);
+  });
+});
+
+describe('g6：免费开通卡', () => {
+  it('不看房子的事不提房子朝向（源码）', () => {
+    expect(src('ui/PickView.tsx')).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
+  });
+});

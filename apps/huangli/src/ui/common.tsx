@@ -379,7 +379,9 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
   const sideMain = event === 'anchuang' || event === 'anzao' ? owners?.女主人 : owners?.事主;
   const sideHost = sideOn && sideMain && !foldYiji ? fam.filter((h) => h.name === sideMain) : [];
   // fix15 T19（n1）：考试、理发这类只看去办的人，冲到家里别人只在冲煞一栏列
-  const sideRest = sideOn && !FOR_WHO.has(event) ? fam.filter((h) => !sideHost.includes(h) && !saidOther.includes(h.name) && !leadOf(h.name)) : [];
+  // 第十轮回归 g6（D-22）：丧事没填过世的人时，「和主祭的人的配合」已说冲主祭的人，这里不再说一遍
+  const jiDup = foldYiji && (jd?.zonghe?.xz?.notes ?? []).some((n) => n.includes('冲祭主本命')) ? owners?.事主 : undefined;
+  const sideRest = sideOn && !FOR_WHO.has(event) ? fam.filter((h) => !sideHost.includes(h) && !saidOther.includes(h.name) && !leadOf(h.name) && h.name !== jiDup) : [];
   const fest = f ? festLead([f.festival, f.jieqi], f.ji) : '';
   // D-0022 第 26 点（B-30）：开业、签约冲到店铺的合伙人，只提醒，不改等级
   const partners = f && (event === 'kaiye' || (event === 'qiyue' && placeName)) ? chongPartners(jia, f.chongGanzhi, placeName, f.ganzhi) : []; // fix16 B1-08

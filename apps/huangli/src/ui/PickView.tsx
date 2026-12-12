@@ -1047,7 +1047,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {SANG.has(event) ? (
               <p className="alm-src">想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。{TRIAL_NOTE}</p>
             ) : (
-              <AlmanacLock title={`为${eventLabel(event)}选日子：开通会员还能看`} text={`这天几点办最好；为什么是这一天，哪部古书说宜、哪部说忌（「平」就是几部书说法不一）；本月每一天的吉凶和往后一年的好日子清单；${/* fix16 E-24a：一个人不说「你家每个人」，不看房子的不提朝向 */ jia.single ? '按你的出生年' : '按你家每个人的出生年'}${jia.noHouse ? '' : jia.single ? '（填了房子朝向也看朝向）' : '、房子朝向'}，冲不冲、为什么。每日宜忌、冲煞与月历照常免费。`} />
+              <AlmanacLock title={`为${eventLabel(event)}选日子：开通会员还能看`} text={`这天几点办最好；为什么是这一天，哪部古书说宜、哪部说忌（「平」就是几部书说法不一）；本月每一天的吉凶和往后一年的好日子清单；${/* fix16 E-24a：一个人不说「你家每个人」，不看房子的不提朝向 */ jia.single ? '按你的出生年' : '按你家每个人的出生年'}${jia.noHouse || !needsHouse(event) /* 第十轮回归 g6：出行这类不看房子的事不提朝向 */ ? '' : jia.single ? '（填了房子朝向也看朝向）' : '、房子朝向'}，冲不冲、为什么。每日宜忌、冲煞与月历照常免费。`} />
             )}
           </>
         )}
