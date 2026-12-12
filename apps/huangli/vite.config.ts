@@ -50,20 +50,23 @@ function almanacApi(mode: string): Plugin {
         res.setHeader('Cache-Control', answer.cache ? 'public, max-age=86400' : 'no-store');
         res.end(JSON.stringify(answer.body));
       };
-      server.middlewares.use('/api/almanac', handler);
-      server.middlewares.use('/api/entitlement', handler);
+      // 2026-12-12 iOS 云端第十一次：Safari 中途断开请求（openurl 换页）时 for await 读请求体抛 ECONNRESET，没接住整个开发服务器退出——接住，只结束这一个请求
+      type Mw = (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (e?: unknown) => void) => Promise<void>;
+      const safe = (h: Mw) => (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (e?: unknown) => void) => void h(req, res, next).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
+      server.middlewares.use('/api/almanac', safe(handler));
+      server.middlewares.use('/api/entitlement', safe(handler));
       // iOS 模拟器真 Safari 量首屏（e2e/ios-sim-shots.sh；safaridriver 在云端连不上模拟器）：页面带 ?fold= 时把量得的位置发回这里，
       // 只在设了 HUANGLI_FOLD_OUT 的开发服务器上收，写一行到那个文件；构建产物里没有这段
       const foldOut = process.env.HUANGLI_FOLD_OUT;
       if (foldOut)
-        server.middlewares.use('/__fold', async (req, res) => {
+        server.middlewares.use('/__fold', safe(async (req, res) => {
           const chunks: Buffer[] = [];
           for await (const c of req) chunks.push(c as Buffer);
           appendFileSync(foldOut, Buffer.concat(chunks).toString('utf8').replace(/\s*\n\s*/g, ' ') + '\n');
           res.statusCode = 204;
           res.end();
-        });
-      server.middlewares.use('/api/knowledge', async (req, res, next) => {
+        }));
+      server.middlewares.use('/api/knowledge', safe(async (req, res, next) => {
         try {
           const { handleKnowledgeRequest } = (await server.ssrLoadModule('/server/knowledge.ts')) as typeof import('./server/knowledge');
           const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
@@ -79,7 +82,7 @@ function almanacApi(mode: string): Plugin {
         } catch (e) {
           next(e); // 模块出错时回 500，不拖垮开发服务器
         }
-      });
+      }));
     },
   };
 }

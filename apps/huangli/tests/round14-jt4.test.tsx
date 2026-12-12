@@ -88,13 +88,13 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       if (!f.ji.includes('月忌日')) continue;
       const s = leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text;
       const bad = ['titou', 'muyu', 'qiuyi'].filter((e) => /凶/.test(f.tiers?.[e as EventId] ?? ''));
-      if (/古书说宜/.test(s) || !/月忌不管|月忌不管|这类小事月忌不管/.test(s) || (bad.length && !/另有不宜/.test(s)) || /(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
+      if (/古书说宜/.test(s) || !/月忌不管|不是月忌/.test(s) || (bad.length && !/另有不宜|不是月忌/.test(s)) || /(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
     }
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
     expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('月忌不管理发、洗澡、看病，理发照常；洗澡、看病这天另有不宜；考试这天不宜，不急的改天');
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('月忌不管理发、洗澡、看病；但这几件这天另有不宜；考试这天不宜，不急的改天');
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌），不急的改天');
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
   it('选日子「每部书怎么说」里月忌那一行：这件事这天凶的，不说「古书说宜」（12-13 洗澡凶、理发平）', async () => {

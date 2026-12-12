@@ -140,6 +140,8 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
   const L = (xs: [EventId, string][]) => xs.map(([, l]) => l).join('、');
   const nightSay = night.length ? `${L(night)}白天没有能用的时辰` : '';
   const tail = bad.length || night.length ? '，不急的改天' : '';
+  // 第十轮回归 iOS（iPhone 17 冬至 12/22 宜第一行掉出首屏 9px）：四件全不宜时一句说完，只点明不是因为月忌
+  if (o.yueji && bad.length === SMALL.length) return '小事也都不宜（另有原因，不是月忌），不急的改天';
   if (o.yueji) {
     const ex = (xs: [EventId, string][]) => xs.filter(([id]) => YUEJI_SMALL.has(id));
     const eb = ex(bad);
