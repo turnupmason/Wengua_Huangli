@@ -1001,3 +1001,9 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   }
   return s;
 }
+
+/** fix16 C2-08：这件事自己的歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说一遍。重复返回 true。 */
+export function suDup(line: string, j: { ji?: string[]; cautions?: string[] }): boolean {
+  const su = /^值日星宿（(\S)宿）的老说法不吉/.exec(line)?.[1];
+  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => /忌/.test(x) && x.includes(`（今日${su}宿）`));
+}

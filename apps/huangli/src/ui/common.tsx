@@ -312,7 +312,7 @@ const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 /** taishen：今日页勾了「家有孕妇」时首屏一句胎神（第六轮 H-28）；yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, freeWg, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [] }: { leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
+export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = false, free = false, freeTier, freeWg, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [] }: { chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
   const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   const netShow = useNetOnce(error, 3);
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
@@ -568,7 +568,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               <>
                 {host.length > 0 && <p className="leaf-mine is-warn">{day}冲{host[0].name}（属{f.chong}）：{event === 'anchuang' || event === 'anzao' ? `${eventLabel(event)}照老规矩看女主人（${host[0].name}）的出生年` : `这件事按${host[0].name}的出生年看`}，冲到{host[0].name}最多只算凶。</p>/* fix16 B1-20：安床不是「为王太太办的事」 */}
                 {/* fix15 T20：和今日页、结论那一句同一说法（正冲照写，不主事只作提醒） */}
-                {rest.length > 0 && <p className="leaf-mine is-warn">{chongSayEv(rest, f.chong, day, rest.map((h) => h.name), event, zhuFor(jia)?.who)}{foldYiji ? '（丧事按过世的人看，不影响等级）' : '，不影响等级'}。</p>}
+                {rest.length > 0 && <p className="leaf-mine is-warn">{chongSayEv(rest, f.chong, day, rest.map((h) => h.name), chongEv ?? event /* 第十轮回归 g2：满月前的日子按通用看，冲到爸妈仍按满月酒说要到场 */, zhuFor(jia)?.who)}{foldYiji ? '（丧事按过世的人看，不影响等级）' : '，不影响等级'}。</p>}
               </>
             );
           })()}

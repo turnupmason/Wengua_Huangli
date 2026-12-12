@@ -14,7 +14,8 @@ import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
-import { plainXz, plainYxj, plainZonghe, tierTrace } from './plain';
+import { plainXz, plainYxj, plainZonghe, suDup, tierTrace } from './plain';
+export { suDup };
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
 import { manyueDay, normTime, toBeijing } from '../services/jia';
@@ -718,11 +719,6 @@ export const doorSay = (s: string, shan?: string, shop = false) =>
 /** fix16 C2-10：相合（禄、贵人……）那一句后面说清升没升（同「为什么」）：升了的「（升一等）」，和「（降一等）」对得上；几部书已是上吉的「不再往上升」；不吉的日子不升等。 */
 export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>) =>
   ((st) => (st.some((x) => x.includes('不再往上升')) ? '（几部书合看已经是「上吉」，相合不再往上升）' : st.some((x) => /很合.*，升一等成「/.test(x)) ? '（升一等）' : !isGood(j) ? '（这天另有不利，相合不升等）' : ''))(tierTrace(j).steps);
-/** fix16 C2-08：这件事自己的歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说一遍。重复返回 true。 */
-export function suDup(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 'cautions'>>): boolean {
-  const su = /^值日星宿（(\S)宿）的老说法不吉/.exec(line)?.[1];
-  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => /忌/.test(x) && x.includes(`（今日${su}宿）`));
-}
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */

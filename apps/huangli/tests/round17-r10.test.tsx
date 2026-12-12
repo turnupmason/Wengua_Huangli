@@ -23,3 +23,35 @@ describe('安灶胎神月：最吉卡不直接叫人改期', () => {
     expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，介意的安灶可提前或延后（老说法，只提醒，等级不变）');
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { suDup } from '../src/domain/plain';
+const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
+
+describe('g5：日课单与选日子同一说法', () => {
+  it('C2-11 合并回退：日课单推荐时辰「通关、化泄」照 hourSay 表说坐向，不说「克宅主」', () => {
+    const pro = src('ui/ProView.tsx');
+    expect(pro).not.toMatch(/能调和这天克\$\{p\}的不利/);
+    expect(pro).toMatch(/能调和这天五行克坐向的不利/);
+    expect(pro).toMatch(/能补这天泄坐向的不利/);
+  });
+  it('选日子安葬牛宿不说两遍（suDup 选日子也用）', () => {
+    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: ['值日星宿忌（今日牛宿）'] })).toBe(true);
+    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [] })).toBe(false);
+    expect(src('ui/PickView.tsx').match(/suDup\(/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+  it('C2-22：核对单「只有……以后能用」并成一行；自定凶日说出原因', () => {
+    const pro = src('ui/ProView.tsx');
+    expect(pro).toMatch(/heed\.filter\(\(x\) => !\(lateOf\(it\) && x\.startsWith\(lateOf\(it\)\)\)\)/);
+    expect(pro).toMatch(/plainBooks\(j\.zonghe, tierOf\(j\)\)\}）：/);
+  });
+});
+
+describe('g2：为孩子办的事，详情「和宝宝的配合」、满月前的日子也不说爸妈「不主事」', () => {
+  it('源码：配合块用 chongSayEv；满月前详情带 chongEv', () => {
+    const pick = src('ui/PickView.tsx');
+    expect(pick).toMatch(/chongSayEv\(famHit,/);
+    expect(pick).toMatch(/chongEv=\{selEarly && event !== 'all' \? event : undefined\}/);
+  });
+});
