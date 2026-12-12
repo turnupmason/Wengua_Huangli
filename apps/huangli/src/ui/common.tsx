@@ -347,6 +347,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
   const hit = mine && !placeName ? fam : [];
   // 第六轮 F-67：好日子冲到不主事的家人，结论那一句就带上（只提醒，不改等级）
   const famOther = fam.filter((h) => h.name !== owners?.事主 && h.name !== '你' && !leads.includes(h.name));
+  const freeFam = FOR_WHO.has(event) ? fam.filter((h) => !famOther.includes(h)) : fam;
   // fix15 T2：婚嫁、订婚看的是「我家」这一对时，冲新郎、新娘已算进上面的等级（不是不主事的家人），称呼写「新郎」「新娘」
   const leadOf = (n: string) => (leads[0] === n && leads[1] !== n ? '新郎' : leads[1] === n && leads[0] !== n ? '新娘' : leads.includes(n) ? '新人' : '');
   // 今日页把冲不冲放到总评下面（第五轮 H-04），下面按你家那一行不再重复点名（noChong）
@@ -546,9 +547,10 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           })()}
           {partners.length > 0 && <p className="leaf-mine is-warn">{partnerSay(partners, f.chong, day)}</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
+          {/* fix16 B2-08d（r6·y4）：考试、理发这类只看去办的人，和会员同一口径（fix15 T19）：冲到家里别人只在冲煞一栏列，这里不单独一行 */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
-            <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
-              {fam.length ? `${day}冲${fam.map((h) => h.name).join('、')}（属${f.chong}）。` : `${day}不冲${noChongWho(jia)}。`}
+            <p className={`leaf-mine${freeFam.length ? ' is-warn' : ''}`}>
+              {freeFam.length ? `${day}冲${freeFam.map((h) => h.name).join('、')}（属${f.chong}）。` : fam.length ? '' : `${day}不冲${noChongWho(jia)}。`}
               <small>为什么、按{setWho(jia)}另算的宜忌和时辰，是会员内容。</small>
             </p>
           )}

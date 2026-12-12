@@ -53,8 +53,9 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const line = tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave });
       if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
         expect(text, at).toContain(line);
-        expect(line, at).toMatch(new RegExp(`最后是「${tierOf(j)}」$`));
-        expect(line.split('升一等').length - 1, at).toBe(steps.filter((x) => STEP_UP.test(x)).length);
+        // fix16 B2-09：推得回的每条写到哪一等（最后一条就是结论），推不回的仍「最后是」
+        expect([...line.matchAll(/(?:降成|升成|升回|最多只算|已是|最后是)「(.+?)」/g)].at(-1)?.[1], at).toBe(tierOf(j));
+        expect(line.split(/升(?:成|回)「|升一等/).length - 1, at).toBe(steps.filter((x) => STEP_UP.test(x)).length);
       }
       // 提醒：详情「留意」各条都进分享（认得的写成短句）
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
@@ -73,7 +74,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       expect(s.heedCodes.length, at).toBeLessThan(40);
       // 「有 N 部古书说不宜」：分享文字上面已写「只有《X》说不宜」时不再说第二遍（第五轮 E-31），落地页照写
       // 第三次回归 t2 新发现 2：归忌、往亡已在升降一句说了的，分享文字不再说第二遍，落地页（没有升降那一句）照短码说
-      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text.includes(h) || (!!k && s.why.join('').includes(k)) || cut, `${at} ${h}`).toBe(true); }
+      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else expect(text.includes(h) || text.includes(h.replace(/（属.）/, '').replace(/，已降一等$/, '')) /* fix16 B2-06a：新人降等的码，落地页另带属相与「已降一等」 */ || (!!k && s.why.join('').includes(k)) || cut, `${at} ${h}`).toBe(true); }
       expect(text, at).not.toMatch(/\$|undefined|NaN|\[object|[{}]/);
       expect(text, at).not.toMatch(/；；|：；|；\n/); // 第六轮回归：空的一条不留下多余的分号
       // 不出内部说法、家里人出生年的干支
@@ -90,7 +91,7 @@ describe('分享文字（E 区）', () => {
   it('E-06 升降一句：先几部书合看，再升、再降，最后给结论；「已是上吉不再升」不写', () => {
     const j = day('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子', who: ['张哥', '张嫂'] });
     const line = tierLine(j, { jiaWord: '张哥家' });
-    expect(line).toBe('几部古书合看是「上吉」；房子朝向今年被年份五行所克，降一等；最后是「次吉」'); // 第六轮 A-36：不写「年运克」
+    expect(line).toBe('几部古书合看是「上吉」；房子朝向今年被年份五行所克，降成「次吉」'); // 第六轮 A-36：不写「年运克」
     expect(shareText({ ...opts('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子' }), jiaWord: '张哥家' })).not.toMatch(/不再往上升/);
   });
   it('E-26 婚嫁的羊刃降等不被截掉；E-10 婚嫁不写新娘称呼、套名', () => {
@@ -100,14 +101,15 @@ describe('分享文字（E 区）', () => {
   });
   it('E-37 「对新娘自己不利」说成「稍有不利」', () => {
     const j = { level: '吉', ganzhi: '甲子', lunarLabel: '四月初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '次吉', yes: ['a', 'b', 'c'], no: [], why: ['综合', '这个月（节气月四月）对新娘自己不利，降一等'], key: [] } } as unknown as AlmanacJudgedData;
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看是「上吉」；这个月对新娘稍有不利，降一等；最后是「次吉」');
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看是「上吉」；这个月对新娘稍有不利，降成「次吉」');
   });
   it('P-05 家里人的出生年细节不写：「爸爸出生年的禄日」→「和我家很合」', () => {
     const j = { level: '吉', ganzhi: '甲申', lunarLabel: '初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '上吉', yes: ['a', 'b'], no: [], why: ['综合'], key: [], xz: { veto: [], minor: [], good: ['本命丙禄在巳日'], notes: ['月建寅冲本命申'] } } } as unknown as AlmanacJudgedData;
     const t = shareText({ date: '2027-01-01', eventLabel: '理发剃头', judged: j, owners: { 丙: '爸爸', 申: '爸爸' }, jiaWord: '我家' });
-    expect(t).toContain('和我家很合，升一等');
-    expect(t).toContain('和家里人的配合有一处小不合（这个月相冲，只提醒）');
-    expect(t).not.toMatch(/爸爸|禄」日|属猴/);
+    expect(t).toContain('和我家很合，升成「');
+    // fix16 B2-09（r2·x5）：这个月冲谁直说（称呼＋属相，同 fix15 T25 冲煞、时辰一句；不写生年、禄日这类出生年细节）
+    expect(t).toContain('这个月冲爸爸的生肖（属猴），只提醒');
+    expect(t).not.toMatch(/禄」日|（丙|丙申/);
   });
   it('E-27、P-09 整年的太岁提醒不进分享，链接短码里没有生肖', () => {
     const j = day('titou', '2026-12-17', undefined, { gz: '甲子' });
@@ -128,7 +130,7 @@ describe('分享文字（E 区）', () => {
     expect(t).toContain(`要留意：${HEED_CODE.cg}`);
     // 第三次回归 t2 新发现 2：升降一句已说归忌（降一等），「要留意」不再说第二遍；不出现两个冒号
     const cx = shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }));
-    expect(cx).toContain('逢忌回家的日子（归忌、《协纪》忌远回、归家），降一等');
+    expect(cx).toContain('逢忌回家的日子（归忌、《协纪》忌远回、归家），降成「');
     expect(cx.split('归忌').length - 1).toBe(1);
     expect(cx).not.toMatch(/：[^\n]{0,4}：/);
   });
@@ -238,14 +240,14 @@ describe('落地页（E 区）', () => {
     expect(document.body.textContent).not.toMatch(/分享人是按他家|为什么、几点办|这是分享人那边算好的结果/);
   });
   it('E-13 丧事写过世的人和坟的坐山；E-35 坐山、生日收成一行，不推会员', async () => {
-    open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&s=abc', { event: 'anzang', date: '2026-12-12' });
+    open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&fz=1&s=abc', { event: 'anzang', date: '2026-12-12' });
     expect(await screen.findByText(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/)).toBeTruthy();
     expect(screen.getByRole('button', { name: '填一下' })).toBeTruthy();
     expect(screen.queryByText(/想按你自己家再看一遍/)).toBeNull();
   });
   it('E-16、E-19：链接里的孩子没有生日，不说「和会员看到的一样」；说明按孩子的生肖', async () => {
     open('#/pick?e=manyue&m=2026-12&d=2026-12-30&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&w=%E5%8D%88&s=abc', { event: 'manyue', date: '2026-12-30', who: '午' });
-    expect(await screen.findByText(/这是分享的人按孩子（属马）的生肖算的；不看孩子的生肖时是「上吉」，因为和孩子的配合降了等/)).toBeTruthy();
+    expect(await screen.findByText(/这是分享的人按孩子（属马）的生肖算的，降了一等；不看孩子的生肖时是「上吉」/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/按链接里孩子的出生年算，和会员看到的一样/);
   });
   it('E-20：同生肖两个孩子，链接带同生肖序号（甲午、丙午都属马）', () => {

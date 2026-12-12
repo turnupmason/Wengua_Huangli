@@ -31,11 +31,17 @@
  *    六月节 6/19、独立日 7/4、劳工节（9 月第一个周一）、哥伦布日（10 月第二个周一）、退伍军人节 11/11、感恩节（11 月第四个周四）、圣诞节 12/25。
  *    逢周六在前一天（周五）补假、逢周日在后一天（周一）补假（§6103(b)、第 11582 号行政令）；次年元旦逢周六，补假落在当年 12/31。
  *
+ * 4. 加拿大联邦法定假日（fix16 B2-03，r1·x17 多伦多用户）：《加拿大劳工法》（Canada Labour Code）第 166 条列的 10 天 general holidays，按固定规则逐年算——
+ *    元旦 1/1、耶稣受难日（复活节前的周五）、维多利亚日（5/25 之前的周一）、加拿大国庆日 7/1、劳动节（9 月第一个周一）、
+ *    全国真相与和解日 9/30、感恩节（10 月第二个周一）、国殇纪念日（Remembrance Day）11/11、圣诞节 12/25、节礼日 12/26。
+ *    逢周末的，法条（第 166(2) 款，2021 年修订）是「前一个或后一个工作日」由雇主定，所以不标补假；各省另有省定假日（如安大略的家庭日），不收。
+ *    （canada.ca「Annual vacations and general holidays for employees working for federally regulated employers」，2026-12-11 网上读。）
+ *
  * 这个文件用到农历库，按需加载（第三轮 M-08：农历库不进首屏）。
  */
 import { Lunar, Solar } from 'lunar-javascript';
 
-export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my' | 'us';
+export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my' | 'us' | 'ca';
 /** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
 export interface Holiday { name: string; work?: true; guess?: true }
 
@@ -171,9 +177,21 @@ export function usFederal(y: number): [string, string][] {
     out.push([d, name]);
     const wd = weekdayOf(d);
     // 元旦逢周六的补假在上一年 12/31，由上一年的表放
-    if (wd === 6 && d.slice(5) !== '01-01') out.push([addDays(d, -1), `${name}（补假）`]);
-    if (wd === 0) out.push([addDays(d, 1), `${name}（补假）`]);
+    // fix16 B2-04：补假写「六月节补假」，不套第二层括号（原「六月节（Juneteenth）（补假）」）
+    const bu = `${name.replace(/（.*）$/, '')}补假`;
+    if (wd === 6 && d.slice(5) !== '01-01') out.push([addDays(d, -1), bu]);
+    if (wd === 0) out.push([addDays(d, 1), bu]);
   }
+  return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+
+/** 加拿大联邦法定假日：[日期, 名]（不含补假，见文件头第 4 条）。 */
+export function caFederal(y: number): [string, string][] {
+  const out: [string, string][] = [
+    [`${y}-01-01`, '元旦'], [addDays(easter(y), -2), '耶稣受难日'], [addDays(`${y}-05-25`, -(((weekdayOf(`${y}-05-25`) + 6) % 7) || 7)), '维多利亚日'],
+    [`${y}-07-01`, '加拿大国庆日'], [nthWeekday(y, 9, 1, 1), '劳动节'], [`${y}-09-30`, '真相与和解日'], [nthWeekday(y, 10, 1, 2), '感恩节'],
+    [`${y}-11-11`, '国殇纪念日'], [`${y}-12-25`, '圣诞节'], [`${y}-12-26`, '节礼日'],
+  ];
   return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
@@ -203,7 +221,11 @@ function yearTable(y: number, region: HolidayRegion): Map<string, Holiday> {
   if (region === 'us') {
     for (const [d, name] of usFederal(y)) put(d, name);
     // 次年元旦逢周六：补假在今年 12/31
-    if (weekdayOf(`${y + 1}-01-01`) === 6) put(`${y}-12-31`, '元旦（补假）');
+    if (weekdayOf(`${y + 1}-01-01`) === 6) put(`${y}-12-31`, '元旦补假');
+    return out;
+  }
+  if (region === 'ca') {
+    for (const [d, name] of caFederal(y)) put(d, name);
     return out;
   }
   if (region === 'tw') {
@@ -243,7 +265,7 @@ export function holidayOf(date: string, region: HolidayRegion): Holiday | null {
   return cache.get(k)!.get(date) ?? null;
 }
 /** 这一年的放假安排是不是还没公布（或没收录）：大陆、香港只按法定规则推了节日；台湾、新加坡、马来西亚什么都不标；美国按规则逐年算，不存在没公布。 */
-export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && region !== 'us' && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
+export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && region !== 'us' && region !== 'ca' && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
 
 // ---------------------------------------------------------------- 页面上的说法（第六轮 R-07）
 
@@ -253,9 +275,9 @@ export const partialHoliday = (h: Holiday) => /，部分州$/.test(h.name);
 export function holidayLine(h: Holiday, region: HolidayRegion): string {
   if (h.work) return '调休上班';
   const n = h.name.replace(/，部分州$/, '');
-  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${region === 'hk' ? '，公众假期' : region === 'us' ? '，联邦假日' : '，放假'}`;
+  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${region === 'hk' ? '，公众假期' : region === 'us' || region === 'ca' ? '，联邦假日' : '，放假'}`;
 }
-const SHORT: Record<string, string> = { 联邦直辖区日: '直辖区', 可兰经降世日: '可兰经', 最高元首诞辰: '元首诞', 屠妖节: '屠妖节', 大宝森节: '大宝森' };
+const SHORT: Record<string, string> = { 联邦直辖区日: '直辖区', 可兰经降世日: '可兰经', 最高元首诞辰: '元首诞', 屠妖节: '屠妖节', 大宝森节: '大宝森', 维多利亚日: '维多利', 加拿大国庆日: '国庆', 真相与和解日: '和解日', 国殇纪念日: '国殇日' };
 /** 格子里的假日短名：最多三个字，不出格子（第六轮新发现：「可兰经降」压过格子边框）。 */
 export function holidayShort(h: Holiday): string {
   const n = h.name.replace(/，部分州$/, '').replace(/（.*$/, '').split('、')[0];
