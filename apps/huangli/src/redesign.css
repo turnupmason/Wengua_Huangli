@@ -634,11 +634,11 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (max-width: 680px) {
   /* F-02：好时辰折行时按钮按字的实际高度撑开（原来上下 -6px 只够一行字，两行字压到冲框上） */
   .app .today-page .leaf-hours > button { padding-block: 6px; }
-  /* F-02、F-03：冲框与好时辰之间留 6px，「改我家 ›」与好时辰的点按区不再上下叠 */
-  .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 6px; }
+  /* F-02、F-03：冲框与好时辰之间留 4px（合并时首屏量测 1/5、2/4 差 4～5px，由 6px 减到 4px），「改我家 ›」与好时辰的点按区不再上下叠 */
+  .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 4px; }
 }
 /* F-03：「改我家 ›」点按区仍 32 高，往上让、不往下伸到好时辰（字的位置不动） */
-.app .leaf-chong-top button.leaf-chong-edit { padding-top: 8px; margin: -10px 0 -2px 6px; }
+.app .leaf-chong-top button.leaf-chong-edit { padding-top: 10px; margin: -12px 0 -2px 6px; } /* 间距减到 4px 后再往上让 2px，点按区仍 32 高、不叠 */
 /* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
 .app .app-brand .nm-dot { font-family: 'Noto Serif SC', var(--hd); }
 /* F-09b：免费预告里等级字（「上吉」）是行内块，后面的「。」会掉到下一行行首；它本来就没有边框、底色，改回行内 */

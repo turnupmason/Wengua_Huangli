@@ -152,8 +152,8 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   it.each([
     ['F-01 好时辰两行一样长', /\.app \.leaf-hours > button \{ text-wrap: balance; \}/],
     ['F-02 好时辰折行按字高撑开', /\.app \.today-page \.leaf-hours > button \{ padding-block: 6px; \}/],
-    ['F-02、F-03 冲框与好时辰隔开', /\.app \.today-page \.leaf-chong-top \+ \.leaf-hours \{ margin-top: 6px; \}/],
-    ['F-03 改我家点按区往上让', /\.app \.leaf-chong-top button\.leaf-chong-edit \{ padding-top: 8px; margin: -10px 0 -2px 6px; \}/],
+    ['F-02、F-03 冲框与好时辰隔开（合并时按主会话 6px→4px）', /\.app \.today-page \.leaf-chong-top \+ \.leaf-hours \{ margin-top: 4px; \}/],
+    ['F-03 改我家点按区往上让（间距 4px 时再让 2px）', /\.app \.leaf-chong-top button\.leaf-chong-edit \{ padding-top: 10px; margin: -12px 0 -2px 6px; \}/],
     ['F-04 顶栏圆点固定用 Noto Serif SC', /\.app \.app-brand \.nm-dot \{ font-family: 'Noto Serif SC', var\(--hd\); \}/],
     ['F-11 我家卡收起时上下留白一样', /\.app \.alm-jia:not\(\[open\]\) \{ padding-bottom: 4px; \}/],
     ['F-14 节气名不从中间拆开', /\.app \.leaf-week-fest \{ word-break: keep-all; overflow-wrap: anywhere; \}/],
