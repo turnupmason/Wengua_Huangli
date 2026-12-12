@@ -30,6 +30,8 @@ export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) =
 export const NOON_NOTE = '宜取 11 点到 12 点前半段';
 /** 午时注明只给婚嫁：D-0022 第 20 点这句出自 C-18「台湾新娘中午 12 点前进门」（第六轮回归 rC 新发现：别的事不该加）。 */
 export const noonNote = (ev?: string) => ev === 'jiaqu';
+/** 《剋择讲义》六十女的「孤辰寡宿」时辰说清是哪一个（fix16 C1-08）：孤辰只落寅巳申亥、寡宿只落辰戌丑未（通行口诀）。选日子、日课单同一句。 */
+export const guSuName = (z: string) => `新娘本命的${'寅巳申亥'.includes(z) ? '孤辰' : '寡宿'}`;
 export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
