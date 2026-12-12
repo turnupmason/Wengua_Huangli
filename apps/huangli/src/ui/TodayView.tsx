@@ -3,7 +3,7 @@
  */
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays } from '../services/api';
+import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
 import { todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
@@ -142,6 +142,12 @@ export const weekendOf = (date: string) => {
 };
 /** 此刻是哪个时辰（23 点起算子时），给时辰盘标「现在」。 */
 export const zhiAt = (hour: number) => '子丑寅卯辰巳午未申酉戌亥'[Math.floor((hour + 1) / 2) % 12];
+/** 「现在」是哪天几点：按当地；选了「按办事地（北京时间）」的按北京（fix16 B3-16）。 */
+export function nowClock(d = new Date()): { day: string; h: number } {
+  if (!whereCn()) return { day: ymd(d), h: d.getHours() };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, h: Number(p.hour) };
+}
 const addDays = (date: string, n: number) => {
   const [y, m, d] = date.split('-').map(Number);
   return ymd(new Date(y, m - 1, d + n));
@@ -380,14 +386,16 @@ function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?
  */
 function TodayHours({ date, z, error }: { date: string; z: AlmanacZiliao | null; error: unknown }) {
   const netShow = useNetOnce(error, 4); // 第六轮 M-07：断网时黄历那一行已说过
-  const isToday = date === ymd(new Date());
-  // 看今天时标出现在的时辰（第三轮 H-08）
-  const [now, setNow] = useState(() => zhiAt(new Date().getHours()));
+  // 看今天时标出现在的时辰（第三轮 H-08）；fix16 B3-16（x7）：海外选了「按办事地（北京时间）」的，按北京的日子和钟点标
+  const [, tick] = useState(0);
+  const clock = nowClock();
+  const isToday = date === clock.day;
   useEffect(() => {
     if (!isToday) return;
-    const t = setInterval(() => setNow(zhiAt(new Date().getHours())), 60_000);
+    const t = setInterval(() => tick((x) => x + 1), 60_000);
     return () => clearInterval(t);
   }, [isToday]);
+  const now = zhiAt(clock.h);
   const by = (id: string) => z?.sections.find((s) => s.id === id);
   // 上面的时辰盘已标钟点，这里只列时辰名
   // 交节前的时辰不进「最好」「也可以」，另列一行（D-0021 第 6 点，C-12）

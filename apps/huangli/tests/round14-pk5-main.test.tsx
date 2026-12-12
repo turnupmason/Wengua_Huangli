@@ -41,7 +41,7 @@ describe('K4 时段里没有能用时辰的「平」', () => {
     expect(a).toMatch(/排序参考/);
     expect(a).not.toMatch(/照常可以办/);
     const b = plainZonghe(z(['说宜：玉匣记；说忌：无', '协纪宜忌等第：上次（劫煞）'])).lines.join('\n');
-    expect(b).toMatch(/照常可以办/);
+    expect(b).not.toMatch(/照常可以办/); // fix16 B3-02：能办的日子也不说
   });
   it('选日子：日历上标平、不列进候选的日子，手机上也说一句（不用手机上隐藏的 alm-calnote-ping）', () => {
     const s = src('src/ui/PickView.tsx');

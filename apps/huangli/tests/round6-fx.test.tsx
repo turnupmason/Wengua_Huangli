@@ -128,7 +128,7 @@ describe('分享文字（E 区）', () => {
     expect(t).toContain(`要留意：${HEED_CODE.cg}`);
     // 第三次回归 t2 新发现 2：升降一句已说归忌（降一等），「要留意」不再说第二遍；不出现两个冒号
     const cx = shareText(opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' }));
-    expect(cx).toContain('逢忌回家的日子（归忌、《协纪》忌远回、归家），降一等');
+    expect(cx).toContain('逢归忌（《协纪》忌远回、归家），降一等；回老家、回程的另挑日子'); // fix16 B3-11
     expect(cx.split('归忌').length - 1).toBe(1);
     expect(cx).not.toMatch(/：[^\n]{0,4}：/);
   });

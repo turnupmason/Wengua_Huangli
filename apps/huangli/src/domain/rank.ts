@@ -105,7 +105,9 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   // fix14 K2（x20）：丧事逢寅日、辰日、年关这类俗忌也写（修坟改葬 12/18 上吉卡原来一个字没提）
   const folk = d.cautions.filter((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c)).map((c) => c.replace(/^民间习俗：/, '').replace(/^寅日：/, '这天是寅日，').replace(/（只提醒，等级不变）$/, '（只提醒）'));
   const rest = bestCaution0(d, opts);
-  return [late, ...wg, ...folk, rest].filter((x) => x && !saidIn(x, opts.said)).join('；');
+  // fix16 B3-20（x3）：最好的一天逢杨公忌（小事不降等）也提一句，免得看了黄历以为选错（求医 12/29）
+  const ygj = d.zonghe ? plainZonghe(d.zonghe).lines.find((l) => l.startsWith('这天逢杨公忌：')) : undefined;
+  return [late, ...wg, ...folk, rest, ygj].filter((x) => x && !saidIn(x, opts.said)).join('；');
 }
 /** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
 // 第七轮 x10：「要留意」里的「……，降一等」（没有「已」字）也算已说过（婚嫁 1/23「对新郎不利」卡上说了两遍）

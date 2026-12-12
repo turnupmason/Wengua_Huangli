@@ -38,7 +38,8 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   const at = w === 'anzao' ? '灶' : '床';
   const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}` : `这天胎神正在${at}`;
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
-  return `${head}，${w === 'anzao' ? '安灶' : '安床'}${m ? '可提前或延后' : '另挑一天'}`;
+  // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
+  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}可提前或延后` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法，只提醒，等级不变）`;
 }
 /** 候选卡、核对单那一句（第七轮 C12：月胎神之外，这天日胎神正占床、灶的也写）。 */
 export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): string {

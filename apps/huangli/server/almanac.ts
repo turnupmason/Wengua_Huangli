@@ -162,6 +162,7 @@ const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gai
  * 农历七月（鬼月、盂兰月）与七月十五中元、正月初一、初三（赤狗日）、元宵不办喜事；大年初一忌看病；寅日「寅不祭祀」当丧事提醒；
  * 清明、冬至、中元、寒衣、除夕与每月初一、十五按节令扫墓、拜祭（初一、十五拜神）的，照习俗办，不必另择。
  */
+const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
 export function folkNotes(event: EventId, f: DayFacts): string[] {
   const out: string[] = [];
   const zheng = f.lunarMonth === 1;
@@ -186,6 +187,8 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
     const also = duizhaoOf(f.date, undefined, f).books.filter((b) => (b.id === 'xieji' || b.id === 'aotou') && b.ji.some((x) => x.includes('祭祀'))).map((b) => (b.id === 'xieji' ? '《协纪》' : '《鳌头》'));
     out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）`);
   }
+  // fix16 B3-28（k13）：元旦、春节这类节日，一家人聚餐照常，结论第一句就说（同清明扫墓「照习俗当天办」）；等级照存，给另外择日请客办席的人看
+  if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`这天是${f.festival}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子；下面的等级是给另外择日办的人看的`);
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
     const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
     if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子；下面的等级是给另外择日办的人看的`);
@@ -280,8 +283,11 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     const pre = b.worse ? `交节以前按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」` : '交节以前的时辰仍属上个月，不推荐';
     if (!inWin.length && !outWin.length) out = [`这天没有能用的时辰：${clock}才交${b.jie.name}，${pre}；交节以后的时辰也不合适`];
     // 第六轮 C-06（我家组）：点名是哪个时辰，跨交节的写「X时后段（22:10 以后）」；F-14：不说整个时辰
-    else if (!inWin.length) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
-    else if (inWin.length <= 2) out = [`只有${clock}以后能用：${clock}才交${b.jie.name}，${pre}；交节以后 ${span}里能用的只有${named(inWin)}`];
+    else if (!inWin.length) out = [`只有${clock}以后能用：那时才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
+    // fix16 B3-23（k7）：交节在这件事的时段开始以前（如凌晨 3:40 交、时段 7–19 点），时段里的时辰本来就都在交节以后，不说「只有 3 时 40 分以后能用」（读着像白天不能办），直说时段里能用的是哪几个
+    else if (inWin.length <= 2 && b.jie.min <= 120 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(win[0]) - 60) out = [`只有${list(inWin)}能用：${clock}交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里能用的只有${named(inWin)}`];
+    // fix16 B3-23、B3-15（k7、k6）：同一句里交节钟点只说一次（后半句说「那时」），海外注当地时间也只注一次
+    else if (inWin.length <= 2) out = [`只有${clock}以后能用：那时才交${b.jie.name}，${pre}；交节以后 ${span}里能用的只有${named(inWin)}`];
     else if (b.worse) out = [`${b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」；交节以后的时辰按这个月算`];
   } else if (!inWin.length) {
     // fix15 T3（u3）：时辰盘上标吉、只因这件事另有忌（婚嫁的孤辰寡宿等）不能用的，点名，不说「十二个时辰都不合适」（盘上明明标吉）

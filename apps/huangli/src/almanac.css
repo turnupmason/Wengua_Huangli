@@ -299,6 +299,9 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-verdict.is-yi b { background: var(--ji); }
 .leaf-verdict.is-ji { background: var(--xiong-bg); color: var(--xiong); }
 .leaf-verdict.is-ji b { background: var(--xiong); }
+/* fix16 B3-17：节令当天照常办，事项章灰色（等级照存，点开看另外择日的等级） */
+.leaf-verdict.is-jl { background: var(--zhu-soft); color: var(--mo-2); }
+.leaf-verdict.is-jl b { background: var(--mo-2); }
 .leaf-yiji { display: grid; border-top: 1px dashed var(--rule-2); }
 .leaf-yiji > div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; padding: 14px 18px; }
 .leaf-yiji > div + div { border-top: 1px dashed var(--rule-2); }

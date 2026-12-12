@@ -28,7 +28,7 @@ describe('A-01 黄黑道四处同一个说法（青龙起例）', () => {
       const j = b.judged!;
       const lines = plainZonghe(j.zonghe!).lines.join('\n');
       // 第六轮回归新发现 7：从源头说「黄道日」；A-02（第五轮）：合看不凶的黑道日说「对这件事不碍事」
-      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道日' : /凶/.test(j.zonghe!.tier) ? '这天是黑道日' : '按通用说法是黑道日');
+      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道日' : /凶/.test(j.zonghe!.base ?? j.zonghe!.tier) ? '这天是黑道日' /* fix16 B3-08：按几部书合看的等级 */ : '按通用说法是黑道日');
       expect(lines).not.toContain(dao === '黄道' ? '黑道日' : '黄道日');
       for (const r of [...j.reasons, ...j.cautions, ...j.ji].map(plainYxj)) {
         expect(r, `${date} ${r}`).not.toMatch(/黄道吉日|是黑道日|又是黄道日/);

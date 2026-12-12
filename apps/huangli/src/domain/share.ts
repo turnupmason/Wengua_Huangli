@@ -63,7 +63,7 @@ export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): stri
  * 不含结论下面单列的交节、节令两句（late、jieLing 另取）。raw：服务器原文（分享链接按它取短码）；text：详情上的白话。
  */
 /** 往亡、归忌那一句的开头（L-11 后归忌写「忌回家的日子」「忌搬家的日子」）。 */
-const WG_HEAD = /^这天是(往亡|气往亡|忌回家的日子|忌搬家的日子)/;
+const WG_HEAD = /^这天是(往亡|气往亡|归忌|忌回家的日子|忌搬家的日子)/;
 // wang：已填过世的人的生日（第六轮回归新发现 2：已填仍写「填了过世的人的生日会自动算进去」）
 export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, wang = false): { raw: string; text: string }[] {
   // 第四轮 F-13：大人理发借的是小孩剃头的名单，理由里说明；F-65：「求嗣」说成「求子」
@@ -226,7 +226,9 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
     const tail = /，所以最多只算「(.+?)」$/.exec(s)?.[1];
     const fam = why.startsWith(`和${jw}的配合：`);
     const text = /，升一等成「/.test(s) ? `和${jw}很合，升一等` : `${fam ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : why.split('；').map(hunShort).join('、')}${tail ? `，最多只算「${tail}」` : /不再往下降/.test(s) ? `（已是「${/已经是(.+?)，/.exec(s)?.[1] ?? z.tier}」，不再往下降）` : '，降一等'}`;
-    (/，升一等成「/.test(s) ? ups : downs).push(noHour ? text.replace(/^(交节当天没有能用的时辰|这件事一般办的时段里没有能用的时辰).*$/, `${noHour}，最多只算「平」`) : text);
+    // fix16 B3-11（x2）：出行逢归忌降了一等的，复制文字也说回程另挑（页面「要留意」已有）
+    const back = /^逢归忌（/.test(why) && !/搬家|般移|入宅|移徙/.test(why) ? '；回老家、回程的另挑日子' : '';
+    (/，升一等成「/.test(s) ? ups : downs).push(noHour ? text.replace(/^(交节当天没有能用的时辰|这件事一般办的时段里没有能用的时辰).*$/, `${noHour}，最多只算「平」`) : `${text}${back}`);
   }
   if (!ups.length && !downs.length) return '';
   return `${t.exact ? `几部古书合看是「${t.base}」；` : ''}${[...ups, ...downs].join('；')}；最后是「${z.tier}」`;
