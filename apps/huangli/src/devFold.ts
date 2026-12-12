@@ -12,9 +12,13 @@ const PRESETS: Record<string, object> = {
 };
 if (tag && jia !== null) {
   try {
-    const set = PRESETS[jia];
+    // 名字后带 5（如 kids5）＝同一套我家、常看存满 5 件（第七轮回归 r1：满 5 件时 iPhone 17 宜第一行掉出首屏，原来只量默认 4 件）
+    const five = /5$/.test(jia);
+    const set = PRESETS[jia.replace(/5$/, '')];
     if (!set) localStorage.removeItem('huangli.jia.v2');
     else localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [set] }));
+    if (five) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi']));
+    else localStorage.removeItem('huangli.often');
   } catch {
     /* 私密模式 */
   }

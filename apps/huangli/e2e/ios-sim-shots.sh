@@ -55,7 +55,7 @@ for name in "${DEVS[@]}"; do
   if [ -n "${FOLD:-}" ]; then
     short=$(echo "$name" | tr -d ' ')
     # 我家用 devFold 的预设名（none 不填、single 一个人、couple 夫妻孕妇、kids 带孩子长辈）；长串 JSON 经 openurl 会被弄坏（第八次）
-    for jn in none single couple kids; do
+    for jn in none single couple kids couple5 kids5; do
       for d in "${FOLD_DAYS[@]}"; do
         url="${APP%/}/?fold=${short}_${jn}_${d}&jia=${jn}#/today?d=${d}"
         xcrun simctl openurl "$udid" "$url" & op=$!; sleep 22; kill "$op" 2>/dev/null

@@ -67,7 +67,7 @@ jobs:
       # （页面带 ?fold= 自己量、发回开发服务器，结果在 首屏-真Safari.txt）；e2e/ios-fold.cjs 留给本地 Mac 用
       - name: 逐页截图＋首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
-        timeout-minutes: 55
+        timeout-minutes: 80
         run: FOLD=1 bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 首屏四样结果
         if: always()
