@@ -65,12 +65,15 @@ describe('P-04：合婚说明照实写发了什么', () => {
   });
 });
 
-describe('第五轮 L-21：竖排红单手机预览缩放下限不被 pro.css 盖掉', () => {
-  it('app.css 里带 .app 的规则压过 pro.css 同选择器', () => {
+describe('第七轮 R1（原第五轮 L-21）：竖排红单手机预览按屏宽整张缩放，不设下限、不靠容器横滑', () => {
+  it('app.css、pro.css 都没有 0.6 倍下限与 rtl 横滑；pro.css 用 --ps-zoom 缩放', () => {
     const css = readFileSync(resolve('src/app.css'), 'utf8');
-    expect(css).toMatch(/\.app \.pro-print\.print-wrap \.print-sheet\.ps-red \{ zoom: max\(var\(--ps-zoom, 1\), 0\.6\); \}/);
     const pro = readFileSync(resolve('src/ui/pro.css'), 'utf8');
-    expect(pro).not.toMatch(/\.app \.pro-print\.print-wrap \.print-sheet\.ps-red/); // pro.css 没有更高的同名规则
+    for (const c of [css, pro]) {
+      expect(c).not.toMatch(/zoom: max\(var\(--ps-zoom/);
+      expect(c).not.toMatch(/:has\(\.ps-red\) \{ overflow-x: auto; direction: rtl/);
+    }
+    expect(pro).toMatch(/\.pro-print\.print-wrap \.print-sheet\.ps-red \{ width: 210mm; height: 297mm;[^}]*zoom: var\(--ps-zoom, 1\)/);
   });
 });
 

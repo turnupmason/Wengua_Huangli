@@ -475,7 +475,7 @@ export function famousOf(name: string, py: string[]): { same?: string; sound?: s
 const OLD_NAMES = new Set(['远君', '修鸣', '懿章', '永林', '立承', '杰栋', '永承']);
 /** 名字两个字连起来是个常用词、意思不适合作名的（第六轮 I-32 k18：「李宣言」），不列。shortcut: 手写的，只防明显的。 */
 const WORD_MING = new Set(['宣言', '宣传', '宣布', '宣判', '言论', '文件', '文章', '文字', '明白', '和平', '安全', '国家', '世界', '新闻', '信息', '东西', '天气', '天下', '经济']);
-/** 偏女气或是树名、做男孩名末字的（第六轮 I-32：「彬飒」「泓杉」），男孩名单里往后排。 */
+/** 偏女气或是树名、做男孩名末字的（第六轮 I-32：「彬飒」「泓杉」）：第七轮 R10 起男孩名里不列。 */
 const SOFT_TAIL = new Set(['飒', '杉']);
 /** 姓的末字加名的首字成了常见词（第四轮 I-22：「周易婵」），配名字时不列。shortcut: 手写的常见词，只防明显的。 */
 const XING_WORD = new Set(['周易', '周全', '张扬', '张狂', '王八', '马上', '马虎', '高兴', '胡说', '胡来', '白痴', '白费', '吴用', '钱财', '安全', '方便', '杨柳', '朱砂', '毛病', '史诗', '常见', '童话', '金钱', '黄金', '江湖', '韩信']);
@@ -514,7 +514,9 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小' && !clash(a, b)).map((b) => [a, b]));
     for (const zs of pairs) {
       const fill = buWx(que, zs.map((z) => z.wx), w);
-      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base - (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女') ? 5 : 0) });
+      // 第七轮 R10（k18）：「彬飒」「鸿杉」这类男孩名排后仍在名单里，读着别扭，直接不列（女孩名里照用）
+      if (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女')) continue;
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });
     }
   }
   raw.sort((a, b) => b.score - a.score || a.k - b.k);

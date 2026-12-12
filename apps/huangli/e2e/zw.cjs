@@ -139,7 +139,7 @@ const tasks = {
     }
     check('L-02', bad.length === 0, bad.join('；') || '16e、17、17 会员、320 繁体特大与超大：一排只有整颗按钮，没有渐隐，「换」都在');
   },
-  // 第五轮 L-21（改坏）：竖排红单手机预览不缩到 0.45 倍
+  // 第七轮 R1（原第五轮 L-21）：竖排红单手机预览按屏宽整张缩放，最左一列、盖章框都在屏内
   async red2() {
     const r = [];
     for (const [eng, dev, name] of [['chromium', { viewport: { width: 390, height: 844 } }, 'c390'], ['webkit', E16, '16e']]) {
@@ -168,11 +168,11 @@ const tasks = {
       await page.locator('.ps-style', { hasText: '竖排' }).locator('input').check();
       await page.waitForSelector('.ps-red');
       await wait(500);
-      r.push({ name, z: await page.evaluate(() => Number(getComputedStyle(document.querySelector('.ps-red')).zoom)), sw: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), back: await page.evaluate(() => Math.round(document.querySelector('.print-tools button').getBoundingClientRect().left)) });
+      r.push({ name, fit: await page.evaluate(() => [...document.querySelectorAll('.ps-red, .ps-red .ps-seal, .ps-red footer')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })), sw: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), back: await page.evaluate(() => Math.round(document.querySelector('.print-tools button').getBoundingClientRect().left)) });
       await shot(page, `red2-${name}`);
       await ctx.close();
     }
-    check('第五轮 L-21', r.every((x) => x.z >= 0.59 && x.sw <= 0 && x.back >= 0), r.map((x) => `${x.name} zoom ${x.z.toFixed(2)}，页面横向多 ${x.sw}，「返回」左边 ${x.back}`).join('；'));
+    check('第七轮 R1', r.every((x) => x.fit && x.sw <= 0 && x.back >= 0), r.map((x) => `${x.name} 整张在屏内 ${x.fit}，页面横向多 ${x.sw}，「返回」左边 ${x.back}`).join('；'));
   },
   // 第五轮 L-26：WebKit 检索后焦点落到「共 N 处」；Chromium 直接打开检索地址也一样
   async focus2() {

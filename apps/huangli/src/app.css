@@ -712,13 +712,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app .dj-explain > h2.dj-h { margin-bottom: 10px; }
 .app-zt-w { font-size: inherit; }
 @media (max-width: 420px) { .app-zt-w { display: none; } }
-/* L-21：竖排红单屏幕预览：手机上不缩得太小（可左右滑，从右边看起）；红底颜色以出日课组定的为准 */
-@media screen {
-  .pro-print.print-wrap:has(.ps-red) { overflow-x: auto; direction: rtl; }
-  .pro-print.print-wrap .print-sheet.ps-red { direction: ltr; zoom: max(var(--ps-zoom, 1), 0.6); }
-  /* 第五轮 G-21 顺带：上面的 rtl 只给纸面滑动用，工具条照常从左往右（原来「‹ 返回」成了「返回 ›」，说明的句号跑到行首） */
-  .pro-print.print-wrap:has(.ps-red) > .print-tools { direction: ltr; }
-}
+/* L-21 原让竖排红单在手机上不低于 0.6 倍、容器左右滑；第七轮 R1（n3 x12 k19）：iPhone 上滑不动、最左一列和盖章框被切，
+   改为和横排单一样按屏宽整张缩放（pro.css 的 zoom: var(--ps-zoom)），要看细字用双指放大；打印 A4 不变 */
 /* L-09：窄屏大字时词不拆开：「要办的事：开业开张」、做七表「第 14 天」 */
 .alm-picked > span { display: flex; flex-wrap: wrap; white-space: nowrap; }
 .dj-table.is-short1 td:first-child { white-space: nowrap; }
@@ -892,8 +887,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 /* R-07：马来西亚只在部分州放的假日，「休」画虚框（图例同）；格子里的假日短名不出格 */
 .alm-cell .alm-hol.is-part, .alm-hol-key.is-part { padding: 0 1px; border: 1px dashed currentColor; border-radius: 3px; }
 .alm-cell small.is-fest { max-width: 100%; overflow: hidden; white-space: nowrap; }
-/* 第五轮 L-21（第六轮回归改坏）：竖排红单手机预览不缩到 0.45 倍——上面的 zoom 下限被后载入的 pro.css 同选择器盖掉，这里多带一层 .app 压过它 */
-@media screen { .app .pro-print.print-wrap .print-sheet.ps-red { zoom: max(var(--ps-zoom, 1), 0.6); } }
 /* L-12：这件事的说明折成一行（手机上默认收起）；没有说明时整块不显示 */
 .alm-notes:not(:has(p)) { display: none; }
 .alm-notes > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); list-style: none; }
