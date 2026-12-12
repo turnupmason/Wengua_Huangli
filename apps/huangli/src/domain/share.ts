@@ -599,7 +599,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   const top = yiTop(goodYi(leaf.yi, leaf.tiers)).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
-  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(showLabel);
+  const leafLabel = (x: string) => x === '祈福还愿' ? '祈福还愿（据《玉匣记》）' : showLabel(x);
+  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(leafLabel);
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
   // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
   const goodRaw = yiTop(goodYi(leaf.yi, leaf.tiers));
@@ -620,7 +621,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     yi: top.slice(0, 6),
     more: top.length > 6,
     // fix16 A15：宜栏有事、但按各件事合看都不算吉（总评说「宜栏里的那一件按这件事合看也不算吉」）：照列，注一句，不写成「没有特别宜办的大事」
-    yiWeak: top.length ? '' : `${leaf.yi.slice(0, 3).map(showLabel).join('、')}${leaf.yi.length > 3 ? '等' : ''}`,
+    yiWeak: top.length ? '' : `${leaf.yi.slice(0, 3).map((x) => x === '祈福还愿' ? '《玉匣记》祈福还愿' : showLabel(x)).join('、')}${leaf.yi.length > 3 ? '等' : ''}`,
     ji: jiEv.slice(0, 4),
     jiMore: jiEv.length > 4,
     // 第六轮 E-03：「月破（破日）」不再套括号
@@ -651,11 +652,11 @@ export function blackDay(date: string, yi: string[], far = false, more?: boolean
 }
 /**
  * 忌一栏的话（第六轮 E-03：诸事不宜那天先说大结论，书上单列的事放后面，免得长辈以为只忌祈福）：
- * 「大事都不宜（逢月破）；书上另单列祈福还愿」；没有神煞名的照列事项。
+ * 「大事都不宜（逢月破）；另忌祈福还愿（据《玉匣记》）」；没有神煞名的照列事项。
  */
 export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => {
   const ev = `${t.ji.join('、')}${t.jiMore ? '等' : ''}`;
-  return t.jiNote ? `大事都不宜（${t.jiNote}）${ev ? `；书上另单列${ev}` : ''}` : ev;
+  return t.jiNote ? `大事都不宜（${t.jiNote}）${ev ? `；另忌${ev}` : ''}` : ev;
 };
 /** 看病的时辰一句（和详情 alm-qiuyi-lead 同一说法）。 */
 export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';

@@ -26,7 +26,7 @@ import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
 import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { AlmanacLeaf, AlmanacLock, chongSayEv, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, chongSayEv, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, urgentRank, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { suDup } from '../domain/plain';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
@@ -556,7 +556,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (why) {
       const was = selected && byDate.get(selected);
       const caution = was && !isGood(was) ? (tuiZang.some((d) => d.date === was.date) ? '，只能算退一步的选择' : '，请避开') : '';
-      const nearest = urgent && rank.best[0] && rank.best[0].date !== selected ? `；离今天最近能用的是${md(rank.best[0].date)}，见下面` : '';
+      const nearest = urgent && rank.best[0] && rank.best[0].date !== selected ? `；可优先考虑${md(rank.best[0].date)}，见下面` : '';
       notify(was ? `${why}，${md(was.date)}是「${tierOf(was)}」${caution}${nearest}` : why);
     }
     setSelected(next);
@@ -1033,7 +1033,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 F-93：改了过世的人，已选的日子仍可用就不跳；跳了要说一声 */}
             <BirthInput label={event === 'anzang' ? '过世的人的生日（选填；填了按过世的人看：正面相冲的日子不选，冲生肖的降一等）' : '过世的人的生日（选填；填了按过世的人看，正面相冲的日子不选）'} value={wangBirth || undefined} onChange={(v) => { setWangBirth(v); writeLocal('huangli.wang', v || null); setAutoPick('event'); (v ? (jumpWhy.current = '已按过世的人的生日重新挑好') : notify('已改回按主祭的人挑好')); }} />
             {wangBirth && <button type="button" className="alm-jia-clear" onClick={() => { setWangBirth(''); writeLocal('huangli.wang', null); setAutoPick('event'); notify('已改回按主祭的人挑好'); }}>不按过世的人看</button>}
-            <p className="alm-src">只存在这台设备上；发出去的只有出生年的干支{FEN_NO_EV.has(event) ? '' /* fix16 D-25：成服、除灵不看坟的坐山 */ : `和${FEN_ZUO}`}。不填就按「我家」里主祭的人看（冲到主祭的人、孝子只提醒，不降等）。</p>
+            <p className="alm-src">完整生日留在本机。除日期、事项等查询条件外，还会按需提交生年干支{FEN_NO_EV.has(event) ? '' /* fix16 D-25：成服、除灵不看坟的坐山 */ : `和${FEN_ZUO}`}。不填就按「我家」里主祭的人看（冲到主祭的人、孝子只提醒，不降等）。</p>
             </details>
           </div>
         )}
@@ -1057,7 +1057,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       <>{KID_ASK}</>
                     ) : teaserData.best ? (
                       <>
-                        {URGENT_SANG.has(event) ? '离今天最近能用的一天是' /* 回归新发现 8：丧事按远近排 */ : teaserData.best.tier === '平' ? '例如' : '本月首选'}
+                        {URGENT_SANG.has(event) ? '本月可优先考虑' : teaserData.best.tier === '平' ? '例如' : '本月首选'}
                         {/* 第五轮 L-34：WebKit 里逗号掉到下一行开头 */}
                         <span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => showDay(teaserData.best!.date)}>{md(teaserData.best.date)}</button>，</span><em className={`seal ${teaserData.best.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.best.tier}</em>{teaserData.best.ties > 1 ? `（并列的还有 ${teaserData.best.ties - 1} 天）` : ''}{teaserData.best.tier === '平' ? '，古书说法不一' : ''}
                         {/* 第五轮 F-01：交节以后才能用的直说；F-33：冲家里另一位的写明；F-30：没填宝宝生日的是通用结论 */}
@@ -1069,6 +1069,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                         {tzDiffSay(teaserData.best.tier, teaserData.best.tzDiff) ? `；${tzDiffSay(teaserData.best.tier, teaserData.best.tzDiff)}` : ''}
                         {teaserData.best.chong ? `；这天冲${withShu(owners[teaserData.best.chong] ?? '家里另一位', animalOf(teaserData.best.chong))}，只作提醒；${spouseWay(owners[teaserData.best.chong] ?? '他', event)}` : ''}
                         {KID_EVENTS.has(event) && !kidGz ? '（这是不论宝宝生日的通用结论，满月前的日子也算在内）' : ''}。
+                        {teaserData.sang?.[0] && teaserData.sang[0] < teaserData.best.date && '更早的日子也可考虑，但有俗忌或冲过世者的生肖。'}
                         {/* D-0023 第 31 点：另给最近的周末好日子一天 */}
                         {/* fix16 B2-08a（r6·w5）：没另给周末的，说清是最好那天就在周末，还是这个月（剩下的）周末没有好日子 */}
                         {!teaserData.weekend && !URGENT_SANG.has(event) && (weekday(teaserData.best.date) % 6 === 0 ? '这天正是周末。' : `这个月${month === todayStr.slice(0, 7) ? '剩下的' : ''}周末没有${teaserData.top ? '好日子' : '能办的日子'}。`)}
@@ -1312,7 +1313,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {eventReady && !needKid && KID_EVENTS.has(event) && !kid && rank.best.length > 0 && <p className="alm-why-note">{linkGz ? `这里不知道链接里孩子的生日：下面「最吉」和列表没按宝宝的满月日算，还没满月的日子也算在内；分享的那一天看上面「有人分享给你的日子」。` : '还没填宝宝的生日：下面是不论宝宝生日的通用结论，还没满月的日子也算在内；在上面「我家」填了生日，就只从满月那天起挑。'}</p>}
         {event === 'titou' && manyueFrom && <p className="alm-why-note">{kidName}还没满月（满月是{dayLabel(manyueFrom)}）：满月第一次剃头看<a className="dj-inline" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>；这里从满月起排，满月前的日子灰掉、不推荐。</p>}
         {eventReady && needKid && <p className="alm-why-note alm-needkid">{KID_ASK}</p>}
-        {eventReady && !filteredEmpty && !needKid && <RankCard rank={rank} label={eventLabel(event)} scope={wkOnly ? `本月${wkWord}` : '本月'} onPick={showDay} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} fixed={FIXED_DAY.has(event)} say={bjLocal} />}
+        {eventReady && !filteredEmpty && !needKid && <RankCard rank={rank} near={urgent ? urgentRank : undefined} label={eventLabel(event)} scope={wkOnly ? `本月${wkWord}` : '本月'} onPick={showDay} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} fixed={FIXED_DAY.has(event)} say={bjLocal} />}
 
         {eventReady && (allGood.length > 0 || filtering) && (
           <div className="alm-list" ref={listRef} id="candidates">
@@ -1352,7 +1353,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     </span>
                     <span className="seals">
                       {/* 第四轮 A-31、第五轮 F-72（D-0022）：「最吉」只配上吉；次吉的最好一天写「本月最好」（第六轮 A-32 未改，维持按等级叫） */}
-                      {tierBest.has(f.date) && tierOf(f) !== '平' ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : filtering ? '筛选内最好' : '本月最好'}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">最近能用</em>}
+                      {tierBest.has(f.date) && tierOf(f) !== '平' ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : filtering ? '筛选内最好' : '本月最好'}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">{urgent ? urgentRank.tag : '最近能用'}</em>}
                       <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(f)}>{tierOf(f)}</em>
                       {minnanJi(f.cautions) && <small className="alm-minnan">闽台通书另有忌</small>}
                     </span>

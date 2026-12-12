@@ -89,7 +89,7 @@ describe('R11（k23）：安葬选坟的坐山后，原来选的仍能用就留�
   it('坐山改了同填过世的人一样按「event」重挑（留在仍能用的那天），丧事另点出最近能用的一天', () => {
     const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
     expect(pick).toContain("jumpWhy.current = '已按坟背靠的方向重新挑好'; setAutoPick('event');");
-    expect(pick).toContain('；离今天最近能用的是${md(rank.best[0].date)}，见下面');
+    expect(pick).toContain('；可优先考虑${md(rank.best[0].date)}，见下面');
   });
 });
 

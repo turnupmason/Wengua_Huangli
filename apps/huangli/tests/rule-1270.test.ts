@@ -150,6 +150,18 @@ describe('第 7 点：成服、除灵不看坟的坐山', () => {
 });
 
 describe('第 10、11 点：胎神在床、俗忌日排后', () => {
+  it('破土优先避开俗忌，首选可以晚于最近的候选和周末', () => {
+    const t = teaserOf('2026-12', 'pochou', undefined, '2026-12-12');
+    expect(t.sang?.[0]).toBe('2026-12-18');
+    expect(t.weekend?.date).toBe('2026-12-20');
+    expect(t.best?.date).toBe('2026-12-24');
+    const days = eventMonth('2026-12', 'pochou').days.filter((d) => d.date >= '2026-12-12');
+    expect(rankMonth(days, true, undefined, { byDate: true }).best[0].date).toBe(t.best?.date);
+  });
+  it('开业两票对两票，按实际票数解释从严', () => {
+    const t = tierTrace(day('kaiye', '2026-12-24'));
+    expect(t.text).toContain('2 比 2），票数相同按从严');
+  });
   it('丧事逢除夕、辰日加俗忌一句，「最近能用」有别的日子时不挑', () => {
     const d = day('anzang', '2026-12-08'); // 丙辰
     expect(d.cautions.some((c) => c.includes('辰不哭泣'))).toBe(true);

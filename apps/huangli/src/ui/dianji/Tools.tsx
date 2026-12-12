@@ -1066,7 +1066,7 @@ function ZuoxiangTool() {
             </ol>
           </details>
         }
-        note="生日只在这台设备上推出生年，发出去的只有出生年的干支和朝向。"
+        note="完整生日留在本机。查询时会提交日期或月份、事项和朝向，并按需提交生年干支、时区或时差。"
       >
         {places.length > 0 && (
           <p className="alm-place-pick pro-wide">
