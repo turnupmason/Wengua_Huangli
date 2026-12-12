@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { answerMember, basisOf, eventMonth, tzFnOf } from '../server/almanac';
 import { chongWang, nearFirst, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { bestCaution } from '../src/domain/rank';
@@ -191,13 +191,15 @@ describe('P9 x13、x19、k9：预览层按浏览器返回先关', () => {
     const n0 = history.length;
     fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
-    expect(history.length).toBe(n0 + 1);
+    // 压记录、挂 popstate 在 useEffect 里：对话框进 DOM 时这个被动 effect 不一定已跑（全量跑、机器忙时就是 1≠2），等它跑完再发返回
+    await waitFor(() => expect(history.length).toBe(n0 + 1));
     expect(history.state?.sharePreview).toBe(1);
     act(() => { window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(screen.queryByRole('dialog')).toBeNull();
     // 换页（hashchange）也关
     fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
+    await waitFor(() => expect(history.length).toBe(n0 + 2)); // 同上：等 hashchange 挂上
     act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
