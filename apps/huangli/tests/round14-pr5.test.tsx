@@ -11,7 +11,7 @@ import { bestCaution } from '../src/domain/rank';
 import { hoursLine } from '../src/domain/share';
 import { bannedHours, hourWindow } from '../src/domain/hourSay';
 import {
-  backOrder, candBound, chongHead, downCause, gongqiText, HUN_MONTH_RE, nearOrder, newCommission, noCandWhy, orderWarnings, pushedWhy, softYearNote, withDayHours, xphLine, yearXzLine, yxjMonthLine, yxjMonthOnly, finalize, type Commission,
+  backOrder, noUseHour, candBound, chongHead, downCause, gongqiText, HUN_MONTH_RE, nearOrder, newCommission, noCandWhy, orderWarnings, pushedWhy, softYearNote, withDayHours, xphLine, yearXzLine, yxjMonthLine, yxjMonthOnly, finalize, type Commission,
 } from '../src/domain/pro';
 import { SharePreview, ShareButtons } from '../src/ui/ShareButtons';
 
@@ -116,13 +116,17 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     // 交节当天的服务器说法里能取到能用的时辰（核对单、选日子同一份）
     // 洛杉矶（x7 原复现）：交节以后按当地钟点辰时、巳时能用——客户单取这一句，和核对单同一说法
     const la = eventMonth('2027-01', 'banjia', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.find((d) => d.date === '2027-01-05')!;
-    const x = la.cautions.find((c) => /^只有\S+以后能用：/.test(c)) ?? '';
-    expect(/交节以后[^；]*?能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（07–09点）、巳时（09–11点）');
+    // fix16 B3-23：当地 6:10 已交节、时段整段在交节以后的，说成「只有早上 7–9 点、上午 9–11 点能用」，日课单不再当交节日提示（noUseHour 不取）
+    const x = la.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
+    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（07–09点）、巳时（09–11点）');
+    expect(noUseHour({ cautions: la.cautions, date: '2027-01-05' })).toBe('');
   });
   it('k13：国内交节日 3/6 装修开工，客户单取得到「巳时」这一句', () => {
     const d = eventMonth('2027-03', 'zhuangxiu').days.find((x) => x.date === '2027-03-06')!;
-    const x = d.cautions.find((c) => /^只有\S+以后能用：/.test(c)) ?? '';
-    expect(/交节以后[^；]*?能用的只有(.+)$/.exec(x)?.[1] ?? '').toContain('巳时');
+    // fix16 B3-23（k7）：凌晨 3:40 交惊蛰、时段 7–19 点，不说「只有北京时间3时40分以后能用」
+    const x = d.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
+    expect(x).not.toMatch(/以后能用/);
+    expect(/能用的只有(.+)$/.exec(x)?.[1] ?? '').toContain('巳时');
   });
   it('定稿记下按哪里的钟点', () => {
     const c: Commission = { ...newCommission('ruzhai', '2027-01'), home: true, items: ['banjia'], choices: { banjia: { date: '2027-01-14' } } };

@@ -11,6 +11,9 @@ export const FEN_ZUO = '坟背靠的方向（坐山）';
 export const fenZuo = (shan: string) => `坟坐${menXiang(SHAN_RING[(SHAN_RING.indexOf(shan) + 12) % 24]).dir}（${shan}山）`;
 /** 归忌：出处说忌般移、入宅的是忌搬家，其余忌远回、归家。 */
 export const guijiSay = (src = '') => `${/般移|入宅|移徙/.test(src) ? '忌搬家' : '忌回家'}的日子（归忌）`;
+/** fix16 B3-11（x10）：「逢忌回家的日子」拗口，说「逢归忌（古书说忌远行回家）」；免费预告、免费那一天、最吉卡同一句。 */
+export const wgName = (w: string, ev = '') => (w === '归忌' ? `归忌（古书说${ev === 'banjia' ? '忌搬家' : '忌远行回家'}）` : w);
+export const wgFreeLine = (wg: string[], ev = '') => `这天逢${wg.map((w) => wgName(w, ev)).join('、')}，已降一等${wg.includes('归忌') && ev === 'chuxing' ? '；回老家、回程的另挑日子' : ''}`;
 
 const BOOK: Record<string, string> = { 玉匣记: '《玉匣记》', 协纪辨方书: '《协纪辨方书》', 诹吉便览: '《诹吉便览》', 鳌头通书: '《鳌头通书》' };
 // 没在表里的书名也加书名号（AI 用户 u1、u3、u5：「董公选择日要览说不宜」）
@@ -382,11 +385,11 @@ export function plainLine(s0: string): string {
   // 第五轮 A-25：出行上吉、「七部都赞成」又「《协纪》忌远回」字面打架：说清出门可以、回程另挑
   // 1.26.0（D-0022 第 3 点）：出行逢归忌、往亡，搬家逢往亡，合看降一等
   // 第六轮 F-01：一句说完（降等的那条理由不再另说一遍，见 plainZonghe、bestCaution）；D-0023 第 3 点：卡上写「回家、回程的另挑」
-  if (s.startsWith('归忌日：《协纪辨方书》忌远回、归家')) return '这天是忌回家的日子（归忌日，《协纪辨方书》忌远行回家），已降一等；回老家、回程的另挑日子';
+  if (s.startsWith('归忌日：《协纪辨方书》忌远回、归家')) return '这天是归忌日（《协纪辨方书》忌远行回家），已降一等；回老家、回程的另挑日子'; // fix16 B3-11：不说「忌回家的日子」
   if (s.startsWith('往亡日：《协纪辨方书》《永吉通书》均忌远行')) return '这天是往亡日（《协纪辨方书》《永吉通书》忌远行），已降一等';
   if (s.startsWith('往亡日：《协纪》《永吉通书》《剋择讲义》均忌入宅、移徙')) return '这天是往亡日（《协纪》《永吉通书》《剋择讲义》忌搬家入宅），已降一等';
   // 1.27.0（D-0023 第 3、4 点）：搬家逢归忌降一等；气往亡（交节后固定第几天）同往亡；嫁娶逢往亡降一等；看病只提醒
-  if (s.startsWith('归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙')) return '这天是忌搬家的日子（归忌日，《协纪》等四部书忌搬家入宅），已降一等';
+  if (s.startsWith('归忌日：《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅、移徙')) return '这天是归忌日（《协纪》等四部书忌搬家入宅），已降一等';
   if (s.startsWith('气往亡日：《协纪辨方书》与往亡同忌远行')) return '这天是气往亡日（交节后固定的第几天，《协纪辨方书》说和往亡一样忌远行），已降一等';
   if (s.startsWith('气往亡日：《协纪辨方书》与往亡同忌入宅、移徙')) return '这天是气往亡日（交节后固定的第几天，《协纪辨方书》说和往亡一样忌搬家入宅），已降一等';
   if ((m = /^(往亡|气往亡)日：《协纪辨方书》《剋择讲义》均忌嫁娶/.exec(s))) return `这天是${m[1]}日（《协纪辨方书》《剋择讲义》忌嫁娶${m[1] === '气往亡' ? '；气往亡是交节后固定的第几天' : ''}），已降一等`;
@@ -625,7 +628,10 @@ export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: bool
     // 第六轮 F-80：两样叠起来降成凶的，不再说「稍有不利」
     if (z.why.some((w) => w.startsWith('杨公忌日，降一等'))) return `这天逢杨公忌，又${t.replace(/^这天/, '').replace(/，古书说稍有不利$/, '')}，两样叠起来，所以是「${z.tier}」`;
     // 第六轮回归 A-29：「凶」配「（小有不利）」读着矛盾：降等的原因写明降了一等（几部书合看本来就低的，降一等后才到这一等）
-    return !z.xz?.veto.length && !/降/.test(t) && z.base && z.base !== z.tier ? `${t}，几部书合看本是「${z.base}」，因此降了一等` : t;
+    if (!(!z.xz?.veto.length && !/降/.test(t) && z.base && z.base !== z.tier)) return t;
+    // fix16 B3-27（k12）：降一等以后又因时段里没有能用的时辰封顶「平」的，两步都说（原来只说「降了一等」，读出来是次吉）
+    const dn = TIER_ORDER[TIER_ORDER.indexOf(z.base) + 1];
+    return dn !== z.tier && z.why.some((w) => /^(交节当天|这件事的时段里)没有能用的时辰/.test(w)) ? `${t}，几部书合看本是「${z.base}」，降一等成「${dn}」；这件事一般办的时段里又没有能用的时辰，所以最多只算「${z.tier}」` : `${t}，几部书合看本是「${z.base}」，因此降了一等`;
   }
   const hun = z.why.slice(1).find((w) => /，(不宜|降一等)$/.test(w) && !w.startsWith('杨公忌'));
   if (hun) return hunPlain(hun.replace(/，(不宜|降一等)$/, ''));
@@ -750,7 +756,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
     if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
   }
   if (ygj) down('逢杨公忌');
-  if (wg) { const [n, src] = [/^(\S+?)日（/.exec(wg)![1], /（(.+)）/.exec(wg)![1]]; down(n === '归忌' ? `逢${guijiSay(src).replace(/）$/, `；${src}）`)}` : `逢${n}（${src}）`); }
+  if (wg) { const [n, src] = [/^(\S+?)日（/.exec(wg)![1], /（(.+)）/.exec(wg)![1]]; down(`逢${n}（${src}）`); } // fix16 B3-11：归忌同往亡，「逢归忌（《协纪》忌远回、归家）」，不说「逢忌回家的日子」
   // 第二次回归新发现：剃胎头初五、三十（服务器 zongOf 在合看、我家、降等之后封顶「凶」），「为什么」里说出来
   if (z.why.some((w) => w.startsWith(TITAI_HEAD))) cap(titaiJi(j.ji ?? []) || '这天是农历初五或三十：《玉匣记》专讲胎头，这两天剃胎头是老忌讳');
   if (noHour && TIER_ORDER.indexOf(t) < 2) (t = '平'), steps.push(noHour.startsWith('交节') ? '交节当天没有能用的时辰（交节以前按上个月不宜，交节以后的时辰也不合适），所以最多只算「平」' : '这件事一般办的时段里没有能用的时辰，所以最多只算「平」');
@@ -774,7 +780,7 @@ export function noDownFix(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   if (!nd.length) return (t) => t;
   return (t) => {
     if (!/，已?降一等/.test(t)) return t;
-    const m = nd.find((x) => (/^逢(往亡|气往亡|忌回家|忌搬家)/.test(x[1]) ? /往亡|归忌|忌回家|忌搬家/.test(t) : t.includes(x[1].replace(/^逢/, ''))));
+    const m = nd.find((x) => (/^逢(往亡|气往亡|归忌|忌回家|忌搬家)/.test(x[1]) ? /往亡|归忌|忌回家|忌搬家/.test(t) : t.includes(x[1].replace(/^逢/, ''))));
     // 前面紧接着括号的不再套一层括号
     return m ? t.replace(/，已?降一等/, (_x, at: number) => (t[at - 1] === '）' ? `，这天已经是「${m[2]}」，不再往下降` : `（这天已经是「${m[2]}」，不再往下降）`)) : t;
   };
@@ -813,7 +819,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
       // 第四轮 A-13：凶神轻重只排先后、不算「说不宜」，和上吉并列时要说清
       // 第五轮 A-06：不写「不算说不宜」（《协纪》那一票可能正是说不宜）；F-08：不改等级的轻凶神说短，标「排序参考」（详情里不放进「✕ 不利」）；F-13：名目加白话
       // 第六轮 F-03、F-70：说短；建除日（平、收、闭）不叫凶神；不说「偏重的一等」（看不懂，以为这天有问题）
-      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `排序参考：${(() => { const ks = m[2].split('、'); const jc = ks.filter((x) => /^[平收闭]日$/.test(x)); const xs = ks.filter((x) => !jc.includes(x)); return [jc.length ? `这天逢${jc.join('、')}（建除十二日之一）` : '', xs.length ? `碰上一个较轻的凶神（${xs.map((x) => (XIONG_GLOSS[x] ? `${x}，${XIONG_GLOSS[x]}` : x)).join('；')}）` : ''].filter(Boolean).join('，又'); })()}，只管同样等级的日子里谁先谁后，等级不变${/凶/.test(z.tier) || z.why.some((w) => w.includes('没有能用的时辰')) ? '' : '，照常可以办'}`, false); // 第二次回归 F-03：凶、大凶日不说「照常可以办」；第七轮 k6（fix14 K4）：时段里没有能用时辰的也不说
+      put(m[2] === '诸事不宜' ? '《协纪辨方书》写明这天「诸事不宜」' : `排序参考：${(() => { const ks = m[2].split('、'); const jc = ks.filter((x) => /^[平收闭]日$/.test(x)); const xs = ks.filter((x) => !jc.includes(x)); return [jc.length ? `这天逢${jc.join('、')}（建除十二日之一）` : '', xs.length ? `碰上一个较轻的凶神（${xs.map((x) => (XIONG_GLOSS[x] ? `${x}，${XIONG_GLOSS[x]}` : x)).join('；')}）` : ''].filter(Boolean).join('，又'); })()}，只管同样等级的日子里谁先谁后，等级不变`, false); // fix16 B3-02（k16）：「照常可以办」多余、误导，一律不说（第二次回归 F-03、fix14 K4 只去了凶日、没有能用时辰的）
     else if ((m = /^大吉神：(.+)$/.exec(w))) put(`这天逢${m[1]}，古书说能化解不吉`, true);
     else if (/^协纪吉神 \d+、凶神 \d+$/.test(w)) continue; // 只是排序用的计数，不给用户看（创始人 2026-12-07）
     // 第五轮 F-09：一句说完，不和《玉匣记》那一条各说一遍
@@ -826,7 +832,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if (/^(往亡|气往亡|归忌)\S*日（/.test(w)) continue;
     else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶|伏断)）)?$/.exec(w))) {
       // 第六轮回归 A-02（第五轮）：这件事合看不凶的，黑道日不算「不利」，说「对这件事不碍事」（选日子、日课单候选卡、核对单同一句）
-      if (m[1] === '黑道' && !/凶/.test(z.tier)) lines.push(BLACK_OK);
+      if (m[1] === '黑道' && !/凶/.test(z.base ?? z.tier)) lines.push(BLACK_OK); // fix16 B3-08（n2）：几部书合看不凶、只因「我家」降成凶的，黑道日同样不碍事（同值白虎两天不再两说）
       else put(`这天${HH[m[1]]}`, m[1] === '黄道' || m[1] === '可用');
       // 第六轮 F-20（D-0023 第 9 点）：伏断日不拿值日宿当吉利理由，只写一句提醒
       if (m[2] && m[5] === '伏断') lines.push(`这天是伏断日（${m[2]}宿值日）：有的书说伏断日诸事难成，《协纪辨方书》不取，只提醒`);

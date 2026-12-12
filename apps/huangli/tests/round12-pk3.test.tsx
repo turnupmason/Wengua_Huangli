@@ -63,7 +63,7 @@ describe('F-03：凶、大凶日的「排序参考」不说「照常可以办」
           // 最凶卡与详情同一来源
           if (/凶/.test(tierOf(j))) expect(worstWhy(j)).not.toContain('照常可以办');
         }
-    expect(kept).toBeGreaterThan(0); // 平、次吉、上吉的仍可说照常可以办
+    expect(kept).toBe(0); // fix16 B3-02（k16）：平、次吉、上吉的也不说「照常可以办」
   });
 });
 

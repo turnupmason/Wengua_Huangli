@@ -15,7 +15,7 @@ import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearO
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
-import { BIG_IDS, LEAF_EVENT, YEAR_TAIL, bigJiHead, smallSay, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
+import { BIG_IDS, wgFreeLine, LEAF_EVENT, YEAR_TAIL, bigJiHead, smallSay, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
 import { bjLocal, jieLocalDay, noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 
@@ -300,7 +300,7 @@ const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 /** taishen：今日页勾了「家有孕妇」时首屏一句胎神（第六轮 H-28）；yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
-export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [] }: { leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean } }) {
+export function AlmanacLeaf({ date, judged, event = 'all', member = false, free = false, freeTier, freeWg, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [] }: { leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean } }) {
   const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
   const netShow = useNetOnce(error, 3);
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
@@ -478,6 +478,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
                       <>对「{ev}」来说：{tier}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSay(famOther, f.chong, day, famOther.map((h) => h.name))}` : ''}。</>
                     )}
                     <small>
+                      {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
+                      {!jd && !!freeWg?.length && `${wgFreeLine(freeWg, event)}。`}
                       {!jd && '为什么是这一等，是会员内容。'}
                       {/* 第六轮 F-55：丧葬的通用宜忌已折起，这一行「不论办什么事：吉利的一天，宜开业……」也不放 */}
                       {!(foldYiji && ZANG_LEAF.has(event)) && <>不论办什么事：{s.text.replace(/^总的来说：/, '')}</>}
@@ -511,7 +513,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
           </>
         )}
         {jt && (
-          <p className={`leaf-verdict ${jGood ? 'is-yi' : 'is-ji'}`}>
+          <p className={`leaf-verdict ${jGood ? 'is-yi' : jielingOf(event, jd, f) ? 'is-jl' : 'is-ji'}`}>{/* fix16 B3-17（k23）：节令、做七照常办的当天，事项章不用粉底红字，和第一句、日历「节令」一致 */}
             {eventLabel(event)}
             <b>{jt}</b>
           </p>

@@ -150,7 +150,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
       break;
     case '凶':
       // 贵人登天门又冲月建（D-0021 第 3 点：冲月建优先）
-      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不宜'}` : bads ? `黑道，又${bads}` : goods ? `黑道，虽${goods}，几部古书仍说不宜` : '黑道，几部古书说不宜';
+      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不宜'}` : bads ? `黑道，又${bads}` : goods ? '黑道，几部古书说不宜（虽也有可取之处，抵不过）' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书说不宜';
       break;
     default:
       s = h.huang ? `虽是黄道，但${bads || '几部古书都说不宜'}` : `黑道${bads ? `，又${bads}` : ''}，几部古书都说不宜`;
@@ -215,7 +215,8 @@ const WINDOW: [string, string[]][] = [
   ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
   // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
   // 第五轮 F-80：室内装修，装修队晚上不开工；1.27.0（D-0023 第 24 点，C-17）：理发放到 7–21 点（下班理发常见）
-  ['辰巳午未申酉', ['kaiye', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu']],
+  ['辰巳午未申酉', ['kaiye', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu', 'titai']],
+  // fix16 B3-07（m3）：剃胎头给婴儿剃，推荐 7–19 点（戌时夜里不推荐）；「能不能用」仍按 7–21 点看（usableWindow），等级不变
   // 第六、七轮 C-13（x2，问题清单「可直接改」）：签约按上班时间推荐 9–19 点（巳到酉）；「能不能用」仍按 7–19 点看（usableWindow），等级不变
   ['巳午未申酉', ['qiyue']],
   // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
@@ -228,7 +229,7 @@ export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia
  * 「这天还有没有能用的时辰」按这件事的时段看（1.27.0，D-0023 第 2 点）：与推荐同一时段；丧事（安葬、斩草破土、成服）上午优先、下午也算，看 5–19 点。
  * 服务器 server/almanac.ts hourCaution 用它定「最多算平」。shop（店里搬家按白天办）服务器不知道，按默认算。
  */
-export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : hourWindow(ev));
+export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : ev === 'titai' ? DEFAULT_WINDOW : hourWindow(ev));
 /** 时段的钟点说法：「7–21 点」。 */
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const windowText = (win: string) => `${2 * ZHI.indexOf(win[0]) - 1}–${2 * ZHI.indexOf(win[win.length - 1]) + 1} 点`;

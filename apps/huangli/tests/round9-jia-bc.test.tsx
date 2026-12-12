@@ -168,7 +168,7 @@ describe('C-10、u5、C-21、C-01、C-08：推荐时辰的排列与说法', () =
   it('C-01：时段外那一句按事说，「出发」只给出行', () => {
     expect(nightUse('chuxing', true)).toContain('出发');
     for (const ev of ['kaiye', 'qiyue', 'zhuangxiu', 'dongtu', 'titou', 'titai']) expect(nightUse(ev, true)).not.toContain('出发');
-    expect(nightUse('titou', true)).toContain('店里开门');
+    expect(nightUse('titou', true)).toContain('理发店多半没开门'); // fix16 B3-05
     expect(nightUse('titai', true)).toContain('只作参考');
   });
   it('C-08：时段里没有好时辰时，写明能用的只在时段外', () => {
