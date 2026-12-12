@@ -257,7 +257,8 @@ function HehunTool() {
   const [shared, setShared] = useState('');
   const [counts, setCounts] = useState<Record<string, number | null>>({});
   const zero = Object.keys(counts).filter((span) => counts[span] === 0);
-  const [nearGood, setNearGood] = useState<HunNear | null | undefined>();
+  // undefined 等待查询，null 已核对且没有候选，false 查询失败。
+  const [nearGood, setNearGood] = useState<HunNear | null | false>();
   const [attempt, setAttempt] = useState(0);
   const free = !!useContext(TrialCtx);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
@@ -284,10 +285,10 @@ function HehunTool() {
     return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
-  const failed = !free && Object.values(counts).includes(null);
+  const failed = !free && (nearGood === false || Object.values(counts).includes(null));
   const when = (r: HehunResult) => failed
     ? ['婚期未核对，请到「选日子」查询。']
-    : hehunWhen(r.plan, zero, nearGood ?? undefined).map((line) => free ? line.replace(/^最近能办的：/, '按书推算的月份（未核对具体吉日）：') : line);
+    : hehunWhen(r.plan, zero, nearGood || undefined).map((line) => free ? line.replace(/^最近能办的：/, '按书推算的月份（未核对具体吉日）：') : line);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
   /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
@@ -346,7 +347,7 @@ function HehunTool() {
         const d = y.days.filter((x) => x.date >= nowParts().date && isGood(x) && tierOf(x) !== '平' && !noHourDay(x)).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
         if (on) setNearGood(d ? { date: d.date, tier: tierOf(d) } : null);
       },
-      () => { if (on) setNearGood(null); },
+      () => { if (on) setNearGood(false); },
     );
     return () => void (on = false);
   }, [allZero, res]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -439,7 +440,7 @@ function HehunTool() {
                 ))}
               </ul>
               {checking && <p className="dj-lead" role="status">正在核对婚期，核对后可分享或打印。</p>}
-              {failed && <p className="dj-lead" role="alert">部分月份未能核对，分享时不列婚期。<button type="button" onClick={() => { setCounts({}); setAttempt((n) => n + 1); setShared(''); }}>重新核对</button></p>}
+              {failed && <p className="dj-lead" role="alert">婚期未能核对，分享时不列婚期。<button type="button" onClick={() => { setNearGood(undefined); setCounts({}); setAttempt((n) => n + 1); setShared(''); }}>重新核对</button></p>}
               <div className="dj-share no-print">
                 <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
                 <button type="button" disabled={checking} onClick={() => shareHehun(res)}>复制文字</button>

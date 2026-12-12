@@ -6,10 +6,10 @@ const shots = process.argv[3];
 (async () => {
   const browser = await webkit.launch();
   try {
-    for (const fail of [false, true]) {
+    for (const fail of ['', 'event', 'year']) {
       const p = await browser.newPage({ locale: 'zh-CN', timezoneId: 'Asia/Shanghai', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
       const save = async (name) => {
-        if (shots) await p.screenshot({ path: shots + '/' + (fail ? 'retry-' : '') + name + '.png', scale: 'css' });
+        if (shots) await p.screenshot({ path: shots + '/' + (fail ? fail + '-' : '') + name + '.png', scale: 'css' });
       };
       await p.clock.setFixedTime(new Date('2026-12-12T01:00Z'));
       await p.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }));
@@ -17,7 +17,7 @@ const shots = process.argv[3];
       const hold = new Promise(resolve => { resume = resolve; });
       await p.route('**/api/**', async route => {
         const body = route.request().postData() || '';
-        if (body.includes('jiaqu') && body.includes('event')) {
+        if (body.includes('jiaqu') && body.includes(fail || 'event')) {
           await hold;
           if (reject) return route.fulfill({ status: 503, body: '{}' });
         }
@@ -50,7 +50,7 @@ const shots = process.argv[3];
       assert(line);
       assert.match(await p.locator('.dj-plan').innerText(), /都没有次吉以上的好日子/);
       await save('ready');
-      console.log(fail ? '503 后重新核对' : '延迟后放行', line);
+      console.log(fail ? fail + ' 503 后重新核对' : '延迟后放行', line);
       await p.close();
     }
   } finally {
