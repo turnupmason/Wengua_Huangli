@@ -522,6 +522,13 @@ export const softJi = (j: { zonghe?: { why: string[] } }, x: string) => (x === '
 /** 旧名：判语与留意都走 plainLine。 */
 export const plainYxj = plainLine;
 export const plainCaution = plainLine;
+/** 第七轮 R7（m2）：已填过世的人生日（亡者）的，冲不冲他卡头已说，「过世的人属×的，安葬降一等」这种假设句不再说，只留孝子那半句。 */
+export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，安葬降一等[^；]*；/, '这天冲$1的人：');
+/**
+ * 选日子、分享里安葬「这天冲属×的人」一句（fix16 D-22）：填了过世的人的生日，假设句不再说（同 deadKnownSay）；
+ * 没填、但「和主祭的人的配合」已说冲主祭的人、孝子当天留意的，这里只留过世的人那半句，孝子那半句不再说第二遍。
+ */
+export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，安葬降一等[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
 type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'>;

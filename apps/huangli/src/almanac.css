@@ -100,6 +100,8 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .alm-jia-who input { flex: 1 1 8em; }
 .alm-jia-sets { margin-top: 12px; }
+/* fix16 D-11：折叠栏展开后不再写「点开」 */
+details[open] > summary .alm-fold-tip { display: none; }
 .alm-jia-save span[role='alert'] { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .alm-jia-who .alm-jia-label { flex-basis: 100%; }
 .alm-jia-who button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }

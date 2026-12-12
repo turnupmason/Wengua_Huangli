@@ -10,7 +10,7 @@ import { shiftMonth } from '../domain/selection';
 import { dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, tzOf, whereCn } from '../services/api';
 import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
-import { BirthPlace, ZhDate } from './JiaCard';
+import { BirthPlace, ZhDate, saveFile } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, WhereLine, hint, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
@@ -213,15 +213,6 @@ function useShan(shan: string, jian: string, months: string[], enabled: boolean)
 }
 
 type PrintKind = 'client' | 'master';
-/** 导出的文件存到本机（不上传）。 */
-function saveFile(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 /** 出日课的地址：#/pro（委托列表）→ #/pro?c=委托号 → #/pro?c=委托号&print=client&v=版次。 */
 export function proHash(c?: string, print?: { kind: PrintKind; v: number }): string {
   if (!c) return '#/pro';

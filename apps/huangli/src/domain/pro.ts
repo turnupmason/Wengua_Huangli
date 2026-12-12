@@ -1194,11 +1194,8 @@ export function downCause(days: Pick<AlmanacJudgedData, 'zonghe'>[], who: string
   return out.size ? `因${[...out].join('、')}降过一等` : '';
 }
 /** 入宅、安床、安灶落在预产期前后一个月内（第六轮 G-70，D-0023 第 10 点）：提醒一句，不改等级。 */
-export function dueNear(c: Pick<Commission, 'due'>, itemId: string, date: string): string {
-  if (!c.due || !['banjia', 'anchuang', 'anzao'].includes(itemId)) return '';
-  const gap = Math.round((Date.parse(date) - Date.parse(c.due)) / 86_400_000);
-  return Math.abs(gap) <= 30 ? `这天在预产期（${md(c.due)}）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，${gap > 0 ? '正在坐月子，' : ''}搬动、安床要家里商量好（只作提醒）` : '';
-}
+// fix16 D-21b：挪到 taishen.ts（选日子也用，不把历法库带进选日子）
+export { dueNear } from './taishen';
 /** 整年提醒后面的「（X至Y的候选）」（第六轮 G-03）：起止按日期先后，不按候选名次；每个候选都一样的不写。 */
 export const candRange = (x: string, dates: string[], total: number) => {
   const ds = [...dates].sort();
@@ -1286,5 +1283,5 @@ export function dedupeLines(lines: [string, string][]): [string, string][] {
 }
 /** 黑道日对上吉、次吉、平的日子不算不利（第五轮 A-02，同选日子「黑道日，对××不碍事」）。 */
 export const heidaoOk = (l: string, label: string) => (/^这天是黑道日/.test(l) ? `这天按通用说法是黑道日（对${label}不碍事）` : l);
-/** 第七轮 R7（m2）：已填过世的人生日（亡者）的，冲不冲他卡头已说，「过世的人属×的，安葬降一等」这种假设句不再说，只留孝子那半句。 */
-export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，安葬降一等[^；]*；/, '这天冲$1的人：');
+// 第七轮 R7：已填过世的人生日的假设句处理挪到 plain.ts（fix16 D-22：选日子、分享与日课单同一处）
+export { deadKnownSay } from './plain';

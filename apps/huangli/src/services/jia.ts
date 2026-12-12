@@ -6,8 +6,8 @@
  * 第三轮裁决（D-0020）：可存多套（B-11；第五轮 D-0022 第 24 点起最多 5 套）；身份加「准备结婚」；可「以妻子为主」（B-12，只换主事人，规则不变）；
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
-import { useEffect, useState } from 'react';
-import { NO_SHAN, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
+import { useEffect, useMemo, useState } from 'react';
+import { NO_SHAN, SHAN_RING, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
 import { birthGz } from '../domain/lichun';
 
 export interface Jia {
@@ -49,6 +49,8 @@ export interface Jia {
   /** 准备结婚：男方父母（公婆）、女方父母已不在（第五轮 B-17：和婚嫁页「家里长辈的情况」同步，存在「我家」里）。 */
   noWengGu?: boolean;
   noFumu?: boolean;
+  /** 不存（fix16 D-01）：替亲友开的一个人那套、没填称呼时怎么叫他（套名，如「阿媽」「闺蜜」）；useJia 读出时按套补上，存的时候去掉。 */
+  alias?: string;
 }
 export const MAX_ELDERS = 4;
 
@@ -65,6 +67,8 @@ const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
  * 不再一会儿「小周」一会儿「你」、一会儿「你」一会儿「『我自己』」（第二次回归 rH 新 4）。
  */
 export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : j.name ? `「${j.name}」` : '你家');
+/** 选日子「已按你家的情况算」「你家大门朝北」里的「你家」（fix16 D-01）：替亲友开的一套写套名（「『姐姐家』」），自己那套（没起名、「我们家」「第 N 套」）仍叫「你家」。 */
+export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : `「${j.name}」`);
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
 // 第二次回归 rH 新 4：一个人只用称呼或「我」（和分享里冲到谁、为谁办同一个叫法），不再用自己起的套名（「我自己」和「我」并列）
 export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || '我' : autoName(j.name) ? '我家' : j.name!);
@@ -86,7 +90,12 @@ function fixTimes<T extends { time?: string; nvTime?: string }>(o: T): T {
   }
   return r;
 }
-export const cleanJia = (j: Jia): Jia => fixTimes(j.kids ? { ...j, kids: j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k)) } : j);
+// fix16 D-02：旧版「再加一套」点「朋友」「客户」「子女」会把快捷身份预填成称呼（已婚叫「丈夫（客户）」、准备结婚叫「新郎（朋友）」）：读出、存时去掉这种预填
+const preset = (j: Jia) => !j.nvName && ((j.nanName === j.name && (j.name === '朋友' || j.name === '客户')) || (j.nanName === '孩子' && j.name === '子女家'));
+export const cleanJia = (j0: Jia): Jia => {
+  const { alias: _a, ...j } = preset(j0) ? { ...j0, nanName: undefined } : j0; // eslint-disable-line @typescript-eslint/no-unused-vars
+  return fixTimes(j.kids ? { ...j, kids: j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k)) } : j);
+};
 
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
@@ -175,7 +184,7 @@ export function moveForWho(d: Jia, wed: boolean): Jia {
 }
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
-  if (j.single) { const me = j.nanName?.trim() || '你'; return [me, me]; }
+  if (j.single) { const me = j.nanName?.trim() || j.alias || '你'; return [me, me]; }
   const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
   return [j.nanName?.trim() || a, j.nvName?.trim() || b];
 }
@@ -200,10 +209,13 @@ export function familyGz(j: Jia, today: string): [string, string][] {
     [a, yearGz(...bjOf(j))],
     ...(j.single ? [] : [[b, yearGz(...bjOf(j, true))] as [string, string | undefined]]),
     ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth)]),
-    ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e): [string, string] => [e.name || '长辈', gzOfYear(e.year)]),
+    ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e): [string, string] => [elderName(e, j.elders!), gzOfYear(e.year)]),
   ];
   return ppl.filter((p): p is [string, string] => !!p[1]);
 }
+/** 长辈的叫法（fix16 D-03）：不填称呼的存成「长辈」；有两位以上都没起称呼的，按出生年分开叫「1966年生的长辈」，不一句里两个「长辈」。 */
+export const elderName = (e: { name: string; year: number }, all: { name: string; year: number }[]) =>
+  (e.name?.trim() || '长辈') === '长辈' && all.filter((x) => (x.name?.trim() || '长辈') === '长辈').length > 1 ? `${e.year}年生的长辈` : e.name?.trim() || '长辈';
 /** 合伙人的叫法：没起称呼的存成「合伙人」，不写成「合伙人合伙人」（第二次回归 rB 新发现 5）。 */
 export const partnerLabel = (name: string) => (!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`);
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
@@ -297,7 +309,8 @@ export function loadStore(): JiaStore {
     if (raw) {
       const s = JSON.parse(raw) as JiaStore;
       if (Array.isArray(s?.sets)) {
-        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia);
+        // fix16 D-26：没有名字的一套（旧数据、导入的）补上「我」「我们家」「第 N 套」，切换按钮不成空框
+        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia).map((x, i) => (x.name?.trim() ? x : { ...x, name: i ? `第${i + 1}套` : x.single ? SINGLE_NAME : FIRST_NAME }));
         return { cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets };
       }
     }
@@ -334,6 +347,63 @@ export const isSelfSet = (s: JiaStore, i: number): boolean => {
   return i === 0 || (!!x?.single && (x.name === SINGLE_NAME || (!!x.birth && (x.birth === first?.birth || x.birth === first?.nvBirth))));
 };
 
+// ---------------------------------------------------------------- 换手机：导出、导入（fix16 D-13，x20）
+
+/** 导出全部几套（存成本机文件，不上传；同日课单「导出全部委托」）。 */
+export const exportJia = (s: JiaStore) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, sets: s.sets.map(cleanJia) }, null, 1);
+/** 导入的文件来自外部：逐项按类型收，认不出的字段丢掉（不让坏数据进本机、推生年时出错）。 */
+export function sanitizeJia(x: unknown): Jia | null {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const o = x as Record<string, unknown>;
+  const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined);
+  const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+  const tz = (v: unknown) => (typeof v === 'string' && TZ_OPTIONS.some(([k]) => k === v) ? v : undefined);
+  const shan = (v: unknown) => (typeof v === 'string' && (SHAN_RING as readonly string[]).includes(v) ? v : undefined);
+  const yes = (v: unknown) => (v === true ? true : undefined);
+  const year = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 1901 && v <= 2100 ? v : 0);
+  const arr = (v: unknown) => (Array.isArray(v) ? v.filter((y): y is Record<string, unknown> => !!y && typeof y === 'object') : []);
+  const places = arr(o.places).slice(0, 3).map((p) => {
+    const pt = p.partner && typeof p.partner === 'object' ? (p.partner as Record<string, unknown>) : null;
+    return { name: str(p.name, 12) ?? '', shan: shan(p.shan) ?? '', shop: yes(p.shop), newHome: yes(p.newHome), partner: pt && year(pt.year) ? { name: str(pt.name, 8) ?? '合伙人', year: year(pt.year) } : undefined };
+  }).filter((p) => p.name && p.shan && p.name !== '家');
+  const kids = arr(o.kids).slice(0, 6).map((k) => ({ name: str(k.name, 8) ?? '宝宝', birth: day(k.birth) ?? '', sex: k.sex === '男' || k.sex === '女' ? (k.sex as '男' | '女') : undefined, time: str(k.time, 8) })).filter((k) => k.birth);
+  const elders = arr(o.elders).slice(0, MAX_ELDERS).map((e) => ({ name: str(e.name, 8) ?? '长辈', year: year(e.year) })).filter((e) => e.year);
+  const j: Jia = {
+    name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz),
+    single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
+    lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
+    shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
+    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu),
+  };
+  const out = cleanJia(JSON.parse(JSON.stringify(j)) as Jia);
+  return Object.keys(out).some((k) => k !== 'name') ? out : null;
+}
+/** 导入：加在已有的几套后面；一模一样的一套不重复加，同名的改名，最多 MAX_SETS 套。文件认不出给 null。 */
+export function importJia(text: string, s: JiaStore): { store: JiaStore; added: number; same: number; over: number } | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const r = raw as { kind?: unknown; sets?: unknown };
+  if (!r || r.kind !== 'jia' || !Array.isArray(r.sets)) return null;
+  const got = r.sets.map(sanitizeJia).filter((x): x is Jia => !!x);
+  if (!got.length) return null;
+  const sets = [...s.sets];
+  let added = 0, same = 0, over = 0;
+  for (const g of got) {
+    // 两边都按同一套字段次序整理后再比（本机存的键次序可能不同）
+    if (sets.some((x) => JSON.stringify(sanitizeJia(x)) === JSON.stringify(g))) { same++; continue; }
+    if (sets.length >= MAX_SETS) { over++; continue; }
+    const base = g.name || `第${sets.length + 1}套`;
+    const name = sets.some((x) => x.name === base) ? `${base.slice(0, 10)}·${sets.length + 1}` : base;
+    sets.push({ ...g, name });
+    added++;
+  }
+  return { store: { cur: s.sets.length ? s.cur : 0, sets }, added, same, over };
+}
+
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
 const listeners = new Set<(s: JiaStore) => void>();
 const read = () => mem ?? loadStore();
@@ -361,9 +431,18 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
 /** 读写当前选中的那一套「我家」；选日子、今日、坐向工具、出日课带入都用它。 */
 // 还没有资料时每次给同一个空对象：每次新建 {} 会让依赖它的副作用反复触发、页面无限重渲染（首次打开、没填「我家」时）
 const NO_JIA: Jia = {};
+/** 第 i 套，替亲友开的一个人那套、没填称呼的补上 alias（fix16 D-01：叫套名「阿媽」，不叫「你」；套名「姐姐家」叫「姐姐」）。 */
+export function withAlias(s: JiaStore, i: number): Jia | undefined {
+  const j = s.sets[i];
+  const nm = j?.name?.trim() ?? '';
+  if (!j || !j.single || j.nanName?.trim() || isSelfSet(s, i) || !nm || autoName(nm) || /^第\d+套$/.test(nm)) return j;
+  return { ...j, alias: nm.length > 2 && nm.endsWith('家') ? nm.slice(0, -1) : nm };
+}
 export function useJia(): [Jia, (j: Jia) => void] {
   const [s, update] = useJiaStore();
-  return [s.sets[s.cur] ?? NO_JIA, (j: Jia) => update((x) => putJia(x, j))];
+  // 同一份 store 给同一个对象（每次新建会让依赖它的副作用反复触发）
+  const j = useMemo(() => withAlias(s, s.cur), [s]);
+  return [j ?? NO_JIA, (x: Jia) => update((y) => putJia(y, x))];
 }
 
 const PLACE_KEY = 'huangli.place';
