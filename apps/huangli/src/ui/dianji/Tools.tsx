@@ -1808,9 +1808,9 @@ function SetPick() {
  * 只在这里说一次，随用没用过换掉；用过后输入框锁住、留着那次填的（I-02）。
  */
 export function trialNote(id: string, used: boolean, saved: boolean, runLabel: string): string {
-  if (DAILY_TOOLS.has(id)) return used ? `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次；开通会员可以一直用。` : `解梦每天可以免费用 1 次，点「${runLabel}」解出结果才算用过；开通会员可以一直用。`;
+  if (DAILY_TOOLS.has(id)) return used ? `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次；会员有效期内可重复使用。` : `解梦每天可以免费用 1 次，点「${runLabel}」解出结果才算用过；会员有效期内可重复使用。`;
   if (!used && toolRetry(id)) return `免费的 1 次已经排过了；日子填错的，可以改好再点「${runLabel}」重排一次，之后就要开通会员。`;
-  return used ? `这一项的免费 1 次已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}；开通会员可以一直用。` : `这一项可以免费用 1 次，点「${runLabel}」算出结果才算用过，结果会留在这台设备上${RETRY_TOOLS.has(id) ? '；日子填错了还能改一次' : ''}；开通会员可以一直用。`;
+  return used ? `这一项的免费 1 次已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}；会员有效期内可重复使用。` : `这一项可以免费用 1 次，点「${runLabel}」算出结果才算用过，结果会留在这台设备上${RETRY_TOOLS.has(id) ? '；日子填错了还能改一次' : ''}；会员有效期内可重复使用。`;
 }
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */

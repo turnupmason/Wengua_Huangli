@@ -156,7 +156,9 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     expect(t.weekend?.date).toBe('2026-12-20');
     expect(t.best?.date).toBe('2026-12-24');
     const days = eventMonth('2026-12', 'pochou').days.filter((d) => d.date >= '2026-12-12');
-    expect(rankMonth(days, true, undefined, { byDate: true }).best[0].date).toBe(t.best?.date);
+    const r = rankMonth(days, true, undefined, { byDate: true });
+    expect(r.best[0].date).toBe(t.best?.date);
+    expect(r.behind.find((d) => d.date === '2026-12-18')?.why.match(/寅不祭祀/g)).toHaveLength(1);
   });
   it('开业两票对两票，按实际票数解释从严', () => {
     const t = tierTrace(day('kaiye', '2026-12-24'));

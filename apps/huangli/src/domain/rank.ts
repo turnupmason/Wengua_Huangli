@@ -204,7 +204,6 @@ function backWhy(d: AlmanacJudgedData): string {
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),
     ...dayTags(d).filter((t) => !/^(忌回家的日子|忌搬家的日子|往亡|气往亡)/.test(t)).map((t) => t.replace(/，.*$/, '')),
     minnanJiR(c) && '闽台通书另列的嫁娶忌',
-    c.some((x) => x.startsWith('寅日：彭祖百忌')) && '寅日（彭祖百忌「寅不祭祀」）',
   ].filter(Boolean);
   return [late && `这天${late.replace(/^这天/, '')}`, xs.length && `这天逢${xs.join('、')}`].filter(Boolean).join('；');
 }
