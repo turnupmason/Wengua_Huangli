@@ -382,7 +382,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       return active ? '已恢复会员。' : '没有找到可恢复的购买。';
     }, '恢复购买未完成，请稍后再试。');
   const signOut = () => perform(async () => (await signOutAccount(), onDone(), null), '退出未完成，请重试。');
-  const remove = () => perform(async () => (await deleteAccount(), onDone(), null), '删除未完成，请稍后再试；账号仍在。');
+  const remove = () => perform(async () => (await deleteAccount(), onDone(), null), '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
 
   const name = displayName(user);
   const status =

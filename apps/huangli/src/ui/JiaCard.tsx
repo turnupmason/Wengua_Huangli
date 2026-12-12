@@ -38,7 +38,7 @@ function JiaIO() {
     <details className="alm-jia-fine">
       <summary>换手机：导出、导入「我家」</summary>
       <p className="alm-jia-small">「我家」不会随账号同步。换手机前请导出备份，文件里有生日和称呼，请妥善保管。导入时保留原资料，跳过重复项，最多 {MAX_SETS} 套。</p>
-      {store.sets.length > 0 && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已导出 ${store.sets.length} 套。`); }}>导出我家资料</button>}
+      {store.sets.length > 0 && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
       <label className="alm-jia-small">
         导入我家资料
         <input type="file" accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
@@ -322,7 +322,7 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
 /** lite：今日页「填生日，看冲不冲你」打开的（第六轮 B-03）：还没有资料时先只露生日（一个人还有性别），其余收起。 */
 export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
   const [jia, save] = useJia();
-  const [store, update] = useJiaStore();
+  const [store, update, memoryOnly] = useJiaStore();
   const [askDel, setAskDel] = useState(false);
   const [place] = usePlace(jia, event);
   const [draft, setDraft] = useState<Jia>(jia);
@@ -516,7 +516,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : (
           <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : '点开填生日和房子朝向'}</span>
         )}
-        <span role="status">{saved ? '已保存' : ''}</span>
+        <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
       </summary>
       <div className="alm-jia-body">
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
@@ -763,8 +763,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           </>
         )}
         <div className="alm-jia-save">
-          <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || wrong.length > 0 || !dirty} onClick={commit}>保存</button>
-          <span>{missing.length ? `还差：${missing.join('、')}` : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : adding ? '还没填：填好点「保存」，才会加上这一套' : !store.sets[store.cur] ? '还没填：填好点「保存」' : '已保存'}</span>
+          <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || wrong.length > 0 || (!dirty && !memoryOnly)} onClick={commit}>保存</button>
+          <span>{missing.length ? `还差：${missing.join('、')}` : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : adding ? '还没填：填好点「保存」，才会加上这一套' : !store.sets[store.cur] ? '还没填：填好点「保存」' : memoryOnly ? '未存入本机，可重新保存或导出备份' : '已保存'}</span>
           {adding && <button type="button" className="alm-jia-clear" onClick={stopAdd}>不加了</button>}
         </div>
         {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边 */}

@@ -80,7 +80,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
     expect(pro).toContain("tsCauDup(x, d)), grave && !!zhu?.wang)");
     expect(pro).toContain("tsCauDup(x, d)), event === 'anzang' && !!zhu?.wang)");
     expect(pro).toContain("tsCauDup(x, j)), grave && v.wangRole === '亡者' && !!v.wangGz)");
-    expect(pick).toContain('还没按过世的人的生日${fen && !FEN_NO_EV.has(event) ? \'\' : \'、坟的坐山\'}算：填了，结果可能会变。');
+    expect(pick).toContain('还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? \'\' : \'、坟的坐山\'}算：填了，结果可能会变。');
     expect(pick).toContain('只能算退一步的选择');
   });
 });

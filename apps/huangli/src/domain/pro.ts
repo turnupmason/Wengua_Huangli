@@ -1060,8 +1060,8 @@ export function loadCommissions(): Commission[] {
 export const MANY_COMMISSIONS = 200;
 /** 存进本机；存不下（设备空间满）返回 false，由页面提示，不丢别的委托。 */
 export function saveCommission(c: Commission): boolean {
-  const all = loadCommissions().filter((x) => x.id !== c.id);
   try {
+    const all = readCommissions().filter((x) => x.id !== c.id);
     localStorage.setItem(KEY, JSON.stringify([c, ...all]));
     return true;
   } catch {
@@ -1153,9 +1153,12 @@ export function isBlank(c: Commission): boolean {
 
 export function deleteCommission(id: string) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(loadCommissions().filter((x) => x.id !== id)));
+    const list = readCommissions();
+    if (!list.some((c) => c.id === id)) return false;
+    localStorage.setItem(KEY, JSON.stringify(list.filter((x) => x.id !== id)));
+    return true;
   } catch {
-    /* ignore */
+    return false;
   }
 }
 

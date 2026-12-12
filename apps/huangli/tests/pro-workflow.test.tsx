@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, previewImport, saveCommission } from '../src/domain/pro';
+import { deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, previewImport, saveCommission } from '../src/domain/pro';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
 afterEach(() => {
@@ -8,6 +8,24 @@ afterEach(() => {
 });
 
 describe('日课单填写与核对', () => {
+  it('无法读取原档时，新增和删除都不会覆盖原数据', () => {
+    const c = newCommission('baobao', '2027-02');
+    localStorage.setItem('huangli.pro.v1', '{');
+    expect(saveCommission(c)).toBe(false);
+    expect(deleteCommission(c.id)).toBe(false);
+    expect(localStorage.getItem('huangli.pro.v1')).toBe('{');
+  });
+  it('删除写入失败时保留委托，可以重试', () => {
+    const c = newCommission('baobao', '2027-02');
+    expect(saveCommission(c)).toBe(true);
+    const fail = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw new Error('full'); });
+    try {
+      expect(deleteCommission(c.id)).toBe(false);
+      expect(loadCommissions()[0].id).toBe(c.id);
+    } finally { fail.mockRestore(); }
+    expect(deleteCommission(c.id)).toBe(true);
+    expect(loadCommissions()).toHaveLength(0);
+  });
   it('宝宝生日是排期前提，旧草稿中已有日期也不能直接定稿，排期按钮回到生日', () => {
     const c = newCommission('baobao', '2027-02');
     c.home = true;

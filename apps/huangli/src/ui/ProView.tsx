@@ -317,7 +317,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   const confirm = () => {
     if (!preview) return;
     const result = importText(preview, new Set(replace))!;
-    setMessage(result.ok ? `导入 ${result.added} 份委托，覆盖 ${replace.length} 份，跳过 ${result.skipped + result.bad} 份。` :
+    setMessage(result.ok ? `导入 ${result.added} 份委托，其中覆盖 ${replace.length} 份，跳过 ${result.skipped + result.bad} 份。` :
       'changed' in result ? '本机委托有变化，没有导入。请重新选文件核对。' : '无法读写本机委托，没有导入。请检查存储空间和权限。');
     setPreview(null);
     onDone(loadCommissions());
@@ -328,7 +328,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
       <p className="pro-why">导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。本机已有同号的委托默认不覆盖。只给同行一份的，打开那份委托在最下面「导出这一份」。</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
-        setMessage(`已导出 ${list.length} 份委托。`);
+        setMessage(`已发起下载，共 ${list.length} 份委托。请确认文件已保存。`);
       }}>导出全部委托</button>}
       <label>
         导入委托文件
@@ -369,30 +369,36 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const route = parseProQuery(query);
   const open = list.find((c) => c.id === route.c) ?? null;
   const update = (c: Commission) => {
-    setSaveErr(!saveCommission(c));
-    setList(loadCommissions());
+    const ok = saveCommission(c);
+    setSaveErr(!ok);
+    if (ok) setList(loadCommissions());
+    return ok;
   };
   const remove = (c: Commission) => {
-    deleteCommission(c.id);
+    const ok = deleteCommission(c.id);
+    setSaveErr(!ok);
+    if (!ok) return;
     setTrash(c);
     setList(loadCommissions());
     up(proHash());
   };
-  const saveErrNote = saveErr && <p className="pro-warn" role="alert">这台设备的存储空间满了，刚才的改动没能存下。请先删掉不用的旧委托再试。</p>;
+  const saveErrNote = saveErr && <p className="pro-warn" role="alert">未能更新本机委托。请检查存储空间和读写权限后重试。</p>;
   // 第五轮 G-65：新建了什么都没填就退出的，不留一份空委托
   useEffect(() => {
     if (route.c) return;
     // 从首页选家用版后直接退出，也算未填写。保留以前已保存的家用委托。
     const blank = loadCommissions().filter((c) => isBlank(c.id === startedHomeId.current ? { ...c, home: undefined } : c));
     startedHomeId.current = null;
-    if (blank.length) blank.forEach((b) => deleteCommission(b.id)), setList(loadCommissions());
+    if (blank.length) {
+      if (!blank.every((b) => deleteCommission(b.id))) setSaveErr(true);
+      setList(loadCommissions());
+    }
   }, [route.c]);
   const start = (type: KeTypeId) => {
     const now = new Date();
     const c = newCommission(type, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, now);
     startedHomeId.current = startHome ? c.id : null;
-    update(startHome ? { ...c, home: true } : c);
-    down(proHash(c.id));
+    if (update(startHome ? { ...c, home: true } : c)) down(proHash(c.id));
   };
   if (open)
     return (
@@ -427,7 +433,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {trash && (
         <p className="pro-undo" role="status">
           已删除委托「{trash.client || KE_TYPES[trash.type].label} · {trash.id}」。
-          <button type="button" onClick={() => (update(trash), setTrash(null))}>撤销</button>
+          <button type="button" onClick={() => { if (update(trash)) setTrash(null); }}>撤销</button>
         </p>
       )}
       <div className="pro-start">

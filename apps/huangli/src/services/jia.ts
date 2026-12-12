@@ -397,11 +397,12 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
 }
 
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
+let memoryOnly = false;
 const listeners = new Set<(s: JiaStore) => void>();
 const read = () => mem ?? loadStore();
 
 /** 全部几套与当前是哪一套；update 改完存本机并同步同页各处。 */
-export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void] {
+export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void, boolean] {
   const [store, setStore] = useState<JiaStore>(read);
   useEffect(() => {
     listeners.add(setStore);
@@ -411,13 +412,17 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
     const next = f(read());
     mem = next;
     try {
+      // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
+      const raw = localStorage.getItem(KEY2);
+      if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
       localStorage.setItem(KEY2, JSON.stringify(next));
+      memoryOnly = false;
     } catch {
-      /* 私密窗口等：只在本页生效 */
+      memoryOnly = true;
     }
     listeners.forEach((l) => l(next));
   };
-  return [store, update];
+  return [store, update, memoryOnly];
 }
 
 /** 读写当前选中的那一套「我家」；选日子、今日、坐向工具、出日课带入都用它。 */
