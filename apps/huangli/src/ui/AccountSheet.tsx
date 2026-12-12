@@ -76,13 +76,25 @@ export function AccountSheet({ reason, user, entitlement, onClose, still }: Prop
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return close.current();
+      if (e.key !== 'Tab' || !box.current) return;
+      // 登录方式和会员状态会改变可用控件，不能缓存上一次的首尾。
+      const items = Array.from(box.current.querySelectorAll<HTMLElement>(
+        'a[href], button, input, textarea, select, iframe, [tabindex]'
+      )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+      const edge = e.shiftKey ? items[0] : items[items.length - 1];
+      if (document.activeElement === edge || !items.includes(document.activeElement as HTMLElement)) {
+        e.preventDefault();
+        (e.shiftKey ? items[items.length - 1] : items[0])?.focus();
+      }
+    };
     window.addEventListener('keydown', key);
     document.documentElement.classList.add('acct-open');
     return () => {
       window.removeEventListener('keydown', key);
       document.documentElement.classList.remove('acct-open');
-      prev?.focus?.();
+      prev?.focus?.({ preventScroll: true });
     };
   }, []);
   return (

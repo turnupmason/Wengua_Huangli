@@ -199,6 +199,10 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
   const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
   const monthly = !!gz && isMonthGzTable(rows);
+  const cell = (c: string, n: number, row: string[]) => {
+    const text = gz && GZ_CELL.test(c) ? gzCell(c, monthly ? row[0] : undefined) : il(c);
+    return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
+  };
   return (
     <>
       {gz && isMonthGzTable(rows) && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
@@ -206,7 +210,7 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
     <div ref={ref} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`} data-line={line}>
       <table>
         <thead><tr>{head.map((c, j) => <th key={j}>{il(c)}</th>)}</tr></thead>
-        <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{gz && GZ_CELL.test(c) ? gzCell(c, monthly ? r[0] : undefined) : il(c)}</td>)}</tr>)}</tbody>
+        <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>
       </table>
       {rows.length > shown.length && (
         <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
@@ -220,90 +224,117 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
 const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
 interface Head { i: number; level: number; text: string; line: number }
 
-/**
- * 本篇目录：桌面（≥1024）在正文右侧常驻，跟着滚动标出当前章节；手机、平板用右下角「目录」拉出（Esc 关，焦点回按钮）。
- * 「目录」与「回到顶部」并成一组浮钮，不再上下叠着压表格（第二轮试用 n4、u4）。
- */
-function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>; shown: number }) {
+/** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
+const POSITION = 'dj-reading-v1';
+interface Position { path: string; line: number; percent: number }
+export function readingPosition(): Position | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(POSITION) ?? 'null');
+    return typeof p?.path === 'string' && Number.isSafeInteger(p.line) && p.line > 0 &&
+      Number.isInteger(p.percent) && p.percent >= 0 && p.percent <= 100 ? p : null;
+  } catch { return null; }
+}
+
+/** 正文和目录分别滚动。用源码行号定位，折叠、改字号或换设备宽度不会改变段落顺序。 */
+function Toc({ heads, jump, root, shown, path, length, back }: {
+  heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
+  shown: number; path: string; length: number; back?: string;
+}) {
   const [open, setOpen] = useState(false);
-  const [far, setFar] = useState(false);
-  // 往下读时浮钮收起，往回翻或读到底再出来，免得压住正文（第三轮 n4、y1、y3、y4）
-  const [hide, setHide] = useState(false);
-  const [cur, setCur] = useState<number | null>(null);
+  const [cur, setCur] = useState<Head>();
+  const [percent, setPercent] = useState(0);
   const btn = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let last = window.scrollY;
-    let idle = 0;
-    const on = () => {
-      const y = window.scrollY;
-      setFar(y > 900);
-      const end = y + window.innerHeight >= document.documentElement.scrollHeight - 120;
-      // 第六轮 J-08（n4）：页顶还没往下读时不露浮钮，免得压住开头那张卡的末行；页顶另有目录
-      if (y < 200 && !end) setHide(true);
-      else if (end || y < last - 8) setHide(false);
-      else if (y > last + 8) setHide(true);
-      if (Math.abs(y - last) > 8) last = y;
-      // 停下来读的时候（3 秒不动）也收起，免得压住表格右边的字（第四轮 J-13）；读到底不收
-      window.clearTimeout(idle);
-      if (!end && y > 200) idle = window.setTimeout(() => setHide(true), 3000);
+    const doc = root.current;
+    if (!doc) return;
+    let els = doc.querySelectorAll<HTMLElement>('[data-line]');
+    let frame = 0;
+    let last = 0;
+    const measure = () => {
+      frame = 0;
+      const edge = Math.max(125, window.innerHeight / 3);
+      const box = doc.getBoundingClientRect();
+      if (box.top > edge || box.bottom < 0 || !els.length) return;
+      // 二分查找读到的段落，在整篇展开时也不必每帧测量全部标题。
+      let lo = 0, hi = els.length;
+      while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (els[mid].getBoundingClientRect().top <= edge) lo = mid;
+        else hi = mid;
+      }
+      const el = els[lo];
+      let line = Number(el.dataset.line);
+      if (el.matches('.dj-table')) {
+        const top = Math.max(112, el.getBoundingClientRect().top + (el.querySelector('thead')?.offsetHeight ?? 0) + 1);
+        const rows = el.querySelectorAll<HTMLElement>('[data-row]');
+        const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
+        if (row) line = Number(row.dataset.row);
+      }
+      if (line === last) return;
+      last = line;
+      const pct = Math.round(100 * line / Math.max(length, line));
+      setCur(heads.filter(h => h.line <= line).pop());
+      setPercent(pct);
+      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct })); } catch { /* 存储被禁用仍可阅读 */ }
     };
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => {
-      window.clearTimeout(idle);
-      window.removeEventListener('scroll', on);
-    };
-  }, []);
-  // 当前章节：顶到屏幕上方 1/3 以上的最后一个标题。有标题进出屏幕时重算（窄的观察带会被快速翻页整个跳过，所以看整屏）
-  useEffect(() => {
-    if (!root.current || typeof IntersectionObserver === 'undefined') return;
-    const els = heads.map((h) => root.current!.querySelector<HTMLElement>(`[data-line="${h.line}"]`)).filter((e): e is HTMLElement => !!e);
-    const io = new IntersectionObserver(() => {
-      const top = els.filter((e) => e.getBoundingClientRect().top < window.innerHeight / 3).pop();
-      setCur(top ? Number(top.dataset.line) : null);
+    const update = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      els = doc.querySelectorAll<HTMLElement>('[data-line]');
+      update();
     });
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [heads, root, shown]);
-  // 侧栏目录长：当前项滚到侧栏中间
+    ro?.observe(doc);
+    update();
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro?.disconnect();
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+    };
+  }, [heads, root, shown, path, length]);
   useEffect(() => {
-    const box = side.current;
+    const box = open ? sheet.current : side.current;
     const el = box?.querySelector<HTMLElement>('[aria-current]');
     if (box && el && box.scrollHeight > box.clientHeight) box.scrollTop = el.offsetTop - box.clientHeight / 2;
-  }, [cur]);
+  }, [cur, open]);
   useEffect(() => {
     if (!open) return;
-    close.current?.focus();
+    close.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => e.key === 'Escape' && shut();
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const shut = () => {
     setOpen(false);
-    btn.current?.focus();
+    btn.current?.focus({ preventScroll: true });
   };
   const list = (
     <ol>
       {heads.map((h) => (
         <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
-          <button type="button" aria-current={h.line === cur ? 'location' : undefined} onClick={() => { setOpen(false); jump(h.i); }}>{h.text}</button>
+          <button type="button" aria-current={h === cur ? 'location' : undefined} onClick={() => { setOpen(false); jump(h.i); }}>{h.text}</button>
         </li>
       ))}
     </ol>
   );
   return (
     <>
+      <nav className="dj-reading" aria-label="阅读导航">
+        {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
+        {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
+        <span title={cur?.text}>{cur?.text}</span>
+        <small aria-label={`本篇进度 ${percent}%`}>{percent}%</small>
+        <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
+      </nav>
       {heads.length > 1 && <nav ref={side} className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
-      <div className={`dj-fab${hide && !open ? ' is-hidden' : ''}`}>
-        {heads.length > 1 && <button ref={btn} type="button" className="dj-fab-toc" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
-        {far && <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>回到顶部</button>}
-      </div>
       {open && (
         <>
           <div className="dj-toc-mask" onClick={shut} />
-          <div className="dj-toc-sheet" role="dialog" aria-modal="true" aria-label="本篇目录">
+          <div ref={sheet} className="dj-toc-sheet" role="dialog" aria-modal="true" aria-label="本篇目录">
             <header><b>本篇目录</b><button ref={close} type="button" onClick={shut}>收起</button></header>
             {list}
           </div>
@@ -314,8 +345,9 @@ function Toc({ heads, jump, root, shown }: { heads: Head[]; jump: (i: number) =>
 }
 
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
-export function Markdown({ src, path, links, terms = [], line, section, toc, gz }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean }) {
+export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
   const blocks = useMemo(() => parseMarkdown(src), [src]);
+  const length = useMemo(() => src.trimEnd().split('\n').length, [src]);
   const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text), line: b.line }] : [])), [blocks]);
   // 长篇分段显示；要跳到的那一行（或那一节）所在的块一定先显示出来
   const secAt = section ? heads.find((h) => h.text === section)?.i ?? -1 : -1;
@@ -350,13 +382,22 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz 
   useEffect(() => {
     if (!line || !ref.current) return;
     const els = [...ref.current.querySelectorAll<HTMLElement>('[data-line]')];
-    const hit = els.filter((e) => Number(e.dataset.line) <= line).pop();
+    const hit = ref.current.querySelector<HTMLElement>(`[data-row="${line}"]`) ?? els.filter((e) => Number(e.dataset.line) <= line).pop();
     if (hit) {
-      hit.classList.add('dj-hit');
-      hit.scrollIntoView({ block: 'center' });
+      if (terms.length) hit.classList.add('dj-hit');
+      const frame = requestAnimationFrame(() => {
+        // 先在表内定位行，再把表头带到阅读栏下方。直接滚到 tr 会遮掉表头。
+        const table = hit.closest<HTMLElement>('.dj-table');
+        if (table && hit.dataset.row) {
+          const head = table.querySelector('thead')?.offsetHeight ?? 0;
+          table.scrollTop += hit.getBoundingClientRect().top - table.getBoundingClientRect().top - head - table.clientTop;
+        }
+        (table ?? hit).scrollIntoView({ block: 'start', inline: 'nearest' });
+      });
       // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）
       hit.tabIndex = -1;
       hit.focus({ preventScroll: true });
+      return () => cancelAnimationFrame(frame);
     }
   }, [src, line]);
   const il = (t: string) => inline(t, path, links, terms);
@@ -386,6 +427,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz 
   };
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
+      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} />}
       <div className="dj-md" ref={ref}>
         {fold && (
           <p className="dj-fold-all">
@@ -414,7 +456,6 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz 
           </button>
         )}
       </div>
-      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} />}
     </div>
   );
 }

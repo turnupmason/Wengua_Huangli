@@ -1,0 +1,78 @@
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { handleAlmanacRequest } from '../server/almanac';
+import { PickView, type PickRoute } from '../src/ui/PickView';
+
+function setup(event: PickRoute['event'], date: string | null, member = true) {
+  localStorage.clear();
+  localStorage.setItem('huangli.holiday', '');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-12T14:00:00Z'));
+  vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => {
+    const url = new URL(u, 'http://test');
+    const res = await handleAlmanacRequest({
+      method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null,
+      json: async () => JSON.parse(String(init?.body ?? 'null')),
+    }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member });
+    return new Response(JSON.stringify(res.body), { status: res.status });
+  });
+  let route: PickRoute = { event, month: '2026-12', date, bride: '', groom: '' };
+  const view = render(<PickView initial={route} entitlement={member ? 'member' : 'free'}
+    onRetryEntitlement={() => {}} onRoute={(r) => { route = r; }} />);
+  return { ...view, current: () => route.date, node: (selector: string) => view.container.querySelector<HTMLElement>(selector) };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  localStorage.clear();
+});
+
+it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所选、分享和地址一致', async () => {
+  const { node, getByText, current } = setup('banjia', null);
+  await waitFor(() => expect(current()).toBe('2026-12-24'), { timeout: 8000 });
+  fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(current()).toBeNull());
+  expect(node('.alm-side .leaf-day')).toBeNull();
+  expect(node('.alm-rank-row.is-best')).toBeNull();
+  expect(node('.alm-side')?.textContent).not.toContain('复制文字');
+  fireEvent.click(getByText('换一件事'));
+  fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
+  await waitFor(() => expect(current()).toBe('2026-12-26'));
+  expect(node('.alm-rank-row.is-best')?.textContent).toContain('12月26日');
+  expect(node('#candidates li button[aria-pressed="true"]')?.textContent).toContain('周六');
+  await waitFor(() => expect(node('.alm-side .leaf-day')?.textContent).toBe('26'));
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const old = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  try {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    fireEvent.click(getByText('复制文字'));
+    await waitFor(() => expect(writeText.mock.calls[0]?.[0]).toContain('12月26日'));
+  } finally {
+    if (old) Object.defineProperty(navigator, 'clipboard', old);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+}, 18000);
+
+it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
+  const { node, getByText, current } = setup('anchuang', '2026-12-26');
+  await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('次吉'), { timeout: 8000 });
+  fireEvent.click(getByText('换一件事'));
+  fireEvent.click(getByText('搬家入宅', { selector: '[role=radio]' }));
+  await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('搬家入宅'));
+  expect(current()).toBe('2026-12-26');
+  expect(node('.alm-toast-inline')?.textContent ?? '').not.toContain('不合适');
+}, 12000);
+
+it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
+  const { node, current } = setup('banjia', null, false);
+  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
+  expect(node('.alm-teaser')?.textContent).toContain('可考虑');
+  expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
+  const scroll = vi.fn();
+  node('.alm-side')!.scrollIntoView = scroll;
+  fireEvent.click(node('.alm-teaser-day')!);
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+  fireEvent.click(node('.alm-teaser-day')!);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
+}, 12000);

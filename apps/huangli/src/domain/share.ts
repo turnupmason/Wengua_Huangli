@@ -656,13 +656,17 @@ export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
  * 分享末行的钟点说法（fix16 B2-07，r1·x17 多伦多）：收件人多在国内，「当地」不知是哪里——东八区或选了「按北京时间排」写北京时间；
  * 海外写分享人当地，比北京早／晚几小时（按那一天算，夏令时跟着走）。
  */
-export function clockSay(date?: string): string {
+export function clockSay(date: string): string {
   let cn = false;
   try { cn = localStorage.getItem('huangli.where') === 'cn'; } catch { /* 没有 localStorage（测试、私密窗口） */ }
-  const off = -new Date(date ? `${date.slice(0, 10)}T12:00:00` : Date.now()).getTimezoneOffset();
+  const off = -new Date(`${date.slice(0, 10)}T12:00:00`).getTimezoneOffset();
   if (cn || off === 480) return '时辰按北京时间';
   const d = (480 - off) / 60;
   return `时辰按分享人当地的钟点（比北京${d > 0 ? '晚' : '早'} ${Math.abs(d)} 小时）`;
+}
+/** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
+export function shareClock(date: string, hours?: string): string {
+  return hours && (HOURS_LINE.test(hours) || /^开席不择时：.*\d+–\d+ 点/.test(hours)) ? clockSay(date) : '';
 }
 export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): string {
   const t = todayShare(leaf, hours, taishen, mine, fang, more);
@@ -781,7 +785,8 @@ export function shareText(opts: DayShareOpts): string {
       lines.push(`这天通用的宜忌：${all ? '诸事不宜' : yi.length ? `宜${yi.slice(0, 4).join('、')}${yi.length > 4 ? '等' : ''}` : YI_NONE}${ji.length && !all ? `；忌${ji.slice(0, 4).join('、')}${ji.length > 4 ? '等' : ''}` : ''}`);
     }
   }
-  lines.push(`（问卦•黄历；${h && HOURS_LINE.test(h) ? `${clockSay(date)}；` : ''}传统民俗参考）`); // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
+  const clock = shareClock(date, h);
+  lines.push(`（问卦•黄历；${clock ? `${clock}；` : ''}传统民俗参考）`); // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
   lines.push(url ?? BRAND_URL);
   return follow(lines.join('\n')); // 繁体设置下分享文字也是繁体
 }

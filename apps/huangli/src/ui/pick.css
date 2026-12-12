@@ -1,0 +1,24 @@
+.pick-benefits > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--mo-2);
+  font: 600 var(--fs-sm)/1.6 var(--sn);
+}
+.app .alm-page > .alm-side {
+  scroll-margin-block-start: calc(72px + env(safe-area-inset-top));
+}
+@media (max-width: 680px) {
+  .app .alm-page .alm-teaser {
+    padding: 10px 12px;
+    line-height: 1.55;
+  }
+  .app .alm-page .alm-calnote-go button,
+  .app .alm-page .alm-calnote-go + button {
+    display: inline-flex;
+    margin: 6px 6px 0 0;
+  }
+  .app .alm-page .alm-calnote-go::before {
+    content: "";
+    display: block;
+  }
+}

@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { taishenHeed, taishenMonthWarn, taishenWarn } from '../domain/taishen';
-import { suDup, xzGoodTail, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { suDup, xzGoodTail, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, tzOf, whereCn } from '../services/api';
@@ -244,9 +244,58 @@ function up(hash: string) {
   else location.replace(hash);
 }
 
+// 只比较顺序明确的时辰。按本页的子时写法，子时从前一晚开始。
+// 对手填的具体钟点也能比较，两个时段重叠或含义不清时不猜先后。
+function timeWindow(value: string) {
+  const h = normHour(value.trim());
+  const zhi = hourZhi(h);
+  if (zhi) {
+    if (!h.startsWith(zhi + '时') || hourZhi(h.slice(2))) return null;
+    const mid = ZHI.indexOf(zhi) * 120;
+    return { start: mid - 60, end: mid + 60, label: zhi + '时' };
+  }
+  const clock = /^([01]?\d|2[0-3])(?:[:：]([0-5]\d)|点(?:([0-5]?\d)分?)?)$/.exec(h);
+  if (!clock) return null;
+  const start = Number(clock[1]) * 60 + Number(clock[2] ?? clock[3] ?? 0);
+  return { start, end: start + 1, label: h };
+}
+
+export function timeOrderWarnings(type: KeTypeId, choice: (id: string) => ItemChoice | undefined) {
+  const picked = KE_TYPES[type].items.flatMap(({ id, label }) => {
+    const item = choice(id);
+    const time = item?.hour && timeWindow(item.hour);
+    return item?.date && time ? [{ id, label: label.replace(/（.*?）/g, ''), date: item.date, time }] : [];
+  });
+  return picked.flatMap((a) => picked.flatMap((b) => {
+    if (a.date !== b.date || b.time.end > a.time.start) return [];
+    // 沿用原有用事的先后关系。不能同日的，原有日期提醒已说明。
+    const bound = prevBound(type, b.id, (id) => id === a.id ? a.date : undefined);
+    if (!bound || bound.strict) return [];
+    const custom = a.id === 'banjia' && b.id === 'anchuang' ? '有些地方习惯先安床再入宅，' : '';
+    return [{ ids: [a.id, b.id], text: `${md(a.date)}${b.label}（${b.time.label}）早于${a.label}（${a.time.label}）。${custom}如符合当地习俗，可保留这个顺序。` }];
+  }));
+}
+
+function Edition({ home, onChange }: { home: boolean; onChange: (home: boolean) => void }) {
+  return (
+    <div className="pro-edition" role="radiogroup" aria-label="日课单版本">
+      <label className="pro-check">
+        <input type="radio" name="edition" checked={!home} onChange={() => onChange(false)} />
+        <span>专业版<small>客户用，须填馆号、署名</small></span>
+      </label>
+      <label className="pro-check">
+        <input type="radio" name="edition" checked={home} onChange={() => onChange(true)} />
+        <span>家用版<small>自用，免填馆号、署名</small></span>
+      </label>
+    </div>
+  );
+}
+
 export function ProView({ query, entitlement, onRetryEntitlement }: { query: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   // 第二次回归 O-02：时辰、交节前后、四柱按办事地的钟点（海外默认当地，选了「按北京时间」就按北京；与选日子同一开关）
   setJieShift(proShift);
+  const [startHome, setStartHome] = useState(() => new URLSearchParams(query).get('mode') === 'family');
+  const startedHomeId = useRef<string | null>(null);
   const [list, setList] = useState<Commission[]>(() => loadCommissions());
   // 刚删掉的一份（可撤销）；存不下时提示（第三轮 u5、m2）
   const [trash, setTrash] = useState<Commission | null>(null);
@@ -283,13 +332,16 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   // 第五轮 G-65：新建了什么都没填就退出的，不留一份空委托
   useEffect(() => {
     if (route.c) return;
-    const blank = loadCommissions().filter(isBlank);
+    // 从首页选家用版后直接退出，也算未填写。保留以前已保存的家用委托。
+    const blank = loadCommissions().filter((c) => isBlank(c.id === startedHomeId.current ? { ...c, home: undefined } : c));
+    startedHomeId.current = null;
     if (blank.length) blank.forEach((b) => deleteCommission(b.id)), setList(loadCommissions());
   }, [route.c]);
   const start = (type: KeTypeId) => {
     const now = new Date();
     const c = newCommission(type, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, now);
-    update(c);
+    startedHomeId.current = startHome ? c.id : null;
+    update(startHome ? { ...c, home: true } : c);
     down(proHash(c.id));
   };
   if (open)
@@ -315,12 +367,12 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       <header className="alm-pagehead">
         <div>
           {/* D-0023 第 21 点（G-14）：底栏改「日课单」，入口先说家里自己也能出 */}
-          <p className="alm-kicker">几件事排一张单，家里自己也能出</p>
+          <p className="alm-kicker">挑日期、定时辰，打印或存成图片</p>
           {/* 页面要有 h1（第四轮 L-39） */}
           <h1>日课单</h1>
         </div>
       </header>
-      <p className="pro-intro">一次排好几件事的日子（如纳采、安床、嫁娶，或装修、入伙、安床），逐件挑日子、比较、定日定时，打印或存成图片给家里人看。新建后勾「家用版」，馆号、署名都不用填。择日师傅给客户出单也用这里。只看一件事的，直接到「选日子」。</p>
+      <Edition home={startHome} onChange={setStartHome} />
       {saveErrNote}
       {trash && (
         <p className="pro-undo" role="status">
@@ -334,10 +386,11 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         {NEW_TYPES.map((t) => {
           const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])];
           return (
-            <button key={t} type="button" onClick={() => start(t)}>新建{KE_TYPES[t].label}<small>{isShop(t) && '进去勾要哪几项：'}{xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? ' ' : ''}</Fragment>)}</small></button>
+            <button key={t} type="button" onClick={() => start(t)}><span>新建{KE_TYPES[t].label}</span><small>{isShop(t) && '按需勾选 '}{xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? ' ' : ''}</Fragment>)}</small></button>
           );
         })}
       </div>
+      <p className="pro-intro">新建后可切换版本、勾选要办的事。只挑一天？去<a href="#/pick">选日子</a>。</p>
       {list.length > 0 && (
         <section className="pro-list">
           <h3>本机保存的委托（{list.length}）</h3>
@@ -347,7 +400,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
               <li key={c.id}>
                 <button type="button" onClick={() => down(proHash(c.id))}>
                   <b>{KE_TYPES[c.type].label} · {c.id}</b>
-                  <small>{c.client ? `${c.client} · ` : ''}{c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'}</small>
+                  <small>{c.home ? '家用版' : '专业版'} · {c.client ? `${c.client} · ` : ''}{c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'}</small>
                 </button>
               </li>
             ))}
@@ -427,12 +480,14 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     const m = c.choices[it.id]?.date?.slice(0, 7);
     return m && !monthsOf(it).includes(m) ? [m] : [];
   };
+  const needsBirth = c.type === 'baobao' && !babyDays(c);
+  const canSchedule = member && !needsBirth;
   const ranges = type.items.map((it) => ({
     it,
     zhu: zhuOfItem(it),
     months: monthsOf(it),
-    r: useRange(it.ruleEvent, monthsOf(it), couple, member && c.items.includes(it.id), zhuOfItem(it)), // eslint-disable-line react-hooks/rules-of-hooks
-    extra: useRange(it.ruleEvent, extraOf(it), couple, member && c.items.includes(it.id) && extraOf(it).length > 0, zhuOfItem(it)), // eslint-disable-line react-hooks/rules-of-hooks
+    r: useRange(it.ruleEvent, monthsOf(it), couple, canSchedule && c.items.includes(it.id), zhuOfItem(it)), // eslint-disable-line react-hooks/rules-of-hooks
+    extra: useRange(it.ruleEvent, extraOf(it), couple, canSchedule && c.items.includes(it.id) && extraOf(it).length > 0, zhuOfItem(it)), // eslint-disable-line react-hooks/rules-of-hooks
   }));
   const shanMonths = [...new Set(ranges.filter((x) => x.it.needs.includes('shan')).flatMap((x) => x.months))].sort();
   const houseState = useShan(c.shan?.shan ?? '', c.shan?.jian ?? '', shanMonths, member && c.type === 'zaozang' && c.items.includes('shuzao'));
@@ -441,20 +496,38 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     const x = ranges.find((y) => y.it.id === itemId);
     return x?.r.days?.find((d) => d.date === date) ?? x?.extra.days?.find((d) => d.date === date) ?? null;
   };
+  const birthProblem = '请先填写宝宝生日';
   const problems = finalizeProblems(c);
-  // 缺项点了就跳到要填的那一栏（手机上定稿在页尾，不用再往回翻找）
+  if (needsBirth) problems.unshift(birthProblem);
+  const activeItems = type.items.filter((it) => c.items.includes(it.id));
   const jumpOf = (p: string) => {
+    if (p === birthProblem) return 'pro-baby';
     if (p === '请填写馆号') return 'pro-office';
     if (p === '请填写师傅署名') return 'pro-master';
-    const it = [...KE_TYPES[c.type].items].sort((a, b) => b.label.length - a.label.length).find((i) => p.startsWith(i.label));
-    return it ? `pro-item-${it.id}` : null;
+    if (p === '至少选一项用事') return 'pro-items';
+    if (p.includes('至少要选一方的生肖')) return 'pro-groom';
+    if (p.startsWith('竖造需要房子的坐山')) return c.shan?.shan ? 'pro-house-jian' : 'pro-house';
+    if (p.startsWith('坟背靠的方向')) return 'pro-grave-jian';
+    const it = activeItems.find((i) => p.startsWith(i.label));
+    if (!it) return 'pro-info';
+    if (needsBirth) return 'pro-baby';
+    if (it.needs.includes('couple') && !couple) return 'pro-groom';
+    return p.includes('须写明意见') && judgedOf(it.id, dateOf(it.id) ?? '') ? `pro-note-${it.id}` : `pro-item-${it.id}`;
   };
   const goTo = (id: string) => {
     const el = document.getElementById(id);
-    el?.scrollIntoView({ block: 'center' });
-    if (el instanceof HTMLInputElement) el.focus({ preventScroll: true });
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: el.matches('section') ? 'start' : 'center' });
   };
-  const warns = orderWarnings(c.type, dateOf, !!c.home, c.gongqi);
+  const missing = problems.map(jumpOf);
+  const infoMissing = missing.find((id) => !/^pro-(?:note|item)-/.test(id));
+  const pending = missing.find((id) => /^pro-(?:note|item)-/.test(id));
+  const scheduled = needsBirth ? 0 : activeItems.filter((it) => dateOf(it.id)).length;
+  const warns = [
+    ...orderWarnings(c.type, dateOf, !!c.home, c.gongqi),
+    ...timeOrderWarnings(c.type, (id) => c.items.includes(id) ? c.choices[id] : undefined),
+  ];
   // 定的日子冲到新人、主事人（第四轮 G-08、G-18）：定稿前和先后次序一起再确认一次（G-13 n1）
   // D-0023 第 5、15 点：冲家里其他人只作提醒；宝宝日课冲家里人只印在核对单，这里不列
   // 第六轮 G-16：定的日子（或手填的时辰）没有能用的时辰，也在这里核对；G-70：入宅、安床落在预产期前后一个月
@@ -495,7 +568,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 第七轮 x1：定了日子、没选时辰的，这天时段里没有好时辰（婚嫁「最好」的一天白天只有巳时「平」），单子上写明（同两日比较的「好时辰」，同一个取数）
   const dayHours = type.items.map((it) => {
     const d = c.choices[it.id]?.date;
-    const need = member && c.items.includes(it.id) && !!it.ruleEvent && !!d && !c.choices[it.id]?.hour?.trim() && !['manyue', 'bairi'].includes(it.id);
+    const need = canSchedule && c.items.includes(it.id) && !!it.ruleEvent && !!d && !c.choices[it.id]?.hour?.trim() && !['manyue', 'bairi'].includes(it.id);
     // eslint-disable-next-line react-hooks/rules-of-hooks
     return { it, need, r: useRemote<AlmanacBasisAnswer>(need ? `pro-hours:${d}:${it.ruleEvent}:${coupleKey(couple)}:${zhuKey(zhuOfItem(it))}` : null, () => fetchBasis(d!, it.ruleEvent!, couple ?? undefined, zhuOfItem(it))) };
   });
@@ -508,10 +581,14 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   };
   const allLoaded = ranges.every(({ it, r }) => !c.items.includes(it.id) || !it.ruleEvent || (!!r.days && (!c.choices[it.id]?.date || !!judgedOf(it.id, c.choices[it.id]!.date!)))) && dayHours.every((x) => !x.need || !!x.r.data || !!x.r.error);
   // 内容和上一版一样就不再出新版（第三轮 u1、m2）
-  const next = !problems.length && allLoaded ? withDayHours(finalize(c, judgedOf), dayHoursOf, overseas() ? (whereCn() ? 'cn' : 'local') : undefined) : null;
+  const next = canSchedule && !problems.length && allLoaded ? withDayHours(finalize(c, judgedOf), dayHoursOf, overseas() ? (whereCn() ? 'cn' : 'local') : undefined) : null;
   const last = c.finals[c.finals.length - 1];
   const unchanged = !!(next && last && sameFinal(next.finals[next.finals.length - 1], last));
-  const doFinal = () => next && !unchanged && (!askSure || sure === askSure) && onChange({ ...next, jiaZang: c0.jiaZang, wangRole: c0.wangRole });
+  const doFinal = () => {
+    if (!next || unchanged || (askSure && sure !== askSure)) return;
+    onChange({ ...next, jiaZang: c0.jiaZang, wangRole: c0.wangRole });
+    requestAnimationFrame(() => goTo('pro-versions'));
+  };
   // 从「我家」带入（第三轮 u5：店铺与店主生日）：每一套都列出、写明套名（第四轮 G-29）；婚嫁带两人的生肖与生年（G-04）；
   // 入宅两个人都带：丈夫是宅主、妻子是女主人，以妻子为主的勾上「以女主人为主」（G-27）。在外地出生的先换成北京时间（O-04②）。
   const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return s.length ? s : Object.keys(jia).length ? [jia] : []; }, [jia]);
@@ -598,7 +675,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     <>
       <label>
         <span>{label}</span>
-        <select aria-label={label} value={value?.shan ?? ''} onChange={(e) => onPick({ shan: e.target.value, jian: '' })}>
+        <select id={grave ? 'pro-grave' : 'pro-house'} aria-label={label} value={value?.shan ?? ''} onChange={(e) => onPick({ shan: e.target.value, jian: '' })}>
           <option value="">{grave ? `不知道（坐山待${c.home ? '' : '师傅'}定，先不按坐山筛）` : '请选择'}</option>
           {SHAN_24.map((x) => <option key={x} value={x}>坐{x}山（{grave ? '坟' : '大门'}朝{menXiang(x).dir}）</option>)}
         </select>
@@ -606,7 +683,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {value?.shan && SHAN_JIAN[value.shan] && (
         <label>
           <span>{label}：兼向</span>
-          <select aria-label={`${label}：兼向`} value={value.jian} onChange={(e) => onPick({ shan: value.shan, jian: e.target.value })}>
+          <select id={grave ? 'pro-grave-jian' : 'pro-house-jian'} aria-label={`${label}：兼向`} value={value.jian} onChange={(e) => onPick({ shan: value.shan, jian: e.target.value })}>
             <option value="">请选择</option>
             {SHAN_JIAN[value.shan].map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
@@ -627,7 +704,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : (
           <label>
             <span>{hint(label)}</span>
-            <input type="date" value={b ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
+            <input id={c.type === 'baobao' ? 'pro-baby' : undefined} required={c.type === 'baobao'} type="date" value={b ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
             <ZhDate value={b} />
           </label>
         )}
@@ -648,7 +725,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 第六轮 G-57：先勾要择的事（建房安葬、开业开店进去勾）
   // fix16 C2-35（Z-04 主会话定修）：用事勾选框、各下拉补 aria-label（读屏不只靠外层 label）
   const itemsBox = (
-    <fieldset className="pro-items">
+    <fieldset className="pro-items" id="pro-items" tabIndex={-1}>
       <legend>这次要择的用事</legend>
       {c.type === 'zaozang' && !c.items.length && <p className="pro-why">先勾这次要择的事：起房、上梁选「竖造」，办丧事选「安葬」；勾了才出下面要填的资料。</p>}
       {isShop(c.type) && !c.items.length && <p className="pro-why">先勾这次要择的事：店已装好、只挑开张那天的，勾「开业开张」（要签约、装店门的一起勾）；从签租约、装修到开张一路排的，全部勾上。</p>}
@@ -664,8 +741,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 第六轮 G-01、G-14（D-0023 第 21 点）：家用版不先摆馆号、署名，不问馆址、电话；「客户称呼」叫「单子写给谁」
   const officeFields = (
     <>
-      <label><span>{hint(home ? '抬头（选填，例：某家）' : '馆号')}</span><input id="pro-office" value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? '可留空' : '例：某某堂'} /></label>
-      <label><span>{hint(home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input id="pro-master" value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? '可留空' : '例：某师傅'} /></label>
+      <label><span>{hint(home ? '抬头（选填，例：某家）' : '馆号')}</span><input id="pro-office" required={!home} value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? '可留空' : '例：某某堂'} /></label>
+      <label><span>{hint(home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input id="pro-master" required={!home} value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? '可留空' : '例：某师傅'} /></label>
     </>
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
@@ -680,12 +757,16 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       </header>
       {saveErrNote}
 
-      <section className="pro-card">
+      <nav className="pro-steps" aria-label="日课单步骤">
+        <button type="button" onClick={() => goTo(infoMissing ?? 'pro-info')}>1 资料<small>{infoMissing ? '去补填' : '已齐'}</small></button>
+        <button type="button" onClick={() => goTo(needsBirth ? 'pro-baby' : pending ?? infoMissing ?? `pro-item-${activeItems[0]?.id}`)}>2 排期<small>已定 {scheduled}/{activeItems.length}</small></button>
+        <button type="button" onClick={() => goTo('pro-review')}>3 定稿与打印<small>{unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : '待排期'}</small></button>
+      </nav>
+      <section className="pro-card" id="pro-info" tabIndex={-1}>
         <h3>一、{home ? '要排的事和家里资料' : '委托资料'}</h3>
+        <Edition home={home} onChange={(v) => set({ home: v || undefined })} />
         {itemsBox}
         <div className="pro-form">
-          {/* 第四轮 G-05：家用版馆号、署名选填，客户单不印择日师、盖章处 */}
-          <label className="pro-check pro-wide"><input type="checkbox" checked={home} onChange={(e) => set({ home: e.target.checked || undefined })} />{hint('家用版（家里、公司自己用：不用填馆号、署名，单子不印择日师、盖章处）')}</label>
           {!home && officeFields}
           {!home && <label><span>{hint('馆址（选填，印在客户单上）')}</span><input value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="例：某某路某号" /></label>}
           {!home && <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>}
@@ -703,7 +784,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
                   <div key={k} className="pro-pair">
                     <label>
                       <span>{who}生肖</span>
-                      <select aria-label={`${who}生肖`} value={z} onChange={(e) => set({ couple: { ...cp, [k]: e.target.value, [gzKey]: '' } })}>
+                      <select id={`pro-${k}`} aria-label={`${who}生肖`} value={z} onChange={(e) => set({ couple: { ...cp, [k]: e.target.value, [gzKey]: '' } })}>
                         <option value="">请选择</option>
                         {ZODIAC.map((x) => <option key={x.zhi} value={x.zhi}>属{x.animal}</option>)}
                       </select>
@@ -756,7 +837,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               </select>
             </label>
           )}
-          {(isZhai(c.type) || isShop(c.type) || c.type === 'baobao' || (c.type === 'zaozang' && c.items.includes('shuzao'))) && birthInputs(c.type === 'zaozang' ? '宅主生日（竖造；选填）' : isShop(c.type) ? '店主生日（选填）' : c.type === 'baobao' ? '宝宝生日（选填；满月、百日按它推）' : `${zhaiNames(c)[0]}生日（选填）`, 'zhu')}
+          {(isZhai(c.type) || isShop(c.type) || c.type === 'baobao' || (c.type === 'zaozang' && c.items.includes('shuzao'))) && birthInputs(c.type === 'zaozang' ? '宅主生日（竖造；选填）' : isShop(c.type) ? '店主生日（选填）' : c.type === 'baobao' ? '宝宝生日（排期前必填，按此推算满月和百日）' : `${zhaiNames(c)[0]}生日（选填）`, 'zhu')}
           {/* 第六轮 G-27：填的是亡者还是主祭，单子上照写 */}
           {c.type === 'zaozang' && c.items.includes('anzang') && (
             <label>
@@ -817,7 +898,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
 
       {/* 第七轮 x7、x17：人在海外，日课单就近给「按北京时间」开关（与今日、选日子同一开关）；单子照定稿时的口径写 */}
       {member && overseas() && <WhereLine />}
-      {type.items.filter((it) => c.items.includes(it.id)).map((it, i) => {
+      {activeItems.map((it, i) => {
         const x = ranges.find((y) => y.it.id === it.id)!;
         const grave = it.ruleEvent === 'anzang';
         const pick = c.choices[it.id]?.date;
@@ -829,13 +910,24 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         return <ItemPanel key={it.id} n={i + 2} it={it} c={c} hourWho={hourWho} follow={followOf(it)} bound={candBound(c, it.id, dateOf)} cap={candCap(c, it.id, dateOf)} retryPicked={x.extra.retry} dateOf={dateOf} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.days} next={x.r.next} nextDown={x.r.nextDown} error={x.r.error} onRetry={x.r.retry} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => setChoice(it.id, p)} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days, zhu: y.zhu, from: c.type === 'baobao' ? candBound(c, y.it.id, () => undefined) : undefined }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
       })}
 
-      <section className="pro-card">
+      <section className="pro-card" id="pro-review" tabIndex={-1}>
         <h3>定稿与打印</h3>
+        {!needsBirth && scheduled > 0 && (
+          <div className="pro-summary">
+            {activeItems.map((it) => {
+              const ch = c.choices[it.id];
+              return <button type="button" key={it.id} onClick={() => goTo(`pro-item-${it.id}`)}>
+                <b>{it.label}</b>
+                <span>{ch?.date ? `${dateLabel(ch.date)} · ${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}` : '去定日'}</span>
+              </button>;
+            })}
+          </div>
+        )}
         {problems.length > 0 ? (
           <>
             <ul className="pro-problems">{problems.map((p) => {
               const id = jumpOf(p);
-              return <li key={p}>{id ? <button type="button" onClick={() => goTo(id)}>{p}</button> : p}</li>;
+              return <li key={p}><button type="button" onClick={() => goTo(id)}>{p}</button></li>;
             })}</ul>
             {/* 第四轮 G-41：定稿键灰着时说清怎么办 */}
             {/* 第五轮 G-20：免费版看不到候选、自定日期 */}
@@ -853,7 +945,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : unchanged ? (
           <p className="pro-why">第 {last!.version} 版定稿后没有改动；要改日期、时辰或意见，改完再定稿。</p>
         ) : (
-          <p className="pro-why">资料齐全，可以定稿。定稿后的单子以后重印，内容不变。</p>
+          <p className="pro-why">{next ? '资料齐全，可以定稿。定稿后的单子以后重印，内容不变。' : member ? '请等各项资料齐全后定稿。' : '确认会员资格后可定稿。已定稿的版本可直接打印。'}</p>
         )}
         {/* 第七轮 R3（k21）：定稿前把新人生肖照单子上的写法再摆一次，防新郎新娘填反 */}
         {!problems.length && !unchanged && c.type === 'marriage' && c.couple && (c.couple.bride || c.couple.groom) && <p className="pro-why">新人：{coupleText(c.couple)}{c.print.couple ? `，${home ? '单子' : '客户单'}上照此印` : ''}；新郎、新娘请别填反。</p>}
@@ -866,21 +958,24 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
         </button>
         {/* 第五轮 G-30：定稿键灰着，就近说为什么 */}
-        {!unchanged && (problems.length > 0 ? <p className="pro-why" role="note">定稿键要等上面列的 {problems.length} 项补齐才能点。</p> : !next ? <p className="pro-why" role="note">正在取各项的资料，取到就能定稿。</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">先勾定稿键上面的「已核对」，定稿键才能点。</p> : null)}
+        {!unchanged && member && (problems.length > 0 ? <p className="pro-why" role="note">定稿键要等上面列的 {problems.length} 项补齐才能点。</p> : !next ? <p className="pro-why" role="note">正在取各项的资料，取到就能定稿。</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">先勾定稿键上面的「已核对」，定稿键才能点。</p> : null)}
         {c.finals.length > 0 && (
-          <ul className="pro-versions">
-            {[...c.finals].reverse().map((v) => (
-              <li key={v.version}>
-                <b>第 {v.version} 版</b> · {atText(v.at)}
-                {reprintNote(v) && <small className="pro-warn">{reprintNote(v)}</small>}
-                <span>
-                  {/* 第六轮 G-01：家用版叫「日课单」「核对单」 */}
-                  <button type="button" onClick={() => onPrint({ kind: 'client', v: v.version })}>{home ? '日课单' : '客户日课表'}</button>
-                  <button type="button" onClick={() => onPrint({ kind: 'master', v: v.version })}>{home ? '核对单' : '师傅核对单'}</button>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <h4 id="pro-versions" tabIndex={-1}>选择已定稿的版本，预览、打印或存图</h4>
+            <ul className="pro-versions">
+              {[...c.finals].reverse().map((v) => (
+                <li key={v.version}>
+                  <b>第 {v.version} 版</b> · {atText(v.at)}
+                  {reprintNote(v) && <small className="pro-warn">{reprintNote(v)}</small>}
+                  <span>
+                    {/* 第六轮 G-01：家用版叫「日课单」「核对单」 */}
+                    <button type="button" onClick={() => onPrint({ kind: 'client', v: v.version })}>{v.home ? '日课单' : '客户日课表'}</button>
+                    <button type="button" onClick={() => onPrint({ kind: 'master', v: v.version })}>{v.home ? '核对单' : '师傅核对单'}</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         {askDel ? (
           <div className="pro-delask" role="alert">
@@ -1197,7 +1292,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
     setTimeout(() => document.getElementById(`cand-${it.id}-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0);
   };
   return (
-    <section className="pro-card" id={`pro-item-${it.id}`}>
+    <section className="pro-card" id={`pro-item-${it.id}`} tabIndex={-1}>
       <h3>{cn}、{it.label}</h3>
       {/* 第六轮 G-05：这一项怎么挑的说明折起来 */}
       <details className="pro-minnan"><summary>这一项怎么挑（点开看）</summary><small>{home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note}</small></details>
@@ -1214,10 +1309,10 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
       {!it.ruleEvent ? (
         <div className="pro-form">
           <label><span>师傅自定日期</span><input type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
-          <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
+          <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
         </div>
       ) : needCouple ? (
-        <p className="alm-state">先在委托资料里选好男方、女方生肖。</p>
+        <p className="alm-state">先在资料里选男方或女方生肖，至少选一方。</p>
       ) : !member ? (
         // fix16 C2-05：免费版勾了用事，这一项不留白
         <p className="pro-why">开通会员后，这里列这一项的候选日子、可以定日。</p>
@@ -1320,7 +1415,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
       {/* fix16 C2-03：定的那天卡上已写了「先后：这天晚于……」的，下面不再逐条说一遍（定稿区仍列） */}
       {warns.filter((w) => !(w.pair && choice.date && orderClash(c.type, it.id, choice.date, dateOf).length)).map((w) => <p key={w.text} className="pro-warn" role="note">先后次序：{w.text}</p>)}
       {/* 第六轮 G-05：还没定日子时不摆时辰、理由、意见几栏（页面太长）；待考证的照摆 */}
-      {(choice.date || !it.ruleEvent) && (
+      {!noBirth && (choice.date || !it.ruleEvent) && (
       <div className="pro-form">
         <label>
           <span>{hint('时辰（可留空）')}</span>
@@ -1342,7 +1437,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           </>
         )}
         {it.ruleEvent && (
-          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（可留空）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
+          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（可留空）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
         )}
       </div>
       )}
@@ -1503,7 +1598,11 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
   const running = `${home ? '' : `委托 ${c.id} · `}第 ${v.version} 版定稿 · ${day}${tw ? `（${minguo(ymd(new Date(v.at)), true)}）` : ''}`;
   // 按日期先后排（同日保持用事次序）
   const items = [...v.items].sort((a, b) => a.date.localeCompare(b.date));
-  const warns = orderWarnings(c.type, (id) => v.items.find((x) => x.itemId === id)?.date, home, c.gongqi);
+  const snapshot = (id: string) => v.items.find((x) => x.itemId === id);
+  const warns = [
+    ...orderWarnings(c.type, (id) => snapshot(id)?.date, home, c.gongqi),
+    ...timeOrderWarnings(c.type, snapshot),
+  ];
   // 朝向／坐山与主事人生年（第三轮 u2 G：快照里有才印；旧版本只有造葬的坐山）
   const door = isShop(c.type) ? '店门' : '大门';
   const places = c.type === 'zaozang' ? ('fen' in v ? [v.shan && `房子${shanText(v.shan)}`, v.fen && `坟${shanText(v.fen)}`] : [v.shan && shanText(v.shan)]) : [v.shan && `${door}朝${menXiang(v.shan.shan).dir}（${shanText(v.shan)}）`];

@@ -33,7 +33,7 @@
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
 .app .leaf-top { background: var(--zhu-bg); }
-.app .leaf-day { font-weight: 900; font-size: clamp(6.5rem, 30vw, 9.25rem); }
+.app .leaf-day { font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
 .app .leaf-day.is-weekend { color: var(--mo); } /* 周末不再标红：红只说凶 */
 .app .leaf-gz b { color: var(--jin); }
 .app .leaf-yiji i { border-radius: 4px; font-weight: 900; }
@@ -87,10 +87,7 @@
 .app .app-seg-row button[aria-pressed='true'] { background: var(--leaf); color: var(--mo); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); font-weight: 600; }
 .app .app-fs-menu .app-fs-done { margin-top: 4px; justify-content: center; text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 
-/* ---------- 选日子顶上的分段：按事挑日子 / 专项推算 ---------- */
-.app .app-seg { display: grid; grid-template-columns: 1fr 1fr; max-width: 420px; margin: 0 0 14px; padding: 3px; border-radius: 12px; background: var(--rule); }
-.app .app-seg a { display: grid; place-items: center; min-height: 42px; border-radius: 9px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); }
-.app .app-seg a[aria-current='page'] { background: var(--leaf); color: var(--mo); font-weight: 600; box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); }
+
 
 /* ---------- 底栏：四格（今日、选日子、日课单、典籍），选中的那格墨色加粗 ---------- */
 @media (max-width: 680px) {
@@ -153,7 +150,7 @@
 .share-preview-btns button.is-plain { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 
 /* ---------- 今日页细节（逐屏过一遍） ---------- */
-/* 「换」是文字链接，不要框 */
+/* 「编辑」是文字链接，不要框 */
 .app .today-often > p .today-often-edit { background: none; border: 0; }
 /* 总评下面的冲谁、好时辰：和总评一样靠左，一条细线隔开，读起来是一组「今天的事实」 */
 .app .leaf-body .leaf-chong-top, .app .leaf-body .leaf-hours { text-align: left; justify-content: flex-start; }
@@ -248,7 +245,6 @@
 
 /* ---------- 选日子：选事 ---------- */
 /* 顶上分段已经写了「按事挑日子」，小标题和「选一件要办的事」重复，收掉；说明留着 */
-.app .app-main:has(.app-seg) .alm-pagehead .alm-kicker { display: none; }
 .app .alm-label b { display: none; }
 .app .alm-pagehead h2 { font-weight: 700; letter-spacing: 0.04em; }
 /* 分组是筛选（胶囊、小一号），事项是要点的选项（方块，大一号），一眼分得开 */
@@ -605,8 +601,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   .app .today-page .leaf-sum { font-size: var(--fs-sm); line-height: 1.5; }
 }
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-day { font-size: 2.5rem; } }
-/* U-2：常看的几件一件都不收起。手机上「今天常看的」小字、常看按钮、「换」、「更多 ›」排成一股，放不下折到第二行；
-   原来左边一列标题、右边一列「更多」把按钮挤到 170px 宽，只露得下 1 件。其它快捷事项只补在「换」那一行的空处（TodayView fit） */
+/* U-2：常看的几件一件都不收起。手机上「今天常看的」小字、常看按钮、「编辑」、「全部 ›」排成一股，放不下折到第二行；
+   原来左边一列标题、右边一列「更多」把按钮挤到 170px 宽，只露得下 1 件。其它快捷事项只补在「编辑」那一行的空处（TodayView fit） */
 @media (max-width: 680px) {
   .app .today-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
   .app .today-hero > p { flex: none; margin: 0 2px 0 0; }
@@ -617,7 +613,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   .app .today-hero button.more { min-height: 40px; padding: 0 6px; }
   .app .today-page, .app .today-main { gap: 10px; }
 }
-/* fix16 A01：iPhone 17 宽（≤420）常看存满 5 件（或 4 件＋满月）原来折三行（「换」「更多 ›」单占一行），挤掉首屏宜栏第一行：
+/* fix16 A01：iPhone 17 宽（≤420）常看存满 5 件（或 4 件＋满月）原来折三行（「编辑」「全部 ›」单占一行），挤掉首屏宜栏第一行：
    按钮左右留白 8px，左边小字只写「常看的」（哪天看下面日子一行），排成两行 */
 @media (max-width: 420px) {
   .app .today-hero button:not(.more) { padding: 0 8px; }
@@ -667,3 +663,78 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .zl-clock li > span { text-align: center; }
 /* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
 html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 13px; }
+
+/* 频道共用。安全区加在内容内侧，不缩小横屏的可滚区域。 */
+@media screen {
+  .app :is(button, a, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--mo);
+    outline-offset: 2px;
+    scroll-margin-block: 88px 100px;
+  }
+  .app .app-tabbar a[aria-current='page'] { background: var(--zhu-soft); font-weight: 600; }
+  .app .today-page .leaf-yiji i { font-size: min(var(--fs-xl), 22px); line-height: 1; }
+  .app .leaf-chong-top button:not([class]) { margin-block: -4px 4px; min-height: 44px; }
+  .app .acct-body, .app .alm-jia-small { overflow-wrap: anywhere; }
+  .app input[type=file] { max-width: 100%; }
+  .app .today-hero button { white-space: nowrap; }
+}
+@media screen and (min-width: 681px) {
+  .app .today-hero { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0; }
+  .app .today-hero > p:first-child { margin: 0; }
+  .app .today-hero .today-quick { flex: 1 1 360px; align-items: center; }
+  .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex-basis: 100%; margin: 0; }
+  .app .today-hero button { padding-inline: 12px; }
+  .app .today-hero button.more { margin-left: auto; }
+  .app .app-main, .app .app-head {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+}
+@media screen and (min-width: 681px) and (max-width: 999px) {
+  .app .app-tabs a { padding-inline: 7px; font-size: min(16px, var(--fs-md)); }
+  .app .app-head { column-gap: 4px; }
+  .app .app-brand { font-size: min(18px, var(--fs-lg)); }
+}
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .app .app-head { padding-block: env(safe-area-inset-top) 0; }
+  .app .app-main { padding-top: 8px; }
+  .app .today-page { gap: 8px; }
+  .app .today-hero { padding-block: 5px; }
+  .app .app-fs-menu { max-height: calc(100dvh - 56px); overflow-y: auto; }
+}
+@media (pointer: coarse) {
+  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, 1rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, .app * { scroll-behavior: auto !important; }
+  .app *, .app *::before, .app *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+}
+.app .today-quick b[data-tier] { display: inline-block; line-height: 1.35; padding-block: 1px; }
+.app .today-quick b.is-yi { background: var(--ji-bg); }
+.app .today-quick b:is([data-tier='凶'], [data-tier='大凶']) { color: var(--xiong); background: var(--xiong-bg); }
+@media screen and (max-width: 680px) {
+  .app .today-quick button { flex: 1 0 auto; }
+  .app .today-hero .today-quick button.more { flex-grow: 0; }
+  .app .today-page .leaf-body { --lb-g: 22px; }
+  .app .today-page .leaf-gz { display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: .94rem; }
+  .app .today-page .leaf-gz > * { white-space: nowrap; }
+  .app .today-page .leaf-week { text-wrap: balance; }
+}
+@media screen and (min-width: 681px) and (max-height: 480px) {
+  .app .today-page .leaf-top { padding-block: 4px; min-height: 0; }
+  .app .today-page .leaf-body {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px;
+    padding-top: 10px;
+  }
+  .app .today-page .leaf-body > * { grid-column: 1 / -1; }
+  .app .today-page .leaf-body > .leaf-day {
+    grid-column: 1; grid-row: span 2; margin: 0; font-size: 56px; line-height: 1; align-self: center;
+  }
+  .app .today-page .leaf-body > :is(.leaf-week, .leaf-gz) { grid-column: 2; margin: 0; text-align: left; }
+  .app .today-page .leaf-tags { margin-top: 4px; }
+  .app .today-page .leaf-sum { margin-top: 6px; font-size: var(--fs-md); }
+}
+
+.app .leaf-hours .today-past { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--mo-2); font: var(--fs-sm)/1.45 var(--sn); }
+.app .leaf-hours .today-past button { margin: 0; padding: 0 8px; min-height: 44px; }
+.app .today-page .leaf-hours:has(.today-past) { flex-wrap: wrap; }

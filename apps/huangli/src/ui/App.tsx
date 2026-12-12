@@ -1,5 +1,5 @@
 /**
- * 问卦•黄历 应用外壳：底栏今日、选日子（含专项推算）、日课单、典籍（D-0023：「出日课」改「日课单」，家里也能出，人人可见）。
+ * 问卦•黄历 应用外壳：底栏今日、选日子、推算、日课单、典籍（D-0023：「出日课」改「日课单」，家里也能出，人人可见）。
  * 路由用 # 片段（同一份构建可放在任意静态主机与将来的原生壳里），链接可直接分享：
  *   #/today?d=2026-12-05
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
@@ -126,6 +126,11 @@ function Display() {
   useLayoutEffect(() => setLang(l, saved), [l, saved]);
   // 点菜单外面就收起
   const wrap = useRef<HTMLSpanElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const finish = () => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
   useEffect(() => {
     if (!open) return;
     const off = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
@@ -138,8 +143,9 @@ function Display() {
     };
   }, [open]);
   return (
-    <span ref={wrap} className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <button type="button" className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
+    <span ref={wrap} className="app-fs-wrap" onKeyDown={(e) => open && e.key === 'Escape' && finish()}
+      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <button type="button" ref={trigger} className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
         <span aria-hidden="true">Aa</span>
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
@@ -151,12 +157,12 @@ function Display() {
               <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>
             ))}
           </span>
-          <p>字体</p>
+          <p>字形</p>
           <span role="group" aria-label="简繁" className="app-seg-row">
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
-          <button type="button" className="app-fs-done" onClick={() => setOpen(false)}>好了</button>
+          <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
       )}
     </span>
@@ -247,13 +253,6 @@ export function App() {
         )}
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
-        {/* 改版：推算并进选日子，顶上分两段（按事挑日子、专项推算），底栏少一格 */}
-        {(tab === 'pick' || tab === 'tuisuan') && (
-          <nav className="app-seg" aria-label="选日子的方式">
-            <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>按事挑日子</a>
-            <a href="#/tuisuan" aria-current={tab === 'tuisuan' ? 'page' : undefined} title="起名、八字合婚、解梦、房子朝向配日子">专项推算</a>
-          </nav>
-        )}
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
@@ -294,17 +293,16 @@ export function App() {
 const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
+  { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、合婚、解梦和坐向择日', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM16 7l-2 7-6 3 2-7zM10 10l4 4' },
   { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师傅承接委托、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
 ];
 
 function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
-  // 推算在选日子里，所以在推算页时「选日子」亮着
-  const on = tab === 'tuisuan' ? 'pick' : tab;
   return (
     <>
       {CHANNELS.map((c) => (
-        <a key={c.page} href={c.href} title={c.hint} aria-current={on === c.page ? 'page' : undefined}>
+        <a key={c.page} href={c.href} title={c.hint} aria-current={tab === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={c.icon} />

@@ -37,11 +37,14 @@ function JiaIO() {
   return (
     <details className="alm-jia-fine">
       <summary>换手机：导出、导入「我家」</summary>
-      <p className="alm-jia-small">导出的文件存在这台设备上，含生日、称呼，请妥善保管；在新手机上导入，会加在已有的几套后面（一样的不重复加，最多 {MAX_SETS} 套）。</p>
+      <p className="alm-jia-small">「我家」不会随账号同步。换手机前请导出备份，文件里有生日和称呼，请妥善保管。导入时保留原资料，跳过重复项，最多 {MAX_SETS} 套。</p>
       {store.sets.length > 0 && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已导出 ${store.sets.length} 套。`); }}>导出我家资料</button>}
       <label className="alm-jia-small">
         导入我家资料
-        <input type="file" accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; doImport(await f?.text()); }} />
+        <input type="file" accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
+          if (!f) return;
+          try { doImport(await f.text()); }
+          catch { setMsg('读取失败，请检查文件后重新选择。'); } }} />
       </label>
       {msg && <p className="alm-jia-small" role="status">{msg}</p>}
     </details>

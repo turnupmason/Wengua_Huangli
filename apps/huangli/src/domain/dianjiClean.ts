@@ -234,6 +234,21 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     }
     return cleanText(l, titles, strict);
   });
+  // 页码和编校编号在 cleanText 中剔除后，可能留下空的加粗标记。
+  // 只整理知识稿里的残句，表内空格留给下一步清理，原稿、引用行号不变。
+  if (strict) {
+    let fenced = false;
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].startsWith('```')) fenced = !fenced;
+      if (fenced || !out[i].includes('****')) continue;
+      out[i] = out[i]
+        .replace(/正文止于\s*\*{4}\s*[；;。]?/g, '')
+        .replace('附录从 **** 起，先讲', '附录先讲')
+        .replace('下册封面在 ****（题「下冊」）', '下册封面题「下冊」')
+        .replace(/^\*{4} 从 开头推断，/, '据篇首推断，')
+        .replace(/\*{4}：/g, '');
+    }
+  }
   // 清理后整列空白的列、整行空白的行去掉（表头可以空，如《八字合婚》纳音表）
   eachTable(out, (_h, body) => body.length > 0 && body.every((c) => !c));
   // 标题下面一直到下一个同级标题都空了，标题也去掉

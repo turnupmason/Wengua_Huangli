@@ -6,6 +6,15 @@ import AuthenticationServices
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
+        // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
+        let paper = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 23/255, green: 31/255, blue: 29/255, alpha: 1)
+                : UIColor(red: 248/255, green: 245/255, blue: 236/255, alpha: 1)
+        }
+        view.backgroundColor = paper
+        bridge?.webView?.backgroundColor = paper
+        bridge?.webView?.scrollView.backgroundColor = paper
     }
 }
 
@@ -19,11 +28,15 @@ public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationCont
     private var pending: CAPPluginCall?
 
     @objc func authorize(_ call: CAPPluginCall) {
-        pending = call
-        let request = ASAuthorizationAppleIDProvider().createRequest()
-        request.requestedScopes = [.email, .fullName]
-        request.nonce = call.getString("nonce")
         DispatchQueue.main.async {
+            guard self.pending == nil else {
+                call.reject("正在通过 Apple 登录，请先完成这次登录。")
+                return
+            }
+            self.pending = call
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            request.requestedScopes = [.email, .fullName]
+            request.nonce = call.getString("nonce")
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
             controller.presentationContextProvider = self

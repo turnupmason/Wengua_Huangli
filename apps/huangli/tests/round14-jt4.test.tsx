@@ -275,7 +275,7 @@ describe('J7：常看那一排只放常看（带等级）、宝宝满月（带�
     for (const jia of [X19, X16, undefined]) {
       const r = await today('2026-12-13', { jia });
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
-      expect(btns.filter((t) => !/^(出远门|理发|签约|搬家|满月)/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
+      expect(btns.filter((t) => !/^(出远门|理发|签约|搬家|满月)/.test(t) && t !== '编辑' && t !== '全部 ›')).toEqual([]);
       if (jia === X19) expect(btns[0]).toMatch(/^满月(上吉|次吉|平|凶|大凶)$/); // fix16 A01：常看一排写「满月」
       r.unmount();
     }
@@ -472,7 +472,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
-      expect(btns.filter((t) => !/(上吉|次吉|平|凶|大凶)$/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
+      expect(btns.filter((t) => !/(上吉|次吉|平|凶|大凶)$/.test(t) && t !== '编辑' && t !== '全部 ›')).toEqual([]);
       r.unmount();
     }, 30000);
   }

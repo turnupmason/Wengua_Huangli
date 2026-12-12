@@ -1,0 +1,24 @@
+.dj-tool .dj-scope {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--jin);
+  background: var(--leaf);
+  color: var(--mo);
+  font: var(--fs-md)/1.65 var(--sn);
+}
+.dj-tool .dj-count {
+  display: block;
+  text-align: end;
+  color: var(--mo-3);
+  font: var(--fs-sm)/1.5 var(--sn);
+  font-variant-numeric: tabular-nums;
+}
+.dj-tool .dj-zx-best .dj-neutral {
+  background: var(--card);
+  border-color: var(--rule-2);
+}
+.dj-tool .dj-book-lines > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}

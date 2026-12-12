@@ -45,11 +45,11 @@ describe('B2-04 美国补假不套两层括号', () => {
 });
 
 describe('B2-01、B2-02 只看周末和假日', () => {
-  it('空了按标没标假日说；最吉卡那天是工作日的说它也隐去了', () => {
+  it('空了按标没标假日说，筛选后不再提示最吉卡还保留工作日', () => {
     const s = src('ui/PickView.tsx');
     expect(s).toContain("`这个月没有落在${wkWord}的，取消可看全部`");
     expect(s).not.toContain("'这个月没有落在周末的，取消可看全部'");
-    expect(s).toContain('上面「${bestTag}」的${bestHid.map((d) => md(d.date)).join(\'、\')}也在内');
+    expect(s).not.toContain('上面「${bestTag}」的${bestHid.map((d) => md(d.date)).join(\'、\')}也在内');
   });
 });
 

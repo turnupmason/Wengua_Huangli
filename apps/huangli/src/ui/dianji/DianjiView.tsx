@@ -13,7 +13,7 @@ import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
-import { Markdown, type MdLinks } from './Markdown';
+import { Markdown, readingPosition, type MdLinks } from './Markdown';
 import { dayGz } from '../../domain/ganzhi';
 
 /** 本机的今天（YYYY-MM-DD）。 */
@@ -151,6 +151,20 @@ function BookList({ books }: { books: DianjiBook[] }) {
 /** 六壬、奇门、七政、日本历注这类专门的书排到后面、默认收起，首页不那么长（第三轮 m1、m5、y4）。 */
 const DEEP_FIELDS = ['liuren', 'qimen', 'tianwen', 'daojiao', 'riben'];
 
+function ContinueReading({ index }: { index: DianjiIndex }) {
+  const pos = readingPosition();
+  const book = pos && bookOf(index, pos.path);
+  if (!book || !pos) return null;
+  const doc = book.docs.find(d => d.path === pos.path);
+  return (
+    <a className="dj-continue" href={docHref(book.id, pos.path, `&l=${pos.line}`)}>
+      <b>继续阅读</b>
+      <span>{book.title}{doc && doc.title !== book.title && ` · ${doc.title}`}</span>
+      <small>{pos.percent}% ›</small>
+    </a>
+  );
+}
+
 function Home({ ctx }: { ctx: Ctx }) {
   const idx = ctx.index;
   const lixue = idx && lixueNote(idx);
@@ -179,10 +193,11 @@ function Home({ ctx }: { ctx: Ctx }) {
           {idx && bookCount(idx)}
         </p>
         <SearchBox />
+        {idx && <ContinueReading index={idx} />}
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到「选日子」顶上的<span className="nobr">「<a className="dj-inline" href="#/tuisuan">专项推算</a>」。</span>{FREE_DOCS}。
-        {/* fix16 F-16：和上一句的「专项推算」链接分两行，两个链接的点按区不上下叠 */}
+        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>{FREE_DOCS}。
+        {/* fix16 F-16：和上一句的「推算」链接分两行，两个链接的点按区不上下叠 */}
         {lixue && <span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span>}
       </p>
       {!idx && <IndexWait ctx={ctx} />}
@@ -251,7 +266,7 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
   );
 }
 
-function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
+function Reader({ path, ctx, terms, line, section, back }: { back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const trial = isTrialDoc(ctx.index, path);
   const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
   const { data, error } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
@@ -263,7 +278,7 @@ function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; t
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -277,7 +292,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const [prev, next] = [b.docs[at - 1], b.docs[at + 1]];
   const terms = (q.get('h') ?? '').split(/\s+/).filter(Boolean);
   const tool = TOOLS.find((t) => t.id === TOOL_OF_BOOK[b.id]);
-  const back = terms.length ? lastSearch() : null;
+  const saved = terms.length ? lastSearch() : null;
+  const back = saved && (!saved.hit || saved.hit === location.hash) ? saved : null;
   const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
   const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{t}</a></li>)}</ol>;
@@ -333,7 +349,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
           <h2>{b.docs[at]?.title}</h2>
-          <Reader path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
+          <Reader back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {prev ? <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇</small>{prev.title}</a> : <span />}
@@ -356,12 +372,12 @@ const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
 };
 /** 从检索结果点进原文前记下地址与滚动位置；回来时（浏览器返回或「回到检索结果」）滚回原处。 */
 const POS = 'dj-search-pos';
-const savePos = () => {
+const savePos = (a: HTMLAnchorElement) => {
   try {
-    sessionStorage.setItem(POS, JSON.stringify({ h: location.hash, y: window.scrollY }));
+    sessionStorage.setItem(POS, JSON.stringify({ h: location.hash, y: window.scrollY, hit: a.hash, top: a.getBoundingClientRect().top }));
   } catch { /* 无痕模式等存不了：只是回来不能滚回原处 */ }
 };
-function lastSearch(): { h: string; y: number } | null {
+function lastSearch(): { h: string; y: number; hit?: string; top?: number } | null {
   try {
     const p = JSON.parse(sessionStorage.getItem(POS) ?? 'null');
     return typeof p?.h === 'string' && p.h.startsWith('#/dianji/search?') ? p : null;
@@ -400,7 +416,16 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   }, [ready]);
   useEffect(() => {
     const pos = ready && lastSearch();
-    if (pos && pos.h === location.hash) window.scrollTo(0, pos.y);
+    if (!pos || pos.h !== location.hash) return;
+    // 字号、简繁切换后列表高度会变。恢复同一条结果相对视窗的位置和焦点。
+    const frame = requestAnimationFrame(() => {
+      const hit = [...document.querySelectorAll<HTMLAnchorElement>('.dj-hits a')].find(a => a.hash === pos.hit);
+      if (hit && typeof pos.top === 'number') {
+        window.scrollBy(0, hit.getBoundingClientRect().top - pos.top);
+        hit.focus({ preventScroll: true });
+      } else window.scrollTo(0, pos.y);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [ready]);
   const terms = q.split(/\s+/).filter(Boolean);
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
@@ -518,7 +543,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                   <ul>
                     {hits.map((h, k) => (
                       <li key={h.line}>
-                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={savePos}>
+                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
                           {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{h.heading}</small>}
                           {h.rows > 1 ? (

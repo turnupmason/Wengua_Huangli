@@ -3,7 +3,7 @@
  */
 import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { BRAND_URL, HOURS_LINE, clockSay, yiBody, dateLabel, dayShareLines, fixedDay, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { BRAND_URL, shareClock, yiBody, dateLabel, dayShareLines, fixedDay, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 
@@ -14,7 +14,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 const QR = 340;
 export const QR_H = QR + 80;
 /** 图底一行（第四轮 O-10）：有时辰的写明哪里的钟点（fix16 B2-07）；海外那句长，后半句缩短免得出图。 */
-const footNote = (hours: boolean) => { const ck = hours ? clockSay() : ''; return ck ? `${ck}，${ck === '时辰按北京时间' ? '传统择日为民俗文化参考' : '传统民俗参考'}` : '传统择日为民俗文化参考'; };
+const footNote = (ck: string) => ck ? `${ck}，${ck === '时辰按北京时间' ? '传统择日为民俗文化参考' : '传统民俗参考'}` : '传统择日为民俗文化参考';
 /** 在 (cx 居中, y 顶) 画二维码，下面写一行「扫码看这一天」。 */
 export function drawQr(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, caption = '扫码打开这一天') {
   const q = qrcode(0, 'M');
@@ -37,6 +37,8 @@ export function drawQr(ctx: CanvasRenderingContext2D, text: string, cx: number, 
 }
 
 export interface ShareImageContent {
+  /** 用所选日的时差，避免夏令时跨季时图和文字不一致。 */
+  clock: string;
   date: string;
   week: string;
   lunar: string;
@@ -73,7 +75,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x);
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note?.slice(0, NOTE_MAX), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note?.slice(0, NOTE_MAX), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
@@ -208,15 +210,18 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(footNote(x.lines.some((l) => HOURS_LINE.test(l))), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(footNote(x.clock), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, red);
 }
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
 
-export type TodayImageContent = TodayShare & { url: string; qr?: string };
+export type TodayImageContent = TodayShare & { clock: string; url: string; qr?: string };
 // 图上印品牌网址 wengualabs.com/huangli（D-0022 第 34 点，E-22）；二维码是这一天的链接（E-10）
-export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => ({ ...todayShare(...a), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) });
+export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => {
+  const data = todayShare(...a);
+  return { ...data, clock: shareClock(a[0].date, data.hours), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
+};
 
 /**
  * 今日卡竖图：日期、农历、总评、宜、忌、好时辰，底下印品牌网址。版式与「把这一天告诉家人」一致。
@@ -286,7 +291,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(footNote(!!x.hours), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(footNote(x.clock), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, INK);
 }
 
