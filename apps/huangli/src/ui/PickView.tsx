@@ -14,7 +14,7 @@ import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } fr
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqi';
 import { HOURS_LINE, fixedDay, hunSaid, snapChongLine, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
-import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
+import { afterLabel, guSuName, bannedHours, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX, dayImageFile, shareImageContent } from '../domain/shareImage';
 import { BLACK_OK, wgFreeLine, softJi, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 import { KID_SPAN, bestWhy, compareWith, wgSay, dayTags, kidOrder, lateHead, rankMonth } from '../domain/rank';
@@ -1829,7 +1829,7 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
             const hourBan = cautions.map((c) => /时辰不要选(\S)时，否则(?:凑成|犯)「(.+?)」/.exec(c)).filter((x): x is RegExpExecArray => !!x);
             const restCau = cautions.filter((c) => !/时辰不要选\S时，否则/.test(c));
             const cauLines: WhyLine[] = [
-              ...(hourBan.length ? [{ mark: '·', text: `留意：这天时辰不要选${[...new Set(hourBan.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(hourBan.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? '新娘本命的孤辰寡宿' : x[2])))].join('、')}）`).join('、')}（按《剋择讲义》看新娘的出生年）`, note: true }] : []),
+              ...(hourBan.length ? [{ mark: '·', text: `留意：这天时辰不要选${[...new Set(hourBan.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(hourBan.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? guSuName(z) : x[2]) /* fix16 C1-08 */))].join('、')}）`).join('、')}（按《剋择讲义》看新娘的出生年）`, note: true }] : []),
               ...restCau.map((r) => ({ mark: '·', text: `留意：${r}`, note: true })),
             ];
             const why = splitWhy(

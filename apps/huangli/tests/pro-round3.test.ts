@@ -25,7 +25,7 @@ describe('快照：朝向、坟的坐山、主事人与女主人生年', () => {
     expect(fenOf({ ...c, fen: { shan: '卯', jian: '' } })).toEqual({ shan: '卯', jian: '' });
     // 第五轮 G-24：坟的坐山可以不知道；选了四维山要选兼向
     expect(finalizeProblems({ ...c, fen: null, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toEqual([]);
-    expect(finalizeProblems({ ...c, fen: { shan: '艮', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('坟的坐山选了四维山，请再选兼向');
+    expect(finalizeProblems({ ...c, fen: { shan: '艮', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('坟背靠的方向（坐山）选了四维山，请再选兼向');
     const v = finalize({ ...c, fen: { shan: '卯', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } }, () => null).finals[0];
     expect(v.shan!.shan).toBe('子');
     expect(v.fen!.shan).toBe('卯');

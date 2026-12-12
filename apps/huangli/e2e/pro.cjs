@@ -315,7 +315,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.check('label:has-text("竖造（起房、上梁）") input');
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '房子坐山').selectOption('子');
-  await field(page, '坟的坐山').selectOption('卯');
+  await field(page, '坟背靠的方向').selectOption('卯');
   await field(page, '从哪个月起').fill('1901-01');
   await field(page, '看几个月').selectOption('1');
   await card(page, '竖造').locator('.pro-count').waitFor();

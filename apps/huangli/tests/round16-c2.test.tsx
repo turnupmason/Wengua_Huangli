@@ -151,8 +151,10 @@ describe('C2-29、C2-30', () => {
 describe('C2-31、C2-34：自定日的认法', () => {
   it('C2-31：被先后次序剔掉的日子仍算自定', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain('custom: !good0.some((d) => d.date === v && afterBound(v, bound) && beforeCap(v, cap))');
-    expect(s).toContain('if (choice.custom ? inGood && inRange : !inGood)');
+    // 合并 C1-13：与「这一天在不在候选里」那句同一判定 inRange（afterBound && beforeCap）
+    expect(s).toContain("const inRange = (d: Pick<Judged, 'date'>) => afterBound(d.date, bound) && beforeCap(d.date, cap);");
+    expect(s).toContain('custom: !good0.some((d) => d.date === v && inRange(d))');
+    expect(s).toContain('if (choice.custom ? inGood && inRange({ date: choice.date }) : !inGood)');
     expect(s).toContain("(d.date === choice.date && !choice.custom)");
   });
   it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
