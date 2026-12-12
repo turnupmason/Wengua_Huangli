@@ -171,7 +171,11 @@ describe('P6 文字', () => {
 
 describe('P7、P8', () => {
   it('x10：自定的凶、大凶日也要勾「已核对」', () => {
-    expect(src('ui/ProView.tsx')).toContain('是自己定的日子，几部古书合看是「${tierOf(j)}」：确定要用这一天');
+    // 第七轮 R17（fix15 pr6）：坐山整年逢岁破、三煞的，核对句中间另说整年的讲究
+    const pv = src('ui/ProView.tsx');
+    const i = pv.indexOf('是自己定的日子，几部古书合看是「${tierOf(j)}」${yearXzLine(');
+    expect(i).toBeGreaterThan(0);
+    expect(pv.slice(i, i + 400)).toContain('确定要用这一天');
   });
   it('k9：竖排红单不印「凶」「大凶」；x7、x9：宝宝日课不默认家用版（六种一致）', () => {
     expect(src('ui/ProView.tsx')).toContain("it.judged && ['凶', '大凶'].includes(tierOf(it.judged)) ? '' : tierLine(it)");
