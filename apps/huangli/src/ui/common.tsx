@@ -768,13 +768,16 @@ const CHONG_LIGHT = '属相相冲，不是正冲，当天留意即可';
  * 不主事的正冲「X不主事，只作提醒」；只是属相相冲的「不是正冲，当天留意即可」（不再叠「不主事，只作提醒，要去的可以另挑」）。
  * 「要去的可以另挑」按事不同（满月酒妈妈必到场、入职不带家人），不放在这一句里。
  */
-export function chongSay(fam: { name: string; zheng: boolean; gz?: string }[], chong: string, day: string, minor: string[] = [], today = false, way = ''): string {
-  const zm = fam.filter((h) => h.zheng && !minor.includes(h.name));
-  const zn = fam.filter((h) => h.zheng && minor.includes(h.name));
+// 合并冲突修（2026-12-12）：pa＝为孩子办的事里孩子的爸妈，主事的是孩子、爸妈要到场，正冲只写事实，不说「不主事」；paWay 是跟在后面的那句（spouseWay）
+export function chongSay(fam: { name: string; zheng: boolean; gz?: string }[], chong: string, day: string, minor: string[] = [], today = false, way = '', pa: string[] = [], paWay = ''): string {
+  const zp = fam.filter((h) => h.zheng && pa.includes(h.name));
+  const zm = fam.filter((h) => h.zheng && !minor.includes(h.name) && !pa.includes(h.name));
+  const zn = fam.filter((h) => h.zheng && minor.includes(h.name) && !pa.includes(h.name));
   const same = fam.filter((h) => !h.zheng);
   const born = (hs: typeof fam) => hs.map((h) => `${h.name}（${h.gz ? `${h.gz}年生，` : ''}属${chong}）`).join('、');
   return [
     zm.length ? `正冲${born(zm)}：古书说最要避开${today ? '，大事另挑日子' : ''}` : '',
+    zp.length ? `正冲${born(zp)}${paWay ? `：${paWay}` : ''}` : '',
     zn.length ? `正冲${born(zn)}：${zn.map((h) => h.name).join('、')}不主事，只作提醒${way ? `，${way}` : ''}` : '',
     same.length ? `冲${same.map((h) => h.name).join('、')}（属${chong}）：不是正冲，当天留意即可` : '',
   ].filter(Boolean).map((s, i) => `${i ? '也' : day}${s}`).join('；');
@@ -787,7 +790,9 @@ export function chongSayEv(fam: { name: string; zheng: boolean; gz?: string }[],
   const e = ev === 'all' ? undefined : ev;
   const pa = e && KID_EVENTS.has(e) ? fam.map((h) => h.name).filter((n) => minor.includes(n) && parents.includes(n)) : [];
   const w = minorWay(e);
-  return [chongSay(fam, chong, day, minor, false, w === '要去的可以另挑' ? '' : w), pa.length ? spouseWay(pa.join('、'), e) : ''].filter(Boolean).join('；');
+  const zpa = pa.filter((n) => fam.some((h) => h.name === n && h.zheng));
+  const rpa = pa.filter((n) => !zpa.includes(n));
+  return [chongSay(fam, chong, day, minor, false, w === '要去的可以另挑' ? '' : w, zpa, zpa.length ? spouseWay(zpa.join('、'), e) : ''), rpa.length ? spouseWay(rpa.join('、'), e) : ''].filter(Boolean).join('；');
 }
 /**
  * 不主事的家人（fix15 T20）：lead 以外的人。没给 lead（选日子按某件事看、那件事夫妻都算的）时，「我家」那一对（或一个人）以外的长辈、孩子。

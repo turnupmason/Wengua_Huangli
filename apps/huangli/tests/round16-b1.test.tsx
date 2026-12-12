@@ -20,7 +20,13 @@ describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、
     expect(minorTail(['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('妻子要到场，只作提醒，介意的可以另挑');
     expect(spouseWay('妻子', 'manyue')).toBe('妻子要到场，介意的可以另挑');
     // 合并 A01a：句子用 A 的 chongSay（不主事的正冲只作提醒），B1-02 按事的办法（爸妈要到场）接在调用处 chongSayEv
-    expect(chongSayEv([{ name: '妻子', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：妻子不主事，只作提醒；妻子要到场，介意的可以另挑');
+    expect(chongSayEv([{ name: '妻子', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：妻子要到场，介意的可以另挑');
+    // 合并冲突修（2026-12-12）：为孩子办的事主事的是孩子，爸妈正冲不说「不主事」；只是属相相冲照说「不是正冲」再接要到场
+    expect(chongSayEv([{ name: '妻子', zheng: false }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天冲妻子（属狗）：不是正冲，当天留意即可；妻子要到场，介意的可以另挑');
+    expect(chongSayEv([{ name: '妻子', zheng: true, gz: '甲戌' }, { name: '奶奶', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子', '奶奶'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：妻子要到场，介意的可以另挑；也正冲奶奶（甲戌年生，属狗）：奶奶不主事，只作提醒');
+    expect(chongLine('庚辰', { names: ['妻子'], zheng: ['妻子'], ev: 'manyue', parents: ['丈夫', '妻子'] })).toBe('这天冲属狗、煞南；正冲妻子（属狗，天克地冲）；妻子要到场，介意的可以另挑');
+    expect(chongLine('庚辰', { names: ['妻子', '奶奶'], zheng: ['妻子', '奶奶'], ev: 'manyue', parents: ['丈夫', '妻子'] })).not.toContain('妻子不主事');
+    expect(chongLine('庚辰', { names: ['妻子'], ev: 'manyue', parents: ['丈夫', '妻子'] })).not.toContain('不主事');
     // 满月酒冲到奶奶（不是爸妈）仍照旧
     expect(minorTail(['奶奶'], 'manyue', ['丈夫', '妻子'])).toBe('奶奶不主事，只作提醒，要去的可以另挑');
   });

@@ -448,8 +448,13 @@ export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[
     const zf = zn.filter((n) => !zh.includes(n));
     const rf = rest.filter((n) => !n.startsWith('合伙人'));
     const rh = rest.filter((n) => n.startsWith('合伙人'));
-    const zp = [zh.length ? `正冲${zh.join('、')}（属${a}，天克地冲），古书说最要避开` : '', zf.length ? `正冲${zf.join('、')}（属${a}，天克地冲）：${zf.join('、')}不主事，只作提醒${zf.some((n) => !pa.includes(n)) ? way : ''}` : ''].filter(Boolean).join('；');
-    const rp = [rf, rh].filter((x) => x.length).map((x, i) => `${zn.length || i ? '也' : ''}冲到${x.join('、')}（属${a}）：${o.zheng ? '不是正冲，当天留意即可' : `不主事，只作提醒${x === rf && rf.some((n) => !pa.includes(n)) ? way : ''}`}`).join('；'); // 没给正冲名单的（只知道属相）不断言「不是正冲」
+    const zfp = zf.filter((n) => pa.includes(n));
+    const zfo = zf.filter((n) => !pa.includes(n));
+    const zp = [zh.length ? `正冲${zh.join('、')}（属${a}，天克地冲），古书说最要避开` : '', zfo.length ? `正冲${zfo.join('、')}（属${a}，天克地冲）：${zfo.join('、')}不主事，只作提醒${way}` : '', zfp.length ? `正冲${zfp.join('、')}（属${a}，天克地冲）` : ''].filter(Boolean).join('；');
+    // 合并冲突修：为孩子办的事，爸妈（pa）要到场，不说「不主事」，后面接 spouseWay
+    const rfp = rf.filter((n) => pa.includes(n));
+    const rg: [string[], string | null][] = [[rf.filter((n) => !pa.includes(n)), way], [rh, ''], [rfp, null]];
+    const rp = rg.filter(([x]) => x.length).map(([x, wy], i) => `${zn.length || i ? '也' : ''}冲到${x.join('、')}（属${a}）${o.zheng ? '：不是正冲，当天留意即可' : wy === null ? '' : `：不主事，只作提醒${wy}`}`).join('；'); // 没给正冲名单的（只知道属相）不断言「不是正冲」
     return `${head}；${[zp, rp, pa.length ? spouseWay(pa.join('、'), o.ev) : ''].filter(Boolean).join('；')}`;
   }
   // 孝子不只「我家」里的人，填了我家也照说
