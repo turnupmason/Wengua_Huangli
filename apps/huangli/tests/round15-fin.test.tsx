@@ -112,7 +112,7 @@ describe('N3（y2）：剃胎头分享按孩子说，不写成「和我的配合
     const s = await shareOf(r);
     expect(s).toContain('为孩子（属马）办');
     expect(s).not.toContain('和我的配合');
-    expect(s).toContain('和孩子的配合有一处小不合（这个月相冲，只提醒）');
+    expect(s).toContain('这个月冲孩子的生肖（属马），只提醒'); // fix16 B2-09（x5）：这个月冲谁直说
     r.unmount();
   }, 60_000);
   it('换资料：夫妻家的孩子（y3 改成已出生的孩子）——分享同样写「和孩子」', async () => {

@@ -121,7 +121,7 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
 describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「家人」', () => {
   it('只填过世的人 1938（属虎）12/12：升降一句说相冲降一等，冲煞一句只说孝子', () => {
     const t = shareText(build('anzang', '2026-12-12', NONE, { wang: '1938-03-15' }));
-    expect(t).toContain('和过世的人的配合：相冲，降一等');
+    expect(t).toContain('和过世的人的配合：相冲，降成「');
     expect(t).toContain('这天冲属虎、煞南；属虎的孝子当天留意即可');
     expect(t).not.toMatch(/属虎的家人|过世的人属虎的，安葬降一等/);
   });

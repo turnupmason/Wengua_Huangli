@@ -3,7 +3,7 @@
  */
 import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, fixedDay, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { BRAND_URL, HOURS_LINE, clockSay, YI_NONE, dateLabel, dayShareLines, fixedDay, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 
@@ -13,6 +13,8 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 // 第六轮 E-05、E-17：二维码放大一些，微信压缩（缩到一半宽、JPEG）后也扫得出
 const QR = 340;
 export const QR_H = QR + 80;
+/** 图底一行（第四轮 O-10）：有时辰的写明哪里的钟点（fix16 B2-07）；海外那句长，后半句缩短免得出图。 */
+const footNote = (hours: boolean) => { const ck = hours ? clockSay() : ''; return ck ? `${ck}，${ck === '时辰按北京时间' ? '传统择日为民俗文化参考' : '传统民俗参考'}` : '传统择日为民俗文化参考'; };
 /** 在 (cx 居中, y 顶) 画二维码，下面写一行「扫码看这一天」。 */
 export function drawQr(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, caption = '扫码打开这一天') {
   const q = qrcode(0, 'M');
@@ -204,7 +206,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(`${x.lines.some((l) => HOURS_LINE.test(l)) ? '时辰按当地钟点，' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(footNote(x.lines.some((l) => HOURS_LINE.test(l))), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, red);
 }
 
@@ -282,7 +284,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(`${x.hours ? '时辰按当地钟点，' : ''}传统择日为民俗文化参考`, h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text(footNote(!!x.hours), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, INK);
 }
 

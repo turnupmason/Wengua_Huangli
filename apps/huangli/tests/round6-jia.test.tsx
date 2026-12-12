@@ -132,7 +132,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     const why = shareReasons({ ...j, zonghe: { ...j.zonghe!, tier: '上吉' } }, { 甲: '我' }, true, '我');
     expect(why).toContain('这天是黄道日');
     // 第六轮 E-06、P-05：升降合成一句，不写家里人出生年的细节
-    expect(why.join('；')).toContain('几部古书合看是「次吉」；和我很合，升一等；最后是「上吉」');
+    expect(why.join('；')).toContain('几部古书合看是「次吉」；和我很合，升成「上吉」');
     expect(why.join('；')).not.toMatch(/出生年的「贵人」/);
   });
   it('今日分享：神煞名和事项分开说', () => {

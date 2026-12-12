@@ -123,7 +123,7 @@ describe('新发现 2、3：分享升降一句已说的降等原因，「要留�
     });
   it('原步骤 T3 1/23、2/21 复制文字（改前两处重复）', () => {
     const a = shareText(build('jiaqu', '2027-01-23', T3('妻子'), { bride: '戌', groom: '未' }).o);
-    expect(a).toContain('这个月对公婆稍有不利，降一等');
+    expect(a).toContain('这个月对公婆稍有不利，降成「');
     expect(a).not.toContain('十二月出嫁对公婆不利');
     const b = shareText(build('jiaqu', '2027-02-21', T3('丈夫'), { bride: '戌', groom: '未' }).o);
     expect(b).toContain('这天刑新娘的生肖（属狗），最多只算「凶」');
