@@ -1,0 +1,59 @@
+// 本机会员开发服。只写入页面内模拟的剪贴板。
+const { webkit } = require('playwright');
+const assert = require('node:assert/strict');
+const base = process.argv[2] || 'http://127.0.0.1:5198';
+const shots = process.argv[3];
+(async () => {
+  const browser = await webkit.launch();
+  try {
+    for (const fail of [false, true]) {
+      const p = await browser.newPage({ locale: 'zh-CN', timezoneId: 'Asia/Shanghai', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+      const save = async (name) => {
+        if (shots) await p.screenshot({ path: shots + '/' + (fail ? 'retry-' : '') + name + '.png', scale: 'css' });
+      };
+      await p.clock.setFixedTime(new Date('2026-12-12T01:00Z'));
+      await p.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }));
+      let resume, reject = fail;
+      const hold = new Promise(resolve => { resume = resolve; });
+      await p.route('**/api/**', async route => {
+        const body = route.request().postData() || '';
+        if (body.includes('jiaqu') && body.includes('event')) {
+          await hold;
+          if (reject) return route.fulfill({ status: 503, body: '{}' });
+        }
+        return route.continue();
+      });
+      await p.goto(base + '/#/tuisuan/hehun');
+      const fields = p.locator('.dj-lockset :is(input,select,textarea):visible');
+      await fields.first().fill('1991-02-01');
+      await fields.nth(3).fill('1992-10-04');
+      await p.locator('.dj-run button').click();
+      const copy = p.getByRole('button', { name: '复制文字', exact: true });
+      await p.getByText(/正在核对婚期/).waitFor();
+      await copy.scrollIntoViewIfNeeded();
+      assert.equal(await p.locator('.dj-share button:disabled').count(), 3);
+      await save('pending');
+      resume();
+      if (fail) {
+        const retry = p.getByRole('button', { name: '重新核对' });
+        await retry.waitFor();
+        await copy.click();
+        await p.waitForFunction(() => window.copied?.includes('婚期未核对'));
+        assert.doesNotMatch(await p.evaluate(() => window.copied), /最近能办的/);
+        await save('error');
+        reject = false;
+        await retry.click();
+      }
+      await copy.click();
+      await p.waitForFunction(() => window.copied && !window.copied.includes('婚期未核对'));
+      const line = await p.evaluate(() => window.copied.split('\n').find(l => l.startsWith('按《八字合婚》') || l.startsWith('选日子')));
+      assert(line);
+      assert.match(await p.locator('.dj-plan').innerText(), /都没有次吉以上的好日子/);
+      await save('ready');
+      console.log(fail ? '503 后重新核对' : '延迟后放行', line);
+      await p.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})();

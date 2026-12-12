@@ -193,8 +193,8 @@ const hunCouple = (r: HehunResult, o: { noWengGu: boolean; noFumu: boolean }, wi
 const hunQuery = (r: HehunResult, o: { noWengGu: boolean; noFumu: boolean }) => `&b=${encodeURIComponent(r.female.year[1])}&g=${encodeURIComponent(r.male.year[1])}${o.noWengGu ? '&wg=1' : ''}${o.noFumu ? '&fm=1' : ''}`;
 /** 这一段在选日子婚嫁里有几天能办（第五轮 I-09：合婚说最理想的月份，选日子里却 0 天）；取不到（没开会员、断网）就不写。 */
 // 第六轮 M-02、I-12：免费试用时不去取（会员接口，免费照发只会一片 403）；I-23：用「我家」生日合婚时带上「我家」，和点过去的选日子同一口径
-/** onZero：这一段没有次吉以上的好日子（第十轮：「最近能办的」不列这一段）。 */
-function JiaquCount({ span: [from, to], couple, zhu, onZero }: { span: [string, string]; couple: Couple; zhu?: Zhu; onZero?: () => void }) {
+/** 按区间回报核对结果；未返回和查不到都不能算成有好日子。 */
+function JiaquCount({ span: [from, to], couple, zhu, onCount }: { span: [string, string]; couple: Couple; zhu?: Zhu; onCount?: (good: number | null) => void }) {
   const [n, setN] = useState<[number, number] | null>(null);
   const free = !!useContext(TrialCtx);
   useEffect(() => {
@@ -205,9 +205,9 @@ function JiaquCount({ span: [from, to], couple, zhu, onZero }: { span: [string, 
         const ds = rs.flatMap((r) => r.days).filter((d) => d.date >= from && d.date <= to && isGood(d));
         const good = ds.filter((d) => tierOf(d) !== '平').length;
         if (on) setN([good, ds.filter((d) => tierOf(d) === '平').length]);
-        if (on && !good) onZero?.();
+        if (on) onCount?.(good);
       },
-      () => {},
+      () => { if (on) onCount?.(null); },
     );
     return () => void (on = false);
   }, [from, to, coupleKey(couple), zhuKey(zhu), free]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -255,8 +255,10 @@ function HehunTool() {
   const [res, setRes] = useState<HehunResult | 'bad' | 'net' | 'empty' | 'future' | null>(null);
   const [busy, setBusy] = useState(false);
   const [shared, setShared] = useState('');
-  const [zero, setZero] = useState<string[]>([]);
-  const [nearGood, setNearGood] = useState<HunNear | null>(null);
+  const [counts, setCounts] = useState<Record<string, number | null>>({});
+  const zero = Object.keys(counts).filter((span) => counts[span] === 0);
+  const [nearGood, setNearGood] = useState<HunNear | null | undefined>();
+  const [attempt, setAttempt] = useState(0);
   const free = !!useContext(TrialCtx);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   const jiaFill = fromJia;
@@ -282,7 +284,10 @@ function HehunTool() {
     return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
-  const when = (r: HehunResult) => hehunWhen(r.plan, zero, nearGood ?? undefined);
+  const failed = !free && Object.values(counts).includes(null);
+  const when = (r: HehunResult) => failed
+    ? ['婚期未核对，请到「选日子」查询。']
+    : hehunWhen(r.plan, zero, nearGood ?? undefined).map((line) => free ? line.replace(/^最近能办的：/, '按书推算的月份（未核对具体吉日）：') : line);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
   /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
@@ -300,8 +305,10 @@ function HehunTool() {
     );
   const run = async () => {
     setShared('');
-    setZero([]);
-    setNearGood(null);
+    setRes(null);
+    setAttempt((n) => n + 1);
+    setCounts({});
+    setNearGood(undefined);
     if (!form.md || !form.fd) return setRes('empty');
     if (!inRange(form.md) || !inRange(form.fd)) return setRes('bad'); // 2100 年也照算的问题（第三轮试用 u5）
     if (form.md > nowParts().date || form.fd > nowParts().date) return setRes('future'); // 第四轮 I-46：直接输入能填到未来
@@ -337,9 +344,9 @@ function HehunTool() {
     fetchYear(nowParts().date.slice(0, 7), 'jiaqu', hunCouple(res, ran, !!jia.engaged && !!cz), cz).then(
       (y) => {
         const d = y.days.filter((x) => x.date >= nowParts().date && isGood(x) && tierOf(x) !== '平' && !noHourDay(x)).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-        if (on && d) setNearGood({ date: d.date, tier: tierOf(d) });
+        if (on) setNearGood(d ? { date: d.date, tier: tierOf(d) } : null);
       },
-      () => {},
+      () => { if (on) setNearGood(null); },
     );
     return () => void (on = false);
   }, [allZero, res]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -394,6 +401,7 @@ function HehunTool() {
           // 第六轮 I-23：用「我家」两人的生日合婚的，数选日子里的好日子时也按「我家」算（和点过去的选日子同一口径）
           const cz = czOf(ran);
           const gz = !!jia.engaged && !!cz;
+          const checking = !free && (res.plan.soonSpan?.some((span) => counts[span.join('~')] === undefined) || (allZero && nearGood === undefined));
           const soonIdx = res.plan.soon.map((_, i) => i).filter((i) => !zero.includes(res.plan.soonSpan?.[i]?.join('~') ?? ''));
           return (
           <>
@@ -430,10 +438,12 @@ function HehunTool() {
                   </li>
                 ))}
               </ul>
+              {checking && <p className="dj-lead" role="status">正在核对婚期，核对后可分享或打印。</p>}
+              {failed && <p className="dj-lead" role="alert">部分月份未能核对，分享时不列婚期。<button type="button" onClick={() => { setCounts({}); setAttempt((n) => n + 1); setShared(''); }}>重新核对</button></p>}
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
-                <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
-                <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
+                <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+                <button type="button" disabled={checking} onClick={() => shareHehun(res)}>复制文字</button>
+                <button type="button" disabled={checking} onClick={() => window.print()}>保存为 PDF / 打印</button>
                 {shared && <span role="status">{shared}</span>}
               </div>
             </section>
@@ -464,7 +474,7 @@ function HehunTool() {
                 {/* 最好的排到几年后时，先给最近能办的（第四轮 I-08）；第五轮 I-09：也能点去看那个月的日子 */}
                 {/* 第五轮 I-09：直接写那段在选日子里能办几天；链接带上两人的生肖，和选日子对得上 */}
                 {/* 第十轮（回归新发现）：选日子里一天次吉以上都没有的那段不当「最近能办的」 */}
-                {res.plan.soon.length > 0 && <li><b>最近能办的</b>{!soonIdx.length && <p>按书（女方生肖的大利月）能办的最近几段，选日子里都没有次吉以上的好日子；{nearGood ? <>不在这几段里的，选日子 › 婚嫁里最近的好日子是 <a className="dj-inline" href={`#/pick?e=jiaqu&m=${nearGood.date.slice(0, 7)}&d=${nearGood.date}${hunQuery(res, ran)}`}>{cnDate(nearGood.date)}</a>，{nearGood.tier}。</> : `看下面「也可以」或「${HUN_BEST}」。`}</p>}{res.plan.soon.map((x, i) => soonIdx.includes(i) && <p key={x}>{x}{res.plan.soonSpan?.[i] && <JiaquCount span={res.plan.soonSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} onZero={() => setZero((z) => [...z, res.plan.soonSpan![i].join('~')])} />} {res.plan.soonAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.soonAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
+                {res.plan.soon.length > 0 && <li><b>{checking ? '正在核对的月份' : free || failed ? '按书推算的月份（未核对具体吉日）' : '最近能办的'}</b>{!checking && !soonIdx.length && <p>按书（女方生肖的大利月）能办的最近几段，选日子里都没有次吉以上的好日子；{nearGood ? <>不在这几段里的，选日子 › 婚嫁里最近的好日子是 <a className="dj-inline" href={`#/pick?e=jiaqu&m=${nearGood.date.slice(0, 7)}&d=${nearGood.date}${hunQuery(res, ran)}`}>{cnDate(nearGood.date)}</a>，{nearGood.tier}。</> : `看下面「也可以」或「${HUN_BEST}」。`}</p>}{res.plan.soon.map((x, i) => soonIdx.includes(i) && <p key={x}>{x}{res.plan.soonSpan?.[i] && <JiaquCount span={res.plan.soonSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} key={attempt} onCount={(n) => setCounts((c) => ({ ...c, [res.plan.soonSpan![i].join('~')]: n }))} />} {res.plan.soonAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.soonAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
                 {/* 第六轮 I-16：先给最近能办的；按书最理想排到几年后、中间每年都「降一等」时，收起来，点开再看 */}
                 {(() => {
                   const bestLi = res.plan.best.map((x, i) => <p key={x}>{x}{res.plan.bestSpan?.[i] && <JiaquCount span={res.plan.bestSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} />} <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.bestAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a></p>);
