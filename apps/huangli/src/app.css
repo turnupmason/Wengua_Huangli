@@ -805,12 +805,12 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-chong-top .leaf-taisui { display: inline; margin-left: 4px; font-weight: 400; font-size: var(--fs-sm); line-height: 1.5; color: var(--mo-2); }
 /* 第六轮 H-01：手机今日页大日子放左边，星期农历、干支两行放右边（少占一行半） */
 @media (max-width: 680px) {
-  /* 创始人 2026-12-11：大日子和星期干支两行整组在卡片正中（原 0.6fr／1.4fr 两栏，干支栏不满时整组偏右）。
-     两边各一栏空白平分余下宽度；干支太长时中间那栏可收窄折行，不挤出去 */
-  .today-page .leaf-body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, max-content) minmax(0, 1fr); column-gap: 14px; }
+  /* 创始人 2026-12-11：「5 在卡片边缘到『周二』的周字最左边那段空白的正中」，任何字号。
+     卡片边框 1px＋内边距 18px＝19px；大日子左边到卡片边缘＝右边到周字＝--lb-g（36px，标准字号下周字位置与原版相同） */
+  .today-page .leaf-body { --lb-g: 36px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--lb-g); }
   .today-page .leaf-body > * { grid-column: 1 / -1; }
-  .today-page .leaf-body > .leaf-day { grid-column: 2; grid-row: span 2; align-self: center; justify-self: end; margin: 0; }
-  .today-page .leaf-body > .leaf-week, .today-page .leaf-body > .leaf-gz { grid-column: 3; text-align: left; margin: 0; }
+  .today-page .leaf-body > .leaf-day { grid-column: 1; grid-row: span 2; align-self: center; justify-self: start; margin: 0 0 0 calc(var(--lb-g) - 19px); }
+  .today-page .leaf-body > .leaf-week, .today-page .leaf-body > .leaf-gz { grid-column: 2; text-align: left; margin: 0; }
   .today-page .leaf-hours > button { font-size: var(--fs-sm); }
 }
 @media (max-width: 680px) { .leaf-chong-top .leaf-taisui { font-size: var(--fs-xs); } }
