@@ -219,19 +219,25 @@ export function App() {
     if (sheet === 'join' && user && ent.state === 'member') closeAccount();
   }, [sheet, user, ent.state]);
   useEffect(() => {
-    const on = () => {
-      setRoute(parseRoute(location.hash));
+    const on = (e: HashChangeEvent) => {
+      const next = parseRoute(location.hash);
+      const account = joinAsked();
+      if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
+        next.pick.restoreFocus = true;
+      }
+      setRoute(next);
       setNav((n) => n + 1);
-      setSheet(joinAsked());
+      setSheet(account);
+      if (next.page === 'pick' && next.pick.restoreFocus) return;
       window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
-      if (!joinAsked()) requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
+      if (!account) requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
-  const quietly = (hash: string) => history.replaceState(null, '', hash);
+  const quietly = (hash: string) => history.replaceState(history.state, '', hash);
   // 第五轮 M-14（w9）：地址里的日期查不到、已回到今天，把坏参数从地址里去掉（刷新、分享不再带着它）
   useEffect(() => {
     if (route.page === 'today' && route.bad) quietly('#/today');

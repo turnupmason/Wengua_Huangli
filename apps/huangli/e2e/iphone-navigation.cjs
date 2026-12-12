@@ -66,6 +66,7 @@ async function run(browser, name, desc, landscape) {
       await page.goto(base + '#/pick?e=banjia&m=2028-02&d=2028-02-29');
       const grid = page.locator('.alm-grid');
       await grid.locator('[data-date="2028-02-29"]').waitFor();
+      await page.waitForSelector('#main:focus');
       await page.route('**/api/almanac/month?m=2028-03*', route => route.abort());
       await grid.locator('[data-date="2028-02-29"]').focus();
       await page.keyboard.press('ArrowRight');
@@ -73,7 +74,19 @@ async function run(browser, name, desc, landscape) {
       await page.waitForSelector('.alm-cell.is-sel[data-date="2028-03-01"]');
       assert.equal(await page.evaluate(() => document.activeElement.dataset.date), '2028-03-01');
       await page.goBack();
-      await page.waitForSelector('.alm-cell.is-sel[data-date="2028-02-29"]');
+      const leap = grid.locator('.is-sel[data-date="2028-02-29"][tabindex="0"]');
+      await page.waitForSelector('.alm-grid:not(.is-loading) .is-sel[data-date="2028-02-29"]:focus');
+      await page.waitForTimeout(300); // 跨过详情自动滚动的 150ms 定时器
+      assert.ok(await leap.evaluate(day => {
+        const rect = day.getBoundingClientRect();
+        return day === document.activeElement && rect.top >= document.querySelector('.app-head').getBoundingClientRect().bottom
+          && rect.bottom <= document.querySelector('.app-tabbar').getBoundingClientRect().top;
+      }), '返回后日期格应保持焦点，且不被顶栏或底栏遮挡');
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.alm-cell.is-sel[data-date="2028-02-28"]');
+      await page.goBack();
+      await page.waitForSelector('.alm-cell.is-sel[data-date="2028-02-29"]:focus');
     }
     assert.deepEqual(errors, []);
   } finally { await page.close(); }

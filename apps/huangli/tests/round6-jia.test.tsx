@@ -1,7 +1,7 @@
 /** 第五轮试用 B（我家）、E（分享）区「可直接改」的几处：只改显示、说法与请求里带什么，不改等级。 */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { chongLine, jiBody, shareHeed, shareReasons, todayShare } from '../src/domain/share';
-import { shareFam, type Jia } from '../src/services/jia';
+import { loadStore, shareFam, type Jia } from '../src/services/jia';
 import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
@@ -66,6 +66,38 @@ describe('为谁办（E-32、B-40）', () => {
     putSets([{ single: true, birth: '1990-06-15', kids: [{ name: '小希', birth: new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10) }] }]);
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'kaoshi' })} onRoute={() => {}} />);
     expect(screen.queryByRole('button', { name: '小希' })).toBeNull();
+  });
+});
+
+describe('D51 孩子生日与会员权益', () => {
+  it('免费选剃胎头，先填宝宝生日即可保存，权益区不把出生年计算当成会员专属', () => {
+    const { container } = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'titai' })} onRoute={() => {}} />);
+    fireEvent.click(screen.getByText(/点这里加孩子的生日/));
+    const birth = screen.getByLabelText('宝宝的生日');
+    expect(container.querySelector('.alm-jia input')).toBe(birth);
+    expect(screen.getByText(/大人的生日可以不填/).compareDocumentPosition(birth) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const benefits = container.querySelector('.pick-benefits')!;
+    expect(benefits.textContent).toContain('填好生日后');
+    fireEvent.change(birth, { target: { value: '2026-11-20' } });
+    fireEvent.click(container.querySelector('.alm-jia-ok')!);
+    expect(loadStore().sets[0].kids).toEqual([{ name: '宝宝', birth: '2026-11-20' }]);
+    expect(benefits.textContent).toMatch(/孩子与候选日的冲合.*推荐时辰/);
+    expect(benefits.textContent).not.toMatch(/填好生日后|按你|全年候选/);
+  });
+  it('会员选满月酒，填预产期后展开更多资料，保留原家庭和新孩子', () => {
+    putSets([ajie]);
+    const { container } = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route({ event: 'manyue' })} onRoute={() => {}} />);
+    fireEvent.click(screen.getByText(/点这里加孩子的生日/));
+    const birth = `${new Date().getFullYear() + 1}-01-15`;
+    fireEvent.change(screen.getByLabelText('宝宝的生日'), { target: { value: birth } });
+    fireEvent.click(screen.getByText(/更多资料（孩子称呼/));
+    fireEvent.change(screen.getByLabelText('孩子的称呼（可不填）'), { target: { value: '小满' } });
+    fireEvent.click(container.querySelector('.alm-jia-ok')!);
+    expect(loadStore().sets[0]).toMatchObject({ ...ajie, pregnant: true, kids: [{ name: '小满', birth }] });
+  });
+  it('只有链接里的生肖时，不假设已经知道孩子生日', () => {
+    const { container } = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'titai', who: '午' })} onRoute={() => {}} />);
+    expect(container.querySelector('.pick-benefits')?.textContent).toContain('按链接里孩子的生肖看冲合');
   });
 });
 

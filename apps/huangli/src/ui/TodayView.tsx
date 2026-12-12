@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays, whereCn } from '../services/api';
-import { isDayHour, isNightHour, jieTag } from '../domain/hourSay';
+import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
@@ -190,8 +190,8 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   // 第七轮 J3（D-0023 第 2 点）：交节当天白天都在交节前的，先说交节以后几点能用，不只说「不推荐」
   // fix16 A27（k10、k12）：交节以后那个时辰本来能用、只因冲了家里主事的人才去掉的，说清是冲了谁（时辰盘上它照标「可用」）
   const allAfter = jieAfter(z.hours);
-  const offAfter = !jieAfter(hours) && allAfter ? off0.find((o) => allAfter.includes(`${o.zhi}时可用`)) : undefined;
-  const text = line ?? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours).replace('；交节以后也没有吉的', offAfter ? `；${allAfter.replace('可用', '')}冲${offAfter.who}，也避开` : '；交节以后也没有吉的') : '好时辰：这天没有吉的时辰');
+  const offAfter = !jieAfter(hours) && allAfter ? off0.find((o) => allAfter.startsWith(`${o.zhi}时`)) : undefined;
+  const text = line ?? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours).replace('；交节以后也没有吉的', offAfter ? `；${allAfter.replace('仅', '').replace(' 可用', '')}冲${offAfter.who}，也避开` : '；交节以后也没有吉的') : '好时辰：这天没有吉的时辰');
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
@@ -202,19 +202,17 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
     </small>}
   </p>;
 }
-/** 当地钟点在前，北京时间在括号里。与时辰盘取同一个钟点。 */
-const jieClock = (hours: ZiliaoHour[]) => /在(?:北京时间|当地)(\d+)时(\d+)分(?:（[^）]*）)?交(\S+?)之前/.exec(hours.flatMap((h) => h.notes).find((n) => n.startsWith('交节注意')) ?? '');
-/** 交节当天、跨交节那个时辰后段能用的（服务器 notes「亥时有一部分在北京时间22时10分交小寒之前」）：「22:10 以后亥时可用」。 */
+const dayJie = (hours: ZiliaoHour[]) => hours.map(jieClock).find(Boolean);
+/** 只列交节后能用的那一段。 */
 const jieAfter = (hours: ZiliaoHour[]) => {
-  const h = hours.find((x) => x.notes.some((n) => n.startsWith('交节注意') && n.includes('有一部分')) && ['大吉', '吉', '次吉'].includes(x.verdict));
-  const m = h && jieClock([h]);
-  return h && m ? `${Number(m[1])}:${m[2]} 以后${h.zhi}时可用` : '';
+  const h = hours.find((x) => jieTag(x).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(x.verdict));
+  return h ? `${h.zhi}时仅 ${jieSpan(h)} 可用` : '';
 };
 /** 交节当天没有推荐时辰那一句（今日页首屏、和选日子「只有 X 以后能用」同一个意思）。 */
 export function jieHoursSay(hours: ZiliaoHour[]): string {
   const after = jieAfter(hours);
-  const m = jieClock(hours);
-  const at = m ? `${Number(m[1])}:${m[2]} 交${m[3]}，` : '';
+  const m = dayJie(hours);
+  const at = m ? `${m.at} 交${m.name}，` : '';
   return `好时辰：${at}之前的时辰按上个月算，不推荐${after ? `；${after}` : '；交节以后也没有吉的'}`;
 }
 /**
@@ -483,7 +481,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   // 整个在交节前的（跨交节的那一个后段能用，另在「交节以后」说）；冲主事人的也一样按上月、不推荐，不再在「避开」里另列
   const preJie = z?.hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi) ?? [];
   const offNow = mine.off.filter((o) => !preJie.includes(o.zhi));
-  const jieAt = z ? jieClock(z.hours) : null;
+  const jieAt = z && dayJie(z.hours)?.at;
   const after = z ? jieAfter(z.hours.filter((h) => !offZhi.has(h.zhi))) : '';
   const best = hrs(['大吉'], true);
   const bestDay = best.filter(isDayHour);
@@ -517,7 +515,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
             {ok.length > 0 && <div><dt>也可以</dt><dd>{ok.join('、')}时{(() => { const fb = ok.filter((x) => z.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意'))); return fb.length ? `（出远门避开${fb.join('、')}时）` /* fix16 A22（x2、x6）：和下面「出远门避开…」对上 */ : ''; })()}</dd></div>}
             {after && <div className="is-ji"><dt>交节以后</dt><dd>{after}</dd></div>}
             {(bad.length > 0 || offNow.length > 0) && <div className="is-xiong"><dt>避开</dt><dd>{[bad.length ? `${bad.join('、')}时` : '', ...offNow.map((o) => `${o.zhi}时（冲${o.who}）`)].filter(Boolean).join('、')}</dd></div>}
-            {preJie.length > 0 && <div><dt>交节前</dt><dd>{jieAt ? `${Number(jieAt[1])}:${jieAt[2]} 交节以前的` : ''}{preJie.length > 3 ? `${preJie[0]}时到${preJie[preJie.length - 1]}时` : `${preJie.join('、')}时`}按上个月算，不推荐</dd></div>}
+            {preJie.length > 0 && <div><dt>交节前</dt><dd>{jieAt ? `${jieAt} 交节以前的` : ''}{preJie.length > 3 ? `${preJie[0]}时到${preJie[preJie.length - 1]}时` : `${preJie.join('、')}时`}按上个月算，不推荐</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
             {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (after ? `非走不可的，${after}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐，不再教「避开申、酉时」 */ : `非走不可的，${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁的')}`}` : far?.none ? `出远门这天白天没有能用的时辰${after ? `（${after}）` : ''}，不急的另挑一天。${wgSay ? `${wgSay.slice(1)}。` : ''}` /* fix15 T7（n2）：白天都在交节前的，不再另说「只避申、酉时」 */ : `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${jielu.now.replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，再')}`}（只管出远门，办别的事照常）</dd></div>}

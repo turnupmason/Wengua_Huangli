@@ -1,6 +1,6 @@
 /**
  * 时辰诸书合看（规则集 1.18.0；决策 docs/decisions/0014-shichen-heikan.md；ZHENGLI 第十五节，创始人 2026-12-07 对 H1–H8「按建议执行」；
- * 规则记录 docs/rules/R-YXJ-1H0-001.md）。「今日」与「选日子」共用这一张十二时辰盘：只定时辰，不改日子等级。
+ * 规则记录 docs/rules/R-YXJ-1H0-001.md）。「今日」与「选日子」共用这一张十二时辰盘：个别时辰不改日级，常用时段无可用时辰时由 almanac.ts 限定日级。
  * 参考实现：docs/sources/scripts/shichen-heikan/est.py（2026-12 估算 S1），冲太岁按 H3 改为「大事凶、其余提醒」，五不遇按 H4 一律时干克日干。
  *
  * 四家各表态一次（H1，同源的书合为一家）：
@@ -31,6 +31,7 @@ import { dayFacts, jieInHours, nvShiJi } from './yuxiaji';
 import { SHAN_ZHI, classOf, xzHours, type XzHour } from './xiangzhu';
 import { beforeJieOf } from './zonghe';
 import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
+import { evFlawed, jieSpan, jieTag } from '../src/domain/hourSay';
 import type { Couple, EventId, Zhu, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
@@ -555,15 +556,21 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const list = (s: string) => [...s].join('、');
   const noted = (k: string) => hours.filter((x) => x.notes.some((n) => n.startsWith(k))).map((x) => x.zhi);
   // 交节前的时辰不算进好时辰（D-0021 第 6 点），另说一句
-  const pre = noted('交节注意');
-  const pick = (v: string[]) => hours.filter((x) => v.includes(x.verdict) && !(pre.includes(x.zhi) && !['凶', '大凶'].includes(x.verdict))).map((x) => x.zhi);
+  const pre = hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi);
+  const cross = hours.find((h) => jieTag(h).startsWith('跨交节'));
+  const pick = (v: string[]) => hours.filter((h) => v.includes(h.verdict) && h !== cross && !pre.includes(h.zhi)).map((h) => h.zhi);
+  const limit = (z: string) => {
+    if (pre.includes(z)) return '，交节前不用';
+    if (!cross || cross.zhi !== z) return '';
+    return /凶/.test(cross.verdict) || evFlawed(cross) ? '，交节后也不推荐' : `，仅 ${jieSpan(cross)} 可用`;
+  };
   const sida = (X['四大吉时(四煞没时)'] as unknown as { rows: Record<string, [string, string]> }).rows;
   const sidaShi = Object.values(sida).find(([j]) => jiang.endsWith(`${j}将`))?.[1] ?? '';
   const sections: ZiliaoSection[] = [
     {
       id: 'huangdao',
       title: '十二时辰吉凶（诸书合看）',
-      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前，按上月：${shiShort(pre)}` : ''}。`,
+      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前不用：${shiShort(pre)}` : ''}${cross ? `；${cross.zhi}时跨交节，算${cross.verdict}${limit(cross.zhi)}` : ''}。`,
       rows: [
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
@@ -579,10 +586,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       now: (() => {
         const tm = [dan, xi].filter(Boolean) as string[];
         if (!tm.length) return '这天贵人不登天门。';
-        const best = tm.filter((z) => hours.find((x) => x.zhi === z)?.verdict === '大吉');
+        const verdict = (z: string) => hours.find((x) => x.zhi === z)!.verdict;
+        const best = tm.filter((z) => verdict(z) === '大吉');
         const rest = tm.filter((z) => !best.includes(z));
-        // 贵登天门的时辰若又犯时破、五不遇、冲月建，合看只算次吉，这里不能再说「最好」；结论与时辰表一致
-        return [best.length ? `${shiShort(best)}贵人登天门，算大吉` : '', ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${hours.find((x) => x.zhi === z)!.verdict}`)].filter(Boolean).join('；') + '。';
+        const good = best.some((z) => limit(z)) ? best.map((z) => `${z}时贵人登天门，算大吉${limit(z)}`) : best.length ? [`${shiShort(best)}贵人登天门，算大吉`] : [];
+        return [...good, ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${verdict(z)}${limit(z)}`)].join('；') + '。';
       })(),
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
@@ -598,7 +606,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       now: (() => {
         const soft = [...wubuyuXj].filter((z) => !['凶', '大凶'].includes(hours.find((x) => x.zhi === z)!.verdict));
         const hard = [...wubuyuXj].filter((z) => !soft.includes(z));
-        return [hard.length ? `避开${shiShort(hard)}` : '', ...soft.map((z) => `${z}时虽犯五不遇，但另有吉神，合看算${hours.find((x) => x.zhi === z)!.verdict}`)].filter(Boolean).join('；') + '。';
+        return [hard.length ? `避开${shiShort(hard)}` : '', ...soft.map((z) => `${z}时虽犯五不遇，但另有吉神，合看算${hours.find((x) => x.zhi === z)!.verdict}${limit(z)}`)].filter(Boolean).join('；') + '。';
       })(),
       rows: [
         ['协纪（时干克日干，取此说）', list(wubuyuXj) + '时'],

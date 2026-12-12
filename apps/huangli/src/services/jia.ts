@@ -410,14 +410,15 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
   }, []);
   const update = (f: (s: JiaStore) => JiaStore) => {
     const next = f(read());
-    mem = next;
     try {
       // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
       const raw = localStorage.getItem(KEY2);
       if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
       localStorage.setItem(KEY2, JSON.stringify(next));
+      mem = null; // 持久化成功后以本机为准，换页不能恢复已在其他标签页清除的旧资料。
       memoryOnly = false;
     } catch {
+      mem = next;
       memoryOnly = true;
     }
     listeners.forEach((l) => l(next));

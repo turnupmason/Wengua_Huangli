@@ -85,7 +85,7 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
 // v2：1.27.0 撕页带每件事的等级（tiers），规则集改了，旧存的不用
 const LEAF_KEY = 'huangli.days.v2';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
-const ZILIAO_V = 13; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）
+const ZILIAO_V = 14; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）；14：时辰依据区分交节前后
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {

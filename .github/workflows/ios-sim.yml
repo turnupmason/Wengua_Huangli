@@ -21,7 +21,7 @@ on:
 jobs:
   ios:
     runs-on: macos-latest
-    timeout-minutes: 150
+    timeout-minutes: 210
     env:
       SITE: ${{ github.event.inputs.site || 'http://127.0.0.1:5198/,http://127.0.0.1:5271/' }}
       IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
@@ -112,7 +112,8 @@ jobs:
       # （页面带 ?fold= 自己量、发回开发服务器，结果在 首屏-真Safari.txt）；e2e/ios-fold.cjs 留给本地 Mac 用
       - name: 逐页截图＋首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
-        timeout-minutes: 80
+        # 第 20 次前两台已耗时 75 分钟。保留三台完整核验。
+        timeout-minutes: 145
         run: PRODUCT_ONLY=1 FOLD=1 FOLD_LOG="$OUT/首屏-真Safari.txt" bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" http://127.0.0.1:5280/ 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 首屏四样结果
         if: always()
