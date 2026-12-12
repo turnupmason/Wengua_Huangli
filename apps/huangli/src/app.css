@@ -237,7 +237,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-marks .is-xiong i { background: var(--xiong-bg); color: var(--xiong); }
 .zl-marks .is-notice i { background: var(--rule); color: var(--jin); }
 .zl-hmore { margin-top: 6px; font-size: var(--fs-sm); color: var(--mo-3); }
-.zl-hmore summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.zl-hmore > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .zl-hmore ul { margin: 0; padding-left: 18px; line-height: 1.6; }
 @media (max-width: 480px) {
   .zl-body dl div { grid-template-columns: 1fr; gap: 0; }

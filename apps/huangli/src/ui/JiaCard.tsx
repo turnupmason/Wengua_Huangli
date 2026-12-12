@@ -518,7 +518,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
       if (currentTarget.open && kidFirst) {
         const birth = currentTarget.querySelector('input');
         const bar = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
-        if (birth && birth.getBoundingClientRect().bottom > bar) birth.scrollIntoView?.({ block: 'center' });
+        const save = currentTarget.querySelector('.alm-jia-ok');
+        if (birth && save && save.getBoundingClientRect().bottom > bar) birth.scrollIntoView?.({ block: 'center' });
       }
     }}>
       <summary>
@@ -541,9 +542,9 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
       <div className="alm-jia-body">
         {kidFirst ? (
           <>
-            <p className="alm-jia-note">只填孩子的生日就能挑日子，大人的生日可以不填。还没出生的可先填预产期。</p>
+            <p className="alm-jia-small">只填宝宝生日或预产期即可，大人的生日可以不填。</p>
             {kidBirth(0)}
-            <p className="alm-jia-small">完整生日留在本机。查询时按需提交生年干支、日期等条件。主动分享前请核对称呼、生肖、生年干支和家庭情况。</p>
+            <p className="alm-jia-small">完整生日只存本机。查询按需提交生年干支、日期等。分享前请核对称呼、生肖、干支和家庭情况。</p>
           </>
         ) : (
           <>

@@ -81,7 +81,8 @@ describe('D51 孩子生日与会员权益', () => {
     fireEvent.change(birth, { target: { value: '2026-11-20' } });
     fireEvent.click(container.querySelector('.alm-jia-ok')!);
     expect(loadStore().sets[0].kids).toEqual([{ name: '宝宝', birth: '2026-11-20' }]);
-    expect(benefits.textContent).toMatch(/孩子与候选日的冲合.*推荐时辰/);
+    expect(benefits.textContent).toMatch(/逐日比较.*孩子与候选日的冲合.*推荐时辰/);
+    expect(benefits.textContent).not.toContain('本月首选和简评免费'); // 尚未返回首选
     expect(benefits.textContent).not.toMatch(/填好生日后|按你|全年候选/);
   });
   it('会员选满月酒，填预产期后展开更多资料，保留原家庭和新孩子', () => {

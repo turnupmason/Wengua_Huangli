@@ -1121,8 +1121,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : (
               <details className="pick-benefits">
                 <summary>会员可看逐日等级、依据和时辰</summary>
-                <AlmanacLock title={`为${eventLabel(event)}选日子：开通会员还能看`} text={kidGz || KID_EVENTS.has(event)
-                  ? `比较本月逐日等级，查看古书依据；${kid ? '查看孩子与候选日的冲合' : linkGz ? '按链接里孩子的生肖看冲合' : '填好生日后，查看孩子与候选日的冲合'}；查看候选日的推荐时辰。月历、每日宜忌和选日预告免费。`
+                <AlmanacLock title={kidGz || KID_EVENTS.has(event) ? '逐日比较' : `为${eventLabel(event)}选日子：开通会员还能看`} text={kidGz || KID_EVENTS.has(event)
+                  ? `每日等级和古书依据；${kid ? '孩子与候选日的冲合' : linkGz ? '按链接里孩子的生肖看冲合' : '填好生日后看孩子与各日的冲合'}；推荐时辰。${!snap && !needKid && teaserData?.best && teaserData.best.tier !== '平' ? '本月首选和简评免费' : '月历、每日宜忌和选日预告免费'}。`
                   : `本月逐日等级和古书依据；推荐时辰和全年候选；${jia.single ? '按你的出生年' : '按你家每个人的出生年'}看冲合${jia.noHouse || !needsHouse(event) ? '' : '，也看房子朝向'}。月历、每日宜忌和选日预告免费。`} />
               </details>
             )}
