@@ -279,7 +279,9 @@ export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；清代官修的《协纪辨方书》和《选择求真》认为不可靠、不取。这里对家里人不利的月份照通书降一等，「大利月」不算这天的好处。';
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
 export const hunPlain = (w: string, now = new Date()) =>
-  yearOfZhi(w, now).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`);
+  yearOfZhi(w, now).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`)
+    // fix16 B1-18（x9）：只知新娘时「对新郎不利」读着像按新郎算的，注明是按新娘生肖查的妨夫月
+    .replace(/^这个月（节气月(\S+?)月）对新郎不利/, '这个月（节气月$1月）对新郎不利（按新娘的生肖查行嫁月表，叫「妨夫月」）');
 /**
  * 婚嫁「退一步」写明那一条有多少部书不讲究（1.26.0，D-0022 第 6 点）：
  * 婚凶年（男命禁婚年等）《协纪辨方书》《象吉通书》都没有这一条（B007、B011 全书检索无「禁婚」）；
@@ -289,6 +291,7 @@ export const hunLax = (w: string) => (/婚凶年|不宜(出嫁|娶亲)的年份/
 const XPH_XING: Record<string, string> = Object.fromEntries([...'子丑寅卯辰巳午未申酉戌亥'].map((z, i) => [z, '卯戌巳子辰申午丑寅酉未亥'[i]]));
 const XPH_PO: Record<string, string> = { 子: '酉', 酉: '子', 丑: '辰', 辰: '丑', 寅: '亥', 亥: '寅', 卯: '午', 午: '卯', 巳: '申', 申: '巳', 未: '戌', 戌: '未' };
 const XPH_HE: Record<string, string> = { 子: '丑', 丑: '子', 寅: '亥', 亥: '寅', 卯: '戌', 戌: '卯', 辰: '酉', 酉: '辰', 巳: '申', 申: '巳', 午: '未', 未: '午' };
+const CHONG_OF: Record<string, string> = Object.fromEntries([...'子丑寅卯辰巳午未申酉戌亥'].map((z, i, a) => [z, a[(i + 6) % 12]]));
 const XPH_HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
 /**
  * 这天和谁相刑、相破、相害（1.26.0，D-0022 第 17、41 点：维持只避冲，候选卡上标出，只提醒、不改等级）。
@@ -299,12 +302,43 @@ export function xingPoHai(dayZhi: string, people: [string, string][], skip: stri
   const ani = (z: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(z)];
   // 第六轮 A-11：一个人（单身女性）既当主事人又当女命，按人只说一次
   return [...new Set(people.flatMap(([who, z]) => {
+    // fix16 B1-04：寅申、巳亥这类既相冲又相刑的，冲已另说（降等或提醒），不再另说一句「相刑（只提醒）」
+    if (CHONG_OF[z] === dayZhi) return [];
     const k = z !== dayZhi && (XPH_XING[z] === dayZhi || XPH_XING[dayZhi] === z) ? '刑' : XPH_PO[z] === dayZhi ? '破' : XPH_HAI[z] === dayZhi ? '害' : '';
     // 第六轮 A-24：寅亥、巳申既六合又相破（刑），说清按六合算，相破只提醒
+    // fix16 B1-05：和日课单同一句，括号里说完（「既六合又相破（按六合算，相破只提醒）」）；没升等的说为什么
     const heOk = !xzGood || xzGood.some((g) => g.includes(`与本命${z}六合`));
-    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? (heOk ? `和${withShu(who, ani(z))}既六合又相${k}，按六合算，相${k}` : `和${withShu(who, ani(z))}既六合又相${k}，这件事不因这个六合升等，相${k}`) : `和${withShu(who, ani(z))}相${k}`] : [];
+    return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? (heOk ? `和${withShu(who, ani(z))}既六合又相${k}（按六合算，相${k}只提醒）` : `和${withShu(who, ani(z))}既六合又相${k}（这件事升等只看主事的那一位，这个六合不加分；相${k}只提醒）`) : `和${withShu(who, ani(z))}相${k}`] : [];
   }))];
 }
+/**
+ * 候选卡、核对单的刑破害一句（第七轮 k4、x7）：同一生肖、同一种的几个人合成一句（「和宅主、外婆（都属虎）」）；
+ * 「既六合又相破，按六合算，相破」改成「既六合又相破（按六合算，相破只提醒）」，不再读不通。
+ */
+export function xphLine(xs: string[]): string {
+  if (!xs.length) return '';
+  const groups = new Map<string, { who: string[]; ani: string; tail: string }>();
+  for (const x of xs) {
+    const m = /^和(.+?)（属(.)）(.*)$/.exec(x);
+    if (!m) {
+      groups.set(x, { who: [], ani: '', tail: x });
+      continue;
+    }
+    const g = groups.get(m[2] + m[3]) ?? { who: [], ani: m[2], tail: m[3] };
+    g.who.push(m[1]);
+    groups.set(m[2] + m[3], g);
+  }
+  const say = [...groups.values()].map((g) => {
+    // fix16 B1-05：xingPoHai 已直接给括号写法；旧写法（存档的快照）照旧换掉
+    const tail = g.tail.replace(/^既六合又相(.)，按六合算，相.$/, '既六合又相$1（按六合算，相$1只提醒）').replace(/^既六合又相(.)，这件事不因这个六合升等，相.$/, '既六合又相$1（这件事升等只看主事的那一位，这个六合不加分；相$1只提醒）');
+    return g.who.length ? `和${g.who.join('、')}（${g.who.length > 1 ? '都' : ''}属${g.ani}）${tail}` : tail;
+  });
+  return `这天${say.join('、')}${say.some((s) => !/只提醒）$/.test(s)) ? '（只提醒，不改等级）' : ''}`;
+}
+/** 吉星「三年内升官或添田宅」「升官、发财」对题的事：营造、上任、开业、买房（第六轮 F-46）。 */
+export const UP_OK = new Set<string>(['xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shangren', 'shoufeng', 'maifang', 'kaiye']);
+/** fix16 B1-10：别的事（婚嫁、出行、丧葬、宝宝……）去掉「古书说……升官、添田宅、发财」那半句；选日子各处、日课单同一条。 */
+export const upOff = (s: string, ev?: string) => (!ev || ev === 'all' || UP_OK.has(ev) ? s : s.replace(/。古书说[^。；]*?(升官|发财|添田宅)[^。；]*/g, ''));
 /** 「今年（未年）」：那一天所在的未年不一定是今年（第四轮 F-52），写成「2027 年（未年）」；正是今年的照旧。 */
 function yearOfZhi(w: string, now: Date): string {
   const m = /^今年（(.)年）/.exec(w);
@@ -950,7 +984,8 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   const her = (gz: string) => (owners.女主人 === '我' ? '女主人（我）' : owners.女主人) ?? (owners[gz[1]] ? of(gz[1]) : '女方');
   const mm = /^女命(\S+)年生，(\S)时犯埋儿杀/.exec(s);
   // 第六轮 G-75：「对小孩不利」读着像婚礼上的小孩，说清是她以后的子女；C-03、I-15：主语写清按谁的出生年
-  if (mm) return `${mm[2]}时：古书按${her(mm[1])}的出生年说，这个时辰对以后的子女不利（旧说），避开即可`;
+  // fix16 B1-06 c、d：刚生完孩子的妈妈看了心里一紧（x19），说成「旧说不利子嗣」；和同一行六十女那几个时辰一样写出处（k8）
+  if (mm) return `${mm[2]}时：旧说按${her(mm[1])}的出生年不利子嗣（《剋择讲义》六十女），只作提醒，信的避开即可`;
   const nv = /^女命(\S+)年生，(\S)时：六十女「(.+?)」/.exec(s);
   // 第五轮 C-36：「对子女不利」「主刑伤」吓孕妇，白话只说不宜，名目留在「看依据」原话里
   if (nv) return `${nv[2]}时：古书按${her(nv[1])}的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可`;

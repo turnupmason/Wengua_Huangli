@@ -82,7 +82,7 @@ describe('A-11、A-24：刑破害按人只说一次；既六合又相破说清�
     expect(xingPoHai('午', [['你', '卯'], ['你', '卯']])).toEqual(['和你（属兔）相破']);
   });
   it('寅亥既合又破', () => {
-    expect(xingPoHai('寅', [['丈夫', '亥']])).toEqual(['和丈夫（属猪）既六合又相破，按六合算，相破']);
+    expect(xingPoHai('寅', [['丈夫', '亥']])).toEqual(['和丈夫（属猪）既六合又相破（按六合算，相破只提醒）']);
     expect(xingPoHai('辰', [['丈夫', '亥']])).toEqual([]);
   });
 });
@@ -90,7 +90,8 @@ describe('A-11、A-24：刑破害按人只说一次；既六合又相破说清�
 describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () => {
   it('选日子最吉卡「要留意」与详情、出日课核对单都用同一份', () => {
     const pick = src('ui/PickView.tsx');
-    expect(pick).toMatch(/xph\(d\)\.length \? `这天\$\{xph\(d\)\.join\('、'\)\}（只提醒，不改等级）`/);
+    // fix16 B1-05：最吉卡同一句（xphLine，和日课单一样）；选中的那天在详情里说，最吉卡不再说一遍
+    expect(pick).toMatch(/xph\(d\)\.length && d\.date !== selected \? xphLine\(xph\(d\)\)/);
     expect(pick).toMatch(/<DayDetail xph=\{xph\}/);
     const pro = src('ui/ProView.tsx');
     expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\], d\.zonghe\?\.xz\?\.good\)\)/);

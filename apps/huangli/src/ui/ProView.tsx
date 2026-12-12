@@ -20,7 +20,7 @@ import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
 import { fxRegion } from '../domain/products';
 import type { HolidayRegion } from '../domain/holidays';
-import { BLACK_OK, DALIYUE_NOTE, hunLax, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi, tierTrace } from '../domain/plain';
+import { upOff, BLACK_OK, DALIYUE_NOTE, hunLax, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi, tierTrace } from '../domain/plain';
 import './pro.css';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
@@ -997,7 +997,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
   // 只知一方生肖：「只按新娘一方算」在用事开头说一次，每天不再重复
   const shown0 = shownFor(c.shan?.shan);
   const shown = (x: string) => shown0(x) && !(one && /^只按\S+一方算/.test(x));
-  const tx = (s: string) => (c.type === 'zaozang' ? soften(proSay(s)) : c.type === 'marriage' ? unBuild(proSay(s)) : proSay(s));
+  // fix16 B1-10（m2）：安葬、宝宝等的卡也不说「三年内升官或添田宅」（按这一件的规则事，建房照留）
+  const tx = (s: string) => upOff(c.type === 'zaozang' ? soften(proSay(s)) : c.type === 'marriage' ? unBuild(proSay(s)) : proSay(s), it.ruleEvent ?? undefined);
   const later = shiftMonth(months[months.length - 1] ?? c.from, 1) <= LAST_MONTH;
   // 后一项已定、在所看的月份里：再往后看也都晚于它，不列（fix16 C1-04）；宝宝日课的「满月、百日后 30 天」是固定上限，照旧说
   // fix16 C1-14：大孩子的满月、百日后 30 天早过了，直说，不再算「晚于……不列」几天
@@ -1736,7 +1737,7 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
               const cau = j ? sortCautions(j.cautions.filter(shown).filter((x) => !tsCauDup(x, j)), grave && v.wangRole === '亡者' && !!v.wangGz) : { main: [], minnan: [] };
               const bigDe = j?.zonghe ? plainZonghe(j.zonghe).good.filter((g) => g.startsWith('这天逢')).join('') : '';
               // 《玉匣记》自己的等级说清是它单看的（第四轮 G-37）；大利月不当理由（G-12）；吉神已在综合里说过的不重复（G-48）
-              const yxj = j && j.level !== '忌' ? j.reasons.filter((x) => !isDaliyue(x)).map((x) => (c.type === 'marriage' ? unBuild(plainYxj(x)) : plainYxj(x)).replace(/，([^，]*?)(上吉|次吉)$/, '（《玉匣记》单看：$1$2）')) /* 第六轮 F-46：核对单婚嫁也去掉「三年内升官」 */.filter((x) => { const mm = /^这天有([^，；（]+)/.exec(x); return !(mm && mm[1].split('、').every((n) => bigDe.includes(n))); }) : [];
+              const yxj = j && j.level !== '忌' ? j.reasons.filter((x) => !isDaliyue(x)).map((x) => upOff(c.type === 'marriage' ? unBuild(plainYxj(x)) : plainYxj(x), KE_TYPES[c.type].items.find((y) => y.id === it.itemId)?.ruleEvent ?? undefined).replace(/，([^，]*?)(上吉|次吉)$/, '（《玉匣记》单看：$1$2）')) /* 第六轮 F-46：核对单婚嫁也去掉「三年内升官」 */.filter((x) => { const mm = /^这天有([^，；（]+)/.exec(x); return !(mm && mm[1].split('、').every((n) => bigDe.includes(n))); }) : [];
               return (
               <tr key={it.itemId}>
                 <td data-k="用事">{it.label}</td>

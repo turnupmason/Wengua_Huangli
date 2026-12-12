@@ -83,7 +83,8 @@ describe('C1-08：孤辰、寡宿说清是哪一个（选日子、日课单同�
   it('亥是孤辰，未是寡宿', () => {
     expect(guSuName('亥')).toBe('新娘本命的孤辰');
     expect(guSuName('未')).toBe('新娘本命的寡宿');
-    expect(src('ui/PickView.tsx')).toContain('guSuName(z)');
+    // 合并 B1-15：选日子改用 share.ts hourBanSay（和分享同一句），guSuName 在那里
+    expect(src('domain/share.ts')).toContain('guSuName(z)');
     expect(src('ui/ProView.tsx')).toContain('guSuName(z)');
     expect(src('ui/PickView.tsx')).not.toContain('新娘本命的孤辰寡宿');
   });

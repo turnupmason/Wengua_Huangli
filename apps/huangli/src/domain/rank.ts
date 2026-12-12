@@ -119,8 +119,8 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
 }
 /** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
 // 第七轮 x10：「要留意」里的「……，降一等」（没有「已」字）也算已说过（婚嫁 1/23「对新郎不利」卡上说了两遍）
-// fix16 C2-15：卡头的降等句已去掉「（小有不利）」，比的时候也去掉
-const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已?降一等$/, '').replace(/（老说法）/, '').replace(/（小有不利）/, '').replace(/^这天/, ''));
+// fix16 C2-15：卡头的降等句已去掉「（小有不利）」，比的时候也去掉；B1-18：妨夫月的注只是补充，比的时候也去掉
+const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已?降一等$/, '').replace(/（老说法）/, '').replace(/（小有不利）/, '').replace(/（按新娘的生肖查行嫁月表，叫「妨夫月」）/, '').replace(/^这天/, ''));
 /** fix16 C2-19：取第一个「：」「；」前的半句，括号里的不算（「天转日（乙卯；……）」原来截成半个括号）。 */
 const headOf = (t: string) => { let k = 0; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '（') k++; else if (ch === '）') k--; else if (k <= 0 && (ch === '：' || ch === '；')) return t.slice(0, i); } return t; };
 function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; said?: string }): string {

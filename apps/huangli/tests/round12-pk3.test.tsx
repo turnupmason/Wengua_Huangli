@@ -172,12 +172,12 @@ describe('A-13：纳采（订婚）按新郎看，和新娘六合不升等，不
     expect(na.zonghe?.xz?.good.some((g) => g.includes('与本命亥六合'))).toBe(false);
     expect(an.zonghe?.xz?.good.some((g) => g.includes('与本命亥六合'))).toBe(true);
     expect(tierOf(an)).toBe('上吉');
-    expect(xingPoHai('寅', [['新娘', '亥']], ['刑'], na.zonghe?.xz?.good ?? [])).toEqual(['和新娘（属猪）既六合又相破，这件事不因这个六合升等，相破']);
-    expect(xingPoHai('寅', [['新娘', '亥']], [], an.zonghe?.xz?.good ?? [])).toEqual(['和新娘（属猪）既六合又相破，按六合算，相破']);
+    expect(xingPoHai('寅', [['新娘', '亥']], ['刑'], na.zonghe?.xz?.good ?? [])).toEqual(['和新娘（属猪）既六合又相破（这件事升等只看主事的那一位，这个六合不加分；相破只提醒）']);
+    expect(xingPoHai('寅', [['新娘', '亥']], [], an.zonghe?.xz?.good ?? [])).toEqual(['和新娘（属猪）既六合又相破（按六合算，相破只提醒）']);
   });
   it('换资料：夫妻以丈夫为主开业，妻子属猪逢寅日也不说「按六合算」；一个人属蛇逢申日仍按六合算', () => {
     const k = day('kaiye', '2026-12-18', undefined, { gz: '丙寅', nv: '乙亥', shan: '子' });
-    expect(xingPoHai('寅', [['小芳', '亥']], [], k.zonghe?.xz?.good ?? [])[0]).toContain('不因这个六合升等');
+    expect(xingPoHai('寅', [['小芳', '亥']], [], k.zonghe?.xz?.good ?? [])[0]).toContain('这个六合不加分');
     const s = day('kaiye', '2026-12-24', undefined, { gz: '辛巳' });
     expect(xingPoHai('申', [['小美', '巳']], [], s.zonghe?.xz?.good ?? [])[0]).toContain('按六合算');
   });

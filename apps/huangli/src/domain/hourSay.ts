@@ -181,7 +181,15 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   return `${rec ? recMind(s) : s}。`;
 }
 /** 推荐里的时辰：「介意的可避开」换成「只作提醒，不影响推荐」（逐时说明、按你挑、日课单推荐栏同一说法）。 */
-export const recMind = (s: string) => s.replace(/，介意的可避开/g, '（只作提醒，不影响推荐）');
+// fix16 B1-06a（x18）：推荐的时辰「只是和你（属虎）相刑」读着刺眼，说成「只是和你（属虎）有点不顺，古书叫相刑」（逐时说明、按你挑、备选同一句）
+const XPH_MIND = /只是(和[^，；、]+?(?:相刑|相破|相害)(?:、和[^，；、]+?(?:相刑|相破|相害))*)，介意的可避开/g;
+export const recMind = (s: string) =>
+  s
+    .replace(XPH_MIND, (_m, xs: string) => {
+      const ms = [...xs.matchAll(/和([^，；、]+?)(相刑|相破|相害)/g)];
+      return `只是和${ms.map((m) => m[1]).join('、')}有点不顺，古书叫${[...new Set(ms.map((m) => m[2]))].join('、')}（只作提醒，不影响推荐）`;
+    })
+    .replace(/，介意的可避开/g, '（只作提醒，不影响推荐）');
 const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdict) && h.notes.some((n) => n.startsWith('大事注意'));
 
 /** 一句结论：「早上 7–9 点还行」（第三轮 C-16，y1）。 */
