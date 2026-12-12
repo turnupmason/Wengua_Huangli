@@ -572,12 +572,12 @@ export const softJi = (j: { zonghe?: { why: string[] } }, x: string) => (x === '
 export const plainYxj = plainLine;
 export const plainCaution = plainLine;
 /** 第七轮 R7（m2）：已填过世的人生日（亡者）的，冲不冲他卡头已说，「过世的人属×的，安葬降一等」这种假设句不再说，只留孝子那半句。 */
-export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，安葬降一等[^；]*；/, '这天冲$1的人：');
+export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，(安葬|出殡)降一等[^；]*；/, '这天冲$1的人：');
 /**
  * 选日子、分享里安葬「这天冲属×的人」一句（fix16 D-22）：填了过世的人的生日，假设句不再说（同 deadKnownSay）；
  * 没填、但「和主祭的人的配合」已说冲主祭的人、孝子当天留意的，这里只留过世的人那半句，孝子那半句不再说第二遍。
  */
-export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，安葬降一等[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
+export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)降一等[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
 type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'>;
@@ -702,7 +702,8 @@ export function xzFixWhat(raw: string): string | null {
  * 《诹吉便览》照《协纪》逐日编成，《协纪》有说法时合算一部；《臞仙》天和、地和、人和算说可以，天宁、地宁、人宁不算，其余算说不宜。
  */
 export type BookVote = 'yes' | 'no' | 'none' | 'merged';
-export function bookVote(b: { id: string; verdict: string | null; grade: string | null }, books: { id: string; verdict: string | null }[]): BookVote {
+export function bookVote(b: { id: string; verdict: string | null; grade: string | null; one?: boolean }, books: { id: string; verdict: string | null }[]): BookVote {
+  if (b.one) return 'merged'; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的专门名单合成一票
   if (b.id === 'quxian') { const g = (b.grade ?? '').replace(/（.*/, ''); return !g ? 'none' : /和/.test(g) ? 'yes' : /宁/.test(g) ? 'none' : 'no'; }
   const v = b.verdict === '宜' ? 'yes' : b.verdict === '忌' ? 'no' : 'none';
   const xj = books.find((x) => x.id === 'xieji');
@@ -799,6 +800,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
     if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，升一等成「${t}」`); // 第六轮 F-21：不再括号套括号
     // 第五轮 F-55：几部书已定上吉的，相合不再升（升到上吉为止），也写出来，免得同一天别的事「升了一等」这件事没升看着不一致
     else if (xz.good.length && t === '上吉' && xz.minor.length) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但已经是「上吉」，不再往上升`);
+    // 1.28.0（D-0024 第 4 点）：出行、搬家逢往亡、气往亡，相合不升等（server/zonghe.ts WANG_NO_UP）
+    else if (xz.good.length && z.why.some((w) => w.startsWith('逢往亡（气往亡）：和我家相合也不升等'))) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但这天逢往亡，不升等（降的那一等不被相合抵掉）`);
     if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
   }
   if (ygj) down('逢杨公忌');

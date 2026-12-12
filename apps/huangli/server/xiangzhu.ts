@@ -65,15 +65,25 @@ const STAR = ['一白', '二黑', '三碧', '四绿', '五黄', '六白', '七�
 
 const SHAN_ZHONG = new Set<EventId>(['dongtu', 'xiuzao', 'shangliang', 'anmen', 'gaiwu', 'pingji', 'zhuqiang', 'jiama', 'dingsang', 'shuzhu', 'kaigou', 'chuanjing', 'zuoce', 'xiuchu', 'chaiwu', 'nibi', 'caihua', 'xietu', 'cangku']);
 const MING_ZHONG = new Set<EventId>(['jiaqu', 'dinghun', 'guanji', 'shangren', 'kaiye', 'chuxing', 'qiyue', 'banjia', 'maifang', 'anchuang', 'anzao', 'ruxue', 'kaoshi', 'qiuyi', 'shoucai', 'jiechu', 'xingfan', 'fenjia', 'yangzi', 'jiebai', 'susong', 'shangshu', 'shoufeng', 'qiusi', 'xingchuan']);
-const ZANG = new Set<EventId>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
+const ZANG = new Set<EventId>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin']);
 /** 命重而兼看坐山大凶（Y5）：入宅、安床、作灶。 */
 const MING_SHAN = new Set<EventId>(['banjia', 'anchuang', 'anzao']);
 /** 以女命为主（永吉、剋择讲义）。 */
 const NV_MING = new Set<EventId>(['anchuang', 'anzao']);
 
-/** 葬事里在家办、不看坟坐山的（1.27.0，D-0023 第 7 点）。 */
-export const FEN_NO = new Set<EventId>(['chengfu', 'chuling']);
-export const classOf = (e: EventId): XzClass => (SHAN_ZHONG.has(e) ? '山重' : MING_ZHONG.has(e) ? '命重' : ZANG.has(e) ? '葬事' : '通用');
+/** 葬事里在家办、不看坟坐山的（1.27.0，D-0023 第 7 点；1.28.0 加入殓、出殡与按过世的人算的祭祀）。 */
+export const FEN_NO = new Set<EventId>(['chengfu', 'chuling', 'rulian', 'chubin', 'jisi']);
+/**
+ * 类别。1.28.0（D-0024 第 6 点，R-YXJ-1R0-006）：祭祀拜神（头七、做七等）填了过世的人的生年，和安葬同为葬事、以亡命为主；
+ * 没填过世的人照旧按通用（主事人）算。
+ */
+export const classOf = (e: EventId, zhu?: Pick<Zhu, 'wang'>): XzClass => (e === 'jisi' && zhu?.wang ? '葬事' : SHAN_ZHONG.has(e) ? '山重' : MING_ZHONG.has(e) ? '命重' : ZANG.has(e) ? '葬事' : '通用');
+/** 行丧发引忌入座日（八座；《永吉通书》卷十三书页 486）：按过世的人的生年支。 */
+const RUZUO: Record<string, string> = { 子: '癸酉', 丑: '甲戌', 寅: '丁亥', 卯: '甲子', 辰: '乙丑', 巳: '甲寅', 午: '丁卯', 未: '甲辰', 申: '己巳', 酉: '甲午', 戌: '丁未', 亥: '甲申' };
+/** 落枕空亡（贴身空亡；《永吉通书》卷十三书页 484「大小殡殓亦忌」，《鳌头通书》卷四「入殓犯主冷退」）：亥戌未人忌卯辰、辰巳子人午未、丑酉申人酉戌、寅午卯人子丑。 */
+const LUOZHEN: Record<string, string> = { 亥: '卯辰', 戌: '卯辰', 未: '卯辰', 辰: '午未', 巳: '午未', 子: '午未', 丑: '酉戌', 酉: '酉戌', 申: '酉戌', 寅: '子丑', 午: '子丑', 卯: '子丑' };
+/** 冲过世的人降一等的事（1.27.0 安葬；1.28.0 出殡，《永吉》忌亡人本命冲尅日）；其余葬事冲过世的人只提醒。 */
+const WANG_DOWN = new Set<EventId>(['anzang', 'chubin']);
 
 const KS = KAISHAN.years as Record<string, { 岁破: string; 三煞: string; 坐煞: string; 年克山家: string; 冬至后年克山家: string; 阴府太岁: string }>;
 
@@ -118,7 +128,7 @@ const inSeg = (d: number, a: number, b: number) => (a <= b ? d >= a && d <= b : 
 
 /** 某日某事的相主扶山。ming：本命生年干支（婚嫁传女命）。 */
 export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, ming0?: string): XiangzhuResult {
-  const cls = classOf(event);
+  const cls = classOf(event, zhu);
   // 1.27.0（D-0023 第 6 点）：丧事填了过世的人按过世的人看（wang）；只填主祭的人（gz）的，冲主祭只提醒
   const wang = cls === '葬事' && !!zhu.wang && gzOk(zhu.wang);
   const ming = ming0 ?? (wang ? zhu.wang : NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz);
@@ -131,10 +141,13 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     const [mg, mz] = [ming[0], ming[1]];
     const who = NV_MING.has(event) ? '女主人' : event === 'jiaqu' ? '女命' : cls === '葬事' ? (wang ? '亡命' : '祭主') : '事主';
     const tkdc = chong(f.zhi, mz) && ganKe(f.gan, mg);
+    // 1.28.0（D-0024 第 3 点，R-YXJ-1R0-003）：按过世的人的生年，出殡忌入座日、入殓忌落枕空亡（书都列为忌，不选）
+    if (wang && event === 'chubin' && RUZUO[mz] === f.ganzhi) r.veto.push(`入座日（八座：${mz}年生的过世的人忌${f.ganzhi}日出殡）`);
+    if (wang && event === 'rulian' && LUOZHEN[mz].includes(f.zhi)) r.veto.push(`落枕空亡（${mz}年生的过世的人忌${LUOZHEN[mz].split('').join('、')}日入殓）`);
     // 1.27.0（D-0023 第 5、6 点）：主祭的人、孝子被冲只提醒；过世的人天克地冲不选，只是地支相冲的安葬降一等（古书安葬忌冲亡命）
     if (cls === '葬事' && !wang) { if (chong(f.zhi, mz)) r.notes.push(`只提醒：日支${f.zhi}冲${who}本命${mz}${tkdc ? `（${ming}命与日柱${f.ganzhi}天克地冲）` : ''}`); }
     else if (tkdc) r.veto.push(`${who}${ming}命与日柱${f.ganzhi}天克地冲`);
-    else if (cls === '葬事') { if (chong(f.zhi, mz)) (event === 'anzang' ? r.minor : r.notes).push(`${event === 'anzang' ? '' : '只提醒：'}日支${f.zhi}冲${who}本命${mz}`); }
+    else if (cls === '葬事') { if (chong(f.zhi, mz)) (WANG_DOWN.has(event) ? r.minor : r.notes).push(`${WANG_DOWN.has(event) ? '' : '只提醒：'}日支${f.zhi}冲${who}本命${mz}`); }
     else {
       // 主事人当天冲生肖：山重降一等，其余否决（同 1.20.0；创始人 2026-12-07 确认「丈夫仍不选，只妻子降等」）
       if (chong(f.zhi, mz)) (cls === '山重' ? r.minor : r.veto).push(`日支${f.zhi}冲${who}本命${mz}`);
@@ -233,7 +246,7 @@ const WUSHU = ['甲', '丙', '戊', '庚', '壬']; // 五鼠遁：甲己日甲�
 export function xzHours(f: DayFacts, zhu: Zhu, event: EventId): XzHour[] {
   const ming = NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz;
   // 1.23.0（C-10，D-0020）：命重的事另一方也看——时辰冲妻子（安床、安灶冲丈夫）的最多算凶，同日子那一层（D-0019 第 3 条）
-  const other = classOf(event) === '命重' && event !== 'jiaqu' ? (NV_MING.has(event) && zhu.nv ? zhu.gz : zhu.nv) : undefined;
+  const other = classOf(event, zhu) === '命重' && event !== 'jiaqu' ? (NV_MING.has(event) && zhu.nv ? zhu.gz : zhu.nv) : undefined;
   const sz = zhu.shan ? SHAN_ZHI[zhu.shan] : undefined;
   // 坐山宫五行与日柱到山干支（《铅弹子》九宫吊替）
   const gong = zhu.shan ? GONG[zhu.shan] : undefined;
