@@ -1024,7 +1024,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i>{'：'}
-          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 ? '' : scope}办「{label}」{kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '的一天（只是「平」：平也能办，几部书说法不一）') : tierOf(days[0]) === '上吉' ? '最好的一天' : '没有上吉的日子，这天在次吉里排第一') : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
+          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 ? '' : scope}办「{label}」{kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '的一天（只是「平」：平也能办，几部书说法不一）') : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '没有上吉的日子，这天在次吉里排第一')) : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>

@@ -135,7 +135,7 @@ describe('s3 新发现：自定日期的时辰取不到时有「重试」，择�
 describe('s3 新发现：最近的好日子和前一项同一天时不说「之后」', () => {
   it('同一天写「和……同一天」；可同日的下限写「当天起」', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toMatch(/d\.date === bound!\.date \? `和\$\{bound!\.label\}同一天` : `排在\$\{bound!\.label\}之后`/);
+    expect(s).toMatch(/d\.date === bound!\.date \? `和\$\{bound!\.label\}同一天` : bound!\.strict \? `排在\$\{bound!\.label\}之后` : `从\$\{bound!\.label\}当天起`/); // fix16 C2-25：可同日的下限卡上也说「当天起」
     expect(s).toMatch(/bound!\.strict \? '之后' : '当天起'/);
   });
 });

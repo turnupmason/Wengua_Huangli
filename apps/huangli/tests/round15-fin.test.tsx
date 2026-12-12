@@ -129,7 +129,10 @@ describe('N4（y2）、N11（y1）：师傅核对单不自相矛盾（源码守�
     expect(pv).toMatch(/zh\.lines[^\n]*suClash\(l, j\) \? \['·', `\$\{l\}（这是一般的说法，对\$\{it\.label\}不算）`\]/);
   });
   it('相合不升等：核对单同候选卡带「（这天另有不利，相合不升等）」', () => {
-    expect(pv).toMatch(/xz\.good\.map\(\(x, k, all\)[^\n]*（这天另有不利，相合不升等）/);
+    // fix16 C2-10：核对单与候选卡同一个函数（xzGoodTail）说升没升
+    expect(pv).toMatch(/xz\.good\.map\(\(x, k, all\)[^\n]*xzGoodTail\(j\)/);
+    expect(pv).toContain('{xzGood.join(\'；\')}{xzGoodTail(d)}');
+    expect(readFileSync(resolve(__dirname, '../src/domain/pro.ts'), 'utf8')).toContain('（这天另有不利，相合不升等）');
   });
   it('只因行嫁月降等的：核对单合成一句「已降一等」，不打 ✕；表单不再说生年「只提醒、不改吉凶」', () => {
     expect(pv).toMatch(/yxjMonthOnly\(j\) \? \[\['·', yxjMonthLine\(/);

@@ -43,9 +43,17 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
   if (!d.zonghe) return `${d.level}；${d.reasons.map(plainYxj).join('；') || `${d.jianchu}日`}`;
   const p = plainZonghe(d.zonghe);
   // 整年那一条（年运克、婚凶年等）页顶已说、「要留意」也会说，这里不再说
-  const steps = tierTrace(d, opts).steps.filter((x) => /，(升|降)一等成「/.test(x) && !/整年|婚凶年|太岁冲/.test(x)).map((x) =>
+  // fix16 C2-15：羊刃和年克山家合成一步降一等的，只去掉整年那半句，羊刃照说（原来整步去掉，卡头只说升了一等）
+  const yearRe = /整年|婚凶年|太岁冲/;
+  const noYear = (x: string) => {
+    if (!yearRe.test(x)) return x;
+    const m = /^(和.+?的配合：)(.+)(，降一等成「.+?」)$/.exec(x);
+    const keep = m ? m[2].split('；').filter((p) => !yearRe.test(p)) : [];
+    return m && keep.length ? `${m[1]}${keep.join('；')}${m[3]}` : '';
+  };
+  const steps = tierTrace(d, opts).steps.filter((x) => /，(升|降)一等成「/.test(x)).map(noYear).filter(Boolean).map((x) =>
     x
-      .replace(/（(三个生肖相配成一组|十二生肖里最相配的一对|主有福气、财禄|主有人相助|一种凶煞)）/g, '')
+      .replace(/（(三个生肖相配成一组|十二生肖里最相配的一对|主有福气、财禄|主有人相助|一种凶煞|小有不利)）/g, '')
       .replace(/^和(.+?)很合：这天和(.+?)的生肖(三合|六合)，(?:最好|好)(?=，)/, '和$2$3，很合')
       .replace(/，(升|降)一等成「.+?」$/, '，所以$1了一等'),
   );
@@ -111,7 +119,10 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
 }
 /** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
 // 第七轮 x10：「要留意」里的「……，降一等」（没有「已」字）也算已说过（婚嫁 1/23「对新郎不利」卡上说了两遍）
-const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已?降一等$/, '').replace(/（老说法）/, '').replace(/^这天/, ''));
+// fix16 C2-15：卡头的降等句已去掉「（小有不利）」，比的时候也去掉
+const saidIn = (x: string, said = '') => !!said && said.includes(x.replace(/，已?降一等$/, '').replace(/（老说法）/, '').replace(/（小有不利）/, '').replace(/^这天/, ''));
+/** fix16 C2-19：取第一个「：」「；」前的半句，括号里的不算（「天转日（乙卯；……）」原来截成半个括号）。 */
+const headOf = (t: string) => { let k = 0; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '（') k++; else if (ch === '）') k--; else if (k <= 0 && (ch === '：' || ch === '；')) return t.slice(0, i); } return t; };
 function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, string>; single?: boolean; said?: string }): string {
   const z = d.zonghe;
   if (!z) return '';
@@ -122,7 +133,7 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
     // 说不宜的不是《协纪》时，不借《协纪》的凶神来说（第四轮 A-13：「只有《臞仙》说不宜：……按《协纪》算较重」两本书混在一起）
     const xjNo = z.no.some((b) => b.includes('协纪'));
     // 第五轮 E-27：借《协纪》凶神轻重来说时，去掉「不算说不宜」那半句（前面正说它说不宜，读着打架）
-    const what = star ? `这天有凶星「${star[1]}」` : j0?.includes('不在《') ? '这天不在它列的吉日里' : j0 ? plainYxj(j0).replace(/[：；].*$/, '') : xjNo ? (plainZonghe(z).bad.find((b) => b.includes('协纪')) ?? '').replace(/^排序参考：/, '').replace(/，只管同样等级的日子里谁先谁后.*$/, '') : '';
+    const what = star ? `这天有凶星「${star[1]}」` : j0?.includes('不在《') ? '这天不在它列的吉日里' : j0 ? headOf(plainYxj(j0)) : xjNo ? (plainZonghe(z).bad.find((b) => b.includes('协纪')) ?? '').replace(/^排序参考：/, '').replace(/，只管同样等级的日子里谁先谁后.*$/, '') : '';
     const who = z.no.length === 1 ? `只有${slotBook(z, z.no[0])}说不宜` : `${z.no.length} 部书说不宜`;
     return `${who}${what ? `：${what}` : ''}；说可以的有 ${z.yes.length} 部`;
   }
@@ -221,7 +232,7 @@ export function kidOrder<T extends AlmanacJudgedData>(days: T[], from: string, s
   return days.filter((d) => d.date >= from && d.date <= until && isGood(d) && !noHourDay(d)).sort((a, b) => Number(tierOf(a) === '平') - Number(tierOf(b) === '平') || (a.date < b.date ? -1 : 1));
 }
 /** kidFrom：宝宝的事从满月（百日）那天起按远近排（kidOrder）。 */
-export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string; byDate?: boolean; kidFrom?: string; kidLabel?: string } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[]; byDate?: boolean; lead?: string } {
+export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string; byDate?: boolean; kidFrom?: string; kidLabel?: string } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[]; byDate?: boolean; lead?: string; skipped?: string } {
   const cmp = compareWith(first);
   const eq = (a: AlmanacJudgedData, b: AlmanacJudgedData) => same(a, b) && (!first || first.of(a) === first.of(b));
   // 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰的，不当最吉、本月最好
@@ -249,7 +260,9 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   const best = top ? good.filter((d) => eq(d, top)) : [];
   const last = bad[bad.length - 1];
   const worst = last ? bad.filter((d) => eq(d, last)) : [];
-  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && top ? { lead: leadWhy(top, good) } : {}) };
+  // fix16 C2-13：更好的等级因 notTop 让开了的，最吉卡要说「上吉的都在胎神月」，不说「没有上吉」
+  const skipped = top && good[0] && top !== good[0] && tierOf(good[0]) !== tierOf(top) ? `「${tierOf(good[0])}」的日子都碰上${first!.loss.replace(/（.*$/, '')}（家有孕妇，不当最吉）` : undefined;
+  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && top ? { lead: leadWhy(top, good) } : {}), ...(skipped ? { skipped } : {}) };
 }
 
 export const RANK_RULE = [

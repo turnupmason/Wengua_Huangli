@@ -376,6 +376,8 @@ const MARRY_WHO: Record<string, string> = { 父母: '女方的父母', 翁姑: '
 export function plainLine(s0: string): string {
   const s = s0.trim();
   let m: RegExpExecArray | null;
+  // fix16 C2-18：债木日 1.8.0 定只提醒（ZHENGLI R28）；cleanup 把「只作提醒」删了，读着像忌了还照排，写明不在合看的几部书里、等级不变
+  if (s.startsWith('安门周堂值「债木」：')) return '安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；这两部不在合看的几部古书里，只提醒，等级不变';
   // 两句判语用「；」连在一起时，各自译
   if (s.includes('；')) {
     const parts = s.split('；');

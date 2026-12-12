@@ -1,0 +1,181 @@
+/**
+ * fix16 C2（第七轮修复后独立回归 → 日课单：入宅、装修入伙、开业开店与通用）。资料一律虚构。
+ * 不改等级、不改规则集、不重做基线：只改日课单的说法、先后提醒的合并、自定日的认法与无障碍名。
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { eventMonth } from '../server/almanac';
+import { type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { bestCaution, bestWhy, rankMonth } from '../src/domain/rank';
+import { plainLine } from '../src/domain/plain';
+import { hourWhy } from '../src/domain/hourSay';
+import { BUYI_HOME, doorSay, downCause, finalizeProblems, newCommission, orderWarnings, suDup, xzGoodTail, type Commission } from '../src/domain/pro';
+
+const at = (m: Record<string, string>) => (id: string) => m[id];
+const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
+type J = AlmanacJudgedData;
+
+describe('C2-32、C2-33（回退优先）', () => {
+  it('C2-32：定的日子和前一件同一天，卡头说「同一天」，不说「你自己定的，早于」', () => {
+    const s = src('ui/ProView.tsx');
+    expect(s).not.toContain('你自己定的，早于');
+    expect(s).toContain("d.date === bound!.date ? `和${bound!.label}同一天` : `早于${bound!.label}`");
+  });
+  it('C2-33：定稿前核对「自己定的凶日」点名整年的讲究，veto、minor 合看（阴府太岁在 minor 里，同候选卡）', () => {
+    const s = src('ui/ProView.tsx');
+    expect(s).toContain('yearXzLine(xzAll(j)');
+    expect(s).not.toContain('yearXzLine(j.zonghe?.xz?.veto ?? []');
+  });
+});
+
+describe('C2-03：先后次序合成一条', () => {
+  it('几项都排在安门之前：「一般按……的先后」只说一次', () => {
+    const w = orderWarnings('zhuangxiu', at({ dongtu: '2026-12-18', anzao: '2026-12-21', banjia: '2027-01-14', anchuang: '2027-01-14', anmen: '2027-02-08' }), true);
+    const seq = w.filter((x) => x.text.includes('一般按'));
+    expect(seq).toHaveLength(1);
+    expect(seq[0].text).toBe('装修入伙一般按装修开工、安门、安灶、入宅、安床的先后：现在安灶（12月21日）、入宅（入伙）（1月14日）、安床（1月14日）排在了安门（装大门）（2月8日）之前。');
+    expect(seq[0].pair).toBe(true);
+    expect(seq[0].ids.sort()).toEqual(['anchuang', 'anmen', 'anzao', 'banjia']);
+    // 工期不够那一条不是「先后反了」，候选卡上不说，照列
+    expect(w.find((x) => x.text.includes('只隔'))!.pair).toBeUndefined();
+  });
+  it('定的那天卡上已写「先后：」的，面板下面不再逐条重复', () => {
+    expect(src('ui/ProView.tsx')).toContain('warns.filter((w) => !(w.pair && choice.date && orderClash(c.type, it.id, choice.date, dateOf).length))');
+  });
+});
+
+describe('C2-01、C2-21：定稿前核对', () => {
+  it('C2-01：「自定日的理由默认留空」只对自定的那一项', () => {
+    const s = src('ui/ProView.tsx');
+    expect(s).toContain("c.choices[it.id]?.custom && t.startsWith(`${it.label}定在`)) ? `；自定日的${home ? '' : '客户单'}理由默认留空` : ''");
+  });
+  it('C2-21：冲家里人、合伙人按日子合成一条', () => {
+    const s = src('ui/ProView.tsx');
+    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.join('、')}（只作提醒）`");
+    expect(s).not.toContain('chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)');
+  });
+});
+
+describe('C2-04、C2-06、C2-07、C2-35：说法与无障碍', () => {
+  it('C2-04：家用版不用择日师口气', () => expect(BUYI_HOME).toBe('这天另有不宜，商量后仍定这天'));
+  it('C2-06：家用版「单子写给谁」带原来的叫法', () => expect(src('ui/ProView.tsx')).toContain('单子写给谁（即「客户称呼」，选填）'));
+  it('C2-07：「这天 7–21 点没有好时辰」数字前空一格', () => expect(src('ui/ProView.tsx')).toContain('`这天 ${windowText(win)}没有好时辰`'));
+  it('C2-35：用事勾选框、各下拉有 aria-label', () => {
+    const s = src('ui/ProView.tsx');
+    for (const x of ['aria-label={it.label}', 'aria-label="从「我家」带入（选填）"', "aria-label={`${isShop(c.type) ? '店门' : '大门'}朝向（选填）`}", 'aria-label="看几个月"', 'aria-label="装修大约要多久"'])
+      expect(s).toContain(x);
+    expect(s.match(/<select(?![^>]*aria-label)/g)).toBeNull();
+  });
+});
+
+describe('C2-08：值日宿说两遍', () => {
+  it('歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说', () => {
+    const j = { ji: ['殡葬日忌二十八宿中七星：角、亢、奎、娄、鬼、牛、星（今日牛宿）'], cautions: [] };
+    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', j)).toBe(true);
+    expect(suDup('值日星宿（鬼宿）的老说法不吉，只作参考', j)).toBe(false);
+    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [], cautions: [] })).toBe(false);
+  });
+});
+
+describe('C2-10：相合不升等写清原因', () => {
+  it('几部书已是上吉、又降了一等的：「相合不再往上升」', () => {
+    const d = { level: '吉', ji: [], zonghe: { tier: '次吉', base: '上吉', yes: ['玉匣记', '协纪辨方书'], no: [], why: ['说宜：玉匣记、协纪辨方书'], key: [], xz: { cls: '命重', veto: [], minor: ['旬空：本命庚辰旬空在寅'], good: ['本命庚禄在申'], notes: [] } } } as unknown as J;
+    expect(xzGoodTail(d)).toBe('（几部书合看已经是「上吉」，相合不再往上升）');
+  });
+});
+
+describe('C2-11：时辰「调和」说清克在哪', () => {
+  it('日干克出生年、五行克坐向分开说', () => {
+    const h = (g: string) => hourWhy({ zhi: '辰', range: '07-09', verdict: '吉', huang: true, dao: '青龙', good: [g], bad: [], notes: [] } as never);
+    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能调和这天天干克你家出生年的不利');
+    expect(h('你家：通关：日柱吊到子山（坎宫水）的是土，辰时吊到的是金，化克为生')).toContain('能调和这天五行克坐向的不利');
+  });
+});
+
+describe('C2-13：安床上吉都在胎神月', () => {
+  it('最吉卡不说「没有上吉的日子」，说上吉的都碰上胎神在床', () => {
+    const mk = (date: string, tier: string, lunar: string) => ({ date, level: '吉', lunarLabel: lunar, cautions: [], ji: [], reasons: [], zonghe: { tier, yes: [], no: [], why: [], key: [0] } }) as unknown as J;
+    const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
+    const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
+    expect(r.best[0].date).toBe('2027-01-01');
+    expect(r.skipped).toBe('「上吉」的日子都碰上这个月胎神在床（家有孕妇，不当最吉）');
+    expect(src('ui/common.tsx')).toContain("rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一`");
+  });
+});
+
+describe('C2-15：安门卡降等说一次、说全', () => {
+  // 宅主 1994 甲戌（属狗）、坐乾：2027-01-24 癸卯羊刃（降一等）＋丙午年年克山家
+  const d = eventMonth('2027-01', 'anmen', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days.find((x) => x.date === '2027-01-24')!;
+  it('卡头不只说「升了一等」，羊刃那一步照说（整年那半句另在页顶）', () => {
+    const w = bestWhy(d, { jiaWord: '宅主' });
+    expect(w).toContain('所以升了一等');
+    expect(w).toContain('「羊刃」日，所以降了一等');
+    expect(w).not.toContain('（小有不利），所以降了一等');
+    expect(bestCaution(d, { said: w })).not.toContain('羊刃');
+  });
+  it('候选卡降等几条合一行，写明合起来只降一等', () => {
+    expect(src('ui/ProView.tsx')).toContain("降一等{minorLines.length > 1 ? '（这几条合起来只降一等）' : ''}");
+  });
+});
+
+describe('C2-18：债木日只提醒（ZHENGLI R28，已定不改），白话写明等级不变', () => {
+  it('不再只剩「均忌安门」', () => {
+    expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；这两部不在合看的几部古书里，只提醒，等级不变');
+  });
+});
+
+describe('C2-19：括号不截半', () => {
+  it('「只有《玉匣记》说不宜：……」括号闭合', () => {
+    const days = eventMonth('2027-02', 'zhuangxiu').days;
+    for (const d of days) {
+      const t = bestCaution(d);
+      expect((t.match(/（/g) ?? []).length).toBe((t.match(/）/g) ?? []).length);
+    }
+  });
+});
+
+describe('C2-29、C2-30', () => {
+  it('C2-29：「夏天不宜造南门」按自家大门朝向说', () => {
+    expect(doorSay('夏天不宜造南门（大门朝南的才要留意）', '癸')).toBe('夏天不宜造南门（大门朝南偏西，正要留意）');
+    expect(doorSay('夏天不宜造南门（大门朝南的才要留意）', '酉')).toBe('夏天不宜造南门（大门朝东，不碍事）');
+    expect(doorSay('夏天不宜造南门（大门朝南的才要留意）', undefined)).toBe('夏天不宜造南门（大门朝南的才要留意）');
+  });
+  it('C2-30：年克山家单独说，没填女主人的不说女主人', () => {
+    const d = { zonghe: { tier: '次吉', yes: [], no: [], why: [], key: [], xz: { cls: '山重', veto: [], minor: ['今年逢年克山家（丁未年纳音水克癸山）'], good: [], notes: [] } } } as unknown as J;
+    expect(downCause([d], '宅主', '房子')).toBe('因房子的朝向这一年逢年克山家降过一等');
+    expect(downCause([d], '宅主')).toBe('因对宅主不利降过一等');
+    expect(src('ui/ProView.tsx')).toContain("downCause(good, downWho2, downPlace)");
+  });
+});
+
+describe('C2-31、C2-34：自定日的认法', () => {
+  it('C2-31：被先后次序剔掉的日子仍算自定', () => {
+    const s = src('ui/ProView.tsx');
+    expect(s).toContain('custom: !good0.some((d) => d.date === v && afterBound(v, bound) && beforeCap(v, cap))');
+    expect(s).toContain('if (choice.custom ? inGood && inRange : !inGood)');
+    expect(s).toContain("(d.date === choice.date && !choice.custom)");
+  });
+  it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
+    const c: Commission = { ...newCommission('zhuangxiu', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: '2027-03-21', custom: true, fell: true } } };
+    expect(finalizeProblems(c).join()).toContain('入宅（入伙）原定的3月21日按现在的资料（生日、朝向、以谁为主）已不在候选里，算自定的日子，须写明意见');
+  });
+});
+
+describe('其余几条（源码）', () => {
+  const s = src('ui/ProView.tsx');
+  it('C2-02：重印旧版按那一版的「以谁为主」称呼', () => expect(s).toContain('const cpl = { ...c, couple: v.couple ?? c.couple, nvLead: v.nvLead };'));
+  it('C2-05：免费版勾了用事不留白', () => expect(s).toContain('开通会员后，这里列这一项的候选日子、可以定日。'));
+  it('C2-09：核对单「已查」写合伙人', () => expect(s).toContain('的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === \'合伙人\''));
+  it('C2-12：整年的提醒按年份先后', () => expect(s).toContain('const yearNotes = [...noteDays.keys()].sort((a, b) => firstDay(a).localeCompare(firstDay(b)));'));
+  it('C2-14：自定改候选，意见不跟过来', () => expect(s).toContain('...(choice.custom && choice.date !== d.date ? { note: undefined, buyi: undefined } : {})'));
+  it('C2-16：只有「平」时同选日子说法', () => {
+    expect(s).not.toContain('都只是「平」（古书说法不一），最好再往后看。');
+    expect(s).toContain("'最近能用的一天（只是「平」'");
+  });
+  it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
+  it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
+  it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
+  it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在${bound!.label}之后` : `从${bound!.label}当天起`'));
+  it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
+  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('排在{bound!.label}之后，最近的好日子{md(rank.best[0].date)}晚了 {lateBy} 天。'));
+});
