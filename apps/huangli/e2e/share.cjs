@@ -78,6 +78,27 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await b.page.waitForTimeout(500);
     const message = await b.page.locator('.alm-snap .is-error').filter({ hasText: '分享内容未通过核对' }).boundingBox();
     assert(message && message.y >= 0 && message.y + message.height <= b.page.viewportSize().height && !(await b.page.locator('.alm-snap .seal').count()), `${tag}: 空等级分享保留首屏提示，不显示原等级`);
+    // 免费页切日时，等日签就绪再复制；请求失败不能只复制一个标题和链接。
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    const dayURL = '**/api/almanac/day?d=2026-12-24*';
+    await b.page.route(dayURL, async (route) => {
+      await held;
+      await route.fulfill({ status: 503, body: 'unavailable' });
+    });
+    await b.page.goto(F + '/#/pick?e=chuxing&m=2026-12&d=2026-12-24');
+    const copy = b.page.locator('.alm-basis').getByRole('button', { name: '复制文字', exact: true });
+    await b.page.waitForSelector('text=正在读取这天的宜忌');
+    assert(await copy.isDisabled(), `${tag}: 通用宜忌尚未就绪时禁止复制`);
+    release();
+    const retry = b.page.locator('.alm-basis').getByRole('button', { name: '重试' });
+    await retry.waitFor();
+    assert(await copy.isDisabled(), `${tag}: 日签错误时可重试，不复制空正文`);
+    await b.page.unroute(dayURL);
+    await retry.click();
+    await copy.click();
+    await b.page.waitForFunction(() => window.__clip.some(t => typeof t === 'string' && t.includes('这天通用的宜忌')));
+    assert(await b.page.evaluate(() => window.__clip.some(t => typeof t === 'string' && t.includes('12月24日') && t.includes('这天通用的宜忌'))), `${tag}: 重试后日期与宜忌一并复制`);
     // 带新人生肖的网址
     await b.page.goto(F + '/#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0');
     await b.page.waitForSelector('select[aria-label="男方生肖"]');
