@@ -47,3 +47,11 @@ export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): s
   const at = what === 'anzao' || what === '安灶' ? '灶' : '床';
   return m ? m.replace(/，旧说/, `，这天胎神也正在${at}，旧说`) : `家有孕妇：这天胎神正在${at}，旧说不宜${at === '灶' ? '动灶、安灶' : '随便移床、安床'}（只作提醒）`;
 }
+
+/** 预产期前后一个月的搬家、安床、安灶、装修（第五轮起日课单用；fix16 D-21b 选日子同一句）：只作提醒。 */
+export function dueNear(c: { due?: string }, itemId: string, date: string): string {
+  // fix16 D-21b：选日子搬家、安床、安灶、装修也用这一句（x13：装修也要提醒）
+  if (!c.due || !['banjia', 'anchuang', 'anzao', 'zhuangxiu'].includes(itemId)) return '';
+  const gap = Math.round((Date.parse(date) - Date.parse(c.due)) / 86_400_000);
+  return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，${gap > 0 ? '正在坐月子，' : ''}${itemId === 'zhuangxiu' ? '装修的噪声、气味' : '搬动、安床'}要家里商量好（只作提醒）` : '';
+}

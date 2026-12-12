@@ -3,7 +3,7 @@
  */
 import { LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
+import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 
@@ -83,7 +83,8 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, 
     // 第五轮 A-42：农历十五已有「两说」一句，《鳌头》只犯十五的那句不再另说
     .filter((c, _i, all) => !(c === '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' && all.some((x) => x.startsWith('农历十五两说') && (ev !== 'titai' || titaiNoteShown(x, j))) && aotouTitou(c, j) === '这天是农历十五，《鳌头通书》卷三剃头篇说不宜剃头'))
     // 回归新发现 2：已经是凶、降不下去的，不说「已降一等」（和「为什么」里「不再往下降」一致）
-    .map((c) => ({ raw: c, text: borrow(plainCaution(aotouTitou(c, j))).replace(wang ? /（填了过世的人的生日会自动算进去）/ : /^$^/, '') }))
+    // fix16 D-22：填了过世的人的生日不再挂「过世的人属×的，安葬降一等」假设句；没填但已说冲主祭的人的，不再重复孝子那半句
+    .map((c) => ({ raw: c, text: zangChongSay(borrow(plainCaution(aotouTitou(c, j))), wang, !!j.zonghe?.xz?.notes.some((n) => /冲祭主本命/.test(n))) }))
     // 第二次回归 F 新 2：和结论、「为什么」、一览同一个说法（plain.ts noDownFix）
     .map((c) => ({ ...c, text: nd(c.text) }))
     // 第四轮 F-08：往亡、归忌（搬家、出行最怕）排在留意的最前
