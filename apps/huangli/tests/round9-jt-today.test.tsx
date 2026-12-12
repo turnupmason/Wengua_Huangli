@@ -81,7 +81,8 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2004-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }] } });
     // 第七轮 J7：宝宝满月排第一，也带等级
     const first = r.container.querySelector('.today-hero .today-quick > div > button');
-    expect(first?.textContent).toMatch(/^宝宝满月(上吉|次吉|平|凶|大凶)$/);
+    // fix16 A02：12/09 小宝还没满月（满月 12/19），不标等级，标「未满月」（选日子写「还没满月…这天不办」）
+    expect(first?.textContent).toBe('满月未满月'); // fix16 A01：常看一排写「满月」
   });
 });
 
@@ -112,7 +113,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-04、H-14、H-24（页面）：合成一句，不再两句都以「今年犯太岁」开头', async () => {
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] } });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今年你本命年，奶奶冲太岁；民间也说姥爷破太岁（较轻），只作提醒/);
+    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；民间也说姥爷破太岁（较轻），只作提醒/);
     expect(t).not.toMatch(/小宝/);
     expect(t.match(/今年犯太岁/g) ?? []).toHaveLength(0);
   });
@@ -144,7 +145,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
     // 丈夫乙亥年生：这天是他的羊刃日（不冲）
     const r = await page('2027-02-06', { jia: { name: '我们家', birth: '1995-05-02', nvBirth: '1992-08-09', lead: '丈夫' } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件按「我们家」的情况不太合适，见下/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件对「我们家」不太合适/), { timeout: 5000 });
   });
 });
 
@@ -258,7 +259,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
     vi.setSystemTime(new Date(2026, 11, 10, 1, 30));
     member = true;
     const r = render(<TodayView date="2026-12-10" onDate={() => {}} onPick={() => {}} member />);
-    expect(txt(r, '.today-night')).toBe('已过半夜 0 点，这页已是 12月10日（今天）。');
+    expect(txt(r, '.today-night')).toBe('半夜了：今天按 12月10日 算，明天是 12月11日。');
     expect(r.container.textContent).not.toMatch(/你说的/);
   });
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {

@@ -9,7 +9,7 @@ import { eventMonth } from '../server/almanac';
 import { hunPlain, plainXz, upOff, xingPoHai, xphLine } from '../src/domain/plain';
 import { recMind } from '../src/domain/hourSay';
 import { chongLine, heedItems, hourBanSay, minorTail, minorWay, spouseWay } from '../src/domain/share';
-import { chongSay } from '../src/ui/common';
+import { chongSay, chongSayEv } from '../src/ui/common';
 import { jiaSummary } from '../src/ui/JiaCard';
 import type { Jia } from '../src/services/jia';
 
@@ -19,7 +19,8 @@ describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、
   it('满月酒冲妈妈：要到场，不说「要到场的可以另挑」（x13）', () => {
     expect(minorTail(['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('妻子要到场，只作提醒，介意的可以另挑');
     expect(spouseWay('妻子', 'manyue')).toBe('妻子要到场，介意的可以另挑');
-    expect(chongSay([{ name: '妻子', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：古书说最要避开；妻子要到场，只作提醒，介意的可以另挑');
+    // 合并 A01a：句子用 A 的 chongSay（不主事的正冲只作提醒），B1-02 按事的办法（爸妈要到场）接在调用处 chongSayEv
+    expect(chongSayEv([{ name: '妻子', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：妻子不主事，只作提醒；妻子要到场，介意的可以另挑');
     // 满月酒冲到奶奶（不是爸妈）仍照旧
     expect(minorTail(['奶奶'], 'manyue', ['丈夫', '妻子'])).toBe('奶奶不主事，只作提醒，要去的可以另挑');
   });
@@ -31,7 +32,7 @@ describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、
   it('上任入职、签约冲到配偶、宝宝：不用出面（k18、k6、k10）', () => {
     expect(spouseWay('王丽', 'shangren')).toBe('王丽不用出面就不碍事');
     expect(minorTail(['宝宝'], 'qiyue')).toBe('宝宝不主事，只作提醒，不用出面就不碍事');
-    expect(chongSay([{ name: '宝宝', zheng: true, gz: '丙午' }], '马', '这天', ['宝宝'], 'qiyue')).not.toContain('要去的可以另挑');
+    expect(chongSayEv([{ name: '宝宝', zheng: true, gz: '丙午' }], '马', '这天', ['宝宝'], 'qiyue')).toBe('这天正冲宝宝（丙午年生，属马）：宝宝不主事，只作提醒，不用出面就不碍事');
     // 合伙人照合伙人那一句
     expect(minorTail(['合伙人老钱', '宝宝'], 'kaiye')).toBe('宝宝不主事，只作提醒，不用出面就不碍事；合伙人老钱只作提醒，要一起出面的可以另挑');
   });
@@ -39,7 +40,8 @@ describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、
     expect(chongLine('癸卯', { names: ['表姐'], ev: 'jiaqu' })).toBe('这天冲属鸡、煞西；冲到表姐（属鸡）：不主事，只作提醒，婚期按新人定，不必为此另挑');
   });
   it('今日页（没选事）照旧', () => {
-    expect(chongSay([{ name: '奶奶', zheng: false }], '虎', '今天', ['奶奶'])).toBe('今天冲奶奶（属虎）：不是正冲，当天留意即可；奶奶不主事，只作提醒，要去的可以另挑');
+    // 合并 A01a（主会话定）：只是属相相冲的「当天留意即可」，不再叠「不主事，只作提醒，要去的可以另挑」
+    expect(chongSay([{ name: '奶奶', zheng: false }], '虎', '今天', ['奶奶'])).toBe('今天冲奶奶（属虎）：不是正冲，当天留意即可');
   });
   it('选日子页、分享都按事传进去（源码）', () => {
     const pick = src('ui/PickView.tsx');

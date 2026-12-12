@@ -28,6 +28,8 @@ export const gzYearOf = (date: string, yearGanzhi: string) => {
  * 第六轮 D-0023 第 13 点（A-21）：给了这天的日柱 dayGz，正冲按天克地冲说（天干相克、地支相冲的那几个生年，与「冲不冲你」、选日子同一口径）；
  * 其余属这个生肖的只是同属相，当天留意即可。不给 dayGz 照旧写「生于某干支年的人尤其如此」。H-36：「或 1950」补空格。
  */
+/** 这天正冲（天克地冲）的那几个生年干支（fix16 A18：分享和页面冲煞栏同一份）。 */
+export const zhengOf = (dayGz: string) => { const zhi = ZHI[(ZHI.indexOf(dayGz[1]) + 6) % 12]; return Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])); };
 export function explainChongSha(chong: string, chongGanzhi: string, sha: string, year?: number, dayGz?: string): string {
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
   const zhi = ZHI[ANIMAL.indexOf(animal)];

@@ -147,10 +147,10 @@ describe('页面', () => {
   it('K24 k14：我们俩（妈妈 1968 属猴）6/16、1/23：冲妈妈、和新郎六合相破时，第一句不说「没有冲、合」', async () => {
     const t1 = await xzText('2027-06-16', K14E, { bride: '丑', groom: '亥' });
     expect(t1).not.toContain('没有冲、合');
-    expect(t1).toContain('这天冲妈妈（属猴），只提醒、不降等');
+    expect(t1).toMatch(/这天(正)?冲妈妈（[^）]*属猴）：[^；]*，不降等/); // fix16 B1-01：和结论同一句（chongSay）
     const t2 = await xzText('2027-01-23', K14E, { bride: '丑', groom: '亥' });
     expect(t2).not.toContain('没有冲、合');
-    expect(t2).toContain('这天冲妈妈（属猴）');
+    expect(t2).toMatch(/这天(正)?冲妈妈（[^）]*属猴）/); // fix16 B1-01：正冲照写生年
   }, 120_000);
   it('K24 换资料：同一对没填长辈（6/16 仍和新郎六合相破）不说「没有冲、合」；不填我家只选生肖、没有任何冲合的照旧', async () => {
     const { elders: _e, ...noElder } = K14E;

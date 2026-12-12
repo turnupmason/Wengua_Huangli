@@ -22,7 +22,8 @@ export function wgSay(cs: string[]): string[] {
   // fix15 T5（k22）：结尾留「，已降一等」，这天已是凶、没再降的由 noDownFix 换成「不再往下降」（原来写死「合起来只降一等」，和分享「已是凶，不再往下降」打架）
   return [`${ps[0].replace(/，已降一等$/, '')}；又逢${names.join('、')}日（同一天两样只算一次），已降一等`];
 }
-export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[]): string {
+/** who：这件事按谁的出生年（fix16 B1-01：正冲到另一位的日子只说「和出生年配合更好」，读着像对冲到的那位也好）。 */
+export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], who?: string): string {
   const peers = sorted.filter((d) => d !== best && tierOf(d) === tierOf(best));
   if (!peers.length || !best.zonghe || !peers[0].zonghe) return '';
   const [ka, kb] = [best.zonghe.key, peers[0].zonghe.key];
@@ -30,7 +31,7 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[]): s
   const fewer = peers.some((d) => (d.zonghe?.yes.length ?? 0) > best.zonghe!.yes.length);
   // 第六轮回归 A-03（第五轮）：不看朝向的事（室内装修等）只说出生年
   const xzAll = [best, peers[0]].flatMap((d) => [...(d.zonghe?.xz?.good ?? []), ...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])]).join('；');
-  const win = i === 2 && !/坐向|房子|坟|山/.test(xzAll) ? '和出生年配合更好' : KEY_WIN[i];
+  const win = i === 2 && !/坐向|房子|坟|山/.test(xzAll) ? `和${who && who !== '你' ? `${who}的` : ''}出生年配合更好` : KEY_WIN[i];
   return i < 0 ? '' : `同为${tierOf(best)}的还有 ${peers.length} 天，这天排前：${win}${fewer && i !== 3 ? '（先比这一项，再比说可以的书多少）' : ''}`;
 }
 
@@ -262,7 +263,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   const worst = last ? bad.filter((d) => eq(d, last)) : [];
   // fix16 C2-13：更好的等级因 notTop 让开了的，最吉卡要说「上吉的都在胎神月」，不说「没有上吉」
   const skipped = top && good[0] && top !== good[0] && tierOf(good[0]) !== tierOf(top) ? `「${tierOf(good[0])}」的日子都碰上${first!.loss.replace(/（.*$/, '')}（家有孕妇，不当最吉）` : undefined;
-  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && top ? { lead: leadWhy(top, good) } : {}), ...(skipped ? { skipped } : {}) };
+  return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && top ? { lead: leadWhy(top, good, opts.single ? undefined : opts.owners?.事主) } : {}), ...(skipped ? { skipped } : {}) };
 }
 
 export const RANK_RULE = [

@@ -241,7 +241,7 @@ describe('J5：冲你一重一轻——同一页同一说法', () => {
       const foot = T(r, '.leaf-foot').split('什么意思')[0]; // 冲煞一栏本身（「什么意思」里是通用解释）
       expect(T(r)).not.toMatch(/办大事宜谨慎|同属相/);
       // 冲煞一栏「天干相克、地支相冲，正冲」⇔ 顶上「正冲……古书说最要避开」；「属相相冲，不是正冲」⇔ 顶上「不是正冲，当天留意即可」
-      expect(/地支相冲，正冲/.test(foot)).toBe(/正冲[^：]*：古书说最要避开/.test(top));
+      expect(/地支相冲，正冲/.test(foot)).toBe(/正冲[^：]*：(古书说最要避开|\S+不主事，只作提醒)/.test(top)); // fix16 A04：不主事的正冲只作提醒
       expect(/不是正冲，当天留意即可/.test(foot)).toBe(/不是正冲，当天留意即可/.test(top));
       r.unmount();
     }, 30000);
@@ -275,8 +275,8 @@ describe('J7：常看那一排只放常看（带等级）、宝宝满月（带�
     for (const jia of [X19, X16, undefined]) {
       const r = await today('2026-12-13', { jia });
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
-      expect(btns.filter((t) => !/^(出行|理发|签约交易|搬家|宝宝满月)/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
-      if (jia === X19) expect(btns[0]).toMatch(/^宝宝满月(上吉|次吉|平|凶|大凶)$/);
+      expect(btns.filter((t) => !/^(出远门|理发|签约|搬家|满月)/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
+      if (jia === X19) expect(btns[0]).toMatch(/^满月(上吉|次吉|平|凶|大凶)$/); // fix16 A01：常看一排写「满月」
       r.unmount();
     }
   }, 60000);
@@ -404,7 +404,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/^吉利的一天/.test(sum));
       const share = await shareOf(r);
-      expect(share.split('\n')[1]).toBe(sum);
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
       if (!/^吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
       expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();
@@ -425,8 +425,8 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const sum = /总的来说：([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
-        expect(share.split('\n')[1]).toBe(sum);
-        expect(T(r, '.today-often-tip')).not.toContain('点进去选人');
+        expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+        expect(T(r, '.today-often-tip')).not.toContain('点进去另算');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p, '.alm-verdict-head')).toContain(chip);
@@ -448,8 +448,8 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
         expect(chip).toBe(leafOf(d).tiers!.titou);
-        if (hit) expect(T(r, '.today-often-tip')).toContain(`冲${who}（属兔），${who}去办的点进去选人`);
-        else expect(T(r, '.today-often-tip')).not.toContain('点进去选人');
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`冲${who}（属兔），${who}去办的点进去另算`);
+        else expect(T(r, '.today-often-tip')).not.toContain('点进去另算');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p)).toContain('没选时下面是通用结论');
@@ -468,7 +468,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       const r = await today('2026-12-14', { jia, free });
       const sum = /总的来说：([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
       const share = await shareOf(r);
-      expect(share.split('\n')[1]).toBe(sum);
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
