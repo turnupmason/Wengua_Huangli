@@ -1,0 +1,163 @@
+/**
+ * fix16 B1（第七轮修复后独立回归 r1–r6）：选日子——冲合、婚嫁、结论说法。
+ * 资料全部虚构；页面上的整页走查见 e2e/round16-b1.cjs。
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { eventMonth } from '../server/almanac';
+import { hunPlain, plainXz, upOff, xingPoHai, xphLine } from '../src/domain/plain';
+import { recMind } from '../src/domain/hourSay';
+import { chongLine, heedItems, hourBanSay, minorTail, minorWay, spouseWay } from '../src/domain/share';
+import { chongSay } from '../src/ui/common';
+import { jiaSummary } from '../src/ui/JiaCard';
+import type { Jia } from '../src/services/jia';
+
+const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
+
+describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、选日子、分享同一句）', () => {
+  it('满月酒冲妈妈：要到场，不说「要到场的可以另挑」（x13）', () => {
+    expect(minorTail(['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('妻子要到场，只作提醒，介意的可以另挑');
+    expect(spouseWay('妻子', 'manyue')).toBe('妻子要到场，介意的可以另挑');
+    expect(chongSay([{ name: '妻子', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：古书说最要避开；妻子要到场，只作提醒，介意的可以另挑');
+    // 满月酒冲到奶奶（不是爸妈）仍照旧
+    expect(minorTail(['奶奶'], 'manyue', ['丈夫', '妻子'])).toBe('奶奶不主事，只作提醒，要去的可以另挑');
+  });
+  it('安葬冲到家里人：入殓、封棺、下葬时回避（x20）', () => {
+    expect(minorWay('anzang')).toBe('入殓、封棺、下葬时回避即可');
+    expect(chongLine('丙寅', { names: ['媽媽'], ev: 'anzang' })).toContain('不主事，只作提醒，入殓、封棺、下葬时回避即可');
+    expect(chongLine('丙寅', { names: ['媽媽'], ev: 'anzang' })).not.toContain('要去的可以另挑');
+  });
+  it('上任入职、签约冲到配偶、宝宝：不用出面（k18、k6、k10）', () => {
+    expect(spouseWay('王丽', 'shangren')).toBe('王丽不用出面就不碍事');
+    expect(minorTail(['宝宝'], 'qiyue')).toBe('宝宝不主事，只作提醒，不用出面就不碍事');
+    expect(chongSay([{ name: '宝宝', zheng: true, gz: '丙午' }], '马', '这天', ['宝宝'], 'qiyue')).not.toContain('要去的可以另挑');
+    // 合伙人照合伙人那一句
+    expect(minorTail(['合伙人老钱', '宝宝'], 'kaiye')).toBe('宝宝不主事，只作提醒，不用出面就不碍事；合伙人老钱只作提醒，要一起出面的可以另挑');
+  });
+  it('婚嫁看别人的婚期冲到表姐：不叫她「另挑」婚期（x17）', () => {
+    expect(chongLine('癸卯', { names: ['表姐'], ev: 'jiaqu' })).toBe('这天冲属鸡、煞西；冲到表姐（属鸡）：不主事，只作提醒，婚期按新人定，不必为此另挑');
+  });
+  it('今日页（没选事）照旧', () => {
+    expect(chongSay([{ name: '奶奶', zheng: false }], '虎', '今天', ['奶奶'])).toBe('今天冲奶奶（属虎）：不是正冲，当天留意即可；奶奶不主事，只作提醒，要去的可以另挑');
+  });
+  it('选日子页、分享都按事传进去（源码）', () => {
+    const pick = src('ui/PickView.tsx');
+    expect(pick).not.toMatch(/要到场的，可以另挑|要到场的可以另挑|也要去的，可以另挑`/);
+    expect(pick).toMatch(/spouseWay\(owners\[nvZhi\] \?\? '他', event\)/);
+    expect(src('ui/common.tsx')).not.toMatch(/\$\{m\.join\('、'\)\}不主事，只作提醒，要去的可以另挑/);
+  });
+});
+
+describe('B1-04、B1-05：刑破害一句', () => {
+  it('寅申既冲又刑：冲另说，不再说相刑（x16 妈妈属虎、申日）', () => {
+    expect(xingPoHai('申', [['妈妈', '寅']])).toEqual([]);
+    expect(xingPoHai('巳', [['妈妈', '寅']])).toEqual(['和妈妈（属虎）相刑']);
+  });
+  it('既六合又相破：括号里说完，和日课单同一句；不升等的说为什么', () => {
+    expect(xingPoHai('寅', [['小雯', '亥']])).toEqual(['和小雯（属猪）既六合又相破（按六合算，相破只提醒）']);
+    const no = xingPoHai('寅', [['新娘', '亥']], [], ['日支寅与本命戌三合']);
+    expect(no[0]).toBe('和新娘（属猪）既六合又相破（这件事升等只看主事的那一位，这个六合不加分；相破只提醒）');
+    expect(xphLine(no)).toBe(`这天${no[0]}`);
+    expect(xphLine(['和你（属虎）相刑'])).toBe('这天和你（属虎）相刑（只提醒，不改等级）');
+    for (const x of [...xingPoHai('寅', [['a', '亥']]), ...no]) expect(x).not.toMatch(/，按六合算，|这件事不因这个六合升等，相/);
+  });
+  it('同一天只说一处：选中的那天最吉卡、列表不再说（源码）', () => {
+    const pick = src('ui/PickView.tsx');
+    expect(pick).toMatch(/xph\(d\)\.length && d\.date !== selected \? xphLine\(xph\(d\)\)/);
+    expect(pick).toMatch(/xph\(f\)\.length > 0 && f\.date !== selected && !rank\.best\.some/);
+  });
+});
+
+describe('B1-06：时辰提醒措辞', () => {
+  it('a：推荐的时辰相刑说成「有点不顺，古书叫相刑」', () => {
+    expect(recMind('黄道；只是和你（属虎）相刑，介意的可避开')).toBe('黄道；只是和你（属虎）有点不顺，古书叫相刑（只作提醒，不影响推荐）');
+    // 夹着「和这天稍有相犯」的照旧
+    expect(recMind('黄道；只是和这天稍有相犯、和你（属虎）相刑，介意的可避开')).toBe('黄道；只是和这天稍有相犯、和你（属虎）相刑（只作提醒，不影响推荐）');
+  });
+  it('c、d：埋儿杀说「旧说不利子嗣」并写出处，和同一行六十女那几个时辰一样', () => {
+    const t = plainXz('女命壬申年生，申时犯埋儿杀', false, false, { 女主人: '晓晴' });
+    expect(t).toBe('申时：旧说按晓晴的出生年不利子嗣（《剋择讲义》六十女），只作提醒，信的避开即可');
+    expect(t).not.toContain('对以后的子女不利');
+  });
+});
+
+describe('B1-08：签约没选店铺不按合伙人提醒（源码）', () => {
+  it('列表、最吉卡、详情、分享都要选了店铺', () => {
+    const pick = src('ui/PickView.tsx');
+    expect(pick).toMatch(/event === 'kaiye' \|\| \(event === 'qiyue' && placeName\) \? chongPartners/);
+    expect(pick.match(/\(ev === 'qiyue' && shop\) \? chongPartners/g)?.length).toBe(2);
+    expect(src('ui/common.tsx')).toMatch(/\(event === 'qiyue' && placeName\)\) \? chongPartners/);
+  });
+});
+
+describe('B1-10：「三年内升官或添田宅」只对营造、上任、开业、买房说', () => {
+  const s = '当天值日的九星是「煞贡」：吉星（名字里有「煞」字，其实是吉星），能化解不吉。古书说做大事碰上它，三年内升官或添田宅';
+  it('婚嫁、出行、安葬、满月去掉；建房、开业留着', () => {
+    for (const ev of ['jiaqu', 'chuxing', 'anzang', 'manyue']) expect(upOff(s, ev)).toBe('当天值日的九星是「煞贡」：吉星（名字里有「煞」字，其实是吉星），能化解不吉');
+    for (const ev of ['xiuzao', 'kaiye']) expect(upOff(s, ev)).toBe(s);
+    expect(upOff('这天有人专。古书说三年内升官、发财；另有吉神', 'chuxing')).toBe('这天有人专；另有吉神');
+  });
+  it('选日子各处、日课单都走 upOff（源码）', () => {
+    expect(src('ui/PickView.tsx').match(/upOff\(/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(src('ui/ProView.tsx')).toMatch(/const tx = \(s: string\) => upOff\(/);
+    expect(src('ui/common.tsx')).toMatch(/text: upOff\(st0\.text, event\)/);
+  });
+});
+
+describe('B1-15：几条「时辰不要选」合成一句（分享与详情同一句）', () => {
+  it('合成', () => {
+    const xs = ['按《剋择讲义》看女方的出生年，今年、本月、这天已有丑，时辰不要选巳时，否则犯「孤辰寡宿」（古书说主孤独）', '按《剋择讲义》看女方的出生年，今年、本月、这天已有丑，时辰不要选未时，否则犯「箭刃」（古书说不吉）'];
+    expect(hourBanSay(xs)).toBe('这天时辰不要选巳时（新娘本命的孤辰寡宿）、未时（箭刃）（按《剋择讲义》看新娘的出生年）');
+  });
+  it('u3 1/23（女 1999 己卯、男 1998 戊寅）：分享「要留意」只一句，不再逐条重复「按《剋择讲义》……已有丑」', () => {
+    const j = eventMonth('2027-01', 'jiaqu', { bride: '卯', groom: '寅', brideGz: '己卯', groomGz: '戊寅' }).days.find((d) => d.date === '2027-01-23')!;
+    const t = heedItems(j, [], { ev: 'jiaqu' }).map((x) => x.text).filter(Boolean);
+    expect(t.filter((x) => x.includes('时辰不要选')).length).toBe(1);
+    expect(t.join('；')).not.toMatch(/已有丑/);
+  });
+});
+
+describe('B1-18：只知新娘时「对新郎不利」注明是妨夫月', () => {
+  it('hunPlain', () => {
+    expect(hunPlain('这个月（节气月十二月）对新郎不利，降一等')).toBe('这个月（节气月十二月）对新郎不利（按新娘的生肖查行嫁月表，叫「妨夫月」），降一等');
+    expect(hunPlain('这个月（节气月十二月）对公婆不利，降一等')).toBe('这个月（节气月十二月）对公婆不利，降一等');
+  });
+});
+
+describe('B1-24：婚嫁页上已婚的一套不说「只按一方算」', () => {
+  const zhao: Jia = { name: '赵叔家', nanName: '赵叔', nvName: '赵婶', birth: '1965-06-06', shan: '午' };
+  it('婚嫁页', () => {
+    expect(jiaSummary(zhao, '', true, true)).toContain('赵叔属蛇（婚嫁按下面选的新人生肖算）');
+    expect(jiaSummary(zhao, '', true, true)).not.toContain('只按一方算');
+  });
+  it('别的页照旧', () => {
+    expect(jiaSummary(zhao, '', true)).toContain('（只填了一个人的生日，只按一方算）');
+  });
+});
+
+describe('其余几条（源码）', () => {
+  const pick = src('ui/PickView.tsx');
+  const common = src('ui/common.tsx');
+  it('B1-07：最吉卡说正冲的长辈', () => expect(pick).toMatch(/fix16 B1-07/));
+  it('B1-11：俗忌日子按先后，名目里有「逢」不再「逢…逢」', () => expect(pick).toMatch(/\[\.\.\.ds\]\.sort\(\)[^\n]*\/逢\/\.test\(n\) \? '：' : '逢'/));
+  it('B1-12：没过去的月份不说「剩下的」', () => expect(pick).toMatch(/isGood\(d\) && d\.date < from\) \? `本月剩下的日子没有宜/));
+  it('B1-13：浮条月份只写一次', () => {
+    expect(pick).not.toMatch(/alm-bar-short/);
+    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">宜\{doLabel\(event\)\}<\/i>/);
+  });
+  it('B1-14：跨立春的月份横幅说到哪天为止', () => expect(pick).toMatch(/立春为止：这个月立春以前/));
+  it('B1-16：最近那天不在今年就写年份', () => expect(pick).toMatch(/const nextYr = /));
+  it('B1-17：宜栏两项以上不逐项挂「按这件事合看」', () => expect(common).toMatch(/const tagMany = tagged\.length >= 2;/));
+  it('B1-19：套名不夹在书名号里', () => expect(pick).toMatch(/`我家「\$\{jia\.name\}」`/));
+  it('B1-20：这页的事不吉也照列；安床不说「为王太太办的事」', () => {
+    expect(common).toMatch(/x !== skip \|\| !!poor\?\.\(x\)/);
+    expect(common).not.toMatch(/为\{host\[0\]\.name\}办的事/);
+  });
+  it('B1-21：「宜忌和上面一样」不再接「这一行另算」', () => {
+    expect(common).not.toMatch(/按\{who\}看，宜忌和上面一样/);
+    expect(common).toMatch(/已按\{who\}的情况（\{detail\}）核过/);
+  });
+  it('B1-22：「不论办什么事」用今日页同一份等级', () => expect(common).toMatch(/all: \(label: string\) => at\(label\)/));
+  it('B1-23：为谁办选了别人时宜栏写明按我家谁算', () => expect(common).toMatch(/const forOther = FOR_WHO\.has\(event\)/));
+});

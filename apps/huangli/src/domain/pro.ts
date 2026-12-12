@@ -1214,29 +1214,7 @@ export function heXing(good: string[], xph: string[]): { good: string[]; xph: st
     xph: xph.filter((x) => !both.some((b) => b[0] === x)),
   };
 }
-/**
- * 候选卡、核对单的刑破害一句（第七轮 k4、x7）：同一生肖、同一种的几个人合成一句（「和宅主、外婆（都属虎）」）；
- * 「既六合又相破，按六合算，相破」改成「既六合又相破（按六合算，相破只提醒）」，不再读不通。
- */
-export function xphLine(xs: string[]): string {
-  if (!xs.length) return '';
-  const groups = new Map<string, { who: string[]; ani: string; tail: string }>();
-  for (const x of xs) {
-    const m = /^和(.+?)（属(.)）(.*)$/.exec(x);
-    if (!m) {
-      groups.set(x, { who: [], ani: '', tail: x });
-      continue;
-    }
-    const g = groups.get(m[2] + m[3]) ?? { who: [], ani: m[2], tail: m[3] };
-    g.who.push(m[1]);
-    groups.set(m[2] + m[3], g);
-  }
-  const say = [...groups.values()].map((g) => {
-    const tail = g.tail.replace(/^既六合又相(.)，按六合算，相.$/, '既六合又相$1（按六合算，相$1只提醒）').replace(/^既六合又相(.)，这件事不因这个六合升等，相.$/, '既六合又相$1（这件事不因这个六合升等，相$1只提醒）');
-    return g.who.length ? `和${g.who.join('、')}（${g.who.length > 1 ? '都' : ''}属${g.ani}）${tail}` : tail;
-  });
-  return `这天${say.join('、')}${say.some((s) => !/只提醒）$/.test(s)) ? '（只提醒，不改等级）' : ''}`;
-}
+export { xphLine } from './plain'; // fix16 B1-05：选日子也用这一句，挪到 plain.ts
 /** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（宝宝日课的家里人只印核对单，D-0023 第 15 点）。 */
 export function chongNamedLine(c: Commission, itemId: string, date: string, ganzhi: string | undefined, home: boolean): string {
   const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home && c.type !== 'baobao' ? chongFamilyOf(c, ganzhi) : [])] : [];

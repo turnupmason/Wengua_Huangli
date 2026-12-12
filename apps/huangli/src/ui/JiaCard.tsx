@@ -26,7 +26,8 @@ const door = (s: string, shop?: boolean) => (shop ? `大门朝${menXiang(s).dir}
 
 /** 摘要：人、各处大门（place＝现在按哪一处挑，'' 是家）、孩子（AI 用户 n2、m1、m3、n5：不写孩子和店铺，选了店铺还写家的朝向）。 */
 /** noDoors：这件事不看房子朝向（第五轮 B-09、B-21：签约、室内装修的摘要冒出「按家挑」「新房大门朝南」），只写人。 */
-export function jiaSummary(j: Jia, place = '', noDoors = false): string {
+/** hun：婚嫁、订婚页上已婚的一套（替别人看婚期，生肖不自动带入，fix16 B1-24）：不说「只按一方算」「以谁为主」，说按下面选的新人生肖算。 */
+export function jiaSummary(j: Jia, place = '', noDoors = false, hun = false): string {
   const z = zhuFor({ ...j, shan: undefined });
   const doors: NonNullable<Jia['places']> = noDoors ? [] : [...(j.shan ? [{ name: '家', shan: j.shan }] : []), ...(j.places ?? [])];
   // 第五轮 B-07、B-20、B-50：另一处也写坐山、标店铺；住处叫「住家」；只有店铺一处时写店名，不像住家大门
@@ -40,7 +41,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false): string {
   // 第四轮 B-40：两个人的都写以谁为主（「爸妈家」没写）；D-0021 第 23 点：只填了一个人的写「只按一方算」
   return [
     // 第五轮 B-55：旧资料没选以谁为主，摘要不说「以丈夫为主」，说先按谁算
-    z && `${zhuPlain(z, j.single)}${j.single ? '' : oneSide(j) ? '（只填了一个人的生日，只按一方算）' : !z.nv ? '' : j.lead ? `（以${jiaNames(j)[wifeLead(j) ? 1 : 0]}为主）` : `（没选以谁为主，先按${jiaNames(j)[0]}算）`}`,
+    z && `${zhuPlain(z, j.single)}${j.single ? '' : hun ? '（婚嫁按下面选的新人生肖算）' : oneSide(j) ? '（只填了一个人的生日，只按一方算）' : !z.nv ? '' : j.lead ? `（以${jiaNames(j)[wifeLead(j) ? 1 : 0]}为主）` : `（没选以谁为主，先按${jiaNames(j)[0]}算）`}`,
     at ? (doors.length > 1 ? `按${at.name === '家' ? '家' : nm(at)}挑：${door(at.shan, at.shop)}` : at.name === '家' ? door(at.shan) : `${nm(at)}${door(at.shan, at.shop)}`) : noDoors ? (z || place ? `${place ? `按${place}挑，` : ''}这件事不看房子朝向` : '') : j.noHouse && '不看房子',
     rest.length && `${at ? '另有' : ''}${rest.map((p) => `${nm(p)}${door(p.shan, p.shop)}`).join('、')}`,
     kids.length && `孩子：${kids.join('、')}`,
@@ -340,7 +341,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
   const [me, she] = jiaNames(eff);
   // 开业、签约没选店铺：时辰不按朝向排，摘要不写「按家挑」（D-0021 第 20 点）
   // 第五轮 B-09、B-21：不看房子朝向的事（签约、室内装修、开业还没有店铺）摘要只写人
-  const sum = jiaSummary(jia, place, !!event && event !== 'all' && !needsHouse(event) && !(shopHour(event) && place));
+  const sum = jiaSummary(jia, place, !!event && event !== 'all' && !needsHouse(event) && !(shopHour(event) && place), (event === 'jiaqu' || event === 'dinghun') && !jia.engaged && !jia.single);
   const today = new Date().toISOString().slice(0, 10);
   const places = draft.places ?? [];
   const kids = draft.kids ?? [];
