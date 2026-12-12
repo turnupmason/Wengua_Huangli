@@ -13,7 +13,7 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe, suDup, tierTrace } from './plain';
 export { suDup };
 import { birthGz } from './lichun';
@@ -1152,7 +1152,7 @@ export function noUseHour(j: Pick<AlmanacJudgedData, 'cautions' | 'date'>, hour 
 export function pushedWhy(days: Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>[], word = '更早'): string {
   const why = (d: (typeof days)[number]) =>
     chongWang(d) ? '冲过世的人的生肖（已降一等）' : d.cautions.some((x) => /^寅日：/.test(x)) ? '是寅日（彭祖百忌说寅不祭祀）' : d.cautions.some((x) => /辰不哭泣/.test(x)) ? '是辰日（彭祖百忌说辰不哭泣）'
-      : d.cautions.some((x) => /中元节/.test(x)) ? '是中元节（民间不办喜事）' : d.cautions.some((x) => /鬼月/.test(x)) ? '在农历七月（鬼月，民间多不办喜事）' : '逢民间俗忌';
+      : d.cautions.some((x) => /中元节/.test(x)) ? '是中元节（民间不办喜事）' : d.cautions.some((x) => /鬼月/.test(x)) ? '在农历七月（鬼月，民间多不办喜事）' : sujiNames(d.cautions)[0] ? `逢${sujiNames(d.cautions)[0]}（民间俗忌）` /* 第十轮回归 g4：元宵等也说出名字 */ : '逢民间俗忌';
   const by = new Map<string, string[]>();
   for (const d of days) by.set(why(d), [...(by.get(why(d)) ?? []), md(d.date)]);
   return [...by].map(([w, ds]) => `${ds.join('、')}${word}，但${ds.length > 1 ? '都' : ''}${w}`).join('；');

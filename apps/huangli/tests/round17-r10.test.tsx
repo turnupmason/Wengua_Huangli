@@ -76,3 +76,16 @@ describe('g6：免费开通卡', () => {
     expect(src('ui/PickView.tsx')).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
   });
 });
+
+import { pushedWhy } from '../src/domain/pro';
+describe('g4：日课单', () => {
+  it('俗忌排后说出名字（元宵）', () => {
+    const d = { date: '2027-02-20', cautions: ['民间习俗：正月十五元宵，一般在家团圆，少办喜事（只提醒，等级不变）'], zonghe: undefined };
+    expect(pushedWhy([d])).toContain('逢元宵（民间俗忌）');
+  });
+  it('已定的安床不在现列月份里不说「见上面」；只有大孩子时说清为什么带不进来（源码）', () => {
+    const pro = src('ui/ProView.tsx');
+    expect(pro).toMatch(/inRange\(\{ date: choice\.date \}\) && good0\.some\(\(d\) => d\.date === choice\.date\)/);
+    expect(pro).toMatch(/孩子都已过了百日，不在这里列/);
+  });
+});
