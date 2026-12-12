@@ -25,7 +25,7 @@ import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, 
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate } from '../JiaCard';
-import { zuoqi, type ZuoqiDay } from '../../domain/zuoqi';
+import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
 import './toolResults.css';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -756,6 +756,27 @@ function DayTool() {
 }
 
 /** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日、周年、三周年（D-0022 第 39 点）；只排日期，不择日、不判吉凶。 */
+async function exportDates(days: ZuoqiDay[]) {
+  try {
+    const file = new File([zuoqiCalendar(days)], 'huangli.ics', { type: 'text/calendar' });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      return '已分享日历文件，请在日历中确认导入。';
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return '请打开 huangli.ics，在日历中确认导入。';
+  } catch (e) {
+    return e instanceof Error && e.name === 'AbortError' ? '已取消导出。' : '导出失败，请改用复制文字。';
+  }
+}
+
 function ZuoqiTool() {
   const [date, setDate] = useState(useSaved<string>() ?? nowParts().date);
   const [ran, setRan] = useState<string | null>(null);
@@ -812,8 +833,10 @@ function ZuoqiTool() {
             <div className="dj-share no-print">
               <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
               <button type="button" onClick={async () => setShared(await shareWords('做七排期', ['做七排期（问卦•黄历）', `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
-              {shared && <span>{shared}</span>}
+              <button type="button" disabled={ran !== date} onClick={async () => setShared(await exportDates(res))}>导出日历</button>
+              {shared && <span role="status">{shared}</span>}
             </div>
+            <p className="dj-scope">日历文件包含表中全部 {res.length} 个日期，包括已过的日期。请导入私人日历，避免重复导入。</p>
             <p className="pro-why">有的地方从次日起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。点日期可看祭祀时辰，做七无需另挑日子。</p>
           </>
         )}
