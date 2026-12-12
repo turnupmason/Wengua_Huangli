@@ -526,7 +526,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-hit button.on { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-hit small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .alm-found .alm-why-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--zhu); font-weight: 600; }
-.alm-pick.is-folded .alm-search, .alm-pick.is-folded .alm-found { display: none; }
+/* 第七轮 N12（y1）：只在手机、平板（选事区收成一行时）藏；桌面选事区一直摊开，搜索框照留 */
+@media (max-width: 999px) { .alm-pick.is-folded .alm-search, .alm-pick.is-folded .alm-found { display: none; } }
 /* 日历上的假日角标：休、班 */
 .alm-cell .alm-hol { position: absolute; top: 4px; right: 5px; font: 600 var(--fs-xs)/1 var(--sn); font-style: normal; color: var(--zhu); }
 .alm-cell .alm-hol.is-work { color: var(--mo-2); }

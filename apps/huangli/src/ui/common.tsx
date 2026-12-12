@@ -17,7 +17,7 @@ import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
 import { BIG_IDS, LEAF_EVENT, YEAR_TAIL, bigJiHead, smallSay, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
-import { bjLocal, jieLocalDay, noHourDay, overseas, ymd } from '../domain/almanacShared';
+import { bjLocal, jieLocalDay, noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 
 // 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
 let jjMod: typeof import('../domain/jiaojie') | null = null;
@@ -544,7 +544,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
               </>
             );
           })()}
-          {partners.length > 0 && <p className="leaf-mine is-warn">{day}冲{partners.map((h) => partnerLabel(h.name)).join('、')}（属{f.chong}）{/* 第七轮 C3：写这个人自己的生年干支 */ partners.some((h) => h.zheng) ? `；${zhengSay(partners.filter((h) => h.zheng))}；` : '：'}只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。</p>}
+          {partners.length > 0 && <p className="leaf-mine is-warn">{partnerSay(partners, f.chong, day)}</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${fam.length ? ' is-warn' : ''}`}>
@@ -669,6 +669,11 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
   const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => h.name).join('、') : '';
   // 第五轮 H-15：祭祀、祈福按你家不太合适时，说日常上香不受影响（台湾家里天天拜拜）
   const xiang = less.some((x) => x === '祭祀拜神' || x === '祈福还愿');
+  // 第七轮 N14：坐山整年的讲究（年克、阴府等）只降动工这一类（server/xiangzhu.ts 山重；搬家、安床、安灶不在内）
+  const yearWhy = !!why && /今年(逢|犯|的年运)/.test(why);
+  const work = (x: string) => { const id = EVENT_LIST.find((e) => e.label === x)?.id; return !!id && needsHouse(id) && !['banjia', 'anchuang', 'anzao'].includes(ruleOf(id)); };
+  const lessWork = yearWhy ? less.filter(work) : [];
+  const lessOther = yearWhy ? less.filter((x) => !work(x)) : [];
   return (
     <div className={`leaf-mine${clash.length || hit.length ? ' is-warn' : ''}`}>
       {hit.length > 0 && !noChong && (
@@ -686,7 +691,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
             {/* 第五轮 H-17：先说为什么（和谁的出生年、房子朝向不合） */}
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}
-            {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (/今年(逢|犯|的年运)/.test(why) ? <>主要因为{who}的朝向今年有整年的讲究，只影响在里面动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响（{why.replace(/^房子坐的那一方（大门背后）/, '').replace(`：${YEAR_TAIL}`, '')}）。</> : <>主要因为{why}{alsoHit ? `；这天也冲${alsoHit}` : ''}。</>)}
+            {/* 第七轮 N14（y3）：朝向整年的讲究只管动工的事；不太适合里不看朝向的（开业、出行等）另说是按出生年算的，不再一句里「主要因为朝向」又「开门营业不受影响」 */}
+            {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${list(lessWork)}`}主要因为{who}的朝向今年有整年的讲究，只影响在里面动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响（{why.replace(/^房子坐的那一方（大门背后）/, '').replace(`：${YEAR_TAIL}`, '')}）。</>}{lessOther.length > 0 && <>{list(lessOther)}不看朝向，是按{jia.single ? who : '家里人'}的出生年另算的，为什么在「选日子」里点这件事看。</>}</> : <>主要因为{why}{alsoHit ? `；这天也冲${alsoHit}` : ''}。</>)}
             {/* 第六轮 H-32：上面宜栏已逐项标「不太合适」，这里不再说第三遍 */}
             {xiang && <>日常上香不受影响。</>}
             {long && <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '点开看全部'}</button>}
@@ -824,8 +830,17 @@ export function localJie(date: string): string {
   const [ming, jin] = date === ymd(new Date()) ? ['明天', '今天'] : ['次日', '这天'];
   return `北京时间${ming} ${mm[1]}:${mm[2]} 交${mm[3]}，就是当地${jin} ${local.getUTCHours()}:${String(local.getUTCMinutes()).padStart(2, '0')}：当地${jin}这个钟点以后的时辰已按${mm[4]}算；日子的宜忌仍按北京的${jin}。`;
 }
-/** 正冲一句（第七轮 C3，k13）：「张哥是壬戌年生，天干相克、地支相冲，是正冲，古书说最要避开」——写这个人自己的生年，和今日页、冲煞栏同一口径。 */
-export const zhengSay = (xs: { name: string; gz: string }[]) => `${xs.map((h) => `${h.name}是${h.gz}年生`).join('、')}，天干相克、地支相冲，是正冲，古书说最要避开`;
+/**
+ * 开业、签约冲到合伙人一句（第七轮 C3 写他自己的生年；N15：和家里人那句 chongSay 同一句式）：
+ * 「这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。」
+ */
+export const partnerSay = (ps: { name: string; zheng: boolean; gz: string }[], chong: string, day: string) => {
+  const z = ps.filter((h) => h.zheng), n = ps.filter((h) => !h.zheng);
+  return `${[
+    z.length ? `${day}正冲${z.map((h) => `${partnerLabel(h.name)}（${h.gz}年生，属${chong}）`).join('、')}：古书说最要避开` : '',
+    n.length ? `${z.length ? '也' : day}冲${n.map((h) => partnerLabel(h.name)).join('、')}（属${chong}）` : '',
+  ].filter(Boolean).join('；')}${z.length ? '；' : '：'}只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。`;
+};
 /** 彭祖百忌先说白话（第六轮 H-35：「未不服药，毒气入肠」先入眼吓人）。 */
 const pengzuShort = (gz: string) => `${gz[0]}日、${gz[1]}日各有一句老忌讳${gz[1] === '未' ? '；该吃药、该看病照常' : ''}`;
 /** 「今天不冲 X」的 X（第六轮 B-09：今日页、选日子页当天黄历同一说法）：只一个人写称呼（属X），一个人没起称呼是「你（属X）」；几个人写「你和家里人」或「『套名』的人」。 */

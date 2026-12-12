@@ -747,7 +747,7 @@ function ZuoqiTool() {
             <Spend input={ran} />
             {/* 第六轮 I-02：表上写明按哪天排的 */}
             <p className="dj-lead">按过世的日子 {ymd(ran)}（{lunar(ran)}）排：</p>
-            <div className="dj-table is-short1">
+            <div className="dj-table is-short1 dj-zuoqi">
               <table>
                 <thead><tr><th>哪一次</th><th>第几天</th><th>日期</th></tr></thead>
                 <tbody>

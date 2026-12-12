@@ -15,7 +15,7 @@ import { shareText } from '../src/domain/share';
 import { taishenHeed, taishenMonthWarn, taishenWarn } from '../src/domain/taishen';
 import { chongFamily, chongPartners, LICHUN_NOTE, moveForWho, type Jia } from '../src/services/jia';
 import { JiaCard } from '../src/ui/JiaCard';
-import { zhengSay } from '../src/ui/common';
+import { partnerSay } from '../src/ui/common';
 import Tools from '../src/ui/dianji/Tools';
 import { toolSaved } from '../src/domain/dianji';
 
@@ -66,7 +66,7 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
     const zg = hit.find((h) => h.name === '张哥')!;
     expect(zg).toMatchObject({ gz: '壬戌', zheng: true });
     expect(f.chongGanzhi).not.toBe('壬戌');
-    expect(zhengSay([zg])).toBe('张哥是壬戌年生，天干相克、地支相冲，是正冲，古书说最要避开');
+    expect(partnerSay([zg], '狗', '这天')).toBe('这天正冲合伙人张哥（壬戌年生，属狗）：古书说最要避开；只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
     expect(src('src/ui/common.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
   });
   it('页面那两句不再用当天冲的干支当这个人的生年', () => {
