@@ -3,6 +3,7 @@
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 
 type Block =
@@ -142,17 +143,29 @@ const GZ_CELL = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申�
 /** 本机的今天（YYYY-MM-DD）。 */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 /** 从今天起下一个某干支日（今天就是的给今天）。 */
-export function nextGzDay(gz: string, from = today()): string {
+export function nextGzDay(gz: string, from = today(), monthZhi?: string): string {
   const n = (JIAZI.indexOf(gz) - JIAZI.indexOf(dayGz(from)) + 60) % 60;
-  return new Date(Date.parse(`${from}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const at = (k: number) => new Date(Date.parse(`${from}T00:00:00Z`) + (n + 60 * k) * 86400000).toISOString().slice(0, 10);
+  if (!monthZhi) return at(0);
+  // fix16 E-23（k16）：按月排的吉日表，找那一行月份（节气月；交节当天按新月）里的下一个这天，最多往后找 10 年
+  for (let k = 0; k < 61; k++) {
+    const d = at(k);
+    const [y, m, dd] = d.split('-').map(Number);
+    if (Solar.fromYmdHms(y, m, dd, 23, 0, 0).getLunar().getMonthZhiExact() === monthZhi) return d;
+  }
+  return at(0);
 }
-/** 吉日表里只写干支的格子：每个干支点了看下一个这天的黄历（第五轮 J-11 k16：表里干支不能点到日历）。 */
-function gzCell(c: string): ReactNode {
+/** 表首列的农历月名 → 月支（正月建寅，按节气分）。 */
+const MONTH_ZHI: Record<string, string> = { 正月: '寅', 二月: '卯', 三月: '辰', 四月: '巳', 五月: '午', 六月: '未', 七月: '申', 八月: '酉', 九月: '戌', 十月: '亥', 十一月: '子', 冬月: '子', 十二月: '丑', 腊月: '丑' };
+/** 吉日表里只写干支的格子：每个干支点了看下一个这天的黄历（第五轮 J-11 k16：表里干支不能点到日历）；按月排的表看那一行的月份。 */
+function gzCell(c: string, month?: string): ReactNode {
+  const mz = month ? MONTH_ZHI[month] : undefined;
   return c.split(/([\s、，,]+)/).map((x, i) => {
     if (i % 2) return x;
-    const d = nextGzDay(x);
-    const md = `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
-    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`下一个${x}日是${md}，点开看那天的黄历`} aria-label={`${x}（下一个${x}日：${md}）`}>{x}</a>;
+    const d = nextGzDay(x, undefined, mz);
+    const md = `${d.slice(0, 4) === today().slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+    const what = mz ? `${month}的下一个${x}日` : `下一个${x}日`;
+    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{x}</a>;
   });
 }
 
@@ -185,14 +198,15 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
   }, []);
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
   const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
+  const monthly = !!gz && isMonthGzTable(rows);
   return (
     <>
-      {gz && isMonthGzTable(rows) && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看下一个这天是几月几日。</p>}
+      {gz && isMonthGzTable(rows) && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
       {wide && <p className="dj-swipe" aria-hidden="true">左右滑动看全表 ›</p>}
     <div ref={ref} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`} data-line={line}>
       <table>
         <thead><tr>{head.map((c, j) => <th key={j}>{il(c)}</th>)}</tr></thead>
-        <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{gz && GZ_CELL.test(c) ? gzCell(c) : il(c)}</td>)}</tr>)}</tbody>
+        <tbody>{shown.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{gz && GZ_CELL.test(c) ? gzCell(c, monthly ? r[0] : undefined) : il(c)}</td>)}</tr>)}</tbody>
       </table>
       {rows.length > shown.length && (
         <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>

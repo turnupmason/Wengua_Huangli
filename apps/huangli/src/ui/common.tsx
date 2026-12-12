@@ -186,7 +186,8 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
       )}
       {found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
-          <p className="sr" role="status">{found.none ? '没有找到' : `找到 ${found.hits.length} 件`}</p>
+          {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
+          <p className="sr" role="status">{!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{found.none}</p>}
           {found.link && <p className="alm-why-note"><a href={found.link.href}>{found.link.label} ›</a></p>}
@@ -511,7 +512,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', member = false, free 
             const yj = (
               <div className="leaf-yiji">
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
-                <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia) ? taishenWarn(f.lunarLabel, f.ganzhi, x) /* 第七轮 C12：日胎神正在床也说 */ : '', chigou && XI_SHI.has(x) ? '赤狗日闽台俗忌办喜事' : ''].filter(Boolean).join('；')} tier={yiTier} />
+                <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia) ? taishenWarn(f.lunarLabel, f.ganzhi, x) /* 第七轮 C12：日胎神正在床也说 */ : '', chigou && XI_SHI.has(x) ? '赤狗日闽台俗忌办喜事' : '', /* fix16 E-23：同日忌签约时，宜买房说清是两回事 */ x === '买房置产' && f.ji.includes('签约交易') ? '指置办房产田地；签合同看忌栏「签约交易」' : ''].filter(Boolean).join('；')} tier={yiTier} />
                 {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
                 <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '' : '无特别所忌'} note={jiNote} allBad={allBad} />
                 {xiang && <p className="leaf-xiang">{xiang}</p>}

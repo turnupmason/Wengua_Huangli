@@ -56,7 +56,8 @@ export const isTaiDream = (q: string) => /怀孕|懷孕|有孕|生孩子|生小�
  * shortcut: 只收常见的一批，用户报到新的再补。
  */
 export const PLACES = '新加坡 吉隆坡 马来西亚 马六甲 马尼拉 天津 天水 云南 山东 山西 金门 金边 石家庄 牛津 香港 台湾 澳门 九龙 湾仔 铜锣湾 旺角 天安门 门头沟 马鞍山 鞍山 佛山 乐山 鹿港 鹿儿岛 旧金山 三藩市 火奴鲁鲁 龙岩 白云机场 花莲 宜兰 台中 新竹 高雄 屏东 云林 嘉义 苗栗 金华 金山 石门 青岛 黄石 牛车水'.split(' ');
-export const STOP = [...PLACES, '熄火', '汤圆', '湯圓', '死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费', '最近', '附近', '近来', '近期', '将近', '发梦', '發夢', '一直', '直接', '举铁', '撸铁', '天花板'];
+// fix16 E-08、E-09：高速（公路）不拆出「高」，抛锚（车坏了）不是锚，奶茶店不拆出奶、店
+export const STOP = [...PLACES, '高速公路', '高速', '抛锚', '奶茶店', '奶茶', '熄火', '汤圆', '湯圓', '死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费', '最近', '附近', '近来', '近期', '将近', '发梦', '發夢', '一直', '直接', '举铁', '撸铁', '天花板'];
 /** 话里没有汉字、只有英文时提示「目前只支持中文」（第三轮试用 m5）。 */
 export const notChinese = (q: string) => /[A-Za-z]{2,}/.test(q) && !/\p{Script=Han}/u.test(q);
 
@@ -225,8 +226,11 @@ export const zgRead = (e: ZhougongEntry): ZhougongEntry => {
   return j ? { ...e, xiang: e.xiang.replace(j[0], j[1]), duan: e.duan.replace(j[0], j[1]) } : e;
 };
 
+/** fix16 E-06：话里说到高铁、地铁、公交这类今天的车，后面的「车」也指它，不对书里的车马（「赶不上车」不配「戴官登车」）。 */
+const MODERN_RIDE = /高铁|动车|地铁|火车|公交|巴士|大巴|出租车|的士|网约车|打车|飞机|航班/;
 /** 长词先认：返回认出的字词（同义说法换成书中字），已被长词占去的字不再拆。 */
-function zgFind(text: string): Set<string> {
+function zgFind(text0: string): Set<string> {
+  const text = MODERN_RIDE.test(text0) ? text0.replace(/车/g, '　') : text0;
   const words: [string, string[]][] = [
     ...ZG_WORDS.map((w): [string, string[]] => [w, [w]]),
     ...Object.entries(ZG_TONGYI).map(([k, v]): [string, string[]] => [k, v.split(' ')]),
@@ -304,7 +308,8 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
       // 第六轮 I-08：凶句剩下的那个字（站着、吃东西……）梦里也得有，不然不列（去世的外婆来看我，不列「死人立」「死人食」）
       if (e.jx === '凶' && ZG_ACT[left] && !ZG_ACT[left].test(raw)) return null;
       // 第六轮 I-07：句中另有梦里没有的动物（追猫配「猫捕鼠」、开车配「鹤驾车」），说的是另一回事：算「只沾到」，排在贴近的后面
-      const loose = !hit.includes('入怀') && ZG_ANIMAL.some((w) => rest.includes(w) && !raw.includes(w));
+      // fix16 E-09：句中另有梦里没有的缠绕、入怀（蛇绕身、蛇入怀），说的也是另一回事
+      const loose = !hit.includes('入怀') && (ZG_ANIMAL.some((w) => rest.includes(w) && !raw.includes(w)) || ['绕', '怀'].some((w) => rest.includes(w) && !found.has(w) && !raw.includes(w) && !(w === '绕' && /缠|盘/.test(raw))));
       return { e, i, s: hit.reduce((n, w) => n + w.length, 0) * 2 + (main ? 4 : 0) - extra, loose, hit };
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
@@ -384,13 +389,15 @@ export function dreamSummary(zg: ZhougongEntry[], west: string[], q = ''): strin
   const hit0 = words.filter((w) => zg.some((e) => covers(e, w)));
   const hitW = hit0.filter((w) => !hit0.some((v) => v !== w && v.includes(w)));
   // 说用户自己的话（牙，不说书里的「齿」）
-  const say = (w: string) => (raw.includes(w) ? w : Object.keys(ZG_TONGYI).find((k) => raw.includes(k) && ZG_TONGYI[k].split(' ').includes(w)) ?? w);
-  const part = hitW.length && words.some((w) => !zg.some((e) => covers(e, w)) && !hitW.some((h) => h.includes(w))) ? `，只对上梦里的${hitW.map((w) => `「${say(w)}」`).join('')}` : '';
+  // fix16 E-07、E-08：先认用户原话里的说法（「牙齿」不说成「齿」）；两个书中字对着同一句话的（过世的→先亡、死人）只说一次
+  const say = (w: string) => Object.keys(ZG_TONGYI).filter((k) => raw.includes(k) && ZG_TONGYI[k].split(' ').includes(w)).sort((a, b) => b.length - a.length)[0] ?? w;
+  const says = (ws: string[]) => [...new Set(ws.map(say))].map((w) => `「${w}」`).join('');
+  const part = hitW.length && words.some((w) => !zg.some((e) => covers(e, w)) && !hitW.some((h) => h.includes(w))) ? `，只对上梦里的${says(hitW)}` : '';
   const first = close[0];
   const head = !zg.length
     ? '《周公解梦》里没有直接对上的句子'
     : !close.length
-      ? `《周公解梦》里没有贴近的句子：列出的${zg.length > 1 ? '几句' : '一句'}只沾到梦里的${(hitW.length ? hitW : [...zgFind(raw)].filter((w) => zg.some((e) => covers(e, w)))).map((w) => `「${say(w)}」`).join('') || '一样东西'}，说的是别的情景，只作参考`
+      ? `《周公解梦》里没有贴近的句子：列出的${zg.length > 1 ? '几句' : '一句'}只沾到梦里的${says(hitW.length ? hitW : [...zgFind(raw)].filter((w) => zg.some((e) => covers(e, w)))) || '一样东西'}，说的是别的情景，只作参考`
       // 第六轮 I-27：最贴近的一句和多数句子吉凶相反时，先说最贴近的那句，不只数句数
       : first.jx === '凶' && ji > xiong
         ? `按《周公解梦》${part}，最贴近的一句${ZG_HEAVY.test(zgRead(first).duan) ? '是凶兆（说得很重的旧说，已收起）' : `「${first.ju}」是凶兆`}，其余几句多说吉，好坏都有，不必当真${tally}`

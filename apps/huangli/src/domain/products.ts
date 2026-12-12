@@ -29,7 +29,8 @@ export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY
 /** 试用一句，App 开通卡、锁卡、官网、条款同一说法（D-0023）。 */
 export const TRIAL_NOTE = `订阅月付或年付，先免费试用 ${YEARLY.trialDays} 天，${YEARLY.trialDays} 天后开始扣费，期间随时可取消；每个账号限试用一次。`;
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
-export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；暂时不能用微信支付、支付宝。';
+// fix16 E-24c：国内只有银联标的卡说清以付款页为准（不替发卡行打包票）
+export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；带 Visa、Mastercard 标志的卡都能用，只有「银联」标志的卡能不能付以付款页为准；暂时不能用微信支付、支付宝。';
 /** 锁上的一句价格说明。 */
 export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
 

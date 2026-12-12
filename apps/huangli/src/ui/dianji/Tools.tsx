@@ -4,7 +4,7 @@
  * 单独成块按需加载（含 lunar-javascript）。
  */
 import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { DAILY_TOOLS, markToolTried, toolSaved } from '../../domain/dianji';
+import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
 import { openAccount } from '../AccountSheet';
 import { ZHI } from '../../domain/ganzhi';
 import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
@@ -13,10 +13,10 @@ import { LOOSE, ZG_HEAVY, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, zgR
 import { shareCard, shareWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, noHourDay, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { expecting, newHomeOf, normTime, toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, LICHUN_NOTE, isLichunDay, type Jia } from '../../services/jia';
 import { taishenWarn } from '../../domain/taishen';
-import { AlmanacLocked, fetchBasis, fetchEvent, fetchZuoxiangTrial } from '../../services/api';
+import { AlmanacLocked, fetchBasis, fetchEvent, fetchYear, fetchZuoxiangTrial } from '../../services/api';
 import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { bannedHours, bestHours, hourLabel, hourWindow, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine } from '../../domain/share';
@@ -76,7 +76,8 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
     <section className="pro-card">
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       <h2 className="dj-h">{title}</h2>
-      {lead && <div className="dj-howto">{lead}</div>}
+      {/* fix16 E-15：免费用过、输入已锁，不再教「改一下日期再点测算」 */}
+      {lead && !used && <div className="dj-howto">{lead}</div>}
       <form
         className="pro-form"
         noValidate
@@ -197,15 +198,20 @@ function JiaquCount({ span: [from, to], couple, zhu, onZero }: { span: [string, 
   return <span className="dj-count">（选日子里这段{n[0] ? `好日子 ${n[0]} 天` : '没有次吉以上的好日子'}{n[1] ? `，另 ${n[1]} 天「平」可考虑` : ''}）</span>;
 }
 
+/** 选日子婚嫁里最近的一天次吉以上（fix16 E-26）。 */
+export interface HunNear { date: string; tier: string }
+const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 合婚「最合的月份」的叫法：页面与分享同一说（第七轮 k11：旧叫法写「2032 年」读不懂，像要等到 2032 年）。 */
 export const HUN_BEST = '按《八字合婚》最合的月份';
 /**
  * 分享里的婚期一句（第五轮 I-09（k6）：不写「这一年降一等」，免得和选日子当月的等级对不上）。
  * 第七轮 k11：有「最近能办的」就只给这一句，最合的月份排到几年后的不放进分享（页面上照列、可点开）；没有才给最合的月份，并写明是哪本书。
  */
-export function hehunWhen(plan: HehunResult['plan'], zero: string[] = []): string[] {
+export function hehunWhen(plan: HehunResult['plan'], zero: string[] = [], good?: HunNear): string[] {
   const near = plan.soon.find((_, i) => !zero.includes(plan.soonSpan?.[i]?.join('~') ?? ''));
   if (near) return [`最近能办的：${near.replace(/；这一年降一等/, '')}`];
+  // fix16 E-26：书里的大利月最近几段选日子里都没有好日子时，给选日子婚嫁里最近的好日子，不跳到几年后的「最合的月份」
+  if (good) return [`选日子 › 婚嫁里最近的好日子：${cnDate(good.date)}，${good.tier}`];
   return plan.best.length ? [`${HUN_BEST}（女方生肖的大利月，避开婚凶年和太岁冲两人的年份）：${plan.best.slice(0, 2).join('；')}`] : [];
 }
 
@@ -227,6 +233,8 @@ function HehunTool() {
   const [busy, setBusy] = useState(false);
   const [shared, setShared] = useState('');
   const [zero, setZero] = useState<string[]>([]);
+  const [nearGood, setNearGood] = useState<HunNear | null>(null);
+  const free = !!useContext(TrialCtx);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   const jiaFill = fromJia;
   // 第十轮（回归新发现）：切「哪一套」后生日框跟着换成那一套的（免费试用锁住时不换）
@@ -251,7 +259,7 @@ function HehunTool() {
     return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行：${forShare(r.hubu.text)}`;
-  const when = (r: HehunResult) => hehunWhen(r.plan, zero);
+  const when = (r: HehunResult) => hehunWhen(r.plan, zero, nearGood ?? undefined);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
   /** 分享文字：系统分享面板；不支持时复制到剪贴板。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
@@ -270,6 +278,7 @@ function HehunTool() {
   const run = async () => {
     setShared('');
     setZero([]);
+    setNearGood(null);
     if (!form.md || !form.fd) return setRes('empty');
     if (!inRange(form.md) || !inRange(form.fd)) return setRes('bad'); // 2100 年也照算的问题（第三轮试用 u5）
     if (form.md > nowParts().date || form.fd > nowParts().date) return setRes('future'); // 第四轮 I-46：直接输入能填到未来
@@ -294,6 +303,23 @@ function HehunTool() {
     }
   };
   useReplay(run);
+  // 用「我家」两人的生日合婚的，选日子里按「我家」算（第六轮 I-23）
+  const czOf = (r: typeof form) => (jiaFill.md && jiaFill.fd && r.md === jiaFill.md && r.fd === jiaFill.fd ? zhuFor(jia, 'jiaqu') : undefined);
+  // fix16 E-26：最近能办的几段都没有好日子时（会员才取得到），找选日子婚嫁里从这个月起最近的一天次吉以上
+  const allZero = !!res && typeof res === 'object' && res.plan.soon.length > 0 && res.plan.soon.every((_, i) => zero.includes(res.plan.soonSpan?.[i]?.join('~') ?? '-'));
+  useEffect(() => {
+    if (!allZero || free || !ran || !res || typeof res !== 'object') return;
+    let on = true;
+    const cz = czOf(ran);
+    fetchYear(nowParts().date.slice(0, 7), 'jiaqu', hunCouple(res, ran, !!jia.engaged && !!cz), cz).then(
+      (y) => {
+        const d = y.days.filter((x) => x.date >= nowParts().date && isGood(x) && tierOf(x) !== '平' && !noHourDay(x)).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+        if (on && d) setNearGood({ date: d.date, tier: tierOf(d) });
+      },
+      () => {},
+    );
+    return () => void (on = false);
+  }, [allZero, res]); // eslint-disable-line react-hooks/exhaustive-deps
   // 收起的细节打印时也要印出来（第五轮 I-22）
   useEffect(() => {
     const on = () => document.querySelectorAll<HTMLDetailsElement>('details.dj-print-open').forEach((d) => (d.open = true));
@@ -330,20 +356,20 @@ function HehunTool() {
 
 
       </Form></div>
-      <Live say={res && typeof res === 'object' ? '合婚结果已列出' : res === 'empty' ? '请先填男方和女方的出生日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : res === 'future' ? '出生日期不能晚于今天' : ''} />
+      <Live say={res && typeof res === 'object' ? '合婚结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
       {res === 'empty' ? (
-        <p className="alm-state is-error">请先填男方和女方的出生日期。</p>
+        <p className="alm-state is-error" role="alert">请先填男方和女方的出生日期。</p>
       ) : res === 'net' ? (
-        <p className="alm-state is-error">合婚用的资料暂时取不到，稍后再试。</p>
+        <p className="alm-state is-error" role="alert">合婚用的资料暂时取不到，稍后再试。</p>
       ) : res === 'bad' ? (
-        <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p>
+        <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p>
       ) : res === 'future' ? (
-        <p className="alm-state is-error">出生日期不能晚于今天，请再看一下填的日子。</p>
+        <p className="alm-state is-error" role="alert">出生日期不能晚于今天，请再看一下填的日子。</p>
       ) : (
         res && ran && (() => {
           // 第六轮 I-23：用「我家」两人的生日合婚的，数选日子里的好日子时也按「我家」算（和点过去的选日子同一口径）
-          const cz = jiaFill.md && jiaFill.fd && ran.md === jiaFill.md && ran.fd === jiaFill.fd ? zhuFor(jia, 'jiaqu') : undefined;
+          const cz = czOf(ran);
           const gz = !!jia.engaged && !!cz;
           const soonIdx = res.plan.soon.map((_, i) => i).filter((i) => !zero.includes(res.plan.soonSpan?.[i]?.join('~') ?? ''));
           return (
@@ -358,6 +384,8 @@ function HehunTool() {
                 总的来看
                 <small>男方生于「{res.male.year}」年（属{animal(res.male.year)}） · 女方生于「{res.female.year}」年（属{animal(res.female.year)}）</small>
               </h3>
+              {/* fix16 E-21：两人生日一样多半是填错了，先问一句，照常算 */}
+              {ran.md === ran.fd && <p className="alm-state">男方、女方填的出生日期一样（{ran.md}），请看看是不是填错了；确实同一天生的，下面照常算。</p>}
               <p className="dj-lead">{res.summary}</p>
               <p className="dj-lead">这些都是老辈的合婚方法，只作参考；已经结婚或决定要结婚的，看看就好，不必因此改主意。</p>
               <h4 className="dj-h4">两人五行能不能互补</h4>
@@ -412,7 +440,7 @@ function HehunTool() {
                 {/* 最好的排到几年后时，先给最近能办的（第四轮 I-08）；第五轮 I-09：也能点去看那个月的日子 */}
                 {/* 第五轮 I-09：直接写那段在选日子里能办几天；链接带上两人的生肖，和选日子对得上 */}
                 {/* 第十轮（回归新发现）：选日子里一天次吉以上都没有的那段不当「最近能办的」 */}
-                {res.plan.soon.length > 0 && <li><b>最近能办的</b>{!soonIdx.length && <p>按书能办的最近几段，选日子里都没有次吉以上的好日子；{`看下面「也可以」或「${HUN_BEST}」。`}</p>}{res.plan.soon.map((x, i) => soonIdx.includes(i) && <p key={x}>{x}{res.plan.soonSpan?.[i] && <JiaquCount span={res.plan.soonSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} onZero={() => setZero((z) => [...z, res.plan.soonSpan![i].join('~')])} />} {res.plan.soonAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.soonAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
+                {res.plan.soon.length > 0 && <li><b>最近能办的</b>{!soonIdx.length && <p>按书（女方生肖的大利月）能办的最近几段，选日子里都没有次吉以上的好日子；{nearGood ? <>不在这几段里的，选日子 › 婚嫁里最近的好日子是 <a className="dj-inline" href={`#/pick?e=jiaqu&m=${nearGood.date.slice(0, 7)}&d=${nearGood.date}${hunQuery(res, ran)}`}>{cnDate(nearGood.date)}</a>，{nearGood.tier}。</> : `看下面「也可以」或「${HUN_BEST}」。`}</p>}{res.plan.soon.map((x, i) => soonIdx.includes(i) && <p key={x}>{x}{res.plan.soonSpan?.[i] && <JiaquCount span={res.plan.soonSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} onZero={() => setZero((z) => [...z, res.plan.soonSpan![i].join('~')])} />} {res.plan.soonAt?.[i] && <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.soonAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a>}</p>)}</li>}
                 {/* 第六轮 I-16：先给最近能办的；按书最理想排到几年后、中间每年都「降一等」时，收起来，点开再看 */}
                 {(() => {
                   const bestLi = res.plan.best.map((x, i) => <p key={x}>{x}{res.plan.bestSpan?.[i] && <JiaquCount span={res.plan.bestSpan[i]} couple={hunCouple(res, ran, gz)} zhu={cz} />} <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${res.plan.bestAt[i]}${hunQuery(res, ran)}`}>看这个月的日子</a></p>);
@@ -486,6 +514,7 @@ function DreamTool() {
     );
   }, []);
   const list = Array.isArray(all) ? all : [];
+  const DREAM_EXAMPLES = ['蛇', '鱼', '牙齿', '下雨', '棺材', '大水'];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
   // 繁体描述先转简体再匹配；字库第一次点「解梦」时才取，取不到就按原文匹配
   const q = ran ? (lib ? toJian(lib, ran) : ran) : '';
@@ -563,7 +592,7 @@ function DreamTool() {
           )}
         </>
       ) : tai ? null : (
-        <p className="dj-lead">书里没有对上的句子。很多常见的梦（比如被人追）和手机、高铁这类今天才有的东西，书里都没有。写出梦里具体见到的东西试试，比如蛇、鱼、牙齿、下雨、棺材。</p>
+        <p className="dj-lead">书里没有对上的句子。很多常见的梦（比如被人追）和手机、高铁这类今天才有的东西，书里都没有。写出梦里具体见到的东西试试，比如{/* fix16 E-10：刚搜过没对上的不再拿来举例 */}{DREAM_EXAMPLES.filter((w) => !q.includes(w) && !q.includes(w.replace(/^下/, ''))).slice(0, 4).join('、')}。</p>
       )}
     </section>
   );
@@ -589,10 +618,10 @@ function DreamTool() {
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
-      {(all === 'net' || zg === 'net') && <p className="alm-state is-error">解梦资料暂时取不到，稍后再试。</p>}
-      {ran === null && text.trim() === '' && tried && <p className="alm-state is-error">先写下梦里有什么，再点「解梦」。</p>}
+      {(all === 'net' || zg === 'net') && <p className="alm-state is-error" role="alert">解梦资料暂时取不到，稍后再试。</p>}
+      {ran === null && text.trim() === '' && tried && <p className="alm-state is-error" role="alert">先写下梦里有什么，再点「解梦」。</p>}
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
-        {english && <p className="alm-state is-error">目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。</p>}
+        {english && <p className="alm-state is-error" role="alert">目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ready && (zgHits.length > 0 || hits.length > 0) && <Spend input={ran} />}
         {ready && (
@@ -651,6 +680,7 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
                 {/* 地母经的诗、卜是韵文：宋体，一句一行（字不改） */}
                 {l.label === '诗' || l.label === '卜'
                   ? <dd className="dj-verse">{l.text.split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>)}</dd>
+                  : l.fold ? <dd><details className="dj-about"><summary>{l.text.slice(0, l.text.indexOf('：'))}，点开看</summary>{l.text.slice(l.text.indexOf('：') + 1)}</details></dd>
                   : <dd>{l.text}</dd>}
               </Fragment>
             ))}
@@ -694,9 +724,9 @@ function DayTool() {
       <Form title="选一个日子" lead={<><b>怎么用</b>：日期已填好今天，想看别的日子就改一下，再点下面的「测算」。</>} onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
-      <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : res === 'empty' ? '请先选一个日期' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : ''} />
+      <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
-        {res === 'empty' ? <p className="alm-state is-error">请先选一个日期。</p> : res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
+        {res === 'empty' ? <p className="alm-state is-error" role="alert">请先选一个日期。</p> : res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
           <>
             {res.length > 0 && <Spend input={ran} />}
             {/* 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法） */}
@@ -740,11 +770,12 @@ function ZuoqiTool() {
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} note="按常见算法：过世当天算第一天，每七天一七，第 7 天是头七，第 49 天是七七（满七）；第 100 天是百日；周年、三周年按农历过世那天算（也有按公历的）。闽南、潮汕一带把做七叫「做旬」（头旬、二旬……），算法一样。">
         <label>公历日期<input type="date" value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
-      <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : res === 'empty' ? '请先选过世的日子' : res === 'bad' ? '日期要在 1901 到 2099 年之间' : res === 'future' ? '过世的日子不能晚于今天' : ''} />
+      <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
-        {res === 'empty' ? <p className="alm-state is-error">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error">请换一个 1901–2099 年间的日期。</p> : res === 'future' ? <p className="alm-state is-error">过世的日子不能晚于今天，请再看一下填的日子。</p> : Array.isArray(res) && ran && (
+        {res === 'empty' ? <p className="alm-state is-error" role="alert">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">请换一个 1901–2099 年间的日期。</p> : res === 'future' ? <p className="alm-state is-error" role="alert">过世的日子不能晚于今天，请再看一下填的日子。</p> : Array.isArray(res) && ran && (
           <>
-            <Spend input={ran} />
+            {/* fix16 E-22：换了日子重排的，再记一次（填错改一次后才锁） */}
+            <Spend key={ran} input={ran} />
             {/* 第六轮 I-02：表上写明按哪天排的 */}
             <p className="dj-lead">按过世的日子 {ymd(ran)}（{lunar(ran)}）排：</p>
             <div className="dj-table is-short1 dj-zuoqi">
@@ -803,9 +834,9 @@ function YearTool() {
       <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} note="输入公历年份，点「测算」。">
         <label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label>
       </Form>
-      <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : res === 'bad' ? '请输入 1901 到 2099 之间的年份' : ''} />
+      <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
-        {res === 'net' ? <p className="alm-state is-error">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">请输入 1901 到 2099 之间的年份。</p> : Array.isArray(res) && (
+        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{/^\s*\d+\s*$/.test(ran ?? '') ? '请输入 1901 到 2099 之间的年份。' : '请输入整数年份（四位数字，如 2027）。'}</p> : Array.isArray(res) && (
           <>
             <Spend input={ran} />
             <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
@@ -848,7 +879,8 @@ export function spanOf(date: string, time: string) {
   const yr = l.getYearInGanZhiByLiChun() === yearGanzhi(p.y) ? p.y : p.y - 1;
   const zhi = okTime(time) ? Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getTimeZhi() : '';
   return {
-    年: `那一年（${yr} 年）`,
+    // fix16 E-17b：立春前的日子说清还算上一年
+    年: yr === p.y ? `那一年（${yr} 年）` : `那一年（还没到立春，算 ${yr} 年）`,
     月: `那个月（${a.getMonth()}月${a.getDay()}日–${b.getMonth()}月${b.getDay()}日）`,
     日: `当天（${p.m}月${p.d}日）`,
     时: zhi ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}）` : '时辰',
@@ -951,7 +983,10 @@ function ZuoxiangTool() {
   const j = res && typeof res === 'object' ? res.basis.judged : null;
   const today = nowParts().date;
   // 第六轮 I-37：免费试用给前三名（D-0023 第 31 点「维持给前三名」），会员给前五名
-  const best = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && d.date >= today).sort(compareZonghe).slice(0, trial ? 3 : 5) : [];
+  // fix16 E-17a：和选日子同一口径，时段里没有能用时辰的日子不列（noHourDay），下面另说一句
+  const ahead = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && d.date >= today) : [];
+  const best = ahead.filter((d) => !noHourDay(d)).sort(compareZonghe).slice(0, trial ? 3 : 5);
+  const noHourOut = ahead.filter((d) => noHourDay(d));
   return (
     <div className="dj-tool">
       {/* 第六轮 I-30：换一套不受免费试用锁住的输入框影响，放在外面 */}
@@ -1003,7 +1038,7 @@ function ZuoxiangTool() {
         <BadTime t={form.time} />
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」算的，结果在那一套下面；在上面「哪一套」点回「{saved!.set || '我家'}」就能再看。</p>}
-      {res === 'event' ? <p className="alm-state is-error">先选要办的事，再点「测算」。</p> : res === 'shan' ? <p className="alm-state is-error">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error">这个工具要会员才能用。</p> : res && ran && j && (() => {
+      {res === 'event' ? <p className="alm-state is-error" role="alert">先选要办的事，再点「测算」。</p> : res === 'shan' ? <p className="alm-state is-error" role="alert">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error" role="alert">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
         const ow = xzOwners(rz, solo);
@@ -1069,7 +1104,7 @@ function ZuoxiangTool() {
                       ) : (
                         <>
                           {/* 第五轮 C-09：先给和选日子、分享同一挑法的推荐时辰，「合你家」只是其中和生肖、朝向相合的 */}
-                          {hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop)) && <p>推荐时辰：{hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop))!.replace(/^好时辰：/, '')}</p>}
+                          {hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop)) && <>{/* fix16 E-18：不宜的日子同选日子一句 */}{!isGood(j) && <p>这天不宜办这件事，下面的时辰只在不得不这天办时参考。</p>}<p>推荐时辰：{hoursLine(hours, bannedHours(j.cautions), hourWindow(ran.event as EventId, !!pl?.shop))!.replace(/^好时辰：/, '')}</p></>}
                           {/* 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、不在时段里……），不和上一行打架 */}
                           <p>{goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}${notRec(x)}`).join('、')}` : '这天没有特别合你家的时辰'}</p>
                           {/* 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点） */}
@@ -1083,7 +1118,7 @@ function ZuoxiangTool() {
             </section>
             <section className="pro-card">
               <h3>{Number(ran.date.slice(5, 7))}月里办「{eventLabel(ran.event as EventId)}」最好的日子</h3>
-              <p className="dj-lead"><b>越靠前越好</b>，已过的日子不列。{trial ? '免费试用列前三名，开通会员可看前五名。' : ''}</p>
+              <p className="dj-lead"><b>越靠前越好</b>，已过的日子不列{noHourOut.length ? `；${noHourOut.map((d) => md(d.date)).join('、')}这件事的时段里没有能用的时辰，最多算「平」，不列进来` : ''}。{/* fix16 E-19：不足三名时不说「列前三名」 */}{trial && best.length >= 3 ? '免费试用列前三名，开通会员可看前五名。' : ''}</p>
               {best.length ? (
                 <ol className="dj-zx-best">
                   {best.map((b, i) => {
@@ -1421,7 +1456,7 @@ function QimingTool() {
           <section className="pro-card">
             <h3>{rf.xing}{rf.ming}<small>每个字的读音、繁体、笔画、五行和字义</small></h3>
             {verdict && <p className="dj-lead"><b>总的来看</b>：{verdict}</p>}
-            {missing.length > 0 && <p className="alm-state is-error">字库里还没有「{missing.join('、')}」{theseZi(missing.length)}，算不了笔画。这类生僻字，起名书都建议不用。</p>}
+            {missing.length > 0 && <p className="alm-state is-error" role="alert">字库里还没有「{missing.join('、')}」{theseZi(missing.length)}，算不了笔画。这类生僻字，起名书都建议不用。</p>}
             <ul className="qm-zis">
               {chars.map((c, i) => {
                 const e = ents[i];
@@ -1560,6 +1595,8 @@ function QimingTool() {
         ) : (
           <section className="pro-card">
             <h3>{pzHead}</h3>
+            {/* fix16 E-14：「我家」有孩子的生日、这次没带入的，提醒一句 */}
+            {!rf.date && jia.kids?.some((k) => k.birth) && <p className="dj-lead">还没用{jia.kids.filter((k) => k.birth).map((k) => k.name).join('、')}的生日：点上面「用{jia.kids.find((k) => k.birth)!.name}的生日」，会按八字缺的五行{jia.kids.some((k) => k.birth && k.sex) ? '、按男孩女孩' : ''}配名字。</p>}
             {pzList}
           </section>
         )}
@@ -1680,7 +1717,7 @@ function QimingTool() {
         <BadTime t={form.time} />
         {sx && <p className="pro-wide alm-jia-small">生肖按立春分：立春前出生的，算上一年的生肖。</p>}
       </Form>
-      {err && <p className="alm-state is-error">{err}</p>}
+      {err && <p className="alm-state is-error" role="alert">{err}</p>}
       <Live say={live} />
       <div ref={resRef} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>{res}</div>
       {favSec}
@@ -1706,7 +1743,8 @@ function SetPick() {
  */
 export function trialNote(id: string, used: boolean, saved: boolean, runLabel: string): string {
   if (DAILY_TOOLS.has(id)) return used ? `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次；开通会员可以一直用。` : `解梦每天可以免费用 1 次，点「${runLabel}」解出结果才算用过；开通会员可以一直用。`;
-  return used ? `这一项的免费 1 次已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}；开通会员可以一直用。` : `这一项可以免费用 1 次，点「${runLabel}」算出结果才算用过，结果会留在这台设备上；开通会员可以一直用。`;
+  if (!used && toolRetry(id)) return `免费的 1 次已经排过了；日子填错的，可以改好再点「${runLabel}」重排一次，之后就要开通会员。`;
+  return used ? `这一项的免费 1 次已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}；开通会员可以一直用。` : `这一项可以免费用 1 次，点「${runLabel}」算出结果才算用过，结果会留在这台设备上${RETRY_TOOLS.has(id) ? '；日子填错了还能改一次' : ''}；开通会员可以一直用。`;
 }
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
@@ -1714,7 +1752,8 @@ export default function Tools({ id, trial, spent, runLabel = '测算' }: { id: s
   const [used, setUsed] = useState(!!spent);
   const [saved, setSaved] = useState(() => (spent ? toolSaved(id) : undefined));
   // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
-  const ctx: Trial = { spent: used, saved, spend: (input) => (markToolTried(id, input), setUsed(true), setSaved(input)) };
+  // fix16 E-22：做七排期第一次算出后还能改一次，第二次算出才锁
+  const ctx: Trial = { spent: used, saved, spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
   const [store] = useJiaStore();
   if (!trial) return <ToolOf id={id} />;
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」

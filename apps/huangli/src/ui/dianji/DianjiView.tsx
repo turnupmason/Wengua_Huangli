@@ -301,7 +301,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
+        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历（按月排的表，跳到那个月里的下一个）；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -557,7 +557,8 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
           {t.label}
           <small>{t.text}</small>
         </h1>
-        <Provenance books={t.books.join('')} field={t.id === 'riqi' || t.id === 'nianjing' ? 'yunqi' : undefined} />
+        {/* fix16 E-27：论日、论年页顶不再印「不作医疗建议」（人神、五运六气那几条下面已各自写明） */}
+        <Provenance books={t.books.join('')} />
       </header>
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
