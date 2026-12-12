@@ -589,3 +589,7 @@ export interface EntitlementAnswer {
   /** 会员到期（ISO；永久会员为 null）。 */
   until?: string | null;
 }
+
+/** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
+export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
+export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;

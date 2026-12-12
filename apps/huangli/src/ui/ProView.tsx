@@ -2012,7 +2012,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {/* D-0023 第 15 点：满月酒、百日晚宴开席不择时 */}
       {/* fix16 C1-11：和选日子、分享同一句（banquetLine） */}
-      {event === 'manyue' && <span>{banquetLine(data?.hours)}；下面的好时辰供白天办剃头、拜神参考。</span>}
+      {event === 'manyue' && <span>{banquetLine(data?.hours)}；下面的好时辰供办剃头、拜神这些仪式参考。</span>}{/* 第十轮回归：推荐里有晚上的时辰，不说「白天」 */}
       {outWin.length > 0 && (
         <details className="pro-minnan">
           {/* 第六轮 G-47：安葬午后的另说（同选日子） */}
