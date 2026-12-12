@@ -354,7 +354,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
   const night = SMALL_IDS.filter((id) => (id === event ? !!jdNow && noHourDay(jdNow) : !!yiTier?.(EVENT_LIST.find((e) => e.id === id)!.label)?.none));
   // 第二次回归新发现 7：只逢「诸事不宜」时说「这天诸事不宜：」，不说「这天逢诸事不宜」
   const jiHead = jiMarks.every((x) => x === '诸事不宜') ? `${day}诸事不宜` : `${day}逢${jiMarks.filter((x) => x !== '诸事不宜').join('、')}${jiMarks.includes('诸事不宜') ? '，诸事不宜' : ''}`;
-  const jiNote = jiMarks.length ? `${jiHead}：${bigJiHead(tiers)}${smallJi.length ? `；书上这天另把${smallJi.map(showLabel).join('、')}等小事也列为忌，介意的改天，每件事以「选日子」里的结论为准` : `；${smallSay(tiers, { night, yueji: laoJi(f!.ji) === '月忌' })}`}${jieling ? `；${jieling}${jieling === '冬至' ? '做冬、' : ''}拜祖先照节俗办，不用另挑日子` : ''}。` : '';
+  const jiNote = jiMarks.length ? `${jiHead}：${bigJiHead(tiers)}${smallJi.length ? `；书上这天另把${smallJi.map(showLabel).join('、')}列为忌，仅供民俗参考${smallJi.includes('求医就诊') ? '。就医请按医生安排，不要因择日推迟' : ''}` : `；${smallSay(tiers, { night, yueji: laoJi(f!.ji) === '月忌' })}`}${jieling ? `；${jieling}${jieling === '冬至' ? '做冬、' : ''}拜祖先照节俗办，不用另挑日子` : ''}。` : '';
   // 诸事不宜、月忌、杨公忌的日子：忌栏不先摊开一长串（第五轮 H-06：月忌「展开全部 101 项」吓人；破日只列「祈福还愿」像只忌祈福）
   const allBad = !!f && (f.ji.includes('诸事不宜') || !!laoJi(f.ji));
   // 第五轮 H-15：祭祀、祈福在忌里时说一句日常上香照常

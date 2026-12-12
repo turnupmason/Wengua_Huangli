@@ -15,7 +15,7 @@ import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } fr
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqi';
 import { shareBase, utcLabel, clockSay, HOURS_LINE, hourBanSay, spouseWay, fixedDay, hunSaid, snapChongLine, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, heedFromCodes, hoursLine, jieLingOf, shaOf, shareText } from '../domain/share';
-import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourSay, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
+import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX, dayImageFile, shareImageContent } from '../domain/shareImage';
 import { upOff, xphLine, BLACK_OK, wgFreeLine, softJi, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, MINNAN_TAIL, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
 import { KID_SPAN, bestWhy, compareWith, wgSay, dayTags, kidOrder, lateHead, rankMonth } from '../domain/rank';
@@ -1917,7 +1917,6 @@ function DayDetail({ date, event, previewTier, couple, zhu, member, judged, lock
           <p className="alm-verdict-sum">{j.zonghe ? (ZANG_EVENTS.has(ev) && !isGood(j) ? `${bk(plainBooks(j.zonghe, levelText(j)))}，${jieLing ? '另外择日的请避开这天' : '这天请避开'}` : bk(plainLead(j.zonghe, levelText(j), { why: whyAll || downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji }), bad: isGood(j) ? (plain?.bad ?? []).filter((r) => !r.startsWith('排序参考') && !/^这天是黑道日/.test(r)).length : 0 /* fix16 B3-03（k22）：只数下面「✕ 不利」里真列出来的（排序参考、不碍事的黑道日在「留意」里） */, up: upNote, pros: isGood(j) ? 0 : (plain?.good.length ?? 0) + (j.zonghe.xz?.good.length ?? 0), first: wgFirst(j) }))) : verdictOf(j)}。</p>
           {/* D-0021 第 23 点（F-44）：只知道一方生肖，结论下面就写明只按一方算 */}
           {couple && (ev === 'jiaqu' || ev === 'dinghun') && !(couple.bride && couple.groom) && <p className="alm-why-note">{j.cautions.find((c) => c.startsWith('只按新')) ?? `只按${couple.groom ? '男方' : '女方'}一方算：不知道${couple.groom ? '女方' : '男方'}的生肖，冲、刑${couple.groom ? '女方' : '男方'}生肖的日子没有查；知道了请再核一次`}。</p>}
-          {/* 体检多在早上空腹 7–9 点：辰时好不好写在结论旁（第四轮 C-23） */}
           {/* 等级怎么来的：几部书、降了几等（第三轮 A-05、B-04） */}
           {j.zonghe && plain && (
             <details className="alm-why-all alm-tierwhy">
@@ -2019,8 +2018,8 @@ function DayDetail({ date, event, previewTier, couple, zhu, member, judged, lock
       {/* 第六轮 F-20（D-0023 第 9 点）：各件事都说，不只出行 */}{ev && fuduan && <p className="alm-why-note">这天是伏断日（{fuduan}）：《禽星易见》等书说伏断日诸事难成；《协纪辨方书》认为不可信，等级没有算这一条，值日宿也不算吉；在意的可以另挑。</p>}
       {ev && data?.hours && qiuyiFold(ev, 
         <div className="alm-hours">
-          {ev === 'qiuyi' && data.hours.find((h) => h.zhi === '辰') && <p className="alm-why-note">早上空腹体检、抽血的，看辰时（07–09点）：{hourSay(data.hours.find((h) => h.zhi === '辰')!, (w) => plainXz(w, jia.single, false, owners), hourPpl)}</p>}
-          <HourClock hours={data.hours} off={new Set(data.hours.filter((h) => !/凶/.test(h.verdict) && (evFlawed(h) || ban.has(h.zhi))).map((h) => h.zhi))} caption={<>办「{eventLabel(ev)}」挑哪个时辰<small>标「吉」的时辰去办最好，标「凶」的时辰避开；这只帮你挑时辰，不改这一天好不好</small></>} />
+          {ev === 'qiuyi' && <p className="alm-why-note">时辰吉凶只作民俗参考。就诊、体检和抽血请按医嘱和预约时间安排。</p>}
+          <HourClock hours={data.hours} off={new Set(data.hours.filter((h) => !/凶/.test(h.verdict) && (evFlawed(h) || ban.has(h.zhi))).map((h) => h.zhi))} caption={<>办「{eventLabel(ev)}」挑哪个时辰<small>{ev === 'qiuyi' ? '请勿因时辰吉凶推迟就医' : '标「吉」的时辰去办最好，标「凶」的时辰避开；这只帮你挑时辰，不改这一天好不好'}</small></>} />
           {/* 推荐时辰全站一套（第四轮 C-01）：填了「我家」的，上面「按你家挑时辰」就是这几个（婚嫁写明迎亲、拜堂），这里不再列第二遍；没填的婚嫁也总有迎亲一行（C-19） */}
           {door && <p className="alm-why-note">{door}。</p>}
           <HourNotes hours={data.hours} ban={ban} win={win} ev={ev} date={date} />

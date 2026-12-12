@@ -10,7 +10,7 @@ import { ZHI } from '../../domain/ganzhi';
 import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { LOOSE, ZG_HEAVY, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, zgRead, dreamSummary, isTaiDream, matchDream, matchZhougong, notChinese, readable, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
-import { shareCard, shareWords } from './toolShare';
+import { shareCard, copyWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, noHourDay, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
@@ -284,10 +284,10 @@ function HehunTool() {
   const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
   const when = (r: HehunResult) => hehunWhen(r.plan, zero, nearGood ?? undefined);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
-  /** 分享文字：系统分享面板；不支持时复制到剪贴板。文字自成一体、带链接（AI 用户 u3）。 */
+  /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
     setShared(
-      await shareWords('八字合婚', [
+      await copyWords([
         '八字合婚（问卦•黄历）',
         `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
         ...goodBad(r),
@@ -434,7 +434,7 @@ function HehunTool() {
                 <button type="button" onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
                 <button type="button" onClick={() => shareHehun(res)}>复制文字</button>
                 <button type="button" onClick={() => window.print()}>保存为 PDF / 打印</button>
-                {shared && <span>{shared}</span>}
+                {shared && <span role="status">{shared}</span>}
               </div>
             </section>
             {/* 第五轮 I-22：逐项细节默认收起，页面短一些；打印时全部展开 */}
@@ -659,10 +659,11 @@ function DreamTool() {
             <h3>总的来看</h3>
             <p className="dj-lead">{summary}</p>
             <p className="dj-lead">{zgClose.length > 0 && <>吉、凶、平数的是书里贴近梦境的句子{zgClose.some(heavy) && `，含下方收起的 ${zgClose.filter(heavy).length} 句旧说`}{zgLoose.length > 0 && `，不含只沾到一个字的 ${zgLoose.length} 句`}。这些数字不能预测事情发生的概率。</>}梦书只作民俗参考。</p>
+            <p className="dj-lead no-print">复制文字会带上完整梦境，图片会显示梦境开头。转发前请核对。</p>
             <div className="dj-share no-print">
               <button type="button" onClick={() => shareCard({ tool: '解梦', big: ran.length > 16 ? `${ran.slice(0, 15)}…` : ran, lines: shareLines(), file: '解梦' })}>分享图片</button>
-              <button type="button" onClick={async () => setShared(await shareWords('解梦', ['解梦（问卦•黄历）', `梦：${ran}`, ...shareLines(), '（传统说法，只作民俗文化参考）', `${location.origin}${location.pathname}#/tuisuan/jiemeng`].join('\n')))}>复制文字</button>
-              {shared && <span>{shared}</span>}
+              <button type="button" onClick={async () => setShared(await copyWords(['解梦（问卦•黄历）', `梦：${ran}`, ...shareLines(), '（传统说法，只作民俗文化参考）', `${location.origin}${location.pathname}#/tuisuan/jiemeng`].join('\n')))}>复制文字</button>
+              {shared && <span role="status">{shared}</span>}
             </div>
           </section>
         )}
@@ -851,7 +852,7 @@ function ZuoqiTool() {
             </div>
             <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
               <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
-              <button type="button" onClick={async () => setShared(await shareWords('做七排期', ['做七排期（问卦•黄历）', `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
+              <button type="button" onClick={async () => setShared(await copyWords(['做七排期（问卦•黄历）', `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
               <button type="button" onClick={async () => setShared(await exportDates(res))}>导出日历</button>
               {shared && <span role="status">{shared}</span>}
             </fieldset>
@@ -1144,10 +1145,10 @@ function ZuoxiangTool() {
             <Spend input={ran} />
             <section className="pro-card">
               <h3>{ran.date.slice(0, 4)}年{md(ran.date)}办「{eventLabel(ran.event as EventId)}」<small>{[ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia))].filter(Boolean).join(' · ')}</small></h3>
-              <p className="dj-lead">这一天：<b className={`seal-inline${levelText(j) === '上吉' ? ' is-top' : ''}`} data-lv={levelText(j)}>{levelText(j)}</b>，{verdictOf(j)}。{same ? `和「选日子」里按「${plName}」挑的结论一样。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
+              <p className="dj-lead">这一天：<b className={`seal-inline${levelText(j) === '上吉' ? ' is-top' : ''}`} data-lv={levelText(j)}>{levelText(j)}</b>，{verdictOf(j)}。{same ? `生日和朝向与「${plName}」的资料一致。` : places.length ? '你改了生日或朝向，和「选日子」里按「我家」挑的不一定一样。' : ''}{whyLow && ` ${whyLow}`}</p>
               {/* 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级） */}
               {expecting(jia) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) && <p className="dj-lead">{taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。</p>}
-              <p className="dj-lead">{ran.event === 'zhuangxiu' ? '室内装修不按朝向看开山年月。' : '按所选的大门朝向和日子合看。'}{hasBirth ? '已计入上面列出的出生年。' : '没填生日，未核对家人出生年与这天的冲合。'}下表按立春分年、节气分月。</p>
+              <p className="dj-lead">{ran.event === 'kaiye' ? '店门朝向只用于挑开业时辰，不影响日期等级。' : ran.event === 'zhuangxiu' ? '室内装修不按朝向看开山年月。' : '按所选的大门朝向和日子合看。'}{hasBirth ? '已计入上面列出的出生年。' : '没填生日，未核对家人出生年与这天的冲合。'}下表按立春分年、节气分月。</p>
               <table className="dj-zx">
                 <tbody>
                   {(['年', '月', '日'] as const).map((k) => (
@@ -1354,6 +1355,7 @@ function QimingTool() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [fav, setFav] = useState<QmFav[]>(loadFav);
+  const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
   const resRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
@@ -1362,6 +1364,7 @@ function QimingTool() {
     if (fav.length) loadQm().then((d) => setData((x) => x ?? d), () => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const saveFav = (l: QmFav[]) => {
+    setFavCopied('');
     setFav(l);
     try {
       localStorage.setItem(FAV_KEY, JSON.stringify(l));
@@ -1589,8 +1592,8 @@ function QimingTool() {
               <div className="dj-share no-print">
                 <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav)}>{isFav(mineFav.name) ? '已收藏' : '收藏这个名字'}</button>
                 <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [verdict, mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；')].filter(Boolean), file: `起名-${mineFav.name}` })}>分享图片</button>
-                <button type="button" onClick={async () => setShared(await shareWords('起名', [`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
-                {shared && <span>{shared}</span>}
+                <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+                {shared && <span role="status">{shared}</span>}
               </div>
             )}
           </section>
@@ -1742,7 +1745,8 @@ function QimingTool() {
             </div>
             <div className="dj-share no-print">
               <button type="button" onClick={() => shareCard({ tool: '起名 · 收藏的名字', big: fav.map((f) => f.name).join('  '), lines: fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}`), file: '起名-收藏' })}>分享图片</button>
-              <button type="button" onClick={async () => setShared(await shareWords('起名', ['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+              {favCopied && <span role="status">{favCopied}</span>}
             </div>
           </section>
         

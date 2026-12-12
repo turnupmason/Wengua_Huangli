@@ -5,7 +5,6 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { follow } from '../domain/fanti';
 import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareImage';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
@@ -121,17 +120,10 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
           /* 不支持 Promise 内容的浏览器：照旧写文字 */
         }
       }
-      const t = await get();
-      try {
-        await navigator.clipboard.writeText(t);
-        flash(ok);
-      } catch {
-        // 浏览器不让复制时，能调系统分享就调
-        if (!navigator.share) throw new Error('no-share');
-        await navigator.share({ title: follow('问卦•黄历'), text: t });
-      }
-    } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') flash('没能复制：可以截图发出去');
+      await navigator.clipboard.writeText(await get());
+      flash(ok);
+    } catch {
+      flash('没能复制，请检查网络和剪贴板权限后重试。');
     }
   };
   return (
