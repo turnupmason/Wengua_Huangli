@@ -8,6 +8,7 @@
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
+import { scrollBehavior } from './motion';
 import './pick.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
@@ -776,7 +777,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     tzDiffSay(tierOf(d), d.tzDiff),
   ].filter(Boolean);
   // 第五轮 F-79：本月没有好日子时，一键打开下面的「全年可办」
-  const openYear = () => { const el = document.querySelector<HTMLDetailsElement>('.alm-year'); if (el) (el.open = true), el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const openYear = () => { const el = document.querySelector<HTMLDetailsElement>('.alm-year'); if (el) (el.open = true), el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); };
   const retryBtn = <button type="button" onClick={() => setRetry((r) => r + 1)}>重试</button>;
   // fix16 D-01：替亲友开的一套写「『姐姐家』大门朝北」「阿媽家」，不写「你家」
   const placeLabel = placeName ? `「${placeName}」` : jia.noHouse ? '' : jia.single ? (jia.alias ? `${jia.alias}家` : '你家') : famWho(jia);
@@ -846,7 +847,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {snapOk && <p className="alm-src">{snapBasis}{snapMove}{mineShown ? '。' : '；为什么是这一天，看分享给你的那段文字。'}</p>}
               {/* 第四轮 E-01、E-13：打开时按你这里重算对照，不一样就说为什么 */}
               {snapOk && snapCheck && <p className={snapCheck.warn ? 'alm-state is-error' : 'alm-src'} role={snapCheck.warn ? 'alert' : undefined}>{snapCheck.text}</p>}
-              <p className="alm-src">下面的黄历是这一天通用的宜忌（不论办什么事）。<button type="button" onClick={() => sideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看这一天的黄历 ↓</button></p>
+              <p className="alm-src">下面的黄历是这一天通用的宜忌（不论办什么事）。<button type="button" onClick={() => sideRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>看这一天的黄历 ↓</button></p>
             </>
           )}
           <button type="button" onClick={() => setSnapOpen(!snapOpen)} aria-expanded={snapOpen}>{snapOpen ? '收起' : '展开看说明'}</button>
@@ -1187,7 +1188,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {noHours.length > 0 && <span className="alm-calnote-nohour">（{shopHour(event) && placeName ? `按「${placeName}」大门朝向排时辰，` : ''}{noHours.map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}{shopHour(event) && placeName ? '' : '：'}这件事的时段里没有能用的时辰，最多算「平」，不列进来{shopHour(event) && placeName ? '' : '；点日历上那天看清早、夜里哪几个时辰能用'}）</span>}
                 {/* 第六轮 F-87：全年列表在页面最下方不好找，这里一直给一个入口 */}
                 {/* 第六轮 L-01：手机上没有底部浮条，跳到候选的入口放这里 */}
-                <span className="alm-calnote-go"> <button type="button" className="dj-inline" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button></span>
+                <span className="alm-calnote-go"> <button type="button" className="dj-inline" onClick={() => listRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>看候选 ↓</button></span>
                 {top ? <> <button type="button" className="dj-inline" onClick={openYear}>看全年可办的日子 ↓</button></> : <button type="button" onClick={openYear}>看全年的好日子 ↓</button>}
                 {sujiAlt && <><br />这个月能办的日子都碰上俗忌：{sujiSay}。想避开的，往后最近的好日子是<button type="button" onClick={() => goDate(sujiAlt)}>{Number(sujiAlt.slice(0, 4)) !== y ? `${sujiAlt.slice(0, 4)}年` : ''}{md(sujiAlt)} ›</button></>}
               </>
@@ -1458,12 +1459,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {/* fix16 B1-13：月份只写一次（以前「1月宜婚嫁：」「1月」两段并存）；大字只收起「宜某事」 */}{m}月<i className="alm-bar-what">宜{doLabel(event)}</i> <b className={top ? '' : 'is-zero'}>{top}</b> 天{flat > 0 && <small>（另 {flat} 天可考虑）</small>}
               </span>
               {good.length > 0 ? (
-                <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>看候选 ↓</button>
+                <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>看候选 ↓</button>
               ) : filteredEmpty ? (
                 <button type="button" onClick={() => { changeWeekend(false); setPtAvoid(false); }}>取消筛选</button>
               ) : zang && tuiYiBu(ahead, true).length ? (
                 // 第六轮 F-40：丧事不能等，0 天时浮条不跳到两年后（绿色像好消息），指到下面「退一步」
-                <button type="button" className="is-flat" onClick={() => document.getElementById('alm-tui')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>退一步：最近 {md(tuiYiBu(ahead, true)[0].date)}（{tierOf(tuiYiBu(ahead, true)[0])}）↓</button>
+                <button type="button" className="is-flat" onClick={() => document.getElementById('alm-tui')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>退一步：最近 {md(tuiYiBu(ahead, true)[0].date)}（{tierOf(tuiYiBu(ahead, true)[0])}）↓</button>
               ) : (
                 // 第五轮 L-33：下个月也是 0 天时「看下个月」没用，直接到最近有好日子的那天
                 nextGood ? <button type="button" onClick={() => goDate(nextGood)} aria-label={`${nextWord}${nextGood.slice(0, 4)}年${md(nextGood)}`}>最近 {nextYr(nextGood)}{Number(nextGood.slice(5, 7))}月{Number(nextGood.slice(8))}日 ›</button> : month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月 ›</button>

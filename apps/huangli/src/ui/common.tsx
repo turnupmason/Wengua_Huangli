@@ -443,7 +443,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
           if (brief) return null;
           return <p className={`leaf-fest ${f?.festival || (!name && hol) ? '' : name ? 'is-jq' : 'is-blank'}`}>{[name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join(' · ')}</p>;
         })()}
-        <p className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{d}</p>
+        <p key={date} className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{d}</p>
         {/* 第五轮 L-09：「农历十月三十」不拆成「三／十」 */}
         {/* 第六轮 H-01：今日页写短（周几 · 农历日子 · 节日），手机首屏少占一行 */}
         <p className="leaf-week"><span className="alm-nw">{brief ? '周' : '星期'}{WEEK[wd]}</span>{f && <> · <span className="alm-nw">农历{f.lunarLabel}</span></>}{brief && f && (() => {

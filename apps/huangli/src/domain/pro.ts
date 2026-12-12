@@ -407,6 +407,17 @@ export const buyiOn = (_c: Pick<Commission, 'home'>, ch: ItemChoice, j: (Pick<Al
 /** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
 export const sameFinal = (a: FinalVersion, b: FinalVersion) => JSON.stringify({ ...a, version: 0, at: '' }) === JSON.stringify({ ...b, version: 0, at: '' });
 
+type ScheduleNote = Pick<FinalItem, 'itemId' | 'date' | 'hour' | 'note'>;
+export function retainedNotes<T extends ScheduleNote>(before: ScheduleNote[], after: T[]): T[] {
+  const old = new Map(before.map(it => [it.itemId, it]));
+  const changed = before.length !== after.length || after.some(it => {
+    const prev = old.get(it.itemId);
+    return !prev || prev.date !== it.date || prev.hour !== it.hour;
+  });
+  return changed ? after.filter(it => it.note && it.note === old.get(it.itemId)?.note) : [];
+}
+
+
 /** 主事人的称呼（单子上、时辰理由里用）。造葬：竖造是宅主，安葬是亡者或主祭的人（第四轮 G-36）。 */
 export const zhuWho = (type: KeTypeId, itemId?: string) => (isShop(type) ? '店主' : type === 'baobao' ? '宝宝' : isZhai(type) ? '宅主' : itemId === 'anzang' ? '亡者或主祭' : itemId === 'shuzao' ? '宅主' : '主事人');
 /** 以女主人为主时两位的称呼（第五轮裁决 27：宅主就是「以谁为主」选的那位）：[填在宅主栏的那位, 女主人]。 */

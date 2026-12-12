@@ -100,6 +100,12 @@
 /* 日期一行：左右箭头不加框，日期是字不是按钮样子，安静一点，把视线留给日历牌 */
 .app .today-nav .today-step { border-color: transparent; background: none; }
 .app .today-date { border-color: transparent; background: none; font-family: var(--hd); font-weight: 700; }
+.app .today-step:enabled:active { background: var(--zhu-soft); color: var(--zhu); }
+@media (prefers-reduced-motion: no-preference) {
+  .today-page[data-direction] .leaf-day { animation: day-enter 150ms ease-out; }
+  .today-page[data-direction='prev'] .leaf-day { --day-shift: -6px; }
+}
+@keyframes day-enter { from { transform: translateX(var(--day-shift, 6px)); opacity: .7; } }
 .app .today-date:hover { border-color: var(--rule-2); }
 .app .today-nav :is(.today-jump button) { border-radius: 10px; background: none; }
 .app .today-nav .today-back { border-color: var(--mo); color: var(--mo); }

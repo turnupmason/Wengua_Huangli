@@ -7,6 +7,7 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
+import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
@@ -212,7 +213,7 @@ function Home({ ctx }: { ctx: Ctx }) {
                 const el = document.getElementById(`dj-f-${f.id}`);
                 const box = el?.closest('details');
                 if (box) box.open = true; // 专门的书收在折叠框里，先打开
-                el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
               }}
             >
               {fieldOf(f.id)?.label ?? f.id}

@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, previewImport, saveCommission } from '../src/domain/pro';
+import { deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, retainedNotes, previewImport, saveCommission } from '../src/domain/pro';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
 afterEach(() => {
@@ -8,6 +8,17 @@ afterEach(() => {
 });
 
 describe('日课单填写与核对', () => {
+  it('改安床时辰要复核入宅意见，保留历史版，改过的意见不再提示', () => {
+    const a = { itemId: 'banjia', date: '2027-01-23', hour: '丑时', note: '辰时再安床' };
+    const b = { itemId: 'anchuang', date: a.date, hour: '辰时', note: '' };
+    const old = [a, b];
+    const now = { ...b, hour: '巳时' };
+    expect(retainedNotes(old, [a, now])).toEqual([a]);
+    expect(retainedNotes(old, [a])).toEqual([a]);
+    expect(retainedNotes(old, [a, b])).toEqual([]);
+    expect(retainedNotes(old, [{ ...a, note: '巳时再安床' }, now])).toEqual([]);
+    expect(old[1].hour).toBe('辰时');
+  });
   it('无法读取原档时，新增和删除都不会覆盖原数据', () => {
     const c = newCommission('baobao', '2027-02');
     localStorage.setItem('huangli.pro.v1', '{');

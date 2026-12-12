@@ -1,6 +1,7 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
+import { scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays, whereCn } from '../services/api';
@@ -195,7 +196,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{text}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{text}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && <small className="today-past">
       {ended ? '上列时段已过' : past.map(h => h.zhi).join('、') + '时已过'}
       {ended && date < MAX_DAY && <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button>}
@@ -246,7 +247,7 @@ const offSay = (off: { zhi: string; who: string }[]) => off.map((o) => `${o.zhi}
 function scrollToAsk() {
   setTimeout(() => {
     const el = document.querySelector<HTMLElement>('.today-ask');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     setTimeout(() => {
       const r = el?.getBoundingClientRect();
       if (el && r && (r.top < -4 || r.top > window.innerHeight * 0.5)) el.scrollIntoView({ block: 'start' });
@@ -258,6 +259,7 @@ function scrollToAsk() {
 export function TodayView({ date: initial, onDate, onPick, member = false, free = false, bad }: { date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
   const today = ymd(new Date());
   const [date, setDate] = useState(initial);
+  const [direction, setDirection] = useState<'next' | 'prev'>();
   // 日期导航按设备所在地，时辰按所选办事地。跨日时把两个「今天」分清楚。
   const clock = nowClock();
   const differentDay = clock.day !== today;
@@ -290,6 +292,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     const [y, m, dd] = d.split('-').map(Number);
     if (new Date(y, m - 1, dd).getDate() !== dd) return setNote('没有这一天，请重选。');
     setNote('');
+    if (d !== date) setDirection(d > date ? 'next' : 'prev');
     setDate(d);
     onDate(d);
   };
@@ -303,17 +306,17 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
       const d = document.querySelector<HTMLDetailsElement>('.today-jia details.alm-jia');
       if (d) d.open = true;
       const el = d ?? document.querySelector('.today-jia');
-      el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      el?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
       // fix16 F-07：只填生日的小表单，生日框和「保存」一起留在底栏以上（填了日期下面多一行「即…」，多留 40px）；整张表单放不下一屏的（改我家）照旧从头看
       const bar = document.querySelector('.app-tabbar');
       const lim = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
       const b = el?.querySelector('input[name=birth]')?.getBoundingClientRect();
       const s = el?.querySelector('.alm-jia-save')?.getBoundingClientRect();
-      if (el && b && s && s.bottom - b.top + 40 < lim - 84) document.scrollingElement?.scrollTo?.({ top: Math.max(scrollY + el.getBoundingClientRect().top - 84, scrollY + s.bottom + 40 - lim), behavior: 'smooth' });
+      if (el && b && s && s.bottom - b.top + 40 < lim - 84) document.scrollingElement?.scrollTo?.({ top: Math.max(scrollY + el.getBoundingClientRect().top - 84, scrollY + s.bottom + 40 - lim), behavior: scrollBehavior() });
     });
   };
   // fix16 F-08：保存后回到「今天冲不冲你」那一句，看得到结果（原来停在表单处，那一句在屏幕上方看不见）
-  const savedJia = () => setTimeout(() => document.querySelector('.leaf-chong-top')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }), 60);
+  const savedJia = () => setTimeout(() => document.querySelector('.leaf-chong-top')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60);
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
   const [jia] = useJia();
@@ -328,7 +331,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
-    <div className="today-page">
+    <div className="today-page" data-direction={direction}>
       <h1 className="sr">{cnDate(date)} 黄历</h1>
       {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
       <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} />

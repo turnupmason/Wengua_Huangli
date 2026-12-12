@@ -3,6 +3,7 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
+import { scrollBehavior } from '../motion';
 import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
 import { openAccount } from '../AccountSheet';
@@ -131,7 +132,7 @@ function useReveal(key: unknown) {
   useEffect(() => {
     const el = ref.current;
     if (!key || !el) return;
-    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    el.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
     el.focus({ preventScroll: true });
   }, [key]);
   return ref;
@@ -1196,7 +1197,7 @@ function ZuoxiangTool() {
             <section className="pro-card">
               <h3>{ran.date.slice(0, 4)}年{Number(ran.date.slice(5, 7))}月 · {eventLabel(ran.event as EventId)}候选日</h3>
               {onlyFlat && <p className="dj-scope">候选日都只是「平」，没有达到「次吉」或「上吉」。若想挑吉日，可以再看别的月份。</p>}
-              <p className="dj-lead">{best.length > 0 && '按综合结果排序。'}已过的日子不列{noHourOut.length ? `；${noHourOut.map((d) => md(d.date)).join('、')}这件事的时段里没有能用的时辰，最多算「平」，不列进来` : ''}。{/* fix16 E-19：不足三名时不说「列前三名」 */}{trial && best.length >= 3 ? '免费试用列前三名，开通会员可看前五名。' : ''}</p>
+              <p className="dj-lead">{best.length > 0 && '按综合结果排序。'}已过的日子不列{noHourOut.length ? `；${noHourOut.map((d) => md(d.date)).join('、')}这件事的时段里没有能用的时辰，最多算「平」，不列进来` : ''}。{/* fix16 E-19：不足三名时不说「列前三名」 */}{trial && best.length >= 3 ? '免费试用列前三名，会员最多可看五名。' : ''}</p>
               {best.length ? (
                 <ol className="dj-zx-best">
                   {best.map((b, i) => {
@@ -1428,7 +1429,7 @@ function QimingTool() {
       setForm(f);
       setRan({ form: f, py, pz, pool, que, bazi, fromList: keepPage });
       requestAnimationFrame(() => {
-        resRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); // 点「测算」后直接看到结果（AI 用户 u1）
+        resRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }); // 点「测算」后直接看到结果（AI 用户 u1）
         resRef.current?.focus({ preventScroll: true });
       });
     } catch {
