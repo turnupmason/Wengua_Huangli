@@ -42,7 +42,9 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 第四轮 A-06：黄道日而宜栏空（月忌、杨公忌、没有特别宜的事）不挂「吉利」
   // 第五轮 A-04、A-23：「黑道日（下面几件事仍宜）」和「不算吉日，但宜……」第一眼像矛盾，说成不碍事
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
-  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.yi?.length && f0.ji && fewYi(f0.yi, f0.ji) ? '黄道日，但宜少忌多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但宜少忌多' : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，但对下面几件事不碍事' : '';
+  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.yi?.length && f0.ji && fewYi(f0.yi, f0.ji) ? '黄道日，但宜少忌多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但宜少忌多' : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，但不碍宜栏那几件' : '';
+  // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清
+  if (but.startsWith('黑道日，但不碍') && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日 · 大事另挑，宜栏那几件不碍事`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
     { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
@@ -159,7 +161,8 @@ const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
   return `${smallSay(tiers, o)}${far && smallBad(tiers).length < SMALL.length ? '；出远门最好改天' : ''}`;
 };
 /** 宜栏空时那一句（今日页、选日子页撕页同一句）：「日常照常」也只在四件小事都不凶时说（第二次回归 A-06、新发现 3）。 */
-export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (ji.includes('诸事不宜') ? (smallOff(tiers, o).length ? '没有宜办的事' : '没有宜办的大事，日常小事照常') : smallOff(tiers, o).length ? '没有特别宜办的大事' : '没有特别宜办的大事，日常照常');
+// fix16 A10（x12）：月忌、诸事不宜的日子宜栏同一句开头（原来 12/13「没有特别宜办的大事」、12/22「没有宜办的事」，分享三天都是前者）
+export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallOff(tiers, o).length ? '没有特别宜办的大事' : ji.includes('诸事不宜') ? '没有特别宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常');
 /** notYi：同一页「按我家另算」说不太合适的几项，总评不拿来举例（第二次回归 A-07、新发现 5）。 */
 /** o.night：时段里没有能用时辰的几件小事（交节当天，第七轮 J3）。 */
 export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: '今天' | '这天' = '这天', tiers?: Tiers, notYi: string[] = [], o: SmallOpt = {}): { text: string; good: boolean } {
@@ -192,6 +195,8 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     const off = smallOff(tiers, o);
     return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜` : ''}。`, good: true };
   }
+  // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
+  if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
   if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
   if (yi0.length) {
     // 宜少忌多的（第六轮 H-29、A-20）照旧点出都忌的几件
@@ -227,7 +232,8 @@ export function festLead(names: string[], ji: string[]): string {
 /** 这天不宜出远门（第四轮 A-25、第五轮 H-28）：书上忌出行，或诸事不宜、月忌、杨公忌。今日页「出远门」一行、节日总评共用。 */
 export const noTravel = (ji: string[]) => ji.some((x) => /出行|远行|诸事不宜|月忌日|杨公忌日/.test(x));
 /** 宜少忌多（第六轮 H-29）：宜只有一两件，忌二十件以上。 */
-const fewYi = (yi: string[], ji: string[]) => yi.length <= 2 && ji.filter((x) => LEAF_EVENT.has(x)).length >= 20;
+// fix16 A28（k11）：春节这类宜 5 项、忌 33 项的也算宜少忌多（原来只认宜 2 项以内），标签、总评不再挂「吉利」
+const fewYi = (yi: string[], ji: string[]) => { const n = ji.filter((x) => LEAF_EVENT.has(x)).length; return yi.length <= 5 && n >= Math.max(20, 6 * yi.length); };
 
 /** 九星值日（《玉匣记》金符经）白话。 */
 const STAR: Record<string, string> = {

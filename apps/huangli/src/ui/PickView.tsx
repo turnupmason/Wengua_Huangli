@@ -24,8 +24,8 @@ import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
-import { chongFamily, chongPartners, partnerLabel, expecting, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { AlmanacLeaf, AlmanacLock, EventPicker, FIXED_BAD, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
+import { chongFamily, chongPartners, partnerLabel, expecting, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
+import { AlmanacLeaf, AlmanacLock, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
 import { openAccount } from './AccountSheet';
@@ -640,6 +640,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const xphPeople: [string, string][] = zang ? [] : COUPLE_EVENTS.has(event) && couple ? ([['新娘', couple.bride], ['新郎', couple.groom]].filter(([, z]) => !!z) as [string, string][]) : [...new Map([zhu?.gz, zhu?.nv].filter((g): g is string => !!g).map((g): [string, [string, string]] => [`${owners[g[1]] ?? '家里人'}${g[1]}`, [owners[g[1]] ?? '家里人', g[1]]])).values()];
   // 第六轮 F-28：为孩子办的事（满月酒、剃胎头），冲到办酒的大人也在列表上标（只提醒，不降等，D-0023 第 5、15 点）
   const kidAdults: [string, string][] = kidGz && KID_EVENTS.has(event) ? [...new Set([famZhu?.gz?.[1], famZhu?.nv?.[1]].filter((z): z is string => !!z))].map((z) => [xzOwners(famZhu, jia.single)[z] ?? '家里大人', z]) : [];
+  // fix16 B1-01：冲到的不主事的大人（另一位、为孩子办时办酒的大人），带上是不是正冲（天克地冲，和今日、结论同一判法 tkdc）
+  const minorHit = (dayGz: string) => [
+    ...(nvZhi && isChong(dayGz[1], nvZhi) ? [{ name: owners[nvZhi] ?? '家里另一位', gz: adultZhu!.nv!, nv: true }] : []),
+    ...kidAdults.filter(([, z]) => isChong(dayGz[1], z)).map(([w, z]) => ({ name: w, gz: [famZhu?.gz, famZhu?.nv].find((g) => g?.[1] === z) ?? '', nv: false })),
+  ].map((h) => ({ ...h, zheng: !!h.gz && tkdc(dayGz, h.gz), gz: h.gz || undefined }));
   const xph = (d: Judged) => xingPoHai(d.ganzhi[1], xphPeople, event === 'jiaqu' ? ['刑', '害'] : event === 'dinghun' ? ['刑'] : [], d.zonghe?.xz?.good ?? []);
   // 第六轮 A-19、A-25：按「我家」升降一等的实际原因（禄日、贵人、三合、四煞、相冲……），日历读屏、列表同一句，不一律写「相合」
   const moveWhy = (d: Judged) => {
@@ -650,13 +655,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return `${plainXz(x, jia.single, zang, owners).replace(/^这天/, '').replace(/（四煞日；[^）]*）/, '〔四煞〕').replace(/（[^）]*）/g, '').replace('〔四煞〕', '（四煞）').replace(/，古书说.*$/, '')}，${mv > 0 ? '升' : '降'}了一等`;
   };
   // 第六轮 B-14：开业、签约冲到店铺合伙人，列表、最吉卡、分享都提醒（只提醒，不降等）
-  const partnerOf = (gz: string) => (event === 'kaiye' || event === 'qiyue' ? chongPartners(jia, `?${chongZhi(gz)}`, placeName) : []);
+  const partnerOf = (gz: string) => (event === 'kaiye' || event === 'qiyue' ? chongPartners(jia, `?${chongZhi(gz)}`, placeName, gz) : []); // fix16 B1-01：带上日柱，正冲（天克地冲）和结论同一判法
   const GUIJI = (d: Judged) => d.cautions.some((c) => c.startsWith('归忌日'));
   const rankHeed = (d: Judged) => [
-    partnerOf(d.ganzhi).length ? `这天冲${partnerOf(d.ganzhi).map((p) => partnerLabel(p.name)).join('、')}（属${animalOf(chongZhi(d.ganzhi))}），只作提醒、不降等；要一起出面的，可以另挑` : '',
+    partnerOf(d.ganzhi).length ? partnerSay(partnerOf(d.ganzhi), animalOf(chongZhi(d.ganzhi)), '这天').replace(/。$/, '') /* fix16 B1-01：和结论那句同一句（正冲照写） */ : '',
     // 第六轮 F-50：一次相冲只说一句
-    nvZhi && isChong(d.ganzhi[1], nvZhi) ? `这天冲${withShu(owners[nvZhi] ?? '家里另一位', animalOf(nvZhi))}，只提醒、不降等；${owners[nvZhi] ?? '他'}也要去的，可以另挑` : '',
-    ...kidAdults.filter(([, z]) => isChong(d.ganzhi[1], z)).map(([w, z]) => `这天冲${w}（属${animalOf(z)}），只提醒、不降等；${w}要到场的，可以另挑`),
+    // fix16 B1-01：和结论、详情同一句（chongSay）：正冲照写「正冲X（某年生）」，不主事只作提醒；不再叠「要去的可以另挑」（满月酒妈妈必到场，B1-02a）
+    ...minorHit(d.ganzhi).map((h) => `${chongSay([h], animalOf(chongZhi(d.ganzhi)), '这天', [h.name])}，不降等`),
     event === 'chuxing' && shaOf(d.ganzhi) ? `这天煞${shaOf(d.ganzhi)}，往${shaOf(d.ganzhi)}边出行古书说不宜` : '',
     // fix15 T14（u3）：本月最好逢归忌（F-09 已定照排，D-0023 第 3 点），回老家的人第一眼要看到不逢归忌、能回程的那天
     event === 'chuxing' && GUIJI(d) && good.find((x) => x.date !== d.date && !GUIJI(x)) ? `要回老家、回程的，挑不逢归忌的：${(() => { const x = good.find((y) => y.date !== d.date && !GUIJI(y))!; return `${md(x.date)}（${tierOf(x)}）`; })()}` : '',
@@ -961,7 +966,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                         {teaserData.best.ts ? `；家有孕妇：${teaserData.best.ts}` : ''}
                         {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，免费也说一句 */}
                         {tzDiffSay(teaserData.best.tier, teaserData.best.tzDiff) ? `；${tzDiffSay(teaserData.best.tier, teaserData.best.tzDiff)}` : ''}
-                        {teaserData.best.chong ? `；这天冲${withShu(owners[teaserData.best.chong] ?? '家里另一位', animalOf(teaserData.best.chong))}，${owners[teaserData.best.chong] ?? '他'}要到场的可以另挑` : ''}
+                        {teaserData.best.chong ? `；这天冲${withShu(owners[teaserData.best.chong] ?? '家里另一位', animalOf(teaserData.best.chong))}，只作提醒` : ''}
                         {KID_EVENTS.has(event) && !kidGz ? '（这是不论宝宝生日的通用结论，满月前的日子也算在内）' : ''}。
                         {/* D-0023 第 31 点：另给最近的周末好日子一天 */}
                         {teaserData.weekend && <>{/吉/.test(teaserData.weekend.tier) ? '最近的周末好日子是' : '最近能办的周末是'}<span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => goDate(teaserData.weekend!.date)}>{md(teaserData.weekend.date)}</button>，</span><em className={`seal ${teaserData.weekend.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.weekend.tier}</em>。</>}
@@ -1215,9 +1220,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       {zhu && moveWhy(f) && <small className="is-jj">{moveWhy(f)}</small>}
                       {xph(f).length > 0 && <small className="is-jj">{xph(f).join('、')}（只提醒）</small>}
                       {/* D-0022 第 5 点：冲到家里另一位（不主事的），列表上直接标，不降等 */}
-                      {nvZhi && isChong(f.ganzhi[1], nvZhi) && <small className="is-jj">冲{owners[nvZhi] ?? '家里另一位'}（属{animalOf(nvZhi)}，不降等）</small>}
-                      {partnerOf(f.ganzhi).length > 0 && <small className="is-jj">冲{partnerOf(f.ganzhi).map((p) => partnerLabel(p.name)).join('、')}（属{animalOf(chongZhi(f.ganzhi))}，不降等）</small>}
-                      {kidAdults.filter(([, z]) => isChong(f.ganzhi[1], z)).map(([w, z]) => <small key={z} className="is-jj">冲{w}（属{animalOf(z)}，不降等）</small>)}
+                      {minorHit(f.ganzhi).filter((h) => h.nv).map((h) => <small key={h.name} className="is-jj">{h.zheng ? '正冲' : '冲'}{h.name}（属{animalOf(chongZhi(f.ganzhi))}，不降等）</small>)}
+                      {partnerOf(f.ganzhi).length > 0 && <small className="is-jj">{partnerOf(f.ganzhi).some((p) => p.zheng) ? '正冲' : '冲'}{partnerOf(f.ganzhi).map((p) => partnerLabel(p.name)).join('、')}（属{animalOf(chongZhi(f.ganzhi))}，不降等）</small>}
+                      {minorHit(f.ganzhi).filter((h) => !h.nv).map((h) => <small key={h.name} className="is-jj">{h.zheng ? '正冲' : '冲'}{h.name}（属{animalOf(chongZhi(f.ganzhi))}，不降等）</small>)}
                       {/* 第五轮 C-27：候选里有今天、已到傍晚，白天的时辰都过了 */}
                       {f.date === todayStr && new Date().getHours() >= 17 && <small className="is-jj">今天已到{new Date().getHours() >= 21 ? '夜里' : '傍晚'}，白天的时辰都过了</small>}
                     </span>
@@ -2076,7 +2081,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '你家', ev, shop, xphN = 0 }:
   const famHit = j && !(ev && FOR_WHO.has(ev)) ? chongFamily(jia, `?${chongZhi(j.ganzhi)}`, ymd(new Date()), j.ganzhi).filter((h) => !(zhu?.who ?? ([] as string[])).includes(h.name) && h.name !== '你') : [];
   const below = xphN + (otherChong ? 1 : 0) + xz.notes.filter((r) => !TAISUI(r)).length;
   const noneLine = famHit.length || below
-    ? [hunDown.length ? `${hunDown.join('；')}，${hunDown.length > 1 ? '各' : '已'}降一等（见下）` : '没有要降等的不利', famHit.length ? `这天冲${famHit.map((h) => withShu(h.name, animalOf(h.gz[1]))).join('、')}，只提醒、不降等` : '', below ? '和家里人生肖的冲、合等见下面几行，只提醒、不改等级' : ''].filter(Boolean).join('；')
+    ? [hunDown.length ? `${hunDown.join('；')}，${hunDown.length > 1 ? '各' : '已'}降一等（见下）` : '没有要降等的不利', famHit.length ? `${chongSay(famHit, animalOf(famHit[0].gz[1]), '这天', famHit.map((h) => h.name))}，不降等` /* fix16 B1-01：和结论同一句（正冲照写） */ : '', below ? '和家里人生肖的冲、合等见下面几行，只提醒、不改等级' : ''].filter(Boolean).join('；')
     : hunDown.length ? `当天和${jiaWord}的生肖、出生年没有冲、合；另有${hunDown.join('；')}，${hunDown.length > 1 ? '各' : '已'}降一等（见下）` : '没有要降等的不利，也没有特别相合';
   // fix15 T23（w7）：同一块里又「△ 降一等」又「✓ 很合／最好」时说清为什么没抵消（或一升一降相抵）
   const tr = j ? tierTrace(j, { single: jia.single, owners }).steps : [];

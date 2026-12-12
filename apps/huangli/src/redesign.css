@@ -617,6 +617,12 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   .app .today-hero button.more { min-height: 40px; padding: 0 6px; }
   .app .today-page, .app .today-main { gap: 10px; }
 }
+/* fix16 A01：iPhone 17 宽（≤420）常看存满 5 件（或 4 件＋满月）原来折三行（「换」「更多 ›」单占一行），挤掉首屏宜栏第一行：
+   按钮左右留白 8px，左边小字只写「常看的」（哪天看下面日子一行），排成两行 */
+@media (max-width: 420px) {
+  .app .today-hero button:not(.more) { padding: 0 8px; }
+  .app .today-hero > p b > span { display: none; }
+}
 /* U-4：输入时收起的底栏、候选条、目录钮，输完晚 0.4 秒再出来：点输入框下面贴底的按钮时，
    第一下不再被刚冒出来的底栏挡掉（原来失焦一瞬间底栏回来，点击落空） */
 .app .app-tabbar { transition: visibility 0s linear 0.4s; }

@@ -129,7 +129,8 @@ describe('H-01、H-26', () => {
   it('H-26：有满月前后的宝宝，「宝宝满月」是这一排第一个', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-05-02', nvBirth: '1992-08-09', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-11-29' }] } });
     // 第七轮 J7：宝宝满月也带等级
-    expect(r.container.querySelector('.today-hero .today-quick > div > button')?.textContent).toMatch(/^宝宝满月(上吉|次吉|平|凶|大凶)$/);
+    // fix16 A02：12/09 宝宝还没满月（满月 12/27），标「未满月」不标等级（选日子写「还没满月…这天不办」）；首颗写「满月」
+    expect(r.container.querySelector('.today-hero .today-quick > div > button')?.textContent).toBe('满月未满月');
   });
 });
 

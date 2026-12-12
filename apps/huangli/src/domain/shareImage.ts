@@ -3,7 +3,7 @@
  */
 import { tierOf, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { BRAND_URL, HOURS_LINE, YI_NONE, dateLabel, dayShareLines, fixedDay, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { BRAND_URL, HOURS_LINE, yiBody, dateLabel, dayShareLines, fixedDay, jiBody, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 
@@ -225,7 +225,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const sum = wrap(ctx, x.summary, W - 220, 6);
   ctx.font = `40px ${SANS}`;
   const rows = [
-    ['宜', x.yi.length ? `${x.yi.join('、')}${x.more ? '等' : ''}` : YI_NONE, GREEN] as const, // 第四轮 E-15：宜栏空也写一句
+    ['宜', yiBody(x), GREEN] as const, // 第四轮 E-15：宜栏空也写一句；fix16 A15：和分享文字同一句
     jiBody(x) ? (['忌', jiBody(x), RED] as const) : null, // 第五轮 E-15：神煞名另说
     x.mine ? (['注', x.mine, JIN] as const) : null,
     x.hours ? (['时辰', x.hours.replace(/^好时辰：/, ''), GREEN] as const) : null,
