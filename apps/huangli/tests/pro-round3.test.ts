@@ -19,11 +19,13 @@ describe('快照：朝向、坟的坐山、主事人与女主人生年', () => {
 
   it('造葬：竖造看房子、安葬看坟，可以分开填；旧委托只有一个坐山时坟同房子', () => {
     const c = { ...newCommission('zaozang', '2027-03'), office: '某某堂', master: '某师傅', items: ['shuzao', 'anzang'], shan: { shan: '子', jian: '' } };
-    expect(fenOf(c)).toEqual({ shan: '子', jian: '' });
+    // 第七轮 C9：新建的坟坐山先是「不知道」，不随房子；旧委托（没有 fen 这一项）坟同房子
+    expect(fenOf(c)).toBeNull();
+    expect(fenOf({ ...c, fen: undefined })).toEqual({ shan: '子', jian: '' });
     expect(fenOf({ ...c, fen: { shan: '卯', jian: '' } })).toEqual({ shan: '卯', jian: '' });
     // 第五轮 G-24：坟的坐山可以不知道；选了四维山要选兼向
     expect(finalizeProblems({ ...c, fen: null, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toEqual([]);
-    expect(finalizeProblems({ ...c, fen: { shan: '艮', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('坟的坐山选了四维山，请再选兼向');
+    expect(finalizeProblems({ ...c, fen: { shan: '艮', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } })).toContain('坟背靠的方向（坐山）选了四维山，请再选兼向');
     const v = finalize({ ...c, fen: { shan: '卯', jian: '' }, choices: { shuzao: { date: '2027-03-05' }, anzang: { date: '2027-03-06' } } }, () => null).finals[0];
     expect(v.shan!.shan).toBe('子');
     expect(v.fen!.shan).toBe('卯');
@@ -117,8 +119,11 @@ describe('候选为 0 天时说真正的原因', () => {
 
   it('整段都犯年克：说年克，写明哪一年（不说「诸书合看」）', () => {
     const ds = ['2027-03-01', '2027-03-02'].map((d) => day(d, '平', { minor: ['房子坐向（子山）今年逢年克山家（丁未年）'] }));
-    expect(noCandWhy(ds, '2026-12-08', { type: 'zaozang', shan: '子' })).toBe('这几个月房子坐子山（大门朝南），丁未年年克山家：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子；到戊申年立春（2028年2月4日）换年后再看，那时可能另有讲究。'); // 第五轮 F-42；裁决 37（G-66）说法不吓人
-  });
+    // 第七轮 k11：整年的讲究只是降一等（年克、婚凶年），不叫人等到换年
+    expect(noCandWhy(ds, '2026-12-08', { type: 'zaozang', shan: '子' })).toBe('这几个月房子坐子山（大门朝南），丁未年年克山家：这一年办都降一等（不是不能办），降一等后没有一天到「次吉」以上；往后几个月可能还有降一等后仍是「次吉」的日子，可以再往后看，不用等到换年。');
+    const veto = ['2027-03-01', '2027-03-02'].map((d) => day(d, '平', { veto: ['房子坐向（子山）今年逢岁破（丁未年）'] }));
+    expect(noCandWhy(veto, '2026-12-08', { type: 'zaozang', shan: '子' })).toContain('换年后再看');
+  }); // 第五轮 F-42；裁决 37（G-66）说法不吓人
 
   it('新人太岁冲：从综合评级的说明里取', () => {
     const ds = ['2026-12-10', '2026-12-11'].map((d) => day(d, '平', undefined, ['今年（午年）太岁冲新郎的生肖（属鼠），降一等']));

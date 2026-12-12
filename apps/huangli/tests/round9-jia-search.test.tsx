@@ -18,7 +18,9 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
       const r = searchEvents(q);
       expect(ids(q), q).toEqual(['chuxing']);
       expect(r.hits[0].note, q).toMatch(/古书里没有「.+」的专条/);
-      expect(r.link, q).toEqual({ href: '#/today', label: expect.stringMatching(/今天宜不宜出门见人.*冲不冲你/) });
+      // fix16 E-04g：520、七夕、情人节链到那一天
+      if (['520', '七夕', '情人节'].includes(q)) expect(r.link, q).toEqual({ href: expect.stringMatching(/^#\/today\?d=\d{4}-\d\d-\d\d$/), label: expect.stringMatching(/宜不宜出门见人.*冲不冲你/) });
+      else expect(r.link, q).toEqual({ href: '#/today', label: expect.stringMatching(/今天宜不宜出门见人.*冲不冲你/) });
       expect(r.none, q).toBeUndefined();
     }
   });

@@ -9,7 +9,7 @@ describe('我家卡片', () => {
     localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1990-06-15', nvBirth: '1980-09-10', shan: '卯' }));
     render(<JiaCard />);
     // 第五轮 B-55：旧资料没选以谁为主，摘要说先按谁算
-    expect(screen.getByText(/丈夫属马，妻子属猴（没选以谁为主，先按丈夫算）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
+    expect(screen.getByText(/丈夫属马，妻子属猴（还没选以谁为主，暂按丈夫算）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
     // 第五轮 B-15、B-16、B-54：「我家」卡外面就有「再加一套」；新一套保存了才加进去、才成当前
     fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
     expect(screen.getByText(/我家·新的一套（还没保存）/)).toBeTruthy();
@@ -27,7 +27,7 @@ describe('我家卡片', () => {
   });
   it('以妻子为主：保存后摘要先写妻子', () => {
     render(<JiaCard />);
-    fireEvent.click(screen.getByRole('button', { name: '妻子' }));
+    fireEvent.click(screen.getByRole('button', { name: '以妻子为主' }));
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     expect(screen.getByText(/妻子属猴，丈夫属马（以妻子为主）/)).toBeTruthy();
   });

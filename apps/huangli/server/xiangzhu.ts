@@ -182,11 +182,13 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       // 岁破、三煞仍不宜；年克山家、阴府太岁各书有争议、有化解法，只算稍有不利（创始人 2026-12-07「放宽成稍有不利」，D-0013）
       // 年克山家：新安葬不选，竖造等仍稍有不利（1.21.0，D-0019 第 7 条；《协纪》卷三十四「新立宅舍、修造动土、逾月安葬论之」）
       const soft = (x: string) => /^阴府/.test(x) || (/^年克/.test(x) && event !== 'anzang');
-      for (const x of nian) (soft(x) ? r.minor : r.veto).push(`房子坐向（${shan}山）今年逢${x}`);
+      // fix14 K18：新安葬逢年克是不选（封顶凶），不是降一等——字面带上「新安葬不选」，页面各处同一说法（等级不变）
+      for (const x of nian) (soft(x) ? r.minor : r.veto).push(`房子坐向（${shan}山）今年逢${x}${/^年克/.test(x) && !soft(x) ? '：新安葬不选' : ''}`);
       // 月家三煞（1.21.0，D-0019 第 7 条）：竖造、安葬坐山逢之不选。《协纪》卷六：月三煞为月建三合之冲三支，伏兵、大祸月家弗论
       const ys = YUE_SANSHA[Object.keys(YUE_SANSHA).find((k) => k.includes(monthZhi))!];
       if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.veto.push(`房子坐向（${shan}山）本月逢月三煞（${monthZhi}月三煞在${ys}）`);
-      if (nian.some(soft)) r.notes.push('年克山家、阴府太岁：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利');
+      // fix14 K18：只写这天实际只降一等的那几条（新安葬逢年克是不选，不在「稍有不利」里）
+      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利`);
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
       if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);

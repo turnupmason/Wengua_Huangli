@@ -80,7 +80,7 @@ describe('第 3、4 点：往亡、气往亡、归忌', () => {
     const d = day('banjia', '2027-01-09');
     expect(d.zonghe!.why.some((w) => /归忌日（《协纪》忌般移、远回），降一等/.test(w))).toBe(true);
     expect(d.zonghe!.key[0]).toBe(0);
-    expect(dayTags(d)).toContain('忌搬家的日子（归忌）');
+    expect(dayTags(d)).toContain('忌搬家的日子（归忌），已降一等');
   });
   it('气往亡：交节当天算第一日（2027-02-04 立春 → 02-10）', () => {
     expect(isQiWang(dayFacts('2027-02-10'))).toBe(true);
@@ -93,7 +93,7 @@ describe('第 3、4 点：往亡、气往亡、归忌', () => {
     const c = { bride: '子', groom: '寅' };
     const d = day('jiaqu', '2026-11-17', c);
     expect(d.zonghe!.why.some((w) => /往亡\S*日（《协纪》忌嫁娶），降一等/.test(w))).toBe(true);
-    expect(dayTags(d)).toContain('往亡：忌嫁娶');
+    expect(dayTags(d)).toContain('往亡：忌嫁娶，已降一等');
     // 求医：2027-01-10 己丑（丑月往亡）
     const q = day('qiuyi', '2027-01-10');
     expect(q.zonghe!.why.some((w) => /往亡\S*日（/.test(w))).toBe(false);

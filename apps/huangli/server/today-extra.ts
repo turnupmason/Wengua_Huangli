@@ -125,14 +125,18 @@ export const JIESU: Record<string, string> = {
   惊蛰: '粤港旧俗「打小人」，这天前后最盛；北方有吃梨的习俗。',
   清明: '扫墓祭祖、踏青。',
   // 第五轮 H-40：冬至祭祖
+  // fix16 A16（w8）：12/25 日期行写了「圣诞节」，节俗也说一句（只写民俗，不判吉凶）
+  圣诞节: '西方节日，华人多是聚餐、交换礼物，不涉黄历宜忌。',
   冬至: '粤港叫「做冬」，一家人早点回家吃团圆饭、拜祖先，有「冬大过年」的说法；北方多吃饺子，江南吃汤圆。',
 };
 /** 这天的节俗：节日、节气各取有说法的，如「冬至：粤港叫「做冬」……」；没有就空。 */
 export function jiesuOf(date: string): [string, string][] {
   const [y, m, d] = date.split('-').map(Number);
   const l = Solar.fromYmd(y, m, d).getLunar();
-  const names: string[] = [...l.getFestivals(), ...l.getOtherFestivals(), l.getJieQi()];
+  const names: string[] = [...l.getFestivals(), ...l.getOtherFestivals(), l.getJieQi(), ...Solar.fromYmd(y, m, d).getFestivals().filter((n: string) => n === '圣诞节')];
   const out: [string, string][] = [...new Set(names)].filter((n) => JIESU[n]).map((n) => [({ 龙头节: '龙抬头', 隔开日: '破五', 天日: '拜天公' } as Record<string, string>)[n] ?? n, JIESU[n]]);
+  // fix16 A16（k8）：腊月廿三北方小年（lunar-javascript 只在廿四标「祭灶日」）
+  if (l.getMonth() === 12 && l.getDay() === 23) out.push(['北方小年', '北方旧俗腊月廿三祭灶、送灶君上天，叫「小年」；南方多在廿四。']);
   // 第五轮 H-38：正月初三赤狗日（选日子喜事里已有提醒，今日页也说）
   if (l.getMonth() === 1 && l.getDay() === 3) out.push(['赤狗日', '正月初三俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事。']);
   return out;

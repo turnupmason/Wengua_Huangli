@@ -15,7 +15,7 @@ describe('冲到谁（G-18、G-08、G-34）', () => {
     expect(chongWho(r, 'anchuang', '甲子')).toEqual(['宅主（属马）']);
     expect(chongWho(r, 'anchuang', '辛未')).toEqual(['女主人（属牛）']);
     const z: Commission = { ...newCommission('zaozang', '2027-01'), items: ['shuzao', 'anzang'], zhuBirth: '1990-05-01', wangBirth: '1956-03-10' }; // 宅主庚午，亡者丙申
-    expect(peopleOf(z, 'anzang')).toEqual([['亡者或主祭', '丙申']]);
+    expect(peopleOf(z, 'anzang')).toEqual([['亡者', '丙申']]); // 第七轮 C10：新建的默认亡者
     expect(peopleOf(z, 'shuzao')).toEqual([['宅主', '庚午']]);
   });
   it('只择安葬的旧委托：亡者用原来的主事人生日', () => {

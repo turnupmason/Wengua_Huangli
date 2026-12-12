@@ -24,6 +24,11 @@
 .app .zl-clock li[data-lv='大凶'] :is(b, span, em) { color: var(--on-ji); background: none; padding: 0; }
 /* 当前时辰：墨色外框，和等级的底色分开 */
 .app .zl-clock li.is-now { box-shadow: none; outline: 2px solid var(--mo); outline-offset: 2px; }
+/* 第七轮 N6（w9）：交节前写「不用」的格子不带吉凶底色（盘上看着像能用、又像不能用） */
+.app .zl-clock li.is-off[data-lv] { background: transparent; border-color: var(--rule-2); }
+.app .zl-clock li.is-off[data-lv] :is(b, span, em) { color: var(--mo-3); background: none; padding: 0; }
+/* 第七轮 N6（w9）：交节那几个角标（「交节前」「22:10后可用」）比格子宽，骑在格子上边时左右互相盖住；放进格子里、放不下就折行 */
+.app .zl-clock li .zl-now.is-pre { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; white-space: normal; text-align: center; }
 
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
@@ -121,6 +126,10 @@
   .app .leaf-yiji > div { grid-template-columns: 1fr; align-content: start; gap: 10px; padding: 16px; }
   .app .leaf-yiji > div + div { border-top: 0; border-left: 1px solid var(--rule); }
   .app .leaf-yiji ul { display: grid; gap: 4px; padding-top: 0; font-size: var(--fs-md); }
+  /* 第七轮 N9（w10，同 k21 根因）：1fr 跟着不折行的小黄签撑宽、越过中线压到忌栏；两栏各占一半，小签在本栏内折行 */
+  .app .leaf-yiji:has(> div + div) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .leaf-yiji li { min-width: 0; overflow-wrap: anywhere; }
+  .app .leaf-yiji .leaf-yi-mark { white-space: normal; }
 }
 .app .leaf-yiji i { width: 36px; height: 36px; font-size: var(--fs-xl); }
 .app .leaf-yiji p.none { padding-top: 0; font-size: var(--fs-md); }
@@ -459,7 +468,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .dj-intro dd + dt { margin-top: 6px; }
 /* 做七：已过的灰掉；「第几天」不折行；「哪一次」宋体加粗 */
 .app .dj-table tr.is-past td { color: var(--mo-3); }
-.app .dj-table td:nth-child(2) { white-space: nowrap; }
+/* 第七轮 N7（w9）：只给做七表（第几天）不折行；典籍里的表第二列照常折行，WebKit 下不再挤进右边一列 */
+.app .dj-table.dj-zuoqi td:nth-child(2) { white-space: nowrap; }
 .app .dj-table.is-short1 td:first-child { font: 700 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
 .app .dj-table.is-short1 tr.is-past td:first-child { color: var(--mo-3); }
 .app .alm-year > summary { font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
@@ -532,6 +542,10 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 候选列表：日期和等级章跟第一行对齐，长行不再浮在中间 */
 .app .alm-list button { align-items: start; }
 .app .alm-list button > :last-child { align-self: start; margin-top: 2px; }
+/* 第七轮 N2（x4 k9）：日历上方那句里的「最好的一天」按行内链接排（同免费预告），不成一颗胶囊钮掉到下一行 */
+.app .alm-calnote .alm-calnote-best { display: inline; min-height: 0; margin: 0 2px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ji); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* 第七轮 N5（y2）：「只看周末和假日」钮在候选列表里，不套列表行的三栏网格（字挤进 3em 那一栏，框和字错开） */
+.app .alm-list .alm-year-wk button { display: inline-flex; align-items: center; width: auto; }
 /* 「每部书怎么说」：票数是说明，不是提醒，改墨三；箭头跟在同一行末尾，不单独掉一行 */
 .app .alm-basis .alm-duizhao > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
 .app .alm-basis .alm-duizhao > details > summary small { grid-column: 1; grid-row: 2; display: block; font-weight: 400; color: var(--mo-3); }
@@ -546,7 +560,10 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (max-width: 560px) {
   html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: 1fr; }
   html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji > div + div { border-left: 0; border-top: 1px dashed var(--rule-2); }
-  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji ul { grid-template-columns: 1fr 1fr; gap: 6px 16px; align-items: start; }
+  /* 第七轮 k21：1fr 的最小宽跟着内容撑，繁体加「我家」时小字「對『我們家』不太合適」不折行，第二列伸到 450–515px 被切；列改 minmax(0,1fr)，小字可折行 */
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; align-items: start; }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji li { min-width: 0; overflow-wrap: anywhere; }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji .leaf-yi-mark { white-space: normal; }
 }
 /* 句中链接都很短（八字以内），整条不拆行，免得断在「」中间 */
 .app .dj-inline { white-space: nowrap; }
@@ -558,7 +575,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
 .app .alm-pagehead :is(h1, h2) { font-weight: 700; letter-spacing: 0.04em; }
 /* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来 */
-.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { display: none; }
+.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
 .app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
 .app .pro-problems button:hover { text-decoration-color: currentColor; }
@@ -573,3 +590,80 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .ps-table .ps-c-lunar { width: 10.4em; }
 /* 顶栏产品名「问卦•黄历」：宋体全角「•」两边各收 .27em（官网同法） */
 .app .app-brand .nm-dot { margin-inline: -0.27em; }
+/* ---------- 第二次回归（2026-12-11，非界面会话经创始人授权代改，只改影响第七轮试用的三处） ---------- */
+/* U-1：手机今日页首屏四样（总评、冲不冲你、好时辰、宜第一行）要在底栏以上。改版的大日子（clamp 6.5–9.25rem）
+   盖过了 app.css 里手机收紧的规则；手机上大日子回到和星期、干支并排的大小，总评回到正文字号 */
+@media (max-width: 680px) {
+  .app .today-page .leaf-day { font-size: 3.25rem; line-height: 1; }
+  .app .today-page .leaf-sum { margin: 8px 0 2px; font-size: var(--fs-md); line-height: 1.55; }
+  .app .today-page .leaf-tags { margin-top: 6px; }
+  /* 第三次回归 U-1：半夜多一行「已过半夜 0 点」时宜第一行还差 11px：今日页手机上「宜」「忌」印章放到事项左边（不再占一行），顶上留白收紧 */
+  .app .today-page .leaf-yiji > div { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; padding-top: 10px; }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  .app .today-page .leaf-day { font-size: 2.75rem; }
+  .app .today-page .leaf-sum { font-size: var(--fs-sm); line-height: 1.5; }
+}
+@media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-day { font-size: 2.5rem; } }
+/* U-2：常看的几件一件都不收起。手机上「今天常看的」小字、常看按钮、「换」、「更多 ›」排成一股，放不下折到第二行；
+   原来左边一列标题、右边一列「更多」把按钮挤到 170px 宽，只露得下 1 件。其它快捷事项只补在「换」那一行的空处（TodayView fit） */
+@media (max-width: 680px) {
+  .app .today-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
+  .app .today-hero > p { flex: none; margin: 0 2px 0 0; }
+  .app .today-hero p b, .app .today-hero p b > span { display: inline; text-align: left; }
+  .app .today-quick, .app .today-quick > div { display: contents; }
+  .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex: 1 0 100%; }
+  .app .today-hero button:not(.more) { min-height: 40px; padding: 0 10px; }
+  .app .today-hero button.more { min-height: 40px; padding: 0 6px; }
+  .app .today-page, .app .today-main { gap: 10px; }
+}
+/* fix16 A01：iPhone 17 宽（≤420）常看存满 5 件（或 4 件＋满月）原来折三行（「换」「更多 ›」单占一行），挤掉首屏宜栏第一行：
+   按钮左右留白 8px，左边小字只写「常看的」（哪天看下面日子一行），排成两行 */
+@media (max-width: 420px) {
+  .app .today-hero button:not(.more) { padding: 0 8px; }
+  .app .today-hero > p b > span { display: none; }
+}
+/* U-4：输入时收起的底栏、候选条、目录钮，输完晚 0.4 秒再出来：点输入框下面贴底的按钮时，
+   第一下不再被刚冒出来的底栏挡掉（原来失焦一瞬间底栏回来，点击落空） */
+.app .app-tabbar { transition: visibility 0s linear 0.4s; }
+.app .dj-fab { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
+.app .alm-bar { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
+/* ---------- fix16 F 组（第七轮修复后回归「显示坏了」，创始人授权本会话只修坏掉的，不改样子） ---------- */
+/* F-01：好时辰折两行时两行一样长，不剩孤零零的「›」「巳时 ›」 */
+.app .leaf-hours > button { text-wrap: balance; }
+@media (max-width: 680px) {
+  /* F-02：好时辰折行时按钮按字的实际高度撑开（原来上下 -6px 只够一行字，两行字压到冲框上） */
+  .app .today-page .leaf-hours > button { padding-block: 6px; }
+  /* F-02、F-03：冲框与好时辰之间留 4px（合并时首屏量测 1/5、2/4 差 4～5px，由 6px 减到 4px），「改我家 ›」与好时辰的点按区不再上下叠 */
+  .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 4px; }
+}
+/* F-03：「改我家 ›」点按区仍 32 高，往上让、不往下伸到好时辰（字的位置不动） */
+.app .leaf-chong-top button.leaf-chong-edit { padding-top: 10px; margin: -12px 0 -2px 6px; } /* 间距减到 4px 后再往上让 2px，点按区仍 32 高、不叠 */
+/* 第十轮回归：冲到人时太岁、胎神收成一行「还有太岁、胎神的提醒 ›」，字号同那两句小字，点按区 32 高（往上下各让 6px，不撑高行） */
+.app .leaf-chong-top button.leaf-chong-more { min-height: 32px; margin: -6px 0 -6px 4px; padding: 0 4px; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
+@media (max-width: 680px) { .app .leaf-chong-top button.leaf-chong-more { font-size: var(--fs-xs); } }
+/* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
+.app .app-brand .nm-dot { font-family: 'Noto Serif SC', var(--hd); }
+/* F-09b：免费预告里等级字（「上吉」）是行内块，后面的「。」会掉到下一行行首；它本来就没有边框、底色，改回行内 */
+.app .alm-teaser .seal { display: inline; }
+/* F-14：节气、节日名不从中间拆开（「小／寒」）：只在空格处折行，实在放不下才拆（F-13、F-24 在 common.tsx、Markdown.tsx 按标点分成不折行的小段：WebKit 的 keep-all 不认中文标点处可折） */
+.app .leaf-week-fest { word-break: keep-all; overflow-wrap: anywhere; }
+/* F-16：点按区不上下叠。今日「最近的好日子」几件折成几行时，行距按 44px 点按区排；
+   「关于××，先看这几句」展开后与下面第一行里的链接隔开；典籍首页两句各带链接的分两行 */
+.app .today-next:has(button + button) { line-height: 3; }
+.app .today-next:has(button + button) small { line-height: 1.6; }
+.app .alm-notes[open] > summary { margin-bottom: 10px; }
+.app .pro-intro .dj-intro-2 { display: block; margin-top: 0.75em; }
+/* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
+.app .alm-cell .alm-mv { top: 4px; left: 7px; right: auto; font-size: min(var(--fs-sm), 12px); }
+.app .alm-cell.lv-top .alm-mv { color: var(--on-ji); }
+/* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
+.app .leaf-yiji > .leaf-xiang { padding-inline: 18px; }
+/* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
+.app .alm-jia:not([open]) { padding-bottom: 4px; }
+/* F-20：日课单、核对单页窄屏横向多出 2px：网格这一列按最宽按钮撑大到 388px（屏宽 370），改为不超出页面宽 */
+.app .print-wrap { grid-template-columns: minmax(0, 1fr); }
+/* F-15：交节日子时「前一天 23–01」折两行时居中，不贴出格子左边 */
+.app .zl-clock li > span { text-align: center; }
+/* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
+html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 13px; }

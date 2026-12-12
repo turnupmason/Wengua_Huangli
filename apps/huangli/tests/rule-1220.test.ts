@@ -27,8 +27,10 @@ describe('1.22.0 宝宝入口', () => {
     expect(eventMonth('2027-01', 'titai').days[21].cautions.some((c) => c.includes('剃头忌每月十五日'))).toBe(false);
   });
   it('满月酒与宴客开席逐日完全相同（含依据页、时辰）', () => {
-    expect(eventMonth('2027-02', 'manyue')).toEqual(eventMonth('2027-02', 'yanke'));
-    expect(basisOf('2027-02-05', 'manyue')).toEqual(basisOf('2027-02-05', 'yanke'));
+    // fix16 B3-28：宴客逢元旦、春节等多一句「按节令一家人聚餐照常」（只提醒），满月酒没有；其余逐日相同
+    const strip = <T,>(x: T): T => JSON.parse(JSON.stringify(x), (k, v) => (k === 'cautions' && Array.isArray(v) ? v.filter((c: string) => !/^这天是\S+：按节令一家人聚餐/.test(c)) : v));
+    expect(strip(eventMonth('2027-02', 'manyue'))).toEqual(strip(eventMonth('2027-02', 'yanke')));
+    expect(strip(basisOf('2027-02-05', 'manyue'))).toEqual(strip(basisOf('2027-02-05', 'yanke')));
   });
   it('满月日：满三十天＝生日加 29 天（跨月、闰年二月）', () => {
     expect(manyueDay('2027-01-07')).toBe('2027-02-05');

@@ -15,6 +15,8 @@ const hash = (page) => page.evaluate(() => location.hash);
 // 第六轮 G-74：「已核对」紧挨定稿键
 const final = async (page) => { const sure = page.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); await page.click('.pro-final'); };
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+// 第七轮 R1（n3 x12 k19）：竖排单整张在屏内，最左一列与盖章框不被切（只看文档不横滚不够：原来容器自己溢出、左边被切）
+const sheetFits = (page) => page.evaluate(() => [...document.querySelectorAll('.print-sheet, .print-sheet .ps-seal, .print-sheet footer')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }));
 // App 页面、打印里不出内部用语（规则集名与版本、审定、底本待核、文件路径、页码、复核记录）；简繁都查（第三轮 m2）。
 const INTERNAL = /yuxiaji|规则集|規則集|审定|審定|底本待核|docs\/|问卦•黄历 出具|師傅自填|师傅自填|日期来源|日期來源|原名：|未计|未計|请师傅复核|請師傅複核|KX|PDF|复核|複核|存疑|手机或电脑|手機或電腦|全天按新月|你家：/;
 const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
@@ -282,7 +284,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   const redSheet = (await page.textContent('.print-sheet')).replace(/⁠/g, '');
   assert(redSheet.includes('二〇二七年六月十五日') && redSheet.includes('盖章') && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
   assert(await page.locator('.ps-red-body').evaluate((el) => getComputedStyle(el).writingMode === 'vertical-rl'), '红单竖排');
-  assert(await noHScroll(page), '手机上红单不横向滚动');
+  assert((await noHScroll(page)) && (await sheetFits(page)), '手机上红单不横向滚动，整张（含最左一列、盖章框）在屏内');
   // 第四轮 G-01：竖排内容整张在红纸里（不往外撑），标题在最右第一栏
   assert(await page.locator('.ps-red-body').evaluate((el) => el.scrollWidth <= el.clientWidth + 1), '红单内容不溢出纸框');
   assert(await page.evaluate(() => { const s = document.querySelector('.print-sheet.ps-red').getBoundingClientRect(); const h = document.querySelector('.ps-red-body h1').getBoundingClientRect(); return h.right <= s.right + 1 && h.left >= s.left; }), '红单标题在纸内最右一栏');
@@ -313,7 +315,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.check('label:has-text("竖造（起房、上梁）") input');
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '房子坐山').selectOption('子');
-  await field(page, '坟的坐山').selectOption('卯');
+  await field(page, '坟背靠的方向').selectOption('卯');
   await field(page, '从哪个月起').fill('1901-01');
   await field(page, '看几个月').selectOption('1');
   await card(page, '竖造').locator('.pro-count').waitFor();
@@ -339,7 +341,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.check('label:has-text("竖排白底单") input');
   await page.waitForSelector('.print-sheet.ps-red.is-mourn');
   assert((await page.locator('.print-sheet').evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgb(255, 255, 255)' && !(await page.locator('label:has-text("不印红底")').count()), '安葬的竖排单白底，没有「不印红底」（本来就不印红）');
-  assert(!INTERNAL.test(await page.textContent('.print-sheet')) && (await noHScroll(page)), '白底竖排单不出内部用语，手机上不横向滚动');
+  assert(!INTERNAL.test(await page.textContent('.print-sheet')) && (await noHScroll(page)) && (await sheetFits(page)), '白底竖排单不出内部用语，手机上不横向滚动、整张在屏内');
   await page.screenshot({ path: `${out}/pro-zang-white-mobile.png`, fullPage: true });
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
@@ -371,7 +373,10 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-19）：宝宝日课（家用版）：满月酒、剃胎头从满月起，百日在满月之后；家用版自定日期不写备注也能定稿（裁决 37，G-39）
   await page.click('text=新建宝宝日课');
-  assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课默认家用版（第六轮 G-49）');
+  // 第七轮 x7、x9、x1：六种日课新建都不默认勾家用版（照首页「新建后勾『家用版』」点下去不会反而取消），这里照首页说的勾上
+  assert(!(await page.isChecked('label.pro-check:has-text("家用版") input')), '宝宝日课新建不默认家用版（与其余五种一致）');
+  await page.check('label.pro-check:has-text("家用版") input');
+  assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课勾上家用版');
   // D-0023 第 15 点：没填生日先不列日子
   await card(page, '满月酒').locator('.alm-state').waitFor();
   assert((await card(page, '满月酒').locator('.pro-cands li').count()) === 0, '宝宝日课没填生日不列候选');

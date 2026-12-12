@@ -10,7 +10,7 @@
 import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
-import { FIELDS, SEARCH_HINTS, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
@@ -117,6 +117,8 @@ const cleanedDoc = (files: KnowledgeFiles, b: Built, p: string) => {
 // ---------- 繁简通查 ----------
 const ZI = 'sources/data/qiming-zi.json';
 let variants: Promise<Map<string, string>> | null = null;
+/** 字库里没有的常见异体（古书里「安牀」「上樑」常见）。 */
+const VARIANT_EXTRA = [['床', '牀'], ['梁', '樑'], ['秘', '祕'], ['峰', '峯'], ['群', '羣'], ['卫', '衛', '衞'], ['铺', '鋪', '舖'], ['周', '週']];
 /** 起名字库（z 简体、fan 首选繁体、fan_all 全部繁体）→ 每个字的全部写法（含自身）；只收有异写的字。 */
 export function variantTable(json: string): Map<string, string> {
   const { chars } = JSON.parse(json) as { chars: Record<string, { z: string; fan: string; fan_all?: { z: string }[] }> };
@@ -128,6 +130,11 @@ export function variantTable(json: string): Map<string, string> {
       for (const g of group) s.add(g);
       m.set(ch, s);
     }
+  }
+  // fix16 E-05：字库里没有的异体（牀、樑……）也互查，与 fanti.ts 搜索用的异体同一份
+  for (const g of VARIANT_EXTRA) {
+    const all = new Set(g.flatMap((ch) => [...(m.get(ch) ?? [ch])]));
+    for (const ch of all) m.set(ch, all);
   }
   return new Map([...m].filter(([, s]) => s.size > 1).map(([k, s]) => [k, [...s].join('')]));
 }
@@ -204,7 +211,8 @@ export function suggestCandidates(terms: string[]): string[] {
   }
   if (terms.length > 1) for (const t of terms) out.push(terms.filter((x) => x !== t).join(' '));
   // 截短只对汉字词（英文「wedding」截成「we」「ng」没有意义，第三轮 m5）；四字以上先试拆成两个词（「正月开市」→「正月 开市」，n5）
-  else if ([...terms[0]].length > 2 && /\p{Script=Han}/u.test(terms[0])) {
+  // 第七轮 x18：民间俗忌（三娘煞、赤狗日）已有一句说明，不再截成「三娘」去配不相干的句子
+  else if ([...terms[0]].length > 2 && /\p{Script=Han}/u.test(terms[0]) && !Object.keys(SEARCH_NOTES).some((w) => terms[0].includes(w))) {
     const c = [...terms[0]];
     if (c.length >= 4) out.push(`${c.slice(0, 2).join('')} ${c.slice(2).join('')}`);
     out.push(c.slice(0, 2).join(''), c.slice(-2).join(''));

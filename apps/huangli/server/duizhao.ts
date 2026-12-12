@@ -9,7 +9,7 @@ import { aoUse } from './aotou';
 import { baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
-type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean };
+type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string };
 type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string; dong: BookDay; lixue: BookDay };
 const MONTHS = DZ.months as unknown as Record<string, Record<string, Cell>>;
 const BOOKS = DZ.books as Record<string, string>;
@@ -39,6 +39,30 @@ const ORDER = ['xieji', 'zhuji', 'aotou', 'quxian', 'dong', 'lixue'] as const;
 const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉便览', aotou: '鳌头通书', quxian: '臞仙肘后神枢', dong: '董公选择日要览', lixue: '历学会通' };
 
 const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t) => al.some((a) => t.includes(a)));
+
+/** 董公干支细判里的叫法（逐日宜忌栏之外）：娶亲、埋葬、上学等。 */
+const DONG_EXTRA: Partial<Record<EventId, string[]>> = {
+  jiaqu: ['娶亲'], anzang: ['埋葬'], chuxing: ['远行'], ruxue: ['上学'], xiuzao: ['造作', '修作', '修整', '兴工'], shuzhu: ['拴架'], shangliang: ['拴架'], niulan: ['牛羊栏', '羊牛栏'],
+};
+const DONG_BAD = /^(凶|大凶|不可用|不吉|不宜|不利|忌用|忌|更不吉)$/;
+/**
+ * fix14 K1（第七轮 x7 x13 x18）：《董公》干支细判对这件事怎么说（「娶亲、开张、出行、入宅…不宜」「诸事不利」）。
+ * 只给页面如实说明：D-0010 计票的数据只取逐日宜忌栏，细判这一句现在不记票（要不要记票转主会话），不改等级。
+ */
+export function dongXi(event: EventId, d: Pick<BookDay, 'xi' | 'xl'>): '宜' | '忌' | null {
+  if (!d.xi) return null;
+  const terms = [...(ALIASES[event] ?? []), ...(DONG_EXTRA[event] ?? [])];
+  const good = !DONG_BAD.test(d.xl ?? '');
+  let v: '宜' | '忌' | null = null;
+  for (const c of d.xi.replace(/（[^）]*）/g, '').split(/[；，。]/)) {
+    const neg = /不宜|不利|忌|不吉|凶/.test(c);
+    if (/百事|诸事|凡事/.test(c) || terms.some((t) => c.includes(t))) {
+      if (neg) return '忌';
+      if (good) v = '宜';
+    }
+  }
+  return v;
+}
 
 /**
  * 《鳌头》卷三「小兒剃頭」篇（书页 193–194）对这一天的说法（1.24.0，D-0020 追加 B-30；R-YXJ-1N0-001）。
@@ -102,7 +126,12 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
         t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
       }`;
     }
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}) };
+    // fix14 K3（x20）：安葬这一票靠「破土」（开挖墓穴）记的，如实写明书里没写「安葬」（别名表 ALIASES.anzang 含破土，记票不变）
+    if (event === 'anzang' && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('安葬'))) note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」；合看把破土算作安葬一类，算说可以`;
+    // fix14 K1：细判说到这件事、和记的票不同（多半是「没说到」）的，如实写出细判原话，标明没算票
+    const xi = id === 'dong' && al ? dongXi(event!, b) : null;
+    if (xi && xi !== verdict) note = `这天${f.ganzhi}日的细判说：「${b.xi}」。合看只算这部书逐日宜忌栏点名的事，细判这一句没算票`;
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && xi !== verdict ? { xi } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

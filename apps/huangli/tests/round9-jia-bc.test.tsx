@@ -73,6 +73,9 @@ describe('B 区小项', () => {
   it('B-04：满 5 套、长辈满 4 位说明上限', () => {
     putStore([1, 2, 3, 4, 5].map((i) => ({ name: `第${i}套`, single: true, birth: '2000-08-15', elders: i === 1 ? [1950, 1951, 1952, 1953].map((y) => ({ name: '长辈', year: y })) : undefined })));
     render(<SetSwitch onAdd={() => undefined} />);
+    // 第七轮 x8（fix14 K16）：点了「再加一套」才说上限
+    expect(screen.queryByText('最多 5 套；要加新的，先删去一套。')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
     expect(screen.getByText('最多 5 套；要加新的，先删去一套。')).toBeTruthy();
   });
   it('B-04：长辈满 4 位', () => {
@@ -115,7 +118,7 @@ describe('B-15、C-05、C-03、I-15：六十女、埋儿杀按新娘本人称呼
   });
   it('白话主语清楚', () => {
     const ow = xzOwners(zhuFor(tang, 'jiaqu'));
-    expect(plainXz('女命辛巳年生，申时犯埋儿杀', false, false, ow)).toBe('申时：古书按小唐的出生年说，这个时辰对以后的子女不利（旧说），避开即可');
+    expect(plainXz('女命辛巳年生，申时犯埋儿杀', false, false, ow)).toBe('申时：旧说按小唐的出生年不利子嗣（《剋择讲义》六十女），只作提醒，信的避开即可');
     expect(plainXz('女命辛巳年生，戌时：六十女「反目」年月日已有寅，差戌字就凑全，时辰勿取戌时（《剋择讲义》）', false, false, ow)).toBe('戌时：古书按小唐的出生年说，这个时辰不宜（《剋择讲义》六十女），避开即可');
   });
 });
@@ -165,7 +168,7 @@ describe('C-10、u5、C-21、C-01、C-08：推荐时辰的排列与说法', () =
   it('C-01：时段外那一句按事说，「出发」只给出行', () => {
     expect(nightUse('chuxing', true)).toContain('出发');
     for (const ev of ['kaiye', 'qiyue', 'zhuangxiu', 'dongtu', 'titou', 'titai']) expect(nightUse(ev, true)).not.toContain('出发');
-    expect(nightUse('titou', true)).toContain('店里开门');
+    expect(nightUse('titou', true)).toContain('理发店多半没开门'); // fix16 B3-05
     expect(nightUse('titai', true)).toContain('只作参考');
   });
   it('C-08：时段里没有好时辰时，写明能用的只在时段外', () => {

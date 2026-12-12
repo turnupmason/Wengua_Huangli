@@ -9,7 +9,7 @@ import { eventMonth, eventYear } from '../server/almanac';
 import { allYes, jiaMove, plainBooks, plainLead, plainVotes, plainXz, plainZonghe, tierTrace, xingPoHai } from '../src/domain/plain';
 import { bestCaution, bestWhy } from '../src/domain/rank';
 import { shareReasons, tierLine } from '../src/domain/share';
-import { proXz } from '../src/domain/pro';
+import { newlywedChecked, proXz } from '../src/domain/pro';
 
 const z = (yes: number, no = 0) => ({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公选择日要览', '历学会通'].slice(0, yes), no: ['玉匣记', '鳌头通书'].slice(0, no) });
 const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
@@ -82,7 +82,7 @@ describe('A-11、A-24：刑破害按人只说一次；既六合又相破说清�
     expect(xingPoHai('午', [['你', '卯'], ['你', '卯']])).toEqual(['和你（属兔）相破']);
   });
   it('寅亥既合又破', () => {
-    expect(xingPoHai('寅', [['丈夫', '亥']])).toEqual(['和丈夫（属猪）既六合又相破，按六合算，相破']);
+    expect(xingPoHai('寅', [['丈夫', '亥']])).toEqual(['和丈夫（属猪）既六合又相破（按六合算，相破只提醒）']);
     expect(xingPoHai('辰', [['丈夫', '亥']])).toEqual([]);
   });
 });
@@ -90,11 +90,12 @@ describe('A-11、A-24：刑破害按人只说一次；既六合又相破说清�
 describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () => {
   it('选日子最吉卡「要留意」与详情、出日课核对单都用同一份', () => {
     const pick = src('ui/PickView.tsx');
-    expect(pick).toMatch(/xph\(d\)\.length \? `这天\$\{xph\(d\)\.join\('、'\)\}（只提醒，不改等级）`/);
+    // fix16 B1-05：最吉卡同一句（xphLine，和日课单一样）；选中的那天在详情里说，最吉卡不再说一遍
+    expect(pick).toMatch(/xph\(d\)\.length && d\.date !== selected \? xphLine\(xph\(d\)\)/);
     expect(pick).toMatch(/<DayDetail xph=\{xph\}/);
     const pro = src('ui/ProView.tsx');
-    expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\]\)\)/);
-    expect(pro).toMatch(/xphOf\(cpl, it\.itemId, rule, j\.ganzhi\[1\]\)/);
+    expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\], d\.zonghe\?\.xz\?\.good\)\)/);
+    expect(pro).toMatch(/xphOf\(cpl, it\.itemId, rule, j\.ganzhi\[1\], j\.zonghe\?\.xz\?\.good\)/);
   });
 });
 
@@ -104,7 +105,9 @@ describe('A-22、A-28：整年降等与「只提醒」、当天核查不打架',
     expect(s).toMatch(/const taisui = eventReady && !yearDown\.some\(\(w\) => w\.includes\('太岁冲'\)\)/);
   });
   it('核对单写「当天没有冲、刑」并指向整年那一条', () => {
-    expect(src('ui/ProView.tsx')).toMatch(/新人的生肖、生年：当天没有冲、刑\$\{yearNote \? '（整年的太岁冲、婚凶年见上面）'/);
+    // 第二次回归 s3：这句改由 newlywedChecked 出（上面已列冲、刑的不再说没有）；没有冲刑时原句不变
+    expect(newlywedChecked({ chong: [], xing: [] }, true)).toBe('新人的生肖、生年：当天没有冲、刑（整年的太岁冲、婚凶年见上面）');
+    expect(src('ui/ProView.tsx')).toMatch(/newlywedChecked\(hit, yearNote\)/);
   });
 });
 
@@ -112,7 +115,7 @@ describe('A-25：日历读屏按实际原因写（禄日、贵人），不一律
   it('读屏、图例不再写死「相合，升了一等」', () => {
     const s = src('ui/PickView.tsx');
     expect(s).not.toMatch(/'相合，升了一等' : '不合，降了一等'/);
-    expect(s).toMatch(/\$\{lv \? ` \$\{lv\}\$\{mv \? `（\$\{moveWhy\(c\.judged!\)\}）`/);
+    expect(s).toMatch(/ \$\{lv\}\$\{mv \? `（\$\{moveWhy\(c\.judged!\)\}）`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
   });
   it('禄日升等的原因句', () => {
     expect(plainXz('本命丁禄在午日', true, false, {}).replace(/^这天/, '').replace(/（[^）]*）/g, '').replace(/，古书说.*$/, '')).toMatch(/禄/);
@@ -147,7 +150,9 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     // 1.27.0 后：不算不利月时就是几部书合看的「平」（和用户说的「只是平」一致）；比合看高时才写「相合升一等」
     expect(d.zonghe!.tier).toBe('凶');
     expect(d.zonghe!.unYear!.tier).toBe(tierTrace(d).base);
-    expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，\$\{c\.type === 'marriage' \? '和新人' : '和主事人'\}相合升一等/);
+    // 第七轮 C8：和谁相合按吉项分人、坐山（upWhoOf），婚嫁是新人
+    expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，和\$\{upWho\(d\.zonghe\.xz\.good\)\}相合升一等/);
+    expect(src('ui/ProView.tsx')).toContain("upWhoOf(good, c.type === 'marriage' ? '新人'");
   });
 });
 
@@ -155,8 +160,9 @@ describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () 
   it('上吉叫「最吉」，次吉叫「本月最好」（两个月以上「最好」），平叫「相对好一点」：最吉卡、选日子列表、出日课首张同一说法', () => {
     expect(src('ui/common.tsx')).toMatch(/tierOf\(days\[0\]\) === '平' \? '相对好一点' : tierOf\(days\[0\]\) === '上吉' \? '最吉' : scope === '本月' \? '本月最好' : '最好'/);
     expect(src('ui/common.tsx')).toMatch(/「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」/);
-    expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : '本月最好'\}<\/em>/);
-    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
+    // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
+    expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : '本月最好'\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">最近能用<\/em>/);
+    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? '最近能用' : tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
   });
 });
 
@@ -165,14 +171,15 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
     const { heidaoFor } = await import('../src/ui/ProView');
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' })('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
     expect(out).toBe('（「满」日在《玉匣记》建除口诀里叫「黑道」，但这件事《玉匣记》正取满日，不受影响）');
-    expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j\)\)/);
+    expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
   });
 });
 
 describe('A-36：年克山家整年降等只管看房子朝向的事', () => {
   it('白话写明开业、出行不受影响，不写「年运克它」', () => {
     const s = plainXz('房子坐向（酉山）今年逢年克山家', false, false, {});
-    expect(s).toMatch(/开业、出行等不看朝向的不受影响/);
+    expect(s).toMatch(/搬进去住、开业、出行等不受影响/); // 第七轮 x10：年克、阴府只降动工的事
+    expect(s).not.toMatch(/搬进去这类/);
     expect(s).not.toMatch(/年运克/);
     expect(proXz('房子坐向（酉山）今年逢年克山家', { type: 'ruzhai', shan: '酉', date: '2027-03-01' })).not.toMatch(/这一条整年都在/);
   });

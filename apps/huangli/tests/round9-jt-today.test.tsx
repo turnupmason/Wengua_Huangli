@@ -61,12 +61,14 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     const row = r.container.querySelector('.today-hero .today-quick > div')!;
     expect(row.querySelectorAll('button.is-often').length).toBe(4);
     expect(row.querySelector('button.today-often-edit')).not.toBeNull();
-    expect(row.querySelectorAll('button:not(.is-often):not(.today-often-edit)').length).toBeGreaterThan(3);
+    // 第七轮 J7：这一排只放常看的、宝宝满月、「换」，其它快捷事项不再跟在后面（要办别的点「更多 ›」）
+    expect(row.querySelectorAll('button:not(.is-often):not(.today-often-edit)').length).toBe(0);
     expect(txt(r, '.today-hero button.is-often b')).not.toMatch(/^忌$|\| 忌/);
   });
-  it('H-27：考试、看病这天不好，紧跟一句「日子定了照常去」', async () => {
+  it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/日子定了就照常去/));
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/考试面试(今天|这天)不宜；日子已定改不了的，挑个好时辰/));
+    expect(txt(r, '.today-often-tip')).not.toMatch(/照常去/);
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -77,8 +79,10 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   });
   it('H-26：家里有满月前后的宝宝，「宝宝满月」排在快捷事项最前', async () => {
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2004-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }] } });
-    const rest = [...r.container.querySelectorAll('.today-hero .today-quick > div > button:not(.is-often):not(.today-often-edit)')].map((b) => b.textContent);
-    expect(rest[0]).toBe('宝宝满月');
+    // 第七轮 J7：宝宝满月排第一，也带等级
+    const first = r.container.querySelector('.today-hero .today-quick > div > button');
+    // fix16 A02：12/09 小宝还没满月（满月 12/19），不标等级，标「未满月」（选日子写「还没满月…这天不办」）
+    expect(first?.textContent).toBe('满月未满月'); // fix16 A01：常看一排写「满月」
   });
 });
 
@@ -90,7 +94,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
     expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
-    expect(t).toMatch(/其余属狗的只是同属相，当天留意即可/);
+    expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲，当天留意即可/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：古书说最要避开/);
     expect(txt(r, '.leaf-foot')).toMatch(/丈夫（壬戌年生，天干相克、地支相冲，正冲）/);
@@ -109,7 +113,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-04、H-14、H-24（页面）：合成一句，不再两句都以「今年犯太岁」开头', async () => {
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] } });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今年你本命年，奶奶冲太岁；民间也说姥爷破太岁（较轻），只作提醒/);
+    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；民间也说姥爷破太岁（较轻），只作提醒/);
     expect(t).not.toMatch(/小宝/);
     expect(t.match(/今年犯太岁/g) ?? []).toHaveLength(0);
   });
@@ -141,7 +145,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
     // 丈夫乙亥年生：这天是他的羊刃日（不冲）
     const r = await page('2027-02-06', { jia: { name: '我们家', birth: '1995-05-02', nvBirth: '1992-08-09', lead: '丈夫' } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件按「我们家」的情况不太合适，见下/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件对「我们家」不太合适/), { timeout: 5000 });
   });
 });
 
@@ -174,7 +178,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('H-22：月忌、诸事不宜同一句', () => {
     const a = leafSummary('黄道', [], ['月忌日']).text;
     const b = leafSummary('黄道', [], ['诸事不宜']).text;
-    expect(a.replace(/逢月忌，/, '')).toBe(b);
+    // 第七轮 J1：大结论同一句；后半句月忌另说「月忌不管理发、洗澡、看病」
+    expect(a.replace(/逢月忌，/, '').split('大事别办；')[0]).toBe(b.split('大事别办；')[0]);
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
@@ -203,7 +208,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(txt(r, '.leaf-ji-note')).toMatch(/照常；\S+这天也不宜/);
+    expect(txt(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）/); // 第七轮 J1
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('A-23（D-0023 第 19 点）：宜栏里按这件事合看不到「次吉」的，旁边写出等级并可点过去', async () => {
@@ -216,7 +221,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(go).toHaveBeenCalledWith('qifu', '2026-12-19');
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
-    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：白天仍按十一月，22:10 以后按十二月算'); // D-0023 第 2 点、与 jieDay 同一口径
+    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；白天（22:10 以前）的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰/));
   });
@@ -254,7 +259,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
     vi.setSystemTime(new Date(2026, 11, 10, 1, 30));
     member = true;
     const r = render(<TodayView date="2026-12-10" onDate={() => {}} onPick={() => {}} member />);
-    expect(txt(r, '.today-night')).toBe('已过半夜 0 点，这页已是 12月10日（今天）。');
+    expect(txt(r, '.today-night')).toBe('半夜了：今天按 12月10日 算，明天是 12月11日。');
     expect(r.container.textContent).not.toMatch(/你说的/);
   });
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
@@ -300,4 +305,16 @@ describe('交节时刻、时区（O-01、O-04、O-05、O-07）', () => {
 
 describe('杂项', () => {
   it('leafTags 黄道日宜栏空照旧不挂吉利', () => expect(leafTags({ huangHei: '黄道', jianchu: '平', yi: [], ji: [] })[0].text).toBe('黄道日'));
+});
+
+describe('第三次回归 U-1：手机首屏四样先露出', () => {
+  it('今日页交节说明挪到宜忌下面（宜第一行在它前面）', async () => {
+    const r = await page('2027-01-05');
+    const jj = r.container.querySelector('.leaf-jj');
+    const yi = r.container.querySelector('.leaf-yiji .is-yi');
+    expect(jj?.textContent).toMatch(/交小寒/);
+    expect(yi).not.toBeNull();
+    expect(yi!.compareDocumentPosition(jj!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(r.container.querySelector('.leaf-yiji .leaf-jj')).not.toBeNull();
+  });
 });

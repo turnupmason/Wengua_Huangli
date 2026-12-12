@@ -38,7 +38,7 @@ describe('C-06、C-08、C-20：交节、没有好时辰时的说法和页面同�
     const s = jieSay([pre('辰', '大吉'), pre('巳', '大吉'), pre('亥', '大吉', true)]);
     expect(s).toContain('仍属上个月，不用');
     expect(s).not.toMatch(/标的「大吉」|不作数/);
-    expect(s).toContain('那半段已交节');
+    expect(s).toContain('交节以后的那半段按这个月算是');
   });
   it('C-08：复制文字不把「不推荐（逢旬空）」的辰时当成不凶的', () => {
     const hours = [H('辰', '吉', { bad: ['旬中空亡（本事所忌，《选择》择时断例）'] }), H('午', '凶'), H('丑', '大吉', { range: '01–03点' }), H('亥', '吉', { range: '21–23点' })];

@@ -1,7 +1,9 @@
-// 端到端：今日页首屏四样（总评、冲不冲你、好时辰、宜第一行）在 WebKit iPhone 17／16e／17 Pro Max 上都在底栏以上（第六轮 H-01，D-0023 第 18 点）；
+// 端到端：今日页首屏四样（总评、冲不冲你、好时辰、宜第一行）在 WebKit iPhone 上都在底栏以上（机型见 e2e/devices.cjs，HL_DEVICES 可加 iPhone 18 系列）（第六轮 H-01，D-0023 第 18 点）；
 // 另查海外几条（O-02、O-03、O-04、O-08）。用法：node e2e/today-fold.cjs http://127.0.0.1:5180 <输出目录>；有一条不过退出码 1。
 // 需要 Playwright（WebKit）。开发服务器用会员模式（HUANGLI_DEV_ENTITLEMENT=member）。
-const { webkit, devices } = require('playwright');
+const { webkit } = require('playwright');
+const { deviceList } = require('./devices.cjs');
+const DEVS = Object.fromEntries(deviceList().map((d) => [d.name, d.desc]));
 const fs = require('fs');
 const [BASE = 'http://127.0.0.1:5180', OUT = 'e2e-out'] = process.argv.slice(2);
 const U = BASE.replace(/\/$/, '') + '/';
@@ -17,7 +19,7 @@ const fails = [];
 const log = [];
 async function ctx(opts) {
   const browser = await webkit.launch();
-  const c = await browser.newContext({ ...devices[opts.dev || 'iPhone 17'], locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai' });
+  const c = await browser.newContext({ ...(DEVS[opts.dev] || Object.values(DEVS)[0]), locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai' });
   await c.addInitScript(([j, hol]) => { if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null]);
   const p = await c.newPage();
   await p.clock.setFixedTime(new Date(opts.time));
@@ -35,7 +37,7 @@ const four = (p) => p.evaluate(() => {
   return { H: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
 });
 (async () => {
-  for (const dev of ['iPhone 17', 'iPhone 16e', 'iPhone 17 Pro Max', 'iPhone 13']) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
+  for (const dev of Object.keys(DEVS)) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
     const { browser, p } = await ctx({ dev, jia, time: `${d}T${h}:00+08:00` });
     await go(p, `#/today?d=${d}`);
     const f = await four(p);

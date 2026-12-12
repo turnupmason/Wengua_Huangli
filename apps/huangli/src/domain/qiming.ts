@@ -85,6 +85,76 @@ export function hkSpell(jp: string): string {
   const i = ini === 'z' || ini === 'c' ? (/^(ang|eoi|e)$/.test(fin) ? 'TS' : 'CH') : ini === 's' ? (/^(yu|eon|eot|oeng|oek)$/.test(fin) ? 'SH' : 'S') : I[ini] ?? ini.toUpperCase();
   return i + f;
 }
+
+/** 带声调号的拼音（lǚ）→ 数字调（lü3）；已是数字调的照旧。 */
+function toNum(py: string): string {
+  const T = 'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ';
+  let tone = '';
+  const base = [...py.toLowerCase()].map((c) => {
+    const k = T.indexOf(c);
+    if (k < 0) return c;
+    tone = String((k % 4) + 1);
+    return 'aeiouü'[Math.floor(k / 4)];
+  }).join('').replace(/v/g, 'ü');
+  return /\d$/.test(base) ? base : base + (tone || '0');
+}
+/** 拼音拆成声母与（还原 y、w 写法后的）韵母：yi→i、wu→u、yu→ü，j q x 后的 u 是 ü，iu→iou、ui→uei、un→uen。 */
+function splitPy(num: string): { ini: string; fin: string; tone: number } | null {
+  const m = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)([a-zü]*)(\d)$/.exec(toNum(num));
+  if (!m) return null;
+  let [, ini, fin] = m;
+  const tone = Number(m[3]);
+  if (ini === 'y') [ini, fin] = ['', fin.startsWith('u') ? 'ü' + fin.slice(1) : fin.startsWith('i') ? fin : 'i' + fin];
+  else if (ini === 'w') [ini, fin] = ['', fin.startsWith('u') ? fin : 'u' + fin];
+  if (/^[jqx]$/.test(ini) && fin.startsWith('u')) fin = 'ü' + fin.slice(1);
+  if (ini) fin = fin.replace(/^iu$/, 'iou').replace(/^ui$/, 'uei').replace(/^un$/, 'uen');
+  return { ini, fin, tone };
+}
+
+/**
+ * 拼音 → 注音符号（第七轮 K10，x20：台湾用户要注音）。轻声记号「˙」放前面。拆不出的原样返回。
+ */
+export function zhuyin(py: string): string {
+  const p = splitPy(py);
+  if (!p) return py;
+  const I: Record<string, string> = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };
+  const R: Record<string, string> = { '': '', a: 'ㄚ', o: 'ㄛ', e: 'ㄜ', ai: 'ㄞ', ei: 'ㄟ', ao: 'ㄠ', ou: 'ㄡ', an: 'ㄢ', en: 'ㄣ', ang: 'ㄤ', eng: 'ㄥ', er: 'ㄦ', n: 'ㄣ', ng: 'ㄥ' };
+  let fin = p.fin.replace(/^iong$/, 'üng').replace(/^ong$/, 'ung');
+  // zhi chi shi ri zi ci si 的「i」不写
+  if (/^(zh|ch|sh|r|z|c|s)$/.test(p.ini) && fin === 'i') fin = '';
+  const med = /^[iuü]/.test(fin) ? fin[0] : '';
+  const rest = fin.slice(med.length);
+  const M: Record<string, string> = { i: 'ㄧ', u: 'ㄨ', ü: 'ㄩ' };
+  const r = med && rest === 'e' ? 'ㄝ' : R[rest];
+  if (r === undefined) return py;
+  const body = (I[p.ini] ?? '') + (M[med] ?? '') + r;
+  return p.tone === 0 || p.tone === 5 ? `˙${body}` : body + ['', '', 'ˊ', 'ˇ', 'ˋ'][p.tone];
+}
+
+/**
+ * 拼音 → 台湾护照常用的威妥玛拼法（去掉送气撇号与 ü 上两点，全大写，如 lin2→LIN、zhi4→CHIH、xue2→HSUEH）。
+ * 第七轮 K10（x20）。台湾护照外文姓名可选汉语拼音、通用拼音、威妥玛等，这里只给威妥玛作参考，以领事事务局登记为准。
+ */
+export function wgSpell(py: string): string {
+  const p = splitPy(py);
+  if (!p) return py.toUpperCase();
+  const { ini, fin } = p;
+  if (!ini) {
+    const Z: Record<string, string> = { i: 'I', ia: 'YA', ie: 'YEH', iao: 'YAO', iou: 'YU', ian: 'YEN', in: 'YIN', iang: 'YANG', ing: 'YING', iong: 'YUNG', ü: 'YU', üe: 'YUEH', üan: 'YUAN', ün: 'YUN', u: 'WU', ua: 'WA', uo: 'WO', uai: 'WAI', uei: 'WEI', uan: 'WAN', uen: 'WEN', uang: 'WANG', ueng: 'WENG', e: 'O', er: 'ERH' };
+    return Z[fin] ?? fin.toUpperCase();
+  }
+  const whole: Record<string, string> = { zi: 'TZU', ci: 'TZU', si: 'SSU', zhi: 'CHIH', chi: 'CHIH', shi: 'SHIH', ri: 'JIH' };
+  if (whole[ini + fin]) return whole[ini + fin];
+  const I: Record<string, string> = { b: 'P', p: 'P', d: 'T', t: 'T', g: 'K', k: 'K', j: 'CH', q: 'CH', x: 'HS', zh: 'CH', ch: 'CH', r: 'J', z: 'TS', c: 'TS' };
+  const gkh = /^[gkh]$/.test(ini);
+  const F: Record<string, string> = {
+    e: gkh ? 'O' : 'E', uo: gkh || ini === 'sh' ? 'UO' : 'O', uei: ini === 'g' || ini === 'k' ? 'UEI' : 'UI', uen: 'UN', ong: 'UNG', iong: 'IUNG',
+    ie: 'IEH', ian: 'IEN', iou: 'IU', ü: 'U', üe: 'UEH', üan: 'UAN', ün: 'UN',
+  };
+  return (I[ini] ?? ini.toUpperCase()) + (F[fin] ?? fin.toUpperCase());
+}
+/** 台湾护照式的整名拼法：姓、名之间空一格，名字两个字以上用连字号连起来（如 LIN CHIH-MING）。 */
+export const twPassport = (xing: string[], ming: string[]) => `${xing.map(wgSpell).join('')} ${ming.map(wgSpell).join('-')}`;
 export interface ZiLib {
   get(ch: string): ZiEntry | undefined;
   /** 用户直接输入的是繁体字（字库里作为某个简体的繁体出现）。 */
@@ -365,17 +435,19 @@ export function buHow(bu: string[], zis: { z: string; wx: string | null }[], w: 
  */
 export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; yong: number; que: string[]; bu: string[] }): string {
   const bad = o.grades.filter((g) => g === '凶').length;
+  // fix16 E-13：没有凶数、只是三才凶的，结论直说「三才凶」，不先说「没有凶数」又说凶
+  const sancaiOnly = !bad && (o.sancai ?? '').includes('凶');
   const parts = [
-    bad ? `人格、地格、总格里有 ${bad} 个凶数` : o.grades.every((g) => g === '吉') ? '人格、地格、总格都是吉数' : '人格、地格、总格没有凶数',
-    o.sancai ? `三才${o.sancai}` : '',
+    sancaiOnly ? '' : bad ? `人格、地格、总格里有 ${bad} 个凶数` : o.grades.every((g) => g === '吉') ? '人格、地格、总格都是吉数' : '人格、地格、总格没有凶数',
+    o.sancai && !sancaiOnly ? `三才${o.sancai}` : '',
     o.yin ? '读音有要留意的地方' : '读音顺口',
     o.yong ? '用字有要留意的地方' : '用字没问题',
     o.que.length ? (o.bu.length === o.que.length ? `八字缺的${o.que.join('、')}补上了` : o.bu.length ? `八字缺的补上了${o.bu.join('、')}` : `八字缺的${o.que.join('、')}没补上`) : '',
   ].filter(Boolean);
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
-  const sum = bad || (o.sancai ?? '').includes('凶') ? '笔画上有书里说不吉的地方' : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
+  const sum = bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
   // 第六轮 I-19：先说凶数、三才凶，后面又说五格不必当真，读着打架；有凶的时候在同一句结论里说清这套算法的分量
-  const tail = sum === '笔画上有书里说不吉的地方' ? '凶数、三才是近代从日本传来的五格算法，古书里没有，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
+  const tail = bad || sancaiOnly ? '凶数、三才是近代从日本传来的五格算法，古书里没有，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。' : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。';
   return `${sum}：${parts.join('，')}。${tail}`;
 }
 
@@ -405,7 +477,7 @@ export function famousOf(name: string, py: string[]): { same?: string; sound?: s
 const OLD_NAMES = new Set(['远君', '修鸣', '懿章', '永林', '立承', '杰栋', '永承']);
 /** 名字两个字连起来是个常用词、意思不适合作名的（第六轮 I-32 k18：「李宣言」），不列。shortcut: 手写的，只防明显的。 */
 const WORD_MING = new Set(['宣言', '宣传', '宣布', '宣判', '言论', '文件', '文章', '文字', '明白', '和平', '安全', '国家', '世界', '新闻', '信息', '东西', '天气', '天下', '经济']);
-/** 偏女气或是树名、做男孩名末字的（第六轮 I-32：「彬飒」「泓杉」），男孩名单里往后排。 */
+/** 偏女气或是树名、做男孩名末字的（第六轮 I-32：「彬飒」「泓杉」）：第七轮 R10 起男孩名里不列。 */
 const SOFT_TAIL = new Set(['飒', '杉']);
 /** 姓的末字加名的首字成了常见词（第四轮 I-22：「周易婵」），配名字时不列。shortcut: 手写的常见词，只防明显的。 */
 const XING_WORD = new Set(['周易', '周全', '张扬', '张狂', '王八', '马上', '马虎', '高兴', '胡说', '胡来', '白痴', '白费', '吴用', '钱财', '安全', '方便', '杨柳', '朱砂', '毛病', '史诗', '常见', '童话', '金钱', '黄金', '江湖', '韩信']);
@@ -444,7 +516,9 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小' && !clash(a, b)).map((b) => [a, b]));
     for (const zs of pairs) {
       const fill = buWx(que, zs.map((z) => z.wx), w);
-      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base - (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女') ? 5 : 0) });
+      // 第七轮 R10（k18）：「彬飒」「鸿杉」这类男孩名排后仍在名单里，读着别扭，直接不列（女孩名里照用）
+      if (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女')) continue;
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });
     }
   }
   raw.sort((a, b) => b.score - a.score || a.k - b.k);

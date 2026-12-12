@@ -65,7 +65,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
       expect(r.link?.href, q).toBe('#/today');
     }
     expect(ids('实习')).toEqual(['shangren']);
-    expect(ids('谈生意')).toEqual(['chuxing', 'qiyue']);
+    expect(ids('谈生意')).toEqual(['chuxing', 'qiyue', 'xingfan']); // 第七轮 x18 加外出经商
   });
   it('Q-06～Q-13：出行、装修、门、开店、回娘家', () => {
     for (const q of ['蜜月', '回国', '行山', '回鄉', '騎車', '回娘家']) expect(ids(q), q).toEqual(['chuxing']);
@@ -74,7 +74,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     expect(ids('盖新房')[0]).toBe('xiuzao');
     expect(ids('垒院墙')).toEqual(['zhuqiang']);
     expect(ids('婚房')).toEqual(['zhuangxiu', 'banjia', 'anchuang']);
-    expect(ids('见客户')).toEqual(['chuxing', 'qiyue']);
+    expect(ids('见客户')).toEqual(['chuxing', 'qiyue', 'xingfan']); // 第七轮 x18 加外出经商
     for (const q of ['装门', '换门', '换门锁']) expect(ids(q), q).toEqual(['anmen']);
     for (const q of ['开咖啡店', '挂招牌', '试营业']) expect(ids(q), q).toEqual(['kaiye']);
     expect(ids('招聘')).toEqual(['kaiye', 'shangren']);

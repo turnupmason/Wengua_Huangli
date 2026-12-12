@@ -13,8 +13,8 @@ describe('「我家」', () => {
   it('第 26 点：店铺合伙人只提醒冲不冲；选了别的店铺不算', () => {
     // 虚构：合伙人老王 1985 年生（乙丑，属牛）
     const j: Jia = { birth: '1990-06-15', places: [{ name: '新店', shan: '子', shop: true, partner: { name: '老王', year: 1985 } }, { name: '二店', shan: '午', shop: true }] };
-    expect(chongPartners(j, '辛丑')).toEqual([{ name: '老王', zheng: false }]);
-    expect(chongPartners(j, '乙丑')).toEqual([{ name: '老王', zheng: true }]);
+    expect(chongPartners(j, '辛丑')).toEqual([{ name: '老王', gz: '乙丑', zheng: false }]);
+    expect(chongPartners(j, '乙丑')).toEqual([{ name: '老王', gz: '乙丑', zheng: true }]);
     expect(chongPartners(j, '辛丑', '二店')).toEqual([]);
     expect(chongPartners(j, '庚午')).toEqual([]);
     expect(jiaSummary(j, '新店')).toContain('新店（店铺，合伙人老王属牛）');
@@ -44,15 +44,15 @@ describe('今日页', () => {
     expect(holidayOf('2026-01-19', 'us')?.name).toBe('马丁·路德·金纪念日');
     expect(holidayOf('2026-02-16', 'us')?.name).toBe('总统日');
     expect(holidayOf('2026-05-25', 'us')?.name).toBe('阵亡将士纪念日');
-    expect(holidayOf('2026-07-03', 'us')?.name).toBe('独立日（补假）'); // 7/4 逢周六
+    expect(holidayOf('2026-07-03', 'us')?.name).toBe('独立日补假'); // 7/4 逢周六
     expect(holidayOf('2026-09-07', 'us')?.name).toBe('劳工节');
     expect(holidayOf('2026-10-12', 'us')?.name).toBe('哥伦布日');
     expect(holidayOf('2026-11-26', 'us')?.name).toBe('感恩节');
     expect(holidayOf('2027-05-31', 'us')?.name).toBe('阵亡将士纪念日');
-    expect(holidayOf('2027-06-18', 'us')?.name).toBe('六月节（Juneteenth）（补假）'); // 6/19 逢周六
-    expect(holidayOf('2027-07-05', 'us')?.name).toBe('独立日（补假）'); // 7/4 逢周日
-    expect(holidayOf('2027-12-24', 'us')?.name).toBe('圣诞节（补假）');
-    expect(holidayOf('2027-12-31', 'us')?.name).toBe('元旦（补假）'); // 2028-01-01 逢周六
+    expect(holidayOf('2027-06-18', 'us')?.name).toBe('六月节补假'); // 6/19 逢周六
+    expect(holidayOf('2027-07-05', 'us')?.name).toBe('独立日补假'); // 7/4 逢周日
+    expect(holidayOf('2027-12-24', 'us')?.name).toBe('圣诞节补假');
+    expect(holidayOf('2027-12-31', 'us')?.name).toBe('元旦补假'); // 2028-01-01 逢周六
     expect(holidayOf('2027-11-25', 'us')?.name).toBe('感恩节');
     expect(holidayOf('2027-11-26', 'us')).toBeNull();
     expect(isGuessYear(2030, 'us')).toBe(false);

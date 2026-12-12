@@ -21,7 +21,7 @@ describe('第六轮 F 区说法', () => {
   });
   it('F-03、F-70：闭日不叫凶神，排序参考不当「要留意」', () => {
     const z = { tier: '上吉', yes: ['a', 'b', 'c'], no: [], why: ['x', '协纪宜忌等第：中次（闭日）'], key: [] } as unknown as AlmanacZonghe;
-    expect(plainZonghe(z).bad[0]).toBe('排序参考：这天逢闭日（建除十二日之一），只管同样等级的日子里谁先谁后，等级不变，照常可以办');
+    expect(plainZonghe(z).bad[0]).toBe('排序参考：这天逢闭日（建除十二日之一），只管同样等级的日子里谁先谁后，等级不变');
     expect(bestCaution({ date: '2026-12-27', level: '上吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '乙亥', jianchu: '闭', zonghe: z } as AlmanacJudgedData)).toBe('');
   });
   it('F-20：伏断日（2026-12-17 乙丑斗宿）不拿斗宿当吉利理由，只写一句提醒', () => {
@@ -49,7 +49,7 @@ describe('第六轮 F 区说法', () => {
   it('F-14：跨交节的亥时后半段单说能用，不和「不作数」混在一起', () => {
     const h = (zhi: string, verdict: string, part = false) => ({ zhi, verdict, notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间22时10分交小寒之前，仍属上个月（子月）`] }) as never;
     const s = jieSay([h('子', '大吉'), h('丑', '大吉'), h('亥', '吉', true)]);
-    expect(s).toContain('亥时北京时间22时10分以后的那半段已交节');
+    expect(s).toContain('亥时交节以后的那半段按这个月算是'); expect(s.split('22时10分').length).toBe(2);
     expect(s).toContain('交节以前的子、丑时仍属上个月，不用'); // 第六轮回归 C-20：盘上已标「不用」，不再说「标的大吉」
     expect(s).not.toContain('大吉」是按')
   });
@@ -124,17 +124,17 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     const la = kaiye(LA);
     expect(tierOf(la)).toBe('上吉');
     expect(la.zonghe!.why).not.toContain(NO_HOUR_WHY);
-    expect(la.cautions.join()).toContain('交节以后 7–19 点里能用的只有辰时（07–09点）、巳时（09–11点）');
+    // fix16 B3-23：当地 6:10 已交节、时段 7–19 点整段在交节以后，不说「只有 X 以后能用」，直说时段里能用的
+    expect(la.cautions.join()).toContain('这段时间里能用的只有辰时（07–09点）、巳时（09–11点）');
     // 纽约当地 9:10 交节：跨交节的巳时写当地钟点
     expect(kaiye(tzFnOf('America/New_York')!).cautions.join()).toContain('巳时后段（9:10 以后）');
     // 东京当地 23:10 才交节，白天都在交节前，仍封顶
     expect(tierOf(kaiye(tzFnOf('Asia/Tokyo')!))).toBe('平');
   });
-  it('今日宜栏、常看的几件、免费预告、出日课（同一 eventMonth）、依据页（tz 分钟）同一个判定', () => {
+  it('常看的几件、免费预告、出日课（同一 eventMonth）、依据页（tz 分钟）同一个判定；撕页宜栏照书按北京日期（第七轮 C1）', () => {
     expect(leafOf('2027-01-05').yi.some((x) => x.startsWith('开业'))).toBe(false);
-    expect(leafOf('2027-01-05', undefined, LA).yi.some((x) => x.startsWith('开业'))).toBe(true);
-    expect(leafOf('2027-01-05', undefined, LA).tiers?.kaiye).toBe('上吉');
-    expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], LA).days[0].tiers[0]).toEqual({ tier: '上吉' });
+    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).body).toEqual(leafOf('2027-01-05'));
+    expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], LA).days[0].tiers[0]).toEqual({ tier: '上吉', tzDiff: { bj: '平', hours: '7–11 点' } });
     expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }]).days[0].tiers[0]).toEqual({ tier: '平', none: true });
     expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01', undefined, LA).best?.date).toBe('2027-01-05');
     expect(tierOf(basisOf('2027-01-05', 'kaiye', undefined, undefined, -960).judged!)).toBe('上吉');
@@ -152,7 +152,7 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     expect(tierOf((ev.body as AlmanacEventAnswer).days[4])).toBe('上吉');
     expect(answerMember({ kind: 'event', month: '2027-01', event: 'kaiye', tzn: 'x y' }).status).toBe(400);
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).status).toBe(200);
-    expect(answerOften({ d: '2027-01-05', items: [{ e: 'kaiye' }], tzn: 'America/Los_Angeles' }).body).toEqual({ days: [{ date: '2027-01-05', tiers: [{ tier: '上吉' }] }] });
+    expect(answerOften({ d: '2027-01-05', items: [{ e: 'kaiye' }], tzn: 'America/Los_Angeles' }).body).toEqual({ days: [{ date: '2027-01-05', tiers: [{ tier: '上吉', tzDiff: { bj: '平', hours: '7–11 点' } }] }] });
   });
 });
 
@@ -164,11 +164,11 @@ describe('第六轮 L-11：坐山、归忌、四煞、凶煞说白话，括号�
     expect(fenZuo('子')).toBe('坟坐北（子山）');
     expect(plainXz('子时冲房子坐向', false, true)).toBe(`和${FEN_ZUO}相冲`);
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑');
-    expect(tierTrace(d).text).toContain('逢忌回家的日子（归忌；《协纪》忌远回、归家）');
-    expect(pc('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/^这天是忌回家的日子（归忌日，/);
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑，已降一等');
+    expect(tierTrace(d).text).toContain('逢归忌（《协纪》忌远回、归家）'); // fix16 B3-11
+    expect(pc('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/^这天是归忌日（/);
     expect(plainXz('本命天罡四煞（戌命忌丑日）', true, false, xzOwners({ gz: '甲戌' }, true))).toMatch(/^这天对你（属狗）出生年小有不利（四煞日；/);
     expect(explainChongSha('猴', '壬申', '北', 2026, '丙寅')).toContain('不吉的方位（凶煞）在北方');
-    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌）');
+    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌），已降一等');
   });
 });

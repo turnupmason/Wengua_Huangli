@@ -162,7 +162,8 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     const mq = site.slice(site.indexOf('@media (min-width: 720px)'), site.indexOf('@media (min-width: 1024px)'));
     expect(mq).toMatch(/\.scenes \{ display: grid; grid-template-columns: repeat\(3/);
   });
-  it('第 31 点：免费写「本月最好的一天，和最近的周末好日子」', () => {
-    expect(body).toContain('看本月最好的一天，和最近的周末好日子');
+  // 第七轮 x2（fix14 K8）：最好的那天就是周末、或本月没有周末好日子时不另给，介绍页照实写
+  it('第 31 点：免费写「本月最好的一天；本月另有周末好日子的，也给最近的一个」', () => {
+    expect(body).toContain('看本月最好的一天；本月另有周末好日子的，也给最近的一个');
   });
 });

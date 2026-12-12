@@ -8,7 +8,8 @@ const fs = require('fs');
 const [BASE = 'http://127.0.0.1:5180', OUT = 'e2e-out', EXTRA = ''] = process.argv.slice(2);
 const U = BASE.replace(/\/$/, '') + '/';
 fs.mkdirSync(OUT, { recursive: true });
-const LEAK = /\$|undefined|NaN|\[object|[{}]/;
+// 价格「US$5.99」里的 $ 是正文，不算残留（第七轮合并：免费端付费墙报了 140 条误报）
+const LEAK = /(?<!US)\$|undefined|NaN|\[object|[{}]/;
 // 虚构的「我家」：一对夫妻（以妻子为主）、孩子、长辈、新房、店铺
 const JIA = JSON.stringify({ cur: 0, sets: [{ name: '我们家', nanName: '甲先生', nvName: '乙女士', birth: '1990-03-02', nvBirth: '1994-05-06', lead: '妻子', shan: '午', pregnant: true, kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }], places: [{ name: '新房', shan: '乾', newHome: true }, { name: '某某堂', shan: '子', shop: true }] }] });
 const EV = ['titou', 'chuxing', 'banjia', 'kaiye', 'qiyue', 'kaoshi', 'qiuyi', 'dongtu', 'anmen', 'zhuangxiu', 'anchuang', 'manyue', 'titai', 'anzang', 'saomu', 'qifu', 'dinghun'];

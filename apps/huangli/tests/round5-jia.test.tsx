@@ -57,7 +57,7 @@ describe('「我家」表单（第 21、22 点）', () => {
     fireEvent.change(document.querySelector('input[name="nvBirth"]')!, { target: { value: '1992-03-01' } });
     expect(save().disabled).toBe(true);
     expect(screen.getByText(/还差：以谁为主/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '妻子' }));
+    fireEvent.click(screen.getByRole('button', { name: '以妻子为主' }));
     expect(save().disabled).toBe(false);
   });
 });

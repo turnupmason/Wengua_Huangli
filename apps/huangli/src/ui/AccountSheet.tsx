@@ -1,6 +1,6 @@
 /**
  * 账号与会员（迁自 Wengua_Meihua 的登录页与 MembershipSheet.tsx，只留黄历用得到的部分）。
- * 未登录：Apple、Google、邮箱验证码（内部号可用密码）、手机号（Supabase 开了才显示）。
+ * 未登录：Apple、Google、邮箱验证码（已设密码的账号可用密码，如上架审核账号）、手机号（Supabase 开了短信才显示，开发预览也不显示）。
  * 已登录：头像与称呼、会员状态与到期、开通（包年、包月）、恢复购买、管理订阅、退出登录、删除账号。
  * 问卦•黄历与问卦•梅花易数同一个问卦账号；会员分开（D-0009）：黄历会员只开黄历，梅花易数会员也能用黄历。
  *
@@ -44,13 +44,15 @@ const PERKS = [
   '每一天为什么宜、为什么忌，逐条列出原文',
   '日课单：按用事筛日、比较候选',
   '推算：八字合婚、起名、解梦、房子朝向配日子、古书论日、古书论年、做七排期',
-  '典籍全文、白话讲解、检索与数据表',
+  // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
+  '典籍全文、全文检索与数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
 const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课委托资料可以先填好，已定稿的单子照常能打印；推算每项可免费试 1 次（解梦每天 1 次）。';
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
-const SHARED = '用问卦账号登录，会员随账号走，换设备登录就能用；「我家」和日课委托只存在这台设备上，换设备要重填。';
+// fix16 E-25：日课委托可以导出、导入带到新设备
+const SHARED = '用问卦账号登录，会员随账号走，换设备登录就能用；「我家」和日课委托只存在这台设备上：「我家」换设备要重填，日课委托可以在「日课单」里导出、到新设备导入。';
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
 const FX_REGION = localRegion();
@@ -62,9 +64,11 @@ interface Props {
   user: CloudUser | null | undefined;
   entitlement: { state: EntitlementState; detail: EntitlementAnswer | null; refresh: () => void };
   onClose: () => void;
+  /** 打开页面时就弹的（官网「开通会员」链接）：不放淡入动画（fix15 T1） */
+  still?: boolean;
 }
 
-export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
+export function AccountSheet({ reason, user, entitlement, onClose, still }: Props) {
   const title = useId();
   const box = useRef<HTMLElement>(null);
   const close = useRef(onClose);
@@ -82,7 +86,7 @@ export function AccountSheet({ reason, user, entitlement, onClose }: Props) {
     };
   }, []);
   return (
-    <div className="acct-backdrop" onClick={onClose}>
+    <div className={`acct-backdrop${still ? ' is-still' : ''}`} onClick={onClose}>
       <section ref={box} tabIndex={-1} className="acct" role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.stopPropagation()}>
         <header className="acct-head">
           <h2 id={title}>{user ? '我的账号' : reason === 'join' ? '开通会员' : '登录问卦'}</h2>
@@ -288,7 +292,7 @@ function SignIn() {
       </form>
       <p className="acct-row acct-alt">
         {step.via !== 'email' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
-        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>用密码登录</button>}
+        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>已设过密码的账号，用密码登录</button>}
       </p>
       <p className="acct-fine">
         首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。

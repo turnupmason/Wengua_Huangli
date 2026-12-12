@@ -190,10 +190,13 @@ export async function signInWithPassword(email: string, password: string): Promi
 }
 
 let phoneCheck: Promise<boolean> | null = null;
-/** 手机号登录要在 Supabase 后台打开短信服务才显示（读 /auth/v1/settings），或 VITE_PHONE_LOGIN=1。 */
+/**
+ * 手机号登录要在 Supabase 后台打开短信服务才显示（读 /auth/v1/settings），或 VITE_PHONE_LOGIN=1。
+ * 第七轮 x14 x17 x5（fix14 K8）：开发预览不再自动显示手机号，和正式站、官网、条款（Apple、Google、邮箱）一致；要试手机号流程设 VITE_PHONE_LOGIN=1。
+ */
 export function phoneLoginReady(): Promise<boolean> {
-  if (DEV_ACCOUNTS || CLOUD.phoneLogin) return Promise.resolve(true);
-  if (!accountsReady()) return Promise.resolve(false);
+  if (CLOUD.phoneLogin) return Promise.resolve(true);
+  if (DEV_ACCOUNTS || !accountsReady()) return Promise.resolve(false);
   phoneCheck ??= fetch(`${CLOUD.supabaseUrl.replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: CLOUD.supabaseAnonKey } })
     .then((r) => (r.ok ? r.json() : null))
     .then((s: { external?: { phone?: boolean } } | null) => !!s?.external?.phone)

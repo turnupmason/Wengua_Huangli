@@ -38,7 +38,11 @@ function trialMap(): Record<string, number | string> {
     return {};
   }
 }
-export const toolTried = (id: string) => (DAILY_TOOLS.has(id) ? trialMap()[id] === localDay() : !!trialMap()[id]);
+/** fix16 E-22（x20）：做七排期过世的日子填错了，免费还能改好再排一次（第二次算出才算用完）。 */
+export const RETRY_TOOLS = new Set(['zuoqi']);
+export const toolTried = (id: string) => (DAILY_TOOLS.has(id) ? trialMap()[id] === localDay() : RETRY_TOOLS.has(id) ? Number(trialMap()[id] ?? 0) >= 2 : !!trialMap()[id]);
+/** 用过一次、还能再改一次的。 */
+export const toolRetry = (id: string) => RETRY_TOOLS.has(id) && trialMap()[id] === 1;
 const LAST_KEY = 'huangli.toolTrial.last';
 function lastMap(): Record<string, unknown> {
   try {
@@ -52,7 +56,10 @@ function lastMap(): Record<string, unknown> {
 export const toolSaved = (id: string): unknown => lastMap()[id] ?? undefined;
 export function markToolTried(id: string, input?: unknown) {
   try {
-    localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: DAILY_TOOLS.has(id) ? localDay() : 1 }));
+    // 改一次的：同一个输入再算（开发时 React 严格模式会把记次跑两遍）不算改
+    const n = Number(trialMap()[id] ?? 0) || 0;
+    if (RETRY_TOOLS.has(id) && n >= 1 && JSON.stringify(lastMap()[id]) === JSON.stringify(input)) return;
+    localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: DAILY_TOOLS.has(id) ? localDay() : RETRY_TOOLS.has(id) ? Math.min(2, n + 1) : 1 }));
     if (input !== undefined) localStorage.setItem(LAST_KEY, JSON.stringify({ ...lastMap(), [id]: input }));
   } catch {
     /* 存不了：只在这一次打开里算 */
@@ -132,6 +139,9 @@ export const SEARCH_HINTS: Record<string, string[]> = {
   提车: ['交易', '纳财'],
   买车: ['交易', '纳财'],
   买房: ['交易', '入宅'],
+  // fix16 E-05：古书多写「作旬」「作七」「作功德」
+  做旬: ['作旬'],
+  做功德: ['作功德'],
   wedding: ['嫁娶'],
   marriage: ['嫁娶'],
   moving: ['入宅', '移徙'],
@@ -144,6 +154,8 @@ export const SEARCH_NOTES: Record<string, string> = {
   通勝: '通胜即通书，粤人避「输」字，把「通书」叫作「通胜」。',
   // 第五轮 J-19：App 在正月初三提醒「赤狗日」，收录的书里查不到，说清是民间习俗
   赤狗: '正月初三「赤狗日」是台湾、闽南一带的民间习俗（这天不拜年访客、不办喜事），收录的古书里没有这个说法；App 只作提醒，不改日子的等级。',
+  // 第七轮 x18：三娘煞也是民间俗忌，不要拆成「三娘」去配不相干的句子
+  三娘煞: '「三娘煞」（农历每月初三、初七、十三、十八、廿二、廿七）是闽南、台湾一带的民间婚嫁俗忌，收录的古书里没有这个说法；App 挑日子不按它算，讲究的人家挑婚期时自己避开这几天。',
 };
 /** 检索 0 处又没有改搜建议时，列出古书里最常见的用事名（点一下改搜）。 */
 export const COMMON_TERMS = ['嫁娶', '入宅', '移徙', '开市', '动土', '安葬', '出行', '纳采', '上官赴任', '应试'];

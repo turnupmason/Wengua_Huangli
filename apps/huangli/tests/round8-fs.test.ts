@@ -20,7 +20,7 @@ const call = (path: string, body: unknown, member = false) =>
 describe('第 7、8 点：撕页结论', () => {
   const xiong = { level: '忌', zonghe: { tier: '凶', no: ['玉匣记'] } } as never;
   it('考试、看病、签约、出行凶日不说「另挑日子」', () => {
-    for (const ev of ['kaoshi', 'qiyue', 'chuxing'] as EventId[]) expect(verdictOf(xiong, ev)).toBe('不宜，日子定了就照常去，挑个好时辰');
+    for (const ev of ['kaoshi', 'qiyue', 'chuxing'] as EventId[]) expect(verdictOf(xiong, ev)).toBe('不宜；日子已定改不了的，挑个好时辰'); // 第七轮 J2：凶日不说「照常去」
     // 第六轮回归 C-11：看病不说挑时辰
     expect(verdictOf(xiong, 'qiuyi')).toBe('不宜，看病听医院安排，急病照常去');
     expect(verdictOf(xiong, 'banjia')).toBe('不宜，另挑日子');

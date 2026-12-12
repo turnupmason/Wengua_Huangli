@@ -110,14 +110,12 @@ export function peekLeaf(date: string): AlmanacLeafData | null {
 }
 
 export const fetchLeaf = (date: string) => {
-  // 第六轮 O-06：宜栏的等级按本机时区判时段里能用的时辰（与选日子同），海外按时区分开存
-  const tzn = tzName(date);
-  const k = tzn ? `${date}@${tzn}` : date;
-  return once(`day:${k}`, async () => {
-    const hit = peekLeaf(k);
+  // 第七轮 C1（x18）：撕页宜忌照书按北京日期，不随时区变（海外按当地钟点的等级只在选日子、常看里）
+  return once(`day:${date}`, async () => {
+    const hit = peekLeaf(date);
     if (hit) return hit;
-    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
-    keep(LEAF_KEY, k, leaf, 12);
+    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}`);
+    keep(LEAF_KEY, date, leaf, 12);
     return leaf;
   });
 };
@@ -188,13 +186,18 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string; wg?: string[] }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string } }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu) => {
+/** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句；只发这一个勾，不发别的）。 */
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false) => {
   const q = new URLSearchParams({ m: month, e: event, from });
+  if (preg) q.set('p', '1');
   // 只知道一方的只带这一方（1.25.0 F-44）
   if (couple?.bride) q.set('b', couple.bride);
   if (couple?.groom) q.set('g', couple.groom);
+  // 第七轮 C14（k1）：新人生年干支也带上（会员按它看三合、六十女等升降等；原来免费少传，2/21 免费次吉、会员上吉）
+  if (couple?.bride && couple.brideGz) q.set('bg', couple.brideGz);
+  if (couple?.groom && couple.groomGz) q.set('gg', couple.groomGz);
   // 1.23.0（F-06）：没有公婆、女方父母在的勾选
   if (couple?.noWengGu) q.set('nw', '1');
   if (couple?.noFumu) q.set('nf', '1');
@@ -209,10 +212,41 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  * items 的新人、我家由 services/pickArgs.ts 的 pickDefaults 给（与选日子页默认按的人一样）；生年干支、坐山放请求体，不进网址。
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
-export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string }[] }[] }
+export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
+/** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；只留日期最晚的一千来条。 */
+const OFTEN_KEY = 'huangli.often.v1';
 export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
-  const body = { d: date, n, ...tzBody(date), items: items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) })) };
-  return once(`often:${JSON.stringify(body)}`, () => postFree<OftenAnswer>('/api/almanac/often', body));
+  const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
+  const body = { d: date, n, ...tzBody(date), items: wire };
+  const sig = (d: string, i: number) => `${d}|${JSON.stringify([wire[i], tzBody(d)])}`;
+  return once(`often:${JSON.stringify(body)}`, () =>
+    postFree<OftenAnswer>('/api/almanac/often', body).then(
+      (x) => {
+        try {
+          const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };
+          for (const d of x.days) d.tiers.forEach((t, i) => { all[sig(d.date, i)] = t; });
+          const ks = Object.keys(all).sort().slice(-1200);
+          localStorage.setItem(OFTEN_KEY, JSON.stringify(Object.fromEntries(ks.map((k) => [k, all[k]]))));
+        } catch { /* 存不了就算了 */ }
+        return x;
+      },
+      (e) => {
+        // 断网：存过的照给（从 date 起连着有的几天）；一天都没有才报错
+        const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
+        const days: OftenAnswer['days'] = [];
+        for (let k = 0; k < n; k++) {
+          const d = new Date(`${date}T12:00:00Z`);
+          d.setUTCDate(d.getUTCDate() + k);
+          const ds = d.toISOString().slice(0, 10);
+          const tiers = wire.map((_, i) => all[sig(ds, i)]);
+          if (!tiers.length || tiers.some((t) => !t)) break;
+          days.push({ date: ds, tiers });
+        }
+        if (days.length) return { days };
+        throw e;
+      },
+    ),
+  );
 };
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';
@@ -298,7 +332,7 @@ export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
   postFree<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer }>('/api/almanac/trial', { kind: 'zuoxiang', date, event, zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) });
 
 /** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */
-export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}:${tzName(date) ?? ''}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu), ...tzBody(date) }));
+export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }));
 
 export const fetchShan = (shan: string, jian: string, months: string[]) =>
   once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));

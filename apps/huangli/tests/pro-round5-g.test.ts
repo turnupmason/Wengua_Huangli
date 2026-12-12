@@ -14,7 +14,7 @@ const at = (m: Record<string, string>) => (id: string) => m[id];
 describe('G-01 家用版不说「师傅」', () => {
   it('另有不宜、意见栏、自定日期的提示', () => {
     expect(buyiText(true)).toBe(BUYI_HOME);
-    expect(BUYI_HOME).toBe('此日另有不宜，经权衡选定');
+    expect(BUYI_HOME).toBe('这天另有不宜，商量后仍定这天');
     expect(noteName(true)).toBe('备注');
     expect(noteName()).toBe('师傅意见');
     const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
@@ -51,7 +51,7 @@ describe('G-14、G-22 只知一方生肖', () => {
     expect(finalizeProblems(c)).toEqual([]);
     expect(finalizeProblems({ ...c, couple: { bride: '', groom: '' } })).toContain('嫁娶至少要选一方的生肖');
     expect(coupleText({ bride: '午', groom: '' })).toBe('女方属马（只按女方算）');
-    expect(coupleText({ bride: '午', groom: '丑' })).toBe('女方属马，男方属牛');
+    expect(coupleText({ bride: '午', groom: '丑' })).toBe('男方属牛，女方属马'); // 第七轮 R3：男方在前
     expect(coupleOf({ bride: '', groom: '丑', brideGz: '' })).toEqual({ groom: '丑' });
     expect(coupleOf({ bride: '', groom: '' })).toBeNull();
   });

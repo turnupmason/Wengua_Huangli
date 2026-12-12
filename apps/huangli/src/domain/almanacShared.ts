@@ -362,6 +362,18 @@ export interface AlmanacJudgedData {
   zonghe?: AlmanacZonghe;
   /** 交节当天：交节以前（时辰在交节之前）按上个月这天的判语（1.26.0，D-0022 第 1 点；出日课定在交节前的时辰时，等级与理由按它写）。 */
   jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
+  /** 海外（第六轮 O-06 按当地钟点判时段里能用的时辰）等级和按北京时间不同的那天：北京的等级、当地这件事时段里能用的钟点（第七轮 C1，只给页面说明）。 */
+  tzDiff?: { bj: ZongTier; hours: string };
+}
+/**
+ * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
+ * 日子的干支、宜忌按北京日期；这件事能不能用按所在地的钟点。
+ */
+export function tzDiffSay(tier: string, t?: { bj: string; hours: string }, who = '你'): string {
+  if (!t || t.bj === tier) return '';
+  return TIERS.indexOf(tier as ZongTier) < TIERS.indexOf(t.bj as ZongTier)
+    ? `按${who}所在地的钟点，这天 ${t.hours}有能用的时辰，所以是「${tier}」；在国内办（按北京时间）只算「${t.bj}」`
+    : `按${who}所在地的钟点，这天这件事一般办的时段里没有能用的时辰，所以只算「${tier}」；在国内办（按北京时间）是「${t.bj}」`;
 }
 
 export type ZongTier = '上吉' | '次吉' | '平' | '凶' | '大凶';
@@ -384,6 +396,10 @@ export interface AlmanacZonghe {
   mapped?: boolean;
   /** 几部书合看的等级（升降之前，1.27.0）：页面「为什么」从这里起算（旧定稿快照没有这一项，按书数倒推）。 */
   base?: ZongTier;
+  /** 《玉匣记》没有这件事的专篇、那一票用别的书的专门吉日名单时，是哪部书（第七轮 C4，x19：满月酒、宴客用《鳌头通书》）；只给页面叫名字，不影响等级。 */
+  slot?: string;
+  /** 说到这件事却没算票的（《董公》干支细判，fix14 K1）：一句如实说明，不影响等级。 */
+  unvoted?: string;
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {
@@ -445,6 +461,27 @@ export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu']);
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
  */
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+/** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
+export function sujiNames(cautions: string[] = []): string[] {
+  const out: string[] = [];
+  for (const c of cautions) {
+    let m: RegExpExecArray | null;
+    if (/^寅日：彭祖百忌/.test(c)) out.push('寅日（彭祖百忌「寅不祭祀」）');
+    else if (/^民间习俗：彭祖百忌「辰不哭泣」/.test(c)) out.push('辰日（彭祖百忌「辰不哭泣」）');
+    else if ((m = /^民间习俗：(除夕|大年初一)一般不出殡/.exec(c))) out.push(`${m[1]}（一般不办丧事）`);
+    else if (/^民间习俗：七月十五/.test(c)) out.push('中元节');
+    else if (/^民间习俗：农历七月/.test(c)) out.push('农历七月（鬼月）');
+    else if (/^民间习俗：(正月初一|俗说大年初一)/.test(c)) out.push('正月初一（春节）');
+    else if (/^民间习俗：正月初三/.test(c)) out.push('正月初三（赤狗日）');
+    else if (/^民间习俗：正月十五/.test(c)) out.push('元宵');
+    else if (/^民间习俗：清明/.test(c)) out.push('清明');
+    else if (/^民间习俗：除夕/.test(c)) out.push('除夕');
+    else if ((m = /^(\S+?)：《剋择讲义》列为(大忌|嫁娶忌)/.exec(c))) out.push(`${m[1].replace(/^(\S)日为(\S+?)本命（(属.)）三杀$/, '$1日（$2$3的三杀）')}（闽台通书列为${m[2]}）`);
+    else if ((m = /(\S{2})女逢(\S)日凶——.*闽台通书口径/.exec(c))) out.push(`${m[1]}年生的女方逢${m[2]}日（闽台通书说凶）`);
+    else if ((m = /^民间习俗：([^，（]+)/.exec(c))) out.push(m[1]);
+  }
+  return [...new Set(out)];
+}
 /** 安葬冲过世的人的生肖（1.27.0，D-0023 第 6 点）：已降一等，也不当「最近能用」第一张。 */
 export const chongWang = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.xz?.minor.some((x) => /^日支\S冲亡命本命/.test(x));
 /** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。 */
@@ -496,6 +533,8 @@ export interface AlmanacEventAnswer {
   days: AlmanacJudgedData[];
   /** 本月没有吉日时，往后三年里最近的一天。 */
   nextGood: string | null;
+  /** nextGood 那天只是「平」（往后没有次吉以上，或丧事按远近取）：页面不叫它「好日子」（第三次回归 t2 新发现 4）。 */
+  nextFlat?: boolean;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
   /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */
@@ -534,7 +573,7 @@ export interface AlmanacDuizhao {
   /** 所选之事在各书有无对应名目可查。 */
   mapped: boolean;
   /** note：这部书这一票另有依据时的白话说明（1.24.0 起剃头的《鳌头》按卷三剃头篇）。 */
-  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean; note?: string }[];
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean; note?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1）。 */ xi?: '宜' | '忌' }[];
   /** 查漏补缺：哪几部书对所选之事说「忌」。 */
   gaps: string[];
 }
@@ -550,3 +589,7 @@ export interface EntitlementAnswer {
   /** 会员到期（ISO；永久会员为 null）。 */
   until?: string | null;
 }
+
+/** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
+export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
+export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;

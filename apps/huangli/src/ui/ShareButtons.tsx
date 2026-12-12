@@ -30,9 +30,24 @@ export function SharePreview() {
     dlg.current?.focus();
     return () => URL.revokeObjectURL(shot.url);
   }, [shot]);
-  const close = () => {
+  const shut = () => {
     setShot(null);
     (back.current as HTMLElement | null)?.focus?.();
+  };
+  // 第七轮 x13、x19、k9：浏览器「返回」（iPhone 右滑）先关预览，不留在下一页上挡住按钮；换页（hashchange）也关。
+  // 打开时压一条同地址的记录（不发 hashchange，页面不重建），返回就只退掉这一条。
+  const open = !!shot;
+  useEffect(() => {
+    if (!open) return;
+    history.pushState({ ...(history.state ?? {}), sharePreview: 1 }, '', location.href);
+    window.addEventListener('popstate', shut);
+    window.addEventListener('hashchange', shut);
+    return () => (window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 点「关闭」：先关，再退掉打开时压的那一条（不然要多按一次返回）
+  const close = () => {
+    shut();
+    if (history.state?.sharePreview) history.back();
   };
   const canShare = !!shot && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [shot.file] });
   const deliver = async () => {

@@ -6,6 +6,10 @@
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 
 const NAMES = ['头七', '二七', '三七', '四七', '五七', '六七', '七七'];
+/** 做七排期里每一次的叫法（从做七点到选日子时带在地址里，fix14 K12）。 */
+export const ZUOQI_LABELS = [...NAMES, '百日', '周年', '三周年'];
+/** 做七的日子按过世的日子数，是定的（fix14 K12，x9：头七不能「另挑日子」）：选日子当天加这一句，等级照存、只帮着挑时辰。 */
+export const zuoqiCaution = (label: string) => `这天是${label}：做七的日子按过世的日子数，是定的，照常办，不必另挑日子，下面帮你挑时辰；下面的等级是给另外择日办的人看的`;
 
 /** note：周年、三周年的算法说明（第六轮 I-14：「第 356 天」像算错、三周年差一天，要写明按农历、取月底）。 */
 export interface ZuoqiDay { label: string; day: number; date: string; note?: string }

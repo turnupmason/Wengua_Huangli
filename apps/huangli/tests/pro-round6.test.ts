@@ -66,9 +66,9 @@ describe('D-0023 第 15 点：宝宝日课（G-04、G-11、G-51、G-53、G-49）
     if (top.length) expect(list[0].date).toBe(top.map((d) => d.date).sort()[0]);
     expect(list.every((d) => d.date <= '2027-01-27')).toBe(true);
   });
-  it('没填生日不给日子（无下限也无上限，由页面先请填生日）；新建默认家用版；称呼用孩子的名字（G-52）', () => {
+  it('没填生日不给日子（无下限也无上限，由页面先请填生日）；新建不默认家用版（第七轮 x7、x9：六种一致）；称呼用孩子的名字（G-52）', () => {
     expect(babyDays({ zhuBirth: undefined })).toBeNull();
-    expect(newCommission('baobao', '2026-12').home).toBe(true);
+    expect(newCommission('baobao', '2026-12').home).toBeUndefined();
     expect(newCommission('ruzhai', '2026-12').home).toBeUndefined();
     expect(mainName(c)).toBe('小希');
     expect(mainName({ ...c, zhuName: undefined })).toBe('宝宝');
@@ -169,13 +169,14 @@ describe('G-63 存图文件名、G-27 亡者主祭、G-68 四柱、G-75 六十�
   it('安葬按填的人称呼', () => {
     const c = { ...newCommission('zaozang', '2027-01'), items: ['anzang'] };
     expect(mainName({ ...c, wangRole: '亡者' }, 'anzang')).toBe('亡者');
-    expect(mainName(c, 'anzang')).toBe('亡者或主祭');
+    expect(mainName(c, 'anzang')).toBe('亡者'); // 第七轮 C10：新建的默认亡者
+    expect(mainName({ ...c, wangRole: undefined }, 'anzang')).toBe('亡者或主祭'); // 没选过的旧委托
   });
   it('时辰没定的交节日写明交节前后的月柱', () => {
     expect(siZhu('2027-01-05')).toContain('庚子月（22时10分交小寒以后为辛丑月）');
   });
   it('埋儿杀说「以后的子女」', () => {
-    expect(plainXz('女命丁丑年生，卯时犯埋儿杀', false, false, { 女主人: 'Amy' })).toBe('卯时：古书按Amy的出生年说，这个时辰对以后的子女不利（旧说），避开即可');
+    expect(plainXz('女命丁丑年生，卯时犯埋儿杀', false, false, { 女主人: 'Amy' })).toBe('卯时：旧说按Amy的出生年不利子嗣（《剋择讲义》六十女），只作提醒，信的避开即可');
   });
 });
 

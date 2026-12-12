@@ -13,7 +13,7 @@ describe('选日子详情的理由分组（第二轮试用 n4）', () => {
     expect(w.shown.map((g) => g.head)).toEqual(['✓ 有利', '✕ 不利', '· 留意']);
     expect(w.shown[0].items.map((x) => x.text)).toEqual(['一', '二']);
     expect(w.shown[1].items.map((x) => x.text)).toEqual(['甲', '乙']);
-    expect(w.shown[2].items.map((x) => x.text)).toEqual(['留意：丙']);
+    expect(w.shown[2].items.map((x) => x.text)).toEqual(['丙']); // fix16 B3-21：「· 留意」标题下不再以「留意：」开头
     expect(w.rest.map((x) => `${x.mark}${x.text}`)).toEqual(['✓三']);
   });
   it('不能办的日子先列不利；空组不出标题', () => {
