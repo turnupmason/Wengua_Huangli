@@ -698,7 +698,7 @@ export const EVENTS: EventRule[] = [
     id: 'qiyue', label: '签约交易', section: '立契交易吉日', yi: '执成', ji: '破', wantDe: true,
     list: ganzhiList('辛未，丙子，丁丑，壬午，癸未，甲申，辛卯，乙未，壬辰，庚子，戊申，壬子，癸卯，丁未，乙未，甲寅，乙卯，辛酉。'),
     listQuote: '辛未，丙子，丁丑，壬午，癸未，甲申，辛卯，乙未，壬辰，庚子，戊申，壬子，癸卯，丁未，甲寅，乙卯，辛酉。宜天德、月德，执、成日。忌长、短星。',
-    extraJi: (f) => (isLongShort(f) ? '长短星日：忌裁衣、纳财' : f.gan === '己' ? '彭祖百忌：己不破券，二主并亡' : null),
+    extraJi: (f) => (isLongShort(f) ? '长短星日：忌签约交易' : f.gan === '己' ? '彭祖百忌：己不破券，二主并亡' : null),
   },
   {
     id: 'banjia', label: '搬家入宅', section: '入宅移居吉日', ji: '破', star: ['移徙', '入宅'], liJue: true,
@@ -840,7 +840,7 @@ export const EVENTS: EventRule[] = [
     id: 'anmen', label: '安门', section: '门光星吉日',
     match: (f) => ((f.lunarMonthDays === 30 ? MENGUANG_BIG : MENGUANG_SMALL).includes(f.lunarDay) ? { top: false, reason: `${f.lunarMonthDays === 30 ? '大' : '小'}月${LUNAR_DAY[f.lunarDay]}，值门光星` } : null),
     miss: (f) => `${f.lunarMonthDays === 30 ? '大' : '小'}月${LUNAR_DAY[f.lunarDay]}不在《门光星吉日》之列`,
-    listQuote: '庚寅日、门大夫死日忌。大月：初一，初二，初三，初七，初八，十一，十三，十四，十八，十九，二十，二十四，二十五，二十九，三十。小月：初一，初二，初六，初七，十一，十二，十三，十七，十八，十九，二十三，二十四，二十八，二十九。附作门忌：春不作东门，夏不作南门，秋不作西门，冬不作北门。',
+    listQuote: '庚寅日、门大夫死日忌。大月：初一，初二，初三，初七，初八，十二，十三，十四，十八，十九，二十，二十四，二十五，二十九，三十。小月：初一，初二，初六，初七，十一，十二，十三，十七，十八，十九，二十三，二十四，二十八，二十九。附作门忌：春不作东门，夏不作南门，秋不作西门，冬不作北门。',
     extraJi: (f) => (f.ganzhi === '庚寅' ? '庚寅日，门大夫死日，忌作门' : null),
     notes: (f) => [
       `${['', '春', '春', '春', '夏', '夏', '夏', '秋', '秋', '秋', '冬', '冬', '冬'][f.monthNo]}不作${['', '东', '东', '东', '南', '南', '南', '西', '西', '西', '北', '北', '北'][f.monthNo]}门`,
@@ -1189,7 +1189,7 @@ export const EVENTS: EventRule[] = [
   },
   {
     id: 'chuaner', label: '穿耳洞', section: '女子穿耳吉日',
-    match: () => ({ top: false, reason: '《女子穿耳吉日》只言「宜吉日」，本日无所忌' }),
+    match: () => ({ top: false, reason: '《女子穿耳吉日》说「宜吉日」，另须核对所列忌日' }),
     listQuote: '宜吉日，忌月厌、血忌、血支，每月十五日。',
     extraJi: (f) => [
       YUEYAN[f.monthNo - 1] === f.zhi && '月厌日：穿耳所忌',
@@ -1735,7 +1735,7 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
     ['阳错', YANGCUO[m] === f.ganzhi],
     ['阴错', YINCUO[m] === f.ganzhi],
   ];
-  for (const [name, on] of folk) if (on) cautions.push(`${name}日：《剋择讲义》列为嫁娶忌（官修不忌）`);
+  for (const [name, on] of folk) if (on) cautions.push(`${name.endsWith('日') ? name : name + '日'}：《剋择讲义》列为嫁娶忌（官修不忌）`);
   // 1.27.0（D-0023 第 3、4 点）：往亡、气往亡《协纪》卷十明文忌嫁娶，合看降一等（server/zonghe.ts）
   if (WANGWANG[m] === f.zhi || isQiWang(f)) cautions.push(`${WANGWANG[m] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》《剋择讲义》均忌嫁娶；《玉匣记》不忌，合看降一等`);
   // ZHENGLI R37、R44（1.10.0，只提醒）：白虎入中宫日、麒麟凤凰日（《选择求真》卷四、卷七）。

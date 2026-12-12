@@ -58,6 +58,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         event: e && EVENTS.has(e) ? (e as EventId) : 'all',
         month,
         date: isDay(d) && d!.startsWith(month) ? d : null,
+        ...(q.get('wk') === '1' ? { weekend: true } : {}),
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
@@ -79,6 +80,7 @@ export function pickHash(r: PickRoute): string {
   if (r.event !== 'all') q.set('e', r.event);
   q.set('m', r.month);
   if (r.date) q.set('d', r.date);
+  if (r.weekend) q.set('wk', '1');
   if (r.bride) q.set('b', r.bride);
   if (r.groom) q.set('g', r.groom);
   if (r.place) q.set('p', r.place);

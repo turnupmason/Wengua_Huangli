@@ -123,7 +123,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '宝宝日课',
     items: [
       { id: 'manyue', label: '满月酒', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天（出生第 30 天）起挑。' },
-      { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑。' },
+      { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑，满月逢丁日则提前一天开始看。' },
       { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '古书里没有「百日」，按「满月酒」挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
     ],
   },

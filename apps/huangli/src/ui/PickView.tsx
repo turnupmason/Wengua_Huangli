@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import './pick.css';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
@@ -48,6 +48,7 @@ export interface PickRoute {
   /** 婚嫁长辈已不在（第四轮 B-29）：进网址，刷新、分享不丢 */
   noWengGu?: boolean;
   noFumu?: boolean;
+  weekend?: boolean;
 }
 
 interface Cell extends AlmanacCellData {
@@ -359,14 +360,16 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const byDate = useMemo(() => new Map((eventReady ? eventData.data!.days : []).map((d) => [d.date, d])), [eventReady, eventData.data]);
   // 第六轮 M-16：断网取不到这个月，农历、节气先在本机画上
   const fetchedSame = (monthData.data?.[10]?.date ?? '').slice(0, 7) === month;
-  const offCells = useMemo(() => (!fetchedSame && monthData.error ? localMonthCells(month) : null), [fetchedSame, !!monthData.error, month]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cells: Cell[] = ((fetchedSame ? monthData.data : offCells ?? monthData.data) ?? []).map((c) => {
+  // 跨月时先换成本机日历，避免快速回车仍触发上月的按钮。网络返回后沿用同一日期的节点。
+  const useLocal = !fetchedSame && !!(monthData.data || monthData.error);
+  const offCells = useMemo(() => useLocal ? localMonthCells(month) : null, [useLocal, month]);
+  const cells: Cell[] = ((fetchedSame ? monthData.data : offCells) ?? []).map((c) => {
     const wd = weekday(c.date);
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
   const sameMonth = fetchedSame || !!offCells;
   const monthFail = !sameMonth && !!monthData.error;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!sameMonth || !focusDay.current) return;
     const day = document.querySelector<HTMLButtonElement>(`.alm-cell[data-date="${focusDay.current}"]`);
     if (day) day.focus();
@@ -395,7 +398,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const allGood = kidRank ? kidOrder(ahead, kidFrom!) : ahead.filter((d) => isGood(d) && !noHourDay(d)).sort(urgent ? (a, b) => (a.date < b.date ? -1 : 1) : compareWith(taiPrefer));
   const partnerOf = (gz: string) => (event === 'kaiye' || (event === 'qiyue' && placeName) ? chongPartners(jia, `?${chongZhi(gz)}`, placeName, gz) : []); // fix16 B1-01：带上日柱，正冲（天克地冲）和结论同一判法
   // 只看周末（第四轮 F-31：本月列表也能筛，与全年列表同一个开关）
-  const [wkOnly, setWkOnly] = useState(false);
+  const [wkOnly, setWkOnly] = useState(!!initial.weekend);
   const isFreeDay = (d: string) => { const h = hol(d); return h ? !h.work : weekday(d) === 0 || weekday(d) === 6; };
   // fix16 D-21c（x14）：合伙人也要一起出面的，可以只看不冲合伙人的日子（等级不变，只是筛）
   const [ptAvoid, setPtAvoid] = useState(false);
@@ -496,13 +499,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (pushNext.current) history.pushState(null, '', location.hash);
     pushNext.current = false;
     // 第四轮 E-09：新人生肖只跟婚嫁走，店铺只跟看房子朝向的事走（B-06：开业、签约的时辰也按朝向排）；E-16、B-15：为谁办跟着走；B-29：长辈已不在
-    const r: PickRoute = { event, month, date: selected, bride: COUPLE_EVENTS.has(event) ? bride : '', groom: COUPLE_EVENTS.has(event) ? groom : '', ...(placeName && event !== 'all' && (house || usesShan || placeAsks(jia, event)) ? { place: placeName } : {}), ...(whoToken && forWho ? { who: whoToken } : {}), ...(event === 'jiaqu' && noWengGu ? { noWengGu } : {}), ...(event === 'jiaqu' && noFumu ? { noFumu } : {}) };
+    const r: PickRoute = { event, month, date: selected, ...(wkOnly && event !== 'all' ? { weekend: true } : {}), bride: COUPLE_EVENTS.has(event) ? bride : '', groom: COUPLE_EVENTS.has(event) ? groom : '', ...(placeName && event !== 'all' && (house || usesShan || placeAsks(jia, event)) ? { place: placeName } : {}), ...(whoToken && forWho ? { who: whoToken } : {}), ...(event === 'jiaqu' && noWengGu ? { noWengGu } : {}), ...(event === 'jiaqu' && noFumu ? { noFumu } : {}) };
     // 第六轮根因①：还停在分享的那一天（事项、新人、长辈都没改）就保留原链接（v、s、h、b、g 都在），不改写
     const keep = !!linkHash.current && snap && event === snap.event && selected === snap.date && r.bride === initial.bride && r.groom === initial.groom && !!r.noWengGu === !!initial.noWengGu && !!r.noFumu === !!initial.noFumu;
     if (keep) return void history.replaceState(null, '', linkHash.current);
     linkHash.current = '';
     onRoute(r);
-  }, [event, month, selected, bride, groom, placeName, usesShan, whoToken, noWengGu, noFumu]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [event, month, selected, bride, groom, placeName, usesShan, whoToken, noWengGu, noFumu, wkOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   const shanBlock = eventReady && zhu?.shan ? eventData.data!.shanBlock : undefined;
   // 整年降级（第三轮 F-10）：这个月的日子都带的那一条（年运克、太岁冲新人、婚凶年）在首屏讲清影响
   const yearDown = eventReady ? [...new Set(eventData.data!.days.flatMap((d) => [...(d.zonghe?.why ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter(YEAR_DOWN)))] : [];
@@ -586,9 +589,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     wasNeedJia.current = needJia;
   }, [needJia]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 方向键跨月后按回车是一次选择，不把等待期间的自动推荐再压入历史。
+  const keyboardMonth = useRef(false);
   const goMonth = (target: string) => {
     if (target === month) return;
     pushNext.current = true;
+    keyboardMonth.current = !!focusDay.current;
     explicitDate.current = null;
     setMonth(target);
     if (!keepsSelection(selected, target)) {
@@ -597,7 +603,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     }
   };
   const goDate = (date: string) => {
-    if (date !== selected) pushNext.current = true;
+    if (date !== selected && !keyboardMonth.current) pushNext.current = true;
+    keyboardMonth.current = false;
     explicitDate.current = date;
     setMonth(date.slice(0, 7));
     setSelected(date);
@@ -1218,7 +1225,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {good[0] && <button type="button" onClick={() => showDay(good[0].date)}>改看{md(good[0].date)}</button>}
           </p>}
           <button type="button" className="pick-layout" aria-pressed={listView} onClick={() => setListView(!listView)}>{listView ? '看整月日历' : '按日期列表查看'}</button>
-          <div className={`alm-grid ${listView ? 'as-list' : ''} ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${sameMonth && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!sameMonth} onKeyDown={(e) => {
+          <div className={`alm-grid ${listView ? 'as-list' : ''} ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${(fetchedSame || monthData.error) && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!fetchedSame && !monthData.error} onKeyDown={(e) => {
             // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
             const current = (e.target as HTMLElement).closest<HTMLButtonElement>('.alm-cell')?.dataset.date;
             const step = listView && /^Arrow(Up|Down)$/.test(e.key) ? (e.key === 'ArrowUp' ? -1 : 1) : calStep(e.key);

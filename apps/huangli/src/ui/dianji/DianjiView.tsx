@@ -482,7 +482,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
             return (
               <span key={h.word}>
-                古书里「{h.word}」多写作（点一下改搜）：
+                查「{h.word}」也可试试这些相关词（点一下改搜）：
                 {h.alts.map((a) => <a key={a} href={searchHref({ q: to(a) })} aria-label={`改搜「${to(a)}」`}>{a}</a>)}
               </span>
             );
@@ -498,7 +498,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
-              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 && !ready.suggest?.length ? '；可以分别搜每个词' : ''}。
+              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，按前五个词查找，须同在原文一行{terms.length > 1 && ready.total === 0 && !ready.suggest?.length ? '；可以分别搜每个词' : ''}。
             </p>
             {pages > 1 && <p className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</p>}
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}

@@ -7,6 +7,7 @@ import { chongWang, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from 
 import { hourWindow, usableWindow, windowText } from '../src/domain/hourSay';
 import { jiaMove, plainZonghe, tierTrace } from '../src/domain/plain';
 import { bestCaution, bestWhy, dayTags, kidOrder, rankMonth } from '../src/domain/rank';
+import { heedFromCodes, heedItems } from '../src/domain/share';
 import { oftenMark } from '../src/ui/TodayView';
 
 type Ev = Parameters<typeof eventMonth>[1];
@@ -171,8 +172,10 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     expect(nearFirst(m.filter((x) => ['上吉', '次吉', '平'].includes(tierOf(x))))[0].date).not.toBe('2026-12-08');
   });
   it('大年初一看病照建议说法', () => {
+    expect(heedItems(day('qiuyi', '2027-02-06'), [], { ev: 'qiuyi' }).map(x => x.code)).toContain('cy');
+    expect(heedFromCodes('cy').join()).toContain('不要因择日推迟');
     expect(day('qiuyi', '2027-02-06').cautions.join()).toContain('不要因择日推迟');
-    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('俗说大年初一不看病，急病照看'))).toBe(true);
+    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('旧说大年初一忌看病，仅供民俗参考'))).toBe(true);
   });
 });
 

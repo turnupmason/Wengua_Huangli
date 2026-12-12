@@ -94,7 +94,7 @@ describe('第 9、10 点：民俗、节令只提醒，不降等', () => {
     expect(cau('manyue', '2027-08-16')).toContain('七月十五是中元节');
     expect(cau('banjia', '2027-08-11')).toContain('闽台尤忌这个月入厝、搬家');
     expect(cau('dinghun', '2027-02-08')).toContain('赤狗日');
-    expect(cau('qiuyi', '2027-02-06')).toContain('俗说大年初一不看病，急病照看'); // 1.27.0（D-0023 第 11 点）照建议说法
+    expect(cau('qiuyi', '2027-02-06')).toContain('旧说大年初一忌看病，仅供民俗参考'); // 1.27.0（D-0023 第 11 点）照建议说法
     expect(cau('anzang', '2026-12-18')).toContain('寅不祭祀');
     expect(cau('kaoshi', '2027-08-16')).not.toContain('中元');
   });

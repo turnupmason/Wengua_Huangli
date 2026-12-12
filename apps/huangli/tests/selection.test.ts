@@ -3,6 +3,13 @@ import { parseRoute, pickHash } from '../src/ui/App';
 import { eventMonth } from '../server/almanac';
 
 describe('日历无障碍（第三轮 L-10）', () => {
+  it('翻月和返回用的地址保留周末筛选', () => {
+    const r = parseRoute('#/pick?e=banjia&m=2028-02&d=2028-02-29&wk=1');
+    if (r.page !== 'pick') throw new Error('选日地址未还原');
+    expect(r.pick.weekend).toBe(true);
+    expect(pickHash(r.pick)).toContain('wk=1');
+    expect(pickHash({ ...r.pick, weekend: false })).not.toContain('wk=');
+  });
   it('方向键：左右一天、上下一周', () => {
     expect([calStep('ArrowLeft'), calStep('ArrowRight'), calStep('ArrowUp'), calStep('ArrowDown'), calStep('Tab')]).toEqual([-1, 1, -7, 7, 0]);
   });

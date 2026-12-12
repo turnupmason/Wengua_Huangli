@@ -62,6 +62,19 @@ async function run(browser, name, desc, landscape) {
     }
     await page.keyboard.press('Escape');
     await page.locator('.acct').waitFor({ state: 'detached' });
+    if (!landscape) {
+      await page.goto(base + '#/pick?e=banjia&m=2028-02&d=2028-02-29');
+      const grid = page.locator('.alm-grid');
+      await grid.locator('[data-date="2028-02-29"]').waitFor();
+      await page.route('**/api/almanac/month?m=2028-03*', route => route.abort());
+      await grid.locator('[data-date="2028-02-29"]').focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.alm-cell.is-sel[data-date="2028-03-01"]');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.date), '2028-03-01');
+      await page.goBack();
+      await page.waitForSelector('.alm-cell.is-sel[data-date="2028-02-29"]');
+    }
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 }

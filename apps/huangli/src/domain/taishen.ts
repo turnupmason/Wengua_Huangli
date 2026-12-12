@@ -55,5 +55,5 @@ export function dueNear(c: { due?: string }, itemId: string, date: string): stri
   // fix16 D-21b：选日子搬家、安床、安灶、装修也用这一句（x13：装修也要提醒）
   if (!c.due || !['banjia', 'anchuang', 'anzao', 'zhuangxiu'].includes(itemId)) return '';
   const gap = Math.round((Date.parse(date) - Date.parse(c.due)) / 86_400_000);
-  return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，${gap > 0 ? '正在坐月子，' : ''}${itemId === 'zhuangxiu' ? '装修的噪声、气味' : '搬动、安床'}要家里商量好（只作提醒）` : '';
+  return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，请家人按实际情况商量${itemId === 'zhuangxiu' ? '如何减少装修的噪声、气味' : itemId === 'anzao' ? '安灶安排' : itemId === 'anchuang' ? '安床安排' : '搬家安排'}（只作提醒）` : '';
 }
