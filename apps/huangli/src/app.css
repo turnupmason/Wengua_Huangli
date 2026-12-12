@@ -355,8 +355,8 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-hint { display: inline-block; margin-left: 8px; font-size: var(--fs-xs); color: var(--jin); white-space: nowrap; }
 .zl-item[open] > summary .zl-hint { display: none; }
 .zl-hmore summary, .alm-orig summary, .alm-rank-rule summary { color: var(--jin); font-weight: 600; }
-.zl-hmore summary::before, .alm-orig summary::before, .alm-more summary::before { content: '▸ '; }
-.zl-hmore[open] summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }
+.zl-hmore > summary::before, .alm-orig summary::before, .alm-more summary::before { content: '▸ '; }
+.zl-hmore[open] > summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }
 .zl-hmore summary::-webkit-details-marker, .alm-orig summary::-webkit-details-marker, .alm-more summary::-webkit-details-marker { display: none; }
 .zl-hmore summary, .alm-orig summary, .alm-more summary { list-style: none; }
 
