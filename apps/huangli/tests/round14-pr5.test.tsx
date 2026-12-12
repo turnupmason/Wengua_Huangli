@@ -159,7 +159,7 @@ describe('P6 文字', () => {
   it('k4：安灶卡头已写「这天冲宅主」，留意里不再说一遍；k1、k9：自定、已定的日子不和「排在之后」「晚于……不列」打架', () => {
     const s = src('ui/ProView.tsx');
     expect(s).toContain('.filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`)))');
-    expect(s).toContain("你自己定的，早于${bound!.label}");
+    expect(s).toContain("d.date === bound!.date ? `和${bound!.label}同一天` : `早于${bound!.label}`");
     expect(s).toContain('已定的${md(choice.date)}也晚于它，照列');
   });
   it('x10、k10、k11：两日比较「同日对其他事」取不到时另取那个月，不只显示省略号', () => {

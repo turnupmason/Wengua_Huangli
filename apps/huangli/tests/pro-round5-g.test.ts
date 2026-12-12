@@ -14,7 +14,7 @@ const at = (m: Record<string, string>) => (id: string) => m[id];
 describe('G-01 家用版不说「师傅」', () => {
   it('另有不宜、意见栏、自定日期的提示', () => {
     expect(buyiText(true)).toBe(BUYI_HOME);
-    expect(BUYI_HOME).toBe('此日另有不宜，经权衡选定');
+    expect(BUYI_HOME).toBe('这天另有不宜，商量后仍定这天');
     expect(noteName(true)).toBe('备注');
     expect(noteName()).toBe('师傅意见');
     const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;

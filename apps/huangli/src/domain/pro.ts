@@ -14,7 +14,7 @@ import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
-import { plainXz, plainYxj, plainZonghe } from './plain';
+import { plainXz, plainYxj, plainZonghe, tierTrace } from './plain';
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
 import { manyueDay, normTime, toBeijing } from '../services/jia';
@@ -29,7 +29,8 @@ export const isZhai = (t: KeTypeId) => t === 'ruzhai' || t === 'zhuangxiu';
 /** 师傅自定了不宜的日子，勾选后客户单印这一句（第四轮 G-08 u3）。 */
 export const BUYI = '此日另有不宜，经师傅权衡选定';
 /** 家用版不说「师傅」（第五轮 G-01）：自定日的那一句、意见栏、核对单的「另定」「自定」都换成家常说法。 */
-export const BUYI_HOME = '此日另有不宜，经权衡选定';
+// fix16 C2-04：家用版不用「经权衡选定」这种择日师口气
+export const BUYI_HOME = '这天另有不宜，商量后仍定这天';
 export const buyiText = (home?: boolean) => (home ? BUYI_HOME : BUYI);
 /** 单子上意见一栏的名称：职业版「师傅意见」，家用版「备注」（第五轮 G-01）。 */
 export const noteName = (home?: boolean) => (home ? '备注' : '师傅意见');
@@ -144,6 +145,8 @@ export interface ItemChoice {
   from?: string;
   /** 师傅自定的日子（不在候选里；第三轮 G-01）：须写意见，定稿标「师傅自定」。 */
   custom?: boolean;
+  /** fix16 C2-34：原来从候选定的，资料（生日、朝向、以谁为主）改了以后不在候选里、自动算成自定的。 */
+  fell?: true;
   /** 客户单理由（师傅删改过的，最多两条；没动过为 undefined，用 clientReasons 的建议；第三轮 G-09）。 */
   reasons?: string[];
   /** 自定的日子客户单印「此日另有不宜，经师傅权衡选定」（第四轮 G-08 u3）。 */
@@ -305,7 +308,7 @@ export function finalizeProblems(c: Commission): string[] {
     if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}为待考证项，师傅自定日期须写明意见`);
     // 第五轮 G-30、G-01：写明意见要填在哪一栏；家用版不说「师傅」
     // 第五轮裁决 37（G-39）：家用版自定日期，备注选填
-    else if (ch.date && ch.custom && !c.home && !ch.note?.trim()) out.push(`${it.label}是自定的日子，须写明意见：填在这一项的「师傅意见」栏`);
+    else if (ch.date && ch.custom && !c.home && !ch.note?.trim()) out.push(`${it.label}${ch.fell ? `原定的${md(ch.date)}按现在的资料（生日、朝向、以谁为主）已不在候选里，算` : '是'}自定的日子，须写明意见：填在这一项的「师傅意见」栏`);
   }
   // 第五轮 G-14：嫁娶只知一方生肖也能挑（同选日子，D-0021 第 23 点）
   if (neededInputs(c).has('couple') && !c.couple?.bride && !c.couple?.groom) out.push('嫁娶至少要选一方的生肖');
@@ -708,6 +711,17 @@ export function suClash(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 
   const su = /值日的(\S)宿古书说吉利/.exec(line)?.[1];
   return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => /忌/.test(x) && x.includes(`（今日${su}宿）`));
 }
+/** fix16 C2-29：「夏天不宜造南门（大门朝南的才要留意）」在日课单上按自家大门朝向说清（选了朝向才换）。 */
+export const doorSay = (s: string, shan?: string, shop = false) =>
+  shan ? s.replace(/（大门朝(\S)的才要留意）/, (_m, f: string) => `（${shop ? '店门' : '大门'}朝${menXiang(shan).dir}，${menXiang(shan).dir.includes(f) ? '正要留意' : '不碍事'}）`) : s;
+/** fix16 C2-10：相合（禄、贵人……）那一句后面说清升没升（同「为什么」）：升了的「（升一等）」，和「（降一等）」对得上；几部书已是上吉的「不再往上升」；不吉的日子不升等。 */
+export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>) =>
+  ((st) => (st.some((x) => x.includes('不再往上升')) ? '（几部书合看已经是「上吉」，相合不再往上升）' : st.some((x) => /很合.*，升一等成「/.test(x)) ? '（升一等）' : !isGood(j) ? '（这天另有不利，相合不升等）' : ''))(tierTrace(j).steps);
+/** fix16 C2-08：这件事自己的歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说一遍。重复返回 true。 */
+export function suDup(line: string, j: Partial<Pick<AlmanacJudgedData, 'ji' | 'cautions'>>): boolean {
+  const su = /^值日星宿（(\S)宿）的老说法不吉/.exec(line)?.[1];
+  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => /忌/.test(x) && x.includes(`（今日${su}宿）`));
+}
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
@@ -896,27 +910,38 @@ export function orderClash(type: KeTypeId, itemId: string, date: string, dateOf:
 export const GONGQI = [15, 30, 60, 90, 120, 180];
 export const gongqiText = (n: number) => (n === 15 ? '半个月' : n === 180 ? '半年' : n % 30 === 0 ? `${n / 30} 个月` : `${n} 天`);
 /** 已定日期里先后不对的几处（ids 为涉及的几项）。home：家用版不说「客户」（第五轮 G-01）。gongqi：装修入伙填的工期（天）。 */
-export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string | undefined, home = false, gongqi?: number): { ids: string[]; text: string }[] {
+export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string | undefined, home = false, gongqi?: number): { ids: string[]; text: string; pair?: true }[] {
   const label = (id: string) => KE_TYPES[type].items.find((i) => i.id === id)!.label;
-  const out: { ids: string[]; text: string }[] = ORDER[type].flatMap(([a, b, same, text]) => {
+  // pair：两项先后反了（或不该同一天）的，候选卡上「先后：」已逐项写了（fix16 C2-03）
+  const out: { ids: string[]; text: string; pair?: true }[] = ORDER[type].flatMap(([a, b, same, text]) => {
     const [da, db] = [dateOf(a), dateOf(b)];
     if (!da || !db || da < db || (same && da === db)) return [];
     // 第五轮 G-11：签约、开业同一天，和下面「只隔 0 天」合成一条
-    if (a === 'qiyue' && b === 'kaiye' && da === db) return [{ ids: [a, b], text: `签约和开业定在同一天（${md(da)}）：签的若是租铺、买铺的约，一般要早于开业，中间留出收铺、装修的时间；开业当天和客户签单的不用管。` }];
-    return [{ ids: [a, b], text: `${home ? text.replace(/由师傅定/g, '自己定') : text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
+    if (a === 'qiyue' && b === 'kaiye' && da === db) return [{ ids: [a, b], pair: true, text: `签约和开业定在同一天（${md(da)}）：签的若是租铺、买铺的约，一般要早于开业，中间留出收铺、装修的时间；开业当天和客户签单的不用管。` }];
+    return [{ ids: [a, b], pair: true, text: `${home ? text.replace(/由师傅定/g, '自己定') : text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
   });
   // 装修入伙（第四轮裁决 28）、开店（第五轮裁决 38）：按 KE_TYPES 的先后，每一项都和排在它前面的所有已定项比（第五轮 G-06；同一天不算反）
   if (SEQ.has(type)) {
     const seq = KE_TYPES[type].items.filter((i) => dateOf(i.id));
     const names = KE_TYPES[type].items.map((i) => i.label.replace(/（.*?）/g, '')).join('、');
     const pairs = pairsOf(type);
+    // fix16 C2-03：几项都排在同一项之前的，「一般按……的先后」只说一次，合成一条（原来一项一条，开头三遍一样）
+    const late = new Map<string, { ids: string[]; bs: string[] }>();
+    const at0 = out.length;
     seq.forEach((b, k) => {
       const early = seq.slice(0, k).filter((a) => dateOf(b.id)! < dateOf(a.id)!);
-      if (early.length) out.push({ ids: [...early.map((a) => a.id), b.id], text: `${KE_TYPES[type].label.replace(/日课$/, '')}一般按${names}的先后：现在${b.label}（${md(dateOf(b.id)!)}）排在了${early.map((a) => `${a.label}（${md(dateOf(a.id)!)}）`).join('、')}之前。` });
+      if (early.length) {
+        const key = early.map((a) => `${a.label}（${md(dateOf(a.id)!)}）`).join('、');
+        const g = late.get(key) ?? { ids: early.map((a) => a.id), bs: [] };
+        g.ids.push(b.id);
+        g.bs.push(`${b.label}（${md(dateOf(b.id)!)}）`);
+        late.set(key, g);
+      }
       // 第六轮 G-34：不能同一天的两项定在同一天
       for (const a of seq.slice(0, k).filter((a) => dateOf(a.id) === dateOf(b.id) && pairs.some(([x, y, same]) => x === a.id && y === b.id && !same)))
-        out.push({ ids: [a.id, b.id], text: a.id === 'qiyue' && b.id === 'kaiye' ? `签约和开业定在同一天（${md(dateOf(a.id)!)}）：签的若是租铺、买铺的约，一般要早于开业，中间留出收铺、装修的时间；开业当天和客户签单的不用管。` : `${a.label}和${b.label}定在同一天（${md(dateOf(a.id)!)}）：${b.label}一般要在${a.label}之后另挑一天。` });
+        out.push({ ids: [a.id, b.id], pair: true, text: a.id === 'qiyue' && b.id === 'kaiye' ? `签约和开业定在同一天（${md(dateOf(a.id)!)}）：签的若是租铺、买铺的约，一般要早于开业，中间留出收铺、装修的时间；开业当天和客户签单的不用管。` : `${a.label}和${b.label}定在同一天（${md(dateOf(a.id)!)}）：${b.label}一般要在${a.label}之后另挑一天。` });
     });
+    if (late.size) out.splice(at0, 0, { pair: true, ids: [...new Set([...late.values()].flatMap((g) => g.ids))], text: `${KE_TYPES[type].label.replace(/日课$/, '')}一般按${names}的先后：现在${[...late].map(([key, g]) => `${g.bs.join('、')}排在了${key}之前`).join('；')}。` });
   }
   // 第七轮 k7、x12、k10：装修开工后几天就入宅，装不完；没填工期按一个月提醒，填了按工期
   const [dt, bj0] = [dateOf('dongtu'), dateOf('banjia')];
@@ -1173,7 +1198,8 @@ export const yxjMonthLine = (ji: string[]) => `其中《玉匣记》另按女方
  * 候选少时「因……降过一等」说实际的原因（第七轮 x10、k1：婚嫁降等是因这个月对公婆不利，不是「对新人不利」）。
  * who：说不出具体原因时（坐山、生年的不利）用的人。没有降过等的给空。
  */
-export function downCause(days: Pick<AlmanacJudgedData, 'zonghe'>[], who: string): string {
+/** fix16 C2-30：place（房子、店、坟）：坐山整年的讲究（年克山家、阴府太岁）单独说，不笼统说「对宅主、女主人或大门朝向不利」。 */
+export function downCause(days: Pick<AlmanacJudgedData, 'zonghe'>[], who: string, place?: string): string {
   const out = new Set<string>();
   for (const d of days) {
     for (const w of d.zonghe?.why ?? []) {
@@ -1189,7 +1215,10 @@ export function downCause(days: Pick<AlmanacJudgedData, 'zonghe'>[], who: string
       else if (/^杨公忌/.test(w)) out.add('逢杨公忌');
       else out.add(`对${who}不利`);
     }
-    if ((d.zonghe?.xz?.minor.length ?? 0) > 0) out.add(`对${who}不利`);
+    for (const x of d.zonghe?.xz?.minor ?? []) {
+      const y = place && /今年逢(年克山家|阴府)/.exec(x);
+      out.add(y ? `${place}的朝向这一年逢${y[1] === '阴府' ? '阴府太岁' : '年克山家'}` : `对${who}不利`);
+    }
   }
   return out.size ? `因${[...out].join('、')}降过一等` : '';
 }
