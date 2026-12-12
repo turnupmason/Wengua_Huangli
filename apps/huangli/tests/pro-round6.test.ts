@@ -73,9 +73,10 @@ describe('D-0023 第 15 点：宝宝日课（G-04、G-11、G-51、G-53、G-49）
     expect(mainName(c)).toBe('小希');
     expect(mainName({ ...c, zhuName: undefined })).toBe('宝宝');
   });
-  it('冲家里其他人只印核对单：单子上的冲煞句不点家里人（G-54）', () => {
+  it('冲家里其他人：专业版客户单不点家里人（G-54）；D-0024 第 8 点家用版点名', () => {
     const cc: Commission = { ...c, family: [{ name: '丈夫', gz: '乙亥' }] };
-    expect(chongNamedLine(cc, 'titai', '2027-01-08', '辛巳', true)).not.toContain('丈夫');
+    expect(chongNamedLine(cc, 'titai', '2027-01-08', '辛巳', false)).not.toContain('丈夫');
+    expect(chongNamedLine(cc, 'titai', '2027-01-08', '辛巳', true)).toContain('丈夫（属猪）当天也留意');
   });
 });
 

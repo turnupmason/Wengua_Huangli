@@ -1250,9 +1250,9 @@ export function heXing(good: string[], xph: string[]): { good: string[]; xph: st
   };
 }
 export { xphLine } from './plain'; // fix16 B1-05：选日子也用这一句，挪到 plain.ts
-/** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（宝宝日课的家里人只印核对单，D-0023 第 15 点）。 */
+/** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（D-0024 第 8 点：宝宝日课家用版也印，专业版客户单仍不印）。 */
 export function chongNamedLine(c: Commission, itemId: string, date: string, ganzhi: string | undefined, home: boolean): string {
-  const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home && c.type !== 'baobao' ? chongFamilyOf(c, ganzhi) : [])] : [];
+  const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home ? chongFamilyOf(c, ganzhi) : [])] : [];
   return `${chongLine(date)}${ns.length ? `；${ns.join('、')}当天也留意` : ''}`;
 }
 /** 升等的相合是和谁（第七轮 C8，x16）：相主扶山的吉项里写「坐向」的是坐山（坟、房子、店门），其余是人；没填生日时只有坐山能合，不说成「和主事人」。 */

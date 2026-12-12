@@ -24,7 +24,7 @@ import { eventLabel, levelText, verdictOf } from '../common';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, unpackQiming, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../domain/products';
-import { BirthInput, BirthPlace, ZhDate } from '../JiaCard';
+import { BirthInput, BirthPlace, ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, type ZuoqiDay } from '../../domain/zuoqi';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -1728,11 +1728,13 @@ function QimingTool() {
 /** 存了几套「我家」时，在工具里也能切（第四轮 I-28：坐向只列这一套的「家」；I-51：起名切到没有孩子的那套就换不回来）。 */
 function SetPick() {
   const [store, update] = useJiaStore();
+  const whereNote = useWhereSwitchNote(store); // D-0024 第 25 点
   if (store.sets.length < 2) return null;
   return (
     <p className="alm-place-pick pro-wide" role="group" aria-label="按哪一套资料看">
       哪一套：
       {store.sets.map((x, i) => <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => update((s) => pickSet(s, i))}>{x.name}</button>)}
+      {whereNote && <small className="alm-jia-small" role="status">{whereNote}</small>}
     </p>
   );
 }

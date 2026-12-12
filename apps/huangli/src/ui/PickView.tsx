@@ -9,7 +9,7 @@
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqi';
@@ -25,7 +25,7 @@ import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
 import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { AlmanacLeaf, AlmanacLock, chongSayEv, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
+import { AlmanacLeaf, AlmanacLock, chongSayEv, CHUXING_LEAD, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { suDup } from '../domain/plain';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
@@ -1089,7 +1089,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </div>
           <p className={`alm-calnote ${eventReady && !good.length ? 'is-empty' : ''}`} role="status" tabIndex={-1}>
             {/* 第六轮 F-05、F-26、F-27（D-0023 第 12 点）：考试、看病、签约、出行这类日子定死的事，第一句先说照常去 */}
-            {marking && member && eventReady && FIXED_DAY.has(event) && <b className="alm-fixed-lead">{event === 'qiuyi' ? '看病听医院安排，不必择时。' : event === 'kaoshi' ? '出门时间能自己定的，挑个好时辰。' /* fix16 B3-22（x1）：「对方定的照常去」在上面那句说，这里不说第二遍 */ : '日子定了就照常去，挑个好时辰。'}</b>}
+            {marking && member && eventReady && FIXED_DAY.has(event) && <b className="alm-fixed-lead">{event === 'qiuyi' ? '看病听医院安排，不必择时。' : event === 'kaoshi' ? '出门时间能自己定的，挑个好时辰。' /* fix16 B3-22（x1）：「对方定的照常去」在上面那句说，这里不说第二遍 */ : event === 'chuxing' ? CHUXING_LEAD /* D-0024 第 11 点 */ : '日子定了就照常去，挑个好时辰。'}</b>}
             {!marking ? (
               needCouple ? '选好新人的生肖（只知道一方也行），日历上就标出婚嫁吉日' : '绿点为黄道日，红点为百事忌日'
             ) : !member ? (
@@ -1821,8 +1821,10 @@ function DayDetail({ date, event, couple, zhu, member, judged, lockShown, entErr
           {whoNote && <p className="alm-why-note">{whoNote}</p>}
           {/* fix16 D-24：春节假期里的丧事（除夕、大年初一另有民间习俗一句），只提醒，不改等级 */}
           {ZANG_EVENTS.has(ev) && /^正月初[二三四五六七]$/.test(j.lunarLabel) && <p className="alm-why-note">这天是{j.lunarLabel}，还在春节假期：不少人家过年期间避开办丧事，殡葬、工人也多半放假，请和家里人、师傅商量（只作提醒，不影响等级）。</p>}
+          {/* D-0024 第 17 点：纳采、嫁娶逢三娘煞只提醒一句（民间俗忌，不改等级、先后） */}
+          {sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">{sanniangSay(j.lunarLabel, ev)}</p>}
           {/* 第七轮 J2：凶、大凶日（含正冲本人）不说「日子定了就照常去」；时段里没有能用时辰的不叫人「挑下面的好时辰」 */}
-          {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : noHourDay(j!) ? `这天不算好日子，${ev === 'kaoshi' ? '考试时段' : '白天'}也没有能用的时辰，能改就改一天。` : /凶/.test(levelText(j!)) ? `这天不宜${ev === 'kaoshi' ? '考试、面试' : ev === 'qiyue' ? '签约' : '出门'}${FIXED_BAD.replace('挑个好时辰', `挑下面的好时辰${ev === 'kaoshi' ? '出门' : ''}`)}。` : ev === 'kaoshi' ? '这天不算好日子；考试、面试的日子定了就照常去，挑下面的好时辰出门。' : `这天不算好日子；${ev === 'qiyue' ? '签约' : '出门'}的日子定了就照常去，挑下面的好时辰。`}</p>}
+          {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : noHourDay(j!) ? `这天不算好日子，${ev === 'kaoshi' ? '考试时段' : '白天'}也没有能用的时辰，能改就改一天。` : /凶/.test(levelText(j!)) ? `这天不宜${ev === 'kaoshi' ? '考试、面试' : ev === 'qiyue' ? '签约' : '出门'}${FIXED_BAD.replace('挑个好时辰', `挑下面的好时辰${ev === 'kaoshi' ? '出门' : ''}`)}。` : ev === 'kaoshi' ? '这天不算好日子；考试、面试的日子定了就照常去，挑下面的好时辰出门。' : ev === 'qiyue' ? '这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。' : '这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。' /* D-0024 第 11 点 */}</p>}
           {/* 第五轮 F-43：面试按「应试赴考」看 */}
           {ev === 'shangren' && <p className="alm-why-note">去面试的，按<a className="dj-inline" href={`#/pick?e=kaoshi&m=${date.slice(0, 7)}&d=${date}`}>「应试赴考」</a>看这一天；这里看的是上任、入职报到。</p>}
           <p className="alm-verdict-sum">{j.zonghe ? (ZANG_EVENTS.has(ev) && !isGood(j) ? `${bk(plainBooks(j.zonghe, levelText(j)))}，${jieLing ? '另外择日的请避开这天' : '这天请避开'}` : bk(plainLead(j.zonghe, levelText(j), { why: whyAll || downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji }), bad: isGood(j) ? (plain?.bad ?? []).filter((r) => !r.startsWith('排序参考') && !/^这天是黑道日/.test(r)).length : 0 /* fix16 B3-03（k22）：只数下面「✕ 不利」里真列出来的（排序参考、不碍事的黑道日在「留意」里） */, up: upNote, pros: isGood(j) ? 0 : (plain?.good.length ?? 0) + (j.zonghe.xz?.good.length ?? 0), first: wgFirst(j) }))) : verdictOf(j)}。</p>

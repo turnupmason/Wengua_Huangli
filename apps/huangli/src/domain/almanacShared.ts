@@ -239,10 +239,33 @@ export const overseas = (at = Date.now()) => new Date(at).getTimezoneOffset() !=
  */
 const CN_TZ = new Set(['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei', 'ROC', '']);
 const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
+/**
+ * 时辰按北京时间排（办事地在国内）还是按手机所在地（D-0024 第 25 点）：当前这一套「我家」记的 where 为准；
+ * 这一套没记过（旧数据、还没填我家）照全站开关 huangli.where（第六轮回归 O-02）。存在本机。
+ */
+let whereMemo: [string | null, string | null, boolean] | null = null;
+export function whereCnStored(): boolean {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    const raw = localStorage.getItem('huangli.jia.v2'), g = localStorage.getItem('huangli.where');
+    if (whereMemo && whereMemo[0] === raw && whereMemo[1] === g) return whereMemo[2];
+    let w: unknown;
+    try {
+      const s = JSON.parse(raw || 'null') as { cur?: unknown; sets?: { where?: unknown }[] } | null;
+      const sets = Array.isArray(s?.sets) ? s!.sets.filter((x) => x && typeof x === 'object') : [];
+      w = sets.length ? sets[Math.min(Math.max(0, Number(s!.cur) || 0), sets.length - 1)].where : undefined;
+    } catch { /* 坏了照全站开关 */ }
+    const cn = w === 'cn' || w === 'local' ? w === 'cn' : g === 'cn';
+    whereMemo = [raw, g, cn];
+    return cn;
+  } catch {
+    return false;
+  }
+}
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
-  try { if (!tz && typeof localStorage !== 'undefined' && localStorage.getItem('huangli.where') === 'cn') return text; } catch { /* 读不到按当地 */ }
+  if (!tz && whereCnStored()) return text; // D-0024 第 25 点：按当前这一套「我家」
   return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
@@ -456,6 +479,15 @@ export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu']);
  * 能用的时辰那一句（服务器 hourCaution）：「这天没有能用的时辰：…」「只有北京时间22时10分以后能用：…」「只有清早 5–7 点、夜里 9–11 点能用：…」。
  * 第一段是卡上要先说的那一句（lateHead）。
  */
+/**
+ * 三娘煞（D-0024 第 17 点）：农历每月初三、初七、十三、十八、廿二、廿七，闽南、台湾一带的民间婚嫁俗忌，收录的古书里没有。
+ * 只在纳采（订婚定亲）、嫁娶的选日子详情和日课单候选卡提醒一句；不进 cautions、不算 sujiDay，等级、先后都不变。
+ */
+export const SANNIANG_DAYS = ['初三', '初七', '十三', '十八', '廿二', '廿七'];
+export function sanniangSay(lunarLabel: string | undefined, ev: string | null | undefined): string {
+  const day = (ev === 'jiaqu' || ev === 'dinghun') && lunarLabel ? SANNIANG_DAYS.find((x) => lunarLabel.endsWith(x)) : undefined;
+  return day ? `这天是农历${day}，闽南、台湾一带婚嫁讲究避「三娘煞」（每月初三、初七、十三、十八、廿二、廿七）；收录的古书里没有这个说法，只是民间讲究，不影响等级和先后，介意的另挑一天。` : '';
+}
 /**
  * 俗忌日（1.26.0，D-0022 第 8、9 点；1.27.0 D-0023 第 11 点扩到除夕初一、辰日的丧事）：民间习俗提醒、闽台通书另列的嫁娶忌、寅日丧事「寅不祭祀」。
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
