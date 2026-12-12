@@ -189,7 +189,9 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   ctx.lineWidth = 8;
   ctx.strokeRect(W / 2 - 190, 570 + dy, 380, 170);
   text(seal.text, 695 + dy, `700 110px ${SERIF}`, seal.color);
-  text(seal.sub, 790 + dy, `36px ${SANS}`, INK2);
+  // fix16 F-23：等级小字长（「等级：平（古书说可以，但这天交节，前后都没有能用的时辰）」）时字号收小，不顶到边框
+  ctx.font = `36px ${SANS}`;
+  text(seal.sub, 790 + dy, `${Math.min(36, Math.floor((36 * (W - 240)) / ctx.measureText(seal.sub).width))}px ${SANS}`, INK2);
   ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
   ctx.fillStyle = INK;

@@ -387,7 +387,8 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz 
               const on = open.has(i);
               return (
                 <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
-                  <summary>{one(b, i)}</summary>
+                  {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
+                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{b.text.split(/(?<=[：、，；。）」])|(?<=——)/).map((s, k) => (s.length <= 12 ? <span key={k} className="alm-nw">{s}</span> : s))}</H>; })() : one(b, i)}</summary>
                   {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
                 </details>
               );

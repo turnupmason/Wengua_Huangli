@@ -1549,7 +1549,8 @@ function PrintSheet({ c, v, kind, onClose, onStyle }: { c: Commission; v: FinalV
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
         <button type="button" onClick={() => window.print()}>打印 / 存为 PDF</button>
-        {kind === 'client' && <button type="button" onClick={saveImage}>{red ? `存成图片（${sheetLabel}，发微信、WhatsApp）` : '存成图片（发微信、WhatsApp）'}</button>}
+        {/* fix16 F-18：「微信」不拆成两行 */}
+        {kind === 'client' && <button type="button" onClick={saveImage}>存成图片（{red && <span className="alm-nw">{sheetLabel}，</span>}<span className="alm-nw">发微信</span>、WhatsApp）</button>}
         {kind === 'client' && (
           <label className="ps-style">
             <input type="checkbox" checked={red} onChange={(e) => onStyle(e.target.checked)} />
