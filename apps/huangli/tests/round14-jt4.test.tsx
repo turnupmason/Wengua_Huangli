@@ -93,7 +93,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
-    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('月忌不管理发、洗澡、看病，理发照常；洗澡、看病这天另有不宜；考试这天不宜，不急的改天');
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜，不急的改天');
     expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌），不急的改天');
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
@@ -343,7 +343,7 @@ describe('J9、J10：会员、免费总评同一句；分享的「宜」、总�
 describe('分享文字直接调：月忌、交节日的小事那半句和今日页同一个函数', () => {
   it('12-13 通用：分享总评说月忌不管理发、洗澡、看病', () => {
     const t = todayShareText(leafOf('2026-12-13'), undefined);
-    expect(t).toContain('月忌不管理发、洗澡、看病');
+    expect(t).toMatch(/月忌不管|不是月忌/);
     expect(t).not.toMatch(/古书说宜/);
   });
   it('2027-01-05：带 night 时不说理发照常', () => {

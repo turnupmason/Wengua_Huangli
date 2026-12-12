@@ -147,11 +147,13 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
     const eb = ex(bad);
     const eo = ex(ok);
     const kb = bad.filter(([id]) => !YUEJI_SMALL.has(id));
+    // 第十轮回归（真 Safari 首屏）：一句说短——照常的说照常，不宜的说「另有原因」（不是月忌），考试照月忌说不宜
+    if (!eb.length && !ex(night).length) return ['理发、洗澡、看病这类小事月忌不管，照常', nightSay, kb.length ? `${L(kb)}这天不宜` : ''].filter(Boolean).join('；') + tail;
     return [
-      eb.length || ex(night).length ? `月忌不管理发、洗澡、看病${eo.length ? `，${L(eo)}照常` : ''}` : '理发、洗澡、看病这类小事月忌不管，照常',
-      eb.length ? `${eo.length ? '' : '但'}${eb.length === YUEJI_SMALL.size ? '这几件' : L(eb)}这天另有不宜` : '',
+      eo.length ? `${L(eo)}照常` : '',
+      eb.length ? `${L(eb)}另有原因不宜（不是月忌）` : '',
       nightSay,
-      kb.length ? `${L(kb)}这天不宜` : '',
+      kb.length ? `${L(kb)}${eb.length ? '也' : '这天'}不宜` : '',
     ].filter(Boolean).join('；') + tail;
   }
   if (!bad.length && !night.length) return '小事、日常出门照常';

@@ -362,7 +362,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   for (const x of o.xph ?? []) {
     const m = /^和(新娘|新郎)（属.）相(刑|破|害)$/.exec(x);
     // fix15 T25（w8）：「和家里人相破」点名是谁（和冲煞一句「冲到妈妈（属龙）」同样写称呼和属相，不写生年）
-    items.push({ code: m ? `x${m[1] === '新娘' ? 'b' : 'g'}${XPH_CODE[m[2]]}` : '', text: m ? `${x}（只提醒）` : `${x.replace(/^和你（/, `和${fam === '家里人' ? '我' : fam}（`)}（只提醒）` });
+    items.push({ code: m ? `x${m[1] === '新娘' ? 'b' : 'g'}${XPH_CODE[m[2]]}` : '', text: m ? `${x}（只提醒）` : `${x.replace(/^和你（/, `和${fam === '家里人' ? '我' : fam}（`)}${/只提醒）$/.test(x) ? '' : '（只提醒）' /* 第十轮回归 g1：括号里已说只提醒的不再补一段 */}` });
   }
   // fix16 B1-15：几条「时辰不要选」合成一句，放在第一条的位置
   const ban = hourBanSay(items.filter((x) => !x.code).map((x) => x.text));
@@ -672,7 +672,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.summary,
     `宜：${yiBody(t)}`,
     jiBody(t) ? `忌：${jiBody(t)}` : '',
-    t.mine ? `（${t.mine}）` : '',
+    t.mine ? `注：${t.mine}。` : '', // 第十轮回归 g1（n1）：里面常带「冲我（属狗）」，外面不再套括号；和分享图「注」一行同
     t.hours ?? '',
     t.chongsha,
     t.fang ? `方位：${t.fang}` : '',

@@ -811,6 +811,8 @@ export const leadOfJia = (jia: Jia): string | undefined => zhuFor(jia)?.who?.[0]
  */
 function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafData; day: string; fam: { name: string; zheng: boolean; gz: string }[]; member?: boolean; free: boolean; onJia?: () => void; taishen?: string; why?: string }) {
   const [jia] = useJia();
+  // 第十轮回归（真 Safari 714 高：冲家里人又犯太岁、有孕妇时宜第一行掉出首屏 9–50px）：冲到人时，太岁、胎神两句收成一行，点开再看（D-0023 第 18 点首屏四样优先）
+  const [more, setMore] = useState(false);
   const today = ymd(new Date());
   const ppl = familyGz(jia, today);
   if (!ppl.length) return <p className="leaf-chong-top">{day}冲属{f.chong}的人。{onJia && <button type="button" onClick={onJia}>填生日，看冲不冲你 ›</button>}</p>;
@@ -848,8 +850,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
         </>
         {/* 第六轮回归 H-01：免费版这一句缩成行内小字，不占两行（矮屏首屏放不下宜栏） */}
         {free && <small className="leaf-taisui">（为什么是会员内容）</small>}
-        {suiLine}
-        {tai}
+        {more || (!suiLine && !tai) ? <>{suiLine}{tai}</> : <button type="button" className="leaf-chong-more" aria-expanded={false} onClick={() => setMore(true)}>{`还有${[suiLine && '太岁', tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>}
         {/* fix16 F-05：「改我家 ›」放在整段最后，不夹在两句中间读成一句 */}
         {edit}
       </p>
