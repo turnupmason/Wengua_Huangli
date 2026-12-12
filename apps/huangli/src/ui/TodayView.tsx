@@ -85,7 +85,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   const [noKid, setNoKid] = useState(() => { try { return localStorage.getItem(NOKID_KEY); } catch { return null; } });
   const kidChip = !!myDay && noKid !== kid!.birth && !ids.includes('manyue') && ids.length < OFTEN_MAX && date <= addDays(myDay, KID_SPAN);
   const shown = kidChip ? ['manyue' as EventId, ...ids] : ids;
-  const { tierOn, failed } = useOften(date, kidChip ? [...ids, 'manyue'] : ids);
+  const { tierOn, failed, loading } = useOften(date, kidChip ? [...ids, 'manyue'] : ids);
   const dropKid = () => { setNoKid(kid!.birth); try { localStorage.setItem(NOKID_KEY, kid!.birth); } catch { /* 私密窗口：只在本页生效 */ } };
   const save = (v: EventId[]) => {
     setIds(v);
@@ -114,7 +114,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   return (
     <section className="today-hero" aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b><span>{day}</span>常看</b></p>
-      <div className="today-quick">
+      <div className="today-quick" aria-busy={loading}>
         <div>
           {/* 第六轮回归 H-26：家里有满月前后的宝宝，「宝宝满月」放在这一排最前（常看的前面），不用横滑；第七轮 J7：也带等级 */}
           {shown.map((id) => {
@@ -361,7 +361,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">半夜了：今天按 {cnDay(date)[0].slice(5)} 算，明天是 {cnDay(addDays(date, 1))[0].slice(5)}。</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol && holMod && region ? holMod.holidayLine(hol, region) : undefined} onJia={openJia} after={z ? <TopHours z={z} date={date} clock={clock} go={go} /> : null} />
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol && holMod && region ? holMod.holidayLine(hol, region) : undefined} onJia={openJia} after={z ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />} />
         <NextGood date={date} onPick={onPick} />
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}

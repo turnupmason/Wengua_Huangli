@@ -58,6 +58,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: |
+          set -o pipefail
           npm run build:app
           npx cap sync ios
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
@@ -65,7 +66,7 @@ jobs:
             2>&1 | tail -40 | tee "$OUT/App编译.log"
       - name: App 装进各机型打开截图
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           test -d "$APP/public"
@@ -79,9 +80,13 @@ jobs:
             xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
             xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true
             xcrun simctl ui "$udid" appearance light 2>/dev/null || true
-            xcrun simctl install "$udid" "$APP" && xcrun simctl launch "$udid" com.wengualabs.huangli
+            xcrun simctl install "$udid" "$APP"
+            xcrun simctl launch "$udid" com.wengualabs.huangli
             sleep 15
             xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-今日.png" && echo "截图：$name" | tee -a "$OUT/App截图.log"
+            # 云端冷启动有时只截到纸色，另存稍后的画面，保留两次结果。
+            sleep 30
+            xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-复看.png"
             xcrun simctl shutdown "$udid"
           done
       - uses: actions/upload-artifact@v4
@@ -124,3 +129,20 @@ jobs:
           name: ios-check
           path: ios-check
           retention-days: 14
+
+      - name: 校验本次模拟器截图与首屏测量
+        if: always()
+        run: |
+          IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
+          for name in "${DEVS[@]}"; do
+            model="${name// /_}"
+            test -s "$OUT/App/$model-今日.png"
+            test -s "$OUT/App/$model-复看.png"
+            test "$(find "$OUT/逐页-Safari/$model" -name '*.png' | wc -l)" -eq 48
+          done
+          # 外部站点不含开发服务器的测量回传。
+          if [[ "$SITE" == http://127.0.0.1:5198/* ]]; then
+            report="$OUT/首屏-真Safari.txt"
+            test "$(awk '/ ✓$/ {if (!seen[$1]++) n++} END {print n+0}' "$report")" -eq "$((36 * ${#DEVS[@]}))"
+            if grep -q '✗' "$report"; then exit 1; fi
+          fi

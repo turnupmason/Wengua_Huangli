@@ -103,7 +103,7 @@ export function useOften(date: string, ids: EventId[], n = 8) {
     return ok && i >= 0 ? ok.days[k]?.tiers[i] : undefined;
   };
   // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
-  return { ok, tierOn, failed: !!key && !ok && !!r.error };
+  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && !!r.error };
 }
 /** 理发、洗澡、看病、考试（plain.ts smallSay 的四件）：「日常照常」那几句按这四件的等级说，和常看的同一份。 */
 const SMALL_IDS: EventId[] = ['titou', 'muyu', 'qiuyi', 'kaoshi'];
@@ -330,7 +330,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
   const mine = z.dataKey === zk && z.data?.date === date ? z.data : null;
   const [y, m, d] = date.split('-').map(Number);
   const wd = weekday(date);
-  const same = f?.date === date;
+  const loading = !f && !error;
   // 交节、中气当天（撕页有节气名）才要算时刻
   const jiaojieOf = useJiaojie(!!f?.jieqi || overseas());
   const day = date === ymd(new Date()) ? '今天' : '这天';
@@ -424,7 +424,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
     </>
   ) : null;
   return (
-    <article className={`leaf ${same ? '' : 'is-loading'}`} aria-busy={!same}>
+    <article className={`leaf ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       <div className="leaf-ring" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
       </div>

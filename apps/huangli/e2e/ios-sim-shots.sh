@@ -42,6 +42,11 @@ for name in "${DEVS[@]}"; do
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
   xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8
+  # 云端首次打开可能停在 Safari 起始页。先预热本次构建，避免第一张就抓到起始页。
+  if [ -n "${FOLD_LOG:-}" ]; then
+    xcrun simctl openurl "$udid" "${APP}#/today" & op=$!
+    sleep 30; kill "$op" 2>/dev/null
+  fi
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
     case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac

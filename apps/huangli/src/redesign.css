@@ -795,3 +795,8 @@ html.preview-open { overflow: hidden; }
   .app .today-page .leaf-body { padding-block: 5px; }
   .app .today-page .leaf-hours > button { padding-block: 2px; }
 }
+
+/* 弱网时先留出宜忌的位置，避免分享和时辰短暂进入首屏。 */
+.today-main .leaf.is-loading { min-height: min(100svh, 48rem); }
+.today-quick[aria-busy="true"] .is-often:not(:has(b))::after { content: ''; display: inline-block; width: calc(1.5em + 14px); font-size: var(--fs-xs); }
+.today-main .leaf-hours-space { min-height: 44px; margin: 4px 0 0; }

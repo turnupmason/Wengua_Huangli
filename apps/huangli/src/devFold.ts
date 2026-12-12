@@ -43,7 +43,12 @@ if (tag && jia !== null) {
   };
   // 等宜忌出来再量（开发服务器头回编译慢）；最多等 20 秒
   const t0 = Date.now();
-  const wait = () => (document.querySelector('.leaf-yiji') || Date.now() - t0 > 20000 ? setTimeout(measure, 1500) : setTimeout(wait, 300));
+  const wait = () => {
+    const ready = document.querySelector('.leaf-yiji') && document.querySelector('.leaf-hours button')
+      && document.querySelector('.today-quick[aria-busy="false"]') && document.fonts.status === 'loaded';
+    if (ready || Date.now() - t0 > 20000) setTimeout(measure, 1500);
+    else setTimeout(wait, 300);
+  };
   wait();
 }
 export {};
