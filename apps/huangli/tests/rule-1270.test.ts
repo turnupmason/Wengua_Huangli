@@ -171,6 +171,7 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     expect(nearFirst(m.filter((x) => ['上吉', '次吉', '平'].includes(tierOf(x))))[0].date).not.toBe('2026-12-08');
   });
   it('大年初一看病照建议说法', () => {
+    expect(day('qiuyi', '2027-02-06').cautions.join()).toContain('不要因择日推迟');
     expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('俗说大年初一不看病，急病照看'))).toBe(true);
   });
 });

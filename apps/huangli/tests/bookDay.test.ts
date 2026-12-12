@@ -143,3 +143,10 @@ describe('第三轮 P-02 禽星喜忌只留与宜忌有关的句子', () => {
     for (const es of days) expect(pick(es, '《宿曜经》').plain).not.toMatch(/裁新衣会(生病|遭)/);
   });
 });
+
+it('董公细判未明确等级时不推断为慎用', () => {
+  const day = pick(bookDay(2026, 5, 17, tables), '《董公选择日要览》');
+  expect(day.title).toContain('—');
+  expect(day.plain).toContain('吉凶没有明确标注');
+  expect(day.plain).not.toContain('要谨慎');
+});

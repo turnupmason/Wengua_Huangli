@@ -64,6 +64,9 @@ div.pro-warn p { margin: 0; }
 @media print {
   .pro-print.print-wrap { display: block; }
   .pro-print .ps-table thead { break-inside: avoid; }
+  /* 横排客户单尽量让最后一项与签章同页。 */
+  .pro-print .print-sheet:not(.ps-check) .ps-table,
+  .pro-print .print-sheet:not(.ps-check) .ps-table tbody tr:last-child { break-after: avoid; }
   /* 长备注允许跨页，否则首行会连表头一起被推到第二页。 */
   .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
 }

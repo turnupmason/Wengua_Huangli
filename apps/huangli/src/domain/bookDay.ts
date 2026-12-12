@@ -45,7 +45,8 @@ function levelSay(v: string): string {
   if (/^(上吉|大吉)$/.test(v)) return '很好';
   if (/^(吉|次吉|又次吉|小吉|可用|小用)$/.test(v)) return '还可以';
   if (v === '平') return '平常';
-  if (/^(慎用|疑|—)$/.test(v)) return '要谨慎';
+  if (v === '—') return '的吉凶没有明确标注';
+  if (/^(慎用|疑)$/.test(v)) return '要谨慎';
   if (v === '按日干支分别论断') return '要看日干支，书里这个干支没有单列';
   return '不好';
 }
@@ -102,7 +103,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       book: '《董公选择日要览》',
       title: `${MON[mon - 1]}月「${day.jianchu}」日：${g?.level ?? verdict}`,
       // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
-      plain: `董公说这天${levelSay(g?.level ?? verdict)}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(g?.level ?? verdict)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
+      plain: `${(g?.level ?? verdict) === '—' ? '表中这天' : '董公说这天'}${levelSay(g?.level ?? verdict)}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(g?.level ?? verdict)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },

@@ -177,7 +177,7 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
     if (f.festival === '除夕') out.push('民间习俗：除夕在家团圆守岁，一般不办喜事（只提醒，等级不变）');
   }
   // 1.27.0（D-0023 第 11 点，F-65）：照建议的说法
-  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：俗说大年初一不看病，急病照看；不急的可以挪一挪（只提醒，等级不变）');
+  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：俗说大年初一不看病，急病照看；就医请按医生安排，不要因择日推迟（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-36、F-86）：除夕、大年初一与彭祖辰日的丧事只提醒，「最近能用」有别的日子时不挑这几天
   if (SANGSHI.has(event)) {
     if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}一般不出殡、不办丧事，闽南等地年关尤其避开（只提醒，等级不变）`);

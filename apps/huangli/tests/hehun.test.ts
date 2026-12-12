@@ -140,3 +140,13 @@ describe('八字合婚（B080）', () => {
     }
   });
 });
+
+it('日支、生月均冲时不把另一处冲当成合，缺时刻说明核对范围', () => {
+  const r = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1970, m: 12, d: 16, hh: null }, tables, 2026, '2026-12-12');
+  const short = r.items.find(i => i.method === '八字对看')!.short;
+  expect(short).toContain('生日、生月相冲');
+  expect(short).not.toContain('也有相合之处');
+  expect(r.summary).toContain('缺时刻的一方只核对了日柱');
+  expect(r.items.find(i => i.method === '生日里的婚姻忌讳')!.text).toContain('未核对孤鸾');
+  expect(JSON.stringify(r.items)).not.toContain('十二个农历月');
+});
