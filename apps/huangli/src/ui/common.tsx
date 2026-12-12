@@ -266,7 +266,7 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord, markAll, tip, t
           shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => {
             // 第六轮 D-0023 第 19 点（A-23）：宜栏照书不动；选日子能查的事按这件事合看不到「次吉」的，旁边小字写出来并可点过去
             const t = tier?.(x);
-            return <li key={x}>{showLabel(x)}{OLD_NAME[x] && <small>（{OLD_NAME[x]}）</small>}{!many && !tagMany && mark?.includes(x) && <em className="leaf-yi-mark">{markWord?.(x)}</em>}{!tagMany && t && !['上吉', '次吉'].includes(t.tier) && <button type="button" className="leaf-yi-tier" onClick={t.go}>按这件事合看：{t.tier} ›</button>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>;
+            return <li key={x}>{showLabel(x)}{OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <span key={w} className="alm-nw">{i ? '' : '（'}{w}{i < a.length - 1 ? '、' : '）'}</span>)}</small>}{/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && !tagMany && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}{!tagMany && t && !['上吉', '次吉'].includes(t.tier) && <><span className="sr">；</span><button type="button" className="leaf-yi-tier" onClick={t.go}>按这件事合看：{t.tier} ›</button></>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>;
           })}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
@@ -277,7 +277,7 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord, markAll, tip, t
         {!tagMany && tagged.length > 0 && tagWhy && <p className="leaf-ji-note">{tagWhy}。</p>}
         {fold && (
           <button type="button" className="leaf-more" onClick={() => setAll(!all)} aria-expanded={all}>
-            {all ? '收起' : first === 0 ? `看书上列的 ${items.length} 项` : `展开全部 ${items.length} 项`}
+            {/* fix16 F-19：「展开全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : <><span className="alm-nw">{first === 0 ? '看书上列的' : '展开全部'}</span> {items.length}{'\u00a0'}项</>}
           </button>
         )}
       </div>
@@ -838,19 +838,21 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
           {chongSay(fam, f.chong, day, minorOf(jia, fam, leadOfJia(jia)), true)}
           {also.length > 0 && `；${also.map((x) => x.name).join('、')}${yr}也${also[0].kind === '值' ? '是本命年' : '冲太岁'}`}。
         </>
-        {edit}
         {/* 第六轮回归 H-01：免费版这一句缩成行内小字，不占两行（矮屏首屏放不下宜栏） */}
         {free && <small className="leaf-taisui">（为什么是会员内容）</small>}
         {suiLine}
         {tai}
+        {/* fix16 F-05：「改我家 ›」放在整段最后，不夹在两句中间读成一句 */}
+        {edit}
       </p>
     );
   }
   return (
     <p className="leaf-chong-top">
-      {day}不冲{noChongWho(jia)}{why ? `；宜栏几件对${setWho(jia) === '你' ? '你' : setWho(jia)}不太合适` /* fix16 A01：首屏这一块少半行 */ : ''}。{edit}
+      {day}不冲{noChongWho(jia)}{why ? `；宜栏几件对${setWho(jia) === '你' ? '你' : setWho(jia)}不太合适` /* fix16 A01：首屏这一块少半行 */ : ''}。
       {suiLine}
       {tai}
+      {edit}
     </p>
   );
 }

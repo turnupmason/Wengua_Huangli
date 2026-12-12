@@ -189,7 +189,7 @@ function TopHours({ z, date }: { z: AlmanacZiliao; date: string }) {
   const allAfter = jieAfter(z.hours);
   const offAfter = !jieAfter(hours) && allAfter ? off0.find((o) => allAfter.includes(`${o.zhi}时可用`)) : undefined;
   const text = line ?? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours).replace('；交节以后也没有吉的', offAfter ? `；${allAfter.replace('可用', '')}冲${offAfter.who}，也避开` : '；交节以后也没有吉的') : '好时辰：这天没有吉的时辰');
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>{text}{off.length > 0 && line ? `；${offSay(off)}` : ''} ›</button></p>;
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: 'smooth' })}>{text}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button></p>;
 }
 /** 交节当天、跨交节那个时辰后段能用的（服务器 notes「亥时有一部分在北京时间22时10分交小寒之前」）：「22:10 以后亥时可用」。 */
 const jieAfter = (hours: ZiliaoHour[]) => {
@@ -279,9 +279,18 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     requestAnimationFrame(() => {
       const d = document.querySelector<HTMLDetailsElement>('.today-jia details.alm-jia');
       if (d) d.open = true;
-      (d ?? document.querySelector('.today-jia'))?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      const el = d ?? document.querySelector('.today-jia');
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      // fix16 F-07：只填生日的小表单，生日框和「保存」一起留在底栏以上（填了日期下面多一行「即…」，多留 40px）；整张表单放不下一屏的（改我家）照旧从头看
+      const bar = document.querySelector('.app-tabbar');
+      const lim = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
+      const b = el?.querySelector('input[name=birth]')?.getBoundingClientRect();
+      const s = el?.querySelector('.alm-jia-save')?.getBoundingClientRect();
+      if (el && b && s && s.bottom - b.top + 40 < lim - 84) document.scrollingElement?.scrollTo?.({ top: Math.max(scrollY + el.getBoundingClientRect().top - 84, scrollY + s.bottom + 40 - lim), behavior: 'smooth' });
     });
   };
+  // fix16 F-08：保存后回到「今天冲不冲你」那一句，看得到结果（原来停在表单处，那一句在屏幕上方看不见）
+  const savedJia = () => setTimeout(() => document.querySelector('.leaf-chong-top')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }), 60);
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
   const [jia] = useJia();
@@ -331,7 +340,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
         {!jiaOpen && <SetSwitch />}
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
-        {jiaOpen && <div className="today-jia"><JiaCard lite /></div>}
+        {jiaOpen && <div className="today-jia"><JiaCard lite onSaved={savedJia} /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
         {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu"><b>节俗</b>{s.now}{leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : ''}</p>)}
         <TodayShare date={date} z={z} yiTier={yiTier} />

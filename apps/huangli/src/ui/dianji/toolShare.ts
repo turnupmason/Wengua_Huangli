@@ -44,6 +44,13 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
       cur += ch;
       continue;
     }
+    // fix16 F-22：括号里的短注（「（农历冬月初六）」）不从中间断开，整段挪到下一行
+    const open = cur.lastIndexOf('（');
+    if (open > 0 && !cur.includes('）', open) && cur.length - open <= 8) {
+      rows.push(cur.slice(0, open));
+      cur = cur.slice(open) + ch;
+      continue;
+    }
     if (NO_HEAD.test(ch) && cur.length > 1) {
       rows.push(cur.slice(0, -1));
       cur = cur.slice(-1) + ch;

@@ -628,3 +628,39 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .app-tabbar { transition: visibility 0s linear 0.4s; }
 .app .dj-fab { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
 .app .alm-bar { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
+/* ---------- fix16 F 组（第七轮修复后回归「显示坏了」，创始人授权本会话只修坏掉的，不改样子） ---------- */
+/* F-01：好时辰折两行时两行一样长，不剩孤零零的「›」「巳时 ›」 */
+.app .leaf-hours > button { text-wrap: balance; }
+@media (max-width: 680px) {
+  /* F-02：好时辰折行时按钮按字的实际高度撑开（原来上下 -6px 只够一行字，两行字压到冲框上） */
+  .app .today-page .leaf-hours > button { padding-block: 6px; }
+  /* F-02、F-03：冲框与好时辰之间留 6px，「改我家 ›」与好时辰的点按区不再上下叠 */
+  .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 6px; }
+}
+/* F-03：「改我家 ›」点按区仍 32 高，往上让、不往下伸到好时辰（字的位置不动） */
+.app .leaf-chong-top button.leaf-chong-edit { padding-top: 8px; margin: -10px 0 -2px 6px; }
+/* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
+.app .app-brand .nm-dot { font-family: 'Noto Serif SC', var(--hd); }
+/* F-09b：免费预告里等级字（「上吉」）是行内块，后面的「。」会掉到下一行行首；它本来就没有边框、底色，改回行内 */
+.app .alm-teaser .seal { display: inline; }
+/* F-14：节气、节日名不从中间拆开（「小／寒」）：只在空格处折行，实在放不下才拆（F-13、F-24 在 common.tsx、Markdown.tsx 按标点分成不折行的小段：WebKit 的 keep-all 不认中文标点处可折） */
+.app .leaf-week-fest { word-break: keep-all; overflow-wrap: anywhere; }
+/* F-16：点按区不上下叠。今日「最近的好日子」几件折成几行时，行距按 44px 点按区排；
+   「关于××，先看这几句」展开后与下面第一行里的链接隔开；典籍首页两句各带链接的分两行 */
+.app .today-next:has(button + button) { line-height: 3; }
+.app .today-next:has(button + button) small { line-height: 1.6; }
+.app .alm-notes[open] > summary { margin-bottom: 10px; }
+.app .pro-intro .dj-intro-2 { display: block; margin-top: 0.75em; }
+/* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
+.app .alm-cell .alm-mv { top: 4px; left: 7px; right: auto; font-size: min(var(--fs-sm), 12px); }
+.app .alm-cell.lv-top .alm-mv { color: var(--on-ji); }
+/* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
+.app .leaf-yiji > .leaf-xiang { padding-inline: 18px; }
+/* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
+.app .alm-jia:not([open]) { padding-bottom: 4px; }
+/* F-20：日课单、核对单页窄屏横向多出 2px：网格这一列按最宽按钮撑大到 388px（屏宽 370），改为不超出页面宽 */
+.app .print-wrap { grid-template-columns: minmax(0, 1fr); }
+/* F-15：交节日子时「前一天 23–01」折两行时居中，不贴出格子左边 */
+.app .zl-clock li > span { text-align: center; }
+/* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
+html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 13px; }
