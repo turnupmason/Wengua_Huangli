@@ -91,12 +91,15 @@ const WANG_DOWN = new Set<EventId>(['anzang', 'chubin']);
 
 const KS = KAISHAN.years as Record<string, { 岁破: string; 三煞: string; 坐煞: string; 年克山家: string; 冬至后年克山家: string; 阴府太岁: string }>;
 
+/** 冬至后变运的金山（年表写作乾亥兑丁）。 */
+const JIN_SHAN = '乾亥兑丁';
 function afterDongzhi(date: string, f: DayFacts): boolean {
   if (f.monthNo === 12) return true;
   if (f.monthNo !== 11) return false;
   const [y, m] = date.split('-').map(Number);
   if (m === 1) return true;
-  const dz = Solar.fromYmd(y, 12, 1).getLunar().getJieQiTable()['冬至'] as { toYmd(): string };
+  // 1.29.0（D-0025 第 2 条，程序错）：本年年底的冬至键名是 DONG_ZHI；「冬至」是上一年的冬至（原来大雪到冬至前一天被当成冬至后）
+  const dz = Solar.fromYmd(y, 12, 1).getLunar().getJieQiTable()['DONG_ZHI'] as { toYmd(): string };
   return date >= dz.toYmd();
 }
 
@@ -107,7 +110,10 @@ export function shanNianSha(shan: string, date: string, f: DayFacts): string[] {
   // 1.26.0（D-0022 第 15 点）：岁破只按本山。《协纪》年表（卷十四起）「岁破午」只列一支，不并同宫的干维山（双山只用于五行、通天窍）
   if (y.岁破 === shan) out.push(`岁破（${f.yearZhi}年冲${shan}）`);
   if (y.三煞.includes(shan) || y.坐煞.includes(shan)) out.push(`坐三煞（${f.yearGanzhi}年三煞在${y.三煞}、坐煞${y.坐煞}）`);
-  const ke = [...y.年克山家, ...(afterDongzhi(date, f) ? y.冬至后年克山家 : '')].map((c) => GUA_SHAN[c] ?? c);
+  // 1.29.0（D-0025 第 2 条，R-YXJ-1S0-002）：金山（乾亥兑丁）冬至后墓运已改——冬至到立春前一天只按冬至后的新运判年克（换用，不两套一起算）；
+  // 《协纪》卷二墓龙变运按语「岁君未更而墓运已改」，《鳌头》卷九丙午「乾亥兌丁山冬至後不剋」。其余二十山不变运
+  const dzAfter = afterDongzhi(date, f);
+  const ke = (dzAfter ? [...[...y.年克山家].filter((c) => !JIN_SHAN.includes(c)), ...y.冬至后年克山家] : [...y.年克山家]).map((c) => GUA_SHAN[c] ?? c);
   if (ke.includes(shan)) out.push(`年克山家（${f.yearGanzhi}年）`);
   const yin = [...y.阴府太岁].filter((g) => NAJIA[g].includes(shan));
   if (yin.length) out.push(`阴府太岁（${f.yearGanzhi}年在${y.阴府太岁}）`);

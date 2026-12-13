@@ -10,7 +10,8 @@ import { HUIBI_HOME, ZHENG_BAZUO, b050Hour, b050Of, huibiOf, sanji, sanOf, zuoxi
 import { eventMonth } from '../server/almanac';
 import { duizhaoOf } from '../server/duizhao';
 import { shichenOf } from '../server/shichen';
-import { xiangzhuOf } from '../server/xiangzhu';
+import { shanNianSha, xiangzhuOf } from '../server/xiangzhu';
+import nianke from './fixtures/nianke-1290.json';
 import { dayFacts, jieInHours, judge, oldMonthFacts } from '../server/yuxiaji';
 import { EVENT_GROUPS, EVENT_LIST, PICK_COUNT, RULESET, SHOW_LABEL, ruleOf, type EventId } from '../src/domain/almanacShared';
 import { searchEvents } from '../src/domain/eventSearch';
@@ -54,6 +55,42 @@ describe('第 1 条：三级口径助手', () => {
     const k = day('anzang', '2027-01-08'); // 开日：降一等
     expect(has(k.zonghe!.why, '开日')).toBe(true);
     expect(tierTrace(k).exact).toBe(true);
+  });
+});
+
+describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年年底（DONG_ZHI）', () => {
+  const ke = (shan: string, d: string) => shanNianSha(shan, d, dayFacts(d)).some((x) => x.startsWith('年克'));
+  it('丙午年（年克乾亥兑丁，冬至后不克）：冬至前一天仍克，冬至当天起到立春前一天不克', () => {
+    for (const s of ['丁', '酉', '乾', '亥']) {
+      expect(ke(s, '2026-12-07'), `${s} 大雪`).toBe(true);
+      expect(ke(s, '2026-12-21'), `${s} 冬至前一天`).toBe(true);
+      expect(ke(s, '2026-12-22'), `${s} 冬至`).toBe(false);
+      expect(ke(s, '2027-02-03'), `${s} 立春前一天`).toBe(false);
+    }
+    // 丁未年（2027-02-04 立春起）年克水土山，与这四山无关
+    expect(ke('乾', '2027-02-04')).toBe(false);
+    // 别的山不变运：丙午年年克只在四金山，子山整年不克
+    expect(ke('子', '2026-12-25')).toBe(false);
+  });
+  it('己酉年（冬至后克那一类）：只从真正的冬至起克，大雪到冬至前一天不再误判', () => {
+    expect(ke('乾', '2029-12-07')).toBe(false);
+    expect(ke('乾', '2029-12-20')).toBe(false);
+    expect(ke('乾', '2029-12-21')).toBe(true);
+    expect(ke('乾', '2030-02-03')).toBe(true);
+  });
+  it('四山竖造、安葬逐日变化都由这一条解释：丙午年冬至到立春前 51 个、2029 年大雪到冬至前一天 32 个，只会变好', { timeout: 300_000 }, () => {
+    const ch = nianke.changes as unknown as Record<string, [string, string]>;
+    const T = ['上吉', '次吉', '平', '凶', '大凶'];
+    let a = 0, b = 0;
+    for (const [k, [was, now]] of Object.entries(ch)) {
+      const [shan, ev, d] = k.split('|');
+      expect(day(ev as Ev, d, ev === 'anzang' ? { fen: shan } : { shan }).zonghe!.tier, k).toBe(now);
+      expect(T.indexOf(now) < T.indexOf(was), k).toBe(true);
+      if (d >= '2026-12-22' && d <= '2027-02-03') a++;
+      else if (d >= '2029-12-07' && d <= '2029-12-20') b++;
+      else throw new Error(`解释不了：${k}`);
+    }
+    expect([a, b]).toEqual([51, 32]);
   });
 });
 
@@ -200,9 +237,11 @@ describe('第 14、15 条：搬家出火与营造等各事', () => {
     const d = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)).find((x) => has(b5('banjia', x).veto, '瘟入'))!;
     expect(has(b5('chuhuo', d).veto, '瘟入')).toBe(true);
   });
-  it('入宅周堂值凶《永吉》同说不能用；出火的受死只本书说降一等', () => {
+  it('周堂类（入宅、安香、安门、开市）最多降一等，《永吉》同说也不升为不能用（D-0025 追加）；出火的受死只本书说降一等', () => {
     const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10));
-    expect(days.some((d) => has(b5('banjia', d).veto, '入宅周堂'))).toBe(true);
+    expect(days.some((d) => has(b5('banjia', d).down, '入宅周堂'))).toBe(true);
+    for (const e of ['banjia', 'chuhuo', 'anmen', 'kaiye'] as EventId[]) expect(days.some((d) => has(b5(e, d).veto, '周堂')), e).toBe(false);
+    expect(day('banjia', '2026-12-08').zonghe!.tier).toBe('平'); // 1.28.0 次吉；入宅周堂值刑只降一等
     expect(days.some((d) => has(b5('chuhuo', d).down, '受死'))).toBe(true);
   });
   it('两书相反的只提醒：开池塘开日、装机器平日', () => {
@@ -271,8 +310,8 @@ describe('第 17 条：丧葬新入口', () => {
  *   剋择三级（交节前按上个月）：交节当天，交节以前按上个月这天犯了《剋择讲义》的项，时段里能用的时辰没了，最多「平」。
  * 做寿材不再认各书的「生坟」（第 17 条拆入口）没有单独引起变化（下面不另列一类即证）。
  */
-const WHY_1290: Record<string, number> = { 剋择三级: 1472, 按事忌时: 6, '剋择三级+按事忌时': 1, '剋择三级（交节前按上个月）': 1 };
-const N_1290 = 1480;
+const WHY_1290: Record<string, number> = { 剋择三级: 1471, 按事忌时: 6, '剋择三级+按事忌时': 1, '剋择三级（交节前按上个月）': 1 };
+const N_1290 = 1479;
 describe('1.29.0 相对 1.28.0：每个变化都由某一条解释（计数）', () => {
   const NEW = ['shigu', 'libei', 'anling', 'shengji'];
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);

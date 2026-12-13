@@ -161,7 +161,7 @@ const SIFEI_VETO: Item = { name: '正四废', grade: '大凶勿用／俗忌勿�
 const WENRU = [[0, 6], [0, 5], [3, 4], [25, 27], [24, 26], [23, 25], [0, 20], [27, 19], [17, 18], [0, 13], [0, 12], [0, 11]];
 const wenru = (f: DayFacts) => WENRU[m0(f)].includes(f.lunarDay);
 const JUEYAN = (f: DayFacts) => ['丁卯', '甲子', '癸酉', '庚午'][m0(f) % 4] === f.ganzhi;
-/** 入宅周堂（书页 459，16 日一轮）、安香周堂（8 日一轮）：○吉●凶。 */
+/** 入宅周堂（书页 459，16 日一轮）、安香周堂（8 日一轮）：○吉●凶。周堂类（入宅、安香、安门、开市）最多降一等，他书同说也不升为不能用（创始人 2026-12-12 D-0025 追加）。 */
 const RUZHAI_ZT = { 30: '清道阶徙盛亡福严福耗武民王离财刑', 29: '王民武耗福严福亡盛徙阶道清刑财离' } as Record<number, string>;
 const ANXIANG_ZT = { 30: '安利天害杀富师灾', 29: '天利安灾师富杀害' } as Record<number, string>;
 export const ruzhaiZt = (f: DayFacts) => RUZHAI_ZT[f.lunarMonthDays === 30 ? 30 : 29][(f.lunarDay - 1) % 16];
@@ -209,7 +209,7 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
     { name: '受死日', grade: '俗忌不用', san: '俗', hit: shousi, also: '《鳌头通书》《象吉通书》' },
     { name: '天火日', grade: '俗忌不用', san: '俗', hit: TIANHUO, also: (f) => (f.monthNo % 2 === 1 ? '《永吉通书》《鳌头通书》' : null) },
     { name: '正绝烟', grade: '俗忌勿用', san: '俗', hit: JUEYAN, also: '《永吉通书》' },
-    { name: '入宅周堂', grade: '●凶', san: '俗', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: '《永吉通书》', say: '入宅周堂值凶' },
+    { name: '入宅周堂', grade: '●凶；周堂是轮值俗例，最多降一等', san: '俗', act: 'down', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: '《永吉通书》', say: '入宅周堂值凶' },
   ],
   chuhuo: [
     { name: '瘟入日', grade: '大凶不用', san: '大', hit: wenru },
@@ -217,7 +217,7 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
     { name: '受死日', grade: '俗忌勿用', san: '俗', hit: shousi },
     { name: '天火日', grade: '避忌勿用', san: '俗', hit: TIANHUO },
     { name: '正绝烟', grade: '俗忌勿用', san: '俗', hit: JUEYAN },
-    { name: '安香周堂', grade: '●凶', san: '俗', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: '《永吉通书》《鳌头通书》', say: '安香周堂值凶' },
+    { name: '安香周堂', grade: '●凶；周堂是轮值俗例，最多降一等', san: '俗', act: 'down', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: '《永吉通书》《鳌头通书》', say: '安香周堂值凶' },
   ],
   // 第 15 条
   dongtu: [
@@ -232,11 +232,11 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
     { name: '丁巳赤帝死日', grade: '俗忌勿用', san: '俗', hit: (f) => f.ganzhi === '丁巳', also: '《鳌头通书》《选择》' },
   ],
   chaiwu: [{ name: '受死日', grade: '俗忌勿用', san: '俗', hit: shousi, also: '《选择》' }, { name: '太岁堆黄年', grade: '忌拆卸', san: '俗', hit: (f) => DUIHUANG.has(f.yearGanzhi) }],
-  anmen: [{ name: '灭门日', grade: '俗忌勿用', san: '俗', hit: (f) => MIEMEN[m0(f)] === f.zhi, also: '《鳌头通书》' }, { name: '安门周堂值争讼', grade: '凶', san: '俗', hit: (f) => menZt(f) === '争讼' }],
+  anmen: [{ name: '灭门日', grade: '俗忌勿用', san: '俗', hit: (f) => MIEMEN[m0(f)] === f.zhi, also: '《鳌头通书》' }, { name: '安门周堂值争讼', grade: '凶', san: '俗', act: 'down', hit: (f) => menZt(f) === '争讼' }],
   kaiye: [
     { name: '受死日', grade: '大凶勿用', san: '大', hit: shousi },
     { name: '亡赢失本', grade: '忌勿用', san: '俗', hit: (f) => WANGYING[m0(f)] === f.ganzhi, also: '《鳌头通书》' },
-    { name: '开市周堂值债木、争讼', grade: '凶', san: '俗', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: `开市周堂值凶` },
+    { name: '开市周堂值债木、争讼', grade: '凶', san: '俗', act: 'down', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: `开市周堂值凶` },
     SIFEI_VETO,
   ],
   anzao: [{ name: '丁日', grade: '俗忌勿用（彭祖百忌）', san: '俗', hit: (f) => f.gan === '丁', also: '《象吉通书》《选择》' }, { name: '修灶凶日', grade: '修灶凶', san: '俗', hit: (f) => [7, 15, 27].includes(f.lunarDay), also: '《选择》' }, SIFEI_VETO],
