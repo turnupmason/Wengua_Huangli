@@ -284,7 +284,7 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord, markAll, tip, t
           shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => {
             // 第六轮 D-0023 第 19 点（A-23）：宜栏照书不动；选日子能查的事按这件事合看不到「次吉」的，旁边小字写出来并可点过去
             const t = tier?.(x);
-            return <li key={x}>{showLabel(x)}{x === '祈福还愿' ? <small>（据《玉匣记》）</small> : OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <span key={w} className="alm-nw">{i ? '' : '（'}{w}{i < a.length - 1 ? '、' : '）'}</span>)}</small>}{/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && !tagMany && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}{!tagMany && t && !['上吉', '次吉'].includes(t.tier) && <><span className="sr">；</span><button type="button" className="leaf-yi-tier" onClick={t.go}>按这件事合看：{t.tier} ›</button></>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>;
+            return <li key={x}>{showLabel(x)}{x === '祈福还愿' ? <small>{/* 书名不拆成「《玉匣／记》」 */}（据<span className="alm-nw">《玉匣记》）</span></small> : OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <span key={w} className="alm-nw">{i ? '' : '（'}{w}{i < a.length - 1 ? '、' : '）'}</span>)}</small>}{/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && !tagMany && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}{!tagMany && t && !['上吉', '次吉'].includes(t.tier) && <><span className="sr">；</span><button type="button" className="leaf-yi-tier" onClick={t.go}>按这件事合看：{t.tier} ›</button></>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>;
           })}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
@@ -573,6 +573,18 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
       </div>
       {f ? (
         <>
+          {/* U-15（w9）：冲到新郎、宅主这些主事人的那一句紧跟结论，不压到宜忌整栏下面 */}
+          {sideOn && (() => {
+            const [host, rest] = [sideHost, sideRest];
+            return (
+              <>
+                {host.length > 0 && <p className="leaf-mine is-warn">{day}冲{host[0].name}（属{f.chong}）：{event === 'anchuang' || event === 'anzao' ? `${eventLabel(event)}照老规矩看女主人（${host[0].name}）的出生年` : `这件事按${host[0].name}的出生年看`}，冲到{host[0].name}最多只算凶。</p>/* fix16 B1-20：安床不是「为王太太办的事」 */}
+                {/* fix15 T20：和今日页、结论那一句同一说法（正冲照写，不主事只作提醒） */}
+                {rest.length > 0 && <p className="leaf-mine is-warn">{chongSayEv(rest, f.chong, day, rest.map((h) => h.name), chongEv ?? event /* 第十轮回归 g2：满月前的日子按通用看，冲到爸妈仍按满月酒说要到场 */, zhuFor(jia)?.who)}{foldYiji ? '（丧事按过世的人看，不影响等级）' : '，不影响等级'}。</p>}
+              </>
+            );
+          })()}
+          {partners.length > 0 && <p className="leaf-mine is-warn">{partnerSay(partners, f.chong, day)}</p>}
           {(() => {
             const yj = (
               <div className="leaf-yiji">
@@ -596,17 +608,6 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           {/* 会员没有「按你家另算」那一行时（婚嫁看新人、只填了长辈），冲到家里谁也提醒一句（D-0021 第 23 点，F-35：婚期冲不冲主婚的父母；不降等） */}
           {/* 第五轮 B-04、B-13：按新房、为孩子办时那一行不点名，冲到家里谁（长辈、办酒的大人）也另提醒一句 */}
           {/* 第六轮 A-05（D-0023 第 5 点）：这件事就是为他办的（如为孩子办满月酒），冲他最多只算凶；冲到别人只提醒，不降等 */}
-          {sideOn && (() => {
-            const [host, rest] = [sideHost, sideRest];
-            return (
-              <>
-                {host.length > 0 && <p className="leaf-mine is-warn">{day}冲{host[0].name}（属{f.chong}）：{event === 'anchuang' || event === 'anzao' ? `${eventLabel(event)}照老规矩看女主人（${host[0].name}）的出生年` : `这件事按${host[0].name}的出生年看`}，冲到{host[0].name}最多只算凶。</p>/* fix16 B1-20：安床不是「为王太太办的事」 */}
-                {/* fix15 T20：和今日页、结论那一句同一说法（正冲照写，不主事只作提醒） */}
-                {rest.length > 0 && <p className="leaf-mine is-warn">{chongSayEv(rest, f.chong, day, rest.map((h) => h.name), chongEv ?? event /* 第十轮回归 g2：满月前的日子按通用看，冲到爸妈仍按满月酒说要到场 */, zhuFor(jia)?.who)}{foldYiji ? '（丧事按过世的人看，不影响等级）' : '，不影响等级'}。</p>}
-              </>
-            );
-          })()}
-          {partners.length > 0 && <p className="leaf-mine is-warn">{partnerSay(partners, f.chong, day)}</p>}
           {/* 免费版填了「我家」：只给一句「这天冲不冲你家」，不给理由（D-0021 第 24 点，B-33、H-13、H-16） */}
           {/* fix16 B2-08d（r6·y4）：考试、理发这类只看去办的人，和会员同一口径（fix15 T19）：冲到家里别人只在冲煞一栏列，这里不单独一行 */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
@@ -871,6 +872,10 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
   const tai = taishen ? <small className="leaf-taisui">胎神{taishen.split('；')[0].replace(/。$/, '').replace(/（[^）]*）/g, '') /* fix16 A01：首屏不带「石碓（舂米的石臼）」这类注解，下面方位栏照写 */}。</small> : null;
   // 第六轮 B-06、H-39：填过以后今日页也能改「我家」（勾孕妇、改生日），不用跑去选日子页
   const edit = onJia && <button type="button" className="leaf-chong-edit" onClick={onJia}>改我家 ›</button>;
+  // 太岁、本命年、胎神的提醒收成一个按钮：冲到家里人时才收（第十一轮回归 h2）；不冲时照列（H-04、H-28：胎神要在首屏）
+  const moreBtn = (cls = '') => <button type="button" className={`leaf-chong-more${cls}`} aria-expanded={false} onClick={() => setMore(true)}>{`还有${[suiLine && (cho.length || lightBy.length ? '太岁' : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>;
+  const shown = more || (!suiLine && !tai);
+  const fold = shown ? <>{suiLine}{tai}</> : moreBtn();
   if (fam.length) {
     // 第六轮 D-0023 第 13 点（A-21）：正冲只指天克地冲（天干相克、地支相冲），才说「古书说最要避开」；只是同属相写「当天留意即可」
     // 第七轮 J5：免费版也按正冲说（下面冲煞一栏免费也写「正冲」）；不是正冲的和冲煞一栏同一句「当天留意即可」
@@ -882,7 +887,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
         </>
         {/* 第六轮回归 H-01：免费版这一句缩成行内小字，不占两行（矮屏首屏放不下宜栏） */}
         {free && <small className="leaf-taisui">（为什么是会员内容）</small>}
-        {more || (!suiLine && !tai) ? <>{suiLine}{tai}</> : <button type="button" className="leaf-chong-more" aria-expanded={false} onClick={() => setMore(true)}>{`还有${[suiLine && (cho.length || lightBy.length ? '太岁' : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>}
+        {fold}
         {/* fix16 F-05：「改我家 ›」放在整段最后，不夹在两句中间读成一句 */}
         {edit}
       </p>
@@ -891,8 +896,8 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
   return (
     <p className="leaf-chong-top">
       {day}不冲{noChongWho(jia)}{why ? `；宜栏几件对${setWho(jia) === '你' ? '你' : setWho(jia)}不太合适` /* fix16 A01：首屏这一块少半行 */ : ''}。
-      {suiLine}
-      {tai}
+      {/* 标准字号照列（H-28：胎神在首屏这一行）；手机上字号调大时首屏放不下，收成「还有…的提醒 ›」（U-13，CSS 按字号切换） */}
+      {shown ? <>{suiLine}{tai}</> : <><span className="leaf-chong-extra">{suiLine}{tai}</span>{moreBtn(' is-bigfs')}</>}
       {edit}
     </p>
   );

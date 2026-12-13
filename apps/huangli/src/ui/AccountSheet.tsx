@@ -268,7 +268,8 @@ function SignIn() {
         </button>
         )}
       </div>
-      {!sent && <button className="acct-email-link" type="button" disabled={busy} onClick={() => {
+      {/* 已经是邮箱登录（表单就在下面）时不再放一颗像按钮的「邮箱登录」：点了只是聚焦输入框，看着像还要再点一步 */}
+      {!sent && step.via !== 'email' && <button className="acct-email-link" type="button" disabled={busy} onClick={() => {
         switchTo({ via: 'email', sent: false });
         requestAnimationFrame(() => document.getElementById('acct-email')?.focus());
       }}>邮箱登录</button>}

@@ -917,6 +917,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 @media (max-width: 680px) {
   /* L-12：选好了事以后，手机上不再留「按事选日 / 要看什么事？」两行大标题 */
   .alm-page:has(.alm-pick.is-folded) > .alm-pagehead { display: none; }
+  /* 标题藏了，它那一行的网格还在，下面多出 16px 空行（选日子比今日页低 20px，U-3）：去掉 head 这一行 */
+  .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick' 'cal' 'side' 'foot'; }
   /* L-01、L-06：手机上不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
   .app .alm-bar { display: none; }
 }

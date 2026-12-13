@@ -134,7 +134,7 @@
   .app .leaf-yiji li { min-width: 0; overflow-wrap: anywhere; }
   .app .leaf-yiji .leaf-yi-mark { white-space: normal; }
 }
-.app .leaf-yiji i { width: 36px; height: 36px; font-size: var(--fs-xl); }
+.app .leaf-yiji i { width: 36px; height: 36px; font-size: min(var(--fs-xl), 22px); line-height: 1; } /* 印章固定 36px，字封顶 22px：大字号下「宜」「忌」不再被切（U-10） */
 .app .leaf-yiji p.none { padding-top: 0; font-size: var(--fs-md); }
 .app .leaf-ji-note { color: var(--mo-2); }
 .app .leaf-yiji li small { display: block; margin-top: -2px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo-3); }
@@ -680,7 +680,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
     scroll-margin-block: 88px 100px;
   }
   .app .app-tabbar a[aria-current='page'] { background: var(--zhu-soft); font-weight: 600; }
-  .app .today-page .leaf-yiji i { font-size: min(var(--fs-xl), 22px); line-height: 1; }
   .app .leaf-chong-top button:not([class]) { margin-block: -4px 4px; min-height: 44px; }
   .app .acct-body, .app .alm-jia-small { overflow-wrap: anywhere; }
   .app input[type=file] { max-width: 100%; }
@@ -753,6 +752,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 }
 
 .work-zone { display: grid; gap: 6px; min-width: 0; color: var(--mo-2); font: 600 var(--fs-sm)/1.55 var(--sn); }
+/* Aa 面板里和「字号」「字形」两个小标题同色、同缩进（字往里 2px，下拉框宽度不动） */
+.app .app-fs-menu .work-zone { margin-top: 4px; text-indent: 2px; color: var(--mo-3); }
+.app .app-fs-menu .work-zone select { text-indent: 0; }
 .work-zone select { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 1px solid var(--mo-3); border-radius: 8px; background: var(--card); color: var(--mo); font: max(16px, 1rem) var(--sn); }
 .zone-settings summary { cursor: pointer; color: var(--mo); padding: 10px 0; font: var(--fs-md)/1.5 var(--sn); }
 .app .app-fs-menu { max-height: calc(100dvh - 76px - env(safe-area-inset-top)); overflow: auto; }
@@ -789,18 +791,15 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .app-main { padding-top: 6px; }
   .app .today-page { gap: 6px; }
   .app .today-hero { padding: 5px 8px; gap: 3px 6px; }
-  .app .today-hero .today-often-tip { margin-block: 0; line-height: 1.45; }
+  .app .today-hero .today-often-tip { margin-block: 0 !important; line-height: 1.45; } /* app.css 774 带 !important 的 6px 原来压过这里，两条提示各多 6px（J-17） */
   .app .today-page .leaf-day { font-size: clamp(50px, 14vw, 60px); }
   .app .today-page .leaf-tags { margin-top: 3px; }
   .app .today-page .leaf-sum { margin: 5px 0 0; }
-  .app .today-page .leaf-chong-top:has(.leaf-chong-edit) {
-    display: flow-root; padding-right: 76px; position: relative; min-height: 44px; margin-top: 4px;
-  }
-  .app .today-page .leaf-chong-top button.leaf-chong-edit {
-    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-    padding: 0 4px; margin: 0; max-width: 72px;
-  }
-  .app .today-page .leaf-chong-top button.leaf-chong-more { padding: 0; margin: 0 0 0 4px; }
+  /* 「改我家 ›」浮在最后一行右边，不再占右侧 76px 一整列（字能用满整宽，少折一两行，J-17、U-13）；
+     两颗小链接点按区 32 高、往上让（-10px），下沿只出 2px，落在和好时辰之间 4px 的空里，不叠（J-18） */
+  .app .today-page .leaf-chong-top:has(.leaf-chong-edit) { display: flow-root; margin-top: 4px; }
+  .app .today-page .leaf-chong-top button:is(.leaf-chong-edit, .leaf-chong-more) { min-height: 32px; margin: -10px 0 -2px; padding: 0; vertical-align: baseline; }
+  .app .today-page .leaf-chong-top button.leaf-chong-edit { float: right; margin-left: 12px; }
   .app .today-page .leaf-yiji > div { padding-top: 6px; }
 }
 html.preview-open { overflow: hidden; }
@@ -808,6 +807,8 @@ html.preview-open { overflow: hidden; }
   .app .today-main { gap: 5px; }
   .app .today-page .leaf-body { padding-block: 5px; }
   .app .today-page .leaf-hours > button { padding-block: 2px; }
+  /* 好时辰点按区仍 44 高，下沿往宜忌栏让 6px（那里没有可点的），不往上让、不碰「改我家」（J-17、J-18） */
+  .app .today-page .leaf-hours > button { margin-bottom: -6px; }
 }
 
 /* 弱网时先留出宜忌的位置，避免分享和时辰短暂进入首屏。 */
@@ -855,6 +856,8 @@ html.preview-open { overflow: hidden; }
 /* 短标签只在标点处折行，不拆「不看房｜子」「客｜户看」「点这里｜填」；一段放不下时才按字断（同 F-14） */
 /* 只管短标签：按钮、展开标题、「我家」卡片标题；「小标题＋整段正文」的展开标题（旺相、年景诗等，`<b>` 开头）照常按字排，免得「强不｜强」、行首落「，」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary:not(:has(> b)), .alm-jia > summary) { word-break: keep-all; overflow-wrap: anywhere; }
+/* 好时辰是整句话，不是短标签：照常在汉字间折行（短句、括号、钟点已由 TodayView keepParen 和不断行空格保住），否则只能在数字中间断成「2／2:10」 */
+.app :is(.alm-page, .today-page, .pro-page, .dj-page) .leaf-hours > button { word-break: normal; }
 /* J-12：「相对最不坏的某日（凶）」不再用吉色：按那天的等级上色，凶、大凶用凶色，其余用墨色 */
 .app .alm-least button { border-color: var(--rule-2); background: none; color: var(--mo); }
 .app .alm-least button[data-lv*='凶'] { border-color: color-mix(in srgb, var(--xiong) 55%, transparent); background: var(--xiong-bg); color: var(--xiong); }
@@ -881,3 +884,45 @@ html.preview-open { overflow: hidden; }
 .app .leaf-mine .leaf-mine-go { margin-block: -12px; }
 /* 版本卡的小字只在「，」「、」处换行（iPhone 上曾剩「署｜名」单字一行），大字号窄屏也不撑出卡片 */
 .app .pro-edition small { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* U-13：字号调大以后字本身已经够大，行距按比例收一点（大字排版的常规做法），首屏多放一行；只动今日页手机 */
+@media (max-width: 680px) {
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page :is(.leaf-sum, .leaf-chong-top) { line-height: 1.4; }
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-hours > button { line-height: 1.35; }
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-hero .today-often-tip { line-height: 1.3; }
+  html:is([data-fs='2'], [data-fs='3']) .app .today-page { row-gap: 2px; }
+}
+/* 超大：放大的是要读的字（总评、冲不冲、好时辰、宜忌）；日期标题、大号日数字、星期干支、常看小钮这些「看一眼」的字停在特大那一档，
+   不然「今天／12月22日」折两行、「全部 ›」独占一行、「· 冬至」掉下去，首屏只剩半句总评（U-13） */
+@media (max-width: 680px) {
+  html[data-fs='3'] .app .today-page .today-date > span { font-size: 21.25px; }
+  html[data-fs='3'] .app .today-page .today-step { font-size: 30px; }
+  html[data-fs='3'] .app .today-page .leaf-day { font-size: 50px; }
+  html[data-fs='3'] .app .today-page :is(.leaf-week, .leaf-gz) { font-size: 18.75px; }
+  html[data-fs='3'] .app .today-page .leaf-tags span { font-size: 16.25px; }
+  html[data-fs='3'] .app .today-page :is(.today-quick button, .today-jump button) { font-size: 18.75px; }
+  html[data-fs='3'] .app .today-page .today-night { font-size: 16.25px; }
+  html[data-fs='3'] .app .today-page .leaf-body > .leaf-sum { margin-top: 2px; }
+  html[data-fs='3'] .app .today-page .leaf-body > .leaf-chong-top { margin-top: 1px; }
+}
+
+/* U-3：手机选日子页，「我家」收起时只占一行（「我家」＋摘要，超出的用省略号；点开照旧看全），日历第一行日子格回到首屏 */
+@media (max-width: 680px) {
+  .app .alm-page details.alm-jia:not([open]) > summary { flex-wrap: nowrap; min-height: 44px; }
+  .app .alm-page details.alm-jia:not([open]) > summary > b { flex: none; white-space: nowrap; }
+  .app .alm-cal:has(.pick-layout-m) > .pick-layout { display: none; }
+  /* 三颗并一排：字小一档、左右留白收窄，点按区仍 44 高 */
+  .app .alm-calnote-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .app .alm-calnote-acts .alm-calnote-go { display: contents; }
+  .app .alm-calnote-acts button { margin: 0; padding-inline: 10px; font-size: var(--fs-sm); }
+  .app .alm-page details.alm-jia:not([open]) > summary > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+/* 桌面：这一排仍跟在句子后面，原来靠一个空格隔开，现在给半个字的间距 */
+@media (min-width: 681px) { .app .alm-calnote-acts > .dj-inline { margin-inline-start: 0.5em; } }
+
+/* U-13 与 H-28：不冲时太岁、胎神提醒标准字号照列；手机上字号调大才收成按钮 */
+.app .leaf-chong-more.is-bigfs { display: none; }
+@media (max-width: 680px) {
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-chong-extra { display: none; }
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-chong-top button.leaf-chong-more.is-bigfs { display: inline; }
+}

@@ -28,7 +28,7 @@
 .dj-field { scroll-margin-top: 76px; }
 .dj-guides h3 { margin: 0 0 8px; }
 .dj-guides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.dj-guides h3 .nobr { white-space: normal; text-wrap: pretty; }
+.dj-guides h3 .nobr { display: inline-block; max-width: 100%; white-space: normal; } /* 整段换行，只有一段比一行还长时才在段内折（不再拆成「按要／办的事」） */
 .dj-guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .dj-guide-tabs button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .dj-guide-tabs button[aria-pressed='true'] { border-color: var(--zhu); color: var(--zhu); font-weight: 600; background: var(--leaf); }

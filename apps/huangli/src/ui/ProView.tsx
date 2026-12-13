@@ -1685,7 +1685,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
     return `${lateOf(it)}：${ok && !/，定的\S时在交节以前$/.test(lateOf(it)) ? `交节以后能用的只有${ok}${v.where === 'local' ? '（当地钟点）' : ''}` : `交节前后的时辰都不合适，${home ? '请和家里人另商量' : '时辰请师傅另择'}`}`;
   };
   // 第七轮 x7、x17：写明时辰按哪里的钟点（定稿时记下）：替国内家人出单的切了北京时间就写北京时间，不写含糊的「办事当地」
-  const whereSay = validZone(v.zone) ? `时辰按${cityName(v.zone)}时间（${v.zone}）。` : v.where === 'local' ? '时辰按手机所在地（当地）的钟点，不是北京时间；在国内办事的，请在日课单页改按北京时间后重新定稿。' : v.where === 'cn' ? '时辰按北京时间。' : '时辰按办事当地的钟点。';
+  const whereSay = validZone(v.zone) ? `时辰按${cityName(v.zone)}时间。` /* 不印「Asia/Shanghai」这类时区代码：竖排里一个字母一行，客户也看不懂 */ : v.where === 'local' ? '时辰按手机所在地（当地）的钟点，不是北京时间；在国内办事的，请在日课单页改按北京时间后重新定稿。' : v.where === 'cn' ? '时辰按北京时间。' : '时辰按办事当地的钟点。';
   // 第六轮 G-69（D-0023 第 26 点）：家用版单子印等级，「平」也印
   const tierLine = (it: FinalVersion['items'][number]) => (home && it.judged ? `等级：${tierOf(it.judged)}` : '');
   // 分金留空栏给师傅手填（第三轮 G-06）：有坐山才印；写明是谁的分金，客户单加一句说明（第四轮 G-07）

@@ -56,6 +56,9 @@ div.pro-warn p { margin: 0; }
 .print-sheet { overflow-wrap: anywhere; }
 .ps-sign > div { min-width: 0; }
 .print-sheet.ps-check { page: hedui; }
+/* J-16：核对单「依据与所忌」最长，农历栏收窄一些让给它，格子上下留白也收一点（客户单不动） */
+.print-sheet.ps-check .ps-table .ps-c-lunar { width: 8.4em; }
+.print-sheet.ps-check .ps-table :is(th, td) { padding-block: 2mm; }
 @page hedui {
   size: A4;
   margin: 12mm;
@@ -69,6 +72,8 @@ div.pro-warn p { margin: 0; }
   .pro-print .print-sheet:not(.ps-check) .ps-table tbody tr:last-child { break-after: avoid; }
   /* 长备注允许跨页，否则首行会连表头一起被推到第二页。 */
   .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
+  /* J-16：核对单一项的依据常常大半页，整行不拆就会把它推到下一页、上一页空出一大块；核对单允许跨页（表头每页重印） */
+  .pro-print .print-sheet.ps-check .ps-table tbody tr { break-inside: auto; }
 }
 
 /* 换机：导出、导入委托（第三轮 G-32） */

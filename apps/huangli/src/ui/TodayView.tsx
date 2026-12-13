@@ -182,7 +182,11 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
 }
 
 /** 好时辰一句：括号段、逗号后的短句、「13–15点」这类钟点各自不拆（不出现「出｜远门」「（辰｜巳未时）」「13–｜15点」），其余照常折行。 */
-const keepParen = (t: string) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+点?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={i} className="alm-nw">{p}</span> : p));
+// 钟点连同前后的字整段不拆（「好时辰：22:10 交小寒」「22:10 至 23:00 可用」）：否则在半角空格处折行，第一行只剩「好时辰：22:10」。
+// 用不断行的 span，不把空格换成 NBSP（复制、读屏的文字不变）
+const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?)/;
+const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? [<span key={`t${k}`} className="alm-nw">{seg}</span>] : keepParen0(seg, k)));
+const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+点?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; clock: ReturnType<typeof nowClock>; go: (d: string) => void }) {
   const [jia] = useJia();
   const { hours, off: off0 } = hoursFor(z.hours, jia);
