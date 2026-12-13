@@ -245,7 +245,7 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
     const fam = why.startsWith(`和${jw}的配合：`);
     const move = !to ? '' : !t.exact ? `，${to[1]}一等` : up ? `，升${seen.has(to[2]) ? '回' : '成'}「${to[2]}」` : `，降成「${to[2]}」`;
     if (to) seen.add(to[2]);
-    const text = up ? `和${jw}很合${move}` : `${fam ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : why.split('；').map(hunShort).join('、')}${tail ? `，最多只算「${tail}」` : /不再往下降/.test(s) ? `（已是「${/已经是(.+?)，/.exec(s)?.[1] ?? z.tier}」，不再往下降）` : move || '，降一等'}`;
+    const text = up ? `和${jw}很合${move}` : `${fam ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : why.split('；').map(hunShort).join('、')}${tail ? `，最多只算「${tail}」` : /不再往下降/.test(s) ? `（已是「${/已经是(.+?)，/.exec(s)?.[1] ?? z.tier}」，不再往下降）` : /不升等/.test(s) ? '' : move || '，降一等' /* 第十一轮回归 h1：相合不升等那步没有降，不写「降一等」 */}`;
     // fix16 B3-11（x2）：出行逢归忌降了一等的，复制文字也说回程另挑（页面「要留意」已有）
     const back = /^逢归忌（/.test(why) && !/搬家|般移|入宅|移徙/.test(why) ? '；回老家、回程的另挑日子' : '';
     const said = noHour ? text.replace(/^(交节当天没有能用的时辰|这件事一般办的时段里没有能用的时辰).*$/, `${noHour}，最多只算「平」`) : `${text}${back}`;

@@ -879,6 +879,8 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if (w.startsWith('杨公忌日：')) lines.push('这天逢杨公忌：老说法只管婚嫁、动土这类大事，这件事不降等');
     // 第六轮 F-01：往亡、气往亡、归忌降一等由留意那一句说（plainLine），这里不再说一遍
     else if (/^(往亡|气往亡|归忌)\S*日（/.test(w)) continue;
+    // 第十一轮回归 h1：相合不升等那条是给「为什么」一步步算的（tierTrace 已说「但这天逢往亡，不升等」），不在不利里另列原话
+    else if (w.startsWith('逢往亡、归忌：')) continue;
     else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶|伏断)）)?$/.exec(w))) {
       // 第六轮回归 A-02（第五轮）：这件事合看不凶的，黑道日不算「不利」，说「对这件事不碍事」（选日子、日课单候选卡、核对单同一句）
       if (m[1] === '黑道' && !/凶/.test(z.base ?? z.tier)) lines.push(BLACK_OK); // fix16 B3-08（n2）：几部书合看不凶、只因「我家」降成凶的，黑道日同样不碍事（同值白虎两天不再两说）

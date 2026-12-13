@@ -30,7 +30,7 @@ import { suDup } from '../domain/plain';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
 import { openAccount } from './AccountSheet';
-import { COUPLE_EVENTS, FEN_NO_EV, FOR_WHO, KID_EVENTS, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
+import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
 
 type Judged = AlmanacJudgedData;
 
@@ -277,7 +277,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const owners = COUPLE_EVENTS.has(event) ? { ...Object.fromEntries(Object.entries(owners0).map(([k, v]) => [k, leadRole(v)])), 女主人: '新娘' /* fix15 T2：同一页「新娘」「小林」不再混着叫，一律「新娘」 */ } : owners0;
   /** 「和你家很合」里的「你家」：为孩子办写孩子（第四轮 F-82；第五轮 B-22：链接里的孩子也算）；一个人写「你」或称呼。 */
   // 第六轮回归 F-47、F-54：「为谁办」选了一位的写这一位；丧事写过世的人（填了）或主祭的人
-  const jiaWord = kidGz ? kidName : wangGz ? '过世的人' : jia.single ? jiaNames(jia)[0] : FOR_WHO.has(event) && whoAsk && !unpicked && adultNames.length ? (whoIdx === -2 ? adultNames[1] : adultNames[0]) : zang ? '主祭的人' : famWho(jia);
+  const jiaWord = kidGz ? kidName : wangGz ? '过世的人' : jia.single ? jiaNames(jia)[0] : jia.engaged && ENGAGED_SELF.has(event) /* 第十一轮回归 h1：准备结婚的一对，一个人办的事只按本人算，称呼也按本人（同 pickArgs adultZhu 的 who[0]） */ ? zhuFor(jia)?.who?.[0] ?? jiaNames(jia)[0] : FOR_WHO.has(event) && whoAsk && !unpicked && adultNames.length ? (whoIdx === -2 ? adultNames[1] : adultNames[0]) : zang ? '主祭的人' : famWho(jia);
   // 分享人的口吻（第五轮 E-02、E-03）：「你」「你家」换成「我」「我家」或这一套的名字
   const fam = shareFam(jia);
   // 第二次回归新发现 6：撕页宜栏旁的等级、总评举例、「按我家另算」里的「也合适」，和今日页同一份（common.tsx useYiTier）；正在看的这件事以页面结论为准

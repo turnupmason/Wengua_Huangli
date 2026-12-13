@@ -90,3 +90,15 @@ describe('g4：日课单', () => {
     expect(pro).toMatch(/孩子都已过了百日，不在这里列/);
   });
 });
+
+import { plainZonghe } from '../src/domain/plain';
+describe('第十一轮回归 h1', () => {
+  it('相合不升等那条原话不进「不利」', () => {
+    const z = { tier: '凶', base: '平', yes: [], no: [], why: ['说宜：无；说忌：无', '逢往亡、归忌：和我家相合也不升等，降的一等不被相合抵掉', '往亡日（《协纪》忌出行），降一等'] } as never;
+    expect(plainZonghe(z).bad.join('|')).not.toMatch(/降的一等不被相合抵掉|和我家/);
+  });
+  it('分享逐条：不升等那步不写「降一等」；准备结婚一人办的事称呼按本人（源码）', () => {
+    expect(src('domain/share.ts')).toMatch(/\/不升等\/\.test\(s\) \? '' : move \|\| '，降一等'/);
+    expect(src('ui/PickView.tsx')).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
+  });
+});
