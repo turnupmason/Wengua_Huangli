@@ -69,7 +69,8 @@ async function selectedState(page) {
     assert(bm && Number(bm[1]) + Number(bm[2] ?? bm[3] ?? 0) === 5, `${name}: 候选天数：好日子加可考虑共 5 天 (${bar.trim()})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
     // D-0021 第 7、8 点：同级里说到的书都赞成的排前（8 日），逢月忌、往亡、归忌的排后（1 日）
-    assert(days.join(',') === '24,12,8,17,1', `${name}: 按你家排好坏 24、12、8、17、1 日 (${days.join(',')})`);
+    // 1.28.0（D-0024 第 2 条，董公细判记票）：12/12 董公说忌→凶，出候选；12/21 董公说宜→次吉，进候选
+    assert(days.join(',') === '24,21,8,17,1', `${name}: 按你家排好坏 24、21、8、17、1 日 (${days.join(',')})`);
     let s = await selectedState(page);
     assert(s.leafDay === "24" && s.list === "24" && s.hash.includes("d=2026-12-24"), `${name}: 填好「我家」后自动选中第一个候选 24 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
