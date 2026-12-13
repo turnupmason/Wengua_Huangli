@@ -136,7 +136,7 @@ describe('第 25 条：「我家」每套各记在国内还是海外', () => {
     expect(whereSwitchSay('爸妈家', true)).toBe('已按「爸妈家」的北京时间排时辰。');
     expect(whereSwitchSay('我们家', false)).toBe('已按「我们家」的当地钟点排时辰。');
     const p = src('src/ui/JiaCard.tsx');
-    expect(p).toContain("setNote(overseas() && name ? whereSwitchSay(name, whereCn()) : '');");
+    expect(p).toContain("setNote(overseas() && name ? (fresh && !whereCn() ? newSetSay(name) : whereSwitchSay(name, whereCn())) : '');"); // D-0025 第 21 点加了新一套那句
   });
   it('海外（模拟洛杉矶）：切到记着北京时间的那套，SetSwitch 说一句', async () => {
     const spy = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(480);
