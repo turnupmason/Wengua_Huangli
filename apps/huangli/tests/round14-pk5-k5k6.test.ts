@@ -80,15 +80,15 @@ describe('K6 搜索对上事项', () => {
     expect(c.none).toContain('正月初三');
     expect(c.none).not.toContain('不硬猜');
   });
-  it('x20：合爐、培墓、封釘、點光明燈、告別式都有去处；入殓不说「出殡、下葬都看安葬」', () => {
+  it('x20：合爐、培墓、封釘、點光明燈、告別式都有去处；入殓、封钉 1.28.0 起到「入殓」入口（D-0024 第 3 点）', () => {
     expect(ids('合爐')).toEqual(['jisi', 'chuhuo']);
     expect(ids('培墓')).toEqual(['saomu', 'gaizang']);
-    expect(ids('封釘')).toEqual(['anzang']);
+    expect(ids('封釘')).toEqual(['rulian']);
     expect(ids('點光明燈')).toEqual(['qifu']);
-    expect(ids('告別式')).toEqual(['anzang']);
+    expect(ids('告別式')).toEqual(['anzang', 'chubin']);
     for (const q of ['合爐', '培墓', '封釘', '點光明燈', '入殓']) expect(searchEvents(q).none).toBeUndefined();
-    expect(searchEvents('入殓').hits[0].note).not.toContain('都看「安葬」');
-    expect(searchEvents('入殓').hits[0].note).toContain('出殡、下葬看「安葬」');
+    expect(ids('入殓')).toEqual(['rulian']);
+    expect(searchEvents('入殓').hits[0].note ?? '').not.toContain('都看「安葬」');
   });
   it('x18：典籍搜「三娘煞」给说明，不截成「三娘」引到不相干的句子', () => {
     expect(searchNotes('三娘煞')[0]).toContain('民间婚嫁俗忌');

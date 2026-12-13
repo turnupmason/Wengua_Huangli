@@ -531,6 +531,9 @@ function isFanZhi(f: DayFacts): boolean {
 const RENGE = '酉未巳卯丑亥';
 const isRenge = (f: DayFacts) => RENGE[(f.monthNo - 1) % 6] === f.zhi;
 const AO = '《鳌头通书》';
+const YONGJI = '《永吉通书》';
+/** 《永吉通书》卷十三逐日大殓吉时（书页 485–486；docs/sources/data/B078-j12b-13.json j13-dalian-jishi，原印「己」读作巳时，「丁巳」第十四日当作丁丑）。 */
+const DALIAN: Record<string, string> = Object.fromEntries('甲子申酉 乙丑寅卯 丙寅申酉 丁卯巳申 戊辰巳申 己巳巳申 庚午辰巳 辛未辰巳 壬申未申 癸酉申酉 甲戌申酉 乙亥申酉 丙子卯辰 丁丑卯辰 戊寅巳申 己卯巳申 庚辰巳申 辛巳巳未 壬午巳午 癸未巳未 甲申巳酉 乙酉申酉 丙戌申酉 丁亥巳未 戊子寅申 己丑巳酉 庚寅未申 辛卯卯辰 壬辰申酉 癸巳丑未 甲午丑未 乙未申酉 丙申寅卯 丁酉卯申 戊戌申巳 己亥巳酉 庚子申丑 辛丑卯辰 壬寅亥子 癸卯丑未 甲辰巳申 乙巳申酉 丙午寅卯 丁未亥子 戊申巳申 己酉巳寅 庚戌巳申 辛亥巳未 壬子巳未 癸丑巳未 甲寅巳申 乙卯申酉 丙辰申酉 丁巳巳未 戊午申酉 己未酉巳 庚申未申 辛酉卯辰 壬戌申酉 癸亥申酉'.split(' ').map((x) => [x.slice(0, 2), x.slice(2)]));
 
 function aoMonthRule(id: EventId, label: string, name: string, extra: Partial<EventRule> = {}): EventRule {
   const { byMonth, outer } = aoMonth(name);
@@ -1454,6 +1457,33 @@ export const EVENTS: EventRule[] = [
   // ---------------- 1.12.0 新增（ZHENGLI 11.3 E1–E3，创始人「按建议执行」；规则记录 docs/rules/R-YXJ-1C0-001.md）
   // 日表出《鳌头通书大全》（B013，钟义明校本），宜忌照该书本篇；《玉匣记》无此篇目。
   ...AO_EVENTS(),
+  // ---------------- 1.28.0 新增（D-0024 第 3 点；规则记录 docs/rules/R-YXJ-1R0-003.md）
+  // 《玉匣记》无入殓、出殡专篇；照《永吉通书》卷十三（书页 484–487）所列忌日判，书中不列宜日，所以这一票最多「吉」。
+  // 过世的人的生年那几条（落枕空亡、入座日、本命冲尅）在 server/xiangzhu.ts（填了过世的人的生日才算）。
+  {
+    id: 'rulian', label: '入殓', section: `殡殓（${YONGJI}）`,
+    match: () => ({ top: false, reason: `${YONGJI}殡殓只列要避开的日子（重丧、天地重复、落枕空亡），这天不犯日子上的那几条` }),
+    listQuote: `${YONGJI}卷十三「亡人终寿、殡殓」：大小殡殓亦忌贴身空亡（落枕空亡）、重丧；天地大重复日（每月巳、亥日）古葬课从无用者。另列逐日大殓吉时。（《中华择吉》：入殓、安葬时除须避忌重日、重丧。）`,
+    extraJi: (f) => [
+      ZHONGSANG[f.monthNo - 1] === f.gan && `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：殡殓所忌`,
+      (f.zhi === '巳' || f.zhi === '亥') && '重复日（天地重复，每月巳、亥日）：殡殓所忌',
+    ].filter((x): x is string => !!x),
+    notes: (f) => [
+      `${YONGJI}逐日大殓吉时：${DALIAN[f.ganzhi].split('').join('、')}时`,
+      '官修《协纪辨方书》卷三十五说入殓、成服各有礼制，不问阴阳，只取吉时；过世当天或第二天入殓的照常办，这里给要另挑日子、时辰的人参考',
+    ],
+  },
+  {
+    id: 'chubin', label: '出殡（移柩）', section: `行丧发引（${YONGJI}）`, ji: '破平收',
+    match: () => ({ top: false, reason: `${YONGJI}行丧发引只列要避开的日子（破、平、收日，重丧，巳亥重复，入座日，冲过世的人），这天不犯日子上的那几条` }),
+    listQuote: `${YONGJI}卷十三「行丧发引」：忌破、平、收日，重丧日，亥巳重复日，入座日，亡人本命冲尅日。八座（入座）日：子年癸酉、丑年甲戌、寅年丁亥、卯年甲子、辰年乙丑、巳年甲寅、午年丁卯、未年甲辰、申年己巳、酉年甲午、戌年丁未、亥年甲申。`,
+    extraJi: (f) => [
+      ZHONGSANG[f.monthNo - 1] === f.gan && `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：行丧发引所忌`,
+      (f.zhi === '巳' || f.zhi === '亥') && '重复日（亥巳重复）：行丧发引所忌',
+    ].filter((x): x is string => !!x),
+    // 与安葬同（1.27.0 D-0023 第 6 点）；直接写成白话，src/domain/plain.ts deadKnownSay 认「出殡降一等」
+    notes: (f) => [`这天冲属${f.chong}的人：过世的人属${f.chong}的，出殡降一等（填了过世的人的生日会自动算进去）；属${f.chong}的孝子当天留意即可`],
+  },
 ];
 
 /** 许真君《玉匣记》日期：祈福还愿逐日吉凶。 */
@@ -1702,7 +1732,8 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const yz = [f.yearZhi, f.monthZhi, f.zhi];
   for (const [who, z] of sidesOf(c, '女方', '男方')) {
     if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`);
-    if (SANXING[z].includes(f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
+    // 1.28.0（D-0024 第 19 点追加，照 D-0022 第 17 点）：自刑（辰午酉亥逢同支）不算，同 xingOf 与选日子刑破害一句
+    if (xingOf(z, f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
     else if (z === '戌' && f.zhi === '丑') cautions.push(`丑日：《剋择讲义》多处作戌刑丑未（通行戌只刑未），${who}属狗，并列两说`);
     const hit = HUITOU[z];
     if (hit) {

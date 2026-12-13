@@ -183,9 +183,9 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       // 第五轮 B-22：靠「我家」升上来的不说「只算」（读反了）
-      if (first?.notTop && first.of(d) < first.of(b)) return { date: d.date, why: `「${tierOf(d)}」，但${first.loss.replace('安床排后', '不当最吉')}` };
+      if (first?.notTop && first.of(d) === 0 && first.of(b) > 0) return { date: d.date, why: `「${tierOf(d)}」，但${lossOf(first, d).replace(/安(床|灶)排后/, '不当最吉')}` };
       if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d, opts).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
-      if (first && first.of(d) !== first.of(b)) return { date: d.date, why: `同为${tierOf(d)}，但${first.loss}` };
+      if (first && first.of(d) !== first.of(b)) return { date: d.date, why: `同为${tierOf(d)}，但${lossOf(first, d)}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
       const i = ka.findIndex((x, j) => x !== kb[j]);
       return { date: d.date, why: i >= 0 ? `同为${tierOf(d)}，但${loss(i, d) ?? '排序靠后'}` : '排序靠后' };
@@ -211,8 +211,10 @@ function backWhy(d: AlmanacJudgedData): string {
 const minnanJiR = (c: string[]) => c.some((x) => /《剋择讲义》列为(大忌|嫁娶忌)/.test(x) || /女逢\S日凶——.*闽台通书口径/.test(x));
 
 /** 同一等级里先比的一项（越大越前；如出日课安葬《永吉》本山本月列入的排前，1.23.0 G-28）与输在这一项时的说法。 */
-/** notTop：输在这一项的，有别的好日子时也不当第一张（D-0023 第 10 点：家有孕妇，胎神在床月份的安床「同级排后、不当最吉」；第七轮 C12，k1）。 */
-export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string; notTop?: boolean };
+/** notTop：这一项是 0 的，有别的好日子时也不当第一张（D-0023 第 10 点：家有孕妇，胎神在床月份的安床「同级排后、不当最吉」；第七轮 C12，k1）。 */
+/** loss 可按天说（1.28.0：日胎神在床只排后、月胎神不当最吉，说法不同；src/domain/taishen.ts taishenPrefer）。 */
+export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string | ((d: AlmanacJudgedData) => string); notTop?: boolean };
+const lossOf = (p: Prefer, d: AlmanacJudgedData) => (typeof p.loss === 'string' ? p.loss : p.loss(d));
 /** 先比等级，同级先比 first，再逐项比较排序键。 */
 export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>
   TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || (first ? first.of(b) - first.of(a) : 0) || compareZonghe(a, b);
@@ -262,7 +264,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   const last = bad[bad.length - 1];
   const worst = last ? bad.filter((d) => eq(d, last)) : [];
   // fix16 C2-13：更好的等级因 notTop 让开了的，最吉卡要说「上吉的都在胎神月」，不说「没有上吉」
-  const skipped = top && good[0] && top !== good[0] && tierOf(good[0]) !== tierOf(top) ? `「${tierOf(good[0])}」的日子都碰上${first!.loss.replace(/（.*$/, '')}（家有孕妇，不当最吉）` : undefined;
+  const skipped = top && good[0] && top !== good[0] && tierOf(good[0]) !== tierOf(top) ? `「${tierOf(good[0])}」的日子都碰上${lossOf(first!, good[0]).replace(/（.*$/, '')}（家有孕妇，不当最吉）` : undefined;
   return { best, worst, behind: behindOf(good, best, shan, first, opts), ...(best.length === 1 && top ? { lead: leadWhy(top, good, opts.single ? undefined : opts.owners?.事主) } : {}), ...(skipped ? { skipped } : {}) };
 }
 

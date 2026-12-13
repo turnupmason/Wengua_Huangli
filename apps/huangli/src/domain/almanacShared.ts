@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.27.0',
+  version: '1.28.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -46,7 +46,9 @@ export type EventId =
   // 1.22.0 新增（R-YXJ-1L0-001）：新名字、沿用旧判定，见 SAME_RULE
   | 'titai' | 'manyue'
   // 1.25.0 新增（D-0021 第 13 点，R-YXJ-1O0-001）：室内装修＝动土的判定，只看日子、不按开山算
-  | 'zhuangxiu';
+  | 'zhuangxiu'
+  // 1.28.0 新增（D-0024 第 3、5 点，R-YXJ-1R0-003、005）：入殓、出殡（移柩）出《永吉通书》卷十三；百日宴沿用满月酒（宴客开席）的判定
+  | 'rulian' | 'chubin' | 'bairi';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -159,6 +161,9 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'zaihua', label: '栽接花果' },
   { id: 'titai', label: '剃胎头' },
   { id: 'manyue', label: '满月酒' },
+  { id: 'bairi', label: '百日宴' },
+  { id: 'rulian', label: '入殓' },
+  { id: 'chubin', label: '出殡（移柩）' },
 ];
 
 /**
@@ -170,7 +175,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
  */
 export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基' };
 export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
-export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', zhuangxiu: 'dongtu' };
+export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 /**
  * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
@@ -186,7 +191,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '常用', ids: ['chuxing', 'titou', 'kaoshi', 'jiaqu', 'banjia', 'kaiye', 'qiyue', 'zhuangxiu', 'dongtu', 'anchuang', 'qifu'] },
   { label: '婚嫁家庭', ids: ['jiaqu', 'dinghun', 'anchuang', 'guanji', 'qiusi', 'fenjia', 'yangzi', 'jiebai', 'zhuanglian'] },
   // 1.22.0：宝宝的事归一组，家长好找（D-0019 追加确认）
-  { label: '宝宝', ids: ['manyue', 'titai', 'duanru', 'chuaner', 'zuolan'] },
+  { label: '宝宝', ids: ['manyue', 'bairi', 'titai', 'duanru', 'chuaner', 'zuolan'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
   { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu'] },
   { label: '装修杂项', ids: ['zhuangxiu', 'chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
@@ -194,7 +199,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
   { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
-  { label: '丧葬', ids: ['anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang'] },
+  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
 ];
@@ -474,7 +479,7 @@ export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | '
   return ok.sort((a, b) => compareZonghe(as(a), as(b))).slice(0, 10);
 }
 /** 丧事不能等（1.26.0，D-0022 第 12 点）：安葬（出殡下葬）、斩草破土、成服戴孝按离今天最近的可用日子排先后，等级照标。 */
-export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu']);
+export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rulian', 'chubin']);
 /**
  * 能用的时辰那一句（服务器 hourCaution）：「这天没有能用的时辰：…」「只有北京时间22时10分以后能用：…」「只有清早 5–7 点、夜里 9–11 点能用：…」。
  * 第一段是卡上要先说的那一句（lateHead）。
@@ -605,7 +610,7 @@ export interface AlmanacDuizhao {
   /** 所选之事在各书有无对应名目可查。 */
   mapped: boolean;
   /** note：这部书这一票另有依据时的白话说明（1.24.0 起剃头的《鳌头》按卷三剃头篇）。 */
-  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean; note?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1）。 */ xi?: '宜' | '忌' }[];
+  books: { id: string; title: string; short: string; grade: string | null; jishen: string[]; xiongshen: string[]; yi: string[]; ji: string[]; verdict: '宜' | '忌' | '未提' | null; hits: string[]; buyi?: boolean; note?: string; /** 《董公》干支细判说到这件事、但没算票（fix14 K1；1.28.0 起只剩笼统说「百事皆吉」这类）。 */ xi?: '宜' | '忌'; /** 和《玉匣记》那一栏用的同一部书的专门名单合成一票、这一行不另算（1.28.0，D-0024 第 1 点：《鳌头通书》逐日表）。 */ one?: true }[];
   /** 查漏补缺：哪几部书对所选之事说「忌」。 */
   gaps: string[];
 }

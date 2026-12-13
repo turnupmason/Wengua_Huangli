@@ -40,6 +40,8 @@ export const softBaishi = (event: EventId, f: DayFacts): string[] =>
 /** 往亡、气往亡、归忌降一等的事（1.26.0 出行、搬家往亡；1.27.0 D-0023 第 3、4 点：搬家归忌、嫁娶往亡气往亡）。求医只提醒（日子定死）。 */
 export const wangGuiDown = (event: EventId, wg: string[]) => (event === 'chuxing' || event === 'banjia' ? wg : event === 'jiaqu' ? wg.filter((x) => x !== '归忌') : []);
 
+/** 出行、搬家逢往亡、气往亡、归忌，和「我家」相合也不升等（1.28.0，D-0024 第 4 点；归忌为同日追加）；src/domain/plain.ts tierTrace 认这一句。 */
+export const WANG_NO_UP = '逢往亡、归忌：和我家相合也不升等，降的一等不被相合抵掉';
 /** 当日在协纪等第表中的等第（多项并见取最重；都不在表中为 null）。 */
 export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]): { grade: string | null; by: string[] } {
   const keys = [`${jianchu}日`, ...xiongshen].filter((k) => DENGDI[k]);
@@ -72,6 +74,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const no: string[] = [];
   (level === '忌' ? no : yes).push('玉匣记');
   for (const b of dz.books) {
+    if (b.one) continue; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的《鳌头》专门名单合成一票（duizhao.ts AO_SLOT）
     if (b.id === 'quxian') {
       const g = (b.grade ?? '').replace(/（.*/, '');
       if (/和/.test(g)) yes.push(`臞仙（${g}）`);
@@ -101,12 +104,19 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   else for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
   const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu) : null;
+  const wg = wangGuiOf(f);
+  // 1.28.0（D-0024 第 4 点及同日追加，R-YXJ-1R0-004）：出行、搬家逢往亡、气往亡、归忌（降一等的那几样），和「我家」相合也不升等——降的那一等不被相合抵掉
+  const noUp = (event === 'chuxing' || event === 'banjia') && wangGuiDown(event, wg).length > 0;
+  let heldUp = false;
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
     if (xz.veto.length) tier = TIERS[Math.max(i, TIERS.indexOf('凶'))];
     else {
       // 1.23.0（H-04①，D-0020）：山重类（动土、修造等）以坐山为体，没填房子的不因本人生肖升等
-      if ((!xz.ming || xz.mingGood) && (xz.cls !== '山重' || (xz.fushan && xz.shanGood)) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) tier = TIERS[i - 1];
+      if ((!xz.ming || xz.mingGood) && (xz.cls !== '山重' || (xz.fushan && xz.shanGood)) && (xz.mingGood || xz.shanGood) && (tier === '平' || tier === '次吉')) {
+        if (noUp) heldUp = true;
+        else tier = TIERS[i - 1];
+      }
       // 1.25.0（A-21、F-56，D-0021 程序错）：相合照升，有不利再降一等——「降一等」是比不算这一条时低一等（原来有不利就不升，实际掉两等）
       if (xz.minor.length) tier = down(tier);
     }
@@ -117,7 +127,6 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   if (ygj) tier = down(tier);
   // 1.26.0（D-0022 第 3 点）：出行（含回老家）逢归忌、往亡，搬家逢往亡，降一等（同一天两样也只降一等）
   // 1.27.0（D-0023 第 3、4 点）：搬家逢归忌也降一等；嫁娶逢往亡、气往亡降一等；气往亡同往亡
-  const wg = wangGuiOf(f);
   const wgDown = wangGuiDown(event, wg);
   if (wgDown.length) tier = down(tier);
 
@@ -151,6 +160,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? '伏断' : xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
     ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
+    ...(heldUp ? [WANG_NO_UP] : []),
     ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),
     // 1.27.0（D-0023 第 1 点）：不算的百事忌写明（只提醒）
     ...soft.map((n) => (n === '月忌日' ? '月忌日：《协纪辨方书》卷十说月忌日宜这件事，不算忌（只提醒）' : '杨公忌日：只管大事，这件事不降等（只提醒）')),
@@ -158,9 +168,9 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const xzOut = xz && (xz.ming || xz.fushan) ? { cls: xz.cls, veto: xz.veto, minor: xz.minor, good: xz.good, notes: xz.notes } : undefined;
   // 第七轮 C4：《玉匣记》那一票用的是哪部书的专门名单（只给页面叫名字）
   const slot = /（《([^》]+)》）$/.exec(EVENTS.find((e) => e.id === event)?.section ?? '')?.[1];
-  // fix14 K1：《董公》干支细判说到这件事却没算票的，汇总句如实带一句（不改等级）
+  // fix14 K1：《董公》干支细判说到这件事却没算票的，汇总句如实带一句（不改等级）；1.28.0 起点名的都记票，只剩笼统说「百事皆吉」这类
   const dx = dz.books.find((b) => b.id === 'dong')?.xi;
-  const unvoted = dx ? `《董公选择日要览》这天的干支细判说${dx === '忌' ? '不宜' : '可以'}，没算票` : undefined;
+  const unvoted = dx ? '《董公选择日要览》这天的干支细判只笼统说吉利，没点名这件事，没算票' : undefined;
   return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}), ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 

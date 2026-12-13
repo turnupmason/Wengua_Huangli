@@ -91,8 +91,9 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(ids('买三轮车')).not.toContain('maifang');
   });
   it('Q-15、Q-16、Q-17、Q-18、Q-19、Q-20', () => {
-    expect(ids('追悼会')).toEqual(['anzang']);
-    expect(ids('奔丧')).toEqual(['anzang']);
+    // 1.28.0：出殡（移柩）有入口，追悼会、奔丧一并给
+    expect(ids('追悼会')).toEqual(['anzang', 'chubin']);
+    expect(ids('奔丧')).toEqual(['anzang', 'chubin']);
     expect(searchEvents('开家长会').none).toMatch(/^没有找到/);
     expect(ids('拜年')).toEqual(['chuxing', 'yanke']);
     expect(note('买车')).toMatch(/买车、提车看这两件/);
