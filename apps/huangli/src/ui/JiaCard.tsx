@@ -11,7 +11,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
-import { whereCn } from '../services/api';
+import { setWhereCn, whereCn } from '../services/api';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -309,7 +309,12 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
       ))}
       {(add || (onAdd && store.sets.length >= MAX_SETS)) && <button type="button" className="alm-jia-add" onClick={add ? onAdd : () => setFull(true)}>＋ 再加一套</button>}
       {full && store.sets.length >= MAX_SETS && <small className="alm-jia-small">最多 {MAX_SETS} 套；要加新的，先删去一套。</small>}
-      {whereNote && <small className="alm-jia-small" role="status">{whereNote}</small>}
+      {whereNote && (
+        <small className="alm-jia-small" role="status">
+          {whereNote}
+          {whereNote === newSetSay(store.sets[store.cur]?.name ?? '') && <button type="button" className="zl-where" onClick={() => { setWhereCn(true); location.reload(); }}>改按北京时间 ›</button>}
+        </small>
+      )}
     </div>
   );
 }
@@ -319,16 +324,22 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
  */
 export function useWhereSwitchNote(store: JiaStore): string {
   const [note, setNote] = useState('');
-  const prev = useRef(store.cur);
+  const prev = useRef([store.cur, store.sets.length]);
   const name = store.sets[store.cur]?.name;
+  const n = store.sets.length;
   useEffect(() => {
-    if (prev.current === store.cur) return;
-    prev.current = store.cur;
-    setNote(overseas() && name ? whereSwitchSay(name, whereCn()) : '');
-  }, [store.cur, name]);
+    const [cur0, n0] = prev.current;
+    if (cur0 === store.cur && n0 === n) return;
+    prev.current = [store.cur, n];
+    // D-0025 第 21 点：新加的一套（加完就是当前这一套）说按当地钟点、可改按北京时间
+    const fresh = n > n0 && store.cur === n - 1;
+    if (!fresh && cur0 === store.cur) return;
+    setNote(overseas() && name ? (fresh && !whereCn() ? newSetSay(name) : whereSwitchSay(name, whereCn())) : '');
+  }, [store.cur, name, n]);
   return note;
 }
 export const whereSwitchSay = (name: string, cn: boolean) => `已按「${name}」的${cn ? '北京时间' : '当地钟点'}排时辰。`;
+export const newSetSay = (name: string) => `「${name}」这一套按当地钟点排时辰；替国内家里办的，可改按北京时间。`;
 
 /**
  * need：页面要求先填（true＝生日和大门朝向，'birth'＝只要生日）。

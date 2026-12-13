@@ -9,7 +9,7 @@ import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pi
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn } from '../domain/taishen';
 import { minorWay, spouseWay } from '../domain/share';
-import { YANKE_FEST, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
+import { YANKE_FEST, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
@@ -504,6 +504,8 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
                       {!jd && !!freeWg?.length && `${wgFreeLine(freeWg, event)}。`}
+                      {/* D-0025 第 22 点：三娘煞那句免费版也显示（同归忌、往亡） */}
+                      {!jd && sanniangSay(f.lunarLabel, event)}
                       {!jd && '为什么是这一等，是会员内容。'}
                       {/* 第六轮 F-55：丧葬的通用宜忌已折起，这一行「不论办什么事：吉利的一天，宜开业……」也不放 */}
                       {!(foldYiji && ZANG_LEAF.has(event)) && <>不论办什么事：{s.text.replace(/^总的来说：/, '')}</>}
