@@ -775,6 +775,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 .app .leaf-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
 .app .leaf-verdict.is-flat b { background: var(--mo-2); color: var(--leaf); }
 .app .leaf-sum.is-flat { border-color: var(--mo-3); }
+.app .leaf-sum.is-yi .leaf-tier { color: var(--ji); }
+.app .leaf-sum.is-ji .leaf-tier { color: var(--xiong); }
 @media screen and (min-width: 681px) and (max-height: 480px) {
   .app .today-page .leaf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .app .today-page .leaf > * { grid-column: 1 / -1; }

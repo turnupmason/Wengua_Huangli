@@ -525,7 +525,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
                       <><b className="leaf-jieling">{jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : `这天是${jl}，按节令办，不必另择。`)}</b>另外择日办的，对「{ev}」来说：{tier}{why ? `——${why}` : ''}。</>
                     ) : (
-                      <>对「{ev}」来说：{tier}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : ''}。</>
+                      <>对「{ev}」来说：<b className="leaf-tier">{tier}</b>，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : ''}。</>
                     )}
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
@@ -565,12 +565,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
             {after}
           </>
         )}
-        {jt && (
-          <p className={`leaf-verdict ${jt === '平' ? 'is-flat' : jGood ? 'is-yi' : jielingOf(event, jd, f) ? 'is-jl' : 'is-ji'}`}>{/* fix16 B3-17（k23）：节令、做七照常办的当天，事项章不用粉底红字，和第一句、日历「节令」一致 */}
-            {eventLabel(event)}
-            <b>{jt}</b>
-          </p>
-        )}
+        {/* U-15：「理发剃头 上吉」小章和紧挨着的第一句说同一件事，去掉；等级颜色改在第一句里的等级字上 */}
       </div>
       {f ? (
         <>
