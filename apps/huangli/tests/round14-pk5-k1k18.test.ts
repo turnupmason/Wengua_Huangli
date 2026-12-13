@@ -1,5 +1,5 @@
 /**
- * fix14 pk5 K1、K18（第七轮 x7 x13 x18；k8 x17）。只改说法，不改等级（基线测试另管）。
+ * fix14 pk5 K1、K18（第七轮 x7 x13 x18；k8 x17）。K1 1.28.0 起改为记票（D-0024 第 2 点，基线测试另管）。
  * K1：《董公》干支细判点名不宜（或诸事不利）却没算票的日子，选日子不再说「没说到」「其余几部没有提到」。
  * K18：新安葬逢年克山家是不选（D-0019 第 7 条，封顶凶）：顶上、日历上方、详情同一叫法、同一后果；阴府太岁才是降一等。
  */
@@ -21,32 +21,35 @@ const zOf = (date: string, ev: EventId) => {
 };
 
 describe('K1 董公干支细判', () => {
-  it('2027-01-14 搬家：细判「入宅不宜」，没算票，如实写出，不说没说到', () => {
+  // 1.28.0（D-0024 第 2 点）起细判点名的事、「诸事」「百事」忌记票（原来只如实写出、不算票）
+  it('2027-01-14 搬家：细判「入宅不宜」，1.28.0 起记一票说不宜，次吉→凶', () => {
     const dong = duizhaoOf('2027-01-14', 'banjia').books.find((b) => b.id === 'dong')!;
-    expect(dong.verdict).toBe('未提');
-    expect(dong.xi).toBe('忌');
+    expect(dong.verdict).toBe('忌');
+    expect(dong.xi).toBeUndefined();
+    expect(dong.hits[0]).toMatch(/^干支细判：/);
     expect(dong.note).toContain('入宅、定磉拴架不宜');
-    expect(dong.note).toContain('细判这一句没算票');
+    expect(dong.note).toContain('算说不宜');
     const z = zOf('2027-01-14', 'banjia');
-    expect(z.tier).toBe('次吉'); // 等级不变（要不要记票转主会话）
+    expect(z.tier).toBe('凶');
+    expect(z.no).toContain('董公选择日要览');
     const s = plainVotes(z);
     expect(s).not.toContain('没有提到');
-    expect(s).toContain('《董公选择日要览》这天的干支细判说不宜，没算票');
+    expect(s).not.toContain('没算票');
   });
-  it('2026-12-23 签约：细判「诸事不利」', () => {
+  it('2026-12-23 签约：细判「诸事不利」记一票说不宜', () => {
     const dong = duizhaoOf('2026-12-23', 'qiyue').books.find((b) => b.id === 'dong')!;
-    expect(dong.xi).toBe('忌');
+    expect(dong.verdict).toBe('忌');
     expect(dong.note).toContain('「诸事不利」');
-    expect(plainVotes(zOf('2026-12-23', 'qiyue'))).toContain('细判说不宜');
+    expect(zOf('2026-12-23', 'qiyue').no).toContain('董公选择日要览');
   });
   it('细判逐句判宜忌：宜的那句算宜、不宜的那句算忌；凶类细判不算宜', () => {
     const d = { xi: '天德、福星盖照；宜安葬、还福愿、出行、开张、参官见贵；不宜起造、婚姻嫁娶', xl: '吉' };
-    expect(dongXi('anzang', d)).toBe('宜');
-    expect(dongXi('chuxing', d)).toBe('宜');
-    expect(dongXi('jiaqu', d)).toBe('忌');
+    expect(dongXi('anzang', d)).toEqual({ v: '宜', named: true });
+    expect(dongXi('chuxing', d)).toEqual({ v: '宜', named: true });
+    expect(dongXi('jiaqu', d)).toEqual({ v: '忌', named: true });
     expect(dongXi('qiyue', d)).toBeNull();
     expect(dongXi('anzang', { xi: '比和之日，只宜埋葬，然月建上凶', xl: '不可用' })).toBeNull();
-    expect(dongXi('qiyue', { xi: '煞入中宫，百事大凶', xl: '大凶' })).toBe('忌');
+    expect(dongXi('qiyue', { xi: '煞入中宫，百事大凶', xl: '大凶' })).toEqual({ v: '忌', named: true });
   });
   it('细判和逐日表一致、或这件事没说到的，不加说明', () => {
     const dong = duizhaoOf('2027-01-14', 'qiyue').books.find((b) => b.id === 'dong')!;

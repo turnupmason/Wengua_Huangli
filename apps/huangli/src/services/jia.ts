@@ -51,6 +51,8 @@ export interface Jia {
   noFumu?: boolean;
   /** 不存（fix16 D-01）：替亲友开的一个人那套、没填称呼时怎么叫他（套名，如「阿媽」「闺蜜」）；useJia 读出时按套补上，存的时候去掉。 */
   alias?: string;
+  /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；不记照全站开关（huangli.where）。 */
+  where?: 'cn' | 'local';
 }
 export const MAX_ELDERS = 4;
 
@@ -294,6 +296,13 @@ export interface JiaStore {
 }
 const EMPTY: JiaStore = { cur: 0, sets: [] };
 
+/** D-0024 第 25 点：原来全站一个「改按北京时间」开关（huangli.where）的值记到当前这一套（这一套还没记过的）；别的套没记过的仍照全站开关。 */
+const whereMoved = (s: JiaStore): JiaStore => {
+  let g: string | null = null;
+  try { g = localStorage.getItem('huangli.where'); } catch { /* 读不到不迁 */ }
+  const j = s.sets[s.cur];
+  return g === 'cn' && j && !j.where ? { ...s, sets: s.sets.map((x, i) => (i === s.cur ? { ...x, where: 'cn' } : x)) } : s;
+};
 /** 从本机读出；没有新版就把旧版单套原样当第一套（不改旧数据）。 */
 export function loadStore(): JiaStore {
   try {
@@ -303,7 +312,7 @@ export function loadStore(): JiaStore {
       if (Array.isArray(s?.sets)) {
         // fix16 D-26：没有名字的一套（旧数据、导入的）补上「我」「我们家」「第 N 套」，切换按钮不成空框
         const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia).map((x, i) => (x.name?.trim() ? x : { ...x, name: i ? `第${i + 1}套` : x.single ? SINGLE_NAME : FIRST_NAME }));
-        return { cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets };
+        return whereMoved({ cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets });
       }
     }
   } catch {
@@ -311,7 +320,7 @@ export function loadStore(): JiaStore {
   }
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}') as Jia;
-    return old && typeof old === 'object' && Object.keys(old).length ? { cur: 0, sets: [cleanJia({ ...old, name: old.name || FIRST_NAME })] } : EMPTY;
+    return old && typeof old === 'object' && Object.keys(old).length ? whereMoved({ cur: 0, sets: [cleanJia({ ...old, name: old.name || FIRST_NAME })] }) : EMPTY;
   } catch {
     return EMPTY;
   }
@@ -322,7 +331,7 @@ export function putJia(s: JiaStore, j: Jia): JiaStore {
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
   const typed = j.name?.trim();
-  sets[i] = cleanJia({ ...j, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` });
+  sets[i] = cleanJia({ ...j, where: j.where ?? sets[i]?.where, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` });
   return { cur: i, sets };
 }
 /** 再加一套（空的，切到它）；满 MAX_SETS 套不加。 */
@@ -365,7 +374,7 @@ export function sanitizeJia(x: unknown): Jia | null {
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
-    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu),
+    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' ? o.where : undefined,
   };
   const out = cleanJia(JSON.parse(JSON.stringify(j)) as Jia);
   return Object.keys(out).some((k) => k !== 'name') ? out : null;
@@ -399,6 +408,7 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
 let memoryOnly = false;
 const listeners = new Set<(s: JiaStore) => void>();
+// 存得进本机时按本机读（D-0024 第 25 点：钟点也从本机读，两边不能不一致）；存不进去才用本页的 mem
 const read = () => mem ?? loadStore();
 
 /** 全部几套与当前是哪一套；update 改完存本机并同步同页各处。 */
@@ -408,22 +418,28 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
     listeners.add(setStore);
     return () => void listeners.delete(setStore);
   }, []);
-  const update = (f: (s: JiaStore) => JiaStore) => {
-    const next = f(read());
-    try {
-      // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
-      const raw = localStorage.getItem(KEY2);
-      if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
-      localStorage.setItem(KEY2, JSON.stringify(next));
-      mem = null; // 持久化成功后以本机为准，换页不能恢复已在其他标签页清除的旧资料。
-      memoryOnly = false;
-    } catch {
-      mem = next;
-      memoryOnly = true;
-    }
-    listeners.forEach((l) => l(next));
-  };
-  return [store, update, memoryOnly];
+  return [store, (f) => writeStore(f(read())), memoryOnly];
+}
+function writeStore(next: JiaStore) {
+  try {
+    // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
+    const raw = localStorage.getItem(KEY2);
+    if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
+    localStorage.setItem(KEY2, JSON.stringify(next));
+    mem = null; // 持久化成功后以本机为准，换页不能恢复已在其他标签页清除的旧资料。
+    memoryOnly = false;
+  } catch {
+    mem = next; // 私密窗口等：只在本页生效
+    memoryOnly = true;
+  }
+  listeners.forEach((l) => l(next));
+}
+/** 页面上点「改按北京时间／改按当地钟点」：改的是当前这一套（D-0024 第 25 点）；还没有「我家」给 false，由调用方改全站开关。 */
+export function setCurWhere(where: 'cn' | 'local'): boolean {
+  const s = read();
+  if (!s.sets[s.cur]) return false;
+  writeStore({ ...s, sets: s.sets.map((x, i) => (i === s.cur ? { ...x, where } : x)) });
+  return true;
 }
 
 /** 读写当前选中的那一套「我家」；选日子、今日、坐向工具、出日课带入都用它。 */

@@ -18,8 +18,8 @@ describe('D-0021 第 29 条：搜索', () => {
       expect(searchEvents(q).none).toMatch(/听医生安排/);
     }
   });
-  it('Q-20 百日宴、抓周指到满月酒；Q-21 车子开光指到提车', () => {
-    expect(ids('百日宴')).toEqual(['manyue']);
+  it('Q-20 百日宴（1.28.0 起有入口）、抓周指到满月酒；Q-21 车子开光指到提车', () => {
+    expect(ids('百日宴')).toEqual(['bairi']);
     expect(ids('抓周')).toEqual(['manyue']);
     expect(ids('车子开光')).toEqual(ids('提车'));
     expect(searchEvents('车子开光').hits[0].note).toMatch(/^古书里没有「车子开光」，和提车一起看/);
@@ -85,9 +85,10 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
   it('Q-17、Q-19～Q-25、Q-27、Q-28', () => {
     expect(ids('剃頭')).toEqual(['titou', 'titai']);
     expect(searchEvents('火化').hits[0].note).toMatch(/殡仪馆/);
-    for (const q of ['移柩', '进塔', '树葬', '海葬']) expect(ids(q), q).toEqual(['anzang']);
+    expect(ids('移柩')).toEqual(['chubin', 'anzang']); // 1.28.0 出殡（移柩）有入口
+    for (const q of ['进塔', '树葬', '海葬']) expect(ids(q), q).toEqual(['anzang', 'chubin']);
     expect(ids('除服')).toEqual(['chuling']);
-    expect(ids('百日')).toEqual(['manyue']);
+    expect(ids('百日')).toEqual(['bairi']); // 1.28.0 百日宴入口
     expect(searchEvents('百日').link?.href).toBe('#/tuisuan/zuoqi');
     expect(searchEvents('百日宴').link).toBeUndefined();
     expect(ids('jiehun')).toEqual(['jiaqu']);

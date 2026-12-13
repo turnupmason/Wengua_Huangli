@@ -39,8 +39,8 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}` : `这天胎神正在${at}`;
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
-  // 第十轮回归（k14 安灶 12/23）：安灶没有「胎神月同级排后」（只定了安床，D-0023 第 10 点），最吉卡上不能直接叫人改期——同样只说老说法、等级不变
-  return m && w === 'anchuang' ? `${head}，安床可提前或延后` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}${m ? '可提前或延后' : '另挑一天'}（老说法，只提醒，等级不变）`;
+  // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
+  return m ? `${head}，${w === 'anzao' ? '安灶' : '安床'}可提前或延后` : `${head}，介意的${w === 'anzao' ? '安灶' : '安床'}另挑一天（老说法，只提醒，等级不变）`;
 }
 /** 候选卡、核对单那一句（第七轮 C12：月胎神之外，这天日胎神正占床、灶的也写）。 */
 export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): string {
@@ -57,3 +57,16 @@ export function dueNear(c: { due?: string }, itemId: string, date: string): stri
   const gap = Math.round((Date.parse(date) - Date.parse(c.due)) / 86_400_000);
   return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，请家人按实际情况商量${itemId === 'zhuangxiu' ? '如何减少装修的噪声、气味' : itemId === 'anzao' ? '安灶安排' : itemId === 'anchuang' ? '安床安排' : '搬家安排'}（只作提醒）` : '';
 }
+
+/**
+ * 家有孕妇时安床、安灶的同级先后（越大越前）：2 没碰上胎神；1 这天日胎神正在床（安床：同级排后，1.28.0 D-0024 第 7 点）；
+ * 0 这个月胎神在床、在灶（同级排后、有别的上吉次吉时不当最吉：D-0023 第 10 点安床，1.28.0 D-0024 第 13 点安灶）。
+ * 选日子（PickView）、出日课（ProView）、免费预告（server/almanac.ts teaserOf）同一份。
+ */
+export const taishenRank = (lunarLabel: string, ganzhi: string, what: 'anchuang' | 'anzao') => (taishenMonthWarn(lunarLabel, what) ? 0 : what === 'anchuang' && taishenDayHit(ganzhi, what) ? 1 : 2);
+/** rank.ts rankMonth 的 Prefer：notTop 只让开 0（月胎神）那几天。 */
+export const taishenPrefer = (what: 'anchuang' | 'anzao') => ({
+  of: (d: { lunarLabel: string; ganzhi: string }) => taishenRank(d.lunarLabel, d.ganzhi, what),
+  loss: (d: { lunarLabel: string; ganzhi: string }) => (taishenRank(d.lunarLabel, d.ganzhi, what) === 1 ? '这天胎神正在床（家有孕妇，安床同级排后）' : what === 'anzao' ? '这个月胎神在灶（家有孕妇，安灶排后）' : '这个月胎神在床（家有孕妇，安床排后）'),
+  notTop: true,
+});

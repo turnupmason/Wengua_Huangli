@@ -4,8 +4,8 @@
  */
 import { scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { workOffset, chosenZone, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { taishenHeed, taishenMonthWarn, taishenWarn } from '../domain/taishen';
+import { sanniangSay, workOffset, chosenZone, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
+import { taishenPrefer, taishenHeed, taishenMonthWarn, taishenWarn } from '../domain/taishen';
 import { suDup, xzGoodTail, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
@@ -1109,9 +1109,9 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
   // 1.23.0（G-28）：安葬同一等级里，《永吉》该山本月列入的排前（不改等级）
   const yj = (d: Judged) => (grave && shanDays?.days[d.date]?.anzang ? 1 : 0);
   // 1.27.0（D-0023 第 10 点）：家有孕妇，这个月胎神在床的，安床同一等级里排后、不当最吉（不改等级）
-  const taiBed = (d: Judged) => (c.pregnant && it.ruleEvent === 'anchuang' && taishenMonthWarn(d.lunarLabel, 'anchuang') ? 0 : 1);
-  // fix16 C1-09（婚嫁按好坏排时俗忌日同级排后）合并时按主会话退回：排序口径待创始人定
-  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : c.pregnant && it.ruleEvent === 'anchuang' ? { of: taiBed, loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true } : undefined;
+  // 1.28.0（D-0024 第 7、13 点）：日胎神正在床的那天安床同级排后；胎神在灶的月份安灶同安床（与选日子同一份 taishenPrefer）
+  // 1.28.0（D-0024 第 16 点）：婚嫁鬼月、中元同级排后在服务器排序键里（server/almanac.ts zongOf），日课单与选日子同一排序
+  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : c.pregnant && (it.ruleEvent === 'anchuang' || it.ruleEvent === 'anzao') ? taishenPrefer(it.ruleEvent) : undefined;
   // 1.26.0（D-0022 第 12 点）：安葬按离今天最近的可用日子排（等级照标）
   const urgent = !!it.ruleEvent && URGENT_SANG.has(it.ruleEvent);
   // 第六轮根因（出日课按名次取日子）：有前一件（满月、百日）的，从它之后最近的好日子排起（G-07、G-04、G-11）；丧事按日期，交节当天只有夜里能用的排最后（G-10）
@@ -1340,6 +1340,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           {fam.length > 0 && c.type !== 'baobao' && <small className="c">这天冲{fam.join('、')}，只作提醒</small>}
           {/* 1.26.0（D-0022 第 17、41 点）：维持只避冲；刑、破、害标出来，只提醒（婚嫁、纳采的新人刑已不列、嫁娶害新人已降一等） */}
           {xphShown.length > 0 && <small className="c">{xphLine(xphShown)}</small>}
+          {/* D-0024 第 17 点：纳采、嫁娶逢三娘煞只提醒（不改等级、先后） */}
+          {sanniangSay(d.lunarLabel, it.ruleEvent) && <small className="c">{sanniangSay(d.lunarLabel, it.ruleEvent)}</small>}
           {c.pregnant && taishenWarn(d.lunarLabel, d.ganzhi, it.id) && <small className="c">{taishenWarn(d.lunarLabel, d.ganzhi, it.id)}</small>}
           {due && <small className="c">{due}</small>}
           {babyEarly(c, it.id, d.date, dateOf) && <small className="c">{babyEarly(c, it.id, d.date, dateOf)}</small>}
@@ -1660,11 +1662,12 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   // 客户单理由（第三轮 G-09）：快照里存了用存的；旧定稿没有，按快照里的判语取建议（不重新推算）
   // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶，客户单、核对单都提醒一句
   const tsWarn = (it: FinalVersion['items'][number]) => (c.pregnant && it.judged ? taishenWarn(it.judged.lunarLabel, it.judged.ganzhi, it.itemId) : '');
-  // 第六轮 G-20（D-0023 第 10 点）：客户单、红单不印胎神「不宜安床」（长辈看了慌），只印在核对单
+  // 第六轮 G-20（D-0023 第 10 点）：客户单、红单不印胎神「不宜安床」（长辈看了慌），只印在核对单；D-0024 第 8 点：家用版的单子也印（和核对单同一句），专业版客户单仍不印
+  const tsClient = (it: FinalVersion['items'][number]) => (home ? tsWarn(it) : '');
   // 第七轮 k10：逢民间俗忌（中元节、鬼月、除夕初一、辰日丧事……）的，单子上也印（只提醒，等级不变），不只埋在候选卡里
   const folkOf = (it: FinalVersion['items'][number]) => (it.judged?.cautions ?? []).filter((x) => /^民间习俗：/.test(x)).map((x) => x.replace(/（只提醒，等级不变）$/, '（只提醒）'));
   const reasonsOf = (it: FinalVersion['items'][number]) => it.clientReasons ?? (it.judged ? clientReasons({ ...it.judged, date: it.date }) : []);
-  // 第六轮 G-12：冲煞一句点名委托里被冲的人；家用版连家里其他人一起点名（宝宝日课的家里人只印核对单，D-0023 第 15 点）
+  // 第六轮 G-12：冲煞一句点名委托里被冲的人；家用版连家里其他人一起点名（D-0024 第 8 点：宝宝日课家用版也印；专业版客户单不印）
   // fix16 C2-02（k13）：称呼按这一版快照的「以谁为主」，不按委托现在的（改以女主人为主后重印第 1 版，男主人被叫成宅主又叫男主人）
   const cpl = { ...c, couple: v.couple ?? c.couple, nvLead: v.nvLead };
   const chongNamed = (it: FinalVersion['items'][number]) => chongNamedLine(cpl, it.itemId, it.date, it.judged?.ganzhi, home);
@@ -1797,6 +1800,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
       it.judged && ['凶', '大凶'].includes(tierOf(it.judged)) ? '' : tierLine(it),
       ...folkOf(it).map(cnNums),
       cnNums(chongNamed(it)),
+      tsClient(it) && cnNums(tsClient(it)),
       lateClient(it) ? cnNums(lateClient(it)) : jieClientL(it) && cnNums(jieClientL(it)),
       ztClient(it),
       (reasonsOf(it).length > 0 || it.buyi) && cnNums([...reasonsOf(it), ...(it.buyi ? [buyiText(home)] : [])].join('；')),
@@ -1807,7 +1811,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   const verNote = `第${cnNums(String(v.version))}版定稿　${cnDate(ymd(new Date(v.at)))}`;
   const half = Math.ceil(items.length / 2);
   // 第五轮 G-61：繁体界面文件名也是繁体；第六轮 G-63：红单图另标「红单」，家用版不带委托编号、用抬头
-  const fileName = follow(sheetFile(c, v, red ? (mourn ? '竖排单' : '红单') : ''));
+  const fileName = follow(sheetFile(c, v, red ? (mourn || noBg ? '竖排单' : '红单') : '')); // 第十一轮回归 h2：勾了「不印红底」的白底图不叫「红单」
   const title = sheetTitle(c.type, v.items.map((x) => x.itemId)); // 第七轮 C11：只勾安葬的叫「安葬日课」
   // 存成图片发微信（第四轮 G-30）：客户单的内容一行一段画成长图；勾了竖排红单的存竖排红单（第五轮 G-13）
   const saveImage = () => {
@@ -1843,6 +1847,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
         ...(lateClient(it) ? [{ text: lateClient(it), kind: 'body' as const }] : jieClientL(it) ? [{ text: jieClientL(it), kind: 'body' as const }] : []),
         ...(ztClient(it) ? [{ text: ztClient(it), kind: 'body' as const }] : []),
         { text: chongNamed(it), kind: 'body' },
+        ...(tsClient(it) ? [{ text: tsClient(it), kind: 'body' as const }] : []),
         ...reasonsOf(it).map((r) => ({ text: r, kind: 'body' as const })),
         ...(it.buyi ? [{ text: buyiText(home), kind: 'body' as const }] : []),
         ...(it.note ? [{ text: `${noteName(home)}：${it.note}`, kind: 'body' as const }] : []),
@@ -1961,6 +1966,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
                   <p>{pillars(it).split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>)}</p>
                   <p>{kind === 'client' ? chongNamed(it) : chongLine(it.date)}</p>
+                  {kind === 'client' && tsClient(it) && <p>{tsClient(it)}</p>}
                   {kind === 'master' && jieText(it.date) && <p>{bjLocal(jieText(it.date), it.date, zone)}</p>}
                   {/* 第四轮 G-20：客户单也印交节；第六轮 G-16：没有能用时辰的直说 */}
                   {kind === 'client' && (lateClient(it) ? <p>{lateClient(it)}</p> : jieClientL(it) && <p>{jieClientL(it)}</p>)}
@@ -2224,7 +2230,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {/* D-0023 第 15 点：满月酒、百日晚宴开席不择时 */}
       {/* fix16 C1-11：和选日子、分享同一句（banquetLine） */}
-      {event === 'manyue' && <span>{banquetLine(data?.hours)}；下面的好时辰供办剃头、拜神这些仪式参考。</span>}{/* 第十轮回归：推荐里有晚上的时辰，不说「白天」 */}
+      {(event === 'manyue' || event === 'bairi') && <span>{banquetLine(data?.hours)}；下面的好时辰供办剃头、拜神这些仪式参考。</span>}{/* 第十轮回归：推荐里有晚上的时辰，不说「白天」 */}
       {outWin.length > 0 && (
         <details className="pro-minnan">
           {/* 第六轮 G-47：安葬午后的另说（同选日子） */}

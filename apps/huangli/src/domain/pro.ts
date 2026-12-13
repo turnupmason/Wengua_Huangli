@@ -124,7 +124,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       { id: 'manyue', label: '满月酒', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天（出生第 30 天）起挑。' },
       { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑，满月逢丁日则提前一天开始看。' },
-      { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '古书里没有「百日」，按「满月酒」挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
+      { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'bairi', needs: [], note: '古书里没有「百日」，按「满月酒」挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
     ],
   },
 };
@@ -477,8 +477,10 @@ export const newlywedChecked = (h: { chong: string[]; xing: string[] }, yearNote
 };
 /** 这天冲到从「我家」带入的其他家人（孩子、长辈；第五轮 G-16）：只提醒，不改候选、不降等。 */
 // 第六轮 G-21：开业开店带入的合伙人写「合伙人某某」，不叫「家里的」
-export const chongFamilyOf = (c: Pick<Commission, 'family'>, ganzhi: string): string[] =>
-  (c.family ?? []).filter((p) => (ZHI12.indexOf(p.gz[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1])).map((p) => (p.name === '你' ? `家长（属${animal(p.gz[1])}）` /* fix16 C1-15：旧委托带入的「你」，单子上不叫你 */ : `${p.name === p.rel ? '' : p.rel ?? '家里的'}${p.name}（属${animal(p.gz[1])}）`));
+// 第十一轮回归 h2：宝宝日课给全家看，「我家」里叫「老公」「老婆」的，单子上写孩子爸爸、孩子妈妈（不印「家里的老公」）
+const BABY_KIN: Record<string, string> = { 老公: '孩子爸爸', 丈夫: '孩子爸爸', 先生: '孩子爸爸', 老婆: '孩子妈妈', 妻子: '孩子妈妈', 太太: '孩子妈妈' };
+export const chongFamilyOf = (c: Pick<Commission, 'family'> & Partial<Pick<Commission, 'type'>>, ganzhi: string): string[] =>
+  (c.family ?? []).filter((p) => (ZHI12.indexOf(p.gz[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1])).map((p) => (p.name === '你' ? `家长（属${animal(p.gz[1])}）` /* fix16 C1-15：旧委托带入的「你」，单子上不叫你 */ : c.type === 'baobao' && BABY_KIN[p.name] ? `${BABY_KIN[p.name]}（属${animal(p.gz[1])}）` : `${p.name === p.rel ? '' : p.rel ?? '家里的'}${p.name}（属${animal(p.gz[1])}）`));
 
 /** 坐山、朝向的说法（第三轮 n3、u2、m2）：坐山不是朝向；店门不说房子；「年运」改用术语「年克山家」；「今年」写明哪一年（跨立春不混）。 */
 export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: string; date?: string }): string {
@@ -1315,9 +1317,9 @@ export function heXing(good: string[], xph: string[]): { good: string[]; xph: st
   };
 }
 export { xphLine } from './plain'; // fix16 B1-05：选日子也用这一句，挪到 plain.ts
-/** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（宝宝日课的家里人只印核对单，D-0023 第 15 点）。 */
+/** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（D-0024 第 8 点：宝宝日课家用版也印，专业版客户单仍不印）。 */
 export function chongNamedLine(c: Commission, itemId: string, date: string, ganzhi: string | undefined, home: boolean): string {
-  const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home && c.type !== 'baobao' ? chongFamilyOf(c, ganzhi) : [])] : [];
+  const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home ? chongFamilyOf(c, ganzhi) : [])] : [];
   return `${chongLine(date)}${ns.length ? `；${ns.join('、')}当天也留意` : ''}`;
 }
 /** 升等的相合是和谁（第七轮 C8，x16）：相主扶山的吉项里写「坐向」的是坐山（坟、房子、店门），其余是人；没填生日时只有坐山能合，不说成「和主事人」。 */

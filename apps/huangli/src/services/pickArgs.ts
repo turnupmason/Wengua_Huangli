@@ -7,7 +7,7 @@ import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
 import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
-export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'titai', 'duanru', 'zuolan']);
+export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 // 第七轮 x9、k23（fix14 K11）：穿耳洞大人小孩都可能办，改为「为谁办」可选自己或已出生的孩子
 export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner']); // 第四轮 B-54：学手艺也可选
 /** 家里有孩子时默认按孩子的（第四轮 B-15，m4：入学、应试默认「自己」）。 */
@@ -17,9 +17,13 @@ export const SCHOOL = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'xueyi']);
 /** 新人生肖只用在婚嫁、订婚（第五轮 B-02、E-26：带进搬家的请求、考试的复制文字）。 */
 export const COUPLE_EVENTS = new Set<EventId | 'all'>(['jiaqu', 'dinghun']);
 /** 丧葬（与 server/xiangzhu.ts ZANG 同）：可填坟的坐山、过世的人的生日（第四轮 B-25、B-26）。 */
-export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
-/** 成服戴孝、除灵在家里办，不看坟的坐山（1.27.0，D-0023 第 7 点；同 server/xiangzhu.ts FEN_NO）。 */
-export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling']);
+export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin']);
+/** 成服戴孝、除灵在家里办，不看坟的坐山（1.27.0，D-0023 第 7 点；1.28.0 加入殓、出殡、祭祀；同 server/xiangzhu.ts FEN_NO）。 */
+export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling', 'rulian', 'chubin', 'jisi']);
+/** 祭祀拜神（头七、做七）也可填过世的人的生日（1.28.0，D-0024 第 6 点）：填了以亡命为主；不填照旧按「我家」。不算丧事页（不问坟、不按日子先后）。 */
+export const WANG_EVENTS = new Set<EventId | 'all'>([...ZANG_EVENTS, 'jisi']);
+/** 准备结婚的一对，一个人去办的事只看本人（1.28.0，D-0024 第 18 点）：签约、出行这类；婚嫁、搬家、安床等两个人的事仍两人都看。 */
+export const ENGAGED_SELF = new Set<EventId | 'all'>(['qiyue', 'chuxing', 'shangren', 'kaiye', 'shoucai', 'jiechu', 'xingfan', 'xingchuan', 'susong', 'shangshu', 'shoufeng', 'jiebai', 'guanji']);
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
 /** 某天往后 n 天。 */
 export const shiftDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -37,7 +41,7 @@ export function readLocal<T>(k: string): T | null {
 export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; };
 /** 这件事「为谁办」能选的孩子。 */
 /** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
 /** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
 export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
   if (!t) return null;
@@ -109,20 +113,22 @@ export function pickArgs(i: PickInput) {
   const kidGz = kid ? yearGz(kid.birth) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
   const zang = ZANG_EVENTS.has(event);
-  const wangGz = zang && i.wangBirth ? yearGz(i.wangBirth) : undefined;
+  const wangEv = WANG_EVENTS.has(event);
+  const wangGz = wangEv && i.wangBirth ? yearGz(i.wangBirth) : undefined;
   // 开业、签约只按店铺的大门朝向排时辰，没选店铺就不按朝向（D-0021 第 20 点），不拿住家的朝向顶
   const famZhu = zhuFor(i.placeShan ? { ...jia, shan: i.placeShan } : shopHour(event) ? { ...jia, shan: undefined } : jia, event);
   // 第六轮 B-08：考试、理发、看病等只按去办的那个人算，不带另一位
-  const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : FOR_WHO.has(event) && famZhu?.gz ? { ...famZhu, nv: undefined, who: [famZhu.who?.[0] ?? '你', famZhu.who?.[0] ?? '你'] } : famZhu;
+  // 1.28.0（D-0024 第 18 点）：准备结婚的一对，签约、出行这类一个人办的事只按本人（时辰不再避另一位）
+  const adultZhu: Zhu | undefined = whoIdx === -2 && famZhu?.nv ? { gz: famZhu.nv, who: [famZhu.who?.[1] ?? '妻子', famZhu.who?.[1] ?? '妻子'] } : (FOR_WHO.has(event) || (!!jia.engaged && ENGAGED_SELF.has(event))) && famZhu?.gz ? { ...famZhu, nv: undefined, who: [famZhu.who?.[0] ?? '你', famZhu.who?.[0] ?? '你'] } : famZhu;
   const fen = i.fen;
   // 1.27.0（D-0023 第 6、7 点）：过世的人的生年发 wang；成服戴孝、除灵在家里办，不看坟的坐山
-  const zangZhu: Zhu | undefined = zang && (wangGz || fen) ? { ...(wangGz ? { wang: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen && !FEN_NO_EV.has(event) ? { fen } : {}) } : undefined;
+  const zangZhu: Zhu | undefined = (zang && (wangGz || fen)) || (wangEv && wangGz) ? { ...(wangGz ? { wang: wangGz, who: ['过世的人', '过世的人'] as [string, string] } : { ...famZhu, nv: undefined, shan: undefined }), ...(fen && !FEN_NO_EV.has(event) ? { fen } : {}) } : undefined;
   // 宝宝的事还没填孩子：不按大人的出生年算（D-0021 第 21 点）；第五轮 B-27：订婚选了别人的生肖，不夹「我家」
   // 第六轮回归 A-13（k1）：订婚定亲（纳采）按新人生年，新郎为主、新娘为另一方（D-0022 第 18 点，和婚嫁日课 zhuOfItemOf 同一套），不跟「我家」以谁为主走
   const ding = event === 'dinghun' && couple && ownCouple && (couple.groomGz || couple.brideGz) ? (couple.groomGz ? { gz: couple.groomGz, nv: couple.brideGz } : { gz: couple.brideGz }) : null;
   const dingZhu: Zhu | undefined = ding ? { ...ding, ...(adultZhu?.shan ? { shan: adultZhu.shan } : {}), who: couple!.groomGz ? jiaNames(jia) : [jiaNames(jia)[1], jiaNames(jia)[1]] } : undefined;
   const zhu: Zhu | undefined = unpicked ? undefined : kidGz ? { gz: kidGz } : KID_EVENTS.has(event) ? undefined : event === 'dinghun' && couple && !ownCouple ? undefined : dingZhu ?? zangZhu ?? adultZhu;
-  return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, kidDefault, whoIdx, kid, kidGz, zang, wangGz, famZhu, adultZhu, zangZhu, zhu };
+  return { engaged, couple, ownCouple, kids, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, kidDefault, whoIdx, kid, kidGz, zang, wangEv, wangGz, famZhu, adultZhu, zangZhu, zhu };
 }
 
 /**

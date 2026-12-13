@@ -6,7 +6,8 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
-import { WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { setCurWhere } from './jia';
+import { WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, whereCnStored, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -128,14 +129,16 @@ export const fetchLeaf = (date: string) => {
  * 办事地（第六轮回归 O-02，D-0023 第 14 点）：人在海外、替国内的家里人挑的，可选「按北京时间排」——时辰、交节前后都按北京算，
  * 页面写「办事地（北京时间）」；不选就按手机所在地（当地）的钟点。记在本机。
  */
-export const whereCn = () => chosenZone() === 'Asia/Shanghai';
-export const setWhereCn = (v: boolean) => setZone(v ? 'Asia/Shanghai' : '');
+/** D-0024 第 25 点：按套记——当前这一套「我家」记的为准，没记的、没填我家的照全站开关 huangli.where（存 'cn' 或办事城市时区）。 */
+export const whereCn = whereCnStored;
+export const setWhereCn = (v: boolean): boolean => (setCurWhere(v ? 'cn' : 'local') ? (cache.clear(), true) : setZone(v ? 'Asia/Shanghai' : ''));
 export function setZone(zone: string) {
   if (zone && !validZone(zone)) return false;
   try {
     if (zone) localStorage.setItem(WHERE_KEY, zone === 'Asia/Shanghai' ? 'cn' : zone);
     else localStorage.removeItem(WHERE_KEY);
   } catch { return false; }
+  setCurWhere(zone === 'Asia/Shanghai' ? 'cn' : 'local'); // 当前这一套记的钟点优先，选了城市也要改它，否则选了不生效
   cache.clear();
   return true;
 }
@@ -158,7 +161,7 @@ const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn 
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
 export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
 export const fetchZiliao = (date: string) =>
-  once(`ziliao:${date}`, async () => {
+  once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];

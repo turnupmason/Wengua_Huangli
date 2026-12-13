@@ -6,7 +6,7 @@ import { cleanDoc } from '../src/domain/dianjiClean';
 
 const visible = EVENT_LIST.filter(e => !HIDDEN_EVENTS.includes(e.id));
 it('可挑的每个事项都有搜索用语，不增删事项', () => {
-  expect(visible).toHaveLength(105);
+  expect(visible).toHaveLength(108); // 1.28.0 加入殓、出殡（移柩）、百日宴（D-0024）
   expect(Object.keys(EVENT_TERMS).sort()).toEqual(visible.map(e => e.id).sort());
 });
 it.each(visible)('简繁原名与常用说法都能找到 $label', ({ id, label }) => {
