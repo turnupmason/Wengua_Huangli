@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
+import { LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, whereCnStored, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
@@ -657,8 +657,7 @@ export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
  * 海外写分享人当地，比北京早／晚几小时（按那一天算，夏令时跟着走）。
  */
 export function clockSay(date?: string): string {
-  let cn = false;
-  try { cn = localStorage.getItem('huangli.where') === 'cn'; } catch { /* 没有 localStorage（测试、私密窗口） */ }
+  const cn = whereCnStored(); // D-0024 第 25 点：按当前这一套「我家」
   const off = -new Date(date ? `${date.slice(0, 10)}T12:00:00` : Date.now()).getTimezoneOffset();
   if (cn || off === 480) return '时辰按北京时间';
   const d = (480 - off) / 60;

@@ -74,7 +74,7 @@ describe('K6 搜索对上事项', () => {
   });
   it('x18：三娘煞、赤狗日给民间俗忌的说明，不说「古书里没有对得上的事」', () => {
     const s = searchEvents('三娘煞');
-    expect(s.hits.map((h) => h.id)).toEqual(['jiaqu']);
+    expect(s.hits.map((h) => h.id)).toEqual(['jiaqu', 'dinghun']); // D-0024 第 17 点：纳采（订婚定亲）也提醒
     expect(s.hits[0].note).toContain('初三、初七、十三、十八、廿二、廿七');
     const c = searchEvents('赤狗日');
     expect(c.none).toContain('正月初三');
