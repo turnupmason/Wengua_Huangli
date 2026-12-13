@@ -2,9 +2,10 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 
-function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }) {
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string) {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
+  if (zone) localStorage.setItem('huangli.where', zone);
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-12T14:00:00Z'));
   vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => {
@@ -105,7 +106,8 @@ it('先手选周四、再筛周末，保留原日和筛选，可明确改看周�
 }, 12000);
 
 it('周末筛选的时段例外不带工作日', async () => {
-  const { node } = setup('kaiye', null, true, '2027-01');
+  // 小寒在北京 22:10，换成海外当地钟点后当天可能还有能用的时辰。
+  const { node } = setup('kaiye', null, true, '2027-01', undefined, 'Asia/Shanghai');
   await waitFor(() => expect(node('.alm-calnote-nohour')?.textContent).toContain('1月5日'), { timeout: 8000 });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true'));
