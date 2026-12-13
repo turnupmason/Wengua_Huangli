@@ -800,8 +800,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
     if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，升一等成「${t}」`); // 第六轮 F-21：不再括号套括号
     // 第五轮 F-55：几部书已定上吉的，相合不再升（升到上吉为止），也写出来，免得同一天别的事「升了一等」这件事没升看着不一致
     else if (xz.good.length && t === '上吉' && xz.minor.length) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但已经是「上吉」，不再往上升`);
-    // 1.28.0（D-0024 第 4 点）：出行、搬家逢往亡、气往亡，相合不升等（server/zonghe.ts WANG_NO_UP）
-    else if (xz.good.length && z.why.some((w) => w.startsWith('逢往亡（气往亡）：和我家相合也不升等'))) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但这天逢往亡，不升等（降的那一等不被相合抵掉）`);
+    // 1.28.0（D-0024 第 4 点及追加）：出行、搬家逢往亡、气往亡、归忌，相合不升等（server/zonghe.ts WANG_NO_UP）
+    else if (xz.good.length && z.why.some((w) => w.startsWith('逢往亡、归忌：和我家相合也不升等'))) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但这天逢${wg ? /^(\S+?)日（/.exec(wg)![1] : '往亡'}，不升等（降的那一等不被相合抵掉）`);
     if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
   }
   if (ygj) down('逢杨公忌');
@@ -924,6 +924,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   // 第六轮 F-71：写明推法出处
   [/^本命天罡四煞（(\S)命忌(\S)日）/, (m, _w, of) => `这天对${of(m[1])}出生年小有不利（四煞日；《协纪辨方书》卷三十三：属${['寅午戌', '申子辰', '巳酉丑', '亥卯未'].find((g) => g.includes(m[1]))!.split('').map((z) => ANIMAL_OF[z]).join('、')}的忌${m[2]}日）`],
   [/^本命旬空日（(\S)/, (m, _w, of) => `这天是${of(m[1])}出生年的「空亡」日，古书说办事容易落空`],
+  // 1.28.0（D-0024 第 19 点追加）：本命日只提醒（选日子详情、日课单、分享同一句）
+  [/^本命日（(事主|女主人)(\S)(\S)命，日柱\S+）：部分通书忌(\S+)$/, (m, who) => `这天是${withShu(byZhi(who, m[3], m[1]), ANIMAL_OF[m[3]])}的本命日（干支和出生年一样，都是${m[2]}${m[3]}）：《鳌头通书》等部分通书说${m[4]}忌本命日，《协纪辨方书》不作通忌，只提醒`],
   [/^月建\S冲本命(\S)/, (m, _w, of) => `这个月和${de(of(m[1]))}生肖相冲（比当天相冲轻，只提醒）`],
   [/^太岁\S冲本命(\S)/, (m, _w, of) => `今年太岁冲${de(of(m[1]))}生肖，整年都要留意（只提醒，不降等；民间习惯年初拜太岁）`],
   [/^日支\S与本命(\S)六合$/, (m, _w, of) => `这天和${de(of(m[1]))}生肖六合（十二生肖里最相配的一对），最好`],

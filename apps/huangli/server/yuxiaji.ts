@@ -1732,7 +1732,8 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const yz = [f.yearZhi, f.monthZhi, f.zhi];
   for (const [who, z] of sidesOf(c, '女方', '男方')) {
     if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`);
-    if (SANXING[z].includes(f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
+    // 1.28.0（D-0024 第 19 点追加，照 D-0022 第 17 点）：自刑（辰午酉亥逢同支）不算，同 xingOf 与选日子刑破害一句
+    if (xingOf(z, f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
     else if (z === '戌' && f.zhi === '丑') cautions.push(`丑日：《剋择讲义》多处作戌刑丑未（通行戌只刑未），${who}属狗，并列两说`);
     const hit = HUITOU[z];
     if (hit) {

@@ -82,6 +82,11 @@ export const classOf = (e: EventId, zhu?: Pick<Zhu, 'wang'>): XzClass => (e === 
 const RUZUO: Record<string, string> = { 子: '癸酉', 丑: '甲戌', 寅: '丁亥', 卯: '甲子', 辰: '乙丑', 巳: '甲寅', 午: '丁卯', 未: '甲辰', 申: '己巳', 酉: '甲午', 戌: '丁未', 亥: '甲申' };
 /** 落枕空亡（贴身空亡；《永吉通书》卷十三书页 484「大小殡殓亦忌」，《鳌头通书》卷四「入殓犯主冷退」）：亥戌未人忌卯辰、辰巳子人午未、丑酉申人酉戌、寅午卯人子丑。 */
 const LUOZHEN: Record<string, string> = { 亥: '卯辰', 戌: '卯辰', 未: '卯辰', 辰: '午未', 巳: '午未', 子: '午未', 丑: '酉戌', 酉: '酉戌', 申: '酉戌', 寅: '子丑', 午: '子丑', 卯: '子丑' };
+/**
+ * 本命日（日柱与主事人生年同干支）只提醒的事（1.28.0，D-0024 第 19 点追加，R-YXJ-1R0-019）：入宅（《鳌头通书》入宅表、《造命宗镜集》卷十一）、
+ * 竖造（《宗镜》卷六「竪造大忌本命日」）、上官（《永吉通书》《象吉通书》）。《协纪辨方书》卷三十四说只见于通书、不作通忌，所以不改等级。
+ */
+const BENMING: Partial<Record<EventId, string>> = { banjia: '入宅', xiuzao: '竖造', shangliang: '竖造', shuzhu: '竖造', dingsang: '竖造', jiama: '竖造', gaiwu: '竖造', shangren: '上官' };
 /** 冲过世的人降一等的事（1.27.0 安葬；1.28.0 出殡，《永吉》忌亡人本命冲尅日）；其余葬事冲过世的人只提醒。 */
 const WANG_DOWN = new Set<EventId>(['anzang', 'chubin']);
 
@@ -159,6 +164,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       if (xunKong(ming).includes(f.zhi)) r.minor.push(`本命旬空日（${ming}旬空${xunKong(ming)}）`);
       if (chong(monthZhi, mz)) r.notes.push(`月建${monthZhi}冲本命${mz}（较日冲为轻）`);
       if (chong(f.yearZhi, mz)) r.notes.push(`太岁${f.yearZhi}冲本命${mz}（今年整年留意）`);
+      // 1.28.0（D-0024 第 19 点追加）：本命日只提醒（同干支才算；只同地支的不算）
+      if (BENMING[event] && f.ganzhi === ming) r.notes.push(`本命日（${who}${ming}命，日柱${f.ganzhi}）：部分通书忌${BENMING[event]}`);
       // 主命喜六合，三合次之（《造命宗镜集》¶4126–4130）
       if (LIUHE[mz] === f.zhi) [w] = [w + 2, r.good.push(`日支${f.zhi}与本命${mz}六合`)];
       else if (sanhe(mz, f.zhi)) [w] = [w + 1, r.good.push(`日支${f.zhi}与本命${mz}三合`)];

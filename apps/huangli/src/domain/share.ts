@@ -338,6 +338,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   // 家里人的提醒（详情「和你家的配合」里的「留意」）：太岁冲谁（整年的、页顶已说，第六轮 E-27）不进分享；其余只写是哪一类（P-05）
   for (const n of z?.xz?.notes ?? []) {
     if (/^太岁\S冲本命/.test(n)) continue;
+    // 1.28.0：本命日一句和详情同一句
+    if (/^本命日（/.test(n)) { items.push({ code: '', text: plainXz(n, o.single, o.grave, o.owners) }); continue; }
     if (/^((年克山家|阴府太岁)(、阴府太岁)?：|房子坐向（\S+山）今年逢(年克|阴府))/.test(n)) {
       // 升降那一句已写「房子朝向今年逢年运克」的，不再说第二遍；
       // 第二次回归 s4 新发现 3：已因岁破、三煞等封顶「凶」的，年克、阴府那一等实际没有再降（server/zonghe.ts），不说「已按降一等算」

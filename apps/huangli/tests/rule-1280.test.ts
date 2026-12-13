@@ -6,7 +6,9 @@ import { WANG_NO_UP } from '../server/zonghe';
 import { dayFacts, judge, wangGuiOf } from '../server/yuxiaji';
 import { EVENT_GROUPS, EVENT_LIST, RULESET, ruleOf, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { KE_TYPES } from '../src/domain/pro';
-import { bookVote, tierTrace } from '../src/domain/plain';
+import { bookVote, plainXz, tierTrace } from '../src/domain/plain';
+import { heedItems } from '../src/domain/share';
+import { judgeMarriage } from '../server/yuxiaji';
 import { rankMonth } from '../src/domain/rank';
 import { searchEvents } from '../src/domain/eventSearch';
 import { taishenDayHit, taishenMonthWarn, taishenPrefer, taishenRank } from '../src/domain/taishen';
@@ -120,11 +122,17 @@ describe('第 4 点：出行、搬家逢往亡，和我家相合不升回', () =
     expect(d.zonghe!.xz!.good).toContain('日支戌与本命寅三合');
     expect(d.zonghe!.why).toContain(WANG_NO_UP);
     expect(d.zonghe!.tier).toBe('凶');
-    expect(tierTrace(d).text).toContain('但这天逢往亡，不升等');
+    expect(tierTrace(d).text).toContain('但这天逢往亡、气往亡，不升等');
   });
-  it('反例：不逢往亡的相合日照升（出行 2026-12 其余日子没有这一句）；归忌不在此列', () => {
+  it('追加（创始人 2026-12-12）：归忌一并管——出行 2027-05-22（归忌）属虎戊寅相合不升回', () => {
+    expect(wangGuiOf(dayFacts('2027-05-22'))).toEqual(['归忌']);
+    const d = day('chuxing', '2027-05-22', undefined, { gz: '戊寅' });
+    expect(d.zonghe!.why).toContain(WANG_NO_UP);
+    expect(tierTrace(d).text).toContain('但这天逢归忌，不升等');
+  });
+  it('反例：不逢往亡、归忌的相合日照升；嫁娶不走这一条', () => {
     const m = eventMonth('2026-12', 'chuxing', undefined, { gz: '戊寅' }).days;
-    for (const d of m) if (!wangGuiOf(dayFacts(d.date)).some((x) => x !== '归忌')) expect(d.zonghe!.why, d.date).not.toContain(WANG_NO_UP);
+    for (const d of m) if (!wangGuiOf(dayFacts(d.date)).length) expect(d.zonghe!.why, d.date).not.toContain(WANG_NO_UP);
   });
 });
 
@@ -229,5 +237,35 @@ describe('第 18 点：准备结婚的一对，一个人办的事只看本人', 
   });
   it('反例：已婚夫妻签约照旧两人都看（D-0019）', () => {
     expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv).toBeTruthy();
+  });
+});
+
+describe('第 19 点追加：本命日只提醒、不改等级', () => {
+  it('搬家、竖造、上任：日柱与主事人生年同干支（戊寅生逢戊寅日 2026-12-30）出一句；不降等', () => {
+    for (const ev of ['banjia', 'xiuzao', 'shangren'] as Ev[]) {
+      const d = day(ev, '2026-12-30', undefined, { gz: '戊寅' });
+      const n = d.zonghe!.xz!.notes.find((x) => x.startsWith('本命日'))!;
+      expect(n, ev).toBeTruthy();
+      expect([...d.zonghe!.xz!.veto, ...d.zonghe!.xz!.minor].some((x) => x.includes('本命日'))).toBe(false);
+      const t = plainXz(n, false, false, { 寅: '阿凯' });
+      expect(t).toMatch(/^这天是阿凯（属虎）的本命日（干支和出生年一样，都是戊寅）：《鳌头通书》等部分通书说(入宅|竖造|上官)忌本命日，《协纪辨方书》不作通忌，只提醒$/);
+      // 分享「要留意」同一句
+      expect(heedItems(d, [], { owners: { 寅: '阿凯' } }).map((x) => x.text)).toContain(t);
+    }
+  });
+  it('反例：签约、看病、祭祀不加；只同地支（甲寅、庚寅日）不算；没填生年不算', () => {
+    for (const ev of ['qiyue', 'qiuyi', 'jisi'] as Ev[]) expect(day(ev, '2026-12-30', undefined, { gz: '戊寅' }).zonghe!.xz?.notes.some((x) => x.startsWith('本命日')) ?? false, ev).toBe(false);
+    for (const d of eventMonth('2027-01', 'banjia', undefined, { gz: '戊寅' }).days.filter((x) => x.ganzhi[1] === '寅')) expect(d.zonghe!.xz!.notes.some((x) => x.startsWith('本命日')), d.date).toBe(d.ganzhi === '戊寅');
+    expect(day('banjia', '2026-12-30').zonghe!.xz).toBeUndefined();
+  });
+});
+
+describe('第 19 点追加：自刑不算（婚嫁对新人的相刑提醒）', () => {
+  it('男方属鸡逢酉日不再出「相刑」提醒；子刑卯照旧', () => {
+    const c = { bride: '卯', groom: '酉' };
+    const you = eventMonth('2027-01', 'jiaqu', c).days.find((d) => d.ganzhi[1] === '酉')!;
+    expect(judgeMarriage(dayFacts(you.date), c).cautions.some((x) => x.includes('男方本命（属鸡）相刑'))).toBe(false);
+    const zi = eventMonth('2027-01', 'jiaqu', c).days.find((d) => d.ganzhi[1] === '子')!;
+    expect(judgeMarriage(dayFacts(zi.date), c).cautions.some((x) => x.includes('女方本命（属兔）相刑'))).toBe(true);
   });
 });

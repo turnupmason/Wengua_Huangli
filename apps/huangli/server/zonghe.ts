@@ -40,8 +40,8 @@ export const softBaishi = (event: EventId, f: DayFacts): string[] =>
 /** 往亡、气往亡、归忌降一等的事（1.26.0 出行、搬家往亡；1.27.0 D-0023 第 3、4 点：搬家归忌、嫁娶往亡气往亡）。求医只提醒（日子定死）。 */
 export const wangGuiDown = (event: EventId, wg: string[]) => (event === 'chuxing' || event === 'banjia' ? wg : event === 'jiaqu' ? wg.filter((x) => x !== '归忌') : []);
 
-/** 出行、搬家逢往亡、气往亡，和「我家」相合也不升等（1.28.0，D-0024 第 4 点）；src/domain/plain.ts tierTrace 认这一句。 */
-export const WANG_NO_UP = '逢往亡（气往亡）：和我家相合也不升等，降的一等不被相合抵掉';
+/** 出行、搬家逢往亡、气往亡、归忌，和「我家」相合也不升等（1.28.0，D-0024 第 4 点；归忌为同日追加）；src/domain/plain.ts tierTrace 认这一句。 */
+export const WANG_NO_UP = '逢往亡、归忌：和我家相合也不升等，降的一等不被相合抵掉';
 /** 当日在协纪等第表中的等第（多项并见取最重；都不在表中为 null）。 */
 export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]): { grade: string | null; by: string[] } {
   const keys = [`${jianchu}日`, ...xiongshen].filter((k) => DENGDI[k]);
@@ -105,8 +105,8 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
   const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu) : null;
   const wg = wangGuiOf(f);
-  // 1.28.0（D-0024 第 4 点，R-YXJ-1R0-004）：出行、搬家逢往亡、气往亡，和「我家」相合也不升等——降的那一等不被相合抵掉
-  const noUp = (event === 'chuxing' || event === 'banjia') && wg.some((x) => x !== '归忌');
+  // 1.28.0（D-0024 第 4 点及同日追加，R-YXJ-1R0-004）：出行、搬家逢往亡、气往亡、归忌（降一等的那几样），和「我家」相合也不升等——降的那一等不被相合抵掉
+  const noUp = (event === 'chuxing' || event === 'banjia') && wangGuiDown(event, wg).length > 0;
   let heldUp = false;
   if (xz && (xz.ming || xz.fushan)) {
     const i = TIERS.indexOf(tier);
