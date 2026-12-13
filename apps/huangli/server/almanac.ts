@@ -25,7 +25,7 @@ import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
-import { taishenHeed, taishenMonthWarn } from '../src/domain/taishen';
+import { taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
 
 export interface Answer {
@@ -156,8 +156,8 @@ export const TITAI_NOTES = [
 const TITAI_JI: Record<number, string> = { 5: '初五日剃胎头，主儿黑（《小儿剃头吉日》专讲胎头）', 30: '三十日剃胎头，主儿夭（《小儿剃头吉日》专讲胎头）' };
 const TITAI_WHY = '《玉匣记》专讲胎头：初五剃胎头孩子会黑，三十剃胎头对孩子不利，这天不宜剃胎头';
 /** 喜事、丧事（D-0021 第 9 点民俗提醒用）。 */
-const XISHI = new Set<EventId>(['jiaqu', 'dinghun', 'anchuang', 'manyue', 'yanke', 'kaiye', 'banjia', 'jiebai', 'yangzi']);
-const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gaizang', 'shoumu']);
+const XISHI = new Set<EventId>(['jiaqu', 'dinghun', 'anchuang', 'manyue', 'bairi', 'yanke', 'kaiye', 'banjia', 'jiebai', 'yangzi']);
+const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gaizang', 'shoumu', 'rulian', 'chubin']);
 /**
  * 民俗、节令提醒（1.25.0，D-0021 第 9、10 点）：只提醒，不降等，不加否决开关。
  * 农历七月（鬼月、盂兰月）与七月十五中元、正月初一、初三（赤狗日）、元宵不办喜事；大年初一忌看病；寅日「寅不祭祀」当丧事提醒；
@@ -229,7 +229,9 @@ function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?:
   const hc = hourCaution(event, j.date, zhu, couple, z.tier, tz);
   const none = noHourDay({ cautions: hc });
   if (none && TIERS.indexOf(z.tier) < TIERS.indexOf('平')) z = { ...z, tier: '平', why: [...z.why, NO_HOUR_WHY] };
-  const back = (none || hc.some((c) => LATE_RE.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0);
+  // 1.28.0（D-0024 第 16 点，R-YXJ-1R0-016）：婚嫁逢农历七月（鬼月）、中元，在俗忌之外再排后一位（闽台通书嫁娶忌很多日子都有，只排后一位压不过它们）；选日子、日课单、预告同一排序
+  const guiyue = event === 'jiaqu' && (j.cautions ?? []).some((c) => /^民间习俗：(七月十五|农历七月)/.test(c)) ? 1 : 0;
+  const back = (none || hc.some((c) => LATE_RE.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0) + guiyue;
   return back ? { ...z, key: [z.key[0] - back, ...z.key.slice(1)] } : z;
 }
 const HC_MEMO = new Map<string, { out: string[]; use: string }>();
@@ -615,7 +617,7 @@ export function answerFree(path: string, params: URLSearchParams, now = new Date
 }
 
 const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
-const TEASER_KID = new Set(['manyue', 'titai']);
+const TEASER_KID = new Set(['manyue', 'bairi', 'titai']);
 /**
  * 免费预告的参数（GET 查询串或 POST 请求体，客户端用 POST，第四轮 P-05：生年干支、坐山不进网址）。
  * 第四轮 D-19：不答已过去的月份；from 只能是今天（前后各留两天，照顾各地时区与手机时钟），
@@ -657,13 +659,15 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};
   // 1.26.0（D-0022 第 1、12 点）：没有能用时辰的不当「最好」；丧事按离今天最近的可用日子
   // 第二次回归新发现 4（1.27.0 第 14 条）：也不算「可以考虑」，免费的天数和会员列表一致
-  const tb = (d: AlmanacJudgedData) => (preg && event === 'anchuang' && taishenMonthWarn(d.lunarLabel, 'anchuang') ? 1 : 0);
+  // 1.28.0（D-0024 第 7、13 点）：日胎神正在床的安床同级排后；胎神在灶的月份安灶同安床（与会员 taishenPrefer 同一份）
+  const tr = (d: AlmanacJudgedData) => (preg && (event === 'anchuang' || event === 'anzao') ? taishenRank(d.lunarLabel, d.ganzhi, event) : 2);
+  const tb = (d: AlmanacJudgedData) => 2 - tr(d);
   const cmp = (a: AlmanacJudgedData, b: AlmanacJudgedData) => TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || tb(a) - tb(b) || compareZonghe(a, b);
   const good = all.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(cmp);
   const flat = good.filter((d) => tierOf(d) === '平').length;
   // 第七轮 C12（k1）：D-0023 第 10 点「不当最吉」——家有孕妇，有别的上吉、次吉时，胎神在床月份的安床不当最好的一天（与会员 rankMonth notTop 同）
-  const alt = preg ? good.find((d) => !tb(d) && tierOf(d) !== '平') : undefined;
-  const pickable = alt && tb(good[0]) ? [alt, ...good.filter((d) => d !== alt)] : good;
+  const alt = preg ? good.find((d) => tr(d) > 0 && tierOf(d) !== '平') : undefined;
+  const pickable = alt && tr(good[0]) === 0 ? [alt, ...good.filter((d) => d !== alt)] : good;
   const top = URGENT_SANG.has(event) ? nearFirst(pickable) : pickable;
   const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);

@@ -100,7 +100,8 @@ describe('K20 补：宝宝的事「最好」只给等级最高那天，免费、
   });
   it('列表标题：按远近排的不说「好的在前」（源码）', () => {
     const src = readFileSync('src/ui/PickView.tsx', 'utf8');
-    expect(src).toContain("kidRank ? (flat ? '，从满月那天起好日子在前，各按日子先后' : '，从满月那天起按日子先后排') : urgent ? '，按日子先后排' : '，好的在前'");
+    // 1.28.0：百日宴从百日那天起（kidMark）
+    expect(src).toContain("kidRank ? (flat ? `，从${kidMark}那天起好日子在前，各按日子先后` : `，从${kidMark}那天起按日子先后排`) : urgent ? '，按日子先后排' : '，好的在前'");
     const pro = readFileSync('src/ui/ProView.tsx', 'utf8');
     expect(pro).toMatch(/tierBest\?\.has\(d\.date\) \? <em className="seal is-best">\{tierOf\(d\) === '上吉' \? '最吉' : '最好'\}/);
   });

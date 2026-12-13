@@ -21,10 +21,13 @@ const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 
 describe('K3 安葬：靠「破土」记的一票如实写', () => {
-  it('2027-01-15 安葬：说可以的书里只写宜破土的，注明没写「安葬」、合看把破土算作安葬一类', () => {
-    const bs = duizhaoOf('2027-01-15', 'anzang').books.filter((b) => b.verdict === '宜' && b.hits.every((h) => !h.includes('安葬')));
+  // 1.28.0（D-0024 第 3 点）：只写破土的不再算说可以安葬
+  it('2027-01-15 安葬：书里只写宜破土的，注明没写「安葬」、不算说可以', () => {
+    const books = duizhaoOf('2027-01-15', 'anzang').books;
+    expect(books.filter((b) => b.verdict === '宜' && b.hits.every((h) => !h.includes('安葬')))).toEqual([]);
+    const bs = books.filter((b) => b.note?.includes('没写「安葬」'));
     expect(bs.length).toBeGreaterThan(0);
-    for (const b of bs) expect(b.note).toMatch(/没写「安葬」；合看把破土算作安葬一类，算说可以/);
+    for (const b of bs) expect([b.verdict, b.note]).toEqual(['未提', expect.stringMatching(/没写「安葬」，不算说可以安葬$/)]);
   });
   it('真写了安葬的书不加这句；斩草破土本身不加', () => {
     for (const d of ['2027-01-15', '2027-03-06']) {

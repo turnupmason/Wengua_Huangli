@@ -43,9 +43,10 @@ describe('K7（x2 C-13）：签约推荐时辰按上班时间 9–19 点', () =>
 });
 
 describe('K13（x2、x18）：往亡、气往亡已降一等的，列表小标写明，同一天两样并一条', () => {
-  it('x2 出行 12/26：一条「往亡、气往亡：忌出行，已降一等」，等级平不变', () => {
+  // 1.28.0（D-0024 第 4 点）：和我家三合不再把往亡日升回，12/26 平→凶（不再进「可以考虑」）
+  it('x2 出行 12/26：一条「往亡、气往亡：忌出行，已降一等」；三合不升回，平→凶', () => {
     const d = day('chuxing', '2026-12-26', undefined, { gz: '戊寅' });
-    expect(d.zonghe!.tier).toBe('平');
+    expect(d.zonghe!.tier).toBe('凶');
     expect(dayTags(d)).toEqual(['往亡、气往亡：忌出行，已降一等']);
   });
   it('换资料：不填（出行 2027-08-16）、x18 准备结婚（搬家 12/26）、婚嫁往亡、求医只提醒', () => {
@@ -107,11 +108,11 @@ describe('页面：K21 签约选了店铺，说法照实；K13 列表小标', ()
       if (name.startsWith('x18')) expect(t).toMatch(/按「公司」大门朝向排时辰，[^）]*12月23日[^）]*最多算「平」，不列进来/);
       r.unmount();
     }, 60_000);
-  it('x2 出行 2026-12 列表：12/26 标「往亡、气往亡：忌出行，已降一等」', async () => {
+  it('x2 出行 2026-12 列表：12/26（往亡，三合不升回，1.28.0 起是凶）不进列表；列表里的往亡日仍只标一条「已降一等」', async () => {
     const r = await open('chuxing', '2026-12', { name: '我', single: true, sex: '男', nanName: '阿凯', birth: '1998-03-15', noHouse: true });
-    const row = [...r.container.querySelectorAll('.alm-list li')].map((x) => x.textContent ?? '').find((x) => /^26周/.test(x)) ?? '';
-    expect(row).toContain('往亡、气往亡：忌出行，已降一等');
-    expect(row.match(/已降一等/g)?.length).toBe(1);
+    const rows = [...r.container.querySelectorAll('.alm-list li')].map((x) => x.textContent ?? '');
+    expect(rows.find((x) => /^26周/.test(x))).toBeUndefined();
+    for (const row of rows) if (/往亡/.test(row)) expect(row.match(/已降一等/g)?.length).toBe(1);
     r.unmount();
   }, 60_000);
 });

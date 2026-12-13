@@ -6,7 +6,7 @@
  */
 import DZ from './data/duizhao-720.json';
 import { aoUse } from './aotou';
-import { baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
+import { EVENTS, baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
 type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string };
@@ -47,22 +47,27 @@ const DONG_EXTRA: Partial<Record<EventId, string[]>> = {
 const DONG_BAD = /^(凶|大凶|不可用|不吉|不宜|不利|忌用|忌|更不吉)$/;
 /**
  * fix14 K1（第七轮 x7 x13 x18）：《董公》干支细判对这件事怎么说（「娶亲、开张、出行、入宅…不宜」「诸事不利」）。
- * 只给页面如实说明：D-0010 计票的数据只取逐日宜忌栏，细判这一句现在不记票（要不要记票转主会话），不改等级。
+ * 1.28.0（D-0024 第 2 点，R-YXJ-1R0-002）：细判点名宜、忌这件事的，和「百事」「诸事」忌一样记一票（D-0010「书中点名所忌的事；或原文写百事、诸事忌」）；
+ * 只笼统说「百事皆吉」这类的不记票（named=false），页面照旧如实说明。
+ * 安葬只写「破土」的不算说宜安葬（D-0024 第 3 点），说忌照算。
  */
-export function dongXi(event: EventId, d: Pick<BookDay, 'xi' | 'xl'>): '宜' | '忌' | null {
+export function dongXi(event: EventId, d: Pick<BookDay, 'xi' | 'xl'>): { v: '宜' | '忌'; named: boolean } | null {
   if (!d.xi) return null;
   const terms = [...(ALIASES[event] ?? []), ...(DONG_EXTRA[event] ?? [])];
+  const yesTerms = event === 'anzang' ? terms.filter((t) => t !== '破土') : terms;
   const good = !DONG_BAD.test(d.xl ?? '');
-  let v: '宜' | '忌' | null = null;
+  let v: { v: '宜' | '忌'; named: boolean } | null = null;
   for (const c of d.xi.replace(/（[^）]*）/g, '').split(/[；，。]/)) {
     const neg = /不宜|不利|忌|不吉|凶/.test(c);
-    if (/百事|诸事|凡事/.test(c) || terms.some((t) => c.includes(t))) {
-      if (neg) return '忌';
-      if (good) v = '宜';
-    }
+    const all = /百事|诸事|凡事/.test(c);
+    if (neg && (all || terms.some((t) => c.includes(t)))) return { v: '忌', named: true };
+    if (!neg && good && yesTerms.some((t) => c.includes(t))) v = { v: '宜', named: true };
+    else if (!neg && good && all && !v) v = { v: '宜', named: false };
   }
   return v;
 }
+/** 《玉匣记》没有专篇、那一栏用《鳌头通书》专门名单的事（1.12.0 起 24 个入口）：《鳌头》逐日表和专门名单合成一票，以专门名单为准（1.28.0，D-0024 第 1 点）。 */
+export const AO_SLOT = new Set<EventId>(EVENTS.filter((e) => e.section.endsWith('（《鳌头通书》）')).map((e) => e.id));
 
 /**
  * 《鳌头》卷三「小兒剃頭」篇（书页 193–194）对这一天的说法（1.24.0，D-0020 追加 B-30；R-YXJ-1N0-001）。
@@ -126,12 +131,19 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
         t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
       }`;
     }
-    // fix14 K3（x20）：安葬这一票靠「破土」（开挖墓穴）记的，如实写明书里没写「安葬」（别名表 ALIASES.anzang 含破土，记票不变）
-    if (event === 'anzang' && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('安葬'))) note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」；合看把破土算作安葬一类，算说可以`;
-    // fix14 K1：细判说到这件事、和记的票不同（多半是「没说到」）的，如实写出细判原话，标明没算票
-    const xi = id === 'dong' && al ? dongXi(event!, b) : null;
-    if (xi && xi !== verdict) note = `这天${f.ganzhi}日的细判说：「${b.xi}」。合看只算这部书逐日宜忌栏点名的事，细判这一句没算票`;
-    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && xi !== verdict ? { xi } : {}) };
+    // 1.28.0（D-0024 第 3 点，R-YXJ-1R0-003）：书里只写宜「破土」（开挖墓穴）、没写「安葬」的，不算说宜安葬（说忌破土的照算不宜）
+    if (event === 'anzang' && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('安葬'))) {
+      note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」，不算说可以安葬`;
+      [verdict, hits] = ['未提', []];
+    }
+    // 1.28.0（D-0024 第 2 点）：逐日宜忌栏没说到、干支细判点名说到这件事的，按细判记一票；只笼统说「百事皆吉」的不记，如实写出原话
+    const xi = id === 'dong' && al && verdict === '未提' ? dongXi(event!, b) : null;
+    if (xi?.named) [verdict, hits, note] = [xi.v, [`干支细判：${b.xi}`], `这天${f.ganzhi}日逐日宜忌栏没说到；干支细判说：「${b.xi}」，${xi.v === '忌' ? '算说不宜' : '算说可以'}`];
+    else if (xi) note = `这天${f.ganzhi}日的干支细判只笼统说：「${b.xi}」，没点名这件事，不算票`;
+    // 1.28.0（D-0024 第 1 点，R-YXJ-1R0-001）：《玉匣记》那一栏已用《鳌头通书》专门名单的，逐日表和专门名单合成一票，以专门名单为准
+    const one = id === 'aotou' && !!event && AO_SLOT.has(event) && (verdict === '宜' || verdict === '忌');
+    if (one) note = `这部书的专门名单已在上面算了一票；逐日表这天${verdict === '宜' ? '说可以' : '说不宜'}，同一部书只算一票，以专门名单为准`;
+    return { id, title: BOOKS[id], short: SHORT[id], grade: null, jishen: b.jishen, xiongshen: b.xiongshen, yi: b.yi, ji: b.ji ?? [], verdict, hits, buyi: !!b.buyi && !(yy && id === 'xieji'), ...(note ? { note } : {}), ...(xi && !xi.named ? { xi: xi.v } : {}), ...(one ? { one: true as const } : {}) };
   });
   const gaps = books.filter((b) => b.verdict === '忌').map((b) => `《${b.short}》${b.hits.join('、')}`);
   return { monthNo: f.monthNo, ganzhi: f.ganzhi, mapped: !!al, books, gaps };

@@ -252,7 +252,7 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
     const fam = why.startsWith(`和${jw}的配合：`);
     const move = !to ? '' : !t.exact ? `，${to[1]}一等` : up ? `，升${seen.has(to[2]) ? '回' : '成'}「${to[2]}」` : `，降成「${to[2]}」`;
     if (to) seen.add(to[2]);
-    const text = up ? `和${jw}很合${move}` : `${fam ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : why.split('；').map(hunShort).join('、')}${tail ? `，最多只算「${tail}」` : /不再往下降/.test(s) ? `（已是「${/已经是(.+?)，/.exec(s)?.[1] ?? z.tier}」，不再往下降）` : move || '，降一等'}`;
+    const text = up ? `和${jw}很合${move}` : `${fam ? xzKinds([...(z.xz?.veto.length ? z.xz.veto : z.xz?.minor ?? [])]) : why.split('；').map(hunShort).join('、')}${tail ? `，最多只算「${tail}」` : /不再往下降/.test(s) ? `（已是「${/已经是(.+?)，/.exec(s)?.[1] ?? z.tier}」，不再往下降）` : /不升等/.test(s) ? '' : move || '，降一等' /* 第十一轮回归 h1：相合不升等那步没有降，不写「降一等」 */}`;
     // fix16 B3-11（x2）：出行逢归忌降了一等的，复制文字也说回程另挑（页面「要留意」已有）
     const back = /^逢归忌（/.test(why) && !/搬家|般移|入宅|移徙/.test(why) ? '；回老家、回程的另挑日子' : '';
     const said = noHour ? text.replace(/^(交节当天没有能用的时辰|这件事一般办的时段里没有能用的时辰).*$/, `${noHour}，最多只算「平」`) : `${text}${back}`;
@@ -345,6 +345,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   // 家里人的提醒（详情「和你家的配合」里的「留意」）：太岁冲谁（整年的、页顶已说，第六轮 E-27）不进分享；其余只写是哪一类（P-05）
   for (const n of z?.xz?.notes ?? []) {
     if (/^太岁\S冲本命/.test(n)) continue;
+    // 1.28.0：本命日一句和详情同一句
+    if (/^本命日（/.test(n)) { items.push({ code: '', text: plainXz(n, o.single, o.grave, o.owners) }); continue; }
     if (/^((年克山家|阴府太岁)(、阴府太岁)?：|房子坐向（\S+山）今年逢(年克|阴府))/.test(n)) {
       // 升降那一句已写「房子朝向今年逢年运克」的，不再说第二遍；
       // 第二次回归 s4 新发现 3：已因岁破、三煞等封顶「凶」的，年克、阴府那一等实际没有再降（server/zonghe.ts），不说「已按降一等算」
@@ -411,8 +413,8 @@ export const shaOf = (ganzhi: string) => SHA[ganzhi[1]] ?? '';
  * 第五轮 E-09、B-04：names＝「我家」里冲到的人（点名，只作提醒）；known＝填了「我家」、家里人都核过没冲到；small＝考试、理发这类个人小事。
  * 后两种只写冲煞；其余写「属×的家人当天留意即可」（D-0022 第 5 点：不再叫人「请择日师再看」）。
  */
-const ZANG_EV = new Set(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
-const KID_EV = new Set(['manyue', 'titai', 'duanru', 'zuolan']);
+const ZANG_EV = new Set(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin']);
+const KID_EV = new Set(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 /** 不用家里人出面的事（开业、签约、入职这类，「事业财务」一组）。 */
 const BIZ_EV = new Set(['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang']);
 /** 冲到不主事的家人怎么办，按事说（fix16 B1-02：丧事不说「要去的可以另挑」，签约、入职不叫宝宝、配偶「要去的另挑」）。 */
@@ -427,14 +429,14 @@ export function minorTail(names: string[], ev?: string, parents: string[] = [], 
   const pt = names.filter((n) => n.startsWith('合伙人'));
   const rest = names.filter((n) => !pa.includes(n) && !pt.includes(n));
   const g = [
-    pa.length ? [pa, `要${ev === 'manyue' ? '到场' : '在场'}，只作提醒，介意的可以另挑`] : null,
+    pa.length ? [pa, `要${ev === 'manyue' || ev === 'bairi' ? '到场' : '在场'}，只作提醒，介意的可以另挑`] : null,
     rest.length ? [rest, `不主事，只作提醒，${minorWay(ev)}`] : null,
     pt.length ? [pt, '只作提醒，要一起出面的可以另挑'] : null,
   ].filter((x): x is [string[], string] => !!x);
   return g.map(([n, t]) => (bare && g.length === 1 ? t : `${n.join('、')}${t}`)).join('；');
 }
 /** 最吉卡、候选、免费预告里冲到家里另一位（夫妻另一位、办酒的爸妈）的后半句，已说过「只提醒、不降等」（fix16 B1-02 a、c）。 */
-export const spouseWay = (n: string, ev?: string) => (ev && KID_EV.has(ev) ? `${n}要${ev === 'manyue' ? '到场' : '在场'}，介意的可以另挑` : ev && BIZ_EV.has(ev) ? `${n}不用出面就不碍事` : `${n}也要去的，可以另挑`);
+export const spouseWay = (n: string, ev?: string) => (ev && KID_EV.has(ev) ? `${n}要${ev === 'manyue' || ev === 'bairi' ? '到场' : '在场'}，介意的可以另挑` : ev && BIZ_EV.has(ev) ? `${n}不用出面就不碍事` : `${n}也要去的，可以另挑`);
 /** zheng：names 里天克地冲（正冲）的那几位（fix15 T20：和今日、选日子同一句，正冲照写，不主事只作提醒；分享不写出生年）。 */
 export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; lead?: string; who?: string; ev?: string; parents?: string[] } = {}): string {
   const a = chongOf(ganzhi);
@@ -743,7 +745,7 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   // fix14 K14（x19）：满月酒、宴客不择时，分享也带详情页同一行开席说法（以前整行不带，家族群最关心几点）
   // fix14 K12：日子定了的（头七、冬至）不论等级都帮着挑时辰
   // fix16 B2-09（r2·x3）：看病和详情同一句「时辰听医院安排」（D-0023 第 24 点），不推时辰、不说和谁相刑
-  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) ? (o.ev === 'manyue' || o.ev === 'yanke' ? banquetLine(o.hours) : hoursLine(o.hours, ban, o.win, o.ev)) : undefined;
+  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? banquetLine(o.hours) : hoursLine(o.hours, ban, o.win, o.ev)) : undefined;
   // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
   const ow = o.owners ?? {};
   const counted = new Set([...(o.judged.zonghe?.xz?.veto ?? []), ...(o.judged.zonghe?.xz?.minor ?? [])].flatMap((x) => {

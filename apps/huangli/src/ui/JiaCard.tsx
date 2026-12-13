@@ -9,8 +9,9 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
-import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia } from '../services/jia';
+import { chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
+import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
+import { whereCn } from '../services/api';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -295,6 +296,7 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
   const [store, update] = useJiaStore();
   const add = onAdd && store.sets.length >= 1 && store.sets.length < MAX_SETS;
   const [full, setFull] = useState(false);
+  const whereNote = useWhereSwitchNote(store);
   if (store.sets.length < 2 && !add) return null;
   // 第七轮 x8（fix14 K16）：三套以上收成一个下拉，手机首屏不再被一排套名占满；两套仍是两个按钮
   const pick = store.sets.length >= 3;
@@ -310,9 +312,28 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
       ))}
       {(add || (onAdd && store.sets.length >= MAX_SETS)) && <button type="button" className="alm-jia-add" onClick={add ? onAdd : () => setFull(true)}>＋ 再加一套</button>}
       {full && store.sets.length >= MAX_SETS && <small className="alm-jia-small">最多 {MAX_SETS} 套；要加新的，先删去一套。</small>}
+      {whereNote && <small className="alm-jia-small" role="status">{whereNote}</small>}
     </div>
   );
 }
+/**
+ * 切到另一套「我家」时（这里、选日子「切到某套」都算）说一句时辰按哪里的钟点（D-0024 第 25 点，每套各记在国内还是海外）。
+ * 只在海外说：手机在东八区，两种钟点一样。
+ */
+export function useWhereSwitchNote(store: JiaStore): string {
+  const [note, setNote] = useState('');
+  const prev = useRef(store.cur);
+  const name = store.sets[store.cur]?.name;
+  useEffect(() => {
+    if (prev.current === store.cur) return;
+    prev.current = store.cur;
+    const zone = chosenZone();
+    if (name && zone && !whereCn()) setNote(`已按「${name}」的${cityName(zone)}时间排时辰。`);
+    else setNote(overseas() && name ? whereSwitchSay(name, whereCn()) : '');
+  }, [store.cur, name]);
+  return note;
+}
+export const whereSwitchSay = (name: string, cn: boolean) => `已按「${name}」的${cn ? '北京时间' : '当地钟点'}排时辰。`;
 
 /**
  * need：页面要求先填（true＝生日和大门朝向，'birth'＝只要生日）。

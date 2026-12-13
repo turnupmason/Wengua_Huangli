@@ -218,6 +218,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
   const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
   const monthly = !!gz && isMonthGzTable(rows);
+  const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
     const text = gz && GZ_CELL.test(c) ? gzCell(c, monthly ? row[0] : undefined) : il(c);
     return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
@@ -239,7 +240,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{il(head[j] || `第 ${j + 1} 列`)}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
-      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
+      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
           <thead><tr>{head.map((c, j) => <th key={j} scope="col">{il(c || `第 ${j + 1} 列`)}</th>)}</tr></thead>
           <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>

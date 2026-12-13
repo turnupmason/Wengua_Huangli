@@ -16,7 +16,7 @@ describe('K-08、Q-08 繁体输入先转简体', () => {
       expect(ids(fan), fan).toEqual(ids(jian));
     expect(ids('裝修')).toEqual(['zhuangxiu']);
     expect(ids('入厝')).toEqual(['banjia']);
-    expect(ids('出殯')).toEqual(['anzang']);
+    expect(ids('出殯')).toEqual(['chubin', 'anzang']); // 1.28.0 出殡有入口
     expect(ids('開舖')).toEqual(['kaiye']);
   });
 });
@@ -39,14 +39,14 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('手术')).toEqual(['qiuyi']);
     expect(ids('冬至')).toEqual(['jisi']);
     expect(ids('转运')).toEqual(['qifu']);
-    expect(ids('下葬')).toEqual(['anzang']);
+    expect(ids('下葬')).toEqual(['anzang', 'chubin']);
     expect(ids('迁坟')).toEqual(['gaizang']);
     expect(ids('守孝')).toEqual(['chengfu']);
     expect(ids('移徙')).toEqual(['banjia']);
     expect(ids('出远门')).toEqual(['chuxing']);
     expect(ids('烫头')).toEqual(['titou']);
     expect(ids('买手机')).toEqual(['qiyue']);
-    expect(ids('百天')).toEqual(['manyue']); // D-0021 第 29 条：宝宝的事指到满月酒（Q-20）
+    expect(ids('百天')).toEqual(['bairi']); // 1.28.0（D-0024 第 5 点）百日宴有入口（原 D-0021 第 29 条指到满月酒）
     expect(ids('种地')).toContain('zaizhong');
     expect(ids('割麦')).toEqual(['gehe']);
     expect(ids('翻修')).toEqual(['xiuzao', 'dongtu', 'zhuangxiu']);

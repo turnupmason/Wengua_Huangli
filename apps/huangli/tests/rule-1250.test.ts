@@ -14,7 +14,8 @@ describe('A-21、F-56：「降一等」就是比不算这一条时低一等', ()
   it('搬家 2026-12-12：只填丈夫（庚子，相合升到次吉）；加妻子（壬寅，被冲）1.27.0 起只提醒、不降等（D-0023 第 5 点）', () => {
     const one = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', shan: '子' });
     const two = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', nv: '壬寅', shan: '子' });
-    for (const d of ['2026-12-12', '2026-12-24']) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual(['次吉', '次吉']);
+    // 1.28.0（D-0024 第 2 点）：12-12《董公》细判「入宅」不宜记票，几部书合看已是凶（不再升）；加妻子仍不改等级
+    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-24', '次吉']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
   });
   it('动土、整年降一等（年克、阴府）：实际等级与「不算这一条时」最多差一等', () => {
     let n = 0;

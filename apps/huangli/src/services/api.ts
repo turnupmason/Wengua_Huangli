@@ -6,6 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
+import { setCurWhere } from './jia';
 import { WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
@@ -132,7 +133,9 @@ export const whereCn = () => chosenZone() === 'Asia/Shanghai';
 export const setWhereCn = (v: boolean) => setZone(v ? 'Asia/Shanghai' : '');
 export function setZone(zone: string) {
   if (zone && !validZone(zone)) return false;
-  try {
+  const saved = setCurWhere(zone === 'Asia/Shanghai' ? 'cn' : zone || 'local');
+  if (saved === false) return false;
+  if (saved === null) try {
     if (zone) localStorage.setItem(WHERE_KEY, zone === 'Asia/Shanghai' ? 'cn' : zone);
     else localStorage.removeItem(WHERE_KEY);
   } catch { return false; }
@@ -158,7 +161,7 @@ const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn 
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
 export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
 export const fetchZiliao = (date: string) =>
-  once(`ziliao:${date}`, async () => {
+  once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
