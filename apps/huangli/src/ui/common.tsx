@@ -591,7 +591,7 @@ export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = fal
           )}
           {/* 第五轮 B-35：没填「我家」的，在今日页也告诉他去哪里填，才会写这天冲不冲自己 */}
           {/* 今日页总评下面已有「这天冲属X的人。填生日，看冲不冲你 ›」，点了就地展开我家卡（第五轮 H-14），这一句不再重复 */}
-          {event === 'all' && !judged && !onJia && familyGz(jia, ymd(new Date())).length === 0 && <p className="leaf-mine"><small>想知道{day}冲不冲你？在「选日子」页的「我家」里<a href="#/pick">填上生日</a>，这里就会写。</small></p>}
+          {event === 'all' && !judged && !brief && familyGz(jia, ymd(new Date())).length === 0 && <p className="leaf-mine"><small>想知道{day}冲不冲你？在「我家」里{onJia ? <button type="button" className="leaf-mine-go" onClick={onJia}>填上生日</button> : <a href="#/pick">填上生日</a>}，这里就会写。</small></p>}
           <dl className="leaf-foot">
             {/* 第六轮 H-17：长解释默认折起，先只露一句；A-21（D-0023 第 13 点）：正冲只指天克地冲，同属相写「当天留意即可」，和上面冲不冲一行同一口径 */}
             {/* 第七轮 J5：「同属相」看不懂，说成「属相相冲，不是正冲」；和上面冲不冲一行同一句 */}

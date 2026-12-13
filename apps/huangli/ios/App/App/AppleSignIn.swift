@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AuthenticationServices
+import WebKit
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
@@ -15,6 +16,26 @@ class MainViewController: CAPBridgeViewController {
         view.backgroundColor = paper
         bridge?.webView?.backgroundColor = paper
         bridge?.webView?.scrollView.backgroundColor = paper
+        // WKWebView 里 window.print() 什么都不弹：转给系统打印框（可打印、可存 PDF），照用页面的 @media print 排版
+        guard let ucc = webView?.configuration.userContentController else { return }
+        ucc.add(PrintHandler(self), name: "print")
+        ucc.addUserScript(WKUserScript(source: "window.print=function(){webkit.messageHandlers.print.postMessage(document.title)}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+}
+
+/// 单独一个对象接消息：userContentController 会强引用 handler，避免和页面容器互相持有。
+final class PrintHandler: NSObject, WKScriptMessageHandler {
+    private weak var host: CAPBridgeViewController?
+    init(_ host: CAPBridgeViewController) { self.host = host }
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let webView = host?.webView else { return }
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = (message.body as? String) ?? "问卦•黄历"
+        let pc = UIPrintInteractionController.shared
+        pc.printInfo = info
+        pc.printFormatter = webView.viewPrintFormatter()
+        pc.present(animated: true)
     }
 }
 

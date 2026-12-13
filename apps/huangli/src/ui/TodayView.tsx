@@ -181,6 +181,8 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
   });
 }
 
+/** 好时辰一句：括号段、逗号后的短句、「13–15点」这类钟点各自不拆（不出现「出｜远门」「（辰｜巳未时）」「13–｜15点」），其余照常折行。 */
+const keepParen = (t: string) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+点?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={i} className="alm-nw">{p}</span> : p));
 function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; clock: ReturnType<typeof nowClock>; go: (d: string) => void }) {
   const [jia] = useJia();
   const { hours, off: off0 } = hoursFor(z.hours, jia);
@@ -196,7 +198,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{text}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${text}${off.length > 0 && line ? `；${offSay(off)}` : ''}`)}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && <small className="today-past">
       {ended ? '上列时段已过' : past.map(h => h.zhi).join('、') + '时已过'}
       {ended && date < MAX_DAY && <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button>}

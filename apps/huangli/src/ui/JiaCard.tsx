@@ -9,6 +9,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
+import { isNative } from '../services/native';
 import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia } from '../services/jia';
 
@@ -16,6 +17,9 @@ import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, import
 
 /** 导出的文件存到本机（不上传；日课单导出委托、「我家」导出共用）。 */
 export function saveFile(text: string, name: string) {
+  // iPhone App 的网页内核不认 a.download（点了没反应）：改用系统分享，可「存储到文件」
+  const file = new File([text], name, { type: 'application/json' });
+  if (isNative() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
