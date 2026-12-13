@@ -68,6 +68,8 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
   expect(node('.alm-teaser')?.textContent).toContain('可考虑');
   expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  expect(node('[data-date="2026-12-24"]')?.getAttribute('aria-pressed')).toBe('true');
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   fireEvent.click(node('.alm-teaser-day')!);
@@ -123,3 +125,10 @@ it('从理发详情直接找剃胎头，保留当前月份', async () => {
   const { node } = setup('titou', '2026-12-20');
   await waitFor(() => expect(node('.alm-side a[href*="e=titai"]')?.getAttribute('href')).toBe('#/pick?e=titai&m=2026-12'));
 });
+
+it('开业预告不改写入口已经选定的日期', async () => {
+  const { node, current } = setup('kaiye', '2026-12-23', false);
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  expect(current()).toBe('2026-12-23');
+  expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
+}, 12000);
