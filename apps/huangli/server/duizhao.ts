@@ -28,7 +28,7 @@ export const ALIASES: Partial<Record<EventId, string[]>> = {
   niulan: ['畜栏', '栏枋'], zhujuan: ['猪栏', '畜栏'], majiu: ['马枋', '栏枋'], jiaoniu: ['教牛'], jiaomaju: ['教马', '教牛马'], chuanniu: ['穿牛'],
   namao: ['纳猫'], naquan: ['纳猫犬'], gaiwu: ['盖屋', '苫盖'], pingji: ['平基'], zhuqiang: ['筑墙', '垣墙', '补垣'],
   nibi: ['泥饰', '泥墙'], chaiwu: ['破屋'], xiuqiao: ['平治道涂', '治路'], yanke: ['会亲', '宴会', '会客'], chengfu: ['成服'],
-  chuling: ['除服'], shoumu: ['寿木', '生坟'], andui: ['碓'], anji: ['经络'], ranbu: ['起染'], zaojiu: ['酝酿', '造酒'], hejiang: ['合酱'],
+  chuling: ['除服'], shoumu: ['寿木'], shengji: ['生坟'], shigu: ['启攒'], libei: ['安葬', '破土'], andui: ['碓'], anji: ['经络'], ranbu: ['起染'], zaojiu: ['酝酿', '造酒'], hejiang: ['合酱'],
   yangcan: ['养蚕'], gehe: ['收割'], gemi: ['割蜂'], shixin: ['试新'], shezhai: ['设斋', '设醮', '建醮'], kezhang: ['雕刻'],
   xiezhen: ['绘像'], chuhuo: ['出火', '香火'], susong: ['词讼'], shangshu: ['表章', '上表', '纳表'], shoufeng: ['受封', '袭爵', '拜封'],
   chuchong: ['塞鼠', '塞穴', '断蚁'], guanji: ['冠带', '冠笄'], maima: ['纳畜'], maoniu: ['纳畜'], maizhu: ['纳畜'], maiqin: ['纳畜'],
@@ -42,7 +42,7 @@ const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t
 
 /** 董公干支细判里的叫法（逐日宜忌栏之外）：娶亲、埋葬、上学等。 */
 const DONG_EXTRA: Partial<Record<EventId, string[]>> = {
-  jiaqu: ['娶亲'], anzang: ['埋葬'], chuxing: ['远行'], ruxue: ['上学'], xiuzao: ['造作', '修作', '修整', '兴工'], shuzhu: ['拴架'], shangliang: ['拴架'], niulan: ['牛羊栏', '羊牛栏'],
+  jiaqu: ['娶亲'], anzang: ['埋葬'], libei: ['埋葬'], chuxing: ['远行'], ruxue: ['上学'], xiuzao: ['造作', '修作', '修整', '兴工'], shuzhu: ['拴架'], shangliang: ['拴架'], niulan: ['牛羊栏', '羊牛栏'],
 };
 const DONG_BAD = /^(凶|大凶|不可用|不吉|不宜|不利|忌用|忌|更不吉)$/;
 /**
@@ -54,7 +54,7 @@ const DONG_BAD = /^(凶|大凶|不可用|不吉|不宜|不利|忌用|忌|更不�
 export function dongXi(event: EventId, d: Pick<BookDay, 'xi' | 'xl'>): { v: '宜' | '忌'; named: boolean } | null {
   if (!d.xi) return null;
   const terms = [...(ALIASES[event] ?? []), ...(DONG_EXTRA[event] ?? [])];
-  const yesTerms = event === 'anzang' ? terms.filter((t) => t !== '破土') : terms;
+  const yesTerms = event === 'anzang' || event === 'libei' ? terms.filter((t) => t !== '破土') : terms;
   const good = !DONG_BAD.test(d.xl ?? '');
   let v: { v: '宜' | '忌'; named: boolean } | null = null;
   for (const c of d.xi.replace(/（[^）]*）/g, '').split(/[；，。]/)) {
@@ -132,7 +132,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       }`;
     }
     // 1.28.0（D-0024 第 3 点，R-YXJ-1R0-003）：书里只写宜「破土」（开挖墓穴）、没写「安葬」的，不算说宜安葬（说忌破土的照算不宜）
-    if (event === 'anzang' && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('安葬'))) {
+    if ((event === 'anzang' || event === 'libei') && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('安葬'))) {
       note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」，不算说可以安葬`;
       [verdict, hits] = ['未提', []];
     }

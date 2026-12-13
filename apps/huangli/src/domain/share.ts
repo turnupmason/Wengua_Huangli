@@ -348,6 +348,8 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     }
     // 冲到不主事的家人、主祭的人（只提醒）：冲煞一句已点名（chongLine names），不再说一遍，也不误写成「房子朝向有些不利」
     if (/^只提醒：日支\S冲/.test(n)) continue;
+    // 1.29.0（D-0025 第 10、11、3、16 点）：《剋择讲义》按过世的人、坐向的几条提醒，原句已是白话、已写只提醒，照写（不说成和家里人「一处小不合」）
+    if (/^(坐向专忌|坐向没定兼向|落枕空亡：|三刑：|回头贡杀：|寸土无光|真三杀)/.test(n)) { items.push({ code: '', text: plainXz(n, o.single, o.grave, o.owners) }); continue; }
     // 天比地冲是同一个人的同一个冲（升降一句已写「相冲」），不再说成「一处小不合（只提醒）」（换资料复走 w8 爸妈家）
     if (/^天比地冲/.test(n) && [...(z?.xz?.veto ?? []), ...(z?.xz?.minor ?? [])].some((x) => /^日支\S冲/.test(x))) continue;
     const k = xzShort(n, o.grave);
@@ -406,7 +408,7 @@ export const shaOf = (ganzhi: string) => SHA[ganzhi[1]] ?? '';
  * 第五轮 E-09、B-04：names＝「我家」里冲到的人（点名，只作提醒）；known＝填了「我家」、家里人都核过没冲到；small＝考试、理发这类个人小事。
  * 后两种只写冲煞；其余写「属×的家人当天留意即可」（D-0022 第 5 点：不再叫人「请择日师再看」）。
  */
-const ZANG_EV = new Set(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin']);
+const ZANG_EV = new Set(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji']);
 const KID_EV = new Set(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 /** 不用家里人出面的事（开业、签约、入职这类，「事业财务」一组）。 */
 const BIZ_EV = new Set(['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang']);

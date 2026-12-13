@@ -17,9 +17,9 @@ export const SCHOOL = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'xueyi']);
 /** 新人生肖只用在婚嫁、订婚（第五轮 B-02、E-26：带进搬家的请求、考试的复制文字）。 */
 export const COUPLE_EVENTS = new Set<EventId | 'all'>(['jiaqu', 'dinghun']);
 /** 丧葬（与 server/xiangzhu.ts ZANG 同）：可填坟的坐山、过世的人的生日（第四轮 B-25、B-26）。 */
-export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin']);
+export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji']);
 /** 成服戴孝、除灵在家里办，不看坟的坐山（1.27.0，D-0023 第 7 点；1.28.0 加入殓、出殡、祭祀；同 server/xiangzhu.ts FEN_NO）。 */
-export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling', 'rulian', 'chubin', 'jisi']);
+export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling', 'rulian', 'chubin', 'jisi', 'anling']);
 /** 祭祀拜神（头七、做七）也可填过世的人的生日（1.28.0，D-0024 第 6 点）：填了以亡命为主；不填照旧按「我家」。不算丧事页（不问坟、不按日子先后）。 */
 export const WANG_EVENTS = new Set<EventId | 'all'>([...ZANG_EVENTS, 'jisi']);
 /** 准备结婚的一对，一个人去办的事只看本人（1.28.0，D-0024 第 18 点）：签约、出行这类；婚嫁、搬家、安床等两个人的事仍两人都看。 */

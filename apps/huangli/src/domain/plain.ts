@@ -889,7 +889,8 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
       if (m[2] && m[5] === '伏断') lines.push(`这天是伏断日（${m[2]}宿值日）：有的书说伏断日诸事难成，《协纪辨方书》不取，只提醒`);
       // 第六轮 A-15：值日星宿不在合看的几部书里，不吉时说清是老说法、只作参考（免得和「都赞成」打架）
       else if (m[2]) put(m[5] === '吉' ? `值日的${m[2]}宿古书说吉利` : `值日星宿（${m[2]}宿）的老说法不吉，只作参考`, m[5] === '吉');
-    } else put(hunPlain(w), false); // 其余是婚嫁冲刑、婚凶年等不利项
+    } else if (w.startsWith('《剋择讲义》')) put(w.replace(/，(不宜|降一等)$/, ''), false); // 1.29.0（D-0025）：升降在「为什么」里说，这里只列原因（与最不坏那张卡去重）
+    else put(hunPlain(w), false); // 其余是婚嫁冲刑、婚凶年等不利项
   }
   return { summary: plainVotes(z), lines, good, bad };
 }

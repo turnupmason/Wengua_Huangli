@@ -5,6 +5,7 @@
  */
 import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
+import { b050Of, b050Why } from './b050';
 import { EVENTS, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
@@ -99,9 +100,15 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   if (event === 'jiaqu' && !hun && level === '忌' && TIERS.indexOf(tier) < TIERS.indexOf('凶')) tier = '凶';
   // 几部书合看的等级（升降之前；1.27.0 起随结果给出，页面「为什么」从这里起算，不再自己倒推——第六轮 A-26 剃胎头推不出升等）
   const base = tier;
-  if (hun?.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
+  // 1.29.0（D-0025 第 1 条，R-YXJ-1S0-001）：《剋择讲义》三级——大忌、俗忌另有一部书同说的不能用（封顶凶），只这本书说的俗忌降一等（同一天几样也只降一等），可制只提醒。
+  // 和新人冲刑同一层算（src/domain/plain.ts tierTrace 按「，不宜」「，降一等」认）
+  const b5 = b050Of(event, f);
+  if (hun?.veto.length || b5.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
   // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
-  else for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
+  else {
+    for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
+    if (b5.down.length) tier = down(tier);
+  }
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
   const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu) : null;
   const wg = wangGuiOf(f);
@@ -159,6 +166,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     // 1.27.0（D-0023 第 9 点）：伏断日（子虚、丑斗、寅室……）值日宿不当吉利理由，只写伏断（等级、排序照旧）
     `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? '伏断' : xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
+    ...b050Why(b5),
     ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
     ...(heldUp ? [WANG_NO_UP] : []),
     ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),

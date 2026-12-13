@@ -111,7 +111,7 @@ describe('第 12 点：丧事按离今天最近', () => {
     expect(teaserOf('2026-12', 'anzang', undefined, '2026-12-10').best?.date).toBe(first.date);
   });
   it('F-59：成服戴孝跟丧事走，同安葬按离今天最近排；除灵、修坟改葬不急', () => {
-    expect([...URGENT_SANG].sort()).toEqual(['anzang', 'chengfu', 'chubin', 'pochou', 'rulian']); // 1.28.0 加入殓、出殡（移柩）
+    expect([...URGENT_SANG].sort()).toEqual(['anling', 'anzang', 'chengfu', 'chubin', 'pochou', 'rulian']); // 1.28.0 加入殓、出殡（移柩）；1.29.0 加安灵（D-0025 第 17 点）
     const m = eventMonth('2026-12', 'chengfu').days.filter((d) => d.date >= '2026-12-10');
     const first = m.filter((d) => ['上吉', '次吉', '平'].includes(d.zonghe!.tier) && !d.cautions.some((c) => c.startsWith('这天没有能用的时辰')))[0];
     expect(rankMonth(m, true, undefined, { byDate: true }).best.map((d) => d.date)).toEqual([first.date]);

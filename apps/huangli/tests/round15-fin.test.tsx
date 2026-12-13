@@ -89,7 +89,7 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
   it('x4 开业 2026-12：会员「最好的一天是12月18日（周五），上吉」，免费预告同一天同一等级', async () => {
     let r = await pick('kaiye', '2026-12', { sets: [X4] });
     const m = T(r, '.alm-calnote');
-    expect(m).toMatch(/好日子 2 天[^；]*；最好的一天是12月18日（周五），上吉/);
+    expect(m).toMatch(/好日子 1 天[^；]*；最好的一天是12月18日（周五），上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
     r.unmount();
     r = await pick('kaiye', '2026-12', { sets: [X4], free: true });
     expect(T(r, '.alm-teaser')).toMatch(/最好的一天是12月18日（周五），上吉/);
