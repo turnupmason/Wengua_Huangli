@@ -155,10 +155,12 @@ export const tzName = (date: string): string | null => {
   }
 };
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
+const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
+export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
 export const fetchZiliao = (date: string) =>
   once(`ziliao:${date}`, async () => {
     const tz = tzOf(date);
-    const k = tz === null ? date : `${date}@${tz}`;
+    const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
     const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`);
@@ -215,10 +217,20 @@ export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
 export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
 /** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；只留日期最晚的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
-export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
+function oftenKeys(items: OftenItem[]) {
   const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
-  const body = { d: date, n, ...tzBody(date), items: wire };
   const sig = (d: string, i: number) => `${d}|${JSON.stringify([wire[i], tzBody(d)])}`;
+  return { wire, sig };
+}
+/** 只在翻日时先显示缓存里完全匹配的这一天；不用它推断后几天。 */
+export function peekOften(date: string, items: OftenItem[]) {
+  const { wire, sig } = oftenKeys(items);
+  const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
+  return wire.map((_, i) => all[sig(date, i)]);
+}
+export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
+  const { wire, sig } = oftenKeys(items);
+  const body = { d: date, n, ...tzBody(date), items: wire };
   return once(`often:${JSON.stringify(body)}`, () =>
     postFree<OftenAnswer>('/api/almanac/often', body).then(
       (x) => {

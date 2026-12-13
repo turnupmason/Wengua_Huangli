@@ -62,7 +62,8 @@ function almanacApi(mode: string): Plugin {
         server.middlewares.use('/__fold', safe(async (req, res) => {
           const chunks: Buffer[] = [];
           for await (const c of req) chunks.push(c as Buffer);
-          appendFileSync(foldOut, Buffer.concat(chunks).toString('utf8').replace(/\s*\n\s*/g, ' ') + '\n');
+          const file = req.url === '/?ready' ? foldOut + '.ready' : foldOut;
+          appendFileSync(file, Buffer.concat(chunks).toString('utf8').replace(/\s*\n\s*/g, ' ') + '\n');
           res.statusCode = 204;
           res.end();
         }));

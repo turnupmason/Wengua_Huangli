@@ -4,13 +4,13 @@
 import { scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchLeaf, fetchZiliao, prefetchDays, whereCn } from '../services/api';
+import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, starPlain } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, leadOfJia, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, FIXED_BAD, TIER_LABELS, chongSay, leadOfJia, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { farPickSay, todayHoursPick, todayHoursShort } from '../domain/share';
@@ -106,7 +106,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
   const noneIds = shown.filter((id) => !early(id) && tierOn(id)?.none);
   const fixedBad = ids.filter((id) => (id === 'kaoshi' || id === 'qiuyi') && /凶/.test(tierOn(id)?.tier ?? ''));
   // 第七轮 J14：夫妻家理发、看病、考试没选「为谁办」标的是通用等级；这天冲到夫妻一位的，说一句点进去选人
-  const leafR = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  const leafR = useLeaf(date);
   const leaf = leafR.data;
   const anyone = ids.filter((id) => FOR_WHO.has(id) && pickDefaults(id, jia, today).unpicked);
   const sc = anyone.length && leaf?.date === date ? spouseChong(jia, leaf, today) : '';
@@ -198,10 +198,9 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${text}${off.length > 0 && line ? `；${offSay(off)}` : ''}`)}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
-    {past.length > 0 && <small className="today-past">
-      {ended ? '上列时段已过' : past.map(h => h.zhi).join('、') + '时已过'}
-      {ended && date < MAX_DAY && <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button>}
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${text}`)}{ended && <span className="alm-nw">（时段已过）</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+    {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
+      {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : past.map(h => h.zhi).join('、') + '时已过'}
     </small>}
   </p>;
 }
@@ -237,7 +236,7 @@ export function hoursFor(hours: ZiliaoHour[], jia: Jia): { hours: ZiliaoHour[]; 
  * fix15 T4：有常看「出行」的等级就只跟它走，等级还没取到（断网、慢网）才按书上的忌退一步说。
  */
 function useNoFar(date: string) {
-  const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const leaf = useLeaf(date).data;
   const far = useOften(date, ['chuxing'], 1).tierOn('chuxing');
   const noFar = leaf?.date === date && (far ? /凶/.test(far.tier) : noTravel(leaf.ji));
   return { leaf, far, noFar };
@@ -319,14 +318,14 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   };
   // fix16 F-08：保存后回到「今天冲不冲你」那一句，看得到结果（原来停在表单处，那一句在屏幕上方看不见）
   const savedJia = () => setTimeout(() => document.querySelector('.leaf-chong-top')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60);
-  const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date));
+  const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date), () => peekZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
   const [jia] = useJia();
   // 第六轮 H-28：勾了「家有孕妇」，胎神放到首屏冲不冲那一行
   const ts = z?.sections.find((s) => s.id === 'taishen');
   const taishenTop = expecting(jia) && ts ? taishenOnly(ts.now) : undefined;
   // 第六轮 D-0023 第 19 点（A-23）：宜栏里选日子能查的事，这天按这件事合看的等级（和选日子同一个结论）
-  const leafNow = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const leafNow = useLeaf(date).data;
   // 第二次回归新发现 6：宜栏旁的等级与选日子详情页撕页同一份（common.tsx useYiTier）
   const yiTier = useYiTier(date, onPick);
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
@@ -593,7 +592,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
   const by = (id: string) => z.sections.find((s) => s.id === id);
   const items = (ids: string[], flat?: boolean) => ids.map(by).filter(Boolean).map((s) => <ZlItem key={s!.id} s={s!} flat={flat} />);
   // 撕页下的金符九星、旺相收到这里（第三轮 H-01、A-04），数据取撕页（已在本机缓存）
-  const leaf = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date)).data;
+  const leaf = useLeaf(date).data;
   const f = leaf?.date === date ? leaf : null;
   const st = f?.star ? starPlain(f.star) : null;
   // 第五轮 H-02：凶星先说白话「办这几件大事不吉，只作参考」，「一年内家人有灾」这类原话收进「看依据」
@@ -668,7 +667,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);
   const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
-  const leaf = useRemote(`day:${date}`, () => fetchLeaf(date)).data;
+  const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">图片和文字按 {utcLabel(workOffset(date))} 排时辰。{family.length > 0 && <strong>冲煞提醒含{family.map(h => h.name).join('、')}的称呼、生肖或生年干支。</strong>}扫码或打开链接只带日期和时差，按对方的办事地与资料重排。</p>
     <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} /></>;

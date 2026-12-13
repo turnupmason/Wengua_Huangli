@@ -174,18 +174,27 @@ function gzCell(c: string, month?: string): ReactNode {
 export const isMonthGzTable = (rows: string[][]) => rows.some((r) => /^(正|[二三四五六七八九十]|十一|十二|冬|腊)月$/.test(r[0] ?? '')) && rows.some((r) => r.slice(1).some((c) => GZ_CELL.test(c)));
 
 /** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
-function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean; gz?: boolean }) {
+function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean; gz?: boolean }) {
   const [all, setAll] = useState(hit);
   const shown = all ? rows : rows.slice(0, TABLE_ROWS);
   const ref = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [more, setMore] = useState(false);
-  const [row, setRow] = useState<number | null>(null);
+  const [before, setBefore] = useState(false);
+  const [row, setRow] = useState<number | null>(readRow !== undefined && rows[readRow] ? readRow : null);
+  const page = (direction: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const first = el.querySelector('th');
+    const fixed = first && getComputedStyle(first).position === 'sticky' ? first.offsetWidth : 0;
+    el.scrollLeft += direction * Math.max(1, (el.clientWidth - fixed) * 0.85);
+  };
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const on = () => {
       setWide(el.scrollWidth > el.clientWidth + 2);
+      setBefore(el.scrollLeft > 2);
       setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
     };
     on();
@@ -207,11 +216,13 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
     return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
   };
   return (
-    <>
+    <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
       {monthly && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={() => setRow(row === null ? 0 : null)}>{row === null ? '逐行读' : '收起逐行读'}</button>}
-        <span>左右滑动看全表 ›</span>
+        <span>左右滑动</span>
+        <button type="button" aria-label="向左翻表" disabled={!before} onClick={() => page(-1)}>‹</button>
+        <button type="button" aria-label="向右翻表" disabled={!more} onClick={() => page(1)}>›</button>
       </div>}
       {wide && row !== null && <div className="dj-row-read">
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
@@ -219,16 +230,16 @@ function Table({ head, rows, il, line, hit, gz }: { head: string[]; rows: string
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{il(head[j] || `第 ${j + 1} 列`)}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
-    <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`} data-line={line}>
-      <table>
-        <thead><tr>{head.map((c, j) => <th key={j} scope="col">{il(c || `第 ${j + 1} 列`)}</th>)}</tr></thead>
-        <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>
-      </table>
-      {rows.length > shown.length && (
-        <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
-      )}
+      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
+        <table>
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{il(c || `第 ${j + 1} 列`)}</th>)}</tr></thead>
+          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>
+        </table>
+        {rows.length > shown.length && (
+          <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
+        )}
+      </div>
     </div>
-    </>
   );
 }
 
@@ -238,12 +249,13 @@ interface Head { i: number; level: number; text: string; line: number }
 
 /** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
 const POSITION = 'dj-reading-v1';
-interface Position { path: string; line: number; percent: number; x?: number }
+interface Position { path: string; line: number; percent: number; x?: number; readRow?: number }
 export function readingPosition(): Position | null {
   try {
     const p = JSON.parse(localStorage.getItem(POSITION) ?? 'null');
     return typeof p?.path === 'string' && Number.isSafeInteger(p.line) && p.line > 0 &&
       Number.isInteger(p.percent) && p.percent >= 0 && p.percent <= 100 &&
+      (p.readRow === undefined || (Number.isSafeInteger(p.readRow) && p.readRow >= 0)) &&
       (p.x === undefined || (Number.isFinite(p.x) && p.x >= 0 && p.x <= 1)) ? p : null;
   } catch { return null; }
 }
@@ -267,14 +279,15 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
     let els = doc.querySelectorAll<HTMLElement>('[data-line]');
     let frame = 0;
     const hash = location.hash;
-    let last = 0, lastX = 0;
+    let last = 0, lastX = 0, lastRow: number | undefined;
+    let activeTable: HTMLElement | null = null;
     const measure = () => {
       frame = 0;
       // 浏览器返回会先恢复上一页滚动位置，旧篇章此时还没卸载。
       if (location.hash !== hash || !doc.isConnected) return;
       const edge = Math.max(125, window.innerHeight / 3);
       const box = doc.getBoundingClientRect();
-      if (box.top > edge || box.bottom < 0 || !els.length) return;
+      if ((!activeTable && box.top > edge) || box.bottom < 0 || !els.length) return;
       // 二分查找读到的段落，在整篇展开时也不必每帧测量全部标题。
       let lo = 0, hi = els.length;
       while (lo + 1 < hi) {
@@ -282,36 +295,48 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
         if (els[mid].getBoundingClientRect().top <= edge) lo = mid;
         else hi = mid;
       }
-      const el = els[lo];
-      let line = Number(el.dataset.line);
+      // 大字时表格常在屏幕下半部。主动翻表或选行时记这张表，不能只记上方的解说。
+      const block = activeTable?.isConnected ? activeTable : els[lo];
+      let line = Number(block.dataset.line);
+      const readRow = block.dataset.readRow === undefined ? undefined : Number(block.dataset.readRow);
       let x = 0;
-      if (el.matches('.dj-table')) {
+      const el = block.matches('.dj-table-block') && block.querySelector<HTMLElement>('.dj-table');
+      if (el) {
         if (el.scrollWidth > el.clientWidth) x = Math.min(1, Math.max(0, el.scrollLeft / (el.scrollWidth - el.clientWidth)));
         const top = Math.max(112, el.getBoundingClientRect().top + (el.querySelector('thead')?.offsetHeight ?? 0) + 1);
         const rows = el.querySelectorAll<HTMLElement>('[data-row]');
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
-      if (line === last && x === lastX) return;
+      if (line === last && x === lastX && readRow === lastRow) return;
+      lastRow = readRow;
       last = line;
       lastX = x;
       const pct = Math.round(100 * line / Math.max(length, line));
       setCur(heads.filter(h => h.line <= line).pop());
       setPercent(pct);
-      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined })); } catch { /* 存储被禁用仍可阅读 */ }
+      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow })); } catch { /* 存储被禁用仍可阅读 */ }
     };
-    const update = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const update = (event?: Event) => {
+      const target = event?.target;
+      if (event) activeTable = target instanceof Element && doc.contains(target) ? target.closest('.dj-table-block') : null;
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
       els = doc.querySelectorAll<HTMLElement>('[data-line]');
       update();
     });
     ro?.observe(doc);
     update();
+    doc.addEventListener('click', update);
+    doc.addEventListener('change', update);
     window.addEventListener('scroll', update, true);
     window.addEventListener('resize', update);
     return () => {
       cancelAnimationFrame(frame);
       ro?.disconnect();
+      doc.removeEventListener('click', update);
+      doc.removeEventListener('change', update);
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
     };
@@ -382,6 +407,10 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
 export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
   const blocks = useMemo(() => parseMarkdown(src), [src]);
+  const resume = useMemo(() => {
+    const p = line && !terms.length ? readingPosition() : null;
+    return p?.path === path && p.line === line ? p : null;
+  }, [path, line, terms.length]);
   const length = useMemo(() => src.trimEnd().split('\n').length, [src]);
   const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text), line: b.line }] : [])), [blocks]);
   // 长篇分段显示；要跳到的那一行（或那一节）所在的块一定先显示出来
@@ -419,7 +448,6 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const els = [...ref.current.querySelectorAll<HTMLElement>('[data-line]')];
     const hit = ref.current.querySelector<HTMLElement>(`[data-row="${line}"]`) ?? els.filter((e) => Number(e.dataset.line) <= line).pop();
     if (hit) {
-      const saved = !terms.length && readingPosition();
       if (terms.length) hit.classList.add('dj-hit');
       const frame = requestAnimationFrame(() => {
         // 先在表内定位行，再把表头带到阅读栏下方。直接滚到 tr 会遮掉表头。
@@ -427,9 +455,9 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
         if (table && hit.dataset.row) {
           const head = table.querySelector('thead')?.offsetHeight ?? 0;
           table.scrollTop += hit.getBoundingClientRect().top - table.getBoundingClientRect().top - head - table.clientTop;
-          if (saved && saved.path === path && saved.line === line && saved.x) table.scrollLeft = saved.x * (table.scrollWidth - table.clientWidth);
+          if (resume?.x) table.scrollLeft = resume.x * (table.scrollWidth - table.clientWidth);
         }
-        (table ?? hit).scrollIntoView({ block: 'start', inline: 'nearest' });
+        (table?.closest('.dj-table-block') ?? hit).scrollIntoView({ block: 'start', inline: 'nearest' });
         if (document.activeElement?.id === 'main') hit.focus({ preventScroll: true });
       });
       // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）
@@ -455,8 +483,10 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               // 缩进的子项不编号
               return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{il(s.slice(1))}</li> : <li key={j}>{il(s)}</li>))}</L>;
             }
-            case 'table':
-              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} hit={!!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line} gz={gz} />;
+            case 'table': {
+              const hit = !!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line;
+              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} readRow={hit ? resume?.readRow : undefined} hit={hit} gz={gz} />;
+            }
             case 'code':
               return <pre key={i} {...at}><code>{marked(b.text, terms)}</code></pre>;
             default:

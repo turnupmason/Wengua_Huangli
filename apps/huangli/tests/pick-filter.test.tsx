@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 
-function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12') {
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }) {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -15,7 +15,7 @@ function setup(event: PickRoute['event'], date: string | null, member = true, mo
     }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member });
     return new Response(JSON.stringify(res.body), { status: res.status });
   });
-  let route: PickRoute = { event, month, date, bride: '', groom: '' };
+  let route: PickRoute = { event, month, date, ...couple };
   const view = render(<PickView initial={route} entitlement={member ? 'member' : 'free'}
     onRetryEntitlement={() => {}} onRoute={(r) => { route = r; }} />);
   return { ...view, current: () => route.date, node: (selector: string) => view.container.querySelector<HTMLElement>(selector) };
@@ -68,6 +68,8 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
   expect(node('.alm-teaser')?.textContent).toContain('可考虑');
   expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  expect(node('[data-date="2026-12-24"]')?.getAttribute('aria-pressed')).toBe('true');
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   fireEvent.click(node('.alm-teaser-day')!);
@@ -97,3 +99,36 @@ it('周末筛选的时段例外不带工作日', async () => {
   await waitFor(() => expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true'));
   expect(node('.alm-calnote-nohour')?.textContent ?? '').not.toContain('1月5日');
 });
+
+it('剃胎头没有宝宝生日时，在首选日期旁说明未按生日筛选', async () => {
+  const { node } = setup('titai', null);
+  await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: 8000 });
+  expect(node('.alm-calnote')?.textContent).toContain('未按宝宝生日筛选');
+});
+
+it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {
+  const { node } = setup('jiaqu', '2027-12-31', true, '2027-12', { bride: '卯', groom: '午' });
+  await waitFor(() => expect(node('.alm-calnote')?.textContent).toContain('本月没有宜婚嫁的日子'), { timeout: 8000 });
+  const year = node('.alm-year') as HTMLDetailsElement;
+  year.scrollIntoView = vi.fn();
+  const button = Array.from(node('.alm-calnote')!.querySelectorAll('button')).find(b => b.textContent === '看全年周末');
+  expect(button).toBeDefined();
+  fireEvent.click(button!);
+  expect(year.open).toBe(true);
+  const toggle = node('.alm-year .alm-year-wk button')!;
+  expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-pressed')).toBe('false');
+});
+
+it('从理发详情直接找剃胎头，保留当前月份', async () => {
+  const { node } = setup('titou', '2026-12-20');
+  await waitFor(() => expect(node('.alm-side a[href*="e=titai"]')?.getAttribute('href')).toBe('#/pick?e=titai&m=2026-12'));
+});
+
+it('开业预告不改写入口已经选定的日期', async () => {
+  const { node, current } = setup('kaiye', '2026-12-23', false);
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  expect(current()).toBe('2026-12-23');
+  expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
+}, 12000);

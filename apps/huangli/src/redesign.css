@@ -744,7 +744,12 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 
 .app .leaf-hours .today-past { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--mo-2); font: var(--fs-sm)/1.45 var(--sn); }
 .app .leaf-hours .today-past button { margin: 0; padding: 0 8px; min-height: 44px; }
-.app .today-page .leaf-hours:has(.today-past) { flex-wrap: wrap; }
+@media (min-width: 390px) and (max-width: 480px) {
+  html[data-fs="0"] .app .today-page .leaf-hours:has(.today-past button) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
+  }
+  .app .leaf-hours .today-past:has(button) { margin-top: 0; }
+}
 
 .work-zone { display: grid; gap: 6px; min-width: 0; color: var(--mo-2); font: 600 var(--fs-sm)/1.55 var(--sn); }
 .work-zone select { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 1px solid var(--mo-3); border-radius: 8px; background: var(--card); color: var(--mo); font: max(16px, 1rem) var(--sn); }
@@ -811,8 +816,8 @@ html.preview-open { overflow: hidden; }
 /* ---------- 界面会话 2026-12-12：今日卡片对齐、大字号顶栏 ---------- */
 /* 「黄道日·吉利」「成日」两个标签：手机今日卡片里其他内容都靠左，标签也靠左 */
 @media (max-width: 680px) { .app .today-page .leaf-tags { justify-content: flex-start; } }
-/* 「展开全部 N 项」：跨过印章那一栏放，一行写完（窄栏里原来折成两行、框变两层高） */
-.app .today-page .leaf-yiji .leaf-more { grid-column: 1 / -1; justify-self: start; white-space: nowrap; }
+/* 「展开全部 N 项」「看书上列的 99 项」：左边和「宜／忌」印章对齐（印章栏 36px＋间距 8px，各档字号相同），两栏时也一行写完、不出卡片 */
+.app .today-page .leaf-yiji .leaf-more { margin-left: -44px; white-space: nowrap; }
 /* J-05：大字号窄屏「登录」：圆钮装不下两个字，改成胶囊，字照常大小（320 宽仍只留图标） */
 @media (min-width: 360px) and (max-width: 560px) {
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) { width: auto; min-width: 44px; padding: 0 12px; border-radius: 999px; }
@@ -825,3 +830,16 @@ html.preview-open { overflow: hidden; }
 }
 /* 干支行三项之间已有全角空格，大字号手机上不再叠 flex 间距（否则「壬辰日」被挤到第二行） */
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-gz { column-gap: 0; letter-spacing: 0; } }
+/* 「今天冲属兔的人。」＋「填生日」：同一行时隔 8px，放不下时按钮整个换行并靠左（不靠按钮左边距，折行后才不缩进） */
+.app .leaf-chong-top.is-fill { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.app .leaf-chong-top.is-fill > button { margin-left: 0; padding-left: 0; }
+/* 宜、忌两栏都没有事项、只有说明（月忌、诸事不宜的日子）：手机上上下排，说明占满宽度，不再在半栏里排成八九行 */
+@media (max-width: 680px) {
+  .app .leaf-yiji.leaf-yiji:not(:has(ul)) { grid-template-columns: minmax(0, 1fr); }
+  .app .leaf-yiji.leaf-yiji:not(:has(ul)) > .is-ji { border-left: 0; border-top: 1px solid var(--rule); }
+}
+/* J-13：「最近的好日子」有两项以上时，手机上每项单独一行，字和标题左对齐（抵掉按钮 4px 内边距），一项一个 44px 点按行 */
+@media (max-width: 680px) {
+  .app .today-next:has(button + button) { line-height: 1.6; padding-block: 10px 8px; }
+  .app .today-next:has(button + button) > button { display: flex; align-items: center; margin: 0 0 0 -4px; text-align: left; }
+}

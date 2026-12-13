@@ -144,6 +144,8 @@ jobs:
           # 外部站点不含开发服务器的测量回传。
           if [[ "$SITE" == http://127.0.0.1:5198/* ]]; then
             report="$OUT/首屏-真Safari.txt"
+            test ! -s "$OUT/逐页-Safari/未回传.txt"
+            test "$(sort -u "$report.ready" | wc -l)" -eq "$((4 * ${#DEVS[@]}))"
             test "$(awk '/ ✓$/ {if (!seen[$1]++) n++} END {print n+0}' "$report")" -eq "$((36 * ${#DEVS[@]}))"
             if grep -q '✗' "$report"; then exit 1; fi
           fi
