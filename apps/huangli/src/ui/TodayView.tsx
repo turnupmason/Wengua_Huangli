@@ -196,10 +196,9 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{text}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
-    {past.length > 0 && <small className="today-past">
-      {ended ? '上列时段已过' : past.map(h => h.zhi).join('、') + '时已过'}
-      {ended && date < MAX_DAY && <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button>}
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{text}{ended && <span className="alm-nw">（时段已过）</span>}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+    {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
+      {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : past.map(h => h.zhi).join('、') + '时已过'}
     </small>}
   </p>;
 }

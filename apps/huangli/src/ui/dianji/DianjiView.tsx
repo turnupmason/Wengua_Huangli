@@ -539,7 +539,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                   书
                   <select value={fb} onChange={(e) => go({ b: e.target.value })}>
                     <option value="">{ff ? '本门类全部' : '全部书'}</option>
-                    {ready.books.filter((b) => !ff || b.field === ff).map((b) => <option key={b.id} value={b.id}>{b.title}（{b.n}）</option>)}
+                    {ready.books.filter((b) => !ff || b.field === ff).map((b) => <option key={b.id} value={b.id}>{b.title}{b.id !== fb && `（${b.n}）`}</option>)}
                   </select>
                 </label>
               </div>

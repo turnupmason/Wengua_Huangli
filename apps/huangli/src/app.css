@@ -633,17 +633,23 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-page .leaf-tags { margin-top: 8px; }
 }
 /* L-14、H-09：日期条：‹ 日期 › 一行不拆，「周六」「今天」放右边，窄屏大字时另起一行 */
-.today-nav { display: grid; container-type: inline-size; grid-template-columns: 44px minmax(0, 1fr) 44px auto; }
+.today-nav { display: grid; container-type: inline-size; column-gap: 4px; grid-template-columns: 44px minmax(0, 1fr) 44px auto; }
 .today-nav .today-date { min-width: 0; }
 .today-jump { display: flex; gap: 8px; flex-wrap: wrap; }
 .today-jump:empty { display: none; }
 .today-jump button { padding: 0 12px; }
 /* 桌面双栏里的日期条也可能比手机窄。跨时区出现两个「今天」时始终另起一行。 */
 .today-jump:has(.today-back + .today-back) { grid-column: 1 / -1; justify-content: center; }
-@container (max-width: 31rem) {
+/* 同一栏保留两个快捷键的位置，翻到今天时翻页箭头不挪位。 */
+@container (min-width: 21rem) {
+  .today-jump:not(:empty):not(:has(.today-back + .today-back)) { min-width: 7.75rem; gap: 4px; justify-content: flex-end; }
+  .today-nav .today-jump button { padding-inline: 7px; min-width: 44px; }
+  .today-jump button:only-child { flex: 1; }
+}
+@container (width < 21rem) {
   .today-jump:has(.today-back) { grid-column: 1 / -1; justify-content: center; }
 }
-@container (max-width: 400px) {
+@container (max-width: 480px) {
   .today-nav .today-date { padding-inline: 0; }
   .today-date > span { min-width: 0; }
   .today-nav .today-date span span { white-space: normal; word-break: keep-all; }

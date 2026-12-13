@@ -26,6 +26,14 @@ if (tag && jia !== null) {
   location.replace(`${location.pathname}?${q}${location.hash}`);
 } else if (tag) {
   const measure = () => {
+    // Safari 首次打开可能仍在起始页，不能把上一页或后台标签当作目标日。
+    const date = document.querySelector<HTMLInputElement>('.today-date input')?.value;
+    const expected = tag.match(/_(\d{4}-\d{2}-\d{2})$/)?.[1];
+    if (document.hidden || !date || (expected && expected !== date) || Number(document.querySelector('.leaf-day')?.textContent) !== Number(date.slice(-2))) return;
+    if (tag.startsWith('page_')) {
+      if (document.querySelector('.leaf-yiji')) void fetch('/__fold?ready', { method: 'POST', body: tag }).catch(() => {});
+      return;
+    }
     const nav = document.querySelector('.app-tabbar');
     const H = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight;
     const b = (el: Element | null) => (el ? Math.round(el.getBoundingClientRect().bottom) : null);

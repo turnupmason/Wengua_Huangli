@@ -127,20 +127,24 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
  * 出结果后滚到结果、把焦点移过去（读屏从结果开头念），另用一句隐藏的 aria-live 播报（第三轮试用 n1 m4 y4：点了没反应）。
  * key 变了（新结果）才动；返回给结果外框用的 ref。
  */
-function useReveal(key: unknown) {
+function useReveal(key: unknown, behavior?: ScrollBehavior) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!key || !el) return;
-    el.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
-    el.focus({ preventScroll: true });
-  }, [key]);
+    // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
+    const frame = requestAnimationFrame(() => {
+      const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
+      el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'start', behavior: behavior ?? scrollBehavior() });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [key, behavior]);
   return ref;
 }
 /** 读屏播报的一句（看不见）。 */
 const Live = ({ say }: { say: string }) => <p className="sr" aria-live="polite">{say}</p>;
-/** 结果外框：滚过去时留出顶栏的高度，不被顶栏挡住；拿到焦点时不画框。 */
-const REVEAL_STYLE = { scrollMarginTop: 72, outline: 'none' } as const;
 
 /** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */
 function Explain({ title, children, fold }: { title: string; children: ReactNode; fold?: boolean }) {
@@ -389,7 +393,7 @@ function HehunTool() {
 
       </Form></div>
       <Live say={res && typeof res === 'object' ? '合婚结果已列出' : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
+      <div ref={box} tabIndex={-1} className="dj-result">
       {res === 'empty' ? (
         <p className="alm-state is-error" role="alert">请先填男方和女方的出生日期。</p>
       ) : res === 'net' ? (
@@ -662,7 +666,7 @@ function DreamTool() {
       <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       {(all === 'net' || zg === 'net') && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
       {ran === null && text.trim() === '' && tried && <p className="alm-state is-error" role="alert">先写下梦里有什么，再点「解梦」。</p>}
-      <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
+      <div ref={box} tabIndex={-1} className="dj-result">
         {english && <p className="alm-state is-error" role="alert">目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ready && (zgHits.length > 0 || hits.length > 0) && <Spend input={ran} />}
@@ -772,7 +776,7 @@ function DayTool() {
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
+      <div ref={box} tabIndex={-1} className="dj-result">
         {res === 'empty' ? <p className="alm-state is-error" role="alert">请先选一个日期。</p> : res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
           <>
             {res.length > 0 && <Spend input={ran} />}
@@ -840,14 +844,14 @@ function ZuoqiTool() {
         <label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
+      <div ref={box} tabIndex={-1} className="dj-result">
         {res === 'empty' ? <p className="alm-state is-error" role="alert">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">请换一个 1901–2099 年间的日期。</p> : res === 'future' ? <p className="alm-state is-error" role="alert">过世的日子不能晚于今天，请再看一下填的日子。</p> : Array.isArray(res) && ran && (
           <>
             {/* fix16 E-22：换了日子重排的，再记一次（填错改一次后才锁） */}
             <Spend key={ran} input={ran} />
             {/* 第六轮 I-02：表上写明按哪天排的 */}
             <p className="dj-lead">按过世的日子 {cnDate(ran)}（{lunar(ran)}）排。过世当天算第一天，第 7 天是头七，第 49 天是七七（满七），第 100 天是百日。</p>
-            <p className="dj-scope">周年和三周年按农历同月同日算，遇闰月按同名平月算。公历日期和相隔天数每年可能不同。</p>
+            <p className="dj-scope">周年和三周年按农历同月同日算，遇闰月按同名平月算。公历日期和相隔天数每年可能不同。点公历日期，去「选日子」看当天祭祀拜神的宜忌。</p>
             <div className="dj-table is-short1 dj-zuoqi">
               <table>
                 <thead><tr><th>哪一次</th><th>第几天</th><th>公历日期与农历</th></tr></thead>
@@ -870,7 +874,7 @@ function ZuoqiTool() {
               {shared && <span role="status">{shared}</span>}
             </fieldset>
             <p className="dj-scope">日历文件包含表中全部 {res.length} 个日期，包括已过的日期。请导入私人日历，避免重复导入。</p>
-            <p className="pro-why">有的地方从次日起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。点日期可看祭祀时辰，做七无需另挑日子。</p>
+            <p className="pro-why">有的地方从次日起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。做七无需另挑日子。</p>
           </>
         )}
       </div>
@@ -908,7 +912,7 @@ function YearTool() {
         <label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>
+      <div ref={box} tabIndex={-1} className="dj-result">
         {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{/^\s*\d+\s*$/.test(ran ?? '') ? '请输入 1901 到 2099 之间的年份。' : '请输入整数年份（四位数字，如 2027）。'}</p> : Array.isArray(res) && (
           <>
             <Spend input={ran} />
@@ -1372,7 +1376,8 @@ function QimingTool() {
   const [fav, setFav] = useState<QmFav[]>(loadFav);
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
-  const resRef = useRef<HTMLDivElement>(null);
+  // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
+  const resRef = useReveal(ran, 'instant');
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
   // 有收藏时先取字表，进页面就能看到收藏的名字（第四轮 I-50）
   useEffect(() => {
@@ -1428,10 +1433,6 @@ function QimingTool() {
       if (!keepPage) setPage(0);
       setForm(f);
       setRan({ form: f, py, pz, pool, que, bazi, fromList: keepPage });
-      requestAnimationFrame(() => {
-        resRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }); // 点「测算」后直接看到结果（AI 用户 u1）
-        resRef.current?.focus({ preventScroll: true });
-      });
     } catch {
       setData('net');
     } finally {
@@ -1804,7 +1805,7 @@ function QimingTool() {
       </Form>
       {err && <p className="alm-state is-error" role="alert">{err}</p>}
       <Live say={live} />
-      <div ref={resRef} tabIndex={-1} className="dj-result" style={REVEAL_STYLE}>{res}</div>
+      <div ref={resRef} tabIndex={-1} className="dj-result">{res}</div>
       {favSec}
     </div>
   );
