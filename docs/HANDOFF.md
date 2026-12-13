@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-13 · 界面细节会话续（claude/ui-polish-2，上一个已知提交 5bd2461）
+
+- 改动见 CHANGELOG「界面细节续」。bb895b4、5bd2461 与本次提交目前仅本地，未推送。
+- iOS 打印桥已在模拟器实测（八字合婚结果 → 系统打印框，7 页预览）；导出分享、典籍页、账号与字号面板仍待逐页对照。
+- 注意：主分支 claude/huangli-bootstrap 已合入 PR #9（规则集 1.28.0），本分支没有；App 连的正式接口已是 1.28.0，所以 App 里忌栏会多出「入殓、出殡（移柩）」，网页开发服务器没有。合并会在 11 个文件冲突（CHANGELOG、almanacShared、pro、share、api、jia、PickView、ProView、common、Tools、site/huangli/index.html），等创始人定。
+- 未做：J-16、J-17、J-18、U-3、U-10、U-13、U-14、U-15。
+
 ## 2026-12-12 · 界面细节会话（claude/ui-polish-2，基于 ce04e68）
 
 - 改动见 CHANGELOG 同日「界面细节」一条。目前只在本地，未推送。

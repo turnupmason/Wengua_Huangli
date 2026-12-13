@@ -263,15 +263,16 @@
 .app .alm-events button.on { background: var(--zhu-soft); box-shadow: inset 0 0 0 1.5px var(--mo); border-color: var(--mo); }
 
 /* ---------- 所有「点开看」：墨色、右侧 ›，打开转 90°；赭色只留给提醒（原来一半赭一半朱） ---------- */
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more) > summary {
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .zone-settings) > summary {
   list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer;
   color: var(--mo); font: 500 var(--fs-md)/1.5 var(--sn);
 }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more) > summary::-webkit-details-marker { display: none; }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more) > summary::after {
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::-webkit-details-marker { display: none; }
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::after {
   content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more)[open] > summary::after { transform: rotate(90deg); }
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
+.app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
 .app .alm-rank > :is(.alm-rank-behind, .alm-rank-rule) { border-top: 1px solid var(--rule); }
 .app .alm-rank-sep { display: none; }
 @media (prefers-reduced-motion: reduce) { .app summary::after { transition: none; } }
@@ -505,8 +506,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .dj-hint a { border-radius: 10px; }
 
 /* iOS Safari：日期框自带最小宽度会撑出卡片，值默认居中——收回到容器宽、靠左，与其他输入框一致 */
-.app input[type='date'] { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
-.app input[type='date']::-webkit-date-and-time-value { text-align: left; }
+.app input:is([type='date'], [type='time']) { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+.app input:is([type='date'], [type='time'])::-webkit-date-and-time-value { text-align: left; }
 .app .dj-zq-lunar { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
 
 /* 配名候选：不是「吉」的标记——浅边卡、名字宋体、序号墨三 */
@@ -577,8 +578,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 }
 /* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
 .app .alm-pagehead :is(h1, h2) { font-weight: 700; letter-spacing: 0.04em; }
-/* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来 */
-.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
+/* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来。日期、时刻用的是弹出的选择器、不弹键盘，选完焦点还留在框里——不算，否则底栏一直不回来 */
+.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='date'], [type='time']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
 .app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
 .app .pro-problems button:hover { text-decoration-color: currentColor; }
@@ -861,9 +862,22 @@ html.preview-open { overflow: hidden; }
 .app .alm-calwrap > * { min-width: 0; }
 /* 「今」角标居中骑在格子上边线上（带纸色底，同时辰盘「现在」的做法），不再压在选中框圆角和数字圆圈上 */
 .app .alm-cell .pick-now { top: -6px; left: 50%; transform: translateX(-50%); padding: 0 2px; background: var(--leaf); font-size: 11px; line-height: 12px; border-radius: 3px; z-index: 1; }
-/* 正文段落避免末行只剩一两个字（「每一｜步」「名｜字」）：零权重，已有的 balance 等设置照旧优先 */
-:where(.app) :where(p, li, dd, small) { text-wrap: pretty; }
 /* U-6：已过去、相邻月份的日期不再叠透明度（原约 4.1、浅色 3.9），用 --mo-3 本色，对比 4.5 以上，仍比本月未过的日子（--mo）淡一档 */
 .app .alm-cell.is-past :is(b, small) { opacity: 1; }
 /* U-7：宜忌里的别名「（会亲友）」「（据《玉匣记》）」不叠 0.8 透明度（选日子页约 3.9），本色 --mo-3 已比事项名淡 */
 .app .leaf-yiji li small { opacity: 1; }
+
+/* iOS WebKit：空的日期、时刻框什么都不显示，像一块坏掉的空白——补上与 Chrome 一致的日历／钟表图标（桌面 Safari、Chrome 有自己的，不动）；表单里的 background 简写特异性更高，所以用 !important */
+@supports (-webkit-touch-callout: none) {
+  .app input:is([type='date'], [type='time']) { padding-right: 40px !important; background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 18px !important; }
+  .app input[type='date'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665f52' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") !important; }
+  .app input[type='time'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665f52' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") !important; }
+  @media (prefers-color-scheme: dark) {
+    .app input[type='date'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bbb3a2' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") !important; }
+    .app input[type='time'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bbb3a2' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") !important; }
+  }
+}
+/* 「填上生日」按钮是 inline-block，上下 12px 点按区会把那一行撑高（「这里｜就会写。」两行隔得很开）——负外边距抵掉，点按区不变 */
+.app .leaf-mine .leaf-mine-go { margin-block: -12px; }
+/* 版本卡的小字只在「，」「、」处换行（iPhone 上曾剩「署｜名」单字一行），大字号窄屏也不撑出卡片 */
+.app .pro-edition small { word-break: keep-all; overflow-wrap: anywhere; }

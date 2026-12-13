@@ -1077,7 +1077,7 @@ function ZuoxiangTool() {
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead={
-          <details>
+          <details className="alm-more">
             <summary>怎么确认大门朝向和生日</summary>
             <ol>
               <li>选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。</li>

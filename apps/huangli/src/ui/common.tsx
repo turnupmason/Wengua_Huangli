@@ -271,7 +271,8 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord, markAll, tip, t
       {/* 第五轮 H-08：没有宜事时不再另写「宜：」，大字「宜」读屏念一次 */}
       <i aria-hidden={items.length > 0 || undefined}>{word}</i>
       <div>
-        {note && <p className="leaf-ji-note">{note}</p>}
+        {/* 「（移柩）」这类短括注不拆到两行 */}
+        {note && <p className="leaf-ji-note">{note.split(/(（[^）]{1,6}）)/).map((p, i) => (i % 2 ? <span key={i} className="alm-nw">{p}</span> : p))}</p>}
         {/* 第六轮 H-08：说清单列的是忌 */}
         {allBad && items.length > 0 && items.length <= 3 && <p className="leaf-ji-lead">书上另外点名忌：</p>}
         {/* 老黄历、通胜的叫法小字跟在后面（第四轮 H-14） */}
