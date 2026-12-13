@@ -118,3 +118,8 @@ it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选'
   fireEvent.click(toggle);
   expect(toggle.getAttribute('aria-pressed')).toBe('false');
 });
+
+it('从理发详情直接找剃胎头，保留当前月份', async () => {
+  const { node } = setup('titou', '2026-12-20');
+  await waitFor(() => expect(node('.alm-side a[href*="e=titai"]')?.getAttribute('href')).toBe('#/pick?e=titai&m=2026-12'));
+});

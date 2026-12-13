@@ -1,0 +1,35 @@
+import { renderHook } from '@testing-library/react';
+import { peekOften, peekZiliao, setZone } from '../src/services/api';
+import { useLeaf } from '../src/ui/common';
+
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+it('翻到已预取的日期首帧就有目标日，没存过的日期不能冒用上次结果', () => {
+  const start = '2026-12-12', next = '2026-12-13';
+  localStorage.setItem('huangli.days.v2', JSON.stringify({ [next]: { date: next } }));
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+  const { result, rerender } = renderHook((d: string) => useLeaf(d), { initialProps: start });
+  rerender(next);
+  expect(result.current.data?.date).toBe(next);
+  expect(result.current.loading).toBe(false);
+  rerender('2026-12-14');
+  expect(result.current.loading).toBe(true);
+  expect(result.current.data?.date).not.toBe(next);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('首帧时辰按目标小时偏移量读取，常看按事项、资料、办事地逐项匹配', () => {
+  const date = '2027-07-12';
+  setZone('Asia/Shanghai');
+  localStorage.setItem('huangli.ziliao.v14', JSON.stringify({ [date]: { date }, [date + '@-240']: { date, tz: -240 } }));
+  localStorage.setItem('huangli.often.v1', JSON.stringify({ [date + '|' + JSON.stringify([{ e: 'titou' }, {}])]: { tier: '平' } }));
+  expect(peekZiliao(date)).toEqual({ date });
+  expect(peekOften(date, [{ e: 'titou' }, { e: 'chuxing' }])).toEqual([{ tier: '平' }, undefined]);
+  expect(peekOften(date, [{ e: 'titou', zhu: { gz: '庚午' } }])).toEqual([undefined]);
+  setZone('America/New_York');
+  expect(peekZiliao(date)).toEqual({ date, tz: -240 });
+  expect(peekOften(date, [{ e: 'titou' }])).toEqual([undefined]);
+});

@@ -2,9 +2,9 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { lazy, useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
-import { errText, fetchLeaf, fetchLeafZhu, fetchOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
+import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn } from '../domain/taishen';
@@ -49,7 +49,7 @@ const markText = (x: string, single?: boolean, name?: XzName) => {
  * 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。
  * 出错后网络恢复（online）自动再取一次；retry 给「重试」按钮用（第三轮 M-04：选日子断网恢复后仍「暂时连不上」）。
  */
-export function useRemote<T>(key: string | null, load: () => Promise<T>): { data: T | null; error: unknown; loading: boolean; dataKey: string | null; retry: () => void } {
+export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: () => T | null): { data: T | null; error: unknown; loading: boolean; dataKey: string | null; retry: () => void } {
   // dk：data 是哪个 key 取到的。出错时 data 仍留着上一次的，但 dk 不跟着换（第四轮 M-02：断网翻月仍把上个月的天数当这个月的）
   const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown; dk: string | null }>({ key: null, data: null, error: null, dk: null });
   const [tries, setTries] = useState(0);
@@ -81,7 +81,13 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
       if (t) clearTimeout(t);
     };
   }, [key, tries]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { data: key === null ? null : state.data, error: state.key === key ? state.error : null, loading: key !== null && state.key !== key, dataKey: state.dk, retry: () => setTries((n) => n + 1) };
+  // 翻日仍合并网络请求，但已预取的日期首帧就能用，避免空白 150ms。
+  const waiting = key !== null && state.key !== key;
+  const hit = useMemo(() => waiting ? peek?.() : null, [key, waiting]);
+  return { data: key === null ? null : hit ?? state.data, error: state.key === key ? state.error : null, loading: waiting && hit == null, dataKey: hit != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
+}
+export function useLeaf(date: string | null) {
+  return useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!), () => peekLeaf(date!));
 }
 /**
  * 常看的几件这几天的等级（第六轮 D-0023 第 1 点，A-02、A-03、A-04）：和「选日子」同一个结论——同一天同一件事，
@@ -98,9 +104,10 @@ export function useOften(date: string, ids: EventId[], n = 8) {
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
   const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items));
   const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
+  const cached = useMemo(() => r.loading ? peekOften(date, items) : null, [key, r.loading]);
   const tierOn = (id: EventId, k = 0) => {
     const i = items.findIndex((x) => x.e === id);
-    return ok && i >= 0 ? ok.days[k]?.tiers[i] : undefined;
+    return i < 0 ? undefined : ok ? ok.days[k]?.tiers[i] : k === 0 ? cached?.[i] : undefined;
   };
   // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
   return { ok, tierOn, loading: r.loading, failed: !!key && !ok && !!r.error };
@@ -114,7 +121,7 @@ export const TIER_LABELS = [...SMALL_IDS, ...BIG_IDS].map((id) => EVENT_LIST.fin
  * 总评举例、「日常照常」、宜栏旁的等级、「按我家另算」里的「也合适」都从这里取。skip：选日子页上正在看的那件事（等级以页面上那件事为准）。
  */
 export function useYiTier(date: string | null, onPick: (e: EventId, date: string) => void, skip?: EventId | 'all') {
-  const leaf = useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!)).data;
+  const leaf = useLeaf(date).data;
   // 第七轮 J9：宜栏每一项都取（原来只取前 12 项，后面的收蜂割蜜、建牛栏按通用等级算，免费、会员总评举的宜事不一样）
   const yiIds = date && leaf?.date === date ? yiOrder(leaf.yi).map((l) => EVENT_LIST.find((e) => e.label === l)?.id).filter((x): x is EventId => !!x) : [];
   const o = useOften(date ?? '', date && leaf?.date === date ? [...new Set([...yiIds, ...SMALL_IDS, ...BIG_IDS])] : [], 1);
@@ -318,7 +325,7 @@ const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 /** taishen：今日页勾了「家有孕妇」时首屏一句胎神（第六轮 H-28）；yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
 export function AlmanacLeaf({ date, judged, event = 'all', chongEv, member = false, free = false, freeTier, freeWg, zhu: zhuIn, brief, placeName, owners, after, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [] }: { chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
-  const { data: raw, error, retry } = useRemote<AlmanacLeafData>(`day:${date}`, () => fetchLeaf(date));
+  const { data: raw, error, retry } = useLeaf(date);
   const netShow = useNetOnce(error, 3);
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   const f = raw?.date === date ? raw : null;
