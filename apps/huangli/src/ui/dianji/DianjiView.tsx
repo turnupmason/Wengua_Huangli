@@ -198,7 +198,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         {idx && <ContinueReading index={idx} />}
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
+        要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
         {/* fix16 F-16：和上一句的「推算」链接分两行，两个链接的点按区不上下叠 */}
         {lixue && <span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span>}
       </p>

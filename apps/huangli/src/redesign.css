@@ -247,6 +247,8 @@
 .app .alm-jia-places { gap: 10px; }
 .app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
 .app .app input[type='checkbox'], .app input[type='checkbox'], .app input[type='radio'] { accent-color: var(--mo); }
+/* 320 宽超大字号：弹性行里的勾选框被字挤窄（17px），一律不缩 */
+.app :is(input[type='checkbox'], input[type='radio']) { flex-shrink: 0; }
 .app .alm-jia-body label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; color: var(--mo); }
 .app .alm-jia-body label > input[type='checkbox'] { width: 20px; height: 20px; margin: 2px 0 0; padding: 0; }
 
@@ -656,6 +658,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
    「关于××，先看这几句」展开后与下面第一行里的链接隔开；典籍首页两句各带链接的分两行 */
 .app .today-next:has(button + button) { line-height: 3; }
 .app .today-next:has(button + button) small { line-height: 1.6; }
+/* J-13：宽屏一行排几件时，件与件之间一道细竖线（手机上各占一行，不用） */
+@media (min-width: 681px) { .app .today-next button + button::before { content: ''; display: inline-block; width: 1px; height: 1em; margin: 0 10px 0 2px; vertical-align: -0.15em; background: var(--rule-2); } }
 .app .alm-notes[open] > summary { margin-bottom: 10px; }
 .app .pro-intro .dj-intro-2 { display: block; margin-top: 0.75em; }
 /* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
@@ -763,7 +767,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .app-fs-menu { position: fixed; inset: calc(100% + 4px) 12px auto auto; max-width: calc(100vw - 24px); }
 }
 .app .today-page .leaf-hours > button, .app .today-hero .today-quick button,
-.app .today-page .leaf-chong-top button { min-height: 44px; margin-block: 0; }
+.app .today-page .leaf-chong-top button:not(.leaf-chong-edit, .leaf-chong-more) { min-height: 44px; margin-block: 0; }
+/* 「还有太岁的提醒 ›」「改我家 ›」夹在句子里：44 高又不往回收，会把所在那一行撑高、句中空出一大行；按上面 32 高、上下回收那套 */
 .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 4px; }
 .app .today-page .leaf-yiji > div { padding-top: 10px; }
 .app .today-page .leaf-yiji > div i { margin-top: 0; }
@@ -858,6 +863,8 @@ html.preview-open { overflow: hidden; }
 /* 短标签只在标点处折行，不拆「不看房｜子」「客｜户看」「点这里｜填」；一段放不下时才按字断（同 F-14） */
 /* 只管短标签：按钮、展开标题、「我家」卡片标题；「小标题＋整段正文」的展开标题（旺相、年景诗等，`<b>` 开头）照常按字排，免得「强不｜强」、行首落「，」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary:not(:has(> b)), .alm-jia > summary) { word-break: keep-all; overflow-wrap: anywhere; }
+/* 最好／最该避开的一天：按钮里是整段理由，keep-all 只在标点处折，一行停在半截、右边空一大块（官网样图可见）；按正文折行 */
+.app .alm-rank-row > button { word-break: normal; overflow-wrap: break-word; }
 /* 好时辰是整句话，不是短标签：照常在汉字间折行（短句、括号、钟点已由 TodayView keepParen 和不断行空格保住），否则只能在数字中间断成「2／2:10」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) .leaf-hours > button { word-break: normal; }
 /* J-12：「相对最不坏的某日（凶）」不再用吉色：按那天的等级上色，凶、大凶用凶色，其余用墨色 */

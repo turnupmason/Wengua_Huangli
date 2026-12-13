@@ -593,7 +593,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         {/* D-0021 第 22 点：两人都是「建议填」；只填一个就只按一方算 */}
         <BirthInput name="birth" label={`${meR}的生日（建议填）`} value={draft.birth} onChange={(v) => set('birth', v)} />
             <details className="alm-jia-fine">
-              <summary>更多：已婚或准备结婚、称呼、出生时刻、房子朝向、孩子长辈（都是选填<span className="alm-fold-tip">，点开</span>）</summary>
+              <summary><span>更多：已婚或准备结婚、称呼、出生时刻、房子朝向、孩子长辈（都是选填<span className="alm-fold-tip">，点开</span>）</span></summary>
         <div className="alm-jia-who" role="group" aria-label="身份">
           {/* 第四轮 B-19、B-20 */}
           <span className="alm-jia-label">你现在是（可以不选，不选就按一个人算）</span>
@@ -644,7 +644,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         )}
         {/* 第五轮 B-05：孩子、长辈、孕妇都是选填，收起来，表单不那么长；填过的自动展开 */}
         <details className="alm-jia-fine" open={!!(kids.length || elders.length || draft.pregnant || draft.noWengGu || draft.noFumu) || undefined}>
-        <summary>孩子、长辈、家有孕妇（选填<span className="alm-fold-tip">，点开</span>）</summary>
+        <summary><span>孩子、长辈、家有孕妇（选填<span className="alm-fold-tip">，点开</span>）</span></summary>
         <div className="alm-jia-places">
           <span className="alm-jia-label">孩子、孙辈（选填）：填了生日，满月日、起名能直接用；还没出生的可以先填预产期</span>
           {kids.map((k, i) => (
@@ -758,7 +758,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         )}
         {/* 第五轮 B-05：孩子、长辈、孕妇都是选填，收起来，表单不那么长；填过的自动展开 */}
         <details className="alm-jia-fine" open={!!(kids.length || elders.length || draft.pregnant || draft.noWengGu || draft.noFumu) || undefined}>
-        <summary>孩子、长辈、家有孕妇（选填<span className="alm-fold-tip">，点开</span>）</summary>
+        <summary><span>孩子、长辈、家有孕妇（选填<span className="alm-fold-tip">，点开</span>）</span></summary>
         <div className="alm-jia-places">
           <span className="alm-jia-label">{hint(`孩子、孙辈（选填）：填了生日，满月日、起名能直接用；还没出生的可以先填预产期`)}</span>
           {kids.map((k, i) => (
