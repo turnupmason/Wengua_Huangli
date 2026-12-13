@@ -470,6 +470,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   const isToday = date === clock.day;
   const localDay = ymd(new Date());
   const differentDay = clock.day !== localDay;
+  const zone = chosenZone();
   const now = zhiAt(clock.h);
   const by = (id: string) => z?.sections.find((s) => s.id === id);
   // 上面的时辰盘已标钟点，这里只列时辰名
@@ -500,6 +501,12 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
+      {zone && (isToday || date !== localDay) && (
+        <p className="zl-local">
+          {cityName(zone)}时间 · {cnDay(date, true)[0]}
+          {isToday && differentDay && `（设备所在地为${cnDay(localDay, true)[0]}）`}
+        </p>
+      )}
       {differentDay && date === localDay && (
         <p className="zl-local">
           {cityName(chosenZone()!)}今天是 {cnDay(clock.day, true)[0]}，这里排的是 {cnDay(date, true)[0]}。

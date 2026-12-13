@@ -6,7 +6,7 @@ import { scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, chosenZone, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { taishenHeed, taishenMonthWarn, taishenWarn } from '../domain/taishen';
-import { suDup, xzGoodTail, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
+import { proTime, suDup, xzGoodTail, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, upWhoOf, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan } from '../domain/pro';
 import { shiftMonth } from '../domain/selection';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, tzOf, whereCn } from '../services/api';
@@ -116,7 +116,7 @@ function sortCautions(cs: string[], dead = false): { main: string[]; minnan: str
 }
 /** 手打、点选的时辰都认繁体「時」（第四轮 G-28）。 */
 const normHour = (h: string) => h.replace(/時/g, '时').replace(/點/g, '点');
-const hourZhi = (h: string) => /([子丑寅卯辰巳午未申酉戌亥])时/.exec(normHour(h))?.[1];
+const hourZhi = (h: string) => proTime(h)?.zhi;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
 /** 定稿时间：本机时间，写成「2026年12月8日 11:00」（第四轮 G-58：不用 zh-CN 的 2026/12/8 11:00:00）。 */
 const atText = (iso: string) => {
@@ -248,17 +248,14 @@ function up(hash: string) {
 // 只比较顺序明确的时辰。按本页的子时写法，子时从前一晚开始。
 // 对手填的具体钟点也能比较，两个时段重叠或含义不清时不猜先后。
 function timeWindow(value: string) {
-  const h = normHour(value.trim());
-  const zhi = hourZhi(h);
-  if (zhi) {
-    if (!h.startsWith(zhi + '时') || hourZhi(h.slice(2))) return null;
-    const mid = ZHI.indexOf(zhi) * 120;
-    return { start: mid - 60, end: mid + 60, label: zhi + '时' };
+  const parsed = proTime(value);
+  if (!parsed) return null;
+  if (parsed.hm) {
+    const start = parsed.hm[0] * 60 + parsed.hm[1];
+    return { start, end: start + 1, label: value.trim() };
   }
-  const clock = /^([01]?\d|2[0-3])(?:[:：]([0-5]\d)|点(?:([0-5]?\d)分?)?)$/.exec(h);
-  if (!clock) return null;
-  const start = Number(clock[1]) * 60 + Number(clock[2] ?? clock[3] ?? 0);
-  return { start, end: start + 1, label: h };
+  const mid = ZHI.indexOf(parsed.zhi) * 120;
+  return { start: mid - 60, end: mid + 60, label: parsed.zhi + '时' };
 }
 
 export function timeOrderWarnings(type: KeTypeId, choice: (id: string) => ItemChoice | undefined) {
@@ -620,6 +617,10 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       famBy.set(d, g);
     }
   chongs.push(...[...famBy].sort(([a], [b]) => a.localeCompare(b)).map(([d, g]) => `${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.join('、')}（只作提醒）`));
+  const unclear = activeItems.filter((it) => {
+    const hour = c.choices[it.id]?.hour?.trim();
+    return hour && !proTime(hour);
+  });
   const noHour = type.items.filter((it) => c.items.includes(it.id) && c.choices[it.id]?.date && !c.choices[it.id]?.hour?.trim()).map((it) => it.label);
   const [sure, setSure] = useState('');
   const warnings = [...warns.map((w) => w.text), ...chongs];
@@ -1030,10 +1031,11 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : unchanged ? (
           <p className="pro-why">第 {last!.version} 版定稿后没有改动；要改日期、时辰或意见，改完再定稿。</p>
         ) : (
-          <p className="pro-why">{retained.length ? '请先核对沿用的文字，再定稿。' : next ? '资料齐全，可以定稿。定稿后的单子以后重印，内容不变。' : member ? '请等各项资料齐全后定稿。' : '确认会员资格后可定稿。已定稿的版本可直接打印。'}</p>
+          <p className="pro-why">{retained.length ? '请先核对沿用的文字，再定稿。' : unclear.length ? '定稿前请核对手填的时辰。' : next ? '资料齐全，可以定稿。定稿后的单子以后重印，内容不变。' : member ? '请等各项资料齐全后定稿。' : '确认会员资格后可定稿。已定稿的版本可直接打印。'}</p>
         )}
         {/* 第七轮 R3（k21）：定稿前把新人生肖照单子上的写法再摆一次，防新郎新娘填反 */}
         {!problems.length && !unchanged && c.type === 'marriage' && c.couple && (c.couple.bride || c.couple.groom) && <p className="pro-why">新人：{coupleText(c.couple)}{c.print.couple ? `，${home ? '单子' : '客户单'}上照此印` : ''}；新郎、新娘请别填反。</p>}
+        {unclear.length > 0 && <p className="pro-warn" role="alert">{unclear.map((it) => it.label).join('、')}的时辰不明确，无法核验同日先后顺序，也无法排时柱。请填明确的时辰或钟点，例如「辰时」「早上八点」或「08:00」。</p>}
         {/* 第四轮 G-22：没选时辰的，客户单印「时辰另定」 */}
         {/* fix16 C1-11：满月酒、百日没定时辰的单子印「开席不择时」（noHourText），这里同一说 */}
         {!problems.length && noHour.length > 0 && <p className="pro-why">{[noHour.filter((l) => !BANQUET_LABELS.includes(l)), noHour.filter((l) => BANQUET_LABELS.includes(l))].filter((x) => x.length).map((x) => `${x.join('、')}还没选时辰：${home ? '单子' : '客户单'}上印「${BANQUET_LABELS.includes(x[0]) ? '开席不择时' : '时辰另定'}」`).join('；')}。可在各项下面点推荐的时辰带入。</p>}
@@ -1513,6 +1515,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, nex
           <span>{hint('时辰（可留空）')}</span>
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="例：巳时（9–11 点）" />
         </label>
+        {choice.hour?.trim() && !proTime(choice.hour) && <p className="pro-warn" role="note">无法核验同日先后顺序和时柱。请选推荐时辰，或填写明确的钟点，如「早上八点」或「08:00」。</p>}
         {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} owners={owners} home={home} shop={isShop(c.type)} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} wake={`${days ? 'd' : error ? 'e' : ''}:${picked?.day ? 'd' : picked?.error ? 'e' : ''}`} />}
         <p className="pro-why">时辰空着的，{home ? '单子' : '客户单'}上印「{['manyue', 'bairi'].includes(it.id) ? '开席不择时' : '时辰另定'}」。</p>
         {/* 客户单理由（第三轮 G-09）：客户单不印等级，最多两条，师傅可删改，定稿存进快照 */}
@@ -2188,7 +2191,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const th = tz ? data?.hours?.find((h) => h.zhi === tz) : undefined;
   // 第五轮 C-08：交节前的时辰不印「大吉」，说清仍属上个月、不能用（和选日子、坐向工具同一结论）
   // 第六轮 G-33：手填了交节以后的钟点（「亥时（22:30 以后）」），按交节以后的月份论，不说「交节前，不能用」
-  const afterJie = !!th && !!jieTag(th) && /\d{1,2}\s*[:：点點]\s*\d{1,2}/.test(typed) && !preJieHour(date, normHour(typed));
+  const afterJie = !!th && !!jieTag(th) && !!proTime(typed)?.hm && !preJieHour(date, normHour(typed));
   const now = th ? (jieTag(th) && !afterJie ? `${th.zhi}时在交节前，仍属上个月，不能用（${jieTag(th)}；按这个月算是「${th.verdict}」）` : `${th.zhi}时${afterJie ? '（手填的钟点在交节以后，按新的月份论）' : ''}这天「${th.verdict}」${ban.has(th.zhi) ? '（这天提醒时辰勿取）' : ''}：${say(th).replace(/。$/, '')}`) : undefined;
   const jieAt = /当天(\d+)时(\d+)分以前/.exec(jieText(date));
   useEffect(() => {

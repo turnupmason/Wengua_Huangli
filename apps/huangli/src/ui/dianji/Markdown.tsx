@@ -2,7 +2,7 @@
  * 知识稿的 Markdown 显示：标题、段落、列表、引用、表格、代码、分隔线；行内粗体、斜体、代码、链接。
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { toJian } from '../../domain/fanti';
@@ -189,7 +189,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
     const fixed = first && getComputedStyle(first).position === 'sticky' ? first.offsetWidth : 0;
     el.scrollLeft += direction * Math.max(1, (el.clientWidth - fixed) * 0.85);
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const on = () => {
@@ -251,13 +251,14 @@ interface Head { i: number; level: number; text: string; line: number }
 
 /** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
 const POSITION = 'dj-reading-v1';
-interface Position { path: string; line: number; percent: number; x?: number; readRow?: number }
+interface Position { path: string; line: number; percent: number; x?: number; readRow?: number; readCol?: number }
 export function readingPosition(): Position | null {
   try {
     const p = JSON.parse(localStorage.getItem(POSITION) ?? 'null');
     return typeof p?.path === 'string' && Number.isSafeInteger(p.line) && p.line > 0 &&
       Number.isInteger(p.percent) && p.percent >= 0 && p.percent <= 100 &&
       (p.readRow === undefined || (Number.isSafeInteger(p.readRow) && p.readRow >= 0)) &&
+      (p.readCol === undefined || (Number.isSafeInteger(p.readCol) && p.readCol >= 0)) &&
       (p.x === undefined || (Number.isFinite(p.x) && p.x >= 0 && p.x <= 1)) ? p : null;
   } catch { return null; }
 }
@@ -281,7 +282,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
     let els = doc.querySelectorAll<HTMLElement>('[data-line]');
     let frame = 0;
     const hash = location.hash;
-    let last = 0, lastX = 0, lastRow: number | undefined;
+    let last = 0, lastX = 0, lastRow: number | undefined, lastCol: number | undefined;
     let activeTable: HTMLElement | null = null;
     const measure = () => {
       frame = 0;
@@ -301,6 +302,14 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
       const block = activeTable?.isConnected ? activeTable : els[lo];
       let line = Number(block.dataset.line);
       const readRow = block.dataset.readRow === undefined ? undefined : Number(block.dataset.readRow);
+      // 逐行读把列纵向排开，记录吸顶行选择器下方的第一项，换字号后仍按列定位。
+      let readCol: number | undefined;
+      const picker = readRow !== undefined && block.querySelector('.dj-row-read select');
+      if (picker) {
+        const top = picker.getBoundingClientRect().bottom;
+        const col = Array.from(block.querySelectorAll('.dj-row-read dt')).findIndex(dt => dt.getBoundingClientRect().top >= top);
+        if (col > 0) readCol = col;
+      }
       let x = 0;
       const el = block.matches('.dj-table-block') && block.querySelector<HTMLElement>('.dj-table');
       if (el) {
@@ -310,14 +319,15 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
-      if (line === last && x === lastX && readRow === lastRow) return;
+      if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
+      lastCol = readCol;
       lastRow = readRow;
       last = line;
       lastX = x;
       const pct = Math.round(100 * line / Math.max(length, line));
       setCur(heads.filter(h => h.line <= line).pop());
       setPercent(pct);
-      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow })); } catch { /* 存储被禁用仍可阅读 */ }
+      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); } catch { /* 存储被禁用仍可阅读 */ }
     };
     const update = (event?: Event) => {
       const target = event?.target;
@@ -459,7 +469,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           table.scrollTop += hit.getBoundingClientRect().top - table.getBoundingClientRect().top - head - table.clientTop;
           if (resume?.x) table.scrollLeft = resume.x * (table.scrollWidth - table.clientWidth);
         }
-        (table?.closest('.dj-table-block') ?? hit).scrollIntoView({ block: 'start', inline: 'nearest' });
+        const block = table?.closest('.dj-table-block') ?? hit;
+        const col = resume?.readCol && block.querySelectorAll<HTMLElement>('.dj-row-read dt')[resume.readCol];
+        const picker = col && block.querySelector('select');
+        if (col && picker) {
+          col.style.scrollMarginTop = `calc(${getComputedStyle(picker).top} + ${picker.getBoundingClientRect().height + 10}px)`;
+        }
+        (col || block).scrollIntoView({ block: 'start', inline: 'nearest' });
         if (document.activeElement?.id === 'main') hit.focus({ preventScroll: true });
       });
       // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）

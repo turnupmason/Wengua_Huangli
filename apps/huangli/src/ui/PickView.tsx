@@ -818,6 +818,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const coupleTag = (a: string, b: string) => (a === b ? b : `${a}（${b}）`);
   // 满月在后面的月份：这个月没有能办的日子，直接说满月在哪天（第四轮 F-37）
   const manyueLater = manyueFrom && manyueFrom.slice(0, 7) > month ? manyueFrom : null;
+  // 搬家转安床沿用周末筛选。没有选中日时让安床在当月重新推荐。
+  const bedLink = event === 'banjia' && member && (
+    <a className="dj-inline" href={`#/pick?e=anchuang&m=${month}${selected ? `&d=${selected}` : ''}${wkOnly ? '&wk=1' : ''}`}>看「安床」的日子</a>
+  );
 
   return (
     <div className="alm-page">
@@ -1447,13 +1451,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {selEarly && <p className="alm-state is-error" role="alert">{kidName}还没满月（满月是{dayLabel(manyueFrom!)}{dingShift ? `，逢丁前一天${dayLabel(dingShift)}也可以剃` : ''}），{eventLabel(event)}从{dayLabel(kidFrom!)}起挑，这天不办。下面是这天不论办什么事的通用宜忌。<button type="button" className="dj-inline" onClick={() => goDate(kidFrom!)}>看{dayLabel(kidFrom!)} ›</button></p>}
             <AlmanacLeaf date={selected} eventLookup={selEarly ? undefined : eventLookup()} judged={selEarly ? null : selJudged} hol={hol(selected) ? holMod!.holidayLine(hol(selected)!, holRegion as HolidayRegion) : undefined} event={selEarly ? 'all' : event} chongEv={selEarly && event !== 'all' ? event : undefined} member={member} free={entitlement === 'free'} freeWg={selEarly ? undefined : teaserData?.best?.date === selected ? teaserData.best.wg : freeDayWg} freeTier={selEarly ? undefined : previewTier} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : placeName ? (NO_SHAN.has(event as EventId) && placeZhu ? { ...placeZhu, shan: undefined } : placeZhu) : undefined /* fix15 T12（k21）：按某一处另算不随这页的事换主事人（安床页原来按丈夫、搬家页按妻子，同一天宜栏两样） */ /* 第二次回归新发现 6：「按我家另算」和今日页同一来源（zhuFor(我家)），不再只按为谁办的那一个人、不再去掉房子朝向 */} yiTier={yiTier} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : undefined} foldYiji={zang} jiaWord={jiaWord} leads={leads} />
             {/* 第五轮 F-67：搬家当天要安床的，直接去看安床 */}
-            {event === 'banjia' && member && <p className="alm-src"><a className="dj-inline" href={`#/pick?e=anchuang&m=${month}&d=${selected}`}>看「安床」的日子</a>；入宅、安床想一起排，可以在「日课单」做入宅日课。</p>}
+            {bedLink && <p className="alm-src">{bedLink}；入宅、安床想一起排，可以在「日课单」做入宅日课。</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}
             {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jia.kids?.find((k) => k.birth > todayStr)?.birth} />}
             {!selEarly && <DayDetail xph={xph} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, small: FOR_WHO.has(event) || event === 'chuxing', xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : '推荐时辰没有按大门朝向排（没选店铺）') : undefined} />}
           </>
         ) : filteredEmpty ? (
-          <p className="alm-empty-detail">本月没有符合筛选的日期，请换个月份或取消筛选。</p>
+          <p className="alm-empty-detail">本月没有符合筛选的日期，请换个月份或取消筛选。{bedLink}</p>
         ) : autoPick ? (
           // 断网时上面已说「网络断了」，这里不再写「正在找」（第四轮 M-08）
           !(eventData.error || monthData.error) && <p className="alm-wait">正在找这个月的候选日…</p>
@@ -2051,7 +2055,7 @@ function DayDetail({ date, event, previewTier, couple, zhu, member, judged, lock
       )}
       {/* 第六轮 C-11（D-0023 第 24 点）：看病听医院安排，时辰盘默认收起 */}
       {ev === 'qiuyi' && data?.hours && <p className="alm-why-note alm-qiuyi-lead">看病的时辰听医院安排，急病照常去。</p>}
-      {ev && data?.xzHours && data.hours && !banquet && qiuyiFold(ev, <XzHours hours={data.hours} owners={owners} ban={ban} win={win} badDay={!!j && !isGood(j)} ev={ev} grave={ZANG_EVENTS.has(ev)} jiaWord={jiaWord} shop={shop} ppl={hourPpl} landingHs={landingHs} />)}
+      {ev && data?.xzHours && data.hours && !banquet && qiuyiFold(ev, <XzHours date={date} hours={data.hours} owners={owners} ban={ban} win={win} badDay={!!j && !isGood(j)} ev={ev} grave={ZANG_EVENTS.has(ev)} jiaWord={jiaWord} shop={shop} ppl={hourPpl} landingHs={landingHs} />)}
       {/* 第四轮 F-47：出行、婚嫁、开业当天的喜神、财神方位，不用回今日页找 */}
       {ev && ['chuxing', 'jiaqu', 'kaiye'].includes(ev) && <FangLine date={date} />}
       {data?.duizhao && ev && <Duizhao d={data.duizhao} list={data.listQuote} ev={ev} yxjNo={j?.level === '忌' && !j.zonghe?.yes.includes('玉匣记')} sb={sb} why={j && !(ev === 'titai' && (j.ji.some((x) => /^(初五|三十)日剃胎头/.test(x)) || j.cautions.some((c) => c.startsWith('农历十五两说')))) ? (j.level === '忌' && j.zonghe?.yes.includes('玉匣记') && j.ji.every((x) => x === '月忌日' || x === '杨公忌日') ? `这天逢${j.ji.map((x) => x.replace(/日$/, '')).join('、')}，这件事不算忌（只提醒）` /* 第六轮回归 A-03：月忌、杨公忌对小事不算忌 */ : upOff(plainYxj((j.level === '忌' ? yxjNoWhy(j) : j.reasons[0]) ?? ''), ev)) : ''} />}
@@ -2363,13 +2367,25 @@ function BestLine({ hours, ban, win, ev, shared, landingHs }: { hours: NonNullab
 /**
  * 推荐时辰的两句补充：祈福推荐到酉时时说寺庙多已关门（第五轮 C-24）；看的是今天、推荐的时辰都已过去时直说（C-27）。
  */
+function endedHours(date: string, hours: { zhi: string }[]) {
+  const now = nowClock();
+  const ended = new Set<string>();
+  if (date === now.day) for (const { zhi } of hours) {
+    // 子时跨午夜，当天 23 点仍可用。
+    const i = ZHI12.indexOf(zhi);
+    if (i > 0 && 2 * i + 1 <= now.h) ended.add(zhi);
+  }
+  return ended;
+}
+
 function HourNotes({ hours, ban, win, ev, date }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; ban: Set<string>; win?: string; ev: EventId; date: string }) {
   const best = bestHours(hours, ban, win).hours;
-  const ZHI = '子丑寅卯辰巳午未申酉戌亥';
-  const over = date === nowClock().day && best.length > 0 && best.every((h) => (h.zhi === '子' ? 25 : 2 * ZHI.indexOf(h.zhi) + 1) <= nowClock().h);
+  const ended = endedHours(date, best);
+  const over = best.length > 0 && best.every(h => ended.has(h.zhi));
   return (
     <>
       {ev === 'qifu' && best.some((h) => h.zhi === '酉') && <p className="alm-why-note">去寺庙的留意：多数寺庙傍晚就关门，酉时（17–19 点）适合在家上香、还愿。</p>}
+      {!over && ended.size > 0 && <p className="alm-why-note">今天的{[...ended].join('、')}时已过。还可看{best.filter(h => !ended.has(h.zhi)).map(h => h.zhi).join('、')}时。</p>}
       {over && <p className="alm-why-note">推荐的时辰今天都已经过了；今天还要办的，看下面时辰盘里还没过、不凶的时辰。</p>}
     </>
   );
@@ -2422,7 +2438,7 @@ function NightGood({ hours, win, ev }: { hours: { zhi: string; range: string; ve
  * 写明是谁（C-09）；凶日先说一句（C-20）。时辰吉凶不改。
  */
 /** shop：按店铺的大门排时辰时的店名（第五轮 C-01：理由不说「房子朝向」，标题不说「按你家」）。 */
-function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord = '你家', shop, ppl, landingHs }: { landingHs?: string[]; hours: NonNullable<AlmanacBasisAnswer['hours']>; owners: Record<string, string>; ban: Set<string>; win?: string; badDay: boolean; ev: EventId; grave?: boolean; jiaWord?: string; shop?: string; ppl?: HourPeople }) {
+function XzHours({ date, hours, owners, ban, win, badDay, ev, grave = false, jiaWord = '你家', shop, ppl, landingHs }: { date: string; landingHs?: string[]; hours: NonNullable<AlmanacBasisAnswer['hours']>; owners: Record<string, string>; ban: Set<string>; win?: string; badDay: boolean; ev: EventId; grave?: boolean; jiaWord?: string; shop?: string; ppl?: HourPeople }) {
   const [jia] = useJia();
   // 第四轮 F-14（n3）：丧葬说坟的坐山，不说房子
   const name = (w: string) => shopWord(plainXz(w, jia.single, grave, owners), shop);
@@ -2444,6 +2460,8 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
   };
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
   const { hours: best, fallback } = bestHours(hours, ban, win);
+  const ended = endedHours(date, best);
+  const displayHours = ended.size ? [...best].sort((a, b) => Number(ended.has(a.zhi)) - Number(ended.has(b.zhi))) : best;
   const night = nightGood(hours, ban, win);
   const span = windowText(win ?? hourWindow());
   const u = usableWhenNone(hours, ban, win ?? hourWindow());
@@ -2460,7 +2478,7 @@ function XzHours({ hours, owners, ban, win, badDay, ev, grave = false, jiaWord =
       {best.length ? (
         <>
           {fallback && <p className="alm-why-note">{span}没有大吉、吉的时辰，也可以用这几个（次吉）：</p>}
-          {best.map((h) => <p key={h.zhi}><b>{recLabel(h, ev)} {h.verdict}</b>：{say(h, true)}</p>)}
+          {displayHours.map((h) => <p key={h.zhi}><b>{ended.has(h.zhi) && '已过 · '}{recLabel(h, ev)} {h.verdict}</b>：{say(h, true)}</p>)}
           {!badDay && (landingHs ? landingHs.length > 0 && <p className="alm-why-note">{landTail(best, landingHs)}</p> : <p className="alm-why-note">分享出去写的也是{best.length === 1 ? '这个' : '这几个'}。</p>)}
           {/* fix16 B3-26（k9）：推荐只在下午等，考试、面试定在别的时辰的怎么办 */}
           {ev === 'kaoshi' && <p className="alm-why-note">{KAOSHI_AT}</p>}

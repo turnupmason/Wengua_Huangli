@@ -36,9 +36,13 @@ if (tag && jia !== null) {
     const date = document.querySelector('.alm-cell[aria-pressed="true"]')?.getAttribute('data-date');
     if (!events[event] || !document.querySelector('.alm-picked b')?.textContent?.includes(events[event])) return false;
     const target = event === 'banjia' ? '2027-01-23' : event === 'jiaqu' ? '2027-03' : '2027-01';
-    if (!document.querySelector(`.alm-cell[data-date^="${target.slice(0, 7)}"]`)) return false;
-    if (event === 'banjia') return date === target && !!document.querySelector('.alm-side .leaf-sum');
-    return !document.querySelector('.alm-state.is-error, .alm-state[role="status"]');
+    // 交节提醒也会使用 .is-error 的颜色。以当月选中日和已排好的该事项结论为准。
+    if (!date?.startsWith(target)) return false;
+    const basis = document.querySelector('.alm-side .alm-basis[aria-busy="false"]');
+    if (!basis || !document.querySelector('.alm-side .leaf-sum')) return false;
+    // 婚嫁初次打开还没有填新人生肖，此时只显示通用日历和两个选择框。
+    if (event === 'jiaqu') return document.querySelectorAll('.alm-couple select').length === 2;
+    return !!basis.querySelector('.alm-verdict-head')?.textContent?.includes(events[event]);
   };
   const measure = () => {
     // Safari 首次打开可能仍在起始页，不能把上一页或后台标签当作目标日。

@@ -13,8 +13,13 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 // 第六轮 E-05、E-17：二维码放大一些，微信压缩（缩到一半宽、JPEG）后也扫得出
 const QR = 340;
 export const QR_H = QR + 80;
-/** 图底一行（第四轮 O-10）：有时辰的写明哪里的钟点（fix16 B2-07）；海外那句长，后半句缩短免得出图。 */
-const footNote = (ck: string) => ck ? `${ck}，${ck === '时辰按北京时间' ? '传统择日为民俗文化参考' : '传统民俗参考'}` : '传统择日为民俗文化参考';
+// 时区随日期一起读，避免手机预览时漏看二维码下的小字。
+function drawClock(ctx: CanvasRenderingContext2D, clock: string, y: number) {
+  if (!clock) return;
+  ctx.fillStyle = INK;
+  ctx.font = `600 42px ${SANS}`;
+  ctx.fillText(clock, W / 2, y, W - 180);
+}
 /** 在 (cx 居中, y 顶) 画二维码，下面写一行「扫码看这一天」。 */
 export function drawQr(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, caption = '扫码打开这一天') {
   const q = qrcode(0, 'M');
@@ -163,7 +168,8 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   // 先量好每条折几行，图的高度随内容定：内容少不留大片空白，内容多不截断、不压页脚（第四轮 E-11、E-12）
   ctx.font = `38px ${SANS}`;
   const items = x.lines.map((line) => wrap(ctx, line, W - 240, 8));
-  const dy = x.note ? 60 : 0;
+  const offset = x.note ? 60 : 0;
+  const dy = offset + (x.clock ? 64 : 0);
   const top = 880 + dy;
   const need = items.reduce((n, rows) => n + rows.length * 56 + 20, 0);
   canvas.height = Math.max(1180, top + need + 190) + (x.qr ? QR_H : 0);
@@ -185,8 +191,9 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
   text(`要办的事：${x.event}`, 300, `500 48px ${SANS}`, INK2);
   if (x.note) text(x.note, 360, `600 44px ${SANS}`, red);
-  text(x.date, 430 + dy, `700 92px ${SERIF}`);
-  text(`${x.week} · ${x.lunar}`, 510 + dy, `44px ${SANS}`, INK2);
+  text(x.date, 430 + offset, `700 92px ${SERIF}`);
+  text(`${x.week} · ${x.lunar}`, 510 + offset, `44px ${SANS}`, INK2);
+  drawClock(ctx, x.clock, 574 + offset);
   // 等级印章
   const seal = sealOf(x.tier, x.flatDown, x.late, x);
   ctx.strokeStyle = seal.color;
@@ -210,7 +217,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(footNote(x.clock), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text('传统择日为民俗文化参考', h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, red);
 }
 
@@ -246,7 +253,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
     .map(([label, body, color]) => ({ label, color, lines: wrap(ctx, body, W - 330, 8) }));
-  const top = 520;
+  const top = x.clock ? 584 : 520;
   const height = sum.length * 66 + 60 + rows.reduce((n, r) => n + r.lines.length * 58 + 30, 0);
   // 页脚两行约占 200px；内容多就加高，不压页脚、不截断；内容少时底下不留一大块空（第四轮 E-11：下部留白约 12%）
   canvas.height = Math.max(960, top + height + 210) + (x.qr ? QR_H : 0);
@@ -268,6 +275,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.fillRect(W / 2 - 60, 196, 120, 3);
   text(x.date, 340, `700 92px ${SERIF}`);
   text(`${x.week} · ${x.lunar}`, 420, `44px ${SANS}`, INK2);
+  drawClock(ctx, x.clock, 484);
   let y = top;
   for (const r of sum) {
     text(r, y, `600 46px ${SANS}`, x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)宜/.test(x.summary)) ? INK : x.good ? GREEN : RED);
@@ -291,7 +299,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   }
   ctx.textAlign = 'center';
   if (x.qr) drawQr(ctx, x.qr, W / 2, h - 190 - QR_H);
-  text(footNote(x.clock), h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
+  text('传统择日为民俗文化参考', h - 170, `32px ${SANS}`, INK3); // 第四轮 O-10
   text(x.url, h - 110, `36px ${SANS}`, INK);
 }
 

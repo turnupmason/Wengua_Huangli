@@ -64,12 +64,34 @@ describe('大字典籍宽表', () => {
 
   it('旧进度行号失效时仍可正常阅读，不展开不存在的行', () => {
     const saved = { path: props.path, line: 7, percent: 88 };
+    localStorage.setItem('dj-reading-v1', JSON.stringify({ ...saved, readRow: 1, readCol: -1 }));
+    expect(readingPosition()).toBeNull();
     localStorage.setItem('dj-reading-v1', JSON.stringify({ ...saved, readRow: -1 }));
     expect(readingPosition()).toBeNull();
     localStorage.setItem('dj-reading-v1', JSON.stringify({ ...saved, readRow: 99 }));
     render(<Markdown {...props} line={7} />);
     expect(screen.queryByLabelText('选择表格行')).toBeNull();
     expect(screen.getByText('阴贵').textContent).toBe('阴贵');
+  });
+
+  it('逐行读滚到阴贵末项，续读定位到选择器下方的癸而非甲', async () => {
+    const view = render(<Markdown {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
+    const picker = screen.getByLabelText('选择表格行');
+    fireEvent.change(picker, { target: { value: '1' } });
+    await waitFor(() => expect(readingPosition()?.readRow).toBe(1));
+    vi.spyOn(picker, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 110, 320, 50));
+    const last = document.querySelector<HTMLElement>('.dj-row-read dt:last-of-type')!;
+    vi.spyOn(last, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 170, 100, 45));
+    vi.spyOn(table().parentElement!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -550, 320, 1200));
+    fireEvent.scroll(window);
+    await waitFor(() => expect(readingPosition()).toMatchObject({ line: 7, readRow: 1, readCol: 10 }));
+    view.unmount();
+    render(<Markdown {...props} line={7} />);
+    const target = document.querySelector('.dj-row-read dt:last-of-type');
+    expect(target?.textContent).toBe('癸');
+    expect(target?.nextElementSibling?.textContent).toBe('卯');
+    await waitFor(() => expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.contexts).toContain(target));
   });
 
   it('逐行读可续读阴贵，主动收起后不再恢复；从检索进入不带上次读法', async () => {

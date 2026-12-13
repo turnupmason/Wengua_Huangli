@@ -393,7 +393,7 @@ const oddDay = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<Al
 export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'reasons' | 'zonghe' | 'ganzhi' | 'date'> & Partial<Pick<AlmanacJudgedData, 'ji' | 'cautions'>>) | null): string[] {
   if (!j || (ch.custom && (chongWho(c, itemId, j.ganzhi).length || oddDay(j)))) return [];
   // 第六轮 G-16：这天没有能用的时辰（或定的时辰在交节以前、交节以后才能用）的，不列好处
-  if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有\S+以后能用：/.test(x) && (!/[子丑寅卯辰巳午未申酉戌亥][时時]/.test(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
+  if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有\S+以后能用：/.test(x) && (!proTime(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
   return clientReasons(j);
 }
 /**
@@ -555,15 +555,45 @@ const solarOf = (date: string, h = 12) => {
 export const yearGzOf = (date: string): string => solarOf(date).getLunar().getYearInGanZhiByLiChun();
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+/** 日课手填钟点按当地时间解读。23 点涉及子时跨日，须由用户明确选子时。 */
+export function proTime(value: string) {
+  const h = value.trim().replace(/時/g, '时').replace(/點/g, '点');
+  const named = /^([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
+  if (named) {
+    if (/[子丑寅卯辰巳午未申酉戌亥]时/.test(h.slice(2))) return null;
+    const mid = ZHI.indexOf(named) * 2;
+    const range = /(\d{1,2})\s*[-–—至]\s*(\d{1,2})\s*点/.exec(h);
+    if (range && (+range[1] !== (mid + 23) % 24 || +range[2] !== mid + 1)) return null;
+    const hm = clockIn(h, named);
+    if (!hm && /\d\s*[:：点]\s*\d/.test(h)) return null;
+    return { zhi: named, hm };
+  }
+  const clock = /^(凌晨|清晨|早上|上午|中午|下午|傍晚|晚上)?\s*(\d{1,2}|十[一二]?|[零一二两兩三四五六七八九])(?:[:：]([0-5]\d)|点(半|[0-5]?\d分?|整)?)$/.exec(h);
+  if (!clock) return null;
+  const [, period, raw, minutes, suffix] = clock;
+  if (!period && !/^\d+$/.test(raw)) return null;
+  let hr = /^\d+$/.test(raw) ? +raw : '零一二三四五六七八九十'.indexOf(raw.replace(/[两兩]/, '二'));
+  if (raw === '十一' || raw === '十二') hr = raw === '十一' ? 11 : 12;
+  if (period) {
+    if (period === '中午') {
+      if (hr !== 11 && hr !== 12) return null;
+    } else {
+      if (hr > 11 || (!hr && period !== '凌晨')) return null;
+      if (['下午', '傍晚', '晚上'].includes(period)) hr += 12;
+    }
+  }
+  if (hr >= 23) return null;
+  const min = suffix === '半' ? 30 : Number(minutes ?? suffix?.replace(/[分整]/, '') ?? 0);
+  return { zhi: ZHI[Math.floor((hr + 1) / 2)], hm: [hr, min] as [number, number] };
+}
 /**
  * 四柱（第三轮 u2、m2、n3）：时柱按五鼠遁取这一天的时辰（子时取这天的子时，与推荐时辰一致）；时辰没定只写到日，年月按规则口径（立春、交节当天起算）。
  * 第四轮 O-08：定了时辰的，年柱、月柱按这个时辰的时刻（取时辰正中）对交节、立春——交节前的时辰仍是上个月、立春前仍是上一年。
  * 手打繁体「時」也认（第四轮 C-24）。
  */
 export function siZhu(date: string, hour = ''): string {
-  const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
+  const { zhi, hm } = proTime(hour) ?? {};
   // 第五轮 G-51：手填了钟点（「亥时（22:30 以后）」）按这个钟点对交节；钟点不在这个时辰里的不认
-  const hm = zhi ? clockIn(hour, zhi) : null;
   const ymd3 = date.split('-').map(Number) as [number, number, number];
   const l = (hm ? Solar.fromYmdHms(...ymd3, hm[0], hm[1], 0) : solarOf(date, zhi ? ZHI.indexOf(zhi) * 2 : 12)).getLunar();
   // 第二次回归 O-02：海外按当地钟点——日柱、时柱按当地这天这个时辰，年柱、月柱按同一刻（北京）对节气
@@ -652,10 +682,9 @@ export function jieText(date: string): string {
 }
 /** 定的时辰整个在交节以前（手填了钟点的按钟点）：true。没定时辰、不是换月的交节日、跨着交节或在交节以后：false。 */
 export function preJieHour(date: string, hour = ''): boolean {
-  const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
+  const { zhi, hm } = proTime(hour) ?? {};
   const jq = zhi ? solarOf(date).getLunar().getCurrentJieQi() : null;
   if (!zhi || !jq || !JIE_MONTH[jq.getName()]) return false;
-  const hm = clockIn(hour, zhi);
   const i = ZHI.indexOf(zhi);
   // 第二次回归 O-02：海外的时辰是当地钟点，交节也换成当地这一天的第几分钟再比
   return (hm ? hm[0] * 60 + hm[1] : i === 0 ? 59 : (2 * i + 1) * 60 - 1) < jieMinOf(date, jq.getSolar());
@@ -687,11 +716,11 @@ export function jieClient(date: string, hour = ''): string {
   const jm = jieMinOf(date, jq.getSolar()); // 海外按当地钟点（第二次回归 O-02）
   if (jm < 0 || jm >= 1440) return head; // 海外当地整天都在交节以后（以前），不说「交节前后按不同的月份」
   if (!hour.trim()) return `${head}，交节前后的时辰按不同的月份算`;
-  const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
+  const { zhi, hm } = proTime(hour) ?? {};
   const i = zhi ? ZHI.indexOf(zhi) : -1;
   // 子时这一天的从前一天 23 点起，交节在 0–1 点之间才算跨
   const [a, b] = i === 0 ? [-60, 60] : [(2 * i - 1) * 60, (2 * i + 1) * 60];
-  const span = i >= 0 && a < jm && jm < b && !clockIn(hour, zhi!);
+  const span = i >= 0 && a < jm && jm < b && !hm;
   return span ? `${head}，${zhi}时跨着交节：交节以前的那一段仍属上个月，四柱的月柱以交节为准` : head;
 }
 
@@ -1207,7 +1236,7 @@ export function noUseHour(j: Pick<AlmanacJudgedData, 'cautions' | 'date'>, hour 
   const x = j.cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c));
   if (!x) return '';
   if (x.startsWith('这天没有能用的时辰')) return '这天没有能用的时辰';
-  const zhi = /([子丑寅卯辰巳午未申酉戌亥])[时時]/.exec(hour)?.[1];
+  const zhi = proTime(hour)?.zhi;
   return zhi && !preJieHour(j.date, hour.replace(/時/g, '时').replace(/點/g, '点')) ? '' : x.replace(/：.*$/, '') + (zhi ? `，定的${zhi}时在交节以前` : '');
 }
 /**

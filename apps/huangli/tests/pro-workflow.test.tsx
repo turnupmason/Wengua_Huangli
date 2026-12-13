@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, retainedNotes, previewImport, saveCommission } from '../src/domain/pro';
+import { proTime, siZhu, deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, retainedNotes, previewImport, saveCommission } from '../src/domain/pro';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
 afterEach(() => {
@@ -71,6 +71,19 @@ describe('日课单填写与核对', () => {
     expect(check('午时', '午时')).toEqual([]);
     expect(check('午时', '另定')).toEqual([]);
     expect(check('午时', '')).toEqual([]);
+  });
+
+  it('明确的中文钟点和 24 小时钟点共用排序、时柱和交节判断，不猜含混的写法', () => {
+    expect(check('午时', '早上八点')[0].text).toContain('安床（早上八点）早于入宅（午时）');
+    expect(check('上午八点半', '08:15')).toHaveLength(1);
+    expect(check('午时', '下午两点')).toEqual([]);
+    expect(proTime('晚上八點半')).toEqual({ zhi: '戌', hm: [20, 30] });
+    for (const hour of ['早上八点', '08:00', '上午8點半']) expect(siZhu('2027-01-23', hour)).toContain('甲辰时');
+    expect(siZhu('2027-02-04', '上午九点半')).toBe(siZhu('2027-02-04', '巳时（09:30）'));
+    for (const hour of ['辰时或午时', '辰时（13–15点）', '辰时（14:30）', '早上八点左右', '晚上十二点', '8:60', '下午14点']) {
+      expect(proTime(hour)).toBeNull();
+      expect(siZhu('2027-01-23', hour)).toEqual(siZhu('2027-01-23'));
+    }
   });
 
   it('装修入伙只检查已勾选的事项，不重复提醒本就不能同日的两项', () => {

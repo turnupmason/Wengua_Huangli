@@ -35,6 +35,7 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
   expect(node('.alm-side .leaf-day')).toBeNull();
   expect(node('.alm-rank-row.is-best')).toBeNull();
   expect(node('.alm-side')?.textContent).not.toContain('复制文字');
+  expect(node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href')).toBe('#/pick?e=anchuang&m=2026-12&wk=1');
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
   await waitFor(() => expect(current()).toBe('2026-12-26'));
@@ -52,6 +53,17 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
     else Reflect.deleteProperty(navigator, 'clipboard');
   }
 }, 18000);
+
+it('搬家直达安床带上手选周四和周末筛选，取消筛选后链接同步更新', async () => {
+  const { node } = setup('banjia', '2026-12-17');
+  const link = () => node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href');
+  const toggle = () => fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  toggle();
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17&wk=1');
+  toggle();
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17');
+});
 
 it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
   const { node, getByText, current } = setup('anchuang', '2026-12-26');
