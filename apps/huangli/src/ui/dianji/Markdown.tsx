@@ -159,14 +159,14 @@ export function nextGzDay(gz: string, from = today(), monthZhi?: string): string
 /** 表首列的农历月名 → 月支（正月建寅，按节气分）。 */
 const MONTH_ZHI: Record<string, string> = { 正月: '寅', 二月: '卯', 三月: '辰', 四月: '巳', 五月: '午', 六月: '未', 七月: '申', 八月: '酉', 九月: '戌', 十月: '亥', 十一月: '子', 冬月: '子', 十二月: '丑', 腊月: '丑' };
 /** 吉日表里只写干支的格子：每个干支点了看下一个这天的黄历（第五轮 J-11 k16：表里干支不能点到日历）；按月排的表看那一行的月份。 */
-function gzCell(c: string, month?: string): ReactNode {
+function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactNode {
   const mz = month ? MONTH_ZHI[month] : undefined;
   return c.split(/([\s、，,]+)/).map((x, i) => {
-    if (i % 2) return x;
+    if (i % 2) return x === '、' ? <span key={i} className="dj-gz-sep">{x}</span> : x;
     const d = nextGzDay(x, undefined, mz);
     const md = `${d.slice(0, 4) === today().slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     const what = mz ? `${month}的下一个${x}日` : `下一个${x}日`;
-    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{x}</a>;
+    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{il(x)}</a>;
   });
 }
 
@@ -220,7 +220,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
-    const text = gz && GZ_CELL.test(c) ? gzCell(c, monthly ? row[0] : undefined) : il(c);
+    const text = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : il(c);
     return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
   };
   return (

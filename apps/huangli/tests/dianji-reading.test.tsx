@@ -17,6 +17,15 @@ describe('典籍阅读', () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
   });
 
+  it('吉日表的检索命中也标出干支，保留查日期的链接', () => {
+    const src = '| 用事 | 吉日 | 宜 | 忌 |\n|--|--|--|--|\n| 入宅移居 | 甲子、癸巳 | — | — |';
+    const { container } = render(<Markdown src={src} path={path} links={links} terms={['入宅移居', '癸巳']} gz />);
+    const hit = container.querySelector('.dj-gzday mark');
+    expect(hit?.textContent).toBe('癸巳');
+    expect(hit?.closest('a')?.hash).toMatch(/^#\/today\?d=/);
+    expect(container.querySelectorAll('.dj-gzday mark')).toHaveLength(1);
+  });
+
   it('定位到表里命中的那一行，检索入口保留筛选和页码', async () => {
     const back = '#/dianji/search?q=贵人&b=B007&o=20';
     render(<Markdown src={src} path={path} links={links} line={12} terms={['阴贵']} toc back={back} />);
