@@ -568,7 +568,8 @@ function AO_EVENTS(): EventRule[] {
       id: 'jisi', label: '祭祀拜神', section: `祭祀鬼神通用日（${AO}）`, list: aoList('祭祀鬼神通用日'), ji: '建破',
       listQuote: `${AO}卷四《祭祀鬼神通用日》：宜祭祀、祈神、作福；忌天狗、游祸、寅日，建、破日。`,
       extraJi: (f) => (f.zhi === '寅' ? '寅日：祭祀所忌（《鳌头通书》）' : null),
-      notes: () => ['天狗、游祸未计；祭灶另见「祭灶」'],
+      // 1.29.0（D-0025 第 7 点）：天狗、游祸照《剋择讲义》逐月值补判，在综合评级里不能用（server/b050.ts）
+      notes: () => ['祭灶另见「祭灶」'],
     },
     {
       id: 'saomu', label: '扫墓祭墓', section: `祭墓吉日（${AO}）`, list: aoList('祭墓吉日'),
@@ -1407,7 +1408,8 @@ export const EVENTS: EventRule[] = [
     ].filter((x): x is string => !!x),
   },
   {
-    id: 'shoumu', label: '合寿木开生坟', section: '合寿木开生坟吉日', ji: '建破',
+    // 1.29.0（D-0025 第 17 点）：「做寿材」「修生基」拆成两件（显示名见 SHOW_LABEL），《玉匣记》本是一篇，日表照旧；各照《剋择讲义》合寿木、开生坟忌例（server/b050.ts）
+    id: 'shoumu', label: '合寿木', section: '合寿木开生坟吉日', ji: '建破',
     match: (f) => (isSiFei(f) ? { top: true, reason: `正四废日（${f.ganzhi}），合寿木所宜` } : PANGSIFEI[jiOf(f)].includes(f.gan) ? { top: false, reason: `傍四废日（${f.gan}日），合寿木所宜` } : null),
     miss: (f) => `${f.ganzhi}日非正四废、傍四废日（合寿木以四废、空亡为吉）`,
     listQuote: '宜大小空亡、正四废、傍四废、通天窍日，吉。忌天瘟、重丧、受死、月建、转杀、木呼、木髓及建、破日，凶。',
@@ -1417,6 +1419,14 @@ export const EVENTS: EventRule[] = [
       ...(SHOUSI[f.monthNo - 1] === f.zhi ? ['受死日：合寿木所忌（原文列）'] : []),
       ...(MU_JIAN[f.monthNo - 1] === f.ganzhi ? [`${f.ganzhi}为本月纳音木之建日：胡晖《选择求真》列为合寿木吉日；专项按《玉匣记》忌建日`] : []),
     ],
+  },
+  {
+    id: 'shengji', label: '开生坟', section: '合寿木开生坟吉日', ji: '建破',
+    match: (f) => (isSiFei(f) ? { top: true, reason: `正四废日（${f.ganzhi}），合寿木开生坟所宜` } : PANGSIFEI[jiOf(f)].includes(f.gan) ? { top: false, reason: `傍四废日（${f.gan}日），合寿木开生坟所宜` } : null),
+    miss: (f) => `${f.ganzhi}日非正四废、傍四废日（《玉匣记》合寿木、开生坟以四废、空亡为吉）`,
+    listQuote: '宜大小空亡、正四废、傍四废、通天窍日，吉。忌天瘟、重丧、受死、月建、转杀、木呼、木髓及建、破日，凶。（修生基另按《剋择讲义注解》第八期「开生坟忌例」，书页 602–606）',
+    extraJi: (f) => (ZHONGSANG[f.monthNo - 1] === f.gan ? `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：合寿木开生坟所忌` : null),
+    notes: (f) => ['《玉匣记》合寿木、开生坟同一篇，以正四废、傍四废、空亡为吉，与他事相反', ...(SHOUSI[f.monthNo - 1] === f.zhi ? ['受死日：合寿木开生坟所忌（原文列）'] : [])],
   },
   {
     id: 'suxiang', label: '雕塑神像', section: '雕塑神像吉日', wantDe: true,
@@ -1459,7 +1469,7 @@ export const EVENTS: EventRule[] = [
   ...AO_EVENTS(),
   // ---------------- 1.28.0 新增（D-0024 第 3 点；规则记录 docs/rules/R-YXJ-1R0-003.md）
   // 《玉匣记》无入殓、出殡专篇；照《永吉通书》卷十三（书页 484–487）所列忌日判，书中不列宜日，所以这一票最多「吉」。
-  // 过世的人的生年那几条（落枕空亡、入座日、本命冲尅）在 server/xiangzhu.ts（填了过世的人的生日才算）。
+  // 过世的人的生年那几条（落枕空亡、本命冲尅）在 server/xiangzhu.ts（填了过世的人的生日才算）；入座日（正八座）1.29.0 起按当年年支在 server/b050.ts。
   {
     id: 'rulian', label: '入殓', section: `殡殓（${YONGJI}）`,
     match: () => ({ top: false, reason: `${YONGJI}殡殓只列要避开的日子（重丧、天地重复、落枕空亡），这天不犯日子上的那几条` }),
@@ -1469,7 +1479,10 @@ export const EVENTS: EventRule[] = [
       (f.zhi === '巳' || f.zhi === '亥') && '重复日（天地重复，每月巳、亥日）：殡殓所忌',
     ].filter((x): x is string => !!x),
     notes: (f) => [
-      `${YONGJI}逐日大殓吉时：${DALIAN[f.ganzhi].split('').join('、')}时`,
+      // 1.29.0（D-0025 第 9 点）：《剋择讲义》入殓忌丙时（天兵时，吉不能抵制），吉时里逢丙的注明
+      `${YONGJI}逐日大殓吉时：${DALIAN[f.ganzhi].split('').join('、')}时${((b) => (b.length ? `（其中${b.join('、')}时逢丙，《剋择讲义》说入殓忌天兵时）` : ''))(DALIAN[f.ganzhi].split('').filter((z) => GAN[((GAN.indexOf(f.gan) % 5) * 2 + ZHI.indexOf(z)) % 10] === '丙'))}`,
+      // 1.29.0（D-0025 第 19 点）
+      ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：入殓不忌平日、收日只是《永吉通书》一说（《剋择讲义》也不列）；几部书合看时《臞仙》说忌，所以等级未必比出殡好`] : []),
       '官修《协纪辨方书》卷三十五说入殓、成服各有礼制，不问阴阳，只取吉时；过世当天或第二天入殓的照常办，这里给要另挑日子、时辰的人参考',
     ],
   },
@@ -1482,9 +1495,28 @@ export const EVENTS: EventRule[] = [
       (f.zhi === '巳' || f.zhi === '亥') && '重复日（亥巳重复）：行丧发引所忌',
     ].filter((x): x is string => !!x),
     // 与安葬同（1.27.0 D-0023 第 6 点）；直接写成白话，src/domain/plain.ts deadKnownSay 认「出殡降一等」
-    notes: (f) => [`这天冲属${f.chong}的人：过世的人属${f.chong}的，出殡降一等（填了过世的人的生日会自动算进去）；属${f.chong}的孝子当天留意即可`],
+    notes: (f) => [`这天冲属${f.chong}的人：过世的人属${f.chong}的，出殡降一等（填了过世的人的生日会自动算进去）；属${f.chong}的孝子当天留意即可`,
+      // 1.29.0（D-0025 第 13 点）：平、收维持不用，写明《剋择讲义》不忌
+      ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：《剋择讲义》移柩只忌月破等，不忌平日、收日；这里照《永吉通书》仍算不宜`] : [])],
   },
 ];
+
+// 1.29.0（D-0025 第 17 点，R-YXJ-1S0-017）：拾骨、立碑、安灵三个新入口。立碑「宜忌与安葬同参」（《剋择讲义》书页 592、566），日表照安葬；安灵（安神主、安牌位）日表照祭祀拜神。
+// 两件的忌例另按《剋择讲义》（server/b050.ts；立碑同安葬那几条，过世的人的诸空亡不论）。
+{
+  const az = EVENTS.find((e) => e.id === 'anzang')!;
+  const js = EVENTS.find((e) => e.id === 'jisi')!;
+  const fazan = aoTable('發攢棺厝鳴吠對日') as { 通用: string[] };
+  EVENTS.push(
+    // 拾骨（启攒、洗骨）用《鳌头》卷五发攒棺厝鸣吠对日作日表；忌例照《剋择讲义》破土启攒（server/b050.ts）
+    {
+      id: 'shigu', label: '拾骨（启攒）', section: `发攒棺厝鸣吠对日（${AO}）`, list: new Set(fazan.通用), ji: '破',
+      listQuote: `${AO}卷五《发攒棺厝鸣吠对日》：启攒、移棺用之尤宜。（忌例见《剋择讲义注解》第九期「破土启攒忌例」，书页 592–594）`,
+    },
+    { ...az, id: 'libei', label: '立碑', listQuote: `《剋择讲义注解》书页 592：「破土、开圹、下砖石、结圹、立碑，宜忌与安葬同参」；日表照《玉匣记》安葬：${az.listQuote}`, notes: () => ['立碑宜忌与安葬同参；过世的人的诸空亡只忌安葬，立碑不论（《剋择讲义》）'] },
+    { ...js, id: 'anling', label: '安灵（安牌位）', listQuote: `${js.listQuote}（安灵另按《剋择讲义注解》第九期「安灵忌例」，书页 577、579）`, notes: () => ['安灵（安神主、安牌位）日表照祭祀拜神；灵位宜坐大利方，请师傅看'] },
+  );
+}
 
 /** 许真君《玉匣记》日期：祈福还愿逐日吉凶。 */
 const QIFU: [string, '大吉' | '吉' | '平' | '凶', string][] = [

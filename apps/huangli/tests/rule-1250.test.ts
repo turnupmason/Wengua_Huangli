@@ -15,7 +15,8 @@ describe('A-21、F-56：「降一等」就是比不算这一条时低一等', ()
     const one = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', shan: '子' });
     const two = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', nv: '壬寅', shan: '子' });
     // 1.28.0（D-0024 第 2 点）：12-12《董公》细判「入宅」不宜记票，几部书合看已是凶（不再升）；加妻子仍不改等级
-    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-24', '次吉']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
+    // 1.29.0（D-0025 第 14 点）：12-24 逢入宅周堂值刑（《剋择讲义》《永吉》同说）不宜，换同样相合升到次吉的 12-17
+    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-17', '次吉']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
   });
   it('动土、整年降一等（年克、阴府）：实际等级与「不算这一条时」最多差一等', () => {
     let n = 0;

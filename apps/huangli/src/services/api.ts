@@ -185,7 +185,7 @@ export function prefetchDays(dates: string[]) {
 export const zhuWire = (z?: Zhu): Zhu | undefined => {
   if (!z) return undefined;
   const w: Zhu = {};
-  for (const k of ['gz', 'nv', 'shan', 'fen', 'wang'] as const) if (z[k]) w[k] = z[k];
+  for (const k of ['gz', 'nv', 'shan', 'fen', 'wang', 'jian'] as const) if (z[k]) w[k] = z[k];
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */

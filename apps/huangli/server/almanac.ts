@@ -27,6 +27,7 @@ import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSa
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
+import { HUIBI_HOME, b050Note, b050Of, huibiOf } from './b050';
 
 export interface Answer {
   status: number;
@@ -157,7 +158,7 @@ const TITAI_JI: Record<number, string> = { 5: '初五日剃胎头，主儿黑（
 const TITAI_WHY = '《玉匣记》专讲胎头：初五剃胎头孩子会黑，三十剃胎头对孩子不利，这天不宜剃胎头';
 /** 喜事、丧事（D-0021 第 9 点民俗提醒用）。 */
 const XISHI = new Set<EventId>(['jiaqu', 'dinghun', 'anchuang', 'manyue', 'bairi', 'yanke', 'kaiye', 'banjia', 'jiebai', 'yangzi']);
-const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gaizang', 'shoumu', 'rulian', 'chubin']);
+const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gaizang', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji']);
 /**
  * 民俗、节令提醒（1.25.0，D-0021 第 9、10 点）：只提醒，不降等，不加否决开关。
  * 农历七月（鬼月、盂兰月）与七月十五中元、正月初一、初三（赤狗日）、元宵不办喜事；大年初一忌看病；寅日「寅不祭祀」当丧事提醒；
@@ -198,7 +199,10 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
 }
 /** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜；另加民俗、节令提醒（不改等级）。 */
 export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
-  const j0 = judge(ruleOf(event), date, couple);
+  const j1 = judge(ruleOf(event), date, couple);
+  // 1.29.0（D-0025）：《剋择讲义》可制、两书相反的只提醒；入殓、出殡、下葬当天有人要回避（家庭版只提一句、不点名，第 18 点）
+  const b5 = [...b050Note(b050Of(ruleOf(event), j1.facts)), ...(huibiOf(ruleOf(event), j1.facts).length ? [HUIBI_HOME] : [])];
+  const j0 = b5.length ? { ...j1, cautions: [...j1.cautions, ...b5] } : j1;
   const folk = folkNotes(event, j0.facts);
   // 第五轮 F-21：「清明当日：俗例扫墓，不拘日表」和节令那一句说的是一件事，留白话那一句
   const j = folk.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk] } : j0;
@@ -316,6 +320,9 @@ function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz
     jianchu: j.facts.jianchu,
     zonghe,
   };
+  // 1.29.0（D-0025 第 18 点）：当天回避（的呼、太岁压、移柩周堂）——只给师傅的日课单印，家庭版页面只用上面那一句
+  const hb = huibiOf(ruleOf(event), j.facts);
+  if (hb.length) d.huibi = hb;
   // 第七轮 C1（x18、x16；O-06 不变）：海外按当地钟点判出的等级和按北京时间不同的那天，给出北京的等级与当地能用的钟点，页面直说
   const sh = tz ? tz(j.date) : 0;
   const bj = sh ? zongOf(event, j, j.facts, undefined, zhu, couple, 0).tier : zonghe.tier;
@@ -521,7 +528,7 @@ function zhuOf(v: unknown): Zhu | undefined | null {
   if (v === undefined || v === null) return undefined;
   if (!isObject(v)) return null;
   const z: Zhu = {};
-  for (const k of ['gz', 'nv', 'shan', 'fen', 'wang'] as const) {
+  for (const k of ['gz', 'nv', 'shan', 'fen', 'wang', 'jian'] as const) {
     if (v[k] === undefined || v[k] === '') continue;
     if (typeof v[k] !== 'string') return null;
     z[k] = v[k] as string;
@@ -638,7 +645,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const couple = b || g ? coupleOf({ bride: b, groom: g, brideGz: get('bg') ?? '', groomGz: get('gg') ?? '', ...(get('nw') === '1' ? { noWengGu: true } : {}), ...(get('nf') === '1' ? { noFumu: true } : {}) }) : undefined;
   if (couple === null || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'couple' } };
   // 「我家」的生年干支与坐山：免费预告也按我家算，和会员看到的同一套（第三轮 D-01）；只收干支与坐山
-  const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen', 'wang'].map((k) => [k, get(k)]).filter(([, v]) => v));
+  const zp = Object.fromEntries(['gz', 'nv', 'shan', 'fen', 'wang', 'jian'].map((k) => [k, get(k)]).filter(([, v]) => v));
   const zhu = Object.keys(zp).length ? zhuOf(zp) : undefined;
   if (zhu === null) return { status: 400, body: { error: 'zhu' } }; // 第六轮 M-17：我家资料不合法单说，客户端不再说成「没有这一天」
   const tz = tzFnOf(get('tzn'));
