@@ -102,3 +102,16 @@ describe('第十一轮回归 h1', () => {
     expect(src('ui/PickView.tsx')).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
   });
 });
+
+import { chongFamilyOf } from '../src/domain/pro';
+describe('第十一轮回归 h2', () => {
+  it('宝宝日课：「我家」叫老公、老婆的，单子上写孩子爸爸、孩子妈妈；别的日课照旧', () => {
+    const fam = [{ name: '老公', gz: '戊午' }, { name: '公公', gz: '庚午', rel: '' }] as never;
+    expect(chongFamilyOf({ family: fam, type: 'baobao' } as never, '丙子')).toEqual(['孩子爸爸（属马）', '家里的公公（属马）'].map((x, i) => (i ? chongFamilyOf({ family: fam } as never, '丙子')[1] : x)));
+    expect(chongFamilyOf({ family: fam, type: 'ruzhai' } as never, '丙子')[0]).toBe('家里的老公（属马）');
+  });
+  it('只有本命年时折叠按钮不说「太岁」；白底图文件名不叫红单（源码）', () => {
+    expect(src('ui/common.tsx')).toMatch(/cho\.length \|\| lightBy\.length \? '太岁' : '本命年'/);
+    expect(src('ui/ProView.tsx')).toMatch(/mourn \|\| noBg \? '竖排单' : '红单'/);
+  });
+});
