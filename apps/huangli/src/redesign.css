@@ -843,3 +843,27 @@ html.preview-open { overflow: hidden; }
   .app .today-next:has(button + button) { line-height: 1.6; padding-block: 10px 8px; }
   .app .today-next:has(button + button) > button { display: flex; align-items: center; margin: 0 0 0 -4px; text-align: left; }
 }
+/* J-03：深色下「大吉」「大凶」时辰格不再整块亮色（早上打开一片红很刺眼）：同色调暗底＋实线框，字用米白（对比 ≥5.5），
+   和「次吉」（暗底绿框绿字）、「凶」（淡红底无框）仍一眼分得开 */
+@media screen and (prefers-color-scheme: dark) {
+  .app .zl-clock li[data-lv='大吉'] { background: color-mix(in srgb, var(--ji) 34%, var(--leaf)); border-color: var(--ji); }
+  .app .zl-clock li[data-lv='大凶'] { background: color-mix(in srgb, var(--xiong) 32%, var(--leaf)); border-color: var(--xiong); }
+  .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) :is(b, em) { color: var(--mo); }
+  .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) span { color: var(--mo-2); }
+}
+/* 短标签只在标点处折行，不拆「不看房｜子」「客｜户看」「点这里｜填」；一段放不下时才按字断（同 F-14） */
+/* 只管短标签：按钮、展开标题、「我家」卡片标题；「小标题＋整段正文」的展开标题（旺相、年景诗等，`<b>` 开头）照常按字排，免得「强不｜强」、行首落「，」 */
+.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary:not(:has(> b)), .alm-jia > summary) { word-break: keep-all; overflow-wrap: anywhere; }
+/* J-12：「相对最不坏的某日（凶）」不再用吉色：按那天的等级上色，凶、大凶用凶色，其余用墨色 */
+.app .alm-least button { border-color: var(--rule-2); background: none; color: var(--mo); }
+.app .alm-least button[data-lv*='凶'] { border-color: color-mix(in srgb, var(--xiong) 55%, transparent); background: var(--xiong-bg); color: var(--xiong); }
+/* 月历那一栏可以缩到屏宽：假日胶囊横向滚动那一行不撑宽整栏（否则 402 宽的手机整页变 475 宽、顶栏右边空一截） */
+.app .alm-calwrap > * { min-width: 0; }
+/* 「今」角标居中骑在格子上边线上（带纸色底，同时辰盘「现在」的做法），不再压在选中框圆角和数字圆圈上 */
+.app .alm-cell .pick-now { top: -6px; left: 50%; transform: translateX(-50%); padding: 0 2px; background: var(--leaf); font-size: 11px; line-height: 12px; border-radius: 3px; z-index: 1; }
+/* 正文段落避免末行只剩一两个字（「每一｜步」「名｜字」）：零权重，已有的 balance 等设置照旧优先 */
+:where(.app) :where(p, li, dd, small) { text-wrap: pretty; }
+/* U-6：已过去、相邻月份的日期不再叠透明度（原约 4.1、浅色 3.9），用 --mo-3 本色，对比 4.5 以上，仍比本月未过的日子（--mo）淡一档 */
+.app .alm-cell.is-past :is(b, small) { opacity: 1; }
+/* U-7：宜忌里的别名「（会亲友）」「（据《玉匣记》）」不叠 0.8 透明度（选日子页约 3.9），本色 --mo-3 已比事项名淡 */
+.app .leaf-yiji li small { opacity: 1; }
