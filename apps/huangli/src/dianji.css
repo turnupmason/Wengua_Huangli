@@ -154,7 +154,7 @@
 .dj-swipe { margin: 0.8em 0 -0.6em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .dj-swipe:has(button[aria-expanded="true"]) { margin-bottom: 0; }
 .dj-row-read select { height: max(44px, 2em); }
-.dj-swipe span { margin-left: auto; }
+.dj-swipe .dj-page-pair { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .dj-swipe button { min-width: 44px; cursor: pointer; }
 .dj-swipe button:disabled { opacity: .45; cursor: default; }
 @media screen {

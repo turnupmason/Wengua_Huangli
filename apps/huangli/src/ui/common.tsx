@@ -199,7 +199,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜一件事，如 装修、领证、提车、面试" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}

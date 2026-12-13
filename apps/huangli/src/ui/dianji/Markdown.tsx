@@ -220,9 +220,11 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       {monthly && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={() => setRow(row === null ? 0 : null)}>{row === null ? '逐行读' : '收起逐行读'}</button>}
-        <span>左右滑动</span>
-        <button type="button" aria-label="向左翻表" disabled={!before} onClick={() => page(-1)}>‹</button>
-        <button type="button" aria-label="向右翻表" disabled={!more} onClick={() => page(1)}>›</button>
+        <div className="dj-page-pair">
+          <span>左右滑动</span>
+          <button type="button" aria-label="向左翻表" disabled={!before} onClick={() => page(-1)}>‹</button>
+          <button type="button" aria-label="向右翻表" disabled={!more} onClick={() => page(1)}>›</button>
+        </div>
       </div>}
       {wide && row !== null && <div className="dj-row-read">
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>

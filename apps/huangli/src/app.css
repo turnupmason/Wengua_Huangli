@@ -522,15 +522,9 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 }
 @media (max-width: 420px) {
   html:is([data-fs='2'], [data-fs='3']) .app-head { padding-left: 10px; padding-right: 10px; }
-  /* 第五轮 L-13：大字号时品牌名不收起，只收小；放不下的 320 宽才只留图标 */
+  /* 第五轮 L-13：大字号时品牌名不收起，只收小 */
   html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
-}
-@media (max-width: 359px) {
-  html:is([data-fs='2'], [data-fs='3']) .app-brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-}
-@media (max-width: 389px) {
-  html[data-fs='3'] .app-brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 .app-fs-wrap { position: relative; display: inline-flex; }
 .app-fs-menu { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 50; transform: translateX(-50%); display: grid; gap: 4px; min-width: 7em; padding: 6px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.35); }
@@ -938,3 +932,19 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 }
 /* 第五轮 L-21 跟进：红单预览可左右滑时，工具条只占看得见的那一屏、贴在右边起看的位置，不跟着纸面一起滑出屏外（「‹ 返回」不被切） */
 @media screen { .app .pro-print.print-wrap:has(.ps-red) > .print-tools { position: sticky; inset-inline-start: 0; justify-self: start; width: auto; max-width: min(210mm, calc(100vw - 32px)); } }
+
+/* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: max(44px, 2.2em);
+  padding-inline-end: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mo-2) 50%),
+                    linear-gradient(135deg, var(--mo-2) 50%, transparent 50%);
+  background-size: 6px 6px;
+  background-position: right 16px center, right 10px center;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) { appearance: auto; background: none; }
+}
