@@ -182,12 +182,19 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const [more, setMore] = useState(false);
   const [before, setBefore] = useState(false);
   const [row, setRow] = useState<number | null>(readRow !== undefined && rows[readRow] ? readRow : null);
+  // 一字对照表按整列翻页，长段落仍保留相邻两屏的重叠部分。
+  const compact = head.length > 5 && !!head[0] && head[0].length <= 2 && head.slice(1).every(c => c.length === 1)
+    && rows.every(r => r.length === head.length && !!r[0] && r[0].length <= 2 && r.slice(1).every(c => c.length === 1));
   const page = (direction: number) => {
     const el = ref.current;
     if (!el) return;
     const first = el.querySelector('th');
     const fixed = first && getComputedStyle(first).position === 'sticky' ? first.offsetWidth : 0;
-    el.scrollLeft += direction * Math.max(1, (el.clientWidth - fixed) * 0.85);
+    const width = el.clientWidth - fixed;
+    const cell = compact && fixed && first?.nextElementSibling?.getBoundingClientRect().width;
+    // 翻页保留一列作对照。普通宽表按原有比例移动。
+    const step = cell && cell < width ? Math.max(1, Math.round(width / cell) - 1) * cell : width * 0.85;
+    el.scrollLeft += direction * Math.max(1, step);
   };
   useLayoutEffect(() => {
     const el = ref.current;
@@ -232,7 +239,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{il(head[j] || `第 ${j + 1} 列`)}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
-      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
+      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
           <thead><tr>{head.map((c, j) => <th key={j} scope="col">{il(c || `第 ${j + 1} 列`)}</th>)}</tr></thead>
           <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>

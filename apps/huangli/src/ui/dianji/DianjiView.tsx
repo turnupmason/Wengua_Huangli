@@ -411,7 +411,16 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     // 焦点还在页头、body 上才挪（正在输入框里打字时不动）；结果块可能重画一次，稍后再补两次
     const go = () => {
       const a = document.activeElement as HTMLElement | null;
-      if (!a || a === document.body || a.id === 'main') document.getElementById('dj-total')?.focus({ preventScroll: true });
+      if (!a || a === document.body || a.id === 'main') {
+        const total = document.getElementById('dj-total');
+        total?.focus({ preventScroll: true });
+        // 首次检索优先露出第一条命中。从书中返回时由下方逻辑恢复阅读位置。
+        const first = document.querySelector('.dj-hits a');
+        const bottom = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
+        if (first && first.getBoundingClientRect().bottom > bottom && lastSearch()?.h !== location.hash) {
+          total?.scrollIntoView?.({ block: 'start' });
+        }
+      }
     };
     let r2 = 0;
     const r1 = requestAnimationFrame(() => (r2 = requestAnimationFrame(go)));
@@ -469,12 +478,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     </nav>
   );
   return (
-    <div className="dj-page">
+    <div className="dj-page dj-search-page">
       <Crumbs />
       <header className="dj-head">
         <h1>检索</h1>
         <SearchBox initial={q} />
-        <p className="dj-note">繁体、简体都能搜到。</p>
+        {!ready?.total && <p className="dj-note">繁体、简体都能搜到。</p>}
       </header>
       {(hints.length > 0 || notes.length > 0) && (
         <p className="dj-hint">
@@ -499,16 +508,15 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
-              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，按前五个词查找，须同在原文一行{terms.length > 1 && ready.total === 0 && !ready.suggest?.length ? '；可以分别搜每个词' : ''}。
+              {ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。{terms.length > 1 && <>按前五个词查找，须同在原文一行{ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。</>}
+              {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
-            {pages > 1 && <p className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</p>}
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
-              <p className="dj-hint">
-                <span>
-                  梦书里也有 {fieldN('minsu')} 处：<a href={searchHref({ q, f: 'minsu' })}>只看梦书</a>；想查梦见什么，用「<a href="#/tuisuan/jiemeng">推算 › 解梦</a>」。
-                </span>
-              </p>
+              <div className="dj-dream-links">
+                <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
+                <a href="#/tuisuan/jiemeng">解梦</a>
+              </div>
             )}
             {ready.total === 0 && (
               <div className="dj-hint">
