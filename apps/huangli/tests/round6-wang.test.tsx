@@ -20,7 +20,7 @@ const body = site.slice(site.indexOf('<body>'));
 
 describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () => {
   it('件数、分类数按代码数（不写死）', () => {
-    expect(PICK_COUNT).toBe(105);
+    expect(PICK_COUNT).toBe(108); // 1.28.0 加百日宴、入殓、出殡（移柩）
     const n = EVENT_GROUPS.length - 1; // 不算「常用」
     expect(body).toContain(`选日子里共 ${PICK_COUNT} 件事，分 ${n} 类`);
     expect(body).toContain(`<li>${PICK_COUNT} 件事按事选日`);

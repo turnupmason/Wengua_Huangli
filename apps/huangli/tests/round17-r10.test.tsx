@@ -20,7 +20,8 @@ describe('B3-28：免费版宴客开席逢节日也说照常办（和会员同�
 
 describe('安灶胎神月：最吉卡不直接叫人改期', () => {
   it('月胎神在灶（含这天也在灶）：介意的才改，等级不变', () => {
-    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，介意的安灶可提前或延后（老说法，只提醒，等级不变）');
+    // 1.28.0（D-0024 第 13 点）：安灶胎神月同安床排后，说法同安床
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，安灶可提前或延后');
   });
 });
 
@@ -87,5 +88,30 @@ describe('g4：日课单', () => {
     const pro = src('ui/ProView.tsx');
     expect(pro).toMatch(/inRange\(\{ date: choice\.date \}\) && good0\.some\(\(d\) => d\.date === choice\.date\)/);
     expect(pro).toMatch(/孩子都已过了百日，不在这里列/);
+  });
+});
+
+import { plainZonghe } from '../src/domain/plain';
+describe('第十一轮回归 h1', () => {
+  it('相合不升等那条原话不进「不利」', () => {
+    const z = { tier: '凶', base: '平', yes: [], no: [], why: ['说宜：无；说忌：无', '逢往亡、归忌：和我家相合也不升等，降的一等不被相合抵掉', '往亡日（《协纪》忌出行），降一等'] } as never;
+    expect(plainZonghe(z).bad.join('|')).not.toMatch(/降的一等不被相合抵掉|和我家/);
+  });
+  it('分享逐条：不升等那步不写「降一等」；准备结婚一人办的事称呼按本人（源码）', () => {
+    expect(src('domain/share.ts')).toMatch(/\/不升等\/\.test\(s\) \? '' : move \|\| '，降一等'/);
+    expect(src('ui/PickView.tsx')).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
+  });
+});
+
+import { chongFamilyOf } from '../src/domain/pro';
+describe('第十一轮回归 h2', () => {
+  it('宝宝日课：「我家」叫老公、老婆的，单子上写孩子爸爸、孩子妈妈；别的日课照旧', () => {
+    const fam = [{ name: '老公', gz: '戊午' }, { name: '公公', gz: '庚午', rel: '' }] as never;
+    expect(chongFamilyOf({ family: fam, type: 'baobao' } as never, '丙子')).toEqual(['孩子爸爸（属马）', '家里的公公（属马）'].map((x, i) => (i ? chongFamilyOf({ family: fam } as never, '丙子')[1] : x)));
+    expect(chongFamilyOf({ family: fam, type: 'ruzhai' } as never, '丙子')[0]).toBe('家里的老公（属马）');
+  });
+  it('只有本命年时折叠按钮不说「太岁」；白底图文件名不叫红单（源码）', () => {
+    expect(src('ui/common.tsx')).toMatch(/cho\.length \|\| lightBy\.length \? '太岁' : '本命年'/);
+    expect(src('ui/ProView.tsx')).toMatch(/mourn \|\| noBg \? '竖排单' : '红单'/);
   });
 });

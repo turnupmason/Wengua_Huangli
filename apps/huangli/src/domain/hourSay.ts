@@ -233,7 +233,8 @@ const WINDOW: [string, string[]][] = [
   // 第六、七轮 C-13（x2，问题清单「可直接改」）：签约按上班时间推荐 9–19 点（巳到酉）；「能不能用」仍按 7–19 点看（usableWindow），等级不变
   ['巳午未申酉', ['qiyue']],
   // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
-  ['卯辰巳', ['anzang', 'pochou']],
+  // 1.28.0：出殡（移柩）同安葬，先挑上午
+  ['卯辰巳', ['anzang', 'pochou', 'chubin']],
 ];
 const DEFAULT_WINDOW = '辰巳午未申酉戌';
 /** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */
@@ -242,7 +243,7 @@ export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia
  * 「这天还有没有能用的时辰」按这件事的时段看（1.27.0，D-0023 第 2 点）：与推荐同一时段；丧事（安葬、斩草破土、成服）上午优先、下午也算，看 5–19 点。
  * 服务器 server/almanac.ts hourCaution 用它定「最多算平」。shop（店里搬家按白天办）服务器不知道，按默认算。
  */
-export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : ev === 'titai' ? DEFAULT_WINDOW : hourWindow(ev));
+export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' || ev === 'chubin' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : ev === 'titai' ? DEFAULT_WINDOW : hourWindow(ev));
 /** 时段的钟点说法：「7–21 点」。 */
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const windowText = (win: string) => `${2 * ZHI.indexOf(win[0]) - 1}–${2 * ZHI.indexOf(win[win.length - 1]) + 1} 点`;

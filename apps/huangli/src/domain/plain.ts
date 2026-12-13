@@ -572,12 +572,12 @@ export const softJi = (j: { zonghe?: { why: string[] } }, x: string) => (x === '
 export const plainYxj = plainLine;
 export const plainCaution = plainLine;
 /** 第七轮 R7（m2）：已填过世的人生日（亡者）的，冲不冲他卡头已说，「过世的人属×的，安葬降一等」这种假设句不再说，只留孝子那半句。 */
-export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，安葬降一等[^；]*；/, '这天冲$1的人：');
+export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，(安葬|出殡)降一等[^；]*；/, '这天冲$1的人：');
 /**
  * 选日子、分享里安葬「这天冲属×的人」一句（fix16 D-22）：填了过世的人的生日，假设句不再说（同 deadKnownSay）；
  * 没填、但「和主祭的人的配合」已说冲主祭的人、孝子当天留意的，这里只留过世的人那半句，孝子那半句不再说第二遍。
  */
-export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，安葬降一等[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
+export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)降一等[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
 type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'>;
@@ -702,7 +702,8 @@ export function xzFixWhat(raw: string): string | null {
  * 《诹吉便览》照《协纪》逐日编成，《协纪》有说法时合算一部；《臞仙》天和、地和、人和算说可以，天宁、地宁、人宁不算，其余算说不宜。
  */
 export type BookVote = 'yes' | 'no' | 'none' | 'merged';
-export function bookVote(b: { id: string; verdict: string | null; grade: string | null }, books: { id: string; verdict: string | null }[]): BookVote {
+export function bookVote(b: { id: string; verdict: string | null; grade: string | null; one?: boolean }, books: { id: string; verdict: string | null }[]): BookVote {
+  if (b.one) return 'merged'; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的专门名单合成一票
   if (b.id === 'quxian') { const g = (b.grade ?? '').replace(/（.*/, ''); return !g ? 'none' : /和/.test(g) ? 'yes' : /宁/.test(g) ? 'none' : 'no'; }
   const v = b.verdict === '宜' ? 'yes' : b.verdict === '忌' ? 'no' : 'none';
   const xj = books.find((x) => x.id === 'xieji');
@@ -799,6 +800,8 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
     if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，升一等成「${t}」`); // 第六轮 F-21：不再括号套括号
     // 第五轮 F-55：几部书已定上吉的，相合不再升（升到上吉为止），也写出来，免得同一天别的事「升了一等」这件事没升看着不一致
     else if (xz.good.length && t === '上吉' && xz.minor.length) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但已经是「上吉」，不再往上升`);
+    // 1.28.0（D-0024 第 4 点及追加）：出行、搬家逢往亡、气往亡、归忌，相合不升等（server/zonghe.ts WANG_NO_UP）
+    else if (xz.good.length && z.why.some((w) => w.startsWith('逢往亡、归忌：和我家相合也不升等'))) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但这天逢${wg ? /^(\S+?)日（/.exec(wg)![1] : '往亡'}，不升等（降的那一等不被相合抵掉）`);
     if (xz.minor.length) down(`和${jw}的配合：${xz.minor.map(px).join('；')}`);
   }
   if (ygj) down('逢杨公忌');
@@ -876,6 +879,8 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if (w.startsWith('杨公忌日：')) lines.push('这天逢杨公忌：老说法只管婚嫁、动土这类大事，这件事不降等');
     // 第六轮 F-01：往亡、气往亡、归忌降一等由留意那一句说（plainLine），这里不再说一遍
     else if (/^(往亡|气往亡|归忌)\S*日（/.test(w)) continue;
+    // 第十一轮回归 h1：相合不升等那条是给「为什么」一步步算的（tierTrace 已说「但这天逢往亡，不升等」），不在不利里另列原话
+    else if (w.startsWith('逢往亡、归忌：')) continue;
     else if ((m = /^(黄道|黑道|可用|不宜)(?:，(\S)(\S)(\S)（(吉|凶|伏断)）)?$/.exec(w))) {
       // 第六轮回归 A-02（第五轮）：这件事合看不凶的，黑道日不算「不利」，说「对这件事不碍事」（选日子、日课单候选卡、核对单同一句）
       if (m[1] === '黑道' && !/凶/.test(z.base ?? z.tier)) lines.push(BLACK_OK); // fix16 B3-08（n2）：几部书合看不凶、只因「我家」降成凶的，黑道日同样不碍事（同值白虎两天不再两说）
@@ -921,6 +926,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   // 第六轮 F-71：写明推法出处
   [/^本命天罡四煞（(\S)命忌(\S)日）/, (m, _w, of) => `这天对${of(m[1])}出生年小有不利（四煞日；《协纪辨方书》卷三十三：属${['寅午戌', '申子辰', '巳酉丑', '亥卯未'].find((g) => g.includes(m[1]))!.split('').map((z) => ANIMAL_OF[z]).join('、')}的忌${m[2]}日）`],
   [/^本命旬空日（(\S)/, (m, _w, of) => `这天是${of(m[1])}出生年的「空亡」日，古书说办事容易落空`],
+  // 1.28.0（D-0024 第 19 点追加）：本命日只提醒（选日子详情、日课单、分享同一句）
+  [/^本命日（(事主|女主人)(\S)(\S)命，日柱\S+）：部分通书忌(\S+)$/, (m, who) => `这天是${withShu(byZhi(who, m[3], m[1]), ANIMAL_OF[m[3]])}的本命日（干支和出生年一样，都是${m[2]}${m[3]}）：《鳌头通书》等部分通书说${m[4]}忌本命日，《协纪辨方书》不作通忌，只提醒`],
   [/^月建\S冲本命(\S)/, (m, _w, of) => `这个月和${de(of(m[1]))}生肖相冲（比当天相冲轻，只提醒）`],
   [/^太岁\S冲本命(\S)/, (m, _w, of) => `今年太岁冲${de(of(m[1]))}生肖，整年都要留意（只提醒，不降等；民间习惯年初拜太岁）`],
   [/^日支\S与本命(\S)六合$/, (m, _w, of) => `这天和${de(of(m[1]))}生肖六合（十二生肖里最相配的一对），最好`],

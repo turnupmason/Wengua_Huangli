@@ -6,7 +6,7 @@ import { lazy, useEffect, useLayoutEffect, useReducer, useRef, useState, type Co
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { errText, fetchLeaf, fetchLeafZhu, fetchOften, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
-import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn } from '../domain/taishen';
 import { minorWay, spouseWay } from '../domain/share';
 import { YANKE_FEST, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
@@ -55,6 +55,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
   const [tries, setTries] = useState(0);
   const prevKey = useRef<string | null>(null);
   const failed = state.key === key && !!state.error;
+  // D-0024 第 25 点：切到记着另一处钟点的那套「我家」，同一个 key 也按新的钟点重取（服务器那边的缓存键已带时区）
+  const where = whereCn();
   useEffect(() => {
     if (!failed) return;
     const on = () => setTries((n) => n + 1);
@@ -80,7 +82,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>): { data
       live = false;
       if (t) clearTimeout(t);
     };
-  }, [key, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, tries, where]); // eslint-disable-line react-hooks/exhaustive-deps
   return { data: key === null ? null : state.data, error: state.key === key ? state.error : null, loading: key !== null && state.key !== key, dataKey: state.dk, retry: () => setTries((n) => n + 1) };
 }
 /**
@@ -150,9 +152,11 @@ const jieDay = (t: string) => {
   return m && Number(m[1]) >= 17 ? `北京时间${m[1]}时${m[2]}分交${m[3]}：这天的宜忌按${m[4]}看；白天（${m[1]}时${m[2]}分以前）的时辰仍按上个月（${m[5]}）算，不推荐` : t;
 };
 /** 丧葬（选日子详情不放「不论办什么事：吉利的一天……」那一行，第六轮 F-55）。 */
-const ZANG_LEAF = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu']);
+const ZANG_LEAF = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin']);
 export const FIXED_DAY = new Set<EventId | 'all'>(['kaoshi', 'qiuyi', 'qiyue', 'chuxing']);
 /** 日子定死的事（签约、出行、考试）凶日那半句（第七轮 J2：不说「日子定了就照常去」）。 */
+/** 出行页顶第一句（D-0024 第 11 点：出行多半能改期，先说挑日子）。 */
+export const CHUXING_LEAD = '能改期的挑个好日子；日子定了的，挑个好时辰。';
 export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
@@ -850,7 +854,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
         </>
         {/* 第六轮回归 H-01：免费版这一句缩成行内小字，不占两行（矮屏首屏放不下宜栏） */}
         {free && <small className="leaf-taisui">（为什么是会员内容）</small>}
-        {more || (!suiLine && !tai) ? <>{suiLine}{tai}</> : <button type="button" className="leaf-chong-more" aria-expanded={false} onClick={() => setMore(true)}>{`还有${[suiLine && '太岁', tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>}
+        {more || (!suiLine && !tai) ? <>{suiLine}{tai}</> : <button type="button" className="leaf-chong-more" aria-expanded={false} onClick={() => setMore(true)}>{`还有${[suiLine && (cho.length || lightBy.length ? '太岁' : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>}
         {/* fix16 F-05：「改我家 ›」放在整段最后，不夹在两句中间读成一句 */}
         {edit}
       </p>
@@ -957,12 +961,14 @@ export function TzDiffNote({ text, lead = '' }: { text: string; lead?: string })
     </p>
   );
 }
-/** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。 */
+/** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。D-0024 第 25 点：改的是当前这一套「我家」。 */
 export function WhereLine() {
   const cn = whereCn();
+  const [store] = useJiaStore();
+  const set = store.sets.length > 1 ? `「${store.sets[store.cur]?.name}」这一套：` : '';
   return (
     <p className="zl-local">
-      {cn ? '几点几分按办事地（北京时间）排，交节前后也按北京时间算。' : '几点几分按你手机所在地（当地）的钟点排。'}
+      {set}{cn ? '几点几分按办事地（北京时间）排，交节前后也按北京时间算。' : '几点几分按你手机所在地（当地）的钟点排。'}
       <button type="button" className="zl-where" onClick={() => { setWhereCn(!cn); location.reload(); }}>{cn ? '改按当地钟点 ›' : '在国内办事？改按北京时间 ›'}</button>
     </p>
   );

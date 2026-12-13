@@ -76,14 +76,21 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
 });
 
 describe('C4（x19）：《鳌头通书》专门名单和逐日表各算一票，部数不重算（等级不变）', () => {
-  const d = eventMonth('2026-12', 'manyue').days.find((x) => x.date === '2026-12-14')!;
-  it('满月酒 2026-12-14：上吉不变，「说到的 4 部古书」，注明共 5 票', () => {
+  const d0 = eventMonth('2026-12', 'manyue').days.find((x) => x.date === '2026-12-14')!;
+  it('1.28.0（D-0024 第 1 点）起两票合一：满月酒 2026-12-14 只记专门名单那一票，叫《鳌头通书》', () => {
+    expect(d0.zonghe!.slot).toBe('鳌头通书');
+    expect([...d0.zonghe!.yes, ...d0.zonghe!.no]).not.toContain('鳌头通书');
+    expect(slotBook(d0.zonghe!, '玉匣记')).toBe('《鳌头通书》');
+    expect(plainVotes(d0.zonghe!)).not.toContain('各算一票');
+  });
+  // 1.27.0 的定稿快照两票都在：重印照旧按书数说、注明共几票
+  const d = { ...d0, zonghe: { ...d0.zonghe!, tier: '上吉' as const, base: '上吉' as const, yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（地和）', '历学会通'], no: [], unvoted: undefined, why: d0.zonghe!.why.slice(1) } };
+  it('旧快照（1.27.0）满月酒 2026-12-14：上吉，「说到的 4 部古书」，注明共 5 票', () => {
     expect(tierOf(d)).toBe('上吉');
     expect(d.zonghe!.slot).toBe('鳌头通书');
     expect(d.zonghe!.yes).toHaveLength(5);
     const say = '说到的 4 部古书都说可以（《鳌头通书》的专门名单、逐日表各算一票，共 5 票）';
-    // 合并 pk5 K1：《董公》干支细判说到却没算票的，后面如实带一句（不改等级）
-    expect(plainVotes(d.zonghe!)).toBe(d.zonghe!.unvoted ? `${say}；${d.zonghe!.unvoted}` : say);
+    expect(plainVotes(d.zonghe!)).toBe(say);
     expect(plainLead(d.zonghe!, '上吉')).toContain(say);
     expect(tierTrace(d).text).toContain(say);
     expect(tierTrace(d).text).not.toContain('5 部');
@@ -195,7 +202,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
     expect(taishenHeed('腊月初八', '甲午', 'anchuang')).toBe('这个月胎神在床，安床可提前或延后');
     expect(taishenHeed('二月初八', '癸巳', 'anchuang')).toBe('这天胎神正在床，介意的安床另挑一天（老说法，只提醒，等级不变）');
     expect(taishenHeed('腊月初七', '甲午', 'banjia')).toBe('这个月胎神在床：搬家时床先不动，安床可提前或延后');
-    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，介意的安灶可提前或延后（老说法，只提醒，等级不变）');
+    expect(taishenHeed('冬月初七', '甲午', 'anzao')).toBe('这个月胎神在灶，安灶可提前或延后'); // 1.28.0（D-0024 第 13 点）安灶胎神月同安床排后
     expect(taishenHeed('二月初八', '甲午', 'chuxing')).toBe('');
     expect(taishenWarn('腊月初七', '癸巳', 'anchuang')).toContain('这天胎神也正在床');
   });

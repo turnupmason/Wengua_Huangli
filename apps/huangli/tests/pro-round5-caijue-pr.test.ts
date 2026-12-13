@@ -9,8 +9,8 @@ import { KE_TYPES, afterBound, babyDays, candBound, finalize, finalizeProblems, 
 const at = (m: Record<string, string>) => (id: string) => m[id];
 
 describe('第 38 点：新日课与改名', () => {
-  it('宝宝日课：满月酒、剃胎头、百日，用选日子同名事项的规则（百日按满月酒）', () => {
-    expect(KE_TYPES.baobao.items.map((i) => [i.label, i.ruleEvent])).toEqual([['满月酒', 'manyue'], ['剃胎头', 'titai'], ['百日', 'manyue']]);
+  it('宝宝日课：满月酒、剃胎头、百日，用选日子同名事项的规则（1.28.0 起百日接「百日宴」，判定仍同满月酒）', () => {
+    expect(KE_TYPES.baobao.items.map((i) => [i.label, i.ruleEvent])).toEqual([['满月酒', 'manyue'], ['剃胎头', 'titai'], ['百日', 'bairi']]);
     expect(newCommission('baobao', '2027-03').items).toEqual(['manyue', 'titai', 'bairi']);
   });
   it('开业开店日课（D-0023 第 20 点合并）：签约→装修开工→安门→拜神入伙→开张，用现有事项规则', () => {
