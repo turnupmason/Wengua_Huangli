@@ -129,6 +129,8 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
  */
 function useReveal(key: unknown, behavior?: ScrollBehavior) {
   const ref = useRef<HTMLDivElement>(null);
+  // 第一次免费提交后表单会收起试用说明，布局稳定后按新位置定位。
+  const spent = useContext(TrialCtx)?.spent;
   useEffect(() => {
     const el = ref.current;
     if (!key || !el) return;
@@ -140,7 +142,7 @@ function useReveal(key: unknown, behavior?: ScrollBehavior) {
       el.scrollIntoView({ block: 'start', behavior: behavior ?? scrollBehavior() });
     });
     return () => cancelAnimationFrame(frame);
-  }, [key, behavior]);
+  }, [key, behavior, spent]);
   return ref;
 }
 /** 读屏播报的一句（看不见）。 */
@@ -538,7 +540,7 @@ function DreamTool() {
   const [ran, setRan] = useState<string | null>(null);
   const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
   const [theme, setTheme] = useState('');
-  const [tried, setTried] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [lib, setLib] = useState<ZiLib | null>(null);
   const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   const [baihua, setBaihua] = useState<Record<string, string>>({});
@@ -573,7 +575,9 @@ function DreamTool() {
   const neutral = zgClose.filter((e) => e.jx === '平').length;
   const summary = ready ? dreamSummary(zgHits, hits.map((d) => approxOf(q).find(([, v]) => v === d.name)?.[0] ?? d.name), q)
     .replace(/(对上 \d+ 句：吉 \d+、凶 \d+)）/, neutral ? `$1、平 ${neutral}）` : '$1）') : '';
-  const box = useReveal(ran && (ready || english) ? ran + String(ready) : null);
+  // 编辑梦境或后台预取失败时不抢焦点，提交后才定位到提示或结果。
+  const failed = all === 'net' || zg === 'net';
+  const box = useReveal(attempt && (!ran || ready || english || failed) ? attempt : null);
   // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
   const card = (d: DreamSymbol) => {
     const { parts, fold, keep } = westParts(d);
@@ -655,7 +659,7 @@ function DreamTool() {
       </p>
     </section>
   );
-  const go = () => { setTried(true); setShared(''); setRan(text.trim() || null); if (!lib) qmTables().then((t) => setLib(ziLib(t['qiming-zi.json'])), () => {}); };
+  const go = () => { setAttempt((n) => n + 1); setShared(''); setRan(text.trim() || null); if (!lib) qmTables().then((t) => setLib(ziLib(t['qiming-zi.json'])), () => {}); };
   useReplay(go);
   return (
     <div className="dj-tool">
@@ -664,9 +668,9 @@ function DreamTool() {
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
-      {(all === 'net' || zg === 'net') && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
-      {ran === null && text.trim() === '' && tried && <p className="alm-state is-error" role="alert">先写下梦里有什么，再点「解梦」。</p>}
       <div ref={box} tabIndex={-1} className="dj-result">
+        {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
+        {ran === null && text.trim() === '' && attempt > 0 && <p className="alm-state is-error" role="alert">先写下梦里有什么，再点「解梦」。</p>}
         {english && <p className="alm-state is-error" role="alert">目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ready && (zgHits.length > 0 || hits.length > 0) && <Spend input={ran} />}
@@ -887,7 +891,7 @@ function YearTool() {
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
   const [busy, setBusy] = useState(false);
-  const box = useReveal(res);
+  const box = useReveal(res === 'bad' ? `bad:${ran}` : res);
   const run = async () => {
     // 第七轮 C5（x12）：先校验再取资料、再记次数——只收四位整数年份（原来「2027.5」「2.027e3」照收，结果空、还用掉免费 1 次）
     const y = Number(year.trim());
@@ -1029,6 +1033,7 @@ function ZuoxiangTool() {
   const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | 'shan' | 'birth' | 'event' | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
+  const box = useReveal(res);
   // 主事人（以妻子为主时是妻子）与另一方的称呼与生年（B-12、B-19）
   const solo = soloOf(jia);
   const [ln, on] = solo ? jiaNames({ ...jia, single: true }) : wifeLead(jia) ? jiaNames(jia).reverse() : jiaNames(jia);
@@ -1119,6 +1124,7 @@ function ZuoxiangTool() {
         <BadTime t={form.time} />
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」算的，结果在那一套下面；在上面「哪一套」点回「{saved!.set || '我家'}」就能再看。</p>}
+      <div ref={box} tabIndex={-1} className="dj-result">
       {res === 'event' ? <p className="alm-state is-error" role="alert">先选要办的事，再点「测算」。</p> : res === 'shan' ? <p className="alm-state is-error" role="alert">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error" role="alert">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
@@ -1225,6 +1231,7 @@ function ZuoxiangTool() {
           </>
         );
       })()}
+      </div>
     </div>
   );
 }
@@ -1377,7 +1384,7 @@ function QimingTool() {
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
   // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
-  const resRef = useReveal(ran, 'instant');
+  const resRef = useReveal(busy ? null : err || (data === 'net' ? 'net' : ran), 'instant');
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
   // 有收藏时先取字表，进页面就能看到收藏的名字（第四轮 I-50）
   useEffect(() => {
@@ -1803,9 +1810,11 @@ function QimingTool() {
         {sx && <p className="pro-wide alm-jia-small">生肖按立春分，立春前出生的算上一年的生肖。{!okTime(form.time) && '时刻不清楚可以留空，五行只数年、月、日六个字。'}</p>}
         {form.time && !form.date && <p className="pro-wide alm-jia-small" role="note">只填时刻无法推算五行。请补上出生日期，或留空只看名字。</p>}
       </Form>
-      {err && <p className="alm-state is-error" role="alert">{err}</p>}
       <Live say={live} />
-      <div ref={resRef} tabIndex={-1} className="dj-result">{res}</div>
+      <div ref={resRef} tabIndex={-1} className="dj-result">
+        {err && <p className="alm-state is-error" role="alert">{err}</p>}
+        {res}
+      </div>
       {favSec}
     </div>
   );

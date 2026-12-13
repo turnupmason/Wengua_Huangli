@@ -39,6 +39,21 @@ describe('推算结果定位', () => {
     expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
     expect(result.textContent).toContain(id === 'qiming' ? '林昕' : '本古书');
   }, 15000);
+  it.each([
+    ['zuoxiang', '测算', '先选房子大门朝向'],
+    ['qiming', '测算', '姓请填'],
+    ['jiemeng', '解梦', '先写下梦里有什么'],
+  ])('%s 提交空表单后将焦点移至错误提示，不消耗试用', async (id, label, message) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ symbols: [] })));
+    render(<Tools id={id} trial />);
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    const result = document.querySelector<HTMLElement>('.dj-result')!;
+    await waitFor(() => expect(document.activeElement).toBe(result));
+    expect(result.querySelector('[role=alert]')?.textContent).toContain(message);
+    expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
+  });
   it('做七在日期表前说明点日期可以看什么，链接保留祭祀日期与场次', () => {
     render(<Tools id="zuoqi" />);
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
