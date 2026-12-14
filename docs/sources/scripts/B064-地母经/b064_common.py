@@ -4,11 +4,12 @@
 import ctypes, os, re, unicodedata, zipfile
 import xml.etree.ElementTree as ET
 
-REC = r"C:\Users\wtmas\Desktop\Huangli\Recorded"
+# 书文件不进 Git；默认 Mac 路径，可用环境变量 B064_REC、B011_DOCX 改（Windows 原路径 C:\Users\wtmas\Desktop\Huangli\Recorded、C:\Users\wtmas\Downloads）
+REC = os.environ.get("B064_REC", "/Users/masonliu/Desktop/Mac数据/Huangli/Recorded")
 DOCX = os.path.join(REC, "万年历地母经.docx")
 PDF = os.path.join(REC, "地母经.pdf")
 # B011《象吉通书》下册（陈明注，中医古籍 2010），卷十六「地母经占」；台账 B011，只作互校
-B011 = r"C:\Users\wtmas\Downloads\《象吉通书》下 最新注释 白话全译 (清)魏明远著 陈明注 中医古籍出版社2010.docx"
+B011 = os.environ.get("B011_DOCX", "/Users/masonliu/Desktop/Mac数据/Downloads里的书/《象吉通书》下 最新注释 白话全译 (清)魏明远著 陈明注 中医古籍出版社2010.docx")
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
 DATA = os.path.join(REPO, "docs", "sources", "data")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -94,6 +95,8 @@ def pdf_sections(pages=None):
 
 def jian(s):
     """繁→简（Windows LCMapStringEx，与 docs/sources/scripts/第七批-繁转简.ps1 同一张系统字表；只用来互校，不改底本）。"""
+    if os.name != "nt":  # shortcut: 只有 Windows 系统字表；换 ICU/OpenCC 会让 jiaokan 的 405 条对齐变动，要换时整份重出并逐条复核
+        raise RuntimeError("jian() 需 Windows LCMapStringEx（jiaokan 按该字表生成）")
     k = ctypes.windll.kernel32
     n = k.LCMapStringEx("zh-CN", 0x02000000, s, len(s), None, 0, None, None, 0)
     buf = ctypes.create_unicode_buffer(n)

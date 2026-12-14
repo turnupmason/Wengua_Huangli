@@ -9,7 +9,7 @@ import pymupdf as fitz
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b064_common as c
 
-B013 = r"C:\Users\wtmas\Downloads\《鳌头通书大全》繁体竖版 熊宗立著 钟义明校 武陵出版社.pdf"
+B013 = os.environ.get("B013_PDF", "/Users/masonliu/Desktop/Mac数据/Downloads里的书/《鳌头通书大全》繁体竖版 熊宗立著 钟义明校 武陵出版社.pdf")  # Windows 原在 C:\Users\wtmas\Downloads
 mode, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 if mode == "pages":
