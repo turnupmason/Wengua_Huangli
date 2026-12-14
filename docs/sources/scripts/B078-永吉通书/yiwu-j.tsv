@@ -1,0 +1,505 @@
+# B078 卷八以外 501 条 doubt 逐条核定（2026-12-14；AI 录入整理，创始人 2026-12-06 授权默认审定）
+# 列：序号（build-yiwu.mjs 按文件名序、表序、doubt 序编号）\t表 id\t类\t结论
+# 类：T 据他书改作｜B 据本书他处改作｜F 据本书推法改作｜P 两说并存｜W 无从核定｜N 原印不误或读法说明（非误）
+# 「改作」只写读法，JSON rows 仍照原印（S6 结论写在各表 yiwu 字段）；W 类由脚本补「看过」书目。
+1	j01-huntian-wuxing	B	据同表他行「宜用X年月日时补」皆填五行字，「未」读作「木」。
+2	j01-huntian-wuxing	B	据卷八离卦「丙午丁三山共离」（书页266）读作「丙午丁」。
+3	j01-sanhe-queizi	W	金局巳酉丑，「午火」与局不合，疑「丑土」；他书无此歌诀。
+4	j02-shigan-suoyi	F	甲长生在亥，读作「亥长生」。
+5	j02-shigan-suoyi	F	甲贵丑未，阳贵丑、阴贵未（同表戊山「丑阳贵未阴贵」），丑当作「阳贵」。
+6	j02-shigan-suoyi	F	丁壬相合，读作「合官」。
+7	j02-shigan-suoyi	F	甲为辛之正财，读作「正财」。
+8	j02-shigan-suoyi	F	乙为壬之伤官，读作「伤官」。
+9	j02-shigan-suoyi	F	壬食神甲，甲禄在寅，读作「寅食禄」。
+10	j02-shigan-suoyi	N	原印「七杀 吉」可通（本书造命以制杀为用），不改。
+11	j02-shigan-suoyi	F	癸羊刃在丑，「壬」读作「刃」。
+12	j02-shierzhi-suoyi	F	天乙贵人乙己临子申（本书卷四书页81贵人歌同），「巳」读作「己」。
+13	j02-shierzhi-suoyi	F	辰辰自刑，读作「辰自刑」。
+14	j02-tiandi-tongliu	W	两读并存：子命卯命合吉／子卯合吉。
+15	j02-gongge-mingcheng	F	子中癸水为甲之正印，读作「甲命谓邀印」。
+16	j02-zhisha-fa	B	据本书卷五阴府、天金神起例（书页91–93、102），读作「如阴府、天金神，干杀也，须用天干制」。
+17	j03-tianci-nianzhi	W	按前十一年一干配一支体例疑「癸丑」。
+18	j03-tianci-nianzhi	W	天嗣方其余各格无推法可核。
+19	j03-yue-jingui	W	四组宫位非九宫顺逆，原书未给起例。
+20	j03-shigan-huayao	W	疑「囚」（形近），十干化曜他书未见同表。
+21	j03-yuejiang	P	行年起例虚岁、实岁差一，原文「在申」与按例「在酉」两说并存。
+22	j03-yuejiang	F	五阴干乙丁己辛癸，「巳」读作「己」（本书己巳混排）。
+23	j03-keju-niangan	W	第三竖列无表头，归属不能定。
+24	j03-keju-niangan	P	文昌辛年本书三处（书页45、143、448）皆作「戌」；通行（协纪、鳌头）作「子」。
+25	j03-keju-nianzhi	F	按双山顺序读作「丁未」。
+26	j03-keju-nianzhi	W	催官使辰年「庚」，原书未给推法。
+27	j03-najia-guan	F	壬之正官为己，「巳」读作「己」。
+28	j03-huocuiguan	W	飞遁步骤原文未详。
+29	j03-caolu-nianzhi	N	天富星两字左右顺序为读法，统一为「支＋后一位」，非误。
+30	j03-caolu-nianzhi2	W	独火方寅巳申亥四年原表空格，原因原书未注。
+31	j03-caolu-nianzhi2	W	流财星两字格无推法可核。
+32	j03-cangku-nianzhi	W	人仓小注似「衰」，字义不明。
+33	j03-cangku-nianzhi	N	地仓两支左右顺序为读法，按右行先读，非误。
+34	j03-feigong-tianguanfu	W	四组宫序有重复，原书未给飞法。
+35	j03-jieshen	W	年解神两字格含义原书未注。
+36	j03-yubing-fang	F	青龙生炁顺行，第十格读作「未」。
+37	j03-fangua	W	女命跳艮细节原文简略。
+38	j03-fangua	W	「中起中落，弦起弦散」意不明。
+39	j03-jinshen	W	地金神乙、庚两年空格是缺印还是本无，原书未注。
+40	j03-xueren	W	手写小字，按字形录。
+41	j03-xueren-nianzhi	W	表头第三字不清。
+42	j03-shouyuan	N	原印「土音年火星」可通，不改。
+43	j03-shouyuan	W	天寿星排列无推法可核。
+44	j03-yuesha	B	此列「辰酉寅未子巳戌卯申丑午亥」与本书多表天贼通书排法（书页328、345、463 等）逐格全同，是标签印作「受死」，内容为天贼；受死通行正戌二辰……（协纪、鳌头卷三书页147）。
+45	j03-anjin-fuduan	N	伏断十二对为固定配对（本书卷十、现行 FUDUAN、鳌头同），不由宿组推得，非误。
+46	j04-taiyang-guogong	N	「京直」即惊蛰，本书通篇如此写，读法。
+47	j04-taiyang-guogong	W	「刀」字残，度数不能定。
+48	j04-taiyang-guogong	F	按二十四山序读作「艮箕四度」。
+49	j04-taiyang-guogong	N	「后五日入」与「过」同义，体例小异，非误。
+50	j04-shiergong-sudu	N	宫界重叠为古法度数取整，原书如此，非误。
+51	j04-taiyin-linshan	F	按日序前一格读作「二十」。
+52	j04-taiyin-linshan	F	按日序读作「初二」。
+53	j04-qizheng-siyu-xingxing	F	年干应为「己」，「巳」读作「己」（本书己巳混排）。
+54	j04-qizheng-siyu-xingxing	B	同段他星皆作「到X山」，读作「木山」。
+55	j04-qizheng-siyu-xingxing	N	核对与逐年表一致，非误。
+56	j04-qizheng-siyu-xingxing	P	散文只举一例，逐年表全列，两处并存，以表为全。
+57	j04-shan-wuxing-enyong	B	同表他山「属X逢X为主星」例，读作「逢木为主星」。
+58	j04-zhunian-zhangjixiong	F	辛贵寅午，寅宫属木，读作「日木」。
+59	j04-tiandi-guogong	F	按艮寅甲卯之序读作「到甲」。
+60	j04-tiandi-guogong	F	按节序残字读作「立秋」。
+61	j04-sanyuan-yuebai	F	按推算正十、二十一、三十二同局，「二十」读作「二十一」。
+62	j04-sanyuan-yuebai	N	排版重出，删去不计。
+63	j04-sanyuan-yuebai	W	「癸」疑「起」，他书起例诗字句不同。
+64	j04-sanyuan-yuebai	F	按推算读作「三月六白」。
+65	j04-bajie-sanqi	F	按本书书页75起例复算，读作「兑」。
+66	j04-bajie-sanqi	F	按起例复算，读作「离」。
+67	j04-bajie-sanqi	F	按起例复算，读作「乾」。
+68	j04-bajie-sanqi	F	按起例补丁丑、壬戌两年（属「丙寅 戊子 庚子 辛亥」组）。
+69	j04-bajie-sanqi	F	按推法冬至从坎宫起甲子，「艮」读作「坎」。
+70	j04-sande	T	天德二月在坤（《星历考原》卷三天德表，B008），「三月」读作「二月」。
+71	j04-sande	B	据本书书页66陈希夷说及月将法（丑月将在子），读作「日月会于子」。
+72	j04-sande	W	「共八」疑「同入」。
+73	j04-sande	N	坤宫兼申，读法。
+74	j04-feigong-tianyuede	F	按飞宫推法读作「艮」。
+75	j04-guiren-luma-kongwang	F	按推法补「乙亥」。
+76	j04-guiren-luma-kongwang	F	按推法补「丙寅」。
+77	j04-guiren-luma-kongwang	F	按推法读作「丁丑」。
+78	j04-guiren-dengtianmen	F	同贵人戊日例补卯、酉。
+79	j04-guiren-dengtianmen	W	昼夜取时与例不合，原书无说明。
+80	j04-guiren-dengtianmen	W	按公式可得而未列，是否有意不能定。
+81	j04-guiren-dengtianmen	F	读作「太乙」。
+82	j04-siji-xing	W	表实为四吉星，题名「积禾四余」所指不明。
+83	j04-siji-xing	N	标点错位，按读法整理，非误。
+84	j04-zundi-nianju	F	按年序读作「戊寅」。
+85	j04-zundi-nianju	N	上下元同起乾宫，合列为体例。
+86	j04-zundi-yueju	F	读作「五年为阴」。
+87	j05-yinfu	B	据同篇正文（书页91–92）读作「乾甲酉丁同巳丑」。
+88	j05-xiao-yuejian	F	阳干阴干各五，读作「五阳年」「五阴」。
+89	j05-tiandi-jinshen	W	原文只举辛卯，表列四者，所指不能定。
+90	j05-shanjia-zhuque	W	月宫对应原书未明。
+91	j05-pobai-wugui	N	首字印坏，读作「破」。
+92	j05-xueren	F	按「甲己顺蛇」读作「从巳上」。
+93	j05-xiaomie	N	消、灭用词互用，不影响推法。
+94	j05-liucai	F	十二支缺丑，第三句「羊」读作「牛」。
+95	j05-longyun	W	金运冠带位未印、木运墓绝位字乱，不能定。
+96	j05-longyun	F	按六亲读作「财」。
+97	j06-zhongsang	B	据本书卷十三重丧表（书页493「十一癸」）及同段「六十二月以己」读作「十一月」；现行 ZHONGSANG 已同。
+98	j06-zoushan-mingmu	N	断句为读法。
+99	j06-zoushan-mingmu	F	读作「上元」「下元」。
+100	j06-zoushan-mingmu	W	一名或二名不能定。
+101	j07-mingzhu-feidun-丙	F	按本书书页131顺飞推法复算，读作推算值。
+102	j07-mingzhu-feidun-丙	F	同上。
+103	j07-mingzhu-feidun-丙	F	同上。
+104	j07-mingzhu-feidun-丙	F	同上。
+105	j07-mingzhu-feidun-丙	F	同上。
+106	j07-mingzhu-feidun-丙	F	同上。
+107	j07-mingzhu-feidun-丙	F	同上。
+108	j07-mingzhu-feidun-丙	F	同上。
+109	j07-mingzhu-feidun-丙	F	同上。
+110	j07-mingzhu-feidun-庚	F	同上。
+111	j07-mingzhu-feidun-辛	F	同上，「申」读作「中」。
+112	j07-mingzhu-feidun-壬	F	同上，「庚庚」读作「离离」。
+113	j07-mingzhu-feidun-癸	B	全表按乙卯排出，书页142亦印乙卯，读作「乙卯」。
+114	j07-tianxing-lumagui	F	读作「土月」。
+115	j07-tianxing-lumagui	F	按子土申水之序读作「土水」。
+116	j07-tiandixing	N	字小，读作「帑」。
+117	j07-niangan-jishen	P	同第24条：本书三处作戌，通行作子。
+118	j07-niangan-jishen	N	按列读错位，读作壬癸巳申（通例），非印误。
+119	j07-niangan-jishen	W	挤排两列之间，归属不能定。
+120	j07-niangan-jishen	F	辛「己」读作「巳」；壬按纳乾读作「戌乾亥」；癸「甲」读作「申」。
+121	j07-niangan-jishen	W	单字排两列之间，归属不能定。
+122	j07-nianzhi-jifang	F	「甲」「申」形近，读作「申」。
+123	j07-nianzhi-jifang	F	按规律读作「坤申」。
+124	j07-nianzhi-jifang	F	读作「坤申」。
+125	j07-nianzhi-jifang	W	首字印作「年」，本字不能定。
+126	j07-yuezhi-jifang	T	据《星历考原》天德合（B008：二巳六己七戊十一申）及本书书页152同项改读。
+127	j07-rijia-jishen	T	要安正寅二申三卯四酉五辰（B008、协纪月表 B007），五月读作「辰」。
+128	j07-rijia-jishen	T	玉堂（《星历考原》称玉宇）十一申十二寅（B008），两格互倒。
+129	j07-rijia-jishen	T	天马午申戌子寅辰、青龙子寅辰午申戌（B008），七月「甲」读作「申」。
+130	j07-sishi-jishen	P	本书夏相「辰戌巳未」体例与他季不同；《星历考原》相日夏申，两说并存。
+131	j07-ri-lists	T	天恩十五日（协纪 B007），本书缺壬子，据补。
+132	j07-huangdao-heidao	T	司命（天符）戌子寅辰午申（B008），四月、十月读作「辰」。
+133	j07-niangan-xiongfang	F	按上半读作「坎」；「离震」按位归丁离戊震。
+134	j07-niangan-xiongfang	B	据卷六纳卦起例（书页119）丙年五鬼在坤，读作「坤」。
+135	j07-niangan-xiongfang	W	三列错乱，逐格不能定。
+136	j07-yue-xiongfang	F	按序列读作「坤」。
+137	j07-yue-xiongfang	F	按序列读作「震」。
+138	j07-yue-xiongfang	F	按序列读作「艮」。
+139	j07-shanjia-zhuque	W	两列错排，六月无字，原书未明。
+140	j07-yuejia-xiongshen	F	逐月逆行，读作「午巳」。
+141	j07-wubuyu	F	按各月两两相连之序读作「亥」。
+142	j07-sanbufan	N	正月列干支为体例小异，非误。
+143	j07-wuxing-zheng	B	据下文散文「申庚」读作「申」。
+144	j07-sudu-wuxing	W	原书未注所配干支。
+145	j09-guanji-jiri	B	「五X」＝该支五日：卷八书页197癸山竖造十一月印「甲申、丙申、戊申、庚申、壬申五申日」「甲辰……壬辰五辰日」，同页三月「甲子、丙子、戊子、庚子、壬子日为五子日」，书页474全表亦同；定读 (a)，与他干支并列处为重复强调。
+146	j09-jiehun-xiading-jiri	B	同第145条。
+147	j09-leiting-baihu	B	本书书页348、359、382 皆作「红嘴朱雀」，读作「红」。
+148	j09-leiting-baihu	W	月干或年干原书未说明。
+149	j09-jiaqu-xiongri	W	「擒忌」名目他书无。
+150	j09-jiaqu-xiongri	N	「翌」「昂」为「翼」「昴」异写。
+151	j09-jiaqu-kaoding-jiri	F	读作「虽」。
+152	j09-yuexiongri-siji	N	本书伏罪春亥夏寅秋巳冬申，与协纪卷三十六（B007）、鳌头卷三书页166（B013）全同，按位置所推季别不误。
+153	j09-tianxiufei-chikou	T	《剋择讲义》开凿池塘天休废（B050 q7）三月一轮「初四初九、十三十八、廿二廿七」，分组正。
+154	j09-tianxiufei-chikou	W	错页或另节不能定，内容另立表。
+155	j09-nanubi-jiri	F	读作「己丑」（本书己巳混排）。
+156	j09-nanubi-jiri	N	背页透字，不属本表。
+157	j09-maina-nubi-lichao	N	字模糊，按文意读「勾绞」。
+158	j09-maina-nubi-lichao	N	脱「道」「德」字，读作黄道、天德。
+159	j09-jieyi-yiji	W	篇题字形异常。
+160	j09-taishen-yue	P	表「门堂」、歌「三堂」，两处并存。
+161	j09-taishen-rigan	B	据同篇胎神歌读作「厨灶」。
+162	j09-shengchan-fang	N	药名读法。
+163	j09-shengchan-fang	W	句义费解。
+164	j09-zuolan-jiri	N	「外」为次选日，读法。
+165	j09-zuolan-jiri	B	同第145条。
+166	j09-duanru-chuaner-chanzu	F	读作「血支、血忌」（B008 两名皆有）。
+167	j09-yangcan-nianfang	W	疑「入」。
+168	j09-yangcan-xiongri	P	「子子亥戌酉午午午巳辰卯子」与鳌头卷三、四多表同（B013 书页147、153、196–274）；协纪、剋择讲义作丑子亥……寅。
+169	j09-yangcan-xiongri	T	正四废冬丙午丁巳（协纪、鳌头卷三书页151、剋择讲义；本书书页333、345 同），读作「丁巳」。
+170	j09-yangcan-anjia-jiri	N	原书重出，非误。
+171	j09-jingluo-jiri	F	读作「定日」。
+172	j09-qigang-jiri	W	「碙」字义不明。
+173	j09-caiyi-xiongri	T	长星十一月十二日（协纪 B007、剋择讲义 B050 q7、鳌头卷三书页155），读作「十二」。
+174	j09-caiyi-xiongri	F	读作「天恩」。
+175	j09-caiyi-hezhang-jiri	N	原书本缺五月（空一行）。
+176	j09-caiyi-hezhang-jiri	B	同第145条。
+177	j09-anchuang-xiongri	W	「卧月」排列无推法可核。
+178	j09-anchuang-jiri	B	同第145条。
+179	j09-anchuang-jiri	B	同第145条。
+180	j09-zaizhong-jiri	W	疑「辛巳」或「癸巳」。
+181	j09-zaizhong-jiri	B	同第145条。
+182	j09-zhongzhi-jiri-tongyong	N	原书重出。
+183	j09-zhongzhi-jiri-tongyong	N	残字可辨，读作「壬子」。
+184	j09-zhongzhi-jiri-tongyong	N	按版面顺序归属，读法。
+185	j09-wugu-shixin	B	同第145条。
+186	j10-dongtu-nianfang	W	鳌头卷六土皇杀为月方，本书为年方，无可对。
+187	j10-dongtu-yuefang	W	生土方、地仓方无推法可核。
+188	j10-dongtu-xiongri	N	本书两处（书页356、396）土忌皆同往亡排，体例如此。
+189	j10-dongtu-zaji	T	地转冬丙子（鳌头卷六书页397–399、卷七 B013），读作「丙子」。
+190	j10-dongtu-zaji	T	地囊四月己卯（《星历考原》B008、协纪月表 B007、剋择讲义 B050），读作「己卯」。
+191	j10-dongtu-zaji	B	据本书书页345及现行九土鬼读作「壬寅」。
+192	j10-dongtu-zaji	F	读作「戊己日」。
+193	j10-dongtu-jiri	N	原书重出。
+194	j10-dongtu-jiri	B	同第145条。
+195	j10-famu-xiongri-a	N	按鲁班杀同列位置推季，读法。
+196	j10-famu-xiongri	P	山隔：鳌头卷七作「未巳卯丑亥酉」两轮，剋择讲义作「未巳卯酉亥丑」两轮；本书四月「酉」同剋择讲义，六月、十二月「戌」两书皆无，疑误，不能定一。
+197	j10-famu-xiongri	W	疑为山痕分大小月。
+198	j10-famu-xiongri	P	本书两处红嘴朱雀起日不同，并存。
+199	j10-famu-jiri	W	十一月第二项 2026-12-14 以 1.6 倍复看仍只见残笔；十二月「丁卯」可辨。
+200	j10-famu-jiri	N	原书重出。
+201	j10-qigong-xiongri	N	与鳌头卷七木马杀（B013：巳未酉申戌子亥丑卯寅辰午）全同；现行 b050.ts MUMA 同，非误。
+202	j10-qigong-xiongri	B	据本书书页345读作「庚戌」。
+203	j10-qigong-jiri	F	读作「戊申」。
+204	j10-dingsang-xiongri	T	朱雀黑道卯巳未酉亥丑（B008），本书书页347、364 同，读作四酉五亥、十酉十一亥。
+205	j10-dingsang-xiongri	P	此处巳起顺行同鳌头卷六月家凶神总表（B013 书页364）；书页349戌起逆行同协纪地火（月厌）。
+206	j10-dingsang-xiongri	N	同组顺序，非误。
+207	j10-dingsang-xiongri	B	同第145条。
+208	j10-dingsang-jiri	B	同第145条。
+209	j10-qishou-fachui	W	剗削血刃无推法可核。
+210	j10-shangliang-xiongri	F	所列即月破，标签读作「月破大耗」。
+211	j10-shangliang-xiongri	T	阴错十癸丑、十二癸亥（协纪 B007 书页188；本书书页329同），两格互倒。
+212	j10-shangliang-xiongri	T	阳错正甲寅、十癸亥（协纪 B007），读作甲寅、癸亥。
+213	j10-shangliang-xiongri	B	据本书书页345补「壬寅」。
+214	j10-shangliang-xiongri	T	天牢九月子（B008、B007），读作「子」。
+215	j10-tiandi-kongwang	F	读作廿四、廿三。
+216	j10-tiandi-kongwang	N	原书无三十，照原书。
+217	j10-shangliang-jiri	N	残字读作「乙丑」。
+218	j10-shangliang-jiri	B	同第145条。
+219	j10-shangliang-jiri	B	同第145条。
+220	j10-gaiwu-niby	N	原书重出。
+221	j10-gaiwu-niby	B	同第145条。
+222	j10-tianjing-fangshui-jiri	B	同第145条。
+223	j10-menlou	T	剋择讲义（B050 q7 安门周堂）、鳌头卷三皆作「债木」，「不」读作「木」，忌项「债四」同。
+224	j10-menlou-xiongri	W	名目排印疑有错行。
+225	j10-yuantiangang-menlou	P	「仓邑」「食邑」两写并存。
+226	j10-yuantiangang-menlou	B	以同页例句为准，丑山亦从巳起。
+227	j10-luban-chi	W	复算部分相符部分不符，原书未给换算细则。
+228	j10-luban-chi	F	读作「双」。
+229	j10-ruzhai-xiongri	T	冰消瓦陷四月申（鳌头卷三书页166 B013：巳子丑申卯戌……），读作「申」。
+230	j10-ruzhai-xiongri	P	同第168条。
+231	j10-ruzhai-xiongri	W	空宅按季一支，他书未见同表。
+232	j10-ruzhai-xiongri-2	N	与通行同。
+233	j10-ruzhai-xiongri-2	N	顺序为原书排列，非误。
+234	j10-ruzhai-baihu-zhonggong	W	年干或月干原书未说明。
+235	j10-ruzhai-baihu-zhonggong	W	组别合并原因原书未注。
+236	j10-tiandi-kongwang-ruzhai	W	图式标记不能定。
+237	j10-tiandi-kongwang-ruzhai	W	纳音或日干原书未说明。
+238	j10-ruzhai-zhoutang	N	十六位按图位推定，读法；现行 b050.ts 入宅周堂已按此用。
+239	j10-chufang-zhuque	F	隔九日排列，读作「戊午」。
+240	j10-zuozao-shishen-lu	N	断句为读法。
+241	j10-zuozao-taishen	N	按上下文补「灶」。
+242	j10-zuozao-xiongri	P	同第168条。
+243	j10-zuozao-jiri	N	污损字读作「甲」。
+244	j10-xiaozhu-lu	W	「坎」字义不明。
+245	j10-fenju-yiji	N	本处原书未给排法，非误。
+246	j10-fenju-jiuli	W	所妨对象原歌未明。
+247	j10-fenju-jishen	N	字形略异，读作「酉」。
+248	j10-fenyan-jiri	N	残字读作「卯」。
+249	j10-cangku-yiji	N	本页原书未给排法，非误。
+250	j10-cangku-shierming-litian	F	据下文「值皆空」读作「皆空」。
+251	j10-cangku-jixiong	W	一题两列，归属不能定。
+252	j10-cangku-jixiong	N	与《剋择讲义》作灶逐月吉方地仓（B050 q7：午申亥辰丑寅巳辰午酉巳辰）逐格全同，非误。
+253	j10-cangku-jixiong	P	同第168条。
+254	j10-cangku-siji	T	四耗冬辛酉（剋择讲义 B050、鳌头卷三婚嫁表 B013），读作「辛酉」。
+255	j10-cangku-siji	P	鳌头卷三五虚每季三合三支，本书每季只取一支，并存。
+256	j10-cangku-siji	F	火星二五八十一月组末日戊午（本书书页100起例），残字读「午」。
+257	j10-zuocang-lucai	F	读作「向」。
+258	j10-rucang-jiri	P	题注「甲不开仓」与表列甲子并存，本书自相出入。
+259	j10-chuanjing-shanlong	W	文意不明。
+260	j10-chuanjing-shanlong	F	坎纳癸、申子辰三合，标题「甲」读作「申」。
+261	j10-chuanjing-shanlong	W	文意不明。
+262	j10-chuanjing-shanlong	N	原书未写，非误。
+263	j10-chuanjing-xiong	F	所列为日神煞，读作「凶日」。
+264	j10-chuanjing-xiong-2	N	同第188条。
+265	j10-chuanjing-xiong-3	P	本书两处红嘴朱雀起日不同，并存。
+266	j10-chuanjing-xiong-3	P	水痕大月本书一作廿二（书页396）一作廿三（书页435），并存。
+267	j10-chuanjing-xiong-3	N	题带「月」而列日辰，体例。
+268	j10-chuanjing-jiri	N	按次序读作十一月。
+269	j10-chuanjing-jiri	W	「外」辖域不能定。
+270	j10-qiangyuan-yiji	F	读作「勾绞」。
+271	j10-qiangyuan-jiri	N	残字按次序读。
+272	j10-cesuo-jiri	N	残字读作「厕」。
+273	j10-cesuo-jiri	F	读作「亦」。
+274	j10-liuchu-jinjing	F	读作「寅申方」。
+275	j10-liuchu-nianganfang	W	两格必有一误，不能定哪一格。
+276	j10-liuchu-nianzhifang	F	读作「巳」。
+277	j10-liuchu-nianzhifang	W	字串残、无推法可核。
+278	j10-liuchu-yuefang	F	月破正月申，读作「申」。
+279	j10-liuchu-yuefang	W	流财干对无推法可核。
+280	j10-liuchu-xiongri	W	瘟星出入日与剋择讲义（B050 q7）、鳌头卷七两表皆不全同，月份对应不能定。
+281	j10-liuchu-xiongri-2	N	本处原书未给排法。
+282	j10-daolan-sha	F	倒栏杀按五虎遁（本书书页403起例；现行 b050.ts DAOLAN 同），读作「甲辰」。
+283	j10-niulan-suizhi	W	排字错乱。
+284	j10-niulan-suizhi	W	行对应为版面推定。
+285	j10-niulan-yuefang	N	照原字形。
+286	j10-niulan-xiongri	N	「、」作同上符号，读法。
+287	j10-niulan-fangshui	F	兑纳丁、巳酉丑，读作「酉丁巳丑」。
+288	j10-niulan-fangshui	W	图中排字与正文不同，不能定。
+289	j10-xiuniulan-jiri	N	归属为版面推定。
+290	j10-jiaomaju-jiri	N	原书两月同，非误。
+291	j10-zhulan	W	疑「惊走」。
+292	j10-zhutaisha	N	原书如此。
+293	j10-malan	F	读作「戊申」。
+294	j10-malan	F	读作「针」。
+295	j10-mafang-yuexiong	N	读作「中庭」；叠印照录。
+296	j10-mafang-yuexiong	N	原书两行同字。
+297	j10-mafang-misc	W	题下无日，或原书脱漏。
+298	j10-mafang-misc	W	名义未详。
+299	j10-zhulan-fangshui	W	句义难定。
+300	j10-zhulan-fangshui	W	书名未详。
+301	j10-yangtai	W	处所名费解。
+302	j10-yangtai	N	原书项数不同，非误。
+303	j10-yangzhan-jiri	W	字形不清。
+304	j10-jiqi-jiri	W	疑「己酉」或「辛酉」。
+305	j10-maoquan-yiji	N	标点整理，读法。
+306	j10-namao-jiri	W	疑「五坎」作二季。
+307	j10-shoumi	W	句义未详。
+308	j10-shoumi	W	断句不明。
+309	j11-ruxue-xiongri	T	月空正五九壬、二六十庚、三七十一丙、四八十二甲（B008），读作「甲」。
+310	j11-ruxue-xiongri	T	阴错正庚戌、三庚申、十癸丑（协纪 B007），正三互倒，十月读作「癸丑」。
+311	j11-ruxue-chikou	T	同第153条，按剋择讲义三月一轮配月。
+312	j11-ruxue-shangxiayuan	F	读作「四十」。
+313	j11-ruxue-shangxiayuan	F	读作「上下元」。
+314	j11-ruxue-jiri	N	读作「庚寅」。
+315	j11-qiuming-jiri	W	首字残，疑「五子」（同表多用「五X」）。
+316	j11-qiuming-jiri	N	残字读作「正月」。
+317	j11-qiuxian-jiri	F	2026-12-14 复看原印确重出；五子缺戊子，疑其一为「戊子」。
+318	j11-qiuxian-jiri	F	2026-12-14 以 3 倍复看：第三格「庚寅」上、第四格「□寅」旁有手写「壬」「辛」（非印刷，不取）；五寅已见甲丙庚壬，「□寅」推作「戊寅」。
+319	j11-shangguan-jishen	T	天德二月在坤申（B008），读作「申」；十一月「巽」与「巳」同宫，非误。
+320	j11-shangguan-jishen	T	月恩四月己（B008、协纪月表 B007），读作「己」。
+321	j11-shangguan-xiongri-ji	T	正四废夏壬子癸亥、冬丙午丁巳（协纪、鳌头卷三书页151、剋择讲义）；鳌头书页319 亦误作「癸丑」，二书同源误。
+322	j11-shangguan-tianqiantu	N	据规律读作「迁」。
+323	j11-fuyin-jiri	F	读作「五申日」。
+324	j11-fuyin-jiri	N	扫描划痕，读作「五未」。
+325	j11-susong-jiri	W	手写涂改，字迹难辨。
+326	j11-chuzheng-jishen	T	鳌头卷三兵福（B013 书页158：亥子丑寅……）正月亥、七月巳，与补录同。
+327	j11-chuzheng-xiongri	P	本书卷七、卷十一两表不同，并存。
+328	j11-chuzheng-wangxiang	F	读作「戊己」「巳午」。
+329	j11-zhucheng-jiri	W	字迹模糊，似丙午、壬午。
+330	j11-chuxing-xiongri	P	同第168条。
+331	j11-chuxing-xiongri	T	亡赢失本十二月癸未（鳌头卷三书页147，B013），读作「癸未」；现行 b050.ts WANGYING 已同。
+332	j11-chuxing-jiri	W	丁卯重出，其一不能定。
+333	j11-chengzhou-xiongri	N	与鳌头卷三书页151、卷七蛟龙（B013：未申戌申戌丑辰未辰申子巳）逐格全同，非误。
+334	j11-chengzhou-xiongri-ji	W	名为宿而列日辰，含义不明。
+335	j11-chengzhou-xiongri-ji	P	风波按年支（鳌头卷三书页151「风波日即年支」）与本页按月白浪两种口径并存。
+336	j11-chengzhou-longshenhui	W	旁注对应月份不能定。
+337	j11-xingchuan-jiri	W	2026-12-14 以 3 倍复看：六月第三格残（疑辛卯）、七月第二格（疑庚子）、八月第二格干（丁或己）、九月首格（疑甲子）皆不能定。
+338	j11-kaizhang-xiongri	N	鳌头卷三书页153开张店肆凶日表（B013）同列「九空财离」（辰丑戌未卯子酉午寅亥申巳）与「财离岁空」（辰丑戌未寅子酉午亥卯申巳），与本书两列逐格全同；两列本就只在五、九、十月不同，非误排。
+339	j11-kaizhang-xiongri	P	地贼同第168条；亡赢同第331条。
+340	j11-kaizhang-xiongri-ji	B	据书页439（四耗＝壬子乙卯戊午辛酉，与通行合）判书页441标签倒置，本页不误。
+341	j11-kaizhang-jiri	W	壬申重出，其一不能定。
+342	j11-kaizhang-jiri	N	扫描墨痕，读作「癸丑」。
+343	j11-chitang-xiongri	W	鬼贼十日分配无推法可核。
+344	j11-chitang-xiongri	W	龙会、蛇会无推法可核。
+345	j11-chitang-xiongri-ji	B	同第340条，本页四耗、五虚标签互倒。
+346	j11-chitang-xiongri-ji	P	鳌头卷六天转春乙卯夏丙午秋辛酉冬壬子、地转春辛卯夏戊午秋癸酉冬丙子；本书一组（春癸卯……）与二者皆不全同，并存。
+347	j11-chitang-anjin-fuduan	F	伏断申鬼，读作「申日鬼宿」。
+348	j11-yulie-yiji	T	同第320条，读作「己」。
+349	j11-yulie-qita	F	读作「巳午」。
+350	j11-yulie-qita	T	天恩十五日（协纪），本书缺壬午，据补；癸丑次序照协纪。
+351	j12-guanya-huangluo	F	按推法读作「午丁」。
+352	j12-guanya-huangluo	F	按推法读作「寅甲」；星名「狱符」「伏符」两写并存。
+353	j12-guanya-zhangjue	F	兑纳丁、巳酉丑，「己」读作「丑」。
+354	j12-guanya-zhangjue	N	读作「八」。
+355	j12-shengxue-niangan	P	同第24条。
+356	j12-shengxue-niangan	W	九组配十干，对应不能定。
+357	j12-shengxue-jiri	W	丙寅重出，其一不能定。
+358	j12-shengxue-jiri	N	归属为整理者推定。
+359	j12-fosi-zeritu	W	「二」疑「七」或衍字。
+360	j12-daoguan-jinhua-ri	W	中元、太清互换或神序有误，不能定。
+361	j12-daoguan-baoloujing	F	读作「本身」。
+362	j12-daoguan-jiri-ji	B	据本书书页451佛寺同表读作「乙巳」。
+363	j12-shenmiao-miaolunjing	N	环序推定，读法。
+364	j12-shenmiao-miaolunjing	N	读作夫人、真殿、神宫。
+365	j12-shenmiao-miaoyijing	W	两读并存。
+366	j12-shenmiao-qujing-shi	P	「地造」「地进」两写并存。
+367	j12-shenmiao-zheji	W	所指六日不明。
+368	j12-shenmiao-zheji	F	读作「巳亥」。
+369	j12-shenmiao-zheji	W	断句难解。
+370	j12-shenmiao-mufa	T	鳌头卷五合寿木木髓煞（B013 书页321：辰申、寅子、申戌……）证「甲」读作「申」；其余各月两书有出入，并存。
+371	j12-shenmiao-mufa	N	按月排列为推定，读法。
+372	j12-shetan-jinhua	N	读作「龛」。
+373	j12-qiaoliang-tianlunjing	F	按起例诗读作「寅甲」。
+374	j12-qiaoliang-xuzhenjun-sanyuan	N	原书两见。
+375	j12-qiaoliang-yuexiong	F	四旺取季旺干支，读作「辛酉」。
+376	j12-qiaoliang-yuexiong	W	疑「四长生」。
+377	j12-qiaoliang-yuexiong	P	本书两处飞廉并存。
+378	j12-qiaoliang-siji-xiong	T	四虚败春己酉、夏甲子、秋辛卯、冬庚午（鳌头卷六逐月杂忌 B013），读作「己酉」「辛卯」。
+379	j12-qiaoliang-siji-xiong	P	八风春：鳌头卷三「丁丑丁巳」、卷七「己酉丁丑」、剋择讲义「丁巳丁丑」；「巳酉」读作「己酉」（同鳌头卷七），「丁巳」照原（同鳌头卷三、剋择讲义）。
+380	j12-qiaoliang-siji-xiong	N	核对一致。
+381	j12-qiaoliang-zhuyue-shang	N	残字读作「己丑」。
+382	j12-chujia-jishen	T	天德合六月己（B008），读作「己」。
+383	j12-chujia-jishen	T	天喜即成日，正戌二亥三子四丑（协纪月表 B007），读作「丑」。
+384	j12-chujia-jishen	N	月财以干为方，非误。
+385	j12-chujia-xiongri	T	天贼通书排法九月申（鳌头卷三 B013、本书多表），读作「申」。
+386	j12-chujia-xiongri	N	残字按规律读「辰」。
+387	j12-jisi-jishen	T	天德合二巳六己（B008），两格互倒。
+388	j12-jisi-jishen	T	天德合十一月申（B008），读作「申」。
+389	j12-tianding-kongwang-nian	F	按循环读作「二十」。
+390	j12-tianding-kongwang-nian	F	按循环读作「九」。
+391	j12-tian-di-kongwang	F	按八日一轮读作十四、廿二。
+392	j12-tian-di-kongwang	F	按八日一轮读作十一。
+393	j12-tian-di-kongwang	F	按八日一轮读作廿一。
+394	j12-tian-di-kongwang	F	按八日一轮读作二十。
+395	j12-tian-di-kongwang	F	按八日一轮读作初十。
+396	j12-tian-di-kongwang	F	按八日一轮读作廿二。
+397	j12-liuren-kongwang	F	按六日一轮读作初十。
+398	j12-liuren-kongwang	F	按六日一轮读作十八。
+399	j12-jisi-zhuyue	B	「壬」为「申」误排（同月后接壬申，二月亦申日一组），读作甲申、丙申（2026-12-06 已核，见盘点五之二）。
+400	j12-jisi-zhuyue	W	四月「甲丙」「甲庚」不成干支，申、戌两读不能定。
+401	j12-jisi-zhuyue	B	本表卯日只用乙丁己辛，九月已列丁乙己，读作「辛卯」（2026-12-06 已核）。
+402	j12-jisi-zhuyue	B	同第145条。
+403	j12-jianjiao-zhuyue	W	疑「戊申」或「壬申」。
+404	j12-liujia-jianzhai	W	字形如此，所指不明。
+405	j12-jishe-zhushen	W	字小不能确认。
+406	j12-jishe-zhushen	W	「四日」「一日」所指不明。
+407	j12-zhenjiu-renshen	P	逐日人神本书与通行本（腰）不同，并存。
+408	j12-zhenjiu-renshen	F	形近，读作「尻」。
+409	j12-zhenjiu-renshen	F	读作「胃脘」。
+410	j12-zhenjiu-renshen	P	十六「胃」、廿七「脐」与通行「胸」「膝」并存。
+411	j12-songwen-ri	F	按六十甲子序读作「丙寅」。
+412	j12-songwen-ri	F	按序读作「甲戌」。
+413	j12-songwen-ri	W	归属不明。
+414	j13-tiandi-kongwang-liuren	W	疑「圹」。
+415	j13-tiandi-kongwang-liuren	N	残字读作「午」。
+416	j13-shier-ming-shengwang	N	五行按长生十二宫补，读法。
+417	j13-heshoumu-xiongri	T	鳌头卷五合寿木（B013 书页321）、剋择讲义（B050 q89）木呼煞每月一或两日（正壬申，二庚子，三戊辰／戊申……），本书两列即此两项。
+418	j13-heshoumu-xiongri	T	木呼煞六月己未（／己卯）、七月乙未（／庚申）（鳌头、剋择讲义），六月读作「己未」。
+419	j13-heshoumu-xiongri	W	首列无标题，名不详。
+420	j13-shengfen-cuishisha	W	推法十二位细节原书未明。
+421	j13-dihu-sha	F	读作「甲辰」。
+422	j13-dihu-sha	W	字序错乱，不能定。
+423	j13-dihu-sha	F	疑脱字，读作「癸亥 甲子」。
+424	j13-dalian-jishi	F	按六十甲子日序读作「丁丑」；现行 yuxiaji.ts DALIAN 已作丁丑。
+425	j13-dalian-jishi	N	2026-12-14 以 3 倍复看，读作「己未」（＝巳未，上有墨点），与辛亥、癸丑同；现行 DALIAN 壬子「巳未」同。
+426	j13-dalian-jishi	N	本书己巳混排，读作巳。
+427	j13-fayin-ruzuo	W	亡人生年或丧事当年原书未写明。
+428	j13-zhancao-potu-xiong	F	朔、上弦、望、下弦，读作「廿三」。
+429	j13-huaming-kongwang	P	本书两处一作「寅」一作「直」，并存。
+430	j13-huaming-kongwang	B	据本书书页484读作「羊」。
+431	j13-suiya-jiugong	F	按推法补列戊午、己未、庚申、辛酉等各宫第七命。
+432	j13-gaimu-gumu-susha	W	关系原书未说明。
+433	j13-gaimu-zhuyue-mulong	W	读法、所指原书未释。
+434	j13-gaimu-jiri	W	「生旺」与上下文不协。
+435	j13-gaizang-zhuyue	N	原书重出。
+436	j13-gaizang-zhuyue	F	十月建亥收日在申，读作「申：收日」。
+437	j13-gaizang-zhuyue	F	读作「甲申」。
+438	j13-gaizang-zhuyue	N	三、九月复日戊与重丧同干而省，读法。
+439	j14-jiugong-bagua	N	同第46条。
+440	j14-futou-sanyuan	F	读作「候」。
+441	j14-jieqi-ju	F	按本表规律与坎宫阳遁三局题「芒种中」（书页507）读作「六三九」。
+442	j14-jieqi-ju	F	按本表规律读作「六九三」。
+443	j14-jieqi-ju	F	按位置与局数读作「小雪」「大雪」。
+444	j14-jieqi-ju	F	读作「七」。
+445	j14-jieqi-ju	B	同第441条。
+446	j14-liti	F	读作「下曲」。
+447	j14-liti	F	据同例下文读作「二宫起甲子，三宫起甲戌……」。
+448	j14-liti	F	据同例下文「七兑起甲子……」改读。
+449	j14-liti	N	安奇之例读法说明。
+450	j14-dingju-head	F	按起例谷雨中元为二局，题与本局不合，以起例为准。
+451	j14-dingju-head	F	按起例小满中元为二局，以起例为准。
+452	j14-dingju-head	F	读作「丁」。
+453	j14-dingju-head	F	补「管」字。
+454	j14-dingju-head	F	地盘乙在九宫，读作「离」。
+455	j14-dingju-head	F	读作「一」。
+456	j14-dingju-head	F	读作「甲」「符头」。
+457	j14-dingju-head	N	题末措辞小异，读法。
+458	j14-dingju-head	N	错简已按局归位（书页521–522）。
+459	j14-dingju	F	按本书推法（书页499立例，中五寄坤）复算补出，原书未印。
+460	j14-dingju	F	按本书推法复算改读；原印存录。
+461	j14-dingju	F	同第460条。
+462	j14-dingju	F	同第460条。
+463	j14-dingju	F	同第459条。
+464	j14-dingju	F	同第459条。
+465	j14-dingju	F	同第459条。
+466	j14-dingju	F	同第460条。
+467	j14-dingju	F	同第459条。
+468	j14-dingju	F	同第459条。
+469	j14-dingju	F	同第460条。
+470	j14-dingju	F	同第459条。
+471	j14-dingju	F	同第459条。
+472	j14-dingju	F	同第459条。
+473	j14-dingju	F	同第459条。
+474	j14-dingju	F	同第459条。
+475	j14-dingju	F	同第459条。
+476	j14-dingju	F	同第460条。
+477	j14-dingju	F	同第460条。
+478	j14-dingju	F	同第460条。
+479	j14-dingju	F	同第459条。
+480	j14-dingju	F	同第459条。
+481	j14-dingju	F	同第460条。
+482	j14-dingju	F	同第460条。
+483	j14-dingju	F	同第459条。
+484	j14-dingju	F	同第460条。
+485	j14-dingju	F	同第460条。
+486	j14-dingju	F	同第459条。
+487	j14-dingju	F	同第460条。
+488	j14-dingju	F	同第460条。
+489	j14-dingju	F	同第459条。
+490	j14-dingju	F	同第460条。
+491	j14-dingju	F	同第460条。
+492	j14-dingju	F	同第460条。
+493	j14-dingju	F	同第459条。
+494	j14-dingju	F	同第459条。
+495	j14-dingju	F	同第460条。
+496	j14-dingju	F	同第460条。
+497	j14-dingju	F	同第460条。
+498	j14-dingju	F	同第460条。
+499	j14-dingju	F	同第460条。
+500	j14-dingju	F	同第460条。
+501	j14-dingju	F	同第460条。
