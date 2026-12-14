@@ -33,11 +33,11 @@
 2. **识字**：扫描本竖排双行小注，Vision 不能直读。vseg.py 按列距（约 109 px）切列、逐字切块、双行注先右后左，拼成每张 ≤10 字的横排行图；vocr.swift（Vision，繁简中文、不做语言纠正）识读 15 572 张行图；命例表用 0.6 横压整页图另读（full_sq）。
 3. **对齐**：vdiff.py 把每页识读结果繁转简后与电子本全文逐页对齐（顺序指针，失配回落到旧对齐），得 5163 处单字异文、3014 处多字异文、554 处扫描本多字、72 处电子本多字；早先 Windows OCR 作第二票。
 4. **看图裁决**：
-   - 单字异文：两路 OCR 同读的 565 格全部看图（vsubs.py 格子图 12 张），另 960 格「待看」票（旧 OCR 无对应）也全部看图（20 张，每张 80 格）；常见 OCR 误认字对与异体字对按已抽看结论剔除。结果：**电子本讹 825 处**、异体 26 处、避讳／字形另作 2 处，逐条入 [B087-chanwei-jiaokan.json](../../data/B087-chanwei-jiaokan.json) 的 `zi`。
+   - 单字异文：两路 OCR 同读的 565 格全部看图（vsubs.py 格子图 12 张），另 960 格「待看」票（旧 OCR 无对应）也全部看图（20 张，每张 80 格）；常见 OCR 误认字对与异体字对按已抽看结论剔除。结果：**电子本讹 832 处**（含 2026-12-14 第二轮 p120 冲节、和节放大复看补录 8 条、改回 1 条）、异体 26 处、避讳／字形另作 2 处，逐条入 [B087-chanwei-jiaokan.json](../../data/B087-chanwei-jiaokan.json) 的 `zi`。
    - 脱文：扫描本多出 ≥3 字且非命例干支的 180 段全部裁图看（vmosaic.py items，10 张），**电子本脱文 78 段**（整句以上 60 余段，集中在六亲论夫妻、子女、父母、何知章与通神论体用、寒暖、燥湿各篇），入 `tuo`。
    - 按语：李雨田按 6 处、校者小字按 1 处、袁树珊「珊按」1 处、任氏「此铁樵自造」1 处，入 `an`。
    - 版心：逐页裁版心下段拼图 8 张看图，465 个有字页的卷次、书页全部与公式相合；p142 空白；p514–p516 为扫描方加的现代排印书签目录。
-   - 命例：早先逐页目验的四段（扫描页 51–72、143–170、235–247、321–352，原始记录见 [chanwei-mujian.md](chanwei-mujian.md)）逐造核过的 11 造，加 OCR 定位四柱一致的 133 造，入 [B087-chanwei-mingli.json](../../data/B087-chanwei-mingli.json)；与电子本不同的 10 造已写回 `B087-mingli-biaozhu.json` 的 `chanwei` 字段。其余命例的干支字随全文比对一并核过（命例干支的异文都在 `zi` 里）。
+   - 命例：早先逐页目验的四段（扫描页 51–72、143–170、235–247、321–352，原始记录见 [chanwei-mujian.md](chanwei-mujian.md)）逐造核过的 11 造，加 OCR 定位四柱一致的 133 造，再加 2026-12-14 第二轮对 B087.md 第九节疑点 6、7、9、10、11 逐造裁图放大看的 34 造（与前两类重的以看图为准），共 166 造，入 [B087-chanwei-mingli.json](../../data/B087-chanwei-mingli.json)；与 JSON 不同的 16 造已写回 `B087-mingli-biaozhu.json` 的 `chanwei` 字段。其余命例的干支字随全文比对一并核过（命例干支的异文都在 `zi` 里）。
 5. **不能穷举的**：单字衍文（电子本多一两个字）OCR 不稳，未逐字穷举；常见 OCR 误认同形字对（壬王、卯卵、己已巳、戌成等）在「E错」票里看图全为电子本不误，其余同类处按此处理；「E对」票 2600 处按电子本不误。都写在 jiaokan.json 的 `limits`。
 
 ## 四、复现（Mac，仓库根目录；S＝草稿目录，VIS＝早先目验笔记目录）
@@ -49,11 +49,11 @@
 | `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/vdiff.py S S/vdiff.json` | 462 个正文页对齐；平均吻合率 0.78（最低 0.48，为命例密集页） |
 | `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/vchart.py S/full_sq.jsonl S/vdiff.json . S/vchart.json` | 命例四柱 OCR 定位一致 133 造 |
 | `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/vmosaic.py banxin S S/mos/bx`；`… items S S/omit.json S/mos/om`；`vsubs.py S S/mos/sb`；`vsubs.py S S/mos/pd pending` | 版心 8 张、脱文 10 张、单字 12＋20 张格子图 |
-| `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/cwbuild.py S VIS` | zi 853（电子本讹 825）、tuo 78、an 9；命例 144（不同 10） |
+| `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/cwbuild.py S VIS` | zi 860（电子本讹 832）、tuo 78、an 9；命例 166（不同 16） |
 | `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/chuxue.py` | `chuxue ok 8`（8 组表按推法逐格复算全合） |
-| `python3 -X utf8 docs/sources/scripts/B087-滴天髓/fuhe.py apply` | `apply 323 …chanwei 不同 10` |
+| `python3 -X utf8 docs/sources/scripts/B087-滴天髓/fuhe.py apply` | `apply 323 …chanwei 不同 16` |
 | `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/mktxt.py` | 9 份 JSON 全部出 .txt |
-| `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/zijian.py S/txt/B087-pdf.txt` | **自检通过**：表格全合；命例 517 条干支全合法；阐微本命例 144 条大运连续；单字异文 853 条电子本字位全对；遁干不合 5 条（原书如此，见 B087.md 第九节 6） |
+| `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/zijian.py S/txt/B087-pdf.txt` | **自检通过**：表格全合；命例 517 条干支全合法；阐微本命例 166 条大运连续（p049 第 1 造原书误刻，列出不算失败）；单字异文 860 条电子本字位全对；遁干不合 3 条（看图确认原书如此，见 B087.md 第九节 6） |
 | `python3 -X utf8 -P -E docs/sources/scripts/B087-滴天髓/fugai.py S` | 下表 516 行 |
 
 ## 五、覆盖清单（516/516）

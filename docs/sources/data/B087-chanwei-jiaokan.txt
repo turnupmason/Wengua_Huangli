@@ -6,7 +6,7 @@ book：B087
 mark：AI 录入整理；创始人 2026-12-06 授权默认审定
 
 ## stat
-  zi_dianzibenwu：825
+  zi_dianzibenwu：832
   zi_yiti：26
   zi_qita：2
   tuo：78
@@ -21,7 +21,7 @@ mark：AI 录入整理；创始人 2026-12-06 授权默认审定
   liwai：["p001 封面、p002 题签（鱼巢老人）、p003 版权页", "p004–p011 三篇序（无版心页码）", "p012–p050 李雨田增补「初学捷径」（版心「初学捷径」，自编页码）", "p142 空白页（卷一末）", "p514–p516 扫描制作方加的书签目录页（现代排印「封面 书名 版权 前言 诚意伯秘授……」，非原书内容）"]
   wenben_ye：462
 
-## zi（853 条）
+## zi（860 条）
 scan 52｜chu 卷一书页二｜e_page p002｜e_pos 506｜e 蕴｜chanwei 妪｜ctx 以承天德与天合煦【蕴】覆育机缄流通特五｜lei 电子本讹｜yiju 两路 OCR 同读
 scan 52｜chu 卷一书页二｜e_page p002｜e_pos 534｜e 覆｜chanwei 履｜ctx 有吉凶三人道戴天【覆】地人为贵顺则吉兮｜lei 电子本讹｜yiju 两路 OCR 同读
 scan 53｜chu 卷一书页三｜e_page p003｜e_pos 787｜e 馀｜chanwei 余｜ctx 木无生理凶可知矣【馀】可类推凡物莫不得｜lei 电子本讹｜yiju 两路 OCR 同读
@@ -852,14 +852,21 @@ scan 508｜chu 卷四书页一二〇｜e_page p120｜e_pos 108933｜e 地｜chan
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109039｜e 又炎｜chanwei 又火｜ctx 中无土水泄制丙火【又炎】逢生金坐绝入泮得｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109063｜e 谓这｜chanwei 谓之｜ctx 冲原注如子运午年【谓这】运冲岁日主喜了则｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109071｜e 了｜chanwei 子｜ctx 谓这运冲岁日主喜【了】则要助子又得年之｜lei 电子本讹｜yiju 两路 OCR 同读
-scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109090｜e 党｜chanwei 煞｜ctx 遇制午之神或午之【党】多干头遇戊甲字者｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109106｜e 谓这｜chanwei 谓之｜ctx 者必凶如午运子年【谓这】岁冲运日主喜午而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109159｜e 进｜chanwei 者｜ctx 降亦无咎任氏曰冲【进】破也如子运午运谓｜lei 电子本讹｜yiju 两路 OCR 同读
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109166｜e 运｜chanwei 年｜ctx 冲进破也如子运午【运】谓之运冲岁日主喜｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109178｜e 关｜chanwei 头｜ctx 冲岁日主喜子要干【关】逢庚壬之进之干头｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109182｜e 之进｜chanwei 午｜ctx 喜子要干关逢庚壬【之进】之干头逢甲丙亦无｜lei 电子本讹｜yiju 看图定（放大复看）
 scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109202｜e 这干｜chanwei 之干｜ctx 子之干头遇丙戊午【这干】头遇庚壬亦有咎日｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109223｜e 这｜chanwei 之｜ctx 子之干头逢甲戊午【这】干头遇甲丙则吉如｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109233｜e 这｜chanwei 之｜ctx 头遇甲丙则吉如子【这】干头遇庚壬午之头｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109240｜e 之头｜chanwei 之干头｜ctx 子这干头遇庚壬午【之头】遇甲丙则凶如午运｜lei 电子本讹｜yiju 看图定（放大复看）
 scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109253｜e 这｜chanwei 之｜ctx 则凶如午运子年谓【这】岁冲运日主喜午要｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109287｜e 之头｜chanwei 之干头｜ctx 午之干头遇丙戊子【之头】遇庚壬九凶可类推｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109292｜e 九｜chanwei 必｜ctx 丙戊子之头遇庚壬【九】凶可类推何为和原｜lei 电子本讹｜yiju 看图定（放大复看）
 scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109306｜e 处｜chanwei 年｜ctx 为和原注如乙运庚【处】庚运乙则和日主喜｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109309｜e 乙则｜chanwei 乙年则｜ctx 注如乙运庚处庚运【乙则】和日主喜金则喜日｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109317｜e 喜｜chanwei 吉｜ctx 乙则和日主喜金则【喜】日主喜木则不吉子｜lei 电子本讹｜yiju 看图定（放大复看）
 scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109336｜e 顤早｜chanwei 土则｜ctx 年丑运子年日主喜【顤早】吉喜水则不吉任氏｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
 scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109355｜e 处｜chanwei 年｜ctx 和者合也如乙运庚【处】庚运乙年合而能化｜lei 电子本讹｜yiju 两路 OCR 同读
 scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109395｜e 干｜chanwei 者｜ctx 喜庚亦然所以喜庚【干】必要木金得地乙木｜lei 电子本讹｜yiju 两路 OCR 同读
@@ -965,7 +972,7 @@ scan 49｜chu 初学捷径·咸池｜shei 李雨田｜yao 咸池（此说）不�
 scan 49｜chu 初学捷径·羊刃｜shei 李雨田｜yao 引《三才分类粹言》：甲丙戊庚壬五阳干顺行，羊刃在卯午酉子；乙丁己辛癸五阴干逆行，羊刃在寅巳申亥，恰合禄前一位之说，故乙以寅、丁己以巳、辛以申、癸以亥为刃；「此说亦有理解，特并录之」（正表仍作乙辰丁未己未辛戌癸丑）
 scan 238｜chu 卷二书页九六｜shei 校者（小字）｜yao 「透而生财」之「财」字疑「印」字之误
 scan 453｜chu 卷四书页六五｜shei 袁树珊（珊按）｜yao 读此可知铁樵先生既知命，又善医也
-scan 210｜chu 卷二书页六八｜shei 任铁樵（正文）｜yao 「此铁樵自造」：癸巳 戊午 丙午 壬辰（袁序据此定任氏生于乾隆廿八年四月十八日辰时）
+scan 210｜chu 卷二书页六八｜shei 任铁樵（正文）｜yao 「此铁樵自造」：癸巳 戊午 丙午 壬辰（袁序据此推任氏生年：序第二页刻作「乾隆廿八年四月十八日辰时生」，第三页作「乾隆三十八年诞生」；癸巳为乾隆三十八年，序中「道光二十七年丁未…寿已七十有五」亦合三十八年，「廿」为刻误）
 
 ## limits（3 条）
 单字衍文（扫描本无、电子本多一两个字）OCR 两路都不稳，未穷举；整句以上的衍文（如若思按、电子本「（新增）」命例）已逐条核

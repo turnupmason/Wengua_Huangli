@@ -25,9 +25,11 @@ fail += [('初学捷径表', b) for b in bad]
 print('初学捷径表格复算：', '全合' if not bad else bad)
 
 B = json.load(open(f'{D}/B087-mingli-biaozhu.json', encoding='utf8'))
+M = json.load(open(f'{D}/B087-chanwei-mingli.json', encoding='utf8'))
+SCAN = {r['id']: r['scan_pillars'] for r in M['items'] if len(r['scan_pillars']) == 4}  # 扫描本看图读到的四柱优先
 n4 = nd = 0; dun = []
 for it in B['items']:
-    ps = it.get('pillars') or []
+    ps = SCAN.get(it['id']) or it.get('pillars') or []
     for p in ps:
         if p and p not in J60:
             fail.append(('非法干支', it['id'], p))
@@ -41,13 +43,16 @@ for it in B['items']:
 print(f'命例 {len(B["items"])} 条，四柱齐 {n4} 条，干支全合法' if not [f for f in fail if f[0] == '非法干支'] else '有非法干支')
 print('遁干不合（原书即如此，见复核）：', len(dun), [x[0] for x in dun][:40])
 
-M = json.load(open(f'{D}/B087-chanwei-mingli.json', encoding='utf8'))
+WUKE = {'B087-p049-1'}  # 扫描本原图首运即作戊辰（原书误刻），看图结论见 chanwei-mingli 的 diff
 for it in M['items']:
     L = it['scan_luck']
     if len(L) > 1:
         st = {(idx(b) - idx(a)) % 60 for a, b in zip(L, L[1:])}
         if st not in ({1}, {59}):
-            fail.append(('大运不连续', it['id'], L))
+            if it['id'] in WUKE:
+                print('原书大运误刻（不算失败）：', it['id'], ' '.join(L))
+            else:
+                fail.append(('大运不连续', it['id'], L))
 print('阐微本命例', len(M['items']), '条，大运连续性', '全合' if not [f for f in fail if f[0] == '大运不连续'] else '有误')
 
 K = json.load(open(f'{D}/B087-chanwei-jiaokan.json', encoding='utf8'))
