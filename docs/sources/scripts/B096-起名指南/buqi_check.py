@@ -161,6 +161,9 @@ print('⑤ 毛氏 20 字与 B093 书页49：不同处', [(i + 1, mao[i], m93[i])
 # ⑥ 2026-12-14 看图复核过的改字（books/B096/gaizi-fuhe.md），防回退
 grp = {x['正体']: x['异体'] for x in g}
 assert grp['話'] == ['諙'] and grp['减'] == ['減'], (grp['話'], grp['减'])
+# 2026-12-14 第二轮逐格对图（p140–p155 其余 13 页）改的 6 组
+FIX2 = {'鏟': '剗剷', '匆': '悤怱', '昆': '崑崐', '蕊': '蕋橤蘂', '視': '眂眎', '簪': '簮'}
+assert all(''.join(grp[k]) == v for k, v in FIX2.items()), {k: grp[k] for k in FIX2}
 jf1 = {x['简']: x['繁'] for x in jh['entries']}
 assert jf1['隶'] == ['隸'] and jf1['样'] == ['樣'], (jf1['隶'], jf1['样'])
 ja = J('B096-jiancha-all')['zi']
@@ -170,7 +173,7 @@ assert not any(t['类'].startswith('用字·繁体') for t in ja.get('隷', []))
 var_all = {c: x['正体'] for x in g for c in x['异体']}
 cross = sorted({f for x in jh['entries'] for f in x['繁'] if f in var_all})
 assert cross == ['閤'], cross
-print('⑥ 复核改字 4 处在位（話〔諙〕、减〔減〕、隶〔隸〕、样〔樣〕）；简化字总表繁体与异体表淘汰字交叉只「閤」一字（两表原印如此）')
+print('⑥ 复核改字在位（話〔諙〕、减〔減〕、隶〔隸〕、样〔樣〕；第二轮对图 6 组 鏟匆昆蕊視簪）；简化字总表繁体与异体表淘汰字交叉只「閤」一字（两表原印如此）')
 
 # S2 覆盖：盘点 B096.md 第三节覆盖表 p001–p159 每页恰好一行，且与 coverage_table.py 汇出的行一一相同
 import re, subprocess, sys
