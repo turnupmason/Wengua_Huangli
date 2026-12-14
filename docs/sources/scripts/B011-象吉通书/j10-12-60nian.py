@@ -255,7 +255,7 @@ for g, y in Y.items():
             if st == '不齐':
                 oddrows.append(f'{g}{L_}（{len(vals)}格）')
             rec[kd][L_] = {'vals': vals, 'status': st, '段': para}
-    rec['捉财捉煞帝星'] = {'raw': [t for z in zhuo for t in z[1]], 'status': '竖排行名逐字分行，原格照录', '段': zhuo[0][2] if zhuo else ''}
+    rec['捉财捉煞帝星'] = {'raw': [t for z in zhuo for t in z[1]], 'status': '竖排行名逐字分行，原格存 raw（行名已识别，非疑误）', '段': zhuo[0][2] if zhuo else ''}
     YJ[g] = rec
 
 # 可推行复算
@@ -349,7 +349,7 @@ C.dump('B011-j10-12-60nian-24shan', obj, L)
 obj2 = {'_source': C.SRC + '；卷十一 逐年「开山立向修方月家紧要吉神定局」「…凶神定局」', '_review': C.REVIEW,
         '_script': 'docs/sources/scripts/B011-象吉通书/j10-12-60nian.py',
         '_note': '每年 吉神/凶神 两表，行名→vals（正月至十二月；乙丙丁奇星为立春…冬至八节）。status：齐／不齐（OCR 丢格或串格，vals 为残存格）／多行格（阴府、月克山每月两三字分行，照存）。'
-                 '「捉财捉煞帝星」行名竖排逐字分行，原格照录在 raw。值为九宫（中乾兑…）、二十四山或干支；OCR 改字见 VFIX。',
+                 '「捉财捉煞帝星」行名竖排逐字分行，原格存在 raw。值为九宫（中乾兑…）、二十四山或干支；OCR 改字见 VFIX。',
         'selfcheck': {'推法复算': dchk, '规律众数': pattern, '不齐行': oddrows}, 'years': YJ}
 L = [f'# B011 卷十一 六十年月家紧要吉凶神定局', f'# {C.REVIEW}；机读版 B011-j10-12-60nian-yuejia.json；脚本 {obj2["_script"]}', '']
 for g, r in YJ.items():
