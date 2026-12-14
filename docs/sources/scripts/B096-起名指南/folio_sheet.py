@@ -18,10 +18,12 @@ print('sha256', hashlib.sha256(raw).hexdigest())
 print('pages', doc.page_count)
 print('text-layer pages', [i + 1 for i, p in enumerate(doc) if len(p.get_text().strip()) >= 50])
 
-try:
-    font = ImageFont.truetype('msyh.ttc', 28)
-except OSError:
-    font = ImageFont.load_default()
+for f in ('msyh.ttc', '/System/Library/Fonts/Supplemental/Arial.ttf', '/System/Library/Fonts/Helvetica.ttc'):  # Windows／Mac
+    try:
+        font = ImageFont.truetype(f, 28)
+        break
+    except OSError:
+        font = ImageFont.load_default()
 strips = []
 for i, pg in enumerate(doc, 1):
     r = pg.rect

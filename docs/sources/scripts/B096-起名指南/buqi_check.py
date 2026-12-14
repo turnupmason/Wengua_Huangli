@@ -158,4 +158,30 @@ for k, s in OTHER.items():
     print(f'⑤ 孔氏 50 字与 {k}：不同处', [(i + 1, kong[i], s[i]) for i in range(50) if kong[i] != s[i]])
 m93 = '立显荣朝士文方运际祥祖恩贻泽运世代永承昌'
 print('⑤ 毛氏 20 字与 B093 书页49：不同处', [(i + 1, mao[i], m93[i]) for i in range(20) if mao[i] != m93[i]])
+# ⑥ 2026-12-14 看图复核过的改字（books/B096/gaizi-fuhe.md），防回退
+grp = {x['正体']: x['异体'] for x in g}
+assert grp['話'] == ['諙'] and grp['减'] == ['減'], (grp['話'], grp['减'])
+jf1 = {x['简']: x['繁'] for x in jh['entries']}
+assert jf1['隶'] == ['隸'] and jf1['样'] == ['樣'], (jf1['隶'], jf1['样'])
+ja = J('B096-jiancha-all')['zi']
+assert '語' not in ja and '様' not in ja and '諙' in ja and '樣' in ja
+assert not any(t['类'].startswith('用字·繁体') for t in ja.get('隷', [])), '隷 是淘汰异体，不应再标繁体'
+# 本书两份国家规范表互核：简化字总表括号内繁体不应是异体字表的淘汰字；唯一例外「閤」两表都明印（p129 合〔閤〕、p143 閣〔閤〕）
+var_all = {c: x['正体'] for x in g for c in x['异体']}
+cross = sorted({f for x in jh['entries'] for f in x['繁'] if f in var_all})
+assert cross == ['閤'], cross
+print('⑥ 复核改字 4 处在位（話〔諙〕、减〔減〕、隶〔隸〕、样〔樣〕）；简化字总表繁体与异体表淘汰字交叉只「閤」一字（两表原印如此）')
+
+# S2 覆盖：盘点 B096.md 第三节覆盖表 p001–p159 每页恰好一行，且与 coverage_table.py 汇出的行一一相同
+import re, subprocess, sys
+md = (ROOT / 'docs/sources/books/B096.md').read_text(encoding='utf-8')
+rows = re.findall(r'^\| (p\d{3}) \|.*$', md, flags=re.M)
+assert rows == [f'p{i:03d}' for i in range(1, 160)], '覆盖表页号不连续或有重复'
+gen = subprocess.run([sys.executable, '-X', 'utf8', str(HERE / 'coverage_table.py'), str(ROOT)], capture_output=True, text=True, check=True).stdout
+gl = [l for l in gen.splitlines() if re.match(r'^\| p\d{3} \|', l)]
+ml = [l for l in md.splitlines() if re.match(r'^\| p\d{3} \|', l)]
+assert gl == ml, '盘点覆盖表与分段稿覆盖清单不一致，先重跑 coverage_table.py'
+blank = [l.split(' | ')[0][2:] for l in ml if '已录' not in l and '无知识点' not in l]
+assert not blank, f'有页未标已录／无知识点：{blank}'
+print(f'S2 覆盖：159/159 页各一行，与分段稿清单逐行相同，每页标「已录」或「无知识点」；漏页 0')
 print('全部断言通过')
