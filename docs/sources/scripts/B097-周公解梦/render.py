@@ -2,11 +2,56 @@
 B097《周公解梦》：由 docs/sources/data/B097-zhougong.json 生成
   docs/dianji/B097-表.md（全书逐条，按门类；典籍频道「全部表格」）
 并在终端印出逐门类盘点表（门类、条数、吉凶、起止原句），抄进 docs/sources/books/B097.md。
-  python -X utf8 -I docs/sources/scripts/B097-周公解梦/render.py
+  python -X utf8 -I docs/sources/scripts/B097-周公解梦/render.py [输出路径]
+不给输出路径就写 docs/dianji/B097-表.md；给路径（如草稿区）可先比对再覆盖。
+原句后的旁注（NOTE）是典籍频道现行页面上的读者注（第三轮 J-17 起陆续加），2026-12-14 照现行页面收进本脚本，
+重跑与现行页面逐字一致；疑误核定的新结论见 docs/sources/data/B097-zhougong-yiwu.json，改旁注等创始人定。
 """
-import json
+import json, sys
 from collections import Counter
 from pathlib import Path
+
+# 现行页面旁注：原句 → 注（不含括号）
+NOTE = {
+    '天愈铙益寿命吉': '字义不明',
+    '失去冠帽去退职': '「去」疑为「主」',
+    '笏硫忧凶三不祥': '字义不明',
+    '裁衣著孛衣皆吉': '字义不明',
+    '众人著紫主情毙': '字义不明',
+    '旗旛竟出主疾病': '「竟」疑为「竞」',
+    '与人与斫大吉庆': '字义不明；「与人与斫」疑为「与人相斫」，待有别的本子佐证',
+    '钟磐有声远人来': '「磐」疑为「磬」',
+    '钟豉大鸣福禄至': '「豉」疑为「鼓」',
+    '见鼓不呜凶必至': '「呜」疑为「鸣」',
+    '死央瓦落妇争斗': '字义不明',
+    '入仓库中大吉昂': '「昂」疑为「昌」',
+    '自吹臼中妻妾亡': '「吹」疑为「炊」',
+    '铅与钖者主得财': '「钖」疑为「锡」',
+    '寻丝绢主进入口': '「入」疑为「人」',
+    '毛肩忽持官事至': '字义不明',
+    '棳盆脱底主财散': '字义不明',
+    '缓印改迁生贵子': '「缓」疑为「绶」',
+    '老君真入皆主吉': '「入」疑为「人」',
+    '人砍头脑中二吉': '字义不明',
+    '手措折者主子病': '「措」疑为「指」',
+    '杀猪豖者大吉利': '「豖」疑为「豕」',
+    '入狱爱灾主荣贵': '「爱」疑为「受」',
+    '枷销临身疾病至': '「销」疑为「锁」',
+    '禾苗豊熟富贵长': '「豊」即「丰」',
+    '手中把榖主福禄': '「榖」即「谷」',
+    '得禾榖者主大吉': '「榖」即「谷」',
+    '乔麦面饼官事迁': '「乔」疑为「荞」',
+    '涓麹必主枉屈事': '字义不明',
+    '众人闱炉和合吉': '「闱」疑为「围」',
+    '蛇蛟人主得大财': '「蛟」疑为「咬」',
+    '鹤驾车主征代事': '「代」疑为「伐」',
+    '蚤飞不茧主小吉': '「蚤」疑为「蚕」',
+    '蜓蚰主有小财吉': '「蜓」疑为「蜒」',
+    '蝇汸人衣必有谗': '「汸」疑为「污」',
+    '蝼蝈主有不明事': '「蝈」疑为「蛄」',
+}
+
+MEN_NOTE = {'田园五榖耕种': '田园五榖（谷）耕种'}  # 现行页面门类标题的读者注
 
 root = Path(__file__).resolve().parents[3]
 d = json.loads((root / 'sources/data/B097-zhougong.json').read_text(encoding='utf-8'))
@@ -19,10 +64,10 @@ for i, m in enumerate(order, 1):
     g = [e for e in es if e['men'] == m]
     c = Counter(e['jx'] for e in g)
     rows.append(f"| {m} | {len(g)} | {c['吉']} | {c['凶']} | {c['平']} | {g[0]['ju']}（¶{g[0]['line']}） | {g[-1]['ju']}（¶{g[-1]['line']}） |")
-    out += [f'## {i}. {m}（{len(g)} 条）', '', '| 原句 | 吉凶 |', '|---|---|']
-    out += [f"| {e['ju']} | {e['jx']} |" for e in g]
+    out += [f'## {i}. {MEN_NOTE.get(m, m)}（{len(g)} 条）', '', '| 原句 | 吉凶 |', '|---|---|']
+    out += [f"| {e['ju']}{'（' + NOTE[e['ju']] + '）' if e['ju'] in NOTE else ''} | {e['jx']} |" for e in g]
     out.append('')
-(root / 'dianji/B097-表.md').write_text('\n'.join(out), encoding='utf-8')
+(Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'dianji/B097-表.md').write_text('\n'.join(out), encoding='utf-8')
 c = Counter(e['jx'] for e in es)
 print('\n'.join(rows))
 print(f"| 合计 | {len(es)} | {c['吉']} | {c['凶']} | {c['平']} | | |")
