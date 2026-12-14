@@ -177,10 +177,35 @@ def orig(n, title, pdf, page, row, col, now):
 
 
 GN = ['初', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一']
-Y, MD_CELL, done = [], [], {}
+# ── 2026-12-14 逐格看图后改判（编号→kind, 值, 依据；印面读法见 seen.tsv）──
+RD = '看图定：原录误读，据印面改'
+OVR = {c: ('read', v, RD) for c, v in {
+    'C144': '42分', 'C147': '41分', 'C149': '21分', 'C150': '22分', 'C155': '22分', 'C159': '3度56分', 'C160': '56分',
+    'C161': '51分', 'C162': '51分', 'C163': '12分', 'C167': '5分', 'C168': '31分', 'C174': '41分', 'C175': '41分',
+    'C176': '41分', 'C170': '38分', 'C171': '0度54分', 'C181': '12分', 'C187': '11分', 'C191': '57分', 'C196': '42分',
+    'C197': '10度56分', 'C200': '32分', 'C211': '11分', 'C203': '2度16分', 'C212': '31分', 'C078': '21分', 'C214': '46分',
+    'C206': '27度30分', 'C115': '31分', 'C216': '21分', 'C116': '21分', 'C222': '31分', 'C223': '27分', 'C208': '28度41分',
+    'C225': '52分', 'C209': '12分', 'C210': '3度45分', 'C228': '12分', 'C232': '23分', 'C233': '32分', 'C087': '12分',
+    'C236': '24度22分', 'C241': '32分', 'C238': '36度15分', 'C244': '2度42分', 'C239': '24度22分', 'C250': '31分',
+    'C252': '11分', 'C255': '51分', 'C256': '51分', 'C258': '52分'}.items()}
+OVR['C207'] = ('read', '14度57分', '看图定：印面度位只「十四」，原录34度系据上下文补「三」；刊误另见下条')
+OVR['C065'] = ('read', '11度50分', '已看印本 22 倍放大图：「十一度五十分」，「五十」下直接「分」，无「六」；原读五十六误，与对称位四宮22度11度50分相合')
+OVR['C192'] = ('tui', '36分', '印面「初度三十」下只见一长横，无「五」之竖与横折，可断非35；残画近「一」或省点之「六」，按链式与对称位推作36分')
+OVR['C130'] = (None, None, '两读仍并存')
+OVR['C124'] = (None, None, '秒位形近「二十一」，与本页「三十」写法不合，三读并存')
+OVR['C237'] = (None, None, '刻挤，似「三十二度一十三分」，亦不能排除「三十三度十二分」，两说并存')
+OVR = {'B033-' + k: v for k, v in OVR.items()}
+def ovr(cid, kind, val, basis):
+    if cid not in OVR:
+        return kind, val, basis
+    k, v, b = OVR[cid]
+    return (k or kind), (v or val), (b + '；' + basis if k is None else b + '（原判：%s %s）' % (KIND[kind], val or '—'))
+Y, MD_CELL, done, KEYS, NOW = [], [], {}, {}, {}
 for i, (key, q, g, d, kind, val, basis) in enumerate(CELL, 1):
     n, title, pdf, page, row, col, now = locate(key, g, d, q)
     cid = 'B033-C%03d' % i
+    kind, val, basis = ovr(cid, kind, val, basis)
+    KEYS[cid], NOW[cid] = '%s|%d|%d|%s' % (key, g, d, q), now
     old = orig(n, title, pdf, page, row, col, now)
     done.setdefault((title, q, g, d), []).append((cid, kind, val))
     if kind != 'bu':
@@ -192,6 +217,8 @@ OTHERPAGE = {}
 for j, (n, title, pdf, page, row, col, kind, val, basis) in enumerate(OTHER, k0 + 1):
     cid = 'B033-C%03d' % j
     now = cell_of(n, title, pdf, page, row, col)
+    NOW[cid] = now
+    kind, val, basis = ovr(cid, kind, val, basis)
     old = orig(n, title, pdf, page, row, col, now)
     Y.append(dict(id=cid, file=n, table=title, pdf=pdf, page=page, row=row, col=col, kind=kind, value=val, old=old, basis=basis))
     MD_CELL.append((cid, '%s %s %s' % (title, row, col), 'p%d-%d' % (pdf, page), old, kind, val, basis))
@@ -211,14 +238,54 @@ for title, q, gd, printed, pdf, page, e1, e2, e3, verdict in arb:
         n, t2, pdf2, page2, row, col, now = locate(inv[title], g, d, q)
         nauto += 1
         cid = 'B033-C%03d' % (k0 + len(OTHER) + nauto)
+        KEYS[cid], NOW[cid] = '%s|%d|%d|%s' % (inv[title], g, d, q), now
         basis = ('三路证据与印本差 1 个末位单位，属原表舍入' if verdict.startswith('差 1') else '印本合近邻平滑，对称位差 1–2，疑对称位舍入') + '（arbiter：%s）' % verdict
-        Y.append(dict(id=cid, file=n, table=t2, pdf=pdf2, page=page2, row=row, col=col, kind='liang', value=alt, old=now, basis=basis))
-        MD_CELL.append((cid, '%s %s %s' % (title, gd, q), 'p%s-%s' % (pdf, page), printed, 'liang', alt, basis))
-        done[(title, q, g, d)] = [(cid, 'liang', alt)]
+        kind, val, basis = ovr(cid, 'liang', alt, basis)
+        if kind != 'bu':
+            Y.append(dict(id=cid, file=n, table=t2, pdf=pdf2, page=page2, row=row, col=col, kind=kind, value=val, old=now, basis=basis))
+        MD_CELL.append((cid, '%s %s %s' % (title, gd, q), 'p%s-%s' % (pdf, page), printed, kind, val, basis))
+        done[(title, q, g, d)] = [(cid, kind, val)]
     else:
         left.append((title, q, gd, verdict))
 if left:
     print('arbiter 行未裁定：', *left, sep='\n  '); raise SystemExit(1)
+
+# ── 2026-12-14 逐格看图新增（编号接续）：J＝加減立成格，O＝其他表格 ──
+EXTRA = [
+    ('J', '水一', '加減差', 3, 1, 'read', '42分', IMG + '「四十二分」（十下两横），与加減分相合；原录43误'),
+    ('J', '火一', '比敷分', 0, 6, 'read', '0分10秒', IMG + '「○分一十秒」（右行「一十」，左行只「秒」），前各度8、6、4秒步长2'),
+    ('J', '火二', '遠近度', 7, 9, 'read', '41分', IMG + '「四十一分」（四下「土」形，十下一横）；原录42误'),
+    ('J', '木二', '加減差', 5, 23, 'read', '31分', IMG + '45 倍：「三十一分」，十下只一长横'),
+    ('J', '土一', '加減分', 0, 27, 'read', '6分', IMG + '二十七度「六分」、二十八度「五分」，原录互换；39→44→50→55与之相合'),
+    ('J', '土一', '加減分', 0, 28, 'read', '5分', IMG + '同上'),
+    ('J', '火二', '加減差', 3, 7, 'read', '28分', IMG + '「二十八分」（十上只两横）；原录38系据链式补读'),
+    ('J', '火二', '加減差', 3, 7, 'kan', '38分', IMG + '「二十八分」；据本书他处改作：六度24分＋加減分14＝38，八度32度53分＝38＋15；对称位八宮二十三度印三十八分'),
+    ('J', '火一', '比敷分', 1, 29, 'read', '13分27秒', IMG + '「十三分二十七秒」（右「二十」左「七」），与十宮一度同'),
+    ('J', '火二', '加減差', 8, 12, 'kan', '34度57分', IMG + '「十四度五十七分」，度位脱「三」；前后格三十三、三十五度可证'),
+    ('O', 'zhongxing', '日五星中行零年立成', 1, 115, '九年', '火星自行度', 'read', '1宮1度58分', IMG + '35 倍：「宮」上只一道长横，其上短画是栏线虚线；印「一宮一度五十八分」，原录二宮误'),
+    ('O', 'weidu', '金星黃道南北緯度立成', 4, 19, '二十四度', '八度', 'read', '1度19分', IMG + '「一度一十九分」（十位一横加十；上两格「二十二」十位两横清楚）'),
+    ('O', 'weidu', '金星黃道南北緯度立成', 4, 25, '八十一度', '四十四度', 'read', '1度13分', IMG + '「一度一十三分」（十位一横；上格「二十五」两横清楚）；p29 同格印1度15分，两页仍差2分'),
+    ('O', 'weidu', '水星黃道南北緯度立成', 4, 32, '四十二度', '二十八度', 'read', '2度16分', IMG + '「二度一十六分」（分上为「六」非三横），与p36同格相同'),
+    ('O', 'weidu', '水星黃道南北緯度立成', 4, 37, '八十一度', '三十四度', 'tui', '3度12分', IMG + '分上似两短横，上横与度字末笔粘连，倾向「一十二」；p41 同格清楚作3度12分，据推'),
+    ('O', 'weidu', '水星黃道南北緯度立成', 4, 40, '九十九度', '二十二度', 'read', '2度15分', IMG + '「二度一十五分」（度字捺尾与十位分开，十位一横加十）'),
+]
+for j, e in enumerate(EXTRA, len(MD_CELL) + 1):
+    cid = 'B033-C%03d' % j
+    if e[0] == 'J':
+        _, key, q, g, d, kind, val, basis = e
+        n, title, pdf, page, row, col, now = locate(key, g, d, q)
+        KEYS[cid] = '%s|%d|%d|%s' % (EQN[key], g, d, q)
+        name = '%s %s宮%d度 %s' % (title, GN[g], d, q)
+        done.setdefault((title, q, g, d), []).append((cid, kind, val))
+    else:
+        _, n, title, pdf, page, row, col, kind, val, basis = e
+        now = cell_of(n, title, pdf, page, row, col)
+        name = '%s %s %s' % (title, row, col)
+        OTHERPAGE.setdefault((pdf, page), []).append((cid, kind))
+    NOW[cid] = now
+    old = orig(n, title, pdf, page, row, col, now)
+    Y.append(dict(id=cid, file=n, table=title, pdf=pdf, page=page, row=row, col=col, kind=kind, value=val, old=old, basis=basis))
+    MD_CELL.append((cid, name, 'p%d-%d' % (pdf, page), old, kind, val, basis))
 
 # ── 逐页存疑逐条（data/B033-pages.md 存疑栏）──
 VOL = {'第一册': 1, '第二册': 2, '第三册': 3, '第四册': 4}
@@ -327,7 +394,7 @@ MAN.update({'1110-6': ('wu', '已看图，「三宮二十五度三十四分」�
             '1110-7': ('wu', '已看图，「二十一」清楚；他星两步差≤1分，此步差9分，无他本可核'),
             '1114-2': ('liang', '印「十七度七分」；按闰年步长应为17度17分，两说并存'),
             '2062-1': ('bu', '字挤，读45分合加減分链'), '2081-1': ('bu', '字挤，读32分合链式'),
-            '2095-2': ('bu', '原记不成立：四宮0度印「十度二十二分」（原录11度22分系误读，已改），五度9度54分与链合（见第三节）'),
+            '2095-2': ('bu', '看图定：四宮0度印「十度二十二分」（原录11度22分系误读，已改），五度9度54分与链合，印本不误（旧记见第三节）'),
             '2107-1': ('read', R1), '2108-2': ('read', R1),
             '2096-1': ('kan', '见格级火星第一比敷分三宮6、8、10度'), '2093-2': ('kan', '见格级火星第一比敷分二宮19度'),
             '2099-3': ('kan', '见格级火星第一比敷分八宮1、2度')})
@@ -358,6 +425,31 @@ def auto(t):
     return None
 
 
+# 2026-12-14 看图后改判的逐条（原记所述与印面不合者）
+SEE = '看图定（见格级）'
+MAN.update({
+    '1010-1': ('bu', '印本作「刺」，与 docx 同；原记「剌」系误认，无异文'),
+    '1084-1': ('bu', '印本作「却」，与 docx 同；原记「卻」系误认，无异文'),
+    '1115-2': ('read', '印本作一宮，原录二宮误读，已改（见格级）'),
+    '2011-1': ('bu', '印本作「十七分」，数值无误'),
+    '2029-2': ('read', '加減分二十七、二十八度原录互换，已改（见格级）'),
+    '2052-1': ('read', SEE), '2071-1': ('read', SEE), '2071-2': ('read', SEE), '2081-1': ('read', SEE),
+    '2088-3': ('read', SEE), '2092-3': ('read', SEE), '2093-1': ('read', SEE), '2103-1': ('read', SEE),
+    '2104-1': ('read', SEE), '2105-1': ('read', SEE), '2106-3': ('read', SEE), '2108-1': ('read', SEE),
+    '2112-1': ('read', SEE), '2112-2': ('kan', '印本作二十八分（原录38系补读，已改为照印本），按链式应作38分（见格级）'),
+    '2117-1': ('read', SEE), '2122-2': ('read', SEE), '3003-1': ('read', SEE), '3018-2': ('read', '初度印24度22分（原录23误，见格级），一度45分与链合'),
+    '3025-1': ('bu', '加減分印「十二分」承上二度，即2度12分，与加減差13度57分→11度45分相合，无出入'),
+    '3026-2': ('bu', '加減分印「十二分」承上二度，即2度12分，与11度45分→13度57分相合，无出入'),
+    '3034-2': ('read', SEE), '3038-1': ('read', SEE), '3038-2': ('read', SEE), '3039-3': ('read', SEE),
+    '4019-1': ('read', '印本作1度19分，原录1度29分误读，已改（见格级）'),
+    '4019-2': ('wu', '已看 36 倍：三横之首与度字捺尾相连，「三」「二」两可，无他本可核'),
+    '4025-1': ('read', '印本作1度13分，原录1度23分误读，已改（见格级）'),
+    '4029-2': ('liang', '两页同格 p25 印1度13分、p29 印1度15分，两说并存'),
+    '4036-2': ('read', 'p32 印2度16分，原录2度13分误读，已改；两页相同'),
+    '4037-3': ('tui', '印面倾向3度12分，与p41同，据推改（见格级）'), '4041-1': ('bu', '本页3度12分，与p37同格相同'),
+    '4040-1': ('read', '印本作2度15分，原录2度25分误读，已改（见格级）'),
+    '4121-2': ('bu', '印本如此（經緯時一组、時緯經七组），不断定含义'),
+})
 MD_PAGE, unk = [], []
 for vol, page, content, text in rows:
     for k, s in enumerate(split(text), 1):
@@ -379,6 +471,28 @@ for vol, page, content, text in rows:
 if unk:
     print('未裁定条目：', *unk, sep='\n  '); raise SystemExit(1)
 
+# 看图记录（seen.tsv：编号\t印面读作\t备注），逐格逐条补「已看」
+SEEN = {}
+if os.path.exists(os.path.join(HERE, 'seen.tsv')):
+    for l in open(os.path.join(HERE, 'seen.tsv'), encoding='utf8'):
+        if l.strip() and not l.startswith('#'):
+            a = l.rstrip('\n').split('\t') + ['', '']
+            SEEN[a[0]] = a[1], a[2]
+sb = lambda i, b: ('已看印本：%s%s。' % (SEEN[i][0], '；' + SEEN[i][1] if SEEN[i][1] else '') + b) if i in SEEN else b
+MD_CELL = [x[:6] + (sb(x[0], x[6]),) for x in MD_CELL]
+MD_PAGE = [x[:4] + (sb(x[0], x[4]),) for x in MD_PAGE]
+for y in Y:
+    y['basis'] = sb(y['id'], y['basis'])
+if os.environ.get('B033_LOOK'):  # 还没看图的格与条，供逐格看图
+    with open(os.environ['B033_LOOK'], 'w', encoding='utf8') as w:
+        for x in MD_CELL:
+            if '已看' not in x[6]:
+                v, pg = re.match(r'p(\d)-(\d+)', x[2]).groups()
+                w.write('\t'.join([x[0], v, pg, x[1], str(x[3]), str(NOW.get(x[0], '')), (lambda k: EQN.get(k.split('|')[0], k.split('|')[0]) + k[k.find('|'):] if k else '')(KEYS.get(x[0], ''))]) + '\n')
+        for x in MD_PAGE:
+            if '已看' not in x[4] and '见格级' not in x[4]:
+                v, pg = re.match(r'p(\d)-(\d+)', x[1]).groups()
+                w.write('\t'.join([x[0], v, pg, x[2], '', '', '']) + '\n')
 json.dump(Y, open(os.path.join(HERE, 'yiwu_cells.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 os.makedirs(BOOKS, exist_ok=True)
 esc = lambda s: str(s).replace('|', '／')
@@ -400,6 +514,9 @@ L += ['| %s | %s | %s | %s | %s |' % (a, b, esc(c), KIND[d], esc(e)) for a, b, c
 L += ['', '## 三、更正 data/B033-pages.md 旧记', '',
       '- p2-95 ②「火星第一 四宮五度 九度五十四分 应作 10度54分」不成立：四宮0度印「十度二十二分」，原录 11度22分 系误读（B033-C%03d），五度 9度54分 与链合，印本不误。' % (1 + [c[:5] for c in CELL].index(('火一', '加減差', 4, 0, 'read'))),
       '- p2-107／p2-109「火星第二 一宮十五至二十一度、二宮初至六度度数印本系统偏低 1 度」不成立：印本作十一度、十二度……，原录各少 1 度，已按 read 改正。',
-      '- 以上两条以本文件为准；pages.md 存疑栏保留原记，不另改。', '']
+      '- p2-120／p2-121／p2-122「十宮、九宮比对称位高 1 度」：系一宮、二宮一侧原录少 1 度，改后两侧相合。',
+      '- 「底本刊误」节 p003（金星第一 一宮八度）、p034（水星第一 二宮五度）两条：看图印本即作一十二分、三十一分，系原录误读，非刊误。',
+      '- p4-121「其余六组」：看图为七组（磨羯至巨蟹每宮一组）。',
+      '- 以上各条 2026-12-14 已在 pages.md 原处改写或加注；本节留原记。', '']
 open(os.path.join(BOOKS, 'yiwu.md'), 'w', encoding='utf8').write('\n'.join(L))
 print('格级', len(MD_CELL), cnt(MD_CELL, 4), '逐条', len(MD_PAGE), cnt(MD_PAGE, 3), 'yiwu_cells', len(Y))

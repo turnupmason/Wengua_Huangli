@@ -2,7 +2,7 @@
 # 用法：python -X utf8 -P -E selfcheck.py [--list]  （--list 列出每条不合；默认只出汇总）
 # 查五类：①格数与「?」格；②加減差立成的差分链（相邻两度之差＝加減分）与对称（x 与 360−x 同值）；
 # ③日五星、太陰平行立成的等差（總年每 30 年、零年平年／闰年、月分、日分、日躔交宮初日）与卷一算法（日率×日数）互推；
-# ④緯度、交食、昼夜表的二阶差分离群格；⑤星表等第与名目合法、七曜循环、宿名合法。
+# ④緯度、交食、昼夜表的二阶差分离群格；⑤星表等第与名目合法、七曜循环、宿名合法；⑥每个核定格、每条存疑都已看图（断言）。
 import sys, os, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P 不加脚本目录
 from b033lib import *
@@ -201,7 +201,28 @@ dups = [k for k, v in seen.items() if v > 1 and '新譯' not in k]
 inv = sum(1 for a, b in zip(lons, lons[1:]) if None not in (a[0], b[0]) and b[0] < a[0])
 note('⑤星表', '星 %d｜等第／緯向不合 %d｜像星名重出 %d（%s）｜经度倒序 %d 处' % (n, bad, len(dups), '、'.join(dups), inv))
 
+# ⑥ 每个核定格、每条存疑都已看图（yiwu.md 依据栏有「已看」，逐条或「见格级」；JSON 片段 yiwu 依据有「已看」）
+MD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'books', 'B033', 'yiwu.md')
+unseen = []; nc = np_ = 0
+for l in open(MD, encoding='utf8'):
+    x = [c.strip() for c in l.strip().strip('|').split('|')]
+    if l.startswith('| B033-C'):
+        nc += 1
+        if '已看' not in x[6]: unseen.append(x[0])
+    elif l.startswith('| B033-Y'):
+        np_ += 1
+        if '已看' not in x[4] and '见格级' not in x[4]: unseen.append(x[0])
+nj = 0
+for n in NAMES:
+    for t in load(n)['tables']:
+        for f in t['fragments']:
+            for y in f.get('yiwu', []):
+                nj += 1
+                if '已看' not in y.get('basis', ''): unseen.append('%s %s %s %s' % (n, y.get('id'), y.get('row'), y.get('col')))
+note('⑥看图', '格级 %d、逐条 %d、JSON 片段 yiwu %d；未看图 %d%s' % (nc, np_, nj, len(unseen), ('（' + '、'.join(unseen[:20]) + '）') if unseen else ''))
+
 for sec, lines in REPORT.items():
     print('##', sec)
     for l in lines:
         print('  ', l)
+assert not unseen, '有核定格未看图：%d' % len(unseen)

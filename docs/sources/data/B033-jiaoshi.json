@@ -1309,7 +1309,7 @@
        "39分29秒"
       ]
      ],
-     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group) then 時緯經 ×6, last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals."
+     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group, beside 各宮初) then 時緯經 ×7 (one per sign; image-checked p121, 2026-12-14), last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals."
     },
     {
      "pdf": 4,
@@ -1566,7 +1566,7 @@
        "42分27秒"
       ]
      ],
-     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group) then 時緯經 ×6, last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals.",
+     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group, beside 各宮初) then 時緯經 ×7 (one per sign; image-checked p121, 2026-12-14), last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals.",
      "read_fix": [
       {
        "row": "十三",
@@ -1677,7 +1677,7 @@
        "39分13秒"
       ]
      ],
-     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group) then 時緯經 ×6, last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals."
+     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group, beside 各宮初) then 時緯經 ×7 (one per sign; image-checked p121, 2026-12-14), last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals."
     }
    ]
   },

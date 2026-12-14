@@ -3244,7 +3244,7 @@
        "1度42分",
        "1度39分",
        "1度31分",
-       "1度29分",
+       "1度19分",
        "1度9分",
        "0度49分"
       ],
@@ -3309,7 +3309,17 @@
        "0度45分"
       ]
      ],
-     "notes": "Leaf 9a (版心 九). Rows 自行定度 初度..四十二度 step 3 (15 rows). Header 小輪心定度 spans 初度..四度. Bottom label row: 北 under 二度; 黃 under 八度, 道 under 十度. In 十二度 column rows 三十九度、四十二度 are boxed by a thick rule (sign change)."
+     "notes": "Leaf 9a (版心 九). Rows 自行定度 初度..四十二度 step 3 (15 rows). Header 小輪心定度 spans 初度..四度. Bottom label row: 北 under 二度; 黃 under 八度, 道 under 十度. In 十二度 column rows 三十九度、四十二度 are boxed by a thick rule (sign change).",
+     "read_fix": [
+      {
+       "row": "二十四度",
+       "col": "八度",
+       "read_as": "1度29分",
+       "now": "1度19分",
+       "how": "read",
+       "yiwu": "B033-C272"
+      }
+     ]
     },
     {
      "pdf": 4,
@@ -4220,7 +4230,7 @@
        "printed": "6度12分",
        "verdict": "liang",
        "ying_zuo": "6度22分",
-       "basis": "分字残，亦可读「二十二」；本列63→69度6度39分→4度4分，两读皆不平滑，原表此处或有误",
+       "basis": "已看印本：六十六度行／十六度：「六度□十二分」；十位处度字捺尾下另有一短横（左连一竖成ㄷ形），其下为「干」形（一横加十）。本页「一十」作一横加十、「二十」作两横加十，此格形近「二十」；看不清（倾向「二十」）：倾向读6度22分，异于原值6度12分、同另说C130；ㄷ形笔画若属捺尾则为6度12分。两读仍并存；分字残，亦可读「二十二」；本列63→69度6度39分→4度4分，两读皆不平滑，原表此处或有误",
        "yiwu": "B033-C130"
       }
      ]
@@ -4391,11 +4401,21 @@
        "2度17分",
        "2度1分",
        "1度40分",
-       "1度23分",
+       "1度13分",
        "0度48分"
       ]
      ],
-     "notes": "Leaf 12a (版心 十二). Row labels reprinted (四十二度..八十一度 step 3). Top label 黃|道 over 四十/四十二度; bottom 北 under 三十八度. Thick staircase rule (南/北 change) from 三十四度 r48/51 to 三十八度 r42/45 and 三十二度 r54/57."
+     "notes": "Leaf 12a (版心 十二). Row labels reprinted (四十二度..八十一度 step 3). Top label 黃|道 over 四十/四十二度; bottom 北 under 三十八度. Thick staircase rule (南/北 change) from 三十四度 r48/51 to 三十八度 r42/45 and 三十二度 r54/57.",
+     "read_fix": [
+      {
+       "row": "八十一度",
+       "col": "四十四度",
+       "read_as": "1度23分",
+       "now": "1度13分",
+       "how": "read",
+       "yiwu": "B033-C273"
+      }
+     ]
     },
     {
      "pdf": 4,
@@ -5627,11 +5647,21 @@
        "2度39分",
        "2度40分",
        "2度30分",
-       "2度13分",
+       "2度16分",
        "1度26分"
       ]
      ],
-     "notes": "Leaf 15b. No row-label column; rows 初度..四十二度 step 3 (carried from p31). Labels: 南 over 二十四度 (top); 北 under 二十六度 (bottom). Thick staircase rule (南/北 boundary) from 三十/二十八度 between r9 and r12, down-right through 二十六度 r15/18, 二十四度 r18/21, 二十二度 r18/21, 二十度 r21/24, 十八度 r24/27, 十六度 r27/30 ... 十四度 r30/33. 二十八度 r0–r6 (1度7分, 0度30分, 0度32分) break the column pattern — printed as such."
+     "notes": "Leaf 15b. No row-label column; rows 初度..四十二度 step 3 (carried from p31). Labels: 南 over 二十四度 (top); 北 under 二十六度 (bottom). Thick staircase rule (南/北 boundary) from 三十/二十八度 between r9 and r12, down-right through 二十六度 r15/18, 二十四度 r18/21, 二十二度 r18/21, 二十度 r21/24, 十八度 r24/27, 十六度 r27/30 ... 十四度 r30/33. 二十八度 r0–r6 (1度7分, 0度30分, 0度32分) break the column pattern — printed as such.",
+     "read_fix": [
+      {
+       "row": "四十二度",
+       "col": "二十八度",
+       "read_as": "2度13分",
+       "now": "2度16分",
+       "how": "read",
+       "yiwu": "B033-C274"
+      }
+     ]
     },
     {
      "pdf": 4,
@@ -6498,7 +6528,7 @@
       [
        "八十一度",
        "3度12分",
-       "3度11分",
+       "3度12分",
        "3度2分",
        "2度46分",
        "2度25分",
@@ -6507,7 +6537,17 @@
        "1度0分"
       ]
      ],
-     "notes": "Leaf 18a (版心 十八). Row labels reprinted (四十二度..八十一度 step 3). Labels: 北 over 三十四度, 黃|道 over 三十八/四十度 (top); 南 under 四十四度 (bottom). Thick staircase rule from 三十八度 r42 down-right to 三十二度 r51/54. r57/四十六度 printed 「四度 分」 with blank minutes (book convention for 0分; recorded 0分)."
+     "notes": "Leaf 18a (版心 十八). Row labels reprinted (四十二度..八十一度 step 3). Labels: 北 over 三十四度, 黃|道 over 三十八/四十度 (top); 南 under 四十四度 (bottom). Thick staircase rule from 三十八度 r42 down-right to 三十二度 r51/54. r57/四十六度 printed 「四度 分」 with blank minutes (book convention for 0分; recorded 0分).",
+     "read_fix": [
+      {
+       "row": "八十一度",
+       "col": "三十四度",
+       "read_as": "3度11分",
+       "now": "3度12分",
+       "how": "tui",
+       "yiwu": "B033-C275"
+      }
+     ]
     },
     {
      "pdf": 4,
@@ -6917,7 +6957,7 @@
        "0度57分",
        "1度22分",
        "1度52分",
-       "2度25分",
+       "2度15分",
        "2度35分",
        "2度46分",
        "2度51分",
@@ -7008,7 +7048,17 @@
        "0度45分"
       ]
      ],
-     "notes": "Leaf 19b. No row-label column; rows 八十一度..一百二十度 step 3 (carried from p39). Labels: 北 over 十四度, 黃|道 over 二十/二十二度 (top, thick rule between 二十度 and 二十二度); bottom 南 under 二十四度. Staircase thick rule from 二十度/十八度 r84 to 十四度 r93/96. Row 一百二十度 = p32 row 初度 except 十六度 (here 1度46分, p32 1度45分). r87/二十度 and r81/二十二度 printed 「一度 分」 = 1度0分."
+     "notes": "Leaf 19b. No row-label column; rows 八十一度..一百二十度 step 3 (carried from p39). Labels: 北 over 十四度, 黃|道 over 二十/二十二度 (top, thick rule between 二十度 and 二十二度); bottom 南 under 二十四度. Staircase thick rule from 二十度/十八度 r84 to 十四度 r93/96. Row 一百二十度 = p32 row 初度 except 十六度 (here 1度46分, p32 1度45分). r87/二十度 and r81/二十二度 printed 「一度 分」 = 1度0分.",
+     "read_fix": [
+      {
+       "row": "九十九度",
+       "col": "二十二度",
+       "read_as": "2度25分",
+       "now": "2度15分",
+       "how": "read",
+       "yiwu": "B033-C276"
+      }
+     ]
     },
     {
      "pdf": 4,
