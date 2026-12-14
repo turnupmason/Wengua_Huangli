@@ -218,7 +218,9 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('src/ui/PickView.tsx')).toMatch(/jia\.single \? '按你的出生年' : '按你家每个人的出生年'/);
     expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
     expect(PAY_NOTE).toMatch(/银联/);
-    expect(src('../../site/huangli/index.html')).toMatch(/「银联」标志的卡是否可用，以付款页和发卡行为准/);
+    // D-0024 第 27 条「开通卡先不写银联」：介绍页已在 0449012 改成不点名银联（当时漏改本断言）
+    expect(src('../../site/huangli/index.html')).toMatch(/具体哪些卡能付，以付款页和发卡行为准/);
+    expect(src('../../site/huangli/index.html')).not.toMatch(/银联/);
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
     expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上.*分别导出备份，再到新设备导入/);

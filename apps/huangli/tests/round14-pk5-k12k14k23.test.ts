@@ -201,7 +201,8 @@ describe('K26（k23）：时辰的刑破害按各人认人；同一个人已说�
     const why = hourWhy(si, undefined, undefined, undefined, true);
     expect(why).not.toContain('相刑');
     expect(mindOf(si)).toEqual([]);
-    expect(imgText(o).all).not.toContain('蔡小姐');
+    // 1.30.0：《剋择讲义》只提醒、等级不变的几句在分享「要留意」里排最后，原先被挤掉的「和蔡小姐的配合有一处小不合」露出来（本来就在链接里）；这里只管不把过世的人的刑安到她头上
+    expect(imgText(o).all).not.toMatch(/蔡小姐相刑|\S时和蔡小姐/);
   });
   it('一个人用时：和过世的人相刑写「过世的人」，和本人相刑才写本人', () => {
     const hs = [H('寅', ['刑破害注意：寅时与过世的人（属猴）相刑（只提醒，不改等级）'])];

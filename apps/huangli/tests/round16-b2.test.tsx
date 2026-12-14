@@ -147,8 +147,9 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
 describe('B2-08 免费预告', () => {
   // 1.28.0（D-0024 第 4 点）：往亡日和我三合不再升回，12/26 成「凶」，不当最好；最好的换成 12/21（和我很合升过一等的次吉）
   it('c（y1）：搬家 12/26（往亡）三合不升回、不当最好；免费预告给最好那天的 up', () => {
-    const t = teaserOf('2026-12', 'banjia', undefined, '2026-12-11', { gz: '壬午', shan: '子' });
-    expect(t.best).toMatchObject({ date: '2026-12-21', tier: '次吉', up: true });
+    // 1.30.0（D-0026 第 1 条，R-YXJ-1T0-001）：入宅表四离「大忌勿用」，原样例 12/21（明天冬至）不能用，12/11 以后没有好日子；up 改看 2027-03
+    expect(teaserOf('2026-12', 'banjia', undefined, '2026-12-11', { gz: '壬午', shan: '子' }).best).toBeUndefined();
+    expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-29', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
     expect(src('ui/PickView.tsx')).toContain('很合，本可升一等，但');
   });

@@ -256,12 +256,13 @@ describe('第 7 条：核查报告第 1 节其余各行', () => {
   it('16B-44 门光星半吉；室内装修、修方两说；16C-11 安砛附注；16C-13 放水；16C-15 灶', () => {
     const big = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)).find((x) => dayFacts(x).lunarMonthDays === 30 && dayFacts(x).lunarDay === 4)!;
     expect(judge('anmen', big).ji.join('')).toContain('半吉');
-    expect(has(judgeAs('zhuangxiu', '2026-03-10').cautions, '只修房子一角')).toBe(true);
-    expect(has(judgeAs('xiufang', '2026-03-10').cautions, '坐、向和屋子中间')).toBe(true);
+    expect(EVENT_PLAIN.zhuangxiu).toContain('只修房子一角');
+    expect(EVENT_PLAIN.xiufang).toContain('那一方的神煞');
     expect(has(b5('anmen', '2026-01-02').tips, '门前台阶')).toBe(true);
     expect(has(judge('kaigou', '2026-03-10').cautions, '放水')).toBe(true);
     expect(has(judge('anzao', '2026-03-10').cautions, '燃气灶')).toBe(true);
-    expect(has(judgeAs('kaiye', '2026-03-10').cautions, '年初开工')).toBe(true);
+    expect(EVENT_PLAIN.kaiye).toContain('年初开工');
+    expect(has(judgeAs('kaiye', '2026-03-10').cautions, '年初开工')).toBe(false); // 写在说明里，不逐日重复
   });
 });
 

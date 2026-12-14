@@ -69,12 +69,14 @@ describe('A-03：月忌日卷十所宜十事、杨公忌日常小事（2026-12 �
 
 describe('C-08、A-33、新发现 3：时段里没有能用时辰的「平」不当好日子', () => {
   const w2 = { gz: '甲戌', nv: '丙子' };
-  it('室内装修 2027-01-11（阿峰家）白天没有能用的时辰：不当相对好一点、不进可以考虑', () => {
-    const ds = days('2027-01', 'zhuangxiu', w2);
-    const d11 = ds.find((d) => d.date === '2027-01-11')!;
+  it('室内装修 2027-03-09（阿峰家）白天没有能用的时辰：不当相对好一点、不进可以考虑', () => {
+    // 1.30.0（D-0026 第 1 条，R-YXJ-1T0-001）：室内装修改按《剋择讲义》修宅表，原样例 2027-01-11 逢火星（《鳌头》同说）不能用、成凶，改用同情形的 3 月 9 日
+    expect(tierOf(days('2027-01', 'zhuangxiu', w2).find((d) => d.date === '2027-01-11')!)).toBe('凶');
+    const ds = days('2027-03', 'zhuangxiu', w2);
+    const d11 = ds.find((d) => d.date === '2027-03-09')!;
     expect(tierOf(d11)).toBe('平');
     expect(noHourDay(d11)).toBe(true);
-    expect(rankMonth(ds).best.map((d) => d.date)).not.toContain('2027-01-11');
+    expect(rankMonth(ds).best.map((d) => d.date)).not.toContain('2027-03-09');
     expect(verdictOf(d11)).toBe('但这件事的时段里没有能用的时辰，要白天办的另挑一天');
     expect(verdictOf(days('2027-01', 'zhuangxiu').find((d) => d.date === '2027-01-05')!)).toMatch(/^但这件事的时段里没有能用的时辰/);
   });

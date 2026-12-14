@@ -198,12 +198,6 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   }
   return out;
 }
-/** 1.30.0（ZHENGLI 16B-16、16B-44，D-0026）：《剋择讲义》的说明，只提醒。 */
-const B5_SAY: Partial<Record<EventId, string>> = {
-  kaiye: '年初开工、过年后开门营业也按开业这一项看（《剋择讲义》开市一章连年初开张、开工一起说）',
-  zhuangxiu: '《剋择讲义》说新建只看坐向，修理要坐、向和屋子中间一起看；只修房子一角和整屋装修不同，请师傅看方位（只提醒）',
-  xiufang: '《剋择讲义》说修理要坐、向和屋子中间一起看，修哪一方还要看当年那一方的神煞，请师傅看方位（只提醒）',
-};
 /** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜；另加民俗、节令提醒（不改等级）。 */
 /** 《剋择讲义》只提醒的几句（1.29.0 D-0025；1.30.0 按这件事自己的表、办事地、填没填过世的人与坟，D-0026）。 */
 function b5Notes(event: EventId, f: DayFacts, c: B5Ctx = {}): string[] {
@@ -221,7 +215,6 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   // 1.30.0：按这件事自己的表（室内装修按修宅表、新入口按各自的表），不再按 SAME_RULE 指过去的那件事
   // 1.30.0（ZHENGLI N4）：订婚填了女方生肖，这个月是女方的槟榔杀月的提醒一句
   const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}的女方的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`] : [];
-  if (B5_SAY[event]) bl.push(B5_SAY[event]!);
   const b5 = b5Notes(event, j1.facts);
   const j0 = b5.length ? { ...j1, cautions: [...j1.cautions, ...b5] } : j1;
   const folk = folkNotes(event, j0.facts);

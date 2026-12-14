@@ -111,7 +111,8 @@ describe('第 3 点：只写「破土」不算赞成安葬；另加入殓、出�
     const sh = eventMonth('2027-01', 'chubin', undefined, { wang: '丙寅' }).days.find((x) => x.ganzhi[1] === '申' && x.ganzhi[0] !== '庚')!; // 庚申天克地冲另算不选
     expect(sh.zonghe!.xz!.minor).toEqual(['日支申冲亡命本命寅']);
     const sr = day('rulian', sh.date, undefined, { wang: '丙寅' });
-    expect(sr.zonghe!.xz!.notes).toContain('只提醒：日支申冲亡命本命寅');
+    // 1.30.0（D-0026，ZHENGLI 16B-23，R-YXJ-1T0-007）：这句后面加「能避就避」
+    expect(sr.zonghe!.xz!.notes.some((n) => n.startsWith('只提醒：日支申冲亡命本命寅'))).toBe(true);
   });
   it('搜索：入殓、大殓到「入殓」；出殡、移柩、发引到「出殡（移柩）」与安葬', () => {
     expect(searchEvents('入殓').hits.map((h) => h.id)).toEqual(['rulian']);

@@ -56,7 +56,8 @@ describe('第 2 点：能用的时辰按这件事的时段', () => {
     const d = m.find((x) => x.date === '2027-01-05')!;
     expect(d.zonghe!.tier).toBe('平');
     expect(noHourDay(d)).toBe(true);
-    expect(d.cautions.find((c) => c.startsWith('只有北京时间22时10分以后能用'))).toContain('7–19 点');
+    // 1.30.0（D-0026 第 1 条）：上个月这天逢财离不能用，跨交节的亥时也不取，改说「这天没有能用的时辰」
+    expect(d.cautions.find((c) => c.startsWith('这天没有能用的时辰'))).toContain('交节以后的时辰也不合适');
     expect(rankMonth(m).best.map((x) => x.date)).not.toContain('2027-01-05');
     expect(tierTrace(d).text).toContain('时段里没有能用的时辰');
   });

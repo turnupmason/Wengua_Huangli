@@ -6,7 +6,7 @@ import { cleanDoc } from '../src/domain/dianjiClean';
 
 const visible = EVENT_LIST.filter(e => !HIDDEN_EVENTS.includes(e.id));
 it('可挑的每个事项都有搜索用语，不增删事项', () => {
-  expect(visible).toHaveLength(112);
+  expect(visible).toHaveLength(116); // 1.30.0 加烧灵屋、安灵屋、附葬祖坟、修方（D-0026 第 5 条）
   expect(Object.keys(EVENT_TERMS).sort()).toEqual(visible.map(e => e.id).sort());
 });
 it('原合并名称保留两项，单查寿材和生基时分别指向对应事项', () => {
