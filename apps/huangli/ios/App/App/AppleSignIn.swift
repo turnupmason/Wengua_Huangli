@@ -8,6 +8,18 @@ class MainViewController: CAPBridgeViewController {
     private var startup: NSKeyValueObservation?
     private let retry = UIButton(type: .system)
 
+    // 首次导航或手动重试后，给网页提供当前窗口的实际安全区。旋转时也要能回到零。
+    private func syncSafeArea() {
+        guard let webView, let window = webView.window, !webView.isLoading else { return }
+        let top = window.safeAreaInsets.top
+        webView.evaluateJavaScript("document.documentElement.style.setProperty('--ios-safe-top', '\(top)px')")
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        syncSafeArea()
+    }
+
     private func offerRetryIfNeeded() {
         retry.isHidden = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
@@ -69,6 +81,7 @@ class MainViewController: CAPBridgeViewController {
                     self.retry.isHidden = false
                     return
                 }
+                self.syncSafeArea()
                 self.startup = nil
                 self.retry.removeFromSuperview()
                 spinner.removeFromSuperview()

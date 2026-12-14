@@ -5,7 +5,7 @@
   font: 600 var(--fs-sm)/1.6 var(--sn);
 }
 .app .alm-page > .alm-side {
-  scroll-margin-block-start: calc(72px + env(safe-area-inset-top));
+  scroll-margin-block-start: calc(72px + var(--app-safe-top));
 }
 @media (max-width: 680px) {
   .app .alm-page .alm-teaser {

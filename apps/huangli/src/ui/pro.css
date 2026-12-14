@@ -178,9 +178,9 @@ div.pro-warn p { margin: 0; }
 /* 长表单滚动时保留三个入口，跳到具体缺项或用事开头。 */
 .pro-steps { display: grid; grid-template-columns: 1fr 1fr 1.3fr; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
 @media screen and (min-height: 550px) {
-  .pro-steps { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 62px); z-index: 8; }
+  .pro-steps { position: sticky; top: calc(var(--app-safe-top) + 62px); z-index: 8; }
 }
-.pro-page .pro-card[id] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 68px + 5rem); }
+.pro-page .pro-card[id] { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
 .pro-steps button, .pro-summary button { min-width: 0; min-height: 44px; background: none; color: var(--mo); border: 0; padding: 8px; cursor: pointer; font: 600 var(--fs-md)/1.45 var(--sn); }
 .pro-steps button + button { border-left: 1px solid var(--rule); }
 .pro-steps small { display: block; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
