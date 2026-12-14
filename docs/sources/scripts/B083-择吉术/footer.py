@@ -5,7 +5,7 @@ import sys, os
 from PIL import Image, ImageDraw, ImageFont
 src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 files = sorted(f for f in os.listdir(src) if f.endswith('.png'))
-font = ImageFont.truetype('C:/Windows/Fonts/arial.ttf', 28)
+font = ImageFont.truetype(sys.argv[3] if len(sys.argv) > 3 else '/System/Library/Fonts/Supplemental/Arial.ttf', 28)  # 第三参数可另指字体（Windows：C:/Windows/Fonts/arial.ttf）
 for k in range(0, len(files), 25):
     strips = []
     for f in files[k:k + 25]:

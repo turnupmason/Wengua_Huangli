@@ -199,7 +199,7 @@ say('C9c', all(book_yang(n) == std_yang(n) for n in range(1, 10)), '本书阳遁
 
 # C10
 ys = J('B083-xieji-yongshi.json')
-cnt = {k: len([x for x in re.split('[、，,]', v) if x.strip()]) for k, v in ys['lists'].items()}
+cnt = {k: len([x for x in re.split('[、，,]', re.sub(r'（[^）]*）|\([^)]*\)', '', v)) if x.strip('。 ')]) for k, v in ys['lists'].items()}  # 先去括注（括注里的逗号、yuyong67 末注不计）
 say('C10', len(ys['events']) == 72, f'用事 {len(ys["events"])} 事；事目数（按顿号数）{cnt}（原称御用 67、民用 37、通书 60）')
 zt = []
 for days, start, step in ((30, 0, 1), (29, 6, -1)):
