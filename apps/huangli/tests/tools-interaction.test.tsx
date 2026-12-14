@@ -1,0 +1,142 @@
+/** 2026-12-14 交互自查：推算首页标签、起名免费次数、填错的栏、旧结果、坐向日期下限、会员状态取不到、典籍书单返回。 */
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Tools from '../src/ui/dianji/Tools';
+import DianjiView, { tagOf } from '../src/ui/dianji/DianjiView';
+import { markToolTried } from '../src/domain/dianji';
+import { MIN_DAY } from '../src/domain/almanacShared';
+import * as knowledge from '../src/services/knowledge';
+
+vi.mock('../src/services/knowledge', async (orig) => ({
+  ...(await orig<typeof import('../src/services/knowledge')>()),
+  fetchDianjiData: async (p: string) => ({ path: p, text: await readFile(resolve(__dirname, '../../../docs', p), 'utf8') }),
+}));
+
+beforeEach(() => {
+  window.dispatchEvent(new Event('huangli:auth-changed'));
+  localStorage.clear();
+  sessionStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const invalid = () => document.querySelector<HTMLElement>('[aria-invalid=true]');
+const tipOf = (el: HTMLElement) => document.getElementById(el.getAttribute('aria-describedby')!.split(' ').pop()!)!;
+
+describe('第 3 条：推算首页的小标签和工具里的试用说明一致', () => {
+  it('做七排过一次写「已用，可改 1 次」，改过一次写「免费已用完」', () => {
+    expect(tagOf('zuoqi')).toBe('可免费试 1 次');
+    markToolTried('zuoqi', '2024-12-30');
+    expect(tagOf('zuoqi')).toBe('已用，可改 1 次');
+    markToolTried('zuoqi', '2024-12-31');
+    expect(tagOf('zuoqi')).toBe('免费已用完');
+  });
+  it('其余各项用过写「免费已用完」，解梦按天', () => {
+    markToolTried('hehun', {});
+    expect(tagOf('hehun')).toBe('免费已用完');
+    expect(tagOf('jiemeng')).toBe('每天免费 1 次');
+    markToolTried('jiemeng', '蛇');
+    expect(tagOf('jiemeng')).toBe('明天可再免费 1 次');
+  });
+});
+
+describe('第 6 条：起名免费 1 次用过后，名单里的「看这个名字」也要开通', () => {
+  it('只填姓配出名单后，名单里不能再免费看名字', async () => {
+    render(<Tools id="qiming" trial />);
+    fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await screen.findByText(/帮你配名字/, undefined, { timeout: 15000 });
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: '开通会员看这个名字' }).length).toBeGreaterThan(0));
+    expect(screen.queryAllByRole('button', { name: '看这个名字' })).toHaveLength(0);
+  }, 20000);
+  it('会员（不限次数）照常能点「看这个名字」', async () => {
+    render(<Tools id="qiming" />);
+    fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: '看这个名字' }).length).toBeGreaterThan(0), { timeout: 15000 });
+  }, 20000);
+});
+
+describe('第 4、5 条：错话写在那一栏下面、点名是哪一栏；校验不过收掉旧结果', () => {
+  it('起名：看过一个名字后把姓改成「Li」，上一个名字的结果收掉，错话在姓的框下', async () => {
+    render(<Tools id="qiming" />);
+    fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
+    fireEvent.change(screen.getByLabelText(/名（可空）/), { target: { value: '昕' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await screen.findByText(/每个字的读音/, undefined, { timeout: 15000 });
+    fireEvent.change(screen.getByLabelText('姓'), { target: { value: 'Li' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await waitFor(() => expect(invalid()).toBe(screen.getByLabelText('姓')));
+    expect(document.activeElement).toBe(screen.getByLabelText('姓'));
+    expect(tipOf(invalid()!).textContent).toContain('姓请填');
+    expect(screen.queryByText(/每个字的读音/)).toBeNull();
+  }, 20000);
+  it('合婚：女方生日填到明年，错话点名女方、写在女方的框下，结果区不出错话', async () => {
+    render(<Tools id="hehun" trial />);
+    const [m, f] = document.querySelectorAll<HTMLInputElement>('input[type=date]');
+    fireEvent.change(m, { target: { value: '1990-05-01' } });
+    fireEvent.change(f, { target: { value: `${new Date().getFullYear() + 1}-01-01` } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await waitFor(() => expect(invalid()).toBe(f));
+    expect(document.activeElement).toBe(f);
+    expect(tipOf(f).textContent).toMatch(/^女方出生日期不能晚于今天/);
+    expect(document.querySelector('.dj-result')!.textContent).toBe('');
+    expect(m.getAttribute('aria-invalid')).toBeNull();
+    // 改对后错话和标记都去掉
+    fireEvent.change(f, { target: { value: '1991-06-01' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await waitFor(() => expect(invalid()).toBeNull());
+    expect(f.getAttribute('aria-describedby') ?? '').not.toMatch(/\s/);
+  });
+});
+
+describe('第 7 条：房子朝向配日子的日期从 1901 年 2 月 19 日起', () => {
+  it('日期框下限是 MIN_DAY；1901-01-10 拦下、说清范围、不发请求、不记次数', async () => {
+    const fetch = vi.fn(async () => Response.json({}));
+    vi.stubGlobal('fetch', fetch);
+    render(<Tools id="zuoxiang" trial />);
+    const [shan, ev] = document.querySelectorAll<HTMLSelectElement>('select');
+    fireEvent.change(shan, { target: { value: shan.options[1].value } });
+    fireEvent.change(ev, { target: { value: 'banjia' } });
+    const dates = document.querySelectorAll<HTMLInputElement>('input[type=date]');
+    const day = dates[dates.length - 1];
+    expect(day.min).toBe(MIN_DAY);
+    fireEvent.change(day, { target: { value: '1901-01-10' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await waitFor(() => expect(invalid()).toBe(day));
+    expect(tipOf(day).textContent).toContain('1901 年 2 月 19 日到 2099 年 12 月 31 日');
+    expect(fetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
+  });
+});
+
+describe('第 8 条：会员状态取不到时，推算照样能用（按免费试用算）', () => {
+  it('做七排期在会员状态出错时能排，并给「重试」', async () => {
+    const retry = vi.fn();
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [], docCount: 0 });
+    render(<DianjiView hash="#/tuisuan/zuoqi" entitlement="error" onRetryEntitlement={retry} />);
+    expect(screen.getByText(/会员状态没取到，先按免费试用算/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(retry).toHaveBeenCalled();
+    const run = await screen.findByRole('button', { name: '排日期' }, { timeout: 10000 });
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
+    fireEvent.click(run);
+    expect(await screen.findByText(/2025年1月5日 星期日/)).toBeTruthy();
+  });
+});
+
+describe('第 2 条：典籍首页展开的书单，点进书再返回还展开着', () => {
+  const book = (id: string) => ({ id, title: `《书${id}》`, field: 'zeri', author: '某某', era: '清', about: '', method: '', toc: [], docs: [{ path: `${id}.md`, title: id }] });
+  it('「再列其余」记在本标签页，重新进首页时当场就是展开的', async () => {
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [{ id: 'zeri', books: ['B1', 'B2', 'B3'].map(book) }], docCount: 3 });
+    const view = render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: '再列其余 2 部' }));
+    expect(screen.getByText('《书B3》')).toBeTruthy();
+    view.unmount();
+    render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
+    await act(async () => {});
+    expect(await screen.findByText('《书B3》')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /再列其余/ })).toBeNull();
+  });
+});

@@ -6,6 +6,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { toJian } from '../../domain/fanti';
+import { FoldEnd } from './FoldEnd';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -548,6 +549,8 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
                   <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{b.text.split(/(?<=[：、，；。）」])|(?<=——)/).map((s, k) => (s.length <= 12 ? <span key={k} className="alm-nw">{s}</span> : s))}</H>; })() : one(b, i)}</summary>
                   {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
+                  {/* 长的一节底部也能收起（2026-12-14 交互自查） */}
+                  {on && fold.owner.filter((o2, j) => j > i && o2 === i).length >= 8 && <FoldEnd label="收起这一节" />}
                 </details>
               );
             })

@@ -1,0 +1,116 @@
+/**
+ * 交互自查（2026-12-14 入库；起因：今日「常看 → 编辑」删加事项后关不上）。
+ * 每页逐个点开能展开的东西（带 aria-expanded 的按钮、弹出层 role=dialog），检查：
+ *   1. 点了有反应（aria-expanded 变 true、或出现对话框、或页面内容变了）；
+ *   2. 打开后翻到展开内容的最底下，屏幕上仍能找到收起的办法（原按钮、「完成／关闭／收起／取消／×」按钮），或按 Esc 能收；
+ *   3. 收起后状态复原（aria-expanded 回到 false、对话框消失）；
+ *   4. 全程没有脚本报错。
+ * <details> 是普通折叠段落（点标题收），只查能否打开、打开后不空。
+ *   node e2e/interaction-audit.cjs http://127.0.0.1:5180
+ * 环境变量：WIDTHS（默认 390,1280）、ONLY（只跑路径含此字串的页）。有问题时退出码 1。需要 Playwright。
+ */
+const { chromium } = require('playwright');
+
+const BASE = process.argv[2];
+if (!BASE) throw new Error('用法：node e2e/interaction-audit.cjs <网址>');
+const WIDTHS = (process.env.WIDTHS || '390,1280').split(',').map(Number);
+const PAGES = ['#/today', '#/today?d=2027-01-05', '#/pick?e=banjia&m=2027-01', '#/pick?e=jiaqu&m=2027-01', '#/pick?e=anzang&m=2027-01', '#/pick?e=titai&m=2027-01', '#/pick?e=kaoshi&m=2027-01',
+  '#/tuisuan', '#/tuisuan/qiming', '#/tuisuan/hehun', '#/tuisuan/jiemeng', '#/tuisuan/zuoqi', '#/tuisuan/riqi', '#/tuisuan/nianjing', '#/pro', '#/dianji']
+  .filter((p) => !process.env.ONLY || p.includes(process.env.ONLY));
+const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|Close|Done)$|关闭|收起|關閉/;
+
+(async () => {
+  const browser = await chromium.launch();
+  let problems = 0;
+  const say = (w, pg, msg) => { problems++; console.log(`${w} ${pg}  ${msg}`); };
+  for (const w of WIDTHS) {
+    const mobile = w < 700;
+    const ctx = await browser.newContext({ viewport: { width: w, height: mobile ? 844 : 900 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', isMobile: mobile, hasTouch: mobile });
+    await ctx.addInitScript(() => { try { localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子' })); } catch {} });
+    for (const pg of PAGES) {
+      const page = await ctx.newPage();
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(e.message));
+      await page.goto(`${BASE}/${pg}`, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      // 给每个可展开的按钮编号（只编一次：展开后新冒出来的不追）
+      const n = await page.evaluate(() => {
+        // 带 aria-expanded／aria-haspopup 的，加上字面是「编辑、设置、筛选、更多、添加、新建、填、分享、换」开头的按钮（删除、清空、退出、付款类不点）
+        const OPENER = /^(编辑|修改|设置|筛选|更多|展开|添加|新建|填|分享|换|选择|切换|字号|繁|简|登录|我家|看全部|全部)/;
+        const RISKY = /删|清空|退出|付|订阅|恢复购买|导入|重置/;
+        const xs = [...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && !b.closest('[hidden]') && !b.disabled
+          && (b.getAttribute('aria-expanded') === 'false' || b.hasAttribute('aria-haspopup') || OPENER.test((b.textContent || '').trim()))
+          && !RISKY.test((b.getAttribute('aria-label') || '') + (b.textContent || '')));
+        xs.forEach((b, i) => b.setAttribute('data-ia', String(i)));
+        return xs.length;
+      });
+      for (let i = 0; i < n; i++) {
+        const sel = `[data-ia="${i}"]`;
+        const el = await page.$(sel);
+        if (!el || !(await el.isVisible())) continue;
+        const label = (await el.evaluate((b) => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 20))) || `#${i}`;
+        const before = await page.evaluate((s) => {
+          const hs = []; for (let a = document.querySelector(s); a && a !== document.body; a = a.parentElement) hs.push(a.getBoundingClientRect().height);
+          return { y: scrollY, html: document.body.innerHTML.length, dialogs: document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]').length, hash: location.hash, hs };
+        }, sel);
+        await el.scrollIntoViewIfNeeded().catch(() => {});
+        await el.click({ timeout: 5000 }).catch((e) => say(w, pg, `「${label}」点不到：${e.message.split('\n')[0]}`));
+        await page.waitForTimeout(500);
+        const after = await page.evaluate((s) => {
+          const b = document.querySelector(s);
+          const dlg = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((d) => d.getClientRects().length);
+          const ctrl = b?.getAttribute('aria-controls');
+          const region = dlg.at(-1) || (ctrl && document.getElementById(ctrl)) || null;
+          return { y: scrollY, exp: b?.getAttribute('aria-expanded'), dialogs: dlg.length, html: document.body.innerHTML.length, hash: location.hash, region: !!region, gone: !b || !b.isConnected };
+        }, sel);
+        if (after.hash !== before.hash) { await page.goBack().catch(() => {}); await page.waitForTimeout(800); continue; } // 跳页的按钮另算
+        const opened = after.exp === 'true' || after.dialogs > before.dialogs || Math.abs(after.html - before.html) > 40;
+        if (!opened) { if (Math.abs(after.y - before.y) < 40) say(w, pg, `「${label}」点了没反应`); await page.evaluate(() => scrollTo(0, 0)); continue; } // 只是翻到页面别处的，算有反应
+        // 翻到打开内容的最底下，看还找不找得到收起的办法
+        const reach = await page.evaluate(([s, re, hs]) => {
+          const CLOSE_RE = new RegExp(re);
+          const b = document.querySelector(s);
+          const dlg = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((d) => d.getClientRects().length).at(-1);
+          const ctrl = b?.getAttribute('aria-controls');
+          let region = dlg || (ctrl && document.getElementById(ctrl)) || null;
+          if (!region && b) { let k = 0; for (let a = b; a && a !== document.body; a = a.parentElement, k++) if (a.getBoundingClientRect().height - (hs[k] ?? 0) > 120) { region = a; break; } }
+          if (!region) return 'small'; // 展开的东西不高，原按钮就在旁边
+          if (!dlg) { const r = region.getBoundingClientRect(); if (r.height < innerHeight * 0.8) return 'small'; const bar = [...document.querySelectorAll('.app-tabbar')].find((x) => x.getClientRects().length); window.scrollBy(0, r.bottom - innerHeight + 10 + (bar ? bar.getBoundingClientRect().height : 0)); }
+          const inView = (e) => { const r = e.getBoundingClientRect(); if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return false; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)); return !!hit && (hit === e || e.contains(hit)); };
+          if (b && b.isConnected && inView(b)) return 'toggle';
+          const scope = dlg || document;
+          const closer = [...scope.querySelectorAll('button, a[role="button"]')].find((x) => CLOSE_RE.test((x.getAttribute('aria-label') || x.textContent || '').trim()) && inView(x));
+          return closer ? 'closer:' + (closer.getAttribute('aria-label') || closer.textContent).trim() : '';
+        }, [sel, CLOSE.source, before.hs]);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+        const esc = await page.evaluate(([s, n0]) => { const b = document.querySelector(s); const d = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((x) => x.getClientRects().length).length; return (b ? b.getAttribute('aria-expanded') !== 'true' : true) && d <= n0; }, [sel, before.dialogs]);
+        if (!reach && !esc) say(w, pg, `「${label}」打开后翻到底，屏幕上找不到收起的按钮，Esc 也收不了`);
+        if (!esc) {
+          // 用找到的办法收
+          await page.evaluate(([s, re]) => {
+            const CLOSE_RE = new RegExp(re);
+            const b = document.querySelector(s);
+            const dlg = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((d) => d.getClientRects().length).at(-1);
+            const c = (dlg || document).querySelector('button[aria-label*="关闭"], button[aria-label*="收起"]') || [...(dlg || document).querySelectorAll('button')].find((x) => CLOSE_RE.test((x.getAttribute('aria-label') || x.textContent || '').trim()));
+            if (dlg && c) c.click(); else if (b && b.getAttribute('aria-expanded') === 'true') b.click();
+          }, [sel, CLOSE.source]);
+          await page.waitForTimeout(500);
+          const ok = await page.evaluate(([s, n0]) => { const b = document.querySelector(s); const d = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((x) => x.getClientRects().length).length; return (b ? b.getAttribute('aria-expanded') !== 'true' : true) && d <= n0; }, [sel, before.dialogs]);
+          if (!ok) say(w, pg, `「${label}」收不回去（按钮还是展开状态或对话框还在）`);
+        }
+        await page.evaluate(() => scrollTo(0, 0));
+      }
+      // <details>：打开后不空
+      const emptyDetails = await page.evaluate(() => [...document.querySelectorAll('details')].filter((d) => d.getClientRects().length && !d.closest('[hidden]')).map((d) => { d.open = true; const body = [...d.children].filter((c) => c.tagName !== 'SUMMARY'); return body.some((c) => c.textContent.trim() || c.querySelector('img,svg,canvas,button,input')) ? '' : (d.querySelector('summary')?.textContent || '').trim().slice(0, 20); }).filter(Boolean));
+      for (const s of emptyDetails) say(w, pg, `折叠段「${s}」打开是空的`);
+      for (const e of errs) say(w, pg, `脚本报错：${e.slice(0, 120)}`);
+      console.error(`… ${w} ${pg} ${n} 个可展开`);
+      await page.close();
+    }
+    await ctx.close();
+  }
+  console.log(`共 ${problems} 处`);
+  await browser.close();
+  process.exit(problems ? 1 : 0);
+})();

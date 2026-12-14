@@ -166,7 +166,8 @@ describe('C2-31、C2-34：自定日的认法', () => {
 describe('其余几条（源码）', () => {
   const s = src('ui/ProView.tsx');
   it('C2-02：重印旧版按那一版的「以谁为主」称呼', () => expect(s).toContain('const cpl = { ...c, couple: v.couple ?? c.couple, nvLead: v.nvLead };'));
-  it('C2-05：免费版勾了用事不留白', () => expect(s).toContain('开通会员后，这里列这一项的候选日子、可以定日。'));
+  // 2026-12-14 交互自查：免费「开通会员后」、确认中「确认会员资格后」、查不到「查到会员资格后」（lockWhen）
+  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain('{lockWhen}，这里列这一项的候选日子、可以定日。'), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
   it('C2-09：核对单「已查」写合伙人', () => expect(s).toContain('的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === \'合伙人\''));
   it('C2-12：整年的提醒按年份先后', () => expect(s).toContain('const yearNotes = [...noteDays.keys()].sort((a, b) => firstDay(a).localeCompare(firstDay(b)));'));
   it('C2-14：自定改候选，意见不跟过来', () => expect(s).toContain('...(choice.custom && choice.date !== d.date ? { note: undefined, buyi: undefined } : {})'));

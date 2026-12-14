@@ -1,9 +1,20 @@
 # 交接（HANDOFF）
 
+## 2026-12-14 · 交互逻辑全面自查、介绍页文案（claude/ui-polish-4，上一个已知提交 5091416）
+
+- 起因：创始人发现今日「常看 → 编辑」删加事项后关不上，要求「所有逻辑要检查」。改动见 CHANGELOG 同日条目。
+- 两个自查脚本入库，改界面后都要跑，都应是 0：
+  - `e2e/interaction-audit.cjs <网址>`：每页逐个点开带 aria-expanded／aria-haspopup 或字面像「编辑、设置、更多、添加…」的按钮，翻到展开内容最底下看还能不能收、Esc 能不能收、收了是否复原，兼查点了没反应、`<details>` 打开是空的、脚本报错。默认 390、1280 宽，16 个页面；会员（5181）、免费（5244）各跑一次。对线上旧版能抓到「常看 → 编辑」关不上。
+  - `e2e/orphan-audit.cjs <网址>`：全部事项 × 320/390/768/1280 × 简繁，段落最后一行只剩 1–2 个字、「[object」「undefined」「NaN」、横向溢出。按字的中线认行（繁体常落到后备字体，上沿差几像素）；报出时写出末行和上一行末几个字。
+- 新的共用件：`src/ui/motion.ts` 的 `backIntoView(el)`（收起长内容后标题若已在顶栏下或屏外，翻回来）；`common.tsx` 的 `FoldEnd`（长折叠段底部的「收起」，全站同一个样子 `.fold-end`；典籍页另有 `dianji/FoldEnd.tsx` 是同一做法的典籍样式）。新加很长的展开块，底部放 `FoldEnd`。
+- App 级：按钮打开的账号页压一条同地址历史记录，返回先关它；滚动位置记在当前历史记录 `history.state.y`（停 250ms 记一次），返回、前进到看过的页时恢复，`history.scrollRestoration = 'manual'`。选日子的列表视图、全年列表等记在 `history.state.pv`。
+- 已知没做：320 宽大字号今日页「看周六」仍藏（第六轮 L-22 的取舍）；从今日的常看点进选日子，日子显示「已选」而不是「当前」（链接与普通带日期链接一样，PickView 里有 shortcut 注释）；日课单非会员的「没改动」比较不看生肖、坐向、生日（会员照常全比，ProView 有 shortcut 注释）；推算页填错后焦点移到日期框，iPhone 上可能直接弹出日期轮（模拟器核对见下）。
+- 测试默认超时改 180 秒（vite.config.ts）；整套并行跑偶见「[vitest-worker]: Timeout calling onTaskUpdate」，是机器忙时测试进程通信超时，不是用例失败。
+
 ## 2026-12-14 · 自查遗留项收尾（claude/ui-polish-3，上一个已知提交 c8d26c8）
 
 - 改动见 CHANGELOG 同日「自查遗留项收尾」。新写长段说明文字照样套 `tidy()`（现在可直接传任何节点，非纯文字原样返回；默认 6 字以上才处理）。注意：用模板字符串拼进 `tidy()` 的值必须是字符串，JSX（如 `bedLink` 链接）要放在 `tidy()` 外面，否则会显示「[object Object]」。
-- 段尾单字自查脚本目前在草稿区（`orphan.cjs` 一类），没进仓库；要长期用可并入 `e2e/clip-audit.cjs`。
+- 段尾单字自查脚本已于 ui-polish-4 入库为 `e2e/orphan-audit.cjs`。
 - 创始人 2026-12-14「全部合然后上线最新」：官网仓库 PR #14（含 PR #13）已合，Wengua_Meihua main @ 4746585，Cloudflare wengualabs、wengua-app 构建成功。线上已核：/meihua/、/about/ 301 到不带斜杠地址；/meihua/assets/…、/app/assets/…、/app/x/assets/…、/app/icon.svg 回 JS/SVG；/meihua/、/about/、/app/、/huangli 渲染正常、无 4xx 与脚本错误；/huangli/ 与本仓库 `site/huangli/index.html` 逐字节相同，截图哈希一致，没有银联一句；隐私、条款为「日课单」。
 - 官网仓库 validate 工作流（scripts/build-promotion-pay.mjs lost-pet-recovery「Pet author full-read receipt is missing or stale: hex-001」）自 12-09 起 main 每次都失败，与黄历无关，不挡部署；属原仓库。
 - 未合：本仓库 PR #1（12-10 旧稿，合了会退回旧页面）；官网仓库 PR #11（draft，勿合并）。

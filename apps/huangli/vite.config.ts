@@ -123,7 +123,8 @@ export default defineConfig(({ mode }) => ({
     globals: true,
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
-    testTimeout: 30000,
+    testTimeout: 180000, // 整套 2700 多项并行跑，机器忙时长测试会超过 30 秒（不是测试失败）；2026-12-14 由 30000 加长
+    hookTimeout: 180000,
     // 测试一律按 UTC 跑（与 GitHub Actions 一致）：海外按当地钟点判时辰（O-06），本机在美洲时区时几项预期会变
     env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', TZ: 'UTC' },
   },

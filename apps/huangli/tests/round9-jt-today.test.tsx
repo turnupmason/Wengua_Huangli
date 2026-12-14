@@ -57,12 +57,12 @@ it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标�
   expect(summary).not.toContain('夜里还有');
 });
 
-it('跨时区分享提示指向右上角的字号菜单', async () => {
+it('跨时区分享提示带「改办事地时区 ›」，点了打开右上角的字号菜单', async () => {
   const original = location.href;
   try {
     history.replaceState(null, '', `#/today?d=${NOW}&off=${workOffset(NOW) === 480 ? 0 : 480}`);
     const r = await page(NOW);
-    expect(txt(r, '.today-note')).toContain('右上角「字号」，更改办事地时区');
+    expect(txt(r, '.today-note')).toContain('改办事地时区 ›');
   } finally {
     history.replaceState(null, '', original);
   }

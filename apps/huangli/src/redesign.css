@@ -999,3 +999,22 @@ html.preview-open { overflow: hidden; }
 /* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) { padding-block: 0; }
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) + .leaf-hours { margin-top: 0; }
+
+/* 2026-12-14：常看「编辑」面板底部的「完成」跟着屏幕走（面板很长，往下翻时顶上那颗看不见）；手机上停在底部标签栏上方 */
+.app .today-hero:has(> .today-often-pick) { overflow: clip; } /* hidden 会让 sticky 失效；clip 一样裁边但不成滚动容器 */
+.app .today-hero .today-often-pick > .today-often-bar { position: sticky; bottom: 12px; z-index: 2; justify-self: stretch; display: grid; gap: 6px; margin-top: 6px; }
+.app .today-hero .today-often-bar > [role=status]:empty { display: none; }
+.app .today-hero .today-often-bar > [role=status] { margin: 0; justify-self: center; padding: 4px 14px; border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm) var(--sn); box-shadow: 0 2px 10px rgb(0 0 0 / .12); }
+.app .today-hero .today-often-bar > .today-often-done { min-height: 48px; border: 0; border-radius: 999px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
+@media (max-width: 680px) { .app .today-hero .today-often-pick > .today-often-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
+/* 选日子「更换事项」展开后的底部收起（2026-12-14，同常看编辑）：翻到事项列表下面也够得着；手机停在底部标签栏上方 */
+.app .alm-pick > .alm-pick-done { position: sticky; bottom: 12px; z-index: 2; display: block; width: 100%; min-height: 48px; margin: 10px 0 4px; border: 0; border-radius: 999px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
+@media (max-width: 680px) { .app .alm-pick > .alm-pick-done { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
+/* 长折叠段底部的「收起」（FoldEnd，2026-12-14）：靠右的细边按钮，不抢正文 */
+.app .fold-end { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.app .today-jia > .fold-end { margin-top: 8px; }
+.app button.leaf-taisui { border: 0; background: none; padding: 0; color: var(--zhu); font-family: inherit; cursor: pointer; }
+/* 我家卡片的保存一行跟着屏幕走（2026-12-14：卡片展开后两三千像素长，保存、收起都够得着）；手机停在底部标签栏上方 */
+.app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
+@media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); } }
+.app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
