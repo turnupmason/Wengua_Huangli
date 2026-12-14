@@ -223,7 +223,8 @@ export interface Shichen {
  * 某日（可选某事、「我家」）的十二时辰。zhu 由调用方按事取好（婚嫁传女命，见 almanac.ts zhuFor）。
  */
 /** tzShift：设备所在时区比北京快几分钟（海外为负，第五轮 O-03）：时辰按当地钟点，交节前后按同一时刻比；不传按北京。 */
-export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple, tzShift = 0): Shichen {
+/** ui：页面上的那件事（新名字沿用旧判定的入口，《剋择讲义》按事忌的时辰按它自己的表，1.30.0）。 */
+export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple, tzShift = 0, ui?: EventId): Shichen {
   const f = dayFacts(date);
   const { gan, zhi, ganzhi } = f;
   const [y, m, d] = date.split('-').map(Number);
@@ -281,7 +282,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const nextSui = nextMonth && jn!.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 1) % 12] : f.yearZhi;
   // 1.26.0（D-0022 第 2 点）：立春当天交节以前的时辰仍属上一年，冲太岁按旧年（与交节前按上月一致）
   const oldSui = jie?.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 11) % 12] : f.yearZhi;
-  const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f) : null;
+  const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f, { ui }) : null;
   // 1.26.0（D-0022 第 17、41 点）：时辰与家里人、新人生肖、房子（坟）坐向相刑、相破、相害的，只提醒，不改等级
   const marks: [string, string][] = !event
     ? []
@@ -506,7 +507,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (pre && oldBad) bad.push(`交节前：${h}时在${jie!.clock}交${jie!.name}之前，按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${oldDay!.more.length ? `（${oldDay!.more.slice(0, 2).join('；')}）` : ''}`);
     // 1.29.0（D-0025 第 9 点，R-YXJ-1S0-009）：按事另忌的时辰判凶（日子等级不变）：动土破土忌庚时（地兵）、上梁入殓忌丙时（天兵）、开业忌壬癸时（截路）、谢土忌天狗下食时；
     // 第 12 点：安葬填了过世的人与坟的坐向，天罡四杀时判凶
-    const b5 = event ? b050Hour(event, gan, zhi, i) ?? tiangangHour(event, zhu, h) : null;
+    const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) : null;
     if (b5) bad.push(b5);
     if (capXz || (pre && oldBad) || b5) verdict = atMost(verdict, '凶');
     // 1.23.0（C-09）：犯时破、五不遇、冲月建、大事冲太岁的时辰，「我家」的吉项不再升等
