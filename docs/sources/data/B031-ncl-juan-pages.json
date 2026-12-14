@@ -1,0 +1,954 @@
+{
+ "book": "B031 开元占经",
+ "file": "NCL-06463_2_大唐開元占經.pdf",
+ "sha256": "65143df45fb5c92a9efb203cdf47a4dcf2b4f0af6cecfb1a26a795fc6186f3e0",
+ "bytes": 63947299,
+ "pdf_pages": 648,
+ "image": "每 PDF 页一张对开书影（JPEG，宽 842 像素）；左半页版心题「開元占經　卷X　葉Y」",
+ "edition": "清抄本，乌丝栏稿纸，栏外印「陸香圃三間草堂藏書」；各册卷端钤朱文方印（国家图书馆藏印）；NCL 编号 06463 第 2 个文件",
+ "range": "卷七十（只葉十四、十五与尾题）至卷一百二十",
+ "method": "逐页裁版心条（ncl_strips.py）人眼核读卷、葉；卷首、卷尾与存疑页用 ncl_page.py 看整幅；记录 ncl_read.txt；本脚本自检",
+ "juan": [
+  {
+   "juan": 70,
+   "first_pdf": 1,
+   "last_pdf": 3,
+   "first_leaf": 14,
+   "last_leaf": 15,
+   "dup_pdf": [],
+   "notes": [
+    "PDF 3：尾题「大唐開元占經卷第七十」在右半页；左半页空白"
+   ],
+   "b_only_pdf": [
+    3
+   ],
+   "leaves": 2,
+   "pdf_pages": 3
+  },
+  {
+   "juan": 71,
+   "first_pdf": 10,
+   "last_pdf": 19,
+   "first_leaf": 1,
+   "last_leaf": 10,
+   "dup_pdf": [],
+   "notes": [
+    "PDF 19：19左半页有尾题卷第七十一"
+   ],
+   "leaves": 10,
+   "pdf_pages": 10
+  },
+  {
+   "juan": 72,
+   "first_pdf": 20,
+   "last_pdf": 33,
+   "first_leaf": 1,
+   "last_leaf": 13,
+   "dup_pdf": [
+    21
+   ],
+   "notes": [
+    "PDF 20：卷首"
+   ],
+   "leaves": 13,
+   "pdf_pages": 14
+  },
+  {
+   "juan": 73,
+   "first_pdf": 34,
+   "last_pdf": 45,
+   "first_leaf": 1,
+   "last_leaf": 11,
+   "dup_pdf": [
+    35
+   ],
+   "notes": [],
+   "leaves": 11,
+   "pdf_pages": 12
+  },
+  {
+   "juan": 74,
+   "first_pdf": 46,
+   "last_pdf": 56,
+   "first_leaf": 1,
+   "last_leaf": 10,
+   "dup_pdf": [
+    47
+   ],
+   "notes": [],
+   "leaves": 10,
+   "pdf_pages": 11
+  },
+  {
+   "juan": 75,
+   "first_pdf": 57,
+   "last_pdf": 65,
+   "first_leaf": 1,
+   "last_leaf": 8,
+   "dup_pdf": [
+    58
+   ],
+   "notes": [
+    "PDF 60：版心似误题「七十四」"
+   ],
+   "leaves": 8,
+   "pdf_pages": 9
+  },
+  {
+   "juan": 76,
+   "first_pdf": 66,
+   "last_pdf": 73,
+   "first_leaf": 1,
+   "last_leaf": 7,
+   "dup_pdf": [
+    67
+   ],
+   "notes": [],
+   "leaves": 7,
+   "pdf_pages": 8
+  },
+  {
+   "juan": 77,
+   "first_pdf": 74,
+   "last_pdf": 81,
+   "first_leaf": 1,
+   "last_leaf": 7,
+   "dup_pdf": [
+    75
+   ],
+   "notes": [],
+   "leaves": 7,
+   "pdf_pages": 8
+  },
+  {
+   "juan": 78,
+   "first_pdf": 82,
+   "last_pdf": 93,
+   "first_leaf": 1,
+   "last_leaf": 11,
+   "dup_pdf": [
+    83
+   ],
+   "notes": [],
+   "leaves": 11,
+   "pdf_pages": 12
+  },
+  {
+   "juan": 79,
+   "first_pdf": 94,
+   "last_pdf": 104,
+   "first_leaf": 1,
+   "last_leaf": 10,
+   "dup_pdf": [
+    95
+   ],
+   "notes": [],
+   "leaves": 10,
+   "pdf_pages": 11
+  },
+  {
+   "juan": 80,
+   "first_pdf": 105,
+   "last_pdf": 114,
+   "first_leaf": 1,
+   "last_leaf": 9,
+   "dup_pdf": [
+    106
+   ],
+   "notes": [
+    "PDF 114：114右半页有尾题"
+   ],
+   "leaves": 9,
+   "pdf_pages": 10
+  },
+  {
+   "juan": 81,
+   "first_pdf": 115,
+   "last_pdf": 124,
+   "first_leaf": 1,
+   "last_leaf": 9,
+   "dup_pdf": [
+    116
+   ],
+   "notes": [],
+   "leaves": 9,
+   "pdf_pages": 10
+  },
+  {
+   "juan": 82,
+   "first_pdf": 125,
+   "last_pdf": 142,
+   "first_leaf": 1,
+   "last_leaf": 17,
+   "dup_pdf": [
+    126
+   ],
+   "notes": [],
+   "leaves": 17,
+   "pdf_pages": 18
+  },
+  {
+   "juan": 83,
+   "first_pdf": 143,
+   "last_pdf": 158,
+   "first_leaf": 1,
+   "last_leaf": 15,
+   "dup_pdf": [
+    144
+   ],
+   "notes": [
+    "PDF 158：158左半页尾题"
+   ],
+   "leaves": 15,
+   "pdf_pages": 16
+  },
+  {
+   "juan": 84,
+   "first_pdf": 159,
+   "last_pdf": 175,
+   "first_leaf": 1,
+   "last_leaf": 16,
+   "dup_pdf": [
+    160
+   ],
+   "notes": [
+    "PDF 175：175左半页尾题（已核）"
+   ],
+   "leaves": 16,
+   "pdf_pages": 17
+  },
+  {
+   "juan": 85,
+   "first_pdf": 183,
+   "last_pdf": 193,
+   "first_leaf": 1,
+   "last_leaf": 11,
+   "dup_pdf": [],
+   "notes": [
+    "PDF 183：卷首未重拍"
+   ],
+   "leaves": 11,
+   "pdf_pages": 11
+  },
+  {
+   "juan": 86,
+   "first_pdf": 194,
+   "last_pdf": 208,
+   "first_leaf": 1,
+   "last_leaf": 14,
+   "dup_pdf": [
+    195
+   ],
+   "notes": [
+    "PDF 208：208右半页尾题"
+   ],
+   "leaves": 14,
+   "pdf_pages": 15
+  },
+  {
+   "juan": 87,
+   "first_pdf": 209,
+   "last_pdf": 219,
+   "first_leaf": 1,
+   "last_leaf": 10,
+   "dup_pdf": [
+    210
+   ],
+   "notes": [],
+   "leaves": 10,
+   "pdf_pages": 11
+  },
+  {
+   "juan": 88,
+   "first_pdf": 220,
+   "last_pdf": 233,
+   "first_leaf": 1,
+   "last_leaf": 13,
+   "dup_pdf": [
+    221
+   ],
+   "notes": [
+    "PDF 233：233左半页尾题"
+   ],
+   "leaves": 13,
+   "pdf_pages": 14
+  },
+  {
+   "juan": 89,
+   "first_pdf": 234,
+   "last_pdf": 252,
+   "first_leaf": 1,
+   "last_leaf": 18,
+   "dup_pdf": [
+    235
+   ],
+   "notes": [],
+   "leaves": 18,
+   "pdf_pages": 19
+  },
+  {
+   "juan": 90,
+   "first_pdf": 253,
+   "last_pdf": 279,
+   "first_leaf": 1,
+   "last_leaf": 26,
+   "dup_pdf": [
+    254
+   ],
+   "notes": [
+    "PDF 279：279右半页尾题（已核）"
+   ],
+   "leaves": 26,
+   "pdf_pages": 27
+  },
+  {
+   "juan": 91,
+   "first_pdf": 287,
+   "last_pdf": 303,
+   "first_leaf": 1,
+   "last_leaf": 17,
+   "dup_pdf": [],
+   "notes": [
+    "PDF 287：卷首未重拍"
+   ],
+   "leaves": 17,
+   "pdf_pages": 17
+  },
+  {
+   "juan": 92,
+   "first_pdf": 304,
+   "last_pdf": 315,
+   "first_leaf": 1,
+   "last_leaf": 11,
+   "dup_pdf": [
+    305
+   ],
+   "notes": [
+    "PDF 315：315右半页尾题"
+   ],
+   "leaves": 11,
+   "pdf_pages": 12
+  },
+  {
+   "juan": 93,
+   "first_pdf": 316,
+   "last_pdf": 324,
+   "first_leaf": 1,
+   "last_leaf": 8,
+   "dup_pdf": [
+    317
+   ],
+   "notes": [
+    "PDF 324：324右半页尾题"
+   ],
+   "leaves": 8,
+   "pdf_pages": 9
+  },
+  {
+   "juan": 94,
+   "first_pdf": 325,
+   "last_pdf": 334,
+   "first_leaf": 1,
+   "last_leaf": 9,
+   "dup_pdf": [
+    326
+   ],
+   "notes": [],
+   "leaves": 9,
+   "pdf_pages": 10
+  },
+  {
+   "juan": 95,
+   "first_pdf": 335,
+   "last_pdf": 346,
+   "first_leaf": 1,
+   "last_leaf": 11,
+   "dup_pdf": [
+    336
+   ],
+   "notes": [],
+   "leaves": 11,
+   "pdf_pages": 12
+  },
+  {
+   "juan": 96,
+   "first_pdf": 347,
+   "last_pdf": 361,
+   "first_leaf": 1,
+   "last_leaf": 14,
+   "dup_pdf": [
+    348
+   ],
+   "notes": [
+    "PDF 361：361左半页尾题"
+   ],
+   "leaves": 14,
+   "pdf_pages": 15
+  },
+  {
+   "juan": 97,
+   "first_pdf": 362,
+   "last_pdf": 374,
+   "first_leaf": 1,
+   "last_leaf": 12,
+   "dup_pdf": [
+    363
+   ],
+   "notes": [],
+   "leaves": 12,
+   "pdf_pages": 13
+  },
+  {
+   "juan": 98,
+   "first_pdf": 375,
+   "last_pdf": 382,
+   "first_leaf": 1,
+   "last_leaf": 7,
+   "dup_pdf": [
+    376
+   ],
+   "notes": [],
+   "leaves": 7,
+   "pdf_pages": 8
+  },
+  {
+   "juan": 99,
+   "first_pdf": 383,
+   "last_pdf": 389,
+   "first_leaf": 1,
+   "last_leaf": 6,
+   "dup_pdf": [
+    384
+   ],
+   "notes": [
+    "PDF 389：389左半页尾题（已核）"
+   ],
+   "leaves": 6,
+   "pdf_pages": 7
+  },
+  {
+   "juan": 100,
+   "first_pdf": 397,
+   "last_pdf": 402,
+   "first_leaf": 1,
+   "last_leaf": 6,
+   "dup_pdf": [],
+   "notes": [
+    "PDF 397：卷首未重拍"
+   ],
+   "leaves": 6,
+   "pdf_pages": 6
+  },
+  {
+   "juan": 101,
+   "first_pdf": 403,
+   "last_pdf": 413,
+   "first_leaf": 1,
+   "last_leaf": 10,
+   "dup_pdf": [
+    404
+   ],
+   "notes": [],
+   "leaves": 10,
+   "pdf_pages": 11
+  },
+  {
+   "juan": 102,
+   "first_pdf": 414,
+   "last_pdf": 422,
+   "first_leaf": 1,
+   "last_leaf": 8,
+   "dup_pdf": [
+    415
+   ],
+   "notes": [],
+   "leaves": 8,
+   "pdf_pages": 9
+  },
+  {
+   "juan": 103,
+   "first_pdf": 423,
+   "last_pdf": 441,
+   "first_leaf": 1,
+   "last_leaf": 18,
+   "dup_pdf": [
+    424
+   ],
+   "notes": [
+    "PDF 434：版心漏题卷数"
+   ],
+   "leaves": 18,
+   "pdf_pages": 19
+  },
+  {
+   "juan": 104,
+   "first_pdf": 442,
+   "last_pdf": 459,
+   "first_leaf": 1,
+   "last_leaf": 17,
+   "dup_pdf": [
+    443
+   ],
+   "notes": [],
+   "leaves": 17,
+   "pdf_pages": 18
+  },
+  {
+   "juan": 105,
+   "first_pdf": 460,
+   "last_pdf": 479,
+   "first_leaf": 1,
+   "last_leaf": 19,
+   "dup_pdf": [
+    461
+   ],
+   "notes": [],
+   "leaves": 19,
+   "pdf_pages": 20
+  },
+  {
+   "juan": 106,
+   "first_pdf": 480,
+   "last_pdf": 484,
+   "first_leaf": 1,
+   "last_leaf": 4,
+   "dup_pdf": [
+    481
+   ],
+   "notes": [],
+   "leaves": 4,
+   "pdf_pages": 5
+  },
+  {
+   "juan": 107,
+   "first_pdf": 485,
+   "last_pdf": 489,
+   "first_leaf": 1,
+   "last_leaf": 4,
+   "dup_pdf": [
+    486
+   ],
+   "notes": [],
+   "leaves": 4,
+   "pdf_pages": 5
+  },
+  {
+   "juan": 108,
+   "first_pdf": 490,
+   "last_pdf": 492,
+   "first_leaf": 1,
+   "last_leaf": 2,
+   "dup_pdf": [
+    491
+   ],
+   "notes": [
+    "PDF 492：尾题在493右半页（已核；本卷只二葉）"
+   ],
+   "leaves": 2,
+   "pdf_pages": 3
+  },
+  {
+   "juan": 109,
+   "first_pdf": 493,
+   "last_pdf": 497,
+   "first_leaf": 1,
+   "last_leaf": 4,
+   "dup_pdf": [
+    494
+   ],
+   "notes": [
+    "PDF 497：497左半页尾题"
+   ],
+   "leaves": 4,
+   "pdf_pages": 5
+  },
+  {
+   "juan": 110,
+   "first_pdf": 498,
+   "last_pdf": 502,
+   "first_leaf": 1,
+   "last_leaf": 4,
+   "dup_pdf": [
+    499
+   ],
+   "notes": [
+    "PDF 502：502左半页尾题"
+   ],
+   "leaves": 4,
+   "pdf_pages": 5
+  },
+  {
+   "juan": 111,
+   "first_pdf": 503,
+   "last_pdf": 515,
+   "first_leaf": 1,
+   "last_leaf": 12,
+   "dup_pdf": [
+    504
+   ],
+   "notes": [
+    "PDF 515：515左半页尾题"
+   ],
+   "leaves": 12,
+   "pdf_pages": 13
+  },
+  {
+   "juan": 112,
+   "first_pdf": 523,
+   "last_pdf": 527,
+   "first_leaf": 1,
+   "last_leaf": 5,
+   "dup_pdf": [],
+   "notes": [
+    "PDF 523：卷首未重拍"
+   ],
+   "leaves": 5,
+   "pdf_pages": 5
+  },
+  {
+   "juan": 113,
+   "first_pdf": 528,
+   "last_pdf": 551,
+   "first_leaf": 1,
+   "last_leaf": 23,
+   "dup_pdf": [
+    529
+   ],
+   "notes": [],
+   "leaves": 23,
+   "pdf_pages": 24
+  },
+  {
+   "juan": 114,
+   "first_pdf": 552,
+   "last_pdf": 568,
+   "first_leaf": 1,
+   "last_leaf": 16,
+   "dup_pdf": [
+    553
+   ],
+   "notes": [],
+   "leaves": 16,
+   "pdf_pages": 17
+  },
+  {
+   "juan": 115,
+   "first_pdf": 569,
+   "last_pdf": 578,
+   "first_leaf": 1,
+   "last_leaf": 9,
+   "dup_pdf": [
+    570
+   ],
+   "notes": [],
+   "leaves": 9,
+   "pdf_pages": 10
+  },
+  {
+   "juan": 116,
+   "first_pdf": 579,
+   "last_pdf": 595,
+   "first_leaf": 1,
+   "last_leaf": 16,
+   "dup_pdf": [
+    580
+   ],
+   "notes": [
+    "PDF 595：595左半页尾题"
+   ],
+   "leaves": 16,
+   "pdf_pages": 17
+  },
+  {
+   "juan": 117,
+   "first_pdf": 596,
+   "last_pdf": 603,
+   "first_leaf": 1,
+   "last_leaf": 7,
+   "dup_pdf": [
+    597
+   ],
+   "notes": [
+    "PDF 603：尾题在604右半页（已核）"
+   ],
+   "leaves": 7,
+   "pdf_pages": 8
+  },
+  {
+   "juan": 118,
+   "first_pdf": 604,
+   "last_pdf": 613,
+   "first_leaf": 1,
+   "last_leaf": 9,
+   "dup_pdf": [
+    605
+   ],
+   "notes": [
+    "PDF 613：613左半页尾题（已核）"
+   ],
+   "leaves": 9,
+   "pdf_pages": 10
+  },
+  {
+   "juan": 119,
+   "first_pdf": 614,
+   "last_pdf": 624,
+   "first_leaf": 1,
+   "last_leaf": 10,
+   "dup_pdf": [
+    615
+   ],
+   "notes": [
+    "PDF 624：624左半页尾题"
+   ],
+   "leaves": 10,
+   "pdf_pages": 11
+  },
+  {
+   "juan": 120,
+   "first_pdf": 625,
+   "last_pdf": 644,
+   "first_leaf": 1,
+   "last_leaf": 19,
+   "dup_pdf": [
+    626
+   ],
+   "notes": [
+    "PDF 644：644左半页文止「亂徵故以怪」，无尾题"
+   ],
+   "leaves": 19,
+   "pdf_pages": 20
+  }
+ ],
+ "non_text_pages": [
+  {
+   "pdf": 4,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 5,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 6,
+   "juan": null,
+   "leaf": null,
+   "note": "封底（本文件第一册，卷七十末）"
+  },
+  {
+   "pdf": 7,
+   "juan": null,
+   "leaf": null,
+   "note": "封面（本文件第二册）"
+  },
+  {
+   "pdf": 8,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 9,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 176,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 177,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 178,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 179,
+   "juan": null,
+   "leaf": null,
+   "note": "封底（本文件第二册）"
+  },
+  {
+   "pdf": 180,
+   "juan": null,
+   "leaf": null,
+   "note": "封面（本文件第三册）"
+  },
+  {
+   "pdf": 181,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 182,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 280,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 281,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 282,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 283,
+   "juan": null,
+   "leaf": null,
+   "note": "封底（本文件第三册）"
+  },
+  {
+   "pdf": 284,
+   "juan": null,
+   "leaf": null,
+   "note": "封面（本文件第四册）"
+  },
+  {
+   "pdf": 285,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 286,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 390,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 391,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 392,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 393,
+   "juan": null,
+   "leaf": null,
+   "note": "封底（本文件第四册）"
+  },
+  {
+   "pdf": 394,
+   "juan": null,
+   "leaf": null,
+   "note": "封面（本文件第五册）"
+  },
+  {
+   "pdf": 395,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 396,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 516,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 517,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 518,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 519,
+   "juan": null,
+   "leaf": null,
+   "note": "封底（本文件第五册）"
+  },
+  {
+   "pdf": 520,
+   "juan": null,
+   "leaf": null,
+   "note": "封面（本文件第六册）"
+  },
+  {
+   "pdf": 521,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 522,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 645,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 646,
+   "juan": null,
+   "leaf": null,
+   "note": "空白护叶"
+  },
+  {
+   "pdf": 647,
+   "juan": null,
+   "leaf": null,
+   "note": "衬纸（洒金/云纹纸）"
+  },
+  {
+   "pdf": 648,
+   "juan": null,
+   "leaf": null,
+   "note": "封底（本文件第六册）"
+  }
+ ],
+ "status": "AI 录入整理；创始人 2026-12-06 授权默认审定"
+}
