@@ -1,11 +1,12 @@
 """B044《大六壬指南》、B016《神枢经》docx → 逐段文本（S1 登记数字＋S2 段号来源）。
-用法：python -X utf8 -P -E extract.py <输出目录>
+用法：python3 -X utf8 -P -E extract.py <输出目录> [书目录]
+书目录默认创始人本机 Mac：/Users/masonliu/Desktop/Mac数据/Huangli/Recorded（原写死 Windows 路径，2026-12-14 改为参数）。
 书文件只读，不进 Git；输出放草稿区。段号＝document.xml 中 w:body 下全部 w:p 的顺序号（B044、B016 从 1 起，空段标空白；B045 从 0 起，与 B045 盘点一致）。
 """
 import sys, os, zipfile, hashlib, json
 import xml.etree.ElementTree as ET
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-D = r"C:\Users\wtmas\Desktop\Huangli\Recorded"
+D = sys.argv[2] if len(sys.argv) > 2 else "/Users/masonliu/Desktop/Mac数据/Huangli/Recorded"
 BOOKS = {"B044": "大六壬指南.docx", "B016": "神枢经.docx", "B045": "六壬大全.docx"}  # B045 只作 S5/S6 互核检索
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
