@@ -166,6 +166,8 @@ it('开业上吉与通用日评不同，先明确开业以专项结果为准', a
   const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
     .toContain('选「开业开张」的日子，以上面的「上吉」为准。通用日评：不算吉日'), { timeout: 8000 });
+  expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('上吉');
+  expect(node('.alm-side .leaf-sum small b .alm-nw')?.textContent).toBe('「上吉」');
 }, 15000);
 
 it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {

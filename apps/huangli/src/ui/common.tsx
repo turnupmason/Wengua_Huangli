@@ -530,6 +530,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
               // 选了事：总评先针对这件事说，通用的一句退到后面（第三轮 A-13：本月最好的一天却写「不算吉日」）
               if (jt) {
                 const tier = jt;
+                const tierLabel = <span className="alm-nw">{tier}</span>;
                 const ev = eventLabel(event);
                 const good = jGood;
                 // 第二次回归 F-54：只填过世的人的安葬不叫「你家」；没按人算（没填我家）的不说「和你家」
@@ -546,15 +547,15 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
-                      <><b className="leaf-jieling">{jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : `这天是${jl}，按节令办，不必另择。`)}</b>另外择日办的，对「{ev}」来说：{tier}{why ? `——${why}` : ''}。</>
+                      <><b className="leaf-jieling">{jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : `这天是${jl}，按节令办，不必另择。`)}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `——${why}` : ''}。</>
                     ) : (
-                      <>对「{ev}」来说：{tier}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : ''}。</>
+                      <>对「{ev}」来说：{tierLabel}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : ''}。</>
                     )}
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
                       {!jd && !!freeWg?.length && `${wgFreeLine(freeWg, event)}。`}
                       {!jd && '为什么是这一等，是会员内容。'}
-                      {showGeneral && clash && !jl && <b>选「{ev}」的日子，以上面的「{tier}」为准。</b>}
+                      {showGeneral && clash && !jl && <b>选「{ev}」的日子，以上面的<span className="alm-nw">「{tier}」</span>为准。</b>}
                       {/* 第六轮 F-55：丧葬的通用宜忌已折起，这一行「不论办什么事：吉利的一天，宜开业……」也不放 */}
                       {showGeneral && (!good && s.text.startsWith('总的来说：吉利的一天，')
                         ? <>其他事项：{s.text.slice('总的来说：吉利的一天，'.length)}</>
