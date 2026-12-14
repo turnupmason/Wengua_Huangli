@@ -103,5 +103,5 @@ g = D['surname_stats']['中国姓氏集_台湾1971']
 assert g['single'] + g['double'] + g['triple'] == g['total']
 assert len(D['name_formats']) == 7
 
-OUT.write_text(json.dumps(D, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+OUT.write_text(json.dumps(D, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 print('OK', OUT)

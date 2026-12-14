@@ -238,7 +238,7 @@ def main():
         'note': 'AI 录入整理；创始人 2026-12-06 授权默认审定。p119（1–60 名）属上一段页码，为使 400 名完整一并录入。书中 200、285 两处同印「涂」，照录不删，故不同姓 399 个。',
         'count': len(bjx), 'distinct': len(seen),
         'entries': bjx,
-    }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     (DATA / 'B096-jianhuazi.json').write_text(json.dumps({
         'source': {**SRC, '章节': '附录二 简化字总表（第一表、第二表；书中「《第三表》略」）',
                    '版权': '《简化字总表》为国家文字规范（中国文字改革委员会 1964 年编印，国家语言文字工作委员会 1986 年 10 月 10 日重新发表），公有，逐条照录；脚注照录。'},
@@ -252,7 +252,7 @@ def main():
         'tongzhi_1964': {'说明': '1964-03-07《关于简化字的联合通知》（PDF p126–p127）所列：一、作偏旁时同样简化的 92 字；二、独立成字时同样简化的 40 个偏旁（言食糸金一般只作左旁时简化）。两组合为第二表 132 字。',
                          '92字': TZ92, '40偏旁': TZ40},
         'entries': t1 + t2 + pp,
-    }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     print('写入', DATA / 'B096-baijiaxing.json', DATA / 'B096-jianhuazi.json')
 
 
