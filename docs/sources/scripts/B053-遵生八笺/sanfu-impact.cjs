@@ -2,7 +2,7 @@
 // 只读：从 apps/huangli/server/yuxiaji.ts 读 ZAOJIU / ZAOQU 名单；三伏用 lunar-javascript 的 getFu()
 // 用法：node sanfu-impact.cjs <lunar-javascript 目录> <yuxiaji.ts 路径>
 const fs = require('fs');
-const { Solar } = require(process.argv[2]);
+const { Solar } = require(require('path').resolve(process.argv[2])); // 相对路径按当前目录解析
 const src = fs.readFileSync(process.argv[3], 'utf8');
 const pick = (name) => {
   const k = 'const ' + name + " = ganzhiList('"; const i = src.indexOf(k); const m = i < 0 ? null : [null, src.slice(i + k.length, src.indexOf("'", i + k.length))];
