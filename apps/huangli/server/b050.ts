@@ -139,15 +139,23 @@ const SRC: Partial<Record<EventId | 'gongde', JItem[]>> = {
 };
 /** 同说、ACT 查表时几件同表的事共用一组键。 */
 const GRP: Partial<Record<EventId, string>> = { majiu: 'chulan', niulan: 'chulan', zhujuan: 'chulan', qinshe: 'chulan', yangzhan: 'chulan', xiufang: 'zhuangxiu', libei: 'anzang' };
-/** 入灵厝瘟入日乙栏四月印「廿六」，照瘟出日减三推作「廿七」（D-0026 第 5 条）。 */
-const FIX_CELL: Record<string, Record<number, string>> = { '入灵厝|瘟入日|1': { 3: '廿七' } };
+/**
+ * 入灵厝瘟入日乙栏四月印「廿六」，照瘟出日减三推作「廿七」（D-0026 第 5 条）。
+ * 造六畜椆刀砧冬三月：数据 2026-12-14 据下册疑误核定（books/B050/yiwu.md T05）改读「申、酉」，但改读会改建畜栏等级，
+ * 未经创始人裁决前判定仍按 1.30.0 用的原印「午、酉」（数据更正不改等级；见 docs/rules/CHANGES.md 2026-12-14 数据更正）。
+ */
+const DAOZHEN_WINTER = { 9: '午 酉', 10: '午 酉', 11: '午 酉' };
+const FIX_CELL: Record<string, Record<number, string>> = {
+  '入灵厝|瘟入日|1': { 3: '廿七' },
+  ...Object.fromEntries(['majiu', 'niulan', 'zhujuan', 'qinshe', 'yangzhan'].map((e) => [`${e}|刀砧|0`, DAOZHEN_WINTER])),
+};
 
 /** 表里名目合并：书中四离、四绝几页名目互换，日子相同，合成一条；真灭没、日月食各表写法不一。 */
 const norm = (n: string) => (/^四(离|绝)|^四绝离|^四离绝/.test(n) ? '四离四绝' : /^真灭没/.test(n) ? '真灭没' : /^日月食/.test(n) ? '日月食' : /^(二至二分|二分二至|分至日)$/.test(n) ? '分至日' : n);
 const cellsOf = (v: string | string[] | undefined) => (v == null ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => x.split(/[\s/]+/)).filter((x) => x && !x.startsWith('○') && !x.startsWith('（')));
 function cellHit(it: JItem, f: DayFacts, col: number, tbl: string): boolean {
   const fix = FIX_CELL[`${tbl}|${it.name}|${col}`]?.[m0(f)];
-  const xs = fix ? [fix] : cellsOf(it.months?.[m0(f)]);
+  const xs = fix ? cellsOf(fix) : cellsOf(it.months?.[m0(f)]);
   const chouOnly = /^丑日/.test(it.grade); // 红纱「丑日大忌／丑日则凶」：只季月丑日（正红纱）
   return xs.some((x) => {
     if (chouOnly && x !== '丑') return false;
