@@ -17,7 +17,7 @@
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
-import { EVENT_LIST, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { EVENT_LIST, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { EVENTS as YXJ_EVENTS, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -659,7 +659,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
 /** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后、有别的好日子时不当最好（D-0023 第 10 点，与会员 rankMonth notTop 同一挑法），最好那天带胎神一句。 */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string } }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string } }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
   const all = eventMonth(month, event, couple, zhu, tz).days;
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
@@ -692,7 +692,9 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   // D-0023 第 31 点：免费另给「最近的周末好日子」一天（随手看的人多问周末）；最好的那天就是最近的周末，不另给
   const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => [0, 6].includes(new Date(`${d.date}T00:00:00Z`).getUTCDay()));
   const weekend = wk && wk.date !== top[0]?.date ? { weekend: { date: wk.date, tier: tierOf(wk) } } : {};
-  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
+  // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
+  const before = URGENT_SANG.has(event) && top.length ? top.filter((d) => d.date < top[0].date).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? '民间俗忌' })) : [];
+  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(before.length ? { before } : {}), ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   if (good.length) return { top: good.length - flat, flat, part, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   const yd = eventYear(month, event, couple, zhu, tz).days.filter((d) => (!from || d.date >= from) && !noHourDay(d));
   const yf = yd.filter((d) => tierOf(d) === '平').length;
@@ -751,20 +753,22 @@ export function answerMember(body: unknown): Answer {
   if (event !== undefined && (typeof event !== 'string' || !EVENTS.has(event))) return { status: 400, body: { error: 'bad-request' } };
   const tzf = tzFnOf(body.tzn);
   if (tzf === null) return { status: 400, body: { error: 'bad-request' } };
+  // 第十二轮回归 j1-10：当天回避（点名生年、岁数）只给出日课（pro: true）；家庭版不发
+  const hb = <T,>(x: T): T => (body.pro === true ? x : JSON.parse(JSON.stringify(x, (k, v) => (k === 'huibi' ? undefined : v))));
   if (body.kind === 'event') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
-    return { status: 200, body: eventMonth(body.month, event as EventId, couple, zhu, tzf) };
+    return { status: 200, body: hb(eventMonth(body.month, event as EventId, couple, zhu, tzf)) };
   }
   if (body.kind === 'year') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
-    return { status: 200, body: eventYear(body.month, event as EventId, couple, zhu, tzf) };
+    return { status: 200, body: hb(eventYear(body.month, event as EventId, couple, zhu, tzf)) };
   }
   if (body.kind === 'basis') {
     const tz = tzShiftOf(body.tz);
     if (!validDay(body.date) || tz === null) return { status: 400, body: { error: 'bad-request' } };
-    return { status: 200, body: basisOf(body.date, event as EventId | undefined, couple, zhu, tz) };
+    return { status: 200, body: hb(basisOf(body.date, event as EventId | undefined, couple, zhu, tz)) };
   }
   if (body.kind === 'leaf') {
     if (!validDay(body.date) || !zhu) return { status: 400, body: { error: 'bad-request' } };

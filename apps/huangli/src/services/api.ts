@@ -189,7 +189,7 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string } }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string } }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句；只发这一个勾，不发别的）。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false) => {
@@ -305,10 +305,11 @@ export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: {
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 // 最近查过的几次选日子结果存在本机，断网时还能看（第四轮 M-06）；不是会员了（403）不给旧的，登出时清掉（forgetMemberAlmanac）
 const EVENT_KEY = 'huangli.event.v2'; // v2：规则集 1.27.0
-export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) => {
-  const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}${tzName(month) ? `@${tzName(month)}` : ''}`;
+// pro：出日课的请求（第十二轮回归 j1-10：服务器只对它给当天回避 huibi）
+export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu, pro = false) => {
+  const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}${tzName(month) ? `@${tzName(month)}` : ''}${pro ? ':pro' : ''}`;
   return once(`m:event:${k}`, () =>
-    post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(month) }).then(
+    post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(month), ...(pro ? { pro } : {}) }).then(
       (x) => (keep(EVENT_KEY, k, x, 6), x),
       (e) => {
         const hit = !(e instanceof AlmanacLocked) && kept<EventAnswer>(EVENT_KEY)[k];
@@ -323,8 +324,8 @@ export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?:
 export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: Zhu) =>
   once(`m:year:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzName(month) ?? ''}`, () => post<YearAnswer>({ kind: 'year', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(month) }));
 
-export const fetchBasis =(date: string, event?: EventId, couple?: Couple, zhu?: Zhu) =>
-  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzOf(date) ?? ''}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) }));
+export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?: Zhu, pro = false) =>
+  once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzOf(date) ?? ''}${pro ? ':pro' : ''}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }), ...(pro ? { pro } : {}) }));
 
 /** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
 export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);

@@ -52,6 +52,8 @@ interface Item {
   also?: string | ((f: DayFacts) => string | null);
   /** 创始人逐条另定（D-0025）：覆盖三级。 */
   act?: Act;
+  /** 只提醒时另写的整句（缺省并进「书说可以制化或只是两书说法相反」那一句）。 */
+  tip?: (f: DayFacts) => string;
   /** 页面上的叫法（缺省用 name）。 */
   say?: string;
 }
@@ -87,17 +89,18 @@ function ruleHit(it: JItem): ((f: DayFacts) => boolean) | null {
 }
 /**
  * 另有一部书同说（逐对核过，2026-12-12；出处详见 R-YXJ-1S0-001 附表）。键：入口|条目名。
- * 只部分日子同说的写函数；书相反的、需按事归类才成立的（修坟地囊、开生坟土符、拾骨地囊与土王用事、谢土遊祸与黄帝死）不算同说（转创始人）。
+ * 只部分日子同说的写函数；书相反的、需按事归类才成立的（修坟地囊、开生坟土符、拾骨地囊与土王用事、谢土遊祸与黄帝死）不算同说（D-0025 追加）；
+ * 修坟天牛守冢（他书「墓龙」表名目不同）第十二轮回归后创始人定为不同说，降一等。
  */
 const ALSO: Record<string, string | ((f: DayFacts) => string | null)> = {
   'pochou|土瘟日': '《玉匣记》《永吉通书》', 'pochou|土王用事': '《协纪辨方书》',
-  'gaizang|土府': '《协纪辨方书》《永吉通书》', 'gaizang|土符': '《永吉通书》', 'gaizang|土瘟': '《象吉通书》', 'gaizang|正四废': '《协纪辨方书》', 'gaizang|天牛守冢': '《永吉通书》《鳌头通书》',
+  'gaizang|土府': '《协纪辨方书》《永吉通书》', 'gaizang|土符': '《永吉通书》', 'gaizang|土瘟': '《象吉通书》', 'gaizang|正四废': '《协纪辨方书》',
   'shoumu|受死': '《玉匣记》《永吉通书》《鳌头通书》', 'shoumu|重丧': '《玉匣记》《永吉通书》《鳌头通书》', 'shoumu|鲁班': '《永吉通书》《鳌头通书》', 'shoumu|刀砧': '《永吉通书》《鳌头通书》', 'shoumu|火星': '《永吉通书》《象吉通书》',
   'shoumu|木呼': (f) => (f.monthNo === 4 && f.ganzhi === '戊戌' ? null : '《鳌头通书》《选择》'),
   'shoumu|天火': (f) => (f.monthNo % 2 === 1 ? '《永吉通书》《鳌头通书》' : null),
   'shengji|受死': '《玉匣记》《鳌头通书》', 'shengji|重丧': '《玉匣记》《鳌头通书》', 'shengji|土瘟': '《象吉通书》',
   'chuling|大重日': '《鳌头通书》《象吉通书》（重复即巳亥）', 'chuling|重复日': '《鳌头通书》《象吉通书》（名为重丧）',
-  'chengfu|月破': '《玉匣记》《协纪辨方书》', 'chengfu|大重日': '《鳌头通书》《象吉通书》（重复即巳亥）', 'chengfu|复日': '《鳌头通书》《象吉通书》（名为重丧）',
+  'chengfu|月破': '《鳌头通书》《协纪辨方书》《选择》', 'chengfu|大重日': '《鳌头通书》《象吉通书》（重复即巳亥）', 'chengfu|复日': '《鳌头通书》《象吉通书》（名为重丧）',
   'xietu|受死': '《选择》', 'xietu|天狗': '《选择》',
   'shigu|土府日': '《协纪辨方书》《永吉通书》', 'shigu|土符日': '《永吉通书》', 'shigu|土瘟日': '《象吉通书》', 'shigu|月破': '《协纪辨方书》《永吉通书》',
   'shigu|大重日': '《永吉通书》', 'shigu|三丧': '《永吉通书》', 'shigu|重丧': '《协纪辨方书》《永吉通书》',
@@ -161,7 +164,11 @@ const SIFEI_VETO: Item = { name: '正四废', grade: '大凶勿用／俗忌勿�
 const WENRU = [[0, 6], [0, 5], [3, 4], [25, 27], [24, 26], [23, 25], [0, 20], [27, 19], [17, 18], [0, 13], [0, 12], [0, 11]];
 const wenru = (f: DayFacts) => WENRU[m0(f)].includes(f.lunarDay);
 const JUEYAN = (f: DayFacts) => ['丁卯', '甲子', '癸酉', '庚午'][m0(f) % 4] === f.ganzhi;
-/** 入宅周堂（书页 459，16 日一轮）、安香周堂（8 日一轮）：○吉●凶。周堂类（入宅、安香、安门、开市）最多降一等，他书同说也不升为不能用（创始人 2026-12-12 D-0025 追加）。 */
+/**
+ * 入宅周堂（书页 459，16 日一轮）、安香周堂（8 日一轮）：书里吉凶用圈点标，页面只说「值凶」。周堂类（安香、安门、开市）最多降一等，他书同说也不升为不能用（创始人 2026-12-12 D-0025 追加）；
+ * 入宅周堂第十二轮回归后改只提醒、不降等（D-0025 追加：搬家候选过少）。
+ */
+const ZT_CAP = '周堂是轮值俗例，最多降一等';
 const RUZHAI_ZT = { 30: '清道阶徙盛亡福严福耗武民王离财刑', 29: '王民武耗福严福亡盛徙阶道清刑财离' } as Record<number, string>;
 const ANXIANG_ZT = { 30: '安利天害杀富师灾', 29: '天利安灾师富杀害' } as Record<number, string>;
 export const ruzhaiZt = (f: DayFacts) => RUZHAI_ZT[f.lunarMonthDays === 30 ? 30 : 29][(f.lunarDay - 1) % 16];
@@ -198,7 +205,7 @@ const pqItem: Item = { name: '破群日', grade: '俗忌不用', san: '俗', act
 const tuwang = (also: string | null): Item => ({ name: '土王用事', grade: '俗忌勿用', san: '俗', hit: (f) => f.tuWang, ...(also ? { also } : {}) });
 const EXTRA: Partial<Record<EventId, Item[]>> = {
   // 第 7 条：祭祀拜神补天狗、游祸（《鳌头》原文已列，本书给逐月值），不能用
-  jisi: [{ name: '天狗', grade: '俗忌不用', san: '俗', act: 'veto', hit: TIANGOU }, { name: '游祸', grade: '俗忌不用', san: '俗', act: 'veto', hit: YOUHUO }],
+  jisi: [{ name: '天狗', grade: '俗忌不用', san: '俗', hit: TIANGOU, also: '《鳌头通书》' }, { name: '游祸', grade: '俗忌不用', san: '俗', hit: YOUHUO, also: '《鳌头通书》' }],
   // 第 8 条
   shangliang: [{ name: '天火日', grade: '大忌勿用', san: '大', hit: TIANHUO }, { name: '火星日', grade: '大忌勿用', san: '大', hit: isHuoxing }],
   dingsang: [{ name: '地柱日', grade: '大忌定磉', san: '大', hit: (f) => f.ganzhi === '己巳' || f.ganzhi === '己亥' }],
@@ -209,7 +216,7 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
     { name: '受死日', grade: '俗忌不用', san: '俗', hit: shousi, also: '《鳌头通书》《象吉通书》' },
     { name: '天火日', grade: '俗忌不用', san: '俗', hit: TIANHUO, also: (f) => (f.monthNo % 2 === 1 ? '《永吉通书》《鳌头通书》' : null) },
     { name: '正绝烟', grade: '俗忌勿用', san: '俗', hit: JUEYAN, also: '《永吉通书》' },
-    { name: '入宅周堂', grade: '●凶；周堂是轮值俗例，最多降一等', san: '俗', act: 'down', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: '《永吉通书》', say: '入宅周堂值凶' },
+    { name: '入宅周堂', grade: '俗忌', san: '俗', act: 'note', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: '《永吉通书》', say: '入宅周堂值凶', tip: (f) => `这天入宅周堂值「${ruzhaiZt(f)}」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）` },
   ],
   chuhuo: [
     { name: '瘟入日', grade: '大凶不用', san: '大', hit: wenru },
@@ -217,7 +224,7 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
     { name: '受死日', grade: '俗忌勿用', san: '俗', hit: shousi },
     { name: '天火日', grade: '避忌勿用', san: '俗', hit: TIANHUO },
     { name: '正绝烟', grade: '俗忌勿用', san: '俗', hit: JUEYAN },
-    { name: '安香周堂', grade: '●凶；周堂是轮值俗例，最多降一等', san: '俗', act: 'down', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: '《永吉通书》《鳌头通书》', say: '安香周堂值凶' },
+    { name: '安香周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: '《永吉通书》《鳌头通书》', say: '安香周堂值凶' },
   ],
   // 第 15 条
   dongtu: [
@@ -232,11 +239,11 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
     { name: '丁巳赤帝死日', grade: '俗忌勿用', san: '俗', hit: (f) => f.ganzhi === '丁巳', also: '《鳌头通书》《选择》' },
   ],
   chaiwu: [{ name: '受死日', grade: '俗忌勿用', san: '俗', hit: shousi, also: '《选择》' }, { name: '太岁堆黄年', grade: '忌拆卸', san: '俗', hit: (f) => DUIHUANG.has(f.yearGanzhi) }],
-  anmen: [{ name: '灭门日', grade: '俗忌勿用', san: '俗', hit: (f) => MIEMEN[m0(f)] === f.zhi, also: '《鳌头通书》' }, { name: '安门周堂值争讼', grade: '凶', san: '俗', act: 'down', hit: (f) => menZt(f) === '争讼' }],
+  anmen: [{ name: '灭门日', grade: '俗忌勿用', san: '俗', hit: (f) => MIEMEN[m0(f)] === f.zhi, also: '《鳌头通书》' }, { name: '安门周堂值争讼', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => menZt(f) === '争讼' }],
   kaiye: [
     { name: '受死日', grade: '大凶勿用', san: '大', hit: shousi },
     { name: '亡赢失本', grade: '忌勿用', san: '俗', hit: (f) => WANGYING[m0(f)] === f.ganzhi, also: '《鳌头通书》' },
-    { name: '开市周堂值债木、争讼', grade: '凶', san: '俗', act: 'down', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: `开市周堂值凶` },
+    { name: '开市周堂值债木、争讼', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: `开市周堂值凶` },
     SIFEI_VETO,
   ],
   anzao: [{ name: '丁日', grade: '俗忌勿用（彭祖百忌）', san: '俗', hit: (f) => f.gan === '丁', also: '《象吉通书》《选择》' }, { name: '修灶凶日', grade: '修灶凶', san: '俗', hit: (f) => [7, 15, 27].includes(f.lunarDay), also: '《选择》' }, SIFEI_VETO],
@@ -255,30 +262,37 @@ const EXTRA: Partial<Record<EventId, Item[]>> = {
 };
 
 /** 某事某天按《剋择讲义》三级：veto（不能用）、down（降一等）、notes（只提醒）。说明文字已写成页面用的白话。 */
-export function b050Of(event: EventId, f: DayFacts): { veto: string[]; down: string[]; notes: string[] } {
+export function b050Of(event: EventId, f: DayFacts): { veto: string[]; down: string[]; notes: string[]; tips: string[]; solo: boolean } {
   const items = event === 'anzang' || event === 'libei' ? ANZANG : itemsOf(event);
   const veto: string[] = [];
   const down: string[] = [];
   const notes: string[] = [];
+  const tips: string[] = [];
+  let solo = true;
   for (const it of items) {
     if (!it.hit(f)) continue;
     const also = typeof it.also === 'function' ? it.also(f) : it.also ?? null;
     const act = it.act ?? sanji(it.san, also);
     const nm = it.say ?? it.name;
     if (act === 'veto') veto.push(also && it.san === '俗' ? `${nm}（本书${it.grade}，${also}同说）` : `${nm}（${it.grade}）`);
-    else if (act === 'down') down.push(`${nm}（${it.grade}）`);
+    // 他书也说、创始人定最多降一等的（安香周堂）：写明他书也说，「只这一部书说」不用（第十二轮回归 j2-4）
+    else if (act === 'down') { if (also) solo = false; down.push(also ? `${nm}（${also}也说，${it.grade}）` : `${nm}（${it.grade}）`); }
+    else if (it.tip) tips.push(it.tip(f));
     else notes.push(nm);
   }
-  return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes)] };
+  return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes)], tips, solo };
 }
 export const B050_BOOK = '《剋择讲义》';
 /** 综合评级「为什么」里的两句（server/zonghe.ts）；src/domain/plain.ts tierTrace 按句尾「，不宜」「，降一等」认。 */
 export const b050Why = (b: ReturnType<typeof b050Of>) => [
   ...(b.veto.length ? [`${B050_BOOK}：这天逢${b.veto.join('；')}，不宜`] : []),
-  ...(b.down.length ? [`${B050_BOOK}（只这一部书说）：这天逢${b.down.join('；')}，降一等`] : []),
+  ...(b.down.length ? [`${B050_BOOK}${b.solo ? '（只这一部书说）' : ''}：这天逢${b.down.join('；')}，降一等`] : []),
 ];
 /** 只提醒的那几样（选日子详情「留意」）。 */
-export const b050Note = (b: ReturnType<typeof b050Of>) => (b.notes.length ? [`${B050_BOOK}：这天逢${b.notes.join('、')}，书说可以制化或只是两书说法相反，只提醒（等级不变）`] : []);
+export const b050Note = (b: ReturnType<typeof b050Of>) => [
+  ...(b.notes.length ? [`${B050_BOOK}：这天逢${b.notes.join('、')}，书说可以制化或只是两书说法相反，只提醒（等级不变）`] : []),
+  ...b.tips.map((t) => `${B050_BOOK}：${t}`),
+];
 
 // ---------------------------------------------------------------- 时辰（D-0025 第 9 条）
 const HOUR_GAN0: Record<string, number> = { 甲: 0, 己: 0, 乙: 2, 庚: 2, 丙: 4, 辛: 4, 丁: 6, 壬: 6, 戊: 8, 癸: 8 };
@@ -310,7 +324,7 @@ export function huibiOf(event: EventId, f: DayFacts): string[] {
   const out: string[] = [];
   const dh = ZTD.六十日的呼之人.day[f.ganzhi];
   if (dh?.length) out.push(`${dh.join('、')}年生的人${act}那一刻少避片刻（的呼）`);
-  if (event === 'anzang') out.push('掩土时七、十六、二十五、三十四、四十三、五十二岁的人避片刻（太岁压；以后每九年一轮，原书后两数印作六十七、七十六）');
+  if (event === 'anzang') out.push('掩土时七、十六、二十五、三十四、四十三、五十二岁的人避片刻（太岁压；以后每九年一轮）'); // 原书后两数印作六十七、七十六（校勘只留在文档，R-YXJ-1S0-018）
   if (event === 'chubin') {
     const z = ZTD.移柩周堂[f.lunarMonthDays === 30 ? '大月' : '小月'][LUNAR[f.lunarDay]];
     if (z) out.push(z.ji ? '移柩周堂值「亡」：大吉，不必回避（停柩在厅堂才论）' : `移柩周堂值「${z.zhi}」：${z.bi.replace(/^仙命之/, '过世的人的')}（停柩在厅堂才论）`);

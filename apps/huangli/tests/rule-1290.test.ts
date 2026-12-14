@@ -143,11 +143,12 @@ describe('第 5 条：安葬补忌', () => {
 });
 
 describe('第 6、13 条：其他丧葬事照本书忌例三级', () => {
-  it('修坟：月破、正四废（《协纪》同说）、天牛守冢月（《永吉》《鳌头》同说）不能用', () => {
-    const v = b5('gaizang', '2027-02-10').veto;
-    expect(has(v, '月破')).toBe(true);
-    expect(has(v, '正四废')).toBe(true);
-    expect(has(v, '天牛守冢')).toBe(true);
+  it('修坟：月破、正四废（《协纪》同说）不能用；天牛守冢月按不同说降一等（第十二轮回归后 D-0025 追加）', () => {
+    const v = b5('gaizang', '2027-02-10');
+    expect(has(v.veto, '月破')).toBe(true);
+    expect(has(v.veto, '正四废')).toBe(true);
+    expect(has(v.veto, '天牛守冢')).toBe(false);
+    expect(has(v.down, '天牛守冢')).toBe(true);
   });
   it('做寿材：三丧大忌、重丧俗忌而《玉匣记》同说，都不能用', () => {
     const v = b5('shoumu', '2027-01-10').veto;
@@ -237,12 +238,19 @@ describe('第 14、15 条：搬家出火与营造等各事', () => {
     const d = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)).find((x) => has(b5('banjia', x).veto, '瘟入'))!;
     expect(has(b5('chuhuo', d).veto, '瘟入')).toBe(true);
   });
-  it('周堂类（入宅、安香、安门、开市）最多降一等，《永吉》同说也不升为不能用（D-0025 追加）；出火的受死只本书说降一等', () => {
+  it('周堂类（安香、安门、开市）最多降一等，《永吉》同说也不升为不能用（D-0025 追加）；出火的受死只本书说降一等', () => {
     const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10));
-    expect(days.some((d) => has(b5('banjia', d).down, '入宅周堂'))).toBe(true);
     for (const e of ['banjia', 'chuhuo', 'anmen', 'kaiye'] as EventId[]) expect(days.some((d) => has(b5(e, d).veto, '周堂')), e).toBe(false);
-    expect(day('banjia', '2026-12-08').zonghe!.tier).toBe('平'); // 1.28.0 次吉；入宅周堂值刑只降一等
+    expect(days.some((d) => has(b5('chuhuo', d).down, '安香周堂'))).toBe(true);
     expect(days.some((d) => has(b5('chuhuo', d).down, '受死'))).toBe(true);
+  });
+  it('入宅周堂只提醒、不降等（第十二轮回归后 D-0025 追加）：2026-12-08 回到 1.28.0 的次吉，留意里写值哪一位（这天值离）', () => {
+    const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10));
+    expect(days.some((d) => has(b5('banjia', d).down, '入宅周堂') || has(b5('banjia', d).veto, '入宅周堂'))).toBe(false);
+    const d = day('banjia', '2026-12-08');
+    expect(d.zonghe!.tier).toBe('次吉');
+    expect(d.zonghe!.why.some((w) => w.includes('周堂'))).toBe(false);
+    expect(d.cautions.some((c) => /^《剋择讲义》：这天入宅周堂值「[徙亡耗离刑]」.*只提醒（等级不变）$/.test(c))).toBe(true);
   });
   it('两书相反的只提醒：开池塘开日、装机器平日', () => {
     const days = Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10));
@@ -310,8 +318,8 @@ describe('第 17 条：丧葬新入口', () => {
  *   剋择三级（交节前按上个月）：交节当天，交节以前按上个月这天犯了《剋择讲义》的项，时段里能用的时辰没了，最多「平」。
  * 做寿材不再认各书的「生坟」（第 17 条拆入口）没有单独引起变化（下面不另列一类即证）。
  */
-const WHY_1290: Record<string, number> = { 剋择三级: 1471, 按事忌时: 6, '剋择三级+按事忌时': 1, '剋择三级（交节前按上个月）': 1 };
-const N_1290 = 1479;
+const WHY_1290: Record<string, number> = { 剋择三级: 1399, 按事忌时: 6, '剋择三级+按事忌时': 1, '剋择三级（交节前按上个月）': 1 };
+const N_1290 = 1407; // 第十二轮回归后：入宅周堂改只提醒，少 72 个（原 1479）
 describe('1.29.0 相对 1.28.0：每个变化都由某一条解释（计数）', () => {
   const NEW = ['shigu', 'libei', 'anling', 'shengji'];
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);

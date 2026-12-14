@@ -143,7 +143,8 @@ function renming(event: EventId, wang: string, f: DayFacts): ['veto' | 'minor' |
   const tail = zang ? '' : '（这件事只提醒）';
   if (x.寸土无光 === f.ganzhi) out.push([zang ? 'veto' : 'note', `寸土无光（这天冲过世的人的生年、纳音又相剋，《剋择讲义》说勿用）${tail}`]);
   if (x.真三杀 === f.ganzhi) out.push([zang ? 'minor' : 'note', `真三杀（过世的人的生年忌这天，《剋择讲义》）${tail}`]);
-  if (zang && x.入地空亡 === f.ganzhi) out.push(['minor', `入地空亡（过世的人的生年忌这天，《剋择讲义》：诸空亡只忌安葬）`]);
+  // 第十二轮回归 j1 新发现 6：其他丧事也提醒（D-0025 第 11 点「其他丧事这几样都只提醒」）
+  if (x.入地空亡 === f.ganzhi) out.push([zang ? 'minor' : 'note', `入地空亡（过世的人的生年忌这天，《剋择讲义》：诸空亡只忌安葬）${tail}`]);
   if (x.三刑 && x.三刑.includes(f.zhi)) out.push(['note', `三刑：这天和过世的人的生年相刑（《剋择讲义》说取三合、六合、贵人可化，只提醒）`]);
   if (x.回头贡杀 && [...x.回头贡杀].every((z) => [f.yearZhi, f.monthZhi, f.zhi].includes(z))) out.push(['note', `回头贡杀：过世的人的生年忌年月日时${x.回头贡杀}三字全，这天年月日已全（只提醒）`]);
   return out;
@@ -251,7 +252,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       // 1.29.0（D-0025 第 16 点，R-YXJ-1S0-016）：坟和房子的坐向专忌，填了坐向才提醒（不改等级）
       r.notes.push(...zuoxiangNotes(event, shan, zhu.jian, f, cls === '葬事' ? zhu.wang : undefined));
       // fix14 K18：只写这天实际只降一等的那几条（新安葬逢年克是不选，不在「稍有不利」里）
-      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利`);
+      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利${'乾亥酉丁'.includes(shan) && nian.some((x) => soft(x) && /^年克/.test(x)) ? '；坐乾亥兑丁的年克冬至起换用新山运' : ''}`);
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
       if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);
@@ -267,6 +268,13 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     } else {
       // 搬家、安床、安灶：坐山的年家忌只提醒（1.19.0，D-0016）。《协纪》查日例：搬家同时要修造才看年表；要装修的另挑动土装修。
       r.notes.push(...nian.filter((x) => /^(岁破|坐三煞)/.test(x)).map((x) => `不动工只提醒：房子坐向（${shan}山）今年逢${x}`));
+      // 第十二轮回归 j2 新发现 6：四维山兼向一侧落三煞，同正山逢三煞一样只提醒（D-0025 第 3 点）
+      if (SIWEI_JIAN[shan]) {
+        const sanSha = KS[f.yearGanzhi].三煞;
+        const jian = zhu.jian && SIWEI_JIAN[shan].includes(zhu.jian) ? zhu.jian : '';
+        for (const j of (jian ? [jian] : SIWEI_JIAN[shan]).filter((x) => sanSha.includes(x[1])))
+          r.notes.push(`不动工只提醒：房子坐向（${shan}山）今年逢兼向三煞（${jian ? `${j}：${j[1]}一侧落在今年三煞${sanSha}` : `坐${shan}山若${j.slice(0, 2)}，${j[1]}一侧落在今年三煞${sanSha}，要动工的请师傅定兼向`}）`);
+      }
       // 搬家当天冲房子坐向：只提醒，不降等（1.25.0，D-0021 第 11 点）
       if (event === 'banjia' && chong(f.zhi, sz)) r.notes.push(`只提醒：当日${f.zhi}日冲房子坐向（${shan}山）`);
       // 年家紫白按立春换年：立春前仍算上一年
