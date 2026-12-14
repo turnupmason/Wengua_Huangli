@@ -1,7 +1,8 @@
 /**
  * B014 段 j910（卷九、卷十 年月神煞）补齐候选对现行判定（规则集 1.29.0）的影响天数（只读调用 apps/huangli/server，不改代码）。
  * 运行（在 apps/huangli 下；本机 vite-node 载入失败，用 esbuild 打包）：
- *   npx esbuild ../../docs/sources/scripts/B014-选择求真/s7_j910.ts --bundle --platform=node --format=esm --outfile=<草稿>/x.mjs && node <草稿>/x.mjs
+ *   node ../../docs/sources/scripts/B014-选择求真/s7_j910.build.mjs <草稿目录>
+ *   （打包器只在草稿产物里给 xiangzhu.ts 的 YUE_SANSHA_EV 加 export，J910-09 用它算去掉月三煞否决后的等级）
  * 统计 2025-01-01 至 2028-12-31 共 1 461 天；候选编号见 docs/rules/candidates/B014-buqi-j910.md。
  * 计法同 s7_j4.ts：「天数」＝本书说法与现行可能不同的天数（改后可能变的上限），另给这些天现行专项、综合等级分布。
  * AI 录入整理；创始人 2026-12-06 授权默认审定。
@@ -9,6 +10,8 @@
 import { dayFacts, judge } from '../../../../apps/huangli/server/yuxiaji';
 import { duizhaoOf } from '../../../../apps/huangli/server/duizhao';
 import { zongheOf } from '../../../../apps/huangli/server/zonghe';
+// @ts-expect-error 源文件未导出；s7_j910.build.mjs 打包时加 export
+import { YUE_SANSHA_EV } from '../../../../apps/huangli/server/xiangzhu';
 import type { Couple, EventId } from '../../../../apps/huangli/src/domain/almanacShared';
 
 type F = ReturnType<typeof dayFacts>;
@@ -63,3 +66,34 @@ for (const ev of ['dongtu', 'xiuzao', 'jiaqu', 'dinghun'] as EventId[]) run('J91
 for (const ev of ['cangku', 'shoucai', 'jiechu'] as EventId[]) run('J910-07 逢破日（专项现不忌）', ev, (f, d, c) => f.jianchu === '破' && notJi(ev)(f, d, c));
 // ---- J910-08 六仪宜视事临官（480–481）：上任入职逢六仪
 run('J910-08 上任入职逢六仪', 'shangren', (f) => YANDUI[m0(f)] === f.zhi);
+
+// ---- J910-09 月家三煞（405「惟年上最重，月家無妨，日時不必論」）：现行竖造（房子坐山）、安葬（坟的坐山）逢月三煞否决（1.21.0，D-0019 第 7 条）
+// 改前＝现行；改后＝把这两事从 YUE_SANSHA_EV 拿掉（即月三煞不否决），其余照算。只有月三煞含坐山的日子可能变，只算这些天。
+const SHAN24 = '子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬';
+const YS: Record<string, string> = { 寅午戌: '亥子丑', 亥卯未: '申酉戌', 申子辰: '巳午未', 巳酉丑: '寅卯辰' };
+const ysOf = (f: F) => { const mz = ZHI[(f.monthNo + 1) % 12]; return YS[Object.keys(YS).find((k) => k.includes(mz))!]; };
+if (!(YUE_SANSHA_EV instanceof Set) || !YUE_SANSHA_EV.has('xiuzao') || !YUE_SANSHA_EV.has('anzang') || YUE_SANSHA_EV.size !== 2) throw new Error('YUE_SANSHA_EV');
+const shanDay: Record<string, number> = {};
+const evDay: Record<string, { 山日: number; 变: number; 改前: Record<string, number>; 改后: Record<string, number>; 变化: Record<string, number> }> = {};
+const tierZ = (d: string, f: F, ev: EventId, zhu: object) => zongheOf(d, ev, judge(ev, d, undefined, f).level, f, duizhaoOf(d, ev, f), zhu as never).tier as string;
+for (const sh of SHAN24) shanDay[sh] = 0;
+for (const d of days) {
+  const f = dayFacts(d); const ys = ysOf(f);
+  for (const sh of SHAN24) {
+    if (!ys.includes(sh)) continue;
+    shanDay[sh]++;
+    for (const ev of ['xiuzao', 'anzang'] as EventId[]) {
+      const zhu = ev === 'anzang' ? { fen: sh } : { shan: sh };
+      const before = tierZ(d, f, ev, zhu);
+      if (!zongheOf(d, ev, judge(ev, d, undefined, f).level, f, duizhaoOf(d, ev, f), zhu as never).xz?.veto.some((v: string) => v.includes('月三煞'))) throw new Error(`月三煞未生效 ${d} ${ev} ${sh}`);
+      YUE_SANSHA_EV.delete(ev);
+      const after = tierZ(d, f, ev, zhu);
+      YUE_SANSHA_EV.add(ev);
+      const e = (evDay[ev] ??= { 山日: 0, 变: 0, 改前: {}, 改后: {}, 变化: {} });
+      e.山日++;
+      if (before !== after) { e.变++; e.改前[before] = (e.改前[before] ?? 0) + 1; e.改后[after] = (e.改后[after] ?? 0) + 1; e.变化[`${before}→${after}`] = (e.变化[`${before}→${after}`] ?? 0) + 1; }
+    }
+  }
+}
+console.log(JSON.stringify({ 候选: 'J910-09 月三煞 山×日', 各山: shanDay, 合计: Object.values(shanDay).reduce((a, b) => a + b, 0) }));
+for (const [ev, e] of Object.entries(evDay)) console.log(JSON.stringify({ 候选: 'J910-09 月三煞 事×山×日', 事: ev, ...e }));
