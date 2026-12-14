@@ -39,19 +39,42 @@ describe('推算结果定位', () => {
     expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
     expect(result.textContent).toContain(id === 'qiming' ? '林昕' : '本古书');
   }, 15000);
+  it('触屏上填错的是下拉框：只翻过去标红，不聚焦（iPhone 上聚焦会直接弹出选择轮，盖住错话）', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    render(<Tools id="zuoxiang" trial />);
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    const field = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[aria-invalid=true]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(field.tagName).toBe('SELECT');
+    expect(document.activeElement).not.toBe(field);
+    expect(field.scrollIntoView).toHaveBeenCalled();
+  });
   it.each([
     ['zuoxiang', '测算', '先选房子大门朝向'],
     ['qiming', '测算', '姓请填'],
     ['jiemeng', '解梦', '先写下梦里有什么'],
-  ])('%s 提交空表单后将焦点移至错误提示，不消耗试用', async (id, label, message) => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  ])('%s 提交空表单后错话写在那一栏下面、焦点移到那一栏，不滚到结果区，不消耗试用', async (id, label, message) => {
+    // 2026-12-14 交互自查（第 4 条）：原来焦点移到下面的结果区、页面从输入框滚走（这里按鼠标设备；触屏见下一条）
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: !/coarse/.test(q) }));
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ symbols: [] })));
     render(<Tools id={id} trial />);
     fireEvent.click(screen.getByRole('button', { name: label }));
     const result = document.querySelector<HTMLElement>('.dj-result')!;
-    await waitFor(() => expect(document.activeElement).toBe(result));
-    expect(result.querySelector('[role=alert]')?.textContent).toContain(message);
-    expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    const field = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[aria-invalid=true]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(document.activeElement).toBe(field);
+    const tip = document.getElementById(field.getAttribute('aria-describedby')!.split(' ').pop()!)!;
+    expect(tip.getAttribute('role')).toBe('alert');
+    expect(tip.textContent).toContain(message);
+    expect(result.textContent).toBe('');
+    expect(vi.mocked(result.scrollIntoView).mock.contexts).not.toContain(result);
+    expect(vi.mocked(field.scrollIntoView).mock.contexts).toContain(field);
     expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
   });
   it('普通动效下从错误日期改为有效日期，直接定位到做七结果起点', async () => {
@@ -60,7 +83,8 @@ describe('推算结果定位', () => {
     const submit = screen.getByRole('button', { name: '排日期' });
     fireEvent.click(submit);
     const result = container.querySelector<HTMLElement>('.dj-result')!;
-    await waitFor(() => expect(document.activeElement).toBe(result));
+    // 错的日期：焦点在日期框上（2026-12-14 第 4 条），改对后再排，定位到结果
+    await waitFor(() => expect(document.activeElement).toBe(container.querySelector('input[type=date]')));
     result.scrollIntoView = vi.fn();
     fireEvent.change(container.querySelector('input[type=date]')!, { target: { value: '2024-02-29' } });
     fireEvent.click(submit);

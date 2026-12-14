@@ -200,10 +200,17 @@ export function App() {
   const [sheet, setSheet] = useState<AccountReason | null>(joinAsked);
   // fix15 T1（u3）：从官网链接一打开就弹的开通卡不放淡入动画——iPhone WebKit 页面还在加载时动画迟迟不走，开通卡在 DOM 里却几秒都看不见
   const [still, setStill] = useState(() => !!joinAsked());
+  const sheetPushed = useRef(false);
   useEffect(() => {
-    const on = (e: Event) => setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
+    // 2026-12-14（交互自查）：按钮打开的账号页，浏览器「返回」（iPhone 右滑）先关它，不退回上一页（同分享预览：压一条同地址记录）
+    const on = (e: Event) => {
+      setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
+      if (!sheetPushed.current) { history.pushState({ ...(history.state ?? {}), acctSheet: 1 }, '', location.href); sheetPushed.current = true; }
+    };
+    const pop = () => { if (sheetPushed.current) { sheetPushed.current = false; setSheet(null); setStill(false); } };
     window.addEventListener('huangli:open-account', on);
-    return () => window.removeEventListener('huangli:open-account', on);
+    window.addEventListener('popstate', pop);
+    return () => (window.removeEventListener('huangli:open-account', on), window.removeEventListener('popstate', pop));
   }, []);
   // 第六轮 J-06（k16）：首屏出来后空闲时先把「典籍」分包取好，点进去不再先停在「正在打开典籍…」
   useEffect(() => {
@@ -213,6 +220,7 @@ export function App() {
   const closeAccount = () => {
     setSheet(null);
     setStill(false);
+    if (sheetPushed.current) { sheetPushed.current = false; if (history.state?.acctSheet) history.back(); return; }
     if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today');
     else if (joinAsked() === 'join') {
       const [path, query] = location.hash.split('?');
@@ -233,16 +241,31 @@ export function App() {
       if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
         next.pick.restoreFocus = true;
       }
+      sheetPushed.current = false;
       setRoute(next);
       setNav((n) => n + 1);
       setSheet(account);
       if (next.page === 'pick' && next.pick.restoreFocus) return;
-      window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
+      // 2026-12-14（交互自查）：返回、前进到看过的页，回到当时翻到的位置（位置记在这条历史记录上，见下面的 scroll 监听）；新打开的页从顶部看起
+      const y = history.state?.y;
+      if (typeof y === 'number' && y > 0) {
+        let tries = 0;
+        const back = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else window.setTimeout(back, 100); };
+        requestAnimationFrame(back);
+      } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
       if (!account) requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
+  }, []);
+  // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    let t = 0;
+    const on = () => { window.clearTimeout(t); t = window.setTimeout(() => { try { history.replaceState({ ...(history.state ?? {}), y: Math.round(scrollY) }, '', location.href); } catch { /* 频率超限：这次不记 */ } }, 250); };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => (window.clearTimeout(t), window.removeEventListener('scroll', on));
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
   const quietly = (hash: string) => history.replaceState(history.state, '', hash);

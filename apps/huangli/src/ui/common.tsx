@@ -3,8 +3,9 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
+import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
+import { backIntoView } from './motion';
 import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
@@ -193,7 +194,21 @@ export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, '
  * 打开时默认显示已选之事所在的分组，否则「常用」。radio 为真时按单选组标注（选日子页）。
  */
 /** search：上面加搜索框，可搜现代说法（第三轮 F-01：面试、提车、装修……对到古书里最接近的事）。 */
-export function EventPicker({ value, onPick, lead, radio, locked, search }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean }) {
+/** 长折叠段的底部「收起」（2026-12-14 交互自查：读到底不用翻回标题去收）。默认收起所在的 <details>；onClose 给自管开关的块用。收起后标题翻回屏内。 */
+export function FoldEnd({ label = '收起', onClose }: { label?: string; onClose?: () => void }) {
+  return (
+    <button type="button" className="fold-end" onClick={(e) => {
+      const box = e.currentTarget.closest('details') ?? e.currentTarget.parentElement;
+      if (onClose) onClose(); else if (box instanceof HTMLDetailsElement) box.open = false;
+      backIntoView(box);
+      box?.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true }); // 读屏、键盘接着从标题走
+    }}>{label}</button>
+  );
+}
+
+/** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
+export function EventPicker({ value, onPick, lead, radio, locked, search, marked }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+  const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
   const [q, setQ] = useState('');
@@ -220,7 +235,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
           {found.link && <p className="alm-why-note"><a href={found.link.href}>{found.link.label} ›</a></p>}
           <p className="alm-hit">
             {found.hits.map((h) => (
-              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} className={`${h.id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>
+              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>
                 {h.label}
               </button>
             ))}
@@ -239,7 +254,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
       <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
         {lead}
         {EVENT_GROUPS[group].ids.map((id) => (
-          <button key={id} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} className={`${id === value ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
+          <button key={id} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} aria-pressed={marked ? isOn(id) : undefined} className={`${isOn(id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
             {labelOf(id)}
           </button>
         ))}
@@ -318,7 +333,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, tier, t
         {tagMany && <p className="leaf-ji-note">按各件事合看，{tagged.slice(0, 3).map(([x, t], i) => <span key={x}>{i ? '、' : ''}<button type="button" className="leaf-yi-tier" onClick={t.go}>{showLabel(x)}（{t.tier}）</button></span>)}{tagged.length > 3 ? `等 ${tagged.length} 项` : ''}{tidy(`这天不到「次吉」，点一项看为什么${tagWhy ? `；${tagWhy}` : ''}。`)}</p>}
         {!tagMany && tagged.length > 0 && tagWhy && <p className="leaf-ji-note">{tidy(`${tagWhy}。`)}</p>}
         {fold && (
-          <button type="button" className="leaf-more" onClick={() => setAll(!all)} aria-expanded={all}>
+          <button type="button" className="leaf-more" onClick={(e) => { const box = e.currentTarget.parentElement; setAll(!all); if (all) requestAnimationFrame(() => backIntoView(box)); }} aria-expanded={all}>
             {/* fix16 F-19：「展开全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : <><span className="alm-nw">{first === 0 ? '看书上列的' : '展开全部'}</span> {items.length}{'\u00a0'}项</>}
           </button>
         )}
@@ -370,7 +385,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
   const loading = !f && !error;
   // 交节、中气当天（撕页有节气名）才要算时刻
   const jiaojieOf = useJiaojie(!!f?.jieqi || overseas());
-  const day = date === ymd(new Date()) ? '今天' : '这天';
+  const day = date === nowClock().day ? '今天' : '这天';
   // 忌栏里不是「事」的神煞名（月破、杨公忌日、诸事不宜……）另说一句（第四轮 H-25）
   // 第六轮 O-01：「明日立春」这类日期级的说法按北京日期，海外写明
   const jiMarks = f ? f.ji.filter((x) => !LEAF_EVENT.has(x)).map((x) => (overseas() ? x.replace('（明日', date === ymd(new Date()) ? '（北京时间明天' : '（北京时间次日') : x)) : [];
@@ -658,9 +673,9 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           <dl className="leaf-foot">
             {/* 第六轮 H-17：长解释默认折起，先只露一句；A-21（D-0023 第 13 点）：正冲只指天克地冲，同属相写「当天留意即可」，和上面冲不冲一行同一口径 */}
             {/* 第七轮 J5：「同属相」看不懂，说成「属相相冲，不是正冲」；和上面冲不冲一行同一句 */}
-            <div><dt>冲煞</dt><dd>冲{f.chong}，煞{f.sha}{fam.length ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}（${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '见上' : h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`).join('、')}` : ''}<details className="leaf-foot-why"><summary>什么意思</summary><small>{explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi)}</small></details></dd></div>
+            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}（${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '见上' : h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`).join('、')}` : ''}`, 4)}<details className="leaf-foot-why"><summary>什么意思</summary><small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small></details></dd></div>
             {/* 第六轮 H-35：先说白话，吓人的原句收进「什么意思」 */}
-            <div><dt>彭祖百忌</dt><dd>{pengzuShort(f.ganzhi)}<details className="leaf-foot-why"><summary>原话、什么意思</summary><small>{tidy(`原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi)}`)}</small></details></dd></div>
+            <div><dt>彭祖百忌</dt><dd>{tidy(pengzuShort(f.ganzhi))}<details className="leaf-foot-why"><summary>原话、什么意思</summary><small>{tidy(`原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi)}`)}</small></details></dd></div>
           </dl>
           {/* 九星、紫白、旺相是各书的老说法，折起来（第三轮 L-14：选日子页太长）；今日页另收在「其他老说法」 */}
           {!brief && (f.star || f.zibai || f.wangxiang) && (
@@ -675,7 +690,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                   return <div><dt>金符九星</dt><dd className={st.good === true ? 'is-yi' : st.good === false ? 'is-ji' : ''}>{st.name}<small>{tidy(`${st.text}${st.text ? '。' : ''}${f.zibai ? '出自《玉匣记》金符经，和下面的「日家紫白」九星是两套说法。' : ''}`)}</small></dd></div>;
                 })()}
                 {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{tidy(explainZibai(f.zibai))}</small></dd></div>}
-                {f.wangxiang && <div><dt>旺相</dt><dd>{f.wangxiang}<small>{tidy(explainWangxiang(f.wangxiang))}</small></dd></div>}
+                {f.wangxiang && <div><dt>旺相</dt><dd>{tidy(f.wangxiang)}<small>{tidy(explainWangxiang(f.wangxiang))}</small></dd></div>}
               </dl>
             </details>
           )}
@@ -909,7 +924,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
   // 第六轮 B-06、H-39：填过以后今日页也能改「我家」（勾孕妇、改生日），不用跑去选日子页
   const edit = onJia && <button type="button" className="leaf-chong-edit" onClick={onJia}>改我家 ›</button>;
   // 太岁、本命年、胎神的提醒收成一个按钮：冲到家里人时才收（第十一轮回归 h2）；不冲时照列（H-04、H-28：胎神要在首屏）
-  const moreBtn = (cls = '') => <button type="button" className={`leaf-chong-more${cls}`} aria-expanded={false} onClick={() => setMore(true)}>{`还有${[suiLine && (cho.length || lightBy.length ? '太岁' : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>;
+  const moreBtn = (cls = '') => <button type="button" className={`leaf-chong-more${cls}`} onClick={() => setMore(true)}>{`还有${[suiLine && (cho.length || lightBy.length ? '太岁' : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>;
   const shown = more || (!suiLine && !tai);
   const fold = shown ? <>{suiLine}{tai}</> : moreBtn();
   if (fam.length) {
@@ -922,7 +937,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, why }: { f: AlmanacLeafDa
           {also.length > 0 && `；${also.map((x) => x.name).join('、')}${yr}也${also[0].kind === '值' ? '是本命年' : '冲太岁'}`}。
         </>
         {/* 第六轮回归 H-01：免费版这一句缩成行内小字，不占两行（矮屏首屏放不下宜栏） */}
-        {free && <small className="leaf-taisui">（为什么是会员内容）</small>}
+        {free && <button type="button" className="dj-inline leaf-taisui" onClick={() => openAccount('join')}>（为什么是会员内容 ›）</button>}
         {fold}
         {/* fix16 F-05：「改我家 ›」放在整段最后，不夹在两句中间读成一句 */}
         {edit}
@@ -1007,10 +1022,10 @@ export function AlmanacLock({ title, text, action = { label: '开通会员', onC
       {(() => {
         const [body, ...tail] = text.split('。').filter(Boolean);
         const items = body.split('；');
-        return items.length < 2 ? <p className="alm-lock-text">{text}</p> : (
+        return items.length < 2 ? <p className="alm-lock-text">{tidy(text)}</p> : (
           <>
-            <ul className="alm-lock-list">{items.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
-            {tail.length > 0 && <p className="alm-lock-text">{tail.join('。')}。</p>}
+            <ul className="alm-lock-list">{items.map((t) => <li key={t}><span>{tidy(t)}</span></li>)}</ul>{/* li 是两栏网格，tidy 返回几段，包一层才不被拆进各格 */}
+            {tail.length > 0 && <p className="alm-lock-text">{tidy(`${tail.join('。')}。`)}</p>}
           </>
         );
       })()}
@@ -1181,7 +1196,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i><span className="sr">：</span>{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
-          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 ? '' : scope}办「{label}」{kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '的一天（只是「平」：平也能办，几部书说法不一）') : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '没有上吉的日子，这天在次吉里排第一')) : gentle ? '古书都不赞成的一天' : '最该避开的一天'}
+          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 ? '' : scope}办「{label}」{tidy(kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '的一天（只是「平」：平也能办，几部书说法不一）') : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '没有上吉的日子，这天在次吉里排第一')) : gentle ? '古书都不赞成的一天' : '最该避开的一天', 4)}
         </p>
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>

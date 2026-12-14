@@ -62,7 +62,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const ul = body.slice(body.indexOf('<ul class="more">'), body.indexOf('</ul>', body.indexOf('<ul class="more">')));
     const lis = ul.match(/<li>/g)!.length;
     expect(ul.match(/<li><a href=/g)!.length).toBe(lis);
-    expect(ul).toContain('室内装修只看日子');
+    expect(ul).toContain('室内装修</b>刷墙、铺地板，不看房子朝向'); // 室内装修只看日子（NO_SHAN）
   });
 });
 

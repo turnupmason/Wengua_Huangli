@@ -10,13 +10,14 @@
 import { tidy } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolRetry, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, readingPosition, type MdLinks } from './Markdown';
 import { dayGz } from '../../domain/ganzhi';
+import { FoldEnd } from './FoldEnd';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -129,8 +130,24 @@ function lixueNote(idx: DianjiIndex) {
 
 /** 每个门类先列 1 部（该门最常用的那部），其余点开再列（第五轮 J-03 y4：360 宽首页 7304px；第六轮 J-05 k12：列 4 部仍约 5243px）。 */
 const BOOKS_SHOWN = 1;
-function BookList({ books }: { books: DianjiBook[] }) {
-  const [all, setAll] = useState(false);
+/** 首页点开过的书单、专门的书（2026-12-14 交互自查：点进一本书再按返回，展开的书单收回去了）。只记在本标签页。 */
+const OPENED = 'dj-home-open';
+const opened = (): string[] => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(OPENED) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+const keepOpened = (id: string, on: boolean) => {
+  try {
+    sessionStorage.setItem(OPENED, JSON.stringify([...opened().filter((x) => x !== id), ...(on ? [id] : [])]));
+  } catch { /* 无痕模式等存不了：回来时收起，不影响阅读 */ }
+};
+function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
+  // 返回首页时同步读出，内容高度当场就在，App 才滚得回原处
+  const [all, setAll] = useState(() => opened().includes(id));
   const rest = books.length - BOOKS_SHOWN;
   return (
     <>
@@ -145,7 +162,7 @@ function BookList({ books }: { books: DianjiBook[] }) {
           </li>
         ))}
       </ul>
-      {rest > 0 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => setAll(true)}>再列其余 {rest} 部</button>}
+      {rest > 0 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => (setAll(true), keepOpened(id, true))}>再列其余 {rest} 部</button>}
     </>
   );
 }
@@ -172,6 +189,7 @@ function Home({ ctx }: { ctx: Ctx }) {
   const lixue = idx && lixueNote(idx);
   const guides = guideLinks(idx);
   const [guide, setGuide] = useState<string | null>(null);
+  const [deepOpen, setDeepOpen] = useState(() => opened().includes('deep'));
   const deep = idx?.fields.filter((f) => DEEP_FIELDS.includes(f.id)) ?? [];
   const common = idx?.fields.filter((f) => !DEEP_FIELDS.includes(f.id)) ?? [];
   const field = (f: DianjiIndex['fields'][number]) => {
@@ -182,7 +200,7 @@ function Home({ ctx }: { ctx: Ctx }) {
           {def?.label ?? f.id}
           <small>{def?.blurb}</small>
         </h2>
-        <BookList books={f.books} />
+        <BookList id={f.id} books={f.books} />
       </section>
     );
   };
@@ -244,12 +262,13 @@ function Home({ ctx }: { ctx: Ctx }) {
       )}
       {common.map(field)}
       {deep.length > 0 && (
-        <details className="pro-card dj-deep">
+        <details className="pro-card dj-deep" open={deepOpen} onToggle={(e) => (setDeepOpen(e.currentTarget.open), keepOpened('deep', e.currentTarget.open))}>
           <summary>
             专门的术数与天文书
             <small>{deep.map((f) => fieldOf(f.id)?.label ?? f.id).join('、')}，共 {deep.reduce((n, f) => n + f.books.length, 0)} 部</small>
           </summary>
           {deep.map(field)}
+          <FoldEnd label="收起专门的书" />
         </details>
       )}
       <Provenance />
@@ -351,6 +370,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           ) : (
             sections(b.docs[0].path)
           )}
+          {b.docs.length + b.toc.length > 12 && <FoldEnd label="收起目录" />}
         </details>
       )}
       {d && (
@@ -589,7 +609,9 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
   // 那次的结果、解梦的分类浏览和读书入口都留着
   const [tried] = useState(() => toolTried(id));
-  const trial = ctx.ent === 'free' && TRIAL_TOOLS.has(id);
+  // 2026-12-14：会员状态没取到（断网、服务器忙）时不整页挡住，先按免费试用算（工具要的资料对所有人开放，做七整个在本机算）；
+  // 已开通会员的点「重试」取到状态后就不限次数
+  const trial = (ctx.ent === 'free' || ctx.ent === 'error') && TRIAL_TOOLS.has(id);
   if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
   return (
     <div className="dj-page">
@@ -602,6 +624,12 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
           <p>出处：{t.books.join('')}</p>
         </details>
       </header>
+      {ctx.ent === 'error' && (
+        <p className="alm-state" role="status">
+          {typeof navigator !== 'undefined' && navigator.onLine === false ? '网络断了，会员状态没取到' : '会员状态没取到'}，先按免费试用算。已开通会员的，请点「重试」。
+          <button type="button" onClick={ctx.retry}>重试</button>
+        </p>
+      )}
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
         <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
@@ -631,6 +659,9 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
   return <Home ctx={ctx} />;
 }
 
+/** 推算首页每项的小标签：和工具页里的试用说明一致（2026-12-14：做七排过一次后这里还写「可免费试 1 次」）。 */
+export const tagOf = (id: string) =>
+  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天可再免费 1 次' : '每天免费 1 次') : toolRetry(id) ? '已用，可改 1 次' : toolTried(id) ? '免费已用完' : '可免费试 1 次';
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   return (
@@ -642,7 +673,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       <section className="dj-tools" aria-label="推算">
         {TOOLS.map((t) => (
           <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : DAILY_TOOLS.has(t.id) ? '明天可再免费 1 次' : '会员'}</span>}</b>
+            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>}</b>
             <small>{tidy(t.text)}</small>
           </a>
         ))}

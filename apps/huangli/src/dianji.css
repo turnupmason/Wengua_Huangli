@@ -492,3 +492,10 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 @media screen and (min-width: 375px) and (max-width: 720px) {
   .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 47%; }
 }
+
+/* 2026-12-14 交互自查：填错的那一栏，错话紧跟在栏下（包裹层不占版面）；长列表、长折叠块底部的「收起」 */
+.dj-field { display: contents; }
+.app .dj-tool .pro-form .dj-field :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--xiong); box-shadow: 0 0 0 1px var(--xiong); }
+.dj-field-err { margin: 4px 0 0; color: var(--xiong); }
+.dj-fold-end { margin: 12px 0 0; text-align: center; }
+.dj-theme-bar { margin: 0 0 8px; padding-inline: 4px; }

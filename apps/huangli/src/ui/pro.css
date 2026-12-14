@@ -183,7 +183,7 @@ div.pro-warn p { margin: 0; }
 /* 长表单滚动时保留三个入口，跳到具体缺项或用事开头。 */
 .pro-steps { display: grid; grid-template-columns: 1fr 1fr 1.3fr; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
 @media screen and (min-height: 550px) {
-  .pro-steps { position: sticky; top: calc(var(--app-safe-top) + 62px); z-index: 8; }
+  .pro-steps { position: sticky; top: calc(var(--app-safe-top) + 60px); z-index: 8; } /* 顶栏底边在 61px：压进 1px，不留缝透出正文 */
 }
 .pro-page .pro-card[id] { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
 .pro-steps button, .pro-summary button { min-width: 0; min-height: 44px; background: none; color: var(--mo); border: 0; padding: 8px; cursor: pointer; font: 600 var(--fs-md)/1.45 var(--sn); }
@@ -223,3 +223,23 @@ div.pro-warn p { margin: 0; }
 .app .pro-page > .alm-pagehead:not(:has(.pro-back)) .alm-kicker { word-break: normal; text-wrap: balance; line-height: 1.55; }
 .app .pro-page .pro-start button { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .app .pro-page .pro-start small { line-height: 1.55; }
+
+/* 2026-12-14 交互自查 */
+/* 本机存不下：提示固定在屏幕下方（底栏之上），翻到哪里都看得见 */
+.pro-toast { position: fixed; inset-inline: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 30; max-width: 36rem; margin: 0 auto; padding: 12px 14px; border: 1px solid currentColor; border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
+.pro-toast button { margin-inline-start: 8px; min-height: 44px; }
+.app p.pro-toast.pro-warn { background: var(--card); box-shadow: inset 3px 0 0 var(--jin), 0 6px 24px rgb(0 0 0 / 0.18); }
+/* 收起比较、收起候选后翻回候选列表开头，不被顶栏和步骤条盖住 */
+.pro-page .pro-count { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
+.pro-cmp caption .pro-later { margin-inline-start: 8px; }
+.app .pro-page .pro-form .pro-delask { grid-column: 1 / -1; }
+/* 预览底下的「返回」「查看整页」 */
+.pro-print-end { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 210mm; margin-top: 12px; }
+.pro-print-end button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--mo); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+/* 特大、超大字或很窄的屏，步骤条折成好几行、吸顶会盖住半屏，顶栏高度也对不上（中间透出正文）：不吸顶 */
+@media screen and (min-height: 550px) {
+  html:is([data-fs='2'], [data-fs='3']) .pro-steps { position: static; }
+}
+@media screen and (max-width: 360px) {
+  .pro-steps { position: static; }
+}

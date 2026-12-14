@@ -99,3 +99,17 @@
 .alm-row { display: block; }
 /* 桌面上「筛选周末候选」和「按日期列表查看」同一行，原来只隔 3px，看着粘在一起 */
 .app .alm-year-wk + .pick-layout { margin-left: 12px; }
+
+/* 2026-12-14（交互自查）：折叠标题里的「点开看」点开后换成「收起」；字只在这里换，读屏另有展开状态 */
+details[open] > summary .fold-hint > span { display: none; }
+details[open] > summary .fold-hint::after { content: "收起"; }
+/* 很长的折叠底部的「收起」：全站同一个样子（redesign.css .fold-end） */
+
+/* 2026-12-14（交互自查）：320 宽、超大字号，选中格的印章、↑↓ 压在框线和日期上；图例五格太窄，「上吉」折成两行 */
+@media (max-width: 400px) {
+  html[data-fs='3'] .app .alm-grid.is-marking:not(.as-list) .alm-cell::before { inset: 1px; border-radius: 8px; }
+  html[data-fs='3'] .app .alm-grid.is-marking:not(.as-list) .alm-cell .seal { font-size: 11px; letter-spacing: -.06em; padding: 0 1px; }
+  html[data-fs='3'] .app .alm-grid.is-marking:not(.as-list) .alm-cell .alm-mv { top: 5px; left: 5px; font-size: 11px; }
+  html[data-fs='3'] .app .alm-legend .alm-legend-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  html[data-fs='3'] .app .alm-legend-tiers :is(span, em) { white-space: nowrap; }
+}

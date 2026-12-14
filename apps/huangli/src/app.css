@@ -716,7 +716,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-32：「已用我家里……的生日」一段占满卡片宽 */
 .alm-couple .alm-src { text-wrap: wrap; }
 /* L-24：页内跳转、点「更多 ›」「看十二时辰 ›」后，小标题不被吸顶的顶栏盖住 */
-.app :is(h2, h3, .today-ask, .alm-list, .alm-jia) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
+.app :is(h2, h3, .today-ask, .alm-list, .alm-jia, .today-hero, .alm-picked, details, .leaf-yiji) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 /* L-25：「时段外还有几个吉时」点按区不小于 44px（出日课复选框 .pro-check 已是 44 高） */
 .app .alm-xz-hours details > summary { min-height: 44px; display: flex; align-items: center; }
 /* L-20（u4）：桌面、平板上最小的说明字也不小于 14px */

@@ -3,7 +3,7 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
-import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
 import { openAccount } from '../AccountSheet';
 import { tidy } from '../tidy';
@@ -14,7 +14,7 @@ import { LOOSE, ZG_HEAVY, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, zgR
 import { shareCard, copyWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, noHourDay, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, compareZonghe, coupleKey, zhuKey, isGood, menXiang, noHourDay, tierOf, zhuPlain, type Couple, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { expecting, newHomeOf, normTime, toBeijing, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, LICHUN_NOTE, isLichunDay, type Jia } from '../../services/jia';
 import { taishenWarn } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchYear, fetchZuoxiangTrial } from '../../services/api';
@@ -28,6 +28,7 @@ import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
 import './toolResults.css';
+import { FoldEnd, backTo } from './FoldEnd';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function nowParts() {
@@ -149,6 +150,52 @@ function useReveal(key: unknown) {
 /** 读屏播报的一句（看不见）。 */
 const Live = ({ say }: { say: string }) => <p className="sr" aria-live="polite">{say}</p>;
 
+/**
+ * 哪一栏填得不对（2026-12-14 交互自查：错话原来写在下面的结果区，页面滚走，也不说是男方还是女方）：
+ * fail(栏, 话) 记下；<Bad at={at(栏)}> 包住那一栏，话写在栏下、点名是哪一栏，标 aria-invalid，焦点移到这一栏。
+ */
+type BadAt = { k: string; msg: string; n: number } | null;
+function useBad() {
+  const [bad, setBad] = useState<BadAt>(null);
+  return {
+    bad,
+    fail: (k: string, msg: string) => setBad((b) => ({ k, msg, n: (b?.n ?? 0) + 1 })),
+    ok: () => setBad(null),
+    at: (k: string) => (bad?.k === k ? bad : undefined),
+  };
+}
+function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
+  const id = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // BirthInput 等现成的栏不收 aria 属性，直接标在里面的输入框上
+    const el = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
+    if (!el) return;
+    const ids = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
+    if (at) {
+      el.setAttribute('aria-invalid', 'true');
+      ids.push(id);
+    } else el.removeAttribute('aria-invalid');
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+    if (at) {
+      // iPhone 上程序聚焦下拉框、日期时间框会直接弹出选择轮，盖住下面这句错话（2026-12-14 模拟器核对）：触屏上这几种只翻过去、标红，不聚焦
+      const pops = el instanceof HTMLSelectElement || /^(date|time|datetime-local|month)$/.test((el as HTMLInputElement).type ?? '');
+      if (!(pops && window.matchMedia?.('(pointer: coarse)').matches)) el.focus({ preventScroll: true });
+      el.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    }
+  }, [at?.msg, at?.n, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div ref={ref} className="dj-field">
+      {children}
+      {at && <p id={id} className="dj-lead pro-wide is-error dj-field-err" role="alert">{tidy(at.msg)}</p>}
+    </div>
+  );
+}
+/** 1901-01-01 起：生日、过世的日子、古书论日在本机算，lunar-javascript 从这天起都算得了；选日子的资料从 MIN_DAY 起。 */
+const RANGE_SAY = '1901 到 2099 年间的日子';
+const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))} 年 ${Number(MIN_DAY.slice(5, 7))} 月 ${Number(MIN_DAY.slice(8))} 日到 ${Number(MAX_DAY.slice(0, 4))} 年 ${Number(MAX_DAY.slice(5, 7))} 月 ${Number(MAX_DAY.slice(8))} 日`;
+
 /** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */
 function Explain({ title, children, fold }: { title: string; children: ReactNode; fold?: boolean }) {
   if (fold)
@@ -260,7 +307,8 @@ function HehunTool() {
   const saved = useSaved<typeof blank>();
   const [form, setForm] = useDraft('hehun', saved ?? (!jia.single && jia.birth && jia.nvBirth ? { ...blank, ...fromJia } : blank), JSON.stringify([jia.name, fromJia]));
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<HehunResult | 'bad' | 'net' | 'empty' | 'future' | null>(null);
+  const [res, setRes] = useState<HehunResult | 'bad' | 'net' | null>(null);
+  const { fail, ok, at } = useBad();
   const [busy, setBusy] = useState(false);
   const [shared, setShared] = useState('');
   const [counts, setCounts] = useState<Record<string, number | null>>({});
@@ -318,9 +366,14 @@ function HehunTool() {
     setAttempt((n) => n + 1);
     setCounts({});
     setNearGood(undefined);
-    if (!form.md || !form.fd) return setRes('empty');
-    if (!inRange(form.md) || !inRange(form.fd)) return setRes('bad'); // 2100 年也照算的问题（第三轮试用 u5）
-    if (form.md > nowParts().date || form.fd > nowParts().date) return setRes('future'); // 第四轮 I-46：直接输入能填到未来
+    if (!form.md && !form.fd) return fail('md', '男方、女方的出生日期都要填。');
+    if (!form.md) return fail('md', '请填男方的出生日期。');
+    if (!form.fd) return fail('fd', '请填女方的出生日期。');
+    for (const [k, who] of [['md', '男方'], ['fd', '女方']] as const) {
+      if (!inRange(form[k])) return fail(k, `${who}出生日期请填 ${RANGE_SAY}。`); // 2100 年也照算的问题（第三轮试用 u5）
+      if (form[k] > nowParts().date) return fail(k, `${who}出生日期不能晚于今天，请再看一下填的日子。`); // 第四轮 I-46：直接输入能填到未来
+    }
+    ok();
     setBusy(true);
     setRan(form);
     try {
@@ -371,13 +424,13 @@ function HehunTool() {
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
-        <BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} />
+        <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
         {/* 第七轮 C6：立春当天出生的提醒，和「我家」同一句 */}
         <BadTime t={form.mt} />
         {isLichunDay(form.md) && !form.mt && <small className="alm-jia-small pro-wide" role="note">{LICHUN_NOTE('男方')}</small>}
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
-        <BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} />
+        <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
         {isLichunDay(form.fd) && !form.ft && <small className="alm-jia-small pro-wide" role="note">{LICHUN_NOTE('女方')}</small>}
         <BadTime t={form.ft} />
@@ -397,14 +450,10 @@ function HehunTool() {
       </Form></div>
       <Live say={res && typeof res === 'object' ? '合婚结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-      {res === 'empty' ? (
-        <p className="alm-state is-error" role="alert">请先填男方和女方的出生日期。</p>
-      ) : res === 'net' ? (
+      {res === 'net' ? (
         <p className="alm-state is-error" role="alert">合婚用的资料暂时取不到，稍后再试。</p>
       ) : res === 'bad' ? (
         <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p>
-      ) : res === 'future' ? (
-        <p className="alm-state is-error" role="alert">出生日期不能晚于今天，请再看一下填的日子。</p>
       ) : (
         res && ran && (() => {
           // 第六轮 I-23：用「我家」两人的生日合婚的，数选日子里的好日子时也按「我家」算（和点过去的选日子同一口径）
@@ -474,6 +523,7 @@ function HehunTool() {
                 <small className="dj-src">出处：{it.src}</small>
               </section>
             ))}
+            <FoldEnd label="收起细节" />
             </details>
             {/* 第五轮 I-36：已婚的，婚期这段收起来，只作参考 */}
             <details className="pro-card dj-plan dj-fold dj-print-open" open={!married}>
@@ -542,6 +592,7 @@ function DreamTool() {
   const [all, setAll] = useState<DreamSymbol[] | 'net' | null>(null);
   const [theme, setTheme] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const { fail, ok, at } = useBad();
   const [lib, setLib] = useState<ZiLib | null>(null);
   const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   const [baihua, setBaihua] = useState<Record<string, string>>({});
@@ -578,7 +629,7 @@ function DreamTool() {
     .replace(/(对上 \d+ 句：吉 \d+、凶 \d+)）/, neutral ? `$1、平 ${neutral}）` : '$1）') : '';
   // 编辑梦境或后台预取失败时不抢焦点，提交后才定位到提示或结果。
   const failed = all === 'net' || zg === 'net';
-  const box = useReveal(attempt && (!ran || ready || english || failed) ? attempt : null);
+  const box = useReveal(attempt && (ready || english || failed) ? attempt : null);
   // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
   const card = (d: DreamSymbol) => {
     const { parts, fold, keep } = westParts(d);
@@ -660,18 +711,41 @@ function DreamTool() {
       </p>
     </section>
   );
-  const go = () => { setAttempt((n) => n + 1); setShared(''); setRan(text.trim() || null); if (!lib) qmTables().then((t) => setLib(ziLib(t['qiming-zi.json'])), () => {}); };
+  const go = () => {
+    setShared('');
+    const t = text.trim();
+    // 校验不过：旧结果收掉，错话写在输入框下面（不滚到结果区）
+    if (!t || notChinese(t)) {
+      setRan(null);
+      return fail('text', t ? '目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。' : '先写下梦里有什么，再点「解梦」。');
+    }
+    ok();
+    setAttempt((n) => n + 1);
+    setRan(t);
+    if (!lib) qmTables().then((x) => setLib(ziLib(x['qiming-zi.json'])), () => {});
+  };
   useReplay(go);
+  // 一个类别能有几百条、手机上两万多像素高：类别名和「换类别」「收起」吸在顶栏下，列表底部也能收起（2026-12-14 交互自查）
+  const browse = useRef<HTMLHeadingElement>(null);
+  const toGroups = () => {
+    browse.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    browse.current?.parentElement?.querySelector<HTMLElement>('.alm-groups [aria-pressed=true]')?.focus({ preventScroll: true });
+  };
+  const closeTheme = () => {
+    setTheme('');
+    requestAnimationFrame(() => backTo(browse.current));
+    browse.current?.focus({ preventScroll: true });
+  };
+  const inTheme = theme ? list.filter((d) => d.theme === theme) : [];
   return (
     <div className="dj-tool">
       <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={!!ran && ran !== text.trim()} lead="用中文写下梦里的人、物和感受。比如「梦见一条蛇在水里，我坐船过河」。">
-        <label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /><span className="dj-count">{text.length} / 200</span></label>
+        <Bad at={at('text')}><label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /><span className="dj-count">{text.length} / 200</span></label></Bad>
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
-        {ran === null && text.trim() === '' && attempt > 0 && <p className="alm-state is-error" role="alert">先写下梦里有什么，再点「解梦」。</p>}
         {english && <p className="alm-state is-error" role="alert">目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ready && (zgHits.length > 0 || hits.length > 0) && <Spend input={ran} />}
@@ -692,9 +766,19 @@ function DreamTool() {
       </div>
       {Array.isArray(all) && (
         <section className="pro-card">
-          <h3>按类别浏览<small>《解梦大全》{list.length} 个梦中象征</small></h3>
+          <h3 ref={browse} tabIndex={-1}>按类别浏览<small>《解梦大全》{list.length} 个梦中象征</small></h3>
           <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>
-          {theme && <ul className="dj-cards">{list.filter((d) => d.theme === theme).map(card)}</ul>}
+          {theme && (
+            <>
+              <div className="dj-reading dj-theme-bar" role="group" aria-label="正在看的类别">
+                <span>{theme} · {inTheme.length} 个</span>
+                <button type="button" onClick={toGroups}>换类别</button>
+                <button type="button" onClick={closeTheme}>收起</button>
+              </div>
+              <ul className="dj-cards">{inTheme.map(card)}</ul>
+              <p className="dj-fold-end"><button type="button" className="pro-back" onClick={closeTheme}>收起「{theme}」</button></p>
+            </>
+          )}
         </section>
       )}
       <p className="dj-related">
@@ -750,13 +834,17 @@ function DayTool() {
   const [now] = useState(nowParts);
   const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
   const [ran, setRan] = useState<string | null>(null);
-  const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | 'empty' | null>(null);
+  const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
   const [busy, setBusy] = useState(false);
+  const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const run = async () => {
     // 清空日期、或填到 2100 年也照算的问题（第三轮试用 u5）
-    if (!date) return setRes('empty');
-    if (!inRange(date)) return setRes('bad');
+    if (!date || !inRange(date)) {
+      setRes(null);
+      return fail('date', date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
+    }
+    ok();
     setBusy(true);
     setRes(null);
     setRan(date);
@@ -778,11 +866,11 @@ function DayTool() {
   return (
     <div className="dj-tool">
       <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
-        <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
+        <Bad at={at('date')}><label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'empty' ? <p className="alm-state is-error" role="alert">请先选一个日期。</p> : res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
+        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
           <>
             {res.length > 0 && <Spend input={ran} />}
             {ran && <h2 className="dj-h">{cnDate(ran)} · {res.length} 本古书</h2>}
@@ -822,13 +910,17 @@ async function exportDates(days: ZuoqiDay[]) {
 function ZuoqiTool() {
   const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '');
   const [ran, setRan] = useState<string | null>(null);
-  const [res, setRes] = useState<ZuoqiDay[] | 'empty' | 'bad' | 'future' | null>(null);
+  const [res, setRes] = useState<ZuoqiDay[] | null>(null);
+  const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const run = () => {
-    if (!date) return setRes('empty');
-    if (!inRange(date)) return setRes('bad');
     // 第七轮 C5（x12）：过世的日子不能晚于今天（原来 2030-01-01 也照排，还用掉免费 1 次；校验不过不出结果、不记次数）
-    if (date > nowParts().date) return setRes('future');
+    const why = !date ? '请先选过世的日子。' : !inRange(date) ? `请选 ${RANGE_SAY}。` : date > nowParts().date ? '过世的日子不能晚于今天，请再看一下填的日子。' : '';
+    if (why) {
+      setRes(null);
+      return fail('date', why);
+    }
+    ok();
     setRan(date);
     setShared('');
     setRes(zuoqi(date));
@@ -846,11 +938,11 @@ function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="当天算第一天，往后数 6 天是头七。周年按农历算，请核对公历年份。">
-        <label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} /><ZhDate value={date} /></label>
+        <Bad at={at('date')}><label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'empty' ? <p className="alm-state is-error" role="alert">请先选过世的日子。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">请换一个 1901–2099 年间的日期。</p> : res === 'future' ? <p className="alm-state is-error" role="alert">过世的日子不能晚于今天，请再看一下填的日子。</p> : Array.isArray(res) && ran && (
+        {Array.isArray(res) && ran && (
           <>
             {/* fix16 E-22：换了日子重排的，再记一次（填错改一次后才锁） */}
             <Spend key={ran} input={ran} />
@@ -890,14 +982,19 @@ function ZuoqiTool() {
 function YearTool() {
   const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear()));
   const [ran, setRan] = useState<string | null>(null);
-  const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
+  const [res, setRes] = useState<BookEntry[] | 'net' | null>(null);
   const [busy, setBusy] = useState(false);
-  const box = useReveal(res === 'bad' ? `bad:${ran}` : res);
+  const { fail, ok, at } = useBad();
+  const box = useReveal(res);
   const run = async () => {
     // 第七轮 C5（x12）：先校验再取资料、再记次数——只收四位整数年份（原来「2027.5」「2.027e3」照收，结果空、还用掉免费 1 次）
     const y = Number(year.trim());
+    if (!/^\d{4}$/.test(year.trim()) || y < 1901 || y > 2099) {
+      setRes(null);
+      return fail('year', /^\s*\d+\s*$/.test(year) ? '请输入 1901 到 2099 之间的年份。' : '请输入整数年份（四位数字，如 2027）。');
+    }
+    ok();
     setRan(year);
-    if (!/^\d{4}$/.test(year.trim()) || y < 1901 || y > 2099) return setRes('bad');
     setBusy(true);
     setRes(null);
     try {
@@ -914,11 +1011,11 @@ function YearTool() {
   return (
     <div className="dj-tool">
       <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead="输入 1901 至 2099 年间的四位公历年份，如 2027。">
-        <label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label>
+        <Bad at={at('year')}><label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{/^\s*\d+\s*$/.test(ran ?? '') ? '请输入 1901 到 2099 之间的年份。' : '请输入整数年份（四位数字，如 2027）。'}</p> : Array.isArray(res) && (
+        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : Array.isArray(res) && (
           <>
             <Spend input={ran} />
             <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
@@ -1031,7 +1128,8 @@ function ZuoxiangTool() {
   // D-0022 第 30 点（D-16、I-03）：免费也能试 1 次，走免费的试用接口（那一天的依据和那个月最前的五天）
   const trial = useContext(TrialCtx);
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | 'shan' | 'birth' | 'event' | null>(null);
+  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | null>(null);
+  const { fail, ok, at } = useBad();
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   const box = useReveal(res);
@@ -1044,10 +1142,20 @@ function ZuoxiangTool() {
   const nv = solo ? undefined : leadFirst ? fz.nv : fz.gz;
   const run = async () => {
     if (otherSet && trial?.spent) return;
-    if (!form.shan) return setRes('shan');
-    if (!form.event) return setRes('event');
-    if (!inRange(form.date) || (form.birth && !inRange(form.birth))) return setRes('bad');
-    if (form.birth && form.birth > now.date) return setRes('birth'); // 第五轮 I-26：生日框填了未来的日子
+    // 按表单从上到下查，错话写在那一栏下面；校验不过不发请求、不记免费次数
+    // 选日子的资料从 MIN_DAY（1901 年 2 月 19 日）起，原来 1901 年 1 月 1 日到 2 月 18 日也能提交
+    const why: [string, string] | null = !form.shan ? ['shan', '先选房子大门朝向，再点「测算」。']
+      : form.birth && !inRange(form.birth) ? ['birth', `${ln}的生日请填 ${RANGE_SAY}。`]
+      : form.birth && form.birth > now.date ? ['birth', `${ln}的生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。`] // 第五轮 I-26
+      : !form.event ? ['event', '先选要办的事，再点「测算」。']
+      : !form.date ? ['date', '请先选要办事的日期。']
+      : form.date < MIN_DAY || form.date > MAX_DAY ? ['date', `日期请选 ${ALMANAC_SAY}之间的日子。`]
+      : null;
+    if (why) {
+      setRes(null);
+      return fail(...why);
+    }
+    ok();
     setBusy(true);
     setRes(null);
     setRan(form);
@@ -1102,31 +1210,31 @@ function ZuoxiangTool() {
             ))}
           </p>
         )}
-        <label>房子大门朝向
+        <Bad at={at('shan')}><label>房子大门朝向
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '' })}>
             {!form.shan && <option value="">请选择</option>}
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
-        </label>
+        </label></Bad>
         {form.shan && <p className="dj-lead pro-wide">{form.place && `${form.place} · `}{dir(form.shan)}（{menXiang(form.shan).from}° 至 {menXiang(form.shan).to}°），坐{form.shan}山。</p>}
-        <label>{ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label>
+        <Bad at={at('birth')}><label>{ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label></Bad>
         {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
-        <label>要办的事
+        <Bad at={at('event')}><label>要办的事
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
           <select value={form.event} onChange={(e) => { const ev = e.target.value as EventId; const nw = ev === 'banjia' && form.place === '家' ? newHomeOf(jia) : undefined; set({ event: ev, ...(nw ? { shan: nw.shan, place: nw.name } : {}) }); }}>
             {!form.event && <option value="">请选择</option>}
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
           </select>
-        </label>
+        </label></Bad>
         {form.event === 'kaiye' && <p className="dj-lead pro-wide">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
         {form.event === 'zhuangxiu' && <p className="dj-lead pro-wide">楼房、旧房里面装修只看日子本身和家里人的出生年，不按房子朝向的开山年月算；要破土、打地基的选「破土动工」。</p>}
-        <label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
+        <Bad at={at('date')}><label>日期（公历）<input type="date" value={form.date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」算的，结果在那一套下面；在上面「哪一套」点回「{saved!.set || '我家'}」就能再看。</p>}
       <div ref={box} tabIndex={-1} className="dj-result">
-      {res === 'event' ? <p className="alm-state is-error" role="alert">先选要办的事，再点「测算」。</p> : res === 'shan' ? <p className="alm-state is-error" role="alert">先选房子大门朝向，再点「测算」。</p> : res === 'birth' ? <p className="alm-state is-error" role="alert">生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。</p> : res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : res && ran && j && (() => {
+      {res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{`这个日期推算不了，请换一个 ${ALMANAC_SAY}之间的日期。`}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
         const hasBirth = !!(rz.gz || rz.nv);
@@ -1380,12 +1488,13 @@ function QimingTool() {
   const [data, setData] = useState<QmData | 'net' | null>(null);
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
+  const { fail, ok, at } = useBad();
+  const trial = useContext(TrialCtx);
   const [fav, setFav] = useState<QmFav[]>(loadFav);
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
   // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
-  const resRef = useReveal(busy ? null : err || (data === 'net' ? 'net' : ran));
+  const resRef = useReveal(busy ? null : data === 'net' ? 'net' : ran);
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
   // 有收藏时先取字表，进页面就能看到收藏的名字（第四轮 I-50）
   useEffect(() => {
@@ -1411,11 +1520,17 @@ function QimingTool() {
     const f = { ...form, ...over, xing: (over?.xing ?? form.xing).replace(/\s/g, ''), ming: (over?.ming ?? form.ming).replace(/\s/g, '') };
     const fu = [...f.xing].length;
     const mn = [...f.ming].length;
-    if (!isHan(f.xing) || fu > 2) return setErr('姓请填一个或两个汉字（复姓填两个字，如「欧阳」）。');
-    if (f.ming && (!isHan(f.ming) || mn > 3)) return setErr('名请填一到三个汉字；不填名，就只帮你配名字。');
-    if (fu === 2 && mn === 3) return setErr('复姓配三个字的名字，起名书里没有算法，算不了。');
-    if (f.date && !inRange(f.date)) return setErr('出生日期请填 1901–2099 年间的日期。');
-    setErr('');
+    // 校验不过：上一个名字的结果收掉（2026-12-14：填错姓后下面还留着上一个名字的结果），错话写在那一栏下面
+    const why: [string, string] | null = !isHan(f.xing) || fu > 2 ? ['xing', '姓请填一个或两个汉字（复姓填两个字，如「欧阳」）。']
+      : f.ming && (!isHan(f.ming) || mn > 3) ? ['ming', '名请填一到三个汉字；不填名，就只帮你配名字。']
+      : fu === 2 && mn === 3 ? ['ming', '复姓配三个字的名字，起名书里没有算法，算不了。']
+      : f.date && !inRange(f.date) ? ['date', `出生日期请填 ${RANGE_SAY}。`]
+      : null;
+    if (why) {
+      setRan(null);
+      return fail(...why);
+    }
+    ok();
     setShared('');
     setBusy(true);
     try {
@@ -1526,7 +1641,8 @@ function QimingTool() {
                 <p className="qm-yi">{[...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；')}</p>
                 <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 是吉数，三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${describe(buSay(que, p.fill))}${how.length ? `（${how.join('，')}）` : ''}` : ''}</p>
                 <p className="dj-share">
-                  <button type="button" disabled={busy || stale} onClick={() => run({ ming: p.show }, true)}>看这个名字</button>
+                  {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」也和上面的按钮一样换成开通（原来能绕过次数看任意名字） */}
+                  {trial?.spent ? <button type="button" onClick={() => openAccount('join')}>开通会员看这个名字</button> : <button type="button" disabled={busy || stale} onClick={() => run({ ming: p.show }, true)}>看这个名字</button>}
                   <button type="button" aria-pressed={isFav(name)} onClick={() => toggleFav(name, () => favOf(data, rf.xing, p.show, [...py.num.slice(0, fu), ...[...p.ming].map(() => '')], p.mark.split(' '), que, partial))}>{isFav(name) ? '已收藏' : '收藏'}</button>
                 </p>
               </li>
@@ -1550,6 +1666,7 @@ function QimingTool() {
       <details className="pro-card dj-fold">
         <summary>想换个名字看看？{rf.xing}姓的配名（{pz.length} 个）</summary>
         {pzList}
+        <FoldEnd label="收起配名" />
       </details>
     ) : (
       <section className="pro-card">
@@ -1786,8 +1903,8 @@ function QimingTool() {
         lead={<><b>帮我起名</b>只填姓，复姓填两个字。<b>看已有名字</b>，姓和名分开填。</>}
         note="只在这台设备上计算，姓名和生日都不上传。"
       >
-        <label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label>
-        <label>名（可空）<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label>
+        <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>
+        <Bad at={at('ming')}><label>名（可空）<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
         <label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
             <option value="">不分</option>
@@ -1801,7 +1918,7 @@ function QimingTool() {
             <option value="1">一个字</option>
           </select>
         </label>
-        <label>出生日期（公历，可空）{sx ? `：属${sx}` : ''}<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label>
+        <Bad at={at('date')}><label>出生日期（公历，可空）{sx ? `：属${sx}` : ''}<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         {/* 存了几套「我家」：可以切到有孩子的那一套（第四轮 I-51） */}
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
@@ -1813,7 +1930,6 @@ function QimingTool() {
       </Form>
       <Live say={live} />
       <div ref={resRef} tabIndex={-1} className="dj-result">
-        {err && <p className="alm-state is-error" role="alert">{err}</p>}
         {res}
       </div>
       {favSec}
