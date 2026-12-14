@@ -3,9 +3,10 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 
-function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string) {
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string) {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
+  if (birth) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', kids: [{ name: '宝宝', birth }] }] }));
   if (zone) localStorage.setItem('huangli.where', zone);
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-12T14:00:00Z'));
@@ -216,3 +217,21 @@ it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期�
   await waitFor(() => expect(current()).toBe(expected));
   expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
 }, 20000);
+
+it('平日预告和周末候选均标注实际等级，卡片不套用吉日底色', async () => {
+  const { node } = setup('dinghun', null, false);
+  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
+  const teaser = node('.alm-teaser')!;
+  expect(teaser.classList.contains('is-flat')).toBe(true);
+  const labels = Array.from(teaser.querySelectorAll('em.seal'));
+  expect(labels.map(x => x.textContent)).toEqual(['平', '平']);
+  expect(labels.map(x => x.getAttribute('data-lv'))).toEqual(['平', '平']);
+});
+
+it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', async () => {
+  const { node } = setup('titai', null, true, '2026-12', undefined, undefined, '2026-11-20');
+  const notes = () => node('.alm-manyue-box')?.textContent;
+  await waitFor(() => expect(notes()).toContain('按农历满一个月是 12月20日'), { timeout: 8000 });
+  await waitFor(() => expect(notes()).toContain('12月19日（出生第 30 天）是丁日'), { timeout: 8000 });
+  expect(notes()).not.toContain('能剃的是下面列的日子');
+});
