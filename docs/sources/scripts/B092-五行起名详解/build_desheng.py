@@ -88,5 +88,5 @@ for L in LINEAGES:
     assert L['祖'] and L['姓'] and L['页'] and all(195 <= p <= 220 and p != 219 for p in L['页']), L
 assert len(next(L for L in LINEAGES if L['祖'].startswith('舜（妫汭'))['姓']) == 5
 
-OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 print(f'写出 {OUT.relative_to(ROOT)}：{len(HUANGDI_SONS)} 子，{len(LINEAGES)} 条谱系，{len(SHIJING_WUDE)} 条五德；自检通过')

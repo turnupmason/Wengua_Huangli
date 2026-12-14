@@ -63,10 +63,10 @@ next(z for z in zi if z['zi'] == '河')['page'] = 'p020（书14，正文开头�
 PANG_RULE = {'木': '阳木', '艹': '阴木', '火': '阳火', '日': '阴火', '土': '阳土', '山': '阴土',
              '金/钅': '阳金', '刀/刂': '阴金', '水/氵': '阳水', '雨/⻗': '阴水'}
 
-# 2) 基本笔画与部首分五行：p021 书15（「土」组第三项字形近「夂/々」，读不清，记□）
+# 2) 基本笔画与部首分五行：p021 书15（「土」组第三项 2026-12-14 放大 10 倍看图，字形同「々」，照形录；所指部件无从核定）
 BUSHOU = {'木': '丨 乙 卩 三 弓 东 禾 户 木 门 竹 瓜 舟',
           '火': '丿 乂 忄 心 火 丙 赤 目',
-          '土': '一 阝 □ 幺 扌 尸 土 辰 丑 田 艮',
+          '土': '一 阝 々 幺 扌 尸 土 辰 丑 田 艮',
           '金': '丶 口 几 刀 戈 匕 刂 玉 石 皿 金 西 贝 兑 辛',
           '水': '亠 冫 氵 辶 月 子 水 耳 鱼 黑 雨 川 癸 亥'}
 BUSHOU = {k: v.split() for k, v in BUSHOU.items()}
@@ -360,7 +360,7 @@ zi_doc = {
     'priority': ['字形五行为主', '音韵五行为辅'],
     'pang_rule': PANG_RULE,
     'bushou_bihua': BUSHOU,
-    'bushou_note': '土组第三项印作形近「夂/々」之符，读不清记□（p021 书15）',
+    'bushou_note': '土组第三项放大看图字形同「々」，照形录；所指部件（夂？）无从核定（p021 书15；B085、B095 字形歌均无此部首表）',
     'bixing_gejue': [{'shou': s, 'bixing': b, 'wuxing': w} for s, b, w in BIXING],
     'shengmu_wuxing': SHENG_MU,
     'yunmu_tu': YUN_TU, 'yunmu_shui': ['u', 'ü'], 'yunmu_i': '书未给（单韵母 i 未入任何一行）',
@@ -394,6 +394,6 @@ gz_doc = {
     'wuge_shu_yinyang': SHU_YY_BOOK, 'tone_yinyang': TONE_YY,
 }
 for name, doc in (('B092-zi-wuxing.json', zi_doc), ('B092-p001-p040-ganzhi.json', gz_doc)):
-    with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
+    with open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
 print('字例', len(zi), '条；1801–1900 日柱偏差分布', DAY_1801_1900_OFFSETS, '；全部断言通过')
