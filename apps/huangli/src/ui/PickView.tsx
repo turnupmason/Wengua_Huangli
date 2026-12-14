@@ -732,13 +732,16 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // fix15 T10（k19、k7、k22）：从今日「常看的」点进来（带 d、不是分享链接）落在页顶，「这一天对理发来说」在五六屏以下；
   // 那一天的结论出来后滚到它（只滚一次，之后点日历不跳）
   const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus ? initial.date : '');
+  // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。
+  const panelsLoading = monthData.loading || teaser.loading;
   useEffect(() => {
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
     const t = window.setInterval(() => {
       const el = sideRef.current?.querySelector('.leaf-sum');
       if (++n > 40 || selected !== jumpTo.current) return void (window.clearInterval(t), (jumpTo.current = ''));
-      if (!el || /正在/.test(el.textContent ?? '')) return;
+      // 最多沿用原有的六秒等待时间，慢请求不阻止阅读已返回的日签。
+      if ((panelsLoading && n < 40) || !el || /正在/.test(el.textContent ?? '')) return;
       window.clearInterval(t);
       jumpTo.current = '';
       sideRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
@@ -746,7 +749,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       el.querySelector(':scope > .alm-nw')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     }, 150);
     return () => window.clearInterval(t);
-  }, [selected, eventReady, member, marking]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected, eventReady, member, marking, panelsLoading]); // eslint-disable-line react-hooks/exhaustive-deps
   const showDay = (date: string) => {
     goDate(date);
     // 重复点同一天也要响应，不能只监听 selected 变化。

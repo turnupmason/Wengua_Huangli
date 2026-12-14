@@ -3,7 +3,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 
-function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string) {
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string, waitForPanel?: (path: string) => Promise<void>) {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
   if (birth) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', kids: [{ name: '宝宝', birth }] }] }));
@@ -12,6 +12,7 @@ function setup(event: PickRoute['event'], date: string | null, member = true, mo
   vi.setSystemTime(new Date('2026-12-12T14:00:00Z'));
   vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => {
     const url = new URL(u, 'http://test');
+    if (waitForPanel) await waitForPanel(url.pathname);
     const res = await handleAlmanacRequest({
       method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null,
       json: async () => JSON.parse(String(init?.body ?? 'null')),
@@ -234,4 +235,24 @@ it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', asy
   await waitFor(() => expect(notes()).toContain('按农历满一个月是 12月20日'), { timeout: 8000 });
   await waitFor(() => expect(notes()).toContain('12月19日（出生第 30 天）是丁日'), { timeout: 8000 });
   expect(notes()).not.toContain('能剃的是下面列的日子');
+});
+
+it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定位到结论', async (panel) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  // 月历按月复用，两个场景分别冷开。
+  const month = panel === 'month' ? '2027-04' : '2027-01';
+  const hold = vi.fn(async (path: string) => { if (path.endsWith('/' + panel)) await pending; });
+  const { node } = setup('chuxing', month + '-23', false, month, undefined, undefined, undefined, hold);
+  const scroll = vi.fn();
+  node('.alm-side')!.scrollIntoView = scroll;
+  try {
+    await waitFor(() => expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toMatch(/^(上吉|次吉|平|凶|大凶)$/), { timeout: 8000 });
+    expect(hold).toHaveBeenCalledWith(expect.stringMatching(new RegExp('/' + panel + '$')));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(scroll).not.toHaveBeenCalled();
+  } finally {
+    release();
+  }
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1), { timeout: 8000 });
 });
