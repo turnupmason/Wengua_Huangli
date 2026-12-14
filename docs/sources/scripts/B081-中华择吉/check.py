@@ -219,7 +219,8 @@ ok('01-04 反支 戌亥朔初一…子丑朔初六', [''.join(zi(r[0])) for r in
 t = T('B081-01-05')
 ok('01-05 血忌 奇月丑起、偶月未起顺行', t['rows'][0][1:] == [Z[(1 + i // 2) % 12] if i % 2 == 0 else Z[(7 + i // 2) % 12] for i in range(12)])
 t = T('B081-01-08')
-ok('01-08 同光四年历 十日干支连续、纳音相符', [r[1] for r in t['rows']] == JZ[25:35] and all(ny(r[1]) == r[2] for r in t['rows']))
+g108 = [r[1] if r[1] in JZ else gzs(r[1])[-1] for r in t['rows']]  # 第十日书脱「戌」，格内校记「应为戊戌」
+ok('01-08 同光四年历 十日干支连续（第十日书印「戊」脱「戌」，取校记）、纳音相符', g108 == JZ[25:35] and all(ny(g) == r[2] for g, r in zip(g108, t['rows'])))
 t = T('B081-01-07')
 ok('01-07 吉历截图 庚午日十二时干支 = 五鼠遁、纳音五行相符', row(t, '时辰')[1:] == [JZ[(JZ.index('丙子') + i) % 60] for i in range(12)]
    and all(ny(g) == w for g, w in zip(row(t, '时辰')[1:], row(t, '五行')[1:])))

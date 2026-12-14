@@ -1,0 +1,45 @@
+✓ jiaqu-anzang.jiaqu_jiri ← 06-12 逐月干支（「己庚」不成干支，不计）
+✓ jiaqu-anzang.jiaqu_raw ← 06-12 逐月原格
+✓ jiaqu-anzang.nvming_xingjia_month.子午 ← 06-03 子午行
+· jiaqu-anzang.nvming_xingjia_month.rule：说明文字，不是数据（口诀说明；06-03 六行逐格已在 check.py ② 按口诀推算核过）
+✓ jiaqu-anzang.nan_jinhun_year ← 06-04 十二格 = 年支+5
+✓ jiaqu-anzang.nv_jinhun_year ← 06-05 十二格 = 卯起子逆数
+✓ jiaqu-anzang.dangliang_goujiao ← 06-06 十二格 = 支+3、支+9
+✓ jiaqu-anzang.songnvke_sanxiang ← 06-07 括号内地支
+· jiaqu-anzang.songnvke_sanxiang.note：说明文字，不是数据（作者主张，整理稿 06-07 下与疑点第 9 条已载）
+✓ jiaqu-anzang.dazang ← 07-07 大葬日
+✓ jiaqu-anzang.mingfei ← 07-07 鸣吠日
+✓ jiaqu-anzang.xiaozang ← 07-08 小葬日
+✓ jiaqu-anzang.mingfei_dui ← 07-08 鸣吠对日
+✓ jiaqu-anzang.zhongzang_note(重葬四日) ← 07-08 小葬日中辰巳日
+✓ jiaqu-anzang.dalian_hours ← 07-09 大殓吉时
+✓ jiaqu-anzang.anzang_jiri ← 07-10 逐月干支
+· jiaqu-anzang.source：说明文字，不是数据（出处、页码、印误说明；印误各条见 books/B081.md 第六节）
+· jiaqu-anzang.pages：说明文字，不是数据（出处、页码、印误说明；印误各条见 books/B081.md 第六节）
+· jiaqu-anzang.note：说明文字，不是数据（出处、页码、印误说明；印误各条见 books/B081.md 第六节）
+✓ qifu60.days ← 09-16 三十六行展开为六十日，所在、要点、判、页四格
+✓ qifu60.shenzai_days ← 整理稿第十章「神在日」条（印「申戌」「内辰」已校）
+· qifu60.shenzai_note：说明文字，不是数据（与祈福表冲突的比对说明，整理稿同条下已载）
+· qifu60.source：说明文字，不是数据（出处、页码说明）
+· qifu60.pages：说明文字，不是数据（出处、页码说明）
+· qifu60.note：说明文字，不是数据（出处、页码说明）
+✓ rishen.huangdao_shishen.by_day_zhi ← 04-01 十二神×十二日支
+· rishen.huangdao_shishen.rule：说明文字，不是数据（起例说明；04-01 已在 check.py ② 按起例推算核过）
+✓ rishen.dongtu_xiongri_by_month ← 04-06 前六行
+✓ rishen.sijibafeng ← 04-06 第七行（秋冬未印）
+✓ rishen.fantu ← 整理稿（九）犯土日
+✓ rishen.fantu(推) ← 六十甲子第七起七日、第十五起七日
+✓ rishen.wangwang ← 整理稿（十）往亡日条目
+✓ rishen.wangwang(忌) ← 整理稿往亡条目忌事
+✓ rishen.sibuxiang ← 整理稿（十一）四不祥条目
+✓ rishen.hongsha ← 整理稿（十三）红沙条目
+✓ rishen.jueyanhuo ← 整理稿（十五）绝烟火条目
+✓ rishen.shangwu_xiawu ← 整理稿（十二）上兀下兀排法
+✓ rishen.yongshi_yiji(事名与次序) ← 05-01、05-02 用事列（续行已并）
+✓ rishen.yongshi_yiji(宜、忌逐格) ← 05-01、05-02 宜、忌两列逐格
+· rishen.yongshi_yiji(页)：说明文字，不是数据（页码列为整理稿新写法，不比）
+· rishen.source：说明文字，不是数据（出处、页码、来源说明（协纪卷十一））
+· rishen.pages：说明文字，不是数据（出处、页码、来源说明（协纪卷十一））
+· rishen.yongshi_note：说明文字，不是数据（出处、页码、来源说明（协纪卷十一））
+✓ 三份旧 json 每个顶层键都已覆盖
+通过 30 项，未通过 0 项
