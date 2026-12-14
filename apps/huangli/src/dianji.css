@@ -155,7 +155,7 @@
 .dj-swipe { margin: 0.8em 0 -0.6em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .dj-swipe:has(button[aria-expanded="true"]) { margin-bottom: 0; }
 .dj-row-read select { height: max(44px, 2em); }
-.dj-swipe span { margin-left: auto; }
+.dj-swipe .dj-page-pair { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .dj-swipe button { min-width: 44px; cursor: pointer; }
 .dj-swipe button:disabled { opacity: .45; cursor: default; }
 @media screen {
@@ -450,4 +450,38 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
   .app .dj-zuoqi td { border: 0; padding: 0; }
   .app .dj-zuoqi td:last-child { grid-column: 1 / -1; min-width: 0; }
   .app .dj-zuoqi a { display: block; margin: 0; min-height: 44px; padding: 6px 0; }
+}
+
+/* 让窄屏的短字对照表刚好露出整列。首列与行名一起固定。 */
+@media screen and (max-width: 720px) {
+  .dj-table.is-compact { container: compact-grid / inline-size; font-size: var(--fs-md); }
+  .dj-table.is-compact table { --columns: 3; }
+  @container compact-grid (min-width: 12em) { .dj-table.is-compact table { --columns: 4; } }
+  @container compact-grid (min-width: 15em) { .dj-table.is-compact table { --columns: 5; } }
+  @container compact-grid (min-width: 25em) { .dj-table.is-compact table { --columns: 10; } }
+  .dj-table.is-compact :is(th,td) { box-sizing: border-box; padding-inline: 4px; text-align: center; }
+  .dj-table.is-compact :is(th,td):first-child { min-width: 3.25em; width: 3.25em; }
+  .dj-table.is-compact :is(th,td):not(:first-child) { min-width: calc((100cqi - 3.25em) / var(--columns)); }
+  .dj-table.is-compact .dj-row-label { margin-inline: auto; }
+}
+#dj-total { scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.dj-dream-links { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--mo-2); font-size: var(--fs-sm); }
+.dj-dream-links a { color: var(--zhu); min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 540px) {
+  .app .dj-search-page { row-gap: 10px; }
+  .dj-search-page #dj-total { font-size: var(--fs-sm); line-height: 1.5; }
+}
+
+/* 吉日以整对干支换行，给长日名单独留宽，放大字号后仍可横滑、逐行读。 */
+@media screen and (max-width: 720px) {
+  .dj-md .dj-gzday { white-space: nowrap; }
+  .dj-md .dj-table.is-day-list .dj-gz-sep { letter-spacing: -.45em; }
+  .dj-md .dj-table.is-day-list :is(td, th):nth-child(3) { min-width: 2.5em; }
+  .dj-md .dj-table.is-day-list :is(td, th) { min-width: 0; padding-inline: 3px; }
+  .dj-md .dj-table.is-day-list :is(td, th):first-child { min-width: 4.5em; }
+  .dj-md .dj-table.is-day-list .dj-row-label { max-width: 4em; }
+  .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 49%; min-width: 6.75em; }
+}
+@media screen and (min-width: 375px) and (max-width: 720px) {
+  .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 47%; }
 }

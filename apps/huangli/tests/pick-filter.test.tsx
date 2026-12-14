@@ -2,9 +2,10 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 
-function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }) {
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string) {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
+  if (zone) localStorage.setItem('huangli.where', zone);
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-12T14:00:00Z'));
   vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => {
@@ -35,6 +36,7 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
   expect(node('.alm-side .leaf-day')).toBeNull();
   expect(node('.alm-rank-row.is-best')).toBeNull();
   expect(node('.alm-side')?.textContent).not.toContain('复制文字');
+  expect(node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href')).toBe('#/pick?e=anchuang&m=2026-12&wk=1');
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
   await waitFor(() => expect(current()).toBe('2026-12-26'));
@@ -52,6 +54,17 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
     else Reflect.deleteProperty(navigator, 'clipboard');
   }
 }, 18000);
+
+it('搬家直达安床带上手选周四和周末筛选，取消筛选后链接同步更新', async () => {
+  const { node } = setup('banjia', '2026-12-17');
+  const link = () => node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href');
+  const toggle = () => fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  toggle();
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17&wk=1');
+  toggle();
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17');
+});
 
 it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
   const { node, getByText, current } = setup('anchuang', '2026-12-26');
@@ -93,7 +106,8 @@ it('先手选周四、再筛周末，保留原日和筛选，可明确改看周�
 }, 12000);
 
 it('周末筛选的时段例外不带工作日', async () => {
-  const { node } = setup('kaiye', null, true, '2027-01');
+  // 小寒在北京 22:10，换成海外当地钟点后当天可能还有能用的时辰。
+  const { node } = setup('kaiye', null, true, '2027-01', undefined, 'Asia/Shanghai');
   await waitFor(() => expect(node('.alm-calnote-nohour')?.textContent).toContain('1月5日'), { timeout: 8000 });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true'));

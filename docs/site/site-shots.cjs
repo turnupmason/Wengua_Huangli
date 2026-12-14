@@ -21,7 +21,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     const shot = async (name, url, box, now = '2026-12-08', fn) => {
       if (ONLY && !ONLY.includes(name)) return;
       const p = await ctx.newPage();
-      await p.clock.setFixedTime(new Date(now + 'T10:00:00+08:00'));
+      await p.clock.setFixedTime(new Date(now + 'T06:30:00+08:00')); // 北京早上 6:30：当天好时辰都还没过，样图不出「辰时已过」一类（PR #8 加了已过时段提示）
       await p.goto(B + url); await p.waitForTimeout(3000);
       if (fn) await fn(p);
       await p.waitForTimeout(600);

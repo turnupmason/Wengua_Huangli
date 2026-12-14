@@ -202,7 +202,9 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${text}`)}{ended && <span className="alm-nw">（时段已过）</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+  // 只一个好时辰、都过了：「13–15点（未时，已过）」，不连排两个括号；整个括号不拆行
+  const tail = ended && pick.length === 1 ? /（[^（）]*）$/.exec(text)?.[0] : undefined;
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${tail ? text.slice(0, -tail.length) : text}`)}{ended && <span className="alm-nw">{tail ? tail.replace(/）$/, '，已过）') : '；都已过'}</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
       {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : past.map(h => h.zhi).join('、') + '时已过'}
     </small>}
@@ -476,6 +478,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   const isToday = date === clock.day;
   const localDay = ymd(new Date());
   const differentDay = clock.day !== localDay;
+  const zone = chosenZone();
   const now = zhiAt(clock.h);
   const by = (id: string) => z?.sections.find((s) => s.id === id);
   // 上面的时辰盘已标钟点，这里只列时辰名
@@ -506,6 +509,12 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
+      {zone && (isToday || date !== localDay) && (
+        <p className="zl-local">
+          {cityName(zone)}时间 · {cnDay(date, true)[0]}
+          {isToday && differentDay && `（设备所在地为${cnDay(localDay, true)[0]}）`}
+        </p>
+      )}
       {differentDay && date === localDay && (
         <p className="zl-local">
           {cityName(chosenZone()!)}今天是 {cnDay(clock.day, true)[0]}，这里排的是 {cnDay(date, true)[0]}。

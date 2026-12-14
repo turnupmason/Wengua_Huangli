@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>问卦•黄历 — 按要办的事挑日子，每一天都说清为什么 · Wengua Labs</title>
-<meta name="description" content="问卦•黄历汇合七部择日古书，免费查每日宜忌和本月首选日。结婚、搬家、开业等 108 件事都能选，会员可看逐日依据和推荐时辰。">
+<meta name="description" content="问卦•黄历汇合七部择日古书，免费查每日宜忌和选日预告。结婚、搬家、开业等 108 件事都能选，会员可看逐日依据和推荐时辰。">
 <link rel="canonical" href="https://wengualabs.com/huangli/">
 <link rel="icon" href="/huangli/img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/huangli/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wengua Labs">
 <meta property="og:title" content="问卦•黄历 — 按要办的事挑日子，每一天都说清为什么">
-<meta property="og:description" content="免费查每日宜忌和本月首选日。会员可看更多候选日、推荐时辰和古书依据。">
+<meta property="og:description" content="免费查每日宜忌和选日预告。会员可看更多候选日、推荐时辰和古书依据。">
 <meta property="og:url" content="https://wengualabs.com/huangli/">
 <meta property="og:image" content="https://wengualabs.com/huangli/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -72,21 +72,20 @@ img { display: block; max-width: 100%; height: auto; }
 .kicker { margin: 0; font: 600 var(--t1) var(--sans); letter-spacing: .08em; color: var(--mo-3); }
 h2.sec { margin: 8px 0 0; font: 400 var(--t5)/1.4 var(--song); letter-spacing: .03em; }
 .lead { margin: 10px 0 0; max-width: 40em; color: var(--mo-2); }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid var(--rule-2); font: 600 var(--t2) var(--sans); white-space: nowrap; color: var(--mo); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid var(--rule-2); font: 600 var(--t2) var(--sans); white-space: normal; text-align: center; max-width: 100%; color: var(--mo); }
 .btn.zhu { background: var(--zhu-2); border-color: var(--zhu-2); color: var(--on-zhu); }
 .btn:hover { border-color: var(--mo); } .btn.zhu:hover { opacity: .9; }
-a:focus-visible, summary:focus-visible, button:focus-visible, .scenes:focus-visible { outline: 3px solid var(--jin); outline-offset: 2px; }
+a:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible, .scenes:focus-visible { outline: 3px solid var(--jin); outline-offset: 2px; }
 [id], a, summary, button, [tabindex] { scroll-margin-top: 68px; }
 .skip { position: fixed; top: 8px; left: 12px; z-index: 30; transform: translateY(-160%); }
 .skip:focus { transform: none; }
 .nw { display: inline-block; } /* 短语不拆行（主标题） */
 h1, h2, h3 { text-wrap: balance; } /* 标题不留一个字单独一行（第三轮 N-10） */
-body { hanging-punctuation: allow-end; } /* 句末「。，、」可悬在行外（只 Safari），免得前一字被带到下一行 */
 p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-body) { p, li, dd, summary { text-wrap-style: auto; } } /* 段尾不剩一个字；Safari 的 pretty 整段重排、右边空一截，只在 Chrome 等用 */
 
 /* 顶栏：吸顶；手机保留「价格、打开黄历」，更多入口与简繁切换放进菜单 */
-.sn { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--xuan) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
-.sn-in { display: flex; align-items: center; gap: 4px; height: 56px; max-width: 1180px; margin: 0 auto; padding: 0 12px 0 16px; }
+.sn { container: almanac-nav / inline-size; position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--xuan) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.sn-in { display: flex; align-items: center; gap: 4px; min-height: 56px; max-width: 1180px; margin: 0 auto; padding: 0 12px 0 16px; }
 .sn-brand { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; font: 400 var(--t3) var(--song); letter-spacing: .04em; white-space: nowrap; }
 .sn-brand svg { flex: none; width: 20px; height: 23px; fill: var(--mo); } /* 黄历自己的「历本坤」标志 */
 .sn-links { display: flex; align-items: center; font: var(--t2) var(--sans); color: var(--mo-2); white-space: nowrap; }
@@ -95,12 +94,12 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .sn-menu { min-width: 44px; border: 0; background: transparent; font: var(--t1) var(--sans); color: var(--mo); padding: 0 6px; min-height: 44px; cursor: pointer; }
 .sn-menu[aria-expanded="true"] { background: var(--hong-bg); border-radius: 8px; }
 @media (max-width: 1023px) {
-  .sn-links { position: absolute; top: 100%; right: 8px; display: grid; max-height: calc(100dvh - 64px); overflow-y: auto; min-width: 12em; padding: 6px 12px; background: var(--card); border: 1px solid var(--rule-2); border-radius: 12px; box-shadow: 0 8px 18px #0002; }
+  .sn-links { position: absolute; top: 100%; right: 8px; display: grid; max-height: calc(100dvh - 64px); overflow-y: auto; width: min(12em, 100% - 16px); white-space: normal; padding: 6px 12px; background: var(--card); border: 1px solid var(--rule-2); border-radius: 12px; box-shadow: 0 8px 18px #0002; }
   .sn-menu[aria-expanded="false"] + .sn-links { display: none; }
   .sn-links a, .sn-zt { justify-content: flex-start; text-align: left; }
 }
 .sn-price { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font: var(--t2) var(--sans); }
-#currency { min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--mo); border: 1px solid var(--mo-3); background: var(--card); font: var(--t2) var(--sans); }
+#currency { appearance: none; min-height: 44px; padding: 0 28px 0 10px; border-radius: 8px; color: var(--mo); border: 1px solid var(--mo-3); background: var(--card); font: var(--t2) var(--sans); }
 .sn-zt { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font: var(--t1) var(--sans); cursor: pointer; }
 .sn-zt span { display: inline-block; white-space: nowrap; padding: 1px 6px; border: 1px solid var(--rule-2); border-radius: 6px; }
 .sn-zt:hover { color: var(--hong); }
@@ -194,7 +193,7 @@ section.sec.alt { background: var(--card); }
 .scene h3 { margin: 0; font: 400 var(--t4)/1.4 var(--song); }
 .scene-tx > p { margin: 4px 0 0; color: var(--mo-2); }
 .io { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--hong-bg); font: var(--t1)/1.7 var(--sans); color: var(--mo-2); }
-.io div { display: grid; grid-template-columns: 4em 1fr; gap: 6px; }
+.io div { display: grid; grid-template-columns: min(4em, 38%) minmax(0, 1fr); gap: 6px; }
 .io div + div { margin-top: 4px; }
 .io b { color: var(--hong); font-weight: 600; }
 .example { border-top: 1px solid var(--rule-2); background: var(--card); padding: 14px 16px; color: var(--mo-2); font: var(--t1)/1.7 var(--song-body); }
@@ -216,7 +215,7 @@ section.sec.alt { background: var(--card); }
 .more a:hover, .more a:focus-visible { background: var(--hong-bg); }
 .more-h small a.ml { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; } /* 点按区 44px */
 .more a.more-2 { flex: none; padding-top: 0; color: var(--mo); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; }
-.note a.ul { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.note a.ul, .faq a.ul { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .fr { font-style: normal; color: var(--mo); font-weight: 600; }
 
 /* 为什么可信 */
@@ -258,7 +257,7 @@ section.sec.alt { background: var(--card); }
 
 /* 价格 */
 /* 手机上纵向对比，详情可展开，价格与试用规则始终可见。 */
-.plans-sum { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 0; padding: 12px 0; border-block: 1px solid var(--rule-2); font: var(--t1)/1.6 var(--sans); text-align: center; }
+.plans-sum { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 16px 0 0; padding: 12px 0; border-block: 1px solid var(--rule-2); font: var(--t1)/1.6 var(--sans); text-align: center; }
 .plans-sum div + div { border-left: 1px solid var(--rule-2); }
 .plans-sum dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .plans { display: grid; gap: 12px; margin-top: 18px; }
@@ -314,7 +313,7 @@ section.sec.alt { background: var(--card); }
 .gfoot a:hover { color: var(--hong); }
 
 @media (max-width: 719px) {
-  .ctas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ctas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); }
   .ctas .btn { padding: 0 6px; }
   .plan { padding: 14px 16px; }
 }
@@ -401,7 +400,7 @@ section.sec.alt { background: var(--card); }
   #why .trust b { margin-bottom: 6px; }
   .hero { padding: 76px 0 84px; }
   .hero .lead, .hero .quick { font-size: var(--t2); }
-  .hero .btn { min-width: 10em; min-height: 52px; }
+  .hero .btn { min-width: min(100%, 10em); min-height: 52px; }
   .sample figcaption { padding-block: 14px; font-size: var(--t1); }
   .sample-day b { font-size: 96px; }
   .sample-day div { font-size: 22px; }
@@ -429,13 +428,46 @@ section.sec.alt { background: var(--card); }
   .hero .lead { line-height: 1.55; }
   .hero .ctas { margin-top: 12px; }
 }
+/* 文字放大后按实际能用的行宽折叠导航，价格与主入口仍可直达。 */
+@container almanac-nav (max-width: 42em) {
+  .sn-menu { display: block; }
+  .sn-links { position: absolute; top: 100%; right: 8px; display: grid; max-height: calc(100dvh - 64px); overflow-y: auto; width: min(12em, 100% - 16px); white-space: normal; padding: 6px 12px; background: var(--card); border: 1px solid var(--rule-2); border-radius: 12px; box-shadow: 0 8px 18px #0002; }
+  .sn-menu[aria-expanded="false"] + .sn-links { display: none; }
+  .sn-links a, .sn-zt { justify-content: flex-start; text-align: left; }
+}
+@container almanac-nav (max-width: 18em) {
+  .sn-brand { min-width: 44px; justify-content: center; }
+  .sn-brand span { display: none; }
+  .sn-go { padding-inline: 6px; }
+  .sn-menu { padding-inline: 3px; }
+  .sn-in { padding-inline: 8px; gap: 2px; }
+  .sn-price, .sn-menu { white-space: nowrap; }
+}
+@container almanac-nav (max-width: 11em) {
+  .sn-brand { min-width: 44px; }
+  .sn-in { padding-inline: 4px; }
+}
+.sec:focus-visible, #method:focus-visible { outline: 2px solid var(--jin); outline-offset: -2px; }
+.currency-select { display: inline-block; position: relative; }
+.currency-select::after { content: ''; position: absolute; right: 12px; top: 40%; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+#fx-readout { display: inline-block; max-width: 100%; color: var(--mo); font-weight: 600; margin-inline-start: 4px; }
+#price { container: price-area / inline-size; }
+@container price-area (max-width: 38em) {
+  .plans { grid-template-columns: minmax(0, 1fr); }
+}
+@container price-area (max-width: 18em) {
+  .plans-sum { display: none; }
+}
+
+.hero-in, .tools, .more, .plans, .pro, .faq { overflow-wrap: anywhere; }
+.hero-in > *, .plan, .tools-in > * { min-width: 0; }
 </style>
 </head>
 <body>
 <a class="btn zhu skip" href="#start">跳到主要内容</a>
 <header class="sn">
   <div class="sn-in">
-    <a class="sn-brand" href="/" aria-label="Wengua Labs 首页">
+    <a class="sn-brand" href="/" aria-label="问卦•黄历，返回 Wengua Labs 首页">
       <svg viewBox="20 18 60 68" aria-hidden="true"><rect x="20" y="26" width="7" height="60"/><rect x="73" y="26" width="7" height="60"/><rect x="20" y="26" width="60" height="11"/><rect x="20" y="79" width="60" height="7"/><rect x="33" y="18" width="7" height="14"/><rect x="60" y="18" width="7" height="14"/><rect x="35" y="43" width="12" height="6"/><rect x="35" y="56" width="12" height="6"/><rect x="35" y="69" width="12" height="6"/><rect x="53" y="43" width="12" height="6"/><rect x="53" y="56" width="12" height="6"/><rect x="53" y="69" width="12" height="6"/></svg>
       <span>问卦•黄历</span>
     </a>
@@ -467,7 +499,7 @@ section.sec.alt { background: var(--card); }
     <div>
       <p class="signature">七部古书合看 · 可选 108 件事</p>
       <h1>查今天的宜忌，<br>按要办的事挑日子。</h1>
-      <p class="lead"><strong>免费</strong>查宜忌、吉时和本月首选，无需登录。<br><strong>会员</strong>可看更多日期、办事时辰和古书依据。</p>
+      <p class="lead"><strong>免费</strong>查宜忌、吉时和选日预告，无需登录。<br><strong>会员</strong>可看更多日期、办事时辰和古书依据。</p>
       <div class="ctas">
         <a class="btn zhu" href="/huangli/app/">查看今日黄历</a>
         <a class="btn" href="/huangli/app/#/pick">按事选日子</a>
@@ -559,9 +591,9 @@ section.sec.alt { background: var(--card); }
           <p>订婚、安床、结婚，各挑各的日子。</p>
           <div class="io">
             <div><b>所需资料</b><span>双方生肖可选填，也可只填一方。「我家」已存的生日会自动带入</span></div>
-            <div><b>查询结果</b><span>本月首选日。会员还可查看择日理由、生肖相冲和不宜嫁娶的月份</span></div>
+            <div><b>查询结果</b><span>选日预告。会员还可查看择日理由、生肖相冲和不宜嫁娶的月份</span></div>
           </div>
-          <span class="tag">首选日免费，详解需会员</span>
+          <span class="tag">预告免费，详解需会员</span>
         </div>
         <div class="example">
           <p>婚嫁择日示例 · 2027 年</p>
@@ -575,9 +607,9 @@ section.sec.alt { background: var(--card); }
           <p>租房、合租或搬进新家，都选「搬家入宅」（入伙、入厝）。</p>
           <div class="io">
             <div><b>所需资料</b><span>家人的生日、新房大门的朝向，都可选填</span></div>
-            <div><b>查询结果</b><span>本月首选日。会员可按家人生年和朝向再筛选，查看相冲提醒和推荐时辰</span></div>
+            <div><b>查询结果</b><span>选日预告。会员可按家人生年和朝向再筛选，查看相冲提醒和推荐时辰</span></div>
           </div>
-          <span class="tag">首选日免费，详解需会员</span>
+          <span class="tag">预告免费，详解需会员</span>
         </div>
         <div class="example">
           <p>搬家择日示例 · 2027 年</p>
@@ -660,19 +692,23 @@ section.sec.alt { background: var(--card); }
       <div><dt>月度会员</dt><dd>US$5.99</dd></div>
       <div><dt>年度会员</dt><dd>US$29.99</dd></div>
     </dl>
-    <p class="note">每天的宜忌和本月首选日一直免费。会员可看更多日期、办事时辰和逐日依据。</p>
-    <p class="note">月付和年付权益相同。符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。已是会员？用原账号登录即可。</p>
+    <p class="note">每天的宜忌和选日预告一直免费。会员可看更多日期、办事时辰和逐日依据。</p>
+    <p class="note">月付和年付权益相同。符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。试用期内取消不扣费。未取消的订阅按月或按年自动续费。已是会员？用原账号登录即可。</p>
+    <p class="note"><label for="currency">月费和年费参考币种（2026 年 12 月估算）</label>
+      <span class="currency-select"><select id="currency"><option value="">USD</option><option value="CN">CNY</option><option value="HK">HKD</option><option value="MO">MOP</option><option value="TW">TWD</option><option value="SG">SGD</option><option value="MY">MYR</option><option value="CA">CAD</option><option value="AU">AUD</option><option value="GB">GBP</option></select></span>
+      <output for="currency" id="fx-readout" aria-live="polite"></output>
+    </p>
     <div class="plans">
       <div class="plan">
         <h3>免费</h3>
         <p class="p">US$0</p>
-        <p class="per">不用登录，查每日宜忌和本月首选日</p>
+        <p class="per">不用登录，查每日宜忌和选日预告</p>
         <details data-mfold open>
           <summary>免费版包含什么？</summary>
           <ul>
             <li>每日宜忌、冲煞、胎神、月历</li>
             <li>今天哪个时辰好<small>照古书排出当天的吉时、凶时和喜神财神方位</small></li>
-            <li>选一件事，看本月最好的一天；本月另有周末好日子的，也给最近的一个<small>为什么是这天、哪个时辰好、其余几天，要会员</small></li>
+            <li>有吉日时，看本月最好的一天；本月另有周末好日子的，也给最近的一个。只有「平」时，列出可考虑的日子供参考<small>为什么是这天、哪个时辰好、其余几天，要会员</small></li>
             <li>「典籍」里的书目与介绍，<b>《玉匣记》全书和其他各书第一篇免费</b></li>
             <li>日课单：委托资料可以先填好，已定稿的单子照常能打印<small>筛日、比较、定日与定稿，要会员</small></li>
           </ul>
@@ -682,7 +718,7 @@ section.sec.alt { background: var(--card); }
       <div class="plan">
         <h3>月度会员</h3>
         <p class="p">US$5.99 <small>/ 月</small></p>
-        <p class="per">按月以美元扣款</p>
+        <p class="per">按月以美元扣款<span id="month-estimate" hidden>，约合 <span></span></span></p>
         <details data-mfold open>
           <summary>会员包含什么？</summary>
           <ul><li>108 件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li>婚嫁合双方生肖</li><li>日课单的筛日、两日比较、定日与定稿</li><li>典籍其余篇目（各书第二篇起）与全文检索</li><li>推算：八字合婚、起名、解梦、房子朝向配日子、古书论日、古书论年、做七排期</li></ul>
@@ -692,17 +728,14 @@ section.sec.alt { background: var(--card); }
       <div class="plan hl">
         <h3>年度会员</h3>
         <p class="p">US$29.99 <small>/ 年</small></p>
-        <p class="per">按年以美元扣款<span id="estimate">，<span data-fx="CN">约合人民币 ¥201</span><span data-fx="HK" hidden>约合港币 HK$235</span><span data-fx="MO" hidden>约合澳门币 MOP$242</span><span data-fx="TW" hidden>约合新台币 NT$948</span><span data-fx="SG" hidden>约合新币 S$39</span><span data-fx="MY" hidden>约合马币（令吉） RM125</span><span data-fx="CA" hidden>约合加元 CA$41</span><span data-fx="AU" hidden>约合澳元 A$46</span><span data-fx="GB" hidden>约合英镑 £22</span></span></p>
+        <p class="per">按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="HK$47" hidden>约合港币 HK$235</span><span data-fx="MO" data-month="MOP$48" hidden>约合澳门币 MOP$242</span><span data-fx="TW" data-month="NT$189" hidden>约合新台币 NT$948</span><span data-fx="SG" data-month="S$8" hidden>约合新币 S$39</span><span data-fx="MY" data-month="RM25" hidden>约合马币（令吉） RM125</span><span data-fx="CA" data-month="CA$8" hidden>约合加元 CA$41</span><span data-fx="AU" data-month="A$9" hidden>约合澳元 A$46</span><span data-fx="GB" data-month="£4" hidden>约合英镑 £22</span></span></p>
         <ul><li>月度会员的全部内容</li><li>一年只付一次，约合每月 US$2.50，比按月约省 58%</li></ul>
         <a class="btn zhu" href="/huangli/app/#/pick?join=1&amp;plan=year">选年付</a>
       </div>
     </div>
-    <p class="note"><label for="currency">年费参考币种（2026 年 12 月估算）</label>
-      <select id="currency"><option value="">USD</option><option value="CN">CNY</option><option value="HK">HKD</option><option value="MO">MOP</option><option value="TW">TWD</option><option value="SG">SGD</option><option value="MY">MYR</option><option value="CA">CAD</option><option value="AU">AUD</option><option value="GB">GBP</option></select>
-    </p>
     <details class="note fx-d"><summary>价格以美元（USD）计；约合人民币、港币、新台币、马币、加元等是多少<span>点开看</span></summary><p>约合人民币 ¥201／年、¥40／月，港币 HK$235／年、HK$47／月，澳门币 MOP$242／年、MOP$48／月，新台币 NT$948／年、NT$189／月，新币 S$39／年、S$8／月，马币（令吉） RM125／年、RM25／月，加元 CA$41／年、CA$8／月，澳元 A$46／年、A$9／月，英镑 £22／年、£4／月。换算仅供参考，实际扣款金额以银行或卡组织为准。</p></details>
     <p class="note">网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；Visa、Mastercard 及只有「银联」标志的卡是否可用，以付款页和发卡行为准；暂时不能用微信支付、支付宝。</p>
-    <p class="note">试用期内取消不扣费。未取消的订阅按月或按年自动续费，可在「我的账号」的「管理订阅」里取消。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
+    <p class="note">可在「我的账号」的「管理订阅」里取消。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
     <p class="note">黄历与<span class="nw">问卦•梅花易数</span>用同一个问卦账号。梅花易数的会员（含永久会员）可直接使用黄历会员功能；黄历会员只含黄历，不含梅花易数的断语。</p>
   </div>
 </section>
@@ -732,8 +765,8 @@ section.sec.alt { background: var(--card); }
     <p class="kicker">常见问题</p>
     <h2 class="sec">你可能想问</h2>
     <div class="faq">
-      <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看本月首选日。会员还能看逐日理由，术语附白话解释。</p></details>
-      <details><summary>几部书说法不一样，听谁的？</summary><p>各书各自表态，合起来定等级：说宜的书越多、说忌的越少，等级越高（细则见下方「等级怎么定」）。填了「我家」，和你家生年相合的日子可能升一等。会员点开那一天，能看到每部书怎么说。</p></details>
+      <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看选日预告。以搬家为例，有上吉或次吉的日子时，会标出「本月首选」。只有「平」时，会标明「可考虑」。没有合适的日子也会说明。会员还能看逐日理由，术语附白话解释。</p></details>
+      <details><summary>几部书说法不一样，听谁的？</summary><p>各书各自表态，合起来定等级：说宜的书越多、说忌的越少，等级越高（详见<a class="ul" href="#method">等级怎么定</a>）。填了「我家」，和你家生年相合的日子可能升一等。会员点开那一天，能看到每部书怎么说。</p></details>
       <details><summary>「典籍」里那么多书，都用在择日上吗？</summary><p>不全是。七部古书逐日合看定等级；另一些补全规则，给「今日」的时辰、方位等资料；几部当代起名书用在起名；其余收在「典籍」里，能读、能查。</p></details>
       <details><summary>家里办白事，能用吗？</summary><p>能。入殓、出殡（移柩）、安葬各有一件；除灵、成服戴孝、斩草破土、修坟改葬、扫墓祭墓，也在「选日子」的「丧葬」「祭祀」两类里。做七按过世的日子往后数，「推算」里的「做七排期」能排出头七到七七、百日、周年和三周年的日期。择日师傅也能出建房安葬日课。</p></details>
       <details><summary>家里有孕妇，能看胎神吗？</summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。家里有孕妇的，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
@@ -741,7 +774,7 @@ section.sec.alt { background: var(--card); }
       <details><summary>分享给别人时，会带上家人的资料吗？</summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary>支持哪些设备？需要下载吗？</summary><p>不用。网页版手机、电脑都能用。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版；安卓版正在筹备。</p></details>
       <details><summary>有繁体吗？</summary><p>有。电脑在顶栏、手机在右上角「菜单」里切换简体、繁体；手机或电脑的语言设成香港、台湾、澳门的中文时，自动显示繁体。网页版里也一样。</p></details>
-      <details><summary>我已经是<span class="nw">问卦•梅花易数</span>会员了，还要再买吗？</summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录，黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
+      <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span>会员了，还要再买吗？</span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录，黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary>方法与依据</summary>
         <div class="method">
           <h4>等级怎么定</h4>
@@ -795,8 +828,8 @@ section.sec.alt { background: var(--card); }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历办说为么内价开单场给择师数书选费时无录会员据业间个资农腊没记鳌头览赞这远两虽协纪张计谨样诹后枢学综项准见里来几点过网络写冲岁询结总评与节气还发订双动带详属龙进门筛荐类页装铺营签约宝满请亲厂车户试应殡愿庙宫观扫论处组条话当对参范围纸余补规则讲词买针梦输声笔画读恋爱国传统经诗体粤语证区别权账号确认财绍课较检币马镑种换仅实际额银织联标暂阅续断职从馆并连档变横竖红图级设备机导专题吗术释听谁态细灵斩坟丧妇显钉旧医称务识预隐维码链载电脑将筹顶栏简湾钦脉础终义长辈现驹栈运风转帮虚构脚殓';
-var FF = '問黃曆辦說為麼內價開單場給擇師數書選費時無錄會員據業間個資農臘沒記鰲頭覽贊這遠兩雖協紀張計謹樣諏後樞學綜項準見裡來幾點過網絡寫沖歲詢結總評與節氣還發訂雙動帶詳屬龍進門篩薦類頁裝鋪營簽約寶滿請親廠車戶試應殯願廟宮觀掃論處組條話當對參範圍紙餘補規則講詞買針夢輸聲筆畫讀戀愛國傳統經詩體粵語證區別權帳號確認財紹課較檢幣馬鎊種換僅實際額銀織聯標暫閱續斷職從館並連檔變橫豎紅圖級設備機導專題嗎術釋聽誰態細靈斬墳喪婦顯釘舊醫稱務識預隱維碼鏈載電腦將籌頂欄簡灣欽脈礎終義長輩現駒棧運風轉幫虛構腳殮';
+var FJ = '问黄历办说为么内价开单场给择师数书选费时预无录会员据业间个资农腊没记鳌头览赞这远两虽协纪张计谨样诹后枢学综项准见里来几点过网络写冲岁询结总评与节气还发订双动带详属龙进门筛荐类页装铺营签约宝满请亲厂车户试应殡愿庙宫观扫论处组条话当对参范围纸余补规则讲词买针梦输声笔画读恋爱国传统经诗体粤语证区别权账号确认阅续币种财虑绍课较检马镑换仅实际额银织联标暂断职从馆并连档变横竖红图级设备机导专题吗适术释听谁态殓灵斩坟丧妇显钉旧医称务识隐维码链载电脑将筹顶栏简湾钦脉础终义长辈现驹栈运风转帮虚构脚细';
+var FF = '問黃曆辦說為麼內價開單場給擇師數書選費時預無錄會員據業間個資農臘沒記鰲頭覽贊這遠兩雖協紀張計謹樣諏後樞學綜項準見裡來幾點過網絡寫沖歲詢結總評與節氣還發訂雙動帶詳屬龍進門篩薦類頁裝鋪營簽約寶滿請親廠車戶試應殯願廟宮觀掃論處組條話當對參範圍紙餘補規則講詞買針夢輸聲筆畫讀戀愛國傳統經詩體粵語證區別權帳號確認閱續幣種財慮紹課較檢馬鎊換僅實際額銀織聯標暫斷職從館並連檔變橫豎紅圖級設備機導專題嗎適術釋聽誰態殮靈斬墳喪婦顯釘舊醫稱務識隱維碼鏈載電腦將籌頂欄簡灣欽脈礎終義長輩現駒棧運風轉幫虛構腳細';
 var FW = '登录 登入 腊月 十二月 周四 週四 理发 理髮 周日 週日 周六 週六 周末 週末 委托 委託 打印 列印 标志 標誌 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -837,6 +870,7 @@ var FWL = [];
     btn.setAttribute('lang', fan ? 'zh-CN' : 'zh-Hant');
     btn.hidden = false;
     cur = l;
+    if (save) showEstimate();
     if (save) try { localStorage.setItem(KEY, l); } catch (e) { /* 私密窗口：只在本页生效 */ }
   }
   var cur = 'jian', saved = null;
@@ -909,10 +943,16 @@ var FWL = [];
 // 折算只用来参考，切换字形不改变用户选择的币种。
 var currency = document.getElementById('currency');
 function showEstimate() {
+  var converted = document.querySelector('[data-fx="' + currency.value + '"]');
+  var monthly = converted ? converted.dataset.month : '';
+  document.getElementById('month-estimate').hidden = !converted;
+  document.querySelector('#month-estimate span').textContent = monthly;
+  document.getElementById('fx-readout').textContent = converted ? converted.textContent + '／年、' + monthly + '／月' : '';
   document.getElementById('estimate').hidden = !currency.value;
   document.querySelectorAll('[data-fx]').forEach(function (x) { x.hidden = x.dataset.fx !== currency.value; });
 }
 currency.addEventListener('change', showEstimate);
+window.addEventListener('pageshow', showEstimate);
 showEstimate();
 var menu = document.querySelector('.sn-menu'), sections = document.getElementById('sections');
 function closeMenu() { menu.setAttribute('aria-expanded', 'false'); }
@@ -927,19 +967,26 @@ function dismiss(e) {
 }
 document.addEventListener('click', dismiss);
 document.addEventListener('focusin', dismiss);
-sections.addEventListener('click', function (e) {
-  var link = e.target.closest('a');
-  if (!link) return;
+// 目录和正文的同页链接按相同方式处理，焦点随用户移到目标。
+function reveal(hash) {
+  var target = document.getElementById(hash.slice(1));
+  if (!target) return;
+  if (target.tagName === 'DETAILS') target.open = true;
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+document.addEventListener('click', function (e) {
+  var link = e.target.closest('a[href^="#"]');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
   closeMenu();
-  if (link.hash) {
-    var target = document.getElementById(link.hash.slice(1));
-    target.tabIndex = -1;
-    target.focus({ preventScroll: true });
-  }
+  reveal(link.hash);
 });
 matchMedia('(max-width: 1023px)').addEventListener('change', closeMenu);
-// 点「方法与依据」的链接时把那一节展开（第五轮 N-17）
-[].forEach.call(document.querySelectorAll('a[href="#method"]'), function (a) { a.addEventListener('click', function () { document.getElementById('method').open = true; }); });
+// 分享或刷新方法链接时也要展开，保留浏览器默认滚动。
+if (location.hash === '#method') reveal(location.hash);
+window.addEventListener('hashchange', function () {
+  if (location.hash === '#method') reveal(location.hash);
+});
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>

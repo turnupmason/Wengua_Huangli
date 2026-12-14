@@ -145,7 +145,20 @@ jobs:
           if [[ "$SITE" == http://127.0.0.1:5198/* ]]; then
             report="$OUT/首屏-真Safari.txt"
             test ! -s "$OUT/逐页-Safari/未回传.txt"
-            test "$(sort -u "$report.ready" | wc -l)" -eq "$((4 * ${#DEVS[@]}))"
+            for name in "${DEVS[@]}"; do
+              model="${name// /}"
+              for day in 2026-12-13 2026-12-22 2027-01-05 2027-02-06; do
+                grep -Fxq "page_${model}_$day" "$report.ready"
+              done
+              for screen in pick_chuxing pick_jiaqu pick_banjia pick_anzang pro tuisuan dianji; do
+                grep -Fxq "screen_${model}_$screen" "$report.ready"
+              done
+              for profile in none single couple kids couple5 kids5; do
+                for day in 2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06; do
+                  grep -q "^${model}_${profile}_$day .* ✓$" "$report"
+                done
+              done
+            done
             test "$(awk '/ ✓$/ {if (!seen[$1]++) n++} END {print n+0}' "$report")" -eq "$((36 * ${#DEVS[@]}))"
             if grep -q '✗' "$report"; then exit 1; fi
           fi

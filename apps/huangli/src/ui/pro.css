@@ -217,3 +217,9 @@ div.pro-warn p { margin: 0; }
   .ps-paper.is-zoomed .print-sheet.ps-red { direction: ltr; --ps-zoom: 1; }
 }
 @media (min-width: 851px) { .print-tools button.ps-zoom { display: none; } }
+
+/* 介绍语按标点换行，大字时不让最长一行撑宽整个网格。 */
+.app .pro-page { grid-template-columns: minmax(0, 1fr); }
+.app .pro-page > .alm-pagehead:not(:has(.pro-back)) .alm-kicker { word-break: normal; text-wrap: balance; line-height: 1.55; }
+.app .pro-page .pro-start button { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.app .pro-page .pro-start small { line-height: 1.55; }

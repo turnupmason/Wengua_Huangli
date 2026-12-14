@@ -10,7 +10,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import { isNative } from '../services/native';
-import { SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
+import { chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
 import { whereCn } from '../services/api';
 
@@ -331,7 +331,9 @@ export function useWhereSwitchNote(store: JiaStore): string {
   useEffect(() => {
     if (prev.current === store.cur) return;
     prev.current = store.cur;
-    setNote(overseas() && name ? whereSwitchSay(name, whereCn()) : '');
+    const zone = chosenZone();
+    if (name && zone && !whereCn()) setNote(`已按「${name}」的${cityName(zone)}时间排时辰。`);
+    else setNote(overseas() && name ? whereSwitchSay(name, whereCn()) : '');
   }, [store.cur, name]);
   return note;
 }

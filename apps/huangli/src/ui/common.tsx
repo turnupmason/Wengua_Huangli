@@ -56,7 +56,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   const prevKey = useRef<string | null>(null);
   const failed = state.key === key && !!state.error;
   // D-0024 第 25 点：切到记着另一处钟点的那套「我家」，同一个 key 也按新的钟点重取（服务器那边的缓存键已带时区）
-  const where = whereCn();
+  const where = chosenZone();
   useEffect(() => {
     if (!failed) return;
     const on = () => setTries((n) => n + 1);
@@ -85,7 +85,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   }, [key, tries, where]); // eslint-disable-line react-hooks/exhaustive-deps
   // 翻日仍合并网络请求，但已预取的日期首帧就能用，避免空白 150ms。
   const waiting = key !== null && state.key !== key;
-  const hit = useMemo(() => waiting ? peek?.() : null, [key, waiting]);
+  const hit = useMemo(() => waiting ? peek?.() : null, [key, waiting, where]);
   return { data: key === null ? null : hit ?? state.data, error: state.key === key ? state.error : null, loading: waiting && hit == null, dataKey: hit != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
 }
 export function useLeaf(date: string | null) {
@@ -203,7 +203,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search }: { va
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜一件事，如 装修、领证、提车、面试" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}

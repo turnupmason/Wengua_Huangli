@@ -33,7 +33,7 @@ open_measured() {
   local url="$1" report="$2" key="$3" attempt op i
   for attempt in 1 2; do
     xcrun simctl openurl "$udid" "$url" & op=$!
-    for i in $(seq 28); do
+    for i in $(seq 55); do
       sleep 1
       if grep -Fq "$key" "$report" 2>/dev/null; then
         kill "$op" 2>/dev/null
@@ -43,6 +43,10 @@ open_measured() {
     done
     kill "$op" 2>/dev/null
     echo "未收到 $key 第 $attempt 次回传"
+    if [ "$attempt" = 1 ]; then
+      # 清掉可能在后台继续加载的旧标签，避免它在下一次打开后才回传。
+      xcrun simctl terminate "$udid" com.apple.mobilesafari 2>/dev/null || true
+    fi
   done
   echo "$key" >> "$OUT/未回传.txt"
 }
@@ -64,12 +68,25 @@ for name in "${DEVS[@]}"; do
   if [ -n "${FOLD_LOG:-}" ]; then
     xcrun simctl openurl "$udid" "${APP}#/today" & op=$!
     sleep 30; kill "$op" 2>/dev/null
+    # 首次打开后 Safari 可能仍显示新功能提示，正式截图前再完整走一次跨页加载。
+    if [[ "$APP" == http://127.0.0.1:5198/* ]]; then
+      key="screen_warm${name// /}_dianji"
+      open_measured "${APP}?fold=$key#/dianji" "$FOLD_LOG.ready" "$key"
+      sleep 6
+    fi
   fi
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
     case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
     if [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == 'app:#/today?d='* ]]; then
       key="page_${name// /}_${path##*=}"
+      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
+    elif [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == app:* ]]; then
+      view="${path#app:#/}"
+      case "$view" in
+        pick*) event="${view#*e=}"; view="pick_${event%%&*}" ;;
+      esac
+      key="screen_${name// /}_$view"
       open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
     else
       xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null

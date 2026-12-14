@@ -255,14 +255,6 @@ export function validZone(zone?: string | null): zone is string {
   if (!zone || !/^[A-Za-z0-9_+\-/]{1,64}$/.test(zone)) return false;
   try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true; } catch { return false; }
 }
-/** 办事地时区：当前这一套「我家」记了按北京时间的（D-0024 第 25 点）或全站选了北京，给上海；否则全站选的办事城市；都没有给 undefined（按设备）。 */
-export function chosenZone(): string | undefined {
-  if (whereCnStored()) return 'Asia/Shanghai';
-  try {
-    const zone = localStorage.getItem(WHERE_KEY);
-    if (zone !== 'cn' && validZone(zone)) return zone;
-  } catch { /* 无本机存储时按设备时区 */ }
-}
 /** 「现在」是哪天几点：按当地；选了「按办事地（北京时间）」的按北京（fix16 B3-16）。 */
 export function nowClock(d = new Date()): { day: string; h: number } {
   const timeZone = chosenZone();
@@ -289,10 +281,10 @@ const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
  * 时辰按北京时间排（办事地在国内）还是按手机所在地（D-0024 第 25 点）：当前这一套「我家」记的 where 为准；
  * 这一套没记过（旧数据、还没填我家）照全站开关 huangli.where（第六轮回归 O-02）。存在本机。
  */
-let whereMemo: [string | null, string | null, boolean] | null = null;
-export function whereCnStored(): boolean {
+let whereMemo: [string | null, string | null, string | undefined] | null = null;
+export function chosenZone(): string | undefined {
   try {
-    if (typeof localStorage === 'undefined') return false;
+    if (typeof localStorage === 'undefined') return;
     const raw = localStorage.getItem('huangli.jia.v2'), g = localStorage.getItem('huangli.where');
     if (whereMemo && whereMemo[0] === raw && whereMemo[1] === g) return whereMemo[2];
     let w: unknown;
@@ -301,17 +293,16 @@ export function whereCnStored(): boolean {
       const sets = Array.isArray(s?.sets) ? s!.sets.filter((x) => x && typeof x === 'object') : [];
       w = sets.length ? sets[Math.min(Math.max(0, Number(s!.cur) || 0), sets.length - 1)].where : undefined;
     } catch { /* 坏了照全站开关 */ }
-    const cn = w === 'cn' || w === 'local' ? w === 'cn' : g === 'cn';
-    whereMemo = [raw, g, cn];
-    return cn;
-  } catch {
-    return false;
-  }
+    const value = typeof w === 'string' && (w === 'cn' || w === 'local' || validZone(w)) ? w : g;
+    const zone = value === 'cn' ? 'Asia/Shanghai' : value !== 'local' && validZone(value) ? value : undefined;
+    whereMemo = [raw, g, zone];
+    return zone;
+  } catch { /* 无本机存储时按设备时区 */ }
 }
+export const whereCnStored = () => chosenZone() === 'Asia/Shanghai';
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
-  if (!tz && whereCnStored()) return text; // D-0024 第 25 点：按当前这一套「我家」
   tz ??= chosenZone();
   if (tz === 'Asia/Shanghai') return text;
   return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {

@@ -242,7 +242,7 @@ const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520
 const EN: Record<string, EventId> = { jiehun: 'jiaqu', hunli: 'jiaqu', qiaoqian: 'banjia', lvyou: 'chuxing', lifa: 'titou', wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou' };
 
 export interface EventHit { id: EventId; label: string; note?: string }
-// 105 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
+// 108 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
 export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   jiaqu: ['办婚礼', '迎亲'],
   dinghun: ['过大礼', '送聘礼'],
@@ -255,9 +255,9 @@ export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   zhuanglian: ['打首饰', '备嫁妆'],
   manyue: ['宝宝满月宴', '满月宴'],
   titai: ['宝宝第一次理发', '剃胎发'],
-  bairi: ['百日酒', '百天'],
-  rulian: ['大殓', '封棺'],
-  chubin: ['移柩', '起灵'],
+  bairi: ['百日酒', '百天', '百日宴'],
+  rulian: ['大殓', '封棺', '入棺'],
+  chubin: ['移柩', '起灵', '发引'],
   duanru: ['宝宝断奶'],
   chuaner: ['打耳洞'],
   zuolan: ['坐栏', '宝宝学坐'],

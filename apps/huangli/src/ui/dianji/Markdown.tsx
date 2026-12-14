@@ -2,7 +2,7 @@
  * 知识稿的 Markdown 显示：标题、段落、列表、引用、表格、代码、分隔线；行内粗体、斜体、代码、链接。
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { toJian } from '../../domain/fanti';
@@ -159,14 +159,14 @@ export function nextGzDay(gz: string, from = today(), monthZhi?: string): string
 /** 表首列的农历月名 → 月支（正月建寅，按节气分）。 */
 const MONTH_ZHI: Record<string, string> = { 正月: '寅', 二月: '卯', 三月: '辰', 四月: '巳', 五月: '午', 六月: '未', 七月: '申', 八月: '酉', 九月: '戌', 十月: '亥', 十一月: '子', 冬月: '子', 十二月: '丑', 腊月: '丑' };
 /** 吉日表里只写干支的格子：每个干支点了看下一个这天的黄历（第五轮 J-11 k16：表里干支不能点到日历）；按月排的表看那一行的月份。 */
-function gzCell(c: string, month?: string): ReactNode {
+function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactNode {
   const mz = month ? MONTH_ZHI[month] : undefined;
   return c.split(/([\s、，,]+)/).map((x, i) => {
-    if (i % 2) return x;
+    if (i % 2) return x === '、' ? <span key={i} className="dj-gz-sep">{x}</span> : x;
     const d = nextGzDay(x, undefined, mz);
     const md = `${d.slice(0, 4) === today().slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     const what = mz ? `${month}的下一个${x}日` : `下一个${x}日`;
-    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{x}</a>;
+    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{il(x)}</a>;
   });
 }
 
@@ -182,14 +182,21 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const [more, setMore] = useState(false);
   const [before, setBefore] = useState(false);
   const [row, setRow] = useState<number | null>(readRow !== undefined && rows[readRow] ? readRow : null);
+  // 一字对照表按整列翻页，长段落仍保留相邻两屏的重叠部分。
+  const compact = head.length > 5 && !!head[0] && head[0].length <= 2 && head.slice(1).every(c => c.length === 1)
+    && rows.every(r => r.length === head.length && !!r[0] && r[0].length <= 2 && r.slice(1).every(c => c.length === 1));
   const page = (direction: number) => {
     const el = ref.current;
     if (!el) return;
     const first = el.querySelector('th');
     const fixed = first && getComputedStyle(first).position === 'sticky' ? first.offsetWidth : 0;
-    el.scrollLeft += direction * Math.max(1, (el.clientWidth - fixed) * 0.85);
+    const width = el.clientWidth - fixed;
+    const cell = compact && fixed && first?.nextElementSibling?.getBoundingClientRect().width;
+    // 翻页保留一列作对照。普通宽表按原有比例移动。
+    const step = cell && cell < width ? Math.max(1, Math.round(width / cell) - 1) * cell : width * 0.85;
+    el.scrollLeft += direction * Math.max(1, step);
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const on = () => {
@@ -211,8 +218,9 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
   const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
   const monthly = !!gz && isMonthGzTable(rows);
+  const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
-    const text = gz && GZ_CELL.test(c) ? gzCell(c, monthly ? row[0] : undefined) : il(c);
+    const text = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : il(c);
     return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
   };
   return (
@@ -220,9 +228,11 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       {monthly && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={() => setRow(row === null ? 0 : null)}>{row === null ? '逐行读' : '收起逐行读'}</button>}
-        <span>左右滑动</span>
-        <button type="button" aria-label="向左翻表" disabled={!before} onClick={() => page(-1)}>‹</button>
-        <button type="button" aria-label="向右翻表" disabled={!more} onClick={() => page(1)}>›</button>
+        <div className="dj-page-pair">
+          <span>左右滑动</span>
+          <button type="button" aria-label="向左翻表" disabled={!before} onClick={() => page(-1)}>‹</button>
+          <button type="button" aria-label="向右翻表" disabled={!more} onClick={() => page(1)}>›</button>
+        </div>
       </div>}
       {wide && row !== null && <div className="dj-row-read">
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
@@ -230,7 +240,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{il(head[j] || `第 ${j + 1} 列`)}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
-      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
+      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
           <thead><tr>{head.map((c, j) => <th key={j} scope="col">{il(c || `第 ${j + 1} 列`)}</th>)}</tr></thead>
           <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>
@@ -249,13 +259,14 @@ interface Head { i: number; level: number; text: string; line: number }
 
 /** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
 const POSITION = 'dj-reading-v1';
-interface Position { path: string; line: number; percent: number; x?: number; readRow?: number }
+interface Position { path: string; line: number; percent: number; x?: number; readRow?: number; readCol?: number }
 export function readingPosition(): Position | null {
   try {
     const p = JSON.parse(localStorage.getItem(POSITION) ?? 'null');
     return typeof p?.path === 'string' && Number.isSafeInteger(p.line) && p.line > 0 &&
       Number.isInteger(p.percent) && p.percent >= 0 && p.percent <= 100 &&
       (p.readRow === undefined || (Number.isSafeInteger(p.readRow) && p.readRow >= 0)) &&
+      (p.readCol === undefined || (Number.isSafeInteger(p.readCol) && p.readCol >= 0)) &&
       (p.x === undefined || (Number.isFinite(p.x) && p.x >= 0 && p.x <= 1)) ? p : null;
   } catch { return null; }
 }
@@ -279,7 +290,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
     let els = doc.querySelectorAll<HTMLElement>('[data-line]');
     let frame = 0;
     const hash = location.hash;
-    let last = 0, lastX = 0, lastRow: number | undefined;
+    let last = 0, lastX = 0, lastRow: number | undefined, lastCol: number | undefined;
     let activeTable: HTMLElement | null = null;
     const measure = () => {
       frame = 0;
@@ -299,6 +310,14 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
       const block = activeTable?.isConnected ? activeTable : els[lo];
       let line = Number(block.dataset.line);
       const readRow = block.dataset.readRow === undefined ? undefined : Number(block.dataset.readRow);
+      // 逐行读把列纵向排开，记录吸顶行选择器下方的第一项，换字号后仍按列定位。
+      let readCol: number | undefined;
+      const picker = readRow !== undefined && block.querySelector('.dj-row-read select');
+      if (picker) {
+        const top = picker.getBoundingClientRect().bottom;
+        const col = Array.from(block.querySelectorAll('.dj-row-read dt')).findIndex(dt => dt.getBoundingClientRect().top >= top);
+        if (col > 0) readCol = col;
+      }
       let x = 0;
       const el = block.matches('.dj-table-block') && block.querySelector<HTMLElement>('.dj-table');
       if (el) {
@@ -308,14 +327,15 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
-      if (line === last && x === lastX && readRow === lastRow) return;
+      if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
+      lastCol = readCol;
       lastRow = readRow;
       last = line;
       lastX = x;
       const pct = Math.round(100 * line / Math.max(length, line));
       setCur(heads.filter(h => h.line <= line).pop());
       setPercent(pct);
-      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow })); } catch { /* 存储被禁用仍可阅读 */ }
+      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); } catch { /* 存储被禁用仍可阅读 */ }
     };
     const update = (event?: Event) => {
       const target = event?.target;
@@ -457,7 +477,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           table.scrollTop += hit.getBoundingClientRect().top - table.getBoundingClientRect().top - head - table.clientTop;
           if (resume?.x) table.scrollLeft = resume.x * (table.scrollWidth - table.clientWidth);
         }
-        (table?.closest('.dj-table-block') ?? hit).scrollIntoView({ block: 'start', inline: 'nearest' });
+        const block = table?.closest('.dj-table-block') ?? hit;
+        const col = resume?.readCol && block.querySelectorAll<HTMLElement>('.dj-row-read dt')[resume.readCol];
+        const picker = col && block.querySelector('select');
+        if (col && picker) {
+          col.style.scrollMarginTop = `calc(${getComputedStyle(picker).top} + ${picker.getBoundingClientRect().height + 10}px)`;
+        }
+        (col || block).scrollIntoView({ block: 'start', inline: 'nearest' });
         if (document.activeElement?.id === 'main') hit.focus({ preventScroll: true });
       });
       // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）

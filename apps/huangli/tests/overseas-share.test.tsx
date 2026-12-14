@@ -101,3 +101,26 @@ it('游客已看到的周末预告保留等级，平不写好日子', () => {
   expect(text).toContain('破土动工 · 2026年12月20日（周日） —— 平');
   expect(text).not.toMatch(/未作专项判断|好日子/);
 });
+
+it('切换家庭时按各自城市显示时辰，改动一套不会覆盖其他家庭或全局时区', () => {
+  const key = 'huangli.jia.v2';
+  const store = { cur: 0, sets: [{ name: '甲家' }, { name: '乙家', where: 'cn' }] };
+  try {
+    localStorage.setItem('huangli.where', 'Europe/London');
+    localStorage.setItem(key, JSON.stringify(store));
+    expect(setZone('America/New_York')).toBe(true);
+    expect(tzName('2026-07-15')).toBe('America/New_York');
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...saved, cur: 1 }));
+    expect(tzOf('2026-07-15')).toBeNull();
+    expect(setZone('Asia/Tokyo')).toBe(true);
+    expect(tzOf('2026-07-15')).toBe(540);
+    const next = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...next, cur: 0 }));
+    expect(tzOf('2026-07-15')).toBe(-240);
+    expect(localStorage.getItem('huangli.where')).toBe('Europe/London');
+  } finally {
+    localStorage.removeItem(key);
+    localStorage.removeItem('huangli.where');
+  }
+});
