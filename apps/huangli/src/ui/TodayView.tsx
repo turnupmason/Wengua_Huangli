@@ -686,6 +686,6 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
-  return <><p className="alm-src">图片和文字按 {utcLabel(workOffset(date))} 排时辰。{family.length > 0 && <strong>冲煞提醒含{family.map(h => h.name).join('、')}的称呼、生肖或生年干支。</strong>}扫码或打开链接只带日期和时差，按对方的办事地与资料重排。</p>
+  return <><p className="alm-src"><strong>分享{cnDay(date)[0]}的黄历</strong><br />图片和文字按 {utcLabel(workOffset(date))} 排时辰。{family.length > 0 && <strong>冲煞提醒含{family.map(h => h.name).join('、')}的称呼、生肖或生年干支。</strong>}扫码或打开链接只带日期和时差，按对方的办事地与资料重排。</p>
     <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} /></>;
 }
