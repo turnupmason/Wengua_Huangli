@@ -427,7 +427,7 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 /* 第四轮 J-18：手机上书目摘要只露两行，首页不至于 7000 多像素长（点进书看全文介绍） */
 @media (max-width: 600px) { .dj-books span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } }
 /* 第五轮 J-11：吉日表里的干支点了看下一个这天的黄历；J-03：门类里其余的书点开再列 */
-.dj-md a.dj-gzday { padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
+.dj-md a.dj-gzday { white-space: nowrap; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 .dj-more-books { margin: 8px 0 0; }
 .dj-count { color: var(--mo-2); }
 
@@ -474,7 +474,6 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 
 /* 吉日以整对干支换行，给长日名单独留宽，放大字号后仍可横滑、逐行读。 */
 @media screen and (max-width: 720px) {
-  .dj-md .dj-gzday { white-space: nowrap; }
   /* 小屏以列间空白分开干支，原标点仍可复制。 */
   .dj-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4em, 1fr)); gap: 2px 3px; }
   .dj-day-grid .dj-gz-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
