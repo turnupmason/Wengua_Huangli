@@ -25,6 +25,8 @@ elif mode == "word":
     print(r)
     if r: pg.get_pixmap(matrix=fitz.Matrix(10, 10), clip=fitz.Rect(r[0].x0 - 24, r[0].y0 - 2, r[0].x1 + 2, r[0].y1 + 2)).save(os.path.join(out, "word.png"))
 elif mode == "b013":
+    if not os.path.exists(B013):  # 创始人 2026-12-14：B013 武陵本 PDF 找不到，不再补；此模式只留作复刻依据
+        sys.exit(f"B013 PDF 不在 {B013}（创始人 2026-12-14 决定不再补），b013 模式跳过")
     n = int(sys.argv[3]); pg = fitz.open(B013)[n // 2]
     if len(sys.argv) > 4:
         x0, y0, x1, y1, z = map(float, sys.argv[4:9])

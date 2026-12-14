@@ -1,4 +1,6 @@
 import re, sys
+# 历史记录：2026-12-06 初盘时用来改写 BOOKS.md 的一次性脚本，行内容早已过时；再跑会把台账改回旧状态，故停用（只留作复刻依据）。
+sys.exit("ledger.py 为历史一次性脚本，已停用（会覆盖 BOOKS.md）")
 P = r"D:\Wengua_Huangli\docs\sources\BOOKS.md"
 s = open(P, encoding="utf-8").read()
 D = "2026-12-06"

@@ -1,6 +1,6 @@
 import os, hashlib, json, zipfile, re
 import pymupdf as fitz
-D = r"C:\Users\wtmas\Desktop\Huangli\Recorded"
+D = os.environ.get("HUANGLI_REC", "/Users/masonliu/Desktop/Mac数据/Huangli/Recorded")  # Windows 原为 C:\\Users\\wtmas\\Desktop\\Huangli\\Recorded
 WANT = ['六壬大全.docx', '大六壬指南.docx', '奇门遁甲统宗.docx', '御定奇门宝鉴.docx', '淮南子·天文训.docx', '道门定制.pdf', '簠簋内传.pdf', '万年历地母经.docx', '臞仙肘後神樞1.pdf', '臞仙肘後神樞2.pdf', '臞仙肘後神樞3.pdf']
 out = {}
 for fn in WANT:

@@ -1,7 +1,7 @@
 """render.py <key> <pages like 1-5,9> [zoom] -> png/<key>_p####.png"""
 import sys, os
 import pymupdf as fitz
-D = r"C:\Users\wtmas\Desktop\Huangli\Recorded"
+D = os.environ.get("HUANGLI_REC", "/Users/masonliu/Desktop/Mac数据/Huangli/Recorded")  # Windows 原为 C:\\Users\\wtmas\\Desktop\\Huangli\\Recorded
 FILES = {
     "YJ": "《崇正辟谬永吉通书》校正标点珍本 (清)李泰来著 曾茂倚标点 武陵出版社.pdf",
     "WT": "天元乌兔经.pdf",

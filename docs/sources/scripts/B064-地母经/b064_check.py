@@ -2,7 +2,7 @@
 # 与 B011《象吉通书》、B013《鳌头通书》（关键处）互核；宝卷全文覆盖、「真经一百八十二」句数；互校每条都有结论；
 # 另算 2025–2028 戊日天数（S7 影响天数）。任何一项不过即 AssertionError。
 # AI 录入整理；创始人 2026-12-06 授权默认审定。
-# 运行：python -X utf8 -P -E docs/sources/scripts/B064-地母经/b064_check.py
+# 运行：python3 -X utf8 -P -E docs/sources/scripts/B064-地母经/b064_check.py（Mac、Windows 皆可；只需两件 B064 原件，B011／B013 原件不需要）
 import datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b064_common as c
@@ -55,7 +55,13 @@ ok.append("apps/huangli/server/data/B064-dimujing.json 与 docs/sources/data/ �
 
 # 6 与 B011 互核（逐年相似度）、与 B013 关键处
 import difflib
-from b064_collate import strip
+from b064_collate import strip, collate
+JK = json.load(open(os.path.join(c.DATA, "B064-jiaokan.json"), encoding="utf-8"))
+src = "B011 docx" if os.path.exists(c.B011) else "jiaokan 反推（B011 docx 找不到，创始人 2026-12-14 决定不再补）"
+items, ts = collate()
+K = ("gz", "field", "op", "b064", "b011", "ctx")
+assert [tuple(x[k] for k in K) for x in items] == [tuple(x[k] for k in K) for x in JK["items"]] and ts == JK["taisui_b011"]
+ok.append(f"B011 文字取自{src}；用 b064_t2s.json 字表重做逐字互校，405 条（op、两侧文字、上下文）与 jiaokan 逐条相同、60 个太岁姓名相同——即反推与字表都无误")
 b = c.b011_years()
 assert sorted(b) == sorted(c.JIAZI)
 rat = {}
@@ -71,7 +77,22 @@ for gz, (pg, s) in B013.items():  # 图上读出的原字（8 倍放大），与
     y = next(x for x in Y if x["gz"] == gz)
     sm = difflib.SequenceMatcher(None, re.sub(r"[，。]", "", y["shi"]), s, autojunk=False)
     print("B013", gz, pg, [(a, y["shi"].replace("，", "").replace("。", "")[i1:i2], s[j1:j2]) for a, i1, i2, j1, j2 in sm.get_opcodes() if a != "equal"])
-ok.append("B013《鳌头通书》书页 137、139 下栏图读丙寅、己巳两句：私用区字分别为「牖」「鱉」，其余差异（燕子居山巖／父子居山藪、龜／魚、隴陌／隴頭）已入 jiaokan 结论")
+ok.append("B013《鳌头通书》书页 137、139 下栏图读丙寅、己巳两句（前一位代理看图所录；B013 原件此后找不到）：私用区字分别为「牖」「鱉」，其余差异（燕子居山巖／父子居山藪、龜／魚、隴陌／隴頭）已入 jiaokan 结论")
+# 6b 六十年 × B013：卷九六十太岁姓名（钟义明增列）与 B011 太岁姓名逐年互核
+B13 = json.load(open(os.path.join(c.DATA, "B013-v9-60nian-24shan.json"), encoding="utf-8"))["years"]
+T = JK["taisui"]
+assert [t["gz"] for t in T] == c.JIAZI
+for t in T:
+    n13 = next(x for x in B13[t["gz"]]["top"] if x.startswith("太歲") and "堆黃" not in x)[2:]
+    assert t["b013"] == n13 and t["b011"] == JK["taisui_b011"][t["gz"]], t
+    assert (c.jian(n13) == t["b011"]) == t["verdict"].startswith("一致"), t
+    assert t["verdict"] and "待" not in t["verdict"], t
+diff = [t["gz"] for t in T if not t["verdict"].startswith("一致")]
+ok.append(f"B013 卷九六十太岁姓名 × B011：60 年逐年比对，繁简归一后一致 {60 - len(diff)} 年，不一 {len(diff)} 年（{'、'.join(diff)}）逐年有结论")
+# 6c 六十年各条结论里凡引 B013 的，只许引已有读文（丙寅、己巳两段，丙辰虎疫、己巳隴頭为前一位代理所记）
+for x in JK["items"]:
+    if "B013 书页" in x["verdict"]: assert x["gz"] in ("己巳", "丁酉", "戊午", "丙辰", "丙寅"), x
+ok.append("引 B013 的结论只出现在有读文的年（己巳、丙辰、丙寅）及以己巳为旁证的同字条（丁酉、戊午「楊」）")
 
 # 7 宝卷：全文覆盖与句数
 BJ = json.load(open(os.path.join(c.DATA, "B064-baojuan.json"), encoding="utf-8"))
@@ -94,10 +115,15 @@ assert [len(p[1]) and sum(1 for l in p[1] if l.strip()) for p in pages] == [43, 
 ok.append(f"宝卷 3 页文字层全部落入 4 节（真经 {len(zj['stanzas'])} 组、宝诰 1 组、妙经 {len(mj['stanzas'])} 组、题记），漏字 0；《地母真经》七言 {len(sent)} 句＝自述「一百八十二」；《地母妙经》七言 {len(sent2)} 句")
 
 # 8 互校每条有结论
-JK = json.load(open(os.path.join(c.DATA, "B064-jiaokan.json"), encoding="utf-8"))
-assert all(x.get("verdict") for x in JK["items"]) and not any("照录待" in x["verdict"] for x in JK["items"])
-assert sum(v for k, v in JK["counts"].items() if k in ("注语", "B064误", "B011误", "两说并存")) == JK["counts"]["items"]
-ok.append(f"互校 {JK['counts']['items']} 条每条有结论：{JK['counts']}")
+from b064_verdicts import V
+CATS = ("注语", "B064误", "B011误", "异体通用", "字序互倒", "两说并存")
+assert all(x.get("verdict") for x in JK["items"]) and not any(w in x["verdict"] for x in JK["items"] for w in ("照录待", "待人工", "待核"))
+assert sum(JK["counts"][k] for k in CATS) == JK["counts"]["items"] == 405
+assert len(V) == 347 and all(JK["items"][i]["gz"] == g for i, (g, _, _) in V.items())
+two = [x for x in JK["items"] if x["verdict"].startswith("两说并存")]
+assert all("B064 作" in x["verdict"] and "B011 作" in x["verdict"] and ("B013" in x["verdict"]) for x in two)
+assert all(e["verdict"] and "待" not in e["verdict"] for e in JK["extra"])
+ok.append(f"互校 405 条每条有结论：{ {k: JK['counts'][k] for k in CATS} }；原只据 B011 的 347 条逐条重定（b064_verdicts.py），两说并存 {len(two)} 条每条写明两本读法与理由、B013 无从核定之故；另疑误 {len(JK['extra'])} 条")
 
 # 9 书页 docs/dianji/B064.md 的 60 行
 card = open(os.path.join(c.REPO, "docs", "dianji", "B064.md"), encoding="utf-8").read()
