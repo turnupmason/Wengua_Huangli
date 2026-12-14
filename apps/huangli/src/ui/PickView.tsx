@@ -711,7 +711,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     setEvent(id);
     setPickerOpen(id === 'all');
     // 换事项时只更新默认推荐，保留主动指定的日期。
-    if (id !== 'all') setAutoPick((a) => a ?? 'event');
+    if (id !== 'all') setAutoPick((a) => !member && id !== event ? 'month' : a ?? 'event');
   };
   // 改了新人生肖后重新比较。
   const setCouple = (g: string | undefined, b: string | undefined) => {

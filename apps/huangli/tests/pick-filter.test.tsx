@@ -204,3 +204,15 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
   fireEvent.click(march, { detail: 0 });
   await waitFor(() => expect(document.activeElement).toBe(node('.alm-side')));
 }, 15000);
+
+it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
+  const { node, getByText, current } = setup('banjia', date, false);
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月24日'), { timeout: 8000 });
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  fireEvent.click(getByText('更换事项'));
+  fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  const expected = date ?? '2026-12-18';
+  await waitFor(() => expect(current()).toBe(expected));
+  expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
+}, 20000);

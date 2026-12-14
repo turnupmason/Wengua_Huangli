@@ -672,7 +672,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .today-next:has(button + button) { line-height: 3; }
 .app .today-next:has(button + button) small { line-height: 1.6; }
 .app .alm-notes[open] > summary { margin-bottom: 10px; }
-.app .pro-intro .dj-intro-2 { display: block; margin-top: 0.75em; }
+.app .pro-intro .dj-intro-2 { display: block; margin-top: max(24px, 0.75em); }
 /* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
 .app .alm-cell .alm-mv { top: 4px; left: 7px; right: auto; font-size: min(var(--fs-sm), 12px); }
 .app .alm-cell.lv-top .alm-mv { color: var(--on-ji); }
