@@ -1,0 +1,152 @@
+# AI 录入整理；创始人 2026-12-06 授权默认审定；机读版 B087-chanwei-mingli.json；生成脚本 docs/sources/scripts/B087-滴天髓/mktxt.py
+# None
+# 命例与阐微扫描本逐造核对。same=false 的写回 B087-mingli-biaozhu.json 的 chanwei 字段。其余命例的干支字已随全文比对（B087-chanwei-jiaokan.json 的 zi）一并核过。
+
+book：B087
+mark：AI 录入整理；创始人 2026-12-06 授权默认审定
+
+## items（144 条）
+id 01-E001｜same False｜scan 56｜scan_pillars 辛卯 丁酉 庚午 丙子｜scan_luck 丙申 乙未 甲午 癸巳 壬辰 辛卯 庚寅 己丑｜diff 大运扫描本作丙申 乙未 甲午 癸巳 壬辰 辛卯 庚寅 己丑（顺排无缺）；电子本作丙申 乙未 癸巳 壬辰 庚寅 己丑 戊子 丁亥，缺甲午、辛卯并多戊子、丁亥｜yiju 看图
+id 01-E003｜same False｜scan —｜diff 扫描本无此造（电子本标「（新增）」，后人所加）｜yiju 看图
+id 01-E005｜same False｜scan 57｜scan_pillars 壬辰 壬寅 甲寅 庚午｜scan_luck 癸卯 甲辰 乙巳 丙午 丁未 戊申｜diff 扫描本大运只列6步，电子本多己酉、庚戌两步｜yiju 看图
+id 01-E006｜same False｜scan 58｜scan_pillars 癸酉 甲子 癸亥 辛酉｜scan_luck 癸亥 壬戌 辛酉 庚申 己未 戊午｜diff 扫描本大运只列6步，电子本多丁巳、丙辰两步｜yiju 看图
+id 01-E006b｜same False｜scan —｜diff 扫描本无此造（若思按改排的癸酉癸亥癸亥辛酉，后人所加）｜yiju 看图
+id 01-E007｜same False｜scan 60｜scan_pillars 丁亥 庚戌 甲辰 壬申｜scan_luck 己酉 戊申 丁未 丙午 乙巳 甲辰｜diff 扫描本大运只列6步，电子本多癸卯、壬寅两步｜yiju 看图
+id 01-E008｜same False｜scan 61｜scan_pillars 乙亥 庚辰 甲戌 壬申｜scan_luck 己卯 戊寅 丁丑 丙子 乙亥 甲戌｜diff 扫描本大运只列6步，电子本多癸酉、壬申两步｜yiju 看图
+id 01-E009｜same False｜scan 62｜scan_pillars 甲子 戊辰 庚申 壬午｜scan_luck 己巳 庚午 辛未 壬申 癸酉 甲戌｜diff 扫描本大运只列6步，电子本多乙亥、丙子两步｜yiju 看图
+id 01-E010｜same False｜scan 63｜scan_pillars 丙子 己亥 乙丑 壬午｜scan_luck 庚子 辛丑 壬寅 癸卯 甲辰 乙巳｜diff 扫描本大运只列6步，电子本多丙午、丁未两步｜yiju 看图
+id 01-E096｜same False｜scan 166｜scan_pillars 戊寅 庚申 丙申 丙申｜scan_luck 辛酉 壬戌 癸亥 甲子 乙丑 丙寅｜diff 电子本缺四柱，扫描本有｜yiju 看图
+id 01-E002｜same True｜scan 56-57｜scan_pillars 庚申 庚辰 戊辰 戊午｜scan_luck 辛巳 壬午 癸未 甲申 乙酉 丙戌 丁亥 戊子｜yiju 看图
+id 01-E004｜same True｜scan 53｜scan_pillars 壬寅 壬寅 壬寅 壬寅｜diff 扫描本只在任氏文中提「同邑史姓者有四壬寅者」，未另列四柱、大运｜yiju 看图
+id 01-E011｜same True｜scan 73–82｜scan_pillars 甲寅 壬申 癸巳 癸亥｜yiju OCR 定位四柱一致
+id 01-E012｜same True｜scan 73–82｜scan_pillars 癸巳 癸亥 甲寅 壬申｜yiju OCR 定位四柱一致
+id 01-E014｜same True｜scan 78–86｜scan_pillars 辛未 辛丑 戊辰 壬戌｜yiju OCR 定位四柱一致
+id 01-E015｜same True｜scan 78–86｜scan_pillars 戊辰 壬戌 辛未 己丑｜yiju OCR 定位四柱一致
+id 01-E017｜same True｜scan 83–90｜scan_pillars 辛未 乙未 庚辰 丁亥｜yiju OCR 定位四柱一致
+id 01-E018｜same True｜scan 83–90｜scan_pillars 辛丑 乙未 庚辰 丁丑｜yiju OCR 定位四柱一致
+id 01-E020｜same True｜scan 83–90｜scan_pillars 丁巳 癸丑 丁卯 丙午｜yiju OCR 定位四柱一致
+id 01-E024｜same True｜scan 91–99｜scan_pillars 丙子 己亥 乙亥 丙子｜yiju OCR 定位四柱一致
+id 01-E030｜same True｜scan 95–103｜scan_pillars 甲申 甲戌 甲寅 甲戌｜yiju OCR 定位四柱一致
+id 01-E031｜same True｜scan 95–103｜scan_pillars 戊子 戊午 戊戌 戊午｜yiju OCR 定位四柱一致
+id 01-E042｜same True｜scan 107–115｜scan_pillars 己巳 辛未 壬午 乙巳｜yiju OCR 定位四柱一致
+id 01-E043｜same True｜scan 107–115｜scan_pillars 己丑 丙子 丁亥 庚子｜yiju OCR 定位四柱一致
+id 01-E044｜same True｜scan 107–115｜scan_pillars 壬午 己酉 甲申 甲子｜yiju OCR 定位四柱一致
+id 01-E048｜same True｜scan 112–120｜scan_pillars 甲寅 庚午 乙卯 丙子｜yiju OCR 定位四柱一致
+id 01-E057｜same True｜scan 120–127｜scan_pillars 丙午 戊戌 丙午 戊戌｜yiju OCR 定位四柱一致
+id 01-E064｜same True｜scan 123–131｜scan_pillars 甲寅 丁卯 甲辰 丙寅｜yiju OCR 定位四柱一致
+id 01-E066｜same True｜scan 127–135｜scan_pillars 丙寅 甲午 丙戌 乙未｜yiju OCR 定位四柱一致
+id 01-E067｜same True｜scan 127–135｜scan_pillars 庚申 乙酉 庚戌 庚辰｜yiju OCR 定位四柱一致
+id 01-E069｜same True｜scan 127–135｜scan_pillars 戊申 丙辰 丁卯 甲辰｜yiju OCR 定位四柱一致
+id 01-E070｜same True｜scan 127–135｜scan_pillars 己巳 辛未 丙午 丁酉｜yiju OCR 定位四柱一致
+id 01-E079｜same True｜scan 141–149｜scan_pillars 甲寅 丁卯 乙亥 癸未｜yiju OCR 定位四柱一致
+id 01-E082｜same True｜scan 145–154｜scan_pillars 癸卯 丙辰 甲辰 丙寅｜yiju OCR 定位四柱一致
+id 01-E095｜same True｜scan 159–168｜scan_pillars 丙寅 甲午 丙午 癸巳｜yiju OCR 定位四柱一致
+id 01-E102｜same True｜scan 173–181｜scan_pillars 甲辰 丁卯 甲子 戊辰｜yiju OCR 定位四柱一致
+id 01-E105｜same True｜scan 178–185｜scan_pillars 己巳 己巳 乙酉 丙戌｜yiju OCR 定位四柱一致
+id 01-E106｜same True｜scan 178–185｜scan_pillars 乙丑 壬午 丙戌 甲午｜yiju OCR 定位四柱一致
+id 01-E107｜same True｜scan 178–185｜scan_pillars 戊寅 丁巳 丙寅 甲午｜yiju OCR 定位四柱一致
+id 01-E111｜same True｜scan 178–185｜scan_pillars 戊戌 丙辰 己巳 己巳｜yiju OCR 定位四柱一致
+id 01-E115｜same True｜scan 181–188｜scan_pillars 庚申 乙酉 庚戌 庚辰｜yiju OCR 定位四柱一致
+id 01-E119｜same True｜scan 185–193｜scan_pillars 癸亥 癸亥 壬子 庚子｜yiju OCR 定位四柱一致
+id 01-E124｜same True｜scan 189–197｜scan_pillars 辛酉 庚子 丙寅 癸巳｜yiju OCR 定位四柱一致
+id 01-E126｜same True｜scan 193–201｜scan_pillars 辛卯 辛卯 丙子 甲午｜yiju OCR 定位四柱一致
+id 01-E131｜same True｜scan 197–205｜scan_pillars 己巳 丁卯 辛卯 乙未｜yiju OCR 定位四柱一致
+id 01-E133｜same True｜scan 201–209｜scan_pillars 丙申 庚寅 庚申 辛巳｜yiju OCR 定位四柱一致
+id 01-E134｜same True｜scan 201–209｜scan_pillars 戊子 甲寅 戊午 甲寅｜yiju OCR 定位四柱一致
+id 01-E135｜same True｜scan 201–209｜scan_pillars 己亥 丙寅 戊子 甲寅｜yiju OCR 定位四柱一致
+id 01-E137｜same True｜scan 201–209｜scan_pillars 戊午 丙辰 庚寅 丙戌｜yiju OCR 定位四柱一致
+id 01-E139｜same True｜scan 205–211｜scan_pillars 戊辰 戊午 壬辰 甲辰｜yiju OCR 定位四柱一致
+id 01-E146｜same True｜scan 208–215｜scan_pillars 戊午 癸亥 丙戌 壬辰｜yiju OCR 定位四柱一致
+id 01-E148｜same True｜scan 208–215｜scan_pillars 甲辰 己巳 戊辰 乙卯｜yiju OCR 定位四柱一致
+id B087-p041-1｜same True｜scan 212–219｜scan_pillars 丙辰 辛卯 乙亥 庚辰｜yiju OCR 定位四柱一致
+id B087-p041-4｜same True｜scan 212–219｜scan_pillars 甲子 乙亥 己巳 丁卯｜yiju OCR 定位四柱一致
+id B087-p042-2｜same True｜scan 215–222｜scan_pillars 辛卯 戊戌 丙辰 壬辰｜yiju OCR 定位四柱一致
+id B087-p042-3｜same True｜scan 215–222｜scan_pillars 壬辰 丙午 丙午 壬辰｜yiju OCR 定位四柱一致
+id B087-p043-3｜same True｜scan 218–225｜scan_pillars 壬戌 壬子 庚辰 己卯｜yiju OCR 定位四柱一致
+id B087-p044-2｜same True｜scan 222–229｜scan_pillars 戊子 辛酉 戊午 丁巳｜yiju OCR 定位四柱一致
+id B087-p044-5｜same True｜scan 222–229｜scan_pillars 己未 癸酉 戊戌 庚申｜yiju OCR 定位四柱一致
+id B087-p045-1｜same True｜scan 225–232｜scan_pillars 戊申 己未 丙戌 己丑｜yiju OCR 定位四柱一致
+id B087-p045-2｜same True｜scan 225–232｜scan_pillars 戊辰 庚申 己酉 癸酉｜yiju OCR 定位四柱一致
+id B087-p045-5｜same True｜scan 225–232｜scan_pillars 己卯 庚午 甲寅 丁卯｜yiju OCR 定位四柱一致
+id B087-p046-2｜same True｜scan 228–235｜scan_pillars 庚午 己卯 壬申 己酉｜yiju OCR 定位四柱一致
+id B087-p046-3｜same True｜scan 228–235｜scan_pillars 辛未 辛卯 壬辰 己酉｜yiju OCR 定位四柱一致
+id B087-p046-5｜same True｜scan 228–235｜scan_pillars 戊申 戊午 丁巳 乙巳｜yiju OCR 定位四柱一致
+id B087-p046-6｜same True｜scan 228–235｜scan_pillars 壬子 辛亥 壬子 癸卯｜yiju OCR 定位四柱一致
+id B087-p047-2｜same True｜scan 232–239｜scan_pillars 乙酉 辛巳 戊午 丙辰｜yiju OCR 定位四柱一致
+id B087-p049-4｜same True｜scan 239–247｜scan_pillars 壬申 壬寅 丙子 乙未｜yiju OCR 定位四柱一致
+id B087-p051-2｜same True｜scan 248–256｜scan_pillars 壬戌 戊申 庚寅 丙戌｜yiju OCR 定位四柱一致
+id B087-p052-1｜same True｜scan 253–261｜scan_pillars 庚辰 庚辰 庚申 庚辰｜yiju OCR 定位四柱一致
+id B087-p052-2｜same True｜scan 253–261｜scan_pillars 癸酉 甲子 庚辰 甲申｜yiju OCR 定位四柱一致
+id B087-p053-4｜same True｜scan 257–264｜scan_pillars 丁未 壬子 庚戌 丙戌｜yiju OCR 定位四柱一致
+id B087-p055-3｜same True｜scan 265–273｜scan_pillars 丙寅 庚寅 甲申 乙丑｜yiju OCR 定位四柱一致
+id B087-p056-1｜same True｜scan 269–277｜scan_pillars 庚辰 壬午 甲辰 丁卯｜yiju OCR 定位四柱一致
+id B087-p056-4｜same True｜scan 269–277｜scan_pillars 丙子 己亥 丙寅 戊子｜yiju OCR 定位四柱一致
+id B087-p057-1｜same True｜scan 273–282｜scan_pillars 丙子 丙申 丙子 丙申｜yiju OCR 定位四柱一致
+id B087-p057-3｜same True｜scan 273–282｜scan_pillars 壬子 丙午 壬子 丙午｜yiju OCR 定位四柱一致
+id B087-p058-3｜same True｜scan 278–286｜scan_pillars 乙亥 庚辰 丙申 壬辰｜yiju OCR 定位四柱一致
+id B087-p059-2｜same True｜scan 282–290｜scan_pillars 乙未 辛巳 戊戌 丁巳｜yiju OCR 定位四柱一致
+id B087-p059-4｜same True｜scan 282–290｜scan_pillars 庚寅 丙戌 辛亥 辛卯｜yiju OCR 定位四柱一致
+id B087-p060-2｜same True｜scan 286–295｜scan_pillars 乙卯 丁亥 戊午 丙辰｜yiju OCR 定位四柱一致
+id B087-p063-5｜same True｜scan 299–307｜scan_pillars 辛丑 丙申 癸巳 庚申｜yiju OCR 定位四柱一致
+id B087-p064-1｜same True｜scan 303–311｜scan_pillars 丁丑 壬子 丁亥 甲辰｜yiju OCR 定位四柱一致
+id B087-p064-2｜same True｜scan 303–311｜scan_pillars 丙辰 庚寅 丙午 壬辰｜yiju OCR 定位四柱一致
+id B087-p068-3｜same True｜scan 322–331｜scan_pillars 戊戌 己未 丙辰 戊戌｜yiju OCR 定位四柱一致
+id B087-p069-1｜same True｜scan 327–336｜scan_pillars 戊午 乙丑 戊戌 丙辰｜yiju OCR 定位四柱一致
+id B087-p069-6｜same True｜scan 327–336｜scan_pillars 戊子 戊午 癸酉 戊午｜yiju OCR 定位四柱一致
+id B087-p070-4｜same True｜scan 332–339｜scan_pillars 己巳 癸酉 壬辰 甲辰｜yiju OCR 定位四柱一致
+id B087-p071-1｜same True｜scan 336–342｜scan_pillars 丙寅 辛卯 癸酉 戊午｜yiju OCR 定位四柱一致
+id B087-p071-5｜same True｜scan 336–342｜scan_pillars 癸未 庚申 戊戌 己未｜yiju OCR 定位四柱一致
+id B087-p072-5｜same True｜scan 339–346｜scan_pillars 甲午 丙寅 乙卯 己卯｜yiju OCR 定位四柱一致
+id B087-p073-2｜same True｜scan 342–351｜scan_pillars 癸丑 己未 丙寅 辛卯｜yiju OCR 定位四柱一致
+id B087-p073-4｜same True｜scan 342–351｜scan_pillars 壬申 戊申 壬申 戊申｜yiju OCR 定位四柱一致
+id B087-p074-1｜same True｜scan 347–355｜scan_pillars 壬戌 甲辰 丁酉 己酉｜yiju OCR 定位四柱一致
+id B087-p074-2｜same True｜scan 347–355｜scan_pillars 癸酉 戊午 庚寅 丁丑｜yiju OCR 定位四柱一致
+id B087-p076-4｜same True｜scan 356–364｜scan_pillars 庚寅 戊子 甲寅 丙寅｜yiju OCR 定位四柱一致
+id B087-p077-1｜same True｜scan 360–369｜scan_pillars 甲子 丁卯 甲寅 庚午｜yiju OCR 定位四柱一致
+id B087-p077-3｜same True｜scan 360–369｜scan_pillars 丁丑 癸卯 丙戌 辛卯｜yiju OCR 定位四柱一致
+id B087-p077-4｜same True｜scan 360–369｜scan_pillars 丁卯 辛亥 丙寅 丙申｜yiju OCR 定位四柱一致
+id B087-p077-5｜same True｜scan 360–369｜scan_pillars 辛巳 丙申 壬寅 庚戌｜yiju OCR 定位四柱一致
+id B087-p078-4｜same True｜scan 365–373｜scan_pillars 丁卯 壬寅 庚午 丙戌｜yiju OCR 定位四柱一致
+id B087-p079-2｜same True｜scan 369–377｜scan_pillars 癸卯 乙卯 甲寅 乙亥｜yiju OCR 定位四柱一致
+id B087-p079-3｜same True｜scan 369–377｜scan_pillars 丙午 甲午 丙午 甲午｜yiju OCR 定位四柱一致
+id B087-p080-2｜same True｜scan 373–381｜scan_pillars 戊辰 壬戌 甲辰 己巳｜yiju OCR 定位四柱一致
+id B087-p080-3｜same True｜scan 373–381｜scan_pillars 己卯 丁卯 壬午 甲辰｜yiju OCR 定位四柱一致
+id B087-p080-4｜same True｜scan 373–381｜scan_pillars 己卯 丁卯 壬午 癸卯｜yiju OCR 定位四柱一致
+id 03-E001｜same True｜scan 377–385｜scan_pillars 丙戌 戊戌 癸巳 壬戌｜yiju OCR 定位四柱一致
+id 03-E003｜same True｜scan 377–385｜scan_pillars 丁丑 壬寅 丙申 壬辰｜yiju OCR 定位四柱一致
+id 03-E006｜same True｜scan 381–389｜scan_pillars 癸亥 乙卯 己未 丁卯｜yiju OCR 定位四柱一致
+id 03-E007｜same True｜scan 381–389｜scan_pillars 己卯 甲戌 甲子 己巳｜yiju OCR 定位四柱一致
+id 03-E008｜same True｜scan 381–389｜scan_pillars 甲子 丙子 甲申 己巳｜yiju OCR 定位四柱一致
+id 03-E014｜same True｜scan 385–393｜scan_pillars 己未 丁丑 丙戌 戊戌｜yiju OCR 定位四柱一致
+id 03-E022｜same True｜scan 394–401｜scan_pillars 壬戌 壬子 甲子 戊辰｜yiju OCR 定位四柱一致
+id 03-E025｜same True｜scan 394–401｜scan_pillars 甲申 丙寅 甲申 庚午｜yiju OCR 定位四柱一致
+id 03-E026｜same True｜scan 395–405｜scan_pillars 甲申 丙子 乙酉 丙戌｜yiju OCR 定位四柱一致
+id 03-E027｜same True｜scan 395–405｜scan_pillars 丙辰 乙未 壬辰 甲辰｜yiju OCR 定位四柱一致
+id 03-E032｜same True｜scan 401–408｜scan_pillars 壬子 壬寅 甲子 壬申｜yiju OCR 定位四柱一致
+id 03-E039｜same True｜scan 405–412｜scan_pillars 癸酉 辛酉 乙卯 己卯｜yiju OCR 定位四柱一致
+id 03-E045｜same True｜scan 412–419｜scan_pillars 戊子 庚申 壬寅 辛丑｜yiju OCR 定位四柱一致
+id 03-E049｜same True｜scan 412–419｜scan_pillars 丁未 壬寅 甲子 丙寅｜yiju OCR 定位四柱一致
+id 03-E064｜same True｜scan 424–431｜scan_pillars 丙戌 甲午 丙午 己丑｜yiju OCR 定位四柱一致
+id 03-E065｜same True｜scan 428–435｜scan_pillars 辛巳 甲午 丙子 甲午｜yiju OCR 定位四柱一致
+id 03-E071｜same True｜scan 431–439｜scan_pillars 甲申 癸酉 庚子 乙酉｜yiju OCR 定位四柱一致
+id 03-E088｜same True｜scan 445–452｜scan_pillars 丙申 甲午 丙寅 壬辰｜yiju OCR 定位四柱一致
+id 03-E089｜same True｜scan 445–452｜scan_pillars 戊子 戊午 丙辰 戊戌｜yiju OCR 定位四柱一致
+id 03-E090｜same True｜scan 445–452｜scan_pillars 庚午 乙酉 庚午 壬午｜yiju OCR 定位四柱一致
+id 03-E091｜same True｜scan 445–452｜scan_pillars 己丑 丙子 壬辰 戊申｜yiju OCR 定位四柱一致
+id 03-E093｜same True｜scan 445–452｜scan_pillars 庚午 壬午 甲戌 庚午｜yiju OCR 定位四柱一致
+id 03-E094｜same True｜scan 445–452｜scan_pillars 甲子 丙子 庚辰 庚辰｜yiju OCR 定位四柱一致
+id 03-E111｜same True｜scan 464–472｜scan_pillars 壬辰 壬子 辛酉 己丑｜yiju OCR 定位四柱一致
+id 03-E121｜same True｜scan 471–477｜scan_pillars 壬戌 甲辰 甲戌 丙寅｜yiju OCR 定位四柱一致
+id 03-E122｜same True｜scan 471–477｜scan_pillars 甲寅 丁丑 丁卯 庚戌｜yiju OCR 定位四柱一致
+id 03-E138｜same True｜scan 480–487｜scan_pillars 壬午 甲辰 丁巳 己酉｜yiju OCR 定位四柱一致
+id 03-E140｜same True｜scan 483–490｜scan_pillars 戊申 庚申 壬申 甲辰｜yiju OCR 定位四柱一致
+id 03-E144｜same True｜scan 486–492｜scan_pillars 己丑 庚午 戊申 癸亥｜yiju OCR 定位四柱一致
+id 03-E145｜same True｜scan 486–492｜scan_pillars 壬子 甲辰 戊戌 丙辰｜yiju OCR 定位四柱一致
+id 03-E153｜same True｜scan 490–496｜scan_pillars 庚戌 壬午 丙子 壬辰｜yiju OCR 定位四柱一致
+id 03-E154｜same True｜scan 490–496｜scan_pillars 乙卯 戊子 壬辰 戊申｜yiju OCR 定位四柱一致
+id 03-E158｜same True｜scan 492–499｜scan_pillars 丙子 庚寅 辛巳 戊子｜yiju OCR 定位四柱一致
+id 03-E160｜same True｜scan 495–501｜scan_pillars 己巳 戊辰 甲子 辛未｜yiju OCR 定位四柱一致
+id 03-E163｜same True｜scan 498–505｜scan_pillars 壬辰 乙巳 丙子 己丑｜yiju OCR 定位四柱一致
+id 03-E166｜same True｜scan 498–505｜scan_pillars 癸巳 甲子 壬子 庚戌｜yiju OCR 定位四柱一致
+id 03-E168｜same True｜scan 501–509｜scan_pillars 乙未 戊子 庚辰 丁丑｜yiju OCR 定位四柱一致
+id 03-E171｜same True｜scan 505–514｜scan_pillars 辛卯 甲午 丙辰 庚寅｜yiju OCR 定位四柱一致
