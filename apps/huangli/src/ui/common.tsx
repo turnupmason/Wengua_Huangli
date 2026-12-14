@@ -304,7 +304,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, tier, t
                     <span className="sr">按这件事</span>合看：<b className="alm-nw">{t.tier} ›</b>
                   </button>
                 </>}
-                {prayer && <small>{kind === 'yi' && differs ? '（《玉匣记》列宜）' : '（据《玉匣记》）'}</small>}
+                {prayer && <small>{kind === 'yi' && differs ? <>（《玉匣记》<span className="alm-nw">列宜）</span></> : '（据《玉匣记》）'}</small>}
                 {tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}
               </li>
             );

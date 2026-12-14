@@ -237,6 +237,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     await waitFor(() => expect(txt(r, '.leaf-hours')).toContain('13–15'), { timeout: 8000 });
     expect([...r.container.querySelectorAll('.leaf-hours .alm-nw')].map(x => x.textContent)).toContain('13–15');
     expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
+    expect(txt(r, '.leaf-yiji .is-yi small .alm-nw')).toContain('列宜）');
+    expect(txt(r, '.zl-sum .is-xiong .alm-nw')).toMatch(/[子丑寅卯辰巳午未申酉戌亥]时/);
     expect(txt(r, '.leaf-yi-tier[data-level="凶"]')).toContain('按这件事合看：凶');
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
