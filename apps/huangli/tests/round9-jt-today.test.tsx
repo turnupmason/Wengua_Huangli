@@ -219,6 +219,14 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(txt(r, '.leaf-yi-tier')).toMatch(/按这件事合看：(平|凶|大凶)/);
     fireEvent.click(r.container.querySelector('.leaf-yi-tier')!);
     expect(go).toHaveBeenCalledWith('qifu', '2026-12-19');
+    expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
+  });
+  it('立春的好时辰只在时段之间换行，单书列宜与合看为凶分开标明', async () => {
+    const r = await page('2027-02-04');
+    await waitFor(() => expect(txt(r, '.leaf-hours')).toContain('13–15'), { timeout: 8000 });
+    expect([...r.container.querySelectorAll('.leaf-hours .alm-nw')].map(x => x.textContent)).toContain('13–15');
+    expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
+    expect(txt(r, '.leaf-yi-tier[data-level="凶"]')).toContain('按这件事合看：凶');
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
     expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；22:10 以前的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径

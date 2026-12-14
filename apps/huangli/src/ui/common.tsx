@@ -290,7 +290,24 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, tier, t
           shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`}>{shown.map((x) => {
             // 第六轮 D-0023 第 19 点（A-23）：宜栏照书不动；选日子能查的事按这件事合看不到「次吉」的，旁边小字写出来并可点过去
             const t = tier?.(x);
-            return <li key={x}>{showLabel(x)}{x === '祈福还愿' ? <small>（据《玉匣记》）</small> : OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <span key={w} className="alm-nw">{i ? '' : '（'}{w}{i < a.length - 1 ? '、' : '）'}</span>)}</small>}{/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && !tagMany && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}{!tagMany && t && !['上吉', '次吉'].includes(t.tier) && <><span className="sr">；</span><button type="button" className="leaf-yi-tier" onClick={t.go}>按这件事合看：{t.tier} ›</button></>}{tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}</li>;
+            const differs = t && !['上吉', '次吉'].includes(t.tier);
+            const prayer = x === '祈福还愿';
+            return (
+              <li key={x}>
+                {showLabel(x)}
+                {kind === 'ji' && x === '求医就诊' && <small className="leaf-yi-tip">就医勿延误</small>}
+                {!prayer && OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <span key={w} className="alm-nw">{i ? '' : '（'}{w}{i < a.length - 1 ? '、' : '）'}</span>)}</small>}
+                {/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && !tagMany && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}
+                {!tagMany && t && differs && <>
+                  <span className="sr">；</span>
+                  <button type="button" className="leaf-yi-tier" data-level={t.tier} onClick={t.go}>
+                    <span className="sr">按这件事</span>合看：<b className="alm-nw">{t.tier} ›</b>
+                  </button>
+                </>}
+                {prayer && <small>{kind === 'yi' && differs ? '（《玉匣记》列宜）' : '（据《玉匣记》）'}</small>}
+                {tip?.(x) && <small className="leaf-yi-tip">{tip(x)}</small>}
+              </li>
+            );
           })}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）

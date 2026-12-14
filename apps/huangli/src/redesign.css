@@ -637,6 +637,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* ---------- fix16 F 组（第七轮修复后回归「显示坏了」，创始人授权本会话只修坏掉的，不改样子） ---------- */
 /* F-01：好时辰折两行时两行一样长，不剩孤零零的「›」「巳时 ›」 */
 .app .leaf-hours > button { text-wrap: balance; }
+.app .leaf-yi-tier[data-level] { color: var(--mo); min-height: 44px; margin-inline-start: 0; }
+.app .leaf-yi-tier[data-level$="凶"] { color: var(--xiong); background: var(--xiong-bg); }
 @media (max-width: 680px) {
   /* F-02：好时辰折行时按钮按字的实际高度撑开（原来上下 -6px 只够一行字，两行字压到冲框上） */
   .app .today-page .leaf-hours > button { padding-block: 6px; }

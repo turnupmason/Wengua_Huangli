@@ -181,6 +181,12 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
   });
 }
 
+// 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
+function hourText(text: string) {
+  return text.split(/(\d{1,2}–\d{1,2}点?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时)/)
+    .map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part);
+}
+
 function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; clock: ReturnType<typeof nowClock>; go: (d: string) => void }) {
   const [jia] = useJia();
   const { hours, off: off0 } = hoursFor(z.hours, jia);
@@ -196,9 +202,9 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{text}{ended && <span className="alm-nw">（时段已过）</span>}{off.length > 0 && line ? `；${offSay(off)}` : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{hourText(text)}{ended && <span className="alm-nw">（时段已过）</span>}{off.length > 0 && line ? hourText(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
-      {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : past.map(h => h.zhi).join('、') + '时已过'}
+      {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : hourText(past.map(h => h.zhi).join('、') + '时已过')}
     </small>}
   </p>;
 }
