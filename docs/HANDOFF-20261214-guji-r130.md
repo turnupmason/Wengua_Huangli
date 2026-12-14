@@ -2,8 +2,18 @@
 
 你在问卦•黄历仓库（`D:\Wengua_Huangli`，GitHub `turnupmason/Wengua_Huangli`）工作。先读仓库根 `CLAUDE.md` 和 `docs/HANDOFF.md`。所有回复用中文。
 
+## 在 Mac 上接手（另一账号）
+- 书：创始人从 Windows 拷来文件夹「给Mac的古籍」（1.6G），里面三样：
+  - `Huangli/`＝Windows 的 `C:\Users\wtmas\Desktop\Huangli\`（`Recorded/` 65 个交付文件＋根目录 3 个：周公解梦.docx、汇刊本增补选择通书玉匣记、汇刊本子平真诠）；
+  - `Downloads里的书/`＝本文与各分支盘点里提到的 `C:\Users\wtmas\Downloads\…` 的 30 个文件（同名）；
+  - `b6-scratch/`＝第六批的草稿成果（B087 阐微本 OCR 513 页、align.json 等；GUJI-STATUS-b6.md 里写的「共享笔记目录 b6-scratch/」就是它）。
+  文中所有 Windows 路径按上面对应换成 Mac 上的位置（先问创始人拷到了哪）。书文件仍不进 Git。
+- 代码：`git clone https://github.com/turnupmason/Wengua_Huangli.git`（或已有仓库 `git fetch origin`），各分支 `git worktree add ../wh-<名> origin/<分支>` 后在本地建同名分支接着提交。下文的 `.claude\worktrees\…` 是 Windows 上的工作树，Mac 上不存在，按分支名找即可。
+- 环境：Node ≥ 20（`cd apps/huangli && npm install`）；Python 3 装 `pip3 install pymupdf python-docx`，用 `python3 -X utf8` 跑脚本。
+- 做完把这些分支推回 GitHub（`git push origin <分支>`，只推开发分支，**不碰主线**），告诉创始人，原会话在 Windows 上 fetch 后合并。
+
 ## 铁规矩
-- **只在下面列的分支上提交，不推送主线、不合并任何分支。** 做完后由创始人回原会话说一声，原会话统一合并、回归、合进主线 `claude/huangli-bootstrap`（一推就自动部署线上）。
+- **只在下面列的分支上提交；这些开发分支可推回 GitHub，主线 `claude/huangli-bootstrap` 绝不推、不合并任何分支。** 做完后由创始人回原会话说一声，原会话统一合并、回归、合进主线 `claude/huangli-bootstrap`（一推就自动部署线上）。
 - 提交用 `git -c user.name=Claude -c user.email=noreply@anthropic.com commit`，说明末尾一行 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`。
 - 书文件不进 Git；不上网搜书。App 页面、打印、分享不出现规则集名、版本、内部路径、校记、●◎○□、审定标记。
 - 改等级、改判定必须有创始人裁决（CLAUDE.md 第四节）；新候选先汇总成选择题请创始人拍板，定了才改软件。
