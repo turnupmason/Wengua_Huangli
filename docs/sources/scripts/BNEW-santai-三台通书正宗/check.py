@@ -93,6 +93,23 @@ for a_, b_ in zip(R, R[1:]):
 chk(br <= known, f'流年 月月相接（不接處 {sorted(br)} 均已列疑誤）')
 yw = ' '.join(e['页'] + e['原刻'] for e in w['疑誤'])
 chk(all(k[:4] in yw for k in known), '流年 不接處年份均見疑誤')
+# 刻數複讀：□ 只許留在補掃清單；補掃有放大倍數與所見筆畫；1625–1683 每年有抽核，錯率 > 1% 之年必全複看
+kd = w['刻數複讀']
+bu = {(x['年'], x['月'], x['列']) for x in kd['補掃']}
+box = {(r[0], r[2], '節氣1' if j == 7 else '節氣2') for r in R for j in (7, 8) if '□' in r[j]}
+chk(box <= bu, f'流年 □ 格 {len(box)} 個全在補掃清單（補掃 {len(bu)}）')
+chk(all(r[j] and '□' not in r[j] for r in R for j in range(7)) , '流年 □ 只出現在節氣格')
+chk(all(x['放大'] and x['所見筆畫'] and x['页'].startswith('p0') for x in kd['補掃']), '補掃 每條有頁、放大倍數、所見筆畫')
+ck = {x['年']: x for x in kd['抽核']}
+chk(sorted(ck) == [str(y) for y in range(1625, 1684)], '抽核 1625–1683 每年一條')
+nterm = Counter(r[0] for r in R for j in (7, 8) if r[j])
+nbox0 = Counter(x['年'] for x in kd['改格'] + kd['補掃'] if '□' in x['原'])  # 初錄為 □ 者
+for y, x in ck.items():
+    nun = nterm[y] - nbox0[y]  # 未複看＝初錄非 □ 之節氣格
+    chk(x['抽核格數'] >= -(-nun // 5), f'抽核 {y} ≥ 未複看格的 1/5（{x["抽核格數"]}/{nun}）')
+    if x['錯格數'] / x['抽核格數'] > 0.01: chk(x['全複看'] and x['全複看格數'] >= nterm[y] - 2, f'抽核 {y} 錯率 {x["錯格數"]}/{x["抽核格數"]} > 1%，已全複看 {x["全複看格數"]}/{nterm[y]} 格')
+    else: chk(not x['錯格數'], f'抽核 {y} 無錯')
+print(f"刻數複讀：改格 {len(kd['改格'])}、補掃 {len(kd['補掃'])}（其中仍為 □ {len(box)}）、全複看之年 {sorted(y for y, x in ck.items() if x['全複看'])}")
 # 與大統曆平氣推算（gen_pingqi.cjs）逐格比
 js = json.loads(subprocess.run(['node', str(HERE / 'gen_pingqi.cjs'), '1624', '1683', 'json'], capture_output=True, text=True, encoding='utf-8').stdout)
 P = {(str(x['年']), x['月'] + '月' if not x['月'].endswith('月') else x['月']): x for x in js}
@@ -118,9 +135,17 @@ for name in ('doushou', 'heluo-shang', 'heluo-xia', 'guaqi'):
     for tb in d['tables']: chk(all(len(r) == len(tb['columns']) for r in tb['rows']), f"{name} {tb['id']} 每行格數")
     print(f"{name}：表 {len(d['tables'])}、格 {sum(len(r) for tb in d['tables'] for r in tb['rows'])}、□ {sum(str(c).count('□') for tb in d['tables'] for r in tb['rows'] for c in r)}、與 B013 互核 {len(d['與B013互核'])}、疑誤 {len(d['疑誤'])}、B013 疑誤對校 {len(d['B013疑誤'])}")
 ds = {t['id']: t for t in L('doushou')['tables']}
+# S3 逐條：斗首諸論與建除逐星宜忌逐條成表；卦氣圓圖中圈逐格；表內 □ 必有補掃記錄
+chk(len(ds.get('lun_tiaomu', {}).get('rows', [])) >= 40, f"武才廉子貪官破鬼諸論逐條（{len(ds.get('lun_tiaomu', {}).get('rows', []))} 條）")
+chk({r[0] for r in ds.get('jianchu_yiji', {}).get('rows', [])} >= set('建除滿平定執破危成收開閉'), '建除十二星逐星宜忌齊')
+for name in ('doushou', 'guaqi'):
+    d = L(name); nb = sum(str(c).count('□') for tb in d['tables'] if tb['id'] in ('lun_tiaomu', 'jianchu_yiji', 'yuantu_zhongquan') for r in tb['rows'] for c in r)
+    chk(nb == 0 or len(d['補掃']) > 0, f'{name} 新錄表 □ {nb} 處有補掃清單（{len(d["補掃"])} 條）')
+    chk(all(x['放大'] and x['所見筆畫'] for x in d['補掃']), f'{name} 補掃每條有放大倍數與所見筆畫')
 b13 = json.loads((DATA / 'B013-v2-doushou.json').read_text(encoding='utf-8'))['wuyao_lichang']
 chk([r for r in ds['wuyao_lichang']['rows']] == [[b[k] for k in ('山', '山五行', '甲己', '乙庚', '丙辛', '丁壬', '戊癸')] for b in b13], '五曜立成 60 格與 B013（已按推法核）全同')
 gq = {t['id']: t for t in L('guaqi')['tables']}
+chk(len(gq.get('yuantu_zhongquan', {}).get('rows', [])) >= 24, '卦氣配日圓圖中圈逐格表')
 chk(len(gq['rigua_rixing']['rows']) == 360 and len({r[1] for r in gq['rigua_rixing']['rows']}) == 60, '日卦日星 60 日×6 爻')
 chk(sorted(r[0] for r in gq['fenjin_gua']['rows']) == sorted(JZ), '分金卦 六十甲子齊')
 nz = lambda g: g.replace('迍', '屯').replace('大壯', '壯')  # 圓圖省寫、異體

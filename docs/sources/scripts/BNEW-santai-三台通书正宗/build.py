@@ -106,10 +106,40 @@ for i in range(60):
 heads[19]['對圖'] = '合（刻作「酉觜寅室二日伏斷」，省「暗金」二字）'
 LN = json.loads((HERE / 'src/liunian.json').read_text(encoding='utf-8'))
 MONTHS = LN['tables'][0]
-wnl = {'source': SRC, 'pages': 'PDF p084L（卷首下題「未來流年」與三元說明）、p085R–p099L（每頁四年）', 'note': NOTE + ' 表頭（值年禽星、管事宿、正月值月宿、暗金伏斷）按規律生成，60 年逐年對拼圖（wnl_headers.py）核過；逐月格 60 年 742 月全錄（src/liunian.json），以 gen_pingqi.cjs 平氣推算為底稿逐格對圖，與推算不同處照圖錄並逐條列入「與推算不同」。p094–p096 半葉裝訂錯亂，頁碼按年名框定。',
+# 刻数小字复读（原图像素放大）、按年 1/5 抽核与错率超 1% 之年全复看：src/liunian-fix/*.json 的「改格」逐格覆盖初录
+FIX = [json.loads(q.read_text(encoding='utf-8')) for q in sorted((HERE / 'src/liunian-fix').glob('lnfix_*.json'))]
+_rows = [list(r) for r in MONTHS['rows']]; _at = {(r[0], r[2]): r for r in _rows}
+for _d in FIX:
+    for _x in _d['改格']:
+        _r = _at[(_x['年'], _x['月'])]; _j = 7 if _x['列'].endswith('1') else 8
+        assert _r[_j] == _x['原'], _x
+        _r[_j] = _x['新']
+MONTHS = dict(MONTHS, rows=_rows)
+# 與平氣推算不同：節氣格按改後數據重算（朔、大小、建除、宿、月名沿用初錄逐條判斷）
+import re, subprocess
+_pred = {(str(x['年']), x['月'] if x['月'].endswith('月') else x['月'] + '月'): x for x in json.loads(subprocess.run(['node', str(HERE / 'gen_pingqi.cjs'), '1624', '1683', 'json'], capture_output=True, text=True, encoding='utf-8', check=True).stdout)}
+_old = {x['格']: x['判斷'] for x in LN['與B013互核']}
+TERM_RE = re.compile(r'^(初.|十.|二十|廿.|三十)(.)(初|正)([〇一二三四五七]|初)?(.+)$')
+DIFF = [dict(x, 推算=x['B013'].replace('推算：', '')) for x in LN['與B013互核'] if x['格'].split()[-1] in ('大小', '朔', '建除', '宿', '月名')]
+for _r in _rows:
+    _x = _pred.get((_r[0], _r[2]))
+    for _j in (7, 8):
+        c = _r[_j]
+        if not c or '□' in c or not _x: continue
+        m = TERM_RE.match(c)
+        e = next((t for t in _x['節氣'] if t.endswith(m.group(5))), '') if m else ''
+        if not m or not e: DIFF.append({'表': 'liunian_months', '格': f"{_r[0]} {_r[2]} {c[-2:]}", '本書': c, '推算': e, '判斷': _old.get(f"{_r[0]} {_r[2]} {c[-2:]}", '推算該月無此節氣（閏月或交節跨月）')}); continue
+        b = c[:4] + (m.group(4) or '').replace('初', '〇')
+        me = TERM_RE.match(e); ee = e[:4] + (me.group(4) or '')
+        if b == ee: continue
+        why = '節氣日不同（朔日不同時日序隨之差，或刻誤）' if c[:2] != e[:2] else ('時辰（或初正）不同：大統曆與平氣推算之差，或刻誤' if c[2:4] != e[2:4] else ('書無刻字' if not m.group(4) else '刻數不同（推算刻數可差一）'))
+        DIFF.append({'表': 'liunian_months', '格': f"{_r[0]} {_r[2]} {m.group(5)}", '本書': c, '推算': e, '判斷': why})
+wnl = {'source': SRC, 'pages': 'PDF p084L（卷首下題「未來流年」與三元說明）、p085R–p099L（每頁四年）', 'note': NOTE + ' 表頭（值年禽星、管事宿、正月值月宿、暗金伏斷）按規律生成，60 年逐年對拼圖（wnl_headers.py）核過；逐月格 60 年 742 月全錄（src/liunian.json），以 gen_pingqi.cjs 平氣推算為底稿逐格對圖，與推算不同處照圖錄並逐條列入「與推算不同」；刻數小字另經原圖像素複讀與按年抽核（見「刻數複讀」）。p094–p096 半葉裝訂錯亂，頁碼按年名框定。',
        '三元說明（p084L）': '弘治十七年甲子上元箕水星值年畢宿主事；嘉靖四十三年甲子中元太陽虛星值年虛宿主事；天啓四年甲子下元起奎木星值年氐宿管事，至癸亥年壁水星值年畢宿主事止；以前既往者不載', 'years': heads,
        '逐月': {'說明': MONTHS['說明'], '對圖': MONTHS['對圖'], 'columns': MONTHS['columns'], 'rows': MONTHS['rows']},
-       '與推算不同': LN['與B013互核'], '疑誤': LN['疑誤'], '說明文字': LN['texts']}
+       '與推算不同': DIFF, '疑誤': LN['疑誤'], '說明文字': LN['texts'],
+       '刻數複讀': {'說明': '初錄刻數小字「□(似X)」443 格逐格用扫描原圖像素（約 3985×3337，crop_native.py）放大 2–6 倍複讀；1625–1683 未複看之節氣格按年抽 1/5 對圖，某年錯率 > 1% 則該年節氣格全複看。真讀不出者列「補掃」（頁、格、放大、所見筆畫），格內仍記 □。',
+                    '改格': [x for d in FIX for x in d['改格']], '補掃': [x for d in FIX for x in d['補掃']], '抽核': [x for d in FIX for x in d['抽核']]}}
 t = ['未來流年 表頭（三台通书正宗 首卷下，1624–1683）', NOTE, '']
 for h in heads: t.append(f"{h['干支']}（{h['公历年']}，{h['页']}）{h['值年']} {h['管事']}｜正月{h['正月值月']}｜{h['暗金伏斷']}暗金伏斷｜對圖：{h['對圖']}")
 t += ['', '逐月（' + MONTHS['對圖'] + '）：']
@@ -117,7 +147,11 @@ y0 = None
 for r in MONTHS['rows']:
     if r[0] != y0: y0 = r[0]; t.append(f'{r[0]} {r[1]}（{PAGE(int(r[0]))}）')
     t.append(f"  {r[2]}{r[3]} 初一{r[4]}{r[5]}{r[6]} {r[7]} {r[8]}".rstrip())
-t += ['', '與推算不同（本書｜推算｜判斷）：'] + [f"  {e['格']}：{e['本書']}｜{e['B013']}｜{e['判斷']}" for e in LN['與B013互核']]
+t += ['', '與推算不同（本書｜推算｜判斷）：'] + [f"  {e['格']}：{e['本書']}｜{e['推算']}｜{e['判斷']}" for e in DIFF]
+kd = wnl['刻數複讀']
+t += ['', '刻數複讀：' + kd['說明'], f"  改格 {len(kd['改格'])}、補掃 {len(kd['補掃'])}"]
+t += ['  補掃清單：'] + [f"    {x['页']} {x['年']} {x['月']} {x['列']}：{x['原']}（{x['放大']}；{x['所見筆畫']}）" for x in kd['補掃']]
+t += ['  抽核（年：抽核格／錯格／錯率／全複看格／全複看改格）：'] + [f"    {x['年']}：{x['抽核格數']}／{x['錯格數']}／{x['錯率']:.0%}／{x['全複看格數'] if x['全複看'] else '—'}／{x['全複看改格數'] if x['全複看'] else '—'}" for x in kd['抽核']]
 t += ['', '疑誤：'] + [f"  {e['页']} {e['原刻']}：{e['結論']}" for e in LN['疑誤']]
 dump('wannianli', wnl, '\n'.join(t))
 
@@ -131,11 +165,12 @@ def render(d):
     t += ['', '〔與 B013 互核〕'] + [f"  {x['表']} {x['格']}：本書{x['本書']}｜B013 {x['B013']}｜{x['判斷']}" for x in d['與B013互核']]
     t += ['', '〔疑誤〕'] + [f"  {x['页']} {x['原刻']}：{x['結論']}" for x in d['疑誤']]
     t += ['', '〔B013 疑誤對校〕'] + [f"  #{x['編號']}（{x['依據頁']}）：{x['結論']}" for x in d['B013疑誤']]
+    t += ['', '〔補掃清單：原圖像素放大仍讀不出〕'] + [f"  {x['页']} {x['格']}：{x['放大']}；{x['所見筆畫']}" for x in d.get('補掃', [])]
     return '\n'.join(t)
 for src, name, title in [('doushou', 'doushou', '首卷上 斗首五氣、例課、二十八宿禽星'), ('heluo1', 'heluo-shang', '首卷中 河洛（上）：干支山月例、二十四山定局、一局二局、依候生成定局'),
                          ('heluo2', 'heluo-xia', '首卷中 河洛（下）：黃道生成數、山家月家成數、夫婦入房、帑星、日家數、九宮節氣、通天寶竅、立穴深淺、九天玄女'), ('guaqi', 'guaqi', '首卷中 卦氣：大象、卦氣配日、分金卦、節卦交象、日卦日星、卦爻配山')]:
     d = json.loads((HERE / f'src/{src}.json').read_text(encoding='utf-8'))
     out = {'source': SRC, 'pages': d['pages'], 'note': NOTE + ' 逐格對圖：以 B013 數據或推法生成底稿，每格對本書圖核過，與底稿不同者照圖錄並列入「與B013互核」；本書刻誤照刻錄、列入「疑誤」。', '名': title,
-           'tables': d['tables'], 'texts': d['texts'], '與B013互核': d['與B013互核'], '疑誤': d['疑誤'], 'B013疑誤': d['B013疑誤']}
+           'tables': d['tables'], 'texts': d['texts'], '與B013互核': d['與B013互核'], '疑誤': d['疑誤'], 'B013疑誤': d['B013疑誤'], '補掃': d.get('補掃', [])}
     dump(name, out, render(out))
 print('ok', len(rows), len(bz['items']), len(ny), len(heads))
