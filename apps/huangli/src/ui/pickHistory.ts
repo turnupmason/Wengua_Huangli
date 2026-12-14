@@ -8,7 +8,7 @@ export function syncPickHistory(push: boolean, replace: () => void) {
     try {
       if (push) {
         history.replaceState({ ...history.state, pickFocus: true }, '');
-        history.pushState(null, '', location.hash);
+        history.pushState({ pickFocus: true }, '', location.hash);
         push = false;
       }
       replace();

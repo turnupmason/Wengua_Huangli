@@ -23,7 +23,9 @@ it('已压入历史后重试不会新增空白后退步骤', () => {
   const push = vi.spyOn(history, 'pushState');
   const write = vi.fn().mockImplementationOnce(denied);
   syncPickHistory(true, write);
+  expect(history.state?.pickFocus).toBe(true);
   vi.advanceTimersByTime(500);
+  expect(history.state?.pickFocus).toBe(true);
   expect(push).toHaveBeenCalledTimes(1);
   expect(write).toHaveBeenCalledTimes(2);
 });

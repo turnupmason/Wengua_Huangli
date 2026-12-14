@@ -166,6 +166,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 用户点选或链接指定的日期可用来比较不同事项。即使不在候选内，也保留日期和真实等级。
   const explicitDate = useRef(initial.date);
   const focusDay = useRef(initial.restoreFocus ? initial.date : '');
+  const keyboardDay = useRef(focusDay.current);
   const [listView, setListView] = useState(false);
   const [autoPick, setAutoPick] = useState<null | 'month' | 'event'>(initial.date === null ? 'month' : null);
   /** 资料变化后的计算说明。 */
@@ -404,13 +405,18 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (day) day.focus();
     focusDay.current = '';
   }, [sameMonth, month]);
-  // 预告和候选异步插在日历上方。只要焦点还在返回的日期，就让它避开手机顶栏和底栏。
-  useLayoutEffect(() => {
+  // 切月和异步预告会推移日历。只在键盘或历史导航的焦点被遮挡时滚动。
+  function revealKeyboardDay() {
     const day = document.activeElement;
-    if (initial.restoreFocus && day instanceof HTMLButtonElement && day.dataset.date === initial.date) {
+    if (!keyboardDay.current || !(day instanceof HTMLButtonElement) || day.dataset.date !== keyboardDay.current) return;
+    const rect = day.getBoundingClientRect();
+    const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
+    const bottom = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || window.innerHeight;
+    if (rect.top < top + 4 || rect.bottom > bottom - 4) {
       day.scrollIntoView?.({ block: 'center', behavior: 'instant' });
     }
-  }, [initial, eventReady, teaserData]);
+  }
+  useLayoutEffect(revealKeyboardDay, [initial, month, selected, sameMonth, fetchedSame, eventReady, teaserData]);
   // 断网时同一页只说一次（第六轮 M-07）：日历 0、择日 1、预告 2
   const calNet = useNetOnce(monthData.error && !fetchedSame ? monthData.error : null, 0);
   const evNet = useNetOnce(eventData.error, 1);
@@ -1300,7 +1306,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {good[0] && <button type="button" onClick={() => showDay(good[0].date)}>改看{md(good[0].date)}</button>}
           </p>}
           <button type="button" className="pick-layout" aria-pressed={listView} onClick={() => setListView(!listView)}>{listView ? '看整月日历' : '按日期列表查看'}</button>
-          <div className={`alm-grid ${listView ? 'as-list' : ''} ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${(fetchedSame || monthData.error) && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!fetchedSame && !monthData.error} onKeyDown={(e) => {
+          <div className={`alm-grid ${listView ? 'as-list' : ''} ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${(fetchedSame || monthData.error) && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!fetchedSame && !monthData.error} onPointerDown={() => { keyboardDay.current = ''; }} onKeyDown={(e) => {
             // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
             const current = (e.target as HTMLElement).closest<HTMLButtonElement>('.alm-cell')?.dataset.date;
             const step = listView && /^Arrow(Up|Down)$/.test(e.key) ? (e.key === 'ArrowUp' ? -1 : 1) : calStep(e.key);
@@ -1308,8 +1314,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             e.preventDefault();
             const next = shiftDay(current, step);
             if (next < MIN_DAY || next > MAX_DAY) return;
-            if (next.startsWith(month)) e.currentTarget.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus();
-            else {
+            keyboardDay.current = next;
+            if (next.startsWith(month)) {
+              e.currentTarget.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus();
+              revealKeyboardDay();
+            } else {
               focusDay.current = next;
               goMonth(next.slice(0, 7));
             }

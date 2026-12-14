@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -184,6 +185,10 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
     expect(cell).toBeTruthy();
     return cell!;
   }, { timeout: 8000 });
+  const scroll = vi.fn();
+  const originalScroll = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  onTestFinished(() => { HTMLElement.prototype.scrollIntoView = originalScroll; });
   leap.focus();
   fireEvent.keyDown(leap, { key: 'ArrowRight' });
   // 跨月会重新计算整月候选，等待新月日期和键盘焦点一起就绪。
@@ -192,6 +197,7 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
     expect(document.activeElement).toBe(node('[data-date="2028-03-01"]'));
   }, { timeout: 8000 });
   const march = node('[data-date="2028-03-01"]')!;
+  expect(scroll.mock.contexts).toContain(march);
   fireEvent.click(march, { detail: 0 });
   await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
   expect(document.activeElement).toBe(march);
