@@ -1,22 +1,26 @@
 /**
- * 《剋择讲义注解》（台账 B050）下册各事忌例按「三级」落到等级（规则集 1.29.0；创始人 2026-12-12 D-0025，规则记录 docs/rules/R-YXJ-1S0-001～）。
+ * 《剋择讲义注解》（台账 B050）下册各事忌例按「三级」落到等级（规则集 1.29.0 起；1.30.0 营造各表整张接入）。
+ * 1.29.0：创始人 2026-12-12 D-0025，规则记录 docs/rules/R-YXJ-1S0-001～；1.30.0：创始人 2026-12-14 D-0026，规则记录 docs/rules/R-YXJ-1T0-001～。
  *
  * 三级口径（D-0025 第 1 条，sanji）：
  *   大忌（大忌勿用、大凶不用、吉难抵制……）＝不能用（综合等级封顶「凶」）；
- *   俗忌（俗忌勿用、从俗不用、从俗大忌……）＝只这本书说就降一等，另有一部已收的书同说（同一件事、同一种日子）就不能用；
+ *   俗忌（俗忌勿用、从俗不用、从俗大忌、俗大忌勿用、俗忌大凶……，带「俗」字的都归此级，D-0026 第 2 条）＝只这本书说就降一等，另有一部已收的书同说（同一件事、同一种日子）就不能用；
  *   可制（麟宿符制、三德可解、合生旺进补、吉多可用……）＝只提醒。
- * 「另有一部书同说」逐对核过原文数据（《协纪》《永吉》《鳌头》《玉匣记》《象吉》《选择》），见各条 also 与规则记录 R-YXJ-1S0-001；
- * 只核到一部分日子的按日子分（also 写成函数）。创始人逐条另定等级的（D-0025 第 5、13 条等）用 act 覆盖。
- * 丧葬各事的逐月表读 ./data/B050-q89-jili.json（docs/sources/data 的副本，tests/rule-1290.test.ts 校验逐字节一致）；
- * 营造等各事只收 D-0025 第 8、14、15 条点名的几样，表值照 B050-q46-liuqi.json、B050-q7-jili.json 录在下面。
+ * 「另有一部书同说」逐对核过原文数据（《协纪》《永吉》《鳌头》《玉匣记》《象吉》《选择》《星历考原》《造命宗镜集》），见 ALSO 与
+ * docs/rules/candidates/B050-TONGSHUO.md；只核到一部分日子的按日子分（also 写成函数）。创始人逐条另定等级的用 ACT 覆盖。
+ * 各事的逐月表：丧葬 ./data/B050-q89-jili.json，营造 ./data/B050-q46-liuqi.json、./data/B050-q7-jili.json（都是 docs/sources/data 的副本，
+ * tests/rule-1290.test.ts、rule-1300.test.ts 校验逐字节一致）。
  * 只在服务器上用；页面只收到合看后的等级与白话理由。
  */
 import JILI from './data/B050-q89-jili.json';
+import Q46 from './data/B050-q46-liuqi.json';
+import Q7 from './data/B050-q7-jili.json';
 import XM from './data/B050-q89-xianming.json';
 import ZT from './data/B050-q89-zhoutang.json';
 import KZ24 from './data/B050-24shan.json';
-import { deShen, type DayFacts } from './yuxiaji';
-import type { EventId } from '../src/domain/almanacShared';
+import { BEIJING, eclipseOn, phaseOn } from './astro';
+import { deShen, isQiWang, type DayFacts } from './yuxiaji';
+import { cityName, type EventId } from '../src/domain/almanacShared';
 
 export type San = '大' | '俗' | '制';
 export type Act = 'veto' | 'down' | 'note';
@@ -29,143 +33,300 @@ const lunarNo = (s: string) => LUNAR.indexOf(s);
 const SEASON = (f: DayFacts) => Math.floor((f.monthNo - 1) / 3);
 const m0 = (f: DayFacts) => f.monthNo - 1;
 
-/** 书中等级原词 → 三级。修坟添葬表分「修」「添」，按「修」读（修坟改葬）；「添凶修吉」对修坟不算。 */
-export function sanOf(grade: string): San | null {
-  if (/^添凶修吉/.test(grade)) return null;
-  if (/^修添俱/.test(grade)) return '大';
-  if (/^修(忌|凶)添吉|修坟/.test(grade)) return '俗';
+/**
+ * 书中等级原词 → 三级。修坟添葬表分「修」「添」，按「修」读（修坟改葬）；附葬祖坟按「添」读（tian）。
+ * 1.30.0（D-0026 第 2 条）：带「俗」字的混合写法（俗大忌勿用、俗忌大凶、从俗大忌……）一律归俗忌；只写「凶」的（亦凶不用、丑日则凶）也归俗忌。
+ */
+export function sanOf(grade: string, tian = false): San | null {
+  if (tian) {
+    if (/^修添俱凶/.test(grade)) return '大';
+    if (/^修添俱忌|^添凶修吉|修坟添葬/.test(grade)) return '俗';
+    if (/^修(忌|凶)添吉|修坟$/.test(grade)) return null;
+  } else {
+    if (/^添凶修吉/.test(grade)) return null;
+    if (/^修添俱/.test(grade)) return '大';
+    if (/^修(忌|凶)添吉|修坟/.test(grade)) return '俗';
+  }
   if (/吉难抵制|吉不能抵制/.test(grade)) return '大';
-  if (/制|可解|进补|合生旺|吉多|可从权用|合吉多用|权用|进局补|合进/.test(grade)) return '制';
-  if (/^从俗大忌/.test(grade)) return '俗';
+  if (/制|可解|进补|合生旺|吉多|多吉|可从权用|合吉多用|权用|进局补|合进|可用|堪用|准用|微嫌|取用/.test(grade)) return '制';
+  if (/俗/.test(grade)) return '俗';
   if (/大忌|大凶/.test(grade)) return '大';
-  if (/俗|忌|勿用|不用/.test(grade)) return '俗';
+  if (/忌|勿用|不用|凶/.test(grade)) return '俗';
   return null;
 }
 
+/** 办事地与填写的资料（日月食、真灭没按办事地；做功德表要填了过世的人才用）。 */
+export interface B5Ctx {
+  zone?: string;
+  wang?: boolean;
+  /** 坟的坐山与兼向（附葬祖坟看古墓杀）。 */
+  fen?: string;
+  jian?: string;
+}
+type Hit = (f: DayFacts, c: B5Ctx) => boolean;
 interface Item {
   name: string;
   /** 书中等级原词。 */
   grade: string;
   san: San;
-  hit: (f: DayFacts) => boolean;
+  hit: Hit;
   /** 另有一部已收书同说（书名）；只部分日子同说的写成函数。 */
   also?: string | ((f: DayFacts) => string | null);
-  /** 创始人逐条另定（D-0025）：覆盖三级。 */
+  /** 创始人逐条另定（D-0025、D-0026）：覆盖三级。 */
   act?: Act;
   /** 只提醒时另写的整句（缺省并进「书说可以制化或只是两书说法相反」那一句）。 */
-  tip?: (f: DayFacts) => string;
+  tip?: (f: DayFacts, c: B5Ctx) => string;
   /** 页面上的叫法（缺省用 name）。 */
-  say?: string;
+  say?: string | ((f: DayFacts, c: B5Ctx) => string);
 }
 
 // ---------------------------------------------------------------- 正八座（D-0025 第 4 条）
 /** 正八座日按当年年支（立春换年）：「此系年家八座名日，黄帝八座，忌安葬」（书页 545；破土 555、安葬 556、谢土 573、启攒 594、修添 601、开生坟 606）。 */
 export const ZHENG_BAZUO: Record<string, string> = { 子: '癸酉', 丑: '甲戌', 寅: '丁亥', 卯: '甲子', 辰: '乙丑', 巳: '甲寅', 午: '丁卯', 未: '甲辰', 申: '己巳', 酉: '甲午', 戌: '丁未', 亥: '甲申' };
 const bazuo = (grade = '大忌勿用'): Item => ({ name: '正八座日', grade, san: '大', act: 'veto', hit: (f) => ZHENG_BAZUO[f.yearZhi] === f.ganzhi, say: '正八座日（当年太岁的八座）' });
-const BAZUO_EV = new Set<EventId>(['chubin', 'anzang', 'libei', 'pochou', 'gaizang', 'shengji']);
+/** 正八座一律不能用的（D-0025 第 4 条；1.30.0 附葬祖坟「修添俱忌」同修坟）。糊灵厝写「俗忌勿用」，照三级。 */
+const BAZUO_EV = new Set<EventId>(['chubin', 'anzang', 'libei', 'pochou', 'gaizang', 'shengji', 'fuzang']);
 
-// ---------------------------------------------------------------- 丧葬各事：照本书第八、九期忌例表
+// ---------------------------------------------------------------- 真灭没、日月食、地空（D-0026 第 3、4 条，16B-25）
+/**
+ * 真灭没（书页 632）：朔（初一）逢角、盈（十五）逢牛、上弦与下弦（天文上下弦所在那天）逢虚、望（天文满月所在那天）逢亢、
+ * 月尾（小月廿九、大月三十）逢鬼或娄；大月廿九逢鬼、娄不算。月相按办事地日期（server/astro.ts）。
+ */
+export function miemoOf(f: DayFacts, zone = BEIJING): string | null {
+  const x = f.xiu;
+  if (f.lunarDay === 1 && x === '角') return '朔日逢角宿';
+  if (f.lunarDay === 15 && x === '牛') return '盈日（十五）逢牛宿';
+  if (f.lunarDay === f.lunarMonthDays && (x === '鬼' || x === '娄')) return `月尾（${f.lunarMonthDays === 30 ? '大月三十' : '小月廿九'}）逢${x}宿`;
+  if (x !== '虚' && x !== '亢') return null;
+  const p = phaseOn(f.date, zone);
+  if (x === '虚' && (p === 1 || p === 3)) return `${p === 1 ? '上弦' : '下弦'}逢虚宿`;
+  if (x === '亢' && p === 2) return '望日（满月）逢亢宿';
+  return null;
+}
+/** 日月食（D-0026 第 4 条）：这天办事地能看见的那一次（看不见的不忌）；办事地不在 16 个城市里的，返回 seen:null（只提醒）。 */
+const eclipse = (f: DayFacts, c: B5Ctx) => eclipseOn(f.date, c.zone || BEIJING);
+const eclSay = (f: DayFacts, c: B5Ctx) => eclipse(f, c).filter((e) => e.seen).map((e) => `${e.k}（${cityName(c.zone || BEIJING)}能看见）`).join('、');
+/** 地空（书页 560–561，安葬）：年支分八组起数，正月起逐月减一，当月逢起数、＋8、＋16、＋24 的农历日（./data B050-q89-zhoutang.json 地空年例）。 */
+const DIKONG = (ZT as unknown as { 地空年例: { start: Record<string, number[]> } }).地空年例.start;
+export const dikong = (f: DayFacts) => {
+  const g = Object.keys(DIKONG).find((k) => k.includes(f.yearZhi))!;
+  return (f.lunarDay - DIKONG[g][m0(f)] + 80) % 8 === 0;
+};
+
+// ---------------------------------------------------------------- 各事忌例表
 type JItem = { name: string; grade: string; months?: (string | string[])[]; kind?: string; rule?: string };
 const JE = (JILI as unknown as { events: Record<string, { items: JItem[] }> }).events;
-const TABLE: Partial<Record<EventId, string>> = { pochou: '破土', gaizang: '修坟添葬', shoumu: '合寿木', shengji: '开生坟', chuling: '除灵罢服', xietu: '安龙谢土', chengfu: '成服', shigu: '破土启攒', anling: '安灵', rulian: '入殓', chubin: '移柩' };
-const DATUI: [number, string][] = [[1, '子'], [3, '未'], [5, '午'], [9, '酉'], [11, '卯'], [13, '寅'], [17, '丑'], [21, '子'], [25, '戌'], [27, '卯'], [29, '申']];
-function cellHit(it: JItem, f: DayFacts): boolean {
-  const v = it.months?.[m0(f)];
-  if (v == null) return false;
-  return (Array.isArray(v) ? v : [v]).some((x) => {
-    if (!x || x.startsWith('○')) return false;
+const Q7E = (Q7 as unknown as { events: Record<string, { items: JItem[] }> }).events;
+/**
+ * 起基定磉表下几行没写级别词，按行名、原文定（书页 434–437）：日月食「能见地区凶」、四离四绝名「凶日」、真灭没「从俗深忌此」。
+ * 「说明」「注」行是书的按语，不当忌项。
+ */
+const TEXT_GRADE: Record<string, string> = { 日月食日: '能见地区凶（从俗）', 四离凶日: '凶日（从俗）', 四绝凶日: '凶日（从俗）', 真灭没日: '从俗深忌此' };
+const Q46T = Object.fromEntries(
+  (Q46 as unknown as { tables: { id: string; rows: { name: string; note: string; months: string[] }[]; text_rows: { name: string; note: string; text: string }[] }[] }).tables.map((t) => [
+    t.id,
+    [...t.rows.map((r) => ({ name: r.name, grade: r.note, months: r.months })), ...t.text_rows.map((r) => ({ name: r.name, grade: r.note || TEXT_GRADE[r.name] || '', rule: r.text }))],
+  ]),
+) as Record<string, JItem[]>;
+/** 各事用哪张表（1.30.0：营造各事整张接入，D-0026 第 1 条；新入口第 5 条）。 */
+const SRC: Partial<Record<EventId | 'gongde', JItem[]>> = {
+  pochou: JE['破土'].items, gaizang: JE['修坟添葬'].items, fuzang: JE['修坟添葬'].items, shoumu: JE['合寿木'].items, shengji: JE['开生坟'].items, chuling: JE['除灵罢服'].items, xietu: JE['安龙谢土'].items, chengfu: JE['成服'].items, shigu: JE['破土启攒'].items,
+  anling: JE['安灵'].items, rulian: JE['入殓'].items, chubin: JE['移柩'].items, anzang: JE['安葬'].items, libei: JE['安葬'].items, hulingcuo: JE['糊灵厝'].items, rulingcuo: JE['入灵厝'].items, gongde: JE['做功德'].items,
+  famu: Q46T.famu, jiama: Q46T.famu, chuhuo: Q46T.chuhuo, chaiwu: Q46T.chaixie, dongtu: Q46T.dongtu, pingji: Q46T.dongtu, dingsang: Q46T.dingsang, shangliang: Q46T.shangliang, shuzhu: Q46T.shangliang, gaiwu: Q46T.gaiwu, banjia: Q46T.ruzhai,
+  anmen: Q7E['安门'].items, kaigou: Q7E['放水'].items, anzao: Q7E['作灶'].items, jizao: Q7E['作灶'].items, chuanjing: Q7E['穿井'].items, andui: Q7E['安碓磨'].items, cangku: Q7E['造仓库'].items, zuoce: Q7E['开厕'].items,
+  majiu: Q7E['造六畜椆'].items, niulan: Q7E['造六畜椆'].items, zhujuan: Q7E['造六畜椆'].items, qinshe: Q7E['造六畜椆'].items, yangzhan: Q7E['造六畜椆'].items,
+  kaitang: Q7E['开凿池塘'].items, zhuangxiu: Q7E['修宅'].items, xiufang: Q7E['修宅'].items, anji: Q7E['安机器经络'].items, kaiye: Q7E['开市营业'].items,
+};
+/** 同说、ACT 查表时几件同表的事共用一组键。 */
+const GRP: Partial<Record<EventId, string>> = { majiu: 'chulan', niulan: 'chulan', zhujuan: 'chulan', qinshe: 'chulan', yangzhan: 'chulan', xiufang: 'zhuangxiu', libei: 'anzang' };
+/** 入灵厝瘟入日乙栏四月印「廿六」，照瘟出日减三推作「廿七」（D-0026 第 5 条）。 */
+const FIX_CELL: Record<string, Record<number, string>> = { '入灵厝|瘟入日|1': { 3: '廿七' } };
+
+/** 表里名目合并：书中四离、四绝几页名目互换，日子相同，合成一条；真灭没、日月食各表写法不一。 */
+const norm = (n: string) => (/^四(离|绝)|^四绝离|^四离绝/.test(n) ? '四离四绝' : /^真灭没/.test(n) ? '真灭没' : /^日月食/.test(n) ? '日月食' : /^(二至二分|二分二至|分至日)$/.test(n) ? '分至日' : n);
+const cellsOf = (v: string | string[] | undefined) => (v == null ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => x.split(/[\s/]+/)).filter((x) => x && !x.startsWith('○') && !x.startsWith('（')));
+function cellHit(it: JItem, f: DayFacts, col: number, tbl: string): boolean {
+  const fix = FIX_CELL[`${tbl}|${it.name}|${col}`]?.[m0(f)];
+  const xs = fix ? [fix] : cellsOf(it.months?.[m0(f)]);
+  const chouOnly = /^丑日/.test(it.grade); // 红纱「丑日大忌／丑日则凶」：只季月丑日（正红纱）
+  return xs.some((x) => {
+    if (chouOnly && x !== '丑') return false;
     if (lunarNo(x) > 0) return lunarNo(x) === f.lunarDay;
     if (it.kind === '天干') return x === f.gan;
+    if (it.kind === '年支') return false;
     return x.length === 1 ? x === f.zhi : x === f.ganzhi;
   });
 }
-/** 按规则文字判的几样（表里没有逐月值）；没做的（真灭没、日月食、地空、周堂、时辰类）返回 null。 */
-function ruleHit(it: JItem): ((f: DayFacts) => boolean) | null {
-  if (/^横天朱雀(十七)?$/.test(it.name)) return (f) => f.lunarDay === 17;
-  if (/^土王用/.test(it.name)) return (f) => f.tuWang;
+const DATUI: [number, string][] = [[1, '子'], [3, '未'], [5, '午'], [9, '酉'], [11, '卯'], [13, '寅'], [17, '丑'], [21, '子'], [25, '戌'], [27, '卯'], [29, '申']];
+const FUDUAN = '虚斗室女箕房角张鬼觜胃壁';
+/** 倒家杀（书页 445，按年干）：甲己年庚午、乙庚年甲申、丙辛年戊戌、丁壬年壬子、戊癸年甲寅（印「甲寅」，按前四项每隔十四日之例应作丙寅，存疑照录）。 */
+const DAOJIA = ['庚午', '甲申', '戊戌', '壬子', '甲寅'];
+const ganGroup = (g: string) => '甲乙丙丁戊己庚辛壬癸'.indexOf(g) % 5;
+/** 按规则文字判的几样（表里没有逐月值）；时辰类在 b050Hour，周堂、主事、胎神等另算，返回 null。 */
+function ruleHit(it: JItem): Hit | null {
+  const n = norm(it.name);
+  if (/^横天朱雀(十七|廿五)?$/.test(it.name) && !it.months) return ((d) => (f: DayFacts) => f.lunarDay === d)(it.name.endsWith('廿五') ? 25 : 17);
+  if (/^土王用|^土用事|^土王用事后/.test(it.name)) return (f) => f.tuWang;
   if (it.name === '天牛守冢') return (f) => [1, 3, 5, 6, 7, 9].includes(f.monthNo);
-  if (it.name === '大退日') return (f) => DATUI.some(([d, z]) => d === f.lunarDay && z === f.zhi);
+  if (/^(罗天)?大退(日|（罗天大退）)?$|^罗天大退$/.test(it.name)) return (f) => DATUI.some(([d, z]) => d === f.lunarDay && z === f.zhi);
+  if (n === '四离四绝') return (f) => !!f.siLiJue;
+  if (n === '分至日') return (f) => ['春分', '秋分', '夏至', '冬至'].includes(f.jieqi);
+  if (it.name === '二分日') return (f) => f.jieqi === '春分' || f.jieqi === '秋分';
+  if (it.name === '二至日') return (f) => f.jieqi === '夏至' || f.jieqi === '冬至';
+  if (/^气往亡/.test(it.name)) return (f) => isQiWang(f);
+  if (n === '真灭没') return (f, c) => !!miemoOf(f, c.zone || BEIJING);
+  if (n === '日月食') return (f, c) => eclipse(f, c).length > 0;
+  if (it.name === '地空') return dikong;
+  if (it.name === '伏断') return (f) => FUDUAN[ZHI.indexOf(f.zhi)] === f.xiu;
+  if (it.name === '惊走日') return (f) => (f.lunarMonthDays === 30 ? [5, 17, 29] : [8, 20]).includes(f.lunarDay);
+  if (it.name === '倒家杀') return (f) => DAOJIA[ganGroup(f.yearGan)] === f.ganzhi;
+  if (/八座/.test(it.name) && it.kind === '年支') return (f) => ZHENG_BAZUO[f.yearZhi] === f.ganzhi;
   return null;
 }
+
+/** 不当日子忌项的行：时辰（b050Hour）、周堂与门光星（另算）、主事本命（相主扶山）、胎神（下面 EXTRA）、阉畜（不是建栏）、书的按语。 */
+const SKIP = /时$|时（|周堂|门光星|赤眼图|主事|胎神|牛神出入|血忌|血支|安后土|落枕空|上马杀|^注/;
 /**
- * 另有一部书同说（逐对核过，2026-12-12；出处详见 R-YXJ-1S0-001 附表）。键：入口|条目名。
- * 只部分日子同说的写函数；书相反的、需按事归类才成立的（修坟地囊、开生坟土符、拾骨地囊与土王用事、谢土遊祸与黄帝死）不算同说（D-0025 追加）；
- * 修坟天牛守冢（他书「墓龙」表名目不同）第十二轮回归后创始人定为不同说，降一等。
+ * 只对表里某几件事的行（书中原注）：伐木架马表「木马（架马不用）」「天火（做梁不用）」只算起工架马（做梁属起工；AI 推定，R-YXJ-1T0-001），
+ * 「朱雀巽（惟忌入山）」「四离绝（俗忌入山）」只算伐木；作灶表「只忌祀灶」三项只算祭灶，其余只算安灶。
+ * 搬家入宅表的往亡、归忌、气往亡：1.26.0–1.28.0 创始人已定搬家逢这三样降一等（server/zonghe.ts wangGuiDown），这里不重算（请创始人确认，R-YXJ-1T0-001）。
  */
+function keep(ev: EventId | 'gongde', it: JItem): boolean {
+  if (ev === 'famu' || ev === 'jiama') return it.name === '木马' || it.name === '天火' ? ev === 'jiama' : it.name === '朱雀巽' || it.name === '四离绝' ? ev === 'famu' : true;
+  if (ev === 'anzao' || ev === 'jizao') return (it.grade === '只忌祀灶') === (ev === 'jizao');
+  if (ev === 'banjia') return !/^(往亡|归忌|气往亡)/.test(it.name);
+  return true;
+}
+
+/**
+ * 另有一部书同说（逐对核过，1.29.0 见 2026-12-12、1.30.0 见 2026-12-14 两轮；出处与短引见 docs/rules/candidates/B050-TONGSHUO.md）。键：入口（或 GRP 组）|条目名。
+ * 只部分日子同说的写函数；书相反的、要按事目归类才成立的不算同说（D-0025 追加）；修坟天牛守冢第十二轮回归后创始人定为不同说。
+ */
+const XJ = '《协纪辨方书》', YJ = '《永吉通书》', AT = '《鳌头通书》', XG = '《象吉通书》', XZ = '《选择》', YX = '《玉匣记》', LK = '《星历考原》', ZJ = '《造命宗镜集》';
+const single = (s: string) => (f: DayFacts) => (f.monthNo % 2 === 1 ? s : null); // 天火子卯午酉旧表只单月（子、午日）与本书同
 const ALSO: Record<string, string | ((f: DayFacts) => string | null)> = {
-  'pochou|土瘟日': '《玉匣记》《永吉通书》', 'pochou|土王用事': '《协纪辨方书》',
-  'gaizang|土府': '《协纪辨方书》《永吉通书》', 'gaizang|土符': '《永吉通书》', 'gaizang|土瘟': '《象吉通书》', 'gaizang|正四废': '《协纪辨方书》',
-  'shoumu|受死': '《玉匣记》《永吉通书》《鳌头通书》', 'shoumu|重丧': '《玉匣记》《永吉通书》《鳌头通书》', 'shoumu|鲁班': '《永吉通书》《鳌头通书》', 'shoumu|刀砧': '《永吉通书》《鳌头通书》', 'shoumu|火星': '《永吉通书》《象吉通书》',
-  'shoumu|木呼': (f) => (f.monthNo === 4 && f.ganzhi === '戊戌' ? null : '《鳌头通书》《选择》'),
-  'shoumu|天火': (f) => (f.monthNo % 2 === 1 ? '《永吉通书》《鳌头通书》' : null),
-  'shengji|受死': '《玉匣记》《鳌头通书》', 'shengji|重丧': '《玉匣记》《鳌头通书》', 'shengji|土瘟': '《象吉通书》',
-  'chuling|大重日': '《鳌头通书》《象吉通书》（重复即巳亥）', 'chuling|重复日': '《鳌头通书》《象吉通书》（名为重丧）',
-  'chengfu|月破': '《鳌头通书》《协纪辨方书》《选择》', 'chengfu|大重日': '《鳌头通书》《象吉通书》（重复即巳亥）', 'chengfu|复日': '《鳌头通书》《象吉通书》（名为重丧）',
-  'xietu|受死': '《选择》', 'xietu|天狗': '《选择》',
-  'shigu|土府日': '《协纪辨方书》《永吉通书》', 'shigu|土符日': '《永吉通书》', 'shigu|土瘟日': '《象吉通书》', 'shigu|月破': '《协纪辨方书》《永吉通书》',
-  'shigu|大重日': '《永吉通书》', 'shigu|三丧': '《永吉通书》', 'shigu|重丧': '《协纪辨方书》《永吉通书》',
-  'chubin|月破': '《永吉通书》', 'chubin|大重日': '《永吉通书》', 'chubin|重丧': '《永吉通书》',
+  // ---- 1.29.0（D-0025）
+  'pochou|土瘟日': `${YX}${YJ}`, 'pochou|土王用事': XJ,
+  'gaizang|土府': `${XJ}${YJ}`, 'gaizang|土符': YJ, 'gaizang|土瘟': XG, 'gaizang|正四废': XJ,
+  'shoumu|受死': `${YX}${YJ}${AT}`, 'shoumu|重丧': `${YX}${YJ}${AT}`, 'shoumu|鲁班': `${YJ}${AT}`, 'shoumu|刀砧': `${YJ}${AT}`, 'shoumu|火星': `${YJ}${XG}`,
+  'shoumu|木呼': (f) => (f.monthNo === 4 && f.ganzhi === '戊戌' ? null : `${AT}${XZ}`),
+  'shoumu|天火': single(`${YJ}${AT}`),
+  'shengji|受死': `${YX}${AT}`, 'shengji|重丧': `${YX}${AT}`, 'shengji|土瘟': XG,
+  'chuling|大重日': `${AT}${XG}（重复即巳亥）`, 'chuling|重复日': `${AT}${XG}（名为重丧）`,
+  'chengfu|月破': `${AT}${XJ}${XZ}`, 'chengfu|大重日': `${AT}${XG}（重复即巳亥）`, 'chengfu|复日': `${AT}${XG}（名为重丧）`,
+  'xietu|受死': XZ, 'xietu|天狗': XZ,
+  'shigu|土府日': `${XJ}${YJ}`, 'shigu|土符日': YJ, 'shigu|土瘟日': XG, 'shigu|月破': `${XJ}${YJ}`,
+  'shigu|大重日': YJ, 'shigu|三丧': YJ, 'shigu|重丧': `${XJ}${YJ}`,
+  'chubin|月破': YJ, 'chubin|大重日': YJ, 'chubin|重丧': YJ,
+  // ---- 1.30.0（D-0026 第 1、3、5 条；2026-12-14 核）
+  // 真灭没（他书写灭没六条，「弦」兼上下弦，与本书逐条同）
+  'jiama|真灭没': YX, 'shangliang|真灭没': `${YJ}${XG}`, 'shuzhu|真灭没': XG, 'banjia|真灭没': `${XG}${ZJ}`, 'cangku|真灭没': `${YJ}${AT}`,
+  'anzang|真灭没': AT, 'shengji|真灭没': `${AT}${XG}`, 'shoumu|真灭没': XG, 'gongde|真灭没': `${XG}${AT}（设斋建醮）`,
+  'zhujuan|真灭没': XG, 'qinshe|真灭没': XG,
+  'anzang|正红纱': AT,
+  'gongde|寅日': `${XJ}${LK}${AT}${XZ}`, 'gongde|受死': `${XG}${YJ}${AT}${XZ}`, 'gongde|天狗': AT, 'gongde|遊祸': AT,
+  // 伐木、架马
+  'famu|正四废': `${YX}${XG}${XZ}`, 'jiama|正四废': `${YX}${YJ}${AT}${XG}${XZ}`, 'jiama|木马': `${YX}${YJ}${AT}${XG}`,
+  // 拆屋
+  'chaiwu|受死日': XZ, 'chaiwu|土府日': XJ, 'chaiwu|正四废': `${AT}${XG}${XZ}`,
+  // 动土、平基
+  'dongtu|受死日': `${YJ}${XG}${AT}`, 'dongtu|土符日': `${XJ}${YJ}${XG}${AT}`, 'dongtu|土瘟日': `${YX}${YJ}${XG}`, 'dongtu|正四废': `${XJ}${YJ}${XG}`, 'dongtu|黄帝死': `${YX}${YJ}${AT}`,
+  'dongtu|土公忌': `${YJ}（称土公死）`, 'dongtu|地囊日': XJ,
+  'pingji|受死日': `${XZ}${AT}${YJ}`, 'pingji|土符日': `${XZ}${AT}${YJ}`, 'pingji|土瘟日': `${YX}${XZ}${YJ}`, 'pingji|正四废': `${XZ}${YJ}`, 'pingji|土公忌': `${YJ}（称土公死）`, 'pingji|黄帝死': `${YX}${YJ}`,
+  'pingji|地囊日': (f) => (({ 1: ['庚子', '庚午'], 2: ['癸丑'], 3: ['甲子'], 4: ['己卯'] } as Record<number, string[]>)[f.monthNo]?.includes(f.ganzhi) ? `${XZ}${YJ}` : null),
+  // 定磉
+  'dingsang|月建日': `${YJ}${AT}${XG}${XZ}`, 'dingsang|受死日': `${YJ}${AT}${XG}`, 'dingsang|正四废': `${YX}${YJ}${AT}${XZ}`,
+  // 上梁、竖柱
+  'shangliang|正四废': `${XJ}${YX}${YJ}${XG}${XZ}`, 'shuzhu|正四废': `${XJ}${XZ}${XG}`,
+  // 盖屋
+  'gaiwu|受死日': `${XG}${XZ}`, 'gaiwu|天火日': XJ, 'gaiwu|彭祖忌': `${XJ}${YJ}${XG}${XZ}`, 'gaiwu|正四废': `${XG}${XZ}`, 'gaiwu|火星日': `${YJ}${XG}${XZ}`, 'gaiwu|赤帝死': `${AT}${XZ}`,
+  'gaiwu|八风日': (f) => ((SEASON(f) === 0 && f.ganzhi === '丁巳') || (SEASON(f) === 2 && f.ganzhi === '丁亥') ? null : YJ),
+  // 搬家入宅
+  'banjia|受死日': `${AT}${XG}`, 'banjia|天火日': single(`${YJ}${AT}`), 'banjia|横天朱雀': `${XG}${AT}`, 'banjia|正绝烟': YJ,
+  'banjia|瓦陷日': `${AT}${XG}${ZJ}`, 'banjia|杨公忌': `${AT}${XG}`, 'banjia|正四废': `${XJ}${YJ}${XG}${XZ}`, 'banjia|火星日': `${YJ}${XG}${XZ}`, 'banjia|二分日': `${XJ}（二分二至不注般移）`, 'banjia|二至日': `${XJ}（二分二至不注般移）`,
+  // 安门
+  'anmen|月破': `${YJ}${XG}${ZJ}`, 'anmen|受死': `${YJ}${XG}`, 'anmen|天火': single(`${YJ}${ZJ}`), 'anmen|灭门': AT, 'anmen|门大夫死': `${YJ}${XG}${XZ}${YX}`, 'anmen|正四废': `${YJ}${XG}${ZJ}`, 'anmen|火星': `${YJ}${XG}${ZJ}`,
+  // 开沟（放水）
+  'kaigou|土符': `${XJ}${LK}`, 'kaigou|土府': `${XJ}${LK}`, 'kaigou|月破': `${XJ}${LK}`, 'kaigou|受死': XZ, 'kaigou|土瘟': XZ, 'kaigou|月闭': `${XJ}${LK}（闭日）`, 'kaigou|地囊': XJ, 'kaigou|正四废': `${XJ}${XZ}`, 'kaigou|土王用事后': XJ,
+  // 安灶、祭灶
+  'anzao|月破': `${YJ}${AT}${XG}${XZ}${ZJ}`, 'anzao|受死': `${AT}${XG}${XZ}`, 'anzao|天火': single(`${YJ}${ZJ}`), 'anzao|彭祖百忌（丙丁日）': `${XG}${XZ}`, 'anzao|拆灶凶日': `${XZ}${ZJ}`, 'anzao|修灶凶日': XZ,
+  'anzao|太微宫': ZJ, 'anzao|正四废': `${YJ}${XG}${XZ}${ZJ}`, 'anzao|火星': `${YJ}${AT}${ZJ}`,
+  'jizao|百忌（寅日）': LK, 'jizao|天狗': `${LK}${XZ}`, 'jizao|游祸': LK,
+  // 穿井
+  'chuanjing|受死': `${YJ}${XZ}${AT}`, 'chuanjing|土府': `${XJ}${LK}${AT}${YJ}`, 'chuanjing|土符': `${XJ}${LK}${AT}${YJ}`, 'chuanjing|土瘟': `${YJ}${XZ}${ZJ}${AT}`, 'chuanjing|闭日': `${XJ}${LK}${AT}${YJ}`,
+  'chuanjing|正四废': `${XJ}${YJ}${XZ}${ZJ}`, 'chuanjing|地囊': XJ, 'chuanjing|泉闭竭': `${YJ}${XZ}${AT}`, 'chuanjing|泉闭': (f) => (f.ganzhi === '壬辰' ? null : `${YJ}${AT}${XZ}`), 'chuanjing|土王用事后': XJ,
+  // 安碓磨
+  'andui|土府': `${XJ}${LK}${YJ}${AT}`, 'andui|土符': `${XJ}${LK}${YJ}${AT}`, 'andui|土瘟': AT, 'andui|土王用事后': `${XJ}${LK}`,
+  // 造仓库
+  'cangku|受死': `${XZ}${AT}`, 'cangku|死神': `${XJ}（平日、死神）`, 'cangku|天火': XJ, 'cangku|九空': `${XJ}${LK}`, 'cangku|小耗': `${XJ}${YJ}${AT}${XZ}`, 'cangku|土府': XJ, 'cangku|土符': XJ,
+  'cangku|月虚': `${XJ}${YJ}${XZ}`, 'cangku|四方耗': AT, 'cangku|四耗': `${XJ}${AT}${YJ}${XZ}`, 'cangku|四穷': XJ, 'cangku|火星': `${YJ}${XZ}`, 'cangku|土用事': XJ, 'cangku|正四废': `${XJ}${YJ}${XZ}`,
+  // 作厕
+  'zuoce|受死': XG, 'zuoce|收日': XG,
+  // 建畜栏
+  'chulan|受死': `${YJ}${AT}${XZ}${XG}`, 'chulan|刀砧': (f) => (f.monthNo >= 10 && f.zhi === '午' ? null : `${YJ}${AT}`), 'chulan|九空': (f) => (f.monthNo <= 4 ? `${YJ}${AT}` : null),
+  'chulan|大杀': `${YJ}${AT}${XZ}（名为飞廉）`, 'chulan|天狗食畜': AT, 'chulan|天瘟': `${YJ}${AT}`, 'chulan|火星': AT, 'chulan|惊走日': `${YJ}${XG}`,
+  'chulan|瘟星入': (f) => (f.lunarDay === [6, 5, 3, 25, 24, 23, 20, 27, 17, 13, 12, 11][m0(f)] ? `${YJ}${AT}${XZ}` : null),
+  'chulan|瘟星出': (f) => (f.lunarDay === [9, 8, 6, 28, 27, 26, 23, 30, 20, 16, 15, 14][m0(f)] ? AT : null),
+  // 开池塘
+  'kaitang|受死': `${YJ}${XG}${XZ}${AT}`, 'kaitang|土瘟': `${YJ}${YX}${XG}${XZ}`, 'kaitang|执日': AT, 'kaitang|天罡': `${YX}${XG}`, 'kaitang|河魁': `${YX}${XG}`,
+  'kaitang|地耗': (f) => (f.monthNo === 2 || f.monthNo === 8 ? null : AT), 'kaitang|九空': (f) => (f.monthNo <= 4 ? `${YJ}${AT}` : null), 'kaitang|天休废': XG,
+  'kaitang|天百穿': (f) => ([1, 3, 5, 13, 16, 17, 19, 27, 29, 30].includes(f.lunarDay) ? `${AT}${YJ}` : null), 'kaitang|正四废': XJ,
+  // 室内装修、修方（修宅）
+  'zhuangxiu|月建': XJ, 'zhuangxiu|土符': XJ, 'zhuangxiu|正四废': XJ, 'zhuangxiu|火星': `${AT}（修盖屋宇）`,
+  // 安装机器
+  'anji|庚日': `${XJ}${ZJ}${XG}${YX}`, 'anji|受死': `${AT}${XG}${XZ}`, 'anji|月破': `${XJ}${ZJ}${XZ}${XG}`, 'anji|执日': `${ZJ}${XG}`, 'anji|收日': `${XJ}${ZJ}${XG}${AT}`,
+  'anji|蚩尤': `${AT}${XG}`, 'anji|荒芜': `${AT}${YJ}`, 'anji|六不成': AT, 'anji|伏断': `${YJ}${XG}${AT}`, 'anji|正四废': XJ,
+  // 开业
+  'kaiye|平日': `${XJ}${ZJ}${AT}`, 'kaiye|收日': `${XJ}${ZJ}${AT}`, 'kaiye|闭日': `${XJ}${ZJ}${AT}${YX}`, 'kaiye|财离': `${YJ}${AT}`, 'kaiye|九空': XJ, 'kaiye|小耗': `${XJ}${YJ}`, 'kaiye|流财': YJ,
+  'kaiye|四耗': `${XJ}${YJ}${AT}`, 'kaiye|四穷': `${XJ}${YJ}${AT}`, 'kaiye|亡赢失本': AT, 'kaiye|五墓': XJ, 'kaiye|长星': AT, 'kaiye|短星': AT, 'kaiye|四方耗': AT, 'kaiye|正四废': XJ,
 };
-/** 创始人逐条另定（D-0025 第 13 条）：入殓、出殡三丧降一等，白虎朱雀只提醒（三级照常即是）；入殓的重丧、巳亥本书「制化权用」只提醒（《永吉》那一票照旧忌）。 */
-const ACT: Record<string, Act> = { 'rulian|三丧': 'down', 'chubin|三丧': 'down', 'xietu|寅日': 'note' }; // 谢土寅日：《永吉》《鳌头》说祭土神宜寅卯日，两书相反，只提醒（D-0025 第 15 条）
+/** 书说相反（他书说这天宜这件事或明说不忌）：只提醒。 */
+const OPPOSITE: Record<string, string> = {
+  'kaitang|开日': '《玉匣记》开池塘宜开日', 'anji|平日': '《玉匣记》安机宜平日',
+  'famu|四离四绝': '《协纪辨方书》说四离四绝不忌伐木', 'chaiwu|四离四绝': '《协纪辨方书》说四离四绝不忌破屋坏垣',
+  'pingji|土公死': '《玉匣记》《鳌头通书》《选择》《象吉通书》平基宜日都列乙未', 'gongde|正四废': '《协纪辨方书》说四废不忌祭祀', 'xietu|寅日': '《永吉通书》《鳌头通书》说祭土神宜寅卯日',
+};
+/**
+ * 创始人逐条另定（D-0025、D-0026）：
+ * 入殓、出殡三丧降一等（D-0025 第 13 条）；安葬开日、每月十七、月杀降一等，四季八座不能用（第 5 条）；
+ * 正四废在开业、安灶、穿井、池塘、仓库、厕所、畜栏、装机器不能用（第 8 条）；畜栏破群日不能用（第 8 条）；
+ * 做功德填了过世的人时巳亥、三丧、重丧（重复日）、鬼哭、鼓轮杀只提醒（ZHENGLI 16A-19「按建议执行」）。
+ */
+const SIFEI_EV = ['kaiye', 'anzao', 'chuanjing', 'kaitang', 'cangku', 'zuoce', 'chulan', 'anji'];
+const ACT: Record<string, Act> = {
+  'rulian|三丧': 'down', 'chubin|三丧': 'down',
+  'anzang|开日': 'down', 'anzang|横天朱雀十七': 'down', 'anzang|月杀': 'down', 'anzang|四季八座': 'veto',
+  ...Object.fromEntries(SIFEI_EV.map((e) => [`${e}|正四废`, 'veto' as Act])),
+  'chulan|破群': 'veto',
+  'gongde|鼓轮杀': 'note', 'gongde|大重日': 'note', 'gongde|三丧': 'note', 'gongde|重复日': 'note', 'gongde|鬼哭': 'note',
+  'dingsang|剑削血刃': 'note', 'dingsang|鲁班跌蹼杀': 'note', // 书注「以方论方、以日论日，吉多可用」
+};
 /** 「不宜哭泣」这类不是三级用语的，只提醒。 */
 const NOTE_ONLY = new Set(['除灵罢服|辰日']);
 /** 表里名目的白话叫法。 */
-const SAY: Record<string, string> = { 大重日: '大重日（巳亥日）', 重日: '重日（巳亥日）', 复日: '复日（与重丧同表）', 重复日: '重复日（与重丧同表）', 土王用: '土王用事后', 辰日: '辰日（书说不宜哭泣）' };
+const SAY: Record<string, Item['say']> = {
+  大重日: '大重日（巳亥日）', 重日: '重日（巳亥日）', 复日: '复日（与重丧同表）', 重复日: '重复日（与重丧同表）', 土王用: '土王用事后', 土用事: '土王用事后', 辰日: '辰日（书说不宜哭泣）',
+  四离四绝: (f) => (f.siLiJue ?? '四离四绝日').replace(/（明日(\S+)）/, '（明天$1）'),
+  真灭没: (f, c) => `真灭没日（${miemoOf(f, c.zone || BEIJING)}）`,
+  日月食: (f, c) => `日月食（${eclSay(f, c)}）`,
+  分至日: (f) => `${f.jieqi}日（二分二至）`, 二分日: (f) => `${f.jieqi}日（二分）`, 二至日: (f) => `${f.jieqi}日（二至）`,
+  土公死: '乙未土公死日', 土公忌: '癸未土公忌日', 土公葬: '癸未土公葬日', 黄帝死: '戊午黄帝死日', 赤帝死: '丁巳赤帝死日', 黑帝死: '甲戌黑帝死日', 灶君死: '壬子灶君死日',
+  门大夫死: '庚寅门大夫死日', 门大夫葬: '甲辰门大夫葬日', 月建日: '月建日（土府）', 彭祖忌: '午日（彭祖百忌「午不苫盖」）', '彭祖百忌（丙丁日）': (f) => `${f.gan}日（彭祖百忌）`,
+  '百忌（寅日）': '寅日（彭祖百忌，只忌祭灶）', 红纱日: '正红纱（季月丑日）', 红纱: '正红纱（季月丑日）', 横天雀: '横天朱雀（廿五）', 横天朱雀十七: '横天朱雀（十七）', 横天朱雀廿五: '横天朱雀（廿五）',
+  大杀: '大杀（飞廉）', 气往亡日: '气往亡日', 往亡: '往亡日', 归忌: '归忌日', 倒家杀: '倒家杀（按年干）', 天兵日: '天兵日', 地空: '地空日', 卯日: '卯日（穿井大忌）', 庚日: '庚日（彭祖百忌「庚不经络」）',
+  拆灶凶日: '拆灶凶日（拆旧灶才论）', 修灶凶日: '修灶凶日',
+};
+/** 安葬表的横天朱雀、平基、竖柱等按表里那一行判；各事的特别说法。 */
+const SAY_EV: Record<string, Item['say']> = { 'anzang|三丧': '三丧日', 'libei|三丧': '三丧日', 'shangliang|横天朱雀': '横天朱雀（初九）', 'shuzhu|横天朱雀': '横天朱雀（初九）', 'dongtu|土府日': '土府日（月建）', 'pingji|土府日': '土府日（月建）' };
+const keyOf = (ev: string, n: string) => [`${ev}|${n}`, ...(GRP[ev as EventId] ? [`${GRP[ev as EventId]}|${n}`] : [])];
+const look = <T,>(m: Record<string, T>, ev: string, n: string): T | undefined => keyOf(ev, n).map((k) => m[k]).find((x) => x !== undefined);
 
-const tableItems = new Map<EventId, Item[]>();
-function itemsOf(ev: EventId): Item[] {
-  const hit0 = tableItems.get(ev);
-  if (hit0) return hit0;
-  const t = TABLE[ev];
-  const out: Item[] = [];
-  for (const it of t ? JE[t].items : []) {
-    if (/八座/.test(it.name) && it.kind === '年支') continue; // 正八座另算
-    const san = NOTE_ONLY.has(`${t}|${it.name}`) ? '制' : sanOf(it.grade);
-    if (!san) continue;
-    const hit = it.months ? (f: DayFacts) => cellHit(it, f) : ruleHit(it);
-    if (!hit) continue;
-    const prev = out.find((x) => x.name === it.name);
-    if (prev) { const h0 = prev.hit; prev.hit = (f) => h0(f) || hit(f); continue; } // 两栏（巳、亥）合一条
-    out.push({ name: it.name, grade: it.grade, san, hit, also: ALSO[`${ev}|${it.name}`], act: ACT[`${ev}|${it.name}`], say: SAY[it.name] });
-  }
-  if (BAZUO_EV.has(ev) || ev === 'xietu' || ev === 'shigu') out.push(ev === 'shigu' ? { ...bazuo('破土勿用'), san: '俗', act: undefined } : bazuo());
-  out.push(...(EXTRA[ev] ?? []));
-  tableItems.set(ev, out);
-  return out;
-}
-
-// ---------------------------------------------------------------- 安葬（D-0025 第 5 条；立碑「宜忌与安葬同参」）
-const SANSANG = '辰辰辰未未未戌戌戌丑丑丑';
-const ANZANG: Item[] = [
-  { name: '三丧日', grade: '大忌勿用', san: '大', hit: (f) => SANSANG[m0(f)] === f.zhi },
-  { name: '四季八座', grade: '忌仝收日', san: '大', act: 'veto', hit: (f) => ['乙卯', '丙午', '庚申', '辛酉'][SEASON(f)] === f.ganzhi },
-  { name: '开日', grade: '开星凶日，安葬亦忌', san: '大', act: 'down', hit: (f) => f.jianchu === '开' },
-  { name: '横天朱雀（十七）', grade: '俗忌勿用', san: '俗', act: 'down', hit: (f) => f.lunarDay === 17 },
-  // 月杀「三德可解」：逢天德、月德不降（D-0025 第 5 条）
-  { name: '月杀', grade: '三德可解', san: '制', act: 'down', hit: (f) => '丑戌未辰'[m0(f) % 4] === f.zhi && !deShen(f).some((d) => d === '天德' || d === '月德') },
-  bazuo(),
-];
-
-// ---------------------------------------------------------------- 营造等各事（D-0025 第 7、8、14、15 条点名的几样）
-const SIFEI = ['庚申辛酉', '壬子癸亥', '甲寅乙卯', '丙午丁巳'];
-const isSiFei = (f: DayFacts) => SIFEI[SEASON(f)].includes(f.ganzhi);
-const TIANHUO = (f: DayFacts) => '子酉午卯'[m0(f) % 4] === f.zhi;
-const HUOXING = ['乙丑甲戌癸未壬辰辛丑庚戌己未', '甲子癸酉壬午辛卯庚子己酉戊午', '壬申辛巳庚寅己亥戊申丁巳'];
-const isHuoxing = (f: DayFacts) => HUOXING[m0(f) % 3].match(/../g)!.includes(f.ganzhi);
-const SHOUSI = '戌辰亥巳子午丑未寅申卯酉';
-const shousi = (f: DayFacts) => SHOUSI[m0(f)] === f.zhi;
+// ---------------------------------------------------------------- 营造、开业等另补（表外的几样；周堂类 D-0025 追加最多降一等）
 const TIANGOU = (f: DayFacts) => ZHI[(m0(f) + 4) % 12] === f.zhi;
 const YOUHUO = (f: DayFacts) => '巳寅亥申'[m0(f) % 4] === f.zhi;
-const DINANG: string[] = ['庚子庚午', '癸丑乙未', '壬午甲子', '己酉己卯', '壬戌甲辰', '丙辰丙戌', '丁巳丁亥', '丙申丙寅', '辛未辛丑', '戊申戊寅', '辛卯辛酉', '癸酉乙卯'];
-const dinang = (f: DayFacts) => DINANG[m0(f)].match(/../g)!.includes(f.ganzhi);
-const SIFEI_VETO: Item = { name: '正四废', grade: '大凶勿用／俗忌勿用', san: '大', act: 'veto', hit: isSiFei };
-/** 瘟入日（书页 455、419，甲乙两栏；正月＝立春后，格内为农历日）。 */
-const WENRU = [[0, 6], [0, 5], [3, 4], [25, 27], [24, 26], [23, 25], [0, 20], [27, 19], [17, 18], [0, 13], [0, 12], [0, 11]];
-const wenru = (f: DayFacts) => WENRU[m0(f)].includes(f.lunarDay);
-const JUEYAN = (f: DayFacts) => ['丁卯', '甲子', '癸酉', '庚午'][m0(f) % 4] === f.ganzhi;
+const DUIHUANG = new Set(['乙丑', '己巳', '壬申', '癸未', '丙戌', '庚寅', '丁酉', '庚子', '甲辰', '辛亥', '乙卯', '戊午']);
 /**
- * 入宅周堂（书页 459，16 日一轮）、安香周堂（8 日一轮）：书里吉凶用圈点标，页面只说「值凶」。周堂类（安香、安门、开市）最多降一等，他书同说也不升为不能用（创始人 2026-12-12 D-0025 追加）；
+ * 入宅周堂（书页 459，16 日一轮）、安香周堂（8 日一轮）：书里吉凶用圈点标，页面只说「值凶」。周堂类（安香、安门、开市）最多降一等，他书同说也不升为不能用（D-0025 追加）；
  * 入宅周堂第十二轮回归后改只提醒、不降等（D-0025 追加：搬家候选过少）。
  */
 const ZT_CAP = '周堂是轮值俗例，最多降一等';
@@ -176,13 +337,6 @@ export const anxiangZt = (f: DayFacts) => ANXIANG_ZT[f.lunarMonthDays === 30 ? 3
 /** 安门、开市周堂（书页 469、537，8 日一轮）。 */
 const MEN_ZT = { 30: ['舜相', '自如', '债木', '财帛', '兴旺', '争讼', '平等', '福寿'], 29: ['财帛', '债木', '自如', '舜相', '福寿', '平等', '争讼', '兴旺'] } as Record<number, string[]>;
 export const menZt = (f: DayFacts) => MEN_ZT[f.lunarMonthDays === 30 ? 30 : 29][(f.lunarDay - 1) % 8];
-const WANGYING = ['甲寅', '甲午', '甲戌', '丁巳', '丁酉', '丁丑', '庚申', '庚子', '庚辰', '癸亥', '癸卯', '癸未'];
-const MIEMEN = '巳辰卯寅丑子亥戌酉申未午';
-const BAFENG = [['丁巳', '丁丑'], ['甲申', '甲辰'], ['丁未', '丁亥'], ['甲寅', '甲戌']];
-const DUIHUANG = new Set(['乙丑', '己巳', '壬申', '癸未', '丙戌', '庚寅', '丁酉', '庚子', '甲辰', '辛亥', '乙卯', '戊午']);
-const MUMA = '巳未酉申戌子亥丑卯寅辰午';
-const FUSHA = '辰未戌丑';
-const POQUN = ['庚寅', '庚申', '壬辰', '戊辰', '甲寅', '己卯'];
 /** 倒栏杀（书页 517，按年干，牛马猪羊鸡）；《永吉》卷十、《鳌头》卷四「倒栏煞定局」同支、各取五虎遁的那一个干支。 */
 const DAOLAN: Record<string, [string, string[]]> = {
   牛: ['巳未酉亥丑', ['己巳', '癸未', '丁酉', '辛亥', '乙丑']],
@@ -191,96 +345,142 @@ const DAOLAN: Record<string, [string, string[]]> = {
   羊: ['亥丑卯巳未', ['乙亥', '己丑', '辛卯', '乙巳', '己未']],
   鸡: ['丑卯巳未酉', ['丁丑', '己卯', '癸巳', '丁未', '辛酉']],
 };
-const ganGroup = (g: string) => '甲乙丙丁戊己庚辛壬癸'.indexOf(g) % 5;
 const daolan = (chu: string): Item => ({
   name: '倒栏杀', grade: '俗忌（书页 517）', san: '俗', say: `倒栏杀（${chu}）`,
   hit: (f) => DAOLAN[chu][0][ganGroup(f.yearGan)] === f.zhi,
-  also: (f) => (DAOLAN[chu][1][ganGroup(f.yearGan)] === f.ganzhi ? '《永吉通书》《鳌头通书》' : null),
+  also: (f) => (DAOLAN[chu][1][ganGroup(f.yearGan)] === f.ganzhi ? `${YJ}${AT}` : null),
 });
 /** 六畜胎神（书页 517，修拆勿用）：牛二、八月占栏；羊正、六、十二月；猪正、二、十一、十二月；马新造不忌（只提醒）。他书牛、马全同，猪十一月、羊十二月不同。 */
 const taishen = (chu: string, months: number[], diff: number[]): Item => ({
-  name: `${chu}胎神`, grade: '修拆勿用', san: '俗', say: `${chu}胎神占栏`, hit: (f) => months.includes(f.monthNo), also: (f) => (diff.includes(f.monthNo) ? null : '《永吉通书》'),
+  name: `${chu}胎神`, grade: '修拆勿用', san: '俗', say: `${chu}胎神占栏`, hit: (f) => months.includes(f.monthNo), also: (f) => (diff.includes(f.monthNo) ? null : YJ),
 });
-const pqItem: Item = { name: '破群日', grade: '俗忌不用', san: '俗', act: 'veto', hit: (f) => POQUN.includes(f.ganzhi) };
-const tuwang = (also: string | null): Item => ({ name: '土王用事', grade: '俗忌勿用', san: '俗', hit: (f) => f.tuWang, ...(also ? { also } : {}) });
-const EXTRA: Partial<Record<EventId, Item[]>> = {
-  // 第 7 条：祭祀拜神补天狗、游祸（《鳌头》原文已列，本书给逐月值），不能用
-  jisi: [{ name: '天狗', grade: '俗忌不用', san: '俗', hit: TIANGOU, also: '《鳌头通书》' }, { name: '游祸', grade: '俗忌不用', san: '俗', hit: YOUHUO, also: '《鳌头通书》' }],
-  // 第 8 条
-  shangliang: [{ name: '天火日', grade: '大忌勿用', san: '大', hit: TIANHUO }, { name: '火星日', grade: '大忌勿用', san: '大', hit: isHuoxing }],
-  dingsang: [{ name: '地柱日', grade: '大忌定磉', san: '大', hit: (f) => f.ganzhi === '己巳' || f.ganzhi === '己亥' }],
-  // 第 14 条
+/** 修栏凶日（书页 516，大忌勿用）：正二三月子戌亥、四五六月丑寅卯、七八九月辰巳午、十至十二月未申酉——表里已有，这里不另列。 */
+/** 牛神出入（书页 516）：三月初一出栏宜修作，九月初一入栏不宜修作；书没写级别词，只提醒（AI 推定在栏时段为九月初一至三月初一，R-YXJ-1T0-001）。 */
+const NIUSHEN: Item = { name: '牛神在栏', grade: '九月初一入栏，不宜修作', san: '制', hit: (f) => Math.abs(f.lunarMonth) >= 9 || Math.abs(f.lunarMonth) <= 2, tip: () => '牛神九月初一入栏、三月初一出栏，书说牛神在栏时不宜修作牛栏（书没写轻重，只提醒）' };
+/** 冰消瓦解（书页 446–447，按年支起例）：「大忌上梁」；天空日（443–444）「单忌上梁，宜金火日制」。 */
+const BX = (Q46 as unknown as { bingxiao_wajie: { table: Record<string, Record<string, Record<string, string[]>>> }; tiankong: { table: Record<string, Record<string, string[]>> } });
+const grpOf = (t: Record<string, unknown>, z: string) => Object.keys(t).find((k) => k.includes(z))!;
+const bingxiao = (f: DayFacts) => { const c = BX.bingxiao_wajie.table[grpOf(BX.bingxiao_wajie.table, f.yearZhi)][String(f.monthNo)]; return [...c.瓦解, ...c.冰消].some((x) => lunarNo(x) === f.lunarDay); };
+const tiankong = (f: DayFacts) => BX.tiankong.table[grpOf(BX.tiankong.table, f.yearZhi)][String(f.monthNo)].some((x) => lunarNo(x) === f.lunarDay);
+const EXTRA: Partial<Record<EventId | 'gongde', Item[]>> = {
+  // D-0025 第 7 条：祭祀拜神补天狗、游祸（《鳌头》原文已列，本书给逐月值），不能用；填了过世的人时改按做功德整表（下面 itemsOf）
+  jisi: [{ name: '天狗', grade: '俗忌不用', san: '俗', hit: TIANGOU, also: AT }, { name: '游祸', grade: '俗忌不用', san: '俗', hit: YOUHUO, also: AT }],
   banjia: [
-    { name: '瘟入日', grade: '大凶不用', san: '大', hit: wenru },
-    { name: '横天朱雀（廿五）', grade: '从俗大忌', san: '俗', hit: (f) => f.lunarDay === 25, also: '《象吉通书》《鳌头通书》' },
-    { name: '受死日', grade: '俗忌不用', san: '俗', hit: shousi, also: '《鳌头通书》《象吉通书》' },
-    { name: '天火日', grade: '俗忌不用', san: '俗', hit: TIANHUO, also: (f) => (f.monthNo % 2 === 1 ? '《永吉通书》《鳌头通书》' : null) },
-    { name: '正绝烟', grade: '俗忌勿用', san: '俗', hit: JUEYAN, also: '《永吉通书》' },
-    { name: '入宅周堂', grade: '俗忌', san: '俗', act: 'note', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: '《永吉通书》', say: '入宅周堂值凶', tip: (f) => `这天入宅周堂值「${ruzhaiZt(f)}」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）` },
+    { name: '入宅周堂', grade: '俗忌', san: '俗', act: 'note', hit: (f) => '徙亡耗离刑'.includes(ruzhaiZt(f)), also: YJ, say: '入宅周堂值凶', tip: (f) => `这天入宅周堂值「${ruzhaiZt(f)}」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）` },
   ],
-  chuhuo: [
-    { name: '瘟入日', grade: '大凶不用', san: '大', hit: wenru },
-    { name: '横天朱雀（廿五）', grade: '俗忌勿用', san: '俗', hit: (f) => f.lunarDay === 25 },
-    { name: '受死日', grade: '俗忌勿用', san: '俗', hit: shousi },
-    { name: '天火日', grade: '避忌勿用', san: '俗', hit: TIANHUO },
-    { name: '正绝烟', grade: '俗忌勿用', san: '俗', hit: JUEYAN },
-    { name: '安香周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: '《永吉通书》《鳌头通书》', say: '安香周堂值凶' },
+  chuhuo: [{ name: '安香周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => '害杀灾'.includes(anxiangZt(f)), also: `${YJ}${AT}`, say: '安香周堂值凶' }],
+  shangliang: [
+    { name: '冰消瓦解', grade: '大忌上梁', san: '大', hit: bingxiao, say: '冰消瓦解日（按年支起例）' },
+    { name: '天空日', grade: '单忌上梁，宜金火日制', san: '制', hit: tiankong },
   ],
-  // 第 15 条
-  dongtu: [
-    { name: '乙未土公死日', grade: '俗忌勿用', san: '俗', hit: (f) => f.ganzhi === '乙未' },
-    { name: '癸未土公忌日', grade: '俗忌勿用', san: '俗', hit: (f) => f.ganzhi === '癸未', also: '《永吉通书》（称土公死）' },
-    { name: '地囊日', grade: '从俗大忌', san: '俗', hit: dinang, also: '《协纪辨方书》' },
-  ],
-  jiama: [{ name: '斧杀', grade: '大凶不用', san: '大', hit: (f) => FUSHA[SEASON(f)] === f.zhi }, { name: '木马杀', grade: '架马不用', san: '俗', hit: (f) => MUMA[m0(f)] === f.zhi, also: '《玉匣记》《永吉通书》《鳌头通书》' }],
-  famu: [{ name: '斧杀', grade: '大凶不用', san: '大', hit: (f) => FUSHA[SEASON(f)] === f.zhi }],
-  gaiwu: [
-    { name: '八风日', grade: '俗忌勿用', san: '俗', hit: (f) => BAFENG[SEASON(f)].includes(f.ganzhi), also: (f) => ((SEASON(f) === 0 && f.ganzhi === '丁巳') || (SEASON(f) === 2 && f.ganzhi === '丁亥') ? null : '《永吉通书》') },
-    { name: '丁巳赤帝死日', grade: '俗忌勿用', san: '俗', hit: (f) => f.ganzhi === '丁巳', also: '《鳌头通书》《选择》' },
-  ],
-  chaiwu: [{ name: '受死日', grade: '俗忌勿用', san: '俗', hit: shousi, also: '《选择》' }, { name: '太岁堆黄年', grade: '忌拆卸', san: '俗', hit: (f) => DUIHUANG.has(f.yearGanzhi) }],
-  anmen: [{ name: '灭门日', grade: '俗忌勿用', san: '俗', hit: (f) => MIEMEN[m0(f)] === f.zhi, also: '《鳌头通书》' }, { name: '安门周堂值争讼', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => menZt(f) === '争讼' }],
-  kaiye: [
-    { name: '受死日', grade: '大凶勿用', san: '大', hit: shousi },
-    { name: '亡赢失本', grade: '忌勿用', san: '俗', hit: (f) => WANGYING[m0(f)] === f.ganzhi, also: '《鳌头通书》' },
-    { name: '开市周堂值债木、争讼', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: `开市周堂值凶` },
-    SIFEI_VETO,
-  ],
-  anzao: [{ name: '丁日', grade: '俗忌勿用（彭祖百忌）', san: '俗', hit: (f) => f.gan === '丁', also: '《象吉通书》《选择》' }, { name: '修灶凶日', grade: '修灶凶', san: '俗', hit: (f) => [7, 15, 27].includes(f.lunarDay), also: '《选择》' }, SIFEI_VETO],
-  // 池塘、装机器两书相反的日子只提醒
-  kaitang: [{ name: '开日', grade: '从俗不用（与《玉匣记》宜开相反）', san: '制', act: 'note', hit: (f) => f.jianchu === '开' }, SIFEI_VETO],
-  anji: [{ name: '平日', grade: '俗忌勿用（与《玉匣记》宜平相反）', san: '制', act: 'note', hit: (f) => f.jianchu === '平' }, SIFEI_VETO],
-  chuanjing: [tuwang('《协纪辨方书》'), SIFEI_VETO],
-  kaigou: [tuwang('《协纪辨方书》')],
-  cangku: [tuwang('《协纪辨方书》'), SIFEI_VETO],
-  zuoce: [tuwang(null), SIFEI_VETO],
-  majiu: [pqItem, SIFEI_VETO, daolan('马'), { name: '马胎神', grade: '新造不忌', san: '制', hit: (f) => [2, 5, 6, 8].includes(f.monthNo), say: '马胎神占枋（新造不忌）' }],
-  niulan: [pqItem, SIFEI_VETO, daolan('牛'), taishen('牛', [2, 8], [])],
-  zhujuan: [pqItem, SIFEI_VETO, daolan('猪'), taishen('猪', [1, 2, 11, 12], [11])],
-  qinshe: [pqItem, SIFEI_VETO, daolan('鸡')],
-  yangzhan: [pqItem, SIFEI_VETO, daolan('羊'), taishen('羊', [1, 6, 12], [12])],
+  // D-0025 第 15 条：开沟、穿井的土王用事（本书放水、穿井表没列，第七期总说「四立前约十八日交土王用事后」；《协纪》开渠穿井同说）
+  kaigou: [{ name: '土王用事后', grade: '俗忌勿用', san: '俗', hit: (f) => f.tuWang, also: XJ }],
+  chuanjing: [{ name: '土王用事后', grade: '俗忌勿用', san: '俗', hit: (f) => f.tuWang, also: XJ }],
+  chaiwu: [{ name: '太岁堆黄年', grade: '忌拆卸', san: '俗', hit: (f) => DUIHUANG.has(f.yearGanzhi) }],
+  xiufang: [{ name: '太岁堆黄年', grade: '忌修方修填', san: '俗', hit: (f) => DUIHUANG.has(f.yearGanzhi) }],
+  // 安门周堂债木、争讼（书页 469「债木、争讼凶」；1.29.0 只做争讼，1.30.0 补债木；《永吉》门楼债不星日同说，但周堂类最多降一等）
+  anmen: [{ name: '安门周堂值债木、争讼', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: (f) => `安门周堂值「${menZt(f)}」` }],
+  kaiye: [{ name: '开市周堂值债木、争讼', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => menZt(f) === '债木' || menZt(f) === '争讼', say: '开市周堂值凶' }],
+  majiu: [daolan('马'), { name: '马胎神', grade: '新造不忌', san: '制', hit: (f) => [2, 5, 6, 8].includes(f.monthNo), say: '马胎神占枋（新造不忌）' }],
+  niulan: [daolan('牛'), taishen('牛', [2, 8], []), NIUSHEN],
+  zhujuan: [daolan('猪'), taishen('猪', [1, 2, 11, 12], [11])],
+  qinshe: [daolan('鸡')],
+  yangzhan: [daolan('羊'), taishen('羊', [1, 6, 12], [12])],
+  // 安葬月杀「三德可解」：逢天德、月德不降（D-0025 第 5 条）——见 CUSTOM
 };
+/** 表里那一行另有条件的（覆盖逐月格）。 */
+const CUSTOM: Record<string, Hit> = {
+  'anzang|月杀': (f) => '丑戌未辰'[m0(f) % 4] === f.zhi && !deShen(f).some((d) => d === '天德' || d === '月德'),
+  'gongde|鼓轮杀': (f) => cellsOf(JE['做功德'].items.find((x) => x.name === '鼓轮杀')!.months![m0(f)]).includes(f.ganzhi) || (GULUN_YEAR[Object.keys(GULUN_YEAR).find((k) => k.includes(f.yearZhi))!] ?? []).includes(f.ganzhi),
+};
+/** 鼓轮杀按年表（书页 575）。 */
+const GULUN_YEAR: Record<string, string[]> = (JILI as unknown as { events: Record<string, { nian: Record<string, Record<string, string[]>> }> }).events['做功德'].nian['鼓轮杀（俗忌勿用）'];
 
-/** 某事某天按《剋择讲义》三级：veto（不能用）、down（降一等）、notes（只提醒）。说明文字已写成页面用的白话。 */
-export function b050Of(event: EventId, f: DayFacts): { veto: string[]; down: string[]; notes: string[]; tips: string[]; solo: boolean } {
-  const items = event === 'anzang' || event === 'libei' ? ANZANG : itemsOf(event);
+const tableItems = new Map<string, Item[]>();
+function itemsOf(ev0: EventId, c: B5Ctx): Item[] {
+  // 做功德（ZHENGLI 16A-19）：祭祀拜神填了过世的人时按做功德整表
+  const ev: EventId | 'gongde' = ev0 === 'jisi' && c.wang ? 'gongde' : ev0;
+  const hit0 = tableItems.get(ev);
+  if (hit0) return hit0;
+  const tbl = SRC[ev];
+  const tname = Object.entries(JE).find(([, v]) => v.items === tbl)?.[0] ?? ev;
+  const tian = ev === 'fuzang';
+  const out: Item[] = [];
+  const cols = new Map<string, number>();
+  for (const it of tbl ?? []) {
+    if (SKIP.test(it.name) || it.grade === '说明' || !keep(ev, it)) continue;
+    if (/八座/.test(it.name) && it.kind === '年支' && (BAZUO_EV.has(ev as EventId) || ev === 'xietu' || ev === 'shigu')) continue; // 正八座另算
+    const n = norm(it.name);
+    const col = cols.get(it.name) ?? 0;
+    cols.set(it.name, col + 1);
+    const san = NOTE_ONLY.has(`${tname}|${it.name}`) || OPPOSITE[`${ev}|${n}`] ? '制' : it.name === '地空' ? '制' : sanOf(it.grade, tian);
+    if (!san) continue;
+    const custom = look(CUSTOM, ev, n);
+    const hit: Hit | null = custom ?? (it.months ? (f) => cellHit(it, f, col, tname) : ruleHit(it));
+    if (!hit) continue;
+    const prev = out.find((x) => x.name === n);
+    if (prev) { const h0 = prev.hit; prev.hit = custom ?? ((f, cc) => h0(f, cc) || hit(f, cc)); continue; } // 两栏合一条
+    out.push({
+      name: n, grade: it.grade, san, hit, also: look(ALSO, ev, n), act: look(ACT, ev, n),
+      say: SAY_EV[`${ev}|${n}`] ?? SAY[n],
+    });
+  }
+  if (BAZUO_EV.has(ev as EventId) || ev === 'xietu' || ev === 'shigu') out.push(ev === 'shigu' ? { ...bazuo('破土勿用'), san: '俗', act: undefined } : bazuo(tian ? '修添俱忌' : '大忌勿用'));
+  out.push(...(EXTRA[ev] ?? []));
+  if (ev === 'anmen') out.push(...ANKAN);
+  tableItems.set(ev, out);
+  return out;
+}
+/** 页面上的等级原词：去掉录文的校记（「印……（应为……）」「书页……」「……列合格」），只留书里的级别词。 */
+export const gradeShow = (g: string) => g.replace(/^印「[^」]*」（应为([^）]+)）$/, (_, x: string) => `俗忌${x}`).replace(/（[^）]*(书页|列|印|合格|格)[^）]*）/g, '').trim();
+const sayOf = (it: Pick<Item, 'name' | 'say'>, f: DayFacts, c: B5Ctx) => (typeof it.say === 'function' ? it.say(f, c) : it.say ?? it.name);
+/** 安砛（门前台阶、门槛石；书页 460–461）作安门附注（ZHENGLI 16C-11）：安门表没列、安砛表另忌的几样只提醒，不改安门等级。 */
+const ANKAN: Item[] = Q46T.ankan
+  .filter((it) => ['四离四绝', '真灭没', '月建日'].includes(norm(it.name)) || /^冰消瓦碎$/.test(it.name))
+  .reduce<Item[]>((acc, it) => {
+    const n = norm(it.name);
+    if (acc.some((x) => x.name === `安砛${n}`)) return acc;
+    const hit = it.months ? (f: DayFacts) => cellHit(it, f, 0, 'ankan') : ruleHit(it)!;
+    return [...acc, { name: `安砛${n}`, grade: it.grade, san: '制' as San, hit, tip: (f: DayFacts, c: B5Ctx) => `若同时安门前台阶（门砛），本书安砛另忌${sayOf({ name: n, say: SAY[n] }, f, c)}，书说${gradeShow(it.grade) || '即土府日'}，只提醒` }];
+  }, []);
+
+/** 某事某天按《剋择讲义》三级：veto（不能用）、down（降一等）、notes（只提醒）。说明文字已写成页面用的白话。c：办事地时区、填没填过世的人。 */
+export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: string[]; down: string[]; notes: string[]; tips: string[]; solo: boolean } {
+  const items = itemsOf(event, c);
   const veto: string[] = [];
   const down: string[] = [];
   const notes: string[] = [];
   const tips: string[] = [];
   let solo = true;
   for (const it of items) {
-    if (!it.hit(f)) continue;
+    if (!it.hit(f, c)) continue;
+    const nm = sayOf(it, f, c);
+    // 日月食（D-0026 第 4 条）：办事地看不见的不忌；办事地不在 16 个城市里的只提醒
+    if (it.name === '日月食') {
+      const es = eclipse(f, c);
+      if (es.some((e) => e.seen === null)) { tips.push(`这天有${es.map((e) => e.k).join('、')}，书说能看见的地方忌办（不见则不忌）；办事地能否看见请留意（只提醒）`); continue; }
+      if (!es.some((e) => e.seen)) continue;
+    }
     const also = typeof it.also === 'function' ? it.also(f) : it.also ?? null;
-    const act = it.act ?? sanji(it.san, also);
-    const nm = it.say ?? it.name;
-    if (act === 'veto') veto.push(also && it.san === '俗' ? `${nm}（本书${it.grade}，${also}同说）` : `${nm}（${it.grade}）`);
+    let act = it.act ?? sanji(it.san, also);
+    // 杨公忌综合评级已另降一等（D-0019 第 2 条），本书只说时不再降（同说照样不能用）
+    if (it.name === '杨公忌' && act === 'down') { tips.push(`这天逢杨公忌：本书也列为${gradeShow(it.grade)}，已按杨公忌降一等，不重复降`); continue; }
+    const g = gradeShow(it.grade);
+    if (act === 'veto') veto.push(also && it.san === '俗' ? `${nm}（本书${g}，${also}同说）` : `${nm}（${g}）`);
     // 他书也说、创始人定最多降一等的（安香周堂）：写明他书也说，「只这一部书说」不用（第十二轮回归 j2-4）
-    else if (act === 'down') { if (also) solo = false; down.push(also ? `${nm}（${also}也说，${it.grade}）` : `${nm}（${it.grade}）`); }
-    else if (it.tip) tips.push(it.tip(f));
+    else if (act === 'down') { if (also) solo = false; down.push(also ? `${nm}（${also}也说，${g}）` : `${nm}（${g}）`); }
+    else if (it.tip) tips.push(it.tip(f, c));
     else notes.push(nm);
   }
-  return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes)], tips, solo };
+  // 白虎、朱雀「麟宿符制」「凤宿符制」（ZHENGLI 16B-40）：这天正是麒麟日、凤凰日的，说一句已可制
+  const ssn = SEASON(f);
+  if (notes.some((n) => /虎/.test(n)) && '井尾牛壁'[ssn] === f.xiu) tips.push(`这天是麒麟日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢麒麟日可制白虎`);
+  if (notes.some((n) => /朱雀/.test(n)) && '危昴胃毕'[ssn] === f.xiu) tips.push(`这天是凤凰日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢凤凰日可制朱雀`);
+  // 罗天大退（ZHENGLI 16B-43）：书说「伪退」，闽广一带避，浙皖等地不忌
+  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：书说是「伪退」，合生旺进补就可用；闽广一带避，浙皖等地不忌（只提醒）');
+  // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：附葬祖坟填了坟的坐向才提醒（D-0026 第 5 条）
+  if (event === 'fuzang' && c.fen) tips.push(...zuoxiangNotes('fuzang', c.fen, c.jian, f).filter((x) => x.includes('古墓杀')));
+  return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes.filter((n) => !/大退/.test(n)))], tips: [...new Set(tips)], solo };
 }
 export const B050_BOOK = '《剋择讲义》';
 /** 综合评级「为什么」里的两句（server/zonghe.ts）；src/domain/plain.ts tierTrace 按句尾「，不宜」「，降一等」认。 */
@@ -293,46 +493,93 @@ export const b050Note = (b: ReturnType<typeof b050Of>) => [
   ...(b.notes.length ? [`${B050_BOOK}：这天逢${b.notes.join('、')}，书说可以制化或只是两书说法相反，只提醒（等级不变）`] : []),
   ...b.tips.map((t) => `${B050_BOOK}：${t}`),
 ];
+/** 今日页、详情的一句（D-0026 第 4 条）：「这天有月全食（北京能看见）」；看不见的也说一句，不改等级。 */
+export function eclipseSay(date: string, zone = BEIJING): string | null {
+  const es = eclipseOn(date, zone);
+  if (!es.length) return null;
+  const known = es[0].seen !== null;
+  const city = known ? cityName(zone) : '';
+  return `这天有${es.map((e) => e.k).join('、')}${known ? (es.some((e) => e.seen) ? `（${city}能看见）` : `（${city}看不见）`) : ''}`;
+}
 
-// ---------------------------------------------------------------- 时辰（D-0025 第 9 条）
+// ---------------------------------------------------------------- 时辰（D-0025 第 9 条；1.30.0 第 1 条「按事忌的时辰」）
 const HOUR_GAN0: Record<string, number> = { 甲: 0, 己: 0, 乙: 2, 庚: 2, 丙: 4, 辛: 4, 丁: 6, 壬: 6, 戊: 8, 癸: 8 };
 /** 五鼠遁时干。 */
 export const hourGan = (dayGan: string, i: number) => '甲乙丙丁戊己庚辛壬癸'[(HOUR_GAN0[dayGan] + i) % 10];
+/** 地兵时（五鼠遁见庚）：书页 396「见庚地兵勿动土」，破土表 555「大忌破土、修坟」，动土平基表「庚时不用」；附葬祖坟要破土，同修坟。 */
+const DIBING = new Set<EventId>(['dongtu', 'pingji', 'pochou', 'shigu', 'gaizang', 'fuzang']);
+/** 天兵时（五鼠遁见丙）：竖柱上梁表「大凶勿用」（445，竖柱与上梁同表，照表也算竖柱）；入殓「吉不能抵制」（550）。 */
+const TIANBING = new Set<EventId>(['shangliang', 'shuzhu', 'rulian']);
 /** 这件事这个时辰按《剋择讲义》另忌（判凶，日子等级不变）。i：子时 0 … 亥时 11。 */
 export function b050Hour(event: EventId, dayGan: string, dayZhi: string, i: number): string | null {
   const g = hourGan(dayGan, i);
-  if ((event === 'dongtu' || event === 'pochou' || event === 'shigu') && g === '庚') return '地兵时（五鼠遁见庚）：《剋择讲义》大忌动土、破土';
-  if ((event === 'shangliang' || event === 'rulian') && g === '丙') return `天兵时（五鼠遁见丙）：《剋择讲义》${event === 'rulian' ? '入殓忌，吉不能抵制' : '大忌上梁'}`;
+  if (DIBING.has(event) && g === '庚') return `地兵时（五鼠遁见庚）：《剋择讲义》大忌${event === 'gaizang' || event === 'fuzang' ? '破土、修坟' : event === 'pingji' ? '动土平基' : '动土、破土'}`;
+  if (TIANBING.has(event) && g === '丙') return `天兵时（五鼠遁见丙）：《剋择讲义》${event === 'rulian' ? '入殓忌，吉不能抵制' : '大忌竖柱上梁'}`;
   if (event === 'kaiye' && (g === '壬' || g === '癸')) return '截路空（五鼠遁见壬癸）：《剋择讲义》俗忌开市';
   if (event === 'xietu' && ZHI[(ZHI.indexOf(dayZhi) + 11) % 12] === ZHI[i]) return '天狗下食时（日支前一位）：《剋择讲义》谢土俗忌';
   return null;
 }
 
-// ---------------------------------------------------------------- 当天回避（D-0025 第 18 条）
+// ---------------------------------------------------------------- 当天回避（D-0025 第 18 条；1.30.0 加除灵周堂 16B-37）
 const ZTD = ZT as unknown as {
   六十日的呼之人: { day: Record<string, string[]> };
   移柩周堂: Record<'大月' | '小月', Record<string, { zhi: string; ji: boolean; bi: string }>>;
+  除灵周堂: Record<'大月' | '小月', Record<string, { zhi: string; ji: boolean; bi: string }>>;
 };
-const HUIBI_EV = new Set<EventId>(['rulian', 'chubin', 'anzang']);
+const HUIBI_EV = new Set<EventId>(['rulian', 'chubin', 'anzang', 'chuling']);
 /**
  * 当天回避（只在师傅的日课单上印；家庭版详情只提一句、不点名，见 server/almanac.ts）：
- * 六十日的呼之人（书页 567，入殓、移柩、安葬之时少避片刻）；安葬掩土时太岁压某几岁（568）；出殡移柩周堂值谁、谁回避（570–571）。
+ * 六十日的呼之人（书页 567，入殓、移柩、安葬之时少避片刻）；安葬掩土时太岁压某几岁（568）；出殡移柩周堂、除灵周堂值谁、谁回避（570–571、590–591）。
  */
 export function huibiOf(event: EventId, f: DayFacts): string[] {
   if (!HUIBI_EV.has(event)) return [];
-  const act = event === 'rulian' ? '入殓' : event === 'chubin' ? '起棺移柩' : '下葬';
   const out: string[] = [];
-  const dh = ZTD.六十日的呼之人.day[f.ganzhi];
-  if (dh?.length) out.push(`${dh.join('、')}年生的人${act}那一刻少避片刻（的呼）`);
+  if (event !== 'chuling') {
+    const act = event === 'rulian' ? '入殓' : event === 'chubin' ? '起棺移柩' : '下葬';
+    const dh = ZTD.六十日的呼之人.day[f.ganzhi];
+    if (dh?.length) out.push(`${dh.join('、')}年生的人${act}那一刻少避片刻（的呼）`);
+  }
   if (event === 'anzang') out.push('掩土时七、十六、二十五、三十四、四十三、五十二岁的人避片刻（太岁压；以后每九年一轮）'); // 原书后两数印作六十七、七十六（校勘只留在文档，R-YXJ-1S0-018）
-  if (event === 'chubin') {
-    const z = ZTD.移柩周堂[f.lunarMonthDays === 30 ? '大月' : '小月'][LUNAR[f.lunarDay]];
-    if (z) out.push(z.ji ? '移柩周堂值「亡」：大吉，不必回避（停柩在厅堂才论）' : `移柩周堂值「${z.zhi}」：${z.bi.replace(/^仙命之/, '过世的人的')}（停柩在厅堂才论）`);
+  if (event === 'chubin' || event === 'chuling') {
+    const tb = event === 'chubin' ? ZTD.移柩周堂 : ZTD.除灵周堂;
+    const z = tb[f.lunarMonthDays === 30 ? '大月' : '小月'][LUNAR[f.lunarDay]];
+    const nm = event === 'chubin' ? '移柩周堂' : '除灵周堂';
+    const where = event === 'chubin' ? '（停柩在厅堂才论）' : '';
+    if (z) out.push(z.ji ? `${nm}值「亡」：大吉，不必回避${where}` : `${nm}值「${z.zhi}」：${z.bi.replace(/^仙命之/, '过世的人的')}${where}`);
+  }
+  return out;
+}
+/**
+ * 师傅核对单上的资料（ZHENGLI 16B-41、16C-05；只印核对单，不改判定）：
+ * 安后土吉凶方（书页 595–596，以坟坐山为主）；大月建（620，「大忌修方、修坟」，逆布九宫）、小月建（621，「到此一宫杀小儿」）。
+ * 震宫杀月（621–623，单忌上梁）与罗天退月（620）书里只给丙寅年一例、推法要再核，这一版不印（R-YXJ-1T0-009）。
+ */
+const GONG = ['', '坎（北）', '坤（西南）', '震（东）', '巽（东南）', '中宫（屋子中间）', '乾（西北）', '兑（西）', '艮（东北）', '离（南）'];
+const GONG_NO: Record<string, number> = { 坎: 1, 坤: 2, 震: 3, 巽: 4, 中: 5, 乾: 6, 兑: 7, 艮: 8, 离: 9 };
+const ZTX = ZT as unknown as { 安后土吉凶方: { shan: Record<string, Record<string, { fang: string; ji: boolean }>> }; 小月建: { yang: string[]; yin: string[] } };
+export function ziliaoOf(event: EventId, f: DayFacts, fen?: string): string[] {
+  const out: string[] = [];
+  if (fen && (event === 'anzang' || event === 'libei' || event === 'fuzang')) {
+    const k = Object.keys(ZTX.安后土吉凶方.shan).find((x) => x.includes(fen));
+    const t = k ? ZTX.安后土吉凶方.shan[k] : undefined;
+    if (t) {
+      const ji = Object.values(t).filter((x) => x.ji && x.fang !== '○').map((x) => x.fang);
+      out.push(`安后土（坟前土地公）：坐${fen}山宜安在${ji.join('、')}方，其余方位不取，忌丑方（与后土相冲）（《剋择讲义》）`);
+    }
+  }
+  if (event === 'gaizang' || event === 'xiufang' || event === 'fuzang' || event === 'shengji') {
+    const start = '子午卯酉'.includes(f.yearZhi) ? GONG_NO.艮 : '辰戌丑未'.includes(f.yearZhi) ? GONG_NO.中 : GONG_NO.坤;
+    const big = (((start - f.monthNo) % 9) + 9) % 9 + 1;
+    const small = ('子寅辰午申戌'.includes(f.yearZhi) ? ZTX.小月建.yang : ZTX.小月建.yin)[f.monthNo - 1];
+    out.push(`本月大月建在${GONG[big]}：《剋择讲义》大忌在这一方修方、修坟（新地、新葬及别事不忌）`);
+    out.push(`本月小月建在${GONG[GONG_NO[small]]}：《剋择讲义》说到此一宫忌动（伤小儿）`);
   }
   return out;
 }
 /** 家庭版详情那一句（不点名年龄、生年）。 */
 export const HUIBI_HOME = '老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，请师傅看）';
+/** 除灵的家庭版那一句（D-0026，16B-37）。 */
+export const HUIBI_HOME_CHULING = '老规矩：除灵当天按「除灵周堂」，有一位亲属要在门外、堂后或房里回避片刻（各家讲究不同，请师傅看）';
 
 // ---------------------------------------------------------------- 过世的人（D-0025 第 10、11 条）与坐向专忌（第 16 条）
 type Xm = Record<string, string>;
@@ -341,12 +588,14 @@ const XMT = (XM as unknown as { xianming: Record<string, Xm> }).xianming;
 export const saodiOf = (wang: string): string[] => [XMT[wang]?.扫地空亡1, XMT[wang]?.扫地空亡2].filter(Boolean);
 /** 亡命仙命表（书页 562–566）的某一栏。 */
 export const xianming = (wang: string): Xm | undefined => XMT[wang];
+/** 寿生坟寿木年全忌（书页 610–614）：在世的人的生年一栏。 */
+export const shoumuMing = (gz: string): Xm | undefined => (XM as unknown as { shoumu: { ming: Record<string, Xm> } }).shoumu.ming[gz];
 
 // 坐向专忌（D-0025 第 16 条）：《剋择讲义》第十、十一期各山诸杀表（./data/B050-24shan.json），填了坐向才提醒，不改等级。
 const SHAN24 = (KZ24 as unknown as { shan: { shan: string; sha: Record<string, string> }[] }).shan;
 const GZ = (s: string): string[] => [...(s.match(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g) ?? [])];
 const JIAZI = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + ZHI[i % 12]);
-const ZANG_FEN = new Set<EventId>(['anzang', 'gaizang', 'libei']);
+const ZANG_FEN = new Set<EventId>(['anzang', 'gaizang', 'libei', 'fuzang']);
 /** event 的坐向 shan（房子或坟）逢本山专忌的日子；jian：四维山兼向（「兼丑未」）；wang：过世的人的生年干支（刺穴、丧坑看）。 */
 export function zuoxiangNotes(event: EventId, shan: string, jian: string | undefined, f: DayFacts, wang?: string): string[] {
   const s = SHAN24.find((x) => x.shan === shan)?.sha;
@@ -371,6 +620,11 @@ export function zuoxiangNotes(event: EventId, shan: string, jian: string | undef
       if (ny && cx === ny) out.push(`${head}刺穴杀（过世的人纳音${ny}），书说取分金相生、吉多可用`);
       if ((s.丧坑 ?? '').replace('忌仙命', '').includes(wang[1])) out.push(`${head}丧坑（逝者生年地支为${wang[1]}），书说俗忌丧葬`);
     }
+  }
+  // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：只附葬祖坟看（D-0026 第 5 条）
+  if (event === 'fuzang') {
+    const gm = /^(\S+) (年|月)/.exec((s.古墓杀 ?? '').trim());
+    if (gm && gm[1].includes(gm[2] === '年' ? f.yearZhi : f.monthZhi)) out.push(`${head}古墓杀（${gm[1]}${gm[2]}），书说忌在祖坟旁附葬`);
   }
   return out;
 }

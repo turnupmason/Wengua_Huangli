@@ -33,7 +33,8 @@ import { suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
 import { openAccount } from './AccountSheet';
-import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
+import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
+import { shangmaSay } from '../domain/shangma';
 
 type Judged = AlmanacJudgedData;
 
@@ -150,7 +151,7 @@ export function holidayDefault(): HolidayRegion | '' {
 }
 type HolOf = (date: string) => Holiday | null;
 /** 丧葬类：日历上大凶也用灰色，不用红（第四轮 L-03，k23：满屏红叉压力大）。 */
-const SANG = new Set<string>(EVENT_GROUPS.find((g) => g.label === '丧葬')?.ids ?? []);
+const SANG = new Set<string>(EVENT_GROUPS.filter((g) => g.label === '丧葬' || g.label === '修坟寿材').flatMap((g) => g.ids));
 /** 签过的分享链接（链接＋新人＋我家 → 签名），本页打开期间复用。 */
 const SIGNED = new Map<string, Promise<string>>();
 /** 链接里只有孩子的生肖时（D-0022 第 32 点）：取最近一个这个生肖的年（孩子多在 12 岁以内）。 */
@@ -288,6 +289,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const kidName = kid ? kid.name || '孩子' : linkGz ? `属${animalOf(linkGz[1])}的孩子` : '';
   /** 写进网址、分享链接的「为谁办」。 */
   const whoToken = linkGz ? linkWho! : whoAsk && !unpicked ? tokenOf(whoIdx) : undefined;
+  // 1.30.0（D-0026 第 6 条）：做寿材的上马杀日要实际岁数，只在手机上用「我家」存的生日算（选了另一位就按另一位）
+  const livingBirth = LIVING_EV.has(event) && !unpicked ? (whoIdx === -2 ? (wifeLead(jia) ? jia.birth : jia.nvBirth) : leadBirth(jia)) : undefined;
+  const livingWho = whoIdx === -2 ? adultNames[1] : jia.single ? '你' : adultNames[0];
   const owners0 = kidGz ? { [kidGz[0]]: kidName, [kidGz[1]]: kidName, 事主: kidName } : xzOwners(zhu, jia.single || whoIdx === -2 || FOR_WHO.has(event) || !!wangGz);
   // 第六轮 B-15、C-05：婚嫁、订婚的六十女、埋儿杀按新娘出生年看，永远写新娘（「我家」那一对写上新娘的称呼），不跟以谁为主走
   // 第七轮 u3（fix15 T2）：婚嫁、订婚看的就是「我家」这一对时，两位就是主事的人——冲到他们已算进等级，不当「不主事的家人只提醒」；
@@ -1524,7 +1528,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {bedLink && <p className="alm-src">{bedLink}；入宅、安床想一起排，可以在「日课单」做入宅日课。</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}
             {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jia.kids?.find((k) => k.birth > todayStr)?.birth} />}
-            {!selEarly && <DayDetail xph={xph} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, small: FOR_WHO.has(event) || event === 'chuxing', xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : '推荐时辰没有按大门朝向排（没选店铺）') : undefined} />}
+            {!selEarly && <DayDetail xph={xph} shangma={shangmaSay(event, livingBirth, selected, livingWho)} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, small: FOR_WHO.has(event) || event === 'chuxing', xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : '推荐时辰没有按大门朝向排（没选店铺）') : undefined} />}
           </>
         ) : filteredEmpty ? (
           <p className="alm-empty-detail">本月没有符合筛选的日期，请换个月份或取消筛选。{bedLink}</p>
@@ -1866,7 +1870,7 @@ function TaishenNote({ date, event, due }: { date: string; event: string; due?: 
 /** win：这件事的推荐时段（hourWindow）；door：开业、签约的时辰按哪家店的大门排（D-0021 第 20 点）。 */
 /** share：分享用分享人的口吻（第五轮 E-03）；small：考试、理发这类小事，冲煞句不叫人请择日师（E-09）。 */
 /** chongSaid：落地页顶上已说了这天冲属×（snapChongLine），详情「留意」不再说第二遍（第三次回归 t2，fx3 照实记录②）。 */
-function DayDetail({ date, event, previewTier, couple, zhu, member, judged, lockShown, entError, owners, whoLine, who, jiaWord = '你家', share, win, door, shop, xph, chongSaid, whoNote, leads = [], landingHs }: { previewTier?: string; landingHs?: string[]; leads?: string[]; whoNote?: string; chongSaid?: boolean; xph?: (d: Judged) => string[]; date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; entError?: boolean; placeName?: string; owners: Record<string, string>; whoLine?: string; who?: string; jiaWord?: string; share?: { jiaWord: string; owners: Record<string, string>; small: boolean; xph?: string[]; taishen?: boolean; grave?: boolean; kid?: boolean; fam?: string }; win?: string; door?: string; shop?: string }) {
+function DayDetail({ shangma, date, event, previewTier, couple, zhu, member, judged, lockShown, entError, owners, whoLine, who, jiaWord = '你家', share, win, door, shop, xph, chongSaid, whoNote, leads = [], landingHs }: { shangma?: string; previewTier?: string; landingHs?: string[]; leads?: string[]; whoNote?: string; chongSaid?: boolean; xph?: (d: Judged) => string[]; date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; entError?: boolean; placeName?: string; owners: Record<string, string>; whoLine?: string; who?: string; jiaWord?: string; share?: { jiaWord: string; owners: Record<string, string>; small: boolean; xph?: string[]; taishen?: boolean; grave?: boolean; kid?: boolean; fam?: string }; win?: string; door?: string; shop?: string }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
   const key = member ? `${date}:${ev ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple, zhu));
@@ -2034,6 +2038,8 @@ function DayDetail({ date, event, previewTier, couple, zhu, member, judged, lock
           {lateCau && <p className="alm-state is-error">{/凶/.test(levelText(j!)) ? lateCau.replace(/^只有[^：]+能用：/, `这天${levelText(j!) === '大凶' ? '很' : ''}不宜办；`).replace(/里能用的只有/, '里相对好一点的只有') : lateCau}</p>}
           {/* 第七轮 C1（x18、x16）：海外按当地钟点的等级和北京不同的，结论下面直说，就近给「改按北京时间」 */}
           <TzDiffNote text={tzDiffSay(tierOf(j), j.tzDiff)} />
+          {/* 1.30.0（D-0026 第 6 条）：做寿材逢上马杀日（手机上按生日算），标不能用 */}
+          {shangma && <p className="alm-state is-error">{shangma}</p>}
           {/* 第五轮 F-05：考试、看病日子定了的，不劝人另挑 */}
           {/* 第七轮 J14：夫妻家没选「为谁办」（通用结论），这天冲到夫妻一位的 */}
           {whoNote && <p className="alm-why-note">{whoNote}</p>}

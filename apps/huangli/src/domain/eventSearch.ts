@@ -178,6 +178,11 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[
   { words: ['合寿木开生坟'], to: ['shoumu', 'shengji'], note: '做寿材和修生基已分开择日，请选要办的事' },
   { words: ['寿材', '寿木', '棺材', '做寿材', '合寿木'], to: ['shoumu'] },
   { words: ['生基', '寿坟', '生坟', '修生基', '开生坟', '寿域'], to: ['shengji'] },
+  // 1.30.0（D-0026 第 5 条）：灵屋两件、附葬祖坟、修方各有入口
+  { words: ['灵屋', '糊灵屋', '烧灵屋', '糊灵厝', '灵厝', '纸厝', '纸屋', '烧纸屋', '烧灵厝', '化灵屋', '烧厝'], to: ['hulingcuo', 'rulingcuo'], note: '纸扎灵屋焚化看「烧灵屋（糊灵厝）」；安放到位看「安灵屋（入灵厝）」' },
+  { words: ['入灵厝', '安灵屋', '安灵厝', '入厝灵屋'], to: ['rulingcuo'] },
+  { words: ['附葬', '附葬祖坟', '添葬', '合葬', '傍附而葬', '葬祖坟'], to: ['fuzang', 'anzang'], note: '葬在祖坟旁边（同一处坟地添葬）看「附葬祖坟」；另起新坟看「安葬」' },
+  { words: ['修方', '修一方', '修一角', '局部修缮', '修房子一角', '修一面墙'], to: ['xiufang', 'zhuangxiu'], note: '只修房子某一方位看「修方」；屋里整体装修看「室内装修」' },
   { words: ['新床', '换床', '买床'], to: ['anchuang'] },
   // fix16 E-03j：床挪位置也按安床
   { words: ['搬床', '挪床', '移床', '换床位'], to: ['anchuang'], note: '古书里没有「{q}」：床挪个位置、换个房间放，按「安床」看' },
@@ -341,6 +346,10 @@ export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   shigu: ['捡骨', '启攒'],
   libei: ['立墓碑', '竖碑'],
   anling: ['安灵位', '安牌位'],
+  hulingcuo: ['烧灵屋', '糊灵厝'],
+  rulingcuo: ['安灵屋', '入灵厝'],
+  fuzang: ['附葬', '添葬'],
+  xiufang: ['修方', '局部修缮'],
   chengfu: ['成服', '戴孝'],
   gaizang: ['迁葬', '修坟'],
   zaizhong: ['栽种作物', '种花木'],

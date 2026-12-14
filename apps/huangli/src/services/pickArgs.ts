@@ -9,7 +9,9 @@ import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz,
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 // 第七轮 x9、k23（fix14 K11）：穿耳洞大人小孩都可能办，改为「为谁办」可选自己或已出生的孩子
-export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner']); // 第四轮 B-54：学手艺也可选
+export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner', 'shoumu', 'shengji']); // 第四轮 B-54：学手艺也可选；1.30.0：做寿材、修生基可选给哪位大人做
+/** 做寿材、修生基是给在世的人做的（1.30.0，D-0026 第 6 条）：按「为谁办」选的那位大人（没选按「我家」本人）算，不问过世的人、不列孩子。 */
+export const LIVING_EV = new Set<EventId | 'all'>(['shoumu', 'shengji']);
 /** 家里有孩子时默认按孩子的（第四轮 B-15，m4：入学、应试默认「自己」）。 */
 export const KID_FIRST = new Set<EventId | 'all'>(['ruxue', 'kaoshi']);
 /** 上学、考试、学手艺：「为谁办」不列不满三岁的孩子（第五轮 B-40：列出 10 天大的婴儿）。 */
@@ -17,9 +19,9 @@ export const SCHOOL = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'xueyi']);
 /** 新人生肖只用在婚嫁、订婚（第五轮 B-02、E-26：带进搬家的请求、考试的复制文字）。 */
 export const COUPLE_EVENTS = new Set<EventId | 'all'>(['jiaqu', 'dinghun']);
 /** 丧葬（与 server/xiangzhu.ts ZANG 同）：可填坟的坐山、过世的人的生日（第四轮 B-25、B-26）。 */
-export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji']);
+export const ZANG_EVENTS = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji', 'hulingcuo', 'rulingcuo', 'fuzang']);
 /** 成服戴孝、除灵在家里办，不看坟的坐山（1.27.0，D-0023 第 7 点；1.28.0 加入殓、出殡、祭祀；同 server/xiangzhu.ts FEN_NO）。 */
-export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling', 'rulian', 'chubin', 'jisi', 'anling']);
+export const FEN_NO_EV = new Set<EventId | 'all'>(['chengfu', 'chuling', 'rulian', 'chubin', 'jisi', 'anling', 'hulingcuo', 'rulingcuo']);
 /** 祭祀拜神（头七、做七）也可填过世的人的生日（1.28.0，D-0024 第 6 点）：填了以亡命为主；不填照旧按「我家」。不算丧事页（不问坟、不按日子先后）。 */
 export const WANG_EVENTS = new Set<EventId | 'all'>([...ZANG_EVENTS, 'jisi']);
 /** 准备结婚的一对，一个人去办的事只看本人（1.28.0，D-0024 第 18 点）：签约、出行这类；婚嫁、搬家、安床等两个人的事仍两人都看。 */
@@ -41,7 +43,7 @@ export function readLocal<T>(k: string): T | null {
 export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; };
 /** 这件事「为谁办」能选的孩子。 */
 /** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
 /** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
 export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
   if (!t) return null;
@@ -112,8 +114,8 @@ export function pickArgs(i: PickInput) {
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
   const kidGz = kid ? yearGz(kid.birth) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
-  const zang = ZANG_EVENTS.has(event);
-  const wangEv = WANG_EVENTS.has(event);
+  const zang = ZANG_EVENTS.has(event) && !LIVING_EV.has(event);
+  const wangEv = WANG_EVENTS.has(event) && !LIVING_EV.has(event);
   const wangGz = wangEv && i.wangBirth ? yearGz(i.wangBirth) : undefined;
   // 开业、签约只按店铺的大门朝向排时辰，没选店铺就不按朝向（D-0021 第 20 点），不拿住家的朝向顶
   const famZhu = zhuFor(i.placeShan ? { ...jia, shan: i.placeShan } : shopHour(event) ? { ...jia, shan: undefined } : jia, event);

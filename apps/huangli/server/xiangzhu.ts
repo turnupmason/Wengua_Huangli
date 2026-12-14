@@ -10,7 +10,7 @@ import { Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
 import { nianZibai, xingOf, type DayFacts } from './yuxiaji';
-import { saodiOf, xianming, zuoxiangNotes } from './b050';
+import { saodiOf, shoumuMing, xianming, zuoxiangNotes } from './b050';
 import type { EventId, Zhu } from '../src/domain/almanacShared';
 
 export type { Zhu };
@@ -150,6 +150,15 @@ function renming(event: EventId, wang: string, f: DayFacts): ['veto' | 'minor' |
   if (x.入地空亡 === f.ganzhi) out.push([zang ? 'minor' : 'note', `入地空亡（过世的人的生年忌这天，《剋择讲义》：诸空亡只忌安葬）${tail}`]);
   if (x.三刑 && x.三刑.includes(f.zhi)) out.push(['note', `三刑：这天和过世的人的生年相刑（《剋择讲义》说取三合、六合、贵人可化，只提醒）`]);
   if (x.回头贡杀 && [...x.回头贡杀].every((z) => [f.yearZhi, f.monthZhi, f.zhi].includes(z))) out.push(['note', `回头贡杀：过世的人的生年忌年月日时${x.回头贡杀}三字全，这天年月日已全（只提醒）`]);
+  // 1.30.0（ZHENGLI 16A-05，D-0026；R-YXJ-1T0-007）：箭刃全、冷地空亡、禄去空亡书都说可以制化——只提醒，只看安葬（书页 566「诸空亡只忌安葬」）
+  if (zang) {
+    const jr = [...(x.箭刃 ?? '')];
+    const seen = jr.filter((z) => [f.yearZhi, f.monthZhi, f.zhi].includes(z));
+    if (jr.length === 2 && seen.length === 2) out.push(['note', `箭刃全：过世的人的生年忌${jr.join('、')}两字全见，这天年月日已全（书说宜太阳、贵人或三合六合化解，只提醒）`]);
+    else if (jr.length === 2 && seen.length === 1) out.push(['note', `箭刃：过世的人的生年忌${jr.join('、')}两字全见，这天年月日已见${seen[0]}，下葬的时辰勿取${jr.find((z) => z !== seen[0])}时（单见可化，只提醒）`]);
+    if ([x.冷地空亡1, x.冷地空亡2, x.冷地空亡3].includes(f.ganzhi)) out.push(['note', '冷地空亡：过世的人的生年忌这天（书说只忌日不忌时；下葬前在墓穴里先焚化金帛或草把再进葬就吉，只提醒）']);
+    if (x.禄去空亡 === f.ganzhi) out.push(['note', '禄去空亡：过世的人的生年忌这天（书说取禄位的时辰或用禄位填实可以化解，只提醒）']);
+  }
   return out;
 }
 /** 月家三煞（《协纪辨方书》卷六）：寅午戌月在亥子丑，亥卯未月在申酉戌，申子辰月在巳午未，巳酉丑月在寅卯辰。 */
@@ -159,11 +168,46 @@ const YUE_SANSHA_EV = new Set<EventId>(['xiuzao', 'anzang']);
 const XIAOMIE: [number, number, string, string][] = [[3, 7, '庚', '坤'], [8, 12, '丁', '震'], [13, 17, '甲', '兑'], [18, 22, '辛', '乾'], [23, 27, '丙', '巽'], [28, 2, '乙', '艮']];
 const inSeg = (d: number, a: number, b: number) => (a <= b ? d >= a && d <= b : d >= a || d <= b);
 
+/** 给在世的人做的丧葬事（D-0026 第 6 条）：做寿材、修生基。 */
+const LIVING = new Set<EventId>(['shoumu', 'shengji']);
+const JIAZI60 = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + ZHI[i % 12]);
+/** 寿命建破魁罡年（书页 609）：从本命地支起遊魂顺行到太岁，遊魂、黄泉、催尸、灭魂四年（相隔三位）。 */
+export const jianpoYear = (gz: string, yearZhi: string) => (ZHI.indexOf(yearZhi) - ZHI.indexOf(gz[1]) + 12) % 12 % 3 === 0;
+const JIANPO_NAME = ['遊魂', '黄泉', '催尸', '灭魂'];
+/** 上马杀年（书页 615）：岁数（虚岁）一岁巳、二岁午、三岁未、四岁申四宫轮，值午为上马杀——岁数除四余二；60 是 4 的倍数，只凭生年与当年干支就能算。 */
+export const shangmaYear = (gz: string, yearGz: string) => ((JIAZI60.indexOf(yearGz) - JIAZI60.indexOf(gz) + 60) % 60 + 1) % 4 === 2;
+/**
+ * 做寿材、修生基按在世的人的生年（D-0026 第 6 条；《剋择讲义》书页 609–616）：
+ * 建破魁罡年「大忌开生坟、合寿木」、上马杀年「单忌合寿木」——不能用；寿生坟寿木年全忌（610–614，60 命 × 9 栏，书题「全忌」无大字）照俗忌降一等；合寿木杀方只提醒。
+ * 上马杀日要实际岁数，服务器不收生日，在手机上算（src/domain/shangma.ts）。10 岁以下书未说，不判（这里凭干支看不出几十岁，按年份 mod 4 算）。
+ */
+function shoumuOf(event: EventId, gz: string, f: DayFacts): ['veto' | 'minor' | 'note', string][] {
+  const out: ['veto' | 'minor' | 'note', string][] = [];
+  if (jianpoYear(gz, f.yearZhi)) out.push(['veto', `寿命建破魁罡年（今年${f.yearZhi}年逢本命起「${JIANPO_NAME[(ZHI.indexOf(f.yearZhi) - ZHI.indexOf(gz[1]) + 12) % 12 / 3]}」，《剋择讲义》大忌开生坟、合寿木）`]);
+  if (event === 'shoumu' && shangmaYear(gz, f.yearGanzhi)) out.push(['veto', '上马杀年（今年岁数逢上马杀，《剋择讲义》大忌合寿木，修生基不拘）']);
+  const x = shoumuMing(gz);
+  if (!x) return out;
+  const yd = [f.yearZhi, f.monthZhi, f.zhi];
+  const hits = [
+    x.日时相冲 === f.zhi && `日冲本命（${f.zhi}日）`,
+    x.日时三杀 === f.zhi && `日逢本命三杀（${f.zhi}日）`,
+    x.日犯三刑 && x.日犯三刑.includes(f.zhi) && `日犯本命三刑（${f.zhi}日）`,
+    x.箭刃双全 && [...x.箭刃双全].every((z) => yd.includes(z)) && `箭刃双全（年月日见${[...x.箭刃双全].join('、')}）`,
+    x.回头贡杀 && [...x.回头贡杀].every((z) => yd.includes(z)) && `回头贡杀（年月日${x.回头贡杀}三字全）`,
+    x.日犯三合 && x.日犯三合.includes(f.zhi) && `日犯三合（${f.zhi}日）`,
+    x.日月入墓 && (x.日月入墓 === f.zhi || x.日月入墓 === f.monthZhi) && `日月入墓（${x.日月入墓}）`,
+    x.本命忌日 === f.ganzhi && '本命忌日（日柱与生年同干支）',
+  ].filter((v): v is string => !!v);
+  if (hits.length) out.push(['minor', `寿生坟寿木年全忌：${hits.join('、')}（《剋择讲义》按做的那位的生年，只这一部书说，降一等）`]);
+  if (event === 'shoumu' && x.合寿木杀方) out.push(['note', `合寿木杀方：做寿材的地方避开${x.合寿木杀方}（《剋择讲义》）`]);
+  return out;
+}
 /** 某日某事的相主扶山。ming：本命生年干支（婚嫁传女命）。 */
 export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, ming0?: string): XiangzhuResult {
   const cls = classOf(event, zhu);
   // 1.27.0（D-0023 第 6 点）：丧事填了过世的人按过世的人看（wang）；只填主祭的人（gz）的，冲主祭只提醒
-  const wang = cls === '葬事' && !!zhu.wang && gzOk(zhu.wang);
+  // 1.30.0（D-0026 第 6 条）：做寿材、修生基是给在世的人做，按在世的那位（为谁办选的，没选按「我家」本人）算，不按过世的人（AI 推定，请创始人确认）
+  const wang = cls === '葬事' && !LIVING.has(event) && !!zhu.wang && gzOk(zhu.wang);
   const ming = ming0 ?? (wang ? zhu.wang : NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz);
   const r: XiangzhuResult = { cls, veto: [], minor: [], good: [], notes: [], ming: false, fushan: false, mingGood: false, shanGood: false, score: 0 };
   let w = 0;
@@ -181,10 +225,13 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     // 1.29.0（D-0025 第 11 点，R-YXJ-1S0-011）：按过世的人的生年（《剋择讲义》仙命表，书页 547、562–566）。安葬：寸土无光不选，真三杀、入地空亡降一等，三刑、回头贡杀只提醒；
     // 其他丧事这几样都只提醒，诸空亡只忌安葬（书页 566「破土、竖碑则不论」）
     if (wang) for (const x of renming(event, ming, f)) (x[0] === 'veto' ? r.veto : x[0] === 'minor' ? r.minor : r.notes).push(x[1]);
+    if (LIVING.has(event)) for (const x of shoumuOf(event, ming, f)) (x[0] === 'veto' ? r.veto : x[0] === 'minor' ? r.minor : r.notes).push(x[1]);
     // 1.27.0（D-0023 第 5、6 点）：主祭的人、孝子被冲只提醒；过世的人天克地冲不选，只是地支相冲的安葬降一等（古书安葬忌冲亡命）
-    if (cls === '葬事' && !wang) { if (chong(f.zhi, mz)) r.notes.push(`只提醒：日支${f.zhi}冲${who}本命${mz}${tkdc ? `（${ming}命与日柱${f.ganzhi}天克地冲）` : ''}`); }
+    if (LIVING.has(event)) { /* 冲本命等照寿木全忌（shoumuOf），不另说 */ }
+    else if (cls === '葬事' && !wang) { if (chong(f.zhi, mz)) r.notes.push(`只提醒：日支${f.zhi}冲${who}本命${mz}${tkdc ? `（${ming}命与日柱${f.ganzhi}天克地冲）` : ''}`); }
     else if (tkdc) r.veto.push(`${who}${ming}命与日柱${f.ganzhi}天克地冲`);
-    else if (cls === '葬事') { if (chong(f.zhi, mz)) (WANG_DOWN.has(event) ? r.minor : r.notes).push(`${WANG_DOWN.has(event) ? '' : '只提醒：'}日支${f.zhi}冲${who}本命${mz}`); }
+    // 1.30.0（ZHENGLI 16B-23）：入殓冲过世的人只提醒，照《剋择讲义》加「能避就避」
+    else if (cls === '葬事') { if (chong(f.zhi, mz)) (WANG_DOWN.has(event) ? r.minor : r.notes).push(`${WANG_DOWN.has(event) ? '' : '只提醒：'}日支${f.zhi}冲${who}本命${mz}${event === 'rulian' ? '（《剋择讲义》说宜斟酌避用，能避就避）' : ''}`); }
     else {
       // 主事人当天冲生肖：山重降一等，其余否决（同 1.20.0；创始人 2026-12-07 确认「丈夫仍不选，只妻子降等」）
       if (chong(f.zhi, mz)) (cls === '山重' ? r.minor : r.veto).push(`日支${f.zhi}冲${who}本命${mz}`);

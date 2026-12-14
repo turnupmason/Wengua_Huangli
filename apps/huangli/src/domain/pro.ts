@@ -167,7 +167,7 @@ export interface FinalItem {
   /** 「师傅自填」也是旧定稿里所有填了的时辰（当时不分来源）。 */
   hourSource: '推荐' | '师傅自填' | '未选';
   /** 定稿时规则给出的判语（待考证项为 null）。 */
-  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe' | 'huibi'> | null;
+  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe' | 'huibi' | 'ziliao'> | null;
   note: string;
   /** 客户单上印的理由（最多两条，师傅可删改；第三轮 G-09 起存；旧定稿没有，按快照里的判语取建议）。 */
   clientReasons?: string[];
@@ -349,7 +349,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         hour: ch.hour?.trim() ?? '',
         dateSource: it.ruleEvent && !ch.custom ? '规则候选' : '师傅自定',
         hourSource: ch.hour?.trim() ? (ch.hourFrom === 'pick' ? '推荐' : '师傅自填') : '未选',
-        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe, ...(j.huibi ? { huibi: j.huibi } : {}) } : null,
+        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe, ...(j.huibi ? { huibi: j.huibi } : {}), ...(j.ziliao ? { ziliao: j.ziliao } : {}) } : null,
         note: ch.note?.trim() ?? '',
         clientReasons: ch.reasons ? ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) : defaultReasons(c, it.id, ch, j),
         ...(ch.hour?.trim() && ch.hourNote ? { hourNote: ch.hourNote } : {}),
@@ -961,6 +961,13 @@ export function wedOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'z
 /**
  * 某一项定在 date 会和已定的哪几项先后反了（第五轮 G-07：候选卡标出「早于装修开工（1月5日）」「晚于开业（2月26日）」）。只标，不删候选、不改排序。
  */
+/** 婚嫁日课安床日与嫁娶日日支相冲互查（1.30.0，ZHENGLI N8「按建议执行」；《剋择讲义》上册书页 100–102「新床大忌冲嫁日」），只提醒。 */
+export function chongClash(type: KeTypeId, itemId: string, date: string, dateOf: (itemId: string) => string | undefined): string[] {
+  const other = type === 'marriage' && (itemId === 'anchuang' || itemId === 'jiaqu') ? (itemId === 'anchuang' ? 'jiaqu' : 'anchuang') : '';
+  const d = other && dateOf(other);
+  const zz = '子丑寅卯辰巳午未申酉戌亥';
+  return d && (zz.indexOf(dayGz(date)[1]) + 6) % 12 === zz.indexOf(dayGz(d)[1]) ? [`和${shortLabel(type, other)}（${md(d)}）日支相冲：《剋择讲义》说新床大忌冲嫁日，请另挑一天（只提醒）`] : [];
+}
 export function orderClash(type: KeTypeId, itemId: string, date: string, dateOf: (itemId: string) => string | undefined): string[] {
   return pairsOf(type).flatMap(([a, b, same]) => {
     const other = itemId === a ? b : itemId === b ? a : '';

@@ -70,7 +70,7 @@ const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.inclu
 // 第五轮 H-01：认亲结拜（会亲友）、考试、学手艺也算常见
 const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'kaoshi', 'caiyi', 'qiuyi', 'muyu', 'jiebai', 'xueyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
-const isSang = (label: string) => groupOf(label) === '丧葬';
+const isSang = (label: string) => groupOf(label) === '丧葬' || groupOf(label) === '修坟寿材';
 /**
  * 宜栏按常用程度排：常用事（COMMON 的次序）在前，其次别的，再次丧葬，农事畜牧最后；同一档照原来的好坏次序（第三轮 H-03、H-04：
  * 填了「我家」后宜项变多、安葬排到最前；总评说「宜搬家」，前 8 项里却找不到）。
@@ -504,6 +504,8 @@ export function plainLine(s0: string): string {
   if ((m = /^(\S+?)日在《([^》]+)》之列；(.+)$/.exec(s))) return `这天（${m[1]}日）在${yxjBook(m[2])}的名单里；${plainLine(m[3])}`;
   if ((m = /^(\S+?)日不在《(.+?)》(\S*?)之列(，亦非(.+))?$/.exec(s))) return `这天（${m[1]}日）不在${yxjBook(m[2])}${m[3] ? `的${m[3].replace(/、/g, '、')}` : ''}名单里${m[5] ? `，也不是${m[5]}` : ''}`;
   if ((m = /^(.+?)不在《(.+?)》之列$/.exec(s))) return `这天（${m[1]}）不在${yxjBook(m[2])}的名单里`;
+  // 1.30.0（ZHENGLI 16B-44）：门光星半吉的几天
+  if ((m = /^(.+?)不在《(.+?)》之列（《剋择讲义》作半吉，从权可用）$/.exec(s))) return `这天（${m[1]}）不在${yxjBook(m[2])}的名单里；《剋择讲义》把这几天算半吉，不得已时可以用`;
   if ((m = /^(正|二|三|四|五|六|七|八|九|十|十一|十二)月宜(.+)日$/.exec(s))) return `${m[1]}月宜用${m[2]}日`;
   if ((m = /^(\S+?)日既非(.+?)，亦非(.+?)（(.+?)宜(.+)）$/.exec(s))) return `这天既不是${m[2]}，也不是${m[3]}，而${m[4]}要用${m[5]}`;
   if ((m = /^(\S+?)日非(.+?)，亦非(.+)$/.exec(s))) return `这天不是${m[2]}，也不是${m[3]}`;

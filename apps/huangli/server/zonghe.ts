@@ -54,7 +54,8 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 /** level：该日《玉匣记》专项判定；dz：该事的诸书对照。 */
 /** zhu：事主生年干支与住宅坐山（1.15.0 相主扶山，D-0011）；没填照六票评级。 */
 /** relax：婚嫁的降等项前几项不算（只给全年视图列「降一等也能办的周末」作参考，1.23.0 F-06；判定一律传 0）。 */
-export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
+/** opt.ui：页面上的那件事（新名字沿用旧判定的入口，《剋择讲义》按它自己的表，1.30.0）；opt.zone：办事地时区（日月食、真灭没，D-0026 第 3、4 条）。 */
+export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0, opt: { ui?: EventId; zone?: string } = {}): AlmanacZonghe {
   // 婚嫁：填了双方生肖时直接看新人（1.20.0，D-0018）——冲、刑新人生肖封顶凶；婚凶年、妨翁姑等月降一等。
   // 订婚定亲也看双方冲、刑（1.25.0，D-0021 第 12 点），不看婚凶年、忌月。
   // 1.25.0（D-0021 第 23 点，F-44）：只知道一方的，只看这一方（coupleChecks 里另一方的各条不算）
@@ -102,7 +103,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const base = tier;
   // 1.29.0（D-0025 第 1 条，R-YXJ-1S0-001）：《剋择讲义》三级——大忌、俗忌另有一部书同说的不能用（封顶凶），只这本书说的俗忌降一等（同一天几样也只降一等），可制只提醒。
   // 和新人冲刑同一层算（src/domain/plain.ts tierTrace 按「，不宜」「，降一等」认）
-  const b5 = b050Of(event, f);
+  const b5 = b050Of(opt.ui ?? event, f, { ...(opt.zone ? { zone: opt.zone } : {}), ...(zhu?.wang ? { wang: true } : {}), ...(zhu?.fen ? { fen: zhu.fen, jian: zhu.jian } : {}) });
   if (hun?.veto.length || b5.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
   // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
   else {
@@ -187,13 +188,13 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
  * 以及比按新月多犯的几条（《玉匣记》所忌、「我家」不宜、新人冲刑）。日子本身仍全天按新月（D-0006 不动），这里只给时辰与提醒用。
  * 婚嫁没填新人生肖的不算（返回 null）。
  */
-export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Couple, f: DayFacts = dayFacts(date)) {
+export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Couple, f: DayFacts = dayFacts(date), opt: { ui?: EventId; zone?: string } = {}) {
   const jie = jieInHours(date);
   if (!jie || (event === 'jiaqu' && !couple)) return null;
   const old = oldMonthFacts(f, jie.name);
   const zOf = (g: DayFacts) => {
     const j = judge(event, date, couple, g);
-    return { j, z: zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple) };
+    return { j, z: zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple, 0, opt) };
   };
   const now = zOf(f);
   const was = zOf(old);
