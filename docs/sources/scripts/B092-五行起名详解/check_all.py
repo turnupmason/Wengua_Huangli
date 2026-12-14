@@ -45,6 +45,46 @@ def s1():
     ok('页脚：PDF 228 页＝无页码 7 页＋目录 3 页＋正文书页 218 页；书页 1–220 只缺 179、219，无重页')
 
 
+# ---- S2：盘点第五节逐页覆盖表（2026-12-14 加） ----
+def s2():
+    md = (ROOT / 'docs/sources/books/B092.md').read_text(encoding='utf-8')
+    rows = re.findall(r'^\| p(\d{3}) \| ([^|]+) \| ([^|]+) \|', md, re.M)
+    pages = [int(p) for p, _, _ in rows]
+    assert pages == list(range(1, 229)), '覆盖表页号不是 p001–p228 各一行'
+    for p, sy, text in rows:
+        f = footer(int(p))
+        want = '附页' if int(p) >= 225 else ('—' if f is None or isinstance(f, tuple) else str(f))
+        assert sy.strip() == want, (p, sy, want)
+        assert '已录' in text or '无知识点' in text, (p, text[:30])
+    miss = re.findall(r'^\| （无） \| (\d+) \| ([^|]+)\|', md, re.M)
+    assert [int(m) for m, _ in miss] == [179, 219] and all('需补扫' in t for _, t in miss), miss
+    n_kong = sum('已录' not in t for _, _, t in rows)
+    ok(f'覆盖表：PDF 228 行不缺不重、书页栏与页脚换算一致；已录 {228 - n_kong}、无知识点附页 {n_kong}；原书缺书页 179、219 两行标「需补扫」；漏页 0')
+
+
+# ---- S6：疑误表 books/B092/yiwu.md（2026-12-14 加） ----
+YIWU_CLASS = [('据他书', '据他书'), ('据本书', '据本书他处'), ('据文意', '据本书他处'), ('据推算', '据推算'),
+              ('两说并存', '两说并存'), ('无从核定', '无从核定'), ('照形核定', '看图照形定字'), ('核定不误', '核定不误')]
+
+
+def s6():
+    t = (ROOT / 'docs/sources/books/B092/yiwu.md').read_text(encoding='utf-8')
+    rows = re.findall(r'^\| (Y\d{3}) \|.*\| ([^|]+) \|$', t, re.M)
+    assert [r[0] for r in rows] == [f'Y{i:03d}' for i in range(1, 119)], '编号不连续'
+    cnt = {}
+    for no, concl in rows:
+        assert not re.search(r'待核|待人工|照录待|^\s*$', concl), (no, concl[:30])
+        first = re.search(r'\*\*([^*]+)\*\*', concl)
+        assert first, (no, '结论无粗体类别')
+        k = next((v for pre, v in YIWU_CLASS if first.group(1).startswith(pre)), None)
+        assert k, (no, first.group(1))
+        if k == '无从核定' and no not in ('Y002', 'Y003'):
+            assert re.search(r'已看|已收|B0\d\d|书未|不可补', concl), (no, '无从核定未写看过哪些书')
+        cnt[k] = cnt.get(k, 0) + 1
+    ok(f'疑误表：Y001–Y118 共 {len(rows)} 条，每条有结论类别 {cnt}')
+    return cnt
+
+
 # ---- S5 各表 ----
 def c81():
     d = J('B092-81shu.json')
@@ -223,6 +263,8 @@ def s9():
 
 def main():
     s1()
+    s2()
+    s6()
     lv81 = c81()
     cganzhi()
     cwuge(lv81)
