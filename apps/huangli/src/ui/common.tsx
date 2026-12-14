@@ -1029,14 +1029,20 @@ export function TzDiffNote({ text, lead = '' }: { text: string; lead?: string })
 const zones = cityZones();
 export function ZoneSelect() {
   const [error, setError] = useState(false);
+  const current = chosenZone();
+  // 不同浏览器列出的 IANA 别名可能不同，要保留已保存的有效值。
+  const options = current && !zones.includes(current)
+    ? [current, ...zones.filter(zone => cityName(zone) !== cityName(current))]
+    : zones;
   return <label className="work-zone">办事地时区
-    <select value={chosenZone() ?? ''} onChange={e => {
+    <select aria-label="办事地时区" value={current ?? ''} onChange={e => {
       if (setZone(e.target.value)) location.reload();
       else setError(true);
     }}>
       <option value="">跟随设备 · {cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}</option>
-      {zones.map(zone => <option key={zone} value={zone}>{cityName(zone)} · {zone}</option>)}
+      {options.map(zone => <option key={zone} value={zone} title={zone}>{cityName(zone)}</option>)}
     </select>
+    {current && <small dir="ltr">{current}</small>}
     {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
   </label>;
 }
