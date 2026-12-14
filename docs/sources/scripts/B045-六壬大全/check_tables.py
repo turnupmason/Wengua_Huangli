@@ -85,6 +85,27 @@ chk(not bad, f'知识稿表每行格数与表头相同（不符 {len(bad)} 行�
 mm = ss['月神煞']
 arr = [v['正月至十二月'] for v in mm.values() if v.get('正月至十二月')]
 chk(all(len(a) == 12 for a in arr), f'月神煞 {len(arr)} 条按月展开者皆十二格（另 {len(mm) - len(arr)} 条为文字排法，未展开）')
+# 7 卷之一總鈐（刻本 p13–p17 逐格）
+zq = J('B045-zongqian.json'); cs = zq['格']
+chk(len(cs) == 720 and len({(c['日'], c['干上神']) for c in cs}) == 720 and {c['日'] for c in cs} == set(J60), '總鈐 720 格：六十日各干上十二神，不重不漏')
+chk(all(c['干上神'] == Z[(Z.index(JI[c['日'][0]]) + c['天盘进位']) % 12] for c in cs), '總鈐干上神＝寄宫天盘进位所得')
+up = lambda x, o: Z[(Z.index(x) + o) % 12]
+seq = lambda s, o: len(s) == 3 and s[1] == up(s[0], o) and s[2] == up(s[1], o)
+FREE = ('伏吟', '自任', '自信', '昴星', '别责', '无依')  # 这些取法中末不按天盘逐位
+bad = [f'{c["日"]}干上{c["干上神"]}' for c in cs if not seq(c['推算'], c['天盘进位']) and not any(k in c['取法'] for k in FREE) and c['取法'] != '八专']
+chk(not bad, f'推算三传除伏吟、昴星、别责、八专、井栏外皆逐位相连（不合 {bad}）')
+rule = {'合': lambda c: c['印本'] == c['推算'], '标签误': lambda c: c['印本'] == c['推算'],
+        '并存': lambda c: c['印本'] == c.get('B044见机察微'),
+        '中末倒': lambda c: c['印本'] == c['推算'][0] + c['推算'][2] + c['推算'][1],
+        '脱字': lambda c: len(c['印本']) == 2 and c['推算'].startswith(c['印本']),
+        '误字': lambda c: len(c['印本']) == 3 and sum(a != b for a, b in zip(c['印本'], c['推算'])) == 1,
+        '异': lambda c: len(c['印本']) == 3 and c['印本'] not in (c['推算'], c.get('B044见机察微')),
+        '缺': lambda c: c['印本'] == '', '墨钉': lambda c: '□' in c['印本'], '不清': lambda c: '□' in c['印本']}
+badk = [f'{c["日"]}干上{c["干上神"]}·{c["类"]}' for c in cs if c['类'] not in rule or not rule[c['类']](c)]
+chk(not badk, f'印本与推算的关系与所标之类相符（不符 {badk}）')
+chk(all(c.get('结论') for c in cs if c['类'] != '合'), '印本与推算不同的格皆有结论')
+chk(sorted(zq['需补扫']) == sorted(f'{c["刻本"]} 干上{c["干上神"]}组 {c["日"]}' for c in cs if c['类'] == '不清'), '需补扫清单与「不清」格一致')
+info.append('總鈐逐格：' + '　'.join(f'{k} {v}' for k, v in zq['统计'].items()) + f'；需补扫 {len(zq["需补扫"])} 格：' + '；'.join(zq['需补扫']))
 print('通过', len(ok)); [print('  ✓', m) for m in ok]
 print('说明'); [print('  ·', m) for m in info]
 print('错误', len(err)); [print('  ✗', m) for m in err]

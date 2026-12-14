@@ -1,7 +1,7 @@
 # B045《六壬大全》补齐：择日条与现行判定逐条比对（S7）
 
 > 2026-12-14，Claude（AI）。**AI 录入整理；创始人 2026-12-06 授权默认审定。** 只记录、不改代码；不同的等创始人逐条决定，确认后才改软件（CLAUDE.md 第四节）。
-> 现行依据：`apps/huangli/server/` 当前提交（规则集 yuxiaji-compat@1.29.0）。本书段号＝交付 docx 段落序号（0 起），表值见 [data/B045-chujun.json](../../sources/data/B045-chujun.json)、[B045-shensha.json](../../sources/data/B045-shensha.json)（自检 `check_tables.py` 52 项全过）。
+> 现行依据：`apps/huangli/server/` 当前提交（规则集 yuxiaji-compat@1.29.0）。本书段号＝交付 docx 段落序号（0 起），表值见 [data/B045-chujun.json](../../sources/data/B045-chujun.json)、[B045-shensha.json](../../sources/data/B045-shensha.json)（自检 `check_tables.py` 58 项全过）。
 > 影响天数：2025-01-01～2028-12-31 共 1461 天，脚本 `docs/sources/scripts/B045-六壬大全/s7-impact.ts`（命中天数；命中日里各事现行综合等级，「好日」＝现行上吉／次吉的「事×日」，若本书凶日改判为忌，这些最可能降等）。月份按节气月（本书「正月」＝寅月），天乙绝气、六穷按农历日。
 > 本书性质：大六壬占课书。择日条目只有卷一神煞表、卷四卷五「出军凶日」（兵家）与卷十二十恶大败一句。旧版对照见 [B045.md](../../sources/books/B045.md) 四节与 ZHENGLI 第九节，本表逐条对到代码、实算天数。
 
