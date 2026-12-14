@@ -71,4 +71,4 @@ jie=立冬 | sun_at_printed=氐4 | datong_day1=氐4 | diff_day1=0
 jie=大雪 | sun_at_printed=尾7 | datong_day1=尾7 | diff_day1=0
 ## cross_big
 zhongqi=谷雨 | gong=酉 | boundary=胃4 | sun_at_printed=娄6 | datong_day1=娄8 | diff_day1=2 | after_printed=後9日0 | boundary_offset=9 | diff=0.0
-note: PDF 45–46 太阴过宫图环内逐日日数格（约三百格）未逐格录，见盘点「未完」
+note: PDF 45–46 太阴过宫图环内逐日日数格见 B011-kx-j01-taiyin-richan
