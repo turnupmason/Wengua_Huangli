@@ -19,6 +19,9 @@ IN_JSON = {
     'p225': 'B080-peihun:pei_hun_nian', 'p226': 'B080-peihun:pei_hun_nian', 'p227': 'B080-peihun:pei_hun_nian', 'p228': 'B080-peihun:pei_hun_nian',
 }
 IN_JSON.update({f'p{n:03d}': 'B080-shensha' for n in range(169, 193)})
+# 表的来源：默认「原书表」；整理者自编的索引／汇总表不是原书的表（不对图）；原书是逐句或段落、逐页稿整理成表的另注
+KIND = {('p056', '#'): '整理者索引（非原书表）', ('p122', '#'): '整理者索引（非原书表）', ('p230', '#'): '整理者汇总（非原书表）',
+        ('p204', '本人日干'): '原书段落整理成表', ('p205', '本人日干'): '原书段落整理成表'}
 
 def cells(line):
     return [c.strip() for c in line.strip().strip('|').split('|')]
@@ -40,7 +43,8 @@ def extract():
                 while j < len(lines) and lines[j].startswith('|'):
                     rows.append(cells(lines[j])); j += 1
                 tables.append({'id': f'T{len(tables) + 1:03d}', 'page': page, 'file': fn, 'caption': cap, 'head': head, 'rows': rows,
-                               'in_json': IN_JSON.get(page, '')})
+                               'in_json': IN_JSON.get(page, ''),
+                               'kind': KIND.get((page, head[0]), '原书断语逐句整理成表' if head[0] == '#' or head[:2] == ['条件', '易患'] else '原书表')})
                 i = j; continue
             if ln.strip() and not ln.startswith('|'): cap = re.sub(r'^[\s\-*#]+', '', ln).strip()[:120]
             i += 1
@@ -96,7 +100,7 @@ def txt(tables):
     o = ['# B080《八字合婚》逐页稿全部表格（机读版 B080-biao.json）',
          '# AI 录入整理；创始人 2026-12-06 授权默认审定；本文件由 docs/sources/scripts/B080-八字合婚/build_biao.py 从同名 .json 生成，勿手改', '']
     for t in tables:
-        o.append(f'## {t["id"]} {t["page"]}｜{t["caption"]}' + (f'（已收 {t["in_json"]}）' if t['in_json'] else ''))
+        o.append(f'## {t["id"]} {t["page"]}｜{t["caption"]}｜{t["kind"]}' + (f'（已收 {t["in_json"]}）' if t['in_json'] else ''))
         o.append('  ' + '｜'.join(t['head']))
         o += ['  ' + '｜'.join(r) for r in t['rows']]
         o.append('')
