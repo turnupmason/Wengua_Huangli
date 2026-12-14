@@ -1,14 +1,143 @@
-# 古籍补齐第 7 批状态（B080、B081、B083、B084、B086）
+# 古籍补齐第七批 状态 — 2026-12-14（更新）
 
-分支 `claude/guji-b7-a3952a`，2026-12-14。因账号额度换号，主会话要求中途停下；四个子代理在写作中途被停，下列 WIP 状态据工作树实际文件写，**未经核验**。
-通用做法见 `docs/sources/BUQI-BRIEF.md`、`STANDARD.md`；子代理通用说明副本在主会话笔记夹 `guji-b7-common-brief.md`（要点：书在 `Desktop\Huangli\Recorded\`，Downloads 同名文件 sha256 相同只记一行；脚本放新建 `docs/sources/scripts/<书号>-<书名>/`；每份 json 配同名 .txt；疑误四选一结论；candidates 写 `<书号>-buqi.md`）。
+分支 `claude/guji-b7-a3952a`。本文件汇总本批各书盘点「按 STANDARD 逐项」一节，数字均照盘点抄录，盘点未写的注「盘点未记」。验收线见 `docs/sources/STANDARD.md`。本版替换同名文件此前的 WIP 交接内容（旧内容见 Git 历史）。
+创始人 2026-12-14 决定：缺的书与补扫不再补。
+状态标记：AI 录入整理；创始人 2026-12-06 授权默认审定。
 
-| 书 | 状态 | 提交 | 已有（WIP 里） | 还差（S 项） | 下一步从哪接 |
-|---|---|---|---|---|---|
-| B086 解梦大全 | **已达标**（主会话核：check.py 通过，抽 PDF p241 对图 10 条全合） | 45e86ab | 象征 932、上篇 170、目录 1102、逐页 311、与 B097 对照 84，各 json＋txt；疑误 76 条核定 | 无。仅 S10 版本字段属全体通病（主会话统一） | — |
-| B080 八字合婚 | WIP | 见下一个 WIP 提交 | 盘点第一节 S1 已改（Recorded、Downloads 重复、页脚 239 页逐页核）；第三、四节对现行 1.29.0 改写；5 份 json 已补 .txt；脚本 `scripts/B080-八字合婚/`（render、footer_montage、txt_and_check、impact.ts） | S5 自检结果未写进盘点；**S6 疑误（子代理称 110 条）逐条结论表未写入**（停在「追加大节」前）；S7 `candidates/B080-buqi.md` 未建；「按 STANDARD 逐项」「BOOKS/AUDIT 应改为」两节未写 | 先跑 `txt_and_check.py`、`impact.ts` 看结果；再逐页看 knowledge/bazi/B080/逐页-*.md 的疑点写 S6 表；写 buqi 候选与末两节 |
-| B081 中华择吉 | WIP | 同上 | 3 份旧 json 补 .txt；新录 10 章 json＋txt（ch01–ch10）；脚本 `scripts/B081-中华择吉/`（render、s1_folio、s2_coverage、build、check、s7_impact.ts） | 盘点 B081.md 未改（S1 位置、S2 覆盖核数、S5 结果、S6 疑误、逐项、BOOKS/AUDIT 节都未写）；S7 impact 脚本刚写未跑，`candidates/B081-buqi.md` 未建 | 跑 s1_folio、s2_coverage、check.py，把结果写进盘点；跑 s7_impact.ts 写 buqi；S6 逐条 |
-| B083 择吉术 | WIP | 同上 | 补 .txt 3 份；新表 6 份（biao-1/2/3）；`xieji-fulu.json` 修正；`check.py` 跑过「未过项：无」（`check-result.txt`、与 B007 互核 `cmp-result.txt`）；`knowledge/qimen/B083-奇门异同.md`（45 行）；知识库第 2 篇门光星一节改 | 盘点 B083.md 未改（S1、S2、S5 结果、**S6 存疑约 53 条逐条结论**、逐项、BOOKS/AUDIT）；奇门异同需核是否逐处写全；`candidates/B083-buqi.md` 未建 | 核 `B083-奇门异同.md` 完整性；逐条核 53 条存疑；写盘点各节与 buqi |
-| B084 择吉通书 | WIP | 同上 | `books/B084/yiwu.md`（1808 行疑误）、`selfcheck.md`（83 行）；`B084-rili.json`（tsv 转）、`B084-tables-buqi.json`；脚本 build_tables_buqi、rili_to_json、s1_footers、selfcheck.cjs | **jiri、tables、tables-buqi、rili 的 .txt 都还没生成**；盘点 B084.md 未改（第三节仍按 1.10.0 对照）；`candidates/B084-buqi.md` 未建；yiwu 是否每条有结论待核 | 写 txt 生成脚本；跑 selfcheck.cjs；核 yiwu 结论；盘点按 1.29.0 改写并加逐项、BOOKS/AUDIT 节 |
+本批 5 本：B080、B081、B083、B084、B086（据 `git log origin/claude/guji-b7-a3952a..HEAD` 各提交改动的 `docs/sources/books/*` 核，与原状态文件所列相同；无非 Bxxx 编号的新书）。
 
-另：Downloads 有 `《解梦灵书》.pdf`（三份同字节，63 页）未登记，不在本批范围，请主会话另派。
+## 一、逐书逐项
+
+### B080《八字合婚》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓（BOOKS.md 主表缺行，见盘点第十节） |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓（书目卡「版本」字段属全体通病，由主会话统一加，GAP-20261214） |
+| 疑误 | 113 条：据本书他处或他书改作／补 38、据本书他处或他书定读法 21、两说并存 10、原书不误或非疑误 12、无从核定 32；另录入改正 28 格（10 张表，非原书疑误） |
+| 规则候选 | `docs/rules/candidates/B080-buqi.md`，16 条（不同 4、一致 9、核过不作候选 3），建议改等级 0（不同 4 条都建议不改或只提醒） |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B080-八字合婚/txt_and_check.py`（77 项）；另 `python3 -X utf8 -P -E docs/sources/scripts/B080-八字合婚/build_biao.py`（9 项）、`node docs/sources/scripts/B080-八字合婚/yiwu_check.cjs apps/huangli`（11 项），合计 97 项全过 |
+| 补扫或缺卷 | 无（盘点：原书无缺页，不需补扫）（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `docs/sources/books/B080.md`「九、按 STANDARD 逐项」 |
+
+### B081《中华择吉》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓（BOOKS.md 主表缺行，见盘点末节） |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓（版本字段同全体通病，主会话统一处理） |
+| 疑误 | 145 行（笔记 122 行＋对图所得 23 行）。笔记 122 行按行计（一行可含几种）：含「改作」83、「两说并存」19、「核定不误／核定原书未收」21、「无从核定」27；对图所得 23 行（改 81 格）分录入改正、补校记两类，各几行盘点未记 |
+| 规则候选 | `docs/rules/candidates/B081-buqi.md`，不同 27 条（Q1–Q27）、一致 7 项；建议改等级 1 条（Q1 祈福补甲子＝大吉），其余只加提醒／维持／不采／两说并列 |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B081-中华择吉/check.py`（87 项通过、0 未过） |
+| 补扫或缺卷 | 无（盘点：原书缺页需补扫：无）（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `docs/sources/books/B081.md`「按 STANDARD 逐项」 |
+
+### B083《择吉术（白话解）》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓（BOOKS 主表行待主会话补，见盘点第十一节） |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓（版本字段待主会话统一加） |
+| 疑误 | `books/B083/yiwu.md` 318 行；结论计数（按结论计，一行可含几处）：改作 336、核定不误 72、两说并存 28、无从核定 50、非疑误 32 |
+| 规则候选 | `docs/rules/candidates/B083-buqi.md`，17 条（Z1–Z17），一致 13 项；建议改等级 0 |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B083-择吉术/check.py`（C1–C12 各项 OK，「未过项：无」） |
+| 补扫或缺卷 | 无（盘点：原书无缺页，不需补扫）（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `docs/sources/books/B083.md`「十、按 STANDARD 逐项（2026-12-14）」 |
+
+### B084《择吉通书 1984—2043》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓（BOOKS.md 待主会话按盘点末节补行） |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓（候选待创始人决定） |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓ |
+| 疑误 | `books/B084/yiwu.md` 1 764 条：据本书他处 1 682、据他书 17、两说并存 41、无从核定 24 |
+| 规则候选 | `docs/rules/candidates/B084-buqi.md`，10 条（Q01–Q10），建议改等级 0（全部建议不改判定；Q01、Q09 可在说明里加一句） |
+| 自检命令 | `node docs/sources/scripts/B084-择吉通书/selfcheck.cjs`（约 5–6 分钟，写 `books/B084/selfcheck.md` 与 `yiwu.md`）；人读版 `python3 -X utf8 -P -E docs/sources/scripts/B084-择吉通书/build_txt.py` |
+| 补扫或缺卷 | 无（盘点：无从核定 24 条不涉择日判定，不需补扫）（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `docs/sources/books/B084.md`「按 STANDARD 逐项」 |
+
+### B086《解梦大全》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓（BOOKS 主表行待主会话补，见盘点第八节） |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓（核过 0 条，本书无择日内容） |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓（版本字段待主会话统一加；写法建议见盘点第六之二节第 8 条） |
+| 疑误 | 76 条：改 34（其中据本书他处改 4）、两说并存 19、原书如此 17、无从核定 6 |
+| 规则候选 | `docs/rules/candidates/B086-buqi.md`，核过 0 条（`zeri_scan.py` 命中 37 处逐处判过，都不是择日条），建议改等级 0 |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B086-解梦大全/check.py`（「自检通过」） |
+| 补扫或缺卷 | 无（盘点无此类记载）（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `docs/sources/books/B086.md`「七、按 STANDARD 逐项（2026-12-14）」 |
+
+## 二、本批今天的提交
+
+- `73b1969e` B083《择吉术》补齐：356 页覆盖、奇门异同补至 40 行、9 份表 json+txt（355 表）、疑误 318 行逐条定结论、候选 17 条（改等级 0）逐日实算
+- `78707867` B081 章表 131 张逐格对图（4274 格，改 81 格涉 26 表，记疑误 Y-g1–g23）；旧三份 json 由 old3_cover.py 从章表重出逐格相等
+- `2afb4ff8` B080 新抽表逐格对图：39 张原书表 1768 格全对原图，录入改正 28 格；3 张整理者自编表标 kind
+- `73a687e3` B084《择吉通书》按统一标准补齐：页脚 484 页核、覆盖断言、四表 .txt、疑误 1764 条四选一结论、对照改 1.29.0、候选 Q01–Q10 逐日实算
+- `dc6a6d11` B081《中华择吉》补齐：页码逐页核、覆盖 257/257、疑误 122 行定结论、五痕与 B013 互核、候选 27 条逐日实算、盘点重写
+- `4134749b` B080《八字合婚》补齐：页脚 280 页核、逐页稿 280 页、抽出全部 89 张表、疑误 113 条定结论、候选 16 条对照
+- `00761235` B086《解梦大全》独立复核：S1–S9 复核通过，补 candidates/B086-buqi.md（核过 0 条）与择日用语排查脚本
+
+## 三、本批规则候选文件清单
+
+| 文件 | 书 | 条数 | 建议改等级 | 状态 |
+|---|---|---|---|---|
+| `docs/rules/candidates/B080-buqi.md` | B080 | 16（不同 4、一致 9、不作候选 3） | 0 | 等创始人在 ZHENGLI 合并时逐条决定 |
+| `docs/rules/candidates/B081-buqi.md` | B081 | 不同 27（Q1–Q27）、一致 7 | 1（Q1） | 等创始人在 ZHENGLI 合并时逐条决定 |
+| `docs/rules/candidates/B083-buqi.md` | B083 | 17（Z1–Z17）、一致 13 | 0 | 等创始人在 ZHENGLI 合并时逐条决定 |
+| `docs/rules/candidates/B084-buqi.md` | B084 | 10（Q01–Q10） | 0 | 等创始人在 ZHENGLI 合并时逐条决定 |
+| `docs/rules/candidates/B086-buqi.md` | B086 | 0（核过 0 条） | 0 | 无需裁决 |
+
+## 四、BOOKS.md／AUDIT.md 应改
+
+- B080 → `books/B080.md` 第十节「BOOKS.md／AUDIT.md 应改为……（主会话合并时改）」
+- B081 → `books/B081.md` 末节「BOOKS.md／AUDIT.md 应改为」
+- B083 → `books/B083.md` 第十一节「BOOKS.md／AUDIT.md 应改为」（另含转他书 B007、B043 两条）
+- B084 → `books/B084.md` 末节「BOOKS.md／AUDIT.md 应改为……」
+- B086 → `books/B086.md` 第八节「BOOKS.md／AUDIT.md 应改为」
+
+## 五、尚未达标项汇总
+
+无。各盘点 S1–S10 均记 ✓／达标。附注（盘点记为达标但另有待办，不属未达标）：
+- S1：五本的 BOOKS.md 主表行均待主会话照第四节所指各节补。
+- S10：B080、B081、B083、B086 书目卡「版本」字段属全体通病，待主会话统一加。
