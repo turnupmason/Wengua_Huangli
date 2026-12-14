@@ -64,6 +64,7 @@ for t in tables:
     if not (83 <= t['pdf'] <= 94): continue
     for r in t['rows']:
         cells = [strip_note(c) for c in r]
+        cells[0] = re.sub(r'〔[^〕]*〕', '', r[0]).replace('[?]', '').strip()  # 神名去小字注（原先把「百事吉」并进名里，天德、月德等行对不上）
         if len(cells) == 14 and cells[0] not in ('月',):
             MONTHLY[cells[0]] = cells[2:]
         elif len(cells) == 13 and cells[0] not in ('月',):
@@ -95,13 +96,14 @@ code = {
     '天德': [by_monthzhi('TIANDE')[z] for z in MZ], '月德': [by_monthzhi('YUEDE')[z] for z in MZ],
     '月德合': [by_monthzhi('YUEDEHE')[z] for z in MZ], '天賊': [by_monthzhi('TIANZEI')[z] for z in MZ],
     '天罡': list(rec('TIANGANG').strip("'")), '河魁': list(rec('HEKUI').strip("'")),
-    '受死': list(rec('SHOUSI').strip("'")), '月厭': list(rec('YUEYAN').strip("'")), '血忌': list(rec('XUEJI').strip("'")),
+    '受死': list(rec('SHOUSI').strip("'")), '月厭大禍': list(rec('YUEYAN').strip("'")), '血忌': list(rec('XUEJI').strip("'")),
     '往亡': list(rec('WANGWANG').strip("'")), '重喪': list(rec('ZHONGSANG').strip("'")),
 }
 FIX = {'已': '己'}  # 本刻「己」多作「已」形
 for k, v in code.items():
     if k not in MONTHLY: log(f'   代码 {k}：刻本逐月表无此行'); continue
-    got = [FIX.get(c[:1], c[:1]) if k in ('月德', '月德合', '重喪') or (k == '天德' and c[:1] in GAN + '已') else c[:1] for c in MONTHLY[k]]
+    # 本刻己、巳同作「已」形：天干位读「己」，天德子月（地支位）读「巳」
+    got = [('巳' if (k == '天德' and c[:1] == '已') else FIX.get(c[:1], c[:1])) if k in ('天德', '月德', '月德合', '重喪') else c[:1] for c in MONTHLY[k]]
     diff = [f'{m + 1}月 刻{g} 码{e}' for m, (g, e) in enumerate(zip(got, v)) if g != e]
     log(f'⑤ {k}：' + ('12 格与代码全同' if not diff else '不同 ' + '；'.join(diff)))
 
