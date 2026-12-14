@@ -4,6 +4,7 @@ B097《周公解梦》自检：逐条对原文（需要创始人交来的 docx�
 查：①原文每个七言段都在 JSON 里，按原顺序、一条不多一条不少（原句与 docx 逐字一致）；②条数＝段数＋全角空格数−门类名数；
 ③每条原句在它记的段号那一段里；④梦象＋（者）＋断语＝原句；⑤吉凶只取吉／凶／平；⑥JSON 与 build.py 重跑结果一致（拆分、吉凶可复现）；
 ⑦段号连续：门类名段＋条目段＝1…N 每段恰好一次，条目段的条数＝该段全角空格数＋1，段号不倒退；
+  另数 document.xml 全部 <w:p>（含自闭合空段）：有字段＝N，空段只有文末 1 个（Word 文末段落标记），中间没有被跳过的段；
 ⑧人读版 .txt 与覆盖表 books/B097/fugai.md 与 txt.py 重算一致；
 ⑨白话表每个键都对得上某条断语（按 dream.ts 的 ZG_JIAO 校读、去开头「主」），义不明（ZG_UNCLEAR）独有的断语没有白话；
 ⑩疑误表：每条原句、段号、存疑字对得上 JSON，ZG_JIAO、ZG_UNCLEAR 每一句都有核定，结论只取五类；
@@ -11,7 +12,7 @@ B097《周公解梦》自检：逐条对原文（需要创始人交来的 docx�
 ⑫典籍频道全书逐条 docs/dianji/B097-表.md 的原句与吉凶＝JSON（988 条一条不少）。
 dream.ts、B086 只读不改。
 """
-import json, re, sys
+import json, re, sys, zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -36,7 +37,11 @@ for e in es:
 _, again = build(paras)
 if again != es: bad.append('JSON 不是 build.py 当前结果，请重跑 build.py')
 
-# ⑦ 段号连续
+# ⑦ 段号连续；另数全部 <w:p>，确认没有中间空段被 paragraphs() 跳过
+xml = zipfile.ZipFile(sys.argv[1]).read('word/document.xml').decode('utf-8')
+allp = [''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', q)) for q in re.findall(r'<w:p\b[^>]*?(?:/>|>.*?</w:p>)', xml, re.S)]
+empty = [i for i, t in enumerate(allp, 1) if not t.strip()]
+if [t for t in allp if t.strip()] != paras or empty != [len(allp)]: bad.append(f'<w:p> 共 {len(allp)} 个、空段在 {empty}，与「有字段＋文末 1 空段」不合')
 hl = [m['line'] for m in d['men'][1:]]
 el = sorted({e['line'] for e in es})
 if sorted(hl + el) != list(range(1, len(paras) + 1)): bad.append('门类名段＋条目段不是 1…N 各一次')
@@ -95,7 +100,7 @@ if bad:
 else:
     jl = Counter(it['jielun'] for it in yw)
     print(f'自检通过：{len(es)} 条，{len(d["men"])} 个门类（{len(heads)} 个有门类名），全部对得上原文。')
-    print(f'段号：{len(hl)} 门类名段＋{len(el)} 条目段＝{len(paras)} 段，漏段 0。人读版 3 份＋覆盖表与重算一致。')
+    print(f'段号：{len(hl)} 门类名段＋{len(el)} 条目段＝{len(paras)} 段（<w:p> 共 {len(allp)} 个，文末空段 1），漏段 0。人读版 3 份＋覆盖表与重算一致。')
     print(f'白话：{len(bh)} 个键全对得上断语；覆盖非义不明条目 {covered}/{len(es) - len(unclear)}（ZG_JIAO {len(jiao)} 句、ZG_UNCLEAR {len(unclear)} 句）。')
     print(f"疑误：{len(yw)} 条全部核定（{'、'.join(f'{k} {v}' for k, v in jl.items())}）。")
     print(f"B086 互查：B086 象征 {len(names)} 个，与本书梦象同名 {len(shared)} 个（{'、'.join(shared)}），涉及本书 {hit} 条。")

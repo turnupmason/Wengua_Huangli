@@ -5,7 +5,7 @@ B097《周公解梦》：由机读数据生成人读版与段覆盖表（不需�
   docs/sources/data/B097-zhougong.txt         全书逐条（门类、段号、原句、梦象｜断语｜吉凶）
   docs/sources/data/B097-zhougong-baihua.txt  断语白话表
   docs/sources/data/B097-zhougong-yiwu.txt    疑误逐条核定
-  docs/sources/books/B097/fugai.md            docx 366 段逐段覆盖表（门类名／已录）
+  docs/sources/books/B097/fugai.md            docx 366 个有字段落逐段覆盖表（门类名／已录）
 check.py 会重算这四份并比对，手改会被查出。AI 录入整理；创始人 2026-12-06 授权默认审定。
 """
 import json
@@ -61,7 +61,7 @@ def fugai_md(d):
         '# B097《周公解梦》逐段覆盖表',
         '',
         f'> 由 `docs/sources/data/B097-zhougong.json` 生成（`{CMD}`），勿手改；`check.py <docx>` 另对 docx 逐段核过。AI 录入整理；创始人 2026-12-06 授权默认审定。',
-        f'> docx 共 {n} 个段落（`word/document.xml` 的 `<w:p>`），空段 0；门类名 {len(heads)} 段，条目段 {len(by)} 段，共 {len(d["entries"])} 条；漏段 {n - len(heads) - len(by)}。',
+        f'> docx `word/document.xml` 共 {n + 1} 个 `<w:p>`：有字段落 {n} 个，另有文末 1 个空段（Word 文末段落标记，无字，`check.py` 核过中间无空段）；门类名 {len(heads)} 段，条目段 {len(by)} 段，共 {len(d["entries"])} 条；漏段 {n - len(heads) - len(by)}。',
         '',
         '| 段 | 状态 | 内容（条目以全角空格隔开） | 条数 |',
         '|---|---|---|---|',

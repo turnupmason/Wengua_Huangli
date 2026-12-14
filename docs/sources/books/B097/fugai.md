@@ -1,7 +1,7 @@
 # B097《周公解梦》逐段覆盖表
 
 > 由 `docs/sources/data/B097-zhougong.json` 生成（`python -X utf8 -I docs/sources/scripts/B097-周公解梦/txt.py`），勿手改；`check.py <docx>` 另对 docx 逐段核过。AI 录入整理；创始人 2026-12-06 授权默认审定。
-> docx 共 366 个段落（`word/document.xml` 的 `<w:p>`），空段 0；门类名 26 段，条目段 340 段，共 988 条；漏段 0。
+> docx `word/document.xml` 共 367 个 `<w:p>`：有字段落 366 个，另有文末 1 个空段（Word 文末段落标记，无字，`check.py` 核过中间无空段）；门类名 26 段，条目段 340 段，共 988 条；漏段 0。
 
 | 段 | 状态 | 内容（条目以全角空格隔开） | 条数 |
 |---|---|---|---|
