@@ -519,7 +519,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
       {zone && (isToday || date !== localDay) && (
         <p className="zl-local">
           {cityName(zone)}时间 · {cnDay(date, true)[0]} · {utcLabel(workOffset(date))}
-          {isToday && differentDay && `（设备所在地为${cnDay(localDay, true)[0]}）`}
+          {isToday && differentDay && <span style={{ display: 'inline-block' }}>（设备所在地为{cnDay(localDay, true)[0]}）</span>}
         </p>
       )}
       {differentDay && date === localDay && (
