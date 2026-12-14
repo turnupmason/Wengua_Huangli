@@ -114,7 +114,10 @@ export function shanNianSha(shan: string, date: string, f: DayFacts): string[] {
   // 《协纪》卷二墓龙变运按语「岁君未更而墓运已改」，《鳌头》卷九丙午「乾亥兌丁山冬至後不剋」。其余二十山不变运
   const dzAfter = afterDongzhi(date, f);
   const ke = (dzAfter ? [...[...y.年克山家].filter((c) => !JIN_SHAN.includes(c)), ...y.冬至后年克山家] : [...y.年克山家]).map((c) => GUA_SHAN[c] ?? c);
-  if (ke.includes(shan)) out.push(`年克山家（${f.yearGanzhi}年）`);
+  // 第十三轮回归 k 新发现 1：金山只在冬至前（或只在冬至后）克的，原话带上是哪一段，页面不再说「整年都在」
+  const inList = (s: string) => [...s].map((c) => GUA_SHAN[c] ?? c).includes(shan);
+  const seg = !JIN_SHAN.split('').map((c) => GUA_SHAN[c] ?? c).includes(shan) ? '' : dzAfter ? (inList(y.年克山家) ? '' : '，冬至起到立春前一天') : inList(y.冬至后年克山家) ? '' : '，到冬至前一天';
+  if (ke.includes(shan)) out.push(`年克山家（${f.yearGanzhi}年${seg}）`);
   const yin = [...y.阴府太岁].filter((g) => NAJIA[g].includes(shan));
   if (yin.length) out.push(`阴府太岁（${f.yearGanzhi}年在${y.阴府太岁}）`);
   return out;

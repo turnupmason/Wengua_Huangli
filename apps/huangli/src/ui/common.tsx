@@ -16,7 +16,7 @@ import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearO
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
-import { upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, YEAR_TAIL, bigJiHead, smallSay, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
+import { upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, YEAR_TAIL_RE, bigJiHead, smallSay, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder } from '../domain/plain';
 import { hourLead, hourWhy, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
 import { bjLocal, jieLocalDay, noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 
@@ -732,7 +732,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}
             {/* 第七轮 N14（y3）：朝向整年的讲究只管动工的事；不太适合里不看朝向的（开业、出行等）另说是按出生年算的，不再一句里「主要因为朝向」又「开门营业不受影响」 */}
-            {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${list(lessWork)}`}主要因为{who}的朝向今年有整年的讲究，只影响在里面动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响（{why.replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(`：${YEAR_TAIL}`, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11（x14、k9）：括号里不再套括号 */}）。</>}{lessOther.length > 0 && <>{list(lessOther)}不看朝向，是按{jia.single ? who : '家里人'}的出生年另算的，为什么在「选日子」里点这件事看。</>}</> : <>主要因为{why}{alsoHit ? `；这天也冲${alsoHit}` : ''}。</>)}
+            {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${list(lessWork)}`}主要因为{who}的朝向{/：这一条(到冬至前|从冬至起)/.test(why) ? '这一段有讲究（坐乾、亥、酉、丁的年克按冬至前后分开算）' /* 第十三轮回归 k 新发现 1 */ : '今年有整年的讲究'}，只影响在里面动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响（{why.replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(YEAR_TAIL_RE, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11（x14、k9）：括号里不再套括号 */}）。</>}{lessOther.length > 0 && <>{list(lessOther)}不看朝向，是按{jia.single ? who : '家里人'}的出生年另算的，为什么在「选日子」里点这件事看。</>}</> : <>主要因为{why}{alsoHit ? `；这天也冲${alsoHit}` : ''}。</>)}
             {/* 第六轮 H-32：上面宜栏已逐项标「不太合适」，这里不再说第三遍 */}
             {xiang && <>日常上香不受影响。</>}
             {long && <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '点开看全部'}</button>}

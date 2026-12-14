@@ -26,7 +26,7 @@ import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
 import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, chongSayEv, CHUXING_LEAD, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
-import { suDup } from '../domain/plain';
+import { suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { localMonthCells } from '../domain/offlineMonth';
 import { ShareButtons } from './ShareButtons';
 import { openAccount } from './AccountSheet';
@@ -1396,7 +1396,7 @@ const oneHead = (xs: string[]) => {
   const h = /^(坟背靠的方向（坐山）|房子坐的那一方（大门背后）)/.exec(xs[0] ?? '')?.[1];
   return h && xs.length > 1 && xs.every((x) => x.startsWith(h)) ? `${h}${xs.map((x) => x.slice(h.length)).join('；')}` : xs.join('；');
 };
-const yearWhyPlain = (w: string, grave = false) => (w.startsWith('房子') ? plainXz(w, false, grave).replace(/：这一条整年都在.*$/, '') : hunPlain(w.replace(/，降一等$/, '')));
+const yearWhyPlain = (w: string, grave = false) => (w.startsWith('房子') ? plainXz(w, false, grave).replace(YEAR_TAIL_RE, '') : hunPlain(w.replace(/，降一等$/, '')));
 /** 坟的坐山整年的讲究（fix14 K18，x17、k8）：按日子先后分段（立春前后是两年），每段犯什么、后果是「不选，最多只算凶」还是「降一等」。 */
 export function zangYearRuns(days: Judged[]): { from: string; to: string; year: string; items: { name: string; veto: boolean }[] }[] {
   const runs: { from: string; to: string; year: string; items: { name: string; veto: boolean }[]; k: string }[] = [];
@@ -1432,7 +1432,7 @@ function ZangYearNote({ runs, fen, label }: { runs: ReturnType<typeof zangYearRu
   return (
     <div className="alm-infoline alm-yeardown" role="note">
       <p><b>{fen ? fenZuo(fen) : FEN_ZUO}{part ? '这一年的讲究' : '整年的讲究'}：</b>{zangRunsSay(runs)}{terms.length ? `（${terms.join('；')}）` : ''}。</p>
-      <p>「这一年」按立春算，到下一个立春为止；{jinKe(fen, names) ? `${JIN_KE_SAY}；` : ''}{part ? `这个月只有上面写的那几天受影响，其余的日子不按这一条算。` : `整年都在，这处坟地${label}的日子都受影响。`}{runs.some((r) => r.items.some((x) => x.veto)) ? '写「不选」的那几条，日子最多只算凶。' : ''}{runs.some((r) => r.items.some((x) => !x.veto)) ? '写「降一等」的，本来是「平」的降成「凶」。' : ''}</p>
+      <p>「这一年」按立春算，到下一个立春为止；{part ? `${jinKe(fen, names) ? `${JIN_KE_SAY}；` : ''}这个月只有上面写的那几天受影响，其余的日子不按这一条算。` : jinKe(fen, names) ? `${JIN_KE_SAY}，只管上面写的那几天；其余各条整年都在，这处坟地${label}的日子都受影响。` /* 第十三轮回归 k 新发现 2：坟坐亥不再「不是整年都在；整年都在」 */ : `整年都在，这处坟地${label}的日子都受影响。`}{runs.some((r) => r.items.some((x) => x.veto)) ? '写「不选」的那几条，日子最多只算凶。' : ''}{runs.some((r) => r.items.some((x) => !x.veto)) ? '写「降一等」的，本来是「平」的降成「凶」。' : ''}</p>
     </div>
   );
 }
@@ -1442,7 +1442,7 @@ function ZangYearNote({ runs, fen, label }: { runs: ReturnType<typeof zangYearRu
 /** next：还没进入的下一年（立春起的那一年，第五轮 F-44），「今年」改说那一年。 */
 /** span：这个月只有一段日子逢这一条（跨立春的月份，fix16 B1-14）。 */
 function YearDownNote({ items, label, single, owners, place, shan, blocked, grave = false, next, span }: { items: string[]; label: string; single?: boolean; owners: Record<string, string>; place: string; shan?: string; blocked?: string[]; grave?: boolean; next?: number; span?: { from: string; to: string; first: string; last: string } }) {
-  const bare = (w: string) => (w.startsWith('房子') ? plainXz(w, single, grave, owners).replace(/：这一条整年都在.*$/, '') : hunPlain(w.replace(/，降一等$/, '')));
+  const bare = (w: string) => (w.startsWith('房子') ? plainXz(w, single, grave, owners).replace(YEAR_TAIL_RE, '') : hunPlain(w.replace(/，降一等$/, '')));
   // 第五轮 F-29：同一处房子的几条合成一句，「大门朝 X，房子坐的那一方」只说一次
   const house = items.filter((w) => w.startsWith('房子')).map(bare);
   const lead = grave ? (shan ? fenZuo(shan) : FEN_ZUO) : `${place}${shan ? `大门朝${menXiang(shan).dir}，` : ''}房子坐的那一方（大门背后）`;
@@ -1466,7 +1466,7 @@ function YearDownNote({ items, label, single, owners, place, shan, blocked, grav
   if (blocked)
     return (
       <div className="alm-infoline alm-yeardown" role="note">
-        <p><b>这一年不宜{label}：</b>{place}{shan ? `大门朝${menXiang(shan).dir}，` : ''}房子坐的那一方（大门背后）今年逢{blocked.map((x) => `「${x}」`).join('')}，一整年都不宜{/破土|动土|动工/.test(label) ? '' : `${label}、`}破土、动工、盖房这类事（楼房、旧房里面装修看「室内装修」，不受这一条影响）。另外{items.map(bare).join('；').replace(/^房子坐的那一方（大门背后）/, '这个坐向')}{gloss}，也让这一年的日子降一等。</p>
+        <p><b>这一年不宜{label}：</b>{place}{shan ? `大门朝${menXiang(shan).dir}，` : ''}房子坐的那一方（大门背后）今年逢{blocked.map((x) => `「${x}」`).join('')}，一整年都不宜{/破土|动土|动工/.test(label) ? '' : `${label}、`}破土、动工、盖房这类事（楼房、旧房里面装修看「室内装修」，不受这一条影响）。另外{items.map(bare).join('；').replace(/^房子坐的那一方（大门背后）/, '这个坐向')}{gloss}，{jin && span ? (span.from === span.first ? `只到${md(span.to).replace(/（.*/, '')}（冬至前一天）也让日子降一等；${JIN_KE_SAY}，冬至起不再按这一条降等` : `从${md(span.from).replace(/（.*/, '')}冬至起也让日子降一等（到立春前一天为止）；${JIN_KE_SAY}`) /* 第十三轮回归 k 新发现 2：坐亥三煞整年、年克按冬至分两段 */ : jin ? `也让这段时间的日子降一等（${JIN_KE_SAY}）` : '也让这一年的日子降一等'}。</p>
         <p className="alm-src">{until}。</p>
       </div>
     );

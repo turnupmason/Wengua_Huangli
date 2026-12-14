@@ -14,7 +14,7 @@ import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
-import { plainXz, plainYxj, plainZonghe, suDup, tierTrace } from './plain';
+import { YEAR_TAIL_RE, plainXz, plainYxj, plainZonghe, suDup, tierTrace } from './plain';
 export { suDup };
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
@@ -469,7 +469,7 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
 /** 相主扶山（xz）原话 → 出日课的白话：「我家」里的丈夫、妻子在委托里是宅主（店主、主事人）与女主人。 */
 // 选日子那句「这一条整年都在……降一等」出日课不用：候选卡另写降等，没候选时另说原因
 // owners：生年干支、生肖的字是谁的（第四轮 G-03、G-10、G-11：「这天和生肖三合」写明是谁）
-export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, { 女主人: o.type === 'marriage' ? '新娘' : '女主人', ...o.owners }).replace(/：这一条整年都在.*$/, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人').replace(/新娘（女主人）/g, o.type === 'marriage' ? '新娘' : '女主人');
+export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, { 女主人: o.type === 'marriage' ? '新娘' : '女主人', ...o.owners }).replace(YEAR_TAIL_RE, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人').replace(/新娘（女主人）/g, o.type === 'marriage' ? '新娘' : '女主人');
 
 /**
  * 「只搬进去、不动工就不受影响」一类提醒的整理（第五轮 G-35）：安床、安灶说「只安床」「只安灶」；

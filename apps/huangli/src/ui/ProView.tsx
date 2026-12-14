@@ -1926,7 +1926,6 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
       <details>
         <summary>点开看《永吉通书》{y.title}：山论与避忌</summary>
         {y.text.map((t) => <p key={t}>{t}</p>)}
-        {y.notes.map(cleanShan).filter(Boolean).map((t) => <p key={t} className="c">注：{t}</p>)}
       </details>
       <details>
         <summary>点开看《永吉通书》造命名课</summary>

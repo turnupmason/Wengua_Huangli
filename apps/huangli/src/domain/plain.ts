@@ -944,7 +944,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^房子坐向（\S+山）本月逢月三煞/, () => `${ZUO}这个月犯三煞（月家三煞），这个月不宜`],
   // 第六轮 A-36：整年降等只管看房子朝向的事，开业、出行等不受影响，写明
   // fix14 K18：新安葬逢年克山家不选（D-0019 第 7 条，封顶凶），不说「降一等」
-  [/^房子坐向（\S+山）今年逢(.+)$/, (m) => `${ZUO}${XZ_NIAN(m[1])}${/新安葬不选$/.test(m[1]) ? `：${ZANG_KE_TAIL}` : /^(年克|阴府)/.test(m[1]) ? `：${YEAR_TAIL}` : ''}`],
+  // 第十三轮回归 k 新发现 1：乾亥酉丁只在冬至前（或冬至后）克的，尾巴按冬至切段，不说「整年都在」
+  [/^房子坐向（\S+山）今年逢(.+)$/, (m) => `${ZUO}${XZ_NIAN(m[1])}${/新安葬不选$/.test(m[1]) ? `：${jinTail(m[1], ZANG_KE_TAIL)}` : /^(年克|阴府)/.test(m[1]) ? `：${jinTail(m[1], YEAR_TAIL)}` : ''}`],
   // fix14 K18：新安葬逢年克是不选，这句只列实际只降一等的那几条
   [/^((?:年克山家|阴府太岁)(?:、阴府太岁)?)：/, (m) => `${m[1].split('、').map((x) => `「${x}」`).join('')}各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞那样整年不宜；${/冬至起换用/.test(m.input) ? '但它在这一段都在（坐乾、亥、酉、丁的年克冬至起换用新的山运，不是整年），这段时间本来是「平」的日子都成了「凶」' /* 第十二轮回归 j2-1 */ : '但它整年都在，本来是「平」的日子都成了「凶」，这一年能办的日子会少很多'}`],
   [/^本月月建\S冲房子坐向（\S+山）(，这个坐向不甚忌冲)?$/, (m) => `这个月和房子朝向相冲${m[1] ? '，不过这个朝向不太怕冲' : ''}`],
@@ -989,9 +990,14 @@ export function xzOwners(zhu: { gz?: string; nv?: string; who?: [string, string]
 export const ZANG_KE_TAIL = '这一条整年都在，新安葬逢年克山家不选，这一年在这处坟地安葬的日子最多只算凶';
 // 第七轮（x10 Bug 3）：年克、阴府只降营造动工的事（server/xiangzhu.ts 山重类），搬家入住不降，不再写「搬进去……都降一等」
 export const YEAR_TAIL = '这一条整年都在，这一年在这处房子动土、修造、上梁这类动工的事都降一等（搬进去住、开业、出行等不受影响）';
+/** 金山冬至切段的两种尾巴（server/xiangzhu.ts shanNianSha 原话带「到冬至前一天」「冬至起到立春前一天」）。 */
+const JIN_SPAN = (x: string) => (/到冬至前一天/.test(x) ? '这一条到冬至前一天为止（坐乾、亥、酉、丁冬至起换用新的山运）' : /冬至起到立春前一天/.test(x) ? '这一条从冬至起到立春前一天（坐乾、亥、酉、丁冬至起换用新的山运）' : '');
+const jinTail = (x: string, tail: string) => (JIN_SPAN(x) ? `${JIN_SPAN(x)}，这段时间${tail.replace(/^这一条整年都在，/, '').replace(/这一年/g, '')}` : tail);
+/** 选日子横幅、日课单截掉的那半句（整年的、金山冬至切段的都认）。 */
+export const YEAR_TAIL_RE = /：这一条(整年都在|到冬至前一天为止|从冬至起到立春前一天).*$/;
 export function plainXz(s: string, single = false, grave = false, owners: Record<string, string> = {}): string {
   const out = plainXz0(s, single, owners);
-  return grave ? out.replace(YEAR_TAIL, '这一条整年都在，这一年在这处坟地安葬、修坟的事都降一等').replace(ZUO, FEN_ZUO).replace(/房子(这个)?朝向/g, FEN_ZUO) : out;
+  return grave ? out.replace(YEAR_TAIL, '这一条整年都在，这一年在这处坟地安葬、修坟的事都降一等').replace('在这处房子动土、修造、上梁这类动工的事都降一等（搬进去住、开业、出行等不受影响）', '在这处坟地安葬、修坟的事都降一等').replace(ZUO, FEN_ZUO).replace(/房子(这个)?朝向/g, FEN_ZUO) : out;
 }
 function plainXz0(s: string, single: boolean, owners: Record<string, string>): string {
   const of: Of = (c) => (owners[c] ? withShu(owners[c], ANIMAL_OF[c]) : '');

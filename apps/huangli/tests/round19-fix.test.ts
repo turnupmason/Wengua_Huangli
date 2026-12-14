@@ -9,10 +9,11 @@ import { resolve } from 'node:path';
 import { answerFree, answerMember, basisOf, eventMonth, teaserOf } from '../server/almanac';
 import { b050Of, b050Why, huibiOf } from '../server/b050';
 import { xiangzhuOf } from '../server/xiangzhu';
+import { SHAN_24, shanAnswer, unmark } from '../server/shan';
 import { dayFacts } from '../server/yuxiaji';
 import { COUPLE_EVENTS, FOR_WHO, pickArgs } from '../src/services/pickArgs';
 import { shareFam, type Jia } from '../src/services/jia';
-import { plainLine, plainXz, xzOwners } from '../src/domain/plain';
+import { YEAR_TAIL_RE, plainLine, plainXz, xzOwners } from '../src/domain/plain';
 import { yearXzLine } from '../src/domain/pro';
 import { RANK_RULE } from '../src/domain/rank';
 import { shareText, type DayShareOpts } from '../src/domain/share';
@@ -176,5 +177,51 @@ describe('B 说法与显示（不改等级）', () => {
     const leaf = answerFree('/api/almanac/day', new URLSearchParams({ d: '2027-01-20' })).body as AlmanacLeafData;
     expect(shareText({ date: '2027-01-20', eventLabel: '婚嫁', leaf, ev: 'jiaqu' } as DayShareOpts)).toContain('三娘煞');
     expect(shareText({ date: '2027-01-20', eventLabel: '安床', leaf, ev: 'anchuang' } as DayShareOpts)).not.toContain('三娘煞');
+  });
+});
+
+describe('第十三轮回归 k 与创始人 2026-12-13 裁决', () => {
+  it('1 金山冬至前逐日说明不说「整年都在」（坐乾修造 12-14、坟坐酉安葬 12-21、坟坐乾安葬 12-18、坟坐酉修坟 12-16；换资料：己酉年冬至后）', () => {
+    const xz = (d: string, ev: EventId, z: object) => { const x = xiangzhuOf(d, ev, dayFacts(d), z); return [...x.veto, ...x.minor].find((w) => /今年逢年克/.test(w))!; };
+    const a = plainXz(xz('2026-12-14', 'xiuzao', { shan: '乾' }));
+    expect(a).toContain('这一条到冬至前一天为止（坐乾、亥、酉、丁冬至起换用新的山运），这段时间在这处房子动土、修造、上梁这类动工的事都降一等');
+    expect(a).not.toContain('整年');
+    for (const [d, ev, s] of [['2026-12-21', 'anzang', '酉'], ['2026-12-18', 'anzang', '乾']] as const) {
+      const t = plainXz(xz(d, ev, { fen: s }), false, true);
+      expect(t, `${ev} ${d} ${s}`).toContain('这一条到冬至前一天为止（坐乾、亥、酉、丁冬至起换用新的山运），这段时间新安葬逢年克山家不选，在这处坟地安葬的日子最多只算凶');
+      expect(t).not.toContain('整年');
+    }
+    const g = plainXz(xz('2026-12-16', 'gaizang', { fen: '酉' }), false, true);
+    expect(g).toContain('这段时间在这处坟地安葬、修坟的事都降一等');
+    expect(g).not.toContain('整年');
+    expect(plainXz(xz('2029-12-25', 'xiuzao', { shan: '乾' }))).toContain('这一条从冬至起到立春前一天');
+    // 整年都克的照旧（坐子丁未年）
+    expect(plainXz('房子坐向（子山）今年逢年克山家（丁未年）')).toContain('这一条整年都在');
+    // 横幅、日课单照截这半句
+    expect(plainXz(xz('2026-12-14', 'xiuzao', { shan: '乾' })).replace(YEAR_TAIL_RE, '')).not.toContain('这一条');
+    // 选日子卡首句（逐日）
+    const d = eventMonth('2026-12', 'xiuzao', undefined, { shan: '乾' }).days.find((x) => x.date === '2026-12-14')!;
+    expect(JSON.stringify(d.zonghe)).toContain('到冬至前一天');
+  });
+  it('2 坐亥横幅按冬至分两段（源码）；坟坐亥不再「不是整年都在；整年都在」', () => {
+    const pv = src('src/ui/PickView.tsx');
+    expect(pv).toContain('（冬至前一天）也让日子降一等');
+    expect(pv).toContain('只管上面写的那几天；其余各条整年都在');
+  });
+  it('3 时辰「其他书的说法」没有《选择》校记（见 zhishi-note.test.ts 逐时辰扫）', () => {
+    expect(src('server/shichen.ts')).not.toContain('《选择》校记');
+  });
+  it('5 坐山资料不露圈点、缺字记号与录文说明（24 山全扫）', () => {
+    for (const s of SHAN_24) {
+      const a = shanAnswer(s, '', ['2026-12', '2027-01']);
+      expect(JSON.stringify({ ...a.yongji, pages: '' }) + JSON.stringify({ ...a.kezhe, pages: '' }), s).not.toMatch(/[●◎○□◐]|字小|难辨|存疑|原印|照录/);
+    }
+    expect(shanAnswer('子', '', ['2026-12']).kezhe.longyun[0]).toMatch(/^子午\S+龙（[吉凶]）$/);
+    expect(unmark('丑未●祸龙')).toBe('丑未祸龙（凶）');
+    expect(unmark('○○ 年月（年制权忌）')).toBe('按年月（年制权忌）');
+  });
+  it('全站：《玉匣记》原文引文只留校读后的结论（纳猫、纳犬、伐木、盖屋、下秧、买禽）', () => {
+    for (const ev of ['namao', 'naquan', 'famu', 'gaiwu', 'xiayang', 'maiqin'] as EventId[])
+      expect(JSON.stringify(basisOf('2026-12-08', ev)), ev).not.toMatch(/原文(作|如此|另有|重出)|不成立|认作/);
   });
 });

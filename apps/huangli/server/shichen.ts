@@ -549,10 +549,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       else other.push(`${it}（《选择》）`);
     }
     if (wubuyuZhi.includes(h)) other.push('支克支五不遇（协纪按语不取）');
-    if (z.note) {
-      const n = zhishiNote(z.note);
-      if (n) other.push(`《选择》校记：${n}`);
-    }
+    // 《选择》直时图的校记（原印、讹、疑衍）只留在典籍，不上选日子（创始人 2026-12-13，推翻第三轮 J-02 保留结论那一处）
     if (daoName(z.dao) !== name) other.push(`《选择》直时图此时作${z.dao}`);
     return { zhi: h, range: rangeOf(i), dao: siYe ? '司命黄道（入夜按黑道）' : `${name}${huang ? '黄道' : '黑道'}`, huang, verdict, yiBy, jiBy, yi: DAO_YI[name], good, bad, notes, ref, other };
   });
@@ -637,14 +634,4 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         '。只作挑时辰参考，不改这一天的判定。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };
-}
-
-/** 《选择》直时图录文注：只给读者看校勘结论；排版位置记录（挤在第二列、字位偏）与存疑记号 [?] 不显示（第三轮 J-02）。 */
-export function zhishiNote(note: string): string {
-  return note
-    .split('；')
-    .filter((x) => !/挤|第二列|字位|偏在/.test(x))
-    .map((x) => x.replace(/\[\?\][，,\s]*/g, '').replace(/[，,]\s*$/, '').trim())
-    .filter(Boolean)
-    .join('；');
 }
