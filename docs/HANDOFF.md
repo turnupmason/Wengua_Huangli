@@ -1,11 +1,18 @@
 # 交接（HANDOFF）
 
+## 2026-12-14 · 合进主线并同步官网（claude/site-sync-20261214，上一个已知提交 e17d752）
+
+- 创始人 2026-12-14「全部合，推送部署新网站」：PR #11（claude/ui-polish-2）已合进主线 e17d752，Cloudflare 构建成功；线上 /huangli/app/ 的 index-Bd0Pn5x8.js 与本地 build:site 相同，day、entitlement、sw.js 200。
+- 介绍页付款说明照官网仓库 PR #13（黄历 D-0024 第 27 条）去掉「银联」一句，繁体字表重做；本仓库 `site/huangli/` 与官网仓库分支 `claude/huangli-site-sync-20261214`（基于 PR #13 头 ccab534）的 `site/public/huangli/` 逐字节相同，截图换成 12-13 重拍的版本。App 开通卡 `PAY_NOTE` 同改（原仍写银联，与第 27 条不符）；创始人在 Stripe 核实银联后，两处一起加回。
+- 官网仓库 main 的合并（部署 wengualabs.com/huangli）需创始人放行；合并后在线上复核字体、截图、简繁。
+- 未合：本仓库 PR #1（claude/site-huangli，12-10 旧稿，与现稿冲突，合了会退回旧截图与旧文字）；官网仓库 PR #11（标明 draft 勿合并）。
+
 ## 2026-12-14 · 续审收尾（claude/ui-polish-2，上一个已知提交 92bc097）
 
 - 改动见 CHANGELOG「续审：外部复验表剩余项…」。复验表本地能做的 D56、D19、V18 已改，V01 当前版本不复现。
 - 官网介绍页 `site/huangli/index.html` 这次改了三处（日课单一节按钮排版、两处句尾不拆行），与官网仓库 Wengua_Meihua main 的 `site/public/huangli/index.html` 不再逐字节相同；要上线需在原仓库重新接入（docs/site/INTEGRATION.md），由创始人定。截图未变。
 - 新 `src/ui/tidy.tsx`：中文句尾、书名不断行。新写的长段说明文字可以直接套 `tidy()`（只接纯字符串）。
-- 仍未合主线（创始人 2026-12-14「先不合」）；主线 push 即部署。
+- 已合主线（见上一节）。
 - 仍待真机、真人的项目同上一节。
 
 ## 2026-12-14 · 合并主线进 claude/ui-polish-2（上一个已知提交 c39c1c3）
