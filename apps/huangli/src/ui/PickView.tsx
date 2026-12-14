@@ -1345,6 +1345,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               );
             })}
           </div>
+          {marking && !member && selected && selected.startsWith(month) && (
+            <button type="button" className="pick-day-details" onClick={() => showDay(selected)}>
+              {md(selected)} · 看宜忌 <span aria-hidden="true">↓</span>
+            </button>
+          )}
           <div className={`alm-legend${SANG.has(event) ? ' is-sang' : ''}`}>
             {marking && member ? (
               <>

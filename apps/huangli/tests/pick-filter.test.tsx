@@ -92,6 +92,9 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
   fireEvent.click(node('[data-date="2026-12-24"]')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(3));
+  expect(node('.pick-day-details')?.textContent).toContain('12月24日');
+  fireEvent.click(node('.pick-day-details')!);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(4));
   expect(document.activeElement).toBe(node('.alm-side'));
 }, 12000);
 

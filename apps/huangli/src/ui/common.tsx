@@ -257,7 +257,15 @@ const YIJI_FIRST = 8;
 /** tip：某一项后面跟的一句提醒（第五轮 B-12：家有孕妇，这个月胎神在床时「安床」后提醒）。 */
 /** markWord：标出来的那几项写「对谁不太合适」（第六轮 B-17：人的事说人、房子的事说房子）；标的项多（4 项以上）时不逐项标红，栏下合成一句（markAll）。 */
 /** tagWhy：宜栏旁的等级和上面这件事的结论按的人不同时说一句（fix16 D-20：满月酒按宝宝、宴客开席按大人）。 */
-function YiJi({ kind, items, none, note, allBad, mark, markWord, markAll, tip, tier, tagWhy }: { tagWhy?: string; kind: 'yi' | 'ji'; items: string[]; none: string; note?: string; allBad?: boolean; mark?: string[]; markWord?: (x: string) => string; markAll?: (xs: string[]) => string; tip?: (x: string) => string; tier?: (label: string) => { tier: string; go: () => void } | undefined }) {
+// 这句不能从「勿」和「延误」之间断开，避免扫读时看反。
+function keepCareReminder(text: string) {
+  const reminder = '就医勿延误';
+  const at = text.indexOf(reminder);
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<span className="alm-nw">{reminder}</span>{text.slice(at + reminder.length)}</>;
+}
+
+function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, tier, tagWhy }: { tagWhy?: string; kind: 'yi' | 'ji'; items: string[]; none: string; allBad?: boolean; mark?: string[]; markWord?: (x: string) => string; markAll?: (xs: string[]) => string; tip?: (x: string) => string; tier?: (label: string) => { tier: string; go: () => void } | undefined }) {
   const [all, setAll] = useState(false);
   const first = allBad && items.length > 3 ? 0 : YIJI_FIRST;
   const fold = items.length > first + 1; // 只多一项时直接列出，不为一项设「展开」
@@ -275,7 +283,6 @@ function YiJi({ kind, items, none, note, allBad, mark, markWord, markAll, tip, t
       {/* 第五轮 H-08：没有宜事时不再另写「宜：」，大字「宜」读屏念一次 */}
       <i aria-hidden={items.length > 0 || undefined}>{word}</i>
       <div>
-        {note && <p className="leaf-ji-note">{note}</p>}
         {/* 第六轮 H-08：说清单列的是忌 */}
         {allBad && items.length > 0 && items.length <= 3 && <p className="leaf-ji-lead">书上另外点名忌：</p>}
         {/* 老黄历、通胜的叫法小字跟在后面（第四轮 H-14） */}
@@ -555,7 +562,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                   {/* 第六轮 H-09：节日先说了节俗，后半句不再接「宜认亲结拜、学手艺等」冷门事 */}
                   {/* 第七轮 J4：后半句「理发、考试这天不宜」留着 */}
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
-                  {event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text}
+                  {keepCareReminder(event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text)}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}
                   {event !== 'all' && <small>{f.yi.includes(eventLabel(event)) ? `通用的宜忌里，${day}宜${eventLabel(event)}。` : f.ji.includes(eventLabel(event)) ? `通用的宜忌里，${day}忌${eventLabel(event)}。` : ''}下面是这一天通用的宜忌，没列的事不等于不宜。</small>}
@@ -582,7 +589,13 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
                 <YiJi kind="yi" items={yiOrder(f.yi.filter(shownItem))} none={yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia) ? taishenWarn(f.lunarLabel, f.ganzhi, x) /* 第七轮 C12：日胎神正在床也说 */ : '', chigou && x === yiOrder(f.yi.filter(shownItem)).find((y) => XI_SHI.has(y)) ? '赤狗日闽台俗忌办喜事，这几件喜事都算' /* fix16 A17（w7）：只在第一件喜事后说一次，不每件都挂 */ : '', /* fix16 E-23：同日忌签约时，宜买房说清是两回事 */ x === '买房置产' && f.ji.includes('签约交易') ? '指置办房产田地；签合同看忌栏「签约交易」' : ''].filter(Boolean).join('；')} tier={yiTier} tagWhy={KID_EVENTS.has(event) && owners?.事主 && jd ? `「${eventLabel(event)}」按${owners.事主}的出生年看，宜栏里这几件按「我家」的大人看，所以等级不同` : undefined} />
                 {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
-                <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '' : '无特别所忌'} note={jiNote} allBad={allBad} />
+                <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '见下方说明' : '无特别所忌'} allBad={allBad} />
+                {jiNote && (
+                  <section className="leaf-guidance">
+                    <h3>宜忌说明</h3>
+                    <p className="leaf-ji-note">{keepCareReminder(jiNote)}</p>
+                  </section>
+                )}
                 {xiang && <p className="leaf-xiang">{xiang}</p>}
                 {brief && folkYear(f) && <p className="leaf-xiang">{folkYear(f)}</p>}
                 {brief && jjLines}

@@ -62,3 +62,12 @@
   .app .alm-page > .alm-side { align-self: start; top: 72px; }
   .app .alm-grid.is-marking:not(.as-list) .alm-cell { height: 5.25rem; padding-top: 4px; }
 }
+
+/* 月历上方的提示可能已滚出屏幕，保留换日位置，并给出明确的详情入口。 */
+.app .pick-day-details {
+  display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 6px 10px;
+  border: 1px solid currentColor; border-radius: 9px; background: var(--card);
+  color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn);
+}
+.app .pick-day-details:active { background: var(--rule); }
+@media (min-width: 1000px) { .app .pick-day-details { display: none; } }
