@@ -75,7 +75,7 @@ describe('D51 孩子生日与会员权益', () => {
     fireEvent.click(screen.getByText(/点这里加孩子的生日/));
     const birth = screen.getByLabelText('宝宝的生日');
     expect(container.querySelector('.alm-jia input')).toBe(birth);
-    expect(screen.getByText(/大人的生日可以不填/).compareDocumentPosition(birth) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && /大人的生日可以不填/.test(el.textContent ?? '')) /* 句尾不拆行的 span 把这句分成两段 */.compareDocumentPosition(birth) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const benefits = container.querySelector('.pick-benefits')!;
     expect(benefits.textContent).toContain('填好生日后');
     fireEvent.change(birth, { target: { value: '2026-11-20' } });

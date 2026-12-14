@@ -996,3 +996,6 @@ html.preview-open { overflow: hidden; }
 /* 超大字号 + 320 宽：「要办的事：斩草破土（葬）」一行放不下，原来把「更换事项」挤出屏幕（页面能横着滚）；放不下时按钮换到下一行 */
 .app .alm-picked { flex-wrap: wrap; }
 .app .pick-brief > details > summary { padding-block: 10px; } /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */
+/* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
+.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) { padding-block: 0; }
+.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) + .leaf-hours { margin-top: 0; }

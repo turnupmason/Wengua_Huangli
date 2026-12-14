@@ -1,5 +1,11 @@
 # 交接（HANDOFF）
 
+## 2026-12-14 · 自查遗留项收尾（claude/ui-polish-3，上一个已知提交 c8d26c8）
+
+- 改动见 CHANGELOG 同日「自查遗留项收尾」。新写长段说明文字照样套 `tidy()`（现在可直接传任何节点，非纯文字原样返回；默认 6 字以上才处理）。注意：用模板字符串拼进 `tidy()` 的值必须是字符串，JSX（如 `bedLink` 链接）要放在 `tidy()` 外面，否则会显示「[object Object]」。
+- 段尾单字自查脚本目前在草稿区（`orphan.cjs` 一类），没进仓库；要长期用可并入 `e2e/clip-audit.cjs`。
+- 官网仓库 PR #14 加了 Worker 修复（带斜杠的 /meihua/、/about/、/app/x 空白页），与黄历介绍页同步一起，等创始人合并。
+
 ## 2026-12-14 · 合进主线并同步官网（claude/site-sync-20261214，上一个已知提交 e17d752）
 
 - 创始人 2026-12-14「全部合，推送部署新网站」：PR #11（claude/ui-polish-2）已合进主线 e17d752，Cloudflare 构建成功；线上 /huangli/app/ 的 index-Bd0Pn5x8.js 与本地 build:site 相同，day、entitlement、sw.js 200。

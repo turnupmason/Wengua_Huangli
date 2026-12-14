@@ -2,6 +2,7 @@
  * 出日课（职业择日师）：承接委托 → 各用事分别筛日 → 比较两个候选 → 定日定时 → 定稿 → 打印 A4 日课表。
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
+import { tidy } from './tidy';
 import { scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, chosenZone, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -279,11 +280,11 @@ function Edition({ home, onChange }: { home: boolean; onChange: (home: boolean) 
     <div className="pro-edition" role="radiogroup" aria-label="日课单版本">
       <label className="pro-check">
         <input type="radio" name="edition" checked={!home} onChange={() => onChange(false)} />
-        <span>专业版<small>客户用，须填馆号、署名</small></span>
+        <span>专业版<small>客户用，须填<span className="nobr">馆号、署名</span></small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home} onChange={() => onChange(true)} />
-        <span>家用版<small>自用，免填馆号、署名</small></span>
+        <span>家用版<small>自用，免填<span className="nobr">馆号、署名</span></small></span>
       </label>
     </div>
   );
@@ -440,7 +441,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         {NEW_TYPES.map((t) => {
           const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])];
           return (
-            <button key={t} type="button" onClick={() => start(t)}><span>新建{KE_TYPES[t].label}</span><small>{isShop(t) && '按需勾选 '}{xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? ' ' : ''}</Fragment>)}</small></button>
+            <button key={t} type="button" onClick={() => start(t)}><span>新建{KE_TYPES[t].label}</span><small>{isShop(t) && '按需勾选 '}{xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)}</small></button>
           );
         })}
       </div>
@@ -462,7 +463,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </section>
       )}
       <ImportPanel list={list} onDone={setList} />
-      <p className="alm-src">完整委托档案保存在本机。择日时会按需提交日期、事项、生年干支、生肖、坐向等条件。</p>
+      <p className="alm-src">{tidy('完整委托档案保存在本机。择日时会按需提交日期、事项、生年干支、生肖、坐向等条件。')}</p>
     </div>
   );
 }

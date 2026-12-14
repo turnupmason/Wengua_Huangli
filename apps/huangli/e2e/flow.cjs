@@ -16,7 +16,8 @@ async function selectedState(page) {
     const on = document.querySelector('.alm-list button.on');
     const leafDay = document.querySelector('.alm-side .leaf-day')?.textContent;
     const top = document.querySelector('.alm-side .leaf-top span')?.textContent;
-    return { cell: sel?.getAttribute('aria-label') ?? null, list: on?.querySelector('.d b')?.textContent ?? null, leafDay, top, hash: location.hash, verdict: document.querySelector('.alm-verdict-head')?.textContent ?? null, empty: !!document.querySelector('.alm-empty-detail') };
+    return { cell: sel?.getAttribute('data-date') ?? null, // 格子已改用 aria-description 读日期（不再有 aria-label），按 data-date 认
+      list: on?.querySelector('.d b')?.textContent ?? null, leafDay, top, hash: location.hash, verdict: document.querySelector('.alm-verdict-head')?.textContent ?? null, empty: !!document.querySelector('.alm-empty-detail') };
   });
 }
 
@@ -79,7 +80,7 @@ async function selectedState(page) {
     await page.click('.alm-list li:nth-child(2) button');
     await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '21');
     s = await selectedState(page);
-    assert(s.list === '21' && s.cell.startsWith('12月21日 '), `${name}: 点第二个候选 21 日，月历与详情同步`);
+    assert(s.list === '21' && s.cell === '2026-12-21', `${name}: 点第二个候选 21 日，月历与详情同步`);
     await page.click('.alm-more summary');
     await page.waitForSelector('.alm-rows dt');
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);
