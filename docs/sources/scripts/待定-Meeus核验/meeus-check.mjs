@@ -3,6 +3,9 @@
 // 用法（在 apps/huangli 下）：node ../../docs/sources/scripts/待定-Meeus核验/meeus-check.mjs
 // 书中数值均为力学时 TD；换北京时间：UT = TD − ΔT，北京 = UT + 8h。ΔT 取书表 10.A（1962 34.0、1977 48、
 // 1996 61.6、1998 63.0）与书中外推（2000 +65、2005 +69），中间线性内插；ΔT 误差 ±3 秒以内，不影响「分钟级」结论。
+// 书页→PDF 页：PDF＝书页＋8（Astronomical-Algorithms.pdf，488 页）。所用：例 7.a/7.b 书 61、测试表书 62（PDF 69–70）；
+// 表 10.A 书 79（PDF 87）；例 27.a 书 180（PDF 188）；表 27.E 书 182（PDF 190）；例 49.a 书 353（PDF 361）；
+// 例 54.a 书 384、54.b 书 385、54.d 书 386（PDF 392–394）。2026-12-14 逐格对图（表 27.E 40 格全合）。
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(process.cwd() + '/');
@@ -78,6 +81,17 @@ for (const [name, kind, utIso, tol] of [
   const hit = ecl.find((e) => Math.abs(new Date(e.peak) - utIso) < 86400e3);
   const diff = hit ? (new Date(hit.peak) - utIso) / 60000 : NaN;
   check(name, !!hit && hit.k === kind && Math.abs(diff) <= tol, hit ? `书 ${utIso.toISOString().slice(0, 16)}Z；eclipses.json ${hit.k} ${hit.peak}（差 ${diff.toFixed(1)} 分）` : 'eclipses.json 无此食');
+}
+// 五、2025–2028 交节时刻离北京时间午夜最近的几个（差在 1 分钟内的，交节日才可能因算法误差差一天）
+{
+  const near = [];
+  for (let y = 2025; y <= 2028; y++) for (const [k, v] of Object.entries(Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable())) {
+    if (v.getYear() !== y || near.some((x) => x[1].startsWith(v.toYmdHms()))) continue; // 表里同一时刻有中文、拼音两个键
+    const m = v.getHour() * 60 + v.getMinute() + v.getSecond() / 60;
+    near.push([Math.min(m, 1440 - m), `${v.toYmdHms()} ${k}`]);
+  }
+  near.sort((a, b) => a[0] - b[0]);
+  check('2025–2028 交节无一在午夜前后 1 分钟内', near[0][0] > 1, `共 ${near.length} 个；最近 ${near.slice(0, 3).map(([d, s]) => `${s}（离午夜 ${d.toFixed(1)} 分）`).join('、')}`);
 }
 console.log(fail ? `共 ${fail} 项不合` : '全部相合');
 process.exitCode = fail ? 1 : 0;
