@@ -1,6 +1,6 @@
 # B029《周髀算经》机读表构建＋自检＋逐段覆盖表。
-# 运行（仓库根目录）：python -X utf8 -P -E "docs/sources/scripts/B029-周髀算经/build.py" [周髀算经.docx] [书目录]
-#   书目录默认 C:/Users/wtmas/Desktop/Huangli/Recorded（读 周髀算经.docx；有 开元占经.docx、淮南子·天文训.docx、大统历.docx 就同时核他书引文）。
+# 运行（仓库根目录）：python3 -B -X utf8 -P -E "docs/sources/scripts/B029-周髀算经/build.py" [周髀算经.docx] [书目录]
+#   书目录默认 /Users/masonliu/Desktop/Mac数据/Huangli/Recorded（创始人 Mac；Windows 原为 C:/Users/wtmas/Desktop/Huangli/Recorded；读 周髀算经.docx；有 开元占经.docx、淮南子·天文训.docx、大统历.docx 就同时核他书引文）。
 # 输出：docs/sources/data/B029-guiying.json/.txt   二十四气晷长（段 198–227）
 #       docs/sources/data/B029-qiheng.json/.txt    七衡六间径、周、每度里数，日光四极，南北游日速（段 88–115）
 #       docs/sources/data/B029-lishu.json/.txt     日道、日光、璇玑、望极、东西望等里数（段 39–155）及立宿周度（段 156–173）
@@ -22,7 +22,7 @@ from extract import read, nonempty  # noqa: E402
 
 ROOT = HERE.parents[3]
 DATA = ROOT / 'docs/sources/data'
-BOOKDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('C:/Users/wtmas/Desktop/Huangli/Recorded')
+BOOKDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('/Users/masonliu/Desktop/Mac数据/Huangli/Recorded')
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else BOOKDIR / '周髀算经.docx'
 REVIEW = 'AI 录入整理；创始人 2026-12-06 授权默认审定'
 SOURCE = '《周髀算经》创始人交付本 周髀算经.docx（台账 B029；sha256 43068ddd…b558b，24 418 字节，296 段、非空 295 段；只有经文）'

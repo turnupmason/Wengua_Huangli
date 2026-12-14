@@ -11,7 +11,7 @@ from fractions import Fraction as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 DATA = os.path.join(ROOT, 'docs', 'sources', 'data')
-DOCX = sys.argv[1] if len(sys.argv) > 1 else r'C:\Users\wtmas\Desktop\Huangli\Recorded\淮南子·天文训.docx'
+DOCX = sys.argv[1] if len(sys.argv) > 1 else '/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/淮南子·天文训.docx'  # 创始人 Mac；Windows 原为 C:\\Users\\wtmas\\Desktop\\Huangli\\Recorded\\
 GAN, ZHI = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
 JIAZI = [GAN[i % 10] + ZHI[i % 12] for i in range(60)]
 FAIL = []
@@ -335,7 +335,7 @@ yan = [d for d in days if gz_of(d)[1] == year_zhi(d)]
 note(f'太阴厌日（日支＝年支）：{len(yan)} 天／{len(days)} 天')
 fa = [d for d in days if zimu(gz_of(d)) == '困'] if os.path.exists(b7) else []
 note(f'困日（＝伐日，支克干）：{len(fa)} 天')
-note('冬至日、夏至日：各 4 天（2025–2028 每年一天）')
+note('冬至日、夏至日：各 4 天——按现行引擎逐日实算并列出各事现行等级，见 B026-impact.ts')
 
 print('七、逐段覆盖表（docs/sources/books/B026.md 第二节）')
 pd = os.path.join(ROOT, 'docs', 'sources', 'books', 'B026.md')
