@@ -3,10 +3,10 @@
 #       按外框等分竖栏，裁出整条竖栏（自上而下：行名、各格）；印本每一竖栏＝JSON 一行。
 #       python -X utf8 -P -E cellcrop.py <册> <页> grid   打印外框位置（核对用）
 # AI 录入整理；创始人 2026-12-06 授权默认审定。图放草稿区，不进 Git。
-import sys, pymupdf as fitz, numpy as np
+import os, sys, pymupdf as fitz, numpy as np
 from PIL import Image
 
-PDF = r'C:\Users\wtmas\Desktop\Huangli\Recorded\七政推步%d.pdf'
+PDF = os.environ.get('B033_PDF', '/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/七政推步%d.pdf')  # 环境变量可改书文件位置
 
 
 def page_img(v, p, z=2.0):

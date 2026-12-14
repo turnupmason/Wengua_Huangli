@@ -1,7 +1,7 @@
 {
  "book": "B033《七政推步》七卷，明 貝琳 編（四庫全書本影印，PDF 四冊）",
  "content": "卷二–三 太陽加減立成、太陰經度第一加減比敷立成、太陰經度第二加減遠近立成",
- "status": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入，未录之格无；读不清处以「?」标，疑似刊误照印本录、另见 docs/sources/books/B033.md 与 B033-pages.md 存疑栏",
+ "status": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入；2026-12-14 疑误逐条核定（docs/sources/books/B033/yiwu.md）：误读格与残泐推定格已改值（片段 read_fix 记原读，how=read／tui），印本刊误、两说、无从核定格照印本录，片段 yiwu 记「应作／另说」与依据",
  "cell_format": "阿拉伯数字加原单位字：「三宮十二度五分二十秒」→「3宮12度5分20秒」；初／○→0；印本只在度数变化处写度时，缺度之格照印本只录分秒（依上行补度）；「?」为读不清的位",
  "tables": [
   {
@@ -286,6 +286,17 @@
        "59分18秒",
        "0分19秒"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "十八度",
+       "col": "二宮/加減差",
+       "printed": "57分23秒",
+       "verdict": "kan",
+       "ying_zuo": "1度57分13秒",
+       "basis": "已看印本放大图「二十三秒」清楚；相邻差、加減分、对称位九宮12度三路合作13秒",
+       "yiwu": "B033-C001"
+      }
      ]
     },
     {
@@ -426,7 +437,18 @@
        "1分58秒"
       ]
      ],
-     "notes": "Second block: 三宮, 四宮, 五宮 (title and header repeated). 五宮 一度 「○分二十四秒」 inherits 1度."
+     "notes": "Second block: 三宮, 四宮, 五宮 (title and header repeated). 五宮 一度 「○分二十四秒」 inherits 1度.",
+     "yiwu": [
+      {
+       "row": "二度",
+       "col": "三宮/加減差",
+       "printed": "0分49秒",
+       "verdict": "kan",
+       "ying_zuo": "2度0分47秒",
+       "basis": "已看印本放大图「○分四十九秒」九字清楚；加減分1秒、1秒与对称位八宮28度（2度0分47秒）合",
+       "yiwu": "B033-C002"
+      }
+     ]
     },
     {
      "pdf": 1,
@@ -758,7 +780,18 @@
        "0分49秒"
       ]
      ],
-     "notes": "Third block: 六宮, 七宮, 八宮 (title and header repeated). Second half of the table mirrors the first (f(360°−x)=f(x))."
+     "notes": "Third block: 六宮, 七宮, 八宮 (title and header repeated). Second half of the table mirrors the first (f(360°−x)=f(x)).",
+     "yiwu": [
+      {
+       "row": "初度",
+       "col": "七宮/加減差",
+       "printed": "1度1分16秒",
+       "verdict": "kan",
+       "ying_zuo": "1度2分16秒",
+       "basis": "已看印本放大图「一度一分一十六秒」清楚；三路证据合",
+       "yiwu": "B033-C004"
+      }
+     ]
     },
     {
      "pdf": 1,
@@ -854,6 +887,17 @@
        "57分11秒",
        "0分30秒"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "八度",
+       "col": "六宮/加減差",
+       "printed": "18分25秒",
+       "verdict": "kan",
+       "ying_zuo": "17分25秒",
+       "basis": "已看印本放大图「十八分」清楚；三路证据合",
+       "yiwu": "B033-C003"
+      }
      ]
     },
     {
@@ -950,6 +994,35 @@
        "0分20秒",
        "0分10秒"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "二十度",
+       "col": "八宮/加減差",
+       "printed": "59分30秒",
+       "verdict": "kan",
+       "ying_zuo": "1度59分36秒",
+       "basis": "已看印本放大图「五十九分三十秒」，脱「六」；三路证据合",
+       "yiwu": "B033-C005"
+      },
+      {
+       "row": "十九度",
+       "col": "六宮/加減分",
+       "printed": "2分1秒",
+       "verdict": "kan",
+       "ying_zuo": "2分3秒",
+       "basis": "相邻差与对称位加減分合",
+       "yiwu": "B033-C007"
+      },
+      {
+       "row": "十七度",
+       "col": "六宮/加減差",
+       "printed": "36分33秒",
+       "verdict": "liang",
+       "ying_zuo": "36分32秒",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 36分32秒（两说并存））",
+       "yiwu": "B033-C138"
+      }
      ]
     },
     {
@@ -1186,6 +1259,17 @@
        "32分12秒",
        "1分58秒"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "十四度",
+       "col": "十一宮/加減差",
+       "printed": "32分12秒",
+       "verdict": "liang",
+       "ying_zuo": "32分13秒",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 32分13秒（两说并存））",
+       "yiwu": "B033-C139"
+      }
      ]
     },
     {
@@ -1282,6 +1366,26 @@
        "14分13秒",
        "2分1秒"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "二十三度",
+       "col": "十宮/加減差",
+       "printed": "10分47秒",
+       "verdict": "kan",
+       "ying_zuo": "1度10分41秒",
+       "basis": "已看印本放大图「四十七秒」；三路证据合，对称位一宮7度41秒",
+       "yiwu": "B033-C006"
+      },
+      {
+       "row": "十五度",
+       "col": "十一宮/加減差",
+       "printed": "30分15秒",
+       "verdict": "liang",
+       "ying_zuo": "30分14秒",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：2 路证据作 30分14秒（两说并存））",
+       "yiwu": "B033-C140"
+      }
      ]
     },
     {
@@ -1716,10 +1820,20 @@
        "24分",
        "7分",
        "10分",
-       "5?分",
+       "52分",
        "6分",
        "24分"
       ]
+     ],
+     "read_fix": [
+      {
+       "row": "二十三度",
+       "col": "二宮/加減差",
+       "read_as": "5?分",
+       "now": "52分",
+       "how": "read",
+       "yiwu": "B033-C011"
+      }
      ]
     },
     {
@@ -2895,6 +3009,17 @@
        "9分",
        "1分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "九度",
+       "col": "九宮/加減差",
+       "printed": "41分",
+       "verdict": "liang",
+       "ying_zuo": "10度42分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 10度42分（两说并存））",
+       "yiwu": "B033-C141"
+      }
      ]
     },
     {
@@ -3021,6 +3146,17 @@
        "9分",
        "0分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "十八度",
+       "col": "十宮/加減差",
+       "printed": "5度59分",
+       "verdict": "kan",
+       "ying_zuo": "5度55分",
+       "basis": "三路证据合",
+       "yiwu": "B033-C012"
+      }
      ]
     },
     {
@@ -3112,7 +3248,27 @@
        "0分"
       ]
      ],
-     "notes": "Last page of the table; rows 24–29 occupy the right part, the three leftmost ruled columns are blank. Table covers 加倍相 六宮–十一宮 only (no 初宮–五宮 section)."
+     "notes": "Last page of the table; rows 24–29 occupy the right part, the three leftmost ruled columns are blank. Table covers 加倍相 六宮–十一宮 only (no 初宮–五宮 section).",
+     "yiwu": [
+      {
+       "row": "二十八度",
+       "col": "九宮/加減差",
+       "printed": "32分",
+       "verdict": "liang",
+       "ying_zuo": "8度33分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 8度33分（两说并存））",
+       "yiwu": "B033-C142"
+      },
+      {
+       "row": "二十五度",
+       "col": "十一宮/加減差",
+       "printed": "42分",
+       "verdict": "liang",
+       "ying_zuo": "43分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 43分（两说并存））",
+       "yiwu": "B033-C143"
+      }
+     ]
     }
    ]
   },
@@ -3353,6 +3509,44 @@
        "2分",
        "14分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "七度",
+       "col": "二宮/加減差",
+       "printed": "19分",
+       "verdict": "kan",
+       "ying_zuo": "4度17分",
+       "basis": "三路证据合；印「一十九分」",
+       "yiwu": "B033-C013"
+      },
+      {
+       "row": "十三度",
+       "col": "二宮/加減差",
+       "printed": "39分",
+       "verdict": "kan",
+       "ying_zuo": "4度29分",
+       "basis": "三路证据合；印「三十九分」",
+       "yiwu": "B033-C014"
+      },
+      {
+       "row": "九度",
+       "col": "初宮/加減差",
+       "printed": "43分",
+       "verdict": "liang",
+       "ying_zuo": "42分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 42分（两说并存））",
+       "yiwu": "B033-C144"
+      },
+      {
+       "row": "十度",
+       "col": "一宮/遠近度",
+       "printed": "22分",
+       "verdict": "liang",
+       "ying_zuo": "1度21分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度21分（两说并存））",
+       "yiwu": "B033-C146"
+      }
      ]
     },
     {
@@ -3479,6 +3673,17 @@
        "1分",
        "23分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "二十一度",
+       "col": "一宮/遠近度",
+       "printed": "42分",
+       "verdict": "liang",
+       "ying_zuo": "1度41分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度41分（两说并存））",
+       "yiwu": "B033-C147"
+      }
      ]
     },
     {
@@ -3661,7 +3866,18 @@
        "16分"
       ]
      ],
-     "notes": "Title and header repeated: 太陰經度第二加減遠近立成, 本輪行 三宮 四宮 五宮."
+     "notes": "Title and header repeated: 太陰經度第二加減遠近立成, 本輪行 三宮 四宮 五宮.",
+     "yiwu": [
+      {
+       "row": "三度",
+       "col": "五宮/遠近度",
+       "printed": "22分",
+       "verdict": "liang",
+       "ying_zuo": "1度21分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度21分（两说并存））",
+       "yiwu": "B033-C149"
+      }
+     ]
     },
     {
      "pdf": 2,
@@ -3914,6 +4130,17 @@
        "5分",
        "23分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "二十三度",
+       "col": "五宮/遠近度",
+       "printed": "23分",
+       "verdict": "liang",
+       "ying_zuo": "22分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 22分（两说并存））",
+       "yiwu": "B033-C150"
+      }
      ]
     },
     {
@@ -4005,7 +4232,18 @@
        "3分"
       ]
      ],
-     "notes": "Rows 24–29; three leftmost ruled columns blank. End of 太陰經度第二加減遠近立成 (本輪行 初宮–五宮 only)."
+     "notes": "Rows 24–29; three leftmost ruled columns blank. End of 太陰經度第二加減遠近立成 (本輪行 初宮–五宮 only).",
+     "yiwu": [
+      {
+       "row": "二十九度",
+       "col": "四宮/遠近度",
+       "printed": "32分",
+       "verdict": "liang",
+       "ying_zuo": "1度33分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度33分（两说并存））",
+       "yiwu": "B033-C148"
+      }
+     ]
     },
     {
      "pdf": 2,
@@ -4096,7 +4334,18 @@
        "26分"
       ]
      ],
-     "notes": "Title and header repeated: 太陰經度第二加減遠近立成, 本輪行 六宮 七宮 八宮 (second half of the table, mirror of 五宮–初宮)."
+     "notes": "Title and header repeated: 太陰經度第二加減遠近立成, 本輪行 六宮 七宮 八宮 (second half of the table, mirror of 五宮–初宮).",
+     "yiwu": [
+      {
+       "row": "一度",
+       "col": "七宮/遠近度",
+       "printed": "33分",
+       "verdict": "liang",
+       "ying_zuo": "1度32分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度32分（两说并存））",
+       "yiwu": "B033-C153"
+      }
+     ]
     },
     {
      "pdf": 2,
@@ -4222,6 +4471,26 @@
        "1分",
        "29分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "十二度",
+       "col": "八宮/加減差",
+       "printed": "40分",
+       "verdict": "liang",
+       "ying_zuo": "4度41分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：3 路证据作 4度41分（两说并存））",
+       "yiwu": "B033-C145"
+      },
+      {
+       "row": "七度",
+       "col": "六宮/遠近度",
+       "printed": "22分",
+       "verdict": "liang",
+       "ying_zuo": "23分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 23分（两说并存））",
+       "yiwu": "B033-C151"
+      }
      ]
     },
     {
@@ -4440,7 +4709,18 @@
        "27分"
       ]
      ],
-     "notes": "Rows 24–29; three leftmost ruled columns blank."
+     "notes": "Rows 24–29; three leftmost ruled columns blank.",
+     "yiwu": [
+      {
+       "row": "二十七度",
+       "col": "六宮/遠近度",
+       "printed": "21分",
+       "verdict": "liang",
+       "ying_zuo": "1度22分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度22分（两说并存））",
+       "yiwu": "B033-C152"
+      }
+     ]
     },
     {
      "pdf": 2,
@@ -4657,6 +4937,26 @@
        "4分",
        "34分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "十四度",
+       "col": "十一宮/加減差",
+       "printed": "24分",
+       "verdict": "kan",
+       "ying_zuo": "1度14分",
+       "basis": "三路证据合；印「二十四分」",
+       "yiwu": "B033-C015"
+      },
+      {
+       "row": "九度",
+       "col": "十宮/遠近度",
+       "printed": "41分",
+       "verdict": "liang",
+       "ying_zuo": "1度42分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度42分（两说并存））",
+       "yiwu": "B033-C154"
+      }
      ]
     },
     {
@@ -4783,6 +5083,17 @@
        "4分",
        "15分"
       ]
+     ],
+     "yiwu": [
+      {
+       "row": "二十度",
+       "col": "十宮/遠近度",
+       "printed": "21分",
+       "verdict": "liang",
+       "ying_zuo": "1度22分",
+       "basis": "三路证据与印本差 1 个末位单位，属原表舍入（arbiter：差 1：对称位 1度22分（两说并存））",
+       "yiwu": "B033-C155"
+      }
      ]
     },
     {

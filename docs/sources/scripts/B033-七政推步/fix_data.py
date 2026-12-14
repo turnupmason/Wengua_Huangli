@@ -59,6 +59,14 @@ save('stars', d); changed['星表改 9 栏'] = k
 Y = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'yiwu_cells.json'), encoding='utf8'))
 for n in sorted(set(y['file'] for y in Y)):
     d = load(n); k1 = k2 = 0
+    for t in d['tables']:  # yiwu 记录每次按 yiwu_cells.json 重建；read_fix 按格去重（保留最早的原录）
+        for f in t['fragments']:
+            f.pop('yiwu', None)
+            if 'read_fix' in f:
+                u = {}
+                for x in f['read_fix']:
+                    u.setdefault((x['row'], x['col']), x)
+                f['read_fix'] = list(u.values())
     for y in [y for y in Y if y['file'] == n]:
         hit = False
         for t in d['tables']:
@@ -69,20 +77,20 @@ for n in sorted(set(y['file'] for y in Y)):
                 for r in f['rows']:
                     if r[0] != y['row']: continue
                     hit = True
-                    if y['kind'] == 'read':  # 误读：改值
+                    if y['kind'] in ('read', 'tui'):  # 误读／残泐推定：改值
                         if r[ci] != y['value']:
                             r[ci] = y['value']
                         f.setdefault('read_fix', [])
-                        rec = {'row': y['row'], 'col': y['col'], 'read_as': y['old'], 'now': y['value'], 'yiwu': y['id']}
-                        if rec not in f['read_fix']: f['read_fix'].append(rec); k1 += 1
+                        rec = next((x for x in f['read_fix'] if x['row'] == y['row'] and x['col'] == y['col']), None)
+                        if rec is None:
+                            rec = {'row': y['row'], 'col': y['col'], 'read_as': y['old']}; f['read_fix'].append(rec); k1 += 1
+                        rec.update(now=y['value'], how=y['kind'], yiwu=y['id'])
                     else:  # 印本刊误／两说／无从核定：值不动，记应作
                         rec = {'row': y['row'], 'col': y['col'], 'printed': r[ci], 'verdict': y['kind'], 'ying_zuo': y.get('value', ''), 'basis': y['basis'], 'yiwu': y['id']}
-                        f.setdefault('yiwu', [])
-                        if not any(x['yiwu'] == y['id'] and x['row'] == y['row'] and x['col'] == y['col'] for x in f['yiwu']):
-                            f['yiwu'].append(rec); k2 += 1
+                        f.setdefault('yiwu', []).append(rec); k2 += 1
         if not hit:
             print('未找到格', y)
     d['status'] = ('AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入；2026-12-14 疑误逐条核定（docs/sources/books/B033/yiwu.md）：'
-                   '误读格已改值（片段 read_fix 记原读），印本刊误格照印本录、片段 yiwu 记「应作」与依据，「?」格已逐格复读定值')
+                   '误读格与残泐推定格已改值（片段 read_fix 记原读，how=read／tui），印本刊误、两说、无从核定格照印本录，片段 yiwu 记「应作／另说」与依据')
     save(n, d); changed['yiwu ' + n] = (k1, k2)
 print(changed)

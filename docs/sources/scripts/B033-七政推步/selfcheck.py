@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P 不加脚�
 from b033lib import *
 
 LIST = '--list' in sys.argv
+YING = '--ying' in sys.argv  # 把片段 yiwu 中「印本刊误」格换成应作值再查（看核定后残差）
 REPORT = collections.OrderedDict()
 
 
@@ -32,32 +33,39 @@ note('①格数', '合计 格 %d，含「?」%d' % (tot_cells, tot_q))
 EQ = [('jiajian-ri-yue', '太陽加減立成', 1)] + [('jiajian-ri-yue', t, 60) for t in ('太陰經度第一加減比敷立成', '太陰經度第二加減遠近立成')] + \
      [('jiajian-wuxing', '%s星第%s' % (p, k), 60) for p in '土木火金水' for k in ('一加減比敷立成', '二加減遠近立成')]
 for n, title, unit in EQ:
-    t = table(n, title); G = grid(t)
+    t = table(n, title)
+    if YING:
+        import copy; t = copy.deepcopy(t)
+        for f in t['fragments']:
+            for y in f.get('yiwu', []):
+                if y['verdict'] == 'kan' and y['ying_zuo']:
+                    r = next(r for r in f['rows'] if r[0] == y['row']); r[f['columns'].index(y['col'])] = y['ying_zuo']
+    G = grid(t)
     S = {x: (v, c, pdf, pg) for x, v, c, pdf, pg in series(G, '加減差')}
     D = {x: (v, c, pdf, pg) for x, v, c, pdf, pg in series(G, '加減分')}
     third = [q for (g, q) in G if q not in ('加減差', '加減分')]
     T3 = {x: (v, c, pdf, pg) for x, v, c, pdf, pg in series(G, third[0])} if third else {}
-    nchain = nsym = 0
+    nchain = nsym = big_c = big_s = 0
     for x in sorted(S):
         y = (x + 1) % 360
         if y in S and x in D and None not in (S[x][0], S[y][0], D[x][0]):
             dd = abs(S[y][0] - S[x][0])
             if abs(dd - D[x][0]) >= unit:
-                nchain += 1
+                nchain += 1; big_c += abs(dd - D[x][0]) > unit
                 if LIST:
                     mx, my = (360 - x) % 360, (360 - y) % 360  # 对称位：my→mx 一段，加減分记在 my
                     gm = lambda T, k: T[k][1] if k in T else '—'
-                    note('②差分链', '%s %s→%s：加減差 %s→%s 差 %s，加減分印 %s（p%d-%d）｜对称位 %s→%s 加減差 %s→%s 加減分 %s' % (
+                    note('②差分链', ('★' if abs(dd - D[x][0]) > unit else '') + '%s %s→%s：加減差 %s→%s 差 %s，加減分印 %s（p%d-%d）｜对称位 %s→%s 加減差 %s→%s 加減分 %s' % (
                         title, gname(x), gname(y), S[x][1], S[y][1], fmt(dd, '秒' if unit == 1 else '分'), D[x][1], D[x][2], D[x][3],
                         gname(my), gname(mx), gm(S, my), gm(S, mx), gm(D, my)))
     for tab, q in ((S, '加減差'), (T3, third[0] if third else '')):
         for x in sorted(tab):
             m = (360 - x) % 360
             if 0 < x < 180 and m in tab and None not in (tab[x][0], tab[m][0]) and abs(tab[x][0] - tab[m][0]) >= unit:
-                nsym += 1
+                nsym += 1; big_s += abs(tab[x][0] - tab[m][0]) > unit
                 if LIST:
-                    note('②对称', '%s %s：%s 印 %s（p%d-%d） 对 %s 印 %s（p%d-%d）' % (title, q, gname(x), tab[x][1], tab[x][2], tab[x][3], gname(m), tab[m][1], tab[m][2], tab[m][3]))
-    note('②汇总', '%s｜加減差格 %d｜差分链不合 %d｜对称不合 %d' % (title, len(S), nchain, nsym))
+                    note('②对称', ('★' if abs(tab[x][0] - tab[m][0]) > unit else '') + '%s %s：%s 印 %s（p%d-%d） 对 %s 印 %s（p%d-%d）' % (title, q, gname(x), tab[x][1], tab[x][2], tab[x][3], gname(m), tab[m][1], tab[m][2], tab[m][3]))
+    note('②汇总', '%s｜加減差格 %d｜差分链不合 %d（超 1 个末位单位 %d）｜对称不合 %d（超 1 个末位单位 %d）' % (title, len(S), nchain, big_c, nsym, big_s))
 
 # ③ 平行立成：等差与互推
 def cols(t):

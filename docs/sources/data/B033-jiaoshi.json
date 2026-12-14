@@ -1,7 +1,7 @@
 {
  "book": "B033《七政推步》七卷，明 貝琳 編（四庫全書本影印，PDF 四冊）",
  "content": "卷七 交食與晝夜用表：晝夜加減差、太陽太陰晝夜時行影徑分、經緯時加減差、西域晝夜時立成",
- "status": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入，未录之格无；读不清处以「?」标，疑似刊误照印本录、另见 docs/sources/books/B033.md 与 B033-pages.md 存疑栏",
+ "status": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入；2026-12-14 疑误逐条核定（docs/sources/books/B033/yiwu.md）：误读格与残泐推定格已改值（片段 read_fix 记原读，how=read／tui），印本刊误、两说、无从核定格照印本录，片段 yiwu 记「应作／另说」与依据",
  "cell_format": "阿拉伯数字加原单位字：「三宮十二度五分二十秒」→「3宮12度5分20秒」；初／○→0；印本只在度数变化处写度时，缺度之格照印本只录分秒（依上行补度）；「?」为读不清的位",
  "tables": [
   {
@@ -1431,7 +1431,7 @@
        "20分36秒",
        "0分36秒",
        "15分",
-       "2?分40秒",
+       "20分40秒",
        "7分12秒",
        "29分",
        "10分18秒",
@@ -1462,7 +1462,7 @@
        "18分54秒",
        "27分21秒",
        "68分",
-       "1?分45秒",
+       "12分45秒",
        "32分27秒"
       ],
       [
@@ -1566,7 +1566,36 @@
        "42分27秒"
       ]
      ],
-     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group) then 時緯經 ×6, last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals."
+     "notes": "Printed transposed. Right header: 各宮初 磨羯九宮/人馬八宮/天蝎七宮/天秤六宮/雙女五宮/獅子四宮/巨蟹三宮, with sub-labels printed 經緯時 (first group) then 時緯經 ×6, last char 右. Left header (p123): 磨羯九宮/寶瓶十宮/雙魚十一宮/白羊初宮/金牛一宮/陰陽二宮/巨蟹三宮 with 時緯經 ×7 and 左. Top label (四…二十) goes with right header, bottom label (二十…四) with left header. Each sign group = 3 vertical positions (1 top,2 middle,3 bottom); each position = right line (tens/hundreds, unit 分) + left line (units 分 or 秒). Position 1 only in 分. Blank = no entry printed (triangular table). '分秒' = units printed without numerals.",
+     "read_fix": [
+      {
+       "row": "十三",
+       "col": "雙女五宮/2",
+       "read_as": "2?分40秒",
+       "now": "20分40秒",
+       "how": "tui",
+       "yiwu": "B033-C134"
+      },
+      {
+       "row": "十四",
+       "col": "巨蟹三宮/2",
+       "read_as": "1?分45秒",
+       "now": "12分45秒",
+       "how": "tui",
+       "yiwu": "B033-C136"
+      }
+     ],
+     "yiwu": [
+      {
+       "row": "十四",
+       "col": "磨羯九宮/3",
+       "printed": "32分5?秒",
+       "verdict": "wu",
+       "ying_zuo": "",
+       "basis": "已看 p4-122 放大图，秒字个位漫漶；前后格17分6秒、39分20秒差分不足以定个位，数据保留「5?秒」",
+       "yiwu": "B033-C135"
+      }
+     ]
     },
     {
      "pdf": 4,
@@ -2094,7 +2123,7 @@
        "31度12分",
        "32度分",
        "32度45分",
-       "33度?0分",
+       "33度30分",
        "34度15分",
        "35度分"
       ],
@@ -2110,7 +2139,17 @@
        "56度分"
       ]
      ],
-     "notes": "Rows 初宮…十一宮, columns 1度…30度 (right→left). Cells: 度 + small two-line 分 (right line tens, left line units+分). Hundreds (一百/二百/三百) are printed only in the first column of a page/segment (and where they roll over, e.g. 一百度, 三百度); later cells omit them—transcribed as printed. '度分' with no numeral = printed without 分 digits. 宮|17度|18度|19度|20度|21度|22度|23度|24度  (宮 label column printed again between 16度 and 17度; 17度 column prints full hundreds)"
+     "notes": "Rows 初宮…十一宮, columns 1度…30度 (right→left). Cells: 度 + small two-line 分 (right line tens, left line units+分). Hundreds (一百/二百/三百) are printed only in the first column of a page/segment (and where they roll over, e.g. 一百度, 三百度); later cells omit them—transcribed as printed. '度分' with no numeral = printed without 分 digits. 宮|17度|18度|19度|20度|21度|22度|23度|24度  (宮 label column printed again between 16度 and 17度; 17度 column prints full hundreds)",
+     "read_fix": [
+      {
+       "row": "十宮",
+       "col": "22度",
+       "read_as": "33度?0分",
+       "now": "33度30分",
+       "how": "tui",
+       "yiwu": "B033-C137"
+      }
+     ]
     },
     {
      "pdf": 4,
