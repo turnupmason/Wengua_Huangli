@@ -162,7 +162,7 @@ const MONTH_ZHI: Record<string, string> = { 正月: '寅', 二月: '卯', 三月
 function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactNode {
   const mz = month ? MONTH_ZHI[month] : undefined;
   return c.split(/([\s、，,]+)/).map((x, i) => {
-    if (i % 2) return x === '、' ? <span key={i} className="dj-gz-sep">{x}</span> : x;
+    if (i % 2) return <span key={i} className="dj-gz-sep">{x}</span>;
     const d = nextGzDay(x, undefined, mz);
     const md = `${d.slice(0, 4) === today().slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     const what = mz ? `${month}的下一个${x}日` : `下一个${x}日`;
@@ -182,6 +182,13 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const [more, setMore] = useState(false);
   const [before, setBefore] = useState(false);
   const [row, setRow] = useState<number | null>(readRow !== undefined && rows[readRow] ? readRow : null);
+  const toggleRow = () => {
+    if (row !== null) return setRow(null);
+    // 同一词可能出现多次。优先读链接指定的命中行，再找本表第一处高亮。
+    const table = ref.current;
+    const target = table?.querySelector('tbody tr.dj-hit mark') ?? table?.querySelector('tbody mark');
+    setRow(target?.closest('tr')?.sectionRowIndex ?? 0);
+  };
   // 一字对照表按整列翻页，长段落仍保留相邻两屏的重叠部分。
   const compact = head.length > 5 && !!head[0] && head[0].length <= 2 && head.slice(1).every(c => c.length === 1)
     && rows.every(r => r.length === head.length && !!r[0] && r[0].length <= 2 && r.slice(1).every(c => c.length === 1));
@@ -220,19 +227,20 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
-    const text = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : il(c);
+    const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
+    const text = dates ? (days && n === 1 ? <span className="dj-day-grid">{dates}</span> : dates) : il(c);
     return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
   };
   return (
     <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
       {monthly && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
       {wide && <div className="dj-swipe">
-        {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={() => setRow(row === null ? 0 : null)}>{row === null ? '逐行读' : '收起逐行读'}</button>}
-        <div className="dj-page-pair">
+        {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={toggleRow}>{row === null ? '逐行读' : '收起逐行读'}</button>}
+        {row === null && <div className="dj-page-pair">
           <span>左右滑动</span>
           <button type="button" aria-label="向左翻表" disabled={!before} onClick={() => page(-1)}>‹</button>
           <button type="button" aria-label="向右翻表" disabled={!more} onClick={() => page(1)}>›</button>
-        </div>
+        </div>}
       </div>}
       {wide && row !== null && <div className="dj-row-read">
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>

@@ -106,7 +106,7 @@ function SearchBox({ initial = '' }: { initial?: string }) {
         if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜典籍，如 涉害、天乙贵人" aria-label="检索全部典籍" maxLength={40} />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如天乙贵人" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
   );
@@ -189,13 +189,11 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">
-          按门类查古籍要义、白话讲解和表格。当代著作只整理要点。
-          {idx && bookCount(idx)}
-        </p>
-        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
+        <p className="pro-intro">按门类查古籍要义、白话讲解和表格。当代著作只整理要点。</p>
         <SearchBox />
+        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
         {idx && <ContinueReading index={idx} />}
+        {idx && <p className="dj-note">{bookCount(idx)}</p>}
       </header>
       <p className="pro-intro">
         要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>

@@ -2,10 +2,10 @@
  * 第六轮 jt 组（今日页 H 区、交节时区 O 区、A 区今日侧）：每条一个自动测试。
  * 组件测试真的渲染今日页，fetch 接到服务器同一个处理函数（会员／免费），读页面上的字。
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest, oftenOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
-import { bjLocal } from '../src/domain/almanacShared';
+import { bjLocal, workOffset } from '../src/domain/almanacShared';
 import { toFanFor } from '../src/domain/fanti';
 import { explainChongSha } from '../src/domain/leafExplain';
 import { festLead, leafSummary, leafTags, noTravel } from '../src/domain/plain';
@@ -49,6 +49,24 @@ beforeEach(() => {
   server();
 });
 afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
+
+it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标明', async () => {
+  const r = await page('2026-12-13', { hour: 20, free: true });
+  const summary = txt(r, '.today-hours .zl-sum');
+  for (const zhi of ['寅', '辰', '未']) expect(summary).toContain(zhi + '时（已过）');
+  expect(summary).not.toContain('夜里还有');
+});
+
+it('跨时区分享提示指向右上角的字号菜单', async () => {
+  const original = location.href;
+  try {
+    history.replaceState(null, '', `#/today?d=${NOW}&off=${workOffset(NOW) === 480 ? 0 : 480}`);
+    const r = await page(NOW);
+    expect(txt(r, '.today-note')).toContain('右上角「字号」，更改办事地时区');
+  } finally {
+    history.replaceState(null, '', original);
+  }
+});
 
 const TIGER: Jia = { name: '我', single: true, sex: '男', birth: '1998-05-16' };
 const BAMA: Jia = { name: '爸妈家', birth: '1974-05-02', nvBirth: '1976-08-09', lead: '丈夫', shan: '子' };
@@ -219,6 +237,16 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(txt(r, '.leaf-yi-tier')).toMatch(/按这件事合看：(平|凶|大凶)/);
     fireEvent.click(r.container.querySelector('.leaf-yi-tier')!);
     expect(go).toHaveBeenCalledWith('qifu', '2026-12-19');
+    expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
+  });
+  it('立春的好时辰只在时段之间换行，单书列宜与合看为凶分开标明', async () => {
+    const r = await page('2027-02-04');
+    await waitFor(() => expect(txt(r, '.leaf-hours')).toContain('13–15'), { timeout: 8000 });
+    expect([...r.container.querySelectorAll('.leaf-hours .alm-nw')].map(x => x.textContent)).toContain('13–15');
+    expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
+    expect(txt(r, '.leaf-yiji .is-yi small .alm-nw')).toContain('列宜）');
+    expect(txt(r, '.zl-sum .is-xiong .alm-nw')).toMatch(/[子丑寅卯辰巳午未申酉戌亥]时/);
+    expect(txt(r, '.leaf-yi-tier[data-level="凶"]')).toContain('按这件事合看：凶');
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
     expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；22:10 以前的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
@@ -252,7 +280,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   it('H-02：周末按钮写动作', async () => {
     expect(weekendOf('2026-12-09')).toBe('2026-12-12');
     const r = await page('2026-12-09');
-    expect(screen.getByRole('button', { name: '跳到周六' }).textContent).toBe('看周六 ›');
+    expect(screen.getByRole('button', { name: '看周六' }).textContent).toBe('看周六 ›');
     void r;
   });
   it('H-05、H-07：半夜提示一行小字，不说「你说的明天」', async () => {
@@ -317,4 +345,15 @@ describe('第三次回归 U-1：手机首屏四样先露出', () => {
     expect(yi!.compareDocumentPosition(jj!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(r.container.querySelector('.leaf-yiji .leaf-jj')).not.toBeNull();
   });
+});
+
+it('小屏先读日签，放大窗口后常看回到顶部，始终只显示一组', async () => {
+  const size = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal('matchMedia', (query: string) => query.includes('max-height') ? size : { matches: false });
+  const { container } = await page('2026-12-10');
+  expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull();
+  size.matches = false;
+  act(() => { size.dispatchEvent(new Event('change')); });
+  await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
+  expect(container.querySelectorAll('.today-hero')).toHaveLength(1);
 });

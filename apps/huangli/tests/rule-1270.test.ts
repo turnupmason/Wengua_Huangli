@@ -65,10 +65,11 @@ describe('第 2 点：能用的时辰按这件事的时段', () => {
     expect(rankMonth(m, true, undefined, { byDate: true }).best[0].date).not.toBe('2027-01-05');
     expect(teaserOf('2027-01', 'anzang', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
   });
-  it('不是交节日也算（C-08）：搬家 2027-01-23 属兔、房子坐子，7–21 点没有能用的 → 最多平，卡上说只有哪几个时辰能用', () => {
-    const d = day('banjia', '2027-01-23', undefined, { gz: '己卯', shan: '子' });
+  // 1.29.0（D-0025 第 14 点）：搬家 2027-01-23 另逢《剋择讲义》入宅周堂值凶已不宜（不再算时辰），换出行 2027-02-26（同一家，5–21 点没有能用的）
+  it('不是交节日也算（C-08）：出行 2027-02-26 属兔、房子坐子，5–21 点没有能用的 → 最多平，卡上说只有哪几个时辰能用', () => {
+    const d = day('chuxing', '2027-02-26', undefined, { gz: '己卯', shan: '子' });
     expect(TIERS_OK(d)).toBe(true);
-    expect(d.cautions.some((c) => /^只有\S*.*能用：这件事一般在 7–21 点办/.test(c))).toBe(true);
+    expect(d.cautions.some((c) => /^只有\S*.*能用：这件事一般在 5–21 点办/.test(c))).toBe(true);
   });
   it('今日宜栏跟着：交节当天 7–19 点没有能用时辰的开业不在宜栏', () => {
     expect(leafOf('2027-01-05').yi).not.toContain('开业开张');
@@ -151,15 +152,23 @@ describe('第 7 点：成服、除灵不看坟的坐山', () => {
 });
 
 describe('第 10、11 点：胎神在床、俗忌日排后', () => {
-  it('破土优先避开俗忌，首选可以晚于最近的候选和周末', () => {
+  it('1.29.0：原候选破土日逢土瘟，另有书同忌，不再只排后', () => {
+    const d = day('pochou', '2026-12-18');
+    expect(d.zonghe?.tier).toBe('凶');
+    expect(d.zonghe?.why.join('')).toContain('土瘟');
     const t = teaserOf('2026-12', 'pochou', undefined, '2026-12-12');
-    expect(t.sang?.[0]).toBe('2026-12-18');
-    expect(t.weekend?.date).toBe('2026-12-20');
-    expect(t.best?.date).toBe('2026-12-24');
-    const days = eventMonth('2026-12', 'pochou').days.filter((d) => d.date >= '2026-12-12');
+    expect(t.sang?.[0]).toBe('2026-12-20');
+    expect(t.best?.date).toBe('2026-12-20');
+  });
+  it('破土优先避开俗忌，首选可以晚于最近的候选和周末', () => {
+    const t = teaserOf('2028-06', 'pochou', undefined, '2028-06-01');
+    expect(t.sang?.[0]).toBe('2028-06-10');
+    expect(t.weekend?.date).toBe('2028-06-10');
+    expect(t.best?.date).toBe('2028-06-18');
+    const days = eventMonth('2028-06', 'pochou').days.filter((d) => d.date >= '2028-06-01');
     const r = rankMonth(days, true, undefined, { byDate: true });
     expect(r.best[0].date).toBe(t.best?.date);
-    expect(r.behind.find((d) => d.date === '2026-12-18')?.why.match(/寅不祭祀/g)).toHaveLength(1);
+    expect(r.behind.find((d) => d.date === '2028-06-10')?.why.match(/寅不祭祀/g)).toHaveLength(1);
   });
   it('开业两票对两票，按实际票数解释从严', () => {
     const t = tierTrace(day('kaiye', '2026-12-24'));

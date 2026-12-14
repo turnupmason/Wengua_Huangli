@@ -145,7 +145,7 @@ describe('s2 新发现：页面文字没有多出来的右括号', () => {
     for (const f of ['ui/ProView.tsx', 'ui/PickView.tsx', 'ui/TodayView.tsx', 'ui/common.tsx', 'domain/pro.ts', 'domain/plain.ts', 'domain/share.ts']) expect(src(f)).not.toContain('））');
     // 第七轮 k12：候选卡与核对单同一个 yearXzLine（店说「店」、房子说「房子」）
     expect(src('ui/ProView.tsx')).toMatch(/yearXzLine\(\[\.\.\.xz\.veto, \.\.\.xz\.minor\], grave \? '坟' : c\.type === 'marriage' \? '' : isShop\(c\.type\) \? '店' : '房子'\)/);
-    expect(src('domain/pro.ts')).toContain('}的朝向有整年的讲究（${names}）');
+    expect(src('domain/pro.ts')).toContain('}的朝向有整年的讲究（${names}'); // 第十二轮回归 j2-1：括号里可再带金山冬至一句
   });
 });
 

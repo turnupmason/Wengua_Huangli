@@ -167,10 +167,17 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[
   { words: ['火化', '火葬'], to: ['anzang'], note: '火化的日子一般由殡仪馆排；骨灰下葬（常在百日、周年或清明）另挑日子，看「安葬」' },
   { words: ['除服', '脱孝', '除孝'], to: ['chuling'], note: '古书里没有「{q}」，按「除灵」看' },
   { words: ['守孝', '戴孝', '披麻'], to: ['chengfu'] },
-  { words: ['迁坟', '挪坟', '捡骨', '拾骨', '起坟', '修坟'], to: ['gaizang'] },
-  { words: ['立碑'], to: ['gaizang', 'kezhang'], note: '立碑按「修坟改葬」看；刻碑文另看「刻章刻碑」（古书把刻图章、刻碑放在同一项）' },
+  { words: ['迁坟', '挪坟', '起坟', '修坟'], to: ['gaizang'] },
+  // 1.29.0（D-0025 第 17 点）：拾骨、立碑、安灵各有入口；做功德、坟墓谢土沿用祭祀拜神、谢土的判定
+  { words: ['捡骨', '拾骨', '拾金', '洗骨', '检骨', '启攒', '起攒'], to: ['shigu', 'gaizang'], note: '捡骨（拾金、洗骨）看「拾骨（启攒）」；迁坟另葬看「修坟改葬」' },
+  { words: ['立碑', '竖碑', '立墓碑'], to: ['libei', 'kezhang'], note: '墓碑立起来看「立碑」；刻碑文另看「刻章刻碑」（古书把刻图章、刻碑放在同一项）' },
+  { words: ['安灵', '安灵位', '安神主', '安牌位', '立灵', '灵位', '灵堂'], to: ['anling'] },
+  { words: ['做功德', '功德', '做法事', '法事', '超度', '拜忏'], to: ['jisi'], note: '「{q}」按「祭祀拜神」看（填了过世的人的生日按过世的人算）' },
+  { words: ['坟墓谢土', '完坟谢土', '安龙谢土', '谢坟'], to: ['xietu'], note: '安葬当天接着谢土的不必另择日；停工以后另办的看「谢土」' },
   { words: ['做七', '作七', '头七', '烧七', '七七', '尾七', '满七'], to: ['jisi'], note: '做七按过世的日子往后数，日子是定的，可以在「推算 › 做七排期」里算出来；另挑日子拜祭按「祭祀拜神」看' },
-  { words: ['寿材', '寿木', '生基', '寿坟', '棺材', '做寿材', '修生基'], to: ['shoumu'] },
+  { words: ['合寿木开生坟'], to: ['shoumu', 'shengji'], note: '做寿材和修生基已分开择日，请选要办的事' },
+  { words: ['寿材', '寿木', '棺材', '做寿材', '合寿木'], to: ['shoumu'] },
+  { words: ['生基', '寿坟', '生坟', '修生基', '开生坟', '寿域'], to: ['shengji'] },
   { words: ['新床', '换床', '买床'], to: ['anchuang'] },
   // fix16 E-03j：床挪位置也按安床
   { words: ['搬床', '挪床', '移床', '换床位'], to: ['anchuang'], note: '古书里没有「{q}」：床挪个位置、换个房间放，按「安床」看' },
@@ -242,7 +249,7 @@ const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520
 const EN: Record<string, EventId> = { jiehun: 'jiaqu', hunli: 'jiaqu', qiaoqian: 'banjia', lvyou: 'chuxing', lifa: 'titou', wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou' };
 
 export interface EventHit { id: EventId; label: string; note?: string }
-// 108 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
+// 112 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
 export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   jiaqu: ['办婚礼', '迎亲'],
   dinghun: ['过大礼', '送聘礼'],
@@ -329,7 +336,11 @@ export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   anzang: ['下葬'],
   chuling: ['除灵仪式'],
   pochou: ['墓地破土'],
-  shoumu: ['做寿材', '修生基'],
+  shoumu: ['做寿材', '寿木'],
+  shengji: ['修生基', '生基'],
+  shigu: ['捡骨', '启攒'],
+  libei: ['立墓碑', '竖碑'],
+  anling: ['安灵位', '安牌位'],
   chengfu: ['成服', '戴孝'],
   gaizang: ['迁葬', '修坟'],
   zaizhong: ['栽种作物', '种花木'],

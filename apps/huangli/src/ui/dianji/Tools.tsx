@@ -3,7 +3,6 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
-import { scrollBehavior } from '../motion';
 import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
 import { openAccount } from '../AccountSheet';
@@ -127,7 +126,7 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
  * 出结果后滚到结果、把焦点移过去（读屏从结果开头念），另用一句隐藏的 aria-live 播报（第三轮试用 n1 m4 y4：点了没反应）。
  * key 变了（新结果）才动；返回给结果外框用的 ref。
  */
-function useReveal(key: unknown, behavior?: ScrollBehavior) {
+function useReveal(key: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   // 第一次免费提交后表单会收起试用说明，布局稳定后按新位置定位。
   const spent = useContext(TrialCtx)?.spent;
@@ -139,10 +138,11 @@ function useReveal(key: unknown, behavior?: ScrollBehavior) {
       const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
       el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
       el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: 'start', behavior: behavior ?? scrollBehavior() });
+      // 表单收起、软键盘退出时，避免 WebKit 的平滑滚动停在旧位置。
+      el.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [key, behavior, spent]);
+  }, [key, spent]);
   return ref;
 }
 /** 读屏播报的一句（看不见）。 */
@@ -293,7 +293,7 @@ function HehunTool() {
   };
   const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
   const failed = !free && (nearGood === false || Object.values(counts).includes(null));
-  const when = (r: HehunResult) => failed
+  const when = (r: HehunResult) => married ? [] : failed
     ? ['婚期未核对，请到「选日子」查询。']
     : hehunWhen(r.plan, zero, nearGood || undefined).map((line) => free ? line.replace(/^最近能办的：/, '按书推算的月份（未核对具体吉日）：') : line);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
@@ -476,7 +476,7 @@ function HehunTool() {
             </details>
             {/* 第五轮 I-36：已婚的，婚期这段收起来，只作参考 */}
             <details className="pro-card dj-plan dj-fold dj-print-open" open={!married}>
-              <summary>什么时候结婚好</summary>
+              <summary>{married ? '传统婚期推算（仅供参考）' : '什么时候结婚好'}</summary>
               <p className="dj-lead">{married ? '你们已经结婚，这一段只作参考。' : `「${HUN_BEST}」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年。`}</p>
               <ul className="dj-cards">
                 {/* 最好的排到几年后时，先给最近能办的（第四轮 I-08）；第五轮 I-09：也能点去看那个月的日子 */}
@@ -515,7 +515,7 @@ function HehunTool() {
             </details>
             <p className="dj-related no-print">
               <a href="#/dianji/book?b=B080">读《八字合婚》</a>
-              <a href="#/pick?e=jiaqu">挑结婚的日子（选日子 › 婚嫁）</a>
+              {!married && <a href="#/pick?e=jiaqu">挑结婚的日子（选日子 › 婚嫁）</a>}
             </p>
           </>
           );
@@ -776,7 +776,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。按事合看七部书，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
@@ -1384,7 +1384,7 @@ function QimingTool() {
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
   // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
-  const resRef = useReveal(busy ? null : err || (data === 'net' ? 'net' : ran), 'instant');
+  const resRef = useReveal(busy ? null : err || (data === 'net' ? 'net' : ran));
   const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
   // 有收藏时先取字表，进页面就能看到收藏的名字（第四轮 I-50）
   useEffect(() => {

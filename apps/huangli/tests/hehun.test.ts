@@ -14,6 +14,13 @@ describe('八字合婚（B080）', () => {
     expect(baziOf({ y: 1972, m: 11, d: 24, hh: 13 })).toMatchObject({ year: '壬子', month: '辛亥', day: '己未', time: '辛未', nayin: '桑柘木' });
   });
 
+  it('只有一方缺火，摘要和明细都说清方向', () => {
+    const a = { y: 1990, m: 2, d: 15 };
+    const b = { y: 1992, m: 9, d: 23, hh: 15 };
+    expect(hehun(a, b, tables).summary).toContain('女方缺火，男方正好有');
+    expect(hehun(b, a, tables).summary).toContain('男方缺火，女方正好有');
+  });
+
   it('吕才宫数：书表 1925–1984 年（除 1930、1947、1967 三格误印）全合', () => {
     const printed: Record<string, string> = json('B080-hehun.json').lvcai_jiugong.year_table_printed;
     let n = 0;

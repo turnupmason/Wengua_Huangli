@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import * as knowledge from '../src/services/knowledge';
+import DianjiView from '../src/ui/dianji/DianjiView';
 import { Markdown, readingPosition } from '../src/ui/dianji/Markdown';
 
 const links = { resolve: () => null };
@@ -17,9 +19,22 @@ describe('典籍阅读', () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
   });
 
+  it('书目返回后，计数排在检索框下方，保留正在输入的词', async () => {
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [], docCount: 0 });
+    render(<DianjiView hash="#/dianji" entitlement="member" onRetryEntitlement={vi.fn()} />);
+    const input = screen.getByRole<HTMLInputElement>('searchbox');
+    fireEvent.change(input, { target: { value: '貴人' } });
+    const count = await screen.findByText(/共 0 部/);
+    expect(input.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('貴人');
+  });
+
   it('吉日表的检索命中也标出干支，保留查日期的链接', () => {
     const src = '| 用事 | 吉日 | 宜 | 忌 |\n|--|--|--|--|\n| 入宅移居 | 甲子、癸巳 | — | — |';
     const { container } = render(<Markdown src={src} path={path} links={links} terms={['入宅移居', '癸巳']} gz />);
+    const grid = container.querySelector('.dj-day-grid');
+    expect(grid?.textContent).toBe('甲子、癸巳');
+    expect(grid?.querySelectorAll('a')).toHaveLength(2);
     const hit = container.querySelector('.dj-gzday mark');
     expect(hit?.textContent).toBe('癸巳');
     expect(hit?.closest('a')?.hash).toMatch(/^#\/today\?d=/);

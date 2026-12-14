@@ -74,6 +74,13 @@ describe('大字典籍宽表', () => {
     expect(screen.getByText('阴贵').textContent).toBe('阴贵');
   });
 
+  it.each(['阴贵', '贵'])('从命中行打开逐行读，先读链接指向的阴贵行（搜%s）', async (term) => {
+    render(<Markdown {...props} line={8} terms={[term]} />);
+    await waitFor(() => expect(table().querySelector('tr.dj-hit mark')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
+    expect(screen.getByLabelText<HTMLSelectElement>('选择表格行').value).toBe('1');
+    expect(document.querySelector('.dj-row-read dd')?.textContent).toBe('阴贵');
+  });
   it('逐行读滚到阴贵末项，续读定位到选择器下方的癸而非甲', async () => {
     const view = render(<Markdown {...props} />);
     fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
@@ -97,13 +104,17 @@ describe('大字典籍宽表', () => {
   it('逐行读可续读阴贵，主动收起后不再恢复；从检索进入不带上次读法', async () => {
     const view = render(<Markdown {...props} />);
     fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
+    expect(screen.queryByText('左右滑动')).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /翻表/ })).toHaveLength(0);
     fireEvent.change(screen.getByLabelText('选择表格行'), { target: { value: '1' } });
     await waitFor(() => expect(readingPosition()).toMatchObject({ line: 7, readRow: 1 }));
     view.unmount();
     const again = render(<Markdown {...props} line={7} />);
     expect(screen.getByLabelText<HTMLSelectElement>('选择表格行').value).toBe('1');
+    expect(screen.queryAllByRole('button', { name: /翻表/ })).toHaveLength(0);
     expect(document.querySelector('.dj-row-read dd:last-child')?.textContent).toBe('卯');
     fireEvent.click(screen.getByRole('button', { name: '收起逐行读' }));
+    expect(screen.getAllByRole('button', { name: /翻表/ })).toHaveLength(2);
     await waitFor(() => expect(readingPosition()?.readRow).toBeUndefined());
     again.unmount();
     localStorage.setItem('dj-reading-v1', JSON.stringify({ path: props.path, line: 7, readRow: 1, percent: 87 }));

@@ -112,7 +112,7 @@ const save = (k: string, v: string) => {
 };
 
 /**
- * 改版：顶栏只留一个「Aa」，点开是字号四档、简繁（原来「字」「简/繁」两个按钮挤在顶栏）。
+ * 改版：顶栏只留一个「字号」，点开是字号四档、简繁（原来「字」「简/繁」两个按钮挤在顶栏）。
  * 第四轮 L-22、L-19：字号列出四档直接选，当前那档打勾；按钮上写当前档名，看得出现在是哪一档。
  * 简／繁（D-0019 第 12 条）：没选过按浏览器语言，选了记在这台设备上。
  */
@@ -122,9 +122,17 @@ function Display() {
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // 仅在日签已读到眼前时跟随字号变化。停在月历或候选列表时不抢滚动位置。
+    const tags = document.querySelector<HTMLElement>('.alm-side .leaf-tags');
+    const rect = tags?.getBoundingClientRect();
+    const bar = tags && document.querySelector('.app-tabbar')?.getBoundingClientRect().top;
+    const head = tags && document.querySelector('.app-head')?.getBoundingClientRect().bottom;
     document.documentElement.dataset.fs = String(i);
     save('huangli.fs', FS[i]);
+    if (tags && rect && bar && rect.top < bar && rect.bottom > (head ?? 0)) {
+      tags.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }, [i]);
   useLayoutEffect(() => setLang(l, saved), [l, saved]);
   // 点菜单外面就收起
@@ -153,7 +161,7 @@ function Display() {
     <span ref={wrap} className="app-fs-wrap"
       onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <button type="button" ref={trigger} className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁、办事地时区：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
-        <span aria-hidden="true">Aa</span>
+        <span aria-hidden="true">字号</span>
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
       {open && (

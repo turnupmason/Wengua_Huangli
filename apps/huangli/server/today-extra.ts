@@ -251,7 +251,8 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       [`农历${MONTH_CN[Math.abs(lunar.getMonth()) - 1]}月`, tsMonth],
     ],
     src: '《剋择讲义注解》六十甲子日胎神占方、十二个月胎神占方；所占之处与《选择》卷四、《永吉通书》卷九的逐日胎神干支两表相合',
-    note: `逐月的按农历月算，不看节气。${ts.printed ? `原书这天印作「${ts.printed}」，按日干、日支两表读作「${ts.zhan}」。` : ''}`,
+    // 创始人 2026-12-13：只写校读后的结论（ts.zhan，如「房床栖」）；「原书这天印作……」只留在典籍（第十三轮回归 k 全站-2）
+    note: '逐月的按农历月算，不看节气。',
   });
 
   // 11 纳音（第三轮 H-05）：年、月、日干支的纳音，只作资料

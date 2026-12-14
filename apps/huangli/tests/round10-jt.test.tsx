@@ -55,6 +55,9 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
     expect(smallSay(leafOf('2027-01-30').tiers)).toBe('理发、洗澡、看病照常；考试这天也不宜，不急的改天');
     expect(smallSay(leafOf('2026-12-22').tiers)).toBe('小事也都不宜；就医勿延误');
     const r = await page('2026-12-13');
+    expect(T(r, '.leaf-yiji .is-ji')).not.toContain('理发照常');
+    expect(T(r, '.leaf-guidance')).toContain('理发照常');
+    expect(T(r, '.leaf-guidance .alm-nw')).toContain('就医勿延误');
     // 第七轮 J1：月忌不管理发、洗澡、看病，这几件不宜另有原因，分开说
     expect(T(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜/);
     expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);

@@ -122,6 +122,8 @@ describe('第 39 点：推算、搜索、显示名', () => {
   });
   it('「合寿木开生坟」显示为「做寿材、修生基」，搜新名也找得到', () => {
     expect(showLabel('合寿木开生坟')).toBe('做寿材、修生基');
-    expect(searchEvents('修生基').hits[0]).toMatchObject({ id: 'shoumu', label: '做寿材、修生基' });
+    // 1.29.0（D-0025 第 17 点）：做寿材、修生基拆成两件
+    expect(searchEvents('修生基').hits[0]).toMatchObject({ id: 'shengji', label: '修生基' });
+    expect(searchEvents('做寿材').hits[0]).toMatchObject({ id: 'shoumu', label: '做寿材' });
   });
 });

@@ -51,7 +51,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 总评那一句（选定事项判凶时，用「其他事项」区分通用例子）去掉前缀，只留到第一个句号。 */
-const sumOf = (t: string) => /(?:总的来说：|不论办什么事：|其他事项：)([^。]*。)/.exec(t)?.[1] ?? '';
+const sumOf = (t: string) => /(?:总的来说：|通用日评：|其他事项：)([^。]*。)/.exec(t)?.[1] ?? '';
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /按\S+?另算：([^。]*。)/.exec(t)?.[1] ?? '';
 const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;

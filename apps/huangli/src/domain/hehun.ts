@@ -308,7 +308,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const counts = [good.length && `${good.length} 项吉`, mids.length && `${mids.length} 项半吉`, `${badOnes.length} 项留意`].filter(Boolean).join('、');
   const LEVEL_SAY: Record<string, string> = { 上等: '整体相合，没有明显不合的地方', 中上: '大体相合', 中等: '好坏参半', 中下: `${good.length ? '要留意的比好的多一些' : '没有特别好的一项'}（${counts}）`, 下等: '不合的地方偏多' };
   const nineBad = badOnes.includes('吕才九宫合婚') ? '书中也说下等婚只要不相妨克，也可以成亲。' : '';
-  const hubuSay = hubuOk === true ? '五行互补（古人合婚很看重的一条）：两人正好互相补上。' : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上。' : '';
+  const hubuSay = hubuOk === true ? `五行互补（古人合婚很看重的一条）：${hubuText}` : hubuOk === false ? '五行互补（古人合婚很看重的一条）：没有完全补上。' : '';
   // 第一句先说好的，再说要留意的，等级放在后头（D-0021 第 30 条，第四轮 I-03 k11）；孤寡只看一方，另起一句个人提示（I-33）
   const gu = items.filter((i) => i.personal && i.verdict === '凶').map((i) => i.short).join('；');
   // 已婚、在办婚事的（第五轮 I-05、I-36）：不写「中下」这类等级字眼，只说好坏多少

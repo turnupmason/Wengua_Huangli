@@ -154,7 +154,12 @@ describe('其余几条（源码）', () => {
     expect(pick).not.toMatch(/alm-bar-short/);
     expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">宜\{doLabel\(event\)\}<\/i>/);
   });
-  it('B1-14：跨立春的月份横幅说到哪天为止', () => expect(pick).toMatch(/立春为止：这个月立春以前/));
+  it('B1-14：跨立春的横幅标出起止日期和节气当天的处理', () => {
+    expect(pick).toMatch(/md\(span.from\).*至.*md\(span.to\).*降一等/);
+    expect(pick).toContain("dz ? '冬至' : '立春'");
+    expect(pick).toContain('从${boundary}当天起，不再按这一条降等');
+    expect(pick).toContain('从${boundary}当天起降等，此前的日子不受影响');
+  });
   it('B1-16：最近那天不在今年就写年份', () => expect(pick).toMatch(/const nextYr = /));
   it('B1-17：宜栏两项以上不逐项挂「按这件事合看」', () => expect(common).toMatch(/const tagMany = tagged\.length >= 2;/));
   it('B1-19：套名不夹在书名号里', () => expect(pick).toMatch(/`我家「\$\{jia\.name\}」`/));

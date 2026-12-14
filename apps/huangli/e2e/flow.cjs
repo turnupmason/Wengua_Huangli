@@ -66,19 +66,20 @@ async function selectedState(page) {
     await page.waitForSelector(barSel);
     const bar = await page.textContent(barSel);
     const bm = /宜搬家入宅(?:：|的好日子 )(\d+)\s*天(?:（另 (\d+) 天可考虑）|，另有 (\d+) 天可以考虑)?/.exec(bar);
-    assert(bm && Number(bm[1]) + Number(bm[2] ?? bm[3] ?? 0) === 5, `${name}: 候选天数：好日子加可考虑共 5 天 (${bar.trim()})`);
+    assert(bm && Number(bm[1]) + Number(bm[2] ?? bm[3] ?? 0) === 4, `${name}: 候选天数：好日子加可考虑共 4 天 (${bar.trim()})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
     // D-0021 第 7、8 点：同级里说到的书都赞成的排前（8 日），逢月忌、往亡、归忌的排后（1 日）
     // 1.28.0（D-0024 第 2 条，董公细判记票）：12/12 董公说忌→凶，出候选；12/21 董公说宜→次吉，进候选
-    assert(days.join(',') === '24,21,8,17,1', `${name}: 按你家排好坏 24、21、8、17、1 日 (${days.join(',')})`);
+    // 1.29.0（D-0025 第 14 点及追加）：瘟入日等照三级，1 日出候选；第十二轮回归后入宅周堂只提醒（不降等），24、8 日回到候选：24 日次吉、21 日次吉、8 日平、17 日平
+    assert(days.join(',') === '24,21,8,17', `${name}: 按你家排好坏 24、21、8、17 日 (${days.join(',')})`);
     let s = await selectedState(page);
     assert(s.leafDay === "24" && s.list === "24" && s.hash.includes("d=2026-12-24"), `${name}: 填好「我家」后自动选中第一个候选 24 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
     await page.$eval('#candidates', (e) => e.scrollIntoView());
-    await page.click('.alm-list li:nth-child(3) button');
-    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '8');
+    await page.click('.alm-list li:nth-child(2) button');
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '21');
     s = await selectedState(page);
-    assert(s.list === '8' && s.cell.startsWith('12月8日 '), `${name}: 点第三个候选 8 日，月历与详情同步`);
+    assert(s.list === '21' && s.cell.startsWith('12月21日 '), `${name}: 点第二个候选 21 日，月历与详情同步`);
     await page.click('.alm-more summary');
     await page.waitForSelector('.alm-rows dt');
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);

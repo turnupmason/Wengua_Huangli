@@ -12,7 +12,7 @@ import { hint } from './common';
 import { isNative } from '../services/native';
 import { chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
-import { whereCn } from '../services/api';
+import { setWhereCn, whereCn } from '../services/api';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -316,7 +316,12 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
       ))}
       {(add || (onAdd && store.sets.length >= MAX_SETS)) && <button type="button" className="alm-jia-add" onClick={add ? onAdd : () => setFull(true)}>＋ 再加一套</button>}
       {full && store.sets.length >= MAX_SETS && <small className="alm-jia-small">最多 {MAX_SETS} 套；要加新的，先删去一套。</small>}
-      {whereNote && <small className="alm-jia-small" role="status">{whereNote}</small>}
+      {whereNote && (
+        <small className="alm-jia-small" role="status">
+          {whereNote}
+          {whereNote === newSetSay(store.sets[store.cur]?.name ?? '') && <button type="button" className="zl-where" onClick={() => { setWhereCn(true); location.reload(); }}>改按北京时间 ›</button>}
+        </small>
+      )}
     </div>
   );
 }
@@ -326,18 +331,24 @@ export function SetSwitch({ onAdd }: { onAdd?: () => void }) {
  */
 export function useWhereSwitchNote(store: JiaStore): string {
   const [note, setNote] = useState('');
-  const prev = useRef(store.cur);
+  const prev = useRef([store.cur, store.sets.length]);
   const name = store.sets[store.cur]?.name;
+  const n = store.sets.length;
   useEffect(() => {
-    if (prev.current === store.cur) return;
-    prev.current = store.cur;
+    const [cur0, n0] = prev.current;
+    if (cur0 === store.cur && n0 === n) return;
+    prev.current = [store.cur, n];
+    // D-0025 第 21 点：新加的一套（加完就是当前这一套）说按当地钟点、可改按北京时间
+    const fresh = n > n0 && store.cur === n - 1;
+    if (!fresh && cur0 === store.cur) return;
     const zone = chosenZone();
     if (name && zone && !whereCn()) setNote(`已按「${name}」的${cityName(zone)}时间排时辰。`);
-    else setNote(overseas() && name ? whereSwitchSay(name, whereCn()) : '');
-  }, [store.cur, name]);
+    else setNote(overseas() && name ? (fresh && !whereCn() ? newSetSay(name) : whereSwitchSay(name, whereCn())) : '');
+  }, [store.cur, name, n]);
   return note;
 }
 export const whereSwitchSay = (name: string, cn: boolean) => `已按「${name}」的${cn ? '北京时间' : '当地钟点'}排时辰。`;
+export const newSetSay = (name: string) => `「${name}」按当地时间排时辰。替国内家人办事，可改用北京时间。`;
 
 /**
  * need：页面要求先填（true＝生日和大门朝向，'birth'＝只要生日）。
@@ -555,6 +566,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : need === true && leadBirth(jia) ? (
           /* 第五轮 A-16：已填生日的，日历已按生日算，不再说「没按你家算」 */
           place ? <span>{sum}（点开修改）</span> : <span className="alm-jia-must">已按生日算（{sum}）；大门朝向没填，房子那部分没算，点这里填</span>
+        ) : need === true && (place || jia.shan) ? (
+          <span className="alm-jia-must">{sum}。已按大门朝向算，还没填生日，点这里补充</span>
         ) : need ? (
           <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `下面先按通用结论挑（没按你家算）。${need === 'birth' ? '填上生日' : '填上生日和大门朝向'}更准，点这里填`}</span>
         ) : sum ? (

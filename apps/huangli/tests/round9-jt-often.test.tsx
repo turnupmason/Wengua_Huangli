@@ -122,7 +122,7 @@ describe('今日页首行按钮上的字 = 选日子的等级（组件）', () =
         for (const e of EVENTS.slice(0, 5)) {
           const want = pickTier(e, d, jia);
           const label = EVENT_LIST.find((x) => x.id === e)!.label;
-          await waitFor(() => expect(row.querySelector(`button.is-often[aria-label^="${label}："]`)?.getAttribute('aria-label') ?? '').toMatch(new RegExp(`合看是${want}(，|$)`)), { timeout: 4000 });
+          await waitFor(() => expect(row.querySelector(`button.is-often[aria-description^="${label}："]`)?.getAttribute('aria-description') ?? '').toMatch(new RegExp(`合看是${want}(，|$)`)), { timeout: 4000 });
         }
         unmount();
       }

@@ -68,11 +68,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30
         run: |
+          set -o pipefail
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           test -d "$APP/public"
           diff -qr ios/App/App/public "$APP/public"
           echo "App：$APP" | tee "$OUT/App截图.log"
           mkdir -p "$OUT/App"
+          xcrun swiftc e2e/ios-today.swift -o "$RUNNER_TEMP/check-today"
           IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
           for name in "${DEVS[@]}"; do
             udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
@@ -82,11 +84,19 @@ jobs:
             xcrun simctl ui "$udid" appearance light 2>/dev/null || true
             xcrun simctl install "$udid" "$APP"
             xcrun simctl launch "$udid" com.wengualabs.huangli
+            base="$OUT/App/${name// /_}"
+            # 固定时点与就绪图分开。即使 15 秒仍空白，也保留原始证据。
             sleep 15
-            xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-今日.png" && echo "截图：$name" | tee -a "$OUT/App截图.log"
-            # 云端冷启动有时只截到纸色，另存稍后的画面，保留两次结果。
+            xcrun simctl io "$udid" screenshot "$base-启动15秒.png"
             sleep 30
-            xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-复看.png"
+            xcrun simctl io "$udid" screenshot "$base-复看.png"
+            for shot in "$base-启动15秒.png" "$base-复看.png"; do
+              if "$RUNNER_TEMP/check-today" "$shot" | tee -a "$OUT/App截图.log"; then
+                cp "$shot" "$base-今日.png"
+                break
+              fi
+              echo "::warning::$shot 未识别完整今日页，请核查启动时间或截屏"
+            done
             xcrun simctl shutdown "$udid"
           done
       - uses: actions/upload-artifact@v4
@@ -137,8 +147,8 @@ jobs:
           IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
           for name in "${DEVS[@]}"; do
             model="${name// /_}"
-            test -s "$OUT/App/$model-今日.png"
-            test -s "$OUT/App/$model-复看.png"
+            test -s "$OUT/App/$model-启动15秒.png"
+            "$RUNNER_TEMP/check-today" "$OUT/App/$model-今日.png" "$OUT/App/$model-复看.png"
             test "$(find "$OUT/逐页-Safari/$model" -name '*.png' | wc -l)" -eq 48
           done
           # 外部站点不含开发服务器的测量回传。

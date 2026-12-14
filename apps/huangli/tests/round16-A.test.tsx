@@ -101,7 +101,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
     let r = await page('2026-12-12', { jia: KIDS });
     const first = () => r.container.querySelector('.today-hero .today-quick > div > button');
     expect(first()?.textContent).toBe('满月未满月');
-    expect(first()?.getAttribute('aria-label')).toMatch(/还没满月（满月是12月19日）/);
+    expect(first()?.getAttribute('aria-description')).toMatch(/还没满月（满月是12月19日）/);
     r.unmount();
     r = await page('2026-12-22', { jia: KIDS });
     expect(first()?.textContent).toMatch(/^满月(上吉|次吉|平|凶|大凶)$/);

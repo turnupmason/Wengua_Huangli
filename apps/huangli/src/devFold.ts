@@ -68,6 +68,7 @@ if (tag && jia !== null) {
   // Safari 可能在后台预加载。前台、字体和内容连续就绪后才报到，回传失败可以重试。
   const start = Date.now();
   let stable = 0;
+  let previous: string | undefined;
   const wait = async () => {
     if (Date.now() - start > 90000) return;
     const screen = tag.startsWith('screen_');
@@ -77,15 +78,16 @@ if (tag && jia !== null) {
       : today && tag.endsWith('_' + today) && Number(document.querySelector('.leaf-day')?.textContent) === Number(today.slice(-2))
         && document.querySelector('.leaf-yiji') && document.querySelector('.leaf-hours button')
         && document.querySelector('.today-quick[aria-busy="false"]'));
-    stable = ready ? stable + 1 : 0;
-    if (stable >= 6) {
-      const body = page || screen ? tag : measure();
-      if (body) {
-        try {
-          const response = await fetch('/__fold' + (page || screen ? '?ready' : ''), { method: 'POST', body });
-          if (response.ok) return;
-        } catch { /* 未回传时不提前截图 */ }
-      }
+    // 常看先于家庭总评返回时，单行占位会把首屏余量高估两三行。等正文和位置都稳定。
+    const summary = document.querySelector('.leaf-sum')?.textContent;
+    const body = ready && (screen || (summary && !summary.startsWith('正在按'))) ? (screen ? tag : measure()) : undefined;
+    stable = body ? (body === previous ? stable + 1 : 1) : 0;
+    previous = body;
+    if (body && stable >= 6) {
+      try {
+        const response = await fetch('/__fold' + (page || screen ? '?ready' : ''), { method: 'POST', body: page ? tag : body });
+        if (response.ok) return;
+      } catch { /* 未回传时不提前截图 */ }
     }
     setTimeout(wait, 300);
   };

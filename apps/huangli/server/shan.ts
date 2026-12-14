@@ -29,6 +29,21 @@ export function listed(cell: string | undefined, ganzhi: string): boolean {
   return zhiOnly.some((x) => x.includes(ganzhi[1]));
 }
 
+/**
+ * 页面上不露书里的圈点和录文记号（第十三轮回归 k 全站-3，创始人 2026-12-13）：龙运「子午◎金龙」写成「子午金龙（吉）」、●写「（凶）」；
+ * 「○○ 年月」（按年月取的空格）写「按年月」；缺字「□」写「几」；「（字小难辨）」这类录文说明去掉。原样只留在典籍与 docs/sources。
+ */
+export const unmark = (s: string): string =>
+  s
+    .replace(/([◎●])([^\s；，◎●]*龙)/g, (_m, k: string, n: string) => `${n}（${k === '◎' ? '吉' : '凶'}）`)
+    .replace(/◎(不忌葬吉|葬吉，葬不忌)/g, (_m, t: string) => `书中标吉的${t === '不忌葬吉' ? '不忌、葬吉' : '葬吉、不忌'}`)
+    .replace(/^●（无字）$/, '（无）')
+    .replace(/○+\s*(?=年)/g, '按')
+    .replace(/（[^（）]*(字小|难辨)[^（）]*）/g, '')
+    .replace(/□/g, '几')
+    .replace(/[◎●○]/g, '');
+const deep = <T,>(x: T): T => (typeof x === 'string' ? (unmark(x) as T) : Array.isArray(x) ? (x.map(deep) as T) : x && typeof x === 'object' ? (Object.fromEntries(Object.entries(x).map(([k, v]) => [k, deep(v)])) as T) : x);
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const daysIn = (month: string) => {
   const [y, m] = month.split('-').map(Number);
@@ -55,8 +70,9 @@ export function shanAnswer(shan: string, jian: string, months: string[]): Almana
   return {
     shan,
     jian: key,
-    yongji: { title: yj.title, pages: yj.pages, text: yj.text, notes: yj.notes, ke: yj.ke, years: pick(yj.years, years), shuzao: pick(yj.shuzao[key], monthNos), anzang: pick(yj.anzang[key], monthNos) },
-    kezhe: { pages: kz.pages, basic: kz.basic, shanyun: kz.shanyun, longyun: kz.longyun, zhengti: kz.zhengti, liuqi: kz.liuqi, tiandi: kz.tiandi_taiyang, sha: kz.sha, more: kz.more, notes: kz.notes, years: pick(Object.fromEntries(Object.entries(KZ_YEARS).map(([y, row]) => [y, row[shan]])), years) },
+    // 录文说明（notes：原印、存疑、复核）只留在 docs，不发给页面（第十三轮回归 k 全站-3）
+    yongji: deep({ title: yj.title, pages: yj.pages, text: yj.text, notes: [] as string[], ke: yj.ke, years: pick(yj.years, years), shuzao: pick(yj.shuzao[key], monthNos), anzang: pick(yj.anzang[key], monthNos) }),
+    kezhe: deep({ pages: kz.pages, basic: kz.basic, shanyun: kz.shanyun, longyun: kz.longyun, zhengti: kz.zhengti, liuqi: kz.liuqi, tiandi: kz.tiandi_taiyang, sha: kz.sha, more: kz.more, notes: [] as string[], years: pick(Object.fromEntries(Object.entries(KZ_YEARS).map(([y, row]) => [y, row[shan]])), years) }),
     days,
   };
 }

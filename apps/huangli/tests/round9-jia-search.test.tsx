@@ -45,7 +45,7 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '约会' } });
     expect(screen.getByRole('link', { name: /今天宜不宜出门见人/ }).getAttribute('href')).toBe('#/today');
     expect(screen.getByRole('button', { name: '出行远行' })).toBeTruthy();
-    expect(screen.getByText(/古书里没有「约会」的专条/)).toBeTruthy();
+    expect(screen.getByLabelText('搜「约会」找到的事').textContent).toContain('古书里没有「约会」的专条');
   });
 });
 
