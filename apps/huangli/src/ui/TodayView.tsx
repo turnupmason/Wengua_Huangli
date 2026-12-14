@@ -513,9 +513,12 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
       <h2 id="today-hours-h">{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
+      {!zone && overseas() && (
+        <p className="zl-local">{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '当地')}时间 · {cnDay(date, true)[0]} · {utcLabel(workOffset(date))}</p>
+      )}
       {zone && (isToday || date !== localDay) && (
         <p className="zl-local">
-          {cityName(zone)}时间 · {cnDay(date, true)[0]}
+          {cityName(zone)}时间 · {cnDay(date, true)[0]} · {utcLabel(workOffset(date))}
           {isToday && differentDay && `（设备所在地为${cnDay(localDay, true)[0]}）`}
         </p>
       )}

@@ -90,6 +90,9 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
   fireEvent.click(node('.alm-teaser-day')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
+  fireEvent.click(node('[data-date="2026-12-24"]')!);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(3));
+  expect(document.activeElement).toBe(node('.alm-side'));
 }, 12000);
 
 it('先手选周四、再筛周末，保留原日和筛选，可明确改看周六', async () => {
