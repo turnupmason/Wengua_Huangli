@@ -122,9 +122,17 @@ function Display() {
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // 仅在日签已读到眼前时跟随字号变化。停在月历或候选列表时不抢滚动位置。
+    const tags = document.querySelector<HTMLElement>('.alm-side .leaf-tags');
+    const rect = tags?.getBoundingClientRect();
+    const bar = tags && document.querySelector('.app-tabbar')?.getBoundingClientRect().top;
+    const head = tags && document.querySelector('.app-head')?.getBoundingClientRect().bottom;
     document.documentElement.dataset.fs = String(i);
     save('huangli.fs', FS[i]);
+    if (tags && rect && bar && rect.top < bar && rect.bottom > (head ?? 0)) {
+      tags.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }, [i]);
   useLayoutEffect(() => setLang(l, saved), [l, saved]);
   // 点菜单外面就收起

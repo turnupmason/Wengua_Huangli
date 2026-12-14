@@ -46,3 +46,12 @@ it('初次历史写入也能重试，其他异常继续抛出', () => {
   expect(write).toHaveBeenCalledTimes(1);
   expect(() => syncPickHistory(false, () => { throw new Error('route'); })).toThrow('route');
 });
+
+it('仅在浏览器限流时提示不要复制旧地址，重试成功后撤掉提示', () => {
+  const pending = vi.fn();
+  const write = vi.fn().mockImplementationOnce(denied).mockImplementationOnce(denied);
+  syncPickHistory(false, write, pending);
+  expect(pending.mock.calls).toEqual([[true]]);
+  vi.advanceTimersByTime(1000);
+  expect(pending.mock.calls).toEqual([[true], [false]]);
+});

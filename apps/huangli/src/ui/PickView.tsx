@@ -541,6 +541,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const usesShan = eventReady && !!eventData.data!.usesShan;
 
   // 翻月、点日进浏览器历史，按返回一步步退回（第三轮 F-15）：先把当前地址压一层，再由 onRoute 改写栈顶
+  const [linkPending, setLinkPending] = useState(false);
   const pushNext = useRef(false);
   useEffect(() => {
     const push = pushNext.current;
@@ -554,7 +555,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return syncPickHistory(push, () => {
       if (shared) history.replaceState(null, '', shared);
       else onRoute(r);
-    });
+    }, setLinkPending);
   }, [event, month, selected, bride, groom, placeName, usesShan, whoToken, noWengGu, noFumu, wkOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   const shanBlock = eventReady && zhu?.shan ? eventData.data!.shanBlock : undefined;
   // 整年降级（第三轮 F-10）：这个月的日子都带的那一条（年运克、太岁冲新人、婚凶年）在首屏讲清影响
@@ -922,6 +923,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <button type="button" onClick={() => setPickerOpen(!pickerOpen)} aria-expanded={pickerOpen}>{pickerOpen ? '收起' : '更换事项'}</button>
           </p>
         )}
+        {linkPending && <p className="alm-state" role="status">地址栏还没更新，请稍后再复制链接。</p>}
         {eventReady && selJudged && !selEarly && !pickerOpen && (
           <div className="pick-brief">
             <button type="button" onClick={() => showDay(selJudged.date)}>
