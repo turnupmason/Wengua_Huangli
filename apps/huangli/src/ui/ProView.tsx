@@ -482,6 +482,24 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const member = entitlement === 'member';
   const [askDel, setAskDel] = useState(false);
   const printV = printRoute && c.finals.find((v) => v.version === printRoute.v);
+  // 预览会卸载整张表单。两种返回都等路由把焦点移到正文后，再定位到原版次的按钮。
+  const previewId = printRoute && printV ? `pro-${printRoute.kind}-${printV.version}` : null;
+  const previewEntry = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (previewId) {
+      previewEntry.current = previewId;
+      return;
+    }
+    const id = previewEntry.current;
+    if (!id) return;
+    const frame = requestAnimationFrame(() => {
+      previewEntry.current = null;
+      const entry = document.getElementById(id);
+      entry?.focus({ preventScroll: true });
+      entry?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [previewId]);
   const set = (patch: Partial<Commission>) => onChange({ ...c0, ...patch });
   const dateOf = (id: string) => (c.items.includes(id) ? c.choices[id]?.date : undefined);
   const setChoice = (id: string, patch: Partial<Commission['choices'][string]>) => set({ choices: { ...c.choices, [id]: { ...c.choices[id], ...patch } } });
@@ -998,13 +1016,17 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       </div>
       <section className="pro-card" id="pro-review" tabIndex={-1}>
         <h3>定稿与打印</h3>
+        {draft?.context?.expected && <p className="pro-warn" role="note">本次按预产期排日课，宝宝出生后请按实际生日重排。</p>}
         {!needsBirth && scheduled > 0 && (
           <div className="pro-summary">
             {activeItems.map((it) => {
               const ch = c.choices[it.id];
+              const j = draft?.items.find((item) => item.itemId === it.id)?.judged;
+              const reminder = j && it.ruleEvent !== 'anzang' && xphLine(xphOf(c, it.id, it.ruleEvent, j.ganzhi[1], j.zonghe?.xz?.good));
               return <button type="button" key={it.id} onClick={() => goTo(`pro-item-${it.id}`)}>
                 <b>{it.label}</b>
                 <span>{ch?.date ? `${dateLabel(ch.date)} · ${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}` : '去定日'}</span>
+                {reminder && <span className="pro-warn">{reminder}</span>}
               </button>;
             })}
           </div>
@@ -1061,8 +1083,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
                   {reprintNote(v) && <small className="pro-warn">{reprintNote(v)}</small>}
                   <span>
                     {/* 第六轮 G-01：家用版叫「日课单」「核对单」 */}
-                    <button type="button" onClick={() => onPrint({ kind: 'client', v: v.version })}>{v.home ? '日课单' : '客户日课表'}</button>
-                    <button type="button" onClick={() => onPrint({ kind: 'master', v: v.version })}>{v.home ? '核对单' : '师傅核对单'}</button>
+                    <button type="button" id={`pro-client-${v.version}`} onClick={() => onPrint({ kind: 'client', v: v.version })}>{v.home ? '日课单' : '客户日课表'}</button>
+                    <button type="button" id={`pro-master-${v.version}`} onClick={() => onPrint({ kind: 'master', v: v.version })}>{v.home ? '核对单' : '师傅核对单'}</button>
                   </span>
                 </li>
               ))}

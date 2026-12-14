@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import * as knowledge from '../src/services/knowledge';
+import DianjiView from '../src/ui/dianji/DianjiView';
 import { Markdown, readingPosition } from '../src/ui/dianji/Markdown';
 
 const links = { resolve: () => null };
@@ -15,6 +17,16 @@ describe('典籍阅读', () => {
     localStorage.clear();
     vi.restoreAllMocks();
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  });
+
+  it('书目返回后，计数排在检索框下方，保留正在输入的词', async () => {
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [], docCount: 0 });
+    render(<DianjiView hash="#/dianji" entitlement="member" onRetryEntitlement={vi.fn()} />);
+    const input = screen.getByRole<HTMLInputElement>('searchbox');
+    fireEvent.change(input, { target: { value: '貴人' } });
+    const count = await screen.findByText(/共 0 部/);
+    expect(input.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('貴人');
   });
 
   it('吉日表的检索命中也标出干支，保留查日期的链接', () => {

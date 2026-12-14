@@ -121,7 +121,7 @@ function TopRow({ date, onPick, onMore }: { date: string; onPick: (e: EventId, d
           {shown.map((id) => {
             const t = early(id) ? undefined : tierOn(id);
             return (
-              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-label={`${labelOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${t.tier}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
+              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${labelOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${t.tier}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
                 {short(id)}{early(id) ? <b>未满月</b> : t && <b data-tier={t.tier} className={GOOD.has(t.tier) ? 'is-yi' : ''}>{t.tier}</b>}
               </button>
             );
@@ -361,7 +361,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
           {/* 第五轮 H-09：一下翻到周末；窄屏大字时和「今天」一起放到下一行，「›」不掉行（L-14） */}
           <span className="today-jump">
             {/* 第六轮 H-02：只写「周六」看着像在说今天星期几，写成动作 */}
-            {weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))} aria-label={`跳到${new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}`}>看{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'} ›</button>}
+            {weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))}>看{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}<span aria-hidden="true"> ›</span></button>}
             {differentDay && date !== clock.day && <button type="button" className="today-back" onClick={() => go(clock.day)}>{cityName(chosenZone()!)}今天</button>}
             {date !== today && <button type="button" className="today-back" onClick={() => go(today)} aria-label={differentDay ? '回到当地今天' : '回到今天'}>{differentDay ? '当地今天' : '今天'}</button>}
           </span>

@@ -293,7 +293,7 @@ function HehunTool() {
   };
   const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
   const failed = !free && (nearGood === false || Object.values(counts).includes(null));
-  const when = (r: HehunResult) => failed
+  const when = (r: HehunResult) => married ? [] : failed
     ? ['婚期未核对，请到「选日子」查询。']
     : hehunWhen(r.plan, zero, nearGood || undefined).map((line) => free ? line.replace(/^最近能办的：/, '按书推算的月份（未核对具体吉日）：') : line);
   const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
@@ -476,7 +476,7 @@ function HehunTool() {
             </details>
             {/* 第五轮 I-36：已婚的，婚期这段收起来，只作参考 */}
             <details className="pro-card dj-plan dj-fold dj-print-open" open={!married}>
-              <summary>什么时候结婚好</summary>
+              <summary>{married ? '传统婚期推算（仅供参考）' : '什么时候结婚好'}</summary>
               <p className="dj-lead">{married ? '你们已经结婚，这一段只作参考。' : `「${HUN_BEST}」「也可以」只从不降等的年份里挑；年份按立春分，立春前的日子还算上一年。`}</p>
               <ul className="dj-cards">
                 {/* 最好的排到几年后时，先给最近能办的（第四轮 I-08）；第五轮 I-09：也能点去看那个月的日子 */}
@@ -515,7 +515,7 @@ function HehunTool() {
             </details>
             <p className="dj-related no-print">
               <a href="#/dianji/book?b=B080">读《八字合婚》</a>
-              <a href="#/pick?e=jiaqu">挑结婚的日子（选日子 › 婚嫁）</a>
+              {!married && <a href="#/pick?e=jiaqu">挑结婚的日子（选日子 › 婚嫁）</a>}
             </p>
           </>
           );

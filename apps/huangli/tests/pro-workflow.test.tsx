@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor, within } from '@testing-library/react';
+import * as api from '../src/services/api';
 import { proTime, siZhu, deleteCommission, exportText, finalize, forPrint, peopleOf, importText, loadCommissions, newCommission, retainedNotes, previewImport, saveCommission } from '../src/domain/pro';
 import { ProView, timeOrderWarnings } from '../src/ui/ProView';
 
@@ -8,6 +9,49 @@ afterEach(() => {
 });
 
 describe('日课单填写与核对', () => {
+  it.each([['client', '客户日课表', 1], ['master', '师傅核对单', 2]] as const)('从 %s 预览返回，聚焦并滚回原版次的按钮', async (kind, label, version) => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const draft = { ...newCommission('ruzhai', '2027-01'), office: '甲堂', master: '甲',
+      items: ['banjia'], choices: { banjia: { date: '2027-01-23' } } };
+    const c = finalize(finalize(draft, () => null), () => null);
+    saveCommission(c);
+    const page = (query: string) => <ProView query={`c=${c.id}${query}`} entitlement="free" onRetryEntitlement={() => {}} />;
+    const view = render(page(''));
+    view.rerender(page(`&print=${kind}&v=${version}`));
+    expect(view.getByRole('article', { name: label })).toBeTruthy();
+    view.rerender(page(''));
+    const row = view.getByText(`第 ${version} 版`, { selector: 'li b' }).closest('li')!;
+    const entry = within(row).getByRole('button', { name: label });
+    entry.scrollIntoView = vi.fn();
+    await waitFor(() => expect(document.activeElement).toBe(entry));
+    expect(entry.scrollIntoView).toHaveBeenCalledOnce();
+  });
+
+  it('定稿区同步提醒预产期和百日相害，不增加必勾项或改动客户理由', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-13T12:00:00Z'));
+    const day = { date: '2027-05-21', ganzhi: '庚子', lunarLabel: '四月十六', jianchu: '危', level: '上吉' as const, reasons: [], cautions: [], ji: [] };
+    const events = vi.spyOn(api, 'fetchEvent').mockImplementation(async (month) => ({
+      days: month === '2027-05' ? [day] : [], nextGood: null, yearWarn: [],
+    }));
+    const basis = vi.spyOn(api, 'fetchBasis').mockResolvedValue({ rows: [], judged: day });
+    try {
+      const c = { ...newCommission('baobao', '2027-02'), office: '甲堂', master: '甲', zhuBirth: '2027-02-10',
+        items: ['bairi'], choices: { bairi: { date: day.date, reasons: ['原理由'] } } };
+      saveCommission(c);
+      const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
+      const review = within(view.container.querySelector<HTMLElement>('#pro-review')!);
+      expect(await review.findByText(/这天和宝宝（属羊）相害（只提醒，不改等级）/)).toBeTruthy();
+      expect(review.getByText(/预产期.*出生后/)).toBeTruthy();
+      expect(review.queryByRole('checkbox')).toBeNull();
+      fireEvent.click(review.getByRole('button', { name: '定稿' }));
+      expect(loadCommissions()[0].finals[0].items[0].clientReasons).toEqual(['原理由']);
+    } finally {
+      events.mockRestore();
+      basis.mockRestore();
+      vi.useRealTimers();
+    }
+  });
   it('改安床时辰要复核入宅意见，保留历史版，改过的意见不再提示', () => {
     const a = { itemId: 'banjia', date: '2027-01-23', hour: '丑时', note: '辰时再安床' };
     const b = { itemId: 'anchuang', date: a.date, hour: '辰时', note: '' };

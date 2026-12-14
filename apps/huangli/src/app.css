@@ -491,7 +491,7 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 /* H-25：忌栏前的神煞一句；H-14：老叫法小字 */
 .leaf-ji-note { margin: 10px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--xiong); }
 .leaf-general { margin: 6px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); } /* 第五轮 A-31、A-32 */
-.leaf-yiji li small { margin-left: 2px; font: var(--fs-sm) var(--sn); opacity: 0.8; }
+.leaf-yiji li small { margin-left: 2px; font: var(--fs-sm) var(--sn); }
 /* H-02、H-12、L-10：按你家一行；冲到家里人、和上面的宜打架时用琥珀色；小注不小于 14px */
 .leaf-mine p { margin: 0; }
 .leaf-mine.is-warn { background: var(--amber-bg); }

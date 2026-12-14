@@ -35,6 +35,16 @@ describe('K5 解梦整词匹配', () => {
     for (const q of ['梦见过世的奶奶回来，还给我一碗汤圆', '夢見過世的奶奶回來，還給我一碗湯圓']) expect(matchDream(all, q).map((d) => d.name)).not.toContain('圆');
     expect(zg('梦见过世的奶奶回来，还给我一碗汤圆')).toContain('见先亡尊长大吉');
   });
+  it('火车站迷路不匹配明火和丢东西，另有起火或遗失时仍匹配', async () => {
+    const all = await dreamIndex(files, {});
+    const q = '梦见我抱着女儿在火车站迷路，怎么也找不到回家的车，心里很着急。';
+    expect(zg(q).filter((j) => /火/.test(j))).toEqual([]);
+    const names = matchDream(all, q).map((d) => d.name);
+    expect(names).toContain('火车');
+    expect(names).not.toContain('丢东西');
+    expect(matchDream(all, '梦见火车站丢了钱包').map((d) => d.name)).toContain('丢东西');
+    expect(zg('梦见火车站起火了').some((j) => j.includes('火'))).toBe(true);
+  });
   it('x12：「车子熄火了」不配火焰、执火', async () => {
     const q = '梦见开车考试，车子熄火了';
     expect(zg(q).filter((j) => /火/.test(j))).toEqual([]);

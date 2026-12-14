@@ -252,7 +252,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   it('H-02：周末按钮写动作', async () => {
     expect(weekendOf('2026-12-09')).toBe('2026-12-12');
     const r = await page('2026-12-09');
-    expect(screen.getByRole('button', { name: '跳到周六' }).textContent).toBe('看周六 ›');
+    expect(screen.getByRole('button', { name: '看周六' }).textContent).toBe('看周六 ›');
     void r;
   });
   it('H-05、H-07：半夜提示一行小字，不说「你说的明天」', async () => {

@@ -189,13 +189,11 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">
-          按门类查古籍要义、白话讲解和表格。当代著作只整理要点。
-          {idx && bookCount(idx)}
-        </p>
-        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
+        <p className="pro-intro">按门类查古籍要义、白话讲解和表格。当代著作只整理要点。</p>
         <SearchBox />
+        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
         {idx && <ContinueReading index={idx} />}
+        {idx && <p className="dj-note">{bookCount(idx)}</p>}
       </header>
       <p className="pro-intro">
         要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>

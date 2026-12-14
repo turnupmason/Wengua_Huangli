@@ -421,7 +421,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 
 /* 从服务器取数据时（2026-12-03 起黄历在服务器推算）：保留上一页，淡一点；第一次打开时一句等待。 */
 .alm-grid { position: relative; min-height: 120px; transition: opacity .2s; }
-.alm-grid.is-loading, .alm-basis.is-loading, .leaf.is-loading { opacity: .55; }
+.alm-grid.is-loading, .alm-basis.is-loading, .leaf.is-loading { cursor: progress; }
 .alm-grid-wait { grid-column: 1 / -1; padding: 40px 0; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
 .alm-wait, .leaf-wait { margin: 0; padding: 18px 20px; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
 
@@ -443,7 +443,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-couple-fill { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: transparent; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 已经过去的日子：灰字再淡一点、不标吉凶（AI 用户 n4）；比不宜的日子更淡，但仍认得出数字 */
-.alm-cell.is-past b, .alm-cell.is-past small { color: var(--mo-3); opacity: .7; }
+.alm-cell.is-past b, .alm-cell.is-past small { color: var(--mo-3); font-weight: 400; }
 
 /* 出错重试、日期查不到的提示 */
 .leaf-retry { margin-left: 10px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
