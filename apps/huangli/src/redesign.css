@@ -415,7 +415,12 @@
 .app .print-tools button:nth-child(2) { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); font-weight: 600; }
 .app .print-tools .ps-style input { accent-color: var(--mo); }
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
-html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }
+@media (max-width: 680px) {
+  html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }
+}
+@media (min-width: 681px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-list button { grid-template-columns: minmax(max-content, 3em) minmax(0, 1fr); }
+}
 html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; }
 
 /* ---------- 推算／典籍页头：返回贴着标题；一句说明放标题下一行；出处与「仅作文化参考」一行小字 ---------- */
