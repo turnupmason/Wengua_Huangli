@@ -139,7 +139,7 @@ function BookList({ books }: { books: DianjiBook[] }) {
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
               <b>{b.title}</b>
-              <small className="dj-by">{b.author} · {b.era}</small>
+              <small className="dj-by">{b.author} · {tidy(b.era, 6)}</small>
               <span>{b.about}</span>
             </a>
           </li>

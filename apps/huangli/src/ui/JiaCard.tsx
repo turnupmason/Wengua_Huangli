@@ -7,6 +7,7 @@
  * 第三轮裁决（D-0020）：可存多套（D-0022 第 24 点起最多 5 套）、可改称呼、身份加「准备结婚」（B-11、B-19）；以谁为主（B-12）；只看人的事不问大门朝向（B-09）；
  * 摘要写「大门朝西（坐卯山）」（B-14）；出生时刻可选出生地时区，先换成北京时间（O-04②）。
  */
+import { tidy } from './tidy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import { isNative } from '../services/native';
@@ -580,7 +581,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
       <div className="alm-jia-body">
         {kidFirst ? (
           <>
-            <p className="alm-jia-small">只填宝宝生日或预产期即可，大人的生日可以不填。</p>
+            <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
             {kidBirth(0)}
             <p className="alm-jia-small">完整生日只存本机。查询按需提交生年干支、日期等。分享前请核对称呼、生肖、干支和家庭情况。</p>
           </>

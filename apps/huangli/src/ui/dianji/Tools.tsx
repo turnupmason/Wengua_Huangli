@@ -6,6 +6,7 @@
 import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
 import { openAccount } from '../AccountSheet';
+import { tidy } from '../tidy';
 import { ZHI } from '../../domain/ganzhi';
 import { LOOK, hehun, type HehunResult, type HehunTables } from '../../domain/hehun';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -117,7 +118,7 @@ function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测
           </div>
         )}
       </form>
-      {note && <p className="pro-why">{note}</p>}
+      {note && <p className="pro-why">{typeof note === 'string' ? tidy(note) : note}</p>}
     </section>
   );
 }
@@ -385,7 +386,7 @@ function HehunTool() {
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
         <details className="alm-elders pro-wide" open={form.noWengGu || form.noFumu}>
           <summary>家里长辈的情况（选填）</summary>
-          <p className="alm-src">长辈已不在的，古书说对公婆、对女方父母不利的月份就不再降一等。</p>
+          <p className="alm-src">{tidy('长辈已不在的，古书说对公婆、对女方父母不利的月份就不再降一等。')}</p>
           <label><input type="checkbox" checked={form.noWengGu} onChange={(e) => set({ noWengGu: e.target.checked })} />男方父母（公婆）已不在</label>
           <label><input type="checkbox" checked={form.noFumu} onChange={(e) => set({ noFumu: e.target.checked })} />女方父母已不在</label>
         </details>
