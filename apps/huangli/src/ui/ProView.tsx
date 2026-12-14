@@ -190,7 +190,7 @@ function useRange(event: EventId | null, months: string[], couple: Couple | null
   useEffect(() => {
     if (!key) return;
     let live = true;
-    Promise.all(months.map((m) => fetchEvent(m, event!, couple ?? undefined, zhu))).then(
+    Promise.all(months.map((m) => fetchEvent(m, event!, couple ?? undefined, zhu, true))).then(
       (all: AlmanacEventAnswer[]) => live && setState({ key, days: all.flatMap((a) => a.days), next: all[all.length - 1]?.nextGood ?? null, nextDown: all.map((a) => a.nextYearDown).find(Boolean) ?? null, error: null }),
       (error) => live && setState({ key, days: null, error: error ?? true }),
     );
@@ -647,7 +647,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     const d = c.choices[it.id]?.date;
     const need = canSchedule && c.items.includes(it.id) && !!it.ruleEvent && !!d && !c.choices[it.id]?.hour?.trim() && !['manyue', 'bairi'].includes(it.id);
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    return { it, need, r: useRemote<AlmanacBasisAnswer>(need ? `pro-hours:${d}:${it.ruleEvent}:${coupleKey(couple)}:${zhuKey(zhuOfItem(it))}` : null, () => fetchBasis(d!, it.ruleEvent!, couple ?? undefined, zhuOfItem(it))) };
+    return { it, need, r: useRemote<AlmanacBasisAnswer>(need ? `pro-hours:${d}:${it.ruleEvent}:${coupleKey(couple)}:${zhuKey(zhuOfItem(it))}` : null, () => fetchBasis(d!, it.ruleEvent!, couple ?? undefined, zhuOfItem(it), true)) };
   });
   const dayHoursOf = (itemId: string) => {
     const x = dayHours.find((y) => y.it.id === itemId);
@@ -1649,7 +1649,7 @@ function Compare({ choose, selected, a, b, xph, others, shown, tx, xzT, event, c
 
 /** 两日比较里一天的好时辰：和推荐时辰同一挑法（本事时段里的大吉、吉），白天没有就直说。 */
 function CmpHours({ date, event, couple, zhu }: { date: string; event: EventId; couple: Couple | null; zhu?: Zhu }) {
-  const { data, error, retry } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple ?? undefined, zhu));
+  const { data, error, retry } = useRemote<AlmanacBasisAnswer>(`pro-hours:${date}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`, () => fetchBasis(date, event, couple ?? undefined, zhu, true));
   // 第二次回归 s3 新发现：取不到不再一直停在「好时辰：…」，说连不上、给「重试」
   if (!data?.hours) return <p className="c">好时辰：{error ? <>{errText(error, '时辰')}<RetryBtn onClick={retry} /></> : '…'}</p>;
   const win = hourWindow(event);
@@ -1724,7 +1724,8 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   );
   const shop = [v.addr && `馆址：${v.addr}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　');
   const mid = Number(v.ruleset.split('.')[1] ?? 0);
-  const basis = `依据：${mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
+  // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》三级也改等级，算进依据（八部）
+  const basis = `依据：${mid >= 29 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部古书综合' : mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
   const day = atText(v.at).split(' ')[0];
   const running = `${home ? '' : `委托 ${c.id} · `}第 ${v.version} 版定稿 · ${day}${tw ? `（${minguo(ymd(new Date(v.at)), true)}）` : ''}`;
   // 日期相同按时辰先后，未指定或看不懂的放在当天最后。只排副本，不修改定稿。
@@ -1751,6 +1752,8 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   // 嫁娶周堂（第五轮裁决 38，只作资料）：核对单都印；客户单只印值翁姑的那句旧俗提醒
   const zt = (it: FinalVersion['items'][number]) => (it.itemId === 'jiaqu' && c.type === 'marriage' ? zhouTangText(it.date, v.couple?.noWengGu) : '');
   const ztClient = (it: FinalVersion['items'][number]) => (/^周堂值[翁姑]/.test(zt(it)) ? zt(it) : '');
+  // 1.29.0（D-0025 第 18 点）：当天回避只在师傅的日课单（专业版）印，家用版不印
+  const huibi = (it: FinalVersion['items'][number]) => (!home && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}` : '');
   const shown = shownFor(v.shan?.shan);
   // 时辰：认繁体「時」；手填的子时写清是前一晚（第四轮 G-28）；没定的印「时辰另定」（G-22）
   // D-0023 第 15 点：满月酒、百日没定时辰的写「开席不择时」
@@ -1828,6 +1831,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
       tsClient(it) && cnNums(tsClient(it)),
       lateClient(it) ? cnNums(lateClient(it)) : jieClientL(it) && cnNums(jieClientL(it)),
       ztClient(it),
+      huibi(it) && cnNums(huibi(it)),
       (reasonsOf(it).length > 0 || it.buyi) && cnNums([...reasonsOf(it), ...(it.buyi ? [buyiText(home)] : [])].join('；')),
       it.note && `${noteName(home)}：${cnNums(it.note)}`,
     ]
@@ -1871,6 +1875,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
         { text: it.hour ? `时辰：${hourOf(it)}` : noHourText(it), kind: 'body' }, // 第五轮 G-85
         ...(lateClient(it) ? [{ text: lateClient(it), kind: 'body' as const }] : jieClientL(it) ? [{ text: jieClientL(it), kind: 'body' as const }] : []),
         ...(ztClient(it) ? [{ text: ztClient(it), kind: 'body' as const }] : []),
+        ...(huibi(it) ? [{ text: huibi(it), kind: 'body' as const }] : []),
         { text: chongNamed(it), kind: 'body' },
         ...(tsClient(it) ? [{ text: tsClient(it), kind: 'body' as const }] : []),
         ...reasonsOf(it).map((r) => ({ text: r, kind: 'body' as const })),
@@ -1996,6 +2001,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   {/* 第四轮 G-20：客户单也印交节；第六轮 G-16：没有能用时辰的直说 */}
                   {kind === 'client' && (lateClient(it) ? <p>{lateClient(it)}</p> : jieClientL(it) && <p>{jieClientL(it)}</p>)}
                   {kind === 'client' && ztClient(it) && <p>{ztClient(it)}</p>}
+                  {kind === 'client' && huibi(it) && <p>{huibi(it)}</p>}
                 </td>
                 <td data-k="时辰">
                   {it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master')}
@@ -2010,6 +2016,8 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                       {tierLine(it) && <p>{tierLine(it)}</p>}
                       {folkOf(it).map((x) => <p key={x}>{x}</p>)}
                       {reasonsOf(it).map((x) => <p key={x}>{x}</p>)}
+                      {/* 第十二轮回归 j1-7（D-0025 第 16 点）：坐向专忌印在家用版日课单；专业版客户单不印（核对单照印） */}
+                      {home && (xz?.notes ?? []).filter((x) => x.startsWith('坐向专忌')).map((x) => <p key={x}>提醒：{proXz(x, pl)}</p>)}
                     </>
                   ) : (
                     j && (
@@ -2043,6 +2051,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                             ...(dueNear(c, it.itemId, it.date) ? [['·', dueNear(c, it.itemId, it.date)] as [string, string]] : []),
                             ...(lateOf(it) ? [['✕', `${heed.find((x) => x.startsWith(lateOf(it))) ?? lateOf(it)}（时辰另择，或改挑别的日子）`] as [string, string]] : []), // 第十轮回归 g5（C2-22）：下面留意那句开头相同的并到这一行，不说两遍
                             ...(zt(it) ? [['·', zt(it)] as [string, string]] : []),
+                            ...(huibi(it) ? [['·', huibi(it)] as [string, string]] : []),
                             ...yxj.map((x): [string, string] => ['✓', x]),
                             // 综合评级的其他依据与坐山、主命（第三轮 u2 #7、m2 #5：否决、降等、已查项都印）；第五轮 G-82：冲新人已在上面打 ✕ 的不再重复
                             ...(zh ? zh.lines.filter((l) => !suDup(l, j) && !(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l)) /* fix16 C2-22：上面「✕ 只有……以后能用」已说 */ && !who.some((w) => l.includes(`冲${w.split('（')[0]}的生肖`)) && !(heiM && isHeiLine(l)) && !(yxjMonthOnly(j) && HUN_MONTH_RE.test(l))).map((l): [string, string] => (suClash(l, j) ? ['·', `${l}（这是一般的说法，对${it.label}不算）`] /* 第七轮 N4（y2）：同候选卡，不再和歌诀的「✕ 不吉」同列成「✓ 吉利」 */ : [zh.good.includes(l) ? '✓' : '·', isGood(j) ? heidaoOk(l, it.label) : l])) : []),
@@ -2154,7 +2163,6 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
       <details>
         <summary>点开看《永吉通书》{y.title}：山论与避忌</summary>
         {y.text.map((t) => <p key={t}>{t}</p>)}
-        {y.notes.map(cleanShan).filter(Boolean).map((t) => <p key={t} className="c">注：{t}</p>)}
       </details>
       <details>
         <summary>点开看《永吉通书》造命名课</summary>
@@ -2183,7 +2191,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
  *  第四轮 C-05：这天提醒「时辰勿取」的不推荐，放进避开；C-18、G-38、G-39：所定时辰（点的、手打的都算，认繁体）是凶时、勿取时提醒，并把等级与原因记进委托、核对单印出。 */
 function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, shop = false, typed, note, onNote, onPick, wake }: { date: string; event: EventId; couple?: Couple; zhu?: Zhu; who: string; owners?: Record<string, string>; home?: boolean; shop?: boolean; typed: string; note?: string; onNote: (n: string | undefined) => void; onPick: (h: string) => void; wake?: string }) {
   const key = `pro-hours:${date}:${event}:${coupleKey(couple ?? null)}:${zhuKey(zhu)}`;
-  const { data, error, retry } = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, couple, zhu));
+  const { data, error, retry } = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, event, couple, zhu, true));
   // 第二次回归 s3 新发现：取不到时和择日一样——先自动再取一次、连上网再取、有「重试」；同一项的择日重取好了（wake 变了）也跟着再取
   const { tries } = useRetry(key, !!error && !data);
   useEffect(() => { if (error && !data) retry(); }, [tries, wake]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -65,10 +65,11 @@ describe('第 2 点：能用的时辰按这件事的时段', () => {
     expect(rankMonth(m, true, undefined, { byDate: true }).best[0].date).not.toBe('2027-01-05');
     expect(teaserOf('2027-01', 'anzang', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
   });
-  it('不是交节日也算（C-08）：搬家 2027-01-23 属兔、房子坐子，7–21 点没有能用的 → 最多平，卡上说只有哪几个时辰能用', () => {
-    const d = day('banjia', '2027-01-23', undefined, { gz: '己卯', shan: '子' });
+  // 1.29.0（D-0025 第 14 点）：搬家 2027-01-23 另逢《剋择讲义》入宅周堂值凶已不宜（不再算时辰），换出行 2027-02-26（同一家，5–21 点没有能用的）
+  it('不是交节日也算（C-08）：出行 2027-02-26 属兔、房子坐子，5–21 点没有能用的 → 最多平，卡上说只有哪几个时辰能用', () => {
+    const d = day('chuxing', '2027-02-26', undefined, { gz: '己卯', shan: '子' });
     expect(TIERS_OK(d)).toBe(true);
-    expect(d.cautions.some((c) => /^只有\S*.*能用：这件事一般在 7–21 点办/.test(c))).toBe(true);
+    expect(d.cautions.some((c) => /^只有\S*.*能用：这件事一般在 5–21 点办/.test(c))).toBe(true);
   });
   it('今日宜栏跟着：交节当天 7–19 点没有能用时辰的开业不在宜栏', () => {
     expect(leafOf('2027-01-05').yi).not.toContain('开业开张');

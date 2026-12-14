@@ -326,12 +326,21 @@ export function loadStore(): JiaStore {
   }
 }
 
+/**
+ * 新加的一套按手机所在地的钟点（D-0025 第 21 点）：记成 local，不再跟全站开关；已有的套不变。
+ * 第一套（还没有我家）照原来全站开关的选择（用户在没填我家时自己点过「按北京时间」）。
+ */
+const newWhere = (i: number): 'cn' | 'local' => {
+  let g: string | null = null;
+  try { g = localStorage.getItem('huangli.where'); } catch { /* 读不到按当地 */ }
+  return i === 0 && g === 'cn' ? 'cn' : 'local';
+};
 /** 存当前这一套（还没有就新建）；name 空着按原名或「我们家」「第 N 套」；第一套没自己起名的，一个人叫「我」（第四轮 B-02）。 */
 export function putJia(s: JiaStore, j: Jia): JiaStore {
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
   const typed = j.name?.trim();
-  sets[i] = cleanJia({ ...j, where: j.where ?? sets[i]?.where, name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` });
+  sets[i] = cleanJia({ ...j, where: j.where ?? sets[i]?.where ?? newWhere(i), name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` });
   return { cur: i, sets };
 }
 /** 再加一套（空的，切到它）；满 MAX_SETS 套不加。 */

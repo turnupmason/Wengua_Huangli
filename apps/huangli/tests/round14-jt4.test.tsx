@@ -360,11 +360,13 @@ describe('主会话补充（第七轮 x10）', () => {
   it('J1：月忌又逢天赦 2027-04-29（x10）：常看搬家、签约次吉，总评、忌栏不一刀「大事别办」，选日子开业同一句', async () => {
     const r = await today('2027-04-29', { jia: X10 });
     expect(T(r, '.today-hero')).toMatch(/搬家次吉/);
-    expect(T(r, '.leaf-sum')).toContain('搬家、开业、签约等这天仍可办');
+    // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
+    expect(T(r, '.leaf-sum')).toContain('搬家、签约、出远门等这天仍可办');
     expect(T(r, '.leaf-sum')).not.toContain('大事别办');
     expect(T(r, '.leaf-ji-note')).toContain('仍可办');
     r.unmount();
-    const p = await pick('kaiye', '2027-04-29', { jia: X10 });
+    // 1.29.0：这天开业另逢《剋择讲义》的忌已不宜，选日子这一句改看同一天次吉的搬家
+    const p = await pick('banjia', '2027-04-29', { jia: X10 });
     expect(T(p, '.alm-verdict-head')).toMatch(/次吉/);
     expect(T(p, '.leaf-sum')).toContain('仍可办');
     expect(T(p, '.leaf-ji-note')).not.toMatch(/古书说大事都不宜/);

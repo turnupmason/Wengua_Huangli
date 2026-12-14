@@ -14,7 +14,7 @@ import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { ymd, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
-import { plainXz, plainYxj, plainZonghe, suDup, tierTrace } from './plain';
+import { plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
 export { suDup };
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
@@ -72,7 +72,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
-      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看（《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。只知一方生肖的，先按这一方挑。' },
+      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看、再按《剋择讲义》升降（共八部古书；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。只知一方生肖的，先按这一方挑。' },
     ],
   },
   ruzhai: {
@@ -88,7 +88,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '建房安葬日课', // 第五轮裁决 38（G-67）：原名「造葬日课」听着像丧事，自建房的人不会点
     items: [
       // 第六轮 G-58：自建房上梁的一眼找得到
-      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》等七部古书合看；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。' },
+      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》等七部古书合看、再按《剋择讲义》升降（共八部古书）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。' },
       { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },
@@ -167,7 +167,7 @@ export interface FinalItem {
   /** 「师傅自填」也是旧定稿里所有填了的时辰（当时不分来源）。 */
   hourSource: '推荐' | '师傅自填' | '未选';
   /** 定稿时规则给出的判语（待考证项为 null）。 */
-  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe'> | null;
+  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe' | 'huibi'> | null;
   note: string;
   /** 客户单上印的理由（最多两条，师傅可删改；第三轮 G-09 起存；旧定稿没有，按快照里的判语取建议）。 */
   clientReasons?: string[];
@@ -349,7 +349,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         hour: ch.hour?.trim() ?? '',
         dateSource: it.ruleEvent && !ch.custom ? '规则候选' : '师傅自定',
         hourSource: ch.hour?.trim() ? (ch.hourFrom === 'pick' ? '推荐' : '师傅自填') : '未选',
-        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe } : null,
+        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe, ...(j.huibi ? { huibi: j.huibi } : {}) } : null,
         note: ch.note?.trim() ?? '',
         clientReasons: ch.reasons ? ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) : defaultReasons(c, it.id, ch, j),
         ...(ch.hour?.trim() && ch.hourNote ? { hourNote: ch.hourNote } : {}),
@@ -497,7 +497,7 @@ export function placeXz(s: string, o: { type: KeTypeId; grave?: boolean; shan?: 
 /** 相主扶山（xz）原话 → 出日课的白话：「我家」里的丈夫、妻子在委托里是宅主（店主、主事人）与女主人。 */
 // 选日子那句「这一条整年都在……降一等」出日课不用：候选卡另写降等，没候选时另说原因
 // owners：生年干支、生肖的字是谁的（第四轮 G-03、G-10、G-11：「这天和生肖三合」写明是谁）
-export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, { 女主人: o.type === 'marriage' ? '新娘' : '女主人', ...o.owners }).replace(/：这一条整年都在.*$/, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人').replace(/新娘（女主人）/g, o.type === 'marriage' ? '新娘' : '女主人');
+export const proXz = (x: string, o: Parameters<typeof placeXz>[1] & { owners?: Record<string, string> }) => placeXz(plainXz(x, false, false, { 女主人: o.type === 'marriage' ? '新娘' : '女主人', ...o.owners }).replace(YEAR_TAIL_RE, ''), o).replace(/丈夫/g, zhuWho(o.type)).replace(/妻子/g, '女主人').replace(/新娘（女主人）/g, o.type === 'marriage' ? '新娘' : '女主人');
 
 /**
  * 「只搬进去、不动工就不受影响」一类提醒的整理（第五轮 G-35）：安床、安灶说「只安床」「只安灶」；
@@ -1224,10 +1224,13 @@ export function zhuOfItemOf(c: Commission, it: Pick<KeItemDef, 'id' | 'ruleEvent
   const gz = it.ruleEvent === 'anzang' ? wangGzOf(c) : c.type === 'zaozang' && !c.items.includes('shuzao') ? undefined : zhuGz;
   // 1.27.0（D-0023 第 6 点）：填了亡者生日的按亡者看（wang：冲生肖的安葬降一等）；只填主祭的人的，冲主祭只提醒
   // G-55：没填过世的人生日、按「我家」主祭的，和选日子一样：填了坟的坐山只带主祭生年，没填带「我家」整套（主祭、配偶、房子）
-  if (it.ruleEvent === 'anzang' && c.jiaZang && !c.wangBirth) return fenOf(c)?.shan ? { gz: c.jiaZang.gz, fen: fenOf(c)!.shan } : { gz: c.jiaZang.gz, ...(c.jiaZang.nv ? { nv: c.jiaZang.nv } : {}), ...(c.jiaZang.shan ? { shan: c.jiaZang.shan } : {}) };
+  if (it.ruleEvent === 'anzang' && c.jiaZang && !c.wangBirth) return fenOf(c)?.shan ? { gz: c.jiaZang.gz, fen: fenOf(c)!.shan, ...(fenOf(c)!.jian ? { jian: fenOf(c)!.jian } : {}) } : { gz: c.jiaZang.gz, ...(c.jiaZang.nv ? { nv: c.jiaZang.nv } : {}), ...(c.jiaZang.shan ? { shan: c.jiaZang.shan } : {}) };
   // 填的是主祭的人（G-27 选了「主祭」），冲主祭只提醒，不按亡者降等
   const wang = it.ruleEvent === 'anzang' && !!c.wangBirth && !!gz && c.wangRole !== '主祭';
   const z: Zhu = { ...(wang ? { wang: gz } : { gz: swap ? nvGz : gz }), ...(nvGz ? { nv: swap ? zhuGz : nvGz } : {}), ...(it.ruleEvent === 'anzang' ? { fen: fenOf(c)?.shan || undefined } : { shan: c.shan?.shan || undefined }) };
+  // 1.29.0（D-0025 第 3 点）：四维山选了兼向的一并带上（兼向一侧逢三煞不选）
+  const jian = it.ruleEvent === 'anzang' ? fenOf(c)?.jian : c.shan?.jian;
+  if (jian && (z.fen || z.shan)) z.jian = jian;
   return z.gz || z.nv || z.shan || z.fen || z.wang ? z : undefined;
 }
 
@@ -1270,7 +1273,11 @@ export function yearXzLine(raw: string[], place: string): string {
   const ys = raw.filter((x) => /今年逢/.test(x));
   if (!ys.length) return '';
   const names = [...new Set(ys.map((x) => (/今年逢(.+?)（/.exec(x)?.[1] ?? '').replace('年克山家', '年运克').replace('坐三煞', '三煞')))].filter(Boolean).join('、');
-  return `${place}的朝向有整年的讲究（${names}），这一年${place === '坟' ? '下葬、修坟' : '动工'}都受影响，不是这天本身不好`; // 第七轮 R15（w6）：坟说下葬
+  const act = place === '坟' ? '下葬、修坟' : '动工'; // 第七轮 R15（w6）：坟说下葬
+  // 第十二轮回归 j2-1：乾亥酉丁四山的年克冬至起换用新山运（D-0025 第 2 条追加），只有年克这一条的不说「整年」
+  const jin = /房子坐向（([乾亥酉丁])山）今年逢年克/.exec(ys.join('\n'));
+  if (jin && ys.every((x) => /今年逢年克/.test(x))) return `${place}的朝向这一段逢年运克（坐${jin[1]}山的年克按冬至前后分开算，不是整年），这段时间${act}都受影响，不是这天本身不好`;
+  return `${place}的朝向有整年的讲究（${names}${jin ? `；其中年运克坐${jin[1]}山按冬至前后分开算` : ''}），这一年${act}都受影响，不是这天本身不好`;
 }
 /** 「年克山家」「阴府太岁」那一句提醒只说这天真碰上的（第七轮 k12：店只逢阴府太岁，却也说年克山家）。raw：服务器 xz.veto、xz.minor 原文。 */
 export const softYearNote = (note: string, raw: string[]) => {

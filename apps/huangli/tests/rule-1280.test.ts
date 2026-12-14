@@ -17,12 +17,12 @@ import { pickArgs } from '../src/services/pickArgs';
 type Ev = Parameters<typeof eventMonth>[1];
 const day = (ev: Ev, d: string, c?: Parameters<typeof eventMonth>[2], zhu?: Parameters<typeof eventMonth>[3]) => eventMonth(d.slice(0, 7), ev, c, zhu).days.find((x) => x.date === d)!;
 
-it('规则集版本 1.28.0', () => expect(RULESET.version).toBe('1.28.0'));
+it('规则集版本 1.28.0 起（1.29.0 见 rule-1290.test.ts）', () => expect(RULESET.version >= '1.28.0').toBe(true));
 
 describe('第 1 点：《鳌头通书》专门名单与逐日表合成一票', () => {
   it('19 个说得到的入口（24 个鳌头入口里逐日表有名目的，加满月酒）', () => {
     const al = [...AO_SLOT].filter((e) => duizhaoOf('2026-12-01', e).mapped);
-    expect(al.length + 1).toBe(19); // 满月酒按宴客开席判（ruleOf），宴客在内
+    expect(al.length + 1).toBe(20); // 满月酒按宴客开席判（ruleOf），宴客在内；1.29.0 加拾骨（启攒，《鳌头》发攒棺厝鸣吠对日），D-0025 第 17 点
     expect(AO_SLOT.has(ruleOf('manyue'))).toBe(true);
   });
   it('满月酒 2027-01-23：逐日表那一行标「合算一票」，不进说宜说忌；页面数票时算 merged', () => {
@@ -99,9 +99,14 @@ describe('第 3 点：只写「破土」不算赞成安葬；另加入殓、出�
   it('填了过世的人：出殡忌入座日（寅年生忌丁亥）、冲过世的人降一等；入殓忌落枕空亡（寅年生忌子丑日）', () => {
     const d = day('chubin', '2027-01-08', undefined, { wang: '丙寅' });
     expect(d.ganzhi).toBe('丁亥');
-    expect(d.zonghe!.xz!.veto).toContain('入座日（八座：寅年生的过世的人忌丁亥日出殡）');
+    // 1.29.0（D-0025 第 4 点）：入座日（正八座）改按当年年支、人人都算，不再按过世的人的生年（R-YXJ-1S0-004）
+    expect(d.zonghe!.xz!.veto.some((v) => v.startsWith('入座日'))).toBe(false);
+    // 1.29.0（D-0025 第 10 点，R-YXJ-1S0-010）：落枕空亡只纳音剋命的两个干支（丙寅命：丙子、丁丑）不选，同支其余只提醒
     const r = day('rulian', '2026-12-04', undefined, { wang: '丙寅' });
-    expect(r.zonghe!.xz!.veto[0]).toMatch(/^落枕空亡/);
+    expect(r.zonghe!.xz!.veto).toEqual([]);
+    expect(r.zonghe!.xz!.notes.some((n) => n.startsWith('落枕空亡'))).toBe(true);
+    const bz = eventMonth('2027-02', 'rulian', undefined, { wang: '丙寅' }).days.find((x) => x.ganzhi === '丙子' || x.ganzhi === '丁丑')!;
+    expect(bz.zonghe!.xz!.veto.some((v) => v.startsWith('落枕空亡'))).toBe(true);
     // 冲过世的人（申日冲寅）：出殡降一等、入殓只提醒
     const sh = eventMonth('2027-01', 'chubin', undefined, { wang: '丙寅' }).days.find((x) => x.ganzhi[1] === '申' && x.ganzhi[0] !== '庚')!; // 庚申天克地冲另算不选
     expect(sh.zonghe!.xz!.minor).toEqual(['日支申冲亡命本命寅']);
