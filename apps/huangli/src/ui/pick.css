@@ -65,6 +65,9 @@
 .app .alm-grid.as-list .alm-cell.lv-top small { color: var(--on-ji); }
 .app .alm-teaser .alm-teaser-day::after { inset: 0; }
 .app .alm-teaser .alm-teaser-day { min-height: 44px; }
+/* 句中的日期、「看下个月的预告」：按钮本身仍满 44px 高（上下内边距补足），负外边距抵掉，所在那一行不再被撑高（原来各行间距忽大忽小） */
+.app .alm-teaser .alm-teaser-day { min-height: 0; padding-block: 10px; margin-block: -10px; }
+@supports (height: 1lh) { .app .alm-teaser .alm-teaser-day { padding-block: max(0px, calc((44px - 1lh) / 2)); margin-block: min(0px, calc((1lh - 44px) / 2)); } }
 @media (min-width: 1000px) {
   .app .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick pick' 'cal side' 'foot foot'; row-gap: 12px; }
   .app .alm-page:has(.alm-pick.is-folded) > .alm-pagehead,
@@ -94,3 +97,5 @@
 }
 /* 候选列表里「有一部书不太赞成」另起一行（读屏、复制仍有「 · 」分隔） */
 .alm-row { display: block; }
+/* 桌面上「筛选周末候选」和「按日期列表查看」同一行，原来只隔 3px，看着粘在一起 */
+.app .alm-year-wk + .pick-layout { margin-left: 12px; }

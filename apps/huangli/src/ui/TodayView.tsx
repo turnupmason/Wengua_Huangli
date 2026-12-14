@@ -1,6 +1,7 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
+import { tidy } from './tidy';
 import { scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
@@ -342,6 +343,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const yiTier = useYiTier(date, onPick);
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
+  // V18：往前翻没预取，首翻前一天有约半秒占位；正在看的这天前后各一天也先取（取过的直接用缓存，不重复请求）
+  useEffect(() => prefetchDays([addDays(date, -1), addDays(date, 1)]), [date]);
   // 小屏先读日签，常看事项紧随其后。阅读和键盘焦点按同一顺序。
   const [shortScreen] = useState(() => typeof matchMedia === 'function'
     ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
@@ -466,15 +469,15 @@ function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?
           </div>
         ))}
       </dl>
-      {s.note && <p className="zl-note">{s.note}</p>}
-      <p className="zl-src">出处：{s.src}</p>
+      {s.note && <p className="zl-note">{tidy(s.note)}</p>}
+      <p className="zl-src">{tidy(`出处：${s.src}`)}</p>
     </>
   );
   return (
     <details className="zl-item">
       <summary>{!bare && <b>{SHORT[s.id]}</b>}{s.now}</summary>
       <div className="zl-body">
-        <p className="zl-explain">{EXPLAIN[s.id]}</p>
+        <p className="zl-explain">{tidy(EXPLAIN[s.id])}</p>
         {flat || s.id === 'dimu' ? basis : (
           <details className="zl-hmore">
             <summary>看依据</summary>
@@ -657,7 +660,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
           <HourList hours={z.hours} rec={new Set(todayHoursPick(hoursFor(z.hours, jia).hours).pick.map((h) => h.zhi))} />
           <details className="zl-hmore zl-why-basis">
             <summary>看依据：怎么合看、贵人时辰、不顺的时辰、方位、出处</summary>
-            <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
             {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
             {items(['tianmen', 'wubuyu', 'jielu', 'fangwei'])}
             <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>

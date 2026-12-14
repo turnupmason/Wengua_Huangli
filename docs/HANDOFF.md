@@ -1,5 +1,13 @@
 # 交接（HANDOFF）
 
+## 2026-12-14 · 续审收尾（claude/ui-polish-2，上一个已知提交 92bc097）
+
+- 改动见 CHANGELOG「续审：外部复验表剩余项…」。复验表本地能做的 D56、D19、V18 已改，V01 当前版本不复现。
+- 官网介绍页 `site/huangli/index.html` 这次改了三处（日课单一节按钮排版、两处句尾不拆行），与官网仓库 Wengua_Meihua main 的 `site/public/huangli/index.html` 不再逐字节相同；要上线需在原仓库重新接入（docs/site/INTEGRATION.md），由创始人定。截图未变。
+- 新 `src/ui/tidy.tsx`：中文句尾、书名不断行。新写的长段说明文字可以直接套 `tidy()`（只接纯字符串）。
+- 仍未合主线（创始人 2026-12-14「先不合」）；主线 push 即部署。
+- 仍待真机、真人的项目同上一节。
+
 ## 2026-12-14 · 合并主线进 claude/ui-polish-2（上一个已知提交 c39c1c3）
 
 - 主线 `claude/huangli-bootstrap` 已到 5474e09（PR #8、PR #10 已合，规则集 1.29.0）。本分支合进主线后，与主线只差本分支的界面修订（10 个提交）、这次的合并与四处自查修正，内容见 CHANGELOG 同日一节。PR #8 已合进主线，不用再关。

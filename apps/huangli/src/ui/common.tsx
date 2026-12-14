@@ -4,6 +4,7 @@
  */
 import { lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
+import { tidy } from './tidy';
 import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, needsHouse, newHomeOf, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
@@ -461,7 +462,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
     </>
   ) : null;
   return (
-    <article className={`leaf ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
+    <article className={`leaf ${loading ? 'is-loading' : ''}${!f ? ' is-empty' : ''}`} aria-busy={loading}>
       <div className="leaf-ring" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
       </div>
@@ -1086,7 +1087,7 @@ export function HourClock({ hours, caption, now, off }: { hours: ZiliaoHour[]; c
             {h.zhi !== now && !jieTag(h) && off?.has(h.zhi) && <i className="zl-now is-pre">不推荐</i>}
             <b>{h.zhi}时</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
-            <span>{jieTag(h) && h.zhi === '子' ? '前一天23–01' : h.range.replace('点', '')}</span>
+            <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–01</> /* 一行装不下格子，压到丑时上 */ : h.range.replace('点', '')}</span>
             {/* 第六轮 C-20：整个在交节前的时辰仍属上个月、不能用，盘上不写「大吉」 */}
             <em title={shuo(h)}>{preOff(h) ? '不用' : h.verdict}</em>
           </li>
@@ -1123,11 +1124,11 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
               <em className={verdictClass(preOff(h) ? '平' : h.verdict)}>{preOff(h) ? '不用' : h.verdict}</em>
             </p>
-            <p className="zl-say"><b>{hourLead(h)}</b>：{hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi))}</p>
+            <p className="zl-say"><b>{hourLead(h)}</b>：{tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
-              <p className="zl-yi">{h.dao}：{h.yi}</p>
-              <p className="zl-shuo">{shuo(h)}</p>
+              <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>
+              <p className="zl-shuo">{tidy(shuo(h))}</p>
               {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
                 <ul className="zl-marks">
                   {/* 第六轮回归 C-04：白话相同的只列一次；C 新发现：已写明是谁的不再冠「你家：」 */}

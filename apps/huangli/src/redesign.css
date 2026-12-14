@@ -26,6 +26,8 @@
 .app .zl-clock li.is-now { box-shadow: none; outline: 2px solid var(--mo); outline-offset: 2px; }
 /* 第七轮 N6（w9）：交节前写「不用」的格子不带吉凶底色（盘上看着像能用、又像不能用） */
 .app .zl-clock li.is-off[data-lv] { background: transparent; border-color: var(--rule-2); }
+/* 交节前不能用的时辰：不再整格 55% 透明（字对比只有 2.4），改虚线框，字用 --mo-3（≥4.5）仍比可用的时辰淡一档 */
+.app .zl-clock li.is-off { opacity: 1; border-style: dashed; }
 .app .zl-clock li.is-off[data-lv] :is(b, span, em) { color: var(--mo-3); background: none; padding: 0; }
 /* 第七轮 N6（w9）：交节那几个角标（「交节前」「22:10后可用」）比格子宽，骑在格子上边时左右互相盖住；放进格子里、放不下就折行 */
 .app .zl-clock li .zl-now.is-pre { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; white-space: normal; text-align: center; }
@@ -845,7 +847,7 @@ html.preview-open { overflow: hidden; }
 }
 
 /* 弱网时先留出宜忌的位置，避免分享和时辰短暂进入首屏。 */
-.today-main .leaf.is-loading { min-height: min(100svh, 48rem); }
+.today-main .leaf:is(.is-loading, .is-empty) { min-height: min(100svh, 48rem); } /* D19：出错时也占住位置，恢复后不把下面整页往下推 */
 .today-quick[aria-busy="true"] .is-often:not(:has(b))::after { content: ''; display: inline-block; width: calc(1.5em + 14px); font-size: var(--fs-xs); }
 .today-main .leaf-hours-space { min-height: 44px; margin: 4px 0 0; }
 /* ---------- 界面会话 2026-12-12：今日卡片对齐、大字号顶栏 ---------- */
@@ -853,7 +855,7 @@ html.preview-open { overflow: hidden; }
 @media (max-width: 680px) { .app .today-page .leaf-tags { justify-content: flex-start; } }
 /* 「展开全部 N 项」「看书上列的 99 项」：左边和「宜／忌」印章对齐（印章栏 36px＋间距 8px，各档字号相同），两栏时也一行写完、不出卡片 */
 /* 只在手机（印章在事项左边）往左挪；桌面印章在上面，挪了会被卡片切掉成「开全部 31 项」 */
-@media (max-width: 680px) { .app .today-page .leaf-yiji .leaf-more { margin-left: -44px; white-space: nowrap; } }
+@media (max-width: 680px) { .app .today-page .leaf-yiji .leaf-more { white-space: nowrap; } .app .today-page .leaf-yiji * + .leaf-more { margin-left: -44px; } } /* 月忌日忌栏只有这个按钮、上面没列表时不挪，不然压住「忌」印章（2026-12-14 iPhone 上 12 月 13 日） */
 /* J-05：大字号窄屏「登录」：圆钮装不下两个字，改成胶囊，字照常大小（320 宽仍只留图标） */
 @media (min-width: 360px) and (max-width: 560px) {
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) { width: auto; min-width: 44px; padding: 0 12px; border-radius: 999px; }
@@ -976,3 +978,21 @@ html.preview-open { overflow: hidden; }
   .app .today-page .leaf-chong-top:has(.leaf-chong-edit) { padding-right: 4.2em; line-height: 1.45; }
   .app .today-page .leaf-chong-top button.leaf-chong-edit { right: 0; padding: 0; }
 }
+
+/* 主按钮不能点时（保存、定稿、登录、推算）：不再各自叠 .4–.55 的透明度（深色下「保存」对比只有 2.7），
+   统一成实色浅灰底＋次级灰字，浅深两色对比约 5，一眼看出点不了、字仍读得清 */
+.app :is(.pro-final, .alm-jia-ok, .acct-primary, .dj-run button):disabled { opacity: 1; background: var(--rule); color: var(--mo-3); box-shadow: none; }
+
+/* 展开记号统一（同上面那组）：「会员可看逐日等级…」原来露浏览器自带的 ▶，「关于某事，先看这几句」用前置小 ▸；改成右侧「›」、展开转 90°，字体不动 */
+.app :is(.pick-benefits, .alm-notes, .pick-brief > details) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 0; }
+.app :is(.pick-benefits, .alm-notes, .pick-brief > details) > summary::-webkit-details-marker { display: none; }
+.app .alm-notes > summary::before { content: none; }
+.app :is(.pick-benefits, .alm-notes, .pick-brief > details) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.app :is(.pick-benefits, .alm-notes, .pick-brief > details)[open] > summary::after { transform: rotate(90deg); }
+/* 桌面上今日页左右边和选日子、日课单、页脚对齐（原来窄 28px，左边多缩进 14px） */
+@media (min-width: 1000px) { .app .today-page { max-width: 1180px; } }
+/* 推算各页卡片里的说明：底色和卡片一样，框看不出来，只剩 14px 内边距，像缩进错了；去掉框，和卡片其他内容左边对齐 */
+.app .pro-card .dj-howto { padding: 0; background: none; border-radius: 0; }
+/* 超大字号 + 320 宽：「要办的事：斩草破土（葬）」一行放不下，原来把「更换事项」挤出屏幕（页面能横着滚）；放不下时按钮换到下一行 */
+.app .alm-picked { flex-wrap: wrap; }
+.app .pick-brief > details > summary { padding-block: 10px; } /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */

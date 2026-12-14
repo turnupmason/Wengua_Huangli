@@ -171,7 +171,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   });
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
     expect(body).toMatch(/胎神在哪一处、哪个方位；在「我家」勾上家有孕妇/);
-    expect(body).toContain('按房子朝向，看某一天合不合、本月哪天最合');
+    expect(body).toContain('按房子朝向，看某一天合不合、本月<span class="nw">哪天最合'); // 句尾四字不拆行（2026-12-14）
     expect(body).toMatch(/本命年、犯不犯太岁/);
     expect(body).toContain('href="/huangli/app/#/tuisuan/zuoqi">做七排期 ›</a></li>');
     expect(body).toContain('竖排红单；有安葬的为白底');
