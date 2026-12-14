@@ -267,7 +267,7 @@ ok('鸣吠/鸣吠对 = B008', sorted(ja['mingfei']) == sorted(dlist['鸣吠日']
 wh = {g for r in T('B081-10-03')['rows'] if '合' in r[0] for g in gzs(r[1])}
 wl = {g for r in T('B081-10-03')['rows'] if '离' in r[0] for g in gzs(r[1])}
 ok('五合（寅卯日）、五离（申酉日）= B008《星历考原》', {g[1] + '日' for g in wh} == set(dlist['五合日']) and {g[1] + '日' for g in wl} == set(dlist['五离']))
-OUT.append(f"· 七圣日：本书 p238 说 30 日（未列）；B008《星历考原》（贾耽）列 {len(dlist['七圣日'])} 日——两说并存（第六节 Y-f8）")
+OUT.append(f"· 七圣日：本书 p238 说 30 日（未列）；B008《星历考原》（贾耽）列 {len(dlist['七圣日'])} 日——两说并存（第六节 Y-f12）")
 b8bz = sorted(dlist['八专'])
 OUT.append(f"· 八专：B008《星历考原》作 {'、'.join(b8bz)}；本书 p249 作 壬子、甲寅、乙卯、丁巳、己未、庚申、辛酉、癸亥（两说并存，第六节 Y-c18a）")
 ok('太岁出游 = B008 太岁出游（东南中西北各五日）', all(set(JZ[(JZ.index(gzs(r[0])[0]) + k) % 60] for k in range(5)) == set(b8n['taisui_chuyou']['days'][{'中': '中宫'}.get(r[1], r[1])]) for r in T('B081-04-10')['rows']))
@@ -390,6 +390,33 @@ OUT.append(f"· 木建日 现行 MU_JIAN（《选择求真》）：{''.join(gzs(
 big = [int(x) for x in re.search(r'SHUIHEN_BIG = \[([^\]]+)\]', src).group(1).split(',')]
 small = [int(x) for x in re.search(r'SHUIHEN_SMALL = \[([^\]]+)\]', src).group(1).split(',')]
 OUT.append(f'· 水痕 现行（《玉匣记》）大月 {big} 小月 {small}；本书 p215 大月 [2, 7, 11, 17, 22, 30] 小月 [3, 7, 12, 26]')
+# 五痕 vs B013《鳌头》卷七 p615（v7-shensha）：田痕大月本书「二十」，鳌头与 B085《选择》作二十二（第六节 Y-e18）
+CN = {'初' + c: i + 1 for i, c in enumerate('一二三四五六七八九十')}
+CN.update({'十' + c: 11 + i for i, c in enumerate('一二三四五六七八九')}); CN['二十'] = 20
+CN.update({'二十' + c: 21 + i for i, c in enumerate('一二三四五六七八九')}); CN['三十'] = 30; CN['十一'] = 11
+num = lambda s: [CN[x] for x in s.split('、')]
+hen = {r[0]: (num(r[1]), num(r[2])) for t in ('B081-09-08', 'B081-09-10') for r in T(t)['rows'] if r[0] in ('水痕', '田痕', '土痕', '山痕', '金痕')}
+b13 = {}
+
+
+def walk(o):  # B013 v7-shensha 里按 name 找五痕
+    if isinstance(o, dict):
+        if o.get('name') in hen and 'values' in o:
+            b13[o['name']] = (o['values']['大月'], o['values']['小月'])
+        for v in o.values():
+            walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            walk(v)
+
+
+walk(json.load(open(D + 'B013-v7-shensha.json', encoding='utf-8')))
+ok('五痕 本书 5 种齐、B013 5 种齐', len(hen) == 5 and len(b13) == 5, f'{sorted(hen)} / {sorted(b13)}')
+for k in sorted(hen):
+    a, b = hen[k], b13.get(k, ([], []))
+    OUT.append(f"· {k} 本书 大{a[0]} 小{a[1]}｜B013 大{b[0]} 小{b[1]}｜{'同' if a == b else '异'}")
+ok('田痕大月 本书 20 / B013 22（预期 Y-e18）', 20 in hen['田痕'][0] and 22 in b13['田痕'][0])
+
 # 十二直治病 vs B052《千金要方》
 try:
     b52 = json.load(open(D + 'B052-renshen.json', encoding='utf-8'))['jianchu']

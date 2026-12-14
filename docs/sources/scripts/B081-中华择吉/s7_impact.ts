@@ -117,4 +117,9 @@ for (const d of days) {
   }
 }
 out.push(`Q26｜逐日大殓吉时（p171–172）vs 现行入殓十二时辰：书列吉时 ${dlTot} 个（四年），现行判吉/大吉 ${dlGood}，判凶/大凶 ${dlBad}`);
+// 大殓吉时逐日与现行《永吉通书》卷十三 DALIAN（yuxiaji.ts 内常量，未导出，按源码文本读）逐日比
+const dlSrc = /const DALIAN[^=]*= Object\.fromEntries\('([^']+)'/.exec(readFileSync('apps/huangli/server/yuxiaji.ts', 'utf8'))![1];
+const DL: Record<string, string> = Object.fromEntries(dlSrc.split(' ').map((x) => [x.slice(0, 2), x.slice(2)]));
+const dlDiff = Object.keys(DL).filter((g) => [...DL[g]].sort().join('') !== [...(ja.dalian_hours[g] as string[])].sort().join(''));
+out.push(`Q27｜大殓吉时 本书 vs 现行 DALIAN（《永吉通书》）：60 日中不同 ${dlDiff.length} 日：${dlDiff.map((g) => `${g} 书${ja.dalian_hours[g].join('')}／永吉${DL[g]}`).join('；')}`);
 console.log(out.join('\n'));
