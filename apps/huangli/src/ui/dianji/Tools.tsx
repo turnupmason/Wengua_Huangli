@@ -776,7 +776,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。按事合看七部书，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />

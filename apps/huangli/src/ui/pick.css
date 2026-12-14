@@ -8,6 +8,9 @@
   scroll-margin-block-start: calc(72px + var(--app-safe-top));
 }
 @media (max-width: 680px) {
+  .app .alm-side .leaf-sum > .alm-nw {
+    scroll-margin-block-end: calc(68px + 1.2em + env(safe-area-inset-bottom, 0px));
+  }
   .app .alm-page .alm-teaser {
     padding: 10px 12px;
     line-height: 1.55;
@@ -35,6 +38,11 @@
 .app .pick-layout { text-decoration: underline; text-underline-offset: 4px; font-size: var(--fs-sm); }
 .app .pick-now { position: absolute; top: 2px; left: 2px; color: var(--mo); font: 600 12px/1 var(--sn); }
 .app .alm-cell.is-today .alm-mv { top: auto; bottom: 6px; }
+/* WebKit 在切换事项后偶尔把带印章的日期按钮拉到整行宽。每一天的点击区限在自己的列内。 */
+@supports (width: 1cqi) {
+  .app .alm-grid:not(.as-list) { container-type: inline-size; }
+  .app .alm-grid:not(.as-list) > .alm-cell { max-inline-size: calc(100cqi / 7); }
+}
 .app .alm-grid.as-list { grid-template-columns: minmax(0, 1fr); }
 .app .alm-grid.as-list :is(.alm-wk, .is-out) { display: none; }
 .app .alm-grid.as-list button.alm-cell:not(.is-out) {

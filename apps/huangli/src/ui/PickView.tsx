@@ -731,6 +731,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       window.clearInterval(t);
       jumpTo.current = '';
       sideRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      // 短屏或大字时，日签头部可能占满一屏。只补滚到专项等级，避免把通用日评看成所选事项的结论。
+      el.querySelector(':scope > .alm-nw')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     }, 150);
     return () => window.clearInterval(t);
   }, [selected, eventReady, member, marking]); // eslint-disable-line react-hooks/exhaustive-deps

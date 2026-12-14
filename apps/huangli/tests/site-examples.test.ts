@@ -7,6 +7,8 @@ import { PICK_COUNT, tierOf } from '../src/domain/almanacShared';
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
+  expect(page).toContain('八部古书合看');
+  expect(page).toContain('七书计票后，再按《剋择讲义》复核，不另加一票');
   expect(page).toContain(`可选 ${PICK_COUNT} 件事`);
   for (const [event, yes, no] of [['banjia', 3, 0], ['chuxing', 2, 1], ['kaiye', 1, 1]] as const) {
     const day = eventMonth('2027-01', event).days[22];

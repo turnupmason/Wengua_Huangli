@@ -113,7 +113,7 @@
 .app .today-often > p button { border-radius: 10px; background: var(--leaf); }
 .app .today-often > p .today-often-edit { color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; }
 /* 日子标签：描边小章，不铺底（黑道日红框，黄道日绿框，其余灰框） */
-.app .leaf-tags span { background: none; border: 1px solid var(--rule-2); border-radius: 4px; }
+.app .leaf-tags span { text-wrap: balance; background: none; border: 1px solid var(--rule-2); border-radius: 4px; }
 .app .leaf-tags span.is-yi { background: none; border-color: var(--ji); }
 .app .leaf-tags span.is-ji { background: none; border-color: var(--xiong); }
 /* 总评：一句宋体大字，墨色；吉凶由左边的色条说，不再整块红底 */
