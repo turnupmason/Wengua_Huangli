@@ -16,7 +16,8 @@ Z = 1.6
 W, H = 839, 594
 CR = fitz.Rect(730, 360, 839, 594)   # 右半右下角（右半页码在外侧下角）
 CL = fitz.Rect(0, 360, 160, 594)     # 左半左下角
-font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 22)
+FONTS = ['/System/Library/Fonts/Hiragino Sans GB.ttc', '/System/Library/Fonts/STHeiti Medium.ttc', 'C:/Windows/Fonts/msyh.ttc']
+font = ImageFont.truetype(next(f for f in FONTS if os.path.exists(f)), 22)  # Mac、Windows 都能跑
 
 
 def crop(pg, r):
