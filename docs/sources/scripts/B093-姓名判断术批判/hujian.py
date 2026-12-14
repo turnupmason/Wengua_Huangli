@@ -95,6 +95,14 @@ for e in jf['entries']:
             dzi.append(f'{j}〔{"".join(f)}〕/字库〔{"".join(sorted(zmap[j]))}〕')
 print(f'6 简繁：与 B096 简化字总表同简字 {both} 条，繁体有交集 {same96}，不合 {len(d96)}：{"、".join(d96) or "无"}')
 print(f'  与通用字库（qiming-zi，Unihan 繁体）同简字 {nz} 条，繁体有交集 {inzi}，不合 {len(dzi)}：{"、".join(dzi[:40])}{" …" if len(dzi) > 40 else ""}')
+# 6b 读不清 □ 的核定依据（S6）：字库里同笔画、同偏旁、繁简不同而本表未见的字
+have = {e['简'] for e in jf['entries']}
+zc = {x['z']: x for x in zi['chars']}
+def miss(n, bu):
+    return {k for k, x in zc.items() if x['bihua_jian'] == n and x['bu'] == bu and x['fan'] != k and k not in have}
+assert {'绵', '绶', '绷'} <= miss(11, 120) and zc['绷']['fan'] == '繃'
+assert not miss(9, 169) and not miss(10, 169) and not miss(9, 196)
+print(f'  □ 核定：11 画纟旁未见 {"".join(sorted(miss(11, 120)))}（p269 三格推定绵綿、绶綬、绷繃）；9、10 画门旁与 9 画鸟旁在字库内全已另列（p263、p265、p267 的 □ 在 8105 字以外，无从核定）')
 # 7 例字笔画对康熙
 kx = {}
 for x in zi['chars']:
@@ -102,8 +110,9 @@ for x in zi['chars']:
 BOOK = {'朱': 6, '元': 4, '璋': 16, '司': 5, '馬': 10, '相': 9, '如': 6, '王': 4, '政': 8, '君': 7, '岳': 8, '飛': 9, '史': 5, '可': 5,
         '溫': 13, '白': 5, '居': 8, '易': 8, '穰': 22, '苴': 11, '洪': 10, '秀': 8, '全': 6, '梁': 11, '啓': 11, '超': 12, '項': 12, '籍': 20,
         '光': 6, '長': 8, '孫': 10, '無': 12, '忌': 7, '山': 3, '口': 3, '百': 6, '惠': 12}
-bad = [f'{k} 书{v}／康熙{kx.get(k)}' for k, v in BOOK.items() if kx.get(k) != v]
-print(f'7 例字笔画：书中 {len(BOOK) + 1} 处例字（含「法」8／9 两说）对康熙笔画，不合：{"、".join(bad)}；法 康熙 {kx.get("法")}（p183 作 8、p214 作 9）')
+bad = [f'{k} 书{v}／字库{kx.get(k)}' for k, v in BOOK.items() if kx.get(k) != v]
+assert [x.split()[0] for x in bad] == ['政', '溫', '秀', '梁'], bad
+print(f'7 例字笔画：书中 {len(BOOK) + 1} 处例字（含「法」8／9 两说）对字库 kx（康熙部首本字＋余画，D-0015 D8 不作部首的氵等也还原），不合：{"、".join(bad)}（梁 康熙原数 11，书合康熙、字库按 D8 多还原氵 1 画）；法 字库 {kx.get("法")}（p183 作 8、p214 作 9）')
 # 8 偏旁表对康熙部首本字
 pp = J('B093-p136-p146-biao.json')['pianpang_p145']
 BENZI = {'水': 4, '示': 5, '衣': 6, '心': 4, '手': 4, '艸': 6, '辵': 7, '犬': 4, '玉': 5, '阜': 8, '邑': 7, '肉': 6}
