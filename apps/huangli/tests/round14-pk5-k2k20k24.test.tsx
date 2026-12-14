@@ -22,7 +22,8 @@ describe('K2 俗忌名目（sujiNames 与 sujiDay 同一认法）', () => {
     for (const [ev, d, zhu, re] of cases) expect(sujiNames(day(ev, d, zhu).cautions).join('、'), `${ev} ${d}`).toMatch(re);
     const hun = (m: string, d: string) => (eventMonth(m, 'jiaqu', { groom: '辰', bride: '卯' }).days as AlmanacJudgedData[]).find((x) => x.date === d)!;
     expect(sujiNames(hun('2027-05', '2027-05-24').cautions)).toContain('披麻日（闽台通书列为嫁娶忌）');
-    expect(sujiNames(hun('2027-06', '2027-06-16').cautions)).toContain('归忌日（闽台通书列为嫁娶忌）');
+    // 1.31.0（D-0027 第 1 条，候选 S2-01a）：嫁娶归忌照《剋择讲义》三级（他书同说）不能用，不再是只提醒的俗忌
+    expect(hun('2027-06', '2027-06-16').zonghe!.why.some((w) => w.includes('归忌日') && w.endsWith('不宜'))).toBe(true);
   });
   it('一年里凡是 sujiDay 的日子，sujiNames 都给得出名目（不会再落回「如春节、鬼月」）', () => {
     for (const ev of ['anzang', 'jiaqu', 'manyue', 'banjia', 'pochou', 'gaizang'] as EventId[])
@@ -91,7 +92,8 @@ describe('页面', () => {
     }
   }, 120_000);
   it('K2 k8：婚嫁 2027-05、06（男龙女兔，不填我家）写出披麻、归忌，不写春节鬼月', async () => {
-    for (const [m, re] of [['2027-05', /5月24日逢披麻日（闽台通书列为嫁娶忌）/], ['2027-06', /6月16日逢归忌日（闽台通书列为嫁娶忌）/]] as const) {
+    // 1.31.0：6/16 归忌改为不能用（见上），2027-06 只核 5 月的披麻
+    for (const [m, re] of [['2027-05', /5月24日逢披麻日（闽台通书列为嫁娶忌）/]] as const) {
       const r = await open('jiaqu', m, null, {}, { bride: '卯', groom: '辰' });
       const t = await note(r, /碰上俗忌/);
       expect(t).toMatch(re);

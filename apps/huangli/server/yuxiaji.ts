@@ -42,8 +42,6 @@ import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/d
 import { jieClock } from '../src/domain/jiaojie';
 // 《剋择讲义》六十女逐女列便吉凶总局（docs/sources/data/B050-60nv.json 的副本；tests/rule-1100.test.ts 校验两份一致）。
 import NV60 from './data/B050-60nv.json';
-import { eclipseOn } from './astro';
-import { miemoOf } from './b050';
 
 export { EVENT_LIST, ymd };
 export type { Couple, EventId, Level };
@@ -53,7 +51,7 @@ import { aoList, aoMonth, aoMonths, aoTable, aoUse } from './aotou';
 const GAN = [...'甲乙丙丁戊己庚辛壬癸'];
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
 const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
-const ANIMAL: Record<string, string> = { 子: '鼠', 丑: '牛', 寅: '虎', 卯: '兔', 辰: '龙', 巳: '蛇', 午: '马', 未: '羊', 申: '猴', 酉: '鸡', 戌: '狗', 亥: '猪' };
+export const ANIMAL: Record<string, string> = { 子: '鼠', 丑: '牛', 寅: '虎', 卯: '兔', 辰: '龙', 巳: '蛇', 午: '马', 未: '羊', 申: '猴', 酉: '鸡', 戌: '狗', 亥: '猪' };
 const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 
 /** 原文干支串 → 成立的六十甲子（校正常见笔误，丢弃不成立的）。 */
@@ -786,7 +784,7 @@ export const EVENTS: EventRule[] = [
     id: 'anchuang', label: '安床', section: '安床吉日', yi: '开危', ji: '建破平收',
     list: ganzhiList('甲子，乙丑，丙寅，丁卯，己巳，庚午，辛未，甲戌，丙子，丁丑，庚辰，辛巳，乙酉，丙戌，丁亥，戊子，癸巳，丁酉，戊戌，已亥，庚子，壬寅，癸卯，甲辰，乙巳，丙午，甲寅，乙卯，丙辰，丁巳，戊午，己未，辛酉，壬戌。'),
     listQuote: '甲子，乙丑，丙寅，丁卯，己巳……己未，辛酉，壬戌。宜开、危日。忌建、破、平、收日，及申日。',
-    notes: (f) => (f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`] : []),
+    notes: (f) => (f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌，合看不宜`] : []),
     extraJi: (f) => (f.zhi === '申' ? '彭祖百忌：申不安床，鬼祟入房' : ['心', '昴', '奎', '娄', '箕', '尾', '参', '危'].includes(f.xiu) ? `造床忌宿歌：心昴奎娄箕尾参，危宿逢之总不安（今日${f.xiu}宿）` : null),
   },
   {
@@ -798,7 +796,7 @@ export const EVENTS: EventRule[] = [
       TIANZEI[f.monthZhi] === f.zhi && '天贼日：《合帐裁衣吉日》所忌（排法据通书）',
       isHuoxing(f) && '火星日：《合帐裁衣吉日》所忌',
     ].filter((x): x is string => !!x),
-    notes: (f) => (f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`] : []),
+    notes: (f) => (f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌，合看不宜`] : []),
   },
   // ---------------- 1.3.0 新增（docs/rules/ZHENGLI.md 第三节 A 级；各条规则记录 docs/rules/R-YXJ-*.md）
   {
@@ -806,7 +804,7 @@ export const EVENTS: EventRule[] = [
     list: ganzhiList('丙寅，丁卯，戊寅，已卯，丙戌，戊子，壬辰，癸巳，壬寅，癸卯，丙午，丁未，壬子，甲寅．乙卯，丁巳，戊午，己未。'),
     listQuote: '丙寅，丁卯，戊寅，己卯，丙戌，戊子，壬辰，癸巳，壬寅，癸卯，丙午，丁未，壬子，甲寅，乙卯，丁巳，戊午，己未。忌建、破、魁星、勾绞日，宜黄道、三合、定、成等日。',
     notes: (f) => [
-      ...(f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`] : []),
+      ...(f.siLiJue ? [`${f.siLiJue}：《剋择讲义》列为大忌，合看不宜`] : []),
       // 1.30.0（ZHENGLI N4「按建议执行」，R-YXJ-1T0-008）：槟榔杀只忌纳采、送聘，不忌嫁娶日（《剋择讲义》上册书页 90–91）
       ...(BINLANG_XIAN.includes(f.ganzhi) ? [`${f.ganzhi}日是闽台俗说的槟榔杀日（只忌订婚纳采、送聘）：官修宪书不忌；台湾最嫌，漳州、厦门一带不拘（只提醒）`] : []),
       ...(BINLANG_HUA.includes(f.ganzhi) ? [`${f.ganzhi}日是闽台俗说的槟榔杀日（只忌订婚纳采、送聘）：取禄、贵人化解就可以用；台湾最嫌，漳州、厦门一带不拘（只提醒）`] : []),
@@ -1636,7 +1634,7 @@ function judgeEvent(rule: EventRule, f: DayFacts, skip?: (name: string) => boole
 
 // ---------------------------------------------------------------- 婚嫁
 
-const CHONG: Record<string, string> = { 子: '午', 丑: '未', 寅: '申', 卯: '酉', 辰: '戌', 巳: '亥', 午: '子', 未: '丑', 申: '寅', 酉: '卯', 戌: '辰', 亥: '巳' };
+export const CHONG: Record<string, string> = { 子: '午', 丑: '未', 寅: '申', 卯: '酉', 辰: '戌', 巳: '亥', 午: '子', 未: '丑', 申: '寅', 酉: '卯', 戌: '辰', 亥: '巳' };
 const CHUAN: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
 /** 女命行嫁月：大利、小利（媒人）、妨翁姑、妨父母、妨夫主、妨本身（节气月序）。 */
 const MARRY_MONTHS: Record<string, Record<string, number[]>> = {
@@ -1649,11 +1647,11 @@ const MARRY_MONTHS: Record<string, Record<string, number[]>> = {
 };
 const step = (z: string, n: number) => ZHI[(ZHI.indexOf(z) + n + 120) % 12];
 /** 本命三杀（申子辰命杀未……）、三刑（《剋择讲义》嫁娶便例要诀表，上册书页 78）、回头贡杀（辰戌丑未命忌三合全）。 */
-const SANSHA: Record<string, string> = { 申: '未', 子: '未', 辰: '未', 巳: '辰', 酉: '辰', 丑: '辰', 寅: '丑', 午: '丑', 戌: '丑', 亥: '戌', 卯: '戌', 未: '戌' };
+export const SANSHA: Record<string, string> = { 申: '未', 子: '未', 辰: '未', 巳: '辰', 酉: '辰', 丑: '辰', 寅: '丑', 午: '丑', 戌: '丑', 亥: '戌', 卯: '戌', 未: '戌' };
 const SANXING: Record<string, string> = { 子: '卯', 丑: '戌', 寅: '巳', 卯: '子', 辰: '辰', 巳: '申寅', 午: '午', 未: '戌', 申: '巳', 酉: '酉', 戌: '未', 亥: '亥' };
 /** 这天刑某生肖（自刑不算，与 coupleChecks 同；1.25.0 订婚也看，D-0021 第 12 点）。 */
 export const xingOf = (z: string, dayZhi: string) => z !== dayZhi && SANXING[z].includes(dayZhi);
-const HUITOU: Record<string, string> = { 丑: '寅午戌', 辰: '巳酉丑', 未: '申子辰', 戌: '亥卯未' };
+export const HUITOU: Record<string, string> = { 丑: '寅午戌', 辰: '巳酉丑', 未: '申子辰', 戌: '亥卯未' };
 /** 知道生肖的那几方（1.25.0，D-0021 第 23 点，F-44：可以只知道一方，另一方的检查不算）。 */
 const sidesOf = <W extends string>(c: Couple, nv: W, nan: W) => ([[nv, c.bride], [nan, c.groom]] as [W, string | undefined][]).filter((x): x is [W, string] => !!x[1]);
 /** 只知道一方时写在结论里的一句（两方都知道时为空）。 */
@@ -1692,6 +1690,46 @@ export function coupleChecks(f: DayFacts, c: Couple): { veto: string[]; minor: s
   return { veto, minor };
 }
 
+const CHANGSHENG: Record<string, string> = { 申子辰: '申', 寅午戌: '寅', 巳酉丑: '巳', 亥卯未: '亥' };
+const GUCHEN: Record<string, string> = { 亥子丑: '寅戌', 寅卯辰: '巳丑', 巳午未: '申辰', 申酉戌: '亥未' };
+// 子午卯酉女的丑月本是利月，书说逢利月不忌，不列（候选 S2-10）
+const JUEFANG: Record<string, string> = { 寅申巳亥: '申', 辰戌丑未: '卯' };
+const grp = <T,>(t: Record<string, T>, z: string) => t[Object.keys(t).find((k) => k.includes(z))!];
+/**
+ * 婚嫁只提醒的旧俗讲究（1.31.0，D-0027 第 6 条；候选 S2-07～S2-10、S2-12）：杀翁杀姑日、白虎天狗吞胎年、孤辰寡宿、绝房杀月、破碎杀配与父灭子胎配。
+ * 只要新娘生肖（配对两条要新娘生年干支与新郎生肖）。等级不变。
+ */
+export function hunFolk(f: DayFacts, c: Couple, monthClass = ''): string[] {
+  const out: string[] = [];
+  const b = c.bride!;
+  const yz = [f.yearZhi, f.monthZhi, f.zhi];
+  const shu = `属${ANIMAL[b]}的新娘`;
+  const de = deShen(f).filter((d) => d === '天德' || d === '月德');
+  // 杀翁＝女命前一位，杀姑＝其对冲（书页 189）；填了新娘生年的，六十女逐日判语已说，不重复
+  if (!c.brideGz) {
+    if (step(b, 1) === f.zhi && !c.noWengGu) out.push(`${f.zhi}日是${shu}的杀翁日：旧俗说新娘进门时公公稍避，逢天德、月德可解${de.length ? `，这天值${de.join('、')}，已解` : ''}，只提醒`);
+    if (step(b, 7) === f.zhi && !c.noWengGu) out.push(`${f.zhi}日是${shu}的杀姑日：旧俗说新娘进门时婆婆稍避，逢天德、月德可解${de.length ? `，这天值${de.join('、')}，已解` : ''}，只提醒`);
+  }
+  // 白虎吞胎、天狗吞胎（书页 186）：女命三合起长生顺数到胎位，嫁年太岁起数第九位白虎、第十一位天狗落胎位
+  const tai = step(grp(CHANGSHENG, b), 10);
+  if (step(f.yearZhi, 8) === tai) out.push(`今年（${f.yearZhi}年）${shu}犯白虎吞胎：旧俗说宜取太阳、麒麟星到宫、三合六合拱照或贵人登天时制化（整年只提醒）`);
+  if (step(f.yearZhi, 10) === tai) out.push(`今年（${f.yearZhi}年）${shu}犯天狗吞胎：旧俗说宜取太阳、麒麟星到宫、三合六合拱照或贵人登天时制化（整年只提醒）`);
+  // 孤辰寡宿（书页 189）：年月日两字全大凶，缺一字则时辰勿取那一字；填了新娘生年的，六十女逐女已说（nvNotes），不重复
+  const gg = c.brideGz ? [] : [...grp(GUCHEN, b)];
+  const have = gg.filter((x) => yz.includes(x));
+  if (gg.length && have.length === 2) out.push(`年月日${gg.join('、')}两字全，${shu}犯孤辰寡宿：书说大凶、吉不能抵制（只提醒）`);
+  else if (gg.length && have.length === 1) out.push(`年月日已有${have[0]}，${shu}孤辰寡宿只差一字：时辰勿取${gg.find((x) => x !== have[0])}时（只提醒）`);
+  // 绝房杀月（书页 184）：逢利月不忌
+  if (grp(JUEFANG, b) && grp(JUEFANG, b) === f.monthZhi && monthClass !== '大利' && monthClass !== '小利') out.push(`这个月（${f.monthZhi}月）是${shu}的绝房杀月：书说逢利月不忌，或取食神有气（只提醒）`);
+  // 破碎杀配、父灭子胎配（六十女表头，S2-12）：新娘生年与新郎生肖相配才说，属合婚，不看日子
+  const w = c.brideGz && c.groom ? (NV60.women as unknown as { nv: string; pei?: string[] }[]).find((x) => x.nv === c.brideGz) : undefined;
+  for (const p of w?.pei ?? []) {
+    const m = /^(.+?)配：(.)(男|夫)，(.*)$/.exec(p);
+    if (m && m[2] === c.groom) out.push(`合婚旧说：${c.brideGz}年生的新娘配属${ANIMAL[c.groom!]}的新郎犯「${m[1]}」，书说${m[4]}（不看日子，只提醒）`);
+  }
+  return out;
+}
+
 /** 婚凶年（与推算「八字合婚」同口径）：女方一个、男方两个（《八字合婚》表一、《剋择讲义》）。 */
 export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: string; book: string }[] {
   return [
@@ -1708,7 +1746,7 @@ export function marriageYear(yearZhi: string, c: Couple): string[] {
 
 type Nv = { nv: string; days: Record<string, { grade: string; items: string[] }>; ji: Record<string, string> };
 /** 六十女：本日日支判语与年月日支「全」者（时辰另看）。 */
-function nvNotes(f: DayFacts, gz: string): string[] {
+export function nvNotes(f: DayFacts, gz: string): string[] {
   const w = (NV60.women as Nv[]).find((x) => x.nv === gz);
   if (!w) return [];
   const out: string[] = [];
@@ -1787,14 +1825,15 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   // ZHENGLI R23（1.8.0）：闽台通书（《剋择讲义》）本命三杀、三刑、回头贡杀，只作提醒。
   const yz = [f.yearZhi, f.monthZhi, f.zhi];
   for (const [who, z] of sidesOf(c, '女方', '男方')) {
-    if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒`);
+    // 1.31.0（D-0027 第 3 条）：嫁娶表三杀写「非真亦少用」，合看降一等（server/b050.ts b050Ming）；这里是《玉匣记》专项，只说一句
+    if (SANSHA[z] === f.zhi) cautions.push(`${f.zhi}日为${who}本命（属${ANIMAL[z]}）三杀：《剋择讲义》说非真三杀也少用，合看降一等`);
     // 1.28.0（D-0024 第 19 点追加，照 D-0022 第 17 点）：自刑（辰午酉亥逢同支）不算，同 xingOf 与选日子刑破害一句
     if (xingOf(z, f.zhi)) cautions.push(`${f.zhi}日与${who}本命（属${ANIMAL[z]}）相刑：《剋择讲义》称有三合、六合、贵人可化`);
     else if (z === '戌' && f.zhi === '丑') cautions.push(`丑日：《剋择讲义》多处作戌刑丑未（通行戌只刑未），${who}属狗，并列两说`);
     const hit = HUITOU[z];
     if (hit) {
       const have = [...hit].filter((x) => yz.includes(x));
-      if (have.length === 3) cautions.push(`年月日三合${hit}全，犯${who}本命（属${ANIMAL[z]}）回头贡杀：《剋择讲义》称大凶不能制化`);
+      if (have.length === 3) cautions.push(`年月日三合${hit}全，犯${who}本命（属${ANIMAL[z]}）回头贡杀：《剋择讲义》称大凶不能制化，合看不宜`);
       else if (have.length === 2) cautions.push(`年月日已有${have.join('')}，${who}属${ANIMAL[z]}：时辰勿取${[...hit].find((x) => !yz.includes(x))}时（回头贡杀，《剋择讲义》）`);
     }
   }
@@ -1808,25 +1847,18 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   const folk: [string, boolean][] = [
     ['月厌（有翁则忌）', '戌酉申未午巳辰卯寅丑子亥'[m] === f.zhi],
     ['厌对（有姑则忌）', '辰卯寅丑子亥戌酉申未午巳'[m] === f.zhi],
-    ['归忌', GUIJI[m % 3] === f.zhi],
-    ['受死', '戌辰亥巳子午丑未寅申卯酉'[m] === f.zhi],
     ['披麻', '子酉午卯'[m % 4] === f.zhi],
-    // 1.11.0（ZHENGLI 11.2 N3）：《剋择讲义》红纱只忌季月丑日。
-    ['红纱', m % 3 === 2 && f.zhi === '丑'],
     // 1.11.0（N7、N8）：《剋择讲义》《永吉通书》所列嫁娶俗忌，只作提醒。
     ['八节当日', ['立春', '春分', '立夏', '夏至', '立秋', '秋分', '立冬', '冬至'].includes(f.jieqi)],
-    ['正四废', isSiFei(f)],
     ['正天狗', (f.monthNo === 7 && f.zhi === '戌') || (f.monthNo === 11 && f.zhi === '寅')],
     ['横天朱雀（初一）', f.lunarDay === 1],
     ['天罡河魁', !!kuiGang(f)],
-    ['阳错', YANGCUO[m] === f.ganzhi],
-    ['阴错', YINCUO[m] === f.ganzhi],
+    // 1.31.0（候选 S2-02）：本书阳差、阴错两栏名目与《协纪》八个月互倒，日子相同，不分阴阳只说「阴阳差错」
+    ['阴阳差错', YANGCUO[m] === f.ganzhi || YINCUO[m] === f.ganzhi],
     // 1.30.0（ZHENGLI N7「按建议执行」，R-YXJ-1T0-008；《剋择讲义》上册书页 182、237–245）：两样同日才犯的写成「与」
     ['人隔与翻弓同日', isRenge(f) && f.lunarDay % 4 === f.monthNo % 4],
     ['约绞与自缢同日', ['巳子未寅酉辰亥午丑申卯戌'[m], '亥午丑申卯戌巳子未寅酉辰'[m]].includes(f.zhi) && f.lunarDay % 12 === (f.monthNo + 6) % 12],
-    ['人民离', f.ganzhi === '戊申' || f.ganzhi === '己酉'],
-    ['真灭没', !!miemoOf(f)],
-    ['日月食（北京能看见）', eclipseOn(f.date).some((e) => e.seen)],
+    // 1.31.0（D-0027 第 1 条，R-YXJ-1U0-001）：归忌、受死、红纱、正四废、人民离、真灭没、日月食照本书嫁娶忌例三级算进综合等级（server/b050.ts），这里不再重复提醒
   ];
   for (const [name, on] of folk) if (on) cautions.push(`${name.endsWith('日') || name.includes('同日') || name.includes('（') ? name : name + '日'}：《剋择讲义》列为嫁娶忌（官修不忌）`);
   // 可制的两样只提醒，不算俗忌（拦路虎「麟宿制或麟符贴轿」、咸池「正官正印或长生制」）
@@ -1842,6 +1874,11 @@ export function judgeMarriage(f: DayFacts, c: Couple): Judged & { monthClass: st
   // ZHENGLI R36、R46（1.10.0，只提醒）：填了生年干支才看。
   if (c.brideGz) cautions.push(...nvNotes(f, c.brideGz));
   for (const [who, gz] of [['女方', c.brideGz], ['男方', c.groomGz]] as const) if (gz) cautions.push(...mingNotes(f, who, gz));
+  // 1.31.0（D-0027 第 6 条，R-YXJ-1U0-006）：只要新娘生肖就能算的几条旧俗讲究，只提醒（《剋择讲义》嫁娶碎金赋与六十女，书页 184–189）
+  if (bride) cautions.push(...hunFolk(f, c, monthClass));
+  // 1.31.0（候选 S1-18）：男厄年、女产年书说三德、三奇、贵人可化——这天值天德、月德的说一句，等级仍降一等
+  const de2 = deShen(f).filter((d) => d === '天德' || d === '月德');
+  if (de2.length && hunXiongYears(c).some((y) => y.zhi === f.yearZhi)) cautions.push(`今年是新人的婚凶年（男厄、女产年）：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值${de2.join('、')}（等级仍按婚凶年降一等，只提醒）`);
   // ZHENGLI R24（1.8.0）：大利月出《玉匣记》，官修已删，只作说明。
   if (bride) cautions.push('女命行嫁大利月出《玉匣记》；官修《协纪辨方书》与胡晖《选择求真》（引乾隆钦天监奏）以大利月、周堂为不经，已删');
   const star = jiuxing(f);

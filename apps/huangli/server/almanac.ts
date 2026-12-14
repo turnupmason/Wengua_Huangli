@@ -27,7 +27,7 @@ import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSa
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
-import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
+import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
 export interface Answer {
   status: number;
@@ -215,6 +215,11 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   // 1.30.0：按这件事自己的表（室内装修按修宅表、新入口按各自的表），不再按 SAME_RULE 指过去的那件事
   // 1.30.0（ZHENGLI N4）：订婚填了女方生肖，这个月是女方的槟榔杀月的提醒一句
   const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}的女方的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`] : [];
+  // 1.31.0（D-0027 第 6 条）：槟榔杀日三类（正槟榔杀、槟榔三杀、盘隔山杀），按女方生肖逐日只提醒
+  const bd = ruleOf(event) === 'dinghun' && couple?.bride ? binlangDay(couple.bride, j1.facts.zhi) : null;
+  // 槟榔杀月里又逢槟榔杀日的并成一句（分享「要留意」条数有限）
+  if (bd && bl.length) bl[0] = bl[0].replace('的槟榔杀月：', `的槟榔杀月，这天又是槟榔杀日（${bd}）：`);
+  else if (bd) bl.push(`这天是属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}的女方的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`);
   const b5 = b5Notes(event, j1.facts);
   const j0 = b5.length ? { ...j1, cautions: [...j1.cautions, ...b5] } : j1;
   const folk = folkNotes(event, j0.facts);

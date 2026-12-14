@@ -2,6 +2,7 @@
  * yuxiaji-compat@1.11.0（ZHENGLI 11.1、11.2，创始人「按建议执行」；规则记录 docs/rules/R-YXJ-1B0-001.md）。
  */
 import { dayFacts, judge } from '../server/yuxiaji';
+import { b050Of } from '../server/b050';
 
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
 const days = (y: number) => Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(y, 0, 1 + i)).toISOString().slice(0, 10));
@@ -26,10 +27,10 @@ describe('N 只提醒', () => {
     expect(has(judge('chuxing', d).ji, '往亡')).toBe(false);
   });
   it('N3 红纱只在季月丑日', () => {
-    const c = { bride: '子', groom: '寅' };
+    // 1.31.0（D-0027 第 1 条）：红纱改照《剋择讲义》嫁娶表（「季月丑日方忌」）降一等，从婚嫁专项提醒移到综合等级；只季月丑日这一点不变
     for (const d of days(2027)) {
       const f = dayFacts(d);
-      expect(has(judge('jiaqu', d, c).cautions, '红纱日'), d).toBe(f.monthNo % 3 === 0 && f.zhi === '丑');
+      expect(has(b050Of('jiaqu', f).down, '红纱'), d).toBe(f.monthNo % 3 === 0 && f.zhi === '丑');
     }
   });
   it('N1 除白蚁说明：火之死绝', () => expect(has(judge('chuchong', find((d) => dayFacts(d).zhi === '酉')).reasons, '火之死绝')).toBe(true));

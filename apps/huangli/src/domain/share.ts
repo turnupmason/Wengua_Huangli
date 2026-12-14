@@ -731,8 +731,9 @@ export function hourHeed(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range' | '
  * 先留叫人怎么做的（时辰不要选、没有能用的时辰、交节），再留归忌往亡，其余按原序；《剋择讲义》只提醒、等级不变的几句排最后（1.30.0 入宅表可制项多了，免得挤掉岁破、三煞）；多出的说「另有 N 条小提醒，打开链接能看到」。
  */
 export function shortHeed(xs: string[], n = 3): string {
-  if (xs.length <= n) return xs.join('；');
-  const rank = (t: string) => (/时辰不要选|没有能用的时辰|交节|以后能用/.test(t) ? 0 : /归忌|往亡/.test(t) ? 1 : /(相刑|相破|相害)（只提醒）|古书说主|古书歌诀|古书说夫妻|古书说对|只提醒（等级不变）/.test(t) ? 3 : 2);
+  // 1.31.0：订婚、婚嫁等也有了《剋择讲义》可制项，排在相刑破害之后（真正最后；不超过条数时也挪到最后）
+  const rank = (t: string) => (/时辰不要选|没有能用的时辰|交节|以后能用/.test(t) ? 0 : /归忌|往亡/.test(t) ? 1 : /^《剋择讲义》.*只提醒（等级不变）/.test(t) ? 4 : /(相刑|相破|相害)（只提醒）|古书说主|古书歌诀|古书说夫妻|古书说对|只提醒（等级不变）/.test(t) ? 3 : 2);
+  if (xs.length <= n) return [...xs.filter((t) => rank(t) < 4), ...xs.filter((t) => rank(t) === 4)].join('；');
   const keep = xs.map((t, i) => ({ t, i, r: rank(t) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i);
   return `${keep.map((x) => x.t).join('；')}；另有 ${xs.length - n} 条小提醒，打开链接能看到`;
 }

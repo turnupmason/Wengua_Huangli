@@ -177,6 +177,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[
   { words: ['做七', '作七', '头七', '烧七', '七七', '尾七', '满七'], to: ['jisi'], note: '做七按过世的日子往后数，日子是定的，可以在「推算 › 做七排期」里算出来；另挑日子拜祭按「祭祀拜神」看' },
   { words: ['合寿木开生坟'], to: ['shoumu', 'shengji'], note: '做寿材和修生基已分开择日，请选要办的事' },
   { words: ['寿材', '寿木', '棺材', '做寿材', '合寿木'], to: ['shoumu'] },
+  { words: ['寿衣', '寿裤', '长生衣', '做寿衣', '裁寿衣', '老衣'], to: ['caishouyi'] },
   { words: ['生基', '寿坟', '生坟', '修生基', '开生坟', '寿域'], to: ['shengji'] },
   // 1.30.0（D-0026 第 5 条）：灵屋两件、附葬祖坟、修方各有入口
   { words: ['灵屋', '糊灵屋', '烧灵屋', '糊灵厝', '灵厝', '纸厝', '纸屋', '烧纸屋', '烧灵厝', '化灵屋', '烧厝'], to: ['hulingcuo', 'rulingcuo'], note: '纸扎灵屋焚化看「烧灵屋（糊灵厝）」；安放到位看「安灵屋（入灵厝）」' },
@@ -342,6 +343,7 @@ export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   chuling: ['除灵仪式'],
   pochou: ['墓地破土'],
   shoumu: ['做寿材', '寿木'],
+  caishouyi: ['做寿衣', '寿衣'],
   shengji: ['修生基', '生基'],
   shigu: ['捡骨', '启攒'],
   libei: ['立墓碑', '竖碑'],

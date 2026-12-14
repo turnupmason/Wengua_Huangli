@@ -9,7 +9,7 @@
 import { Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
-import { nianZibai, xingOf, type DayFacts } from './yuxiaji';
+import { nianZibai, nvNotes, xingOf, type DayFacts } from './yuxiaji';
 import { saodiOf, shoumuMing, xianming, zuoxiangNotes } from './b050';
 import type { EventId, Zhu } from '../src/domain/almanacShared';
 
@@ -239,6 +239,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       else if (event === 'dinghun' && xingOf(mz, f.zhi)) r.veto.push(`日支${f.zhi}刑${who}本命${mz}`);
       if (f.gan === mg && chong(f.zhi, mz)) r.notes.push(`天比地冲（${f.ganzhi}对${ming}）：《协纪》忌，《永吉》以为不必忌`);
       if (REN[mg] === f.zhi) r.minor.push(`本命羊刃日（${mg}命刃在${f.zhi}）`);
+      // 1.31.0（D-0027 第 4 条）：维持降一等，另说一句两说
+      if (REN[mg] === f.zhi) r.notes.push('两说：羊刃日《协纪》《选择求真》都忌，等级照此算；《剋择讲义》说年月日时两字全见才犯，单见可化');
       if (SISHA[mz] === f.zhi) r.minor.push(`本命天罡四煞（${mz}命忌${f.zhi}日）`);
       if (xunKong(ming).includes(f.zhi)) r.minor.push(`本命旬空日（${ming}旬空${xunKong(ming)}）`);
       if (chong(monthZhi, mz)) r.notes.push(`月建${monthZhi}冲本命${mz}（较日冲为轻）`);
@@ -333,6 +335,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
     }
   }
   r.score = w - 2 * r.minor.length - 10 * r.veto.length;
+  // 1.31.0（D-0027 第 5 条）：安床填了女主人生年的，接六十女逐日判语（同婚嫁，只提醒）
+  if (event === 'anchuang' && zhu.nv && gzOk(zhu.nv)) r.notes.push(...nvNotes(f, zhu.nv));
   return r;
 }
 

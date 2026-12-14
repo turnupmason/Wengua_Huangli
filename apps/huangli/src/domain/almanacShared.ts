@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.30.0',
+  version: '1.31.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -52,7 +52,9 @@ export type EventId =
   // 1.29.0 新增（D-0025 第 17 点，R-YXJ-1S0-017）：拾骨（启攒）、立碑、安灵（安牌位）出《剋择讲义》第八、九期；修生基从「合寿木开生坟」拆出
   | 'shigu' | 'libei' | 'anling' | 'shengji'
   // 1.30.0 新增（D-0026 第 5 条，R-YXJ-1T0-005）：烧灵屋（糊灵厝）、安灵屋（入灵厝）、修方、附葬祖坟，忌例出《剋择讲义》；日表沿用 SAME_RULE 指的那件事
-  | 'hulingcuo' | 'rulingcuo' | 'xiufang' | 'fuzang';
+  | 'hulingcuo' | 'rulingcuo' | 'xiufang' | 'fuzang'
+  // 1.31.0 新增（D-0027 第 7 条，R-YXJ-1U0-007）：裁寿衣，日表与忌例沿用裁衣（《剋择讲义》书页 91 另忌三合入墓、宜娄宿）
+  | 'caishouyi';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -176,6 +178,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'rulingcuo', label: '安灵屋（入灵厝）' },
   { id: 'fuzang', label: '附葬祖坟' },
   { id: 'xiufang', label: '修方（只修房子一方）' },
+  { id: 'caishouyi', label: '裁寿衣' },
 ];
 
 /**
@@ -188,7 +191,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
 export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
 export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 /** 1.30.0（D-0026 第 5 条）：灵屋两件的日表照安灵（祭祀拜神），修方照修造起房，附葬祖坟照安葬；《剋择讲义》忌例各按自己的表（server/b050.ts）。 */
-export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang' };
+export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang', caishouyi: 'caiyi' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 /**
  * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
@@ -214,7 +217,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
   // 1.30.0：丧葬加了灵屋两件、附葬祖坟，一组超过 12 个，修坟与给在世的人做的寿材、生基另成一组（两组都算丧事，src/domain/plain.ts isSang、PickView SANG）
   { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
-  { label: '修坟寿材', ids: ['gaizang', 'shoumu', 'shengji'] },
+  { label: '修坟寿材', ids: ['gaizang', 'shoumu', 'shengji', 'caishouyi'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
 ];

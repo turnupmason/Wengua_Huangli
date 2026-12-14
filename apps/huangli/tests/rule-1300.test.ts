@@ -25,7 +25,7 @@ const b5 = (ev: EventId, d: string, c = {}) => b050Of(ev, dayFacts(d), c);
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
 afterEach(() => new Promise((r) => setTimeout(r)));
 
-it('规则集版本 1.30.0', () => expect(RULESET.version).toBe('1.30.0'));
+it('规则集版本 1.30.0 起（1.31.0 见 rule-1310.test.ts）', () => expect(RULESET.version >= '1.30.0').toBe(true));
 it('营造忌例表（第六、七期）是 docs/sources/data 的逐字节副本', () => {
   for (const f of ['B050-q46-liuqi.json', 'B050-q7-jili.json'])
     expect(readFileSync(resolve(__dirname, '../server/data', f), 'utf8')).toBe(readFileSync(resolve(__dirname, '../../../docs/sources/data', f), 'utf8'));
@@ -147,13 +147,13 @@ describe('第 4 条：日月食按办事地', () => {
 
 describe('第 5 条：糊灵厝、入灵厝、修方、附葬祖坟四个入口', () => {
   const NEW = ['hulingcuo', 'rulingcuo', 'xiufang', 'fuzang'] as const;
-  it('进选单与分组、白话说明、搜索、丧事按最近排；共 116 件', () => {
+  it('进选单与分组、白话说明、搜索、丧事按最近排；1.30.0 共 116 件（1.31.0 起 117，rule-1310.test.ts）', () => {
     for (const id of NEW) {
       expect(EVENT_LIST.some((e) => e.id === id), id).toBe(true);
       expect(EVENT_GROUPS.some((g) => g.ids.includes(id)), id).toBe(true);
       expect(EVENT_PLAIN[id], id).toBeTruthy();
     }
-    expect(PICK_COUNT).toBe(116);
+    expect(PICK_COUNT).toBeGreaterThanOrEqual(116);
     expect(URGENT_SANG.has('hulingcuo') && URGENT_SANG.has('rulingcuo')).toBe(true);
     const first = (q: string) => searchEvents(q).hits[0]?.id;
     expect(first('烧灵屋')).toBe('hulingcuo');
@@ -278,9 +278,10 @@ describe('第 8 条：早先已决定未落实（N4、N6、N7、N8）', () => {
     const c = (d: string) => judgeMarriage(dayFacts(d), { bride: '子', groom: '寅' }).cautions;
     expect(has(c('2026-01-03'), '人隔与翻弓')).toBe(true);
     expect(has(c('2026-01-06'), '约绞与自缢')).toBe(true);
-    expect(has(c('2026-02-03'), '人民离')).toBe(true);
-    expect(has(c('2026-05-10'), '真灭没')).toBe(true);
-    expect(has(c('2026-03-03'), '日月食')).toBe(true);
+    // 1.31.0（D-0027 第 1 条，候选 S2-01b～d）：人民离、真灭没、日月食改照《剋择讲义》嫁娶表三级算进综合等级，不再在专项提醒里
+    expect(has(b5('jiaqu', '2026-02-03').veto, '人民离')).toBe(true);
+    expect(has(b5('jiaqu', '2026-05-10').veto, '真灭没')).toBe(true);
+    expect(has(b5('jiaqu', '2026-03-03').veto, '月全食')).toBe(true);
     expect(has(c('2026-01-02'), '拦路虎')).toBe(true);
     expect(has(c('2026-01-08'), '咸池')).toBe(true);
   });

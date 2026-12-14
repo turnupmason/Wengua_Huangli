@@ -93,6 +93,13 @@ for (const w of (NV60 as unknown as { women: { nv: string; shi: string[] }[] }).
     if (m) MAIER.set(w.nv, m[1]);
   }
 export const maierOf = (nv: string) => MAIER.get(nv);
+/** 六十女时辰栏里书标「◐」（可制）的三杀时、红艳时（1.31.0，D-0027 第 6 条，R-YXJ-1U0-006）：只提醒，不改时辰等级。 */
+const NV_SHI_NOTE = new Map<string, { zhi: string; what: string; how: string }[]>();
+for (const w of (NV60 as unknown as { women: { nv: string; shi: string[] }[] }).women)
+  NV_SHI_NOTE.set(w.nv, w.shi.flatMap((x) => {
+    const m = /^◐(.)时：(犯三杀|犯红艳)，?(.*)$/.exec(x);
+    return m ? [{ zhi: m[1], what: m[2], how: m[3] }] : [];
+  }));
 
 // ---------------------------------------------------------------- 推法（用时法、五不遇）
 
@@ -479,6 +486,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       capXz = true;
       bad.push(`你家：女命${woman}年生，${h}时犯埋儿杀（《剋择讲义》：大凶，俗忌勿用）`);
     }
+    for (const s of woman ? NV_SHI_NOTE.get(woman) ?? [] : [])
+      if (s.zhi === h) notes.push(`你家：女命${woman}年生，${h}时${s.what}（《剋择讲义》六十女：${s.how || '可制'}；只提醒，等级不变）`);
     for (const s of nvShi)
       if (s.zhi === h) {
         capXz = true;

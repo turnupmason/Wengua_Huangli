@@ -38,6 +38,8 @@
  *     综合等级 1480 个变化逐条解释与计数见 tests/rule-1290.test.ts。
  * 28. 1.30.0（D-0026，R-YXJ-1T0-001～010）：《剋择讲义》营造各表整张照三级、真灭没、日月食、四个新入口等；《玉匣记》专项（旧入口）、婚嫁、月历、「今日」时辰与 1.29.0 相同，
  *     综合等级 1952 个变化逐条解释与计数见 tests/rule-1300.test.ts。
+ * 29. 1.31.0（D-0027，R-YXJ-1U0-001～008）：《剋择讲义》上册各事忌例表照三级、周堂、本命三杀与回头贡杀、新入口裁寿衣等；《玉匣记》专项（旧入口）、
+ *     婚嫁专项、月历、「今日」时辰与 1.30.0 相同，综合等级 522 个变化（含带生肖婚嫁 33 个）逐条解释与计数见 tests/rule-1310.test.ts。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -45,7 +47,7 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.30.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.31.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';

@@ -20,7 +20,7 @@ const body = site.slice(site.indexOf('<body>'));
 
 describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () => {
   it('件数、分类数按代码数（不写死）', () => {
-    expect(PICK_COUNT).toBe(116); // 1.28.0 加百日宴、入殓、出殡（移柩）；1.29.0 加拾骨、立碑、安灵、修生基（D-0025 第 17 点）；1.30.0 加烧灵屋、安灵屋、附葬祖坟、修方（D-0026 第 5 条）
+    expect(PICK_COUNT).toBe(117); // 1.31.0 加裁寿衣（D-0027 第 7 条）；1.28.0 加百日宴、入殓、出殡（移柩）；1.29.0 加拾骨、立碑、安灵、修生基（D-0025 第 17 点）；1.30.0 加烧灵屋、安灵屋、附葬祖坟、修方（D-0026 第 5 条）
     const n = EVENT_GROUPS.length - 1; // 不算「常用」
     expect(body).toContain(`选日子里共 ${PICK_COUNT} 件事，分 ${n} 类`);
     expect(body).toContain(`<li>${PICK_COUNT} 件事按事选日`);

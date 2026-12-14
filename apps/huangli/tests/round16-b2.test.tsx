@@ -64,9 +64,11 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     expect(s.heed).not.toContain('太岁冲新娘');
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
+    // 1.31.0（D-0027 第 1 条，候选 S2-01a）：嫁娶归忌照《剋择讲义》三级、他书同说，不能用——不再发「婚嫁不降级」短码；旧链接里的 gm 照旧能解
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).toContain('gm');
+    expect(s.heedCodes.split('.')).not.toContain('gm');
+    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日') && w.endsWith('不宜'))).toBe(true);
     expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁不降级']);
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {

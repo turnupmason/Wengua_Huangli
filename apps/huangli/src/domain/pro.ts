@@ -615,6 +615,25 @@ export function siZhu(date: string, hour = ''): string {
   const [y, m] = ow ? [ow.getYearInGanZhiExact(), ow.getMonthInGanZhiExact()] : zhi ? [ab.getYearInGanZhiExact(), ab.getMonthInGanZhiExact()] : [l.getYearInGanZhiByLiChun(), l.getMonthInGanZhi()];
   return [`${y}年`, `${m}月`, `${l.getDayInGanZhi()}日`, zhi ? `${l.getTimeInGanZhi()}时` : ''].filter(Boolean).join(' ');
 }
+/** 三刑（子卯、寅巳申、丑戌未；辰午酉亥自刑不算）。 */
+const XING2: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳申', 巳: '寅申', 申: '寅巳', 丑: '戌未', 戌: '丑未', 未: '丑戌' };
+/**
+ * 日课四柱之间互冲、互刑（1.31.0，D-0027 第 5 条，候选 S1-15；《剋择讲义》书页 47、51）：定了时辰才看，师傅核对单提醒一句，等级不改。
+ * 例：甲戌年辛未月——戌刑未；庚子日己卯时——子刑卯。
+ */
+export function siZhuClash(date: string, hour = ''): string {
+  const zs = siZhu(date, hour).split(' ');
+  if (zs.length !== 4 || !/时$/.test(zs[3])) return '';
+  const names = ['年', '月', '日', '时'];
+  const out: string[] = [];
+  for (let i = 0; i < 4; i++)
+    for (let k = i + 1; k < 4; k++) {
+      const [a, b] = [zs[i][1], zs[k][1]];
+      if ((ZHI.indexOf(a) + 6) % 12 === ZHI.indexOf(b)) out.push(`${names[i]}${a}${names[k]}${b}相冲`);
+      else if (XING2[a]?.includes(b)) out.push(`${names[i]}${a}${names[k]}${b}相刑`);
+    }
+  return out.length ? `四柱之间${out.join('、')}：旧书说择日四柱不可互冲，相刑要贵人、六合来解（只提醒）` : '';
+}
 /** 时辰里手填的钟点（22:30、22点30分）：在这个时辰的两个钟头里才认（子时 23 点起算这一天的，取不了前一天，不认 23 点）。 */
 function clockIn(hour: string, zhi: string): [number, number] | null {
   const m = /(\d{1,2})\s*(?:[:：]|[点點])\s*(\d{1,2})/.exec(hour);
