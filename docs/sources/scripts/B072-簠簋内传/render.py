@@ -3,7 +3,7 @@
 #       python -X utf8 -P -E render.py <PDF> <输出目录> crop <页> <x0> <y0> <x1> <y1> <缩放> <名>   坐标为页宽高的分数
 #       python -X utf8 -P -E render.py <PDF> <输出目录> info                               打印页数、页面尺寸、sha256
 import sys, os, hashlib
-sys.path.append(os.path.expanduser("~/AppData/Roaming/Python/Python312/site-packages"))
+
 import pymupdf
 
 pdf, out, mode = sys.argv[1], sys.argv[2], sys.argv[3]

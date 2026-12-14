@@ -94,7 +94,7 @@ ok("大祸日＝亥起每月进七辰", dh == [y(11 + 7 * k) for k in range(12)]
 ok("灭门日＝巳起每月进七辰", mm == [y(5 + 7 * k) for k in range(12)])
 lj = row(d["三个恶日"]["data"]["狼藉日"]); wp = row(d["五贫日"]["data"])
 ok("狼藉日＝子起每月进三辰", lj == [y(3 * k) for k in range(12)])
-ok("【存疑 18】五贫日与狼藉日整表相同（照录，两说并存）", wp == lj)
+ok("【_s6 第 18 条】五贫日与狼藉日整表相同（两说并存）", wp == lj)
 bp = row(d["八贫日"]["data"])
 ok("八贫日＝三合局逐月：巳酉丑、申子辰、亥卯未、寅午戌", "".join(bp) == "巳酉丑申子辰亥卯未寅午戌")
 ok("受死＝戌辰亥巳……两列各进一辰", row(d["受死日"]["data"]) == [y((10 if k % 2 == 0 else 4) + k // 2) for k in range(12)])
@@ -105,7 +105,7 @@ ok("无翘＝厌后一辰（B008 引天宝历「常居厌后」）", wq == [y(Z.
 ok("厌对＝厌之冲", yd2 == [y(Z.index(x) + 6) for x in yr])
 ok("归忌＝孟丑仲寅季子", "".join(row(d["归忌日"]["data"])) == "丑寅子" * 4)
 ok("不弔人＝辰起顺行", row(d["不弔人日"]["data"]) == [y(4 + k) for k in range(12)])
-ok("【存疑 10】十死一生与忌远行整表相同（照录，两说并存）", row(d["十死一生日"]["data"]) == row(d["忌远行日"]["data"]))
+ok("【_s6 第 10 条】十死一生与忌远行整表相同（两说并存）", row(d["十死一生日"]["data"]) == row(d["忌远行日"]["data"]))
 ok("十死一生＝酉巳丑（巳酉丑金局逆排）循环", "".join(row(d["十死一生日"]["data"])) == "酉巳丑" * 4)
 ok("忌夜行两月一支", row(d["忌夜行日"]["data"])[0::2] == row(d["忌夜行日"]["data"])[1::2])
 ck, cs = [d["赤口日"]["data"][m] for m in M], [d["赤舌日"]["data"][m] for m in M]
@@ -154,6 +154,11 @@ ok("归忌＝B007 归忌", row(d["归忌日"]["data"]) == ys.M12["归忌"])
 ok("天恩＝B007 天恩十五日", sorted(JZ[(JZ.index(s) + i) % 60] for s in ("甲子", "己卯", "己酉") for i in range(5)) == sorted(ys.WU["天恩"]))
 ok("天赦＝B007 大赦（戊甲为戊申之印误）", list(d["七个善日"]["data"]["天赦日"].values()) == [x.replace("戊甲", "戊申") for x in ys.SEASON["大赦"]])
 ok("四季恶日＝B007 八龙七鸟九虎六蛇", [s["日"] for s in d["四季恶日"]["data"].values()] == ys.WU["八龙七鸟九虎六蛇"])
+b8 = next(x for x in json.loads((DATA / "B008-yueshen.json").read_text(encoding="utf-8"))["monthly"] if x["name"] == "复日")
+ok("复日＝B008 星历考原卷四引《历例》（每月两干）", [set(x) for x in b8["months"]] == [set(x) for x in row(d["复日"]["data"])])
+b8m = {x["name"].split("（")[0]: ["".join(v) if isinstance(v, list) else str(v) for v in x["months"]] for x in json.loads((DATA / "B008-yueshen.json").read_text(encoding="utf-8"))["monthly"] if x.get("months")}
+for mine, theirs in (("九坎日", "九坎"), ("血忌日", "血忌"), ("厌日", "月厌"), ("厌对日", "厌对"), ("归忌日", "归忌")):
+    ok(f"{mine}＝B008 星历考原 {theirs}", row(d[mine]["data"]) == b8m[theirs])
 fu = ys.M12["复日"]
 ok("【同名异法】复日：B007 每月一干，皆在本书两干之内", all(fu[k] in row(d["复日"]["data"])[k] for k in range(12)), f"B007 {''.join(fu)}")
 tl = ys.M12["天牢"]
@@ -189,7 +194,7 @@ for gg in js:
 q7 = json.loads((DATA / "B050-q7-jili.json").read_text(encoding="utf-8"))["_std"]
 ok("受死＝B050 剋择讲义 受死", row(d["受死日"]["data"]) == q7["受死"])
 mie = row(d["灭食日"]["data"]); tw = q7["天瘟"]
-print(f"  灭食 {''.join(mie)} 与 B050 天瘟 {''.join(tw)}：异格 {[M[k] for k in range(12) if mie[k] != tw[k]]}（名不同，不互改，只记）")
+ok("【_s6 第 19 条】灭食与 B050 天瘟只七、八月互倒", [M[k] for k in range(12) if mie[k] != tw[k]] == ["七月", "八月"] and (mie[6], mie[7]) == (tw[7], tw[6]), f"灭食 {''.join(mie)}；天瘟 {''.join(tw)}")
 
 # duizhao-720：协纪月表、鳌头逐日 按「月×日干支」逐格比对
 dz = json.loads((DATA / "duizhao-720.json").read_text(encoding="utf-8"))["months"]
@@ -218,6 +223,12 @@ for nm, vals, other in PAIRS:
                 a += h1 and h2; b += h1 and not h2; c += h2 and not h1
         msg.append(f"{'协纪' if bk == 'xieji' else '鳌头'}「{on}」共有 {a}、本书独有 {b}、他书独有 {c}")
     print(f"    {nm}：" + "；".join(msg))
+
+# ---- 3b 疑误表（S6）完整性 ----
+s6 = d["_s6"]
+ok(f"_s6 {len(s6)} 条编号连续、每条有结论", [x["n"] for x in s6] == list(range(1, len(s6) + 1)) and all(x["conclusion"] for x in s6))
+ok("_s6 无「照录／待核／待人工」空白", not any(re.search("照录|待核|待人工", x["conclusion"]) for x in s6))
+ok("全 JSON 无旧键 _doubtful 引用", "_doubtful" not in json.dumps(d, ensure_ascii=False))
 
 # ---- 4 与现行常量比对（只读 apps/huangli/server/yuxiaji.ts）----
 src = (ROOT / "apps/huangli/server/yuxiaji.ts").read_text(encoding="utf-8")
