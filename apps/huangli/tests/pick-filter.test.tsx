@@ -174,3 +174,22 @@ it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', a
     .toContain('下表只列通用宜忌，未列出的事项也有单独判断。「开业开张」以上面的「凶」为准。'), { timeout: 8000 });
   expect(node('.pick-wide-hint')?.textContent).toContain('右侧');
 }, 15000);
+
+it('方向键跨过闰日后，首次回车确认自动选中的日期，再次回车进入详情', async () => {
+  const { node, current } = setup('jiaqu', '2028-02-29', false, '2028-02', { bride: '卯', groom: '午' });
+  const leap = await waitFor(() => {
+    const cell = node('[data-date="2028-02-29"]');
+    expect(cell).toBeTruthy();
+    return cell!;
+  });
+  leap.focus();
+  fireEvent.keyDown(leap, { key: 'ArrowRight' });
+  await waitFor(() => expect(current()).toBe('2028-03-01'));
+  const march = node('[data-date="2028-03-01"]')!;
+  expect(document.activeElement).toBe(march);
+  fireEvent.click(march, { detail: 0 });
+  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  expect(document.activeElement).toBe(march);
+  fireEvent.click(march, { detail: 0 });
+  await waitFor(() => expect(document.activeElement).toBe(node('.alm-side')));
+});
