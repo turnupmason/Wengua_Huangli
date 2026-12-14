@@ -135,6 +135,14 @@ for name in ('doushou', 'heluo-shang', 'heluo-xia', 'guaqi'):
     for tb in d['tables']: chk(all(len(r) == len(tb['columns']) for r in tb['rows']), f"{name} {tb['id']} 每行格數")
     print(f"{name}：表 {len(d['tables'])}、格 {sum(len(r) for tb in d['tables'] for r in tb['rows'])}、□ {sum(str(c).count('□') for tb in d['tables'] for r in tb['rows'] for c in r)}、與 B013 互核 {len(d['與B013互核'])}、疑誤 {len(d['疑誤'])}、B013 疑誤對校 {len(d['B013疑誤'])}")
 ds = {t['id']: t for t in L('doushou')['tables']}
+# S6 存疑讀法：每條有結論類與結論，無「未定」；整理者提出的五處都在
+OK_KIND = ('讀定', '據本書他處', '據他書', '兩說並存', '無從核定')
+for name in ('doushou', 'heluo-shang', 'heluo-xia', 'guaqi'):
+    for x in L(name).get('存疑讀法', []):
+        chk(x.get('結論') and any(x['結論類'].startswith(k) for k in OK_KIND) and '未定' not in x['結論類'], f"{name} 存疑讀法 {x['原刻'][:16]} 已定（{x['結論類']}）")
+cy = ' '.join(x['原刻'] for x in L('doushou').get('存疑讀法', []))
+chk(all(k in cy for k in ('行妄之人', '楚戟秦', '搃勢權', '陽若宜顯明宅藏', '如遇坐牛')), '斗首 五處存疑讀法逐條有結論')
+chk(not any('(?)' in str(c) or '（?）' in str(c) for tb in L('doushou')['tables'] if tb['id'] in ('lun_tiaomu', 'jianchu_yiji') for r in tb['rows'] for c in r), '斗首逐條表無未定存疑標記')
 # S3 逐條：斗首諸論與建除逐星宜忌逐條成表；卦氣圓圖中圈逐格；表內 □ 必有補掃記錄
 chk(len(ds.get('lun_tiaomu', {}).get('rows', [])) >= 40, f"武才廉子貪官破鬼諸論逐條（{len(ds.get('lun_tiaomu', {}).get('rows', []))} 條）")
 chk({r[0] for r in ds.get('jianchu_yiji', {}).get('rows', [])} >= set('建除滿平定執破危成收開閉'), '建除十二星逐星宜忌齊')

@@ -165,12 +165,13 @@ def render(d):
     t += ['', '〔與 B013 互核〕'] + [f"  {x['表']} {x['格']}：本書{x['本書']}｜B013 {x['B013']}｜{x['判斷']}" for x in d['與B013互核']]
     t += ['', '〔疑誤〕'] + [f"  {x['页']} {x['原刻']}：{x['結論']}" for x in d['疑誤']]
     t += ['', '〔B013 疑誤對校〕'] + [f"  #{x['編號']}（{x['依據頁']}）：{x['結論']}" for x in d['B013疑誤']]
+    t += ['', '〔存疑讀法逐條結論〕'] + [f"  {x['页']} {x['原刻']}：{x['結論類']}——{x['結論']}" for x in d.get('存疑讀法', [])]
     t += ['', '〔補掃清單：原圖像素放大仍讀不出〕'] + [f"  {x['页']} {x['格']}：{x['放大']}；{x['所見筆畫']}" for x in d.get('補掃', [])]
     return '\n'.join(t)
 for src, name, title in [('doushou', 'doushou', '首卷上 斗首五氣、例課、二十八宿禽星'), ('heluo1', 'heluo-shang', '首卷中 河洛（上）：干支山月例、二十四山定局、一局二局、依候生成定局'),
                          ('heluo2', 'heluo-xia', '首卷中 河洛（下）：黃道生成數、山家月家成數、夫婦入房、帑星、日家數、九宮節氣、通天寶竅、立穴深淺、九天玄女'), ('guaqi', 'guaqi', '首卷中 卦氣：大象、卦氣配日、分金卦、節卦交象、日卦日星、卦爻配山')]:
     d = json.loads((HERE / f'src/{src}.json').read_text(encoding='utf-8'))
     out = {'source': SRC, 'pages': d['pages'], 'note': NOTE + ' 逐格對圖：以 B013 數據或推法生成底稿，每格對本書圖核過，與底稿不同者照圖錄並列入「與B013互核」；本書刻誤照刻錄、列入「疑誤」。', '名': title,
-           'tables': d['tables'], 'texts': d['texts'], '與B013互核': d['與B013互核'], '疑誤': d['疑誤'], 'B013疑誤': d['B013疑誤'], '補掃': d.get('補掃', [])}
+           'tables': d['tables'], 'texts': d['texts'], '與B013互核': d['與B013互核'], '疑誤': d['疑誤'], 'B013疑誤': d['B013疑誤'], '補掃': d.get('補掃', []), '存疑讀法': d.get('存疑讀法', [])}
     dump(name, out, render(out))
 print('ok', len(rows), len(bz['items']), len(ny), len(heads))
