@@ -78,15 +78,57 @@ b013 = json.loads((DATA / 'B013-v2-wannianli.json').read_text(encoding='utf-8'))
 san = {s['甲子'][:4]: s for s in b013['sanyuan_qinxing']}
 chk(XIU[(14 + 60) % 28] == '畢' and '畢' in san['康熙二十']['值年'] and san['康熙二十']['主事'].startswith('鬼') and '氐奎翼虛鬼箕畢'[60 % 7] == '鬼', '流年 外推 1684 上元畢星值年鬼宿主事，與 B013 三元說合')
 chk(XIU[(14 + 240) % 28] == b013['years'][0]['值年禽'][0], '流年 外推 1864 值年禽，與 B013 同治三年表首（氐土星）合')
-js = subprocess.run(['node', str(HERE / 'gen_wannianli.cjs'), '1624', '1625'], capture_output=True, text=True, encoding='utf-8').stdout
-calc = [l.split() for l in js.splitlines() if l.startswith('  ')]
-book = [m for k in ('1624 甲子', '1625 乙丑') for m in w['逐月樣本'][k]]
-T = str.maketrans('满闭执', '滿閉執'); TX = str.maketrans('毕娄轸虚张参', '畢婁軫虛張參')
-same_shuo = sum(1 for b, c in zip(book, calc) if c[1][:2] == b['朔'] and c[0].endswith(b['大小']))
-same_xiu = sum(1 for b, c in zip(book, calc) if c[1][-1].translate(TX) == b['宿'])
-same_jc = sum(1 for b, c in zip(book, calc) if c[1][2].translate(T) == b['建除'])
-chk(len(book) == len(calc) == 24 and same_shuo == 24, f'流年樣本 朔日干支與月大小 24 月全合（實合 {same_shuo}）')
-print(f'流年樣本（1624–1625）與 lunar-javascript：朔與大小 {same_shuo}/24，值宿 {same_xiu}/24，朔日建除 {same_jc}/24（不合者為交節前後，本書用平氣）')
+M = w['逐月']; R = M['rows']
+chk(len(R) == 742 and sorted({r[0] for r in R}) == [str(y) for y in range(1624, 1684)], '流年逐月 60 年 742 月')
+from collections import Counter
+cnt = Counter(r[0] for r in R); chk(all(v in (12, 13) for v in cnt.values()) and sum(v == 13 for v in cnt.values()) == 22, '流年 每年 12 月或 13 月（閏年 22 個）')
+for r in R: chk(len(r) == 9 and r[3] in ('大', '小') and (r[4] in JZ or '□' in r[4]), f'流年 {r[0]}{r[2]} 格式')
+# 月月相接：次月朔＝本月朔＋30／29 日（干支 60 輪、值宿 28 輪）；不接者必須已在疑誤
+known = {'1644四月', '1670十二月', '1675十月', '1675十一月', '1662六月', '1662七月', '1662八月'}
+br = set()
+for a_, b_ in zip(R, R[1:]):
+    n = 30 if a_[3] == '大' else 29
+    if a_[4] in JZ and b_[4] in JZ and (JZ.index(a_[4]) + n) % 60 != JZ.index(b_[4]): br.add(a_[0] + a_[2])
+    if a_[6] in XIU and b_[6] in XIU and (XIU.index(a_[6]) + n) % 28 != XIU.index(b_[6]): br.add(a_[0] + a_[2])
+chk(br <= known, f'流年 月月相接（不接處 {sorted(br)} 均已列疑誤）')
+yw = ' '.join(e['页'] + e['原刻'] for e in w['疑誤'])
+chk(all(k[:4] in yw for k in known), '流年 不接處年份均見疑誤')
+# 與大統曆平氣推算（gen_pingqi.cjs）逐格比
+js = json.loads(subprocess.run(['node', str(HERE / 'gen_pingqi.cjs'), '1624', '1683', 'json'], capture_output=True, text=True, encoding='utf-8').stdout)
+P = {(str(x['年']), x['月'] + '月' if not x['月'].endswith('月') else x['月']): x for x in js}
+st = Counter(); tot = Counter()
+for r in R:
+    x = P.get((r[0], r[2]))
+    tot['月'] += 1
+    if not x: st['月名不同（閏月位置）'] += 1; continue
+    for k, i in (('大小', 3), ('朔', 4), ('建除', 5), ('宿', 6)):
+        if '□' in r[i]: continue
+        tot[k] += 1; st[k] += r[i] == x[k]
+    for j, q in enumerate([r[7], r[8]]):
+        if not q or '□' in q: continue
+        e = x['節氣'][j] if j < len(x['節氣']) else ''
+        tot['節氣日'] += 1; st['節氣日'] += q[:2] == e[:2]
+        tot['節氣時辰初正'] += 1; st['節氣時辰初正'] += q[2:4] == e[2:4]
+print('流年逐月與平氣推算相合：' + '，'.join(f'{k} {st[k]}/{tot[k]}' for k in ('大小', '朔', '建除', '宿', '節氣日', '節氣時辰初正')) + f"；月名對不上（閏月位置不同）{st['月名不同（閏月位置）']} 月")
+chk(st['朔'] / tot['朔'] > 0.9 and st['節氣日'] / tot['節氣日'] > 0.9, '流年 朔、節氣日與推算九成以上相合（朔差一日時宿、節氣日序隨之差）')
+
+# 首卷上中各表（逐格錄）
+for name in ('doushou', 'heluo-shang', 'heluo-xia', 'guaqi'):
+    d = L(name)
+    for tb in d['tables']: chk(all(len(r) == len(tb['columns']) for r in tb['rows']), f"{name} {tb['id']} 每行格數")
+    print(f"{name}：表 {len(d['tables'])}、格 {sum(len(r) for tb in d['tables'] for r in tb['rows'])}、□ {sum(str(c).count('□') for tb in d['tables'] for r in tb['rows'] for c in r)}、與 B013 互核 {len(d['與B013互核'])}、疑誤 {len(d['疑誤'])}、B013 疑誤對校 {len(d['B013疑誤'])}")
+ds = {t['id']: t for t in L('doushou')['tables']}
+b13 = json.loads((DATA / 'B013-v2-doushou.json').read_text(encoding='utf-8'))['wuyao_lichang']
+chk([r for r in ds['wuyao_lichang']['rows']] == [[b[k] for k in ('山', '山五行', '甲己', '乙庚', '丙辛', '丁壬', '戊癸')] for b in b13], '五曜立成 60 格與 B013（已按推法核）全同')
+gq = {t['id']: t for t in L('guaqi')['tables']}
+chk(len(gq['rigua_rixing']['rows']) == 360 and len({r[1] for r in gq['rigua_rixing']['rows']}) == 60, '日卦日星 60 日×6 爻')
+chk(sorted(r[0] for r in gq['fenjin_gua']['rows']) == sorted(JZ), '分金卦 六十甲子齊')
+nz = lambda g: g.replace('迍', '屯').replace('大壯', '壯')  # 圓圖省寫、異體
+chk({(a, nz(b)) for a, b in gq['fenjin_gua']['rows']} == {(a, nz(b)) for a, b in gq['guaqi_peiri_yuantu']['rows']}, '分金卦文字表＝卦氣配日圓圖外圈（圖上「壯」「迍」為省寫異體）')
+h1 = {t['id']: t for t in L('heluo-shang')['tables']}
+chk(all(len(h1[f'yihou_T{i}']['rows']) == 24 for i in range(1, 9)), '依候生成定局 8 表各 24 行')
+B013Q = sorted(x['編號'] for n in ('doushou', 'heluo-shang', 'heluo-xia') for x in L(n)['B013疑誤'])
+chk(B013Q == list(range(14, 24)) + list(range(30, 41)), f'B013 疑誤 #14–23、#30–40 逐條有結論（{B013Q}）')
 
 # 5 覆蓋表
 md = (ROOT / 'docs/sources/books/BNEW-santai.md').read_text(encoding='utf-8')
