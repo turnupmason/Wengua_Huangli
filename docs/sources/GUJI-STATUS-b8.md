@@ -1,20 +1,170 @@
-# 古籍补齐第 8 批状态（分支 claude/guji-b8-cf0724，2026-12-14）
+# 古籍补齐第八批 状态 — 2026-12-14（更新）
 
-> 因换账号中途停：5 个书代理在做到一半时被主会话叫停，**没有一本核到 S1–S10 全达标**。已写文件全部在 WIP 提交 `706fa93`（基线 `12ca84a`）。
-> 下面「还差」是按工作树里实际有的文件列的；已写文件的内容（覆盖是否完整、数据是否逐格核过）**还没有经本会话核验**，接手时先核再续。
-> 通用做法与只许写的文件见 `docs/sources/BUQI-BRIEF.md`，验收线见 `docs/sources/STANDARD.md`。书文件路径见 `GAP-20261214.md` 第三节（【R】＝`C:\Users\wtmas\Desktop\Huangli\Recorded\`，【D】＝`C:\Users\wtmas\Downloads\`）。
+分支 `claude/guji-b8-cf0724`。本文件汇总本批各书盘点「按 STANDARD 逐项」一节，数字均照盘点抄录，盘点未写的注「盘点未记」。验收线见 `docs/sources/STANDARD.md`。本版替换同名文件此前的 WIP 交接内容（旧内容见 Git 历史）。
+创始人 2026-12-14 决定：缺的书与补扫不再补。
+状态标记：AI 录入整理；创始人 2026-12-06 授权默认审定。
 
-| 书 | 状态 | 提交 | 已有（WIP） | 还差（STANDARD） | 下一步从哪接 |
-|---|---|---|---|---|---|
-| B051 黄帝内经·素问 | WIP | 706fa93 | 知识库 `docs/knowledge/yunqi/B051/` 13 篇（卷首至卷六、卷九至卷二十、卷二十二至二十四及后序）；`data/B051-*` 41 份 json（约 15 份缺 .txt，如 bazheng-shenming、juan5-8-zabiao、maiyao-jingwei、pianmu、sanbu-jiuhou、sishi-maixiang、xuanming-wuqi、xueqi-xingzhi、yuji-chuanbian、zangqi-fashi、zhenzang-mai）；脚本 `scripts/B051-黄帝内经素问/` | S1（盘点第一节、对勘 PDF `SSID-80406803_黃帝內經素問_下.pdf` 登记）；S2 逐段覆盖表（553 段，脚本核漏段 0）；S3 缺**卷七至八、卷二十一**两篇（文件编号 04、10b/11/12 空着）；S4 补缺的 .txt；S5 自检结果写进盘点；S6 与下册 PDF 对勘异文、疑误核定；S7 `rules/candidates/B051-buqi.md`；S10 书目卡改名（现为「运气篇」）写进应改；`books/B051.md` 未改 | 先写 `04-卷七至八.md`、卷二十一篇；再做覆盖表与盘点 |
-| B052 备急千金要方 | WIP | 706fa93 | 知识库 `docs/knowledge/yunqi/B052/` 00 覆盖清单＋30 卷 32 篇（脚本 `build_kb.py` 生成，1.8MB）；`books/B052/yaodian/` 逐卷要点 24 份（另 README）；脚本 `scripts/B052-备急千金要方/`（extract、structure、classify、build_kb、check_cover、render_pdf、montage） | S1 盘点改 sha（实为 `…de8bbae5d8e720`）、对勘 PDF `SSID-12635710_正統道藏本醫書_孫真人備急千金要方_1.pdf` 登记；S2 跑 `check_cover.py` 并把结果写进盘点；S3 yaodian 缺卷三、四、七、十七、二十二、二十八、二十九、三十；S4 旧 3 份 json 补 .txt，新表（人神、月忌、合药日等）未录；S5、S6（道藏本对勘）、S7 `B052-buqi.md` 未做；知识库 1.8MB 会进 App 典籍包，请主会话定是否全进；`books/B052.md` 未改 | 跑 `check_cover.py` 核覆盖；补齐 yaodian 缺卷；再做表格与盘点 |
-| B056 宿曜经 | WIP（离达标最近） | 706fa93 | 知识库 `docs/knowledge/tianwen/B056-宿曜经/` 卷上、卷下；`books/B056/fugai.md`（逐页覆盖）、`yingxiang.md`（影响天数）；data 新 4 份（fanming、qilei、riming、tu）＋旧 3 份补 .txt；脚本 `scripts/B056-宿曜经/`（build、segments、pdfinfo、impact、mk056） | S1 盘点第一节写对勘本 `T21n1299.pdf` sha／页栏对应；S5 自检结果写进盘点；S6 两本异文逐条结论；S7 `B056-buqi.md`（yingxiang.md 已有影响数可用）；`books/B056.md` 末「按 STANDARD 逐项」与「BOOKS／AUDIT 应改」两节 | 核 fugai.md 34 页无漏，写盘点与候选 |
-| B044 大六壬指南 | WIP | 706fa93 | `data/B044-*` 8 份 json＋txt（duanfa、jigong、jiuzongmen、keti、tianjiang、tianjiang-linzhi、yuejiang、yueshen）；脚本 `scripts/B044-B016-六壬指南神枢经/`（extract、build_data、selfcheck、lunar_check，及旧 b6 三个脚本复制） | S1 sha 全值；S2 301 段覆盖表；S3 知识库扩写（现 `knowledge/liuren/B044-大六壬指南.md` 13KB 未动）；S5 跑 selfcheck 写结果；S6；S7 逐条确认无择日条；独立盘点 `books/B044.md` 未建 | 建 `books/B044.md` 与段覆盖表，再扩知识库 |
-| B016 神枢经 | WIP | 706fa93 | `data/B016-*` 7 份 json＋txt（dizhi、faze、guishen、likes、siwei、tiangan、wuxing）；同上脚本目录 | S1、S2（155 段覆盖表）；S3 知识库 `knowledge/liuren/B016-神枢经.md` 未扩；S5 17 例课复算结果写盘点；S6 已有「存疑若干」逐条核定；S7；`books/B016.md` 未改 | 跑 selfcheck／例课复算，写盘点 |
-| B053 遵生八笺（Downloads 两册 `SSID-12754946_遵生八箋_1.pdf`、`SSID-12754957_遵生八箋_12.pdf`，心远堂藏板，高濂万历十九年序） | WIP | 706fa93 | `books/B053/覆盖表.md`（脚本生成，逐页）；`data/B053-shiling`、`shilvyue`、`yesu` json＋txt；脚本 `scripts/B053-遵生八笺/`（render、crop、contact、foldstrip、build、six、sanfu-impact） | 盘点 `books/B053.md`（sha、字节、页数、版本、所含卷）未建；S3 知识库未写；S5 结果；S6；S7 `B053-buqi.md`（sanfu-impact.cjs 已有，似涉三伏）；书号是否就是台账 B053 待主会话定 | 建 `books/B053.md`；核覆盖表页数总和；写知识库与候选 |
+本批 6 本：B016、B044、B051、B052、B053、B056（另有提交 `3cbfb7e1` 只改 B044 数据里与 B045 的天将对照一格，B045 本身不在本批）。
 
-## 主会话合并时注意
+## 一、逐书逐项
 
-- 本批**没有**改 BOOKS.md、AUDIT.md、ZHENGLI.md、apps/huangli。BOOKS／AUDIT 应改内容要等各书盘点写完「应改」一节再定；目前已知：B052 sha256 末段 BOOKS.md 应改为 `…de8bbae5d8e720`（GAP 表第 22 行）。
-- 未跑任何测试；新加 docs/knowledge 文件会进 `npm run build` 的典籍包（尤其 B052 1.8MB），合并后要跑一次 build 看 kb 体积与 `kb:` 自检。
-- 新规则候选：本批 0 条已写成（candidates 都未建）。
+### B016《神枢经》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓ |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓ |
+| 疑误 | 33 条（Y01–Y33），全有结论；其中无从核定 4 条（Y22、Y28「身」字、Y30、Y32），其余结论分布盘点未记 |
+| 规则候选 | `rules/candidates/B016-buqi.md`：核过 7 处，择日候选 0 条，建议改等级 0；旧 `rules/candidates/B016.md` 同步改为「无择日候选」（六壬资料项另列） |
+| 自检命令 | `python3 -X utf8 -P -E scripts/B044-B016-六壬指南神枢经/b016_selfcheck.py . <段文本目录>`（通过 598，不合 0） |
+| 补扫或缺卷 | 无 |
+| 盘点位置 | `books/B016.md`「按 STANDARD 逐项」 |
+
+### B044《大六壬指南》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓ |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓（盘点注 B045 对照一格「勾陈丑受钺」待共用脚本改；已由提交 `3cbfb7e1` 补） |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓ |
+| 疑误 | 24 条：据本书他处核定 10、据他书核定 4、两说并存 7、无从核定 3 |
+| 规则候选 | `rules/candidates/B044-buqi.md`：核过 0 条新候选；相交 4 处逐日实算影响 0 天 |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B044-B016-六壬指南神枢经/selfcheck.py .`（B044 部分通过 55，不合 0）；覆盖另用 `b044_coverage.py`（758／0） |
+| 补扫或缺卷 | 无 |
+| 盘点位置 | `books/B044.md` 第九节「按 STANDARD 逐项」 |
+
+### B051《黄帝内经·素问》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓ |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓（盘点注：商务本上册未交，段 10–214 按本书内证定结论） |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | 部分：书目卡仍叫「运气篇」，待主会话改 `dianjiBooks.ts`（改法见盘点第十节） |
+| 疑误 | 308 条：据商务本改作 74、据本书他处改作 48、据他书 1、两说并存 93、商务本同 docx 照 docx 42、无从核定 50；另商务本下册逐页对勘实质异文 72 条、补证 165 条 |
+| 规则候选 | `rules/candidates/B051-buqi.md`：5 条（S01–S05），建议改等级 0；旧 `rules/candidates/B051.md`（C01–C11）现状列在新文件第三节 |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B051-黄帝内经素问/selfcheck.py "<黄帝内经·素问.docx>" "<SSID-80406803_黃帝內經素問_下.pdf>"`（21 项，不合 0） |
+| 补扫或缺卷 | 对勘本商务印书馆本上册（卷一至十三，书页 1–244）未交，段 10–214 未与注本对勘（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `books/B051.md` 第九节「按 STANDARD 逐项」 |
+
+### B052《备急千金要方》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓ |
+| S2 | ✓ |
+| S3 | ✓（盘点附注：方剂条目化抽样 678 条有 388 条切分瑕疵，已逐条记录，是否重切待定） |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓（知识库是否全量进典籍包待主会话定） |
+| 疑误 | 90 条（`books/B052/yiwu.md`）：据道藏本目录 5、据本书他处改作 24、据文义／文例／体例 13、两说并存 23、无从核定 30（分项相加 95，与总数 90 不一，盘点原文如此，未核） |
+| 规则候选 | `rules/candidates/B052-buqi.md`：21 条（有入口 11、无入口 10），建议改等级 0；Q01、Q03、Q06 可加一句提醒。旧 `rules/candidates/B052.md`（资料类 C01–C11）未动 |
+| 自检命令 | `python3 -X utf8 -P -E build_tables.py <paras.tsv> <仓库根>`（表 11，自检通过 240 项）；覆盖另用 `check_cover.py`（漏段 0） |
+| 补扫或缺卷 | 对勘本正统道藏本只交第一册（序、新校例、目录），正文各册未交（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `books/B052.md` 第十节「按 STANDARD 逐项」 |
+
+### B053《遵生八笺》（心远堂本第 1、12 册）
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓（盘点注：BOOKS.md 台账待主会话改） |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✗：`dianjiBooks.ts` 没有 B053 书目卡（代理不许改 apps），盘点已给草稿，待主会话加 |
+| 疑误 | 11 条（Y01–Y11），逐条有结论；结论分布盘点未记 |
+| 规则候选 | `rules/candidates/B053-buqi.md`：4 条（C1–C4），建议改等级 1（C1 造曲加三伏日：专项变 90 天、综合等级变 61 天） |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B053-遵生八笺/build.py`（24 项 ✓，0 项不过） |
+| 补扫或缺卷 | 第12册野蔌品首叶 a 面原书缺页需补扫（PDF101 与 102 之间）；只交第1、第12册，四時調攝牋（二之目）等他册未交；第1册牋目四目本册未见（创始人 2026-12-14 决定：缺的书与补扫不再补） |
+| 盘点位置 | `books/B053.md`「按 STANDARD 逐项」 |
+
+### B056《宿曜经》
+
+| 项 | 结果 |
+|---|---|
+| S1 | ✓ |
+| S2 | ✓ |
+| S3 | ✓ |
+| S4 | ✓ |
+| S5 | ✓ |
+| S6 | ✓ |
+| S7 | ✓ |
+| S8 | ✓ |
+| S9 | ✓ |
+| S10 | ✓ |
+| 疑误 | 38 条：据本书他处改 18、两说并存 9、无从核定 10、本书不误 1（多款条另含次结论） |
+| 规则候选 | `rules/candidates/B056-buqi.md`：21 条（23 行），建议一律只作资料，改等级 0；旧 `rules/candidates/B056.md`（初盘 8 条）未动 |
+| 自检命令 | `python3 -X utf8 -P -E docs/sources/scripts/B056-宿曜经/check.py "/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/宿曜经.pdf"`（通过 54／共 54） |
+| 补扫或缺卷 | 无（对勘本与交付本是同一文件，S6 改按卷上、卷下两本对核） |
+| 盘点位置 | `books/B056.md` 第九节「按 STANDARD 逐项」 |
+
+## 二、本批今天的提交
+
+- `7458bb06` B051《素问》补齐：商务本下册（286 页）登记与逐页对勘（实质异文 72 条）、553 段覆盖、补写 9 稿、机读表 38→115 份、疑误 308 条定结论、候选 5 条（改等级 0）
+- `18e58bed` B052《备急千金要方》补齐：道藏本登记与版心核、32 卷要点齐、表 11 套、疑误 90 条定结论、候选 21 条逐日实算、丑误醜改回、人神与 B008 互核
+- `3cbfb7e1` B044／B045 天将临支对照：勾陈丑补「受钺」（据 B045 段 1005），重跑 build_data.py
+- `39315b70` B016《神枢经》补齐：155 段覆盖、知识库新补 40 条、疑误 33 条定结论、17 例课贵人口径定案、核过 0 条择日
+- `e06f5a52` B056《宿曜经》补齐：对勘本与交付本同 sha 核明、页码逐页核、疑误 38 条定结论、候选 21 条逐日实算、新增 check.py
+- `f19b8562` B053《遵生八笺》（第 1、12 册）补齐：盘点登记、逐页覆盖 272 行、知识库整理稿、疑误 11 条、候选 4 条逐日实算
+- `1003549e` B044《大六壬指南》补齐：独立盘点与 301 段覆盖、知识库全收 300 段、疑误 24 条核定、核过 0 条择日
+
+## 三、本批规则候选文件清单
+
+| 文件 | 书 | 条数 | 建议改等级 | 状态 |
+|---|---|---|---|---|
+| `docs/rules/candidates/B016-buqi.md` | B016 | 0（核过 7 处） | 0 | 无候选，无需裁决 |
+| `docs/rules/candidates/B016.md`（旧，本批改一句） | B016 | 择日 0（六壬资料项另列） | 0 | 无需裁决 |
+| `docs/rules/candidates/B044-buqi.md` | B044 | 0（相交 4 处） | 0 | 无候选，无需裁决 |
+| `docs/rules/candidates/B051-buqi.md` | B051 | 5 | 0 | 等创始人裁决（S01–S05 只改说明或只加提醒） |
+| `docs/rules/candidates/B052-buqi.md` | B052 | 21 | 0 | 等创始人裁决（Q01、Q03、Q06 可加提醒） |
+| `docs/rules/candidates/B053-buqi.md` | B053 | 4 | 1（C1） | 等创始人裁决 |
+| `docs/rules/candidates/B056-buqi.md` | B056 | 21 | 0 | 等创始人裁决（建议一律只作资料） |
+
+## 四、BOOKS.md／AUDIT.md 应改
+
+- B016 → `books/B016.md` 末节「BOOKS.md／AUDIT.md 应改为」（只写了 BOOKS.md；AUDIT.md 盘点未写）
+- B044 → `books/B044.md` 第十节「BOOKS.md／AUDIT.md 应改为」（BOOKS.md 第 70 行、AUDIT.md 第 13 行 B→A、GAP 表）
+- B051 → `books/B051.md` 第十节「BOOKS.md／AUDIT.md／书目卡应改为……」（含书目卡改名）
+- B052 → `books/B052.md` 第十二节「BOOKS.md／AUDIT.md 应改为」（含 BOOKS.md sha256 改为 `…de8bbae5d8e720`）
+- B053 → `books/B053.md` 末节「BOOKS.md／AUDIT.md 应改为」（BOOKS.md 第 79 行、AUDIT.md 增 B053 行等级 B）
+- B056 → `books/B056.md` 第十节「BOOKS.md／AUDIT.md 应改为」（AUDIT.md 第 21 行改 A）
+
+## 五、尚未达标项汇总
+
+- B051 S10 部分：典籍书目卡仍叫「运气篇」，待主会话改名。
+- B053 S10 ✗：典籍频道没有 B053 书目卡，待主会话按盘点草稿加。
+
+附注（盘点标 ✓ 但带条件）：
+- B051 S6：商务本上册未交，段 10–214 只按内证定结论。
+- B052 S3：方剂条目化抽样 678 条有 388 条切分瑕疵，重切与否待定；S10：知识库是否全量进典籍包待定。
+- B053 S1：BOOKS.md 台账待改；第12册野蔌品首叶原书缺页。
