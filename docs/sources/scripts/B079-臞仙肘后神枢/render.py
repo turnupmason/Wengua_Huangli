@@ -1,7 +1,7 @@
 """B079 渲染：python -X utf8 -P -E render.py <册1-3> <页起> <页止> [倍数] [裁:full|r|l|top|bot]
-输出到 %SCRATCH%/B079/img/v{册}p{页}{裁}.png。书文件在创始人本机 Desktop\Huangli\Recorded\，不进 Git。"""
+输出到 %SCRATCH%/B079/img/v{册}p{页}{裁}.png。书文件在创始人本机 ~/Desktop/Mac数据/Huangli/Recorded/，不进 Git。"""
 import sys, os, fitz
-BOOK = os.path.expanduser(r'~/Desktop/Huangli/Recorded/臞仙肘後神樞{}.pdf')
+BOOK = os.path.expanduser(r'~/Desktop/Mac数据/Huangli/Recorded/臞仙肘後神樞{}.pdf')
 OUT = os.environ.get('B079_IMG', os.path.join(os.environ.get('TEMP', '.'), 'B079img'))
 v, a, b = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 z = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0

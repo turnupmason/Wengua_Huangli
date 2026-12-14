@@ -8,7 +8,7 @@ PAGES = {1: 45, 2: 36, 3: 47}
 try:
     import fitz
     for v in PAGES:
-        p = os.path.expanduser(rf'~/Desktop/Huangli/Recorded/臞仙肘後神樞{v}.pdf')
+        p = os.path.expanduser(rf'~/Desktop/Mac数据/Huangli/Recorded/臞仙肘後神樞{v}.pdf')
         if os.path.exists(p): assert fitz.open(p).page_count == PAGES[v], (v, '页数与登记不符')
     print('PDF 页数已对：', PAGES)
 except ImportError: print('无 pymupdf，用登记页数', PAGES)

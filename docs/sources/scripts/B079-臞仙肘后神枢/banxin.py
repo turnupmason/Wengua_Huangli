@@ -2,7 +2,7 @@
 python -X utf8 -P -E banxin.py <册> <页起> <页止> [倍数]  → %B079_IMG%/bx_v{册}_{起}-{止}.png
 每页两条：先右缘（右叶版心），后左缘（左叶版心）；条顶标页号。"""
 import sys, os, fitz
-BOOK = os.path.expanduser(r'~/Desktop/Huangli/Recorded/臞仙肘後神樞{}.pdf')
+BOOK = os.path.expanduser(r'~/Desktop/Mac数据/Huangli/Recorded/臞仙肘後神樞{}.pdf')
 OUT = os.environ.get('B079_IMG', '.')
 v, a, b = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]); z = float(sys.argv[4]) if len(sys.argv) > 4 else 1.6
 d = fitz.open(BOOK.format(v)); strips = []
