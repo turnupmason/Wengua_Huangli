@@ -1,5 +1,5 @@
 import json,collections
-OUT='D:/Wengua_Huangli/.claude/worktrees/book-bulu-zashu-571670/docs/sources/data/'
+OUT=str(__import__('pathlib').Path(__file__).resolve().parents[3]/'data')+'/'  # 2026-12-14：原写死 Windows 路径，改为仓库 docs/sources/data/（在草稿目录运行，读 b043.txt、shiqin_raw.json）
 META={"source":"禽星易见.docx（明 池本理撰，四库全书子部术数类，简体电子转录本）","ledger":"B043","by":"Claude（AI）","date":"2026-12-06","review":"AI 录入整理；创始人 2026-12-06 授权默认审定","locator":"段 N = 全文按两个以上全角空格切分后的序号（0 起），同 docs/sources/books/B043.md"}
 X='角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸'
 QIN='蛟龙貉兔狐虎豹蟹牛蝠鼠燕猪㺄狼狗雉鸡乌猴猿犴羊獐马鹿蛇蚓'

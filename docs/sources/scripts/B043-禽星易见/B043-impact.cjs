@@ -45,6 +45,7 @@ const ANJIN7_ALT = '鬼房星尾翼觜角'; // 四作虎（鳌头、择吉术）
 const JIELU12 = '氐房心虚室奎娄昴觜鬼柳参';
 const RIJIA = { 甲: '星', 乙: '星', 丙: '鬼', 丁: '鬼', 戊: '娄', 己: '娄', 庚: '危', 辛: '危', 壬: '翼', 癸: '翼' };
 const GUI = { 日: '午', 月: '寅', 火: '巳', 水: '申', 金: '辰', 木: '未', 土: '卯' };
+const JIAOSHANG = '午巳辰卯寅丑子亥戌酉申未'; // 正月起午逆行（段 210）
 const YAO = (x) => '木金土日月火水'[X.indexOf(x) % 7];
 
 const C = {}; const inc = (k) => (C[k] = (C[k] || 0) + 1);
@@ -95,7 +96,13 @@ while (!s.isAfter(end)) {
     if (GUI[YAO(xiu)] === ZHI[h]) inc('禽星贵人时');
     if (FUDUAN[ZHI[h]] === tq) inc('伏断时');
     if ('亢牛娄鬼'.includes(tq)) inc('暗金时');
+    // 时禽两法：本书「倒指」（每元从元首重起）与《鳌头》卷十书页 943–945、《剋择讲义》书页 628 的「连续」（子时起宿只看日禽七曜：日虚月鬼火箕水毕木氐金奎土翼）
+    const tqLian = X[mod(X.indexOf('虚鬼箕毕氐奎翼'['日月火水木金土'.indexOf(YAO(xiu))]) + h, 28)];
+    if (tq !== tqLian) inc('时禽·本书倒指与鳌头连续不同(时)');
+    // 交伤流血（《鳌头》书页 963 读法：本月起支作子时，顺数到用时，落子午卯酉）
+    if ('子午卯酉'.includes(ZHI[mod(ZHI.indexOf(JIAOSHANG[jm - 1]) + h, 12)])) inc('交伤流血时(鳌头读法)');
   }
+  { const tq0 = X[mod(X.indexOf(xiu) + 11 * gzi, 28)], l0 = '虚鬼箕毕氐奎翼'['日月火水木金土'.indexOf(YAO(xiu))]; if (tq0 !== l0) inc('时禽·两法不同(日)'); }
   s = s.next(1);
 }
 console.log(`2025-01-01～2028-12-31 共 ${days} 天、${hours} 个时辰`);

@@ -36,7 +36,7 @@ data={"meta":META,"xiu28":xiu,"fu_bo_seg3":[{"xiu":a,"gong":b,"ke":c} for a,b,c 
  "qiyuan_jiang_verse_seg17":"一元虚张室轸，二元奎亢胃房，三元毕尾参斗，四元鬼女星危，五元翼壁角娄，六元氐昴心觜，七元箕井牛柳（与推算逐一相符）",
  "tun_dan_seg13":TUN,
  "note":"xiu28.bo 为段136–189逐禽详解的三处泊宫课名；fu_bo_seg3 为《演禽赋》注中的泊宫课名，两处有出入者已在 ke 中注明。jiangxing 为原文「遇×元××为将星」，与七元四将推算逐一核对，仅心宿原文「六元甲子」与推算（六元甲午）不合。yongshi「用四×时」原书未释。合、食、畏、华盖、将星位照录（干＝乾、㢲＝巽）。yinyang_seg254 原文危宿阴阳两见，尾胃昴翼轸未列。"}
-OUT='D:/Wengua_Huangli/.claude/worktrees/book-bulu-zashu-571670/docs/sources/data/'
+OUT=str(__import__('pathlib').Path(__file__).resolve().parents[3]/'data')+'/'  # 2026-12-14：原写死 Windows 路径
 for x in data['xiu28']:
     if x['xiu']=='心': x['jiangxing']='六元甲子（原文；按七元四将推算应为六元甲午）'
 json.dump(data,open(OUT+'B043-qinxing.json','w',encoding='utf8'),ensure_ascii=False,indent=1)

@@ -1,17 +1,11 @@
-import zipfile,re,hashlib,pymupdf,os
-D=r'C:\Users\wtmas\Desktop\Huangli\Recorded\禽星易见.docx'
-P=r'C:\Users\wtmas\Downloads\NTUT-9910016158_禽星易見.pdf'
-for f in (D,P):
-    b=open(f,'rb').read(); print(f,len(b),hashlib.sha256(b).hexdigest())
-d=pymupdf.open(P); print('pages',len(d))
-for i,p in enumerate(d):
-    t=p.get_text()
-    if i<5 or i==len(d)-1: print(i+1,p.rect,len(t),repr(t[:80]))
-print(d.metadata)
-x=zipfile.ZipFile(D).read('word/document.xml').decode('utf8')
-paras=re.findall(r'<w:p[ >].*?</w:p>',x,re.S)
-txt='\n'.join(''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>',p)) for p in paras)
-segs=re.split(r'[\u3000]{2,}',txt)
-print(len(paras),len(txt),len(segs))
-with open('b043.txt','w',encoding='utf8') as f:
-    for i,s in enumerate(segs): f.write(f'【{i}】{s.strip()}\n')
+# S1 登记：两份书文件的字节数、sha256、PDF 页数与文字层、docx 段数。python3 -X utf8 -P -E info.py
+import hashlib, pymupdf
+import sys
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))  # -P 不加脚本目录
+from _paths import DOCX, PDF, segs
+for f in (DOCX, PDF):
+    b = open(f, 'rb').read(); print(f, len(b), hashlib.sha256(b).hexdigest())
+d = pymupdf.open(PDF)
+print('PDF 页数', len(d), '有文字层的页', sum(1 for p in d if p.get_text().strip()), '页面尺寸', d[0].rect)
+print('PDF metadata', d.metadata)
+s = segs(); print('docx 段数', len(s), '字数', sum(len(t) for t in s), '空段', [i for i, t in enumerate(s) if not t])
