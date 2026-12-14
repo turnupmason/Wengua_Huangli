@@ -363,7 +363,7 @@
    "shape": "象步",
    "god": "毘說神",
    "surname": "毘耶羅那",
-   "food": "蜜、糖、稻花",
+   "food": "蜜[飢-几+少]稻花",
    "juanshang_yi": [
     "著新衣",
     "安久之事",
@@ -530,7 +530,7 @@
     "醞酒"
    ],
    "juanshang_ji": [],
-   "juanshang_caiyi": "必遭毒厄",
+   "juanshang_caiyi": "心遭毒厄（「心」據卷下裁衣歌「危必毒厄」當作「必」）",
    "shengren_gaikuo": "嗜酒好色，耐辛苦，胆硬；交友不长久、无终始；能处事，懂药性，多嗔",
    "jingfeng_zhongguo": {
     "stars": 3,
@@ -656,7 +656,7 @@
    "shape": "小艇",
    "god": "甫涉神",
    "surname": "曼茶鼻耶",
-   "food": "肉及飲糖",
+   "food": "肉及飲[飢-几+少]",
    "juanshang_yi": [
     "造倉庫",
     "牛馬坊",
@@ -1044,7 +1044,7 @@
    "shape": "瓶",
    "god": "蘖利訶馺撥底神",
    "surname": "謨闍耶那",
-   "food": "蜜、糖、稻穀華、乳粥",
+   "food": "蜜、[飢-几+少]糖、稻穀華及乳粥",
    "juanshang_yi": [
     "作百事",
     "譽長壽",

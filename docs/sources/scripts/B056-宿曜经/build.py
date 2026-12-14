@@ -16,7 +16,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..'))
 DATA = os.path.join(ROOT, 'docs', 'sources', 'data')
 KB = os.path.join(ROOT, 'docs', 'knowledge', 'tianwen', 'B056-宿曜经')
 BOOK = os.path.join(ROOT, 'docs', 'sources', 'books', 'B056')
-PDF = sys.argv[1] if len(sys.argv) > 1 else 'C:/Users/wtmas/Desktop/Huangli/Recorded/宿曜经.pdf'
+PDF = sys.argv[1] if len(sys.argv) > 1 else '/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/宿曜经.pdf'
 sys.path.insert(0, HERE)
 from segments import S as SEGS
 
@@ -261,6 +261,11 @@ KB_HEAD = """# 《宿曜经》{juan}分段要点
 
 """
 
+def kb_clean(q):
+    """知识库是给读者的：去掉「见 S6-xx」「自检」这类内部校记编号（结论在盘点 S6）。"""
+    q = re.sub(r'[，、]?\s*[见見]?\s*S6(?:-\d+)?(?:、自检)?', '', q)
+    return q.replace('（）', '')
+
 def main():
     x27 = json.load(open(os.path.join(DATA, 'B056-27xiu.json'), encoding='utf-8'))
     tab = json.load(open(os.path.join(DATA, 'B056-tables.json'), encoding='utf-8'))
@@ -281,7 +286,7 @@ def main():
             npts += len(pts)
             pg = '、'.join(f'P{p}' for p in r['pages'])
             lines.append(f"## {r['id']}　{r['title']}（{pg}）\n")
-            lines += [f'- {q}' for q in pts]
+            lines += [f'- {kb_clean(q)}' for q in pts]
             lines.append(f"- 数据去向：{r['to']}\n")
         open(os.path.join(KB, fn), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
     # 覆盖表

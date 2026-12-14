@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../../../..');
-const LUNAR = process.argv[2] ?? 'D:/Wengua_Huangli/apps/huangli/node_modules/lunar-javascript';
+const LUNAR = process.argv[2] ?? path.join(ROOT, 'apps/huangli/node_modules/lunar-javascript');
 const { Solar } = createRequire(import.meta.url)(LUNAR);
 const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/huangli/tests/fixtures/baseline-yuxiaji-compat-1.29.0.json'), 'utf8'));
 const xiu27 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/sources/data/B056-27xiu.json'), 'utf8'));

@@ -109,7 +109,7 @@ json.dump(data,open(OUT+'B056-27xiu.json','w',encoding='utf8',newline='\n'),ensu
 WANG={1:'翼',2:'角',3:'氐',4:'心',5:'箕',6:'女',7:'室',8:'婁',9:'昴',10:'觜',11:'鬼',12:'星'}
 rule={m:{d:X27[(X27.index(w)+d-15)%27] for d in range(1,31)} for m,w in WANG.items()}
 import fitz
-PDF=sys.argv[1] if len(sys.argv)>1 else 'C:/Users/wtmas/Desktop/Huangli/Recorded/宿曜经.pdf'
+PDF=sys.argv[1] if len(sys.argv)>1 else '/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/宿曜经.pdf'
 rawrows=''.join(p.get_text() for p in fitz.open(PDF)).split('大唐月建圖')[1].split('仙人問言')[0]
 import re
 raw={}

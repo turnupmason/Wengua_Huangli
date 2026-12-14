@@ -3,8 +3,8 @@
 AI 录入整理；创始人 2026-12-06 授权默认审定。"""
 import sys, hashlib, re
 import fitz  # PyMuPDF
-A = sys.argv[1] if len(sys.argv) > 1 else 'C:/Users/wtmas/Desktop/Huangli/Recorded/宿曜经.pdf'
-B = sys.argv[2] if len(sys.argv) > 2 else 'C:/Users/wtmas/Downloads/T21n1299.pdf'
+A = sys.argv[1] if len(sys.argv) > 1 else '/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/宿曜经.pdf'
+B = sys.argv[2] if len(sys.argv) > 2 else '/Users/masonliu/Desktop/Mac数据/Downloads里的书/T21n1299.pdf'
 
 def info(p):
     raw = open(p, 'rb').read()
