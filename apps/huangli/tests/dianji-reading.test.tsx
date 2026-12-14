@@ -20,6 +20,9 @@ describe('典籍阅读', () => {
   it('吉日表的检索命中也标出干支，保留查日期的链接', () => {
     const src = '| 用事 | 吉日 | 宜 | 忌 |\n|--|--|--|--|\n| 入宅移居 | 甲子、癸巳 | — | — |';
     const { container } = render(<Markdown src={src} path={path} links={links} terms={['入宅移居', '癸巳']} gz />);
+    const grid = container.querySelector('.dj-day-grid');
+    expect(grid?.textContent).toBe('甲子、癸巳');
+    expect(grid?.querySelectorAll('a')).toHaveLength(2);
     const hit = container.querySelector('.dj-gzday mark');
     expect(hit?.textContent).toBe('癸巳');
     expect(hit?.closest('a')?.hash).toMatch(/^#\/today\?d=/);

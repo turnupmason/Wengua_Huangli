@@ -14,6 +14,7 @@
 
 .dj-search { display: flex; gap: 8px; margin-top: 10px; }
 .dj-search input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
+.dj-search input::placeholder { color: var(--mo-3); opacity: 1; }
 .dj-search button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 .dj-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
@@ -474,12 +475,19 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 /* 吉日以整对干支换行，给长日名单独留宽，放大字号后仍可横滑、逐行读。 */
 @media screen and (max-width: 720px) {
   .dj-md .dj-gzday { white-space: nowrap; }
-  .dj-md .dj-table.is-day-list .dj-gz-sep { letter-spacing: -.45em; }
+  /* 小屏以列间空白分开干支，原标点仍可复制。 */
+  .dj-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4em, 1fr)); gap: 2px 3px; }
+  .dj-day-grid .dj-gz-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dj-md .dj-day-grid a.dj-gzday {
+    padding: 0; text-align: center; text-decoration: none; background: var(--zhu-soft); border-radius: 4px;
+  }
+  .dj-md .dj-hit .dj-day-grid a.dj-gzday { background: var(--card); }
+  .dj-md .dj-day-grid a.dj-gzday:is(:hover, :focus-visible) { text-decoration: underline; }
   .dj-md .dj-table.is-day-list :is(td, th):nth-child(3) { min-width: 2.5em; }
   .dj-md .dj-table.is-day-list :is(td, th) { min-width: 0; padding-inline: 3px; }
   .dj-md .dj-table.is-day-list :is(td, th):first-child { min-width: 4.5em; }
   .dj-md .dj-table.is-day-list .dj-row-label { max-width: 4em; }
-  .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 49%; min-width: 6.75em; }
+  .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 49%; min-width: 5.35em; }
 }
 @media screen and (min-width: 375px) and (max-width: 720px) {
   .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 47%; }

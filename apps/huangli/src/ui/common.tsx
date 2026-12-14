@@ -515,6 +515,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
                 const noItem = good && !f.yi.includes(ev);
+                const showGeneral = !(foldYiji && ZANG_LEAF.has(event));
                 const jl = jielingOf(event, jd, f);
                 return (
                   <p className={`leaf-sum ${jt === '平' ? 'is-flat' : good ? 'is-yi' : jl ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
@@ -529,12 +530,14 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
                       {!jd && !!freeWg?.length && `${wgFreeLine(freeWg, event)}。`}
                       {!jd && '为什么是这一等，是会员内容。'}
+                      {showGeneral && clash && !jl && <b>选「{ev}」的日子，以上面的「{tier}」为准。</b>}
                       {/* 第六轮 F-55：丧葬的通用宜忌已折起，这一行「不论办什么事：吉利的一天，宜开业……」也不放 */}
-                      {!(foldYiji && ZANG_LEAF.has(event)) && (!good && s.text.startsWith('总的来说：吉利的一天，')
+                      {showGeneral && (!good && s.text.startsWith('总的来说：吉利的一天，')
                         ? <>其他事项：{s.text.slice('总的来说：吉利的一天，'.length)}</>
-                        : <>不论办什么事：{s.text.replace(/^总的来说：/, '')}</>)}
+                        : <>通用日评：{s.text.replace(/^总的来说：/, '')}</>)}
                       {/* 第五轮 A-02（w1）：同一意思不再绕三遍，只说一次「以上面这句为准」；第四轮 A-11：只到「平」不说「这天宜」 */}
-                      {!(foldYiji && ZANG_LEAF.has(event)) && (clash || noItem) ? `${noItem ? `下面的宜忌也是通用的，没有单列「${ev}」；` : '这是通用说法；'}对「${ev}」以上面这句为准。` : ''}
+                      {showGeneral && noItem && `下面的通用宜忌没有单列「${ev}」。`}
+                      {showGeneral && !jl && noItem && !clash && `对「${ev}」以上面这句为准。`}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
                       {!good && f.yi.includes(ev) ? `下面通用的宜栏里有「${ev}」，但${by}不宜，以这一句为准。` : ''}
                       {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}

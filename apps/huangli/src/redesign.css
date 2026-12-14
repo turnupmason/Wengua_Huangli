@@ -785,6 +785,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 @media (max-width: 680px) and (max-height: 770px) {
   .app .app-head { padding-block: calc(env(safe-area-inset-top) + 3px) 3px; }
   .app .app-main { padding-top: 6px; }
+  .app .dj-reading { top: calc(env(safe-area-inset-top) + 51px); }
+  .app .dj-md [data-line] { scroll-margin-top: calc(env(safe-area-inset-top) + 103px); }
+  .app .dj-row-read select { top: calc(env(safe-area-inset-top) + 100px); }
   .app .today-page { gap: 6px; }
   .app .today-hero { padding: 5px 8px; gap: 3px 6px; }
   .app .today-hero .today-often-tip { margin-block: 0; line-height: 1.45; }
@@ -812,3 +815,17 @@ html.preview-open { overflow: hidden; }
 .today-main .leaf.is-loading { min-height: min(100svh, 48rem); }
 .today-quick[aria-busy="true"] .is-often:not(:has(b))::after { content: ''; display: inline-block; width: calc(1.5em + 14px); font-size: var(--fs-xs); }
 .today-main .leaf-hours-space { min-height: 44px; margin: 4px 0 0; }
+
+/* 标准字号的小屏保留双向翻日和完整日期，跨时区的两个「今天」仍单独排一行。 */
+@media (max-width: 389px) and (max-height: 720px) {
+  html[data-fs="0"] .app .today-nav .today-date { padding-block: 0; line-height: 1.2; }
+  html[data-fs="0"] .app .today-nav .today-jump:not(:has(.today-back + .today-back)) {
+    grid-column: 4; flex-wrap: nowrap; gap: 4px;
+  }
+  html[data-fs="0"] .app .today-nav .today-jump button { min-width: 44px; padding-inline: 4px; font-size: var(--fs-sm); }
+  .app .app-main:has(.today-page) { padding-inline: 8px; }
+  .app .today-page .leaf-body { padding-inline: 9px; }
+  .app .today-page .leaf-sum { line-height: 1.45; }
+  .app .today-page .leaf-chong-top:has(.leaf-chong-edit) { padding-right: 4.2em; line-height: 1.45; }
+  .app .today-page .leaf-chong-top button.leaf-chong-edit { right: 0; padding: 0; }
+}

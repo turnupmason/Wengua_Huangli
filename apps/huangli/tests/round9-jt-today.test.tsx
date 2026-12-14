@@ -2,7 +2,7 @@
  * 第六轮 jt 组（今日页 H 区、交节时区 O 区、A 区今日侧）：每条一个自动测试。
  * 组件测试真的渲染今日页，fetch 接到服务器同一个处理函数（会员／免费），读页面上的字。
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest, oftenOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { bjLocal } from '../src/domain/almanacShared';
@@ -317,4 +317,15 @@ describe('第三次回归 U-1：手机首屏四样先露出', () => {
     expect(yi!.compareDocumentPosition(jj!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(r.container.querySelector('.leaf-yiji .leaf-jj')).not.toBeNull();
   });
+});
+
+it('小屏先读日签，放大窗口后常看回到顶部，始终只显示一组', async () => {
+  const size = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal('matchMedia', (query: string) => query.includes('max-height') ? size : { matches: false });
+  const { container } = await page('2026-12-10');
+  expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull();
+  size.matches = false;
+  act(() => { size.dispatchEvent(new Event('change')); });
+  await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
+  expect(container.querySelectorAll('.today-hero')).toHaveLength(1);
 });

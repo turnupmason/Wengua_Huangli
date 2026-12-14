@@ -146,3 +146,18 @@ it('开业预告不改写入口已经选定的日期', async () => {
   expect(current()).toBe('2026-12-23');
   expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
 }, 12000);
+
+it.each([
+  ['2026-12', '洛杉矶时间 · UTC−8:00'],
+  ['2027-07', '洛杉矶时间 · UTC−7:00'],
+])('开业预告和手选详情按办事地在 %s 的时差显示', async (month, clock) => {
+  const { node } = setup('kaiye', month + '-18', false, month, undefined, 'America/Los_Angeles');
+  await waitFor(() => expect(node('.alm-teaser')?.textContent).toContain(clock), { timeout: 8000 });
+  expect(node('.alm-side')?.textContent).toContain('办事地时区 · ' + clock);
+}, 15000);
+
+it('开业上吉与通用日评不同，先明确开业以专项结果为准', async () => {
+  const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
+  await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
+    .toContain('选「开业开张」的日子，以上面的「上吉」为准。通用日评：不算吉日'), { timeout: 8000 });
+}, 15000);

@@ -1,9 +1,12 @@
 import UIKit
+import WebKit
 import Capacitor
 import AuthenticationServices
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
+    private var startup: NSKeyValueObservation?
+
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
@@ -13,8 +16,28 @@ class MainViewController: CAPBridgeViewController {
                 : UIColor(red: 248/255, green: 245/255, blue: 236/255, alpha: 1)
         }
         view.backgroundColor = paper
-        bridge?.webView?.backgroundColor = paper
-        bridge?.webView?.scrollView.backgroundColor = paper
+        guard let webView else { return }
+        webView.backgroundColor = paper
+        webView.scrollView.backgroundColor = paper
+
+        // WebKit 冷启动到 HTML 骨架出现之间，先给出原生反馈。只观察首次导航。
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.accessibilityLabel = "正在打开黄历"
+        spinner.isUserInteractionEnabled = false
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        webView.addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: webView.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: webView.centerYAnchor)
+        ])
+        spinner.startAnimating()
+        startup = webView.observe(\.isLoading, options: [.new]) { [weak self] _, change in
+            guard change.newValue == false else { return }
+            DispatchQueue.main.async {
+                spinner.removeFromSuperview()
+                self?.startup = nil
+            }
+        }
     }
 }
 

@@ -328,12 +328,23 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const yiTier = useYiTier(date, onPick);
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
+  // 小屏先读日签，常看事项紧随其后。阅读和键盘焦点按同一顺序。
+  const [shortScreen] = useState(() => typeof matchMedia === 'function'
+    ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
+  const [leafFirst, setLeafFirst] = useState(shortScreen?.matches ?? false);
+  useEffect(() => {
+    if (!shortScreen) return;
+    const update = () => setLeafFirst(shortScreen.matches);
+    shortScreen.addEventListener('change', update);
+    return () => shortScreen.removeEventListener('change', update);
+  }, [shortScreen]);
+  const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} />;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
     <div className="today-page" data-direction={direction}>
       <h1 className="sr">{cnDate(date)} 黄历</h1>
       {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
-      <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} />
+      {!leafFirst && oftenRow}
       <div className="today-main">
         {showZone && <p className="today-note" role="status">分享时按 {utcLabel(Number(off))} 排时辰。{Number(off) !== workOffset(date) ? `此处按 ${utcLabel(workOffset(date))} 重排，结果可能不同。可在右上角 Aa 更换办事地。` : '这里使用相同的时差。'}家庭资料不会随链接传送。</p>}
         <div className="today-nav">
@@ -362,6 +373,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {date === today && new Date().getHours() < 5 && <p className="today-night">半夜了：今天按 {cnDay(date)[0].slice(5)} 算，明天是 {cnDay(addDays(date, 1))[0].slice(5)}。</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
         <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol && holMod && region ? holMod.holidayLine(hol, region) : undefined} onJia={openJia} after={z ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />} />
+        {leafFirst && oftenRow}
         <NextGood date={date} onPick={onPick} />
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}

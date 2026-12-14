@@ -162,7 +162,7 @@ const MONTH_ZHI: Record<string, string> = { 正月: '寅', 二月: '卯', 三月
 function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactNode {
   const mz = month ? MONTH_ZHI[month] : undefined;
   return c.split(/([\s、，,]+)/).map((x, i) => {
-    if (i % 2) return x === '、' ? <span key={i} className="dj-gz-sep">{x}</span> : x;
+    if (i % 2) return <span key={i} className="dj-gz-sep">{x}</span>;
     const d = nextGzDay(x, undefined, mz);
     const md = `${d.slice(0, 4) === today().slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     const what = mz ? `${month}的下一个${x}日` : `下一个${x}日`;
@@ -220,7 +220,8 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
-    const text = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : il(c);
+    const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
+    const text = dates ? (days && n === 1 ? <span className="dj-day-grid">{dates}</span> : dates) : il(c);
     return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
   };
   return (
