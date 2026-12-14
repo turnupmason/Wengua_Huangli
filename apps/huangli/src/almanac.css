@@ -443,7 +443,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-couple-fill { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: transparent; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 已经过去的日子：灰字再淡一点、不标吉凶（AI 用户 n4）；比不宜的日子更淡，但仍认得出数字 */
-.alm-cell.is-past b, .alm-cell.is-past small { color: var(--mo-3); font-weight: 400; }
+.alm-cell.is-past:not(.is-today) b, .alm-cell.is-past small { color: var(--mo-3); font-weight: 400; }
 
 /* 出错重试、日期查不到的提示 */
 .leaf-retry { margin-left: 10px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }

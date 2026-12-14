@@ -46,6 +46,12 @@
   .app .alm-grid:not(.as-list) { container-type: inline-size; }
   .app .alm-grid:not(.as-list) > .alm-cell { max-inline-size: calc(100cqi / 7); }
 }
+/* 月历中的三字提示给左右两格留白。列表仍按用户选的字号展示。 */
+.app .alm-grid:not(.as-list) .alm-cell small[data-three] {
+  font-size: 12px;
+  font-size: clamp(12px, 4cqi, var(--fs-xs));
+  letter-spacing: -.04em;
+}
 .app .alm-grid.as-list { grid-template-columns: minmax(0, 1fr); }
 .app .alm-grid.as-list :is(.alm-wk, .is-out) { display: none; }
 .app .alm-grid.as-list button.alm-cell:not(.is-out) {
