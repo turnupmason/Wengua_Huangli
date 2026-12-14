@@ -1134,7 +1134,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                         {/* 第五轮 L-34：WebKit 里逗号掉到下一行开头 */}
                         <span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => showDay(teaserData.best!.date)}>{md(teaserData.best.date)}</button>，</span><em className={`seal ${teaserData.best.tier === '上吉' ? 'is-top' : ''}`}>{teaserData.best.tier}</em>{teaserData.best.ties > 1 ? `（并列的还有 ${teaserData.best.ties - 1} 天）` : ''}{teaserData.best.tier === '平' ? '，古书说法不一' : ''}
                         {/* 第十二轮回归 j1-4：下面列表里更早的几天为什么不是「最近能用」（同会员列表） */}
-                        {teaserData.best.before?.length ? `；更早的${teaserData.best.before.map((b) => `${md(b.date)}${/^冲/.test(b.why) ? '' : '逢'}${b.why}`).join('、')}，有别的日子时不排第一` : ''}
+                        {teaserData.best.before?.length ? `。更早的日子不优先选，原因是${teaserData.best.before.map((b) => `${md(b.date)}${/^冲/.test(b.why) ? '' : '逢'}${b.why}`).join('、')}` : ''}
                         {/* 第五轮 F-01：交节以后才能用的直说；F-33：冲家里另一位的写明；F-30：没填宝宝生日的是通用结论 */}
                         {teaserData.best.late ? `，但${bjLocal(teaserData.best.late, teaserData.best.date)}` : ''}
                         {/* fix16 B2-08c：和我家很合升过一等的说出来，和会员「升一等；又降一等」同一回事 */}
@@ -1521,7 +1521,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       </div>
 
       <p className="alm-foot">
-        宜忌是把《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》（收在《选择》卷五）七部古书的说法合起来看，再按《剋择讲义》各事的大忌、俗忌升降等级（共八部古书）；其他通书（如《象吉通书》）的吉日表没有算进来，对照时可能不一样。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。
+        参与计票的七部古书是《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》（收在《选择》卷五）。《协纪辨方书》和《诹吉便览》同源，合算一票。第八部《剋择讲义》按事项复核大忌、俗忌，可能调整等级，不另计票。其他通书（如《象吉通书》）的吉日表没有算进来，对照时可能不一样。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。
       </p>
 
       {showBar && (
@@ -1586,7 +1586,7 @@ export function zangRunsSay(runs: ReturnType<typeof zangYearRuns>): string {
     .join('；');
 }
 /** 乾、亥、酉（兑）、丁四山的年克冬至起换用新山运（D-0025 第 2 条追加），不是整年都在。 */
-export const JIN_KE_SAY = '坐乾、亥、酉、丁的「年克山家」按冬至前后分开算（冬至起换用新的山运），不是整年都在';
+export const JIN_KE_SAY = '坐乾、亥、酉、丁的「年克山家」从冬至当天起按新的山运计算';
 const jinKe = (shan?: string, names: Iterable<string> = []) => !!shan && '乾亥酉丁'.includes(shan) && [...names].some((x) => /年克/.test(x));
 function ZangYearNote({ runs, fen, label }: { runs: ReturnType<typeof zangYearRuns>; fen?: string; label: string }) {
   const names = new Set(runs.flatMap((r) => r.items.map((x) => x.name)));
@@ -1595,7 +1595,7 @@ function ZangYearNote({ runs, fen, label }: { runs: ReturnType<typeof zangYearRu
   return (
     <div className="alm-infoline alm-yeardown" role="note">
       <p><b>{fen ? fenZuo(fen) : FEN_ZUO}{part ? '这一年的讲究' : '整年的讲究'}：</b>{zangRunsSay(runs)}{terms.length ? `（${terms.join('；')}）` : ''}。</p>
-      <p>「这一年」按立春算，到下一个立春为止；{part ? `${jinKe(fen, names) ? `${JIN_KE_SAY}；` : ''}这个月只有上面写的那几天受影响，其余的日子不按这一条算。` : jinKe(fen, names) ? `${JIN_KE_SAY}，只管上面写的那几天；其余各条整年都在，这处坟地${label}的日子都受影响。` /* 第十三轮回归 k 新发现 2：坟坐亥不再「不是整年都在；整年都在」 */ : `整年都在，这处坟地${label}的日子都受影响。`}{runs.some((r) => r.items.some((x) => x.veto)) ? '写「不选」的那几条，日子最多只算凶。' : ''}{runs.some((r) => r.items.some((x) => !x.veto)) ? '写「降一等」的，本来是「平」的降成「凶」。' : ''}</p>
+      <p>「这一年」从立春当天算到次年立春前一天；{part ? `${jinKe(fen, names) ? `${JIN_KE_SAY}；` : ''}这个月只有上面写的那几天受影响，其余的日子不按这一条算。` : jinKe(fen, names) ? `${JIN_KE_SAY}，只影响上面标出的日期。其余各条全年适用，这处坟地${label}的日子都受影响。` /* 第十三轮回归 k 新发现 2：坟坐亥不再「不是整年都在；整年都在」 */ : `上述各条全年适用，这处坟地${label}的日子都受影响。`}{runs.some((r) => r.items.some((x) => x.veto)) ? '写「不选」的那几条，日子最多只算凶。' : ''}{runs.some((r) => r.items.some((x) => !x.veto)) ? '写「降一等」的，本来是「平」的降成「凶」。' : ''}</p>
     </div>
   );
 }
@@ -1610,7 +1610,7 @@ function YearDownNote({ items, label, single, owners, place, shan, blocked, grav
   const house = items.filter((w) => w.startsWith('房子')).map(bare);
   const lead = grave ? (shan ? fenZuo(shan) : FEN_ZUO) : `${place}${shan ? `大门朝${menXiang(shan).dir}，` : ''}房子坐的那一方（大门背后）`;
   const lines = [...(house.length ? [`${lead}${house.map((x) => x.replace(/^(房子坐的那一方（大门背后）|坟背靠的方向（坐山）)/, '')).join('，又')}`] : []), ...items.filter((w) => !w.startsWith('房子')).map(bare)];
-  const until = '「这一年」按立春算，到下一个立春为止';
+  const until = '「这一年」从立春当天算到次年立春前一天';
   // 第四轮 A-18：「年运克」「阴府太岁」加白话，说清只是稍有不利
   const terms = [items.some((w) => /今年逢年克/.test(w)) && '「年克山家」是这一年的年份五行克这个朝向', items.some((w) => /今年逢阴府/.test(w)) && '「阴府太岁」是当年天干和这个朝向的卦气相克'].filter(Boolean);
   const gloss = terms.length ? `（${terms.join('；')}；老书里都算稍有不利）` : '';
@@ -1623,13 +1623,13 @@ function YearDownNote({ items, label, single, owners, place, shan, blocked, grav
     return (
       <div className="alm-infoline alm-yeardown" role="note">
         <p><b>{next} 年整体降一等：</b>{lines.join('；').replace(/今年/g, `${next} 年`)}{gloss}。</p>
-        <p>从 {next} 年立春（约 2 月 4 日）起整年都在，到时候{label}的日子都会降一等：本来是「平」的降成「凶」，能办的日子会少很多。想赶在这之前办的，立春前的日子不受影响。{jin ? `${JIN_KE_SAY}。` : ''}</p>
+        <p>从 {next} 年立春（约 2 月 4 日）起整年都在，到时候{label}的日子都会降一等：本来是「平」的降成「凶」，可选的日子可能减少。想赶在这之前办的，立春前的日子不受影响。{jin ? `${JIN_KE_SAY}。` : ''}</p>
       </div>
     );
   if (blocked)
     return (
       <div className="alm-infoline alm-yeardown" role="note">
-        <p><b>这一年不宜{label}：</b>{place}{shan ? `大门朝${menXiang(shan).dir}，` : ''}房子坐的那一方（大门背后）今年逢{blocked.map((x) => `「${x}」`).join('')}，一整年都不宜{/破土|动土|动工/.test(label) ? '' : `${label}、`}破土、动工、盖房这类事（楼房、旧房里面装修看「室内装修」，不受这一条影响）。另外{items.map(bare).join('；').replace(/^房子坐的那一方（大门背后）/, '这个坐向')}{gloss}，{jin && span ? (span.from === span.first ? `只到${md(span.to).replace(/（.*/, '')}（冬至前一天）也让日子降一等；${JIN_KE_SAY}，冬至起不再按这一条降等` : `从${md(span.from).replace(/（.*/, '')}冬至起也让日子降一等（到立春前一天为止）；${JIN_KE_SAY}`) /* 第十三轮回归 k 新发现 2：坐亥三煞整年、年克按冬至分两段 */ : jin ? `也让这段时间的日子降一等（${JIN_KE_SAY}）` : '也让这一年的日子降一等'}。</p>
+        <p><b>这一年不宜{label}：</b>{place}{shan ? `大门朝${menXiang(shan).dir}，` : ''}房子坐的那一方（大门背后）今年逢{blocked.map((x) => `「${x}」`).join('')}，一整年都不宜{/破土|动土|动工/.test(label) ? '' : `${label}、`}破土、动工、盖房这类事（楼房、旧房里面装修看「室内装修」，不受这一条影响）。另外{items.map(bare).join('；').replace(/^房子坐的那一方（大门背后）/, '这个坐向')}{gloss}，{jin && span ? (span.from === span.first ? `这一条也会让日子降一等，直到${md(span.to).replace(/（.*/, '')}（冬至前一天）为止。${JIN_KE_SAY}，冬至起不再按这一条降等` : `从${md(span.from).replace(/（.*/, '')}冬至起也让日子降一等（到立春前一天为止）；${JIN_KE_SAY}`) /* 第十三轮回归 k 新发现 2：坐亥三煞整年、年克按冬至分两段 */ : jin ? `也让这段时间的日子降一等（${JIN_KE_SAY}）` : '也让这一年的日子降一等'}。</p>
         <p className="alm-src">{until}。</p>
       </div>
     );
@@ -1638,17 +1638,18 @@ function YearDownNote({ items, label, single, owners, place, shan, blocked, grav
     const before = span.from === span.first;
     const cut = before ? shiftDay(span.to, 1) : span.from;
     const dz = span.first.slice(5, 7) === '12';
+    const boundary = `${md(cut).replace(/（.*/, '')}（${dz ? '冬至' : '立春'}）`;
     return (
       <div className="alm-infoline alm-yeardown" role="note">
-        <p><b>{before ? `${md(span.to).replace(/（.*/, '')}以前降一等：` : `${md(span.from).replace(/（.*/, '')}起降一等：`}</b>{lines.join('；')}{gloss}。</p>
-        <p>{dz ? (before ? `这一条只到 ${md(cut).replace(/（.*/, '')}冬至为止：这个月冬至以前${label}的日子降了一等（本来是「平」的降成「凶」）；${JIN_KE_SAY}，冬至起不再按这一条降等。` : `从 ${md(cut).replace(/（.*/, '')}冬至起有这一条（到立春前一天为止）：这个月冬至以后${label}的日子降了一等（本来是「平」的降成「凶」），冬至以前的不受影响；${JIN_KE_SAY}。`) : before ? `这一条只到 ${md(cut).replace(/（.*/, '')}立春为止：这个月立春以前${label}的日子降了一等（本来是「平」的降成「凶」），立春起进入下一年，不再按这一条降等。` : `从 ${md(cut).replace(/（.*/, '')}立春起这一条整年都在：这个月立春以后${label}的日子降了一等（本来是「平」的降成「凶」），立春以前的不受影响。`}{hunMore}</p>
+        <p><b>{md(span.from).replace(/（.*/, '')}至{md(span.to).replace(/（.*/, '')}降一等：</b>{lines.join('；')}{gloss}。</p>
+        <p>本月在这段时间内{label}，原为「平」的日子会降为「凶」。{before ? `从${boundary}当天起，不再按这一条降等。` : `从${boundary}当天起降等，此前的日子不受影响。`}{dz ? `${JIN_KE_SAY}。` : ''}{hunMore}</p>
       </div>
     );
   }
   return (
     <div className="alm-infoline alm-yeardown" role="note">
       <p><b>{jin ? '这个月整体降一等：' : '这一年整体降一等：'}</b>{lines.join('；')}{gloss}。</p>
-      <p>{jin ? `${JIN_KE_SAY}（${until}）；这个月${label}的日子都降了一等：本来是「平」的降成「凶」，能办的日子会少很多。` : `这一条整年都在（${until}），这一年${label}的日子都降了一等：本来是「平」的降成「凶」，能办的日子会少很多。`}古书对这类年份的说法有宽有严；想照常办的，可以在下面「全年可办」里看「不算这一条时」的周末。{hunMore}</p>
+      <p>{jin ? `${JIN_KE_SAY}（${until}）；这个月${label}的日子都降了一等：本来是「平」的降成「凶」，可选的日子可能减少。` : `这一条全年适用（${until}），${label}的日子都降了一等：本来是「平」的降成「凶」，可选的日子可能减少。`}古书对这类年份的说法有宽有严；如需对照，可在下面「全年可办」里看「不算这一条时」的周末。{hunMore}</p>
     </div>
   );
 }

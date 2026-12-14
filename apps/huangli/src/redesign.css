@@ -373,7 +373,7 @@
 /* ---------- 焦点：键盘焦点统一墨色框；程序移过去的焦点（tabindex=-1，给读屏用）不画框 ---------- */
 .app :focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app [tabindex='-1']:focus, .app [tabindex='-1']:focus-visible { outline: none; }
-.app :is(button, a, select, input, summary, textarea):focus-visible, .app .alm-events button:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
+.app :is(button, a, select, input, summary, textarea):focus-visible, .app .alm-grid .alm-cell:focus-visible, .app .alm-events button:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app .alm-search input:focus-visible { outline: 2px solid var(--mo); }
 
 /* ---------- 出日课：新建入口同推算工具——手机是一张卡里的清单，电脑是浅边卡片 ---------- */

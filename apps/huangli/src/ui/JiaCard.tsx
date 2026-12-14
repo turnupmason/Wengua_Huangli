@@ -344,7 +344,7 @@ export function useWhereSwitchNote(store: JiaStore): string {
   return note;
 }
 export const whereSwitchSay = (name: string, cn: boolean) => `已按「${name}」的${cn ? '北京时间' : '当地钟点'}排时辰。`;
-export const newSetSay = (name: string) => `「${name}」这一套按当地钟点排时辰；替国内家里办的，可改按北京时间。`;
+export const newSetSay = (name: string) => `「${name}」按当地时间排时辰。替国内家人办事，可改用北京时间。`;
 
 /**
  * need：页面要求先填（true＝生日和大门朝向，'birth'＝只要生日）。

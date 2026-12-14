@@ -62,7 +62,7 @@ describe('第 21 条：「我家」新加一套默认按手机所在地的钟点
     };
     const la = await run(480);
     expect(la.text).toContain(newSetSay('岳父母家'));
-    expect(newSetSay('岳父母家')).toBe('「岳父母家」这一套按当地钟点排时辰；替国内家里办的，可改按北京时间。');
+    expect(newSetSay('岳父母家')).toBe('「岳父母家」按当地时间排时辰。替国内家人办事，可改用北京时间。');
     expect(la.btn).toBe(true);
     const sh = await run(-480);
     expect(sh.text).not.toContain('这一套按当地钟点');
