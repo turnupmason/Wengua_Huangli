@@ -366,6 +366,7 @@ function jqConcl(s, bk, oldExp) {
   if (JIE[c.name]) { const rep = book(near, '建除') === book(dstr(dnum(near) - 1), '建除'); return rep ? `据本书他处改作 ${near}：本书建除栏 ${near} 重复前日「${book(near, '建除')}」，交节日在此（节气名错行）；推算 ${hm(c)}` : `据本书他处改作 ${near}：本书 p74 列${c.name}「${P74[c.name]}」，建除栏随之错位；推算交节 ${near} ${hm(c)}`; }
   const inP74 = (d) => { const m = P74[c.name].match(/(\d+)月(\d+)日或(\d+)日/); return +d.slice(5, 7) === +m[1] && [+m[2], +m[3]].includes(+d.slice(8, 10)); };
   if (inP74(near) && !inP74(s)) return `据本书他处改作 ${near}：本书 p74 列${c.name}「${P74[c.name]}」，书印 ${s} 不在其内；推算 ${near} ${hm(c)}`;
+  if (c.h === 23 && dnum(s) - dnum(near) === 1) return `两说并存：推算 ${near} ${hm(c)}，正是子时；按旧法子初（23 时）换日，此刻属 ${s} 子时，书印 ${s} 可通；按民用零点换日则在 ${near}`;
   return `无从核定：本书印于 ${s}，推算 ${near} ${hm(c)}（中气不涉建除，本书 p74「${P74[c.name]}」也不能定）；已看 B013 卷二万年历（只 1864–1923）、B007 年表，无本年可对；按推算看是书误`;
 }
 // 年首
@@ -399,32 +400,32 @@ for (const m of J.months) {
 }
 // 错位格
 for (const x of J.misplaced_cells) push('错位', `${x.d} ${pg(x.d)}`, `吉日栏「${x.ji}」忌宜栏「${x.yi}」`, `据本书他处核定：${/节|暑|寒|至|满/.test(x.ji + x.yi) ? '是节气名错入宜忌栏，不是标注；节气归该日节气' : '是同行时辰值错入吉日栏，不是吉标注'}（本书吉日栏只印「吉」）`);
-// 读不清、存疑（uncertain）
+// 读不清、存疑（uncertain）：逐条中文摘要与结论见 cunyi.cjs（2026-12-14 逐条写定）
+const CUNYI = require('./cunyi.cjs');
+must(CUNYI.length === J.uncertain.length, `cunyi.cjs ${CUNYI.length} 条，uncertain ${J.uncertain.length} 条`);
 for (const [i, u] of J.uncertain.entries()) {
-  const t = u.text, dm = t.match(/(\d{4}-\d{2}-\d{2})/);
-  let c;
-  if (/己\/已\/巳|巳\/已\/己|己\/巳|巳\/己|已\/己|巳\/已|己, ?已|己.{0,4}巳.{0,4}(hard|not|distinguish)|distinguish 巳|branch glyph|in paragraph.*(己|巳)|己 where 巳|(己|已|巳).{0,40}transcribed (as printed|as seen|as they look|by sense|by meaning|by appearance)/i.test(t) && !/冬至|节气 cell/.test(t))
-    c = '据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon）';
-  else if (/冬至|solstice|reference .*time|reference file|expected .*\(\d\d:\d\d\)/.test(t) && dm && JQ[dm[1]]) {
-    const ck = jqChk[dm[1]]; c = ck && ck.status === 'ok' ? `据本书他处核定：不误（书印${JQ[dm[1]].name}${JQ[dm[1]].zhi}与推算 ${JQ[dm[1]].time.slice(11, 16)} 相合；旧参考值误取上年冬至，已重算）` : jqConcl(dm[1], ck && ck.book || '');
-  } else if (/伏/.test(t) && dm) c = fuConcl(dm[1], /初伏/.test(t) ? '初伏' : /中伏/.test(t) ? '中伏' : /未伏/.test(t) ? '未伏' : '末伏');
-  else if (/寒食/.test(t)) c = HANSHI;
-  else if (/title (reads|says) 六月小|30 days are printed/.test(t)) c = '据本书他处改作「六月大」：本表印 30 行（农历一至三十）';
-  else if (/title|month 干支|月干支/.test(t)) c = '两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 ' + mStat.gzWuhu + '/' + mStat.n;
-  else if (/speck|smudge|stray|ghost|show-through|not a printed 吉|not recorded as (a )?mark|treated as blank|not readable as text|solid dot|tiny faint mark|small dot|small dash|not as 忌宜/.test(t))
-    c = '据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）' + (dm && EX[dm[1]] ? `；按作者选法（selection_fit E）该日${EX[dm[1]].selE ? '合格' : '不合格'}` : '');
-  else if (/ink blot|covered/.test(t) && /吉日|吉 /.test(t) && dm) c = `无从核定：墨团遮盖，看不出是否印「吉」；按作者选法（selection_fit E）该日${EX[dm[1]].selE ? '合格（倾向有「吉」）' : '不合格（倾向无「吉」）'}`;
-  else if (/忌宜.*(faint|broken|not certain)|read as 忌葬/.test(t)) c = `据本书他处读定：读作「忌葬／忌葬埋」（本书忌宜栏只此两种标注${dm && EX[dm[1]] ? `；该日值${EX[dm[1]].天星}宿，${'斗井'.includes(EX[dm[1]].天星) ? '合本书「吉日逢斗井加忌葬」通例' : '不在斗井，与通例不合，仍照印读'}` : ''}）`;
-  else if (/not recorded as (a )?diff|no diff|counted as matching|legible|= expected|agree with expected|values still clear|reading is (unambiguous|clear)|taken as|read as .{1,4} =|minor glyph|not flagged/.test(t))
-    c = '据本书他处读定：读作推算值（本书前后日按序连续），不算误印';
-  else if (/recorded as glyph|glyph diff|listed as a diff|recorded as (a )?(content )?diff|as glyph/.test(t)) c = '据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条';
-  else if (/paragraph|header|Header|段落|year header/.test(t)) c = '据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch';
-  else if (/unreadable|illegible|cannot|not legible|fragments only|too faint|not fully certain|not certain|lost/.test(t)) c = '据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨';
-  else if (/節气|节气|branch|clipped|blurred|faint|broken/.test(t)) c = dm && JQ[dm[1]] ? (jqChk[dm[1]] && jqChk[dm[1]].status === 'ok' ? `据本书他处读定：读作${JQ[dm[1]].name}${JQ[dm[1]].zhi}，与推算 ${JQ[dm[1]].time.slice(11, 16)} 合` : jqConcl(dm[1], (jqChk[dm[1]] || {}).book || '')) : '据本书他处读定：按节气次序与推算读出';
-  else if (/Convention|Punctuation|Periods/.test(t)) c = '据本书他处读定：体例说明（标点、用字），不改字';
-  else if (/inconsistent/.test(t)) c = '两说并存：本书 2000 年初伏数入夏至当日（庚日），2002 年不数；通行「夏至后第三庚」不数夏至当日，本书多数年份同通行';
-  else c = '据本书他处读定：见本条读法（印面残损，按前后文与推法读出）';
-  push('存疑', `${u.year}（uncertain #${i}）`, t.replace(/\|/g, '/'), c);
+  const [what, concl] = CUNYI[i];
+  const c = concl.replace(/\{选法:(\d{4}-\d\d-\d\d)\}/g, (_, d) => { must(EX[d], `cunyi #${i + 1} 选法日期 ${d} 不在表内`); return EX[d] && EX[d].selE ? '合格' : '不合格'; });
+  push('读不清与存疑', `${u.year}（jiri.json uncertain #${i}）`, what, c);
+}
+// 三伏（1984–2010 节气栏另印初伏、中伏、末伏）：逐年按「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」（节气当日逢庚即算第一庚）核
+const fuBook = {};
+for (const r of R.rows) { const m = (r[CI['节气(书)']] || '').match(/(初|中|末|未)伏/); if (m) (fuBook[+r[0].slice(0, 4)] ||= {})[(m[1] === '未' ? '末' : m[1]) + '伏'] = r[0]; }
+const fuStat = { n: 0, ok: 0, bad: [] };
+for (let y = 1984; y <= 2010; y++) {
+  const f = fuDays(y);
+  for (const k of ['初伏', '中伏', '末伏']) {
+    fuStat.n++; const b = (fuBook[y] || {})[k];
+    if (b === f[k]) { fuStat.ok++; continue; }
+    fuStat.bad.push(`${y} ${k} 书${b || '漏印'} 推${f[k]}`);
+    if (b && fixed.has(b)) continue; // 已在「节气栏」（diffs）
+    const gz = (d) => gzOf(mod(dnum(d) - D0 + 2, 60));
+    let c;
+    if (!b) c = `据本书他处补「${k}」于 ${f[k]}（${gz(f[k])}）：本书 1984–2010 年节气栏每年印三伏，此年漏印`;
+    else if ((y === 2002 && k !== '末伏')) c = '两说并存：夏至逢庚日（2002-06-21 庚申），本书此年不把夏至当日算第一庚，初伏、中伏各晚一庚；2000 年夏至庚戌却算入（初伏 07-11）。通行与 lunar-javascript 都数入节气当日，本书多数年份亦然';
+    else c = `据本书他处改作 ${f[k]}（${gz(f[k])}）：本书其余年份${k}都按${k === '末伏' ? '立秋后第一庚' : k === '初伏' ? '夏至后第三庚' : '夏至后第四庚'}排（如前后年），此处${dnum(b) < dnum(f[k]) ? '早' : '晚'} ${Math.abs(dnum(b) - dnum(f[k])) / 10} 个庚日`;
+    push('三伏', `${y} ${k} ${pg(b || f[k])}`, `书印${b ? ` ${b}（${gz(b)}）` : '：漏印'}`, c);
+  }
 }
 // 卷首、插页（逐条）
 const MANUAL = [
@@ -458,7 +459,12 @@ const MANUAL = [
   ['历表', '二月不用丑日、十二月不避月厌（据标注反推）', '书中无说明', '无从核定：是用 2 484 个吉日反推出的作者做法，书中各处（p3 择吉之法、月首说明）都没有说原因；已看全书卷首与 742 个月首'],
   ['历表', '吉日标注 46 日不合「黄道六日＋十一吉宿」', '其中 22 日值危宿', '据本书他处核定：本书 p3、p4 自述吉宿只十一宿，危宿不在其中；这些日子是作者误标（疑将建除「危」与危宿相混），作者选法以 p3 为准'],
   ['历表', '吉日中斗、井宿而未标忌葬 25 日', '与「吉日逢斗井加忌葬」通例不合', '据本书他处核定：漏标（446 个忌葬中 442 个值斗、井，见 zang_fit）'],
-  ['历表', '2033 年置闰七月', '与现行置闰不同', '两说并存：本书闰七月（旧推算口径）；lunar-javascript 与紫金山天文台闰十一月（现行软件用后者），见候选 C10'],
+  ['卷首', 'p5 十二时辰吉凶表 × B013《鳌头》卷七时用集宜', '717 格中 5 格不同：丁卯日辛亥时、甲戌日甲子时与乙丑时、戊寅日辛酉时、甲申日壬申时', '据本书他处核定：本书不误。本表 72 格与「日上起青龙」推法全合（selfcheck 第 8 节），B013 该 5 格与其同卷其余 707 格的推法不合，是《鳌头》录本之异，不据改'],
+  ['卷首', 'p6 五不遇时 × B013《鳌头》卷七逐日时表', '己卯日鳌头列乙亥、本书乙丑；壬辰日鳌头未列、本书戊申', '据本书他处核定：本书不误。己日乙丑、乙亥两时都是时干克日干，本书只举一时、鳌头只举另一时；壬日戊申时时干戊克壬，合推法，鳌头该日漏列'],
+  ['卷首', 'p4 二十八宿吉凶 × 现行（《玉匣记》二十八宿歌）', '角、娄本书列大凶，参本书未列；现行三宿皆吉', '两说并存：本书角、娄列凶、参不列（现代编者说，未注出处）；《玉匣记》二十八宿歌角、娄、参为吉（现行 yuxiaji.ts XIU）。见 candidates/B084-buqi.md'],
+  ['历表', '1992-07-25、1992-11-14 吉日栏印「次吉」', '全书 2 484 个标注中只此 2 个作次吉', '据本书他处核定：照印为「次吉」，是作者 1992 年一时另分的等级，此后不再用；统计吉日时并入吉（selection_fit 同）'],
+  ['历表', '2015-05-21 忌宜栏印「忌埋葬」', '他处作「忌葬」324 次、「忌葬埋」121 次', '据本书他处读定：即「忌葬埋」字序颠倒，义同；该日值井宿，合吉日逢斗、井加忌葬通例'],
+  ['历表', '2033 年置闰七月', '与现行置闰不同', '两说并存：本书闰七月（旧推算口径）；lunar-javascript 与紫金山天文台闰十一月（现行软件用后者），见 rules/candidates/B084-buqi.md Q09'],
 ];
 for (const [s, w, a, c] of MANUAL) push(s, w, a, c);
 // p74 节气日期栏 × 本书逐日表实印日期（中气、节逐行）
@@ -495,6 +501,7 @@ L.push('## 7. 节气（jieqi_check 存值重算）', '', `- 范围内节气 ${in
 const sc = {}; for (const x of J.jieqi_check) sc[x.status] = (sc[x.status] || 0) + 1;
 L.push(`- 状态分布：${Object.entries(sc).map(([k, v]) => `${k} ${v}`).join('、')}。`, '- 旧盘点（knowledge 6.5、jiri.json diffs 与 uncertain 部分条）里「冬至时辰书与推算不合」多是旧参考表误取上年冬至所致（gen2.cjs 用 getJieQiTable()[\'冬至\']）；jieqi_check 用 getCurrentJieQi，书与之相合，结论见 yiwu.md。', '');
 if (jqStat.bad.length) L.push('- 不合：' + jqStat.bad.join('；'), '');
+L.push(`- 三伏（1984–2010 年节气栏另印）：${fuStat.n} 个，合「夏至后第三庚、第四庚，立秋后第一庚（节气当日逢庚算第一庚）」${fuStat.ok} 个；不合：${fuStat.bad.join('；')}（逐条见 yiwu.md「三伏」与「节气栏」）。`, '');
 L.push('## 8. 卷首、插页表 × 推法／他书', '', '| 项 | 合 | 共 | 说明 |', '|---|---|---|---|');
 for (const t of tab) L.push(`| ${t.name} | ${t.ok} | ${t.total} | ${t.note.replace(/\|/g, '/')} |`);
 L.push('', '## 9. 结论', '', fail.length ? `**自检失败 ${fail.length} 条**：\n\n` + fail.map((x) => `- ${x}`).join('\n') : '- 自检断言全部通过（推算两套全合、日期连续、月份衔接、年首与存值一致、节气条数一致）。', '');

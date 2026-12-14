@@ -3,7 +3,7 @@
 > 每条一个结论：据他书（书号、卷页）改作／据本书他处改作（或读定、核定不误）／两说并存／无从核定（写看过哪些书）。AI 录入整理；创始人 2026-12-06 授权默认审定。
 > 逐日格的「据本书他处」指同书前后日已印对的格按序连推（六十甲子、二十八宿、星期、日序、建除），或同行干支推纳音、五鼠遁。
 
-共 1752 条：据本书他处 1672；据他书 16；两说并存 40；无从核定 24。
+共 1764 条：据本书他处 1682；据他书 17；两说并存 41；无从核定 24。
 
 ## 逐日（878 条）
 
@@ -919,7 +919,7 @@
 | 25 | 1992-07-23 p78R | 节气栏：书印「中伏」 | 据本书他处核定：不误（中伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例） |
 | 26 | 1992-08-12 p79L | 节气栏：书印「末伏」 | 据本书他处核定：不误（末伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例） |
 | 27 | 1992-12-21 p81L | 节气栏：书印「冬至亥」（旧记推算「冬至申」） | 据本书他处核定：不误。书印与推算相合（冬至亥 22:43）；旧记推算「冬至申」误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
-| 28 | 1993-02-19 p84L | 节气栏：书印「雨水千」（旧记推算「」） | 无从核定：本书印于 1993-02-19，推算 1993-02-18 23:35（中气不涉建除，本书 p74「2月19日或20日」也不能定）；已看 B013 卷二万年历（只 1864–1923）、B007 年表，无本年可对；按推算看是书误 |
+| 28 | 1993-02-19 p84L | 节气栏：书印「雨水千」（旧记推算「」） | 两说并存：推算 1993-02-18 23:35，正是子时；按旧法子初（23 时）换日，此刻属 1993-02-19 子时，书印 1993-02-19 可通；按民用零点换日则在 1993-02-18 |
 | 29 | 1993-03-20 p84R | 节气栏：书印「春风亥」（旧记推算「春分亥」） | 据本书他处改作「春分亥」：本书节气栏同年依次印惊蛰、（此）、清明，此处名误 |
 | 30 | 1993-06-21 p86R | 节气栏：书印「夏至酉」（旧记推算「夏至申」） | 两说并存：本书印酉时；推算（lunar-javascript 1.7.7）16:59 申时，距时辰交界 1 分钟，历算口径或取整不同即可差一辰 |
 | 31 | 1993-07-18 p86R | 节气栏：书印「初伏」 | 据本书他处核定：不误（初伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例） |
@@ -1516,232 +1516,244 @@
 | 5 | 2026-07-18 p350R | 吉日栏「壬子」忌宜栏「」 | 据本书他处核定：是同行时辰值错入吉日栏，不是吉标注（本书吉日栏只印「吉」） |
 | 6 | 2041-12-21 p466L | 吉日栏「」忌宜栏「冬至戌」 | 据本书他处核定：是节气名错入宜忌栏，不是标注；节气归该日节气（本书吉日栏只印「吉」） |
 
-## 存疑（220 条）
+## 读不清与存疑（220 条）
 
 | # | 位置 | 书印／存疑 | 结论 |
 |---|---|---|---|
-| 1 | 1984（uncertain #0） | Convention: 巳/已/己 are not reliably distinguishable at this print quality in paragraphs; transcribed by sense (e.g. 月建在巳) except where a misprint is evident. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 2 | 1984（uncertain #1） | Faint 十 in 农历 (e.g. 五月 十一–二十, 十二月 十一–十九) printed as 一 or dotted; not recorded as diffs since the reading is unambiguous. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 3 | 1984（uncertain #2） | 1984-02-26..03-01 农历: printed like 十五..十九 (廿 head faint); recorded as glyph. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 4 | 1984（uncertain #3） | 亢 vs 元: only 02-03 and 03-30 clearly look like 元; other 亢 cells read as 亢 at 3x zoom. | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 5 | 1985（uncertain #4） | Header 岁利在戌月 is printed as such (presumably 岁刑). | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 6 | 1985（uncertain #5） | 巳/己 in paragraphs transcribed by sense; the 四月 title clearly prints 辛己. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 7 | 1985（uncertain #6） | 1985 has no 雨水 cell in its 正月 (雨水 1985-02-19 falls in lunar 1984 十二月, recorded there). | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 8 | 1986（uncertain #7） | Header: '岁刑在巳.月岁害在巳月' — a stray dot/comma sits between 巳 and 月; transcribed as '岁刑在巳，月岁害在巳月'. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」） |
-| 9 | 1986（uncertain #8） | 1986-02-19 干支 甲午: 午 printed blotchy (looks like 竿); not recorded as a diff. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 10 | 1986（uncertain #9） | 1986-12-04 时辰 戊子 read from 3x crop only (not zoomed further). | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 11 | 1986（uncertain #10） | 1986: 丙午/丁未 (07-01/02) and 丙子/丁丑 (07-31, 08-01) are printed 木 rather than 水, and 戊辰/丁丑 (1987-01-19, 01-28) printed 火 — possibly systematic typesetting errors; recorded as content diffs. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 12 | 1987（uncertain #11） | 1987 末伏 printed on 08-19 (庚子), the second 庚 day after 立秋 (08-08); the first 庚 day after 立秋 is 08-09 庚寅. Not a diff column; noted only. | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 13 | 1987（uncertain #12） | 1988-01-01 天星 亢 has a stray mark at its left (looks like 沆); not recorded as a diff. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 14 | 1987（uncertain #13） | Header: '浮天空亡在，震庚' printed with a comma after 在. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 15 | 1987（uncertain #14） | 1987-02-17 星期 cell: only faint dots visible; recorded as glyph with book ''. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 16 | 1988（uncertain #15） | 1989-01-06 建除: only faint traces; recorded as glyph with book ''. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 17 | 1988（uncertain #16） | 1988-03-07 星期: near-blank cell; recorded as glyph with book ''. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 18 | 1988（uncertain #17） | Header text: punctuation after 不利北南 looks like '；' or '，' (transcribed '，'). | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 19 | 1989（uncertain #18） | 九月 paragraph (pdf 57 L): 月厌在__ — character broken, only the lower part (like 寅's bottom) visible; transcribed 寅[?]; no comma printed after it. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 20 | 1989（uncertain #19） | 十月 paragraph (pdf 57 R): printed 「月破在丑」 (亥月月破应为巳) — clearly 丑 as printed; 十月 paragraph also omits 月厌. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 21 | 1989（uncertain #20） | 十二月 paragraph (pdf 58 R): 「月建在丑」 — 建在 two glyphs partly broken; reading from context. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 22 | 1989（uncertain #21） | 己/已/巳 are hard to distinguish in this font; transcribed by appearance where clear (e.g. 正月 「月害在己」, 十一月 「劫煞在己」 are printed open 己 where 巳 is intended); 二月 「合在己」「坤甲己」 likely 己 as intended. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 23 | 1990（uncertain #22） | 己/已/巳 hard to distinguish in this font; 「月害在己」「劫煞在己」「月建在己」「月破在己」 transcribed as printed (open 己) where 巳 is intended. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 24 | 1990（uncertain #23） | 二月 title prints 「己卯」 with a glyph that looks like 已; transcribed 己卯. | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 25 | 1991（uncertain #24） | 己/已/巳 hard to distinguish in this font; transcribed as they look (e.g. 六月 「天德合在巳」「月厌在己」, 十月 「宜乙庚甲巳方」「月破在己」). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 26 | 1991（uncertain #25） | 1991-07-01 星期 cell appears blank (a faint speck only). | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 27 | 1992（uncertain #26） | 1992-08-23 节气 cell: 「处暑」 + a broken branch glyph that looks like 卯 (推算 05:10 卯时). | 据本书他处读定：读作处暑卯，与推算 05:10 合 |
-| 28 | 1992（uncertain #27） | 1993-01-05 节气 cell: 「小寒申」, last glyph cut at the cell edge. | 据本书他处读定：读作小寒申，与推算 15:56 合 |
-| 29 | 1992（uncertain #28） | 1992-06-20 星期 cell almost blank (very faint 六). | 据本书他处读定：按节气次序与推算读出 |
-| 30 | 1992（uncertain #29） | 己/已/巳 hard to distinguish; paragraphs transcribed by appearance (e.g. 正月 「月刑在己，月害在己」, 二月 「月德合在巳」). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 31 | 1993（uncertain #30） | 1993-02-19 节气 「雨水千」: the branch glyph looks like 千 (probably a damaged/misprinted 子). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 32 | 1993（uncertain #31） | 十月 paragraph (pdf 89 L): 「月厌[?]丑」 — the character between 厌 and 丑 is broken (presumably 在). | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 33 | 1993（uncertain #32） | 1993-10-29 时辰 printed like 「城子」 and 1993-10-13 like 「认子」 — odd first glyphs, readings uncertain. | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 34 | 1993（uncertain #33） | 己/已/巳 hard to distinguish; transcribed by appearance (正月 「月刑在己，月害在己」, 六月 「月厌在己」). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 35 | 1994（uncertain #34） | 1994 header: 坐煞在「王」癸 — printed glyph looks like 王 (intended 壬); transcribed as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 36 | 1994（uncertain #35） | 巳/已/己 in paragraph texts are hard to distinguish in this font; 月害在己 (正月) and 月厌在己 (六月) look like 己; 月破在巳 (十月) looks like 已 | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 37 | 1994（uncertain #36） | 1994-04-05 农历 second char and 干支 stem are broken; 1994-04-07 五行 faded | 据本书他处读定：读作清明辰，与推算 08:31 合 |
-| 38 | 1994（uncertain #37） | 1995-01-20 节气 cell badly printed; read as 大寒亥 from outline | 据本书他处读定：读作大寒亥，与推算 21:00 合 |
-| 39 | 1994（uncertain #38） | 十一月 paragraph: 月厌在 followed by a blank space (branch not printed) | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 40 | 1995（uncertain #39） | 巳/已/己 in paragraph texts are hard to distinguish in this font; transcribed as they look (e.g. 正月 月刑在己/月害在己, 七月 劫煞在己, 十一月 劫煞在己, 十月 甲巳方) | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 41 | 1995（uncertain #40） | 1995-08-17 末伏: first char read as 末 at high zoom (top stroke longer) | 据本书他处核定：不误（末伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例） |
-| 42 | 1995（uncertain #41） | 1995 五月 paragraph prints 天德在丙合在辛 (where 月德 expected) — transcribed as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 43 | 1996（uncertain #42） | 1996 header prints 灾煞在午午 (doubled 午) — transcribed as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 44 | 1996（uncertain #43） | 巳/已/己 in paragraph texts are hard to distinguish; transcribed as they look | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 45 | 1996（uncertain #44） | 1996-06-15 农历 三十 partly broken but legible | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 46 | 1996（uncertain #45） | 1996-07-23 中伏 placed one row below the 4th 庚 day (7-22 庚申), probably because the 7-22 节气 cell holds 大暑亥 | 据本书他处改作 1996-07-22（庚申）：本书其余年份三伏按夏至后第三、四庚日、立秋后第一庚日排，此处差一庚或错一日 |
-| 47 | 1997（uncertain #46） | 1997 正月 title prints 王寅 (for 壬寅) — transcribed as printed | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 48 | 1997（uncertain #47） | 十一月 paragraph: 月厌在 followed by a broken/partial glyph (looks like the top of 子) and no comma — transcribed as [?] | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 49 | 1997（uncertain #48） | 1997-04-04 五行 水 faintly printed but legible (no diff) | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 50 | 1997（uncertain #49） | 巳/已/己 in paragraph texts are hard to distinguish; transcribed as they look | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 51 | 1998（uncertain #50） | 1998 闰五月 title prints 戊午 (same as 五月); lunar-javascript labels the leap month 己未 — title transcribed as printed | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 52 | 1998（uncertain #51） | 1998-03-27 建除 broken/faint, cannot be read (expected 破) | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 53 | 1998（uncertain #52） | 巳/已/己 in paragraph texts are hard to distinguish; transcribed as they look | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 54 | 1999（uncertain #53） | 1999 正月 paragraph: '月刑在己，月害在己' — glyph looks like 己 (open), elsewhere the font prints 巳 closed (e.g. 十月 '甲巳方'); context implies 巳; transcribed as seen | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 55 | 1999（uncertain #54） | 1999-08-16 节气 cell: reads 未伏 (末伏 intended; 末/未 hard to distinguish at scan resolution) | 据本书他处核定：不误（末伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例）；「未伏」读作末伏（末、未字形） |
-| 56 | 1999（uncertain #55） | 1999-06-06 节气 cell '芒种午': right edge of the 节气 column is clipped by the scan; last char partly cut | 据本书他处读定：读作芒种午，与推算 11:09 合 |
-| 57 | 1999（uncertain #56） | 1999-12-07 节气 cell prints only '大雪' with no 时辰 (cell not clipped) | 据本书他处读定：读作大雪亥，与推算 21:47 合 |
-| 58 | 1999（uncertain #57） | 1999-12-22 冬至: book 申, expected 巳(09:56); note astronomical 1999 December solstice was 22 Dec 07:44 UTC = 15:44 Beijing (申), so the book may be right and the reference wrong | 据本书他处核定：不误（书印冬至申与推算 15:43 相合；旧参考值误取上年冬至，已重算） |
-| 59 | 2000（uncertain #58） | 2000 正月 paragraph '月刑在己，月害在己': glyph looks like 己 (context implies 巳); transcribed as seen | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 60 | 2000（uncertain #59） | 2000-08-10 节气 cell reads 未伏 (末伏 intended; 末/未 indistinct) | 据本书他处核定：不误（末伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例）；「未伏」读作末伏（末、未字形） |
-| 61 | 2000（uncertain #60） | 2000-04-05 节气 cell '寒食' is printed on the day after 清明 (04-04) | 两说并存：本书寒食一律印在清明次日；B007《协纪辨方书》卷三十三引《荆楚记》寒食在冬至后一百零五日、清明前二日，B083《择吉术》、B081《中华择吉》作清明前一二日。现行「今日」页寒食随 lunar-javascript（清明前一日） |
-| 62 | 2000（uncertain #61） | 2000-12-21 冬至: book 亥, expected 申(15:43); astronomical 2000 December solstice was 21 Dec 13:37 UTC = 21:37 Beijing (亥), so the book appears right and the reference 冬至 time looks off (same pattern as 1999) | 据本书他处核定：不误（书印冬至亥与推算 21:37 相合；旧参考值误取上年冬至，已重算） |
-| 63 | 2000（uncertain #62） | 2000 八月 paragraph has '宜修造东方' and '月害在辰' (1999 八月 has 东北方 / 月害在戌) — read clearly, transcribed as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 64 | 2000（uncertain #63） | 2000 十月 paragraph has '月害在甲' (1999 十月 has 月害在申) — read clearly, transcribed as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 65 | 2001（uncertain #64） | year header: '五行属自腊金' — printed 自 (白腊金 intended); punctuation missing in '五日得辛太岁在巳', '劫煞在寅灾煞在卯', '大利南北不利东西' as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 66 | 2001（uncertain #65） | 2001 正月 paragraph '月刑在己，月害在己': glyph looks like 己 (context implies 巳); transcribed as seen | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 67 | 2001（uncertain #66） | 2001 二月 paragraph reads '月德在甲合在乙' (other years: 合在己) — read clearly | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 68 | 2001（uncertain #67） | 2001 六月 paragraph gives 七月 values ('月建在申，月破在寅，月厌在辰，月刑在寅，月害在亥，劫煞在巳，灾煞在午，月煞在未') — read clearly, transcribed as printed | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 69 | 2001（uncertain #68） | 闰四月 title month 干支 printed 癸巳 (same as 四月); expected file labels 闰四月 as 甲午 | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 70 | 2001（uncertain #69） | 2001-08-15 节气 cell reads 未伏 (末伏 intended) | 据本书他处核定：不误（末伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例）；「未伏」读作末伏（末、未字形） |
-| 71 | 2001（uncertain #70） | 2001-06-21 夏至: book 卯, expected 申(15:37); astronomical 2001 June solstice 21 Jun 07:38 UTC = 15:38 Beijing (申), so the book's 卯 looks wrong here | 无从核定：本书印卯时，推算 15:37 申时；已看 B013《鳌头》卷二万年历（只 1864–1923）、B007《协纪》年表，均无本年交节时刻可对；按推算看是书误 |
-| 72 | 2001（uncertain #71） | 2001-12-22 冬至: book 寅, expected 亥(21:37); astronomical 2001 December solstice 21 Dec 19:21 UTC = 22 Dec 03:21 Beijing (寅), so the book appears right and the reference 冬至 time looks off (same pattern as 1999, 2000) | 据本书他处核定：不误（书印冬至寅与推算 03:21 相合；旧参考值误取上年冬至，已重算） |
-| 73 | 2002（uncertain #72） | 2002 正月 paragraph '月刑在己，月害在己': glyph looks like 己 (context implies 巳); transcribed as seen | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 74 | 2002（uncertain #73） | 2002 五月 paragraph has doubled '方' across the line break ('宜乾丙辛方 / 方，月建在午') — transcribed as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 75 | 2002（uncertain #74） | 2002 十月 paragraph '宜乙廖甲巳方' — 廖 printed for 庚 (read clearly) | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 76 | 2002（uncertain #75） | 2002 十一月 paragraph '天德在巽丁' (other years: 天德在巽) — read clearly; '月厌在' followed by damaged character (子 expected) | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 77 | 2002（uncertain #76） | 2002 十二月 paragraph '十二月天道兑' — 行 omitted in print | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 78 | 2002（uncertain #77） | 2002 初伏 placed on 07-21 (third 庚 day not counting the 夏至 day 06-21 庚申), whereas 2000 初伏 07-11 counts the 夏至 day 06-21 庚戌 — book is internally inconsistent on this convention | 两说并存：本书 2000 年初伏数入夏至当日（庚日），2002 年不数；通行「夏至后第三庚」不数夏至当日，本书多数年份同通行 |
-| 79 | 2002（uncertain #78） | 2002-11-22 小雪: book 酉, expected 戌(19:53); astronomical time ~19:54 Beijing is 戌, so the book's 酉 looks wrong | 无从核定：本书印酉时，推算 19:53 戌时；已看 B013《鳌头》卷二万年历（只 1864–1923）、B007《协纪》年表，均无本年交节时刻可对；按推算看是书误 |
-| 80 | 2002（uncertain #79） | 2002-12-22 冬至: book 巳, expected 寅(03:21); astronomical 2002 December solstice 22 Dec 01:14 UTC = 09:14 Beijing (巳), so the book appears right; the reference 冬至 time equals the previous year's 冬至 (same pattern as 1999–2001) | 据本书他处核定：不误（书印冬至巳与推算 09:14 相合；旧参考值误取上年冬至，已重算） |
-| 81 | 2003（uncertain #80） | year header: punctuation missing in '七日得辛太岁在未' and '劫煞在申灾煞在酉' as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 82 | 2003（uncertain #81） | 2003 正月 paragraph '月刑在己，月害在己': glyph looks like 己 (context implies 巳); transcribed as seen | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 83 | 2003（uncertain #82） | 2003 四月 paragraph '天德辛合在丙' (在 omitted) as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 84 | 2003（uncertain #83） | 2003 九月 paragraph '天德在月德在丙' as printed (other years: 天德月德在丙) | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 85 | 2003（uncertain #84） | 2003 十月 paragraph '月破在己' printed open 己 (月破 for 亥月 would be 巳) | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 86 | 2003（uncertain #85） | book month titles 十月 癸亥 and 十二月 乙丑 differ from the reference file's month labels (十月 壬戌, 十二月 甲子); the book's values are the traditional ones; not a day-table diff | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 87 | 2003（uncertain #86） | 2003-03-21 春分: book 巳, expected 辰(08:59); astronomical 00:59 UTC = 08:59 Beijing is 辰, so the book's 巳 looks wrong | 两说并存：本书印巳时；推算（lunar-javascript 1.7.7）08:59 辰时，距时辰交界 1 分钟，历算口径或取整不同即可差一辰 |
-| 88 | 2003（uncertain #87） | 2003-12-22 冬至: book 申, expected 巳(09:14); astronomical 2003 December solstice 22 Dec 07:04 UTC = 15:04 Beijing (申), so the book appears right; the reference 冬至 time equals the previous year's 冬至 (same pattern as 1999–2002) | 据本书他处核定：不误（书印冬至申与推算 15:03 相合；旧参考值误取上年冬至，已重算） |
-| 89 | 2004（uncertain #88） | Throughout: in paragraphs and 节气 cells the book prints a glyph that looks like 己 where 巳 is meant (e.g. 月刑在己, 劫煞在己, 霜降己); transcribed as 己. Day-table 干支 column prints 巳 distinctly. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 90 | 2004（uncertain #89） | Year header 劫煞在己 - same 己/巳 glyph question. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 91 | 2004（uncertain #90） | 2004-10-08 寒露卯: 卯 faint, read as 卯. | 据本书他处读定：读作寒露卯，与推算 06:49 合 |
-| 92 | 2004（uncertain #91） | 2004-11-07 立冬己: faint print. | 据本书他处读定：读作立冬巳，与推算 09:58 合 |
-| 93 | 2004（uncertain #92） | Punctuation: the book uses both ，and a small 、/· mark; transcribed as seen at 3x zoom. | 据本书他处读定：体例说明（标点、用字），不改字 |
-| 94 | 2005（uncertain #93） | Paragraphs again print 己 where 巳 is meant (月刑在己, 月建在己, 劫煞在己, 月破在己); month titles 四月大 辛己 likewise; transcribed as printed. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 95 | 2005（uncertain #94） | 2005-12-02 吉日 cell has a faint smudge; judged not a printed 吉. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 96 | 2006（uncertain #95） | Paragraphs print 己 where 巳 is meant (月刑在己, 月建在己, 劫煞在己, 月破在己, 月厌在己); month title 四月小 癸己 likewise; transcribed as printed. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 97 | 2006（uncertain #96） | p192 left table is faint; 星期 column partly light but values agree with expected. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 98 | 2007（uncertain #97） | 2007-04-05 忌宜 cell printed faintly; read as 忌葬埋. | 据本书他处读定：读作「忌葬／忌葬埋」（本书忌宜栏只此两种标注；该日值斗宿，合本书「吉日逢斗井加忌葬」通例） |
-| 99 | 2007（uncertain #98） | 2007-08-14 节气-column cell reads 未伏 (top stroke shorter, i.e. 未); probably intended 末伏. | 据本书他处核定：不误（末伏合「夏至后第三庚初伏、第四庚中伏、立秋后第一庚末伏」，本书 1984–2010 三伏通例）；「未伏」读作末伏（末、未字形） |
-| 100 | 2007（uncertain #99） | Paragraphs print 己 where 巳 is meant; month title 四月小 乙己; year header 岁破在己月; transcribed as printed. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 101 | 2008（uncertain #100） | 2009-01-20 节气 cell: 大寒 legible, the 时辰 branch is too faint to read. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 102 | 2008（uncertain #101） | 2008-07-22 节气 cell: second character is a defective glyph (looks like 神); read as intended 大暑酉. | 据本书他处改作「大暑酉」：本书节气栏同年依次印小暑、（此）、立秋，此处名误 |
-| 103 | 2009（uncertain #102） | Paragraphs: the branch written 己 in e.g. 月刑在己/月害在己 (正月), 劫煞在己 (三月, 七月, 十一月), 月厌在己 (六月), 月破在己 (十月) - the print does not clearly distinguish 己/已/巳; transcribed as 己 as it appears (intended 巳). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 104 | 2009（uncertain #103） | 五月 paragraph last words: printed glyph looks like 迴 (宜迴之), probably a broken/misprinted 避; transcribed 迴[?]. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 105 | 2009（uncertain #104） | 正月 2009-02-19 忌宜 cell: small print, read as 忌葬埋 (third glyph 埋 fairly clear at 7x zoom). | 据本书他处读定：读作「忌葬／忌葬埋」（本书忌宜栏只此两种标注；该日值井宿，合本书「吉日逢斗井加忌葬」通例） |
-| 106 | 2009（uncertain #105） | 八月 2009-10-17 吉日 cell: a small stroke like 丶 - taken as a speck, not a mark. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 107 | 2009（uncertain #106） | 十二月 2010-01-15/01-16 忌宜 cells: faint grey smudges (01-16 looks like a ghost of a character, probably show-through); not recorded as marks. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 108 | 2009（uncertain #107） | 十二月 2010-02-04 吉日 cell: small dash speck; not recorded as a mark. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日合格 |
-| 109 | 2009（uncertain #108） | 七月 paragraph 月煞在未: glyph could be read 末; transcribed 未. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 110 | 2010（uncertain #109） | Paragraph branch glyphs 己/巳 transcribed as printed where distinguishable (e.g. 二月 合在巳/坤甲巳 clearly printed 巳 for 己; 四月 月建在己 printed 己-like for 巳; header 岁刑在巳月 vs 岁害在己月). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 111 | 2010（uncertain #110） | 三月 2010-04-20 节气: last glyph read as 申 (box with inner strokes); could conceivably be 中 - either way not 午. | 无从核定：本书印申时，推算 12:29 午时；已看 B013《鳌头》卷二万年历（只 1864–1923）、B007《协纪》年表，均无本年交节时刻可对；按推算看是书误 |
-| 112 | 2010（uncertain #111） | 三月 2010-04-17 天星: printed glyph looks like 抑 (poorly printed 柳). | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 113 | 2010（uncertain #112） | 正月 2010-03-12 吉日 cell and 五月 2010-06-30 吉日 cell: small dot specks, not marks. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 114 | 2010（uncertain #113） | 六月 2010-07-13 忌宜 cell: faint smudge; 2010-07-31 节气 cell: a short vertical stroke; neither recorded as content. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 115 | 2010（uncertain #114） | 五月 2010 星期 column: left edges of several glyphs clipped by print, values still clear. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 116 | 2011（uncertain #115） | Paragraph branch glyphs 己/巳 transcribed as printed (e.g. 二月 合在巳 but 坤甲己; 六月 合在巳 and 月厌在巳 but 甲己方). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 117 | 2011（uncertain #116） | 三月 2011-04-14 row: 干支 (己亥) and 五行 (木) printed very faint but legible; no diff recorded. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 118 | 2011（uncertain #117） | 正月 2011-02-19 节气: printed 水雨辰 (characters transposed), top of glyphs slightly cut but order clear. | 据本书他处改作「雨水辰」：本书节气栏同年依次印立春、（此）、惊蛰，此处名误 |
-| 119 | 2011（uncertain #118） | 二月 2011-03-12 and 2011-04-02 rows: small dots in 吉日/忌宜 area, taken as specks. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 120 | 2012（uncertain #119） | Paragraph branch glyphs 己/巳 transcribed as printed (正月 刑在己 vs 害在巳 etc.). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 121 | 2012（uncertain #120） | 四月 title month 干支 printed 乙巳 while the expected file labels this month 甲辰 (title, not a table cell; noted only). | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 122 | 2012（uncertain #121） | 十一月 2013-01-02 星期: only a single horizontal stroke (一) is printed; could be a 三 with two strokes lost, but as printed it reads 一. | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 123 | 2012（uncertain #122） | 十一月 2013-01-05 节气: printed 小寒 with no branch; the branch may have been lost in the broken right edge of the column. | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 124 | 2012（uncertain #123） | 十一月 2012-12-21 节气: 冬至戌, the 戌 glyph partly broken but identifiable. | 据本书他处核定：不误（书印冬至戌与推算 19:11 相合；旧参考值误取上年冬至，已重算） |
-| 125 | 2012（uncertain #124） | 四月 2012-05-05 节气: last glyph looks like 己 (open top-left), i.e. 立夏己 for 立夏巳. | 据本书他处读定：读作立夏巳，与推算 10:19 合 |
-| 126 | 2012（uncertain #125） | 九月 2012-10-15 忌宜 and 十二月 2013-01-12 忌宜: small specks, not marks. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 127 | 2013（uncertain #126） | 正月 paragraph reads 天德在合在壬 as printed (the 丁 of 天德在丁 is missing); transcribed verbatim. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 128 | 2013（uncertain #127） | 四月 2013-05-21 节气: branch glyph broken (right part missing); read as 小满卯. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 129 | 2013（uncertain #128） | 三月 2013-05-01 公历: printed 五月 with no visible day numeral 1 (only a speck); recorded as glyph defect. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 130 | 2013（uncertain #129） | 三月 2013-04-13 天星: printed glyph looks like 抑 (as in 2010-04-17), intended 柳. | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 131 | 2013（uncertain #130） | 十一月 2013-12-17 干支: printed 丁己 (open 己 glyph) for 丁巳. | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 132 | 2013（uncertain #131） | Paragraph branch glyphs 己/巳 transcribed as printed (e.g. 三月 劫煞在巳, 十月 月破在巳, 四月 月建在巳 in this year vs 己 in other years). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 133 | 2014（uncertain #132） | 2015-01-20 天星: cell smudged; reads as 翌 (=翼) but not fully certain. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 134 | 2016（uncertain #133） | 2016-12-21 节气: branch after 冬至 is partly broken; read as 酉 (could be another branch, but not 午). | 据本书他处核定：不误（书印冬至酉与推算 18:44 相合；旧参考值误取上年冬至，已重算） |
-| 135 | 2016（uncertain #134） | 2017-01-20 节气: very faint; read as 大寒卯. | 据本书他处读定：读作大寒卯，与推算 05:23 合 |
-| 136 | 2019（uncertain #135） | Throughout: 己/已/巳 are hard to distinguish in this typeface; in paragraphs I transcribed what the glyph looks like (e.g. 正月 '月刑在己', 十月 '月破在己', header '岁破在己月'), and 干支 cells were read as the expected branch unless clearly otherwise. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 137 | 2019（uncertain #136） | Book consistently prints 咀 for 觜 and a glyph looking like 翌 for 翼 in the 天星 column; recorded as glyph diffs on every such row. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 138 | 2019（uncertain #137） | 08-23 节气 cell is blurred, reads 处暑酉 (looks like '处并酉'). | 据本书他处读定：按节气次序与推算读出 |
-| 139 | 2020（uncertain #138） | Book prints 咀 for 觜 and a 翌-like glyph for 翼 in the 天星 column; recorded as glyph diffs on every such row. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 140 | 2020（uncertain #139） | 闰四月 title printed with 辛巳 (same as 四月); expected file names this month 壬午 (month ganzhi by solar term) - title recorded as printed, not counted as a cell diff. | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 141 | 2020（uncertain #140） | 07-06 节气 blurred, read 小暑子 (looks like '小并子'). | 据本书他处读定：按节气次序与推算读出 |
-| 142 | 2021（uncertain #141） | Book prints 咀 for 觜 and a 翌-like glyph for 翼 in the 天星 column; recorded as glyph diffs on every such row. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 143 | 2021（uncertain #142） | 02-14 天星 cell blotched (reads like 虏/房); taken as 房 = expected, not recorded as diff. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 144 | 2021（uncertain #143） | 03-21 五行 looks like 本 (likely 木 with print defect). | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 145 | 2021（uncertain #144） | 05-05 节气 reads 立夏未 (未/末 ambiguous at print resolution). | 据本书他处读定：按节气次序与推算读出 |
-| 146 | 2022（uncertain #145） | Book prints 咀 for 觜 and a 翌-like glyph for 翼 in the 天星 column; recorded as glyph diffs on every such row. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 147 | 2022（uncertain #146） | 08-07 节气 reads 立秋皮; likely a defective 戌. | 据本书他处读定：按节气次序与推算读出 |
-| 148 | 2022（uncertain #147） | 08-23 节气 blurred, read 处暑午 (looks like '处并午'). | 据本书他处读定：按节气次序与推算读出 |
-| 149 | 2022（uncertain #148） | 12-01 农历 cell blotted (looks like 戊/八 with an ink blot); taken as 八 = expected 初八, not recorded as diff. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 150 | 2023（uncertain #149） | Book prints 咀 for 觜 and a 翌-like glyph for 翼 in the 天星 column; recorded as glyph diffs on every such row. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 151 | 2023（uncertain #150） | 二月/闰二月 titles both print 乙卯; expected file names 二月 甲寅 and 闰二月 乙卯 (month ganzhi by solar term) - titles recorded as printed, not counted as cell diffs. | 两说并存：本书月干支按农历月＋五虎遁（闰月沿用本月干支）；lunar-javascript 按节气月给干支。本书 742 个月标题与五虎遁相合 738/742 |
-| 152 | 2023（uncertain #151） | 05-19 吉日 cell is covered by an ink blot - cannot tell whether a 吉 is printed underneath (recorded as '[?]'). | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 153 | 2023（uncertain #152） | 08-08 节气 faint, read 立秋丑; 09-08 节气 faint, read 白露卯; 12-07 节气 faint, read 大雪酉 (last glyph could also be read as 己). | 据本书他处读定：按节气次序与推算读出 |
-| 154 | 2023（uncertain #153） | 02-23 吉日 cell has a tiny faint mark; judged a speck, not 吉. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」） |
-| 155 | 2024（uncertain #154） | 2024-03-05 星期: printed 「一」 (expected 二); the 星期 column is faintly printed, may be a 二 with lost top stroke | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 156 | 2024（uncertain #155） | 2024-05-05 节气 「立夏辰」: last character clipped by the frame | 据本书他处读定：读作立夏辰，与推算 08:10 合 |
-| 157 | 2024（uncertain #156） | 2024-12-21 节气 「冬至酉」: last character clipped by the frame; looks like 酉, not 午 | 据本书他处核定：不误（书印冬至酉与推算 17:20 相合；旧参考值误取上年冬至，已重算） |
-| 158 | 2024（uncertain #157） | 2024-07-08 农历: printed 「二」 (same as previous row), expected 初三 (三) | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 159 | 2024（uncertain #158） | 己/已/巳 and 未/末 are not reliably distinguishable at scan resolution in paragraphs; transcribed as they look | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 160 | 2024（uncertain #159） | 2024-05-25 干支 己丑 and 2024-06-14 己酉, 2024-07-24 己丑, 2024-10-12 己酉, 2024-10-22 己未, 2024-12-21 己未, 2025-01-10 己卯: first character looks like 已 (minor glyph, not listed as diffs) | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 161 | 2025（uncertain #160） | 2026-01-29 农历: printed 「十」 (expected 十一); 农历 column is faint here, a 一 could be lost | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 162 | 2025（uncertain #161） | 2025-07-01 农历: printed 「六」 (same as previous row), expected 初七 | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 163 | 2025（uncertain #162） | 2025-05-21 节气 「小满丑」, 2025-11-22 「小雪巳」: last character partly clipped by frame | 据本书他处读定：读作小满丑，与推算 02:54 合 |
-| 164 | 2025（uncertain #163） | 己/已/巳 in paragraphs transcribed as they look (mostly 已) | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 165 | 2025（uncertain #164） | 2025-11-27/28 and 2026-01-26/27 五行: printed like 七 (probably damaged 土) | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 166 | 2026（uncertain #165） | 2027-01-10 吉日 cell: a solid dot, probably a print speck, not recorded as a mark | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 167 | 2026（uncertain #166） | 2026-02-17 建除: 成 faintly printed (looks like 戒), counted as matching | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 168 | 2026（uncertain #167） | 2026-05-03 干支 printed 「丁城」 (expected 丁丑) | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 169 | 2026（uncertain #168） | 2027-01-23 天星 printed 「明」 (expected 胃) | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 170 | 2026（uncertain #169） | 己/已/巳 in paragraphs transcribed as they look (mostly 已) | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 171 | 2027（uncertain #170） | 2027-04-20 节气 「谷雨申」 and 2027-09-23 「秋分未」: last character partly clipped by frame | 据本书他处读定：读作谷雨申，与推算 15:17 合 |
-| 172 | 2027（uncertain #171） | 2027-06-03 建除: printed like 戚, taken as 成 | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 173 | 2027（uncertain #172） | 己/已/巳 in paragraphs transcribed as they look (mostly 已) | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 174 | 2028（uncertain #173） | 2028-07-03 干支 printed like 「已居」 (expected 己丑) | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 175 | 2028（uncertain #174） | 2028-12-05 农历 「一十」: probably 二十 with faded top stroke | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 176 | 2028（uncertain #175） | 2028-11-27/28 五行: printed like 七 (probably damaged 土) | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 177 | 2028（uncertain #176） | 己/已/巳 in paragraphs transcribed as they look (mostly 已) | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 178 | 2029（uncertain #177） | Font does not distinguish 巳/已/己 (paragraphs and 干支 column); transcribed by meaning: 巳 for a branch, 己 for a stem (二月/十月 '合在己' print a closed 已-like shape). Not flagged as diffs. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 179 | 2029（uncertain #178） | Periods inside paragraphs ('月刑在巳.劫煞', '月破在亥.月厌', '月破在子.月厌') are printed as a dot instead of a comma; kept as '.'. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 180 | 2030（uncertain #179） | Font does not distinguish 巳/已/己; transcribed by meaning (巳 branch, 己 stem); not flagged. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 181 | 2030（uncertain #180） | p380 L paragraph: '丙辛方' — 辛 is blotted and could read 平. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 182 | 2030（uncertain #181） | p385 L paragraph: last '月煞在未' — glyph smudged, reads like 天/禾; marked 未[?]. | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」） |
-| 183 | 2030（uncertain #182） | p385 L 12-16 天星: glyph damaged, unreadable (expected 危). | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 184 | 2031（uncertain #183） | Font does not distinguish 巳/已/己; transcribed by meaning (巳 branch, 己 stem); not flagged. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 185 | 2031（uncertain #184） | p392 L 12-07 节气: final glyph clipped; recorded as printed (中). | 据本书他处读定：按节气次序与推算读出 |
-| 186 | 2032（uncertain #185） | Font does not distinguish 巳/已/己; transcribed by meaning (巳 branch, 己 stem); not flagged. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 187 | 2032（uncertain #186） | p397 R title reads 六月小 although 30 days are printed; transcribed as printed. | 据本书他处改作「六月大」：本表印 30 行（农历一至三十） |
-| 188 | 2033（uncertain #187） | Font does not distinguish 巳/已/己 in most places; transcribed by meaning (巳 branch, 己 stem) except where the shape is unmistakable (四月 title 丁己). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 189 | 2033（uncertain #188） | p404 R 07-07 节气 '小暑丑' and 07-22 '大暑戌': 暑 badly printed (fragmentary) but the reading is clear from context. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 190 | 2033（uncertain #189） | p405 L garbled row (08-20/08-21): overprinted characters only partly legible; values given as best read. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 191 | 2033（uncertain #190） | p403 L 04-27 天星 and p406 R 10-29 五行: fragments only, unreadable. | 据本书他处补读：按前后日连续推得该格（推算值见逐日表），字迹本身不可辨 |
-| 192 | 2034（uncertain #191） | Whole year: the font's 己/已/巳 shapes are hard to tell apart at scan resolution; paragraph text transcribes 巳 where a branch is meant and 己 where a stem is meant, except where the printed glyph is clearly a different character (八月 '合在已' and 十月 '天德在已', where 乙 is intended). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 193 | 2034（uncertain #192） | 正月 paragraph: '月刑在巳' printed as a broken glyph (looks like 匚); '月煞在丑' 丑 printed like 王 — transcribed as intended. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 194 | 2034（uncertain #193） | 十一月 paragraph: '宜巽壬了方' — 了 as printed (丁 intended; same misprint recurs in 2037); '月刑在卯' 卯 partly broken — transcribed as intended. | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 195 | 2034（uncertain #194） | 2034-12-19 五行 cell printed like 上 (broken 土), recorded as glyph diff. | 据本书他处改作推算值：已作逐格误印登记，结论见本表「逐日」节同日条 |
-| 196 | 2035（uncertain #195） | 2035-02-13 五行 cell: ink almost entirely dropped out, only a faint stroke (consistent with 火 but not legible). | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 197 | 2035（uncertain #196） | 2035-02-20 五行 cell: ink dropped out, only a dot visible (expected 木); not legible. | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 198 | 2035（uncertain #197） | Whole year: 己/已/巳 glyphs are hard to tell apart; paragraph text uses 巳 for branches and 己 for stems except where the printed glyph clearly stands for another character (十二月 '合在已' where 乙 is intended). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 199 | 2035（uncertain #198） | 正月 paragraph: '月刑在巳' and '月煞在丑' glyphs printed broken; transcribed as intended. '宜于壬丙辛方' 于 is as printed (丁 intended). | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 200 | 2035（uncertain #199） | 2035-12-22 节气 printed 冬至巳 (expected 寅); 2034 also had 冬至 at a different 时辰 — the book's 冬至 hours look systematically different in these two years. | 据本书他处核定：不误（书印冬至巳与推算 09:30 相合；旧参考值误取上年冬至，已重算） |
-| 201 | 2036（uncertain #200） | Whole year: 己/已/巳 glyphs hard to tell apart; paragraphs use 巳 for branches and 己 for stems except where the printed glyph clearly stands for another character (四月 '合在已' for 乙; 九月 '合在已' for 辛). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 202 | 2036（uncertain #201） | 冬至 时辰 differs from lunar-javascript again (2036-12-21 book 申, expected 巳) — third year in a row (2034 寅/亥, 2035 巳/寅). | 据本书他处核定：不误（书印冬至申与推算 15:12 相合；旧参考值误取上年冬至，已重算） |
-| 203 | 2037（uncertain #202） | Whole year: 己/已/巳 glyphs hard to tell apart; paragraphs use 巳 for branches and 己 for stems except where the printed glyph clearly stands for another character (十月 '天德在已' where 乙 is intended). | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 204 | 2037（uncertain #203） | 冬至 时辰 differs again: 2037-12-21 book 亥, expected 申(15:12). Other 节气 hours in 2037 agree. | 据本书他处核定：不误（书印冬至亥与推算 21:07 相合；旧参考值误取上年冬至，已重算） |
-| 205 | 2038（uncertain #204） | Whole year: 己/已/巳 glyphs hard to tell apart; paragraphs use 巳 for branches and 己 for stems. 2038-03-17 干支 is clearly printed 癸己 (open top) and is listed as a diff. | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 206 | 2038（uncertain #205） | 2038-08-31 节气 cell: faint broken marks, illegible, possibly show-through; not recorded as a 节气 (expected none that day). | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 207 | 2038（uncertain #206） | 冬至 时辰 differs again: 2038-12-22 book 寅, expected 亥(21:07); also 2038-11-07 the 节气 cell reads 冬至申 where 立冬申 is expected (name misprint, hour agrees). | 据本书他处核定：不误（书印冬至寅与推算 03:02 相合；旧参考值误取上年冬至，已重算） |
-| 208 | 2039（uncertain #207） | 己/已/巳 are not reliably distinguishable in this typeface; header and paragraphs transcribed with 已 where the glyph looks open (e.g. 月刑在已, 合在已, 已未年); the intended characters are 巳 or 己 by context | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 209 | 2040（uncertain #208） | 己/已/巳 are not reliably distinguishable in this typeface; transcribed as the glyph appears (e.g. 合在已 vs 坤甲己); intended characters follow context | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 210 | 2040（uncertain #209） | 2040-07-10 忌宜: cell text broken/faint, fragments look like 忌葬 but not certain (吉 in 吉日 is clear) | 据本书他处读定：读作「忌葬／忌葬埋」（本书忌宜栏只此两种标注；该日值尾宿，不在斗井，与通例不合，仍照印读） |
-| 211 | 2040（uncertain #210） | 2040-03-31 时辰: ink blot over the cell; looks like 壬子 (= expected) but not legible with certainty | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 212 | 2040（uncertain #211） | 2040 六月 paragraph: '天德月德在申' and '宜甲已方' read from faint print; 申 (for 甲) appears as printed | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
-| 213 | 2041（uncertain #212） | 己/已/巳 are not reliably distinguishable in this typeface; transcribed as the glyph appears; intended characters follow context | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 214 | 2041（uncertain #213） | 2041-04-30 / 05-01 忌宜: very faint marks, not readable as text; treated as blank | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 215 | 2042（uncertain #214） | 己/已/巳 are not reliably distinguishable in this typeface; transcribed as the glyph appears; intended characters follow context | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 216 | 2042（uncertain #215） | 2042-02-20 忌宜 contains a printed 六 (stray type?), 2042-06-19 忌宜 a 五/丑-like fragment, 2042-10-14/15 faint fragments: treated as stray marks, not as 忌宜 entries | 据本书他处核定：污点或透印，不计作标注（本书吉日栏只印「吉」、忌宜栏只印「忌葬／忌葬埋」）；按作者选法（selection_fit E）该日不合格 |
-| 217 | 2042（uncertain #216） | 2042-02-25 星期 reads 三 (distorted glyph); could be a damaged 二 | 据本书他处读定：见本条读法（印面残损，按前后文与推法读出） |
-| 218 | 2043（uncertain #217） | 己/已/巳 are not reliably distinguishable in this typeface; transcribed as the glyph appears; intended characters follow context | 据本书他处读定：作地支读巳、作天干读己（本书 p98 六十甲子表、p362 纪月干支表中同一字形分别作巳、己；年首、月首地支位置按定局 month_canon） |
-| 219 | 2043（uncertain #218） | 2043-04-05 节气: 清明 followed by a faint, illegible 时辰 character (expected 卯) | 据本书他处读定：读作推算值（本书前后日按序连续），不算误印 |
-| 220 | 2043（uncertain #219） | 2043 六月 paragraph: '灾煞在西' read as 西 (could be a weakly printed 酉) | 据本书他处改作定局文：月首见同月 60 年定局（month_canon），年首见第四节推法与 B007 年表；照印异文已记 text_variants／年首 mismatch |
+| 1 | 1984（jiri.json uncertain #0） | （1984）体例：段落中巳、已、己字形难分，按文义录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 2 | 1984（jiri.json uncertain #1） | （1984）农历栏「十」字淡印似「一」或点（如五月十一至二十、十二月十一至十九），读法无歧义，未登记 | 据本书他处读定：按前后日农历日序连读，与推算同，不算误印 |
+| 3 | 1984（jiri.json uncertain #2） | 1984-02-26 至 03-01 农历印似「十五」至「十九」（「廿」头淡），已登记为字形 | 据本书他处改作「廿五」至「廿九」：本书 02-25 印廿四、03-02 印三十，日序连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 4 | 1984（jiri.json uncertain #3） | （1984）天星「亢」似「元」：只 02-03、03-30 两格清楚像元，其余 3 倍放大读亢 | 据本书他处改作「亢」：02-03、03-30 两格残笔似元，按二十八宿轮值连推；其余格本即读亢（已逐格登记，结论见本表「逐日」节同日条） |
+| 5 | 1985（jiri.json uncertain #4） | 1985 年首印「岁利在戌月」 | 据本书他处改作「岁刑在戌月」：本书 60 个年首同位置都印「岁刑在某月」；乙丑年丑刑戌，与 B007《协纪》年表岁刑同推法；「利」为「刑」之误 |
+| 6 | 1985（jiri.json uncertain #5） | （1985）段落巳己按文义录；四月标题清楚印「辛己」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；四月标题「辛己」读作辛巳，见本表「月名」节 |
+| 7 | 1985（jiri.json uncertain #6） | 1985 正月表无雨水格（雨水 1985-02-19 落在农历 1984 年十二月） | 据本书他处核定：不误。雨水印在 p20 左 1984 年十二月表 02-19（十二月三十）行，推算 1985-02-19 01:07 相合；正月表本不当有 |
+| 8 | 1986（jiri.json uncertain #7） | 1986 年首「岁刑在巳.月岁害在巳月」：巳、月之间有一点 | 据本书他处读定：读作「岁刑在巳月，岁害在巳月」，圆点是错位的标点；丙寅年寅刑巳、寅害巳，与 B007《协纪》年表同推法 |
+| 9 | 1986（jiri.json uncertain #8） | 1986-02-19 干支「甲午」的午字墨团似「竿」，未登记 | 据本书他处读定：读作甲午（前日癸巳、次日乙未，六十甲子连推），不算误印 |
+| 10 | 1986（jiri.json uncertain #9） | 1986-12-04 时辰印「戊子」，只在 3 倍图上读 | 据本书他处改作「庚子」：书印戊子可辨，日干壬按五鼠遁起庚子（已逐格登记，结论见本表「逐日」节同日条） |
+| 11 | 1986（jiri.json uncertain #10） | 1986-07-01/02、07-31、08-01 五行印木（应水），1987-01-19、01-28 印火，似成批排错；已登记 | 据本书他处改作六十甲子纳音：丙午、丁未天河水，丙子、丁丑涧下水，戊辰大林木，丁丑涧下水（已逐格登记，结论见本表「逐日」节同日条） |
+| 12 | 1987（jiri.json uncertain #11） | 1987 末伏印在 08-19 庚子（立秋 08-08 后第二个庚日）；立秋后第一庚是 08-09 庚寅 | 据本书他处改作 1987-08-09（庚寅）：本书他年末伏都取立秋后第一个庚日（如 1986-08-14、1988-08-13），此年误取第二庚；见本表「三伏」节同条 |
+| 13 | 1987（jiri.json uncertain #12） | 1988-01-01 天星「亢」左侧有污点，似「沆」，未登记 | 据本书他处读定：污点，读作亢（前日角、次日氐，二十八宿连推），不算误印 |
+| 14 | 1987（jiri.json uncertain #13） | 1987 年首「浮天空亡在，震庚」，在字后多一逗号 | 据本书他处读定：衍逗号，读作「浮天空亡在震庚」；丁年浮天空亡在震庚，与本书年首推法（甲离壬……丁震庚）及 B007《协纪》年表同 |
+| 15 | 1987（jiri.json uncertain #14） | 1987-02-17 星期格只见淡点，已登记（书印空） | 据本书他处改作「二」：前日一、次日三，七日轮转连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 16 | 1988（jiri.json uncertain #15） | 1989-01-06 建除只剩残迹，已登记（书印空） | 据本书他处改作「除」（建除顺排连推）；同行星期印三，亦已登记改作五（已逐格登记，结论见本表「逐日」节同日条） |
+| 17 | 1988（jiri.json uncertain #16） | 1988-03-07 星期格近乎空白，已登记（书印空） | 据本书他处改作「一」：前日日、次日二，七日轮转连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 18 | 1988（jiri.json uncertain #17） | 1988 年首「不利北南」后标点似分号或逗号，录作逗号 | 据本书他处读定：标点体例，不改字 |
+| 19 | 1989（jiri.json uncertain #18） | 1989 九月月首（p57 左）「月厌在」下一字残，只见下半似寅，录「寅[?]」，后无逗号 | 据本书他处读定：读作寅。九月（戌月）月厌在寅，与 60 年九月定局同（month_canon） |
+| 20 | 1989（jiri.json uncertain #19） | 1989 十月月首（p57 右）清楚印「月破在丑」（亥月月破应巳），且缺月厌 | 据本书他处改作「月破在巳，月厌在丑」：此处脱「巳，月厌在」四字，「月破在」直接接了月厌的「丑」（十月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 21 | 1989（jiri.json uncertain #20） | 1989 十二月月首（p58 右）「月建在丑」的「建在」两字残 | 据本书他处读定：读作「月建在丑」，与 60 年十二月定局同 |
+| 22 | 1989（jiri.json uncertain #21） | （1989）段落己巳难分：正月「月害在己」、十一月「劫煞在己」印开口己而义为巳；二月「合在己」「坤甲己」义即己 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 23 | 1990（jiri.json uncertain #22） | （1990）段落「月害在己」「劫煞在己」「月建在己」「月破在己」印开口己，义为巳 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 24 | 1990（jiri.json uncertain #23） | 1990 二月标题「己卯」的己似已 | 据本书他处读定：读作己卯。庚午年二月五虎遁己卯，本书逐月标题通例 |
+| 25 | 1991（jiri.json uncertain #24） | （1991）段落照形录：六月「天德合在巳」「月厌在己」，十月「宜乙庚甲巳方」「月破在己」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；六月天德合、十月修方的「巳」读己，六月月厌、十月月破的「己」读巳 |
+| 26 | 1991（jiri.json uncertain #25） | 1991-07-01 星期格似空白（只一淡点），已登记 | 据本书他处改作「一」：前日日、次日二，七日轮转连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 27 | 1992（jiri.json uncertain #26） | 1992-08-23 节气「处暑」后支字残，似卯（推算 05:10 卯时） | 据本书他处读定：1992-08-23 读作「处暑卯」，与推算 05:10 卯时 相合 |
+| 28 | 1992（jiri.json uncertain #27） | 1993-01-05 节气「小寒申」，末字被格边切去一部分 | 据本书他处读定：1993-01-05 读作「小寒申」，与推算 15:56 申时 相合 |
+| 29 | 1992（jiri.json uncertain #28） | 1992-06-20 星期格几乎空白（极淡六），登记为字形 | 据本书他处读定：读作六，与推算同（逐日表只记印淡，不算内容误） |
+| 30 | 1992（jiri.json uncertain #29） | （1992）段落照形录：正月「月刑在己，月害在己」，二月「月德合在巳」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；正月刑、害之「己」读巳，二月月德合之「巳」读己 |
+| 31 | 1993（jiri.json uncertain #30） | 1993-02-19 节气印「雨水千」，支字似「千」（疑子之残） | 两说并存：「千」读作子之残。推算雨水 1993-02-18 23:35，正是子时；按旧法子初（23 时）换日，此刻属 19 日子时，书印 19 日、子时可通；按民用零点换日则在 18 日。见本表「节气栏」同日条 |
+| 32 | 1993（jiri.json uncertain #31） | 1993 十月月首（p89 左）「月厌[?]丑」，厌、丑之间一字残（当是在） | 据本书他处读定：读作「月厌在丑」，与 60 年十月定局同 |
+| 33 | 1993（jiri.json uncertain #32） | 1993-10-29 时辰印似「城子」、10-13 印似「认子」，首字怪 | 据本书他处改作10-13「庚子」（日干丁）、10-29「壬子」（日干癸），五鼠遁起子时（已逐格登记，结论见本表「逐日」节同日条） |
+| 34 | 1993（jiri.json uncertain #33） | （1993）段落照形录：正月「月刑在己，月害在己」，六月「月厌在己」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 35 | 1994（jiri.json uncertain #34） | 1994 年首「坐煞在王癸」，王当壬 | 据他书改作「壬癸」：B007《协纪》年表甲戌年坐煞同推法；见本表「年首」节同条 |
+| 36 | 1994（jiri.json uncertain #35） | （1994）段落：正月月害在己、六月月厌在己似己，十月月破在巳似已 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 37 | 1994（jiri.json uncertain #36） | 1994-04-05 农历第二字与干支天干残；04-07 五行淡 | 据本书他处改作04-05 农历「廿五」、干支「辛酉」，04-07 五行「水」（癸亥大海水）（已逐格登记，结论见本表「逐日」节同日条） |
+| 38 | 1994（jiri.json uncertain #37） | 1995-01-20 节气格印坏，按轮廓读「大寒亥」 | 据本书他处读定：1995-01-20 读作「大寒亥」，与推算 21:00 亥时 相合 |
+| 39 | 1994（jiri.json uncertain #38） | 1994 十一月月首「月厌在」下空一格（支字未印） | 据本书他处补「子」：十一月（子月）月厌在子，与 60 年十一月定局同 |
+| 40 | 1995（jiri.json uncertain #39） | （1995）段落照形录：正月月刑在己、月害在己，七月、十一月劫煞在己，十月甲巳方 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 41 | 1995（jiri.json uncertain #40） | 1995-08-17 末伏，首字高倍放大读末（上横较长） | 据本书他处核定：不误。立秋 1995-08-08 后第一个庚日即 08-17 庚辰，合本书末伏通例 |
+| 42 | 1995（jiri.json uncertain #41） | 1995 五月月首印「天德在丙合在辛」（应是月德） | 据本书他处改作「天德在乾，月德在丙合在辛」：五月天德在乾、无合，月德丙合辛；此处脱「乾，月德在」（五月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 43 | 1996（jiri.json uncertain #42） | 1996 年首「灾煞在午午」（午字叠印） | 据本书他处读定：衍一「午」字，读作「灾煞在午」；丙子年灾煞在午，与本书年首推法及 B007《协纪》年表同 |
+| 44 | 1996（jiri.json uncertain #43） | （1996）段落巳己照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 45 | 1996（jiri.json uncertain #44） | 1996-06-15 农历「三十」略残而可辨 | 据本书他处读定：读作三十（四月大，次日五月初一），与推算同 |
+| 46 | 1996（jiri.json uncertain #45） | 1996-07-23 中伏印在第四庚（07-22 庚申）的下一行，疑因 07-22 节气格已印大暑亥 | 据本书他处改作 1996-07-22（庚申）：夏至后第四庚即 07-22；该行节气格已印「大暑亥」，中伏挤到下一行。见本表「节气栏」同日条 |
+| 47 | 1997（jiri.json uncertain #46） | 1997 正月标题印「王寅」（当壬寅） | 据本书他处读定：读作壬寅（丁丑年正月五虎遁壬寅），见本表「月名」节 |
+| 48 | 1997（jiri.json uncertain #47） | 1997 十一月月首「月厌在」下一字残（似子之上部），无逗号 | 据本书他处读定：读作子。十一月月厌在子，与 60 年十一月定局同 |
+| 49 | 1997（jiri.json uncertain #48） | 1997-04-04 五行「水」淡而可辨 | 据本书他处读定：读作水（丙子涧下水），与推算同 |
+| 50 | 1997（jiri.json uncertain #49） | （1997）段落巳己照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 51 | 1998（jiri.json uncertain #50） | 1998 闰五月标题印「戊午」（同五月）；lunar-javascript 作己未 | 两说并存：本书闰月沿用本月干支「戊午」（闰月无中气、不立月建，通书多不另标）；lunar-javascript 按节气月作「己未」。现行软件用后者 |
+| 52 | 1998（jiri.json uncertain #51） | 1998-03-27 建除残，读不出（推算破） | 据本书他处改作「破」：前日执、次日危，建除顺排连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 53 | 1998（jiri.json uncertain #52） | （1998）段落巳己照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 54 | 1999（jiri.json uncertain #53） | 1999 正月「月刑在己，月害在己」印开口己，他处如十月「甲巳方」印闭口巳；按文义当巳 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 55 | 1999（jiri.json uncertain #54） | 1999-08-16 节气格读「未伏」（末、未难分） | 据本书他处核定：读作末伏，不误。立秋 1999-08-08 后第一个庚日即 08-16 庚子 |
+| 56 | 1999（jiri.json uncertain #55） | 1999-06-06 节气「芒种午」，格右边被扫描切去，末字残 | 据本书他处读定：1999-06-06 读作「芒种午」，与推算 11:09 午时 相合 |
+| 57 | 1999（jiri.json uncertain #56） | 1999-12-07 节气只印「大雪」，无时辰（格未切） | 据本书他处补时辰「亥」：推算 21:47 亥时；本书 1991 年起节气栏通例为节气名＋交节时辰，此处漏印 |
+| 58 | 1999（jiri.json uncertain #57） | 1999-12-22 冬至书印申，旧参考值巳（09:56） | 据本书他处核定：不误。1999-12-22 书印冬至申，与推算 15:43 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 59 | 2000（jiri.json uncertain #58） | 2000 正月「月刑在己，月害在己」照形录（义为巳） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 60 | 2000（jiri.json uncertain #59） | 2000-08-10 节气格读「未伏」 | 据本书他处核定：读作末伏，不误。立秋 2000-08-07 后第一个庚日即 08-10 庚子 |
+| 61 | 2000（jiri.json uncertain #60） | 2000-04-05 节气格印「寒食」，在清明（04-04）次日 | 两说并存：本书寒食一律印在清明次日；B007《协纪辨方书》引《荆楚岁时记》寒食在冬至后一百零五日（清明前一二日），B083《择吉术》、B081《中华择吉》同。现行「今日」页寒食随 lunar-javascript |
+| 62 | 2000（jiri.json uncertain #61） | 2000-12-21 冬至书印亥，旧参考值申（15:43） | 据本书他处核定：不误。2000-12-21 书印冬至亥，与推算 21:37 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 63 | 2000（jiri.json uncertain #62） | 2000 八月月首「宜修造东方」「月害在辰」（1999 八月作东北方、月害在戌），印清楚 | 据本书他处改作「宜修造东北方」「月害在戌」：八月（酉月）天道艮、宜修造东北，酉害戌（八月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 64 | 2000（jiri.json uncertain #63） | 2000 十月月首「月害在甲」（1999 十月作申），印清楚 | 据本书他处改作「月害在申」：亥害申，「甲」为「申」之形误（十月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 65 | 2001（jiri.json uncertain #64） | 2001 年首「五行属自腊金」（当白腊金）；「五日得辛太岁在巳」等处缺标点 | 据本书他处改作「白腊金」：辛巳年纳音白腊金，本书他年年首同名；「自」为「白」之形误。缺标点照体例，不改字 |
+| 66 | 2001（jiri.json uncertain #65） | 2001 正月「月刑在己，月害在己」照形录（义为巳） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 67 | 2001（jiri.json uncertain #66） | 2001 二月月首「月德在甲合在乙」（他年合在己），印清楚 | 据本书他处改作「月德在甲合在己」：甲己合，「乙」误（二月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 68 | 2001（jiri.json uncertain #67） | 2001 六月月首印成七月的值（月建在申、月破在寅、月厌在辰、月刑在寅、月害在亥、劫煞在巳、灾煞在午、月煞在未） | 据本书他处改作六月本值「月建在未，月破在丑，月厌在巳，月刑在丑，月害在子，劫煞在申，灾煞在酉，月煞在戌」：此段误排七月文（六月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 69 | 2001（jiri.json uncertain #68） | 2001 闰四月标题印「癸巳」（同四月）；参考表作甲午 | 两说并存：本书闰月沿用本月干支「癸巳」（闰月无中气、不立月建，通书多不另标）；lunar-javascript 按节气月作「甲午」。现行软件用后者 |
+| 70 | 2001（jiri.json uncertain #69） | 2001-08-15 节气格读「未伏」 | 据本书他处核定：读作末伏，不误。立秋 2001-08-07 后第一个庚日即 08-15 庚戌 |
+| 71 | 2001（jiri.json uncertain #70） | 2001-06-21 夏至书印卯，推算 15:37 申时 | 无从核定：本书印卯时，推算 15:37 申时（天文时刻 07:38 UTC，北京 15:38）；已看 B013《鳌头》卷二万年历（只 1864–1923）、B007《协纪》年表，均无本年交节时刻可对；按推算看是书误 |
+| 72 | 2001（jiri.json uncertain #71） | 2001-12-22 冬至书印寅，旧参考值亥（21:37） | 据本书他处核定：不误。2001-12-22 书印冬至寅，与推算 03:21 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 73 | 2002（jiri.json uncertain #72） | 2002 正月「月刑在己，月害在己」照形录（义为巳） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 74 | 2002（jiri.json uncertain #73） | 2002 五月月首跨行叠「方」字（「宜乾丙辛方／方，月建在午」） | 据本书他处读定：衍一「方」字，读作「宜乾丙辛方，月建在午」，与 60 年五月定局同 |
+| 75 | 2002（jiri.json uncertain #74） | 2002 十月月首「宜乙廖甲巳方」，「廖」清楚（当庚） | 据本书他处改作「宜乙庚甲己方」：「廖」为「庚」之误，「巳」读己（十月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 76 | 2002（jiri.json uncertain #75） | 2002 十一月月首「天德在巽丁」（他年天德在巽）；「月厌在」下一字残（当子） | 据本书他处改作「天德在巽」、「月厌在子」：「丁」是下文月德合「丁」错入；月厌残字读子（十一月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 77 | 2002（jiri.json uncertain #76） | 2002 十二月月首「十二月天道兑」，缺「行」字 | 据本书他处改作「十二月天道兑行」：脱「行」字（十二月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 78 | 2002（jiri.json uncertain #77） | 2002 初伏印 07-21（不数夏至当日 06-21 庚申的第三庚），而 2000 初伏 07-11 数入夏至当日 06-21 庚戌，本书前后不一 | 两说并存：夏至逢庚日时，本书 2000 年把夏至当日算第一庚（初伏 07-11），2002 年不算（初伏 07-21、中伏 07-31）；1991 年末伏同样不算立秋当日庚戌。通行与 lunar-javascript 三伏都数入节气当日，本书多数年份亦然。见本表「三伏」节 |
+| 79 | 2002（jiri.json uncertain #78） | 2002-11-22 小雪书印酉，推算 19:53 戌时 | 无从核定：本书印酉时，推算 19:53 戌时（距酉戌交界 53 分钟，非取整之差）；已看 B013《鳌头》卷二万年历（只 1864–1923）、B007《协纪》年表，均无本年交节时刻可对；按推算看是书误 |
+| 80 | 2002（jiri.json uncertain #79） | 2002-12-22 冬至书印巳，旧参考值寅（03:21） | 据本书他处核定：不误。2002-12-22 书印冬至巳，与推算 09:14 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 81 | 2003（jiri.json uncertain #80） | 2003 年首「七日得辛太岁在未」「劫煞在申灾煞在酉」缺标点 | 据本书他处读定：标点体例，不改字；癸未年各项值与本书年首推法全合（「年首」节无此年） |
+| 82 | 2003（jiri.json uncertain #81） | 2003 正月「月刑在己，月害在己」照形录（义为巳） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 83 | 2003（jiri.json uncertain #82） | 2003 四月月首「天德辛合在丙」（缺在字） | 据本书他处读定：脱「在」字，读作「天德在辛合在丙」，与 60 年四月定局同 |
+| 84 | 2003（jiri.json uncertain #83） | 2003 九月月首「天德在月德在丙」（他年作天德月德在丙） | 据本书他处读定：衍前一「在」字，读作「天德月德在丙」，与 60 年九月定局同 |
+| 85 | 2003（jiri.json uncertain #84） | 2003 十月月首「月破在己」印开口己（亥月月破应巳） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 86 | 2003（jiri.json uncertain #85） | 2003 十月标题癸亥、十二月乙丑，与参考表（壬戌、甲子）不同 | 据本书他处核定：不误。癸未年十月五虎遁癸亥、十二月乙丑；参考表按月初那天的节气月取干支（十月初一在立冬前、十二月初一在小寒前），口径不同 |
+| 87 | 2003（jiri.json uncertain #86） | 2003-03-21 春分书印巳，推算 08:59 辰时 | 两说并存：本书印巳时；推算（lunar-javascript 1.7.7）08:59 辰时，距辰巳交界 1 分钟，历算口径或取整不同即可差一辰 |
+| 88 | 2003（jiri.json uncertain #87） | 2003-12-22 冬至书印申，旧参考值巳（09:14） | 据本书他处核定：不误。2003-12-22 书印冬至申，与推算 15:03 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 89 | 2004（jiri.json uncertain #88） | （2004）段落与节气格把巳印成似己的字（月刑在己、劫煞在己、霜降己），录作己；逐日干支栏巳字清楚 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；节气格「霜降己」读霜降巳 |
+| 90 | 2004（jiri.json uncertain #89） | 2004 年首「劫煞在己」同属己巳字形 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；甲申年劫煞在巳 |
+| 91 | 2004（jiri.json uncertain #90） | 2004-10-08 节气「寒露卯」，卯字淡 | 据本书他处读定：2004-10-08 读作「寒露卯」，与推算 06:49 卯时 相合 |
+| 92 | 2004（jiri.json uncertain #91） | 2004-11-07 节气「立冬己」淡印 | 据本书他处读定：2004-11-07 读作「立冬巳」，与推算 09:58 巳时 相合（「己」为巳之字形，已登记） |
+| 93 | 2004（jiri.json uncertain #92） | （2004）标点：本书兼用逗号与小顿点，3 倍放大录入 | 据本书他处读定：标点体例，不改字 |
+| 94 | 2005（jiri.json uncertain #93） | （2005）段落又把巳印成己（月刑、月建、劫煞、月破在己）；四月标题「辛己」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；四月标题「辛己」读辛巳，见本表「月名」节 |
+| 95 | 2005（jiri.json uncertain #94） | 2005-12-02 吉日格淡污，判非「吉」 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；按作者选法该日不合格 |
+| 96 | 2006（jiri.json uncertain #95） | （2006）段落把巳印成己（月刑、月建、劫煞、月破、月厌在己）；四月标题「癸己」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；四月标题「癸己」读癸巳，见本表「月名」节 |
+| 97 | 2006（jiri.json uncertain #96） | （2006）p192 左表印淡，星期栏部分浅，值与推算同 | 据本书他处读定：按七日轮转连读，与推算同，不算误印 |
+| 98 | 2007（jiri.json uncertain #97） | 2007-04-05 忌宜格淡，读「忌葬埋」 | 据本书他处读定：读作忌葬埋。该日吉、值斗宿，合本书「吉日逢斗、井加忌葬」通例 |
+| 99 | 2007（jiri.json uncertain #98） | 2007-08-14 节气格读「未伏」（上横短） | 据本书他处核定：读作末伏，不误。立秋 2007-08-08 后第一个庚日即 08-14 庚辰 |
+| 100 | 2007（jiri.json uncertain #99） | （2007）段落巳印成己；四月标题「乙己」；年首「岁破在己月」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；丁亥年岁破在巳月；四月标题读乙巳 |
+| 101 | 2008（jiri.json uncertain #100） | 2009-01-20 节气「大寒」可辨，时辰支字过淡 | 据本书他处补时辰「卯」：推算 06:40 卯时；支字淡不可辨（已登记为字形） |
+| 102 | 2008（jiri.json uncertain #101） | 2008-07-22 节气第二字残（似「神」），按义读大暑酉 | 据本书他处改作「大暑酉」：本书节气栏同年依次印小暑、大暑、立秋，残字是暑；推算 18:54 酉时相合 |
+| 103 | 2009（jiri.json uncertain #102） | （2009）段落支字印己（正月刑害、三七十一月劫煞、六月月厌、十月月破），义为巳 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 104 | 2009（jiri.json uncertain #103） | 2009 五月月首末句印似「宜迴之」，疑「避」之残，录「迴[?]」 | 据本书他处改作「宜避之」：「迴」为「避」之残误（五月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 105 | 2009（jiri.json uncertain #104） | 2009-02-19 忌宜格字小，7 倍放大读「忌葬埋」 | 据本书他处读定：读作忌葬埋。该日吉、值井宿，合本书「吉日逢斗、井加忌葬」通例 |
+| 106 | 2009（jiri.json uncertain #105） | 2009-10-17 吉日格一小点，判为污点 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；按作者选法该日不合格 |
+| 107 | 2009（jiri.json uncertain #106） | 2010-01-15、01-16 忌宜格淡灰污（16 日像透印字影），未作标注 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；两日均非吉日，忌宜栏本不当有字 |
+| 108 | 2009（jiri.json uncertain #107） | 2010-02-04 吉日格一短划，未作标注 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）（只一短划，不成「吉」字）；按作者选法该日合格，属作者选法判吉而书未标之类（共 203 日，见 selfcheck 第 6 节），不补 |
+| 109 | 2009（jiri.json uncertain #108） | 2009 七月月首「月煞在未」，字可读成末 | 据本书他处读定：读作未。七月（申月）月煞在未，与 60 年七月定局同 |
+| 110 | 2010（jiri.json uncertain #109） | （2010）段落照形录：二月「合在巳」「坤甲巳」印闭口巳而义为己；四月「月建在己」义为巳；年首岁刑在巳月、岁害在己月 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 111 | 2010（jiri.json uncertain #110） | 2010-04-20 节气末字读申（框中有画），或是中，总之不是午 | 无从核定：本书印申（或中）时，推算 12:29 午时；已看 B013《鳌头》卷二万年历（只 1864–1923）、B007《协纪》年表，均无本年交节时刻可对；按推算看是书误 |
+| 112 | 2010（jiri.json uncertain #111） | 2010-04-17 天星印似「抑」（柳之坏字） | 据本书他处改作「柳」：前日鬼、次日星，二十八宿连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 113 | 2010（jiri.json uncertain #112） | 2010-03-12、06-30 吉日格小点，判为污点 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；按作者选法 03-12 不合格、06-30 不合格 |
+| 114 | 2010（jiri.json uncertain #113） | 2010-07-13 忌宜格淡污；07-31 节气格一短竖；都未作内容 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；07-13 非吉日，07-31 无节气 |
+| 115 | 2010（jiri.json uncertain #114） | （2010）五月星期栏数字左缘被切，值仍清楚 | 据本书他处读定：按七日轮转连读，与推算同，不算误印 |
+| 116 | 2011（jiri.json uncertain #115） | （2011）段落照形录：二月「合在巳」而「坤甲己」，六月「合在巳」「月厌在巳」而「甲己方」 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 117 | 2011（jiri.json uncertain #116） | 2011-04-14 干支「己亥」、五行「木」极淡而可辨，未登记 | 据本书他处读定：读作己亥、木（平地木），与推算同 |
+| 118 | 2011（jiri.json uncertain #117） | 2011-02-19 节气印「水雨辰」（二字颠倒） | 据本书他处改作「雨水辰」：本书节气栏同年依次印立春、雨水、惊蛰，此处字序倒；推算 08:25 辰时相合 |
+| 119 | 2011（jiri.json uncertain #118） | 2011-03-12、04-02 吉日／忌宜处有小点，判为污点 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；按作者选法 03-12 不合格、04-02 不合格 |
+| 120 | 2012（jiri.json uncertain #119） | （2012）段落照形录（正月刑在己、害在巳等） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 121 | 2012（jiri.json uncertain #120） | 2012 四月标题印「乙巳」，参考表作甲辰 | 据本书他处核定：不误。壬辰年四月五虎遁乙巳；参考表按四月初一（04-21，立夏前）的节气月取甲辰，口径不同 |
+| 122 | 2012（jiri.json uncertain #121） | 2013-01-02 星期只印一横（一），或是三缺两笔 | 据本书他处改作「三」：前日二、次日四，七日轮转连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 123 | 2012（jiri.json uncertain #122） | 2013-01-05 节气只印「小寒」无支字，支字或在格右缘残去 | 据本书他处补时辰「午」：推算 12:33 午时；本书 1991 年起节气栏通例为节气名＋交节时辰 |
+| 124 | 2012（jiri.json uncertain #123） | 2012-12-21 节气「冬至戌」，戌字半残可辨 | 据本书他处核定：不误。2012-12-21 书印冬至戌，与推算 19:11 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 125 | 2012（jiri.json uncertain #124） | 2012-05-05 节气末字似己，即立夏巳 | 据本书他处读定：2012-05-05 读作「立夏巳」，与推算 10:19 巳时 相合（「己」为巳之字形，已登记） |
+| 126 | 2012（jiri.json uncertain #125） | 2012-10-15、2013-01-12 忌宜格小点，判为污点 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；两日均非吉日 |
+| 127 | 2013（jiri.json uncertain #126） | 2013 正月月首「天德在合在壬」（缺丁） | 据本书他处改作「天德在丁合在壬」：脱「丁」字（正月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 128 | 2013（jiri.json uncertain #127） | 2013-05-21 节气支字右半残，读小满卯 | 据本书他处读定：2013-05-21 读作「小满卯」，与推算 05:09 卯时 相合 |
+| 129 | 2013（jiri.json uncertain #128） | 2013-05-01 公历只印「五月」，不见日数 1（只一点），登记为字形 | 据本书他处改作「五月1」：前行 4 月 30 日、次行 5 月 2 日，公历日序连续（已逐格登记，结论见本表「逐日」节同日条） |
+| 130 | 2013（jiri.json uncertain #129） | 2013-04-13 天星印似「抑」（同 2010-04-17），当柳 | 据本书他处改作「柳」：前日鬼、次日星，二十八宿连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 131 | 2013（jiri.json uncertain #130） | 2013-12-17 干支印「丁己」（开口己），当丁巳 | 据本书他处改作「丁巳」：前日丙辰、次日戊午，六十甲子连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 132 | 2013（jiri.json uncertain #131） | （2013）段落照形录（三月劫煞在巳、十月月破在巳、四月月建在巳，他年印己） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 133 | 2014（jiri.json uncertain #132） | 2015-01-20 天星格污，读翌（翼）而不十分确定 | 据本书他处读定：读作翼（前日张、次日轸，二十八宿连推；翌为本书翼字用字） |
+| 134 | 2016（jiri.json uncertain #133） | 2016-12-21 节气冬至后支字半残，读酉（总之不是午） | 据本书他处核定：不误。2016-12-21 书印冬至酉，与推算 18:44 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 135 | 2016（jiri.json uncertain #134） | 2017-01-20 节气极淡，读大寒卯 | 据本书他处读定：2017-01-20 读作「大寒卯」，与推算 05:23 卯时 相合 |
+| 136 | 2019（jiri.json uncertain #135） | （2019）全书己巳难分：段落照形录（正月月刑在己、十月月破在己、年首岁破在己月），干支栏按推算读 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 137 | 2019（jiri.json uncertain #136） | （2019）天星栏一律印「咀」作觜、似「翌」之字作翼，曾逐行登记为字形 | 据本书他处读定：「咀」「翌」是本书天星栏用字（即觜、翼，全书一律），逐日表还原为觜、翼，不算误印（见本表「历表」节第 1 条） |
+| 138 | 2019（jiri.json uncertain #137） | 2019-08-23 节气格模糊，读处暑酉（形似「处并酉」） | 据本书他处读定：2019-08-23 读作「处暑酉」，与推算 18:02 酉时 相合 |
+| 139 | 2020（jiri.json uncertain #138） | （2020）天星栏「咀」「翌」，曾逐行登记 | 据本书他处读定：「咀」「翌」是本书天星栏用字（即觜、翼，全书一律），逐日表还原为觜、翼，不算误印（见本表「历表」节第 1 条） |
+| 140 | 2020（jiri.json uncertain #139） | 2020 闰四月标题印「辛巳」（同四月）；参考表按节气月作壬午 | 两说并存：本书闰月沿用本月干支「辛巳」（闰月无中气、不立月建，通书多不另标）；lunar-javascript 按节气月作「壬午」。现行软件用后者 |
+| 141 | 2020（jiri.json uncertain #140） | 2020-07-06 节气模糊，读小暑子（形似「小并子」） | 据本书他处读定：2020-07-06 读作「小暑子」，与推算 23:14 子时 相合 |
+| 142 | 2021（jiri.json uncertain #141） | （2021）天星栏「咀」「翌」，曾逐行登记 | 据本书他处读定：「咀」「翌」是本书天星栏用字（即觜、翼，全书一律），逐日表还原为觜、翼，不算误印（见本表「历表」节第 1 条） |
+| 143 | 2021（jiri.json uncertain #142） | 2021-02-14 天星格墨团（似虏或房），按推算读房，未登记 | 据本书他处读定：读作房（前日氐、次日心，二十八宿连推），不算误印 |
+| 144 | 2021（jiri.json uncertain #143） | 2021-03-21 五行印似「本」（木之坏字） | 据本书他处改作「木」（戊辰大林木）（已逐格登记，结论见本表「逐日」节同日条） |
+| 145 | 2021（jiri.json uncertain #144） | 2021-05-05 节气读「立夏未」（未、末难分） | 据本书他处读定：2021-05-05 读作「立夏未」，与推算 14:47 未时 相合 |
+| 146 | 2022（jiri.json uncertain #145） | （2022）天星栏「咀」「翌」，曾逐行登记 | 据本书他处读定：「咀」「翌」是本书天星栏用字（即觜、翼，全书一律），逐日表还原为觜、翼，不算误印（见本表「历表」节第 1 条） |
+| 147 | 2022（jiri.json uncertain #146） | 2022-08-07 节气读「立秋皮」，疑戌之坏字 | 据本书他处改作「立秋戌」：推算 20:29 戌时（已逐格登记，结论见本表「逐日」节同日条） |
+| 148 | 2022（jiri.json uncertain #147） | 2022-08-23 节气模糊，读处暑午（形似「处并午」） | 据本书他处读定：2022-08-23 读作「处暑午」，与推算 11:16 午时 相合 |
+| 149 | 2022（jiri.json uncertain #148） | 2022-12-01 农历格墨团（似戊或八），读八（初八），未登记 | 据本书他处读定：读作八（前日七、次日九），与推算初八同 |
+| 150 | 2023（jiri.json uncertain #149） | （2023）天星栏「咀」「翌」，曾逐行登记 | 据本书他处读定：「咀」「翌」是本书天星栏用字（即觜、翼，全书一律），逐日表还原为觜、翼，不算误印（见本表「历表」节第 1 条） |
+| 151 | 2023（jiri.json uncertain #150） | 2023 二月、闰二月标题都印「乙卯」；参考表二月甲寅、闰二月乙卯 | 据本书他处核定：不误。癸卯年二月五虎遁乙卯；闰二月沿用本月干支乙卯，与 lunar-javascript 节气月（闰二月初一 03-22 在惊蛰后，乙卯）恰同；参考表二月作甲寅，是按二月初一（02-20，惊蛰前）的节气月取，口径不同 |
+| 152 | 2023（jiri.json uncertain #151） | 2023-05-19 吉日格被墨团盖住，看不出下面有无「吉」（录「[?]」） | 无从核定：墨团遮盖，原印看不出；按作者选法该日不合格（值娄宿，不在本书十一吉宿），倾向未标吉。逐日表此格照存「[?]」（2 484 个标注中唯一一格） |
+| 153 | 2023（jiri.json uncertain #152） | 2023-08-08 立秋丑、09-08 白露卯、12-07 大雪酉三格淡（末字或读己） | 据本书他处读定：2023-08-08、09-08、12-07 读作「立秋丑、白露卯、大雪酉」，与推算 02:22 丑时、05:26 卯时、17:32 酉时 相合 |
+| 154 | 2023（jiri.json uncertain #153） | 2023-02-23 吉日格极淡小痕，判为污点 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；按作者选法该日不合格 |
+| 155 | 2024（jiri.json uncertain #154） | 2024-03-05 星期印「一」（应二），星期栏淡，或二缺上画 | 据本书他处改作「二」：前日一、次日三，七日轮转连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 156 | 2024（jiri.json uncertain #155） | 2024-05-05 节气「立夏辰」，末字被边框切 | 据本书他处读定：2024-05-05 读作「立夏辰」，与推算 08:10 辰时 相合 |
+| 157 | 2024（jiri.json uncertain #156） | 2024-12-21 节气「冬至酉」，末字被边框切，似酉不似午 | 据本书他处核定：不误。2024-12-21 书印冬至酉，与推算 17:20 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 158 | 2024（jiri.json uncertain #157） | 2024-07-08 农历印「二」（同上行），应初三 | 据本书他处改作「初三」：前日初二、次日初四，农历日序连推；此格重印上行（已逐格登记，结论见本表「逐日」节同日条） |
+| 159 | 2024（jiri.json uncertain #158） | （2024）段落己巳、未末照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；未、末按文义读（月煞在未等） |
+| 160 | 2024（jiri.json uncertain #159） | 2024-05-25 己丑等七格干支首字似已，未登记 | 据本书他处读定：读作己（六十甲子连推），不算误印 |
+| 161 | 2025（jiri.json uncertain #160） | 2026-01-29 农历印「十」（应十一），或缺一画 | 据本书他处改作「十一」：前日初十、次日十二，农历日序连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 162 | 2025（jiri.json uncertain #161） | 2025-07-01 农历印「六」（同上行），应初七 | 据本书他处改作「初七」：前日初六、次日初八，农历日序连推；此格重印上行（已逐格登记，结论见本表「逐日」节同日条） |
+| 163 | 2025（jiri.json uncertain #162） | 2025-05-21「小满丑」、2025-11-22「小雪巳」，末字被边框切 | 据本书他处读定：2025-05-21、11-22 读作「小满丑、小雪巳」，与推算 02:54 丑时、09:35 巳时 相合 |
+| 164 | 2025（jiri.json uncertain #163） | （2025）段落巳己照形录（多作已） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 165 | 2025（jiri.json uncertain #164） | 2025-11-27/28、2026-01-26/27 五行印似「七」（土之坏字） | 据本书他处改作「土」（庚子、辛丑壁上土）（已逐格登记，结论见本表「逐日」节同日条） |
+| 166 | 2026（jiri.json uncertain #165） | 2027-01-10 吉日格一实心点，判为污点 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；按作者选法该日不合格 |
+| 167 | 2026（jiri.json uncertain #166） | 2026-02-17 建除「成」淡（似戒），按相同计 | 据本书他处读定：读作成（前日危、次日收），与推算同 |
+| 168 | 2026（jiri.json uncertain #167） | 2026-05-03 干支印「丁城」（应丁丑） | 据本书他处改作「丁丑」：前日丙子、次日戊寅，六十甲子连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 169 | 2026（jiri.json uncertain #168） | 2027-01-23 天星印「明」（应胃） | 据本书他处改作「胃」：前日娄、次日昴，二十八宿连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 170 | 2026（jiri.json uncertain #169） | （2026）段落巳己照形录（多作已） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 171 | 2027（jiri.json uncertain #170） | 2027-04-20「谷雨申」、2027-09-23「秋分未」，末字被边框切 | 据本书他处读定：2027-04-20、09-23 读作「谷雨申、秋分未」，与推算 15:17 申时、14:01 未时 相合；09-23 建除印「戊」已登记改作成 |
+| 172 | 2027（jiri.json uncertain #171） | 2027-06-03 建除印似「戚」，读成 | 据本书他处改作「成」：前日危、次日收，建除顺排连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 173 | 2027（jiri.json uncertain #172） | （2027）段落巳己照形录（多作已） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 174 | 2028（jiri.json uncertain #173） | 2028-07-03 干支印似「已居」（应己丑） | 据本书他处改作「己丑」（前日戊子、次日庚寅）；同行农历「下一」改作十一（已逐格登记，结论见本表「逐日」节同日条） |
+| 175 | 2028（jiri.json uncertain #174） | 2028-12-05 农历印「一十」，疑二十缺上画 | 据本书他处改作「二十」：前日十九、次日廿一，农历日序连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 176 | 2028（jiri.json uncertain #175） | 2028-11-27/28 五行印似「七」（土之坏字） | 据本书他处改作「土」（丙辰、丁巳沙中土）（已逐格登记，结论见本表「逐日」节同日条） |
+| 177 | 2028（jiri.json uncertain #176） | （2028）段落巳己照形录（多作已） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 178 | 2029（jiri.json uncertain #177） | （2029）字模不分巳已己（段落与干支栏），按文义录：二月、十月「合在己」印闭口似已 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 179 | 2029（jiri.json uncertain #178） | （2029）段落「月刑在巳.劫煞」「月破在亥.月厌」「月破在子.月厌」用圆点代逗号，按原样录入 | 据本书他处读定：标点体例，不改字 |
+| 180 | 2030（jiri.json uncertain #179） | （2030）巳已己按文义录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 181 | 2030（jiri.json uncertain #180） | 2030 p380 左段落「丙辛方」，辛字墨团可读成平 | 据本书他处读定：读作辛。五月开山立向宜乾丙辛（月德丙合辛），与 60 年五月定局同 |
+| 182 | 2030（jiri.json uncertain #181） | 2030 p385 左段末「月煞在未」，字污似天、禾，录「未[?]」 | 据本书他处读定：读作未。十一月（子月）月煞在未，与 60 年十一月定局同 |
+| 183 | 2030（jiri.json uncertain #182） | 2030-12-16 天星字坏，读不出（推算危） | 据本书他处改作「危」：前日虚、次日室，二十八宿连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 184 | 2031（jiri.json uncertain #183） | （2031）巳已己按文义录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 185 | 2031（jiri.json uncertain #184） | 2031-12-07 节气末字被切，照印录「中」 | 据本书他处改作「大雪申」：推算 16:02 申时；「中」为申之残（已逐格登记，结论见本表「逐日」节同日条） |
+| 186 | 2032（jiri.json uncertain #185） | （2032）巳已己按文义录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 187 | 2032（jiri.json uncertain #186） | 2032 p397 右标题「六月小」而表印 30 天 | 据本书他处改作「六月大」：本表印 30 行（初一至三十），次月初一接续；见本表「月名」节 |
+| 188 | 2033（jiri.json uncertain #187） | （2033）巳已己按文义录，四月标题「丁己」字形明显 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；四月标题读丁巳 |
+| 189 | 2033（jiri.json uncertain #188） | 2033-07-07「小暑丑」、07-22「大暑戌」，暑字残而可辨 | 据本书他处读定：2033-07-07、07-22 读作「小暑丑、大暑戌」，与推算 02:24 丑时、19:52 戌时 相合 |
+| 190 | 2033（jiri.json uncertain #189） | 2033 p405 左 08-20／08-21 两行叠印，只部分可读 | 据本书他处改作：08-20 读作癸卯行（危、女、壬子，与推算合），08-21 甲辰行被叠去，按前后日连推补出（甲辰、火、成、虚、甲子）；见本表「逐日」节「整行」两条 |
+| 191 | 2033（jiri.json uncertain #190） | 2033-04-27 天星、10-29 五行只剩残片 | 据本书他处改作04-27 天星「箕」（二十八宿连推）、10-29 五行「木」（癸丑桑柘木）（已逐格登记，结论见本表「逐日」节同日条） |
+| 192 | 2034（jiri.json uncertain #191） | （2034）巳已己按文义录；八月「合在已」、十月「天德在已」义为乙 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；八月月德合、十月天德的「已」读乙（八月月德庚合乙、十月天德乙，60 年同月定局） |
+| 193 | 2034（jiri.json uncertain #192） | 2034 正月月首「月刑在巳」巳字坏（似匚），「月煞在丑」丑似王，按义录 | 据本书他处读定：读作月刑在巳、月煞在丑，与 60 年正月定局同 |
+| 194 | 2034（jiri.json uncertain #193） | 2034 十一月月首「宜巽壬了方」（了当丁，2037 同误）；「月刑在卯」卯字半残 | 据本书他处改作「宜巽壬丁方」：「了」为「丁」之残；月刑残字读卯（子刑卯）（十一月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 195 | 2034（jiri.json uncertain #194） | 2034-12-19 五行印似「上」（土之坏字），已登记 | 据本书他处改作「土」（己酉大驿土）（已逐格登记，结论见本表「逐日」节同日条） |
+| 196 | 2035（jiri.json uncertain #195） | 2035-02-13 五行墨色几乎脱尽，只一淡画（与火相容） | 据本书他处补读「火」：乙巳覆灯火；字迹不可辨，逐日表按推算录，未登记为误印 |
+| 197 | 2035（jiri.json uncertain #196） | 2035-02-20 五行墨脱，只见一点（推算木） | 据本书他处补读「木」：壬子桑柘木；字迹不可辨，逐日表按推算录，未登记为误印 |
+| 198 | 2035（jiri.json uncertain #197） | （2035）巳已己按文义录；十二月「合在已」义为乙 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；十二月天德、月德庚合乙 |
+| 199 | 2035（jiri.json uncertain #198） | 2035 正月月首月刑在巳、月煞在丑两字坏，按义录；「宜于壬丙辛方」于当丁 | 据本书他处改作「宜丁壬丙辛方」：「于」为「丁」之误；刑、煞残字读巳、丑（正月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 200 | 2035（jiri.json uncertain #199） | 2035-12-22 冬至书印巳，旧参考值寅；疑书冬至时辰成批不同 | 据本书他处核定：不误。2035-12-22 书印冬至巳，与推算 09:30 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 201 | 2036（jiri.json uncertain #200） | （2036）巳已己按文义录；四月「合在已」义为乙、九月「合在已」义为辛 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；四月月德庚合乙、九月天德月德丙合辛 |
+| 202 | 2036（jiri.json uncertain #201） | 2036-12-21 冬至书印申，旧参考值巳（连续第三年不合） | 据本书他处核定：不误。2036-12-21 书印冬至申，与推算 15:12 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 203 | 2037（jiri.json uncertain #202） | （2037）巳已己按文义录；十月「天德在已」义为乙 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；十月天德在乙 |
+| 204 | 2037（jiri.json uncertain #203） | 2037-12-21 冬至书印亥，旧参考值申（15:12）；本年其余节气时辰相合 | 据本书他处核定：不误。2037-12-21 书印冬至亥，与推算 21:07 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算 |
+| 205 | 2038（jiri.json uncertain #204） | （2038）巳已己按文义录；2038-03-17 干支清楚印「癸己」，已登记 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；03-17「癸己」已登记改作癸巳（逐日节同日条） |
+| 206 | 2038（jiri.json uncertain #205） | 2038-08-31 节气格有淡残痕，读不出，疑透印（该日无节气） | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；该日无交节，节气栏本不当有字 |
+| 207 | 2038（jiri.json uncertain #206） | 2038-12-22 冬至书印寅，旧参考值亥；又 2038-11-07 节气格印「冬至申」（应立冬申，时辰合） | 据本书他处核定：不误。2038-12-22 书印冬至寅，与推算 03:02 相合；旧参考值误取上一年冬至（旧 gen2.cjs 用 getJieQiTable()['冬至']），本次按 getCurrentJieQi 重算；11-07「冬至申」据本书他处改作「立冬申」（推算 15:50 申时），见本表「节气栏」同日条 |
+| 208 | 2039（jiri.json uncertain #207） | （2039）年首与段落照形录作已（月刑在已、合在已、已未年），义为巳或己 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印；年首「已未年」读己未 |
+| 209 | 2040（jiri.json uncertain #208） | （2040）巳已己照形录（合在已、坤甲己） | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 210 | 2040（jiri.json uncertain #209） | 2040-07-10 忌宜格字残淡，残片似「忌葬」，未十分确定（吉日格「吉」清楚） | 据本书他处读定：读作忌葬（忌宜栏只此两种标注）。该日值尾宿，不在斗、井，与本书「吉日逢斗、井加忌葬」通例不合，属 446 个忌葬中非斗井的 4 个之一，照印读 |
+| 211 | 2040（jiri.json uncertain #210） | 2040-03-31 时辰格有墨团，似壬子（推算）而不能确认 | 据本书他处读定：读作壬子（日干戊，五鼠遁起壬子），不算误印 |
+| 212 | 2040（jiri.json uncertain #211） | 2040 六月月首「天德月德在申」「宜甲已方」，淡印；申（当甲）照印 | 据本书他处改作「天德月德在甲」「宜甲己方」：「申」为「甲」之误，「已」读己（六月 60 年同月定局，jiri.json month_canon；照印异文已记该月 text_variants，见本表「月首段落」节） |
+| 213 | 2041（jiri.json uncertain #212） | （2041）巳已己照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 214 | 2041（jiri.json uncertain #213） | 2041-04-30、05-01 忌宜格极淡痕，不成字，作空 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；两日均非吉日 |
+| 215 | 2042（jiri.json uncertain #214） | （2042）巳已己照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 216 | 2042（jiri.json uncertain #215） | 2042-02-20 忌宜格印一「六」字（疑串字），06-19 似五或丑之残片，10-14/15 淡残片：都作杂痕 | 据本书他处核定：污点或透印，不是标注（本书吉日栏只印「吉」，忌宜栏只印「忌葬」「忌葬埋」）；02-20「六」为错入的铅字。四日均非吉日 |
+| 217 | 2042（jiri.json uncertain #216） | 2042-02-25 星期读三（字形扭曲），或是二之坏字 | 据本书他处改作「二」：前日一、次日三，七日轮转连推（已逐格登记，结论见本表「逐日」节同日条） |
+| 218 | 2043（jiri.json uncertain #217） | （2043）巳已己照形录 | 据本书他处读定：本书字模己、已、巳难分，作地支（月建、月破、月刑、月害、月厌、劫煞所在）读巳，作天干（天德、月德及合、修造方）读己；依本书 p98 六十甲子表、p362 纪月干支表与 60 年同月定局（jiri.json month_canon），不计误印 |
+| 219 | 2043（jiri.json uncertain #218） | 2043-04-05 节气「清明」后一字淡不可辨（推算卯） | 据本书他处补时辰「卯」：推算 05:20 卯时；字迹不可辨（已登记） |
+| 220 | 2043（jiri.json uncertain #219） | 2043 六月月首「灾煞在西」，读西（或酉印弱） | 据本书他处改作「灾煞在酉」：六月（未月）灾煞在酉，与 60 年六月定局同；「西」为「酉」之残 |
 
-## 卷首（7 条）
+## 三伏（7 条）
+
+| # | 位置 | 书印／存疑 | 结论 |
+|---|---|---|---|
+| 1 | 1987 末伏 p41L | 书印 1987-08-19（庚子） | 据本书他处改作 1987-08-09（庚寅）：本书其余年份末伏都按立秋后第一庚排（如前后年），此处晚 1 个庚日 |
+| 2 | 1989 末伏 p56L | 书印：漏印 | 据本书他处补「末伏」于 1989-08-08（庚子）：本书 1984–2010 年节气栏每年印三伏，此年漏印 |
+| 3 | 2002 初伏 p158R | 书印 2002-07-21（庚寅） | 两说并存：夏至逢庚日（2002-06-21 庚申），本书此年不把夏至当日算第一庚，初伏、中伏各晚一庚；2000 年夏至庚戌却算入（初伏 07-11）。通行与 lunar-javascript 都数入节气当日，本书多数年份亦然 |
+| 4 | 2002 中伏 p158R | 书印 2002-07-31（庚子） | 两说并存：夏至逢庚日（2002-06-21 庚申），本书此年不把夏至当日算第一庚，初伏、中伏各晚一庚；2000 年夏至庚戌却算入（初伏 07-11）。通行与 lunar-javascript 都数入节气当日，本书多数年份亦然 |
+| 5 | 2005 中伏 p182R | 书印 2005-08-04（庚申） | 据本书他处改作 2005-07-25（庚戌）：本书其余年份中伏都按夏至后第四庚排（如前后年），此处晚 1 个庚日 |
+| 6 | 2010 初伏 p222L | 书印 2010-07-09（庚申） | 据本书他处改作 2010-07-19（庚午）：本书其余年份初伏都按夏至后第三庚排（如前后年），此处早 1 个庚日 |
+| 7 | 2010 中伏 p222R | 书印 2010-07-19（庚午） | 据本书他处改作 2010-07-29（庚辰）：本书其余年份中伏都按夏至后第四庚排（如前后年），此处早 1 个庚日 |
+
+## 卷首（10 条）
 
 | # | 位置 | 书印／存疑 | 结论 |
 |---|---|---|---|
@@ -1752,6 +1764,9 @@
 | 5 | p3 择吉之法第 1 步「大利月」 | 年首页未列大利月（只列方位） | 无从核定：全书 60 个年首页都只列大利、不利方位，看不出「大利月」所指；已看本书目录、前言、年首、月首 |
 | 6 | p2 前言「逐一加以详述」及文中所提「什么是干支纪月法」「什么是四季纪月法」 | 全书无此内容 | 无从核定：本书 484 页逐页看过（见覆盖表），无此两题；作者或另有一书 |
 | 7 | p9 封底十二月建详解 | 与 p4 同文竖排 | 据本书他处核定：与 p4 十二建神逐字同，不误 |
+| 8 | p5 十二时辰吉凶表 × B013《鳌头》卷七时用集宜 | 717 格中 5 格不同：丁卯日辛亥时、甲戌日甲子时与乙丑时、戊寅日辛酉时、甲申日壬申时 | 据本书他处核定：本书不误。本表 72 格与「日上起青龙」推法全合（selfcheck 第 8 节），B013 该 5 格与其同卷其余 707 格的推法不合，是《鳌头》录本之异，不据改 |
+| 9 | p6 五不遇时 × B013《鳌头》卷七逐日时表 | 己卯日鳌头列乙亥、本书乙丑；壬辰日鳌头未列、本书戊申 | 据本书他处核定：本书不误。己日乙丑、乙亥两时都是时干克日干，本书只举一时、鳌头只举另一时；壬日戊申时时干戊克壬，合推法，鳌头该日漏列 |
+| 10 | p4 二十八宿吉凶 × 现行（《玉匣记》二十八宿歌） | 角、娄本书列大凶，参本书未列；现行三宿皆吉 | 两说并存：本书角、娄列凶、参不列（现代编者说，未注出处）；《玉匣记》二十八宿歌角、娄、参为吉（现行 yuxiaji.ts XIU）。见 candidates/B084-buqi.md |
 
 ## 插页（39 条）
 
@@ -1797,7 +1812,7 @@
 | 38 | p170 历代时期表 秦 | 年数印 40，起讫 -246—-209 相减 37 | 两说并存：本表年数（40）与起讫（37 年）各依一说（秦自前 246 始皇元年计至前 209 为 37 年，若自秦王政即位前 255 前后另计则多）；仓库无他书同表可定 |
 | 39 | p170 历代时期表 西汉 | 年数印 231，起讫 -206—24 相减 229 | 两说并存：本表年数（231）与起讫（229 年）各依一说（西汉自前 206 至公元 24 为 229 年，书计 231 年含更始等）；仓库无他书同表可定 |
 
-## 历表（5 条）
+## 历表（7 条）
 
 | # | 位置 | 书印／存疑 | 结论 |
 |---|---|---|---|
@@ -1805,4 +1820,6 @@
 | 2 | 二月不用丑日、十二月不避月厌（据标注反推） | 书中无说明 | 无从核定：是用 2 484 个吉日反推出的作者做法，书中各处（p3 择吉之法、月首说明）都没有说原因；已看全书卷首与 742 个月首 |
 | 3 | 吉日标注 46 日不合「黄道六日＋十一吉宿」 | 其中 22 日值危宿 | 据本书他处核定：本书 p3、p4 自述吉宿只十一宿，危宿不在其中；这些日子是作者误标（疑将建除「危」与危宿相混），作者选法以 p3 为准 |
 | 4 | 吉日中斗、井宿而未标忌葬 25 日 | 与「吉日逢斗井加忌葬」通例不合 | 据本书他处核定：漏标（446 个忌葬中 442 个值斗、井，见 zang_fit） |
-| 5 | 2033 年置闰七月 | 与现行置闰不同 | 两说并存：本书闰七月（旧推算口径）；lunar-javascript 与紫金山天文台闰十一月（现行软件用后者），见候选 C10 |
+| 5 | 1992-07-25、1992-11-14 吉日栏印「次吉」 | 全书 2 484 个标注中只此 2 个作次吉 | 据本书他处核定：照印为「次吉」，是作者 1992 年一时另分的等级，此后不再用；统计吉日时并入吉（selection_fit 同） |
+| 6 | 2015-05-21 忌宜栏印「忌埋葬」 | 他处作「忌葬」324 次、「忌葬埋」121 次 | 据本书他处读定：即「忌葬埋」字序颠倒，义同；该日值井宿，合吉日逢斗、井加忌葬通例 |
+| 7 | 2033 年置闰七月 | 与现行置闰不同 | 两说并存：本书闰七月（旧推算口径）；lunar-javascript 与紫金山天文台闰十一月（现行软件用后者），见 rules/candidates/B084-buqi.md Q09 |

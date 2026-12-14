@@ -1,16 +1,16 @@
 # B084 S1：逐页页脚核对用图。把每页底部页码区（左下、右下）按墨迹裁出，40 页拼一张，标上 PDF 页号。
-# 用法：python -X utf8 -P -E s1_footers.py <输出目录>
-# 输出 footers_NN.png（人看图读页码，读数记入 s1_footers_read.json），并打印 sha256、字节数、页数。
+# 用法：python3 -X utf8 -P -E s1_footers.py <择吉通书.pdf 路径> <输出目录>
+# （Mac：/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/择吉通书.pdf）
+# 输出 footers_NN.png（人看图读页码，结果写在 books/B084.md 第一节「页脚逐页核对」），并打印 sha256、字节数、页数。
 import pymupdf, hashlib, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-PDF = r'C:\Users\wtmas\Desktop\Huangli\Recorded\择吉通书.pdf'
-out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+PDF, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 raw = open(PDF, 'rb').read()
 print('bytes', len(raw), 'sha256', hashlib.sha256(raw).hexdigest())
 doc = pymupdf.open(PDF); print('pages', len(doc))
 Z = 2.0
-font = ImageFont.truetype(r'C:\Windows\Fonts\arial.ttf', 22)
+font = next((ImageFont.truetype(f, 22) for f in ('/System/Library/Fonts/Supplemental/Arial.ttf', r'C:\Windows\Fonts\arial.ttf') if os.path.exists(f)), ImageFont.load_default())
 tiles = []
 for i in range(1, len(doc) + 1):
     pg = doc[i - 1]; r = pg.rect
