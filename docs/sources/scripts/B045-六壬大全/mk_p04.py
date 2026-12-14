@@ -1,5 +1,6 @@
 import re, sys
-SP = r"C:/Users/wtmas/AppData/Local/Temp/claude/f81dba9631002e57/0cb93288-bf9f-47d4-b10e-7b893ed9d605/scratchpad/"
+# 用法：python3 -X utf8 -P -E mk_p04.py <工作目录>；工作目录内须有 b045.txt（scripts/ext.py 抽出）与 notes2/_p04_part1.txt（逐段稿 04 前半手录稿），输出 notes2/p04-1789-2653.md
+SP = sys.argv[1].rstrip("/") + "/"
 paras = {}
 for ln in open(SP + "b045.txt", encoding="utf-8"):
     n, _, t = ln.rstrip("\n").partition("\t")
