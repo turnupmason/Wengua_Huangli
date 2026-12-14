@@ -40,15 +40,15 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     for (const t of TOOLS.filter((x) => x.id !== 'nianjing')) expect(body).toContain(`href="/huangli/app/#/tuisuan/${t.id}"><b>`);
     expect(body).toContain('<b>做七排期 ›</b>');
   });
-  it('年度卡的约合价与页底附注都照 App 的汇率表，币种一样多', () => {
+  it('年度卡和页底附注采用 App 汇率，附注按官网月卡、年卡顺序排列', () => {
     const [monthly, yearly] = HUANGLI_PRODUCTS;
     const spans = [...body.matchAll(/<span data-fx="(\w+)"[^>]*>([^<]+)<\/span>/g)];
     expect(spans.map((m) => m[1])).toEqual(['CN', 'HK', 'MO', 'TW', 'SG', 'MY', 'CA', 'AU', 'GB']);
     for (const [, r, t] of spans) {
       expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', ''));
-      const y = approxLocal(yearly.price, r)!.replace(/^约合(\S+) (\S+) \/ 年$/, '$1 $2／年');
-      const m = approxLocal(monthly.price, r)!.replace(/^约合\S+ (\S+) \/ 月$/, '$1／月');
-      expect(body).toContain(`${y}、${m}`);
+      const y = approxLocal(yearly.price, r)!.replace(/^约合\S+ (\S+) \/ 年$/, '$1／年');
+      const m = approxLocal(monthly.price, r)!.replace(/^约合(\S+) (\S+) \/ 月$/, '$1 $2／月');
+      expect(body).toContain(`${m}、${y}`);
     }
     // 没有脚本时只露人民币一个
     expect(spans.filter((m) => !m[0].includes(' hidden')).map((m) => m[1])).toEqual(['CN']);

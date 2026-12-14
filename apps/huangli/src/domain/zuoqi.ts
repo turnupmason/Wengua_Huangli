@@ -35,3 +35,22 @@ export function zuoqi(death: string): ZuoqiDay[] {
   const years = ([['周年', 1], ['三周年', 3]] as const).map(([label, n]) => { const { date, note } = lunarYears(death, n); return { label, day: nth(date), date, note }; });
   return [...[...NAMES.map((label, i) => ({ label, day: (i + 1) * 7 })), { label: '百日', day: 100 }].map((x) => ({ ...x, date: at(x.day) })), ...years];
 }
+
+/** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。 */
+export function zuoqiCalendar(days: ZuoqiDay[], now = new Date()): string {
+  const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
+  const compact = (d: string) => d.replace(/-/g, '');
+  const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN'];
+  for (const day of days) {
+    const key = ZUOQI_LABELS.indexOf(day.label);
+    if (key < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) throw new Error('排期格式错误');
+    const start = compact(day.date);
+    const end = new Date(Date.parse(day.date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+    rows.push(
+      'BEGIN:VEVENT', 'UID:zuoqi-' + start + '-' + key + '@wengualabs.com', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + start, 'DTEND;VALUE=DATE:' + compact(end),
+      'SUMMARY:' + day.label, 'CLASS:PRIVATE', 'TRANSP:TRANSPARENT', 'END:VEVENT',
+    );
+  }
+  return [...rows, 'END:VCALENDAR', ''].join('\r\n');
+}

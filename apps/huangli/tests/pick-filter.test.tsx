@@ -1,0 +1,258 @@
+import { onTestFinished } from 'vitest';
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { handleAlmanacRequest } from '../server/almanac';
+import { PickView, type PickRoute } from '../src/ui/PickView';
+
+function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string, waitForPanel?: (path: string) => Promise<void>) {
+  localStorage.clear();
+  localStorage.setItem('huangli.holiday', '');
+  if (birth) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', kids: [{ name: '宝宝', birth }] }] }));
+  if (zone) localStorage.setItem('huangli.where', zone);
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-12T14:00:00Z'));
+  vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => {
+    const url = new URL(u, 'http://test');
+    if (waitForPanel) await waitForPanel(url.pathname);
+    const res = await handleAlmanacRequest({
+      method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null,
+      json: async () => JSON.parse(String(init?.body ?? 'null')),
+    }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member });
+    return new Response(JSON.stringify(res.body), { status: res.status });
+  });
+  let route: PickRoute = { event, month, date, ...couple };
+  const view = render(<PickView initial={route} entitlement={member ? 'member' : 'free'}
+    onRetryEntitlement={() => {}} onRoute={(r) => { route = r; }} />);
+  return { ...view, current: () => route.date, node: (selector: string) => view.container.querySelector<HTMLElement>(selector) };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  localStorage.clear();
+});
+
+it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所选、分享和地址一致', async () => {
+  const { node, getByText, current } = setup('banjia', null);
+  await waitFor(() => expect(current()).toBe('2026-12-24'), { timeout: 8000 });
+  fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(current()).toBeNull());
+  expect(node('.alm-side .leaf-day')).toBeNull();
+  expect(node('.alm-rank-row.is-best')).toBeNull();
+  expect(node('.alm-side')?.textContent).not.toContain('复制文字');
+  expect(node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href')).toBe('#/pick?e=anchuang&m=2026-12&wk=1');
+  fireEvent.click(getByText('更换事项'));
+  fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
+  await waitFor(() => expect(current()).toBe('2026-12-26'));
+  expect(node('.alm-rank-row.is-best')?.textContent).toContain('12月26日');
+  expect(node('#candidates li button[aria-pressed="true"]')?.textContent).toContain('周六');
+  await waitFor(() => expect(node('.alm-side .leaf-day')?.textContent).toBe('26'));
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const old = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  try {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    fireEvent.click(getByText('复制文字'));
+    await waitFor(() => expect(writeText.mock.calls[0]?.[0]).toContain('12月26日'));
+  } finally {
+    if (old) Object.defineProperty(navigator, 'clipboard', old);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+}, 18000);
+
+it('搬家直达安床带上手选周四和周末筛选，取消筛选后链接同步更新', async () => {
+  const { node } = setup('banjia', '2026-12-17');
+  const link = () => node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href');
+  const toggle = () => fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  toggle();
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17&wk=1');
+  toggle();
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17');
+});
+
+it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
+  const { node, getByText, current } = setup('anchuang', '2026-12-26');
+  await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('次吉'), { timeout: 8000 });
+  fireEvent.click(getByText('更换事项'));
+  fireEvent.click(getByText('搬家入宅', { selector: '[role=radio]' }));
+  await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('搬家入宅'));
+  expect(current()).toBe('2026-12-26');
+  expect(node('.alm-toast-inline')?.textContent ?? '').not.toContain('不合适');
+}, 12000);
+
+it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
+  const { node, current } = setup('banjia', null, false);
+  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
+  expect(node('.alm-teaser')?.textContent).toContain('可考虑');
+  expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  expect(node('[data-date="2026-12-24"]')?.getAttribute('aria-pressed')).toBe('true');
+  const scroll = vi.fn();
+  node('.alm-side')!.scrollIntoView = scroll;
+  fireEvent.click(node('.alm-teaser-day')!);
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+  fireEvent.click(node('.alm-teaser-day')!);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
+  fireEvent.click(node('[data-date="2026-12-24"]')!);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(3));
+  expect(node('.pick-day-details')?.textContent).toContain('12月24日');
+  fireEvent.click(node('.pick-day-details')!);
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(4));
+  expect(document.activeElement).toBe(node('.alm-side'));
+}, 12000);
+
+it('先手选周四、再筛周末，保留原日和筛选，可明确改看周六', async () => {
+  const { node, current } = setup('anchuang', '2026-12-24');
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('.alm-side .pick-outside')?.textContent).toContain('12月24日'));
+  expect(current()).toBe('2026-12-24');
+  expect(node('.pick-outside button')?.textContent).toContain('12月26日');
+  fireEvent.click(node('.pick-outside button')!);
+  await waitFor(() => expect(current()).toBe('2026-12-26'));
+  expect(node('.pick-outside')).toBeNull();
+  expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true');
+}, 12000);
+
+it('周末筛选的时段例外不带工作日', async () => {
+  // 小寒在北京 22:10，换成海外当地钟点后当天可能还有能用的时辰。
+  const { node } = setup('kaiye', null, true, '2027-01', undefined, 'Asia/Shanghai');
+  await waitFor(() => expect(node('.alm-calnote-nohour')?.textContent).toContain('1月5日'), { timeout: 8000 });
+  fireEvent.click(node('#candidates .alm-year-wk button')!);
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true'));
+  expect(node('.alm-calnote-nohour')?.textContent ?? '').not.toContain('1月5日');
+});
+
+it('剃胎头没有宝宝生日时，在首选日期旁说明未按生日筛选', async () => {
+  const { node } = setup('titai', null);
+  await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: 8000 });
+  expect(node('.alm-calnote')?.textContent).toContain('未按宝宝生日筛选');
+});
+
+it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {
+  const { node } = setup('jiaqu', '2027-12-31', true, '2027-12', { bride: '卯', groom: '午' });
+  await waitFor(() => expect(node('.alm-calnote')?.textContent).toContain('本月没有宜婚嫁的日子'), { timeout: 8000 });
+  const year = node('.alm-year') as HTMLDetailsElement;
+  year.scrollIntoView = vi.fn();
+  const button = Array.from(node('.alm-calnote')!.querySelectorAll('button')).find(b => b.textContent === '看全年周末');
+  expect(button).toBeDefined();
+  fireEvent.click(button!);
+  expect(year.open).toBe(true);
+  const toggle = node('.alm-year .alm-year-wk button')!;
+  expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-pressed')).toBe('false');
+});
+
+it('从理发详情直接找剃胎头，保留当前月份', async () => {
+  const { node } = setup('titou', '2026-12-20');
+  await waitFor(() => expect(node('.alm-side a[href*="e=titai"]')?.getAttribute('href')).toBe('#/pick?e=titai&m=2026-12'));
+});
+
+it('开业预告不改写入口已经选定的日期', async () => {
+  const { node, current } = setup('kaiye', '2026-12-23', false);
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  expect(current()).toBe('2026-12-23');
+  expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
+}, 12000);
+
+it.each([
+  ['2026-12', '洛杉矶时间 · UTC−8:00'],
+  ['2027-07', '洛杉矶时间 · UTC−7:00'],
+])('开业预告和手选详情按办事地在 %s 的时差显示', async (month, clock) => {
+  const { node } = setup('kaiye', month + '-18', false, month, undefined, 'America/Los_Angeles');
+  await waitFor(() => expect(node('.alm-teaser')?.textContent).toContain(clock), { timeout: 8000 });
+  expect(node('.alm-side')?.textContent).toContain('办事地时区 · ' + clock);
+}, 15000);
+
+it('开业上吉与通用日评不同，先明确开业以专项结果为准', async () => {
+  const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
+  await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
+    .toContain('选「开业开张」的日子，以上面的「上吉」为准。通用日评：不算吉日'), { timeout: 8000 });
+  expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('上吉');
+  expect(node('.alm-side .leaf-sum small b .alm-nw')?.textContent).toBe('「上吉」');
+}, 15000);
+
+it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {
+  const { node } = setup('kaiye', '2027-01-23', false, '2027-01', undefined, 'America/Denver');
+  await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
+    .toContain('下表只列通用宜忌，未列出的事项也有单独判断。「开业开张」以上面的「凶」为准。'), { timeout: 8000 });
+  expect(node('.pick-wide-hint')?.textContent).toContain('右侧');
+}, 15000);
+
+it('方向键跨过闰日后，首次回车确认自动选中的日期，再次回车进入详情', async () => {
+  const { node, current } = setup('jiaqu', '2028-02-29', false, '2028-02', { bride: '卯', groom: '午' });
+  const leap = await waitFor(() => {
+    const cell = node('[data-date="2028-02-29"]');
+    expect(cell).toBeTruthy();
+    return cell!;
+  }, { timeout: 8000 });
+  const scroll = vi.fn();
+  const originalScroll = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  onTestFinished(() => { HTMLElement.prototype.scrollIntoView = originalScroll; });
+  leap.focus();
+  fireEvent.keyDown(leap, { key: 'ArrowRight' });
+  // 跨月会重新计算整月候选，等待新月日期和键盘焦点一起就绪。
+  await waitFor(() => {
+    expect(current()).toBe('2028-03-01');
+    expect(document.activeElement).toBe(node('[data-date="2028-03-01"]'));
+  }, { timeout: 8000 });
+  const march = node('[data-date="2028-03-01"]')!;
+  expect(scroll.mock.contexts).toContain(march);
+  fireEvent.click(march, { detail: 0 });
+  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  expect(document.activeElement).toBe(march);
+  fireEvent.click(march, { detail: 0 });
+  await waitFor(() => expect(document.activeElement).toBe(node('.alm-side')));
+}, 15000);
+
+it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
+  const { node, getByText, current } = setup('banjia', date, false);
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月24日'), { timeout: 8000 });
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  fireEvent.click(getByText('更换事项'));
+  fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  const expected = date ?? '2026-12-18';
+  await waitFor(() => expect(current()).toBe(expected));
+  expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
+}, 20000);
+
+it('平日预告和周末候选均标注实际等级，卡片不套用吉日底色', async () => {
+  const { node } = setup('dinghun', null, false);
+  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
+  const teaser = node('.alm-teaser')!;
+  expect(teaser.classList.contains('is-flat')).toBe(true);
+  const labels = Array.from(teaser.querySelectorAll('em.seal'));
+  expect(labels.map(x => x.textContent)).toEqual(['平', '平']);
+  expect(labels.map(x => x.getAttribute('data-lv'))).toEqual(['平', '平']);
+});
+
+it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', async () => {
+  const { node } = setup('titai', null, true, '2026-12', undefined, undefined, '2026-11-20');
+  const notes = () => node('.alm-manyue-box')?.textContent;
+  await waitFor(() => expect(notes()).toContain('按农历满一个月是 12月20日'), { timeout: 8000 });
+  await waitFor(() => expect(notes()).toContain('12月19日（出生第 30 天）是丁日'), { timeout: 8000 });
+  expect(notes()).not.toContain('能剃的是下面列的日子');
+});
+
+it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定位到结论', async (panel) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  // 月历按月复用，两个场景分别冷开。
+  const month = panel === 'month' ? '2027-04' : '2027-01';
+  const hold = vi.fn(async (path: string) => { if (path.endsWith('/' + panel)) await pending; });
+  const { node } = setup('chuxing', month + '-23', false, month, undefined, undefined, undefined, hold);
+  const scroll = vi.fn();
+  node('.alm-side')!.scrollIntoView = scroll;
+  try {
+    await waitFor(() => expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toMatch(/^(上吉|次吉|平|凶|大凶)$/), { timeout: 8000 });
+    expect(hold).toHaveBeenCalledWith(expect.stringMatching(new RegExp('/' + panel + '$')));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(scroll).not.toHaveBeenCalled();
+  } finally {
+    release();
+  }
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1), { timeout: 8000 });
+});

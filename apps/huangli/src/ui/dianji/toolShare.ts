@@ -131,17 +131,12 @@ export async function shareCard(x: ToolCard) {
   return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
 }
 
-/** 分享文字：系统分享面板；不支持时复制到剪贴板。返回给用户看的提示（空串＝已调起分享或取消）。 */
-export async function shareWords(title: string, text: string): Promise<string> {
-  const t = follow(text);
+/** 用户选择的是复制，失败时保留当前页面和原文。 */
+export async function copyWords(text: string): Promise<string> {
   try {
-    if (navigator.share) {
-      await navigator.share({ title, text: t });
-      return '';
-    }
-    await navigator.clipboard.writeText(t);
+    await navigator.clipboard.writeText(follow(text));
     return '已复制，可以粘贴发给家人';
   } catch {
-    return '';
+    return '没能复制，请检查剪贴板权限后重试。';
   }
 }

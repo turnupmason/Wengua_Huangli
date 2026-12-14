@@ -376,11 +376,11 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   const all = [...xing, ...ming];
   for (const ch of all) {
     const e = lib.get(ch);
-    if (!e) out.push(`「${ch}」不在《通用规范汉字表》里，属生僻字或不规范的字，书中都说不宜用`);
-    else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，如在中国大陆登记户口，要用规范简化字「${e.z}」`);
+    if (!e) out.push(`「${ch}」未在本字库中查到，不能据此判断能否登记`);
+    else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，本字库对应的规范简化字「${e.z}」`);
     // 1955 年异体字表里后来恢复为规范字的（邱、於、淼、喆等，已在《通用规范汉字表》里）不算淘汰
     // 繁体本字（如「詠」是「咏」的繁体，香港常用）上一条已说，不再说成「已淘汰的异体字」（第三轮试用 m1）
-    if (yitizi.has(ch) && !xing.includes(ch) && e?.z !== ch && !lib.isFan(ch)) out.push(`「${ch}」是已淘汰的异体字，名字里不宜用（作姓可以保留）`);
+    if (yitizi.has(ch) && !xing.includes(ch) && e?.z !== ch && !lib.isFan(ch)) out.push(`「${ch}」在本字库中列为异体字，登记前请向当地办理机构核实`);
   }
   const given = [...ming];
   if (given.length === 1) out.push('单名重名的人多，书中建议多用双名');

@@ -36,6 +36,9 @@ describe('C-06、C-08、C-20：交节、没有好时辰时的说法和页面同�
   const pre = (zhi: string, verdict: string, part = false) => H(zhi, verdict, { notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间22时10分交小寒之前，仍属上个月（子月）`] });
   it('C-20：说明不再说「标的大吉不作数」', () => {
     const s = jieSay([pre('辰', '大吉'), pre('巳', '大吉'), pre('亥', '大吉', true)]);
+    const zi = pre('子', '吉', true);
+    expect(jieSay([zi])).toContain('交节以前的部分仍属上个月');
+    expect(jieSay([{ ...zi, bad: ['本事所忌'] }])).not.toContain('交节以后的那半段');
     expect(s).toContain('仍属上个月，不用');
     expect(s).not.toMatch(/标的「大吉」|不作数/);
     expect(s).toContain('交节以后的那半段按这个月算是');

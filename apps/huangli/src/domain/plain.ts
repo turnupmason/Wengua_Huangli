@@ -139,9 +139,9 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
   const ok = SMALL.filter(([id]) => tiers?.[id] && !bad.some(([b]) => b === id) && !night.some(([n]) => n === id));
   const L = (xs: [EventId, string][]) => xs.map(([, l]) => l).join('、');
   const nightSay = night.length ? `${L(night)}白天没有能用的时辰` : '';
-  const tail = bad.length || night.length ? '，不急的改天' : '';
+  const tail = [...bad, ...night].some(([id]) => id === 'qiuyi') ? '；就医勿延误' : bad.length || night.length ? '，不急的改天' : '';
   // 第十轮回归 iOS（iPhone 17 冬至 12/22 宜第一行掉出首屏 9px）：四件全不宜时一句说完，只点明不是因为月忌
-  if (o.yueji && bad.length === SMALL.length) return '小事也都不宜（另有原因，不是月忌），不急的改天';
+  if (o.yueji && bad.length === SMALL.length) return '小事也都不宜（另有原因，不是月忌）；就医勿延误';
   if (o.yueji) {
     const ex = (xs: [EventId, string][]) => xs.filter(([id]) => YUEJI_SMALL.has(id));
     const eb = ex(bad);
@@ -158,7 +158,7 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
   }
   if (!bad.length && !night.length) return '小事、日常出门照常';
   // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
-  if (bad.length === SMALL.length) return '小事也都不宜，不急的改天';
+  if (bad.length === SMALL.length) return '小事也都不宜；就医勿延误';
   return [ok.length ? `${L(ok)}照常` : '', nightSay, bad.length ? `${L(bad)}这天也不宜` : ''].filter(Boolean).join('；') + tail;
 };
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
@@ -195,12 +195,12 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   // 第六轮 H-29、A-20：黄道日只宜一两件、忌一大串，不说「吉利的一天」
   if (huang && yi.length && fewYi(yi, ji)) {
     const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
-    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌` : ''}。`, good: false };
+    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；就医勿延误' : ''}` : ''}。`, good: false };
   }
   // 第七轮 J4：吉利的一天里理发、洗澡、看病、考试有不宜的（如 2027 年春节），跟一句，不和常看的「凶」打架；等级不改
   if (huang && yi.length) {
     const off = smallOff(tiers, o);
-    return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜` : ''}。`, good: true };
+    return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜${off.includes('看病') ? '；就医勿延误' : ''}` : ''}。`, good: true };
   }
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
@@ -208,7 +208,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   if (yi0.length) {
     // 宜少忌多的（第六轮 H-29、A-20）照旧点出都忌的几件
     const bad = fewYi(yi0, ji) ? yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel) : [];
-    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}${yi0.length > 2 ? '宜栏里列的这些事，按各件事合看都不太合适' : `宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}按这件事合看也不算吉`}${bad.length ? `；${bad.join('、')}这些都忌` : '，大事另挑日子'}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
+    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}${yi0.length > 2 ? '宜栏里列的这些事，按各件事合看都不太合适' : `宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}按这件事合看也不算吉`}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；就医勿延误' : ''}` : '，大事另挑日子'}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
   }
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」
@@ -261,7 +261,7 @@ const PENGZU: Record<string, string> = {
   戊: '戊日不宜接受田地，古书说对田主不利', 己: '己日不宜撕毁契约，古书说双方都受损', 庚: '庚日不宜织布，古书说织机会空转', 辛: '辛日不宜做酱，古书说做出来主人吃不上',
   壬: '壬日不宜放水，古书说堤防难守', 癸: '癸日不宜打官司，古书说理亏敌强',
   子: '子日不宜问卜，古书说自招祸殃', 丑: '丑日不宜戴冠出门，古书说难回故乡', 寅: '寅日不宜祭祀，古书说鬼神不来享用', 卯: '卯日不宜挖井，古书说水不甜',
-  辰: '辰日不宜哭泣，古书说会接连有丧事', 巳: '巳日不宜出远门，古书说财物会藏匿不见', 午: '午日不宜盖屋顶，古书说屋主会变动', 未: '未日不宜吃药，古书说药毒入肠',
+  辰: '辰日不宜哭泣，古书说会接连有丧事', 巳: '巳日不宜出远门，古书说财物会藏匿不见', 午: '午日不宜盖屋顶，古书说屋主会变动', 未: '未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱',
   申: '申日不宜安床，古书说有鬼祟进房', 酉: '酉日不宜请客，古书说客人醉后闹事', 戌: '戌日不宜吃狗肉，古书说夜里作怪', 亥: '亥日不宜嫁娶，古书说夫妻分离',
 };
 const pengzuPlain = (x: string) => x.replace(/彭祖百忌：([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])不[^，）]*，[^（）；]*/g, (_m, k: string) => `彭祖百忌说${PENGZU[k] ?? ''}`);
@@ -269,7 +269,7 @@ const pengzuPlain = (x: string) => x.replace(/彭祖百忌：([甲乙丙丁戊�
 /** 神煞名的一句解释（「古书说」都是古书的说法）。 */
 const GLOSS: Record<string, string> = {
   天贼: '古书说主失盗', 火星: '古书说主火灾', 天火: '古书说主火灾', 重丧: '古书说办丧事会接连再有丧事', 重复: '古书说凶事会重复发生', 阴阳错: '阴阳不和的凶日', 阴错: '阴阳不和的凶日', 阳错: '阴阳不和的凶日',
-  长短星: '每月固定的几天，古书说裁衣、收钱不吉', 河魁: '凶神', 天罡: '凶神', 魁罡: '凶神', 血支: '古书说忌见血', 血忌: '古书说忌见血', 破群: '古书说买禽畜不利', 灭没: '古书说诸事难成',
+  长短星: '每月固定的几天，旧说忌签约交易、裁衣、收钱', 河魁: '凶神', 天罡: '凶神', 魁罡: '凶神', 血支: '古书说忌见血', 血忌: '古书说忌见血', 破群: '古书说买禽畜不利', 灭没: '古书说诸事难成',
   转杀: '凶日', 触水龙: '古书说忌行船、造船', 龙神会: '古书说龙神聚会，忌行船', 水痕: '古书说忌行船、做酱', 猖鬼败亡: '凶日', 死气: '这个月死气所在的日子', 月杀: '这个月不吉的日子', 月厌: '这个月的凶神日',
   正四废: '一季里五行最衰弱的日子', 四废: '一季里五行最衰弱的日子', 傍四废: '一季里五行较衰的日子', 归忌: '古书说忌远行回家、搬家', 往亡: '古书说忌出行、搬家', 受死: '凶日，只宜打猎、除虫', 伏断: '古书说诸事难成',
   土符: '古书说忌动土', 土瘟: '古书说忌动土', 天转: '古书说忌动土', 地转: '古书说忌动土', 四离: '季节交替的前一天，古书说忌出行、嫁娶', 四绝: '季节交替的前一天，古书说忌出行、嫁娶', 天狗: '凶神', 红沙: '凶日', 九丑: '凶日', 杨公忌: '老说法里每年十三个左右的凶日，有闰月的年份多一个', 月忌: '每月初五、十四、二十三', 门光星: '古书说值这颗星的日子宜安门',
@@ -748,7 +748,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   let head: string;
   if (z.dengdi === '下下') [t, head] = ['大凶', '《协纪辨方书》把这天列为最重的一等（诸事不宜），定为大凶'];
   else if (n >= 3 && !y) [t, head] = ['大凶', `${n} 部书说不宜、没有一部说可以，定为大凶`];
-  else if (n >= y) [t, head] = ['凶', n === y ? `说可以、说不宜的书一样多（${y} 比 ${n}），一比一按从严，算「凶」` : `说不宜的书（${n} 部）比说可以的（${y} 部）多，算「凶」`];
+  else if (n >= y) [t, head] = ['凶', n === y ? `说可以、说不宜的书一样多（${y} 比 ${n}），票数相同按从严，算「凶」` : `说不宜的书（${n} 部）比说可以的（${y} 部）多，算「凶」`];
   // 第四轮 A-14：先说几部书合看是「平」，再说升降，不绕
   else if (n) [t, head] = ['平', `几部书合看是「平」：有${only ? `${only}一部` : ` ${n} 部`}说不宜${n === 1 && z.no[0] === '玉匣记' ? '（它有专门的吉日名单，不在名单里或犯了它的忌就算说不宜）' : ''}，说可以的再多，最高也只算「平」`];
   // 「各书无对应名目」的事（只有《玉匣记》《臞仙》能说到）两部、《玉匣记》上吉就算上吉（server/zonghe.ts）；

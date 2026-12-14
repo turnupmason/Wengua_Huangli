@@ -25,7 +25,31 @@ if (tag && jia !== null) {
   q.delete('jia');
   location.replace(`${location.pathname}?${q}${location.hash}`);
 } else if (tag) {
+  // 逐页检查确认当前标签、事项和指定日期，避免 Safari 截到上一页。
+  const sections: Record<string, string> = { pro: '.pro-start', tuisuan: '.dj-tools', dianji: '.dj-books li' };
+  const events: Record<string, string> = { banjia: '搬家入宅', jiaqu: '婚嫁', chuxing: '出行', anzang: '安葬' };
+  const screenReady = () => {
+    const [page, event] = tag.split('_').slice(2);
+    if (page !== 'pick' && !Object.hasOwn(sections, page)) return false;
+    if (!document.querySelector(`a[aria-current="page"][href="#/${page}"]`)) return false;
+    if (page !== 'pick') return !!document.querySelector(sections[page]);
+    const date = document.querySelector('.alm-cell[aria-pressed="true"]')?.getAttribute('data-date');
+    if (!events[event] || !document.querySelector('.alm-picked b')?.textContent?.includes(events[event])) return false;
+    const target = event === 'banjia' ? '2027-01-23' : event === 'jiaqu' ? '2027-03' : '2027-01';
+    // 交节提醒也会使用 .is-error 的颜色。以当月选中日和已排好的该事项结论为准。
+    if (!date?.startsWith(target)) return false;
+    const basis = document.querySelector('.alm-side .alm-basis[aria-busy="false"]');
+    if (!basis || !document.querySelector('.alm-side .leaf-sum')) return false;
+    // 婚嫁初次打开还没有填新人生肖，此时只显示通用日历和两个选择框。
+    if (event === 'jiaqu') return document.querySelectorAll('.alm-couple select').length === 2;
+    return !!basis.querySelector('.alm-verdict-head')?.textContent?.includes(events[event]);
+  };
   const measure = () => {
+    // Safari 首次打开可能仍在起始页，不能把上一页或后台标签当作目标日。
+    const date = document.querySelector<HTMLInputElement>('.today-date input')?.value;
+    const expected = tag.match(/_(\d{4}-\d{2}-\d{2})$/)?.[1];
+    if (document.hidden || !date || (expected && expected !== date) || Number(document.querySelector('.leaf-day')?.textContent) !== Number(date.slice(-2))) return;
+
     const nav = document.querySelector('.app-tabbar');
     const H = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight;
     const b = (el: Element | null) => (el ? Math.round(el.getBoundingClientRect().bottom) : null);
@@ -39,11 +63,34 @@ if (tag && jia !== null) {
     const f = { 屏宽: innerWidth, 屏高: innerHeight, 底栏: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
     const miss = (['总评', '冲不冲', '好时辰', '宜第一行'] as const).filter((k) => f[k] === null || f[k]! > f.底栏);
     const line = `${tag} ${JSON.stringify(f)} ${miss.length || f.横向 > 0 ? `✗${miss.length ? ' 看不到：' + miss.join('、') : ''}${f.横向 > 0 ? ' 横向溢出' : ''}` : '✓'}`;
-    fetch('/__fold', { method: 'POST', body: line }).catch(() => {});
+    return line;
   };
-  // 等宜忌出来再量（开发服务器头回编译慢）；最多等 20 秒
-  const t0 = Date.now();
-  const wait = () => (document.querySelector('.leaf-yiji') || Date.now() - t0 > 20000 ? setTimeout(measure, 1500) : setTimeout(wait, 300));
-  wait();
+  // Safari 可能在后台预加载。前台、字体和内容连续就绪后才报到，回传失败可以重试。
+  const start = Date.now();
+  let stable = 0;
+  let previous: string | undefined;
+  const wait = async () => {
+    if (Date.now() - start > 90000) return;
+    const screen = tag.startsWith('screen_');
+    const page = tag.startsWith('page_');
+    const today = document.querySelector<HTMLInputElement>('.today-date input')?.value;
+    const ready = !document.hidden && document.fonts.status === 'loaded' && (screen ? screenReady()
+      : today && tag.endsWith('_' + today) && Number(document.querySelector('.leaf-day')?.textContent) === Number(today.slice(-2))
+        && document.querySelector('.leaf-yiji') && document.querySelector('.leaf-hours button')
+        && document.querySelector('.today-quick[aria-busy="false"]'));
+    // 常看先于家庭总评返回时，单行占位会把首屏余量高估两三行。等正文和位置都稳定。
+    const summary = document.querySelector('.leaf-sum')?.textContent;
+    const body = ready && (screen || (summary && !summary.startsWith('正在按'))) ? (screen ? tag : measure()) : undefined;
+    stable = body ? (body === previous ? stable + 1 : 1) : 0;
+    previous = body;
+    if (body && stable >= 6) {
+      try {
+        const response = await fetch('/__fold' + (page || screen ? '?ready' : ''), { method: 'POST', body: page ? tag : body });
+        if (response.ok) return;
+      } catch { /* 未回传时不提前截图 */ }
+    }
+    setTimeout(wait, 300);
+  };
+  void wait();
 }
 export {};

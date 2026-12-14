@@ -44,10 +44,31 @@ div.pro-warn p { margin: 0; }
   /* 窄屏五栏挤得一字一行：每一用事排成一张小卡，栏名写在格子上方 */
   .pro-print.print-wrap .ps-table, .pro-print.print-wrap .ps-table tbody { display: block; }
   .pro-print.print-wrap .ps-table thead tr:not(.ps-running), .pro-print.print-wrap .ps-table colgroup { display: none; }
-  .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 3mm; border: 1px solid #999; }
+  .pro-print.print-wrap .ps-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 3mm; border: 1px solid #999; }
   .pro-print.print-wrap .ps-table tbody td { display: block; border: 0; border-bottom: 1px dotted #ccc; }
+  .pro-print.print-wrap .ps-table tbody td[data-k="用事"] { grid-column: 1 / -1; font-weight: 600; }
+  .pro-print.print-wrap .ps-table tbody td[data-k="时辰"] { grid-area: 2 / 2; }
+  .pro-print.print-wrap .ps-table tbody td[data-k="农历"] { grid-column: 1 / -1; }
   .pro-print.print-wrap .ps-table tbody td:last-child { grid-column: 1 / -1; border-bottom: 0; }
   .pro-print.print-wrap .ps-table tbody td::before { content: attr(data-k); display: block; font-size: 8.5pt; color: #777; }
+}
+
+.print-sheet { overflow-wrap: anywhere; }
+.ps-sign > div { min-width: 0; }
+.print-sheet.ps-check { page: hedui; }
+@page hedui {
+  size: A4;
+  margin: 12mm;
+  @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font: 9pt sans-serif; color: #555; }
+}
+@media print {
+  .pro-print.print-wrap { display: block; }
+  .pro-print .ps-table thead { break-inside: avoid; }
+  /* 横排客户单尽量让最后一项与签章同页。 */
+  .pro-print .print-sheet:not(.ps-check) .ps-table,
+  .pro-print .print-sheet:not(.ps-check) .ps-table tbody tr:last-child { break-after: avoid; }
+  /* 长备注允许跨页，否则首行会连表头一起被推到第二页。 */
+  .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
 }
 
 /* 换机：导出、导入委托（第三轮 G-32） */
@@ -56,6 +77,12 @@ div.pro-warn p { margin: 0; }
 .pro-io button, .pro-io label { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 8px 4px 0; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
 .pro-io input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pro-io label:focus-within { outline: 2px solid var(--mo); }
+.pro-import { margin-top: 10px; padding: 14px; background: var(--leaf); border: 1px solid var(--rule-2); border-radius: 12px; overflow-wrap: anywhere; }
+.pro-import h4, .pro-import p { margin: 0 0 6px; }
+.pro-import ol { padding-left: 2em; margin-block: 8px; }
+.pro-import li { border-top: 1px solid var(--rule); padding-block: 8px; }
+.pro-import button:disabled { opacity: .55; cursor: default; }
+.pro-import button:enabled:first-of-type { background: var(--mo); color: var(--leaf); }
 
 /* 打印单：分金空栏、馆址电话与盖章处（第三轮 G-06、G-32） */
 .ps-fenjin { margin-top: 2mm; }
@@ -123,4 +150,71 @@ div.pro-warn p { margin: 0; }
   .pro-page { max-width: 1180px; }
   .pro-cands { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
   .pro-cands.pro-custom { grid-template-columns: 1fr; }
+  .pro-cands li { align-items: start; }
+  .pro-cands .pro-acts { align-self: end; }
 }
+
+/* 两种版式先选再建，已有委托可在资料里切换。 */
+.pro-edition { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pro-edition .pro-check { cursor: pointer; border-radius: 12px; border: 1px solid var(--rule-2); padding: 10px 12px; font-weight: 600; }
+.pro-edition .pro-check:has(:checked) { border-color: var(--mo); background: var(--zhu-soft); }
+.pro-edition input { margin: 0; flex: none; accent-color: var(--mo); }
+.pro-edition small { display: block; font: var(--fs-sm)/1.45 var(--sn); color: var(--mo-2); }
+.pro-intro a { color: var(--mo); }
+@media (min-width: 681px) { .app .pro-page .pro-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .app .pro-page .pro-start { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .pro-edition .pro-check { flex-wrap: wrap; align-content: start; padding: 8px; gap: 6px; }
+  .pro-edition .pro-check span { display: contents; }
+  .pro-edition small { width: 100%; }
+}
+.pro-page .pro-card, .pro-page .pro-form label, .pro-edition .pro-check { min-width: 0; }
+.app .pro-page .pro-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
+.pro-page .pro-form :is(input, textarea, select) { min-width: 0; max-width: 100%; }
+.app .pro-page .pro-form .pro-why { grid-column: 1 / -1; }
+.pro-page .pro-items { min-inline-size: 0; }
+.pro-page .pro-form label:has(> :required) > span:first-child::before { content: '* '; color: var(--zhu); }
+
+/* 长表单滚动时保留三个入口，跳到具体缺项或用事开头。 */
+.pro-steps { display: grid; grid-template-columns: 1fr 1fr 1.3fr; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
+@media screen and (min-height: 550px) {
+  .pro-steps { position: sticky; top: calc(var(--app-safe-top) + 62px); z-index: 8; }
+}
+.pro-page .pro-card[id] { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
+.pro-steps button, .pro-summary button { min-width: 0; min-height: 44px; background: none; color: var(--mo); border: 0; padding: 8px; cursor: pointer; font: 600 var(--fs-md)/1.45 var(--sn); }
+.pro-steps button + button { border-left: 1px solid var(--rule); }
+.pro-steps small { display: block; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+.pro-steps button:hover, .pro-summary button:hover { background: var(--zhu-soft); }
+.pro-summary { display: grid; gap: 1px; margin: 8px 0 14px; }
+.pro-summary button { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); text-align: left; }
+.pro-summary span { font-weight: 400; overflow-wrap: anywhere; }
+.pro-summary b { color: var(--mo); text-decoration: underline var(--rule-2); text-underline-offset: 4px; }
+.app .pro-page .pro-problems button { min-height: 44px; }
+.app .pro-page .pro-problems li { align-items: center; }
+#pro-versions { margin: 20px 0 8px; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); }
+.pro-page .pro-versions li:first-child { border-color: var(--mo); }
+.pro-page .pro-versions span { flex-wrap: wrap; }
+.pro-page .pro-versions li:first-child button:first-child { background: var(--zhu-bg); color: var(--on-zhu); }
+
+.pro-stages .pro-summary button[aria-current] { background: var(--zhu-soft); }
+.pro-stages .pro-summary button { padding-inline: 8px; }
+.pro-items .pro-acts { flex-basis: 100%; flex-wrap: wrap; }
+.pro-cmp .pro-acts { margin-top: 8px; }
+@media (min-width: 960px) {
+  .pro-stages { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 20px; align-items: start; }
+  .pro-stages .pro-summary { position: sticky; top: calc(68px + 5rem); }
+}
+
+.ps-paper { display: contents; }
+@media screen and (max-width: 850px) {
+  .pro-print.print-wrap { grid-template-columns: minmax(0, 1fr); }
+  .ps-paper.is-zoomed { display: block; width: 100%; overflow: auto; direction: rtl; }
+  .ps-paper.is-zoomed .print-sheet.ps-red { direction: ltr; --ps-zoom: 1; }
+}
+@media (min-width: 851px) { .print-tools button.ps-zoom { display: none; } }
+
+/* 介绍语按标点换行，大字时不让最长一行撑宽整个网格。 */
+.app .pro-page { grid-template-columns: minmax(0, 1fr); }
+.app .pro-page > .alm-pagehead:not(:has(.pro-back)) .alm-kicker { word-break: normal; text-wrap: balance; line-height: 1.55; }
+.app .pro-page .pro-start button { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.app .pro-page .pro-start small { line-height: 1.55; }

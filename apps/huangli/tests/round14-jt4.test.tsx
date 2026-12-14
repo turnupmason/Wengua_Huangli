@@ -93,8 +93,8 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
-    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜，不急的改天');
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌），不急的改天');
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜；就医勿延误');
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌）；就医勿延误');
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
   it('选日子「每部书怎么说」里月忌那一行：这件事这天凶的，不说「古书说宜」（12-13 洗澡凶、理发平）', async () => {
@@ -168,25 +168,29 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
 });
 
 describe('J3、J13：交节日能用的时辰——今日总评、好时辰、选日子同一个结论', () => {
-  it('2027-01-05（x11、不填、x18）：总评不说理发「照常」，好时辰给出 22:10 以后亥时；选日子理发「只有 22 时 10 分以后能用」', async () => {
+  it('2027-01-05（x11、不填、x18）：总评不说理发「照常」，好时辰给出亥时可用的后段；选日子理发「只有 22 时 10 分以后能用」', async () => {
     for (const jia of [X11, undefined, X18]) {
       const r = await today('2027-01-05', { jia });
       const sum = T(r, '.leaf-sum');
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
       if (!jia) expect(sum).toContain('理发、洗澡、考试白天没有能用的时辰');
-      expect(T(r, '.leaf-hours')).toContain('22:10 以后亥时可用');
-      expect(T(r, '.today-hours .zl-sum')).toContain('22:10 以后亥时可用');
+      expect(T(r, '.leaf-hours')).toContain('亥时仅 22:10 至 23:00 可用');
+      expect(T(r, '.today-hours .zl-sum')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
+      expect(T(r, '.zl-say')).toContain('交节前不用，22:10 至 23:00 很好');
+      expect(T(r, '.zl-say')).not.toContain('夜里 9–11 点很好');
       r.unmount();
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
     expect(T(p, '.alm-state')).toContain('22时10分以后能用');
+    expect(T(p, '.alm-hours .zl-cap')).toContain('单个时辰的吉凶不代表全天。若这件事在常用时段没有可用时辰，综合日级最高为「平」。');
+    expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
     p.unmount();
   }, 90000);
   it('jieHoursSay：交节以后没有吉的，直说', () => {
     const hs = todayZiliao('2027-01-05').hours;
-    expect(jieHoursSay(hs)).toBe('好时辰：22:10 交小寒，之前的时辰按上个月算，不推荐；22:10 以后亥时可用');
+    expect(jieHoursSay(hs)).toBe('好时辰：22:10 交小寒，之前的时辰按上个月算，不推荐；亥时仅 22:10 至 23:00 可用');
     expect(jieHoursSay(hs.map((h) => (h.zhi === '亥' ? { ...h, verdict: '凶' } : h)))).toMatch(/交节以后也没有吉的$/);
   });
   it('立春 2027-02-04 搬家（x5、x15）：凶日不说「只有 9:46 以后能用」', async () => {
@@ -275,7 +279,7 @@ describe('J7：常看那一排只放常看（带等级）、宝宝满月（带�
     for (const jia of [X19, X16, undefined]) {
       const r = await today('2026-12-13', { jia });
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
-      expect(btns.filter((t) => !/^(出远门|理发|签约|搬家|满月)/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
+      expect(btns.filter((t) => !/^(出远门|理发|签约|搬家|满月)/.test(t) && t !== '编辑' && t !== '全部 ›')).toEqual([]);
       if (jia === X19) expect(btns[0]).toMatch(/^满月(上吉|次吉|平|凶|大凶)$/); // fix16 A01：常看一排写「满月」
       r.unmount();
     }
@@ -474,7 +478,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
-      expect(btns.filter((t) => !/(上吉|次吉|平|凶|大凶)$/.test(t) && t !== '换' && t !== '更多 ›')).toEqual([]);
+      expect(btns.filter((t) => !/(上吉|次吉|平|凶|大凶)$/.test(t) && t !== '编辑' && t !== '全部 ›')).toEqual([]);
       r.unmount();
     }, 30000);
   }

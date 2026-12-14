@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1f1c17" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f5ec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171f1d" />
     <title>问卦•黄历</title>
     <meta name="description" content="按要办的事选日子，查看每个候选日的传统依据。" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -12,25 +13,32 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="问卦•黄历" />
     <script>
+      if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
       try { document.documentElement.dataset.fs = String(Math.max(0, ['标准', '大', '特大', '超大'].indexOf(localStorage.getItem('huangli.fs') || '标准'))); } catch (e) {}
     </script>
     <style>
       /* 首屏骨架（第三轮 M-01：慢 3G 下前 9.6 秒整屏空白）：脚本到之前先有顶栏和「正在加载」，React 接管时整块换掉 */
-      html, body { margin: 0; background: #f4ecd6; }
+      html, body { margin: 0; background: #f8f5ec; }
       html[data-fs='1'] { font-size: 112.5%; } html[data-fs='2'] { font-size: 125%; } html[data-fs='3'] { font-size: 150%; }
-      .boot { min-height: 100vh; color: #1f1c17; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+      .boot { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); min-height: 100vh; color: #211f1a; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif; }
       .boot-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-bottom: 1px solid rgba(31, 28, 23, 0.1); font: 600 1.0625rem 'Noto Serif SC', 'Songti SC', serif; letter-spacing: 0.08em; }
       .boot-head img { border-radius: 7px; }
       .boot-main { max-width: 560px; margin: 0 auto; padding: 16px; }
-      .boot-leaf { height: 300px; border-radius: 18px; border: 1px solid rgba(31, 28, 23, 0.1); background: #fffcf4; overflow: hidden; }
-      .boot-leaf i { display: block; height: 54px; background: #1f1c17; }
+      .boot-leaf { height: 300px; border-radius: 18px; border: 1px solid rgba(31, 28, 23, 0.1); background: #fffdf9; overflow: hidden; }
+      .boot-leaf i { display: block; height: 54px; background: #211f1a; }
       .boot-main p { margin: 16px 0 0; text-align: center; font-size: 0.9375rem; color: #4a453c; }
+      /* 原生壳在屏幕中央显示进度及重试，品牌和状态放在其上方。 */
+      .native .boot { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; height: calc(50vh - 26px); }
+      .native .boot-head { justify-content: center; border: 0; padding-block: 0; }
+      .native .boot-main { padding-block: 0; }
+      .native .boot-leaf { display: none; }
+      .native .boot-main p { margin: 6px 0 0; }
       @media screen and (prefers-color-scheme: dark) {
-        html, body { background: #171511; }
-        .boot { color: #ede3c8; }
+        html, body { background: #171f1d; }
+        .boot { color: #f1ebdd; }
         .boot-head { border-color: rgba(198, 177, 139, 0.14); }
-        .boot-leaf { background: #221f19; border-color: rgba(198, 177, 139, 0.14); }
+        .boot-leaf { background: #232e29; border-color: rgba(198, 177, 139, 0.14); }
         .boot-main p { color: rgba(236, 230, 214, 0.82); }
       }
     </style>
@@ -41,7 +49,7 @@
         <div class="boot-head"><img src="./icon.svg" alt="" width="28" height="28" />问卦•黄历</div>
         <div class="boot-main">
           <div class="boot-leaf" aria-hidden="true"><i></i></div>
-          <p role="status">正在加载黄历…网络慢的话要等一会儿</p>
+          <p role="status">正在加载黄历…</p>
           <noscript><p>要打开 JavaScript 才能用。</p></noscript>
         </div>
       </div>

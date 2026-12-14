@@ -23,7 +23,15 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     // 首屏出完、浏览器空闲就存其余栏目，断网时没进过的出日课、推算、典籍也打得开（第四轮 M-05、M-10）；
     // 第五轮 M-13（y4）：原来等 15 秒，看一眼就关的人存不上；改成空闲时（最多等 3 秒）
     const idle = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
-    navigator.serviceWorker.ready.then((r) => idle(() => r.active?.postMessage('rest'), { timeout: 3000 }));
+    // 更新时 ready 可能先给旧版。新版接管后也要预存它自己的分包。
+    let sent: ServiceWorker | null = null;
+    const warm = (sw: ServiceWorker | null) => {
+      if (!sw || sw === sent) return;
+      sent = sw;
+      idle(() => { if (sw === sent) sw.postMessage('rest'); }, { timeout: 3000 });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => warm(navigator.serviceWorker.controller));
+    navigator.serviceWorker.ready.then((r) => warm(r.active));
   });
 }
 

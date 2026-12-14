@@ -25,7 +25,7 @@ export const TONGYI: Record<string, string> = {
   掉头发: '头发', 脱发: '头发', 哭: '眼泪', 流泪: '眼泪',
   小偷: '贼 窃贼', 被偷: '偷窃', 被抢: '抢劫', 杀人: '杀戮', 被杀: '杀戮', 打人: '暴力 打架', 被打: '暴力', 吵架: '争吵',
   接吻: '吻', 亲嘴: '吻', 没穿衣服: '裸体', 光着身子: '裸体',
-  丢了: '丢东西', 找不到: '寻找 丢东西', 弄丢: '丢东西',
+  丢了: '丢东西', 找不到: '寻找', 找不到东西: '寻找 丢东西', 弄丢: '丢东西',
   上班: '工作', 公司: '办公室 工作', 失业: '工作 失败', 被开除: '工作 失败', 领导: '老板',
   爬山: '山 攀登', 登山: '山 攀登', 上楼: '楼梯', 下楼: '楼梯',
   生病: '疾病', 住院: '医院 疾病', 打针: '注射',
@@ -231,7 +231,7 @@ export const zgRead = (e: ZhougongEntry): ZhougongEntry => {
 const MODERN_RIDE = /高铁|动车|地铁|火车|公交|巴士|大巴|出租车|的士|网约车|打车|飞机|航班|抛锚|爆胎|车祸|撞车|追尾|翻车/;
 /** 长词先认：返回认出的字词（同义说法换成书中字），已被长词占去的字不再拆。 */
 function zgFind(text0: string): Set<string> {
-  const text = MODERN_RIDE.test(text0) ? text0.replace(/车/g, '　') : text0;
+  const text = MODERN_RIDE.test(text0) ? text0.replace(/火车|车/g, '　') : text0;
   const words: [string, string[]][] = [
     ...ZG_WORDS.map((w): [string, string[]] => [w, [w]]),
     ...Object.entries(ZG_TONGYI).map(([k, v]): [string, string[]] => [k, v.split(' ')]),

@@ -7,6 +7,7 @@ import { chongWang, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from 
 import { hourWindow, usableWindow, windowText } from '../src/domain/hourSay';
 import { jiaMove, plainZonghe, tierTrace } from '../src/domain/plain';
 import { bestCaution, bestWhy, dayTags, kidOrder, rankMonth } from '../src/domain/rank';
+import { heedFromCodes, heedItems } from '../src/domain/share';
 import { oftenMark } from '../src/ui/TodayView';
 
 type Ev = Parameters<typeof eventMonth>[1];
@@ -151,6 +152,28 @@ describe('第 7 点：成服、除灵不看坟的坐山', () => {
 });
 
 describe('第 10、11 点：胎神在床、俗忌日排后', () => {
+  it('1.29.0：原候选破土日逢土瘟，另有书同忌，不再只排后', () => {
+    const d = day('pochou', '2026-12-18');
+    expect(d.zonghe?.tier).toBe('凶');
+    expect(d.zonghe?.why.join('')).toContain('土瘟');
+    const t = teaserOf('2026-12', 'pochou', undefined, '2026-12-12');
+    expect(t.sang?.[0]).toBe('2026-12-20');
+    expect(t.best?.date).toBe('2026-12-20');
+  });
+  it('破土优先避开俗忌，首选可以晚于最近的候选和周末', () => {
+    const t = teaserOf('2028-06', 'pochou', undefined, '2028-06-01');
+    expect(t.sang?.[0]).toBe('2028-06-10');
+    expect(t.weekend?.date).toBe('2028-06-10');
+    expect(t.best?.date).toBe('2028-06-18');
+    const days = eventMonth('2028-06', 'pochou').days.filter((d) => d.date >= '2028-06-01');
+    const r = rankMonth(days, true, undefined, { byDate: true });
+    expect(r.best[0].date).toBe(t.best?.date);
+    expect(r.behind.find((d) => d.date === '2028-06-10')?.why.match(/寅不祭祀/g)).toHaveLength(1);
+  });
+  it('开业两票对两票，按实际票数解释从严', () => {
+    const t = tierTrace(day('kaiye', '2026-12-24'));
+    expect(t.text).toContain('2 比 2），票数相同按从严');
+  });
   it('丧事逢除夕、辰日加俗忌一句，「最近能用」有别的日子时不挑', () => {
     const d = day('anzang', '2026-12-08'); // 丙辰
     expect(d.cautions.some((c) => c.includes('辰不哭泣'))).toBe(true);
@@ -158,7 +181,10 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     expect(nearFirst(m.filter((x) => ['上吉', '次吉', '平'].includes(tierOf(x))))[0].date).not.toBe('2026-12-08');
   });
   it('大年初一看病照建议说法', () => {
-    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('俗说大年初一不看病，急病照看'))).toBe(true);
+    expect(heedItems(day('qiuyi', '2027-02-06'), [], { ev: 'qiuyi' }).map(x => x.code)).toContain('cy');
+    expect(heedFromCodes('cy').join()).toContain('不要因择日推迟');
+    expect(day('qiuyi', '2027-02-06').cautions.join()).toContain('不要因择日推迟');
+    expect(day('qiuyi', '2027-02-06').cautions.some((c) => c.includes('旧说大年初一忌看病，仅供民俗参考'))).toBe(true);
   });
 });
 

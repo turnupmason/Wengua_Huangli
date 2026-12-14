@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ShareButtons } from '../src/ui/ShareButtons';
 import Tools, { westKeep } from '../src/ui/dianji/Tools';
 import { LOOSE, dreamSummary, matchZhougong, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
 
@@ -55,6 +56,32 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     fireEvent.click(screen.getByRole('button', { name: '复制文字' }));
     await waitFor(() => expect(copied).not.toBe(''));
   };
+  it('支持系统分享时也只复制梦境，权限拒绝后能重试', async () => {
+    const share = vi.fn();
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('denied')).mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<Tools id="jiemeng" />);
+    fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: '梦见坐火车赶不上车' } });
+    fireEvent.click(screen.getByRole('button', { name: '解梦' }));
+    await screen.findByText(/复制文字会带上完整梦境/);
+    const copy = screen.getByRole('button', { name: '复制文字' });
+    fireEvent.click(copy);
+    await screen.findByText(/没能复制/);
+    fireEvent.click(copy);
+    await screen.findByText(/已复制/);
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('梦：梦见坐火车赶不上车'));
+    expect(share).not.toHaveBeenCalled();
+  });
+  it('日签复制失败时不弹出分享面板', async () => {
+    const share = vi.fn();
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<ShareButtons text={() => '测试文字'} />);
+    fireEvent.click(screen.getByRole('button', { name: '复制文字' }));
+    await screen.findByText(/没能复制/);
+    expect(share).not.toHaveBeenCalled();
+  });
   it('火车：复制的西方一句是页面上显示的那段，不带折起的弗洛伊德', async () => {
     await dream('梦见坐火车赶不上车');
     expect(copied).toContain(`西方解梦：梦见火车，${westKeep(SYMBOLS[0]).replace(/[。；].*$/, '')}`);

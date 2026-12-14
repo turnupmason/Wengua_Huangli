@@ -101,7 +101,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
     let r = await page('2026-12-12', { jia: KIDS });
     const first = () => r.container.querySelector('.today-hero .today-quick > div > button');
     expect(first()?.textContent).toBe('满月未满月');
-    expect(first()?.getAttribute('aria-label')).toMatch(/还没满月（满月是12月19日）/);
+    expect(first()?.getAttribute('aria-description')).toMatch(/还没满月（满月是12月19日）/);
     r.unmount();
     r = await page('2026-12-22', { jia: KIDS });
     expect(first()?.textContent).toMatch(/^满月(上吉|次吉|平|凶|大凶)$/);
@@ -186,7 +186,7 @@ describe('A13、A14、A15、A18、A23：分享和页面同一句', () => {
   });
   it('A15：宜栏那几件按各件事合看都不算吉，分享照列并注明，不写成「没有特别宜办的大事」', () => {
     const t = todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } });
-    expect(yiBody(t)).toBe('祈福还愿（按各件事合看都不算吉）');
+    expect(yiBody(t)).toBe('《玉匣记》祈福还愿（按各件事合看都不算吉）');
   });
   it('A23：不看房子的，分享不说「房子朝向调过」', () => {
     expect(todayShare({ ...base, yi: [], ji: [] }, undefined, undefined, true, undefined, { noHouse: true }).mine).toBe('这里的宜忌按我家的出生年调过，和别人手机上看到的可能不一样');

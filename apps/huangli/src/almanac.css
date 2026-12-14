@@ -421,7 +421,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 
 /* 从服务器取数据时（2026-12-03 起黄历在服务器推算）：保留上一页，淡一点；第一次打开时一句等待。 */
 .alm-grid { position: relative; min-height: 120px; transition: opacity .2s; }
-.alm-grid.is-loading, .alm-basis.is-loading, .leaf.is-loading { opacity: .55; }
+.alm-grid.is-loading, .alm-basis.is-loading, .leaf.is-loading { cursor: progress; }
 .alm-grid-wait { grid-column: 1 / -1; padding: 40px 0; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
 .alm-wait, .leaf-wait { margin: 0; padding: 18px 20px; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
 
@@ -443,7 +443,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-couple-fill { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: transparent; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 已经过去的日子：灰字再淡一点、不标吉凶（AI 用户 n4）；比不宜的日子更淡，但仍认得出数字 */
-.alm-cell.is-past b, .alm-cell.is-past small { color: var(--mo-3); opacity: .7; }
+.alm-cell.is-past:not(.is-today) b, .alm-cell.is-past small { color: var(--mo-3); font-weight: 400; }
 
 /* 出错重试、日期查不到的提示 */
 .leaf-retry { margin-left: 10px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
@@ -517,7 +517,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-teaser .alm-teaser-day { display: inline; margin: 0 2px; padding: 12px 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .alm-teaser b.is-zero { color: var(--mo-2); }
 /* 第五轮 D-35：预告句里的等级按正文排，不用带框印章（撑高那一行） */
-.alm-teaser .seal, .alm-teaser .seal.is-top { font-style: normal; border: 0; padding: 0; transform: none; background: none; font-family: var(--sn); font-weight: 600; font-size: inherit; line-height: inherit; color: var(--ji); }
+.alm-teaser .seal, .alm-teaser .seal.is-top { white-space: nowrap; font-style: normal; border: 0; padding: 0; transform: none; background: none; font-family: var(--sn); font-weight: 600; font-size: inherit; line-height: inherit; color: var(--ji); }
 /* 最吉卡的「要留意」：好处在前，一条留意在后 */
 .alm-rank-row button .alm-rank-heed { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--rule-2); color: var(--mo); font-size: var(--fs-sm); }
 .alm-rank-row button .alm-rank-lead { margin-top: 4px; color: var(--mo); font-size: var(--fs-sm); }

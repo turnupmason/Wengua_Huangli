@@ -45,7 +45,7 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '约会' } });
     expect(screen.getByRole('link', { name: /今天宜不宜出门见人/ }).getAttribute('href')).toBe('#/today');
     expect(screen.getByRole('button', { name: '出行远行' })).toBeTruthy();
-    expect(screen.getByText(/古书里没有「约会」的专条/)).toBeTruthy();
+    expect(screen.getByLabelText('搜「约会」找到的事').textContent).toContain('古书里没有「约会」的专条');
   });
 });
 
@@ -134,8 +134,8 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
 
 describe('第六轮 J 区', () => {
   it('J-03：「入宅 先后」的建议是拆开的词，说「分开搜」，不说「换成下面的说法」，也不建议原词换顺序', () => {
-    expect(suggestLead(['入宅', '先后'], ['先后', '入宅'])).toMatch(/^这几个词不在同一句里，分开搜/);
-    expect(suggestLead(['先后入宅'], ['先后', '入宅'])).toMatch(/^古书里没有连着写的「先后入宅」/);
+    expect(suggestLead(['入宅', '先后'], ['先后', '入宅'])).toMatch(/^没查到同时含这些词的行，分开搜/);
+    expect(suggestLead(['先后入宅'], ['先后', '入宅'])).toMatch(/^没查到连写的「先后入宅」/);
     expect(suggestLead(['结婚'], ['嫁娶'])).toBe('换成下面的说法查得到（点一下改搜）：');
     expect(suggestCandidates(['入宅', '先后']).map((x) => x.replace(/\s/g, ''))).not.toContain('先后入宅');
     expect(suggestCandidates(['先后入宅'])).not.toContain('先后入宅');

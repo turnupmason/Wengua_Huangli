@@ -1,0 +1,104 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import * as knowledge from '../src/services/knowledge';
+import DianjiView from '../src/ui/dianji/DianjiView';
+import { Markdown, readingPosition } from '../src/ui/dianji/Markdown';
+
+const links = { resolve: () => null };
+const path = 'dianji/example.md';
+const src = '# 卷一\n\n## 前篇\n\n前文\n\n## 后篇\n\n| 日干 | 甲 |\n|--|--|\n| 阳贵 | 未 |\n| 阴贵 | 丑 |';
+
+describe('典籍阅读', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 300, 400));
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+  });
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  });
+
+  it('书目返回后，计数排在检索框下方，保留正在输入的词', async () => {
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [], docCount: 0 });
+    render(<DianjiView hash="#/dianji" entitlement="member" onRetryEntitlement={vi.fn()} />);
+    const input = screen.getByRole<HTMLInputElement>('searchbox');
+    fireEvent.change(input, { target: { value: '貴人' } });
+    const count = await screen.findByText(/共 0 部/);
+    expect(input.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('貴人');
+  });
+
+  it('吉日表的检索命中也标出干支，保留查日期的链接', () => {
+    const src = '| 用事 | 吉日 | 宜 | 忌 |\n|--|--|--|--|\n| 入宅移居 | 甲子、癸巳 | — | — |';
+    const { container } = render(<Markdown src={src} path={path} links={links} terms={['入宅移居', '癸巳']} gz />);
+    const grid = container.querySelector('.dj-day-grid');
+    expect(grid?.textContent).toBe('甲子、癸巳');
+    expect(grid?.querySelectorAll('a')).toHaveLength(2);
+    const hit = container.querySelector('.dj-gzday mark');
+    expect(hit?.textContent).toBe('癸巳');
+    expect(hit?.closest('a')?.hash).toMatch(/^#\/today\?d=/);
+    expect(container.querySelectorAll('.dj-gzday mark')).toHaveLength(1);
+  });
+
+  it('定位到表里命中的那一行，检索入口保留筛选和页码', async () => {
+    const back = '#/dianji/search?q=贵人&b=B007&o=20';
+    render(<Markdown src={src} path={path} links={links} line={12} terms={['阴贵']} toc back={back} />);
+    expect(document.activeElement?.getAttribute('data-row')).toBe('12');
+    expect(document.activeElement?.textContent).toBe('阴贵丑');
+    expect(screen.getByRole('link', { name: '回到检索结果' }).getAttribute('href')).toBe(back);
+    await waitFor(() => expect(readingPosition()).toEqual({ path, line: 11, percent: 92 }));
+    expect(localStorage.getItem('dj-reading-v1')).not.toContain('阴贵');
+  });
+  it('跳到折叠章节并把读屏焦点带过去，目录再次打开时标出所在章节', async () => {
+    const text = ['一', '二', '三'].map(n => '## 第' + n + '节\n\n' + ('正文' + n + '\n\n').repeat(55)).join('');
+    render(<Markdown src={text} path={path} links={links} toc />);
+    const menu = screen.getByRole('button', { name: '目录' });
+    fireEvent.click(menu);
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('第三节'));
+    expect(document.activeElement?.textContent).toBe('第三节');
+    expect(screen.getAllByText('正文三')).toHaveLength(55);
+    await waitFor(() => expect(screen.getByRole('navigation', { name: '阅读导航' }).textContent).toContain('第三节'));
+    fireEvent.click(menu);
+    expect(within(screen.getByRole('dialog')).getByText('第三节').getAttribute('aria-current')).toBe('location');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.activeElement).toBe(menu);
+  });
+  it('损坏的本机记录不影响打开书目', () => {
+    for (const value of ['{', '{}', JSON.stringify({ path, line: -1, percent: 34 })]) {
+      localStorage.setItem('dj-reading-v1', value);
+      expect(readingPosition()).toBeNull();
+    }
+  });
+  it('从宽表横滑到末列，切换路由时旧文档不覆盖进度，续读回到末列', async () => {
+    const view = render(<Markdown src={src} path={path} links={links} toc />);
+    const table = document.querySelector<HTMLElement>('.dj-table')!;
+    Object.defineProperties(table, { scrollWidth: { value: 800 }, clientWidth: { value: 300 } });
+    table.scrollLeft = 500;
+    fireEvent.scroll(table);
+    await waitFor(() => expect(readingPosition()?.x).toBe(1));
+    fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
+    fireEvent.change(screen.getByLabelText('选择表格行'), { target: { value: '1' } });
+    expect(document.querySelector('.dj-row-read dd')?.textContent).toBe('阴贵');
+    history.replaceState(null, '', '#/dianji');
+    table.scrollLeft = 0;
+    fireEvent.scroll(table);
+    await new Promise(requestAnimationFrame);
+    expect(readingPosition()?.x).toBe(1);
+    view.unmount();
+    render(<Markdown src={src} path={path} links={links} line={11} toc />);
+    const again = document.querySelector<HTMLElement>('.dj-table')!;
+    Object.defineProperties(again, { scrollWidth: { value: 900 }, clientWidth: { value: 300 } });
+    await waitFor(() => expect(again.scrollLeft).toBe(600));
+  });
+  it('可用繁体查找长篇目录中的简体表名并跳转', () => {
+    const text = Array.from({ length: 12 }, (_, i) => `## 第${i}节\n\n正文\n`).join('') + '## 天乙贵人表\n';
+    render(<Markdown src={text} path={path} links={links} toc />);
+    fireEvent.click(screen.getByRole('button', { name: '目录' }));
+    const sheet = within(screen.getByRole('dialog'));
+    fireEvent.change(sheet.getByRole('searchbox'), { target: { value: '貴人' } });
+    expect(sheet.queryByText('第5节')).toBeNull();
+    fireEvent.click(sheet.getByText('天乙贵人表'));
+    expect(document.activeElement?.textContent).toBe('天乙贵人表');
+  });
+});

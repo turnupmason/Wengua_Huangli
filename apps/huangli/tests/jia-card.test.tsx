@@ -37,3 +37,22 @@ describe('我家卡片', () => {
     expect(screen.queryByText(/大门朝向（必填）|还差：大门朝向/)).toBeNull();
   });
 });
+
+it('家庭资料写入失败时明示仅本页有效，恢复后能保存', () => {
+  const view = render(<JiaCard />);
+  const birth = view.container.querySelector('input[name="birth"]')!;
+  const save = () => fireEvent.click(view.getByRole('button', { name: '保存', hidden: true }));
+  fireEvent.change(birth, { target: { value: '1991-01-01' } });
+  const fail = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw new Error('full'); });
+  try { save(); } finally { fail.mockRestore(); }
+  expect(view.container.textContent).toContain('未存入本机');
+  expect(view.container.textContent).not.toContain('已保存');
+  save();
+  expect(view.container.textContent).not.toContain('未存入本机');
+  expect(localStorage.getItem('huangli.jia.v2')).toContain('1991-01-01');
+  view.unmount();
+  // 另一个窗口清除了本机家庭资料，返回选日页时不应还原已删除的生日。
+  localStorage.clear();
+  const next = render(<JiaCard />);
+  expect(next.container.querySelector<HTMLInputElement>('input[name="birth"]')!.value).toBe('');
+});

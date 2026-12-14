@@ -1,5 +1,5 @@
 /**
- * 问卦•黄历 应用外壳：底栏今日、选日子（含专项推算）、日课单、典籍（D-0023：「出日课」改「日课单」，家里也能出，人人可见）。
+ * 问卦•黄历 应用外壳：底栏今日、选日子、推算、日课单、典籍（D-0023：「出日课」改「日课单」，家里也能出，人人可见）。
  * 路由用 # 片段（同一份构建可放在任意静态主机与将来的原生壳里），链接可直接分享：
  *   #/today?d=2026-12-05
  *   #/pick?e=banjia&m=2026-12&d=2026-12-05（婚嫁另带 b=女方地支&g=男方地支）
@@ -8,9 +8,10 @@
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, ymd, type EventId } from '../domain/almanacShared';
+import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
+import { ZoneSelect } from './common';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, ON_SITE, type AccountReason } from './AccountSheet';
@@ -37,7 +38,7 @@ const isDay = (s: string | null) => {
 };
 const isMonth = (s: string | null) => !!s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s) && s >= MIN_MONTH && s <= MAX_MONTH;
 
-export function parseRoute(hash: string, today = ymd(new Date())): Route {
+export function parseRoute(hash: string, today = nowClock().day): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
   if (path === '/pro') return { page: 'pro', query };
@@ -57,6 +58,7 @@ export function parseRoute(hash: string, today = ymd(new Date())): Route {
         event: e && EVENTS.has(e) ? (e as EventId) : 'all',
         month,
         date: isDay(d) && d!.startsWith(month) ? d : null,
+        ...(q.get('wk') === '1' ? { weekend: true } : {}),
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
@@ -78,6 +80,7 @@ export function pickHash(r: PickRoute): string {
   if (r.event !== 'all') q.set('e', r.event);
   q.set('m', r.month);
   if (r.date) q.set('d', r.date);
+  if (r.weekend) q.set('wk', '1');
   if (r.bride) q.set('b', r.bride);
   if (r.groom) q.set('g', r.groom);
   if (r.place) q.set('p', r.place);
@@ -109,7 +112,7 @@ const save = (k: string, v: string) => {
 };
 
 /**
- * 改版：顶栏只留一个「Aa」，点开是字号四档、简繁（原来「字」「简/繁」两个按钮挤在顶栏）。
+ * 改版：顶栏只留一个「字号」，点开是字号四档、简繁（原来「字」「简/繁」两个按钮挤在顶栏）。
  * 第四轮 L-22、L-19：字号列出四档直接选，当前那档打勾；按钮上写当前档名，看得出现在是哪一档。
  * 简／繁（D-0019 第 12 条）：没选过按浏览器语言，选了记在这台设备上。
  */
@@ -119,28 +122,46 @@ function Display() {
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // 仅在日签已读到眼前时跟随字号变化。停在月历或候选列表时不抢滚动位置。
+    const tags = document.querySelector<HTMLElement>('.alm-side .leaf-tags');
+    const rect = tags?.getBoundingClientRect();
+    const bar = tags && document.querySelector('.app-tabbar')?.getBoundingClientRect().top;
+    const head = tags && document.querySelector('.app-head')?.getBoundingClientRect().bottom;
     document.documentElement.dataset.fs = String(i);
     save('huangli.fs', FS[i]);
+    if (tags && rect && bar && rect.top < bar && rect.bottom > (head ?? 0)) {
+      tags.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }, [i]);
   useLayoutEffect(() => setLang(l, saved), [l, saved]);
   // 点菜单外面就收起
   const wrap = useRef<HTMLSpanElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const finish = () => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
   useEffect(() => {
     if (!open) return;
     const off = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
     const shut = () => setOpen(false); // 第六轮 L-09：换页也收起
+    // Safari 点按钮后焦点可能留在 body，Escape 仍应收起菜单并返回触发点。
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') finish(); };
+    document.addEventListener('keydown', escape);
     document.addEventListener('pointerdown', off);
     window.addEventListener('hashchange', shut);
     return () => {
+      document.removeEventListener('keydown', escape);
       document.removeEventListener('pointerdown', off);
       window.removeEventListener('hashchange', shut);
     };
   }, [open]);
   return (
-    <span ref={wrap} className="app-fs-wrap" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <button type="button" className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
-        <span aria-hidden="true">Aa</span>
+    <span ref={wrap} className="app-fs-wrap"
+      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <button type="button" ref={trigger} className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁、办事地时区：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
+        <span aria-hidden="true">字号</span>
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
       {open && (
@@ -151,12 +172,13 @@ function Display() {
               <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>
             ))}
           </span>
-          <p>字体</p>
+          <p>字形</p>
           <span role="group" aria-label="简繁" className="app-seg-row">
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
-          <button type="button" className="app-fs-done" onClick={() => setOpen(false)}>好了</button>
+          <ZoneSelect />
+          <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
       )}
     </span>
@@ -188,24 +210,42 @@ export function App() {
     const t = window.setTimeout(DianjiView.preload, 2500);
     return () => window.clearTimeout(t);
   }, []);
+  const closeAccount = () => {
+    setSheet(null);
+    setStill(false);
+    if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today');
+    else if (joinAsked() === 'join') {
+      const [path, query] = location.hash.split('?');
+      const q = new URLSearchParams(query);
+      q.delete('join');
+      q.delete('plan');
+      history.replaceState(null, '', q.size ? path + '?' + q : path);
+    }
+  };
   // 为开通而来、登录后已是会员：不必再停在开通页。
   useEffect(() => {
-    if (sheet === 'join' && user && ent.state === 'member') setSheet(null);
+    if (sheet === 'join' && user && ent.state === 'member') closeAccount();
   }, [sheet, user, ent.state]);
   useEffect(() => {
-    const on = () => {
-      setRoute(parseRoute(location.hash));
+    const on = (e: HashChangeEvent) => {
+      const next = parseRoute(location.hash);
+      const account = joinAsked();
+      if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
+        next.pick.restoreFocus = true;
+      }
+      setRoute(next);
       setNav((n) => n + 1);
-      setSheet(joinAsked());
+      setSheet(account);
+      if (next.page === 'pick' && next.pick.restoreFocus) return;
       window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
-      requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
+      if (!account) requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
-  const quietly = (hash: string) => history.replaceState(null, '', hash);
+  const quietly = (hash: string) => history.replaceState(history.state, '', hash);
   // 第五轮 M-14（w9）：地址里的日期查不到、已回到今天，把坏参数从地址里去掉（刷新、分享不再带着它）
   useEffect(() => {
     if (route.page === 'today' && route.bad) quietly('#/today');
@@ -234,29 +274,22 @@ export function App() {
           <TabLinks tab={tab} />
         </nav>
         {user ? (
-          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={() => setSheet('account')} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
+          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); setSheet('account'); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
           </button>
         ) : (
           // 字放大或很窄时只留图标，顶栏不折成两行（第四轮 L-01）
-          <button type="button" className="app-acct" onClick={() => setSheet('account')} disabled={user === undefined} aria-label="登录">
+          <button type="button" className="app-acct" onClick={(e) => { e.currentTarget.focus(); setSheet('account'); }} disabled={user === undefined} aria-label="登录">
             <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
             <span className="app-acct-t">登录</span>
           </button>
         )}
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
-        {/* 改版：推算并进选日子，顶上分两段（按事挑日子、专项推算），底栏少一格 */}
-        {(tab === 'pick' || tab === 'tuisuan') && (
-          <nav className="app-seg" aria-label="选日子的方式">
-            <a href="#/pick" aria-current={tab === 'pick' ? 'page' : undefined}>按事挑日子</a>
-            <a href="#/tuisuan" aria-current={tab === 'tuisuan' ? 'page' : undefined} title="起名、八字合婚、解梦、房子朝向配日子">专项推算</a>
-          </nav>
-        )}
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
-        {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => quietly(pickHash(r))} />}
+        {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (joinAsked() !== 'join') quietly(pickHash(r)); }} />}
         {route.page === 'pro' && (
           <Suspense fallback={<p className="alm-state" role="status">正在打开日课单…</p>}>
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
@@ -277,7 +310,7 @@ export function App() {
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
       </nav>
-      {sheet && <AccountSheet still={still} reason={sheet} user={user} entitlement={ent} onClose={() => { setSheet(null); setStill(false); if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today'); }} />}
+      {sheet && <AccountSheet still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount} />}
       <SharePreview />
       <footer className="app-foot">
         <span>问卦•黄历由 Wengua Labs 出品。传统择日是民俗文化，仅供参考，不替代专业意见。</span>
@@ -294,17 +327,16 @@ export function App() {
 const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
+  { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、合婚、解梦和坐向择日', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM16 7l-2 7-6 3 2-7zM10 10l4 4' },
   { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师傅承接委托、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
 ];
 
 function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
-  // 推算在选日子里，所以在推算页时「选日子」亮着
-  const on = tab === 'tuisuan' ? 'pick' : tab;
   return (
     <>
       {CHANNELS.map((c) => (
-        <a key={c.page} href={c.href} title={c.hint} aria-current={on === c.page ? 'page' : undefined}>
+        <a key={c.page} href={c.href} title={c.hint} aria-current={tab === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={c.icon} />

@@ -3,7 +3,7 @@
  *   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5431
  *   HUANGLI_DEV_ENTITLEMENT=free   npx vite --host 127.0.0.1 --port 5432
  * 再跑：node e2e/share.cjs http://127.0.0.1:5431 http://127.0.0.1:5432 [截图目录]
- * 会员复制链接 → 免费打开（落地页说明、要留意短码）→ 刷新还在（E-21）→ 改等级说「内容被改过」（E-02）；
+ * 会员复制链接 → 免费打开（落地页说明、要留意短码）→ 刷新还在（E-21）→ 改等级说「分享内容未通过核对」（E-02）；
  * 带新人生肖的网址打开不丢（E-08）；分享图先出预览（E-11）；加一行字超长有提示（E-34）；
  * 安葬落地页先给结论（E-35）；海外打开当天的链接不说已经过去（根因⑥）。iPhone 17、16e、17 Pro Max（WebKit）与 Chromium 390、1280 各走一遍，查横向溢出与 pageerror。
  */
@@ -69,8 +69,36 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
     if (shots) await b.page.screenshot({ path: `${shots}/landing-${tag}.png` });
     await b.page.goto(fl.replace(/v=[^&]+/, 'v=' + encodeURIComponent('大吉')));
-    await b.page.waitForSelector('text=内容被改过，请向分享人核对');
-    assert(true, `${tag}: 等级改成不存在的值，说「内容被改过」（E-02）`);
+    await b.page.waitForSelector('text=分享内容未通过核对，暂不显示原结论');
+    assert(true, `${tag}: 等级改成不存在的值，说「分享内容未通过核对」（E-02）`);
+    // 空等级也要停在分享卡，不能自动滚到页面下方另一份本地结论。
+    await b.page.goto(F + '/#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc');
+    await b.page.waitForSelector('.alm-snap .is-error');
+    await b.page.waitForSelector('.alm-side .leaf-sum');
+    await b.page.waitForTimeout(500);
+    const message = await b.page.locator('.alm-snap .is-error').filter({ hasText: '分享内容未通过核对' }).boundingBox();
+    assert(message && message.y >= 0 && message.y + message.height <= b.page.viewportSize().height && !(await b.page.locator('.alm-snap .seal').count()), `${tag}: 空等级分享保留首屏提示，不显示原等级`);
+    // 免费页切日时，等日签就绪再复制；请求失败不能只复制一个标题和链接。
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    const dayURL = '**/api/almanac/day?d=2026-12-24*';
+    await b.page.route(dayURL, async (route) => {
+      await held;
+      await route.fulfill({ status: 503, body: 'unavailable' });
+    });
+    await b.page.goto(F + '/#/pick?e=chuxing&m=2026-12&d=2026-12-24');
+    const copy = b.page.locator('.alm-basis').getByRole('button', { name: '复制文字', exact: true });
+    await b.page.waitForSelector('text=正在读取这天的宜忌');
+    assert(await copy.isDisabled(), `${tag}: 通用宜忌尚未就绪时禁止复制`);
+    release();
+    const retry = b.page.locator('.alm-basis').getByRole('button', { name: '重试' });
+    await retry.waitFor();
+    assert(await copy.isDisabled(), `${tag}: 日签错误时可重试，不复制空正文`);
+    await b.page.unroute(dayURL);
+    await retry.click();
+    await copy.click();
+    await b.page.waitForFunction(() => window.__clip.some(t => typeof t === 'string' && t.includes('这天通用的宜忌')));
+    assert(await b.page.evaluate(() => window.__clip.some(t => typeof t === 'string' && t.includes('12月24日') && t.includes('这天通用的宜忌'))), `${tag}: 重试后日期与宜忌一并复制`);
     // 带新人生肖的网址
     await b.page.goto(F + '/#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0');
     await b.page.waitForSelector('select[aria-label="男方生肖"]');
@@ -82,11 +110,17 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
 
     // 安葬落地页：先给结论，坐山收成一行（E-35）
     const c = await ctxOf(engine, dev, w);
+    await c.page.addInitScript((origin) => {
+      if (location.origin !== origin) return;
+      localStorage.setItem('huangli.wang', JSON.stringify('1955-02-10'));
+      localStorage.setItem('huangli.fen', JSON.stringify('子'));
+    }, new URL(M).origin);
     await c.page.goto(M + '/#/pick?e=anzang&m=2026-12&d=2026-12-12');
     await c.page.waitForSelector('.alm-verdict');
     await btn(c.page, '复制链接').click();
     await c.page.waitForFunction(() => window.__clip.length > 0);
     const al = (await c.page.evaluate(() => window.__clip.at(-1))).replace(M, F);
+    assert(new URLSearchParams(al.split('?')[1]).get('fz') === '1', `${tag}: 选了坐山，分享标记与资料一致`);
     await c.page.goto(al);
     await c.page.waitForSelector('text=这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的', { timeout: 15000 });
     assert(await btn(c.page, '填一下').isVisible() && !(await c.page.isVisible('text=坟背靠的方向（坐山，选填）')), `${tag}: 安葬落地页坐山收成一行（E-35、E-13）`);

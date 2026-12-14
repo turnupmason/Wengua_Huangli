@@ -86,7 +86,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
 describe('分享文字（E 区）', () => {
   it('E-03 今日诸事不宜：先说大结论，书上单列的放后面，不套括号', () => {
     const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月十四', ganzhi: '庚午', huangHei: '黄道', yi: [], ji: ['诸事不宜', '月忌日', '月破（破日）', '祈福还愿'] });
-    expect(jiBody(t)).toBe('大事都不宜（逢月忌日、月破）；书上另单列祈福还愿');
+    expect(jiBody(t)).toBe('大事都不宜（逢月忌日、月破）；另忌祈福还愿（据《玉匣记》）');
   });
   it('E-06 升降一句：先几部书合看，再升、再降，最后给结论；「已是上吉不再升」不写', () => {
     const j = day('dongtu', '2027-03-06', undefined, { gz: '壬戌', nv: '甲子', shan: '子', who: ['张哥', '张嫂'] });
@@ -216,9 +216,9 @@ const open = (hash: string, r: Partial<PickRoute>, ent: 'free' | 'member' | 'che
 };
 
 describe('落地页（E 区）', () => {
-  it('E-02 等级改成不存在的值：照样出分享卡，说「内容被改过」', async () => {
+  it('E-02 等级改成不存在的值：照样出分享卡，说「分享内容未通过核对」', async () => {
     open('#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%A4%A7%E5%90%89&s=abc', {});
-    expect(await screen.findByText(/内容被改过，请向分享人核对/)).toBeTruthy();
+    expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
     expect(screen.getByText('有人分享给你的日子')).toBeTruthy();
   });
   it('E-21、根因①：还停在分享的那天就不改写地址（刷新后分享卡还在）', async () => {

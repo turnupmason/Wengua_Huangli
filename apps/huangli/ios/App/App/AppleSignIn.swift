@@ -1,11 +1,92 @@
 import UIKit
+import WebKit
 import Capacitor
 import AuthenticationServices
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
+    private var startup: NSKeyValueObservation?
+    private let retry = UIButton(type: .system)
+
+    // 首次导航或手动重试后，给网页提供当前窗口的实际安全区。旋转时也要能回到零。
+    private func syncSafeArea() {
+        guard let webView, let window = webView.window, !webView.isLoading else { return }
+        let top = window.safeAreaInsets.top
+        webView.evaluateJavaScript("document.documentElement.style.setProperty('--ios-safe-top', '\(top)px')")
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        syncSafeArea()
+    }
+
+    private func offerRetryIfNeeded() {
+        retry.isHidden = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+            guard let self, self.startup != nil, self.retry.isHidden else { return }
+            self.retry.isHidden = false
+            UIAccessibility.post(notification: .layoutChanged, argument: self.retry)
+        }
+    }
+
+    @objc private func retryLaunch() {
+        guard startup != nil else { return }
+        offerRetryIfNeeded()
+        loadWebView()
+    }
+
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
+        // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
+        let paper = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 23/255, green: 31/255, blue: 29/255, alpha: 1)
+                : UIColor(red: 248/255, green: 245/255, blue: 236/255, alpha: 1)
+        }
+        view.backgroundColor = paper
+        guard let webView else { return }
+        webView.backgroundColor = paper
+        webView.scrollView.backgroundColor = paper
+
+        // WebKit 冷启动到 HTML 骨架出现之间，先给出原生反馈。只观察首次导航。
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.accessibilityLabel = "正在打开黄历"
+        spinner.isUserInteractionEnabled = false
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        webView.addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: webView.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: webView.centerYAnchor)
+        ])
+        // 首次导航卡住时允许手动重新打开。页面就绪后不再打断用户操作。
+        retry.setTitle("重新打开黄历", for: .normal)
+        retry.setTitleColor(.label, for: .normal)
+        retry.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        retry.titleLabel?.adjustsFontForContentSizeCategory = true
+        retry.addTarget(self, action: #selector(retryLaunch), for: .touchUpInside)
+        retry.translatesAutoresizingMaskIntoConstraints = false
+        webView.addSubview(retry)
+        NSLayoutConstraint.activate([
+            retry.centerXAnchor.constraint(equalTo: spinner.centerXAnchor),
+            retry.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 12),
+            retry.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+        ])
+        offerRetryIfNeeded()
+        spinner.startAnimating()
+        startup = webView.observe(\.isLoading, options: [.new]) { [weak self] _, change in
+            guard change.newValue == false else { return }
+            DispatchQueue.main.async {
+                guard let self, let webView = self.webView, !webView.isLoading else { return }
+                guard webView.url != nil else {
+                    self.retry.isHidden = false
+                    return
+                }
+                self.syncSafeArea()
+                self.startup = nil
+                self.retry.removeFromSuperview()
+                spinner.removeFromSuperview()
+            }
+        }
     }
 }
 
@@ -19,11 +100,15 @@ public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationCont
     private var pending: CAPPluginCall?
 
     @objc func authorize(_ call: CAPPluginCall) {
-        pending = call
-        let request = ASAuthorizationAppleIDProvider().createRequest()
-        request.requestedScopes = [.email, .fullName]
-        request.nonce = call.getString("nonce")
         DispatchQueue.main.async {
+            guard self.pending == nil else {
+                call.reject("正在通过 Apple 登录，请先完成这次登录。")
+                return
+            }
+            self.pending = call
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            request.requestedScopes = [.email, .fullName]
+            request.nonce = call.getString("nonce")
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
             controller.presentationContextProvider = self

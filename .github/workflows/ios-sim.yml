@@ -21,7 +21,7 @@ on:
 jobs:
   ios:
     runs-on: macos-latest
-    timeout-minutes: 150
+    timeout-minutes: 210
     env:
       SITE: ${{ github.event.inputs.site || 'http://127.0.0.1:5198/,http://127.0.0.1:5271/' }}
       IOS_DEVICES: ${{ github.event.inputs.devices || 'iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max' }}
@@ -52,7 +52,62 @@ jobs:
           HUANGLI_DEV_ENTITLEMENT=free nohup npx vite --host 127.0.0.1 --port 5271 > "$OUT/dev-free.log" 2>&1 &
           for i in $(seq 60); do curl -fs http://127.0.0.1:5198/ >/dev/null && curl -fs http://127.0.0.1:5271/ >/dev/null && break; sleep 2; done
           curl -s "http://127.0.0.1:5198/" | head -c 200 || true; echo
+          nohup python3 -m http.server 5280 --bind 127.0.0.1 --directory ../../site > "$OUT/product.log" 2>&1 &
           git log -1 --format='测的提交：%H %s' | tee "$OUT/提交.txt"
+      - name: 编译问卦•黄历 App（模拟器用，不签名）
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          npm run build:app
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+            2>&1 | tail -40 | tee "$OUT/App编译.log"
+      - name: App 装进各机型打开截图
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          APP=build/Build/Products/Debug-iphonesimulator/App.app
+          test -d "$APP/public"
+          diff -qr ios/App/App/public "$APP/public"
+          echo "App：$APP" | tee "$OUT/App截图.log"
+          mkdir -p "$OUT/App"
+          xcrun swiftc e2e/ios-today.swift -o "$RUNNER_TEMP/check-today"
+          IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
+          for name in "${DEVS[@]}"; do
+            udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -z "$udid" ]; then echo "缺：$name" | tee -a "$OUT/App截图.log"; continue; fi
+            xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
+            xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true
+            xcrun simctl ui "$udid" appearance light 2>/dev/null || true
+            xcrun simctl install "$udid" "$APP"
+            xcrun simctl launch "$udid" com.wengualabs.huangli
+            base="$OUT/App/${name// /_}"
+            # 固定时点与就绪图分开。即使 15 秒仍空白，也保留原始证据。
+            sleep 15
+            xcrun simctl io "$udid" screenshot "$base-启动15秒.png"
+            sleep 30
+            xcrun simctl io "$udid" screenshot "$base-复看.png"
+            for shot in "$base-启动15秒.png" "$base-复看.png"; do
+              if "$RUNNER_TEMP/check-today" "$shot" | tee -a "$OUT/App截图.log"; then
+                cp "$shot" "$base-今日.png"
+                break
+              fi
+              echo "::warning::$shot 未识别完整今日页，请核查启动时间或截屏"
+            done
+            xcrun simctl shutdown "$udid"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-native
+          path: |
+            ios-check/App/
+            ios-check/App*.log
+            ios-check/提交.txt
+          retention-days: 14
       - name: 打开 Safari 自动化、启动 Xcode 自带的模拟器程序
         run: |
           sudo safaridriver --enable
@@ -67,8 +122,9 @@ jobs:
       # （页面带 ?fold= 自己量、发回开发服务器，结果在 首屏-真Safari.txt）；e2e/ios-fold.cjs 留给本地 Mac 用
       - name: 逐页截图＋首屏四样（真 Safari，iOS 模拟器）
         continue-on-error: true
-        timeout-minutes: 80
-        run: FOLD=1 bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" 2>&1 | tee "$OUT/逐页-Safari.log"
+        # 第 20 次前两台已耗时 75 分钟。保留三台完整核验。
+        timeout-minutes: 145
+        run: PRODUCT_ONLY=1 FOLD=1 FOLD_LOG="$OUT/首屏-真Safari.txt" bash e2e/ios-sim-shots.sh "${SITE%%,*}" "$OUT/逐页-Safari" http://127.0.0.1:5280/ 2>&1 | tee "$OUT/逐页-Safari.log"
       - name: 首屏四样结果
         if: always()
         run: cat "$OUT/首屏-真Safari.txt" || echo "没有首屏结果"
@@ -78,37 +134,41 @@ jobs:
           name: ios-fold
           path: ios-check
           retention-days: 14
-      - name: 编译问卦•黄历 App（模拟器用，不签名）
-        continue-on-error: true
-        timeout-minutes: 25
-        run: |
-          npm run build:app
-          npx cap sync ios
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
-            2>&1 | tail -40 | tee "$OUT/App编译.log"
-      - name: App 装进各机型打开截图
-        continue-on-error: true
-        timeout-minutes: 15
-        run: |
-          APP=$(find build/Build/Products -name "*.app" -maxdepth 3 | head -1)
-          echo "App：$APP" | tee "$OUT/App截图.log"
-          mkdir -p "$OUT/App"
-          IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
-          for name in "${DEVS[@]}"; do
-            udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
-            if [ -z "$udid" ]; then echo "缺：$name" | tee -a "$OUT/App截图.log"; continue; fi
-            xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
-            xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true
-            xcrun simctl ui "$udid" appearance light 2>/dev/null || true
-            xcrun simctl install "$udid" "$APP" && xcrun simctl launch "$udid" com.wengualabs.huangli
-            sleep 15
-            xcrun simctl io "$udid" screenshot "$OUT/App/$(echo "$name" | tr ' ' '_')-今日.png" && echo "截图：$name" | tee -a "$OUT/App截图.log"
-            xcrun simctl shutdown "$udid"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ios-check
           path: ios-check
           retention-days: 14
+
+      - name: 校验本次模拟器截图与首屏测量
+        if: always()
+        run: |
+          IFS=',' read -r -a DEVS <<< "$SIM_DEVICES"
+          for name in "${DEVS[@]}"; do
+            model="${name// /_}"
+            test -s "$OUT/App/$model-启动15秒.png"
+            "$RUNNER_TEMP/check-today" "$OUT/App/$model-今日.png" "$OUT/App/$model-复看.png"
+            test "$(find "$OUT/逐页-Safari/$model" -name '*.png' | wc -l)" -eq 48
+          done
+          # 外部站点不含开发服务器的测量回传。
+          if [[ "$SITE" == http://127.0.0.1:5198/* ]]; then
+            report="$OUT/首屏-真Safari.txt"
+            test ! -s "$OUT/逐页-Safari/未回传.txt"
+            for name in "${DEVS[@]}"; do
+              model="${name// /}"
+              for day in 2026-12-13 2026-12-22 2027-01-05 2027-02-06; do
+                grep -Fxq "page_${model}_$day" "$report.ready"
+              done
+              for screen in pick_chuxing pick_jiaqu pick_banjia pick_anzang pro tuisuan dianji; do
+                grep -Fxq "screen_${model}_$screen" "$report.ready"
+              done
+              for profile in none single couple kids couple5 kids5; do
+                for day in 2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06; do
+                  grep -q "^${model}_${profile}_$day .* ✓$" "$report"
+                done
+              done
+            done
+            test "$(awk '/ ✓$/ {if (!seen[$1]++) n++} END {print n+0}' "$report")" -eq "$((36 * ${#DEVS[@]}))"
+            if grep -q '✗' "$report"; then exit 1; fi
+          fi

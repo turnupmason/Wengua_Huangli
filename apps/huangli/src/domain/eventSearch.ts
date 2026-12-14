@@ -83,7 +83,9 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[
   // 1.25.0（D-0021 第 13 点）：「动土装修」拆成「室内装修」（只看日子）与「破土动工」（照开山看）
   { words: ['装修', '翻新', '吊顶', '铺地砖', '贴瓷砖', '刷墙', '软装', '换门窗', '局部装修', '装新房', '装房子', '水电', '水电改造', '改水电', '防水', '做防水', '封阳台', /* fix16 E-03m */ '装橱柜', '橱柜', '装柜子', '全屋定制', '铺地板', '装地板', '地板', '砸墙', '敲墙', '打墙', '进场', '装修进场', '安装灯具', '装灯具', '装灯', '灯具'], to: ['zhuangxiu'], note: '楼房、旧房里面装修按「室内装修」看' },
   { words: ['动土装修', '动土'], to: ['zhuangxiu', 'dongtu'], note: '楼房、旧房里面装修看「室内装修」；破土、打地基、新建看「破土动工」' },
-  { words: ['动工', '奠基', '破土', '打地基', '挖地基'], to: ['dongtu'], note: '「{q}」按「破土动工」看' },
+  { words: ['墓地破土', '墓穴破土', '斩草破土', '破土安葬'], to: ['pochou'], note: '墓地开挖前除草动土，看「斩草破土（葬）」' },
+  { words: ['破土'], to: ['dongtu', 'pochou'], note: '建房打地基看「破土动工」，墓地开挖看「斩草破土（葬）」' },
+  { words: ['动工', '奠基', '打地基', '挖地基'], to: ['dongtu'], note: '「{q}」按「破土动工」看' },
   // 第五轮 Q-10：装门、换门、换锁按「安门」
   { words: ['装门', '换门', '装大门', '换大门', '装防盗门'], to: ['anmen'], note: '古书里没有「{q}」：装门、换门按「安门」看' },
   // fix16 E-04e：只换锁不用挑日子
@@ -173,6 +175,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[
   { words: ['做功德', '功德', '做法事', '法事', '超度', '拜忏'], to: ['jisi'], note: '「{q}」按「祭祀拜神」看（填了过世的人的生日按过世的人算）' },
   { words: ['坟墓谢土', '完坟谢土', '安龙谢土', '谢坟'], to: ['xietu'], note: '安葬当天接着谢土的不必另择日；停工以后另办的看「谢土」' },
   { words: ['做七', '作七', '头七', '烧七', '七七', '尾七', '满七'], to: ['jisi'], note: '做七按过世的日子往后数，日子是定的，可以在「推算 › 做七排期」里算出来；另挑日子拜祭按「祭祀拜神」看' },
+  { words: ['合寿木开生坟'], to: ['shoumu', 'shengji'], note: '做寿材和修生基已分开择日，请选要办的事' },
   { words: ['寿材', '寿木', '棺材', '做寿材', '合寿木'], to: ['shoumu'] },
   { words: ['生基', '寿坟', '生坟', '修生基', '开生坟', '寿域'], to: ['shengji'] },
   { words: ['新床', '换床', '买床'], to: ['anchuang'] },
@@ -246,6 +249,126 @@ const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520
 const EN: Record<string, EventId> = { jiehun: 'jiaqu', hunli: 'jiaqu', qiaoqian: 'banjia', lvyou: 'chuxing', lifa: 'titou', wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou' };
 
 export interface EventHit { id: EventId; label: string; note?: string }
+// 112 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
+export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
+  jiaqu: ['办婚礼', '迎亲'],
+  dinghun: ['过大礼', '送聘礼'],
+  anchuang: ['摆放新床', '摆床'],
+  guanji: ['成人礼', '成年礼'],
+  qiusi: ['求子嗣'],
+  fenjia: ['分家立户'],
+  yangzi: ['收养', '入赘', '招女婿'],
+  jiebai: ['认干亲', '结拜'],
+  zhuanglian: ['打首饰', '备嫁妆'],
+  manyue: ['宝宝满月宴', '满月宴'],
+  titai: ['宝宝第一次理发', '剃胎发'],
+  duanru: ['宝宝断奶'],
+  chuaner: ['打耳洞'],
+  zuolan: ['坐栏', '宝宝学坐'],
+  banjia: ['搬进新家', '入伙', '入厝'],
+  maifang: ['买房买地', '买地'],
+  dongtu: ['新建动工', '打地基'],
+  xiuzao: ['建房', '翻建房屋'],
+  shangliang: ['架主梁'],
+  anmen: ['换大门', '安装大门', '安装店门'],
+  anzao: ['安装炉灶', '换灶'],
+  xiuchu: ['装修厨房'],
+  zuoce: ['改卫生间', '建卫生间'],
+  chuanjing: ['打井', '修井'],
+  cangku: ['建仓库', '修仓库'],
+  kaitang: ['挖鱼塘', '挖水池'],
+  pingji: ['地基找平'],
+  jiama: ['木工开工'],
+  dingsang: ['安放柱脚石'],
+  shuzhu: ['立柱'],
+  gaiwu: ['屋顶封顶'],
+  zhuqiang: ['砌墙', '修围墙'],
+  kaigou: ['挖沟', '做排水'],
+  xietu: ['完工谢土'],
+  zhuangxiu: ['室内开工'],
+  chuhuo: ['暂移神位', '移祖先香火'],
+  chaiwu: ['拆旧房'],
+  zaochuang: ['做新床'],
+  nibi: ['粉刷墙面'],
+  caihua: ['装饰刷漆', '彩绘'],
+  andui: ['装石碓', '装石磨'],
+  anji: ['安装设备'],
+  xiuqiao: ['修路', '建桥'],
+  kaiye: ['开店', '新店开张'],
+  qiyue: ['签合同', '成交'],
+  shoucai: ['收款', '收回欠款'],
+  jiechu: ['把钱借出去', '借钱给人'],
+  shangren: ['报到入职'],
+  xingfan: ['异地做生意'],
+  shoufeng: ['正式接受任命'],
+  shangshu: ['递交申请'],
+  susong: ['诉讼日期'],
+  kezhang: ['刻印章', '刻碑'],
+  chuxing: ['长途出行'],
+  xingchuan: ['坐船出行'],
+  ruxue: ['开学', '拜师'],
+  kaoshi: ['参加考试'],
+  xueyi: ['开始学一门手艺'],
+  zaochuan: ['建船', '修船'],
+  diaoyu: ['钓鱼', '捕鱼'],
+  caiyi: ['裁布', '做衣服'],
+  titou: ['常规理发'],
+  qiuyi: ['看病'],
+  namao: ['接猫回家', '领养猫'],
+  naquan: ['接狗回家', '领养狗'],
+  xiezhen: ['拍照', '画像'],
+  ranbu: ['布料染色'],
+  zaojiu: ['制曲', '做酒曲'],
+  hejiang: ['制酱'],
+  chuchong: ['灭鼠', '除白蚁'],
+  muyu: ['洗头', '洗澡'],
+  yanke: ['请客办酒'],
+  qifu: ['许愿', '还愿'],
+  jizao: ['祭灶神'],
+  jisi: ['祭祖', '拜神'],
+  saomu: ['上坟'],
+  suxiang: ['塑像'],
+  kaiguang: ['给神像开光'],
+  shezhai: ['做法事'],
+  anzang: ['下葬'],
+  rulian: ['入棺', '封棺'],
+  chubin: ['移柩', '发引'],
+  bairi: ['百日宴', '百日酒'],
+  chuling: ['除灵仪式'],
+  pochou: ['墓地破土'],
+  shoumu: ['做寿材', '寿木'],
+  shengji: ['修生基', '生基'],
+  shigu: ['捡骨', '启攒'],
+  libei: ['立墓碑', '竖碑'],
+  anling: ['安灵位', '安牌位'],
+  chengfu: ['成服', '戴孝'],
+  gaizang: ['迁葬', '修坟'],
+  zaizhong: ['栽种作物', '种花木'],
+  jingu: ['泡种催芽'],
+  xiayang: ['播种育苗'],
+  zaihe: ['移栽秧苗'],
+  gehe: ['收割庄稼'],
+  rucang: ['新粮入库'],
+  yangcan: ['开始养蚕'],
+  famu: ['砍树备料'],
+  gemi: ['采蜜', '收蜂'],
+  shixin: ['尝新粮', '祭新'],
+  zaihua: ['嫁接花木果树'],
+  maima: ['购入马匹'],
+  maoniu: ['购入牛只'],
+  majiu: ['盖马棚'],
+  niulan: ['盖牛棚'],
+  maizhu: ['购入生猪'],
+  zhujuan: ['搭建猪舍'],
+  maiqin: ['购入家禽', '买鸡', '买鸭', '买鹅'],
+  qinshe: ['建禽舍'],
+  baochu: ['孵化鸡鸭'],
+};
+const plainIndex = new Map<string, EventId>();
+for (const [id, terms] of Object.entries(EVENT_TERMS)) {
+  for (const term of terms) plainIndex.set(term, id as EventId);
+}
+
 export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: string; label: string } }
 /**
  * 搜一件事：先按名字，再按现代说法；繁体先转简体再比（第四轮 Q-08、K-08）。
@@ -255,7 +378,7 @@ export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: s
 export function searchEvents(q0: string, now = new Date()): EventSearch {
   const raw = q0.trim();
   if (!raw) return { hits: [] };
-  const q = toJian(raw).toLowerCase();
+  const q = toJian(raw).replace(/收帐/g, '收账').toLowerCase();
   // 第五轮 Q-25：备孕的人另指到求子、胎神
   // 第六轮 Q-18：备孕、怀孕不说「产期」
   if (DOCTOR.some((w) => q.includes(w)))
@@ -285,6 +408,12 @@ export function searchEvents(q0: string, now = new Date()): EventSearch {
     if (!w) continue;
     social ||= !!a.today;
     for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined });
+  }
+  const direct = plainIndex.get(q);
+  if (direct) {
+    const prior = hits.findIndex(h => h.id === direct);
+    const hit = prior >= 0 ? hits.splice(prior, 1)[0] : { id: direct, label: label(direct) };
+    hits.unshift(hit);
   }
   // 第六轮 Q-20：「回重庆」这类回＋地名
   if (!hits.length && /^[回返]\p{Script=Han}{1,4}$/u.test(q)) add({ id: 'chuxing', label: label('chuxing'), note: `古书里没有「${raw}」，按「出行远行」看；回家这一趟还要避开「归忌」日（出行远行的日子里会提醒）` });

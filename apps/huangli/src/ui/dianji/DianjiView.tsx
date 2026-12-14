@@ -7,13 +7,14 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
+import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
-import { Markdown, type MdLinks } from './Markdown';
+import { Markdown, readingPosition, type MdLinks } from './Markdown';
 import { dayGz } from '../../domain/ganzhi';
 
 /** 本机的今天（YYYY-MM-DD）。 */
@@ -89,9 +90,9 @@ function IndexWait({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function Failed({ error }: { error: unknown }) {
+function Failed({ error, retry }: { error: unknown; retry: () => void }) {
   if (error instanceof AlmanacLocked) return <AlmanacLock title={error.reason === 'sign-in' ? '请先登录' : '会员内容'} text={LOCK_TEXT} />;
-  return <p className="alm-state is-error">{errText(error, '内容')}</p>;
+  return <p className="alm-state is-error" role="alert">{errText(error, '内容')}<button type="button" onClick={retry}>重试</button></p>;
 }
 
 function SearchBox({ initial = '' }: { initial?: string }) {
@@ -105,7 +106,7 @@ function SearchBox({ initial = '' }: { initial?: string }) {
         if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="检索全部典籍：如 涉害、天乙贵人、孤辰" aria-label="检索全部典籍" maxLength={40} />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如天乙贵人" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
   );
@@ -151,6 +152,20 @@ function BookList({ books }: { books: DianjiBook[] }) {
 /** 六壬、奇门、七政、日本历注这类专门的书排到后面、默认收起，首页不那么长（第三轮 m1、m5、y4）。 */
 const DEEP_FIELDS = ['liuren', 'qimen', 'tianwen', 'daojiao', 'riben'];
 
+function ContinueReading({ index }: { index: DianjiIndex }) {
+  const pos = readingPosition();
+  const book = pos && bookOf(index, pos.path);
+  if (!book || !pos) return null;
+  const doc = book.docs.find(d => d.path === pos.path);
+  return (
+    <a className="dj-continue" href={docHref(book.id, pos.path, `&l=${pos.line}`)}>
+      <b>继续阅读</b>
+      <span>{book.title}{doc && doc.title !== book.title && ` · ${doc.title}`}</span>
+      <small>{pos.percent}% ›</small>
+    </a>
+  );
+}
+
 function Home({ ctx }: { ctx: Ctx }) {
   const idx = ctx.index;
   const lixue = idx && lixueNote(idx);
@@ -174,15 +189,15 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">
-          历代择日、合婚、风水、天文历算等典籍的要义，按领域分门，每本附摘要、目录与全文。
-          {idx && bookCount(idx)}
-        </p>
+        <p className="pro-intro">按门类查古籍要义、白话讲解和表格。当代著作只整理要点。</p>
         <SearchBox />
+        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
+        {idx && <ContinueReading index={idx} />}
+        {idx && <p className="dj-note">{bookCount(idx)}</p>}
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到「选日子」顶上的<span className="nobr">「<a className="dj-inline" href="#/tuisuan">专项推算</a>」。</span>{FREE_DOCS}。
-        {/* fix16 F-16：和上一句的「专项推算」链接分两行，两个链接的点按区不上下叠 */}
+        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
+        {/* fix16 F-16：和上一句的「推算」链接分两行，两个链接的点按区不上下叠 */}
         {lixue && <span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span>}
       </p>
       {!idx && <IndexWait ctx={ctx} />}
@@ -196,7 +211,7 @@ function Home({ ctx }: { ctx: Ctx }) {
                 const el = document.getElementById(`dj-f-${f.id}`);
                 const box = el?.closest('details');
                 if (box) box.open = true; // 专门的书收在折叠框里，先打开
-                el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
               }}
             >
               {fieldOf(f.id)?.label ?? f.id}
@@ -251,10 +266,16 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
   );
 }
 
-function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
+function Reader({ path, ctx, terms, line, section, back }: { back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const trial = isTrialDoc(ctx.index, path);
   const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
-  const { data, error } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
+  const { data, error, retry } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
+  useEffect(() => {
+    if (!data || line || section) return;
+    const title = document.querySelector<HTMLElement>('.dj-book.has-doc .dj-reader > h2');
+    title?.scrollIntoView({ block: 'start' });
+    title?.focus({ preventScroll: true });
+  }, [data, line, section]);
   const links: MdLinks = {
     resolve(p) {
       const b = bookOf(ctx.index, p);
@@ -263,7 +284,7 @@ function Reader({ path, ctx, terms, line, section }: { path: string; ctx: Ctx; t
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -277,7 +298,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const [prev, next] = [b.docs[at - 1], b.docs[at + 1]];
   const terms = (q.get('h') ?? '').split(/\s+/).filter(Boolean);
   const tool = TOOLS.find((t) => t.id === TOOL_OF_BOOK[b.id]);
-  const back = terms.length ? lastSearch() : null;
+  const saved = terms.length ? lastSearch() : null;
+  const back = saved && (!saved.hit || saved.hit === location.hash) ? saved : null;
   const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
   const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{t}</a></li>)}</ol>;
@@ -332,8 +354,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       )}
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
-          <h2>{b.docs[at]?.title}</h2>
-          <Reader path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
+          <h2 tabIndex={-1}>{b.docs[at]?.title}</h2>
+          <Reader back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {prev ? <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇</small>{prev.title}</a> : <span />}
@@ -356,12 +378,12 @@ const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
 };
 /** 从检索结果点进原文前记下地址与滚动位置；回来时（浏览器返回或「回到检索结果」）滚回原处。 */
 const POS = 'dj-search-pos';
-const savePos = () => {
+const savePos = (a: HTMLAnchorElement) => {
   try {
-    sessionStorage.setItem(POS, JSON.stringify({ h: location.hash, y: window.scrollY }));
+    sessionStorage.setItem(POS, JSON.stringify({ h: location.hash, y: window.scrollY, hit: a.hash, top: a.getBoundingClientRect().top }));
   } catch { /* 无痕模式等存不了：只是回来不能滚回原处 */ }
 };
-function lastSearch(): { h: string; y: number } | null {
+function lastSearch(): { h: string; y: number; hit?: string; top?: number } | null {
   try {
     const p = JSON.parse(sessionStorage.getItem(POS) ?? 'null');
     return typeof p?.h === 'string' && p.h.startsWith('#/dianji/search?') ? p : null;
@@ -377,7 +399,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const ff = p.get('f') ?? '';
   const open = dianjiAccess('search', ctx.ent) === 'open';
   const key = `${q}|${o}|${fb}|${ff}`;
-  const { data, error, dataKey } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
+  const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
   // 第六轮回归（第五轮 L-26）：WebKit 点按钮不给按钮焦点（停在 body），直接打开检索地址时也在 body／main；
@@ -387,7 +409,16 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     // 焦点还在页头、body 上才挪（正在输入框里打字时不动）；结果块可能重画一次，稍后再补两次
     const go = () => {
       const a = document.activeElement as HTMLElement | null;
-      if (!a || a === document.body || a.id === 'main') document.getElementById('dj-total')?.focus({ preventScroll: true });
+      if (!a || a === document.body || a.id === 'main') {
+        const total = document.getElementById('dj-total');
+        total?.focus({ preventScroll: true });
+        // 首次检索优先露出第一条命中。从书中返回时由下方逻辑恢复阅读位置。
+        const first = document.querySelector('.dj-hits a');
+        const bottom = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
+        if (first && first.getBoundingClientRect().bottom > bottom && lastSearch()?.h !== location.hash) {
+          total?.scrollIntoView?.({ block: 'start' });
+        }
+      }
     };
     let r2 = 0;
     const r1 = requestAnimationFrame(() => (r2 = requestAnimationFrame(go)));
@@ -400,7 +431,16 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   }, [ready]);
   useEffect(() => {
     const pos = ready && lastSearch();
-    if (pos && pos.h === location.hash) window.scrollTo(0, pos.y);
+    if (!pos || pos.h !== location.hash) return;
+    // 字号、简繁切换后列表高度会变。恢复同一条结果相对视窗的位置和焦点。
+    const frame = requestAnimationFrame(() => {
+      const hit = [...document.querySelectorAll<HTMLAnchorElement>('.dj-hits a')].find(a => a.hash === pos.hit);
+      if (hit && typeof pos.top === 'number') {
+        window.scrollBy(0, hit.getBoundingClientRect().top - pos.top);
+        hit.focus({ preventScroll: true });
+      } else window.scrollTo(0, pos.y);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [ready]);
   const terms = q.split(/\s+/).filter(Boolean);
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
@@ -436,12 +476,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     </nav>
   );
   return (
-    <div className="dj-page">
+    <div className="dj-page dj-search-page">
       <Crumbs />
       <header className="dj-head">
         <h1>检索</h1>
         <SearchBox initial={q} />
-        <p className="dj-note">繁体、简体都能搜到。</p>
+        {!ready?.total && <p className="dj-note">繁体、简体都能搜到。</p>}
       </header>
       {(hints.length > 0 || notes.length > 0) && (
         <p className="dj-hint">
@@ -450,7 +490,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
             return (
               <span key={h.word}>
-                古书里「{h.word}」多写作（点一下改搜）：
+                查「{h.word}」也可试试这些相关词（点一下改搜）：
                 {h.alts.map((a) => <a key={a} href={searchHref({ q: to(a) })} aria-label={`改搜「${to(a)}」`}>{a}</a>)}
               </span>
             );
@@ -459,22 +499,22 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       )}
       <Gate feature="search" ctx={ctx} title="全文检索">
         {error ? (
-          <Failed error={error} />
+          <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
           <p className="alm-state">正在检索…第一次检索要几秒，之后就快了。</p>
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
-              {ready.total > ready.hits.length ? `，这里是第 ${o + 1}–${o + ready.hits.length} 处` : ''}。多个词用空格分开，须同在一句{terms.length > 1 && ready.total === 0 && !ready.suggest?.length ? '；可以分别搜每个词' : ''}。
+              {ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。{terms.length > 1 && <>按前五个词查找，须同在原文一行{ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。</>}
+              {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
-              <p className="dj-hint">
-                <span>
-                  梦书里也有 {fieldN('minsu')} 处：<a href={searchHref({ q, f: 'minsu' })}>只看梦书</a>；想查梦见什么，用「<a href="#/tuisuan/jiemeng">推算 › 解梦</a>」。
-                </span>
-              </p>
+              <div className="dj-dream-links">
+                <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
+                <a href="#/tuisuan/jiemeng">解梦</a>
+              </div>
             )}
             {ready.total === 0 && (
               <div className="dj-hint">
@@ -505,7 +545,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                   书
                   <select value={fb} onChange={(e) => go({ b: e.target.value })}>
                     <option value="">{ff ? '本门类全部' : '全部书'}</option>
-                    {ready.books.filter((b) => !ff || b.field === ff).map((b) => <option key={b.id} value={b.id}>{b.title}（{b.n}）</option>)}
+                    {ready.books.filter((b) => !ff || b.field === ff).map((b) => <option key={b.id} value={b.id}>{b.title}{b.id !== fb && `（${b.n}）`}</option>)}
                   </select>
                 </label>
               </div>
@@ -518,7 +558,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                   <ul>
                     {hits.map((h, k) => (
                       <li key={h.line}>
-                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={savePos}>
+                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
                           {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{h.heading}</small>}
                           {h.rows > 1 ? (
@@ -553,13 +593,13 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   return (
     <div className="dj-page">
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
-      <header className="dj-head">
-        <h1>
-          {t.label}
-          <small>{t.text}</small>
-        </h1>
-        {/* fix16 E-27：论日、论年页顶不再印「不作医疗建议」（人神、五运六气那几条下面已各自写明） */}
-        <Provenance books={t.books.join('')} />
+      <header className="dj-head dj-tool-head">
+        <h1>{t.label}</h1>
+        <details>
+          <summary>说明与出处 · {CULTURE_LINE}</summary>
+          <p>{t.text}</p>
+          <p>出处：{t.books.join('')}</p>
+        </details>
       </header>
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}

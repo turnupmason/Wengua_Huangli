@@ -65,8 +65,8 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(s).toMatch(/setJieShift\(proShift\)/);
     expect(s).toMatch(/map\(\(x\) => bjLocal\(tx\(x\), d\.date\)\)/);
     expect(s).toMatch(/const jieClientL = /);
-    expect(s).toMatch(/bjLocal\(jieText\(it\.date\), it\.date\)/);
-    expect(s).toMatch(/overseas\(\) && <WhereLine \/>/);
+    expect(s).toMatch(/bjLocal\(jieText\(it\.date\), it\.date, zone\)/);
+    expect(s).toMatch(/overseas\(\) \|\| chosenZone\(\)\) && <WhereLine \/>/);
   });
 });
 

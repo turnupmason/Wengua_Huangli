@@ -45,11 +45,11 @@ describe('B2-04 美国补假不套两层括号', () => {
 });
 
 describe('B2-01、B2-02 只看周末和假日', () => {
-  it('空了按标没标假日说；最吉卡那天是工作日的说它也隐去了', () => {
+  it('空了按标没标假日说，筛选后不再提示最吉卡还保留工作日', () => {
     const s = src('ui/PickView.tsx');
     expect(s).toContain("`这个月没有落在${wkWord}的，取消可看全部`");
     expect(s).not.toContain("'这个月没有落在周末的，取消可看全部'");
-    expect(s).toContain('上面「${bestTag}」的${bestHid.map((d) => md(d.date)).join(\'、\')}也在内');
+    expect(s).not.toContain('上面「${bestTag}」的${bestHid.map((d) => md(d.date)).join(\'、\')}也在内');
   });
 });
 
@@ -180,6 +180,11 @@ const open = (hash: string, r: Partial<PickRoute>) => {
 };
 
 describe('B2-05、B2-06c、B2-10 落地页', () => {
+  it('普通安床链接没有家庭信息，不推断分享人填过出生年或房子朝向', async () => {
+    open('#/pick?e=anchuang&m=2026-12&d=2026-12-26&v=%E6%AC%A1%E5%90%89&s=abc', { event: 'anchuang', date: '2026-12-26' });
+    expect(await screen.findByText(/链接没有注明是否使用了家庭资料/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('按自己家里的情况');
+  });
   it('a（x11）：写明降了几等、什么降的，不再「因为家里的情况降了等」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&s=abc', {});
     expect(await screen.findByText(/（家里人的出生年）算的，降了一等；不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/)).toBeTruthy();
@@ -196,15 +201,15 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText('好时辰：午时（11–13点）；午时和新娘（属兔）相破，只作提醒，不影响推荐')).toBeTruthy();
+    expect(await screen.findByText('好时辰：午时（11–13点）（原链接未注明时区，请向分享人确认）；午时和新娘（属兔）相破，只作提醒，不影响推荐')).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});
     expect(await screen.findByText(/这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截）/)).toBeTruthy();
   });
-  it('B2-10（x6）：v= 空值也出分享卡，说内容被改过', async () => {
+  it('B2-10（x6）：v= 空值也出分享卡，说分享内容未通过核对', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc', {});
-    expect(await screen.findByText(/内容被改过，请向分享人核对/)).toBeTruthy();
+    expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
     expect(screen.getByText('有人分享给你的日子')).toBeTruthy();
   });
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {

@@ -45,7 +45,8 @@ function levelSay(v: string): string {
   if (/^(上吉|大吉)$/.test(v)) return '很好';
   if (/^(吉|次吉|又次吉|小吉|可用|小用)$/.test(v)) return '还可以';
   if (v === '平') return '平常';
-  if (/^(慎用|疑|—)$/.test(v)) return '要谨慎';
+  if (v === '—') return '没有明确标注吉凶';
+  if (/^(慎用|疑)$/.test(v)) return '要谨慎';
   if (v === '按日干支分别论断') return '要看日干支，书里这个干支没有单列';
   return '不好';
 }
@@ -96,13 +97,16 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const day = mo.days.find((x: { zhi: string }) => x.zhi === zhi);
     const g = day.ganzhi[gz] ?? day.ganzhi[`余${zhi}`];
     const verdict = day.verdict === '分干支' ? '按日干支分别论断' : day.verdict;
+    const level = g?.level ?? verdict;
+    const general = g && day.verdict !== '分干支' && verdict !== '—' ? `总断为「${verdict}」，` : '';
+    const summary = level === '—' ? `${general}${gz}日的细判${levelSay(level)}` : `董公说这天${levelSay(level)}`;
     const yi = join(day.yi);
     const ji = join(day.ji);
     out.push({
       book: '《董公选择日要览》',
-      title: `${MON[mon - 1]}月「${day.jianchu}」日：${g?.level ?? verdict}`,
+      title: `${MON[mon - 1]}月「${day.jianchu}」日：${level === '—' ? '未标吉凶' : level}`,
       // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
-      plain: `董公说这天${levelSay(g?.level ?? verdict)}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(g?.level ?? verdict)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
+      plain: `${summary}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(level)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },
@@ -114,7 +118,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         // 第六轮 I-39：「不必当真」放在吓人的旧说前面，先看到这一句
         // fix16 E-16：吓人的那几条默认收起，点开才看
         ...(day.ying && /杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? [{ label: '应验之说', text: `旧时的应验说法，不必当真：${day.ying}`, fold: true as const }] : line('应验之说', day.ying)),
-        ...line(`${gz}日细判`, g ? `${g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '书中未单列此干支' : ''),
+        ...line(`${gz}日细判`, g ? `${g.level === '—' ? '未标吉凶' : g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '书中未单列此干支' : ''),
       ],
     });
   }

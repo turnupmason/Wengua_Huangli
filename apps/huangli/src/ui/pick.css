@@ -1,0 +1,94 @@
+.pick-benefits > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--mo-2);
+  font: 600 var(--fs-sm)/1.6 var(--sn);
+}
+.app .alm-page > .alm-side {
+  scroll-margin-block-start: calc(72px + var(--app-safe-top));
+}
+@media (max-width: 680px) {
+  .app .alm-side .leaf-sum > .alm-nw {
+    scroll-margin-block-end: calc(68px + 1.2em + env(safe-area-inset-bottom, 0px));
+  }
+  .app .alm-page .alm-teaser {
+    padding: 10px 12px;
+    line-height: 1.55;
+  }
+  .app .alm-page .alm-calnote-go button,
+  .app .alm-page .alm-calnote-go + button {
+    display: inline-flex;
+    margin: 6px 6px 0 0;
+  }
+  .app .alm-page .alm-calnote-go::before {
+    content: "";
+    display: block;
+  }
+}
+
+.app .pick-brief, .app .pick-outside {
+  padding: 8px 12px; margin: 8px 0; font: var(--fs-sm)/1.6 var(--sn);
+  color: var(--mo-2); background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+}
+.app .pick-brief > span { display: block; }
+.app :is(.pick-brief, .pick-outside) :is(button, summary), .app .pick-layout {
+  min-height: 44px; background: none; border: 0; text-align: left; cursor: pointer;
+  color: var(--mo); font: 600 var(--fs-md)/1.55 var(--sn); padding: 10px 0;
+}
+.app .pick-layout { text-decoration: underline; text-underline-offset: 4px; font-size: var(--fs-sm); }
+.app .pick-now { position: absolute; top: 2px; left: 2px; color: var(--mo); font: 600 12px/1 var(--sn); }
+.app .alm-grid:not(.as-list) .pick-now {
+  top: 0; left: 0; padding: 1px; color: var(--on-zhu); background: var(--zhu-bg); border-radius: 4px;
+}
+.app .alm-cell.is-today .alm-mv { top: auto; bottom: 6px; }
+/* WebKit 在切换事项后偶尔把带印章的日期按钮拉到整行宽。每一天的点击区限在自己的列内。 */
+@supports (width: 1cqi) {
+  .app .alm-grid:not(.as-list) { container-type: inline-size; }
+  .app .alm-grid:not(.as-list) > .alm-cell { max-inline-size: calc(100cqi / 7); }
+}
+/* 月历中的三字提示给左右两格留白。列表仍按用户选的字号展示。 */
+.app .alm-grid:not(.as-list) .alm-cell small[data-three] {
+  font-size: 12px;
+  font-size: clamp(12px, 4cqi, var(--fs-xs));
+  letter-spacing: -.04em;
+}
+.app .alm-grid.as-list { grid-template-columns: minmax(0, 1fr); }
+.app .alm-grid.as-list :is(.alm-wk, .is-out) { display: none; }
+.app .alm-grid.as-list button.alm-cell:not(.is-out) {
+  flex-direction: row; align-items: center; gap: 10px; justify-content: flex-start;
+  height: auto; min-height: 52px; padding: 10px 16px; flex-wrap: wrap; font: 1rem/1.5 var(--sn);
+}
+.app .alm-grid.as-list button.alm-cell small { height: auto; line-height: 1.5; white-space: normal; font-size: 1rem; }
+.app .alm-grid.as-list .alm-cell.lv-top > span { color: var(--on-ji); }
+.app .alm-grid.as-list .alm-cell > i { position: static; }
+.app .alm-grid.as-list .alm-cell:not(.is-out) > * { position: relative; inset: auto; }
+.app .alm-grid.as-list .alm-cell.lv-top small { color: var(--on-ji); }
+.app .alm-teaser .alm-teaser-day::after { inset: 0; }
+.app .alm-teaser .alm-teaser-day { min-height: 44px; }
+@media (min-width: 1000px) {
+  .app .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick pick' 'cal side' 'foot foot'; row-gap: 12px; }
+  .app .alm-page:has(.alm-pick.is-folded) > .alm-pagehead,
+  .app .alm-pick.is-folded > :is(.alm-label,.alm-groups,.alm-events,.alm-event-plain,.alm-search,.alm-found) { display: none; }
+  .app .alm-pick.is-folded { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .app .alm-pick.is-folded > * { flex-basis: 100%; margin: 0; }
+  .app .alm-pick.is-folded > :is(.alm-picked, .alm-jia:not([open]), .alm-notes:not([open]), .pick-benefits:not([open])) { flex: 0 1 auto; }
+  .app .alm-pick.is-folded > .pick-brief { flex: 1 1 310px; padding: 4px 12px; }
+  .app .alm-pick.is-folded > .alm-jia:not([open]) { max-width: 38%; }
+  .app .alm-pick > .alm-picked { display: flex; align-items: center; gap: 12px; }
+  .app .alm-picked button { color: var(--mo); border: 1px solid var(--mo-3); background: var(--card); border-radius: 10px; padding: 8px 12px; min-height: 44px; font: var(--fs-md) var(--sn); cursor: pointer; }
+  .app .alm-page > .alm-side { align-self: start; top: 72px; }
+  .app .alm-grid.is-marking:not(.as-list) .alm-cell { height: 5.25rem; padding-top: 4px; }
+}
+
+/* 月历上方的提示可能已滚出屏幕，保留换日位置，并给出明确的详情入口。 */
+.app .pick-day-details {
+  display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 6px 10px;
+  border: 1px solid currentColor; border-radius: 9px; background: var(--card);
+  color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn);
+}
+.app .pick-day-details:active { background: var(--rule); }
+.app .pick-wide-hint { display: none; }
+@media (min-width: 1000px) {
+  .app .pick-day-details, .app .pick-narrow-hint { display: none; }
+  .app .pick-wide-hint { display: inline; }
+}

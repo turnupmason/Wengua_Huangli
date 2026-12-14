@@ -178,7 +178,7 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
     if (f.festival === '除夕') out.push('民间习俗：除夕在家团圆守岁，一般不办喜事（只提醒，等级不变）');
   }
   // 1.27.0（D-0023 第 11 点，F-65）：照建议的说法
-  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：俗说大年初一不看病，急病照看；不急的可以挪一挪（只提醒，等级不变）');
+  if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一忌看病，仅供民俗参考；就医请按医生安排，不要因择日推迟（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-36、F-86）：除夕、大年初一与彭祖辰日的丧事只提醒，「最近能用」有别的日子时不挑这几天
   if (SANGSHI.has(event)) {
     if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}一般不出殡、不办丧事，闽南等地年关尤其避开（只提醒，等级不变）`);
@@ -813,6 +813,7 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   const d = q.get('d');
   const tz = tzFnOf(body.tzn);
   if (couple === null || zhu === null || tz === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
+  if (q.has('off') && q.get('off') !== String(480 + (tz?.(d) ?? 0))) return { status: 409, body: { error: 'mismatch' } };
   const same = (q.get('b') ?? '') === (couple?.bride ?? '') && (q.get('g') ?? '') === (couple?.groom ?? '') && (q.get('wg') === '1') === !!couple?.noWengGu && (q.get('fm') === '1') === !!couple?.noFumu;
   if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };

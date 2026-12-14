@@ -7,7 +7,7 @@ import { dayFacts, isTuWang, judge } from '../server/yuxiaji';
 describe('R4 正月短星：二十一（不再是二十七）', () => {
   it('正例：农历正月二十一签约、收账为长短星所忌', () => {
     expect(dayFacts('2027-02-26').lunarDay).toBe(21);
-    expect(judge('qiyue', '2027-02-26').ji).toContain('长短星日：忌裁衣、纳财');
+    expect(judge('qiyue', '2027-02-26').ji).toContain('长短星日：忌签约交易');
     expect(judge('shoucai', '2026-03-09').ji).toContain('长短星日：忌纳财');
   });
   it('反例：农历正月二十七不再算短星', () => {

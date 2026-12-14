@@ -173,8 +173,9 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     expect(src('src/ui/ProView.tsx')).toMatch(/<span className="alm-nw">发微信<\/span>、WhatsApp）/);
     expect(src('src/ui/common.tsx')).toMatch(/<span className="alm-nw">\{first === 0 \? '看书上列的' : '展开全部'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
-  it('今日页大日子位置那几行没动（.leaf-body 两栏、--lb-g）', () => {
+  it('保留两栏，手机上收紧日子与干支的间距', () => {
     expect(src('src/app.css')).toMatch(/\.today-page \.leaf-body \{ --lb-g: 36px; display: grid; grid-template-columns: auto minmax\(0, 1fr\); column-gap: var\(--lb-g\); \}/);
-    expect(css).not.toMatch(/--lb-g/);
+    expect(css).toContain('.app .today-page .leaf-body { --lb-g: 22px; }');
+    expect(css).not.toContain('30vw, 9.25rem');
   });
 });

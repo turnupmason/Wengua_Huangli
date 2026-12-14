@@ -7,7 +7,7 @@
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { NO_SHAN, SHAN_RING, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
+import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
 import { birthGz } from '../domain/lichun';
 
 export interface Jia {
@@ -51,8 +51,8 @@ export interface Jia {
   noFumu?: boolean;
   /** 不存（fix16 D-01）：替亲友开的一个人那套、没填称呼时怎么叫他（套名，如「阿媽」「闺蜜」）；useJia 读出时按套补上，存的时候去掉。 */
   alias?: string;
-  /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；不记照全站开关（huangli.where）。 */
-  where?: 'cn' | 'local';
+  /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；也可指定 IANA 时区。不记照全站开关（huangli.where）。 */
+  where?: string;
 }
 export const MAX_ELDERS = 4;
 
@@ -140,14 +140,6 @@ export const TZ_OPTIONS: [string, string][] = [
   ['Australia/Sydney', '澳洲悉尼、墨尔本'],
   ['Pacific/Auckland', '新西兰'],
 ];
-
-/** 某一瞬间（UTC 毫秒）在 tz 的钟面比 UTC 快多少分钟。 */
-function offsetMin(utc: number, tz: string): number {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utc).map((x) => [x.type, x.value]),
-  );
-  return (Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute)) - Math.floor(utc / 60000) * 60000) / 60000;
-}
 
 /** 出生地的钟点 → 北京时间（UTC+8）的日期与时刻（O-04②）。没填时刻或时区、或认不出，原样返回。 */
 export function toBeijing(date?: string, time?: string, tz?: string): [string | undefined, string | undefined] {
@@ -391,7 +383,7 @@ export function sanitizeJia(x: unknown): Jia | null {
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
-    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' ? o.where : undefined,
+    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,
   };
   const out = cleanJia(JSON.parse(JSON.stringify(j)) as Jia);
   return Object.keys(out).some((k) => k !== 'name') ? out : null;
@@ -423,34 +415,41 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
 }
 
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
+let memoryOnly = false;
 const listeners = new Set<(s: JiaStore) => void>();
 // 存得进本机时按本机读（D-0024 第 25 点：钟点也从本机读，两边不能不一致）；存不进去才用本页的 mem
 const read = () => mem ?? loadStore();
 
 /** 全部几套与当前是哪一套；update 改完存本机并同步同页各处。 */
-export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void] {
+export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void, boolean] {
   const [store, setStore] = useState<JiaStore>(read);
   useEffect(() => {
     listeners.add(setStore);
     return () => void listeners.delete(setStore);
   }, []);
-  return [store, (f) => writeStore(f(read()))];
+  return [store, (f) => writeStore(f(read())), memoryOnly];
 }
-function writeStore(next: JiaStore) {
-  mem = null;
+function writeStore(next: JiaStore, persistentOnly = false) {
   try {
+    // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
+    const raw = localStorage.getItem(KEY2);
+    if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
     localStorage.setItem(KEY2, JSON.stringify(next));
+    mem = null; // 持久化成功后以本机为准，换页不能恢复已在其他标签页清除的旧资料。
+    memoryOnly = false;
   } catch {
-    mem = next; // 私密窗口等：只在本页生效
+    if (persistentOnly) return false;
+    mem = next;
+    memoryOnly = true;
   }
   listeners.forEach((l) => l(next));
-}
-/** 页面上点「改按北京时间／改按当地钟点」：改的是当前这一套（D-0024 第 25 点）；还没有「我家」给 false，由调用方改全站开关。 */
-export function setCurWhere(where: 'cn' | 'local'): boolean {
-  const s = read();
-  if (!s.sets[s.cur]) return false;
-  writeStore({ ...s, sets: s.sets.map((x, i) => (i === s.cur ? { ...x, where } : x)) });
   return true;
+}
+/** 只改当前家庭。没有家庭时返回 null，由调用方保存为全局时区。 */
+export function setCurWhere(where: string): boolean | null {
+  const s = read();
+  if (!s.sets[s.cur]) return null;
+  return writeStore({ ...s, sets: s.sets.map((x, i) => (i === s.cur ? { ...x, where } : x)) }, true);
 }
 
 /** 读写当前选中的那一套「我家」；选日子、今日、坐向工具、出日课带入都用它。 */

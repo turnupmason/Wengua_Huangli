@@ -50,8 +50,8 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
   return r;
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
-/** 总评那一句（今日「总的来说：…」，选日子「不论办什么事：…」）去掉前缀，只留到第一个句号。 */
-const sumOf = (t: string) => /(?:总的来说：|不论办什么事：)([^。]*。)/.exec(t)?.[1] ?? '';
+/** 总评那一句（选定事项判凶时，用「其他事项」区分通用例子）去掉前缀，只留到第一个句号。 */
+const sumOf = (t: string) => /(?:总的来说：|通用日评：|其他事项：)([^。]*。)/.exec(t)?.[1] ?? '';
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /按\S+?另算：([^。]*。)/.exec(t)?.[1] ?? '';
 const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
@@ -83,7 +83,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).toMatch(/小事也都不宜/);
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜，不急的改天/);
+        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜；就医勿延误/);
       }
       r.unmount();
     }
@@ -124,7 +124,14 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       }
       r.unmount();
       const p = await pick(ev, d, { jia });
-      expect([jia?.name, d, sumOf(T(p, '.leaf-sum'))]).toEqual([jia?.name, d, s]);
+      // 该事项判凶时，不重复通用的「吉利的一天」。具体宜忌例子及就医提醒仍须逐字一致。
+      const conflict = !!p.container.querySelector('.leaf-sum.is-ji') && s.startsWith('吉利的一天，');
+      const picked = T(p, '.leaf-sum');
+      if (conflict) {
+        expect(picked).toContain('其他事项：');
+        expect(picked).not.toContain('吉利的一天');
+      }
+      expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s.slice('吉利的一天，'.length) : s]);
       p.unmount();
     }
   }, 120_000);

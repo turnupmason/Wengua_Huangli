@@ -1,6 +1,6 @@
 /**
  * 时辰诸书合看（规则集 1.18.0；决策 docs/decisions/0014-shichen-heikan.md；ZHENGLI 第十五节，创始人 2026-12-07 对 H1–H8「按建议执行」；
- * 规则记录 docs/rules/R-YXJ-1H0-001.md）。「今日」与「选日子」共用这一张十二时辰盘：只定时辰，不改日子等级。
+ * 规则记录 docs/rules/R-YXJ-1H0-001.md）。「今日」与「选日子」共用这一张十二时辰盘：个别时辰不改日级，常用时段无可用时辰时由 almanac.ts 限定日级。
  * 参考实现：docs/sources/scripts/shichen-heikan/est.py（2026-12 估算 S1），冲太岁按 H3 改为「大事凶、其余提醒」，五不遇按 H4 一律时干克日干。
  *
  * 四家各表态一次（H1，同源的书合为一家）：
@@ -32,6 +32,7 @@ import { SHAN_ZHI, classOf, tiangangHour, xzHours, type XzHour } from './xiangzh
 import { b050Hour } from './b050';
 import { beforeJieOf } from './zonghe';
 import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
+import { evFlawed, jieSpan, jieTag } from '../src/domain/hourSay';
 import type { Couple, EventId, Zhu, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
@@ -557,19 +558,25 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const list = (s: string) => [...s].join('、');
   const noted = (k: string) => hours.filter((x) => x.notes.some((n) => n.startsWith(k))).map((x) => x.zhi);
   // 交节前的时辰不算进好时辰（D-0021 第 6 点），另说一句
-  const pre = noted('交节注意');
-  const pick = (v: string[]) => hours.filter((x) => v.includes(x.verdict) && !(pre.includes(x.zhi) && !['凶', '大凶'].includes(x.verdict))).map((x) => x.zhi);
+  const pre = hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi);
+  const cross = hours.find((h) => jieTag(h).startsWith('跨交节'));
+  const pick = (v: string[]) => hours.filter((h) => v.includes(h.verdict) && h !== cross && !pre.includes(h.zhi)).map((h) => h.zhi);
+  const limit = (z: string) => {
+    if (pre.includes(z)) return '，交节前不用';
+    if (!cross || cross.zhi !== z) return '';
+    return /凶/.test(cross.verdict) || evFlawed(cross) ? '，交节后也不推荐' : `，仅 ${jieSpan(cross)} 可用`;
+  };
   const sida = (X['四大吉时(四煞没时)'] as unknown as { rows: Record<string, [string, string]> }).rows;
   const sidaShi = Object.values(sida).find(([j]) => jiang.endsWith(`${j}将`))?.[1] ?? '';
   const sections: ZiliaoSection[] = [
     {
       id: 'huangdao',
       title: '十二时辰吉凶（诸书合看）',
-      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前，按上月：${shiShort(pre)}` : ''}。`,
+      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前不用：${shiShort(pre)}` : ''}${cross ? `；${cross.zhi}时跨交节，算${cross.verdict}${limit(cross.zhi)}` : ''}。`,
       rows: [
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
-        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门定为大吉；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，与当天相刑的只作提醒；司命黄道只管白天，入夜按黑道算。'],
+        ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门本为大吉，遇其他忌项看最终等级；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，时支与日支相刑计入《协纪》的判断；司命黄道只管白天，入夜按黑道算。'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',
@@ -581,10 +588,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       now: (() => {
         const tm = [dan, xi].filter(Boolean) as string[];
         if (!tm.length) return '这天贵人不登天门。';
-        const best = tm.filter((z) => hours.find((x) => x.zhi === z)?.verdict === '大吉');
+        const verdict = (z: string) => hours.find((x) => x.zhi === z)!.verdict;
+        const best = tm.filter((z) => verdict(z) === '大吉');
         const rest = tm.filter((z) => !best.includes(z));
-        // 贵登天门的时辰若又犯时破、五不遇、冲月建，合看只算次吉，这里不能再说「最好」；结论与时辰表一致
-        return [best.length ? `${shiShort(best)}贵人登天门，算大吉` : '', ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${hours.find((x) => x.zhi === z)!.verdict}`)].filter(Boolean).join('；') + '。';
+        const good = best.some((z) => limit(z)) ? best.map((z) => `${z}时贵人登天门，算大吉${limit(z)}`) : best.length ? [`${shiShort(best)}贵人登天门，算大吉`] : [];
+        return [...good, ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${verdict(z)}${limit(z)}`)].join('；') + '。';
       })(),
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
@@ -600,7 +608,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       now: (() => {
         const soft = [...wubuyuXj].filter((z) => !['凶', '大凶'].includes(hours.find((x) => x.zhi === z)!.verdict));
         const hard = [...wubuyuXj].filter((z) => !soft.includes(z));
-        return [hard.length ? `避开${shiShort(hard)}` : '', ...soft.map((z) => `${z}时虽犯五不遇，但另有吉神，合看算${hours.find((x) => x.zhi === z)!.verdict}`)].filter(Boolean).join('；') + '。';
+        return [hard.length ? `避开${shiShort(hard)}` : '', ...soft.map((z) => `${z}时虽犯五不遇，但另有吉神，合看算${hours.find((x) => x.zhi === z)!.verdict}${limit(z)}`)].filter(Boolean).join('；') + '。';
       })(),
       rows: [
         ['协纪（时干克日干，取此说）', list(wubuyuXj) + '时'],
@@ -631,7 +639,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         xz ? `。填了「我家」：时辰和家里人生肖${zz?.shan ? '或房子朝向' : ''}相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等（犯时破、五不遇、冲月建、大事冲太岁的不升）` : '',
         event === 'jiaqu' && couple ? `。时辰冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的最多算凶，与新人生肖相害的降一等` : '',
         jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰仍按上个月看` : '',
-        '。只作挑时辰参考，不改这一天的判定。',
+        '。个别时辰的吉凶不代表全天。若这件事在常用时段没有可用时辰，综合日级最高为「平」。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };
 }

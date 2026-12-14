@@ -20,7 +20,7 @@ const body = site.slice(site.indexOf('<body>'));
 describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
   it('订阅先免费试用 7 天、每个账号一次；不再有「新账号送 3 天」', () => {
     expect(HUANGLI_PRODUCTS.every((p) => p.trialDays === 7)).toBe(true);
-    expect(TRIAL_NOTE).toBe('订阅月付或年付，先免费试用 7 天，7 天后开始扣费，期间随时可取消；每个账号限试用一次。');
+    expect(TRIAL_NOTE).toBe('符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。');
     expect(body).toContain(TRIAL_NOTE.replace(/。$/, ''));
     for (const s of [PRICE_LINE, priceLine('CN'), body]) expect(s).not.toMatch(/新账号|3 天免费|送 3 天|前 3 天/);
   });
@@ -29,7 +29,7 @@ describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
     expect(priceText('CN')).toBe('US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款');
   });
   it('D-21：官网价格段写退款规则见使用条款', () => {
-    expect(body).toMatch(/退款规则见<a [^>]*href="\/terms"[^>]*>使用条款<\/a>/);
+    expect(body).toMatch(/退款规则见<a [^>]*href="\/terms#almanac"[^>]*>使用条款<\/a>/);
   });
 });
 
@@ -140,11 +140,34 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(hero).not.toMatch(/香港天文台|42 天/);
     expect(body).not.toMatch(/42 天|原因都已查清/); // 创始人 2026-12-10：自言自语，删
     expect(body).toContain('香港天文台'); // 历法比对只在「为什么可信」说一次
-    expect(hero).toMatch(/iPhone 版将?先在?美区 App Store[^。]*其他地区[^。]*网页版/); // 官网 PR #10 改写了句子，意思不变
+    expect(hero).not.toMatch(/iPhone 版/);
+    expect(body.slice(body.indexOf('id="faq"'))).toMatch(/iPhone 版将?先在?美区 App Store[^。]*其他地区[^。]*网页版/); // 官网 PR #10 改写了句子，意思不变
+  });
+  it('选日 FAQ 区分本机完整资料、查询条件和主动分享，不保证相合一定升等', () => {
+    const faq = body.slice(body.indexOf('id="faq"'));
+    expect(faq).toContain('完整资料保存在当前设备');
+    expect(faq).toContain('时区标识或与 UTC 的时差');
+    expect(faq).toContain('勾选「家有孕妇」时，免费选日预告也会发送这个选项');
+    expect(faq).toContain('家人称呼、生肖或生年干支');
+    expect(faq).toContain('二维码和链接只带日期和时差');
+    expect(faq).toContain('婚嫁等事项可能带双方生肖、父母是否健在的选项');
+    expect(faq.match(/相合的日子可能升一等/g)).toHaveLength(2);
+    expect(faq).not.toMatch(/相合的日子再?升一等/);
   });
   it('N-05 三张大卡维持今日吉凶、结婚、搬家；装修放第二排第一格', () => {
-    expect([...body.matchAll(/<article class="scene">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['今日吉凶', '结婚', '搬家']);
-    expect(body.slice(body.indexOf('<ul class="more">')).match(/<li><a href="[^"]+"><b>([^<]+)<\/b>/)![1]).toBe('装修、上梁');
+    const scenes = [...body.matchAll(/<article class="scene">[\s\S]*?<h3><a href="([^"]+)">([^<]+) ›<\/a>/g)];
+    expect(scenes.map(m => m.slice(1))).toEqual([
+      ['/huangli/app/', '今日吉凶'], ['/huangli/app/#/pick?e=jiaqu', '结婚'], ['/huangli/app/#/pick?e=banjia', '搬家'],
+    ]);
+    expect(body.slice(body.indexOf('<ul class="more">')).trimStart()).toMatch(/^<ul class="more">\s*<li><a href="[^"]+e=zhuangxiu"><b>室内装修/);
+  });
+  it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
+    for (const [id, label] of [['qiyue', '提车签单'], ['chuxing', '开远路看出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发剃头'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
+      expect(body).toMatch(new RegExp('e=' + id + '">(<b>)?' + label));
+    }
+    for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
+      expect(body).toContain(`href="/huangli/app/#/pick?join=1&amp;plan=${period}">选${label}</a>`);
+    }
   });
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
     expect(body).toMatch(/胎神在哪一处、哪个方位；在「我家」勾上家有孕妇/);

@@ -75,7 +75,7 @@ describe('合婚（I-16、I-22、I-25、I-26）', () => {
   it('I-26：女方带阴差阳错时，「没有婚姻忌讳」一句点明女方另有提示', () => {
     const r = hehun({ y: 1998, m: 9, d: 2, hh: null }, { y: 2000, m: 5, d: 18, hh: null }, tables, 2026, '2026-12-09');
     expect(r.items.find((i) => i.method === '阴差阳错')!.verdict).toBe('凶');
-    expect(r.summary).toContain('两人合看没有婚姻忌讳（女方个人另有一条提示）');
+    expect(r.summary).toContain('缺时刻的一方只核对了日柱（女方个人另有一条提示）');
     expect(r.items.find((i) => i.method === '生日里的婚姻忌讳')!.short).toContain('女方个人另有一条提示');
   });
   it('I-16：降一等的年份写明原本上吉、次吉仍可办；I-22：最近能办的按时间取，书里「也可以」的不降等月份更近的也算', () => {

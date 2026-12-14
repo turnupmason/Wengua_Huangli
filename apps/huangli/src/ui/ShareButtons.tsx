@@ -5,7 +5,6 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { follow } from '../domain/fanti';
 import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareImage';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
@@ -28,7 +27,11 @@ export function SharePreview() {
   useEffect(() => {
     if (!shot) return;
     dlg.current?.focus();
-    return () => URL.revokeObjectURL(shot.url);
+    document.documentElement.classList.add('preview-open');
+    return () => {
+      document.documentElement.classList.remove('preview-open');
+      URL.revokeObjectURL(shot.url);
+    };
   }, [shot]);
   const shut = () => {
     setShot(null);
@@ -60,7 +63,16 @@ export function SharePreview() {
   };
   if (!shot) return null;
   return (
-    <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={(e) => e.key === 'Escape' && close()} onClick={(e) => e.target === e.currentTarget && close()}>
+    <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={e => {
+      if (e.key === 'Escape') close();
+      if (e.key !== 'Tab') return;
+      const buttons = e.currentTarget.querySelectorAll('button');
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (e.target === e.currentTarget || e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="share-preview-box">
         <img src={shot.url} alt="要分享的图片" />
         <p className="share-preview-tip" role="status">{msg || '手机上也可以长按图片，存到相册再发。'}</p>
@@ -75,11 +87,14 @@ export function SharePreview() {
 
 /** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。image：画好的 PNG 文件。 */
 export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
-  const [msg, setMsg] = useState('');
-  const flash = (s: string) => {
-    setMsg(s);
-    setTimeout(() => setMsg(''), 3500);
-  };
+  // 同一句提示再次出现，也从这次操作重新计时。
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
+  const flash = (text: string) => setNotice({ text });
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
   // 画图要等字体，按钮先写「正在生成…」，免得以为没点上
   const [busy, setBusy] = useState(false);
   const onImage = async () => {
@@ -108,17 +123,10 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
           /* 不支持 Promise 内容的浏览器：照旧写文字 */
         }
       }
-      const t = await get();
-      try {
-        await navigator.clipboard.writeText(t);
-        flash(ok);
-      } catch {
-        // 浏览器不让复制时，能调系统分享就调
-        if (!navigator.share) throw new Error('no-share');
-        await navigator.share({ title: follow('问卦•黄历'), text: t });
-      }
-    } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') flash('没能复制：可以截图发出去');
+      await navigator.clipboard.writeText(await get());
+      flash(ok);
+    } catch {
+      flash('没能复制，请检查网络和剪贴板权限后重试。');
     }
   };
   return (
@@ -126,7 +134,7 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
-      <p role="status" className={msg ? '' : 'sr'}>{msg}</p>
+      <p role="status" className={notice ? '' : 'sr'}>{notice?.text}</p>
     </div>
   );
 }

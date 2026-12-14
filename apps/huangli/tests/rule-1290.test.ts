@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import base from './fixtures/baseline-yuxiaji-compat-1.29.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import { HUIBI_HOME, ZHENG_BAZUO, b050Hour, b050Of, huibiOf, sanji, sanOf, zuoxiangNotes } from '../server/b050';
+import mountainTable from '../server/data/B050-24shan.json';
 import { eventMonth } from '../server/almanac';
 import { duizhaoOf } from '../server/duizhao';
 import { shichenOf } from '../server/shichen';
@@ -261,6 +262,29 @@ describe('第 14、15 条：搬家出火与营造等各事', () => {
 });
 
 describe('第 16、18、19 条：说法、提醒', () => {
+  it('丧坑提醒区分生年地支与生肖', () => {
+    const notes = zuoxiangNotes('anzang', '壬', undefined, dayFacts('2027-01-05'), '甲子');
+    expect(has(notes, '丧坑（逝者生年地支为子）')).toBe(true);
+    expect(has(notes, '属子')).toBe(false);
+  });
+  it('刺穴杀只在安葬且纳音符合当前正线或兼向时提醒，逐山核对', () => {
+    const f = dayFacts('2027-01-05');
+    const years = { 金: '甲子', 木: '戊辰', 水: '丙子', 火: '丙寅', 土: '庚午' };
+    expect(mountainTable.shan).toHaveLength(24);
+    for (const { shan, sha } of mountainTable.shan) {
+      const sides = sha.刺穴杀.trim().split(/\s+/).slice(1);
+      expect(sides).toHaveLength(3);
+      for (const pair of sides) {
+        const jian = pair.startsWith('兼') ? pair.slice(0, 2) : undefined;
+        for (const [element, year] of Object.entries(years)) {
+          const notes = zuoxiangNotes('anzang', shan, jian, f, year);
+          expect(has(notes, '刺穴杀'), shan + pair + year).toBe(pair.endsWith(element));
+        }
+      }
+    }
+    expect(has(zuoxiangNotes('anzang', '子', undefined, f), '刺穴杀')).toBe(false);
+    expect(has(zuoxiangNotes('libei', '子', undefined, f, '甲子'), '刺穴杀')).toBe(false);
+  });
   it('坐向专忌：填了坐向才提醒（不改等级）', () => {
     expect(zuoxiangNotes('anzang', '艮', '兼丑未', dayFacts('2027-01-05'), '甲子').length).toBeGreaterThan(0);
     const x = xiangzhuOf('2027-01-05', 'anzang', dayFacts('2027-01-05'), { fen: '艮', jian: '兼丑未' });

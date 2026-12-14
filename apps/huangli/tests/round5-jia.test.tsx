@@ -1,14 +1,15 @@
 /** D-0021 第 21–24、26 点与第 15 点前半（「我家」可跳过、夫妻都建议填、长辈与孕妇、免费冲不冲、免费试用、满月日等级）。都不改等级。 */
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { leafOf, teaserOf } from '../server/almanac';
 import { markToolTried, toolTried } from '../src/domain/dianji';
 import { chongFamily, expecting, familyGz, gzOfYear, oneSide, zhuFor, type Jia } from '../src/services/jia';
 import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
+import { fetchLeaf } from '../src/services/api';
 import { AlmanacLeaf } from '../src/ui/common';
 
 vi.mock('../src/services/api', async (orig) => ({
   ...(await orig<typeof import('../src/services/api')>()),
-  fetchLeaf: async (d: string) => leafOf(d),
+  fetchLeaf: vi.fn(async (d: string) => leafOf(d)),
 }));
 
 const putJia = (j: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [j] }));
@@ -41,6 +42,15 @@ describe('夫妻只填一个人的生日：只按一方算（第 22、23 点）'
 
 describe('「我家」表单（第 21、22 点）', () => {
   beforeEach(() => localStorage.clear());
+  it('只填朝向时说明已采用的资料，只提示补生日', () => {
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, shan: '乾' }] }));
+    const { container } = render(<JiaCard need event="xiuzao" />);
+    const summary = container.querySelector('summary')!.textContent!;
+    expect(summary).toContain('已按大门朝向算');
+    expect(summary).toContain('大门朝东南');
+    expect(summary).toContain('还没填生日');
+    expect(summary).not.toContain('没按你家算');
+  });
   it('要填时不再自动摊开，提示「填了更准」', () => {
     render(<JiaCard need="birth" />);
     expect(screen.getByText(/下面先按通用结论挑（没按你家算）。填上生日更准/)).toBeTruthy();
@@ -64,6 +74,18 @@ describe('「我家」表单（第 21、22 点）', () => {
 
 describe('免费用户点某一天：只给一句冲不冲你家（第 24 点）', () => {
   beforeEach(() => localStorage.clear());
+  it('取日签出错后退出忙碌态，保留重试并恢复原日', async () => {
+    vi.mocked(fetchLeaf).mockRejectedValueOnce(new Error('503'));
+    render(<AlmanacLeaf date="2026-12-08" free />);
+    const card = screen.getByRole('article');
+    expect(card.getAttribute('aria-busy')).toBe('true');
+    const retry = await screen.findByRole('button', { name: '重试' });
+    expect(card.getAttribute('aria-busy')).toBe('false');
+    expect(card.classList.contains('is-loading')).toBe(false);
+    fireEvent.click(retry);
+    await waitFor(() => expect(card.querySelector('.leaf-yiji')).not.toBeNull());
+    expect(card.querySelector('.leaf-day')?.textContent).toBe('8');
+  });
   it('冲到长辈就点名，不给理由；不冲也说一声', async () => {
     const leaf = leafOf('2026-12-08');
     const year = 1900 + [...Array(120).keys()].find((k) => gzOfYear(1900 + k)[1] === leaf.chongGanzhi[1] && 1900 + k > 1930)!;

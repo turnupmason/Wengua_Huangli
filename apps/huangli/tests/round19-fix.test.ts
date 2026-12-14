@@ -18,7 +18,7 @@ import { yearXzLine } from '../src/domain/pro';
 import { RANK_RULE } from '../src/domain/rank';
 import { shareText, type DayShareOpts } from '../src/domain/share';
 import type { AlmanacJudgedData, AlmanacLeafData, EventId } from '../src/domain/almanacShared';
-import { zangRunsSay, zangYearRuns } from '../src/ui/PickView';
+import { directionYearPeriods, zangRunsSay, zangYearRuns } from '../src/ui/PickView';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const b5 = (ev: EventId, d: string) => b050Of(ev, dayFacts(d));
@@ -151,13 +151,15 @@ describe('B 说法与显示（不改等级）', () => {
     expect(plainXz(n)).not.toContain('整年都在');
     const pv = src('src/ui/PickView.tsx');
     expect(pv).toContain("(month.endsWith('-02') || month.endsWith('-12'))");
-    expect(pv).toContain('冬至为止');
+    expect(pv).toContain('从${boundary}当天起，不再按这一条降等');
+    expect(pv).toContain('从${boundary}当天起降等，此前的日子不受影响');
+    expect(pv).not.toContain('冬至为止');
   });
   it('14 安门债木一句照实情', () => {
     expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('再按《剋择讲义》各事的大忌、俗忌升降等级（共八部古书）');
+    expect(src('src/ui/PickView.tsx')).toContain('第八部《剋择讲义》按事项复核大忌、俗忌，可能调整等级，不另计票');
     expect(src('src/ui/ProView.tsx')).toContain('《历学会通》《剋择讲义》八部古书综合');
     expect(RANK_RULE[0]).toMatch(/^综合八部古书来看/);
     expect(src('src/domain/pro.ts')).not.toMatch(/七部古书合看；|七部古书合看（/);
@@ -205,8 +207,8 @@ describe('第十三轮回归 k 与创始人 2026-12-13 裁决', () => {
   });
   it('2 坐亥横幅按冬至分两段（源码）；坟坐亥不再「不是整年都在；整年都在」', () => {
     const pv = src('src/ui/PickView.tsx');
-    expect(pv).toContain('（冬至前一天）也让日子降一等');
-    expect(pv).toContain('只管上面写的那几天；其余各条整年都在');
+    expect(pv).toContain('（冬至前一天）为止');
+    expect(pv).toContain('只影响上面标出的日期。其余各条全年适用');
   });
   it('3 时辰「其他书的说法」没有《选择》校记（见 zhishi-note.test.ts 逐时辰扫）', () => {
     expect(src('server/shichen.ts')).not.toContain('《选择》校记');
@@ -224,4 +226,13 @@ describe('第十三轮回归 k 与创始人 2026-12-13 裁决', () => {
     for (const ev of ['namao', 'naquan', 'famu', 'gaiwu', 'xiayang', 'maiqin'] as EventId[])
       expect(JSON.stringify(basisOf('2026-12-08', ev)), ev).not.toMatch(/原文(作|如此|另有|重出)|不成立|认作/);
   });
+});
+
+it('修造坐乾跨立春：全年规则交替时分段，不把两条叠在同一天', () => {
+  const month = (m: string) => eventMonth(m, 'xiuzao', undefined, { shan: '乾' }).days;
+  expect(directionYearPeriods(month('2030-02'))).toEqual([
+    '2月1日至2月3日：年克山家。',
+    '2月4日至2月28日：阴府太岁。',
+  ]);
+  expect(directionYearPeriods(month('2026-12'))).toEqual([]);
 });

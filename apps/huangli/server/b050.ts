@@ -367,9 +367,9 @@ export function zuoxiangNotes(event: EventId, shan: string, jian: string | undef
     if (hit) out.push(`${head}剑锋杀（${jf.trim()}），书说俗忌安葬、修填勿用`);
     if (wang && event === 'anzang') {
       const ny = XMT[wang]?.nayin;
-      const cx = new RegExp(`${side}(\S)`).exec(s.刺穴杀 ?? '')?.[1];
+      const cx = new RegExp(`${side}([金木水火土])`).exec(s.刺穴杀 ?? '')?.[1];
       if (ny && cx === ny) out.push(`${head}刺穴杀（过世的人纳音${ny}），书说取分金相生、吉多可用`);
-      if ((s.丧坑 ?? '').replace('忌仙命', '').includes(wang[1])) out.push(`${head}丧坑（过世的人属${wang[1]}），书说俗忌丧葬`);
+      if ((s.丧坑 ?? '').replace('忌仙命', '').includes(wang[1])) out.push(`${head}丧坑（逝者生年地支为${wang[1]}），书说俗忌丧葬`);
     }
   }
   return out;

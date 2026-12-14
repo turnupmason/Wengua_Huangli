@@ -3,7 +3,7 @@
  * 改判定：R18 门光星大月十二、R22 纳猫乙丑、R20 安葬补判、R26 原文已列未判的忌项。
  * 只加提醒：R19、R23、R24、R25、R27、R28。
  */
-import { dayFacts, judge } from '../server/yuxiaji';
+import { dayFacts, judge, EVENTS } from '../server/yuxiaji';
 import type { EventId } from '../src/domain/almanacShared';
 
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
@@ -19,6 +19,7 @@ function first(pred: (f: ReturnType<typeof dayFacts>) => boolean, from = Date.UT
 describe('R18 门光星：大月十二吉、十一不在列', () => {
   it('2027-02-17（大月十二）值门光星；2027-02-16（大月十一）不在列，并提示债木', () => {
     expect(judge('anmen', '2027-02-17').reasons).toContain('大月十二，值门光星');
+    expect(EVENTS.find(e => e.id === 'anmen')!.listQuote).toContain('初七，初八，十二，十三');
     const j = judge('anmen', '2027-02-16');
     expect(has(j.ji, '不在《门光星吉日》之列')).toBe(true);
     expect(has(j.cautions, '债木')).toBe(true);

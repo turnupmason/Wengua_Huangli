@@ -21,13 +21,12 @@ describe('K8 介绍页与 App 同一叫法（第七轮 x2 k9 x14 x11）', () => 
   it('不再写「师傅核对单」、旧名「出日课」、光秃秃的「推算」', () => {
     expect(body).not.toContain('师傅核对单');
     expect(body).not.toContain('出日课');
-    expect(body).not.toMatch(/「推算」/);
-    expect(body).toContain('在「选日子」顶上的「专项推算」里');
+    expect(body).toContain('在「推算」里');
   });
-  it('典籍页指去专项推算，和底栏入口同名', () => {
+  it('典籍页指去推算，和底栏入口同名', () => {
     const dj = readFileSync(resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
-    expect(dj).toContain('请到「选日子」顶上的');
-    expect(dj).not.toContain('请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」');
+    expect(dj).not.toContain('请到「选日子」顶上的');
+    expect(dj).toContain('请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」');
   });
   it('开发预览不自动显示手机号登录（和正式站、官网、条款一致）；密码一项写明给已设过密码的账号', async () => {
     expect(await phoneLoginReady()).toBe(false);

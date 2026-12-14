@@ -7,7 +7,7 @@
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
 import { setCurWhere } from './jia';
-import { coupleKey, whereCnStored, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const apiBase = () => env.VITE_API_BASE ?? '';
@@ -83,10 +83,13 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
   return (await res.json()) as T;
 }
 
-// v2：1.27.0 撕页带每件事的等级（tiers），规则集改了，旧存的不用
+// 存储格式未变也可能换了规则。按规则集隔离结果，沿用原有容量上限和登出清理。
+// GET 日签与月历允许浏览器缓存一天，网址也必须区分规则集。
+const rules = `rules=${encodeURIComponent(RULESET_TAG)}`;
+const ruleKey = (key: string) => `${rules}|${key}`;
 const LEAF_KEY = 'huangli.days.v2';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
-const ZILIAO_V = 13; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）
+const ZILIAO_V = 14; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）；14：时辰依据区分交节前后
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {
@@ -99,7 +102,7 @@ function kept<T>(key: string): Record<string, T> {
 function keep<T>(key: string, date: string, x: T, n: number) {
   try {
     const all = { ...kept<T>(key), [date]: x };
-    const days = Object.keys(all).sort().slice(-n);
+    const days = Object.keys(all).filter((k) => key === ZILIAO_KEY || k.startsWith(ruleKey(''))).sort().slice(-n);
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(days.map((d) => [d, all[d]]))));
   } catch {
     /* only a convenience */
@@ -107,7 +110,7 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return kept<AlmanacLeafData>(LEAF_KEY)[date] ?? null;
+  return kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)] ?? null;
 }
 
 export const fetchLeaf = (date: string) => {
@@ -115,8 +118,8 @@ export const fetchLeaf = (date: string) => {
   return once(`day:${date}`, async () => {
     const hit = peekLeaf(date);
     if (hit) return hit;
-    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}`);
-    keep(LEAF_KEY, date, leaf, 12);
+    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}&${rules}`);
+    keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
 };
@@ -129,26 +132,26 @@ export const fetchLeaf = (date: string) => {
  * 办事地（第六轮回归 O-02，D-0023 第 14 点）：人在海外、替国内的家里人挑的，可选「按北京时间排」——时辰、交节前后都按北京算，
  * 页面写「办事地（北京时间）」；不选就按手机所在地（当地）的钟点。记在本机。
  */
-/** D-0024 第 25 点：按套记——当前这一套「我家」记的为准，没记的、没填我家的照全站开关 huangli.where。 */
-const WHERE_KEY = 'huangli.where';
-export const whereCn = whereCnStored;
-export function setWhereCn(v: boolean) {
-  if (!setCurWhere(v ? 'cn' : 'local'))
-    try {
-      if (v) localStorage.setItem(WHERE_KEY, 'cn');
-      else localStorage.removeItem(WHERE_KEY);
-    } catch {
-      /* 私密窗口：只在这一页 */
-    }
+export const whereCn = () => chosenZone() === 'Asia/Shanghai';
+export const setWhereCn = (v: boolean) => setZone(v ? 'Asia/Shanghai' : '');
+export function setZone(zone: string) {
+  if (zone && !validZone(zone)) return false;
+  const saved = setCurWhere(zone === 'Asia/Shanghai' ? 'cn' : zone || 'local');
+  if (saved === false) return false;
+  if (saved === null) try {
+    if (zone) localStorage.setItem(WHERE_KEY, zone === 'Asia/Shanghai' ? 'cn' : zone);
+    else localStorage.removeItem(WHERE_KEY);
+  } catch { return false; }
   cache.clear();
+  return true;
 }
-export const tzOf = (date: string): number | null => { if (whereCn()) return null; const n = -new Date(`${date}T12:00:00`).getTimezoneOffset(); return n === 480 ? null : n; };
-/**
- * 设备时区名（第六轮 O-06）：选日子、今日、出日课的等级按当地钟点判「这件事的时段里有没有能用的时辰」，服务器按名字逐日换算（夏令时跟着日子走）。
- * 这一年整年都是东八区的不给（按北京，缓存与以前一样）。
- */
+export const tzOf = (date: string): number | null => {
+  const offset = workOffset(date);
+  return offset === 480 ? null : offset;
+};
 export const tzName = (date: string): string | null => {
-  if (whereCn()) return null;
+  const zone = chosenZone();
+  if (zone) return zone === 'Asia/Shanghai' ? null : zone;
   const y = date.slice(0, 4);
   if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => tzOf(d) === null)) return null;
   try {
@@ -158,10 +161,12 @@ export const tzName = (date: string): string | null => {
   }
 };
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
+const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
+export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
 export const fetchZiliao = (date: string) =>
   once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
-    const k = tz === null ? date : `${date}@${tz}`;
+    const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
     const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`);
@@ -218,17 +223,27 @@ export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
 export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
 /** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；只留日期最晚的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
-export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
+function oftenKeys(items: OftenItem[]) {
   const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
+  const sig = (d: string, i: number) => ruleKey(`${d}|${JSON.stringify([wire[i], tzBody(d)])}`);
+  return { wire, sig };
+}
+/** 只在翻日时先显示缓存里完全匹配的这一天；不用它推断后几天。 */
+export function peekOften(date: string, items: OftenItem[]) {
+  const { wire, sig } = oftenKeys(items);
+  const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
+  return wire.map((_, i) => all[sig(date, i)]);
+}
+export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
+  const { wire, sig } = oftenKeys(items);
   const body = { d: date, n, ...tzBody(date), items: wire };
-  const sig = (d: string, i: number) => `${d}|${JSON.stringify([wire[i], tzBody(d)])}`;
   return once(`often:${JSON.stringify(body)}`, () =>
     postFree<OftenAnswer>('/api/almanac/often', body).then(
       (x) => {
         try {
           const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };
           for (const d of x.days) d.tiers.forEach((t, i) => { all[sig(d.date, i)] = t; });
-          const ks = Object.keys(all).sort().slice(-1200);
+          const ks = Object.keys(all).filter((k) => k.startsWith(ruleKey(''))).sort().slice(-1200);
           localStorage.setItem(OFTEN_KEY, JSON.stringify(Object.fromEntries(ks.map((k) => [k, all[k]]))));
         } catch { /* 存不了就算了 */ }
         return x;
@@ -255,10 +270,10 @@ export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
 const MONTH_KEY = 'huangli.month.v1';
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
-    const hit = kept<AlmanacCellData[]>(MONTH_KEY)[month];
+    const hit = kept<AlmanacCellData[]>(MONTH_KEY)[ruleKey(month)];
     if (hit) return hit;
-    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`)).cells;
-    keep(MONTH_KEY, month, cells, 6);
+    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}&${rules}`)).cells;
+    keep(MONTH_KEY, ruleKey(month), cells, 6);
     return cells;
   });
 
@@ -304,15 +319,15 @@ export type EventAnswer = AlmanacEventAnswer & { usesShan?: boolean };
 export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: { date: string; tier: string }[] }; downOne?: { date: string; tier: string; why: string[] }[]; tuiyibu?: AlmanacJudgedData[] };
 /** zhu：「我家」资料推出的生年干支与坐山（1.15.0 相主扶山；生日本身不上传）。 */
 // 最近查过的几次选日子结果存在本机，断网时还能看（第四轮 M-06）；不是会员了（403）不给旧的，登出时清掉（forgetMemberAlmanac）
-const EVENT_KEY = 'huangli.event.v2'; // v2：规则集 1.27.0
+const EVENT_KEY = 'huangli.event.v2';
 // pro：出日课的请求（第十二轮回归 j1-10：服务器只对它给当天回避 huibi）
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu, pro = false) => {
   const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}${tzName(month) ? `@${tzName(month)}` : ''}${pro ? ':pro' : ''}`;
   return once(`m:event:${k}`, () =>
     post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(month), ...(pro ? { pro } : {}) }).then(
-      (x) => (keep(EVENT_KEY, k, x, 6), x),
+      (x) => (keep(EVENT_KEY, ruleKey(k), x, 6), x),
       (e) => {
-        const hit = !(e instanceof AlmanacLocked) && kept<EventAnswer>(EVENT_KEY)[k];
+        const hit = !(e instanceof AlmanacLocked) && kept<EventAnswer>(EVENT_KEY)[ruleKey(k)];
         if (hit) return hit;
         throw e;
       },

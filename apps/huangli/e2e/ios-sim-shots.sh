@@ -23,10 +23,33 @@ PAGES=(
   "app:#/tuisuan|推算"
   "app:#/dianji|典籍"
   "site:huangli/|黄历介绍页"
-  "site:|公司首页"
 )
+# 黄历仓只含产品介绍；官网需明确提供同版预览地址。
+if [ "${PRODUCT_ONLY:-0}" != 1 ]; then PAGES+=("site:|公司首页"); fi
 FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
+# 等到本次目标日期回传。只在没有回传时重试，越界结果照常保留。
+open_measured() {
+  local url="$1" report="$2" key="$3" attempt op i
+  for attempt in 1 2; do
+    xcrun simctl openurl "$udid" "$url" & op=$!
+    for i in $(seq 55); do
+      sleep 1
+      if grep -Fq "$key" "$report" 2>/dev/null; then
+        kill "$op" 2>/dev/null
+        sleep 2
+        return 0
+      fi
+    done
+    kill "$op" 2>/dev/null
+    echo "未收到 $key 第 $attempt 次回传"
+    if [ "$attempt" = 1 ]; then
+      # 清掉可能在后台继续加载的旧标签，避免它在下一次打开后才回传。
+      xcrun simctl terminate "$udid" com.apple.mobilesafari 2>/dev/null || true
+    fi
+  done
+  echo "$key" >> "$OUT/未回传.txt"
+}
 for name in "${DEVS[@]}"; do
   udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
   if [ -z "$udid" ]; then
@@ -36,18 +59,39 @@ for name in "${DEVS[@]}"; do
   fi
   if [ -z "$udid" ]; then echo "$name" >> "$OUT/missing.txt"; echo "没有机型：$name"; continue; fi
   echo "== $name ($udid)"
-  xcrun simctl shutdown all 2>/dev/null
+  xcrun simctl shutdown "$udid" 2>/dev/null
   xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null
   dir="$OUT/$(echo "$name" | tr ' ' '_')"; mkdir -p "$dir"
   # 先开一次 Safari（第一次会停在起始页），之后每页用 openurl 打开；launch 带的网址 Safari 不认（2026-12-11 云端第二版全是起始页）
   xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8
+  # 云端首次打开可能停在 Safari 起始页。先预热本次构建，避免第一张就抓到起始页。
+  if [ -n "${FOLD_LOG:-}" ]; then
+    xcrun simctl openurl "$udid" "${APP}#/today" & op=$!
+    sleep 30; kill "$op" 2>/dev/null
+    # 首次打开后 Safari 可能仍显示新功能提示，正式截图前再完整走一次跨页加载。
+    if [[ "$APP" == http://127.0.0.1:5198/* ]]; then
+      key="screen_warm${name// /}_dianji"
+      open_measured "${APP}?fold=$key#/dianji" "$FOLD_LOG.ready" "$key"
+      sleep 6
+    fi
+  fi
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
     case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
-    # openurl 偶尔不返回（弹窗等），放后台、12 秒后不管它
-    xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
-    # 开发服务器头一回编译慢（云端第五次今日页截到「正在排这一天的宜忌…」）：每页再等 8 秒
-    sleep 8
+    if [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == 'app:#/today?d='* ]]; then
+      key="page_${name// /}_${path##*=}"
+      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
+    elif [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == app:* ]]; then
+      view="${path#app:#/}"
+      case "$view" in
+        pick*) event="${view#*e=}"; view="pick_${event%%&*}" ;;
+      esac
+      key="screen_${name// /}_$view"
+      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
+    else
+      xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
+      sleep 8
+    fi
     xcrun simctl io "$udid" screenshot "$dir/$label.png" >/dev/null 2>&1 && echo "  $label"
   done
   # 首屏四样（真 Safari 量）：页面带 ?fold= 时自己量、发回开发服务器（src/devFold.ts、vite.config.ts；开发服务器要设 HUANGLI_FOLD_OUT）。
@@ -58,7 +102,11 @@ for name in "${DEVS[@]}"; do
     for jn in none single couple kids couple5 kids5; do
       for d in "${FOLD_DAYS[@]}"; do
         url="${APP%/}/?fold=${short}_${jn}_${d}&jia=${jn}#/today?d=${d}"
-        xcrun simctl openurl "$udid" "$url" & op=$!; sleep 22; kill "$op" 2>/dev/null
+        if [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" ]]; then
+          open_measured "$url" "$FOLD_LOG" "${short}_${jn}_${d} "
+        else
+          xcrun simctl openurl "$udid" "$url" & op=$!; sleep 22; kill "$op" 2>/dev/null
+        fi
         xcrun simctl io "$udid" screenshot "$dir/首屏-${jn}-${d}.png" >/dev/null 2>&1 && echo "  首屏 $jn $d"
       done
     done
