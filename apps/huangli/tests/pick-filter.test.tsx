@@ -167,3 +167,10 @@ it('开业上吉与通用日评不同，先明确开业以专项结果为准', a
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
     .toContain('选「开业开张」的日子，以上面的「上吉」为准。通用日评：不算吉日'), { timeout: 8000 });
 }, 15000);
+
+it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {
+  const { node } = setup('kaiye', '2027-01-23', false, '2027-01', undefined, 'America/Denver');
+  await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
+    .toContain('下表只列通用宜忌，未列出的事项也有单独判断。「开业开张」以上面的「凶」为准。'), { timeout: 8000 });
+  expect(node('.pick-wide-hint')?.textContent).toContain('右侧');
+}, 15000);

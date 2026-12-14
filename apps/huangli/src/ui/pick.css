@@ -70,4 +70,8 @@
   color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn);
 }
 .app .pick-day-details:active { background: var(--rule); }
-@media (min-width: 1000px) { .app .pick-day-details { display: none; } }
+.app .pick-wide-hint { display: none; }
+@media (min-width: 1000px) {
+  .app .pick-day-details, .app .pick-narrow-hint { display: none; }
+  .app .pick-wide-hint { display: inline; }
+}

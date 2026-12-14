@@ -543,6 +543,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                         ? <>其他事项：{s.text.slice('总的来说：吉利的一天，'.length)}</>
                         : <>通用日评：{s.text.replace(/^总的来说：/, '')}</>)}
                       {/* 第五轮 A-02（w1）：同一意思不再绕三遍，只说一次「以上面这句为准」；第四轮 A-11：只到「平」不说「这天宜」 */}
+                      {showGeneral && !good && !f.yi.includes(ev) && !f.ji.includes(ev) && `下表只列通用宜忌，未列出的事项也有单独判断。「${ev}」以上面的「${tier}」为准。`}
                       {showGeneral && noItem && `下面的通用宜忌没有单列「${ev}」。`}
                       {showGeneral && !jl && noItem && !clash && `对「${ev}」以上面这句为准。`}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
