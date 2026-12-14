@@ -562,6 +562,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : need === true && leadBirth(jia) ? (
           /* 第五轮 A-16：已填生日的，日历已按生日算，不再说「没按你家算」 */
           place ? <span>{sum}（点开修改）</span> : <span className="alm-jia-must">已按生日算（{sum}）；大门朝向没填，房子那部分没算，点这里填</span>
+        ) : need === true && (place || jia.shan) ? (
+          <span className="alm-jia-must">{sum}。已按大门朝向算，还没填生日，点这里补充</span>
         ) : need ? (
           <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `下面先按通用结论挑（没按你家算）。${need === 'birth' ? '填上生日' : '填上生日和大门朝向'}更准，点这里填`}</span>
         ) : sum ? (

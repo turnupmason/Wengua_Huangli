@@ -18,7 +18,7 @@ import { yearXzLine } from '../src/domain/pro';
 import { RANK_RULE } from '../src/domain/rank';
 import { shareText, type DayShareOpts } from '../src/domain/share';
 import type { AlmanacJudgedData, AlmanacLeafData, EventId } from '../src/domain/almanacShared';
-import { zangRunsSay, zangYearRuns } from '../src/ui/PickView';
+import { directionYearPeriods, zangRunsSay, zangYearRuns } from '../src/ui/PickView';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const b5 = (ev: EventId, d: string) => b050Of(ev, dayFacts(d));
@@ -226,4 +226,13 @@ describe('第十三轮回归 k 与创始人 2026-12-13 裁决', () => {
     for (const ev of ['namao', 'naquan', 'famu', 'gaiwu', 'xiayang', 'maiqin'] as EventId[])
       expect(JSON.stringify(basisOf('2026-12-08', ev)), ev).not.toMatch(/原文(作|如此|另有|重出)|不成立|认作/);
   });
+});
+
+it('修造坐乾跨立春：全年规则交替时分段，不把两条叠在同一天', () => {
+  const month = (m: string) => eventMonth(m, 'xiuzao', undefined, { shan: '乾' }).days;
+  expect(directionYearPeriods(month('2030-02'))).toEqual([
+    '2月1日至2月3日：年克山家。',
+    '2月4日至2月28日：阴府太岁。',
+  ]);
+  expect(directionYearPeriods(month('2026-12'))).toEqual([]);
 });

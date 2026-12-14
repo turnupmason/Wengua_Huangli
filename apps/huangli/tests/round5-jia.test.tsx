@@ -42,6 +42,15 @@ describe('夫妻只填一个人的生日：只按一方算（第 22、23 点）'
 
 describe('「我家」表单（第 21、22 点）', () => {
   beforeEach(() => localStorage.clear());
+  it('只填朝向时说明已采用的资料，只提示补生日', () => {
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, shan: '乾' }] }));
+    const { container } = render(<JiaCard need event="xiuzao" />);
+    const summary = container.querySelector('summary')!.textContent!;
+    expect(summary).toContain('已按大门朝向算');
+    expect(summary).toContain('大门朝东南');
+    expect(summary).toContain('还没填生日');
+    expect(summary).not.toContain('没按你家算');
+  });
   it('要填时不再自动摊开，提示「填了更准」', () => {
     render(<JiaCard need="birth" />);
     expect(screen.getByText(/下面先按通用结论挑（没按你家算）。填上生日更准/)).toBeTruthy();

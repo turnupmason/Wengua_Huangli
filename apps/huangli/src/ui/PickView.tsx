@@ -559,6 +559,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const shanBlock = eventReady && zhu?.shan ? eventData.data!.shanBlock : undefined;
   // 整年降级（第三轮 F-10）：这个月的日子都带的那一条（年运克、太岁冲新人、婚凶年）在首屏讲清影响
   const yearDown = eventReady ? [...new Set(eventData.data!.days.flatMap((d) => [...(d.zonghe?.why ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter(YEAR_DOWN)))] : [];
+  // 两条朝向规则在节气前后交替时，整月都降等，原因要按实际生效日期分开写。
+  const directionPeriods = eventReady && !zang && !shanBlock?.length && yearDown.length > 1 && yearDown.every(w => w.startsWith('房子坐向'))
+    ? directionYearPeriods(eventData.data!.days) : [];
   // fix16 B1-14（u2）：这个月跨立春，整年那一条只管立春前（或立春后）的几天，横幅说清到哪天为止
   const ydDays = eventReady ? eventData.data!.days.filter((d) => [...(d.zonghe?.why ?? []), ...(d.zonghe?.xz?.minor ?? [])].some(YEAR_DOWN)).map((d) => d.date) : [];
   const allD = eventReady ? eventData.data!.days.map((d) => d.date) : [];
@@ -799,7 +802,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     const short = (r: string) => plainXz(r, jia.single, zang, owners).replace(/^这天/, '').replace(/（四煞日；[^）]*）/, '〔四煞〕').replace(/（[^）]*）/g, '').replace('〔四煞〕', '（四煞）').replace(/，古书说.*$/, '');
     // fix16 B3-10（n1）：几条合起来只降一等的（羊刃、空亡），列表也都写出来，和详情「下面几条合起来只降一等」对上
     if (mv < 0 && !xz!.veto.length && xz!.minor.length > 1) return `${[...new Set(xz!.minor.map(short))].join('、')}，合起来降了一等`;
-    return `${short(x)}，${mv > 0 ? '升' : '降'}了一等`;
+    const reason = short(x);
+    const change = mv > 0 ? '升' : '降';
+    return reason.endsWith(`${change}一等`) || reason.endsWith(`${change}了一等`) ? reason : `${reason}，${change}了一等`;
   };
   // 第六轮 B-14：开业、签约冲到店铺合伙人，列表、最吉卡、分享都提醒（只提醒，不降等）
   // fix16 B1-08（u5）：签约没选店铺（不知道是不是店里的约），不按合伙人提醒；开业照旧
@@ -1189,7 +1194,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {/* 合婚提示收进上面「怎么挑……」的折叠里（第五轮 F-12）；男命禁婚年等只管结婚当天（第四轮 F-67：挂在订婚、安床页顶上让人以为也不行） */}
         {!hunNote && event === 'jiaqu' && yearWarn.map((w) => <p key={w} className="alm-infoline">{w}</p>)}
         {zang && zangRuns.length > 0 && <ZangYearNote runs={zangRuns} fen={fen} label={eventLabel(event)} />}
-        {!zang && yearDown.length > 0 && <YearDownNote items={yearDown} span={ydSpan} label={eventLabel(event)} single={jia.single} owners={owners} place={zang ? '' : placeLabel} shan={zang ? zhu?.fen : zhu?.shan} grave={zang} blocked={shanBlock?.length ? shanBlock : undefined} />}
+        {directionPeriods.length > 0 && zhu?.shan ? (
+          <div className="alm-infoline alm-yeardown" role="note">
+            <p><b>本月{eventLabel(event)}降一等：</b>{placeLabel}大门朝{menXiang(zhu.shan).dir}，不同日期受影响的原因不同。</p>
+            {directionPeriods.map(t => <p key={t}>{t}</p>)}
+          </div>
+        ) : !zang && yearDown.length > 0 && <YearDownNote items={yearDown} span={ydSpan} label={eventLabel(event)} single={jia.single} owners={owners} place={zang ? '' : placeLabel} shan={zang ? zhu?.fen : zhu?.shan} grave={zang} blocked={shanBlock?.length ? shanBlock : undefined} />}
         {/* 第五轮 F-44：还没进入那一年，下一年整年降一等的先说 */}
         {!zang && !yearDown.length && !shanBlock?.length && eventReady && eventData.data!.nextYearDown && <YearDownNote items={eventData.data!.nextYearDown.why} next={eventData.data!.nextYearDown.year} label={eventLabel(event)} single={jia.single} owners={owners} place={zang ? '' : placeLabel} shan={zang ? zhu?.fen : zhu?.shan} grave={zang} />}
         {/* 第五轮 F-86：太岁冲生肖整年都在，只在顶上说一次，不在每天重复 */}
@@ -1576,9 +1586,14 @@ export function zangYearRuns(days: Judged[]): { from: string; to: string; year: 
   // 第十二轮回归 j2-1：整段没有的也留着（冬至后金山不再年克），说法按段写日期
   return runs.map(({ k: _k, ...r }) => r);
 }
+const md0 = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+export function directionYearPeriods(days: Judged[]): string[] {
+  const runs = zangYearRuns(days);
+  if (runs.length < 2 || runs.some(r => !r.items.length || r.items.some(x => x.veto || !['年克山家', '阴府太岁'].includes(x.name)))) return [];
+  return runs.map(r => `${md0(r.from)}至${md0(r.to)}：${r.items.map(x => x.name).join('、')}。`);
+}
 /** 「（丙午年，2月1日到3日）犯三煞（不选，最多只算凶）、阴府太岁（降一等）；（丁未年，2月4日起）犯年克山家（新安葬不选，最多只算凶）」。整月同一段的不写日期。 */
 export function zangRunsSay(runs: ReturnType<typeof zangYearRuns>): string {
-  const md0 = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   const one = runs.length === 1;
   return runs
     .map((r, i) => (!r.items.length ? '' : `${one ? `${r.year ? `${r.year}年` : '这一年'}` : `（${[r.year && `${r.year}年`, i === runs.length - 1 ? `${md0(r.from)}起` : `${md0(r.from)}到${md0(r.to)}`].filter(Boolean).join('，')}）`}犯${r.items.map((x) => `${x.name}（${x.veto ? `${x.name === '年克山家' ? '新安葬' : ''}不选，最多只算凶` : '降一等'}）`).join('、')}`))
