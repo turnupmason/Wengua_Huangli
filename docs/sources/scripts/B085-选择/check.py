@@ -224,7 +224,7 @@ for k in ('dingshi', 'nianfang', 'yuefang'):
         nm79 = MAP85.get(nm, nm).replace('黄道', '').replace('黑道', '').replace('元武', '玄武') if by == '日支' else MAP85.get(nm, nm)
         for sec in SEC[by]:
             t = fs[sec]
-            if nm79 in t:
+            if isinstance(t.get(nm79), list):  # B079 伏龙等版面不规则表是 dict，不逐格比
                 arr = t[nm79]
                 idx = (t['_rows'] if '_rows' in t else KEYS[by]).index(key)
                 if norm(arr[idx]) != norm(val) and set(norm(arr[idx])) != set(norm(val)):
@@ -247,7 +247,7 @@ for r in body:
     if nm79 in JG79 and grp in JG79[nm79]:
         arr = JG79[nm79][grp]
     elif nm == '升元血刃':
-        arr = fs['暴玄血刃_按月'].get(grp[:2] + lie)
+        arr = fs['昇玄血刃_按月'].get(grp[:2] + lie)
     else:
         continue
     if arr is None:
