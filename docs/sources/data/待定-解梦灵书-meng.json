@@ -1,0 +1,12058 @@
+{
+ "source": "《解梦灵书》（留耕堂新刻，書林楊玉琳發行；京都大学近衞文庫本 8-80，PDF 63 页，sha256 c89c31cb…f8daca）",
+ "note": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐叶录文见 docs/sources/books/待定-解梦灵书/tr/；〔X?〕为存疑字，doubt 列出。",
+ "fields": {
+  "pian": "篇序",
+  "pianName": "篇名",
+  "page": "PDF 页＋半叶",
+  "col": "下栏行",
+  "pos": "上/下句",
+  "ju": "原句（存疑字已取推定读）",
+  "doubt": "存疑字"
+ },
+ "count": 1327,
+ "entries": [
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 3,
+   "pos": "上",
+   "ju": "天地相合求皆得",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 3,
+   "pos": "下",
+   "ju": "天公使喚大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 4,
+   "pos": "上",
+   "ju": "天公神言大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 4,
+   "pos": "下",
+   "ju": "天光欲曉壽命吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 5,
+   "pos": "上",
+   "ju": "天光照身災病除",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 5,
+   "pos": "下",
+   "ju": "天晴雨散百憂去",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 6,
+   "pos": "上",
+   "ju": "天明婦人生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 6,
+   "pos": "下",
+   "ju": "天紅大吉天黑凶",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 7,
+   "pos": "上",
+   "ju": "天開口舌事不成",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 7,
+   "pos": "下",
+   "ju": "天崩主父母憂疾",
+   "doubt": [
+    "疾"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 8,
+   "pos": "上",
+   "ju": "天門開進德近貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 8,
+   "pos": "下",
+   "ju": "天開國主有所凶",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 9,
+   "pos": "上",
+   "ju": "天開光主得祿位",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p02L",
+   "col": 9,
+   "pos": "下",
+   "ju": "天河洗馬太平兆",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 1,
+   "pos": "上",
+   "ju": "上天取物正侯位",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 1,
+   "pos": "下",
+   "ju": "上天求妻見女貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 2,
+   "pos": "上",
+   "ju": "上天上屋得高官",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 2,
+   "pos": "下",
+   "ju": "捫天者主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 3,
+   "pos": "上",
+   "ju": "天門赤色主入兵",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 3,
+   "pos": "下",
+   "ju": "卧面仰天大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 4,
+   "pos": "上",
+   "ju": "抵天者大貴吉利",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 4,
+   "pos": "下",
+   "ju": "見天使者主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 5,
+   "pos": "上",
+   "ju": "登天月臺見仙吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 5,
+   "pos": "下",
+   "ju": "登天下來主位亡",
+   "doubt": [
+    "亡"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 6,
+   "pos": "上",
+   "ju": "怨天嘆星主公卿",
+   "doubt": [
+    "怨"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 6,
+   "pos": "下",
+   "ju": "天門頒榜中狀元",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 7,
+   "pos": "上",
+   "ju": "渡天河者百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 7,
+   "pos": "下",
+   "ju": "飛上天者主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 8,
+   "pos": "上",
+   "ju": "竪竿冲天事未成",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 8,
+   "pos": "下",
+   "ju": "坐井見天光岸火",
+   "doubt": [
+    "岸",
+    "火"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 9,
+   "pos": "上",
+   "ju": "大人坐天近貴人",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 9,
+   "pos": "下",
+   "ju": "生翼飛天主得官",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 10,
+   "pos": "上",
+   "ju": "日入懷中生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03R",
+   "col": 10,
+   "pos": "下",
+   "ju": "日出無雲主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 1,
+   "pos": "上",
+   "ju": "日出有光主好妻",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 1,
+   "pos": "下",
+   "ju": "日照房屋貴人至",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 2,
+   "pos": "上",
+   "ju": "日有霞光主安喜",
+   "doubt": [
+    "安",
+    "喜"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 2,
+   "pos": "下",
+   "ju": "雲開日出凶事吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 3,
+   "pos": "上",
+   "ju": "日月初出家道吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 3,
+   "pos": "下",
+   "ju": "日月同宫主官榮",
+   "doubt": [
+    "榮"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 4,
+   "pos": "上",
+   "ju": "日月照身得官職",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 4,
+   "pos": "下",
+   "ju": "日月相會妻有子",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 5,
+   "pos": "上",
+   "ju": "日月昏暗孕婦吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 5,
+   "pos": "下",
+   "ju": "日月生草主歲收",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 6,
+   "pos": "上",
+   "ju": "日月都出奴欺主",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 6,
+   "pos": "下",
+   "ju": "日月缺主争鬪事",
+   "doubt": [
+    "鬪"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 7,
+   "pos": "上",
+   "ju": "日月交蝕孕婦吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 7,
+   "pos": "下",
+   "ju": "拜日月主生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 8,
+   "pos": "上",
+   "ju": "禮拜日月大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 8,
+   "pos": "下",
+   "ju": "抱負日月貴侯王",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 9,
+   "pos": "上",
+   "ju": "日光入屋官位至",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 9,
+   "pos": "下",
+   "ju": "月墮懷中生貴女",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 10,
+   "pos": "上",
+   "ju": "射月中光戰必勝",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p03L",
+   "col": 10,
+   "pos": "下",
+   "ju": "登日月中主大貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 1,
+   "pos": "上",
+   "ju": "手扳桂月應舉中",
+   "doubt": [
+    "扳"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 1,
+   "pos": "下",
+   "ju": "拜星月燒香主吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 2,
+   "pos": "上",
+   "ju": "星入懷主生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 2,
+   "pos": "下",
+   "ju": "星落主病及官事",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 3,
+   "pos": "上",
+   "ju": "星列行位添奴婢",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 3,
+   "pos": "下",
+   "ju": "星芒光彩文章盛",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 4,
+   "pos": "上",
+   "ju": "星落散亂大臣凶",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 4,
+   "pos": "下",
+   "ju": "星行走主迁官位",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 5,
+   "pos": "上",
+   "ju": "見星月明大位至",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 5,
+   "pos": "下",
+   "ju": "星流不落主移居",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 6,
+   "pos": "上",
+   "ju": "金星入懷生才子",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 6,
+   "pos": "下",
+   "ju": "持執星宿大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 7,
+   "pos": "上",
+   "ju": "北斗星昏主憂凶",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 7,
+   "pos": "下",
+   "ju": "立北斗下中魁名",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 8,
+   "pos": "上",
+   "ju": "風吹沙石主起移",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 8,
+   "pos": "下",
+   "ju": "風吹人衣疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 9,
+   "pos": "上",
+   "ju": "猛風大雨憂人亡",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 9,
+   "pos": "下",
+   "ju": "忽有大風國號令",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 10,
+   "pos": "上",
+   "ju": "彩雲四起交易利",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04R",
+   "col": 10,
+   "pos": "下",
+   "ju": "雲青黑凶赤白吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 1,
+   "pos": "上",
+   "ju": "雲忽遮星有陰私",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 1,
+   "pos": "下",
+   "ju": "雲霧遮身主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 2,
+   "pos": "上",
+   "ju": "雲霧生百事憔悴",
+   "doubt": [
+    "生",
+    "憔",
+    "悴"
+   ]
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 2,
+   "pos": "下",
+   "ju": "紅雲生安居者吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 3,
+   "pos": "上",
+   "ju": "青雲生春夢吉祥",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 3,
+   "pos": "下",
+   "ju": "赤雲生夏夢吉祥",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 4,
+   "pos": "上",
+   "ju": "白雲生秋夢吉祥",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 4,
+   "pos": "下",
+   "ju": "黑雲生冬夢吉祥",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 5,
+   "pos": "上",
+   "ju": "黃雲生四時吉利",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 5,
+   "pos": "下",
+   "ju": "黑雲籠身主悔氣",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 6,
+   "pos": "上",
+   "ju": "黑雲生地主時氣",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 6,
+   "pos": "下",
+   "ju": "彩雲霧見貴吉利",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 7,
+   "pos": "上",
+   "ju": "五色雲大吉利市",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 7,
+   "pos": "下",
+   "ju": "見浮雲作事不成",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 8,
+   "pos": "上",
+   "ju": "雷霆作聲官位至",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 8,
+   "pos": "下",
+   "ju": "雷起四方交易吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 9,
+   "pos": "上",
+   "ju": "雷起恐怕移居吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 9,
+   "pos": "下",
+   "ju": "雷從地震主志遂",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 10,
+   "pos": "上",
+   "ju": "雷聲風化住居吉",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p04L",
+   "col": 10,
+   "pos": "下",
+   "ju": "雷電鳴者官位至",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 1,
+   "pos": "上",
+   "ju": "雷電威主驚恐事",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 1,
+   "pos": "下",
+   "ju": "被雷打主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 2,
+   "pos": "上",
+   "ju": "身被霹靂主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 2,
+   "pos": "下",
+   "ju": "雷落山中陰事散",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 3,
+   "pos": "上",
+   "ju": "電光照人有吉慶",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 3,
+   "pos": "下",
+   "ju": "陰雨晦暗主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 4,
+   "pos": "上",
+   "ju": "行路逢雨有酒食",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 4,
+   "pos": "下",
+   "ju": "門外雨成波得官",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 5,
+   "pos": "上",
+   "ju": "赤虹吉黑虹主凶",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 5,
+   "pos": "下",
+   "ju": "霜露降主事不成",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 6,
+   "pos": "上",
+   "ju": "雪落身上萬事成",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 6,
+   "pos": "下",
+   "ju": "雪下主憂散之事",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 7,
+   "pos": "上",
+   "ju": "大雪下者主喪事",
+   "doubt": []
+  },
+  {
+   "pian": 1,
+   "pianName": "天文",
+   "page": "p05R",
+   "col": 7,
+   "pos": "下",
+   "ju": "庭中積雪主喪事",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05R",
+   "col": 9,
+   "pos": "上",
+   "ju": "地下雲黃白赤吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05R",
+   "col": 9,
+   "pos": "下",
+   "ju": "地中黑氣上天凶",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05R",
+   "col": 10,
+   "pos": "上",
+   "ju": "地高下不平主病",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05R",
+   "col": 10,
+   "pos": "下",
+   "ju": "地裂諸侯病大凶",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 1,
+   "pos": "上",
+   "ju": "地動更迁主移居",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 1,
+   "pos": "下",
+   "ju": "居地上中大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 2,
+   "pos": "上",
+   "ju": "撒地出土主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 2,
+   "pos": "下",
+   "ju": "卧於地上主憂事",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 3,
+   "pos": "上",
+   "ju": "食吐到地大福祿",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 3,
+   "pos": "下",
+   "ju": "堂上地陷主母憂",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 4,
+   "pos": "上",
+   "ju": "堂上地白主田憂",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 4,
+   "pos": "下",
+   "ju": "人與土堆主大吉",
+   "doubt": [
+    "堆"
+   ]
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 5,
+   "pos": "上",
+   "ju": "脩平田地大吉凶",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 5,
+   "pos": "下",
+   "ju": "上山毀壞主凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 6,
+   "pos": "上",
+   "ju": "運土石入家富貴",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 6,
+   "pos": "下",
+   "ju": "取土來家主大財",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 7,
+   "pos": "上",
+   "ju": "擔土上宅千石俸",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 7,
+   "pos": "下",
+   "ju": "行路土堆病不痊",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 8,
+   "pos": "上",
+   "ju": "身入土中百事安",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 8,
+   "pos": "下",
+   "ju": "人將土來家喜至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 9,
+   "pos": "上",
+   "ju": "自身撮土被恥辱",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 9,
+   "pos": "下",
+   "ju": "宅上起土重祿至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 10,
+   "pos": "上",
+   "ju": "空中起土祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p05L",
+   "col": 10,
+   "pos": "下",
+   "ju": "山中得財主福祿",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 1,
+   "pos": "上",
+   "ju": "山上有山出外吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 1,
+   "pos": "下",
+   "ju": "山色昏黑事不明",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 2,
+   "pos": "上",
+   "ju": "山上有人相見吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 2,
+   "pos": "下",
+   "ju": "山中居穩衣食豊",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 3,
+   "pos": "上",
+   "ju": "山化銅鐵官事至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 3,
+   "pos": "下",
+   "ju": "山林行者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 4,
+   "pos": "上",
+   "ju": "山谷崩裂大凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 4,
+   "pos": "下",
+   "ju": "上山恐惧祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 5,
+   "pos": "上",
+   "ju": "高山火焚惡事至",
+   "doubt": [
+    "焚"
+   ]
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 5,
+   "pos": "下",
+   "ju": "在山林火中大吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 6,
+   "pos": "上",
+   "ju": "一山來財皆大吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 6,
+   "pos": "下",
+   "ju": "上山讀書有赦來",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 7,
+   "pos": "上",
+   "ju": "空山曠野遠人來",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 7,
+   "pos": "下",
+   "ju": "升山落地官位至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 8,
+   "pos": "上",
+   "ju": "負山有力大權任",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 8,
+   "pos": "下",
+   "ju": "春色青山大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 9,
+   "pos": "上",
+   "ju": "高山有赤色大吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 9,
+   "pos": "下",
+   "ju": "行過山坡病患除",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 10,
+   "pos": "上",
+   "ju": "手拍山土生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06R",
+   "col": 10,
+   "pos": "下",
+   "ju": "抱物上山生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 1,
+   "pos": "上",
+   "ju": "宅上崩山事不成",
+   "doubt": [
+    "崩"
+   ]
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 1,
+   "pos": "下",
+   "ju": "遠見高山好事成",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 2,
+   "pos": "上",
+   "ju": "大石安宅益錢財",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 2,
+   "pos": "下",
+   "ju": "移石入屋主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 3,
+   "pos": "上",
+   "ju": "柱礎石者主安穩",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 3,
+   "pos": "下",
+   "ju": "登岩上石官職迁",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 4,
+   "pos": "上",
+   "ju": "手弄小石生數子",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 4,
+   "pos": "下",
+   "ju": "峯巒挺出中舉人",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 5,
+   "pos": "上",
+   "ju": "峯巒崎嶮事有阻",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 5,
+   "pos": "下",
+   "ju": "丹巖碧嶂求仙吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 6,
+   "pos": "上",
+   "ju": "道途平坦買賣快",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 6,
+   "pos": "下",
+   "ju": "水似燕尾主離別",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 7,
+   "pos": "上",
+   "ju": "水流洋洋主新婚",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 7,
+   "pos": "下",
+   "ju": "大水澄清主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 8,
+   "pos": "上",
+   "ju": "流水有聲家信至",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 8,
+   "pos": "下",
+   "ju": "流水遶身主獄訟",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 9,
+   "pos": "上",
+   "ju": "溝渠水流主長命",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 9,
+   "pos": "下",
+   "ju": "溪水不斷事通達",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 10,
+   "pos": "上",
+   "ju": "江海瀰漫大吉昌",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p06L",
+   "col": 10,
+   "pos": "下",
+   "ju": "波濤洶湧憂驚事",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p07R",
+   "col": 1,
+   "pos": "上",
+   "ju": "看波瀾者學淵源",
+   "doubt": []
+  },
+  {
+   "pian": 2,
+   "pianName": "地理",
+   "page": "p07R",
+   "col": 1,
+   "pos": "下",
+   "ju": "開通河渠萬事通",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 3,
+   "pos": "上",
+   "ju": "在道中得財通達",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 3,
+   "pos": "下",
+   "ju": "大道往來通吉利",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 4,
+   "pos": "上",
+   "ju": "道泥荊棘事不成",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 4,
+   "pos": "下",
+   "ju": "大道崩陷財亡凶",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 5,
+   "pos": "上",
+   "ju": "曲折无滯小兒吉",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 5,
+   "pos": "下",
+   "ju": "橋上呼喚訟得理",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 6,
+   "pos": "上",
+   "ju": "橋壞主有官事凶",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 6,
+   "pos": "下",
+   "ju": "橋斷者多主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 7,
+   "pos": "上",
+   "ju": "橋道上生草並凶",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 7,
+   "pos": "下",
+   "ju": "橋柱折者子孫凶",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 8,
+   "pos": "上",
+   "ju": "渡橋居上並大吉",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 8,
+   "pos": "下",
+   "ju": "脩橋濟渠萬事和",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 9,
+   "pos": "上",
+   "ju": "造新橋主大和會",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 9,
+   "pos": "下",
+   "ju": "市合者主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 10,
+   "pos": "上",
+   "ju": "游市中飲酒吉利",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07R",
+   "col": 10,
+   "pos": "下",
+   "ju": "過市人冗主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07L",
+   "col": 1,
+   "pos": "上",
+   "ju": "入市上主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07L",
+   "col": 1,
+   "pos": "下",
+   "ju": "從市出主散財事",
+   "doubt": []
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07L",
+   "col": 2,
+   "pos": "上",
+   "ju": "夫妻入市主置屋",
+   "doubt": [
+    "屋"
+   ]
+  },
+  {
+   "pian": 3,
+   "pianName": "道路橋市",
+   "page": "p07L",
+   "col": 2,
+   "pos": "下",
+   "ju": "曠野無人主遠行",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 4,
+   "pos": "上",
+   "ju": "見太子賜坐有財",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 4,
+   "pos": "下",
+   "ju": "天神降者主居凶",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 5,
+   "pos": "上",
+   "ju": "得神仙者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 5,
+   "pos": "下",
+   "ju": "見仙聖來家吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 6,
+   "pos": "上",
+   "ju": "見太上言有仙分",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 6,
+   "pos": "下",
+   "ju": "老君真人道士吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 7,
+   "pos": "上",
+   "ju": "仙聖到家福德至",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 7,
+   "pos": "下",
+   "ju": "仙人講話憂外家",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 8,
+   "pos": "上",
+   "ju": "仙女交者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 8,
+   "pos": "下",
+   "ju": "法師登位主病除",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 9,
+   "pos": "上",
+   "ju": "見法師來主有疾",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 9,
+   "pos": "下",
+   "ju": "諸佛菩薩大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 10,
+   "pos": "上",
+   "ju": "佛共人言有福助",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p07L",
+   "col": 10,
+   "pos": "下",
+   "ju": "佛言主女有姦事",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 1,
+   "pos": "上",
+   "ju": "神佛不言主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 1,
+   "pos": "下",
+   "ju": "神佛嗔怒大凶至",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 2,
+   "pos": "上",
+   "ju": "拜佛欲動大有財",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 2,
+   "pos": "下",
+   "ju": "堂上佛神大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 3,
+   "pos": "上",
+   "ju": "畫神佛者主欽敬",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 3,
+   "pos": "下",
+   "ju": "看神佛者妻有子",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 4,
+   "pos": "上",
+   "ju": "神廟大者主事吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 4,
+   "pos": "下",
+   "ju": "神告吉凶大福祿",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 5,
+   "pos": "上",
+   "ju": "神召者主大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 5,
+   "pos": "下",
+   "ju": "入廟神動者大吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 6,
+   "pos": "上",
+   "ju": "泥神動者主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 6,
+   "pos": "下",
+   "ju": "與神相交主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 7,
+   "pos": "上",
+   "ju": "見神嗔責主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 7,
+   "pos": "下",
+   "ju": "被神鬼打大不祥",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 8,
+   "pos": "上",
+   "ju": "得門神必登魁第",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 8,
+   "pos": "下",
+   "ju": "迎神賽社得外財",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 9,
+   "pos": "上",
+   "ju": "祭祀神道大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 9,
+   "pos": "下",
+   "ju": "鬼魔著主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 10,
+   "pos": "上",
+   "ju": "與鬼鬪勝吉敗凶",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08R",
+   "col": 10,
+   "pos": "下",
+   "ju": "與鬼鬪者延壽吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 1,
+   "pos": "上",
+   "ju": "二鬼肚中出病痊",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 1,
+   "pos": "下",
+   "ju": "妖怪鬼魔大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 2,
+   "pos": "上",
+   "ju": "有祠祭者大福祿",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 2,
+   "pos": "下",
+   "ju": "燒香禮拜大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 3,
+   "pos": "上",
+   "ju": "身受戒行得孝子",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 3,
+   "pos": "下",
+   "ju": "家中祭祀者大吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 4,
+   "pos": "上",
+   "ju": "師僧教人誦經吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 4,
+   "pos": "下",
+   "ju": "自身齋戒大喜吉",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 5,
+   "pos": "上",
+   "ju": "人祭真蘊前主死",
+   "doubt": [
+    "蘊"
+   ]
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 5,
+   "pos": "下",
+   "ju": "道士女冠吉事連",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 6,
+   "pos": "上",
+   "ju": "僧尼誦經主憂悶",
+   "doubt": []
+  },
+  {
+   "pian": 4,
+   "pianName": "佛道鬼神",
+   "page": "p08L",
+   "col": 6,
+   "pos": "下",
+   "ju": "女妃授道術大吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p08L",
+   "col": 8,
+   "pos": "上",
+   "ju": "頭骨起者加官職",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p08L",
+   "col": 8,
+   "pos": "下",
+   "ju": "頭痛加官求望吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p08L",
+   "col": 9,
+   "pos": "上",
+   "ju": "頭被割去中亞魁",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p08L",
+   "col": 9,
+   "pos": "下",
+   "ju": "頭白長命大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p08L",
+   "col": 10,
+   "pos": "上",
+   "ju": "頭生兩角主爭競",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p08L",
+   "col": 10,
+   "pos": "下",
+   "ju": "頭生一角刀下死",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 1,
+   "pos": "上",
+   "ju": "頭生羊角中解元",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 1,
+   "pos": "下",
+   "ju": "赴試頭出角及第",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 2,
+   "pos": "上",
+   "ju": "頭髮黑主長命吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 2,
+   "pos": "下",
+   "ju": "頭禿落髮主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 3,
+   "pos": "上",
+   "ju": "頭髮再生主長命",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 3,
+   "pos": "下",
+   "ju": "梳頭洗面百憂去",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 4,
+   "pos": "上",
+   "ju": "披頭不出家不和",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 4,
+   "pos": "下",
+   "ju": "披頭蓋面詞訟至",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 5,
+   "pos": "上",
+   "ju": "披頭婦人主私情",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 5,
+   "pos": "下",
+   "ju": "披頭在市百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 6,
+   "pos": "上",
+   "ju": "割頭髮主哀戚事",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 6,
+   "pos": "下",
+   "ju": "露頭披髮陰人謀",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 7,
+   "pos": "上",
+   "ju": "洗頭髮者百惡去",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 7,
+   "pos": "下",
+   "ju": "露頂出門退大財",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 8,
+   "pos": "上",
+   "ju": "髮白落主憂子孫",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 8,
+   "pos": "下",
+   "ju": "偏髮撒亂子孫病",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 9,
+   "pos": "上",
+   "ju": "剪剃髮毛家內凶",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 9,
+   "pos": "下",
+   "ju": "眉與髮齊祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 10,
+   "pos": "上",
+   "ju": "人咬己腦進大位",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09R",
+   "col": 10,
+   "pos": "下",
+   "ju": "面生黑子遭迍邅",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 1,
+   "pos": "上",
+   "ju": "人換好鼻作正郎",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 1,
+   "pos": "下",
+   "ju": "牙落無血父母喪",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 2,
+   "pos": "上",
+   "ju": "露牙齒者主訟事",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 2,
+   "pos": "下",
+   "ju": "舌上生毛官不代",
+   "doubt": [
+    "代"
+   ]
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 3,
+   "pos": "上",
+   "ju": "自口中生毛大吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 3,
+   "pos": "下",
+   "ju": "見人口中生毛吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 4,
+   "pos": "上",
+   "ju": "身生羽翼飛大吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 4,
+   "pos": "下",
+   "ju": "生翼飛上天者吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 5,
+   "pos": "上",
+   "ju": "身忽肥瘦者大凶",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 5,
+   "pos": "下",
+   "ju": "身上汗出主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 6,
+   "pos": "上",
+   "ju": "自身肥潤主必死",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 6,
+   "pos": "下",
+   "ju": "人露躰無衣大吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 7,
+   "pos": "上",
+   "ju": "手指血出主得財",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 7,
+   "pos": "下",
+   "ju": "遍身濃血出大吉",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 8,
+   "pos": "上",
+   "ju": "手指折者子孫凶",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 8,
+   "pos": "下",
+   "ju": "鑿破心胸文章進",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 9,
+   "pos": "上",
+   "ju": "被針出血官授職",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 9,
+   "pos": "下",
+   "ju": "洗腸胃者學業進",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 10,
+   "pos": "上",
+   "ju": "傷脚出血大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 5,
+   "pianName": "身體",
+   "page": "p09L",
+   "col": 10,
+   "pos": "下",
+   "ju": "女人陰戶主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 2,
+   "pos": "上",
+   "ju": "夫妻相打欲和合",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 2,
+   "pos": "下",
+   "ju": "夫妻會合主離別",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 3,
+   "pos": "上",
+   "ju": "夫妻分散主別離",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 3,
+   "pos": "下",
+   "ju": "夫妻相罵主病至",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 4,
+   "pos": "上",
+   "ju": "夫妻各與梳頭吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 4,
+   "pos": "下",
+   "ju": "夫妻相拜主分別",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 5,
+   "pos": "上",
+   "ju": "父子相見主有喜",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 5,
+   "pos": "下",
+   "ju": "兄弟分別主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 6,
+   "pos": "上",
+   "ju": "兄弟將相主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 6,
+   "pos": "下",
+   "ju": "嫁娶孝婦主亡凶",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 7,
+   "pos": "上",
+   "ju": "男子化為尼姑凶",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 7,
+   "pos": "下",
+   "ju": "與婦人共行失財",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 8,
+   "pos": "上",
+   "ju": "抱婦人主有喜事",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 8,
+   "pos": "下",
+   "ju": "與婦人共坐大吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 9,
+   "pos": "上",
+   "ju": "與婦人共飯大吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 9,
+   "pos": "下",
+   "ju": "與婦人交鬼邪凶",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 10,
+   "pos": "上",
+   "ju": "與婦通姦事大凶",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10R",
+   "col": 10,
+   "pos": "下",
+   "ju": "妻出嫁必主妻亡",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 1,
+   "pos": "上",
+   "ju": "欲要人婦主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 1,
+   "pos": "下",
+   "ju": "妻有孕主外私情",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 2,
+   "pos": "上",
+   "ju": "婦人懷孕令人好",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 2,
+   "pos": "下",
+   "ju": "見孕者事皆得成",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 3,
+   "pos": "上",
+   "ju": "婦人化為男子吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 3,
+   "pos": "下",
+   "ju": "抱夫者主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 4,
+   "pos": "上",
+   "ju": "夫二形者主二心",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 4,
+   "pos": "下",
+   "ju": "女人與夫入水吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 5,
+   "pos": "上",
+   "ju": "交接男子主失財",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 5,
+   "pos": "下",
+   "ju": "他人會合万事成",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 6,
+   "pos": "上",
+   "ju": "新媳婦有酒食凶",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 6,
+   "pos": "下",
+   "ju": "生男子者病大吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 7,
+   "pos": "上",
+   "ju": "新生子孫發財吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 7,
+   "pos": "下",
+   "ju": "抱小兒女主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 8,
+   "pos": "上",
+   "ju": "盤托小兒要氏吉",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 8,
+   "pos": "下",
+   "ju": "小兒死者口舌散",
+   "doubt": []
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 9,
+   "pos": "上",
+   "ju": "女人跣鞋百事成",
+   "doubt": [
+    "跣"
+   ]
+  },
+  {
+   "pian": 6,
+   "pianName": "夫妻産孕",
+   "page": "p10L",
+   "col": 9,
+   "pos": "下",
+   "ju": "女人時羅百事成",
+   "doubt": [
+    "羅"
+   ]
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 1,
+   "pos": "上",
+   "ju": "帝王宣喚有驚喜",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 1,
+   "pos": "下",
+   "ju": "后妃呼召欲有疾",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 2,
+   "pos": "上",
+   "ju": "太子宣召喜大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 2,
+   "pos": "下",
+   "ju": "王公召見主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 3,
+   "pos": "上",
+   "ju": "白衣招作主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 3,
+   "pos": "下",
+   "ju": "見王侯者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 4,
+   "pos": "上",
+   "ju": "面對大官大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 4,
+   "pos": "下",
+   "ju": "謁長史及對坐吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 5,
+   "pos": "上",
+   "ju": "欲見貴人不得凶",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 5,
+   "pos": "下",
+   "ju": "拜大官者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 6,
+   "pos": "上",
+   "ju": "拜貴人主官位至",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 6,
+   "pos": "下",
+   "ju": "親近大臣主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 7,
+   "pos": "上",
+   "ju": "自稱石崇不久貧",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 7,
+   "pos": "下",
+   "ju": "拜見貴人主福德",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 8,
+   "pos": "上",
+   "ju": "拜尊長者主吉慶",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 8,
+   "pos": "下",
+   "ju": "拜一切貴人皆吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 9,
+   "pos": "上",
+   "ju": "見官眠魂魄不安",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 9,
+   "pos": "下",
+   "ju": "見貧窮者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 10,
+   "pos": "上",
+   "ju": "拜友不起師主安",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11R",
+   "col": 10,
+   "pos": "下",
+   "ju": "與聖人說話大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 1,
+   "pos": "上",
+   "ju": "與貴人言語主聰明",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 1,
+   "pos": "下",
+   "ju": "與貴人交主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 2,
+   "pos": "上",
+   "ju": "與人交易主病至",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 2,
+   "pos": "下",
+   "ju": "與惡人言妻外心",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 3,
+   "pos": "上",
+   "ju": "與人物退回事散",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 3,
+   "pos": "下",
+   "ju": "貴人云者主得官",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 4,
+   "pos": "上",
+   "ju": "人云不用汝大吉",
+   "doubt": [
+    "汝"
+   ]
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 4,
+   "pos": "下",
+   "ju": "人云必得官大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 5,
+   "pos": "上",
+   "ju": "人云還汝物得理",
+   "doubt": [
+    "汝"
+   ]
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 5,
+   "pos": "下",
+   "ju": "人云是官言大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 6,
+   "pos": "上",
+   "ju": "人云大好者主凶",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 6,
+   "pos": "下",
+   "ju": "人云死者主長命",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 7,
+   "pos": "上",
+   "ju": "天上樓成請作記",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 7,
+   "pos": "下",
+   "ju": "人分力主官府事",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 8,
+   "pos": "上",
+   "ju": "先祖考官求食吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 8,
+   "pos": "下",
+   "ju": "與惡人言主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 9,
+   "pos": "上",
+   "ju": "神人相遇大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 9,
+   "pos": "下",
+   "ju": "請召入門主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 10,
+   "pos": "上",
+   "ju": "授職上官財物吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p11L",
+   "col": 10,
+   "pos": "下",
+   "ju": "新授官爵生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 1,
+   "pos": "上",
+   "ju": "官員來謁大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 1,
+   "pos": "下",
+   "ju": "遠客來主有酒食",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 2,
+   "pos": "上",
+   "ju": "吏人入門富貴至",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 2,
+   "pos": "下",
+   "ju": "家人饑送主死別",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 3,
+   "pos": "上",
+   "ju": "使命將出門大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 3,
+   "pos": "下",
+   "ju": "向人叩頭百事亨",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 4,
+   "pos": "上",
+   "ju": "共人鋪席坐大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 4,
+   "pos": "下",
+   "ju": "合伴行者凶事至",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 5,
+   "pos": "上",
+   "ju": "平生所憎者主病",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 5,
+   "pos": "下",
+   "ju": "我欲共汝去大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 6,
+   "pos": "上",
+   "ju": "人在外招呼大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 6,
+   "pos": "下",
+   "ju": "玉女者主大吉利",
+   "doubt": [
+    "玉"
+   ]
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 7,
+   "pos": "上",
+   "ju": "召女人來家大吉",
+   "doubt": []
+  },
+  {
+   "pian": 7,
+   "pianName": "呼召觀見",
+   "page": "p12R",
+   "col": 7,
+   "pos": "下",
+   "ju": "女人呼者自身病",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12R",
+   "col": 9,
+   "pos": "上",
+   "ju": "哭泣者主畋獵事",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12R",
+   "col": 9,
+   "pos": "下",
+   "ju": "與人哭泣主慶賀",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12R",
+   "col": 10,
+   "pos": "上",
+   "ju": "露齒哭者主争訟",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12R",
+   "col": 10,
+   "pos": "下",
+   "ju": "床上哭泣主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 1,
+   "pos": "上",
+   "ju": "放聲大哭歌樂生",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 1,
+   "pos": "下",
+   "ju": "街中流淚大不安",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 2,
+   "pos": "上",
+   "ju": "遠人來悲泣死亡",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 2,
+   "pos": "下",
+   "ju": "身穿孝服官位至",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 3,
+   "pos": "上",
+   "ju": "吊問他人生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 3,
+   "pos": "下",
+   "ju": "家中歡樂病除去",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 4,
+   "pos": "上",
+   "ju": "家中喜笑百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 4,
+   "pos": "下",
+   "ju": "堂上歌樂主喪事",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 5,
+   "pos": "上",
+   "ju": "拍手歌舞主災疾",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 5,
+   "pos": "下",
+   "ju": "自歌舞者主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 6,
+   "pos": "上",
+   "ju": "大歌唱者小口凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 6,
+   "pos": "下",
+   "ju": "坐水上歌者大凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 7,
+   "pos": "上",
+   "ju": "自歌唱者主凶至",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 7,
+   "pos": "下",
+   "ju": "貴人上床歌有凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 8,
+   "pos": "上",
+   "ju": "他人作樂訟有理",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 8,
+   "pos": "下",
+   "ju": "吹笛打鼓主喜事",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 9,
+   "pos": "上",
+   "ju": "吹笙者主有改移",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 9,
+   "pos": "下",
+   "ju": "他人與笙主名声",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 10,
+   "pos": "上",
+   "ju": "箜篌者主吉慶來",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p12L",
+   "col": 10,
+   "pos": "下",
+   "ju": "打梆響主衆人賀",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 1,
+   "pos": "上",
+   "ju": "與人拍板主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 1,
+   "pos": "下",
+   "ju": "懷中琵琶主推薦",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 2,
+   "pos": "上",
+   "ju": "病人哭疾未得痊",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 2,
+   "pos": "下",
+   "ju": "病人裝束主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 3,
+   "pos": "上",
+   "ju": "病人服藥主病痊",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 3,
+   "pos": "下",
+   "ju": "病人穿好衣大吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 4,
+   "pos": "上",
+   "ju": "病人穿好人衣吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 4,
+   "pos": "下",
+   "ju": "病人夢擡轎大凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 5,
+   "pos": "上",
+   "ju": "病人來往走主死",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 5,
+   "pos": "下",
+   "ju": "身病蟲出獲重職",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 6,
+   "pos": "上",
+   "ju": "病卧為人扶加官",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 6,
+   "pos": "下",
+   "ju": "自身病大吉利市",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 7,
+   "pos": "上",
+   "ju": "重病者主有惡事",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 7,
+   "pos": "下",
+   "ju": "面上生瘡主昌盛",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 8,
+   "pos": "上",
+   "ju": "嘔吐者病人立瘥",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 8,
+   "pos": "下",
+   "ju": "小便處生瘡大吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 9,
+   "pos": "上",
+   "ju": "手足膿血出大吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 9,
+   "pos": "下",
+   "ju": "死人同食主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 10,
+   "pos": "上",
+   "ju": "死人哭泣主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13R",
+   "col": 10,
+   "pos": "下",
+   "ju": "死屍臭爛者主財",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 1,
+   "pos": "上",
+   "ju": "死人泣者主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 1,
+   "pos": "下",
+   "ju": "死人去者亦主凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 2,
+   "pos": "上",
+   "ju": "死人活了主信至",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 2,
+   "pos": "下",
+   "ju": "死人笑者大病除",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 3,
+   "pos": "上",
+   "ju": "死人出揖主大吉",
+   "doubt": [
+    "揖"
+   ]
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 3,
+   "pos": "下",
+   "ju": "抱死人者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 4,
+   "pos": "上",
+   "ju": "抱死人哭者大凶",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 4,
+   "pos": "下",
+   "ju": "見人死者主長命",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 5,
+   "pos": "上",
+   "ju": "見先亡尊長大吉",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 5,
+   "pos": "下",
+   "ju": "人云死者主得壽",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 6,
+   "pos": "上",
+   "ju": "父母死者主折傷",
+   "doubt": []
+  },
+  {
+   "pian": 8,
+   "pianName": "哀樂病死",
+   "page": "p13L",
+   "col": 6,
+   "pos": "下",
+   "ju": "子死者主喜大吉",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p13L",
+   "col": 8,
+   "pos": "上",
+   "ju": "洗頭遷官主病除",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p13L",
+   "col": 8,
+   "pos": "下",
+   "ju": "洗面梳頭百憂去",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p13L",
+   "col": 9,
+   "pos": "上",
+   "ju": "洗腹者主百惡去",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p13L",
+   "col": 9,
+   "pos": "下",
+   "ju": "洗手洗足舊病除",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p13L",
+   "col": 10,
+   "pos": "上",
+   "ju": "沐浴遷官疾病除",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p13L",
+   "col": 10,
+   "pos": "下",
+   "ju": "見人沐浴疾病除",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 1,
+   "pos": "上",
+   "ju": "廁上屎尿汚衣吉",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 1,
+   "pos": "下",
+   "ju": "患廁中得官位吉",
+   "doubt": [
+    "患"
+   ]
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 2,
+   "pos": "上",
+   "ju": "淘廁中者主橫財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 2,
+   "pos": "下",
+   "ju": "落廁中得出大吉",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 3,
+   "pos": "上",
+   "ju": "架造廁屋主大財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 3,
+   "pos": "下",
+   "ju": "登上廁者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 4,
+   "pos": "上",
+   "ju": "失大小便者失財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 4,
+   "pos": "下",
+   "ju": "大便滿地富貴至",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 5,
+   "pos": "上",
+   "ju": "大便于竈下口舌",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 5,
+   "pos": "下",
+   "ju": "屎尿穢身主有財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 6,
+   "pos": "上",
+   "ju": "糞中行走主有財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 6,
+   "pos": "下",
+   "ju": "糞中坐者主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 7,
+   "pos": "上",
+   "ju": "人與糞者主得財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 7,
+   "pos": "下",
+   "ju": "擔糞歸家主大財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 8,
+   "pos": "上",
+   "ju": "掃地除糞家欲破",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 8,
+   "pos": "下",
+   "ju": "糞土堆積主得財",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 9,
+   "pos": "上",
+   "ju": "泥污身者主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 9,
+   "pianName": "沐浴廁穢",
+   "page": "p14R",
+   "col": 9,
+   "pos": "下",
+   "ju": "奔泥中者求不成",
+   "doubt": [
+    "奔"
+   ]
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 1,
+   "pos": "上",
+   "ju": "與人較力主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 1,
+   "pos": "下",
+   "ju": "與人相打主財吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 2,
+   "pos": "上",
+   "ju": "與人相爭主分別",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 2,
+   "pos": "下",
+   "ju": "與人爭鬧大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 3,
+   "pos": "上",
+   "ju": "與人相斫主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 3,
+   "pos": "下",
+   "ju": "持刀殺人主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 4,
+   "pos": "上",
+   "ju": "與女人較力大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 4,
+   "pos": "下",
+   "ju": "被人打者主得力",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 5,
+   "pos": "上",
+   "ju": "被人打踢皆大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 5,
+   "pos": "下",
+   "ju": "被人亂打主得食",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 6,
+   "pos": "上",
+   "ju": "古人相打主病至",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 6,
+   "pos": "下",
+   "ju": "兄弟相打主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 7,
+   "pos": "上",
+   "ju": "家中人鬪主分別",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 7,
+   "pos": "下",
+   "ju": "打妻者夫失力凶",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 8,
+   "pos": "上",
+   "ju": "被妻打者主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 8,
+   "pos": "下",
+   "ju": "被人脚踢主求財",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 9,
+   "pos": "上",
+   "ju": "殺死他人大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 9,
+   "pos": "下",
+   "ju": "殺人血污衣得財",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 10,
+   "pos": "上",
+   "ju": "持刀自殺者得財",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p14L",
+   "col": 10,
+   "pos": "下",
+   "ju": "被人殺害者主吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 1,
+   "pos": "上",
+   "ju": "斷頭而行主大喜",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 1,
+   "pos": "下",
+   "ju": "持刀砍人自失力",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 2,
+   "pos": "上",
+   "ju": "人砍頭腦中二名",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 2,
+   "pos": "下",
+   "ju": "持刀相殺見血吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 3,
+   "pos": "上",
+   "ju": "刀傷出血主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 3,
+   "pos": "下",
+   "ju": "刀斧自傷主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 4,
+   "pos": "上",
+   "ju": "砍指見血主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 4,
+   "pos": "下",
+   "ju": "被刀刺血出快利",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 5,
+   "pos": "上",
+   "ju": "灸身見血流大吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 5,
+   "pos": "下",
+   "ju": "罵人打人俱主凶",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 6,
+   "pos": "上",
+   "ju": "罵詈他人身大惡",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 6,
+   "pos": "下",
+   "ju": "被人怒罵者主吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 7,
+   "pos": "上",
+   "ju": "被罵佯婦娶大貴至",
+   "doubt": [
+    "佯",
+    "婦",
+    "娶"
+   ]
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 7,
+   "pos": "下",
+   "ju": "與人相罵者主吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 8,
+   "pos": "上",
+   "ju": "被人凌辱主得財",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 8,
+   "pos": "下",
+   "ju": "被辱罵者主惹訟",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 9,
+   "pos": "上",
+   "ju": "殺虎豹主得重印",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 9,
+   "pos": "下",
+   "ju": "殺牛鹿者主大富",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 10,
+   "pos": "上",
+   "ju": "殺牛食肉主得財",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15R",
+   "col": 10,
+   "pos": "下",
+   "ju": "殺麋鹿兎大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15L",
+   "col": 1,
+   "pos": "上",
+   "ju": "殺牛擒驢馬酒食",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15L",
+   "col": 1,
+   "pos": "下",
+   "ju": "殺猪打羊羔大病",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15L",
+   "col": 2,
+   "pos": "上",
+   "ju": "殺猪豕者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15L",
+   "col": 2,
+   "pos": "下",
+   "ju": "殺鷄鵝鴨主病吉",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15L",
+   "col": 3,
+   "pos": "上",
+   "ju": "殺鳥雀妻有災難",
+   "doubt": []
+  },
+  {
+   "pian": 10,
+   "pianName": "殺鬪罵辱",
+   "page": "p15L",
+   "col": 3,
+   "pos": "下",
+   "ju": "殺龜者主有喪事",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 5,
+   "pos": "上",
+   "ju": "獄崩壞主有赦吉",
+   "doubt": [
+    "獄"
+   ]
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 5,
+   "pos": "下",
+   "ju": "獄中死者官事散",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 6,
+   "pos": "上",
+   "ju": "坐獄中必主恩赦",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 6,
+   "pos": "下",
+   "ju": "入獄受杖主榮貴",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 7,
+   "pos": "上",
+   "ju": "入牢獄主有大貴",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 7,
+   "pos": "下",
+   "ju": "賊盜自入獄大凶",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 8,
+   "pos": "上",
+   "ju": "新中禁坐牢入監",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 8,
+   "pos": "下",
+   "ju": "使人打獄主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 9,
+   "pos": "上",
+   "ju": "地獄見之百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 9,
+   "pos": "下",
+   "ju": "枷鎖折損口舌散",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 10,
+   "pos": "上",
+   "ju": "枷鎖在身重病至",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p15L",
+   "col": 10,
+   "pos": "下",
+   "ju": "枷鎖懼怖主分散",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 1,
+   "pos": "上",
+   "ju": "枷鎖入宅主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 1,
+   "pos": "下",
+   "ju": "拷訊行杖大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 2,
+   "pos": "上",
+   "ju": "繩索繫身大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 2,
+   "pos": "下",
+   "ju": "被人抑主疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 3,
+   "pos": "上",
+   "ju": "官亂打身主衣食",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 3,
+   "pos": "下",
+   "ju": "被人決罰祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 4,
+   "pos": "上",
+   "ju": "夢被打着主肉食",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 4,
+   "pos": "下",
+   "ju": "被人作賤使大吉",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 5,
+   "pos": "上",
+   "ju": "自被杖決辱恥生",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 5,
+   "pos": "下",
+   "ju": "為吏所錄主急事",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 6,
+   "pos": "上",
+   "ju": "被羅網纏主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 6,
+   "pos": "下",
+   "ju": "身被羅網主官事",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 7,
+   "pos": "上",
+   "ju": "吏引入司主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 7,
+   "pos": "下",
+   "ju": "入官詞訟主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 8,
+   "pos": "上",
+   "ju": "見詞訟者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 8,
+   "pos": "下",
+   "ju": "損手足主分別事",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 9,
+   "pos": "上",
+   "ju": "邀人入官主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 9,
+   "pos": "下",
+   "ju": "貴人走馬官事明",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 10,
+   "pos": "上",
+   "ju": "罪人走脫疾病去",
+   "doubt": []
+  },
+  {
+   "pian": 11,
+   "pianName": "捕禁刑罰",
+   "page": "p16R",
+   "col": 10,
+   "pos": "下",
+   "ju": "逐人走者主有憂",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 2,
+   "pos": "上",
+   "ju": "水上行者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 2,
+   "pos": "下",
+   "ju": "水上立者主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 3,
+   "pos": "上",
+   "ju": "飲水不休主得財",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 3,
+   "pos": "下",
+   "ju": "溺水出吉沒主凶",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 4,
+   "pos": "上",
+   "ju": "身在水中主吉利",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 4,
+   "pos": "下",
+   "ju": "身落水中不出凶",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 5,
+   "pos": "上",
+   "ju": "河水沙石益文章",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 5,
+   "pos": "下",
+   "ju": "人家大水兒子亡",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 6,
+   "pos": "上",
+   "ju": "與水下入語主婚",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 6,
+   "pos": "下",
+   "ju": "火焰炎炎主發財",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 7,
+   "pos": "上",
+   "ju": "火燒日月大人助",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 7,
+   "pos": "下",
+   "ju": "火燒半天大人出",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 8,
+   "pos": "上",
+   "ju": "火燒山野大顯貴",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 8,
+   "pos": "下",
+   "ju": "火從地生疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 9,
+   "pos": "上",
+   "ju": "火燒自屋主興旺",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 9,
+   "pos": "下",
+   "ju": "火煙黑色主疾病",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 10,
+   "pos": "上",
+   "ju": "火燒河水長命吉",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p16L",
+   "col": 10,
+   "pos": "下",
+   "ju": "大火燒天天下安",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 1,
+   "pos": "上",
+   "ju": "把火燒井主病至",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 1,
+   "pos": "下",
+   "ju": "執火乘行官位至",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 2,
+   "pos": "上",
+   "ju": "把火行路大通達",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 2,
+   "pos": "下",
+   "ju": "身在火中貴人扶",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 3,
+   "pos": "上",
+   "ju": "宅中光明大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 3,
+   "pos": "下",
+   "ju": "見燭火者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 4,
+   "pos": "上",
+   "ju": "廚中火出主急事",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 4,
+   "pos": "下",
+   "ju": "聽選燃火作明府",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 5,
+   "pos": "上",
+   "ju": "衆人圍炉和合吉",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 5,
+   "pos": "下",
+   "ju": "燒人臭穢主大旱",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 6,
+   "pos": "上",
+   "ju": "賊趕入市不出凶",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 6,
+   "pos": "下",
+   "ju": "强賊入宅主家破",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 7,
+   "pos": "上",
+   "ju": "與賊同行大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 7,
+   "pos": "下",
+   "ju": "見趕賊行主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 8,
+   "pos": "上",
+   "ju": "惡人相引疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 12,
+   "pianName": "水火盜賊",
+   "page": "p17R",
+   "col": 8,
+   "pos": "下",
+   "ju": "己身作賊所求得",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17R",
+   "col": 10,
+   "pos": "上",
+   "ju": "入帝王宮行大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17R",
+   "col": 10,
+   "pos": "下",
+   "ju": "拜朝廷主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 1,
+   "pos": "上",
+   "ju": "入王侯宮府庫吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 1,
+   "pos": "下",
+   "ju": "登宮內主大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 2,
+   "pos": "上",
+   "ju": "坐公府中主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 2,
+   "pos": "下",
+   "ju": "行道宮見仙女吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 3,
+   "pos": "上",
+   "ju": "城廓廣大事事吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 3,
+   "pos": "下",
+   "ju": "城中行吉出門凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 4,
+   "pos": "上",
+   "ju": "連城青色主喜事",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 4,
+   "pos": "下",
+   "ju": "上城被執官職吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 5,
+   "pos": "上",
+   "ju": "添城主者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 5,
+   "pos": "下",
+   "ju": "登赤城廓主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 6,
+   "pos": "上",
+   "ju": "高樓飲酒人富貴",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 6,
+   "pos": "下",
+   "ju": "高樓上坐大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 7,
+   "pos": "上",
+   "ju": "家起高樓安穩事",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 7,
+   "pos": "下",
+   "ju": "上臺閣壇俱大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 8,
+   "pos": "上",
+   "ju": "層塔高閣大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 8,
+   "pos": "下",
+   "ju": "行上高樓結良姻",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 9,
+   "pos": "上",
+   "ju": "上高堂大富貴至",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 9,
+   "pos": "下",
+   "ju": "堂上有棺身安樂",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 10,
+   "pos": "上",
+   "ju": "堂上人口主長命",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p17L",
+   "col": 10,
+   "pos": "下",
+   "ju": "正堂倒陷家主凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 1,
+   "pos": "上",
+   "ju": "脩造堂房大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 1,
+   "pos": "下",
+   "ju": "脩造堂舍壽且福",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 2,
+   "pos": "上",
+   "ju": "屋中生草家欲空",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 2,
+   "pos": "下",
+   "ju": "屋中生馬男信至",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 3,
+   "pos": "上",
+   "ju": "屋下生身主暗昧",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 3,
+   "pos": "下",
+   "ju": "屋宇更新大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 4,
+   "pos": "上",
+   "ju": "屋樑破壞家人病",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 4,
+   "pos": "下",
+   "ju": "居舊宅主妻喜事",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 5,
+   "pos": "上",
+   "ju": "正屋破壞家大凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 5,
+   "pos": "下",
+   "ju": "上屋主富出國吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 6,
+   "pos": "上",
+   "ju": "與人爭屋主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 6,
+   "pos": "下",
+   "ju": "搬移破屋棄醜婦",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 7,
+   "pos": "上",
+   "ju": "大風破屋官事至",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 7,
+   "pos": "下",
+   "ju": "覆蓋屋宇長命吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 8,
+   "pos": "上",
+   "ju": "屋折無人主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 8,
+   "pos": "下",
+   "ju": "大舍破敗主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 9,
+   "pos": "上",
+   "ju": "大舍仰視主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 9,
+   "pos": "下",
+   "ju": "蓋舍疊墻家下吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 10,
+   "pos": "上",
+   "ju": "脩理舊舍主新喜",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18R",
+   "col": 10,
+   "pos": "下",
+   "ju": "入新舍主遠行至",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 1,
+   "pos": "上",
+   "ju": "軍人入宅主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 1,
+   "pos": "下",
+   "ju": "更遷新宅身必貴",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 2,
+   "pos": "上",
+   "ju": "院宅坑下主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 2,
+   "pos": "下",
+   "ju": "火燒自宅主興旺",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 3,
+   "pos": "上",
+   "ju": "與人爭宅大凶事",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 3,
+   "pos": "下",
+   "ju": "洒掃宅舍遠人來",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 4,
+   "pos": "上",
+   "ju": "與婦人爭宅大吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 4,
+   "pos": "下",
+   "ju": "遷入他人新宅吉",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 5,
+   "pos": "上",
+   "ju": "典賣田宅官失位",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 5,
+   "pos": "下",
+   "ju": "更買田宅官遷位",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 6,
+   "pos": "上",
+   "ju": "宅中生松柏益壽",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 6,
+   "pos": "下",
+   "ju": "正房梁忽折大凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 7,
+   "pos": "上",
+   "ju": "起造倉庫東隣興",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 7,
+   "pos": "下",
+   "ju": "倉庫崩壞西家凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 8,
+   "pos": "上",
+   "ju": "居寺院中生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 8,
+   "pos": "下",
+   "ju": "寺舍誦經病人痊",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 9,
+   "pos": "上",
+   "ju": "遷移尼寺大病至",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 9,
+   "pos": "下",
+   "ju": "家道貧窮大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 10,
+   "pos": "上",
+   "ju": "鴛鴦瓦落婦爭鬪",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p18L",
+   "col": 10,
+   "pos": "下",
+   "ju": "踰垣度嶮險事去",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p19R",
+   "col": 1,
+   "pos": "上",
+   "ju": "墻下掘土主更移",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p19R",
+   "col": 1,
+   "pos": "下",
+   "ju": "墻下壞土私事凶",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p19R",
+   "col": 2,
+   "pos": "上",
+   "ju": "妻男墻下官位至",
+   "doubt": []
+  },
+  {
+   "pian": 13,
+   "pianName": "宮室屋宇",
+   "page": "p19R",
+   "col": 2,
+   "pos": "下",
+   "ju": "人或典房主官位",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 4,
+   "pos": "上",
+   "ju": "門戶高大主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 4,
+   "pos": "下",
+   "ju": "門戶忽開主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 5,
+   "pos": "上",
+   "ju": "門戶大開大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 5,
+   "pos": "下",
+   "ju": "門戶破裂事大吉",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 6,
+   "pos": "上",
+   "ju": "門戶內無人大凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 6,
+   "pos": "下",
+   "ju": "門戶閉塞事不通",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 7,
+   "pos": "上",
+   "ju": "門戶破碎大凶事",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 7,
+   "pos": "下",
+   "ju": "門戶敗壞主亡凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 8,
+   "pos": "上",
+   "ju": "門戶自折奴婢走",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 8,
+   "pos": "下",
+   "ju": "門戶更新生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 9,
+   "pos": "上",
+   "ju": "門戶自開妻有私",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 9,
+   "pos": "下",
+   "ju": "門前坑溝事不成",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 10,
+   "pos": "上",
+   "ju": "門前生洲作刺史",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19R",
+   "col": 10,
+   "pos": "下",
+   "ju": "城門大開主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 1,
+   "pos": "上",
+   "ju": "新開門戶大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 1,
+   "pos": "下",
+   "ju": "城門塞者口舌至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 2,
+   "pos": "上",
+   "ju": "宮城閉門口舌至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 2,
+   "pos": "下",
+   "ju": "石為入戶主壽命",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 3,
+   "pos": "上",
+   "ju": "井中沸溢欲更官",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 3,
+   "pos": "下",
+   "ju": "井自沸溢主得財",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 4,
+   "pos": "上",
+   "ju": "井中負泥出主財",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 4,
+   "pos": "下",
+   "ju": "井中取水出入至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 5,
+   "pos": "上",
+   "ju": "井中照身祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 5,
+   "pos": "下",
+   "ju": "井中忽乾家欲凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 6,
+   "pos": "上",
+   "ju": "井枯涸者家財散",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 6,
+   "pos": "下",
+   "ju": "井崩壞者大貧凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 7,
+   "pos": "上",
+   "ju": "修移門戶大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 7,
+   "pos": "下",
+   "ju": "天火燒門主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 8,
+   "pos": "上",
+   "ju": "屋開小門主私情",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 8,
+   "pos": "下",
+   "ju": "井中有魚身主貴",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 9,
+   "pos": "上",
+   "ju": "窺井見水遠信至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 9,
+   "pos": "下",
+   "ju": "墜井坐井主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 10,
+   "pos": "上",
+   "ju": "窺井見天得官祿",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p19L",
+   "col": 10,
+   "pos": "下",
+   "ju": "落井見光遠行至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 1,
+   "pos": "上",
+   "ju": "窺井有声口舌生",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 1,
+   "pos": "下",
+   "ju": "取井水清吉濁凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 2,
+   "pos": "上",
+   "ju": "伏藏井中刑獄事",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 2,
+   "pos": "下",
+   "ju": "醉落井中官事至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 3,
+   "pos": "上",
+   "ju": "屋在井中主兒病",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 3,
+   "pos": "下",
+   "ju": "家住井中長子凶",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 4,
+   "pos": "上",
+   "ju": "淘井造井主大貴",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 4,
+   "pos": "下",
+   "ju": "人云出井喜氣至",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 5,
+   "pos": "上",
+   "ju": "盆皿落井主急事",
+   "doubt": [
+    "盆"
+   ]
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 5,
+   "pos": "下",
+   "ju": "竈下水流主獲財",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 6,
+   "pos": "上",
+   "ju": "竈下燃火主声名",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 6,
+   "pos": "下",
+   "ju": "灶釜破敗主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 7,
+   "pos": "上",
+   "ju": "灶下炊者家破敗",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 7,
+   "pos": "下",
+   "ju": "灶下破鳴主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 8,
+   "pos": "上",
+   "ju": "在官廚中得財祿",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 8,
+   "pos": "下",
+   "ju": "脩造廚灶大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 9,
+   "pos": "上",
+   "ju": "屋下二灶事不成",
+   "doubt": []
+  },
+  {
+   "pian": 14,
+   "pianName": "門戶井竈",
+   "page": "p20R",
+   "col": 9,
+   "pos": "下",
+   "ju": "自炊臼中妻妾亡",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 1,
+   "pos": "上",
+   "ju": "戴冠登車官欲遷",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 1,
+   "pos": "下",
+   "ju": "簪冠登堂官欲迁",
+   "doubt": [
+    "簪"
+   ]
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 2,
+   "pos": "上",
+   "ju": "燒冠毁帽欲更加",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 2,
+   "pos": "下",
+   "ju": "脫冠去帽主失財",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 3,
+   "pos": "上",
+   "ju": "脫冠露頂去官職",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 3,
+   "pos": "下",
+   "ju": "戴冠帶着主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 4,
+   "pos": "上",
+   "ju": "新換衣冠官位至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 4,
+   "pos": "下",
+   "ju": "貴人與之衣冠吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 5,
+   "pos": "上",
+   "ju": "自帶幞頭巾帽吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 5,
+   "pos": "下",
+   "ju": "失帽頭巾主退位",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 6,
+   "pos": "上",
+   "ju": "衣巾求之入官吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 6,
+   "pos": "下",
+   "ju": "見虜人去巾生子",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 7,
+   "pos": "上",
+   "ju": "女着冠帶主生子",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 7,
+   "pos": "下",
+   "ju": "夢拾冠帶祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 8,
+   "pos": "上",
+   "ju": "笏破憂凶主不祥",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 8,
+   "pos": "下",
+   "ju": "執笏見貴人大吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 9,
+   "pos": "上",
+   "ju": "洗笏染服新官來",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 9,
+   "pos": "下",
+   "ju": "與人笏綬主遷官",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 10,
+   "pos": "上",
+   "ju": "與人公服主得職",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p20L",
+   "col": 10,
+   "pos": "下",
+   "ju": "人與公服加官職",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 1,
+   "pos": "上",
+   "ju": "衣服忽破妻外心",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 1,
+   "pos": "下",
+   "ju": "衣服自解百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 2,
+   "pos": "上",
+   "ju": "新衣攢來百事凶",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 2,
+   "pos": "下",
+   "ju": "洗衣服多主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 3,
+   "pos": "上",
+   "ju": "裁衣主文書至吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 3,
+   "pos": "下",
+   "ju": "青衣神人大助力",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 4,
+   "pos": "上",
+   "ju": "與人衣服主患至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 4,
+   "pos": "下",
+   "ju": "穿新衣主添妻妾",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 5,
+   "pos": "上",
+   "ju": "着皂衣服大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 5,
+   "pos": "下",
+   "ju": "穿神人衣主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 6,
+   "pos": "上",
+   "ju": "着白衣服喪服至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 6,
+   "pos": "下",
+   "ju": "失却衣服妻難產",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 7,
+   "pos": "上",
+   "ju": "着麻衣服添官位",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 7,
+   "pos": "下",
+   "ju": "着簑衣主恩人至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 8,
+   "pos": "上",
+   "ju": "穿錦衣服生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 8,
+   "pos": "下",
+   "ju": "自身白衣主人請",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 9,
+   "pos": "上",
+   "ju": "被油汚衣失恩澤",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 9,
+   "pos": "下",
+   "ju": "與人共衣妻私情",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 10,
+   "pos": "上",
+   "ju": "貴人孝服主加官",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21R",
+   "col": 10,
+   "pos": "下",
+   "ju": "衆人穿紫主故情",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 1,
+   "pos": "上",
+   "ju": "衆人穿緋大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 1,
+   "pos": "下",
+   "ju": "衆人穿青家人散",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 2,
+   "pos": "上",
+   "ju": "衆人穿白主官事",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 2,
+   "pos": "下",
+   "ju": "穿藍綠衣憂大吉",
+   "doubt": [
+    "憂"
+   ]
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 3,
+   "pos": "上",
+   "ju": "女人着衣大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 3,
+   "pos": "下",
+   "ju": "夫穿錦衣主官吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 4,
+   "pos": "上",
+   "ju": "女人穿彩平無事",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 4,
+   "pos": "下",
+   "ju": "穿夫衣服生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 5,
+   "pos": "上",
+   "ju": "衆借青衣文章至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 5,
+   "pos": "下",
+   "ju": "帶大者主百事散",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 6,
+   "pos": "上",
+   "ju": "繫玉帶者父母吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 6,
+   "pos": "下",
+   "ju": "腰帶者主官至吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 7,
+   "pos": "上",
+   "ju": "換新腰帶官事至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 7,
+   "pos": "下",
+   "ju": "穿鞋束帶主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 8,
+   "pos": "上",
+   "ju": "靴子得騎奴婢吉",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 8,
+   "pos": "下",
+   "ju": "襪破子孫失散凶",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 9,
+   "pos": "上",
+   "ju": "見襪主子孫吉利",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 9,
+   "pos": "下",
+   "ju": "穿高履者官位至",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 10,
+   "pos": "上",
+   "ju": "人穿己履妻有私",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p21L",
+   "col": 10,
+   "pos": "下",
+   "ju": "履破者子孫妻病",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p22R",
+   "col": 1,
+   "pos": "上",
+   "ju": "木屐脫時已出厄",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p22R",
+   "col": 1,
+   "pos": "下",
+   "ju": "失履奴婢主逃走",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p22R",
+   "col": 2,
+   "pos": "上",
+   "ju": "鞋破親戚多別離",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p22R",
+   "col": 2,
+   "pos": "下",
+   "ju": "麻鞋百事和合成",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p22R",
+   "col": 3,
+   "pos": "上",
+   "ju": "乞得鞋履人助力",
+   "doubt": []
+  },
+  {
+   "pian": 15,
+   "pianName": "冠服",
+   "page": "p22R",
+   "col": 3,
+   "pos": "下",
+   "ju": "造衣服者有肥家",
+   "doubt": [
+    "造"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 5,
+   "pos": "上",
+   "ju": "床帳改換移居吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 5,
+   "pos": "下",
+   "ju": "床帳出門者妻亡",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 6,
+   "pos": "上",
+   "ju": "床帳改主官遷徙",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 6,
+   "pos": "下",
+   "ju": "床自破損妻欲亡",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 7,
+   "pos": "上",
+   "ju": "床上有蟻主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 7,
+   "pos": "下",
+   "ju": "床脚折者奴婢死",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 8,
+   "pos": "上",
+   "ju": "上床卧者大凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 8,
+   "pos": "下",
+   "ju": "舒展床帳大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 9,
+   "pos": "上",
+   "ju": "新安床帳遠人來",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 9,
+   "pos": "下",
+   "ju": "血在床上妻有姦",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 10,
+   "pos": "上",
+   "ju": "偷盜子床妻主姦",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22R",
+   "col": 10,
+   "pos": "下",
+   "ju": "見安新床得美妻",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 1,
+   "pos": "上",
+   "ju": "帳幔壞者妻子病",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 1,
+   "pos": "下",
+   "ju": "開帳幔者主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 2,
+   "pos": "上",
+   "ju": "幃幔張時大吉昌",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 2,
+   "pos": "下",
+   "ju": "入幃中坐新官來",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 3,
+   "pos": "上",
+   "ju": "毀簾帳者主妻姦",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 3,
+   "pos": "下",
+   "ju": "薦蓆入吉出者凶",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 4,
+   "pos": "上",
+   "ju": "蓆箪者主有力助",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 4,
+   "pos": "下",
+   "ju": "換蓆入吉將出凶",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 5,
+   "pos": "上",
+   "ju": "破蓆者主失官位",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 5,
+   "pos": "下",
+   "ju": "氈褥鋪陳萬事穩",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 6,
+   "pos": "上",
+   "ju": "好被自蓋主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 6,
+   "pos": "下",
+   "ju": "手巾縛布病患至",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 7,
+   "pos": "上",
+   "ju": "見手帕者主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 7,
+   "pos": "下",
+   "ju": "新簾者主得好妻",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 8,
+   "pos": "上",
+   "ju": "屏風自障得人力",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 8,
+   "pos": "下",
+   "ju": "忽持毛扇主人助",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 9,
+   "pos": "上",
+   "ju": "毛扇忽持官事吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 9,
+   "pos": "下",
+   "ju": "與扇者主得大臣",
+   "doubt": [
+    "與"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 10,
+   "pos": "上",
+   "ju": "鍋釜破主喪事來",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p22L",
+   "col": 10,
+   "pos": "下",
+   "ju": "釜盂者主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 1,
+   "pos": "上",
+   "ju": "銅鐺者主口舌至",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 1,
+   "pos": "下",
+   "ju": "玉石磁碗主人助",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 2,
+   "pos": "上",
+   "ju": "磁碗者主酒食至",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 2,
+   "pos": "下",
+   "ju": "破碟者主口舌至",
+   "doubt": [
+    "破"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 3,
+   "pos": "上",
+   "ju": "鐺鍪破主有惡事",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 3,
+   "pos": "下",
+   "ju": "匙主光照妻妾子孫",
+   "doubt": [
+    "照"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 4,
+   "pos": "上",
+   "ju": "筯主益田宅奴婢",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 4,
+   "pos": "下",
+   "ju": "瓮主充盈倉庫大吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 5,
+   "pos": "上",
+   "ju": "檢盆脫底主財散",
+   "doubt": [
+    "檢"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 5,
+   "pos": "下",
+   "ju": "火盆甕器大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 6,
+   "pos": "上",
+   "ju": "洗面盆者美妾至",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 6,
+   "pos": "下",
+   "ju": "大小盆者主團圓",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 7,
+   "pos": "上",
+   "ju": "搖盤盒者求事成",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 7,
+   "pos": "下",
+   "ju": "盤盒進門事得理",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 8,
+   "pos": "上",
+   "ju": "天盤仰着求不成",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 8,
+   "pos": "下",
+   "ju": "盒子開吉不開凶",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 9,
+   "pos": "上",
+   "ju": "得盒子者所求得",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 9,
+   "pos": "下",
+   "ju": "桶無水者主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 10,
+   "pos": "上",
+   "ju": "桶盛水者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23R",
+   "col": 10,
+   "pos": "下",
+   "ju": "人送大桶主得地",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 1,
+   "pos": "上",
+   "ju": "卓架欹斜事不成",
+   "doubt": [
+    "欹",
+    "斜"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 1,
+   "pos": "下",
+   "ju": "鋸主有斷决之事",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 2,
+   "pos": "上",
+   "ju": "碾研石徙居大吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 2,
+   "pos": "下",
+   "ju": "鍬钁者主侵害事",
+   "doubt": [
+    "钁"
+   ]
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 3,
+   "pos": "上",
+   "ju": "槌欲舉動主人扶",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 3,
+   "pos": "下",
+   "ju": "鑿主被人驅使吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 4,
+   "pos": "上",
+   "ju": "熨斗盛火好事成",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 4,
+   "pos": "下",
+   "ju": "熏籠者益增產業",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 5,
+   "pos": "上",
+   "ju": "人與秤者主宰權",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 5,
+   "pos": "下",
+   "ju": "繩索斷者主凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 6,
+   "pos": "上",
+   "ju": "繩索主長命大吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 6,
+   "pos": "下",
+   "ju": "針線得用百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 7,
+   "pos": "上",
+   "ju": "人與釜者得拾金",
+   "doubt": []
+  },
+  {
+   "pian": 16,
+   "pianName": "床帳供器",
+   "page": "p23L",
+   "col": 7,
+   "pos": "下",
+   "ju": "人送箒者主得位",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p23L",
+   "col": 9,
+   "pos": "上",
+   "ju": "船飛行主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p23L",
+   "col": 9,
+   "pos": "下",
+   "ju": "船中有水財帛吉",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p23L",
+   "col": 10,
+   "pos": "上",
+   "ju": "船泊在岸是非厄",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p23L",
+   "col": 10,
+   "pos": "下",
+   "ju": "乘船渡江河得官",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 1,
+   "pos": "上",
+   "ju": "乘船看日月主職",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 1,
+   "pos": "下",
+   "ju": "乘船飲酒遠客至",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 2,
+   "pos": "上",
+   "ju": "乘船過日月主富",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 2,
+   "pos": "下",
+   "ju": "與人同船主移居",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 3,
+   "pos": "上",
+   "ju": "乘大船航主安穩",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 3,
+   "pos": "下",
+   "ju": "乘船橋下過大吉",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 4,
+   "pos": "上",
+   "ju": "病人乘船必主死",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 4,
+   "pos": "下",
+   "ju": "家中乘船主沒財",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 5,
+   "pos": "上",
+   "ju": "助父乘船官位至",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 5,
+   "pos": "下",
+   "ju": "身卧舟中其人死",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 6,
+   "pos": "上",
+   "ju": "車船破碎主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 6,
+   "pos": "下",
+   "ju": "車輪破夫妻相別",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 7,
+   "pos": "上",
+   "ju": "車軸折倒主破敗",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 7,
+   "pos": "下",
+   "ju": "車載不起厄事去",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 8,
+   "pos": "上",
+   "ju": "車不行所求不遂",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 8,
+   "pos": "下",
+   "ju": "車行朝廷大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 9,
+   "pos": "上",
+   "ju": "駕車遊行祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 9,
+   "pos": "下",
+   "ju": "車入門主大凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 10,
+   "pos": "上",
+   "ju": "乘車自執事由己",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24R",
+   "col": 10,
+   "pos": "下",
+   "ju": "乘車看花酒食至",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 1,
+   "pos": "上",
+   "ju": "乘車过橋祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 1,
+   "pos": "下",
+   "ju": "喪車過往災散吉",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 2,
+   "pos": "上",
+   "ju": "行車白馬主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 2,
+   "pos": "下",
+   "ju": "病人上車主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 3,
+   "pos": "上",
+   "ju": "占房有車事不成",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 3,
+   "pos": "下",
+   "ju": "四馬駕車主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 4,
+   "pos": "上",
+   "ju": "以羊駕車事不常",
+   "doubt": []
+  },
+  {
+   "pian": 17,
+   "pianName": "船車遊行",
+   "page": "p24L",
+   "col": 4,
+   "pos": "下",
+   "ju": "遠行出入命通達",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 6,
+   "pos": "上",
+   "ju": "刀落水中妻妾亡",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 6,
+   "pos": "下",
+   "ju": "拔刀出行主吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 7,
+   "pos": "上",
+   "ju": "磨刀鋒利主吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 7,
+   "pos": "下",
+   "ju": "帶刀劍行主財吉",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 8,
+   "pos": "上",
+   "ju": "得人刀主行人至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 8,
+   "pos": "下",
+   "ju": "忘刀劍主破財凶",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 9,
+   "pos": "上",
+   "ju": "得人刀斧祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 9,
+   "pos": "下",
+   "ju": "人與三刀作刺史",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 10,
+   "pos": "上",
+   "ju": "女人帶刀大吉慶",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p24L",
+   "col": 10,
+   "pos": "下",
+   "ju": "女人援刀主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 1,
+   "pos": "上",
+   "ju": "剪刀主分財之事",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 1,
+   "pos": "下",
+   "ju": "剪刀折股妻妾凶",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 2,
+   "pos": "上",
+   "ju": "剪刀剪物主得財",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 2,
+   "pos": "下",
+   "ju": "劍在床頭大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 3,
+   "pos": "上",
+   "ju": "得人斧鉞官位至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 3,
+   "pos": "下",
+   "ju": "戈戟有光祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 4,
+   "pos": "上",
+   "ju": "旌節受寵大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 4,
+   "pos": "下",
+   "ju": "旌旗引入山主凶",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 5,
+   "pos": "上",
+   "ju": "旌旗竟出主疾病",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 5,
+   "pos": "下",
+   "ju": "旆旛迎接大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 6,
+   "pos": "上",
+   "ju": "旗旛所求遂大吉",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 6,
+   "pos": "下",
+   "ju": "見旌節者主大貴",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 7,
+   "pos": "上",
+   "ju": "造旗蓋主大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 7,
+   "pos": "下",
+   "ju": "抱旌節主貴恩至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 8,
+   "pos": "上",
+   "ju": "執旌持節主賞罰",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 8,
+   "pos": "下",
+   "ju": "見作新旗大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 9,
+   "pos": "上",
+   "ju": "羽蓋覆身大富貴",
+   "doubt": [
+    "覆"
+   ]
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 9,
+   "pos": "下",
+   "ju": "白蓋覆蔭大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 10,
+   "pos": "上",
+   "ju": "開傘主得大人遮",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25R",
+   "col": 10,
+   "pos": "下",
+   "ju": "甲冑庇身護大吉",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 1,
+   "pos": "上",
+   "ju": "鎗槊主官位吉利",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 1,
+   "pos": "下",
+   "ju": "鼓角鳴者戈兵起",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 2,
+   "pos": "上",
+   "ju": "見鼓佳聲權樂吉",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 2,
+   "pos": "下",
+   "ju": "打鼓有聲遠人至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 3,
+   "pos": "上",
+   "ju": "打鼓者主消息至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 3,
+   "pos": "下",
+   "ju": "鍾鼓大鳴祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 4,
+   "pos": "上",
+   "ju": "鍾鼓有聲主信至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 4,
+   "pos": "下",
+   "ju": "鍾磬作声遠信至",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 5,
+   "pos": "上",
+   "ju": "見鼙不鳴大凶事",
+   "doubt": []
+  },
+  {
+   "pian": 18,
+   "pianName": "刀劍儀飾",
+   "page": "p25L",
+   "col": 5,
+   "pos": "下",
+   "ju": "看放烟火百憂散",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 7,
+   "pos": "上",
+   "ju": "君王隊伍有異名",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 7,
+   "pos": "下",
+   "ju": "五色經書大貴吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 8,
+   "pos": "上",
+   "ju": "吞五色紙詩學進",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 8,
+   "pos": "下",
+   "ju": "五色紙者大益財",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 9,
+   "pos": "上",
+   "ju": "就人卜易主疾病",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 9,
+   "pos": "下",
+   "ju": "几上有書祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 10,
+   "pos": "上",
+   "ju": "書言有官欲至吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p25L",
+   "col": 10,
+   "pos": "下",
+   "ju": "封書信者主通達",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 1,
+   "pos": "上",
+   "ju": "請文書寫字大吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 1,
+   "pos": "下",
+   "ju": "有人教書大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 2,
+   "pos": "上",
+   "ju": "見讀書者主聰明",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 2,
+   "pos": "下",
+   "ju": "觀人讀書生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 3,
+   "pos": "上",
+   "ju": "秀才教書主官至",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 3,
+   "pos": "下",
+   "ju": "文書使印有名聲",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 4,
+   "pos": "上",
+   "ju": "看赦書陳事去吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 4,
+   "pos": "下",
+   "ju": "官中文書去封吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 5,
+   "pos": "上",
+   "ju": "得大赦者宅舍凶",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 5,
+   "pos": "下",
+   "ju": "得曆日者登黃甲",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 6,
+   "pos": "上",
+   "ju": "人與墨者文章進",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 6,
+   "pos": "下",
+   "ju": "筆上生花文章好",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 7,
+   "pos": "上",
+   "ju": "人將己筆主退學",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 7,
+   "pos": "下",
+   "ju": "手弄筆硯主遠信",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 8,
+   "pos": "上",
+   "ju": "他人送筆主才進",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 8,
+   "pos": "下",
+   "ju": "公座移動主遷官",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 9,
+   "pos": "上",
+   "ju": "新授官爵生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 9,
+   "pos": "下",
+   "ju": "受職位者大疾病",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 10,
+   "pos": "上",
+   "ju": "受職上官財物來",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26R",
+   "col": 10,
+   "pos": "下",
+   "ju": "佩印執笏主移居",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 1,
+   "pos": "上",
+   "ju": "佩印公爵至大吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 1,
+   "pos": "下",
+   "ju": "印綬改遷生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 2,
+   "pos": "上",
+   "ju": "佩印信者名譽出",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 2,
+   "pos": "下",
+   "ju": "碁子主添丁進口",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 3,
+   "pos": "上",
+   "ju": "受人紙錢主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 3,
+   "pos": "下",
+   "ju": "兵馬入城福祿至",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 4,
+   "pos": "上",
+   "ju": "卒衆破賊所求得",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 4,
+   "pos": "下",
+   "ju": "整點大軍主禍亡",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 5,
+   "pos": "上",
+   "ju": "在軍陣中事大吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 5,
+   "pos": "下",
+   "ju": "將卒從行主喜事",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 6,
+   "pos": "上",
+   "ju": "征人初出事未成",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 6,
+   "pos": "下",
+   "ju": "征人回者疾病退",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 7,
+   "pos": "上",
+   "ju": "征人退吉往主凶",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 7,
+   "pos": "下",
+   "ju": "見軍兵敗主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 8,
+   "pos": "上",
+   "ju": "見軍行者主得財",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 8,
+   "pos": "下",
+   "ju": "己射人必主遠行",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 9,
+   "pos": "上",
+   "ju": "人射己遠行人至",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 9,
+   "pos": "下",
+   "ju": "人送弓弩得人力",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 10,
+   "pos": "上",
+   "ju": "挽弓弦斷大凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p26L",
+   "col": 10,
+   "pos": "下",
+   "ju": "持弓矢者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p27R",
+   "col": 1,
+   "pos": "上",
+   "ju": "弩弦斷者兄弟分",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p27R",
+   "col": 1,
+   "pos": "下",
+   "ju": "弩弦难上兄弟散",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p27R",
+   "col": 2,
+   "pos": "上",
+   "ju": "鼓角齊鳴主爭鬧",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p27R",
+   "col": 2,
+   "pos": "下",
+   "ju": "披甲仗劍主高官",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p27R",
+   "col": 3,
+   "pos": "上",
+   "ju": "戈鉞有光祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 19,
+   "pianName": "文武器械",
+   "page": "p27R",
+   "col": 3,
+   "pos": "下",
+   "ju": "打毬者種藝事吉",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 5,
+   "pos": "上",
+   "ju": "金銀寶者主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 5,
+   "pos": "下",
+   "ju": "金銀珠玉大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 6,
+   "pos": "上",
+   "ju": "金銀杯皿主貴至",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 6,
+   "pos": "下",
+   "ju": "金銀作鐺器大吉",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 7,
+   "pos": "上",
+   "ju": "得金玉環主貴子",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 7,
+   "pos": "下",
+   "ju": "口吐寶者主恩至",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 8,
+   "pos": "上",
+   "ju": "吐金寶者所思吉",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 8,
+   "pos": "下",
+   "ju": "玉積如山大凶惡",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 9,
+   "pos": "上",
+   "ju": "珠玉滿懷主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 9,
+   "pos": "下",
+   "ju": "家中分財主離別",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 10,
+   "pos": "上",
+   "ju": "得人錢財主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27R",
+   "col": 10,
+   "pos": "下",
+   "ju": "與人財者主不利",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 1,
+   "pos": "上",
+   "ju": "還人錢穀主病至",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 1,
+   "pos": "下",
+   "ju": "鉛汞錫者主得財",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 2,
+   "pos": "上",
+   "ju": "錢春夏吉秋冬凶",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 2,
+   "pos": "下",
+   "ju": "得銅物主大富貴",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 3,
+   "pos": "上",
+   "ju": "白鐵器物主得財",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 3,
+   "pos": "下",
+   "ju": "繒綵帛者主有權",
+   "doubt": [
+    "權"
+   ]
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 4,
+   "pos": "上",
+   "ju": "貴人賜綾錦官至",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 4,
+   "pos": "下",
+   "ju": "人賜絹帛大吉昌",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 5,
+   "pos": "上",
+   "ju": "他人討錦文學退",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 5,
+   "pos": "下",
+   "ju": "與人綵帛主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 6,
+   "pos": "上",
+   "ju": "得布帛者遠信至",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 6,
+   "pos": "下",
+   "ju": "織布絹者主長命",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 7,
+   "pos": "上",
+   "ju": "與人衣服官事至",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 7,
+   "pos": "下",
+   "ju": "得他人麻布衣凶",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 8,
+   "pos": "上",
+   "ju": "與人麻布主分別",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 8,
+   "pos": "下",
+   "ju": "紡績者主長命吉",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 9,
+   "pos": "上",
+   "ju": "經絡者主被人辱",
+   "doubt": []
+  },
+  {
+   "pian": 20,
+   "pianName": "珍珠財帛",
+   "page": "p27L",
+   "col": 9,
+   "pos": "下",
+   "ju": "箱器主口舌之事",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 1,
+   "pos": "上",
+   "ju": "鏡明主吉暗主凶",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 1,
+   "pos": "下",
+   "ju": "鏡破主夫妻分別",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 2,
+   "pos": "上",
+   "ju": "鏡破照人主分散",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 2,
+   "pos": "下",
+   "ju": "鏡照他人主妻凶",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 3,
+   "pos": "上",
+   "ju": "將鏡自照遠人至",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 3,
+   "pos": "下",
+   "ju": "拾得鏡者招好妻",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 4,
+   "pos": "上",
+   "ju": "得他人鏡生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 4,
+   "pos": "下",
+   "ju": "他人弄鏡主妻私",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 5,
+   "pos": "上",
+   "ju": "金鈿釵釧增愛妾",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 5,
+   "pos": "下",
+   "ju": "金釧動主遠行事",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 6,
+   "pos": "上",
+   "ju": "釵釧相敲妻別吉",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 6,
+   "pos": "下",
+   "ju": "釵子者主財散去",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 7,
+   "pos": "上",
+   "ju": "銀釧夫妻主相毆",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 7,
+   "pos": "下",
+   "ju": "鉀兒者尊長不利",
+   "doubt": [
+    "鉀"
+   ]
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 8,
+   "pos": "上",
+   "ju": "花釵妻妾主姦佞",
+   "doubt": [
+    "姦",
+    "佞"
+   ]
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 8,
+   "pos": "下",
+   "ju": "花壓妻妾主外心",
+   "doubt": [
+    "壓"
+   ]
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 9,
+   "pos": "上",
+   "ju": "牙木梳田園盡至",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 9,
+   "pos": "下",
+   "ju": "人與梳篦得美女",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 10,
+   "pos": "上",
+   "ju": "篦子有貴人提携",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28R",
+   "col": 10,
+   "pos": "下",
+   "ju": "剔牙子病患不生",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28L",
+   "col": 1,
+   "pos": "上",
+   "ju": "胭脂粉主大財吉",
+   "doubt": []
+  },
+  {
+   "pian": 21,
+   "pianName": "鏡環釵釧",
+   "page": "p28L",
+   "col": 1,
+   "pos": "下",
+   "ju": "得脂粉妻生嬌女",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 3,
+   "pos": "上",
+   "ju": "塚墓高大主吉利",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 3,
+   "pos": "下",
+   "ju": "塚上雲氣主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 4,
+   "pos": "上",
+   "ju": "塚上明吉暗主凶",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 4,
+   "pos": "下",
+   "ju": "墓中棺自出大吉",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 5,
+   "pos": "上",
+   "ju": "塚門開百事大吉",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 5,
+   "pos": "下",
+   "ju": "塚上樹開花大吉",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 6,
+   "pos": "上",
+   "ju": "塚上起火主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 6,
+   "pos": "下",
+   "ju": "塚空穴者官事凶",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 7,
+   "pos": "上",
+   "ju": "新塚槨主大除擢",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 7,
+   "pos": "下",
+   "ju": "塚有窓戶者大吉",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 8,
+   "pos": "上",
+   "ju": "棺中出屍官位至",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 8,
+   "pos": "下",
+   "ju": "棺歛死人主大財",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 9,
+   "pos": "上",
+   "ju": "開棺與死人語凶",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 9,
+   "pos": "下",
+   "ju": "居棺木中主相爭",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 10,
+   "pos": "上",
+   "ju": "見棺木主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p28L",
+   "col": 10,
+   "pos": "下",
+   "ju": "新作棺木官位至",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p29R",
+   "col": 1,
+   "pos": "上",
+   "ju": "擡棺入宅官位至",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p29R",
+   "col": 1,
+   "pos": "下",
+   "ju": "死人出棺外客至",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p29R",
+   "col": 2,
+   "pos": "上",
+   "ju": "曠野無人主遠行",
+   "doubt": []
+  },
+  {
+   "pian": 22,
+   "pianName": "墓塚棺槨",
+   "page": "p29R",
+   "col": 2,
+   "pos": "下",
+   "ju": "死人臭者主得財",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 4,
+   "pos": "上",
+   "ju": "與人分花主分散",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 4,
+   "pos": "下",
+   "ju": "樹木枯死宅不安",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 5,
+   "pos": "上",
+   "ju": "樹木凋零尊長凶",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 5,
+   "pos": "下",
+   "ju": "大樹落人屋上吉",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 6,
+   "pos": "上",
+   "ju": "大樹忽折人凶死",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 6,
+   "pos": "下",
+   "ju": "枯木開花興子孫",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 7,
+   "pos": "上",
+   "ju": "種樹木者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 7,
+   "pos": "下",
+   "ju": "林中樹生添貴子",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 8,
+   "pos": "上",
+   "ju": "登大樹名利顯達",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 8,
+   "pos": "下",
+   "ju": "上樹忽折主死傷",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 9,
+   "pos": "上",
+   "ju": "面仰樹上去主凶",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 9,
+   "pos": "下",
+   "ju": "燒墳木者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 10,
+   "pos": "上",
+   "ju": "火焚樹木主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29R",
+   "col": 10,
+   "pos": "下",
+   "ju": "立樹下貴人庇蔭",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 1,
+   "pos": "上",
+   "ju": "斫伐大樹多得財",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 1,
+   "pos": "下",
+   "ju": "擔大木主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 2,
+   "pos": "上",
+   "ju": "門中樹生菓有子",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 2,
+   "pos": "下",
+   "ju": "堂上木生憂父母",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 3,
+   "pos": "上",
+   "ju": "大木生木懷友至",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 3,
+   "pos": "下",
+   "ju": "擔木來家主得財",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 4,
+   "pos": "上",
+   "ju": "草木茂盛家道吉",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 4,
+   "pos": "下",
+   "ju": "松木竹林百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 5,
+   "pos": "上",
+   "ju": "松生屋上位三公",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 5,
+   "pos": "下",
+   "ju": "家中生松主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 6,
+   "pos": "上",
+   "ju": "家中生柏大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 6,
+   "pos": "下",
+   "ju": "庭前竹木大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 7,
+   "pos": "上",
+   "ju": "楓生屋上百事遂",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 7,
+   "pos": "下",
+   "ju": "蘭生樹上主添孫",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 8,
+   "pos": "上",
+   "ju": "葫芦苗蔓惡事連",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 8,
+   "pos": "下",
+   "ju": "瓜生蔓上主妻凶",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 9,
+   "pos": "上",
+   "ju": "菓林中行主財帛",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 9,
+   "pos": "下",
+   "ju": "棗柰多熟子孫安",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 10,
+   "pos": "上",
+   "ju": "入菓園中主大財",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p29L",
+   "col": 10,
+   "pos": "下",
+   "ju": "桑生堦上主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 1,
+   "pos": "上",
+   "ju": "折笋到家女有子",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 1,
+   "pos": "下",
+   "ju": "見笋者主生子孫",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 2,
+   "pos": "上",
+   "ju": "入監種菜主釋活",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 2,
+   "pos": "下",
+   "ju": "柴積於門主大財",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 3,
+   "pos": "上",
+   "ju": "林中坐卧主病痊",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 3,
+   "pos": "下",
+   "ju": "林中漁獵事無成",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 4,
+   "pos": "上",
+   "ju": "翠林茂盛大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 23,
+   "pianName": "花木菓品",
+   "page": "p30R",
+   "col": 4,
+   "pos": "下",
+   "ju": "飛蛾入燈他人敗",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 6,
+   "pos": "上",
+   "ju": "田中生草主財吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 6,
+   "pos": "下",
+   "ju": "種田寬大主祿位",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 7,
+   "pos": "上",
+   "ju": "置人田宅主遷職",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 7,
+   "pos": "下",
+   "ju": "破敗田宅主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 8,
+   "pos": "上",
+   "ju": "自種田禾主出行",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 8,
+   "pos": "下",
+   "ju": "見種田者主位至",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 9,
+   "pos": "上",
+   "ju": "割收田禾宅已安",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 9,
+   "pos": "下",
+   "ju": "使人種作田大吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 10,
+   "pos": "上",
+   "ju": "山中農家衣食豊",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30R",
+   "col": 10,
+   "pos": "下",
+   "ju": "五穀茂盛主得財",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 1,
+   "pos": "上",
+   "ju": "五穀收熟主酒食",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 1,
+   "pos": "下",
+   "ju": "見禾豊熟富貴至",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 2,
+   "pos": "上",
+   "ju": "收一切禾稼大吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 2,
+   "pos": "下",
+   "ju": "穀穗齊秀大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 3,
+   "pos": "上",
+   "ju": "穀麥堆聚大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 3,
+   "pos": "下",
+   "ju": "米穀堆吉散主凶",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 4,
+   "pos": "上",
+   "ju": "得米穀者主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 4,
+   "pos": "下",
+   "ju": "見麥稻主收大財",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 5,
+   "pos": "上",
+   "ju": "手中把穀主得祿",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 5,
+   "pos": "下",
+   "ju": "得禾忽失主得秩",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 6,
+   "pos": "上",
+   "ju": "居坐米上大吉祿",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 6,
+   "pos": "下",
+   "ju": "粟米必主獻物至",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 7,
+   "pos": "上",
+   "ju": "粳糯米者主財吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 7,
+   "pos": "下",
+   "ju": "黍米苗盛主客至",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 8,
+   "pos": "上",
+   "ju": "屋上生禾官至吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 8,
+   "pos": "下",
+   "ju": "身在米禾中大吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 9,
+   "pos": "上",
+   "ju": "大小麥主得私心",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 9,
+   "pos": "下",
+   "ju": "見麥及苗主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 10,
+   "pos": "上",
+   "ju": "喬麥麵餅官事至",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p30L",
+   "col": 10,
+   "pos": "下",
+   "ju": "大豆麥苗子孫凶",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 1,
+   "pos": "上",
+   "ju": "小豆堆積主散亡",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 1,
+   "pos": "下",
+   "ju": "麻米相排大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 2,
+   "pos": "上",
+   "ju": "麻生如林大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 2,
+   "pos": "下",
+   "ju": "麻作簏者憂病至",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 3,
+   "pos": "上",
+   "ju": "酒麴必主枉屈事",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 3,
+   "pos": "下",
+   "ju": "麩糠相交家欲儉",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 4,
+   "pos": "上",
+   "ju": "掌中抽草得翰林",
+   "doubt": []
+  },
+  {
+   "pian": 24,
+   "pianName": "田園五穀",
+   "page": "p31R",
+   "col": 4,
+   "pos": "下",
+   "ju": "人教耕種遠行至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 6,
+   "pos": "上",
+   "ju": "與人設會富貴至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 6,
+   "pos": "下",
+   "ju": "筵會客人家欲破",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 7,
+   "pos": "上",
+   "ju": "與人飲酒主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 7,
+   "pos": "下",
+   "ju": "人請飲酒主長命",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 8,
+   "pos": "上",
+   "ju": "飲酒至醉主疾病",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 8,
+   "pos": "下",
+   "ju": "飲酒者主哭泣事",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 9,
+   "pos": "上",
+   "ju": "貴人賜飯主病至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 9,
+   "pos": "下",
+   "ju": "與貴對食大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 10,
+   "pos": "上",
+   "ju": "人請吃酥酪主喜",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31R",
+   "col": 10,
+   "pos": "下",
+   "ju": "與人喫乳尊親至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 1,
+   "pos": "上",
+   "ju": "食乳者主大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 1,
+   "pos": "下",
+   "ju": "食蜜餳者主凶事",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 2,
+   "pos": "上",
+   "ju": "死人食者主病至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 2,
+   "pos": "下",
+   "ju": "食水者主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 3,
+   "pos": "上",
+   "ju": "食羊肉於堂上吉",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 3,
+   "pos": "下",
+   "ju": "刀割猪肉主病至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 4,
+   "pos": "上",
+   "ju": "食猪肉主疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 4,
+   "pos": "下",
+   "ju": "食生肉凶熟肉吉",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 5,
+   "pos": "上",
+   "ju": "食自肉主別離凶",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 5,
+   "pos": "下",
+   "ju": "食犬肉主有爭訟",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 6,
+   "pos": "上",
+   "ju": "食鵝肉主妻疾病",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 6,
+   "pos": "下",
+   "ju": "食鷄鴨鵝等肉吉",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 7,
+   "pos": "上",
+   "ju": "與人食蛋大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 7,
+   "pos": "下",
+   "ju": "食餅者所求皆遂",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 8,
+   "pos": "上",
+   "ju": "食饅頭主口舌散",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 8,
+   "pos": "下",
+   "ju": "見饅頭未食主喜",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 9,
+   "pos": "上",
+   "ju": "食爛瓜主疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 9,
+   "pos": "下",
+   "ju": "食瓜子主子孫病",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 10,
+   "pos": "上",
+   "ju": "食木瓜主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p31L",
+   "col": 10,
+   "pos": "下",
+   "ju": "食蘿蔔主妻大吉",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 1,
+   "pos": "上",
+   "ju": "食葱韭與人爭鬧",
+   "doubt": [
+    "葱"
+   ]
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 1,
+   "pos": "下",
+   "ju": "食雞者主重喪至",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 2,
+   "pos": "上",
+   "ju": "食蒜赤主有災苦事",
+   "doubt": [
+    "蒜",
+    "赤"
+   ]
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 2,
+   "pos": "下",
+   "ju": "食茄子主妻有子",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 3,
+   "pos": "上",
+   "ju": "食菜蔬主多名譽",
+   "doubt": [
+    "蔬"
+   ]
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 3,
+   "pos": "下",
+   "ju": "食溝草主遷官吉",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 4,
+   "pos": "上",
+   "ju": "食一切菓者病凶",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 4,
+   "pos": "下",
+   "ju": "食栗者主離別凶",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 5,
+   "pos": "上",
+   "ju": "食林檎者主官事",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 5,
+   "pos": "下",
+   "ju": "食柿子主生疾病",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 6,
+   "pos": "上",
+   "ju": "食梨者主失財凶",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 6,
+   "pos": "下",
+   "ju": "食桃李主有口舌",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 7,
+   "pos": "上",
+   "ju": "食葡萄主離復合",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 7,
+   "pos": "下",
+   "ju": "食棗者主生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 8,
+   "pos": "上",
+   "ju": "食桑椹主生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 8,
+   "pos": "下",
+   "ju": "食塩酒醬豉酢吉",
+   "doubt": []
+  },
+  {
+   "pian": 25,
+   "pianName": "飲食瓜菓",
+   "page": "p32R",
+   "col": 9,
+   "pos": "上",
+   "ju": "食醬吉不食主凶",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 1,
+   "pos": "上",
+   "ju": "龍眠水中事未通",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 1,
+   "pos": "下",
+   "ju": "龍入井中官被辱",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 2,
+   "pos": "上",
+   "ju": "龍咬耳主聾耳病",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 2,
+   "pos": "下",
+   "ju": "龍死亡主貴位失",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 3,
+   "pos": "上",
+   "ju": "大龍當門大吉昌",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 3,
+   "pos": "下",
+   "ju": "見龍飛主貴位吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 4,
+   "pos": "上",
+   "ju": "蛟龍者主交宣至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 4,
+   "pos": "下",
+   "ju": "乘龍上天主大貴",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 5,
+   "pos": "上",
+   "ju": "乘龍上山所求遂",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 5,
+   "pos": "下",
+   "ju": "乘龍入市主貴位",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 6,
+   "pos": "上",
+   "ju": "乘赤龍上天君位",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 6,
+   "pos": "下",
+   "ju": "物變龍者貴人扶",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 7,
+   "pos": "上",
+   "ju": "蛟化龍貴人扶助",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 7,
+   "pos": "下",
+   "ju": "見金龍主大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 8,
+   "pos": "上",
+   "ju": "婦人見龍生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 8,
+   "pos": "下",
+   "ju": "龍蛇入門主得財",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 9,
+   "pos": "上",
+   "ju": "龍蛇殺人主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 9,
+   "pos": "下",
+   "ju": "龍蛇入竈主官至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 10,
+   "pos": "上",
+   "ju": "射龍蛇者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p32L",
+   "col": 10,
+   "pos": "下",
+   "ju": "蛇遶身主生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 1,
+   "pos": "上",
+   "ju": "蛇多者主陰私事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 1,
+   "pos": "下",
+   "ju": "蛇入懷中生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 2,
+   "pos": "上",
+   "ju": "斬龍蛇者大吉利",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 2,
+   "pos": "下",
+   "ju": "蛇圍人佩刀主貴",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 3,
+   "pos": "上",
+   "ju": "蛇逐人去妻外心",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 3,
+   "pos": "下",
+   "ju": "蛇行水中祿遷榮",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 4,
+   "pos": "上",
+   "ju": "蛇入谷道主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 4,
+   "pos": "下",
+   "ju": "蛇咬人主得大財",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 5,
+   "pos": "上",
+   "ju": "蛇赤黑口舌青吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 5,
+   "pos": "下",
+   "ju": "蛇黃白主有官事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 6,
+   "pos": "上",
+   "ju": "吞金龜主入翰林",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 6,
+   "pos": "下",
+   "ju": "鳳凰主有貴人助",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 7,
+   "pos": "上",
+   "ju": "鳳集拳上毋病至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 7,
+   "pos": "下",
+   "ju": "孔雀者主大官至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 8,
+   "pos": "上",
+   "ju": "孔雀覩主文章進",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 8,
+   "pos": "下",
+   "ju": "孔雀飛舞主文章",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 9,
+   "pos": "上",
+   "ju": "鶴入懷中生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 9,
+   "pos": "下",
+   "ju": "鶴駕車主征代事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 10,
+   "pos": "上",
+   "ju": "放鶴者主得財帛",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33R",
+   "col": 10,
+   "pos": "下",
+   "ju": "駕鵝者主有祿位",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 1,
+   "pos": "上",
+   "ju": "鸚鵡婦人主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 1,
+   "pos": "下",
+   "ju": "鴛鴦散去主妻凶",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 2,
+   "pos": "上",
+   "ju": "鳥入婦人懷生子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 2,
+   "pos": "下",
+   "ju": "見群鴉百事散吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 3,
+   "pos": "上",
+   "ju": "鴉鵲亂噪酒食至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 3,
+   "pos": "下",
+   "ju": "梟入人宅主大凶",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 4,
+   "pos": "上",
+   "ju": "鳩鴿者主婦人吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 4,
+   "pos": "下",
+   "ju": "鶯飛出林主遷職",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 5,
+   "pos": "上",
+   "ju": "燕飛入懷生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 5,
+   "pos": "下",
+   "ju": "燕子至主遠客來",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 6,
+   "pos": "上",
+   "ju": "雀相鬪咬主官事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 6,
+   "pos": "下",
+   "ju": "鵝鴨同遊添好妾",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 7,
+   "pos": "上",
+   "ju": "鴨抱卵子主蚕收",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 7,
+   "pos": "下",
+   "ju": "鷄沐得官鳴口舌",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 8,
+   "pos": "上",
+   "ju": "鷄抱卵子主喜事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 8,
+   "pos": "下",
+   "ju": "鷄在樹上有財吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 9,
+   "pos": "上",
+   "ju": "鳥初來主官位至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 9,
+   "pos": "下",
+   "ju": "鳥啣蛇來人舉薦",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 10,
+   "pos": "上",
+   "ju": "鳥折翼主必失子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p33L",
+   "col": 10,
+   "pos": "下",
+   "ju": "飛鳥入懷宅舍吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 1,
+   "pos": "上",
+   "ju": "吞五色鳥主文章",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 1,
+   "pos": "下",
+   "ju": "入化群鳥主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 2,
+   "pos": "上",
+   "ju": "空中群鳥鳴妻吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 2,
+   "pos": "下",
+   "ju": "捉亡飛鳥遠信至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 3,
+   "pos": "上",
+   "ju": "麒麟名振動天下",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 3,
+   "pos": "下",
+   "ju": "獅子吽吼官有政",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 4,
+   "pos": "上",
+   "ju": "五色獅子將軍吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 4,
+   "pos": "下",
+   "ju": "虎入宅中官勢重",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 5,
+   "pos": "上",
+   "ju": "虎狼不動見官吉",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 5,
+   "pos": "下",
+   "ju": "猛虎大吼主得官",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 6,
+   "pos": "上",
+   "ju": "騎虎行主惡事去",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 6,
+   "pos": "下",
+   "ju": "熊羆生身得貴子",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 7,
+   "pos": "上",
+   "ju": "黃熊入室疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 7,
+   "pos": "下",
+   "ju": "白象扛猪官位至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 8,
+   "pos": "上",
+   "ju": "人與一象當牧郡",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 8,
+   "pos": "下",
+   "ju": "駱駝主大官位至",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 9,
+   "pos": "上",
+   "ju": "獐鹿在家益官職",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 9,
+   "pos": "下",
+   "ju": "群兎上天主貴位",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 10,
+   "pos": "上",
+   "ju": "豺狼狗惡生盜賊",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34R",
+   "col": 10,
+   "pos": "下",
+   "ju": "狼咬脚者主不行",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 1,
+   "pos": "上",
+   "ju": "群兎在園百憂去",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 1,
+   "pos": "下",
+   "ju": "猿猴主有爭訟事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 2,
+   "pos": "上",
+   "ju": "白猴猿主得貴位",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 2,
+   "pos": "下",
+   "ju": "鼠犬走主大喜事",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 3,
+   "pos": "上",
+   "ju": "猫捕鼠者主得財",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 3,
+   "pos": "下",
+   "ju": "鼠咬衣主所求遂",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 4,
+   "pos": "上",
+   "ju": "白鼠引路人提携",
+   "doubt": []
+  },
+  {
+   "pian": 26,
+   "pianName": "龍蛇禽獸",
+   "page": "p34L",
+   "col": 4,
+   "pos": "下",
+   "ju": "鼠咬人腹大喜事",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 6,
+   "pos": "上",
+   "ju": "牛角有血主三公",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 6,
+   "pos": "下",
+   "ju": "牛上山坡大吉昌",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 7,
+   "pos": "上",
+   "ju": "牛出門主官事至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 7,
+   "pos": "下",
+   "ju": "牛觝人主事不成",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 8,
+   "pos": "上",
+   "ju": "牛入房家食不給",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 8,
+   "pos": "下",
+   "ju": "牛車中無頭主富",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 9,
+   "pos": "上",
+   "ju": "牛生犢主求必得",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 9,
+   "pos": "下",
+   "ju": "水牛來家主喪事",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 10,
+   "pos": "上",
+   "ju": "水牛主先祖索食",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p34L",
+   "col": 10,
+   "pos": "下",
+   "ju": "大牛來家主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 1,
+   "pos": "上",
+   "ju": "觧牛索家人求食",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 1,
+   "pos": "下",
+   "ju": "牽牛上山主大富",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 2,
+   "pos": "上",
+   "ju": "騎牛入城主喜臨",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 2,
+   "pos": "下",
+   "ju": "牽牛羊來主笑樂",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 3,
+   "pos": "上",
+   "ju": "馬大嘶行主大官",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 3,
+   "pos": "下",
+   "ju": "馬馱錢物沒官位",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 4,
+   "pos": "上",
+   "ju": "馬入室主姦情事",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 4,
+   "pos": "下",
+   "ju": "馬舞庭前凶禍至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 5,
+   "pos": "上",
+   "ju": "馬鞍全者事得成",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 5,
+   "pos": "下",
+   "ju": "馬相鬪者事不成",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 6,
+   "pos": "上",
+   "ju": "群馬奔走百事凶",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 6,
+   "pos": "下",
+   "ju": "備鞍馬必主遠行",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 7,
+   "pos": "上",
+   "ju": "走馬千里大喜至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 7,
+   "pos": "下",
+   "ju": "赤馬往來文章事",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 8,
+   "pos": "上",
+   "ju": "被馬咬者祿位至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 8,
+   "pos": "下",
+   "ju": "騎物為馬天官至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 9,
+   "pos": "上",
+   "ju": "驛馬奔馳主慶賀",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 9,
+   "pos": "下",
+   "ju": "乘駿馬吉駑馬凶",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 10,
+   "pos": "上",
+   "ju": "披流放馬主喜事",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35R",
+   "col": 10,
+   "pos": "下",
+   "ju": "罪人走馬厄事出",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 1,
+   "pos": "上",
+   "ju": "乘白駒馬主死亡",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 1,
+   "pos": "下",
+   "ju": "騎驢騾主得財吉",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 2,
+   "pos": "上",
+   "ju": "驢行跛鈍事大凶",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 2,
+   "pos": "下",
+   "ju": "見驢者所求不成",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 3,
+   "pos": "上",
+   "ju": "羊成隊行主客至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 3,
+   "pos": "下",
+   "ju": "群羊來牧百事散",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 4,
+   "pos": "上",
+   "ju": "騎羊上街主得財",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 4,
+   "pos": "下",
+   "ju": "趕羊來家生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 5,
+   "pos": "上",
+   "ju": "子母羊益命大吉",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 5,
+   "pos": "下",
+   "ju": "群羊來家主遠信",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 6,
+   "pos": "上",
+   "ju": "人送猪來主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 6,
+   "pos": "下",
+   "ju": "手牽牛羊安樂吉",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 7,
+   "pos": "上",
+   "ju": "犬相咬主疾病至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 7,
+   "pos": "下",
+   "ju": "犬咬人鬼來求食",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 8,
+   "pos": "上",
+   "ju": "犬咬其主失財凶",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 8,
+   "pos": "下",
+   "ju": "群犬上天主大貴",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 9,
+   "pos": "上",
+   "ju": "喝犬者主飲食吉",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 9,
+   "pos": "下",
+   "ju": "呼犬者主酒食至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 10,
+   "pos": "上",
+   "ju": "猪豚自死子孫凶",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p35L",
+   "col": 10,
+   "pos": "下",
+   "ju": "猪豚變人官事至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p36R",
+   "col": 1,
+   "pos": "上",
+   "ju": "猪上墻岸口舌至",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p36R",
+   "col": 1,
+   "pos": "下",
+   "ju": "猪入宅主官事散",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p36R",
+   "col": 2,
+   "pos": "上",
+   "ju": "豕從走主生貴子",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p36R",
+   "col": 2,
+   "pos": "下",
+   "ju": "豕死在泥中主吉",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p36R",
+   "col": 3,
+   "pos": "上",
+   "ju": "六畜與人語大凶",
+   "doubt": []
+  },
+  {
+   "pian": 27,
+   "pianName": "牛馬六畜",
+   "page": "p36R",
+   "col": 3,
+   "pos": "下",
+   "ju": "馬犬相會事不祥",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 5,
+   "pos": "上",
+   "ju": "龜者得財男子吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 5,
+   "pos": "下",
+   "ju": "鱉者得官女人貴",
+   "doubt": [
+    "鱉"
+   ]
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 6,
+   "pos": "上",
+   "ju": "龜入井宅主富貴",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 6,
+   "pos": "下",
+   "ju": "龜蛇相向主得財",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 7,
+   "pos": "上",
+   "ju": "魚飛水上百事散",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 7,
+   "pos": "下",
+   "ju": "魚多者主豐年吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 8,
+   "pos": "上",
+   "ju": "魚子多者主歲凶",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 8,
+   "pos": "下",
+   "ju": "鯉魚者主妻有孕",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 9,
+   "pos": "上",
+   "ju": "群魚遊水主得財",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 9,
+   "pos": "下",
+   "ju": "乾魚下水命亨通",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 10,
+   "pos": "上",
+   "ju": "小魚生子主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36R",
+   "col": 10,
+   "pos": "下",
+   "ju": "捕魚作食貴人引",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 1,
+   "pos": "上",
+   "ju": "捕魚者主官位遷",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 1,
+   "pos": "下",
+   "ju": "搶魚叉魚主疾病",
+   "doubt": [
+    "搶"
+   ]
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 2,
+   "pos": "上",
+   "ju": "煑魚食主天下旱",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 2,
+   "pos": "下",
+   "ju": "人惠魚百事亨通",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 3,
+   "pos": "上",
+   "ju": "井有大魚主遷官",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 3,
+   "pos": "下",
+   "ju": "張網捕魚百事吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 4,
+   "pos": "上",
+   "ju": "水重釣魚主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 4,
+   "pos": "下",
+   "ju": "蝦變為魚主失財",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 5,
+   "pos": "上",
+   "ju": "蝦蟇變魚主失物",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 5,
+   "pos": "下",
+   "ju": "身生蟲魚疾病除",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 6,
+   "pos": "上",
+   "ju": "身飲魚蟲除病吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 6,
+   "pos": "下",
+   "ju": "螃蠏主百事消散",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 7,
+   "pos": "上",
+   "ju": "蝦蟆鳴走主口舌",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 7,
+   "pos": "下",
+   "ju": "得蚌蛤者主生兒",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 8,
+   "pos": "上",
+   "ju": "螺螄立主分別事",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 8,
+   "pos": "下",
+   "ju": "水蛭主女人失財",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 9,
+   "pos": "上",
+   "ju": "蝸牛者主虛浮事",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 9,
+   "pos": "下",
+   "ju": "斑蚰者主小吉利",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 10,
+   "pos": "上",
+   "ju": "蜈蚣因財口舌至",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p36L",
+   "col": 10,
+   "pos": "下",
+   "ju": "蜂螫人脚主財喜",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 1,
+   "pos": "上",
+   "ju": "蝴蝶交戲事不成",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 1,
+   "pos": "下",
+   "ju": "蜻蜓對飛美女來",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 2,
+   "pos": "上",
+   "ju": "蜓集者主官事散",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 2,
+   "pos": "下",
+   "ju": "蚕飛不出主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 3,
+   "pos": "上",
+   "ju": "蚕飛行官位至吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 3,
+   "pos": "下",
+   "ju": "見蚕者主有酒食",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 4,
+   "pos": "上",
+   "ju": "蜘蛛絲窠主大吉",
+   "doubt": []
+  },
+  {
+   "pian": 28,
+   "pianName": "龜鱉魚虫",
+   "page": "p37R",
+   "col": 4,
+   "pos": "下",
+   "ju": "蛛網着人疾病至",
+   "doubt": []
+  }
+ ]
+}
