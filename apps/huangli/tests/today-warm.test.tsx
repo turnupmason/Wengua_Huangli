@@ -3,6 +3,8 @@ import { renderHook } from '@testing-library/react';
 import { peekOften, peekZiliao, setZone } from '../src/services/api';
 import { useLeaf } from '../src/ui/common';
 
+const rules = `rules=${encodeURIComponent(RULESET_TAG)}`;
+
 afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
@@ -10,7 +12,7 @@ afterEach(() => {
 
 it('翻到已预取的日期首帧就有目标日，没存过的日期不能冒用上次结果', () => {
   const start = '2026-12-12', next = '2026-12-13';
-  localStorage.setItem('huangli.days.v2', JSON.stringify({ [RULESET_TAG + '|' + next]: { date: next } }));
+  localStorage.setItem('huangli.days.v2', JSON.stringify({ [rules + '|' + next]: { date: next } }));
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
   const { result, rerender } = renderHook((d: string) => useLeaf(d), { initialProps: start });
   rerender(next);
@@ -26,7 +28,7 @@ it('首帧时辰按目标小时偏移量读取，常看按事项、资料、办�
   const date = '2027-07-12';
   setZone('Asia/Shanghai');
   localStorage.setItem('huangli.ziliao.v14', JSON.stringify({ [date]: { date }, [date + '@-240']: { date, tz: -240 } }));
-  localStorage.setItem('huangli.often.v1', JSON.stringify({ [RULESET_TAG + '|' + date + '|' + JSON.stringify([{ e: 'titou' }, {}])]: { tier: '平' } }));
+  localStorage.setItem('huangli.often.v1', JSON.stringify({ [rules + '|' + date + '|' + JSON.stringify([{ e: 'titou' }, {}])]: { tier: '平' } }));
   expect(peekZiliao(date)).toEqual({ date });
   expect(peekOften(date, [{ e: 'titou' }, { e: 'chuxing' }])).toEqual([{ tier: '平' }, undefined]);
   expect(peekOften(date, [{ e: 'titou', zhu: { gz: '庚午' } }])).toEqual([undefined]);
@@ -53,4 +55,8 @@ it('升级后不复用旧规则的日签、月历与常看结果，新日签仍�
   expect(await fetchMonth('2026-12')).toEqual([current]);
   expect(peekLeaf(date)).toEqual(current);
   expect(fetch).toHaveBeenCalledTimes(2);
+  // WebKit 还会保存一天 HTTP 响应，只换本地键仍会把旧响应写进新缓存。
+  for (const [url] of vi.mocked(fetch).mock.calls) {
+    expect(new URL(String(url), 'https://example.org').searchParams.get('rules')).toBe(RULESET_TAG);
+  }
 });

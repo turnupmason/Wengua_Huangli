@@ -84,7 +84,9 @@ async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
 }
 
 // 存储格式未变也可能换了规则。按规则集隔离结果，沿用原有容量上限和登出清理。
-const ruleKey = (key: string) => `${RULESET_TAG}|${key}`;
+// GET 日签与月历允许浏览器缓存一天，网址也必须区分规则集。
+const rules = `rules=${encodeURIComponent(RULESET_TAG)}`;
+const ruleKey = (key: string) => `${rules}|${key}`;
 const LEAF_KEY = 'huangli.days.v2';
 /** 今日页的时辰与资料也存几天，断网时今天照样能看（第三轮 M-02）。v 随 fetchZiliao 的格式号走。 */
 const ZILIAO_V = 14; // 11：加纳音、吉神凶神、节俗（第三轮 H-05）；12：节俗、气候、胎神改写（第四轮）；13：海外当地已过交节的时辰按下个月（第六轮 O-01）；14：时辰依据区分交节前后
@@ -116,7 +118,7 @@ export const fetchLeaf = (date: string) => {
   return once(`day:${date}`, async () => {
     const hit = peekLeaf(date);
     if (hit) return hit;
-    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}`);
+    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}&${rules}`);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -270,7 +272,7 @@ export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
     const hit = kept<AlmanacCellData[]>(MONTH_KEY)[ruleKey(month)];
     if (hit) return hit;
-    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}`)).cells;
+    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}&${rules}`)).cells;
     keep(MONTH_KEY, ruleKey(month), cells, 6);
     return cells;
   });
