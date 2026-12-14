@@ -54,6 +54,19 @@ describe('推算结果定位', () => {
     expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
     expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
   });
+  it('普通动效下从错误日期改为有效日期，直接定位到做七结果起点', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { container } = render(<Tools id="zuoqi" trial />);
+    const submit = screen.getByRole('button', { name: '排日期' });
+    fireEvent.click(submit);
+    const result = container.querySelector<HTMLElement>('.dj-result')!;
+    await waitFor(() => expect(document.activeElement).toBe(result));
+    result.scrollIntoView = vi.fn();
+    fireEvent.change(container.querySelector('input[type=date]')!, { target: { value: '2024-02-29' } });
+    fireEvent.click(submit);
+    await waitFor(() => expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));
+    expect(result.textContent).toContain('2024年2月29日');
+  });
   it('做七在日期表前说明点日期可以看什么，链接保留祭祀日期与场次', () => {
     render(<Tools id="zuoqi" />);
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
