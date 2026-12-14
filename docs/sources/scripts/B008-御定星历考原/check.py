@@ -151,12 +151,14 @@ for g in G:
     # 金神：五虎遁起寅，遇庚辛干之支 ＋ 纳音金之支
     s0 = (2 * (i % 5) + 2) % 10
     zs = [Z[(2 + k) % 12] for k in range(12) if G[(s0 + k) % 10] in '庚辛' or xs['nayin']['table'][G[(s0 + k) % 10] + Z[(2 + k) % 12]] == '金']
-    if set(zs) != set(bs['金神'][g]): d.append(f'金神{g} 表{bs["金神"][g]} 推{"".join(zs)}')
+    jin = [v for k, v in bs['金神'].items() if g in k][0]  # 金神按「甲己」等五组给
+    if set(zs) != set(jin): d.append(f'金神{g} 表{jin} 推{"".join(zs)}')
 for g in G:
     fl = dict(flat({'j': nb['years'][G.index(g)]['ji_text'], 'x': nb['years'][G.index(g)]['xiong_text']}))
     for b8, b7 in (('岁德', '岁德'), ('岁德合', '岁德合'), ('金神', '金神'), ('破败五鬼', '破败五鬼')):
-        if b7 in fl and set(str(fl[b7])) != set(bs[b8][g]) and str(fl[b7]) != bs[b8][g]:
-            d.append(f'{g}年{b8} 考原{bs[b8][g]} 协纪{fl[b7]}')
+        v8 = [v for k, v in bs[b8].items() if g in k][0]
+        if b7 in fl and set(str(fl[b7])) != set(v8) and str(fl[b7]) != v8:
+            d.append(f'{g}年{b8} 考原{v8} 协纪{fl[b7]}')
 rep('卷二 年干神（岁德、岁德合、金神、破败五鬼）× 推法 × 协纪年表', 40, d)
 # 三元九星
 STAR = ['一白', '二黑', '三碧', '四绿', '五黄', '六白', '七赤', '八白', '九紫']
@@ -186,22 +188,26 @@ SHENG_K = {'木': '土', '火': '金', '土': '水', '金': '木', '水': '火'}
 ZWX = {z: w for w, zs in (('木', '寅卯'), ('火', '巳午'), ('金', '申酉'), ('水', '亥子'), ('土', '辰戌丑未')) for z in zs}
 xz = ns['wuxing_xiuzhai']['table']
 d = []
+KE = SHENG_K  # 我克
 for yin, tb in xz.items():
     w = yin[2]
     cs = Z.index(CS[w])
-    jue, tai, mu = Z[(cs - 1) % 12], Z[cs], Z[(cs - 4) % 12]  # 长生前一位为绝、长生位前…：绝＝长生前一辰，胎＝长生后?（按原文示例校）
-    jue, tai, mu = Z[(cs + 9) % 12], Z[(cs + 10) % 12], Z[(cs + 8) % 12]
-    want = {'气绝': jue, '白虎': tai, '大墓': mu, '小墓': Z[(Z.index(mu) + 6) % 12]}
-    for k, v in want.items():
-        if v not in str(tb.get(k, '')): d.append(f'{yin}{k} 表{tb.get(k)} 推{v}')
-    tong = ''.join(z for z in Z if ZWX[z] == w)
-    hai = ''.join(z for z in Z if SHENG_K[w] == ZWX[z])
-    gui = ''.join(z for z in Z if SHENG_K[ZWX[z]] == w)
-    xsheng = ''.join(z for z in Z if SHENG[ZWX[z]] == w or SHENG[w] == ZWX[z])
-    for k, v in (('大通', tong), ('害财', hai), ('鬼贼', gui), ('小通', xsheng)):
-        got = ''.join(sorted(re.sub(r'[^子丑寅卯辰巳午未申酉戌亥]', '', str(tb.get(k, ''))), key=Z.index))
-        if got and got != ''.join(sorted(v, key=Z.index)): d.append(f'{yin}{k} 表{got} 推{v}')
-rep('卷二 五姓修宅 5 姓 × 8 类（按「长生十二宫＋生克」重算）', 40, d)
+    pos = {Z[(cs + 9) % 12]: '气绝', Z[(cs + 10) % 12]: '白虎', Z[(cs + 8) % 12]: '大墓', Z[(cs + 2) % 12]: '小墓'}  # 绝、胎、墓、墓之冲
+    want = {}
+    for z in Z:
+        zw = ZWX[z]
+        rel = '大通' if zw == w else '害财' if KE[w] == zw else '鬼贼' if KE[zw] == w else '小通'
+        if z in pos:  # 位置类优先；本书只对绝胎位兼注「鬼贼」，不兼注「害财」（段 270）
+            want[z] = {pos[z]} | ({'鬼贼'} if rel == '鬼贼' and pos[z] in ('气绝', '白虎') else set())
+        else:
+            want[z] = {rel}
+    got = {}
+    for k, v in tb.items():
+        for z in v:
+            got.setdefault(z, set()).update(k.split('/'))
+    for z in Z:
+        if got.get(z) != want[z]: d.append(f'{yin}{z} 表{got.get(z)} 推{want[z]}')
+rep('卷二 五姓修宅 5 姓 × 12 岁支（按「长生十二宫＋生克」重算）', 60, d)
 
 # ===== 卷三、四 月神（yueshen）× 协纪月表 720 格（duizhao-720）× 现行常量
 ys = load(D('B008-yueshen.json'))
@@ -238,6 +244,12 @@ for e in ys['monthly']:
             if pred != has: d.append(f'{main}{m + 1}月{gz} 考原{"有" if pred else "无"} 协纪{"有" if has else "无"}')
 diffnames = sorted({x.split('月')[0].rstrip('0123456789十一二') for x in d})
 rep('卷三四 逐月神 × 协纪月表 720 格同名神', n, d)
+liang = [x for x in d if re.match(r'(天火|地囊|天愿)\d', x) and not x.startswith('天火7月')]
+if os.environ.get('B008_D720'):  # 给 s7_compare.py 算这些格落到哪些日子
+    json.dump([x for x in d if x not in liang], open(os.environ['B008_D720'], 'w', encoding='utf8'), ensure_ascii=False)
+n12 = sum(re.search(r'\D12月', x) is not None for x in d if x not in liang)
+print(f'     其中本书与协纪两说：天火 {sum(x.startswith("天火") for x in liang)}、地囊 {sum(x.startswith("地囊") for x in liang)}、天愿 {sum(x.startswith("天愿") for x in liang)}（yiwu Y20、Y21、Y12）；'
+      f'协纪月表单格数据误 {len(d) - len(liang)}（2 月乙丑 {sum("2月乙丑" in x for x in d)}、12 月 {n12}，yiwu Y40）')
 print('     协纪月表无此名、未互核的神：', '、'.join(sorted(skip_names)))
 # 现行常量（只读 yuxiaji.ts）
 ts = open(os.path.join(ROOT, 'apps/huangli/server/yuxiaji.ts'), encoding='utf8').read()
@@ -261,7 +273,7 @@ print('     天贼：考原正丑逆行（官修）≠ 现行通书正辰排法�
 rs = load(D('B008-rishen.json'))
 dl = {e['name'].split('（')[0]: e['days'] for e in rs['day_lists']}
 n = sum(len(v) for v in dl.values())
-d = [f'{k}:{x}' for k, v in dl.items() for x in v if not ok_gz(x)]
+d = [f'{k}:{x}' for k, v in dl.items() for x in v if not (ok_gz(x) or re.fullmatch(r'[子丑寅卯辰巳午未申酉戌亥]日', x))]  # 五合、除神、五离、重日按支日
 GW = lambda g: '木火土金水'[G.index(g) // 2]
 KE = {'木': '土', '土': '水', '水': '火', '火': '金', '金': '木'}
 for name, f in (('宝日', lambda g, z: SHENG[GW(g)] == ZWX[z]), ('义日', lambda g, z: SHENG[ZWX[z]] == GW(g)), ('制日', lambda g, z: KE[GW(g)] == ZWX[z]),
@@ -309,7 +321,7 @@ for r in dh + xh:
             d.append(f'{r["month"]}月{"春夏秋冬"[c]}')
             if {labs[c], want} == {'岁前', '岁后'}: swap += 1
 rep('卷五 大小会立成季标签 × 正文段 655、659 定义', 64, d)
-if d: print(f'     其中「岁前／岁后」互换 {swap} 格，岁位、岁对全合（见 yiwu.md Y14）')
+if d: print(f'     其中「岁前／岁后」互换 {swap} 格，岁位、岁对全合（见 yiwu.md Y33）')
 # 长短星 × 现行 LONG_SHORT
 cd = rs['changduan_xing']
 ls = {int(k): sorted(map(int, re.findall(r'\d+', v))) for k, v in re.findall(r'(\d+): \[([^\]]*)\]', re.search(r'const LONG_SHORT[^{]*\{([^}]*)\}', ts).group(1))}
@@ -320,7 +332,7 @@ qw = rs['qi_wangwang']['days']
 cur = list(map(int, re.search(r'const QI_WANG = \[([^\]]*)\]', ts).group(1).split(',')))
 d = [] if list(qw.values()) == cur else ['日数']
 rep('卷四 气往亡 12 节 × 现行 QI_WANG（日数）', 12, d)
-print('     节名：考原原文第 12 节作「小雪」，现行与协纪作「小寒」——据推法与协纪改作小寒（yiwu.md Y11）' if '小雪' in qw else '     节名：已据推法与协纪作小寒（yiwu.md Y11）')
+print('     节名：考原原文第 12 节作「小雪」，现行与协纪作「小寒」——据推法与协纪改作小寒（yiwu.md Y22）' if '小雪' in qw else '     节名：已据推法与协纪作小寒（yiwu.md Y22）')
 # 上朔重算：阳年年干加寅顺数至亥、阴年加丑顺数至巳
 d = []
 for g, v in rs['shangshuo']['derived'].items():
@@ -384,7 +396,7 @@ for e in yo['items']:
     for t in e.get('yi', []) + e.get('ji', []):
         n += 1
         core = re.sub(r'^（[^）]*）', '', t)
-        if core in known or re.fullmatch(r'[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]日', core) or re.search(r'月|每|日$|前|后|周堂|无翁姑|同|上吉', core):
+        if core in known or core in ('长星', '短星', '神在') or re.match(r'[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]日', core) or re.search(r'六癸日', core) or re.search(r'月|每|日$|前|后|周堂|无翁姑|同|上吉', core):
             continue
         if not any(k and k in core for k in known): un.add(core)
 rep('卷六 用事 %d 事宜忌名目 × 本书推法' % len(yo['items']), n, sorted(un))
@@ -402,20 +414,25 @@ rep('刻本第 3 册 42 页／76 个正文半页 × 段 401–532', len(halves),
 vs = kb['variants']
 rep('刻本第 3 册异文 %d 条（逐条有结论）' % len(vs), len(vs), [v['no'] for v in vs if not v.get('jielun')])
 
-EXPECT = {  # 已知差异：都在 yiwu.md 有结论，数目变了就要回头看
-    '卷三 阴阳不将立成 12 月（原表 × 推法）': 4,
-    '卷五 阴阳大会、小会所领日 16 行（逆数至上一会）': 1,
-    '卷五 大小会立成季标签 × 正文段 655、659 定义': 32,
-    '卷五 逐日人神 30 日 × 协纪卷三十五': None,
-    '卷五 阴阳不足诸日（行狼至绝阳）× 协纪卷四立成': None,
-    '卷三四 逐月神 × 协纪月表 720 格同名神': None,
-    '卷二 年支诸神 × 协纪年表 60 年（B007-nianbiao）': None,
-    '卷二 五姓修宅 5 姓 × 8 类（按「长生十二宫＋生克」重算）': None,
-    '卷二 年干神（岁德、岁德合、金神、破败五鬼）× 推法 × 协纪年表': None,
-    '卷六 用事 %d 事宜忌名目 × 本书推法' % len(yo['items']): None,
+EXPECT = {  # 已知差异：都在 books/B008/yiwu.md 有结论；数目变了就要回头看
+    '卷一 大衍纳音原文 30 组逐数验算（段 104）': 1,  # Y03
+    '卷二 年支诸神 × 协纪年表 60 年（B007-nianbiao）': 10,  # Y40
+    '卷二 年干神（岁德、岁德合、金神、破败五鬼）× 推法 × 协纪年表': 2,  # Y40
+    '卷二 三元年九星 × 协纪年表「一白」落宫 60 年 × 3 元': 4,  # Y40
+    '卷三四 逐月神 × 协纪月表 720 格同名神': 149,  # Y12、Y20、Y21、Y40
+    '卷三 阴阳不将立成 12 月（原表 × 推法）': 3,  # Y14
+    '卷五 阴阳大会、小会所领日 16 行（逆数至上一会）': 1,  # Y32
+    '卷五 大小会立成季标签 × 正文段 655、659 定义': 32,  # Y33
+    '卷五 逐日人神 30 日 × 协纪卷三十五': 3,  # Y29
+    '卷五 阴阳不足诸日（行狼至绝阳）× 协纪卷四立成': 6,  # Y34
 }
+# 疑误表：每条都有结论，不留空白用语
+yw = open(os.path.join(ROOT, 'docs/sources/books/B008/yiwu.md'), encoding='utf8').read()
+yrows = [r.split('|') for r in yw.split('\n') if re.match(r'\| Y\d\d \|', r)]
+bad = [r[1].strip() for r in yrows if len(r) < 8 or not r[5].strip() or re.search(r'照录|待核|待人工|待定|存疑', r[5])]
+rep('疑误表 yiwu.md %d 条（逐条有结论、无空白用语）' % len(yrows), len(yrows), bad)
 fail = [k for k, (n, dd) in res.items() if dd and k not in EXPECT]
-fail += [k for k, v in EXPECT.items() if v is not None and len(res.get(k, (0, []))[1]) != v]
+fail += [k for k, v in EXPECT.items() if len(res.get(k, (0, []))[1]) != v]
 print('\n合计', len(res), '项；有差异', sum(1 for v in res.values() if v[1]), '项（均为已知、已核定）' if not fail else '')
 if fail:
     print('未预期的差异：', fail)
