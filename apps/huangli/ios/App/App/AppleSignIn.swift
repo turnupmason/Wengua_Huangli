@@ -6,6 +6,22 @@ import AuthenticationServices
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
     private var startup: NSKeyValueObservation?
+    private let retry = UIButton(type: .system)
+
+    private func offerRetryIfNeeded() {
+        retry.isHidden = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+            guard let self, self.startup != nil, self.retry.isHidden else { return }
+            self.retry.isHidden = false
+            UIAccessibility.post(notification: .layoutChanged, argument: self.retry)
+        }
+    }
+
+    @objc private func retryLaunch() {
+        guard startup != nil else { return }
+        offerRetryIfNeeded()
+        loadWebView()
+    }
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
@@ -30,12 +46,32 @@ class MainViewController: CAPBridgeViewController {
             spinner.centerXAnchor.constraint(equalTo: webView.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: webView.centerYAnchor)
         ])
+        // 首次导航卡住时允许手动重新打开。页面就绪后不再打断用户操作。
+        retry.setTitle("重新打开黄历", for: .normal)
+        retry.setTitleColor(.label, for: .normal)
+        retry.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        retry.titleLabel?.adjustsFontForContentSizeCategory = true
+        retry.addTarget(self, action: #selector(retryLaunch), for: .touchUpInside)
+        retry.translatesAutoresizingMaskIntoConstraints = false
+        webView.addSubview(retry)
+        NSLayoutConstraint.activate([
+            retry.centerXAnchor.constraint(equalTo: spinner.centerXAnchor),
+            retry.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 12),
+            retry.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+        ])
+        offerRetryIfNeeded()
         spinner.startAnimating()
         startup = webView.observe(\.isLoading, options: [.new]) { [weak self] _, change in
             guard change.newValue == false else { return }
             DispatchQueue.main.async {
+                guard let self, let webView = self.webView, !webView.isLoading else { return }
+                guard webView.url != nil else {
+                    self.retry.isHidden = false
+                    return
+                }
+                self.startup = nil
+                self.retry.removeFromSuperview()
                 spinner.removeFromSuperview()
-                self?.startup = nil
             }
         }
     }
