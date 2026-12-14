@@ -2,7 +2,7 @@
 # 段号口径（与 books/B011.md 一致）：word/document.xml 全文顺序数所有 <w:p>（含表格、文本框内段落），从 1 起。
 # 每行：段号<TAB>标记<TAB>文字。标记：T=在表格内，X=在文本框内，I=段内有图（图片 rId 列于行尾 [img:rIdN]），空=普通段。
 # 运行：python -X utf8 -P -E docs/sources/scripts/B011-象吉通书/extract.py <docx 目录> <输出目录>
-#   默认 docx 目录 C:/Users/wtmas/Downloads。输出 B011-上.tsv／中／下，并核 sha256、段数（与 books/B011.md 第一节一致才继续）。
+#   docx 目录由第一个参数给出。输出 B011-上.tsv／中／下，并核 sha256、段数（与 books/B011.md 第一节一致才继续）。
 import hashlib, sys, zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -41,7 +41,7 @@ def paras(xml):
 
 
 def main():
-    src = Path(sys.argv[1] if len(sys.argv) > 1 else 'C:/Users/wtmas/Downloads')
+    src = Path(sys.argv[1])  # 三册 docx 所在目录
     out = Path(sys.argv[2] if len(sys.argv) > 2 else '.')
     out.mkdir(parents=True, exist_ok=True)
     for vol, (fn, sha, n) in BOOK.items():

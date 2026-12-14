@@ -6,7 +6,9 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parents[4]
 DATA = ROOT / 'docs/sources/data'
-SCR = Path(r'C:\Users\wtmas\AppData\Local\Temp\claude\8eab4ba5548131c9\7bc532db-a459-4ddf-9ab6-dbc9a8515c96\scratchpad\B011\j10-12')
+import os
+# 读本目录（j10-12-dump.py 的输出目录）：环境变量 B011_SCR 指定，例如 export B011_SCR=<草稿区>/B011/j10-12
+SCR = Path(os.environ.get('B011_SCR', 'B011-j10-12-未设置B011_SCR'))
 REVIEW = 'AI 录入整理；创始人 2026-12-06 授权默认审定'
 SRC = 'B011《象吉通书》（清魏明远；中医古籍出版社 2010，陈明注）docx 三册 OCR；段号＝word/document.xml 全文顺序数 <w:p>，从 1 起'
 GAN, ZHI = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
@@ -31,9 +33,17 @@ _k = ctypes.WinDLL('kernel32') if sys.platform == 'win32' else None
 
 
 def t2s(s):
-    """繁转简（Windows LCMapStringEx；「乾」「著」保留）。只用于与鳌头繁体录文互核。"""
-    if not s or _k is None:
+    """繁转简（Windows LCMapStringEx；「乾」「著」保留）。只用于与鳌头繁体录文互核。
+    shortcut: 非 Windows 用 python opencc（未装则原样返回，鳌头互核会少配上一些），需要时 pip install opencc-python-reimplemented。"""
+    if not s:
         return s
+    if _k is None:
+        try:
+            from opencc import OpenCC
+        except ImportError:
+            return s
+        t = OpenCC('t2s').convert(s)
+        return s if len(t) != len(s) else ''.join(a if a in '乾著' else b for a, b in zip(s, t))
     n = len(s)
     buf = ctypes.create_unicode_buffer(n * 2 + 2)
     r = _k.LCMapStringEx('zh-CN', 0x02000000, s, n, buf, n * 2 + 2, None, None, 0)

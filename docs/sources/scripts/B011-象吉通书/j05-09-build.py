@@ -1,19 +1,19 @@
 # B011《象吉通书》上册 段 8435–17746（卷五 造命、卷六 造葬验课、又卷六 未来流年、卷七至卷九 奇门遁甲）→ 机读表 + 自检。
 # 运行（仓库根目录）：python -X utf8 -P -E "docs/sources/scripts/B011-象吉通书/j05-09-build.py" [SCR]
-#   SCR = extract.py 输出 B011-上.tsv 的目录（默认主会话草稿区 …/scratchpad/B011/txt）。流年今推对照另需 node（j05-09-liunian-check.cjs）。
+#   SCR = extract.py 输出 B011-上.tsv 的目录（或环境变量 B011_SCR）。流年今推对照另需 node（j05-09-liunian-check.cjs）。
 # 输出：docs/sources/data/B011-j05-09-zaoming.json/.txt   卷五五行表、十神定局、翰林集要课例、富贵格定、卷六验课
 #       docs/sources/data/B011-j05-09-liunian.json/.txt   又卷六 未来流年（同治三年甲子至癸亥，1864–1923）逐年逐月
 #       docs/sources/data/B011-j05-09-qimen.json/.txt     卷七起例表、卷九格局表、卷八卷九阴阳遁一千八十局（推算复原）与 OCR 残行自检
-# 录文：docx（OCR）逐段读，课例以康熙六十年二思堂刻本（实为同治间补刻印本，见 books/B011/kangxi-j05-07.md）PDF 199–221 逐课对勘。
+# 录文：docx（OCR）逐段读，课例以康熙六十年二思堂刻本（实为同治间补刻印本，见 books/B011/kangxi.md）PDF 199–221 逐课对勘。
 # 原印疑误照录 printed，另记 an（按语，含依据）；改字只在 an 写明依据。AI 录入整理；创始人 2026-12-06 授权默认审定。
+import os
 import json, re, subprocess, sys, importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
 DATA = ROOT / 'docs/sources/data'
-SCR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
-    'C:/Users/wtmas/AppData/Local/Temp/claude/8eab4ba5548131c9/7bc532db-a459-4ddf-9ab6-dbc9a8515c96/scratchpad/B011/txt')
+SCR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(os.environ['B011_SCR'])  # extract.py 输出目录
 REVIEW = 'AI 录入整理；创始人 2026-12-06 授权默认审定'
 SRC = 'B011《象吉通书》（魏明远著、陈明注，中医古籍出版社 2010）上册 docx，段号按 word/document.xml 全文 <w:p> 计'
 SCRIPT = 'docs/sources/scripts/B011-象吉通书/j05-09-build.py'
@@ -119,7 +119,7 @@ def pillar(tok):
     return {'干支': g, '纳音印': n or '', '注': note}
 
 
-# 各课改动：段 → (新四柱 tokens 或 None, 按语)；依据写在按语。「康熙本」= books/B011/kangxi-j05-07.md 所记印本。
+# 各课改动：段 → (新四柱 tokens 或 None, 按语)；依据写在按语。「康熙本」= books/B011/kangxi.md 所记印本。
 FIX = {
     9404: (None, '第二柱「癸亥金」：康熙本 PDF 201 同印金；癸亥纳音大海水，两本同误，据六十甲子纳音当作水'),
     9469: (None, '「庚戌土」：康熙本 PDF 201 同印土；庚戌纳音钗钏金，两本同误，当作金。说明文「高士玄格」「二德」「相主」康熙本作「高上玄格」「三德」「相生」'),
@@ -170,7 +170,7 @@ FIX6 = {
     10543: (None, '「乙卯木」两见：乙卯纳音大溪水，据纳音当作水（康熙本未逐柱见）'),
     10558: (None, '次柱「庚申水」与末柱「庚申木」同干支异纳音：庚申纳音石榴木，据本课末柱与纳音改作木'),
     10609: (None, '「戊申木」：戊申纳音大驿土，据纳音当作土'),
-    10663: (None, '末柱「乙未」：康熙本 PDF 218 同；按五鼠遁庚日未时为癸未。说明文明言「四课丁壬乙庚天合」，是作者为取天合设课，原书如此，照录'),
+    10663: (None, '末柱「乙未」：康熙本 PDF 218 同；按五鼠遁庚日未时为癸未。说明文明言「四课丁壬乙庚天合」，是作者为取天合设课，原书不误，不改（已看 docx、康熙本 PDF 218）'),
     10750: (None, '「己巳水」：己巳纳音大林木，据纳音当作木'),
     10792: (None, '「辛未木」：辛未纳音路旁土，据纳音当作土；年辛未而月乙卯，按五虎遁辛年卯月为辛卯，不合。无从核定（康熙本该页 PDF 216–217 未能逐柱辨清）'),
     10807: (None, '日丙午而时丙午，按五鼠遁丙日午时为甲午；说明文取「三丙」，是作者设课，原书如此'),
