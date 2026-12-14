@@ -7,7 +7,7 @@
   本脚本只给它补人读版 B082-xiangfa.txt 并一起自检。
 - 自检：各表格数、七局属性顺序、五色气旺动绝与 B080 长生表互核、四季忌色与五色得地／四季纹互核、
   掌纹编号与叶号、十二神煞与决病死生条数、四神宫地支、九州扇区与色名、禽兽三十一形、
-  逐页覆盖表（books/B082.md 第二节）45 行与影印页码、叶号连续。任何一项不过即退出码 1。
+  逐页覆盖表（books/B082.md 第二节）45 行与影印页码、叶号连续；疑误表 yiwu.md 编号连续、结论五类、统计相符。任何一项不过即退出码 1。
 AI 录入整理；创始人 2026-12-06 授权默认审定。
 """
 import json, re, sys
@@ -155,6 +155,9 @@ for tid, t in out['tables'].items():
 (DATA / 'B082-biao.txt').write_text('\n'.join(txt), encoding='utf-8', newline='\n')
 
 xf = json.loads((DATA / 'B082-xiangfa.json').read_text(encoding='utf-8'))
+# 共用脚本 b082.py 写的 source 还说「存疑字见知识库」；疑误已核定，改指 yiwu.md（只改这一句，表内容不动）
+xf['source'] = xf['source'].replace('存疑字见知识库', '疑误逐条结论见 docs/sources/books/B082/yiwu.md')
+(DATA / 'B082-xiangfa.json').write_text(json.dumps(xf, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
 t2 = [xf['source'], '', '【七局形色】' + xf['qiju_xingse']['desc']]
 for k, v in xf['qiju_xingse']['table'].items():
     t2.append(f'  {k}形：' + '｜'.join(f'{a}＝{b}' for a, b in v.items()))
@@ -209,7 +212,7 @@ for r in tables['T35']['rows']:
     else:
         j = r['绝'][:3]
         print(f'  ！ {r["色气"]} 原文绝在「{j}」不成三合：土随水绝{cs["壬"]["绝"]}、随火（B080 戊同丙）绝{cs["戊"]["绝"]}；'
-              f'含巳不含亥，疑「巳酉丑」讹倒（两说并存，yiwu Y47）')
+              f'含巳不含亥，疑「巳酉丑」讹倒（两说并存，yiwu Y45）')
 
 print('五、四季忌色（书内三处互核）')
 KE = {'春': '白', '夏': '黑', '秋': '赤', '冬': '黄'}  # 克我之色：金克木、水克火、火克金、土克水
@@ -231,7 +234,7 @@ COL = set('青赤黄白黑紫碧')
 for r in tables['T36']['rows']:
     if r['州'] == '—':
         continue
-    seg = re.findall(r'([青赤黄白黑紫碧])(?:色|润)', r['各色断语（核定后）'])
+    seg = re.findall(r'([青赤黄白黑紫碧])(?:色|润)\s*→', r['各色断语（核定后）'])  # 只数「X色 →」起头的断语，不数括注里的「属黄色」
     ok(seg and set(seg) <= COL and len(seg) == len(set(seg)), f'{r["州"]} 色名 {"".join(seg)} 合法、不重')
 
 print('七、逐页覆盖表（books/B082.md 第二节）')
@@ -249,6 +252,19 @@ for r in rows:
 for k, n in (('提要', 2), ('卷上', 25), ('卷中', 35), ('卷下', 24)):
     ok(leaves[k] == list(range(1, n + 1)), f'{k} 叶1–{n} 连续（版心逐框看过）')
 ok(sum(len(v) for v in leaves.values()) == 86, '正文叶数 2＋25＋35＋24＝86；另书衣 3 框、末框空白 1，合 90 框＝45 页×2')
+
+print('八、疑误核定（books/B082/yiwu.md）')
+yl = (ROOT / 'docs/sources/books/B082/yiwu.md').read_text(encoding='utf-8').splitlines()
+yrows = [cells(l) for l in yl if re.match(r'^\| Y\d\d \|', l)]
+ok([r[0] for r in yrows] == [f'Y{n:02d}' for n in range(1, len(yrows) + 1)], f'编号 Y01–Y{len(yrows):02d} 连续，共 {len(yrows)} 条')
+KINDS = ('据原图认定', '据本书他处定', '文意已通非误', '两说并存', '无从核定')
+ok(all(r[4] in KINDS for r in yrows), '每条结论都是五类之一（无「照录」「待核」）')
+stat = {cells(l)[0]: int(cells(l)[1]) for l in yl if re.match(r'^\| (据|文意|两说|无从)', l)}
+cnt2 = Counter(r[4] for r in yrows)
+ok(all(stat.get(k) == cnt2[k] for k in KINDS) and sum(stat.values()) == len(yrows), f'统计表与逐条点数一致：{dict(cnt2)}')
+refs = set(re.findall(r'yiwu (Y\d\d)', '\n'.join(lines)))
+ok(refs <= {r[0] for r in yrows}, f'知识库引用的 {len(refs)} 个 yiwu 编号都存在')
+ok(not re.search(r'存疑 p\d{3}|字小／存疑|照录待|待人工', '\n'.join(lines)), '知识库正文不再有「存疑 pNNN」「照录待…」空白')
 
 print(('全部通过' if not fail else f'不通过 {len(fail)} 项'), f'；表 {len(out["tables"])} 张、行 {sum(len(t["rows"]) for t in out["tables"].values())}')
 sys.exit(1 if fail else 0)
