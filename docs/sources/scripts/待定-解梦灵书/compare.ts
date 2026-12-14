@@ -11,6 +11,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { dayFacts, judge, type DayFacts } from '../../../../apps/huangli/server/yuxiaji';
+import { zongheOf } from '../../../../apps/huangli/server/zonghe';
+import { TIERS, type ZongTier } from '../../../../apps/huangli/src/domain/almanacShared';
 
 const ROOT = resolve(__dirname, '../../../..');
 const Z = JSON.parse(readFileSync(resolve(ROOT, 'docs/sources/data/待定-解梦灵书-zeri.json'), 'utf8'));
@@ -143,6 +145,81 @@ listDiff('架屋→竖柱 表对表', 'jiawu', 'shuzhu');
 
 rev('现行龙神会日、灵书不列→乘船', (j) => j.ji.some((x) => x.includes('龙神')), (f) => (T.longshen.cells[lm(f)] as number[]).includes(f.lunarDay), 'xingchuan');
 rev('现行长短星、灵书不列→签约', (j) => j.ji.some((x) => x.includes('长短星')), (f) => [...T.changxing.cells[lm(f)], ...T.duanxing.cells[lm(f)]].includes(f.lunarDay), 'qiyue');
+
+// ---------------- 综合等级（App 用户看到的等级）：11 条候选「若采纳」逐日重算，2025–2028
+// 口径：server/zonghe.ts zongheOf（家庭不填资料）；时辰封顶「平」、剃胎头另判等 almanac.ts zongOf 的后处理不计（两边同样作用，只可能把差数压小）。
+// shortcut: 「降一等」照 zonghe.ts 的 down（凶、大凶不再降）在 zongheOf 结果上加，若将来规则写进 zongheOf 内部（在相主扶山升等之前）个别日子可能差一等。
+const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平') ? TIERS[TIERS.indexOf(t) + 1] : t);
+const ZCACHE = new Map<string, ZongTier>();
+const zBase = (ev: Parameters<typeof judge>[0], f: DayFacts) => {
+  const k = `${ev}|${f.date}`;
+  if (!ZCACHE.has(k)) ZCACHE.set(k, zongheOf(f.date, ev, judge(ev, f.date, undefined, f).level, f).tier);
+  return ZCACHE.get(k)!;
+};
+type Lv = '忌' | '吉' | '上吉';
+/** 若采纳：hit 日降一等（提醒方案综合等级不变，计 0，另报若改降一等的变动）。 */
+function zDown(tag: string, ev: Parameters<typeof judge>[0], hit: Pick) {
+  let n = 0, chg = 0;
+  const by: Record<string, number> = {};
+  for (const f of days) {
+    if (!hit(f)) continue;
+    n++;
+    const a = zBase(ev, f), b = down(a);
+    if (a !== b) { chg++; by[`${a}→${b}`] = (by[`${a}→${b}`] ?? 0) + 1; }
+  }
+  rows.push({ tag: `综合｜${tag}`, ev, hit: n, ifNote: 0, ifDown: chg, by: Object.entries(by).map(([k, v]) => `${k}:${v}`) });
+}
+/** 若采纳：改《玉匣记》那一票的专项等级（newLevel 返回 null 表示不变），重算综合。 */
+function zLevel(tag: string, ev: Parameters<typeof judge>[0], newLevel: (f: DayFacts, j: ReturnType<typeof judge>) => Lv | null) {
+  let n = 0, chg = 0, up = 0, dn = 0;
+  const by: Record<string, number> = {};
+  for (const f of days) {
+    const j = judge(ev, f.date, undefined, f);
+    const lv = newLevel(f, j);
+    if (!lv || lv === j.level) continue;
+    n++;
+    const a = zBase(ev, f), b = zongheOf(f.date, ev, lv, f).tier;
+    if (a !== b) { chg++; TIERS.indexOf(b) < TIERS.indexOf(a) ? up++ : dn++; by[`${a}→${b}`] = (by[`${a}→${b}`] ?? 0) + 1; }
+  }
+  rows.push({ tag: `综合｜${tag}`, ev, levelChanged: n, zChanged: chg, up, down: dn, by: Object.entries(by).map(([k, v]) => `${k}:${v}`) });
+}
+const ZHAIBU: Pick = (f) => (f.lunarMonthDays === 30 ? [3, 11, 19, 27] : [2, 10, 18, 26]).includes(f.lunarDay);
+const SHOU: Pick = (f) => T.choushou.cells[M12[f.monthNo - 1]] === f.zhi;
+const KONG: Pick = (f) => [...T.dakong.cells[lm(f)], ...T.xiaokong.cells[lm(f)]].includes(f.lunarDay);
+zDown('LS-01 債不日→借出钱款', 'jiechu', ZHAIBU);
+zDown('LS-02 債不日→分家', 'fenjia', ZHAIBU);
+zDown('LS-03 赤口→签约', 'qiyue', (f) => (T.chikou.cells[lm(f)] as number[]).includes(f.lunarDay));
+zDown('LS-04 荒蕪→签约', 'qiyue', (f) => T.huangwu.cells[M12[f.monthNo - 1]] === f.zhi);
+zDown('LS-05 大小空亡→签约', 'qiyue', KONG);
+zDown('LS-06 大小空亡→开业', 'kaiye', KONG);
+for (const ev of ['maoniu', 'maima', 'maizhu', 'maiqin'] as const) zDown(`LS-07 六畜瘦日→${ev}`, ev, SHOU);
+zDown('LS-08 洗頭凶日→洗头沐浴', 'muyu', (f) => XITOU_BAD.has(T.xitou.cells[String(f.lunarDay)]));
+// LS-09 龙神日换成灵书：灵书有、现行无的非忌日改忌；现行有、灵书无且龙神是唯一忌因的改吉
+const LSD: Pick = (f) => (T.longshen.cells[lm(f)] as number[]).includes(f.lunarDay);
+zLevel('LS-09 龍神日照灵书→乘船', 'xingchuan', (f, j) => {
+  const cur = j.ji.some((x) => x.includes('龙神'));
+  if (LSD(f) && !cur && j.level !== '忌') return '忌';
+  if (!LSD(f) && cur && j.ji.length === 1) return '吉';
+  return null;
+});
+// LS-10 长星六月照灵书初九：六月初九非忌改忌；六月初十长短星是唯一忌因的改吉
+for (const ev of ['qiyue', 'shoucai', 'caiyi'] as const)
+  zLevel(`LS-10 長星六月初九→${ev}`, ev, (f, j) => {
+    if (Math.abs(f.lunarMonth) !== 6) return null;
+    if (f.lunarDay === 9 && j.level !== '忌') return '忌';
+    if (f.lunarDay === 10 && j.ji.length === 1 && j.ji[0].includes('长短星')) return '吉';
+    return null;
+  });
+// LS-11 照灵书改吉日表（那一票）：灵书吉而现行只因不在之列忌的改吉；现行吉而灵书不列的改忌
+const inList = (l: Pick): ((f: DayFacts, j: ReturnType<typeof judge>) => Lv | null) => (f, j) =>
+  l(f) && j.level === '忌' && j.ji.every((x) => x.includes('之列')) ? '吉' : !l(f) && j.level !== '忌' ? '忌' : null;
+zLevel('LS-11 逐月出行吉日→出行', 'chuxing', inList(byMonth('chuxing')));
+zLevel('LS-11 逐月行船吉日→乘船', 'xingchuan', inList(byMonth('xingchuan')));
+// 同名吉日表只换干支差（现行并入修井、造曲的不算异文：穿井、造酒不改）
+const swapGz = (onlyL: string[], onlyC: string[]) => (f: DayFacts, j: ReturnType<typeof judge>): Lv | null =>
+  onlyL.includes(f.ganzhi) && j.level === '忌' && j.ji.every((x) => x.includes('之列')) ? '吉' : onlyC.includes(f.ganzhi) && j.level !== '忌' ? '忌' : null;
+for (const r of rows.filter((x) => String(x.tag).includes('表对表') && !/穿井|造酒/.test(String(x.tag))))
+  zLevel(`LS-11 ${String(r.tag).replace(/ 表对表.*/, '')}`, r.ev as Parameters<typeof judge>[0], swapGz(r.onlyLingshu as string[], r.onlyCurrent as string[]));
 
 if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 1));
 else for (const r of rows) console.log(Object.entries(r).map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(',') : v}`).join('  '));

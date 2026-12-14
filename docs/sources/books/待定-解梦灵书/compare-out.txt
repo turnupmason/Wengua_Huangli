@@ -54,3 +54,27 @@ tag=修造動土→动土 表对表  ev=dongtu  onlyLingshu=戊午  onlyCurrent=
 tag=架屋→竖柱 表对表  ev=shuzhu  onlyLingshu=甲子,乙丑,己巳,壬申,癸酉,乙亥,戊子,庚寅,乙未,丁酉,庚子,壬寅,癸卯,甲辰,乙巳,壬子,癸丑,乙卯,庚申  onlyCurrent=己亥,戊申,丙寅  up=234  down=55
 tag=现行龙神会日、灵书不列→乘船  ev=xingchuan  curOnly=28  onlyReason=2  ex=2026-10-17（农历9月8）,2027-10-07（农历9月8）
 tag=现行长短星、灵书不列→签约  ev=qiyue  curOnly=5  onlyReason=0  ex=
+tag=综合｜LS-01 債不日→借出钱款  ev=jiechu  hit=198  ifNote=0  ifDown=24  by=平→凶:19,次吉→平:4,上吉→次吉:1
+tag=综合｜LS-02 債不日→分家  ev=fenjia  hit=198  ifNote=0  ifDown=15  by=次吉→平:13,上吉→次吉:2
+tag=综合｜LS-03 赤口→签约  ev=qiyue  hit=244  ifNote=0  ifDown=71  by=平→凶:58,上吉→次吉:13
+tag=综合｜LS-04 荒蕪→签约  ev=qiyue  hit=122  ifNote=0  ifDown=0  by=
+tag=综合｜LS-05 大小空亡→签约  ev=qiyue  hit=375  ifNote=0  ifDown=89  by=上吉→次吉:25,次吉→平:2,平→凶:62
+tag=综合｜LS-06 大小空亡→开业  ev=kaiye  hit=375  ifNote=0  ifDown=54  by=平→凶:38,上吉→次吉:14,次吉→平:2
+tag=综合｜LS-07 六畜瘦日→maoniu  ev=maoniu  hit=118  ifNote=0  ifDown=2  by=平→凶:2
+tag=综合｜LS-07 六畜瘦日→maima  ev=maima  hit=118  ifNote=0  ifDown=3  by=平→凶:3
+tag=综合｜LS-07 六畜瘦日→maizhu  ev=maizhu  hit=118  ifNote=0  ifDown=0  by=
+tag=综合｜LS-07 六畜瘦日→maiqin  ev=maiqin  hit=118  ifNote=0  ifDown=3  by=平→凶:3
+tag=综合｜LS-08 洗頭凶日→洗头沐浴  ev=muyu  hit=765  ifNote=0  ifDown=239  by=上吉→次吉:66,平→凶:134,次吉→平:39
+tag=综合｜LS-09 龍神日照灵书→乘船  ev=xingchuan  levelChanged=4  zChanged=4  up=2  down=2  by=上吉→平:1,平→上吉:1,次吉→凶:1,大凶→凶:1
+tag=综合｜LS-10 長星六月初九→qiyue  ev=qiyue  levelChanged=2  zChanged=2  up=0  down=2  by=上吉→平:1,凶→大凶:1
+tag=综合｜LS-10 長星六月初九→shoucai  ev=shoucai  levelChanged=0  zChanged=0  up=0  down=0  by=
+tag=综合｜LS-10 長星六月初九→caiyi  ev=caiyi  levelChanged=6  zChanged=4  up=1  down=3  by=平→上吉:1,次吉→凶:1,凶→大凶:2
+tag=综合｜LS-11 逐月出行吉日→出行  ev=chuxing  levelChanged=363  zChanged=217  up=10  down=207  by=凶→大凶:82,平→凶:33,上吉→平:60,次吉→凶:32,平→上吉:7,凶→平:3
+tag=综合｜LS-11 逐月行船吉日→乘船  ev=xingchuan  levelChanged=248  zChanged=191  up=10  down=181  by=次吉→凶:91,凶→次吉:8,凶→大凶:62,平→凶:26,上吉→平:2,平→上吉:2
+tag=综合｜LS-11 立契交易  ev=qiyue  levelChanged=19  zChanged=7  up=0  down=7  by=平→凶:4,上吉→平:3
+tag=综合｜LS-11 蓋屋  ev=gaiwu  levelChanged=100  zChanged=63  up=32  down=31  by=次吉→凶:22,凶→次吉:18,大凶→凶:12,上吉→平:2,凶→平:1,凶→大凶:7,平→上吉:1
+tag=综合｜LS-11 拆屋  ev=chaiwu  levelChanged=427  zChanged=314  up=63  down=251  by=凶→大凶:68,平→凶:27,凶→平:12,次吉→凶:152,凶→次吉:41,大凶→凶:10,上吉→平:4
+tag=综合｜LS-11 出財放債  ev=jiechu  levelChanged=96  zChanged=65  up=23  down=42  by=大凶→凶:9,凶→次吉:7,次吉→凶:12,凶→大凶:11,上吉→平:8,凶→平:4,平→凶:11,平→上吉:3
+tag=综合｜LS-11 納財  ev=shoucai  levelChanged=87  zChanged=71  up=32  down=39  by=凶→大凶:12,平→上吉:11,凶→次吉:4,次吉→凶:8,平→凶:6,上吉→平:13,凶→平:10,大凶→凶:7
+tag=综合｜LS-11 修造動土→动土  ev=dongtu  levelChanged=0  zChanged=0  up=0  down=0  by=
+tag=综合｜LS-11 架屋→竖柱  ev=shuzhu  levelChanged=289  zChanged=203  up=163  down=40  by=凶→平:42,凶→次吉:23,平→上吉:48,大凶→凶:50,上吉→平:18,次吉→凶:13,凶→大凶:7,平→凶:2
