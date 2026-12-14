@@ -3,15 +3,15 @@
 #   （pymupdf 装在用户目录，不能用 -I；书文件在创始人本机，不进 Git；输出图不进 Git）
 # 渲染范围：
 #   B078《崇正辟谬永吉通书》卷一 PDF 第 5–7 页（每页一对开，L＝左半、R＝右半；书页 9＝5L，10＝6R，11＝6L，12＝7R）
-#   B014《精订选择求真》卷一 PDF 第 17–23 页（书页 032＝17R，033＝17L，034＝18R，035＝18L……044＝23R，045＝23L）＋目录 PDF 第 4 页（4L＝书页007）
-#   B014 竹林书局本《选择求真全书》PDF 第 12–16 页（12R 起「造命千金歌」，14L 歌止第 36 句，16R 起「星神分辨」；sha256 b881b1a2…2d28）
+#   B014《精订选择求真》卷一 PDF 第 17–24 页（书页 032＝17R，033＝17L，034＝18R，035＝18L……044＝23R，045＝23L，047＝24L 末八句引文）＋目录 PDF 第 4 页（4L＝书页007）
+#   B014 竹林书局本《选择求真全书》PDF 第 12–16 页（12R 起「造命千金歌」，14L 歌文正段止第 36 句，16R 起「星神分辨」，16L 引第 37–44 句；sha256 b881b1a2…2d28）
 # AI 录入整理；创始人 2026-12-06 授权默认审定。
 import glob, sys
 import pymupdf as fitz
 
 REC = '/Users/masonliu/Desktop/Mac数据/Huangli/Recorded'  # 创始人本机（原 Windows：Desktop\Huangli\Recorded\）
 ZHULIN = '/Users/masonliu/Desktop/Mac数据/Downloads里的书/胡晖《选择求真全书》竹林书局版175页双面.pdf'
-JOBS = [('b078', '*永吉通书*.pdf', range(4, 7), 110), ('b014', '*选择求真*.pdf', [3] + list(range(16, 23)), 100), ('zhulin', ZHULIN, range(11, 16), 120)]
+JOBS = [('b078', '*永吉通书*.pdf', range(4, 7), 110), ('b014', '*选择求真*.pdf', [3] + list(range(16, 24)), 100), ('zhulin', ZHULIN, range(11, 16), 120)]
 
 
 def main(out):
