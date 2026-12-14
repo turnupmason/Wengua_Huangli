@@ -18,15 +18,16 @@ const jqDays = (name) => days.filter((s) => L(s).getJieQi() === name);
 const near = (name, k) => new Set(jqDays(name).flatMap((s) => Array.from({ length: 2 * k + 1 }, (_, i) => ymd(s.next(i - k)))));
 
 const out = {};
+out['C07／C13 四年总日数（每天都有的提示、资料）'] = days.length;
 // C01 伐木：现行 notes 在节气月寅至戌（monthNo<10）都引《四民月令》「正月至六月不可伐」；申酉戌三个月本书并不禁伐
 out['C01 伐木提示在申酉戌月误引本书（天）'] = count((s) => '申酉戌'.includes(L(s).getMonthZhi()));
 out['C01 伐木提示寅至未月（本书确禁，天）'] = count((s) => '寅卯辰巳午未'.includes(L(s).getMonthZhi()));
 out['C01 十一月（子月）本书说可伐、现行无提示（天）'] = count((s) => L(s).getMonthZhi() === '子');
 // C06 种瓜宜戊辰：现行栽种表无戊辰
 out['C06 戊辰日（天）'] = count((s) => L(s).getDayInGanZhi() === '戊辰');
-// C12 二分二至前后各五日分寝（春分、夏至、冬至；本书无秋分）
+// C10 求子：二分二至前后各五日分寝（春分、夏至、冬至；本书无秋分）
 const qin = new Set([...near('春分', 5), ...near('夏至', 5), ...near('冬至', 5)]);
-out['C12 春分夏至冬至前后各五日（天）'] = count((s) => qin.has(ymd(s)));
+out['C10 春分夏至冬至前后各五日（天）'] = count((s) => qin.has(ymd(s)));
 // C04/C05 社日与次日、夏至次日
 const she = days.filter((s) => L(s).getOtherFestivals().some((n) => n === '春社' || n === '秋社'));
 out['C04 春社秋社（天）'] = she.length;

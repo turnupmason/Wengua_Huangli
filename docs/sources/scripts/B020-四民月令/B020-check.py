@@ -51,7 +51,7 @@ EVID = {23: ('十二月', '可以合注藥'), 33: ('正月', '自是月'), 64: (
         84: ('正月', '必躬親絜敬'), 94: ('二月', '祠太社之日'), 109: ('正月', '絜敬'), 120: ('十一月', '脩刺賀')}
 need = {n['no'] for n in jj['jiaoji'] if n['benshu']}
 ok('「据本书某章」的校记都列了核对字句', need == set(EVID), str(sorted(need ^ set(EVID))))
-docx = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r'C:\Users\wtmas\Desktop\Huangli\Recorded\四民月令.docx')
+docx = Path(sys.argv[1]) if len(sys.argv) > 1 else next((p for p in map(Path, ['/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/四民月令.docx', r'C:\Users\wtmas\Desktop\Huangli\Recorded\四民月令.docx']) if p.exists()), Path('四民月令.docx'))
 if docx.exists():
     xml = zipfile.ZipFile(docx).read('word/document.xml').decode('utf8')
     ps = re.findall(r'<w:p[ >](?:(?!<w:p[ >]).)*?</w:p>|<w:p [^>]*/>', xml, re.S)

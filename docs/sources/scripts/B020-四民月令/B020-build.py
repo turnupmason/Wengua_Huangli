@@ -1,6 +1,6 @@
 # B020《四民月令》（东汉崔寔；交付本为近人辑佚本 docx）逐段录文 → 机读表、段表、校记核定、知识库稿。
 # 运行（仓库根目录）：python -X utf8 -P -E "docs/sources/scripts/B020-四民月令/B020-build.py" [docx 路径]
-#   默认 docx：C:\Users\wtmas\Desktop\Huangli\Recorded\四民月令.docx（创始人本机，不进 Git）
+#   默认 docx：Mac 副本 /Users/masonliu/Desktop/Mac数据/Huangli/Recorded/四民月令.docx，或 Windows C:\Users\wtmas\Desktop\Huangli\Recorded\四民月令.docx（创始人本机，不进 Git）
 # 输出：docs/sources/data/B020-yueling.json/.txt   逐月事项（每条：段号、月、原文短句、类别、时间条件）
 #       docs/sources/data/B020-jiaoji.json/.txt    辑本校记 128 条＋本书自相出入，逐条结论
 #       docs/sources/books/B020/duanbiao.md         逐段覆盖表（181 个 <w:p>）
@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parents[4]
-DOCX = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r'C:\Users\wtmas\Desktop\Huangli\Recorded\四民月令.docx')
+DOCX = Path(sys.argv[1]) if len(sys.argv) > 1 else next((p for p in map(Path, ['/Users/masonliu/Desktop/Mac数据/Huangli/Recorded/四民月令.docx', r'C:\Users\wtmas\Desktop\Huangli\Recorded\四民月令.docx']) if p.exists()), Path('四民月令.docx'))
 SHA = 'c93ce6a9f484738f41d01048eed12ffbfa63d3d47df0bc9c44b59004f44ae556'
 REVIEW = 'AI 录入整理；创始人 2026-12-06 授权默认审定'
 SRC = '《四民月令》（东汉崔寔撰；近人以《玉烛宝典》为底本的辑佚本，辑者见 books/B020.md 第一节）；交付文件 四民月令.docx'
