@@ -5,7 +5,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest, oftenOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
-import { bjLocal } from '../src/domain/almanacShared';
+import { bjLocal, workOffset } from '../src/domain/almanacShared';
 import { toFanFor } from '../src/domain/fanti';
 import { explainChongSha } from '../src/domain/leafExplain';
 import { festLead, leafSummary, leafTags, noTravel } from '../src/domain/plain';
@@ -49,6 +49,17 @@ beforeEach(() => {
   server();
 });
 afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
+
+it('跨时区分享提示指向右上角的字号菜单', async () => {
+  const original = location.href;
+  try {
+    history.replaceState(null, '', `#/today?d=${NOW}&off=${workOffset(NOW) === 480 ? 0 : 480}`);
+    const r = await page(NOW);
+    expect(txt(r, '.today-note')).toContain('右上角「字号」，更改办事地时区');
+  } finally {
+    history.replaceState(null, '', original);
+  }
+});
 
 const TIGER: Jia = { name: '我', single: true, sex: '男', birth: '1998-05-16' };
 const BAMA: Jia = { name: '爸妈家', birth: '1974-05-02', nvBirth: '1976-08-09', lead: '丈夫', shan: '子' };

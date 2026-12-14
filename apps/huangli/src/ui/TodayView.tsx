@@ -352,7 +352,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
       {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
       {!leafFirst && oftenRow}
       <div className="today-main">
-        {showZone && <p className="today-note" role="status">分享时按 {utcLabel(Number(off))} 排时辰。{Number(off) !== workOffset(date) ? `此处按 ${utcLabel(workOffset(date))} 重排，结果可能不同。可在右上角 Aa 更换办事地。` : '这里使用相同的时差。'}家庭资料不会随链接传送。</p>}
+        {showZone && <p className="today-note" role="status">分享时按 {utcLabel(Number(off))} 排时辰。{Number(off) !== workOffset(date) ? `此处按 ${utcLabel(workOffset(date))} 重排，结果可能不同。可点右上角「字号」，更改办事地时区。` : '这里使用相同的时差。'}家庭资料不会随链接传送。</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
           {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
