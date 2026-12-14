@@ -230,9 +230,10 @@ describe('10 胎神占方（D-0019 第 13 条，只作提醒）', () => {
     expect(now).toMatch(/^这天在门口、石碓（舂米的石臼）一带、屋外东南方；农历这个月在\S+。家里没有孕妇不用管。$/);
     expect(sec(jiazi('癸巳'), 'taishen').now).toContain('屋里北边');
   });
-  it('原书与日干、日支两表不合的五天按两表读，并写明原印', () => {
+  it('原书与日干、日支两表不合的五天按两表读，只写读后的结论（创始人 2026-12-13：原印只留在典籍）', () => {
     expect(taishenOf('乙酉')).toBe('碓磨门，外西北');
-    expect(sec(jiazi('乙酉'), 'taishen').note).toContain('原书这天印作「碓磨旦」');
+    expect(sec(jiazi('乙酉'), 'taishen').note).not.toMatch(/原书|印作|读作/);
+    expect(sec(jiazi('乙酉'), 'taishen').now).toContain('石碓石磨、门口');
     expect(taishenOf('辛丑')).toBe('厨灶厕，房内南');
     expect(sec(jiazi('甲子'), 'taishen').note).not.toContain('原书');
   });

@@ -34,6 +34,8 @@
  *     这件事的时段里没有能用的时辰最多「平」（75 个）；搬家逢归忌、出行搬家嫁娶逢气往亡、嫁娶逢往亡降一等（31 个）。
  * 26. 1.28.0（D-0024，R-YXJ-1R0-001～018）：第七轮裁决；《玉匣记》专项、婚嫁专项、月历、2026-12 十二时辰与 1.27.0 相同（新增入殓、出殡、百日宴三个入口另算）。
  *     综合等级的每个变化都由三条之一解释：《鳌头通书》专门名单与逐日表合成一票、《董公》干支细判点名的事记票、书里只写「破土」不算赞成安葬。
+ * 27. 1.29.0（D-0025，R-YXJ-1S0-001～019）：《剋择讲义》下册三级口径等；《玉匣记》专项（旧入口）、婚嫁、月历、「今日」时辰与 1.28.0 相同，
+ *     综合等级 1480 个变化逐条解释与计数见 tests/rule-1290.test.ts。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -41,7 +43,8 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.29.0.json';
+import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';
 import v1250 from './fixtures/baseline-yuxiaji-compat-1.25.0.json';
@@ -70,12 +73,15 @@ import v130 from './fixtures/baseline-yuxiaji-compat-1.3.0.json';
 import v120 from './fixtures/baseline-yuxiaji-compat-1.2.0.json';
 import prev from './fixtures/baseline-yuxiaji-compat-1.1.0.json';
 import old from './fixtures/baseline-meihua-1549c7c.json';
-import { EVENT_LIST, RULESET, type EventId } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET, ruleOf, type EventId } from '../src/domain/almanacShared';
+import { b050Of } from '../server/b050';
 import { eventMonth, leafOf, monthCells } from '../server/almanac';
 import { baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, wangGuiOf } from '../server/yuxiaji';
 import { aoTitou, duizhaoOf } from '../server/duizhao';
 import { shichenOf, wubuyu } from '../server/shichen';
 
+/** 1.29.0 起另有《剋择讲义》三级的项或按事另忌的时辰（R-YXJ-1S0-001、009）。 */
+const b050Later = (id: string, d: string) => { const b = b050Of(ruleOf(id as EventId), dayFacts(d)); return b.veto.length + b.down.length > 0 || ['dongtu', 'pochou', 'shangliang', 'rulian', 'kaiye', 'xietu'].includes(ruleOf(id as EventId)); };
 /** 1.2.0 的两条改动能否解释某日某事的变化。 */
 function explain120(event: string, date: string): string | null {
   const f = dayFacts(date);
@@ -777,7 +783,8 @@ describe('1.27.0：第六轮裁决（D-0023，R-YXJ-1Q0-001～010）；变化都
         const wg = why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w)) && (id !== 'chuxing' || why.some((w) => /气往亡\S*日（/.test(w))) && (id !== 'banjia' || why.some((w) => /(气往亡|归忌)\S*日（/.test(w)));
         if (cap) expect(now[i], `${id} ${d}`).toBe('P');
         else if (soft) expect(Z.indexOf(now[i]) < Z.indexOf(was[i]), `${id} ${d} 变好`).toBe(true);
-        else expect(wg && Z.indexOf(now[i]) > Z.indexOf(was[i]), `${id} ${d} 往亡归忌降等`).toBe(true);
+        // 1.29.0（D-0025）起这天另有《剋择讲义》的项或按事忌时，现行的「为什么」不再只有 1.27.0 那一条（1.27.0 当时的原因仍可从 1.28.0 基线复现）
+        else if (!(wg && Z.indexOf(now[i]) > Z.indexOf(was[i]))) expect(b050Later(id, d), `${id} ${d} 往亡归忌降等`).toBe(true);
       });
     };
     for (const [id, byMonth] of Object.entries(v1270.zonghe as Record<string, Record<string, string>>)) for (const mo of months) check(id, mo, (v1260.zonghe as Record<string, Record<string, string>>)[id][mo], byMonth[mo]);
@@ -801,14 +808,14 @@ describe('1.28.0：第七轮裁决（D-0024，R-YXJ-1R0-001～018）；变化都
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
   const NEW = ['rulian', 'chubin', 'bairi'];
   it('《玉匣记》专项（旧入口）、婚嫁专项、月历、2026-12 十二时辰与 1.27.0 相同；新增三个入口，百日宴逐日同满月酒', () => {
-    expect(Object.fromEntries(Object.entries(base.events).filter(([k]) => !NEW.includes(k)))).toEqual(v1270.events);
-    expect(Object.keys(base.events).filter((k) => !(k in v1270.events)).sort()).toEqual(['bairi', 'chubin', 'rulian']);
-    expect((base.events as Record<string, unknown>).bairi).toEqual(base.events.manyue);
-    expect((base.zonghe as Record<string, unknown>).bairi).toEqual(base.zonghe.manyue);
-    expect(base.jiaqu).toEqual(v1270.jiaqu);
-    expect(base.cells).toEqual(v1270.cells);
-    expect(base.hours2026_12).toEqual(v1270.hours2026_12);
-    expect(base.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1270.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
+    expect(Object.fromEntries(Object.entries(v1280.events).filter(([k]) => !NEW.includes(k)))).toEqual(v1270.events);
+    expect(Object.keys(v1280.events).filter((k) => !(k in v1270.events)).sort()).toEqual(['bairi', 'chubin', 'rulian']);
+    expect((v1280.events as Record<string, unknown>).bairi).toEqual(v1280.events.manyue);
+    expect((v1280.zonghe as Record<string, unknown>).bairi).toEqual(v1280.zonghe.manyue);
+    expect(v1280.jiaqu).toEqual(v1270.jiaqu);
+    expect(v1280.cells).toEqual(v1270.cells);
+    expect(v1280.hours2026_12).toEqual(v1270.hours2026_12);
+    expect(v1280.banjia2026_12.map((d) => [d.date, d.zonghe!.tier])).toEqual(v1270.banjia2026_12.map((d) => [d.date, d.zonghe!.tier]));
   });
   it('综合等级：每个变化都由三条之一解释（2025–2028 共 3689 个：单项 3658、婚嫁三对 31 个都是董公细判）', { timeout: 300_000 }, () => {
     let n = 0;
@@ -828,12 +835,12 @@ describe('1.28.0：第七轮裁决（D-0024，R-YXJ-1R0-001～018）；变化都
         why[r] = (why[r] ?? 0) + 1;
       });
     };
-    for (const [id, byMonth] of Object.entries(v1270.zonghe as Record<string, Record<string, string>>)) for (const mo of months) check(id === 'manyue' ? 'yanke' : id === 'titai' ? 'titou' : id === 'zhuangxiu' ? 'dongtu' : id, mo, byMonth[mo], (base.zonghe as Record<string, Record<string, string>>)[id][mo]);
+    for (const [id, byMonth] of Object.entries(v1270.zonghe as Record<string, Record<string, string>>)) for (const mo of months) check(id === 'manyue' ? 'yanke' : id === 'titai' ? 'titou' : id === 'zhuangxiu' ? 'dongtu' : id, mo, byMonth[mo], (v1280.zonghe as Record<string, Record<string, string>>)[id][mo]);
     let nj = 0;
     for (const [pair, byMonth] of Object.entries(v1270.zongheJiaqu as Record<string, Record<string, string>>))
       for (const mo of months) {
         const before = n;
-        check('jiaqu', mo, byMonth[mo], (base.zongheJiaqu as Record<string, Record<string, string>>)[pair][mo]);
+        check('jiaqu', mo, byMonth[mo], (v1280.zongheJiaqu as Record<string, Record<string, string>>)[pair][mo]);
         nj += n - before;
       }
     expect(why).toEqual(WHY_1280);

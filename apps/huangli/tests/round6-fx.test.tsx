@@ -67,7 +67,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         // 第三次回归 t2 新发现 2、3：升降一句已说的降等原因（归忌、妨翁姑、刑新人等）不在「要留意」再说一遍
-        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/：/, '，').replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut || /* fix16 B1-15：几条「时辰不要选」合成一句 */ (/时辰不要选\S时/.test(x.text) && text.includes('这天时辰不要选') && text.includes(`${/时辰不要选(\S)时/.exec(x.text)![1]}时（`)), `${at} ${x.text}`).toBe(true);
+        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：]*)：/, '$1，') /* 第十二轮回归 j1-8：「《剋择讲义》：」不改逗号 */.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut || /* fix16 B1-15：几条「时辰不要选」合成一句 */ (/时辰不要选\S时/.test(x.text) && text.includes('这天时辰不要选') && text.includes(`${/时辰不要选(\S)时/.exec(x.text)![1]}时（`)), `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
       expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);
@@ -150,8 +150,8 @@ describe('分享文字（E 区）', () => {
   it('E-29 推荐时辰和房子朝向相刑的，紧跟着说（不写坐山）', () => {
     const hours = [{ zhi: '戌', range: '19–21', verdict: '大吉', notes: ['刑破害注意：戌时与房子坐向（癸山）相刑（只提醒，不改等级）'] }] as never;
     expect(hourHeed(hours)).toBe('戌时和房子朝向相刑');
-    // 1.28.0：2027-01-14 董公细判记票后不宜，换同一家上吉的 2026-12-08
-    expect(shareText({ date: '2026-12-08', eventLabel: '搬家入宅', judged: day('banjia', '2026-12-08', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('；戌时和房子朝向相刑，只作提醒'); // fix15（w8 文字 12）：不再两层括号 // 第二次回归 C-15：推荐的好时辰不再叫人避开
+    // 1.28.0：2027-01-14 董公细判记票后不宜，换同一家上吉的 2026-12-08；1.29.0：12-08 逢《剋择讲义》入宅周堂值凶（《永吉》同说）不宜，换同一家次吉的 2026-12-17
+    expect(shareText({ date: '2026-12-17', eventLabel: '搬家入宅', judged: day('banjia', '2026-12-17', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('；戌时和房子朝向相刑，只作提醒'); // fix15（w8 文字 12）：不再两层括号 // 第二次回归 C-15：推荐的好时辰不再叫人避开
   });
   it('E-31 「排序参考」不进分享', () => {
     expect(shareText(opts('kaoshi', '2026-12-09', undefined, { gz: '丙子' }))).not.toContain('排序参考');

@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.28.0',
+  version: '1.29.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -48,7 +48,9 @@ export type EventId =
   // 1.25.0 新增（D-0021 第 13 点，R-YXJ-1O0-001）：室内装修＝动土的判定，只看日子、不按开山算
   | 'zhuangxiu'
   // 1.28.0 新增（D-0024 第 3、5 点，R-YXJ-1R0-003、005）：入殓、出殡（移柩）出《永吉通书》卷十三；百日宴沿用满月酒（宴客开席）的判定
-  | 'rulian' | 'chubin' | 'bairi';
+  | 'rulian' | 'chubin' | 'bairi'
+  // 1.29.0 新增（D-0025 第 17 点，R-YXJ-1S0-017）：拾骨（启攒）、立碑、安灵（安牌位）出《剋择讲义》第八、九期；修生基从「合寿木开生坟」拆出
+  | 'shigu' | 'libei' | 'anling' | 'shengji';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -131,7 +133,8 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'qinshe', label: '建鸡鸭舍' },
   { id: 'baochu', label: '孵小鸡鸭' },
   { id: 'pochou', label: '斩草破土（葬）' },
-  { id: 'shoumu', label: '合寿木开生坟' }, // 显示为「做寿材、修生基」（SHOW_LABEL）
+  { id: 'shoumu', label: '合寿木' }, // 显示为「做寿材」（SHOW_LABEL）；1.29.0 起修生基另为一件（D-0025 第 17 点）
+  { id: 'shengji', label: '开生坟' }, // 显示为「修生基」
   { id: 'suxiang', label: '雕塑神像' },
   { id: 'kaiguang', label: '神像开光' },
   { id: 'chuchong', label: '除白蚁灭鼠' },
@@ -164,6 +167,9 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'bairi', label: '百日宴' },
   { id: 'rulian', label: '入殓' },
   { id: 'chubin', label: '出殡（移柩）' },
+  { id: 'shigu', label: '拾骨（启攒）' },
+  { id: 'libei', label: '立碑' },
+  { id: 'anling', label: '安灵（安牌位）' },
 ];
 
 /**
@@ -173,7 +179,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
 /**
  * 只改显示的事项名（D-0022 第 39 点，Q-22：「合寿木开生坟」看不懂）：内部名、接口与基线照旧用古书名，页面、分享上显示这里的名字。
  */
-export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基' };
+export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
 export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
@@ -199,7 +205,7 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
   { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
-  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang'] },
+  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang', 'shigu', 'libei', 'anling', 'shengji'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
 ];
@@ -392,6 +398,8 @@ export interface AlmanacJudgedData {
   jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
   /** 海外（第六轮 O-06 按当地钟点判时段里能用的时辰）等级和按北京时间不同的那天：北京的等级、当地这件事时段里能用的钟点（第七轮 C1，只给页面说明）。 */
   tzDiff?: { bj: ZongTier; hours: string };
+  /** 当天回避（1.29.0，D-0025 第 18 点）：入殓、出殡、下葬那一刻哪些生年、岁数的人避开，出殡周堂值谁；只在师傅的日课单（专业版）上印。 */
+  huibi?: string[];
 }
 /**
  * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
@@ -436,6 +444,8 @@ export interface Zhu {
   shan?: string;
   /** 坟的坐山（只给安葬等葬事用；出日课造葬填，「我家」的房子坐山不用于葬事，1.20.0）。 */
   fen?: string;
+  /** 四维山（艮巽坤乾）的兼向（如「兼丑未」，坐的一侧是第二个字；1.29.0，D-0025 第 3 点）：出日课选了兼向的才有，管 shan 或 fen 里用到的那一个坐山。 */
+  jian?: string;
   /** 过世的人的生年干支（1.27.0，D-0023 第 6 点：丧事冲逝者降一等；gz 是主祭的人，冲主祭只提醒）。 */
   wang?: string;
   /** gz、nv 两格各是谁（「我家」的称呼，如丈夫、妻子、新郎、新娘；以妻子为主时换位）。只给页面用，服务器不收。 */
@@ -455,7 +465,7 @@ export function menXiang(shan: string): { dir: string; from: number; to: number 
 /** 「我家」资料的白话：丈夫（单身说「你」）属什么、妻子属什么、大门朝某方（创始人 2026-12-07：直接说人、不出干支）。 */
 const shuOf = (gz: string) => `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}`;
 export const zhuPlain = (z: Zhu, single = false, [a, b] = z.who ?? (single ? ['你', '你'] : ['丈夫', '妻子'])) => [z.gz && `${a}${shuOf(z.gz)}`, !single && z.nv && `${b}${shuOf(z.nv)}`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
-export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen || z.wang) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}${z.wang ? `~${z.wang}` : ''}` : '');
+export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen || z.wang) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}${z.jian ? `+${z.jian}` : ''}${z.wang ? `~${z.wang}` : ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
@@ -479,7 +489,7 @@ export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | '
   return ok.sort((a, b) => compareZonghe(as(a), as(b))).slice(0, 10);
 }
 /** 丧事不能等（1.26.0，D-0022 第 12 点）：安葬（出殡下葬）、斩草破土、成服戴孝按离今天最近的可用日子排先后，等级照标。 */
-export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rulian', 'chubin']);
+export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rulian', 'chubin', 'anling']);
 /**
  * 能用的时辰那一句（服务器 hourCaution）：「这天没有能用的时辰：…」「只有北京时间22时10分以后能用：…」「只有清早 5–7 点、夜里 9–11 点能用：…」。
  * 第一段是卡上要先说的那一句（lateHead）。
