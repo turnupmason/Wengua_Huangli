@@ -507,6 +507,8 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   const best = hrs(['大吉'], true);
   const bestDay = best.filter(isDayHour);
   const bestNight = best.filter((x) => !isDayHour(x));
+  const pastNight = isToday ? pastRecommendations(bestNight.map((zhi) => ({ zhi })), clock.h) : [];
+  const nightLabel = bestNight.every(isNightHour) ? '夜间' : bestNight.some(isNightHour) ? '清早、夜间' : '清早';
   // 第五轮 C-02：「最好」里有出远门要避开的，紧跟着说，不让只看第一屏的人正好挑这个时辰出门
   const farBad = (z?.hours ?? []).filter((h) => bestDay.includes(h.zhi) && h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
   const ok = hrs(['吉', '次吉'], true);
@@ -541,7 +543,17 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
           <HourClock hours={z.hours} now={isToday ? now : undefined} caption={<small>办事挑标「吉」的时辰，避开标「凶」的（不是说会出事）。这是通用时辰；要按某件事、按你家看，去「选日子」选那件事。</small>} />
           <dl className="zl-sum">
             {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{bestDay.join('、')}时{noFar ? '' /* fix16 A12a：这天不宜出远门，不再教出远门挑哪个时辰 */ : farPickSay(bestDay.map((zhi) => ({ zhi })), farBad, false, false, ok.filter((x) => isDayHour(x) && !(z?.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意')))).slice(0, 1))}</dd></div>}
-            {bestNight.length > 0 && <div className="is-ji is-night"><dt>{bestNight.every(isNightHour) ? '夜里还有' : '清早、夜里还有'}</dt><dd>{bestNight.join('、')}时</dd></div>}
+            {bestNight.length > 0 && (
+              <div className="is-ji is-night">
+                <dt>{nightLabel}大吉</dt>
+                <dd>{bestNight.map((zhi, i) => (
+                  <span key={zhi}>
+                    {i > 0 && '、'}<span className="alm-nw">{zhi}时</span>
+                    {pastNight.some((h) => h.zhi === zhi) && <span className="alm-nw">（已过）</span>}
+                  </span>
+                ))}</dd>
+              </div>
+            )}
             {ok.length > 0 && <div><dt>也可以</dt><dd>{ok.join('、')}时{(() => { const fb = ok.filter((x) => z.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意'))); return fb.length ? `（出远门避开${fb.join('、')}时）` /* fix16 A22（x2、x6）：和下面「出远门避开…」对上 */ : ''; })()}</dd></div>}
             {after && <div className="is-ji"><dt>交节以后</dt><dd>{after}</dd></div>}
             {(bad.length > 0 || offNow.length > 0) && <div className="is-xiong"><dt>避开</dt><dd>{hourText([bad.length ? `${bad.join('、')}时` : '', ...offNow.map((o) => `${o.zhi}时（冲${o.who}）`)].filter(Boolean).join('、'))}</dd></div>}
