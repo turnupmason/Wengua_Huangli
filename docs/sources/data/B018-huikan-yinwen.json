@@ -1,0 +1,6848 @@
+[
+{
+"line": 51,
+"clause": "甲乙丙丁戊己庚辛壬癸",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 52,
+"clause": "子丑寅卯辰巳午未申酉戌亥",
+"status": "刻本有",
+"kan_pdf": 85,
+"kan": ""
+},
+{
+"line": 197,
+"clause": "建除满平定执破危成收开闭",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 212,
+"clause": "鼠牛虎兔龙蛇马羊猴鸡狗猪",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 220,
+"clause": "建满平收黑",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 220,
+"clause": "除危定执黄",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 220,
+"clause": "成开皆可用",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 220,
+"clause": "闭破不相当",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "甲不开仓",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "财物耗亡",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "乙不栽植",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "千株不长",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "丙不修灶",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "必见火殃",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "丁不剃头",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "头主生疮",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "戊不受田",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 239,
+"clause": "田主不祥",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "己不破券",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "二主并亡",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "庚不经络",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "织机虚张",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "辛不合酱",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "主人不尝",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "壬不决水",
+"status": "整理本有、刻本异文",
+"kan_pdf": 100,
+"kan": "不决水"
+},
+{
+"line": 240,
+"clause": "难更堤防",
+"status": "整理本有、刻本异文",
+"kan_pdf": 100,
+"kan": "难更隄防"
+},
+{
+"line": 240,
+"clause": "癸不词讼",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 240,
+"clause": "理弱敌强",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "子不问卜",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "自惹灾殃",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "丑不冠带",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "主不还乡",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "寅不祭祀",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "鬼神不尝",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "卯不穿井",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "泉水不香",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "辰不哭泣",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "必主重丧",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "巳不远行",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 243,
+"clause": "财物伏藏",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "午不苫盖",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "室主更张",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "未不服药",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "毒气入肠",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "申不安床",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "鬼祟入房",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "酉不会客",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "宾主有伤",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "戌不吃犬",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "作怪上床",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "亥不嫁娶",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 244,
+"clause": "必主分张",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "建宜出行",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "不可开仓",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "除可服药",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "针灸亦良",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "满可肆市",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "服药遭殃",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "平可涂泥",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "安机吉昌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "定宜进畜",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "入学名扬",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "执可捕捉",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 247,
+"clause": "盗贼难藏",
+"status": "整理本有、刻本异文",
+"kan_pdf": 100,
+"kan": "贼盗难藏"
+},
+{
+"line": 248,
+"clause": "破宜治病",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "必主安康",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "危可捕鱼",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "不利行船",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "成可入学",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "争讼不强",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "收宜纳财",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "却忌安葬",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "开可求治",
+"status": "整理本有、刻本异文",
+"kan_pdf": 101,
+"kan": "开可求"
+},
+{
+"line": 248,
+"clause": "针灸不祥",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "闭不竖造",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 248,
+"clause": "只许安康",
+"status": "整理本有、刻本异文",
+"kan_pdf": 101,
+"kan": "只许安"
+},
+{
+"line": 254,
+"clause": "角星造作主荣昌",
+"status": "刻本有",
+"kan_pdf": 48,
+"kan": ""
+},
+{
+"line": 254,
+"clause": "外进田财及女郎",
+"status": "刻本有",
+"kan_pdf": 48,
+"kan": ""
+},
+{
+"line": 254,
+"clause": "嫁取婚姻生贵子",
+"status": "整理本有、刻本异文",
+"kan_pdf": 48,
+"kan": "嫁娶婚姻主贵子"
+},
+{
+"line": 254,
+"clause": "文人及第见君王",
+"status": "刻本有",
+"kan_pdf": 48,
+"kan": ""
+},
+{
+"line": 254,
+"clause": "惟有葬埋不可用",
+"status": "刻本有",
+"kan_pdf": 48,
+"kan": ""
+},
+{
+"line": 254,
+"clause": "三年之后主瘟癀",
+"status": "刻本有",
+"kan_pdf": 48,
+"kan": ""
+},
+{
+"line": 255,
+"clause": "亢星造作长房当",
+"status": "刻本有",
+"kan_pdf": 49,
+"kan": ""
+},
+{
+"line": 255,
+"clause": "十日之中主有殃",
+"status": "刻本有",
+"kan_pdf": 49,
+"kan": ""
+},
+{
+"line": 255,
+"clause": "田地消磨官失职",
+"status": "刻本有",
+"kan_pdf": 49,
+"kan": ""
+},
+{
+"line": 255,
+"clause": "投军定是虎狼伤",
+"status": "刻本有",
+"kan_pdf": 49,
+"kan": ""
+},
+{
+"line": 255,
+"clause": "嫁娶婚姻用此日",
+"status": "刻本有",
+"kan_pdf": 49,
+"kan": ""
+},
+{
+"line": 255,
+"clause": "儿孙新妇守空房",
+"status": "刻本有",
+"kan_pdf": 49,
+"kan": ""
+},
+{
+"line": 256,
+"clause": "氐星造作主灾凶",
+"status": "刻本有",
+"kan_pdf": 50,
+"kan": ""
+},
+{
+"line": 256,
+"clause": "费尽田园仓库空",
+"status": "刻本有",
+"kan_pdf": 50,
+"kan": ""
+},
+{
+"line": 256,
+"clause": "若是婚姻离别散",
+"status": "刻本有",
+"kan_pdf": 50,
+"kan": ""
+},
+{
+"line": 256,
+"clause": "夜招浪子入房中",
+"status": "刻本有",
+"kan_pdf": 50,
+"kan": ""
+},
+{
+"line": 257,
+"clause": "房星造作田园进",
+"status": "刻本有",
+"kan_pdf": 51,
+"kan": ""
+},
+{
+"line": 257,
+"clause": "血财牛马遍山冈",
+"status": "刻本有",
+"kan_pdf": 51,
+"kan": ""
+},
+{
+"line": 257,
+"clause": "更招外处田庄宅",
+"status": "刻本有",
+"kan_pdf": 51,
+"kan": ""
+},
+{
+"line": 257,
+"clause": "荣华富贵福寿康",
+"status": "刻本有",
+"kan_pdf": 51,
+"kan": ""
+},
+{
+"line": 257,
+"clause": "嫁娶嫦娥归月殿",
+"status": "刻本有",
+"kan_pdf": 51,
+"kan": ""
+},
+{
+"line": 257,
+"clause": "三年抱子至朝堂",
+"status": "刻本有",
+"kan_pdf": 51,
+"kan": ""
+},
+{
+"line": 258,
+"clause": "心星造作大为凶",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 258,
+"clause": "更遭刑讼狱囚中",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 258,
+"clause": "婚姻若是逢此日",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 258,
+"clause": "子死儿亡泪满胸",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 259,
+"clause": "尾星造作得天恩",
+"status": "刻本有",
+"kan_pdf": 53,
+"kan": ""
+},
+{
+"line": 259,
+"clause": "富贵荣华福寿宁",
+"status": "刻本有",
+"kan_pdf": 53,
+"kan": ""
+},
+{
+"line": 259,
+"clause": "招财进宝置田地",
+"status": "整理本有、刻本缺",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 259,
+"clause": "和合婚姻贵子孙",
+"status": "刻本有",
+"kan_pdf": 53,
+"kan": ""
+},
+{
+"line": 260,
+"clause": "箕星造作主高强",
+"status": "刻本有",
+"kan_pdf": 54,
+"kan": ""
+},
+{
+"line": 260,
+"clause": "岁岁年年大吉昌",
+"status": "刻本有",
+"kan_pdf": 54,
+"kan": ""
+},
+{
+"line": 260,
+"clause": "开门放水招财谷",
+"status": "刻本有",
+"kan_pdf": 54,
+"kan": ""
+},
+{
+"line": 260,
+"clause": "箧满金银谷满仓",
+"status": "刻本有",
+"kan_pdf": 54,
+"kan": ""
+},
+{
+"line": 261,
+"clause": "斗星造作主招财",
+"status": "刻本有",
+"kan_pdf": 55,
+"kan": ""
+},
+{
+"line": 261,
+"clause": "文武官员位鼎台",
+"status": "刻本有",
+"kan_pdf": 55,
+"kan": ""
+},
+{
+"line": 261,
+"clause": "田宅钱财千万进",
+"status": "刻本有",
+"kan_pdf": 55,
+"kan": ""
+},
+{
+"line": 261,
+"clause": "旺财男女主和谐",
+"status": "刻本有",
+"kan_pdf": 55,
+"kan": ""
+},
+{
+"line": 262,
+"clause": "牛星造作主灾危",
+"status": "刻本有",
+"kan_pdf": 56,
+"kan": ""
+},
+{
+"line": 262,
+"clause": "九横三灾不可推",
+"status": "刻本有",
+"kan_pdf": 56,
+"kan": ""
+},
+{
+"line": 262,
+"clause": "家宅不安人口退",
+"status": "刻本有",
+"kan_pdf": 56,
+"kan": ""
+},
+{
+"line": 262,
+"clause": "嫁娶婚姻皆自损",
+"status": "刻本有",
+"kan_pdf": 56,
+"kan": ""
+},
+{
+"line": 263,
+"clause": "女星造作损婆娘",
+"status": "刻本有",
+"kan_pdf": 57,
+"kan": ""
+},
+{
+"line": 263,
+"clause": "兄弟相嫌似虎狼",
+"status": "刻本有",
+"kan_pdf": 57,
+"kan": ""
+},
+{
+"line": 263,
+"clause": "为事遭官财失散",
+"status": "刻本有",
+"kan_pdf": 57,
+"kan": ""
+},
+{
+"line": 263,
+"clause": "开门放水全家散",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 264,
+"clause": "虚星造作生灾殃",
+"status": "整理本有、刻本异文",
+"kan_pdf": 58,
+"kan": "虚星造作主灾殃"
+},
+{
+"line": 264,
+"clause": "男女孤眠不一双",
+"status": "刻本有",
+"kan_pdf": 58,
+"kan": ""
+},
+{
+"line": 264,
+"clause": "开门放水招灾祸",
+"status": "刻本有",
+"kan_pdf": 58,
+"kan": ""
+},
+{
+"line": 264,
+"clause": "三三五五连年病",
+"status": "刻本有",
+"kan_pdf": 58,
+"kan": ""
+},
+{
+"line": 265,
+"clause": "危星不可造高堂",
+"status": "刻本有",
+"kan_pdf": 59,
+"kan": ""
+},
+{
+"line": 265,
+"clause": "自吊遭刑见血光",
+"status": "刻本有",
+"kan_pdf": 59,
+"kan": ""
+},
+{
+"line": 265,
+"clause": "开门放水遭刑杖",
+"status": "刻本有",
+"kan_pdf": 59,
+"kan": ""
+},
+{
+"line": 265,
+"clause": "三年五载亦悲伤",
+"status": "整理本有、刻本异文",
+"kan_pdf": 59,
+"kan": "三年五载一悲伤"
+},
+{
+"line": 266,
+"clause": "室星造作进田牛",
+"status": "整理本有、刻本异文",
+"kan_pdf": 60,
+"kan": "室星修造进田牛"
+},
+{
+"line": 266,
+"clause": "儿孙代代近王侯",
+"status": "刻本有",
+"kan_pdf": 60,
+"kan": ""
+},
+{
+"line": 266,
+"clause": "开门放水招财帛",
+"status": "刻本有",
+"kan_pdf": 60,
+"kan": ""
+},
+{
+"line": 266,
+"clause": "和合婚姻生贵儿",
+"status": "刻本有",
+"kan_pdf": 60,
+"kan": ""
+},
+{
+"line": 267,
+"clause": "壁星造作进庄园",
+"status": "整理本有、刻本异文",
+"kan_pdf": 61,
+"kan": "壁星造作进庄"
+},
+{
+"line": 267,
+"clause": "丝蚕大熟福滔天",
+"status": "刻本有",
+"kan_pdf": 61,
+"kan": ""
+},
+{
+"line": 267,
+"clause": "婚姻吉利生贵子",
+"status": "刻本有",
+"kan_pdf": 61,
+"kan": ""
+},
+{
+"line": 267,
+"clause": "早播名声著祖鞭",
+"status": "整理本有、刻本异文",
+"kan_pdf": 61,
+"kan": "早播名声看祖鞭"
+},
+{
+"line": 268,
+"clause": "奎星造作得祯祥",
+"status": "刻本有",
+"kan_pdf": 62,
+"kan": ""
+},
+{
+"line": 268,
+"clause": "家下荣和大吉昌",
+"status": "刻本有",
+"kan_pdf": 62,
+"kan": ""
+},
+{
+"line": 268,
+"clause": "若是埋葬阴卒死",
+"status": "刻本有",
+"kan_pdf": 62,
+"kan": ""
+},
+{
+"line": 268,
+"clause": "开门放水招灾祸",
+"status": "刻本有",
+"kan_pdf": 58,
+"kan": ""
+},
+{
+"line": 269,
+"clause": "娄星竖柱起门庭",
+"status": "刻本有",
+"kan_pdf": 63,
+"kan": ""
+},
+{
+"line": 269,
+"clause": "财旺家和事事兴",
+"status": "刻本有",
+"kan_pdf": 63,
+"kan": ""
+},
+{
+"line": 269,
+"clause": "婚姻进益生贵子",
+"status": "刻本有",
+"kan_pdf": 63,
+"kan": ""
+},
+{
+"line": 269,
+"clause": "玉帛金银箱满盈",
+"status": "刻本有",
+"kan_pdf": 63,
+"kan": ""
+},
+{
+"line": 270,
+"clause": "胃星造作事如何",
+"status": "刻本有",
+"kan_pdf": 64,
+"kan": ""
+},
+{
+"line": 270,
+"clause": "富贵荣华喜气多",
+"status": "刻本有",
+"kan_pdf": 64,
+"kan": ""
+},
+{
+"line": 270,
+"clause": "婚姻遇此家富贵",
+"status": "刻本有",
+"kan_pdf": 64,
+"kan": ""
+},
+{
+"line": 270,
+"clause": "夫妇齐眉永保和",
+"status": "刻本有",
+"kan_pdf": 64,
+"kan": ""
+},
+{
+"line": 271,
+"clause": "昴星造作进田牛",
+"status": "刻本有",
+"kan_pdf": 65,
+"kan": ""
+},
+{
+"line": 271,
+"clause": "埋葬官灾不得休",
+"status": "刻本有",
+"kan_pdf": 65,
+"kan": ""
+},
+{
+"line": 271,
+"clause": "婚姻不可逢此日",
+"status": "刻本有",
+"kan_pdf": 65,
+"kan": ""
+},
+{
+"line": 271,
+"clause": "死别生离实可愁",
+"status": "刻本有",
+"kan_pdf": 65,
+"kan": ""
+},
+{
+"line": 272,
+"clause": "毕星造作主无光",
+"status": "整理本有、刻本异文",
+"kan_pdf": 66,
+"kan": "毕星造作主光"
+},
+{
+"line": 272,
+"clause": "买得田园有粟钱",
+"status": "刻本有",
+"kan_pdf": 66,
+"kan": ""
+},
+{
+"line": 272,
+"clause": "婚姻若能逢此日",
+"status": "刻本有",
+"kan_pdf": 66,
+"kan": ""
+},
+{
+"line": 272,
+"clause": "生得孩儿福寿全",
+"status": "刻本有",
+"kan_pdf": 66,
+"kan": ""
+},
+{
+"line": 273,
+"clause": "觜星造作有徒刑",
+"status": "刻本有",
+"kan_pdf": 67,
+"kan": ""
+},
+{
+"line": 273,
+"clause": "三年必定主伶仃",
+"status": "整理本有、刻本异文",
+"kan_pdf": 67,
+"kan": "三必定主伶仃"
+},
+{
+"line": 273,
+"clause": "家门田地皆退败",
+"status": "刻本有",
+"kan_pdf": 67,
+"kan": ""
+},
+{
+"line": 273,
+"clause": "仓库金银化作尘",
+"status": "刻本有",
+"kan_pdf": 67,
+"kan": ""
+},
+{
+"line": 274,
+"clause": "参星造作旺人家",
+"status": "刻本有",
+"kan_pdf": 68,
+"kan": ""
+},
+{
+"line": 274,
+"clause": "文星照耀大光华",
+"status": "整理本有、刻本异文",
+"kan_pdf": 68,
+"kan": "文星照燿大光华"
+},
+{
+"line": 274,
+"clause": "开门放水加官职",
+"status": "刻本有",
+"kan_pdf": 68,
+"kan": ""
+},
+{
+"line": 274,
+"clause": "婚姻许定遭刑克",
+"status": "整理本有、刻本异文",
+"kan_pdf": 68,
+"kan": "婚姻许定遭刑"
+},
+{
+"line": 275,
+"clause": "井星造作旺蚕田",
+"status": "刻本有",
+"kan_pdf": 69,
+"kan": ""
+},
+{
+"line": 275,
+"clause": "金榜题名第一先",
+"status": "刻本有",
+"kan_pdf": 69,
+"kan": ""
+},
+{
+"line": 275,
+"clause": "开门放水招财帛",
+"status": "刻本有",
+"kan_pdf": 60,
+"kan": ""
+},
+{
+"line": 275,
+"clause": "儿孙兴旺有余钱",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 276,
+"clause": "鬼星起造卒人亡",
+"status": "刻本有",
+"kan_pdf": 70,
+"kan": ""
+},
+{
+"line": 276,
+"clause": "堂前不见主人郎",
+"status": "刻本有",
+"kan_pdf": 70,
+"kan": ""
+},
+{
+"line": 276,
+"clause": "开门放水须伤死",
+"status": "刻本有",
+"kan_pdf": 70,
+"kan": ""
+},
+{
+"line": 276,
+"clause": "嫁娶夫妻不久长",
+"status": "刻本有",
+"kan_pdf": 70,
+"kan": ""
+},
+{
+"line": 277,
+"clause": "柳星造作主遭官",
+"status": "整理本有、刻本异文",
+"kan_pdf": 71,
+"kan": "星造作主遭官"
+},
+{
+"line": 277,
+"clause": "昼夜偷闲不暂安",
+"status": "刻本有",
+"kan_pdf": 71,
+"kan": ""
+},
+{
+"line": 277,
+"clause": "开门放水招聋瞎",
+"status": "刻本有",
+"kan_pdf": 71,
+"kan": ""
+},
+{
+"line": 277,
+"clause": "更有棒刑宜谨慎",
+"status": "整理本有、刻本异文",
+"kan_pdf": 71,
+"kan": "更有棒刑宜谨"
+},
+{
+"line": 278,
+"clause": "星宿日好造新房",
+"status": "刻本有",
+"kan_pdf": 72,
+"kan": ""
+},
+{
+"line": 278,
+"clause": "进职加官近帝王",
+"status": "刻本有",
+"kan_pdf": 72,
+"kan": ""
+},
+{
+"line": 278,
+"clause": "不可埋葬并放水",
+"status": "整理本有、刻本异文",
+"kan_pdf": 72,
+"kan": "不可葬埋并放水"
+},
+{
+"line": 278,
+"clause": "生离死别无心恋",
+"status": "刻本有",
+"kan_pdf": 72,
+"kan": ""
+},
+{
+"line": 279,
+"clause": "张星日好造龙轩",
+"status": "刻本有",
+"kan_pdf": 73,
+"kan": ""
+},
+{
+"line": 279,
+"clause": "年年便见进庄园",
+"status": "整理本有、刻本异文",
+"kan_pdf": 73,
+"kan": "年年便见进庄"
+},
+{
+"line": 279,
+"clause": "开门放水招财帛",
+"status": "刻本有",
+"kan_pdf": 60,
+"kan": ""
+},
+{
+"line": 279,
+"clause": "婚姻和合福绵绵",
+"status": "刻本有",
+"kan_pdf": 73,
+"kan": ""
+},
+{
+"line": 280,
+"clause": "翼星不利架高堂",
+"status": "刻本有",
+"kan_pdf": 74,
+"kan": ""
+},
+{
+"line": 280,
+"clause": "三年二载见瘟癀",
+"status": "整理本有、刻本异文",
+"kan_pdf": 74,
+"kan": "三年二载见瘟"
+},
+{
+"line": 280,
+"clause": "婚姻此日不宜利",
+"status": "刻本有",
+"kan_pdf": 74,
+"kan": ""
+},
+{
+"line": 280,
+"clause": "开门放水家须破",
+"status": "刻本有",
+"kan_pdf": 74,
+"kan": ""
+},
+{
+"line": 281,
+"clause": "轸星临水造龙宫",
+"status": "整理本有、刻本异文",
+"kan_pdf": 75,
+"kan": "轸星临水造龙"
+},
+{
+"line": 281,
+"clause": "代代为官受敕封",
+"status": "整理本有、刻本异文",
+"kan_pdf": 75,
+"kan": "代代为官受勑封"
+},
+{
+"line": 281,
+"clause": "富贵荣华增福寿",
+"status": "刻本有",
+"kan_pdf": 75,
+"kan": ""
+},
+{
+"line": 281,
+"clause": "婚姻龙子出龙宫",
+"status": "刻本有",
+"kan_pdf": 75,
+"kan": ""
+},
+{
+"line": 288,
+"clause": "一年之内",
+"status": "刻本有",
+"kan_pdf": 81,
+"kan": ""
+},
+{
+"line": 288,
+"clause": "人口灾凶",
+"status": "刻本有",
+"kan_pdf": 81,
+"kan": ""
+},
+{
+"line": 288,
+"clause": "田宅退败",
+"status": "刻本有",
+"kan_pdf": 81,
+"kan": ""
+},
+{
+"line": 289,
+"clause": "一年之内",
+"status": "刻本有",
+"kan_pdf": 81,
+"kan": ""
+},
+{
+"line": 289,
+"clause": "百事衰败",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 290,
+"clause": "一年之内",
+"status": "刻本有",
+"kan_pdf": 81,
+"kan": ""
+},
+{
+"line": 290,
+"clause": "血光之灾",
+"status": "刻本有",
+"kan_pdf": 41,
+"kan": ""
+},
+{
+"line": 291,
+"clause": "三年之内",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 291,
+"clause": "有官者禄位高迁",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 291,
+"clause": "无官者田宅进益",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 291,
+"clause": "所为多吉",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 292,
+"clause": "三年之内",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 292,
+"clause": "有吉庆事",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 292,
+"clause": "庶人百事称心",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 292,
+"clause": "生财致富",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 293,
+"clause": "三年之内",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 293,
+"clause": "财物耗散",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 293,
+"clause": "百事衰败",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 294,
+"clause": "二年之内",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 294,
+"clause": "主失盗之厄",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 294,
+"clause": "家业退败之祸",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 295,
+"clause": "三年之内",
+"status": "刻本有",
+"kan_pdf": 52,
+"kan": ""
+},
+{
+"line": 295,
+"clause": "有官者升官",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 295,
+"clause": "无官者所为吉庆",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 295,
+"clause": "大发财谷",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 296,
+"clause": "一年之内",
+"status": "刻本有",
+"kan_pdf": 81,
+"kan": ""
+},
+{
+"line": 296,
+"clause": "人口散失",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 296,
+"clause": "所为不利",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 301,
+"clause": "以上九星",
+"status": "整理本有、刻本异文",
+"kan_pdf": 83,
+"kan": "上九星"
+},
+{
+"line": 301,
+"clause": "人专三星能解诸凶",
+"status": "刻本有",
+"kan_pdf": 83,
+"kan": ""
+},
+{
+"line": 301,
+"clause": "百事大吉",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "神仙留下十三日",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "举动须防多损失",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "一切起造与兴工",
+"status": "整理本有、刻本异文",
+"kan_pdf": 101,
+"kan": "一切起造兴与工"
+},
+{
+"line": 336,
+"clause": "不遭火盗定遭凶",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "婚姻嫁娶亦非宜",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "不得到头终不吉",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "《玉匣记》作初二",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "《协纪辨方书》立成与《象吉通书》卷二十一作初三",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "《象吉通书》卷二十五又作初二",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "两日并忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "只说杨公忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 336,
+"clause": "专项按《玉匣记》作百事忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 337,
+"clause": "初五十四二十三",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 337,
+"clause": "年年月月在人间",
+"status": "刻本有",
+"kan_pdf": 101,
+"kan": ""
+},
+{
+"line": 337,
+"clause": "《永宁通书》只说月忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 337,
+"clause": "专项按《玉匣记》作百事忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 341,
+"clause": "见《永吉通书》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 341,
+"clause": "与《董公选择日要览》作十一月丁亥",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 341,
+"clause": "专项按《玉匣记》作十二月",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 344,
+"clause": "俱前一日",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 344,
+"clause": "俱前一日",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 345,
+"clause": "成开皆可用",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 345,
+"clause": "闭破不相当",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 444,
+"clause": "春春春夏夏夏秋秋秋冬冬冬",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 467,
+"clause": "巳子未寅酉辰亥午丑申卯戌",
+"status": "刻本有",
+"kan_pdf": 88,
+"kan": ""
+},
+{
+"line": 468,
+"clause": "亥午丑申卯戌巳子未寅酉辰",
+"status": "刻本有",
+"kan_pdf": 91,
+"kan": ""
+},
+{
+"line": 474,
+"clause": "甲乙戊丙丁己庚辛戊壬癸己",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 477,
+"clause": "寅巳申亥卯午酉子辰未戌丑",
+"status": "刻本有",
+"kan_pdf": 93,
+"kan": ""
+},
+{
+"line": 495,
+"clause": "戌酉申未午巳辰卯寅丑子亥",
+"status": "刻本有",
+"kan_pdf": 89,
+"kan": ""
+},
+{
+"line": 497,
+"clause": "丑未寅申卯酉辰戌巳亥午子",
+"status": "刻本有",
+"kan_pdf": 86,
+"kan": ""
+},
+{
+"line": 511,
+"clause": "戌辰亥巳子午丑未寅申卯酉",
+"status": "刻本有",
+"kan_pdf": 89,
+"kan": ""
+},
+{
+"line": 531,
+"clause": "酉未巳卯丑亥",
+"status": "刻本有",
+"kan_pdf": 85,
+"kan": ""
+},
+{
+"line": 536,
+"clause": "甲子申酉 乙丑寅卯 丙寅申酉 丁卯巳申 戊辰巳申 己巳巳申 庚午辰巳 辛未辰巳 壬申未申 癸酉申酉 甲戌申酉 乙亥申酉 丙子卯辰 丁丑卯辰 戊寅巳申 己卯巳申 庚辰巳申 辛巳巳未 壬午巳午 癸未巳未 甲申巳酉 乙酉申酉 丙戌申酉 丁亥巳未 戊子寅申 己丑巳酉 庚寅未申 辛卯卯辰 壬辰申酉 癸巳丑未 甲午丑未 乙未申酉 丙申寅卯 丁酉卯申 戊戌申巳 己亥巳酉 庚子申丑 辛丑卯辰 壬寅亥子 癸卯丑未 甲辰巳申 乙巳申酉 丙午寅卯 丁未亥子 戊申巳申 己酉巳寅 庚戌巳申 辛亥巳未 壬子巳未 癸丑巳未 甲寅巳申 乙卯申酉 丙辰申酉 丁巳巳未 戊午申酉 己未酉巳 庚申未申 辛酉卯辰 壬戌申酉 癸亥申酉",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 558,
+"clause": "逐月成服吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 559,
+"clause": "五音改墓吉月吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 560,
+"clause": "發攢棺厝鳴吠對日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 564,
+"clause": "洗头沐浴所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 568,
+"clause": "祭祀鬼神通用日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 570,
+"clause": "祭祀所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 570,
+"clause": "《鳌头通书》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 572,
+"clause": "祭灶另见",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 577,
+"clause": "清明当日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 577,
+"clause": "俗例扫墓",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 577,
+"clause": "不拘日表",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 579,
+"clause": "逐月避宅出火吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 579,
+"clause": "避宅出火",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 579,
+"clause": "安香火同此表",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 579,
+"clause": "入宅归火另见",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 579,
+"clause": "搬家入宅",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 585,
+"clause": "拆屋所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 585,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 592,
+"clause": "四煞之神未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 596,
+"clause": "除满定执危成开",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 600,
+"clause": "铺筵设席所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 600,
+"clause": "大筵宴忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 600,
+"clause": "小饮急客不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 600,
+"clause": "书中禳法",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 601,
+"clause": "白虎入中宫",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 601,
+"clause": "忌坐中席",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 602,
+"clause": "上朔未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 612,
+"clause": "改墓所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 613,
+"clause": "发攒棺厝鸣吠对日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 613,
+"clause": "移棺尤宜",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 613,
+"clause": "宫商角徵羽",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 613,
+"clause": "改墓吉月需墓主五音",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 626,
+"clause": "天喜未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 638,
+"clause": "六不成未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 644,
+"clause": "诉讼所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 646,
+"clause": "仅作民俗参考",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 646,
+"clause": "不构成法律意见",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 646,
+"clause": "天吏未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 648,
+"clause": "逐月竖桥下桥石上石板行桥通用吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 650,
+"clause": "打造首饰妆奁",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 650,
+"clause": "逐月造作妆奁吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 655,
+"clause": "雕刻所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 655,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 659,
+"clause": "灭没未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 666,
+"clause": "逐月造床吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 667,
+"clause": "设斋建醮·逐月设斋建醮吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 667,
+"clause": "《道门定制》不可上章",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 669,
+"clause": "逐月教牛吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 670,
+"clause": "逐月穿牛吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 671,
+"clause": "逐月教马驹吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 672,
+"clause": "逐月作羊栈吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 673,
+"clause": "逐月试新吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 675,
+"clause": "栽接移花果吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 677,
+"clause": "栽接移花果吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 678,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 678,
+"clause": "乙不栽植",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 678,
+"clause": "千株不长",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 685,
+"clause": "出行通用吉日",
+"status": "刻本有",
+"kan_pdf": 117,
+"kan": ""
+},
+{
+"line": 688,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 688,
+"clause": "巳不远行",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 688,
+"clause": "财物伏藏",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 691,
+"clause": "《协纪辨方书》《永吉通书》均忌远行",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 691,
+"clause": "《玉匣记》不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 691,
+"clause": "合看降一等",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 692,
+"clause": "气往亡日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 692,
+"clause": "《协纪辨方书》与往亡同忌远行",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 692,
+"clause": "《玉匣记》不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 692,
+"clause": "合看降一等",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 693,
+"clause": "《协纪辨方书》忌远回",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 693,
+"clause": "《玉匣记》不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 693,
+"clause": "合看降一等",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 697,
+"clause": "开张店肆吉日",
+"status": "刻本有",
+"kan_pdf": 121,
+"kan": ""
+},
+{
+"line": 699,
+"clause": "藏宝日同用",
+"status": "刻本有",
+"kan_pdf": 121,
+"kan": ""
+},
+{
+"line": 702,
+"clause": "立契交易吉日",
+"status": "刻本有",
+"kan_pdf": 121,
+"kan": ""
+},
+{
+"line": 705,
+"clause": "长短星日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 98,
+"kan": "长短星"
+},
+{
+"line": 705,
+"clause": "忌签约交易",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 705,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 705,
+"clause": "己不破券",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 705,
+"clause": "二主并亡",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 708,
+"clause": "入宅移居吉日",
+"status": "刻本有",
+"kan_pdf": 121,
+"kan": ""
+},
+{
+"line": 714,
+"clause": "《协纪》《象吉通书》《永吉通书》《剋择讲义》均忌入宅",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 714,
+"clause": "《玉匣记》不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 714,
+"clause": "合看降一等",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 715,
+"clause": "《协纪》《永吉通书》《剋择讲义》均忌入宅",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 715,
+"clause": "《玉匣记》不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 715,
+"clause": "合看降一等",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 716,
+"clause": "气往亡日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 716,
+"clause": "《协纪辨方书》与往亡同忌入宅",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 716,
+"clause": "《玉匣记》不忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 716,
+"clause": "合看降一等",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 720,
+"clause": "买田地房产吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 121,
+"kan": "买田地産产吉日"
+},
+{
+"line": 723,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 723,
+"clause": "戊不受田",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 723,
+"clause": "田主不祥",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 726,
+"clause": "动土开基吉日",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 728,
+"clause": "月建与天地转杀",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 728,
+"clause": "九土鬼与建",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 731,
+"clause": "黄帝死日",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 732,
+"clause": "土神所在",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 732,
+"clause": "兴造动土",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 732,
+"clause": "推法据《协纪辨方书》卷六",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 733,
+"clause": "《动土开基吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 733,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 734,
+"clause": "土王用事后",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 734,
+"clause": "至四立前一日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 734,
+"clause": "忌兴造动土",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 734,
+"clause": "《协纪辨方书》卷十",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 735,
+"clause": "《动土开基吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 735,
+"clause": "推法据《永吉通书》《剋择讲义》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 742,
+"clause": "土王用事",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 742,
+"clause": "胡晖《选择求真》只忌此段内戊己日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 742,
+"clause": "并忌修中宫",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 742,
+"clause": "本口径从《协纪辨方书》整段忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 744,
+"clause": "《永吉通书》称土公死日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 744,
+"clause": "一书之说",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 744,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 748,
+"clause": "上官赴任吉日",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 748,
+"clause": "建破平收满闭",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 751,
+"clause": "四不祥日",
+"status": "刻本有",
+"kan_pdf": 94,
+"kan": ""
+},
+{
+"line": 751,
+"clause": "上官初四不为祥",
+"status": "刻本有",
+"kan_pdf": 94,
+"kan": ""
+},
+{
+"line": 751,
+"clause": "初七十六最堪伤",
+"status": "刻本有",
+"kan_pdf": 94,
+"kan": ""
+},
+{
+"line": 751,
+"clause": "十九更嫌二十八",
+"status": "刻本有",
+"kan_pdf": 94,
+"kan": ""
+},
+{
+"line": 756,
+"clause": "先贤死葬并四废日",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 758,
+"clause": "先贤死葬日",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 758,
+"clause": "孔子乙丑日死",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 758,
+"clause": "仓颉丙寅日死",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 758,
+"clause": "辛未日葬",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 758,
+"clause": "忌入学求师",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 763,
+"clause": "应试赴举吉日",
+"status": "刻本有",
+"kan_pdf": 111,
+"kan": ""
+},
+{
+"line": 770,
+"clause": "应试赴举吉日",
+"status": "刻本有",
+"kan_pdf": 111,
+"kan": ""
+},
+{
+"line": 770,
+"clause": "逐月开列",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 773,
+"clause": "纳财收债吉日",
+"status": "刻本有",
+"kan_pdf": 122,
+"kan": ""
+},
+{
+"line": 776,
+"clause": "长短星日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 98,
+"kan": "长短星"
+},
+{
+"line": 783,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 783,
+"clause": "申不安床",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 783,
+"clause": "鬼祟入房",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 786,
+"clause": "合帐裁衣吉日",
+"status": "刻本有",
+"kan_pdf": 128,
+"kan": ""
+},
+{
+"line": 790,
+"clause": "长短星日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 98,
+"kan": "长短星"
+},
+{
+"line": 791,
+"clause": "《合帐裁衣吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 791,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 792,
+"clause": "《合帐裁衣吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 798,
+"clause": "纳婿定亲吉日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 807,
+"clause": "宜天月德",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 807,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 807,
+"clause": "忌四正废",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 807,
+"clause": "天地火日",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 807,
+"clause": "上梁日忌二十八宿中七星",
+"status": "整理本有、刻本异文",
+"kan_pdf": 147,
+"kan": "上梁日忌宛十八宿中七星忌天火日忌红沙日忌小红沙日角亢奎娄鬼牛星忌冲宅主命忌岁破日忌天尅地冲日假如上梁是子日宅主是午命犯冲不可用馀倣此殡葬选择吉日忌二十八宿中七星"
+},
+{
+"line": 807,
+"clause": "忌冲宅主命",
+"status": "刻本有",
+"kan_pdf": 147,
+"kan": ""
+},
+{
+"line": 807,
+"clause": "忌岁破日",
+"status": "刻本有",
+"kan_pdf": 147,
+"kan": ""
+},
+{
+"line": 811,
+"clause": "所忌天地贼",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 811,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 828,
+"clause": "大偷修日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 123,
+"kan": "大諭修日"
+},
+{
+"line": 828,
+"clause": "凶神朝天",
+"status": "刻本有",
+"kan_pdf": 123,
+"kan": ""
+},
+{
+"line": 828,
+"clause": "修造大吉",
+"status": "刻本有",
+"kan_pdf": 123,
+"kan": ""
+},
+{
+"line": 839,
+"clause": "宜向西南",
+"status": "刻本有",
+"kan_pdf": 127,
+"kan": ""
+},
+{
+"line": 840,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 840,
+"clause": "丙不修灶",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 840,
+"clause": "必见火殃",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 841,
+"clause": "作灶宜向西南",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 841,
+"clause": "忌向东北",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 847,
+"clause": "门大夫死日忌",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 847,
+"clause": "附作门忌",
+"status": "整理本有、刻本缺",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 847,
+"clause": "春不作东门",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 847,
+"clause": "夏不作南门",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 847,
+"clause": "秋不作西门",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 847,
+"clause": "冬不作北门",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 848,
+"clause": "门大夫死日",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 853,
+"clause": "安门周堂值",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 853,
+"clause": "《剋择讲义》《永吉通书》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 853,
+"clause": "债不星日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 853,
+"clause": "均忌安门",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 853,
+"clause": "专项按《玉匣记》门光星",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 853,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 857,
+"clause": "祈祀灶神吉日",
+"status": "刻本有",
+"kan_pdf": 127,
+"kan": ""
+},
+{
+"line": 862,
+"clause": "祀灶所宜",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 865,
+"clause": "每月六癸日",
+"status": "刻本有",
+"kan_pdf": 127,
+"kan": ""
+},
+{
+"line": 865,
+"clause": "八月社日",
+"status": "刻本有",
+"kan_pdf": 127,
+"kan": ""
+},
+{
+"line": 866,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 866,
+"clause": "寅不祭祀",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 866,
+"clause": "鬼神不尝",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 869,
+"clause": "求医治病吉日",
+"status": "刻本有",
+"kan_pdf": 135,
+"kan": ""
+},
+{
+"line": 875,
+"clause": "只作民俗参考",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 875,
+"clause": "身体不适请及时就医",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 875,
+"clause": "急症不择日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 878,
+"clause": "小儿剃头吉日",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "初四富贵",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "初五饮食",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "初七大吉",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "初八长命",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "初十职禄",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "十一聪明",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "十三大吉",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "十四得财",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "十五大吉",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "十六盈利",
+"status": "整理本有、刻本异文",
+"kan_pdf": 112,
+"kan": "十六益利"
+},
+{
+"line": 882,
+"clause": "十九吉庆",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "二十二吉",
+"status": "整理本有、刻本异文",
+"kan_pdf": 112,
+"kan": "二吉"
+},
+{
+"line": 882,
+"clause": "二十三大吉",
+"status": "整理本有、刻本异文",
+"kan_pdf": 112,
+"kan": "三大吉"
+},
+{
+"line": 882,
+"clause": "二十五财福",
+"status": "整理本有、刻本异文",
+"kan_pdf": 112,
+"kan": "五财福"
+},
+{
+"line": 882,
+"clause": "二十六祥瑞",
+"status": "整理本有、刻本异文",
+"kan_pdf": 112,
+"kan": "六祥瑞"
+},
+{
+"line": 882,
+"clause": "二十九吉祥",
+"status": "整理本有、刻本异文",
+"kan_pdf": 112,
+"kan": "九吉祥"
+},
+{
+"line": 882,
+"clause": "忌丁火日",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "初五日剃胎头",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 882,
+"clause": "三十日剃胎头",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 883,
+"clause": "忌丁火日",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 883,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 883,
+"clause": "丁不剃头",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 883,
+"clause": "头主生疮",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 886,
+"clause": "初五日剃胎头",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 886,
+"clause": "原文指婴儿胎发",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 887,
+"clause": "官修《星历考原》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 887,
+"clause": "引《天宝历》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 887,
+"clause": "剃头忌每月十五日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 887,
+"clause": "人神在头",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 887,
+"clause": "专项按《玉匣记》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 887,
+"clause": "十五大吉",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 888,
+"clause": "官修《星历考原》剃头忌建日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 888,
+"clause": "专项按《玉匣记》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 890,
+"clause": "《鳌头通书》卷三剃头篇忌丙丁",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "此十二日乃大葬日",
+"status": "刻本有",
+"kan_pdf": 137,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "此七日乃小葬日",
+"status": "刻本有",
+"kan_pdf": 137,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "逐月安葬",
+"status": "刻本有",
+"kan_pdf": 137,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "八座冰消",
+"status": "刻本有",
+"kan_pdf": 139,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "阴阳错及建",
+"status": "刻本有",
+"kan_pdf": 139,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "殡葬日忌二十八宿中七星",
+"status": "整理本有、刻本缺",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "忌岁破日",
+"status": "刻本有",
+"kan_pdf": 147,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "忌冲亡人命",
+"status": "刻本有",
+"kan_pdf": 147,
+"kan": ""
+},
+{
+"line": 898,
+"clause": "忌冲孝子命",
+"status": "刻本有",
+"kan_pdf": 147,
+"kan": ""
+},
+{
+"line": 902,
+"clause": "《安葬吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 902,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 907,
+"clause": "《安葬吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 908,
+"clause": "《安葬吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 914,
+"clause": "另有几种讲究",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 914,
+"clause": "八座冰消",
+"status": "刻本有",
+"kan_pdf": 139,
+"kan": ""
+},
+{
+"line": 914,
+"clause": "这里没有算",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 914,
+"clause": "讲究的人家可以再请师傅看",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 917,
+"clause": "除灵罢服吉日",
+"status": "刻本有",
+"kan_pdf": 142,
+"kan": ""
+},
+{
+"line": 919,
+"clause": "又取戊寅",
+"status": "刻本有",
+"kan_pdf": 142,
+"kan": ""
+},
+{
+"line": 926,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 926,
+"clause": "丑不冠带",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 926,
+"clause": "主不还乡",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 929,
+"clause": "许真君《玉匣记》日期",
+"status": "整理本有、刻本异文",
+"kan_pdf": 18,
+"kan": "许真君玉匣记增补诸家选择日"
+},
+{
+"line": 929,
+"clause": "求男乞女",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "诸神在地",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "若人建醮还愿",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "求男乞女祈福音",
+"status": "整理本有、刻本异文",
+"kan_pdf": 18,
+"kan": "求男乞女祈福"
+},
+{
+"line": 932,
+"clause": "受福十倍",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "诸神在地",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "拜表祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "召魂代命设醮",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "求男乞女",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "度厄拜章",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "收福十倍",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "止于地府",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "若人求福祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "上表拜章",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "求男乞女",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 932,
+"clause": "收福十倍",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 933,
+"clause": "只作民俗参考",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 933,
+"clause": "《玉匣记》无求嗣专篇",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 933,
+"clause": "此据许真君日期中明写",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 933,
+"clause": "求男乞女",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 941,
+"clause": "《分家产吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 941,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 947,
+"clause": "出财放债吉日",
+"status": "刻本有",
+"kan_pdf": 122,
+"kan": ""
+},
+{
+"line": 955,
+"clause": "忌飞廉日",
+"status": "刻本有",
+"kan_pdf": 146,
+"kan": ""
+},
+{
+"line": 961,
+"clause": "宜龙虎口",
+"status": "整理本有、刻本异文",
+"kan_pdf": 146,
+"kan": "宜龙虎"
+},
+{
+"line": 962,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 962,
+"clause": "戌不吃犬",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 962,
+"clause": "作怪上床",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 969,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 969,
+"clause": "乙不栽植",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 969,
+"clause": "千株不长",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 985,
+"clause": "忌灭没日",
+"status": "刻本有",
+"kan_pdf": 99,
+"kan": ""
+},
+{
+"line": 985,
+"clause": "大月初一",
+"status": "刻本有",
+"kan_pdf": 99,
+"kan": ""
+},
+{
+"line": 985,
+"clause": "小月初二",
+"status": "刻本有",
+"kan_pdf": 120,
+"kan": ""
+},
+{
+"line": 985,
+"clause": "《水痕日》篇作初三",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 985,
+"clause": "龙神会日",
+"status": "刻本有",
+"kan_pdf": 120,
+"kan": ""
+},
+{
+"line": 994,
+"clause": "触水龙日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 130,
+"kan": "水龙日"
+},
+{
+"line": 994,
+"clause": "《永吉通书》《鳌头通书》忌行船",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 994,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 995,
+"clause": "河伯死日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 995,
+"clause": "《永吉通书》《鳌头通书》另忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 999,
+"clause": "修作厨房吉日",
+"status": "刻本有",
+"kan_pdf": 127,
+"kan": ""
+},
+{
+"line": 1012,
+"clause": "附修仓库吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 126,
+"kan": "仓库吉日"
+},
+{
+"line": 1013,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1013,
+"clause": "甲不开仓",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1013,
+"clause": "财物耗散",
+"status": "刻本有",
+"kan_pdf": 82,
+"kan": ""
+},
+{
+"line": 1013,
+"clause": "《永吉通书》入仓亦引",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1013,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1023,
+"clause": "为天聋日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 133,
+"kan": "天聋日"
+},
+{
+"line": 1023,
+"clause": "为地哑日",
+"status": "刻本有",
+"kan_pdf": 134,
+"kan": ""
+},
+{
+"line": 1026,
+"clause": "穿井修井吉日",
+"status": "整理本有、刻本缺",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1034,
+"clause": "穿井吉日",
+"status": "刻本有",
+"kan_pdf": 133,
+"kan": ""
+},
+{
+"line": 1034,
+"clause": "修井吉日",
+"status": "刻本有",
+"kan_pdf": 133,
+"kan": ""
+},
+{
+"line": 1035,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1035,
+"clause": "卯不穿井",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1035,
+"clause": "泉水不香",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1038,
+"clause": "开凿池塘吉日",
+"status": "刻本有",
+"kan_pdf": 133,
+"kan": ""
+},
+{
+"line": 1040,
+"clause": "天百空亡",
+"status": "整理本有、刻本异文",
+"kan_pdf": 133,
+"kan": "天百空"
+},
+{
+"line": 1046,
+"clause": "开凿池塘所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1046,
+"clause": "推法据《永吉通书》《剋择讲义》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1048,
+"clause": "开凿池塘所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1053,
+"clause": "入山伐木吉日",
+"status": "刻本有",
+"kan_pdf": 131,
+"kan": ""
+},
+{
+"line": 1056,
+"clause": "天月德及成",
+"status": "刻本有",
+"kan_pdf": 132,
+"kan": ""
+},
+{
+"line": 1059,
+"clause": "《入山伐木吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1059,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1060,
+"clause": "《入山伐木吉日》所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1066,
+"clause": "官修《星历考原》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1066,
+"clause": "伐木宜立冬后",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1066,
+"clause": "《四民月令》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1066,
+"clause": "正月至六月不可伐竹木",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1066,
+"clause": "专项按《玉匣记》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1066,
+"clause": "不限季节",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1074,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1074,
+"clause": "午不苫盖",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1074,
+"clause": "室主更张",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1078,
+"clause": "平基吉日",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 1080,
+"clause": "宜忌同前",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1080,
+"clause": "《动土开基吉日》",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 1082,
+"clause": "平基动土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1082,
+"clause": "推法据《协纪辨方书》卷六",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1083,
+"clause": "平基动土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1083,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1084,
+"clause": "平基动土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1085,
+"clause": "土王用事后",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1085,
+"clause": "忌兴造动土",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1089,
+"clause": "平基吉日",
+"status": "刻本有",
+"kan_pdf": 124,
+"kan": ""
+},
+{
+"line": 1094,
+"clause": "筑墙所宜",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1097,
+"clause": "筑墙宜伏断日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 125,
+"kan": "筑墙宜伏断"
+},
+{
+"line": 1100,
+"clause": "起工架马吉日",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1102,
+"clause": "帝星诸吉神",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1102,
+"clause": "忌正四废",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 1102,
+"clause": "大小空亡",
+"status": "刻本有",
+"kan_pdf": 93,
+"kan": ""
+},
+{
+"line": 1105,
+"clause": "起工架马所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1105,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1106,
+"clause": "起工架马所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1109,
+"clause": "大小空亡",
+"status": "刻本有",
+"kan_pdf": 93,
+"kan": ""
+},
+{
+"line": 1109,
+"clause": "刀砧杀未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1109,
+"clause": "刀砧杀有每季一支",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1109,
+"clause": "两支两说",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1109,
+"clause": "请师傅复核",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1115,
+"clause": "定磉扇架吉日",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1117,
+"clause": "宜天月德",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1117,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1117,
+"clause": "忌四正废",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1117,
+"clause": "天地火日",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1120,
+"clause": "定磉所忌天地贼",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1120,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1127,
+"clause": "亥为四柱日",
+"status": "刻本有",
+"kan_pdf": 125,
+"kan": ""
+},
+{
+"line": 1127,
+"clause": "上梁同日",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 1127,
+"clause": "则不必再择日",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 1128,
+"clause": "上梁同日",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 1128,
+"clause": "则不必再择日",
+"status": "刻本有",
+"kan_pdf": 126,
+"kan": ""
+},
+{
+"line": 1128,
+"clause": "上梁另看",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1134,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1134,
+"clause": "壬不决水",
+"status": "整理本有、刻本异文",
+"kan_pdf": 100,
+"kan": "不决水"
+},
+{
+"line": 1134,
+"clause": "难更堤防",
+"status": "整理本有、刻本异文",
+"kan_pdf": 100,
+"kan": "难更隄防"
+},
+{
+"line": 1147,
+"clause": "安机经络吉日",
+"status": "刻本有",
+"kan_pdf": 128,
+"kan": ""
+},
+{
+"line": 1149,
+"clause": "安机经络",
+"status": "刻本有",
+"kan_pdf": 128,
+"kan": ""
+},
+{
+"line": 1149,
+"clause": "原指安装织机",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1150,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1150,
+"clause": "庚不经络",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1150,
+"clause": "织机虚张",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1153,
+"clause": "彩画绳墨吉日",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1156,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1157,
+"clause": "彩画所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1160,
+"clause": "写真画像吉日",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1162,
+"clause": "宜天月德",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1162,
+"clause": "神隔及建",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1166,
+"clause": "起缸作染吉日",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1167,
+"clause": "除成定危开闭",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1169,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1172,
+"clause": "作染所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1173,
+"clause": "作染所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1173,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1174,
+"clause": "作染所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1175,
+"clause": "作染所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1177,
+"clause": "作染所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1184,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1184,
+"clause": "忌正四废",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 1184,
+"clause": "十恶大败",
+"status": "刻本有",
+"kan_pdf": 94,
+"kan": ""
+},
+{
+"line": 1188,
+"clause": "小儿断乳吉日",
+"status": "刻本有",
+"kan_pdf": 113,
+"kan": ""
+},
+{
+"line": 1191,
+"clause": "宜伏断日",
+"status": "刻本有",
+"kan_pdf": 113,
+"kan": ""
+},
+{
+"line": 1195,
+"clause": "女子穿耳吉日",
+"status": "刻本有",
+"kan_pdf": 113,
+"kan": ""
+},
+{
+"line": 1196,
+"clause": "《女子穿耳吉日》说",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1196,
+"clause": "另须核对所列忌日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1197,
+"clause": "每月十五日",
+"status": "刻本有",
+"kan_pdf": 44,
+"kan": ""
+},
+{
+"line": 1199,
+"clause": "穿耳所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1200,
+"clause": "穿耳所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1201,
+"clause": "穿耳所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1202,
+"clause": "每月十五日",
+"status": "刻本有",
+"kan_pdf": 44,
+"kan": ""
+},
+{
+"line": 1202,
+"clause": "穿耳所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1206,
+"clause": "修造舟楫吉日",
+"status": "刻本有",
+"kan_pdf": 130,
+"kan": ""
+},
+{
+"line": 1209,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1209,
+"clause": "触水龙日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 130,
+"kan": "水龙日"
+},
+{
+"line": 1209,
+"clause": "船开头忌天贼",
+"status": "刻本有",
+"kan_pdf": 130,
+"kan": ""
+},
+{
+"line": 1209,
+"clause": "新船下水与出行日同",
+"status": "刻本有",
+"kan_pdf": 130,
+"kan": ""
+},
+{
+"line": 1209,
+"clause": "申日不宜",
+"status": "刻本有",
+"kan_pdf": 130,
+"kan": ""
+},
+{
+"line": 1211,
+"clause": "张宿值日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1211,
+"clause": "修造舟楫所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1213,
+"clause": "触水龙日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 130,
+"kan": "水龙日"
+},
+{
+"line": 1213,
+"clause": "修造舟楫所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1215,
+"clause": "成造船只所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1215,
+"clause": "《选择求真》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1216,
+"clause": "修造舟楫所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1216,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1216,
+"clause": "《选择求真》同",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1221,
+"clause": "新船下水不宜",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1222,
+"clause": "新船下水",
+"status": "刻本有",
+"kan_pdf": 130,
+"kan": ""
+},
+{
+"line": 1222,
+"clause": "《选择求真》宜天德",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1222,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1222,
+"clause": "忌触水龙",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1222,
+"clause": "与出行同",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1223,
+"clause": "《永吉通书》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1223,
+"clause": "反宜伏断",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1223,
+"clause": "与成造船只不同事",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1227,
+"clause": "畋猎网鱼吉日",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1235,
+"clause": "上朝及执",
+"status": "整理本有、刻本异文",
+"kan_pdf": 144,
+"kan": "上朔及执"
+},
+{
+"line": 1235,
+"clause": "霜降后立春前执",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1235,
+"clause": "雨水后立夏前执",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1235,
+"clause": "大小空亡日及开日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 144,
+"kan": "大小空亡及开日"
+},
+{
+"line": 1238,
+"clause": "收蜂割蜜吉日",
+"status": "刻本有",
+"kan_pdf": 143,
+"kan": ""
+},
+{
+"line": 1240,
+"clause": "收生黑鸦",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1240,
+"clause": "闭从来不用他",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1241,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1241,
+"clause": "执旺蜂家",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1241,
+"clause": "收生黑鸦",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1241,
+"clause": "开宜可用",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1241,
+"clause": "闭从来不用他",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1243,
+"clause": "收蜂割蜜所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1243,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1244,
+"clause": "收蜂割蜜所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1248,
+"clause": "造曲造酒吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 144,
+"kan": "造"
+},
+{
+"line": 1256,
+"clause": "造曲吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 144,
+"kan": "吉日"
+},
+{
+"line": 1256,
+"clause": "忌六甲句蛙日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 144,
+"kan": "忌六甲旬蛙日"
+},
+{
+"line": 1256,
+"clause": "造酒吉日",
+"status": "刻本有",
+"kan_pdf": 144,
+"kan": ""
+},
+{
+"line": 1256,
+"clause": "忌灭没日",
+"status": "刻本有",
+"kan_pdf": 99,
+"kan": ""
+},
+{
+"line": 1262,
+"clause": "忌水痕日",
+"status": "刻本有",
+"kan_pdf": 145,
+"kan": ""
+},
+{
+"line": 1265,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1265,
+"clause": "辛不合酱",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1265,
+"clause": "主人不尝",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1269,
+"clause": "进表上疏吉日",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "宜天月德",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "初一子丑初六反支",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "初一寅卯初五反支",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "初一辰巳初四反支",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "初一午未初三反支",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "初一申酉初二反支",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "初一戌亥本日反支",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1272,
+"clause": "忌进表上疏陈词讼",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1274,
+"clause": "进表上疏所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1274,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1274,
+"clause": "癸不词讼",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1275,
+"clause": "忌进表上疏",
+"status": "刻本有",
+"kan_pdf": 110,
+"kan": ""
+},
+{
+"line": 1279,
+"clause": "袭爵受封吉日",
+"status": "刻本有",
+"kan_pdf": 111,
+"kan": ""
+},
+{
+"line": 1282,
+"clause": "袭爵受封所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1285,
+"clause": "商贾兴贩吉日",
+"status": "刻本有",
+"kan_pdf": 119,
+"kan": ""
+},
+{
+"line": 1310,
+"clause": "五谷入仓吉日",
+"status": "刻本有",
+"kan_pdf": 122,
+"kan": ""
+},
+{
+"line": 1315,
+"clause": "养浴蚕吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 143,
+"kan": "浴"
+},
+{
+"line": 1323,
+"clause": "附出蚕吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 143,
+"kan": "蚕吉日"
+},
+{
+"line": 1333,
+"clause": "《牛黄经》又有四吉日",
+"status": "刻本有",
+"kan_pdf": 143,
+"kan": ""
+},
+{
+"line": 1334,
+"clause": "《永吉通书》称作牛栏",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1334,
+"clause": "癸日不用",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1334,
+"clause": "与本表癸未相悖",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1334,
+"clause": "专项按《玉匣记》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1339,
+"clause": "忌破群日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 145,
+"kan": "忌破羣日"
+},
+{
+"line": 1339,
+"clause": "附出猪凶日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 145,
+"kan": "日"
+},
+{
+"line": 1339,
+"clause": "亥不出猪",
+"status": "刻本有",
+"kan_pdf": 145,
+"kan": ""
+},
+{
+"line": 1339,
+"clause": "庚寅及庚申",
+"status": "刻本有",
+"kan_pdf": 145,
+"kan": ""
+},
+{
+"line": 1339,
+"clause": "壬辰与戊辰",
+"status": "刻本有",
+"kan_pdf": 145,
+"kan": ""
+},
+{
+"line": 1339,
+"clause": "甲寅并己卯",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1339,
+"clause": "六日是破群",
+"status": "整理本有、刻本异文",
+"kan_pdf": 145,
+"kan": "六日是破"
+},
+{
+"line": 1340,
+"clause": "买猪所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1341,
+"clause": "亥日不出猪",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1346,
+"clause": "附修猪圈吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 145,
+"kan": "猪圈吉日"
+},
+{
+"line": 1346,
+"clause": "宜申子辰日",
+"status": "刻本有",
+"kan_pdf": 145,
+"kan": ""
+},
+{
+"line": 1346,
+"clause": "忌正四废",
+"status": "刻本有",
+"kan_pdf": 112,
+"kan": ""
+},
+{
+"line": 1349,
+"clause": "修猪圈所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1349,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1353,
+"clause": "买鸡鹅鸭吉日",
+"status": "刻本有",
+"kan_pdf": 146,
+"kan": ""
+},
+{
+"line": 1357,
+"clause": "买鸡鹅鸭所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1360,
+"clause": "作鸡鹅鸭栖吉日",
+"status": "刻本有",
+"kan_pdf": 146,
+"kan": ""
+},
+{
+"line": 1366,
+"clause": "抱鸡鹅鸭吉日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 146,
+"kan": "抱鸡鹅鸭卵吉日"
+},
+{
+"line": 1374,
+"clause": "宜天月德",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1376,
+"clause": "抱鸡鹅鸭所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1377,
+"clause": "抱鸡鹅鸭所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1378,
+"clause": "抱鸡鹅鸭所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1380,
+"clause": "抱鸡鹅鸭所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1380,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1384,
+"clause": "逐月斩草破土吉日",
+"status": "刻本有",
+"kan_pdf": 136,
+"kan": ""
+},
+{
+"line": 1392,
+"clause": "逐月斩草破土吉日",
+"status": "刻本有",
+"kan_pdf": 136,
+"kan": ""
+},
+{
+"line": 1392,
+"clause": "余宿不利",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1392,
+"clause": "四时大墓",
+"status": "刻本有",
+"kan_pdf": 92,
+"kan": ""
+},
+{
+"line": 1392,
+"clause": "阴阳错重日",
+"status": "刻本有",
+"kan_pdf": 137,
+"kan": ""
+},
+{
+"line": 1396,
+"clause": "斩草破土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1397,
+"clause": "斩草破土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1397,
+"clause": "排法据通书",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1398,
+"clause": "斩草破土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1399,
+"clause": "阴阳错日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1399,
+"clause": "斩草破土所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1404,
+"clause": "房尾斗室壁胃毕鬼张轸",
+"status": "刻本有",
+"kan_pdf": 137,
+"kan": ""
+},
+{
+"line": 1405,
+"clause": "《永吉通书》斩草破土另忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1405,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1406,
+"clause": "《永吉通书》斩草破土另忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1406,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1407,
+"clause": "土王用事后戊己日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1407,
+"clause": "《永吉通书》斩草破土另忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1407,
+"clause": "只作提醒",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1412,
+"clause": "合寿木开生坟吉日",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1415,
+"clause": "宜大小空亡",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1415,
+"clause": "通天窍日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 129,
+"kan": "天赦日"
+},
+{
+"line": 1415,
+"clause": "木髓及建",
+"status": "整理本有、刻本异文",
+"kan_pdf": 129,
+"kan": "木随及建"
+},
+{
+"line": 1418,
+"clause": "合寿木以正四废",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1418,
+"clause": "空亡为吉",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1418,
+"clause": "与他事相反",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1418,
+"clause": "大小空亡",
+"status": "刻本有",
+"kan_pdf": 93,
+"kan": ""
+},
+{
+"line": 1418,
+"clause": "通天窍未计",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1419,
+"clause": "合寿木所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1424,
+"clause": "合寿木开生坟吉日",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1427,
+"clause": "宜大小空亡",
+"status": "刻本有",
+"kan_pdf": 129,
+"kan": ""
+},
+{
+"line": 1427,
+"clause": "通天窍日",
+"status": "整理本有、刻本异文",
+"kan_pdf": 129,
+"kan": "天赦日"
+},
+{
+"line": 1427,
+"clause": "木髓及建",
+"status": "整理本有、刻本异文",
+"kan_pdf": 129,
+"kan": "木随及建"
+},
+{
+"line": 1427,
+"clause": "修生基另按《剋择讲义注解》第八期",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1427,
+"clause": "开生坟忌例",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1429,
+"clause": "《玉匣记》合寿木",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1429,
+"clause": "开生坟同一篇",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1429,
+"clause": "以正四废",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1429,
+"clause": "空亡为吉",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1429,
+"clause": "与他事相反",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1429,
+"clause": "合寿木开生坟所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1432,
+"clause": "雕塑神像吉日",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1435,
+"clause": "宜天月德",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1435,
+"clause": "天月德合",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1435,
+"clause": "显星及除",
+"status": "整理本有、刻本异文",
+"kan_pdf": 35,
+"kan": "及除"
+},
+{
+"line": 1435,
+"clause": "忌神号鬼哭",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1435,
+"clause": "日月厌黑道诸凶日",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1436,
+"clause": "雕塑神像所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1439,
+"clause": "神像开光吉日",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1442,
+"clause": "春秋用心危毕张",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1442,
+"clause": "夏冬用房虚昴星",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1445,
+"clause": "春秋二季",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1445,
+"clause": "张四宿值日",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1445,
+"clause": "夏冬二季",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1445,
+"clause": "星四宿值日",
+"status": "刻本有",
+"kan_pdf": 35,
+"kan": ""
+},
+{
+"line": 1449,
+"clause": "修治白蚁塞鼠穴",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1449,
+"clause": "《选择求真》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1459,
+"clause": "壬申日塞鼠穴最验",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1461,
+"clause": "治白蚁塞鼠穴所用`",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "治白蚁宜用暗金伏断",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "或酉亥日亦可",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "白蚁属火",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "酉亥为火之死绝",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "塞鼠穴与治白蚁同法",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "仍用月杀",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "暗金伏断",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "天狗日时",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1464,
+"clause": "壬申二日治之最验",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1465,
+"clause": "暗金伏断日时",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1465,
+"clause": "需七元禽星值年",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1465,
+"clause": "请师傅复核",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1465,
+"clause": "本条出胡晖《选择求真》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1465,
+"clause": "非《玉匣记》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1479,
+"clause": "天地重复",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1479,
+"clause": "殡殓所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1483,
+"clause": "《剋择讲义》说入殓忌天兵时",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "官修《协纪辨方书》卷三十五说入殓",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "成服各有礼制",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "不问阴阳",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "只取吉时",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "过世当天或第二天入殓的照常办",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "这里给要另挑日子",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1486,
+"clause": "时辰的人参考",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1495,
+"clause": "亥巳重复",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1495,
+"clause": "行丧发引所忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1509,
+"clause": "發攢棺厝鳴吠對日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1516,
+"clause": "立碑宜忌与安葬同参",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1516,
+"clause": "过世的人的诸空亡只忌安葬",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1516,
+"clause": "立碑不论",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1516,
+"clause": "《剋择讲义》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1517,
+"clause": "日表照祭祀拜神",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1517,
+"clause": "灵位宜坐大利方",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1517,
+"clause": "请师傅看",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1523,
+"clause": "诸神在地",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1523,
+"clause": "若人建醮还愿",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1523,
+"clause": "求男乞女祈福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1523,
+"clause": "受福十倍",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1524,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1524,
+"clause": "若人求福还愿",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1524,
+"clause": "反受其殃",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1525,
+"clause": "丁卯戊辰己巳",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1525,
+"clause": "诸神在地",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1525,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1525,
+"clause": "拜表祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1525,
+"clause": "收福十倍",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1526,
+"clause": "诸神在天曹辇石下",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1526,
+"clause": "若人求福祭祀还愿",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1526,
+"clause": "主人疾厄",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1527,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1527,
+"clause": "止于地府",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1527,
+"clause": "若人求福祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1527,
+"clause": "收福十倍",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1528,
+"clause": "祭祀河伯水官",
+"status": "整理本有、刻本异文",
+"kan_pdf": 19,
+"kan": "祭祀河泊水官"
+},
+{
+"line": 1528,
+"clause": "用之大吉",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1528,
+"clause": "其余求福者凶",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1529,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1529,
+"clause": "门首立愿",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1529,
+"clause": "即得神下",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1529,
+"clause": "却去其殃",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1529,
+"clause": "其门首用辰时祭则吉",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1530,
+"clause": "丙子丁丑戊寅",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1530,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1530,
+"clause": "反招横祸",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1530,
+"clause": "及损人口",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1530,
+"clause": "此三日大凶",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1531,
+"clause": "诸神下地府",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1531,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1531,
+"clause": "利益子孙",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1531,
+"clause": "荣华富贵",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1532,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1533,
+"clause": "不可祭祀",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1534,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1534,
+"clause": "降下地府",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1534,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1534,
+"clause": "收福十倍",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1534,
+"clause": "此二日大利",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1535,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1535,
+"clause": "降下人间",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1535,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1535,
+"clause": "获福大量功德",
+"status": "整理本有、刻本异文",
+"kan_pdf": 20,
+"kan": "获福无量功德"
+},
+{
+"line": 1535,
+"clause": "大吉庆也",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1536,
+"clause": "若人求福祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1536,
+"clause": "酬恩了愿",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1536,
+"clause": "若此日咒诅",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1537,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1537,
+"clause": "会算簿案",
+"status": "整理本有、刻本异文",
+"kan_pdf": 20,
+"kan": "会算簿"
+},
+{
+"line": 1538,
+"clause": "若人立愿招魂代命",
+"status": "整理本有、刻本异文",
+"kan_pdf": 20,
+"kan": "若人立愿召魂代命"
+},
+{
+"line": 1538,
+"clause": "设荐先亡",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1538,
+"clause": "用之平平",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1539,
+"clause": "若人求福祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1539,
+"clause": "反生疾病",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1540,
+"clause": "诸神普降人间",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1540,
+"clause": "其日收福十倍",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1540,
+"clause": "利益子孙",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1540,
+"clause": "上吉大利",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1541,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1541,
+"clause": "若人作福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1541,
+"clause": "必得小吉",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1542,
+"clause": "丙申丁酉戊戌",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1543,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1543,
+"clause": "从玉帝差降人间",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1543,
+"clause": "求福祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1543,
+"clause": "主人寿长",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1544,
+"clause": "若人祭祀求福",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1544,
+"clause": "主疾病有灾",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1545,
+"clause": "若人求福许愿",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1545,
+"clause": "答谢天地",
+"status": "整理本有、刻本异文",
+"kan_pdf": 20,
+"kan": "谢天地"
+},
+{
+"line": 1545,
+"clause": "百事大吉",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1546,
+"clause": "诸神在天宫",
+"status": "整理本有、刻本异文",
+"kan_pdf": 21,
+"kan": "诸神在天"
+},
+{
+"line": 1546,
+"clause": "求福大凶",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1547,
+"clause": "诸神在人间",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1547,
+"clause": "求福祭祀了愿",
+"status": "刻本有",
+"kan_pdf": 21,
+"kan": ""
+},
+{
+"line": 1547,
+"clause": "收福十倍",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1548,
+"clause": "诸神在天",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1548,
+"clause": "不在人间",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1549,
+"clause": "诸神在地府",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1549,
+"clause": "若人求福了愿",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1549,
+"clause": "上表拜章",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1550,
+"clause": "求福了愿者",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1551,
+"clause": "上界天赦",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1551,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1552,
+"clause": "小小祈福",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1552,
+"clause": "如上章拜表",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1553,
+"clause": "若人求福了愿",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1553,
+"clause": "拜章上表",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1553,
+"clause": "主伤人口",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1553,
+"clause": "用此二日",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1554,
+"clause": "诸神在人间",
+"status": "刻本有",
+"kan_pdf": 20,
+"kan": ""
+},
+{
+"line": 1554,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1554,
+"clause": "延生度厄",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1555,
+"clause": "丙辰丁巳戊午己未",
+"status": "整理本有、刻本异文",
+"kan_pdf": 22,
+"kan": "丙辰丁已戊午已未"
+},
+{
+"line": 1555,
+"clause": "诸神俱在天",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1555,
+"clause": "若人求福祭祀",
+"status": "刻本有",
+"kan_pdf": 19,
+"kan": ""
+},
+{
+"line": 1555,
+"clause": "主人家召祸",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1555,
+"clause": "此四日大凶",
+"status": "整理本有、刻本异文",
+"kan_pdf": 22,
+"kan": "四日大凶"
+},
+{
+"line": 1556,
+"clause": "一应诸神降黄道朝五帝",
+"status": "整理本有、刻本异文",
+"kan_pdf": 22,
+"kan": "一应诸神降黄道朝玉帝"
+},
+{
+"line": 1556,
+"clause": "此日开天门",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1556,
+"clause": "作福祭祀",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1556,
+"clause": "修斋上表",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1556,
+"clause": "福有十倍",
+"status": "刻本有",
+"kan_pdf": 22,
+"kan": ""
+},
+{
+"line": 1557,
+"clause": "若人求福",
+"status": "刻本有",
+"kan_pdf": 18,
+"kan": ""
+},
+{
+"line": 1557,
+"clause": "反致大凶",
+"status": "刻本有",
+"kan_pdf": 23,
+"kan": ""
+},
+{
+"line": 1558,
+"clause": "乃六神穷日",
+"status": "刻本有",
+"kan_pdf": 23,
+"kan": ""
+},
+{
+"line": 1558,
+"clause": "人间求福",
+"status": "刻本有",
+"kan_pdf": 23,
+"kan": ""
+},
+{
+"line": 1558,
+"clause": "百事不利",
+"status": "刻本有",
+"kan_pdf": 23,
+"kan": ""
+},
+{
+"line": 1562,
+"clause": "许真君《玉匣记》日期未载此日",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1749,
+"clause": "彭祖百忌",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1749,
+"clause": "亥不嫁娶",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1749,
+"clause": "必主分张",
+"status": "刻本有",
+"kan_pdf": 100,
+"kan": ""
+},
+{
+"line": 1751,
+"clause": "闭破不相当",
+"status": "刻本有",
+"kan_pdf": 118,
+"kan": ""
+},
+{
+"line": 1785,
+"clause": "有翁则忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1785,
+"clause": "戌酉申未午巳辰卯寅丑子亥",
+"status": "刻本有",
+"kan_pdf": 89,
+"kan": ""
+},
+{
+"line": 1786,
+"clause": "有姑则忌",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1786,
+"clause": "辰卯寅丑子亥戌酉申未午巳",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1788,
+"clause": "戌辰亥巳子午丑未寅申卯酉",
+"status": "刻本有",
+"kan_pdf": 89,
+"kan": ""
+},
+{
+"line": 1796,
+"clause": "横天朱雀",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1813,
+"clause": "女命行嫁大利月出《玉匣记》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1813,
+"clause": "官修《协纪辨方书》与胡晖《选择求真》",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1813,
+"clause": "引乾隆钦天监奏",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1813,
+"clause": "以大利月",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1813,
+"clause": "周堂为不经",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1822,
+"clause": "命新人穿黄鞋",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1822,
+"clause": "解之大吉",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1834,
+"clause": "婚嫁择日需要新人的生肖",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1834,
+"clause": "至少一方",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1902,
+"clause": "得令又得禄",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+},
+{
+"line": 1902,
+"clause": "胡晖称最吉",
+"status": "两本都无（代码自撰、校改或下卷）",
+"kan_pdf": null,
+"kan": ""
+}
+]

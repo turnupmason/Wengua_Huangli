@@ -1,0 +1,37 @@
+# B011 康熙本卷一 guiying
+# 出处：PDF 68（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+changed_cells: 1
+cell_count: 72
+## rows
+jieqi=冬至 | ri_zai=斗 | qu_ji=155 | printed_qu_ji=一百五十五度 | ying=一丈三尺三 | value_qu_ji=115 | note=去极刻「一百五十五度」；据他书 B010《大统历志》二至黄赤道内外 24 度（去极≈91.3+23.9）与本表小寒一百一十三度，改作一百一十五度（Q27）
+jieqi=小寒 | ri_zai=女 | qu_ji=113 | printed_qu_ji=一百一十三度 | ying=一丈二尺一
+jieqi=大寒 | ri_zai=虚 | qu_ji=110 | printed_qu_ji=一百一十度 | ying=一丈一尺
+jieqi=立春 | ri_zai=危 | qu_ji=106 | printed_qu_ji=一百六度 | ying=九尺六寸
+jieqi=雨水 | ri_zai=室 | qu_ji=101 | printed_qu_ji=一百一度 | ying=七尺七寸五分
+jieqi=惊蛰 | ri_zai=壁 | qu_ji=95 | printed_qu_ji=九十五度 | ying=六尺五寸 | note=刻「京直」，本书 PDF 67、68 同，京直＝惊蛰（俗省）
+jieqi=春分 | ri_zai=奎 | qu_ji=91 | printed_qu_ji=九十一度 | ying=五尺二寸
+jieqi=清明 | ri_zai=胃 | qu_ji=83 | printed_qu_ji=八十三度 | ying=四尺一寸五分
+jieqi=谷雨 | ri_zai=昴 | qu_ji=77 | printed_qu_ji=七十七度 | ying=二尺五寸 | note=刻「日在昂」＝昴
+jieqi=立夏 | ri_zai=毕 | qu_ji=73 | printed_qu_ji=七十三度 | ying=二尺五寸
+jieqi=小满 | ri_zai=参 | qu_ji=69 | printed_qu_ji=六十九度 | ying=一尺六寸九分
+jieqi=芒种 | ri_zai=井二度 | qu_ji=67 | printed_qu_ji=六十七度 | ying=一尺六寸八分
+jieqi=夏至 | ri_zai=井二十五度 | qu_ji=67 | printed_qu_ji=六十七度 | ying=一尺六寸
+jieqi=小暑 | ri_zai=柳 | qu_ji=67 | printed_qu_ji=六十七度 | ying=一尺五寸
+jieqi=大暑 | ri_zai=星 | qu_ji=70 | printed_qu_ji=七十度 | ying=二尺
+jieqi=立秋 | ri_zai=张 | qu_ji=72 | printed_qu_ji=七十二度 | ying=二尺三寸五分
+jieqi=处暑 | ri_zai=翼 | qu_ji=78 | printed_qu_ji=七十八度 | ying=一尺三寸 | note=刻「日在昱」＝翼；影「一尺三寸」与前后不连（立秋二尺三寸五分、白露四尺二寸五分），无从核定（Q29）
+jieqi=白露 | ri_zai=轸 | qu_ji=84 | printed_qu_ji=八十四度 | ying=四尺二寸五分
+jieqi=秋分 | ri_zai=角 | qu_ji=91 | printed_qu_ji=九十一度 | ying=五尺五寸二分
+jieqi=寒露 | ri_zai=亢 | qu_ji=96 | printed_qu_ji=九十六度 | ying=六尺八寸五分
+jieqi=霜降 | ri_zai=氐 | qu_ji=183 | printed_qu_ji=一百八十三度 | ying=八尺四寸 | note=去极刻「一百八十三度」，小雪、大雪「一百八十一度」，皆超出 67–115 度；无从核定（已看过 320/450 dpi）（Q28）
+jieqi=立冬 | ri_zai=尾 | qu_ji=107 | printed_qu_ji=一百七度 | ying=一丈八寸二分
+jieqi=小雪 | ri_zai=箕 | qu_ji=181 | printed_qu_ji=一百八十一度 | ying=一丈四寸 | note=见霜降（Q28）
+jieqi=大雪 | ri_zai=斗 | qu_ji=181 | printed_qu_ji=一百八十一度 | ying=一丈□尺六□五 | note=去极见霜降；影长刻「一丈□六五」，无从核定（已看过 320/450 dpi）（Q28）
+## out_of_range
+霜降
+小雪
+大雪
+instrument: 量天景尺长四寸八分，宽一寸，厚四分；首着二穴以定南北二极之天表，上穴深一分半，下穴深一分

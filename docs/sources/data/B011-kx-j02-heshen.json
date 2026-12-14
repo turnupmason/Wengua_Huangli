@@ -1,0 +1,115 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "103",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "cells_total": 33,
+ "changed_cells": 4,
+ "rows": [
+  {
+   "start_gz": "己酉",
+   "days_printed": null,
+   "fang_printed": "下地东北",
+   "b007": {
+    "days": 6,
+    "fang": "东北"
+   }
+  },
+  {
+   "start_gz": "乙卯",
+   "days_printed": 5,
+   "fang_printed": "正东",
+   "b007": {
+    "days": 5,
+    "fang": "正东"
+   }
+  },
+  {
+   "start_gz": "庚申",
+   "days_printed": null,
+   "fang_printed": "东南",
+   "b007": {
+    "days": 6,
+    "fang": "东南"
+   }
+  },
+  {
+   "start_gz": "丙寅",
+   "days_printed": 6,
+   "fang_printed": "正南",
+   "b007": {
+    "days": 5,
+    "fang": "正南"
+   },
+   "conclusion": "据他书 B007《协纪辨方书》卷三 p151–153 引《田家五行》及附鹤神图改作「正南」5日"
+  },
+  {
+   "start_gz": "辛未",
+   "days_printed": 6,
+   "fang_printed": "西南",
+   "b007": {
+    "days": 6,
+    "fang": "西南"
+   }
+  },
+  {
+   "start_gz": "丁丑",
+   "days_printed": 5,
+   "fang_printed": "正南",
+   "b007": {
+    "days": 5,
+    "fang": "正西"
+   },
+   "conclusion": "据他书 B007《协纪辨方书》卷三 p151–153 引《田家五行》及附鹤神图改作「正西」5日"
+  },
+  {
+   "start_gz": "壬午",
+   "days_printed": null,
+   "fang_printed": "正北",
+   "b007": {
+    "days": 6,
+    "fang": "西北"
+   },
+   "conclusion": "据他书 B007《协纪辨方书》卷三 p151–153 引《田家五行》及附鹤神图改作「西北」6日"
+  },
+  {
+   "start_gz": "癸未",
+   "days_printed": null,
+   "fang_printed": "天上北",
+   "b007": null,
+   "conclusion": "据他书 B007《协纪辨方书》卷三 p151–153 引《田家五行》及附鹤神图改作（B007 无此起日；原刻「癸未」当作「癸巳」，壬午西北下脱「戊子转正北」一句）"
+  },
+  {
+   "start_gz": "戊戌",
+   "days_printed": null,
+   "fang_printed": "天上南",
+   "b007": {
+    "days": null,
+    "fang": "天上南"
+   }
+  },
+  {
+   "start_gz": "甲辰",
+   "days_printed": null,
+   "fang_printed": "天上东",
+   "b007": {
+    "days": null,
+    "fang": "天上东"
+   }
+  },
+  {
+   "start_gz": "己酉",
+   "days_printed": null,
+   "fang_printed": "下地（周而复始）",
+   "b007": {
+    "days": 6,
+    "fang": "东北"
+   }
+  }
+ ]
+}
