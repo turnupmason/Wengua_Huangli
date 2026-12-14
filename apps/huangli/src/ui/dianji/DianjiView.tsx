@@ -7,6 +7,7 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
+import { tidy } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
@@ -196,7 +197,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         {idx && <p className="dj-note">{bookCount(idx)}</p>}
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
+        要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
         {/* fix16 F-16：和上一句的「推算」链接分两行，两个链接的点按区不上下叠 */}
         {lixue && <span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span>}
       </p>
@@ -597,7 +598,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         <h1>{t.label}</h1>
         <details>
           <summary>说明与出处 · {CULTURE_LINE}</summary>
-          <p>{t.text}</p>
+          <p>{tidy(t.text)}</p>
           <p>出处：{t.books.join('')}</p>
         </details>
       </header>
@@ -642,7 +643,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
         {TOOLS.map((t) => (
           <a key={t.id} href={`#/tuisuan/${t.id}`}>
             <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{TRIAL_TOOLS.has(t.id) && !toolTried(t.id) ? (DAILY_TOOLS.has(t.id) ? '每天免费 1 次' : '可免费试 1 次') : DAILY_TOOLS.has(t.id) ? '明天可再免费 1 次' : '会员'}</span>}</b>
-            <small>{t.text}</small>
+            <small>{tidy(t.text)}</small>
           </a>
         ))}
       </section>

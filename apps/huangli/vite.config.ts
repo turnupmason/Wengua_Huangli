@@ -124,6 +124,7 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
     testTimeout: 30000,
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+    // 测试一律按 UTC 跑（与 GitHub Actions 一致）：海外按当地钟点判时辰（O-06），本机在美洲时区时几项预期会变
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', TZ: 'UTC' },
   },
 }));

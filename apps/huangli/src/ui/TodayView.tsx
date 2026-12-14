@@ -1,6 +1,7 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
+import { tidy } from './tidy';
 import { scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
@@ -181,6 +182,12 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
   });
 }
 
+/** 好时辰一句：括号段、逗号后的短句、「13–15点」这类钟点各自不拆（不出现「出｜远门」「（辰｜巳未时）」「13–｜15点」），其余照常折行。 */
+// 钟点连同前后的字整段不拆（「好时辰：22:10 交小寒」「22:10 至 23:00 可用」）：否则在半角空格处折行，第一行只剩「好时辰：22:10」。
+// 用不断行的 span，不把空格换成 NBSP（复制、读屏的文字不变）
+const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?)/;
+const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? [<span key={`t${k}`} className="alm-nw">{seg}</span>] : keepParen0(seg, k)));
+const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+点?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
   return text.split(/(\d{1,2}–\d{1,2}点?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时)/)
@@ -202,7 +209,9 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { pick } = todayHoursPick(hours);
   const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
   const ended = past.length > 0 && past.length === pick.length;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() && '当地 · '}{hourText(text)}{ended && <span className="alm-nw">（时段已过）</span>}{off.length > 0 && line ? hourText(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+  // 只一个好时辰、都过了：「13–15点（未时，已过）」，不连排两个括号；整个括号不拆行
+  const tail = ended && pick.length === 1 ? /（[^（）]*）$/.exec(text)?.[0] : undefined;
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${tail ? text.slice(0, -tail.length) : text}`)}{ended && <span className="alm-nw">{tail ? tail.replace(/）$/, '，已过）') : '；都已过'}</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
       {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : hourText(past.map(h => h.zhi).join('、') + '时已过')}
     </small>}
@@ -334,6 +343,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const yiTier = useYiTier(date, onPick);
   // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
   useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
+  // V18：往前翻没预取，首翻前一天有约半秒占位；正在看的这天前后各一天也先取（取过的直接用缓存，不重复请求）
+  useEffect(() => prefetchDays([addDays(date, -1), addDays(date, 1)]), [date]);
   // 小屏先读日签，常看事项紧随其后。阅读和键盘焦点按同一顺序。
   const [shortScreen] = useState(() => typeof matchMedia === 'function'
     ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
@@ -458,15 +469,15 @@ function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?
           </div>
         ))}
       </dl>
-      {s.note && <p className="zl-note">{s.note}</p>}
-      <p className="zl-src">出处：{s.src}</p>
+      {s.note && <p className="zl-note">{tidy(s.note)}</p>}
+      <p className="zl-src">{tidy(`出处：${s.src}`)}</p>
     </>
   );
   return (
     <details className="zl-item">
       <summary>{!bare && <b>{SHORT[s.id]}</b>}{s.now}</summary>
       <div className="zl-body">
-        <p className="zl-explain">{EXPLAIN[s.id]}</p>
+        <p className="zl-explain">{tidy(EXPLAIN[s.id])}</p>
         {flat || s.id === 'dimu' ? basis : (
           <details className="zl-hmore">
             <summary>看依据</summary>
@@ -649,7 +660,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
           <HourList hours={z.hours} rec={new Set(todayHoursPick(hoursFor(z.hours, jia).hours).pick.map((h) => h.zhi))} />
           <details className="zl-hmore zl-why-basis">
             <summary>看依据：怎么合看、贵人时辰、不顺的时辰、方位、出处</summary>
-            <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
             {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
             {items(['tianmen', 'wubuyu', 'jielu', 'fangwei'])}
             <p className="zl-src">出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。</p>

@@ -6,6 +6,8 @@ const { deviceList } = require('./devices.cjs');
 const DEVS = Object.fromEntries(deviceList().map((d) => [d.name, d.desc]));
 const fs = require('fs');
 const [BASE = 'http://127.0.0.1:5180', OUT = 'e2e-out'] = process.argv.slice(2);
+// HL_FS=标准|大|特大|超大：按这一档字号量（U-13）；不设为标准
+const FS = process.env.HL_FS || '标准';
 const U = BASE.replace(/\/$/, '') + '/';
 fs.mkdirSync(OUT, { recursive: true });
 // 虚构的「我家」
@@ -15,12 +17,21 @@ const JIAS = {
   夫妻孕妇: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true, shan: '子', kids: [{ name: '大宝', birth: '2021-06-01' }] },
 };
 const DAYS = ['2026-12-12', '2026-12-22', '2027-01-05'];
+// HL_HEAVY=1：J-17 的重资料（虚构）＋常看满 5 件，换这几天量
+if (process.env.HL_HEAVY) {
+  for (const k of Object.keys(JIAS)) delete JIAS[k];
+  JIAS['夫妻孩子本命年孕妇'] = { name: '我们家', birth: '1987-04-10', nvBirth: '1996-09-03', pregnant: true, kids: [{ name: '大宝', birth: '2014-06-01' }] };
+  JIAS['姐姐家'] = { name: '姐姐家', birth: '1988-02-20', nvBirth: '1990-07-15', lead: '妻子', kids: [{ name: '宝宝', birth: '2026-10-01' }], elders: [{ name: '婆婆', year: 1960 }] };
+  DAYS.splice(0, DAYS.length, '2026-12-13', '2026-12-22', '2027-02-06', '2027-02-08');
+}
+// HL_DAYS=2027-01-05,…：只量这几天（调字号时省时间）
+if (process.env.HL_DAYS) DAYS.splice(0, DAYS.length, ...process.env.HL_DAYS.split(','));
 const fails = [];
 const log = [];
 async function ctx(opts) {
   const browser = await webkit.launch();
   const c = await browser.newContext({ ...(DEVS[opts.dev] || Object.values(DEVS)[0]), locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai' });
-  await c.addInitScript(([j, hol]) => { if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null]);
+  await c.addInitScript(([j, hol, fs, heavy]) => { localStorage.setItem('huangli.fs', fs); if (heavy) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'])); if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null, FS, !!process.env.HL_HEAVY]);
   const p = await c.newPage();
   await p.clock.setFixedTime(new Date(opts.time));
   p.on('pageerror', (e) => fails.push(`pageerror ${p.url()} ${e.message}`));
@@ -41,13 +52,17 @@ const four = (p) => p.evaluate(() => {
     const { browser, p } = await ctx({ dev, jia, time: `${d}T${h}:00+08:00` });
     await go(p, `#/today?d=${d}`);
     const f = await four(p);
-    const miss = ['总评', '冲不冲', '好时辰', '宜第一行'].filter((k) => f[k] === null || f[k] > f.H);
+    // J-18：冲煞那块里的小按钮（改我家、还有…的提醒）点按区不压好时辰的点按区
+    const lap = await p.evaluate(() => { const h = document.querySelector('.today-page .leaf-hours > button')?.getBoundingClientRect(); if (!h) return 0; return Math.max(0, ...[...document.querySelectorAll('.today-page .leaf-chong-top button')].map((b) => { const r = b.getBoundingClientRect(); return r.left < h.right && r.right > h.left ? Math.round(r.bottom - h.top) : 0; })); });
+    if (lap > 0) fails.push(`${dev} ${jn} ${d} ${h} J-18 冲煞小按钮压住好时辰 ${lap}px`);
+    // U-13 取舍：标准、大保四样；特大保前三样（总评、冲不冲、好时辰），超大保总评、冲不冲（常看满 5 件可折 3 行），其余往下一滑
+    const miss = ['总评', '冲不冲', ...(FS === '超大' ? [] : ['好时辰']), ...(['特大', '超大'].includes(FS) ? [] : ['宜第一行'])].filter((k) => f[k] === null || f[k] > f.H);
     const line = `${dev} ${jn} ${d} ${h} ${JSON.stringify(f)} ${miss.length ? '✗ 看不到：' + miss.join('、') : '✓'}`;
     log.push(line);
     if (miss.length || f.横向 > 0) { fails.push(line); await p.screenshot({ path: `${OUT}/fold-${dev.replace(/ /g, '')}-${jn}-${d}-${h.replace(':', '')}.png` }); }
-    // 常看的几件一行：按钮所在那排不折行（杂项组 L-02 起放不下的整颗收起，收起的不算）
+    // 常看的几件：U-2 起一件不收，四件＋编辑、全部在手机上折成两行；超过两行算错
     const rows = await p.evaluate(() => { const bs = [...document.querySelectorAll('.today-hero .today-quick > div > button')].filter((b) => !b.hidden && b.getClientRects().length); return new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size; });
-    if (rows !== 1) fails.push(`${dev} ${jn} ${d} 常看的一排折成 ${rows} 行`);
+    if (rows > (FS === '超大' ? 3 : 2)) fails.push(`${dev} ${jn} ${d} 常看的一排折成 ${rows} 行`);
     await browser.close();
   }
   // O-02、O-04：洛杉矶看冬至；时辰盘下说「当地」指手机所在地
@@ -55,7 +70,7 @@ const four = (p) => p.evaluate(() => {
     const { browser, p } = await ctx({ tz: 'America/Los_Angeles', time: '2026-12-21T19:00:00-08:00' });
     await go(p, '#/today?d=2026-12-22');
     const t = await p.innerText('body');
-    if (!/冬至按北京的日期算，就是你这边日历上的这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「就是你这边日历上的这一天」');
+    if (!/历书日期（北京）：12月22日 · 冬至，做冬按这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「历书日期（北京）……做冬按这一天」'); // 072e3f3 起的说法
     if (!/你手机所在地（当地）的钟点排/.test(t) || !/在国内办事？改按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指手机所在地，或没有改按北京时间的入口');
     await browser.close();
   }
@@ -83,6 +98,6 @@ const four = (p) => p.evaluate(() => {
     await browser.close();
   }
   fs.writeFileSync(`${OUT}/today-fold.txt`, log.join('\n') + '\n\n' + (fails.length ? 'not ok\n' + fails.join('\n') : 'ok'));
-  console.log(fails.length ? `not ok ${fails.length}\n${fails.join('\n')}` : `ok（${log.length} 个首屏状态，四样都在底栏以上；海外 4 项）`);
+  console.log(fails.length ? `not ok ${fails.length}\n${fails.join('\n')}` : `ok（${log.length} 个首屏状态，${FS}字号，${FS === '超大' ? '总评、冲不冲' : FS === '特大' ? '总评、冲不冲、好时辰' : '四样'}都在底栏以上；海外 4 项）`);
   process.exit(fails.length ? 1 : 0);
 })();

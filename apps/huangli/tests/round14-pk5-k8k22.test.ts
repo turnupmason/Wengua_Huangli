@@ -26,7 +26,7 @@ describe('K8 介绍页与 App 同一叫法（第七轮 x2 k9 x14 x11）', () => 
   it('典籍页指去推算，和底栏入口同名', () => {
     const dj = readFileSync(resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
     expect(dj).not.toContain('请到「选日子」顶上的');
-    expect(dj).toContain('请到<span className="nobr">「<a className="dj-inline" href="#/tuisuan">推算</a>」');
+    expect(dj).toContain('<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」');
   });
   it('开发预览不自动显示手机号登录（和正式站、官网、条款一致）；密码一项写明给已设过密码的账号', async () => {
     expect(await phoneLoginReady()).toBe(false);

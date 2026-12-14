@@ -105,7 +105,8 @@ const tasks = {
       await shot(page, `cal2-17pm-${size}`);
       await ctx.close();
     }
-    check('L-12', out.every((o) => o.cellBottom <= o.limit), out.map((o) => `${o.size}：第一行日子格底 ${o.cellBottom}，底栏顶 ${o.limit}`).join('；'));
+    // U-3（2026-12-13）：标准字号第一行日子格在首屏；特大字号字本身大，首屏到月份说明和按钮，日子格往下一滑（取舍，同今日页 U-13）
+    check('L-12', out.filter((o) => o.size === '标准').every((o) => o.cellBottom <= o.limit), out.map((o) => `${o.size}：第一行日子格底 ${o.cellBottom}，底栏顶 ${o.limit}`).join('；'));
   },
   // L-17：17 Pro Max、16e 的特大、超大顶栏都是一行
   async head2() {

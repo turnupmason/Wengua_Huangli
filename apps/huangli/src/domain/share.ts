@@ -670,7 +670,7 @@ export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
  * 海外写分享人当地，比北京早／晚几小时（按那一天算，夏令时跟着走）。
  */
 export function clockSay(date: string): string {
-  const zone = chosenZone();
+  const zone = chosenZone(); // 已含 D-0024 第 25 点：当前这一套「我家」记的北京时间
   const off = workOffset(date, zone);
   if (zone && zone !== 'Asia/Shanghai') return `时辰按${cityName(zone)}时间（${utcLabel(off)}）`;
   if (off === 480) return '时辰按北京时间';
