@@ -58,7 +58,8 @@ def render(p):
 
 
 bad = []
-files = sorted(DATA.glob('B094-*.json'))
+# B094-lifa-rixing 的 .txt 按书式逐页排，由 build_lifa_rixing.cjs 生成并 --check
+files = sorted(f for f in DATA.glob('B094-*.json') if f.stem != 'B094-lifa-rixing')
 for p in files:
     t = p.with_suffix('.txt')
     s = render(p)

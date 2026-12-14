@@ -33,11 +33,11 @@ for s in ['check_p001_p040.py', 'p041_p080.py', 'check_p081_p115.py', 'xingshi.p
     r = subprocess.run(py + [str(HERE / s)], capture_output=True, text=True, encoding='utf-8')
     assert r.returncode == 0, (s, r.stderr[-500:])
     say('①', s, '→', r.stdout.strip().splitlines()[-1][:120])
-for s in ['bazi_check.cjs', 'check_lifa.cjs']:
-    r = subprocess.run(['node', str(HERE / s)], capture_output=True, text=True, encoding='utf-8', env=os.environ)
+for s in ['bazi_check.cjs', 'check_lifa.cjs', 'build_lifa_rixing.cjs']:
+    r = subprocess.run(['node', str(HERE / s)] + (['--check'] if s == 'build_lifa_rixing.cjs' else []), capture_output=True, text=True, encoding='utf-8', env=os.environ)
     assert r.returncode == 0, (s, r.stderr[-500:])
     tail = [ln for ln in r.stdout.strip().splitlines() if ln.strip()]
-    say('①', s, '→', (next(ln for ln in tail if '合计' in ln) if s == 'check_lifa.cjs' else f'{sum(" 合" in ln for ln in tail)} 例合；' + tail[-1])[:120])
+    say('①', s, '→', (next(ln for ln in tail if '合计' in ln) if s == 'check_lifa.cjs' else tail[-1] if s == 'build_lifa_rixing.cjs' else f'{sum(" 合" in ln for ln in tail)} 例合；' + tail[-1])[:120])
 r = subprocess.run(py + [str(HERE / 'make_txt.py'), '--check'], capture_output=True, text=True, encoding='utf-8')
 assert r.returncode == 0, r.stdout
 say('①', 'make_txt.py --check →', r.stdout.strip())
@@ -168,6 +168,9 @@ assert lf['counts']['页'] == 50 and all(r['日干支'] in JIAZI for r in lf['da
 cells = lf['counts']['日行'] * 6 + lf['counts']['节气节日'] + lf['counts']['月干支'] + sum(3 + (h['闰月'] is not None) for h in lf['headers'])
 assert cells == 3601, cells
 say('②', '历法表已录', lf['counts'], '共', cells, '格，与 check_lifa.cjs 比对格数一致')
+rx = J('B094-lifa-rixing.json')
+assert rx['counts']['日行'] == len(rx['rows']) == 6210 and all(r[5] in JIAZI for r in rx['rows'])
+say('②', '历法表全部日行', rx['counts'], '（行数、日期连续、各循环、与抽录 400 行相合由 build_lifa_rixing.cjs 断言）')
 
 # ---- 补录表
 assert len(bu['yiming_p028']['rows']) == 9 and len(bu['wuxing_guilei_p041']['rows']) == 15 and len(bu['zibei_p063_p068_p104']) == 11
