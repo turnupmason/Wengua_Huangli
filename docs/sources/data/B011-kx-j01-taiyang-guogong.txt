@@ -1,0 +1,74 @@
+# B011 康熙本卷一 taiyang-guogong
+# 出处：PDF 43–46（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+changed_cells: 2
+cell_count: 144
+## zhongqi
+zhongqi=大寒 | shiru=女2度 | ci=玄枵 | gong=子 | mountain=癸 | sun_at=牛4度 | after=後5日3
+zhongqi=雨水 | shiru=危13度 | ci=娵訾 | gong=亥 | mountain=壬 | sun_at=危8度 | after=None | note=「後四日入」末字不清（300/450 dpi），不计入互核
+zhongqi=春分 | shiru=奎2度 | ci=降娄 | gong=戌 | mountain=乾 | sun_at=壁4度 | after=後6日10 | note=时入刻似「大二度」「大三度」，据本图过宫诗诀「奎二过戌」作奎二度（Q12）
+zhongqi=谷雨 | shiru=胃4度 | ci=大梁 | gong=酉 | mountain=辛 | sun_at=娄6度 | after=後9日0
+zhongqi=小满 | shiru=毕7度 | ci=实沈 | gong=申 | mountain=酉 | sun_at=昴9度 | after=後9日8
+zhongqi=夏至 | shiru=井9度 | ci=鹑首 | gong=未 | mountain=申 | sun_at=井0度 | after=後8日10
+zhongqi=大暑 | shiru=柳4度 | ci=鹑火 | gong=午 | mountain=未 | sun_at=井30度 | after=後8日2
+zhongqi=处暑 | shiru=张15度 | ci=鹑尾 | gong=巳 | mountain=午 | sun_at=张6度 | after=後9日2
+zhongqi=秋分 | shiru=轸10度 | ci=寿星 | gong=辰 | mountain=巳 | sun_at=翼18度 | after=後11日7
+zhongqi=霜降 | shiru=氐2度 | ci=大火 | gong=卯 | mountain=辰 | sun_at=角11度 | after=後15日1 | note=「後去日一」：去＝十五
+zhongqi=小雪 | shiru=尾3度 | ci=析木 | gong=寅 | mountain=卯 | sun_at=房3度 | after=後11日5
+zhongqi=冬至 | shiru=斗4度 | ci=星纪 | gong=丑 | mountain=箕 | sun_at=箕5度 | after=後8日8 | note=刻「良斗四度躔星纪之次」，良＝艮；无「时入」二字
+## jie
+jie=小寒 | mountain=丑 | sun_at=斗11度 | ci=星纪
+jie=立春 | mountain=子 | sun_at=虚1度 | ci=玄枵 | note=刻似「虚十度」，据本书 PDF 49 大统表立春首日「虚一」改作虚一度（Q13）
+jie=惊蛰 | mountain=亥 | sun_at=室7度 | ci=娵訾
+jie=清明 | mountain=戌 | sun_at=奎10度 | ci=降娄
+jie=立夏 | mountain=酉 | sun_at=胃10度 | ci=大梁
+jie=芒种 | mountain=庚 | sun_at=毕13度 | ci=实沈
+jie=小暑 | mountain=申 | sun_at=井15度 | ci=鹑首
+jie=立秋 | mountain=丁 | sun_at=柳11度 | ci=鹑火
+jie=白露 | mountain=丙 | sun_at=翼□度 | ci=鹑尾
+jie=寒露 | mountain=巽 | sun_at=轸14度 | ci=寿星
+jie=立冬 | mountain=乙 | sun_at=氐4度 | ci=大火
+jie=大雪 | mountain=甲 | sun_at=尾7度 | ci=析木 | note=刻「尾七度」（前读「十七」误），与 PDF 50 大统表大雪首日尾七合
+## taiyin_gong
+gong=子 | from=女2度 | to=危12度
+gong=丑 | from=斗4度 | to=女1度
+gong=寅 | from=尾3度 | to=斗3度
+gong=卯 | from=氐2度 | to=尾2度
+gong=辰 | from=轸10度 | to=氐1度
+gong=巳 | from=张15度 | to=轸9度
+gong=午 | from=柳4度 | to=张14度
+gong=未 | from=井9度 | to=柳3度
+gong=申 | from=毕7度 | to=井8度
+gong=酉 | from=胃4度 | to=毕6度
+gong=戌 | from=奎2度 | to=胃3度
+gong=亥 | from=危13度 | to=奎1度
+## cross_datong
+zhongqi=大寒 | gong=子 | boundary=女2 | sun_at_printed=牛4 | datong_day1=牛3 | diff_day1=-1 | after_printed=後5日3 | boundary_offset=6 | diff=0.75
+zhongqi=雨水 | gong=亥 | boundary=危13 | sun_at_printed=危8 | datong_day1=危7 | diff_day1=-1
+zhongqi=春分 | gong=戌 | boundary=奎2 | sun_at_printed=壁4 | datong_day1=壁5 | diff_day1=1 | after_printed=後6日10 | boundary_offset=7 | diff=0.17
+zhongqi=谷雨 | gong=酉 | boundary=胃4 | sun_at_printed=娄6 | datong_day1=娄8 | diff_day1=2 | after_printed=後9日0 | boundary_offset=9 | diff=0.0
+zhongqi=小满 | gong=申 | boundary=毕7 | sun_at_printed=昴9 | datong_day1=昴9 | diff_day1=0 | after_printed=後9日8 | boundary_offset=9 | diff=-0.67
+zhongqi=夏至 | gong=未 | boundary=井9 | sun_at_printed=井0 | datong_day1=井0 | diff_day1=0 | after_printed=後8日10 | boundary_offset=9 | diff=0.17
+zhongqi=大暑 | gong=午 | boundary=柳4 | sun_at_printed=井30 | datong_day1=井30 | diff_day1=0 | after_printed=後8日2 | boundary_offset=7 | diff=-1.17
+zhongqi=处暑 | gong=巳 | boundary=张15 | sun_at_printed=张6 | datong_day1=张7 | diff_day1=1 | after_printed=後9日2 | boundary_offset=8 | diff=-1.17
+zhongqi=秋分 | gong=辰 | boundary=轸10 | sun_at_printed=翼18 | datong_day1=翼19 | diff_day1=1 | after_printed=後11日7 | boundary_offset=11 | diff=-0.58
+zhongqi=霜降 | gong=卯 | boundary=氐2 | sun_at_printed=角11 | datong_day1=角11 | diff_day1=0
+zhongqi=小雪 | gong=寅 | boundary=尾3 | sun_at_printed=房3 | datong_day1=房3 | diff_day1=0
+zhongqi=冬至 | gong=丑 | boundary=斗4 | sun_at_printed=箕5 | datong_day1=箕5 | diff_day1=0 | after_printed=後8日8 | boundary_offset=8 | diff=-0.67
+jie=小寒 | sun_at_printed=斗11 | datong_day1=斗11 | diff_day1=0
+jie=立春 | sun_at_printed=虚1 | datong_day1=虚1 | diff_day1=0
+jie=惊蛰 | sun_at_printed=室7 | datong_day1=室7 | diff_day1=0
+jie=清明 | sun_at_printed=奎10 | datong_day1=奎10 | diff_day1=0
+jie=立夏 | sun_at_printed=胃10 | datong_day1=胃10 | diff_day1=0
+jie=芒种 | sun_at_printed=毕13 | datong_day1=毕13 | diff_day1=0
+jie=小暑 | sun_at_printed=井15 | datong_day1=井15 | diff_day1=0
+jie=立秋 | sun_at_printed=柳11 | datong_day1=柳12 | diff_day1=1
+jie=白露 | sun_at_printed=翼None | datong_day1=翼4
+jie=寒露 | sun_at_printed=轸14 | datong_day1=轸14 | diff_day1=0
+jie=立冬 | sun_at_printed=氐4 | datong_day1=氐4 | diff_day1=0
+jie=大雪 | sun_at_printed=尾7 | datong_day1=尾7 | diff_day1=0
+## cross_big
+zhongqi=谷雨 | gong=酉 | boundary=胃4 | sun_at_printed=娄6 | datong_day1=娄8 | diff_day1=2 | after_printed=後9日0 | boundary_offset=9 | diff=0.0
+note: PDF 45–46 太阴过宫图环内逐日日数格（约三百格）未逐格录，见盘点「未完」

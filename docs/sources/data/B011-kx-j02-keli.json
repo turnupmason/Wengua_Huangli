@@ -1,0 +1,1221 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "85–106",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "rule": "各柱星名、五行按立成定局复算；月柱按五虎遁、时柱按五鼠遁核。",
+ "cells_total": 184,
+ "changed_cells": 4,
+ "rows": [
+  {
+   "no": 1,
+   "pdf": 85,
+   "shan": "庚酉",
+   "shan_wuxing": "金",
+   "printed": [
+    {
+     "gz": "己酉",
+     "star_wuxing": "贪火"
+    },
+    {
+     "gz": "乙亥",
+     "star_wuxing": "元金"
+    },
+    {
+     "gz": "乙亥",
+     "star_wuxing": "元金"
+    },
+    {
+     "gz": "己卯",
+     "star_wuxing": "贪火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "己酉",
+     "star": "贪官",
+     "wuxing": "火",
+     "calc": "贪火"
+    },
+    {
+     "gz": "乙亥",
+     "star": "元辰",
+     "wuxing": "金",
+     "calc": "元金"
+    },
+    {
+     "gz": "乙亥",
+     "star": "元辰",
+     "wuxing": "金",
+     "calc": "元金"
+    },
+    {
+     "gz": "己卯",
+     "star": "贪官",
+     "wuxing": "火",
+     "calc": "贪火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 2,
+   "pdf": 88,
+   "shan": "乾亥",
+   "shan_wuxing": "火",
+   "printed": [
+    {
+     "gz": "乙酉",
+     "star_wuxing": "武水"
+    },
+    {
+     "gz": "甲申",
+     "star_wuxing": "廉金"
+    },
+    {
+     "gz": "己酉",
+     "star_wuxing": "廉金"
+    },
+    {
+     "gz": "乙丑",
+     "star_wuxing": "武木"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "乙酉",
+     "star": "武财",
+     "wuxing": "木",
+     "calc": "武木",
+     "note": "据 PDF 75 乾亥行乙庚格「武木」、同课时柱乙丑「武财木」及下文「中心克出两头」改作木"
+    },
+    {
+     "gz": "甲申",
+     "star": "廉子",
+     "wuxing": "金",
+     "calc": "廉金"
+    },
+    {
+     "gz": "己酉",
+     "star": "廉子",
+     "wuxing": "金",
+     "calc": "廉金"
+    },
+    {
+     "gz": "乙丑",
+     "star": "武财",
+     "wuxing": "木",
+     "calc": "武木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 3,
+   "pdf": 89,
+   "shan": "癸丑",
+   "shan_wuxing": "火",
+   "printed": [
+    {
+     "gz": "癸丑",
+     "star_wuxing": "元火"
+    },
+    {
+     "gz": "壬戌",
+     "star_wuxing": "贪水"
+    },
+    {
+     "gz": "丁卯",
+     "star_wuxing": "贪水"
+    },
+    {
+     "gz": "癸卯",
+     "star_wuxing": "元火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "癸丑",
+     "star": "元辰",
+     "wuxing": "火",
+     "calc": "元火"
+    },
+    {
+     "gz": "壬戌",
+     "star": "贪官",
+     "wuxing": "水",
+     "calc": "贪水"
+    },
+    {
+     "gz": "丁卯",
+     "star": "贪官",
+     "wuxing": "水",
+     "calc": "贪水"
+    },
+    {
+     "gz": "癸卯",
+     "star": "元辰",
+     "wuxing": "火",
+     "calc": "元火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 4,
+   "pdf": 90,
+   "shan": "巽巳",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "甲午",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "甲申",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "甲戌",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "庚午",
+     "star_wuxing": "廉水"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "甲午",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土"
+    },
+    {
+     "gz": "甲申",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土",
+     "note": "无从核定（已看过：PDF 90 原刻 300 dpi、五虎遁、本课下文）：甲午年不能有甲申月（甲午年申月为壬申）；若读作甲午年、甲戌月、甲申日、庚午时则四柱合法，原刻柱序疑倒，星、五行不受影响"
+    },
+    {
+     "gz": "甲戌",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土"
+    },
+    {
+     "gz": "庚午",
+     "star": "廉子",
+     "wuxing": "水",
+     "calc": "廉水"
+    }
+   ],
+   "wuhu_ok": false,
+   "wushu_ok": true
+  },
+  {
+   "no": 5,
+   "pdf": 91,
+   "shan": "癸丑",
+   "shan_wuxing": "火",
+   "printed": [
+    {
+     "gz": "己亥",
+     "star_wuxing": "廉金"
+    },
+    {
+     "gz": "癸酉",
+     "star_wuxing": "元火"
+    },
+    {
+     "gz": "戊寅",
+     "star_wuxing": "元火"
+    },
+    {
+     "gz": "癸丑",
+     "star_wuxing": "元火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "己亥",
+     "star": "廉子",
+     "wuxing": "金",
+     "calc": "廉金"
+    },
+    {
+     "gz": "癸酉",
+     "star": "元辰",
+     "wuxing": "火",
+     "calc": "元火"
+    },
+    {
+     "gz": "戊寅",
+     "star": "元辰",
+     "wuxing": "火",
+     "calc": "元火"
+    },
+    {
+     "gz": "癸丑",
+     "star": "元辰",
+     "wuxing": "火",
+     "calc": "元火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 6,
+   "pdf": 91,
+   "shan": "壬子",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "己亥",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "丙子",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "丙辰",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": null,
+     "star_wuxing": null
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "己亥",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土"
+    },
+    {
+     "gz": "丙子",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "丙辰",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "丙申",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火",
+     "note": "原刻只三柱；据本课下文「三武火」「三丙助之」与五鼠遁（丙日遁戊子，至申得丙申）补第四柱丙申、武财火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 7,
+   "pdf": 92,
+   "shan": "巽巳",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "辛卯",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "辛卯",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "辛卯",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "辛卯",
+     "star_wuxing": "武火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "辛卯",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "辛卯",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "辛卯",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "辛卯",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 8,
+   "pdf": 93,
+   "shan": "巽巳",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "甲申",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "癸酉",
+     "star_wuxing": "贪木"
+    },
+    {
+     "gz": "癸亥",
+     "star_wuxing": "贪木"
+    },
+    {
+     "gz": "辛酉",
+     "star_wuxing": "武火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "甲申",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土"
+    },
+    {
+     "gz": "癸酉",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    },
+    {
+     "gz": "癸亥",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    },
+    {
+     "gz": "辛酉",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 9,
+   "pdf": 94,
+   "shan": "艮寅",
+   "shan_wuxing": "木",
+   "printed": [
+    {
+     "gz": "庚子",
+     "star_wuxing": "破火"
+    },
+    {
+     "gz": "己丑",
+     "star_wuxing": "武水"
+    },
+    {
+     "gz": "甲申",
+     "star_wuxing": "武水"
+    },
+    {
+     "gz": "丁卯",
+     "star_wuxing": "元木"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "庚子",
+     "star": "破鬼",
+     "wuxing": "火",
+     "calc": "破火"
+    },
+    {
+     "gz": "己丑",
+     "star": "武财",
+     "wuxing": "水",
+     "calc": "武水"
+    },
+    {
+     "gz": "甲申",
+     "star": "武财",
+     "wuxing": "水",
+     "calc": "武水"
+    },
+    {
+     "gz": "丁卯",
+     "star": "元辰",
+     "wuxing": "木",
+     "calc": "元木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 10,
+   "pdf": 94,
+   "shan": "乙辰",
+   "shan_wuxing": "金",
+   "printed": [
+    {
+     "gz": "壬寅",
+     "star_wuxing": "武土"
+    },
+    {
+     "gz": "癸丑",
+     "star_wuxing": "破水"
+    },
+    {
+     "gz": "壬子",
+     "star_wuxing": "武土"
+    },
+    {
+     "gz": "壬寅",
+     "star_wuxing": "武土"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "壬寅",
+     "star": "武财",
+     "wuxing": "土",
+     "calc": "武土"
+    },
+    {
+     "gz": "癸丑",
+     "star": "破鬼",
+     "wuxing": "水",
+     "calc": "破水"
+    },
+    {
+     "gz": "壬子",
+     "star": "武财",
+     "wuxing": "土",
+     "calc": "武土"
+    },
+    {
+     "gz": "壬寅",
+     "star": "武财",
+     "wuxing": "土",
+     "calc": "武土"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 11,
+   "pdf": 95,
+   "shan": "巽巳",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "壬寅",
+     "star_wuxing": "破金"
+    },
+    {
+     "gz": "癸丑",
+     "star_wuxing": "贪木"
+    },
+    {
+     "gz": "癸卯",
+     "star_wuxing": "贪木"
+    },
+    {
+     "gz": "癸丑",
+     "star_wuxing": "贪木"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "壬寅",
+     "star": "破鬼",
+     "wuxing": "金",
+     "calc": "破金"
+    },
+    {
+     "gz": "癸丑",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    },
+    {
+     "gz": "癸卯",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    },
+    {
+     "gz": "癸丑",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 12,
+   "pdf": 96,
+   "shan": "艮寅",
+   "shan_wuxing": "木",
+   "printed": [
+    {
+     "gz": "癸巳",
+     "star_wuxing": "廉土"
+    },
+    {
+     "gz": "癸亥",
+     "star_wuxing": "廉土"
+    },
+    {
+     "gz": "戊午",
+     "star_wuxing": "廉土"
+    },
+    {
+     "gz": "戊午",
+     "star_wuxing": "廉土"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "癸巳",
+     "star": "廉子",
+     "wuxing": "土",
+     "calc": "廉土"
+    },
+    {
+     "gz": "癸亥",
+     "star": "廉子",
+     "wuxing": "土",
+     "calc": "廉土"
+    },
+    {
+     "gz": "戊午",
+     "star": "廉子",
+     "wuxing": "土",
+     "calc": "廉土"
+    },
+    {
+     "gz": "戊午",
+     "star": "廉子",
+     "wuxing": "土",
+     "calc": "廉土"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 13,
+   "pdf": 97,
+   "shan": "乾亥",
+   "shan_wuxing": "火",
+   "printed": [
+    {
+     "gz": "丁酉",
+     "star_wuxing": "贪水"
+    },
+    {
+     "gz": "壬寅",
+     "star_wuxing": "贪水"
+    },
+    {
+     "gz": "丁巳",
+     "star_wuxing": "贪水"
+    },
+    {
+     "gz": "壬寅",
+     "star_wuxing": "贪水"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "丁酉",
+     "star": "贪官",
+     "wuxing": "水",
+     "calc": "贪水"
+    },
+    {
+     "gz": "壬寅",
+     "star": "贪官",
+     "wuxing": "水",
+     "calc": "贪水"
+    },
+    {
+     "gz": "丁巳",
+     "star": "贪官",
+     "wuxing": "水",
+     "calc": "贪水"
+    },
+    {
+     "gz": "壬寅",
+     "star": "贪官",
+     "wuxing": "水",
+     "calc": "贪水"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 14,
+   "pdf": 98,
+   "shan": "丙午",
+   "shan_wuxing": "火",
+   "printed": [
+    {
+     "gz": "丁丑",
+     "star_wuxing": "破土"
+    },
+    {
+     "gz": "辛丑",
+     "star_wuxing": "破土"
+    },
+    {
+     "gz": "丙申",
+     "star_wuxing": "破土"
+    },
+    {
+     "gz": "丙申",
+     "star_wuxing": "破土"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "辛丑",
+     "star": "破鬼",
+     "wuxing": "土",
+     "calc": "破土",
+     "note": "据本课星五行（丁壬对火山为贪水，不得为破鬼土；丙辛方为破土）与五虎遁（辛丑年正月庚寅，丑月得辛丑；丁丑年丑月当为癸丑）改作辛丑"
+    },
+    {
+     "gz": "辛丑",
+     "star": "破鬼",
+     "wuxing": "土",
+     "calc": "破土"
+    },
+    {
+     "gz": "丙申",
+     "star": "破鬼",
+     "wuxing": "土",
+     "calc": "破土"
+    },
+    {
+     "gz": "丙申",
+     "star": "破鬼",
+     "wuxing": "土",
+     "calc": "破土"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 15,
+   "pdf": 99,
+   "shan": "甲卯",
+   "shan_wuxing": "水",
+   "printed": [
+    {
+     "gz": "辛丑",
+     "star_wuxing": "元水"
+    },
+    {
+     "gz": "丁酉",
+     "star_wuxing": "廉火"
+    },
+    {
+     "gz": "壬午",
+     "star_wuxing": "廉火"
+    },
+    {
+     "gz": "壬寅",
+     "star_wuxing": "廉火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "辛丑",
+     "star": "元辰",
+     "wuxing": "水",
+     "calc": "元水"
+    },
+    {
+     "gz": "丁酉",
+     "star": "廉子",
+     "wuxing": "火",
+     "calc": "廉火"
+    },
+    {
+     "gz": "壬午",
+     "star": "廉子",
+     "wuxing": "火",
+     "calc": "廉火"
+    },
+    {
+     "gz": "壬寅",
+     "star": "廉子",
+     "wuxing": "火",
+     "calc": "廉火"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 16,
+   "pdf": 99,
+   "shan": "乾亥",
+   "shan_wuxing": "火",
+   "printed": [
+    {
+     "gz": "己酉",
+     "star_wuxing": "廉金"
+    },
+    {
+     "gz": "辛未",
+     "star_wuxing": "破土"
+    },
+    {
+     "gz": "庚辰",
+     "star_wuxing": "武木"
+    },
+    {
+     "gz": "乙酉",
+     "star_wuxing": "武木"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "己酉",
+     "star": "廉子",
+     "wuxing": "金",
+     "calc": "廉金"
+    },
+    {
+     "gz": "辛未",
+     "star": "破鬼",
+     "wuxing": "土",
+     "calc": "破土"
+    },
+    {
+     "gz": "庚辰",
+     "star": "武财",
+     "wuxing": "木",
+     "calc": "武木"
+    },
+    {
+     "gz": "乙酉",
+     "star": "武财",
+     "wuxing": "木",
+     "calc": "武木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 17,
+   "pdf": 100,
+   "shan": "艮寅",
+   "shan_wuxing": "木",
+   "printed": [
+    {
+     "gz": "庚子",
+     "star_wuxing": "破火"
+    },
+    {
+     "gz": "己丑",
+     "star_wuxing": "武水"
+    },
+    {
+     "gz": "丁酉",
+     "star_wuxing": "元木"
+    },
+    {
+     "gz": "甲辰",
+     "star_wuxing": "武水"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "庚子",
+     "star": "破鬼",
+     "wuxing": "火",
+     "calc": "破火"
+    },
+    {
+     "gz": "己丑",
+     "star": "武财",
+     "wuxing": "水",
+     "calc": "武水"
+    },
+    {
+     "gz": "丁酉",
+     "star": "元辰",
+     "wuxing": "木",
+     "calc": "元木"
+    },
+    {
+     "gz": "甲辰",
+     "star": "武财",
+     "wuxing": "水",
+     "calc": "武水"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 18,
+   "pdf": 101,
+   "shan": "坤申",
+   "shan_wuxing": "水",
+   "printed": [
+    {
+     "gz": "庚子",
+     "star_wuxing": "贪土"
+    },
+    {
+     "gz": "己丑",
+     "star_wuxing": "破木"
+    },
+    {
+     "gz": "乙酉",
+     "star_wuxing": "贪土"
+    },
+    {
+     "gz": "庚辰",
+     "star_wuxing": "贪土"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "庚子",
+     "star": "贪官",
+     "wuxing": "土",
+     "calc": "贪土"
+    },
+    {
+     "gz": "己丑",
+     "star": "破鬼",
+     "wuxing": "木",
+     "calc": "破木"
+    },
+    {
+     "gz": "乙酉",
+     "star": "贪官",
+     "wuxing": "土",
+     "calc": "贪土"
+    },
+    {
+     "gz": "庚辰",
+     "star": "贪官",
+     "wuxing": "土",
+     "calc": "贪土"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 19,
+   "pdf": 102,
+   "shan": "辛戌",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "甲申",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "丙子",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "辛丑",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "戊子",
+     "star_wuxing": "贪水"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "甲申",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土"
+    },
+    {
+     "gz": "丙子",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "辛丑",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武火"
+    },
+    {
+     "gz": "戊子",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木",
+     "note": "据 PDF 75 辛戌行戊癸格「贪木」、本课下文「贪官之木」「贪官木乃克元辰之鬼」改作木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 20,
+   "pdf": 103,
+   "shan": "庚酉",
+   "shan_wuxing": "金",
+   "printed": [
+    {
+     "gz": "壬寅",
+     "star_wuxing": "武土"
+    },
+    {
+     "gz": "壬寅",
+     "star_wuxing": "武土"
+    },
+    {
+     "gz": "戊午",
+     "star_wuxing": "破水"
+    },
+    {
+     "gz": "戊午",
+     "star_wuxing": "破水"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "壬寅",
+     "star": "武财",
+     "wuxing": "土",
+     "calc": "武土"
+    },
+    {
+     "gz": "壬寅",
+     "star": "武财",
+     "wuxing": "土",
+     "calc": "武土"
+    },
+    {
+     "gz": "戊午",
+     "star": "破鬼",
+     "wuxing": "水",
+     "calc": "破水"
+    },
+    {
+     "gz": "戊午",
+     "star": "破鬼",
+     "wuxing": "水",
+     "calc": "破水"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 21,
+   "pdf": 105,
+   "shan": "壬子",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "己酉",
+     "star_wuxing": "元土"
+    },
+    {
+     "gz": "丁丑",
+     "star_wuxing": "破金"
+    },
+    {
+     "gz": "戊寅",
+     "star_wuxing": "贪木"
+    },
+    {
+     "gz": "癸丑",
+     "star_wuxing": "贪木"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "己酉",
+     "star": "元辰",
+     "wuxing": "土",
+     "calc": "元土"
+    },
+    {
+     "gz": "丁丑",
+     "star": "破鬼",
+     "wuxing": "金",
+     "calc": "破金"
+    },
+    {
+     "gz": "戊寅",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    },
+    {
+     "gz": "癸丑",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 22,
+   "pdf": 105,
+   "shan": "巽巳",
+   "shan_wuxing": "土",
+   "printed": [
+    {
+     "gz": "癸丑",
+     "star_wuxing": "贪木"
+    },
+    {
+     "gz": "乙丑",
+     "star_wuxing": "廉水"
+    },
+    {
+     "gz": "壬午",
+     "star_wuxing": "破金"
+    },
+    {
+     "gz": "戊申",
+     "star_wuxing": "贪木"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "癸丑",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    },
+    {
+     "gz": "乙丑",
+     "star": "廉子",
+     "wuxing": "水",
+     "calc": "廉水"
+    },
+    {
+     "gz": "壬午",
+     "star": "破鬼",
+     "wuxing": "金",
+     "calc": "破金"
+    },
+    {
+     "gz": "戊申",
+     "star": "贪官",
+     "wuxing": "木",
+     "calc": "贪木"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  },
+  {
+   "no": 23,
+   "pdf": 106,
+   "shan": "甲卯",
+   "shan_wuxing": "水",
+   "printed": [
+    {
+     "gz": "癸酉",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "癸亥",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "戊午",
+     "star_wuxing": "武火"
+    },
+    {
+     "gz": "戊午",
+     "star_wuxing": "武火"
+    }
+   ],
+   "pillars": [
+    {
+     "gz": "癸酉",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武金",
+     "note": "无从核定（已看过：PDF 75 甲卯行戊癸格作「武金」、PDF 88 五炁立成「水山戊癸武财金」、五鼠遁戊癸遁至卯得乙化金）：本课四柱皆注「火」，与本书两表不合；「火」恰为戊癸本身化气（天层），疑刻者误以天层化气代人层，星名武财不误，四格五行均照两说记"
+    },
+    {
+     "gz": "癸亥",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武金",
+     "note": "无从核定（已看过：PDF 75 甲卯行戊癸格作「武金」、PDF 88 五炁立成「水山戊癸武财金」、五鼠遁戊癸遁至卯得乙化金）：本课四柱皆注「火」，与本书两表不合；「火」恰为戊癸本身化气（天层），疑刻者误以天层化气代人层，星名武财不误，四格五行均照两说记"
+    },
+    {
+     "gz": "戊午",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武金",
+     "note": "无从核定（已看过：PDF 75 甲卯行戊癸格作「武金」、PDF 88 五炁立成「水山戊癸武财金」、五鼠遁戊癸遁至卯得乙化金）：本课四柱皆注「火」，与本书两表不合；「火」恰为戊癸本身化气（天层），疑刻者误以天层化气代人层，星名武财不误，四格五行均照两说记"
+    },
+    {
+     "gz": "戊午",
+     "star": "武财",
+     "wuxing": "火",
+     "calc": "武金",
+     "note": "无从核定（已看过：PDF 75 甲卯行戊癸格作「武金」、PDF 88 五炁立成「水山戊癸武财金」、五鼠遁戊癸遁至卯得乙化金）：本课四柱皆注「火」，与本书两表不合；「火」恰为戊癸本身化气（天层），疑刻者误以天层化气代人层，星名武财不误，四格五行均照两说记"
+    }
+   ],
+   "wuhu_ok": true,
+   "wushu_ok": true
+  }
+ ]
+}

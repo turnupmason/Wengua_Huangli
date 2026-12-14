@@ -1,0 +1,21 @@
+# B011 康熙本卷一 tiandi-tianjiang
+# 出处：PDF 66（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+changed_cells: 0
+cell_count: 36
+## rows
+zhongqi=大寒 | tiandi=丑 | tianjiang=子
+zhongqi=雨水 | tiandi=寅 | tianjiang=亥
+zhongqi=春分 | tiandi=卯 | tianjiang=戌
+zhongqi=谷雨 | tiandi=辰 | tianjiang=酉
+zhongqi=小满 | tiandi=巳 | tianjiang=申
+zhongqi=夏至 | tiandi=午 | tianjiang=未
+zhongqi=大暑 | tiandi=未 | tianjiang=午
+zhongqi=处暑 | tiandi=申 | tianjiang=巳
+zhongqi=秋分 | tiandi=酉 | tianjiang=辰
+zhongqi=霜降 | tiandi=戌 | tianjiang=卯
+zhongqi=小雪 | tiandi=亥 | tianjiang=寅
+zhongqi=冬至 | tiandi=子 | tianjiang=丑
+note: 天将即太阳（月将）；处暑一条原文缺刻，按体例补列（Q26）

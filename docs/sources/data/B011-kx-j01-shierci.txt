@@ -1,0 +1,54 @@
+# B011 康熙本卷一 shierci
+# 出处：PDF 42（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+leaf: 8a
+rule: 月建之支即日月所会之次（本图同支相配，与《汉书·律历志》六合配法不同）
+changed_cells: 12
+cell_count: 40
+## rows
+zhi=子 | month=十一月 | ci=玄枵 | note=刻「玄程」（元／玄避讳并讹）
+zhi=丑 | month=十二月 | ci=星纪
+zhi=寅 | month=正月 | ci=析木
+zhi=卯 | month=二月 | ci=大火
+zhi=辰 | month=三月 | ci=寿星
+zhi=巳 | month=四月 | ci=鹑尾
+zhi=午 | month=五月 | ci=鹑火
+zhi=未 | month=六月 | ci=鹑首
+zhi=申 | month=七月 | ci=实沈
+zhi=酉 | month=八月 | ci=大梁
+zhi=戌 | month=九月 | ci=降娄
+zhi=亥 | month=十月 | ci=娵訾
+## ring
+xiu=角 | printed=十二 | deg=12 | b010_chidao=12.1 | diff=-0.1
+xiu=亢 | printed=九少 | deg=9.25 | b010_chidao=9.2 | diff=0.05
+xiu=氐 | printed=十六 | deg=16 | b010_chidao=16.3 | diff=-0.3
+xiu=房 | printed=五太 | deg=5.75 | b010_chidao=5.6 | diff=0.15
+xiu=心 | printed=六少 | deg=6.25 | b010_chidao=6.5 | diff=-0.25
+xiu=尾 | printed=十八少 | deg=18.25 | uncertain=True | value=19.1 | b010_chidao=19.1 | diff=-0.85
+xiu=箕 | printed=十 | deg=10 | uncertain=True | value=10.4 | b010_chidao=10.4 | diff=-0.4
+xiu=斗 | printed=二十三 | deg=23 | uncertain=True | value=25.2 | b010_chidao=25.2 | diff=-2.2
+xiu=牛 | printed=七少 | deg=7.25 | uncertain=True | value=7.2 | b010_chidao=7.2 | diff=0.05
+xiu=女 | printed=十一少 | deg=11.25 | b010_chidao=11.35 | diff=-0.1
+xiu=虚 | printed=九少 | deg=9.25 | b010_chidao=8.9575 | diff=0.29
+xiu=危 | printed=十三半 | deg=13.5 | uncertain=True | value=15.4 | b010_chidao=15.4 | diff=-1.9
+xiu=室 | printed=十七 | deg=17 | uncertain=True | value=17.1 | b010_chidao=17.1 | diff=-0.1
+xiu=壁 | printed=九太 | deg=9.75 | uncertain=True | value=8.6 | b010_chidao=8.6 | diff=1.15
+xiu=奎 | printed=十六半 | deg=16.5 | b010_chidao=16.6 | diff=-0.1
+xiu=娄 | printed=十三 | deg=13 | uncertain=True | value=11.8 | b010_chidao=11.8 | diff=1.2
+xiu=胃 | printed=十五 | deg=15 | b010_chidao=15.6 | diff=-0.6
+xiu=昴 | printed=十一少 | deg=11.25 | b010_chidao=11.3 | diff=-0.05
+xiu=毕 | printed=十七少 | deg=17.25 | b010_chidao=17.4 | diff=-0.15
+xiu=觜 | printed=半 | deg=0.5 | b010_chidao=0.05 | diff=0.45
+xiu=参 | printed=十（B010 十一，两说并存） | deg=10 | b010_chidao=11.1 | diff=-1.1
+xiu=井 | printed=三十五 | deg=35 | uncertain=True | value=33.3 | b010_chidao=33.3 | diff=1.7
+xiu=鬼 | printed=二半 | deg=2.5 | uncertain=True | value=2.2 | b010_chidao=2.2 | diff=0.3
+xiu=柳 | printed=十二太 | deg=12.75 | uncertain=True | value=13.3 | b010_chidao=13.3 | diff=-0.55
+xiu=星 | printed=六太 | deg=6.75 | b010_chidao=6.3 | diff=0.45
+xiu=张 | printed=十六少 | deg=16.25 | uncertain=True | value=17.25 | b010_chidao=17.25 | diff=-1.0
+xiu=翼 | printed=十八太 | deg=18.75 | b010_chidao=18.75 | diff=0.0
+xiu=轸 | printed=十七 | deg=17 | b010_chidao=17.3 | diff=-0.3
+ring_total: 361.0
+ring_total_value: 363.6
+ring_note: 外环即授时赤道距度取四分之一近似：读得确定的 18 宿与 B010 卷八差均不过 0.6 度（参刻「十」、B010 十一又十分之一，两说并存）；展开图（260/380 dpi）读不定的 10 宿据他书 B010《大统历志》卷八赤道距度改取 value（Q11）

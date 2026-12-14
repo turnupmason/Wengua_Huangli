@@ -1,0 +1,62 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "74",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "changed_cells": 0,
+ "rows": [
+  {
+   "shan": "壬子",
+   "wuxing": "土"
+  },
+  {
+   "shan": "癸丑",
+   "wuxing": "火"
+  },
+  {
+   "shan": "艮寅",
+   "wuxing": "木"
+  },
+  {
+   "shan": "甲卯",
+   "wuxing": "水"
+  },
+  {
+   "shan": "乙辰",
+   "wuxing": "金"
+  },
+  {
+   "shan": "巽巳",
+   "wuxing": "土"
+  },
+  {
+   "shan": "丙午",
+   "wuxing": "火"
+  },
+  {
+   "shan": "丁未",
+   "wuxing": "木"
+  },
+  {
+   "shan": "坤申",
+   "wuxing": "水"
+  },
+  {
+   "shan": "庚酉",
+   "wuxing": "金"
+  },
+  {
+   "shan": "辛戌",
+   "wuxing": "土"
+  },
+  {
+   "shan": "乾亥",
+   "wuxing": "火"
+  }
+ ]
+}
