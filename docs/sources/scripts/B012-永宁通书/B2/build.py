@@ -113,6 +113,15 @@ FIX = [
  ("rijia-xiong","重丧",8,"戊、己","据本书书页 205 本行改作「戊、己」"),
  ("rijia-xiong","重丧",11,"戊、己","据本书书页 205 本行改作「戊、己」"),
 ]
+# 方位互核（s5_fangwei.py）逐格看原图后的改正：形近误刻、他书与推法一致者才改
+FIX += [
+ ("taisui-dizhi-ji","岁德合",0,"申","据推法（子年天德巽，巽寄巳，巳与申合）及 B079-fangshen.json 年方吉神_按年支 天德合、B085-nianfang.json 天德合(年) 子年「申」改作「申」（甲、申形近）〔方位互核 FW-04〕"),
+ ("taisui-dizhi-xiong","岁刑",3,"子","据推法（子卯相刑，本行子年作卯）及 B008-nianshen.json by_year_branch 岁刑、B079-fangshen.json 年方凶神_按年支 岁刑卯年「子」改作「子」〔方位互核 FW-18〕"),
+ ("yuejia-xiong","旁阴府临方·己年",0,"申辰","据推法（正月丙寅，丙辛旁阴府乙癸申辰）及本表同组他格「乙癸／申辰」改作「申辰」（甲、申形近）〔方位互核 FW-24〕"),
+ ("yuejia-xiong","旁阴府临方·己年",6,"戌","据推法（七月壬申，丁壬旁阴府壬寅戌）及本表同组他格「壬寅／戌」「壬／寅戌」改作「戌」（辰、戌形近）〔方位互核 FW-24〕"),
+ ("yuejia-xiong","旁阴府临方·乙年",0,"庚亥","据推法（乙年正月戊寅，戊癸旁阴府庚亥未）及本行六月、十一月「庚亥」改作「庚亥」（戌、亥形近）〔方位互核 FW-24〕"),
+ ("yuejia-xiong","十二禁向",2,"巽坤申","据 B079-fangshen.json 月方凶神_按月 十二月禁向、B085-yuefang.json 十二月禁向三月「辰巽坤申」改作「巽坤申」（甲、申形近）〔方位互核 FW-27〕"),
+]
 LONG = "初二、初八、十四、二十、廿六"
 for i in range(12):
     FIX.append(("rijia-xiong","龙禁",i,LONG,"据《剋择讲义》（B050-q7-jili.txt 龙禁：每月初二/初八/十四/二十/廿六）改作「"+LONG+"」（原印两行错排，缺字、衍字、错位）"))
@@ -194,6 +203,33 @@ ROWNOTE = {
  ("rijia-xiong","地火"): "《协纪》《剋择讲义》地火即月厌（戌酉申……逆行）；本书巳午未……顺行，两说并存（B007-p335-349.txt 月厌地火；B050-q46-liuqi.txt 地火日）。",
  ("rijia-xiong","胎神"): "与《鳌头》胎神歌（正十十二房床、六床仓、二窗户、八厕户、三堂、九房门、四十一灶、七碓磨、五身床）大体相合；六月本书「床库」、八月只「厕」，两说并存（本书书页 204；B013 胎神歌）。",
 }
+# 方位互核（s5_fangwei.py）逐格看原图、原印确实如此的不合：两说并存，附在整行按语之后（疑误表排在原有各条之后）
+ROWNOTE_FW = {
+ ("taisui-dizhi-ji","盖山黄道·黄罗"): ("FW-03", "本页四行武曲位（黄罗子年、天皇辰巳年、紫檀未申年、地皇午年）原印都作「卯艮、亥未」（放大 3 倍看清）；《协纪》年表（B007-nianbiao.json ji_text 盖山黄道 武曲）多作「震庚亥未」，亦有数年作「震艮亥未」。两说并存（B007-nianbiao.json；本书书页 171）。"),
+ ("taisui-dizhi-ji","岁德合"): ("FW-05", "未年「艮」、申年「坤」、酉年「乾」，B079-fangshen.json 年方吉神_按年支 天德合、B085-nianfang.json 天德合(年)作己、戊、亥：本书以艮、坤、乾代同宫之己、戊、亥，两说并存（B079-fangshen.json；B085-nianfang.json；本书书页 172）。"),
+ ("taisui-dizhi-ji","月德合"): ("FW-06", "卯、未、亥年「艮」，B079-fangshen.json 年方吉神_按年支 月德合、B085-nianfang.json 月德合(年)作「己」：本书以艮代己，两说并存（B079-fangshen.json；B085-nianfang.json；本书书页 172）。"),
+ ("taisui-tiangan-xiong","山家困龙"): ("FW-07", "B079-fangshen.json 年方凶神_按年干五合 巡山大耗、B085-nianfang.json 巡山大耗山家困龙乙、庚年都作「庚」，本书乙「亥」、庚「辛」（放大 3 倍看清，非形近），两说并存（B079-fangshen.json；B085-nianfang.json）。"),
+ ("taisui-tiangan-xiong","隐伏血刃"): ("FW-09", "本书「隐伏血刃」十格（巽艮坤震午坎兑乾巽艮）与 B008-nianshen.json、B079-fangshen.json、B085-nianfang.json、B007-nianbiao.json 的「破败五鬼」逐格相同（B079、B085、B007-j36.json 的「隐伏血刃」另是一法）；本书「破败五鬼」（申酉、辰巳、午未、寅卯、子丑）在已收各书无对照。同名异实，两说并存（B079-fangshen.json 破败五鬼、隐伏血刃；本书书页 176）。"),
+ ("taisui-dizhi-xiong","坐山罗睺"): ("FW-10", "子年原印「坤」，B079-fangshen.json 坐山罗睺、B085-nianfang.json 坐山罗忌作「乾」，两说并存（B079-fangshen.json；B085-nianfang.json）。"),
+ ("taisui-dizhi-xiong","坐煞"): ("FW-12", "本书坐煞子年丙壬、丑年甲庚，向煞子年丁癸、丑年乙辛；《协纪》卷三十六神煞同位异名立成（B007-j36.json 坐煞向煞）坐煞丙丁／甲乙／壬癸／庚辛、向煞壬癸／庚辛／丙丁／甲乙。两行合看四干相同，只是坐、向分法不同（两行合读与 B079-fangshen.json、B085-nianfang.json 坐煞向煞相合），两说并存（B007-j36.json；本书书页 177）。"),
+ ("taisui-dizhi-xiong","飞天独火皇天灸退"): ("FW-13", "灸退：本书寅午戌年「午」（同格戌）、亥卯未年「酉」（同格丁）；《协纪》、B079-fangshen.json、B085-nianfang.json 灸退寅午戌年酉、亥卯未年午，两组互易，两说并存（B079-fangshen.json；B085-nianfang.json；本书书页 178）。"),
+ ("taisui-dizhi-xiong","支神退方"): ("FW-14", "B079-fangshen.json、B085-nianfang.json 支神退方未年「乾」、申酉年「坤艮」，本书未「乾坤」、申「艮申」、酉「艮」，两说并存（B079-fangshen.json；B085-nianfang.json）。"),
+ ("taisui-dizhi-xiong","田官符"): ("FW-15", "辰、午、未、申、戌五年与 B079-fangshen.json、B085-nianfang.json（子丑寅…依次乾乾亥子丑…四年一周）不同，原印如此，两说并存（B079-fangshen.json；B085-nianfang.json；本书书页 179）。"),
+ ("taisui-dizhi-xiong","游年五鬼"): ("FW-16", "本书每年一山（戌癸申申乙乙丙酉子子庚巳）；《协纪》卷三十六鬼道（B007-j36.json）为双山对冲，同名异法，两说并存（B007-j36.json；本书书页 179）。"),
+ ("taisui-dizhi-xiong","碎金三煞"): ("FW-17", "本书巳、酉、丑循环（子年巳），B079-fangshen.json 破碎、B085-nianfang.json 破碎金三煞作巳、丑、酉循环，丑与酉互易，两说并存（B079-fangshen.json；B085-nianfang.json；本书书页 180）。"),
+ ("taisui-dizhi-xiong","土皇煞"): ("FW-19", "未年原印「卯酉」，B079-fangshen.json、B085-nianfang.json 作「子酉」（本书午年子午），两说并存（B079-fangshen.json；B085-nianfang.json；本书书页 181）。"),
+ ("yuejia-ji","活天德到山·戊癸年"): ("FW-20", "十月原印「巽兑」；年遁飞宫推法（十月天德乙，戊癸年十月癸亥入中，乙丑、乙卯所到为兑、震）作「兑震」，B011 飞天德作「兑」，两说并存（推法；B011-j10-12-60nian-yuejia.json 飞天德；本书书页 182）。"),
+ ("yuejia-ji","活月德到山·甲己年"): ("FW-21", "十二月原印「坎」，年遁飞宫推法作「巽」，两说并存（推法；本书书页 183）。"),
+ ("yuejia-ji","活月德到山·乙庚年"): ("FW-21", "八月原印「兑」，年遁飞宫推法作「乾」，两说并存（推法；本书书页 183）。"),
+ ("yuejia-ji","活月德到山·丁壬年"): ("FW-21", "二月原印「乾中」，年遁飞宫推法只「乾」，两说并存（推法；本书书页 183）。"),
+ ("yuejia-ji","活月德到山·戊癸年"): ("FW-21", "十月原印「坎乾」、十二月「坎离」，年遁飞宫推法作「乾坤」「乾」，两说并存（推法；本书书页 183）。"),
+ ("yuejia-ji","逐年水德星·丙辛年"): ("FW-22", "十二月原印「坤寅」（「寅」非九宫名），年遁飞宫推法作「坤震」，两说并存（推法；本书书页 185）。"),
+ ("yuejia-ji","岁活禄到山·甲己年"): ("FW-23", "按年遁飞宫推法，本行每格上字为甲禄（寅）、下字为乙禄（卯）所到，第三行「丁乙年」为丁、己禄（午）所到，行名当读「甲乙年」「丁己年」（json 名称保留原印）；十一月下字原印「坎」，推法作「坤」。两说并存（推法；本书书页 183）。"),
+ ("yuejia-xiong","旁阴府临方·己年"): ("FW-25", "八月原印「辛未」（与甲年同格「庚」合读），推法及本表同组他格作「亥未」，两说并存（推法；本书书页 191）。"),
+ ("yuejia-xiong","旁阴府临方·辛年"): ("FW-25", "四月原印「辛未」（与丙年同格「庚」合读），推法作「亥未」，两说并存（推法；本书书页 191）。"),
+ ("yuejia-xiong","旁阴府临方·丁年"): ("FW-25", "十二月原印「庚寅」，推法及本表同组他格作「庚亥」，两说并存（推法；本书书页 191）。"),
+ ("yuejia-xiong","遁山火"): ("FW-26", "十一月原印「巽午」，B079-fangshen.json 月方凶神_按月 巡山火星、B085-yuefang.json 巡山火星作「巽丙」（午、丙同在离宫），两说并存（B079-fangshen.json；B085-yuefang.json；本书书页 191）。"),
+}
 # 名称更正：原 t_rijia.py 写的「焚龙」「流财劫削」按书页 142 注
 RENAME = {"焚龙": "茭龙", "流财劫削": "流财划削"}
 ROWNOTE[("rijia-xiong","流财划削")] = "名称第二行原印模糊（已放大 10 倍），书页 142 日家凶神注有「流财」「划削」二条，从注。"
@@ -202,6 +238,7 @@ ROWNOTE[("rijia-xiong","流财划削")] = "名称第二行原印模糊（已放�
 fixed = {}
 for t, n, i, v, b in FIX: fixed[(t, n, i)] = (v, b)
 used = set()
+used_fw = set()
 yiwu = []
 files = {}
 for key, rows in T.items():
@@ -219,6 +256,9 @@ for key, rows in T.items():
                     row["printed"][cols[i]] = row["cells"][i]; row["cells"][i] = v; row["an"][cols[i]] = b
                     yiwu.append((p, f"{name}·{cols[i]}「{row['printed'][cols[i]]}」", b))
         if (key, name) in ROWNOTE: row["an"]["整行"] = ROWNOTE[(key, name)]
+        if (key, name) in ROWNOTE_FW:
+            c, t = ROWNOTE_FW[(key, name)]; used_fw.add((key, name))
+            row["an"]["整行"] = (row["an"].get("整行", "") + " ").lstrip() + f"〔方位互核 {c}〕{t}"
         if not row["an"]: del row["an"]
         if not row["printed"]: del row["printed"]
         tables.setdefault(p, {"title": f"{title}（书页 {p}）", "pages": [p], "images": [img(p)], "axis": axis, "columns": cols, "rows": []})["rows"].append(row)
@@ -229,6 +269,7 @@ for key, rows in T.items():
         "tables": [tables[k] for k in sorted(tables)]}
 missing = set(fixed) - used
 assert not missing, missing
+assert set(ROWNOTE_FW) == used_fw, set(ROWNOTE_FW) - used_fw
 # 天干表 10 列：t_tiangan_xiong 行本就 10 格
 for k, v in files.items():
     json.dump(v, open(f"{DATA}/B012-dj1b-{k}.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)

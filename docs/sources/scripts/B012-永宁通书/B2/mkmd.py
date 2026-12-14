@@ -120,6 +120,7 @@ A("")
 A("## 九、疑误\n")
 A("| # | 书页 | 原印 | 结论 | 依据 |\n|---|---|---|---|---|")
 n = 0
+FW = []
 def srcs(t):
     s = re.findall(r"B\d{3}[-\w.]*", t)
     return "；".join(dict.fromkeys(s)) or "本行（同页）周期规律"
@@ -128,9 +129,15 @@ for k in KEYS:
         p = tb["pages"][0]
         for r in tb["rows"]:
             for c, v in r.get("printed", {}).items():
-                b = r["an"][c]; n += 1
+                b = r["an"][c]
+                if "〔方位互核" in b:   # 方位互核新增各条排在原有各条之后，不动原编号
+                    FW.append((b[b.index("〔方位互核") + 6:b.index("〕", b.index("〔方位互核"))], p, f"{r['name']}·{c}「{v}」", b[:b.index("〔方位互核")], "原印放大 3–4 倍核对；" + srcs(b))); continue
+                n += 1
                 A(f"| {n} | {p} | {r['name']}·{c}「{v}」 | {b} | 原印放大 4–10 倍核对；{srcs(b)} |")
             t = r.get("an", {}).get("整行", "")
+            for c, x in re.findall(r"〔方位互核 (FW-\d+)〕([^〔]*)", t):
+                FW.append((c, p, f"{r['name']}（整行）", x, "原印放大 3–4 倍核对；" + srcs(x)))
+            t = t.split("〔方位互核")[0]
             for kw in ("无从核定（", "两说并存（"):
                 if kw in t:
                     i = t.index(kw); j = t.index("）", i)
@@ -153,6 +160,8 @@ EXTRA = [
 ]
 for p, a, b, c in EXTRA:
     n += 1; A(f"| {n} | {p} | {a} | {b} | {c} |")
+for c, p, a, b, d in sorted(FW, key=lambda x: (int(x[0][3:]), x[1])):   # 方位互核（docs/sources/books/B012/fangwei-huhe.md）
+    n += 1; A(f"| {n} | {p} | {a}〔{c}〕 | {b} | {d} |")
 A(f"\n共 {n} 条。另：原表题书页 188 印作「逐年月家凶神临方之方定局」（衍「临方」或「之方」），照原印作表名。\n")
 open(OUT, "w", encoding="utf8").write("\n".join(L) + "\n")
 print("md ok", n, len(L))

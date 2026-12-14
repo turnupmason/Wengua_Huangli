@@ -138,6 +138,14 @@ pdf = [l for l in open(os.path.join(ROOT, 'docs/knowledge/zeri/B012-永宁通书
 check(len(pdf) == 56 and all('已录' in l for l in pdf), f'PDF 覆盖 {len(pdf)} 行')
 print(f'覆盖：docx 正文书页 0–264 共 {len(pages)} 行；前置 {len(front)} 行；PDF {len(pdf)} 页')
 
+# ---------- S5：地集一方位定局与已收各书、推法逐格互核（s5_fangwei.py；白名单外不合即失败）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import s5_fangwei
+fw_ok, fw_bad = s5_fangwei.run()
+check(fw_bad == 0, f'方位定局互核白名单外不合 {fw_bad} 格（详见 python3 -X utf8 -P -E s5_fangwei.py -v）')
+check(fw_ok >= 3375, f'方位定局互核比格数 {fw_ok} 少于 3375（对照被删？）')
+print(f'方位定局互核：比格通过 {fw_ok}，不通过 {fw_bad}')
+
 # ---------- S6：疑误、异文结论不留空白
 for p in COV + ['docs/sources/books/B012.md']:
     for i, line in enumerate(open(os.path.join(ROOT, p), encoding='utf8'), 1):
