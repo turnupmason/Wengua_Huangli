@@ -774,10 +774,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 .app .alm-search button { min-width: 48px; min-height: 44px; }
 .app .alm-groups button { min-height: 44px; }
 .app .alm-side .leaf-day { font-size: clamp(60px, 18vw, 80px); }
-@media (min-width: 1000px) {
-  .app .alm-side .leaf-sum { text-wrap: balance; }
-  .app .alm-side .leaf-sum small { text-wrap: pretty; }
-}
+.app .alm-side .leaf-sum { text-wrap: balance; }
+.app .alm-side .leaf-sum small { text-wrap: pretty; }
 .app .leaf-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
 .app .leaf-verdict.is-flat b { background: var(--mo-2); color: var(--leaf); }
 .app .leaf-sum.is-flat { border-color: var(--mo-3); }
