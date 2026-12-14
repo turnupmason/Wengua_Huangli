@@ -50,6 +50,13 @@ beforeEach(() => {
 });
 afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
 
+it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标明', async () => {
+  const r = await page('2026-12-13', { hour: 20, free: true });
+  const summary = txt(r, '.today-hours .zl-sum');
+  for (const zhi of ['寅', '辰', '未']) expect(summary).toContain(zhi + '时（已过）');
+  expect(summary).not.toContain('夜里还有');
+});
+
 it('跨时区分享提示指向右上角的字号菜单', async () => {
   const original = location.href;
   try {

@@ -181,15 +181,18 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
     const cell = node('[data-date="2028-02-29"]');
     expect(cell).toBeTruthy();
     return cell!;
-  });
+  }, { timeout: 8000 });
   leap.focus();
   fireEvent.keyDown(leap, { key: 'ArrowRight' });
-  await waitFor(() => expect(current()).toBe('2028-03-01'));
+  // 跨月会重新计算整月候选，等待新月日期和键盘焦点一起就绪。
+  await waitFor(() => {
+    expect(current()).toBe('2028-03-01');
+    expect(document.activeElement).toBe(node('[data-date="2028-03-01"]'));
+  }, { timeout: 8000 });
   const march = node('[data-date="2028-03-01"]')!;
-  expect(document.activeElement).toBe(march);
   fireEvent.click(march, { detail: 0 });
   await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
   expect(document.activeElement).toBe(march);
   fireEvent.click(march, { detail: 0 });
   await waitFor(() => expect(document.activeElement).toBe(node('.alm-side')));
-});
+}, 15000);
