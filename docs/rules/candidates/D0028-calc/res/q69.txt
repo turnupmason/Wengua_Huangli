@@ -1,0 +1,25 @@
+tag=综合｜LS-01 債不日→借出钱款  ev=jiechu  chg=24  up=0  dn=24  out=19  by=平→凶:19,次吉→平:4,上吉→次吉:1
+tag=综合｜LS-02 債不日→分家  ev=fenjia  chg=14  up=0  dn=14  out=0  by=次吉→平:12,上吉→次吉:2
+tag=综合｜LS-03 赤口→签约  ev=qiyue  chg=71  up=0  dn=71  out=58  by=平→凶:58,上吉→次吉:13
+tag=综合｜LS-04 荒蕪→签约  ev=qiyue  chg=0  up=0  dn=0  out=0  by=
+tag=综合｜LS-05 大小空亡→签约  ev=qiyue  chg=88  up=0  dn=88  out=62  by=次吉→平:2,上吉→次吉:24,平→凶:62
+tag=综合｜LS-06 大小空亡→开业  ev=kaiye  chg=34  up=0  dn=34  out=23  by=平→凶:23,次吉→平:2,上吉→次吉:9
+tag=综合｜LS-07 六畜瘦日→maoniu  ev=maoniu  chg=2  up=0  dn=2  out=2  by=平→凶:2
+tag=综合｜LS-07 六畜瘦日→maima  ev=maima  chg=3  up=0  dn=3  out=3  by=平→凶:3
+tag=综合｜LS-07 六畜瘦日→maizhu  ev=maizhu  chg=0  up=0  dn=0  out=0  by=
+tag=综合｜LS-07 六畜瘦日→maiqin  ev=maiqin  chg=3  up=0  dn=3  out=3  by=平→凶:3
+tag=综合｜LS-08 洗頭凶日→洗头沐浴  ev=muyu  chg=239  up=0  dn=239  out=134  by=上吉→次吉:66,平→凶:134,次吉→平:39
+tag=综合｜LS-09 龍神日照灵书→乘船  ev=xingchuan  chg=4  up=2  dn=2  out=1  into=0  by=上吉→平:1,平→上吉:1,次吉→凶:1,大凶→凶:1
+tag=综合｜LS-10 長星六月初九→qiyue  ev=qiyue  chg=2  up=0  dn=2  out=0  into=0  by=上吉→平:1,凶→大凶:1
+tag=综合｜LS-10 長星六月初九→shoucai  ev=shoucai  chg=0  up=0  dn=0  out=0  into=0  by=
+tag=综合｜LS-10 長星六月初九→caiyi  ev=caiyi  chg=4  up=1  dn=3  out=1  into=0  by=平→上吉:1,次吉→凶:1,凶→大凶:2
+tag=综合｜LS-11 逐月出行吉日→出行  ev=chuxing  chg=213  up=9  dn=204  out=65  into=3  by=凶→大凶:82,平→凶:33,上吉→平:57,次吉→凶:32,平→上吉:6,凶→平:3
+tag=综合｜LS-11 逐月行船吉日→乘船  ev=xingchuan  chg=191  up=10  dn=181  out=117  into=8  by=次吉→凶:91,凶→次吉:8,凶→大凶:62,平→凶:26,上吉→平:2,平→上吉:2
+tag=综合｜LS-11 立契交易  ev=qiyue  chg=7  up=0  dn=7  out=4  into=0  by=平→凶:4,上吉→平:3
+tag=综合｜LS-11 蓋屋  ev=gaiwu  chg=53  up=28  dn=25  out=16  into=15  by=次吉→凶:15,凶→次吉:13,平→凶:1,大凶→凶:12,上吉→平:2,凶→平:2,凶→大凶:7,平→上吉:1
+tag=综合｜LS-11 拆屋  ev=chaiwu  chg=312  up=62  dn=250  out=178  into=52  by=凶→大凶:68,平→凶:31,凶→平:13,次吉→凶:147,凶→次吉:39,大凶→凶:10,上吉→平:4
+tag=综合｜LS-11 出財放債  ev=jiechu  chg=65  up=23  dn=42  out=23  into=11  by=大凶→凶:9,凶→次吉:7,次吉→凶:12,凶→大凶:11,上吉→平:8,凶→平:4,平→凶:11,平→上吉:3
+tag=综合｜LS-11 納財  ev=shoucai  chg=71  up=32  dn=39  out=14  into=14  by=凶→大凶:12,平→上吉:11,凶→次吉:4,次吉→凶:8,平→凶:6,上吉→平:13,凶→平:10,大凶→凶:7
+tag=综合｜LS-11 修造動土→动土  ev=dongtu  chg=0  up=0  dn=0  out=0  into=0  by=
+tag=综合｜LS-11 架屋→竖柱  ev=shuzhu  chg=163  up=132  dn=31  out=9  into=50  by=凶→平:34,凶→次吉:16,大凶→凶:50,上吉→平:15,平→上吉:32,次吉→凶:6,凶→大凶:7,平→凶:3
+LS-01～08 合计 [ 478, 0, 478, 304 ] LS-09～11 合计 [ 1085, 299, 786, 428 ]
