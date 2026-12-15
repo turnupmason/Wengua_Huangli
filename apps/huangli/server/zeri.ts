@@ -81,7 +81,7 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
       const r = teaserOf(m, ev, undefined, i === 0 ? today : null);
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
       const lines: string[] = [];
-      if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有上吉或次吉的日子'}${r.flat ? `，另有 ${r.flat} 天可以考虑` : ''}。</p>`);
+      if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有上吉或次吉的日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
       if (r.best) {
         const best = `${md(r.best.date)}（${wk(r.best.date)}）`;
         const ties = r.best.ties > 1 ? `<small>同样好的还有 ${r.best.ties - 1} 天</small>` : '';
@@ -93,7 +93,7 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
         if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span></p>`);
         if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}）${r.top ? `，好日子 ${r.top} 天` : ''}。七部择日古书合看，免费看每月最好的一天。`;
       } else if (r.year) {
-        lines.push(`<p>这个月没有宜${doing}的日子。${r.year.firstTop ? `往后一年里，最近的好日子在 <b class="nw">${ym(r.year.firstTop)}</b>。` : r.year.first ? `往后一年里只有可以考虑的日子，最近的在 ${ym(r.year.first)}。` : '往后一年里也没有。'}</p>`);
+        lines.push(`<p>这个月没有宜${doing}的日子。${r.year.firstTop ? `往后一年里，最近的好日子在 <b class="nw">${ym(r.year.firstTop)}</b>。` : r.year.first ? `往后一年里只有可以考虑的日子，最近的在 <span class="nw">${ym(r.year.first)}</span>。` : '往后一年里也没有。'}</p>`);
       }
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       if (sangHere.length) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);
@@ -105,7 +105,7 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
   const group = EVENT_GROUPS.find((g) => g.label !== '常用' && g.ids.includes(ev));
   const sibs = (group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x));
   const body = `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <a href="${BASE}/">按事看吉日</a> › <span>${esc(name)}</span></nav>
-<h1>${esc(name)}<span>哪天是好日子</span></h1>
+<h1>${esc(name)}<span class="sub">哪天是好日子</span></h1>
 <p class="lead">${esc(EVENT_PLAIN[ev])}。</p>
 ${parts.join('\n')}
 <section class="plain">
@@ -133,10 +133,10 @@ function indexMeta(): Meta {
 function indexBody(): string {
   const groups = EVENT_GROUPS.filter((g) => g.label !== '常用').map((g) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
-    return `<section class="plain"><h2>${esc(g.label)}</h2><ul class="events">${ids.map((x) => `<li><a href="${BASE}/${x}">${esc(labelOf(x))}</a><span>${esc(EVENT_PLAIN[x])}</span></li>`).join('')}</ul></section>`;
+    return `<section class="plain"><h2>${esc(g.label)}</h2><ul class="events">${ids.map((x) => `<li><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${esc(EVENT_PLAIN[x])}</span></a></li>`).join('')}</ul></section>`;
   });
   return `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <span>按事看吉日</span></nav>
-<h1>按事看吉日<span>${PICK_COUNT} 件事，各自哪天好</span></h1>
+<h1>按事看吉日<span class="sub">${PICK_COUNT} 件事，各自哪天好</span></h1>
 <p class="lead">选一件要办的事，看近三个月每月最好的一天。七部择日古书合看，按北京时间。</p>
 ${groups.join('\n')}`;
 }
@@ -213,7 +213,7 @@ a:focus-visible{outline:2px solid var(--jin);outline-offset:2px;border-radius:4p
 .crumb{font-size:14px;color:var(--mo-3);margin:20px 0 8px}
 .crumb a{color:var(--mo-2)}
 h1{font:600 30px/1.3 var(--song);margin:0 0 8px}
-h1 span{display:block;font-size:20px;color:var(--mo-2);margin-top:4px}
+h1 .sub{display:block;font-size:20px;color:var(--mo-2);margin-top:4px}
 .lead{color:var(--mo-2);margin:0 0 20px;font-size:17px}
 h2{font:600 20px/1.4 var(--song);margin:0 0 10px}
 h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
@@ -230,14 +230,22 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .best small{display:block;font-size:14px;color:var(--mo-3)}
 .note{font-size:15px;color:var(--jin)}
 .more a{display:inline-block;padding:10px 0;font-weight:600}
+.card p.more{margin:0}
 .plain{margin:28px 0}
 .plain ul{padding-left:1.2em;margin:0}
 .plain li{margin:0 0 8px}
 .links{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:8px}
-.links a,.events a{display:inline-block;padding:10px 14px;line-height:22px;border:1px solid var(--rule);border-radius:10px;text-decoration:none;background:var(--card)}
-.events{list-style:none;padding:0!important}
-.events li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}
-.events span{color:var(--mo-3);font-size:15px;flex:1 1 220px}
+.links a{display:inline-block;padding:10px 14px;line-height:22px;border:1px solid var(--rule);border-radius:10px;text-decoration:none;background:var(--card)}
+/* 目录：一行一件事，名字一栏对齐，整行可点 */
+.events{list-style:none;padding:0!important;margin:0;border-top:1px solid var(--rule)}
+.plain .events li{margin:0}
+.events a{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--rule);text-decoration:none}
+.events a::after{content:'›';color:var(--mo-3)}
+.events .nm{font:600 17px/1.5 var(--song)}
+.events .desc{color:var(--mo-3);font-size:15px;line-height:1.6}
+.events a:hover{background:var(--card)}
+.events a:hover .nm{text-decoration:underline}
+@media (max-width:519px){.events a{grid-template-columns:minmax(0,1fr) auto}.events .desc{grid-column:1}.events a::after{grid-column:2;grid-row:1/3;align-self:center}}
 .cta{margin-top:24px}
 .price{font-size:15px;color:var(--mo-2)}
 .btn{display:inline-block;padding:12px 18px;line-height:24px;border-radius:10px;background:var(--mo);color:var(--on);text-decoration:none;font-weight:600}

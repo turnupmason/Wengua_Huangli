@@ -6,6 +6,7 @@
 - 搜索：每页标题、描述按当月最好的一天现写；`canonical` 与 `hreflang`（简体／`?lang=zh-Hant` 繁体／x-default）；`/huangli/zeri/sitemap.xml` 列全部页并互标繁体地址；未知事项回 404 且 `noindex`。Worker 按「网址＋北京日期」边缘缓存一小时。
 - 繁体页整页用 App 同一份字表（`toFanFor`）转，站内链接带 `?lang=zh-Hant`；切换链接写「简体」「繁體」各用本字。
 - 介绍页：问答加「这是算命软件吗？」「有广告吗？」；「其他常办的事」下加一行去专题页、页脚加「按事看吉日」；`?lang=zh-Hant` 直接显示繁体（不记进偏好）并改规范地址，`<head>` 加 hreflang；字表重做。
+- 排版修正（创始人看截图指出）：防拆行的包装曾被 `h1 span`、`.events span` 选中，标题副行拆成两截、目录事项名字半白半灰；样式改按类名选。目录改成一行一件事、名字一栏对齐、整行可点（手机名字在上说明在下）；「另有 N 天可以考虑」不再拆开。`e2e/zeri-scan.cjs` 加 1280 宽，并查防拆行包装与外层颜色、字号、粗细、显示方式一致、标题副行不拆行（套回旧样式可报出 108 处）。
 - 发帖稿 `docs/site/LAUNCH_POSTS.md`（V2EX、少数派，待创始人改定）；`docs/site/INTEGRATION.md` 记新地址。
 - 验证：vitest 177 files / 2773 passed, 1 skipped（新增 `tests/zeri-pages.test.ts` 8 条）；`npm run build:site` 通过；esbuild 按 Worker 打包后模拟请求 6 种地址均对；`e2e/zeri-scan.cjs` 113 页 × 320/375 × 简繁 0 处。
 
