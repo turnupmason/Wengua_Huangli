@@ -1,5 +1,5 @@
-"""《地理五诀》（待定书号）机读表自检（S5）。
-用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/待定-地理五诀/check.py
+"""《地理五诀》（B100）机读表自检（S5）。
+用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/B100-地理五诀/check.py
 做什么：
   1. 格数：卷五十一条 44 双山（=48 向＋40 向）；吉图 7 页、凶图 10 页（=28＋40 图）；水形 34；卷六四局各吉 6 图、不立向 6 图、附图 5；
      卷七 12 向 × 12 水口、每向 12 水口恰好占满十二宫、辩 12；卷八 35 图、五言 17 首；逐页录文 p001–p127 一页不缺。
@@ -13,7 +13,7 @@
 import json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-D = lambda n: json.loads((ROOT / f'docs/sources/data/待定-地理五诀-{n}.json').read_text())
+D = lambda n: json.loads((ROOT / f'docs/sources/data/B100-{n}.json').read_text())
 SF, SJ, XX, PY = D('shuifa'), D('siju'), D('xiangxiang'), D('pingyang')
 ZHI = '子丑寅卯辰巳午未申酉戌亥'
 ST = ['生', '浴', '带', '官', '旺', '衰', '病', '死', '墓', '绝', '胎', '养']
@@ -63,7 +63,7 @@ cnt.append(('卷八平洋图', len(PY['平洋穴法三十五图']), 35))
 cnt.append(('卷八五言', len(PY['五言金石']), 17))
 pages = set()
 for f in ('wip-pages-p001-p084.md', 'pages-p085-p127.md'):
-    pages |= {int(m) for m in re.findall(r'^## p(\d{3})', (ROOT / 'docs/sources/books/待定-地理五诀' / f).read_text(), re.M)}
+    pages |= {int(m) for m in re.findall(r'^## p(\d{3})', (ROOT / 'docs/sources/books/B100' / f).read_text(), re.M)}
 cnt.append(('逐页录文页数', len(pages), 127)); cnt.append(('逐页录文漏页', len(set(range(1, 128)) - pages), 0))
 for c in XX['向']:
     cnt.append((f"卷七 {c['向宫']} 水口占十二宫", len({e['宫'] for e in c['水口']}), 12))

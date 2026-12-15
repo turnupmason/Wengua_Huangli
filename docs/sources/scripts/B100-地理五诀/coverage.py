@@ -1,12 +1,12 @@
-"""《地理五诀》（待定书号）S2 逐页覆盖表：从两份逐页录文生成 127 行（PDF 页、卷、叶、半叶、内容、状态），断言不缺页、不重页。
+"""《地理五诀》（B100）S2 逐页覆盖表：从两份逐页录文生成 127 行（PDF 页、卷、叶、半叶、内容、状态），断言不缺页、不重页。
 AI 录入整理；创始人 2026-12-06 授权默认审定。
-用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/待定-地理五诀/coverage.py > 草稿区/coverage.md
+用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/B100-地理五诀/coverage.py > 草稿区/coverage.md
 页↔叶：每叶两 PDF 页，单数页为前半叶（版心叶码拼合后核过，见盘点第一节）。
 """
 import re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-BOOK = ROOT / 'docs/sources/books/待定-地理五诀'
+BOOK = ROOT / 'docs/sources/books/B100'
 JUAN = [('卷五', 1, 28), ('卷六', 29, 54), ('卷七', 55, 102), ('卷八', 103, 124), ('跋', 125, 126)]
 SMALL = {10, 22, 23, 24, 25, 26, 27, 116, 117, 118, 119, 120, 121, 122, 123, 124}  # 图中小字逐格放大看过的页
 pages = {}

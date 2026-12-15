@@ -1,12 +1,12 @@
-"""《地理五诀》（待定书号）S7：逐页扫一遍「跟日子有关」的字眼，证明本册没有择日规则；并列出与现行代码有接口关系的风水条目在代码里有没有对应。
+"""《地理五诀》（B100）S7：逐页扫一遍「跟日子有关」的字眼，证明本册没有择日规则；并列出与现行代码有接口关系的风水条目在代码里有没有对应。
 AI 录入整理；创始人 2026-12-06 授权默认审定。
-用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/待定-地理五诀/s7_scan.py
+用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/B100-地理五诀/s7_scan.py
 只读：读本书两份逐页录文与 apps/huangli/server/*.ts，不写任何文件。
 """
 import re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-BOOK = ROOT / 'docs/sources/books/待定-地理五诀'
+BOOK = ROOT / 'docs/sources/books/B100'
 TEXT = (BOOK / 'wip-pages-p001-p084.md').read_text() + '\n' + (BOOK / 'pages-p085-p127.md').read_text()
 GZ = '甲乙丙丁戊己庚辛壬癸'
 DATE_WORDS = ['擇日', '選日', '吉日', '凶日', '日課', '黃道', '黑道', '年月日時', '太歲', '歲破', '月建', '月破', '三煞', '節氣', '交節',

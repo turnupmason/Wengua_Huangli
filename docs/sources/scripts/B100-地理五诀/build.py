@@ -1,19 +1,19 @@
-"""《地理五诀》（待定书号）机读表构建：从逐页录文生成四份 JSON 与同名 .txt 人读版。
+"""《地理五诀》（B100）机读表构建：从逐页录文生成四份 JSON 与同名 .txt 人读版。
 AI 录入整理；创始人 2026-12-06 授权默认审定。
 
-用法（在仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/待定-地理五诀/build.py
-输入：docs/sources/books/待定-地理五诀/wip-pages-p001-p084.md、pages-p085-p127.md（逐页录文，已入库）
+用法（在仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/B100-地理五诀/build.py
+输入：docs/sources/books/B100/wip-pages-p001-p084.md、pages-p085-p127.md（逐页录文，已入库）
 输出（docs/sources/data/）：
-  待定-地理五诀-shuifa.json     卷五：水法指明十一条（四十八向＋四十向）、吉凶二十八／四十图页题、水形三十四
-  待定-地理五诀-siju.json       卷六：四局龙水配合，每局吉向六图十二向（兼向、收水、出口）、不立向六图十二向；附图五种二十向
-  待定-地理五诀-xiangxiang.json 卷七：向向发微，十二双山向 × 十二水口吉凶断＋辩图
-  待定-地理五诀-pingyang.json   卷八：平洋三十五图、五言金石十七首
+  B100-shuifa.json     卷五：水法指明十一条（四十八向＋四十向）、吉凶二十八／四十图页题、水形三十四
+  B100-siju.json       卷六：四局龙水配合，每局吉向六图十二向（兼向、收水、出口）、不立向六图十二向；附图五种二十向
+  B100-xiangxiang.json 卷七：向向发微，十二双山向 × 十二水口吉凶断＋辩图
+  B100-pingyang.json   卷八：平洋三十五图、五言金石十七首
 卷五、卷六的条目逐条手录在本脚本（文字短、结构固定）；卷七、卷八从录文按行解析。
 """
 import json, re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-BOOK = ROOT / 'docs/sources/books/待定-地理五诀'
+BOOK = ROOT / 'docs/sources/books/B100'
 DATA = ROOT / 'docs/sources/data'
 SRC = '赵廷栋（九峰）《地理五诀》卷五至卷八（增补四库未收方术汇刊第1辑影印清刻本，二册；Downloads `…地理五决  二册_14398266.pdf`）'
 REVIEW = 'AI 录入整理；创始人 2026-12-06 授权默认审定'
@@ -204,12 +204,12 @@ def pingyang():
 
 
 def dump(name, obj, txt):
-    (DATA / f'待定-地理五诀-{name}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n')
-    (DATA / f'待定-地理五诀-{name}.txt').write_text(txt)
+    (DATA / f'B100-{name}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n')
+    (DATA / f'B100-{name}.txt').write_text(txt)
 
 
 def main():
-    hd = lambda t: f'# {t}\n# {REVIEW}；来源：{SRC}\n# 生成脚本 docs/sources/scripts/待定-地理五诀/build.py；自检 check.py\n\n'
+    hd = lambda t: f'# {t}\n# {REVIEW}；来源：{SRC}\n# 生成脚本 docs/sources/scripts/B100-地理五诀/build.py；自检 check.py\n\n'
     # 卷五
     sf = {'_source': SRC, '_review': REVIEW, '_note': '局为原印（卷五以水口所归之库／绝定局，见 p111「以水口定局，不以向立局」）；条 1–6 共二十四双山＝「四十八向」，条 7–11 二十双山＝「四十向」',
           '水法指明': [{'条': n, '名': nm, '左右': lr, '页': pg, '向': [{'水口': a, '立向': b, '局': c} for a, b, c in rows]} for n, nm, lr, rows, pg in SHUIFA],
