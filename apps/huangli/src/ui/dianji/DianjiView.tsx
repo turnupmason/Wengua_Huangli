@@ -320,6 +320,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         <dl className="dj-intro">
           <dt>作者</dt><dd>{b.author}</dd>
           <dt>年代</dt><dd>{b.era}</dd>
+          {b.edition && <><dt>版本</dt><dd>{b.edition}</dd></>}
           <dt>讲什么</dt><dd>{b.about}</dd>
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>

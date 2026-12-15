@@ -798,7 +798,7 @@ def main():
     for e, (g, z, ny, sh) in XIEQI.items():
         chk(all(SHENG[e] == GAN_WX[x] for x in g) and all(SHENG[e] == ZHI_WX[x] for x in z) and SHENG[e] == ny, f'xieqi {e}')
         jd2['减福泄气'][TIAN[e] + e] = {'干': g, '支': z, '纳音': ny, '三字齐全': sh}
-    LOG.append('wuqi-ju：减福泄气「赤天火得…或申子辰三字齐全」——土无三合，刻本取申子辰（水土同局），照录')
+    LOG.append('wuqi-ju：减福泄气「赤天火得…或申子辰三字齐全」——土无三合，刻本取申子辰（水土同局），刻本如此、不改（土寄水同局之说）')
     write('wuqi-ju', '金精诸局：骈俪贵福、元炁护旺、生炁朝元、减福泄气', '卷四 PDF 144–145（＝卷四 7a–7b）下栏', jd2,
           [f'{k}\t{json.dumps(v, ensure_ascii=False)}' for k, v in jd2.items()],
           '骈俪＝干合化得本天；护旺＝比和；朝元＝生我（化干、正干、纳音）；泄气＝我生。')

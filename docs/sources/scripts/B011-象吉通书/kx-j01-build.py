@@ -9,7 +9,9 @@
   大统日躔与 PDF 43–44 过宫图「後N日」及「太阳在某宿某度」互核；宫界与过宫诗诀互核；
   十一曜主恩用财难＝同／我生／生我／克我／我克；入垣升殿宿配；闰余（日法 940）复算；
   天帝天将＝中气月建与月将六合；昼夜刻共百刻；神藏煞没时刻跨度；时上下四刻分数；
-  与 B010《大统历志》二十八宿距度对照（只报差，不判对错）。全部通过退出码 0。
+  与 B010《大统历志》二十八宿距度对照（只报差，不判对错）；PDF 45–46 太阴过宫图十二环日数：每环 1–30 各一、
+  两页接缝首末格、圈字所在页、环间逆移约太阳一月行度、初一所在宫对斗母太阴起例、27 日月行与周天差不足一格。
+  全部通过退出码 0。
 整理：Claude（AI），2026-12-14。AI 录入整理；创始人 2026-12-06 授权默认审定。
 """
 import json
@@ -639,6 +641,85 @@ def build_shike():
         banye="子时上四刻属本日，下四刻属次日（第二日管）；例：成化十八年壬寅四月二十六日甲子夜子时初二刻小满，作二十六日管，故有「夜」字")
 
 
+# ---------------- PDF 45–46 太阴过宫图 环内日数 ----------------
+# 十二环，内一环起。每环逆时针：○（圈字）、初一/廿八、初二/廿九、初三/三十、初四……廿七，共 28 格；
+# 内一环廿六、廿七挤刻一格，只 27 格。PDF 46（左半圆）从上到下、接 PDF 45（右半圆）从上到下即逆时针一周。
+# 每环：(PDF 46 首格日, PDF 46 末格日, 圈字角度（自正上方顺时针，展开图量）, 初一格外对之宿)
+TAIYIN_RINGS = [(13, 25, 160.3, ("危",)), (10, 23, 129.1, ("壁", "奎")), (8, 20, 101.4, ("娄",)),
+                (6, 18, 73.2, ("毕",)), (4, 16, 44.1, ("井",)), (2, 15, 9.8, ("鬼", "柳")),
+                (26, 13, 346.1, ("张",)), (25, 11, 319.2, ("翼",)), (23, 8, 292.8, ("角",)),
+                (20, 6, 261.5, ("氐", "房")), (18, 3, 222.4, ("斗",)), (15, 1, 192.4, ("牛",))]
+# 两页接缝处另读：PDF 45 首格日、末格日（与上表推出的应相合）
+TAIYIN_SEAM45 = [(26, 12), (24, 9), (21, 7), (19, 5), (17, 3), (16, 1), (14, 25), (12, 24), (9, 22), (7, 19),
+                 (4, 17), (2, 14)]
+TAIYIN_FORM = {(9, 24): "刻「二十四」三字", (8, 26): "刻「二十六」三字", (8, 27): "刻「二十七」三字",
+               (9, 1): "刻作「初□/□八」，「一」「廿」位不显（试 300、600 dpi），据本图其余十一环同位作初一/廿八（Q48）"}
+
+
+def taiyin_cell(k, ring):
+    if k == 0:
+        return "○"
+    if ring == 1 and k == 26:
+        return "廿六/廿七"
+    return f"{cn(k)}/{cn(k + 27)}" if k <= 3 else cn(k)
+
+
+def xiu_in_gong(x, g):
+    seq = list(B010_CHIDAO)
+    (a, _), (b, _) = TAIYIN_GONG[g]
+    i, j, k = seq.index(a), seq.index(b), seq.index(x)
+    return (k - i) % 28 <= (j - i) % 28
+
+
+def build_taiyin_richan():
+    rings, n = [], 0
+    moon = F(13) + F(7, 19)
+    # 27 日月行 360又18/19 度，距周天 365¼ 不足一格（365¼/28），故廿八、廿九、三十回到初一、初二、初三格
+    ok(abs(27 * moon - F(1461, 4)) < F(1461, 4) / 28, "太阴 27 日行度与周天差不足一格")
+    ok(abs(F(360, 28) - moon) < 1, "每格 360/28 度近太阴日行 13 度")
+    prev = None
+    for r, ((t46, b46, deg, xiu), (t45, b45)) in enumerate(zip(TAIYIN_RINGS, TAIYIN_SEAM45), 1):
+        seq = [k for k in range(28) if not (r == 1 and k == 27)]  # 逆时针格序，0＝圈字
+        days = [d for k in seq for d in ((k, k + 27) if 1 <= k <= 3 else (26, 27) if r == 1 and k == 26 else (k,)) if d]
+        ok(sorted(days) == list(range(1, 31)), f"太阴第{r}环 日数 1–30 各一")
+        ok(len(seq) == (27 if r == 1 else 28), f"太阴第{r}环 格数")
+        i0, i1 = seq.index(t46), seq.index(b46)
+        walk = seq[i0:] + seq[:i0]
+        p46, p45 = walk[:(i1 - i0) % len(seq) + 1], walk[(i1 - i0) % len(seq) + 1:]
+        ok((p45[0], p45[-1]) == (t45, b45), f"太阴第{r}环 PDF 45 首末格 {p45[0]},{p45[-1]} 与另读 {t45},{b45}")
+        ok((0 in p45) == (0 < deg < 180), f"太阴第{r}环 圈字所在页与角度 {deg}")
+        if prev is not None:
+            step = (prev - deg) % 360
+            ok(20 <= step <= 40, f"太阴第{r}环 较内环逆移 {step:.1f} 度（约太阳一月行度）")
+        prev = deg
+        m = r - 1
+        g_now, g_next = SUN_GONG_BY_MONTH[m], SUN_GONG_BY_MONTH[(m + 1) % 12]
+        ok(any(xiu_in_gong(x, g) for x in xiu for g in (g_now, g_next)),
+           f"太阴第{r}环 初一对{xiu} 不在{g_now}/{g_next}宫")
+
+        def cells(ks, page):
+            out = []
+            for k in ks:
+                c = {"day": taiyin_cell(k, r), "pdf": page}
+                kk = 26 if (r == 1 and k == 26) else k
+                if (r, kk) in TAIYIN_FORM:
+                    c["printed_form"] = TAIYIN_FORM[(r, kk)]
+                out.append(c)
+            return out
+        rings.append({"ring": r, "month": MONTHS[m] + "月（推定）", "circle_deg": deg, "chuyi_xiu": "／".join(xiu) + ("（格跨宿界，Q51）" if len(xiu) > 1 else ""),
+                      "sun_gong_doumu": g_now,
+                      "cells": cells(p46, f"46（{leaf(46)}）") + cells(p45, f"45（{leaf(45)}）")})
+        n += len(seq)
+    ok(abs(sum((TAIYIN_RINGS[i - 1][2] - TAIYIN_RINGS[i][2]) % 360 for i in range(12)) - 360) < 1e-6, "十二环逆移合一周")
+    return head("45–46", leaf="9b–10a", changed_cells=0, cell_count=n, rings=rings,
+                layout="每环逆时针：○、初一/廿八、初二/廿九、初三/三十、初四……廿七，计 28 格（○＝圈字，Q47）；"
+                       "内一环廿六、廿七挤刻一格（Q49），计 27 格。同一角度向外一环日数减二至三，即太阳一月东行之数",
+                month_order="图上无月名；按各环初一格外对之宿与斗母太阴表（PDF 51–52）「太阳所到之宫起初一」"
+                            "推定内一环正月、外一环十二月（Q50）",
+                check="已逐格对图（300 dpi 展开图放大 1.3–2 倍逐段读；圈字、重叠格、挤刻格另以 600 dpi 展开图核），"
+                      "改 0 格；格序按 1–30 各一、两页接缝首末格、圈字所在页、环间逆移、初一所在宫自检")
+
+
 # ---------------- 大统表与 43–44 过宫图互核 ----------------
 def cross_guogong(dt_seq):
     rows = dict(dt_seq)
@@ -707,7 +788,8 @@ def main():
                                   taiyin_gong=[{"gong": g, "from": f"{a[0]}{a[1]}度", "to": f"{b[0]}{b[1]}度"}
                                                for g, (a, b) in TAIYIN_GONG.items()],
                                   cross_datong=gg, cross_big=gg_big,
-                                  note="PDF 45–46 太阴过宫图环内逐日日数格（约三百格）未逐格录，见盘点「未完」")
+                                  note="PDF 45–46 太阴过宫图环内逐日日数格见 B011-kx-j01-taiyin-richan")
+    out["taiyin-richan"] = build_taiyin_richan()
     out["xiudu"] = build_xiudu()
     out["doumu"] = build_doumu()
     out["yingju"] = build_yingju()

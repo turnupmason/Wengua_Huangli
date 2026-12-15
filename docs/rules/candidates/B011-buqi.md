@@ -4,7 +4,7 @@
 > 对照对象：现行规则集 1.29.0，`apps/huangli/server/almanac.ts:eventMonth` 返回的每日 `zonghe.tier`（`server/zonghe.ts:zongheOf` 七部书六票综合等级）；「现行吉」＝上吉或次吉。
 > 本书依据：[B011-jiri.json](../../sources/data/B011-jiri.json)（107 张逐月吉日表）里能对上现行入口的 64 张（含婚嫁），每张表的篇注「上吉不犯……」所列神煞。
 > 影响天数：[s7_impact.ts](../../sources/scripts/B011-象吉通书/s7_impact.ts) 按 **2025-01-01 至 2028-12-31 共 1461 天逐日**算出「现行判吉、却落在本书篇注说不犯的神煞上」的日数（多个神煞同日只算一天）。婚嫁须填生肖，按新娘十二生肖各算一遍，所以总日数是 12×1461。
-> **口径限制**：神煞逐日落在哪天，用的是已收《鳌头》卷六逐月神煞表（`B013-v6-months.json`，节气月）；本书卷十四逐日神煞在 docx 里，docx 不在本机，未能用本书自己的表数；本书篇注里鳌头表没有的神煞（神隔、伏断、四离四绝、长短星等）在表中列「逐日数不出」，不计天数。名称经 opencc 繁转简与别名表（黑道、魁罡、大小耗等）对上。
+> **口径限制**：神煞逐日落在哪天，用的是已收《鳌头》卷六逐月神煞表（`B013-v6-months.json`，节气月）；本书卷十四逐日神煞只在交付本 docx（不在本机，创始人 2026-12-14 决定不再补），康熙本不含卷十四，故不能用本书自己的表数；本书篇注里鳌头表没有的神煞（神隔、伏断、四离四绝、长短星等）在表中列「逐日数不出」，不计天数。名称经 opencc 繁转简与别名表（黑道、魁罡、大小耗等）对上。
 > 生成：`cd apps/huangli && npx tsx --require ../../docs/sources/scripts/B011-象吉通书/jsonl-hook.cjs ../../docs/sources/scripts/B011-象吉通书/s7_impact.ts > s7.json`，再 `python3 -X utf8 -P -E docs/sources/scripts/B011-象吉通书/s7_buqi_md.py . s7.json` 出下表。
 
 ## 一、总览

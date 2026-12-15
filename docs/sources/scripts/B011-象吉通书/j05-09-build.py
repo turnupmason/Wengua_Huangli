@@ -1,11 +1,13 @@
 # B011《象吉通书》上册 段 8435–17746（卷五 造命、卷六 造葬验课、又卷六 未来流年、卷七至卷九 奇门遁甲）→ 机读表 + 自检。
 # 运行（仓库根目录）：python -X utf8 -P -E "docs/sources/scripts/B011-象吉通书/j05-09-build.py" [SCR]
 #   SCR = extract.py 输出 B011-上.tsv 的目录（或环境变量 B011_SCR）。流年今推对照另需 node（j05-09-liunian-check.cjs）。
+#   无 docx（交付本不在本机，创始人 2026-12-14 决定不再补）：不给 SCR 或目录里没有 B011-上.tsv 时，从现有 B011-j05-09-zaoming.json 读底稿，
+#   套「据康熙本更正」覆盖表 KX_FIX 后只重生 zaoming.json/.txt（liunian、qimen 保持现有文件不动）。覆盖表可重复套用（已套过的跳过）。
 # 输出：docs/sources/data/B011-j05-09-zaoming.json/.txt   卷五五行表、十神定局、翰林集要课例、富贵格定、卷六验课
 #       docs/sources/data/B011-j05-09-liunian.json/.txt   又卷六 未来流年（同治三年甲子至癸亥，1864–1923）逐年逐月
 #       docs/sources/data/B011-j05-09-qimen.json/.txt     卷七起例表、卷九格局表、卷八卷九阴阳遁一千八十局（推算复原）与 OCR 残行自检
 # 录文：docx（OCR）逐段读，课例以康熙六十年二思堂刻本（实为同治间补刻印本，见 books/B011/kangxi.md）PDF 199–221 逐课对勘。
-# 原印疑误照录 printed，另记 an（按语，含依据）；改字只在 an 写明依据。AI 录入整理；创始人 2026-12-06 授权默认审定。
+# 原印值记 printed，另记 an（按语，含依据）；改字只在 an 写明依据。AI 录入整理；创始人 2026-12-06 授权默认审定。
 import os
 import json, re, subprocess, sys, importlib.util
 from pathlib import Path
@@ -13,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
 DATA = ROOT / 'docs/sources/data'
-SCR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(os.environ['B011_SCR'])  # extract.py 输出目录
+SCR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(os.environ.get('B011_SCR', '/nonexistent'))  # extract.py 输出目录
+HAVE_DOCX = (SCR / 'B011-上.tsv').exists()
 REVIEW = 'AI 录入整理；创始人 2026-12-06 授权默认审定'
 SRC = 'B011《象吉通书》（魏明远著、陈明注，中医古籍出版社 2010）上册 docx，段号按 word/document.xml 全文 <w:p> 计'
 SCRIPT = 'docs/sources/scripts/B011-象吉通书/j05-09-build.py'
@@ -22,8 +25,8 @@ JIAZI = [GAN[i % 10] + ZHI[i % 12] for i in range(60)]
 _NY = ['海中金', '炉中火', '大林木', '路旁土', '剑锋金', '山头火', '涧下水', '城头土', '白蜡金', '杨柳木', '泉中水', '屋上土', '霹雳火', '松柏木', '长流水',
        '沙中金', '山下火', '平地木', '壁上土', '金箔金', '覆灯火', '天河水', '大驿土', '钗钏金', '桑柘木', '大溪水', '沙中土', '天上火', '石榴木', '大海水']
 NAYIN = {JIAZI[i]: _NY[i // 2] for i in range(60)}
-L = (SCR / 'B011-上.tsv').read_text(encoding='utf-8').split('\n')
-assert len([x for x in L if x]) == 30090
+L = (SCR / 'B011-上.tsv').read_text(encoding='utf-8').split('\n') if HAVE_DOCX else []
+assert not HAVE_DOCX or len([x for x in L if x]) == 30090
 
 
 def para(n):
@@ -46,6 +49,82 @@ def changsheng(g):
     start = {'甲': '亥', '丙': '寅', '戊': '寅', '庚': '巳', '壬': '申', '乙': '午', '丁': '酉', '己': '酉', '辛': '子', '癸': '卯'}[g]
     yang = GAN.index(g) % 2 == 0
     return {ZHI[(ZHI.index(start) + (i if yang else -i)) % 12]: order[i] for i in range(12)}
+
+
+# ============================================================ 据康熙本更正（2026-12-14，见 books/B011/kx-j05.md、kx-y4j06.md）
+# (课表, 段) → 改柱 {柱序: (干支, 纳音印)} 或改康熙本标目；printed＝docx 印值，an＝改值依据。只记按语的不改四柱。
+KX_FIX = {
+    ('卷六经验课式', 10792): {'柱': {0: ('癸未', '木')}, 'printed': '辛未木',
+                         'an': '据康熙本更正：年柱 docx「辛未木」，康熙本 PDF 217 下栏清楚作「癸未木」，癸年卯月正为乙卯，合五虎遁（kx-y4j06 Y-13；原记无从核定，撤销）'},
+    ('卷六经验课式', 10807): {'柱': {3: ('丙申', '火')}, 'printed': '丙午水',
+                         'an': '据康熙本更正：时柱 docx「丙午水」，康熙本 PDF 217 下栏作「丙申火」，丙日申时正为丙申，仍合「三丙」（kx-y4j06 Y-14；原「作者设课」之说撤销）'},
+    ('卷六经验课式', 10351): {'标目': '炎上格自三合', 'printed': '炎上格（即三合）', 'an': '据康熙本更正：PDF 213 标目作「炎上格自三合」（kx-y4j06 Y-17）'},
+    ('卷六经验课式', 10543): {'标目': '干支不什格', 'printed': '', 'an': '据康熙本补标目：PDF 215 上栏「干支不什格」（kx-y4j06 Y-17）'},
+    ('卷六经验课式', 10567): {'标目': '三奇贵格', 'printed': '', 'an': '据康熙本补标目：PDF 216 上栏「三奇贵格」（kx-y4j06）'},
+    ('卷六经验课式', 10672): {'标目': '杂课集评', 'printed': '', 'an': '据康熙本补标目：PDF 219 上栏「杂课集评」（kx-y4j06）'},
+    ('卷六经验课式', 10923): {'标目': '杂格', 'printed': '', 'an': '据康熙本补标目：PDF 220 下栏「杂格」（kx-y4j06 Y-17）'},
+    ('翰林集要课例', 9392): {'printed': '乙酉', 'an': '两说并存：年柱 docx 作乙酉（四乙酉），康熙本 PDF 200 作乙卯；两者遁法皆合（kx-j05 j05-17），四柱照 docx'},
+    ('翰林集要课例', 9946): {'printed': '', 'an': '康熙本 PDF 206 月柱、日柱互倒（乙巳、庚申水、甲申、丁丑），据 docx 与五虎遁、五鼠遁仍作乙巳、甲申、庚申、丁丑，庚申纳音木（kx-j05 j05-18）'},
+}
+FG_KX_AN = {'庚子庚辰庚申壬午': '康熙本 PDF 208 月柱刻「庚辰土」，据 docx 与六十甲子纳音（白蜡金）作金（kx-j05 j05-19）'}
+
+
+def apply_kx(zao):
+    for (tab, duan), fx in KX_FIX.items():
+        rec = next(r for r in zao[tab] if r['段'] == duan)
+        if any(e['an'] == fx['an'] for e in rec.get('康熙本更正', [])):
+            continue  # 已套过
+        for i, (gz, ny) in fx.get('柱', {}).items():
+            rec['柱'][i] = {'干支': gz, '纳音印': ny, '注': rec['柱'][i]['注']}
+            rec['四柱'][i] = gz
+        if '柱' in fx:
+            gzs, ps = rec['四柱'], rec['柱']
+            rec['检'] = {'年月合遁': month_ok(gzs[0], gzs[1]), '日时合遁': hour_ok(gzs[2], gzs[3]),
+                        '纳音不合': [p['干支'] + p['纳音印'] for p in ps if p['纳音印'] in '金木水火土' and p['纳音印'] and NAYIN[p['干支']][-1] != p['纳音印']]}
+            assert rec['检']['年月合遁'] and rec['检']['日时合遁'] and not rec['检']['纳音不合'], (duan, rec['检'])
+            rec['an'] = [fx['an']]  # 旧按语被更正取代，docx 印值记在 printed
+        else:
+            rec['an'] = rec['an'] + [fx['an']]
+        if '标目' in fx:
+            rec['格（康熙本标目）'] = fx['标目']
+        rec.setdefault('康熙本更正', []).append({'printed': fx['printed'], 'an': fx['an']})
+    for k, v in FG_KX_AN.items():
+        zao['富贵格定_an'].setdefault(k, v)
+    return zao
+
+
+def dump(name, obj, txt):
+    (DATA / f'{name}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding='utf-8')
+    (DATA / f'{name}.txt').write_text('\n'.join(txt) + '\n', encoding='utf-8')
+
+
+def zao_txt(zao):
+    t = [f'# B011 卷五、卷六 造命（{zao["_source"]}）', f'# {REVIEW}；机读版 B011-j05-09-zaoming.json；生成脚本 {SCRIPT}', '',
+         '## 十干生旺死墓（阳顺阴逆）']
+    for g in GAN:
+        t.append(f'  {g}：' + ' '.join(f'{z}{v}' for z, v in zao['十干生旺死墓'][g].items()))
+    t += ['', '## 地支藏干分数（上 8557）'] + [f'  {z}宫：' + '、'.join(v) for z, v in zao['地支藏干分数'].items()]
+    t += ['', '## 天干变动年月日时定局（十神；横推直看）', '  山＼见 ' + ' '.join(GAN)]
+    for r in zao['天干变动年月日时定局（十神）']:
+        t.append(f'  {r["山"]}（{r["山干"]}）：' + ' '.join(r['printed']))
+    t += ['  ' + a for a in zao['十神_an']]
+    for title, key in (('翰林集要课例（卷五）', '翰林集要课例'), ('卷六 经验课式', '卷六经验课式')):
+        t += ['', f'## {title}']
+        for r in zao[key]:
+            t.append(f'  [{r["段"]}] {r["格"]}：' + ' '.join(p['干支'] + p['纳音印'] + p['注'] for p in r['柱']) + f'｜{r["说明"]}')
+            t += ['      按：' + a for a in r['an']]
+    for k, v in zao['富贵格定'].items():
+        t += ['', f'## 富贵格定·{k}'] + ['  ' + ' '.join(g + n for g, n in zip(c['四柱'], c['纳音印'])) for c in v]
+    t += ['  按：' + v for v in zao['富贵格定_an'].values()]
+    return t
+
+
+if not HAVE_DOCX:
+    z0 = json.loads((DATA / 'B011-j05-09-zaoming.json').read_text(encoding='utf-8'))
+    dump('B011-j05-09-zaoming', apply_kx(z0), zao_txt(z0))
+    n = sum(len(r.get('康熙本更正', [])) for k in ('翰林集要课例', '卷六经验课式') for r in z0[k])
+    print(f'无 docx：从现有 zaoming.json 读底稿，套据康熙本更正 {n} 条＋富贵格定按语 {len(FG_KX_AN)} 条，只重生 zaoming（liunian、qimen 不动）')
+    sys.exit(0)
 
 
 SHISHEN = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七煞', '正官', '偏印', '正印']
@@ -497,28 +576,8 @@ qimen = {'_source': SRC + '；卷七（段 11831–12366）、卷八（12367–1
 
 
 # ============================================================ 写出
-def dump(name, obj, txt):
-    (DATA / f'{name}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding='utf-8')
-    (DATA / f'{name}.txt').write_text('\n'.join(txt) + '\n', encoding='utf-8')
-
-
-t = [f'# B011 卷五、卷六 造命（{zao["_source"]}）', f'# {REVIEW}；机读版 B011-j05-09-zaoming.json；生成脚本 {SCRIPT}', '',
-     '## 十干生旺死墓（阳顺阴逆）']
-for g in GAN:
-    t.append(f'  {g}：' + ' '.join(f'{z}{v}' for z, v in zao['十干生旺死墓'][g].items()))
-t += ['', '## 地支藏干分数（上 8557）'] + [f'  {z}宫：' + '、'.join(v) for z, v in CANGGAN.items()] + ['', '## 天干变动年月日时定局（十神；横推直看）', '  山＼见 ' + ' '.join(GAN)]
-for r in ss_table:
-    t.append(f'  {r["山"]}（{r["山干"]}）：' + ' '.join(r['printed']))
-t += ['  ' + a for a in ss_an]
-for title, ks in (('翰林集要课例（卷五）', ke5), ('卷六 经验课式', ke6)):
-    t += ['', f'## {title}']
-    for r in ks:
-        t.append(f'  [{r["段"]}] {r["格"]}：' + ' '.join(p['干支'] + p['纳音印'] + p['注'] for p in r['柱']) + f'｜{r["说明"]}')
-        t += ['      按：' + a for a in r['an']]
-for k, v in FG.items():
-    t += ['', f'## 富贵格定·{k}'] + ['  ' + ' '.join(g + n for g, n in zip(c['四柱'], c['纳音印'])) for c in v]
-t += ['  按：' + v for v in FG_AN.values()]
-dump('B011-j05-09-zaoming', zao, t)
+apply_kx(zao)
+dump('B011-j05-09-zaoming', zao, zao_txt(zao))
 
 t = [f'# B011 又卷六 未来流年（{liunian["_source"]}）', f'# {REVIEW}；机读版 B011-j05-09-liunian.json；生成脚本 {SCRIPT}',
      f'# 统计：{stat}；docx 缺年头 {missing_heads}；docx 缺月 {ln_missing}', '']
