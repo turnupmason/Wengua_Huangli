@@ -1,19 +1,19 @@
-# 《五刻理氣纂要詳辯三台便覽通書正宗》第 1 冊（暂称 BNEW-santai）机读数据构建：生成 docs/sources/data/BNEW-santai-*.json 与同名 .txt。
-# 用法（仓库根下）: python -X utf8 -P -E docs/sources/scripts/BNEW-santai-三台通书正宗/build.py [仓库根]
+# 《五刻理氣纂要詳辯三台便覽通書正宗》第 1 冊（B098）机读数据构建：生成 docs/sources/data/B098-*.json 与同名 .txt。
+# 用法（仓库根下）: python -X utf8 -P -E docs/sources/scripts/B098-三台通书正宗/build.py [仓库根]
 # 数据来源：逐页看图录入（render.py / crop.py / wnl_headers.py 裁图），地母经底稿 dimujing-src.txt（年|页|詩|卜|校記）。
 # AI 录入整理；创始人 2026-12-06 授权默认审定。整理：Claude，2026-12-14。
 import json, sys, pathlib, difflib
 ROOT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[4]
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = ROOT / 'docs/sources/data'
-SRC = '《五刻理氣纂要詳辯三台便覽通書正宗》第 1 冊（首卷上中下），崇禎丁丑（1637）三台余仰止重梓本，國家圖書館藏掃描 PDF（NLC892-411999024980-24675，107 頁）；暂称 BNEW-santai'
+SRC = '《五刻理氣纂要詳辯三台便覽通書正宗》第 1 冊（首卷上中下），崇禎丁丑（1637）三台余仰止重梓本，國家圖書館藏掃描 PDF（NLC892-411999024980-24675，107 頁）；书号 B098'
 NOTE = 'AI 录入整理；创始人 2026-12-06 授权默认审定。逐页看图录入（无文字层），繁体照刻本字形；□＝字迹不清；（夾注）＝原书双行小注。'
 G, Z = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
 JZ = [G[i % 10] + Z[i % 12] for i in range(60)]
 
 def dump(name, obj, txt):
-    (DATA / f'BNEW-santai-{name}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    (DATA / f'BNEW-santai-{name}.txt').write_text(txt.rstrip() + '\n', encoding='utf-8')
+    (DATA / f'B098-{name}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (DATA / f'B098-{name}.txt').write_text(txt.rstrip() + '\n', encoding='utf-8')
 
 # 一、黄帝地母经（首卷下 p100L–p106R，按「五子……五亥」分组）＋ 与 B064 逐年对读
 b064 = {y['gz']: y for y in json.loads((DATA / 'B064-dimujing.json').read_text(encoding='utf-8'))['years']}
@@ -29,7 +29,7 @@ for line in (HERE / 'dimujing-src.txt').read_text(encoding='utf-8').splitlines()
     d_bu = sum(1 for op in difflib.SequenceMatcher(None, strip(bu), strip(b['bu'])).get_opcodes() if op[0] != 'equal')
     rows.append({'干支': gz, '组': '五' + gz[1], '页': pg, '詩': shi, '卜': bu, '校記': note, '與B064異處（詩/卜，處數）': [d_shi, d_bu]})
 order = [r['干支'] for r in rows]
-dimu = {'source': SRC, 'pages': 'PDF p100L–p106R（首卷下末，尾題「三台便覽通書下元地母經首卷下終」）', 'note': NOTE + ' 本书按地支分五组（「五子地母經曰」等），每年一詩一卜，與 B064《太歲地母經》（民國後通行六十甲子本）為同一文本的明刻異本；異處數由 build.py 用 difflib 逐字對讀算出，只作索引，逐條見 books/BNEW-santai.md 第七節。', 'years': rows}
+dimu = {'source': SRC, 'pages': 'PDF p100L–p106R（首卷下末，尾題「三台便覽通書下元地母經首卷下終」）', 'note': NOTE + ' 本书按地支分五组（「五子地母經曰」等），每年一詩一卜，與 B064《太歲地母經》（民國後通行六十甲子本）為同一文本的明刻異本；異處數由 build.py 用 difflib 逐字對讀算出，只作索引，逐條見 books/B098.md 第七節。', 'years': rows}
 txt = ['黃帝地母經（三台通書正宗 首卷下，明崇禎刻本）', NOTE, '']
 for r in rows:
     txt += [f"{r['干支']}年（{r['页']}）", '  詩：' + r['詩'], '  卜：' + r['卜']] + (['  校記：' + r['校記']] if r['校記'] else []) + ['']

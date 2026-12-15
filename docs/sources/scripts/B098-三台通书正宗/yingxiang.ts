@@ -38,8 +38,8 @@ for (const date of days) {
   const huangwu = HUANGWU[m - 1] === f.zhi;
   if (huangwu) count('天地荒蕪（本书正法）');
   if (HUANGWU_SU[m - 1] === f.zhi) count('天地荒蕪（本书所駁俗本）');
-  if (huangwu) for (const ev of ['jiama', 'ranbu', 'xueyi', 'shoufeng', 'kezhang'] as EventId[]) { const r = evOf(ev, date, f); add(`BNEW-01 荒蕪 ${ev}`, r.notJi, r.good); }
-  if (BUJU[Math.floor((m - 1) / 3)] === f.zhi) for (const ev of ['shoufeng', 'ruxue'] as EventId[]) { const r = evOf(ev, date, f); add(`BNEW-03 不舉 ${ev}`, r.notJi, r.good); }
+  if (huangwu) for (const ev of ['jiama', 'ranbu', 'xueyi', 'shoufeng', 'kezhang'] as EventId[]) { const r = evOf(ev, date, f); add(`B098-01 荒蕪 ${ev}`, r.notJi, r.good); }
+  if (BUJU[Math.floor((m - 1) / 3)] === f.zhi) for (const ev of ['shoufeng', 'ruxue'] as EventId[]) { const r = evOf(ev, date, f); add(`B098-03 不舉 ${ev}`, r.notJi, r.good); }
   if (JUEYAN[m] === f.ganzhi) count('絕烟火（本书正法）');
   if (JUEYAN_SU[(m - 1) % 6].includes(f.zhi)) count('絕烟火（本书所駁俗本）');
   if (HONGSHA[(m - 1) % 3] === f.zhi) count('紅紗（本书 孟巳仲酉季丑）');

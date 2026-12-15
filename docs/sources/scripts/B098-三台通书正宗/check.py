@@ -1,11 +1,11 @@
-# BNEW-santai 自检（S2、S5）：数据格数、干支合法、可推之格与推法比对、与已收他书同表互核、覆盖表页数。
-# 用法（仓库根下）: python -X utf8 -P -E docs/sources/scripts/BNEW-santai-三台通书正宗/check.py [仓库根]
+# B098 自检（S2、S5）：数据格数、干支合法、可推之格与推法比对、与已收他书同表互核、覆盖表页数。
+# 用法（仓库根下）: python -X utf8 -P -E docs/sources/scripts/B098-三台通书正宗/check.py [仓库根]
 # AI 录入整理；创始人 2026-12-06 授权默认审定。整理：Claude，2026-12-14。
 import json, sys, pathlib, re, subprocess
 ROOT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[4]
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = ROOT / 'docs/sources/data'
-L = lambda n: json.loads((DATA / f'BNEW-santai-{n}.json').read_text(encoding='utf-8'))
+L = lambda n: json.loads((DATA / f'B098-{n}.json').read_text(encoding='utf-8'))
 G, Z = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
 JZ = [G[i % 10] + Z[i % 12] for i in range(60)]
 ok = fail = 0
@@ -164,7 +164,7 @@ B013Q = sorted(x['編號'] for n in ('doushou', 'heluo-shang', 'heluo-xia') for 
 chk(B013Q == list(range(14, 24)) + list(range(30, 41)), f'B013 疑誤 #14–23、#30–40 逐條有結論（{B013Q}）')
 
 # 5 覆蓋表
-md = (ROOT / 'docs/sources/books/BNEW-santai.md').read_text(encoding='utf-8')
+md = (ROOT / 'docs/sources/books/B098.md').read_text(encoding='utf-8')
 pages = re.findall(r'^\| p(\d{3}) \|', md, re.M)
 chk(len(pages) == 107 and sorted(set(int(p) for p in pages)) == list(range(1, 108)), f'覆蓋表 p001–p107 各一行（實得 {len(pages)} 行）')
 print(f'自检：通过 {ok} 项，失败 {fail} 项')

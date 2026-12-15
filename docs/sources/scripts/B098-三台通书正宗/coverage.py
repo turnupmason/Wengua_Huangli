@@ -1,9 +1,9 @@
-# 生成 BNEW-santai 逐页覆盖表（markdown 行）：p001–p076 取 books/BNEW-santai-wip-notes.md 逐页笔记，p077–p107 见下 EXTRA；状态按内容判。
+# 生成 B098 逐页覆盖表（markdown 行）：p001–p076 取 books/B098-wip-notes.md 逐页笔记，p077–p107 见下 EXTRA；状态按内容判。
 # 用法: python -X utf8 -P -E coverage.py [仓库根] > 表.md   AI 录入整理；创始人 2026-12-06 授权默认审定。
 import sys, pathlib, re
 ROOT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[4]
 notes = {}
-for l in (ROOT / 'docs/sources/books/BNEW-santai-wip-notes.md').read_text(encoding='utf-8').splitlines():
+for l in (ROOT / 'docs/sources/books/B098-wip-notes.md').read_text(encoding='utf-8').splitlines():
     m = re.match(r'p(\d{3})\|(.*)', l)
     if m: notes[int(m.group(1))] = m.group(2)
 EXTRA = {
