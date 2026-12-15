@@ -64,7 +64,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
   }
   const books: DianjiBook[] = [];
   for (const [id, info] of Object.entries(BOOKS)) {
-    const paths = (raw.get(id) ?? []).sort((x, y) => x.localeCompare(y, 'zh'));
+    const paths = (raw.get(id) ?? []).sort((x, y) => x.localeCompare(y, 'zh', { numeric: true })) // 卷103 排在卷97 之后（开元占经一百二十卷）;
     if (!paths.length) continue;
     const name = (p: string) => p.split('/').pop()!.replace(/^B\d{3}-?/, '').replace(/\.md$/, '');
     const own = paths.find((p) => p === `dianji/${id}.md`);

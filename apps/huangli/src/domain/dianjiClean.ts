@@ -270,7 +270,9 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
 }
 
 const CN = '〇一二三四五六七八九十';
-const cn = (n: number) => (n <= 10 ? CN[n] : n < 20 ? `十${CN[n - 10]}` : `${CN[Math.floor(n / 10)]}十${n % 10 ? CN[n % 10] : ''}`);
+const cn2 = (n: number) => (n <= 10 ? CN[n] : n < 20 ? `十${CN[n - 10]}` : `${CN[Math.floor(n / 10)]}十${n % 10 ? CN[n % 10] : ''}`);
+// 一百以上（开元占经一百二十卷）：103 一百零三、113 一百一十三、120 一百二十
+const cn = (n: number): string => (n < 100 ? cn2(n) : `${CN[Math.floor(n / 100)]}百${n % 100 === 0 ? '' : n % 100 < 10 ? `零${CN[n % 100]}` : n % 100 < 20 ? `一${cn2(n % 100)}` : cn2(n % 100)}`);
 /** 分篇标题：只取文件名，去编号页码，代号换成读者看得懂的名字。 */
 export function cleanTitle(s: string, titles: Record<string, string> = {}): string {
   const last = s.split('/').pop()!.replace(/\.[a-z]+$/, '');

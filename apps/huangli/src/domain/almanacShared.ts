@@ -692,3 +692,10 @@ export interface EntitlementAnswer {
 /** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
 export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
 export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;
+/**
+ * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
+ * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。
+ * yearWide：整年一样的（送亲的人避属某某），婚嫁页顶上说一次，不逐日重复。
+ */
+export const tipOnly = (c: string) => /只提醒|只附注|只说明|不另加分|只作资料|等级不变/.test(c) && !/降一等|降了一等|不能用|不取用|判凶|封顶/.test(c);
+export const yearWide = (c: string) => /^送亲的人：/.test(c);
