@@ -80,7 +80,9 @@ describe('C2-08：值日宿说两遍', () => {
 describe('C2-10：相合不升等写清原因', () => {
   it('几部书已是上吉、又降了一等的：「相合不再往上升」', () => {
     const d = { level: '吉', ji: [], zonghe: { tier: '次吉', base: '上吉', yes: ['玉匣记', '协纪辨方书'], no: [], why: ['说宜：玉匣记、协纪辨方书'], key: [], xz: { cls: '命重', veto: [], minor: ['旬空：本命庚辰旬空在寅'], good: ['本命庚禄在申'], notes: [] } } } as unknown as J;
-    expect(xzGoodTail(d)).toBe('（几部书合看已经是「上吉」，相合不再往上升）');
+    // 第二十轮 M8：相合不升、另有不利降等的，说清相抵后是几等
+    expect(xzGoodTail(d)).toBe('（几部书合看本是「上吉」，相合不再往上升；但这天另有不利要降等，相抵后是「次吉」）');
+    expect(xzGoodTail({ ...d, zonghe: { ...d.zonghe!, tier: '上吉' } } as J)).toBe('（几部书合看已经是「上吉」，相合不再往上升）');
   });
 });
 

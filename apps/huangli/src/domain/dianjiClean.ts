@@ -118,7 +118,8 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
       .replace(/注译者知识点[：:]\s*/g, '今人注：')
       .replace(/象辞要点/g, '象辞大意');
   // 含内部字样的括注只去括注，不连累整句（如标题「各笔画组字数（本段）」）
-  const bad = (c: string) => INTERNAL.test(c) || (strict && DRAFT.test(c));
+  // 第二十轮 M7：表格栏名「上栏」「下栏」本身是书的版式（B101 卷一分上中下三栏），不当内部字样
+  const bad = (c: string) => (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && DRAFT.test(c));
   t = t.replace(/[（(][^（）()]*[）)]/g, (m) => (bad(m) ? '' : m));
   // 按句（。；;）切开，含内部字样的整句去掉
   t = t

@@ -156,7 +156,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
               <b>{b.title}</b>
-              <small className="dj-by">{b.author} · {tidy(b.era, 6)}</small>
+              <small className="dj-by">{b.author} · {b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</small>
               <span>{b.about}</span>
             </a>
           </li>

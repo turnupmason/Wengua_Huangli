@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { chosenZone, cityName, workOffset, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { tipOnly, yearWide, chosenZone, cityName, workOffset, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
@@ -135,13 +135,16 @@ export const HEED_CODE: Record<string, string> = {
   cy: '大年初一忌看病是旧说，就医请按医生安排，不要因择日推迟',
   // fix14 K2（x20）：丧事逢寅日
   yr: '这天是寅日，彭祖百忌说「寅不祭祀」，下葬、除灵当天一般都要祭拜，留意',
+  // 第二十轮 M2：做寿材、修生基是给在世的人办的，不按丧事说
+  yr1: '这天是寅日，彭祖百忌说「寅不祭祀」，介意的另挑一天',
+  cn1: '彭祖百忌「辰不哭泣」是民间口诀，介意的另挑一天',
   D: '这件事一般办的时段里没有能用的时辰',
   // fix16 B2-06b（r4·m5）：婚嫁逢归忌只是闽台通书列的嫁娶忌，等级不降，落地页和全年列表同一说法
   gm: '这天是忌远行回家的日子（归忌），婚嫁不降级',
 };
 /** 按服务器原文认短码（与 rank.ts dayTags 同一认法）。 */
 const CODE_OF: [RegExp, string][] = [
-  [/^归忌日：《协纪》《象吉通书》/, 'gb'], [/^往亡日：\S*均忌嫁娶/, 'wj'], [/^往亡日：《协纪辨方书》说忌求医/, 'wq'], [/^气往亡日：/, 'qw'], [/^民间习俗：(除夕|大年初一)一般不出殡/, 'sx'], [/^民间习俗：彭祖百忌「辰不哭泣」/, 'cn'], [/^民间习俗：(?:旧说大年初一忌看病|俗说大年初一不看病)/, 'cy'], [/^寅日：彭祖百忌/, 'yr'],
+  [/^归忌日：《协纪》《象吉通书》/, 'gb'], [/^往亡日：\S*均忌嫁娶/, 'wj'], [/^往亡日：《协纪辨方书》说忌求医/, 'wq'], [/^气往亡日：/, 'qw'], [/^民间习俗：(除夕|大年初一)一般不出殡/, 'sx'], [/^民间习俗：彭祖百忌「辰不哭泣」.*介意的另挑一天/, 'cn1'], [/^民间习俗：彭祖百忌「辰不哭泣」/, 'cn'], [/^民间习俗：(?:旧说大年初一忌看病|俗说大年初一不看病)/, 'cy'], [/^寅日：彭祖百忌.*介意的另挑一天/, 'yr1'], [/^寅日：彭祖百忌/, 'yr'],
   [/^归忌日：《剋择讲义》列为嫁娶忌/, 'gm'], [/^归忌日/, 'gj'], [/^往亡日/, 'wg'], [/^民间习俗：七月十五/, 'zy'], [/^民间习俗：农历七月/, 'gy'], [/^民间习俗：正月初一/, 'c1'], [/^民间习俗：正月初三/, 'cg'], [/^民间习俗：正月十五元宵/, 'yx'], [/^民间习俗：清明/, 'qm'], [/^民间习俗：除夕/, 'cx'],
   [/《剋择讲义》列为(大忌|嫁娶忌)|女逢\S日凶——.*闽台通书口径/, 'mt'],
 ];
@@ -277,7 +280,7 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
   // 「三年内升官」这类话不进分享（第四轮 E-26：给宝宝剃胎头的分享写「升官」）；第六轮 E-31：「排序参考」只给自己看
   // fix15 T2：升降一句已说的（「这天冲新娘的生肖（属牛）」），理由里不再单列一行「……，不宜」
   // 第十二轮回归 j1-8：《剋择讲义》那句在「为什么」里已去掉句尾（plainZonghe），升降一句说过的也不再单列一行
-  const said = (x: string) => !!line && (/，(不宜|降一等)$/.test(x) ? line.includes(x.replace(/，(不宜|降一等)$/, '')) : x.startsWith('《剋择讲义》') && line.includes(x));
+  const said = (x: string) => !!line && (/，(不宜|降一等)$/.test(x) ? line.includes(x.replace(/，(不宜|降一等)$/, '')) : /^(《剋择讲义》|老通书说这天逢|这天有[日月]\S*食)/.test(x) /* 第二十轮 M1：已改成短白话 */ && line.includes(x));
   return [z?.summary, line, ...(z ? (ok ? z.good : z.bad).filter((x) => !said(x)) : []), ...yxj]
     .filter((x): x is string => !!x && !x.startsWith('排序参考'))
     .map((x) =>
@@ -330,7 +333,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     if (saidInTier(c.raw, why)) { if (code) items.push({ code, text: '' }); continue; }
     // 第六轮 E-36：「要留意：归忌：忌回家」两个冒号连着读不顺；认得的写成一句话
     // 第六轮回归新发现 2：「（填了过世的人的生日会自动算进去）」是给自己看的操作说明，不进分享
-    items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：]*)：/, '$1，') }); // 第十二轮回归 j1-8：「《剋择讲义》：」的冒号不改逗号
+    items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号里的「名目：」不改 */ }); // 第十二轮回归 j1-8：「《剋择讲义》：」的冒号不改逗号
   }
   // 说不宜的书为什么不宜：开头和落地页照短码写的那句相同（「有 1 部古书说不宜（说可以的更多）」），后面补是哪部、为什么
   if (z?.no.length && isGood(j)) {
@@ -731,12 +734,15 @@ export function hourHeed(hours: Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range' | '
  * 「要留意」只留最要紧的三条（fix15 T13，m5：婚嫁一段塞了 11 条，「夫妻失和」「主孤独」发给长辈会吓到）：
  * 先留叫人怎么做的（时辰不要选、没有能用的时辰、交节），再留归忌往亡，其余按原序；《剋择讲义》只提醒、等级不变的几句排最后（1.30.0 入宅表可制项多了，免得挤掉岁破、三煞）；多出的说「另有 N 条小提醒，打开链接能看到」。
  */
-export function shortHeed(xs: string[], n = 3): string {
+export function shortHeed(xs: string[], n = 3, tips = 0): string {
+  // D-0029 第 3 点：只提醒、不改等级的（tips 条）不进分享，末尾一句说还有几条
+  const tipTail = tips ? `另有 ${tips} 条旧俗讲究，打开链接能看到` : '';
+  if (xs.length <= n && tipTail) return [shortHeed(xs, n), tipTail].filter(Boolean).join('；');
   // 1.31.0：订婚、婚嫁等也有了《剋择讲义》可制项，排在相刑破害之后（真正最后；不超过条数时也挪到最后）
   const rank = (t: string) => (/时辰不要选|没有能用的时辰|交节|以后能用/.test(t) ? 0 : /归忌|往亡/.test(t) ? 1 : /^《剋择讲义》.*只提醒（等级不变）/.test(t) ? 4 : /(相刑|相破|相害)（只提醒）|古书说主|古书歌诀|古书说夫妻|古书说对|只提醒（等级不变）/.test(t) ? 3 : 2);
   if (xs.length <= n) return [...xs.filter((t) => rank(t) < 4), ...xs.filter((t) => rank(t) === 4)].join('；');
   const keep = xs.map((t, i) => ({ t, i, r: rank(t) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i);
-  return `${keep.map((x) => x.t).join('；')}；另有 ${xs.length - n} 条小提醒，打开链接能看到`;
+  return `${keep.map((x) => x.t).join('；')}；另有 ${xs.length - n + tips} 条小提醒${tips ? '和旧俗讲究' : ''}，打开链接能看到`;
 }
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
 export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
@@ -761,7 +767,7 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win, { fam: o.fam, shop: o.shop, grave: o.grave, owners: o.owners }) : '';
   return {
     why,
-    heed: shortHeed(items.map((x) => x.text).filter(Boolean)),
+    heed: shortHeed(items.map((x) => x.text).filter((t) => t && !tipOnly(t) && !yearWide(t)), 3, items.filter((x) => x.text && (tipOnly(x.text) || yearWide(x.text))).length),
     heedCodes: items.map((x) => x.code).filter(Boolean).join('.'),
     chong: chongLine(o.judged.ganzhi, { ev: o.ev, ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, o.grave && o.jiaWord === '过世的人') }),
     // 第二次回归 C-15（D-0023 补记）：推荐的好时辰不再叫人避开

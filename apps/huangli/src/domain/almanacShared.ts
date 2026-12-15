@@ -177,7 +177,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'hulingcuo', label: '烧灵屋（糊灵厝）' },
   { id: 'rulingcuo', label: '安灵屋（入灵厝）' },
   { id: 'fuzang', label: '附葬祖坟' },
-  { id: 'xiufang', label: '修方（只修房子一方）' },
+  { id: 'xiufang', label: '修房子一方' }, // 第二十轮 L11：原「修方（只修房子一方）」放进句子里拗口；搜「修方」照样能找到
   { id: 'caishouyi', label: '裁寿衣' },
 ];
 

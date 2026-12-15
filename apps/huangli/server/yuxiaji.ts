@@ -1481,7 +1481,7 @@ export const EVENTS: EventRule[] = [
     listQuote: '宜大小空亡、正四废、傍四废、通天窍日，吉。忌天瘟、重丧、受死、月建、转杀、木呼、木髓及建、破日，凶。',
     extraJi: (f) => (ZHONGSANG[f.monthNo - 1] === f.gan ? `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：合寿木所忌` : null),
     notes: (f) => [
-      '合寿木以正四废、傍四废、空亡为吉，与他事相反；大小空亡、通天窍未计',
+      '做寿材以正四废、傍四废、空亡日为吉，和别的事相反', // 第二十轮 L10：不说「未计」这类内部话
       ...(SHOUSI[f.monthNo - 1] === f.zhi ? ['受死日：合寿木所忌（原文列）'] : []),
       ...(MU_JIAN[f.monthNo - 1] === f.ganzhi ? [`${f.ganzhi}为本月纳音木之建日：胡晖《选择求真》列为合寿木吉日；专项按《玉匣记》忌建日`] : []),
     ],

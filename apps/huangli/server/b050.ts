@@ -22,7 +22,7 @@ import S1J from './data/B050-s1-jili.json';
 import S1H from './data/B050-s1-hunyin.json';
 import S2J from './data/B050-s2-jiaqu.json';
 import { BEIJING, eclipseOn, phaseOn } from './astro';
-import { ANIMAL, CHONG, HUITOU, SANSHA, deShen, isQiWang, xingOf, type DayFacts } from './yuxiaji';
+import { ANIMAL, CHONG, HUITOU, SANSHA, deShen, isQiWang, pengzu, xingOf, type DayFacts } from './yuxiaji';
 import { cityName, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 
 export type San = '大' | '俗' | '制';
@@ -385,7 +385,7 @@ const SAY: Record<string, Item['say']> = {
   日月食: (f, c) => eclSay(f, c),
   分至日: (f) => `${f.jieqi}日（二分二至）`, 二分日: (f) => `${f.jieqi}日（二分）`, 二至日: (f) => `${f.jieqi}日（二至）`,
   土公死: '乙未土公死日', 土公忌: '癸未土公忌日', 土公葬: '癸未土公葬日', 黄帝死: '戊午黄帝死日', 赤帝死: '丁巳赤帝死日', 黑帝死: '甲戌黑帝死日', 灶君死: '壬子灶君死日',
-  门大夫死: '庚寅门大夫死日', 门大夫葬: '甲辰门大夫葬日', 月建日: '月建日（土府）', 彭祖忌: '午日（彭祖百忌「午不苫盖」）', '彭祖百忌（丙丁日）': (f) => `${f.gan}日（彭祖百忌）`,
+  门大夫死: '庚寅门大夫死日', 门大夫葬: '甲辰门大夫葬日', 月建日: '月建日（土府）', 彭祖忌: (f) => `${f.zhi}日（彭祖百忌「${pengzu(f).zhi.split('，')[0]}」）` /* 第二十轮：原写死「午日」，嫁娶（亥）、冠笄（丑）、安床（申）也这么写 */, '彭祖百忌（丙丁日）': (f) => `${f.gan}日（彭祖百忌）`,
   '百忌（寅日）': '寅日（彭祖百忌，只忌祭灶）', 红纱日: '正红纱（季月丑日）', 红纱: '正红纱（季月丑日）', 横天雀: '横天朱雀（廿五）', 横天朱雀十七: '横天朱雀（十七）', 横天朱雀廿五: '横天朱雀（廿五）',
   大杀: '大杀（飞廉）', 气往亡日: '气往亡日', 往亡: '往亡日', 归忌: '归忌日', 倒家杀: '倒家杀（按年干）', 天兵日: '天兵日', 地空: '地空日', 卯日: '卯日（穿井大忌）', 庚日: '庚日（彭祖百忌「庚不经络」）',
   拆灶凶日: '拆灶凶日（拆旧灶才论）', 修灶凶日: '修灶凶日',

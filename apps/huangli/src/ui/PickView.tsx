@@ -13,7 +13,7 @@ import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
 import './pick.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { tipOnly, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqi';
@@ -500,20 +500,22 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第六轮 F-38（第五轮 F-84 写已修没修）：本月好日子都过去了（或服务器没给最近的），会员也从全年里找最近的好日子，和免费版一样说出来
   // 第六轮 F-77：本月能办的都碰上俗忌（春节当天等），也直接给往后最近的好日子
   const allSuji = eventReady && good.length > 0 && good.every((d) => sujiDay(d.cautions));
-  // 第二十轮 H1：服务器给的最近那天逢上马杀日，就从那个月起往后找 12 个月
+  // 第二十轮 H1：服务器给的最近那天逢上马杀日，就从那个月起往后找 12 个月；L2：那天逢俗忌（鬼月等）时也从那个月起找有没有别的
   const smDrop = !!ng0 && !nextGood0;
-  const nearFrom = smDrop ? ng0!.slice(0, 7) : month;
+  const nearFrom = ng0 ? ng0.slice(0, 7) : month;
   // 第二十轮 M3：做寿材、修生基整年不宜的年份，列表顶直接说（年份从立春算起；1、2 月还可能在上一年里）
   const livingWhy = ((ys) => (ys.length ? `按${jiaWord}的生年，${ys.join('；')}，《剋择讲义》说这样的年份整年不宜${doLabel(event)}（年份从立春算起）。` : ''))(
     shangmaGz ? livingYears(event, shangmaGz, [y - 1, y, y + 1, y + 2].filter((n) => n >= y || month <= `${y}-02`)) : []);
-  const yearNearKey = eventReady && !filtering && ((!good.length && !nextGood0 && !manyueLater0) || allSuji) ? `near:${nearFrom}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
+  const yearNearKey = eventReady && !filtering && ((!good.length && !manyueLater0) || allSuji) ? `near:${nearFrom}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const yearNear = useRemote<YearAnswer>(yearNearKey, () => fetchYear(nearFrom, event as EventId, couple, zhu));
   const nearDays = yearNear.dataKey === yearNearKey && yearNear.data ? smFix(yearNear.data.days).filter((d) => d.date >= from && isGood(d) && !noHourDay(d)) : [];
-  const nextGood = kidPast ? null : good.length ? nextGood0 : nextGood0 ?? (nearDays.find((d) => tierOf(d) !== '平') ?? nearDays[0])?.date ?? null;
+  const ngRec = nextGood0 ? nearDays.find((d) => d.date === nextGood0) : undefined;
+  const ngAlt = ngRec && sujiDay(ngRec.cautions) ? nearDays.find((d) => !sujiDay(d.cautions) && !chongWang(d) && (tierOf(d) !== '平' || tierOf(ngRec) === '平')) : undefined;
+  const nextGood = kidPast ? null : good.length ? nextGood0 : (ngAlt?.date ?? nextGood0) ?? (nearDays.find((d) => tierOf(d) !== '平') ?? nearDays[0])?.date ?? null;
   // 第三次回归 t2 新发现 4：最近那天只是「平」的不叫「好日子」
   // fix16 B1-16（k4）：最近那天不在今年（或不在看的这一年）就写年份
   const nextYr = (d: string) => (Number(d.slice(0, 4)) !== y || d.slice(0, 4) !== todayStr.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
-  const nextWord = (nextGood0 ? eventData.data!.nextFlat : !nearDays.some((d) => tierOf(d) !== '平')) ? '最近能办的一天是' : '最近的好日子是';
+  const nextWord = (ngAlt ? tierOf(ngAlt) === '平' : nextGood0 ? eventData.data!.nextFlat : !nearDays.some((d) => tierOf(d) !== '平')) ? '最近能办的一天是' : '最近的好日子是';
   // fix14 K2（x9）：往后找的那天和「最近能用」同一个认法，冲过世的人的也跳过
   const sujiAlt = allSuji ? nearDays.find((d) => d.date.slice(0, 7) > month && !sujiDay(d.cautions) && !chongWang(d) && tierOf(d) !== '平')?.date : undefined;
   // fix14 K2：写出这个月能办的几天各碰上哪一条俗忌（不再一律说「如春节、鬼月」）
@@ -580,6 +582,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     : `${COUPLE_EVENTS.has(snap.event) ? '，按分享人家里的情况' : '，'}${snapSteps > 0 ? '升' : '降'}了${'一两三四'[Math.abs(snapSteps) - 1]}等；不看${snapKid ? '孩子的生肖' : SANG.has(snap.event) ? (snap.fz ? '过世的人和坟背靠的方向' : '过世的人的出生年') : '家里的情况'}时是「${snap.base}」`;
   const yearWarn = eventReady ? eventData.data!.yearWarn : [];
   const hunNote = eventReady ? eventData.data!.hunNote : undefined;
+  // D-0029 第 2 点：「送亲的人避属…」整年一样，婚嫁页顶上说一次（详情里不逐日列）
+  const songqin = eventReady && event === 'jiaqu' ? [...new Set(eventData.data!.days.flatMap((d) => d.cautions.filter(yearWide)))] : [];
   const usesShan = eventReady && !!eventData.data!.usesShan;
 
   // 翻月、点日进浏览器历史，按返回一步步退回（第三轮 F-15）：先把当前地址压一层，再由 onRoute 改写栈顶
@@ -1289,6 +1293,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {/* 婚嫁：合婚的忌年忌月写在顶部（D-0019 第 6 条）；中性信息块、默认收起成一行（第三轮 F-27） */}
         {/* 合婚提示收进上面「怎么挑……」的折叠里（第五轮 F-12）；男命禁婚年等只管结婚当天（第四轮 F-67：挂在订婚、安床页顶上让人以为也不行） */}
         {!hunNote && event === 'jiaqu' && yearWarn.map((w) => <p key={w} className="alm-infoline">{tidy(w)}</p>)}
+        {songqin.map((w) => <p key={w} className="alm-infoline">{tidy(w)}</p>)}
         {zang && zangRuns.length > 0 && <ZangYearNote runs={zangRuns} fen={fen} label={eventLabel(event)} />}
         {directionPeriods.length > 0 && zhu?.shan ? (
           <div className="alm-infoline alm-yeardown" role="note">
@@ -2025,6 +2030,7 @@ function DayDetail({ shangma, date, event, previewTier, couple, zhu, member, jud
     q.set('off', String(workOffset(date)));
     q.set('v', tierOf(j));
     if (v0 && v0 !== tierOf(j)) q.set('v0', v0);
+    if (j.zonghe?.xz?.veto.some((x) => x.startsWith('上马杀日'))) q.set('sm', '1'); // 第二十轮 H1：服务器签名时认这一天按生日封顶凶
     if (hs && isGood(j) && ev !== 'qiuyi') q.set('hs', hs); // fix16 B2-09：看病不推时辰，链接也不带
     if (who) q.set('w', /^[甲乙丙丁戊己庚辛壬癸]/.test(who) ? who.slice(1) : who);
     if (heed) q.set('h', heed);
@@ -2189,10 +2195,12 @@ function DayDetail({ shangma, date, event, previewTier, couple, zhu, member, jud
               const cautions = detailCautions(j, ev, zhu?.shan, zhu?.who?.[0] === '过世的人').filter((c) => !(chongSaid && /^日冲属.：/.test(c.raw)) && !hunSaid(c.raw, j.zonghe?.why ?? [])) /* 第三次回归 t2 附带：妨翁姑／父母、刑新人已在 ✕、为什么里说了降等 */.filter((c) => !(wgFirst(j) && /^(往亡|气往亡|归忌)日：/.test(c.raw) && !/《剋择讲义》列为嫁娶忌/.test(c.raw))).map((c) => bjLocal(c.text, date)); // O-02：「X 时交节」换成当地钟点
             // 「时辰不要选 X 时」合成一句（第三轮 F-35）；第六轮回归 C-04：同一个时辰只写一次，名目合在括号里
             const hourBan = cautions.map((c) => /时辰不要选(\S)时，否则(?:凑成|犯)「(.+?)」/.exec(c)).filter((x): x is RegExpExecArray => !!x);
-            const restCau = cautions.filter((c) => !/时辰不要选\S时，否则/.test(c));
+            // D-0029：只提醒、不改等级的收进「还有 N 条旧俗讲究 ›」（和 D-0027 第 6 条婚嫁旧俗是同一个折叠）；送亲避属相整年一样，在婚嫁页顶上说一次
+            const restCau = cautions.filter((c) => !/时辰不要选\S时，否则/.test(c) && !yearWide(c));
+            const tipCau = restCau.filter(tipOnly);
             const cauLines: WhyLine[] = [
               ...(hourBan.length ? [{ mark: '·', text: `留意：${hourBanSay(cautions)}`, note: true }] : []), // fix16 B1-15：和分享同一句
-              ...restCau.map((r) => ({ mark: '·', text: `留意：${r}`, note: true })),
+              ...restCau.filter((c) => !tipOnly(c)).map((r) => ({ mark: '·', text: `留意：${r}`, note: true })),
             ];
             const why = splitWhy(
               [...yxjPros, ...(plain?.good ?? [])],
@@ -2222,6 +2230,13 @@ function DayDetail({ shangma, date, event, previewTier, couple, zhu, member, jud
                 ) : (
                   tail && <p className="alm-why-note">{tidy(tail)}</p>
                 )}
+                {tipCau.length > 0 && (
+                  <details className="alm-why-all alm-tips">
+                    <summary><Shut t={`还有 ${tipCau.length} 条旧俗讲究 ›`} /></summary>
+                    {tipCau.map((r, i) => <p key={i} className="alm-why-note">· {tidy(r)}</p>)}
+                    {tipCau.length > 3 && <FoldEnd />}
+                  </details>
+                )}
               </>
             );
           })()}
@@ -2232,7 +2247,7 @@ function DayDetail({ shangma, date, event, previewTier, couple, zhu, member, jud
             {j.zonghe?.why.filter((r) => !(r.startsWith('《玉匣记》专讲胎头') && j.ji.some((x) => /^(初五|三十)日剃胎头/.test(x)))).map((r) => <p key={r}>{tidy(noDownFix(j)(origLine(sb === '《玉匣记》' || !r.startsWith('说宜：') ? r : r.replace(/玉匣记|鳌头通书/g, (m) => (m === '玉匣记' ? `${sb.slice(1, -1)}（专门名单）` : sb === '《鳌头通书》' ? '鳌头通书（逐日表）' : m)))))}</p>)}
             {/* 第四轮 F-16：剃胎头的两说只在相关那天列 */}
             {/* 第五轮 F-108：行嫁月表两说已在页顶说过，这里一句带过 ；A-43：《鳌头》剃头篇只在犯了那天列 */}
-            {[...j.reasons.filter((r) => !(j.cautions.some((c) => c.startsWith('农历十五两说')) && /农历十五/.test(plainYxj(r)))), ...j.ji, ...j.cautions.filter((c) => !c.startsWith('只按新') /* 回归 F-61：结论下面已说 */ && !(/^(往亡|气往亡|归忌)日：/.test(c) && !!j.zonghe?.why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w))) /* 回归 F-01：上面一条已说降一等 */ && (ev === 'titai' ? titaiNoteShown(c, j) : true) && (c !== '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' || (!j.cautions.some((x) => x.startsWith('农历十五两说')) && aotouTitou(c, j) !== c)))].map((r) => <p key={r}>{r.startsWith('女命行嫁大利月出《玉匣记》') ? '行嫁月表只作提醒（两说见页顶「大利月、闽台通书的大忌」）' : tidy(origLine(r))}</p>)}
+            {[...j.reasons.filter((r) => !(j.cautions.some((c) => c.startsWith('农历十五两说')) && /农历十五/.test(plainYxj(r)))), ...j.ji, ...j.cautions.filter((c) => !c.startsWith('只按新') /* 回归 F-61：结论下面已说 */ && !(c === '黑道日' && !!j.zonghe?.why.some((w) => /^黑道，/.test(w))) /* 第二十轮 L5：两套算法都是黑道时只说一次 */ && !(/^(往亡|气往亡|归忌)日：/.test(c) && !!j.zonghe?.why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w))) /* 回归 F-01：上面一条已说降一等 */ && (ev === 'titai' ? titaiNoteShown(c, j) : true) && (c !== '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' || (!j.cautions.some((x) => x.startsWith('农历十五两说')) && aotouTitou(c, j) !== c)))].map((r) => <p key={r}>{r.startsWith('女命行嫁大利月出《玉匣记》') ? '行嫁月表只作提醒（两说见页顶「大利月、闽台通书的大忌」）' : tidy(origLine(r))}</p>)}
           </details>
         </div>
       )}

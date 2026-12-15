@@ -433,7 +433,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         <details className="today-basis">
           <summary>点开看时间基准与出处</summary>
           <ul>
-            <li>{tidy(`${TIME_BASIS.civilDate}（你的设备：${tz}）`)}</li>
+            <li>{tidy(`${TIME_BASIS.civilDate}（你的设备按${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}时间）` /* 第二十轮 L9：不出英文时区代码 */)}</li>
             <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。出生时刻照出生地的钟点填，在「出生地」里选地方，App 会自己换算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar)}</li>
             <li>{tidy(TIME_BASIS.monthBuild)}</li>
             <li>{tidy(TIME_BASIS.lunarDayRules)}</li>

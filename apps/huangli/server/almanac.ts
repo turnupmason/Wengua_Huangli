@@ -222,8 +222,12 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   // 槟榔杀月里又逢槟榔杀日的并成一句（分享「要留意」条数有限）
   if (bd && bl.length) bl[0] = bl[0].replace('的槟榔杀月：', `的槟榔杀月，这天又是槟榔杀日（${bd}）：`);
   else if (bd) bl.push(`这天是属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}的女方的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`);
-  const b5 = b5Notes(event, j1.facts);
-  const j0 = b5.length ? { ...j1, cautions: [...j1.cautions, ...b5] } : j1;
+  // 第二十轮 L4：按女方生肖的槟榔杀日和按日子干支的那一句说的是一件事，并成一句（干支那句的「宪书不忌」「取禄贵人化解」接在后面）
+  const gzBl = bd ? j1.cautions.find((c) => /^\S\S日是闽台俗说的槟榔杀日/.test(c)) : undefined;
+  if (gzBl) bl[bl.length - 1] = bl[bl.length - 1].replace(/（只提醒）$/, `；按日子干支（${gzBl.slice(0, 2)}）也是槟榔杀日，${/宪书不忌/.test(gzBl) ? '官修宪书不忌' : '取禄、贵人化解就可以用'}（只提醒）`);
+  const j1b = gzBl ? { ...j1, cautions: j1.cautions.filter((c) => c !== gzBl) } : j1;
+  const b5 = b5Notes(event, j1b.facts);
+  const j0 = b5.length ? { ...j1b, cautions: [...j1b.cautions, ...b5] } : j1b;
   const folk = folkNotes(event, j0.facts);
   // 第五轮 F-21：「清明当日：俗例扫墓，不拘日表」和节令那一句说的是一件事，留白话那一句
   const j = folk.length || bl.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk, ...bl] } : j0;
@@ -857,7 +861,10 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   if (couple === null || zhu === null || tz === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
   if (q.has('off') && q.get('off') !== String(480 + (tz?.(d) ?? 0))) return { status: 409, body: { error: 'mismatch' } };
   const same = (q.get('b') ?? '') === (couple?.bride ?? '') && (q.get('g') ?? '') === (couple?.groom ?? '') && (q.get('wg') === '1') === !!couple?.noWengGu && (q.get('fm') === '1') === !!couple?.noFumu;
-  if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
+  const t = tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz));
+  // 第二十轮 H1：做寿材逢上马杀日，分享人手机上按生日把这天封顶「凶」（服务器不收生日，sm=1 只许往下压到凶，不能往上抬）
+  const shangma = e === 'shoumu' && q.get('sm') === '1' && q.get('v') === '凶' && TIERS.indexOf(t) < TIERS.indexOf('凶');
+  if (!same || (t !== q.get('v') && !shangma)) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };
 }
 

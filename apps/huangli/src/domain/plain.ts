@@ -295,11 +295,16 @@ export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的
 export function kzShort(w: string): string {
   const m = /^《剋择讲义》(（只这一部书说）)?：这天逢(.+?)(，(?:不宜|降一等))?$/.exec(w);
   if (!m) return w;
-  const names = m[2].split(/；(?![^（]*）)/).map((x) => x.replace(/（[^（）]*）/g, ''));
+  const raw = m[2].split(/；(?![^（]*）)/);
+  // 新人命冲妻星天官等（「男方辛未命正冲天官（壬寅日）」）本是白话，照原样说
+  const ming = raw.filter((x) => /^(男方|女方)\S+命/.test(x));
+  const names = raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, ''));
+  // 带引文的括号（「彭祖百忌「亥不嫁娶」」）照留，不然只剩「亥日」看不懂；级别、出处、能不能看见等括号去掉
+  const gloss = new Map(raw.map((x) => [x.replace(/（[^（）]*）/g, ''), (x.match(/（[^（）]*「[^（）]*）/g) ?? []).join('')]));
   const shi = names.filter((x) => /^[日月](全|偏|环|半影|环全)?食$/.test(x));
   const rest = names.filter((x) => !shi.includes(x));
   // 第二十轮 L6：日月食说清对办事的影响（服务器只在办事地能看见时才算进来）
-  return [rest.length ? `老通书说这天逢${rest.map((x) => `「${x}」`).join('')}${m[1] ? '（只这一部书这么说）' : ''}${m[1] || m[3] === '，降一等' ? '，稍有不利' : '，诸事难成'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
+  return [...ming, rest.length ? `老通书说这天逢${rest.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('')}${m[1] ? '（只这一部书这么说）' : ''}${m[1] || m[3] === '，降一等' ? '，稍有不利' : '，诸事难成'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
 }
 /** 《剋择讲义》那句留着句尾给 kzShort 分轻重；别的句子照旧先去掉「，降一等」（hunPlain 会把婚凶年的句尾改写）。 */
 const kzKeep = (w: string) => (w.startsWith('《剋择讲义》') ? w : w.replace(/，降一等$/, ''));
@@ -858,12 +863,19 @@ export function noDownFix(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   if (!nd.length) return (t) => t;
   return (t) => {
     if (!/，已?降一等/.test(t)) return t;
-    const m = nd.find((x) => (/^逢(往亡|气往亡|归忌|忌回家|忌搬家)/.test(x[1]) ? /往亡|归忌|忌回家|忌搬家/.test(t) : t.includes(x[1].replace(/^逢/, ''))));
+    // 第二十轮 M1：《剋择讲义》那句在 tierTrace 里已改成短白话，按短白话认
+    const m = nd.find((x) => (/^逢(往亡|气往亡|归忌|忌回家|忌搬家)/.test(x[1]) ? /往亡|归忌|忌回家|忌搬家/.test(t) : t.includes(x[1].replace(/^逢/, '')) || kzShort(t).includes(x[1])));
     // 前面紧接着括号的不再套一层括号
     return m ? t.replace(/，已?降一等/, (_x, at: number) => (t[at - 1] === '）' ? `，这天已经是「${m[2]}」，不再往下降` : `（这天已经是「${m[2]}」，不再往下降）`)) : t;
   };
 }
 
+/** 第二十轮 L1：一串理由里「这天已经是「大凶」，不再往下降」只在最后一条说一次。 */
+export function oneNoDown(items: string[]): string[] {
+  const re = /(?:，这天已经是「[^」]+」，不再往下降|（这天已经是「[^」]+」，不再往下降）)/;
+  const last = items.map((t) => re.test(t)).lastIndexOf(true);
+  return items.map((t, i) => (i < last ? t.replace(re, '') : t));
+}
 /** 「我家」让这一天升还是降了一等（日历格标 ↑↓，第五轮 F-14）：1 升、-1 降、0 没变（升降相抵也算没变）。 */
 export function jiaMove(j: { level: string; zonghe?: AlmanacZonghe }): 1 | -1 | 0 {
   const s = tierTrace(j, { jiaWord: '\u0000' }).steps;
@@ -1062,5 +1074,6 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
 /** fix16 C2-08：这件事自己的歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说一遍。重复返回 true。 */
 export function suDup(line: string, j: { ji?: string[]; cautions?: string[] }): boolean {
   const su = /^值日星宿（(\S)宿）的老说法不吉/.exec(line)?.[1];
-  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => /忌/.test(x) && x.includes(`（今日${su}宿）`));
+  // 第二十轮 L3：婚嫁「柳土獐值日，宿歌于婚姻不利」已说的也算
+  return !!su && [...(j.ji ?? []), ...(j.cautions ?? [])].some((x) => (/忌/.test(x) && x.includes(`（今日${su}宿）`)) || x.startsWith(`${su}`) && /^\S{3}值日，宿歌于婚姻不利$/.test(x));
 }

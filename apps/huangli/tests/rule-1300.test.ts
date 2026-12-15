@@ -44,7 +44,7 @@ describe('第 1 条：营造各事忌例表整张照三级', () => {
   it('俗忌只本书说降一等；他书同说不能用（开业长星《鳌头》同说）；可制、两书相反只提醒', () => {
     expect(has(b5('kaitang', '2026-01-07').down, '定日')).toBe(true);
     expect(has(b5('kaiye', '2026-01-27').veto, '长星')).toBe(true);
-    expect(has(b5('kaiye', '2026-01-27').veto, '《鳌头通书》同说')).toBe(true);
+    expect(has(b5('kaiye', '2026-01-27').veto, '《鳌头通书》也这么说')).toBe(true);
     expect(has(b5('shangliang', '2026-01-11').notes, '天空日')).toBe(true);
     expect(has(b5('kaitang', '2026-01-13').notes, '开日')).toBe(true);
   });
