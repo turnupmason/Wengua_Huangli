@@ -1,7 +1,7 @@
 /**
  * 《武经总要》part_4（待定编号）规则候选影响天数：用现行规则集（apps/huangli/server，1.29.0）逐日实算，2025-01-01—2028-12-31。
  * 只读调用，不改 App。AI 录入整理；创始人 2026-12-06 授权默认审定。
- * 运行（仓库根目录）：apps/huangli/node_modules/.bin/vite-node --root . docs/sources/scripts/待定-武经总要/impact.ts
+ * 运行（仓库根目录）：apps/huangli/node_modules/.bin/vite-node --root . docs/sources/scripts/B099-武经总要/impact.ts
  * WJ-1 反支日每六日一见（现行 isFanZhi 只取首日；只用于「上书陈情」extraJi）：多出的日子若专项原非「忌」→ 改「忌」，看专项与综合各变几天；
  * WJ-2 四六穷日（农历初四、十九、二十八）、WJ-3 天乙绝气（农历月序＋5 日）：本书只说「不可出军」；假如拿来给「出行远行」当忌，专项与综合各变几天；
  * WJ-4 月将按本书「中气后 N 日太阳入宫」换将（现行中气当天换）：两种月将不同的天数（只影响时辰参考，日子等级不变）。

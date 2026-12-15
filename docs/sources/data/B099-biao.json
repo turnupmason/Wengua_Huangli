@@ -5,7 +5,7 @@
   "sha256": "5d482f03a38be226bd4e7b6f9c72c4f08e98760bc834b5126c48b7600a4cdf6a",
   "pages": "14 個 PDF 頁（每頁一個對開，28 個半葉）",
   "status": "AI 錄入整理；創始人 2026-12-06 授權默認審定",
-  "script": "docs/sources/scripts/待定-武经总要/build.py",
+  "script": "docs/sources/scripts/B099-武经总要/build.py",
   "self_check": "全部相合"
  },
  "反支日": {

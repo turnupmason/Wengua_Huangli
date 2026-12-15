@@ -1,5 +1,5 @@
 // 《武经总要》（待定）「反支日」每六日一见 与 现行 isFanZhi（yuxiaji.ts，只取当月第一个反支日）比较，算 2025–2028 影响天数。
-// 用法（在 apps/huangli 下）：node ../../docs/sources/scripts/待定-武经总要/fanzhi-impact.mjs
+// 用法（在 apps/huangli 下）：node ../../docs/sources/scripts/B099-武经总要/fanzhi-impact.mjs
 // 只读；建除用 lunar-javascript getZhiXing() 估计（与 App 交节日口径可能差个别天）。
 import { createRequire } from 'node:module';
 const require = createRequire(process.cwd() + '/');

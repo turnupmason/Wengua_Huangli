@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """《武经总要》上图本 part_4（待定编号）表格录入、生成与自检。
 
-用法（仓库根目录）：python -X utf8 -P -E docs/sources/scripts/待定-武经总要/build.py
-输出：docs/sources/data/待定-武经总要-biao.json 与同名 .txt；自检结果打印到屏幕，有不合即退出码 1。
+用法（仓库根目录）：python -X utf8 -P -E docs/sources/scripts/B099-武经总要/build.py
+输出：docs/sources/data/B099-biao.json 与同名 .txt；自检结果打印到屏幕，有不合即退出码 1。
 录入：逐格对 PDF 对开页（render.py / halves.py 渲染、crop.py 放大）。页码记作「对开页号＋R/L」，R＝右半（先读），L＝左半。
-朱笔校改：表中取朱校后的字，原墨字记在 note；疑误结论见盘点 docs/sources/books/待定-武经总要.md 第六节。
+朱笔校改：表中取朱校后的字，原墨字记在 note；疑误结论见盘点 docs/sources/books/B099.md 第六节。
 只读引用他书机读数据：apps/huangli/server/data/B007-p269-305.json、B079-fangshen.json（不改）。
 AI 录入整理；创始人 2026-12-06 授权默认审定。
 """
 import json, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-OUT = os.path.join(ROOT, 'docs', 'sources', 'data', '待定-武经总要-biao')
+OUT = os.path.join(ROOT, 'docs', 'sources', 'data', 'B099-biao')
 ZHI = '子丑寅卯辰巳午未申酉戌亥'
 GAN = '甲乙丙丁戊己庚辛壬癸'
 SHAN24 = '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'  # 二十四山顺序（自壬起）
@@ -154,7 +154,7 @@ print(f'表 {len(T)} 張，行 {cells}')
 
 meta = {'_meta': {'book': '《武經總要》（宋曾公亮、丁度等奉敕撰）上海圖書館藏本 part_4 殘冊', 'file': 'Shanghai_武經總要前集二十卷後集二十卷_part_4.pdf',
     'sha256': '5d482f03a38be226bd4e7b6f9c72c4f08e98760bc834b5126c48b7600a4cdf6a', 'pages': '14 個 PDF 頁（每頁一個對開，28 個半葉）',
-    'status': 'AI 錄入整理；創始人 2026-12-06 授權默認審定', 'script': 'docs/sources/scripts/待定-武经总要/build.py',
+    'status': 'AI 錄入整理；創始人 2026-12-06 授權默認審定', 'script': 'docs/sources/scripts/B099-武经总要/build.py',
     'self_check': '全部相合' if not errs else f'{len(errs)} 項不合'}}
 json.dump({**meta, **T}, open(OUT + '.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 with open(OUT + '.txt', 'w', encoding='utf8') as f:

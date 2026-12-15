@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """《武经总要》part_4（待定编号）S2 覆盖自检：知识稿覆盖表与录文是否齐 28 个半叶、漏页 0。
 
-用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/待定-武经总要/coverage.py [PDF 路径]
+用法（仓库根目录）：python3 -X utf8 -P -E docs/sources/scripts/B099-武经总要/coverage.py [PDF 路径]
 给 PDF 路径时另核 PDF 页数＝14（每页一个对开＝2 个半叶）。有不合退出码 1。
 AI 录入整理；创始人 2026-12-06 授权默认审定。
 """
 import os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-t = open(os.path.join(ROOT, 'docs/knowledge/liuren/待定-武经总要-出军择日占候.md'), encoding='utf8').read()
+t = open(os.path.join(ROOT, 'docs/knowledge/liuren/B099-武经总要-出军择日占候.md'), encoding='utf8').read()
 want = [f'{i:02d}{s}' for i in range(1, 15) for s in 'RL']
 table = dict(re.findall(r'^\| (\d\d[RL]) \|.*\| ([^|]+) \|$', t, re.M))
 body = t[t.index('## 一、录文'):t.index('## 二、')]

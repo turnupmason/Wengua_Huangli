@@ -3,8 +3,8 @@
 > Claude（AI）整理；AI 录入整理；创始人 2026-12-06 授权默认审定。**只是候选，未改任何规则与代码**（现行规则集 yuxiaji-compat@1.29.0）。合并时汇入 [ZHENGLI.md](../ZHENGLI.md)，等创始人逐条决定；确认后才改软件。
 > 本书是宋代兵书，本册讲**出军**择日、择时与六壬军占；App 没有「出军」这件事，所以本书条文都不是直接冲着现行入口说的。下表只列与现行判定可比的条。
 > 现行代码只读核对：`apps/huangli/server/yuxiaji.ts`（`isFanZhi`、RULES 项 `shangshu`、`chuxing`、`shangren`）、`shichen.ts`（贵登天门、四大吉时，月将「每过一个中气换一次」）、`server/data/B079-fangshen.json`（大将军、豹尾、黄幡）。
-> 影响天数逐日实算（2025-01-01—2028-12-31）：[impact.ts](../../sources/scripts/待定-武经总要/impact.ts) 只读调用现行引擎（`dayFacts`／`judge`、`zongheOf`）；[fanzhi-impact.mjs](../../sources/scripts/待定-武经总要/fanzhi-impact.mjs) 用 lunar-javascript 独立复算反支天数（两法都得现行 50 天、本书 245 天）。
-> 半叶号 01R…14L、疑误号 W01…见 [books/待定-武经总要.md](../../sources/books/待定-武经总要.md)。
+> 影响天数逐日实算（2025-01-01—2028-12-31）：[impact.ts](../../sources/scripts/B099-武经总要/impact.ts) 只读调用现行引擎（`dayFacts`／`judge`、`zongheOf`）；[fanzhi-impact.mjs](../../sources/scripts/B099-武经总要/fanzhi-impact.mjs) 用 lunar-javascript 独立复算反支天数（两法都得现行 50 天、本书 245 天）。
+> 半叶号 01R…14L、疑误号 W01…见 [books/B099.md](../../sources/books/B099.md)。
 
 ## 一、不同（待创始人决定）
 
