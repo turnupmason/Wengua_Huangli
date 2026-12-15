@@ -351,7 +351,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ['客运', j(yq.keyun.join('、'))],
       ...yq.kezhu.map((k, i): [string, string] => [`${j(k.step)}（${STEP_RANGE[i]}）${i === stepNo ? '←现在' : ''}`, `客气${qiOf(j(k.keqi))}，主气${qiOf(j(k.zhuqi))}${k.note ? `；${j(k.note)}` : ''}`]),
     ],
-    src: `《黄帝内经素问》天元纪、五运行、六微旨、五常政、六元正纪诸篇（六元正纪行 ${yq.source_line}；按经文推法计算，与原文逐条互校）；原书繁体，这里转为简体`,
+    src: `《黄帝内经·素问》天元纪、五运行、六微旨、五常政、六元正纪诸篇（六元正纪行 ${yq.source_line}；按经文推法计算，与原文逐条互校）；原书繁体，这里转为简体`,
     note: '古籍养生记载，不作医疗建议。六步从哪个节气起算经文未明，这里按注家通说以大寒为初之气开始，运气年也以大寒为界。',
   });
 

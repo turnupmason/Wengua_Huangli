@@ -254,7 +254,12 @@ const SHAN_KONG: Record<string, string> = { 子: '乙卯己未癸亥', 丑: '甲
 const FUTIAN: [string, string][] = [['甲己辛', '丙壬'], ['乙庚戊', '丁癸'], ['丙癸', '乙辛'], ['丁壬', '庚甲']];
 const GUANFU: Record<string, string> = { 申子辰: '亥', 亥卯未: '寅', 寅午戌: '巳', 巳酉丑: '申' };
 const HUANJIA: Record<string, string> = { 乾: '甲', 坤: '乙', 艮: '丙', 巽: '辛', 震: '庚', 兑: '丁', 离: '壬', 坎: '癸' };
-function tip28(shan: string, f: DayFacts, yy: number): (string | false)[] {
+/**
+ * 金神七煞（《铅弹子》卷七书页 435）：该干五虎遁得庚、辛两月所临之支——甲己午未、乙庚辰巳、丙辛寅卯子丑、丁壬戌亥、戊癸申酉
+ * （戊癸印「戌亥」，按五虎遁推为申酉，见 docs/sources/books/B091/yiwu.md Y25）。书说「在年忌方，在月日忌山」：这里只看月干、日干到坐山。
+ */
+const JINSHEN: Record<string, string> = { 甲: '午未', 己: '午未', 乙: '辰巳', 庚: '辰巳', 丙: '寅卯子丑', 辛: '寅卯子丑', 丁: '戌亥', 壬: '戌亥', 戊: '申酉', 癸: '申酉' };
+function tip28(shan: string, f: DayFacts, yy: number, mingGz?: string): (string | false)[] {
   const sz = SHAN_ZHI[shan];
   const wh = wuhuangGong(yy);
   return [
@@ -269,7 +274,16 @@ function tip28(shan: string, f: DayFacts, yy: number): (string | false)[] {
     ZHI[(ZHI.indexOf(f.yearZhi) + 2) % 12] === sz && '丧门',
     KE[WX_GAN[f.gan]] === WX_GAN[daoShan(f.monthGanzhi, shan)[0]] && '外犯内',
     daoShan(f.ganzhi, shan)[0] === HUANJIA[GONG[shan]] && '飞吊还家',
+    // 全面检查 2026-12-15（D-0028 Q77「全部只提醒」，卷七书页 435–438 三样补落）
+    [f.monthGanzhi[0], f.gan].some((g) => JINSHEN[g].includes(sz)) && '金神七煞（月、日）',
+    ZHI[(ZHI.indexOf(f.yearZhi) + 11) % 12] === sz && '病符',
+    !!mingGz && benmingZuo(shan, f, mingGz),
   ];
+}
+/** 本命座（卷七书页 438）：宅长本命干支被年、月、日柱吊到坐山（「宅长庚午命，甲子年太岁入中庚午到坤……皆为本命的煞；日时皆然」）。 */
+function benmingZuo(shan: string, f: DayFacts, mingGz: string): string | false {
+  const at = [daoShan(f.yearGanzhi, shan) === mingGz && '年', daoShan(f.monthGanzhi, shan) === mingGz && '月', daoShan(f.ganzhi, shan) === mingGz && '日'].filter(Boolean);
+  return at.length > 0 && `本命座（${at.join('、')}）`;
 }
 /** 《地理铅弹子砂水要诀》二十四山所喜干支（纳甲、禄、贵、合、印、比旺；书页 397–414）。 */
 const XIGAN: Record<string, string> = { 壬: '壬午丙午甲午壬申壬子丁亥辛亥癸亥丁卯辛卯癸卯丁巳辛巳癸巳丁酉辛酉癸酉', 子: '戊子戊申癸亥癸巳癸丑辛巳丁巳丙子庚子辛丑壬申庚申壬子', 癸: '戊子壬子丙子庚子丁卯癸卯丁巳癸巳戊申戊午庚申庚午癸亥', 丑: '丁酉丁巳丁亥丁丑甲子甲申戊子戊申丙子丙申壬子壬申己酉己亥己巳丙辰戊辰己丑', 艮: '丙午丙辰丙子丙戌丙申丁巳辛巳乙巳癸巳己巳辛酉辛亥乙亥乙酉丁酉丁亥丁丑辛未辛丑乙丑乙未丁未癸酉癸亥戊辰戊戌戊子戊午己未己丑', 寅: '壬寅己未己丑己卯己亥癸亥乙亥癸未癸丑癸卯甲戌壬子甲寅乙卯', 甲: '甲寅甲辰甲子戊寅己未癸未乙未辛未己丑癸丑乙丑辛丑己亥己卯壬子癸亥癸卯乙卯', 卯: '庚戌庚寅乙丑己丑癸丑乙未己未癸未戊戌甲戌乙亥癸亥己亥壬戌癸卯甲寅乙卯', 乙: '乙亥乙未乙丑庚申戊申甲申壬申庚子戊子甲子壬子庚寅庚午癸亥壬寅壬午甲寅乙卯', 辰: '戊辰戊午戊申戊子丁巳己巳癸巳庚子癸丑癸未丁丑丁未己丑己未庚申癸酉己酉丁酉丙午丁亥', 巽: '辛卯辛亥辛未辛丑乙卯癸卯丙午丙寅戊午戊寅壬午壬寅甲午甲寅壬子壬申甲申丙申甲子丙子丙辰癸亥乙亥', 巳: '丁酉丁巳丁卯甲午丙午庚午辛巳乙酉辛酉丙申甲申庚申乙巳乙卯', 丙: '丙寅丙午丙申乙巳辛巳丁巳辛酉乙酉丁酉辛亥乙亥丁亥辛卯乙卯', 午: '壬午壬申壬寅己酉己巳乙卯丁卯辛卯乙巳丁巳辛巳丙申甲申庚申辛酉丁酉丁未辛未己未甲寅丙寅庚寅甲午丙午', 丁: '丁酉丁巳丁卯丁亥壬午甲午丙午庚午辛亥辛酉壬申壬寅甲寅甲申辛巳', 未: '庚午庚辰庚申丙午甲午壬午乙未己未癸未丙申壬申戊申癸卯辛卯己卯丁卯癸亥己亥辛亥丁巳丙辰己巳戊午戊辰', 坤: '乙巳乙未乙亥乙丑庚午壬午丙午甲午戊申丙申甲申壬申戊子庚子壬子甲子庚申庚辰丁巳丙子丙辰戊辰戊戌戊午己巳己未', 申: '戊子戊申戊午癸巳己巳乙巳庚子甲子癸未乙未己未辛未癸丑乙丑己丑辛丑辛巳癸卯乙卯己卯辛卯戊辰戊戌庚申辛酉', 庚: '乙卯辛卯己丑乙丑辛丑乙未己未辛未乙酉己卯己酉庚申辛酉', 酉: '丁酉丁未丁丑丁亥丙午甲午壬午庚午丙寅壬寅甲寅庚寅辛亥辛酉戊辰庚辰甲辰丙辰戊申戊午戊寅庚申', 辛: '辛卯辛丑辛未辛亥戊午庚午甲午丙午戊寅庚寅甲寅丙寅丙辰丙申戊辰戊申庚申', 戌: '壬午壬申壬子壬寅丁亥癸亥己亥丁巳癸巳己巳丁卯癸卯己卯戊午戊寅丙午戊戌戊子', 乾: '甲寅甲辰甲申甲戌甲子壬申壬寅壬戌壬辰庚寅戊寅丁亥己亥乙亥辛亥己未乙未癸未辛未己丑乙丑癸丑辛丑丁巳己巳乙巳辛巳丁卯己卯乙卯辛卯己酉庚申辛酉', 亥: '庚寅庚子庚午辛亥丁亥癸亥辛卯丁卯癸卯壬寅丙寅甲寅辛酉壬子丙子' };
@@ -412,10 +426,10 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
           (guaOf(YINFU[f.monthGanzhi[0]]).includes(shan) || guaOf(YINFU[f.gan]).includes(shan)) && '正阴符（月、日）',
           MAQIAN[f.yearZhi] === SHAN24[(SHAN24.indexOf(shan) + 12) % 24] && '马前六害占向', !!LIGUANG[shan] && [f.yearZhi, f.monthZhi, f.zhi].some((z) => LIGUANG[shan].includes(z)) && '李广箭',
           // 1.32.0（D-0028 Q54、Q74 第 2 条、Q76、Q77 补落）：只提醒
-          ...tip28(shan, f, yy)].filter(Boolean);
+          ...tip28(shan, f, yy, event === 'xiuzao' ? zhu.gz : undefined)].filter(Boolean); // 本命座讲宅长，竖造才看
         if (tip.length) r.notes.push(`坐山另有${tip.join('、')}：只提醒`);
         // Q77 C24：坐山所喜干支（《地理铅弹子砂水要诀》），只提醒、不加分
-        if (XIGAN[shan]?.match(/../g)!.includes(f.ganzhi)) r.notes.push(`坐山所喜：${f.ganzhi}日是坐${shan}山所喜的干支（《地理铅弹子砂水要诀》），只提醒`);
+        if (XIGAN[shan]?.match(/../g)!.includes(f.ganzhi)) r.notes.push(`坐山所喜：${f.ganzhi}日是坐${shan}山所喜的干支（《地理正义铅弹子砂水要诀》），只提醒`);
       }
       const before = r.good.length;
       // 山向喜三合，六合轻（同上）

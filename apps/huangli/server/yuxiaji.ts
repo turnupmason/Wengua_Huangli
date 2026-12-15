@@ -1829,7 +1829,7 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     // Q74 其余单项
     ((ld === 25 && is('banjia chuhuo')) || (ld === 17 && is('anzang libei'))) && '横天朱雀日：《选择求真》考证认为是伪说、屡用无验；这里仍照多部通书算，只附注',
     is('anzang pochou rulian chubin gaizang libei') && ld === 1 && lm !== 1 && '初一（朔日）：《葬书》注说「藏神合朔」，日月交会的日子下葬为吉；等级照旧，只提醒',
-    is('anzang') && ZHONGSANG[m] === f.gan && '这天是重丧日：如果是两位先人一起下葬（双棺合葬），《地理铅弹子》说重丧无害；等级照旧，只提醒',
+    is('anzang') && ZHONGSANG[m] === f.gan && '这天是重丧日：如果是两位先人一起下葬（双棺合葬），《地理正义铅弹子砂水要诀》说重丧无害；等级照旧，只提醒',
     is('gaizang') && TIANNIU.has(f.ganzhi) && `这天是「天牛不守坟」的吉日：《永宁通书》《鳌头通书》说开坟、改葬、修墓都吉；等级照旧，只提醒${[1, 3, 5, 6, 7, 9].includes(f.monthNo) ? '（另一书说这个月天牛守冢，两说不同）' : ''}`,
     is('chuxing shangren anzang kaiye xingfan zaizhong xiuzao') && HENGTIAN_FD[m].includes(f.xiu) && '这天逢横天伏断（按月看值日星宿）：《禽星易见》说出行、上任、安葬、经营、栽种、起造都忌；只此一书，只提醒',
     is('xingchuan zaochuan') && ['丁丑', '戊寅', '己卯', '戊子', '乙卯'].includes(f.ganzhi) && `${f.ganzhi}日：《六壬大全》《造命宗镜集》把这天也算作渡水、行船的忌日，只提醒`,
