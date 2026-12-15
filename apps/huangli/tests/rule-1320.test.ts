@@ -20,7 +20,7 @@ const book = (f: DayFacts, ev: EventId, id: string) => duizhaoOf(f.date, ev, f).
 const jiOf = (ev: EventId, f: DayFacts) => judge(ev, f.date, undefined, f).ji.join('；');
 const D720 = JSON.parse(readFileSync(resolve(__dirname, '../server/data/duizhao-720.json'), 'utf8')).months;
 
-it('规则集版本 1.32.0', () => expect(RULESET.version).toBe('1.32.0'));
+it('规则集版本 1.32.0 起（1.33.0 见 rule-1330.test.ts）', () => expect(RULESET.version >= '1.32.0').toBe(true));
 it('对照数据与 docs/sources/data 逐字节相同', () => {
   expect(readFileSync(resolve(__dirname, '../server/data/duizhao-720.json'), 'utf8')).toBe(readFileSync(resolve(__dirname, '../../../docs/sources/data/duizhao-720.json'), 'utf8'));
 });
