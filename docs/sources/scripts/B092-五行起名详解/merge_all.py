@@ -105,7 +105,7 @@ for r in rows:
     'formula': SHILI['wuge_rules'] | {'over81': '除盈数 80 取余（p046 书例 161→1）；余 0 书未说，本表按 80'},
     'note': '全部书中格数按公式重算吻合；格旁五行标注只有 label_errors 两处与尾数五行不合；第五章 90 个名字人格、地格、总格全为 81 数 ○ 数。歌星例只有某一格的声称，另列 geshou_claims（6 条与书自己的公式不合）。',
     'counts': dict(counts), 'label_errors': lab_bad, 'examples': rows, 'geshou_claims': SHILI['geshou'],
-}, ensure_ascii=False, indent=1), encoding='utf-8')
+}, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
 
 # ---------- 用字合表 ----------
 Z = defaultdict(lambda: defaultdict(list))
@@ -128,7 +128,7 @@ for e in SHILI['shili']:
 # p042–p043：日元某行弱时取「同类或生我」之字（书只列组，不逐字定五行）
 RIYUAN_RUO = {
     '金': ('金或土', 'p042', '钢 铁 锋 剑 秋 百 西 钊 钟 钱 锐 铄 天'),
-    '木': ('木或水', 'p043', '春 东 仁 青 秀 森 林 材 茵 萃 芬 卉 花 芹 桂 根 芋 艺 芝 芸 苇 芦 芭 荣 莎 莉 叶 葆 蓓 蓉 杉 杰 栋 椿 榕 标 权 海 河 江'),
+    '木': ('木或水', 'p043', '春 东 仁 青 秀 森 林 材 茵 萃 芬 卉 花 芹 桂 根 芉 艺 芝 芸 苇 芦 芭 荣 莎 莉 叶 葆 蓓 蓉 杉 杰 栋 椿 榕 标 权 海 河 江'),
     '水': ('水或金', 'p043', '江 海 清 河 泽 水 雨 霜 云 露 润 浩 涛 治 雪 汗 池 汪 沛 淋 沫 波 洁 洞 涓 淑 渝 淳 澳'),
     '火': ('火或木', 'p043', '红 炎 煌 日 炳 灿 光 炜 煜 炫 暖'),
     '土': ('土或火', 'p043', '坡 坚 峰 坤 方 玉 田 坦 袁 圻 坪 垠 幸 城 增 境 培 基 坤 磊'),  # 坤 书中重出
@@ -138,7 +138,7 @@ for ruo, (qu, pg, s) in RIYUAN_RUO.items():
         Z[ch]['riyuan_ruo_yongzi'].append({'riyuan_ruo': ruo, 'qu': qu, 'page': pg})
 LISTS = {  # p055–p058，字表照录
     'zixing_xing': ({'强型': '炎 成 威 飞 龙 战 义 豪', '实型': '图 国 阁 凤 基 树 卫 泰', '弱型': '斗 平 年 市 幸 帛 科 隼', '虚型': '几 口 门 穴 人 方 行 弓'}, 'p055–p056'),
-    'zixing_lei': ({'肥': '施 圆 农 健 丰 满 赐 协 朝 态 备', '瘦': '匕 小 干 表 卜 子 于 千 卡', '长': '早 芥 申 奇 年 平 芽 衣 辛 竹',
+    'zixing_lei': ({'肥': '施 圆 农 健 丰 满 赐 协 朝 态 备', '瘦': '匕 小 干 表 卜 子 于 千 卞', '长': '早 芥 申 奇 年 平 芽 衣 辛 竹',
                     '短': '四 丑 士 正 世 企 田 土 丘 生 女', '强': '奋 成 泰 威 光 飞 武 猛', '弱': '念 意 美 梦 媛 苗 花 姿',
                     '虚': '幽 亢 己 门 口 空', '实': '国 福 昌 室 宜 凰 凤 尊'}, 'p056'),
     'jiegou': ({'独体': '丁 乙 民', '上下': '英 青 圣 霖 翠 智', '左右': '琪 崎 振', '左中右': '树 班', '半包围': '包 进 匡',
@@ -176,6 +176,6 @@ nb = sum('bihua_book' in r for r in zi)
                'xingbie': '男女用字、中性字', 'shengpi': '生僻字例'},
     'note': f'共 {len(zi)} 字；有书给笔画者 {nb} 字；同字异画只有「杰」（歌星例 8＝杰，例十四 12＝傑）。偏旁表与实例补五行都录到的字 {len(both)} 个，五行一致。',
     'zi': zi,
-}, ensure_ascii=False, indent=1), encoding='utf-8')
+}, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
 print(f'五格例名 {len(rows)} 个 {dict(counts)}；格旁五行标注不合 {len(lab_bad)} 处（已登记）；歌星声称 {len(SHILI["geshou"])} 条')
 print(f'用字合表 {len(zi)} 字，书给笔画 {nb} 字，同字异画 {conflict}，偏旁表与实例补五行重叠 {len(both)} 字一致；全部断言通过')

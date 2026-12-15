@@ -515,7 +515,7 @@ def main():
                      'support_count_by_compiler 为整理者统计，书未给旺衰计分公式。八字回验见 check_p041_p080_bazi.cjs。'}
 
     for fn, obj in (('B092-81shu.json', shu), ('B092-shili.json', shili)):
-        with open(os.path.join(OUT, fn), 'w', encoding='utf-8') as f:
+        with open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(obj, f, ensure_ascii=False, indent=1)
             f.write('\n')
     print('81 数：', cnt)

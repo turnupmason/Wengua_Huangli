@@ -162,5 +162,5 @@ for g in YINYUN['loud_finals']:
 assert {k for k in YINYUN['initial_groups']} == set(YINYUN['initial_examples'])
 
 for name, d in (('B096-nannv.json', NANNV), ('B096-yinyun.json', YINYUN)):
-    (DATA / name).write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (DATA / name).write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 print(f'OK：字 {len(chars)} 条、名例 {len(names)} 条、男性频率表 3×50；语音表已写出')

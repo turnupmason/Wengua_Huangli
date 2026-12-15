@@ -1,0 +1,284 @@
+# B094-english（B094《宝宝起名实用宝典》，毛上文、温芳编著，气象出版社）人读版
+# AI 录入整理；创始人 2026-12-06 授权默认审定；机读版 B094-english.json；生成脚本 docs/sources/scripts/B094-宝宝起名实用宝典/make_txt.py（不手改）
+
+## source
+source：title=宝宝起名实用宝典；authors=毛上文、温芳 编著；ledger=B094；copyright=现代著作，有版权。只录名字、字母、数字、五行等事实属性与自拟关键词；不录书中说明文字原文。古籍诗文出处为公有领域，只留含取名用字的短句（约 15 字内）。
+pages：PDF p085–p099（书 79–93）「怎样给孩子起英文名字」
+stroke_basis：不适用（英文名不计笔画）；字母数字按书中「英文字母与数字对照表」（p096 书 90），字母五行照录书中各字母条
+note：书中星座名单只给名字与性别，没有逐名含义；names[].keywords 是按书中「英文名首字母暗示」推得，name_number 是按书中「名字密码」算法推得（10、11 不再化简），均非书中逐名原话。双子座一组在书中重复印两次（p098），已去重。「12 星座最适合的英文名（来自雅虎星座）」一行印在射手座与摩羯座之间（p099），书中注明名单转引自雅虎星座。
+
+## letter_table
+letter_table：
+  1：A、J、S
+  2：B、K、T
+  3：C、L、U
+  4：D、M、V
+  5：E、N、W
+  6：F、O、X
+  7：P、G、Y
+  8：Q、Z、H
+  9：R、I
+
+## letters
+条目（26 条）：
+  1. letter：A；number：1；wuxing：土；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；page：p088
+  2. letter：B；number：2；wuxing：水；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；page：p088–p089
+  3. letter：C；number：3；wuxing：介于金与水之间；keywords：创意心智、口才社交、精力充沛、易分散精力；page：p088–p089
+  4. letter：D；number：4；wuxing：土；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；page：p089
+  5. letter：E；number：5；wuxing：土；keywords：重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动；page：p089
+  6. letter：F；number：6；wuxing：木中带水；keywords：有主见、负责顾家、可依靠；不善纳谏；page：p089–p090
+  7. letter：G；number：7；wuxing：水；keywords：决断毅力、研究型、想象丰富；防自尊自满；page：p090
+  8. letter：H；number：8；wuxing：金中带水；keywords：理性善言、注重细节、勤奋；需教金钱观与纪律；page：p090
+  9. letter：I；number：9；wuxing：水；keywords：感性创造、同情心、敏感易紧张、偏悲观；page：p090–p091
+  10. letter：J；number：1；wuxing：水中带金；keywords：领导倡导、坚韧好强、固执、重物质；page：p091
+  11. letter：K；number：2；wuxing：水；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；page：p091
+  12. letter：L；number：3；wuxing：金中带水；keywords：理性正义、机智、爱艺术、组织者、需称赞；page：p091–p092
+  13. letter：M；number：4；wuxing：土；keywords：勤奋务实、积极主动、经理人才、善理财；page：p092
+  14. letter：N；number：5；wuxing：水；keywords：多才多艺、适应强、想象活跃、难下决断；page：p092
+  15. letter：O；number：6；wuxing：水；keywords：保守自重、意志强、内省、交友以诚、易闭锁；page：p092–p093
+  16. letter：P；number：7；wuxing：水；keywords：深思好学、理解抽象、意志力偏弱；page：p093
+  17. letter：Q；number：8；wuxing：水中带金；keywords：执行力、自行担责、商业头脑、心事内藏；page：p093
+  18. letter：R；number：9；wuxing：水中带木；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；page：p093–p094
+  19. letter：S；number：1；wuxing：水中带金；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；page：p094
+  20. letter：T；number：2；wuxing：水中带金；keywords：温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强；page：p094
+  21. letter：U；number：3；wuxing：金中带木；keywords：保守、注意细节、不喜建议、艺术心灵、需舞台表现；page：p094–p095
+  22. letter：V；number：4；wuxing：土中带水；keywords：直觉能干、谨慎贤明、做大计划；数逢 22 成就大；防孤僻；page：p095
+  23. letter：W；number：5；wuxing：木中带金；keywords：多才多艺、爱自然、有正义感、爱变动；page：p095
+  24. letter：X；number：6；wuxing：水中带金；keywords：艺术才华、体贴、交友广、和平安定；page：p095
+  25. letter：Y；number：7；wuxing：水；keywords：博爱敏锐、沉默保守、忠诚；或似 E、T；page：p096
+  26. letter：Z；number：8；wuxing：水中带金；keywords：同情、远见、经济头脑、自律；page：p096
+
+## number_meanings
+number_meanings：1=决策者、创业开拓、易过分自信；宜服务业、艺术、协调组织；2=乐观得人助；宜艺人、作家、设计师，须与人合作；3=善管理、踏实细心；宜财务、秘书、技工、警卫；4=向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；5=感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；6=理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；7=争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；8=乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；9=理想主义、重精神、联想力强；宜文化、传播、小说家、思想家；10=重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师
+
+## worked_example
+worked_example：
+  name：Rose
+  digits：9、6、1、5
+  sum：21
+  result：3
+  page：p096
+
+## zodiac_lists
+条目（24 条）：
+  1. zodiac：水瓶；gender：男；names：Paul、Sam、Francis、Lewis、Stephen、Andy、Scott；page：p097
+  2. zodiac：水瓶；gender：女；names：Joyce、Sally、Margaret、Rebecca、Teresa、Rita、Jessica；page：p097
+  3. zodiac：双鱼；gender：男；names：Albert、Kevin、Michael、Taylor、Jackson、Jack、Jimmy、Allen、Martin、Vincent；page：p097
+  4. zodiac：双鱼；gender：女；names：Elizabeth、Kelly、May、Julie、Amanda、Fiona；page：p098
+  5. zodiac：白羊；gender：男；names：Charles、Mark、Bill、Vincent、William、Joseph、James、Henry、Gary、Martin；page：p098
+  6. zodiac：白羊；gender：女；names：Malcolm、Joan、Niki、Betty、Linda、Whitney、Lily；page：p098
+  7. zodiac：金牛；gender：男；names：Fred、Gary、William、Charles、Michael、Karl；page：p098
+  8. zodiac：金牛；gender：女；names：Barbara、Elizabeth、Helen、Katharine、Lee、Ann、Diana、Fiona；page：p098
+  9. zodiac：双子；gender：男；names：Bob、John、Thomas、Dean、Paul、Jack、Brooke；page：p098
+  10. zodiac：双子；gender：女；names：Judy、Doris、Rudy、Amanda、Shirley、Joan、Tracy；page：p098
+  11. zodiac：巨蟹；gender：男；names：Kevin、Louis、John、George、Henry、Benjamin；page：p098
+  12. zodiac：巨蟹；gender：女；names：Melody、Helen、Debbie、Lisa、Yvonne；page：p098
+  13. zodiac：狮子；gender：男；names：Robert、Carl、Scott、Tom、Eddy、Kris、Peter；page：p098
+  14. zodiac：狮子；gender：女；names：Shelly、Mary、Dolly、Nancy、Jane、Barbara；page：p098
+  15. zodiac：处女；gender：男；names：Johnson、Bruce、Robert、Peter、Bill、Joseph、John；page：p098
+  16. zodiac：处女；gender：女；names：Shirley、Emily、Sophia、Vivian、Lillian、Joy；page：p098
+  17. zodiac：天秤；gender：男；names：Burt、Charlie、Elliot、George、Johnson；page：p098
+  18. zodiac：天秤；gender：女；names：Ross、Julie、Gloria、Carol；page：p098
+  19. zodiac：天蝎；gender：男；names：Richard、James、Charles、Bruce、David；page：p099
+  20. zodiac：天蝎；gender：女；names：Taylor、Wendy、Grace、Vivian、Caroline、Samantha；page：p099
+  21. zodiac：射手；gender：男；names：Nick、Walt、John、Mark、Sam、Davis、Neil、Carl、Lewis、Billy；page：p099
+  22. zodiac：射手；gender：女；names：Maria、Kate、Demi、Sunny、Wendy；page：p099
+  23. zodiac：摩羯；gender：男；names：Richard、Howard、Allen、Johnny、Robert、Martin、Jeff；page：p099
+  24. zodiac：摩羯；gender：女；names：Ava、Christina、Judy、Susan、Grace、Alice；page：p099
+
+## names
+条目（116 条）：
+  1. name：Paul；gender：男；zodiac：水瓶、双子；keywords：深思好学、理解抽象、意志力偏弱；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p097、p098
+  2. name：Sam；gender：男；zodiac：水瓶、射手；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p097、p099
+  3. name：Francis；gender：男；zodiac：水瓶；keywords：有主见、负责顾家、可依靠；不善纳谏；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p097
+  4. name：Lewis；gender：男；zodiac：水瓶、射手；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p097、p099
+  5. name：Stephen；gender：男；zodiac：水瓶；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p097
+  6. name：Andy；gender：男；zodiac：水瓶；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p097
+  7. name：Scott；gender：男；zodiac：水瓶、狮子；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p097、p098
+  8. name：Joyce；gender：女；zodiac：水瓶；keywords：领导倡导、坚韧好强、固执、重物质；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p097
+  9. name：Sally；gender：女；zodiac：水瓶；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p097
+  10. name：Margaret；gender：女；zodiac：水瓶；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p097
+  11. name：Rebecca；gender：女；zodiac：水瓶；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p097
+  12. name：Teresa；gender：女；zodiac：水瓶；keywords：温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p097
+  13. name：Rita；gender：女；zodiac：水瓶；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p097
+  14. name：Jessica；gender：女；zodiac：水瓶；keywords：领导倡导、坚韧好强、固执、重物质；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p097
+  15. name：Albert；gender：男；zodiac：双鱼；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p097
+  16. name：Kevin；gender：男；zodiac：双鱼、巨蟹；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p097、p098
+  17. name：Michael；gender：男；zodiac：双鱼、金牛；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p097、p098
+  18. name：Taylor；gender：女/男；zodiac：双鱼、天蝎；keywords：温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p097、p099
+  19. name：Jackson；gender：男；zodiac：双鱼；keywords：领导倡导、坚韧好强、固执、重物质；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p097
+  20. name：Jack；gender：男；zodiac：双鱼、双子；keywords：领导倡导、坚韧好强、固执、重物质；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p097、p098
+  21. name：Jimmy；gender：男；zodiac：双鱼；keywords：领导倡导、坚韧好强、固执、重物质；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p097
+  22. name：Allen；gender：男；zodiac：双鱼、摩羯；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p097、p099；flag：同上，由「Howard Allen」拆出（p099）
+  23. name：Martin；gender：男；zodiac：双鱼、白羊、摩羯；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p097、p098、p099
+  24. name：Vincent；gender：男；zodiac：双鱼、白羊；keywords：直觉能干、谨慎贤明、做大计划；数逢 22 成就大；防孤僻；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p097、p098
+  25. name：Elizabeth；gender：女；zodiac：双鱼、金牛；keywords：重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  26. name：Kelly；gender：女；zodiac：双鱼；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；name_number：2；name_number_keywords：乐观得人助；宜艺人、作家、设计师，须与人合作；pages：p098
+  27. name：May；gender：女；zodiac：双鱼；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  28. name：Julie；gender：女；zodiac：双鱼、天秤；keywords：领导倡导、坚韧好强、固执、重物质；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  29. name：Amanda；gender：女；zodiac：双鱼、双子；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  30. name：Fiona；gender：女；zodiac：双鱼、金牛；keywords：有主见、负责顾家、可依靠；不善纳谏；name_number：9；name_number_keywords：理想主义、重精神、联想力强；宜文化、传播、小说家、思想家；pages：p098
+  31. name：Charles；gender：男；zodiac：白羊、金牛、天蝎；keywords：创意心智、口才社交、精力充沛、易分散精力；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098、p099
+  32. name：Mark；gender：男；zodiac：白羊、射手；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098、p099
+  33. name：Bill；gender：男；zodiac：白羊、处女；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p098
+  34. name：William；gender：男；zodiac：白羊、金牛；keywords：多才多艺、爱自然、有正义感、爱变动；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  35. name：Joseph；gender：男；zodiac：白羊、处女；keywords：领导倡导、坚韧好强、固执、重物质；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p098
+  36. name：James；gender：男；zodiac：白羊、天蝎；keywords：领导倡导、坚韧好强、固执、重物质；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098、p099
+  37. name：Henry；gender：男；zodiac：白羊、巨蟹；keywords：理性善言、注重细节、勤奋；需教金钱观与纪律；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  38. name：Gary；gender：男；zodiac：白羊、金牛；keywords：决断毅力、研究型、想象丰富；防自尊自满；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  39. name：Malcolm；gender：女；zodiac：白羊；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098；flag：书列在白羊座女名首位，通常为男名；疑为上一行男名单末尾换行错位（p098）
+  40. name：Joan；gender：女；zodiac：白羊、双子；keywords：领导倡导、坚韧好强、固执、重物质；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  41. name：Niki；gender：女；zodiac：白羊；keywords：多才多艺、适应强、想象活跃、难下决断；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  42. name：Betty；gender：女；zodiac：白羊；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：9；name_number_keywords：理想主义、重精神、联想力强；宜文化、传播、小说家、思想家；pages：p098
+  43. name：Linda；gender：女；zodiac：白羊；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  44. name：Whitney；gender：女；zodiac：白羊；keywords：多才多艺、爱自然、有正义感、爱变动；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  45. name：Lily；gender：女；zodiac：白羊；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  46. name：Fred；gender：男；zodiac：金牛；keywords：有主见、负责顾家、可依靠；不善纳谏；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  47. name：Karl；gender：男；zodiac：金牛；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  48. name：Barbara；gender：女；zodiac：金牛、狮子；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  49. name：Helen；gender：女；zodiac：金牛、巨蟹；keywords：理性善言、注重细节、勤奋；需教金钱观与纪律；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p098
+  50. name：Katharine；gender：女；zodiac：金牛；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  51. name：Lee；gender：女；zodiac：金牛；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  52. name：Ann；gender：女；zodiac：金牛；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p098
+  53. name：Diana；gender：女；zodiac：金牛；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：2；name_number_keywords：乐观得人助；宜艺人、作家、设计师，须与人合作；pages：p098
+  54. name：Bob；gender：男；zodiac：双子；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p098
+  55. name：John；gender：男；zodiac：双子、巨蟹、处女、射手；keywords：领导倡导、坚韧好强、固执、重物质；name_number：2；name_number_keywords：乐观得人助；宜艺人、作家、设计师，须与人合作；pages：p098、p099
+  56. name：Thomas；gender：男；zodiac：双子；keywords：温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  57. name：Dean；gender：男；zodiac：双子；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  58. name：Brooke；gender：男；zodiac：双子；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  59. name：Judy；gender：女；zodiac：双子、摩羯；keywords：领导倡导、坚韧好强、固执、重物质；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098、p099
+  60. name：Doris；gender：女；zodiac：双子；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p098
+  61. name：Rudy；gender：女；zodiac：双子；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098；flag：双子座女名，通常为男名（p098）
+  62. name：Shirley；gender：女；zodiac：双子、处女；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  63. name：Tracy；gender：女；zodiac：双子；keywords：温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  64. name：Louis；gender：男；zodiac：巨蟹；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  65. name：George；gender：男；zodiac：巨蟹、天秤；keywords：决断毅力、研究型、想象丰富；防自尊自满；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  66. name：Benjamin；gender：男；zodiac：巨蟹；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  67. name：Melody；gender：女；zodiac：巨蟹；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p098
+  68. name：Debbie；gender：女；zodiac：巨蟹；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：9；name_number_keywords：理想主义、重精神、联想力强；宜文化、传播、小说家、思想家；pages：p098
+  69. name：Lisa；gender：女；zodiac：巨蟹；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  70. name：Yvonne；gender：女；zodiac：巨蟹；keywords：博爱敏锐、沉默保守、忠诚；或似 E、T；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  71. name：Robert；gender：男；zodiac：狮子、处女、摩羯；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098、p099
+  72. name：Carl；gender：男；zodiac：狮子、射手；keywords：创意心智、口才社交、精力充沛、易分散精力；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098、p099
+  73. name：Tom；gender：男；zodiac：狮子；keywords：温柔敏感易紧张；单 T 需人扶持，两 T 则否，T 后可加 A 增强；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  74. name：Eddy；gender：男；zodiac：狮子；keywords：重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动；name_number：2；name_number_keywords：乐观得人助；宜艺人、作家、设计师，须与人合作；pages：p098
+  75. name：Kris；gender：男；zodiac：狮子；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  76. name：Peter；gender：男；zodiac：狮子、处女；keywords：深思好学、理解抽象、意志力偏弱；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p098
+  77. name：Shelly；gender：女；zodiac：狮子；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：9；name_number_keywords：理想主义、重精神、联想力强；宜文化、传播、小说家、思想家；pages：p098
+  78. name：Mary；gender：女；zodiac：狮子；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  79. name：Dolly；gender：女；zodiac：狮子；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  80. name：Nancy；gender：女；zodiac：狮子；keywords：多才多艺、适应强、想象活跃、难下决断；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  81. name：Jane；gender：女；zodiac：狮子；keywords：领导倡导、坚韧好强、固执、重物质；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p098
+  82. name：Johnson；gender：男；zodiac：处女、天秤；keywords：领导倡导、坚韧好强、固执、重物质；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  83. name：Bruce；gender：男；zodiac：处女、天蝎；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098、p099
+  84. name：Emily；gender：女；zodiac：处女；keywords：重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p098
+  85. name：Sophia；gender：女；zodiac：处女；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  86. name：Vivian；gender：女；zodiac：处女、天蝎；keywords：直觉能干、谨慎贤明、做大计划；数逢 22 成就大；防孤僻；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098、p099
+  87. name：Lillian；gender：女；zodiac：处女；keywords：理性正义、机智、爱艺术、组织者、需称赞；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p098
+  88. name：Joy；gender：女；zodiac：处女；keywords：领导倡导、坚韧好强、固执、重物质；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p098
+  89. name：Burt；gender：男；zodiac：天秤；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p098
+  90. name：Charlie；gender：男；zodiac：天秤；keywords：创意心智、口才社交、精力充沛、易分散精力；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p098
+  91. name：Elliot；gender：男；zodiac：天秤；keywords：重逻辑好分析、多才善谈、好动爱迁移；名中 E 太多易冲动；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p098
+  92. name：Ross；gender：女；zodiac：天秤；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p098；flag：天秤座女名，通常为男名，疑为 Rose 之误（p098）
+  93. name：Gloria；gender：女；zodiac：天秤；keywords：决断毅力、研究型、想象丰富；防自尊自满；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p098
+  94. name：Carol；gender：女；zodiac：天秤；keywords：创意心智、口才社交、精力充沛、易分散精力；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p098
+  95. name：Richard；gender：男；zodiac：天蝎、摩羯；keywords：激励他人、无私奉献、仁厚；名中 R 多更富同情心；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p099
+  96. name：David；gender：男；zodiac：天蝎；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p099
+  97. name：Wendy；gender：女；zodiac：天蝎、射手；keywords：多才多艺、爱自然、有正义感、爱变动；name_number：8；name_number_keywords：乐于助人、博爱；首选教育福利，次导游、工程师、飞行员、船员；pages：p099
+  98. name：Grace；gender：女；zodiac：天蝎、摩羯；keywords：决断毅力、研究型、想象丰富；防自尊自满；name_number：7；name_number_keywords：争强好胜、坚毅可成领袖；宜运动员、探险家、保险经纪；pages：p099
+  99. name：Caroline；gender：女；zodiac：天蝎；keywords：创意心智、口才社交、精力充沛、易分散精力；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p099
+  100. name：Samantha；gender：女；zodiac：天蝎；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p099
+  101. name：Nick；gender：男；zodiac：射手；keywords：多才多艺、适应强、想象活跃、难下决断；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p099
+  102. name：Walt；gender：男；zodiac：射手；keywords：多才多艺、爱自然、有正义感、爱变动；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p099
+  103. name：Davis；gender：男；zodiac：射手；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p099
+  104. name：Neil；gender：男；zodiac：射手；keywords：多才多艺、适应强、想象活跃、难下决断；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p099
+  105. name：Billy；gender：男；zodiac：射手；keywords：博爱温柔助人、感性多愁、随和非领袖、羞怯需鼓励；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p099
+  106. name：Maria；gender：女；zodiac：射手；keywords：勤奋务实、积极主动、经理人才、善理财；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p099
+  107. name：Kate；gender：女；zodiac：射手；keywords：敏锐稳定、灵性助人、欣赏艺术、需朋友；name_number：10；name_number_keywords：重物质、能立大业、须意志配合；宜政治家、社会学家、发明家、建筑师；pages：p099
+  108. name：Demi；gender：女；zodiac：射手；keywords：踏实稳重、讲效率、组织管理、渴望肯定、判断力好；name_number：4；name_number_keywords：向往自由、灵活好新、恒心不足；宜传媒、旅游、翻译、售货；pages：p099
+  109. name：Sunny；gender：女；zodiac：射手；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p099
+  110. name：Howard；gender：男；zodiac：摩羯；keywords：理性善言、注重细节、勤奋；需教金钱观与纪律；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p099；flag：摩羯座男名书作「Howard Allen」中间无顿号，按两个名字拆开（p099）
+  111. name：Johnny；gender：男；zodiac：摩羯；keywords：领导倡导、坚韧好强、固执、重物质；name_number：5；name_number_keywords：感情丰富、少争执、有艺术才能、物质欲强；宜律师、顾问、教育、医疗、厨师；pages：p099
+  112. name：Jeff；gender：男；zodiac：摩羯；keywords：领导倡导、坚韧好强、固执、重物质；name_number：9；name_number_keywords：理想主义、重精神、联想力强；宜文化、传播、小说家、思想家；pages：p099
+  113. name：Ava；gender：女；zodiac：摩羯；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：6；name_number_keywords：理性智慧、洞察力强；宜作家、宗教、学者、传统手工艺；pages：p099
+  114. name：Christina；gender：女；zodiac：摩羯；keywords：创意心智、口才社交、精力充沛、易分散精力；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p099
+  115. name：Susan；gender：女；zodiac：摩羯；keywords：感性独立聪慧、双元性、固执；名中 S 太多不稳定；name_number：11；name_number_keywords：书中未给 11 的解读；pages：p099
+  116. name：Alice；gender：女；zodiac：摩羯；keywords：技巧心智高、居先领导、意志强有主见、富想象创造；name_number：3；name_number_keywords：善管理、踏实细心；宜财务、秘书、技工、警卫；pages：p099
+
+## nicknames
+条目（52 条）：
+  1. from：Thomas；to：Tom；method：保留首音节；page：p085
+  2. from：Christian；to：Chris；method：保留首音节；page：p085
+  3. from：Robert；to：Rob；method：保留首音节；page：p085
+  4. from：Alexander；to：Alex；method：保留首音节；page：p085
+  5. from：Benjamin；to：Ben；method：保留首音节；page：p085
+  6. from：Edward；to：Ed；method：保留首音节；page：p085
+  7. from：Robert；to：Bert；method：保留尾音节；page：p086
+  8. from：Elizabeth；to：Beth；method：保留尾音节；page：p086
+  9. from：Albert；to：Bert；method：保留尾音节；page：p086
+  10. from：Agness；to：Ness；method：保留尾音节；page：p086
+  11. from：Isabella；to：Bella；method：保留尾音节；page：p086
+  12. from：Helena；to：Lena；method：保留尾音节；page：p086
+  13. from：Antony；to：Tony；method：保留尾音节；page：p086
+  14. from：Elizabeth；to：Liz；method：保留中间音节；page：p086
+  15. from：Augustus；to：Gus；method：保留中间音节；page：p086
+  16. from：Isabella；to：Bell；method：保留中间音节；page：p086
+  17. from：Ann；to：Annetta；method：加后缀或元音前加辅音；page：p086
+  18. from：John；to：Johnny；method：加后缀或元音前加辅音；page：p086
+  19. from：Peter；to：Peterkin；method：加后缀或元音前加辅音；page：p086
+  20. from：Lance；to：Lancelot；method：加后缀或元音前加辅音；page：p086
+  21. from：Ann；to：Aan；method：加后缀或元音前加辅音；page：p086
+  22. from：Edward；to：Ned；method：加后缀或元音前加辅音；page：p086
+  23. from：Ellen；to：Nell；method：加后缀或元音前加辅音；page：p086
+  24. from：James；to：Jim；method：取首音节再调换字母；page：p086
+  25. from：Allan；to：Allen；method：调换字母；page：p086
+  26. from：Finlay；to：Finley；method：调换字母；page：p086
+  27. from：Phillis；to：Phyllis；method：调换字母；page：p086
+  28. from：Sidney；to：Sydney；method：调换字母；page：p086
+  29. from：Derek；to：Derick；method：调换字母；page：p086
+  30. from：Wilfred；to：Wilfrid；method：调换字母；page：p086
+  31. from：Rosmond；to：Rosmund；method：调换字母；page：p086
+  32. from：Valerie；to：Valery；method：调换字母；page：p086
+  33. from：Marie；to：Mary；method：调换字母；page：p087
+  34. from：Iness；to：Inez；method：调换字母；page：p087
+  35. from：Fitts；to：Fittz；method：调换字母；page：p087
+  36. from：Casper；to：Kasper；method：调换字母；page：p087
+  37. from：Casmir；to：Kasmir；method：调换字母；page：p087
+  38. from：Carl；to：Karl；method：调换字母；page：p087
+  39. from：Alastair；to：Alasdair；method：调换字母；page：p087
+  40. from：Constatine；to：Constandine；method：调换字母；page：p087
+  41. from：Ifor；to：Ivor；method：调换字母；page：p087
+  42. from：Antony；to：Anthony；method：调换字母；page：p087
+  43. from：Tomas；to：Thomas；method：调换字母；page：p087
+  44. from：Phillips；to：Fillips；method：调换字母；page：p087
+  45. from：Adolph；to：Adolf；method：调换字母；page：p087
+  46. from：Danis；to：Dannis；method：调换字母；page：p087
+  47. from：Hen；to：Henn；method：调换字母；page：p087
+  48. from：Bat；to：Batt；method：调换字母；page：p087
+  49. from：Bus；to：Buss；method：调换字母；page：p087
+  50. from：Peg；to：Pegg；method：调换字母；page：p087
+  51. from：Rug；to：Rugg；method：调换字母；page：p087
+  52. from：Zip；to：Zipp；method：调换字母；page：p087
+letter_swap_rules：a→i、a→e、i→y、o→u、e→i、ie→y、e→o、s→z、t→d、f→v、c→k、ph→f、n→nn、t→tt、s→ss、p→pp
+
+## common_word_names
+条目（16 条）：
+  1. name：Evangelist；meaning：福音传播者；page：p087
+  2. name：Obstinate；meaning：顽固者；page：p087
+  3. name：Pliable；meaning：柔顺者；page：p087
+  4. name：Help；meaning：帮助者；page：p087
+  5. name：Worldly Wiseman；meaning：世间智者；page：p087
+  6. name：Legality；meaning：守法者；page：p087
+  7. name：Simple；meaning：单纯者；page：p087
+  8. name：Sloth；meaning：懒惰者；page：p087
+  9. name：Presumption；meaning：专横者；page：p087
+  10. name：Hypocrisy；meaning：虚伪者；page：p087
+  11. name：Timorous；meaning：胆怯者；page：p087
+  12. name：Prudence；meaning：谨慎者；page：p087
+  13. name：Charity；meaning：慈善者；page：p087
+  14. name：Faithful；meaning：忠实者；page：p087
+  15. name：Arrogancy；meaning：自大者；page：p087
+  16. name：Talkative；meaning：多嘴者；page：p087
+coined_names：
+  names：Roseanne、Rosemary、Goodyear、Goodfellow、Heathcliff
+  page：p087
