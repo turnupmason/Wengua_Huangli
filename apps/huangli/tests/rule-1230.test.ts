@@ -165,9 +165,10 @@ describe('F-06 没有公婆、女方父母在的勾选', () => {
   });
   it('接口只认 true；勾了的整月等级只会变好', () => {
     expect(answerMember({ kind: 'event', month: '2027-03', event: 'jiaqu', couple: { bride: '子', groom: '寅', noWengGu: 'yes' } }).status).toBe(400);
-    // 女属鼠、男属龙：2027 年不是婚凶年、太岁不冲；卯月（3/6 起）妨翁姑
-    const a = eventMonth('2027-03', 'jiaqu', { bride: '子', groom: '辰' }).days;
-    const b = eventMonth('2027-03', 'jiaqu', { bride: '子', groom: '辰', noWengGu: true }).days;
+    // 女属鼠、男属龙：2027 年不是婚凶年、太岁不冲；酉月（9/8 起）妨翁姑
+    // 1.34.0（D-0031）：原用卯月 2027-03，那几天另有说忌的旧书讲究叠到降一等，勾不勾都落在凶，换同样妨翁姑的酉月（9/11 平→次吉）
+    const a = eventMonth('2027-09', 'jiaqu', { bride: '子', groom: '辰' }).days;
+    const b = eventMonth('2027-09', 'jiaqu', { bride: '子', groom: '辰', noWengGu: true }).days;
     let better = 0;
     a.forEach((d, i) => {
       expect(TIERS.indexOf(tierOf(b[i]))).toBeLessThanOrEqual(TIERS.indexOf(tierOf(d)));

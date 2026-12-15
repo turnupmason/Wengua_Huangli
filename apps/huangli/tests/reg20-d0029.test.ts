@@ -24,8 +24,9 @@ const JZ = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'
 describe('H1 做寿材上马杀日在前端统一封顶凶', () => {
   const zhu = { gz: '辛未', shan: '子' };
   const days = eventMonth('2026-12', 'shoumu', undefined, zhu).days as AlmanacJudgedData[];
-  it('12-18 服务器次吉，按生日 1991-06-06 是上马杀日 → 凶，记一条不宜；别的日子不动', () => {
-    expect(tierOf(days.find((d) => d.date === '2026-12-18')!)).toBe('次吉');
+  it('12-18 服务器平（仍可用），按生日 1991-06-06 是上马杀日 → 凶，记一条不宜；别的日子不动', () => {
+    // 1.34.0（D-0031）：这天日干休囚、白虎、寅日三条说忌的旧书讲究叠到降一等，服务器次吉→平；仍是可用的日子，上马杀照样压到凶
+    expect(tierOf(days.find((d) => d.date === '2026-12-18')!)).toBe('平');
     const fixed = shangmaFix(days, '1991-06-06', '辛未');
     const d = fixed.find((x) => x.date === '2026-12-18')!;
     expect(tierOf(d)).toBe('凶');

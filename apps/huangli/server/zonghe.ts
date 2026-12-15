@@ -27,7 +27,7 @@ export const DENGDI: Record<string, string[]> = {
 export const DENG = ['上', '上次', '中', '中次', '下', '下下'];
 const BIG_DE = ['天赦', '天愿', '天德', '月德', '天德合', '月德合', '母仓'];
 /** 降一等，降到「凶」为止（与 1.20.0 婚嫁降等同一写法）。 */
-const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平') ? TIERS[TIERS.indexOf(t) + 1] : t);
+export const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平') ? TIERS[TIERS.indexOf(t) + 1] : t);
 /** 《玉匣记》婚嫁判语里与新人单算重复的几条：妨夫主、妨本身月，冲、害新人生肖（1.25.0 F-38：同一条只算一次）。 */
 const HUN_SAME = /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/;
 

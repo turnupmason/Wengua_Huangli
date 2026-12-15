@@ -134,8 +134,9 @@ describe('新发现 2、3：分享升降一句已说的降等原因，「要留�
 
 describe('新发现 4：「平」不叫好日子（免费预告周末、最近的那一天）', () => {
   it('teaser：周末那天是平时，页面不说「周末好日子」（组件里按等级换说法）；服务器 nextFlat 标出只到平的最近一天', () => {
-    // 原资料 T2 室内装修 2027-01：最近的周末 1/23 是平
-    const t = teaserOf('2027-01', 'zhuangxiu', undefined, '2026-12-11', pickArgs({ event: 'zhuangxiu', jia: T2, today: TODAY, bride: '', groom: '', whoSel: null }).zhu);
+    // 原资料 T2 室内装修 2027-01（最近的周末 1/23 是平）；1.34.0（D-0031）起 1/23 叠了说忌的旧书讲究掉到凶，T2 各事近半年也没有「平」的周末，
+    // 换不填我家的破土动工 2027-04：最近的周末 4/17 是平（最好的一天 4/8 不是周末）
+    const t = teaserOf('2027-04', 'dongtu', undefined, '2026-12-11');
     expect(t.weekend?.tier).toBe('平');
     // nextFlat：本月没有能办的、往后最近只到平的一天
     let seen = 0;
@@ -291,9 +292,9 @@ describe('页面（组件）：同一屏同一说法', () => {
     expect(el.textContent).not.toMatch(/房子的坐向|房子坐的那一方/);
     r.unmount();
   }, 120_000);
-  it('新发现 4：免费 T2 室内装修 2027-01 预告，周末那天是平不叫「周末好日子」', async () => {
-    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [T2] }));
-    const r = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'zhuangxiu', month: '2027-01', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
+  // 1.34.0（D-0031）：原用 T2 室内装修 2027-01（1/23 平），那天叠了说忌的旧书讲究掉到凶；换不填我家的破土动工 2027-04（4/17 周六是平）
+  it('新发现 4：免费破土动工 2027-04 预告，周末那天是平不叫「周末好日子」', async () => {
+    const r = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'dongtu', month: '2027-04', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
     await waitFor(() => expect(r.container.textContent).toMatch(/最近(的周末好日子|能办的周末)是/), { timeout: 15000 });
     const t = r.container.textContent ?? '';
     expect(t).toContain('最近能办的周末是');

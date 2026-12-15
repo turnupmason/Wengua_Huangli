@@ -18,8 +18,10 @@ describe('按事看吉日专题页', () => {
     expect(status).toBe(200);
     const t = text(html);
     for (const [m, from] of [['2026-12', '2026-12-15'], ['2027-01', null], ['2027-02', null]] as const) {
-      const best = teaserOf(m, 'banjia', undefined, from).best!;
-      expect(t).toContain(`${Number(best.date.slice(5, 7))}月${Number(best.date.slice(8))}日`);
+      const best = teaserOf(m, 'banjia', undefined, from).best;
+      // 1.34.0（D-0031）：2026-12 搬家 15 日以后的平日（17、24）逢两条旧书讲究降成凶，这个月没有能用的了，页面照说「没有」
+      if (!best) expect(t).toContain('这个月没有宜搬家入宅的日子');
+      else expect(t).toContain(`${Number(best.date.slice(5, 7))}月${Number(best.date.slice(8))}日`);
       expect(html).toContain(`/huangli/app/#/pick?e=banjia&amp;m=${m}`.replace('&amp;', '&'));
     }
     expect(t).toContain('今天（12月15日，周二）');

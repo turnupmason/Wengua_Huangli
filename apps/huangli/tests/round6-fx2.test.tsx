@@ -39,7 +39,8 @@ describe('E-15：书数说法全站一种「都说可以」', () => {
 
 describe('新发现 7：「黄道吉日」从源头改说「黄道日」（最吉卡、落地页「为什么」、详情、分享、日课单同一句）', () => {
   it('plainZonghe、bestWhy 都不出「黄道吉日」', () => {
-    const days = eventMonth('2027-02', 'kaiye').days as AlmanacJudgedData[];
+    // 1.34.0（D-0031）：2027-02 开业已没有好日子，换有好日子的 2027-03
+    const days = eventMonth('2027-03', 'kaiye').days as AlmanacJudgedData[];
     const r = rankMonth(days.filter(isGood));
     for (const d of days.filter((x) => x.zonghe)) expect([...plainZonghe(d.zonghe!).lines, bestWhy(d)].join('\n'), d.date).not.toContain('黄道吉日');
     expect(r.best.length).toBeGreaterThan(0);
@@ -102,9 +103,10 @@ describe('新发现 5：一个人用时不说「家里人」', () => {
 });
 
 describe('新发现 6：交节当天没有能用的时辰，一件事一种说法', () => {
-  it('动土 1/5：升降一句、印章小字、要留意同一句，不说两遍', () => {
+  // 1.34.0（D-0031）：1/5 另有两条说忌的旧书讲究，平降成凶，印章不再说时辰；换同样交节、前后都没有能用时辰、仍是平的 2028-12-06
+  it('动土 2028-12-06：升降一句、印章小字、要留意同一句，不说两遍', () => {
     const z: Zhu = { gz: '己巳', nv: '辛未', shan: '巽' };
-    const o = opts('dongtu', '2027-01-05', z);
+    const o = opts('dongtu', '2028-12-06', z);
     const say = noHourSay(o.judged);
     if (!say) return; // 规则组改了等级、这天不再是「没有能用的时辰」时不适用
     const t = shareText(o);

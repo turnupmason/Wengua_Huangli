@@ -17,7 +17,7 @@ const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '�
 const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
 const days2027 = [...Array(365)].map((_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
 
-it('规则集版本 1.33.0', () => expect(RULESET.version).toBe('1.33.0'));
+it('规则集版本 1.33.0 起（1.34.0 见 rule-1340.test.ts）', () => expect(RULESET.version >= '1.33.0').toBe(true));
 
 describe('R-YXJ-1W0-001 天星地曜（《永吉通书》卷八各山避忌）', () => {
   const book = JSON.parse(readFileSync(resolve('server/data/B078-24shan.json'), 'utf8')).shan as { shan: string; text: string[] }[];

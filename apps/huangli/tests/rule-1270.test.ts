@@ -128,13 +128,14 @@ describe('第 5 点：冲不主事的家人不降等', () => {
 });
 
 describe('第 6 点：安葬冲过世的人降一等，冲主祭只提醒', () => {
-  it('过世的人属虎（戊寅），2026-12-12 庚申：降一等，不当「最近能用」第一张', () => {
-    const m = eventMonth('2026-12', 'anzang', undefined, { wang: '戊寅' }).days;
-    const d = m.find((x) => x.date === '2026-12-12')!;
+  // 1.34.0（D-0031）：12-12 不填资料已因两条旧书讲究降成凶，再冲过世的人也看不出降等；换同是申日、不填资料仍是平、冲而不天克的 2027-01-17 丙申
+  it('过世的人属虎（戊寅），2027-01-17 丙申：降一等，不当「最近能用」第一张', () => {
+    const m = eventMonth('2027-01', 'anzang', undefined, { wang: '戊寅' }).days;
+    const d = m.find((x) => x.date === '2027-01-17')!;
     expect(chongWang(d)).toBe(true);
-    const plain = eventMonth('2026-12', 'anzang').days.find((x) => x.date === '2026-12-12')!;
-    expect(tierOf(d)).not.toBe(tierOf(plain));
-    expect(rankMonth(m.filter((x) => x.date >= '2026-12-10'), true, undefined, { byDate: true }).best[0].date).not.toBe('2026-12-12');
+    const plain = eventMonth('2027-01', 'anzang').days.find((x) => x.date === '2027-01-17')!;
+    expect([tierOf(plain), tierOf(d)]).toEqual(['平', '凶']);
+    expect(rankMonth(m.filter((x) => x.date >= '2027-01-10'), true, undefined, { byDate: true }).best[0]?.date).not.toBe('2027-01-17');
   });
   it('只填主祭的人（属虎）：不降等，只提醒', () => {
     const d = day('anzang', '2026-12-12', undefined, { gz: '戊寅' });
@@ -161,15 +162,15 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     expect(t.sang?.[0]).toBe('2026-12-20');
     expect(t.best?.date).toBe('2026-12-20');
   });
+  // 1.34.0（D-0031）：2028-06-10 另有说忌的旧书讲究，降成凶，不再是候选；换同样「最近的候选（周六）逢寅不祭祀、首选排到后一天」的 2027-07
   it('破土优先避开俗忌，首选可以晚于最近的候选和周末', () => {
-    const t = teaserOf('2028-06', 'pochou', undefined, '2028-06-01');
-    expect(t.sang?.[0]).toBe('2028-06-10');
-    expect(t.weekend?.date).toBe('2028-06-10');
-    expect(t.best?.date).toBe('2028-06-18');
-    const days = eventMonth('2028-06', 'pochou').days.filter((d) => d.date >= '2028-06-01');
+    const t = teaserOf('2027-07', 'pochou', undefined, '2027-07-01');
+    expect(t.sang?.[0]).toBe('2027-07-10'); // 周六
+    expect(t.best?.date).toBe('2027-07-11');
+    const days = eventMonth('2027-07', 'pochou').days.filter((d) => d.date >= '2027-07-01');
     const r = rankMonth(days, true, undefined, { byDate: true });
     expect(r.best[0].date).toBe(t.best?.date);
-    expect(r.behind.find((d) => d.date === '2028-06-10')?.why.match(/寅不祭祀/g)).toHaveLength(1);
+    expect(r.behind.find((d) => d.date === '2027-07-10')?.why.match(/寅不祭祀/g)).toHaveLength(1);
   });
   it('开业两票对两票，按实际票数解释从严', () => {
     const t = tierTrace(day('kaiye', '2026-12-24'));

@@ -16,7 +16,8 @@ describe('A-21、F-56：「降一等」就是比不算这一条时低一等', ()
     const two = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', nv: '壬寅', shan: '子' });
     // 1.28.0（D-0024 第 2 点）：12-12《董公》细判「入宅」不宜记票，几部书合看已是凶（不再升）；加妻子仍不改等级
     // 1.29.0（D-0025 第 14 点）：12-24 逢入宅周堂值刑（《剋择讲义》《永吉》同说）不宜，换同样相合升到次吉的 12-17
-    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-17', '次吉']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
+    // 1.34.0（D-0031）：12-17 有五条说忌的旧书讲究，降一等成平（加不加妻子都一样）
+    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-17', '平']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
   });
   it('动土、整年降一等（年克、阴府）：实际等级与「不算这一条时」最多差一等', () => {
     let n = 0;
@@ -82,9 +83,10 @@ describe('第 7、8 点：同级排序', () => {
     expect(day(m, '2026-12-18').zonghe!.key[0]).toBe(0);
     expect(day(m, '2026-12-17').zonghe!.key[0]).toBe(0);
   });
-  it('说到的书都赞成的排在有书反对的前面（第二个排序键）；月忌日第一个排序键为负', () => {
+  // 1.34.0（D-0031）：第二个排序键改为旧书讲究（说宜减说忌），原第二个键挪到第三个
+  it('说到的书都赞成的排在有书反对的前面（第三个排序键）；月忌日第一个排序键为负', () => {
     for (const d of eventMonth('2027-03', 'zaizhong').days) {
-      expect(d.zonghe!.key[1], d.date).toBe(d.zonghe!.no.length ? 0 : 1);
+      expect(d.zonghe!.key[2], d.date).toBe(d.zonghe!.no.length ? 0 : 1);
       if ([5, 14, 23].includes(dayFacts(d.date).lunarDay)) expect(d.zonghe!.key[0], d.date).toBeLessThan(0);
     }
   });
@@ -136,7 +138,9 @@ describe('第 13 点：「动土装修」拆成「室内装修」（只看日子
     expect(NO_SHAN.has('zhuangxiu')).toBe(true);
     const a = eventMonth('2027-03', 'zhuangxiu');
     const b = eventMonth('2027-03', 'dongtu');
-    expect(a.days.map((d) => d.zonghe!.tier)).toEqual(b.days.map((d) => d.zonghe!.tier));
+    // 1.34.0（D-0031）：《剋择讲义》白虎日等只对破土动工提醒，两边说忌的旧书讲究条数不同的日子（3/4）等级可以不同；条数相同的逐日相同
+    a.days.forEach((d, i) => { if (d.zonghe!.key[1] === b.days[i].zonghe!.key[1]) expect(d.zonghe!.tier, d.date).toBe(b.days[i].zonghe!.tier); });
+    expect(a.days.filter((d, i) => d.zonghe!.tier !== b.days[i].zonghe!.tier).map((d) => d.date)).toEqual(['2027-03-04']);
     const zhu: Zhu = { gz: '庚午', shan: '子' };
     expect(eventMonth('2027-03', 'zhuangxiu', undefined, zhu).usesShan).toBe(false);
     expect(eventMonth('2027-03', 'dongtu', undefined, zhu).usesShan).toBe(true);

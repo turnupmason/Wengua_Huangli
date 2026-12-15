@@ -1,0 +1,61 @@
+/**
+ * 规则集 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的每条同级排后、两条以上降一等；说吉的排前；纯说明不进结论。
+ */
+import { describe, expect, it } from 'vitest';
+import { RULESET, TIERS, TIP_DOWN, tipKind, tipName, tipSay, tipOnly } from '../src/domain/almanacShared';
+import { eventMonth, judgeAs } from '../server/almanac';
+
+it('规则集版本 1.34.0', () => expect(RULESET.version).toBe('1.34.0'));
+
+describe('认法', () => {
+  it('说忌、说吉、纯说明、不是只提醒的', () => {
+    expect(tipKind('这天是建日：旧书说建日、破日诸事不宜，只提醒')).toBe('J');
+    expect(tipKind('《剋择讲义》：这天逢天贼日：书说用丙日丙时、明星时或娄金狗时可制，只提醒（等级不变）')).toBe('J');
+    expect(tipKind('这天的天干在这个月处于「死」（日干休囚）：有的书说动工、安葬宜日干旺相，只提醒')).toBe('J');
+    expect(tipKind('这天的天干当令（日干旺相）：《造命宗镜集》说动工、安葬日干旺相为好，只提醒')).toBe('G');
+    expect(tipKind('天贼日：这里照通书的排法；《协纪辨方书》《星历考原》另有一种排法，两说的日子不全相同，只说明')).toBe('S');
+    expect(tipKind('送亲的人：旧通书按今年说避属蛇的，只提醒')).toBe(null);
+    expect(tipKind('往亡日：《协纪辨方书》《剋择讲义》均忌嫁娶；《玉匣记》不忌，合看降一等')).toBe(null);
+    expect(tipKind('紫白到坐山（坎宫）：本月三碧退气。……同等的日子排在后面，等级不变')).toBe(null);
+  });
+  it('显示去掉「只提醒、等级不变」，纯说明照旧；短名', () => {
+    const s = tipSay('《剋择讲义》：这天逢天贼日：书说用丙日丙时、明星时或娄金狗时可制，只提醒（等级不变）');
+    expect(s).not.toMatch(/只提醒|等级不变/);
+    expect(s.endsWith('可制')).toBe(true);
+    const t = '天贼日：这里照通书的排法；另有一种排法，只说明';
+    expect(tipSay(t)).toBe(t);
+    expect(tipName('《剋择讲义》：这天逢地贼日，书说可以制化，只提醒（等级不变）')).toBe('地贼日');
+    expect(tipName('这天的天干在这个月处于「囚」（日干休囚）：有的书说……只提醒')).toBe('日干休囚');
+    expect(tipName('《剋择讲义》：这天逢朱雀中、离别日，书说可以制化或只是两书说法相反，只提醒（等级不变）')).toBe('朱雀中和离别日');
+    expect(tipName('只提醒：日支申冲妻子本命寅')).toBe('');
+    expect(tipName('不动工只提醒：房子坐向（子山）今年逢岁破')).toBe('');
+  });
+});
+
+describe('放进结论（2025–2026 搬家、开业、安葬逐日）', () => {
+  const evs = ['banjia', 'kaiye', 'anzang'] as const;
+  const months = ['2025-01', '2025-06', '2026-03', '2026-11'];
+  it('说忌两条以上的降一等并写明理由；不到两条的不因此降', () => {
+    let hit = 0;
+    for (const ev of evs) for (const mo of months) for (const d of (eventMonth(mo, ev) as any).days) {
+      const nJ = judgeAs(ev, d.date).cautions.filter((c) => tipKind(c) === 'J').length;
+      const said = (d.zonghe.why as string[]).some((w) => /^另有\d+条旧书讲究说这天不宜/.test(w));
+      if (said) { hit++; expect(nJ, `${ev} ${d.date}`).toBeGreaterThanOrEqual(TIP_DOWN); }
+      if (nJ < TIP_DOWN) expect(said, `${ev} ${d.date}`).toBe(false);
+    }
+    expect(hit).toBeGreaterThan(5);
+  });
+  it('排序键第二项＝说吉条数 − 说忌条数；同级同前项时说忌多的排后', () => {
+    for (const ev of evs) for (const d of (eventMonth('2025-06', ev) as any).days) {
+      const cs = judgeAs(ev, d.date).cautions;
+      expect(d.zonghe.key[1], `${ev} ${d.date}`).toBe(cs.filter((c) => tipKind(c) === 'G').length - cs.filter((c) => tipKind(c) === 'J').length);
+    }
+  });
+  it('边界例：2025-01-09 搬家入宅（地贼日、入宅周堂值徙）次吉→平', () => {
+    const d = (eventMonth('2025-01', 'banjia') as any).days.find((x: any) => x.date === '2025-01-09');
+    expect(d.zonghe.tier).toBe('平');
+    expect(d.zonghe.why.join('；')).toMatch(/另有2条旧书讲究说这天不宜（地贼日、入宅周堂值「徙」），几条叠在一起，降一等/);
+    expect(TIERS.indexOf(d.zonghe.tier)).toBe(2);
+    expect(d.cautions.filter(tipOnly).length).toBeGreaterThanOrEqual(2);
+  });
+});

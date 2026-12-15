@@ -35,7 +35,9 @@ const K13: Jia = { name: '张哥家', nanName: '张哥', nvName: '张嫂', birth
 describe('A 规则（仍 1.29.0）', () => {
   it('A1 入宅周堂只提醒、不降等，留意里点名值哪一位（换资料：2027-01 每一天都不因周堂降等）', () => {
     const d = eventMonth('2026-12', 'banjia').days.find((x) => x.date === '2026-12-08')!;
-    expect(d.zonghe!.tier).toBe('次吉');
+    // 1.34.0（D-0031）：周堂自己仍不降等；这天另有傍四废日、天牢日，和周堂三条说忌的提醒叠在一起降一等（次吉→平），只这一步
+    expect(d.zonghe!.tier).toBe('平');
+    expect(d.zonghe!.why.filter((w) => /降一等/.test(w))).toEqual(['另有3条旧书讲究说这天不宜（傍四废日、天牢日、入宅周堂值「离」），几条叠在一起，降一等']);
     expect(d.cautions).toContain('《剋择讲义》：这天入宅周堂值「离」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）');
     for (const x of days('2027-01-01', 31)) expect(has([...b5('banjia', x).down, ...b5('banjia', x).veto], '周堂'), x).toBe(false);
     // 安香周堂（出火）仍降一等
@@ -95,9 +97,10 @@ describe('B 说法与显示（不改等级）', () => {
     expect(plainLine('平日：宜平治道涂')).toContain('歌诀说'); // 真歌诀照旧
   });
   it('7 免费丧事预告：最近能用前更早的日子说清为什么排后（换资料：出殡 2027-01）', () => {
-    const t = teaserOf('2026-12', 'anzang', undefined, '2026-12-13');
-    expect(t.best!.date).toBe('2026-12-24');
-    expect(t.best!.before).toEqual([{ date: '2026-12-18', why: '寅日（彭祖百忌「寅不祭祀」）' }]);
+    // 1.34.0（D-0031）：2026-12-18 叠了说忌的旧书讲究掉出可用，2026-12 没有排后的日子了；换 2027-01（1/11 寅日排在 1/17 后）
+    const t = teaserOf('2027-01', 'anzang', undefined, '2026-12-13');
+    expect(t.best!.date).toBe('2027-01-17');
+    expect(t.best!.before).toEqual([{ date: '2027-01-11', why: '寅日（彭祖百忌「寅不祭祀」）' }]);
     const c = teaserOf('2027-01', 'chubin');
     if (c.best?.before?.length) expect(c.best.before.every((b) => b.date < c.best!.date && b.why.length > 0)).toBe(true);
     expect(src('src/ui/PickView.tsx')).toContain('teaserData.best.before?.length');

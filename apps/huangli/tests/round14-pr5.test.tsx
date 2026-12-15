@@ -34,7 +34,8 @@ describe('P1 k7：建房安葬坐山资料看 4–6 个月不再回 400，出错
 
 describe('P2 x9：日课单与选日子对同一位过世的人同一说法', () => {
   // 外婆 1938 戊寅属虎；2027-01-17 丙申日冲虎
-  const days = [...eventMonth('2026-12', 'anzang', undefined, { wang: '戊寅' }).days, ...eventMonth('2027-01', 'anzang', undefined, { wang: '戊寅' }).days];
+  // 1.34.0（D-0031）：12-18、12-30、01-06 叠了说忌的旧书讲究掉出可用，可用的只剩 01-11、01-23（都是寅日）；多看一个月（02-23 不是寅日）保住「寅日排后」
+  const days = ['2026-12', '2027-01', '2027-02'].flatMap((m) => eventMonth(m, 'anzang', undefined, { wang: '戊寅' }).days);
   const d17 = days.find((d) => d.date === '2027-01-17')!;
   it('1/17 冲过世的人：服务器已降一等（选日子「△ 降一等」），日课单卡头写「已降一等」，不写「只作提醒，不降等」', () => {
     expect(chongWang(d17)).toBe(true);
@@ -49,10 +50,10 @@ describe('P2 x9：日课单与选日子对同一位过世的人同一说法', ()
     const good = days.filter((d) => d.date >= '2026-12-11' && ['上吉', '次吉', '平'].includes(d.zonghe!.tier));
     const list = nearOrder(good, true);
     expect(list[0].date).toBe(nearFirst(good)[0].date);
-    expect(list[0].date).toBe('2027-01-06');
+    expect(list[0].date).toBe('2027-02-23');
     const pushed = list.filter((d) => d.date < list[0].date);
-    expect(pushed.map((d) => d.date)).toEqual(['2026-12-18', '2026-12-30']);
-    expect(pushedWhy(pushed)).toBe('12月18日、12月30日更早，但都是寅日（彭祖百忌说寅不祭祀）');
+    expect(pushed.map((d) => d.date)).toEqual(['2027-01-11', '2027-01-23']);
+    expect(pushedWhy(pushed)).toBe('1月11日、1月23日更早，但都是寅日（彭祖百忌说寅不祭祀）');
     expect(pushedWhy([d17])).toBe('1月17日更早，但冲过世的人的生肖（已降一等）');
   });
   it('换资料：只填主祭（不发 wang）时冲主祭只提醒，不降等', () => {

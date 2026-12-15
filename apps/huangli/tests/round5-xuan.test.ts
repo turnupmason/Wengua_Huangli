@@ -16,10 +16,11 @@ import type { AlmanacJudgedData } from '../src/domain/almanacShared';
 const day = (ev: Parameters<typeof eventMonth>[1], d: string, zhu?: Parameters<typeof eventMonth>[3]) => eventMonth(d.slice(0, 7), ev, undefined, zhu).days.find((x) => x.date === d)!;
 
 describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只说明）', () => {
-  it('室内装修 2027-01-05：一句话说清没有能用的时辰；不再另起一句', () => {
-    const d = day('zhuangxiu', '2027-01-05');
+  // 1.34.0（D-0031）：原用室内装修 2027-01-05，那天封顶平后又叠日干休囚、小犯土日两条说忌的提醒降成凶；换同一天的穿井修井（仍封顶平）
+  it('穿井修井 2027-01-05：一句话说清没有能用的时辰；不再另起一句', () => {
+    const d = day('chuanjing', '2027-01-05');
     expect(d.zonghe?.tier).toBe('平'); // 1.26.0（D-0022 第 1 点）：没有能用的时辰，最多算「平」
-    expect(d.cautions.filter((c) => c.includes('交小寒'))).toEqual(['这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天犯土符日，会落到「凶」；交节以后的时辰也不合适']);
+    expect(d.cautions.filter((c) => c.includes('交小寒'))).toEqual(['这天没有能用的时辰：北京时间22时10分才交小寒，交节以前按上个月算这天会落到「凶」；交节以后的时辰也不合适']);
     expect(lateHead(d.cautions)).toBe('这天没有能用的时辰');
   });
   it('开业 2027-01-05：交节前按上个月更差，写明没有能用的时辰', () => {
@@ -30,10 +31,10 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
   });
   it('免费那一句、最吉卡、分享都带上', () => {
     // 1.26.0（D-0022 第 1 点）：没有能用时辰的不当「最好」，免费那一句改指别的日子
-    expect(teaserOf('2027-01', 'zhuangxiu', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
+    expect(teaserOf('2027-01', 'chuanjing', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
     // 1.27.0（D-0023 第 2 点）：开业 7–19 点没有能用的时辰，也不当「最好」
     expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01').best?.date).not.toBe('2027-01-05');
-    const d = day('zhuangxiu', '2027-01-05');
+    const d = day('chuanjing', '2027-01-05'); // 1.34.0：室内装修这天已是凶，换穿井修井
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '好日子', color: '#276a3f', sub: '等级：上吉' }); // fix14 K23：印章只按等级，提醒在正文

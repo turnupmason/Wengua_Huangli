@@ -42,9 +42,9 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert((await field(page, '女方生年').locator('option').nth(1).textContent()).includes('年生'), '生年下拉带公历年份');
   await page.uncheck('label:has-text("打印双方生肖") input');
   await field(page, '男方生肖').selectOption('巳');
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, '从哪个月起').fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子
   assert((await field(page, '看几个月').locator('option').count()) === 6, '看几个月最多 6 个月（第五轮裁决 37，G-53）');
-  await field(page, '看几个月').selectOption('3'); // 女属牛、男属蛇：1.20.0 下 3–5 月嫁娶有 5 月 24 日上吉等
+  await field(page, '看几个月').selectOption('3'); // 女属牛、男属蛇：2028 年 3–5 月嫁娶有 5 月 6 日、18 日
   // 纳采：接「订婚定亲」，有规则候选
   const nacai = card(page, '纳采');
   await nacai.locator('.pro-cands li').first().waitFor();
@@ -54,7 +54,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   const anchuang = card(page, '安床');
   await anchuang.locator('.pro-cands li').first().waitFor();
   const aCount = await anchuang.locator('.pro-cands li').count();
-  assert(aCount > 1, `安床 2027-03 候选 ${aCount} 天`);
+  assert(aCount > 1, `安床 2028-03 候选 ${aCount} 天`);
   await anchuang.locator('.pro-cands li').nth(0).getByRole('button', { name: '比较' }).click();
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '比较' }).click();
   const cmp = await anchuang.locator('.pro-cmp').textContent();

@@ -67,10 +67,11 @@ describe('页面', () => {
   };
   const X9 = { name: '我们家', nanName: '老公', nvName: '佳佳', birth: '1991-09-20', nvBirth: '1992-06-18', lead: '丈夫', shan: '子', elders: [{ name: '妈妈', year: 1966 }] };
 
-  it('K2 x9：安葬 2026-12（填过世的人 1938-03-15）写出寅日，不写「如春节、鬼月」，句首没有「。」，往后的好日子跳过冲过世的人的 1/17', async () => {
-    const r = await open('anzang', '2026-12', X9, { 'huangli.wang': '"1938-03-15"' });
+  // 1.34.0（D-0031）：2026-12 的 12/18、12/30 叠了说忌的旧书讲究掉出可用，本月剩下的日子没有了；换 2027-01（能办的 1/11、1/23 都是寅日，1/17 冲过世的人）
+  it('K2 x9：安葬 2027-01（填过世的人 1938-03-15）写出寅日，不写「如春节、鬼月」，句首没有「。」，往后的好日子跳过冲过世的人的 1/17', async () => {
+    const r = await open('anzang', '2027-01', X9, { 'huangli.wang': '"1938-03-15"' });
     const t = await note(r, /碰上俗忌/);
-    expect(t).toMatch(/这个月能办的日子都碰上俗忌：12月18日、12月30日逢寅日（彭祖百忌「寅不祭祀」）。想避开的，往后最近的好日子是/);
+    expect(t).toMatch(/这个月能办的日子都碰上俗忌：1月11日、1月23日逢寅日（彭祖百忌「寅不祭祀」）。想避开的，往后最近的好日子是/);
     expect(t).not.toContain('如春节');
     expect(t).not.toMatch(/。这个月/);
     expect(t).not.toMatch(/好日子是\s*1月17日/);
@@ -91,22 +92,24 @@ describe('页面', () => {
       localStorage.clear();
     }
   }, 120_000);
-  it('K2 k8：婚嫁 2027-05、06（男龙女兔，不填我家）写出披麻、归忌，不写春节鬼月', async () => {
+  // 1.34.0（D-0031）：男龙女兔 2027-05 的 5/24 叠了说忌的旧书讲究落到凶，本月没有日子；男方换属蛇（5/24 仍是平、披麻日）
+  it('K2 k8：婚嫁 2027-05、06（男蛇女兔，不填我家）写出披麻、归忌，不写春节鬼月', async () => {
     // 1.31.0：6/16 归忌改为不能用（见上），2027-06 只核 5 月的披麻
     for (const [m, re] of [['2027-05', /5月24日逢披麻日（闽台通书列为嫁娶忌）/]] as const) {
-      const r = await open('jiaqu', m, null, {}, { bride: '卯', groom: '辰' });
+      const r = await open('jiaqu', m, null, {}, { bride: '卯', groom: '巳' });
       const t = await note(r, /碰上俗忌/);
       expect(t).toMatch(re);
       expect(t).not.toMatch(/春节|鬼月|。这个月/);
       r.unmount();
     }
   }, 120_000);
-  it('K2 k14：准备结婚（我们俩）男方改「请选择」只按女方（属牛）算，2027-05 写的是 5/24 披麻日，不是春节鬼月', async () => {
+  // 1.34.0（D-0031）：带入女方丁丑后 2027-05 的 5/24 落到凶、本月没有日子；换 2027-02（只有 2/26 次吉，也是披麻日）
+  it('K2 k14：准备结婚（我们俩）男方改「请选择」只按女方（属牛）算，2027-02 写的是 2/26 披麻日，不是春节鬼月', async () => {
     const K14 = { name: '我们俩', engaged: true, nanName: '阿杰', nvName: 'Amy', birth: '1995-03-12', nvBirth: '1997-06-18', lead: '妻子', elders: [{ name: '妈妈', year: 1968 }], noHouse: true };
-    const r = await open('jiaqu', '2027-05', K14, {}, { bride: '丑', groom: '' });
+    const r = await open('jiaqu', '2027-02', K14, {}, { bride: '丑', groom: '' });
     const t = await note(r, /本月宜/);
-    // 只按一方时 5/24 次吉，这天确实是闽台通书的披麻日（sujiDay）；说法照实写，不举本月没有的春节鬼月
-    if (t.includes('俗忌')) expect(t).toMatch(/5月24日逢披麻日/);
+    // 只按一方时 2/26 次吉，这天确实是闽台通书的披麻日（sujiDay）；说法照实写，不举本月没有的春节鬼月
+    if (t.includes('俗忌')) expect(t).toMatch(/2月26日逢披麻日/);
     expect(t).not.toMatch(/春节|鬼月|。这个月/);
     r.unmount();
   }, 60_000);

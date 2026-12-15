@@ -326,7 +326,7 @@ describe('交节时刻、时区（O-01、O-04、O-05、O-07）', () => {
   });
   it('常看的几件接口：交节当天没有能用时辰的标 none', () => {
     const d = oftenOf('2027-01-05', 1, [{ e: 'dongtu' }]).days[0].tiers[0];
-    expect(d.tier).toBe('平');
+    expect(d.tier).toBe('凶'); // 1.34.0（D-0031）：这天另有两条说忌的旧书讲究，平降成凶；2026-12 到 2028 年已没有交节又没时辰的「平」动土日，仍照标 none
     expect(d.none).toBe(true);
   });
 });

@@ -73,9 +73,10 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '庚午', nv: '乙未' }).days.find((x) => x.zonghe?.xz?.minor.length && isGood(x) === false);
     if (d) expect(tierTrace(d, { owners: xzOwners({ gz: '庚午', nv: '乙未' }) }).text).toMatch(/降一等|不再往下降/);
   });
-  it('有相合又有冲妻子：相合照升；1.27.0（D-0023 第 5 点）冲妻子只提醒、不再降（签约 2026-12-20 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
-    const one = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子' }).days.find((x) => x.date === '2026-12-20')!;
-    const two = eventMonth('2026-12', 'qiyue', undefined, { gz: '甲子', nv: '庚戌' }).days.find((x) => x.date === '2026-12-20')!;
+  // 1.34.0（D-0031）：12-20 本有一条说忌的旧书讲究，冲妻子那句又算一条，两条叠起来降一等；换同样「丈夫三合、妻子被冲」而没有别的讲究的 2027-08-17 戊辰
+  it('有相合又有冲妻子：相合照升；1.27.0（D-0023 第 5 点）冲妻子只提醒、不再降（签约 2027-08-17 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
+    const one = eventMonth('2027-08', 'qiyue', undefined, { gz: '甲子' }).days.find((x) => x.date === '2027-08-17')!;
+    const two = eventMonth('2027-08', 'qiyue', undefined, { gz: '甲子', nv: '庚戌' }).days.find((x) => x.date === '2027-08-17')!;
     expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '次吉']); // 各书定「平」；只填丈夫升一等；冲妻子只提醒
     const t = tierTrace(two, { owners: xzOwners({ gz: '甲子', nv: '庚戌' }) });
     expect(t.exact).toBe(true);

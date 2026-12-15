@@ -92,7 +92,7 @@ describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () 
     const pick = src('ui/PickView.tsx');
     // fix16 B1-05：最吉卡同一句（xphLine，和日课单一样）；选中的那天在详情里说，最吉卡不再说一遍
     expect(pick).toMatch(/xph\(d\)\.length && d\.date !== selected \? xphLine\(xph\(d\)\)/);
-    expect(pick).toMatch(/<DayDetail xph=\{xph\}/);
+    expect(pick).toMatch(/<DayDetail topSaid=\{topSet\} xph=\{xph\}/); // 1.34.0（D-0031）：月份层的说明另传 topSaid，详情不重复
     const pro = src('ui/ProView.tsx');
     expect(pro).toMatch(/const xph = \(d: Judged\) => \(grave \? \[\] : xphOf\(c, it\.id, it\.ruleEvent, d\.ganzhi\[1\], d\.zonghe\?\.xz\?\.good\)\)/);
     expect(pro).toMatch(/xphOf\(cpl, it\.itemId, rule, j\.ganzhi\[1\], j\.zonghe\?\.xz\?\.good\)/);
@@ -149,7 +149,9 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     const d = eventMonth('2027-01', 'jiaqu', c).days.find((x) => x.date === '2027-01-11')!;
     // 1.27.0 后：不算不利月时就是几部书合看的「平」（和用户说的「只是平」一致）；比合看高时才写「相合升一等」
     expect(d.zonghe!.tier).toBe('凶');
-    expect(d.zonghe!.unYear!.tier).toBe(tierTrace(d).base);
+    // 1.34.0（D-0031）：不算不利月时几部书合看的「平」又叠说忌的提醒降到凶，和实际一样（退一步不列、不写「相合升一等」）
+    expect(tierTrace(d).base).toBe('平');
+    expect(d.zonghe!.unYear!.tier).toBe('凶');
     // 第七轮 C8：和谁相合按吉项分人、坐山（upWhoOf），婚嫁是新人
     expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，和\$\{upWho\(d\.zonghe\.xz\.good\)\}相合升一等/);
     expect(src('ui/ProView.tsx')).toContain("upWhoOf(good, c.type === 'marriage' ? '新人'");
@@ -202,10 +204,12 @@ describe('A-14：丧事按远近排后，总述按候选里最好的等级说', 
     expect(s).toMatch(/const bestTier = bestTierOf\(good\)/);
     expect(s).toMatch(/排在首位的\$\{md\(good\[0\]\.date\)\}只是「平」/);
   });
-  it('2027-01 坟午山安葬：最近一天平、后面有上吉', () => {
-    const y = eventYear('2027-01', 'anzang', undefined, { fen: '午' }).days.filter((d) => d.date < '2027-02-01');
+  // 1.34.0（D-0031）：坟午山 2027-01 只剩 1/23 次吉，各坐山这个月也都没有上吉了；换坟巳山：最近 1/6 平、后面有次吉
+  it('2027-01 坟巳山安葬：最近一天平、后面有更好的', () => {
+    const y = eventYear('2027-01', 'anzang', undefined, { fen: '巳' }).days.filter((d) => d.date < '2027-02-01');
     const ts = y.map((d) => d.zonghe!.tier);
-    expect(ts).toContain('上吉');
+    expect(ts[0]).toBe('平');
+    expect(ts).toContain('次吉');
   });
 });
 
@@ -221,7 +225,7 @@ describe('A-08（u3）：婚凶年降一等后相合升回上吉、再羊刃降�
     const t = tierTrace(d, { jiaWord: '你家' });
     expect(t.exact).toBe(true);
     expect(t.steps.join('；')).not.toMatch(/升不上去/);
-    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(2);
+    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(3); // 1.34.0（D-0031）：多一步「另有3条旧书讲究说这天不宜…降一等成「平」」
     expect(t.steps.filter((x) => /升一等成/.test(x))).toHaveLength(1);
   });
 });
