@@ -280,6 +280,17 @@ function tip28(shan: string, f: DayFacts, yy: number, mingGz?: string): (string 
     !!mingGz && benmingZuo(shan, f, mingGz),
   ];
 }
+/** 干禄（甲禄在寅……癸禄在子）。 */
+const GAN_LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
+/**
+ * 真禄到山（卷七书页 418–419，C42，D-0028 Q77 只提示）：命干五虎遁取禄支的月干支为「真禄」（辛命丁酉）；
+ * 月柱入中吊到坐山正是真禄，书说「最喜」（例：六辛生命作壬山，三月壬辰入中，丁酉到坎）。真贵、真马书中分岁、日两说且自注存疑，不做。
+ */
+export function zhenLu(mingGan: string): string {
+  const start = [2, 4, 6, 8, 0][GAN.indexOf(mingGan) % 5];
+  const z = GAN_LU[mingGan];
+  return GAN[(start + (ZHI.indexOf(z) - 2 + 12) % 12) % 10] + z;
+}
 /** 本命座（卷七书页 438）：宅长本命干支被年、月、日柱吊到坐山（「宅长庚午命，甲子年太岁入中庚午到坤……皆为本命的煞；日时皆然」）。 */
 function benmingZuo(shan: string, f: DayFacts, mingGz: string): string | false {
   const at = [daoShan(f.yearGanzhi, shan) === mingGz && '年', daoShan(f.monthGanzhi, shan) === mingGz && '月', daoShan(f.ganzhi, shan) === mingGz && '日'].filter(Boolean);
@@ -429,7 +440,10 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
           ...tip28(shan, f, yy, event === 'xiuzao' ? zhu.gz : undefined)].filter(Boolean); // 本命座讲宅长，竖造才看
         if (tip.length) r.notes.push(`坐山另有${tip.join('、')}：只提醒`);
         // Q77 C24：坐山所喜干支（《地理铅弹子砂水要诀》），只提醒、不加分
-        if (XIGAN[shan]?.match(/../g)!.includes(f.ganzhi)) r.notes.push(`坐山所喜：${f.ganzhi}日是坐${shan}山所喜的干支（《地理正义铅弹子砂水要诀》），只提醒`);
+        // 全面检查 2026-12-15：书题「此与六十吊宫喜忌图相为表里」——看日柱入中、吊到坐山的干支是不是本山所喜（原比日柱本身，口径不对）
+        if (event === 'xiuzao' && zhu.gz && daoShan(f.monthGanzhi, shan) === zhenLu(zhu.gz[0])) r.notes.push(`真禄到山：${zhu.gz}年生的事主真禄${zhenLu(zhu.gz[0])}，本月（${f.monthGanzhi}月）吊到坐${shan}山，《地理正义铅弹子砂水要诀》说最喜；只作参考，等级不变`);
+        const xi = daoShan(f.ganzhi, shan);
+        if (XIGAN[shan]?.match(/../g)!.includes(xi)) r.notes.push(`坐山所喜：${f.ganzhi}日吊到坐${shan}山的是${xi}，是本山所喜的干支（《地理正义铅弹子砂水要诀》），只提醒`);
       }
       const before = r.good.length;
       // 山向喜三合，六合轻（同上）

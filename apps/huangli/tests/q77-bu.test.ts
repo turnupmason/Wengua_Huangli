@@ -3,10 +3,12 @@
  * 只进「坐山另有……：只提醒」，不改等级。对照：金神按五虎遁在测试里另推一遍；本命座用书中例子（庚午命，甲子年太岁入中庚午到坤）。
  */
 import { describe, expect, it } from 'vitest';
-import { xiangzhuOf } from '../server/xiangzhu';
+import { xiangzhuOf, zhenLu } from '../server/xiangzhu';
 import { dayFacts } from '../server/yuxiaji';
 import { daoShan, GONG } from '../src/domain/diaogong';
 import { plainXz } from '../src/domain/plain';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -61,5 +63,32 @@ describe('《铅弹子》卷七补落（只提醒）', () => {
         expect([...x.veto, ...x.minor].join('；'), `${d} ${shan} ${ev}`).not.toMatch(/金神七煞|病符|本命座/);
       }
     }
+  });
+  it('坐山所喜：日柱吊到坐山的干支在本山所喜表里才说（表取录入的 JSON，不取代码里的表）', () => {
+    const j = JSON.parse(readFileSync(resolve('../../docs/sources/data/B091-p196-p232-zaoming.json'), 'utf8')).xigan_24shan.mountains as { shan: string; categories: Record<string, string[]> }[];
+    const XI = new Map(j.map((m) => [m.shan, new Set(Object.values(m.categories).flat().map((x) => x.slice(0, 2)))]));
+    expect(XI.size).toBe(24);
+    let hit = 0;
+    for (let i = 0; i < 365; i += 1) {
+      const d = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+      const f = dayFacts(d);
+      for (const shan of ['壬', '子', '艮', '卯', '巽', '午', '坤', '酉', '乾']) {
+        const want = XI.get(shan)!.has(daoShan(f.ganzhi, shan));
+        expect(notes(d, 'xiuzao', { shan }).includes('坐山所喜'), `${d} ${shan}`).toBe(want);
+        hit += +want;
+      }
+    }
+    expect(hit).toBeGreaterThan(200);
+  });
+  it('真禄到山（C42）：书表十干真禄；书例辛命作壬山三月壬辰丁酉到坎', () => {
+    // 书页 418 表「真禄」栏（癸取岁甲子）
+    expect([...'甲乙丙丁戊己庚辛壬癸'].map(zhenLu)).toEqual(['丙寅', '己卯', '癸巳', '丙午', '丁巳', '庚午', '甲申', '丁酉', '辛亥', '甲子']);
+    expect(daoShan('壬辰', '壬')).toBe('丁酉');
+    const f = dayFacts('2031-04-20');
+    expect(f.monthGanzhi).toBe('壬辰');
+    expect(notes('2031-04-20', 'xiuzao', { shan: '壬', gz: '辛酉' })).toContain('真禄到山：辛酉年生的事主真禄丁酉，本月（壬辰月）吊到坐壬山');
+    expect(notes('2031-03-20', 'xiuzao', { shan: '壬', gz: '辛酉' })).not.toContain('真禄到山');
+    expect(notes('2031-04-20', 'xiuzao', { shan: '壬' })).not.toContain('真禄到山');
+    expect(notes('2031-04-20', 'anzang', { shan: '壬', gz: '辛酉', wang: '辛酉' })).not.toContain('真禄到山');
   });
 });
