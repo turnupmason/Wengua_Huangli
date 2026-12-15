@@ -28,8 +28,9 @@ const { chromium } = require('playwright');
           if (tops.length < 2) continue;
           // 末行文字：用逐字 range
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let last = ''; let n;
-          const lineTop = Math.max(...rects.map((x) => x.top));
-          while ((n = walker.nextNode())) for (let i = 0; i < n.data.length; i++) { const c = document.createRange(); c.setStart(n, i); c.setEnd(n, i + 1); const cr = c.getBoundingClientRect(); if (cr.width && Math.abs(cr.top - lineTop) < 6) last += n.data[i]; }
+          // 按竖向中线认行：「平」等印章比日期低一两像素，按 top 比会误报（线上字体下 41 处）
+          const lineMid = Math.max(...rects.map((x) => (x.top + x.bottom) / 2));
+          while ((n = walker.nextNode())) for (let i = 0; i < n.data.length; i++) { const c = document.createRange(); c.setStart(n, i); c.setEnd(n, i + 1); const cr = c.getBoundingClientRect(); if (cr.width && Math.abs((cr.top + cr.bottom) / 2 - lineMid) < 10) last += n.data[i]; }
           const core = last.replace(/[\s›。，、；：）」』》]/g, '');
           if ([...core].length === 1) out.push(`末行「${last.trim()}」：${el.textContent.trim().slice(0, 30)}`);
         }
