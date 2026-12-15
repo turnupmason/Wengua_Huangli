@@ -576,7 +576,12 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
   if (notes.some((n) => /虎/.test(n)) && '井尾牛壁'[ssn] === f.xiu) tips.push(`这天是麒麟日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢麒麟日可制白虎`);
   if (notes.some((n) => /朱雀/.test(n)) && '危昴胃毕'[ssn] === f.xiu) tips.push(`这天是凤凰日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢凤凰日可制朱雀`);
   // 罗天大退（ZHENGLI 16B-43）：书说「伪退」，闽广一带避，浙皖等地不忌
-  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：书说是「伪退」，合生旺进补就可用；闽广一带避，浙皖等地不忌（只提醒）');
+  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：书说是「伪退」，合生旺进补就可用；闽广一带避，浙皖等地不忌（只提醒）。《选择求真》也辨为伪说，所列日子与本书不全同');
+  // 1.32.0（D-0028 Q79）：《选择求真》的反方说明（等级照本书三级，不变）
+  const all = [...veto, ...down, ...notes];
+  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火：《选择求真》列表后斥为「以伪传伪」，还说有名家作灶专取这天（绝处逢生）；这里照本书算，只说明');
+  if (all.some((n) => /红纱|红沙/.test(n))) tips.push('红纱：《选择求真》引胡晖说是伪说；这里照本书算，只说明');
+  if (all.some((n) => /披麻/.test(n))) tips.push('披麻：《选择求真》引胡晖说是伪说；这里照本书算，只说明');
   // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：附葬祖坟填了坟的坐向才提醒（D-0026 第 5 条）
   if (event === 'fuzang' && c.fen) tips.push(...zuoxiangNotes('fuzang', c.fen, c.jian, f).filter((x) => x.includes('古墓杀')));
   return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes.filter((n) => !/大退/.test(n)))], tips: [...new Set(tips)], solo };
@@ -731,6 +736,12 @@ export function huibiOf(event: EventId, f: DayFacts): string[] {
     const where = event === 'chubin' ? '（停柩在厅堂才论）' : '';
     if (z) out.push(z.ji ? `${nm}值「亡」：大吉，不必回避${where}` : `${nm}值「${z.zhi}」：${z.bi.replace(/^仙命之/, '过世的人的')}${where}`);
   }
+  // 1.32.0（D-0028 Q74 第 5、15 条）：葬日周堂（《永宁通书》《鳌头通书》，大月从父顺数、小月从母逆数），值到的那位下葬时回避片刻；除灵焚化回避（《臞仙肘后神枢》）
+  if (event === 'anzang') {
+    const who = (f.lunarMonthDays === 30 ? ['父', '男', '孙', '亡人', '女夫', '母', '女', '客'] : ['母', '女夫', '亡人', '孙', '男', '父', '客', '女'])[(f.lunarDay - 1) % 8];
+    out.push(who === '亡人' ? '葬日周堂值「亡人」：吉，不必回避' : `葬日周堂值「${who}」：下葬那一刻${({ 父: '父亲辈', 母: '母亲辈', 男: '儿子', 女: '女儿', 孙: '孙辈', 女夫: '女婿', 客: '来送葬的客人' } as Record<string, string>)[who]}暂避片刻`);
+  }
+  if (event === 'chuling') out.push('除灵焚化灵屋、灵位时，孕妇、产妇、出家人、守寡的人和孝子避开片刻（《臞仙肘后神枢》）');
   return out;
 }
 /**
@@ -788,7 +799,7 @@ export function zuoxiangNotes(event: EventId, shan: string, jian: string | undef
   const head = `坐向专忌（《剋择讲义》${shan}山）：`;
   const out: string[] = [];
   const cd = new RegExp(`${side}([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])`).exec(s.冲丁杀 ?? '')?.[1];
-  if (cd === f.ganzhi) out.push(`${head}冲丁杀日（冲${side === '正线' ? '正线' : side}分金），书说修方最凶、造葬亦忌`);
+  if (cd === f.ganzhi) out.push(`${head}冲丁杀日（冲${side === '正线' ? '正线' : side}分金），书说修方最凶、造葬亦忌；《选择求真》说这是后来新添的伪例`);
   for (const k of ['山方杀', '星曜杀', '曜杀'] as string[])
     if (GZ((s[k] ?? '').split('（')[0]).includes(f.ganzhi)) out.push(`${head}${k}日，书说日犯大忌`);
   const xun = GZ((s.日流太岁 ?? '').split('（')[0])[0];
@@ -797,7 +808,7 @@ export function zuoxiangNotes(event: EventId, shan: string, jian: string | undef
     const jf = (s.剑锋杀 ?? '').split('（')[0];
     const ym = /(\S)年\s*(\S)月/.exec(jf);
     const hit = ym ? f.yearZhi === ym[1] || f.monthZhi === ym[2] : /^\S\S 月/.test(jf) ? GZ(jf)[0] === f.monthGanzhi : /^(\S)(\S) 年月/.test(jf) ? jf.slice(0, 2).includes(f.yearZhi) || jf.slice(0, 2).includes(f.monthZhi) : false;
-    if (hit) out.push(`${head}剑锋杀（${jf.trim()}），书说俗忌安葬、修填勿用`);
+    if (hit) out.push(`${head}剑锋杀（${jf.trim()}），书说俗忌安葬、修填勿用；《选择求真》说这是后来新添的伪例`);
     if (wang && event === 'anzang') {
       const ny = XMT[wang]?.nayin;
       const cx = new RegExp(`${side}([金木水火土])`).exec(s.刺穴杀 ?? '')?.[1];

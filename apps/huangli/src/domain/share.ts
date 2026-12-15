@@ -358,7 +358,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     if (/^只提醒：日支\S冲/.test(n)) continue;
     // 1.29.0（D-0025 第 10、11、3、16 点）：《剋择讲义》按过世的人、坐向的几条提醒，原句已是白话、已写只提醒，照写（不说成和家里人「一处小不合」）
     // 1.32.0（D-0028）：造葬坐山的几样提醒同样照写
-    if (/^(坐向专忌|坐向没定兼向|落枕空亡：|三刑：|回头贡杀：|寸土无光|真三杀|入地空亡|日克山家|年家(五黄|暗建)到坐山|坐山忌月|坐山另有)/.test(n)) { items.push({ code: '', text: plainXz(n, o.single, o.grave, o.owners) }); continue; }
+    if (/^(坐向专忌|坐向没定兼向|落枕空亡：|三刑：|回头贡杀：|寸土无光|真三杀|入地空亡|日克山家|年家(五黄|暗建)到坐山|坐山忌月|坐山另有|坐山所喜：|两说：)/.test(n)) { items.push({ code: '', text: plainXz(n, o.single, o.grave, o.owners) }); continue; }
     // 天比地冲是同一个人的同一个冲（升降一句已写「相冲」），不再说成「一处小不合（只提醒）」（换资料复走 w8 爸妈家）
     if (/^天比地冲/.test(n) && [...(z?.xz?.veto ?? []), ...(z?.xz?.minor ?? [])].some((x) => /^日支\S冲/.test(x))) continue;
     const k = xzShort(n, o.grave);

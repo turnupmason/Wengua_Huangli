@@ -88,6 +88,8 @@ def j35_of(m, gz):
     return [t for t in J35_USE if gz in J35[t][CN_MONTH[m - 1]]["正"] + J35[t][CN_MONTH[m - 1]]["外"] and not (t == "斩草吉日" and po)]
 used = set()
 
+# 推算多出、印本漏的名里属吉神的（其余为凶神）；B007-yueshen.py 的分类
+JIAO_JI = {"鸣吠", "鸣吠对", "除神", "天医", "福生", "解神", "月恩", "月德合", "阴德", "时德", "金堂", "玉宇", "时阳", "时阴", "天仓"}
 months = {}
 for m in range(1, 13):
     a = next(x for x in aotou if x["month"] == CN_MONTH[m - 1])
@@ -97,7 +99,7 @@ for m in range(1, 13):
         o = a["byGanzhi"][gz]
         z = zhuji[gz]["months"][m - 1]
         assert z["m"] == m, (gz, m)
-        aoji = [t2s(t) for t in o.get("ji_", [])]
+        aoji = [("嫁娶" if t2s(t) == "嫁取" else t2s(t)) for t in o.get("ji_", [])]  # 1.32.0（D-0028 Q58 第 3 条）：取通娶，归一
         for t in AO_YAN.get((m, gz), []):
             aoji.remove(t)
             used.add(("ao", m, gz, t))
@@ -111,6 +113,24 @@ for m in range(1, 13):
             lx = {**lx, "yi": [t for t in lx["yi"] if t != "出行"], "ji": [t for t in lx["ji"] if t != "出行"]}
         qx = QUXIAN_FIX.get((m, gz), quxian[gz][m - 1])
         xj = {"jishen": x.get("吉神", []), "xiongshen": x.get("凶神", []), "yi": x.get("宜", []), "ji": x.get("忌", []), "buyi": bool(x.get("诸事不宜"))}
+        # 1.32.0（D-0028 Q57、C-B007-21）：十二月乙巳「破土、安葬、启攒」另起一段、无宜忌字，复日逢德合「不忌亦不注宜」→不算宜
+        if (m, gz) == (12, "乙巳"):
+            xj["yi"] = [t for t in xj["yi"] if t not in ("破土", "安葬", "启攒")]
+        # 1.32.0（D-0028 Q57、C-B007-23）：月表与推法不合的 26 格，另存「推算校正名」jiao（印本名照存 jishen/xiongshen），判定、排序读 jiao
+        if "与推算不合" in x:
+            jiao = {"jishen": list(xj["jishen"]), "xiongshen": list(xj["xiongshen"])}
+            bad, add = x["与推算不合"]["书有算无"], list(x["与推算不合"]["算有书无"])
+            for k in ("jishen", "xiongshen"):
+                out = []
+                for n in jiao[k]:
+                    if n not in bad:
+                        out.append(n)
+                    elif add and (add[0] in JIAO_JI) == (k == "jishen") and len(bad) == len(x["与推算不合"]["算有书无"]):
+                        out.append(add.pop(0))  # 一对一换名，留在原位
+                jiao[k] = out
+            for n in add:
+                jiao["jishen" if n in JIAO_JI else "xiongshen"].append(n)
+            xj["jiao"] = jiao
         if j35_of(m, gz):
             xj["j35"] = j35_of(m, gz)
         row[gz] = {

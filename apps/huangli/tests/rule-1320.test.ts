@@ -1,5 +1,5 @@
 /**
- * 规则集 1.32.0（D-0028，R-YXJ-1V0-001～010）：各书规则候选汇总去重后的裁决。
+ * 规则集 1.32.0（D-0028，R-YXJ-1V0-001～014）：各书规则候选汇总去重后的裁决。
  * 每条裁决至少一个正例、一个反例（日子在 2025–2028 里按条件找，不手抄日期）。
  */
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { aoTitou, duizhaoOf } from '../server/duizhao';
 import { phaseOn } from '../server/astro';
 import { d28Down } from '../server/zonghe';
 import { xiangzhuOf, zaoZangHour } from '../server/xiangzhu';
-import { d28Notes, dayFacts, inSanfu, isAnjinFuduan, judge, type DayFacts } from '../server/yuxiaji';
+import { d28Hun, d28Notes, d28Say, d28Tips, dayFacts, hongsha, inSanfu, isAnjinFuduan, judge, sheRi, wangXiang, xiangjiNote, type DayFacts } from '../server/yuxiaji';
 import { EVENT_LIST, RULESET, type EventId } from '../src/domain/almanacShared';
 import { plainXz } from '../src/domain/plain';
 
@@ -247,5 +247,112 @@ describe('R-YXJ-1V0-008 只提醒（Q22、Q44–Q47）', () => {
     expect(d28Notes('chaiwu', f).join('')).toContain('成日');
     expect(d28Notes('chaiwu', find((x) => x.jianchu === '开'))).not.toContain('成日');
     for (const f2 of DAYS.slice(0, 200)) for (const id of ['yanke', 'susong', 'namao', 'chaiwu', 'jiebai'] as EventId[]) for (const w of d28Notes(id, f2)) expect(w).not.toMatch(/Q\d|AI|推定|校|1\.32|D-00/);
+  });
+});
+
+// ---------------------------------------------------------------- 1.32.0 补落（D-0028「未做」各题，R-YXJ-1V0-009～014）：只提醒、只说明，等级不变
+describe('R-YXJ-1V0-009、010 只提醒（d28Tips、xiangjiNote、d28Hun）', () => {
+  const tips = (ev: EventId, f: DayFacts) => d28Tips(ev, f).join('；');
+  it('Q03《象吉通书》篇注：开业建日提醒，专项已判同一忌的不重复', () => {
+    const f = find((x) => x.jianchu === '建');
+    expect(xiangjiNote('kaiye', f, []).join('')).toContain('这天是建日：《象吉通书》');
+    expect(xiangjiNote('kaiye', f, ['建日：开市所忌'])).toEqual([]);
+    expect(xiangjiNote('kaiye', find((x) => x.jianchu === '成'), [])).toEqual([]);
+  });
+  it('Q04 日干休囚只对造葬事提醒', () => {
+    const f = find((x) => /日囚于/.test(wangXiang(x)));
+    expect(tips('xiuzao', f)).toContain('日干休囚');
+    expect(tips('chuxing', f)).not.toContain('日干休囚');
+    expect(tips('xiuzao', find((x) => /日旺于/.test(wangXiang(x))))).not.toContain('日干休囚');
+  });
+  it('Q14 傍四废（不含正四废）、致死', () => {
+    const f = find((x) => x.monthNo <= 3 && x.gan === '庚' && x.ganzhi !== '庚申');
+    expect(tips('anzang', f)).toContain('傍四废');
+    expect(tips('anzang', find((x) => x.monthNo <= 3 && x.ganzhi === '庚申'))).not.toContain('傍四废');
+    expect(tips('kaiye', find((x) => x.monthZhi === '寅' && x.zhi === '酉'))).toContain('致死日');
+    expect(tips('kaiye', find((x) => x.monthZhi === '寅' && x.zhi === '午'))).not.toContain('致死日');
+  });
+  it('Q15 暗金伏断、Q51 狐狸煞、Q53 食后七日', () => {
+    expect(tips('shangliang', find(isAnjinFuduan))).toContain('暗金伏断');
+    expect(tips('shangliang', find((x) => !isAnjinFuduan(x)))).not.toContain('暗金伏断');
+    expect(tips('qinshe', find((x) => x.lunarMonthDays === 30 && x.jianchu === '定'))).toContain('狐狸煞');
+    expect(tips('qinshe', find((x) => x.lunarMonthDays === 30 && x.jianchu === '危'))).not.toContain('狐狸煞');
+    expect(DAYS.filter((x) => tips('anzang', x).includes('食后七天') || tips('anzang', x).includes('月食后七天')).length).toBeGreaterThan(0);
+  });
+  it('Q25 建醮不宜日、Q37 长短星忌开店、Q60 三九月己日、Q62 复日两干、Q63 日游神', () => {
+    expect(tips('shezhai', find((x) => x.ganzhi === '丙子'))).toContain('不宜建醮');
+    expect(tips('shezhai', find((x) => x.ganzhi === '甲子'))).not.toContain('不宜建醮');
+    expect(tips('anzang', find((x) => x.monthNo === 3 && x.gan === '己'))).toContain('重丧日（这里照《永吉通书》取戊日）');
+    expect(tips('anzang', find((x) => x.monthNo === 1 && x.gan === '庚'))).toContain('复日');
+    expect(tips('anzang', find((x) => x.monthNo === 1 && x.gan === '甲'))).not.toContain('复日');
+    expect(tips('banjia', find((x) => x.ganzhi === '癸巳'))).toContain('日游神');
+    expect(tips('banjia', find((x) => x.ganzhi === '壬辰'))).not.toContain('日游神');
+  });
+  it('Q68 求医、Q69 俗忌、Q71 土痕：等级不变，只多一句', () => {
+    const f = find((x) => x.ganzhi === '甲午');
+    expect(tips('qiuyi', f)).toContain('《千金要方》');
+    expect(tips('jiechu', find((x) => x.lunarMonthDays === 30 && x.lunarDay === 3))).toContain('债不');
+    expect(tips('jiechu', find((x) => x.lunarMonthDays === 30 && x.lunarDay === 4))).not.toContain('债不');
+    expect(tips('dongtu', find((x) => x.lunarMonthDays === 29 && x.lunarDay === 22))).toContain('土痕');
+    expect(tips('dongtu', find((x) => x.lunarMonthDays === 29 && x.lunarDay === 23))).not.toContain('土痕');
+  });
+  it('Q74 社日、红沙、天空亡；Q76 八天、猖鬼；Q78 天狗', () => {
+    expect(sheRi(2025)).toEqual(['2025-03-20', '2025-09-26']);
+    expect(dayFacts(sheRi(2026)[0]).gan).toBe('戊');
+    expect(dayFacts(sheRi(2026)[1]).gan).toBe('戊');
+    expect(hongsha('chuxing', find((x) => x.monthNo === 1 && x.zhi === '酉'))).toBeTruthy();
+    expect(hongsha('chuxing', find((x) => x.monthNo === 1 && x.zhi === '巳'))).toBeFalsy();
+    expect(tips('banjia', find((x) => x.ganzhi === '丁未'))).toContain('猖鬼日');
+    expect(tips('qifu', find((x) => x.monthNo === 1 && x.zhi === '辰'))).toContain('天狗日');
+    expect(tips('qifu', find((x) => x.monthNo === 1 && x.zhi === '巳'))).not.toContain('天狗日');
+  });
+  it('Q59 不将日、Q24 月厌妨翁、自刑只提醒（婚嫁）', () => {
+    const f = find((x) => x.monthNo === 1 && x.ganzhi === '丙寅');
+    expect(d28Hun(f, { bride: '午' }).join('')).toContain('不将日');
+    expect(d28Hun(find((x) => x.monthNo === 1 && x.ganzhi === '甲子'), { bride: '午' }).join('')).not.toContain('不将日');
+    expect(d28Hun(find((x) => x.zhi === '午'), { bride: '午' }).join('')).toContain('自刑');
+    const g = find((x) => '戌酉申未午巳辰卯寅丑子亥'[x.monthNo - 1] === x.zhi);
+    const j = judge('jiaqu', g.date, { bride: '子' }, g);
+    expect([...j.cautions, ...j.ji].join('')).toContain('妨翁');
+  });
+  it('提醒文字不出现内部用语', () => {
+    for (const f of DAYS.filter((_, i) => i % 7 === 0)) for (const ev of EVENT_LIST.map((e) => e.id as EventId)) for (const w of [...d28Tips(ev, f), ...d28Say(ev, f), ...xiangjiNote(ev, f, [])]) expect(w).not.toMatch(/Q\d|B\d{3}|AI|推定|校记|底本|1\.32|D-00|yuxiaji/);
+  });
+});
+
+describe('R-YXJ-1V0-011 坐山只提醒（xiangzhu）、R-YXJ-1V0-012 说明', () => {
+  it('Q74 炙退：午年酉山', () => {
+    const f = find((x) => x.yearZhi === '午');
+    const r = xiangzhuOf(f.date, 'xiuzao', f, { shan: '酉' });
+    expect(r.notes.join('')).toContain('炙退');
+    expect(xiangzhuOf(f.date, 'xiuzao', f, { shan: '卯' }).notes.join('')).not.toContain('炙退');
+  });
+  it('Q65 庚年生人寅午日两说；Q81 月三煞反方', () => {
+    const f = find((x) => x.zhi === '寅' && x.monthZhi !== '申');
+    expect(xiangzhuOf(f.date, 'chuxing', f, { gz: '庚午' }).notes.join('')).toContain('两说：庚年生的人的贵人');
+    expect(xiangzhuOf(f.date, 'chuxing', f, { gz: '甲午' }).notes.join('')).not.toContain('庚年生的人的贵人');
+  });
+  it('Q72 大殓吉时三书并列；Q79 安床建平收', () => {
+    const f = find((x) => x.ganzhi === '乙丑');
+    expect(d28Say('rulian', f).join('')).toContain('《中华择吉》卯、辰时；官修《协纪辨方书》卷三十五日出');
+    expect(d28Say('anchuang', find((x) => x.jianchu === '平')).join('')).toContain('只忌破日');
+    expect(d28Say('anchuang', find((x) => x.jianchu === '成')).join('')).not.toContain('只忌破日');
+  });
+});
+
+describe('R-YXJ-1V0-013 数据更正（Q57、Q58 第 3 条）', () => {
+  it('Q57 协纪月表 26 格推算校正名：八月乙未月德→月德合；印本名照存', () => {
+    expect(D720['8']['乙未'].xieji.jishen).toContain('月德');
+    expect(D720['8']['乙未'].xieji.jiao.jishen).toContain('月德合');
+    expect(Object.values(D720).flatMap((r: any) => Object.values(r).filter((c: any) => c.xieji.jiao)).length).toBe(26);
+    const f = find((x) => x.monthNo === 8 && x.ganzhi === '乙未');
+    expect(book(f, 'banjia', 'xieji').jishen).toContain('月德合');
+  });
+  it('C-21 十二月乙巳破土、安葬、启攒不算宜', () => {
+    expect(D720['12']['乙巳'].xieji.yi).not.toContain('安葬');
+    expect(D720['12']['乙巳'].xieji.yi).toContain('嫁娶');
+  });
+  it('Q58 第 3 条：鳌头正月癸丑「嫁取」归一为嫁娶', () => {
+    expect(D720['1']['癸丑'].aotou.ji).toContain('嫁娶');
   });
 });

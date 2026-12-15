@@ -192,7 +192,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ['本日禽星', xiu ? `${xiu.name}，属${xiu.yao}禽` : f.xiu],
     ],
     src: '《禽星易见》七元四将（段 14、17）；《鳌头通书》卷九（七元甲子依次起虚、奎、毕、鬼、翼、氐、箕）、禽星造葬宜忌（七曜分宿吉凶）',
-    note: '七元以 2026-10-17 甲子为第六元（值氐）推排；年禽各书起点不一，不列。',
+    note: '七元以 2026-10-17 甲子为第六元（值氐）推排；年禽各书起点不一，不列。时禽这里照《禽星易见》每元重起，《鳌头通书》另有跨元连排一法，两说不同。',
   });
 
   // 3、4 时辰
@@ -270,6 +270,21 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     note: '年以立春、月以交节为界。',
   });
 
+  // 11 之二 宝义制专伐（1.32.0，D-0028 Q64）：日干与日支五行的生克，只作资料，不进判定
+  const WXI = (c: string) => Math.floor('甲乙丙丁戊己庚辛壬癸'.indexOf(c) / 2);
+  const ZWX: Record<string, number> = { 寅: 0, 卯: 0, 巳: 1, 午: 1, 辰: 2, 戌: 2, 丑: 2, 未: 2, 申: 3, 酉: 3, 亥: 4, 子: 4 };
+  const [gw, zw] = [WXI(f.gan), ZWX[f.zhi]];
+  const fa = gw === zw ? '专' : (gw + 1) % 5 === zw ? '宝' : (zw + 1) % 5 === gw ? '义' : (gw + 2) % 5 === zw ? '制' : '伐';
+  const FA_SAY: Record<string, string> = { 宝: '天干生地支，叫「宝日」（又叫义日），古书说吉', 义: '地支生天干，叫「义日」（又叫宝日），古书说吉', 专: '天干地支五行相同，叫「专日」（又叫和日），古书说平', 制: '天干克地支，叫「制日」，古书说小有不利', 伐: '地支克天干，叫「伐日」（又叫困日），古书说不利' };
+  sections.push({
+    id: 'baoyi',
+    title: '宝、义、制、专、伐',
+    now: `「${f.ganzhi}」日${FA_SAY[fa]}；只作资料，不改宜忌。`,
+    rows: [[`${f.ganzhi}日`, `${f.gan}属${'木火土金水'[gw]}，${f.zhi}属${'木火土金水'[zw]}：${fa}日`], ['各书叫法', '《淮南子·天文训》作保、义、专、制、困；《奇门遁甲统宗》作宝、和、义、制、伏；宝日、义日两名各书互换']],
+    src: '《淮南子·天文训》；《奇门遁甲统宗》卷二「宝和义制伏」；《永宁通书》；《造命宗镜集》说古人最忌伐日',
+    note: '各书都说只作参考，这里不进判定。',
+  });
+
   // 12 吉神宜趋、凶神宜忌（第三轮 H-05）：照录《协纪》月表这一天的神煞名，不另判吉凶
   const xj = duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')!;
   sections.push({
@@ -278,7 +293,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     now: `吉神${xj.jishen.length}位、凶神${xj.xiongshen.length}位。`,
     rows: [['吉神宜趋', xj.jishen.join('、') || '无'], ['凶神宜忌', xj.xiongshen.join('、') || '无']],
     src: '《协纪辨方书》月表（卷二十至三十一）逐日「吉神宜趋」「凶神宜忌」',
-    note: '神煞名照原书；这天宜什么、忌什么，以上面的宜忌为准。',
+    note: '神煞名照原书（原书个别几天印错的神名，照推法改正）；这天宜什么、忌什么，以上面的宜忌为准。月表按节气月排；月家七煞等也有书按农历月排，两说不同。',
   });
 
   // 13 节俗：节日、节气当天才有

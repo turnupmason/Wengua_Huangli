@@ -10,9 +10,11 @@ import { phaseOn } from './astro';
 import { EVENTS, baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
-type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string; j35?: string[] };
+type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string; j35?: string[]; jiao?: { jishen: string[]; xiongshen: string[] } };
 type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string; dong: BookDay; lixue: BookDay };
 const MONTHS = DZ.months as unknown as Record<string, Record<string, Cell>>;
+// 1.32.0（D-0028 Q57）：《协纪》月表 26 格印本神名与推法不合，判定、排序、页面都用推算校正名（数据里 jiao；印本名照存）
+for (const row of Object.values(MONTHS)) for (const c of Object.values(row)) if (c.xieji.jiao) c.xieji = { ...c.xieji, ...c.xieji.jiao };
 const BOOKS = DZ.books as Record<string, string>;
 
 /** 各书用事名 ↔ 本 App 入口（包含匹配：书中名目含其一即算）。 */

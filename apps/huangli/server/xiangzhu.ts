@@ -44,7 +44,7 @@ const ganKe = (a: string, b: string) => KE[WX_GAN[a]] === WX_GAN[b] || KE[WX_GAN
 const LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
 /** 天乙贵人（甲戊庚牛羊，乙己鼠猴，丙丁猪鸡，壬癸兔蛇，六辛马虎）。 */
 const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 壬: '卯巳', 癸: '卯巳', 辛: '午寅' };
-/** 羊刃：阳干临官前一位；阴干取《协纪》通行「乙辰丁未己未辛戌癸丑」。shortcut: 阴干羊刃各书两说（寅巳申亥一说），待创始人定。 */
+/** 羊刃：阳干临官前一位；阴干取《协纪》通行「乙辰丁未己未辛戌癸丑」。阴干另两说（寅巳巳申亥、阴干无刃）创始人 D-0028 Q66 定维持，详情写三说。 */
 const REN: Record<string, string> = { 甲: '卯', 乙: '辰', 丙: '午', 丁: '未', 戊: '午', 己: '未', 庚: '酉', 辛: '戌', 壬: '子', 癸: '丑' };
 /** 天罡四煞（《协纪》卷三十三论相主）：寅午戌命忌丑，申子辰命忌未，巳酉丑命忌辰，亥卯未命忌戌。 */
 const SISHA: Record<string, string> = { 寅: '丑', 午: '丑', 戌: '丑', 申: '未', 子: '未', 辰: '未', 巳: '辰', 酉: '辰', 丑: '辰', 亥: '戌', 卯: '戌', 未: '戌' };
@@ -248,6 +248,31 @@ function shoumuOf(event: EventId, gz: string, f: DayFacts): ['veto' | 'minor' | 
   if (event === 'shoumu' && x.合寿木杀方) out.push(['note', `合寿木杀方：做寿材的地方避开${x.合寿木杀方}（《剋择讲义》）`]);
   return out;
 }
+/** 1.32.0（D-0028 Q74 第 2 条、Q54、Q76、Q77）：竖造、新安葬坐山只提醒的几样（R-YXJ-1V0-011）。 */
+const LISHI: Record<string, string> = { 寅: '巽', 卯: '巽', 辰: '巽', 巳: '坤', 午: '坤', 未: '坤', 申: '乾', 酉: '乾', 戌: '乾', 亥: '艮', 子: '艮', 丑: '艮' };
+const SHAN_KONG: Record<string, string> = { 子: '乙卯己未癸亥', 丑: '甲寅戊午庚申', 寅: '辛亥甲辰戊申壬子', 卯: '壬子癸丑乙巳', 巳: '壬寅癸卯丙申戊戌乙未己亥', 午: '辛卯丁亥己丑', 未: '甲申戊子庚寅', 申: '乙亥己卯庚辰甲戌戊寅壬午', 酉: '丙子丁丑辛巳', 亥: '丙寅丁卯壬申乙丑己巳癸酉' };
+const FUTIAN: [string, string][] = [['甲己辛', '丙壬'], ['乙庚戊', '丁癸'], ['丙癸', '乙辛'], ['丁壬', '庚甲']];
+const GUANFU: Record<string, string> = { 申子辰: '亥', 亥卯未: '寅', 寅午戌: '巳', 巳酉丑: '申' };
+const HUANJIA: Record<string, string> = { 乾: '甲', 坤: '乙', 艮: '丙', 巽: '辛', 震: '庚', 兑: '丁', 离: '壬', 坎: '癸' };
+function tip28(shan: string, f: DayFacts, yy: number): (string | false)[] {
+  const sz = SHAN_ZHI[shan];
+  const wh = wuhuangGong(yy);
+  return [
+    GONG[shan] === wh && LISHI[f.yearZhi] === wh && '五黄会力士',
+    '卯子酉午'[ZHI.indexOf(f.yearZhi) % 4] === shan && '炙退',
+    !!SHAN_KONG[shan]?.match(/../g)!.includes(f.ganzhi) && '山命贵空禄空财空',
+    daoShan(f.monthGanzhi, shan)[1] === sz && '宅长煞',
+    FUTIAN.some(([g, s]) => g.includes(f.yearGan) && s.includes(shan)) && '浮天空亡',
+    GUANFU[Object.keys(GUANFU).find((k) => k.includes(f.yearZhi))!] === sz && '飞天官符',
+    daoShan(f.monthGanzhi, shan) === f.yearGanzhi && '太岁煞',
+    daoShan(f.yearGanzhi, shan) === f.monthGanzhi && '月建煞',
+    ZHI[(ZHI.indexOf(f.yearZhi) + 2) % 12] === sz && '丧门',
+    KE[WX_GAN[f.gan]] === WX_GAN[daoShan(f.monthGanzhi, shan)[0]] && '外犯内',
+    daoShan(f.ganzhi, shan)[0] === HUANJIA[GONG[shan]] && '飞吊还家',
+  ];
+}
+/** 《地理铅弹子砂水要诀》二十四山所喜干支（纳甲、禄、贵、合、印、比旺；书页 397–414）。 */
+const XIGAN: Record<string, string> = { 壬: '壬午丙午甲午壬申壬子丁亥辛亥癸亥丁卯辛卯癸卯丁巳辛巳癸巳丁酉辛酉癸酉', 子: '戊子戊申癸亥癸巳癸丑辛巳丁巳丙子庚子辛丑壬申庚申壬子', 癸: '戊子壬子丙子庚子丁卯癸卯丁巳癸巳戊申戊午庚申庚午癸亥', 丑: '丁酉丁巳丁亥丁丑甲子甲申戊子戊申丙子丙申壬子壬申己酉己亥己巳丙辰戊辰己丑', 艮: '丙午丙辰丙子丙戌丙申丁巳辛巳乙巳癸巳己巳辛酉辛亥乙亥乙酉丁酉丁亥丁丑辛未辛丑乙丑乙未丁未癸酉癸亥戊辰戊戌戊子戊午己未己丑', 寅: '壬寅己未己丑己卯己亥癸亥乙亥癸未癸丑癸卯甲戌壬子甲寅乙卯', 甲: '甲寅甲辰甲子戊寅己未癸未乙未辛未己丑癸丑乙丑辛丑己亥己卯壬子癸亥癸卯乙卯', 卯: '庚戌庚寅乙丑己丑癸丑乙未己未癸未戊戌甲戌乙亥癸亥己亥壬戌癸卯甲寅乙卯', 乙: '乙亥乙未乙丑庚申戊申甲申壬申庚子戊子甲子壬子庚寅庚午癸亥壬寅壬午甲寅乙卯', 辰: '戊辰戊午戊申戊子丁巳己巳癸巳庚子癸丑癸未丁丑丁未己丑己未庚申癸酉己酉丁酉丙午丁亥', 巽: '辛卯辛亥辛未辛丑乙卯癸卯丙午丙寅戊午戊寅壬午壬寅甲午甲寅壬子壬申甲申丙申甲子丙子丙辰癸亥乙亥', 巳: '丁酉丁巳丁卯甲午丙午庚午辛巳乙酉辛酉丙申甲申庚申乙巳乙卯', 丙: '丙寅丙午丙申乙巳辛巳丁巳辛酉乙酉丁酉辛亥乙亥丁亥辛卯乙卯', 午: '壬午壬申壬寅己酉己巳乙卯丁卯辛卯乙巳丁巳辛巳丙申甲申庚申辛酉丁酉丁未辛未己未甲寅丙寅庚寅甲午丙午', 丁: '丁酉丁巳丁卯丁亥壬午甲午丙午庚午辛亥辛酉壬申壬寅甲寅甲申辛巳', 未: '庚午庚辰庚申丙午甲午壬午乙未己未癸未丙申壬申戊申癸卯辛卯己卯丁卯癸亥己亥辛亥丁巳丙辰己巳戊午戊辰', 坤: '乙巳乙未乙亥乙丑庚午壬午丙午甲午戊申丙申甲申壬申戊子庚子壬子甲子庚申庚辰丁巳丙子丙辰戊辰戊戌戊午己巳己未', 申: '戊子戊申戊午癸巳己巳乙巳庚子甲子癸未乙未己未辛未癸丑乙丑己丑辛丑辛巳癸卯乙卯己卯辛卯戊辰戊戌庚申辛酉', 庚: '乙卯辛卯己丑乙丑辛丑乙未己未辛未乙酉己卯己酉庚申辛酉', 酉: '丁酉丁未丁丑丁亥丙午甲午壬午庚午丙寅壬寅甲寅庚寅辛亥辛酉戊辰庚辰甲辰丙辰戊申戊午戊寅庚申', 辛: '辛卯辛丑辛未辛亥戊午庚午甲午丙午戊寅庚寅甲寅丙寅丙辰丙申戊辰戊申庚申', 戌: '壬午壬申壬子壬寅丁亥癸亥己亥丁巳癸巳己巳丁卯癸卯己卯戊午戊寅丙午戊戌戊子', 乾: '甲寅甲辰甲申甲戌甲子壬申壬寅壬戌壬辰庚寅戊寅丁亥己亥乙亥辛亥己未乙未癸未辛未己丑乙丑癸丑辛丑丁巳己巳乙巳辛巳丁卯己卯乙卯辛卯己酉庚申辛酉', 亥: '庚寅庚子庚午辛亥丁亥癸亥辛卯丁卯癸卯壬寅丙寅甲寅辛酉壬子丙子' };
 /** 某日某事的相主扶山。ming：本命生年干支（婚嫁传女命）。 */
 export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, ming0?: string, ui?: EventId): XiangzhuResult {
   const cls = classOf(event, zhu);
@@ -286,7 +311,10 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       if (f.gan === mg && chong(f.zhi, mz)) r.notes.push(`天比地冲（${f.ganzhi}对${ming}）：《协纪》忌，《永吉》以为不必忌`);
       if (REN[mg] === f.zhi) r.minor.push(`本命羊刃日（${mg}命刃在${f.zhi}）`);
       // 1.31.0（D-0027 第 4 条）：维持降一等，另说一句两说
-      if (REN[mg] === f.zhi) r.notes.push('两说：羊刃日《协纪》《选择求真》都忌，等级照此算；《剋择讲义》说年月日时两字全见才犯，单见可化');
+      // 1.32.0（D-0028 Q66）：阴干羊刃三说并列（维持「禄后一位」），等级不变
+      if (REN[mg] === f.zhi) r.notes.push(`两说：羊刃日《协纪》《选择求真》都忌，等级照此算；《剋择讲义》说年月日时两字全见才犯，单见可化${'乙丁己辛癸'.includes(mg) ? '。阴干的羊刃各书排法不一：这里照《协纪》（乙在辰、丁己在未、辛在戌、癸在丑）；另有书取乙寅、丁己巳、辛申、癸亥，也有书说阴干没有羊刃' : ''}`);
+      // 1.32.0（D-0028 Q65）：庚年生的贵人维持丑、未，另一说寅、午只提醒
+      if (mg === '庚' && '寅午'.includes(f.zhi)) r.notes.push(`两说：庚年生的人的贵人，这里照《协纪》《六壬大全》取丑、未；另有书取寅、午，照那一说这天（${f.zhi}日）是贵人日，只提醒`);
       if (SISHA[mz] === f.zhi) r.minor.push(`本命天罡四煞（${mz}命忌${f.zhi}日）`);
       if (xunKong(ming).includes(f.zhi)) r.minor.push(`本命旬空日（${ming}旬空${xunKong(ming)}）`);
       if (chong(monthZhi, mz)) r.notes.push(`月建${monthZhi}冲本命${mz}（较日冲为轻）`);
@@ -334,6 +362,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       // 月家三煞（1.21.0，D-0019 第 7 条）：竖造、安葬坐山逢之不选。《协纪》卷六：月三煞为月建三合之冲三支，伏兵、大祸月家弗论
       const ys = YUE_SANSHA[Object.keys(YUE_SANSHA).find((k) => k.includes(monthZhi))!];
       if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.veto.push(`房子坐向（${shan}山）本月逢月三煞（${monthZhi}月三煞在${ys}）`);
+      // 1.32.0（D-0028 Q81）：补反方
+      if (YUE_SANSHA_EV.has(event) && ys.includes(shan)) r.notes.push('两说：月家三煞这里照《协纪辨方书》不选；《天元乌兔经》引《永吉通书》说三煞只有年家才有，月家三煞不必论');
       // 1.29.0（D-0025 第 3 点，R-YXJ-1S0-003）：四维山（艮巽坤乾）兼向一侧逢三煞——选了兼向的不选；只定到大方向的提醒请师傅定兼向（《剋择讲义》书页 643 等、《永吉》卷八）
       if (SIWEI_JIAN[shan]) {
         const sanSha = KS[f.yearGanzhi].三煞;
@@ -350,7 +380,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       // 1.29.0（D-0025 第 16 点，R-YXJ-1S0-016）：坟和房子的坐向专忌，填了坐向才提醒（不改等级）
       r.notes.push(...zuoxiangNotes(event, shan, zhu.jian, f, cls === '葬事' ? zhu.wang : undefined));
       // fix14 K18：只写这天实际只降一等的那几条（新安葬逢年克是不选，不在「稍有不利」里）
-      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利${'乾亥酉丁'.includes(shan) && nian.some((x) => soft(x) && /^年克/.test(x)) ? '；坐乾亥兑丁的年克冬至起换用新山运' : ''}`);
+      if (nian.some(soft)) r.notes.push(`${nian.filter(soft).map((x) => x.replace(/（.*$/, '')).join('、')}：《协纪》《罗经解定》照用，但《协纪》说古课犯者甚多、可化克为生、阴府各从其旺可制；《选择求真》以年克为可删，《铅弹子》以为不足信。故只算稍有不利${'乾亥酉丁'.includes(shan) && nian.some((x) => soft(x) && /^年克/.test(x)) ? '；坐乾亥兑丁的年克冬至起换用新山运' : ''}${nian.some((x) => soft(x) && /^年克/.test(x)) ? '。《罗经解定》说年克应在家长，家中没有家长的古书说不忌' : ''}${nian.some((x) => soft(x) && /^阴府/.test(x)) ? '。《造命千金歌》注把阴府列为不可轻试，比这里严' : ''}；《地理辨正疏》一派不取这些年月拘忌`);
       // 辰戌丑未山不甚忌冲（《造命宗镜集》¶5005、《协纪》）：月、日冲只提醒，岁破仍否决（D-0012 W3）
       const ku = SIKU.includes(sz);
       if (chong(monthZhi, sz)) (ku ? r.notes : r.veto).push(`本月月建${monthZhi}冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);
@@ -380,8 +410,12 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
         // Q09、Q11、Q12、Q19、Q70：只提醒
         const tip = [WUJI[f.yearGan].includes(sz) && '戊己杀', event === 'xiuzao' && xiaoerGong(f) === GONG[shan] && '小儿杀',
           (guaOf(YINFU[f.monthGanzhi[0]]).includes(shan) || guaOf(YINFU[f.gan]).includes(shan)) && '正阴符（月、日）',
-          MAQIAN[f.yearZhi] === SHAN24[(SHAN24.indexOf(shan) + 12) % 24] && '马前六害占向', !!LIGUANG[shan] && [f.yearZhi, f.monthZhi, f.zhi].some((z) => LIGUANG[shan].includes(z)) && '李广箭'].filter(Boolean);
+          MAQIAN[f.yearZhi] === SHAN24[(SHAN24.indexOf(shan) + 12) % 24] && '马前六害占向', !!LIGUANG[shan] && [f.yearZhi, f.monthZhi, f.zhi].some((z) => LIGUANG[shan].includes(z)) && '李广箭',
+          // 1.32.0（D-0028 Q54、Q74 第 2 条、Q76、Q77 补落）：只提醒
+          ...tip28(shan, f, yy)].filter(Boolean);
         if (tip.length) r.notes.push(`坐山另有${tip.join('、')}：只提醒`);
+        // Q77 C24：坐山所喜干支（《地理铅弹子砂水要诀》），只提醒、不加分
+        if (XIGAN[shan]?.match(/../g)!.includes(f.ganzhi)) r.notes.push(`坐山所喜：${f.ganzhi}日是坐${shan}山所喜的干支（《地理铅弹子砂水要诀》），只提醒`);
       }
       const before = r.good.length;
       // 山向喜三合，六合轻（同上）

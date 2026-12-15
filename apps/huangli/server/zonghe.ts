@@ -195,7 +195,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     ...b050Why(b5),
     ...d28,
     ...bm.notes.map((n) => `${B050_BOOK}：${n}（只提醒）`),
-    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
+    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪，《诹吉便览》也说不经）'] : []),
     ...(heldUp ? [WANG_NO_UP] : []),
     ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),
     // 1.27.0（D-0023 第 1 点）：不算的百事忌写明（只提醒）

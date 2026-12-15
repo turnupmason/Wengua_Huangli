@@ -664,14 +664,14 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         return <ZlItem s={gl.length ? { ...s, note: `${s.note ?? ''}其中${gl.join('；')}。` } : s} flat />;
       })()}
       <details className="zl-item zl-group">
-        <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>紫白九星、金符九星、值日星宿、旺相、臞仙吉凶日</summary>
+        <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>紫白九星、金符九星、值日星宿、宝义制伐、旺相、臞仙吉凶日</summary>
         <div className="zl-body">
           {/* 各书各说，和上面的宜忌、黄黑道常不一致（第三轮 A-03） */}
           {/* 原话吓人的先打招呼（第四轮 H-07：「一年内家人离散」「只宜安葬」） */}
           <p className="zl-explain">几部古书各自的说法，好坏常不一致；办事看上面的宜忌和时辰。原话常说得很重，是旧时的口气，不是说这天会出事。</p>
           {items(['zibai'])}
           {jinfu && <ZlItem s={jinfu} />}
-          {items(['qinxing'])}
+          {items(['qinxing', 'baoyi'])}
           {wang && <ZlItem s={wang} />}
           {/* 第六轮 H-42：「凶，宜回避」先说是老说法 */}
           {by('zhuyue') && <ZlItem s={{ ...by('zhuyue')!, now: by('zhuyue')!.now.replace(/，?凶，宜回避/, '，老说法算凶、宜回避') }} />}

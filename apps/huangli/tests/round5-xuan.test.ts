@@ -99,7 +99,7 @@ describe('说法', () => {
     const bad = plainZonghe(z).bad;
     // 第六轮 F-03、F-07：说短，不说「主劫夺」「偏重的一等」
     expect(bad[0]).toBe('排序参考：碰上一个较轻的凶神（劫煞，「三煞」之一），只管同样等级的日子里谁先谁后，等级不变'); // fix16 B3-02
-    expect(bad[1]).toBe('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》认为不可靠），按老规矩降一等');
+    expect(bad[1]).toBe('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等');
   });
   it('F-09：「一定要这个月办」里杨公忌只说一次', () => {
     const d = { date: '2026-12-29', level: '忌', reasons: [], cautions: [], ji: ['杨公忌日'], lunarLabel: '', ganzhi: '甲子', jianchu: '建', zonghe: { tier: '凶', key: [0], yes: ['a', 'b'], no: ['玉匣记'], why: ['x', '杨公忌日，降一等'] } } as unknown as AlmanacJudgedData;
