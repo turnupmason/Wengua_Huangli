@@ -1,0 +1,84 @@
+/**
+ * 按事看吉日专题页（server/zeri.ts，官网 /huangli/zeri/…）：内容与 App 免费预告同一个函数，不多给会员内容；
+ * 繁体页、hreflang、站点地图；页面不出现规则集名称、版本号等内部字样。
+ */
+import { describe, expect, it } from 'vitest';
+import { EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, RULESET } from '../src/domain/almanacShared';
+import { teaserOf } from '../server/almanac';
+import { beijingToday, zeriPage, zeriSitemap } from '../server/zeri';
+
+const NOW = new Date('2026-12-14T20:00:00Z'); // 北京时间 12 月 15 日凌晨
+const text = (html: string) => html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+describe('按事看吉日专题页', () => {
+  it('按北京时间算今天', () => expect(beijingToday(NOW)).toBe('2026-12-15'));
+
+  it('搬家：三个月各给最好（或可考虑）的一天，与免费预告同一天，链到 App 对应月份', () => {
+    const { status, html } = zeriPage('/zeri/banjia', false, NOW);
+    expect(status).toBe(200);
+    const t = text(html);
+    for (const [m, from] of [['2026-12', '2026-12-15'], ['2027-01', null], ['2027-02', null]] as const) {
+      const best = teaserOf(m, 'banjia', undefined, from).best!;
+      expect(t).toContain(`${Number(best.date.slice(5, 7))}月${Number(best.date.slice(8))}日`);
+      expect(html).toContain(`/huangli/app/#/pick?e=banjia&amp;m=${m}`.replace('&amp;', '&'));
+    }
+    expect(t).toContain('今天（12月15日，周二）');
+    expect(html).toContain('<link rel="canonical" href="https://wengualabs.com/huangli/zeri/banjia">');
+    expect(html).toContain('hreflang="zh-Hant" href="https://wengualabs.com/huangli/zeri/banjia?lang=zh-Hant"');
+    expect(html).toMatch(/<title>搬家入宅吉日：2026年12月到2027年2月哪天好/);
+  });
+
+  it('不给会员内容、不露内部字样', () => {
+    for (const id of ['banjia', 'anzang', 'manyue', 'kaiye']) {
+      const t = text(zeriPage(`/zeri/${id}`, false, NOW).html);
+      expect(t).not.toContain(RULESET.version);
+      expect(t).not.toMatch(/yuxiaji|规则集|底本待核|审定/);
+      expect(t).not.toMatch(/推荐时辰：|宜时|吉时：/); // 时辰留给会员
+    }
+  });
+
+  it('婚嫁不先列日子，引到 App 选两人生肖', () => {
+    const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
+    expect(t).toContain('结婚要先选两位新人的生肖');
+    expect(t).not.toContain('最好的一天：');
+  });
+
+  it('丧事按最近能用排，写明更早的为什么排后', () => {
+    const t = text(zeriPage('/zeri/anzang', false, NOW).html);
+    expect(t).toContain('可优先考虑');
+    expect(t).toContain('这个月能用的日子');
+  });
+
+  it('繁体页：整页转繁，切换链接写「简体」，站内链接带 ?lang=zh-Hant', () => {
+    const { html } = zeriPage('/zeri/banjia', true, NOW);
+    expect(html).toContain('<html lang="zh-Hant">');
+    expect(html).toContain('>简体</a>');
+    expect(text(html)).toContain('搬進新家');
+    expect(html).toContain('href="/huangli/zeri/?lang=zh-Hant"');
+    expect(html).toContain('href="/huangli/?lang=zh-Hant#method"');
+    expect(html).toContain('<link rel="canonical" href="https://wengualabs.com/huangli/zeri/banjia?lang=zh-Hant">');
+  });
+
+  it('目录页列出全部可选的事；隐藏的、不认识的回 404 且不收录', () => {
+    const { status, html } = zeriPage('/zeri/', false, NOW);
+    expect(status).toBe(200);
+    expect((html.match(/href="\/huangli\/zeri\/[a-z]+"/g) ?? []).length).toBe(PICK_COUNT);
+    for (const bad of ['/zeri/jiaoniu', '/zeri/nope']) {
+      const r = zeriPage(bad, false, NOW);
+      expect(r.status).toBe(404);
+      expect(r.html).toContain('noindex');
+    }
+  });
+
+  // 一件事一条：整个 112 页放在一条里会长时间占住测试进程，机器忙时 vitest 报「Timeout calling onTaskUpdate」
+  const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
+  it.each(shown.map((e) => e.id))('%s 能出页', (id) => {
+    expect(zeriPage(`/zeri/${id}`, false, NOW).status).toBe(200);
+  });
+
+  it('站点地图一页不少', () => {
+    const xml = zeriSitemap();
+    expect((xml.match(/<loc>/g) ?? []).length).toBe(shown.length + 1);
+    expect(xml).not.toContain('jiaoniu');
+  });
+});

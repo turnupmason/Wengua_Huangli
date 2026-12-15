@@ -1,5 +1,14 @@
 # 交接（HANDOFF）
 
+## 2026-12-14 · 按事看吉日专题页（claude/zeri-pages，上一个已知提交 cc4dfa7）
+
+- 起因：创始人拿来一份官网与推广方案，问哪些值得做；定下先做「按事看吉日」专题页、介绍页补问答与繁体地址、发帖稿（https 跳转创始人自己在 Cloudflare 打开「Always Use HTTPS」）。改动见 CHANGELOG 同日条目。
+- 上线顺序：**先合本仓库**（黄历 Worker 有了 `/zeri/*`），再合官网仓库分支 `claude/huangli-zeri`（worker.js 转发 `/huangli/zeri*`、robots.txt 列专题页站点地图、sitemap.xml 加目录页、介绍页同步）。反过来的话 `/huangli/zeri/` 会落到网页版首页。
+- 专题页只给免费那一层；放多少由创始人定（`server/zeri.ts` 文件头）。改了免费预告的口径，这里自动跟着变。
+- 改了专题页文字或样式：跑 `node e2e/zeri-scan.cjs <网址>/huangli` 应为 0；`tests/zeri-pages.test.ts` 管内容与不露内部字样。
+- 没做：Google Search Console 验证与提交站点地图（要创始人的 Google 账号）；访问统计（要定用哪家并改隐私说明）；节气页、日期页（判断为暂不值得）。
+
+
 ## 2026-12-14 · 交互逻辑全面自查、介绍页文案（claude/ui-polish-4，上一个已知提交 5091416）
 
 - 起因：创始人发现今日「常看 → 编辑」删加事项后关不上，要求「所有逻辑要检查」。改动见 CHANGELOG 同日条目。

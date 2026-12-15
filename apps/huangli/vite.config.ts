@@ -55,6 +55,19 @@ function almanacApi(mode: string): Plugin {
       const safe = (h: Mw) => (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (e?: unknown) => void) => void h(req, res, next).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
       server.middlewares.use('/api/almanac', safe(handler));
       server.middlewares.use('/api/entitlement', safe(handler));
+      // 按事看吉日专题页（官网 /huangli/zeri/…）：开发时 /zeri/… 与 /huangli/zeri/… 都能打开，同 worker/index.ts
+      const zeri: Mw = async (req, res) => {
+        const { zeriPage, zeriSitemap } = (await server.ssrLoadModule('/server/zeri.ts')) as typeof import('./server/zeri');
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
+        const path = url.pathname.replace(/^\/huangli/, '');
+        if (path === '/zeri/sitemap.xml') { res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(zeriSitemap()); return; }
+        const { status, html } = zeriPage(path, url.searchParams.get('lang') === 'zh-Hant');
+        res.statusCode = status;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(html);
+      };
+      server.middlewares.use('/zeri', safe(zeri));
+      server.middlewares.use('/huangli/zeri', safe(zeri));
       // iOS 模拟器真 Safari 量首屏（e2e/ios-sim-shots.sh；safaridriver 在云端连不上模拟器）：页面带 ?fold= 时把量得的位置发回这里，
       // 只在设了 HUANGLI_FOLD_OUT 的开发服务器上收，写一行到那个文件；构建产物里没有这段
       const foldOut = process.env.HUANGLI_FOLD_OUT;
