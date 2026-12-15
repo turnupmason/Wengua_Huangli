@@ -1,0 +1,1385 @@
+{
+ "_source": "蔣國編注《地理正宗》上冊（卷一至卷四），上海文明書局石印本扫描 PDF 153 页（台账 B049，交付文件名「地理辨正疏.pdf」）",
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "sha256": "d25a0dbdd6a490768c3a872f7d32f475b690ca70ee78a76eb98c6c324ba1f11f",
+ "bytes": 12804722,
+ "pages": [
+  {
+   "pdf": 1,
+   "banxin": null,
+   "bu": null,
+   "ye": null,
+   "pian": "封面（地理正宗 上冊；上海文明書局印行）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 2,
+   "banxin": null,
+   "bu": null,
+   "ye": null,
+   "pian": "扉頁（花飾）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 3,
+   "banxin": "序　一",
+   "bu": "序",
+   "ye": 1,
+   "pian": "朱紹曾序",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 4,
+   "banxin": "序　二",
+   "bu": "序",
+   "ye": 2,
+   "pian": "蔣國地理正宗序",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 5,
+   "banxin": "目錄　一",
+   "bu": "目錄",
+   "ye": 1,
+   "pian": "目錄（十二卷六部）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 6,
+   "banxin": "目錄　二",
+   "bu": "目錄",
+   "ye": 2,
+   "pian": "目錄（十二卷六部）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 7,
+   "banxin": "目錄　三",
+   "bu": "目錄",
+   "ye": 3,
+   "pian": "目錄（十二卷六部）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 8,
+   "banxin": "目錄　四",
+   "bu": "目錄",
+   "ye": 4,
+   "pian": "目錄（十二卷六部）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 9,
+   "banxin": "卷一　一部小敍　一",
+   "bu": "卷一　一部小敍",
+   "ye": 1,
+   "pian": "一部小敍（蔣國）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 10,
+   "banxin": "卷一　一部小敍　二",
+   "bu": "卷一　一部小敍",
+   "ye": 2,
+   "pian": "一部小敍（蔣國）",
+   "status": "空白（只有版心）",
+   "zoom": false
+  },
+  {
+   "pdf": 11,
+   "banxin": "卷一　前圖　一",
+   "bu": "卷一　前圖",
+   "ye": 1,
+   "pian": "前圖：河圖、洛書",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 12,
+   "banxin": "卷一　前圖　二",
+   "bu": "卷一　前圖",
+   "ye": 2,
+   "pian": "前圖：先天八卦、後天八卦",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 13,
+   "banxin": "集前第一　三",
+   "bu": "集前第一",
+   "ye": 3,
+   "pian": "附錄地理辨正前序（蔣平階）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 14,
+   "banxin": "集前第一　四",
+   "bu": "集前第一",
+   "ye": 4,
+   "pian": "附錄地理辨正後序（蔣平階）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 15,
+   "banxin": "集前第一　五",
+   "bu": "集前第一",
+   "ye": 5,
+   "pian": "附錄天元九略序（周六松）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 16,
+   "banxin": "集前第一　六",
+   "bu": "集前第一",
+   "ye": 6,
+   "pian": "附錄天元九略序（周六松）",
+   "status": "空白（只有版心）",
+   "zoom": false
+  },
+  {
+   "pdf": 17,
+   "banxin": "卷一　一",
+   "bu": "卷一",
+   "ye": 1,
+   "pian": "青囊經上卷化始",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 18,
+   "banxin": "卷一　二",
+   "bu": "卷一",
+   "ye": 2,
+   "pian": "青囊經上卷化始",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 19,
+   "banxin": "卷一　三",
+   "bu": "卷一",
+   "ye": 3,
+   "pian": "青囊經上卷化始",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 20,
+   "banxin": "卷一　四",
+   "bu": "卷一",
+   "ye": 4,
+   "pian": "青囊經上卷化始",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 21,
+   "banxin": "卷一　五",
+   "bu": "卷一",
+   "ye": 5,
+   "pian": "青囊經中卷化機",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 22,
+   "banxin": "卷一　六",
+   "bu": "卷一",
+   "ye": 6,
+   "pian": "青囊經中卷化機",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 23,
+   "banxin": "卷一　七",
+   "bu": "卷一",
+   "ye": 7,
+   "pian": "青囊經下卷化成（終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 24,
+   "banxin": "卷一　八",
+   "bu": "卷一",
+   "ye": 8,
+   "pian": "青囊經下卷化成（終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 25,
+   "banxin": "集前第二　一",
+   "bu": "集前第二",
+   "ye": 1,
+   "pian": "河圖說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 26,
+   "banxin": "集前第二　二",
+   "bu": "集前第二",
+   "ye": 2,
+   "pian": "河圖說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 27,
+   "banxin": "集前第二　三",
+   "bu": "集前第二",
+   "ye": 3,
+   "pian": "洛書說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 28,
+   "banxin": "集前第二　四",
+   "bu": "集前第二",
+   "ye": 4,
+   "pian": "洛書說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 29,
+   "banxin": "集前第二　五",
+   "bu": "集前第二",
+   "ye": 5,
+   "pian": "畫卦說",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 30,
+   "banxin": "集前第二　六",
+   "bu": "集前第二",
+   "ye": 6,
+   "pian": "畫卦說",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 31,
+   "banxin": "集前第二　七",
+   "bu": "集前第二",
+   "ye": 7,
+   "pian": "先天說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 32,
+   "banxin": "集前第二　八",
+   "bu": "集前第二",
+   "ye": 8,
+   "pian": "先天說",
+   "status": "空白（只有版心）",
+   "zoom": false
+  },
+  {
+   "pdf": 33,
+   "banxin": "集前第二　九",
+   "bu": "集前第二",
+   "ye": 9,
+   "pian": "後天說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 34,
+   "banxin": "集前第二　一〇",
+   "bu": "集前第二",
+   "ye": 10,
+   "pian": "後天說",
+   "status": "空白（只有版心）",
+   "zoom": false
+  },
+  {
+   "pdf": 35,
+   "banxin": "集前第二　一一",
+   "bu": "集前第二",
+   "ye": 11,
+   "pian": "重卦說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 36,
+   "banxin": "集前第二　一二",
+   "bu": "集前第二",
+   "ye": 12,
+   "pian": "重卦說",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 37,
+   "banxin": "卷二　一",
+   "bu": "卷二",
+   "ye": 1,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 38,
+   "banxin": "卷二　二",
+   "bu": "卷二",
+   "ye": 2,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 39,
+   "banxin": "卷二　三",
+   "bu": "卷二",
+   "ye": 3,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 40,
+   "banxin": "卷二　四",
+   "bu": "卷二",
+   "ye": 4,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 41,
+   "banxin": "卷二　五",
+   "bu": "卷二",
+   "ye": 5,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 42,
+   "banxin": "卷二　六",
+   "bu": "卷二",
+   "ye": 6,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 43,
+   "banxin": "卷二　七",
+   "bu": "卷二",
+   "ye": 7,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 44,
+   "banxin": "卷二　八",
+   "bu": "卷二",
+   "ye": 8,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 45,
+   "banxin": "卷二　九",
+   "bu": "卷二",
+   "ye": 9,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 46,
+   "banxin": "卷二　一〇",
+   "bu": "卷二",
+   "ye": 10,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 47,
+   "banxin": "卷二　一一",
+   "bu": "卷二",
+   "ye": 11,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 48,
+   "banxin": "卷二　一二",
+   "bu": "卷二",
+   "ye": 12,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 49,
+   "banxin": "卷二　一三",
+   "bu": "卷二",
+   "ye": 13,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 50,
+   "banxin": "卷二　一四",
+   "bu": "卷二",
+   "ye": 14,
+   "pian": "葬書（郭璞撰，蔣國註；卷二終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 51,
+   "banxin": "卷三　二部小敍　一",
+   "bu": "卷三　二部小敍",
+   "ye": 1,
+   "pian": "二部小敍（蔣國）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 52,
+   "banxin": "卷三　二部小敍　二",
+   "bu": "卷三　二部小敍",
+   "ye": 2,
+   "pian": "二部小敍（蔣國）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 53,
+   "banxin": "卷三　前圖　一",
+   "bu": "卷三　前圖",
+   "ye": 1,
+   "pian": "撼龍九星圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 54,
+   "banxin": "卷三　前圖　二",
+   "bu": "卷三　前圖",
+   "ye": 2,
+   "pian": "撼龍九星圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 55,
+   "banxin": "卷三　前圖　三",
+   "bu": "卷三　前圖",
+   "ye": 3,
+   "pian": "撼龍九星圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 56,
+   "banxin": "卷三　前圖　四",
+   "bu": "卷三　前圖",
+   "ye": 4,
+   "pian": "撼龍九星圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 57,
+   "banxin": "集前第三　一",
+   "bu": "集前第三",
+   "ye": 1,
+   "pian": "諸家五行二十五條",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 58,
+   "banxin": "集前第三　二",
+   "bu": "集前第三",
+   "ye": 2,
+   "pian": "諸家五行二十五條",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 59,
+   "banxin": "集前第三　三",
+   "bu": "集前第三",
+   "ye": 3,
+   "pian": "諸家五行二十五條",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 60,
+   "banxin": "集前第三　四",
+   "bu": "集前第三",
+   "ye": 4,
+   "pian": "諸家五行二十五條",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 61,
+   "banxin": "集前第三　五",
+   "bu": "集前第三",
+   "ye": 5,
+   "pian": "諸家五行二十五條",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 62,
+   "banxin": "集前第三　六",
+   "bu": "集前第三",
+   "ye": 6,
+   "pian": "諸家五行二十五條",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 63,
+   "banxin": "集前第三　七",
+   "bu": "集前第三",
+   "ye": 7,
+   "pian": "本部補論十二條（p066 補白版畫）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 64,
+   "banxin": "集前第三　八",
+   "bu": "集前第三",
+   "ye": 8,
+   "pian": "本部補論十二條（p066 補白版畫）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 65,
+   "banxin": "集前第三　九",
+   "bu": "集前第三",
+   "ye": 9,
+   "pian": "本部補論十二條（p066 補白版畫）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 66,
+   "banxin": "集前第三　一〇",
+   "bu": "集前第三",
+   "ye": 10,
+   "pian": "本部補論十二條（p066 補白版畫）",
+   "status": "图",
+   "zoom": false
+  },
+  {
+   "pdf": 67,
+   "banxin": "卷三　一",
+   "bu": "卷三",
+   "ye": 1,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 68,
+   "banxin": "卷三　二",
+   "bu": "卷三",
+   "ye": 2,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 69,
+   "banxin": "卷三　三",
+   "bu": "卷三",
+   "ye": 3,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 70,
+   "banxin": "卷三　四",
+   "bu": "卷三",
+   "ye": 4,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 71,
+   "banxin": "卷三　五",
+   "bu": "卷三",
+   "ye": 5,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 72,
+   "banxin": "卷三　六",
+   "bu": "卷三",
+   "ye": 6,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 73,
+   "banxin": "卷三　七",
+   "bu": "卷三",
+   "ye": 7,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 74,
+   "banxin": "卷三　八",
+   "bu": "卷三",
+   "ye": 8,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 75,
+   "banxin": "卷三　九",
+   "bu": "卷三",
+   "ye": 9,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 76,
+   "banxin": "卷三　一〇",
+   "bu": "卷三",
+   "ye": 10,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 77,
+   "banxin": "卷三　一一",
+   "bu": "卷三",
+   "ye": 11,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 78,
+   "banxin": "卷三　一二",
+   "bu": "卷三",
+   "ye": 12,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 79,
+   "banxin": "卷三　一三",
+   "bu": "卷三",
+   "ye": 13,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 80,
+   "banxin": "卷三　一四",
+   "bu": "卷三",
+   "ye": 14,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 81,
+   "banxin": "卷三　一五",
+   "bu": "卷三",
+   "ye": 15,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 82,
+   "banxin": "卷三　一六",
+   "bu": "卷三",
+   "ye": 16,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 83,
+   "banxin": "卷三　一七",
+   "bu": "卷三",
+   "ye": 17,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 84,
+   "banxin": "卷三　一八",
+   "bu": "卷三",
+   "ye": 18,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 85,
+   "banxin": "卷三　一九",
+   "bu": "卷三",
+   "ye": 19,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 86,
+   "banxin": "卷三　二〇",
+   "bu": "卷三",
+   "ye": 20,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 87,
+   "banxin": "卷三　二一",
+   "bu": "卷三",
+   "ye": 21,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 88,
+   "banxin": "卷三　二二",
+   "bu": "卷三",
+   "ye": 22,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 89,
+   "banxin": "卷三　二三",
+   "bu": "卷三",
+   "ye": 23,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 90,
+   "banxin": "卷三　二四",
+   "bu": "卷三",
+   "ye": 24,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 91,
+   "banxin": "卷三　二五",
+   "bu": "卷三",
+   "ye": 25,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 92,
+   "banxin": "卷三　二六",
+   "bu": "卷三",
+   "ye": 26,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 93,
+   "banxin": "卷三　二七",
+   "bu": "卷三",
+   "ye": 27,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 94,
+   "banxin": "卷三　二八",
+   "bu": "卷三",
+   "ye": 28,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 95,
+   "banxin": "卷三　二九",
+   "bu": "卷三",
+   "ye": 29,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 96,
+   "banxin": "卷三　三〇",
+   "bu": "卷三",
+   "ye": 30,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 97,
+   "banxin": "卷三　三一",
+   "bu": "卷三",
+   "ye": 31,
+   "pian": "撼龍經（統論、垣局、九星、官鬼、變穴）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 98,
+   "banxin": "卷三　三二",
+   "bu": "卷三",
+   "ye": 32,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 99,
+   "banxin": "卷三　三三",
+   "bu": "卷三",
+   "ye": 33,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 100,
+   "banxin": "卷三　三四",
+   "bu": "卷三",
+   "ye": 34,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 101,
+   "banxin": "卷三　三五",
+   "bu": "卷三",
+   "ye": 35,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 102,
+   "banxin": "卷三　三六",
+   "bu": "卷三",
+   "ye": 36,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 103,
+   "banxin": "卷三　三七",
+   "bu": "卷三",
+   "ye": 37,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 104,
+   "banxin": "卷三　三八",
+   "bu": "卷三",
+   "ye": 38,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 105,
+   "banxin": "卷三　三九",
+   "bu": "卷三",
+   "ye": 39,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 106,
+   "banxin": "卷三　四〇",
+   "bu": "卷三",
+   "ye": 40,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 107,
+   "banxin": "卷三　四一",
+   "bu": "卷三",
+   "ye": 41,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 108,
+   "banxin": "卷三　四二",
+   "bu": "卷三",
+   "ye": 42,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 109,
+   "banxin": "卷三　四三",
+   "bu": "卷三",
+   "ye": 43,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 110,
+   "banxin": "卷三　四四",
+   "bu": "卷三",
+   "ye": 44,
+   "pian": "疑龍經（序、上中下卷；卷三終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 111,
+   "banxin": "卷四　三部小敍　一",
+   "bu": "卷四　三部小敍",
+   "ye": 1,
+   "pian": "三部小敍（蔣國）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 112,
+   "banxin": "卷四　三部小敍　二",
+   "bu": "卷四　三部小敍",
+   "ye": 2,
+   "pian": "三部小敍（蔣國）",
+   "status": "空白（只有版心）",
+   "zoom": false
+  },
+  {
+   "pdf": 113,
+   "banxin": "卷四　前圖　一",
+   "bu": "卷四　前圖",
+   "ye": 1,
+   "pian": "前圖：歸厚錄中圖·枝幹",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 114,
+   "banxin": "卷四　前圖　二",
+   "bu": "卷四　前圖",
+   "ye": 2,
+   "pian": "前圖：衆枝特結、原隰、祔葬、陽基等",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 115,
+   "banxin": "卷四　前圖　三",
+   "bu": "卷四　前圖",
+   "ye": 3,
+   "pian": "前圖：附錄郭璞水鉗圖（首欄說明）",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 116,
+   "banxin": "卷四　前圖　四",
+   "bu": "卷四　前圖",
+   "ye": 4,
+   "pian": "前圖：星垣水龍圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 117,
+   "banxin": "卷四　前圖　五",
+   "bu": "卷四　前圖",
+   "ye": 5,
+   "pian": "前圖：星垣水龍圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 118,
+   "banxin": "卷四　前圖　六",
+   "bu": "卷四　前圖",
+   "ye": 6,
+   "pian": "前圖：星垣水龍圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 119,
+   "banxin": "卷四　前圖　七",
+   "bu": "卷四　前圖",
+   "ye": 7,
+   "pian": "前圖：星垣水龍圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 120,
+   "banxin": "卷四　前圖　八",
+   "bu": "卷四　前圖",
+   "ye": 8,
+   "pian": "前圖：星垣水龍圖",
+   "status": "图",
+   "zoom": true
+  },
+  {
+   "pdf": 121,
+   "banxin": "卷四　一",
+   "bu": "卷四",
+   "ye": 1,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 122,
+   "banxin": "卷四　二",
+   "bu": "卷四",
+   "ye": 2,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 123,
+   "banxin": "卷四　三",
+   "bu": "卷四",
+   "ye": 3,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 124,
+   "banxin": "卷四　四",
+   "bu": "卷四",
+   "ye": 4,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 125,
+   "banxin": "卷四　五",
+   "bu": "卷四",
+   "ye": 5,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 126,
+   "banxin": "卷四　六",
+   "bu": "卷四",
+   "ye": 6,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 127,
+   "banxin": "卷四　七",
+   "bu": "卷四",
+   "ye": 7,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 128,
+   "banxin": "卷四　八",
+   "bu": "卷四",
+   "ye": 8,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 129,
+   "banxin": "卷四　九",
+   "bu": "卷四",
+   "ye": 9,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 130,
+   "banxin": "卷四　一〇",
+   "bu": "卷四",
+   "ye": 10,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 131,
+   "banxin": "卷四　一一",
+   "bu": "卷四",
+   "ye": 11,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 132,
+   "banxin": "卷四　一二",
+   "bu": "卷四",
+   "ye": 12,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 133,
+   "banxin": "卷四　一三",
+   "bu": "卷四",
+   "ye": 13,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 134,
+   "banxin": "卷四　一四",
+   "bu": "卷四",
+   "ye": 14,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 135,
+   "banxin": "卷四　一五",
+   "bu": "卷四",
+   "ye": 15,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 136,
+   "banxin": "卷四　一六",
+   "bu": "卷四",
+   "ye": 16,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 137,
+   "banxin": "卷四　一七",
+   "bu": "卷四",
+   "ye": 17,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 138,
+   "banxin": "卷四　一八",
+   "bu": "卷四",
+   "ye": 18,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 139,
+   "banxin": "卷四　一九",
+   "bu": "卷四",
+   "ye": 19,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 140,
+   "banxin": "卷四　二〇",
+   "bu": "卷四",
+   "ye": 20,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 141,
+   "banxin": "卷四　二一",
+   "bu": "卷四",
+   "ye": 21,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 142,
+   "banxin": "卷四　二二",
+   "bu": "卷四",
+   "ye": 22,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 143,
+   "banxin": "卷四　二三",
+   "bu": "卷四",
+   "ye": 23,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 144,
+   "banxin": "卷四　二四",
+   "bu": "卷四",
+   "ye": 24,
+   "pian": "歸厚錄（化氣至祔葬十六章、黃白二氣、附辨中元餘氣）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 145,
+   "banxin": "卷四　二五",
+   "bu": "卷四",
+   "ye": 25,
+   "pian": "還元章、陽基章",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 146,
+   "banxin": "卷四　二六",
+   "bu": "卷四",
+   "ye": 26,
+   "pian": "陽基章",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 147,
+   "banxin": "卷四　二七",
+   "bu": "卷四",
+   "ye": 27,
+   "pian": "陽基章",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 148,
+   "banxin": "卷四　二八",
+   "bu": "卷四",
+   "ye": 28,
+   "pian": "陽基章",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 149,
+   "banxin": "卷四　二九",
+   "bu": "卷四",
+   "ye": 29,
+   "pian": "從厚錄上中下卷（卷四終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 150,
+   "banxin": "卷四　三〇",
+   "bu": "卷四",
+   "ye": 30,
+   "pian": "從厚錄上中下卷（卷四終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 151,
+   "banxin": "卷四　三一",
+   "bu": "卷四",
+   "ye": 31,
+   "pian": "從厚錄上中下卷（卷四終）",
+   "status": "已录",
+   "zoom": true
+  },
+  {
+   "pdf": 152,
+   "banxin": "卷四　三二",
+   "bu": "卷四",
+   "ye": 32,
+   "pian": "從厚錄上中下卷（卷四終）",
+   "status": "已录",
+   "zoom": false
+  },
+  {
+   "pdf": 153,
+   "banxin": null,
+   "bu": null,
+   "ye": null,
+   "pian": "末頁：出版者印記「文明」",
+   "status": "图",
+   "zoom": true
+  }
+ ]
+}

@@ -1,0 +1,980 @@
+# AI 录入整理；创始人 2026-12-06 授权默认审定；机读版 B087-chanwei-jiaokan.json；生成脚本 docs/sources/scripts/B087-滴天髓/mktxt.py
+# 滴天髓阐微（任铁樵增注）1947 大东书局本 × 电子本 校勘
+# chanwei＝扫描本读法（简体录出）；e＝电子本字；e_pos＝电子本全文（txt/B087-pdf.txt）字位；chu＝扫描本卷与书页。以扫描本为准。
+
+book：B087
+mark：AI 录入整理；创始人 2026-12-06 授权默认审定
+
+## stat
+  zi_dianzibenwu：832
+  zi_yiti：26
+  zi_qita：2
+  tuo：78
+  an：9
+### kan_ge
+  E错票：565
+  待看票：960
+
+## banxin
+  yiju：逐页裁下版心下段拼图（vmosaic.py banxin）看图，465 个有字页的版心卷次与书页数字全部与下式相合
+  gongshi：书页 = 扫描页 − 卷起页 + 1；卷一 51–141，卷二 143–276，卷三 277–388，卷四 389–513
+  liwai：["p001 封面、p002 题签（鱼巢老人）、p003 版权页", "p004–p011 三篇序（无版心页码）", "p012–p050 李雨田增补「初学捷径」（版心「初学捷径」，自编页码）", "p142 空白页（卷一末）", "p514–p516 扫描制作方加的书签目录页（现代排印「封面 书名 版权 前言 诚意伯秘授……」，非原书内容）"]
+  wenben_ye：462
+
+## zi（860 条）
+scan 52｜chu 卷一书页二｜e_page p002｜e_pos 506｜e 蕴｜chanwei 妪｜ctx 以承天德与天合煦【蕴】覆育机缄流通特五｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 52｜chu 卷一书页二｜e_page p002｜e_pos 534｜e 覆｜chanwei 履｜ctx 有吉凶三人道戴天【覆】地人为贵顺则吉兮｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 53｜chu 卷一书页三｜e_page p003｜e_pos 787｜e 馀｜chanwei 余｜ctx 木无生理凶可知矣【馀】可类推凡物莫不得｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 53｜chu 卷一书页三｜e_page p003｜e_pos 806｜e 蚧｜chanwei 介｜ctx 戴天履地即羽毛鳞【蚧】亦各得五行专气而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 53｜chu 卷一书页三｜e_page p003｜e_pos 827｜e 蚧｜chanwei 介｜ctx 属火毛属木鳞属金【蚧】属水惟人属土土居｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 53｜chu 卷一书页三｜e_page p003｜e_pos 977｜e 忣｜chanwei 情｜ctx 神禄旺尚有生化之【忣】而妻财子禄不能全｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 54｜chu 卷一书页四｜e_page p003｜e_pos 1136｜e 逆｜chanwei 悖｜ctx 恐后人学命不究顺【逆】之机妄谈人命贻误｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 54｜chu 卷一书页四｜e_page p003｜e_pos 1163｜e 咸｜chanwei 成｜ctx 神杀荒唐取用桃花【咸】池专论女命邪淫受｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 54｜chu 卷一书页四｜e_page p003｜e_pos 1233｜e 为｜chanwei 乃｜ctx 为殃不知财官等名【为】六亲取用而列竟认｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 55｜chu 卷一书页五｜e_page p003｜e_pos 1359｜e 至｜chanwei 致｜ctx 休咎若据此论命必【至】以正为谬以是为非｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 55｜chu 卷一书页五｜e_page p003｜e_pos 1427｜e 知｜chanwei 如｜ctx 理其要在一用字无【知】学命者不究用字根｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 55｜chu 卷一书页五｜e_page p003｜e_pos 1490｜e 辩｜chanwei 辨｜ctx 聩何异岂能论吉凶【辩】贤否而有功于世哉｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 56｜chu 卷一书页六｜e_page p003｜e_pos 1602｜e 极｜chanwei 机｜ctx 为震兑主仁义之真【极】子午为坎离宰天地｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 56｜chu 卷一书页六｜e_page p003｜e_pos 1661｜e 玄兔｜chanwei 元兔｜ctx 并隶版图之内白狼【玄兔】咸归覆帱之中天下｜lei 避讳字（扫描本玄作元，电子本回改）｜yiju 看图定（旧 OCR 无对应）
+scan 57｜chu 卷一书页七｜e_page p004｜e_pos 2005｜e 销嘱｜chanwei 消属｜ctx 书未售而且家业渐【销嘱】余推之观其支坐两｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 58｜chu 卷一书页八｜e_page p004｜e_pos 2284｜e 运｜chanwei 行｜ctx 不若顺其流为美初【运】癸亥助其旺神荫庇｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 60｜chu 卷一书页一〇｜e_page p004｜e_pos 2804｜e 困｜chanwei 囚｜ctx 举两造为例甲木休【困】已极庚金禄旺克之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 60｜chu 卷一书页一〇｜e_page p004｜e_pos 2904｜e 连｜chanwei 联｜ctx 争不妒至丁运科甲【连】登用火敌杀明矣虽｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 60｜chu 卷一书页一〇｜e_page p004｜e_pos 2921｜e 存｜chanwei 厚｜ctx 久任京官而宦资丰【存】皆一路南方运也若｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 62｜chu 卷一书页一二｜e_page p005｜e_pos 3471｜e 枭｜chanwei 根｜ctx 壬水更嫌三奇透戊【枭】深夺食亦难作用甲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 63｜chu 卷一书页一三｜e_page p005｜e_pos 3694｜e 兹｜chanwei 庇｜ctx 透出通根禄旺互相【兹】护其势足以止水卫｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 64｜chu 卷一书页一四｜e_page p005｜e_pos 3919｜e 固｜chanwei 故｜ctx 干之气以先天言之【固】一原同出以后天言｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 65｜chu 卷一书页一五｜e_page p005｜e_pos 4125｜e 避｜chanwei 辟｜ctx 之类不一而足当尽【避】之以绝将来之谬五｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 65｜chu 卷一书页一五｜e_page p005｜e_pos 4162｜e 势｜chanwei 事｜ctx 气即能成乎阳刚之【势】不畏财杀之势五阴｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 65｜chu 卷一书页一五｜e_page p006｜e_pos 4331｜e 避｜chanwei 辟｜ctx 丁未任氏曰五阳气【避】光亨之象易观五阴｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 66｜chu 卷一书页一六｜e_page p006｜e_pos 4409｜e 抵｜chanwei 都｜ctx 刚不能制克柔也大【抵】趋利忘义之徒皆阴｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 66｜chu 卷一书页一六｜e_page p006｜e_pos 4506｜e 故｜chanwei 固｜ctx 直道此人品之端邪【故】不可以不辨要在气｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 68｜chu 卷一书页一八｜e_page p006｜e_pos 5028｜e 胃｜chanwei 畏｜ctx 虽生申酉之月亦不【胃】之生于子月而又壬｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 68｜chu 卷一书页一八｜e_page p006｜e_pos 5046｜e 能｜chanwei 难｜ctx 发透者则虽坐午亦【能】发生故益知坐丑未｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 68｜chu 卷一书页一八｜e_page p006｜e_pos 5060｜e 与｜chanwei 舆｜ctx 坐丑未月之为美甲【与】寅字多见弟从兄义｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 68｜chu 卷一书页一八｜e_page p006｜e_pos 5108｜e 家｜chanwei 稼｜ctx 李金克则凋夏如禾【家】水滋得生秋如桐桂｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 69｜chu 卷一书页一九｜e_page p006｜e_pos 5341｜e 犬｜chanwei 大｜ctx 成慈水猖显节虎马【犬】乡甲木若来必当焚｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 69｜chu 卷一书页一九｜e_page p006｜e_pos 5619｜e 涸｜chanwei 熯｜ctx 癸水阴柔逢丙火而【涸】干矣辛金柔软之物｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 70｜chu 卷一书页二〇｜e_page p006｜e_pos 5708｜e 虽阴｜chanwei 虽阳｜ctx 原注丁干属阴火性【虽阴】柔而得其中矣外柔｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 70｜chu 卷一书页二〇｜e_page p006｜e_pos 5741｜e 辛｜chanwei 丁｜ctx 之嫡母也乙畏辛而【辛】抱之不若丙抱甲而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 70｜chu 卷一书页二〇｜e_page p006｜e_pos 5758｜e 乙｜chanwei 己｜ctx 反能焚甲木也不若【乙】抱丁而反能晦丁火｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 71｜chu 卷一书页二一｜e_page p007｜e_pos 6101｜e 避｜chanwei 辟｜ctx 中得正春夏气动而【避】则发生秋冬气静而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 72｜chu 卷一书页二二｜e_page p007｜e_pos 6397｜e 地｜chanwei 土｜ctx 氏曰己土为阴湿之【地】中正蓄藏贯八方而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 72｜chu 卷一书页二二｜e_page p007｜e_pos 6454｜e 水｜chanwei 火｜ctx 得以纳藏水不冲也【水】少火晦者丁火也阴｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 75｜chu 卷一书页二五｜e_page p007｜e_pos 7241｜e 复｜chanwei 每｜ctx 东海本发端于天河【复】成水患命中遇之若｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 75｜chu 卷一书页二五｜e_page p007｜e_pos 7300｜e 申｜chanwei 中｜ctx 生于九夏则巳午未【申】火土之气得壬水熏｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 76｜chu 卷一书页二六｜e_page p008｜e_pos 7610｜e 蜞｜chanwei 其｜ctx 畏至于庚金则不赖【蜞】生亦不忌其多惟合｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 78｜chu 卷一书页二八｜e_page p008｜e_pos 8167｜e 仔｜chanwei 子｜ctx 动库宜开败地逢冲【仔】细推原注寅申巳亥｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 78｜chu 卷一书页二八｜e_page p008｜e_pos 8231｜e 闲｜chanwei 闭｜ctx 不若库地之必不可【闲】也须仔细详之任氏｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 79｜chu 卷一书页二九｜e_page p008｜e_pos 8475｜e 贴｜chanwei 临｜ctx 足为用火虽休而紧【贴】日支况秋初余气未｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 79｜chu 卷一书页二九｜e_page p008｜e_pos 8484｜e 息｜chanwei 熄｜ctx 日支况秋初余气未【息】用神必在巳火巳亥｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 80｜chu 卷一书页三〇｜e_page p008｜e_pos 8665｜e 如｜chanwei 用｜ctx 用逢财为祸不小不【如】就财发福最大甲寅｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 81｜chu 卷一书页三一｜e_page p009｜e_pos 8814｜e 伸｜chanwei 申｜ctx 干金水未免有志难【伸】凡伤官佩印喜用在｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 83｜chu 卷一书页三三｜e_page p009｜e_pos 9171｜e 暮｜chanwei 墓｜ctx 则发者后人之谬也【暮】者坟暮之意库者木｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 83｜chu 卷一书页三三｜e_page p009｜e_pos 9333｜e 土｜chanwei 本｜ctx 戌刑未未刑丑皆为【土】气更不当刑寅刑巳｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 83｜chu 卷一书页三三｜e_page p009｜e_pos 9350｜e 即｜chanwei 既｜ctx 亦是相生寅申相刑【即】冲何必再刑又曰子｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 84｜chu 卷一书页三四｜e_page p009｜e_pos 9521｜e 菁｜chanwei 精｜ctx 最喜卯旺提纲泄其【菁】英能化劫刃之顽秀｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 87｜chu 卷一书页三七｜e_page p010｜e_pos 10486｜e 类｜chanwei 例｜ctx 火之冲会如此余可【类】推此造干透两庚正｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 89｜chu 卷一书页三九｜e_page p011｜e_pos 10967｜e 勃｜chanwei 浡｜ctx 财通根如枯苗得雨【勃】然而兴及乙酉十五｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 89｜chu 卷一书页三九｜e_page p011｜e_pos 10978｜e 财｜chanwei 创｜ctx 兴及乙酉十五年自【财】数倍于祖业申运驿｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 90｜chu 卷一书页四〇｜e_page p011｜e_pos 11399｜e 泄｜chanwei 冲｜ctx 无解救或抑冲或助【泄】观其大势究其喜忌｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 91｜chu 卷一书页四一｜e_page p011｜e_pos 11630｜e 劫｜chanwei 创｜ctx 无寿此则财官休囚【劫】业有寿不知彼则无｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 94｜chu 卷一书页四四｜e_page p012｜e_pos 12375｜e 岁｜chanwei 藏｜ctx 不以死论即己遇寅【岁】之丙火辛遇巳藏之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 94｜chu 卷一书页四四｜e_page p012｜e_pos 12427｜e 大｜chanwei 太｜ctx 死阴生阳死论命则【大】谬矣故知命章中顺｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 95｜chu 卷一书页四五｜e_page p012｜e_pos 12676｜e 阴阳｜chanwei 天地｜ctx 地顺遂而精粹者昌【阴阳】乖悖而混乱者亡原｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 95｜chu 卷一书页四五｜e_page p012｜e_pos 12803｜e 是｜chanwei 则｜ctx 制伏覆以丙丁甲乙【是】肆逞矣不特此也干｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 96｜chu 卷一书页四六｜e_page p012｜e_pos 12866｜e 则｜chanwei 有｜ctx 矣凡命中四柱干支【则】显然吉神而不为吉｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 101｜chu 卷一书页五一｜e_page p013｜e_pos 13950｜e 此｜chanwei 出｜ctx 用财岂无成立乎彼【此】母腹数年间父母皆｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 102｜chu 卷一书页五二｜e_page p014｜e_pos 14322｜e 用｜chanwei 及｜ctx 如强制之不得其性【用】激而肆逞矣旺神者｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 102｜chu 卷一书页五二｜e_page p014｜e_pos 14396｜e 类｜chanwei 例｜ctx 全美木方如此余可【类】推此寅卯辰东方兼｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 104｜chu 卷一书页五四｜e_page p014｜e_pos 14825｜e 含｜chanwei 寒｜ctx 之势须配以阴盛包【含】柔顺之地是也若不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 107｜chu 卷一书页五七｜e_page p015｜e_pos 15508｜e 子｜chanwei 字｜ctx 也此与前只换一酉【子】以俗论之酉换丑更｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 108｜chu 卷一书页五八｜e_page p015｜e_pos 15865｜e 缓｜chanwei 绶｜ctx 运冲亦然此坐下印【缓】生于季春印气有余｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 108｜chu 卷一书页五八｜e_page p015｜e_pos 15929｜e 申｜chanwei 帮｜ctx 至壬申癸酉二十年【申】冲寅木克去比肩创｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 109｜chu 卷一书页五九｜e_page p015｜e_pos 16045｜e 原｜chanwei 兀｜ctx 造之壬水乃甲木之【原】神断不可伤壬水受｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 110｜chu 卷一书页六〇｜e_page p016｜e_pos 16358｜e 心｜chanwei 必｜ctx 地支旺而有生天干【心】怀忻合之意若得地｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 110｜chu 卷一书页六〇｜e_page p016｜e_pos 16453｜e 己己｜chanwei 已己｜ctx 日则午必先丁而后【己己】土岂能专权而合甲｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 112｜chu 卷一书页六二｜e_page p016｜e_pos 16781｜e 作｜chanwei 坐｜ctx 印相生庚寅癸丑也【作】两神兴旺原注两神｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 113｜chu 卷一书页六三｜e_page p016｜e_pos 17044｜e 祥｜chanwei 详｜ctx 遭穷乏书云格格推【祥】以杀为重又云有杀｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 114｜chu 卷一书页六四｜e_page p017｜e_pos 17319｜e 去｜chanwei 云｜ctx 癸丑合去子印一阻【去】程有凶无吉甲寅运｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 118｜chu 卷一书页六八｜e_page p017｜e_pos 18012｜e 忌｜chanwei 妒｜ctx 得闲神相助不争不【忌】所忌之神被闲神制｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 119｜chu 卷一书页六九｜e_page p018｜e_pos 18330｜e 地为｜chanwei 时为｜ctx 始日时不反背之日【地为】终年月不妒忌之凡｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 122｜chu 卷一书页七二｜e_page p019｜e_pos 19045｜e 弃｜chanwei 夺｜ctx 禄重中途混乱恐职【弃】而家倾故此格最难｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 125｜chu 卷一书页七五｜e_page p020｜e_pos 19830｜e 变仿｜chanwei 亦仿｜ctx 木论五行皆可成形【变仿】此而推若四柱无成｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 126｜chu 卷一书页七六｜e_page p020｜e_pos 19878｜e 柆｜chanwei 柱｜ctx 戊土以培之以作砥【柆】之功不致浮泛也然｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 128｜chu 卷一书页七八｜e_page p020｜e_pos 20473｜e 徽｜chanwei 微｜ctx 主凶祸临身如原局【徽】伏破神须运有合冲｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 128｜chu 卷一书页七八｜e_page p020｜e_pos 20509｜e 杀｜chanwei 劫｜ctx 名小就苟行运偶逢【杀】地独象立见凶灾若｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 129｜chu 卷一书页七九｜e_page p020｜e_pos 20573｜e 难即｜chanwei 杂却｜ctx 怕运途破局合象虽【难即】喜制化成功支全寅｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 129｜chu 卷一书页七九｜e_page p021｜e_pos 20741｜e 午｜chanwei 重｜ctx 干戊已逢丁地支重【午】丑未子丑化土斯真｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 131｜chu 卷一书页八一｜e_page p021｜e_pos 21031｜e 一｜chanwei 全｜ctx 神要旺原注三者为【一】有伤官而又有财也｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 131｜chu 卷一书页八一｜e_page p021｜e_pos 21073｜e 堸固｜chanwei 财固｜ctx 官与财也伤官司生【堸固】为全矣而官印相生｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 134｜chu 卷一书页八四｜e_page p022｜e_pos 21853｜e 秎｜chanwei 伤｜ctx 气泄之则官星有损【秎】则去比劫之有余补｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 135｜chu 卷一书页八五｜e_page p022｜e_pos 22019｜e 这卯｜chanwei 寅｜ctx 发之言也至于木生【这卯】辰月火生巳午未月｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 135｜chu 卷一书页八五｜e_page p022｜e_pos 22104｜e 有｜chanwei 仍｜ctx 丙丁而支己午莫非【有】作缺形而补之乎凡｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 136｜chu 卷一书页八六｜e_page p022｜e_pos 22192｜e 形｜chanwei 刑｜ctx 初运土金晦火生金【形】伤破髦无所不见丁｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 136｜chu 卷一书页八六｜e_page p022｜e_pos 22195｜e 髦｜chanwei 耗｜ctx 金晦火生金形伤破【髦】无所不见丁未丙午｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 137｜chu 卷一书页八七｜e_page p023｜e_pos 22449｜e 未｜chanwei 并｜ctx 星日主孤弱虽食伤【未】见但丑辰皆湿土能｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 137｜chu 卷一书页八七｜e_page p023｜e_pos 22479｜e 炡｜chanwei 业｜ctx 杀生身早游泮水财【炡】有余后交丙辰不但｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 138｜chu 卷一书页八八｜e_page p023｜e_pos 22658｜e 信｜chanwei 仿｜ctx 量轻重以发杀其余【信】此若只二字则竟不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 138｜chu 卷一书页八八｜e_page p023｜e_pos 22675｜e 量｜chanwei 理｜ctx 取所言方局莫混之【量】愚意以为不然且如｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 138｜chu 卷一书页八八｜e_page p023｜e_pos 22719｜e 册｜chanwei 岂｜ctx 不可即用三合木局【册】有所损累耶至于作｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 139｜chu 卷一书页八九｜e_page p023｜e_pos 22777｜e 耑｜chanwei 而｜ctx 天干甲木透出作杀【耑】不作官必要未字日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 139｜chu 卷一书页八九｜e_page p023｜e_pos 22887｜e 难｜chanwei 唯｜ctx 卯采梁栋于邓林是【难】哲匠搜琳琅于瑶圃｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 140｜chu 卷一书页九〇｜e_page p023｜e_pos 23006｜e 征｜chanwei 生｜ctx 局申子辰水局皆取【征】旺墓一气始终也柱｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 140｜chu 卷一书页九〇｜e_page p023｜e_pos 23071｜e 以｜chanwei 又｜ctx 一酉丑字于其中而【以】与所冲之神紧贴是｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 140｜chu 卷一书页九〇｜e_page p023｜e_pos 23087｜e 地｜chanwei 于｜ctx 是为破局虽冲字杂【地】其中而不紧贴或冲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 140｜chu 卷一书页九〇｜e_page p023｜e_pos 23110｜e 瘐｜chanwei 兼｜ctx 紧贴则会局与损局【瘐】论其二支会局者以｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 141｜chu 卷一书页九一｜e_page p023｜e_pos 23255｜e 疪｜chanwei 疵｜ctx 方谓之生助强神无【疪】或干支有火吐秀运｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 144｜chu 卷二书页二｜e_page p024｜e_pos 23678｜e 子｜chanwei 之｜ctx 申辰申子辰兼丑亥【子】类是也干头无反复｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 144｜chu 卷二书页二｜e_page p024｜e_pos 23686｜e 复｜chanwei 覆｜ctx 子类是也干头无反【复】者方局齐来其气旺｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 144｜chu 卷二书页二｜e_page p024｜e_pos 23772｜e 复｜chanwei 覆｜ctx 见金水则干头无反【复】然后行土运乃为全｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 144｜chu 卷二书页二｜e_page p024｜e_pos 23818｜e 复｜chanwei 覆｜ctx 而见金此谓干头反【复】如得运程安顿遇土｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 145｜chu 卷二书页三｜e_page p024｜e_pos 24047｜e 复｜chanwei 覆｜ctx 此两造观之干头反【复】与全顺得序者天渊｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 147｜chu 卷二书页五｜e_page p024｜e_pos 24317｜e 中｜chanwei 足｜ctx 惜木多火炽丁火不【中】以泄之所以运至庚｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 148｜chu 卷二书页六｜e_page p025｜e_pos 24752｜e 于｜chanwei 丁｜ctx 金之乡奔驰未遇至【于】亥运生木制煞军前｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 149｜chu 卷二书页七｜e_page p025｜e_pos 24865｜e 在｜chanwei 生｜ctx 皆木之根旺非金之【在】地也初运土金之乡｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 150｜chu 卷二书页八｜e_page p025｜e_pos 25037｜e 发｜chanwei 分｜ctx 十二八格财官印绶【发】偏正兼论食伤八格｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 151｜chu 卷二书页九｜e_page p025｜e_pos 25315｜e 我｜chanwei 多｜ctx 两气成形其余外格【我】端余务考群书具不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 151｜chu 卷二书页九｜e_page p025｜e_pos 25318｜e 务｜chanwei 备｜ctx 形其余外格我端余【务】考群书具不从五行｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 151｜chu 卷二书页九｜e_page p025｜e_pos 25375｜e 邙｜chanwei 妄｜ctx 以来作者甚多皆虚【邙】之论更有吉凶神煞｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 152｜chu 卷二书页一〇｜e_page p026｜e_pos 25640｜e 辩｜chanwei 辨｜ctx 余干不可贵乎不待【辩】而知其谬也其余谬｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 153｜chu 卷二书页一一｜e_page p026｜e_pos 25748｜e 得｜chanwei 星｜ctx 此造以大势观之官【得】清地彼何彼则富贵｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 153｜chu 卷二书页一一｜e_page p026｜e_pos 25750｜e 地｜chanwei 于｜ctx 以大势观之官得清【地】彼何彼则富贵此则｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 153｜chu 卷二书页一一｜e_page p026｜e_pos 25865｜e 水｜chanwei 火｜ctx 象不偏将来运至木【水】之地虽然屈抑于前｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 153｜chu 卷二书页一一｜e_page p026｜e_pos 25945｜e 去｜chanwei 云｜ctx 致功名蹭蹬纵有凌【去】之志难遂青钱之选｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 154｜chu 卷二书页一二｜e_page p026｜e_pos 25967｜e 材｜chanwei 才｜ctx 清财星逢合虽然大【材】小用究竟名利两全｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 154｜chu 卷二书页一二｜e_page p026｜e_pos 25987｜e 古木｜chanwei 棫朴｜ctx 高施菁莪之雅化振【古木】之人才也此印绶格｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 154｜chu 卷二书页一二｜e_page p026｜e_pos 26010｜e 沩｜chanwei 为｜ctx 以丙火为病以壬水【沩】药中和纯粹秋水通｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 154｜chu 卷二书页一二｜e_page p026｜e_pos 26060｜e 环｜chanwei 坏｜ctx 盖头逢金不能生火【环】印名利两全也此亦｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 155｜chu 卷二书页一三｜e_page p026｜e_pos 26230｜e 沉｜chanwei 沈｜ctx 嫌月透秋阳难免珠【沉】沧海顺受其正莫非｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 155｜chu 卷二书页一三｜e_page p026｜e_pos 26381｜e 动｜chanwei 劫｜ctx 官论之至于建禄月【动】羊无能为刃亦当看｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 156｜chu 卷二书页一四｜e_page p027｜e_pos 26644｜e 要｜chanwei 见｜ctx 财又云先要四柱不【要】财官为真方可冲合｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 156｜chu 卷二书页一四｜e_page p027｜e_pos 26753｜e 吉｜chanwei 喜｜ctx 反弃又云杂气财官【吉】冲尤为穿凿若甲木｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 156｜chu 卷二书页一四｜e_page p027｜e_pos 26787｜e 乃｜chanwei 仍｜ctx 伤丑中辛金之官格【乃】破矣余支皆然不若｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 157｜chu 卷二书页一五｜e_page p027｜e_pos 26857｜e 青去｜chanwei 青云｜ctx 禄归时没官星号为【青去】得路诚如所论则丙｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 157｜chu 卷二书页一五｜e_page p027｜e_pos 26915｜e 亲刻｜chanwei 闲废｜ctx 格言则四柱神竟同【亲刻】既柱中之禄为美何｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 157｜chu 卷二书页一五｜e_page p027｜e_pos 27009｜e 这｜chanwei 之｜ctx 利自如格破用损谓【这】有病忧多乐少倘行｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 157｜chu 卷二书页一五｜e_page p027｜e_pos 27037｜e 沉｜chanwei 沈｜ctx 喜用之神譬如人染【沉】疴得良剂以生也不｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 158｜chu 卷二书页一六｜e_page p027｜e_pos 27186｜e 汇｜chanwei 泄｜ctx 财格初交己巳戊辰【汇】火生金遗业颇丰丁｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 159｜chu 卷二书页一七｜e_page p027｜e_pos 27421｜e 巳气｜chanwei 已拔｜ctx 根盘更嫌戌冲微根【巳气】财多身弱且旺土愈｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 159｜chu 卷二书页一七｜e_page p027｜e_pos 27449｜e 疪｜chanwei 茈｜ctx 壬子辛水旺之地荫【疪】有余一交庚戌财煞｜lei 扫描本字形另作（录以备考）｜yiju 两路 OCR 同读
+scan 160｜chu 卷二书页一八｜e_page p027｜e_pos 27566｜e 职｜chanwei 秩｜ctx 局清寒仕路未居显【职】芹泮日长鸣孔铎杏｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 162｜chu 卷二书页二〇｜e_page p028｜e_pos 28306｜e 颖｜chanwei 矣｜ctx 用之用即用神无疑【颖】旺则抑之弱则扶之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 162｜chu 卷二书页二〇｜e_page p028｜e_pos 28339｜e 己｜chanwei 已｜ctx 审察得其宜三字而【己】矣旺则抑之如不可｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 163｜chu 卷二书页二一｜e_page p028｜e_pos 28555｜e 耐我｜chanwei 而无｜ctx 为用日主旺比劫多【耐我】财星以食伤为用日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 163｜chu 卷二书页二一｜e_page p028｜e_pos 28586｜e 銕｜chanwei 印｜ctx 为用日主旺官星轻【銕】绶重以财星为用日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 164｜chu 卷二书页二二｜e_page p028｜e_pos 28759｜e 宜｜chanwei 余｜ctx 为用只不宜用官杀【宜】总视其格局之气势｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 164｜chu 卷二书页二二｜e_page p028｜e_pos 28893｜e 总｜chanwei 若｜ctx 此说大谬只有八字【总】去四五至为用神财｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 164｜chu 卷二书页二二｜e_page p028｜e_pos 28897｜e 至为｜chanwei 字为｜ctx 只有八字总去四五【至为】用神财是除日干之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 166｜chu 卷二书页二四｜e_page p028｜e_pos 29183｜e 髦｜chanwei 耗｜ctx 峨丙寅帮身刑丧破【髦】所谓弱极者扶之徒｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 166｜chu 卷二书页二四｜e_page p029｜e_pos 29299｜e 无｜chanwei 元｜ctx 中原注精气神气皆【无】气也五行大率以金｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 166｜chu 卷二书页二四｜e_page p029｜e_pos 29327｜e 人｜chanwei 足｜ctx 所以实之者也有神【人】不见其精而精自足｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 167｜chu 卷二书页二五｜e_page p029｜e_pos 29610｜e 角｜chanwei 然｜ctx 足则益之虽一定理【角】亦有一定中之不定｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 167｜chu 卷二书页二五｜e_page p029｜e_pos 29645｜e 也｜chanwei 过｜ctx 者生扶也有余损之【也】有余者宜泄之不足｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 168｜chu 卷二书页二六｜e_page p029｜e_pos 29890｜e 里｜chanwei 理｜ctx 之也若论命中之表【里】精神则不以金木水｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 169｜chu 卷二书页二七｜e_page p029｜e_pos 30145｜e 如｜chanwei 知｜ctx 柱纯粹俨然贵格不【如】财官两字休囚又遥｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 170｜chu 卷二书页二八｜e_page p029｜e_pos 30300｜e 逆｜chanwei 遗｜ctx 弱症而亡此造运用【逆】行大抵是右命十五｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 172｜chu 卷二书页三〇｜e_page p030｜e_pos 30783｜e 柱｜chanwei 助｜ctx 繁化相火得木而生【柱】谓门地两旺福力非｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 172｜chu 卷二书页三〇｜e_page p030｜e_pos 30801｜e 于｜chanwei 干｜ctx 也如戊土司令木透【于】支藏水谓门地同来｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 172｜chu 卷二书页三〇｜e_page p030｜e_pos 30890｜e 铁｜chanwei 贴｜ctx 丙火之印不坏尤羡【铁】身透丙化杀生身由｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 172｜chu 卷二书页三〇｜e_page p030｜e_pos 30900｜e 傍｜chanwei 榜｜ctx 透丙化杀生身由甲【傍】而悬青绶从副尹以｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 173｜chu 卷二书页三一｜e_page p030｜e_pos 31065｜e 亥｜chanwei 刻｜ctx 三分壬水用事后四【亥】七分癸水用事评其｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 173｜chu 卷二书页三一｜e_page p030｜e_pos 31092｜e 未｜chanwei 木｜ctx 如丙火用事何如甲【未】用事何如局所用之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 173｜chu 卷二书页三一｜e_page p030｜e_pos 31172｜e 一｜chanwei 不｜ctx 之殊十有九验其有【一】验者不过此则有官｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31380｜e 地｜chanwei 元｜ctx 恶譬坟墓之穴道人【地】之用事如坟墓之朝｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31401｜e 减｜chanwei 灭｜ctx 不辨谓穴吉向凶必【减】其吉穴凶赂吉必减｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31417｜e 廖｜chanwei 亥｜ctx 减其凶如丙日亥时【廖】中壬水乃丙之煞得｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31432｜e 了｜chanwei 凶｜ctx 煞得甲木用事谓穴【了】向寺辛日未时未中｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31475｜e 沿｜chanwei 尚｜ctx 当者十有四五夫时【沿】有不的又何能辨其｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31515｜e 须｜chanwei 有｜ctx 然之龙天然之穴必【须】天然之向天然之向｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 174｜chu 卷二书页三二｜e_page p030｜e_pos 31541｜e 菘｜chanwei 其｜ctx 支不错则吉凶自验【菘】人元用事到底不比｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 175｜chu 卷二书页三三｜e_page p030｜e_pos 31565｜e 毽这｜chanwei 德之｜ctx 也至于山川之异世【毽这】殊因为发福有百姓｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 175｜chu 卷二书页三三｜e_page p030｜e_pos 31569｜e 为｜chanwei 之｜ctx 川之异世毽这殊因【为】发福有百姓薄见祸｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 175｜chu 卷二书页三三｜e_page p030｜e_pos 31594｜e 又百郚｜chanwei 又非命｜ctx 邪亦可转移祸福此【又百郚】之所得而拘者矣宜｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 175｜chu 卷二书页三三｜e_page p030｜e_pos 31660｜e 右｜chanwei 中｜ctx 衰者存不可损也衰【右】有旺者存不可益也｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 175｜chu 卷二书页三三｜e_page p031｜e_pos 31830｜e 巳｜chanwei 己｜ctx 旺而此时休囚之戊【巳】亦未尝绝于天地也｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 175｜chu 卷二书页三三｜e_page p031｜e_pos 31843｜e 壬天｜chanwei 壬癸｜ctx 于天地也冬水司令【壬天】虽旺百此时休囚之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 175｜chu 卷二书页三三｜e_page p031｜e_pos 31847｜e 百｜chanwei 而｜ctx 冬水司令壬天虽旺【百】此时休囚之丙丁变｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 175｜chu 卷二书页三三｜e_page p031｜e_pos 31854｜e 丁变｜chanwei 丁亦｜ctx 旺百此时休囚之丙【丁变】未尝绝于天地也物｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 175｜chu 卷二书页三三｜e_page p031｜e_pos 31863｜e 物｜chanwei 特｜ctx 变未尝绝于天地也【物】时当退避不敢争先｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 176｜chu 卷二书页三四｜e_page p031｜e_pos 31899｜e 迷｜chanwei 为｜ctx 乎况八字虽以月令【迷】重而旺相休囚年日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 176｜chu 卷二书页三四｜e_page p031｜e_pos 32053｜e 奶｜chanwei 根｜ctx 之重者也墓库余气【奶】之轻者也天干得一｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 176｜chu 卷二书页三四｜e_page p031｜e_pos 32191｜e 挭｜chanwei 重｜ctx 之可托干多不如根【挭】理固然也今人不知｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 177｜chu 卷二书页三五｜e_page p031｜e_pos 32240｜e 这旺｜chanwei 之旺｜ctx 不究克重克轻便谓【这旺】更有任癸逢辰丙丁｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 177｜chu 卷二书页三五｜e_page p031｜e_pos 32244｜e 任｜chanwei 壬｜ctx 克轻便谓这旺更有【任】癸逢辰丙丁逢戌甲｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 177｜chu 卷二书页三五｜e_page p031｜e_pos 32267｜e 峰｜chanwei 身｜ctx 丑之类不以为通根【峰】库甚至求刑冲以开｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 177｜chu 卷二书页三五｜e_page p031｜e_pos 32307｜e 面｜chanwei 而｜ctx 然此皆论衰旺之正【面】易者也更有颠倒之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 177｜chu 卷二书页三五｜e_page p031｜e_pos 32389｜e 水｜chanwei 金｜ctx 克也土旺极者而似【水】喜火之练也金太旺｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 177｜chu 卷二书页三五｜e_page p031｜e_pos 32393｜e 练｜chanwei 炼｜ctx 极者而似水喜火之【练】也金太旺者而似火｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 180｜chu 卷二书页三八｜e_page p032｜e_pos 32943｜e 疪｜chanwei 庇｜ctx 辰丁运获丰厚之荫【疪】美景良多卯运椿萱｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 181｜chu 卷二书页三九｜e_page p032｜e_pos 33120｜e 育｜chanwei 诵｜ctx 绪丰盈读书过目成【育】一交庚运即弃诗书｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 181｜chu 卷二书页三九｜e_page p032｜e_pos 33129｜e 受｜chanwei 爱｜ctx 一交庚运即弃诗书【受】嬉好游挥金如土申｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 182｜chu 卷二书页四〇｜e_page p032｜e_pos 33228｜e 功｜chanwei 攻｜ctx 十余万此财生杀杀【功】身丙临申申辰拱水｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 184｜chu 卷二书页四二｜e_page p033｜e_pos 33661｜e 运｜chanwei 逢｜ctx 土衰极者似水也初【运】癸亥平宁之境壬戌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 185｜chu 卷二书页四三｜e_page p033｜e_pos 33841｜e 房｜chanwei 粟｜ctx 至戊子运获厚利纳【房】出仁已丑庚运名利｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 185｜chu 卷二书页四三｜e_page p033｜e_pos 33843｜e 仁｜chanwei 仕｜ctx 子运获厚利纳房出【仁】已丑庚运名利皆遂｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 185｜chu 卷二书页四三｜e_page p033｜e_pos 33872｜e 促｜chanwei 仲｜ctx 至卯不禄辛金生于【促】夏地支皆逢财杀金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 185｜chu 卷二书页四三｜e_page p033｜e_pos 33918｜e 勃｜chanwei 浡｜ctx 火并旺如枯苗得雨【勃】然而兴似鸿毛遇风｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 186｜chu 卷二书页四四｜e_page p033｜e_pos 33995｜e 仁｜chanwei 仕｜ctx 旺财源通裕癸亥出【仁】名利两全壬戌水临｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 188｜chu 卷二书页四六｜e_page p034｜e_pos 34380｜e 戊｜chanwei 伐｜ctx 人亡此造丙火当权【戊】癸从化枯干壬水水｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 188｜chu 卷二书页四六｜e_page p034｜e_pos 34384｜e 枯｜chanwei 暵｜ctx 丙火当权戊癸从化【枯】干壬水水衰极者似｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 188｜chu 卷二书页四六｜e_page p034｜e_pos 34523｜e 中崦且｜chanwei 中而且｜ctx 之妙有全能焉原注【中崦且】和子平之要法也有｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 188｜chu 卷二书页四六｜e_page p034｜e_pos 34594｜e 忠｜chanwei 中｜ctx 旺地取富贵不必于【忠】也用神强取富贵而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 189｜chu 卷二书页四七｜e_page p034｜e_pos 34619｜e 忠其｜chanwei 中且｜ctx 怪取富贵而不必于【忠其】和也何也以天下之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 189｜chu 卷二书页四七｜e_page p034｜e_pos 34664｜e 即｜chanwei 既｜ctx 和者命中之正理也【即】得中和之正气又何｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 189｜chu 卷二书页四七｜e_page p034｜e_pos 34860｜e 却｜chanwei 去｜ctx 后至岁运补其不足【却】其有余乃得中和之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 189｜chu 卷二书页四七｜e_page p034｜e_pos 34864｜e 乃｜chanwei 仍｜ctx 补其不足却其有余【乃】得中和之理定然起｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 189｜chu 卷二书页四七｜e_page p034｜e_pos 34877｜e 第｜chanwei 等｜ctx 理定然起发于后有【第】见富贵而生谄容遇｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 189｜chu 卷二书页四七｜e_page p034｜e_pos 34888｜e 面｜chanwei 而｜ctx 贵而生谄容遇贫穷【面】作骄态者必四柱偏｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 190｜chu 卷二书页四八｜e_page p034｜e_pos 34929｜e 地｜chanwei 无｜ctx 有药吉凶易验无病【地】药祸福难推此论仍｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 190｜chu 卷二书页四八｜e_page p034｜e_pos 34971｜e 由｜chanwei 则｜ctx 为主犹如人之无病【由】四肢健量营卫调和｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 190｜chu 卷二书页四八｜e_page p034｜e_pos 34975｜e 量｜chanwei 旺｜ctx 人之无病由四肢健【量】营卫调和行止自如｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 190｜chu 卷二书页四八｜e_page p034｜e_pos 35049｜e 伅｜chanwei 印｜ctx 巳亥遥冲去火存金【伅】星得用木火受制体｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 190｜chu 卷二书页四八｜e_page p034｜e_pos 35070｜e 沉｜chanwei 沈｜ctx 和纯粹为人智识深【沉】器重荆山荆山璞玉｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 190｜chu 卷二书页四八｜e_page p034｜e_pos 35085｜e 览｜chanwei 鉴｜ctx 璞玉才华卓越光浮【览】水珠玑庚运助辛制｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 191｜chu 卷二书页四九｜e_page p035｜e_pos 35279｜e 生末｜chanwei 身本｜ctx 谋异众才干过人出【生末】微心术不端癸酉得｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 191｜chu 卷二书页四九｜e_page p035｜e_pos 35294｜e 二｜chanwei 贰｜ctx 癸酉得逢际遇由佐【二】至观察奢华逢迎无｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 191｜chu 卷二书页四九｜e_page p035｜e_pos 35329｜e 洒｜chanwei 酒｜ctx 灯焚身乃止如猩嗜【洒】鞭血方休十九源流｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 191｜chu 卷二书页四九｜e_page p035｜e_pos 35366｜e 发令｜chanwei 当令｜ctx 原注不必论当令不【发令】只论取最多最旺而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 192｜chu 卷二书页五〇｜e_page p035｜e_pos 35530｜e 憎｜chanwei 僧｜ctx 气得从引助所以为【憎】也任氏曰源头者即｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 193｜chu 卷二书页五一｜e_page p035｜e_pos 35763｜e 日｜chanwei 月｜ctx 于年月是食印住于【日】时是财官则上叨祖｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 193｜chu 卷二书页五一｜e_page p035｜e_pos 35821｜e 于｜chanwei 与｜ctx 于年月是食印则上【于】祖父争光下与儿孙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 193｜chu 卷二书页五一｜e_page p035｜e_pos 35894｜e 动｜chanwei 劫｜ctx 知其父母创业是伤【动】者知其父母破败流｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 194｜chu 卷二书页五二｜e_page p035｜e_pos 36054｜e 阴｜chanwei 阻｜ctx 化或得子侄之助如【阴】节是财星必遭妻妾｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 194｜chu 卷二书页五二｜e_page p035｜e_pos 36114｜e 叼｜chanwei 叨｜ctx 累柱有印绶相制必【叼】长辈之福或亲长提｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 194｜chu 卷二书页五二｜e_page p035｜e_pos 36158｜e 昨｜chanwei 得｜ctx 柱中有食伤相制必【昨】子侄之力有印绶之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 194｜chu 卷二书页五二｜e_page p035｜e_pos 36320｜e 淡｜chanwei 为｜ctx 日主以印星为忌神【淡】文收伤时儿子上而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 194｜chu 卷二书页五二｜e_page p035｜e_pos 36322｜e 收｜chanwei 书｜ctx 以印星为忌神淡文【收】伤时儿子上而受殃｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 195｜chu 卷二书页五三｜e_page p035｜e_pos 36363｜e 谷｜chanwei 俗｜ctx 穷极源之正理不同【谷】书之廖论也此以金｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 195｜chu 卷二书页五三｜e_page p035｜e_pos 36366｜e 廖｜chanwei 谬｜ctx 之正理不同谷书之【廖】论也此以金为源头｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 196｜chu 卷二书页五四｜e_page p036｜e_pos 36567｜e 叼｜chanwei 叨｜ctx 生化之情初运庚寅【叼】上人之福己丑运合｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 196｜chu 卷二书页五四｜e_page p036｜e_pos 36618｜e 主｜chanwei 阻｜ctx 火为源头年支寅木【主】节月干壬水隔之不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 197｜chu 卷二书页五五｜e_page p036｜e_pos 36798｜e 不｜chanwei 下｜ctx 入洞户原注天气欲【不】降地气欲上升欲相｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 197｜chu 卷二书页五五｜e_page p036｜e_pos 36807｜e 俣｜chanwei 合｜ctx 降地气欲上升欲相【俣】相和相生也木土而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 197｜chu 卷二书页五五｜e_page p036｜e_pos 36829｜e 林｜chanwei 木｜ctx 要土土水而要金金【林】而要水皆是牛郎织｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 197｜chu 卷二书页五五｜e_page p036｜e_pos 36971｜e 爱｜chanwei 通｜ctx 相逢乃为通关也关【爱】而其愿遂矣不犹牛｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 197｜chu 卷二书页五五｜e_page p036｜e_pos 37050｜e 徒｜chanwei 徙｜ctx 天气从之天气有转【徒】而地运应之天气动｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 198｜chu 卷二书页五六｜e_page p036｜e_pos 37089｜e 往｜chanwei 住｜ctx 阳则止阳胜逢阴则【往】是谓天地交泰干支｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 198｜chu 卷二书页五六｜e_page p036｜e_pos 37209｜e 授｜chanwei 援｜ctx 去之前后上下不能【授】引得岁运相逢尤佳｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 198｜chu 卷二书页五六｜e_page p036｜e_pos 37303｜e 意｜chanwei 亿｜ctx 者青钱万选问利者【意】则屡中如牛郎织女｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 199｜chu 卷二书页五七｜e_page p037｜e_pos 37509｜e 峰｜chanwei 身｜ctx 戊午此癸水临旺贴【峰】相克被戊土合去反｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 199｜chu 卷二书页五七｜e_page p037｜e_pos 37554｜e 杂｜chanwei 难｜ctx 支之亥又逢未会以【杂】为恩一来一去何等｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 200｜chu 卷二书页五八｜e_page p037｜e_pos 37674｜e 官｜chanwei 仕｜ctx 军功及辛酉二十年【官】至副尹盖金能克木｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 201｜chu 卷二书页五九｜e_page p037｜e_pos 37861｜e 有｜chanwei 能｜ctx 使杀混也一官而不【有】生印者杀助之非混｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 201｜chu 卷二书页五九｜e_page p037｜e_pos 37975｜e 命｜chanwei 使｜ctx 留官皆从官象不可【命】杀混也任氏曰杀即｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 202｜chu 卷二书页六〇｜e_page p037｜e_pos 38147｜e 工｜chanwei 功｜ctx 杀为吉全凭调剂之【工】借杀为权妙有中和｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 204｜chu 卷二书页六二｜e_page p038｜e_pos 38890｜e 于｜chanwei 千｜ctx 运走东南富贵虽定【于】格局穷通全在运限｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 204｜chu 卷二书页六二｜e_page p038｜e_pos 38900｜e 谓｜chanwei 以｜ctx 局穷通全在运限所【谓】命好不如运好信然｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 207｜chu 卷二书页六五｜e_page p039｜e_pos 39401｜e 情｜chanwei 清｜ctx 两印拱局生化不悖【情】而纯粹辛酉庚申运｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 207｜chu 卷二书页六五｜e_page p039｜e_pos 39422｜e 运｜chanwei 来｜ctx 名刑耗并见已未交【运】干制杀支会印功名｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 207｜chu 卷二书页六五｜e_page p039｜e_pos 39498｜e 败｜chanwei 伏｜ctx 谓一将当关群凶自【败】至癸亥运食神逢生｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 208｜chu 卷二书页六六｜e_page p039｜e_pos 39604｜e 喜｜chanwei 幸｜ctx 两逢壬子杀势猖狂【喜】而日时坐戌通根身｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 209｜chu 卷二书页六七｜e_page p039｜e_pos 39677｜e 喜｜chanwei 幸｜ctx 当权临旺原可畏也【喜】赖年干壬水临申足｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 211｜chu 卷二书页六九｜e_page p040｜e_pos 40260｜e 吾｜chanwei 若｜ctx 难合所凛凛者吾祖【吾】父忠厚之训不敢失｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 211｜chu 卷二书页六九｜e_page p040｜e_pos 40310｜e 济｜chanwei 齐｜ctx 技见哂自思命运不【济】无益于事所以涸辙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 211｜chu 卷二书页六九｜e_page p040｜e_pos 40400｜e 赐｜chanwei 锡｜ctx 南木火乡榜出身宠【赐】传来紫闼承宣协佐｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 212｜chu 卷二书页七〇｜e_page p040｜e_pos 40531｜e 榜｜chanwei 版｜ctx 起官杀乡榜出身仕【榜】连登由县令而迁司｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 213｜chu 卷二书页七一｜e_page p040｜e_pos 40661｜e 表｜chanwei 青｜ctx 东南木火所以早遂【表】钱之选兆人镜之芙｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 215｜chu 卷二书页七三｜e_page p041｜e_pos 41040｜e 印｜chanwei 卯｜ctx 旺巳亥虽冲破印喜【印】木仍能生火寅运合｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 215｜chu 卷二书页七三｜e_page p041｜e_pos 41066｜e 失幡｜chanwei 朱幡｜ctx 庚辰辛巳制官服煞【失幡】皂盖出守大郡名利｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 215｜chu 卷二书页七三｜e_page p041｜e_pos 41073｜e 郡｜chanwei 邦｜ctx 煞失幡皂盖出守大【郡】名利两优此造杀逢｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 216｜chu 卷二书页七四｜e_page p041｜e_pos 41124｜e 宴｜chanwei 热｜ctx 运冲去官根鹿鸣方【宴】饮雁塔又题名辛丑｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 216｜chu 卷二书页七四｜e_page p041｜e_pos 41126｜e 雁｜chanwei 鴈｜ctx 去官根鹿鸣方宴饮【雁】塔又题名辛丑壬寅｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 216｜chu 卷二书页七四｜e_page p041｜e_pos 41156｜e 喜｜chanwei 幸｜ctx 此造官杀并旺当令【喜】日坐长生时逢禄旺｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 216｜chu 卷二书页七四｜e_page p041｜e_pos 41199｜e 管｜chanwei 筦｜ctx 少年科甲裕经纶于【管】库人推黼黻之工乘｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 216｜chu 卷二书页七四｜e_page p041｜e_pos 41206｜e 工乘｜chanwei 功秉｜ctx 于管库人推黼黻之【工乘】抚宇于催科世让文｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 219｜chu 卷二书页七七｜e_page p042｜e_pos 41742｜e 支又｜chanwei 运又｜ctx 登科擢县令至甲申【支又】逢食制死于军功任｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 219｜chu 卷二书页七七｜e_page p042｜e_pos 41891｜e 不｜chanwei 可｜ctx 而伤官旺者见财而【不】见官伤官旺财神轻｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 219｜chu 卷二书页七七｜e_page p042｜e_pos 41894｜e 伤｜chanwei 偏｜ctx 旺者见财而不见官【伤】官旺财神轻有比劫｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 220｜chu 卷二书页七八｜e_page p042｜e_pos 41986｜e 宫又｜chanwei 官又｜ctx 伤官无财皆不可见【宫又】要看身强身弱何财｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 220｜chu 卷二书页七八｜e_page p042｜e_pos 41993｜e 弱何｜chanwei 弱合｜ctx 见宫又要看身强身【弱何】财官印绶比肩不同｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 223｜chu 卷二书页八一｜e_page p043｜e_pos 42739｜e 奶｜chanwei 根｜ctx 此木火伤官印绶通【奶】禄支格局未尝不美｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 225｜chu 卷二书页八三｜e_page p044｜e_pos 43148｜e 宁｜chanwei 甯｜ctx 无亥水一生起倒无【宁】终成画饼亥水者生｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 227｜chu 卷二书页八五｜e_page p045｜e_pos 43532｜e 甸｜chanwei 名｜ctx 生丑戌月为从儿格【甸】利皆遂生于未月火｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 230｜chu 卷二书页八八｜e_page p045｜e_pos 44010｜e 枯｜chanwei 暵｜ctx 伤官四柱无金子水【枯】干未土为用第嫌乙｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 233｜chu 卷二书页九一｜e_page p046｜e_pos 44664｜e 禀｜chanwei 廪｜ctx 得用神之宜采芹食【禀】丁财并益一交丙辰｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 233｜chu 卷二书页九一｜e_page p046｜e_pos 44697｜e 合｜chanwei 全｜ctx 水支逢旺刃喜其支【合】卯辰精英吐秀所以｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 233｜chu 卷二书页九一｜e_page p046｜e_pos 44713｜e 原｜chanwei 元｜ctx 以书香早遂但木之【原】神不透未免蹭蹬秋｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 235｜chu 卷二书页九三｜e_page p047｜e_pos 45124｜e 增｜chanwei 蹭｜ctx 生火克金不但功名【增】蹬而且财源鲜聚交｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 236｜chu 卷二书页九四｜e_page p047｜e_pos 45375｜e 得｜chanwei 者｜ctx 浊两字也此章所重【得】澄浊求清四字也清｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 239｜chu 卷二书页九七｜e_page p048｜e_pos 46155｜e 稍｜chanwei 梢｜ctx 运干支皆财财如放【稍】春竹利如蔓草生枝｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 240｜chu 卷二书页九八｜e_page p048｜e_pos 46352｜e 衰｜chanwei 旺｜ctx 用此格之浊也或官【衰】喜印财星坏印此财｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 242｜chu 卷二书页一〇〇｜e_page p049｜e_pos 46968｜e 其｜chanwei 真｜ctx 二十五真神令上寻【其】聚得真假神休要乱｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 243｜chu 卷二书页一〇一｜e_page p049｜e_pos 47182｜e 宁｜chanwei 甯｜ctx 功名小遂而身获康【宁】故喜宜四生忌神宜｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 243｜chu 卷二书页一〇一｜e_page p049｜e_pos 47224｜e 则｜chanwei 而｜ctx 提纲以定格局中天【则】为人纪所以范人次｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 243｜chu 卷二书页一〇一｜e_page p049｜e_pos 47276｜e 忆｜chanwei 忌｜ctx 然后再定运程之宜【忆】则穷通了然矣后学｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 244｜chu 卷二书页一〇二｜e_page p049｜e_pos 47396｜e 庇｜chanwei 芘｜ctx 地仕至尚书有尊君【庇】民之德负经邦论道｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 244｜chu 卷二书页一〇二｜e_page p049｜e_pos 47405｜e 这｜chanwei 之｜ctx 民之德负经邦论道【这】才也铁制军造杀逞｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 244｜chu 卷二书页一〇二｜e_page p049｜e_pos 47419｜e 生｜chanwei 金｜ctx 造杀逞财势嫩木逢【生】最喜寅木真神当令｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 245｜chu 卷二书页一〇三｜e_page p049｜e_pos 47576｜e 困顿｜chanwei 迍邅｜ctx 难辨论不明不暗受【困顿】提纲不与真神照暗｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 245｜chu 卷二书页一〇三｜e_page p050｜e_pos 47742｜e 难｜chanwei 虽｜ctx 胜负而参差者其人【难】无大祸一生迍否而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 246｜chu 卷二书页一〇四｜e_page p050｜e_pos 47866｜e 收｜chanwei 假｜ctx 气有真假真神失势【收】神得局法当以真为｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 246｜chu 卷二书页一〇四｜e_page p050｜e_pos 48010｜e 直｜chanwei 真｜ctx 假憎真必须岁运扶【直】抑假亦可发福若岁｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 248｜chu 卷二书页一〇六｜e_page p050｜e_pos 48478｜e 仁｜chanwei 仕｜ctx 飞升知县乙酉更佳【仁】至州牧一交丙坏庚｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 249｜chu 卷二书页一〇七｜e_page p050｜e_pos 48659｜e 善为｜chanwei 不可｜ctx 七刚柔柔刚不一也【善为】制者但引其性情而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 249｜chu 卷二书页一〇七｜e_page p050｜e_pos 48827｜e 三｜chanwei 八｜ctx 成淫贱如乙木生于【三】月遇甲丙壬而喜则｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 250｜chu 卷二书页一〇八｜e_page p051｜e_pos 49201｜e 玄｜chanwei 兀｜ctx 入有向实寻虚斯为【玄】妙之旨若庚金生于｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 251｜chu 卷二书页一〇九｜e_page p051｜e_pos 49350｜e 邦｜chanwei 帮｜ctx 时休囚原局无劫印【邦】身用食神制杀杀得｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 253｜chu 卷二书页一一一｜e_page p051｜e_pos 49718｜e 出｜chanwei 时｜ctx 杀之气更妙甲木透【出】谓藤萝系甲出身虽｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 253｜chu 卷二书页一一一｜e_page p051｜e_pos 49895｜e 时｜chanwei 进｜ctx 也任氏曰顺逆之机【时】退不悖而已矣不可｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 254｜chu 卷二书页一一二｜e_page p051｜e_pos 50018｜e 阳｜chanwei 阴｜ctx 气有阴有有阳阳含【阳】生之兆阴含阴化之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 254｜chu 卷二书页一一二｜e_page p051｜e_pos 50024｜e 阴｜chanwei 阳｜ctx 阳含阳生之兆阴含【阴】化之妙其势有清有｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 256｜chu 卷二书页一一四｜e_page p052｜e_pos 50637｜e 这候｜chanwei 之候｜ctx 五阳逢子月则一阳【这候】万物怀胎阳乘阳位｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 257｜chu 卷二书页一一五｜e_page p052｜e_pos 50716｜e 合｜chanwei 阖｜ctx 变上升必变下降收【合】必变开辟然质之成｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 257｜chu 卷二书页一一五｜e_page p052｜e_pos 50807｜e 这｜chanwei 之｜ctx 之是谓鳏寡无生成【这】意也如此推祥不但｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 257｜chu 卷二书页一一五｜e_page p052｜e_pos 50813｜e 祥｜chanwei 详｜ctx 生成这意也如此推【祥】不但阴阳配合而寒｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 257｜chu 卷二书页一一五｜e_page p052｜e_pos 50827｜e 竟｜chanwei 祝｜ctx 合而寒暖亦不过矣【竟】四时之序相生而成｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 257｜chu 卷二书页一一五｜e_page p052｜e_pos 50888｜e 瞹｜chanwei 暖｜ctx 生成万物若寒甚而【瞹】无气过于暖者反以｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 258｜chu 卷二书页一一六｜e_page p052｜e_pos 50970｜e 引｜chanwei 此｜ctx 虽甚要暖有气也由【引】论之年得者寅也地｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 258｜chu 卷二书页一一六｜e_page p052｜e_pos 50973｜e 年得｜chanwei 所重｜ctx 暖有气也由引论之【年得】者寅也地气上稓木｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 258｜chu 卷二书页一一六｜e_page p052｜e_pos 50981｜e 稓｜chanwei 升｜ctx 年得者寅也地气上【稓】木火绝处逢生一阳｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 258｜chu 卷二书页一一六｜e_page p052｜e_pos 51006｜e 中｜chanwei 冲｜ctx 亦不发妙在寅中遥【中】谓之动动则生火矣｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 258｜chu 卷二书页一一六｜e_page p052｜e_pos 51106｜e 主｜chanwei 方｜ctx 美所以初运乙亥北【主】水地有喜无忧甲戌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 259｜chu 卷二书页一一七｜e_page p053｜e_pos 51280｜e 刽刃｜chanwei 劫刃｜ctx 午此火焰南离重逢【刽刃】暖之至矣一点壬水｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 259｜chu 卷二书页一一七｜e_page p053｜e_pos 51352｜e 畅｜chanwei 酬｜ctx 至封疆微嫌运途欠【畅】多于起伏也此支类｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 259｜chu 卷二书页一一七｜e_page p053｜e_pos 51373｜e 丙｜chanwei 两｜ctx 巳时暖之至矣天干【丙】癸地支全无根气所｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 259｜chu 卷二书页一一七｜e_page p053｜e_pos 51431｜e 壮｜chanwei 兰｜ctx 根叹椿萱之并逝嗟【壮】桂之摧残壬子运祝｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 261｜chu 卷二书页一一九｜e_page p053｜e_pos 51780｜e 少右｜chanwei 不知｜ctx 木火运中名利双全【少右】支中重重湿土年干｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 261｜chu 卷二书页一一九｜e_page p053｜e_pos 51814｜e 中｜chanwei 只｜ctx 之气并无生发之意【中】得用水不能用火矣｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 262｜chu 卷二书页一二〇｜e_page p053｜e_pos 51889｜e 只为｜chanwei 子未｜ctx 燥土足以去其湿气【只为】相克使子不能助壬｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 267｜chu 卷二书页一二五｜e_page p054｜e_pos 53163｜e 二｜chanwei 贰｜ctx 十年土生金旺从佐【二】而履琴堂至未运破｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 268｜chu 卷二书页一二六｜e_page p055｜e_pos 53539｜e 兴｜chanwei 与｜ctx 而已不必尽去不必【兴】兵也兑在内震在外｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 269｜chu 卷二书页一二七｜e_page p055｜e_pos 53681｜e 囚｜chanwei 秋｜ctx 而金强者不可战惟【囚】金而木茂木终不能｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 269｜chu 卷二书页一二七｜e_page p055｜e_pos 53699｜e 义｜chanwei 仁｜ctx 金之害反以成金之【义】春木而金盛金实足｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 269｜chu 卷二书页一二七｜e_page p055｜e_pos 53718｜e 仁｜chanwei 义｜ctx 木之性反以全木之【仁】其月是木年日时皆｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 270｜chu 卷二书页一二八｜e_page p055｜e_pos 54043｜e 于｜chanwei 干｜ctx 用火以攻之喜得年【于】透丙三阳开泰万象｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 271｜chu 卷二书页一二九｜e_page p055｜e_pos 54157｜e 二升｜chanwei 贰｜ctx 木无根金得地从佐【二升】知县而迁州牧戊午｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 272｜chu 卷二书页一三〇｜e_page p056｜e_pos 54413｜e 平｜chanwei 乎｜ctx 之金亦得其制矣况【平】时逢禄旺一阳解冻｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 273｜chu 卷二书页一三一｜e_page p056｜e_pos 54591｜e 详｜chanwei 祥｜ctx 主之所喜在坎则不【详】离外坎内谓之既济｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 273｜chu 卷二书页一三一｜e_page p056｜e_pos 54621｜e 见｜chanwei 间｜ctx 在离要木和水火相【见】于天干以火为主而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 276｜chu 卷二书页一三四｜e_page p057｜e_pos 55272｜e 饮｜chanwei 坎｜ctx 局年支坐巳天干皆【饮】地支皆离必须金运｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 277｜chu 卷三书页一｜e_page p057｜e_pos 55442｜e 在｜chanwei 大｜ctx 在子足妻子在于是【在】率依财看妻如喜神｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 277｜chu 卷三书页一｜e_page p057｜e_pos 55546｜e 或｜chanwei 若｜ctx 通要合者合库者库【或】财神泄气太重比劫｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 277｜chu 卷三书页一｜e_page p057｜e_pos 55586｜e 着｜chanwei 者｜ctx 必富贵而多妻妾看【着】当审辨轻重何如任｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 278｜chu 卷三书页二｜e_page p057｜e_pos 55640｜e 女｜chanwei 妇｜ctx 若据此为确论则翁【女】同宗岂不失伦常乎｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 278｜chu 卷三书页二｜e_page p057｜e_pos 55793｜e 讼｜chanwei 论｜ctx 不易之法夫财以妻【讼】财中馈贤能财神浊｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 278｜chu 卷三书页二｜e_page p057｜e_pos 55826｜e 屯｜chanwei 印｜ctx 妒是也浊者生煞坏【屯】争妫无情是也旧书｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 278｜chu 卷三书页二｜e_page p057｜e_pos 55828｜e 妫｜chanwei 妒｜ctx 也浊者生煞坏屯争【妫】无情是也旧书不管｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 279｜chu 卷三书页三｜e_page p057｜e_pos 56027｜e 臻｜chanwei 致｜ctx 妻贤而美或得妻财【臻】富杀重身轻财星党｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 279｜chu 卷三书页三｜e_page p057｜e_pos 56098｜e 务｜chanwei 力｜ctx 神而化财者必得妻【务】日主喜财财合闲神｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 281｜chu 卷三书页五｜e_page p058｜e_pos 56507｜e 和｜chanwei 生｜ctx 论财若官星阻滞要【和】扶冲发官星泄气太｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 281｜chu 卷三书页五｜e_page p058｜e_pos 56524｜e 得｜chanwei 重｜ctx 重须合助遥会若杀【得】身轻而无制者多女｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 281｜chu 卷三书页五｜e_page p058｜e_pos 56560｜e 官｜chanwei 管｜ctx 官者管也朝廷设官【官】治万民则不敢妄为｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 282｜chu 卷三书页六｜e_page p058｜e_pos 56594｜e 俯｜chanwei 府｜ctx 祖父训是也不服官【俯】之治者则为逆子夫｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 282｜chu 卷三书页六｜e_page p058｜e_pos 56610｜e 民｜chanwei 官｜ctx 夫命者理也岂可以【民】为子而犯上乎莫非｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 282｜chu 卷三书页六｜e_page p058｜e_pos 56623｜e 地｜chanwei 无｜ctx 上乎莫非论命竟可【地】君无父乎谚云父在｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 282｜chu 卷三书页六｜e_page p058｜e_pos 56656｜e 谷｜chanwei 俗｜ctx 见父不得自专矣故【谷】以克父克母为是有｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 282｜chu 卷三书页六｜e_page p058｜e_pos 56760｜e 则｜chanwei 而｜ctx 之衰旺四柱之喜忌【则】用之故喜神看与杀｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 282｜chu 卷三书页六｜e_page p058｜e_pos 56797｜e 得｜chanwei 重｜ctx 子必多日主旺印绶【得】食伤轻子必少日主｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 283｜chu 卷三书页七｜e_page p058｜e_pos 56955｜e 劫我｜chanwei 劫多｜ctx 多者又有日主旺比【劫我】无印绶食伤伏子必｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 283｜chu 卷三书页七｜e_page p058｜e_pos 57036｜e 也｜chanwei 者｜ctx 则生木以官杀为子【也】此这谓也明虽以官｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 283｜chu 卷三书页七｜e_page p058｜e_pos 57038｜e 这｜chanwei 之｜ctx 木以官杀为子也此【这】谓也明虽以官杀为｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 284｜chu 卷三书页八｜e_page p058｜e_pos 57120｜e 农｜chanwei 家｜ctx 之不致寒冻也是以【农】业富厚更喜运走西｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 284｜chu 卷三书页八｜e_page p058｜e_pos 57155｜e 所｜chanwei 年｜ctx 云自十六岁生子每【所】得一子连生十六子｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 284｜chu 卷三书页八｜e_page p059｜e_pos 57305｜e 生｜chanwei 以｜ctx 冲去甲木之旺地所【生】妻生八女妾生入女｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 284｜chu 卷三书页八｜e_page p059｜e_pos 57315｜e 儿｜chanwei 无｜ctx 生八女妾生入女竟【儿】子所谓身衰印作和｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 284｜chu 卷三书页八｜e_page p059｜e_pos 57323｜e 和｜chanwei 儿｜ctx 儿子所谓身衰印作【和】此财星坏印之故也｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 285｜chu 卷三书页九｜e_page p059｜e_pos 57386｜e 逝｜chanwei 过｜ctx 克两妻生十二子刑【逝】十子现存二子壬水｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 287｜chu 卷三书页一一｜e_page p059｜e_pos 57722｜e 星｜chanwei 得｜ctx 火其子必在木火运【星】或木火流年得如不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 287｜chu 卷三书页一一｜e_page p059｜e_pos 57740｜e 翕｜chanwei 命｜ctx 木火运年得必子息【翕】中多木火或木火日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 287｜chu 卷三书页一一｜e_page p059｜e_pos 57753｜e 抬｜chanwei 招｜ctx 或木火日主否则难【抬】或不肖试之屡验然｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 287｜chu 卷三书页一一｜e_page p059｜e_pos 57767｜e 物｜chanwei 特｜ctx 屡验然命内用神不【物】妻财子禄而穷通寿｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 287｜chu 卷三书页一一｜e_page p059｜e_pos 57795｜e 降｜chanwei 隆｜ctx 忽诸三父母父母或【降】与或替岁月所关果｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 288｜chu 卷三书页一二｜e_page p059｜e_pos 57959｜e 与｜chanwei 兴｜ctx 是以岁月所关知其【与】替之不一可谓正理｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 288｜chu 卷三书页一二｜e_page p060｜e_pos 58116｜e 谷｜chanwei 俗｜ctx 之说无把握仍惑于【谷】书之谬也夫父母届｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 288｜chu 卷三书页一二｜e_page p060｜e_pos 58124｜e 届｜chanwei 岂｜ctx 谷书之谬也夫父母【届】可以克字加之当更｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 288｜chu 卷三书页一二｜e_page p060｜e_pos 58240｜e 秎｜chanwei 伤｜ctx 者知其帮父兴家年【秎】月印日景喜印时日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 288｜chu 卷三书页一二｜e_page p060｜e_pos 58244｜e 景｜chanwei 主｜ctx 父兴家年秎月印日【景】喜印时日逢官者知｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 289｜chu 卷三书页一三｜e_page p060｜e_pos 58306｜e 勇｜chanwei 盈｜ctx 财日主喜财遗绪丰【勇】日主喜劫清高贫寒｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 289｜chu 卷三书页一三｜e_page p060｜e_pos 58325｜e 适｜chanwei 逢｜ctx 月伤日主喜官时日【适】官必跨灶时日遇劫｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 289｜chu 卷三书页一三｜e_page p060｜e_pos 58329｜e 灶｜chanwei 蜜｜ctx 喜官时日适官必跨【灶】时日遇劫必破败总｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 289｜chu 卷三书页一三｜e_page p060｜e_pos 58431｜e 支｜chanwei 运｜ctx 生亦出身官家至亥【支】入泮壬戌水通根破｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 289｜chu 卷三书页一三｜e_page p060｜e_pos 58446｜e 仕｜chanwei 任｜ctx 根破耗异常加捐出【仕】不过清规至酉运财｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 289｜chu 卷三书页一三｜e_page p060｜e_pos 58448｜e 过｜chanwei 守｜ctx 耗异常加捐出仕不【过】清规至酉运财星坏｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 290｜chu 卷三书页一四｜e_page p060｜e_pos 58490｜e 一｜chanwei 五｜ctx 逢生四柱纯粹可观【一】行生化有情喜用皆｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 291｜chu 卷三书页一五｜e_page p060｜e_pos 58733｜e 家｜chanwei 定｜ctx 子火不通根官得地【家】多破耗丑运生金泄｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 292｜chu 卷三书页一六｜e_page p060｜e_pos 58852｜e 民｜chanwei 官｜ctx 弟必贵比肩重而伤【民】财杀亦旺者兄弟必｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 292｜chu 卷三书页一六｜e_page p060｜e_pos 58991｜e 峰｜chanwei 身｜ctx 虑财生杀党比劫帮【峰】大被可以同眠杀重｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 292｜chu 卷三书页一六｜e_page p060｜e_pos 59025｜e 史｜chanwei 兄｜ctx 比肩无气弟虽敬而【史】必衰官旺印轻财星｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 292｜chu 卷三书页一六｜e_page p060｜e_pos 59088｜e 得｜chanwei 星｜ctx 布之谣财轻遇劫官【得】明显不作煮豆燃萁｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 293｜chu 卷三书页一七｜e_page p061｜e_pos 59258｜e 午｜chanwei 壬｜ctx 子杀旺无制喜其丁【午】寅亥合而化印以杂｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 293｜chu 卷三书页一七｜e_page p061｜e_pos 59266｜e 杂｜chanwei 难｜ctx 午寅亥合而化印以【杂】为恩时支财星生官｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 293｜chu 卷三书页一七｜e_page p061｜e_pos 59393｜e 总｜chanwei 摠｜ctx 不肖以致拖累破家【总】之劫刃太旺财官无｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 294｜chu 卷三书页一八｜e_page p061｜e_pos 59421｜e 秘｜chanwei 必｜ctx 然官杀太旺亦伤残【秘】须身财并旺官印通｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 294｜chu 卷三书页一八｜e_page p061｜e_pos 59478｜e 面｜chanwei 而｜ctx 而财能生官伤官重【面】财神流通财神重而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 294｜chu 卷三书页一八｜e_page p061｜e_pos 59540｜e 有｜chanwei 而｜ctx 而财薄者亦有财富【有】妻伤者看刑冲会合｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 294｜chu 卷三书页一八｜e_page p061｜e_pos 59618｜e 得｜chanwei 星｜ctx 旺官衰印绶重者财【得】当令身旺劫旺无财｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 296｜chu 卷三书页二〇｜e_page p061｜e_pos 60070｜e 论民｜chanwei 论官｜ctx 有理会所以贵也夫【论民】与论子之法可相通｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 297｜chu 卷三书页二一｜e_page p062｜e_pos 60405｜e 有｜chanwei 能｜ctx 身伤有气有印而财【有】坏印无才而暗成财｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 297｜chu 卷三书页二一｜e_page p062｜e_pos 60409｜e 才｜chanwei 财｜ctx 有印而财有坏印无【才】而暗成财局不贵而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 299｜chu 卷三书页二三｜e_page p062｜e_pos 60669｜e 看｜chanwei 年｜ctx 得用庚运帮身癸酉【看】登科午运杀旺病晦｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 299｜chu 卷三书页二三｜e_page p062｜e_pos 60729｜e 昌｜chanwei 时｜ctx 之生坐实且辰支申【昌】生扶并旺身强杀浅｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 299｜chu 卷三书页二三｜e_page p062｜e_pos 60792｜e 露｜chanwei 寒｜ctx 书云以杀化权定显【露】门贵客此之谓也何｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 300｜chu 卷三书页二四｜e_page p062｜e_pos 60831｜e 泄｜chanwei 浅｜ctx 劫也伤轻财重伤气【泄】财轻官重财气泄伤｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 300｜chu 卷三书页二四｜e_page p062｜e_pos 60847｜e 却｜chanwei 劫｜ctx 伤重印轻身弱财重【却】轻身弱皆为财神不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 301｜chu 卷三书页二五｜e_page p062｜e_pos 61123｜e 志｜chanwei 事｜ctx 必欲贪死官旺而心【志】必欲求之非合而合｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 301｜chu 卷三书页二五｜e_page p062｜e_pos 61187｜e 呼｜chanwei 乎｜ctx 业破家之命初看似【呼】佳美非财官双美即｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 301｜chu 卷三书页二五｜e_page p062｜e_pos 61227｜e 主｜chanwei 方｜ctx 身必先要日主旺相【主】能任其财官若太过｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 301｜chu 卷三书页二五｜e_page p062｜e_pos 61252｜e 臻｜chanwei 致｜ctx 能耗则有之终不能【臻】富贵也此等格局最｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 301｜chu 卷三书页二五｜e_page p063｜e_pos 61357｜e 在｜chanwei 类｜ctx 亥戊土生于孟秋支【在】西方秀气流行格局｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 301｜chu 卷三书页二五｜e_page p063｜e_pos 61379｜e 能｜chanwei 通｜ctx 富所嫌者年干壬水【能】根会局则财星反不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 302｜chu 卷三书页二六｜e_page p063｜e_pos 61517｜e 支｜chanwei 运｜ctx 生木一败如灰至亥【支】印遇长生竟遭饿死｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 304｜chu 卷三书页二八｜e_page p063｜e_pos 61766｜e 用｜chanwei 劫｜ctx 辛合而化水以财为【用】申又合巳则财更不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 305｜chu 卷三书页二九｜e_page p063｜e_pos 61988｜e 当｜chanwei 尝｜ctx 太略然富贵之中未【当】无贱贫贱之中未当｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 305｜chu 卷三书页二九｜e_page p063｜e_pos 61996｜e 当｜chanwei 尝｜ctx 当无贱贫贱之中未【当】无贵所以贱之一字｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 305｜chu 卷三书页二九｜e_page p063｜e_pos 62055｜e 以｜chanwei 忌｜ctx 轻不以比劫帮身反【以】比劫夺财合此格者｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 305｜chu 卷三书页二九｜e_page p064｜e_pos 62246｜e 大｜chanwei 非｜ctx 不易其志非礼不行【大】义不取故知贪财改｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 305｜chu 卷三书页二九｜e_page p064｜e_pos 62274｜e 沿履｜chanwei 敝缊｜ctx 之显戮乐箪瓢而甘【沿履】者终受千载之令各｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 305｜chu 卷三书页二九｜e_page p064｜e_pos 62283｜e 各｜chanwei 名｜ctx 履者终受千载之令【各】是以有三等官星不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 306｜chu 卷三书页三〇｜e_page p064｜e_pos 62425｜e 主｜chanwei 方｜ctx 壬水支全亥子丑北【主】官星旺格辰乃湿土｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 307｜chu 卷三书页三一｜e_page p064｜e_pos 62523｜e 稍｜chanwei 少｜ctx 数年母死牧牛度日【稍】长则卖力佣工后双｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 307｜chu 卷三书页三一｜e_page p064｜e_pos 62601｜e 空｜chanwei 主｜ctx 财官本可荣身而日【空】不能胜任虽心专必｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 307｜chu 卷三书页三一｜e_page p064｜e_pos 62608｜e 专｜chanwei 志｜ctx 日空不能胜任虽心【专】必欲求之亦何盖哉｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 307｜chu 卷三书页三一｜e_page p064｜e_pos 62615｜e 盖｜chanwei 益｜ctx 心专必欲求之亦何【盖】哉出身未属微贱初｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 307｜chu 卷三书页三一｜e_page p064｜e_pos 62619｜e 未｜chanwei 本｜ctx 求之亦何盖哉出身【未】属微贱初习梨园后｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 307｜chu 卷三书页三一｜e_page p064｜e_pos 62651｜e 损｜chanwei 捐｜ctx 任数年发财背主竟【损】纳从九品出仕作威｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 308｜chu 卷三书页三二｜e_page p064｜e_pos 62871｜e 水｜chanwei 火｜ctx 巳午为喜神则金见【水】而畏亦不来克木矣｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 308｜chu 卷三书页三二｜e_page p064｜e_pos 62902｜e 动｜chanwei 劫｜ctx 出以水为忌神以比【动】为喜神所以用官用｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 309｜chu 卷三书页三三｜e_page p064｜e_pos 63041｜e 类｜chanwei 例｜ctx 立见论土如此余皆【类】推春初土虚杀旺逢｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 310｜chu 卷三书页三四｜e_page p065｜e_pos 63221｜e 有｜chanwei 用｜ctx 木之生则火有焰然【有】财杀必先身旺妙在｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 310｜chu 卷三书页三四｜e_page p065｜e_pos 63381｜e 古｜chanwei 吉｜ctx 败犯罪受难到老不【古】任氏曰忌神者损害｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 311｜chu 卷三书页三五｜e_page p065｜e_pos 63462｜e 令这｜chanwei 令之｜ctx 用戊土则甲木为当【令这】忌神看日主之意向｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 311｜chu 卷三书页三五｜e_page p065｜e_pos 63573｜e 类｜chanwei 例｜ctx 不吉论木如此余可【类】推丙火生于寅月印｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 312｜chu 卷三书页三六｜e_page p065｜e_pos 63826｜e 存｜chanwei 厚｜ctx 无贪则性定矣元神【存】者不特精气神气皆｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 313｜chu 卷三书页三七｜e_page p065｜e_pos 64111｜e 这｜chanwei 之｜ctx 皆元神厚处宜细究【这】清而纯粹者必富贵｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 313｜chu 卷三书页三七｜e_page p065｜e_pos 64180｜e 刘｜chanwei 神｜ctx 地财逢食生五行元【刘】皆厚四柱通根生旺｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 316｜chu 卷三书页四〇｜e_page p066｜e_pos 64785｜e 死｜chanwei 亡｜ctx 致也后生落头疽而【死】由已积恶多端而天｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 316｜chu 卷三书页四〇｜e_page p066｜e_pos 64787｜e 已｜chanwei 己｜ctx 后生落头疽而死由【已】积恶多端而天诛之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 317｜chu 卷三书页四一｜e_page p066｜e_pos 64892｜e 异｜chanwei 惜｜ctx 又无子寿至九旬外【异】财如命卒后家业四｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 317｜chu 卷三书页四一｜e_page p066｜e_pos 64915｜e 守｜chanwei 过｜ctx 尽细究之皆因财星【守】于藏蓄不得流行之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 318｜chu 卷三书页四二｜e_page p066｜e_pos 65063｜e 隆｜chanwei 降｜ctx 人事原可挽回作善【隆】祥天心讵难感召寿｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 318｜chu 卷三书页四二｜e_page p066｜e_pos 65146｜e 虞｜chanwei 战｜ctx 倚忌神与喜神杂而【虞】四柱与用神反而绝｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 318｜chu 卷三书页四二｜e_page p067｜e_pos 65449｜e 炎｜chanwei 焰｜ctx 寒水冷而土湿或火【炎】土燥而木枯者皆夭｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 319｜chu 卷三书页四三｜e_page p067｜e_pos 65479｜e 呼｜chanwei 乎｜ctx 而不冲四柱无水似【呼】中格第支皆湿土晦｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 319｜chu 卷三书页四三｜e_page p067｜e_pos 65492｜e 及｜chanwei 乃｜ctx 皆湿土晦火生金辰【及】木之余气与酉合财｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 319｜chu 卷三书页四三｜e_page p067｜e_pos 65620｜e 疪｜chanwei 庇｜ctx 可用初运东方木地【疪】荫有余寅运得一子｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 320｜chu 卷三书页四四｜e_page p067｜e_pos 65788｜e 春｜chanwei 其｜ctx 无生发气浊神枯故【春】人愚昧不堪一事无｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 321｜chu 卷三书页四五｜e_page p067｜e_pos 65981｜e 这｜chanwei 之｜ctx 也满局印绶泄官星【这】气者喜财而身不克｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 321｜chu 卷三书页四五｜e_page p067｜e_pos 65990｜e 失｜chanwei 夫｜ctx 气者喜财而身不克【失】也大体与男命论子｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 322｜chu 卷三书页四六｜e_page p067｜e_pos 66133｜e 同｜chanwei 贱｜ctx 星之盛衰则知其贵【同】也次察格局之清浊｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 322｜chu 卷三书页四六｜e_page p067｜e_pos 66151｜e 妨｜chanwei 妒｜ctx 知其贤愚也淫邪嫉【妨】不离四柱之情贞静｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 322｜chu 卷三书页四六｜e_page p067｜e_pos 66183｜e 确｜chanwei 碱｜ctx 妇不遭谬妄详究宜【确】淫秽难逃正论二德｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 322｜chu 卷三书页四六｜e_page p067｜e_pos 66231｜e 旺｜chanwei 星｜ctx 夫皆因官弱身强官【旺】明显夫主峥嵘气静｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 323｜chu 卷三书页四七｜e_page p067｜e_pos 66300｜e 皆｜chanwei 劫｜ctx 以伤食为夫满盘比【皆】而无印无官者又以｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 323｜chu 卷三书页四七｜e_page p067｜e_pos 66360｜e 天｜chanwei 夫｜ctx 重亦以财为夫财乃【天】之恩星女命身旺无｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 323｜chu 卷三书页四七｜e_page p067｜e_pos 66394｜e 微地｜chanwei 微无｜ctx 生克之理存焉官星【微地】财星日主强伤官重｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 324｜chu 卷三书页四八｜e_page p068｜e_pos 66658｜e 务｜chanwei 伤｜ctx 多而富日主旺无食【务】官得局子多而贤日｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 325｜chu 卷三书页四九｜e_page p068｜e_pos 66744｜e 皆｜chanwei 劫｜ctx 日主弱无官星有伤【皆】必有子日主旺有印｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 325｜chu 卷三书页四九｜e_page p068｜e_pos 66772｜e 于｜chanwei 子｜ctx 肩多无官星有印绶【于】必少日主旺印绶重｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 326｜chu 卷三书页五〇｜e_page p068｜e_pos 67031｜e 顺｜chanwei 顾｜ctx 主旺官无根日主不【顺】官星合财星而去者｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 327｜chu 卷三书页五一｜e_page p068｜e_pos 67160｜e 非｜chanwei 匪｜ctx 洁也凡观女命关系【非】小不可轻断淫邪以｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 328｜chu 卷三书页五二｜e_page p068｜e_pos 67371｜e 抚｜chanwei 托｜ctx 被伤则戊土无根依【抚】而日主之壬水可任｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 330｜chu 卷三书页五四｜e_page p069｜e_pos 67629｜e 旺｜chanwei 王｜ctx 亥戊土生于丑月土【旺】用事木正凋枯且丑｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 332｜chu 卷三书页五六｜e_page p069｜e_pos 67940｜e 日｜chanwei 目｜ctx 妃称之四五岁时眉【日】秀丽及十三四益娇｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 332｜chu 卷三书页五六｜e_page p069｜e_pos 68013｜e 士｜chanwei 干｜ctx 因多合之故耳夫十【士】之合以官化伤官谓｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 333｜chu 卷三书页五七｜e_page p069｜e_pos 68167｜e 无｜chanwei 夫｜ctx 时两干之官故将正【无】置之不顾矣运至乙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 334｜chu 卷三书页五八｜e_page p070｜e_pos 68522｜e 详｜chanwei 祥｜ctx 气相生五行停匀安【详】纯粹夫荣子贵受两｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 337｜chu 卷三书页六一｜e_page p070｜e_pos 68946｜e 臻｜chanwei 致｜ctx 火太旺生助伤官以【臻】镜破钗分然喜巳丑｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 338｜chu 卷三书页六二｜e_page p071｜e_pos 69328｜e 织｜chanwei 绩｜ctx 神得用秉性勤俭纺【织】佐读奉甘旨得舅姑｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 339｜chu 卷三书页六三｜e_page p071｜e_pos 69383｜e 劫邦｜chanwei 劫帮｜ctx 透财藏印星秉令比【劫邦】身似乎旺相第嫌卯｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 339｜chu 卷三书页六三｜e_page p071｜e_pos 69442｜e 备｜chanwei 辅｜ctx 微苗尚存春令犹能【备】用较之前造更弱亦｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 339｜chu 卷三书页六三｜e_page p071｜e_pos 69548｜e 织｜chanwei 绩｜ctx 义虽出农家安贫纺【织】佐夫孝事舅姑至癸｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 339｜chu 卷三书页六三｜e_page p071｜e_pos 69562｜e 施｜chanwei 旋｜ctx 姑至癸亥夫举于乡【施】登甲榜仕至黄堂虽｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 339｜chu 卷三书页六三｜e_page p071｜e_pos 69573｜e 夫｜chanwei 未｜ctx 榜仕至黄堂虽夫贵【夫】尝以贵妇自矜在家｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 340｜chu 卷三书页六四｜e_page p071｜e_pos 69674｜e 枯｜chanwei 暵｜ctx 土能脆金助火又能【枯】水午虽火遇丑土而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 341｜chu 卷三书页六五｜e_page p072｜e_pos 70011｜e 娴｜chanwei 闲｜ctx 人聪明貌美端庄幽【娴】更喜运走东南木火｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 342｜chu 卷三书页六六｜e_page p072｜e_pos 70157｜e 这｜chanwei 之｜ctx 酉戊申三十载土金【这】地裕夫发财生三子｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 342｜chu 卷三书页六六｜e_page p072｜e_pos 70224｜e 了｜chanwei 人｜ctx 癸并透泄其精英为【了】聪明端谨颇知诗礼｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 343｜chu 卷三书页六七｜e_page p072｜e_pos 70282｜e 了｜chanwei 人｜ctx 水全无纯清不杂为【了】端庄以丙火为夫惜｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 343｜chu 卷三书页六七｜e_page p072｜e_pos 70360｜e 主｜chanwei 夫｜ctx 己土无根以丁火为【主】丁壬之合去水却妙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 343｜chu 卷三书页六七｜e_page p072｜e_pos 70421｜e 由｜chanwei 则｜ctx 论之不及前造此造【由】行运不背故胜之然｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 343｜chu 卷三书页六七｜e_page p072｜e_pos 70430｜e 而｜chanwei 则｜ctx 行运不背故胜之然【而】命好不如运好男女｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 344｜chu 卷三书页六八｜e_page p072｜e_pos 70464｜e 削｜chanwei 斲｜ctx 易养成气势攸长无【削】丧杀关虽有不伤身｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 344｜chu 卷三书页六八｜e_page p072｜e_pos 70556｜e 前｜chanwei 斲｜ctx 不行东南行运不逢【前】丧此为气势攸长虽｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 344｜chu 卷三书页六八｜e_page p073｜e_pos 70825｜e 忧｜chanwei 庆｜ctx 有积恶之家而无余【忧】虽小儿之命清奇纯｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 344｜chu 卷三书页六八｜e_page p073｜e_pos 70842｜e 第｜chanwei 等｜ctx 粹者所以难养也有【第】关于坟墓阴阳之忌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 345｜chu 卷三书页六九｜e_page p073｜e_pos 70895｜e 之｜chanwei 支｜ctx 枯无冲无克根通月【之】气贯生时杀旺有印｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 345｜chu 卷三书页六九｜e_page p073｜e_pos 70941｜e 疪｜chanwei 庇｜ctx 托或两意情通互相【疪】护未交运而流年平｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 346｜chu 卷三书页七〇｜e_page p073｜e_pos 71194｜e 枯｜chanwei 熯｜ctx 水官星生未月火土【枯】干余气在丑蓄水藏｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 346｜chu 卷三书页七〇｜e_page p073｜e_pos 71254｜e 这｜chanwei 之｜ctx 金且运走东南木火【这】地断非守业之人也｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 347｜chu 卷三书页七一｜e_page p073｜e_pos 71400｜e 菁｜chanwei 精｜ctx 反不能生水戊土之【菁】华尽泄于金谓偏枯｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 347｜chu 卷三书页七一｜e_page p073｜e_pos 71458｜e 土｜chanwei 士｜ctx 权定为贵格不知春【土】气虚月透甲木不但｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 348｜chu 卷三书页七二｜e_page p073｜e_pos 71547｜e 妙｜chanwei 好｜ctx 根身库足以制水更【妙】无金时支寅木不伤｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 350｜chu 卷三书页七四｜e_page p074｜e_pos 72069｜e 是｜chanwei 足｜ctx 假成真财官喜神皆【是】以了其生平不生贪｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 350｜chu 卷三书页七四｜e_page p074｜e_pos 72080｜e 心｜chanwei 私｜ctx 其生平不生贪恋之【心】度量宽宏施为必正｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 350｜chu 卷三书页七四｜e_page p074｜e_pos 72098｜e 身旺｜chanwei 力量｜ctx 君子之风也财薄而【身旺】足以贪之官轻而心｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 350｜chu 卷三书页七四｜e_page p074｜e_pos 72307｜e 为｜chanwei 当｜ctx 生印阳盛阴衰阳气【为】权所用者皆阳气所｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 351｜chu 卷三书页七五｜e_page p074｜e_pos 72529｜e 片曰｜chanwei 彼日｜ctx 道有人言其小就者【片曰】功名者非掇巍科登｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 351｜chu 卷三书页七五｜e_page p074｜e_pos 72561｜e 悉｜chanwei 愁｜ctx 无经济材就教职不【悉】衣食不敷吾行吾志｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 352｜chu 卷三书页七六｜e_page p074｜e_pos 72616｜e 暖｜chanwei 爱｜ctx 丙一阳解冻冬日可【暖】去庚金之浊不特己｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 352｜chu 卷三书页七六｜e_page p074｜e_pos 72679｜e 廉｜chanwei 谦｜ctx 处世端方恒存古道【廉】恭和厚有古君子之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 352｜chu 卷三书页七六｜e_page p074｜e_pos 72699｜e 禀｜chanwei 廪｜ctx 水势太旺功名不过【禀】贡此造水冷金寒土｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 353｜chu 卷三书页七七｜e_page p074｜e_pos 72803｜e 沉｜chanwei 沈｜ctx 者神舒意畅象内多【沉】埋之气者心郁志灰｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 354｜chu 卷三书页七八｜e_page p075｜e_pos 73326｜e 之｜chanwei 支｜ctx 则运宜甲子乙丑地【之】火多则运宜辰乙巳｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 354｜chu 卷三书页七八｜e_page p075｜e_pos 73370｜e 这｜chanwei 之｜ctx 反此则不美矣细究【这】自有深机也壬水生｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 356｜chu 卷三书页八〇｜e_page p075｜e_pos 73607｜e 清｜chanwei 精｜ctx 任其财官清而且厚【清】足神旺所以东西南｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 357｜chu 卷三书页八一｜e_page p075｜e_pos 73841｜e 堔｜chanwei 远｜ctx 化如有媒矣虽是隔【堔】分立其情自相和好｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 357｜chu 卷三书页八一｜e_page p075｜e_pos 73854｜e 地｜chanwei 无｜ctx 自相和好则有恩而【地】怨合神喜神虽有情｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 357｜chu 卷三书页八一｜e_page p075｜e_pos 73963｜e 能｜chanwei 通｜ctx 喜神远隔得旁神引【能】而相和好则有恩而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 357｜chu 卷三书页八一｜e_page p075｜e_pos 74057｜e 无｜chanwei 有｜ctx 神与日主紧贴可谓【无】情遇合化为忌神喜｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 358｜chu 卷三书页八二｜e_page p075｜e_pos 74183｜e 解｜chanwei 邂｜ctx 癸水化其为喜神谓【解】逅相逢也日主喜金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 358｜chu 卷三书页八二｜e_page p076｜e_pos 74309｜e 类｜chanwei 例｜ctx 谓私情牵合也余可【类】推此重重厚土甲木｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 358｜chu 卷三书页八二｜e_page p076｜e_pos 74328｜e 要｜chanwei 在｜ctx 不能疏土则土情必【要】年支酉金发泄菁华｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 358｜chu 卷三书页八二｜e_page p076｜e_pos 74356｜e 能｜chanwei 通｜ctx 生虽然远隔两意情【能】喜辰酉合而近之如｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 359｜chu 卷三书页八三｜e_page p076｜e_pos 74572｜e 年｜chanwei 所｜ctx 午火离间求合不得【年】谓怨起恩中也兼之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 361｜chu 卷三书页八五｜e_page p076｜e_pos 74915｜e 支｜chanwei 运｜ctx 它也任其闲着至岁【支】遇破格损用之时而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 361｜chu 卷三书页八五｜e_page p076｜e_pos 74963｜e 支｜chanwei 运｜ctx 喜用或得闲神合岁【支】之神化为喜用而辅｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 361｜chu 卷三书页八五｜e_page p076｜e_pos 75015｜e 它｜chanwei 他｜ctx 虽有闲神只不去动【它】要紧之场自结营寨｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 361｜chu 卷三书页八五｜e_page p076｜e_pos 75048｜e 提｜chanwei 堤｜ctx 不作自家反作贼鬼【提】防矣此非一定之理｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 361｜chu 卷三书页八五｜e_page p076｜e_pos 75114｜e 谉｜chanwei 神｜ctx 神是以用神必得喜【谉】之佐闲神之助则用｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 361｜chu 卷三书页八五｜e_page p076｜e_pos 75127｜e 怀｜chanwei 怕｜ctx 之助则用神有势不【怀】忌神矣木论如此余｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 362｜chu 卷三书页八六｜e_page p076｜e_pos 75270｜e 仁｜chanwei 仕｜ctx 甲午乙未火旺之地【仁】至尚书丁酉甲辰戊｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 362｜chu 卷三书页八六｜e_page p077｜e_pos 75360｜e 促｜chanwei 仲｜ctx 甲午乙未甲木生于【促】春支逢禄刃干透比｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 362｜chu 卷三书页八六｜e_page p077｜e_pos 75396｜e 之｜chanwei 云｜ctx 通辉之气所以早登【之】路仁至观察惜无土｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 363｜chu 卷三书页八七｜e_page p077｜e_pos 75435｜e 瓷｜chanwei 恣｜ctx 向天涯游何事裙钗【瓷】意留原注本欲奋发｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 363｜chu 卷三书页八七｜e_page p077｜e_pos 75497｜e 禄｜chanwei 裙｜ctx 皆有情而反无情如【禄】钗这留不去也任氏｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 363｜chu 卷三书页八七｜e_page p077｜e_pos 75499｜e 这｜chanwei 之｜ctx 情而反无情如禄钗【这】留不去也任氏曰此｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 363｜chu 卷三书页八七｜e_page p077｜e_pos 75562｜e 顾｜chanwei 愿｜ctx 有为也日主有合不【顾】用神之辅我而忌其｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 363｜chu 卷三书页八七｜e_page p077｜e_pos 75579｜e 顾｜chanwei 愿｜ctx 大志也用神有合不【顾】日主之有为不佐其｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 363｜chu 卷三书页八七｜e_page p077｜e_pos 75587｜e 其｜chanwei 甘｜ctx 顾日主之有为不佐【其】成功也又有合神真｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 364｜chu 卷三书页八八｜e_page p077｜e_pos 75681｜e 顾｜chanwei 愿｜ctx 合庚谓贪合忌克不【顾】日主之喜我合而不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 364｜chu 卷三书页八八｜e_page p077｜e_pos 75812｜e 丙｜chanwei 更｜ctx 恋不舍忌有为之志【丙】嫌卯戌合而化劫所｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 364｜chu 卷三书页八八｜e_page p077｜e_pos 75831｜e 洒｜chanwei 酒｜ctx 年过目成诵后因恋【洒】色废学亡资竟为酒｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 365｜chu 卷三书页八九｜e_page p077｜e_pos 75888｜e 羁｜chanwei 蒸｜ctx 日主而驰骤无私情【羁】绊也足以成其大志｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 365｜chu 卷三书页八九｜e_page p077｜e_pos 75989｜e 审｜chanwei 神｜ctx 恋者日主能冲克他【审】而去之则喜神无私｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 365｜chu 卷三书页八九｜e_page p077｜e_pos 76015｜e 以｜chanwei 如｜ctx 矣此无情而反有情【以】丈夫之志不恋私情｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 367｜chu 卷三书页九一｜e_page p078｜e_pos 76395｜e 无｜chanwei 天｜ctx 原注日主孤立无气【无】地人元绝无一毫生｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 368｜chu 卷三书页九二｜e_page p078｜e_pos 76661｜e 运｜chanwei 要｜ctx 之极者从其旺神也【运】行比劫印绶制则吉｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 369｜chu 卷三书页九三｜e_page p078｜e_pos 76868｜e 其｜chanwei 者｜ctx 其财官食伤之中何【其】独旺则从旺者之势｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 369｜chu 卷三书页九三｜e_page p078｜e_pos 76970｜e 发｜chanwei 以｜ctx 从春土气虚得丙火【发】实之且火乃木之秀｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 370｜chu 卷三书页九四｜e_page p078｜e_pos 77130｜e 锻｜chanwei 煅｜ctx 庚金临绝丙火力能【锻】之从财格真水生木｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 370｜chu 卷三书页九四｜e_page p078｜e_pos 77146｜e 所｜chanwei 气｜ctx 木水生木木生火秀【所】流行登科发仁至侍｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 370｜chu 卷三书页九四｜e_page p078｜e_pos 77163｜e 务｜chanwei 伤｜ctx 郎凡从财格必要食【务】吐秀不但功名显达｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 371｜chu 卷三书页九五｜e_page p079｜e_pos 77414｜e 也｜chanwei 地｜ctx 丙申火截脚而金得【也】仕版连登乙未运冲｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 372｜chu 卷三书页九六｜e_page p079｜e_pos 77511｜e 砘｜chanwei 戌｜ctx 旺仕至黄堂一交庚【砘】土金并旺触其旺神｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 373｜chu 卷三书页九七｜e_page p079｜e_pos 77665｜e 癸｜chanwei 登｜ctx 之制水也辛酉庚申【癸】科发甲出仕琴堂己｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 373｜chu 卷三书页九七｜e_page p079｜e_pos 77683｜e 诖｜chanwei 注｜ctx 运转南方火土齐来【诖】误落职戊午更多破｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 374｜chu 卷三书页九八｜e_page p079｜e_pos 77812｜e 气｜chanwei 烟｜ctx 火生丑临申衰绝无【气】酉丑拱金月乙木凋｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 374｜chu 卷三书页九八｜e_page p079｜e_pos 78008｜e 神｜chanwei 伤｜ctx 为财木为官金为食【神】随其所向论其喜忌｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 375｜chu 卷三书页九九｜e_page p079｜e_pos 78058｜e 礼｜chanwei 祀｜ctx 曰合化之原昔黄帝【礼】天于圜邱天降十干｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 375｜chu 卷三书页九九｜e_page p080｜e_pos 78390｜e 到｜chanwei 起｜ctx 逢戊辰而化土乙庚【到】丙子至五位逢庚辰｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 376｜chu 卷三书页一〇〇｜e_page p080｜e_pos 78666｜e 旺秘｜chanwei 旺必｜ctx 运无金无水土势太【旺秘】要金泄之火土过燥｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 376｜chu 卷三书页一〇〇｜e_page p080｜e_pos 78699｜e 木｜chanwei 本｜ctx 湿为弱火虽有虚水【木】无而实或干支杂其｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 377｜chu 卷三书页一〇一｜e_page p080｜e_pos 78822｜e 偶｜chanwei 耦｜ctx 化勉强之意必非佳【偶】见戊己多而起争妒｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 377｜chu 卷三书页一〇一｜e_page p080｜e_pos 78851｜e 类｜chanwei 例｜ctx 甲己之合如此余可【类】推年月两干之甲乙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 377｜chu 卷三书页一〇一｜e_page p080｜e_pos 78872｜e 化｜chanwei 定｜ctx 申金丑内之辛金制【化】不起争妒之风时干｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 380｜chu 卷三书页一〇四｜e_page p081｜e_pos 79320｜e 劫｜chanwei 助｜ctx 矣不能不从中有比【劫】暗生从之不真至于｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 380｜chu 卷三书页一〇四｜e_page p081｜e_pos 79572｜e 气｜chanwei 财｜ctx 要行财运有官杀泄【气】之气要行食伤运如｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 381｜chu 卷三书页一〇五｜e_page p081｜e_pos 79747｜e 拨｜chanwei 拔｜ctx 故能崛起家声出类【拨】萃早游泮水壬子运｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 384｜chu 卷三书页一〇八｜e_page p082｜e_pos 80270｜e 不进｜chanwei 迍邅｜ctx 人多执滞偏拗作事【不进】骨肉欠遂任氏曰假｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 384｜chu 卷三书页一〇八｜e_page p082｜e_pos 80316｜e 夫｜chanwei 无｜ctx 有合神不真而日主【夫】根者有化神不足而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 385｜chu 卷三书页一〇九｜e_page p082｜e_pos 80746｜e 踫｜chanwei 蹬｜ctx 免幼遭孤苦早见蹭【踫】否则其人执傲迟疑｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 385｜chu 卷三书页一〇九｜e_page p082｜e_pos 80768｜e 不进｜chanwei 迍邅｜ctx 抑假扶真一生作事【不进】名利无成也天干两｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 386｜chu 卷三书页一一〇｜e_page p082｜e_pos 80781｜e 已｜chanwei 己｜ctx 成也天干两甲逢两【已】各自相合地支卯戌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 387｜chu 卷三书页一一一｜e_page p082｜e_pos 80964｜e 动｜chanwei 劫｜ctx 争妒之势虽是假化【动】有情而不悖至庚辰｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 387｜chu 卷三书页一一一｜e_page p083｜e_pos 81104｜e 带｜chanwei 逼｜ctx 虽旺地仍受火土两【带】时干戊土合神真而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 390｜chu 卷四书页二｜e_page p083｜e_pos 81506｜e 这｜chanwei 之｜ctx 儿又生孙可享儿孙【这】荣矣故为顺局从儿｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 390｜chu 卷四书页二｜e_page p083｜e_pos 81570｜e 曾｜chanwei 会｜ctx 官星谓孙又生儿则【曾】祖必受其伤故见官｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 390｜chu 卷四书页二｜e_page p083｜e_pos 81655｜e 这｜chanwei 之｜ctx 忘生育之意起争战【这】风不伤人丁则散财｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 390｜chu 卷四书页二｜e_page p083｜e_pos 81713｜e 术｜chanwei 木｜ctx 为病喜丁火合壬化【术】反生丙火转成生育｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 394｜chu 卷四书页六｜e_page p084｜e_pos 82253｜e 肓｜chanwei 育｜ctx 儿喜其支会财局生【肓】有情与前大同小异｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 395｜chu 卷四书页七｜e_page p084｜e_pos 82447｜e 透｜chanwei 秀｜ctx 未有不富贵者也且【透】气流行人必聪明出｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 395｜chu 卷四书页七｜e_page p084｜e_pos 82484｜e 因｜chanwei 头｜ctx 泄天机母慈灭子关【因】异夫健何为又怕妻｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 396｜chu 卷四书页八｜e_page p085｜e_pos 82757｜e 中｜chanwei 可｜ctx 必须用土止水则木【中】托根而水方能生木｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 396｜chu 卷四书页八｜e_page p085｜e_pos 82898｜e 申｜chanwei 甲｜ctx 臣生也所以早登科【申】翰苑名高更妙南方｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 397｜chu 卷四书页九｜e_page p085｜e_pos 82934｜e 从｜chanwei 坐｜ctx 前造坐寅而实此则【从】子而虚所喜年支带｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 397｜chu 卷四书页九｜e_page p085｜e_pos 83031｜e 巳｜chanwei 己｜ctx 冲巳火使其不生戊【巳】之土亦君赖臣生也｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 398｜chu 卷四书页一〇｜e_page p085｜e_pos 83120｜e 仁｜chanwei 仕｜ctx 之燥也其不能显秩【仁】路蹭蹬者局中无水｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 398｜chu 卷四书页一〇｜e_page p085｜e_pos 83176｜e 炎则｜chanwei 火则｜ctx 生土金逢火炼水克【炎则】生金水因土塞木克｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 398｜chu 卷四书页一〇｜e_page p085｜e_pos 83220｜e 土｜chanwei 木｜ctx 须分时候而论也如【土】生冬令寒而且凋逢｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 399｜chu 卷四书页一一｜e_page p085｜e_pos 83425｜e 在｜chanwei 生｜ctx 之情若木生夏秋火【在】秋冬金生冬春水生｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 399｜chu 卷四书页一一｜e_page p085｜e_pos 83506｜e 有｜chanwei 能｜ctx 尤妙五行无水谓儿【有】救母使庚申之金不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 401｜chu 卷四书页一三｜e_page p086｜e_pos 83938｜e 百｜chanwei 而｜ctx 谓之慈母反使火炽【百】焚灭是谓灭子火土｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 401｜chu 卷四书页一三｜e_page p086｜e_pos 83964｜e 卧｜chanwei 臣｜ctx 慈灭子之理与君赖【卧】生之意相似也细究｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 401｜chu 卷四书页一三｜e_page p086｜e_pos 83973｜e 这｜chanwei 之｜ctx 生之意相似也细究【这】均是印旺其关异者｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 401｜chu 卷四书页一三｜e_page p086｜e_pos 84007｜e 了｜chanwei 子｜ctx 用财破印也母慈灭【了】纵有财星无气未可｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 402｜chu 卷四书页一四｜e_page p086｜e_pos 84126｜e 巳｜chanwei 己｜ctx 刑伤破耗辛亥庚戌【巳】酉戊申土生金旺触｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 402｜chu 卷四书页一四｜e_page p086｜e_pos 84135｜e 卯｜chanwei 犯｜ctx 酉戊申土生金旺触【卯】木之旺神颠沛异常｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 402｜chu 卷四书页一四｜e_page p086｜e_pos 84144｜e 夫｜chanwei 无｜ctx 木之旺神颠沛异常【夫】存生之地是以六旬｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 402｜chu 卷四书页一四｜e_page p086｜e_pos 84146｜e 生｜chanwei 身｜ctx 旺神颠沛异常夫存【生】之地是以六旬以前｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 402｜chu 卷四书页一四｜e_page p086｜e_pos 84168｜e 这｜chanwei 之｜ctx 未运助起日元顺母【这】性得际遇娶妾连生｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 403｜chu 卷四书页一五｜e_page p087｜e_pos 84559｜e 行｜chanwei 午｜ctx 母并亡财散人离丙【行】水火交战家业破尽｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 404｜chu 卷四书页一六｜e_page p087｜e_pos 84582｜e 蛙｜chanwei 旺｜ctx 夫也土是妻也木虽【蛙】土能生金而克木是｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 404｜chu 卷四书页一六｜e_page p087｜e_pos 84601｜e 和｜chanwei 如｜ctx 健而怕妻火土金水【和】之其有水逢烈火而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 404｜chu 卷四书页一六｜e_page p087｜e_pos 84612｜e 之｜chanwei 火｜ctx 有水逢烈火而生土【之】逢寒金而生水水生｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 404｜chu 卷四书页一六｜e_page p087｜e_pos 84636｜e 楚｜chanwei 焚｜ctx 生木者解天之冻火【楚】木而水竭土渗水而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 404｜chu 卷四书页一六｜e_page p087｜e_pos 84692｜e 所｜chanwei 怕｜ctx 金克木是谓夫健而【所】妻也岁运逢金亦同｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 404｜chu 卷四书页一六｜e_page p087｜e_pos 84778｜e 得｜chanwei 者｜ctx 同此论其有水生土【得】制火之烈火生水者｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 407｜chu 卷四书页一九｜e_page p088｜e_pos 85377｜e 着｜chanwei 者｜ctx 怕妻之命颇多贵显【着】少究其理重在一健｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 407｜chu 卷四书页一九｜e_page p088｜e_pos 85408｜e 所｜chanwei 怕｜ctx 弱终身困苦矣夫健【所】妻怕而不怕倡随之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 407｜chu 卷四书页一九｜e_page p088｜e_pos 85443｜e 恣｜chanwei 姿｜ctx 夫不健而怕妻妻必【恣】性越理男牵欲而失｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 407｜chu 卷四书页一九｜e_page p088｜e_pos 85455｜e 贪｜chanwei 妞｜ctx 男牵欲而失其刚妇【贪】悦而忘其顺岂能富｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 409｜chu 卷四书页二一｜e_page p088｜e_pos 85860｜e 且｜chanwei 宜｜ctx 合有宜不宜冲亦有【且】不宜也须深究之李｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 409｜chu 卷四书页二一｜e_page p088｜e_pos 85920｜e 刹｜chanwei 杀｜ctx 又伤印之元神则财【刹】肆逞至辛过壬子年｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 409｜chu 卷四书页二一｜e_page p088｜e_pos 85925｜e 过壬｜chanwei 运壬｜ctx 神则财刹肆逞至辛【过壬】子年又逢财杀犯法｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 410｜chu 卷四书页二二｜e_page p088｜e_pos 86070｜e 木｜chanwei 大｜ctx 之水亦有所归运行【木】地有生化之情无争｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 410｜chu 卷四书页二二｜e_page p088｜e_pos 86086｜e 围｜chanwei 闱｜ctx 争战之患矣是以棘【围】奏捷出宰名区至申｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 410｜chu 卷四书页二二｜e_page p089｜e_pos 86191｜e 实｜chanwei 初｜ctx 干三壬地支两申春【实】木嫩难当两申夹冲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86529｜e 事｜chanwei 合｜ctx 者如甲生于亥得寅【事】而成绵是也若助起｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86532｜e 绵｜chanwei 皆｜ctx 生于亥得寅事而成【绵】是也若助起凶神之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86577｜e 示｜chanwei 未｜ctx 绊掩蔽动局之合丑【示】喜神子午合之则闭｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86586｜e 画｜chanwei 助｜ctx 喜神子午合之则闭【画】其生避这合不喜甲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86589｜e 避这｜chanwei 局之｜ctx 午合之则闭画其生【避这】合不喜甲木寅亥合｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86660｜e 这｜chanwei 之｜ctx 也何也冲得合而静【这】则易合得冲而表明｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 412｜chu 卷四书页二四｜e_page p089｜e_pos 86687｜e 良｜chanwei 庚｜ctx 合而助之者为美如【良】为喜神得乙合而去｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 413｜chu 卷四书页二五｜e_page p089｜e_pos 86839｜e 干｜chanwei 者｜ctx 闲神忌神合化凶神【干】以壬为头神丁为忌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 413｜chu 卷四书页二五｜e_page p089｜e_pos 86843｜e 头｜chanwei 闲｜ctx 合化凶神干以壬为【头】神丁为忌神丁壬合｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 413｜chu 卷四书页二五｜e_page p089｜e_pos 86900｜e 这｜chanwei 之｜ctx 去之喜神合而化来【这】若忌神合而不去不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 413｜chu 卷四书页二五｜e_page p089｜e_pos 86915｜e 百｜chanwei 而｜ctx 去不足为喜喜神合【百】不来不足为美反为｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 414｜chu 卷四书页二六｜e_page p089｜e_pos 86977｜e 怀｜chanwei 性｜ctx 金最喜亥水流通金【怀】合寅生木为宜时支｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 414｜chu 卷四书页二六｜e_page p090｜e_pos 87164｜e 宣｜chanwei 寅｜ctx 土湿滞之病又生合【宣】木科甲连登名高翰｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 414｜chu 卷四书页二六｜e_page p090｜e_pos 87193｜e 业仁｜chanwei 来仕｜ctx 降知县甲子水木齐【业仁】路一安乙地驼合庚｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 414｜chu 卷四书页二六｜e_page p090｜e_pos 87196｜e 一｜chanwei 平｜ctx 甲子水木齐业仁路【一】安乙地驼合庚助虎｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 414｜chu 卷四书页二六｜e_page p090｜e_pos 87204｜e 虎｜chanwei 虐｜ctx 一安乙地驼合庚助【虎】罢职回家丑运生金｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 415｜chu 卷四书页二七｜e_page p090｜e_pos 87226｜e 适｜chanwei 透｜ctx 元生于寅月天干两【适】丁飊一可知矣壬水｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 415｜chu 卷四书页二七｜e_page p090｜e_pos 87228｜e 飊一｜chanwei 火旺｜ctx 于寅月天干两适丁【飊一】可知矣壬水通根亥｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 415｜chu 卷四书页二七｜e_page p090｜e_pos 87283｜e 在｜chanwei 丰｜ctx 初交北方金水遗业【在】盛戊戌运又会火局｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 415｜chu 卷四书页二七｜e_page p090｜e_pos 87304｜e 态｜chanwei 戊｜ctx 家破身亡谢侍郎造【态】生季秋土司令动尝｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 416｜chu 卷四书页二八｜e_page p090｜e_pos 87396｜e 已｜chanwei 己｜ctx 无水润不能养木甲【已】之合为不宜杀无气｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 416｜chu 卷四书页二八｜e_page p090｜e_pos 87443｜e 得｜chanwei 千｜ctx 消至巳运而卒毫厘【得】里之隔也甲木生于｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 416｜chu 卷四书页二八｜e_page p090｜e_pos 87503｜e 估｜chanwei 癸｜ctx 喜其大运在己能克【估】水棘闱奏捷戊运卯｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 416｜chu 卷四书页二八｜e_page p090｜e_pos 87514｜e 异｜chanwei 甲｜ctx 闱奏捷戊运卯年发【异】惜限于地未能大用｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 417｜chu 卷四书页二九｜e_page p090｜e_pos 87566｜e 己｜chanwei 已｜ctx 端还喜中背温饱而【己】所以合之宜者名利｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 417｜chu 卷四书页二九｜e_page p090｜e_pos 87575｜e 袷｜chanwei 裕｜ctx 所以合之宜者名利【袷】如合之不宜者刑伤｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 417｜chu 卷四书页二九｜e_page p090｜e_pos 87608｜e 防｜chanwei 财｜ctx 益下原注日主为君【防】神为臣如甲乙日主｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 417｜chu 卷四书页二九｜e_page p090｜e_pos 87660｜e 搞｜chanwei 抗｜ctx 上安任氏曰君不可【搞】者无犯上之理也损｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 417｜chu 卷四书页二九｜e_page p090｜e_pos 87746｜e 搞｜chanwei 亢｜ctx 损上以益下则上不【搞】君下得安臣矣若以｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 418｜chu 卷四书页三〇｜e_page p091｜e_pos 87994｜e 两｜chanwei 丙｜ctx 火得地金无根又有【两】火回克庚辛不能抗｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 418｜chu 卷四书页三〇｜e_page p091｜e_pos 87996｜e 回克｜chanwei 同光｜ctx 地金无根又有两火【回克】庚辛不能抗君午未｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 418｜chu 卷四书页三〇｜e_page p091｜e_pos 88016｜e 间｜chanwei 冲｜ctx 益臣仁至藩臬壬申【间】寅克丙逆君之性不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 419｜chu 卷四书页三一｜e_page p091｜e_pos 88069｜e 嬚｜chanwei 嫌｜ctx 干皆木君盛臣衰所【嬚】者局中无火以行之｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 419｜chu 卷四书页三一｜e_page p091｜e_pos 88097｜e 主｜chanwei 方｜ctx 而下难全矣初运北【主】水旺助君之势刑丧｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 420｜chu 卷四书页三二｜e_page p091｜e_pos 88352｜e 这｜chanwei 之｜ctx 旺不见火土当存君【这】子一路行水木之运｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 421｜chu 卷四书页三三｜e_page p091｜e_pos 88640｜e 主｜chanwei 方｜ctx 甲木为念故运走西【主】金地功名显赫甚重｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 422｜chu 卷四书页三四｜e_page p092｜e_pos 88866｜e 共｜chanwei 其｜ctx 之力量足以克财故【共】为官重财而忘君恩｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 422｜chu 卷四书页三四｜e_page p092｜e_pos 88963｜e 伏｜chanwei 仗｜ctx 曰母众子孤不特子【伏】母势而母之情亦依｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 423｜chu 卷四书页三五｜e_page p092｜e_pos 89020｜e 了｜chanwei 子｜ctx 气其余皆木是母多【了】病一不可见水见水｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 423｜chu 卷四书页三五｜e_page p092｜e_pos 89061｜e 降｜chanwei 必｜ctx 带火土之运则母性【降】慈其必向子子方能｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 423｜chu 卷四书页三五｜e_page p092｜e_pos 89064｜e 必｜chanwei 性｜ctx 之运则母性降慈其【必】向子子方能顺母之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 423｜chu 卷四书页三五｜e_page p092｜e_pos 89077｜e 双｜chanwei 以｜ctx 能顺母之意而生孙【双】成瓜瓞衍庆于千世｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 423｜chu 卷四书页三五｜e_page p092｜e_pos 89176｜e 仁｜chanwei 仕｜ctx 早登虎榜身入凤池【仁】至侍郎一交庚申触｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 424｜chu 卷四书页三六｜e_page p092｜e_pos 89241｜e 了｜chanwei 子｜ctx 爱恤孤之心反有灭【了】之意初运乙卯甲寅｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 424｜chu 卷四书页三六｜e_page p092｜e_pos 89304｜e 了奏｜chanwei 子｜ctx 亡二十三子象知孝【了奏】亲之方始克谐成大｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 424｜chu 卷四书页三六｜e_page p092｜e_pos 89325｜e 得｜chanwei 者｜ctx 原注日主为子生日【得】为母如甲乙满局皆｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 424｜chu 卷四书页三六｜e_page p092｜e_pos 89397｜e 曰了｜chanwei 曰子｜ctx 火金盛地亦可任氏【曰了】众母衰母之性依乎｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 425｜chu 卷四书页三七｜e_page p092｜e_pos 89442｜e 这｜chanwei 之｜ctx 水气谓子众母孤母【这】情依乎子必要安母｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 426｜chu 卷四书页三八｜e_page p093｜e_pos 89904｜e 所｜chanwei 气｜ctx 让是非诚实之情五【所】不戾者则其存之而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 427｜chu 卷四书页三九｜e_page p093｜e_pos 90003｜e 火｜chanwei 水｜ctx 秋于人为义北方属【火】于时为冬于人为智｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 427｜chu 卷四书页三九｜e_page p093｜e_pos 90015｜e 主｜chanwei 土｜ctx 冬于人为智坤艮为【主】坤居西南者以火生｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 427｜chu 卷四书页三九｜e_page p093｜e_pos 90202｜e 廉｜chanwei 谦｜ctx 无骄谄刻薄之行有【廉】恭仁厚之风己卯日｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 428｜chu 卷四书页四〇｜e_page p093｜e_pos 90231｜e 信｜chanwei 礼｜ctx 缺阴火不能生湿土【信】义皆虚且八字纯阴｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 428｜chu 卷四书页四〇｜e_page p093｜e_pos 90267｜e 炎｜chanwei 焰｜ctx 祸之意丙生季夏火【炎】土燥天干甲乙枯木｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 428｜chu 卷四书页四〇｜e_page p093｜e_pos 90287｜e 急｜chanwei 炎｜ctx 烈更嫌子水冲激之【急】偏枯混乱之象性情｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 428｜chu 卷四书页四〇｜e_page p093｜e_pos 90361｜e 争｜chanwei 急｜ctx 顺惟金水激之其燥【争】不可御矣任氏曰火｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 429｜chu 卷四书页四一｜e_page p093｜e_pos 90474｜e 凌｜chanwei 陵｜ctx 光顺其性悦其情不【凌】下也其人威而不猛｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 430｜chu 卷四书页四二｜e_page p094｜e_pos 90687｜e 当火土｜chanwei 全金木｜ctx 虎噬水奔而性柔者【当火土】之神原注水盛而奔｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 430｜chu 卷四书页四二｜e_page p094｜e_pos 90712｜e 泄｜chanwei 纳｜ctx 惟有金以行之木以【泄】之则柔矣任氏曰水｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 431｜chu 卷四书页四三｜e_page p094｜e_pos 90880｜e 疪｜chanwei 庇｜ctx 运癸亥从其旺神荫【疪】大好壬戌水不通根｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 431｜chu 卷四书页四三｜e_page p094｜e_pos 90904｜e 禀｜chanwei 廪｜ctx 耗辛酉庚申入泮补【禀】又得四子家业日增｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 433｜chu 卷四书页四五｜e_page p094｜e_pos 91350｜e 用｜chanwei 及｜ctx 之象申运壬水逢生【用】乙酉金旺水生入泮｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 434｜chu 卷四书页四六｜e_page p095｜e_pos 91764｜e 菁｜chanwei 精｜ctx 元神流通金性泄其【菁】华为人任大事而布｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 436｜chu 卷四书页四八｜e_page p095｜e_pos 92157｜e 这｜chanwei 之｜ctx 性为人强拗无礼兼【这】运走南方火土家业｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 437｜chu 卷四书页四九｜e_page p096｜e_pos 92444｜e 这｜chanwei 之｜ctx 暴无礼若无土以收【这】仍行火木之运顺其｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 439｜chu 卷四书页五一｜e_page p096｜e_pos 92933｜e 济｜chanwei 齐｜ctx 耗多端兼之中运不【济】有志未伸还喜春金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 443｜chu 卷四书页五五｜e_page p097｜e_pos 93760｜e 阳｜chanwei 阴｜ctx 利两全而多畅遂也【阳】浊藏火包而多滞原｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 443｜chu 卷四书页五五｜e_page p097｜e_pos 93838｜e 以｜chanwei 为｜ctx 临事而模棱少决所【以】心性多疑必须纯行｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 444｜chu 卷四书页五六｜e_page p098｜e_pos 94075｜e 这｜chanwei 之｜ctx 喜其运走南方阳明【这】地又逢丙午丁未流｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 445｜chu 卷四书页五七｜e_page p098｜e_pos 94211｜e 录｜chanwei 刃｜ctx 尾原注羊刃局凡羊【录】如是午火干头透丙｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 445｜chu 卷四书页五七｜e_page p098｜e_pos 94277｜e 角｜chanwei 象｜ctx 如支会伤局干化伤【角】不重出无食混身旺｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 446｜chu 卷四书页五八｜e_page p098｜e_pos 94429｜e 人｜chanwei 分｜ctx 帮则中和矣伤官须【人】真假真者身弱有印｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 446｜chu 卷四书页五八｜e_page p098｜e_pos 94462｜e 会｜chanwei 无｜ctx 真者月令伤官或支【会】伤局又透出天干者｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 446｜chu 卷四书页五八｜e_page p098｜e_pos 94581｜e 柘｜chanwei 枯｜ctx 志多迁变之心时支【柘】者狐疑少决始勤终｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 446｜chu 卷四书页五八｜e_page p098｜e_pos 94615｜e 火｜chanwei 木｜ctx 遇火须身旺有木则【火】有焰富贵无疑若夏｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 446｜chu 卷四书页五八｜e_page p098｜e_pos 94632｜e 柘｜chanwei 枯｜ctx 水无金冬火无木清【柘】之象名利皆虚也丙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 447｜chu 卷四书页五九｜e_page p098｜e_pos 94699｜e 伤｜chanwei 任｜ctx 仕版连登掌兵刑重【伤】执生杀大权癸亥辛｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 448｜chu 卷四书页六〇｜e_page p099｜e_pos 94898｜e 这｜chanwei 之｜ctx 兼之运走西北金水【这】地则羊刃更受其敌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 448｜chu 卷四书页六〇｜e_page p099｜e_pos 94908｜e 便｜chanwei 但｜ctx 则羊刃更受其敌不【便】功名蹭蹬而且财源｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 448｜chu 卷四书页六〇｜e_page p099｜e_pos 94939｜e 种｜chanwei 仲｜ctx 发榜和中堂造庚生【种】秋支中官星三见则｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 448｜chu 卷四书页六〇｜e_page p099｜e_pos 94950｜e 是｜chanwei 阳｜ctx 中官星三见则酉金【是】刃受制五行无土弱｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 449｜chu 卷四书页六一｜e_page p099｜e_pos 95119｜e 哇｜chanwei 吐｜ctx 旺惜乎无木秀气未【哇】身出寒微喜其丙敌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 449｜chu 卷四书页六一｜e_page p099｜e_pos 95266｜e 有｜chanwei 用｜ctx 走东北水木之地体【有】合宜一生宦途平顺｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 450｜chu 卷四书页六二｜e_page p099｜e_pos 95288｜e 炎｜chanwei 焰｜ctx 月支中三午一戌火【炎】土燥伤官肆逞月壬｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 450｜chu 卷四书页六二｜e_page p099｜e_pos 95311｜e 合｜chanwei 登｜ctx 金滋水所以科甲联【合】其仕路蹭蹬者只因｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 450｜chu 卷四书页六二｜e_page p099｜e_pos 95318｜e 只｜chanwei 祗｜ctx 联合其仕路蹭蹬者【只】因地支皆火无干金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 450｜chu 卷四书页六二｜e_page p099｜e_pos 95344｜e 朗｜chanwei 郎｜ctx 余而足之故也周侍【朗】造庚金生于仲冬金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 450｜chu 卷四书页六二｜e_page p099｜e_pos 95355｜e 冻｜chanwei 冷｜ctx 金生于仲冬金水寒【冻】月干丙火得年之甲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 451｜chu 卷四书页六三｜e_page p100｜e_pos 95569｜e 遇｜chanwei 过｜ctx 生于仲冬金寒不冷【遇】于泄扫全赖酉时扶｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 451｜chu 卷四书页六三｜e_page p100｜e_pos 95572｜e 扫｜chanwei 气｜ctx 冬金寒不冷遇于泄【扫】全赖酉时扶身己酉｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 451｜chu 卷四书页六三｜e_page p100｜e_pos 95584｜e 这｜chanwei 之｜ctx 时扶身己酉拱而佐【这】天干丁火不过取其｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 451｜chu 卷四书页六三｜e_page p100｜e_pos 95729｜e 肚｜chanwei 肝｜ctx 金水也在人为五脏【肚】心脾肺肾也人为万｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 451｜chu 卷四书页六三｜e_page p100｜e_pos 95754｜e 敢｜chanwei 气｜ctx 表于头面象天之五【敢】裹于脏腑象地之五｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 452｜chu 卷四书页六四｜e_page p100｜e_pos 95892｜e 比｜chanwei 此｜ctx 咸者属水多食伤血【比】五味之相克也故曰｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 452｜chu 卷四书页六四｜e_page p100｜e_pos 95956｜e 地｜chanwei 行｜ctx 和者解之意也若五【地】和五味调而灾病无｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 452｜chu 卷四书页六四｜e_page p100｜e_pos 96035｜e 家｜chanwei 受｜ctx 旺神不能损弱神反【家】伤矣是以旺神太过｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 453｜chu 卷四书页六五｜e_page p100｜e_pos 96122｜e 办｜chanwei 亦｜ctx 以用金制杀况庚金【办】坐禄支力能伐木所｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 453｜chu 卷四书页六五｜e_page p100｜e_pos 96236｜e 且｜chanwei 用｜ctx 旺神太过宜泄之也【且】午火则和矣喜其午｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 453｜chu 卷四书页六五｜e_page p100｜e_pos 96257｜e 不｜chanwei 木｜ctx 无水气虽运逢金水【不】能破局而无疑运走｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 453｜chu 卷四书页六五｜e_page p100｜e_pos 96263｜e 疑｜chanwei 碍｜ctx 金水不能破局而无【疑】运走木火名利两全｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 454｜chu 卷四书页六六｜e_page p101｜e_pos 96427｜e 共｜chanwei 其｜ctx 和有金则木损更助【共】汪洋其一生无灾者｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 454｜chu 卷四书页六六｜e_page p101｜e_pos 96527｜e 悖｜chanwei 背｜ctx 氏曰血气乱者五行【悖】而不顺之谓也五行｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 455｜chu 卷四书页六七｜e_page p101｜e_pos 96598｜e 泳｜chanwei 脉｜ctx 自足得既济相生血【泳】流通而无疾病矣故｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 456｜chu 卷四书页六八｜e_page p101｜e_pos 96813｜e 涸｜chanwei 枯｜ctx 则心火愈旺肾水必【涸】所以病犯遗泄又有｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 457｜chu 卷四书页六九｜e_page p102｜e_pos 97118｜e 以｜chanwei 发｜ctx 者则脾有不足之病【以】于春冬月余皆仿之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 457｜chu 卷四书页六九｜e_page p102｜e_pos 97243｜e 贤｜chanwei 肾｜ctx 宜坚忌土而入水则【贤】枯膀胱燥而病矣木｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 457｜chu 卷四书页六九｜e_page p102｜e_pos 97280｜e 不｜chanwei 小｜ctx 火胆寒而病矣火为【不】肠心心宜宽小肠宜｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 458｜chu 卷四书页七〇｜e_page p102｜e_pos 97446｜e 这｜chanwei 之｜ctx 虚湿之土再逢虚湿【这】时虚燥之土再逢虚｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 458｜chu 卷四书页七〇｜e_page p102｜e_pos 97449｜e 燥｜chanwei 湿｜ctx 土再逢虚湿这时虚【燥】之土再逢虚燥之时｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 459｜chu 卷四书页七一｜e_page p102｜e_pos 97766｜e 上｜chanwei 右｜ctx 运日主受伤而卒观【上】两造其病症与八字｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 460｜chu 卷四书页七二｜e_page p102｜e_pos 97819｜e 理｜chanwei 埋｜ctx 神比忌神为轻不能【理】没游行六道则必有｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 460｜chu 卷四书页七二｜e_page p102｜e_pos 97866｜e 上｜chanwei 小｜ctx 木地胆灾水行火地【上】肠灾任氏曰客神游｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 460｜chu 卷四书页七二｜e_page p102｜e_pos 97881｜e 所｜chanwei 气｜ctx 神游六经者阳虚之【所】浮于天干也阳而虚｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 460｜chu 卷四书页七二｜e_page p102｜e_pos 97915｜e 为｜chanwei 灾｜ctx 于发散不至大患故【为】小也究其病源仍从｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 460｜chu 卷四书页七二｜e_page p103｜e_pos 98001｜e 关｜chanwei 实｜ctx 实必须究其虚中有【关】实处反虚之理其灾｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 462｜chu 卷四书页七四｜e_page p103｜e_pos 98377｜e 缄而｜chanwei 纳血｜ctx 必主血病盖肝属木【缄而】不纳则病任氏曰春｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 462｜chu 卷四书页七四｜e_page p103｜e_pos 98395｜e 温暖｜chanwei 发荣｜ctx 木不受水者喜火之【温暖】也冬木不受水者喜｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 463｜chu 卷四书页七五｜e_page p103｜e_pos 98544｜e 连｜chanwei 联｜ctx 辰运虎榜居首科甲【连】登格取食神用印也｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 463｜chu 卷四书页七五｜e_page p104｜e_pos 98702｜e 膨｜chanwei 臌｜ctx 得至己亥水地病患【膨】胀只因四柱火旺又｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 464｜chu 卷四书页七六｜e_page p104｜e_pos 98788｜e 春｜chanwei 冬｜ctx 受火者忌水之克也【春】土有根而受火者解｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 465｜chu 卷四书页七七｜e_page p104｜e_pos 99010｜e 疪｜chanwei 庇｜ctx 水地支遇水克土荫【疪】有余壬辰癸巳不但｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 467｜chu 卷四书页七九｜e_page p105｜e_pos 99600｜e 枯｜chanwei 暵｜ctx 不能生金火烈自能【枯】水肾经必虚土虚不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 467｜chu 卷四书页七九｜e_page p105｜e_pos 99706｜e 既｜chanwei 即｜ctx 杀反为日主之忌神【既】或有水水仍生木则｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 468｜chu 卷四书页八〇｜e_page p105｜e_pos 99800｜e 肾｜chanwei 贤｜ctx 有一验其中亦有妻【肾】子肖而无病且财源｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 468｜chu 卷四书页八〇｜e_page p105｜e_pos 99905｜e 漱｜chanwei 嗽｜ctx 冷土湿而冻初患冷【漱】然伤官佩印格局纯｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 469｜chu 卷四书页八一｜e_page p105｜e_pos 100096｜e 支｜chanwei 运｜ctx 由教习得知县辛未【支】丁丑年火土并旺合｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 469｜chu 卷四书页八一｜e_page p105｜e_pos 100133｜e 这｜chanwei 之｜ctx 地支两戌燥土乃丙【这】库根又得甲木生丙｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 469｜chu 卷四书页八一｜e_page p105｜e_pos 100154｜e 谈｜chanwei 痰｜ctx 运至戊寅己卯而患【谈】火之症庚辰经肩帮｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 470｜chu 卷四书页八二｜e_page p105｜e_pos 100217｜e 有｜chanwei 用｜ctx 逢财中和用水衰弱【有】土也壬辰壬子辛酉｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 470｜chu 卷四书页八二｜e_page p106｜e_pos 100345｜e 本｜chanwei 体｜ctx 木故患风疾且巳亥【本】阴用阳也得午助心｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 470｜chu 卷四书页八二｜e_page p106｜e_pos 100375｜e 遣｜chanwei 遗｜ctx 下生肾气愈亏又患【遣】泄之症幸善调养而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 471｜chu 卷四书页八三｜e_page p106｜e_pos 100446｜e 凶｜chanwei 印｜ctx 绶戌本燥土又助其【凶】时在季秋此之谓燥｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 471｜chu 卷四书页八三｜e_page p106｜e_pos 100489｜e 不｜chanwei 大｜ctx 受伤之故也其不致【不】害者运走丙申丁酉｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 472｜chu 卷四书页八四｜e_page p106｜e_pos 100676｜e 爱騻｜chanwei 受克｜ctx 远隔戌中辛金郁而【爱騻】午丙引出戌中丁火｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 472｜chu 卷四书页八四｜e_page p106｜e_pos 100749｜e 疽｜chanwei 痈｜ctx 辛金被午克之生肺【疽】而亡木火伤官用印｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 472｜chu 卷四书页八四｜e_page p106｜e_pos 100787｜e 又｜chanwei 更｜ctx 庚癸两字地支不载【又】嫌戌时会起火局不｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 472｜chu 卷四书页八四｜e_page p106｜e_pos 100799｜e 不柘｜chanwei 水枯｜ctx 会起火局不例题金【不柘】伤而且火能热木命｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 473｜chu 卷四书页八五｜e_page p107｜e_pos 100958｜e 木｜chanwei 本｜ctx 卯戌寅砘拱合化杀【木】主脾虚肺伤疾然竟｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 473｜chu 卷四书页八五｜e_page p107｜e_pos 100971｜e 便｜chanwei 但｜ctx 伤疾然竟一生无病【便】酉弱卯强妻虽不克｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 473｜chu 卷四书页八五｜e_page p107｜e_pos 100982｜e 深｜chanwei 寿｜ctx 卯强妻虽不克而中【深】难言生二子皆不肖｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 474｜chu 卷四书页八六｜e_page p107｜e_pos 101190｜e 这｜chanwei 之｜ctx 二命格居三然看命【这】要非杀印财官官印｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 474｜chu 卷四书页八六｜e_page p107｜e_pos 101230｜e 也｜chanwei 气｜ctx 神轻微喜神暗伏秀【也】深藏者初看并无好｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 474｜chu 卷四书页八六｜e_page p107｜e_pos 101291｜e 峰｜chanwei 身｜ctx 且寒年月壬水通根【峰】库喜其寅中丙火司｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 475｜chu 卷四书页八七｜e_page p107｜e_pos 101433｜e 仁｜chanwei 仕｜ctx 冠群英三元及第其【仁】路未能显秩者运走｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 476｜chu 卷四书页八八｜e_page p108｜e_pos 101745｜e 亲｜chanwei 闲｜ctx 得所生化有情不混【亲】神忌客决发科甲即｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 476｜chu 卷四书页八八｜e_page p108｜e_pos 101786｜e 肖｜chanwei 清｜ctx 者非一行成两气双【肖】也虽五尽出而清气｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 476｜chu 卷四书页八八｜e_page p108｜e_pos 101812｜e 横｜chanwei 黄｜ctx 或清所陆海空椹者【横】榜标名也若清当权｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 476｜chu 卷四书页八八｜e_page p108｜e_pos 101831｜e 和｜chanwei 得｜ctx 忌客不司令不深藏【和】岁运制化者亦发科｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 476｜chu 卷四书页八八｜e_page p108｜e_pos 101843｜e 所｜chanwei 气｜ctx 化者亦发科甲也清【所】当权虽有浊气安放｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 477｜chu 卷四书页八九｜e_page p108｜e_pos 101869｜e 敢｜chanwei 气｜ctx 能发甲亦发科也清【敢】虽不当得亲神忌客｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 477｜chu 卷四书页八九｜e_page p108｜e_pos 101874｜e 亲｜chanwei 闲｜ctx 科也清敢虽不当得【亲】神忌客不党浊气匡｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 477｜chu 卷四书页八九｜e_page p108｜e_pos 101921｜e 干内｜chanwei 干丙｜ctx 元透露支类东方时【干内】火生旺局中不杂金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 478｜chu 卷四书页九〇｜e_page p108｜e_pos 102116｜e 木｜chanwei 水｜ctx 主临旺又会木局泄【木】生火扶身更妙无金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 479｜chu 卷四书页九一｜e_page p109｜e_pos 102367｜e 雁｜chanwei 鴈｜ctx 亥水甲木长生名题【雁】塔庚金生于仲冬地｜lei 异体（不算讹）｜yiju 看图定（旧 OCR 无对应）
+scan 480｜chu 卷四书页九二｜e_page p109｜e_pos 102534｜e 争｜chanwei 色｜ctx 更嫉运走西方以酒【争】为事也壬辰己酉癸｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 481｜chu 卷四书页九三｜e_page p110｜e_pos 102784｜e 张｜chanwei 乡｜ctx 亥年印星生拱始中【张】榜也戊土生于仲春｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 481｜chu 卷四书页九三｜e_page p110｜e_pos 102799｜e 又才｜chanwei 又财｜ctx 仲春官杀并旺临禄【又才】星得地生扶虽坐下｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 481｜chu 卷四书页九三｜e_page p110｜e_pos 102819｜e 各｜chanwei 格｜ctx 印绶虚土不能纳火【各】成充命从杀一既从｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 481｜chu 卷四书页九三｜e_page p110｜e_pos 102821｜e 充｜chanwei 弃｜ctx 虚土不能纳火各成【充】命从杀一既从水作｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 481｜chu 卷四书页九三｜e_page p110｜e_pos 102832｜e 郅了｜chanwei 至子｜ctx 杀一既从水作混论【郅了】运冲去午火庚子年｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 481｜chu 卷四书页九三｜e_page p110｜e_pos 102848｜e 香｜chanwei 午｜ctx 子年金生水量冲尽【香】火中乡榜庚金生地｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 482｜chu 卷四书页九四｜e_page p110｜e_pos 102893｜e 发｜chanwei 嫌｜ctx 泄土气北闱奏捷所【发】者戊土元神透露不｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 482｜chu 卷四书页九四｜e_page p110｜e_pos 102911｜e 则｜chanwei 财｜ctx 春闱兼之中运木火【则】多破耗辛金生于季｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 482｜chu 卷四书页九四｜e_page p110｜e_pos 102929｜e 丛｜chanwei 坐｜ctx 局中虽多燥土妙在【丛】下亥不年时逢子养｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 483｜chu 卷四书页九五｜e_page p111｜e_pos 103172｜e 昨｜chanwei 星｜ctx 其官如官星太弱官【昨】不能克日主如官旺｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 483｜chu 卷四书页九五｜e_page p111｜e_pos 103347｜e 济｜chanwei 齐｜ctx 可发秀只因运途不【济】破其清气以致终身｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 483｜chu 卷四书页九五｜e_page p111｜e_pos 103379｜e 济｜chanwei 齐｜ctx 发甲者亦因运途不【济】屡困场屋终身一衿｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 486｜chu 卷四书页九八｜e_page p112｜e_pos 103835｜e 多｜chanwei 之｜ctx 用木则金锐木凋兼【多】运走西北金水之地｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 486｜chu 卷四书页九八｜e_page p112｜e_pos 103920｜e 五｜chanwei 午｜ctx 旺至未运早游泮水【五】运科甲连登己巳戊｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 486｜chu 卷四书页九八｜e_page p112｜e_pos 103976｜e 之｜chanwei 自｜ctx 成名者与不成名者【之】异必是财星得个门｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 487｜chu 卷四书页九九｜e_page p112｜e_pos 104004｜e 九｜chanwei 刀｜ctx 所以得出身其老于【九】笔而不能出身者终｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 487｜chu 卷四书页九九｜e_page p112｜e_pos 104053｜e 民｜chanwei 官｜ctx 总不外日干有气财【民】相通也或财星得用｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 487｜chu 卷四书页九九｜e_page p112｜e_pos 104070｜e 乡丙｜chanwei 乡两｜ctx 暗成官局或官伏财【乡丙】意情通或官衰逢财｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 488｜chu 卷四书页一〇〇｜e_page p113｜e_pos 104409｜e 能｜chanwei 通｜ctx 最喜财神归库木火【能】辉性孝友尤笃行谊｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 489｜chu 卷四书页一〇一｜e_page p113｜e_pos 104510｜e 致｜chanwei 至｜ctx 从火势生化不悖仕【致】黄堂喜其午火真神｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 489｜chu 卷四书页一〇一｜e_page p113｜e_pos 104532｜e 水｜chanwei 火｜ctx 厚和平后运乙丑晦【水】生金不禄戊戌日元｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 489｜chu 卷四书页一〇一｜e_page p113｜e_pos 104603｜e 损｜chanwei 捐｜ctx 不利喜其初运南方【损】纳出身仕名区宰大｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 489｜chu 卷四书页一〇一｜e_page p113｜e_pos 104613｜e 便｜chanwei 但｜ctx 出身仕名区宰大邑【便】财露生煞为病恐将｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 490｜chu 卷四书页一〇二｜e_page p114｜e_pos 104831｜e 有｜chanwei 能｜ctx 丁火虚无根甲木虽【有】生火地支辰酉化金｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 104908｜e 如｜chanwei 知｜ctx 清气发机权原注能【如】人之出身至于地位｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 104918｜e 在｜chanwei 大｜ctx 之出身至于地位之【在】小亦不易推若夫为｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 104927｜e 独｜chanwei 公｜ctx 小亦不易推若夫为【独】为卿清中又有一种｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 104954｜e 匍｜chanwei 辅｜ctx 而论任氏曰台阁宰【匍】以及封疆之任清气｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 104975｜e 且与｜chanwei 皆与｜ctx 秀气出纯粹四柱内【且与】喜神有情格局之中｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 105029｜e 包｜chanwei 民｜ctx 正不贪私有润泽生【包】之德怀任重致远之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 491｜chu 卷四书页一〇三｜e_page p114｜e_pos 105038｜e 财｜chanwei 才｜ctx 之德怀任重致远之【财】也此董中堂造天然｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 492｜chu 卷四书页一〇四｜e_page p115｜e_pos 105219｜e 人｜chanwei 入｜ctx 以刃旺敌杀气势出【人】也局中杀旺无财印｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 492｜chu 卷四书页一〇四｜e_page p115｜e_pos 105249｜e 特｜chanwei 转｜ctx 谓杀刃神清也气势【特】者刃旺当权也必文｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 493｜chu 卷四书页一〇五｜e_page p115｜e_pos 105433｜e 属｜chanwei 屡｜ctx 气势特也早登科甲【属】掌兵刑生杀之任仕｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 493｜chu 卷四书页一〇五｜e_page p115｜e_pos 105479｜e 金｜chanwei 全｜ctx 反有庚金生水泄土【金】赖午火旺刃当权为｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 494｜chu 卷四书页一〇六｜e_page p115｜e_pos 105572｜e 登｜chanwei 癸｜ctx 化杀科甲连登甲申【登】运仕路光亨至按察｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 494｜chu 卷四书页一〇六｜e_page p115｜e_pos 105581｜e 示｜chanwei 未｜ctx 运仕路光亨至按察【示】运羊刃受制不禄甲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 495｜chu 卷四书页一〇七｜e_page p116｜e_pos 105929｜e 睡｜chanwei 路｜ctx 喜中年运走北方异【睡】出身仕至郡守名利｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 496｜chu 卷四书页一〇八｜e_page p116｜e_pos 106040｜e 乎看｜chanwei 乎身｜ctx 粹精神两足初看似【乎看】弱细究之木嫩火虚｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 497｜chu 卷四书页一〇九｜e_page p117｜e_pos 106292｜e 离｜chanwei 影｜ctx 首领也从清浊分形【离】原注至贵者莫如天｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106327｜e 二｜chanwei 贰｜ctx 清气所以杂职或佐【二】首领等官岂无一段｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106356｜e 堸｜chanwei 财｜ctx 之形影难解不专是【堸】官印绶内有清浊凡｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106406｜e 生｜chanwei 先｜ctx 流主从之间皆有之【生】于皮面对其形影得｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106410｜e 对｜chanwei 寻｜ctx 间皆有之生于皮面【对】其形影得其形而遂｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106438｜e 阳｜chanwei 阴｜ctx 卑任氏曰命者天地【阳】阳五行之所钟也清｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106459｜e 二｜chanwei 贰｜ctx 者贱也所以杂职佐【二】等官亦膺一命之荣｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 498｜chu 卷四书页一一〇｜e_page p117｜e_pos 106509｜e 处｜chanwei 乎｜ctx 之形影难辨总不外【处】天清地浊之理天干｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 499｜chu 卷四书页一一一｜e_page p117｜e_pos 106715｜e 生｜chanwei 土｜ctx 令甲木生于丑月水【生】寒凝本喜火以敌寒｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 499｜chu 卷四书页一一一｜e_page p117｜e_pos 106734｜e 旺｜chanwei 吐｜ctx 日时寅卯气旺丁火【旺】秀其清在火也所嫌｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 499｜chu 卷四书页一一一｜e_page p117｜e_pos 106743｜e 壬登｜chanwei 壬癸｜ctx 秀其清在火也所嫌【壬登】透干丁火发作国难｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 500｜chu 卷四书页一一二｜e_page p118｜e_pos 106922｜e 肖｜chanwei 清｜ctx 戌月地支官印相生【肖】可知矣所嫌者天士｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 500｜chu 卷四书页一一二｜e_page p118｜e_pos 106930｜e 士内｜chanwei 干丙｜ctx 肖可知矣所嫌者天【士内】财得地兼之乙木助｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 501｜chu 卷四书页一一三｜e_page p118｜e_pos 107006｜e 运｜chanwei 支｜ctx 为混论其精气在地【运】之申泄其精英惜春｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 501｜chu 卷四书页一一三｜e_page p118｜e_pos 107062｜e 己｜chanwei 巳｜ctx 甲木无佷不能纳水【己】火被众水所克亦难｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 501｜chu 卷四书页一一三｜e_page p118｜e_pos 107081｜e 参｜chanwei 能｜ctx 故屡次加捐耗财不【参】得缺虽时支砘厎定｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 501｜chu 卷四书页一一三｜e_page p118｜e_pos 107087｜e 砘厎｜chanwei 戌｜ctx 财不参得缺虽时支【砘厎】定汪洋又有庚金之｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 502｜chu 卷四书页一一四｜e_page p118｜e_pos 107168｜e 到｜chanwei 莅｜ctx 引从之人大运譬所【到】之地故重地支未尝｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 502｜chu 卷四书页一一四｜e_page p118｜e_pos 107192｜e 偿｜chanwei 尝｜ctx 遇之人故重天干未【偿】无地支必先明一日｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 502｜chu 卷四书页一一四｜e_page p118｜e_pos 107267｜e 这｜chanwei 之｜ctx 之于秋新伐其生生【这】机又看喜与不喜而｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 502｜chu 卷四书页一一四｜e_page p118｜e_pos 107284｜e 何｜chanwei 可｜ctx 行运生甲伐甲之地【何】断其休咎也太岁一｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 502｜chu 卷四书页一一四｜e_page p118｜e_pos 107344｜e 好｜chanwei 如｜ctx 系乎运途所命好不【好】运也日主如我之身｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 503｜chu 卷四书页一一五｜e_page p118｜e_pos 107499｜e 戌｜chanwei 戊｜ctx 必要庚申辛酉次则【戌】申己酉庚辰辛巳喜｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 503｜chu 卷四书页一一五｜e_page p118｜e_pos 107527｜e 宁｜chanwei 甯｜ctx 壬申癸酉辛亥庚子【宁】使天干生地支弗使｜lei 异体（不算讹）｜yiju 两路 OCR 同读
+scan 503｜chu 卷四书页一一五｜e_page p119｜e_pos 107767｜e 壬辰｜chanwei 壬戌｜ctx 壬寅癸卯壬午癸未【壬辰】癸巳是也盖干头喜｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 504｜chu 卷四书页一一六｜e_page p119｜e_pos 107815｜e 酉｜chanwei 本｜ctx 而遇庚寅辛卯庚辛【酉】为凶运而金绝寅卯｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 504｜chu 卷四书页一一六｜e_page p119｜e_pos 107855｜e 共｜chanwei 其｜ctx 露得回制之能又减【共】半或再遇太岁逢丙｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 504｜chu 卷四书页一一六｜e_page p119｜e_pos 107975｜e 壬登｜chanwei 壬癸｜ctx 皆凶如原局天干透【壬登】或太岁干头逢壬登｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 504｜chu 卷四书页一一六｜e_page p119｜e_pos 107983｜e 壬登｜chanwei 壬癸｜ctx 壬登或太岁干头逢【壬登】能泄金生木则和平｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 505｜chu 卷四书页一一七｜e_page p119｜e_pos 108114｜e 峧｜chanwei 岁｜ctx 犯日亦同此论故太【峧】宜和不可与大运一｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 505｜chu 卷四书页一一七｜e_page p119｜e_pos 108131｜e 负｜chanwei 岁｜ctx 端论也如运逢木吉【负】逢木反凶者皆战冲｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 505｜chu 卷四书页一一七｜e_page p119｜e_pos 108220｜e 搒｜chanwei 榜｜ctx 一庚又逢丙午年捷【搒】下知县寅运官资颇｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 505｜chu 卷四书页一一七｜e_page p119｜e_pos 108250｜e 笃壬｜chanwei 至壬｜ctx 郡守壬辰水生库根【笃壬】申年两丁皆伤不禄｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 506｜chu 卷四书页一一八｜e_page p119｜e_pos 108409｜e 焱工｜chanwei 火并｜ctx 寅日元生于卯月木【焱工】旺土金皆伤水亦休｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 506｜chu 卷四书页一一八｜e_page p119｜e_pos 108425｜e 巳遗｜chanwei 巳道｜ctx 亦休囚细运丙辰丁【巳遗】业消靡戊午己未燥｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 506｜chu 卷四书页一一八｜e_page p119｜e_pos 108429｜e 靡｜chanwei 磨｜ctx 运丙辰丁巳遗业消【靡】戊午己未燥土不能｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 506｜chu 卷四书页一一八｜e_page p119｜e_pos 108459｜e 上｜chanwei 年｜ctx 方交庚申辛酉二十【上】竟获居奇之利发财｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 507｜chu 卷四书页一一九｜e_page p119｜e_pos 108600｜e 代｜chanwei 伐｜ctx 祸庚运丙年谓之岁【代】运日主喜庚得戊己｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 507｜chu 卷四书页一一九｜e_page p120｜e_pos 108743｜e 处｜chanwei 年｜ctx 战者克也如丙运庚【处】谓之运克岁日主喜｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 508｜chu 卷四书页一二〇｜e_page p120｜e_pos 108933｜e 地｜chanwei 于｜ctx 生局中无制化之神【地】甲午月木从火势凶｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109039｜e 又炎｜chanwei 又火｜ctx 中无土水泄制丙火【又炎】逢生金坐绝入泮得｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109063｜e 谓这｜chanwei 谓之｜ctx 冲原注如子运午年【谓这】运冲岁日主喜了则｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109071｜e 了｜chanwei 子｜ctx 谓这运冲岁日主喜【了】则要助子又得年之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109106｜e 谓这｜chanwei 谓之｜ctx 者必凶如午运子年【谓这】岁冲运日主喜午而｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109159｜e 进｜chanwei 者｜ctx 降亦无咎任氏曰冲【进】破也如子运午运谓｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109166｜e 运｜chanwei 年｜ctx 冲进破也如子运午【运】谓之运冲岁日主喜｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109178｜e 关｜chanwei 头｜ctx 冲岁日主喜子要干【关】逢庚壬之进之干头｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109182｜e 之进｜chanwei 午｜ctx 喜子要干关逢庚壬【之进】之干头逢甲丙亦无｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 509｜chu 卷四书页一二一｜e_page p120｜e_pos 109202｜e 这干｜chanwei 之干｜ctx 子之干头遇丙戊午【这干】头遇庚壬亦有咎日｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109223｜e 这｜chanwei 之｜ctx 子之干头逢甲戊午【这】干头遇甲丙则吉如｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109233｜e 这｜chanwei 之｜ctx 头遇甲丙则吉如子【这】干头遇庚壬午之头｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109240｜e 之头｜chanwei 之干头｜ctx 子这干头遇庚壬午【之头】遇甲丙则凶如午运｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109253｜e 这｜chanwei 之｜ctx 则凶如午运子年谓【这】岁冲运日主喜午要｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109287｜e 之头｜chanwei 之干头｜ctx 午之干头遇丙戊子【之头】遇庚壬九凶可类推｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109292｜e 九｜chanwei 必｜ctx 丙戊子之头遇庚壬【九】凶可类推何为和原｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109306｜e 处｜chanwei 年｜ctx 为和原注如乙运庚【处】庚运乙则和日主喜｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109309｜e 乙则｜chanwei 乙年则｜ctx 注如乙运庚处庚运【乙则】和日主喜金则喜日｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109317｜e 喜｜chanwei 吉｜ctx 乙则和日主喜金则【喜】日主喜木则不吉子｜lei 电子本讹｜yiju 看图定（放大复看）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109336｜e 顤早｜chanwei 土则｜ctx 年丑运子年日主喜【顤早】吉喜水则不吉任氏｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109355｜e 处｜chanwei 年｜ctx 和者合也如乙运庚【处】庚运乙年合而能化｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109395｜e 干｜chanwei 者｜ctx 喜庚亦然所以喜庚【干】必要木金得地乙木｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109446｜e 支｜chanwei 运｜ctx 运辛年辛运庚年申【支】酉年酉支申年则好｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 510｜chu 卷四书页一二二｜e_page p120｜e_pos 109449｜e 酉支｜chanwei 酉运｜ctx 辛运庚年申支酉年【酉支】申年则好日主喜阳｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 511｜chu 卷四书页一二三｜e_page p120｜e_pos 109547｜e 量｜chanwei 旺｜ctx 竟不甚关切必先要【量】运通根自然依附为｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 511｜chu 卷四书页一二三｜e_page p120｜e_pos 109720｜e 仁｜chanwei 人｜ctx 尽东来之意也至于【仁】之寿终矣而既终之｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 512｜chu 卷四书页一二四｜e_page p120｜e_pos 109832｜e 既｜chanwei 即｜ctx 旨也河洛图书之旨【既】先后天卦位之易也｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 512｜chu 卷四书页一二四｜e_page p121｜e_pos 109899｜e 宜｜chanwei 祖｜ctx 北多山昆仑为山之【宜】东南多水大海为水｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 512｜chu 卷四书页一二四｜e_page p121｜e_pos 109946｜e 降｜chanwei 隆｜ctx 也夫五岳插天极崇【降】峻险之形穷其本皆｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 513｜chu 卷四书页一二五｜e_page p121｜e_pos 110109｜e 不｜chanwei 环｜ctx 也是以贞元之道循【不】之理盛极而衰否极｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 513｜chu 卷四书页一二五｜e_page p121｜e_pos 110198｜e 怨｜chanwei 凶｜ctx 衰败者身后必运必【怨】也此论虽造化有定｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 513｜chu 卷四书页一二五｜e_page p121｜e_pos 110313｜e 稿｜chanwei 槁｜ctx 而接于文梓未有不【稿】者决渭河之水而入｜lei 电子本讹｜yiju 两路 OCR 同读
+scan 513｜chu 卷四书页一二五｜e_page p121｜e_pos 110323｜e 湿川｜chanwei 泾川｜ctx 决渭河之水而入于【湿川】鲜有不浊者河也其｜lei 电子本讹｜yiju 看图定（旧 OCR 无对应）
+scan 513｜chu 卷四书页一二五｜e_page p121｜e_pos 110330｜e 河｜chanwei 何｜ctx 于湿川鲜有不浊者【河】也其本源各自不相｜lei 电子本讹｜yiju 两路 OCR 同读
+
+## tuo（78 条）
+id O000｜scan 53｜e_page p003｜e_pos 912｜chu 卷一书页三｜chanwei 试思自汉至今一千余周甲，循环此造不少，谬可知矣
+id O003｜scan 70｜e_page p006｜e_pos 5823｜chu 卷一书页二〇｜chanwei 生于夏令，虽逢丙火，特让之而不助，其焰不至于烈
+id O019｜scan 135｜e_page p022｜e_pos 22084｜chu 卷一书页八五｜chanwei 火生巳午未月，干透壬癸，支藏亥子，莫非仍作形全而损之乎
+id O020｜scan 135｜e_page p022｜e_pos 22111｜chu 卷一书页八五｜chanwei 金生于巳午未月，干透戊己，而支申酉，莫非亦作缺形而补之乎
+id O025｜scan 144｜e_page p024｜e_pos 23794｜chu 卷二书页二｜chanwei 有水，谓之从强，行水运顺其旺神最美，行金运金生水
+id O026｜scan 147｜e_page p024｜e_pos 24331｜chu 卷二书页五｜chanwei 此造如时逢…
+id O027｜scan 147｜e_page p025｜e_pos 24411｜chu 卷二书页五｜chanwei 运丙火足以敌之，亦不致大凶也
+id O028｜scan 148｜e_page p025｜e_pos 24573｜chu 卷二书页六｜chanwei 详例自见
+id O032｜scan 157｜e_page p027｜e_pos 26907｜chu 卷二书页一五｜chanwei 禄，如一字之禄，可以…
+id O033｜scan 157｜e_page p027｜e_pos 26941｜chu 卷二书页一五｜chanwei …者，五行之理也；格者，五行之正也；论命取格，须究五行正澈（底根源）
+id O034｜scan 157｜e_page p027｜e_pos 27049｜chu 卷二书页一五｜chanwei 无格可取者，寻其用神，而用神有力，行运安顿，亦可以创业兴家
+id O035｜scan 161｜e_page p028｜e_pos 27835｜chu 卷二书页一九｜chanwei （有以四柱为体、）暗神为用者，必
+id O036｜scan 161｜e_page p028｜e_pos 27837｜chu 卷二书页一九｜chanwei （四柱）俱无可用，方取暗冲暗合之神
+id O037｜scan 161｜e_page p028｜e_pos 27841｜chu 卷二书页一九｜chanwei （有以化神为体、）四柱为体
+id O038｜scan 161｜e_page p028｜e_pos 27844｜chu 卷二书页一九｜chanwei （化神为用，）四柱有合神，即以四柱为体，而以化合之神可用者为用；有以化神（为体）
+id O039｜scan 168｜e_page p029｜e_pos 29799｜chu 卷二书页二六｜chanwei （火炎）土焦，土无精神；土重金埋
+id O043｜scan 175｜e_page p030｜e_pos 31671｜chu 卷二书页三三｜chanwei （衰之）极者不（可损）
+id O044｜scan 175｜e_page p030｜e_pos 31685｜chu 卷二书页三三｜chanwei 以益在其中矣，至于实
+id O052｜scan 190｜e_page p034｜e_pos 35007｜chu 卷二书页四八｜chanwei 若无良药医之
+id O054｜scan 190｜e_page p034｜e_pos 35105｜chu 卷二书页四八｜chanwei 之彩，鼎居左列，辉腾廊庙之光
+id O060｜scan 210｜e_page p040｜e_pos 39997｜chu 卷二书页六八｜chanwei 此铁樵自造（癸巳 戊午 丙午 壬辰）
+id O066｜scan 238｜e_page p048｜e_pos 46010｜chu 卷二书页九六｜chanwei （校者小字按：）财字疑印字之误
+id O067｜scan 240｜e_page p048｜e_pos 46548｜chu 卷二书页九八｜chanwei 亦不能发生也；弱者，有根而嫩也，所以扶之即发，助之即…
+id O068｜scan 243｜e_page p049｜e_pos 47243｜chu 卷二书页一〇一｜chanwei 天而为大纪，所以观天，后看天元发露，而辅格助用，是天地人…
+id O069｜scan 257｜e_page p052｜e_pos 50891｜chu 卷二书页一一五｜chanwei 暖至而寒无根，必无生成之妙也，是以过于寒者，反以无暖为美
+id O070｜scan 261｜e_page p053｜e_pos 51718｜chu 卷二书页一一九｜chanwei 火以敌寒，未戌燥土以除湿，则火不晦，水不狂，金不寒，土不冻，而有生发之气机矣
+id O072｜scan 266｜e_page p054｜e_pos 53049｜chu 卷二书页一二四｜chanwei 强众而敌寡者，如日主是火，虽不当令，却有根坐旺
+id O073｜scan 269｜e_page p055｜e_pos 53741｜chu 卷二书页一二七｜chanwei 顺木之性。凡月是金，年日时皆是木者，不必问主之所喜所忌，而亦宜…
+id O074｜scan 275｜e_page p056｜e_pos 55053｜chu 卷二书页一三三｜chanwei 旺，得际遇，发财巨万
+id O075｜scan 278｜e_page p057｜e_pos 55704｜chu 卷三书页二｜chanwei 而显然
+id O076｜scan 278｜e_page p057｜e_pos 55795｜chu 卷三书页二｜chanwei 神清，则
+id O077｜scan 279｜e_page p057｜e_pos 55965｜chu 卷三书页三｜chanwei 劫刃旺而无财，有食伤，妻贤必克；妻陋不伤
+id O078｜scan 279｜e_page p057｜e_pos 55990｜chu 卷三书页三｜chanwei 贤不克；官星轻，食伤重，有印绶，遇财星，妻陋
+id O079｜scan 279｜e_page p057｜e_pos 56121｜chu 卷三书页三｜chanwei 财，财合闲神而化财者，主琴瑟不和，皆以四柱情势、日主喜忌（论）
+id O080｜scan 279｜e_page p057｜e_pos 56130｜chu 卷三书页三｜chanwei 库以收藏财星
+id O081｜scan 282｜e_page p058｜e_pos 56599｜chu 卷三书页六｜chanwei 为贼寇，不遵祖父之训者
+id O082｜scan 283｜e_page p058｜e_pos 56922｜chu 卷三书页七｜chanwei 财星，子虽克而有孙；日主弱，食伤旺，有…
+id O083｜scan 283｜e_page p058｜e_pos 56923｜chu 卷三书页七｜chanwei 杀遇财星，虽有若无；日主弱，官杀旺，有印绶
+id O084｜scan 283｜e_page p058｜e_pos 57043｜chu 卷三书页七｜chanwei 以官杀为子，暗仍以食伤为子，此逆局反克相生之法，非竟…
+id O085｜scan 284｜e_page p059｜e_pos 57304｜chu 卷三书页八｜chanwei 虽天干有情，家业颇丰，而地支不协
+id O086｜scan 284｜e_page p059｜e_pos 57314｜chu 卷三书页八｜chanwei 妾生八女
+id O088｜scan 288｜e_page p060｜e_pos 58198｜chu 卷三书页一二｜chanwei 日主喜官，时日逢财；日主喜印，时日逢官，必胜祖
+id O089｜scan 289｜e_page p060｜e_pos 58256｜chu 卷三书页一三｜chanwei 破败；时日逢
+id O090｜scan 289｜e_page p060｜e_pos 58279｜chu 卷三书页一三｜chanwei 官，时日逢
+id O091｜scan 289｜e_page p060｜e_pos 58280｜chu 卷三书页一三｜chanwei 出身富贵守成之造；年伤月劫，年印月劫，日主喜财
+id O092｜scan 292｜e_page p060｜e_pos 58955｜chu 卷三书页一六｜chanwei 杀太过，比劫助
+id O093｜scan 292｜e_page p060｜e_pos 58958｜chu 卷三书页一六｜chanwei 兄弟之累
+id O096｜scan 302｜e_page p063｜e_pos 61469｜chu 卷三书页二六｜chanwei 不用癸水明矣
+id O098｜scan 306｜e_page p064｜e_pos 62324｜chu 卷三书页三〇｜chanwei 等官星不见也，如官轻劫重无财，或官杀重无印，或财轻劫重官伏者，此中…
+id O099｜scan 306｜e_page p064｜e_pos 62442｜chu 卷三书页三〇｜chanwei 日主虚弱，甲木凋枯，自顾不暇，且湿木不能生无焰之火
+id O101｜scan 308｜e_page p064｜e_pos 62935｜chu 卷三书页三二｜chanwei 神，使其劫去财星，则印绶不伤，官星无助之意也，如原局有用
+id O102｜scan 312｜e_page p065｜e_pos 63948｜chu 卷三书页三六｜chanwei 小与他
+id O108｜scan 324｜e_page p068｜e_pos 66649｜chu 卷三书页四八｜chanwei 绶财得局
+id O110｜scan 330｜e_page p069｜e_pos 67657｜chu 卷三书页五四｜chanwei 又逢印杀生身，日主足以欺官
+id O118｜scan 337｜e_page p070｜e_pos 68906｜chu 卷三书页六一｜chanwei 以上皆官星为夫也
+id O127｜scan 354｜e_page p075｜e_pos 73316｜chu 卷三书页七八｜chanwei 有金则运宜壬寅癸卯；地支土多则运宜甲寅乙卯；天干…
+id O129｜scan 358｜e_page p075｜e_pos 74136｜chu 卷三书页八二｜chanwei 其忌神，而反生助喜神，如日主喜庚金在年
+id O130｜scan 358｜e_page p075｜e_pos 74137｜chu 卷三书页八二｜chanwei 虽有情而远立，月干
+id O131｜scan 360｜e_page p076｜e_pos 74748｜chu 卷三书页八四｜chanwei 而阴气停泊，不冲不动，不合不助，主阴辅阴
+id O133｜scan 367｜e_page p078｜e_pos 76387｜chu 卷三书页九一｜chanwei （从象篇原文）从得真者只论从，从神又（有吉和凶）
+id O145｜scan 402｜e_page p086｜e_pos 84108｜chu 卷四书页一四｜chanwei 母慈灭子
+id O148｜scan 404｜e_page p087｜e_pos 84684｜chu 卷四书页一六｜chanwei 土生金
+id O149｜scan 407｜e_page p088｜e_pos 85330｜chu 卷四书页一九｜chanwei 夫健怕妻，惜乎印星显露
+id O150｜scan 407｜e_page p088｜e_pos 85466｜chu 卷四书页一九｜chanwei （好）音耗，而不释也
+id O151｜scan 412｜e_page p089｜e_pos 86523｜chu 卷四书页二四｜chanwei 子午相冲，得丑合而静；生局有能合而成者，如
+id O152｜scan 412｜e_page p089｜e_pos 86693｜chu 卷四书页二四｜chanwei 合而助之者是也；凶神有能合而去之者更美，如甲为凶神，得己合
+id O153｜scan 413｜e_page p089｜e_pos 86815｜chu 卷四书页二五｜chanwei 神，庚合之，则为恋凶之合；有喜神闲神合化忌神者，以丙为喜
+id O154｜scan 413｜e_page p089｜e_pos 86874｜chu 卷四书页二五｜chanwei 金仍克木；巳亥逢冲，喜神在巳，得申合之，化水仍…
+id O156｜scan 415｜e_page p090｜e_pos 87264｜chu 卷四书页二七｜chanwei 亥，化木为忌
+id O158｜scan 420｜e_page p091｜e_pos 88380｜chu 卷四书页三二｜chanwei 运，亦可安君
+id O160｜scan 424｜e_page p092｜e_pos 89201｜chu 卷四书页三六｜chanwei 方，又生亥时
+id O162｜scan 436｜e_page p095｜e_pos 92026｜chu 卷四书页四八｜chanwei 至于还南，其冲激之势，尤难砥定，强拗异常，无仁礼之性矣
+id O167｜scan 453｜e_page p100｜e_pos 96099｜chu 卷四书页六五｜chanwei （袁树珊按：）珊按：读此可知铁樵先生既知命，又善医也
+id O169｜scan 455｜e_page p101｜e_pos 96636｜chu 卷四书页六七｜chanwei 喜顺逢（顺）
+id O170｜scan 460｜e_page p103｜e_pos 98044｜chu 卷四书页七二｜chanwei 辰蓄水藏木，不但游七八经，而且入五…岁，且年干壬甲相生，不克丙火
+id O173｜scan 481｜e_page p110｜e_pos 102777｜chu 卷四书页九三｜chanwei 故运至己亥
+id O178｜scan 507｜e_page p119｜e_pos 108514｜chu 卷四书页一一九｜chanwei 火盖头，且局中巳午回克金
+id O179｜scan 512｜e_page p121｜e_pos 110030｜chu 卷四书页一二四｜chanwei 乾父之体，因坤母之兆，故太阴自每月廿八至初一一尽
+
+## an（9 条）
+scan 19｜chu 初学捷径｜shei 李雨田｜yao 古书论十干长生分阴阳（阳生阴死）；阳长生有力、阴长生不甚有力，阳逢库有根、阴逢库无用；陈素庵《命理约言》主阴阳同生同死，并谓长生沐浴等命名多未通
+scan 21｜chu 初学捷径｜shei 李雨田｜yao 分日用事相传已久，素庵老人颇不谓然；以表统计，全年木 63 日、火 56 日、金 68 日、水 63 日、土 110 日，与历例四时各旺七十二日不合，申月用己、亥月用戊尤属牵强，各书所载均有出入，不如以四时休旺为主
+scan 26｜chu 初学捷径｜shei 李雨田｜yao 「旺极者似」一段原书文字有误，参看卷二衰旺篇
+scan 47｜chu 初学捷径｜shei 李雨田｜yao 华盖、将星、驿马亦有以年为主者，学者可参看
+scan 49｜chu 初学捷径·咸池｜shei 李雨田｜yao 咸池（此说）不可拘泥
+scan 49｜chu 初学捷径·羊刃｜shei 李雨田｜yao 引《三才分类粹言》：甲丙戊庚壬五阳干顺行，羊刃在卯午酉子；乙丁己辛癸五阴干逆行，羊刃在寅巳申亥，恰合禄前一位之说，故乙以寅、丁己以巳、辛以申、癸以亥为刃；「此说亦有理解，特并录之」（正表仍作乙辰丁未己未辛戌癸丑）
+scan 238｜chu 卷二书页九六｜shei 校者（小字）｜yao 「透而生财」之「财」字疑「印」字之误
+scan 453｜chu 卷四书页六五｜shei 袁树珊（珊按）｜yao 读此可知铁樵先生既知命，又善医也
+scan 210｜chu 卷二书页六八｜shei 任铁樵（正文）｜yao 「此铁樵自造」：癸巳 戊午 丙午 壬辰（袁序据此推任氏生年：序第二页刻作「乾隆廿八年四月十八日辰时生」，第三页作「乾隆三十八年诞生」；癸巳为乾隆三十八年，序中「道光二十七年丁未…寿已七十有五」亦合三十八年，「廿」为刻误）
+
+## limits（3 条）
+单字衍文（扫描本无、电子本多一两个字）OCR 两路都不稳，未穷举；整句以上的衍文（如若思按、电子本「（新增）」命例）已逐条核
+与 OCR 常见误认同形的字对（壬王、卯卵、己已巳、戌成等，见 vsubs.py 的 OCR_CONFUSE／OCR_MORE）按 OCR 误认处理；「E错」票格子里同类字对看图全为电子本不误，故不再逐格看
+「E对」票（旧 OCR 与电子本同、仅 Vision 不同）2600 处按电子本不误处理
