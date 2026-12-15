@@ -36,6 +36,8 @@ export interface PurchaseProvider {
   freeTrials?(): Promise<Partial<Record<HuangliProductId, number>>>;
   /** 打开 Stripe 的订阅管理页（换卡、取消）。 */
   manage?(): Promise<void>;
+  /** 这个账号在商店里有没有能管理的订阅（服务器没认成会员时也要能取消）。 */
+  manageable?(): Promise<boolean>;
 }
 
 /** 黄历 Offering 里的套餐 → 商品（套餐里 App Store 与 Stripe 的商品并列，Stripe 的 ID 是 price_…，所以按套餐认）。 */
@@ -88,8 +90,14 @@ async function packages(purchases: Purchases): Promise<Map<string, Package>> {
   return byProduct((own?.availablePackages ?? []).filter((p) => PACKAGE_PRODUCT[p.identifier] || /^huangli\./.test(productOf(p)?.identifier ?? '')));
 }
 
+/** 和服务器同一口径（server/almanac.ts huangliOf）：正式网站不认测试卡（沙盒）买的，开发服务器认。 */
+export const countsAsMember = (e: { isSandbox: boolean } | undefined, sandboxOk = !!import.meta.env?.DEV) => !!e && (!e.isSandbox || sandboxOk);
+
+/** 有效权益里的黄历会员：名字不分大小写（后台曾建成 Huangli_Member），与服务器同法。 */
+export const huangliActive = <T>(active: Record<string, T>) => Object.entries(active).filter(([k]) => k.toLowerCase() === HUANGLI_ENTITLEMENT).map(([, e]) => e);
+
 async function active(purchases: Purchases): Promise<boolean> {
-  return !!(await purchases.getCustomerInfo()).entitlements.active[HUANGLI_ENTITLEMENT];
+  return huangliActive((await purchases.getCustomerInfo()).entitlements.active).some((e) => countsAsMember(e));
 }
 
 const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
@@ -141,6 +149,14 @@ const webStore: PurchaseProvider = {
       return out;
     } catch {
       return {};
+    }
+  },
+  async manageable() {
+    try {
+      const { purchases } = await ready();
+      return !!(await purchases.getCustomerInfo()).managementURL;
+    } catch {
+      return false;
     }
   },
   async manage() {
@@ -200,7 +216,7 @@ export const nativeStore: PurchaseProvider = {
   async restore() {
     const { customerInfo } = await (await rcNative()).restorePurchases();
     changed();
-    return !!customerInfo.entitlements.active[HUANGLI_ENTITLEMENT];
+    return huangliActive(customerInfo.entitlements.active).length > 0;
   },
   async prices() {
     try {

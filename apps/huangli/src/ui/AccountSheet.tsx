@@ -336,8 +336,10 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   const [prices, setPrices] = useState<Partial<Record<HuangliProductId, string>>>({});
   const [trials, setTrials] = useState<Partial<Record<HuangliProductId, number>>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [manageable, setManageable] = useState(false);
   useEffect(() => {
     let live = true;
+    void store.manageable?.().then((m) => live && setManageable(m));
     void store.prices?.().then((p) => live && setPrices(p));
     void store.freeTrials?.().then((d) => live && setTrials(d));
     return () => {
@@ -372,6 +374,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     perform(async () => {
       const r = await store.buy(id);
       if (r.cancelled) return null;
+      // 后台没给这个套餐（如 Offering 里没挂商品）：根本没打开付款页，不能叫人去「恢复购买」
+      if (r.error === 'product-not-found') return setNote({ text: '暂时开通不了，没有扣款。请稍后再试。', bad: true }), null;
       if (!r.ok) throw new Error(r.error);
       refresh();
       return store.isTest ? '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' : '已开通，谢谢护持。';
@@ -450,7 +454,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
-        {member && detail?.source === 'huangli' && plan !== 'permanent' && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
+        {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
+        {store.manage && (manageable || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
         <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
       </div>
 

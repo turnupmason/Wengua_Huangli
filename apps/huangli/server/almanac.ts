@@ -883,16 +883,18 @@ export async function huangliOf(sub: string, secretKey: string, fetcher: typeof 
   const body = (await r.json()) as {
     subscriber?: { entitlements?: Record<string, { expires_date?: string | null; product_identifier?: string; purchase_date?: string | null }>; subscriptions?: Record<string, { is_sandbox?: boolean }> };
   };
-  const e = body.subscriber?.entitlements?.huangli_member;
-  if (!e) return NONE;
-  // 测试卡买的（沙盒）不能在正式环境里变成会员。
-  if (!allowSandbox && e.product_identifier && body.subscriber?.subscriptions?.[e.product_identifier]?.is_sandbox) return NONE;
-  const until = e.expires_date ?? null;
-  if (until && Date.parse(until) <= now) return NONE;
-  if (!until) return { member: true, source: 'huangli', plan: 'permanent', until: null };
-  // 网页买的商品 ID 是 Stripe 的 price_…：认不出就看时长，超过两个月是年度（与梅花易数 isYearly 同法）。
-  const yearly = e.product_identifier === 'huangli.member.yearly' || (!!e.purchase_date && Date.parse(until) - Date.parse(e.purchase_date) > 62 * 86400_000);
-  return { member: true, source: 'huangli', plan: yearly ? 'yearly' : 'monthly', until };
+  // 权益名不分大小写（创始人 2026-12-15 后台建成 Huangli_Member，付了款仍是免费）；同名几个都看，取最好的。
+  const all = Object.entries(body.subscriber?.entitlements ?? {}).filter(([k]) => k.toLowerCase() === 'huangli_member').map(([, e]) => {
+    // 测试卡买的（沙盒）不能在正式环境里变成会员。
+    if (!allowSandbox && e.product_identifier && body.subscriber?.subscriptions?.[e.product_identifier]?.is_sandbox) return NONE;
+    const until = e.expires_date ?? null;
+    if (until && Date.parse(until) <= now) return NONE;
+    if (!until) return { member: true, source: 'huangli', plan: 'permanent', until: null } as Membership;
+    // 网页买的商品 ID 是 Stripe 的 price_…：认不出就看时长，超过两个月是年度（与梅花易数 isYearly 同法）。
+    const yearly = e.product_identifier === 'huangli.member.yearly' || (!!e.purchase_date && Date.parse(until) - Date.parse(e.purchase_date) > 62 * 86400_000);
+    return { member: true, source: 'huangli', plan: yearly ? 'yearly' : 'monthly', until } as Membership;
+  });
+  return all.filter((m) => m.member).sort((a, b) => (b.until ? Date.parse(b.until) : Infinity) - (a.until ? Date.parse(a.until) : Infinity))[0] ?? NONE;
 }
 
 /** 黄历服务器的会员 = 梅花易数会员 或 huangli_member 有效（D-0009）。两边都是会员时，取永久、再取到期晚的。 */
