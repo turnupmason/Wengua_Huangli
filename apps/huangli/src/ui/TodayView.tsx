@@ -203,7 +203,7 @@ const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? 
 const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+点?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
-  return text.split(/(\d{1,2}–\d{1,2}点?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时)/)
+  return text.split(/(\d{1,2}–\d{1,2}点?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时(?:（[^（）]{1,6}）)?)/) // 全面检查 2026-12-15：「酉时（冲妻子）」整块不断行，段尾不剩「子）」
     .map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part);
 }
 

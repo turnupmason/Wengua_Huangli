@@ -784,6 +784,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
     const farm = xs.filter((x) => FARM.has(x));
     return farm.length && farm.length < xs.length ? `${xs.filter((x) => !FARM.has(x)).join('、')}；农事、畜牧：${farm.join('、')}` : xs.join('、');
   };
+  // 全面检查 2026-12-15：列举的最后一项整块不断行，段尾不只剩「亲。」两个字
+  const listNw = (xs: string[]) => { const t = list(xs); const k = Math.max(t.lastIndexOf('、'), t.lastIndexOf('：')); return <>{t.slice(0, k + 1)}<span className="alm-nw">{t.slice(k + 1)}</span></>; };
   // 第七轮 C3（core4，k13）＋J5（jt4）：正冲写这个人自己的生年干支（chongFamily 的 gz），口气同今日页顶上、冲煞栏——一律走 chongSay
   // 第六轮回归 rB 新发现：被冲的家里人（如正冲的外婆）在原因里没提到的，一并说
   const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => h.name).join('、') : '';
@@ -806,9 +808,9 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
         {noChong && hit.length > 0 && <>{day}冲{hit.map((h) => h.name).join('、')}；</>}
         {more.length || less.length ? (
           <>
-            按{who}另算：{more.length > 0 && <>另外适合{list(more)}</>}{keep.length > 0 && less.length > 0 && <>上面的宜里，{list(keep)}也合适</>}{(more.length > 0 || keep.length > 0) && less.length > 0 && '；'}
+            按{who}另算：{more.length > 0 && <>另外适合{listNw(more)}</>}{keep.length > 0 && less.length > 0 && <>上面的宜里，{list(keep)}也合适</>}{(more.length > 0 || keep.length > 0) && less.length > 0 && '；'}
             {/* fix16 A05：宜栏里的那几项上面已标出、已数过，这里不再列一遍、数一遍；只列宜栏以外另外不合的 */}
-            {clash.length > 0 && <>上面宜栏里标出的{clash.length > 1 ? '几项' : '那一项'}不太合适</>}{clash.length > 0 && lessX.length > 0 && '，另外'}{lessX.length > 0 && <>{clash.length ? '也' : ''}不太适合{list(lessX)}</>}。
+            {clash.length > 0 && <>上面宜栏里标出的{clash.length > 1 ? '几项' : '那一项'}不太合适</>}{clash.length > 0 && lessX.length > 0 && '，另外'}{lessX.length > 0 && <>{clash.length ? '也' : ''}不太适合{listNw(lessX)}</>}。
             {/* 第五轮 H-17：先说为什么（和谁的出生年、房子朝向不合） */}
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}
