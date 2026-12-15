@@ -1,5 +1,10 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-14 · 网页 Google 登录每次先出账号列表（claude/google-select-account，前一提交 cc4dfa79）
+
+- 创始人：「Google 登陆怎么直接就登陆了，我都没选账号」。浏览器里只登着一个 Google 账号、又同意过问卦时，Google 会跳过选账号页。`src/services/accounts.ts` 的 Google 跳转登录加 `prompt=select_account`，每次先出账号列表；Apple、邮箱等不变。原仓库梅花易数网页同样改（turnupmason/Wengua_Meihua#17）。
+- 验证：tsc 通过；vitest 2763 passed、1 skipped；no-code-leak、round12-fx3 两个文件整套跑时 120 秒超时（机器满载），单独重跑 35 项全过。
+
 ## 2026-12-14（二）· 常看「编辑」关不上、介绍页文案、全量段尾自查（claude/ui-polish-4，前一提交 5091416）
 
 - 今日「常看」→「编辑」（创始人反馈：删、加事项后关不上）：面板约 700px 高，唯一的「完成」在顶上那一排，往下翻到分组里加事项时看不见；去掉一件后那一排重排，「完成」还会往上跳约 50px，按原位置点就点空。现在面板底部另有一颗「完成」，手机上停在底部标签栏上方、跟着屏幕走（常看卡片原来 `overflow: hidden` 会让它跟不住，编辑时改 `overflow: clip`）；按 Esc 也能收；收起后翻回「常看」这一排。新增 `tests/often-edit.test.tsx`。
