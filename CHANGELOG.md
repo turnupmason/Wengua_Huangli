@@ -1,5 +1,11 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-15（二）· 「管理订阅」打不开：退回 Stripe 客户订阅管理页（claude/manage-portal）
+
+- 创始人线上点「管理订阅」报「未能打开管理页面」：直接接 Stripe 时 RevenueCat 的 `managementURL` 是空的。改为先用它，没有就打开 Stripe 后台「Customer portal」的登录页（`STRIPE_PORTAL`，顾客填邮箱收登录链接，可取消、换卡、看账单；创始人已开取消、换卡、账单）。
+- 新窗口原带 `noopener` 参数，成功也返回 null；改为 `openOut`：开成了断开 opener，被浏览器拦了就在本页打开（`tests/store-sandbox.test.ts`）。
+- 按钮只给有在续订阅的人（`activeSubscriptions`），没订阅过的人不出。
+
 ## 2026-12-15（二）· 网页开通：恢复购买不认测试卡、买不了时说清没扣款（claude/buy-not-ready）
 
 - 创始人在正式网站点「恢复购买」显示「已恢复会员」，服务器却仍是免费：12-07 用测试卡（沙盒）买过，网页把它算成会员，服务器不认（`huangliOf`）。`src/services/store.ts` `countsAsMember`：正式网站不认沙盒，开发服务器认，与服务器同一口径（`tests/store-sandbox.test.ts`）。
