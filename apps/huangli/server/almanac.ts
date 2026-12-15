@@ -181,14 +181,16 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   // 1.27.0（D-0023 第 11 点，F-65）：照建议的说法
   if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一忌看病，仅供民俗参考；就医请按医生安排，不要因择日推迟（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-36、F-86）：除夕、大年初一与彭祖辰日的丧事只提醒，「最近能用」有别的日子时不挑这几天
+  // 第二十轮 M2：做寿材、修生基是给在世的人办的，不按丧事口吻说（开头几个字不变，同级排后照旧）
+  const live = event === 'shoumu' || event === 'shengji';
   if (SANGSHI.has(event)) {
-    if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}一般不出殡、不办丧事，闽南等地年关尤其避开（只提醒，等级不变）`);
-    if (f.zhi === '辰') out.push('民间习俗：彭祖百忌「辰不哭泣」是民间口诀，辰日安葬、出殡当天是否回避按各地习俗（只提醒，等级不变）');
+    if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}${live ? '一般不办和丧葬有关的事，介意的另挑一天' : '一般不出殡、不办丧事，闽南等地年关尤其避开'}（只提醒，等级不变）`);
+    if (f.zhi === '辰') out.push(`民间习俗：彭祖百忌「辰不哭泣」是民间口诀，${live ? '介意的另挑一天' : '辰日安葬、出殡当天是否回避按各地习俗'}（只提醒，等级不变）`);
   }
   if (SANGSHI.has(event) && f.zhi === '寅') {
     // 1.26.0（D-0022 第 42 点）：《协纪》《鳌头》这天也忌祭祀的，一并说（安葬仍只看本事，等级不变）
     const also = duizhaoOf(f.date, undefined, f).books.filter((b) => (b.id === 'xieji' || b.id === 'aotou') && b.ji.some((x) => x.includes('祭祀'))).map((b) => (b.id === 'xieji' ? '《协纪》' : '《鳌头》'));
-    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）`);
+    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，${live ? '介意的另挑一天' : '下葬、除灵当天一般都要祭拜，留意'}（只提醒，等级不变）`);
   }
   // fix16 B3-28（k13）：元旦、春节这类节日，一家人聚餐照常，结论第一句就说（同清明扫墓「照习俗当天办」）；等级照存，给另外择日请客办席的人看
   if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；下面的等级是给另外择日办的人看的`);
@@ -225,6 +227,8 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   const folk = folkNotes(event, j0.facts);
   // 第五轮 F-21：「清明当日：俗例扫墓，不拘日表」和节令那一句说的是一件事，留白话那一句
   const j = folk.length || bl.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk, ...bl] } : j0;
+  // 第二十轮 M4：烧灵屋、入灵屋沿用安灵的日表，「安灵（安神主、安牌位）……」那句只给安灵本身
+  if (event === 'hulingcuo' || event === 'rulingcuo') return { ...j, cautions: j.cautions.filter((c) => !c.startsWith('安灵（安神主')) };
   // 第七轮 x11（fix14 K11）：「初五剃胎头」只说婴儿胎发，大人理发不提（剃胎头另在下面单说）
   if (event === 'titou') return { ...j, cautions: j.cautions.filter((c) => !c.startsWith('初五日剃胎头')) };
   if (event !== 'titai') return j;
@@ -264,6 +268,16 @@ const HC_MEMO = new Map<string, { out: string[]; use: string }>();
  * 等级最多「平」（zongOf）；交节当天时段里只剩一两个的，同级排后；交节前按上个月更差的，写一句（日子等级不变）。
  * tier：这天先按几部书合看的等级——不是交节日、又不是好日子（丧事「平」也算）的不必看时辰，省得逐日排时辰盘。
  */
+/**
+ * 第二十轮 H2：页面上的「每部书怎么说」不出书页、期号；沿用别的事日表的（烧灵屋、入灵屋沿用安灵，做寿材沿用开生坟）不说「安灵另按」「修生基另按」。
+ */
+export function listQuoteOf(q: string, event: EventId): string {
+  return q
+    .replace(/（(修生基|安灵)另按[^）]*）/g, (m, w: string) => ((w === '修生基' ? 'shengji' : 'anling') === event ? m : ''))
+    .replace(/[，,]\s*书页\s*[\d–\-、]+/g, '')
+    .replace(/书页\s*[\d–\-、]+/g, '')
+    .replace(/第[一二三四五六七八九十]+期/g, '');
+}
 function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): string[] {
   return hourInfo(event, date, zhu, couple, tier, tz).out;
 }
@@ -542,7 +556,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift, event) : null;
   // 第五轮 J-01：这件事专门吉日名单的原文（只是显示，不参与判定）
   const er = event ? YXJ_EVENTS.find((e) => e.id === ruleOf(event)) : undefined;
-  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote ? { listQuote: { section: er.section, quote: er.listQuote } } : {}) };
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote && event ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求

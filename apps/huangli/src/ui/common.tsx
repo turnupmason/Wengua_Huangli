@@ -473,7 +473,8 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
       {/* 第六轮 D-0023 第 2 点：交节在傍晚以后的，直说「白天仍按上个月」（jieDay；今日页首屏用 jjShort 写短）；O-01：海外当地今天已过了北京明天的交节时刻，写「当地今天几点已交节」（日子仍按北京日期） */}
       {localJie(date) && <p className="leaf-jj">{tidy(localJie(date))}</p>}
       {/* 1.30.0（D-0026 第 4 条）：日食、月食当天说一句（北京能不能看见；按办事地另判的在选日子详情） */}
-      {f.eclipse && <p className="leaf-jj">{tidy(f.eclipse)}。</p>}
+      {/* 第二十轮 L6：看不见的日月食不说（不忌）；看得见的说清对办事的影响 */}
+      {f.eclipse && !/看不见）$/.test(f.eclipse) && <p className="leaf-jj">{tidy(`${f.eclipse}：老通书说${/能看见）$/.test(f.eclipse) ? '能看见日月食的当天' : '当地能看见日月食的话，当天'}不宜办大事`)}。</p>}
       {/* D-0022 第 39 点（O-12）；第六轮 O-04：海外写明节日按北京日期，就是这一天，不用再换算 */}
       {(f.festival || f.jieqi) && !whereCn() && workOffset(date) !== 480 && <p className="leaf-jj">历书日期（北京）：{Number(date.slice(5, 7))}月{Number(date.slice(8))}日 · {f.festival || f.jieqi}{f.jieqi === '冬至' ? '，做冬按这一天' : ''}。干支和宜忌按历书日期，时辰按办事地钟点。</p>}
     </>

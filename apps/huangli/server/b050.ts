@@ -540,7 +540,7 @@ const ANKAN: Item[] = Q46T.ankan
     const n = norm(it.name);
     if (acc.some((x) => x.name === `安砛${n}`)) return acc;
     const hit = it.months ? (f: DayFacts) => cellHit(it, f, 0, 'ankan') : ruleHit(it)!;
-    return [...acc, { name: `安砛${n}`, grade: it.grade, san: '制' as San, hit, tip: (f: DayFacts, c: B5Ctx) => `若同时安门前台阶（门砛），本书安砛另忌${sayOf({ name: n, say: SAY[n] }, f, c)}，书说${gradeShow(it.grade) || '即土府日'}，只提醒` }];
+    return [...acc, { name: `安砛${n}`, grade: it.grade, san: '制' as San, hit, tip: (f: DayFacts, c: B5Ctx) => `若同时安门前台阶（门砛），安砛另忌${sayOf({ name: n, say: SAY[n] }, f, c)}，书说${gradeShow(it.grade) || '即土府日'}，只提醒` }];
   }, []);
 
 /** 某事某天按《剋择讲义》三级：veto（不能用）、down（降一等）、notes（只提醒）。说明文字已写成页面用的白话。c：办事地时区、填没填过世的人。 */
@@ -563,9 +563,9 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
     const also = typeof it.also === 'function' ? it.also(f) : it.also ?? null;
     let act = it.act ?? sanji(it.san, also);
     // 杨公忌综合评级已另降一等（D-0019 第 2 条），本书只说时不再降（同说照样不能用）
-    if (it.name === '杨公忌' && act === 'down') { tips.push(`这天逢杨公忌：本书也列为${gradeShow(it.grade)}，已按杨公忌降一等，不重复降`); continue; }
+    if (it.name === '杨公忌' && act === 'down') { tips.push(`这天逢杨公忌：这部书也列为${gradeShow(it.grade)}，已按杨公忌降一等，不重复降`); continue; }
     const g = gradeShow(it.grade);
-    if (act === 'veto') veto.push(also && it.san === '俗' ? `${nm}（本书${g}，${also}同说）` : `${nm}（${g}）`);
+    if (act === 'veto') veto.push(also && it.san === '俗' ? `${nm}（${g}，${also}也这么说）` /* 第二十轮 M1：不说「本书」 */ : `${nm}（${g}）`);
     // 他书也说、创始人定最多降一等的（安香周堂）：写明他书也说，「只这一部书说」不用（第十二轮回归 j2-4）
     else if (act === 'down') { if (also) solo = false; down.push(also ? `${nm}（${also}也说，${g}）` : `${nm}（${g}）`); }
     else if (it.tip) tips.push(it.tip(f, c));
@@ -579,9 +579,9 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
   if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：书说是「伪退」，合生旺进补就可用；闽广一带避，浙皖等地不忌（只提醒）。《选择求真》也辨为伪说，所列日子与本书不全同');
   // 1.32.0（D-0028 Q79）：《选择求真》的反方说明（等级照本书三级，不变）
   const all = [...veto, ...down, ...notes];
-  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火：《选择求真》列表后斥为「以伪传伪」，还说有名家作灶专取这天（绝处逢生）；这里照本书算，只说明');
-  if (all.some((n) => /红纱|红沙/.test(n))) tips.push('红纱：《选择求真》引胡晖说是伪说；这里照本书算，只说明');
-  if (all.some((n) => /披麻/.test(n))) tips.push('披麻：《选择求真》引胡晖说是伪说；这里照本书算，只说明');
+  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火：《选择求真》列表后斥为「以伪传伪」，还说有名家作灶专取这天（绝处逢生）；这里照《剋择讲义》算，只说明');
+  if (all.some((n) => /红纱|红沙/.test(n))) tips.push('红纱：《选择求真》引胡晖说是伪说；这里照《剋择讲义》算，只说明');
+  if (all.some((n) => /披麻/.test(n))) tips.push('披麻：《选择求真》引胡晖说是伪说；这里照《剋择讲义》算，只说明');
   // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：附葬祖坟填了坟的坐向才提醒（D-0026 第 5 条）
   if (event === 'fuzang' && c.fen) tips.push(...zuoxiangNotes('fuzang', c.fen, c.jian, f).filter((x) => x.includes('古墓杀')));
   return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes.filter((n) => !/大退/.test(n)))], tips: [...new Set(tips)], solo };
