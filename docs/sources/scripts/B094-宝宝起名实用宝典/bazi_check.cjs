@@ -4,7 +4,7 @@
 const path = require('path');
 const fs = require('fs');
 const root = process.argv[2] || path.resolve(__dirname, '../../../..');
-const { Solar, Lunar } = require(path.join(root, 'apps/huangli/node_modules/lunar-javascript'));
+const { Solar, Lunar } = require(process.env.LUNAR_JS || path.join(root, 'apps/huangli/node_modules/lunar-javascript'));  // 工作树未装依赖时用 LUNAR_JS 指向主检出的 lunar-javascript
 const ex = JSON.parse(fs.readFileSync(path.join(root, 'docs/sources/data/B094-shili.json'), 'utf8')).examples;
 // 例号 → [阳/阴, 年, 月(闰月为负), 日, 时, 分]；例十一「1989 后 6 月」按阴历六月初八
 const T = {1: ['S', 2007, 9, 10, 0, 47], 2: ['S', 2000, 9, 12, 5, 35], 3: ['S', 2002, 6, 17, 3, 40], 4: ['S', 2007, 7, 31, 11, 46],

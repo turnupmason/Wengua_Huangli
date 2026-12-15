@@ -1,0 +1,523 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "75",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "rule": "星名：本山五行为我，天干化气为他；同元辰、我生廉子、我克武财、生我贪官、克我破鬼。五行：五鼠遁至本山地支所得天干之化气（PDF 89「俱以四柱干头起五子元遁至本山止」）。",
+ "cells_total": 72,
+ "changed_cells": 3,
+ "rows": [
+  {
+   "shan": "壬子",
+   "shan_wuxing_printed": "土",
+   "shan_wuxing": "土",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "元土",
+     "value": "元土",
+     "star": "元辰",
+     "wuxing": "土"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "廉水",
+     "value": "廉水",
+     "star": "廉子",
+     "wuxing": "水"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "武火",
+     "value": "武火",
+     "star": "武财",
+     "wuxing": "火"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "破金",
+     "value": "破金",
+     "star": "破鬼",
+     "wuxing": "金"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "贪木",
+     "value": "贪木",
+     "star": "贪官",
+     "wuxing": "木"
+    }
+   ]
+  },
+  {
+   "shan": "癸丑",
+   "shan_wuxing_printed": "火",
+   "shan_wuxing": "火",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "廉金",
+     "value": "廉金",
+     "star": "廉子",
+     "wuxing": "金"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "武木",
+     "value": "武木",
+     "star": "武财",
+     "wuxing": "木"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "破土",
+     "value": "破土",
+     "star": "破鬼",
+     "wuxing": "土"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "贪水",
+     "value": "贪水",
+     "star": "贪官",
+     "wuxing": "水"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "元火",
+     "value": "元火",
+     "star": "元辰",
+     "wuxing": "火"
+    }
+   ]
+  },
+  {
+   "shan": "艮寅",
+   "shan_wuxing_printed": "木",
+   "shan_wuxing": "木",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "武水",
+     "value": "武水",
+     "star": "武财",
+     "wuxing": "水"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "破火",
+     "value": "破火",
+     "star": "破鬼",
+     "wuxing": "火"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "贪金",
+     "value": "贪金",
+     "star": "贪官",
+     "wuxing": "金"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "元木",
+     "value": "元木",
+     "star": "元辰",
+     "wuxing": "木"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "廉土",
+     "value": "廉土",
+     "star": "廉子",
+     "wuxing": "土"
+    }
+   ]
+  },
+  {
+   "shan": "甲卯",
+   "shan_wuxing_printed": "水",
+   "shan_wuxing": "水",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "破水",
+     "value": "破木",
+     "star": "破鬼",
+     "wuxing": "木",
+     "note": "据本表推法（甲己遁至卯得丁，丁壬化木）、PDF 88 五炁立成「水山甲己破鬼木（小注：子）」改作木；本版木、水刻形近（PDF 87「木生亥」亦刻近水）"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "贪土",
+     "value": "贪土",
+     "star": "贪官",
+     "wuxing": "土"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "元水",
+     "value": "元水",
+     "star": "元辰",
+     "wuxing": "水"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "廉火",
+     "value": "廉火",
+     "star": "廉子",
+     "wuxing": "火"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "武金",
+     "value": "武金",
+     "star": "武财",
+     "wuxing": "金"
+    }
+   ]
+  },
+  {
+   "shan": "乙辰",
+   "shan_wuxing_printed": "金",
+   "shan_wuxing": "金",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "贪火",
+     "value": "贪火",
+     "star": "贪官",
+     "wuxing": "火"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "元金",
+     "value": "元金",
+     "star": "元辰",
+     "wuxing": "金"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "廉水",
+     "value": "廉木",
+     "star": "廉子",
+     "wuxing": "木",
+     "note": "据本表推法（丙辛遁至辰得壬，化木）、同表庚酉行「廉木」、PDF 88「金山丙辛廉子木（小注：财）」改作木"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "武土",
+     "value": "武土",
+     "star": "武财",
+     "wuxing": "土"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "破水",
+     "value": "破水",
+     "star": "破鬼",
+     "wuxing": "水"
+    }
+   ]
+  },
+  {
+   "shan": "巽巳",
+   "shan_wuxing_printed": "土",
+   "shan_wuxing": "土",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "元土",
+     "value": "元土",
+     "star": "元辰",
+     "wuxing": "土"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "廉水",
+     "value": "廉水",
+     "star": "廉子",
+     "wuxing": "水"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "武火",
+     "value": "武火",
+     "star": "武财",
+     "wuxing": "火"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "破金",
+     "value": "破金",
+     "star": "破鬼",
+     "wuxing": "金"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "贪木",
+     "value": "贪木",
+     "star": "贪官",
+     "wuxing": "木"
+    }
+   ]
+  },
+  {
+   "shan": "丙午",
+   "shan_wuxing_printed": "火",
+   "shan_wuxing": "火",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "廉金",
+     "value": "廉金",
+     "star": "廉子",
+     "wuxing": "金"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "武木",
+     "value": "武木",
+     "star": "武财",
+     "wuxing": "木"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "破土",
+     "value": "破土",
+     "star": "破鬼",
+     "wuxing": "土"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "贪水",
+     "value": "贪水",
+     "star": "贪官",
+     "wuxing": "水"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "元火",
+     "value": "元火",
+     "star": "元辰",
+     "wuxing": "火"
+    }
+   ]
+  },
+  {
+   "shan": "丁未",
+   "shan_wuxing_printed": "水",
+   "shan_wuxing": "木",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "武水",
+     "value": "武水",
+     "star": "武财",
+     "wuxing": "水"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "破火",
+     "value": "破火",
+     "star": "破鬼",
+     "wuxing": "火"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "贪金",
+     "value": "贪金",
+     "star": "贪官",
+     "wuxing": "金"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "元木",
+     "value": "元木",
+     "star": "元辰",
+     "wuxing": "木"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "廉土",
+     "value": "廉土",
+     "star": "廉子",
+     "wuxing": "土"
+    }
+   ],
+   "shan_wuxing_note": "据 PDF 74 圆图与起例诗「艮寅丁未木」、PDF 88「艮寅、丁未四山属木」改作木山"
+  },
+  {
+   "shan": "坤申",
+   "shan_wuxing_printed": "水",
+   "shan_wuxing": "水",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "破木",
+     "value": "破木",
+     "star": "破鬼",
+     "wuxing": "木"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "贪土",
+     "value": "贪土",
+     "star": "贪官",
+     "wuxing": "土"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "元水",
+     "value": "元水",
+     "star": "元辰",
+     "wuxing": "水"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "廉火",
+     "value": "廉火",
+     "star": "廉子",
+     "wuxing": "火"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "武金",
+     "value": "武金",
+     "star": "武财",
+     "wuxing": "金"
+    }
+   ]
+  },
+  {
+   "shan": "庚酉",
+   "shan_wuxing_printed": "金",
+   "shan_wuxing": "金",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "贪火",
+     "value": "贪火",
+     "star": "贪官",
+     "wuxing": "火"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "元金",
+     "value": "元金",
+     "star": "元辰",
+     "wuxing": "金"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "廉木",
+     "value": "廉木",
+     "star": "廉子",
+     "wuxing": "木"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "武土",
+     "value": "武土",
+     "star": "武财",
+     "wuxing": "土"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "破水",
+     "value": "破水",
+     "star": "破鬼",
+     "wuxing": "水"
+    }
+   ]
+  },
+  {
+   "shan": "辛戌",
+   "shan_wuxing_printed": "土",
+   "shan_wuxing": "土",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "元土",
+     "value": "元土",
+     "star": "元辰",
+     "wuxing": "土"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "廉水",
+     "value": "廉水",
+     "star": "廉子",
+     "wuxing": "水"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "武火",
+     "value": "武火",
+     "star": "武财",
+     "wuxing": "火"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "破金",
+     "value": "破金",
+     "star": "破鬼",
+     "wuxing": "金"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "贪木",
+     "value": "贪木",
+     "star": "贪官",
+     "wuxing": "木"
+    }
+   ]
+  },
+  {
+   "shan": "乾亥",
+   "shan_wuxing_printed": "火",
+   "shan_wuxing": "火",
+   "cells": [
+    {
+     "gan": "甲己",
+     "printed": "廉金",
+     "value": "廉金",
+     "star": "廉子",
+     "wuxing": "金"
+    },
+    {
+     "gan": "乙庚",
+     "printed": "武木",
+     "value": "武木",
+     "star": "武财",
+     "wuxing": "木"
+    },
+    {
+     "gan": "丙辛",
+     "printed": "破土",
+     "value": "破土",
+     "star": "破鬼",
+     "wuxing": "土"
+    },
+    {
+     "gan": "丁壬",
+     "printed": "贪水",
+     "value": "贪水",
+     "star": "贪官",
+     "wuxing": "水"
+    },
+    {
+     "gan": "戊癸",
+     "printed": "元火",
+     "value": "元火",
+     "star": "元辰",
+     "wuxing": "火"
+    }
+   ]
+  }
+ ]
+}

@@ -156,7 +156,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
               <b>{b.title}</b>
-              <small className="dj-by">{b.author} · {tidy(b.era, 6)}</small>
+              <small className="dj-by">{b.author} · {b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</small>
               <span>{b.about}</span>
             </a>
           </li>
@@ -340,6 +340,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         <dl className="dj-intro">
           <dt>作者</dt><dd>{b.author}</dd>
           <dt>年代</dt><dd>{b.era}</dd>
+          {b.edition && <><dt>版本</dt><dd>{b.edition}</dd></>}
           <dt>讲什么</dt><dd>{b.about}</dd>
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>

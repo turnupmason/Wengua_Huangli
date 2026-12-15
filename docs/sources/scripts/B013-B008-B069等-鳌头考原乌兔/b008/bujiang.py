@@ -1,4 +1,5 @@
-import re,json
+import re,json,sys
+# 用法：python -X utf8 -P -E bujiang.py <输出 bujiang.json>（供 gen3.py 第二参数）
 ring24="子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬"
 gpos={g:ring24.index(c) for g,c in zip("甲乙丙丁戊己庚辛壬癸","甲乙丙丁艮坤庚辛壬癸")}
 Z="子丑寅卯辰巳午未申酉戌亥"; G="甲乙丙丁戊己庚辛壬癸"
@@ -15,4 +16,4 @@ for m in range(12):
     s=set(lst); c=set(calc)
     print(parts[2*m],len(lst),len(calc),'src-only',sorted(s-c),'calc-only',sorted(c-s),'dups',[x for x in lst if lst.count(x)>1])
     out.append({"month":m+1,"yueyan":yan[m],"source":lst,"computed":calc})
-json.dump(out,open(r"C:/Users/wtmas/AppData/Local/Temp/claude/ba59a6a6212301d9/ab01102c-f3a8-41f7-a1ae-89ef7e4b2260/scratchpad/b008/bujiang.json","w",encoding="utf8"),ensure_ascii=False)
+json.dump(out,open(sys.argv[1],"w",encoding="utf8"),ensure_ascii=False)

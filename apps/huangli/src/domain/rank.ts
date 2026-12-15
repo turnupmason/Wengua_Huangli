@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { LATE_RE, TIERS, chongWang, compareZonghe, isGood, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
-import { BLACK_OK, guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
+import { BLACK_OK, guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 // 1.25.0（D-0021 第 7、8 点）：排序键前面加了两项——月忌、往亡、归忌排后；说到的书都赞成排前
@@ -163,7 +163,7 @@ export function worstWhy(d: AlmanacJudgedData): string {
   const p = d.zonghe ? plainZonghe(d.zonghe) : null;
   // 第六轮回归 F-03：最该避开的一天不接「排序参考……照常可以办」
   // 第二次回归 F 新 2：已是凶、大凶，降不下去的不说「降一等」
-  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...p.bad.filter((x) => !x.startsWith('排序参考')).map(noDownFix(d))].join('；')}。` : d.level;
+  const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...oneNoDown(p.bad.filter((x) => !x.startsWith('排序参考')).map(noDownFix(d)))].join('；')}。` : d.level;
   // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）；月忌、杨公忌对这件事不算的不说（回归 A-03）
   const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破/.test(x) && /破日|月破|诸事不宜/.test(head)));
   return `${head}${ji.length ? `《玉匣记》说不宜，主要是：${ji[0]}。` : ''}`;

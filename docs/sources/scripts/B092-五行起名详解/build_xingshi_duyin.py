@@ -89,7 +89,7 @@ data = {
         for x, rs, wrong, pg, kind, note in E
     ],
 }
-OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 # 回验第八章贾宝玉五格例（PDF p118，书页 112；康熙笔画 賈13 寶20 玉5，单姓天格加 1）
 s, a, b = 13, 20, 5

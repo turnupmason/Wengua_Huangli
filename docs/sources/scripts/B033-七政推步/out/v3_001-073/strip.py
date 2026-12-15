@@ -1,6 +1,6 @@
 import sys
 from PIL import Image, ImageDraw
-root="C:/Users/wtmas/AppData/Local/Temp/claude/23cce50e7300596f/55dd597d-0307-489a-884c-d2733882d7a6/scratchpad/"
+import os; root=os.environ.get("B033_SCRATCH", "./")  # 草稿区根目录（含 img/、out/），原 Windows 临时目录已改为参数
 # args: out name, then items p:x0:x1:y0:y1
 items=sys.argv[2:]; crops=[]
 for it in items:

@@ -118,7 +118,8 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
       .replace(/注译者知识点[：:]\s*/g, '今人注：')
       .replace(/象辞要点/g, '象辞大意');
   // 含内部字样的括注只去括注，不连累整句（如标题「各笔画组字数（本段）」）
-  const bad = (c: string) => INTERNAL.test(c) || (strict && DRAFT.test(c));
+  // 第二十轮 M7：表格栏名「上栏」「下栏」本身是书的版式（B101 卷一分上中下三栏），不当内部字样
+  const bad = (c: string) => (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && DRAFT.test(c));
   t = t.replace(/[（(][^（）()]*[）)]/g, (m) => (bad(m) ? '' : m));
   // 按句（。；;）切开，含内部字样的整句去掉
   t = t
@@ -270,7 +271,9 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
 }
 
 const CN = '〇一二三四五六七八九十';
-const cn = (n: number) => (n <= 10 ? CN[n] : n < 20 ? `十${CN[n - 10]}` : `${CN[Math.floor(n / 10)]}十${n % 10 ? CN[n % 10] : ''}`);
+const cn2 = (n: number) => (n <= 10 ? CN[n] : n < 20 ? `十${CN[n - 10]}` : `${CN[Math.floor(n / 10)]}十${n % 10 ? CN[n % 10] : ''}`);
+// 一百以上（开元占经一百二十卷）：103 一百零三、113 一百一十三、120 一百二十
+const cn = (n: number): string => (n < 100 ? cn2(n) : `${CN[Math.floor(n / 100)]}百${n % 100 === 0 ? '' : n % 100 < 10 ? `零${CN[n % 100]}` : n % 100 < 20 ? `一${cn2(n % 100)}` : cn2(n % 100)}`);
 /** 分篇标题：只取文件名，去编号页码，代号换成读者看得懂的名字。 */
 export function cleanTitle(s: string, titles: Record<string, string> = {}): string {
   const last = s.split('/').pop()!.replace(/\.[a-z]+$/, '');
@@ -331,5 +334,6 @@ export function h1Title(raw: string): string {
   return t.length > 24 ? `${t.slice(0, 24)}…` : t;
 }
 
-/** 不在 App 上列出的文件：扫描书签、交接稿、对照录文，以及只有总目与覆盖说明的总览页。 */
-export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|对勘|B013-鳌头通书\.md$|B083-择吉术\.md$/i;
+/** 不在 App 上列出的文件：扫描书签、交接稿、对照录文，以及只有总目与覆盖说明的总览页；
+ *  B052 逐段原文与方剂表只作底本，频道用 B052-要点/ 精简稿（D-0028 Q113）。 */
+export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|对勘|B013-鳌头通书\.md$|B083-择吉术\.md$|\/B052\/\d\d/i;

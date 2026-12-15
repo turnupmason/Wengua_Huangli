@@ -1,0 +1,15 @@
+# B011 康熙本卷一 shike
+# 出处：PDF 72（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+changed_cells: 0
+cell_count: 6
+## rows
+item=一时 | value=八刻二十分＝五百分
+item=初初刻 | value=一十分
+item=初一至初四刻 | value=各六十分
+item=上四刻 | value=初初至初四，共二百五十分
+item=正初刻 | value=一十分
+item=下四刻 | value=正初至正四，共二百五十分
+banye: 子时上四刻属本日，下四刻属次日（第二日管）；例：成化十八年壬寅四月二十六日甲子夜子时初二刻小满，作二十六日管，故有「夜」字

@@ -6,7 +6,7 @@
 //          ＋该页「节气节日」栏全部条目＋该页「月干支」行＋页眉年干支、生肖、九星、闰月。
 'use strict';
 const path = require('path');
-const { Solar, Lunar, LunarYear } = require(path.join(__dirname, '../../../../apps/huangli/node_modules/lunar-javascript'));
+const { Solar, Lunar, LunarYear } = require(process.env.LUNAR_JS || path.join(__dirname, '../../../../apps/huangli/node_modules/lunar-javascript'));  // 工作树未装依赖时用 LUNAR_JS 指向主检出的 lunar-javascript
 
 // [PDF页, 公历日期, '星期 农历 日干支 宿建除五行']；农历为月首时写月名（正月…十二月、闰X月），书中以反白显示
 const R = `

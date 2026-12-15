@@ -1,0 +1,80 @@
+tag=逐月出行吉日  ev=chuxing  lingshuDays=118  A=48  A1=16  B=347  both=70  aEx=2025-01-15甲申,2025-03-16甲申,2025-03-27乙未  bEx=2025-01-02辛未,2025-01-05甲戌,2025-01-06乙亥
+tag=逐月行船吉日  ev=xingchuan  lingshuDays=69  A=35  A1=12  B=236  both=34  aEx=2025-01-12辛巳,2025-01-21庚寅,2025-02-11辛亥  bEx=2025-01-16乙酉,2025-01-19戊子,2025-01-24癸巳
+tag=立契交易吉日  ev=qiyue  lingshuDays=413  A=124  A1=0  B=19  both=289  aEx=2025-01-08丁丑,2025-01-13壬午,2025-01-14癸未  bEx=2025-01-02辛未,2025-07-01辛未,2025-10-29辛未
+tag=開倉庫店吉日→开业  ev=kaiye  lingshuDays=610  A=465  A1=12  B=20  both=145  aEx=2025-01-01庚午,2025-01-02辛未,2025-01-07丙子  bEx=2025-04-27丙寅,2025-04-30己巳,2025-10-24丙寅
+tag=開倉庫店吉日→仓库  ev=cangku  lingshuDays=610  A=508  A1=383  B=92  both=102  aEx=2025-01-01庚午,2025-01-05甲戌,2025-01-07丙子  bEx=2025-01-23壬辰,2025-01-25甲午,2025-02-07丁未
+tag=修造動土吉日→动土  ev=dongtu  lingshuDays=391  A=349  A1=0  B=0  both=42  aEx=2025-01-04癸酉,2025-01-10己卯,2025-01-11庚辰  bEx=
+tag=修造動土吉日→修造  ev=xiuzao  lingshuDays=391  A=383  A1=79  B=104  both=8  aEx=2025-01-04癸酉,2025-01-09戊寅,2025-01-10己卯  bEx=2025-01-05甲戌,2025-01-06乙亥,2025-02-12壬子
+tag=架屋吉日→竖柱  ev=shuzhu  lingshuDays=486  A=336  A1=234  B=226  both=150  aEx=2025-01-04癸酉,2025-01-19戊子,2025-01-26乙未  bEx=2025-01-09戊寅,2025-01-15甲申,2025-01-24癸巳
+tag=架屋吉日→上梁  ev=shangliang  lingshuDays=486  A=448  A1=28  B=99  both=38  aEx=2025-01-03壬申,2025-01-04癸酉,2025-01-06乙亥  bEx=2025-01-15甲申,2025-01-27丙申,2025-02-01辛丑
+tag=蓋屋吉日  ev=gaiwu  lingshuDays=584  A=187  A1=57  B=43  both=397  aEx=2025-01-04癸酉,2025-01-14癸未,2025-01-26乙未  bEx=2025-01-06乙亥,2025-02-19己未,2025-03-07乙亥
+tag=拆屋吉日  ev=chaiwu  lingshuDays=714  A=392  A1=168  B=262  both=322  aEx=2025-01-01庚午,2025-01-14癸未,2025-01-19戊子  bEx=2025-01-03壬申,2025-01-05甲戌,2025-01-10己卯
+tag=作門吉日→安门  ev=anmen  lingshuDays=341  A=207  A1=136  B=440  both=134  aEx=2025-01-02辛未,2025-01-04癸酉,2025-01-13壬午  bEx=2025-01-06乙亥,2025-01-10己卯,2025-01-11庚辰
+tag=穿井吉日  ev=chuanjing  lingshuDays=241  A=50  A1=0  B=62  both=191  aEx=2025-01-04癸酉,2025-02-02壬寅,2025-02-11辛亥  bEx=2025-01-15甲申,2025-02-13癸丑,2025-02-17丁巳
+tag=開廁吉日→作厕  ev=zuoce  lingshuDays=275  A=193  A1=153  B=261  both=82  aEx=2025-01-02辛未,2025-01-11庚辰,2025-01-17丙戌  bEx=2025-01-12辛巳,2025-01-27丙申,2025-01-28丁酉
+tag=剃頭吉日  ev=titou  lingshuDays=160  A=91  A1=72  B=520  both=69  aEx=2025-01-13壬午,2025-01-17丙戌,2025-02-21辛酉  bEx=2025-01-02辛未,2025-01-06乙亥,2025-01-09戊寅
+tag=洗頭吉凶日→洗头沐浴  ev=muyu  lingshuDays=696  A=549  A1=368  B=159  both=147  aEx=2025-01-01庚午,2025-01-09戊寅,2025-01-10己卯  bEx=2025-01-03壬申,2025-01-19戊子,2025-01-28丁酉
+tag=造酒吉日  ev=zaojiu  lingshuDays=233  A=128  A1=86  B=56  both=105  aEx=2025-01-01庚午,2025-01-03壬申,2025-01-14癸未  bEx=2025-01-02辛未,2025-01-31庚子,2025-03-03辛未
+tag=放債＋出財吉日→借出  ev=jiechu  lingshuDays=245  A=148  A1=97  B=56  both=97  aEx=2025-01-10己卯,2025-01-17丙戌,2025-01-24癸巳  bEx=2025-02-15乙卯,2025-03-01己巳,2025-03-02庚午
+tag=收債＋納財吉日→收账  ev=shoucai  lingshuDays=308  A=196  A1=93  B=52  both=112  aEx=2025-01-02辛未,2025-01-14癸未,2025-01-26乙未  bEx=2025-02-05乙巳,2025-02-21辛酉,2025-03-14壬午
+tag=六畜肥日（且非瘦日、破群）→maoniu  ev=maoniu  lingshuDays=106  A=84  A1=58  B=243  both=22  aEx=2025-01-04癸酉,2025-01-20己丑,2025-02-01辛丑  bEx=2025-01-15甲申,2025-01-28丁酉,2025-01-29戊戌
+tag=六畜肥日（且非瘦日、破群）→maima  ev=maima  lingshuDays=106  A=100  A1=74  B=132  both=6  aEx=2025-01-04癸酉,2025-01-08丁丑,2025-01-20己丑  bEx=2025-01-06乙亥,2025-01-16乙酉,2025-01-19戊子
+tag=六畜肥日（且非瘦日、破群）→maizhu  ev=maizhu  lingshuDays=106  A=95  A1=69  B=170  both=11  aEx=2025-01-04癸酉,2025-01-08丁丑,2025-01-20己丑  bEx=2025-02-04甲辰,2025-02-12壬子,2025-02-13癸丑
+tag=六畜肥日（且非瘦日、破群）→maiqin  ev=maiqin  lingshuDays=106  A=90  A1=64  B=159  both=16  aEx=2025-01-04癸酉,2025-01-08丁丑,2025-01-20己丑  bEx=2025-01-03壬申,2025-01-05甲戌,2025-01-25甲午
+tag=龍神行日（灵书）→乘船  ev=xingchuan  hit=133  C=2  ex=2025-11-18（农历9月29）,2026-11-07（农历9月29）
+tag=增天翻地覆時：出行（只关时辰，日子不计）  ev=chuxing  hit=0  C=0  ex=
+tag=往亡日→出行  ev=chuxing  hit=122  C=0  ex=
+tag=楊公忌日→出行  ev=chuxing  hit=53  C=0  ex=
+tag=天賊日（灵书七月寅）→拆屋  ev=chaiwu  hit=112  C=0  ex=
+tag=長短星（灵书）→签约  ev=qiyue  hit=115  C=2  ex=2025-08-02（农历6月9）,2027-07-12（农历6月9）
+tag=赤口日→签约  ev=qiyue  hit=244  C=46  ex=2025-01-15（农历12月16）,2025-01-31（农历1月3）,2025-02-12（农历1月15）,2025-04-04（农历3月7）
+tag=天地荒蕪→签约  ev=qiyue  hit=122  C=22  ex=2025-05-15（农历4月18）,2025-07-22（农历6月28）,2025-10-29（农历9月9）,2026-05-03（农历3月17）
+tag=債不日（大月3/11/19/27，小月2/10/18/26）→借出  ev=jiechu  hit=198  C=26  ex=2025-03-01（农历2月2）,2025-03-09（农历2月10）,2025-04-16（农历3月19）,2025-06-21（农历5月26）
+tag=債不日→分家  ev=fenjia  hit=198  C=15  ex=2025-03-31（农历3月3）,2025-07-21（农历6月27）,2025-12-22（农历11月3）,2026-05-05（农历3月19）
+tag=四不祥日→上任  ev=shangren  hit=199  C=0  ex=
+tag=天敗六不成→动土  ev=dongtu  hit=118  C=0  ex=
+tag=五鬼空亡時→（只关时辰）  ev=dongtu  hit=0  C=0  ex=
+tag=六畜瘦日→买牛  ev=maoniu  hit=118  C=14  ex=2025-02-26（农历1月29）,2025-09-28（农历8月7）,2026-09-23（农历8月13）,2026-12-03（农历10月25）
+tag=破群日→买牛  ev=maoniu  hit=146  C=0  ex=
+tag=六畜瘦日→maima  ev=maima  hit=118  C=9  ex=2025-09-16（农历7月25）,2026-05-31（农历4月15）,2026-09-11（农历8月1）,2026-10-05（农历8月25）
+tag=六畜瘦日→maizhu  ev=maizhu  hit=118  C=4  ex=2026-10-05（农历8月25）,2027-09-30（农历9月1）,2028-09-24（农历8月6）,2028-10-06（农历8月18）
+tag=六畜瘦日→maiqin  ev=maiqin  hit=118  C=13  ex=2025-03-14（农历2月15）,2025-03-26（农历2月27）,2025-08-31（农历7月9）,2026-03-09（农历1月21）
+tag=洗頭凶日（灵书十五个凶日）→洗头沐浴  ev=muyu  hit=765  C=159  ex=2025-01-03（农历12月4）,2025-01-19（农历12月20）,2025-01-28（农历12月29）,2025-02-09（农历1月12）
+tag=大小空亡（灵书）→签约  ev=qiyue  hit=375  C=81  ex=2025-02-03（农历1月6）,2025-02-07（农历1月10）,2025-02-15（农历1月18）,2025-03-08（农历2月9）
+tag=大小空亡（灵书）→开业  ev=kaiye  hit=375  C=54  ex=2025-01-06（农历12月7）,2025-02-03（农历1月6）,2025-03-08（农历2月9）,2025-03-16（农历2月17）
+tag=剃頭忌建破丁日十五（灵书）→理发剃头  ev=titou  hit=399  C=0  ex=
+tag=立契交易 表对表  ev=qiyue  onlyLingshu=己未  onlyCurrent=辛未  up=0  down=19
+tag=蓋屋 表对表  ev=gaiwu  onlyLingshu=乙丑,乙未,己酉  onlyCurrent=乙亥,己未  up=57  down=43
+tag=穿井 表对表  ev=chuanjing  onlyLingshu=  onlyCurrent=甲申,癸丑,丁巳  up=0  down=62
+tag=拆屋 表对表（现行据《鳌头》）  ev=chaiwu  onlyLingshu=戊子,庚子,壬寅,乙卯,癸亥  onlyCurrent=壬申,癸酉,甲戌,丁丑,戊寅,己卯,甲申,丁亥,己丑,己亥,辛丑,甲辰,己酉,庚戌,辛亥,丙辰,丁巳,辛酉,戊辰,己巳  up=92  down=335
+tag=造酒 表对表  ev=zaojiu  onlyLingshu=  onlyCurrent=辛未,乙未,庚子  up=0  down=59
+tag=出財放債 表对表  ev=jiechu  onlyLingshu=丙戌,癸巳  onlyCurrent=庚午,乙卯,己巳  up=40  down=56
+tag=納財 表对表  ev=shoucai  onlyLingshu=甲子,壬子  onlyCurrent=壬午,乙巳,辛酉  up=35  down=52
+tag=修造動土→动土 表对表  ev=dongtu  onlyLingshu=戊午  onlyCurrent=  up=0  down=0
+tag=架屋→竖柱 表对表  ev=shuzhu  onlyLingshu=甲子,乙丑,己巳,壬申,癸酉,乙亥,戊子,庚寅,乙未,丁酉,庚子,壬寅,癸卯,甲辰,乙巳,壬子,癸丑,乙卯,庚申  onlyCurrent=己亥,戊申,丙寅  up=234  down=55
+tag=现行龙神会日、灵书不列→乘船  ev=xingchuan  curOnly=28  onlyReason=2  ex=2026-10-17（农历9月8）,2027-10-07（农历9月8）
+tag=现行长短星、灵书不列→签约  ev=qiyue  curOnly=5  onlyReason=0  ex=
+tag=综合｜LS-01 債不日→借出钱款  ev=jiechu  hit=198  ifNote=0  ifDown=24  by=平→凶:19,次吉→平:4,上吉→次吉:1
+tag=综合｜LS-02 債不日→分家  ev=fenjia  hit=198  ifNote=0  ifDown=15  by=次吉→平:13,上吉→次吉:2
+tag=综合｜LS-03 赤口→签约  ev=qiyue  hit=244  ifNote=0  ifDown=71  by=平→凶:58,上吉→次吉:13
+tag=综合｜LS-04 荒蕪→签约  ev=qiyue  hit=122  ifNote=0  ifDown=0  by=
+tag=综合｜LS-05 大小空亡→签约  ev=qiyue  hit=375  ifNote=0  ifDown=89  by=上吉→次吉:25,次吉→平:2,平→凶:62
+tag=综合｜LS-06 大小空亡→开业  ev=kaiye  hit=375  ifNote=0  ifDown=54  by=平→凶:38,上吉→次吉:14,次吉→平:2
+tag=综合｜LS-07 六畜瘦日→maoniu  ev=maoniu  hit=118  ifNote=0  ifDown=2  by=平→凶:2
+tag=综合｜LS-07 六畜瘦日→maima  ev=maima  hit=118  ifNote=0  ifDown=3  by=平→凶:3
+tag=综合｜LS-07 六畜瘦日→maizhu  ev=maizhu  hit=118  ifNote=0  ifDown=0  by=
+tag=综合｜LS-07 六畜瘦日→maiqin  ev=maiqin  hit=118  ifNote=0  ifDown=3  by=平→凶:3
+tag=综合｜LS-08 洗頭凶日→洗头沐浴  ev=muyu  hit=765  ifNote=0  ifDown=239  by=上吉→次吉:66,平→凶:134,次吉→平:39
+tag=综合｜LS-09 龍神日照灵书→乘船  ev=xingchuan  levelChanged=4  zChanged=4  up=2  down=2  by=上吉→平:1,平→上吉:1,次吉→凶:1,大凶→凶:1
+tag=综合｜LS-10 長星六月初九→qiyue  ev=qiyue  levelChanged=2  zChanged=2  up=0  down=2  by=上吉→平:1,凶→大凶:1
+tag=综合｜LS-10 長星六月初九→shoucai  ev=shoucai  levelChanged=0  zChanged=0  up=0  down=0  by=
+tag=综合｜LS-10 長星六月初九→caiyi  ev=caiyi  levelChanged=6  zChanged=4  up=1  down=3  by=平→上吉:1,次吉→凶:1,凶→大凶:2
+tag=综合｜LS-11 逐月出行吉日→出行  ev=chuxing  levelChanged=363  zChanged=217  up=10  down=207  by=凶→大凶:82,平→凶:33,上吉→平:60,次吉→凶:32,平→上吉:7,凶→平:3
+tag=综合｜LS-11 逐月行船吉日→乘船  ev=xingchuan  levelChanged=248  zChanged=191  up=10  down=181  by=次吉→凶:91,凶→次吉:8,凶→大凶:62,平→凶:26,上吉→平:2,平→上吉:2
+tag=综合｜LS-11 立契交易  ev=qiyue  levelChanged=19  zChanged=7  up=0  down=7  by=平→凶:4,上吉→平:3
+tag=综合｜LS-11 蓋屋  ev=gaiwu  levelChanged=100  zChanged=63  up=32  down=31  by=次吉→凶:22,凶→次吉:18,大凶→凶:12,上吉→平:2,凶→平:1,凶→大凶:7,平→上吉:1
+tag=综合｜LS-11 拆屋  ev=chaiwu  levelChanged=427  zChanged=314  up=63  down=251  by=凶→大凶:68,平→凶:27,凶→平:12,次吉→凶:152,凶→次吉:41,大凶→凶:10,上吉→平:4
+tag=综合｜LS-11 出財放債  ev=jiechu  levelChanged=96  zChanged=65  up=23  down=42  by=大凶→凶:9,凶→次吉:7,次吉→凶:12,凶→大凶:11,上吉→平:8,凶→平:4,平→凶:11,平→上吉:3
+tag=综合｜LS-11 納財  ev=shoucai  levelChanged=87  zChanged=71  up=32  down=39  by=凶→大凶:12,平→上吉:11,凶→次吉:4,次吉→凶:8,平→凶:6,上吉→平:13,凶→平:10,大凶→凶:7
+tag=综合｜LS-11 修造動土→动土  ev=dongtu  levelChanged=0  zChanged=0  up=0  down=0  by=
+tag=综合｜LS-11 架屋→竖柱  ev=shuzhu  levelChanged=289  zChanged=203  up=163  down=40  by=凶→平:42,凶→次吉:23,平→上吉:48,大凶→凶:50,上吉→平:18,次吉→凶:13,凶→大凶:7,平→凶:2

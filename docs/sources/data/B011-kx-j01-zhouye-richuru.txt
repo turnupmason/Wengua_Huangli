@@ -1,0 +1,34 @@
+# B011 康熙本卷一 zhouye-richuru
+# 出处：PDF 69–70（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+changed_cells: 5
+cell_count: 96
+## rows
+jieqi=冬至 | zhou_ke=41 | ye_ke=59 | chu=辰初初 | ru=酉正四 | note_ke=表作昼四十一；图注作四十，两说并存（Q31） | note_chuoru=入刻「酉正四」，晚于小寒「酉初初」，与昼四十刻不合；据本表小寒格改作申正四（＝酉初初）（Q32） | value_ru=申正四
+jieqi=小寒 | zhou_ke=42 | ye_ke=58 | chu=辰初初 | ru=酉初初 | note_ke=夜刻似「五十六」，据昼四十二、共百刻作五十八（Q30）
+jieqi=大寒 | zhou_ke=43 | ye_ke=57 | chu=卯正四 | ru=酉初初
+jieqi=立春 | zhou_ke=44 | ye_ke=56 | chu=卯正三 | ru=酉初初
+jieqi=雨水 | zhou_ke=46 | ye_ke=54 | chu=卯正二 | ru=酉初三
+jieqi=惊蛰 | zhou_ke=48 | ye_ke=52 | chu=卯正一 | ru=酉初三
+jieqi=春分 | zhou_ke=50 | ye_ke=50 | chu=卯初三 | ru=酉正初
+jieqi=清明 | zhou_ke=52 | ye_ke=48 | chu=卯初二 | ru=酉正三
+jieqi=谷雨 | zhou_ke=54 | ye_ke=46 | chu=卯初一 | ru=酉正二
+jieqi=立夏 | zhou_ke=56 | ye_ke=44 | chu=卯初一 | ru=酉正三
+jieqi=小满 | zhou_ke=57 | ye_ke=43 | chu=寅正四 | ru=戌初初
+jieqi=芒种 | zhou_ke=58 | ye_ke=42 | chu=寅正三 | ru=戌初初
+jieqi=夏至 | zhou_ke=59 | ye_ke=41 | chu=寅正三 | ru=戌初初 | note_ke=表作昼五十九；图下注「夏至昼六十刻为日永……冬至昼四十刻」，两说并存（Q31）
+jieqi=小暑 | zhou_ke=58 | ye_ke=42 | chu=寅正二 | ru=戌初初
+jieqi=大暑 | zhou_ke=57 | ye_ke=43 | chu=寅正一 | ru=戌初初
+jieqi=立秋 | zhou_ke=56 | ye_ke=44 | chu=卯初初 | ru=酉正二
+jieqi=处暑 | zhou_ke=54 | ye_ke=46 | chu=卯初一 | ru=酉正一
+jieqi=白露 | zhou_ke=52 | ye_ke=48 | chu=卯初一 | ru=酉正一 | note_ke=夜刻似「四十六」，据昼五十二、共百刻作四十八（Q30）
+jieqi=秋分 | zhou_ke=50 | ye_ke=50 | chu=卯初二 | ru=酉正初
+jieqi=寒露 | zhou_ke=48 | ye_ke=52 | chu=卯正一 | ru=酉初四 | note_ke=夜刻似「五十一」，据昼四十八、共百刻作五十二（Q30）
+jieqi=霜降 | zhou_ke=46 | ye_ke=54 | chu=卯正二 | ru=酉初二
+jieqi=立冬 | zhou_ke=45 | ye_ke=55 | chu=卯正二 | ru=酉初二
+jieqi=小雪 | zhou_ke=43 | ye_ke=57 | chu=卯正四 | ru=酉初一
+jieqi=大雪 | zhou_ke=42 | ye_ke=58 | chu=卯正四 | ru=酉初初 | note_ke=夜刻似「五十六」，据昼四十二、共百刻作五十八（Q30） | note_chuoru=「入」刻作「天」
+## chu_monotone_bad
+note: 出入时刻为原表所载；整理者只验昼夜共百刻及日出早晚次序，不以实测改

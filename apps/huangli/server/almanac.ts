@@ -17,8 +17,8 @@
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
-import { EVENT_LIST, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
-import { EVENTS as YXJ_EVENTS, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
+import { EVENT_LIST, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { todayZiliao } from './today-extra';
@@ -27,7 +27,7 @@ import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSa
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
-import { HUIBI_HOME, b050Note, b050Of, huibiOf } from './b050';
+import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
 export interface Answer {
   status: number;
@@ -115,6 +115,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     tiers,
     // 按「我家」另算：降等的头几条相主原因（第五轮 H-17，只给页面说为什么；等级不变）
     ...(zhu ? { xzWhy: [...new Set(zs.flatMap((r) => [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]))].slice(0, 3) } : {}),
+    ...((e) => (e ? { eclipse: e } : {}))(eclipseSay(date)),
   };
 }
 
@@ -158,7 +159,7 @@ const TITAI_JI: Record<number, string> = { 5: '初五日剃胎头，主儿黑（
 const TITAI_WHY = '《玉匣记》专讲胎头：初五剃胎头孩子会黑，三十剃胎头对孩子不利，这天不宜剃胎头';
 /** 喜事、丧事（D-0021 第 9 点民俗提醒用）。 */
 const XISHI = new Set<EventId>(['jiaqu', 'dinghun', 'anchuang', 'manyue', 'bairi', 'yanke', 'kaiye', 'banjia', 'jiebai', 'yangzi']);
-const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gaizang', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji']);
+const SANGSHI = new Set<EventId>(['anzang', 'chuling', 'chengfu', 'pochou', 'gaizang', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji', 'hulingcuo', 'rulingcuo', 'fuzang']);
 /**
  * 民俗、节令提醒（1.25.0，D-0021 第 9、10 点）：只提醒，不降等，不加否决开关。
  * 农历七月（鬼月、盂兰月）与七月十五中元、正月初一、初三（赤狗日）、元宵不办喜事；大年初一忌看病；寅日「寅不祭祀」当丧事提醒；
@@ -180,14 +181,16 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   // 1.27.0（D-0023 第 11 点，F-65）：照建议的说法
   if (event === 'qiuyi' && zheng && f.lunarDay === 1) out.push('民间习俗：旧说大年初一忌看病，仅供民俗参考；就医请按医生安排，不要因择日推迟（只提醒，等级不变）');
   // 1.27.0（D-0023 第 11 点，F-36、F-86）：除夕、大年初一与彭祖辰日的丧事只提醒，「最近能用」有别的日子时不挑这几天
+  // 第二十轮 M2：做寿材、修生基是给在世的人办的，不按丧事口吻说（开头几个字不变，同级排后照旧）
+  const live = event === 'shoumu' || event === 'shengji';
   if (SANGSHI.has(event)) {
-    if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}一般不出殡、不办丧事，闽南等地年关尤其避开（只提醒，等级不变）`);
-    if (f.zhi === '辰') out.push('民间习俗：彭祖百忌「辰不哭泣」是民间口诀，辰日安葬、出殡当天是否回避按各地习俗（只提醒，等级不变）');
+    if (f.festival === '除夕' || (zheng && f.lunarDay === 1)) out.push(`民间习俗：${f.festival === '除夕' ? '除夕' : '大年初一'}${live ? '一般不办和丧葬有关的事，介意的另挑一天' : '一般不出殡、不办丧事，闽南等地年关尤其避开'}（只提醒，等级不变）`);
+    if (f.zhi === '辰') out.push(`民间习俗：彭祖百忌「辰不哭泣」是民间口诀，${live ? '介意的另挑一天' : '辰日安葬、出殡当天是否回避按各地习俗'}（只提醒，等级不变）`);
   }
   if (SANGSHI.has(event) && f.zhi === '寅') {
     // 1.26.0（D-0022 第 42 点）：《协纪》《鳌头》这天也忌祭祀的，一并说（安葬仍只看本事，等级不变）
     const also = duizhaoOf(f.date, undefined, f).books.filter((b) => (b.id === 'xieji' || b.id === 'aotou') && b.ji.some((x) => x.includes('祭祀'))).map((b) => (b.id === 'xieji' ? '《协纪》' : '《鳌头》'));
-    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，下葬、除灵当天一般都要祭拜，留意（只提醒，等级不变）`);
+    out.push(`寅日：彭祖百忌说「寅不祭祀」${also.length ? `，${also.join('')}这天也忌祭祀` : ''}，${live ? '介意的另挑一天' : '下葬、除灵当天一般都要祭拜，留意'}（只提醒，等级不变）`);
   }
   // fix16 B3-28（k13）：元旦、春节这类节日，一家人聚餐照常，结论第一句就说（同清明扫墓「照习俗当天办」）；等级照存，给另外择日请客办席的人看
   if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；下面的等级是给另外择日办的人看的`);
@@ -198,14 +201,38 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   return out;
 }
 /** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜；另加民俗、节令提醒（不改等级）。 */
+/** 《剋择讲义》只提醒的几句（1.29.0 D-0025；1.30.0 按这件事自己的表、办事地、填没填过世的人与坟，D-0026）。 */
+function b5Notes(event: EventId, f: DayFacts, c: B5Ctx = {}): string[] {
+  const hb = huibiOf(ruleOf(event), f).length ? [ruleOf(event) === 'chuling' ? HUIBI_HOME_CHULING : HUIBI_HOME] : [];
+  return [...b050Note(b050Of(event, f, c)), ...hb];
+}
+/** 办事地与「我家」里和《剋择讲义》有关的几样（日月食、真灭没按办事地；做功德表要填了过世的人；附葬祖坟看坟的坐向）。 */
+const b5CtxOf = (event: EventId, zhu?: Zhu, tz?: Tz): B5Ctx => {
+  const z = zhuFor(event, zhu);
+  return { ...(tz?.zone ? { zone: tz.zone } : {}), ...(z?.wang ? { wang: true } : {}), ...(z?.fen ? { fen: z.fen, jian: z.jian } : {}) };
+};
 export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   const j1 = judge(ruleOf(event), date, couple);
   // 1.29.0（D-0025）：《剋择讲义》可制、两书相反的只提醒；入殓、出殡、下葬当天有人要回避（家庭版只提一句、不点名，第 18 点）
-  const b5 = [...b050Note(b050Of(ruleOf(event), j1.facts)), ...(huibiOf(ruleOf(event), j1.facts).length ? [HUIBI_HOME] : [])];
-  const j0 = b5.length ? { ...j1, cautions: [...j1.cautions, ...b5] } : j1;
+  // 1.30.0：按这件事自己的表（室内装修按修宅表、新入口按各自的表），不再按 SAME_RULE 指过去的那件事
+  // 1.30.0（ZHENGLI N4）：订婚填了女方生肖，这个月是女方的槟榔杀月的提醒一句
+  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}的女方的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`] : [];
+  // 1.31.0（D-0027 第 6 条）：槟榔杀日三类（正槟榔杀、槟榔三杀、盘隔山杀），按女方生肖逐日只提醒
+  const bd = ruleOf(event) === 'dinghun' && couple?.bride ? binlangDay(couple.bride, j1.facts.zhi) : null;
+  // 槟榔杀月里又逢槟榔杀日的并成一句（分享「要留意」条数有限）
+  if (bd && bl.length) bl[0] = bl[0].replace('的槟榔杀月：', `的槟榔杀月，这天又是槟榔杀日（${bd}）：`);
+  else if (bd) bl.push(`这天是属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}的女方的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`);
+  // 第二十轮 L4：按女方生肖的槟榔杀日和按日子干支的那一句说的是一件事，并成一句（干支那句的「宪书不忌」「取禄贵人化解」接在后面）
+  const gzBl = bd ? j1.cautions.find((c) => /^\S\S日是闽台俗说的槟榔杀日/.test(c)) : undefined;
+  if (gzBl) bl[bl.length - 1] = bl[bl.length - 1].replace(/（只提醒）$/, `；按日子干支（${gzBl.slice(0, 2)}）也是槟榔杀日，${/宪书不忌/.test(gzBl) ? '官修宪书不忌' : '取禄、贵人化解就可以用'}（只提醒）`);
+  const j1b = gzBl ? { ...j1, cautions: j1.cautions.filter((c) => c !== gzBl) } : j1;
+  const b5 = b5Notes(event, j1b.facts);
+  const j0 = b5.length ? { ...j1b, cautions: [...j1b.cautions, ...b5] } : j1b;
   const folk = folkNotes(event, j0.facts);
   // 第五轮 F-21：「清明当日：俗例扫墓，不拘日表」和节令那一句说的是一件事，留白话那一句
-  const j = folk.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk] } : j0;
+  const j = folk.length || bl.length ? { ...j0, cautions: [...j0.cautions.filter((c) => !c.startsWith('清明当日：俗例扫墓')), ...folk, ...bl] } : j0;
+  // 第二十轮 M4：烧灵屋、入灵屋沿用安灵的日表，「安灵（安神主、安牌位）……」那句只给安灵本身
+  if (event === 'hulingcuo' || event === 'rulingcuo') return { ...j, cautions: j.cautions.filter((c) => !c.startsWith('安灵（安神主')) };
   // 第七轮 x11（fix14 K11）：「初五剃胎头」只说婴儿胎发，大人理发不提（剃胎头另在下面单说）
   if (event === 'titou') return { ...j, cautions: j.cautions.filter((c) => !c.startsWith('初五日剃胎头')) };
   if (event !== 'titai') return j;
@@ -228,7 +255,7 @@ export const NO_HOUR_WHY = '这件事的时段里没有能用的时辰，最多�
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
 /** 1.26.0：交节当天没有能用的时辰最多算「平」；只有交节以后能用的、逢俗忌的，同级排最后（排序键第一项）。 */
 function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?: string[] }, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0, tz?: Tz): AlmanacZonghe {
-  let z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax);
+  let z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax, { ui: event, zone: tz?.zone });
   if (event === 'titai' && TITAI_JI[f.lunarDay]) z = { ...z, tier: TIERS.indexOf(z.tier) < TIERS.indexOf('凶') ? '凶' : z.tier, why: [...z.why, TITAI_WHY] };
   const hc = hourCaution(event, j.date, zhu, couple, z.tier, tz);
   const none = noHourDay({ cautions: hc });
@@ -245,6 +272,16 @@ const HC_MEMO = new Map<string, { out: string[]; use: string }>();
  * 等级最多「平」（zongOf）；交节当天时段里只剩一两个的，同级排后；交节前按上个月更差的，写一句（日子等级不变）。
  * tier：这天先按几部书合看的等级——不是交节日、又不是好日子（丧事「平」也算）的不必看时辰，省得逐日排时辰盘。
  */
+/**
+ * 第二十轮 H2：页面上的「每部书怎么说」不出书页、期号；沿用别的事日表的（烧灵屋、入灵屋沿用安灵，做寿材沿用开生坟）不说「安灵另按」「修生基另按」。
+ */
+export function listQuoteOf(q: string, event: EventId): string {
+  return q
+    .replace(/（(修生基|安灵)另按[^）]*）/g, (m, w: string) => ((w === '修生基' ? 'shengji' : 'anling') === event ? m : ''))
+    .replace(/[，,]\s*书页\s*[\d–\-、]+/g, '')
+    .replace(/书页\s*[\d–\-、]+/g, '')
+    .replace(/第[一二三四五六七八九十]+期/g, '');
+}
 function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): string[] {
   return hourInfo(event, date, zhu, couple, tier, tz).out;
 }
@@ -253,7 +290,7 @@ const clockOf = (m: number) => { const x = ((m % 1440) + 1440) % 1440; return x 
 function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): { out: string[]; use: string } {
   // 第六轮 O-06：带时区的按当地钟点（与时辰盘 shichenOf 同一换算）：交节时刻换成当地这一天的第几分钟，当地这天开始前已交节的就没有交节前的时辰
   const sh = tz ? tz(date) : 0;
-  const b0 = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple);
+  const b0 = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, undefined, { ui: event, zone: tz?.zone });
   const jl = b0 ? b0.jie.min + sh : -1;
   const b = b0 && jl >= 0 ? { ...b0, jie: { ...b0.jie, min: Math.min(jl, 1500) } } : null;
   // 回归 C-08：「平」也看（平日也会当「相对好一点」、可以考虑），时段里没有能用的不当好日子
@@ -262,7 +299,7 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   const hit = HC_MEMO.get(key);
   if (hit) return hit;
   if (HC_MEMO.size > 20000) HC_MEMO.clear();
-  const hours = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, sh).hours;
+  const hours = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, sh, event).hours;
   const win = usableWindow(event);
   const ok = (h: (typeof hours)[number], i: number) => (!b || 120 * i + 60 > b.jie.min) && !/凶/.test(h.verdict) && !evFlawed(h);
   const inWin = hours.filter((h, i) => ok(h, i) && win.includes(h.zhi));
@@ -304,9 +341,12 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   HC_MEMO.set(key, { out, use });
   return { out, use };
 }
-function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz): AlmanacJudgedData {
+function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz): AlmanacJudgedData {
+  // 1.30.0（D-0026）：办事地不是北京、填了过世的人或坟的，《剋择讲义》那几句按这些重说（日月食、真灭没按办事地；做功德表；古墓杀）
+  const c5 = b5CtxOf(event, zhu, tz);
+  const j = Object.keys(c5).length ? (() => { const d0 = b5Notes(event, j0.facts); const d1 = b5Notes(event, j0.facts, c5); const at = j0.cautions.findIndex((c) => d0.includes(c)); const rest = j0.cautions.filter((c) => !d0.includes(c)); return { ...j0, cautions: at < 0 ? [...rest, ...d1] : [...rest.slice(0, at), ...d1, ...rest.slice(at)] }; })() : j0;
   // 交节前按上个月这天的判语（1.26.0，D-0022 第 1 点：出日课定在交节前的时辰，等级与理由按上月写）
-  const old = beforeJieOf(j.date, ruleOf(event), zhuFor(event, zhu, couple), couple, j.facts)?.old;
+  const old = beforeJieOf(j.date, ruleOf(event), zhuFor(event, zhu, couple), couple, j.facts, { ui: event, zone: tz?.zone })?.old;
   const zonghe = zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz);
   const d: AlmanacJudgedData = {
     ...(old ? { jieOld: { level: old.level, reasons: old.reasons, zonghe: old.zonghe } } : {}),
@@ -323,9 +363,13 @@ function judgedOf(j: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz
   // 1.29.0（D-0025 第 18 点）：当天回避（的呼、太岁压、移柩周堂）——只给师傅的日课单印，家庭版页面只用上面那一句
   const hb = huibiOf(ruleOf(event), j.facts);
   if (hb.length) d.huibi = hb;
+  // 1.30.0（ZHENGLI 16B-41、16C-05）：师傅核对单上的资料（安后土吉凶方、大小月建），只印核对单
+  const zl = ziliaoOf(event, j.facts, zhuFor(event, zhu, couple)?.fen);
+  if (zl.length) d.ziliao = zl;
   // 第七轮 C1（x18、x16；O-06 不变）：海外按当地钟点判出的等级和按北京时间不同的那天，给出北京的等级与当地能用的钟点，页面直说
   const sh = tz ? tz(j.date) : 0;
-  const bj = sh ? zongOf(event, j, j.facts, undefined, zhu, couple, 0).tier : zonghe.tier;
+  // 只比钟点：办事地（日月食、真灭没）照旧按当地
+  const bj = sh ? zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz?.zone ? Object.assign(() => 0, { zone: tz.zone }) : undefined).tier : zonghe.tier;
   if (bj !== zonghe.tier) d.tzDiff = { bj, hours: hourInfo(event, j.date, zhu, couple, '次吉', tz).use };
   // 不算整年那几条时的等级（1.25.0，D-0021 第 4、5 点「退一步」；只作参考，等级不变）
   const u = unYearOf(d, event, zhu, couple, true, tz);
@@ -513,10 +557,10 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   ];
   const judged = event && (event !== 'jiaqu' || couple) ? judgedOf(judgeAs(event, date, couple), event, zhu, couple, tzShift ? () => tzShift : undefined) : null;
   // 时辰只有一个结论（D-0014）：诸书合看、按事、「我家」都由 server/shichen.ts 统一算，与「今日」同一张盘。
-  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift) : null;
+  const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift, event) : null;
   // 第五轮 J-01：这件事专门吉日名单的原文（只是显示，不参与判定）
   const er = event ? YXJ_EVENTS.find((e) => e.id === ruleOf(event)) : undefined;
-  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote ? { listQuote: { section: er.section, quote: er.listQuote } } : {}) };
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote && event ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求
@@ -570,7 +614,7 @@ function tzShiftOf(v: unknown): number | null {
   return Number.isInteger(n) && Math.abs(n) <= 840 ? n - 480 : null;
 }
 /** 某一天比北京快几分钟（海外为负）：判「这件事的时段里有没有能用的时辰」用（第六轮 O-06）。 */
-export type Tz = (date: string) => number;
+export type Tz = ((date: string) => number) & { zone?: string };
 const ZONE_MEMO = new Map<string, number>();
 /**
  * 请求里的时区（第六轮 O-06）：tzn 是设备时区名（如 America/Los_Angeles，按每一天各自换算，夏令时跟着日子走），
@@ -588,7 +632,7 @@ export function tzFnOf(tzn: unknown, tz?: unknown): Tz | undefined | null {
   } catch {
     return undefined;
   }
-  return (date) => {
+  return Object.assign((date: string) => {
     const k = `${tzn}|${date}`;
     let v = ZONE_MEMO.get(k);
     if (v === undefined) {
@@ -600,7 +644,7 @@ export function tzFnOf(tzn: unknown, tz?: unknown): Tz | undefined | null {
       ZONE_MEMO.set(k, v);
     }
     return v;
-  };
+  }, { zone: tzn });
 }
 
 /** 免费部分：GET /api/almanac/day、/ziliao、/month 与 /teaser（选日子预告）。 */
@@ -659,7 +703,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
 /** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后、有别的好日子时不当最好（D-0023 第 10 点，与会员 rankMonth notTop 同一挑法），最好那天带胎神一句。 */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string } }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
   const all = eventMonth(month, event, couple, zhu, tz).days;
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
@@ -694,7 +738,9 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const weekend = wk && wk.date !== top[0]?.date ? { weekend: { date: wk.date, tier: tierOf(wk) } } : {};
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
   const before = URGENT_SANG.has(event) && top.length ? top.filter((d) => d.date < top[0].date).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? '民间俗忌' })) : [];
-  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(before.length ? { before } : {}), ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
+  // D-0025 第 22 点：三娘煞免费也提醒——预告「最好的一天」逢三娘煞，给出农历日（客户端说一句，不改等级、先后）
+  const sn = top.length && (ruleOf(event) === 'jiaqu' || ruleOf(event) === 'dinghun') ? SANNIANG_DAYS.find((x) => top[0].lunarLabel?.endsWith(x)) : undefined;
+  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(before.length ? { before } : {}), ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}), ...(sn ? { sn } : {}) }, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   if (good.length) return { top: good.length - flat, flat, part, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   const yd = eventYear(month, event, couple, zhu, tz).days.filter((d) => (!from || d.date >= from) && !noHourDay(d));
   const yf = yd.filter((d) => tierOf(d) === '平').length;
@@ -815,7 +861,10 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   if (couple === null || zhu === null || tz === null || !EVENTS.has(e) || !validDay(d) || (e === 'jiaqu' && !couple)) return { status: 400, body: { error: 'bad-request' } };
   if (q.has('off') && q.get('off') !== String(480 + (tz?.(d) ?? 0))) return { status: 409, body: { error: 'mismatch' } };
   const same = (q.get('b') ?? '') === (couple?.bride ?? '') && (q.get('g') ?? '') === (couple?.groom ?? '') && (q.get('wg') === '1') === !!couple?.noWengGu && (q.get('fm') === '1') === !!couple?.noFumu;
-  if (!same || tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz)) !== q.get('v')) return { status: 409, body: { error: 'mismatch' } };
+  const t = tierOf(judgedOf(judgeAs(e as EventId, d, couple), e as EventId, zhu, couple, tz));
+  // 第二十轮 H1：做寿材逢上马杀日，分享人手机上按生日把这天封顶「凶」（服务器不收生日，sm=1 只许往下压到凶，不能往上抬）
+  const shangma = e === 'shoumu' && q.get('sm') === '1' && q.get('v') === '凶' && TIERS.indexOf(t) < TIERS.indexOf('凶');
+  if (!same || (t !== q.get('v') && !shangma)) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };
 }
 

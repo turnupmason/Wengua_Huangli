@@ -7,7 +7,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
-import { tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { tierOf, tipOnly, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
 import { HEED_CODE, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts } from '../src/domain/share';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
@@ -61,13 +61,13 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       // fix15 T13（m5）：「要留意」多于三条时分享只留三条，其余写「另有 N 条小提醒，打开链接能看到」（链接短码照带，落地页照写）
       const kept = items.map((i) => i.text).filter(Boolean);
-      const cut = kept.length > 3 && text.includes(`另有 ${kept.length - 3} 条小提醒，打开链接能看到`);
+      const cut = kept.length > 3 && text.includes(`另有 ${kept.length - 3} 条小提醒`); // D-0029：带只提醒条数时说「小提醒和旧俗讲究」
       for (const x of detailCautions(j, ev, o.shan)) {
         // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         // 第三次回归 t2 新发现 2、3：升降一句已说的降等原因（归忌、妨翁姑、刑新人等）不在「要留意」再说一遍
-        expect(text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：]*)：/, '$1，') /* 第十二轮回归 j1-8：「《剋择讲义》：」不改逗号 */.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut || /* fix16 B1-15：几条「时辰不要选」合成一句 */ (/时辰不要选\S时/.test(x.text) && text.includes('这天时辰不要选') && text.includes(`${/时辰不要选(\S)时/.exec(x.text)![1]}时（`)), `${at} ${x.text}`).toBe(true);
+        expect(/* D-0029：只提醒的不进分享文字，末尾说条数 */ tipOnly(x.text) || yearWide(x.text) || text.includes(x.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号后的冒号不改；第十二轮回归 j1-8：「《剋择讲义》：」不改逗号 */.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut || /* fix16 B1-15：几条「时辰不要选」合成一句 */ (/时辰不要选\S时/.test(x.text) && text.includes('这天时辰不要选') && text.includes(`${/时辰不要选(\S)时/.exec(x.text)![1]}时（`)), `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
       expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);
@@ -108,7 +108,7 @@ describe('分享文字（E 区）', () => {
     const t = shareText({ date: '2027-01-01', eventLabel: '理发剃头', judged: j, owners: { 丙: '爸爸', 申: '爸爸' }, jiaWord: '我家' });
     expect(t).toContain('和我家很合，升成「');
     // fix16 B2-09（r2·x5）：这个月冲谁直说（称呼＋属相，同 fix15 T25 冲煞、时辰一句；不写生年、禄日这类出生年细节）
-    expect(t).toContain('这个月冲爸爸的生肖（属猴），只提醒');
+    expect(t).toContain('另有 1 条旧俗讲究，打开链接能看到'); // D-0029：只提醒的那句（这个月冲爸爸的生肖）不进分享
     expect(t).not.toMatch(/禄」日|（丙|丙申/);
   });
   it('E-27、P-09 整年的太岁提醒不进分享，链接短码里没有生肖', () => {
@@ -137,7 +137,8 @@ describe('分享文字（E 区）', () => {
   it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
     const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });
     const s = dayShareLines(o);
-    expect(s.heed).toContain('和新娘（属兔）相破（只提醒）');
+    expect(s.heed).not.toContain('相破'); // D-0029：只提醒的不进分享文字，末尾说条数；链接短码照带，落地页照写
+    expect(s.heed).toMatch(/另有 \d+ 条旧俗讲究/);
     expect(s.heedCodes.split('.')).toContain('xbp');
     // fix15 T25（w8，主会话）：家里人的点名是谁（称呼、属相；不写生年），和冲煞一句「冲到爸爸（属马）」一样
     expect(heedItems(o.judged, [], { xph: ['和爸爸（属马）相刑'] }).map((x) => x.text)).toContain('和爸爸（属马）相刑（只提醒）');

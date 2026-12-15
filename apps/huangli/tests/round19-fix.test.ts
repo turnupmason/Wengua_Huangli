@@ -16,7 +16,7 @@ import { shareFam, type Jia } from '../src/services/jia';
 import { YEAR_TAIL_RE, plainLine, plainXz, xzOwners } from '../src/domain/plain';
 import { yearXzLine } from '../src/domain/pro';
 import { RANK_RULE } from '../src/domain/rank';
-import { shareText, type DayShareOpts } from '../src/domain/share';
+import { heedItems, shareText, type DayShareOpts } from '../src/domain/share';
 import type { AlmanacJudgedData, AlmanacLeafData, EventId } from '../src/domain/almanacShared';
 import { directionYearPeriods, zangRunsSay, zangYearRuns } from '../src/ui/PickView';
 
@@ -59,7 +59,9 @@ describe('A 规则（仍 1.29.0）', () => {
     // 分享也带（同寸土无光、真三杀）
     const o = build('chubin', '2026-12-22', { name: '某某家', birth: '1960-05-05' } as Jia);
     const z = eventMonth('2026-12', 'chubin', undefined, { wang: '甲子' }).days.find((x) => x.date === '2026-12-22')!;
-    expect(shareText({ ...o, judged: z as AlmanacJudgedData, grave: true })).toContain('入地空亡');
+    // D-0029：只提醒的收进折叠，分享末尾说还有几条（链接里照带）
+    expect(shareText({ ...o, judged: z as AlmanacJudgedData, grave: true })).toMatch(/另有 \d+ 条旧俗讲究，打开链接能看到/);
+    expect(heedItems(z as AlmanacJudgedData, [], { ev: 'chubin', grave: true }).map((x) => x.text).join('；')).toContain('入地空亡');
     // 换资料：乙丑命，它的入地空亡那天出殡也只提醒
     const all = days('2027-01-01', 120);
     const hit = all.find((x) => has(xiangzhuOf(x, 'anzang', dayFacts(x), { wang: '乙丑' }).minor, '入地空亡'));
@@ -83,7 +85,7 @@ describe('A 规则（仍 1.29.0）', () => {
 describe('B 说法与显示（不改等级）', () => {
   it('5 成服月破同说写《鳌头》《协纪》《选择》，不写《玉匣记》', () => {
     const v = b5('chengfu', '2027-01-03').veto.find((x) => x.startsWith('月破'))!;
-    expect(v).toBe('月破（本书俗忌勿用，《鳌头通书》《协纪辨方书》《选择》同说）');
+    expect(v).toBe('月破（俗忌勿用，《鳌头通书》《协纪辨方书》《选择》也这么说）'); // 第二十轮 M1：不说「本书」
   });
   it('6 入殓、出殡平收说明不说成「歌诀说」', () => {
     const r = eventMonth('2026-12', 'rulian').days.find((x) => x.date === '2026-12-19')!.cautions.find((c) => c.startsWith('平日：'))!;
@@ -101,9 +103,9 @@ describe('B 说法与显示（不改等级）', () => {
     expect(src('src/ui/PickView.tsx')).toContain('teaserData.best.before?.length');
   });
   it('8 祭祀天狗、游祸写明《鳌头通书》同说', () => {
-    expect(b5('jisi', '2027-01-05').veto).toEqual(['游祸（本书俗忌不用，《鳌头通书》同说）']);
+    expect(b5('jisi', '2027-01-05').veto).toEqual(['游祸（俗忌不用，《鳌头通书》也这么说）']);
     const tg = days('2027-01-01', 60).find((x) => has(b5('jisi', x).veto, '天狗'))!;
-    expect(has(b5('jisi', tg).veto, '天狗（本书俗忌不用，《鳌头通书》同说）')).toBe(true);
+    expect(has(b5('jisi', tg).veto, '天狗（俗忌不用，《鳌头通书》也这么说）')).toBe(true);
   });
   it('9 坐向专忌印在家用版日课单（专业版客户单不印），候选卡、核对单照印', () => {
     const pv = src('src/ui/ProView.tsx');
@@ -113,7 +115,9 @@ describe('B 说法与显示（不改等级）', () => {
     const t = shareText(build('anzang', '2026-12-17'));
     expect(t.split('三丧日').length - 1).toBe(1);
     const c = shareText(build('chuling', '2026-12-22'));
-    expect(c).toContain('《剋择讲义》：这天逢天贼日');
+    // D-0029：天贼日可制、只提醒，不进分享文字；冒号规则见 round6-fx
+    expect(c).not.toContain('天贼日');
+    expect(c).toMatch(/另有 \d+ 条/);
     expect(c).not.toContain('《剋择讲义》，');
   });
   it('11 当天回避不带校勘话；全部丧葬 b050 输出没有圈点、校勘字眼', () => {

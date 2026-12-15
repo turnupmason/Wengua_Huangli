@@ -1,5 +1,5 @@
 from PIL import Image
-root="C:/Users/wtmas/AppData/Local/Temp/claude/23cce50e7300596f/55dd597d-0307-489a-884c-d2733882d7a6/scratchpad/"
+import os; root=os.environ.get("B033_SCRATCH", "./")  # 草稿区根目录（含 img/、out/），原 Windows 临时目录已改为参数
 for p in range(2,74):
     im=Image.open(root+f"img/v3_p{p:03d}.png")
     for tag,box in (("R",(360,85,700,950)),("L",(75,85,415,950))):

@@ -361,7 +361,9 @@ describe('主会话补充（第七轮 x10）', () => {
     const r = await today('2027-04-29', { jia: X10 });
     expect(T(r, '.today-hero')).toMatch(/搬家次吉/);
     // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
-    expect(T(r, '.leaf-sum')).toContain('搬家、签约、出远门等这天仍可办');
+    // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
+    // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
+    expect(T(r, '.leaf-sum')).toContain('搬家、签约这天仍可办');
     expect(T(r, '.leaf-sum')).not.toContain('大事别办');
     expect(T(r, '.leaf-ji-note')).toContain('仍可办');
     r.unmount();

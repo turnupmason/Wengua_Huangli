@@ -74,7 +74,7 @@ D = {
             '统计均为 1980 年代资料，异体、繁体表为 1955／1986 年规范，今用须换现行《通用规范汉字表》（2013）口径。',
     'zi': zi, 'ming': ming, 'xing': xing,
 }
-OUT.write_text(json.dumps(D, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+OUT.write_text(json.dumps(D, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 # ---- 自检：分段表的每一项都进了合并表 ----
 cnt = lambda d, k: sum(t['类'].startswith(k) for v in d.values() for t in v)

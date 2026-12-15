@@ -1,0 +1,562 @@
+# B047-duan（人读版；机读版 B047-duan.json）
+# AI 录入整理；创始人 2026-12-06 授权默认审定；生成脚本 docs/sources/scripts/B046-B047-奇门/b047_txt.py
+
+说明：B047《御定奇门宝鉴》逐段覆盖表（STANDARD S2）：交付本 docx 471 段逐段登记部分、小节（释义则名／混合百神格名）、状态与去向；「机读表」为在「段」字段引到本段的 data/B047-*.json。状态：已录＝正文已读并收入知识库（及机读表）；标题＝篇名／则名；空段＝无文字。
+来源：书=御定奇门宝鉴；台账=B047；交付文件=御定奇门宝鉴.docx；字节=68371；sha256=cf9dc18de20aba3624cd4cc803fcdb563b408eea041e6fba099d5d3267591907；段数=471；段号口径=docx 正文 <w:p> 次序（1 起，空段也计；见 scripts/B046-B047-奇门/extract.py）；状态=AI 录入整理；创始人 2026-12-06 授权默认审定
+段数：471
+状态计数：标题=66；已录=404；空段=1
+漏段：
+字数合计：37123
+分部：
+  [1]
+    部分：卷首目录
+    段：1 11
+    段数：11
+    字数：54
+    知识库：覆盖清单
+  [2]
+    部分：奇门源流
+    段：12 22
+    段数：11
+    字数：874
+    知识库：一、十.1
+  [3]
+    部分：遁甲总论
+    段：23 27
+    段数：5
+    字数：512
+    知识库：一
+  [4]
+    部分：凡例
+    段：28 38
+    段数：11
+    字数：840
+    知识库：十.2
+  [5]
+    部分：释义四十四则
+    段：39 164
+    段数：126
+    字数：18264
+    知识库：二
+  [6]
+    部分：注释烟波钓叟歌
+    段：165 274
+    段数：110
+    字数：7633
+    知识库：三、四、十.3
+  [7]
+    部分：遁甲隐公歌（原注）
+    段：275 378
+    段数：104
+    字数：3338
+    知识库：五、九.10、十.4
+  [8]
+    部分：汉阴居士歌
+    段：379 380
+    段数：2
+    字数：779
+    知识库：五
+  [9]
+    部分：神机赋
+    段：381 382
+    段数：2
+    字数：330
+    知识库：五
+  [10]
+    部分：指迷赋摘
+    段：383 384
+    段数：2
+    字数：528
+    知识库：五
+  [11]
+    部分：专征赋摘
+    段：385 386
+    段数：2
+    字数：1196
+    知识库：五、九.11
+  [12]
+    部分：混合百神
+    段：387 470
+    段数：84
+    字数：2775
+    知识库：六、十.5
+  [13]
+    部分：（文末空段）
+    段：471 471
+    段数：1
+    字数：0
+    知识库：—
+状态：AI 录入整理；创始人 2026-12-06 授权默认审定
+
+逐段（段｜字数｜部分｜小节｜状态｜去向｜机读表）：
+1｜10｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+2｜4｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+3｜2｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+4｜6｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+5｜7｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+6｜5｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+7｜5｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+8｜3｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+9｜4｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+10｜4｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+11｜4｜卷首目录｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 覆盖清单｜—
+12｜4｜奇门源流｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+13｜68｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+14｜27｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+15｜31｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+16｜221｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜B047-yiwu.json
+17｜149｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+18｜57｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+19｜42｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+20｜43｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+21｜48｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+22｜184｜奇门源流｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一、十.1｜—
+23｜4｜遁甲总论｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一｜—
+24｜38｜遁甲总论｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一｜—
+25｜166｜遁甲总论｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一｜—
+26｜85｜遁甲总论｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一｜—
+27｜219｜遁甲总论｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 一｜—
+28｜2｜凡例｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+29｜47｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+30｜45｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+31｜95｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+32｜79｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+33｜89｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+34｜79｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+35｜75｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+36｜91｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+37｜116｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+38｜122｜凡例｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 十.2｜—
+39｜6｜释义四十四则｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二｜—
+40｜6｜释义四十四则｜释义 1「释奇」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#1｜B047-shiyi.json
+41｜91｜释义四十四则｜释义 1「释奇」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#1｜B047-shiyi.json
+42｜6｜释义四十四则｜释义 2「释仪」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#2｜B047-shiyi.json
+43｜36｜释义四十四则｜释义 2「释仪」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#2｜B047-shiyi.json
+44｜6｜释义四十四则｜释义 3「释门」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#3｜B047-shiyi.json
+45｜243｜释义四十四则｜释义 3「释门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#3｜B047-jichu.json、B047-shiyi.json
+46｜6｜释义四十四则｜释义 4「释星」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#4｜B047-shiyi.json
+47｜239｜释义四十四则｜释义 4「释星」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#4｜B047-jichu.json、B047-shiyi.json
+48｜9｜释义四十四则｜释义 5「释九宫之色」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#5｜B047-shiyi.json
+49｜233｜释义四十四则｜释义 5「释九宫之色」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#5｜B047-jichu.json、B047-shiyi.json
+50｜7｜释义四十四则｜释义 6「释八神」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#6｜B047-shiyi.json
+51｜162｜释义四十四则｜释义 6「释八神」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#6｜B047-jichu.json、B047-shiyi.json
+52｜10｜释义四十四则｜释义 7「释八卦分八节」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#7、一｜B047-shiyi.json
+53｜638｜释义四十四则｜释义 7「释八卦分八节」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#7、一｜B047-jichu.json、B047-shiyi.json
+54｜516｜释义四十四则｜释义 7「释八卦分八节」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#7、一｜B047-shiyi.json
+55｜7｜释义四十四则｜释义 8「释九宫」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#8｜B047-shiyi.json
+56｜149｜释义四十四则｜释义 8「释九宫」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#8｜B047-shiyi.json
+57｜9｜释义四十四则｜释义 9「释虚中合宫」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#9、九.3｜B047-shiyi.json
+58｜364｜释义四十四则｜释义 9「释虚中合宫」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#9、九.3｜B047-shiyi.json
+59｜142｜释义四十四则｜释义 9「释虚中合宫」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#9、九.3｜B047-shiyi.json
+60｜10｜释义四十四则｜释义 10「释六仪遁六甲」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#10｜B047-shiyi.json
+61｜656｜释义四十四则｜释义 10「释六仪遁六甲」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#10｜B047-shiyi.json
+62｜44｜释义四十四则｜释义 10「释六仪遁六甲」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#10｜B047-shiyi.json
+63｜16｜释义四十四则｜释义 10「释六仪遁六甲」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#10｜B047-shiyi.json
+64｜7｜释义四十四则｜释义 11「释符头」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#11｜B047-shiyi.json
+65｜281｜释义四十四则｜释义 11「释符头」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#11｜B047-shiyi.json
+66｜9｜释义四十四则｜释义 12「释直符直使」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#12、九.2｜B047-shiyi.json
+67｜837｜释义四十四则｜释义 12「释直符直使」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#12、九.2｜B047-shiyi.json
+68｜9｜释义四十四则｜释义 13「辨三氏奇门」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json
+69｜363｜释义四十四则｜释义 13「辨三氏奇门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json、B047-yiwu.json
+70｜319｜释义四十四则｜释义 13「辨三氏奇门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json
+71｜235｜释义四十四则｜释义 13「辨三氏奇门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json
+72｜616｜释义四十四则｜释义 13「辨三氏奇门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json
+73｜207｜释义四十四则｜释义 13「辨三氏奇门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json
+74｜75｜释义四十四则｜释义 13「辨三氏奇门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#13、九.1｜B047-shiyi.json
+75｜11｜释义四十四则｜释义 14「释阴阳刑德开阖」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#14｜B047-shiyi.json
+76｜204｜释义四十四则｜释义 14「释阴阳刑德开阖」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#14｜B047-jichu.json、B047-shiyi.json、B047-xiongshi.json
+77｜7｜释义四十四则｜释义 15「释三甲」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#15、九.4｜B047-shiyi.json
+78｜459｜释义四十四则｜释义 15「释三甲」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#15、九.4｜B047-jichu.json、B047-shiyi.json、B047-xiongshi.json
+79｜153｜释义四十四则｜释义 15「释三甲」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#15、九.4｜B047-shiyi.json
+80｜9｜释义四十四则｜释义 16「释三奇得使」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#16｜B047-shiyi.json
+81｜60｜释义四十四则｜释义 16「释三奇得使」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#16｜B047-shiyi.json、B047-xiongshi.json
+82｜10｜释义四十四则｜释义 17「释三奇游六仪」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#17｜B047-shiyi.json
+83｜195｜释义四十四则｜释义 17「释三奇游六仪」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#17｜B047-lipan.json、B047-shiyi.json、B047-xiongshi.json
+84｜9｜释义四十四则｜释义 18「释玉女守门」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#18｜B047-shiyi.json
+85｜163｜释义四十四则｜释义 18「释玉女守门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#18｜B047-lipan.json、B047-shiyi.json、B047-xiongshi.json
+86｜734｜释义四十四则｜释义 18「释玉女守门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#18｜B047-lipan.json、B047-shiyi.json、B047-xiongshi.json、B047-yiwu.json
+87｜6｜释义四十四则｜释义 19「释迫」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#19｜B047-shiyi.json
+88｜109｜释义四十四则｜释义 19「释迫」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#19｜B047-shiyi.json、B047-xiongshi.json
+89｜9｜释义四十四则｜释义 20「释五不遇时」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#20｜B047-shiyi.json
+90｜156｜释义四十四则｜释义 20「释五不遇时」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#20｜B047-shiyi.json、B047-xiongshi.json
+91｜16｜释义四十四则｜释义 21「释奇墓奇制与日时干墓同凶」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#21｜B047-shiyi.json
+92｜238｜释义四十四则｜释义 21「释奇墓奇制与日时干墓同凶」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#21｜B047-shiyi.json、B047-xiongshi.json、B047-yiwu.json
+93｜9｜释义四十四则｜释义 22「释六仪击刑」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#22｜B047-shiyi.json
+94｜153｜释义四十四则｜释义 22「释六仪击刑」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#22｜B047-shiyi.json、B047-xiongshi.json、B047-yiwu.json
+95｜9｜释义四十四则｜释义 23「释游三避五」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#23｜B047-shiyi.json
+96｜162｜释义四十四则｜释义 23「释游三避五」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#23｜B047-shiyi.json
+97｜339｜释义四十四则｜释义 23「释游三避五」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#23｜B047-shiyi.json
+98｜9｜释义四十四则｜释义 24「释反吟伏吟」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#24｜B047-shiyi.json
+99｜147｜释义四十四则｜释义 24「释反吟伏吟」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#24｜B047-shiyi.json、B047-xiongshi.json
+100｜533｜释义四十四则｜释义 24「释反吟伏吟」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#24｜B047-lipan.json、B047-shiyi.json、B047-xiongshi.json、B047-yiwu.json
+101｜16｜释义四十四则｜释义 25「释天辅时与五合时同吉异理」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#25｜B047-shiyi.json
+102｜220｜释义四十四则｜释义 25「释天辅时与五合时同吉异理」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#25｜B047-shiyi.json、B047-xiongshi.json
+103｜139｜释义四十四则｜释义 25「释天辅时与五合时同吉异理」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#25｜B047-shiyi.json、B047-xiongshi.json
+104｜7｜释义四十四则｜释义 26「释天网」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#26、九.5｜B047-shiyi.json
+105｜277｜释义四十四则｜释义 26「释天网」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#26、九.5｜B047-lipan.json、B047-shiyi.json、B047-xiongshi.json、B047-yiwu.json
+106｜177｜释义四十四则｜释义 26「释天网」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#26、九.5｜B047-lipan.json、B047-shiyi.json、B047-yiwu.json
+107｜9｜释义四十四则｜释义 27「释贪合受制」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#27｜B047-shiyi.json
+108｜183｜释义四十四则｜释义 27「释贪合受制」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#27｜B047-lipan.json、B047-shiyi.json
+109｜114｜释义四十四则｜释义 27「释贪合受制」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#27｜B047-shiyi.json
+110｜13｜释义四十四则｜释义 28「释天将阴阳干支所属」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#28、九.6｜B047-shiyi.json
+111｜141｜释义四十四则｜释义 28「释天将阴阳干支所属」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#28、九.6｜B047-guiren.json、B047-shiyi.json
+112｜388｜释义四十四则｜释义 28「释天将阴阳干支所属」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#28、九.6｜B047-guiren.json、B047-shiyi.json、B047-yiwu.json
+113｜260｜释义四十四则｜释义 28「释天将阴阳干支所属」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#28、九.6｜B047-guiren.json、B047-shiyi.json、B047-yiwu.json
+114｜313｜释义四十四则｜释义 28「释天将阴阳干支所属」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#28、九.6｜B047-guiren.json、B047-shiyi.json
+115｜13｜释义四十四则｜释义 29「释地将顺逆气支所属」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#29｜B047-shiyi.json
+116｜108｜释义四十四则｜释义 29「释地将顺逆气支所属」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#29｜B047-guiren.json、B047-shiyi.json
+117｜7｜释义四十四则｜释义 30「释直辰」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#30｜B047-shiyi.json
+118｜134｜释义四十四则｜释义 30「释直辰」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#30｜B047-guiren.json、B047-shiyi.json
+119｜9｜释义四十四则｜释义 31「释三门四户」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#31｜B047-shiyi.json
+120｜76｜释义四十四则｜释义 31「释三门四户」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#31｜B047-guiren.json、B047-shiyi.json
+121｜7｜释义四十四则｜释义 32「释天马」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#32｜B047-shiyi.json
+122｜91｜释义四十四则｜释义 32「释天马」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#32｜B047-guiren.json、B047-shiyi.json
+123｜8｜释义四十四则｜释义 33「释地私门」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#33｜B047-shiyi.json
+124｜110｜释义四十四则｜释义 33「释地私门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#33｜B047-guiren.json、B047-shiyi.json
+125｜284｜释义四十四则｜释义 33「释地私门」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#33｜B047-guiren.json、B047-shiyi.json
+126｜9｜释义四十四则｜释义 34「释亭亭白奸」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#34｜B047-shiyi.json
+127｜102｜释义四十四则｜释义 34「释亭亭白奸」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#34｜B047-guiren.json、B047-shiyi.json
+128｜409｜释义四十四则｜释义 34「释亭亭白奸」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#34｜B047-guiren.json、B047-shiyi.json
+129｜7｜释义四十四则｜释义 35「释气应」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#35、九.7｜B047-shiyi.json
+130｜222｜释义四十四则｜释义 35「释气应」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#35、九.7｜B047-jichu.json、B047-shiyi.json
+131｜490｜释义四十四则｜释义 35「释气应」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#35、九.7｜B047-shiyi.json
+132｜9｜释义四十四则｜释义 36「释勃格飞伏」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#36｜B047-shiyi.json
+133｜70｜释义四十四则｜释义 36「释勃格飞伏」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#36｜B047-shiyi.json、B047-xiongshi.json
+134｜38｜释义四十四则｜释义 36「释勃格飞伏」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#36｜B047-shiyi.json、B047-xiongshi.json
+135｜43｜释义四十四则｜释义 36「释勃格飞伏」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#36｜B047-shiyi.json、B047-xiongshi.json
+136｜115｜释义四十四则｜释义 36「释勃格飞伏」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#36｜B047-shiyi.json、B047-xiongshi.json
+137｜11｜释义四十四则｜释义 37「释庚丙同刑异破」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#37、九.8｜B047-shiyi.json
+138｜589｜释义四十四则｜释义 37「释庚丙同刑异破」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#37、九.8｜B047-shiyi.json、B047-xiongshi.json
+139｜9｜释义四十四则｜释义 38「释二吉四凶」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#38｜B047-shiyi.json
+140｜90｜释义四十四则｜释义 38「释二吉四凶」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#38｜B047-shiyi.json、B047-xiongshi.json
+141｜62｜释义四十四则｜释义 38「释二吉四凶」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#38｜B047-shiyi.json、B047-xiongshi.json
+142｜11｜释义四十四则｜释义 39「释日干门户神名」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#39｜B047-shiyi.json
+143｜72｜释义四十四则｜释义 39「释日干门户神名」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#39｜B047-shiyi.json、B047-zhanguan.json
+144｜9｜释义四十四则｜释义 40「释出军运筹」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json
+145｜107｜释义四十四则｜释义 40「释出军运筹」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json、B047-zhanguan.json
+146｜382｜释义四十四则｜释义 40「释出军运筹」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json、B047-yiwu.json、B047-zhanguan.json
+147｜46｜释义四十四则｜释义 40「释出军运筹」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json、B047-zhanguan.json
+148｜149｜释义四十四则｜释义 40「释出军运筹」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json、B047-zhanguan.json
+149｜66｜释义四十四则｜释义 40「释出军运筹」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json、B047-zhanguan.json
+150｜817｜释义四十四则｜释义 40「释出军运筹」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#40、九.9｜B047-shiyi.json、B047-zhanguan.json
+151｜9｜释义四十四则｜释义 41「释止宿闭戊」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#41、九.9｜B047-shiyi.json
+152｜4｜释义四十四则｜释义 41「释止宿闭戊」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#41、九.9｜B047-shiyi.json
+153｜9｜释义四十四则｜释义 42「释六甲安营」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#42｜B047-shiyi.json
+154｜135｜释义四十四则｜释义 42「释六甲安营」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#42｜B047-shiyi.json、B047-zhanguan.json
+155｜9｜释义四十四则｜释义 43「释战关背向」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json
+156｜41｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-zhanguan.json
+157｜41｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-zhanguan.json
+158｜83｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-zhanguan.json
+159｜73｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-zhanguan.json
+160｜41｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-zhanguan.json
+161｜108｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-yiwu.json、B047-zhanguan.json
+162｜108｜释义四十四则｜释义 43「释战关背向」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#43｜B047-shiyi.json、B047-yiwu.json、B047-zhanguan.json
+163｜11｜释义四十四则｜释义 44「释六甲出征远行」｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#44｜B047-shiyi.json
+164｜76｜释义四十四则｜释义 44「释六甲出征远行」｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 二#44｜B047-shiyi.json、B047-zhanguan.json
+165｜15｜注释烟波钓叟歌｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+166｜114｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+167｜81｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+168｜167｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+169｜81｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+170｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+171｜183｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+172｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+173｜30｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+174｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+175｜61｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+176｜71｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+177｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+178｜159｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+179｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+180｜56｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+181｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+182｜133｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+183｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+184｜71｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+185｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+186｜149｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+187｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+188｜73｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json
+189｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+190｜117｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+191｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+192｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+193｜50｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-guiren.json
+194｜152｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-guiren.json、B047-yiwu.json
+195｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-guiren.json
+196｜212｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-guiren.json、B047-yiwu.json
+197｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-guiren.json
+198｜48｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-guiren.json
+199｜36｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+200｜90｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+201｜12｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+202｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+203｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+204｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+205｜49｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+206｜33｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+207｜70｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json、B047-yiwu.json
+208｜50｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+209｜61｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json
+210｜36｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json
+211｜44｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json
+212｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+213｜80｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json、B047-yiwu.json
+214｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+215｜70｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json
+216｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+217｜36｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+218｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+219｜10｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+220｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+221｜61｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+222｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+223｜26｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+224｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json
+225｜122｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json、B047-xiongshi.json、B047-yiwu.json
+226｜66｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+227｜62｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+228｜82｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+229｜103｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+230｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+231｜100｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+232｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+233｜65｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-yiwu.json
+234｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+235｜89｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+236｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+237｜75｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+238｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+239｜222｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json、B047-yiwu.json
+240｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+241｜205｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json
+242｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+243｜370｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json、B047-yiwu.json
+244｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+245｜50｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+246｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+247｜268｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json
+248｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+249｜281｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json
+250｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+251｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+252｜19｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+253｜237｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-lipan.json
+254｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+255｜39｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+256｜81｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+257｜141｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+258｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+259｜93｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+260｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+261｜112｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+262｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+263｜79｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+264｜130｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json
+265｜129｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+266｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+267｜51｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+268｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+269｜39｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+270｜18｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+271｜130｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-xiongshi.json、B047-yiwu.json
+272｜34｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+273｜244｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜B047-jichu.json、B047-xiongshi.json
+274｜50｜注释烟波钓叟歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 三、四、十.3｜—
+275｜8｜遁甲隐公歌（原注）｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+276｜58｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-yiwu.json
+277｜53｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-zhanguan.json
+278｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+279｜16｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+280｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+281｜40｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+282｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+283｜109｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+284｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+285｜66｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+286｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+287｜38｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+288｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+289｜25｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+290｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+291｜50｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+292｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+293｜23｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+294｜9｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+295｜21｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+296｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+297｜153｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json、B047-yiwu.json
+298｜66｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+299｜96｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-lipan.json、B047-yiwu.json
+300｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-zhanguan.json
+301｜14｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+302｜50｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-zhanguan.json
+303｜85｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-yiwu.json
+304｜50｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-yiwu.json、B047-zhanguan.json
+305｜27｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+306｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+307｜11｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+308｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+309｜48｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+310｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+311｜56｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+312｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+313｜26｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+314｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+315｜16｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+316｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-yiwu.json、B047-zhanguan.json
+317｜16｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+318｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+319｜42｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+320｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+321｜35｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+322｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+323｜27｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+324｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+325｜21｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json、B047-zhanguan.json
+326｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+327｜31｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json
+328｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+329｜28｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json
+330｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+331｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+332｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+333｜80｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+334｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+335｜44｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+336｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+337｜63｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+338｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+339｜45｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-jichu.json
+340｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+341｜36｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+342｜26｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+343｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json、B047-yiwu.json
+344｜26｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+345｜38｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json、B047-yiwu.json
+346｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+347｜19｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+348｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+349｜24｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+350｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+351｜20｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+352｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+353｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-yiwu.json
+354｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+355｜47｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json
+356｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+357｜26｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+358｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+359｜28｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+360｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+361｜20｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json
+362｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+363｜16｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-lipan.json
+364｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+365｜26｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+366｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+367｜33｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-yiwu.json
+368｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+369｜38｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+370｜10｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+371｜49｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+372｜34｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+373｜87｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-xiongshi.json
+374｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+375｜136｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜B047-xiongshi.json
+376｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+377｜45｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+378｜18｜遁甲隐公歌（原注）｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.10、十.4｜—
+379｜5｜汉阴居士歌｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五｜—
+380｜774｜汉阴居士歌｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五｜B047-jichu.json、B047-lipan.json、B047-yiwu.json
+381｜3｜神机赋｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五｜—
+382｜327｜神机赋｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五｜B047-yiwu.json、B047-zhanguan.json
+383｜4｜指迷赋摘｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五｜—
+384｜524｜指迷赋摘｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五｜B047-yiwu.json、B047-zhanguan.json
+385｜4｜专征赋摘｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.11｜—
+386｜1192｜专征赋摘｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 五、九.11｜B047-jichu.json、B047-zhanguan.json
+387｜4｜混合百神｜—｜标题｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜—
+388｜42｜混合百神｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+389｜32｜混合百神｜六甲加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+390｜32｜混合百神｜六甲加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+391｜32｜混合百神｜六甲加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+392｜49｜混合百神｜六甲加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json、B047-yiwu.json
+393｜32｜混合百神｜六甲加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+394｜32｜混合百神｜六甲加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+395｜32｜混合百神｜六甲加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+396｜32｜混合百神｜六甲加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+397｜32｜混合百神｜六甲加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+398｜32｜混合百神｜六乙加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+399｜32｜混合百神｜六乙加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+400｜32｜混合百神｜六乙加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+401｜32｜混合百神｜六乙加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+402｜32｜混合百神｜六乙加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+403｜32｜混合百神｜六乙加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+404｜32｜混合百神｜六乙加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+405｜22｜混合百神｜六乙加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+406｜32｜混合百神｜六乙加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+407｜32｜混合百神｜六丙加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+408｜32｜混合百神｜六丙加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+409｜32｜混合百神｜六丙加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+410｜32｜混合百神｜六丙加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+411｜42｜混合百神｜六丙加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+412｜42｜混合百神｜六丙加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+413｜32｜混合百神｜六丙加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+414｜32｜混合百神｜六丙加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+415｜32｜混合百神｜六丙加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+416｜32｜混合百神｜六丁加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+417｜32｜混合百神｜六丁加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+418｜32｜混合百神｜六丁加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json、B047-yiwu.json
+419｜42｜混合百神｜六丁加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+420｜32｜混合百神｜六丁加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+421｜32｜混合百神｜六丁加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+422｜32｜混合百神｜六丁加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+423｜32｜混合百神｜六丁加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+424｜32｜混合百神｜六丁加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+425｜32｜混合百神｜六己加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+426｜32｜混合百神｜六己加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+427｜32｜混合百神｜六己加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+428｜32｜混合百神｜六己加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+429｜32｜混合百神｜六己加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+430｜32｜混合百神｜六己加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+431｜32｜混合百神｜六己加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+432｜32｜混合百神｜六己加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+433｜32｜混合百神｜六己加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+434｜32｜混合百神｜六庚加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+435｜32｜混合百神｜六庚加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+436｜42｜混合百神｜六庚加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+437｜32｜混合百神｜六庚加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+438｜22｜混合百神｜六庚加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+439｜32｜混合百神｜六庚加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+440｜32｜混合百神｜六庚加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+441｜32｜混合百神｜六庚加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+442｜32｜混合百神｜六庚加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+443｜32｜混合百神｜六辛加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+444｜32｜混合百神｜六辛加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+445｜32｜混合百神｜六辛加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+446｜32｜混合百神｜六辛加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+447｜32｜混合百神｜六辛加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+448｜32｜混合百神｜六辛加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+449｜32｜混合百神｜六辛加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json、B047-yiwu.json
+450｜32｜混合百神｜六辛加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+451｜42｜混合百神｜六辛加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+452｜32｜混合百神｜六壬加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+453｜32｜混合百神｜六壬加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+454｜32｜混合百神｜六壬加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+455｜32｜混合百神｜六壬加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+456｜32｜混合百神｜六壬加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+457｜32｜混合百神｜六壬加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+458｜32｜混合百神｜六壬加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+459｜32｜混合百神｜六壬加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+460｜32｜混合百神｜六壬加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+461｜32｜混合百神｜六癸加甲｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+462｜32｜混合百神｜六癸加乙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+463｜32｜混合百神｜六癸加丙｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+464｜32｜混合百神｜六癸加丁｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+465｜32｜混合百神｜六癸加己｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+466｜32｜混合百神｜六癸加庚｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+467｜32｜混合百神｜六癸加辛｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+468｜32｜混合百神｜六癸加壬｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+469｜32｜混合百神｜六癸加癸｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+470｜90｜混合百神｜—｜已录｜docs/knowledge/qimen/B047-御定奇门宝鉴.md 六、十.5｜B047-hunhe.json
+471｜0｜（文末空段）｜—｜空段｜—｜—

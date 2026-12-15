@@ -1,0 +1,40 @@
+# B011 康熙本卷一 shuoyue
+# 出处：PDF 41（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+leaf: 7b
+rule: 月日行十三度十九分度之七，逐日积之
+changed_cells: 2
+cell_count: 30
+## rows
+day=1 | printed=十三度十九分之七 | computed=13度7/19 | note=日序刻似「二日」，按位次为一日
+day=2 | printed=二十六度十四分 | computed=26度14/19
+day=3 | printed=四十度零二分 | computed=40度2/19
+day=4 | printed=五十三度九分 | computed=53度9/19
+day=5 | printed=六十六度十六分 | computed=66度16/19
+day=6 | printed=八十度零四分 | computed=80度4/19
+day=7 | printed=九十三度十一分 | computed=93度11/19
+day=8 | printed=一百六度十八分 | computed=106度18/19
+day=9 | printed=一百二十度六分 | computed=120度6/19
+day=10 | printed=一百三十三度十三分 | computed=133度13/19
+day=11 | printed=一百四十七度一分 | computed=147度1/19
+day=12 | printed=一百六十度八分 | computed=160度8/19
+day=13 | printed=一百七十三度十五分 | computed=173度15/19
+day=14 | printed=一百八十七度三分 | computed=187度3/19
+day=15 | printed=二百度十分 | computed=200度10/19
+day=16 | printed=二百十三度十七分 | computed=213度17/19
+day=17 | printed=二百二十七度五分 | computed=227度5/19
+day=18 | printed=二百四十度七二分 | computed=240度12/19 | value=240度12/19 | note=刻「七二分」，按 13 7/19×18＝240 12/19 改作十二分（Q8）
+day=19 | printed=二百五十三度十九余 | computed=254度0/19 | note=「十九余」即满十九分进一度，＝254 度整
+day=20 | printed=二百六十七度七分 | computed=267度7/19
+day=21 | printed=二百八十度十四分 | computed=280度14/19
+day=22 | printed=二百九十四度二分 | computed=294度2/19
+day=23 | printed=三百七度九分 | computed=307度9/19
+day=24 | printed=三百二十度十六分 | computed=320度16/19
+day=25 | printed=三百三十四度四分 | computed=334度4/19
+day=26 | printed=三百四十七度二分 | computed=347度11/19 | value=347度11/19 | note=刻「二分」，按 13 7/19×26＝347 11/19 改作十一分（Q9）
+day=27 | printed=三百六十度十八分 | computed=360度18/19
+day=28 | printed=三百七十四度六分 | computed=374度6/19
+day=29 | printed=复行二十二度□□之□ | computed=387度13/19 | computed_after_zhoutian=22.434度 | note=过周天后「复行」，按推当 22 8/19（自 365¼ 起算）；刻文 300/450/600 dpi 不清（Q10）
+day=30 | printed=三十日□□三十□度三八分之□ | computed=401度1/19 | computed_after_zhoutian=35.803度 | note=按推 35 又 15/19（自 365¼ 起算）；刻文 300/450/600 dpi 不清（Q10）

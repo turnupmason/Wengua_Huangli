@@ -128,7 +128,8 @@ describe('新发现：剃胎头初五判凶，结论、为什么、不利都说�
       const j = day('titai', d);
       expect(tierOf(j)).toBe('凶');
       expect(tierWhy(j)).toContain('初五剃胎头孩子会黑');
-      expect(tierWhy(j)).toMatch(/最多只算「凶」。$/);
+      // 1.31.0：2027-01-12 又逢天瘟日（剃胎头《剋择讲义》《鳌头》同说不能用），先说天瘟，初五一句改说「已经是凶，不再往下降」
+      expect(tierWhy(j)).toMatch(d === '2027-01-12' ? /天瘟日[^]*初五剃胎头孩子会黑[^]*不再往下降）。$/ : /最多只算「凶」。$/);
       expect(downWhy(j.zonghe!, { ji: j.ji })).toContain('这天是农历初五');
       const t = shareText({ date: d, eventLabel: '剃胎头', judged: j, ev: 'titai', owners: {}, jiaWord: '孩子' });
       expect(t).toContain('初五剃胎头孩子会黑');

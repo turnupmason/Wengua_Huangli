@@ -1,0 +1,307 @@
+{
+ "_source": {
+  "book": "B011 象吉备要通书（康熙六十年二思堂刻本）卷一",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "49–54"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j01-build.py",
+ "changed_cells": 2,
+ "cell_count": 56,
+ "shixian": [
+  {
+   "xiu": "角",
+   "width": 11,
+   "range": "初至10"
+  },
+  {
+   "xiu": "亢",
+   "width": 11,
+   "range": "初至10"
+  },
+  {
+   "xiu": "氐",
+   "width": 18,
+   "range": "初至17"
+  },
+  {
+   "xiu": "房",
+   "width": 5,
+   "range": "初至4"
+  },
+  {
+   "xiu": "心",
+   "width": 7,
+   "range": "初至6"
+  },
+  {
+   "xiu": "尾",
+   "width": 16,
+   "range": "初至15"
+  },
+  {
+   "xiu": "箕",
+   "width": 10,
+   "range": "初至9"
+  },
+  {
+   "xiu": "斗",
+   "width": 24,
+   "range": "初至23"
+  },
+  {
+   "xiu": "牛",
+   "width": 8,
+   "range": "初至7"
+  },
+  {
+   "xiu": "女",
+   "width": 12,
+   "range": "初至11"
+  },
+  {
+   "xiu": "虚",
+   "width": 10,
+   "range": "初至9"
+  },
+  {
+   "xiu": "危",
+   "width": 20,
+   "range": "初至19"
+  },
+  {
+   "xiu": "室",
+   "width": 16,
+   "range": "初至15"
+  },
+  {
+   "xiu": "壁",
+   "width": 13,
+   "range": "初至12"
+  },
+  {
+   "xiu": "奎",
+   "width": 12,
+   "range": "初至11"
+  },
+  {
+   "xiu": "娄",
+   "width": 13,
+   "range": "初至12"
+  },
+  {
+   "xiu": "胃",
+   "width": 13,
+   "range": "初至12"
+  },
+  {
+   "xiu": "昴",
+   "width": 9,
+   "range": "初至8"
+  },
+  {
+   "xiu": "毕",
+   "width": 14,
+   "range": "初至13"
+  },
+  {
+   "xiu": "参",
+   "width": 2,
+   "range": "初至1",
+   "note": "初至一度，刻「共七度」（Q18：据「初至一度」改作共二度）"
+  },
+  {
+   "xiu": "觜",
+   "width": 12,
+   "range": "初至11"
+  },
+  {
+   "xiu": "井",
+   "width": 31,
+   "range": "初至30"
+  },
+  {
+   "xiu": "鬼",
+   "width": 5,
+   "range": "初至4"
+  },
+  {
+   "xiu": "柳",
+   "width": 17,
+   "range": "初至16"
+  },
+  {
+   "xiu": "星",
+   "width": 8,
+   "range": "初至7"
+  },
+  {
+   "xiu": "张",
+   "width": 18,
+   "range": "初至17"
+  },
+  {
+   "xiu": "翼",
+   "width": 17,
+   "range": "初至16"
+  },
+  {
+   "xiu": "轸",
+   "width": 13,
+   "range": "初至12",
+   "note": "PDF 51 首行「轸初至十二共十三度」"
+  }
+ ],
+ "shixian_total": 365,
+ "guli": [
+  {
+   "xiu": "角",
+   "width": 13,
+   "b010_chidao": 12.1
+  },
+  {
+   "xiu": "亢",
+   "width": 9,
+   "b010_chidao": 9.2,
+   "note": "初度至八度共九度"
+  },
+  {
+   "xiu": "氐",
+   "width": 16,
+   "b010_chidao": 16.3
+  },
+  {
+   "xiu": "房",
+   "width": 6,
+   "b010_chidao": 5.6
+  },
+  {
+   "xiu": "心",
+   "width": 6,
+   "b010_chidao": 6.5,
+   "note": "刻「初度至五度共七度」，据「初度至五度」改作共六度（Q20）"
+  },
+  {
+   "xiu": "尾",
+   "width": 18,
+   "b010_chidao": 19.1
+  },
+  {
+   "xiu": "箕",
+   "width": 10,
+   "b010_chidao": 10.4,
+   "note": "初度至九度共十度"
+  },
+  {
+   "xiu": "斗",
+   "width": 24,
+   "b010_chidao": 25.2
+  },
+  {
+   "xiu": "牛",
+   "width": 7,
+   "b010_chidao": 7.2
+  },
+  {
+   "xiu": "女",
+   "width": 12,
+   "b010_chidao": 11.35
+  },
+  {
+   "xiu": "虚",
+   "width": 10,
+   "b010_chidao": 8.9575
+  },
+  {
+   "xiu": "危",
+   "width": null,
+   "b010_chidao": 15.4,
+   "note": "刻「无初度只有十□度」，末字压栏（150/450 dpi），无从核定；按全周推当十四度（Q21）"
+  },
+  {
+   "xiu": "室",
+   "width": 18,
+   "b010_chidao": 17.1
+  },
+  {
+   "xiu": "壁",
+   "width": 10,
+   "b010_chidao": 8.6
+  },
+  {
+   "xiu": "奎",
+   "width": 18,
+   "b010_chidao": 16.6
+  },
+  {
+   "xiu": "娄",
+   "width": 12,
+   "b010_chidao": 11.8
+  },
+  {
+   "xiu": "胃",
+   "width": 16,
+   "b010_chidao": 15.6
+  },
+  {
+   "xiu": "昴",
+   "width": 11,
+   "b010_chidao": 11.3
+  },
+  {
+   "xiu": "毕",
+   "width": 16,
+   "b010_chidao": 17.4
+  },
+  {
+   "xiu": "觜",
+   "width": 1,
+   "b010_chidao": 0.05,
+   "note": "「无初度只有一度」"
+  },
+  {
+   "xiu": "参",
+   "width": 10,
+   "b010_chidao": 11.1
+  },
+  {
+   "xiu": "井",
+   "width": 31,
+   "b010_chidao": 33.3
+  },
+  {
+   "xiu": "鬼",
+   "width": 2,
+   "b010_chidao": 2.2
+  },
+  {
+   "xiu": "柳",
+   "width": 13,
+   "b010_chidao": 13.3
+  },
+  {
+   "xiu": "星",
+   "width": 6,
+   "b010_chidao": 6.3
+  },
+  {
+   "xiu": "张",
+   "width": 18,
+   "b010_chidao": 17.25
+  },
+  {
+   "xiu": "翼",
+   "width": 20,
+   "b010_chidao": 18.75
+  },
+  {
+   "xiu": "轸",
+   "width": 18,
+   "b010_chidao": 17.3
+  }
+ ],
+ "guli_known_total": 351,
+ "guli_wei_by_total": 14,
+ "note": "时宪各宿「初至N度共N+1度」含零头，合计 365，非 360；古历除危外合计 351，危按 365 推为十四度"
+}

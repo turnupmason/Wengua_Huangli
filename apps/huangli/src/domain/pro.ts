@@ -167,7 +167,7 @@ export interface FinalItem {
   /** 「师傅自填」也是旧定稿里所有填了的时辰（当时不分来源）。 */
   hourSource: '推荐' | '师傅自填' | '未选';
   /** 定稿时规则给出的判语（待考证项为 null）。 */
-  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe' | 'huibi'> | null;
+  judged: Pick<AlmanacJudgedData, 'level' | 'reasons' | 'cautions' | 'ji' | 'lunarLabel' | 'ganzhi' | 'jianchu' | 'zonghe' | 'huibi' | 'ziliao'> | null;
   note: string;
   /** 客户单上印的理由（最多两条，师傅可删改；第三轮 G-09 起存；旧定稿没有，按快照里的判语取建议）。 */
   clientReasons?: string[];
@@ -349,7 +349,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         hour: ch.hour?.trim() ?? '',
         dateSource: it.ruleEvent && !ch.custom ? '规则候选' : '师傅自定',
         hourSource: ch.hour?.trim() ? (ch.hourFrom === 'pick' ? '推荐' : '师傅自填') : '未选',
-        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe, ...(j.huibi ? { huibi: j.huibi } : {}) } : null,
+        judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe, ...(j.huibi ? { huibi: j.huibi } : {}), ...(j.ziliao ? { ziliao: j.ziliao } : {}) } : null,
         note: ch.note?.trim() ?? '',
         clientReasons: ch.reasons ? ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) : defaultReasons(c, it.id, ch, j),
         ...(ch.hour?.trim() && ch.hourNote ? { hourNote: ch.hourNote } : {}),
@@ -627,6 +627,25 @@ export function siZhu(date: string, hour = ''): string {
   const [y, m] = ow ? [ow.getYearInGanZhiExact(), ow.getMonthInGanZhiExact()] : zhi ? [ab.getYearInGanZhiExact(), ab.getMonthInGanZhiExact()] : [l.getYearInGanZhiByLiChun(), l.getMonthInGanZhi()];
   return [`${y}年`, `${m}月`, `${l.getDayInGanZhi()}日`, zhi ? `${l.getTimeInGanZhi()}时` : ''].filter(Boolean).join(' ');
 }
+/** 三刑（子卯、寅巳申、丑戌未；辰午酉亥自刑不算）。 */
+const XING2: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳申', 巳: '寅申', 申: '寅巳', 丑: '戌未', 戌: '丑未', 未: '丑戌' };
+/**
+ * 日课四柱之间互冲、互刑（1.31.0，D-0027 第 5 条，候选 S1-15；《剋择讲义》书页 47、51）：定了时辰才看，师傅核对单提醒一句，等级不改。
+ * 例：甲戌年辛未月——戌刑未；庚子日己卯时——子刑卯。
+ */
+export function siZhuClash(date: string, hour = ''): string {
+  const zs = siZhu(date, hour).split(' ');
+  if (zs.length !== 4 || !/时$/.test(zs[3])) return '';
+  const names = ['年', '月', '日', '时'];
+  const out: string[] = [];
+  for (let i = 0; i < 4; i++)
+    for (let k = i + 1; k < 4; k++) {
+      const [a, b] = [zs[i][1], zs[k][1]];
+      if ((ZHI.indexOf(a) + 6) % 12 === ZHI.indexOf(b)) out.push(`${names[i]}${a}${names[k]}${b}相冲`);
+      else if (XING2[a]?.includes(b)) out.push(`${names[i]}${a}${names[k]}${b}相刑`);
+    }
+  return out.length ? `四柱之间${out.join('、')}：旧书说择日四柱不可互冲，相刑要贵人、六合来解（只提醒）` : '';
+}
 /** 时辰里手填的钟点（22:30、22点30分）：在这个时辰的两个钟头里才认（子时 23 点起算这一天的，取不了前一天，不认 23 点）。 */
 function clockIn(hour: string, zhi: string): [number, number] | null {
   const m = /(\d{1,2})\s*(?:[:：]|[点點])\s*(\d{1,2})/.exec(hour);
@@ -789,7 +808,7 @@ export const doorSay = (s: string, shan?: string, shop = false) =>
   shan ? s.replace(/（大门朝(\S)的才要留意）/, (_m, f: string) => `（${shop ? '店门' : '大门'}朝${menXiang(shan).dir}，${menXiang(shan).dir.includes(f) ? '正要留意' : '不碍事'}）`) : s;
 /** fix16 C2-10：相合（禄、贵人……）那一句后面说清升没升（同「为什么」）：升了的「（升一等）」，和「（降一等）」对得上；几部书已是上吉的「不再往上升」；不吉的日子不升等。 */
 export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>) =>
-  ((st) => (st.some((x) => x.includes('不再往上升')) ? '（几部书合看已经是「上吉」，相合不再往上升）' : st.some((x) => /很合.*，升一等成「/.test(x)) ? '（升一等）' : !isGood(j) ? '（这天另有不利，相合不升等）' : ''))(tierTrace(j).steps);
+  ((st) => (st.some((x) => x.includes('不再往上升')) ? (tierOf(j) === '上吉' ? '（几部书合看已经是「上吉」，相合不再往上升）' : `（几部书合看本是「上吉」，相合不再往上升；但这天另有不利要降等，相抵后是「${tierOf(j)}」）` /* 第二十轮 M8 */) : st.some((x) => /很合.*，升一等成「/.test(x)) ? '（升一等）' : !isGood(j) ? '（这天另有不利，相合不升等）' : ''))(tierTrace(j).steps);
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
@@ -973,6 +992,13 @@ export function wedOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'z
 /**
  * 某一项定在 date 会和已定的哪几项先后反了（第五轮 G-07：候选卡标出「早于装修开工（1月5日）」「晚于开业（2月26日）」）。只标，不删候选、不改排序。
  */
+/** 婚嫁日课安床日与嫁娶日日支相冲互查（1.30.0，ZHENGLI N8「按建议执行」；《剋择讲义》上册书页 100–102「新床大忌冲嫁日」），只提醒。 */
+export function chongClash(type: KeTypeId, itemId: string, date: string, dateOf: (itemId: string) => string | undefined): string[] {
+  const other = type === 'marriage' && (itemId === 'anchuang' || itemId === 'jiaqu') ? (itemId === 'anchuang' ? 'jiaqu' : 'anchuang') : '';
+  const d = other && dateOf(other);
+  const zz = '子丑寅卯辰巳午未申酉戌亥';
+  return d && (zz.indexOf(dayGz(date)[1]) + 6) % 12 === zz.indexOf(dayGz(d)[1]) ? [`和${shortLabel(type, other)}（${md(d)}）日支相冲：《剋择讲义》说新床大忌冲嫁日，请另挑一天（只提醒）`] : [];
+}
 export function orderClash(type: KeTypeId, itemId: string, date: string, dateOf: (itemId: string) => string | undefined): string[] {
   return pairsOf(type).flatMap(([a, b, same]) => {
     const other = itemId === a ? b : itemId === b ? a : '';

@@ -433,7 +433,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         <details className="today-basis">
           <summary>点开看时间基准与出处</summary>
           <ul>
-            <li>{tidy(`${TIME_BASIS.civilDate}（你的设备：${tz}）`)}</li>
+            <li>{tidy(`${TIME_BASIS.civilDate}（你的设备按${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}时间）` /* 第二十轮 L9：不出英文时区代码 */)}</li>
             <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。出生时刻照出生地的钟点填，在「出生地」里选地方，App 会自己换算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar)}</li>
             <li>{tidy(TIME_BASIS.monthBuild)}</li>
             <li>{tidy(TIME_BASIS.lunarDayRules)}</li>
@@ -693,14 +693,14 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         return <ZlItem s={gl.length ? { ...s, note: `${s.note ?? ''}其中${gl.join('；')}。` } : s} flat />;
       })()}
       <details className="zl-item zl-group">
-        <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>{tidy('紫白九星、金符九星、值日星宿、旺相、臞仙吉凶日')}</summary>
+        <summary><b>{isToday ? '今天' : '这天'}的其他老说法</b>{tidy('紫白九星、金符九星、值日星宿、宝义制伐、旺相、臞仙吉凶日')}</summary>
         <div className="zl-body">
           {/* 各书各说，和上面的宜忌、黄黑道常不一致（第三轮 A-03） */}
           {/* 原话吓人的先打招呼（第四轮 H-07：「一年内家人离散」「只宜安葬」） */}
           <p className="zl-explain">{tidy('几部古书各自的说法，好坏常不一致；办事看上面的宜忌和时辰。原话常说得很重，是旧时的口气，不是说这天会出事。')}</p>
           {items(['zibai'])}
           {jinfu && <ZlItem s={jinfu} />}
-          {items(['qinxing'])}
+          {items(['qinxing', 'baoyi'])}
           {wang && <ZlItem s={wang} />}
           {/* 第六轮 H-42：「凶，宜回避」先说是老说法 */}
           {by('zhuyue') && <ZlItem s={{ ...by('zhuyue')!, now: by('zhuyue')!.now.replace(/，?凶，宜回避/, '，老说法算凶、宜回避') }} />}

@@ -1,0 +1,7729 @@
+{
+ "source": "James R. Lewis、Evelyn Dorothy Oliver《解梦大全》（The Dream Encyclopedia 2nd ed., Visible Ink 2009），刘勇军译，重庆出版社 2010 年 6 月第 1 版（ISBN 978-7-229-02423-9）；台账 B086；PDF 页＝书页＋16",
+ "review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "note": "B086 目录逐条；生成脚本 docs/sources/scripts/B086-解梦大全/build.py；自检 check.py；bei 里「疑：」各条的核定结论见 docs/sources/books/B086.md 第六节",
+ "fields": {
+  "pian": "前／上／下",
+  "bu": "字母部",
+  "buye": "目录印的该部起始书页",
+  "tpdf": "印在目录哪一 PDF 页",
+  "biaoti": "条目标题照印"
+ },
+ "count": 1102,
+ "entries": [
+  {
+   "pian": "前",
+   "bu": "",
+   "buye": 1,
+   "tpdf": 9,
+   "biaoti": "作者简介"
+  },
+  {
+   "pian": "前",
+   "bu": "",
+   "buye": 1,
+   "tpdf": 9,
+   "biaoti": "致谢"
+  },
+  {
+   "pian": "上",
+   "bu": "A",
+   "buye": 9,
+   "tpdf": 9,
+   "biaoti": "阿德勒认为梦能主宰我们的生活"
+  },
+  {
+   "pian": "上",
+   "bu": "A",
+   "buye": 9,
+   "tpdf": 9,
+   "biaoti": "阿尼玛和阿尼姆斯"
+  },
+  {
+   "pian": "上",
+   "bu": "A",
+   "buye": 9,
+   "tpdf": 9,
+   "biaoti": "《奥义书》说梦"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "梦中绑架事件"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "柏格森的梦学研究"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "被追的噩梦"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "补偿性梦"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "白日梦"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "半醒体验"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "本我"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "梦的比喻"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "波尔斯与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "B",
+   "buye": 13,
+   "tpdf": 9,
+   "biaoti": "博学的老妇人原型"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "创造力与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "梦中的残留意象"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "超感知觉与异常梦"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "催眠状态"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "梦中的抽搐"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "创伤后紧张症患者的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "初级过程"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "重复的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "次级过程"
+  },
+  {
+   "pian": "上",
+   "bu": "C",
+   "buye": 21,
+   "tpdf": 9,
+   "biaoti": "超我"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "动物也会做梦"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "得绝症者的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "《但以理书》对梦和幻象的特殊理解"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "对似曾相识的理解"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "德谟克利特的观点"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "丹尼斯与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "D",
+   "buye": 27,
+   "tpdf": 9,
+   "biaoti": "梦见地狱"
+  },
+  {
+   "pian": "上",
+   "bu": "E",
+   "buye": 33,
+   "tpdf": 9,
+   "biaoti": "儿童的噩梦"
+  },
+  {
+   "pian": "上",
+   "bu": "E",
+   "buye": 33,
+   "tpdf": 9,
+   "biaoti": "恶魔与噩梦"
+  },
+  {
+   "pian": "上",
+   "bu": "E",
+   "buye": 33,
+   "tpdf": 9,
+   "biaoti": "噩梦"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "孵梦"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "孵梦的神庙"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "梦的分享"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "梦见飞行"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "弗洛伊德析梦"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "负罪感与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "F",
+   "buye": 39,
+   "tpdf": 10,
+   "biaoti": "附身"
+  },
+  {
+   "pian": "上",
+   "bu": "G",
+   "buye": 47,
+   "tpdf": 10,
+   "biaoti": "古怪的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "G",
+   "buye": 47,
+   "tpdf": 10,
+   "biaoti": "关于解梦"
+  },
+  {
+   "pian": "上",
+   "bu": "G",
+   "buye": 47,
+   "tpdf": 10,
+   "biaoti": "古埃及解梦"
+  },
+  {
+   "pian": "上",
+   "bu": "H",
+   "buye": 51,
+   "tpdf": 10,
+   "biaoti": "幻觉与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "H",
+   "buye": 51,
+   "tpdf": 10,
+   "biaoti": "哈特曼的试验"
+  },
+  {
+   "pian": "上",
+   "bu": "H",
+   "buye": 51,
+   "tpdf": 10,
+   "biaoti": "怀孕与噩梦"
+  },
+  {
+   "pian": "上",
+   "bu": "H",
+   "buye": 51,
+   "tpdf": 10,
+   "biaoti": "梦见海啸"
+  },
+  {
+   "pian": "上",
+   "bu": "H",
+   "buye": 51,
+   "tpdf": 10,
+   "biaoti": "毫无准备的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "记忆与睡眠"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "激活合成梦的理论"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "酒精影响睡眠"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "梦的稽查机制"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "梦的解析"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "解梦"
+  },
+  {
+   "pian": "上",
+   "bu": "J",
+   "buye": 57,
+   "tpdf": 10,
+   "biaoti": "精灵的原型"
+  },
+  {
+   "pian": "上",
+   "bu": "K",
+   "buye": 63,
+   "tpdf": 10,
+   "biaoti": "梦的控制"
+  },
+  {
+   "pian": "上",
+   "bu": "K",
+   "buye": 63,
+   "tpdf": 10,
+   "biaoti": "快速眼动睡眠"
+  },
+  {
+   "pian": "上",
+   "bu": "K",
+   "buye": 63,
+   "tpdf": 10,
+   "biaoti": "快速眼动睡眠与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "灵魂与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "灵魂出窍"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "临睡体验"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "梦见裸体"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "拉伯格与清醒梦"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "离体体验"
+  },
+  {
+   "pian": "上",
+   "bu": "L",
+   "buye": 65,
+   "tpdf": 10,
+   "biaoti": "灵魂可以游走的提克皮亚人"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦的片段"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦能沟通两个世界"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦是一种个人体验"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦中的攻击性"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦表达压抑的欲望"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "某些药品与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦光能激发清醒梦"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "米歇尔·福柯"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦所揭示的生活的五个领域"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦能治病"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦淫妖"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "马克谈噩梦"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "马克罗比乌斯所认为的产生噩梦的原因"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "曼荼罗原型"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "莫利的实验"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦与濒死体验"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦中求解问题"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦游症"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦与冥界"
+  },
+  {
+   "pian": "上",
+   "bu": "M",
+   "buye": 73,
+   "tpdf": 10,
+   "biaoti": "梦中的压力与焦虑"
+  },
+  {
+   "pian": "上",
+   "bu": "N",
+   "buye": 87,
+   "tpdf": 10,
+   "biaoti": "年龄与梦的多少有关"
+  },
+  {
+   "pian": "上",
+   "bu": "N",
+   "buye": 87,
+   "tpdf": 10,
+   "biaoti": "尿床与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Q",
+   "buye": 89,
+   "tpdf": 10,
+   "biaoti": "躯体性现象"
+  },
+  {
+   "pian": "上",
+   "bu": "Q",
+   "buye": 89,
+   "tpdf": 10,
+   "biaoti": "潜意识"
+  },
+  {
+   "pian": "上",
+   "bu": "Q",
+   "buye": 89,
+   "tpdf": 10,
+   "biaoti": "清醒梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Q",
+   "buye": 89,
+   "tpdf": 10,
+   "biaoti": "潜性梦"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "人在梦中更具开放性"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "人格面具"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "人类睡眠习惯从穴居开始"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "让男人梦遗的女妖"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "荣格的梦研究"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "人在梦中能接触到“阿克夏记录”"
+  },
+  {
+   "pian": "上",
+   "bu": "R",
+   "buye": 93,
+   "tpdf": 10,
+   "biaoti": "梦的日志"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "什么是梦体"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "《圣经》与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "《圣经》中的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "梦见死亡"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "死亡与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "梦的色调"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "神秘主义者的幻影体验"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "梦的实验室"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "神秘主义与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "神秘学"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "神话与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "圣保罗的“异象”"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "圣彼得"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "世上有二十个生命之魂"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "桑比亚人与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "萨满巫师与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "萨满教巫医与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "萨满教的启蒙之梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "睡眠、死亡与梦的关系"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "睡眠不足与清醒梦"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "睡眠的深度"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "睡眠教学法"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "睡眠麻痹症"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "说梦话"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "睡眠阶段"
+  },
+  {
+   "pian": "上",
+   "bu": "S",
+   "buye": 99,
+   "tpdf": 10,
+   "biaoti": "梦见水"
+  },
+  {
+   "pian": "上",
+   "bu": "T",
+   "buye": 117,
+   "tpdf": 10,
+   "biaoti": "投射"
+  },
+  {
+   "pian": "上",
+   "bu": "T",
+   "buye": 117,
+   "tpdf": 10,
+   "biaoti": "天赐之梦"
+  },
+  {
+   "pian": "上",
+   "bu": "T",
+   "buye": 117,
+   "tpdf": 10,
+   "biaoti": "天使的作用"
+  },
+  {
+   "pian": "上",
+   "bu": "T",
+   "buye": 117,
+   "tpdf": 10,
+   "biaoti": "探索异象"
+  },
+  {
+   "pian": "上",
+   "bu": "T",
+   "buye": 117,
+   "tpdf": 11,
+   "biaoti": "通神学"
+  },
+  {
+   "pian": "上",
+   "bu": "T",
+   "buye": 117,
+   "tpdf": 11,
+   "biaoti": "梦的透视力"
+  },
+  {
+   "pian": "上",
+   "bu": "W",
+   "buye": 121,
+   "tpdf": 11,
+   "biaoti": "无梦者"
+  },
+  {
+   "pian": "上",
+   "bu": "W",
+   "buye": 121,
+   "tpdf": 11,
+   "biaoti": "温克尔效应"
+  },
+  {
+   "pian": "上",
+   "bu": "W",
+   "buye": 121,
+   "tpdf": 11,
+   "biaoti": "无意识"
+  },
+  {
+   "pian": "上",
+   "bu": "W",
+   "buye": 121,
+   "tpdf": 11,
+   "biaoti": "亡灵庇护所"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "邪恶与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "希特勒的梦救了他的命"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "《新约全书》的六个梦"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "显性梦"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "现实也如梦"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "性与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "梦的象征意义"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "梦的象征作用"
+  },
+  {
+   "pian": "上",
+   "bu": "X",
+   "buye": 125,
+   "tpdf": 11,
+   "biaoti": "心理疗法"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "原型——人类经验的储存库"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "亚伯拉罕的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "艺术与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "饮食与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "用梦占卜"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "与梦有关的错误传说"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "一生被噩梦困扰的人"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "犹太教的解梦传统"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "约瑟的两个重要的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "夜惊"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "压抑"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "阴茎勃起"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "异象与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "有预知功能的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "阴影"
+  },
+  {
+   "pian": "上",
+   "bu": "Y",
+   "buye": 133,
+   "tpdf": 11,
+   "biaoti": "与牙齿有关的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "自我"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "诸神与梦的信息"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "宗教与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "占星术与梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "梦的周期"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "再次修正的梦"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "梦见坠落"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "梦的指导者"
+  },
+  {
+   "pian": "上",
+   "bu": "Z",
+   "buye": 145,
+   "tpdf": 11,
+   "biaoti": "自然灾害与梦"
+  },
+  {
+   "pian": "下",
+   "bu": "A",
+   "buye": 155,
+   "tpdf": 11,
+   "biaoti": "梦见癌症"
+  },
+  {
+   "pian": "下",
+   "bu": "A",
+   "buye": 155,
+   "tpdf": 11,
+   "biaoti": "梦见肮脏"
+  },
+  {
+   "pian": "下",
+   "bu": "A",
+   "buye": 155,
+   "tpdf": 11,
+   "biaoti": "梦见鞍"
+  },
+  {
+   "pian": "下",
+   "bu": "A",
+   "buye": 155,
+   "tpdf": 11,
+   "biaoti": "梦见安全"
+  },
+  {
+   "pian": "下",
+   "bu": "A",
+   "buye": 155,
+   "tpdf": 11,
+   "biaoti": "梦见翱翔"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见被人抛弃"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见被麻醉"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见巴士"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见鼻子"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见把手"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见绷带"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见被人背着"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见杯子"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见匕首"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见补牙"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见玻璃"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见冰淇淋"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见编织物"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见标签"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见贝壳"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见宝石"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见剥落"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见百合花"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见比赛"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见薄雾"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见靶子"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见被惩罚"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见波浪"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见白色"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见办公室"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见爆炸"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见冰冻"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见白天"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见鼻子"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见跛足"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见冰箱"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见笔记本"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见背包"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见蝙蝠"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见暴力"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见冰"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见保持"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦中屏住呼吸"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见鞭打"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见脖子"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见北方"
+  },
+  {
+   "pian": "下",
+   "bu": "B",
+   "buye": 157,
+   "tpdf": 11,
+   "biaoti": "梦见被捕"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见车"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见城堡"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见城市"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见车库"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见船长"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见参加乐队"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见窗帘"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见雏菊"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见出发"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见残疾"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见豺"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见厨房"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见迟到"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见处女"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见吃"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见常绿植物"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见草"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见错失"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见锤子"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见乘客"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见抽屉"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见插座"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见磁铁"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见测量"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见吃肉"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 11,
+   "biaoti": "梦见颤抖"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见吃药"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见巢"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见重生"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见吃人"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见宠物"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见唱片"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见乘坐"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见橙子"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见仓库"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见厕所"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见村庄"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见床"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见彩虹"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见丛林"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见窗户"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见聪明的老者"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见崇拜"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见唱歌"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见财宝"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见车轮"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见成为寡妇或鳏夫"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见春天"
+  },
+  {
+   "pian": "下",
+   "bu": "C",
+   "buye": 163,
+   "tpdf": 12,
+   "biaoti": "梦见船"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见动物"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见打破"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见袋子"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地下室"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见豆子"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见蛋糕"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大门"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见躲藏"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地震"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见东方"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见蛋"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见度假"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见打架"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见刀"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见钉子"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见电影"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见灯"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见冬青树"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见岛"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地球仪"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见断头台"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地狱"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大米"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见丢东西"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大厦"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地图"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见打哈欠"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见洞"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地下"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见肚脐"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见毒药"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见动物园"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见灯塔"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大扫除"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大黄"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见打扫"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见单身汉"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地铁"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见躲雨"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见电话"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见碟子"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见单轮车"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见地窖"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见打包"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见等待"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见冬天"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见洞穴"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见雕像"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大头针"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见斗篷"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大叫"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见电插头"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见电梯"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大坝"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见堵塞"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见大象"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见顶点"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见道路"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见读报"
+  },
+  {
+   "pian": "下",
+   "bu": "D",
+   "buye": 171,
+   "tpdf": 12,
+   "biaoti": "梦见渡船"
+  },
+  {
+   "pian": "下",
+   "bu": "E",
+   "buye": 179,
+   "tpdf": 12,
+   "biaoti": "梦见恶魔"
+  },
+  {
+   "pian": "下",
+   "bu": "E",
+   "buye": 179,
+   "tpdf": 12,
+   "biaoti": "梦见鹅"
+  },
+  {
+   "pian": "下",
+   "bu": "E",
+   "buye": 179,
+   "tpdf": 12,
+   "biaoti": "梦见蛾"
+  },
+  {
+   "pian": "下",
+   "bu": "E",
+   "buye": 179,
+   "tpdf": 12,
+   "biaoti": "梦见儿子"
+  },
+  {
+   "pian": "下",
+   "bu": "E",
+   "buye": 179,
+   "tpdf": 12,
+   "biaoti": "梦见轭"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见飞机"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见斧头"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见发现"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见父亲"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见腐烂"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见费用"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见法院"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见粉红色"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见佛"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见肥皂"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见反胃"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见服务"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见风"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见缝纫"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见蜂房"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见发现"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见房子"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见坟墓"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见发明家"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见法官"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见粪肥"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见封锁"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见飞行"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见反抗"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见房顶"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见访客"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见房间"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见分开"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见飞船"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见番薯"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见肥胖"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见放大镜"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见疯狂消费"
+  },
+  {
+   "pian": "下",
+   "bu": "F",
+   "buye": 181,
+   "tpdf": 12,
+   "biaoti": "梦见腹语术"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见狗"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见观众"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见胳膊"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见攻击"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见棍棒"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见鼓掌"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见骨头"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见鬼魂"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见国王"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见光环"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见谷物"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见公牛"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见耕地"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见关门"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见官员"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见鸽子"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见杆"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见骨灰"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见购物"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见工作"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见公鸡"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见广告"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见棺材"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见鼓"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见古埃及"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见跟随"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见歌剧"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见橄榄枝"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见感染"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见工匠"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见高"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见肝脏"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见怪物"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见隔离"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见孤儿"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见根"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见公羊"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见过山车"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见观看"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见贵重物品"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见广告"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见锅"
+  },
+  {
+   "pian": "下",
+   "bu": "G",
+   "buye": 187,
+   "tpdf": 12,
+   "biaoti": "梦见工具"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见孩子"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见海狸"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见蝴蝶"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见花"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见喝酒"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见烘烤"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见花园"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见海港"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见胡萝卜"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见海滩"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见害怕"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见混合"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见狐狸"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见黑暗"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见怀孕"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见厚木板"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见火山爆发"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见喝"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见化妆"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见黄道十二宫"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见胡椒"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见湖"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 12,
+   "biaoti": "梦见婚姻"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见火山岩浆"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见护士"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见火箭"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见红宝石"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见滑倒"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见海滨"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见护照"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见盒子"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见黑手党"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见海洋"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见海豚"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见黑帮"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见河"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见洪水"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见海啸"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见画"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见喉咙"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见火车"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见火山"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见后方"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见害虫"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见黄色"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见火"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见猴子"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见红色"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见花瓶"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见航海"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见核桃"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见海湾"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见婚礼"
+  },
+  {
+   "pian": "下",
+   "bu": "H",
+   "buye": 193,
+   "tpdf": 13,
+   "biaoti": "梦见皇冠"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见交通事故"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见焦虑"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见结"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见建筑物"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见截肢"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见教堂"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见箭"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见脚后跟"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见酒吧"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见降落伞"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见卷心菜"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见剑"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见茧"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见精灵"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见巨人"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见脚"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见姐妹"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见家庭"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见金子"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见计算机"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见集合"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见驾驶"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见奖励"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见监狱或狱卒"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见拒绝"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见镜子"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见疾病"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见结束"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见家具"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见吉普赛人"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见举"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见军队"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见桨"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见镜头"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见聚会"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见家"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见酒店"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见鲸鱼"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见祭坛"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见家务事"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见饥饿"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见戒指"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见机器"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见肩膀"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见交通工具"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见救世主"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见僵硬"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见坚果"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见教授"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见僵尸"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见井"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见荆棘"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见寄生虫"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见基座"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见警察"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见警告"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见剪刀"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见近"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见机场"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见金属"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见假发"
+  },
+  {
+   "pian": "下",
+   "bu": "J",
+   "buye": 201,
+   "tpdf": 13,
+   "biaoti": "梦见俱乐部"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见空的容器"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见空心"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见砍头"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见矿井"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见狂欢"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见咖啡"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见骷髅"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见看门人"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见孔雀"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见骷髅头"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见口袋"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见空气"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见科学家"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见奎宁"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见考试"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见空袭"
+  },
+  {
+   "pian": "下",
+   "bu": "K",
+   "buye": 211,
+   "tpdf": 13,
+   "biaoti": "梦见盔甲"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见狼"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见驴"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见链条"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见裸体"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见礼物"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见老板"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见笼子"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见篮子"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见蓝宝石"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见楼梯"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见裂缝"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见喇叭"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见鹿"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见勒"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见流产"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见老妇人"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见领带"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见螺丝钉"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见雷达"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见流沙"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见灵车"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见垃圾"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见老鼠"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见拉"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见脸"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见联系"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见鹿角"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见猎鹰"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见龙虾"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见老师"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见零"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见流星"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见蜡烛"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见雷"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见绿色"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见流浪者"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见龙"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见黎明"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见溜溜球"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见龙卷风"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见绿洲"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见老人"
+  },
+  {
+   "pian": "下",
+   "bu": "L",
+   "buye": 215,
+   "tpdf": 13,
+   "biaoti": "梦见旅行"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见锚"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见马具"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见马蹄铁"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见蜜蜂"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见蜜糖"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见埋葬"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见蚂蚁"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见鳗鱼"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见门厅"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见墓地"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见猫"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见名人"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见磨难"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见母鸡"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见面包"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见马"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见埋伏"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见魔法"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见魔法师"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见冥想"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见面试"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见门"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见美人鱼"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见美洲原住民"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见母亲"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见迷宫"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见木偶"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见猫头鹰"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见美洲虎"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见磨坊"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见摩托车"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见牡蛎"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见麻袋"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见迷路"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见梅子"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见棉被"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见抹布"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见陌生人"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见面具"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见绵羊"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见牧羊人"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见曼荼罗"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见慢动作"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见陌生的语言"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见玫瑰"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 13,
+   "biaoti": "梦见门槛"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见牧师"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见帽子"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见木材"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见魔杖"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见矛"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见马鹿"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见木琴"
+  },
+  {
+   "pian": "下",
+   "bu": "M",
+   "buye": 221,
+   "tpdf": 14,
+   "biaoti": "梦见沐浴"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见农场"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见牛"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见纳粹十字标记"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见奶牛"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见南瓜"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见纽扣"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见溺水"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见啮齿动物"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见奶"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见年轻"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见鸟"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见泥土"
+  },
+  {
+   "pian": "下",
+   "bu": "N",
+   "buye": 229,
+   "tpdf": 14,
+   "biaoti": "梦见难民"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见苹果"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见胚胎"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见陪审团"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见盘旋"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见排便"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见屏障"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见葡萄树"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见葡萄酒"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见葡萄"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见破"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见破坏"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见坡"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见螃蟹"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见排泄物"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见瓶子"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见攀登"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见票"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见瓶颈"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见喷泉"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见烹饪"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见漂流"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见跑道"
+  },
+  {
+   "pian": "下",
+   "bu": "P",
+   "buye": 231,
+   "tpdf": 14,
+   "biaoti": "梦见派对"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见青蛙"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见枪"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见秋天"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见窃贼"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见骑士"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见球"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见气球"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见乞丐"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见侵犯"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见桥"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见气泡"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见巧克力"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见敲门"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见球棒"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见启蒙"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见钱包随身带"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见蛆虫"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见钱"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见企鹅"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见脐带"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见铅"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见清醒"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见抢劫"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见潜水艇"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见钱包"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见墙纸"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见墙"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见清洗"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见情人"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见强奸"
+  },
+  {
+   "pian": "下",
+   "bu": "Q",
+   "buye": 235,
+   "tpdf": 14,
+   "biaoti": "梦见区域"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见乳房"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见绕道"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见入口"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见日历"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见融化"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见人群"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见蠕虫"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见日出"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见容器"
+  },
+  {
+   "pian": "下",
+   "bu": "R",
+   "buye": 239,
+   "tpdf": 14,
+   "biaoti": "梦见热"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见死"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见沙漠"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手指"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见失明"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见深渊"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见苏醒"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见沙发"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见十字架"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水果"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水母"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见树叶"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见狩猎"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见僧侣"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见蚀"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见上升"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手杖"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见梳子"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见食人魔"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见扇子"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见十字路口"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见死胡同"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见生长"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见绳子"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见酸"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见四轮马车"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见深坑"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见身体"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见绳索"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见尸体"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水晶"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见食物"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见杀戮"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见失败"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见狮子"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见生殖器"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见市场"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手术"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见深深的洞"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见山羊"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见《圣经》"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见山"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见十一点"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见生锈"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见深"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见沙漏"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见森林"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水管"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见时钟"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见生产"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见撒旦"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见双胞胎"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水箱"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见缩水"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见伞"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见受害者"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见石榴"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水池"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水库"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手套"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见水手"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见沙子"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见射击"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见数字"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见吮吸"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见时间"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见树"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手枪"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见隧道"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见神圣之所"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见树干"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见侍应"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见书"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见纱线"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见事物很小"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见碎片"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见手提箱"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见摔跤"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见山谷"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见闪电"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见圣母玛利亚"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见圣人"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见睡觉"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见实验室"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见蛇"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见审判"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见蔬菜"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见声音"
+  },
+  {
+   "pian": "下",
+   "bu": "S",
+   "buye": 241,
+   "tpdf": 14,
+   "biaoti": "梦见伤口"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见塔"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天使"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见跳舞"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见图腾"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见土窖"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见体操"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天堂"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见跳跃"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见退后"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见骰子"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见腿"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见图书馆"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见鸵鸟"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见逃跑"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天平"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见铁锹"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天空"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见体育"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见套索"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见踢"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见偷窃"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见痛"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见瘫痪"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见土豆"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见头发"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见头"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见头盔"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见头巾"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见坦克"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见通信"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见探索"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天鹅"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天鹅绒"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见庭院"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见兔子"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见兔窝"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见毯子"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见讨论会"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见泰迪熊"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见退休"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见吞食"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见甜品"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见逃跑"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见跳水"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见土地"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见田野"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见天气"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见秃鹫"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见糖"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见太阳"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见图像"
+  },
+  {
+   "pian": "下",
+   "bu": "T",
+   "buye": 253,
+   "tpdf": 15,
+   "biaoti": "梦见梯子"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见无准备"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见万花筒"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见无法动弹"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见乌龟"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见外星人"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见危险"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见挖"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见污染"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见无花果"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见雾"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见外国"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见吻"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见莴苣"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见乌鸦"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见围裙"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见围场"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见胃"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见外科手术"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见闻到气味"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见蜗牛"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见无信仰"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见玩笑"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见望远镜"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见网"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见王子或公主"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见污点"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见卫星"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见尾巴"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见文身"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见武器"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见威胁"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见玩具"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见维生素"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见乌托邦"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见温暖"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见忘记姓名"
+  },
+  {
+   "pian": "下",
+   "bu": "W",
+   "buye": 261,
+   "tpdf": 15,
+   "biaoti": "梦见巫婆"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见香烟"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见下降"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见信封"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见消化不良"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见笑"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见新郎或新娘"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见洗礼"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见戏服"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见蜥蜴"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见修补"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见兄弟"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见下跪"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见行李"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见行军"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见狭窄"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见悬崖"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见行星"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见下沉"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见雪"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见心口"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见小矮人"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见象鼻"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见行李箱"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见项链"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见修复"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见修女"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见修道院"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见雪崩"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见小道"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见香蕉"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见泄漏"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见信"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见先知"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见熊"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见香肠"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见寻找"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见星星"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见血"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见消失"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见陷入困境"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见写作"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见心"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见小径"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见小麦"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见旋风"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见X符号"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见学校"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见X射线"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见限制"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见牺牲"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见下水道"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见性"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见西方"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见鞋子"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见橡树"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见线"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见行走"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见小路"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见吸血鬼"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见旋涡"
+  },
+  {
+   "pian": "下",
+   "bu": "X",
+   "buye": 267,
+   "tpdf": 15,
+   "biaoti": "梦见乡村"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见婴儿"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见猿"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见鹰"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见咬"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见艺术家"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见野猪"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见阉割"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见药剂师"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见诱饵"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见颜色"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见玉米"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见医生"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见牙医"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见眼镜"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见云"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见引擎"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见洋娃娃"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见园丁"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见油"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见一半"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见银行"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见椅子"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见眼罩"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见医院"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见衣柜"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见衣服"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见液体"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见晕船"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见衣领"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见运河"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见鸭子"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见药膏"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见羽毛"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见仪式"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见眼睛"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见遥控器"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见遥远"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见圆顶建筑"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见隐形"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见钥匙"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见扬声器"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见诱惑"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见鼹鼠"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见鹦鹉"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见阴影"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见野草"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见樱桃"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见烟囱"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见游乐场"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见牙齿"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见要塞"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见阴阳人"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见羊羔"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见游泳"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见月亮"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 15,
+   "biaoti": "梦见洋葱"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见游戏"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见阴茎"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见药丸"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见羽毛笔"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见夜晚"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见仪式"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见鱼"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见银子"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见雨"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见摇摆"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见圆"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见眼泪"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见烟斗"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见牙齿脱落"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见烟"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见影印"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见盐"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见英雄"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见熨斗"
+  },
+  {
+   "pian": "下",
+   "bu": "Y",
+   "buye": 275,
+   "tpdf": 16,
+   "biaoti": "梦见岩石"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见自己或他人成为演员"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见自行车"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见自助餐厅"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见钟"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见炸弹"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见追逐"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见肢解"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见指南针"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见蟑螂"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见作曲家"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见斩首"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见桌子"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见走廊"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见窒息"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见侏儒"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见责任"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见祖母"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见炸药"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见灶"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见治疗"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见子弹"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见证件"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见自虐"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见着陆"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见植物"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见终点"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见总统或总裁"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见争吵"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见种族"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见拯救"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见杂货店"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见栅栏"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见嘴唇"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见汁液"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见自杀"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见种马"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见照片"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见早晨"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见沼泽"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见紫罗兰"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见指甲"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见自然"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见针"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见醉酒"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见障碍"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见柱子"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见棕榈树"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见紫色"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见葬礼"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见纸"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见枕头"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见指向某个地方"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见注射"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见正方形"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见准备"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见帐篷"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见坠落"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见章鱼"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见在下方"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见猪"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见种子"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见蒸汽"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见直"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见珍珠"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见注射器"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见子宫"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见贼"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见制服"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见种痘"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见重量"
+  },
+  {
+   "pian": "下",
+   "bu": "Z",
+   "buye": 285,
+   "tpdf": 16,
+   "biaoti": "梦见战争"
+  }
+ ]
+}

@@ -64,9 +64,11 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     expect(s.heed).not.toContain('太岁冲新娘');
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
+    // 1.31.0（D-0027 第 1 条，候选 S2-01a）：嫁娶归忌照《剋择讲义》三级、他书同说，不能用——不再发「婚嫁不降级」短码；旧链接里的 gm 照旧能解
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).toContain('gm');
+    expect(s.heedCodes.split('.')).not.toContain('gm');
+    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日') && w.endsWith('不宜'))).toBe(true);
     expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁不降级']);
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
@@ -147,8 +149,9 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
 describe('B2-08 免费预告', () => {
   // 1.28.0（D-0024 第 4 点）：往亡日和我三合不再升回，12/26 成「凶」，不当最好；最好的换成 12/21（和我很合升过一等的次吉）
   it('c（y1）：搬家 12/26（往亡）三合不升回、不当最好；免费预告给最好那天的 up', () => {
-    const t = teaserOf('2026-12', 'banjia', undefined, '2026-12-11', { gz: '壬午', shan: '子' });
-    expect(t.best).toMatchObject({ date: '2026-12-21', tier: '次吉', up: true });
+    // 1.30.0（D-0026 第 1 条，R-YXJ-1T0-001）：入宅表四离「大忌勿用」，原样例 12/21（明天冬至）不能用，12/11 以后没有好日子；up 改看 2027-03
+    expect(teaserOf('2026-12', 'banjia', undefined, '2026-12-11', { gz: '壬午', shan: '子' }).best).toBeUndefined();
+    expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-29', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
     expect(src('ui/PickView.tsx')).toContain('很合，本可升一等，但');
   });

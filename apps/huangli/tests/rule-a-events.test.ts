@@ -30,9 +30,10 @@ describe('上梁（上梁吉日、定磉宜忌、上梁忌七星）', () => {
 });
 
 describe('修造起房（起造吉日、大偷修日）', () => {
+  // 1.32.0（D-0028 Q52）：2027-02-06 是正月天贼日（辰），修造补忌天贼后不再上吉；改用同月的大偷修日 2027-02-11（辛酉）
   it('大偷修日为上吉', () => {
-    const j = judge('xiuzao', '2027-02-06');
-    expect(dayFacts('2027-02-06').ganzhi).toBe('丙辰');
+    const j = judge('xiuzao', '2027-02-11');
+    expect(dayFacts('2027-02-11').ganzhi).toBe('辛酉');
     expect(has(j.reasons, '大偷修日')).toBe(true);
     expect(j.level).toBe('上吉');
   });

@@ -28,7 +28,7 @@ import NV60 from './data/B050-60nv.json';
 import QUXIAN_FANG from './data/B079-fangshen.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
 import { dayFacts, jieInHours, nvShiJi } from './yuxiaji';
-import { SHAN_ZHI, classOf, tiangangHour, xzHours, type XzHour } from './xiangzhu';
+import { SHAN_ZHI, classOf, tiangangHour, xzHours, zaoZangHour, type XzHour } from './xiangzhu';
 import { b050Hour } from './b050';
 import { beforeJieOf } from './zonghe';
 import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
@@ -61,6 +61,8 @@ const X = XIEJI as unknown as Record<string, Table & Record<string, unknown>>;
 const TIANMEN_TABLE = X['贵登天门时_表'] as unknown as { rows: Record<string, [string, string][]> };
 
 /** 协纪总表与推法不合的两格（B007 整理时已放大复核，存疑 p287），照录并注明。 */
+/** 天辅时（《造命宗镜集》）：甲己日巳、乙庚日申、丙辛日午、丁壬日辰、戊癸日寅。 */
+const TIANFU = '巳申午辰寅';
 const TIANMEN_DOUBT: Record<string, string> = {
   小满申将丙: '本格协纪总表夕作「戌」，实为阳贵所得之时，疑误（存疑 p287）；这里按协纪本书的图与推法，夜里阴贵所得申时在白天，不取。',
   小雪寅将甲: '本格协纪总表夕作「亥」，协纪本书甲阴图与推法均为「子」，疑表误（存疑 p287）；这里按图取子时。',
@@ -79,9 +81,15 @@ for (const line of (ZHISHI_RAW as string).split('\n')) {
 type AoCell = { 吉: string[]; 凶: string[] };
 type AoDay = { day: string; hours: Record<string, AoCell>; shijia_baixing: Record<string, number> };
 const AO = new Map<string, AoCell>();
+/** 1.32.0（D-0028 Q58 第 3 条）：卷七时用集宜 3 格印误，判时照校正（数据照录原字不改）：壬戌日寅时「司空黄道」应作司命；乙丑日未时、庚子日午时冲日而漏印「時破」。 */
+const AO_JIAO: Record<string, (c: AoCell) => AoCell> = {
+  壬戌寅: (c) => ({ ...c, 吉: c.吉.map((n) => (n === '司空黃道' ? '司命黃道' : n)) }),
+  乙丑未: (c) => ({ ...c, 凶: [...c.凶, '時破'] }),
+  庚子午: (c) => ({ ...c, 凶: [...c.凶, '時破'] }),
+};
 const AO_BAI = new Map<string, Record<string, number>>();
 for (const d of (AOTOU7 as unknown as { sixty_day_hour_table: { days: AoDay[] } }).sixty_day_hour_table.days) {
-  for (const [gz, c] of Object.entries(d.hours)) AO.set(d.day + gz[1], c);
+  for (const [gz, c] of Object.entries(d.hours)) AO.set(d.day + gz[1], AO_JIAO[d.day + gz[1]]?.(c) ?? c);
   AO_BAI.set(d.day, d.shijia_baixing);
 }
 
@@ -93,6 +101,13 @@ for (const w of (NV60 as unknown as { women: { nv: string; shi: string[] }[] }).
     if (m) MAIER.set(w.nv, m[1]);
   }
 export const maierOf = (nv: string) => MAIER.get(nv);
+/** 六十女时辰栏里书标「◐」（可制）的三杀时、红艳时（1.31.0，D-0027 第 6 条，R-YXJ-1U0-006）：只提醒，不改时辰等级。 */
+const NV_SHI_NOTE = new Map<string, { zhi: string; what: string; how: string }[]>();
+for (const w of (NV60 as unknown as { women: { nv: string; shi: string[] }[] }).women)
+  NV_SHI_NOTE.set(w.nv, w.shi.flatMap((x) => {
+    const m = /^◐(.)时：(犯三杀|犯红艳)，?(.*)$/.exec(x);
+    return m ? [{ zhi: m[1], what: m[2], how: m[3] }] : [];
+  }));
 
 // ---------------------------------------------------------------- 推法（用时法、五不遇）
 
@@ -223,7 +238,8 @@ export interface Shichen {
  * 某日（可选某事、「我家」）的十二时辰。zhu 由调用方按事取好（婚嫁传女命，见 almanac.ts zhuFor）。
  */
 /** tzShift：设备所在时区比北京快几分钟（海外为负，第五轮 O-03）：时辰按当地钟点，交节前后按同一时刻比；不传按北京。 */
-export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple, tzShift = 0): Shichen {
+/** ui：页面上的那件事（新名字沿用旧判定的入口，《剋择讲义》按事忌的时辰按它自己的表，1.30.0）。 */
+export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Couple, tzShift = 0, ui?: EventId): Shichen {
   const f = dayFacts(date);
   const { gan, zhi, ganzhi } = f;
   const [y, m, d] = date.split('-').map(Number);
@@ -281,7 +297,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const nextSui = nextMonth && jn!.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 1) % 12] : f.yearZhi;
   // 1.26.0（D-0022 第 2 点）：立春当天交节以前的时辰仍属上一年，冲太岁按旧年（与交节前按上月一致）
   const oldSui = jie?.name === '立春' ? ZHI[(ZHI.indexOf(f.yearZhi) + 11) % 12] : f.yearZhi;
-  const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f) : null;
+  const oldDay = jie && event ? beforeJieOf(date, event, zhu, couple, f, { ui }) : null;
   // 1.26.0（D-0022 第 17、41 点）：时辰与家里人、新人生肖、房子（坟）坐向相刑、相破、相害的，只提醒，不改等级
   const marks: [string, string][] = !event
     ? []
@@ -405,7 +421,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (chongSui) {
       const t = `时冲太岁（${h}时冲${suiHit}年${suiHit === suiZhi ? '' : '，立春前仍属上一年'}）`;
       if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《求真》）`);
-      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《求真》）`);
+      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《求真》）；《造命宗镜集》说时冲太岁一概不用`);
       else notes.push(`大事注意：${t}，婚嫁、动土修造、安葬、入宅、开业、上任等大事不用，小事可不论`);
     }
 
@@ -478,6 +494,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       capXz = true;
       bad.push(`你家：女命${woman}年生，${h}时犯埋儿杀（《剋择讲义》：大凶，俗忌勿用）`);
     }
+    for (const s of woman ? NV_SHI_NOTE.get(woman) ?? [] : [])
+      if (s.zhi === h) notes.push(`你家：女命${woman}年生，${h}时${s.what}（《剋择讲义》六十女：${s.how || '可制'}；只提醒，等级不变）`);
     for (const s of nvShi)
       if (s.zhi === h) {
         capXz = true;
@@ -506,7 +524,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (pre && oldBad) bad.push(`交节前：${h}时在${jie!.clock}交${jie!.name}之前，按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${oldDay!.more.length ? `（${oldDay!.more.slice(0, 2).join('；')}）` : ''}`);
     // 1.29.0（D-0025 第 9 点，R-YXJ-1S0-009）：按事另忌的时辰判凶（日子等级不变）：动土破土忌庚时（地兵）、上梁入殓忌丙时（天兵）、开业忌壬癸时（截路）、谢土忌天狗下食时；
     // 第 12 点：安葬填了过世的人与坟的坐向，天罡四杀时判凶
-    const b5 = event ? b050Hour(event, gan, zhi, i) ?? tiangangHour(event, zhu, h) : null;
+    const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) ?? zaoZangHour(event, zhu, f, i, ui) : null; // 1.32.0（D-0028 Q06、Q34）
     if (b5) bad.push(b5);
     if (capXz || (pre && oldBad) || b5) verdict = atMost(verdict, '凶');
     // 1.23.0（C-09）：犯时破、五不遇、冲月建、大事冲太岁的时辰，「我家」的吉项不再升等
@@ -535,8 +553,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
 
     // 参考：别家之说，不算进去（H8）
     if (!tianmen && (h === yangGui || h === yinGui)) ref.push(`${h === yangGui ? '阳' : '阴'}贵临天门（按月将加时推法；协纪表此时不取）`);
-    if (wutu.yang === h) ref.push('太阳时（乌兔经：最吉）');
-    if (wutu.yin.includes(h)) ref.push('太阴时（乌兔经：最吉）');
+    // 1.32.0（D-0028 Q80）：去掉「最吉」——诸家注以为这不是真太阳、太阴，只作参考
+    if (wutu.yang === h) ref.push('太阳时（《乌兔经》说；诸家注以为不是真太阳，只作参考）');
+    if (wutu.yin.includes(h)) ref.push('太阴时（《乌兔经》说；诸家注以为不是真太阴，只作参考）');
+    // 1.32.0（D-0028 Q76）：天辅时（《造命宗镜集》），只作参考
+    if (TIANFU[GAN.indexOf(gan) % 5] === h) ref.push('天辅时（《造命宗镜集》说吉，只作参考）');
     const qin = QIN.xiu28.find((q) => q.xiu === XIU28[mod(dayXiu + 11 * gzi + i, 28)]);
     if (qin) ref.push(`时禽：${qin.name}（《禽星易见》）`);
     const star = dongzhiHou ? mod(bai['冬至後子時星'] - 1 + i, 9) : mod(bai['夏至後子時星'] - 1 - i, 9);
@@ -577,6 +598,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['怎么合看', '每个时辰看《协纪》《臞仙》《鳌头》《宗镜》四家各说宜还是忌：三家以上说宜、没有说忌的为大吉；有说宜、没有说忌的为吉；说宜多于说忌的为次吉；都不说的为平；三家以上说忌、没有说宜的为大凶；其余为凶。贵人登天门本为大吉，遇其他忌项看最终等级；时辰冲月建最多算凶（贵人登天门也一样）；时辰与当天相冲（时破）最多算凶，犯五不遇的再降一等，时支与日支相刑计入《协纪》的判断；司命黄道只管白天，入夜按黑道算。'],
+        // 1.32.0（D-0028 Q80）：子时归属两说
+        ['子时算哪一天', '这里按晚上十一点起算第二天的子时（「早子时」，诸家通行）；也有书把十一点到零点算当天的「夜子时」，两说不同，办事卡在这一个钟头的请师傅定'],
         ...(sidaShi ? [['四大吉时（参考）', `${list(sidaShi)}四时（每个落在两个时辰之交，如甲在寅卯之间），又叫四煞没时；只作参考`] as [string, string]] : []),
       ],
       src: '黄黑道：《协纪辨方书》卷七「黄道黑道」（p269–272）、《臞仙肘后神枢》日家黄黑道时；诸书合看：《协纪辨方书》卷七、卷三十四用时法，《选择》（古今图书集成）卷三「天运星煞直时傍图」、卷四「择时断例」，《鳌头通书》卷七「时用集宜」，《造命宗镜集》用时法，《选择求真》；四大吉时：《协纪辨方书》卷七（p281）',
@@ -599,7 +622,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         ['按推法（月将加时）', `阳贵：${yangGui}时　阴贵：${yinGui}时`],
       ],
       src: '《协纪辨方书》卷七「贵登天门时」图与总表（p283–288）；推法同《选择求真》卷二、《永吉通书》卷四',
-      note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}`,
+      note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}《诹吉便览》从严，说贵人登天门也要避开别的凶神；这里遇别的忌也照降等。`,
     },
     {
       id: 'wubuyu',
@@ -613,6 +636,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       rows: [
         ['协纪（时干克日干，取此说）', list(wubuyuXj) + '时'],
         ['另一说（时支克日支，协纪不取）', list(wubuyuZhi) + '时'],
+        // 1.32.0（D-0028 Q80）
+        ['《奇门宝鉴》', '五不遇遇戌、亥时可越过不论；这里不取，照《协纪》'],
       ],
       src: '《协纪辨方书》卷七「五不遇时」（p289–290）；《选择求真》卷二亦以时干克日干为五不遇',
     },

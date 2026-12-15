@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.29.0',
+  version: '1.32.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -50,7 +50,11 @@ export type EventId =
   // 1.28.0 新增（D-0024 第 3、5 点，R-YXJ-1R0-003、005）：入殓、出殡（移柩）出《永吉通书》卷十三；百日宴沿用满月酒（宴客开席）的判定
   | 'rulian' | 'chubin' | 'bairi'
   // 1.29.0 新增（D-0025 第 17 点，R-YXJ-1S0-017）：拾骨（启攒）、立碑、安灵（安牌位）出《剋择讲义》第八、九期；修生基从「合寿木开生坟」拆出
-  | 'shigu' | 'libei' | 'anling' | 'shengji';
+  | 'shigu' | 'libei' | 'anling' | 'shengji'
+  // 1.30.0 新增（D-0026 第 5 条，R-YXJ-1T0-005）：烧灵屋（糊灵厝）、安灵屋（入灵厝）、修方、附葬祖坟，忌例出《剋择讲义》；日表沿用 SAME_RULE 指的那件事
+  | 'hulingcuo' | 'rulingcuo' | 'xiufang' | 'fuzang'
+  // 1.31.0 新增（D-0027 第 7 条，R-YXJ-1U0-007）：裁寿衣，日表与忌例沿用裁衣（《剋择讲义》书页 91 另忌三合入墓、宜娄宿）
+  | 'caishouyi';
 
 /** 可择的事，按页面上的次序。 */
 export const EVENT_LIST: { id: EventId; label: string }[] = [
@@ -170,6 +174,11 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'shigu', label: '拾骨（启攒）' },
   { id: 'libei', label: '立碑' },
   { id: 'anling', label: '安灵（安牌位）' },
+  { id: 'hulingcuo', label: '烧灵屋（糊灵厝）' },
+  { id: 'rulingcuo', label: '安灵屋（入灵厝）' },
+  { id: 'fuzang', label: '附葬祖坟' },
+  { id: 'xiufang', label: '修房子一方' }, // 第二十轮 L11：原「修方（只修房子一方）」放进句子里拗口；搜「修方」照样能找到
+  { id: 'caishouyi', label: '裁寿衣' },
 ];
 
 /**
@@ -181,7 +190,8 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
  */
 export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
 export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
-export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu' };
+/** 1.30.0（D-0026 第 5 条）：灵屋两件的日表照安灵（祭祀拜神），修方照修造起房，附葬祖坟照安葬；《剋择讲义》忌例各按自己的表（server/b050.ts）。 */
+export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang', caishouyi: 'caiyi' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 /**
  * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
@@ -200,12 +210,14 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
   { label: '宝宝', ids: ['manyue', 'bairi', 'titai', 'duanru', 'chuaner', 'zuolan'] },
   { label: '居家营造', ids: ['banjia', 'maifang', 'dongtu', 'xiuzao', 'shangliang', 'anmen', 'anzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang'] },
   { label: '营造工序', ids: ['pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xietu'] },
-  { label: '装修杂项', ids: ['zhuangxiu', 'chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
+  { label: '装修杂项', ids: ['zhuangxiu', 'xiufang', 'chuhuo', 'chaiwu', 'zaochuang', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao'] },
   { label: '事业财务', ids: ['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang'] },
   { label: '出行学业', ids: ['chuxing', 'xingchuan', 'ruxue', 'kaoshi', 'xueyi', 'zaochuan', 'diaoyu'] },
   { label: '生活', ids: ['caiyi', 'titou', 'qiuyi', 'namao', 'naquan', 'xiezhen', 'ranbu', 'zaojiu', 'hejiang', 'chuchong', 'muyu', 'yanke'] },
   { label: '祭祀', ids: ['qifu', 'jizao', 'jisi', 'saomu', 'suxiang', 'kaiguang', 'shezhai'] },
-  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'chuling', 'pochou', 'shoumu', 'chengfu', 'gaizang', 'shigu', 'libei', 'anling', 'shengji'] },
+  // 1.30.0：丧葬加了灵屋两件、附葬祖坟，一组超过 12 个，修坟与给在世的人做的寿材、生基另成一组（两组都算丧事，src/domain/plain.ts isSang、PickView SANG）
+  { label: '丧葬', ids: ['rulian', 'chubin', 'anzang', 'pochou', 'chengfu', 'chuling', 'anling', 'hulingcuo', 'rulingcuo', 'fuzang', 'libei', 'shigu'] },
+  { label: '修坟寿材', ids: ['gaizang', 'shoumu', 'shengji', 'caishouyi'] },
   { label: '农事', ids: ['zaizhong', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'zaihua'] },
   { label: '畜牧', ids: ['maima', 'maoniu', 'majiu', 'niulan', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu'] },
 ];
@@ -369,6 +381,8 @@ export interface AlmanacLeafData {
   tiers?: Partial<Record<EventId, ZongTier>>;
   /** 按「我家」另算时（POST kind:'leaf'）：降等的头几条相主原因（原话，页面译成白话；第五轮 H-17：只说不太适合、不说为什么）。 */
   xzWhy?: string[];
+  /** 1.30.0（D-0026 第 4 条）：这天有日食、月食时的一句（「这天有月全食（北京能看见）」）。 */
+  eclipse?: string;
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */
@@ -434,6 +448,8 @@ export interface AlmanacJudgedData {
   tzDiff?: { bj: ZongTier; hours: string };
   /** 当天回避（1.29.0，D-0025 第 18 点）：入殓、出殡、下葬那一刻哪些生年、岁数的人避开，出殡周堂值谁；只在师傅的日课单（专业版）上印。 */
   huibi?: string[];
+  /** 1.30.0（ZHENGLI 16B-41、16C-05）：师傅核对单上的资料（安后土吉凶方、大小月建），不改判定、只印核对单。 */
+  ziliao?: string[];
 }
 /**
  * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
@@ -525,7 +541,7 @@ export function tuiYiBu<T extends Pick<AlmanacJudgedData, 'level' | 'zonghe' | '
   return ok.sort((a, b) => compareZonghe(as(a), as(b))).slice(0, 10);
 }
 /** 丧事不能等（1.26.0，D-0022 第 12 点）：安葬（出殡下葬）、斩草破土、成服戴孝按离今天最近的可用日子排先后，等级照标。 */
-export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rulian', 'chubin', 'anling']);
+export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rulian', 'chubin', 'anling', 'hulingcuo', 'rulingcuo']); // 1.30.0：灵屋属丧事，按最近排（附葬祖坟同安葬）
 /**
  * 能用的时辰那一句（服务器 hourCaution）：「这天没有能用的时辰：…」「只有北京时间22时10分以后能用：…」「只有清早 5–7 点、夜里 9–11 点能用：…」。
  * 第一段是卡上要先说的那一句（lateHead）。
@@ -676,3 +692,10 @@ export interface EntitlementAnswer {
 /** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
 export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
 export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;
+/**
+ * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
+ * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。
+ * yearWide：整年一样的（送亲的人避属某某），婚嫁页顶上说一次，不逐日重复。
+ */
+export const tipOnly = (c: string) => /只提醒|只附注|只说明|不另加分|只作资料|等级不变/.test(c) && !/降一等|降了一等|不能用|不取用|判凶|封顶/.test(c);
+export const yearWide = (c: string) => /^送亲的人：/.test(c);

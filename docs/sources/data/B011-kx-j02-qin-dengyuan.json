@@ -1,0 +1,221 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "94–107",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "qiyao_name": {
+  "日": "善（喜）",
+  "月": "善",
+  "火": "燥",
+  "水": "弱（懦）",
+  "木": "文",
+  "金": "威",
+  "土": "怒"
+ },
+ "cells_total": 56,
+ "changed_cells": 1,
+ "rows": [
+  {
+   "qiyao": "日",
+   "xiu": "虚日鼠",
+   "dengyuan_zhi": "子",
+   "pdf": 94,
+   "note_printed": "忌伏断"
+  },
+  {
+   "qiyao": "日",
+   "xiu": "星日马",
+   "dengyuan_zhi": "午",
+   "pdf": 94,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "日",
+   "xiu": "昴日鸡",
+   "dengyuan_zhi": "卯",
+   "pdf": 94,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "日",
+   "xiu": "房日兔",
+   "dengyuan_zhi": "酉",
+   "pdf": 94,
+   "note_printed": "原刻形近「居克」"
+  },
+  {
+   "qiyao": "月",
+   "xiu": "心月狐",
+   "dengyuan_zhi": "寅",
+   "pdf": 96,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "月",
+   "xiu": "毕月乌",
+   "dengyuan_zhi": "申",
+   "pdf": 96,
+   "note_printed": "原刻「甲日」",
+   "note": "据本页歌诀「实毕申月登垣」「申有张未」与月禽寅申丑未之例改作申（「甲」形近）"
+  },
+  {
+   "qiyao": "月",
+   "xiu": "危月燕",
+   "dengyuan_zhi": "丑",
+   "pdf": 96,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "月",
+   "xiu": "张月鹿",
+   "dengyuan_zhi": "未",
+   "pdf": 96,
+   "note_printed": "伏断"
+  },
+  {
+   "qiyao": "火",
+   "xiu": "翼火蛇",
+   "dengyuan_zhi": "子",
+   "pdf": 100,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "火",
+   "xiu": "室火猪",
+   "dengyuan_zhi": "午",
+   "pdf": 100,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "火",
+   "xiu": "尾火虎",
+   "dengyuan_zhi": "卯",
+   "pdf": 100,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "火",
+   "xiu": "觜火猴",
+   "dengyuan_zhi": "酉",
+   "pdf": 100,
+   "note_printed": "犯伏断"
+  },
+  {
+   "qiyao": "水",
+   "xiu": "箕水豹",
+   "dengyuan_zhi": "辰",
+   "pdf": 102,
+   "note_printed": "犯伏断"
+  },
+  {
+   "qiyao": "水",
+   "xiu": "参水猿",
+   "dengyuan_zhi": "戌",
+   "pdf": 102,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "水",
+   "xiu": "轸水蚓",
+   "dengyuan_zhi": "巳",
+   "pdf": 102,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "水",
+   "xiu": "壁水貐",
+   "dengyuan_zhi": "亥",
+   "pdf": 102,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "木",
+   "xiu": "角木蛟",
+   "dengyuan_zhi": "寅",
+   "pdf": 103,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "木",
+   "xiu": "奎木狼",
+   "dengyuan_zhi": "申",
+   "pdf": 103,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "木",
+   "xiu": "斗木獬",
+   "dengyuan_zhi": "丑",
+   "pdf": 103,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "木",
+   "xiu": "井木犴",
+   "dengyuan_zhi": "未",
+   "pdf": 103,
+   "note_printed": "伏断"
+  },
+  {
+   "qiyao": "金",
+   "xiu": "鬼金羊",
+   "dengyuan_zhi": "子",
+   "pdf": 104,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "金",
+   "xiu": "牛金牛",
+   "dengyuan_zhi": "午",
+   "pdf": 104,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "金",
+   "xiu": "亢金龙",
+   "dengyuan_zhi": "卯",
+   "pdf": 104,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "金",
+   "xiu": "娄金狗",
+   "dengyuan_zhi": "酉",
+   "pdf": 104,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "土",
+   "xiu": "氐土貉",
+   "dengyuan_zhi": "辰",
+   "pdf": 106,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "土",
+   "xiu": "胃土雉",
+   "dengyuan_zhi": "戌",
+   "pdf": 106,
+   "note_printed": "伏断"
+  },
+  {
+   "qiyao": "土",
+   "xiu": "柳土獐",
+   "dengyuan_zhi": "巳",
+   "pdf": 106,
+   "note_printed": ""
+  },
+  {
+   "qiyao": "土",
+   "xiu": "女土蝠",
+   "dengyuan_zhi": "亥",
+   "pdf": 106,
+   "note_printed": ""
+  }
+ ]
+}

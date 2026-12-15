@@ -1,0 +1,207 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "82–83",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "rule": "十二长生，土随水生申；金生巳，木生亥，火生寅。",
+ "cells_total": 27,
+ "changed_cells": 0,
+ "rows": [
+  {
+   "wuxing": "土",
+   "zhi": "子",
+   "book": "帝旺",
+   "quote": "坎山元辰最旺",
+   "changsheng": "帝旺"
+  },
+  {
+   "wuxing": "土",
+   "zhi": "戌",
+   "book": "冠带",
+   "quote": "戌山冠带",
+   "changsheng": "冠带"
+  },
+  {
+   "wuxing": "土",
+   "zhi": "巳",
+   "book": "绝",
+   "quote": "巳山元辰逢绝",
+   "changsheng": "绝"
+  },
+  {
+   "wuxing": "土",
+   "zhi": "申",
+   "book": "长生",
+   "quote": "申年元辰（长生）",
+   "changsheng": "长生"
+  },
+  {
+   "wuxing": "土",
+   "zhi": "辰",
+   "book": "墓",
+   "quote": "辰年元辰入墓",
+   "changsheng": "墓"
+  },
+  {
+   "wuxing": "金",
+   "zhi": "酉",
+   "book": "帝旺",
+   "quote": "酉山元辰旺",
+   "changsheng": "帝旺"
+  },
+  {
+   "wuxing": "金",
+   "zhi": "巳",
+   "book": "长生",
+   "quote": "巳年逢生",
+   "changsheng": "长生"
+  },
+  {
+   "wuxing": "金",
+   "zhi": "丑",
+   "book": "墓",
+   "quote": "丑年入墓",
+   "changsheng": "墓"
+  },
+  {
+   "wuxing": "金",
+   "zhi": "未",
+   "book": "冠带",
+   "quote": "未年冠带",
+   "changsheng": "冠带"
+  },
+  {
+   "wuxing": "金",
+   "zhi": "亥",
+   "book": "病",
+   "quote": "乙亥年无气，病",
+   "changsheng": "病"
+  },
+  {
+   "wuxing": "木",
+   "zhi": "亥",
+   "book": "长生",
+   "quote": "木生在亥／丁亥年生",
+   "changsheng": "长生"
+  },
+  {
+   "wuxing": "木",
+   "zhi": "寅",
+   "book": "临官",
+   "quote": "寅年值临官",
+   "changsheng": "临官"
+  },
+  {
+   "wuxing": "木",
+   "zhi": "卯",
+   "book": "帝旺",
+   "quote": "丁卯年旺",
+   "changsheng": "帝旺"
+  },
+  {
+   "wuxing": "木",
+   "zhi": "未",
+   "book": "墓",
+   "quote": "丁未年墓库",
+   "changsheng": "墓"
+  },
+  {
+   "wuxing": "木",
+   "zhi": "辰",
+   "book": "衰",
+   "quote": "壬辰年衰",
+   "changsheng": "衰"
+  },
+  {
+   "wuxing": "木",
+   "zhi": "巳",
+   "book": "病",
+   "quote": "巳年病",
+   "changsheng": "病"
+  },
+  {
+   "wuxing": "水",
+   "zhi": "申",
+   "book": "长生",
+   "quote": "丙申年水长生",
+   "changsheng": "长生"
+  },
+  {
+   "wuxing": "水",
+   "zhi": "卯",
+   "book": "死",
+   "quote": "卯山逢死炁",
+   "changsheng": "死"
+  },
+  {
+   "wuxing": "水",
+   "zhi": "子",
+   "book": "帝旺",
+   "quote": "丙子正旺",
+   "changsheng": "帝旺"
+  },
+  {
+   "wuxing": "水",
+   "zhi": "辰",
+   "book": "墓",
+   "quote": "丙辰年入墓",
+   "changsheng": "墓"
+  },
+  {
+   "wuxing": "水",
+   "zhi": "戌",
+   "book": "冠带",
+   "quote": "丙戌年冠带",
+   "changsheng": "冠带"
+  },
+  {
+   "wuxing": "水",
+   "zhi": "寅",
+   "book": "死",
+   "quote": "寅年死气",
+   "changsheng": "病",
+   "note": "两说并存：十二长生水病在寅、死在卯；本书称寅年「死气」，系泛指衰病之炁，与长生法字面不同，照两说记"
+  },
+  {
+   "wuxing": "火",
+   "zhi": "寅",
+   "book": "长生",
+   "quote": "戊寅年逢生",
+   "changsheng": "长生"
+  },
+  {
+   "wuxing": "火",
+   "zhi": "辰",
+   "book": "冠带",
+   "quote": "戊辰年冠带",
+   "changsheng": "冠带"
+  },
+  {
+   "wuxing": "火",
+   "zhi": "申",
+   "book": "败",
+   "quote": "戊申逢败",
+   "changsheng": "病",
+   "note": "两说并存：十二长生火病在申；本书称「败」，与 PDF 86「火居败死」同用「败」泛指衰败，非沐浴（败地），照两说记"
+  },
+  {
+   "wuxing": "火",
+   "zhi": "戌",
+   "book": "墓",
+   "quote": "戊戌年入墓",
+   "changsheng": "墓"
+  },
+  {
+   "wuxing": "火",
+   "zhi": "亥",
+   "book": "绝",
+   "quote": "癸亥年火绝",
+   "changsheng": "绝"
+  }
+ ]
+}

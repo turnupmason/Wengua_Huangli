@@ -61,4 +61,4 @@ for p in range(1, N + 1):
     sy = shuye(p) or FRONT.get(p) or '信息页'
     print(f'| p{p:03d} | {sy} | {text} | [{fn[:2]}](../../knowledge/qiming/B095/{fn}) |')
     if p in GAP_AFTER:
-        print(f'| （无） | {GAP_AFTER[p]} | **扫描本缺此书页**，内容无法补录（见分段稿疑点） | — |')
+        print(f'| （无） | {GAP_AFTER[p]} | **原书扫描缺，需创始人补扫**（页脚 p116＝104→p117＝106、p189＝178→p190＝180 逐页核过；内容见分段稿疑点） | — |')

@@ -36,6 +36,12 @@
  *     综合等级的每个变化都由三条之一解释：《鳌头通书》专门名单与逐日表合成一票、《董公》干支细判点名的事记票、书里只写「破土」不算赞成安葬。
  * 27. 1.29.0（D-0025，R-YXJ-1S0-001～019）：《剋择讲义》下册三级口径等；《玉匣记》专项（旧入口）、婚嫁、月历、「今日」时辰与 1.28.0 相同，
  *     综合等级 1480 个变化逐条解释与计数见 tests/rule-1290.test.ts。
+ * 28. 1.30.0（D-0026，R-YXJ-1T0-001～010）：《剋择讲义》营造各表整张照三级、真灭没、日月食、四个新入口等；《玉匣记》专项（旧入口）、婚嫁、月历、「今日」时辰与 1.29.0 相同，
+ *     综合等级 1952 个变化逐条解释与计数见 tests/rule-1300.test.ts。
+ * 29. 1.31.0（D-0027，R-YXJ-1U0-001～008）：《剋择讲义》上册各事忌例表照三级、周堂、本命三杀与回头贡杀、新入口裁寿衣等；《玉匣记》专项（旧入口）、
+ *     婚嫁专项、月历、「今日」时辰与 1.30.0 相同，综合等级 522 个变化（含带生肖婚嫁 33 个）逐条解释与计数见 tests/rule-1310.test.ts。
+ * 30. 1.32.0（D-0028，R-YXJ-1V0-001～008）：各书规则候选汇总裁决（董公只记点名之事、协纪卷三十五、冲岁日等降一等、《玉匣记》刻本校字等）；
+ *     月历、「今日」时辰与 1.31.0 相同，综合等级 3235 个变化按原因计数见 docs/rules/CHANGES.md 1.32.0 节，逐条正反例见 tests/rule-1320.test.ts。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -43,7 +49,7 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.29.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.32.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';
@@ -81,6 +87,8 @@ import { aoTitou, duizhaoOf } from '../server/duizhao';
 import { shichenOf, wubuyu } from '../server/shichen';
 
 /** 1.29.0 起另有《剋择讲义》三级的项或按事另忌的时辰（R-YXJ-1S0-001、009）。 */
+/** 1.32.0（D-0028 Q21）起杨公忌六月去掉初二：旧版本的变化在这天仍按当时的杨公忌认。 */
+const yg62 = (d: string) => { const f = dayFacts(d); return Math.abs(f.lunarMonth) === 6 && f.lunarDay === 2; };
 const b050Later = (id: string, d: string) => { const b = b050Of(ruleOf(id as EventId), dayFacts(d)); return b.veto.length + b.down.length > 0 || ['dongtu', 'pochou', 'shangliang', 'rulian', 'kaiye', 'xietu'].includes(ruleOf(id as EventId)); };
 /** 1.2.0 的两条改动能否解释某日某事的变化。 */
 function explain120(event: string, date: string): string | null {
@@ -494,7 +502,7 @@ describe('1.21.0：杨公忌、青龙黄黑道、婚嫁加项、时破五不遇�
   const down = (c: string) => (Z.indexOf(c) <= 2 ? Z[Z.indexOf(c) + 1] : c);
   // 按日期缓存：原来逐事逐日重算历法约 15 万次，同步跑 30 多秒，会卡住测试进程的通信（断言不变）
   const ygjMemo = new Map<string, boolean>();
-  const ygj = (d: string) => ygjMemo.get(d) ?? ygjMemo.set(d, baishiJi(dayFacts(d)).some((w) => w.name === '杨公忌日')).get(d)!;
+  const ygj = (d: string) => ygjMemo.get(d) ?? ygjMemo.set(d, yg62(d) || baishiJi(dayFacts(d)).some((w) => w.name === '杨公忌日')).get(d)!;
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
   it('《玉匣记》专项逐日不变', () => {
     expect(v1210.events).toEqual(v1200.events);
@@ -644,7 +652,8 @@ describe('1.24.0：剃头《鳌头》一票按卷三剃头篇（D-0020 追加 B-
         dates(mo, now.length).forEach((d, i) => {
           const f = dayFacts(d);
           const t = aoTitou(f, duizhaoOf(d, 'titou', f).books.find((b) => b.id === 'xieji')!.jishen);
-          if (t.ji.length) expect(Z.indexOf(now[i]), `${id} ${d}`).toBeGreaterThanOrEqual(Z.indexOf(was[i]));
+          // 1.32.0（D-0028 Q49）起望日按天文望，1.24.0 当时只认十五
+          if (t.ji.filter((x) => !x.startsWith('望日')).length) expect(Z.indexOf(now[i]), `${id} ${d}`).toBeGreaterThanOrEqual(Z.indexOf(was[i]));
           else if (t.yi.length) expect(Z.indexOf(now[i]), `${id} ${d}`).toBeLessThanOrEqual(Z.indexOf(was[i]));
           else expect(now[i], `${id} ${d}`).toBe(was[i]);
           if (now[i] !== was[i]) n++;
@@ -778,7 +787,7 @@ describe('1.27.0：第六轮裁决（D-0023，R-YXJ-1Q0-001～010）；变化都
         if (was[i] === now[i]) return;
         n++;
         const why = ds[i].zonghe!.why;
-        const soft = why.some((w) => /^(月忌日|杨公忌日)：/.test(w));
+        const soft = why.some((w) => /^(月忌日|杨公忌日)：/.test(w)) || yg62(d);
         const cap = why.includes('这件事的时段里没有能用的时辰，最多算「平」');
         const wg = why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w)) && (id !== 'chuxing' || why.some((w) => /气往亡\S*日（/.test(w))) && (id !== 'banjia' || why.some((w) => /(气往亡|归忌)\S*日（/.test(w)));
         if (cap) expect(now[i], `${id} ${d}`).toBe('P');
@@ -830,7 +839,9 @@ describe('1.28.0：第七轮裁决（D-0024，R-YXJ-1R0-001～018）；变化都
           dz.books.some((b) => b.one) && '鳌头合票',
           dz.books.some((b) => b.id === 'dong' && b.hits.some((h) => h.startsWith('干支细判'))) && '董公细判',
           id === 'anzang' && dz.books.some((b) => b.note?.includes('不算说可以安葬')) && '破土',
-        ].filter(Boolean).join('+');
+        ].filter(Boolean).join('+') ||
+          // 1.32.0（D-0028 Q32 K3）起董公宜忌栏与细判同一张词表，点名的事可能先从宜忌栏认出、不再标「干支细判」，按当时口径仍算董公细判
+          (dz.books.some((b) => b.id === 'dong' && b.verdict !== '未提') ? '董公细判' : '');
         expect(r, `${id} ${d}`).not.toBe('');
         why[r] = (why[r] ?? 0) + 1;
       });

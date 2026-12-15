@@ -1,0 +1,301 @@
+{
+ "_source": {
+  "book": "B011《新增象吉备要通书》康熙六十年二思堂刻本 卷二 斗首",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "88",
+  "check": "已逐格对图（110 dpi 全页＋210–400 dpi 放大）"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j02-build.py",
+ "note": "小注为人层星（所注五行对山五行论）；火山组无小注，木山甲己格无小注。土山戊癸格小注「化木」之「木」刻近水，据推法读木。",
+ "cells_total": 44,
+ "changed_cells": 0,
+ "rows": [
+  {
+   "shan_wuxing": "土",
+   "shan": [
+    "壬子",
+    "巽巳",
+    "辛戌"
+   ],
+   "gan": "甲己",
+   "printed": "元辰土",
+   "note_printed": "元",
+   "renceng_star": "元辰"
+  },
+  {
+   "shan_wuxing": "土",
+   "shan": [
+    "壬子",
+    "巽巳",
+    "辛戌"
+   ],
+   "gan": "乙庚",
+   "printed": "廉子水",
+   "note_printed": "财",
+   "renceng_star": "武财"
+  },
+  {
+   "shan_wuxing": "土",
+   "shan": [
+    "壬子",
+    "巽巳",
+    "辛戌"
+   ],
+   "gan": "丙辛",
+   "printed": "武财火",
+   "note_printed": "官",
+   "renceng_star": "贪官"
+  },
+  {
+   "shan_wuxing": "土",
+   "shan": [
+    "壬子",
+    "巽巳",
+    "辛戌"
+   ],
+   "gan": "丁壬",
+   "printed": "破鬼金",
+   "note_printed": "子",
+   "renceng_star": "廉子"
+  },
+  {
+   "shan_wuxing": "土",
+   "shan": [
+    "壬子",
+    "巽巳",
+    "辛戌"
+   ],
+   "gan": "戊癸",
+   "printed": "贪官木",
+   "note_printed": "破",
+   "renceng_star": "破鬼"
+  },
+  {
+   "shan_wuxing": "火",
+   "shan": [
+    "癸丑",
+    "丙午",
+    "乾亥"
+   ],
+   "gan": "甲己",
+   "printed": "廉子金",
+   "note_printed": null,
+   "renceng_star": "武财"
+  },
+  {
+   "shan_wuxing": "火",
+   "shan": [
+    "癸丑",
+    "丙午",
+    "乾亥"
+   ],
+   "gan": "乙庚",
+   "printed": "武财木",
+   "note_printed": null,
+   "renceng_star": "贪官"
+  },
+  {
+   "shan_wuxing": "火",
+   "shan": [
+    "癸丑",
+    "丙午",
+    "乾亥"
+   ],
+   "gan": "丙辛",
+   "printed": "破鬼土",
+   "note_printed": null,
+   "renceng_star": "廉子"
+  },
+  {
+   "shan_wuxing": "火",
+   "shan": [
+    "癸丑",
+    "丙午",
+    "乾亥"
+   ],
+   "gan": "丁壬",
+   "printed": "贪官水",
+   "note_printed": null,
+   "renceng_star": "破鬼"
+  },
+  {
+   "shan_wuxing": "火",
+   "shan": [
+    "癸丑",
+    "丙午",
+    "乾亥"
+   ],
+   "gan": "戊癸",
+   "printed": "元辰火",
+   "note_printed": null,
+   "renceng_star": "元辰"
+  },
+  {
+   "shan_wuxing": "木",
+   "shan": [
+    "艮寅",
+    "丁未"
+   ],
+   "gan": "甲己",
+   "printed": "武财水",
+   "note_printed": null,
+   "renceng_star": "贪官"
+  },
+  {
+   "shan_wuxing": "木",
+   "shan": [
+    "艮寅",
+    "丁未"
+   ],
+   "gan": "乙庚",
+   "printed": "破鬼火",
+   "note_printed": "子",
+   "renceng_star": "廉子"
+  },
+  {
+   "shan_wuxing": "木",
+   "shan": [
+    "艮寅",
+    "丁未"
+   ],
+   "gan": "丙辛",
+   "printed": "贪官金",
+   "note_printed": "鬼",
+   "renceng_star": "破鬼"
+  },
+  {
+   "shan_wuxing": "木",
+   "shan": [
+    "艮寅",
+    "丁未"
+   ],
+   "gan": "丁壬",
+   "printed": "元辰木",
+   "note_printed": "元",
+   "renceng_star": "元辰"
+  },
+  {
+   "shan_wuxing": "木",
+   "shan": [
+    "艮寅",
+    "丁未"
+   ],
+   "gan": "戊癸",
+   "printed": "廉子土",
+   "note_printed": "财",
+   "renceng_star": "武财"
+  },
+  {
+   "shan_wuxing": "水",
+   "shan": [
+    "甲卯",
+    "坤申"
+   ],
+   "gan": "甲己",
+   "printed": "破鬼木",
+   "note_printed": "子",
+   "renceng_star": "廉子"
+  },
+  {
+   "shan_wuxing": "水",
+   "shan": [
+    "甲卯",
+    "坤申"
+   ],
+   "gan": "乙庚",
+   "printed": "贪官土",
+   "note_printed": "鬼",
+   "renceng_star": "破鬼"
+  },
+  {
+   "shan_wuxing": "水",
+   "shan": [
+    "甲卯",
+    "坤申"
+   ],
+   "gan": "丙辛",
+   "printed": "元辰水",
+   "note_printed": "元",
+   "renceng_star": "元辰"
+  },
+  {
+   "shan_wuxing": "水",
+   "shan": [
+    "甲卯",
+    "坤申"
+   ],
+   "gan": "丁壬",
+   "printed": "廉子火",
+   "note_printed": "财",
+   "renceng_star": "武财"
+  },
+  {
+   "shan_wuxing": "水",
+   "shan": [
+    "甲卯",
+    "坤申"
+   ],
+   "gan": "戊癸",
+   "printed": "武财金",
+   "note_printed": "贪",
+   "renceng_star": "贪官"
+  },
+  {
+   "shan_wuxing": "金",
+   "shan": [
+    "乙辰",
+    "庚酉"
+   ],
+   "gan": "甲己",
+   "printed": "贪官火",
+   "note_printed": "鬼",
+   "renceng_star": "破鬼"
+  },
+  {
+   "shan_wuxing": "金",
+   "shan": [
+    "乙辰",
+    "庚酉"
+   ],
+   "gan": "乙庚",
+   "printed": "元辰金",
+   "note_printed": "元",
+   "renceng_star": "元辰"
+  },
+  {
+   "shan_wuxing": "金",
+   "shan": [
+    "乙辰",
+    "庚酉"
+   ],
+   "gan": "丙辛",
+   "printed": "廉子木",
+   "note_printed": "财",
+   "renceng_star": "武财"
+  },
+  {
+   "shan_wuxing": "金",
+   "shan": [
+    "乙辰",
+    "庚酉"
+   ],
+   "gan": "丁壬",
+   "printed": "武财土",
+   "note_printed": "贪",
+   "renceng_star": "贪官"
+  },
+  {
+   "shan_wuxing": "金",
+   "shan": [
+    "乙辰",
+    "庚酉"
+   ],
+   "gan": "戊癸",
+   "printed": "破鬼水",
+   "note_printed": "子",
+   "renceng_star": "廉子"
+  }
+ ]
+}

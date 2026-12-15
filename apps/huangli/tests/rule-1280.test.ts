@@ -35,9 +35,11 @@ describe('第 1 点：《鳌头通书》专门名单与逐日表合成一票', (
     expect([...z.yes, ...z.no]).not.toContain('鳌头通书');
     expect(z.slot).toBe('鳌头通书');
   });
-  it('满月酒 2027-01-23：1.27.0 上吉（专门名单、逐日表各一票，3 票）→ 次吉（2 部书）', () => {
+  it('满月酒 2027-01-23：1.27.0 上吉（专门名单、逐日表各一票，3 票）→ 次吉（2 部书）；1.32.0 再逢赤口降一等', () => {
     const d = day('manyue', '2027-01-23');
-    expect(d.zonghe!.tier).toBe('次吉');
+    // 1.32.0（D-0028 Q22）：这天赤口，宴客（满月酒同）降一等，次吉→平；几部书合看仍是次吉（base），票数照旧
+    expect(d.zonghe!.base).toBe('次吉');
+    expect(d.zonghe!.tier).toBe('平');
     expect(d.zonghe!.yes).toEqual(['玉匣记', '历学会通']);
   });
   it('反例：《玉匣记》有专篇的事（剃头、搬家）《鳌头》照算一票', () => {
@@ -111,7 +113,8 @@ describe('第 3 点：只写「破土」不算赞成安葬；另加入殓、出�
     const sh = eventMonth('2027-01', 'chubin', undefined, { wang: '丙寅' }).days.find((x) => x.ganzhi[1] === '申' && x.ganzhi[0] !== '庚')!; // 庚申天克地冲另算不选
     expect(sh.zonghe!.xz!.minor).toEqual(['日支申冲亡命本命寅']);
     const sr = day('rulian', sh.date, undefined, { wang: '丙寅' });
-    expect(sr.zonghe!.xz!.notes).toContain('只提醒：日支申冲亡命本命寅');
+    // 1.30.0（D-0026，ZHENGLI 16B-23，R-YXJ-1T0-007）：这句后面加「能避就避」
+    expect(sr.zonghe!.xz!.notes.some((n) => n.startsWith('只提醒：日支申冲亡命本命寅'))).toBe(true);
   });
   it('搜索：入殓、大殓到「入殓」；出殡、移柩、发引到「出殡（移柩）」与安葬', () => {
     expect(searchEvents('入殓').hits.map((h) => h.id)).toEqual(['rulian']);

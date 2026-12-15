@@ -15,7 +15,7 @@ export function monthTaishen(lunarLabel: string): string {
 /** 安床、安灶碰上这个月胎神在床、在灶时的一句提醒；别的事、别的月份为空。what 可用事名或事项编号。 */
 export function taishenMonthWarn(lunarLabel: string, what: string): string {
   const t = monthTaishen(lunarLabel);
-  if ((what === '安床' || what === 'anchuang') && t.includes('床')) return `家有孕妇：这个月胎神在${t === '身床' ? '孕妇睡的床' : '卧房的床'}，旧说不宜随便移床、安床（只作提醒）`;
+  if ((what === '安床' || what === 'anchuang') && t.includes('床')) return `家有孕妇：这个月胎神在${t === '身床' ? '孕妇睡的床' : '卧房的床'}，旧说不宜随便移床、安床；有身孕的先不移旧床，一定要移就避开胎神占床的日子（只作提醒）`;
   if ((what === '安灶' || what === 'anzao') && t.includes('灶')) return `家有孕妇：这个月胎神在${t === '炉灶' ? '炉子、灶台' : '厨房灶台'}，旧说不宜动灶、安灶（只作提醒）`;
   return '';
 }

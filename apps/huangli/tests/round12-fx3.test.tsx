@@ -154,7 +154,8 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
 describe('s4 新发现 5：「属马的孩子（属马）」不说两遍', () => {
   it('会员没填我家打开孩子的链接（w=午）：为什么一句', () => {
     const a = pickArgs({ event: 'titai', jia: NONE, today: TODAY, bride: '', groom: '', whoSel: null, linkGz: '丙午' });
-    const j = (eventMonth('2027-02', 'titai', undefined, a.zhu).days as AlmanacJudgedData[]).find((d) => d.date === '2027-02-21')!;
+    // 1.31.0：原用的 2027-02-21（辛未）逢天瘟日，剃胎头《剋择讲义》《鳌头》同说不能用，改用同样是未日、仍次吉的 2027-03-17（乙未）
+    const j = (eventMonth('2027-03', 'titai', undefined, a.zhu).days as AlmanacJudgedData[]).find((d) => d.date === '2027-03-17')!;
     const k = '属马的孩子';
     const w = bestWhy(j, { owners: { 丙: k, 午: k, 事主: k }, jiaWord: k });
     expect(w).toContain('和属马的孩子六合');

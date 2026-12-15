@@ -2,7 +2,7 @@
 # 用法：python -P render.py <pdf> <输出目录> [倍率=2.0] [起页 止页]
 # 输出：pNNN.png（整页）、pNNN_R.png（右半＝先读）、pNNN_L.png（左半）；竖排书自右向左读
 import sys, os, hashlib
-import fitz
+import pymupdf as fitz
 
 pdf, out = sys.argv[1], sys.argv[2]
 zoom = float(sys.argv[3]) if len(sys.argv) > 3 else 2.0

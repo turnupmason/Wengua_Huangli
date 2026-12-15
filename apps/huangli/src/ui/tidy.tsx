@@ -13,6 +13,7 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
   while (i > 0 && n < 3) { const t = toks[--i]; if (!PUNCT.test(t)) n += t.length > 1 ? 3 : 1; }
+  while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1]) && /^[0-9A-Za-z]$/.test(toks[i])) i--; // 第二十轮 M6：数字、英文词不拆（不出「（1｜739）」）
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
   if (i === 0) return text;
   const out: ReactNode[] = [];

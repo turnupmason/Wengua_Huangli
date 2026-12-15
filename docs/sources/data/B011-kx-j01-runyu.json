@@ -1,0 +1,132 @@
+{
+ "_source": {
+  "book": "B011 象吉备要通书（康熙六十年二思堂刻本）卷一",
+  "pdf": "SSID-13600106_新增象吉備要通書_卷1-7_二思堂藏版_康熙六十年刻本.pdf",
+  "sha256_prefix": "5eb1bf47",
+  "pdf_pages": "63–64"
+ },
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_script": "docs/sources/scripts/B011-象吉通书/kx-j01-build.py",
+ "changed_cells": 1,
+ "cell_count": 19,
+ "rifa": 940,
+ "yuefa": 27759,
+ "suiyu": 10227,
+ "suifa": "354 日 348 分",
+ "rows": [
+  {
+   "year": 1,
+   "cum_fen": 10227,
+   "cum_text": "1岁余10227分"
+  },
+  {
+   "year": 2,
+   "cum_fen": 20454,
+   "cum_text": "2岁余20454分"
+  },
+  {
+   "year": 3,
+   "cum_fen": 30681,
+   "cum_text": "3岁余30681分",
+   "run_no": 1,
+   "after_run": 2922,
+   "printed_inner": "三岁闰，复余二千九百二十二分"
+  },
+  {
+   "year": 4,
+   "cum_fen": 40908,
+   "cum_text": "4岁余40908分"
+  },
+  {
+   "year": 5,
+   "cum_fen": 51135,
+   "cum_text": "5岁余51135分",
+   "run_no": 2,
+   "after_run": -4383,
+   "printed_inner": "五岁再闰，□四千三百八十三分"
+  },
+  {
+   "year": 6,
+   "cum_fen": 61362,
+   "cum_text": "6岁余61362分"
+  },
+  {
+   "year": 7,
+   "cum_fen": 71589,
+   "cum_text": "7岁余71589分"
+  },
+  {
+   "year": 8,
+   "cum_fen": 81816,
+   "cum_text": "8岁余81816分",
+   "run_no": 3,
+   "after_run": -1461,
+   "printed_inner": "八岁三闰，□一千四百六十一分"
+  },
+  {
+   "year": 9,
+   "cum_fen": 92043,
+   "cum_text": "9岁余92043分"
+  },
+  {
+   "year": 10,
+   "cum_fen": 102270,
+   "cum_text": "10岁余102270分"
+  },
+  {
+   "year": 11,
+   "cum_fen": 112497,
+   "cum_text": "11岁余112497分",
+   "run_no": 4,
+   "after_run": 1461
+  },
+  {
+   "year": 12,
+   "cum_fen": 122724,
+   "cum_text": "12岁余122724分"
+  },
+  {
+   "year": 13,
+   "cum_fen": 132951,
+   "cum_text": "13岁余132951分",
+   "run_no": 5,
+   "after_run": -5844
+  },
+  {
+   "year": 14,
+   "cum_fen": 143178,
+   "cum_text": "14岁余143178分"
+  },
+  {
+   "year": 15,
+   "cum_fen": 153405,
+   "cum_text": "15岁余153405分"
+  },
+  {
+   "year": 16,
+   "cum_fen": 163632,
+   "cum_text": "16岁余163632分",
+   "run_no": 6,
+   "after_run": -2922
+  },
+  {
+   "year": 17,
+   "cum_fen": 173859,
+   "cum_text": "17岁余173859分"
+  },
+  {
+   "year": 18,
+   "cum_fen": 184086,
+   "cum_text": "18岁余184086分"
+  },
+  {
+   "year": 19,
+   "cum_fen": 194313,
+   "cum_text": "19岁余194313分",
+   "run_no": 7,
+   "after_run": 0,
+   "printed_inner": "十九岁七闰，闰余无分"
+  }
+ ],
+ "note": "外环逐岁累积分（一岁余一万二百二十七分……十九岁余十九万四千三百一十三分）可辨者与推算全同；内环「三岁一闰、五岁再闰」古法，五岁、八岁、十三岁、十六岁为先借（负余）。框外「岁余法一万一百二十七分」刻误，据本页图内「一岁余一万二百二十七分」改（Q25）"
+}

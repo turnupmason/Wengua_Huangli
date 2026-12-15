@@ -136,8 +136,9 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     expect(la.zonghe!.why).not.toContain(NO_HOUR_WHY);
     // fix16 B3-23：当地 6:10 已交节、时段 7–19 点整段在交节以后，不说「只有 X 以后能用」，直说时段里能用的
     expect(la.cautions.join()).toContain('这段时间里能用的只有辰时（07–09点）、巳时（09–11点）');
-    // 纽约当地 9:10 交节：跨交节的巳时写当地钟点
-    expect(kaiye(tzFnOf('America/New_York')!).cautions.join()).toContain('巳时后段（9:10 以后）');
+    // 纽约当地 9:10 交节：1.30.0（D-0026 第 1 条）起上个月这天逢财离不能用，跨交节的巳时整个不取，时段里没有能用的
+    expect(tierOf(kaiye(tzFnOf('America/New_York')!))).toBe('平');
+    expect(kaiye(tzFnOf('America/New_York')!).cautions.join()).not.toContain('巳时后段');
     // 东京当地 23:10 才交节，白天都在交节前，仍封顶
     expect(tierOf(kaiye(tzFnOf('Asia/Tokyo')!))).toBe('平');
   });

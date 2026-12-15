@@ -5,8 +5,8 @@
  */
 import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
-import { b050Of, b050Why } from './b050';
-import { EVENTS, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
+import { B050_BOOK, b050Ming, b050Of, b050Why } from './b050';
+import { EVENTS, TIANZEI, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
@@ -31,6 +31,26 @@ const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平'
 /** 《玉匣记》婚嫁判语里与新人单算重复的几条：妨夫主、妨本身月，冲、害新人生肖（1.25.0 F-38：同一条只算一次）。 */
 const HUN_SAME = /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/;
 
+/** 1.32.0（D-0028 Q14）：逢冲岁日（日支冲太岁）降一等的九件大事（按规则算，修方、附葬祖坟、室内装修随修造、安葬、破土动工）。 */
+const CHONG_SUI = new Set<EventId>(['banjia', 'xiuzao', 'anzang', 'dongtu', 'kaiye', 'chuxing', 'shangren', 'anmen', 'anchuang']);
+const CHONG6 = (z: string) => '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12];
+/**
+ * 1.32.0（D-0028 Q14、Q22、Q39、Q40、Q43）：几样各降一等的忌（与新人冲刑、《剋择讲义》同一层，排在「我家」之前；每条一句，以「，降一等」结尾，页面「为什么」逐条说）。
+ * 赤口按农历月日（正、七月初三起每六日……）；天贼、咸池、六不成按节气月。
+ */
+export function d28Down(event: EventId, f: DayFacts): string[] {
+  const m = f.monthNo - 1;
+  const lm = Math.abs(f.lunarMonth);
+  return [
+    CHONG_SUI.has(event) && CHONG6(f.yearZhi) === f.zhi && `这天的地支冲今年太岁（${f.zhi}冲${f.yearZhi}，叫「冲岁日」），大事古书说要避，降一等`,
+    event === 'yanke' && (f.lunarDay - [3, 2, 1, 6, 5, 4][(lm - 1) % 6]) % 6 === 0 && `这天是赤口日（农历${f.lunarLabel}），请客摆酒古书说忌，降一等`,
+    event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，出远门古书说忌，降一等',
+    event === 'anzang' && '房虚昴星'.includes(f.xiu) && `这天${f.xiu}宿值日（「太阳」四宿之一），安葬古书说忌，降一等`,
+    event === 'jiebai' && '卯子酉午'[m % 4] === f.zhi && '这天是咸池日，结拜古书说忌，降一等',
+    event === 'jiebai' && '寅午戌巳酉丑申子辰亥卯未'[m] === f.zhi && '这天是六不成日，结拜古书说忌，降一等',
+  ].filter((x): x is string => !!x);
+}
+
 /** 月忌日所宜（定义见 duizhao.ts）。 */
 export { YUEJI_YI } from "./duizhao";
 /** 杨公忌只管大事（D-0023 第 1 点）：理发、洗浴、看病、考试不降等、不算忌，只提醒。 */
@@ -54,7 +74,8 @@ export function dengdiOf(monthNo: number, jianchu: string, xiongshen: string[]):
 /** level：该日《玉匣记》专项判定；dz：该事的诸书对照。 */
 /** zhu：事主生年干支与住宅坐山（1.15.0 相主扶山，D-0011）；没填照六票评级。 */
 /** relax：婚嫁的降等项前几项不算（只给全年视图列「降一等也能办的周末」作参考，1.23.0 F-06；判定一律传 0）。 */
-export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0): AlmanacZonghe {
+/** opt.ui：页面上的那件事（新名字沿用旧判定的入口，《剋择讲义》按它自己的表，1.30.0）；opt.zone：办事地时区（日月食、真灭没，D-0026 第 3、4 条）。 */
+export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts = dayFacts(date), dz: AlmanacDuizhao = duizhaoOf(date, event, f), zhu?: Zhu, couple?: Couple, relax = 0, opt: { ui?: EventId; zone?: string } = {}): AlmanacZonghe {
   // 婚嫁：填了双方生肖时直接看新人（1.20.0，D-0018）——冲、刑新人生肖封顶凶；婚凶年、妨翁姑等月降一等。
   // 订婚定亲也看双方冲、刑（1.25.0，D-0021 第 12 点），不看婚凶年、忌月。
   // 1.25.0（D-0021 第 23 点，F-44）：只知道一方的，只看这一方（coupleChecks 里另一方的各条不算）
@@ -102,15 +123,20 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   const base = tier;
   // 1.29.0（D-0025 第 1 条，R-YXJ-1S0-001）：《剋择讲义》三级——大忌、俗忌另有一部书同说的不能用（封顶凶），只这本书说的俗忌降一等（同一天几样也只降一等），可制只提醒。
   // 和新人冲刑同一层算（src/domain/plain.ts tierTrace 按「，不宜」「，降一等」认）
-  const b5 = b050Of(event, f);
+  const b50 = b050Of(opt.ui ?? event, f, { ...(opt.zone ? { zone: opt.zone } : {}), ...(zhu?.wang ? { wang: true } : {}), ...(zhu?.fen ? { fen: zhu.fen, jian: zhu.jian } : {}) });
+  // 1.31.0（D-0027 第 3、5 条）：本命三杀、回头贡杀（要生肖），刑又逢三杀、妻星天官天嗣（要生年干支）与上面同一层（同一天几样也只降一等）
+  const bm = b050Ming(opt.ui ?? event, f, zhu, couple);
+  const b5 = { ...b50, veto: [...b50.veto, ...bm.veto], down: [...b50.down, ...bm.down] };
   if (hun?.veto.length || b5.veto.length) tier = TIERS[Math.max(TIERS.indexOf(tier), TIERS.indexOf('凶'))];
   // 1.21.0：每一项各降一等（D-0019 第 5、6 条「各降一等」；1.20.0 时几项合降一等），降到「凶」为止
   else {
     for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
     if (b5.down.length) tier = down(tier);
   }
+  const d28 = d28Down(event, f);
+  for (const _ of d28) tier = down(tier);
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
-  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu) : null;
+  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu, undefined, opt.ui) : null;
   const wg = wangGuiOf(f);
   // 1.28.0（D-0024 第 4 点及同日追加，R-YXJ-1R0-004）：出行、搬家逢往亡、气往亡、归忌（降一等的那几样），和「我家」相合也不升等——降的那一等不被相合抵掉
   const noUp = (event === 'chuxing' || event === 'banjia') && wangGuiDown(event, wg).length > 0;
@@ -167,7 +193,9 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? '伏断' : xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
     ...b050Why(b5),
-    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
+    ...d28,
+    ...bm.notes.map((n) => `${B050_BOOK}：${n}（只提醒）`),
+    ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪，《诹吉便览》也说不经）'] : []),
     ...(heldUp ? [WANG_NO_UP] : []),
     ...(wgDown.length ? [`${wgDown.join('、')}日（${[...new Set(wgDown.map((x) => (x === '归忌' ? (event === 'banjia' ? '《协纪》忌般移、远回' : '《协纪》忌远回、归家') : event === 'banjia' ? '《协纪》等忌入宅、移徙' : event === 'jiaqu' ? '《协纪》忌嫁娶' : '《协纪》《永吉》忌远行')))].join('；')}），降一等`] : []),
     // 1.27.0（D-0023 第 1 点）：不算的百事忌写明（只提醒）
@@ -187,13 +215,13 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
  * 以及比按新月多犯的几条（《玉匣记》所忌、「我家」不宜、新人冲刑）。日子本身仍全天按新月（D-0006 不动），这里只给时辰与提醒用。
  * 婚嫁没填新人生肖的不算（返回 null）。
  */
-export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Couple, f: DayFacts = dayFacts(date)) {
+export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Couple, f: DayFacts = dayFacts(date), opt: { ui?: EventId; zone?: string } = {}) {
   const jie = jieInHours(date);
   if (!jie || (event === 'jiaqu' && !couple)) return null;
   const old = oldMonthFacts(f, jie.name);
   const zOf = (g: DayFacts) => {
     const j = judge(event, date, couple, g);
-    return { j, z: zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple) };
+    return { j, z: zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple, 0, opt) };
   };
   const now = zOf(f);
   const was = zOf(old);

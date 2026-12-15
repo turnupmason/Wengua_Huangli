@@ -1,0 +1,398 @@
+{
+ "_source": "《道门定制》十卷，宋吕元素集成校定（正统道藏影印本，台账 B055，道门定制.pdf 162 页）",
+ "_review": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "_pages": "卷七 六甲救病章 p104 下–p106 上（神官）、p106 上小注（司命日），2026-12-14 逐格对图",
+ "shenguan": [
+  {
+   "ganzhi": "甲子",
+   "xun": "甲子旬",
+   "name": "王文卿",
+   "congguan": 18
+  },
+  {
+   "ganzhi": "乙丑",
+   "xun": "甲子旬",
+   "name": "龙季卿",
+   "congguan": 16
+  },
+  {
+   "ganzhi": "丙寅",
+   "xun": "甲子旬",
+   "name": "张仲卿",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "丁卯",
+   "xun": "甲子旬",
+   "name": "司马木卿",
+   "congguan": 12
+  },
+  {
+   "ganzhi": "戊辰",
+   "xun": "甲子旬",
+   "name": "李楚卿",
+   "congguan": 10
+  },
+  {
+   "ganzhi": "己巳",
+   "xun": "甲子旬",
+   "name": "何文昌",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "庚午",
+   "xun": "甲子旬",
+   "name": "冯仲卿",
+   "congguan": 17
+  },
+  {
+   "ganzhi": "辛未",
+   "xun": "甲子旬",
+   "name": "王文章",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "壬申",
+   "xun": "甲子旬",
+   "name": "侯博卿",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "癸酉",
+   "xun": "甲子旬",
+   "name": "孙仲房",
+   "congguan": 11
+  },
+  {
+   "ganzhi": "甲戌",
+   "xun": "甲戌旬",
+   "name": "展子江",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "乙亥",
+   "xun": "甲戌旬",
+   "name": "庞明心",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "丙子",
+   "xun": "甲戌旬",
+   "name": "邢孙卿",
+   "congguan": 16
+  },
+  {
+   "ganzhi": "丁丑",
+   "xun": "甲戌旬",
+   "name": "赵子玉",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "戊寅",
+   "xun": "甲戌旬",
+   "name": "虞子卿",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "己卯",
+   "xun": "甲戌旬",
+   "name": "石文阳",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "庚辰",
+   "xun": "甲戌旬",
+   "name": "尹佳卿",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "辛巳",
+   "xun": "甲戌旬",
+   "name": "杨仲公",
+   "congguan": 11
+  },
+  {
+   "ganzhi": "壬午",
+   "xun": "甲戌旬",
+   "name": "马子明",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "癸未",
+   "xun": "甲戌旬",
+   "name": "吕威明",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "甲申",
+   "xun": "甲申旬",
+   "name": "扈文长",
+   "congguan": 16
+  },
+  {
+   "ganzhi": "乙酉",
+   "xun": "甲申旬",
+   "name": "孔利公",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "丙戌",
+   "xun": "甲申旬",
+   "name": "车元昇",
+   "congguan": 12
+  },
+  {
+   "ganzhi": "丁亥",
+   "xun": "甲申旬",
+   "name": "张文通",
+   "congguan": 10
+  },
+  {
+   "ganzhi": "戊子",
+   "xun": "甲申旬",
+   "name": "乐石阳",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "己丑",
+   "xun": "甲申旬",
+   "name": "范仲阳",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "庚寅",
+   "xun": "甲申旬",
+   "name": "褚进卿",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "辛卯",
+   "xun": "甲申旬",
+   "name": "郭子良",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "壬辰",
+   "xun": "甲申旬",
+   "name": "武雅卿",
+   "congguan": 11
+  },
+  {
+   "ganzhi": "癸巳",
+   "xun": "甲申旬",
+   "name": "史公来",
+   "congguan": 9
+  },
+  {
+   "ganzhi": "甲午",
+   "xun": "甲午旬",
+   "name": "卫上卿",
+   "congguan": 18
+  },
+  {
+   "ganzhi": "乙未",
+   "xun": "甲午旬",
+   "name": "杜仲阳",
+   "congguan": 16
+  },
+  {
+   "ganzhi": "丙申",
+   "xun": "甲午旬",
+   "name": "朱伯众",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "丁酉",
+   "xun": "甲午旬",
+   "name": "臧文公",
+   "congguan": 12
+  },
+  {
+   "ganzhi": "戊戌",
+   "xun": "甲午旬",
+   "name": "范少卿",
+   "congguan": 10
+  },
+  {
+   "ganzhi": "己亥",
+   "xun": "甲午旬",
+   "name": "邓都卿",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "庚子",
+   "xun": "甲午旬",
+   "name": "杨仲升",
+   "congguan": 17
+  },
+  {
+   "ganzhi": "辛丑",
+   "xun": "甲午旬",
+   "name": "林卫公",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "壬寅",
+   "xun": "甲午旬",
+   "name": "丘孟卿",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "癸卯",
+   "xun": "甲午旬",
+   "name": "苏他家",
+   "congguan": 11
+  },
+  {
+   "ganzhi": "甲辰",
+   "xun": "甲辰旬",
+   "name": "孟非卿",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "乙巳",
+   "xun": "甲辰旬",
+   "name": "唐文卿",
+   "congguan": 11
+  },
+  {
+   "ganzhi": "丙午",
+   "xun": "甲辰旬",
+   "name": "魏文公",
+   "congguan": 16
+  },
+  {
+   "ganzhi": "丁未",
+   "xun": "甲辰旬",
+   "name": "石叔通",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "戊申",
+   "xun": "甲辰旬",
+   "name": "范伯阳",
+   "congguan": 12
+  },
+  {
+   "ganzhi": "己酉",
+   "xun": "甲辰旬",
+   "name": "成文长",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "庚戌",
+   "xun": "甲辰旬",
+   "name": "史子仁",
+   "congguan": 12
+  },
+  {
+   "ganzhi": "辛亥",
+   "xun": "甲辰旬",
+   "name": "左子行",
+   "congguan": 11
+  },
+  {
+   "ganzhi": "壬子",
+   "xun": "甲辰旬",
+   "name": "宿上卿",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "癸丑",
+   "xun": "甲辰旬",
+   "name": "江汉卿",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "甲寅",
+   "xun": "甲寅旬",
+   "name": "明文章",
+   "congguan": 16
+  },
+  {
+   "ganzhi": "乙卯",
+   "xun": "甲寅旬",
+   "name": "戴公阳",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "丙辰",
+   "xun": "甲寅旬",
+   "name": "霍叔英",
+   "congguan": 12
+  },
+  {
+   "ganzhi": "丁巳",
+   "xun": "甲寅旬",
+   "name": "崔巨卿",
+   "congguan": 10
+  },
+  {
+   "ganzhi": "戊午",
+   "xun": "甲寅旬",
+   "name": "使元光",
+   "congguan": 14
+  },
+  {
+   "ganzhi": "己未",
+   "xun": "甲寅旬",
+   "name": "时通卿",
+   "congguan": 17
+  },
+  {
+   "ganzhi": "庚申",
+   "xun": "甲寅旬",
+   "name": "华文阳",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "辛酉",
+   "xun": "甲寅旬",
+   "name": "邴元王",
+   "congguan": 13
+  },
+  {
+   "ganzhi": "壬戌",
+   "xun": "甲寅旬",
+   "name": "乐进卿",
+   "congguan": 15
+  },
+  {
+   "ganzhi": "癸亥",
+   "xun": "甲寅旬",
+   "name": "左古松",
+   "congguan": 9
+  }
+ ],
+ "shenguan_note": "每旬十神官各领官将百二十人、兵士十万人；数字为从官人数",
+ "siming_by_nayin": {
+  "水": [
+   "己丑",
+   "乙未"
+  ],
+  "木": [
+   "庚申",
+   "辛酉"
+  ],
+  "火": [
+   "壬子",
+   "癸丑"
+  ],
+  "土": [
+   "甲寅",
+   "乙卯"
+  ],
+  "金": [
+   "丙午",
+   "丁巳"
+  ]
+ },
+ "siming_note": "此章救危疾、制群邪、救身神、和正炁；若遇病者司命日拜章尤善；若未可遇、急欲上章救病，卜吉日为之（p106 小注）",
+ "zhangxin": [
+  "白素四十尺",
+  "禄米一石二斗",
+  "命钱一千二百文",
+  "代形衣两件",
+  "奏纳司命六甲六丁等钱马七十分"
+ ]
+}

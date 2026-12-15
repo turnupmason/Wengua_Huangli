@@ -107,7 +107,7 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
     expect(hours[8].bad[0]).toMatch(/^时破/);
     expect(hours[6].notes.some((x) => x.startsWith('两说'))).toBe(true);
     // 乌兔经、时禽、时家紫白只作参考
-    expect(hours[7].ref).toContain('太阳时（乌兔经：最吉）');
+    expect(hours[7].ref).toContain('太阳时（《乌兔经》说；诸家注以为不是真太阳，只作参考）');
     expect(hours[7].ref.some((x) => x.startsWith('时禽：'))).toBe(true);
     expect(hours[7].ref.some((x) => x.startsWith('时家紫白：'))).toBe(true);
     expect(hours[10].bad.some((x) => x.includes('司命只管白天'))).toBe(true);
@@ -258,7 +258,7 @@ describe('接口与出处', () => {
   it('一年内每天都排得出，九项俱全，每项都有出处', () => {
     for (let i = 0; i < 366; i++) {
       const z = todayZiliao(addDays('2027-01-01', i));
-      expect(z.sections.map((s) => s.id).filter((x) => x !== 'jiesu').sort()).toEqual(['dimu', 'fangwei', 'huangdao', 'jielu', 'nayin', 'qinxing', 'shensha', 'suiming', 'taishen', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
+      expect(z.sections.map((s) => s.id).filter((x) => x !== 'jiesu').sort()).toEqual(['baoyi', 'dimu', 'fangwei', 'huangdao', 'jielu', 'nayin', 'qinxing', 'shensha', 'suiming', 'taishen', 'tianmen', 'wubuyu', 'yunqi', 'zhuyue', 'zibai']);
       expect(z.sections.every((s) => (s.id === 'jiesu' || /《.+》/.test(s.src)) && s.now.length > 3)).toBe(true);
       expect(z.hours.every((h) => ['大吉', '吉', '次吉', '平', '凶', '大凶'].includes(h.verdict))).toBe(true);
       expect(z.hours).toHaveLength(12);

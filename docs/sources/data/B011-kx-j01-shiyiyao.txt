@@ -1,0 +1,25 @@
+# B011 康熙本卷一 shiyiyao
+# 出处：PDF 53–58, 65–66（sha256 5eb1bf47）
+# AI 录入整理；创始人 2026-12-06 授权默认审定
+# 脚本：docs/sources/scripts/B011-象吉通书/kx-j01-build.py
+
+changed_cells: 0
+cell_count: 84
+## rows
+star=木星 | wuxing=木 | zhu=木山 | en=火山 | yong=水山 | cai=金山 | nan=土山 | guiyuan=寅亥 | rumiao_xiu=角斗奎井 | dazhou_years=83 | xiaozhou=十二年 | hualu=甲壬 | huagui=丙辛 | huaren=甲子辰巳酉 | huasha=None
+star=火星 | wuxing=火 | zhu=火山 | en=土山 | yong=木山 | cai=水山 | nan=金山 | guiyuan=卯戌 | rumiao_xiu=尾室觜翼 | dazhou_years=79 | xiaozhou=越二年 | hualu=六乙 | huagui=壬癸 | huaren=甲 | huasha=亥卯未
+star=土星 | wuxing=土 | zhu=土山 | en=金山 | yong=火山 | cai=木山 | nan=水山 | guiyuan=子丑 | rumiao_xiu=女胃柳氐 | dazhou_years=59 | xiaozhou=二十九年 | hualu=六癸 | huagui=乙巳甲戌庚 | huaren=壬 | huasha=寅午戌
+star=金星 | wuxing=金 | zhu=金山 | en=水山 | yong=土山 | cai=火山 | nan=木山 | guiyuan=辰酉 | rumiao_xiu=亢牛娄鬼 | dazhou_years=8 | xiaozhou=一年 | hualu=六辛 | huagui=丙丁 | huaren=六庚 | huasha=巳酉丑
+star=水星 | wuxing=水 | zhu=水山 | en=木山 | yong=金山 | cai=土山 | nan=火山 | guiyuan=巳申 | rumiao_xiu=箕壁参轸 | dazhou_years=65 | xiaozhou=一年 | hualu=丙辛 | huagui=壬癸乙巳 | huaren=None | huasha=None
+## dazhou_gejue
+gejue=火 | qian_nian=80 | dazhou=79
+gejue=孛 | qian_nian=63 | dazhou=62
+gejue=金 | qian_nian=9 | dazhou=8
+gejue=土 | qian_nian=60 | dazhou=59
+gejue=炁 | qian_nian=29 | dazhou=28
+gejue=水 | qian_nian=66 | dazhou=65
+gejue=罗计 | qian_nian=94 | dazhou=93
+gejue=木 | qian_nian=84 | dazhou=83
+gejue=太阳 | qian_nian=20 | dazhou=19
+four_xiu: {"日": "房虚昴星", "月": "心危毕张", "木": "角斗奎井", "金": "亢牛娄鬼", "土": "氐女胃柳", "火": "尾室觜翼", "水": "箕壁参轸"}
+note: 罗睺、计都、紫炁、月孛只有行度与性情，无主恩用财难，见知识库

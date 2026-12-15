@@ -1,0 +1,6322 @@
+{
+ "book": "B020",
+ "title": "《四民月令》",
+ "source": "《四民月令》（东汉崔寔撰；近人以《玉烛宝典》为底本的辑佚本，辑者见 books/B020.md 第一节）；交付文件 四民月令.docx",
+ "file_sha256": "c93ce6a9f484738f41d01048eed12ffbfa63d3d47df0bc9c44b59004f44ae556",
+ "bytes": 25627,
+ "w_p": 181,
+ "status": "AI 录入整理；创始人 2026-12-06 授权默认审定",
+ "note": "月为夏历月（建寅）；原文为繁体逐字照交付本；条件类型：日名、节日、节气、日序（农历日）、干支、物候、区间、时机、时辰",
+ "lei": [
+  "祭祀",
+  "家礼",
+  "教育",
+  "农耕",
+  "园圃",
+  "树艺",
+  "蚕织",
+  "酿造",
+  "饮食",
+  "医药",
+  "买卖",
+  "器用",
+  "防务",
+  "营造",
+  "家务",
+  "起居",
+  "赈恤",
+  "畜牧",
+  "物候",
+  "名物",
+  "体例"
+ ],
+ "count": 381,
+ "items": [
+  {
+   "id": "B020-001",
+   "duan": 2,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "正月之旦，是謂正日",
+   "lei": "体例",
+   "zhu": false,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-002",
+   "duan": 2,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "躬率妻孥",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-003",
+   "duan": 3,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "孥，子也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-004",
+   "duan": 4,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "絜祀祖禰",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-005",
+   "duan": 5,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "祖，祖父；禰，父也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-006",
+   "duan": 6,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "前期三日，家長及執事，皆致齊焉",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "区间:祭前三日"
+   ]
+  },
+  {
+   "id": "B020-007",
+   "duan": 7,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "將祀，心齊七日，致齊三日",
+   "lei": "祭祀",
+   "zhu": true,
+   "tiaojian": [
+    "区间:祭前七日、三日"
+   ]
+  },
+  {
+   "id": "B020-008",
+   "duan": 7,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "家人苦多務，故俱致齊也",
+   "lei": "祭祀",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-009",
+   "duan": 8,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "進酒降神",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-010",
+   "duan": 8,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "無小無大，以次列坐于",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-011",
+   "duan": 9,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "子，直謂子；婦，子之妻",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-012",
+   "duan": 10,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "各上椒酒于其家長，稱觴舉壽",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-013",
+   "duan": 11,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "元旦進椒酒、柏酒",
+   "lei": "饮食",
+   "zhu": true,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-014",
+   "duan": 11,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "椒是玉衡星精，服之令人身輕能",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-015",
+   "duan": 11,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "柏亦是仙藥",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-016",
+   "duan": 11,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "進酒次第，當從小起，以年少者爲先",
+   "lei": "家礼",
+   "zhu": true,
+   "tiaojian": [
+    "节日:正日"
+   ]
+  },
+  {
+   "id": "B020-017",
+   "duan": 12,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "謁賀君、師、故將、宗人、父兄、父友、友、親、鄉黨耆老",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-018",
+   "duan": 12,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "擇元日，可以冠子",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": [
+    "日名:元日"
+   ]
+  },
+  {
+   "id": "B020-019",
+   "duan": 13,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "元，善也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-020",
+   "duan": 13,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "年十九見正而冠也",
+   "lei": "家礼",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-021",
+   "duan": 14,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "百卉萌動，蟄蟲啟戶",
+   "lei": "物候",
+   "zhu": false,
+   "tiaojian": [
+    "物候:百卉萌動"
+   ]
+  },
+  {
+   "id": "B020-022",
+   "duan": 14,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "祀祖于門",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上丁"
+   ]
+  },
+  {
+   "id": "B020-023",
+   "duan": 15,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "祖，道神",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-024",
+   "duan": 15,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "好遠遊，死道路，故祀以爲道神",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-025",
+   "duan": 15,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "以求道路之福也",
+   "lei": "祭祀",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-026",
+   "duan": 16,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "道陽出滯，祈福祥焉",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上丁"
+   ]
+  },
+  {
+   "id": "B020-027",
+   "duan": 17,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "之日，並復祀先祖也",
+   "lei": "祭祀",
+   "zhu": true,
+   "tiaojian": [
+    "日名:上丁"
+   ]
+  },
+  {
+   "id": "B020-028",
+   "duan": 17,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "祈，求也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-029",
+   "duan": 18,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "又以上亥，祠先穡",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上亥"
+   ]
+  },
+  {
+   "id": "B020-030",
+   "duan": 19,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "先穡，謂先農之徒，始造稼穡者也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-031",
+   "duan": 20,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "以祈豐年",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上亥"
+   ]
+  },
+  {
+   "id": "B020-032",
+   "duan": 20,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "上除若十五日，合諸膏、小草續命丸、注藥及馬舌下散",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上除",
+    "日序:15"
+   ]
+  },
+  {
+   "id": "B020-033",
+   "duan": 20,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "農事未起，命成童以上",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "时机:農事未起"
+   ]
+  },
+  {
+   "id": "B020-034",
+   "duan": 21,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "謂年十五以上至二十",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-035",
+   "duan": 22,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "入大學，學《五經》，師法求備，勿讀書傳",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "时机:農事未起"
+   ]
+  },
+  {
+   "id": "B020-036",
+   "duan": 22,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "研凍釋，命幼童",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "物候:研凍釋"
+   ]
+  },
+  {
+   "id": "B020-037",
+   "duan": 23,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "謂九歲以上，十四以下也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-038",
+   "duan": 24,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "入小學，學書篇章",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "物候:研凍釋"
+   ]
+  },
+  {
+   "id": "B020-039",
+   "duan": 25,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "謂六甲、九九、《急就》、《三蒼》之屬",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-040",
+   "duan": 26,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "命女紅趣織布",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-041",
+   "duan": 26,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "自朔曁晦",
+   "lei": "体例",
+   "zhu": false,
+   "tiaojian": [
+    "区间:朔至晦"
+   ]
+  },
+  {
+   "id": "B020-042",
+   "duan": 27,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "曁，及",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-043",
+   "duan": 28,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可移諸樹︰竹、漆、桐、梓、松、柏、雜木",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": [
+    "区间:朔至晦"
+   ]
+  },
+  {
+   "id": "B020-044",
+   "duan": 28,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "唯有果實者，及望而止",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": [
+    "日序:15"
+   ]
+  },
+  {
+   "id": "B020-045",
+   "duan": 29,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "望謂十五也；過十五日，果少實也",
+   "lei": "树艺",
+   "zhu": true,
+   "tiaojian": [
+    "日序:15"
+   ]
+  },
+  {
+   "id": "B020-046",
+   "duan": 30,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "雨水中，地氣上騰，土長冒橛",
+   "lei": "物候",
+   "zhu": false,
+   "tiaojian": [
+    "节气:雨水中"
+   ]
+  },
+  {
+   "id": "B020-047",
+   "duan": 31,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "橛，弋也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-048",
+   "duan": 31,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "二尺橛于地，令地出二寸",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-049",
+   "duan": 31,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "正月冰解，土墳起，沒橛之也",
+   "lei": "物候",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-050",
+   "duan": 32,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "陳根可拔",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:雨水中"
+   ]
+  },
+  {
+   "id": "B020-051",
+   "duan": 33,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "此周雒京師之法",
+   "lei": "体例",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-052",
+   "duan": 33,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "其冀州遠郡，各以其寒暑早晏，不拘于此也",
+   "lei": "体例",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-053",
+   "duan": 34,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "急𦸜彊土黑壚之田",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:雨水中"
+   ]
+  },
+  {
+   "id": "B020-054",
+   "duan": 34,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可種春麥、螕豆，盡二月止",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "区间:正月至二月"
+   ]
+  },
+  {
+   "id": "B020-055",
+   "duan": 34,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可種瓜",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-056",
+   "duan": 35,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "種瓜宜用戊辰日",
+   "lei": "园圃",
+   "zhu": true,
+   "tiaojian": [
+    "干支:戊辰"
+   ]
+  },
+  {
+   "id": "B020-057",
+   "duan": 36,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "瓠、芥、葵、䪥、大小葱",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-058",
+   "duan": 37,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "夏葱曰小，冬葱曰大",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-059",
+   "duan": 38,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "蓼、蘇、牧㝛子及雜蒜",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-060",
+   "duan": 39,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "亦可種此二物，皆不如秋",
+   "lei": "园圃",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-061",
+   "duan": 40,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可菹芋",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-062",
+   "duan": 40,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可別䪥、芥",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-063",
+   "duan": 40,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "糞田、疇",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-064",
+   "duan": 41,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "疇，麻田也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-065",
+   "duan": 42,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "上辛，掃除韭畦中枯葉",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上辛"
+   ]
+  },
+  {
+   "id": "B020-066",
+   "duan": 42,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "是月，盡二月，可拔㓢樹木",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": [
+    "区间:正月至二月"
+   ]
+  },
+  {
+   "id": "B020-067",
+   "duan": 42,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "命典饋釀春酒，必躬親絜敬",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-068",
+   "duan": 42,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "以供夏至、至初伏之祀",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至",
+    "节日:初伏"
+   ]
+  },
+  {
+   "id": "B020-069",
+   "duan": 42,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可作諸醬︰上旬□豆，中旬煮之",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "区间:上旬、中旬"
+   ]
+  },
+  {
+   "id": "B020-070",
+   "duan": 42,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "以碎豆作「末都」",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-071",
+   "duan": 43,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "「末都」者，醬屬也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-072",
+   "duan": 44,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "至六、七月之交，分以藏瓜",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "区间:六七月之交"
+   ]
+  },
+  {
+   "id": "B020-073",
+   "duan": 44,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可以作魚醬、宍醬、清醬",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-074",
+   "duan": 44,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "以終季夏，不可以伐竹木，必生蠹蟲",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": [
+    "区间:正月至六月"
+   ]
+  },
+  {
+   "id": "B020-075",
+   "duan": 45,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "其月無壬子日，以上旬伐之，雖春夏不蠹",
+   "lei": "树艺",
+   "zhu": true,
+   "tiaojian": [
+    "干支:壬子",
+    "区间:上旬"
+   ]
+  },
+  {
+   "id": "B020-076",
+   "duan": 45,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "猶有剖析開解之害，又犯時令，非急無伐",
+   "lei": "树艺",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-077",
+   "duan": 46,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "收白犬，可及肝、血",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-078",
+   "duan": 47,
+   "yue": "正月",
+   "yue_no": 1,
+   "yuanwen": "可以合注藥",
+   "lei": "医药",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-079",
+   "duan": 49,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "祠太社之日，薦韭、卵于祖禰",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:社日"
+   ]
+  },
+  {
+   "id": "B020-080",
+   "duan": 49,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "前期齊、饌、掃滌，如正祀焉",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:社日"
+   ]
+  },
+  {
+   "id": "B020-081",
+   "duan": 49,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "其夕又案家薄，饌祠具，厥明于冢上薦之",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:社日次日"
+   ]
+  },
+  {
+   "id": "B020-082",
+   "duan": 49,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "良日，若有君命他急，筮擇冢",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "日名:良日",
+    "日名:筮择"
+   ]
+  },
+  {
+   "id": "B020-083",
+   "duan": 49,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "元日，可結㛰",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": [
+    "日名:元日"
+   ]
+  },
+  {
+   "id": "B020-084",
+   "duan": 49,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "順陽習射，以備不虞",
+   "lei": "防务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-085",
+   "duan": 50,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "虞，度也；度，猶意",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-086",
+   "duan": 50,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "以備寇賊不意之變",
+   "lei": "防务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-087",
+   "duan": 51,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "陰凍畢澤，可菑美田緩土及河渚小處",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:陰凍畢澤"
+   ]
+  },
+  {
+   "id": "B020-088",
+   "duan": 52,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "勸農使者氾勝之法",
+   "lei": "体例",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-089",
+   "duan": 53,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "可種稙",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-090",
+   "duan": 54,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "美田欲稠，密田欲稀",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-091",
+   "duan": 55,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "大豆、苴麻",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-092",
+   "duan": 56,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "麻之有實者爲苴也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-093",
+   "duan": 57,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "苴麻，麻之有蘊者，茡麻是也；一名黂",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-094",
+   "duan": 57,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "擣治作燭，不作麻",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-095",
+   "duan": 58,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "胡麻",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-096",
+   "duan": 58,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "春分中，雷且發聲，先後各五日，寢別外內",
+   "lei": "起居",
+   "zhu": false,
+   "tiaojian": [
+    "节气:春分前后各五日"
+   ]
+  },
+  {
+   "id": "B020-097",
+   "duan": 59,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "雷且發聲，有不戒其容止者，生子不備",
+   "lei": "起居",
+   "zhu": true,
+   "tiaojian": [
+    "节气:春分"
+   ]
+  },
+  {
+   "id": "B020-098",
+   "duan": 60,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "蠶事未起，命縫人浣冬衣，徹複爲袷",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": [
+    "时机:蠶事未起"
+   ]
+  },
+  {
+   "id": "B020-099",
+   "duan": 60,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "其有贏帛，遂爲秋製",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-100",
+   "duan": 61,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "凡浣故帛，用灰汁則色黃而且脆",
+   "lei": "家务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-101",
+   "duan": 61,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "擣小豆爲末，下絹簁，投湯中以洗之",
+   "lei": "家务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-102",
+   "duan": 62,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "榆莢成，及青收，乾以爲旨蓄",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": [
+    "物候:榆莢成"
+   ]
+  },
+  {
+   "id": "B020-103",
+   "duan": 63,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "旨，美；蓄，積也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-104",
+   "duan": 63,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "司部收青莢，小蒸，曝之，至冬至以釀羹，滑香宜養老",
+   "lei": "饮食",
+   "zhu": true,
+   "tiaojian": [
+    "节气:冬至"
+   ]
+  },
+  {
+   "id": "B020-105",
+   "duan": 64,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "色變白，將落，可收爲𨡭",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "物候:將落"
+   ]
+  },
+  {
+   "id": "B020-106",
+   "duan": 65,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "音牢",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-107",
+   "duan": 66,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "醬、䤅",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-108",
+   "duan": 67,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "音須",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-109",
+   "duan": 68,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "醬。",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-110",
+   "duan": 69,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "皆榆醬者",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-111",
+   "duan": 70,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "隨節早晏，勿失其適",
+   "lei": "体例",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-112",
+   "duan": 70,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "是月，盡三",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": [
+    "区间:二月至三月"
+   ]
+  },
+  {
+   "id": "B020-113",
+   "duan": 70,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "可掩樹樹枝",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": [
+    "区间:二月至三月"
+   ]
+  },
+  {
+   "id": "B020-114",
+   "duan": 71,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "中，令生，二歲以上，可移種之",
+   "lei": "树艺",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-115",
+   "duan": 72,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "可種地黃",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-116",
+   "duan": 72,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "及采桃花、茜",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-117",
+   "duan": 73,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "茜，染絳草也，音倩",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-118",
+   "duan": 74,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "及括樓、土瓜根",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-119",
+   "duan": 74,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "其濱山可采烏頭、天雄、天門冬、朮",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-120",
+   "duan": 74,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "可糶粟、黍、大小豆、麻子",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-121",
+   "duan": 74,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "收薪炭",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-122",
+   "duan": 75,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "炭聚之下碎末，令棄之",
+   "lei": "家务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-123",
+   "duan": 75,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "丸如雞子",
+   "lei": "家务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-124",
+   "duan": 75,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "堅實耐久，踰炭十倍",
+   "lei": "家务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-125",
+   "duan": 76,
+   "yue": "二月",
+   "yue_no": 2,
+   "yuanwen": "玄鳥巢，刻塗牆",
+   "lei": "营造",
+   "zhu": false,
+   "tiaojian": [
+    "物候:玄鳥巢"
+   ]
+  },
+  {
+   "id": "B020-126",
+   "duan": 78,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "三日，可種瓜",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "日序:3"
+   ]
+  },
+  {
+   "id": "B020-127",
+   "duan": 78,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "是日以及上除，可采艾、烏韭、瞿麥、柳絮",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:3",
+    "日名:上除"
+   ]
+  },
+  {
+   "id": "B020-128",
+   "duan": 79,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "柳絮，止",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-129",
+   "duan": 80,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "清明節，命蠶妾治蠶室，塗隟穴，具槌、㭙、薄、籠",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": [
+    "节气:清明节"
+   ]
+  },
+  {
+   "id": "B020-130",
+   "duan": 80,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "節後十日，封生薑，至立夏後芽出，可種之",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "节气:清明后十日",
+    "节气:立夏后"
+   ]
+  },
+  {
+   "id": "B020-131",
+   "duan": 80,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "穀雨中，蠶畢生，乃同婦子，以懃其事",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": [
+    "节气:谷雨中"
+   ]
+  },
+  {
+   "id": "B020-132",
+   "duan": 80,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "無或務他，以亂本業；有不順命，罰之無疑",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-133",
+   "duan": 80,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "杏華盛，可𦸜沙白輕土之田",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:杏華盛"
+   ]
+  },
+  {
+   "id": "B020-134",
+   "duan": 81,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "杏華如何，可耕白沙也",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": [
+    "物候:杏華"
+   ]
+  },
+  {
+   "id": "B020-135",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "時雨降，可種秔稻",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:時雨降"
+   ]
+  },
+  {
+   "id": "B020-136",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "及稙",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:時雨降"
+   ]
+  },
+  {
+   "id": "B020-137",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "苴麻、胡豆、胡麻；別小葱",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:時雨降"
+   ]
+  },
+  {
+   "id": "B020-138",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "昏參夕，桑椹赤",
+   "lei": "物候",
+   "zhu": false,
+   "tiaojian": [
+    "物候:桑椹赤"
+   ]
+  },
+  {
+   "id": "B020-139",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "可種大豆",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:桑椹赤"
+   ]
+  },
+  {
+   "id": "B020-140",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "謂之上時",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-141",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "榆莢落，可種藍",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:榆莢落"
+   ]
+  },
+  {
+   "id": "B020-142",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "冬穀或盡，椹、麥未熟，乃順陽布德，振贍",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": [
+    "时机:冬穀或盡"
+   ]
+  },
+  {
+   "id": "B020-143",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "匱乏，務先九族，自親者始",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-144",
+   "duan": 82,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "家無或蘊財",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-145",
+   "duan": 83,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "蘊，積",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-146",
+   "duan": 84,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "忍人之窮；無或利名，罄家繼富",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-147",
+   "duan": 85,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "罄，竭也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-148",
+   "duan": 86,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "度入爲出，處厥中焉",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-149",
+   "duan": 86,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "農事尚閑，可利溝瀆，葺治牆、屋，以待雨",
+   "lei": "营造",
+   "zhu": false,
+   "tiaojian": [
+    "时机:農事尚閑"
+   ]
+  },
+  {
+   "id": "B020-150",
+   "duan": 86,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "繕修門戶，警設守備",
+   "lei": "防务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-151",
+   "duan": 86,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "禦春飢草竊之寇",
+   "lei": "防务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-152",
+   "duan": 86,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "自是月，盡夏至，煖氣將盛，日烈暵",
+   "lei": "物候",
+   "zhu": false,
+   "tiaojian": [
+    "区间:三月至夏至"
+   ]
+  },
+  {
+   "id": "B020-153",
+   "duan": 87,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "暵，燥也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-154",
+   "duan": 88,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "利以柒油，作諸日煎藥",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "区间:三月至夏至"
+   ]
+  },
+  {
+   "id": "B020-155",
+   "duan": 88,
+   "yue": "三月",
+   "yue_no": 3,
+   "yuanwen": "可糶黍，買布",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-156",
+   "duan": 90,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "立夏節後，蠶",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": [
+    "节气:立夏节后"
+   ]
+  },
+  {
+   "id": "B020-157",
+   "duan": 90,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "食，可種生薑",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "节气:立夏节后"
+   ]
+  },
+  {
+   "id": "B020-158",
+   "duan": 90,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "取鮦子作醬",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-159",
+   "duan": 90,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "蠶入蔟，時雨降，可種黍禾",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:時雨降"
+   ]
+  },
+  {
+   "id": "B020-160",
+   "duan": 91,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "黍之秫熟者，一名穄也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-161",
+   "duan": 91,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "嚴輯在三月",
+   "lei": "体例",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-162",
+   "duan": 92,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "謂之上時",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-163",
+   "duan": 92,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "及大小豆",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-164",
+   "duan": 93,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "美田欲稀，薄田欲稠",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-165",
+   "duan": 94,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "胡麻",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-166",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "是月四日，可作䤈、醬",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:4"
+   ]
+  },
+  {
+   "id": "B020-167",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "趣繰，剖綿",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-168",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "具機杼，敬經絡",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-169",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "收無菁及芥、亭歷、冬葵、莨菪子",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-170",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "布穀鳴，收小蒜",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "物候:布穀鳴"
+   ]
+  },
+  {
+   "id": "B020-171",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "草始茂，可燒灰",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": [
+    "物候:草始茂"
+   ]
+  },
+  {
+   "id": "B020-172",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "可作棗糒，以御賓客",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-173",
+   "duan": 95,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "可糴𪍿",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-174",
+   "duan": 96,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "大麥之無皮毛者曰𪍿也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-175",
+   "duan": 97,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "及大麥",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-176",
+   "duan": 97,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "收弊絮",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-177",
+   "duan": 97,
+   "yue": "四月",
+   "yue_no": 4,
+   "yuanwen": "別小葱",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-178",
+   "duan": 99,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "芒種節後，陽氣始虧，陰慝將萌",
+   "lei": "物候",
+   "zhu": false,
+   "tiaojian": [
+    "节气:芒种节后"
+   ]
+  },
+  {
+   "id": "B020-179",
+   "duan": 100,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "慝，惡也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-180",
+   "duan": 100,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "故謂之慝",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-181",
+   "duan": 100,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "夏至《姤",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": [
+    "节气:夏至"
+   ]
+  },
+  {
+   "id": "B020-182",
+   "duan": 100,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "陰起于初，溼氣升而靈蟲生矣",
+   "lei": "物候",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-183",
+   "duan": 101,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "煖氣始盛，蟲、蠹並興",
+   "lei": "物候",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-184",
+   "duan": 101,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "乃施角弓、弩，解其徽、絃",
+   "lei": "器用",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-185",
+   "duan": 101,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "張竹木弓、弩，施其",
+   "lei": "器用",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-186",
+   "duan": 101,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "以灰藏旃、裘、毛毳之物及箭羽",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-187",
+   "duan": 101,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "油衣，勿襞藏",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-188",
+   "duan": 102,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "相黏",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-189",
+   "duan": 103,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "是月五日，可作酢",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:5"
+   ]
+  },
+  {
+   "id": "B020-190",
+   "duan": 103,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "合止利黃連丸、霍亂丸",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:5"
+   ]
+  },
+  {
+   "id": "B020-191",
+   "duan": 103,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "采葸耳",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:5"
+   ]
+  },
+  {
+   "id": "B020-192",
+   "duan": 103,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "取蟾諸",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:5"
+   ]
+  },
+  {
+   "id": "B020-193",
+   "duan": 104,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "蟾諸，京師謂之蝦蟇，北州謂之去甫，或謂苦蠪",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-194",
+   "duan": 104,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "可以合惡疽創",
+   "lei": "医药",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-195",
+   "duan": 105,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "以合創藥",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-196",
+   "duan": 105,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "及東行螻蛄",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-197",
+   "duan": 106,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "螻蛄，有刺",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-198",
+   "duan": 106,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "去刺，治產婦難，兒衣不出",
+   "lei": "医药",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-199",
+   "duan": 107,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "夏至之日，薦麥、魚于祖禰，厥明祠冢",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:夏至日",
+    "节日:夏至次日"
+   ]
+  },
+  {
+   "id": "B020-200",
+   "duan": 107,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "前期一日，饌具、齊、掃滌，如薦韭、卵",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "区间:祭前一日"
+   ]
+  },
+  {
+   "id": "B020-201",
+   "duan": 107,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "時雨降，可種胡麻",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "物候:時雨降"
+   ]
+  },
+  {
+   "id": "B020-202",
+   "duan": 107,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "各五日，可種禾及牡麻",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至前后各五日"
+   ]
+  },
+  {
+   "id": "B020-203",
+   "duan": 108,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "牡麻，青白，有華，無實，好肥理，兩頭銳而輕浮",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-204",
+   "duan": 108,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "一名爲枲也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-205",
+   "duan": 109,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "先後各二日，可種黍",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至前后各二日"
+   ]
+  },
+  {
+   "id": "B020-206",
+   "duan": 110,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "蟲食李者黍貴也",
+   "lei": "物候",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-207",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "可別稻及藍，盡至後二十日止",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至后二十日"
+   ]
+  },
+  {
+   "id": "B020-208",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "可菑麥田",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-209",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "刈蒭茭",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-210",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "麥旣入，多作糒，以供出入之糧",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-211",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "淋雨將降，儲米穀薪炭，以備道路陷淖不通",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": [
+    "物候:淋雨將降"
+   ]
+  },
+  {
+   "id": "B020-212",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "陰陽爭，血氣散，先後日至各五日，寢別外內",
+   "lei": "起居",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至前后各五日"
+   ]
+  },
+  {
+   "id": "B020-213",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "陰氣入藏腹中，塞不能化膩，先後日至各十日，薄滋味，毋多食肥醲",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至前后各十日"
+   ]
+  },
+  {
+   "id": "B020-214",
+   "duan": 111,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "距立秋，毋食煮餅及水溲餅",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": [
+    "区间:夏至至立秋",
+    "节气:立秋"
+   ]
+  },
+  {
+   "id": "B020-215",
+   "duan": 112,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "夏日飲水時，此二餅得水，卽堅强難消",
+   "lei": "饮食",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-216",
+   "duan": 112,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "不幸便爲宿食，作傷寒矣",
+   "lei": "饮食",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-217",
+   "duan": 112,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "唯酒溲餅入水卽爛",
+   "lei": "饮食",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-218",
+   "duan": 113,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "可作𨡭醬及醢醬",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-219",
+   "duan": 113,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "糶大小豆、胡麻",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-220",
+   "duan": 113,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "糴𪍿麥、大小麥",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-221",
+   "duan": 113,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "收敝絮及布帛",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-222",
+   "duan": 113,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "日至後，可糴䴸𪌯",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": [
+    "节气:夏至后"
+   ]
+  },
+  {
+   "id": "B020-223",
+   "duan": 114,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "䴸，音敷。𪌯，音摷",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-224",
+   "duan": 115,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "暴乾，置甖",
+   "lei": "畜牧",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-225",
+   "duan": 115,
+   "yue": "五月",
+   "yue_no": 5,
+   "yuanwen": "中，密封塗之，則不生蟲，至冬可以養馬",
+   "lei": "畜牧",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-226",
+   "duan": 117,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "初伏，薦麥、瓜于祖禰",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:初伏"
+   ]
+  },
+  {
+   "id": "B020-227",
+   "duan": 117,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "齊、饌、掃滌，如薦麥、魚",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:初伏"
+   ]
+  },
+  {
+   "id": "B020-228",
+   "duan": 117,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "是月也，趣耘耡",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-229",
+   "duan": 117,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "毋失時",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-230",
+   "duan": 117,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "命女紅織縑縳",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-231",
+   "duan": 118,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "《詩》云︰「八月載績。」績，織也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-232",
+   "duan": 118,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "云周八月，今六月也",
+   "lei": "体例",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-233",
+   "duan": 118,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "縳，音篆",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-234",
+   "duan": 118,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "紗縠之屬也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-235",
+   "duan": 119,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "是月六日，可種葵",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "日序:6"
+   ]
+  },
+  {
+   "id": "B020-236",
+   "duan": 119,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "中伏後，可種冬葵，可種蕪菁",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "节日:中伏后"
+   ]
+  },
+  {
+   "id": "B020-237",
+   "duan": 120,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "至十月可收也",
+   "lei": "园圃",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-238",
+   "duan": 121,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "冬藍",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-239",
+   "duan": 122,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "冬藍，木藍也；八月用染也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-240",
+   "duan": 123,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "小蒜；別大葱",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-241",
+   "duan": 123,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "可燒灰，染青、紺",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-242",
+   "duan": 124,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "古暗反",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-243",
+   "duan": 125,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "諸雜色",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-244",
+   "duan": 125,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "大暑中伏",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "节气:大暑中",
+    "节日:中伏"
+   ]
+  },
+  {
+   "id": "B020-245",
+   "duan": 125,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "可畜瓠，藏瓜，收芥子，盡七月止",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": [
+    "节日:中伏",
+    "区间:至七月"
+   ]
+  },
+  {
+   "id": "B020-246",
+   "duan": 125,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "是月二十日，可搗擇小麥磑之",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:20"
+   ]
+  },
+  {
+   "id": "B020-247",
+   "duan": 125,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "至二十八日溲，寢臥之下",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:28"
+   ]
+  },
+  {
+   "id": "B020-248",
+   "duan": 125,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "至七月七日，當以作麴",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:七月7"
+   ]
+  },
+  {
+   "id": "B020-249",
+   "duan": 126,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "起六反",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-250",
+   "duan": 126,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "凡臥寢之下十日；不能十日，六日、七日亦可",
+   "lei": "酿造",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-251",
+   "duan": 127,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "躬親絜",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-252",
+   "duan": 127,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "以供禋祀",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-253",
+   "duan": 128,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "禋，絜",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-254",
+   "duan": 129,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "一歲之用，隨家豐約，多少無常",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-255",
+   "duan": 129,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "可糶大豆",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-256",
+   "duan": 129,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "糴穬",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-257",
+   "duan": 129,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "小麥",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-258",
+   "duan": 129,
+   "yue": "六月",
+   "yue_no": 6,
+   "yuanwen": "收縑縳",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-259",
+   "duan": 131,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "四日，命治麴室，具薄、㭙、槌，取淨艾",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:4"
+   ]
+  },
+  {
+   "id": "B020-260",
+   "duan": 131,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "六日，饌治五䅽、磨具",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:6"
+   ]
+  },
+  {
+   "id": "B020-261",
+   "duan": 131,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "七日，遂作麴及磨",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日序:7"
+   ]
+  },
+  {
+   "id": "B020-262",
+   "duan": 131,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "是日也，可合藍丸及蜀柒丸",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:7"
+   ]
+  },
+  {
+   "id": "B020-263",
+   "duan": 131,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "曝經書及衣裳",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": [
+    "日序:7"
+   ]
+  },
+  {
+   "id": "B020-264",
+   "duan": 132,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "習俗然也",
+   "lei": "体例",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-265",
+   "duan": 133,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "作乾糗",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-266",
+   "duan": 133,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "采葸耳",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-267",
+   "duan": 134,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "葸耳，胡葸，子可作燭",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-268",
+   "duan": 135,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "可種蕪菁及芥、牧㝛、大小葱子、小蒜、胡葱",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-269",
+   "duan": 135,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "別䪥",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-270",
+   "duan": 135,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "藏韭菁",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-271",
+   "duan": 136,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "菁，韭葩也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-272",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "刈芻茭",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-273",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "麥田",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-274",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "收柏實",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-275",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "處暑中，向秋節，浣故製新，作袷薄，以備始涼",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": [
+    "节气:处暑中"
+   ]
+  },
+  {
+   "id": "B020-276",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "可糶大小",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-277",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "豆。糴麥",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-278",
+   "duan": 137,
+   "yue": "七月",
+   "yue_no": 7,
+   "yuanwen": "收縑練",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-279",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "筮擇月節後良日，祠歲時常所奉尊神",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节气:白露节后",
+    "日名:良日",
+    "日名:筮择"
+   ]
+  },
+  {
+   "id": "B020-280",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "前期七日，舉家毋到喪家及產乳家",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "区间:祭前七日"
+   ]
+  },
+  {
+   "id": "B020-281",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "長及執事者悉齊，案祠薄，掃滌，務加謹絜",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-282",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "日，薦黍、豚于祖禰",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:社日"
+   ]
+  },
+  {
+   "id": "B020-283",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "厥明祀冢，如薦麥、魚",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:社日次日"
+   ]
+  },
+  {
+   "id": "B020-284",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "暑小退，命幼童入小學，如正月焉",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "物候:暑小退"
+   ]
+  },
+  {
+   "id": "B020-285",
+   "duan": 139,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "涼風戒寒，趣練縑帛，染采色",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": [
+    "物候:涼風戒寒"
+   ]
+  },
+  {
+   "id": "B020-286",
+   "duan": 140,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "柘，染色黃赤，人君所貴",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-287",
+   "duan": 140,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "黃者，中尊。赤者，南方人君之所向也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-288",
+   "duan": 141,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "擘綿、治絮，制新、浣故",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-289",
+   "duan": 141,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "及韋履賤好，豫買以備隆冬粟烈之寒",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-290",
+   "duan": 141,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "是月八日，可采車前實、烏頭、天雄及王不留行",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:8"
+   ]
+  },
+  {
+   "id": "B020-291",
+   "duan": 141,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "是月也，可納婦",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-292",
+   "duan": 142,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "將子无怒，秋以爲期",
+   "lei": "家礼",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-293",
+   "duan": 143,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "可斷瓠作蓄",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-294",
+   "duan": 144,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "瓠中有白膚實，以養豬致肥",
+   "lei": "畜牧",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-295",
+   "duan": 144,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "其瓣，以作",
+   "lei": "家务",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-296",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "乾地黃，作末都",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-297",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "刈萑、葦",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-298",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "及芻茭",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-299",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "收韭菁，作擣韲",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-300",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "可乾葵",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-301",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "收豆藿",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-302",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "種大小蒜、芥、牧㝛",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-303",
+   "duan": 145,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "麥，得白露節，可種薄田",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:白露节"
+   ]
+  },
+  {
+   "id": "B020-304",
+   "duan": 146,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "麥者，陰稼也，忌以日中種之",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": [
+    "时辰:日中"
+   ]
+  },
+  {
+   "id": "B020-305",
+   "duan": 146,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "其道自然",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-306",
+   "duan": 146,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "若燒黍穰，則害",
+   "lei": "农耕",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-307",
+   "duan": 147,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "秋分，種中田；後十日，種美田",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": [
+    "节气:秋分",
+    "节气:秋分后十日"
+   ]
+  },
+  {
+   "id": "B020-308",
+   "duan": 147,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "唯𪍿，早晚無常",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-309",
+   "duan": 147,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "得涼燥，可上角弓、弩，繕治，檠正，縛徽絃，遂以習射",
+   "lei": "器用",
+   "zhu": false,
+   "tiaojian": [
+    "物候:得涼燥"
+   ]
+  },
+  {
+   "id": "B020-310",
+   "duan": 147,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "施竹木弓及弧",
+   "lei": "器用",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-311",
+   "duan": 148,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "木弓謂之弧，音孤也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-312",
+   "duan": 149,
+   "yue": "八月",
+   "yue_no": 8,
+   "yuanwen": "糶種麥及黍",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-313",
+   "duan": 151,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "治場圃，塗囷倉，修竇、窖",
+   "lei": "营造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-314",
+   "duan": 151,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "繕五兵，習戰射，以備寒凍窮戹之寇",
+   "lei": "防务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-315",
+   "duan": 151,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "存問九族孤、寡、老、病、不能自存者，分厚徹重，以救其寒",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-316",
+   "duan": 152,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "藏茈薑",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-317",
+   "duan": 153,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "生薑謂之茈薑",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-318",
+   "duan": 154,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "蘘荷",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-319",
+   "duan": 154,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "作葵菹、乾葵",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-320",
+   "duan": 155,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "其歲若溫，皆待十月",
+   "lei": "饮食",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-321",
+   "duan": 156,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "九日，可采菊華",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": [
+    "日序:9"
+   ]
+  },
+  {
+   "id": "B020-322",
+   "duan": 156,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "收枳實",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-323",
+   "duan": 156,
+   "yue": "九月",
+   "yue_no": 9,
+   "yuanwen": "《寶典》原缺九月一卷",
+   "lei": "体例",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-324",
+   "duan": 158,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "培築垣牆，塞向、墐戶",
+   "lei": "营造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-325",
+   "duan": 159,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "北出牖，謂之向也",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-326",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "趣納禾稼，毋或在野",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-327",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "可收蕪菁，藏瓜",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-328",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "上辛，命典饋漬麴",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": [
+    "日名:上辛"
+   ]
+  },
+  {
+   "id": "B020-329",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "釀冬酒",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-330",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "敬，以供冬至、臘、正、祖薦韭、卵",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节气:冬至",
+    "节日:臘日",
+    "节日:正日",
+    "节日:社日"
+   ]
+  },
+  {
+   "id": "B020-331",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "作脯腊，以供臘祀",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": [
+    "节日:臘日"
+   ]
+  },
+  {
+   "id": "B020-332",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "農事畢，命成童以上入大學，如正月焉",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "时机:農事畢"
+   ]
+  },
+  {
+   "id": "B020-333",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "五穀旣登，家儲蓄積，乃順時令，勅喪紀",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-334",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "則糾合宗人",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-335",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "以親疎貧富爲差，正心平斂，毋或踰越；務先自竭，以率不隨",
+   "lei": "赈恤",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-336",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "可別大葱",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-337",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "先冰凍，作涼餳，煮暴飴",
+   "lei": "饮食",
+   "zhu": false,
+   "tiaojian": [
+    "物候:先冰凍"
+   ]
+  },
+  {
+   "id": "B020-338",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "可析麻，趣績布縷",
+   "lei": "蚕织",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-339",
+   "duan": 160,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "作「白履」、「不借」",
+   "lei": "家务",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-340",
+   "duan": 161,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "草履之賤者曰不借",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-341",
+   "duan": 162,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "賣縑帛",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-342",
+   "duan": 162,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "弊絮。糴粟、大小豆、麻子。收括樓",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-343",
+   "duan": 163,
+   "yue": "十月",
+   "yue_no": 10,
+   "yuanwen": "以治蟲厲也",
+   "lei": "医药",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-344",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "冬至之日，薦黍、羔，先薦玄冥于井，以及祖禰",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:冬至日"
+   ]
+  },
+  {
+   "id": "B020-345",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "齊、饌、掃滌，如薦黍、豚",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:冬至日"
+   ]
+  },
+  {
+   "id": "B020-346",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "其進酒尊長，及脩刺賀君、師、耆老，如正月",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": [
+    "节日:冬至日"
+   ]
+  },
+  {
+   "id": "B020-347",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "陰陽爭，血氣散。先後日至各五日，寢別外內",
+   "lei": "起居",
+   "zhu": false,
+   "tiaojian": [
+    "节气:冬至前后各五日"
+   ]
+  },
+  {
+   "id": "B020-348",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "研水凍，命幼童讀《孝經》、《論語》、篇章",
+   "lei": "教育",
+   "zhu": false,
+   "tiaojian": [
+    "物候:研水凍"
+   ]
+  },
+  {
+   "id": "B020-349",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "乃以漸饌黍、稷、稻、粱諸供臘祀之具",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:臘日"
+   ]
+  },
+  {
+   "id": "B020-350",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "可釀醢",
+   "lei": "酿造",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-351",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "伐竹木",
+   "lei": "树艺",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-352",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "買白犬養之",
+   "lei": "畜牧",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-353",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "祖禰",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-354",
+   "duan": 165,
+   "yue": "十一月",
+   "yue_no": 11,
+   "yuanwen": "糴秔稻、粟米、大小豆、麻子",
+   "lei": "买卖",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-355",
+   "duan": 167,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "日，薦稻、雁",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:臘日"
+   ]
+  },
+  {
+   "id": "B020-356",
+   "duan": 167,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "前期五日殺豬。三日殺羊",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "区间:祭前五日、三日"
+   ]
+  },
+  {
+   "id": "B020-357",
+   "duan": 167,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "齊、饌、掃滌，遂臘先祖、五祀",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:臘日"
+   ]
+  },
+  {
+   "id": "B020-358",
+   "duan": 167,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "其明日，是謂小新歲，進酒降神",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:小新岁"
+   ]
+  },
+  {
+   "id": "B020-359",
+   "duan": 167,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "刺賀君、師、耆老，如正日",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": [
+    "节日:小新岁"
+   ]
+  },
+  {
+   "id": "B020-360",
+   "duan": 168,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "進椒酒，從小起",
+   "lei": "家礼",
+   "zhu": true,
+   "tiaojian": [
+    "节日:小新岁"
+   ]
+  },
+  {
+   "id": "B020-361",
+   "duan": 169,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "其明日，又祀，是謂蒸祭",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:蒸祭"
+   ]
+  },
+  {
+   "id": "B020-362",
+   "duan": 169,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "後三日，祀冢",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "区间:蒸祭后三日"
+   ]
+  },
+  {
+   "id": "B020-363",
+   "duan": 169,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "事畢，乃請召宗族、㛰姻、賓旅",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-364",
+   "duan": 170,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "旅，客",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-365",
+   "duan": 171,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "講好和禮，以篤恩紀；休農息役，惠必下浹",
+   "lei": "家礼",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-366",
+   "duan": 171,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "是月也，羣神頻行",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-367",
+   "duan": 172,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "頻行，並行",
+   "lei": "名物",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-368",
+   "duan": 173,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "大蜡禮興",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-369",
+   "duan": 173,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "乃冢祠",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-370",
+   "duan": 173,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "君、師、九族、友朋，以崇愼行終不背之義",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-371",
+   "duan": 173,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "遂合耦田器，養耕牛，選任田者，以俟農事之起",
+   "lei": "农耕",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-372",
+   "duan": 173,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "去豬盍車骨",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-373",
+   "duan": 174,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "後三歲可合創膏藥",
+   "lei": "医药",
+   "zhu": true,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-374",
+   "duan": 175,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "及臘時祠炙逢",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": [
+    "节日:臘日"
+   ]
+  },
+  {
+   "id": "B020-375",
+   "duan": 176,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "燒飲，治刺入宍中",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-376",
+   "duan": 176,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "及樹瓜田中四角，去䗣蟲",
+   "lei": "园圃",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-377",
+   "duan": 176,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "瓜中蟲，謂之䗣；音胡監反",
+   "lei": "名物",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-378",
+   "duan": 177,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "東門磔白雞頭",
+   "lei": "祭祀",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-379",
+   "duan": 178,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "可以合注藥",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-380",
+   "duan": 179,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "求牛膽，合少小藥",
+   "lei": "医药",
+   "zhu": false,
+   "tiaojian": []
+  },
+  {
+   "id": "B020-381",
+   "duan": 180,
+   "yue": "十二月",
+   "yue_no": 12,
+   "yuanwen": "《四民月令》畢",
+   "lei": "体例",
+   "zhu": false,
+   "tiaojian": []
+  }
+ ],
+ "duan": [
+  {
+   "duan": 1,
+   "yue": "正月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 2,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 15,
+   "notes": 0,
+   "items": [
+    "B020-001",
+    "B020-002"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 3,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 5,
+   "notes": 0,
+   "items": [
+    "B020-003"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 4,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 5,
+   "notes": 0,
+   "items": [
+    "B020-004"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 5,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-005"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 6,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 16,
+   "notes": 0,
+   "items": [
+    "B020-006"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 7,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 27,
+   "notes": 0,
+   "items": [
+    "B020-007",
+    "B020-008"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 8,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 66,
+   "notes": 1,
+   "items": [
+    "B020-009",
+    "B020-010"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 9,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 12,
+   "notes": 0,
+   "items": [
+    "B020-011"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 10,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 19,
+   "notes": 0,
+   "items": [
+    "B020-012"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 11,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 78,
+   "notes": 2,
+   "items": [
+    "B020-013",
+    "B020-014",
+    "B020-015",
+    "B020-016"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 12,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 40,
+   "notes": 0,
+   "items": [
+    "B020-017",
+    "B020-018"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 13,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 16,
+   "notes": 0,
+   "items": [
+    "B020-019",
+    "B020-020"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 14,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 31,
+   "notes": 1,
+   "items": [
+    "B020-021",
+    "B020-022"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 15,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 53,
+   "notes": 0,
+   "items": [
+    "B020-023",
+    "B020-024",
+    "B020-025"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 16,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 31,
+   "notes": 1,
+   "items": [
+    "B020-026"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 17,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 42,
+   "notes": 2,
+   "items": [
+    "B020-027",
+    "B020-028"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 18,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 9,
+   "notes": 0,
+   "items": [
+    "B020-029"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 19,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 16,
+   "notes": 0,
+   "items": [
+    "B020-030"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 20,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 40,
+   "notes": 0,
+   "items": [
+    "B020-031",
+    "B020-032",
+    "B020-033"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 21,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 29,
+   "notes": 1,
+   "items": [
+    "B020-034"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 22,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 27,
+   "notes": 0,
+   "items": [
+    "B020-035",
+    "B020-036"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 23,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 35,
+   "notes": 1,
+   "items": [
+    "B020-037"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 24,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 9,
+   "notes": 0,
+   "items": [
+    "B020-038"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 25,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 34,
+   "notes": 1,
+   "items": [
+    "B020-039"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 26,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 12,
+   "notes": 0,
+   "items": [
+    "B020-040",
+    "B020-041"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 27,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 4,
+   "notes": 0,
+   "items": [
+    "B020-042"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 28,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 47,
+   "notes": 1,
+   "items": [
+    "B020-043",
+    "B020-044"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 29,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 16,
+   "notes": 0,
+   "items": [
+    "B020-045"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 30,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 14,
+   "notes": 0,
+   "items": [
+    "B020-046"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 31,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 49,
+   "notes": 1,
+   "items": [
+    "B020-047",
+    "B020-048",
+    "B020-049"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 32,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 5,
+   "notes": 0,
+   "items": [
+    "B020-050"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 33,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 30,
+   "notes": 1,
+   "items": [
+    "B020-051",
+    "B020-052"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 34,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 53,
+   "notes": 2,
+   "items": [
+    "B020-053",
+    "B020-054",
+    "B020-055"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 35,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 25,
+   "notes": 1,
+   "items": [
+    "B020-056"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 36,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 12,
+   "notes": 0,
+   "items": [
+    "B020-057"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 37,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-058"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 38,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 11,
+   "notes": 0,
+   "items": [
+    "B020-059"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 39,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 20,
+   "notes": 1,
+   "items": [
+    "B020-060"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 40,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 30,
+   "notes": 1,
+   "items": [
+    "B020-061",
+    "B020-062",
+    "B020-063"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 41,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 6,
+   "notes": 0,
+   "items": [
+    "B020-064"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 42,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 83,
+   "notes": 1,
+   "items": [
+    "B020-065",
+    "B020-066",
+    "B020-067",
+    "B020-068",
+    "B020-069",
+    "B020-070"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 43,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-071"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 44,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 82,
+   "notes": 2,
+   "items": [
+    "B020-072",
+    "B020-073",
+    "B020-074"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 45,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 51,
+   "notes": 1,
+   "items": [
+    "B020-075",
+    "B020-076"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 46,
+   "yue": "正月",
+   "kind": "正文",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-077"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 47,
+   "yue": "正月",
+   "kind": "注",
+   "zishu": 31,
+   "notes": 1,
+   "items": [
+    "B020-078"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 48,
+   "yue": "二月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 49,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 125,
+   "notes": 3,
+   "items": [
+    "B020-079",
+    "B020-080",
+    "B020-081",
+    "B020-082",
+    "B020-083",
+    "B020-084"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 50,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 19,
+   "notes": 0,
+   "items": [
+    "B020-085",
+    "B020-086"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 51,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 17,
+   "notes": 0,
+   "items": [
+    "B020-087"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 52,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 9,
+   "notes": 0,
+   "items": [
+    "B020-088"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 53,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 16,
+   "notes": 1,
+   "items": [
+    "B020-089"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 54,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 18,
+   "notes": 1,
+   "items": [
+    "B020-090"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 55,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 6,
+   "notes": 0,
+   "items": [
+    "B020-091"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 56,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 20,
+   "notes": 1,
+   "items": [
+    "B020-092"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 57,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 52,
+   "notes": 1,
+   "items": [
+    "B020-093",
+    "B020-094"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 58,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 23,
+   "notes": 0,
+   "items": [
+    "B020-095",
+    "B020-096"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 59,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 26,
+   "notes": 0,
+   "items": [
+    "B020-097"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 60,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 27,
+   "notes": 0,
+   "items": [
+    "B020-098",
+    "B020-099"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 61,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 51,
+   "notes": 1,
+   "items": [
+    "B020-100",
+    "B020-101"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 62,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 18,
+   "notes": 0,
+   "items": [
+    "B020-102"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 63,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 73,
+   "notes": 1,
+   "items": [
+    "B020-103",
+    "B020-104"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 64,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 11,
+   "notes": 0,
+   "items": [
+    "B020-105"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 65,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 3,
+   "notes": 0,
+   "items": [
+    "B020-106"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 66,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 3,
+   "notes": 0,
+   "items": [
+    "B020-107"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 67,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 3,
+   "notes": 0,
+   "items": [
+    "B020-108"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 68,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 2,
+   "notes": 0,
+   "items": [
+    "B020-109"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 69,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 5,
+   "notes": 0,
+   "items": [
+    "B020-110"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 70,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 64,
+   "notes": 2,
+   "items": [
+    "B020-111",
+    "B020-112",
+    "B020-113"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 71,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 48,
+   "notes": 1,
+   "items": [
+    "B020-114"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 72,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 11,
+   "notes": 0,
+   "items": [
+    "B020-115",
+    "B020-116"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 73,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-117"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 74,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 61,
+   "notes": 1,
+   "items": [
+    "B020-118",
+    "B020-119",
+    "B020-120",
+    "B020-121"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 75,
+   "yue": "二月",
+   "kind": "注",
+   "zishu": 66,
+   "notes": 1,
+   "items": [
+    "B020-122",
+    "B020-123",
+    "B020-124"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 76,
+   "yue": "二月",
+   "kind": "正文",
+   "zishu": 16,
+   "notes": 1,
+   "items": [
+    "B020-125"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 77,
+   "yue": "三月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 78,
+   "yue": "三月",
+   "kind": "正文",
+   "zishu": 30,
+   "notes": 0,
+   "items": [
+    "B020-126",
+    "B020-127"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 79,
+   "yue": "三月",
+   "kind": "注",
+   "zishu": 19,
+   "notes": 1,
+   "items": [
+    "B020-128"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 80,
+   "yue": "三月",
+   "kind": "正文",
+   "zishu": 99,
+   "notes": 0,
+   "items": [
+    "B020-129",
+    "B020-130",
+    "B020-131",
+    "B020-132",
+    "B020-133"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 81,
+   "yue": "三月",
+   "kind": "注",
+   "zishu": 59,
+   "notes": 1,
+   "items": [
+    "B020-134"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 82,
+   "yue": "三月",
+   "kind": "正文",
+   "zishu": 152,
+   "notes": 4,
+   "items": [
+    "B020-135",
+    "B020-136",
+    "B020-137",
+    "B020-138",
+    "B020-139",
+    "B020-140",
+    "B020-141",
+    "B020-142",
+    "B020-143",
+    "B020-144"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 83,
+   "yue": "三月",
+   "kind": "注",
+   "zishu": 4,
+   "notes": 0,
+   "items": [
+    "B020-145"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 84,
+   "yue": "三月",
+   "kind": "正文",
+   "zishu": 15,
+   "notes": 0,
+   "items": [
+    "B020-146"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 85,
+   "yue": "三月",
+   "kind": "注",
+   "zishu": 5,
+   "notes": 0,
+   "items": [
+    "B020-147"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 86,
+   "yue": "三月",
+   "kind": "正文",
+   "zishu": 79,
+   "notes": 1,
+   "items": [
+    "B020-148",
+    "B020-149",
+    "B020-150",
+    "B020-151",
+    "B020-152"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 87,
+   "yue": "三月",
+   "kind": "注",
+   "zishu": 5,
+   "notes": 0,
+   "items": [
+    "B020-153"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 88,
+   "yue": "三月",
+   "kind": "正文",
+   "zishu": 26,
+   "notes": 1,
+   "items": [
+    "B020-154",
+    "B020-155"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 89,
+   "yue": "四月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 90,
+   "yue": "四月",
+   "kind": "正文",
+   "zishu": 47,
+   "notes": 1,
+   "items": [
+    "B020-156",
+    "B020-157",
+    "B020-158",
+    "B020-159"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 91,
+   "yue": "四月",
+   "kind": "注",
+   "zishu": 193,
+   "notes": 1,
+   "items": [
+    "B020-160",
+    "B020-161"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 92,
+   "yue": "四月",
+   "kind": "正文",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-162",
+    "B020-163"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 93,
+   "yue": "四月",
+   "kind": "注",
+   "zishu": 18,
+   "notes": 1,
+   "items": [
+    "B020-164"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 94,
+   "yue": "四月",
+   "kind": "正文",
+   "zishu": 3,
+   "notes": 0,
+   "items": [
+    "B020-165"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 95,
+   "yue": "四月",
+   "kind": "正文",
+   "zishu": 120,
+   "notes": 2,
+   "items": [
+    "B020-166",
+    "B020-167",
+    "B020-168",
+    "B020-169",
+    "B020-170",
+    "B020-171",
+    "B020-172",
+    "B020-173"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 96,
+   "yue": "四月",
+   "kind": "注",
+   "zishu": 11,
+   "notes": 0,
+   "items": [
+    "B020-174"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 97,
+   "yue": "四月",
+   "kind": "正文",
+   "zishu": 20,
+   "notes": 1,
+   "items": [
+    "B020-175",
+    "B020-176",
+    "B020-177"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 98,
+   "yue": "五月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 99,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 34,
+   "notes": 1,
+   "items": [
+    "B020-178"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 100,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 59,
+   "notes": 2,
+   "items": [
+    "B020-179",
+    "B020-180",
+    "B020-181",
+    "B020-182"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 101,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 111,
+   "notes": 2,
+   "items": [
+    "B020-183",
+    "B020-184",
+    "B020-185",
+    "B020-186",
+    "B020-187"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 102,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 34,
+   "notes": 2,
+   "items": [
+    "B020-188"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 103,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 48,
+   "notes": 1,
+   "items": [
+    "B020-189",
+    "B020-190",
+    "B020-191",
+    "B020-192"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 104,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 123,
+   "notes": 2,
+   "items": [
+    "B020-193",
+    "B020-194"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 105,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 15,
+   "notes": 0,
+   "items": [
+    "B020-195",
+    "B020-196"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 106,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 34,
+   "notes": 1,
+   "items": [
+    "B020-197",
+    "B020-198"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 107,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 87,
+   "notes": 2,
+   "items": [
+    "B020-199",
+    "B020-200",
+    "B020-201",
+    "B020-202"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 108,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 54,
+   "notes": 1,
+   "items": [
+    "B020-203",
+    "B020-204"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 109,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-205"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 110,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 16,
+   "notes": 1,
+   "items": [
+    "B020-206"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 111,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 168,
+   "notes": 2,
+   "items": [
+    "B020-207",
+    "B020-208",
+    "B020-209",
+    "B020-210",
+    "B020-211",
+    "B020-212",
+    "B020-213",
+    "B020-214"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 112,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 122,
+   "notes": 3,
+   "items": [
+    "B020-215",
+    "B020-216",
+    "B020-217"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 113,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 59,
+   "notes": 1,
+   "items": [
+    "B020-218",
+    "B020-219",
+    "B020-220",
+    "B020-221",
+    "B020-222"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 114,
+   "yue": "五月",
+   "kind": "注",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-223"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 115,
+   "yue": "五月",
+   "kind": "正文",
+   "zishu": 48,
+   "notes": 2,
+   "items": [
+    "B020-224",
+    "B020-225"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 116,
+   "yue": "六月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 117,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 58,
+   "notes": 1,
+   "items": [
+    "B020-226",
+    "B020-227",
+    "B020-228",
+    "B020-229",
+    "B020-230"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 118,
+   "yue": "六月",
+   "kind": "注",
+   "zishu": 71,
+   "notes": 2,
+   "items": [
+    "B020-231",
+    "B020-232",
+    "B020-233",
+    "B020-234"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 119,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 23,
+   "notes": 0,
+   "items": [
+    "B020-235",
+    "B020-236"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 120,
+   "yue": "六月",
+   "kind": "注",
+   "zishu": 15,
+   "notes": 1,
+   "items": [
+    "B020-237"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 121,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 3,
+   "notes": 0,
+   "items": [
+    "B020-238"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 122,
+   "yue": "六月",
+   "kind": "注",
+   "zishu": 21,
+   "notes": 1,
+   "items": [
+    "B020-239"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 123,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 15,
+   "notes": 0,
+   "items": [
+    "B020-240",
+    "B020-241"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 124,
+   "yue": "六月",
+   "kind": "注",
+   "zishu": 4,
+   "notes": 0,
+   "items": [
+    "B020-242"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 125,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 101,
+   "notes": 3,
+   "items": [
+    "B020-243",
+    "B020-244",
+    "B020-245",
+    "B020-246",
+    "B020-247",
+    "B020-248"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 126,
+   "yue": "六月",
+   "kind": "注",
+   "zishu": 25,
+   "notes": 0,
+   "items": [
+    "B020-249",
+    "B020-250"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 127,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 37,
+   "notes": 1,
+   "items": [
+    "B020-251",
+    "B020-252"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 128,
+   "yue": "六月",
+   "kind": "注",
+   "zishu": 4,
+   "notes": 0,
+   "items": [
+    "B020-253"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 129,
+   "yue": "六月",
+   "kind": "正文",
+   "zishu": 47,
+   "notes": 2,
+   "items": [
+    "B020-254",
+    "B020-255",
+    "B020-256",
+    "B020-257",
+    "B020-258"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 130,
+   "yue": "七月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 131,
+   "yue": "七月",
+   "kind": "正文",
+   "zishu": 62,
+   "notes": 0,
+   "items": [
+    "B020-259",
+    "B020-260",
+    "B020-261",
+    "B020-262",
+    "B020-263"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 132,
+   "yue": "七月",
+   "kind": "注",
+   "zishu": 15,
+   "notes": 1,
+   "items": [
+    "B020-264"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 133,
+   "yue": "七月",
+   "kind": "正文",
+   "zishu": 25,
+   "notes": 1,
+   "items": [
+    "B020-265",
+    "B020-266"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 134,
+   "yue": "七月",
+   "kind": "注",
+   "zishu": 11,
+   "notes": 0,
+   "items": [
+    "B020-267"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 135,
+   "yue": "七月",
+   "kind": "正文",
+   "zishu": 32,
+   "notes": 0,
+   "items": [
+    "B020-268",
+    "B020-269",
+    "B020-270"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 136,
+   "yue": "七月",
+   "kind": "注",
+   "zishu": 14,
+   "notes": 1,
+   "items": [
+    "B020-271"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 137,
+   "yue": "七月",
+   "kind": "正文",
+   "zishu": 87,
+   "notes": 3,
+   "items": [
+    "B020-272",
+    "B020-273",
+    "B020-274",
+    "B020-275",
+    "B020-276",
+    "B020-277",
+    "B020-278"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 138,
+   "yue": "八月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 139,
+   "yue": "八月",
+   "kind": "正文",
+   "zishu": 140,
+   "notes": 2,
+   "items": [
+    "B020-279",
+    "B020-280",
+    "B020-281",
+    "B020-282",
+    "B020-283",
+    "B020-284",
+    "B020-285"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 140,
+   "yue": "八月",
+   "kind": "注",
+   "zishu": 42,
+   "notes": 1,
+   "items": [
+    "B020-286",
+    "B020-287"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 141,
+   "yue": "八月",
+   "kind": "正文",
+   "zishu": 59,
+   "notes": 0,
+   "items": [
+    "B020-288",
+    "B020-289",
+    "B020-290",
+    "B020-291"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 142,
+   "yue": "八月",
+   "kind": "注",
+   "zishu": 17,
+   "notes": 0,
+   "items": [
+    "B020-292"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 143,
+   "yue": "八月",
+   "kind": "正文",
+   "zishu": 6,
+   "notes": 0,
+   "items": [
+    "B020-293"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 144,
+   "yue": "八月",
+   "kind": "注",
+   "zishu": 47,
+   "notes": 1,
+   "items": [
+    "B020-294",
+    "B020-295"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 145,
+   "yue": "八月",
+   "kind": "正文",
+   "zishu": 104,
+   "notes": 3,
+   "items": [
+    "B020-296",
+    "B020-297",
+    "B020-298",
+    "B020-299",
+    "B020-300",
+    "B020-301",
+    "B020-302",
+    "B020-303"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 146,
+   "yue": "八月",
+   "kind": "注",
+   "zishu": 65,
+   "notes": 1,
+   "items": [
+    "B020-304",
+    "B020-305",
+    "B020-306"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 147,
+   "yue": "八月",
+   "kind": "正文",
+   "zishu": 56,
+   "notes": 0,
+   "items": [
+    "B020-307",
+    "B020-308",
+    "B020-309",
+    "B020-310"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 148,
+   "yue": "八月",
+   "kind": "注",
+   "zishu": 10,
+   "notes": 0,
+   "items": [
+    "B020-311"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 149,
+   "yue": "八月",
+   "kind": "正文",
+   "zishu": 33,
+   "notes": 1,
+   "items": [
+    "B020-312"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 150,
+   "yue": "九月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 151,
+   "yue": "九月",
+   "kind": "正文",
+   "zishu": 69,
+   "notes": 1,
+   "items": [
+    "B020-313",
+    "B020-314",
+    "B020-315"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 152,
+   "yue": "九月",
+   "kind": "正文",
+   "zishu": 4,
+   "notes": 0,
+   "items": [
+    "B020-316"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 153,
+   "yue": "九月",
+   "kind": "注",
+   "zishu": 15,
+   "notes": 1,
+   "items": [
+    "B020-317"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 154,
+   "yue": "九月",
+   "kind": "正文",
+   "zishu": 25,
+   "notes": 1,
+   "items": [
+    "B020-318",
+    "B020-319"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 155,
+   "yue": "九月",
+   "kind": "注",
+   "zishu": 21,
+   "notes": 1,
+   "items": [
+    "B020-320"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 156,
+   "yue": "九月",
+   "kind": "正文",
+   "zishu": 73,
+   "notes": 2,
+   "items": [
+    "B020-321",
+    "B020-322",
+    "B020-323"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 157,
+   "yue": "十月",
+   "kind": "月名",
+   "zishu": 2,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 158,
+   "yue": "十月",
+   "kind": "正文",
+   "zishu": 14,
+   "notes": 0,
+   "items": [
+    "B020-324"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 159,
+   "yue": "十月",
+   "kind": "注",
+   "zishu": 9,
+   "notes": 0,
+   "items": [
+    "B020-325"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 160,
+   "yue": "十月",
+   "kind": "正文",
+   "zishu": 283,
+   "notes": 5,
+   "items": [
+    "B020-326",
+    "B020-327",
+    "B020-328",
+    "B020-329",
+    "B020-330",
+    "B020-331",
+    "B020-332",
+    "B020-333",
+    "B020-334",
+    "B020-335",
+    "B020-336",
+    "B020-337",
+    "B020-338",
+    "B020-339"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 161,
+   "yue": "十月",
+   "kind": "注",
+   "zishu": 9,
+   "notes": 0,
+   "items": [
+    "B020-340"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 162,
+   "yue": "十月",
+   "kind": "正文",
+   "zishu": 37,
+   "notes": 1,
+   "items": [
+    "B020-341",
+    "B020-342"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 163,
+   "yue": "十月",
+   "kind": "注",
+   "zishu": 14,
+   "notes": 1,
+   "items": [
+    "B020-343"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 164,
+   "yue": "十一月",
+   "kind": "月名",
+   "zishu": 3,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 165,
+   "yue": "十一月",
+   "kind": "正文",
+   "zishu": 193,
+   "notes": 3,
+   "items": [
+    "B020-344",
+    "B020-345",
+    "B020-346",
+    "B020-347",
+    "B020-348",
+    "B020-349",
+    "B020-350",
+    "B020-351",
+    "B020-352",
+    "B020-353",
+    "B020-354"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 166,
+   "yue": "十二月",
+   "kind": "月名",
+   "zishu": 3,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 167,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 114,
+   "notes": 3,
+   "items": [
+    "B020-355",
+    "B020-356",
+    "B020-357",
+    "B020-358",
+    "B020-359"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 168,
+   "yue": "十二月",
+   "kind": "注",
+   "zishu": 18,
+   "notes": 1,
+   "items": [
+    "B020-360"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 169,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 45,
+   "notes": 1,
+   "items": [
+    "B020-361",
+    "B020-362",
+    "B020-363"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 170,
+   "yue": "十二月",
+   "kind": "注",
+   "zishu": 4,
+   "notes": 0,
+   "items": [
+    "B020-364"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 171,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 29,
+   "notes": 0,
+   "items": [
+    "B020-365",
+    "B020-366"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 172,
+   "yue": "十二月",
+   "kind": "注",
+   "zishu": 6,
+   "notes": 0,
+   "items": [
+    "B020-367"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 173,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 90,
+   "notes": 3,
+   "items": [
+    "B020-368",
+    "B020-369",
+    "B020-370",
+    "B020-371",
+    "B020-372"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 174,
+   "yue": "十二月",
+   "kind": "注",
+   "zishu": 24,
+   "notes": 1,
+   "items": [
+    "B020-373"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 175,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 96,
+   "notes": 1,
+   "items": [
+    "B020-374"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 176,
+   "yue": "十二月",
+   "kind": "正文＋注",
+   "zishu": 34,
+   "notes": 0,
+   "items": [
+    "B020-375",
+    "B020-376",
+    "B020-377"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 177,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 7,
+   "notes": 0,
+   "items": [
+    "B020-378"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 178,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 6,
+   "notes": 0,
+   "items": [
+    "B020-379"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 179,
+   "yue": "十二月",
+   "kind": "正文",
+   "zishu": 18,
+   "notes": 1,
+   "items": [
+    "B020-380"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 180,
+   "yue": "十二月",
+   "kind": "末题",
+   "zishu": 7,
+   "notes": 0,
+   "items": [
+    "B020-381"
+   ],
+   "zhuangtai": "已录"
+  },
+  {
+   "duan": 181,
+   "yue": "十二月",
+   "kind": "空段",
+   "zishu": 0,
+   "notes": 0,
+   "items": [],
+   "zhuangtai": "空段"
+  }
+ ]
+}

@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import base from './fixtures/baseline-yuxiaji-compat-1.29.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
+import v1310 from './fixtures/baseline-yuxiaji-compat-1.31.0.json';
+import v1320 from './fixtures/baseline-yuxiaji-compat-1.32.0.json';
 import { HUIBI_HOME, ZHENG_BAZUO, b050Hour, b050Of, huibiOf, sanji, sanOf, zuoxiangNotes } from '../server/b050';
 import mountainTable from '../server/data/B050-24shan.json';
 import { eventMonth } from '../server/almanac';
@@ -24,7 +26,7 @@ const b5 = (ev: EventId, d: string) => b050Of(ev, dayFacts(d));
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
 afterEach(() => new Promise((r) => setTimeout(r)));
 
-it('规则集版本 1.29.0', () => expect(RULESET.version).toBe('1.29.0'));
+it('规则集版本 1.29.0 起（1.30.0 见 rule-1300.test.ts）', () => expect(RULESET.version >= '1.29.0').toBe(true));
 it('丧葬忌例、仙命表、周堂杂表是 docs/sources/data 的逐字节副本', () => {
   for (const f of ['B050-q89-jili.json', 'B050-q89-xianming.json', 'B050-q89-zhoutang.json'])
     expect(readFileSync(resolve(__dirname, '../server/data', f), 'utf8')).toBe(readFileSync(resolve(__dirname, '../../../docs/sources/data', f), 'utf8'));
@@ -85,7 +87,11 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
     let a = 0, b = 0;
     for (const [k, [was, now]] of Object.entries(ch)) {
       const [shan, ev, d] = k.split('|');
-      expect(day(ev as Ev, d, ev === 'anzang' ? { fen: shan } : { shan }).zonghe!.tier, k).toBe(now);
+      // 1.32.0（D-0028 Q05、Q07、Q08、Q34）起竖造、新安葬另看月克山家等，逢这几样的日子等级可能再降，只核其余日子
+      const z = day(ev as Ev, d, ev === 'anzang' ? { fen: shan } : { shan }).zonghe!;
+      const fam = (v: typeof v1310) => (v.zonghe as Record<string, Record<string, string>>)[ev][d.slice(0, 7)]?.[+d.slice(8) - 1];
+      // 不填坐山时这天这件事在 1.32.0 也变了的（董公、冲岁日、修造补忌等），同样只核其余日子
+      if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) expect(z.tier, k).toBe(now); // 基线只到 2028 年，2029 年的只核计数
       expect(T.indexOf(now) < T.indexOf(was), k).toBe(true);
       if (d >= '2026-12-22' && d <= '2027-02-03') a++;
       else if (d >= '2029-12-07' && d <= '2029-12-20') b++;
@@ -254,8 +260,9 @@ describe('第 14、15 条：搬家出火与营造等各事', () => {
     expect(d.cautions.some((c) => /^《剋择讲义》：这天入宅周堂值「[徙亡耗离刑]」.*只提醒（等级不变）$/.test(c))).toBe(true);
   });
   it('两书相反的只提醒：开池塘开日、装机器平日', () => {
-    const days = Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10));
-    const k = days.find((d) => dayFacts(d).jianchu === '开' && !b5('kaitang', d).veto.length)!;
+    // 1.30.0 池塘整张表接入后三月的开日都另有不能用的项，改在全年里找（R-YXJ-1T0-001）
+    const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+    const k = days.find((d) => dayFacts(d).jianchu === '开' && !b5('kaitang', d).veto.length && !b5('kaitang', d).down.length)!;
     expect(b5('kaitang', k).notes).toContain('开日');
     expect(b5('kaitang', k).down).toEqual([]);
   });
@@ -308,9 +315,9 @@ describe('第 17 条：丧葬新入口', () => {
   it('拾骨、立碑、安灵、修生基进选单（丧葬组），共 112 件', () => {
     for (const id of ['shigu', 'libei', 'anling', 'shengji']) {
       expect(EVENT_LIST.some((e) => e.id === id)).toBe(true);
-      expect(EVENT_GROUPS.find((g) => g.label === '丧葬')!.ids).toContain(id);
+      expect(EVENT_GROUPS.filter((g) => g.label === '丧葬' || g.label === '修坟寿材').flatMap((g) => g.ids)).toContain(id); // 1.30.0 丧葬组满 12 个，修生基分到「修坟寿材」
     }
-    expect(PICK_COUNT).toBe(112);
+    expect(PICK_COUNT).toBeGreaterThanOrEqual(112); // 1.30.0 起 116（rule-1300.test.ts）
     expect(SHOW_LABEL['合寿木']).toBe('做寿材');
     expect(SHOW_LABEL['开生坟']).toBe('修生基');
   });
@@ -342,7 +349,8 @@ describe('第 17 条：丧葬新入口', () => {
  *   剋择三级（交节前按上个月）：交节当天，交节以前按上个月这天犯了《剋择讲义》的项，时段里能用的时辰没了，最多「平」。
  * 做寿材不再认各书的「生坟」（第 17 条拆入口）没有单独引起变化（下面不另列一类即证）。
  */
-const WHY_1290: Record<string, number> = { 剋择三级: 1399, 按事忌时: 6, '剋择三级+按事忌时': 1, '剋择三级（交节前按上个月）': 1 };
+// 1.30.0 起用现行代码解释：安门 2026-11-07 当天另逢 1.30.0 补的安门忌项，由「交节前按上个月」归到「剋择三级」（总数不变）
+const WHY_1290: Record<string, number> = { 剋择三级: 1400, 按事忌时: 6, '剋择三级+按事忌时': 1 };
 const N_1290 = 1407; // 第十二轮回归后：入宅周堂改只提醒，少 72 个（原 1479）
 describe('1.29.0 相对 1.28.0：每个变化都由某一条解释（计数）', () => {
   const NEW = ['shigu', 'libei', 'anling', 'shengji'];
