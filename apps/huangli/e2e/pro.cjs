@@ -385,7 +385,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(await page.isChecked('label.pro-check:has-text("家用版") input'), '宝宝日课勾上家用版');
   // D-0023 第 15 点：没填生日先不列日子
   await page.locator('.pro-problems').getByText('请先填写宝宝生日').click();
-  assert(await page.locator('#pro-baby').evaluate((el) => document.activeElement === el), '未填生日仅提示一次，点击返回生日栏');
+  // 主线 27978240：触屏上日期框只翻过去、不聚焦（免得弹出选择轮盖住提示），所以查生日栏已滚进屏幕
+  assert(await page.locator('#pro-baby').evaluate((el) => { const r = el.getBoundingClientRect(); return document.activeElement === el || (r.top >= 0 && r.bottom <= innerHeight); }), '未填生日仅提示一次，点击返回生日栏');
   assert((await card(page, '满月酒').locator('.pro-cands li').count()) === 0, '宝宝日课没填生日不列候选');
   await field(page, '宝宝生日').fill('2027-02-10'); // 虚构；满月 2027-03-11，百日 2027-05-20
   await field(page, '从哪个月起').fill('2027-03');
