@@ -1,10 +1,10 @@
 """
-《解梦灵书》（台账编号待定）逐页渲染：校 sha256、页数 → 每 PDF 页（一页＝一个对开，右半叶先读）出
+《解梦灵书》（B101）逐页渲染：校 sha256、页数 → 每 PDF 页（一页＝一个对开，右半叶先读）出
   pNN.png    整页 1.6 倍（看版面）
   pNNR.png   右半叶 2.4 倍（先读）
   pNNL.png   左半叶 2.4 倍
   pNNRt/Rb/Lt/Lb.png  半叶上下两段 3.6 倍（小字、表格放大复看）
-  python -X utf8 -P -E docs/sources/scripts/待定-解梦灵书/render.py <《解梦灵书》.pdf> <输出目录>
+  python -X utf8 -P -E docs/sources/scripts/B101-解梦灵书/render.py <《解梦灵书》.pdf> <输出目录>
 图只放草稿区，不进 Git。
 """
 import hashlib, sys

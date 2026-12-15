@@ -1,6 +1,6 @@
 """
 《解梦灵书》中栏日表连看：把各半叶中栏横带按读序（每页先右半叶、后左半叶）上下拼成一张，便于逐格对读。
-  python -X utf8 -P -E docs/sources/scripts/待定-解梦灵书/montage.py <pdf> <输出.png> <页起> <页止> [y0=0.34] [y1=0.48] [倍数=2.6]
+  python -X utf8 -P -E docs/sources/scripts/B101-解梦灵书/montage.py <pdf> <输出.png> <页起> <页止> [y0=0.34] [y1=0.48] [倍数=2.6]
 每条横带左边留白写不出字，所以拼图顺序固定：pa R, pa L, pa+1 R, ……；读图时自上而下对应。
 图只放草稿区，不进 Git。
 """

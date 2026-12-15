@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
-"""《解梦灵书》（待定编号）机读数据生成。
+"""《解梦灵书》（B101）机读数据生成。
 
 AI 录入整理；创始人 2026-12-06 授权默认审定。
 
-输入：docs/sources/books/待定-解梦灵书/tr/pNN.txt（逐叶录文，pNN＝PDF 页，R＝右半叶先读，L＝左半叶）。
+输入：docs/sources/books/B101/tr/pNN.txt（逐叶录文，pNN＝PDF 页，R＝右半叶先读，L＝左半叶）。
 输出（docs/sources/data/）：
-  待定-解梦灵书-meng.json/.txt   卷一下栏七言梦象断语（按篇，逐句带页、行、上下）
-  待定-解梦灵书-tuti.json/.txt   卷一上栏图题（每半叶右题、左题）
-  待定-解梦灵书-zeri.json/.txt   卷一中栏与卷二上栏的择日表（逐月出行吉日等，逐格）
+  B101-meng.json/.txt   卷一下栏七言梦象断语（按篇，逐句带页、行、上下）
+  B101-tuti.json/.txt   卷一上栏图题（每半叶右题、左题）
+  B101-zeri.json/.txt   卷一中栏与卷二上栏的择日表（逐月出行吉日等，逐格）
 用法：python3 -X utf8 -P -E build.py [输出目录]（默认写入仓库 docs/sources/data/）
 """
 import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-TR = ROOT / 'docs/sources/books/待定-解梦灵书/tr'
+TR = ROOT / 'docs/sources/books/B101/tr'
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'docs/sources/data'
-PREFIX = '待定-解梦灵书'
+PREFIX = 'B101'
 SRC = '《解梦灵书》（留耕堂新刻，書林楊玉琳發行；京都大学近衞文庫本 8-80，PDF 63 页，sha256 c89c31cb…f8daca）'
 
 CN = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}
@@ -236,7 +236,7 @@ def main():
     meng, tuti = parse()
     zeri = [normalize(t) for t in ZERI]
     OUT.mkdir(parents=True, exist_ok=True)
-    head = {'source': SRC, 'note': 'AI 录入整理；创始人 2026-12-06 授权默认审定。逐叶录文见 docs/sources/books/待定-解梦灵书/tr/；〔X?〕为存疑字，doubt 列出。'}
+    head = {'source': SRC, 'note': 'AI 录入整理；创始人 2026-12-06 授权默认审定。逐叶录文见 docs/sources/books/B101/tr/；〔X?〕为存疑字，doubt 列出。'}
     files = {
         'meng': ({**head, 'fields': {'pian': '篇序', 'pianName': '篇名', 'page': 'PDF 页＋半叶', 'col': '下栏行', 'pos': '上/下句', 'ju': '原句（存疑字已取推定读）', 'doubt': '存疑字'}, 'count': len(meng), 'entries': meng}, txt_meng(meng)),
         'tuti': ({**head, 'count': len(tuti), 'entries': tuti}, txt_tuti(tuti)),

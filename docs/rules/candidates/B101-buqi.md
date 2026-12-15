@@ -1,15 +1,15 @@
-# 《解梦灵书》（待定编号）对照现行判定（S7，2026-12-14）
+# 《解梦灵书》（B101）对照现行判定（S7，2026-12-14）
 
 > AI 录入整理；创始人 2026-12-06 授权默认审定。整理：Claude，2026-12-14。只列候选，**不改代码**；确认后才改软件（CLAUDE.md 第四节）。
-> 现行规则集 1.29.0（`apps/huangli/server/yuxiaji.ts`）。本书表格机读见 `docs/sources/data/待定-解梦灵书-zeri.json`（49 张表），盘点见 [books/待定-解梦灵书.md](../../sources/books/待定-解梦灵书.md)。
+> 现行规则集 1.29.0（`apps/huangli/server/yuxiaji.ts`）。本书表格机读见 `docs/sources/data/B101-zeri.json`（49 张表），盘点见 [books/B101.md](../../sources/books/B101.md)。
 
 ## 口径
 
 - 影响天数一律逐日实算，2025-01-01 至 2028-12-31 共 1461 天：
   ```
-  cd apps/huangli && npx tsx ../../docs/sources/scripts/待定-解梦灵书/compare.ts
+  cd apps/huangli && npx tsx ../../docs/sources/scripts/B101-解梦灵书/compare.ts
   ```
-  输出存档：`docs/sources/books/待定-解梦灵书/compare-out.txt`。
+  输出存档：`docs/sources/books/B101/compare-out.txt`。
 - 两层都算：
   - 专项：`judge(事, 日)`，即《玉匣记》专项等级（忌／吉／上吉），下面主表「影响天数」一栏。
   - **综合等级**（App 用户看到的上吉／次吉／平／凶／大凶）：`server/zonghe.ts` 的 `zongheOf`（家庭不填资料），按每条「若采纳」的做法逐日重算，见「综合等级逐日重算」一节。时辰封顶「平」、剃胎头另判等 `almanac.ts` 的后处理两边同样作用，没有另算。

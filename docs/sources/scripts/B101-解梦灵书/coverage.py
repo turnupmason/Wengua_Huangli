@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""《解梦灵书》（待定编号）逐半叶覆盖表：读 books/待定-解梦灵书/tr/，写 books/待定-解梦灵书/覆盖表.md。
+"""《解梦灵书》（B101）逐半叶覆盖表：读 books/B101/tr/，写 books/B101/覆盖表.md。
 
 AI 录入整理；创始人 2026-12-06 授权默认审定。
 python3 -X utf8 -P -E coverage.py [输出文件]
@@ -9,10 +9,10 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-TR = ROOT / 'docs/sources/books/待定-解梦灵书/tr'
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'docs/sources/books/待定-解梦灵书/覆盖表.md'
+TR = ROOT / 'docs/sources/books/B101/tr'
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'docs/sources/books/B101/覆盖表.md'
 SEQ = ['p01'] + [f'p{i:02d}{x}' for i in range(2, 63) for x in 'RL'] + ['p63']
-ZERI = json.load(open(ROOT / 'docs/sources/data/待定-解梦灵书-zeri.json', encoding='utf8'))['tables']
+ZERI = json.load(open(ROOT / 'docs/sources/data/B101-zeri.json', encoding='utf8'))['tables']
 def tables_on(h):
     out = []
     for t in ZERI:
@@ -65,7 +65,7 @@ def summ(h, lines):
 def main():
     rows = [(h,) + summ(h, b) for h, b in halves()]
     L = ['# 《解梦灵书》逐半叶覆盖表（脚本生成，勿手改）', '',
-         '> AI 录入整理；创始人 2026-12-06 授权默认审定。由 `docs/sources/scripts/待定-解梦灵书/coverage.py` 从 `tr/` 录文生成。'
+         '> AI 录入整理；创始人 2026-12-06 授权默认审定。由 `docs/sources/scripts/B101-解梦灵书/coverage.py` 从 `tr/` 录文生成。'
          'PDF 每页是一个对开（右半叶先读、左半叶后读），p01、p63 为书衣整页。', '',
          '| 半叶 | 卷 | 内容 | 状态 |', '|---|---|---|---|']
     L += [f'| {h} | {j} | {c} | {s} |' for h, j, c, s in rows]

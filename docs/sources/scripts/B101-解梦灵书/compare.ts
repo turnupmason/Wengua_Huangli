@@ -1,10 +1,10 @@
 /**
- * 《解梦灵书》（待定编号）择日表与现行判定逐日比对，2025-01-01 至 2028-12-31。
+ * 《解梦灵书》（B101）择日表与现行判定逐日比对，2025-01-01 至 2028-12-31。
  * AI 录入整理；创始人 2026-12-06 授权默认审定。
  *
  * 用法（在 apps/huangli 下，用其 node_modules）：
- *   npx tsx ../../docs/sources/scripts/待定-解梦灵书/compare.ts [--json]
- * 读 docs/sources/data/待定-解梦灵书-zeri.json；判定调 server/yuxiaji.ts 的 judge（《玉匣记》专项，规则集现行版）。
+ *   npx tsx ../../docs/sources/scripts/B101-解梦灵书/compare.ts [--json]
+ * 读 docs/sources/data/B101-zeri.json；判定调 server/yuxiaji.ts 的 judge（《玉匣记》专项，规则集现行版）。
  * 月份：灵书「正月」等按节气月（DayFacts.monthNo）读，与现行 byMonth 表同；按农历日的表按农历月（|lunarMonth|）读。
  * 口径：A＝灵书列为吉日而现行判「忌」；B＝现行判吉（吉、上吉）而灵书不列；同吉＝两边都吉。
  */
@@ -15,7 +15,7 @@ import { zongheOf } from '../../../../apps/huangli/server/zonghe';
 import { TIERS, type ZongTier } from '../../../../apps/huangli/src/domain/almanacShared';
 
 const ROOT = resolve(__dirname, '../../../..');
-const Z = JSON.parse(readFileSync(resolve(ROOT, 'docs/sources/data/待定-解梦灵书-zeri.json'), 'utf8'));
+const Z = JSON.parse(readFileSync(resolve(ROOT, 'docs/sources/data/B101-zeri.json'), 'utf8'));
 const T = Object.fromEntries(Z.tables.map((t: { id: string }) => [t.id, t]));
 const M12 = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 

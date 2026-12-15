@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""《解梦灵书》（待定编号）自检。AI 录入整理；创始人 2026-12-06 授权默认审定。
+"""《解梦灵书》（B101）自检。AI 录入整理；创始人 2026-12-06 授权默认审定。
 
 python3 -X utf8 -P -E check.py   → 逐项打印 ✓/✗，有 ✗ 则退出码 1。
 已知的原书异刻（疑误表已核定）作为「已知例外」写死在本脚本里，不算失败；出现新的不合才报 ✗。
@@ -9,10 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
-TR = ROOT / 'docs/sources/books/待定-解梦灵书/tr'
+TR = ROOT / 'docs/sources/books/B101/tr'
 DATA = ROOT / 'docs/sources/data'
 KN = ROOT / 'docs/knowledge/minsu'
-P = '待定-解梦灵书'
+P = 'B101'
 GAN, ZHI = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
 JIAZI = [GAN[i % 10] + ZHI[i % 12] for i in range(60)]
 M12 = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
@@ -106,7 +106,7 @@ ok('論病圈：內外圈合为初一至三十、不重', sorted(zb_['內圈'] +
 
 # 7 与已收他书互核
 b097 = {e['ju'] for e in json.load(open(DATA / 'B097-zhougong.json', encoding='utf8'))['entries']}
-km = (KN / f'{P}-梦象.md').read_text(encoding='utf8')
+km = (KN / f'{P}-解梦灵书-梦象.md').read_text(encoding='utf8')
 m = re.search(r'\| 合计 \| 28 篇 \| \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|', km)
 ok('B097 互核：灵书句与 B097 同句＋近句过半', m and int(m.group(2)) + int(m.group(3)) > int(m.group(1)) / 2, m.group(0) if m else '')
 for ju in ['天光欲曉壽命吉', '笏破憂凶主不祥', '鴛鴦瓦落婦爭鬪', '毛扇忽持官事吉', '與人相斫主大吉', '酒麴必主枉屈事', '人砍頭腦中二名', '旌旗竟出主疾病', '鶴駕車主征代事', '人與釜者得拾金']:
@@ -127,13 +127,13 @@ with tempfile.TemporaryDirectory() as d:
     ok('build.py 复跑：6 个数据文件逐字节一致', same)
 with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable, '-X', 'utf8', '-P', '-E', str(HERE / 'knowledge.py'), d], check=True, capture_output=True)
-    same = all((Path(d) / f'{P}-{k}.md').read_bytes() == (KN / f'{P}-{k}.md').read_bytes() for k in ('梦象', '卷二杂占'))
+    same = all((Path(d) / f'{P}-解梦灵书-{k}.md').read_bytes() == (KN / f'{P}-解梦灵书-{k}.md').read_bytes() for k in ('梦象', '卷二杂占'))
     ok('knowledge.py 复跑：2 份知识库逐字节一致', same)
 
 with tempfile.TemporaryDirectory() as d:
     out = Path(d) / 'cov.md'
     subprocess.run([sys.executable, '-X', 'utf8', '-P', '-E', str(HERE / 'coverage.py'), str(out)], check=True, capture_output=True)
-    cov = ROOT / 'docs/sources/books/待定-解梦灵书/覆盖表.md'
+    cov = ROOT / 'docs/sources/books/B101/覆盖表.md'
     ok('coverage.py 复跑：覆盖表逐字节一致，124 项、漏页 0', out.read_bytes() == cov.read_bytes() and '合计 124 项' in cov.read_text(encoding='utf8') and '漏页 0' in cov.read_text(encoding='utf8'))
 
 print(f'\n共 {n} 项，失败 {len(fails)}' + (f'：{fails}' if fails else ''))

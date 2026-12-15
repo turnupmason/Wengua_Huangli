@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""《解梦灵书》（待定编号）知识库生成：docs/knowledge/minsu/待定-解梦灵书-梦象.md、-卷二杂占.md。
+"""《解梦灵书》（B101）知识库生成：docs/knowledge/minsu/B101-解梦灵书-梦象.md、-卷二杂占.md。
 
 AI 录入整理；创始人 2026-12-06 授权默认审定。
-先跑 build.py（生成 data/待定-解梦灵书-meng.json、-tuti.json），再跑本脚本：
+先跑 build.py（生成 data/B101-meng.json、-tuti.json），再跑本脚本：
   python3 -X utf8 -P -E knowledge.py [输出目录]
 与 B097《周公解梦》逐句对照：繁转简（借 B013 脚本的 t2s 表再补字）后取最相近的一句，
 同句＝完全相同，近句＝相似度≥0.70，其余记「无对应」。
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / 'docs/sources/scripts/B013-B008-B069等-鳌头考原乌兔'))
 from t2s import t2s as _t2s  # noqa: E402
 
-TR = ROOT / 'docs/sources/books/待定-解梦灵书/tr'
+TR = ROOT / 'docs/sources/books/B101/tr'
 DATA = ROOT / 'docs/sources/data'
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'docs/knowledge/minsu'
 MARK = 'AI 录入整理；创始人 2026-12-06 授权默认审定。'
@@ -34,8 +34,8 @@ EXTRA = ('魚鱼 雲云 遷迁 樹树 燒烧 懷怀 橋桥 飲饮 髮发 衆众 
 M2 = dict(p for p in (x for x in EXTRA.split()) if len(p) == 2)
 def t2s(s): return ''.join(M2.get(c, c) for c in _t2s(s))
 
-meng = json.load(open(DATA / '待定-解梦灵书-meng.json', encoding='utf8'))['entries']
-tuti = json.load(open(DATA / '待定-解梦灵书-tuti.json', encoding='utf8'))['entries']
+meng = json.load(open(DATA / 'B101-meng.json', encoding='utf8'))['entries']
+tuti = json.load(open(DATA / 'B101-tuti.json', encoding='utf8'))['entries']
 b097 = json.load(open(DATA / 'B097-zhougong.json', encoding='utf8'))['entries']
 B097_JU = [e['ju'] for e in b097]
 
@@ -51,12 +51,12 @@ for e in meng:
 # ---------------------------------------------------------------- 梦象.md
 def meng_md():
     L = [
-        '# 《解梦灵书》卷一 · 梦象断语与日梦图题（待定编号）',
+        '# B101《解梦灵书》卷一 · 梦象断语与日梦图题',
         '',
         f'> {MARK}整理：Claude，2026-12-14，逐叶看图录文（PDF p02L–p37R）。',
         '> 底本：留耕堂新刻《解夢靈書》（書林楊玉琳發行；卷端题「新鐫徽郡原板解夢全書」），京都大学近衞文庫藏本（8-80），PDF 63 页。'
-        '盘点与逐叶覆盖见 [docs/sources/books/待定-解梦灵书.md](../../sources/books/待定-解梦灵书.md)；逐叶录文 `docs/sources/books/待定-解梦灵书/tr/`；'
-        '机读 `docs/sources/data/待定-解梦灵书-meng.json`（每句带页、行、上下句、存疑字）与 `-tuti.json`。',
+        '盘点与逐叶覆盖见 [docs/sources/books/B101.md](../../sources/books/B101.md)；逐叶录文 `docs/sources/books/B101/tr/`；'
+        '机读 `docs/sources/data/B101-meng.json`（每句带页、行、上下句、存疑字）与 `-tuti.json`。',
         '> 清代坊刻，公有领域；全文照录。〔X?〕为字迹漫漶、按字形推读的字。',
         '> 用途：后续「解梦」功能的传统断语底本（与 B097《周公解梦》七言本同一系，可互校）；本卷择日表（中栏）另见 `-zeri.json` 与规则候选，不在此重复。',
         '',
@@ -130,12 +130,12 @@ def order():
 
 def juan2_md():
     H = halves()
-    L = ['# 《解梦灵书》卷二 · 杂占全录（待定编号）', '',
-         f'> {MARK}整理：Claude，2026-12-14，逐叶看图录文（PDF p37L–p62R）。底本同卷一（见 `待定-解梦灵书-梦象.md`）。',
+    L = ['# B101《解梦灵书》卷二 · 杂占全录', '',
+         f'> {MARK}整理：Claude，2026-12-14，逐叶看图录文（PDF p37L–p62R）。底本同卷一（见 `B101-解梦灵书-梦象.md`）。',
          '> 卷端题「新刻徽郡原板夢學全書卷之二　書林楊玉林繡梓」，卷末「新鍥徽郡原板夢學全書卷之二終」（p62R）；p62L 空白。',
          '> 本卷 p47L–p48R 一叶与 p57L–p58R 一叶装订互换，下文已按文义复原次序（见盘点「页码对应」）。〔X?〕为推读字；［符］为符图（未摹，只记位置与用法）。',
          '> 内容属占梦、禳解、杂占（燈花、鴉鳴、眼跳、耳熱、噴嚏、見怪）、病占、节候历法、天文杂占、符咒；与择日相关的嫁娶周堂、納婿周堂、債不日、上官出行指掌、亡人掌中訣、'
-         '求社日／梅雨／三伏／臘日等另录入 `data/待定-解梦灵书-zeri.json` 并对照现行规则（候选见 `docs/rules/candidates/待定-解梦灵书-buqi.md`）。', '',
+         '求社日／梅雨／三伏／臘日等另录入 `data/B101-zeri.json` 并对照现行规则（候选见 `docs/rules/candidates/B101-buqi.md`）。', '',
          '## 一、篇目索引（按复原次序）', '', '| 半叶 | 本半叶起首的标题 |', '|---|---|']
     seq = order()
     for h in seq:
@@ -169,8 +169,8 @@ def juan2_md():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     md, tot = meng_md()
-    (OUT / '待定-解梦灵书-梦象.md').write_text(md, encoding='utf8')
-    (OUT / '待定-解梦灵书-卷二杂占.md').write_text(juan2_md(), encoding='utf8')
+    (OUT / 'B101-解梦灵书-梦象.md').write_text(md, encoding='utf8')
+    (OUT / 'B101-解梦灵书-卷二杂占.md').write_text(juan2_md(), encoding='utf8')
     print(f"梦象 {tot['n']} 句（同 B097 {tot['同']}，近 {tot['近']}，未收 {tot['']}）；图题 {len(tuti)}；卷二 {len(order())} 半叶 -> {OUT}")
 
 if __name__ == '__main__':

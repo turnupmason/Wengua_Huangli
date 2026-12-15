@@ -1,6 +1,6 @@
 """
 《解梦灵书》裁图放大：读某页某半叶的一段横带（上栏图题、中栏日表、下栏梦象），看小字用。
-  python -X utf8 -P -E docs/sources/scripts/待定-解梦灵书/crop.py <pdf> <输出目录> <页起> <页止> <R|L|RL> <y0> <y1> [倍数=3]
+  python -X utf8 -P -E docs/sources/scripts/B101-解梦灵书/crop.py <pdf> <输出目录> <页起> <页止> <R|L|RL> <y0> <y1> [倍数=3]
   y0、y1 为页高比例（0–1）；半叶横向范围与 render.py 相同。输出 pNN{R|L}_{y0}-{y1}.png。
 例：中栏日表约在 0.33–0.50：crop.py 书.pdf out 2 37 RL 0.33 0.50
 图只放草稿区，不进 Git。
