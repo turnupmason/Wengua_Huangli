@@ -2,7 +2,7 @@
 # 用法：python -P zoom.py <pdf> <输出目录> <PDF页> <R|L> <上沿0-1> <下沿0-1> [倍率=3.5]
 # 例：python -P zoom.py 书.pdf out 120 R 0 0.5   → out/z120R_0.00-0.50.png（右半上半页）
 import sys, os
-import fitz
+import pymupdf as fitz
 
 pdf, out, n, half, y0, y1 = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4], float(sys.argv[5]), float(sys.argv[6])
 zoom = float(sys.argv[7]) if len(sys.argv) > 7 else 3.5
