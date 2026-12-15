@@ -70,11 +70,15 @@ describe('按事看吉日专题页', () => {
     }
   });
 
-  it('每件可选的事都能出页，站点地图一页不少', () => {
-    const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
-    for (const e of shown) expect(zeriPage(`/zeri/${e.id}`, false, NOW).status).toBe(200);
+  // 一件事一条：整个 112 页放在一条里会长时间占住测试进程，机器忙时 vitest 报「Timeout calling onTaskUpdate」
+  const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
+  it.each(shown.map((e) => e.id))('%s 能出页', (id) => {
+    expect(zeriPage(`/zeri/${id}`, false, NOW).status).toBe(200);
+  });
+
+  it('站点地图一页不少', () => {
     const xml = zeriSitemap();
     expect((xml.match(/<loc>/g) ?? []).length).toBe(shown.length + 1);
     expect(xml).not.toContain('jiaoniu');
-  }, 120000);
+  });
 });
