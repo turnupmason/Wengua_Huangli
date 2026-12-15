@@ -1,9 +1,9 @@
 /**
  * 账号与会员：服务器的会员来源与到期、网页付款的套餐对应、会员锁打开开通页、登录（开发假账号）与已登录各状态。
  */
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { huangliOf, membershipOf, wenguaOf } from '../server/almanac';
-import { byProduct, HUANGLI_ENTITLEMENT, HUANGLI_OFFERING, isoDays } from '../src/services/store';
+import { byProduct, HUANGLI_ENTITLEMENT, HUANGLI_OFFERING, isoDays, purchaseProvider } from '../src/services/store';
 import { AccountSheet } from '../src/ui/AccountSheet';
 import { AlmanacLock } from '../src/ui/common';
 import type { CloudUser } from '../src/services/accounts';
@@ -167,6 +167,23 @@ describe('登录（开发预览的本机假账号）', () => {
 });
 
 describe('已登录：四种会员状态', () => {
+  // 创始人 2026-12-15：线上付了款，服务器没认成会员，开通页找不到「管理订阅」，取消不了。
+  it('付了款服务器还说免费：商店里有订阅就给「管理订阅」；没有就不给', async () => {
+    const p = purchaseProvider as unknown as Record<string, unknown>;
+    p.manage = vi.fn(async () => {});
+    p.manageable = async () => true;
+    try {
+      sheet(USER, ent('free'));
+      expect(await screen.findByRole('button', { name: '管理订阅' })).toBeTruthy();
+    } finally {
+      delete p.manage;
+      delete p.manageable;
+    }
+    cleanup();
+    sheet(USER, ent('free'));
+    await act(async () => {});
+    expect(screen.queryAllByRole('button', { name: '管理订阅' })).toHaveLength(0);
+  });
   it('免费：权益、包年包月、退出登录', () => {
     sheet(USER, ent('free'));
     expect(screen.getByText('jia')).toBeTruthy();

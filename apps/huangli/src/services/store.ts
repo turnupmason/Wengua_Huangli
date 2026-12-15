@@ -36,6 +36,8 @@ export interface PurchaseProvider {
   freeTrials?(): Promise<Partial<Record<HuangliProductId, number>>>;
   /** 打开 Stripe 的订阅管理页（换卡、取消）。 */
   manage?(): Promise<void>;
+  /** 这个账号在商店里有没有能管理的订阅（服务器没认成会员时也要能取消）。 */
+  manageable?(): Promise<boolean>;
 }
 
 /** 黄历 Offering 里的套餐 → 商品（套餐里 App Store 与 Stripe 的商品并列，Stripe 的 ID 是 price_…，所以按套餐认）。 */
@@ -144,6 +146,14 @@ const webStore: PurchaseProvider = {
       return out;
     } catch {
       return {};
+    }
+  },
+  async manageable() {
+    try {
+      const { purchases } = await ready();
+      return !!(await purchases.getCustomerInfo()).managementURL;
+    } catch {
+      return false;
     }
   },
   async manage() {

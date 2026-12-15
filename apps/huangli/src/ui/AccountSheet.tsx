@@ -336,8 +336,10 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   const [prices, setPrices] = useState<Partial<Record<HuangliProductId, string>>>({});
   const [trials, setTrials] = useState<Partial<Record<HuangliProductId, number>>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [manageable, setManageable] = useState(false);
   useEffect(() => {
     let live = true;
+    void store.manageable?.().then((m) => live && setManageable(m));
     void store.prices?.().then((p) => live && setPrices(p));
     void store.freeTrials?.().then((d) => live && setTrials(d));
     return () => {
@@ -452,7 +454,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
-        {member && detail?.source === 'huangli' && plan !== 'permanent' && store.manage && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
+        {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
+        {store.manage && (manageable || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
         <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
       </div>
 
