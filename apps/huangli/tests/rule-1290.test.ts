@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import base from './fixtures/baseline-yuxiaji-compat-1.29.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
+import v1310 from './fixtures/baseline-yuxiaji-compat-1.31.0.json';
+import v1320 from './fixtures/baseline-yuxiaji-compat-1.32.0.json';
 import { HUIBI_HOME, ZHENG_BAZUO, b050Hour, b050Of, huibiOf, sanji, sanOf, zuoxiangNotes } from '../server/b050';
 import mountainTable from '../server/data/B050-24shan.json';
 import { eventMonth } from '../server/almanac';
@@ -85,7 +87,11 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
     let a = 0, b = 0;
     for (const [k, [was, now]] of Object.entries(ch)) {
       const [shan, ev, d] = k.split('|');
-      expect(day(ev as Ev, d, ev === 'anzang' ? { fen: shan } : { shan }).zonghe!.tier, k).toBe(now);
+      // 1.32.0（D-0028 Q05、Q07、Q08、Q34）起竖造、新安葬另看月克山家等，逢这几样的日子等级可能再降，只核其余日子
+      const z = day(ev as Ev, d, ev === 'anzang' ? { fen: shan } : { shan }).zonghe!;
+      const fam = (v: typeof v1310) => (v.zonghe as Record<string, Record<string, string>>)[ev][d.slice(0, 7)]?.[+d.slice(8) - 1];
+      // 不填坐山时这天这件事在 1.32.0 也变了的（董公、冲岁日、修造补忌等），同样只核其余日子
+      if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) expect(z.tier, k).toBe(now); // 基线只到 2028 年，2029 年的只核计数
       expect(T.indexOf(now) < T.indexOf(was), k).toBe(true);
       if (d >= '2026-12-22' && d <= '2027-02-03') a++;
       else if (d >= '2029-12-07' && d <= '2029-12-20') b++;

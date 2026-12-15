@@ -174,21 +174,20 @@ const SRC: Partial<Record<EventId | 'gongde', JItem[]>> = {
 const GRP: Partial<Record<EventId, string>> = { caishouyi: 'caiyi', titai: 'titou', majiu: 'chulan', niulan: 'chulan', zhujuan: 'chulan', qinshe: 'chulan', yangzhan: 'chulan', xiufang: 'zhuangxiu', libei: 'anzang' };
 /**
  * 入灵厝瘟入日乙栏四月印「廿六」，照瘟出日减三推作「廿七」（D-0026 第 5 条）。
- * 造六畜椆刀砧冬三月：数据 2026-12-14 据下册疑误核定（books/B050/yiwu.md T05）改读「申、酉」，但改读会改建畜栏等级，
- * 未经创始人裁决前判定仍按 1.30.0 用的原印「午、酉」（数据更正不改等级；见 docs/rules/CHANGES.md 2026-12-14 数据更正）。
+ * 造六畜椆刀砧冬三月：1.32.0（D-0028 Q110 选 B）起照数据的核定读法「申、酉」判（books/B050/yiwu.md T05），不再钉原印「午、酉」。
  */
-const DAOZHEN_WINTER = { 9: '午 酉', 10: '午 酉', 11: '午 酉' };
 const FIX_CELL: Record<string, Record<number, string>> = {
   '入灵厝|瘟入日|1': { 3: '廿七' },
-  ...Object.fromEntries(['majiu', 'niulan', 'zhujuan', 'qinshe', 'yangzhan'].map((e) => [`${e}|刀砧|0`, DAOZHEN_WINTER])),
 };
 
 /** 表里名目合并：书中四离、四绝几页名目互换，日子相同，合成一条；真灭没、日月食各表写法不一。 */
 const norm = (n: string) => (/^四(离|绝)|^四绝离|^四离绝/.test(n) ? '四离四绝' : /^真灭没/.test(n) ? '真灭没' : /^(日月食|日食月食)/.test(n) ? '日月食' : /^(二至二分|二分二至|分至日)$/.test(n) ? '分至日' : n);
 const cellsOf = (v: string | string[] | undefined) => (v == null ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => x.split(/[\s/]+/)).filter((x) => x && !x.startsWith('○') && !x.startsWith('（')));
 function cellHit(it: JItem, f: DayFacts, col: number, tbl: string): boolean {
-  const fix = FIX_CELL[`${tbl}|${it.name}|${col}`]?.[m0(f)];
-  const xs = fix ? cellsOf(fix) : cellsOf(it.months?.[m0(f)]);
+  // 1.32.0（D-0028 Q87 选 B）：杨公忌是农历月日之忌（D-0019、各书一致），表里这一项按农历月取列——D-0025「农历日按节令月取」的例外
+  const mi = /^杨公忌/.test(it.name) ? Math.abs(f.lunarMonth) - 1 : m0(f);
+  const fix = FIX_CELL[`${tbl}|${it.name}|${col}`]?.[mi];
+  const xs = fix ? cellsOf(fix) : cellsOf(it.months?.[mi]);
   const chouOnly = /^丑日|^季月丑日/.test(it.grade); // 红纱「丑日大忌／丑日则凶／季月丑日方忌」：只季月丑日（正红纱）
   return xs.some((x) => {
     if (chouOnly && x !== '丑') return false;
@@ -457,7 +456,8 @@ const EXTRA: Partial<Record<EventId | 'gongde', Item[]>> = {
   dinghun: [{ name: '纳采周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => nacaiZt(f) === '杀', say: '纳采周堂值杀' }],
   anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」（凶位）：书说逢显星、曲星、传星或值日可制，没有就贴黄纸写「显曲传到此」；一个月约一半日子值凶，只提醒（等级不变）` }],
   yangzi: [
-    { name: '纳婿周堂值夫', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => naxuZt(f).zhi === '夫', say: '纳婿周堂值夫（入赘才论）' },
+    // 1.32.0（D-0028 Q105 选 B）：入口不分收养、入赘，值夫也只提醒，入赘的自己避开
+    { name: '纳婿周堂值夫', grade: ZT_CAP, san: '俗', act: 'note', hit: (f) => naxuZt(f).zhi === '夫', tip: () => '这天纳婿周堂值「夫」：书说入赘的忌这天（女家招婿进门），收养不论；入赘的请避开这天，只提醒（等级不变）' },
     { name: '纳婿周堂', grade: '少避', san: '制', hit: (f) => naxuZt(f).zhi !== '夫' && naxuZt(f).mark !== '○', tip: (f) => `这天纳婿周堂值「${naxuZt(f).zhi}」：书注「${naxuZt(f).zhu}」；入赘才论，只提醒（等级不变）` },
   ],
   // D-0025 第 7 条：祭祀拜神补天狗、游祸（《鳌头》原文已列，本书给逐月值），不能用；填了过世的人时改按做功德整表（下面 itemsOf）
@@ -698,6 +698,8 @@ export function b050Hour(event: EventId, dayGan: string, dayZhi: string, i: numb
   if (DIBING.has(event) && g === '庚') return `地兵时（五鼠遁见庚）：《剋择讲义》大忌${event === 'gaizang' || event === 'fuzang' ? '破土、修坟' : event === 'pingji' ? '动土平基' : '动土、破土'}`;
   if (TIANBING.has(event) && g === '丙') return `天兵时（五鼠遁见丙）：《剋择讲义》${event === 'rulian' ? '入殓忌，吉不能抵制' : '大忌竖柱上梁'}`;
   if (event === 'kaiye' && (g === '壬' || g === '癸')) return '截路空（五鼠遁见壬癸）：《剋择讲义》俗忌开市';
+  // 1.32.0（D-0028 Q92）：雷兵时与天兵、地兵同歌同法，书写「大忌修船」
+  if (event === 'zaochuan' && g === '戊') return '雷兵时（五鼠遁见戊）：《剋择讲义》大忌修船';
   if (event === 'xietu' && ZHI[(ZHI.indexOf(dayZhi) + 11) % 12] === ZHI[i]) return '天狗下食时（日支前一位）：《剋择讲义》谢土俗忌';
   return null;
 }

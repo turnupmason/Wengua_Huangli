@@ -6,7 +6,7 @@
  * 三类用事（Y2）：山重（营造工序，以坐山为体）、命重（人事，以本命为主；入宅、安床、作灶兼看坐山大凶）、通用、葬事（只忌祭主天克地冲）。
  * 输出三种项：veto（否决，综合等级封顶「凶」）、minor（降一等）、good（吉项，可升一等），另有 notes（只提醒）。
  */
-import { Solar } from 'lunar-javascript';
+import { LunarUtil, Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
 import { nianZibai, nvNotes, xingOf, type DayFacts } from './yuxiaji';
@@ -168,6 +168,52 @@ const YUE_SANSHA_EV = new Set<EventId>(['xiuzao', 'anzang']);
 const XIAOMIE: [number, number, string, string][] = [[3, 7, '庚', '坤'], [8, 12, '丁', '震'], [13, 17, '甲', '兑'], [18, 22, '辛', '乾'], [23, 27, '丙', '巽'], [28, 2, '乙', '艮']];
 const inSeg = (d: number, a: number, b: number) => (a <= b ? d >= a && d <= b : d >= a || d <= b);
 
+// ---- 1.32.0（D-0028 Q05–Q08、Q34）造葬坐山另看的几样（只管竖造、新安葬；修方、附葬祖坟不论）
+/** 洪範五行（《地理五诀》等五家五行表，B090）与山家墓运：墓支按洪範五行，干按年干五虎遁；金山墓在丑，冬至前按五鼠遁取丑。 */
+const HONGFAN: Record<string, string> = { 壬: '火', 子: '水', 癸: '土', 丑: '土', 艮: '木', 寅: '水', 甲: '水', 卯: '木', 乙: '火', 辰: '水', 巽: '水', 巳: '木', 丙: '火', 午: '火', 丁: '金', 未: '土', 坤: '土', 申: '水', 庚: '土', 酉: '金', 辛: '水', 戌: '水', 乾: '金', 亥: '金' };
+const MU_ZHI: Record<string, string> = { 水: '辰', 土: '辰', 木: '未', 火: '戌', 金: '丑' };
+const WUHU = '丙戊庚壬甲'; // 五虎遁：甲己年丙寅……
+const nayinWx = (gz: string) => ((LunarUtil as unknown as { NAYIN: Record<string, string> }).NAYIN[gz] ?? '').slice(-1);
+function muyun(shan: string, yearGan: string, dzAfter: boolean): string {
+  const m = MU_ZHI[HONGFAN[shan]];
+  const gi = GAN.indexOf(yearGan) % 5;
+  if (m === '丑' && !dzAfter) return GAN[(GAN.indexOf(WUSHU[gi]) + 1) % 10] + '丑';
+  return GAN[(GAN.indexOf(WUHU[gi]) + ((ZHI.indexOf(m) - 2 + 12) % 12)) % 10] + m;
+}
+/** 坐山被这根柱（月柱、日柱、时柱）的纳音所克：克山家墓运纳音。 */
+const keShanJia = (pillar: string, shan: string, yearGan: string, dzAfter: boolean) => KE[nayinWx(pillar)] === nayinWx(muyun(shan, yearGan, dzAfter));
+/** 吊替八煞（《铅弹子》）：各宫忌的干支。 */
+const BASHA: Record<string, string[]> = { 坎: ['戊辰', '戊戌'], 坤: ['乙卯'], 震: ['庚申'], 巽: ['辛酉'], 乾: ['壬午'], 兑: ['丁巳'], 艮: ['丙寅'], 离: ['己亥'] };
+/** 各消灭日段尤忌的干支（《铅弹子》，与 XIAOMIE 同序）。 */
+const XIAOMIE_YOU = ['庚子', '丁卯', '甲辰', '辛丑', '丙午', '乙卯'];
+const ZAOZANG = (event: EventId, ui?: EventId) => (event === 'xiuzao' || event === 'anzang') && ui !== 'xiufang' && ui !== 'fuzang';
+/** 九星中宫数的本宫（暗建）。 */
+const BENGONG = ['坎', '坤', '震', '巽', '中', '乾', '兑', '艮', '离'];
+// 只提醒的几样（Q09、Q11、Q12、Q19、Q70；《永吉通书》卷十二起例，B089-j12-shensha.json）
+/** 戊己杀（戊己都天）：按年干占的地支。 */
+const WUJI: Record<string, string> = { 甲: '辰巳', 乙: '寅卯子丑', 丙: '戌亥', 丁: '申酉', 戊: '午未', 己: '辰巳', 庚: '寅卯子丑', 辛: '戌亥', 壬: '申酉', 癸: '午未' };
+/** 正阴符：按天干占的卦。 */
+const YINFU: Record<string, string> = { 甲: '艮巽', 乙: '乾兑', 丙: '坤坎', 丁: '离', 戊: '震', 己: '艮巽', 庚: '乾兑', 辛: '坤坎', 壬: '离', 癸: '震' };
+/** 马前六害：按年支占的向（干）。 */
+const MAQIAN: Record<string, string> = { 子: '甲', 丑: '壬', 寅: '庚', 卯: '丙', 辰: '甲', 巳: '壬', 午: '庚', 未: '丙', 申: '甲', 酉: '壬', 戌: '庚', 亥: '丙' };
+/** 李广箭：八干山逢年、月、日支见刃。 */
+const LIGUANG: Record<string, string> = { 壬: '子午', 癸: '丑未', 甲: '卯酉', 乙: '辰戌', 丙: '子午', 丁: '丑未', 庚: '卯酉', 辛: '辰戌' };
+const SHAN24 = '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥';
+const LUOSHU = ['', '坎', '坤', '震', '巽', '中', '乾', '兑', '艮', '离'];
+/** 小儿杀：子寅辰午申戌年五起、其余九起，按节气月顺飞。 */
+const xiaoerGong = (f: DayFacts) => LUOSHU[((('子寅辰午申戌'.includes(f.yearZhi) ? 5 : 9) - 1 + (f.monthNo - 1)) % 9) + 1];
+const guaOf = (g: string) => [...g].map((x) => GUA_SHAN[x] ?? x);
+/** 时辰：新安葬时柱纳音克山家，竖造、新安葬时柱逢坐山八煞，判凶（日子等级不变）。i：子时 0 … 亥时 11。 */
+export function zaoZangHour(event: EventId, zhu: Zhu | undefined, f: DayFacts, i: number, ui?: EventId): string | null {
+  if (!ZAOZANG(event, ui)) return null;
+  const shan = event === 'anzang' ? zhu?.fen : zhu?.shan;
+  if (!shan || !SHAN_ZHI[shan]) return null;
+  const hp = GAN[(GAN.indexOf(WUSHU[GAN.indexOf(f.gan) % 5]) + i) % 10] + ZHI[i];
+  if (event === 'anzang' && keShanJia(hp, shan, f.yearGan, afterDongzhi(f.date, f))) return `这个时辰（${hp}）的纳音克坟的坐山，新安葬不用`;
+  if (BASHA[GONG[shan]].includes(hp)) return `这个时辰（${hp}）是${event === 'anzang' ? '坟' : '房子'}坐向的八煞，不用`;
+  return null;
+}
+
 /** 给在世的人做的丧葬事（D-0026 第 6 条）：做寿材、修生基。 */
 const LIVING = new Set<EventId>(['shoumu', 'shengji']);
 const JIAZI60 = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + ZHI[i % 12]);
@@ -203,7 +249,7 @@ function shoumuOf(event: EventId, gz: string, f: DayFacts): ['veto' | 'minor' | 
   return out;
 }
 /** 某日某事的相主扶山。ming：本命生年干支（婚嫁传女命）。 */
-export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, ming0?: string): XiangzhuResult {
+export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, ming0?: string, ui?: EventId): XiangzhuResult {
   const cls = classOf(event, zhu);
   // 1.27.0（D-0023 第 6 点）：丧事填了过世的人按过世的人看（wang）；只填主祭的人（gz）的，冲主祭只提醒
   // 1.30.0（D-0026 第 6 条）：做寿材、修生基是给在世的人做，按在世的那位（为谁办选的，没选按「我家」本人）算，不按过世的人（AI 推定，请创始人确认）
@@ -311,6 +357,32 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       if (chong(f.zhi, sz)) (ku ? r.notes : r.minor).push(`当日${f.zhi}日冲房子坐向（${shan}山）${ku ? '，这个坐向不甚忌冲' : ''}`);
       const xm = XIAOMIE.find(([a, b, g]) => inSeg(Math.abs(f.lunarDay), a, b) && g === f.gan);
       if (xm && NAJIA[xm[3]].includes(shan)) r.notes.push(`消灭日：${xm[3]}卦纳甲之山逢${f.gan}日（《铅弹子》，造房同忌）`);
+      // 1.32.0（D-0028）：竖造、新安葬坐山另看的几样
+      if (ZAOZANG(event, ui)) {
+        const dzA = afterDongzhi(date, f);
+        // Q05：月柱纳音克山家墓运纳音，降一等；Q06：日柱克只提醒
+        if (keShanJia(f.monthGanzhi, shan, f.yearGan, dzA)) r.minor.push(`月克山家（${f.monthGanzhi}月纳音克${shan}山）`);
+        else if (keShanJia(f.ganzhi, shan, f.yearGan, dzA)) r.notes.push(`日克山家（${f.ganzhi}日纳音克${shan}山）：只提醒`);
+        // Q07：竖造坐山逢年家五黄、暗建降一等；安葬只提醒
+        const yy = f.yearZhi === ZHI[(y - 4) % 12] ? y : y - 1;
+        const zs = STAR.indexOf(nianZibai(yy).star);
+        const wh = GONG[shan] === wuhuangGong(yy) ? '五黄' : zs !== 4 && GONG[shan] === BENGONG[zs] ? '暗建' : '';
+        if (wh) (event === 'xiuzao' ? r.minor : r.notes).push(`年家${wh}到坐山（${shan}山，${GONG[shan]}宫）${event === 'xiuzao' ? '' : '：安葬只提醒'}`);
+        // Q08：日家三煞到坐山降一等
+        const rs = YUE_SANSHA[Object.keys(YUE_SANSHA).find((k) => k.includes(f.zhi))!];
+        if (rs.includes(sz)) r.minor.push(`日家三煞到坐山（${f.zhi}日三煞在${rs}）`);
+        // Q34：消灭日尤忌干支、八山官鬼、吊替八煞归宫（日柱）——同一天几条只降一等
+        const q34 = [xm && NAJIA[xm[3]].includes(shan) && f.ganzhi === XIAOMIE_YOU[XIAOMIE.indexOf(xm)] && '消灭日尤忌',
+          BASHA[GONG[shan]].includes(f.ganzhi) && '八山官鬼', BASHA[GONG[shan]].includes(daoShan(f.ganzhi, shan)) && '吊替八煞归宫'].filter(Boolean);
+        if (q34.length) r.minor.push(`坐山忌日（${q34.join('、')}，${f.ganzhi}日）`);
+        // Q34：月柱逢八煞只提醒
+        if (BASHA[GONG[shan]].includes(f.monthGanzhi) || BASHA[GONG[shan]].includes(daoShan(f.monthGanzhi, shan))) r.notes.push(`坐山忌月（${f.monthGanzhi}月逢坐山八煞）：只提醒`);
+        // Q09、Q11、Q12、Q19、Q70：只提醒
+        const tip = [WUJI[f.yearGan].includes(sz) && '戊己杀', event === 'xiuzao' && xiaoerGong(f) === GONG[shan] && '小儿杀',
+          (guaOf(YINFU[f.monthGanzhi[0]]).includes(shan) || guaOf(YINFU[f.gan]).includes(shan)) && '正阴符（月、日）',
+          MAQIAN[f.yearZhi] === SHAN24[(SHAN24.indexOf(shan) + 12) % 24] && '马前六害占向', !!LIGUANG[shan] && [f.yearZhi, f.monthZhi, f.zhi].some((z) => LIGUANG[shan].includes(z)) && '李广箭'].filter(Boolean);
+        if (tip.length) r.notes.push(`坐山另有${tip.join('、')}：只提醒`);
+      }
       const before = r.good.length;
       // 山向喜三合，六合轻（同上）
       if (sanhe(sz, f.zhi)) [w] = [w + 2, r.good.push(`当日${f.zhi}日与房子坐向（${shan}山）三合`)];

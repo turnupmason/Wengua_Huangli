@@ -18,6 +18,8 @@ import { siZhuClash } from '../src/domain/pro';
 import { taishenMonthWarn } from '../src/domain/taishen';
 
 const b5 = (ev: EventId, d: string) => b050Of(ev, dayFacts(d));
+/** 杨公忌（正月十三……十二月十九），按月序取；1.31.0 忌例表按节令月取，1.32.0 起按农历月（D-0028 Q87）。 */
+const YG_SOLAR = [[13], [11], [9], [7], [5], [3], [1, 29], [27], [25], [23], [21], [19]];
 const has = (xs: string[], s: string) => xs.some((x) => x.includes(s));
 const all = (b: ReturnType<typeof b050Of>) => [...b.veto, ...b.down, ...b.notes, ...b.tips];
 /** 2025–2028 里第一个满足条件的日子。 */
@@ -25,7 +27,7 @@ const DAYS: DayFacts[] = [];
 for (let t = Date.UTC(2025, 0, 1); t < Date.UTC(2029, 0, 1); t += 864e5) DAYS.push(dayFacts(new Date(t).toISOString().slice(0, 10)));
 const find = (p: (f: DayFacts) => boolean) => DAYS.find(p)!;
 
-it('规则集版本 1.31.0', () => expect(RULESET.version).toBe('1.31.0'));
+it('规则集版本 1.31.0 起（1.32.0 见 rule-1320.test.ts）', () => expect(RULESET.version >= '1.31.0').toBe(true));
 it('上册忌例表三份是 docs/sources/data 的逐字节副本', () => {
   for (const f of ['B050-s1-jili.json', 'B050-s1-hunyin.json', 'B050-s2-jiaqu.json'])
     expect(readFileSync(resolve(__dirname, '../server/data', f), 'utf8')).toBe(readFileSync(resolve(__dirname, '../../../docs/sources/data', f), 'utf8'));
@@ -103,10 +105,12 @@ describe('第 2 条：周堂', () => {
     expect(nacaiZt(ok)).toBe('贵');
     expect(has(all(b050Of('dinghun', ok)), '纳采周堂')).toBe(false);
   });
-  it('纳婿周堂（收养入赘）大月初一值夫降一等，初二按姑；值翁、第等只提醒', () => {
+  // 1.32.0（D-0028 Q105 选 B）：值夫也改只提醒（原断言「值夫降一等」改为「值夫进提醒、不降」）
+  it('纳婿周堂（收养入赘）大月初一值夫，初二按姑；1.32.0 起都只提醒', () => {
     const f1 = find((f) => f.lunarMonthDays === 30 && f.lunarDay === 1);
     expect(naxuZt(f1).zhi).toBe('夫');
-    expect(has(b050Of('yangzi', f1).down, '纳婿周堂值夫')).toBe(true);
+    expect(has(b050Of('yangzi', f1).down, '纳婿周堂值夫')).toBe(false);
+    expect(has(all(b050Of('yangzi', f1)), '纳婿周堂')).toBe(true);
     const f2 = find((f) => f.lunarMonthDays === 30 && f.lunarDay === 2);
     expect(naxuZt(f2).zhi).toBe('姑');
     expect(has(b050Of('yangzi', f2).down, '纳婿周堂')).toBe(false);
@@ -277,7 +281,9 @@ describe('1.31.0 相对 1.30.0：每个变化都由某一类解释（计数）',
       const b = b050Of(id as EventId, f);
       const m = b050Ming(id as EventId, f, undefined, couple);
       const zt = !b.veto.length && b.down.length === 1 && /周堂/.test(b.down[0]);
-      const r = b.veto.length || b.down.length ? (zt ? '周堂' : '剋择三级') : m.veto.length || m.down.length ? '本命三杀回头贡杀' : '';
+      // 1.32.0（D-0028）改了两处口径，现行代码不再这样判，按 1.31.0 当时的口径认：Q105 纳婿周堂值夫改只提醒；Q87 忌例表杨公忌改按农历月（旧按节令月）
+      const was131 = id === 'yangzi' && naxuZt(f).zhi === '夫' ? '周堂' : YG_SOLAR[f.monthNo - 1].includes(f.lunarDay) && !YG_SOLAR[Math.abs(f.lunarMonth) - 1].includes(f.lunarDay) ? '剋择三级' : '';
+      const r = b.veto.length || b.down.length ? (zt ? '周堂' : '剋择三级') : m.veto.length || m.down.length ? '本命三杀回头贡杀' : was131;
       expect(r, `${id} ${d} ${was}→${now}`).not.toBe('');
       why[r] = (why[r] ?? 0) + 1;
       byEv[id] = (byEv[id] ?? 0) + 1;

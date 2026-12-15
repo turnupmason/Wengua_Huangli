@@ -28,7 +28,7 @@ import NV60 from './data/B050-60nv.json';
 import QUXIAN_FANG from './data/B079-fangshen.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
 import { dayFacts, jieInHours, nvShiJi } from './yuxiaji';
-import { SHAN_ZHI, classOf, tiangangHour, xzHours, type XzHour } from './xiangzhu';
+import { SHAN_ZHI, classOf, tiangangHour, xzHours, zaoZangHour, type XzHour } from './xiangzhu';
 import { b050Hour } from './b050';
 import { beforeJieOf } from './zonghe';
 import { DAO_ALIAS, DAO_YI, SHEN } from './today-explain';
@@ -516,7 +516,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (pre && oldBad) bad.push(`交节前：${h}时在${jie!.clock}交${jie!.name}之前，按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${oldDay!.more.length ? `（${oldDay!.more.slice(0, 2).join('；')}）` : ''}`);
     // 1.29.0（D-0025 第 9 点，R-YXJ-1S0-009）：按事另忌的时辰判凶（日子等级不变）：动土破土忌庚时（地兵）、上梁入殓忌丙时（天兵）、开业忌壬癸时（截路）、谢土忌天狗下食时；
     // 第 12 点：安葬填了过世的人与坟的坐向，天罡四杀时判凶
-    const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) : null;
+    const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) ?? zaoZangHour(event, zhu, f, i, ui) : null; // 1.32.0（D-0028 Q06、Q34）
     if (b5) bad.push(b5);
     if (capXz || (pre && oldBad) || b5) verdict = atMost(verdict, '凶');
     // 1.23.0（C-09）：犯时破、五不遇、冲月建、大事冲太岁的时辰，「我家」的吉项不再升等

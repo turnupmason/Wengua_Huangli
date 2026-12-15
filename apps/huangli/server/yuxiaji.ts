@@ -317,7 +317,7 @@ export function deShen(f: DayFacts): string[] {
 }
 
 /** 百事所忌：杨公忌、月忌、十恶大败、四离四绝、破日。 */
-const YANGGONG: Record<number, number[]> = { 1: [13], 2: [11], 3: [9], 4: [7], 5: [5], 6: [2, 3], 7: [1, 29], 8: [27], 9: [25], 10: [23], 11: [21], 12: [19] };
+const YANGGONG: Record<number, number[]> = { 1: [13], 2: [11], 3: [9], 4: [7], 5: [5], 6: [3], 7: [1, 29], 8: [27], 9: [25], 10: [23], 11: [21], 12: [19] };
 const SHIE: Record<string, Record<number, string[]>> = {
   甲己: { 3: ['戊戌'], 7: ['癸亥'], 10: ['丙申'], 12: ['丁亥'] },
   乙庚: { 4: ['壬申'], 9: ['乙巳'] },
@@ -333,7 +333,7 @@ export function baishiJi(f: DayFacts): Warning[] {
   const out: Warning[] = [];
   const lm = Math.abs(f.lunarMonth);
   if (YANGGONG[lm]?.includes(f.lunarDay))
-    out.push({ name: '杨公忌日', quote: '神仙留下十三日，举动须防多损失。一切起造与兴工，不遭火盗定遭凶。婚姻嫁娶亦非宜，不得到头终不吉。（六月：《玉匣记》作初二；《协纪辨方书》立成与《象吉通书》卷二十一作初三，《象吉通书》卷二十五又作初二。两日并忌。）通书（象吉、永宁、鳌头）只说杨公忌「忌入宅、分居、归火」，余不忌；专项按《玉匣记》作百事忌。' });
+    out.push({ name: '杨公忌日', quote: '神仙留下十三日，举动须防多损失。一切起造与兴工，不遭火盗定遭凶。婚姻嫁娶亦非宜，不得到头终不吉。（六月：《玉匣记》作初二；《协纪辨方书》立成与《象吉通书》卷二十一作初三，《象吉通书》卷二十五又作初二。1.32.0 起只取初三，闰六月同。）通书（象吉、永宁、鳌头）只说杨公忌「忌入宅、分居、归火」，余不忌；专项按《玉匣记》作百事忌。' });
   if ([5, 14, 23].includes(f.lunarDay)) out.push({ name: '月忌日', quote: '初五十四二十三，年年月月在人间。百事忌。（《永宁通书》只说月忌「忌经商、出行」；专项按《玉匣记》作百事忌。）' });
   const group = Object.keys(SHIE).find((k) => k.includes(f.yearGan))!;
   if (SHIE[group][f.monthNo]?.includes(f.ganzhi)) {
@@ -430,7 +430,7 @@ const isFuduan = (f: DayFacts) => FUDUAN[f.zhi] === f.xiu;
 const HUOXING = [ganzhiList('乙丑，甲戌，癸末，壬辰，辛丑，庚戌，己未。'), ganzhiList('甲子，癸酉，壬午，辛卯，庚子，已酉，戊午。'), ganzhiList('壬申，辛巳，庚寅，已亥，戊申，丁巳。')];
 const isHuoxing = (f: DayFacts) => HUOXING[(f.monthNo - 1) % 3].has(f.ganzhi);
 /** 求男乞女：许真君《玉匣记》日期中明写「求男乞女」之日。 */
-const QIUSI = ganzhiList('乙丑丁卯戊辰己巳壬申');
+const QIUSI = ganzhiList('甲子乙丑丁卯戊辰己巳壬申'); // 甲子 1.32.0 补（D-0028 Q28）
 /** 分家产吉日（节气月）。 */
 const FENJIA: Record<number, Set<string>> = {
   1: ganzhiList('己卯；壬午，癸卯，丙午'), 2: ganzhiList('已酉，辛未，癸未，乙未，已亥，己未'), 3: ganzhiList('甲子，已卯，辛卯，庚子，癸卯'),
@@ -448,7 +448,8 @@ const CANG_ZAO: Record<string, Set<string>> = { 春: ganzhiList('己巳，丁巳
 const CANG_XIU = ganzhiList('甲子，乙丑，丙寅，丁卯，壬午，甲午，乙未');
 const SEASON = (f: DayFacts) => '春春春夏夏夏秋秋秋冬冬冬'[f.monthNo - 1];
 /** 作厕：天聋日、地哑日。 */
-const TIANLONG = ganzhiList('甲子，丙寅，戊辰，丙申．庚子，壬子，丙辰');
+// 1.32.0（D-0028 Q36）：刻本首个天聋日作「丙子」，迁移本「甲子」系误
+const TIANLONG = ganzhiList('丙子，丙寅，戊辰，丙申．庚子，壬子，丙辰');
 const DIYA = ganzhiList('乙丑，丁卯，已卯，辛巳，乙未，丁酉，已亥，辛丑，辛亥，癸丑，辛酉');
 /** 穿井、修井吉日。 */
 const CHUANJING = ganzhiList('甲子，乙丑，甲午，庚子，辛丑，壬寅，乙巳，辛亥，辛酉，癸酉');
@@ -461,7 +462,7 @@ const TIANBAIKONG = [5, 7, 13, 16, 17, 19, 21, 27, 29];
  * （《象吉通书》、《永宁通书》日家凶神杂忌定局、《鳌头通书大全》卷六正月戊辰庚辰列天贼；创始人 2026-12-06 裁决 ZHENGLI R11）。
  * 1.2.0–1.6.0 用《协纪辨方书》卷六「正月在丑，逆行十二辰」，留给将来的官修口径。
  */
-const TIANZEI: Record<string, string> = { 寅: '辰', 卯: '酉', 辰: '寅', 巳: '未', 午: '子', 未: '巳', 申: '戌', 酉: '卯', 戌: '申', 亥: '丑', 子: '午', 丑: '亥' };
+export const TIANZEI: Record<string, string> = { 寅: '辰', 卯: '酉', 辰: '寅', 巳: '未', 午: '子', 未: '巳', 申: '戌', 酉: '卯', 戌: '申', 亥: '丑', 子: '午', 丑: '亥' };
 // ---- 1.8.0（ZHENGLI R20、R26）：原文已列的忌项，推法取多书一致者。
 /** 正四废（按节气季）：春庚申辛酉、夏壬子癸亥、秋甲寅乙卯、冬丙午丁巳（《永吉通书》《剋择讲义》《董公》一致）。 */
 const SIFEI = ['庚申辛酉', '壬子癸亥', '甲寅乙卯', '丙午丁巳'];
@@ -535,6 +536,45 @@ function isFanZhi(f: DayFacts): boolean {
 /** 人隔日（正七酉、二八未、三九巳、四十卯、五十一丑、六十二亥；《鳌头通书》养子纳婿）。 */
 const RENGE = '酉未巳卯丑亥';
 const isRenge = (f: DayFacts) => RENGE[(f.monthNo - 1) % 6] === f.zhi;
+// ---- 1.32.0（D-0028）补用的几样神煞（按节气月，寅月起）
+/** 益后、续世、天喜（《协纪》月表同；Q56 收养）。 */
+const YIHOU = '子午丑未寅申卯酉辰戌巳亥';
+const XUSHI = '丑未寅申卯酉辰戌巳亥午子';
+const TIANXI = '戌亥子丑寅卯辰巳午未申酉';
+/** 地贼（《永吉通书》卷六竖造日凶，与上梁、定磉同表；Q52）。 */
+const DIZEI = '子子亥戌酉午午午巳辰卯子';
+/** 荒芜（一月一字，《协纪》《永吉》同；Q58 第 5 条）。 */
+const HUANGWU = '巳酉丑申子辰亥卯未寅午戌';
+/** 上朔（按年干：甲年癸亥、乙年己巳……；Q42 宴客忌作乐）。 */
+const SHANGSHUO: Record<string, string> = { 甲: '癸亥', 乙: '己巳', 丙: '乙亥', 丁: '辛巳', 戊: '丁亥', 己: '癸巳', 庚: '己亥', 辛: '乙巳', 壬: '辛亥', 癸: '丁巳' };
+/** 三伏（Q33）：夏至后第三庚起初伏，立秋后第一庚起末伏，末伏十日止；节气当天逢庚算第一个。 */
+const SANFU = new Map<number, [string, string]>();
+export function inSanfu(date: string): boolean {
+  const y = Number(date.slice(0, 4));
+  if (!SANFU.has(y)) {
+    const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
+    const geng = (s: ReturnType<typeof Solar.fromYmd>, nth: number) => {
+      let d = Solar.fromYmd(s.getYear(), s.getMonth(), s.getDay());
+      for (let n = 0; ; d = d.next(1)) if (d.getLunar().getDayGan() === '庚' && ++n === nth) return d;
+    };
+    SANFU.set(y, [geng(t['夏至'], 3).toYmd(), geng(t['立秋'], 1).next(9).toYmd()]);
+  }
+  const [a, b] = SANFU.get(y)!;
+  return date >= a && date <= b;
+}
+/** 暗金伏断（Q27，《选择求真》卷四）：七元禽星值年（1684 年毕宿起）定七政，按其起宿数十二支，逢亢娄牛鬼之支，且当日伏断。 */
+const XIU28 = '角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸';
+const QIZHENG: Record<string, string> = { 日: '房虚昴星', 月: '心危毕张', 火: '尾室觜翼', 水: '箕壁参轸', 木: '角斗奎井', 金: '亢娄牛鬼', 土: '氐女胃柳' };
+const QZ_START: Record<string, string> = { 日: '虚', 月: '鬼', 火: '箕', 水: '毕', 木: '氐', 金: '奎', 土: '翼' };
+export function isAnjinFuduan(f: DayFacts): boolean {
+  const y0 = Number(f.date.slice(0, 4));
+  const y = [y0, y0 - 1].find((c) => JIAZI[(((c - 1984) % 60) + 60) % 60] === f.yearGanzhi)!;
+  const xiu = XIU28[(XIU28.indexOf('毕') + y - 1684) % 28];
+  const star = Object.keys(QIZHENG).find((k) => QIZHENG[k].includes(xiu))!;
+  const s = XIU28.indexOf(QZ_START[star]);
+  const zhis = [...Array(12).keys()].filter((n) => '亢娄牛鬼'.includes(XIU28[(s + n) % 28])).map((n) => ZHI[n]);
+  return zhis.includes(f.zhi) && isFuduan(f);
+}
 const AO = '《鳌头通书》';
 const YONGJI = '《永吉通书》';
 /** 《永吉通书》卷十三逐日大殓吉时（书页 485–486；docs/sources/data/B078-j12b-13.json j13-dalian-jishi，原印「己」读作巳时，「丁巳」第十四日当作丁丑）。 */
@@ -589,7 +629,7 @@ function AO_EVENTS(): EventRule[] {
         isSiFei(f) && `正四废日（${f.ganzhi}）：拆屋所忌`,
         TIANZEI[f.monthZhi] === f.zhi && '天贼日：拆屋所忌（排法据通书）',
       ].filter((x): x is string => !!x),
-      notes: () => ['赤口日未计'],
+      // 赤口、成日 1.32.0 起只提醒（d28Notes）
     },
     {
       id: 'muyu', label: '洗头沐浴', section: `洗头沐浴（${AO}）`, list: new Set(muyu.吉日),
@@ -604,8 +644,9 @@ function AO_EVENTS(): EventRule[] {
       notes: (f) => [
         ...(f.zhi === '酉' ? ['酉日：铺筵设席所忌（大筵宴忌，小饮急客不忌；书中禳法：大书「酉」字倒悬）'] : []),
         ...(BAIHU_ZHONG.includes(f.ganzhi) ? ['白虎入中宫：忌坐中席'] : []),
-        '赤口、上朔未计',
       ],
+      // 1.32.0（D-0028 Q42）：上朔日（按年干：甲年癸亥、乙年己巳……）忌作乐；赤口在综合评级降一等（Q22，server/zonghe.ts）
+      extraJi: (f) => (SHANGSHUO[f.yearGan] === f.ganzhi ? `上朔日（${f.yearGan}年${f.ganzhi}）：铺筵设席忌作乐` : null),
     },
     {
       id: 'chengfu', label: '成服戴孝', section: `逐月成服吉日（${AO}）`, byMonth: cf.byMonth,
@@ -623,12 +664,15 @@ function AO_EVENTS(): EventRule[] {
       match: (f) => {
         const de = deShen(f);
         const hd = yxjHuangHei(f.jianchu).label === '黄道';
-        return de.length || hd ? { top: de.length > 0 && hd, reason: [de.length && `值${de.join('、')}`, hd && '黄道日'].filter(Boolean).join('、') + '，养子所宜' } : null;
+        // 1.32.0（D-0028 Q56）：书列益后、续世、天喜也宜（按月建，同《协纪》），只升不降
+        const m = f.monthNo - 1;
+        const more = [YIHOU[m] === f.zhi && '益后', XUSHI[m] === f.zhi && '续世', TIANXI[m] === f.zhi && '天喜'].filter((x): x is string => !!x);
+        return de.length || hd || more.length ? { top: de.length > 0 && hd, reason: [de.length && `值${de.join('、')}`, hd && '黄道日', more.length && `值${more.join('、')}`].filter(Boolean).join('、') + '，养子所宜' } : null;
       },
-      miss: (f) => `${f.ganzhi}日无天德月德、非黄道日，不在《养子纳婿》所宜之列`,
+      miss: (f) => `${f.ganzhi}日无天德月德、益后续世天喜，非黄道日，不在《养子纳婿》所宜之列`,
       extraJi: (f) => (isRenge(f) ? `人隔日（${f.zhi}）：养子纳婿所忌` : null),
       listQuote: `${AO}卷三《养子纳婿》：养子宜天德、月德、天月德合、黄道、益后、续世、六合、天喜；纳婿宜忌与嫁娶同，忌人隔日。`,
-      notes: () => ['益后、续世、天喜未计；入赘（纳婿）请另按「婚嫁」看'],
+      notes: () => ['入赘（纳婿）请另按「婚嫁」看'],
     },
     {
       id: 'jiebai', label: '认亲结拜', section: `兄弟结义（${AO}）`, ji: '破',
@@ -640,7 +684,7 @@ function AO_EVENTS(): EventRule[] {
       miss: (f) => `${f.ganzhi}日无天德月德、非黄道日，不在《兄弟结义》所宜之列`,
       extraJi: (f) => (isRenge(f) ? `人隔日（${f.zhi}）：结义契拜所忌` : null),
       listQuote: `${AO}卷三《兄弟结义（小儿契拜父母）》：宜司命、黄道、生炁、天德、月德、天月德合、五合、六合、三合；忌五离、八绝、人隔、赤口、咸池、天败、六不成、破日。`,
-      notes: () => ['五离、八绝、赤口、咸池、天败、六不成未计'],
+      notes: () => ['五离、八绝、天败未计'], // 1.32.0（D-0028 Q43）：咸池、六不成在综合评级降一等，赤口只提醒（server/zonghe.ts）
     },
     {
       id: 'susong', label: '诉讼打官司', section: `公庭诉讼（${AO}）`, ji: '破', wantDe: true,
@@ -886,7 +930,7 @@ export const EVENTS: EventRule[] = [
     match: (f) =>
       QIUYI.has(f.ganzhi) ? { top: true, reason: `${f.ganzhi}日在《求医治病吉日》之列` } : '执除成开'.includes(f.jianchu) ? { top: false, reason: `${f.jianchu}日，《求医治病吉日》所宜` } : null,
     miss: (f) => `${f.ganzhi}日不在《求医治病吉日》之列，亦非执、除、成、开日`,
-    listQuote: '己酉，丙辰，壬辰。宜天医、生气、普护、要安、神在，及执、除、成、开日。',
+    listQuote: '己酉，丙辰，壬辰。宜生气、普护、要安、神在，及执、除、成、开日。',
     // 1.27.0（D-0023 第 3、4 点）：往亡、气往亡《协纪》卷十忌求医疗病；看病日子定死，只提醒、不降等
     notes: (f) => ['只作民俗参考：身体不适请及时就医，急症不择日', ...(WANGWANG[f.monthNo - 1] === f.zhi || isQiWang(f) ? [`${WANGWANG[f.monthNo - 1] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》说忌求医疗病；看病日子定了照常去，只提醒（等级不变）`] : [])],
   },
@@ -1036,7 +1080,7 @@ export const EVENTS: EventRule[] = [
       return { top: isFuduan(f), reason: [`${f.ganzhi}为${k}，百事吉`, isFuduan(f) && `伏断日（${f.zhi}日${f.xiu}宿），作厕所宜`].filter(Boolean).join('；') };
     },
     miss: (f) => `${f.ganzhi}日不在《作厕吉日》天聋、地哑日之列`,
-    listQuote: '甲子，丙寅，戊辰，丙申，庚子，壬子，丙辰，为天聋日，百事吉。乙丑，丁卯，己卯，辛巳，乙未，丁酉，己亥，辛丑，辛亥，癸丑，辛酉，为地哑日，百事吉。宜伏断、闭日。',
+    listQuote: '丙子，丙寅，戊辰，丙申，庚子，壬子，丙辰，为天聋日，百事吉。乙丑，丁卯，己卯，辛巳，乙未，丁酉，己亥，辛丑，辛亥，癸丑，辛酉，为地哑日，百事吉。宜伏断、闭日。',
   },
   {
     id: 'chuanjing', label: '穿井修井', section: '穿井修井吉日',
@@ -1268,8 +1312,9 @@ export const EVENTS: EventRule[] = [
     match: (f) => {
       const a = ZAOJIU.has(f.ganzhi);
       const b = ZAOQU.has(f.ganzhi);
-      if (!a && !b) return null;
-      return { top: false, reason: [a && `${f.ganzhi}日在《造酒吉日》之列`, b && `${f.ganzhi}日在《造曲吉日》之列`].filter(Boolean).join('；') };
+      const c = inSanfu(f.date); // 1.32.0（D-0028 Q33）：「三伏日」造曲所宜
+      if (!a && !b && !c) return null;
+      return { top: false, reason: [a && `${f.ganzhi}日在《造酒吉日》之列`, b && `${f.ganzhi}日在《造曲吉日》之列`, c && '三伏日，造曲所宜'].filter(Boolean).join('；') };
     },
     miss: (f) => `${f.ganzhi}日不在《造曲造酒吉日》之列`,
     listQuote: '造曲吉日：辛未，乙未，庚子，三伏日。忌六甲句蛙日。造酒吉日：丁卯，癸未，庚午，甲午，己未。宜成、开日。忌灭没日，春，氐、箕；夏，亢；秋，奎；冬，危。',
@@ -1463,7 +1508,7 @@ export const EVENTS: EventRule[] = [
     miss: (f) => `${f.xiu}宿值日，非本季开光所用之宿`,
     listQuote: '春秋二季，用心、危、毕、张四宿值日，属太阴，吉。夏冬二季，用房、虚、昴、星四宿值日，属太阳，吉。',
   },
-  // 1.10.0（ZHENGLI R40）：出胡晖《精订选择求真》卷四「修治白蚁法」「塞鼠穴法」，非《玉匣记》篇目。暗金伏断（需七元禽星值年）未计。
+  // 1.10.0（ZHENGLI R40）：出胡晖《精订选择求真》卷四「修治白蚁法」「塞鼠穴法」，非《玉匣记》篇目。1.32.0 起天狗日、暗金伏断日也算所用（D-0028 Q27）。
   {
     id: 'chuchong', label: '除白蚁灭鼠', section: '修治白蚁塞鼠穴（《选择求真》）',
     match: (f) => {
@@ -1474,6 +1519,9 @@ export const EVENTS: EventRule[] = [
         step(f.monthZhi, 4) === f.zhi && '死气日',
         f.jianchu === '闭' && '闭日',
         f.jianchu === '除' && '除日',
+        // 1.32.0（D-0028 Q27）：天狗日（满日）、暗金伏断日，塞鼠穴所用
+        f.jianchu === '满' && '天狗日（满日）',
+        isAnjinFuduan(f) && '暗金伏断日',
       ].filter((x): x is string => !!x);
       const extra = ['甲申', '壬申'].includes(f.ganzhi) ? '甲申、壬申日塞鼠穴最验' : '酉亥'.includes(f.zhi) ? `${f.zhi}日火之死绝（白蚁属火），治白蚁所宜` : '';
       if (!hit.length && !extra) return null;
@@ -1522,6 +1570,46 @@ export const EVENTS: EventRule[] = [
   },
 ];
 
+// ---------------------------------------------------------------- 1.32.0（D-0028）各表校字与补判（规则记录 docs/rules/R-YXJ-1V0-*.md）
+{
+  const ev = (id: EventId) => EVENTS.find((e) => e.id === id)!;
+  const addJi = (id: EventId, more: (f: DayFacts) => string | false | null) => {
+    const r = ev(id);
+    const o = r.extraJi;
+    r.extraJi = (f) => [...[o?.(f) ?? []].flat(), more(f)].filter((x): x is string => !!x);
+  };
+  const edit = (id: EventId, add: string, del = '') => {
+    const r = ev(id);
+    r.list = new Set([...r.list!].filter((x) => !del.includes(x)).concat(add ? add.split(' ') : []));
+  };
+  // Q35（C-06～C-21）：照刻本改吉日表
+  edit('gaiwu', '乙未 己酉', '乙亥');
+  edit('majiu', '乙亥', '己亥');
+  edit('caiyi', '乙亥');
+  edit('xiayang', '甲午');
+  edit('maiqin', '甲辰');
+  edit('namao', '庚子');
+  edit('naquan', '壬午');
+  edit('dingsang', '乙亥');
+  edit('shoufeng', '戊子');
+  edit('qiyue', '己未');
+  const ks = ev('kaoshi').byMonth!;
+  ks[7] = new Set([...ks[7]].filter((x) => x !== '丁未').concat('乙未'));
+  ev('pochou').byMonth![7] = new Set('甲子 丁卯 己卯 壬午 辛卯 壬辰 癸卯 甲辰 丙午 乙卯'.split(' '));
+  const fj = ev('fenjia').byMonth!;
+  fj[8] = new Set([...fj[8], '己亥']);
+  const xz = ev('xiuzao');
+  const xzm = xz.match!;
+  xz.match = (f) => xzm(f) ?? (f.ganzhi === '己酉' ? { top: false, reason: '己酉日在《起造吉日》之列' } /* 刻本有、迁移本漏 */ : null);
+  addJi('zaochuan', (f) => f.lunarMonthDays !== 30 && [10, 13].includes(f.lunarDay) && `水痕日（小月初${f.lunarDay === 10 ? '十' : '十三'}）：造船所忌`);
+  // Q52：修造起房（修方同）补忌火星、天贼、地贼、四离四绝；竖柱补天贼、地贼（与上梁、定磉同表同说）
+  const zei = (f: DayFacts) => [TIANZEI[f.monthZhi] === f.zhi && '天贼日：修造竖柱所忌', DIZEI[f.monthNo - 1] === f.zhi && '地贼日：修造竖柱所忌'];
+  addJi('xiuzao', (f) => [isHuoxing(f) && '火星日：修造所忌', ...zei(f), f.siLiJue && `${f.siLiJue}：修造所忌`].filter(Boolean).join('；'));
+  addJi('shuzhu', (f) => zei(f).filter(Boolean).join('；'));
+  // Q58 第 5 条：荒芜日（一月一字），架马、染布、学艺、受封、刻章原文所忌
+  for (const id of ['jiama', 'ranbu', 'xueyi', 'shoufeng', 'kezhang'] as EventId[]) addJi(id, (f) => HUANGWU[f.monthNo - 1] === f.zhi && `荒芜日（${f.zhi}）：原文所忌`);
+}
+
 // 1.29.0（D-0025 第 17 点，R-YXJ-1S0-017）：拾骨、立碑、安灵三个新入口。立碑「宜忌与安葬同参」（《剋择讲义》书页 592、566），日表照安葬；安灵（安神主、安牌位）日表照祭祀拜神。
 // 两件的忌例另按《剋择讲义》（server/b050.ts；立碑同安葬那几条，过世的人的诸空亡不论）。
 {
@@ -1541,7 +1629,8 @@ export const EVENTS: EventRule[] = [
 
 /** 许真君《玉匣记》日期：祈福还愿逐日吉凶。 */
 const QIFU: [string, '大吉' | '吉' | '平' | '凶', string][] = [
-  ['乙丑', '大吉', '诸神在地，若人建醮还愿，求男乞女祈福，受福十倍。'],
+  // 1.32.0（D-0028 Q28）：刻本「甲子乙丑日」同条，迁移时漏了甲子
+  ['甲子乙丑', '大吉', '诸神在地，若人建醮还愿，求男乞女祈福，受福十倍。'],
   ['丙寅', '凶', '诸神在天，若人求福还愿，反受其殃。'],
   ['丁卯戊辰己巳', '大吉', '诸神在地，若人求福，拜表祭祀……收福十倍。'],
   ['庚午辛未', '凶', '诸神在天曹辇石下，在地府，若人求福祭祀还愿，主人疾厄，大凶。'],
@@ -1594,6 +1683,21 @@ export interface Judged {
   ji: string[];
 }
 
+/** 1.32.0（D-0028 Q22、Q44–Q47）：只提醒、不改等级的几样（赤口按农历月日，余按节气月）。 */
+export function d28Notes(id: EventId, f: DayFacts): string[] {
+  const m = f.monthNo - 1;
+  const lm = Math.abs(f.lunarMonth);
+  const chikou = (f.lunarDay - [3, 2, 1, 6, 5, 4][(lm - 1) % 6]) % 6 === 0;
+  return [
+    chikou && (id === 'jiebai' || id === 'qiyue' || id === 'chaiwu') && '这天是赤口日：老说法主口舌，只提醒',
+    (id === 'namao' || id === 'zhujuan') && '戌巳午未申酉辰亥子丑寅卯'[m] === f.zhi && '这天是飞廉日：原文说忌，只提醒',
+    id === 'susong' && '午子未丑申寅酉卯戌辰亥巳'[m] === f.zhi && '这天是罪至日：打官司原文说忌，只提醒',
+    id === 'yanke' && ['丙子', '丁酉', '戊戌', '己酉', '辛卯'].includes(f.ganzhi) && '这天是「会客主破家」日：请客有的书说忌，只提醒',
+    id === 'yanke' && '丑未寅申卯酉辰戌巳亥子午'[m] === f.zhi && '这天是「忌请客往来」日：有的书说忌，只提醒',
+    id === 'chaiwu' && f.jianchu === '成' && '成日：有的书说拆屋忌成日，只提醒',
+  ].filter((x): x is string => !!x);
+}
+
 function judgeEvent(rule: EventRule, f: DayFacts, skip?: (name: string) => boolean): Judged {
   const reasons: string[] = [];
   const cautions: string[] = [];
@@ -1629,6 +1733,7 @@ function judgeEvent(rule: EventRule, f: DayFacts, skip?: (name: string) => boole
   const hh = yxjHuangHei(f.jianchu);
   if (hh.label === '黑道') cautions.push('黑道日');
   if (rule.notes) cautions.push(...rule.notes(f));
+  cautions.push(...d28Notes(rule.id, f));
   return { date: f.date, facts: f, level: ji.length ? '忌' : top || star.good ? '上吉' : '吉', reasons, cautions, ji };
 }
 

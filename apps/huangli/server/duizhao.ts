@@ -6,10 +6,11 @@
  */
 import DZ from './data/duizhao-720.json';
 import { aoUse } from './aotou';
+import { phaseOn } from './astro';
 import { EVENTS, baishiJi, dayFacts, dayHuangHei, type DayFacts } from './yuxiaji';
 import type { AlmanacDuizhao, EventId } from '../src/domain/almanacShared';
 
-type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string };
+type BookDay = { jishen: string[]; xiongshen: string[]; yi: string[]; ji?: string[]; buyi?: boolean; xi?: string; xl?: string; j35?: string[] };
 type Cell = { xieji: BookDay; aotou: BookDay; zhuji: BookDay; quxian: string; dong: BookDay; lixue: BookDay };
 const MONTHS = DZ.months as unknown as Record<string, Record<string, Cell>>;
 const BOOKS = DZ.books as Record<string, string>;
@@ -39,12 +40,18 @@ const ORDER = ['xieji', 'zhuji', 'aotou', 'quxian', 'dong', 'lixue'] as const;
 const SHORT: Record<string, string> = { xieji: '协纪辨方书', zhuji: '诹吉便览', aotou: '鳌头通书', quxian: '臞仙肘后神枢', dong: '董公选择日要览', lixue: '历学会通' };
 
 const hit = (list: string[] | undefined, al: string[]) => (list ?? []).filter((t) => al.some((a) => t.includes(a)));
+/** 1.32.0（D-0028 Q29）：《协纪》《诹吉》那一票的别名另定——造修仓库不含「开仓库出货财」，钓鱼不含「畋猎」（各书共用表不动）。 */
+const XIEJI_ALIASES: Partial<Record<EventId, string[]>> = { cangku: ['修仓库', '作仓', '造仓', '修仓'], diaoyu: ['取鱼', '捕鱼', '结网'] };
+/** 1.32.0（D-0028 Q02）：《协纪》卷三十五逐事吉日表（数据 j35 由 duizhao_build.py 按月×干支写入）；这九件事月表无名目，《协纪》一票按表。 */
+const J35: Partial<Record<EventId, string>> = { anmen: '逐月造门吉日', niulan: '逐月作牛栏吉日', majiu: '逐月作马枋吉日', yangcan: '养蚕作茧吉日', chengfu: '逐月成服吉日', chuling: '逐月除服吉日', xiezhen: '逐月塑绘神像吉日', dingsang: '定磉扇架吉日', pochou: '斩草吉日' };
 
-/** 董公干支细判里的叫法（逐日宜忌栏之外）：娶亲、埋葬、上学等。 */
+/** 董公的叫法：娶亲、埋葬、上学等。1.32.0（D-0028 Q32 K3）起逐日宜忌栏与干支细判同一张词表。 */
 const DONG_EXTRA: Partial<Record<EventId, string[]>> = {
-  jiaqu: ['娶亲'], anzang: ['埋葬'], libei: ['埋葬'], chuxing: ['远行'], ruxue: ['上学'], xiuzao: ['造作', '修作', '修整', '兴工'], shuzhu: ['拴架'], shangliang: ['拴架'], niulan: ['牛羊栏', '羊牛栏'],
+  jiaqu: ['娶亲'], anzang: ['埋葬', '葬'], libei: ['埋葬'], chuxing: ['远行'], ruxue: ['上学'], xiuzao: ['造作', '修作', '修整', '兴工', '营为'], banjia: ['徙居', '迁居', '移居'],
+  dongtu: ['兴工动土'], shuzhu: ['拴架'], shangliang: ['拴架'], dingsang: ['定磉'], famu: ['伐木'], pochou: ['斩草', '开山'], niulan: ['牛羊栏', '羊牛栏'],
 };
-const DONG_BAD = /^(凶|大凶|不可用|不吉|不宜|不利|忌用|忌|更不吉)$/;
+/** 1.32.0（D-0028 Q32 K7）：与 duizhao_build.py 的 DONG_BAD 同（补「不用（按语）」）。 */
+const DONG_BAD = /^(凶|大凶|不可用|不吉|不宜|不利|忌用|忌|更不吉|不用（按语）)$/;
 /**
  * fix14 K1（第七轮 x7 x13 x18）：《董公》干支细判对这件事怎么说（「娶亲、开张、出行、入宅…不宜」「诸事不利」）。
  * 1.28.0（D-0024 第 2 点，R-YXJ-1R0-002）：细判点名宜、忌这件事的，和「百事」「诸事」忌一样记一票（D-0010「书中点名所忌的事；或原文写百事、诸事忌」）；
@@ -76,14 +83,15 @@ export const AO_SLOT = new Set<EventId>(EVENTS.filter((e) => e.section.endsWith(
  */
 const TT = aoUse('小兒剃頭') as { 吉日: string[]; 宜: string[]; 忌: string[] };
 const S2T: Record<string, string> = { 黃道: '黄道', 益後: '益后', 續世: '续世' };
-export function aoTitou(f: Pick<DayFacts, 'gan' | 'zhi' | 'ganzhi' | 'jianchu' | 'lunarDay' | 'monthZhi'>, jishen: string[]) {
-  const ji = TT.忌.filter((x) => x === f.jianchu || x === `${f.gan}日` || (/十五|望/.test(x) && f.lunarDay === 15));
+// 1.32.0（D-0028 Q49）：望日按天文实际望（月圆）那天，与真灭没同一套月相（server/astro.ts，北京日期）；每月十五照旧忌
+export function aoTitou(f: Pick<DayFacts, 'date' | 'gan' | 'zhi' | 'ganzhi' | 'jianchu' | 'lunarDay' | 'monthZhi'>, jishen: string[]) {
+  const ji = TT.忌.filter((x) => x === f.jianchu || x === `${f.gan}日` || (/十五/.test(x) && f.lunarDay === 15) || (/望/.test(x) && phaseOn(f.date) === 2));
   const yi = [
     ...(TT.吉日.includes(f.ganzhi) ? [`${f.ganzhi}日是所列吉日`] : []),
     ...('辰未戌丑'.includes(f.monthZhi) && f.zhi === '午' ? ['是季月的午日'] : []),
     ...TT.宜.map((x) => S2T[x] ?? x).filter((x) => (x === '黄道' ? dayHuangHei(f).label === '黄道' : jishen.includes(x))).map((x) => `逢${x}`),
   ];
-  return { ji: ji.map((x) => (/^[建破]$/.test(x) ? `${x}日` : x.replace('每月十五日', '十五').replace('望日', '十五'))).filter((x, i, a) => a.indexOf(x) === i), yi };
+  return { ji: ji.map((x) => (/^[建破]$/.test(x) ? `${x}日` : x.replace('每月十五日', '十五').replace('望日', f.lunarDay === 15 ? '十五' : '望日（月圆那天）'))).filter((x, i, a) => a.indexOf(x) === i), yi };
 }
 
 /**
@@ -112,8 +120,9 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
     let verdict: '宜' | '忌' | '未提' | null = null;
     let hits: string[] = [];
     if (al) {
-      const yi = hit(b.yi, al);
-      const ji = hit(b.ji, al);
+      const alb = id === 'dong' ? [...al, ...(DONG_EXTRA[event!] ?? [])] : (id === 'xieji' || id === 'zhuji') && XIEJI_ALIASES[event!] ? XIEJI_ALIASES[event!]! : al;
+      const yi = hit(b.yi, alb);
+      const ji = hit(b.ji, alb);
       const allJi = b.buyi || [...(b.ji ?? []), ...b.yi].some((t) => ALL_JI.test(t));
       if (ji.length) [verdict, hits] = ['忌', ji];
       else if (yi.length) [verdict, hits] = ['宜', yi];
@@ -121,8 +130,11 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       else if (allJi) [verdict, hits] = ['忌', [(b.ji ?? []).find((t) => /百事|诸事/.test(t)) ?? '诸事不宜']]; // 董公写「百事（凶）」等，照录
       else verdict = '未提';
     }
+    // 1.32.0（D-0028 Q02）：卷三十五逐事吉日表列了这天的，《协纪》一票算说可以（月表说忌、诸事不宜的仍忌）
+    const j35 = id === 'xieji' && event && J35[event] && verdict !== '忌' && b.j35?.includes(J35[event]!) ? J35[event] : undefined;
+    if (j35) [verdict, hits] = ['宜', [j35]];
     // 剃头（剃胎头同判）：《鳌头》一票改按卷三剃头篇——篇中说忌的算忌；逐日表说忌的仍忌（从忌）；篇中说宜的算宜；都没说照逐日表（B-30）
-    let note: string | undefined = verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事按卷十算说可以' : undefined;
+    let note: string | undefined = j35 ? `这部书卷三十五「${j35}」列了这天，算说可以` : verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事按卷十算说可以' : undefined;
     if (id === 'aotou' && event === 'titou') {
       const t = aoTitou(f, cell.xieji.jishen);
       if (t.ji.length) [verdict, hits] = ['忌', [`剃头篇忌${t.ji.join('、')}`]];
@@ -132,7 +144,7 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
       }`;
     }
     // 1.28.0（D-0024 第 3 点，R-YXJ-1R0-003）：书里只写宜「破土」（开挖墓穴）、没写「安葬」的，不算说宜安葬（说忌破土的照算不宜）
-    if ((event === 'anzang' || event === 'libei') && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('安葬'))) {
+    if ((event === 'anzang' || event === 'libei') && verdict === '宜' && !note && hits.length && hits.every((h) => !h.includes('葬'))) { // 董公「埋葬」也算说安葬（1.32.0，Q32 K3）
       note = `这天书里宜「${hits.join('、')}」（开挖墓穴），没写「安葬」，不算说可以安葬`;
       [verdict, hits] = ['未提', []];
     }

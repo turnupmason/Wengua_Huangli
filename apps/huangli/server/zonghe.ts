@@ -6,7 +6,7 @@
 import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
 import { B050_BOOK, b050Ming, b050Of, b050Why } from './b050';
-import { EVENTS, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
+import { EVENTS, TIANZEI, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
 import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
@@ -30,6 +30,26 @@ const BIG_DE = ['天赦', '天愿', '天德', '月德', '天德合', '月德合'
 const down = (t: ZongTier): ZongTier => (TIERS.indexOf(t) <= TIERS.indexOf('平') ? TIERS[TIERS.indexOf(t) + 1] : t);
 /** 《玉匣记》婚嫁判语里与新人单算重复的几条：妨夫主、妨本身月，冲、害新人生肖（1.25.0 F-38：同一条只算一次）。 */
 const HUN_SAME = /^\S{1,2}月妨(夫主|本身)$|日冲(女方|男方)本命|本命相穿（六害）$/;
+
+/** 1.32.0（D-0028 Q14）：逢冲岁日（日支冲太岁）降一等的九件大事（按规则算，修方、附葬祖坟、室内装修随修造、安葬、破土动工）。 */
+const CHONG_SUI = new Set<EventId>(['banjia', 'xiuzao', 'anzang', 'dongtu', 'kaiye', 'chuxing', 'shangren', 'anmen', 'anchuang']);
+const CHONG6 = (z: string) => '子丑寅卯辰巳午未申酉戌亥'[('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12];
+/**
+ * 1.32.0（D-0028 Q14、Q22、Q39、Q40、Q43）：几样各降一等的忌（与新人冲刑、《剋择讲义》同一层，排在「我家」之前；每条一句，以「，降一等」结尾，页面「为什么」逐条说）。
+ * 赤口按农历月日（正、七月初三起每六日……）；天贼、咸池、六不成按节气月。
+ */
+export function d28Down(event: EventId, f: DayFacts): string[] {
+  const m = f.monthNo - 1;
+  const lm = Math.abs(f.lunarMonth);
+  return [
+    CHONG_SUI.has(event) && CHONG6(f.yearZhi) === f.zhi && `这天的地支冲今年太岁（${f.zhi}冲${f.yearZhi}，叫「冲岁日」），大事古书说要避，降一等`,
+    event === 'yanke' && (f.lunarDay - [3, 2, 1, 6, 5, 4][(lm - 1) % 6]) % 6 === 0 && `这天是赤口日（农历${f.lunarLabel}），请客摆酒古书说忌，降一等`,
+    event === 'chuxing' && TIANZEI[f.monthZhi] === f.zhi && '这天是天贼日，出远门古书说忌，降一等',
+    event === 'anzang' && '房虚昴星'.includes(f.xiu) && `这天${f.xiu}宿值日（「太阳」四宿之一），安葬古书说忌，降一等`,
+    event === 'jiebai' && '卯子酉午'[m % 4] === f.zhi && '这天是咸池日，结拜古书说忌，降一等',
+    event === 'jiebai' && '寅午戌巳酉丑申子辰亥卯未'[m] === f.zhi && '这天是六不成日，结拜古书说忌，降一等',
+  ].filter((x): x is string => !!x);
+}
 
 /** 月忌日所宜（定义见 duizhao.ts）。 */
 export { YUEJI_YI } from "./duizhao";
@@ -113,8 +133,10 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     for (const _ of (hun?.minor ?? []).slice(relax)) tier = down(tier);
     if (b5.down.length) tier = down(tier);
   }
+  const d28 = d28Down(event, f);
+  for (const _ of d28) tier = down(tier);
   // 相主扶山（D-0011 Y3、Y4）：否决项封顶「凶」；降等项降一等；命、山都有吉项且无忌项，升一等（只到上吉）。
-  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu) : null;
+  const xz = zhu && (zhu.gz || zhu.nv || zhu.shan || zhu.fen || zhu.wang) ? xiangzhuOf(date, event, f, zhu, undefined, opt.ui) : null;
   const wg = wangGuiOf(f);
   // 1.28.0（D-0024 第 4 点及同日追加，R-YXJ-1R0-004）：出行、搬家逢往亡、气往亡、归忌（降一等的那几样），和「我家」相合也不升等——降的那一等不被相合抵掉
   const noUp = (event === 'chuxing' || event === 'banjia') && wangGuiDown(event, wg).length > 0;
@@ -171,6 +193,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
     `${hh}${xiu ? `，${xiu.name}（${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? '伏断' : xiu.luck}）` : ''}`,
     ...(hun ? [...hun.veto, ...hun.minor] : []),
     ...b050Why(b5),
+    ...d28,
     ...bm.notes.map((n) => `${B050_BOOK}：${n}（只提醒）`),
     ...(ygj ? ['杨公忌日，降一等（《协纪辨方书》卷三十六辨其为伪）'] : []),
     ...(heldUp ? [WANG_NO_UP] : []),

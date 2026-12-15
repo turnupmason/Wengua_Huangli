@@ -314,6 +314,10 @@ describe('第 9 条：地空（16B-25）安葬只提醒', () => {
  */
 const WHY_1300: Record<string, number> = { 剋择三级: 1940, 按事忌时: 6, '剋择三级（交节前按上个月）+按事忌时': 1, '变好（不能用改降一等或只提醒）': 5 };
 const N_1300 = 1952;
+/** 杨公忌按月序（正月十三……十二月十九）。 */
+const YG_SOLAR = [[13], [11], [9], [7], [5], [3], [1, 29], [27], [25], [23], [21], [19]];
+/** 1.32.0（D-0028 Q110）起畜栏刀砧冬三月照「申、酉」，1.30.0 当时按原印「午、酉」。 */
+const CHULAN = ['majiu', 'niulan', 'zhujuan', 'qinshe', 'yangzhan'];
 describe('1.30.0 相对 1.29.0：每个变化都由某一类解释（计数）', () => {
   const NEW = ['hulingcuo', 'rulingcuo', 'xiufang', 'fuzang'];
   const dates = (mo: string, n: number) => Array.from({ length: n }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`);
@@ -346,9 +350,11 @@ describe('1.30.0 相对 1.29.0：每个变化都由某一类解释（计数）',
             const z = day(id as Ev, d).zonghe!;
             const jie = jieInHours(d);
             const old = jie ? b050Of(id as EventId, oldMonthFacts(f, jie.name)) : null;
+            const b131 = b.veto.length || b.down.length || (YG_SOLAR[f.monthNo - 1].includes(f.lunarDay) && !YG_SOLAR[Math.abs(f.lunarMonth) - 1].includes(f.lunarDay)) || (CHULAN.includes(id) && f.monthNo >= 10 && f.zhi === '午');
             r = [
-              (b.veto.length || b.down.length) && '剋择三级',
-              !b.veto.length && !b.down.length && !!old && (old.veto.length > 0 || old.down.length > 0) && '剋择三级（交节前按上个月）',
+              // 1.32.0（D-0028 Q87）起忌例表杨公忌按农历月取，1.30.0 当时按节令月取（现行不再判的日子按当时口径认）
+              b131 && '剋择三级',
+              !b131 && !!old && (old.veto.length > 0 || old.down.length > 0) && '剋择三级（交节前按上个月）',
               z.why.some((w) => w.startsWith('这件事的时段里没有能用的时辰')) && '按事忌时',
             ].filter(Boolean).join('+');
           } else r = b.veto.length ? '' : '变好（不能用改降一等或只提醒）';
