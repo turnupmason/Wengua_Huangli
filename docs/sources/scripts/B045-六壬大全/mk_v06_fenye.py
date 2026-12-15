@@ -1,7 +1,8 @@
 """Build notes/v06-fenye.json from b045.txt paragraphs 2232-2653 (六壬大全 卷六 宿度分野)."""
 import json, re, sys, os
 
-base = os.path.dirname(os.path.abspath(__file__))
+# 用法：python3 -X utf8 -P -E mk_v06_fenye.py [工作目录]；工作目录内须有 b045.txt，输出 notes/v06-fenye.json（缺省为脚本所在目录）
+base = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 seg = {}
 with open(os.path.join(base, "b045.txt"), encoding="utf-8") as f:
     for line in f:
