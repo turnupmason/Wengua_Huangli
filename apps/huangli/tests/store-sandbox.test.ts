@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countsAsMember, huangliActive } from '../src/services/store';
+import { countsAsMember, huangliActive, openOut, STRIPE_PORTAL } from '../src/services/store';
 import { huangliOf } from '../server/almanac';
 
 // 创始人 2026-12-15：正式网站点「恢复购买」说「已恢复会员」，服务器却仍是免费——12-07 测试卡（沙盒）买的被网页算成会员。
@@ -29,5 +29,27 @@ describe('权益名不分大小写', () => {
   it('网页：有效权益里认 Huangli_Member，不认梅花易数的 member', () => {
     expect(huangliActive({ Huangli_Member: 1, member: 2 })).toEqual([1]);
     expect(huangliActive({ member: 2 })).toEqual([]);
+  });
+});
+
+// 创始人 2026-12-15：「管理订阅」点了打不开（直接接 Stripe 时 RevenueCat 不给地址），退回 Stripe 客户订阅管理页。
+describe('管理订阅打开 Stripe 页面', () => {
+  it('有 Stripe 客户订阅管理页地址', () => expect(STRIPE_PORTAL).toMatch(/^https:\/\/billing\.stripe\.com\/p\/login\//));
+  it('新窗口开成了就不动本页；被拦了就在本页打开', () => {
+    const assign = vi.fn();
+    const loc = window.location;
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...loc, assign } });
+    try {
+      const w = { opener: {} };
+      const open = vi.spyOn(window, 'open').mockReturnValueOnce(w as unknown as Window).mockReturnValueOnce(null);
+      openOut('https://x.test/a');
+      expect(w.opener).toBeNull();
+      expect(assign).not.toHaveBeenCalled();
+      openOut('https://x.test/b');
+      expect(assign).toHaveBeenCalledWith('https://x.test/b');
+      open.mockRestore();
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: loc });
+    }
   });
 });

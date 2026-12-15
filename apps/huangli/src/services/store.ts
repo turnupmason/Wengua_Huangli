@@ -12,6 +12,14 @@ import { isNative } from './native';
 
 /** 黄历的 RevenueCat 权益与 Offering（D-0009）；Offering 名可用 VITE_REVENUECAT_OFFERING 换。 */
 export const HUANGLI_ENTITLEMENT = 'huangli_member';
+/** 等过网络再开新窗口，Safari 会拦：拦了就在本页打开（不用 noopener 参数：带了它成功也返回 null）。 */
+export function openOut(url: string) {
+  const w = window.open(url, '_blank');
+  if (w) w.opener = null;
+  else window.location.assign(url);
+}
+/** Stripe 后台「Customer portal」的登录页（公开地址，顾客填邮箱收登录链接后取消、换卡、看账单）。 */
+export const STRIPE_PORTAL = 'https://billing.stripe.com/p/login/cNidR87pkecl01cg2pfEk00';
 export const HUANGLI_OFFERING = ((import.meta.env ?? {}) as Record<string, string | undefined>).VITE_REVENUECAT_OFFERING || 'huangli';
 import type { HuangliProductId } from '../domain/products';
 
@@ -154,16 +162,18 @@ const webStore: PurchaseProvider = {
   async manageable() {
     try {
       const { purchases } = await ready();
-      return !!(await purchases.getCustomerInfo()).managementURL;
+      const c = await purchases.getCustomerInfo();
+      // 有管理页地址，或有在续的订阅（直接接 Stripe 时没有地址，走 Stripe 的客户订阅管理页）
+      return !!c.managementURL || (!!STRIPE_PORTAL && c.activeSubscriptions.size > 0);
     } catch {
       return false;
     }
   },
   async manage() {
-    const { purchases } = await ready();
-    const url = (await purchases.getCustomerInfo()).managementURL;
+    // 直接接 Stripe 时 RevenueCat 不给管理页地址（创始人 2026-12-15 线上点了打不开）：退回 Stripe 自带的客户订阅管理页。
+    const url = (await ready().then(({ purchases }) => purchases.getCustomerInfo()).then((c) => c.managementURL).catch(() => null)) || STRIPE_PORTAL;
     if (!url) throw new Error('no-management-url');
-    window.open(url, '_blank', 'noopener');
+    openOut(url);
   },
 };
 
