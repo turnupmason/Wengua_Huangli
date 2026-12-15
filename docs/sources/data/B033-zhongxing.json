@@ -1,7 +1,7 @@
 {
  "book": "B033《七政推步》七卷，明 貝琳 編（四庫全書本影印，PDF 四冊）",
  "content": "卷二 日五星與太陰平行（中行）立成：總年、零年、月分、日躔交十二宮初日、日分",
- "status": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入，未录之格无；读不清处以「?」标，疑似刊误照印本录、另见 docs/sources/books/B033.md 与 B033-pages.md 存疑栏",
+ "status": "AI 录入整理；创始人 2026-12-06 授权默认审定。逐页读图逐格录入；2026-12-14 疑误逐条核定（docs/sources/books/B033/yiwu.md）：误读格与残泐推定格已改值（片段 read_fix 记原读，how=read／tui），印本刊误、两说、无从核定格照印本录，片段 yiwu 记「应作／另说」与依据",
  "cell_format": "阿拉伯数字加原单位字：「三宮十二度五分二十秒」→「3宮12度5分20秒」；初／○→0；印本只在度数变化处写度时，缺度之格照印本只录分秒（依上行补度）；「?」为读不清的位",
  "tables": [
   {
@@ -31,19 +31,19 @@
      "rows": [
       [
        "一年",
-       "金6",
-       "3宮2?度5分8秒",
+       "金六",
+       "3宮26度5分8秒",
        "11宮29度18分",
        "4宮25度29分",
        "8宮24度6分",
-       "1宮15度?5分",
+       "1宮15度25分",
        "3宮25度34分",
        "0宮10度40分20秒"
       ],
       [
        "六百年",
-       "日1",
-       "5宮?4度25分19秒",
+       "日一",
+       "5宮14度25分19秒",
        "4宮4度44分",
        "5宮8度27分",
        "4宮4度23分",
@@ -53,9 +53,9 @@
       ],
       [
        "六百三十年",
-       "金6",
-       "6宮2?度50分19秒",
-       "5宮17度?分",
+       "金六",
+       "6宮22度50分19秒",
+       "5宮17度0分",
        "1宮3度7分",
        "11宮21度34分",
        "5宮14度54分",
@@ -64,7 +64,7 @@
       ],
       [
        "六百六十年",
-       "水4",
+       "水四",
        "8宮1度15分20秒",
        "6宮29度16分",
        "8宮27度46分",
@@ -74,7 +74,49 @@
        "0度0分"
       ]
      ],
-     "notes": "TRANSPOSED: in the original the quantity names form the rightmost (header) column and each 總年 is a vertical column read right→left (一年, 六百年, 六百三十年, 六百六十年); here each 總年 is a row. 七曜 cells printed as 曜名+數 (e.g. 金六). 最高行度: 一年 printed with 宮 (初宮十度…), the other three only 「初度…」. Uncertain tens digits marked ?: pattern (30-yr steps, see pages.md doubts) gives 日中 一年 26度, 六百年 14度, 六百三十年 22度; 土星 630 minutes 0; 金星 一年 minutes 3?5 (2 or 3). Header glyphs from extracted full-res PDF image (2434x3299)."
+     "notes": "TRANSPOSED: in the original the quantity names form the rightmost (header) column and each 總年 is a vertical column read right→left (一年, 六百年, 六百三十年, 六百六十年); here each 總年 is a row. 七曜 cells printed as 曜名+數 (e.g. 金六). 最高行度: 一年 printed with 宮 (初宮十度…), the other three only 「初度…」. Uncertain tens digits marked ?: pattern (30-yr steps, see pages.md doubts) gives 日中 一年 26度, 六百年 14度, 六百三十年 22度; 土星 630 minutes 0; 金星 一年 minutes 3?5 (2 or 3). Header glyphs from extracted full-res PDF image (2434x3299).",
+     "read_fix": [
+      {
+       "row": "一年",
+       "col": "日中行度",
+       "read_as": "3宮2?度5分8秒",
+       "now": "3宮26度5分8秒",
+       "how": "read",
+       "yiwu": "B033-C117"
+      },
+      {
+       "row": "一年",
+       "col": "金星自行度",
+       "read_as": "1宮15度?5分",
+       "now": "1宮15度25分",
+       "how": "read",
+       "yiwu": "B033-C118"
+      },
+      {
+       "row": "六百年",
+       "col": "日中行度",
+       "read_as": "5宮?4度25分19秒",
+       "now": "5宮14度25分19秒",
+       "how": "read",
+       "yiwu": "B033-C119"
+      },
+      {
+       "row": "六百三十年",
+       "col": "日中行度",
+       "read_as": "6宮2?度50分19秒",
+       "now": "6宮22度50分19秒",
+       "how": "read",
+       "yiwu": "B033-C120"
+      },
+      {
+       "row": "六百三十年",
+       "col": "土星自行度",
+       "read_as": "5宮17度?分",
+       "now": "5宮17度0分",
+       "how": "read",
+       "yiwu": "B033-C121"
+      }
+     ]
     },
     {
      "pdf": 1,
@@ -232,7 +274,7 @@
       [
        "一千二十年",
        "一日",
-       "11宮12度15分2?秒",
+       "11宮12度15分26秒",
        "11宮26度32分",
        "6宮23度38分",
        "2宮2度52分",
@@ -306,6 +348,16 @@
        "11宮24度45分",
        "8度44分1秒"
       ]
+     ],
+     "read_fix": [
+      {
+       "row": "一千二十年",
+       "col": "日中行度",
+       "read_as": "11宮12度15分2?秒",
+       "now": "11宮12度15分26秒",
+       "how": "tui",
+       "yiwu": "B033-C122"
+      }
      ]
     },
     {
@@ -348,7 +400,7 @@
       [
        "一千二百九十年",
        "四水",
-       "10宮28度0分?秒",
+       "10宮28度0分30秒",
        "0宮16度58分",
        "5宮5度33分",
        "10宮6度4分",
@@ -370,7 +422,7 @@
       [
        "一千三百五十年",
        "七土",
-       "1宮14度50分3?秒",
+       "1宮14度50分32秒",
        "3宮11度31分",
        "8宮24度52分",
        "1宮10度7分",
@@ -392,7 +444,7 @@
       [
        "一千四百一十年",
        "三火",
-       "4宮1度40分3?秒",
+       "4宮1度40分33秒",
        "6宮6度3分",
        "0宮14度10分",
        "4宮14度9分",
@@ -412,7 +464,44 @@
        "12度36分53秒"
       ]
      ],
-     "notes": "Last page of 總年立成 (rows 1230-1440); leftmost strip of the page is blank. 1290年 日中行 minute numeral blank (printed '分' only) and seconds glyph unclear (二十一?/三十一?), arithmetic gives 0分30-31秒. Seconds of 1350/1410 small and blurred."
+     "notes": "Last page of 總年立成 (rows 1230-1440); leftmost strip of the page is blank. 1290年 日中行 minute numeral blank (printed '分' only) and seconds glyph unclear (二十一?/三十一?), arithmetic gives 0分30-31秒. Seconds of 1350/1410 small and blurred.",
+     "read_fix": [
+      {
+       "row": "一千二百九十年",
+       "col": "日中行度",
+       "read_as": "10宮28度0分?秒",
+       "now": "10宮28度0分30秒",
+       "how": "tui",
+       "yiwu": "B033-C123"
+      },
+      {
+       "row": "一千三百五十年",
+       "col": "日中行度",
+       "read_as": "1宮14度50分3?秒",
+       "now": "1宮14度50分32秒",
+       "how": "tui",
+       "yiwu": "B033-C125"
+      },
+      {
+       "row": "一千四百一十年",
+       "col": "日中行度",
+       "read_as": "4宮1度40分3?秒",
+       "now": "4宮1度40分33秒",
+       "how": "tui",
+       "yiwu": "B033-C126"
+      }
+     ],
+     "yiwu": [
+      {
+       "row": "一千二百九十年",
+       "col": "日中行度",
+       "printed": "10宮28度0分30秒",
+       "verdict": "liang",
+       "ying_zuo": "10宮28度0分31秒",
+       "basis": "已看印本：「十宮二十八度　分」，秒位形作「二」下接「土」（短横、长横、十、长横共四横一竖），按读法要点读作「二十一秒」；异（存疑）：不同原值30秒。本页「三十」写作三横后接十（一千二百六十年格「三十秒」、一千三百二十年格「三十一秒」皆然），此格三横不全、十夹在第二、第三横之间，形合「二十一」；不能排除是「三十」异样挤刻或「三十一」脱一横。分位空属实。秒位形近「二十一」，与本页「三十」写法不合，三读并存；等差30.5秒，进作31亦通",
+       "yiwu": "B033-C124"
+      }
+     ]
     }
    ]
   },
@@ -510,7 +599,7 @@
       [
        "七年",
        "三火",
-       "9宮15度23分?8秒",
+       "9宮15度23分28秒",
        "6宮22度17分",
        "2宮19度9分",
        "2宮5度10分",
@@ -518,6 +607,16 @@
        "4宮27度49分",
        "0度6分47秒"
       ]
+     ],
+     "read_fix": [
+      {
+       "row": "七年",
+       "col": "日中行度",
+       "read_as": "9宮15度23分?8秒",
+       "now": "9宮15度23分28秒",
+       "how": "tui",
+       "yiwu": "B033-C127"
+      }
      ]
     },
     {
@@ -552,7 +651,7 @@
        "8宮23度13分45秒",
        "5宮6度24分",
        "11宮28度8分",
-       "2宮1度58分",
+       "1宮1度58分",
        "5宮16度6分",
        "6宮7度23分",
        "0度8分44秒"
@@ -634,6 +733,16 @@
        "11宮5度12分",
        "0度15分32秒"
       ]
+     ],
+     "read_fix": [
+      {
+       "row": "九年",
+       "col": "火星自行度",
+       "read_as": "2宮1度58分",
+       "now": "1宮1度58分",
+       "how": "read",
+       "yiwu": "B033-C271"
+      }
      ]
     },
     {
@@ -1913,7 +2022,18 @@
        "8宮15度50分"
       ]
      ],
-     "notes": "Last page of the table; left four strips blank."
+     "notes": "Last page of the table; left four strips blank.",
+     "yiwu": [
+      {
+       "row": "一千四百四十年",
+       "col": "本輪行度",
+       "printed": "6宮14度9分",
+       "verdict": "kan",
+       "ying_zuo": "6宮13度59分",
+       "basis": "已看印本放大图「六宮十四度九分」清楚（本次自检新见，pages.md 未记）；本列三十年步长众数293度47分，由1410年8宮20度12分推得13度59分",
+       "yiwu": "B033-C128"
+      }
+     ]
     }
    ]
   },

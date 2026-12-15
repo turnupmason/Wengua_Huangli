@@ -1,6 +1,6 @@
 import sys
 from PIL import Image
-root="C:/Users/wtmas/AppData/Local/Temp/claude/23cce50e7300596f/55dd597d-0307-489a-884c-d2733882d7a6/scratchpad/"
+import os; root=os.environ.get("B033_SCRATCH", "./")  # 草稿区根目录（含 img/、out/），原 Windows 临时目录已改为参数
 crops=[]
 for it in sys.argv[3:]:
     p,a,b,c,d=it.split(':'); im=Image.open(root+f"img_hi/v3_p{int(p):03d}.png"); W,H=im.size
