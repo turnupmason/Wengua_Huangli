@@ -10,6 +10,7 @@ import { LunarUtil, Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
 import { nianZibai, nvNotes, xingOf, type DayFacts } from './yuxiaji';
+import { yueZibai } from './today-extra';
 import { saodiOf, shoumuMing, xianming, zuoxiangNotes } from './b050';
 import type { EventId, Zhu } from '../src/domain/almanacShared';
 
@@ -27,6 +28,8 @@ export interface XiangzhuResult {
   shanGood: boolean;
   /** 排序分（D-0012 W5）：吉项分轻重，减降等、否决。 */
   score: number;
+  /** 1.33.0（D-0030）：《铅弹子》同级排前（正）排后（负）的合计，已算进 score。 */
+  rank?: number;
 }
 export type XzClass = '山重' | '命重' | '通用' | '葬事';
 
@@ -187,6 +190,22 @@ const BASHA: Record<string, string[]> = { 坎: ['戊辰', '戊戌'], 坤: ['乙�
 /** 各消灭日段尤忌的干支（《铅弹子》，与 XIAOMIE 同序）。 */
 const XIAOMIE_YOU = ['庚子', '丁卯', '甲辰', '辛丑', '丙午', '乙卯'];
 const ZAOZANG = (event: EventId, ui?: EventId) => (event === 'xiuzao' || event === 'anzang') && ui !== 'xiufang' && ui !== 'fuzang';
+/**
+ * 1.33.0（D-0030 第 1 条，R-YXJ-1W0-001）：《永吉通书》卷八各山「避忌」天星地曜（天地凶曜）——日柱干支同五行、又克坐山正五行
+ * （二十四山 22 山照录与此合；甲山印「庚甲辛」、亥山印「壬辰」为原书误，按此推作庚申辛酉、戊辰）。
+ */
+const TXDY: Record<string, string> = { 水: '戊辰戊戌己丑己未', 土: '甲寅乙卯', 木: '庚申辛酉', 火: '壬子癸亥', 金: '丙午丁巳' };
+const ZHI_WX: Record<string, string> = { 子: '水', 亥: '水', 寅: '木', 卯: '木', 巳: '火', 午: '火', 申: '金', 酉: '金', 辰: '土', 戌: '土', 丑: '土', 未: '土' };
+/** 坐山正五行：干从干、支从支、四维从卦。 */
+const shanWx = (s: string) => WX_GAN[s] ?? ZHI_WX[s] ?? GONG_WX[s as keyof typeof GONG_WX];
+/** 紫白星五行（一白水……九紫火）与星到宫的生旺退死煞（《铅弹子》书页 440：星生宫生、比旺、宫生星退、宫克星死、星克宫煞）。 */
+const STAR_WX = '水土木木土金金土火';
+const starRel = (star: number, gong: string) => {
+  const a = STAR_WX[star - 1], b = GONG_WX[gong as keyof typeof GONG_WX];
+  return a === b ? '旺' : SHENG[a] === b ? '生' : SHENG[b] === a ? '退' : KE[b] === a ? '死' : '煞';
+};
+/** 中宫星 c（1–9）顺飞，到宫 g 的星。 */
+const starAt = (c: number, g: string) => ((c - 1 + FEI.indexOf(g)) % 9) + 1;
 /** 九星中宫数的本宫（暗建）。 */
 const BENGONG = ['坎', '坤', '震', '巽', '中', '乾', '兑', '艮', '离'];
 // 只提醒的几样（Q09、Q11、Q12、Q19、Q70；《永吉通书》卷十二起例，B089-j12-shensha.json）
@@ -307,6 +326,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
   const ming = ming0 ?? (wang ? zhu.wang : NV_MING.has(event) ? zhu.nv || zhu.gz : zhu.gz);
   const r: XiangzhuResult = { cls, veto: [], minor: [], good: [], notes: [], ming: false, fushan: false, mingGood: false, shanGood: false, score: 0 };
   let w = 0;
+  let rk = 0; // 1.33.0（D-0030）：《铅弹子》同级排前（+）排后（−），只进排序
   const monthZhi = ZHI[(f.monthNo + 1) % 12];
   // ---- 相主
   if (ming && gzOk(ming)) {
@@ -428,7 +448,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
         if (rs.includes(sz)) r.minor.push(`日家三煞到坐山（${f.zhi}日三煞在${rs}）`);
         // Q34：消灭日尤忌干支、八山官鬼、吊替八煞归宫（日柱）——同一天几条只降一等
         const q34 = [xm && NAJIA[xm[3]].includes(shan) && f.ganzhi === XIAOMIE_YOU[XIAOMIE.indexOf(xm)] && '消灭日尤忌',
-          BASHA[GONG[shan]].includes(f.ganzhi) && '八山官鬼', BASHA[GONG[shan]].includes(daoShan(f.ganzhi, shan)) && '吊替八煞归宫'].filter(Boolean);
+          BASHA[GONG[shan]].includes(f.ganzhi) && '八山官鬼', BASHA[GONG[shan]].includes(daoShan(f.ganzhi, shan)) && '吊替八煞归宫',
+          TXDY[shanWx(shan)].match(/../g)!.includes(f.ganzhi) && '天星地曜'].filter(Boolean);
         if (q34.length) r.minor.push(`坐山忌日（${q34.join('、')}，${f.ganzhi}日）`);
         // Q34：月柱逢八煞只提醒
         if (BASHA[GONG[shan]].includes(f.monthGanzhi) || BASHA[GONG[shan]].includes(daoShan(f.monthGanzhi, shan))) r.notes.push(`坐山忌月（${f.monthGanzhi}月逢坐山八煞）：只提醒`);
@@ -437,13 +458,38 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
           (guaOf(YINFU[f.monthGanzhi[0]]).includes(shan) || guaOf(YINFU[f.gan]).includes(shan)) && '正阴符（月、日）',
           MAQIAN[f.yearZhi] === SHAN24[(SHAN24.indexOf(shan) + 12) % 24] && '马前六害占向', !!LIGUANG[shan] && [f.yearZhi, f.monthZhi, f.zhi].some((z) => LIGUANG[shan].includes(z)) && '李广箭',
           // 1.32.0（D-0028 Q54、Q74 第 2 条、Q76、Q77 补落）：只提醒
-          ...tip28(shan, f, yy, event === 'xiuzao' ? zhu.gz : undefined)].filter(Boolean); // 本命座讲宅长，竖造才看
-        if (tip.length) r.notes.push(`坐山另有${tip.join('、')}：只提醒`);
-        // Q77 C24：坐山所喜干支（《地理铅弹子砂水要诀》），只提醒、不加分
+          ...tip28(shan, f, yy, event === 'xiuzao' ? zhu.gz : undefined)].filter(Boolean) as string[]; // 本命座讲宅长，竖造才看
+        // 1.33.0（D-0030 第 2 条，R-YXJ-1W0-002）：《铅弹子》分三层——本命座日柱降一等；金神七煞、病符、本命座年月柱同级排后；其余照旧只提醒
+        const LATE = /^(金神七煞|病符|本命座)/;
+        const bmz = tip.find((t) => t.startsWith('本命座'));
+        if (bmz?.includes('日')) r.minor.push(`本命座（${f.ganzhi}日吊到坐${shan}山的正是宅长本命${zhu.gz}，《地理正义铅弹子砂水要诀》说大忌）`);
+        const late = tip.filter((t) => LATE.test(t) && !(t.startsWith('本命座') && t.includes('日')));
+        rk -= late.length;
+        const rest = tip.filter((t) => !LATE.test(t));
+        if (rest.length) r.notes.push(`坐山另有${rest.join('、')}：只提醒`);
+        if (late.length) r.notes.push(`坐山另有${late.join('、')}（《地理正义铅弹子砂水要诀》）：同等的日子排在后面，等级不变`);
+        // 1.33.0（D-0030 第 2 条，R-YXJ-1W0-003）：紫白年、月星到坐山的生旺退死煞（《铅弹子》书页 440–458）——生旺排前、煞退排后、死气不论；
+        // 「年白利，不如月白利」（书页 444）：本月星有生旺或煞退的以本月为准，没有才看今年。年家五黄、暗建上面已管（竖造降一等、安葬只提醒，这里安葬排后）
+        const g = GONG[shan];
+        const zbOf = (c: number, year: boolean): [number, string] => {
+          const s = starAt(c, g);
+          // 年家五黄、暗建：竖造上面已降一等，这里不再排后；安葬只提醒的，排后
+          if (s === 5) return [year && event === 'xiuzao' ? 0 : -1, '五黄'];
+          if (c !== 5 && g === BENGONG[c - 1]) return [year && event === 'xiuzao' ? 0 : -1, '暗建煞'];
+          const q = starRel(s, g);
+          return [q === '生' || q === '旺' ? 1 : q === '退' || q === '煞' ? -1 : 0, `${STAR[s - 1]}${q}气`];
+        };
+        const [yv, ys] = zbOf(zs + 1, true);
+        const mc = Number(STAR.indexOf(yueZibai(f.yearZhi, f.monthNo)) + 1);
+        const [mv, ms] = zbOf(mc, false);
+        const zv = mv !== 0 ? mv : yv;
+        rk += zv;
+        if (zv !== 0) r.notes.push(`紫白到坐山（${g}宫）：${mv !== 0 ? `本月${ms}` : `今年${ys}`}。《地理正义铅弹子砂水要诀》说生旺方最吉、煞退方凶，「年白利，不如月白利」：同等的日子排在${zv > 0 ? '前面' : '后面'}，等级不变`);
+        // Q77 C24：坐山所喜干支（《地理正义铅弹子砂水要诀》）；1.33.0（D-0030）起同级排前，不改等级
         // 全面检查 2026-12-15：书题「此与六十吊宫喜忌图相为表里」——看日柱入中、吊到坐山的干支是不是本山所喜（原比日柱本身，口径不对）
-        if (event === 'xiuzao' && zhu.gz && daoShan(f.monthGanzhi, shan) === zhenLu(zhu.gz[0])) r.notes.push(`真禄到山：${zhu.gz}年生的事主真禄${zhenLu(zhu.gz[0])}，本月（${f.monthGanzhi}月）吊到坐${shan}山，《地理正义铅弹子砂水要诀》说最喜；只作参考，等级不变`);
+        if (event === 'xiuzao' && zhu.gz && daoShan(f.monthGanzhi, shan) === zhenLu(zhu.gz[0])) [rk] = [rk + 1, r.notes.push(`真禄到山：${zhu.gz}年生的事主真禄${zhenLu(zhu.gz[0])}，本月（${f.monthGanzhi}月）吊到坐${shan}山，《地理正义铅弹子砂水要诀》说最喜；同等的日子排在前面，等级不变`)];
         const xi = daoShan(f.ganzhi, shan);
-        if (XIGAN[shan]?.match(/../g)!.includes(xi)) r.notes.push(`坐山所喜：${f.ganzhi}日吊到坐${shan}山的是${xi}，是本山所喜的干支（《地理正义铅弹子砂水要诀》），只提醒`);
+        if (XIGAN[shan]?.match(/../g)!.includes(xi)) [rk] = [rk + 1, r.notes.push(`坐山所喜：${f.ganzhi}日吊到坐${shan}山的是${xi}，是本山所喜的干支（《地理正义铅弹子砂水要诀》）；同等的日子排在前面，等级不变`)];
       }
       const before = r.good.length;
       // 山向喜三合，六合轻（同上）
@@ -468,7 +514,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
       if (GONG[shan] === gong) r.notes.push(`不动工只提醒：今年五黄飞到房子坐向（${shan}山，${gong}宫）`);
     }
   }
-  r.score = w - 2 * r.minor.length - 10 * r.veto.length;
+  r.score = w + rk - 2 * r.minor.length - 10 * r.veto.length;
+  if (rk) r.rank = rk;
   // 1.31.0（D-0027 第 5 条）：安床填了女主人生年的，接六十女逐日判语（同婚嫁，只提醒）
   if (event === 'anchuang' && zhu.nv && gzOk(zhu.nv)) r.notes.push(...nvNotes(f, zhu.nv));
   return r;

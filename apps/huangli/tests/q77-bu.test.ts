@@ -1,6 +1,6 @@
 /**
  * D-0028 Q77（《铅弹子》各条全部只提醒）补落三样（2026-12-15 全面检查）：金神七煞（月、日）、病符、本命座。
- * 只进「坐山另有……：只提醒」，不改等级。对照：金神按五虎遁在测试里另推一遍；本命座用书中例子（庚午命，甲子年太岁入中庚午到坤）。
+ * 只进「坐山另有……：只提醒」，不改等级。1.33.0（D-0030 第 2 条）起：本命座日柱降一等；金神七煞、病符、本命座年月柱同级排后（只改先后）。对照：金神按五虎遁在测试里另推一遍；本命座用书中例子（庚午命，甲子年太岁入中庚午到坤）。
  */
 import { describe, expect, it } from 'vitest';
 import { xiangzhuOf, zhenLu } from '../server/xiangzhu';
@@ -46,21 +46,28 @@ describe('《铅弹子》卷七补落（只提醒）', () => {
       const d = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
       const f = dayFacts(d);
       const at = [daoShan(f.yearGanzhi, '坤') === '庚午' && '年', daoShan(f.monthGanzhi, '坤') === '庚午' && '月', daoShan(f.ganzhi, '坤') === '庚午' && '日'].filter(Boolean);
-      const n = notes(d, 'xiuzao', { shan: '坤', gz: '庚午' });
-      expect(n.includes(`本命座（${at.join('、')}）`), d).toBe(at.length > 0);
+      const x = xiangzhuOf(d, 'xiuzao', f, { shan: '坤', gz: '庚午' });
+      const n = x.notes.join('；');
+      // 1.33.0：日柱吊到的降一等（进 minor），只年、月柱的同级排后（进 notes）
+      if (at.includes('日')) expect(x.minor.join('；'), d).toContain(`本命座（${f.ganzhi}日吊到坐坤山的正是宅长本命庚午`);
+      else expect(n.includes(`本命座（${at.join('、')}）`), d).toBe(at.length > 0);
       if (at.length) { hit += 1; expect(notes(d, 'xiuzao', { shan: '坤' })).not.toContain('本命座'); expect(notes(d, 'anzang', { shan: '坤', gz: '庚午', wang: '庚午' })).not.toContain('本命座'); }
     }
     expect(hit).toBeGreaterThan(0);
   });
-  it('白话：括号里的顿号不拆；只提醒', () => {
+  it('白话：括号里的顿号不拆；只提醒（1.33.0 起这三样写「同等的日子排在后面」）', () => {
     expect(plainXz('坐山另有金神七煞（月、日）、病符、本命座（日）：只提醒', false, false)).toMatch(/「金神七煞（月、日）」「病符」「本命座（日）」.*只提醒/);
   });
-  it('不改等级：三样只进 notes，不进 veto、minor（全年、六个坐山、竖造与安葬）', () => {
+  it('金神七煞、病符不改等级，同级排后；本命座只竖造日柱降一等（全年、六个坐山、竖造与安葬）', () => {
     for (let i = 0; i < 365; i += 1) {
       const d = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+      const f = dayFacts(d);
       for (const shan of ['子', '午', '卯', '酉', '乾', '坤']) for (const ev of ['xiuzao', 'anzang'] as const) {
-        const x = xiangzhuOf(d, ev, dayFacts(d), { shan, gz: '庚午', wang: '庚午' });
-        expect([...x.veto, ...x.minor].join('；'), `${d} ${shan} ${ev}`).not.toMatch(/金神七煞|病符|本命座/);
+        const x = xiangzhuOf(d, ev, f, { shan, gz: '庚午', wang: '庚午' });
+        const hard = [...x.veto, ...x.minor].join('；');
+        expect(hard, `${d} ${shan} ${ev}`).not.toMatch(/金神七煞|病符/);
+        expect(hard.includes('本命座'), `${d} ${shan} ${ev}`).toBe(ev === 'xiuzao' && daoShan(f.ganzhi, shan) === '庚午');
+        if (/金神七煞|病符/.test(x.notes.join('；'))) expect(x.notes.join('；')).toMatch(/（《地理正义铅弹子砂水要诀》）：同等的日子排在后面，等级不变/);
       }
     }
   });
