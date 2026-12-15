@@ -331,5 +331,6 @@ export function h1Title(raw: string): string {
   return t.length > 24 ? `${t.slice(0, 24)}…` : t;
 }
 
-/** 不在 App 上列出的文件：扫描书签、交接稿、对照录文，以及只有总目与覆盖说明的总览页。 */
-export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|对勘|B013-鳌头通书\.md$|B083-择吉术\.md$/i;
+/** 不在 App 上列出的文件：扫描书签、交接稿、对照录文，以及只有总目与覆盖说明的总览页；
+ *  B052 逐段原文与方剂表只作底本，频道用 B052-要点/ 精简稿（D-0028 Q113）。 */
+export const HIDDEN_DOC = /扫描|书签|交接|handover|覆盖清单|对照-|对勘|B013-鳌头通书\.md$|B083-择吉术\.md$|\/B052\/\d\d/i;

@@ -1,11 +1,12 @@
 {
  "title": "《千金》人神諸表",
- "source": "B052《備急千金要方》卷二十九「太醫針灸宜忌第七」（創始人交付本 備急千金要方.docx；行號=文檔段落 1 起算）",
- "status": "AI 錄入整理；創始人 2026-12-06 授權默認審定。只作文化資料，不作醫療建議。",
- "note": "各表原文均云不可針灸或傷其處。B008《御定星歷考原》卷五人神三表與本書多處不同，對照見 docs/knowledge/yunqi/B052-千金方時日.md。",
+ "source": "B052《備急千金要方》（創始人交付本 備急千金要方.docx；line＝文檔段落號，1 起）；卷二十九「太醫針灸宜忌第七」段 13115–13150",
+ "status": "AI 錄入整理；創始人 2026-12-06 授權默認審定。只作歷史文獻、文化資料，不作醫療、用藥或飲食建議。",
+ "char_note": "原文地支「丑」作「醜」（交付本簡轉繁誤轉），表中改作「丑」。",
+ "note": "各表原文均云不可針灸或傷其處。與 B008《御定星歷考原》卷五人神三表的異同見各表 b008 欄與 docs/knowledge/yunqi/B052-千金方时日.md。",
  "xingnian_jiubu": {
   "line": 13116,
-  "rule": "按虛歲，一歲臍、二歲心……九歲足，歲移一部，九年一周",
+  "rule": "按虛歲，一歲臍、二歲心……九歲足，歲移一部，九年一周（段 13125）",
   "table": [
    {
     "part": "臍",
@@ -114,9 +115,11 @@
      "五十二",
      "六十一",
      "七十",
-     "七十九八十八"
+     "七十九",
+     "八十八"
     ],
-    "line": 13122
+    "line": 13122,
+    "an": "原文末兩數連寫（無空格），據九年一周推法拆開"
    },
    {
     "part": "膝",
@@ -129,9 +132,11 @@
      "五十三",
      "六十二",
      "七十一",
-     "八十八十九"
+     "八十",
+     "八十九"
     ],
-    "line": 13123
+    "line": 13123,
+    "an": "原文末兩數連寫（無空格），據九年一周推法拆開"
    },
    {
     "part": "足",
@@ -144,20 +149,21 @@
      "五十四",
      "六十三",
      "七十二",
-     "八十一九十"
+     "八十一",
+     "九十"
     ],
-    "line": 13124
+    "line": 13124,
+    "an": "原文末兩數連寫（無空格），據九年一周推法拆開"
    }
   ]
  },
  "shierbu": {
   "line": 13127,
-  "rule": "按虛歲，一歲心（辰）……十二歲股（巳），十二年一周；部位所配地支逆行",
+  "rule": "按虛歲，一歲心（辰）……十二歲股（巳），十二年一周；部位所配地支逆行（段 13139）",
   "table": [
    {
     "part": "心",
     "branch": "辰",
-    "ages_first": "一",
     "ages": [
      "一",
      "十三",
@@ -173,7 +179,6 @@
    {
     "part": "喉",
     "branch": "卯",
-    "ages_first": "二",
     "ages": [
      "二",
      "十四",
@@ -189,7 +194,6 @@
    {
     "part": "頭",
     "branch": "寅",
-    "ages_first": "三",
     "ages": [
      "三",
      "十五",
@@ -204,8 +208,7 @@
    },
    {
     "part": "眉",
-    "branch": "醜",
-    "ages_first": "四",
+    "branch": "丑",
     "ages": [
      "四",
      "十六",
@@ -221,7 +224,6 @@
    {
     "part": "背",
     "branch": "子",
-    "ages_first": "五",
     "ages": [
      "五",
      "十七",
@@ -237,7 +239,6 @@
    {
     "part": "腰",
     "branch": "亥",
-    "ages_first": "六",
     "ages": [
      "六",
      "十八",
@@ -253,7 +254,6 @@
    {
     "part": "腹",
     "branch": "戌",
-    "ages_first": "七",
     "ages": [
      "七",
      "十九",
@@ -269,7 +269,6 @@
    {
     "part": "項",
     "branch": "酉",
-    "ages_first": "八",
     "ages": [
      "八",
      "二十",
@@ -285,7 +284,6 @@
    {
     "part": "足",
     "branch": "申",
-    "ages_first": "九",
     "ages": [
      "九",
      "二十一",
@@ -301,7 +299,6 @@
    {
     "part": "膝",
     "branch": "未",
-    "ages_first": "十",
     "ages": [
      "十",
      "二十二",
@@ -317,7 +314,6 @@
    {
     "part": "陰",
     "branch": "午",
-    "ages_first": "十一",
     "ages": [
      "十一",
      "二十三",
@@ -333,7 +329,6 @@
    {
     "part": "股",
     "branch": "巳",
-    "ages_first": "十二",
     "ages": [
      "十二",
      "二十四",
@@ -353,154 +348,214 @@
   "rule": "農曆每月初一至三十日",
   "table": [
    {
-    "day": "一",
+    "day": 1,
     "part": "足大趾",
-    "variant": null
+    "variant": null,
+    "b008": "足大指（厥阴）",
+    "vs_b008": "同"
    },
    {
-    "day": "二",
+    "day": 2,
     "part": "外踝",
-    "variant": null
+    "variant": null,
+    "b008": "外踝（少阳）",
+    "vs_b008": "同"
    },
    {
-    "day": "三",
+    "day": 3,
     "part": "股內",
-    "variant": null
+    "variant": null,
+    "b008": "股（少阴）",
+    "vs_b008": "详略"
    },
    {
-    "day": "四",
+    "day": 4,
     "part": "腰",
-    "variant": null
+    "variant": null,
+    "b008": "腰（太阳）",
+    "vs_b008": "同"
    },
    {
-    "day": "五",
+    "day": 5,
     "part": "口舌咽懸雍",
-    "variant": null
+    "variant": null,
+    "b008": "口（太阴）",
+    "vs_b008": "详略"
    },
    {
-    "day": "六",
+    "day": 6,
     "part": "足小趾",
-    "variant": "《外臺》云：手小指"
+    "variant": "《外臺》云：手小指",
+    "b008": "两手（阳明）",
+    "vs_b008": "异"
    },
    {
-    "day": "七",
+    "day": 7,
     "part": "內踝",
-    "variant": null
+    "variant": null,
+    "b008": "内踝（少阴）",
+    "vs_b008": "同"
    },
    {
-    "day": "八",
+    "day": 8,
     "part": "足腕",
-    "variant": null
+    "variant": null,
+    "b008": "手腕（太阴）",
+    "vs_b008": "异"
    },
    {
-    "day": "九",
+    "day": 9,
     "part": "尻",
-    "variant": null
+    "variant": null,
+    "b008": "尻（厥阴）",
+    "vs_b008": "同"
    },
    {
-    "day": "十",
+    "day": 10,
     "part": "背腰",
-    "variant": null
+    "variant": null,
+    "b008": "腰背（太阳）",
+    "vs_b008": "同"
    },
    {
-    "day": "十一",
+    "day": 11,
     "part": "鼻柱",
-    "variant": "《千金翼》云：及眉"
+    "variant": "《千金翼》云：及眉",
+    "b008": "鼻柱（阳明）",
+    "vs_b008": "同"
    },
    {
-    "day": "十二",
+    "day": 12,
     "part": "髮際",
-    "variant": null
+    "variant": null,
+    "b008": "发际（少阳）",
+    "vs_b008": "同"
    },
    {
-    "day": "十三",
+    "day": 13,
     "part": "牙齒",
-    "variant": null
+    "variant": null,
+    "b008": "牙齿（少阴）",
+    "vs_b008": "同"
    },
    {
-    "day": "十四",
+    "day": 14,
     "part": "胃脘",
-    "variant": null
+    "variant": null,
+    "b008": "胃脘（阳明）",
+    "vs_b008": "同"
    },
    {
-    "day": "十五",
+    "day": 15,
     "part": "遍身",
-    "variant": null
+    "variant": null,
+    "b008": "遍身（大禁）",
+    "vs_b008": "同"
    },
    {
-    "day": "十六",
+    "day": 16,
     "part": "胸乳",
-    "variant": null
+    "variant": null,
+    "b008": "胸（太阳）",
+    "vs_b008": "详略"
    },
    {
-    "day": "十七",
+    "day": 17,
     "part": "氣衝",
-    "variant": "《千金翼》云：及脅"
+    "variant": "《千金翼》云：及脅",
+    "b008": "气冲（阳明）",
+    "vs_b008": "同"
    },
    {
-    "day": "十八",
+    "day": 18,
     "part": "腹內",
-    "variant": null
+    "variant": null,
+    "b008": "股（少阴）",
+    "vs_b008": "异"
    },
    {
-    "day": "十九",
+    "day": 19,
     "part": "足趺",
-    "variant": null
+    "variant": null,
+    "b008": "（部位脱字，阳明）",
+    "vs_b008": "异"
    },
    {
-    "day": "二十",
+    "day": 20,
     "part": "膝下",
-    "variant": null
+    "variant": null,
+    "b008": "内踝（少阴）",
+    "vs_b008": "异"
    },
    {
-    "day": "二十一",
+    "day": 21,
     "part": "手小指",
-    "variant": null
+    "variant": null,
+    "b008": "手小指（太阳）",
+    "vs_b008": "同"
    },
    {
-    "day": "二十二",
+    "day": 22,
     "part": "伏兔",
-    "variant": null
+    "variant": null,
+    "b008": "足外踝（少阳）",
+    "vs_b008": "异"
    },
    {
-    "day": "二十三",
+    "day": 23,
     "part": "肝俞",
-    "variant": null
+    "variant": null,
+    "b008": "肝及足（厥阴）",
+    "vs_b008": "异"
    },
    {
-    "day": "二十四",
+    "day": 24,
     "part": "手陽明兩脅",
-    "variant": null
+    "variant": null,
+    "b008": "手（阳明）",
+    "vs_b008": "详略"
    },
    {
-    "day": "二十五",
+    "day": 25,
     "part": "足陽明",
-    "variant": null
+    "variant": null,
+    "b008": "足（阳明）",
+    "vs_b008": "详略"
    },
    {
-    "day": "二十六",
+    "day": 26,
     "part": "手足",
-    "variant": null
+    "variant": null,
+    "b008": "胸（太阴）",
+    "vs_b008": "异"
    },
    {
-    "day": "二十七",
+    "day": 27,
     "part": "膝",
-    "variant": null
+    "variant": null,
+    "b008": "膝（阳明）",
+    "vs_b008": "同"
    },
    {
-    "day": "二十八",
+    "day": 28,
     "part": "陰",
-    "variant": null
+    "variant": null,
+    "b008": "阴（少阴）",
+    "vs_b008": "同"
    },
    {
-    "day": "二十九",
+    "day": 29,
     "part": "膝脛顳顬",
-    "variant": null
+    "variant": null,
+    "b008": "膝胫（厥阴）",
+    "vs_b008": "详略"
    },
    {
-    "day": "三十",
+    "day": 30,
     "part": "關元下至足心",
-    "variant": "《外臺》云：足趺上"
+    "variant": "《外臺》云：足趺上",
+    "b008": "（阳明，月空亡）",
+    "vs_b008": "异"
    }
   ]
  },
@@ -548,7 +603,7 @@
     "part": "足"
    }
   ],
-  "note": "庚辛日申時下原文「闕文」"
+  "note": "庚辛日申時下原文「闕文」；壬癸作酉，按兩干進二辰之例當作戌，見盤點 S6"
  },
  "shierzhi": {
   "line": 13144,
@@ -556,142 +611,166 @@
    {
     "branch": "子",
     "part": "目",
-    "waitai": null
+    "waitai": null,
+    "b008": "目"
    },
    {
     "branch": "丑",
     "part": "耳",
-    "waitai": null
+    "waitai": null,
+    "b008": "耳"
    },
    {
     "branch": "寅",
     "part": "口",
-    "waitai": "胸面"
+    "waitai": "胸面",
+    "b008": "胸"
    },
    {
     "branch": "卯",
     "part": "鼻",
-    "waitai": "在脾"
+    "waitai": "在脾",
+    "b008": "鼻"
    },
    {
     "branch": "辰",
     "part": "腰",
-    "waitai": null
+    "waitai": null,
+    "b008": "腰"
    },
    {
     "branch": "巳",
     "part": "手",
-    "waitai": "頭口"
+    "waitai": "頭口",
+    "b008": "手"
    },
    {
     "branch": "午",
     "part": "心",
-    "waitai": null
+    "waitai": null,
+    "b008": "心"
    },
    {
     "branch": "未",
     "part": "足",
-    "waitai": "兩足心"
+    "waitai": "兩足心",
+    "b008": "足"
    },
    {
     "branch": "申",
     "part": "頭",
-    "waitai": "二肩"
+    "waitai": "二肩",
+    "b008": "肩"
    },
    {
     "branch": "酉",
     "part": "背",
-    "waitai": "脛"
+    "waitai": "脛",
+    "b008": "头"
    },
    {
     "branch": "戌",
     "part": "項",
-    "waitai": "咽喉"
+    "waitai": "咽喉",
+    "b008": "颈"
    },
    {
     "branch": "亥",
     "part": "頂",
-    "waitai": "臂脛"
+    "waitai": "臂脛",
+    "b008": "项"
    }
   ]
  },
  "jianchu": {
   "line": 13144,
+  "tail": "上件時不得犯其處殺人",
   "table": [
    {
     "jianchu": "建",
     "hour": "申",
     "part": "頭",
-    "waitai": "足"
+    "waitai": "足",
+    "b008": "足"
    },
    {
     "jianchu": "除",
     "hour": "酉",
     "part": "膝",
-    "waitai": "股"
+    "waitai": "股",
+    "b008": "尻"
    },
    {
     "jianchu": "滿",
     "hour": "戌",
     "part": "腹",
-    "waitai": null
+    "waitai": null,
+    "b008": "腹"
    },
    {
     "jianchu": "平",
     "hour": "亥",
     "part": "腰背",
-    "waitai": null
+    "waitai": null,
+    "b008": "背"
    },
    {
     "jianchu": "定",
     "hour": "子",
     "part": "心",
-    "waitai": null
+    "waitai": null,
+    "b008": "心"
    },
    {
     "jianchu": "執",
     "hour": "丑",
     "part": "手",
-    "waitai": null
+    "waitai": null,
+    "b008": "手"
    },
    {
     "jianchu": "破",
     "hour": "寅",
     "part": "口",
-    "waitai": null
+    "waitai": null,
+    "b008": "口"
    },
    {
     "jianchu": "危",
     "hour": "卯",
     "part": "鼻",
-    "waitai": null
+    "waitai": null,
+    "b008": "鼻"
    },
    {
     "jianchu": "成",
     "hour": "辰",
     "part": "唇",
-    "waitai": null
+    "waitai": null,
+    "b008": "肩"
    },
    {
     "jianchu": "收",
     "hour": "巳",
     "part": "足",
-    "waitai": "頭"
+    "waitai": "頭",
+    "b008": "头"
    },
    {
     "jianchu": "開",
     "hour": "午",
     "part": "耳",
-    "waitai": null
+    "waitai": null,
+    "b008": "耳"
    },
    {
     "jianchu": "閉",
     "hour": "未",
     "part": "目",
-    "waitai": null
+    "waitai": null,
+    "b008": "目"
    }
-  ],
-  "note": "「上件時不得犯其處殺人」"
+  ]
  },
  "shierchi": {
   "line": 13146,
@@ -760,11 +839,36 @@
  },
  "jieqi_wuzang": {
   "line": 13147,
-  "text": "又：立春春分脾　立夏夏至肺　立秋秋分肝　立冬冬至心　四季十八日腎。以上並不得醫治凶。"
+  "table": {
+   "立春春分": "脾",
+   "立夏夏至": "肺",
+   "立秋秋分": "肝",
+   "立冬冬至": "心",
+   "四季十八日": "腎"
+  },
+  "note": "以上並不得醫治凶"
  },
  "wuzang_wangshi": {
   "line": 13148,
   "text": "凡五臟旺時不得治及忌針灸其經絡凶。"
+ },
+ "yuesha_tongxing": {
+  "line": 13149,
+  "by_month": {
+   "正": "丑",
+   "二": "戌",
+   "三": "未",
+   "四": "辰",
+   "五": "丑",
+   "六": "戌",
+   "七": "未",
+   "八": "辰",
+   "九": "丑",
+   "十": "戌",
+   "十一": "未",
+   "十二": "辰"
+  },
+  "note": "原文無神名；與通行月殺（正丑逆行四季）全同"
  },
  "siji": {
   "line": 13150,
@@ -778,6 +882,7 @@
  },
  "jiuyi_wuke": {
   "line": 13090,
-  "text": "凡灸……皆以日正午以後，乃可下火灸之……午前平旦穀氣虛，令人癲眩，不可針灸也（卷二十九灸例第六，摘時日部分）"
+  "text": "凡灸……皆以日正午以後，乃可下火灸之……午前平旦穀氣虛，令人癲眩，不可針灸也",
+  "note": "卷二十九灸例第六，摘時日部分"
  }
 }
