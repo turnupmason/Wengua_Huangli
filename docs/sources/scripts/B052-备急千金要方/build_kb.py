@@ -1,5 +1,7 @@
 # B052《备急千金要方》全书知识库生成：docs/knowledge/yunqi/B052/NN-卷X.md 与 00-覆盖清单.md。
-# 用法：python -X utf8 -P -E build_kb.py <paras.tsv> <structure.json> <仓库根>
+# 用法：python -X utf8 -P -E build_kb.py <paras.tsv> <structure.json> <仓库根> [--jingjian]
+# --jingjian：另生成精简稿 docs/knowledge/yunqi/B052-要点/（只收卷旨与篇要点，进典籍包）；全量稿 B052/ 留作底本，
+#   由 apps/huangli/src/domain/dianjiClean.ts 的 HIDDEN_DOC 排除、不进 dist/kb（创始人 2026-12-14 D-0028 Q113 选 A）。
 # 每段都有去向：篇题／篇目注写在篇标题下；论述、证候、禁忌、食治、脉法、针灸孔穴逐段照录原文；方剂按「方名｜主治｜组成要点（药名）｜用法时日禁忌」条目化。
 # 人工写的卷旨与每篇要点、抽样核对，读 docs/sources/books/B052/yaodian/<卷>.md（格式见该目录 README.md），按篇起始段号插入。
 import re, json, sys, os
@@ -11,6 +13,12 @@ LIMIT = 78_000  # 单个 md 上限（字节），超了按篇切分
 HEAD = """> **本书只作历史文献整理，不作医疗、用药建议。** 书中方药、针灸、服食、房中等内容是唐代医书原文的整理记录，不是治疗方案；就医请遵医嘱。
 > AI 录入整理；创始人 2026-12-06 授权默认审定。底本：创始人交付 `备急千金要方.docx`（30 卷，13 282 段，sha256 `4f4d26ab…de8bbae5d8e720`），段号＝docx 段落序号（1 起），与 [盘点 B052](../../../sources/books/B052.md)、[时日整理稿](../B052-千金方时日.md) 同口径。
 > 本文件由 `docs/sources/scripts/B052-备急千金要方/build_kb.py` 从原文逐段生成：论述类段落照录原文；方剂只列方名、主治、药名（去剂量）、用法中的时日禁忌句与夹注异文；卷旨、篇要点为人工整理。覆盖总表见 [00-覆盖清单](00-覆盖清单.md)。
+"""
+
+
+HEAD_JJ = """> **本书只作历史文献整理，不作医疗、用药建议。** 书中方药、针灸、服食、房中等内容是唐代医书原文的整理记录，不是治疗方案；就医请遵医嘱。
+> AI 录入整理；创始人 2026-12-06 授权默认审定。底本与段号同 [盘点 B052](../../../sources/books/B052.md)。
+> 本文件由 `docs/sources/scripts/B052-备急千金要方/build_kb.py --jingjian` 生成：只收各卷卷旨与各篇要点（人工整理）；逐段原文与方剂条目见底本 [B052/](../B052/00-覆盖清单.md)（不进 App）。时日禁忌见 [时日整理稿](../B052-千金方时日.md)。
 """
 
 
@@ -53,10 +61,13 @@ def load_yaodian(root):
     return out
 
 
-def pian_block(T, kind, F, p, yd):
+def pian_block(T, kind, F, p, yd, jj=False):
     s, e = p['start'], p['end']
     title = p['title']
     out = [f'### {title}（段 {s}–{e}）', '']
+    if jj:  # 精简稿：只留人工要点
+        pts = yd.get('pian', {}).get(s)
+        return (out + pts + [''] if pts else []), None
     metas = [n for n in range(s, e + 1) if kind[n] in ('head', 'meta')]
     heads_meta = [f'段 {n}「{md(T[n])}」' for n in metas]
     out.append('篇题与篇目注：' + '；'.join(heads_meta) + '。')
@@ -103,9 +114,11 @@ def pian_block(T, kind, F, p, yd):
 
 
 def main():
-    T = load(sys.argv[1]); J = json.load(open(sys.argv[2], encoding='utf8')); root = sys.argv[3]
+    jj = '--jingjian' in sys.argv
+    a = [x for x in sys.argv[1:] if x != '--jingjian']
+    T = load(a[0]); J = json.load(open(a[1], encoding='utf8')); root = a[2]
     kind = classify(T, J); F = formulas(T, J, kind); YD = load_yaodian(root)
-    outdir = os.path.join(root, 'docs/knowledge/yunqi/B052')
+    outdir = os.path.join(root, 'docs/knowledge/yunqi/B052' + ('-要点' if jj else ''))
     os.makedirs(outdir, exist_ok=True)
     for fn in os.listdir(outdir):
         if re.match(r'^\d\d[a-z]?-', fn) and fn != '00-覆盖清单.md':
@@ -122,7 +135,7 @@ def main():
         for j in g:
             yd = YD.get(j['juan'], {})
             for p in j['pian']:
-                b, st = pian_block(T, kind, F, p, yd)
+                b, st = pian_block(T, kind, F, p, yd, jj)
                 blocks.append((j, p, b, st))
         # 切分
         for blk in blocks:
@@ -135,7 +148,7 @@ def main():
             suffix = '' if len(parts) == 1 else 'abcdefgh'[k]
             fn = f'{gi:02d}{suffix}-{name}.md'
             lo, hi = part[0][1]['start'], part[-1][1]['end']
-            lines = [f"# B052《備急千金要方》{juan['juan']} {juan['title']}" + ('' if len(parts) == 1 else f'（之{"一二三四五六七八"[k]}）') + f'（段 {lo}–{hi}）', '', HEAD]
+            lines = [f"# B052《備急千金要方》{juan['juan']} {juan['title']}" + ('' if len(parts) == 1 else f'（之{"一二三四五六七八"[k]}）') + f'（段 {lo}–{hi}）', '', HEAD_JJ if jj else HEAD]
             if k == 0:
                 for j in g:
                     yd = YD.get(j['juan'], {})
@@ -150,7 +163,7 @@ def main():
             for j, p, b, st in part:
                 lines += b
                 cover.append((j['juan'], p['title'], p['start'], p['end'], fn, st))
-            if k == len(parts) - 1:
+            if k == len(parts) - 1 and not jj:
                 for j in g:
                     yd = YD.get(j['juan'], {})
                     if yd.get('check'):
@@ -158,6 +171,9 @@ def main():
             txt = '\n'.join(lines).rstrip() + '\n'
             open(os.path.join(outdir, fn), 'w', encoding='utf8').write(txt)
             files.append((fn, len(txt.encode('utf8'))))
+    if jj:
+        print('jingjian files', len(files), 'max', max(b for _, b in files), 'total', sum(b for _, b in files))
+        return
     # 覆盖清单
     tot = {'lun': 0, 'fang': 0, 'fang_seg': 0, 'zj': 0, 'meta': 0}
     L = ['# B052《備急千金要方》覆盖清单（逐卷→篇→段区间，全部 13 282 段）', '', HEAD,

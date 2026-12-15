@@ -43,6 +43,8 @@ export const builtToJson = (b: Built): BuiltJson => ({
   bookOf: Object.fromEntries(b.index.fields.flatMap((f) => f.books.flatMap((bk) => bk.docs.map((d) => [d.path, bk.id])))),
 });
 const BOOK_RE = /^B\d{3}/;
+/** 已由新表取代、只作底稿的机读表，不进频道（B051 早期五表由 yipian-* 取代，D-0028 Q114）。 */
+const HIDDEN_DATA = /^sources\/data\/B051-(shengjiang|qianzheng-tuiwei|gangrou-shishou|shishou-shigui|shier-guan-ci)\./;
 let built: Promise<Built2> | null = null;
 const cleaned = new Map<string, Promise<string>>();
 
@@ -103,7 +105,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
   const fields = FIELDS.map((f) => ({ id: f.id, books: books.filter((b) => b.field === f.id) })).filter((f) => f.books.length);
   const docs = new Set<string>();
   for (const b of books) for (const d of b.docs) docs.add(d.path);
-  const data = new Set(all.filter((f) => /^sources\/data\/(B\d{3}[^/]*|qiming-[^/]*)\.(json|jsonl|tsv|txt)$/.test(f.path)).map((f) => f.path));
+  const data = new Set(all.filter((f) => /^sources\/data\/(B\d{3}[^/]*|qiming-[^/]*)\.(json|jsonl|tsv|txt)$/.test(f.path) && !HIDDEN_DATA.test(f.path)).map((f) => f.path));
   return { index: { fields, docCount: docs.size }, docs, data, titles };
 }
 
