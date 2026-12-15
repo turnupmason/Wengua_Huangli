@@ -372,6 +372,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     perform(async () => {
       const r = await store.buy(id);
       if (r.cancelled) return null;
+      // 后台没给这个套餐（如 Offering 里没挂商品）：根本没打开付款页，不能叫人去「恢复购买」
+      if (r.error === 'product-not-found') return setNote({ text: '暂时开通不了，没有扣款。请稍后再试。', bad: true }), null;
       if (!r.ok) throw new Error(r.error);
       refresh();
       return store.isTest ? '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' : '已开通，谢谢护持。';

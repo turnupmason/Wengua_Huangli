@@ -1,5 +1,10 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-15（二）· 网页开通：恢复购买不认测试卡、买不了时说清没扣款（claude/buy-not-ready）
+
+- 创始人在正式网站点「恢复购买」显示「已恢复会员」，服务器却仍是免费：12-07 用测试卡（沙盒）买过，网页把它算成会员，服务器不认（`huangliOf`）。`src/services/store.ts` `countsAsMember`：正式网站不认沙盒，开发服务器认，与服务器同一口径（`tests/store-sandbox.test.ts`）。
+- 点开通时后台没给这个套餐（RevenueCat「Huangli」Offering 里没挂 Stripe 正式商品，线上实查只返回 default）：原来说「暂时无法确认开通结果…已付款可点恢复购买」，其实根本没打开付款页；改说「暂时开通不了，没有扣款。请稍后再试。」
+
 ## 2026-12-14 · 网页 Google 登录每次先出账号列表（claude/google-select-account，前一提交 cc4dfa79）
 
 - 创始人：「Google 登陆怎么直接就登陆了，我都没选账号」。浏览器里只登着一个 Google 账号、又同意过问卦时，Google 会跳过选账号页。`src/services/accounts.ts` 的 Google 跳转登录加 `prompt=select_account`，每次先出账号列表；Apple、邮箱等不变。原仓库梅花易数网页同样改（turnupmason/Wengua_Meihua#17）。

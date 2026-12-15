@@ -88,8 +88,11 @@ async function packages(purchases: Purchases): Promise<Map<string, Package>> {
   return byProduct((own?.availablePackages ?? []).filter((p) => PACKAGE_PRODUCT[p.identifier] || /^huangli\./.test(productOf(p)?.identifier ?? '')));
 }
 
+/** 和服务器同一口径（server/almanac.ts huangliOf）：正式网站不认测试卡（沙盒）买的，开发服务器认。 */
+export const countsAsMember = (e: { isSandbox: boolean } | undefined, sandboxOk = !!import.meta.env?.DEV) => !!e && (!e.isSandbox || sandboxOk);
+
 async function active(purchases: Purchases): Promise<boolean> {
-  return !!(await purchases.getCustomerInfo()).entitlements.active[HUANGLI_ENTITLEMENT];
+  return countsAsMember((await purchases.getCustomerInfo()).entitlements.active[HUANGLI_ENTITLEMENT]);
 }
 
 const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
