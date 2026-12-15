@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { xiangzhuOf, zhenLu } from '../server/xiangzhu';
 import { dayFacts } from '../server/yuxiaji';
-import { daoShan, GONG } from '../src/domain/diaogong';
+import { daoShan } from '../src/domain/diaogong';
 import { plainXz } from '../src/domain/plain';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
