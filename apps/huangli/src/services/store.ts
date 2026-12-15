@@ -93,8 +93,11 @@ async function packages(purchases: Purchases): Promise<Map<string, Package>> {
 /** 和服务器同一口径（server/almanac.ts huangliOf）：正式网站不认测试卡（沙盒）买的，开发服务器认。 */
 export const countsAsMember = (e: { isSandbox: boolean } | undefined, sandboxOk = !!import.meta.env?.DEV) => !!e && (!e.isSandbox || sandboxOk);
 
+/** 有效权益里的黄历会员：名字不分大小写（后台曾建成 Huangli_Member），与服务器同法。 */
+export const huangliActive = <T>(active: Record<string, T>) => Object.entries(active).filter(([k]) => k.toLowerCase() === HUANGLI_ENTITLEMENT).map(([, e]) => e);
+
 async function active(purchases: Purchases): Promise<boolean> {
-  return countsAsMember((await purchases.getCustomerInfo()).entitlements.active[HUANGLI_ENTITLEMENT]);
+  return huangliActive((await purchases.getCustomerInfo()).entitlements.active).some((e) => countsAsMember(e));
 }
 
 const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
@@ -213,7 +216,7 @@ export const nativeStore: PurchaseProvider = {
   async restore() {
     const { customerInfo } = await (await rcNative()).restorePurchases();
     changed();
-    return !!customerInfo.entitlements.active[HUANGLI_ENTITLEMENT];
+    return huangliActive(customerInfo.entitlements.active).length > 0;
   },
   async prices() {
     try {
