@@ -149,7 +149,9 @@ export async function signInWith(method: 'apple' | 'google'): Promise<void> {
   } catch {
     /* 只是方便 */
   }
-  const { error } = await (await supabase()).auth.signInWithOAuth({ provider: method, options: { redirectTo: back } });
+  // Google 每次先出账号列表，不默认用浏览器里登着的那个账号（创始人 2026-12-14）。
+  const queryParams = method === 'google' ? { prompt: 'select_account' } : undefined;
+  const { error } = await (await supabase()).auth.signInWithOAuth({ provider: method, options: { redirectTo: back, queryParams } });
   if (error) throw error;
 }
 

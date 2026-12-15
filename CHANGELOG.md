@@ -1,5 +1,10 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-14 · 网页 Google 登录每次先出账号列表（claude/google-select-account，前一提交 cc4dfa79）
+
+- 创始人：「Google 登陆怎么直接就登陆了，我都没选账号」。浏览器里只登着一个 Google 账号、又同意过问卦时，Google 会跳过选账号页。`src/services/accounts.ts` 的 Google 跳转登录加 `prompt=select_account`，每次先出账号列表；Apple、邮箱等不变。原仓库梅花易数网页同样改（turnupmason/Wengua_Meihua#17）。
+- 验证：tsc 通过；vitest 2763 passed、1 skipped；no-code-leak、round12-fx3 两个文件整套跑时 120 秒超时（机器满载），单独重跑 35 项全过。
+
 ## 2026-12-14（二）· 按事看吉日专题页、介绍页补问答与繁体地址（claude/zeri-pages，前一提交 cc4dfa7）
 
 - 新增官网「按事看吉日」专题页（`server/zeri.ts`，Worker 路由 `/zeri/*`，官网转发 `/huangli/zeri/*`）：目录页 `/huangli/zeri/` 列全部 112 件事；每件事一页（如 `/huangli/zeri/banjia`），给今天宜不宜、近三个月每月最好的一天（或可考虑的一天）、好日子几天、最近的周末好日子，丧事另列每月能用的日子与更早的为什么排后。内容与 App 免费预告同一函数（`teaserOf`、`oftenOf`），不多给会员内容；理由、其余候选与推荐时辰链回 App。婚嫁不先列日子，引去选两人生肖。按北京时间、不看「我家」。
