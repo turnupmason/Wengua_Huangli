@@ -1,5 +1,16 @@
 # 交接（HANDOFF）
 
+## 2026-12-15 · 网页收款打通（PR #18、#19 已合并上线，上一个已知提交 74282f6）
+
+- 专题页已上线（黄历 PR #16、官网 PR #16）：线上 113 页 × 320/375/1280 × 简繁扫描 0 处；http 已 301 到 https（创始人在 Cloudflare 开了 Always Use HTTPS）。
+- 正式收款链路（创始人实付一笔月度试用验证，Stripe 显示 Trialing，黄历显示「月度会员 · 至 2026年12月21日」）：
+  - Stripe 正式：`问卦•黄历 月度会员` $5.99/月 `price_1UjrpVCSRpJPE1R1m5OSkfby`，`年度会员` $29.99/年 `price_1UjrphCSRpJPE1R1Mx5exwRq`；RevenueCat 导入时各加 7 天试用，挂在 Offering `Huangli` 的 `$rc_monthly`／`$rc_annual`（网页公开 key 实查通过）。RevenueCat 里这两个商品的 Display Name 仍是旧的「US$14.99／69.99 monthly」，后台改不了，付款页用 Stripe 商品名，不影响。
+  - 权益标识后台建成 `Huangli_Member`（大写）：代码改为不分大小写（`huangliOf`、`huangliActive`）。
+  - Worker 机密 `REVENUECAT_SECRET_KEY`：创始人 12-15 重新生成（V1）并设好；不设则黄历会员一律当免费。`REVENUECAT_ALLOW_SANDBOX` 不设。
+  - 「管理订阅」：直接接 Stripe 时 RevenueCat 不给 managementURL，改为打开 Stripe Customer portal 登录页 `STRIPE_PORTAL`（已开取消、换卡、账单）。门户「Business information」的条款、隐私、返回地址待创始人填。
+  - 正式网站「恢复购买」不认沙盒；同一账号沙盒与真订阅并存时取真订阅。
+- 未做：付款页是英文（代码传了 zh_Hans，Stripe 结账页未采用），待查；vitest 机器忙时有「Timeout calling onTaskUpdate」，为几个老的长测试，测试本身全过。
+
 ## 2026-12-14 · 按事看吉日专题页（claude/zeri-pages，上一个已知提交 cc4dfa7）
 
 - 起因：创始人拿来一份官网与推广方案，问哪些值得做；定下先做「按事看吉日」专题页、介绍页补问答与繁体地址、发帖稿（https 跳转创始人自己在 Cloudflare 打开「Always Use HTTPS」）。改动见 CHANGELOG 同日条目。
