@@ -95,7 +95,7 @@ export const HEALTH_LINE = '不作医疗建议';
 
 export interface DianjiDoc { path: string; title: string }
 /** id 只用于地址，不显示；书名、摘要、目录都已清理。 */
-export interface DianjiBook { id: string; title: string; field: string; author: string; era: string; about: string; method: string; toc: string[]; docs: DianjiDoc[] }
+export interface DianjiBook { id: string; title: string; field: string; author: string; era: string; edition?: string; about: string; method: string; toc: string[]; docs: DianjiDoc[] }
 export interface DianjiIndex { fields: { id: string; books: DianjiBook[] }[]; docCount: number }
 /** table：命中的是表格的一行（界面把同一张表的几行收成一行摘要）。 */
 export interface DianjiHit { path: string; title: string; book: string; line: number; heading: string; text: string; table?: boolean }
