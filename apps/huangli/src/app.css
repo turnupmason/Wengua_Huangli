@@ -33,6 +33,8 @@
 /* 绿、红、金实底上的字：浅色白字，深色深字（宜忌圆章、等级章、会员章） */
 .app :is(.leaf-yiji i, .leaf-verdict b, .acct-status .acct-badge) { color: var(--on-ji); }
 html, body { margin: 0; background: #f8f5ec; }
+/* iPhone 的网页内核会自动放大部分段落的字，App 和手机 Safari 因此和设计不一样：关掉，字号一律按样式表 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media screen and (prefers-color-scheme: dark) { html, body { background: #171f1d; } }
 * { box-sizing: border-box; }
 .app { min-height: 100vh; background: var(--xuan); color: var(--mo); font-family: var(--sn); }
@@ -185,7 +187,9 @@ html[data-fs='3'] { font-size: 150%; }
 }
 .zl-clock li { cursor: default; display: grid; justify-items: center; gap: 1px; padding: 6px 0 5px; border-radius: 10px; border: 1px solid var(--rule); background: var(--leaf); line-height: 1.3; }
 .zl-clock b { font: 600 var(--fs-md) var(--hd); color: var(--mo); }
-.zl-clock span { font-size: var(--fs-xs); color: var(--mo-3); font-variant-numeric: tabular-nums; }
+.zl-clock span { font-size: var(--fs-xs); color: var(--mo-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 大字号时一行六格太窄，「23–01」会拆成两行：手机上改一行四格 */
+@media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .zl-clock { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .zl-clock em { font-style: normal; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 .zl-clock li.is-ji { background: var(--ji-bg); border-color: transparent; }
 .zl-clock li.is-xiong { background: var(--xiong-bg); border-color: transparent; }
@@ -707,10 +711,12 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }
 .alm-year-wk button { white-space: nowrap; }
+/* 在候选列表里时，别被列表行（.alm-list button 三栏格子、整行宽）的样式套住 */
+.app .alm-list .alm-year-wk button { display: inline-flex; align-items: center; justify-content: center; width: auto; padding: 0 16px; border-radius: 10px; }
 /* L-32：「已用我家里……的生日」一段占满卡片宽 */
 .alm-couple .alm-src { text-wrap: wrap; }
 /* L-24：页内跳转、点「更多 ›」「看十二时辰 ›」后，小标题不被吸顶的顶栏盖住 */
-.app :is(h2, h3, .today-ask, .alm-list, .alm-jia) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
+.app :is(h2, h3, .today-ask, .alm-list, .alm-jia, .today-hero, .alm-picked, details, .leaf-yiji) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 /* L-25：「时段外还有几个吉时」点按区不小于 44px（出日课复选框 .pro-check 已是 44 高） */
 .app .alm-xz-hours details > summary { min-height: 44px; display: flex; align-items: center; }
 /* L-20（u4）：桌面、平板上最小的说明字也不小于 14px */
@@ -733,7 +739,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-21 原让竖排红单在手机上不低于 0.6 倍、容器左右滑；第七轮 R1（n3 x12 k19）：iPhone 上滑不动、最左一列和盖章框被切，
    改为和横排单一样按屏宽整张缩放（pro.css 的 zoom: var(--ps-zoom)），要看细字用双指放大；打印 A4 不变 */
 /* L-09：窄屏大字时词不拆开：「要办的事：开业开张」、做七表「第 14 天」 */
-.alm-picked > span { display: flex; flex-wrap: wrap; white-space: nowrap; }
+.alm-picked > span { display: flex; flex-wrap: wrap; align-items: baseline; white-space: nowrap; } /* 「要办的事：」与事名大小不同，按基线对齐 */
 .dj-table.is-short1 td:first-child { white-space: nowrap; }
 /* L-03：320 宽大字号时年月下拉再收窄一点，「‹ 年 月 ›」仍在一行 */
 @media (max-width: 359px) {
@@ -800,7 +806,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-xiang { grid-column: 1 / -1; margin: 6px 0 0; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .leaf-yi-tier { margin-left: 6px; padding: 0 6px; min-height: 28px; border: 0; border-radius: 6px; background: var(--rule); color: var(--mo-2); font: var(--fs-xs)/1.6 var(--sn); cursor: pointer; }
 .leaf-foot-why { display: inline; }
-.leaf-foot-why > summary { display: inline; margin-left: 6px; color: var(--jin); font: var(--fs-sm) var(--sn); cursor: pointer; list-style: none; }
+.leaf-foot-why > summary { display: inline; padding: 12px 6px; margin-right: -6px; /* 行内上下内边距不改排版，只把点按区撑到约 41px */ color: var(--jin); font: var(--fs-sm) var(--sn); cursor: pointer; list-style: none; }
 .leaf-foot-why > summary::-webkit-details-marker { display: none; }
 .leaf-foot-why[open] > summary { display: none; }
 .leaf-chong-top .leaf-taisui { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
@@ -888,8 +894,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   .today-quick > div { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
   .today-quick > div > button { scroll-snap-align: start; }
 }
-/* 第六轮 L-22、L-05：窄屏大字时「看周六」不再单独占第二行（用 › 一天天翻；看的不是今天时「今天」按钮照留） */
-@media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump button:not(.today-back) { display: none; } }
+/* 第六轮 L-22、L-05：最窄（320）大字时「看周六」不单独占第二行；360–420 宽不再藏（J-02：藏了就没有一下翻到周末的办法，日期折两行同一行放得下） */
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump button:not(.today-back) { display: none; } }
 /* 第六轮 L-05：超大字的手机今日页：半夜提示、撕页头、大日子再收，吉凶总评回到第一屏 */
 @media (max-width: 680px) {
@@ -898,7 +903,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   html:is([data-fs='2'], [data-fs='3']) .today-night { font-size: var(--fs-xs); }
   html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-gz { font-size: var(--fs-sm); }
 }
-@media (max-width: 420px) { html:is([data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 /* 第六轮回归 O-02：海外选办事地 */
 .app .zl-local .zl-where { display: block; min-height: 44px; margin: 4px 0 0; padding: 0; text-align: left; text-wrap: balance; border: 0; background: none; color: var(--zhu); font: var(--fs-sm)/1.45 var(--sn); cursor: pointer; }
@@ -917,6 +921,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 @media (max-width: 680px) {
   /* L-12：选好了事以后，手机上不再留「按事选日 / 要看什么事？」两行大标题 */
   .alm-page:has(.alm-pick.is-folded) > .alm-pagehead { display: none; }
+  /* 标题藏了，它那一行的网格还在，下面多出 16px 空行（选日子比今日页低 20px，U-3）：去掉 head 这一行 */
+  .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick' 'cal' 'side' 'foot'; }
   /* L-01、L-06：手机上不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
   .app .alm-bar { display: none; }
 }
@@ -943,6 +949,17 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 /* 第五轮 L-21 跟进：红单预览可左右滑时，工具条只占看得见的那一屏、贴在右边起看的位置，不跟着纸面一起滑出屏外（「‹ 返回」不被切） */
 @media screen { .app .pro-print.print-wrap:has(.ps-red) > .print-tools { position: sticky; inset-inline-start: 0; justify-self: start; width: auto; max-width: min(210mm, calc(100vw - 32px)); } }
 
+/* 选日子图例：五个等级一行五格，样子在上、意思在下，对齐成一排（原来五种记号挤成三行，「大凶」掉到第三行） */
+.alm-legend .alm-legend-tiers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.alm-legend .alm-legend-tiers > span { flex-direction: column; justify-content: flex-end; gap: 4px; text-align: center; }
+.alm-legend-tiers em { min-height: 1.5rem; display: inline-grid; place-items: center; }
+/* 日历标假日：胶囊排成一行左右滑（和典籍分类、今日「常看的」一样），不再占三行 */
+@media (max-width: 680px) {
+  .app .alm-hol-btns { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: calc(100% + 32px); margin: 0 -16px; padding: 2px 32px 2px 16px; scroll-padding-inline: 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .app .alm-hol-btns::-webkit-scrollbar { display: none; }
+  .app .alm-hol-btns > * { flex: none; }
+  .app .alm-hol-pick { display: block; }
+}
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
 .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) {
   -webkit-appearance: none;

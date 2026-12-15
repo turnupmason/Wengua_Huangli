@@ -12,6 +12,14 @@ import { isNative } from './native';
 
 /** 黄历的 RevenueCat 权益与 Offering（D-0009）；Offering 名可用 VITE_REVENUECAT_OFFERING 换。 */
 export const HUANGLI_ENTITLEMENT = 'huangli_member';
+/** 等过网络再开新窗口，Safari 会拦：拦了就在本页打开（不用 noopener 参数：带了它成功也返回 null）。 */
+export function openOut(url: string) {
+  const w = window.open(url, '_blank');
+  if (w) w.opener = null;
+  else window.location.assign(url);
+}
+/** Stripe 后台「Customer portal」的登录页（公开地址，顾客填邮箱收登录链接后取消、换卡、看账单）。 */
+export const STRIPE_PORTAL = 'https://billing.stripe.com/p/login/cNidR87pkecl01cg2pfEk00';
 export const HUANGLI_OFFERING = ((import.meta.env ?? {}) as Record<string, string | undefined>).VITE_REVENUECAT_OFFERING || 'huangli';
 import type { HuangliProductId } from '../domain/products';
 
@@ -36,6 +44,8 @@ export interface PurchaseProvider {
   freeTrials?(): Promise<Partial<Record<HuangliProductId, number>>>;
   /** 打开 Stripe 的订阅管理页（换卡、取消）。 */
   manage?(): Promise<void>;
+  /** 这个账号在商店里有没有能管理的订阅（服务器没认成会员时也要能取消）。 */
+  manageable?(): Promise<boolean>;
 }
 
 /** 黄历 Offering 里的套餐 → 商品（套餐里 App Store 与 Stripe 的商品并列，Stripe 的 ID 是 price_…，所以按套餐认）。 */
@@ -88,8 +98,14 @@ async function packages(purchases: Purchases): Promise<Map<string, Package>> {
   return byProduct((own?.availablePackages ?? []).filter((p) => PACKAGE_PRODUCT[p.identifier] || /^huangli\./.test(productOf(p)?.identifier ?? '')));
 }
 
+/** 和服务器同一口径（server/almanac.ts huangliOf）：正式网站不认测试卡（沙盒）买的，开发服务器认。 */
+export const countsAsMember = (e: { isSandbox: boolean } | undefined, sandboxOk = !!import.meta.env?.DEV) => !!e && (!e.isSandbox || sandboxOk);
+
+/** 有效权益里的黄历会员：名字不分大小写（后台曾建成 Huangli_Member），与服务器同法。 */
+export const huangliActive = <T>(active: Record<string, T>) => Object.entries(active).filter(([k]) => k.toLowerCase() === HUANGLI_ENTITLEMENT).map(([, e]) => e);
+
 async function active(purchases: Purchases): Promise<boolean> {
-  return !!(await purchases.getCustomerInfo()).entitlements.active[HUANGLI_ENTITLEMENT];
+  return huangliActive((await purchases.getCustomerInfo()).entitlements.active).some((e) => countsAsMember(e));
 }
 
 const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
@@ -143,11 +159,21 @@ const webStore: PurchaseProvider = {
       return {};
     }
   },
+  async manageable() {
+    try {
+      const { purchases } = await ready();
+      const c = await purchases.getCustomerInfo();
+      // 有管理页地址，或有在续的订阅（直接接 Stripe 时没有地址，走 Stripe 的客户订阅管理页）
+      return !!c.managementURL || (!!STRIPE_PORTAL && c.activeSubscriptions.size > 0);
+    } catch {
+      return false;
+    }
+  },
   async manage() {
-    const { purchases } = await ready();
-    const url = (await purchases.getCustomerInfo()).managementURL;
+    // 直接接 Stripe 时 RevenueCat 不给管理页地址（创始人 2026-12-15 线上点了打不开）：退回 Stripe 自带的客户订阅管理页。
+    const url = (await ready().then(({ purchases }) => purchases.getCustomerInfo()).then((c) => c.managementURL).catch(() => null)) || STRIPE_PORTAL;
     if (!url) throw new Error('no-management-url');
-    window.open(url, '_blank', 'noopener');
+    openOut(url);
   },
 };
 
@@ -200,7 +226,7 @@ export const nativeStore: PurchaseProvider = {
   async restore() {
     const { customerInfo } = await (await rcNative()).restorePurchases();
     changed();
-    return !!customerInfo.entitlements.active[HUANGLI_ENTITLEMENT];
+    return huangliActive(customerInfo.entitlements.active).length > 0;
   },
   async prices() {
     try {

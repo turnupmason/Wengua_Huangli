@@ -13,7 +13,7 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { ymd, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
 export { suDup };
 import { birthGz } from './lichun';
@@ -406,6 +406,18 @@ export const buyiOn = (_c: Pick<Commission, 'home'>, ch: ItemChoice, j: (Pick<Al
 
 /** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
 export const sameFinal = (a: FinalVersion, b: FinalVersion) => JSON.stringify({ ...a, version: 0, at: '' }) === JSON.stringify({ ...b, version: 0, at: '' });
+/**
+ * 不取判语也能看出的「和这一版一样」（会员资格还没确认、免费版时用，2026-12-14 交互自查）：用事、日子、时辰、意见、改过的理由与抬头署名都没动。
+ * shortcut: 不比生肖、坐山、生日这些（要判语才知道改了以后单子变不变），会员取到判语后照 sameFinal 严格比。
+ */
+export function sameAsFinal(c: Commission, v: FinalVersion): boolean {
+  const its = KE_TYPES[c.type].items.filter((it) => c.items.includes(it.id));
+  return its.length === v.items.length && its.every((it, i) => {
+    const ch = c.choices[it.id] ?? {};
+    const f = v.items[i];
+    return f.itemId === it.id && f.date === ch.date && f.hour === (ch.hour?.trim() ?? '') && f.note === (ch.note?.trim() ?? '') && (!ch.reasons || JSON.stringify(ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2)) === JSON.stringify(f.clientReasons));
+  }) && v.office === c.office.trim() && v.master === c.master.trim() && v.client === c.client.trim() && !!v.home === !!c.home && JSON.stringify(v.print) === JSON.stringify(c.print);
+}
 
 type ScheduleNote = Pick<FinalItem, 'itemId' | 'date' | 'hour' | 'note'>;
 export function retainedNotes<T extends ScheduleNote>(before: ScheduleNote[], after: T[]): T[] {
@@ -1152,11 +1164,91 @@ function validShape(x: unknown): x is Commission {
       Array.isArray(v.items) && v.items.every((i) => i && isStr(i.itemId) && isStr(i.label) && isStr(i.date) && isStr(i.hour) && (!i.judged || (Array.isArray(i.judged.reasons) && Array.isArray(i.judged.cautions)))) && !!v.print) && !!c.print && typeof c.print === 'object'
   );
 }
+// 导入文件里层的栏位（2026-12-14 交互自查：family 是字符串、日期是乱码、生肖是数字、定稿缺干支，页面整个白屏）
+type Loose = Record<string, unknown>;
+const obj = (x: unknown): Loose | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Loose) : null);
+const opt = (x: unknown, ok: (y: unknown) => boolean) => x === undefined || ok(x);
+const strs = (x: unknown) => Array.isArray(x) && x.every(isStr);
+const GAN10 = '甲乙丙丁戊己庚辛壬癸';
+const gzOk = (x: unknown) => isStr(x) && x.length === 2 && GAN10.includes(x[0]) && ZHI12.includes(x[1]) && GAN10.indexOf(x[0]) % 2 === ZHI12.indexOf(x[1]) % 2;
+/** 真有这一天（2026-02-30、乱码都不算）。 */
+const realDay = (x: unknown) => isStr(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().slice(0, 10) === x;
+const shanFine = (x: unknown) => { const s = obj(x); return x === null || (!!s && isStr(s.shan) && SHAN_24.includes(s.shan) && (!s.jian || (SHAN_JIAN[s.shan] ?? []).includes(s.jian as string))); };
+const personOk = (x: unknown) => { const p = obj(x); return !!p && isStr(p.name) && gzOk(p.gz) && opt(p.rel, isStr); };
+/** 新人生肖：只删看不懂的那几格（生肖要是十二地支之一，生年干支要和生肖对得上）。 */
+function coupleFix(x: unknown): Couple | null {
+  const o0 = obj(x);
+  if (!o0) return null;
+  const o: Loose = { ...o0 };
+  for (const k of ['bride', 'groom']) if (o[k] !== undefined && o[k] !== '' && !(isStr(o[k]) && o[k].length === 1 && ZHI12.includes(o[k]))) delete o[k];
+  for (const [k, z] of [['brideGz', 'bride'], ['groomGz', 'groom']]) if (o[k] !== undefined && o[k] !== '' && !(gzOk(o[k]) && (o[k] as string)[1] === o[z])) delete o[k];
+  for (const k of ['noWengGu', 'noFumu']) if (o[k] !== undefined && typeof o[k] !== 'boolean') delete o[k];
+  return o as Couple;
+}
+const zongheOk = (x: unknown) => { const z = obj(x); return x === undefined || (!!z && TIERS.includes(z.tier as ZongTier) && strs(z.why) && strs(z.yes) && strs(z.no) && opt(z.xz, (y) => { const t = obj(y); return !!t && ['veto', 'minor', 'good', 'notes'].every((k) => strs(t[k])); })); };
+const judgedOk = (x: unknown) => { const j = obj(x); return x == null || (!!j && isStr(j.level) && strs(j.reasons) && strs(j.cautions) && strs(j.ji) && isStr(j.lunarLabel) && gzOk(j.ganzhi) && isStr(j.jianchu) && zongheOk(j.zonghe) && opt(j.huibi, strs)); };
+/** 一版定稿重印要用到的都在、都看得懂。 */
+const finalOk = (x: unknown) => {
+  const v = obj(x);
+  return !!v && [v.office, v.master, v.client].every((s) => opt(s, isStr)) && opt(v.couple, (c) => c === null || JSON.stringify(coupleFix(c)) === JSON.stringify(c)) &&
+    ['zhuGz', 'nvGz', 'wangGz'].every((k) => opt(v[k], gzOk)) && opt(v.shan, shanFine) && opt(v.fen, shanFine) &&
+    opt(v.context, (y) => { const t = obj(y); return !!t && opt(t.family, (f) => Array.isArray(f) && f.every(personOk)) && opt(t.due, realDay) && opt(t.zhuName, isStr); }) &&
+    Array.isArray(v.items) && v.items.every((y) => { const t = obj(y); return !!t && realDay(t.date) && judgedOk(t.judged) && opt(t.clientReasons, strs) && [t.note, t.hourNote, t.dayHours].every((s) => opt(s, isStr)); });
+};
+/**
+ * 导入的委托里层看不懂的栏位：去掉或改回默认（整份照收），返回去掉了哪几样，导入预览里说出来。
+ * 定稿缺东西的，从那一版起不收（版次不跳号）。本机已存的旧资料不在这里改，页面另有兜底（ProView OrderGuard）。
+ */
+export function sanitizeImport(c0: Commission): { c: Commission; dropped: string[] } {
+  const c = { ...c0 } as Commission & Loose;
+  const dropped: string[] = [];
+  const bad = (what: string) => { if (!dropped.includes(what)) dropped.push(what); };
+  const check = (keys: string[], ok: (x: unknown) => boolean, what: string) => { for (const k of keys) if (c[k] !== undefined && !ok(c[k])) (delete c[k], bad(what)); };
+  check(['addr', 'phone'], isStr, '馆址、电话');
+  check(['zhuBirth', 'nvBirth', 'wangBirth'], realDay, '生日');
+  check(['zhuTime', 'nvTime', 'wangTime', 'zhuTz', 'nvTz', 'wangTz'], isStr, '出生时刻、出生地');
+  check(['due'], realDay, '预产期');
+  check(['zhuName', 'jiaSet'], isStr, '称呼');
+  check(['home', 'nvLead', 'pregnant'], (x) => typeof x === 'boolean', '勾选项');
+  check(['sheet'], (x) => x === 'red', '单子样式');
+  check(['wangRole'], (x) => x === '亡者' || x === '主祭', '安葬填谁的生日');
+  check(['gongqi'], (x) => typeof x === 'number' && Number.isFinite(x) && x > 0, '装修工期');
+  if (c.family !== undefined) {
+    const f = Array.isArray(c.family) ? c.family.filter(personOk) : [];
+    if (!Array.isArray(c.family) || f.length < c.family.length) {
+      bad('家人');
+      if (f.length) c.family = f;
+      else delete c.family;
+    }
+  }
+  if (c.couple != null) {
+    const f = coupleFix(c.couple);
+    if (JSON.stringify(f) !== JSON.stringify(c.couple)) (c.couple = f, bad('新人生肖、生年'));
+  }
+  for (const k of ['shan', 'fen'] as const) if (c[k] != null && !shanFine(c[k])) (c[k] = null, bad('坐山、朝向'));
+  const ids = KE_TYPES[c.type].items.map((i) => i.id);
+  if (c.items.some((x, i, a) => !ids.includes(x) || a.indexOf(x) !== i)) (c.items = c.items.filter((x, i, a) => ids.includes(x) && a.indexOf(x) === i), bad('用事'));
+  if (typeof c.print.client !== 'boolean' || typeof c.print.couple !== 'boolean') (c.print = { client: c.print.client !== false, couple: c.print.couple !== false }, bad('打印设置'));
+  const choices: Record<string, ItemChoice> = {};
+  for (const [id, ch0] of Object.entries(c.choices)) {
+    const ch: Loose = { ...ch0 };
+    const label = KE_TYPES[c.type].items.find((i) => i.id === id)?.label ?? id;
+    if (ch.date !== undefined && !(realDay(ch.date) && (ch.date as string) >= '1901-01-01' && (ch.date as string) <= MAX_DAY)) (delete ch.date, bad(`${label}定的日子`));
+    const rest: [string, (x: unknown) => boolean][] = [['from', (x) => isStr(x) && /^\d{4}-(0[1-9]|1[0-2])$/.test(x)], ['hourFrom', (x) => x === 'pick' || x === 'hand'], ['custom', (x) => typeof x === 'boolean'], ['buyi', (x) => typeof x === 'boolean'], ['fell', (x) => x === true], ['reasons', strs], ['hourNote', isStr]];
+    for (const [k, ok] of rest) if (ch[k] !== undefined && !ok(ch[k])) (delete ch[k], bad(`${label}的其他资料`));
+    choices[id] = ch as ItemChoice;
+  }
+  c.choices = choices;
+  const n = c.finals.findIndex((v) => !finalOk(v));
+  if (n >= 0) (c.finals = c.finals.slice(0, n), bad(n ? `第 ${n + 1} 版起的定稿` : '定稿'));
+  return { c, dropped };
+}
+
 // 第五轮 G-55：称呼、馆号这类短栏过长的（改过的文件）不收
 const shortOk = (c: Commission) => [c.id, c.office, c.master, c.client, c.addr, c.phone].every((x) => x === undefined || (isStr(x) && x.length <= SHORT_MAX));
 /** 短栏（委托号、馆号、署名、称呼、馆址、电话）最长几个字（第五轮 G-55）。 */
 export const SHORT_MAX = 100;
-type ImportRow = { status: '新增' | '重复' | '冲突' | '跳过'; file?: Commission; local?: Commission; reason?: string };
+type ImportRow = { status: '新增' | '重复' | '冲突' | '跳过'; file?: Commission; local?: Commission; reason?: string; fixed?: string[] };
 
 /** 选文件时只比对。同一文件有重复编号只取第一份有效记录，后面的不能覆盖。 */
 export function previewImport(text: string, list: Commission[]) {
@@ -1177,12 +1269,14 @@ export function previewImport(text: string, list: Commission[]) {
       long++;
       return { status: '跳过', reason: '称呼、馆号等超过 100 字' };
     }
-    const file = fixTimes(x);
+    const { c: clean, dropped } = sanitizeImport(x);
+    const file = fixTimes(clean);
     if (seen.has(file.id)) return { status: '重复', file, reason: '文件内同号，只取第一份' };
     seen.add(file.id);
+    const fixed = dropped.length ? { fixed: dropped } : {};
     const local = byId.get(file.id);
-    if (!local) return { status: '新增', file };
-    return { status: JSON.stringify(file) === JSON.stringify(local) ? '重复' : '冲突', file, local };
+    if (!local) return { status: '新增', file, ...fixed };
+    return { status: JSON.stringify(file) === JSON.stringify(local) ? '重复' : '冲突', file, local, ...fixed };
   });
   return { rows, list, long };
 }

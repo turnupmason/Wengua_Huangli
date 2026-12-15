@@ -9,6 +9,7 @@
  */
 import { handleAlmanacRequest } from '../server/almanac';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
+import { zeriPage, zeriSitemap, beijingToday } from '../server/zeri';
 
 interface Env {
   ASSETS: { fetch(input: Request | string): Promise<Response> };
@@ -81,6 +82,20 @@ export default {
         { files: kbFiles(env), pre: kbPre(env), supabaseUrl: env.SUPABASE_URL, supabaseAnonKey: env.SUPABASE_ANON_KEY, revenueCatKey: env.REVENUECAT_SECRET_KEY, revenueCatSandbox: env.REVENUECAT_ALLOW_SANDBOX === '1' },
       );
       return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    // 按事看吉日专题页（官网 /huangli/zeri/…，官网 Worker 去掉 /huangli 转来）：每天内容会变，边缘按「网址＋北京日期」缓存一小时
+    if (url.pathname === '/zeri/sitemap.xml') return new Response(zeriSitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+    if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
+      if (url.pathname === '/zeri') return Response.redirect(`${url.origin}/huangli/zeri/`, 301);
+      const hant = url.searchParams.get('lang') === 'zh-Hant';
+      const key = new Request(`${url.origin}${url.pathname}?lang=${hant ? 'hant' : 'hans'}&d=${beijingToday(new Date())}`);
+      const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+      const hit = await cache?.match(key);
+      if (hit) return hit;
+      const { status, html } = zeriPage(url.pathname, hant);
+      const res = new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': status === 200 ? 'public, max-age=3600' : 'no-store' } });
+      if (status === 200 && cache) await cache.put(key, res.clone());
+      return res;
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });

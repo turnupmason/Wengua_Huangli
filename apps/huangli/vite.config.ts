@@ -55,6 +55,19 @@ function almanacApi(mode: string): Plugin {
       const safe = (h: Mw) => (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (e?: unknown) => void) => void h(req, res, next).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
       server.middlewares.use('/api/almanac', safe(handler));
       server.middlewares.use('/api/entitlement', safe(handler));
+      // 按事看吉日专题页（官网 /huangli/zeri/…）：开发时 /zeri/… 与 /huangli/zeri/… 都能打开，同 worker/index.ts
+      const zeri: Mw = async (req, res) => {
+        const { zeriPage, zeriSitemap } = (await server.ssrLoadModule('/server/zeri.ts')) as typeof import('./server/zeri');
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
+        const path = url.pathname.replace(/^\/huangli/, '');
+        if (path === '/zeri/sitemap.xml') { res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(zeriSitemap()); return; }
+        const { status, html } = zeriPage(path, url.searchParams.get('lang') === 'zh-Hant');
+        res.statusCode = status;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(html);
+      };
+      server.middlewares.use('/zeri', safe(zeri));
+      server.middlewares.use('/huangli/zeri', safe(zeri));
       // iOS 模拟器真 Safari 量首屏（e2e/ios-sim-shots.sh；safaridriver 在云端连不上模拟器）：页面带 ?fold= 时把量得的位置发回这里，
       // 只在设了 HUANGLI_FOLD_OUT 的开发服务器上收，写一行到那个文件；构建产物里没有这段
       const foldOut = process.env.HUANGLI_FOLD_OUT;
@@ -123,7 +136,9 @@ export default defineConfig(({ mode }) => ({
     globals: true,
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
-    testTimeout: 30000,
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+    testTimeout: 180000, // 整套 2700 多项并行跑，机器忙时长测试会超过 30 秒（不是测试失败）；2026-12-14 由 30000 加长
+    hookTimeout: 180000,
+    // 测试一律按 UTC 跑（与 GitHub Actions 一致）：海外按当地钟点判时辰（O-06），本机在美洲时区时几项预期会变
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', TZ: 'UTC' },
   },
 }));

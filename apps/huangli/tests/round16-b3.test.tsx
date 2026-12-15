@@ -129,10 +129,11 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
   });
 });
 
-describe('B3-17 节令当天事项章不用红', () => {
-  it('撕页事项章按节令另配灰色', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/leaf-verdict \$\{jt === '平' \? 'is-flat' : jGood \? 'is-yi' : jielingOf\(event, jd, f\) \? 'is-jl' : 'is-ji'\}/);
-    expect(src('src/almanac.css')).toMatch(/\.leaf-verdict\.is-jl b \{ background: var\(--mo-2\); \}/);
+describe('B3-17 节令当天结论不用红', () => {
+  it('事项章已去掉（U-15），第一句节令当天不配 is-ji，等级字只在吉、凶时上色', () => {
+    expect(src('src/ui/common.tsx')).not.toMatch(/className={`leaf-verdict/);
+    expect(src('src/ui/common.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \? '' : 'is-ji'\}/);
+    expect(src('src/redesign.css')).toMatch(/\.leaf-sum\.is-ji \.leaf-tier \{ color: var\(--xiong\); \}/);
   });
 });
 

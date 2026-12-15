@@ -1,5 +1,5 @@
 // 官网介绍页 site/huangli/img/ 的截图（2026-12-08，第三轮 N-01、N-02、N-07；第四轮 N-14、N-28、N-31、N-38、N-39、N-45 重拍）：390 宽、2 倍、浅色；简体与繁体（-fan）各一套。
-// 资料一律虚构（「我家」：1985-06-12 生，妻 1987-03-08，大门朝南；出日课：某某堂、某师傅、某某商行）。pro（出日课竖排红单）794 宽、1 倍。
+// 时区固定北京时间（不随拍图机器：美国机器拍出「当地1月5日7时10分」「按你所在地的钟点」）。资料一律虚构（「我家」：1985-06-12 生，妻 1987-03-08，大门朝南；出日课：某某堂、某师傅、某某商行）。pro（出日课竖排红单）794 宽、1 倍。
 // 用法（在 apps/huangli 下）：
 //   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5243
 //   node ../../docs/site/site-shots.cjs <输出目录>        # 需 Playwright
@@ -15,13 +15,13 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
 (async () => {
   const b = await chromium.launch();
   for (const zt of ['jian', 'fan']) {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'zh-CN' });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
     await ctx.addInitScript(([j, z]) => { try { localStorage.setItem('huangli.jia.v1', JSON.stringify(j)); localStorage.setItem('huangli.zt', z); } catch {} }, [JIA, zt]);
     // box(p) 回 [上, 下]（页面坐标）
     const shot = async (name, url, box, now = '2026-12-08', fn) => {
       if (ONLY && !ONLY.includes(name)) return;
       const p = await ctx.newPage();
-      await p.clock.setFixedTime(new Date(now + 'T10:00:00'));
+      await p.clock.setFixedTime(new Date(now + 'T06:30:00+08:00')); // 北京早上 6:30：当天好时辰都还没过，样图不出「辰时已过」一类（PR #8 加了已过时段提示）
       await p.goto(B + url); await p.waitForTimeout(3000);
       if (fn) await fn(p);
       await p.waitForTimeout(600);
@@ -37,10 +37,10 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await shot('today', '/#/today', () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top + scrollY - 12, r.top + scrollY + 588]; }, '2026-12-24');
     // 今日吉凶（D-0022 第 39 点，N-06：场景大卡改今日吉凶、结婚、搬家）：同一天撕页从日子到总评那一句
     await shot('jixiong', '/#/today', () => { const a = document.querySelector('.leaf').getBoundingClientRect(); const b = document.querySelector('.leaf-sum').getBoundingClientRect(); return [a.top + scrollY - 8, b.bottom + scrollY + 14]; }, '2026-12-24');
-    // 搬家：本月最好的一天与「为什么不是其他日子」，不含最凶
-    await shot('pick', '/#/pick?e=banjia&m=2027-01', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
-    // 婚嫁：本月最好的一天（这对新人 2027-10 只有一天上吉，其余是「平」，不截候选列表，第四轮 N-38）
-    await shot('hunjia', '/#/pick?e=jiaqu&m=2027-10&b=%E5%B7%B3&g=%E8%BE%B0', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
+    // 搬家：本月最好的一天与「为什么不是其他日子」，不含最凶（规则 1.28.0 起这个我家 2027-01 只到「平」，改拍 2027-04 的上吉，2026-12-13）
+    await shot('pick', '/#/pick?e=banjia&m=2027-04', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
+    // 婚嫁：本月最好的一天（不截候选列表，第四轮 N-38；规则 1.28.0 起这对新人 2027-10 只到「平」，改拍 2027-09 的上吉，2026-12-13）
+    await shot('hunjia', '/#/pick?e=jiaqu&m=2027-09&b=%E5%B7%B3&g=%E8%BE%B0', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w = document.querySelector('.alm-rank-row.is-worst').getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
     // 开业：候选列表前两天（2027 年 5 月：24 日上吉、2 日次吉；4 月首日带交节一行，第四轮 N-31），截到第二条的下边
     await shot('kaiye', '/#/pick?e=kaiye&m=2027-05', () => { const r = document.querySelector('#candidates').getBoundingClientRect(); const li = document.querySelectorAll('#candidates li')[1].getBoundingClientRect(); return [r.top + scrollY - 16, li.bottom + scrollY + 10]; });
     // 起名：林姓女孩配名；繁体界面每个名字下另有粤语拼音与香港证件拼法（第五轮 N-24：旧图拍于粤拼上列表之前）
@@ -54,10 +54,10 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
   }
   // 日课单：开业开店日课竖排红单（第四轮 N-12、N-28、N-39；第六轮回归重拍，D-0023 第 20 点合并后的名字），只放开业开张一件。先在简体里建委托、定稿，再切繁体重开同一张单子
   if (!ONLY || ONLY.includes('pro')) {
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 1300 }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'zh-CN' });
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 1300 }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
     await ctx.addInitScript(() => { try { if (!localStorage.getItem('huangli.zt')) localStorage.setItem('huangli.zt', 'jian'); } catch {} });
     const p = await ctx.newPage();
-    await p.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
+    await p.clock.setFixedTime(new Date('2026-12-08T10:00:00+08:00'));
     await p.goto(B + '/#/pro'); await p.waitForTimeout(1500);
     const field = (label) => p.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」（第五轮重拍）
     const card = (title) => p.locator('.pro-card', { has: p.locator('h3', { hasText: title }) });

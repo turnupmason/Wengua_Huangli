@@ -56,6 +56,8 @@ html.acct-open { overflow: hidden; }
 
 /* 登录 */
 .acct-social { display: grid; gap: 10px; }
+/* 已是邮箱登录、中间没有「邮箱登录」按钮时，登录按钮和邮箱框之间照样空 10px（原靠那颗按钮的 margin） */
+.acct-social + .acct-form { margin-top: 10px; }
 .acct-social button, .acct-primary {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border-radius: 12px;
   font: 600 var(--fs-md) var(--sn); cursor: pointer;

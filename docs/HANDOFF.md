@@ -1,5 +1,102 @@
 # 交接（HANDOFF）
 
+## 2026-12-15 · 网页收款打通（PR #18、#19 已合并上线，上一个已知提交 74282f6）
+
+- 专题页已上线（黄历 PR #16、官网 PR #16）：线上 113 页 × 320/375/1280 × 简繁扫描 0 处；http 已 301 到 https（创始人在 Cloudflare 开了 Always Use HTTPS）。
+- 正式收款链路（创始人实付一笔月度试用验证，Stripe 显示 Trialing，黄历显示「月度会员 · 至 2026年12月21日」）：
+  - Stripe 正式：`问卦•黄历 月度会员` $5.99/月 `price_1UjrpVCSRpJPE1R1m5OSkfby`，`年度会员` $29.99/年 `price_1UjrphCSRpJPE1R1Mx5exwRq`；RevenueCat 导入时各加 7 天试用，挂在 Offering `Huangli` 的 `$rc_monthly`／`$rc_annual`（网页公开 key 实查通过）。RevenueCat 里这两个商品的 Display Name 仍是旧的「US$14.99／69.99 monthly」，后台改不了，付款页用 Stripe 商品名，不影响。
+  - 权益标识后台建成 `Huangli_Member`（大写）：代码改为不分大小写（`huangliOf`、`huangliActive`）。
+  - Worker 机密 `REVENUECAT_SECRET_KEY`：创始人 12-15 重新生成（V1）并设好；不设则黄历会员一律当免费。`REVENUECAT_ALLOW_SANDBOX` 不设。
+  - 「管理订阅」：直接接 Stripe 时 RevenueCat 不给 managementURL，改为打开 Stripe Customer portal 登录页 `STRIPE_PORTAL`（已开取消、换卡、账单）。门户「Business information」的条款、隐私、返回地址待创始人填。
+  - 正式网站「恢复购买」不认沙盒；同一账号沙盒与真订阅并存时取真订阅。
+- 未做：付款页是英文（代码传了 zh_Hans，Stripe 结账页未采用），待查；vitest 机器忙时有「Timeout calling onTaskUpdate」，为几个老的长测试，测试本身全过。
+
+## 2026-12-14 · 按事看吉日专题页（claude/zeri-pages，上一个已知提交 cc4dfa7）
+
+- 起因：创始人拿来一份官网与推广方案，问哪些值得做；定下先做「按事看吉日」专题页、介绍页补问答与繁体地址、发帖稿（https 跳转创始人自己在 Cloudflare 打开「Always Use HTTPS」）。改动见 CHANGELOG 同日条目。
+- 上线顺序：**先合本仓库**（黄历 Worker 有了 `/zeri/*`），再合官网仓库分支 `claude/huangli-zeri`（worker.js 转发 `/huangli/zeri*`、robots.txt 列专题页站点地图、sitemap.xml 加目录页、介绍页同步）。反过来的话 `/huangli/zeri/` 会落到网页版首页。
+- 专题页只给免费那一层；放多少由创始人定（`server/zeri.ts` 文件头）。改了免费预告的口径，这里自动跟着变。
+- 改了专题页文字或样式：跑 `node e2e/zeri-scan.cjs <网址>/huangli` 应为 0；`tests/zeri-pages.test.ts` 管内容与不露内部字样。
+- 没做：Google Search Console 验证与提交站点地图（要创始人的 Google 账号）；访问统计（要定用哪家并改隐私说明）；节气页、日期页（判断为暂不值得）。
+
+
+## 2026-12-14 · 交互逻辑全面自查、介绍页文案（claude/ui-polish-4，上一个已知提交 5091416）
+
+- 起因：创始人发现今日「常看 → 编辑」删加事项后关不上，要求「所有逻辑要检查」。改动见 CHANGELOG 同日条目。
+- 两个自查脚本入库，改界面后都要跑，都应是 0：
+  - `e2e/interaction-audit.cjs <网址>`：每页逐个点开带 aria-expanded／aria-haspopup 或字面像「编辑、设置、更多、添加…」的按钮，翻到展开内容最底下看还能不能收、Esc 能不能收、收了是否复原，兼查点了没反应、`<details>` 打开是空的、脚本报错。默认 390、1280 宽，16 个页面；会员（5181）、免费（5244）各跑一次。对线上旧版能抓到「常看 → 编辑」关不上。
+  - `e2e/orphan-audit.cjs <网址>`：全部事项 × 320/390/768/1280 × 简繁，段落最后一行只剩 1–2 个字、「[object」「undefined」「NaN」、横向溢出。按字的中线认行（繁体常落到后备字体，上沿差几像素）；报出时写出末行和上一行末几个字。
+- 新的共用件：`src/ui/motion.ts` 的 `backIntoView(el)`（收起长内容后标题若已在顶栏下或屏外，翻回来）；`common.tsx` 的 `FoldEnd`（长折叠段底部的「收起」，全站同一个样子 `.fold-end`；典籍页另有 `dianji/FoldEnd.tsx` 是同一做法的典籍样式）。新加很长的展开块，底部放 `FoldEnd`。
+- App 级：按钮打开的账号页压一条同地址历史记录，返回先关它；滚动位置记在当前历史记录 `history.state.y`（停 250ms 记一次），返回、前进到看过的页时恢复，`history.scrollRestoration = 'manual'`。选日子的列表视图、全年列表等记在 `history.state.pv`。
+- 已知没做：320 宽大字号今日页「看周六」仍藏（第六轮 L-22 的取舍）；从今日的常看点进选日子，日子显示「已选」而不是「当前」（链接与普通带日期链接一样，PickView 里有 shortcut 注释）；日课单非会员的「没改动」比较不看生肖、坐向、生日（会员照常全比，ProView 有 shortcut 注释）；推算页填错后焦点移到日期框，iPhone 上可能直接弹出日期轮（模拟器核对见下）。
+- 测试默认超时改 180 秒（vite.config.ts）；整套并行跑偶见「[vitest-worker]: Timeout calling onTaskUpdate」，是机器忙时测试进程通信超时，不是用例失败。
+
+## 2026-12-14 · 自查遗留项收尾（claude/ui-polish-3，上一个已知提交 c8d26c8）
+
+- 改动见 CHANGELOG 同日「自查遗留项收尾」。新写长段说明文字照样套 `tidy()`（现在可直接传任何节点，非纯文字原样返回；默认 6 字以上才处理）。注意：用模板字符串拼进 `tidy()` 的值必须是字符串，JSX（如 `bedLink` 链接）要放在 `tidy()` 外面，否则会显示「[object Object]」。
+- 段尾单字自查脚本已于 ui-polish-4 入库为 `e2e/orphan-audit.cjs`。
+- 创始人 2026-12-14「全部合然后上线最新」：官网仓库 PR #14（含 PR #13）已合，Wengua_Meihua main @ 4746585，Cloudflare wengualabs、wengua-app 构建成功。线上已核：/meihua/、/about/ 301 到不带斜杠地址；/meihua/assets/…、/app/assets/…、/app/x/assets/…、/app/icon.svg 回 JS/SVG；/meihua/、/about/、/app/、/huangli 渲染正常、无 4xx 与脚本错误；/huangli/ 与本仓库 `site/huangli/index.html` 逐字节相同，截图哈希一致，没有银联一句；隐私、条款为「日课单」。
+- 官网仓库 validate 工作流（scripts/build-promotion-pay.mjs lost-pet-recovery「Pet author full-read receipt is missing or stale: hex-001」）自 12-09 起 main 每次都失败，与黄历无关，不挡部署；属原仓库。
+- 未合：本仓库 PR #1（12-10 旧稿，合了会退回旧页面）；官网仓库 PR #11（draft，勿合并）。
+
+## 2026-12-14 · 合进主线并同步官网（claude/site-sync-20261214，上一个已知提交 e17d752）
+
+- 创始人 2026-12-14「全部合，推送部署新网站」：PR #11（claude/ui-polish-2）已合进主线 e17d752，Cloudflare 构建成功；线上 /huangli/app/ 的 index-Bd0Pn5x8.js 与本地 build:site 相同，day、entitlement、sw.js 200。
+- 介绍页付款说明照官网仓库 PR #13（黄历 D-0024 第 27 条）去掉「银联」一句，繁体字表重做；本仓库 `site/huangli/` 与官网仓库分支 `claude/huangli-site-sync-20261214`（基于 PR #13 头 ccab534）的 `site/public/huangli/` 逐字节相同，截图换成 12-13 重拍的版本。App 开通卡 `PAY_NOTE` 同改（原仍写银联，与第 27 条不符）；创始人在 Stripe 核实银联后，两处一起加回。
+- 官网仓库 main 的合并（部署 wengualabs.com/huangli）需创始人放行；合并后在线上复核字体、截图、简繁。
+- 未合：本仓库 PR #1（claude/site-huangli，12-10 旧稿，与现稿冲突，合了会退回旧截图与旧文字）；官网仓库 PR #11（标明 draft 勿合并）。
+
+## 2026-12-14 · 续审收尾（claude/ui-polish-2，上一个已知提交 92bc097）
+
+- 改动见 CHANGELOG「续审：外部复验表剩余项…」。复验表本地能做的 D56、D19、V18 已改，V01 当前版本不复现。
+- 官网介绍页 `site/huangli/index.html` 这次改了三处（日课单一节按钮排版、两处句尾不拆行），与官网仓库 Wengua_Meihua main 的 `site/public/huangli/index.html` 不再逐字节相同；要上线需在原仓库重新接入（docs/site/INTEGRATION.md），由创始人定。截图未变。
+- 新 `src/ui/tidy.tsx`：中文句尾、书名不断行。新写的长段说明文字可以直接套 `tidy()`（只接纯字符串）。
+- 已合主线（见上一节）。
+- 仍待真机、真人的项目同上一节。
+
+## 2026-12-14 · 合并主线进 claude/ui-polish-2（上一个已知提交 c39c1c3）
+
+- 主线 `claude/huangli-bootstrap` 已到 5474e09（PR #8、PR #10 已合，规则集 1.29.0）。本分支合进主线后，与主线只差本分支的界面修订（10 个提交）、这次的合并与四处自查修正，内容见 CHANGELOG 同日一节。PR #8 已合进主线，不用再关。
+- 官网仓库 Wengua_Meihua 的 main 已到 22fe4e15c（含 c17838a），`site/public/huangli/index.html` 与本仓库主线 `site/huangli/index.html` 逐字节相同。
+- 线上发现、不在本仓库：`https://wengualabs.com/meihua/`、`/about/`（多一个斜杠）整页空白。根 SPA 用相对路径 `./assets/…`，多了斜杠就去 `/meihua/assets/` 取脚本，服务器回的是 HTML。`/support/`、`/privacy/` 会 307 到不带斜杠的地址，所以正常。修法（任选一种）：worker 对 SPA 路由也去掉结尾斜杠；或 vite `base: '/'`。属于原仓库，由创始人安排。
+- 外部复验表（234 项，2026-12-14）未过的大多要真机或真人：实体 iPhone、Android、微信、VoiceOver、iPad 分屏、4K、Windows Edge/Firefox、真人试用。本环境做不了，仍待验。
+- 新增自查脚本 `e2e/clip-audit.cjs`（被裁切的按钮、字）；`e2e/page-audit.js`（对比度、点按区、横滑）照旧。
+
+## 2026-12-13 · 合并 PR #8 进 claude/ui-polish-2（上一个已知提交 4364014）
+
+- 把 PR #8（`ios-check/wengua-polish-20261212` @ eaae069：官网介绍页改版、选日与分享纠错、五频道、日课排期、典籍阅读；配套官网 Wengua_Meihua#12）合进本分支。冲突怎么取舍见 CHANGELOG 同名一节；办事地时区以 PR #8 的「按套记、连城市一起记」为准。
+- PR #8 仍开着、指向主线。本分支合主线时它的内容会一起带进去；PR #8 可在本分支合入后关掉，或先合 PR #8 再合本分支（两者已无冲突）。由创始人定。
+- 上一节「最好的一天按正文折行」当时没生效（权重低于全局按钮 keep-all），本次改正并量过。
+- 官网样图截图时刻改为北京 6:30（PR #8 加了「时段已过」提示，10 点拍会出「辰时已过」）；14 张按合并后界面重拍。
+- 本机同时有别的会话在跑 vitest、Playwright 和另一台模拟器，负载 300–500：整套 vitest 有长测试超时（逐个重跑都过，见 CHANGELOG），模拟器一度连主屏都画不出。负载正常时应再跑一遍整套 vitest 确认。
+
+## 2026-12-13 · 界面清单逐项收尾（claude/ui-polish-2，上一个已知提交 6d7234e）
+
+- 改动见 CHANGELOG「界面清单逐项收尾」。docs/ui 第二次回归清单里 U-5、U-6、U-7、U-9、U-14、U-15 与 J-02～J-14 逐项核过并标了现状。
+- 全站自查脚本（对比度、点按区、横向溢出）：`apps/huangli/e2e/page-audit.js`，在浏览器里对当前页求值（用法见文件头）。
+- 官网样图已重拍到 site/huangli/img/，正式站要等原仓库重新接入才换（docs/site/INTEGRATION.md）。截图脚本现固定北京时区。
+- 本批验证是在仓库副本里跑的：本机弹出 macOS「访问文稿文件夹」授权框未答，凡要列出 ~/Documents 的工具（vitest、vite build、Playwright）在仓库里都会卡住；副本里 vitest、`build:app`、`cap sync ios`、xcodebuild 均过，模拟器重装逐页对过网页。`e2e/today-fold.cjs`、`e2e/pro.cjs` 本批**没跑**（Playwright 同样卡住）——授权框答完后先补跑这两个。
+- 仍是取舍、没改：320 宽大字号今日「看周六」藏（L-22）；特大字号选日子首屏看不到日子格（U-3）；大字号今日首屏四样（U-13 分档）。
+
+## 2026-12-13 · 界面细节第三批（claude/ui-polish-2，上一个已知提交 ed8240f）
+
+- 改动见 CHANGELOG「界面细节第三批」。J-16、J-17、J-18、U-10、U-13 已改；U-3 标准字号已改、特大仍是取舍；U-14 只去掉竖排里的时区代码，整张缩放未动；U-15：「冲新郎」那句上移；手机上选了某件事时通用宜忌整栏默认收起（创始人让界面账户定）；撕页小章「理发剃头 上吉」去掉（和第一句重复），等级字在第一句里上色，依据卡标题照留（创始人 2026-12-13 让界面账户定）。
+- `e2e/today-fold.cjs` 新增 `HL_FS`（字号 0–3）、`HL_HEAVY`（两组虚构重资料）、`HL_DAYS`（逗号分隔日期）；四样的要求按字号分档（特大三样、超大两样）。`e2e/zw.cjs` 的 L-12 只查标准字号。
+- 本批与之前的 bb895b4、5bd2461、664a010、ed8240f 一起推送到 `claude/ui-polish-2`。
+
+## 2026-12-13 · 界面细节会话续（claude/ui-polish-2，上一个已知提交 5bd2461）
+
+- 改动见 CHANGELOG「界面细节续」。bb895b4、5bd2461 与本次提交目前仅本地，未推送。
+- iOS 打印桥已在模拟器实测（八字合婚结果 → 系统打印框，7 页预览）；导出分享、典籍页、账号与字号面板仍待逐页对照。
+- 已合并主分支（PR #9，规则集 1.28.0；创始人 2026-12-13「必须 match」）。办事城市时区与按套「我家」钟点并存：chosenZone() 先看当前这一套记的北京时间，再看全站城市；setZone 同时改当前这一套。合并后本地与正式接口日签逐日一致；时辰「怎么合看」一句（190794c 改的说法）要等本分支部署后两边才一致。
+- 未做：J-16、J-17、J-18、U-3、U-10、U-13、U-14、U-15。
+
+## 2026-12-12 · 界面细节会话（claude/ui-polish-2，基于 ce04e68）
+
+- 改动见 CHANGELOG 同日「界面细节」一条。目前只在本地，未推送。
+- 已复核今日页 320／402 宽、四档字号、深浅色；报告里的跨年日期栏（2027-07-12，两个「今天」按钮）四档无重叠。
+- 待办：两项在 ce04e68 上就失败的测试（pick-filter、round13-fx4）需查清是否和当天日期有关；iOS 模拟器实测打印、导出分享、启动图；docs/ui 里 U-3、U-6、U-7、U-10、U-13–U-15，以及 J-03、J-06、J-09、J-11–J-14、J-16–J-18 仍未做。
+
 ## 2026-12-12 · 续改与验证范围
 
 配套官网 [PR #12](https://github.com/turnupmason/Wengua_Meihua/pull/12) 的产品页和隐私说明已同步。两条分支分别验证，不以正式站替代预览。第 16 次 Actions 只代表 63bdc0c，此后以新提交的产物为准。

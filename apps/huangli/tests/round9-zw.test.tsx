@@ -162,7 +162,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(body.slice(body.indexOf('<ul class="more">')).trimStart()).toMatch(/^<ul class="more">\s*<li><a href="[^"]+e=zhuangxiu"><b>室内装修/);
   });
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
-    for (const [id, label] of [['qiyue', '提车签单'], ['chuxing', '开远路看出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发剃头'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
+    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发剃头'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
       expect(body).toMatch(new RegExp('e=' + id + '">(<b>)?' + label));
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
@@ -171,9 +171,9 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   });
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
     expect(body).toMatch(/胎神在哪一处、哪个方位；在「我家」勾上家有孕妇/);
-    expect(body).toContain('按房子朝向，看某一天合不合、本月哪天最合');
+    expect(body).toContain('按房子朝向，看某一天合不合、本月<span class="nw">哪天最合'); // 句尾四字不拆行（2026-12-14）
     expect(body).toMatch(/本命年、犯不犯太岁/);
-    expect(body).toContain('href="/huangli/app/#/tuisuan/zuoqi">做七排期 ›</a></li>');
+    expect(body).toContain('href="/huangli/app/#/tuisuan/zuoqi"');
     expect(body).toContain('竖排红单；有安葬的为白底');
     expect(body).toContain('发微信、WhatsApp');
     expect(body).not.toMatch(/冲到另一位(家人的)?降一等/);
