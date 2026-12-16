@@ -326,7 +326,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   return (
     <section className="pro-io">
       <h3>换新设备：导出、导入委托</h3>
-      <p className="pro-why">导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。本机已有同号的委托默认不覆盖。只给同行一份的，打开那份委托在最下面「导出这一份」。</p>
+      <p className="pro-why">{tidy('导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。本机已有同号的委托默认不覆盖。只给同行一份的，打开那份委托在最下面「导出这一份」。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
         setMessage(`已发起下载，共 ${list.length} 份委托。请确认文件已保存。`);
@@ -475,7 +475,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </div>
       </header>
       {/* 小白通读第三轮：先说日课单是什么、分几步做 */}
-      <p className="pro-intro">结婚、搬家、开店这类大事要分几步办。日课单把每一步定在哪天写成一张单子，可以打印或发给家人。</p>
+      <p className="pro-intro">{tidy('结婚、搬家、开店这类大事要分几步办。日课单把每一步定在哪天写成一张单子，可以打印或发给家人。')}</p>
       <ol className="pro-howto">
         <li>点下面要办的事</li>
         <li>每一步从候选日子里挑一天</li>
@@ -495,7 +495,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         {NEW_TYPES.map((t) => {
           const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.map((i) => i.label), ...(t === 'zaozang' ? ['坐山资料'] : [])];
           return (
-            <button key={t} type="button" onClick={() => start(t)}><span>新建{KE_TYPES[t].label}</span><small>{isShop(t) && '按需勾选 '}{xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)}</small></button>
+            <button key={t} type="button" onClick={() => start(t)}><span>新建{KE_TYPES[t].label}</span><small>{isShop(t) && '按需勾选：'}{xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)}</small></button>
           );
         })}
       </div>
@@ -906,12 +906,12 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const itemsBox = (
     <fieldset className="pro-items" id="pro-items" tabIndex={-1}>
       <legend>这次要择的用事</legend>
-      {c.type === 'zaozang' && !c.items.length && <p className="pro-why">先勾这次要择的事：起房、上梁选「竖造」，办丧事选「安葬」；勾了才出下面要填的资料。</p>}
+      {c.type === 'zaozang' && !c.items.length && <p className="pro-why">{tidy('先勾这次要择的事：起房、上梁选「竖造」，办丧事选「安葬」；勾了才出下面要填的资料。')}</p>}
       {isShop(c.type) && <div className="pro-acts">
         <button type="button" onClick={() => set({ items: ['kaiye'] })}>只办开张</button>
         <button type="button" onClick={() => set({ items: type.items.map((it) => it.id) })}>从签约排起</button>
       </div>}
-      {isShop(c.type) && !c.items.length && <p className="pro-why">先勾这次要择的事：店已装好、只挑开张那天的，勾「开业开张」（要签约、装店门的一起勾）；从签租约、装修到开张一路排的，全部勾上。</p>}
+      {isShop(c.type) && !c.items.length && <p className="pro-why">{tidy('先勾这次要择的事：店已装好、只挑开张那天的，勾「开业开张」（要签约、装店门的一起勾）；从签租约、装修到开张一路排的，全部勾上。')}</p>}
       {type.items.map((it) => (
         <label key={it.id} className="pro-check">
           <input type="checkbox" aria-label={it.label} checked={c.items.includes(it.id)} onChange={(e) => set({ items: e.target.checked ? [...c.items, it.id] : c.items.filter((x) => x !== it.id) })} />
@@ -986,12 +986,12 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               })}
               <label className="pro-check"><input type="checkbox" checked={c.print.couple} onChange={(e) => set({ print: { ...c.print, couple: e.target.checked } })} />打印双方生肖（已填生年时也打印生年干支）</label>
               {couple && !couple.bride !== !couple.groom && <p className="pro-why">已按{couple.groom ? '男方' : '女方'}生肖筛选。补上另一方生肖可合看。</p>}
-              <p className="pro-why">以下两项选填，只用于判断婚嫁习俗中的父母避忌，客户单不列出家庭情况。</p>
+              <p className="pro-why">{tidy('以下两项选填，只用于判断婚嫁习俗中的父母避忌，客户单不列出家庭情况。')}</p>
               {/* 第四轮 G-35：与选日子同一对勾选（《玉匣记》「无翁姑或父母者不忌」） */}
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noWengGu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noWengGu: e.target.checked || undefined } })} />男方父母（公婆）已不在</label>
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
               {/* 小白通读第三轮：先一句白话，术语折进「点开看」 */}
-              <p className="pro-why">生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。</p>
+              <p className="pro-why">{tidy('生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。')}</p>
               <details className="pro-minnan pro-why"><summary>按生肖、生年具体看什么（点开看）</summary><small>生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。{/* 第七轮 N11（y1）：照实说生年会改等级 */}</small></details>
             </>
           )}
@@ -1018,7 +1018,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {c.type === 'zaozang' && c.items.includes('anzang') && shanSelect('坟背靠的方向（坐山；安葬，选填）', fen, (s) => set({ fen: s.shan ? s : null }), true)}
           {/* fix16 C1-19：选日子里填过坟背靠的方向的，可一键带入（同下面过世的人生日） */}
           {c.type === 'zaozang' && c.items.includes('anzang') && !fen?.shan && pickFen && <button type="button" className="pro-later" onClick={() => set({ fen: { shan: pickFen, jian: '' } })}>带入「选日子」里填的坟背靠的方向（坐{pickFen}山）</button>}
-          {needs.has('shan') && <p className="pro-why">候选日按坐山筛；竖造看房子、安葬看坟，不是同一座山时分开选。下面另列《永吉通书》卷八、《剋择讲义》二十四山总局的坐山表，供对照。</p>}
+          {needs.has('shan') && <p className="pro-why">{tidy('候选日按坐山筛；竖造看房子、安葬看坟，不是同一座山时分开选。下面另列《永吉通书》卷八、《剋择讲义》二十四山总局的坐山表，供对照。')}</p>}
           {/* 第四轮 A-10：没带生日时，和选日子（按「我家」加判过）的等级可能不同，要说清 */}
           {/* 第五轮 G-23：造葬按勾的那几项看填了谁 */}
           {/* 第五轮裁决 37（G-57）：只说怎么挑的，不说「两边等级不同」吓人 */}
@@ -1075,7 +1075,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               </select>
             </label>
           )}
-          {cut && <p className="pro-why">可查到 2099 年 12 月，再往后的月份不列。</p>}
+          {cut && <p className="pro-why">{tidy('可查到 2099 年 12 月，再往后的月份不列。')}</p>}
           {home && officeFields}
         </div>
       </section>
@@ -1172,7 +1172,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
         </button>
         {/* 第五轮 G-30：定稿键灰着，就近说为什么 */}
-        {!unchanged && member && (problems.length > 0 ? <p className="pro-why" role="note">定稿键要等上面列的 {problems.length} 项补齐才能点。</p> : !next ? <p className="pro-why" role="note">正在取各项的资料，取到就能定稿。</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">先勾定稿键上面的「已核对」，定稿键才能点。</p> : null)}
+        {!unchanged && member && (problems.length > 0 ? <p className="pro-why" role="note">定稿键要等上面列的 {problems.length} 项补齐才能点。</p> : !next ? <p className="pro-why" role="note">{tidy('正在取各项的资料，取到就能定稿。')}</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">{tidy('先勾定稿键上面的「已核对」，定稿键才能点。')}</p> : null)}
         {c.finals.length > 0 && (
           <>
             <h4 id="pro-versions" tabIndex={-1}>选择已定稿的版本，预览、打印或存图</h4>
@@ -1575,7 +1575,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       ) : (
         <>
           {/* 第七轮 x8、k7、k11：婚嫁先定婚期，纳采、安床再按婚期往前挑 */}
-          {c.type === 'marriage' && it.id !== 'jiaqu' && c.items.includes('jiaqu') && !dateOf('jiaqu') && <p className="pro-why">建议先定下面的「嫁娶（迎亲）」（婚期），再回来定这一项：纳采要在婚期之前，安床按婚期往前挑（一般在婚前几天）。先定了纳采，嫁娶只列纳采之后的日子，可能挑不到好的。</p>}
+          {c.type === 'marriage' && it.id !== 'jiaqu' && c.items.includes('jiaqu') && !dateOf('jiaqu') && <p className="pro-why">{tidy('建议先定下面的「嫁娶（迎亲）」（婚期），再回来定这一项：纳采要在婚期之前，安床按婚期往前挑（一般在婚前几天）。先定了纳采，嫁娶只列纳采之后的日子，可能挑不到好的。')}</p>}
           <p className="pro-count" ref={listHead}>
             {months[0]} 起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{good.length}</b> 天{good.length > 1 ? (urgent ? `，按日子先后${pushed.length ? `；${pushedWhy(pushed)}，有别的日子时不排第一，列在${md(good[0].date)}之后` : ''}` : toWed ? `，${toWed.guess ? `婚期还没定，先按${toWed.label}往前、离它最近的好日子排起` : `从${toWed.label}往前、距婚期最近的好日子排起`}${wedPushed.length ? `（${pushedWhy(wedPushed, '距婚期更近')}，有别的日子时不排第一）` : ''}` : near ? `，从${bound!.label}${bound!.strict ? '之后' : '当天起'}最近的好日子排起${pushed.length ? `（${pushedWhy(pushed)}，有别的日子时不排第一）` : ''}${bound!.strict && choice.date && !afterBound(choice.date, bound) ? `（已定的${md(choice.date)}照列在前）` : ''}` : '，好的在前') : ''}
             {skipped > 0 && `；冲${c.type === 'marriage' ? (one ? (one[0] === '女方' ? '新娘' : '新郎') : '新郎或新娘') : zhaiNames(c).join('或')}生肖的 ${skipped} 天不列`}
@@ -2293,7 +2293,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
   return (
     <section className="pro-card pro-shanpanel">
       <h3>{title} · {shanText(d)}</h3>
-      <p className="pro-why">两部通书的坐山表，只供对照，不改候选日的吉凶；两书说法不同的都列出。</p>
+      <p className="pro-why">{tidy('两部通书的坐山表，只供对照，不改候选日的吉凶；两书说法不同的都列出。')}</p>
       <div className="pro-scroll">
         <table className="pro-shantable">
           <thead><tr><th>年</th><th>《永吉通书》卷八</th><th>《剋择讲义》六十年吉凶神</th></tr></thead>
@@ -2308,7 +2308,7 @@ function ShanPanel({ state, title = '坐山资料' }: { state: { data: AlmanacSh
           </tbody>
         </table>
         {/* 第三轮 J-20：卷八 24 山表通篇印「戊巳」，按《铅弹子》戊己都天推法逐年核过 714/720 格相合，是戊己煞，不是错字 */}
-        {Object.values(y.years).some((v) => v.sha.some((s) => s.startsWith('戊巳'))) && <p className="pro-why">表中「戊巳」是原书写法，即戊己煞（又称戊己都天）。</p>}
+        {Object.values(y.years).some((v) => v.sha.some((s) => s.startsWith('戊巳'))) && <p className="pro-why">{tidy('表中「戊巳」是原书写法，即戊己煞（又称戊己都天）。')}</p>}
         <table className="pro-shantable">
           <thead><tr><th>节气月</th><th>竖造吉日（《永吉》）</th><th>安葬吉日（《永吉》）</th></tr></thead>
           <tbody>

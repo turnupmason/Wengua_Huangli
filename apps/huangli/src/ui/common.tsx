@@ -720,7 +720,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           {/* 九星、紫白、旺相是各书的老说法，折起来（第三轮 L-14：选日子页太长）；今日页另收在「其他老说法」 */}
           {!brief && (f.star || f.zibai || f.wangxiang) && (
             <details className="leaf-foot-more">
-              <summary>{tidy('金符九星、日家紫白、旺相（老说法，点开看）') /* 第二十轮 L8：右括号不单独占一行 */}</summary>
+              <summary><span>{tidy('金符九星、日家紫白、旺相（老说法，点开看）') /* 第二十轮 L8：右括号不单独占一行；包一层 span，summary 是 flex，不然各段成了并排的列 */}</span></summary>
               <dl className="leaf-foot">
                 {f.star && (() => {
                   const st0 = starPlain(f.star);
@@ -1260,7 +1260,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>{rank.byDate ? '另有' : '另外'}<span className="alm-nw"> {rank.behind.length} 天</span>{rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'}</summary>
+          <summary>{rank.byDate ? '另有' : '另外'}<span className="alm-nw">{rank.behind.length} 天</span>{rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'}</summary>
           <ul>{rank.behind.map((b) => <li key={b.date}><b>{md(b.date)}</b>{say(b.why, b.date)}</li>)}</ul>
         </details>
       )}

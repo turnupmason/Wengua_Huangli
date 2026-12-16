@@ -649,7 +649,7 @@ function YearTool() {
                   <dl className="dj-intro">
                     {niu.same.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
                   </dl>
-                  <p className="pro-why">下表几项各书不同；上面的春牛按清代官修的《协纪辨方书》，《鳌头通书》与它相同。</p>
+                  <p className="pro-why">{tidy('下表几项各书不同；上面的春牛按清代官修的《协纪辨方书》，《鳌头通书》与它相同。')}</p>
                   <div className="dj-table">
                     <table>
                       <thead><tr><th>部位</th><th>协纪</th><th>臞仙</th><th>玉匣记</th></tr></thead>

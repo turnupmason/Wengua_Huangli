@@ -9,6 +9,7 @@
  * 不要在结果里堆术语段落；术语只在 More 里出现，并且当场说白话。
  */
 import type { CSSProperties, ReactNode } from 'react';
+import { tidy } from '../tidy';
 
 export type Tone = 'ji' | 'xiong' | 'ping';
 
@@ -118,7 +119,7 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
           ),
         )}
       </div>
-      <figcaption>{caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的偏一边、正中、偏另一边。</figcaption>
+      <figcaption>{tidy(`${caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的偏一边、正中、偏另一边。`)}</figcaption>
     </figure>
   );
 }

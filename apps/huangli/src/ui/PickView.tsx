@@ -1156,7 +1156,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             </details>
             {/* 1.23.0（F-06）：《玉匣记》「无翁姑或父母者不忌」；措辞温和、放在折叠里 */}
             <details className="alm-elders" open={eldersOpen || undefined}>
-              <summary><span>家里长辈的情况（<Shut t="选填，点开 ›" />）</span></summary>
+              <summary><span>家里长辈的情况（<Shut t="选填，点开" />）</span></summary>
               <p className="alm-src">古书说「对公婆不利」「对女方父母不利」的月份，长辈已不在的可以不忌，{tidy(`这些月份就不再降一等。${!jia.single && !jia.engaged && (jia.birth || jia.nvBirth) ? '这里勾的是新人的父母在不在，和「我家」里的长辈无关。' : ''}`) /* 第六轮 B-29 */}</p>
               <label><input type="checkbox" checked={noWengGu} onChange={(e) => { setElders('noWengGu', e.target.checked); setAutoPick('month'); notify('已重新计算'); }} />男方父母（公婆）已不在</label>
               <label><input type="checkbox" checked={noFumu} onChange={(e) => { setElders('noFumu', e.target.checked); setAutoPick('month'); notify('已重新计算'); }} />女方父母已不在</label>
@@ -2249,7 +2249,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
                 )}
                 {tipCau.length > 0 && (
                   <details className="alm-why-all alm-tips">
-                    <summary><Shut t={`还有 ${tipCau.length} 条旧俗讲究 ›`} /></summary>
+                    <summary><Shut t={`还有 ${tipCau.length} 条旧俗讲究`} /></summary>
                     {tipCau.map((r, i) => <p key={i} className="alm-why-note">· {tidy(tipSay(r))}</p>)}
                     {tipCau.length > 3 && <FoldEnd />}
                   </details>
@@ -2330,7 +2330,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
                     {/* 《玉匣记》建除口诀的黄黑不上红绿色，免得和上面的黄道黑道打架 */}
                     {r.tag && <span className={`alm-tag ${r.tag[0].startsWith('《') ? '' : r.tag[1] ? 'is-yi' : 'is-ji'}`}>{r.tag[0]}</span>}
                   </p>
-                  {r.q && <p className="alm-quote">{r.q}</p>}
+                  {r.q && <p className="alm-quote">{tidy(r.q)}</p>}
                   {r.src && <p className="alm-src">{tidy(r.src)}</p>}
                 </dd>
               </div>

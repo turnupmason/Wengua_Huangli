@@ -258,4 +258,3 @@ div.pro-warn p { margin: 0; }
 .app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { max-width: 46em; }
 /* 特大、超大字的手机：两种版本上下排，说明不再挤成一行四五个字 */
 @media (max-width: 480px) { html:is([data-fs='2'], [data-fs='3']) .pro-edition { grid-template-columns: minmax(0, 1fr); } }
-.app .pro-page :is(.pro-intro, .pro-why) { text-wrap: pretty; } /* 段末不剩一两个字单独一行 */
