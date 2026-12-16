@@ -293,6 +293,9 @@ export function forgetMemberAlmanac() {
   }
 }
 
+/** 微信登录：App 拿到的一次性 code 交服务器（server/wechat.ts），换一次性登录凭据。 */
+export const wechatTokenHash = (code: string) => postFree<{ tokenHash: string }>('/api/auth/wechat', { code });
+
 /** 免费的 POST（免费预告）：不带登录令牌。 */
 async function postFree<T>(path: string, body: object): Promise<T> {
   const res = await fetchAgain(`${apiBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
