@@ -50,7 +50,7 @@ import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../domain/yea
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
 export const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
-export { HUN_BEST, hehunWhen, type HunNear } from './tools/HehunTool';
+export { HUN_BEST, hehunWhen, type HunNear, type HunFound } from './tools/HehunTool';
 
 // ================= 解梦 =================
 /** 《解梦大全》一条拆成页面显示的部分与折起的部分（第五轮 I-12、I-16）；复制文字用同一份（第十轮 I-28）。 */
@@ -918,6 +918,10 @@ function ZuoxiangTool() {
         const ban = bannedHours(j.cautions);
         const win = hourWindow(ran.event as EventId, !!pl?.shop);
         const recH = bestHours(hours, ban, win).hours;
+        // 2026-12-16 创始人：「避开」不只列冲你家的，这件事常办的时段里本身是凶、大凶的时辰也列（例：2027-01-20 搬家巳时大凶）；按一天的先后排
+        const DAY_ORDER = '寅卯辰巳午未申酉戌亥子丑';
+        const badSelf = hours.filter((x) => xiongH(x.verdict) && win.includes(x.zhi) && !badH.includes(x));
+        const avoidH = [...badH, ...badSelf].sort((a, b) => DAY_ORDER.indexOf(a.zhi) - DAY_ORDER.indexOf(b.zhi));
         const rec = new Set(recH.map((x) => x.zhi));
         const notRec = (x: (typeof hours)[number]) => notRecWhy(x, rec, ban, win);
         const cell = (l: { mark: string; text: string }[]) => (l.length ? l.map((x) => <p key={x.text}>{x.mark} {noJuan(x.text)}</p>) : hasBirth ? '没有冲克，也没有特别相合' : '和大门朝向没有冲克');
@@ -952,7 +956,7 @@ function ZuoxiangTool() {
                 // 没有更合的日子时，下面那一节自己说「换下个月再看」，这里不重复
                 ...(isGood(j) || !best.length ? [] : [`能改的话，换成下面「${Number(ran.date.slice(5, 7))}月更合的日子」里的一天。`]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
-                ...(badH.length ? [<>避开{nwList(badH.map((x) => `${x.zhi}时（${x.range}）`))}{ran.event === 'kaiye' ? '：开门、剪彩这一刻避开就行，营业照常' : ''}。</>] : []),
+                ...(avoidH.length ? [<>避开{nwList(avoidH.map((x) => `${x.zhi}时（${x.range}）`))}{ran.event === 'kaiye' ? '：开门、剪彩这一刻避开就行，营业照常' : ''}。</>] : []),
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
                 ...(expecting(jia) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) ? [`${taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。`] : []),
                 <>到<a className="dj-inline" href={`#/pick?e=${ran.event}&m=${ran.date.slice(0, 7)}`}>「选日子」</a>看{eventLabel(ran.event as EventId)}整个月的日子。</>,
@@ -1001,7 +1005,7 @@ function ZuoxiangTool() {
                       <td>
                         {/* 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、不在时段里……），不和推荐打架 */}
                         <p>{goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}${notRec(x)}`).join('、')}` : hasBirth ? '这天没有特别合你家的时辰' : '没填生日，时辰没按家里人的生肖挑'}</p>
-                        {badH.length > 0 && <p>避开：{badH.map((x) => `${x.zhi}时（${x.range}，${[...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又')}）`).join('；')}</p>}
+                        {avoidH.length > 0 && <p>避开：{avoidH.map((x) => `${x.zhi}时（${x.range}，${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `几部书合看这个时辰本身是「${x.verdict}」`}）`).join('；')}</p>}
                       </td>
                     </tr>
                   )}
