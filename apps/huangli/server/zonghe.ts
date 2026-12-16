@@ -7,7 +7,7 @@ import { YUEJI_YI, duizhaoOf } from './duizhao';
 import { xiangzhuOf, type Zhu } from './xiangzhu';
 import { B050_BOOK, b050Ming, b050Of, b050Why } from './b050';
 import { EVENTS, TIANZEI, XIU, baishiJi, coupleChecks, dayFacts, dayHuangHei, jieInHours, judge, judgeMarriage, oldMonthFacts, wangGuiOf, type DayFacts } from './yuxiaji';
-import { TIERS, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
+import { TIERS, TIP_DOWN, tipKind, tipName, type AlmanacDuizhao, type AlmanacZonghe, type Couple, type EventId, type Level, type ZongTier } from '../src/domain/almanacShared';
 
 /** 协纪卷十「宜忌等第表」（书页 382）按节气月展开：键为建除日或凶神，值为寅月起十二个月的等第。
  *  由 docs/sources/data/B007-p350-384.json 的 dengdi_table 推出，tests/zonghe.test.ts 逐格对照。 */
@@ -210,6 +210,14 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}), ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
+export const tipWhy = (n: number, names: string[]) => `另有${n}条旧书讲究说这天不宜${names.length ? `（${names.slice(0, 3).join('、')}${n > Math.min(3, names.length) ? '等' : ''}）` : ''}，几条叠在一起`;
+/** 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的同一天两条以上降一等；排序键第二项＝说吉条数−说忌条数（插在原 key[0] 之后）。 */
+export function stackTips(z: AlmanacZonghe, cautions: string[]): AlmanacZonghe {
+  const all = [...cautions, ...(z.xz?.notes ?? [])];
+  const js = all.filter((c) => tipKind(c) === 'J'), nJ = js.length, nG = all.filter((c) => tipKind(c) === 'G').length;
+  const t2 = nJ >= TIP_DOWN ? down(z.tier) : z.tier;
+  return { ...z, ...(t2 !== z.tier ? { tier: t2, why: [...z.why, `${tipWhy(nJ, [...new Set(js.map(tipName).filter(Boolean))])}，降一等`] } : {}), key: [z.key[0], nG - nJ, ...z.key.slice(1)] };
+}
 /**
  * 交节前按旧月看这一天（1.23.0 O-01，D-0020）：交节时刻落在这一天的时辰里时，节前按上一个月重判的综合等级，
  * 以及比按新月多犯的几条（《玉匣记》所忌、「我家」不宜、新人冲刑）。日子本身仍全天按新月（D-0006 不动），这里只给时辰与提醒用。
@@ -221,7 +229,7 @@ export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Co
   const old = oldMonthFacts(f, jie.name);
   const zOf = (g: DayFacts) => {
     const j = judge(event, date, couple, g);
-    return { j, z: zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple, 0, opt) };
+    return { j, z: stackTips(zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple, 0, opt), j.cautions) }; // 1.34.0：节前节后同样叠讲究
   };
   const now = zOf(f);
   const was = zOf(old);

@@ -707,7 +707,8 @@ export const yearWide = (c: string) => /^送亲的人：/.test(c);
 const TIP_SHUO = /只说明|只作资料|没法按年月算|不必另挑|不另加分|只取各段起讫/;
 const TIP_GOOD = /日干旺相|天干当令|监造二十二吉|天喜日|藏神合朔|生肖三合|生肖六合|六仪日|成局|种瓜宜戊辰|通泉日|不论朝向都好|天牛不守坟/;
 export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
-  !tipOnly(c) || yearWide(c) || /排在(前面|后面)/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
+  // 冲家人本命、冲房子坐向是「我家」那一层的事，各有裁决（D-0012 W3、D-0021 第 11 点、D-0023 第 5、6 点：只提醒），不当旧书讲究叠加
+  !tipOnly(c) || yearWide(c) || /排在(前面|后面)/.test(c) || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
 /** 1.34.0：一条讲究的短名（降等理由里点名用）；太长、带书名的不点名，给空。 */
 export const tipName = (c: string) => {
   const m = /（(日干休囚)）/.exec(c);

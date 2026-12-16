@@ -805,7 +805,9 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   };
   // 婚嫁：新人的冲刑封顶凶，其余各降一等
   // 杨公忌、往亡归忌（1.26.0）在相主扶山之后降，不算在这里
-  const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !/^(杨公忌|往亡|归忌|气往亡)/.test(w));
+  const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !/^(杨公忌|往亡|归忌|气往亡|另有\d+条旧书讲究)/.test(w));
+  // 1.34.0（D-0031）：叠讲究那一等服务器最后才降（server/zonghe.ts stackTips），这里也放最后说
+  const tipW = z.why.find((w) => /^另有\d+条旧书讲究.*，降一等$/.test(w));
   const hv = hun.filter((w) => /，不宜$/.test(w));
   if (hv.length) {
     cap(hv.map((w) => hunPlain(w.replace(/，不宜$/, ''))).join('；')); // 第二十轮 M1：《剋择讲义》那句说短白话
@@ -830,7 +832,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
     // 1.25.0（A-21、F-56，D-0021）：相合照升，有不利再降一等（与 server/zonghe.ts 同）；升没升按最后的等级倒推
     const dn = (x: string) => (TIER_ORDER.indexOf(x) <= 2 ? TIER_ORDER[TIER_ORDER.indexOf(x) + 1] : x);
     const up = TIER_ORDER[TIER_ORDER.indexOf(t) - 1];
-    const after = (x: string) => capPing([xz.minor.length > 0, ygj, !!wg].reduce((r, on) => (on ? dn(r) : r), x));
+    const after = (x: string) => ((y) => (tipW ? dn(y) : y))(capPing([xz.minor.length > 0, ygj, !!wg].reduce((r, on) => (on ? dn(r) : r), x)));
     if (xz.good.length && (t === '平' || t === '次吉') && after(up) === z.tier && after(t) !== z.tier) (t = up), steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，升一等成「${t}」`); // 第六轮 F-21：不再括号套括号
     // 第五轮 F-55：几部书已定上吉的，相合不再升（升到上吉为止），也写出来，免得同一天别的事「升了一等」这件事没升看着不一致
     else if (xz.good.length && t === '上吉' && xz.minor.length) steps.push(`和${jw}很合：${xz.good.map(px).join('；')}，但已经是「上吉」，不再往上升`);
@@ -843,6 +845,7 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   // 第二次回归新发现：剃胎头初五、三十（服务器 zongOf 在合看、我家、降等之后封顶「凶」），「为什么」里说出来
   if (z.why.some((w) => w.startsWith(TITAI_HEAD))) cap(titaiJi(j.ji ?? []) || '这天是农历初五或三十：《玉匣记》专讲胎头，这两天剃胎头是老忌讳');
   if (noHour && TIER_ORDER.indexOf(t) < 2) (t = '平'), steps.push(noHour.startsWith('交节') ? '交节当天没有能用的时辰（交节以前按上个月不宜，交节以后的时辰也不合适），所以最多只算「平」' : '这件事一般办的时段里没有能用的时辰，所以最多只算「平」');
+  if (tipW) down(tipW.replace(/，降一等$/, ''));
   if (t !== z.tier) return { text: `为什么是「${z.tier}」：${[plainVotes(z), ...steps].join('；')}。`, exact: false, base: '', steps, final: t }; // 推不回同一等级（如这件事各书无对应名目）：只列原因
   return { text: `为什么是「${z.tier}」：${[head, ...steps].join('；')}。`, exact: true, base, steps, final: t };
 }
