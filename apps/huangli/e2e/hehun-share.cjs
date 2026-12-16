@@ -39,16 +39,17 @@ const shots = process.argv[3];
         await retry.waitFor();
         await copy.click();
         await p.waitForFunction(() => window.copied?.includes('婚期未核对'));
-        assert.doesNotMatch(await p.evaluate(() => window.copied), /最近能办的/);
+        assert.doesNotMatch(await p.evaluate(() => window.copied), /宜婚的日子（/);
         await save('error');
         reject = false;
         await retry.click();
       }
       await copy.click();
       await p.waitForFunction(() => window.copied && !window.copied.includes('婚期未核对'));
-      const line = await p.evaluate(() => window.copied.split('\n').find(l => l.startsWith('按《八字合婚》') || l.startsWith('选日子')));
+      // 2026-12-16：婚期按选日子逐日等级列具体日子
+      const line = await p.evaluate(() => window.copied.split('\n').find(l => /^(宜婚的日子|往后三年)/.test(l)));
       assert(line);
-      assert.match(await p.locator('.dj-plan').innerText(), /都没有次吉以上的好日子/);
+      assert.match(await p.locator('.dj-plan').innerText(), /宜婚的日子[\s\S]*(次吉|上吉|平)/);
       await save('ready');
       console.log(fail ? fail + ' 503 后重新核对' : '延迟后放行', line);
       await p.close();

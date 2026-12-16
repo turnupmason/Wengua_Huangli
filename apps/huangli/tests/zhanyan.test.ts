@@ -2,12 +2,17 @@
  * 眼跳耳鸣占：《玉匣记》十二种 × 十二时辰齐全，抽核原句；《臞仙》并列只在同一征兆出现。
  */
 import { describe, expect, it } from 'vitest';
-import { SIGNS, calmOf, dayRow, plainOf, toneOf, zhanyan } from '../src/domain/zhanyan';
+import { SIGNS, calmOf, dayRow, plainOf, signLabel, toneOf, zhanyan } from '../src/domain/zhanyan';
 import { SHICHEN, YAMING } from '../src/domain/zhanyanData';
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
 describe('眼跳耳鸣占', () => {
+  it('十二种征兆都有白话名（火逸、衣留书上未释，2026-12-16 按民间通行说法补上）', () => {
+    expect(SIGNS.every((x) => x.plain)).toBe(true);
+    expect(signLabel('火逸')).toBe('灶火、灯火忽然往外窜');
+    expect(signLabel('衣留')).toBe('衣服被东西勾住');
+  });
   it('十二种征兆各十二句，共 144 格', () => {
     expect(SIGNS.map((s) => s.key).sort()).toEqual(Object.keys(SHICHEN).sort());
     expect(Object.values(SHICHEN).flat()).toHaveLength(144);

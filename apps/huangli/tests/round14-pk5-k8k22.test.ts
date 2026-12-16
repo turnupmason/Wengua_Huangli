@@ -38,17 +38,19 @@ describe('K8 介绍页与 App 同一叫法（第七轮 x2 k9 x14 x11）', () => 
 
 describe('K22 合婚分享的婚期一句（第七轮 k11）', () => {
   const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-11');
-  it('有最近能办的：分享只给这一句，不带几年后的「最合的月份」', () => {
-    expect(r.plan.soon.length).toBeGreaterThan(0);
+  // 2026-12-16 创始人：婚期以选日子逐日等级为准，分享给具体日子；还没核对时才给书里的大利月并写明没核对
+  it('核对到上吉、次吉：分享只给最近的三天', () => {
+    const days = ['2027-03-02', '2027-05-10', '2027-06-16', '2027-09-01'].map((date) => ({ date, tier: '次吉' }));
+    expect(hehunWhen(r.plan, { days, flat: [] })).toEqual(['宜婚的日子（选日子 › 婚嫁里最近的）：2027年3月2日（次吉）、2027年5月10日（次吉）、2027年6月16日（次吉）']);
+  });
+  it('三年里没有上吉、次吉：说清楚，给最近的「平」', () => {
+    expect(hehunWhen(r.plan, { days: [], flat: [{ date: '2027-01-08', tier: '平' }] })).toEqual(['往后三年没有上吉、次吉的日子；最近「平」的日子：2027年1月8日（平）']);
+    expect(hehunWhen(r.plan, { days: [], flat: [] })).toEqual([]);
+  });
+  it('还没核对：给书里的大利月并写明是哪本书、没一天天核对', () => {
     const w = hehunWhen(r.plan);
     expect(w).toHaveLength(1);
-    expect(w[0]).toMatch(/^最近能办的：/);
-    expect(w.join()).not.toMatch(/最理想|2032/);
-  });
-  it('最近能办的那几段选日子里都没有好日子时，给最合的月份并写明是哪本书', () => {
-    const w = hehunWhen(r.plan, r.plan.soonSpan.map((s) => s.join('~')));
-    expect(w).toHaveLength(1);
-    expect(w[0].startsWith(`${HUN_BEST}（`)).toBe(true);
+    expect(w[0].startsWith(`${HUN_BEST}（未一天天核对）`)).toBe(true);
     expect(HUN_BEST).toContain('《八字合婚》');
   });
   it('页面与分享同一叫法，Tools 里不再有「按书最理想」', () => {

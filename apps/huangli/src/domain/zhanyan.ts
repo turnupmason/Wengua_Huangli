@@ -23,8 +23,9 @@ export const SIGNS: { key: string; plain: string; lr?: [string, string] }[] = [
   { key: '鹊噪', plain: '喜鹊叫' },
   { key: '犬嚎', plain: '狗嚎叫' },
   { key: '釜鸣', plain: '锅自己响' },
-  { key: '火逸', plain: '' },
-  { key: '衣留', plain: '' },
+  // 书上只有名字、没有解释；白话取民间通行的说法（多家民俗资料一致）：火逸是灶火、灯烛无端往外窜、爆火星，衣留是走动时衣服被东西勾住
+  { key: '火逸', plain: '灶火、灯火忽然往外窜' },
+  { key: '衣留', plain: '衣服被东西勾住' },
 ];
 if (SIGNS.length !== 12 || SIGNS.some((s) => !SHICHEN[s.key])) throw new Error('征兆与《玉匣记》十二种对不上');
 
