@@ -1,3 +1,4 @@
+import { zongheOf } from '../server/zonghe';
 /**
  * yuxiaji-compat@1.3.0 新增 10 个入口（docs/rules/ZHENGLI.md 第三节 A 级，规则记录 docs/rules/R-YXJ-A10-001.md）。
  * 每个入口至少一个正例与一个反例；日期均为实算（2027 年）。
@@ -80,8 +81,9 @@ describe('求医就诊（求医治病吉日）', () => {
     expect(has(j.cautions, '只作民俗参考')).toBe(true);
     expect(has(judge('qiuyi', '2027-03-02').ji, '亦非执、除、成、开日')).toBe(true);
   });
-  it('撕页不因「不合」而列为忌', () => {
-    expect(leafOf('2027-03-02').ji).not.toContain('求医就诊');
+  it('撕页不因「不合」而列为忌（1.37.0 起只看合看：凶且两部以上书说忌才进忌栏）', () => {
+    const z = zongheOf('2027-03-02', 'qiuyi', judge('qiuyi', '2027-03-02').level);
+    expect(leafOf('2027-03-02').ji.includes('求医就诊')).toBe(z.tier === '大凶' || (z.tier === '凶' && z.no.length >= 2));
   });
 });
 
