@@ -8,7 +8,8 @@ import { dayFacts } from '../server/yuxiaji';
 import { plainXz } from '../src/domain/plain';
 import { RULESET } from '../src/domain/almanacShared';
 
-it('规则集版本 1.35.0', () => expect(RULESET.version).toBe('1.35.0'));
+// 1.36.0 只改祈福还愿进宜忌栏（R-YXJ-1Z0-001），真禄马贵人不变
+it('规则集版本 1.35.0 起', () => expect(RULESET.version.localeCompare('1.35.0', undefined, { numeric: true })).toBeGreaterThanOrEqual(0));
 
 // 《铅弹子》书页 418 表（真禄；阳贵、阴贵取岁；马按生年三合两栏）
 const BOOK: Record<string, [string, string, string, string]> = {

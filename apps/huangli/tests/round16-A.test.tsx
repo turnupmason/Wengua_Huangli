@@ -148,11 +148,9 @@ describe('A05：宜栏下一件事只说一遍、件数一致', () => {
     const r = await page('2026-12-11', { jia: LIANG });
     await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/按「我们俩」另算/), { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
-    await waitFor(() => expect(txt(r, '.leaf-yiji .leaf-tier-note')).toMatch(/等 \d+ 项这天不到「次吉」/), { timeout: 5000 });
-    const yi = txt(r, '.leaf-yiji .leaf-tier-note');
-    const n = /等 (\d+) 项这天不到「次吉」/.exec(yi);
-    expect(n).not.toBeNull();
-    expect(yi).not.toMatch(/上面宜栏里，/);
+    // 2026-12-16 创始人「两处都改」：按我家是凶的不列进宜，宜忌下面一句交代老黄历还写了哪些（最多点名 4 项，件数和下面一致）
+    await waitFor(() => expect(txt(r, '.leaf-yiji')).toMatch(/老黄历这天还写着宜[^。]*等 \d+ 项，按你家合看是凶，所以没列进宜/), { timeout: 5000 });
+    expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：(凶|大凶)/);
     expect(txt(r, '.leaf-mine')).toMatch(/上面宜栏里标出的几项不太合适/);
     expect(txt(r, '.leaf-mine')).not.toMatch(/不太适合[^。]*等 \d+ 项/);
   });
@@ -185,8 +183,9 @@ describe('A13、A14、A15、A18、A23：分享和页面同一句', () => {
     expect(todayShare({ ...base, date: '2026-12-22', jieqi: '冬至', yi: ['祭祀拜神'], ji: [] }).summary).toMatch(/^冬至：做冬、拜祖先/);
   });
   it('A15：宜栏那几件按各件事合看都不算吉，分享照列并注明，不写成「没有特别宜办的大事」', () => {
-    const t = todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } });
-    expect(yiBody(t)).toBe('《玉匣记》祈福还愿（按各件事合看都不算吉）');
+    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '平' } }))).toBe('祈福还愿（几部书合看只算「平」）');
+    // 2026-12-16：合看是凶的不算进宜
+    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } }))).toBe('没有特别宜办的大事');
   });
   it('A23：不看房子的，分享不说「房子朝向调过」', () => {
     expect(todayShare({ ...base, yi: [], ji: [] }, undefined, undefined, true, undefined, { noHouse: true }).mine).toBe('这里的宜忌按我家的出生年调过，和别人手机上看到的可能不一样');
