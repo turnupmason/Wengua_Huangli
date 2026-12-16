@@ -1069,11 +1069,14 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <div className={`alm-legend${SANG.has(event) ? ' is-sang' : ''}`}>
             {marking && member ? (
               <>
-                <span><em className="seal-key is-top">上吉</em>最好</span>
-                <span><em className="seal-key" data-lv="次吉">次吉</em>还不错，可以办</span>
-                <span><em className="seal-key" data-lv="平">平</em>可考虑（古书说法不一）</span>
-                <span><em className="seal-x-key is-num" aria-hidden="true">8</em>凶（数字变灰）</span>
-                <span><em className="seal-x-key is-dx">✕</em>大凶</span>
+                {/* 五个等级一行五格：上面是格子里的样子，下面一个词（凶日没有记号，只把日期印灰） */}
+                <span className="alm-legend-tiers">
+                  <span><em className="seal-key is-top">上吉</em>最好</span>
+                  <span><em className="seal-key" data-lv="次吉">次吉</em>可以办</span>
+                  <span><em className="seal-key" data-lv="平">平</em>可考虑</span>
+                  <span><em className="seal-x-key is-num" aria-hidden="true">15</em>凶<small className="sr">：日期印成灰色</small></span>
+                  <span><em className="seal-x-key is-dx">✕</em>大凶</span>
+                </span>
                 {zhu && cells.some((c) => c.judged && c.date >= todayStr && jiaMove(c.judged)) && <span><i className="alm-mv-key"><b className="is-up">↑</b><b className="is-down">↓</b></i>按{jiaWord}的情况升了一等、降了一等（点日子看原因）</span>}
               </>
             ) : (
@@ -1108,7 +1111,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {eventReady && good.length > 0 && (
           <div className="alm-list" ref={listRef} id="candidates">
             {/* 第五轮 F-111：只看周末时写剩几天；A-17：和上方、底栏同一口径 */}
-            <h3>{top ? `${y}年${m}月宜${doLabel(event)}的日子（${flat ? `好日子 ${top} 天，另 ${flat} 天可考虑` : `共 ${good.length} 天`}${wkOnly ? `，只看${holRegion && holMod ? '周末和假日' : '周末'}剩 ${goodShown.length} 天` : ''}，好的在前）` : `${y}年${m}月可以考虑的日子（共 ${good.length} 天${wkOnly ? `，只看${holRegion && holMod ? '周末和假日' : '周末'}剩 ${goodShown.length} 天` : ''}，都有些不足）`}</h3>
+            <h3>{top ? `${y}年${m}月宜${doLabel(event)}的日子` : `${y}年${m}月可以考虑的日子`}<small>{top ? `${flat ? `好日子 ${top} 天，另 ${flat} 天可考虑` : `共 ${good.length} 天`}${wkOnly ? `，只看${holRegion && holMod ? '周末和假日' : '周末'}剩 ${goodShown.length} 天` : ''}，好的在前` : `共 ${good.length} 天${wkOnly ? `，只看${holRegion && holMod ? '周末和假日' : '周末'}剩 ${goodShown.length} 天` : ''}，都有些不足`}</small></h3>
             <p className="alm-year-wk">
               <button type="button" aria-pressed={wkOnly} onClick={() => setWkOnly(!wkOnly)}>{wkOnly ? '✓ ' : ''}只看{holRegion && holMod ? '周末和假日' : '周末'}</button>
               {wkOnly && <small>{goodShown.length ? `已隐去 ${good.length - goodShown.length} 个工作日` : '这个月没有落在周末的，取消可看全部'}</small>}
@@ -1184,7 +1187,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 F-46：为谁办选了一位大人，只提醒冲不冲这一位；F-94：丧葬把通用宜忌折起来；室内装修不看房子朝向，「按我家另算」不带朝向 */}
             {/* 第五轮 F-60：免费婚嫁选了生肖，点到冲新人的日子也提醒；第六轮 A-37：放在日卡最上面，不用滚过彭祖、九星 */}
             {!member && couple && (event === 'jiaqu' || event === 'dinghun') && [couple.groom && isChong(dayZhi(selected), couple.groom) && `新郎（属${animalOf(couple.groom)}）`, couple.bride && isChong(dayZhi(selected), couple.bride) && `新娘（属${animalOf(couple.bride)}）`].filter(Boolean).map((w) => <p key={String(w)} className="alm-state is-error">这天冲{w}的生肖，{event === 'jiaqu' ? '婚嫁' : '订婚'}不选这天。</p>)}
-            <AlmanacLeaf date={selected} judged={selJudged} hol={hol(selected) ? holMod!.holidayLine(hol(selected)!, holRegion as HolidayRegion) : undefined} event={event} member={member} free={entitlement === 'free'} freeTier={teaserData?.best?.date === selected ? teaserData.best.tier : teaserData?.weekend?.date === selected ? teaserData.weekend.tier : teaserData?.day?.date === selected ? teaserData.day.tier : freeDayTier} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : NO_SHAN.has(event as EventId) && adultZhu ? { ...adultZhu, shan: undefined } : adultZhu} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : undefined} foldYiji={zang} />
+            <AlmanacLeaf date={selected} judged={selJudged} hol={hol(selected) ? holMod!.holidayLine(hol(selected)!, holRegion as HolidayRegion) : undefined} event={event} member={member} free={entitlement === 'free'} freeTier={teaserData?.best?.date === selected ? teaserData.best.tier : teaserData?.weekend?.date === selected ? teaserData.weekend.tier : teaserData?.day?.date === selected ? teaserData.day.tier : freeDayTier} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : NO_SHAN.has(event as EventId) && adultZhu ? { ...adultZhu, shan: undefined } : adultZhu} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : undefined} foldYiji={zang} onJia={() => { const d = document.querySelector<HTMLDetailsElement>('details.alm-jia'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }} />
             {/* 第五轮 F-67：搬家当天要安床的，直接去看安床 */}
             {event === 'banjia' && member && <p className="alm-src"><a className="dj-inline" href={`#/pick?e=anchuang&m=${month}`}>看「安床」的日子</a>；入宅、安床想一起排，可以在「日课单」做入宅日课。</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}

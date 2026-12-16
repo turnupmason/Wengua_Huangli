@@ -21,6 +21,7 @@ import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
 import { fxRegion } from '../domain/products';
 import type { HolidayRegion } from '../domain/holidays';
 import { DALIYUE_NOTE, hunLax, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, tierTrace } from '../domain/plain';
+import { isNative } from '../services/native';
 import './pro.css';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
@@ -179,6 +180,9 @@ function useShan(shan: string, jian: string, months: string[], enabled: boolean)
 type PrintKind = 'client' | 'master';
 /** 导出的文件存到本机（不上传）。 */
 function saveFile(text: string, name: string) {
+  // App 的网页内核不认 a.download：改用系统分享（可「存储到文件」）
+  const file = new File([text], name, { type: 'application/json' });
+  if (isNative() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
