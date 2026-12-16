@@ -18,8 +18,8 @@ const inPlace = (x: string) => (x.startsWith('在') ? x : `在${x}`);
 const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
 /** 书上的房间（旧式院落）→ 白话。 */
 const ROOMS: Record<string, string> = {
-  '堂房西间、南房东间': '旧式院子里放在正房靠西那间，或南屋靠东那间；住楼房照这个朝向摆就行',
-  '东房北间、西房南间': '旧式院子里放在东屋靠北那间，或西屋靠南那间；住楼房照这个朝向摆就行',
+  '堂房西间、南房东间': '住楼房照这个朝向摆就行；旧式院子放在正房靠西那间，或南屋靠东那间',
+  '东房北间、西房南间': '住楼房照这个朝向摆就行；旧式院子放在东屋靠北那间，或西屋靠南那间',
 };
 
 export default function YingqinTool() {
@@ -76,19 +76,19 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={`新娘上下车面朝${res.jiao}`}
-                say={tidy(`老讲究按新娘的属相定方向：属${shu}的新娘，接亲那天上车、下车都面朝${res.jiao}。照下面几条做，图个吉利。`)}
+                say={tidy(`属${shu}的新娘，老讲究是这样上下车；婚床、拜堂、迎亲路上也各有讲究。`)}
                 rows={[
-                  ['上车、下车', <>{`面朝${res.jiao}`}<small>{tidy(`这边不方便的，面朝${res.xishen}也行（婚期这天的喜神方，老书说是吉方）`)}</small></>],
-                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}，床尾朝${dirOf(res.chuang.xiang)}`}<small>{ROOMS[res.chuang.rooms]}</small></>],
-                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>老说法叫「天狗头、尾」，新人进门、拜堂别站在、踩在这两处（从屋子正中看）</small></>],
+                  ['不方便时', <>{`改朝${res.xishen}也行`}<small>婚期这天的喜神方（老书说的吉方）</small></>],
+                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`}</small></>],
+                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）</small></>],
                   ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>这天「太白」在这边，老书说迎亲不宜迎着它</small></> : <>这天哪边都可以<small>老书说的「太白」这天不在八方，不忌</small></>],
                 ]}
               />
               <Todo
                 items={[
-                  tidy(`婚车停好后，提醒新娘上车、下车时面朝${res.jiao}，跟车的人也说一声。`),
-                  tidy(`布置婚房时，床头靠${dirOf(res.chuang.zuo)}边的墙。`),
-                  tidy(`拜堂、敬茶的位置，避开屋里${dirOf(head.zhi)}边、${dirOf(tail.zhi)}边。`),
+                  '接亲前跟司机、伴娘说一声，婚车停好后让新娘按这个方向上下车。',
+                  '布置婚房、摆拜堂的位置时，站在屋子正中，用手机指南针定方向。',
+                  '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                 ]}
               />
               <More title="这些方向是怎么定的（书上的说法）">
@@ -96,11 +96,11 @@ export default function YingqinTool() {
                 <h4>上车、下车</h4>
                 <p>{tidy(`《诹吉便览》把属相分四组，属${shu}在「${res.group}」这一组，上轿、下轿都面向${res.jiao}，意思是背着本命的方向。现在坐车接亲，照同一个方向就是。书上又说：这一方若正碰上五鬼、死门这类不好的方位，改为面向喜神方也可以；婚期这天喜神在${res.xishen}。`)}</p>
                 <h4>婚床</h4>
-                <p>{tidy(`书上写「床坐${res.chuang.zuo}向${res.chuang.xiang}」，放在${res.chuang.rooms}。「坐」是床头靠的一边，「向」是床尾朝的一边；「堂房」是旧式院落的正房，「南房」「东房」「西房」是院子南、东、西三面的屋子。楼房里书上没有另说。`)}</p>
+                <p>{tidy(`书上写「床坐${res.chuang.zuo}向${res.chuang.xiang}」，放在${res.chuang.rooms}。「坐」是床头靠的一边，「向」是床尾朝的一边；「堂房」是旧式院落的正房，「南房」「东房」「西房」是院子南、东、西三面的屋子。`)}</p>
                 <h4>迎亲路上（太白）</h4>
                 <p>{tidy(tb.a === tb.b
                   ? `太白是按农历日子轮方位的神煞（不是金星），婚期这天在${tb.a}，《诹吉便览》《协纪辨方书》说迎亲不宜迎着这一方走。`
-                  : `太白是按农历日子轮方位的神煞（不是金星）。婚期这天两说：《诹吉便览》《协纪辨方书》说${inPlace(tb.a)}${tb.a === '在天' ? '，不忌' : ''}；《星历考原》引旧历说${inPlace(tb.b)}，书里自己也说拿不准。上面按《协纪辨方书》。`)}</p>
+                  : `太白是按农历日子轮方位的神煞（不是金星），婚期这天${inPlace(tb.a)}，不在八个方向上（《诹吉便览》《协纪辨方书》）；另一部书《星历考原》说${inPlace(tb.b)}。`)}</p>
               </More>
               <More title="天狗各个部位在哪（老说法）">
                 <p>{tidy(`天狗是旧说里的一个凶星，按春夏秋冬换方位，分七处。书上说新人进门、拜堂不要踏头（说妨公婆）、尾（说妨丈夫）两处；其余几处书上说的是生养的兆头。${res.season}季：`)}</p>
@@ -109,11 +109,10 @@ export default function YingqinTool() {
                     <caption className="sr">{res.season}季天狗各处方位</caption>
                     <thead><tr><th>部位</th><th>方位</th><th>书上说</th></tr></thead>
                     <tbody>
-                      {res.tiangou.map((x) => <tr key={x.part}><td>{x.part}</td><td>{dirOf(x.zhi)}<br /><small>{x.zhi}位</small></td><td>{x.note ? tidy(x.note) : '没说'}</td></tr>)}
+                      {res.tiangou.map((x) => <tr key={x.part}><td>{x.part}</td><td>{dirOf(x.zhi)}<br /><small>{x.zhi}位</small></td><td>{x.note ? tidy(x.note.replace(/^书上说/, '')) : '—'}</td></tr>)}
                     </tbody>
                   </table>
                 </div>
-                <p>{tidy('书里有两处看不清，照原样列出：「克子」两字刻在头、尾两名之间，说的是头还是尾看不出；天狗口四季是顺着排的，其余六处都倒着排，书里没有解释。')}</p>
               </More>
               <Basis>{tidy('出处：《诹吉便览》《协纪辨方书》《星历考原》。都是旧时的婚俗讲究，仅作文化参考；各地习俗不同，以当地长辈的说法为准。')}</Basis>
             </>

@@ -1,5 +1,13 @@
 # 交接（HANDOFF）
 
+## 2026-12-16 · 推算第二轮：措辞、电脑居中、关煞白话、手机逐页（claude/tuisuan-ux2，基于主线 3f40c4f）
+- PR #28 已合（3f40c4f），已上线。官网 Wengua_Meihua PR #19（`/huangli/` 转黄历 Worker）仍等创始人同意合并；它的 validate 失败是原仓库主线已有的（宠物收据 hex-001），与该 PR 无关。
+- 措辞规矩（以后写推算结果照做）：不评判用户的房子、名字、八字（不说「配不上」「不好」一类）；不写自言自语（「书里没有」「这里不算」「看不清」「两个都列出」）；名字吓人的关、凶神先说「是旧时的叫法」再说意思。`e2e/menshui.cjs` 会查「配不上」「别的书都没有」。
+- 推算页电脑上一栏居中：`.dj-page.dj-toolpage { max-width: 46rem }`（toolResults.css）。新推算不要再给表单、图表单设 max-width。
+- 待创始人回答：《眼跳》书里「火逸」「衣留」两兆没有解释，是删掉还是照原文留着。
+- 小儿关煞的 27 条白话（`GuanshaTool.tsx` 的 `PLAIN`）照书上俗忌与关名本意写，请创始人过目。
+- iOS：同一套网页代码，要 `build:app`、`cap sync`、出新版本提交审核才到用户手上。
+
 ## 2026-12-16 · 推算结果改版与表单不跳（claude/tuisuan-ux，基于主线 be92b4e）
 - PR #27 已合（be92b4e）。官网 Wengua_Meihua PR #19（`/huangli/` 转黄历 Worker）仍等创始人同意合并。
 - 15 项推算按 `answer.tsx` 统一版式重做；以后新加推算照这个顺序：Answer → Todo → 至多一张图表 → More → Basis；表单里不许按条件出现或消失的栏和说明。

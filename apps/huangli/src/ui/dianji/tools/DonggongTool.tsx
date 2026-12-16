@@ -23,6 +23,9 @@ const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月
 const GONG_FANG: Record<string, string> = { 坎: '正北', 坤: '西南', 震: '正东', 巽: '东南', 乾: '西北', 兑: '正西', 艮: '东北', 离: '正南' };
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const ymd = (d: string) => `${Number(d.slice(0, 4))}年${md(d)}`;
+/** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
+const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
+const Ymd = ({ d }: { d: string }) => <Keep>{Number(d.slice(0, 4))}年<wbr />{md(d)}</Keep>;
 type F = { shan: string; place: string; jian: string; birth: string; year: string };
 
 /** 月份四档：服务器给「书上看好／平／不宜」；「平」里有整月稍有不利（年克、月克、五黄等）的另标「稍差」。 */
@@ -68,8 +71,8 @@ function PartDetail({ p }: { p: DgPart }) {
     </>
   );
 }
-const yongjiSay = (v: string | null) =>
-  v === null ? '这个月书上空着没列' : /^无/.test(v) ? '书上说这个月这个朝向起房没有好日子' : /犯|冲/.test(v) ? `书上写「${v}」，不列日子` : `书上列的日子：${v.split(/\s+/).join('、')}`;
+const yongjiSay = (v: string) =>
+  /^无/.test(v) ? '书上说这个月这个朝向起房没有好日子' : /犯|冲/.test(v) ? `书上写「${v}」，不列日子` : `书上列的日子：${v.split(/\s+/).join('、')}`;
 
 export default function DonggongTool() {
   const [now] = useState(nowParts);
@@ -152,7 +155,10 @@ export default function DonggongTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
         {res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : a && ran && (() => {
           const flat = a.years.flatMap((y) => y.months.map((m) => ({ y, m, lv: lvOf(m, y) })));
-          const up = flat.filter((x) => x.m.to >= today);
+          // 三年都已过去（查旧年份）时不按今天截，整段照列
+          const live = flat.some((x) => x.m.to >= today);
+          const cut = live ? today : '';
+          const up = flat.filter((x) => x.m.to >= cut);
           const count = (lv: Lv) => new Set(up.filter((x) => x.lv === lv).map((x) => x.m.monthGz + x.y.yearGz)).size;
           // 最近一段连着能用的月份：先找「好」「平」，没有再找「稍差」
           const runOf = (ok: Lv[]) => {
@@ -167,13 +173,13 @@ export default function DonggongTool() {
           const early = up.find((x) => x.lv === '稍差');
           const w0 = win[0]?.m.from;
           const w1 = win[win.length - 1]?.m.to;
-          const range = w0 && `${ymd(w0 < today ? today : w0)}到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}`;
+          const range = w0 && <><Ymd d={w0 < cut ? cut : w0} />到<wbr />{w1.slice(0, 4) === w0.slice(0, 4) ? <Keep>{md(w1)}</Keep> : <Ymd d={w1} />}</>;
           const shao = win[0]?.lv === '稍差';
-          const head = !w0 ? '接下来三年都不宜动工' : w0 <= today ? (shao ? '现在能动工，但稍差' : '现在就可以动工') : `最近可以动工：${ymd(w0)}起`;
+          const head = !w0 ? `${live ? '接下来' : '这'}三年都不宜动工` : !live ? `可以动工：${ymd(w0)}起` : w0 <= cut ? (shao ? '现在能动工，稍差一些' : '现在就可以动工') : `最近可以动工：${ymd(w0)}起`;
           const where = `${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（${dir(a.shan)}）`;
           const yearRow = (y: DgYear): [string, ReactNode] => [
             `${y.from.slice(0, 4)}年`,
-            y.bad.length ? <>整年不宜动工<small>{tidy(`老书说这一年这个朝向犯${plain(y.bad)}`)}</small></>
+            y.bad.length ? <>整年不宜动工<small>{tidy(`这一年这个朝向逢${plain(y.bad)}`)}</small></>
               : y.minor.length ? <>能动，但整年稍差<small>{tidy(`${plain(y.minor)}；书上说能化解`)}</small></>
                 : <>没有整年的大忌<small>看下面每个月的标记</small></>,
           ];
@@ -183,11 +189,11 @@ export default function DonggongTool() {
               <Answer
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
-                say={tidy(`${where}从${a.years[0].from.slice(0, 4)}年立春起三年里（已过去的不算）：${(['好', '平', '稍差', '不宜'] as Lv[]).filter((lv) => count(lv)).map((lv) => `${lv} ${count(lv)} 个月`).join('、')}。挑标「好」「平」的月份开工，哪一天再到选日子里挑。`)}
+                say={tidy(`${where}${live ? '接下来的月份里' : '这三年里'}，${(['好', '平', '稍差', '不宜'] as Lv[]).filter((lv) => count(lv)).map((lv) => `「${lv}」${count(lv)} 个月`).join('、')}。`)}
                 rows={[
-                  ['最近能动工', w0 ? <>{range}<small>{tidy(win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用${shao ? '，但都稍差' : ''}` : shao ? '这个月稍差，书上说能化解' : `只有这一个月，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`)}</small></> : '没有'],
-                  ...(!shao && early && w0 && early.m.from < w0 ? [['更早能用的', <>{`${ymd(early.m.from < today ? today : early.m.from)}起（稍差）`}<small>书上说能化解，等不及可以用</small></>] as [string, ReactNode]] : []),
-                  ...(best && best !== win[0] ? [['书上最看好', <>{`${ymd(best.m.from)}起这个月`}<small>有吉星照到房子的朝向，又没有忌</small></>] as [string, ReactNode]] : []),
+                  [live ? '最近能动工' : '最早能动工', w0 ? <>{range}<small>{tidy(win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用${shao ? '，但都稍差' : ''}` : shao ? '这个月稍差，书上说能化解' : `只有这一个月，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`)}</small></> : '没有'],
+                  ...(!shao && early && w0 && early.m.from < w0 ? [['更早能用的', <><Ymd d={early.m.from < cut ? cut : early.m.from} />起（稍差）<small>书上说能化解，等不及可以用</small></>] as [string, ReactNode]] : []),
+                  ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={best.m.from} />起这个月<small>有吉星照到房子的朝向，又没有忌</small></>] as [string, ReactNode]] : []),
                   ...a.years.map(yearRow),
                 ]}
               />
@@ -207,7 +213,7 @@ export default function DonggongTool() {
                       <h4>{tidy(`${y.from.slice(0, 4)}年（${md(y.from)}立春起）`)}</h4>
                       <ol>
                         {byNo.map((xs, i) => {
-                          const past = xs.every((x) => x.m.to < today);
+                          const past = xs.every((x) => x.m.to < cut);
                           const cur = xs.some((x) => x.m.from <= today && today <= x.m.to);
                           const lvs = [...new Set(xs.map((x) => x.lv))];
                           return (
@@ -230,16 +236,16 @@ export default function DonggongTool() {
                 <p>{tidy(`看的是：${where}，坐${a.shan}山（背靠${GONG_FANG[a.gong]}）、向${a.xiang}${SHAN_JIAN[a.shan] ? (ran.jian ? `，${ran.jian}` : '，没选兼向') : ''}；${a.gz ? `当家人${a.gz}年生，属${ANIMALS[ZHI.indexOf(a.gz[1])]}` : '没填当家人生日，不看本命'}。`)}</p>
                 <p>{tidy('「年」「月」都按节气算：一年从立春起，正月从立春起、二月从惊蛰起……所以每个月从公历 4 号到 8 号前后开始，不是农历初一。')}</p>
                 {a.years.map((y) => {
-                  const ms = y.months.filter((m) => m.to >= today);
+                  const ms = y.months.filter((m) => m.to >= cut);
                   if (!ms.length) return null;
                   return (
                     <div key={y.yearGz}>
                       <h4>{tidy(`${y.from.slice(0, 4)}年（${y.yearGz}年）`)}</h4>
-                      <p>{tidy(y.bad.length ? `整年：不宜动工，犯${plain(y.bad)}。` : y.minor.length ? `整年：稍差，${plain(y.minor)}，书上说能化解。` : '整年：没有大忌。')}</p>
+                      <p>{tidy(y.bad.length ? `整年：不宜动工，逢${plain(y.bad)}。` : y.minor.length ? `整年：稍差，${plain(y.minor)}，书上说能化解。` : '整年：没有大忌。')}</p>
                       <ul className="dj-list">
                         {ms.map((m) => {
                           const lv = lvOf(m, y);
-                          const why = lv === '不宜' ? `犯${plain(m.bad.length ? m.bad : y.bad)}，这个月每一天动工都不选`
+                          const why = lv === '不宜' ? `逢${plain(m.bad.length ? m.bad : y.bad)}，这个月每一天动工都不选`
                             : lv === '稍差' ? `${plain([...m.minor, ...y.minor])}，书上说能化解，挑日子时排后一些`
                               : lv === '好' ? `有 ${m.good.length + y.good.length} 样吉星照到房子的朝向，又没有忌（下一段有细目）`
                                 : '没有整月的大忌，可以用';
@@ -253,7 +259,7 @@ export default function DonggongTool() {
               <More title="吉星凶星细目（给懂行的人看）">
                 <p>{tidy('这一段照录书上列的吉星、凶星，主要给择日师傅核对。几个词：三奇是乙、丙、丁三个天干，书上说到了房子的朝向能压住凶神；紫白是九颗星，每年每月轮到各方，到房子背靠一方的是生气、旺气就好，煞气、退气就差；真禄、真马、真贵人是按当家人出生年推出的吉星；《永吉通书》月家吉星、凶星是这部书按卦列的每月星表；「只提醒」的不改好坏。')}</p>
                 {a.years.map((y) => {
-                  const ms = y.months.filter((m) => m.to >= today);
+                  const ms = y.months.filter((m) => m.to >= cut);
                   if (!ms.length) return null;
                   return (
                     <div key={y.yearGz}>
@@ -268,23 +274,22 @@ export default function DonggongTool() {
                     </div>
                   );
                 })}
-                {a.noGua && <p>{tidy(`《永吉通书》各卦都有一张月家吉凶星表，唯独没有正东（甲、卯、乙）这一卦，所以坐${a.shan}山不列那张表的星。`)}</p>}
               </More>
-              <More title="《永吉通书》每年的利不利、每月列的起房日子">
+              <More title="《永吉通书》逐年逐月的说法">
                 <p>{tidy('《永吉通书》给每个朝向逐年标了利、不利，又逐月列了适合起房（立柱上梁）的干支日子。只作参考，日子好坏仍以选日子为准。')}</p>
                 {a.years.map((y) => {
-                  const ms = y.months.filter((m) => m.to >= today);
+                  const ms = y.months.filter((m) => m.to >= cut);
                   if (!ms.length) return null;
                   return (
                     <div key={y.yearGz}>
-                      <h4>{tidy(`${y.from.slice(0, 4)}年：${y.yongji.grade ? `「${y.yongji.grade}」` : '书上没标利不利'}${y.yongji.sha.length ? `，列了${y.yongji.sha.join('、')}` : ''}`)}</h4>
-                      <ul className="dj-list">{ms.map((m) => <li key={m.from}>{tidy(`${monthName(m)}：${yongjiSay(m.yongji)}。`)}</li>)}</ul>
+                      <h4>{tidy(`${y.from.slice(0, 4)}年${y.yongji.grade ? `：「${y.yongji.grade}」` : ''}${y.yongji.sha.length ? `${y.yongji.grade ? '，' : '：'}列了${y.yongji.sha.join('、')}` : ''}`)}</h4>
+                      <ul className="dj-list">{ms.map((m) => m.yongji !== null && <li key={m.from}>{tidy(`${monthName(m)}：${yongjiSay(m.yongji)}。`)}</li>)}</ul>
                     </div>
                   );
                 })}
               </More>
               <More title="各书说法不一样的地方">
-                <p>{tidy('月三煞《协纪辨方书》说不选，《永吉通书》一说只有年才论三煞；年克山家、阴府太岁有的书说可以化解。这里「不宜」「稍差」都照选日子里的判定，和选日子一致。尊星、帝星《协纪辨方书》认为没有道理，只照录《永吉通书》。')}</p>
+                <p>{tidy('月三煞《协纪辨方书》说不选，《永吉通书》说只有年三煞才要避；年克山家、阴府太岁有的书说可以化解。上面的标记和「选日子」一致。尊星、帝星只《永吉通书》有，《协纪辨方书》不取。')}</p>
               </More>
               <Basis>{tidy('出处：《协纪辨方书》《永吉通书》《剋择讲义》《造命宗镜集》《地理正义铅弹子砂水要诀》。仅作文化参考，动工前请以当地师傅实地看的为准。')}</Basis>
             </>

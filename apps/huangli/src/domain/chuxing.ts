@@ -201,7 +201,7 @@ export function facing(r: Chuxing, f: Fang): string[] {
   out.push(`这一方今天是${men.men}门${MEN_JI.has(men.men) ? '，《永宁通书》算吉门' : '，《永宁通书》算凶门'}`);
   if (r.hour) {
     const v = shiFang(r.hour, f);
-    out.push(v ? `${r.hour}时往${f}去，书上说${v === '吉' ? '吉' : '不宜'}` : `${r.hour}时书上只说${shiSay(r.hour)}，没提${f}`);
+    if (v) out.push(`${r.hour}时往${f}去，书上说${v === '吉' ? '吉' : '不宜'}`);
   } else {
     const good = ZHI.split('').filter((z) => shiFang(z, f) === '吉');
     if (good.length) out.push(`往${f}去，书上说${good.map((z) => `${z}时`).join('、')}出门吉`);

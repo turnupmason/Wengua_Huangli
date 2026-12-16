@@ -26,38 +26,38 @@ const GOOD = (s: string) => (s === JIAO_JING ? '荣、安、成、友、亲' : '
  * 命、胎、危、坏另加卷下「又一说」的不宜出行、剃头、裁衣、剪指甲。
  */
 const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> = {
-  命: { tone: 'xiong', say: '本命日，宜守不宜动', yi: '照常过日子、休息', bu: '办大事、出远门、理发、做新衣、剪指甲' },
-  胎: { tone: 'xiong', say: '宜守不宜动的日子', yi: '照常过日子、休息', bu: '办大事、出远门、理发、做新衣、剪指甲' },
-  业: { tone: 'ji', say: '做事吉祥的日子', yi: '各种事', bu: '没有特别要避的' },
-  荣: { tone: 'ji', say: '兴旺的日子', yi: '上任、见领导长辈、递交材料、做买卖、穿新衣', bu: '没有特别要避的' },
-  衰: { tone: 'xiong', say: '运势低的日子', yi: '看病、调养身体', bu: '出远门、搬家、做买卖、做新衣、理发剪指甲' },
-  危: { tone: 'ping', say: '有宜有忌的日子', yi: '交朋友、谈婚事、聚会请客', bu: '出远门、搬家、做买卖、做新衣、理发剪指甲' },
-  坏: { tone: 'xiong', say: '诸事不顺的日子', yi: '没有特别宜的', bu: '出远门、搬家、做买卖、婚事、做新衣、理发' },
-  安: { tone: 'ji', say: '安稳的日子', yi: '搬家入住、修整房子、安床', bu: '没有特别要避的' },
-  成: { tone: 'ji', say: '成事的日子', yi: '学习、拜师、看病配药', bu: '没有特别要避的' },
-  友: { tone: 'ji', say: '和人亲近的日子', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
-  亲: { tone: 'ji', say: '和人亲近的日子', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
+  命: { tone: 'xiong', say: '是你的本命日', yi: '照常过日子、休息', bu: '办大事、出远门、理发、做新衣服、剪指甲' },
+  胎: { tone: 'xiong', say: '和本命日一样，宜静养', yi: '照常过日子、休息', bu: '办大事、出远门、理发、做新衣服、剪指甲' },
+  业: { tone: 'ji', say: '做什么都吉祥', yi: '各种事', bu: '没有特别要避的' },
+  荣: { tone: 'ji', say: '兴旺，办事、见人都顺', yi: '新工作报到、拜见长辈领导、递交材料、谈生意、穿新衣服', bu: '没有特别要避的' },
+  衰: { tone: 'xiong', say: '运势偏低', yi: '看病、调养身体', bu: '出远门、搬家、谈生意、做新衣服、理发剪指甲' },
+  危: { tone: 'ping', say: '适合和人来往，不宜奔波', yi: '交朋友、谈婚事、聚会请客', bu: '出远门、搬家、谈生意、做新衣服、理发剪指甲' },
+  坏: { tone: 'xiong', say: '诸事难顺', yi: '没有特别宜的', bu: '出远门、搬家、谈生意、办婚事、做新衣服、理发' },
+  安: { tone: 'ji', say: '安稳，宜安家', yi: '搬家入住、修整房子、安放新床', bu: '没有特别要避的' },
+  成: { tone: 'ji', say: '容易成事', yi: '学习、拜师、看病配药', bu: '没有特别要避的' },
+  友: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
+  亲: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
 };
 const HEAD: Record<Tone, string> = { ji: '是你的好日子', xiong: '宜守不宜动', ping: '有宜有忌' };
 const TAG: Record<Tone, string> = { ji: '吉', xiong: '不宜', ping: '平' };
-const SPECIAL_SAY: Record<string, string> = { 甘露日: '这天又是「甘露日」，经里说大吉祥', 金刚峰日: '这天又是「金刚峰日」，经里说宜做要魄力的事', 罗刹日: '这天又是「罗刹日」，经里说不宜办大事' };
+const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，大吉', 金刚峰日: '又逢「金刚峰日」，宜做需要魄力的事', 罗刹日: '又逢「罗刹日」，不宜办大事' };
 
 /** 本命宿怎么推的一句。 */
 function howSay(p: Person) {
   const n = p.d - 15;
-  return `农历${MON[p.m - 1]}月十五日是${WANG[p.m - 1]}宿，${n === 0 ? '生日正是十五' : `生日在十五日${n < 0 ? `前 ${-n} 天，往前倒数 ${-n}` : `后 ${n} 天，往后数 ${n}`} 宿`}，得${p.xiu}宿。${p.leap ? '生在闰月：经文没说闰月怎么算，这里按所闰的那个月算。' : ''}`;
+  return `农历${MON[p.m - 1]}月十五日是${WANG[p.m - 1]}宿，${n === 0 ? '生日正是十五' : `生日在十五日${n < 0 ? `前 ${-n} 天，往前倒数 ${-n}` : `后 ${n} 天，往后数 ${n}`} 宿`}，得${p.xiu}宿。${p.leap ? '生在闰月，按所闰的那个月算。' : ''}`;
 }
 
 function DayPart({ f, who }: { f: DayFor; who: string }) {
   return (
     <>
-      <p>{tidy(`这天按《宿曜经》是${f.xiu}宿，落在${who}的「${f.pos.name}」位。`)}</p>
+      <p>{tidy(`这天是${f.xiu}宿，从${who}的本命宿数过来落在「${f.pos.name}」位，经里按这一位说宜忌：`)}</p>
       <ul className="dj-list">
-        <li>{tidy(`卷上：${f.shang ?? '卷上没有说这一位。'}`)}</li>
+        {f.shang && <li>{tidy(`卷上：${f.shang}`)}</li>}
         <li>{tidy(`卷下：${f.xia}`)}</li>
         {f.also && <li>{tidy('卷下又一说：命、胎、危、坏这几位的日子，不宜出行、剃头、裁衣、剪指甲。')}</li>}
       </ul>
-      {f.pos.name === '业' && <p>{tidy('「业」这一位两卷说法相反：卷上说做什么都吉祥，卷下说好坏都难成。上面取卷上的说法，《选择》（清代《古今图书集成》所收）录的也是这一说。')}</p>}
+      {f.pos.name === '业' && <p>{tidy('结论按卷上；另一部书《选择》也是这一说。')}</p>}
     </>
   );
 }
@@ -94,7 +94,7 @@ export default function SuyaoTool() {
   };
   useReplay(run);
   const famRow = (k: 'a' | 'b') => fam.length > 0 && (
-    <p className="dj-share pro-wide">{fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>用{n}的生日</button>)}</p>
+    <p className="dj-share pro-wide">{fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>)}</p>
   );
   return (
     <div className="dj-tool">
@@ -109,7 +109,7 @@ export default function SuyaoTool() {
         {famRow('a')}
         <Bad at={at('b')}><BirthInput label="对方生日（可空，看两人合不合时填）" value={form.b} onChange={(v) => set({ b: v })} /></Bad>
         {famRow('b')}
-        <p className="dj-share pro-wide"><button type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方生日</button></p>
+        <p className="dj-share pro-wide"><button type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button></p>
         <Bad at={at('day')}><label>要看的日子（公历）<input type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
@@ -120,8 +120,7 @@ export default function SuyaoTool() {
           const when = d.date === now.date ? '今天' : md(d.date);
           const rel = res.b && relation(res.a.xiu, res.b.xiu);
           const rows: [ReactNode, ReactNode][] = [
-            ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`农历${res.a.text}出生，按《宿曜经》推出来，一辈子不变`)}</small></>],
-            [when, <>{p.say}<small>{tidy(d.special ? `${SPECIAL_SAY[d.special.name]}` : `落在你的「${d.pos.name}」位`)}</small></>],
+            ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`按农历${res.a.text}生日定，一辈子不变`)}</small></>],
             ['宜', p.yi],
             ['不宜', p.bu],
           ];
@@ -132,14 +131,14 @@ export default function SuyaoTool() {
               <Answer
                 tone={p.tone}
                 head={`本命${res.a.xiu}宿，${when}${HEAD[p.tone]}`}
-                say={tidy(`《宿曜经》是唐代从印度传来的佛经，按农历生日定每人的「本命宿」（一个星宿），再看每天对你好不好。${when}对你是${p.say}。`)}
+                say={tidy(`经里说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。`)}
                 rows={rows}
               />
               <Todo
                 items={[
-                  ...(p.tone !== 'xiong' ? [tidy(`${p.yi}这类能自己定时间的事，可以放在${when}。`)] : []),
-                  ...(p.tone !== 'ji' ? [tidy(`${p.bu}这类事，能挪就挪到下面标「吉」的日子。`)] : []),
-                  <>{tidy('这是佛经里的一套说法，和黄历是两套；正经挑日子，')}<a className="dj-inline" href="#/pick">到「选日子」里看</a>。</>,
+                  ...(p.tone !== 'xiong' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
+                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「吉」的日子。')] : []),
+                  <>{tidy('这是佛经里的说法，和黄历是两套；要为大事挑日子，')}<a className="dj-inline" href="#/pick">到「选日子」里看</a>。</>,
                 ]}
               />
               <section>
@@ -157,13 +156,13 @@ export default function SuyaoTool() {
               </More>
               {res.b && rel && (
                 <More title="两人合不合：两部书的说法">
-                  <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿。对方落在本人的「${rel.bInA.name}」位，本人落在对方的「${rel.aInB.name}」位。`)}</p>
-                  {res.a.xiu === res.b.xiu && <p>{tidy('两人同一个本命宿，互为「命」位；经里讲结交的一段没有专门说同宿。')}</p>}
+                  <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿。从本人的本命宿往后数，对方落在「${rel.bInA.name}」位；反过来，本人落在对方的「${rel.aInB.name}」位。`)}</p>
+                  {res.a.xiu === res.b.xiu && <p>{tidy('两人同一个本命宿，互为「命」位。')}</p>}
                   <ul className="dj-list">
                     <li>{tidy(`《宿曜经》：两人互相落在${GOOD(JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
-                    <li>{tidy(`《选择》所录：只说${GOOD(JIAO_XUANZE)}${rel.xuanze ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
+                    <li>{tidy(`另一部书《选择》只算${GOOD(JIAO_XUANZE)}${rel.xuanze ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
                   </ul>
-                  <p>{tidy('上面的结论按《宿曜经》本经。两书讲的都是交朋友，没有专讲婚配；两人怎样相处，还是看平日的为人。')}</p>
+                  <p>{tidy('结论按《宿曜经》。这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
                 </More>
               )}
               <More title="你的二十七宿排位表（三九秘宿）">
@@ -183,8 +182,7 @@ export default function SuyaoTool() {
               </More>
               <More title="本命宿怎么推出来的">
                 <p>{tidy(`古人把月亮在天上走一圈经过的星群分成若干段，每段叫一「宿」；《宿曜经》用二十七宿。本人生于${cn(res.a.date)}，农历${res.a.text}。${howSay(res.a)}`)}</p>
-                <p>{tidy(`黄历上这天值${d.xiu28}宿，那是二十八宿按天轮值；《宿曜经》按农历月日推，这天是${d.xiu}宿。两套算法不同，${d.xiu28 === d.xiu ? '这天碰巧相同' : '结果一般也不同'}，不要混看。`)}</p>
-                <p>{tidy('经里还有日月五星行到本命宿等位置的吉凶，要知道当时五星在哪一宿，这里不算。')}</p>
+                <p>{tidy(`黄历上这天的值日宿是${d.xiu28}宿，那是二十八宿按天轮值的另一套；《宿曜经》按农历月日推，这天是${d.xiu}宿${d.xiu28 === d.xiu ? '，两边碰巧相同' : ''}。两套不要混看。`)}</p>
               </More>
               <Basis>{tidy('出处：《宿曜经》，《选择》（清代《古今图书集成》所收）。仅作文化参考。')}</Basis>
             </>

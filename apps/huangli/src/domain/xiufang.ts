@@ -316,7 +316,8 @@ export function xiufang(y: number, fang: string, opt: { m?: number; shan?: strin
   const rows = GONG.map((g, i) => ({ gong: g, dir: GONG_DIR[i], shans: gongShans(g).map((s) => ({ shan: s, items: all(s) })) }));
   const zhong = all('中');
   const isZhong = fang === '中' || where === '中';
-  const shans = fang === '中' ? [] : SH24.includes(fang) ? [fang] : GONG.includes(fang as never) ? gongShans(fang) : [];
+  // 「艮宫」等写明是宫：艮、巽、坤、乾既是宫名又是山名，单写一个字按山
+  const shans = fang === '中' ? [] : /^.宫$/.test(fang) && GONG.includes(fang[0] as never) ? gongShans(fang[0]) : SH24.includes(fang) ? [fang] : GONG.includes(fang as never) ? gongShans(fang) : [];
   if (!isZhong && !shans.length) throw new Error(`方位不对：${fang}`);
   const picks = shans.map((s) => ({ shan: s, items: all(s), grade: gradeOf(all(s)) }));
 

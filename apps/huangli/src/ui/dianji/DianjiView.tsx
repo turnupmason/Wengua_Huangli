@@ -50,7 +50,7 @@ export const TOOLS = [
   { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '按新娘属相和婚期，看上下车面向哪一方、婚床怎么摆、拜堂不踩天狗头尾、当天太白在哪一方', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
   { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '按孩子的生日，看书桌放在家里哪一边好、哪些日子和时辰有好兆头；填了考试日子，说那天好不好', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
   { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按农历生日看本命宿、三九秘宿，两个人合不合得来，以及某一天对自己好不好', books: ['《宿曜经》', '《选择》'] },
-  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看旧俗说的小儿关煞犯了几个、老讲究是什么，语气平和、不吓人', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
+  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」，每个关用大白话说清是什么意思、可以怎么做', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '按房子朝向和年份，看灶口朝哪边、灶放在屋里哪一方好（平面图标出宜、不宜），哪些日子安灶要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
   { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房、动土、装修之前，看这一年（这个月）房子哪一方古书说能动、哪一方不宜动，以及有煞时书上怎么化解', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
   { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '选房子朝向（可填宅主生日），看接下来三年里哪一年、哪个月古书说适合动工起房，哪个月整月不宜，每条写明原因', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
@@ -691,7 +691,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const trial = (ctx.ent === 'free' || ctx.ent === 'error') && TRIAL_TOOLS.has(id);
   if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
   return (
-    <div className="dj-page">
+    <div className="dj-page dj-toolpage">
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
       <header className="dj-head dj-tool-head">
         <h1>{t.label}</h1>

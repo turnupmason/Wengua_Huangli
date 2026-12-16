@@ -33,11 +33,11 @@ it('春牛：默认《协纪》按年定头身腹，《臞仙》按立春日；�
   expect(c.same.find(([k]) => k === '芒神站前后')![1]).toContain('并排'); // 立春早于初一 2 天
 });
 
-it('《淮南子》子年民食「三斗」「三升」两读并列；《臞仙》戊申年五运按同干改火运并注明', () => {
+it('《淮南子》子年民食「三斗」「三升」两读并列；《臞仙》戊申年五运按同干改火运（页面不说刻误）', () => {
   const zi = yearMore(2032, tables).find((e) => e.book === '《淮南子·天文训》')!; // 壬子
   expect(zi.plain).toMatch(/三斗.*三升/);
   const wushen = yearMore(2028, tables).find((e) => e.book === '《臞仙肘后神枢》')!;
-  expect(wushen.lines.find((l) => l.label === '五运')!.text).toMatch(/^火运?（书里刻作「土」/);
+  expect(wushen.lines.find((l) => l.label === '五运')!.text).toMatch(/^火运?$/);
 });
 
 it('1901–2099 每年都出五项，文字无漏值', () => {

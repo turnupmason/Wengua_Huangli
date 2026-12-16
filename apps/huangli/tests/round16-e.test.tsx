@@ -143,7 +143,7 @@ describe('E-12～E-22 推算、起名', () => {
     expect(v).toMatch(/不必为此改名/);
   });
   it('E-14：配名没带孩子生日时提醒一句', () => {
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/还没用\{jia\.kids\.filter/);
+    expect(src('src/ui/dianji/tools/QimingTool.tsx')).toMatch(/还没用\{jia\.kids\.filter/);
   });
   it('E-15：用过之后不再教「改一下日期再点测算」', () => {
     render(<Tools id="riqi" trial spent />);
@@ -164,8 +164,8 @@ describe('E-12～E-22 推算、起名', () => {
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
-    expect(t).toMatch(/!isGood\(j\) && <p>这天不宜办这件事，下面的时辰只在不得不这天办时参考。<\/p>/);
-    expect(t).toMatch(/trial && best\.length >= 3 \? '免费试用列前三名/);
+    expect(t).toMatch(/!isGood\(j\) && <small>这天不宜办这件事，不得不这天办时参考<\/small>/);
+    expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">免费试用列前三名/);
   });
   it('E-20：孤寡后写明只是旧说；在办婚事的不重复', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));
@@ -178,7 +178,7 @@ describe('E-12～E-22 推算、起名', () => {
     expect(found).toMatch(/书中说容易晚婚，只是旧说，不必当真/);
   });
   it('E-21：两人生日一样时问一句', () => {
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/ran\.md === ran\.fd && <p className="alm-state">男方、女方填的出生日期一样/);
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/ran\.md === ran\.fd && `男方、女方填的出生日期一样/);
   });
   it('E-22：做七排期填错了还能改一次，第二次算出才锁', () => {
     render(<Tools id="zuoqi" trial runLabel="排日期" />);

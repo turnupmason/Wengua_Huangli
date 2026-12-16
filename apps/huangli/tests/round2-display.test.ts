@@ -88,7 +88,7 @@ describe('合婚九宫两书并列（第 9 条）', () => {
     expect(it9.more).toContain('叫「福德」，算上等婚（上吉）');
     expect(it9.more).toContain('两书命宫起法相同，两宫配名不同');
     expect(it9.text + it9.more).not.toContain('排法不同');
-    expect(it9.text).toContain('《鳌头通书》算上等婚（上吉），两书不同，这里按本书'); // 第四轮 I-14：对照折起来，正文点一句
+    expect(it9.text).toContain('另一部书《鳌头通书》算上等婚（上吉）'); // 第四轮 I-14：对照折起来，正文点一句
     expect(it9.verdict).toBe('中'); // 结论仍按本书
   });
 });

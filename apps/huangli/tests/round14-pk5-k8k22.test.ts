@@ -52,7 +52,7 @@ describe('K22 合婚分享的婚期一句（第七轮 k11）', () => {
     expect(HUN_BEST).toContain('《八字合婚》');
   });
   it('页面与分享同一叫法，Tools 里不再有「按书最理想」', () => {
-    const tools = readFileSync(resolve('src/ui/dianji/Tools.tsx'), 'utf8');
+    const tools = readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8');
     expect(tools).not.toMatch(/<b>按书最理想|按书最理想：|「按书最理想」/);
   });
 });

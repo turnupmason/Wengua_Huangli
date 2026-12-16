@@ -8,7 +8,7 @@
  *   5. Basis：出处小字
  * 不要在结果里堆术语段落；术语只在 More 里出现，并且当场说白话。
  */
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 export type Tone = 'ji' | 'xiong' | 'ping';
 
@@ -19,7 +19,7 @@ export const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => 
 export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: ReactNode; rows?: [ReactNode, ReactNode][]; tone?: Tone }) {
   return (
     <section className={`dj-ans${tone ? ` is-${tone}` : ''}`}>
-      <p className="dj-ans-head">{head}</p>
+      <p className="dj-ans-head">{typeof head === 'string' ? phrases(head) : Array.isArray(head) ? head.map((h, i) => (typeof h === 'string' ? <span key={i}>{phrases(h)}</span> : h)) : head}</p>
       {say && <p className="dj-ans-say">{say}</p>}
       {rows && rows.length > 0 && (
         <dl className="dj-ans-rows">
@@ -47,9 +47,11 @@ export function Todo({ items, title = '可以这样用' }: { items: ReactNode[];
 }
 
 /** 一列标签＋说明的表：方位、时辰、日子逐行，左边宜／不宜标签。 */
-export function TagTable({ rows, caption }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode }[]; caption?: string }) {
+export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode }[]; caption?: string; className?: string }) {
+  // 标签列按这张表里最长的标签定宽（只有「吉」「平」一个字时不留一大片空）
+  const w = Math.max(...rows.map((r) => r.tag.length), 1);
   return (
-    <ul className="dj-tt" aria-label={caption}>
+    <ul className={`dj-tt${className ? ` ${className}` : ''}`} aria-label={caption} style={{ '--tagw': `${w + 1.4}em` } as CSSProperties}>
       {rows.map((r, i) => (
         <li key={i}>
           <Tag tone={r.tone}>{r.tag}</Tag>
@@ -71,6 +73,11 @@ export function More({ title, children, open }: { title: string; children: React
       <div className="dj-more2-body">{children}</div>
     </details>
   );
+}
+
+/** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
+export function phrases(t: string): ReactNode[] {
+  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{p}</span>);
 }
 
 /** 出处、仅作参考等小字。 */

@@ -31,12 +31,12 @@ export const STARS: Record<string, Star> = {
   太阳: { name: '太阳', say: '男子吉，出远门有财；女子不太顺心，书上说宜祈福。', day: '廿七', paper: '黄', lamps: 12, face: '正西' },
   太阴: { name: '太阴', say: '见官有理，男子遂心；女子多留心身体与生养。', day: '廿六', paper: '黄', lamps: 7, face: '正西' },
   木星: { name: '木星', say: '男子留心眼睛，女子留心小伤；婚姻和合无妨。', day: '廿五', paper: '青', lamps: 20, face: '正西' },
-  火星: { name: '火星', say: '书上叫「灾星」：女子多留心生养，男子留心官非，凡事谨慎些。', day: '廿九', paper: '红', lamps: 15, face: '正西' },
-  土星: { name: '土星', say: '书上叫「厄星」：家里不太安宁、夜里多梦，不宜出远门。', day: '十九', paper: '黄', lamps: 5, face: '正西' },
+  火星: { name: '火星', say: '凡事谨慎些：女子多留心生养，男子留心官非。', day: '廿九', paper: '红', lamps: 15, face: '正西' },
+  土星: { name: '土星', say: '家里多留心安宁，夜里容易多梦；少出远门。', day: '十九', paper: '黄', lamps: 5, face: '正西' },
   水星: { name: '水星', say: '书上叫「福禄星」：男子有福禄，女子防口舌，不宜过河涉水。', day: '廿一', paper: '皂（黑）', lamps: 7, face: '正西' },
   罗睺: { name: '罗睺', say: '书上叫「口舌星」：防官非口舌、眼疾；女子多留心生养。', day: '初八', paper: '黄', lamps: 9, face: '正北' },
   计都: { name: '计都', say: '家中长辈不太顺心，女眷防口舌；出远门有财。', day: '十八', paper: '黄', lamps: 20, face: '正西' },
-  金星: { name: '金星', say: '凡事不太遂心，书上说对女子尤其不利；有贵人见喜，防小人。', day: '十五', paper: '白', lamps: 8, face: '正西' },
+  金星: { name: '金星', say: '凡事多些耐心，女子更要多留心；有贵人见喜，防小人。', day: '十五', paper: '白', lamps: 8, face: '正西' },
 };
 /** 虚岁 age（11–99）的值年星；书上只列 11 到 99 岁，其余返回 null。 */
 export function starOf(age: number, sex: '男' | '女'): string | null {

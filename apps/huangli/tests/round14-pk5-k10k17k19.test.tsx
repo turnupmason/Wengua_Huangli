@@ -33,7 +33,7 @@ describe('K10 起名：台湾给注音与台湾护照（威妥玛）拼法（x20
     expect(twPassport(['ōu', 'yáng'], ['xiū'])).toBe('OUYANG HSIU');
   });
   it('起名页台湾不再给粤拼、香港证件拼法（按时区或浏览器语言判台湾）', () => {
-    const src = readFileSync(resolve('src/ui/dianji/Tools.tsx'), 'utf8');
+    const src = readFileSync(resolve('src/ui/dianji/tools/QimingTool.tsx'), 'utf8');
     expect(src).toMatch(/const tw = localRegion\(\) === 'TW';/);
     expect(src).toMatch(/if \(tw\) return marks\.length === cs\.length \? twLine\(marks\) : '';/);
   });

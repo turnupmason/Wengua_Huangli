@@ -339,8 +339,12 @@
 .app .dj-tools b { font-weight: 700; color: var(--mo); }
 .app .dj-tools small { color: var(--mo-3); }
 @media (max-width: 680px) {
-  .app .dj-tools { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--leaf); overflow: hidden; }
-  .app .dj-tools a { border: 0; border-radius: 0; padding: 14px 40px 14px 16px; background: none; }
+  /* 手机上一组一个框，组名在框外上方（原来组名在框里贴着左边框） */
+  .app .dj-tools { grid-template-columns: 1fr; gap: 0; }
+  .app .dj-tools-h { margin: 0 0 10px 2px; }
+  .app .dj-tools a { border: 1px solid var(--rule-2); border-width: 0 1px; border-radius: 0; padding: 14px 40px 14px 16px; background: var(--leaf); }
+  .app .dj-tools-h + a { border-top-width: 1px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
+  .app .dj-tools a:last-child { border-bottom-width: 1px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
   .app .dj-tools a + a { border-top: 1px solid var(--rule); }
   .app .dj-tools a:active { background: var(--rule); }
 }
@@ -548,9 +552,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
 }
 /* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
-.app .dj-zx-best li { border-color: var(--rule-2); }
-.app .dj-zx-best .dj-zx-rank { color: var(--mo-3); font-weight: 400; }
-.app .dj-zx-best b { font-family: var(--hd); }
 .app .dj-zq-day { white-space: nowrap; }
 /* 深色模式只管屏幕；打印一律浅色纸面（深色模式下打印合婚、日课不再出深底色块） */
 @media print { .app { color-scheme: light; } }

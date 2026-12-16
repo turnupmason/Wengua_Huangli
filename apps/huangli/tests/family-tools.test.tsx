@@ -95,8 +95,8 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText(/要办的事/), 'zhuangxiu');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
-    expect(await screen.findByText(/候选日都只是「平」/)).toBeTruthy();
-    expect(document.querySelector('.dj-zx-best')!.textContent).toContain('未核对家人出生年');
+    expect(await screen.findByText(/这个月都只是「平」/)).toBeTruthy();
+    expect(document.querySelector('.dj-zx-days')!.textContent).toContain('填了家人生日，可再看合不合');
   });
   it('再次测算坐向，等待期间不沿用上次的结果', async () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };
@@ -107,11 +107,11 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText(/要办的事/), 'kaiye');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
-    await screen.findByText(/候选日都只是「平」/);
+    await screen.findByText(/这个月都只是「平」/);
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     change(screen.getByLabelText(/房子大门朝向/), '子');
     submit();
-    expect(document.querySelector('.dj-zx-best')).toBeNull();
+    expect(document.querySelector('.dj-zx-days')).toBeNull();
   });
   it.each(['riqi', 'nianjing'])('%s：输入前提示范围，测算后白话可直接读，依据可展开', async (id) => {
     render(<Tools id={id} />);
