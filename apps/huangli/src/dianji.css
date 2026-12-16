@@ -21,6 +21,9 @@
 .dj-tools a { display: grid; gap: 4px; min-height: 72px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); text-decoration: none; }
 .dj-tools b { font: 600 var(--fs-lg) var(--hd); }
 .dj-tools small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+/* 2026-12-15 推算首页分组：组标题占满一行，组与组之间空开 */
+.dj-tools-h { grid-column: 1 / -1; margin: 0; }
+.dj-tools + .dj-tools { margin-top: 18px; }
 
 /* 书目首页：门类跳转、按事导读 */
 .dj-jump { display: flex; flex-wrap: wrap; gap: 8px; }

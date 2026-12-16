@@ -25,15 +25,23 @@ import '../../dianji.css';
 
 const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
 
+/** 推算首页分组（2026-12-15 工具多了按用途分）。 */
+export const TOOL_GROUPS = [
+  { id: 'jia', label: '婚嫁与孩子' },
+  { id: 'fang', label: '房子与方位' },
+  { id: 'ming', label: '本命与流年' },
+  { id: 'ri', label: '日子与岁时' },
+  { id: 'zhan', label: '日常占验' },
+] as const;
 export const TOOLS = [
-  { id: 'qiming', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
-  { id: 'hehun', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看当代西方《解梦大全》对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
-  { id: 'riqi', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
-  { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
-  { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
-  { id: 'menshui', label: '大门与水路方位', text: '选大门朝向，看古书说哪几方不宜开门、放水（黄泉、八煞），各方来水是吉是凶（辅星卦），兼向可不可以，知道来龙的再看五鬼运财；只列书上的说法，各书不同的并列', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
-  { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
+  { id: 'qiming', group: 'jia', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
+  { id: 'hehun', group: 'jia', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
+  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看当代西方《解梦大全》对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
+  { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
+  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
+  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '选大门朝向，看古书说哪几方不宜开门、放水（黄泉、八煞），各方来水是吉是凶（辅星卦），兼向可不可以，知道来龙的再看五鬼运财；只列书上的说法，各书不同的并列', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
+  { id: 'zuoqi', group: 'ri', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
@@ -672,14 +680,20 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
         <h1>推算</h1>
         <p className="pro-intro">按古书里的方法，填上你的资料，一步一步推出结果，每一步都写明出自哪本书。</p>
       </header>
-      <section className="dj-tools" aria-label="推算">
-        {TOOLS.map((t) => (
-          <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>}</b>
-            <small>{tidy(t.text)}</small>
-          </a>
-        ))}
-      </section>
+      {TOOL_GROUPS.map((g) => {
+        const list = TOOLS.filter((t) => t.group === g.id);
+        return list.length ? (
+          <section key={g.id} className="dj-tools" aria-labelledby={`tg-${g.id}`}>
+            <h2 id={`tg-${g.id}`} className="dj-h dj-tools-h">{g.label}</h2>
+            {list.map((t) => (
+              <a key={t.id} href={`#/tuisuan/${t.id}`}>
+                <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>}</b>
+                <small>{tidy(t.text)}</small>
+              </a>
+            ))}
+          </section>
+        ) : null;
+      })}
     </div>
   );
 }
