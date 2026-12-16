@@ -53,7 +53,7 @@ afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
 it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标明', async () => {
   const r = await page('2026-12-13', { hour: 20, free: true });
   const summary = txt(r, '.today-hours .zl-sum');
-  for (const zhi of ['寅', '辰', '未']) expect(summary).toContain(zhi + '时（已过）');
+  for (const zhi of ['寅', '辰', '未']) expect(summary).toMatch(new RegExp(`（[子丑寅卯辰巳午未申酉戌亥]*${zhi}[子丑寅卯辰巳午未申酉戌亥]*时，已过）`)); // 2026-12-16：「3–5点（寅时，已过）」
   expect(summary).not.toContain('夜里还有');
 });
 

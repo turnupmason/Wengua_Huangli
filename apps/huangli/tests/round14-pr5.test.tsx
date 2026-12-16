@@ -53,7 +53,7 @@ describe('P2 x9：日课单与选日子对同一位过世的人同一说法', ()
     expect(list[0].date).toBe('2027-02-23');
     const pushed = list.filter((d) => d.date < list[0].date);
     expect(pushed.map((d) => d.date)).toEqual(['2027-01-11', '2027-01-23']);
-    expect(pushedWhy(pushed)).toBe('1月11日、1月23日更早，但都是寅日（彭祖百忌说寅不祭祀）');
+    expect(pushedWhy(pushed)).toBe('1月11日、1月23日更早，但都是寅日（老口诀说这天不宜祭拜）');
     expect(pushedWhy([d17])).toBe('1月17日更早，但冲过世的人的生肖（已降一等）');
   });
   it('换资料：只填主祭（不发 wang）时冲主祭只提醒，不降等', () => {

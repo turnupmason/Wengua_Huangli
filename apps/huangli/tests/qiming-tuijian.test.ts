@@ -68,8 +68,8 @@ describe('推荐名单', () => {
         expect(buSay(que, p.fill), p.ming).toBe(detail);
       }
     }
-    expect(buSay(['木', '水'], ['木'])).toBe('补上了八字缺的木，还缺水');
-    expect(buSay(['木', '水'], ['木', '水'])).toBe('把八字缺的木、水都补上了');
+    expect(buSay(['木', '水'], ['木'])).toBe('补上了出生时间里缺的木，还缺水');
+    expect(buSay(['木', '水'], ['木', '水'])).toBe('补上了出生时间里缺的木、水');
     expect(buSay([], [])).toBe('');
   });
 });

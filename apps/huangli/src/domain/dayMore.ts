@@ -42,7 +42,36 @@ const KAIYUAN_HOU: Record<number, string> = {
   48: '鸿雁来宾', 49: '雀入大水化为蛤', 50: '菊有黄华', 51: '豺祭兽', 54: '水始冰', 55: '地始冻', 56: '野鸡入水化为蜃', 57: '虹藏不见', 58: '水益壮', 59: '地始坼',
   60: '鹖鸟鸣', 61: '虎始交', 62: '荔挺出', 63: '蚯蚓结', 64: '麋角解', 65: '水泉动', 66: '雁北向', 67: '鹊始巢', 68: '雉始雊', 69: '鸡始乳',
 };
+/** 每一候的白话（与 XIEJI_HOU 同次序，自立春初候起）；古人以为「鹰化为鸠」这类是一物变另一物，白话只说看到的变化。 */
+const HOU_PLAIN = [
+  '春风吹来，冰开始化', '冬眠的虫开始苏醒', '鱼游上来，背着碎冰',
+  '水獭捕鱼，摆在岸边', '大雁往北飞回', '草木开始发芽',
+  '桃花开了', '黄鹂开始叫', '鹰少了，斑鸠多了',
+  '燕子飞回来了', '开始打雷', '开始见闪电',
+  '泡桐开花', '田鼠少了，鹌鹑多了', '雨后开始见彩虹',
+  '浮萍长出来', '斑鸠理羽毛，催人播种', '戴胜鸟落在桑树上',
+  '蛙开始叫', '蚯蚓钻出地面', '王瓜藤长起来',
+  '苦菜长得茂盛', '喜阴的细草枯了', '麦子熟了',
+  '小螳螂孵出来', '伯劳鸟开始叫', '百舌鸟不叫了',
+  '鹿角脱落', '知了开始叫', '半夏（一种草药）长出来',
+  '吹来热风', '蟋蟀躲到墙边避暑', '小鹰学着捕食',
+  '萤火虫出来了', '土地潮湿，天气闷热', '常下大雨',
+  '吹起凉风', '早晨有了露水', '寒蝉开始叫',
+  '鹰大量捕鸟', '天地开始萧瑟', '庄稼成熟',
+  '大雁南飞', '燕子飞回南方', '鸟儿储备过冬的食物',
+  '不再打雷', '虫子封好洞口准备过冬', '河湖的水渐渐落下',
+  '最后一批大雁南来', '雀鸟少了，海边蛤蜊多了', '菊花开了',
+  '豺捕兽储食', '草木枯黄落叶', '虫子都藏进洞里冬眠',
+  '水开始结冰', '地面开始冻上', '野鸡少了，海边大蛤多了',
+  '不再见到彩虹', '天地之气不相通', '天地闭塞，进入寒冬',
+  '寒号鸟也不叫了', '老虎开始求偶', '马兰草冒出新芽',
+  '蚯蚓在土里蜷成一团', '麋鹿角脱落', '地下的泉水开始流动',
+  '大雁准备北飞', '喜鹊开始筑巢', '野鸡鸣叫求偶',
+  '母鸡开始孵小鸡', '鹰隼捕食最凶猛', '湖面冰冻得最厚',
+];
 const HOU_NAME = ['初候', '次候', '末候'];
+/** 白话里说第几候。 */
+export const HOU_NTH = ['第一候', '第二候', '第三候'];
 
 const ymd = (s: any): string => s.toYmd();
 const day0 = (s: any) => Solar.fromYmd(s.getYear(), s.getMonth(), s.getDay());
@@ -66,7 +95,7 @@ export function houOf(y: number, m: number, d: number) {
   const n = diff(ymd(q.getSolar()), `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
   const k = Math.min(2, Math.floor(n / 5));
   const row = XIEJI_HOU.findIndex((r) => r[0] === name);
-  return { qi: name, k, idx: row * 3 + k, xieji: XIEJI_HOU[row][k + 1], kaiyuan: KAIYUAN_HOU[row * 3 + k] as string | undefined };
+  return { qi: name, k, idx: row * 3 + k, xieji: XIEJI_HOU[row][k + 1], plain: HOU_PLAIN[row * 3 + k], kaiyuan: KAIYUAN_HOU[row * 3 + k] as string | undefined };
 }
 
 /** 社日两说：《臞仙》《鳌头》立春、立秋后第五戊；《协纪》春分、秋分前后最近的戊日（前后一样近时两个都列）。 */
@@ -116,12 +145,12 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   const end = ymd(Solar.fromYmd(...(f.mo.split('-').map(Number) as [number, number, number])).next(9));
   if (date >= f.chu && date <= end) {
     const [name, from] = date < f.zhong ? ['初伏', f.chu] : date < f.mo ? ['中伏', f.zhong] : ['末伏', f.mo];
-    out.push({ name: '三伏', text: `今天是${name}第 ${diff(from, date) + 1} 天。《协纪辨方书》《臞仙肘后神枢》：夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后第一个庚日入末伏；今年初伏 ${cn(f.chu)}、中伏 ${cn(f.zhong)}、末伏 ${cn(f.mo)} 起，中伏${diff(f.zhong, f.mo) === 20 ? '有二十天' : '十天'}。` });
+    out.push({ name: '三伏', text: `这天是${name}第 ${diff(from, date) + 1} 天。《协纪辨方书》《臞仙肘后神枢》：夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后第一个庚日入末伏；今年初伏 ${cn(f.chu)}、中伏 ${cn(f.zhong)}、末伏 ${cn(f.mo)} 起，中伏${diff(f.zhong, f.mo) === 20 ? '有二十天' : '十天'}。` });
   }
 
   for (const dz of [table(y)['冬至'], table(y)['DONG_ZHI']]) {
     const n = diff(ymd(day0(dz)), date);
-    if (n >= 0 && n < 81) out.push({ name: '数九', text: `今天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列（如《宝宝起名实用宝典》所附历表）。` });
+    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列（如《宝宝起名实用宝典》所附历表）。` });
   }
 
   const she = sheDays(y);
@@ -130,7 +159,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
     const b = she.xieji[k];
     if (date === a || b.includes(date)) {
       const both = b.length > 1 ? `${b.map(cn).join('或')}（前后两个戊日一样近）` : cn(b[0]);
-      const lead = date === a && b.includes(date) ? `今天是${k}，两种算法都落在今天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，今天是${k}；按《协纪辨方书》的算法不是今天。` : `按《协纪辨方书》的算法，今天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是今天。`;
+      const lead = date === a && b.includes(date) ? `这天是${k}，两种算法都落在这天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，这天是${k}；按《协纪辨方书》的算法不是这天。` : `按《协纪辨方书》的算法，这天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是这天。`;
       out.push({
         name: k,
         text: `${lead}《臞仙》《鳌头》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
@@ -139,21 +168,21 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   }
 
   for (const yy of [y - 1, y]) {
-    if (laRi(yy) === date) out.push({ name: '腊日', text: '今天是腊日。《臞仙肘后神枢》《鳌头通书》：冬至后第三个戌日为腊（冬至当天是戌日算第一个），第三个戌日还在十一月的，用第四个。古时腊日祭祖先、百神；和农历腊月初八的「腊八」不是一回事。' });
+    if (laRi(yy) === date) out.push({ name: '腊日', text: '这天是腊日。《臞仙肘后神枢》《鳌头通书》：冬至后第三个戌日为腊（冬至当天是戌日算第一个），第三个戌日还在十一月的，用第四个。古时腊日祭祖先、百神；和农历腊月初八的「腊八」不是一回事。' });
   }
 
   const m = meiDays(y);
   const say: string[] = [];
-  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙》同）今天入梅');
-  if (date === m.shenshu[1]) say.push('按《神枢经》（小暑后逢未日出霉）今天出梅');
-  if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）今天入梅');
-  if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）今天出梅');
+  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙》同）这天入梅');
+  if (date === m.shenshu[1]) say.push('按《神枢经》（小暑后逢未日出霉）这天出梅');
+  if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）这天入梅');
+  if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）这天出梅');
   if (say.length)
     out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两说都录、没有定论：《神枢经》今年 ${cn(m.shenshu[0])} 入梅、${cn(m.shenshu[1])} 出梅；《碎金》${cn(m.suijin[0])} 入梅、${cn(m.suijin[1])} 出梅。《鳌头通书》按语说芒种后逢丙一说较近实。入梅到出梅之间叫「霉天」。` });
 
   const [yy, mm, dd] = date.split('-').map(Number);
   const p = Solar.fromYmd(yy, mm, dd).getLunar().getDay() === 1 ? 0 : phaseOn(date);
-  if (p !== null) out.push({ name: ['朔日', '上弦', '望日', '下弦'][p], text: `今天是${['朔日（初一，看不见月亮）', '上弦（月亮亮一半，西边亮）', '望日（满月）', '下弦（月亮亮一半，东边亮）'][p]}，按北京时间推算。` });
+  if (p !== null) out.push({ name: ['朔日', '上弦', '望日', '下弦'][p], text: `这天是${['朔日（初一，看不见月亮）', '上弦（月亮亮一半，西边亮）', '望日（满月）', '下弦（月亮亮一半，东边亮）'][p]}，按北京时间推算。` });
   return out;
 }
 
@@ -167,8 +196,8 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
   const h = houOf(y, m, d);
   out.push({
     book: '七十二候',
-    title: `${h.qi}${HOU_NAME[h.k]}：${h.xieji}`,
-    plain: `古人把一年分成七十二候，五天一候，用鸟兽草木的变化记时令。今天是${h.qi}${HOU_NAME[h.k]}，《协纪辨方书》写作「${h.xieji}」${h.kaiyuan && h.kaiyuan !== h.xieji ? `，《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
+    title: `${h.qi}${HOU_NTH[h.k]}：${h.plain}`,
+    plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人把一年分成七十二候，五天一候，用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
       { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
       ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` }] : []),
@@ -199,7 +228,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
       out.push({
         book: '《四民月令》',
         title: `${MON[lm - 1]}月的家事农事`,
-        plain: `东汉崔寔按农历月写的庄户人家日程。${(Solar.fromYmd(y, m, d).getLunar().getMonth() as number) < 0 ? '今天在闰月，按本月看。' : ''}${MON[lm - 1]}月主要写${top.join('、')}等事，下面按类列出原文。`,
+        plain: `东汉崔寔按农历月写的庄户人家日程。${(Solar.fromYmd(y, m, d).getLunar().getMonth() as number) < 0 ? '这天在闰月，按本月看。' : ''}${MON[lm - 1]}月主要写${top.join('、')}等事，下面按类列出原文。`,
         lines: [...by.entries()].map(([k, v]) => ({ label: k, text: v.join('；') })),
       });
   }

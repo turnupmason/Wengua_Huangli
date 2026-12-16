@@ -585,11 +585,11 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : need === true && (place || jia.shan) ? (
           <span className="alm-jia-must">{sum}。已按大门朝向算，还没填生日，点这里补充</span>
         ) : need ? (
-          <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `下面先按通用结论挑（没按你家算）。${need === 'birth' ? '填上生日' : '填上生日和大门朝向'}更准，点这里填`}</span>
+          <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `还没按你家算，填上${need === 'birth' ? '生日' : '生日和大门朝向'}更准，点这里填`}</span>
         ) : sum ? (
           <span>{sum}（点开修改）</span>
         ) : (
-          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : open ? '填生日和房子朝向' : '点开填生日和房子朝向'}</span>
+          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : liteOn ? '填生日，看每天冲不冲你' /* 2026-12-16 小白通读：今日页只要生日，标题不说朝向 */ : open ? '填生日和房子朝向' : '点开填生日和房子朝向'}</span>
         )}
         <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
       </summary>
@@ -603,7 +603,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : (
           <>
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
-        {liteOn ? <p className="alm-jia-note">只填生日就能看这天冲不冲你。完整生日留在本机。查询时会按需提交生年干支、日期等条件。主动分享的图文可能包含称呼、生肖和生年干支。</p> : <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。破土动工、盖房主要看房子朝向（楼房里面装修只看日子），结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。</p>}
+        {liteOn ? <p className="alm-jia-note">只填生日就能看这天冲不冲你。完整生日只存在这台设备上，联网查黄历时只送出生那年的干支（如甲子年）；你主动分享的图文里可能带称呼和生肖。</p> : <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。破土动工、盖房主要看房子朝向（楼房里面装修只看日子），结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。</p>}
         {adding && !forWho && (
           <div className="alm-jia-who" role="group" aria-label="这一套给谁看">
             <span className="alm-jia-label">{hint(`这一套是给谁看的？（选了先替你填好称呼，都能再改）`)}</span>

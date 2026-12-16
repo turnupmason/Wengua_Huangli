@@ -170,7 +170,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('裁衣', info.caiyi_song && s(info.caiyi_song)),
         {
           label: '说明',
-          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，结果一般不同。${(lunar.getMonth() as number) < 0 ? '今天在闰月，按本月推（经文未说闰月怎么取）。' : ''}`,
+          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，结果一般不同。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
         },
       ],
     });
@@ -191,7 +191,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《禽星易见》',
       title: `值日禽：${q.name}`,
-      plain: `这天值日的是「${q.name}」。${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说极凶。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
+      plain: `这天值日的是「${q.name}」。${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
       lines: [
         { label: '值日禽', text: `${q.name}（${q.yao}曜）` },
         { label: '七元', text: `第${CN[yuan.yuan - 1]}元第${back + 1}日，当令将星${jiang}宿` },

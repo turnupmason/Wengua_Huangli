@@ -15,7 +15,7 @@ import { ANIMALS, Bad, Form, Hint, Live, Spend, useBad, useDraft, useReplay, use
 type F = { zhi: string; date: string };
 const inPlace = (x: string) => (x.startsWith('在') ? x : `在${x}`);
 /** 二十四山之一（含地支）→ 白话方向，如 丙 → 南偏东。 */
-const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
+const dirOf = (s: string) => ((d) => (d.length === 1 ? `正${d}` : d))(menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir); // 单字方向写「正东」，和太白、上下车的写法一致
 /** 书上的房间（旧式院落）→ 白话。 */
 const ROOMS: Record<string, string> = {
   '堂房西间、南房东间': '住楼房照这个朝向摆就行；旧式院子放在正房靠西那间，或南屋靠东那间',
@@ -76,9 +76,9 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={`新娘上下车面朝${res.jiao}`}
-                say={tidy(`属${shu}的新娘，老讲究是这样上下车；婚床、拜堂、迎亲路上也各有讲究。`)}
+                say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利。`)}
                 rows={[
-                  ['不方便时', <>{`改朝${res.xishen}也行`}<small>婚期这天的喜神方（老书说的吉方）</small></>],
+                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>婚期这天老书说的吉方，正好同一边</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>婚期这天的喜神方（老书说的吉方）</small></>],
                   ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`}</small></>],
                   ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）</small></>],
                   ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>这天「太白」在这边，老书说迎亲不宜迎着它</small></> : <>这天哪边都可以<small>老书说的「太白」这天不在八方，不忌</small></>],
@@ -86,7 +86,7 @@ export default function YingqinTool() {
               />
               <Todo
                 items={[
-                  '接亲前跟司机、伴娘说一声，婚车停好后让新娘按这个方向上下车。',
+                  '接亲前跟司机、伴娘说一声方向，到时用手机指南针对一下。',
                   '布置婚房、摆拜堂的位置时，站在屋子正中，用手机指南针定方向。',
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                 ]}

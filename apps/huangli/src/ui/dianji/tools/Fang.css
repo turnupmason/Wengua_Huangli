@@ -1,0 +1,6 @@
+/* 「房子与方位」几项（大门与水路、安灶、修房动土、哪年哪月动工）图下的标签说明：标签一列同宽（k2/k3/k4 按最长标签的字数），白话对齐 */
+.fz-key { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.fz-key li { display: flex; align-items: baseline; gap: 10px; }
+.fz-key li > :first-child { flex: none; box-sizing: border-box; min-width: calc(4em + 18px); text-align: center; }
+.fz-key.k3 li > :first-child { min-width: calc(3em + 18px); }
+.fz-key.k2 li > :first-child { min-width: calc(2em + 18px); }

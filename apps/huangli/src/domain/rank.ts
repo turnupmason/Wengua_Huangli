@@ -58,7 +58,10 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
       .replace(/^和(.+?)很合：这天和(.+?)的生肖(三合|六合)，(?:最好|好)(?=，)/, '和$2$3，很合')
       .replace(/，(升|降)一等成「.+?」$/, '，所以$1了一等'),
   );
-  return `「${d.zonghe.tier}」：${[plainLead(d.zonghe, d.zonghe.tier), ...p.good, ...steps].join('；')}。`;
+  // 卡上给不懂黄历的人看：好处只留「黄道日」这种一看就懂的；值日宿、吉神名和几条旧讲究的名目（傍四废、日游神、周堂……）点进这天再看
+  const plainGood = p.good.filter((x) => /^这天是黄道日$/.test(x));
+  const plainSteps = steps.map((x) => x.replace(/(旧书讲究说这天不宜)（[^（）]*(?:（[^（）]*）[^（）]*)*）/, '$1'));
+  return `「${d.zonghe.tier}」：${[plainLead(d.zonghe, d.zonghe.tier), ...plainGood, ...plainSteps].join('；')}。`;
 }
 /** 交节当天能用的时辰只剩交节以后一两个、或一个都没有（server/almanac.ts jieCaution）：给那一句的开头，如「这天没有能用的时辰」；没有给空（第五轮 F-01）。 */
 export const lateHead = (cautions: string[]) => LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '';

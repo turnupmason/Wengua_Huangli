@@ -1,5 +1,5 @@
 /**
- * 推算「眼跳耳鸣占」（2026-12-15）：选征兆和时辰，列《玉匣记》十二种时辰占那一句；《臞仙肘后神枢》有同一征兆的，并列写出。
+ * 推算「眼跳耳鸣占」（2026-12-15）：选征兆和时辰，列《玉匣记》十二种时辰占那一句；《臞仙肘后神枢》有同一征兆的，另列一段。
  * - 《玉匣记》杂占篇：docs/knowledge/minsu/B018-玉匣记-杂占与星命.md:69–73（表 zhanyanData.ts，由 B018-zazhan.json 生成；整理本段 1909–1992）；
  *   鸦鸣鹊噪方向（叩齿念「乾元亨利贞」转凶为吉）：同文件:71，维基文库本 sources/text/yuxiaji.wikisource-r2637999.wiki:3768–3774。
  * - 《臞仙肘后神枢》下卷：占鸦鸣方位时辰 docs/knowledge/zeri/B079-下卷-合婚通天和天倪.md:871–897（B079-tongtian.json `ya_ming`）；
@@ -28,10 +28,8 @@ export const SIGNS: { key: string; plain: string; lr?: [string, string] }[] = [
 ];
 if (SIGNS.length !== 12 || SIGNS.some((s) => !SHICHEN[s.key])) throw new Error('征兆与《玉匣记》十二种对不上');
 
-export const signLabel = (k: string) => {
-  const s = SIGNS.find((x) => x.key === k);
-  return s?.plain ? `${k}（${s.plain}）` : k;
-};
+/** 下拉里只写白话（窄屏放得下，「眼跳（眼皮跳）」重复）；没有白话的写原名。 */
+export const signLabel = (k: string) => SIGNS.find((x) => x.key === k)?.plain || k;
 
 /** 《臞仙肘后神枢》与这一征兆相当的几条：[书上的话, 白话]。 */
 const QUXIAN: Record<string, [string, string][]> = {
@@ -108,7 +106,7 @@ export function calmOf(s: string) {
 
 /** 一句话偏吉、偏凶还是平常：有重话又没有吉话的算凶，有吉话没重话的算吉，其余（两样都有、都没有）算平常。 */
 export function toneOf(s: string): 'ji' | 'xiong' | 'ping' {
-  const bad = /凶|灾|讼|病|祸|破财|失财|官事|官非|官词|恶|惊恐|坎坷|疾|口舌|争|忧|烦恼|损|悲|不见|外心|不吉|不利/.test(s) && !/化凶为吉|解之则吉|反得吉利|不妨/.test(s);
-  const good = /吉|喜|得财|进财|聚财|财利|财来|有财|亨通|福|贵人|酒食|饮食|宴|客|亲来|远人来|相见|相逢|和合/.test(s.replace(/不吉|不利/g, ''));
+  const bad = /凶|灾|讼|病|祸|破财|失财|官事|官非|官词|恶|惊恐|坎坷|疾|口舌|争|责|忧|烦恼|损|悲|不见|外心|不吉|不利/.test(s) && !/化凶为吉|解之则吉|反得吉利|不妨/.test(s);
+  const good = /吉|喜|得财|进财|聚财|财利|财来|有财|亨通|福|贵人|酒食|饮食|宴|客|亲来|远人来|相见|相逢|和合|思念|友思|人思/.test(s.replace(/不吉|不利/g, ''));
   return bad && !good ? 'xiong' : good && !bad ? 'ji' : 'ping';
 }

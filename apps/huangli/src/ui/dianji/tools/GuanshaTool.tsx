@@ -16,7 +16,9 @@ type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
 const BOOK = { a: '《鳌头通书》', q: '《臞仙肘后神枢》' } as const;
 const hours = (z: string) => [...z].map((c) => `${c}时（${ZHI_HOUR[c]}）`).join('、');
-const short = (label: string) => label.replace(/（.*）$/, '');
+/** 书里缺字印作「□」（如「□胸关」），页面上不显示这个方框。 */
+const nm = (label: string) => label.replace(/□/g, '');
+const short = (label: string) => nm(label).replace(/（.*）$/, '');
 /** 每个关用大白话说是什么意思（2026-12-16 创始人「犯到的那些都需要白话文解释」）：照书上的俗忌与名字本意说，不说吓人的话、不涉疾病。 */
 const PLAIN: Record<string, string> = {
   百日关: '出生头一百天要格外仔细照看，百日内少抱出大门（房门不忌）。',
@@ -57,7 +59,7 @@ function cell(h: Hit | undefined) {
 }
 function why(h: Hit, book: string) {
   const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
-  return `${book}「${h.label}」：${base}${h.fix ? `书里说：${h.fix}` : ''}`;
+  return `${book}「${nm(h.label)}」：${base}${h.fix ? `书里说：${h.fix}` : ''}`;
 }
 
 export default function GuanshaTool() {
@@ -84,7 +86,7 @@ export default function GuanshaTool() {
   useReplay(run);
   const hits = res?.rows.filter((r) => r.a?.hit || r.q?.hit) ?? [];
   const who = ran?.name || '孩子';
-  const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `不看时辰的关，${who}都没有`;
+  const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `按出生日期看，${who}没有关煞`;
   return (
     <div className="dj-tool">
       <Form
@@ -126,7 +128,7 @@ export default function GuanshaTool() {
                   tone: 'ping' as const,
                   tag: short((r.a?.hit ? r.a : r.q)!.label),
                   main: PLAIN[r.key] ?? '旧时的叫法，意思是小时候多照看些。',
-                  sub: r.a?.hit && r.q?.hit ? '两部书都这样排' : r.a?.hit ? '《鳌头通书》这样排' : '《臞仙肘后神枢》这样排',
+                  sub: r.a?.hit && r.q?.hit ? '两部老书都有' : r.a?.hit ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》',
                 }))} />
               </section>
             )}
@@ -145,7 +147,7 @@ export default function GuanshaTool() {
               ) : (
                 <p>{tidy(res.bz.tZhi ? '两部书里都没有犯到的关。' : '填上出生时刻，能看全看时辰的那些关。')}</p>
               )}
-              {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${r.a!.label}」：${r.a!.say}书里说：${r.a!.fix}`)}</p>)}
+              {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里说：${r.a!.fix}`)}</p>)}
             </More>
             <More title="两部书全部的关（对照表）">
               <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻：大多数关看生时，表里写出生在哪几个时辰才算'}；「—」是这部书没有这一项。`)}</p>
@@ -153,7 +155,7 @@ export default function GuanshaTool() {
                 <table>
                   <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>
                   <tbody>
-                    {res.rows.map((r) => <tr key={r.key}><td>{(r.a ?? r.q)!.label}</td><td>{cell(r.a)}</td><td>{cell(r.q)}</td></tr>)}
+                    {res.rows.map((r) => <tr key={r.key}><td>{nm((r.a ?? r.q)!.label)}</td><td>{cell(r.a)}</td><td>{cell(r.q)}</td></tr>)}
                   </tbody>
                 </table>
               </div>

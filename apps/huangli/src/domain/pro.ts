@@ -124,7 +124,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       { id: 'manyue', label: '满月酒', ancient: '宴客', ruleEvent: 'manyue', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天（出生第 30 天）起挑。' },
       { id: 'titai', label: '剃胎头', ancient: '剃头', ruleEvent: 'titai', needs: [], note: '填了宝宝生日，按宝宝的出生年看冲合，从满月那天起挑，满月逢丁日则提前一天开始看。' },
-      { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'bairi', needs: [], note: '古书里没有「百日」，按「满月酒」挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
+      { id: 'bairi', label: '百日', ancient: '宴客', ruleEvent: 'bairi', needs: [], note: '百日宴和满月酒同是请客的喜宴，按满月酒的讲究挑；填了宝宝生日，从出生第 100 天起挑，排在满月之后。' },
     ],
   },
 };
@@ -1366,11 +1366,11 @@ export function noUseHour(j: Pick<AlmanacJudgedData, 'cautions' | 'date'>, hour 
 }
 /**
  * 丧事按日子先后、却排到第一张之后的那几天为什么（第七轮 x9；D-0023 第 6、11 点，同 almanacShared nearFirst）：
- * 「12月18日、12月30日是寅日（彭祖百忌说寅不祭祀）」。
+ * 「12月18日、12月30日是寅日（老口诀说这天不宜祭拜）」。
  */
 export function pushedWhy(days: Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>[], word = '更早'): string {
   const why = (d: (typeof days)[number]) =>
-    chongWang(d) ? '冲过世的人的生肖（已降一等）' : d.cautions.some((x) => /^寅日：/.test(x)) ? '是寅日（彭祖百忌说寅不祭祀）' : d.cautions.some((x) => /辰不哭泣/.test(x)) ? '是辰日（彭祖百忌说辰不哭泣）'
+    chongWang(d) ? '冲过世的人的生肖（已降一等）' : d.cautions.some((x) => /^寅日：/.test(x)) ? '是寅日（老口诀说这天不宜祭拜）' : d.cautions.some((x) => /辰不哭泣/.test(x)) ? '是辰日（彭祖百忌说辰不哭泣）'
       : d.cautions.some((x) => /中元节/.test(x)) ? '是中元节（民间不办喜事）' : d.cautions.some((x) => /鬼月/.test(x)) ? '在农历七月（鬼月，民间多不办喜事）' : sujiNames(d.cautions)[0] ? `逢${sujiNames(d.cautions)[0]}（民间俗忌）` /* 第十轮回归 g4：元宵等也说出名字 */ : '逢民间俗忌';
   const by = new Map<string, string[]>();
   for (const d of days) by.set(why(d), [...(by.get(why(d)) ?? []), md(d.date)]);

@@ -15,6 +15,7 @@ import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
 import { ANIMALS, Bad, CHAO_HINT, Hint, JIAN_HINT, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 import './Donggong.css';
+import './Fang.css';
 
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 /** 四维山的两个兼向（同 src/domain/pro.ts SHAN_JIAN）。 */
@@ -46,8 +47,8 @@ const PLAIN: Record<string, string> = {
   年克山家: '年克山家（今年的五行克这个朝向）',
   月克山家: '这个月的五行克这个朝向',
   阴府太岁: '阴府太岁（今年对这个朝向不利的一种讲究）',
-  年家五黄到坐山: '五黄星到了房子背靠的一方',
-  年家暗建到坐山: '暗建到了房子背靠的一方',
+  年家五黄到坐山: '五黄（老书说的凶星）到了房子背靠的一方',
+  年家暗建到坐山: '暗建（老书说的小凶星）到了房子背靠的一方',
 };
 const plain = (xs: string[]) => [...new Set(xs.map((x) => PLAIN[nameOf(x)] ?? nameOf(x)))].join('、');
 
@@ -142,10 +143,10 @@ export default function DonggongTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <label>门有没有偏一点（兼向，可空）<Hint>{`${JIAN_HINT}只有大门朝四个斜角时才要选。`}</Hint>
+        <label>门有没有偏一点（兼向，可空）<Hint>{`${JIAN_HINT}只有大门正朝东北、东南、西南、西北时才要选。`}</Hint>
           <select value={jians ? form.jian : ''} disabled={!jians} onChange={(e) => set({ jian: e.target.value })}>
             <option value="">{jians ? '不兼，或不知道' : form.shan ? '这个朝向不用选' : '先选大门朝向'}</option>
-            {(jians ?? []).map((j) => <option key={j} value={j}>坐{form.shan}兼{j[1]}：门往{j[2]}（{menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir}）偏一点</option>)}
+            {(jians ?? []).map((j) => <option key={j} value={j}>门往{menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir}偏一点（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>
         <Bad at={at('birth')}><label>当家人的生日（公历，可空）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
@@ -200,12 +201,13 @@ export default function DonggongTool() {
               <Todo
                 items={[
                   '开工、上梁这类大事，放在下面标「好」「平」的月份；标「不宜」的月份不开工。',
-                  <>{tidy('月份定了，具体哪一天到选日子里挑：')}<a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}`}>去选日子 › 修造起房</a></>,
+                  <>月份定了，具体哪一天到<a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}`}>选日子 › 修造起房</a>里挑。</>,
                   '标「稍差」的月份实在要用也可以，书上说能化解；动工前请当地师傅实地看一下朝向。',
                 ]}
               />
               <section className="dg-cal" aria-label="三年每个月能不能动工">
                 <h3 className="dj-h">三年每个月</h3>
+                <p className="dj-scope">{tidy('老书的月按节气分：正月从立春（约 2 月 4 日）起。格里的日子是这个月从公历哪天开始。')}</p>
                 {a.years.map((y) => {
                   const byNo = MON.map((_, i) => flat.filter((x) => x.y === y && x.m.monthNo === i + 1));
                   return (
@@ -228,7 +230,7 @@ export default function DonggongTool() {
                     </div>
                   );
                 })}
-                <ul className="dg-key">
+                <ul className="fz-key k2">
                   {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}><LvTag lv={lv} />{LV_SAY[lv]}</li>)}
                 </ul>
               </section>

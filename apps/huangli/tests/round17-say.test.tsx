@@ -59,7 +59,7 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
   it('每月初三、初七、十三、十八、廿二、廿七；只对 jiaqu、dinghun', () => {
     for (const d of SANNIANG_DAYS) {
       expect(sanniangSay(`十一月${d}`, 'jiaqu')).toContain(`这天是农历${d}`);
-      expect(sanniangSay(`闰六月${d}`, 'dinghun')).toContain('收录的古书里没有这个说法');
+      expect(sanniangSay(`闰六月${d}`, 'dinghun')).toContain('这是民间讲究，不影响等级和先后');
       expect(sanniangSay(`十一月${d}`, 'banjia')).toBe('');
     }
     for (const d of ['初二', '初八', '十二', '十九', '廿三', '廿八', '二十', '三十']) expect(sanniangSay(`十一月${d}`, 'jiaqu')).toBe('');

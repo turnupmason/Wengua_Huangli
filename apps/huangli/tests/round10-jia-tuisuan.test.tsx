@@ -64,7 +64,7 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     render(<Tools id="jiemeng" />);
     fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: '梦见坐火车赶不上车' } });
     fireEvent.click(screen.getByRole('button', { name: '解梦' }));
-    await screen.findByText(/复制文字会带上完整梦境/);
+    await screen.findByText(/分享会带上你写的梦/);
     const copy = screen.getByRole('button', { name: '复制文字' });
     fireEvent.click(copy);
     await screen.findByText(/没能复制/);

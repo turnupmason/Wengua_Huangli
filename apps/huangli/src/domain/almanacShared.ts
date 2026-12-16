@@ -553,7 +553,7 @@ export const URGENT_SANG = new Set<EventId>(['anzang', 'pochou', 'chengfu', 'rul
 export const SANNIANG_DAYS = ['初三', '初七', '十三', '十八', '廿二', '廿七'];
 export function sanniangSay(lunarLabel: string | undefined, ev: string | null | undefined): string {
   const day = (ev === 'jiaqu' || ev === 'dinghun') && lunarLabel ? SANNIANG_DAYS.find((x) => lunarLabel.endsWith(x)) : undefined;
-  return day ? `这天是农历${day}，闽南、台湾一带婚嫁讲究避「三娘煞」（每月初三、初七、十三、十八、廿二、廿七）；收录的古书里没有这个说法，只是民间讲究，不影响等级和先后，介意的另挑一天。` : '';
+  return day ? `这天是农历${day}，闽南、台湾一带婚嫁讲究避「三娘煞」（每月初三、初七、十三、十八、廿二、廿七）。这是民间讲究，不影响等级和先后，介意的另挑一天。` : '';
 }
 /**
  * 俗忌日（1.26.0，D-0022 第 8、9 点；1.27.0 D-0023 第 11 点扩到除夕初一、辰日的丧事）：民间习俗提醒、闽台通书另列的嫁娶忌、寅日丧事「寅不祭祀」。
@@ -565,8 +565,8 @@ export function sujiNames(cautions: string[] = []): string[] {
   const out: string[] = [];
   for (const c of cautions) {
     let m: RegExpExecArray | null;
-    if (/^寅日：彭祖百忌/.test(c)) out.push('寅日（彭祖百忌「寅不祭祀」）');
-    else if (/^民间习俗：彭祖百忌「辰不哭泣」/.test(c)) out.push('辰日（彭祖百忌「辰不哭泣」）');
+    if (/^寅日：彭祖百忌/.test(c)) out.push('寅日（老口诀说这天不宜祭拜）');
+    else if (/^民间习俗：彭祖百忌「辰不哭泣」/.test(c)) out.push('辰日（老口诀说这天不宜哭丧）');
     else if ((m = /^民间习俗：(除夕|大年初一)一般不出殡/.exec(c))) out.push(`${m[1]}（一般不办丧事）`);
     else if (/^民间习俗：七月十五/.test(c)) out.push('中元节');
     else if (/^民间习俗：农历七月/.test(c)) out.push('农历七月（鬼月）');
@@ -719,4 +719,4 @@ export const tipName = (c: string) => {
 /** 1.34.0：同一天说忌的旧书讲究满这么多条，降一等。 */
 export const TIP_DOWN = 2;
 /** 1.34.0：说忌、说吉的那几条已算进先后和等级，显示时去掉「只提醒」「等级不变」的字样（纯说明的照旧）。 */
-export const tipSay = (c: string) => (tipKind(c) === 'J' || tipKind(c) === 'G' ? c.replace(/[，；,]?\s*(只提醒|只附注)(（等级不变）)?|[，；]?等级照旧[，；]?|（等级不变）/g, '').replace(/[，；：、]+$/, '').replace(/[，；]）/g, '）') : c);
+export const tipSay = (c: string) => (tipKind(c) === 'J' || tipKind(c) === 'G' ? c.replace(/[，；,]?\s*(只提醒|只附注)(（等级不变）)?|[，；]?等级照旧[，；]?|（等级不变）/g, '').replace(/[，；：、]+$/, '').replace(/[，；]）/g, '）').replace(/（）/g, '') : c);

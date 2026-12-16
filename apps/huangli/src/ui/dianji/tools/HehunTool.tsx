@@ -59,7 +59,7 @@ function JiaquCount({ span: [from, to], couple, zhu, onCount, lead }: { span: [s
     return () => void (on = false);
   }, [from, to, coupleKey(couple), zhuKey(zhu), free]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!n) return null;
-  return <span className="dj-hun-count">{lead ? '；' : ''}选日子里这段{n[0] ? `好日子 ${n[0]} 天` : '没有次吉以上的好日子'}{n[1] ? `，另 ${n[1]} 天「平」可考虑` : ''}</span>;
+  return <span className="dj-hun-count">{lead ? '；' : ''}{n[0] ? `选日子里这段好日子 ${n[0]} 天` : '按生肖这段合适，但一天天细看，没有上吉、次吉的日子'}{n[1] ? `，另 ${n[1]} 天「平」可考虑` : ''}</span>;
 }
 
 /** 选日子婚嫁里最近的一天次吉以上（fix16 E-26）。 */
@@ -81,7 +81,7 @@ export function hehunWhen(plan: HehunResult['plan'], zero: string[] = [], good?:
 function incompleteBirth(r: HehunResult) {
   if (r.male.time && r.female.time) return '';
   const who = r.male.time ? '女方' : r.female.time ? '男方' : '双方';
-  return `${who}没有出生时刻，只按年、月、日六个字看。补上时辰后，五行和互补的说法可能会变。`;
+  return `${who}没有出生时刻，只按出生年、月、日看；补上时刻，五行互补的说法可能会变。`;
 }
 
 export default function HehunTool() {
@@ -214,7 +214,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" lead="两人的出生日期都要填。时刻不清楚可以留空，这一方只按年、月、日六个字看。" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向。只知道一方生肖、想先挑婚期的，到「选日子 › 婚嫁」只选这一方。">
+      <div className="no-print"><Form title="双方生辰" lead="两人的出生日期都要填；出生时刻不清楚可以留空。" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向。只知道一方生肖的，可以到「选日子 › 婚嫁」先挑日子。">
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
@@ -252,7 +252,9 @@ export default function HehunTool() {
           const gz = !!jia.engaged && !!cz;
           const checking = !free && (res.plan.soonSpan?.some((span) => counts[span.join('~')] === undefined) || (allZero && nearGood === undefined));
           const soonIdx = res.plan.soon.map((_, i) => i).filter((i) => !zero.includes(res.plan.soonSpan?.[i]?.join('~') ?? ''));
-          const graded = res.items.filter((i) => i.verdict !== '参考' && !i.personal);
+          // 小白通读：大字下面那句只数表格里列出来的几项，「1 项相合」在表里找得到（原来连「生日里的忌讳：没有」也算一项相合）
+          const LISTED = ['属相合婚', '纳音合婚', '吕才九宫合婚', '八字对看', '配婚年表'];
+          const graded = res.items.filter((i) => LISTED.includes(i.method));
           const n = (v: string) => graded.filter((i) => i.verdict === v).length;
           const good = res.level === '上等' || res.level === '中上';
           const item = (m: string) => res.items.find((i) => i.method === m);
@@ -269,7 +271,9 @@ export default function HehunTool() {
             row('生肖', '属相合婚'),
             row('出生年五行', '纳音合婚'),
             row('命宫配对', '吕才九宫合婚', (s) => s.replace(/是下等婚$/, '书里排在下等；书中也说，只要不相妨克，也可以成亲')),
-            row('两人生日', '八字对看', (s) => s.replace('日干', '日干（生日的天干）')),
+            row('两人生日', '八字对看'),
+            row('配婚年表', '配婚年表'),
+            item('生日里的婚姻忌讳')?.verdict === '凶' ? ['生日里的忌讳', <>要留意<small>{item('生日里的婚姻忌讳')!.short}</small></>] as [ReactNode, ReactNode] : null,
             ['五行互补', <>{res.hubu.ok === false ? '没有完全补上' : res.hubu.ok ? '能互补' : '都不缺'}<small>{hubuShort}</small></>] as [ReactNode, ReactNode],
           ].filter((x): x is [ReactNode, ReactNode] => !!x);
           const notes = [
@@ -282,7 +286,7 @@ export default function HehunTool() {
           // 婚期一段：一行一个月份段，左边标签，右边起止日和选日子里有几天好日子
           const spanRow = (tone: Tone, tag: string, x: string, span?: [string, string], at?: string, onCount?: (n: number | null) => void, k?: number) => {
             const [main, rest = ''] = x.split(/（(.*)）$/);
-            const sub = rest.replace(/^节气[^，]+月，.月；?/, '');
+            const sub = rest.replace(/^节气[^，]+月，.月；?/, '').replace('这一年降一等，原本上吉、次吉的日子仍可办', '这一年老书说稍差，挑上吉、次吉的日子仍可办');
             return {
               tone, tag,
               main: <>{main.split('至').map((d, i) => <Fragment key={i}>{i ? '至' : ''}<span className="alm-nw">{d}</span></Fragment>)}</>,
@@ -296,7 +300,7 @@ export default function HehunTool() {
           const nearRow = !checking && p.soon.length > 0 && !soonIdx.length && nearGood ? [{
             tone: 'ji' as Tone, tag: '好日子',
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${nearGood.date.slice(0, 7)}&d=${nearGood.date}${hunQuery(res, ran)}`}>{cnDate(nearGood.date)}</a>,
-            sub: `${nearGood.tier}；按女方生肖挑的最近几段里，选日子都没有次吉以上的日子，这是选日子 › 婚嫁里最近的一天`,
+            sub: `${nearGood.tier}；最近几段宜婚的月份里没有上吉、次吉的日子，这是「选日子 › 婚嫁」里最近的一天`,
           }] : [];
           const shown = [...nearRow, ...soonRows, ...bestRows.slice(0, 2), ...okRows.slice(0, 2)];
           const moreSpans = [...bestRows.slice(2), ...okRows.slice(2)];
@@ -305,7 +309,8 @@ export default function HehunTool() {
             <section>
               <h3 className="dj-h">{married ? '按老法推的婚期' : '宜婚的月份'}</h3>
               {planHead && <p className="dj-lead" role="status">{planHead}</p>}
-              {shown.length ? <TagTable caption="宜婚的月份" rows={shown} /> : !checking && <p className="dj-lead">{tidy('按女方生肖挑的最近几段月份，选日子里都没有次吉以上的好日子；请到「选日子 › 婚嫁」看全年的日子。')}</p>}
+              {/* 核对完再露出表格：核对中先显示的月份，查出没有好日子会被拿掉，页面就跳一下（行里的计数要挂着才会去查，所以只藏不拆） */}
+              {shown.length ? <div hidden={checking}><TagTable caption="宜婚的月份" rows={shown} /></div> : !checking && <p className="dj-lead">{tidy('最近几段宜婚的月份里，「选日子」都没有上吉、次吉的日子；请到「选日子 › 婚嫁」看全年的日子。')}</p>}
               {failed && <p className="dj-lead" role="alert">婚期未能核对，分享时不列婚期。<button type="button" onClick={() => { setNearGood(undefined); setCounts({}); setAttempt((k) => k + 1); setShared(''); }}>重新核对</button></p>}
             </section>
           );
@@ -320,7 +325,7 @@ export default function HehunTool() {
             <Answer
               tone={good ? 'ji' : 'ping'}
               head={head}
-              say={tidy(`男方生于「${res.male.year}」年（属${animal(res.male.year)}），女方生于「${res.female.year}」年（属${animal(res.female.year)}）。几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}。${good ? '' : '老书也说单凭哪一项都不能下结论，两人相处融洽最要紧。'}`)}
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}。${good ? '' : '老书也说单凭哪一项都不能下结论，两人相处融洽最要紧。'}`)}
               rows={rows}
             />
             {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}

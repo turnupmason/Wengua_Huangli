@@ -17,7 +17,7 @@ const READ: Record<string, { tone: Tone; tag: string; head: string; say: string;
   速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，趁这会儿去。' },
   赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '这会儿别争执、别急着拍板；过了这个时辰再说。' },
   小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事、要见的人，趁这会儿去。' },
-  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情虚而不实，不必急在这一时。', ban: '难成，成了也不长久', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '这件事先缓一缓，换个日子、时辰再看。' },
+  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '难成，成了也不长久', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '这件事先缓一缓，换个日子、时辰再看。' },
 };
 
 export default function XiaoliurenTool() {
@@ -72,7 +72,7 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{ZHI_HOUR[res.zhi]}</small></>],
                 ]}
               />
-              <Todo items={[r.todo, '丢了东西，先按上面说的方向找。']} />
+              <Todo items={[r.todo, ...(/往/.test(r.zhao) ? ['丢了东西，先按上面说的方向找。'] : [])]} />
               <section>
                 <h3 className="dj-h">六宫一览</h3>
                 <TagTable caption="六宫好坏" rows={GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head }))} />

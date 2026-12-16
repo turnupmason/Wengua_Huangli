@@ -14,8 +14,8 @@ const day = (ev: EventId, d: string, zhu?: Zhu) => (eventMonth(d.slice(0, 7), ev
 describe('K2 俗忌名目（sujiNames 与 sujiDay 同一认法）', () => {
   it('丧事寅日、辰日，婚嫁披麻、归忌，满月酒鬼月：每个俗忌日都认得出名目', () => {
     const cases: [EventId, string, Zhu | undefined, RegExp][] = [
-      ['anzang', '2026-12-18', { wang: '戊寅' }, /寅日（彭祖百忌「寅不祭祀」）/],
-      ['anzang', '2026-12-08', undefined, /辰日（彭祖百忌「辰不哭泣」）/],
+      ['anzang', '2026-12-18', { wang: '戊寅' }, /寅日（老口诀说这天不宜祭拜）/],
+      ['anzang', '2026-12-08', undefined, /辰日（老口诀说这天不宜哭丧）/],
       ['manyue', '2027-08-03', undefined, /农历七月（鬼月）/],
       ['banjia', '2027-02-06', undefined, /正月初一（春节）/],
     ];
@@ -71,7 +71,7 @@ describe('页面', () => {
   it('K2 x9：安葬 2027-01（填过世的人 1938-03-15）写出寅日，不写「如春节、鬼月」，句首没有「。」，往后的好日子跳过冲过世的人的 1/17', async () => {
     const r = await open('anzang', '2027-01', X9, { 'huangli.wang': '"1938-03-15"' });
     const t = await note(r, /碰上俗忌/);
-    expect(t).toMatch(/这个月能办的日子都碰上俗忌：1月11日、1月23日逢寅日（彭祖百忌「寅不祭祀」）。想避开的，往后最近的好日子是/);
+    expect(t).toMatch(/这个月能办的日子都碰上俗忌：1月11日、1月23日逢寅日（老口诀说这天不宜祭拜）。想避开的，往后最近的好日子是/);
     expect(t).not.toContain('如春节');
     expect(t).not.toMatch(/。这个月/);
     expect(t).not.toMatch(/好日子是\s*1月17日/);

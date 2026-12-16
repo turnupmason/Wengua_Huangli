@@ -126,6 +126,8 @@ export function suishou(y: number) {
   return { gz, long: n(ZHI, '辰', 12), xin: n(GAN, '辛', 10), niu: n(ZHI, '丑', 12) };
 }
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+/** 正月里的第几天：初一到初十，十一、十二（不写「初十一」）。 */
+const chu = (n: number) => (n <= 10 ? `初${NUM[n - 1]}` : NUM[n - 1]);
 
 // 《淮南子》年景与《开元占经》卷二十三所引的异文（docs/sources/books/B026/yiwu.md:30、41；「禾为（?）」字未定，不列）
 const HUAINAN_ALT: Record<string, string> = {
@@ -151,9 +153,9 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
     title: `正月初一是${ss.gz}日`,
     plain: `${y} 年是${NUM[ss.long - 1]}龙治水、${NUM[ss.xin - 1]}日得辛、${NUM[ss.niu - 1]}牛耕地。这是旧时通书年页上的说法。`,
     lines: [
-      { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在初${NUM[ss.long - 1]}，就是${NUM[ss.long - 1]}龙治水` },
-      { label: '几日得辛', text: `第一个辛日在初${NUM[ss.xin - 1]}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },
-      { label: '几牛耕地', text: `第一个丑日在初${NUM[ss.niu - 1]}，就是${NUM[ss.niu - 1]}牛耕地` },
+      { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在${chu(ss.long)}，就是${NUM[ss.long - 1]}龙治水` },
+      { label: '几日得辛', text: `第一个辛日在${chu(ss.xin)}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },
+      { label: '几牛耕地', text: `第一个丑日在${chu(ss.niu)}，就是${NUM[ss.niu - 1]}牛耕地` },
       { label: '出处', text: '《协纪辨方书》《臞仙肘后神枢》《鳌头通书》《择吉通书》推法相同；几牛耕地见于《臞仙》《鳌头》' },
     ],
   });
