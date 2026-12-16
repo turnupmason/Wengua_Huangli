@@ -1,0 +1,78 @@
+/**
+ * 推算「眼跳耳鸣占」（2026-12-15）：选征兆和时辰，列《玉匣记》十二种时辰占那一句；《臞仙肘后神枢》有同一征兆的，并列写出。
+ * - 《玉匣记》杂占篇：docs/knowledge/minsu/B018-玉匣记-杂占与星命.md:69–73（表 zhanyanData.ts，由 B018-zazhan.json 生成；整理本段 1909–1992）；
+ *   鸦鸣鹊噪方向（叩齿念「乾元亨利贞」转凶为吉）：同文件:71，维基文库本 sources/text/yuxiaji.wikisource-r2637999.wiki:3768–3774。
+ * - 《臞仙肘后神枢》下卷：占鸦鸣方位时辰 docs/knowledge/zeri/B079-下卷-合婚通天和天倪.md:871–897（B079-tongtian.json `ya_ming`）；
+ *   身体动觉（左右目瞤、心动不乐、鼻酸耳鸣、足下瞤）同文件:1113–1137，四季振动（夏左右耳鸣）B079-hetianni.json `四季振动_p41`。
+ *   《臞仙》见怪（十二支日、建除、五色怪）不对应这十二种征兆，未收；「神光去」与舌动、颊动、脐瞤等相配的几条（子弑父母之类）也不对应，未收。
+ * AI 录入整理；创始人 2026-12-06 授权默认审定。占卜类，只列书上的说法。
+ */
+import { SHICHEN, YAMING, YAMING_COLS } from './zhanyanData';
+
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+
+/** 十二种征兆（书上的名字）和白话；分左右的两种给左右两句。 */
+export const SIGNS: { key: string; plain: string; lr?: [string, string] }[] = [
+  { key: '眼跳', plain: '眼皮跳', lr: ['左眼跳', '右眼跳'] },
+  { key: '耳鸣', plain: '耳朵嗡嗡响', lr: ['左耳鸣', '右耳鸣'] },
+  { key: '耳热', plain: '耳朵发烫' },
+  { key: '面热', plain: '脸上发热' },
+  { key: '嚏喷', plain: '打喷嚏' },
+  { key: '肉颤', plain: '身上肉跳' },
+  { key: '心惊', plain: '心里忽然一惊' },
+  { key: '鹊噪', plain: '喜鹊叫' },
+  { key: '犬嚎', plain: '狗嚎叫' },
+  { key: '釜鸣', plain: '锅自己响' },
+  { key: '火逸', plain: '' },
+  { key: '衣留', plain: '' },
+];
+if (SIGNS.length !== 12 || SIGNS.some((s) => !SHICHEN[s.key])) throw new Error('征兆与《玉匣记》十二种对不上');
+
+export const signLabel = (k: string) => {
+  const s = SIGNS.find((x) => x.key === k);
+  return s?.plain ? `${k}（${s.plain}）` : k;
+};
+
+/** 《臞仙肘后神枢》与这一征兆相当的几条：[书上的话, 白话]。 */
+const QUXIAN: Record<string, [string, string][]> = {
+  眼跳: [['左目瞤，为他人事；右目瞤，为自己事', '左眼跳是别人的事，右眼跳是自己的事。']],
+  耳鸣: [
+    ['夏，南方火旺，左右耳鸣，御寇有功', '夏天左右耳鸣，书说遇事能胜过对头。'],
+    ['鼻酸、耳鸣，为忧怪至；急探取目验，如神光在者，其处亦得', '鼻子发酸又耳鸣，书说有烦心事来；用手掩目，眼前还见得到光，就无妨。'],
+  ],
+  心惊: [['心动不乐，须防备上下卒怨争忿之事', '心里不安、不痛快，书说要留意家里上下因小事起争执，和气些就好。']],
+  肉颤: [['左足下瞤，私事；心动、右足下瞤，公事', '左脚下面肉跳是私事，心慌又右脚下面肉跳是公事。']],
+};
+
+export interface Zhan {
+  key: string;
+  zhi: string;
+  /** 《玉匣记》这一格原句 */
+  yxj: string;
+  /** 分左右的拆成两句 */
+  lr?: [string, string][];
+  quxian: [string, string][];
+  /** 鹊噪：《臞仙》占鸦鸣这一时段八方所主；不在寅到酉时为 null */
+  yaming?: { col: string; rows: [string, string][] } | null;
+  /** 句中有凶、灾、讼、病之类重话 */
+  heavy: boolean;
+}
+
+export function zhanyan(key: string, zhi: string): Zhan {
+  const i = ZHI.indexOf(zhi);
+  const row = SHICHEN[key];
+  if (!row || i < 0 || zhi.length !== 1) throw new Error(`征兆或时辰不对：${key} ${zhi}`);
+  const yxj = row[i];
+  const s = SIGNS.find((x) => x.key === key)!;
+  const lr = s.lr && (yxj.replace(/。$/, '').split(/[，、](?=右)/).map((t, k) => [s.lr![k], t.replace(/^[左右]/, '')]) as [string, string][]);
+  const col = YAMING_COLS.findIndex((c) => c.includes(zhi));
+  return {
+    key, zhi, yxj, lr,
+    quxian: QUXIAN[key] ?? [],
+    yaming: key === '鹊噪' ? (col < 0 ? null : { col: YAMING_COLS[col], rows: Object.entries(YAMING).map(([fang, v]) => [fang, v[col].replace('□', '（缺一字）')]) }) : undefined,
+    heavy: /凶|灾|讼|病|祸|破财|失财|官事|官非|官词|恶|惊恐|坎坷|疾/.test(yxj),
+  };
+}
+
+/** 这一征兆十二个时辰的全部原句。 */
+export const dayRow = (key: string) => [...ZHI].map((z, i) => [z, SHICHEN[key][i]] as [string, string]);

@@ -1,0 +1,125 @@
+/**
+ * 推算「小儿关煞」（2026-12-15）：按孩子出生年月日时，列《鳌头通书》《臞仙肘后神枢》两书的小儿关煞，并排对照；只列书上的说法与书里的化解、禁忌原话。
+ * 依据：《鳌头通书》docs/knowledge/zeri/B013/part2-用事吉日与嫁娶.md:445–476（书页 178–196），数据 docs/sources/data/B013-v3-guansha.json「關」；
+ * 《臞仙肘后神枢》docs/knowledge/zeri/B079-下卷-合婚通天和天倪.md:463–537，数据 docs/sources/data/B079-guansha.json（取核定读法）。
+ * 表照数据抄在下面；tests/guansha.test.ts 逐格对照 JSON。AI 录入整理；创始人 2026-12-06 授权默认审定。
+ * 月按节气（月建，与八字月柱同），季按月建（寅卯辰春……）。地支除注明外都指生时（《臞仙》核定 V3b-65；《鳌头》各关「→时」）。
+ * 不做：夜啼关例一（分组不知按年按月，又有一格看不清；书说后一例有验）、直难关（原文只说起数，没说落到哪里算犯）、
+ * 坐栏轿日时（是挑坐栏日子用的，不是孩子犯的关）、《鳌头》金锁关的数法（起点「戊」不像宫位，不代算）、各关「主」什么（多吓人，又涉疾病，页面不列）。
+ */
+import { Solar } from 'lunar-javascript';
+import { ZHI, zi } from './ganzhi';
+import { birthGz } from './lichun';
+
+export interface Bz { yGan: string; yZhi: string; mZhi: string; dGan: string; dZhi: string; tZhi: string | null; nayin: string; lm: number; ld: number }
+export type Book = 'aotou' | 'quxian';
+/** 一条关在一本书里的判法：zhis 是会犯的地支（on 指生时还是生日）；doubt：原书这一格看不清或存疑（白话）。 */
+export interface Rule { label: string; on?: '时' | '日'; zhis?: (b: Bz) => string; doubt?: (b: Bz) => string | undefined; fix?: string; calc?: (b: Bz) => { hit: boolean | null; say: string } }
+
+const SEASON = (z: string) => '春夏秋冬'[Math.floor(((zi(z) + 10) % 12) / 3)]; // 寅卯辰春
+const MON = (z: string) => (zi(z) + 10) % 12; // 寅月 0＝正月
+/** 按分组键查（键是若干字，任一字等于 x 就取） */
+const pick = (t: Record<string, string>, x: string) => Object.entries(t).find(([k]) => k.includes(x))?.[1] ?? '';
+const by12 = (s: string, x: string, from = ZHI) => s.split(' ')[from.indexOf(x)];
+
+/** 《鳌头通书》（B013-v3-guansha.json「關」） */
+const A: Record<string, Rule> = {
+  百日关: { label: '百日关', zhis: (b) => pick({ 寅申巳亥: '辰戌丑未', 子午卯酉: '寅申巳亥', 辰戌丑未: '子午卯酉' }, b.mZhi), fix: '旧俗百日内不出大门（房门不忌）；也有说忌到周岁、或只忌百日的。' },
+  千日关: { label: '千日关', zhis: (b) => pick({ 甲乙: '午辰', 丙丁: '申', 戊己: '巳', 庚辛: '寅', 壬癸: '丑亥' }, b.dGan) },
+  铁蛇关: { label: '铁蛇关', zhis: (b) => pick({ 金: '戌', 火: '未申', 木: '辰', 水土: '丑寅' }, b.nayin) },
+  短命关: {
+    label: '短命关', zhis: (b) => pick({ 寅午戌: '辰', 巳酉丑: '寅', 申子辰: '巳', 亥卯未: '未' }, b.yZhi),
+    doubt: (b) => ('寅午戌亥卯未'.includes(b.yZhi) ? '这一格原书圈注字小，看不太清；《臞仙肘后神枢》同一格写得清楚，两书相同。' : undefined),
+    fix: '日干健旺就无事。',
+  },
+  夜啼关: { label: '夜啼关', zhis: (b) => pick({ 春: '午', 夏: '酉', 秋: '子', 冬: '卯' }, SEASON(b.mZhi)) },
+  四柱关: { label: '四柱关', zhis: (b) => by12('巳亥 辰戌 卯酉 寅申 丑未 子午 巳亥 辰戌 卯酉 寅申 丑未 子午', b.mZhi, '寅卯辰巳午未申酉戌亥子丑'), fix: '旧俗忌坐轿子、立栏（学站的栏车）。' },
+  鸡飞关: {
+    label: '鸡飞关', zhis: (b) => pick({ 甲己: '巳酉丑', 庚辛: '亥卯未', 壬癸: '寅午戌', 乙戊丙丁: '子' }, b.yGan),
+    doubt: (b) => ('乙戊丙丁'.includes(b.yGan) ? '乙、丙、丁、戊年这一格原书只看得清一个「子」字，未必完整。' : undefined),
+    fix: '夜里出生的无妨。',
+  },
+  断桥关: { label: '断桥关', zhis: (b) => by12('寅 卯 申 丑 戌 酉 辰 巳 午 未 亥 子', b.mZhi, '寅卯辰巳午未申酉戌亥子丑') },
+  落井关: { label: '落井关', zhis: (b) => pick({ 甲己: '巳', 乙庚: '子', 丙辛: '申', 丁壬: '戌', 戊癸: '卯' }, b.dGan) },
+  阎王关: { label: '阎王取命关', zhis: (b) => pick({ 春: '丑未', 夏: '辰戌', 秋: '子午', 冬: '寅卯' }, SEASON(b.mZhi)), fix: '日主旺就不妨。' },
+  鬼门关: { label: '鬼门关', zhis: (b) => by12('酉 午 未 申 亥 戌 丑 寅 卯 子 巳 辰', b.yZhi), fix: '旧俗忌出远门。' },
+  李广箭: { label: '李广将军箭', zhis: (b) => pick({ 春: '酉戌辰', 夏: '未卯子', 秋: '午寅丑', 冬: '亥申巳' }, SEASON(b.mZhi)), fix: '八字里有相冲才算（「弓」）。' },
+  流霞: { label: '流霞', zhis: (b) => pick({ 甲: '酉', 乙: '戌', 丙: '未', 丁: '申', 戊: '巳', 己: '午', 庚: '辰', 辛: '卯', 壬: '亥', 癸: '寅' }, b.dGan) },
+  白虎关: { label: '白虎关', zhis: (b) => pick({ 火: '子', 金: '卯', 水土: '午', 木: '酉' }, b.nayin) },
+  雷公关: { label: '雷公打脑关', zhis: (b) => pick({ 甲: '丑', 乙: '午', 丙丁: '子', 戊己: '戌', 庚辛: '寅', 壬: '酉', 癸: '亥' }, b.dGan), fix: '生辰里有天德、月德可解。' },
+  天狗关: { label: '天狗关', zhis: (b) => ZHI[(zi(b.yZhi) + 10) % 12] },
+  浴盆关: { label: '浴盆关', zhis: (b) => pick({ 春: '辰', 夏: '未', 秋: '戌', 冬: '丑' }, SEASON(b.mZhi)), fix: '旧俗出生时不用脚盆洗，改用铁锅、火盆；满一个月以后不忌。' },
+  汤火煞: { label: '汤火煞', zhis: (b) => pick({ 子午卯酉: '午', 寅申巳亥: '寅', 辰戌丑未: '未' }, b.yZhi) },
+  四季关: { label: '四季关', on: '日', zhis: (b) => pick({ 春: '巳丑', 夏: '申辰', 秋: '亥未', 冬: '寅卯' }, SEASON(b.mZhi)) },
+  急脚关: {
+    label: '急脚关', zhis: (b) => pick({ 春: '亥子', 夏: '卯未', 秋: '寅戌', 冬: '辰戌' }, SEASON(b.mZhi)),
+    doubt: (b) => (SEASON(b.mZhi) === '冬' ? '冬季这一格原书字迹存疑；《臞仙肘后神枢》冬季作丑、辰。' : undefined),
+    fix: '这就是「八座」，只忌修造动土。',
+  },
+  急脚煞: { label: '急脚煞', zhis: (b) => pick({ 甲乙: '申酉', 丙丁: '亥子', 戊己: '寅卯', 庚辛: '巳午', 壬癸: '丑未' }, b.yGan) },
+  五鬼关: {
+    label: '五鬼关', zhis: (b) => by12('辰 卯 寅 丑 子 亥 戌 申 酉 未 午 巳', b.yZhi),
+    doubt: (b) => ('申酉'.includes(b.yZhi) ? '申年、酉年这两格原书分组看不清，未必准。' : undefined),
+  },
+  金锁关: {
+    label: '金锁关',
+    calc: () => ({ hit: null, say: '书里用年、月、日、时依次数宫，男落辰、戌，女落丑、未为犯；起数的那个字看不清，这里不代算。' }),
+    fix: '旧俗忌给孩子戴金银锁、纽扣、串绳。',
+  },
+  锁铁蛇关: {
+    label: '锁铁蛇关',
+    // 戌宫起子年顺数到生年，年上起正月逆数到生月，月上起初一顺数到生日，日上起子时逆数到生时（农历月日）
+    calc: (b) => {
+      if (!b.tZhi) return { hit: null, say: '要知道出生时辰才能数。' };
+      const p = ZHI[(((10 + zi(b.yZhi) - (b.lm - 1) + (b.ld - 1) - zi(b.tZhi)) % 12) + 12) % 12];
+      return '辰戌'.includes(p) ? { hit: true, say: `按书数到${p}宫，算犯。` } : '丑未'.includes(p) ? { hit: true, say: `按书数到${p}宫，书说「有救」，比辰、戌宫轻。` } : { hit: false, say: `按书数到${p}宫，不在丑、未、辰、戌，不犯。` };
+    },
+  },
+};
+
+/** 《臞仙肘后神枢》（B079-guansha.json，用核定读法）。 */
+const Q: Record<string, Rule> = {
+  短命关: { label: '短命关', zhis: (b) => by12('巳 寅 辰 未 巳 寅 辰 未 巳 寅 辰 未', b.yZhi) },
+  鬼门关: { label: '鬼门关', zhis: (b) => by12('酉 午 未 申 亥 戌 丑 寅 卯 子 巳 辰', b.yZhi) },
+  撞命关: { label: '撞命关', zhis: (b) => by12('卯 未 巳 子 辰 申 午 丑 午 酉 未 亥', b.yZhi) },
+  四柱关: { label: '四柱关', zhis: (b) => '巳辰卯寅丑子亥戌酉申未午'[MON(b.mZhi)] },
+  金锁关: { label: '金锁关', zhis: (b) => '巳巳戌戌未未子子亥亥戌戌'[MON(b.mZhi)] },
+  鸡飞关: { label: '鸡飞落井关', zhis: (b) => pick({ 甲己: '巳酉丑', 乙丙丁: '亥卯未', 庚辛: '寅午戌', 壬癸: '申子辰' }, b.yGan), doubt: (b) => (b.yGan === '戊' ? '原书这一表没有刻「戊」，戊年生的这里查不到。' : undefined) },
+  胸关: { label: '□胸关（第一字看不清）', zhis: (b) => pick({ 甲己: '巳酉丑', 乙丙丁: '申子辰', 庚辛: '亥卯未', 壬癸: '寅午戌' }, b.yGan), doubt: (b) => (b.yGan === '戊' ? '原书这一表没有刻「戊」，戊年生的这里查不到。' : undefined) },
+  四季关: { label: '四季关', zhis: (b) => pick({ 春: '丑巳', 夏: '辰申', 秋: '亥未', 冬: '寅戌' }, SEASON(b.mZhi)) },
+  阎王关: { label: '阎罗关', zhis: (b) => pick({ 春: '丑未', 夏: '辰戌', 秋: '子午', 冬: '卯酉' }, SEASON(b.mZhi)) },
+  急脚关: { label: '急脚关', zhis: (b) => pick({ 春: '亥子', 夏: '卯未', 秋: '寅戌', 冬: '丑辰' }, SEASON(b.mZhi)) },
+  百日关: { label: '百日关', zhis: (b) => pick({ 寅巳申亥: '辰戌丑未', 辰未戌丑: '子午卯酉', 卯午酉子: '寅申巳亥' }, b.mZhi) },
+  铁蛇关: { label: '铁蛇关', zhis: (b) => pick({ 金: '戌', 木: '辰', 水: '丑寅', 火: '未申', 土: '丑寅' }, b.nayin) },
+  鬼关: { label: '鬼关', zhis: (b) => pick({ 金: '午', 木: '卯', 水: '酉', 火: '丑', 土: '亥' }, b.nayin) },
+  白虎关: { label: '白虎煞', zhis: (b) => pick({ 金: '卯', 木: '酉', 水: '午', 火: '子', 土: '午' }, b.nayin) },
+  急脚煞: { label: '急脚煞', zhis: (b) => '申酉亥子寅卯巳午丑未'['甲乙丙丁戊己庚辛壬癸'.indexOf(b.yGan)] },
+};
+
+/** 两书同名（或同类）的关并排；顺序按《鳌头通书》。 */
+export const ROWS: { key: string; a?: Rule; q?: Rule }[] = [...new Set([...Object.keys(A), ...Object.keys(Q)])].map((key) => ({ key, a: A[key], q: Q[key] }));
+
+export interface Hit { label: string; hit: boolean | null; on: '时' | '日'; zhis?: string; say?: string; doubt?: string; fix?: string }
+export function judge(r: Rule, b: Bz): Hit {
+  const on = r.on ?? '时';
+  if (r.calc) return { label: r.label, on, ...r.calc(b), fix: r.fix };
+  const zhis = r.zhis!(b);
+  const doubt = r.doubt?.(b);
+  const me = on === '日' ? b.dZhi : b.tZhi;
+  // hit 为 null：表里查不到这一干，或没填时刻
+  return { label: r.label, on, zhis, doubt, fix: r.fix, hit: !zhis || me == null ? null : zhis.includes(me) };
+}
+export function guansha(b: Bz) {
+  return ROWS.map((r) => ({ key: r.key, a: r.a && judge(r.a, b), q: r.q && judge(r.q, b) }));
+}
+
+/** 出生年月日（时刻可空）→ 八字要用的几样；年按立春、月按节气。 */
+export function bzOf(date: string, time?: string): Bz {
+  const [y, m, d] = date.split('-').map(Number);
+  // 没填时刻按中午；立春当天出生的按当天就算新的一年（与「我家」、合婚同一口径）
+  const [hh, mm] = time ? time.split(':').map(Number) : birthGz(date, '00:00') !== birthGz(date, '23:59') ? [23, 59] : [12, 0];
+  const l = Solar.fromYmdHms(y, m, d, hh, mm, 0).getLunar();
+  const ec = l.getEightChar();
+  const [yp, mp, dp] = [ec.getYear() as string, ec.getMonth() as string, ec.getDay() as string];
+  return { yGan: yp[0], yZhi: yp[1], mZhi: mp[1], dGan: dp[0], dZhi: dp[1], tZhi: time ? (ec.getTime() as string)[1] : null, nayin: (ec.getYearNaYin() as string).slice(-1), lm: Math.abs(l.getMonth() as number), ld: l.getDay() as number };
+}

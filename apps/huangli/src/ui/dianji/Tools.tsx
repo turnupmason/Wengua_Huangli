@@ -30,8 +30,19 @@ import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Explain } from './toolKit';
 export { okTime, BadTime } from './toolKit';
+import XiaoliurenTool from './tools/XiaoliurenTool';
+import ZhanyanTool from './tools/ZhanyanTool';
+import ShendanTool from './tools/ShendanTool';
+import ChuxingTool from './tools/ChuxingTool';
+import YingqinTool from './tools/YingqinTool';
+import WenchangTool from './tools/WenchangTool';
+import SuyaoTool from './tools/SuyaoTool';
+import GuanshaTool from './tools/GuanshaTool';
+import AnzaoTool from './tools/AnzaoTool';
 import './toolResults.css';
 import { FoldEnd, backTo } from './FoldEnd';
+import { DAY_MORE_TABLES, dayMore } from '../../domain/dayMore';
+import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../domain/yearMore';
 
 // ================= 合婚 =================
 const TABLES = ['sources/data/B080-hehun.json', 'sources/data/B080-peihun.json', 'sources/data/B050-60nv.json', 'sources/data/B013-v3-jiaqu.json'];
@@ -655,6 +666,7 @@ function DayTool() {
   const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
+  const [more, setMore] = useState<BookEntry[]>([]);
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
@@ -669,9 +681,10 @@ function DayTool() {
     setRes(null);
     setRan(date);
     try {
-      const t = await loadBookTables(BOOK_DAY_TABLES);
+      const t = await loadBookTables([...BOOK_DAY_TABLES, ...DAY_MORE_TABLES]);
       const p = split(date, '12:00');
       try {
+        setMore(dayMore(p.y, p.m, p.d, t));
         setRes(bookDay(p.y, p.m, p.d, t));
       } catch {
         setRes('bad');
@@ -685,7 +698,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="各部古书怎么看这一天" lead="可查 1901 至 2099 年。先列五部书的宜忌，再列这天的物候、节令和古人这个月的家事。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <Bad at={at('date')}><label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
@@ -698,6 +711,9 @@ function DayTool() {
             {ran && jiaojieOf(ran) && <p className="dj-lead"><b>这天</b>{jiaojieOf(ran)}。下面各书按交节以后的月份说。</p>}
             <p className="dj-lead">各书看的事情不同，宜忌也会不同。要办具体的事，请到<a className="dj-inline" href={`#/pick?m=${ran?.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事项看综合结论。</p>
             <BookEntries entries={res} />
+            {/* 七十二候、节令与月相、《四民月令》：各卡先一句白话，依据收起 */}
+            {more.length > 0 && <h2 className="dj-h">这天的时令</h2>}
+            <BookEntries entries={more} />
           </>
         )}
       </div>
@@ -803,6 +819,7 @@ function YearTool() {
   const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear()));
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | null>(null);
+  const [more, setMore] = useState<BookEntry[]>([]);
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
@@ -818,7 +835,8 @@ function YearTool() {
     setBusy(true);
     setRes(null);
     try {
-      const t = await loadBookTables(BOOK_YEAR_TABLES);
+      const t = await loadBookTables([...BOOK_YEAR_TABLES, ...YEAR_MORE_TABLES]);
+      setMore(yearMore(y, t));
       setRes(bookYear(y, t));
     } catch {
       setRes('net');
@@ -828,19 +846,41 @@ function YearTool() {
   };
   useReplay(run);
   const y = Number(ran ?? year);
+  const niu = Array.isArray(res) ? chunNiu(y) : null;
   return (
     <div className="dj-tool">
       <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead="输入 1901 至 2099 年间的四位公历年份，如 2027。">
         <Bad at={at('year')}><label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label></Bad>
       </Form>
-      <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : ''} />
+      <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : Array.isArray(res) && (
           <>
             <Spend input={ran} />
             <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
-            <p className="alm-state">《地母经》从立春算新年，五运六气从大寒算起。以下是古人的年景说法，不能用来预报天气或判断健康状况。</p>
+            {/* 五运六气年以大寒为界（宋新校正「初之气交司在前岁大寒日」），不按正月初一 */}
+            <p className="alm-state">《地母经》从立春（{cnDate(yearSpans(y).lichun)}）算新年；五运六气从大寒算起，这一年的五运六气管 {cnDate(yearSpans(y).daHan)} 到 {cnDate(yearSpans(y).nextDaHan)}。以下是古人的年景说法，不能用来预报天气或判断健康状况。</p>
             <BookEntries entries={res} />
+            <h2 className="dj-h">春牛图与年景</h2>
+            {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项并列 */}
+            {niu && <section className="pro-card">
+              <h3>春牛芒神<small>立春 {cnDate(niu.lichun)}，{niu.dayGz}日</small></h3>
+              <p className="dj-lead"><b>白话</b>：{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。${niu.plain}`)}</p>
+              <details className="dj-about dj-book-lines">
+                <summary>看春牛芒神的推算依据</summary>
+                <dl className="dj-intro">
+                  {niu.same.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+                </dl>
+                <p className="pro-why">下面几项各书说法不同，并列给出：《协纪辨方书》（清代官修，默认按它）、《臞仙肘后神枢》（明代）、《玉匣记》。《鳌头通书》与《协纪》相同。</p>
+                <div className="dj-table">
+                  <table>
+                    <thead><tr><th>部位</th><th>《协纪》</th><th>《臞仙》</th><th>《玉匣记》</th></tr></thead>
+                    <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{r.part}</td><td>{r.xieji}</td><td>{r.quxian}</td><td>{r.yuxia}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              </details>
+            </section>}
+            <BookEntries entries={more} />
           </>
         )}
       </div>
@@ -1929,5 +1969,14 @@ function ToolOf({ id }: { id: string }) {
   if (id === 'nianjing') return <YearTool />;
   if (id === 'zuoqi') return <ZuoqiTool />;
   if (id === 'menshui') return <MenshuiTool />;
+  if (id === 'xiaoliuren') return <XiaoliurenTool />;
+  if (id === 'zhanyan') return <ZhanyanTool />;
+  if (id === 'shendan') return <ShendanTool />;
+  if (id === 'chuxing') return <ChuxingTool />;
+  if (id === 'yingqin') return <YingqinTool />;
+  if (id === 'wenchang') return <WenchangTool />;
+  if (id === 'suyao') return <SuyaoTool />;
+  if (id === 'guansha') return <GuanshaTool />;
+  if (id === 'anzao') return <AnzaoTool />;
   return <HehunTool />;
 }

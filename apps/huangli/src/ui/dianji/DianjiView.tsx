@@ -7,6 +7,7 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
+import { INTROS } from './toolIntro';
 import { tidy } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
@@ -37,11 +38,20 @@ export const TOOLS = [
   { id: 'qiming', group: 'jia', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
   { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看当代西方《解梦大全》对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
-  { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
+  { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说；再加这天的七十二候、节令（三伏、数九、社日、入梅）、月相和《四民月令》本月家事', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
-  { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
+  { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看这一年的地母经年景诗、五运六气、春牛芒神、几龙治水几日得辛，以及《臞仙》《淮南子》《开元占经》的年景', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
   { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '选大门朝向，看古书说哪几方不宜开门、放水（黄泉、八煞），各方来水是吉是凶（辅星卦），兼向可不可以，知道来龙的再看五鬼运财；只列书上的说法，各书不同的并列', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
   { id: 'zuoqi', group: 'ri', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
+  { id: 'xiaoliuren', group: 'zhan', label: '小六壬', text: '按农历月、日、时辰掐指，看落在大安、留连、速喜、赤口、小吉、空亡哪一宫，以及书上对求财、失物、行人、疾病等的断语', books: ['《玉匣记》', '《鳌头通书》'] },
+  { id: 'zhanyan', group: 'zhan', label: '眼跳耳鸣占', text: '眼跳、耳热、耳鸣、打喷嚏、心惊、喜鹊叫等十二种兆头，按发生的时辰看古书怎么说', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
+  { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '查某一天或某个农历月的神佛诞辰、斋日、北斗下降日、庚申日，也能按神名查今年哪天是诞辰', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
+  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '选一天（可加出发时刻和方向），看古书怎么说这天出门好不好、往哪个方向走、几点出发更顺', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
+  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '按新娘属相和婚期，看上下车面向哪一方、婚床怎么摆、拜堂不踩天狗头尾、当天太白在哪一方', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
+  { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '按学生出生年看各书的文昌方位、文昌日和文昌时、科名山、土曲星和官国星；填了考试日子，再说那天是不是文昌日', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
+  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按农历生日看本命宿、三九秘宿，两个人合不合得来，以及某一天对自己好不好', books: ['《宿曜经》', '《选择》'] },
+  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，两部书并排看犯不犯旧俗说的小儿关煞，列书里的禁忌与化解原话', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
+  { id: 'anzao', group: 'fang', label: '安灶方位', text: '按年份、房子朝向和女主人生年，看灶口朝哪、灶放在屋里哪一方好，女主人哪些日子不宜安灶，以及厕所、仓库、井、牲畜栏的方位', books: ['《剋择讲义》', '《造命宗镜集》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
@@ -73,7 +83,7 @@ const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
-const RUN_LABEL: Record<string, string> = { jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
+const RUN_LABEL: Record<string, string> = { anzao: '看灶位', guansha: '查关煞', suyao: '看本命宿', wenchang: '看文昌', yingqin: '看方位', chuxing: '看出行', shendan: '查一查', zhanyan: '看看', xiaoliuren: '起一课', jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
@@ -614,6 +624,60 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   );
 }
 
+/** 工具页顶上的介绍卡：用途一句常显；怎么用、得到什么常显；结果里的词点开看。没写介绍的退回原来的一段说明。 */
+function ToolIntroCard({ id, text, books }: { id: string; text: string; books: readonly string[] }) {
+  const it = INTROS[id];
+  // 第一次打开这一项：「怎么用、能得到什么」展开；以后默认收起，点开再看（手机上介绍卡不占满一屏）
+  const key = `huangli.intro.${id}`;
+  const [first] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      /* 隐私模式存不了：每次都展开 */
+    }
+  }, [key]);
+  if (!it)
+    return (
+      <details>
+        <summary>说明与出处 · {CULTURE_LINE}</summary>
+        <p>{tidy(text)}</p>
+        <p>出处：{books.join('')}</p>
+      </details>
+    );
+  return (
+    <section className="dj-tintro" aria-label="这一项怎么用">
+      <p className="dj-tintro-use">{tidy(it.use)}</p>
+      <details className="dj-tintro-more" open={first}>
+      <summary>怎么用、能得到什么</summary>
+      <div className="dj-tintro-cols">
+        <div>
+          <h2 className="dj-tintro-h">怎么用</h2>
+          <ol>{it.how.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ol>
+        </div>
+        <div>
+          <h2 className="dj-tintro-h">能得到什么</h2>
+          <ul>{it.get.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
+        </div>
+      </div>
+      </details>
+      {it.read.length > 0 && (
+        <details className="dj-tintro-read">
+          <summary>结果里的词是什么意思（{it.read.length} 个）</summary>
+          <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
+        </details>
+      )}
+      <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)} </>}出处：{books.join('')}。{it.note?.includes(CULTURE_LINE) ? '' : CULTURE_LINE}</p>
+    </section>
+  );
+}
+
 function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const t = TOOLS.find((x) => x.id === id);
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
@@ -628,11 +692,8 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
       <header className="dj-head dj-tool-head">
         <h1>{t.label}</h1>
-        <details>
-          <summary>说明与出处 · {CULTURE_LINE}</summary>
-          <p>{tidy(t.text)}</p>
-          <p>出处：{t.books.join('')}</p>
-        </details>
+        {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
+        <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
       {ctx.ent === 'error' && (
         <p className="alm-state" role="status">
