@@ -514,7 +514,6 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-tintro-foot { margin: 0; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 @media print { .dj-tintro { display: none; } }
 /* 小白通读第三轮：说明段末不剩一两个字单独一行 */
-.dj-page :is(.pro-intro, .dj-note) { text-wrap: pretty; }
 /* 书的介绍：两栏时名目与内容对齐同一行（dd + dt 的上边距只给手机单栏用）；干支说明与上面隔开、一行不太长 */
 @media (min-width: 521px) {
   .app .dj-page .dj-intro { align-items: baseline; }

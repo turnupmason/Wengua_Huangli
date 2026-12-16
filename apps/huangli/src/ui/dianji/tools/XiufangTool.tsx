@@ -251,7 +251,7 @@ export default function XiufangTool() {
                   <li><Tag tone="ping">有煞</Tag>请先生化解后再动</li>
                   <li><Tag tone="xiong">不宜动</Tag>这段时间别动</li>
                 </ul>
-                {res.m ? <p className="pro-why">图上把全年和这个月合在一起看。</p> : null}
+                {res.m ? <p className="pro-why">{tidy('图上把全年和这个月合在一起看。')}</p> : null}
               </section>
 
               <More title="这一方为什么这样说">

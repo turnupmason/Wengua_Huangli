@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
-import { eventMonth } from '../server/almanac';
+import { eventMonth, leafOf } from '../server/almanac';
 import { PICK_COUNT, tierOf } from '../src/domain/almanacShared';
 
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
@@ -29,4 +29,12 @@ it('婚嫁示例取综合等级，避免误用单书结论', () => {
   expect(day.zonghe?.yes).toHaveLength(3);
   expect(day.zonghe?.no).toHaveLength(1);
   expect(page).toContain(`新娘属蛇、新郎属龙，三票宜、一票忌，综合为${tierOf(day)}。`);
+});
+
+it('「今日吉凶」示例的宜忌与当天撕页一致（1.37.0 起宜只列上吉、次吉）', () => {
+  const leaf = leafOf('2026-12-24');
+  const m = /<time datetime="2026-12-24">[^<]*<\/time>\s*<p>黄道吉日。宜([^，]+)，忌([^。]+)。<\/p>/.exec(page);
+  expect(m).not.toBeNull();
+  for (const x of m![1].split('、')) expect(leaf.yi).toContain(x);
+  for (const x of m![2].split('、')) expect(leaf.ji).toContain(x);
 });

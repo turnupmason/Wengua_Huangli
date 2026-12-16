@@ -187,7 +187,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           </li>
         ))}
       </ul>
-      {rest > 0 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => (setAll(true), keepOpened(id, true))}>再列其余 {rest} 部</button>}
+      {rest > 0 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => (setAll(true), keepOpened(id, true))}>展开其余 {rest} 部</button>}
     </>
   );
 }
@@ -233,7 +233,7 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">黄历上的宜忌、吉凶，大多出自这些书，这里可以读原文和白话讲解。不知从哪读起，看下面「先读这几篇」。</p>
+        <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书，这里可以读原文和白话讲解。不知从哪读起，看下面「先读这几篇」。')}</p>
         <SearchBox />
         {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
         {idx && <ContinueReading index={idx} />}
@@ -296,7 +296,6 @@ function Home({ ctx }: { ctx: Ctx }) {
       )}
       {/* 小白通读第三轮：只有在选日子理由里见过这部书的人才找，挪到书单后面 */}
       {lixue && <p className="pro-intro"><span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span></p>}
-      <Provenance />
     </div>
   );
 }
@@ -528,7 +527,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       <header className="dj-head">
         <h1>检索</h1>
         <SearchBox initial={q} />
-        {!ready?.total && <p className="dj-note">繁体、简体都能搜到。</p>}
+        {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
       {(hints.length > 0 || notes.length > 0) && (
         <p className="dj-hint">
@@ -625,7 +624,6 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           </>
         )}
       </Gate>
-      <Provenance />
     </div>
   );
 }
@@ -745,7 +743,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">照老黄历和古书里的老方法，替你算一件具体的事。在下面找到你想问的，点进去填一两项，就能看到白话结论。</p>
+        <p className="pro-intro">{tidy('照老黄历和古书里的老方法，替你算一件具体的事。在下面找到你想问的，点进去填一两项，就能看到白话结论。')}</p>
       </header>
       {TOOL_GROUPS.map((g) => {
         const list = TOOLS.filter((t) => t.group === g.id);
