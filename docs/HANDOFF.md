@@ -1,5 +1,10 @@
 # 交接（HANDOFF）
 
+## 2026-12-16 · 介绍页搬回本仓库出（claude/huangli-intro，基于主线 ec7460a）
+- PR #26 已合（ec7460a），线上 App `index-BWmM_7YH.js` 与本地按主线构建一致。
+- 介绍页 `/huangli/` 改由黄历 Worker 的 `dist/intro/` 出；上线顺序：先合本仓库（黄历 Worker 有了 `/intro/`，可经 `/huangli/app/intro/` 核对），再合原仓库分支 `claude/huangli-intro-forward`（worker.js 转发、删 `site/public/huangli/`）。反过来会让 `/huangli/` 打不开。
+- 本地 `wrangler dev` 已核：`/intro/` 200、`/intro/img/*.webp` 200、`/intro` 与 `/intro/index.html` 307 到 `/intro/`。不存在的图片回网页 200（单页应用兜底），与原先静态 404 不同。
+
 ## 2026-12-15 · 推算新增 12 项与介绍卡（claude/zhishi-quan，基于主线 6979c8e）
 - 逐书盘点知识点（共享笔记 zhishi-*.md），能单独成推算的做成工具，共 20 项；依据与取舍见 `docs/sources/tools/`。
 - 不做（理由）：造命四柱（遥格未定）、三元命宫（合婚已有）、金锁玉环、五音姓、斗首金精雷霆、测字、失物、本命禽星、太阳到山；六壬、奇门、八字排盘照创始人 2026-12-07 决定留给以后的软件。

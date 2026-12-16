@@ -8,7 +8,7 @@ import { tidy } from '../../tidy';
 import { useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, xiufang, zhiFa, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
-import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint } from '../toolKit';
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 const JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', 'XIAO_HAN', 'LI_CHUN'];
@@ -121,7 +121,7 @@ export default function XiufangTool() {
             })}
           </select>
         </label>
-        <Bad at={at('fang')}><label>要动工的方位
+        <Bad at={at('fang')}><label>要动工的方位<Hint>站在房子正中，看要动工的地方在哪个方向。只知道大概方向的，选「某某一整方」。</Hint>
           <select value={form.where === '中' ? '中' : form.fang} onChange={(e) => set({ fang: e.target.value, where: e.target.value === '中' ? '中' : form.where === '中' ? '' : form.where })}>
             <option value="">请选择</option>
             {FANG_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -133,13 +133,13 @@ export default function XiufangTool() {
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name })}>{p.name}</button>)}
           </p>
         )}
-        <Bad at={at('shan')}><label>房子坐山（可空）
+        <Bad at={at('shan')}><label>房子背靠哪一方（坐山，可空）<Hint>大门的正对面就是背靠的一方，门朝南的就是坐北。填了会多看屋前、屋后的讲究。</Hint>
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '' })}>
             <option value="">不知道</option>
             {[...SH24].map((s) => <option key={s} value={s}>坐{s}山（背{dirOf(s)}）</option>)}
           </select>
         </label></Bad>
-        <label>在屋子哪里（可空）
+        <label>动工的地方在房子前半边还是后半边（可空）<Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。</Hint>
           <select value={form.where} onChange={(e) => set({ where: e.target.value as Where, fang: e.target.value === '中' ? '中' : form.fang === '中' ? '' : form.fang })}>
             {WHERE.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>

@@ -4,7 +4,7 @@
 
 | 地址 | 是什么 | 由谁提供 |
 |---|---|---|
-| `https://wengualabs.com/huangli` | 黄历介绍页（静态） | 官网 Worker `wengualabs` 的 `site/public/huangli/` |
+| `https://wengualabs.com/huangli/`、`/huangli/img/*` | 黄历介绍页（静态） | 黄历 Worker 的 `dist/intro/`（`npm run build:site` 最后从本仓库 `site/huangli/` 复制），官网 Worker 把 `/huangli/`、`/huangli/img/*` 转成 `/intro/…` 交给它（创始人 2026-12-16「黄历的介绍不该在梅花易数的仓库里」）。改介绍页只改本仓库，合进主线即上线 |
 | `https://wengualabs.com/huangli/app/` | 黄历网页版（`apps/huangli` 构建产物，hash 路由 `#/today`、`#/pick`、`#/pro`、`#/dianji`） | 黄历 Worker `wengua-huangli`，由官网 Worker 转发 |
 | `https://wengualabs.com/huangli/api/*` | 黄历接口（`/api/almanac`、`/api/entitlement`、`/api/knowledge`） | 同上 |
 | `https://wengualabs.com/huangli/zeri/`、`/huangli/zeri/<事>`、`/huangli/zeri/sitemap.xml` | 按事看吉日专题页（2026-12-14，`server/zeri.ts`；Worker 按当天现算，边缘按日缓存一小时；繁体 `?lang=zh-Hant`） | 同上；官网 Worker 把 `/huangli/zeri*` 去掉 `/huangli` 转来，`robots.txt` 另列它的站点地图 |
@@ -33,7 +33,11 @@
 4. Supabase 回跳地址（R4）：原仓库 `site/README.md` 记 Redirect URLs 已有 `https://wengualabs.com/**`，已覆盖 `/huangli/app/`，不用再加；接入后登录时核对一次。
 5. **官网改动已做好**：原仓库分支 **`site/wengualabs-home`**（见第 3 节）。顺序：先完成上面第 1 步，再把这个分支合并进原仓库 main。
 
-## 1. 介绍页 `/huangli`（只加文件）
+## 1. 介绍页 `/huangli`
+
+> **2026-12-16 起介绍页由黄历 Worker 直接出**（见上表），原仓库 `site/public/huangli/` 已删、`site/worker.js` 只转发；下面是此前「复制文件进原仓库」的旧做法，留作记录。
+
+### 旧做法（2026-12-07 至 12-15）
 
 - 复制本仓库 `site/huangli/index.html` → 原仓库 `site/public/huangli/index.html`
 - 复制本仓库 `site/huangli/img/` 全部文件（today、pick、hunjia、kaiye、qiming、pro 六张截图各有简体与繁体 `-fan` 两版，共 12 张；以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。

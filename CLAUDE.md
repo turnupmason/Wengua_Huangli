@@ -11,7 +11,7 @@
 |---|---|---|
 | 问卦•黄历 客户端、黄历服务端（/api/almanac、/api/entitlement）、择日规则、历法口径、资料台账、测试、文档、发布记录 | **本仓库** | 在这里改 |
 | 原问卦 App（梅花易数、断语、问事录、卦册、收藏、应期回访、会员、原黄历入口） | `turnupmason/Wengua_Meihua`（apps/mobile） | **不在这里改，也不往那里推送**。创始人与另一会话在原仓库并行写断语 |
-| 官网 wengualabs.com（首页 WebWelcome.tsx、site/worker.js、site/public/） | `turnupmason/Wengua_Meihua`，**main 一推送就自动部署** | 本仓库交付可集成页面 `site/huangli/` 与精确接入说明 [docs/site/INTEGRATION.md](docs/site/INTEGRATION.md)；由创始人决定何时、由谁在原仓库单独分支接入 |
+| 官网 wengualabs.com（首页 WebWelcome.tsx、site/worker.js、site/public/） | `turnupmason/Wengua_Meihua`，**main 一推送就自动部署** | 黄历介绍页 `/huangli/` 由本仓库 `site/huangli/` 构建进黄历 Worker（`dist/intro/`），官网只转发，改介绍页只改本仓库（创始人 2026-12-16）；其余官网改动见 [docs/site/INTEGRATION.md](docs/site/INTEGRATION.md)，在原仓库单独分支做 |
 | 账号与会员（Supabase 项目、memberships、comp_members、RevenueCat） | 原项目共有 | 只读调用；接口与所有权见 [docs/decisions/0005-entitlement.md](docs/decisions/0005-entitlement.md) |
 
 迁移来源基线：`turnupmason/Wengua_Meihua@1549c7c13343c647136972716e0af8f31c414525`（2026-12-04）。逐项见 [docs/MIGRATION.md](docs/MIGRATION.md)。
