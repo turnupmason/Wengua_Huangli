@@ -2,7 +2,7 @@
  * 推算「大门与水路方位」：表由 docs/sources/data/B091-xfs-*.json 生成（生成脚本自检过书页定例）；这里核书中正反例与几条不变式。
  */
 import { describe, expect, it } from 'vitest';
-import { menshui, jianOptions, guaOf } from '../src/domain/menshui';
+import { menshui, jianOptions, guaOf, menMain } from '../src/domain/menshui';
 
 describe('大门与水路方位', () => {
   it('辅星卦（向上起辅）：艮山坤向午壬寅戌水是贪狼，吉；浦江张宅甲山庚向戌乾水是禄存，凶', () => {
@@ -45,6 +45,17 @@ describe('大门与水路方位', () => {
     const c = menshui('庚');
     expect(c.wugui.linmen).toBe(true);
     expect(c.wugui.needLong).toBe('巽辛');
+  });
+  it('页面主说：黄泉取点名最多的；八煞按纳甲；吉水去掉相冲的', () => {
+    expect(menMain(menshui('子'))).toEqual({ hq: ['巽', '坤'], sha: ['辰', '戌'], good: [...'壬子癸寅甲乙午申乾'] });
+    expect(menMain(menshui('乾')).hq).toEqual(['辰', '巳']);
+    expect(menMain(menshui('辰')).hq).toEqual(['坤', '乾']); // 两说各一，并列
+    expect(menMain(menshui('壬')).hq).toEqual(['巽']); // 卷八「黄泉宜巽」不算
+    for (const s of '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥') {
+      const m = menMain(menshui(s));
+      expect(m.hq.length * m.sha.length * m.good.length).toBeGreaterThan(0);
+      expect(m.good.some((c) => m.hq.includes(c) || m.sha.includes(c))).toBe(false);
+    }
   });
   it('坐山不对就报错', () => expect(() => menshui('东')).toThrow());
 });

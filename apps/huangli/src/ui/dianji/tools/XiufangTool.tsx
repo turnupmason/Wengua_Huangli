@@ -1,13 +1,16 @@
 /**
  * 推算「修房动土方位」：某年（立春换年）、某月，各方落了哪些年神月神；要动的一方按《协纪辨方书》卷三十三分四档，
  * 卷三十四编者按与他书不同处并列。逻辑在 domain/xiufang.ts。
+ * 页面（创始人 2026-12-16 小白看得懂）：先答「要动的这一方能不能动」，再一张房子平面九宫格（可以动／有煞要化解／不宜动／吉方），
+ * 二十四山总表、各书异说、出游日、制法都收进「展开」。
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy } from '../../tidy';
 import { useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
-import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, xiufang, zhiFa, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
+import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
+import { Answer, Basis, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint } from '../toolKit';
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
@@ -51,6 +54,36 @@ const FANG_OPTIONS: [string, string][] = [
 const WHERE: [Where, string][] = [['', '不分，或不知道'], ['后', '屋后（修山）'], ['前', '屋前（修向）'], ['中', '屋中（修中宫）']];
 
 type F = { y: string; m: string; shan: string; place: string; fang: string; where: Where };
+
+/** 四档在页面上怎么叫：绿＝能动，灰＝有煞要先化解，红＝不宜动。 */
+const WORD: Record<Grade, { tone: Tone; tag: string; head: string }> = {
+  ji: { tone: 'ji', tag: '吉方', head: '吉方，可以动' },
+  kong: { tone: 'ji', tag: '可以动', head: '可以动' },
+  zhi: { tone: 'ping', tag: '有煞', head: '有煞，先化解再动' },
+  bu: { tone: 'xiong', tag: '不宜动', head: '不宜动' },
+};
+const ORDER: Grade[] = ['ji', 'kong', 'zhi', 'bu'];
+const worst = (gs: Grade[]) => gs.reduce<Grade>((a, b) => (ORDER.indexOf(b) > ORDER.indexOf(a) ? b : a), 'ji');
+/** 三山在一方里偏哪边（同 answer.tsx PlanGrid）。 */
+const SIDE: Record<string, [string, string]> = { 北: ['偏西', '偏东'], 东北: ['偏北', '偏东'], 东: ['偏北', '偏南'], 东南: ['偏东', '偏南'], 南: ['偏东', '偏西'], 西南: ['偏南', '偏西'], 西: ['偏南', '偏北'], 西北: ['偏西', '偏北'] };
+const fangName = (s: string) => {
+  const i = SH24.indexOf(s) % 3;
+  const d = dirOf(s);
+  return i === 1 ? `正${d}` : `${d}${SIDE[d][i ? 1 : 0]}`;
+};
+/** 几个常见神煞一句白话；其余只说是凶神、吉神。 */
+const SAN = '三煞之一，一年里最凶的方向';
+const YSAN = '月三煞，这个月最凶的方向';
+const GLOSS: Record<string, string> = {
+  岁破: '正对太岁，书上最忌动土', 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神，旧说怕冲小孩',
+  劫煞: SAN, 灾煞: SAN, 岁煞: SAN, 月劫煞: YSAN, 月灾煞: YSAN, 月煞: YSAN, 月破: '正对这个月', 伏兵: '跟着三煞的凶神', 大祸: '跟着三煞的凶神',
+};
+const why = (items: Item[], g: Grade) => {
+  if (g === 'kong') return '没有吉神，也没有凶神';
+  const xs = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
+  const say = xs.slice(0, 2).map((n) => `${n}（${GLOSS[n] ?? (g === 'ji' ? '吉神' : '凶神')}）`).join('、');
+  return `这里有${say}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}`;
+};
 
 export default function XiufangTool() {
   const [now] = useState(() => nowYm(nowParts().date));
@@ -107,7 +140,7 @@ export default function XiufangTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="修房、动土、装修前，看这一年（这个月）房子哪一方书上说能动、哪一方不宜动。年份按立春换年。"
-        note="方位以房子正中为准，用罗盘量；只列古书上的说法，各书不同的并列。要化解煞方，请当地择日先生实地看。"
+        note="方位以房子正中为准，用手机指南针量。主要按官修的《协纪辨方书》，其他书不同的说法收在结果的「展开」里。"
       >
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => set({ y: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
@@ -147,109 +180,149 @@ export default function XiufangTool() {
       </Form>
       <Live say={res ? '方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res && ran && (
-          <>
-            <Spend key={JSON.stringify(ran)} input={ran} />
-            <p className="dj-lead">{tidy(`${res.y}年是${res.gz}年（从立春算起，${res.yuan}）${span ? `；${MON[res.m! - 1]}从${cn(span.a)}${span.jie}到${cn(span.b)}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
-            <p className="dj-lead">{tidy('先说几个词：一圈分二十四份叫二十四山，每三山合成一方，叫一「宫」；屋子正中叫「中宫」。房子背靠的一方叫「坐山」，门前朝的一方叫「向」。')}</p>
+        {res && ran && (() => {
+          const thisY = res.y === now.y;
+          const when = `${thisY ? '今年' : `${res.y}年`}${res.m ? MON[res.m - 1] : ''}`;
+          const name = isZhong && !res.picks.length ? '房子正中' : GONG.includes(ran.fang as never) ? `${GONG_DIR[GONG.indexOf(ran.fang as never)]}边` : fangName(ran.fang);
+          const extraG = ran.where === '前' || ran.where === '后' ? res.extra.map((e) => e.grade) : [];
+          const all = worst([...res.picks.map((p) => p.grade), ...(isZhong && res.zhongGrade ? [res.zhongGrade] : []), ...extraG]);
+          const mixed = new Set(res.picks.map((p) => p.grade)).size > 1;
+          const w = WORD[all];
+          const items = new Map(res.rows.flatMap((r) => r.shans.map((s) => [s.shan, s.items] as const)));
+          const zg = isZhong && res.zhongGrade ? res.zhongGrade : gradeOf(res.zhong);
+          const say = {
+            bu: `老书说这一方${when}不能动土、不能修。急着修的，先修下面图上标绿的地方，这一方等${res.m ? '别的月份' : '明年'}再动。`,
+            zhi: '这一方有凶神（书上叫「煞」）。老书说要请择日先生挑日子、做化解后才可以动，不要自己贸然动。',
+            kong: `这一方${when}没有吉神也没有凶神，老书说挑个好日子就可以动。`,
+            ji: `这一方${when}有吉神照到，老书说宜修造，挑个好日子就可以动。`,
+          }[all];
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone={w.tone}
+                head={tidy(`${name}${when}：${w.head}`)}
+                say={tidy(`${say}${mixed ? '这一方三段说法不一样，看下面逐段。' : ''}`)}
+                rows={[
+                  ...res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade))}</small></>]),
+                  ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>按房子朝向另看，原因见下面「这一方为什么这样说」</small></>] as [ReactNode, ReactNode]] : []),
+                  ['看的时间', <>{tidy(`${res.y}年${span ? `${MON[res.m! - 1]}（${cn(span.a)}到${cn(span.b)}）` : '全年'}`)}<small>{span ? '月份按节气分，不是农历初一起' : '年份从立春算起'}</small></>],
+                ]}
+              />
+              <Todo
+                items={[
+                  { bu: '这一方先别动；要修，先修下面图上标绿的方位。', zhi: '要动这一方，先请当地择日先生看看怎么化解、哪天动。', kong: '这一方可以动，挑个好日子开工。', ji: '这一方可以动，挑个好日子开工。' }[all],
+                  <>{tidy('哪天动土，到选日子里挑：')}<a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去选日子 › 破土动工</a></>,
+                  '方位从房子正中量：站在屋子中间，用手机指南针看要动的地方在哪个方向。',
+                ]}
+              />
+              <section>
+                <h3 className="dj-h">{tidy(`${when}屋里各方位能不能动`)}</h3>
+                <PlanGrid
+                  caption={`${when}各方位能不能动`}
+                  center={<>房子正中<br /><Tag tone={WORD[zg].tone}>{WORD[zg].tag}</Tag></>}
+                  spot={(c) => { const g = gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag }; }}
+                />
+                <p className="pro-why">{tidy(`吉方：有吉神，书上说宜修；可以动：没有吉凶神，挑好日子就行；有煞：要请先生化解后才动；不宜动：这段时间别动。${res.m ? '图上把全年和这个月合在一起看。' : ''}`)}</p>
+              </section>
 
-            <h3 className="dj-h">要动的这一方</h3>
-            <p className="dj-lead">{tidy('按《协纪辨方书》卷三十三「论修方」分四档：书上说不宜动的、有煞要制化后才可修的、没有吉凶神的「空利方」、有吉神的吉方。')}</p>
-            <ul className="dj-list">
-              {res.picks.map((p) => (
-                <li key={p.shan}>
-                  <strong>{shanSay(p.shan)}：{GRADE_SAY[p.grade]}。</strong>
-                  {(['bu', 'zhi', 'xiao', 'ji'] as const).map((k) => {
-                    const xs = p.items.filter((i) => i.kind === k);
-                    return xs.length ? <span key={k}>{tidy(` ${KIND[k]}：${names(xs)}。`)}</span> : null;
-                  })}
-                </li>
-              ))}
-              {isZhong && res.zhongGrade && (
-                <li>
-                  <strong>中宫（屋子正中）：{GRADE_SAY[res.zhongGrade]}。</strong>
-                  {res.zhong.length ? tidy(` 这里落了：${names(res.zhong)}。`) : ''}
-                </li>
-              )}
-              {res.extra.map((e) => <li key={e.text}>{tidy(`${e.text}。`)}</li>)}
-            </ul>
-            {allPick.some((i) => i.kind === 'zhi') && (
-              <>
-                <p className="dj-lead">{tidy('书上说的制法（只是书上的说法）：')}</p>
+              <More title="这一方为什么这样说">
+                <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。这里按官修的《协纪辨方书》分四档：不宜动、有煞要化解、可以动（书上叫「空利方」）、吉方。')}</p>
+                <p>{tidy(`${res.y}年是${res.gz}年（从立春算起，${res.yuan}）${span ? `；${MON[res.m! - 1]}从${cn(span.a)}${span.jie}到${cn(span.b)}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
                 <ul className="dj-list">
-                  {[...new Set(allPick.filter((i) => i.kind === 'zhi' && zhiFa(i.name)).map((i) => i.name.replace(/（.*$/, '')))].map((n) => <li key={n}>{tidy(`${n}：${zhiFa(n)}。`)}</li>)}
+                  {res.picks.map((p) => (
+                    <li key={p.shan}>
+                      <strong>{tidy(`${fangName(p.shan)}（${p.shan}山）：${GRADE_SAY[p.grade]}。`)}</strong>
+                      {(['bu', 'zhi', 'xiao', 'ji'] as const).map((k) => {
+                        const xs = p.items.filter((i) => i.kind === k);
+                        return xs.length ? <span key={k}>{tidy(` ${KIND[k]}：${names(xs)}。`)}</span> : null;
+                      })}
+                    </li>
+                  ))}
+                  {isZhong && res.zhongGrade && (
+                    <li>
+                      <strong>房子正中（中宫）：{GRADE_SAY[res.zhongGrade]}。</strong>
+                      {res.zhong.length ? tidy(` 这里落了：${names(res.zhong)}。`) : ''}
+                    </li>
+                  )}
+                  {res.extra.map((e) => <li key={e.text}>{tidy(`${e.text}。`)}</li>)}
                 </ul>
-                <p className="pro-why">制化要按年、月、日、时四柱和主人生年配合，书上说法多而细，请择日先生实地看后定，不要自己照着做。</p>
-              </>
-            )}
-            {!ran.shan && <p className="pro-why">没填坐山：屋前、屋后、屋中另有讲究（坐山逢年克、向上逢太岁等），填了坐山会一并列出。</p>}
+                {(ran.where === '前' || ran.where === '后') && <p>{tidy('房子背靠的一方叫「坐山」，门前朝的一方叫「向」。古书说在屋后动工算「修山」，在屋前动工算「修向」，各有要避的神。')}</p>}
+                {!ran.shan && <p>{tidy('没填房子背靠哪一方：屋前、屋后、屋中另有讲究，填了会一并列出。')}</p>}
+              </More>
 
-            {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/)) && (
-              <>
-                <h3 className="dj-h">书里前后说法不同</h3>
-                <p className="dj-lead">{tidy('《协纪辨方书》卷三十三照录了《选择宗镜》的说法，卷三十四编者又加了按语，两处不全一样，并列如下：')}</p>
-                {has(/戊己/) && <p className="pro-why">{tidy('戊己煞（都天）：《选择宗镜》说戊己方必不可修。编者按说戊己煞本是误传，不必忌。')}</p>}
-                {has(/大月建/) && <p className="pro-why">{tidy(`大月建：《选择宗镜》说大月建所到一方必不可修。编者按说只有它「还位」（回到月建本宫）、带戊己或五黄、或飞入中宫时才要避${ue ? `；这个月${huanwei ? '正是还位' : '不是还位'}` : ''}。`)}</p>}
-                {has(/小月建/) && <p className="pro-why">{tidy('小月建（小儿煞）：《选择宗镜》说必不可修，指家里有小孩怕犯。编者按认为这是没有根据的说法。')}</p>}
-                {has(/丙丁独火|月游火/) && <p className="pro-why">{tidy('丙丁独火、月游火：《选择宗镜》说有制才可修。编者按说只有和年独火或飞大煞落在同一宫时才要紧，单独到方不必忌。')}</p>}
-                {has(/太岁/) && <p className="pro-why">{tidy('太岁：《选择宗镜》说太岁方带戊己、打头火、金神时必不可修，否则要吉星同到才可修。编者按说兴造之事能缓就缓，不如不动太岁方。')}</p>}
-              </>
-            )}
-
-            {res.other.length > 0 && (
-              <>
-                <h3 className="dj-h">其他书的说法</h3>
-                <p className="dj-lead">{tidy('《永宁通书》《鳌头通书》《选择求真》《永吉通书》里同名的神，这一年（这个月）有的落在别处。只列和《协纪辨方书》不同的，并列给你看：')}</p>
-                {res.other.filter((o) => o.hit).map((o) => (
-                  <p key={o.book + o.name} className="pro-why">{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》推在${placeSay(o.ours, o.yue)}。这一条和你要动的方位有关。`)}</p>
-                ))}
-                {res.other.some((o) => !o.hit) && (
+              {allPick.some((i) => i.kind === 'zhi') && (
+                <More title="书上说的化解办法（要请先生看）">
+                  <p>{tidy('「化解」书上叫「制化」：用吉星、吉日去压住凶神。下面只是书上的说法，要按年、月、日、时和主人生年配合，请择日先生实地看后定，不要自己照着做。')}</p>
                   <ul className="dj-list">
-                    {res.other.filter((o) => !o.hit).map((o) => <li key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}（《协纪辨方书》在${placeSay(o.ours, o.yue)}）。`)}</li>)}
+                    {[...new Set(allPick.filter((i) => i.kind === 'zhi' && zhiFa(i.name)).map((i) => i.name.replace(/（.*$/, '')))].map((n) => <li key={n}>{tidy(`${n}：${zhiFa(n)}。`)}</li>)}
                   </ul>
-                )}
-                <p className="pro-why">民间通书与官修的《协纪辨方书》不合时，这里以《协纪辨方书》排四档，通书的说法只列出来供参考。</p>
-              </>
-            )}
+                </More>
+              )}
 
-            {ue && span && (
-              <>
-                <h3 className="dj-h">本月（{MON[res.m! - 1]}）</h3>
-                <p className="dj-lead">{tidy('月家的神每个月换地方，有的按一宫（三山）走，叫「飞宫」。')}</p>
-                <ul className="dj-list">
-                  <li>{tidy(`吉方：天道在${ue.天道}方，天德在${shanSay(ue.天德)}，月德在${shanSay(ue.月德)}。书说这几方宜修造、宜向。`)}</li>
-                  <li>{tidy(`紫白吉星：一白到${gongSay(ue.月紫白_一白)}，六白到${gongSay(ue.月紫白_六白)}，八白到${gongSay(ue.月紫白_八白)}，九紫到${gongSay(ue.月紫白_九紫)}。`)}</li>
-                  <li>{tidy(`月破在${shanSay(ue.月破)}；月三煞在${[ue.劫煞, ue.灾煞, ue.月煞].map(shanSay).join('、')}。`)}</li>
-                  <li>{tidy(`大月建到${gongSay(ue.大月建)}，小月建（小儿煞）到${gongSay(ue.小月建)}。`)}</li>
-                  <li>{tidy(`飞天官符到${gongSay(ue.天官符)}，飞地官符到${gongSay(ue.地官符)}，飞大煞（月打头火）到${gongSay(ue.飞大煞)}。`)}</li>
-                  <li>{tidy(`丙丁独火到${ue.丙丁独火.split('/').map(gongSay).join('、')}，月游火到${gongSay(ue.月游火)}。`)}</li>
-                </ul>
-                <p className="dj-lead">{tidy(`出游日：书说太岁以下的神煞逢下面这些日子出游，出游那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouDays.map(([d, g, f]) => `${cn(d)}${g}（游${f === '中' ? '中宫' : `${f}方`}）`).join('、') : '没有'}。`)}</p>
-              </>
-            )}
-            {!ue && <p className="pro-why">{tidy(`出游日：书说太岁以下的神煞逢${CHUYOU.map(([f, d]) => `${d[0]}起五日游${f === '中' ? '中宫' : `${f}方`}`).join('，')}，出游那一方仍忌，其余各方可以一起开工。选了月份会列出具体日子。`)}</p>}
+              {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/) || res.other.length > 0) && (
+                <More title="各部古书说法不同的地方">
+                  <p>{tidy('上面的结论按官修的《协纪辨方书》排；民间通书和它不合的，列在这里供参考。')}</p>
+                  {has(/戊己/) && <p>{tidy('戊己煞（都天）：《选择宗镜》说戊己方必不可修；《协纪辨方书》编者说这本是误传，不必忌。')}</p>}
+                  {has(/大月建/) && <p>{tidy(`大月建：《选择宗镜》说所到一方必不可修；《协纪辨方书》编者说只有它回到本宫（叫「还位」）、带戊己或五黄、或飞入正中时才要避${ue ? `；这个月${huanwei ? '正是还位' : '不是还位'}` : ''}。`)}</p>}
+                  {has(/小月建/) && <p>{tidy('小月建（小儿煞）：《选择宗镜》说必不可修，指家里有小孩怕犯；《协纪辨方书》编者认为没有根据。')}</p>}
+                  {has(/丙丁独火|月游火/) && <p>{tidy('丙丁独火、月游火：《选择宗镜》说有制才可修；《协纪辨方书》编者说只有和年独火或飞大煞落在同一方时才要紧。')}</p>}
+                  {has(/太岁/) && <p>{tidy('太岁：《选择宗镜》说太岁方带戊己、打头火、金神时必不可修，否则要吉星同到才可修；《协纪辨方书》编者说兴造能缓就缓，不如不动太岁方。')}</p>}
+                  {res.other.filter((o) => o.hit).map((o) => (
+                    <p key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》推在${placeSay(o.ours, o.yue)}。这一条和你要动的方位有关。`)}</p>
+                  ))}
+                  {res.other.some((o) => !o.hit) && (
+                    <ul className="dj-list">
+                      {res.other.filter((o) => !o.hit).map((o) => <li key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}（《协纪辨方书》在${placeSay(o.ours, o.yue)}）。`)}</li>)}
+                    </ul>
+                  )}
+                </More>
+              )}
 
-            <h3 className="dj-h">{res.y}年各方{ue ? '与本月' : ''}</h3>
-            <p className="dj-lead">{tidy(`今年（${res.gz}年）二十四山各落了哪些神，按八方排。主要依《协纪辨方书》卷三推法，并与卷十四至十九年表对照过。`)}</p>
-            <div className="dj-table">
-              <table>
-                <thead><tr><th>方位</th><th>今年</th>{ue && <th>本月</th>}</tr></thead>
-                <tbody>
-                  {res.rows.flatMap((r) => r.shans.map((s, i) => (
-                    <tr key={s.shan}>
-                      <td>{i === 1 ? `${r.dir}·` : ''}{s.shan}山</td>
-                      <td>{short(nianOnly(s.items))}</td>
-                      {ue && <td>{short(yueOnly(s.items))}</td>}
-                    </tr>
-                  )))}
-                  <tr><td>中宫</td><td>{short(nianOnly(res.zhong))}</td>{ue && <td>{short(yueOnly(res.zhong))}</td>}</tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="pro-why">{tidy(`年紫白：今年一白到${gongSay(res.zibai.一白)}，六白到${gongSay(res.zibai.六白)}，八白到${gongSay(res.zibai.八白)}，九紫到${gongSay(res.zibai.九紫)}，书说这几方修造吉；五黄到${gongSay(res.zibai.五黄)}。`)}</p>
-            {res.nianKe && <p className="pro-why">{tidy(res.nianKe.ke ? `坐${res.nianKe.shan}山今年逢年克山家（纳音克山运），书说开山、修山要避开或用年月日纳音去制。` : res.nianKe.dongzhi ? `坐${res.nianKe.shan}山冬至后到立春前逢年克山家。` : `坐${res.nianKe.shan}山今年不逢年克山家。`)}</p>}
-          </>
-        )}
+              {ue && span ? (
+                <More title={`${MON[res.m! - 1]}各方的神和「出游日」`}>
+                  <p>{tidy('月里的神每个月换地方，有的一走就是一整方（书上叫「飞宫」）。')}</p>
+                  <ul className="dj-list">
+                    <li>{tidy(`吉方：天道在${ue.天道}方，天德在${shanSay(ue.天德)}，月德在${shanSay(ue.月德)}。书说这几方宜修造。`)}</li>
+                    <li>{tidy(`紫白吉星：一白到${gongSay(ue.月紫白_一白)}，六白到${gongSay(ue.月紫白_六白)}，八白到${gongSay(ue.月紫白_八白)}，九紫到${gongSay(ue.月紫白_九紫)}。`)}</li>
+                    <li>{tidy(`月破在${shanSay(ue.月破)}；月三煞在${[ue.劫煞, ue.灾煞, ue.月煞].map(shanSay).join('、')}。`)}</li>
+                    <li>{tidy(`大月建到${gongSay(ue.大月建)}，小月建（小儿煞）到${gongSay(ue.小月建)}。`)}</li>
+                    <li>{tidy(`飞天官符到${gongSay(ue.天官符)}，飞地官符到${gongSay(ue.地官符)}，飞大煞（月打头火）到${gongSay(ue.飞大煞)}。`)}</li>
+                    <li>{tidy(`丙丁独火到${ue.丙丁独火.split('/').map(gongSay).join('、')}，月游火到${gongSay(ue.月游火)}。`)}</li>
+                  </ul>
+                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouDays.map(([d, g, f]) => `${cn(d)}${g}（游${f === '中' ? '正中' : `${f}方`}）`).join('、') : '没有'}。`)}</p>
+                </More>
+              ) : (
+                <More title="「出游日」：哪些日子神不在家">
+                  <p>{tidy(`书说太岁以下的神逢${CHUYOU.map(([f, d]) => `${d[0]}起五天游${f === '中' ? '正中' : `${f}方`}`).join('，')}；游到的那一方仍忌，其余各方可以一起开工。选了月份会列出具体日子。`)}</p>
+                </More>
+              )}
+
+              <More title={`${res.y}年二十四个细方位总表`}>
+                <p>{tidy('古书把一圈方向分成二十四份（叫「二十四山」），每三份合成一方（叫一「宫」）；屋子正中叫「中宫」。下面逐份列今年落了哪些神。')}</p>
+                <div className="dj-table">
+                  <table>
+                    <thead><tr><th>方位</th><th>今年</th>{ue && <th>本月</th>}</tr></thead>
+                    <tbody>
+                      {res.rows.flatMap((r) => r.shans.map((s, i) => (
+                        <tr key={s.shan}>
+                          <td>{i === 1 ? `${r.dir}·` : ''}{s.shan}山</td>
+                          <td>{short(nianOnly(s.items))}</td>
+                          {ue && <td>{short(yueOnly(s.items))}</td>}
+                        </tr>
+                      )))}
+                      <tr><td>中宫</td><td>{short(nianOnly(res.zhong))}</td>{ue && <td>{short(yueOnly(res.zhong))}</td>}</tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>{tidy(`年紫白（九颗星每年轮到各方）：今年一白到${gongSay(res.zibai.一白)}，六白到${gongSay(res.zibai.六白)}，八白到${gongSay(res.zibai.八白)}，九紫到${gongSay(res.zibai.九紫)}，书说这几方修造吉；五黄到${gongSay(res.zibai.五黄)}，是凶星。`)}</p>
+                {res.nianKe && <p>{tidy(res.nianKe.ke ? `坐${res.nianKe.shan}山今年逢年克山家（今年的五行克这个坐向），书说屋后修造要避开或请先生化解。` : res.nianKe.dongzhi ? `坐${res.nianKe.shan}山冬至后到立春前逢年克山家（那段时间的五行克这个坐向）。` : `坐${res.nianKe.shan}山今年不逢年克山家。`)}</p>}
+              </More>
+              <Basis>{tidy('出处：《协纪辨方书》《选择宗镜》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。仅作文化参考；方位要从房子正中实地量，化解和动工的日子请当地择日先生定。')}</Basis>
+            </>
+          );
+        })()}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
  * 神诞与斋日：《玉匣记》圣诞（刻本校过的条目）、准提十斋大小月、北斗下降两说、《道门定制》庚申与月晦、《臞仙》益筭与延生醮。
  */
 import { describe, expect, it } from 'vitest';
-import { findShen, shendanDay, shendanMonth, zhaiDays } from '../src/domain/shendan';
+import { findShen, nextDays, shendanDay, shendanMonth, zhaiDays } from '../src/domain/shendan';
 import { SHENDAN, YANSHENG } from '../src/domain/shendanData';
 
 describe('神诞与斋日', () => {
@@ -62,6 +62,13 @@ describe('神诞与斋日', () => {
     expect(r[0].date).toBe('2026-04-06');
     expect(findShen('地藏王菩萨圣诞', 2026)[0]).toMatchObject({ m: 7, d: 30, date: null });
     expect(findShen('  ', 2026)).toEqual([]);
+  });
+  it('往后找有神诞或斋日的日子：正月初一之后第一个是初三孙真人，不含当天', () => {
+    const r = nextDays('2026-02-17', 4);
+    expect(r).toHaveLength(4);
+    expect(r[0].lunar).toMatchObject({ m: 1, d: 3 });
+    expect(r.every((x) => x.shen.length > 0 || x.zhai)).toBe(true);
+    expect(nextDays('2099-12-31', 3)).toEqual([]);
   });
   it('不在范围报错', () => expect(() => shendanDay('2100-01-01')).toThrow());
 });

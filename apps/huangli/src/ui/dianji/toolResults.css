@@ -7,7 +7,7 @@
   color: var(--mo);
   font: var(--fs-md)/1.65 var(--sn);
 }
-.dj-tool .dj-count {
+.dj-tool .dj-charcount {
   display: block;
   text-align: end;
   color: var(--mo-3);
@@ -23,3 +23,60 @@
   padding-block: 10px;
   cursor: pointer;
 }
+
+/* ===== 推算结果统一版式（2026-12-16，answer.tsx） ===== */
+.dj-tool .dj-result > * + * { margin-top: 18px; }
+.dj-ans { margin: 0; padding: 18px 20px 16px; border-radius: 14px; border: 1px solid var(--rule-2); border-inline-start: 4px solid var(--jin); background: var(--card); }
+.dj-ans.is-ji { border-inline-start-color: var(--ji); }
+.dj-ans.is-xiong { border-inline-start-color: var(--xiong); }
+.dj-ans-head { margin: 0; font: 600 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); text-wrap: balance; }
+.dj-ans-say { margin: 8px 0 0; max-width: 40em; font: var(--fs-lg)/1.75 var(--sn); color: var(--mo); }
+.dj-ans-rows { margin: 14px 0 0; }
+.dj-ans-rows > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.dj-ans-rows dt { font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.dj-ans-rows dd { margin: 0; font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.dj-ans-rows dd small { display: block; font-weight: 400; color: var(--mo-2); }
+.dj-todo h3 { margin: 0 0 6px; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.dj-todo ul { margin: 0; padding-inline-start: 1.2em; }
+.dj-todo li { margin: 4px 0; max-width: 40em; font: var(--fs-md)/1.75 var(--sn); color: var(--mo); }
+.dj-t2 { display: inline-block; padding: 1px 8px; border-radius: 6px; font: 600 var(--fs-sm)/1.6 var(--sn); white-space: nowrap; }
+.dj-t2.is-ji { background: var(--ji-bg); color: var(--ji); }
+.dj-t2.is-xiong { background: var(--xiong-bg); color: var(--xiong); }
+.dj-t2.is-ping { border: 1px solid var(--rule-2); color: var(--mo-2); }
+.dj-tt { list-style: none; margin: 0; padding: 0; }
+.dj-tt li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
+.dj-tt li:last-child { border-bottom: 1px solid var(--rule); }
+.dj-tt li .dj-t2 { justify-self: start; }
+.dj-tt b { font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.dj-tt small { display: block; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.dj-more2 { border-top: 1px solid var(--rule); }
+.dj-more2:last-of-type { border-bottom: 1px solid var(--rule); }
+.dj-more2 + .dj-more2 { margin-top: 0 !important; }
+.dj-more2 > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.dj-more2 > summary::-webkit-details-marker { display: none; }
+.dj-more2 > summary::after { content: '展开'; margin-inline-start: auto; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
+.dj-more2[open] > summary::after { content: '收起'; }
+.dj-more2 > summary:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
+.dj-more2-body { padding: 0 0 16px; max-width: 44em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
+.dj-more2-body > :first-child { margin-top: 0; }
+.dj-more2-body p { margin: 8px 0 0; }
+.dj-more2-body h4 { margin: 14px 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.dj-basis { margin: 14px 0 0; font: var(--fs-sm)/1.65 var(--sn); color: var(--mo-3, var(--mo-2)); }
+
+/* ===== 推算表单：一列、框一样高、选了以后不跳（2026-12-16） ===== */
+.app .dj-tool .pro-form { grid-template-columns: minmax(0, 34rem); }
+.app .dj-tool .pro-form label { align-content: start; }
+.app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
+.app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
+@media print { .dj-more2 > summary::after { content: none; } }
+/* 房子平面九宫格（answer.tsx PlanGrid） */
+.dj-plan9 { margin: 0; }
+.dj-plan9-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dj-plan9-grid > div { display: grid; align-content: start; gap: 4px; min-height: 7.5em; padding: 8px 8px 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); }
+.dj-plan9-grid > div > b { font: 600 var(--fs-md)/1.4 var(--hd); color: var(--mo); }
+.dj-plan9-grid > div > span { display: flex; align-items: center; justify-content: space-between; gap: 4px; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
+.dj-plan9-grid > div > span i { font-style: normal; }
+.dj-plan9-grid > div > span .dj-t2 { padding: 0 5px; font-size: var(--fs-xs); }
+.dj-plan9-grid .dj-plan9-c { place-content: center; text-align: center; background: var(--leaf); border-style: dashed; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+.dj-plan9 figcaption { margin-top: 8px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+@media (min-width: 681px) { .dj-plan9-grid { max-width: 34rem; } .dj-plan9-grid > div > span { font-size: var(--fs-sm); } }

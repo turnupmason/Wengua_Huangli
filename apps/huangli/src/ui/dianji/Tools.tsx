@@ -27,7 +27,8 @@ import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
-import { menshui, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
+import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
+import { Answer, Basis, GONG8, More, PlanGrid, Todo } from './answer';
 import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Explain, Hint, CHAO_HINT, JIAN_HINT } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
@@ -101,7 +102,7 @@ function JiaquCount({ span: [from, to], couple, zhu, onCount }: { span: [string,
     return () => void (on = false);
   }, [from, to, coupleKey(couple), zhuKey(zhu), free]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!n) return null;
-  return <span className="dj-count">（选日子里这段{n[0] ? `好日子 ${n[0]} 天` : '没有次吉以上的好日子'}{n[1] ? `，另 ${n[1]} 天「平」可考虑` : ''}）</span>;
+  return <span className="dj-hun-count">（选日子里这段{n[0] ? `好日子 ${n[0]} 天` : '没有次吉以上的好日子'}{n[1] ? `，另 ${n[1]} 天「平」可考虑` : ''}）</span>;
 }
 
 /** 选日子婚嫁里最近的一天次吉以上（fix16 E-26）。 */
@@ -260,16 +261,12 @@ function HehunTool() {
         {hasJia && <p className="dj-share pro-wide"><button type="button" onClick={() => set(jiaFill)}>用我家的生日</button></p>}
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
         <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
-        {/* 第七轮 C6：立春当天出生的提醒，和「我家」同一句 */}
         <BadTime t={form.mt} />
-        {isLichunDay(form.md) && !form.mt && <small className="alm-jia-small pro-wide" role="note">{LICHUN_NOTE('男方')}</small>}
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
-        {isLichunDay(form.fd) && !form.ft && <small className="alm-jia-small pro-wide" role="note">{LICHUN_NOTE('女方')}</small>}
         <BadTime t={form.ft} />
         <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
-        {(form.mt >= '23:00' || form.ft >= '23:00') && <p className="dj-lead pro-wide">23 点以后出生的（夜里的子时），各家算法不同：有的算作第二天，有的仍算当天。这里日柱按当天、时辰按子时算。</p>}
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
         <details className="alm-elders pro-wide" open={form.noWengGu || form.noFumu}>
           <summary>家里长辈的情况（选填）</summary>
@@ -309,6 +306,9 @@ function HehunTool() {
               </h3>
               {/* fix16 E-21：两人生日一样多半是填错了，先问一句，照常算 */}
               {ran.md === ran.fd && <p className="alm-state">男方、女方填的出生日期一样（{ran.md}），请看看是不是填错了；确实同一天生的，下面照常算。</p>}
+              {/* 第七轮 C6：立春当天出生的提醒，和「我家」同一句；2026-12-16 从表单挪到结果上面（表单里一填就冒出来，下面整块跳） */}
+              {([['男方', ran.md, ran.mt], ['女方', ran.fd, ran.ft]] as const).map(([w, d, t]) => isLichunDay(d) && !t && <p key={w} className="dj-scope">{LICHUN_NOTE(w)}</p>)}
+              {(ran.mt >= '23:00' || ran.ft >= '23:00') && <p className="dj-scope">23 点以后出生的（夜里的子时），各家算法不同：有的算作第二天，有的仍算当天。这里日柱按当天、时辰按子时算。</p>}
               {incompleteBirth(res) && <p className="dj-scope">{incompleteBirth(res)}</p>}
               <p className="dj-lead">{res.summary}</p>
               <p className="dj-lead">这些都是老辈的合婚方法，只作参考；已经结婚或决定要结婚的，看看就好，不必因此改主意。</p>
@@ -574,7 +574,7 @@ function DreamTool() {
   return (
     <div className="dj-tool">
       <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={!!ran && ran !== text.trim()} lead="用中文写下梦里的人、物和感受。比如「梦见一条蛇在水里，我坐船过河」。">
-        <Bad at={at('text')}><label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /><span className="dj-count">{text.length} / 200</span></label></Bad>
+        <Bad at={at('text')}><label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
@@ -701,24 +701,61 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="各部古书怎么看这一天" lead="可查 1901 至 2099 年。先列五部书的宜忌，再列这天的物候、节令和古人这个月的家事。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="各部古书怎么看这一天" lead="可查 1901 至 2099 年。先说这天在老书里算好算坏、适合做什么；五部书各自的说法和这天的时令收在下面。要为某件事挑日子，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <Bad at={at('date')}><label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && (
-          <>
-            {res.length > 0 && <Spend input={ran} />}
-            {ran && <h2 className="dj-h">{cnDate(ran)} · {res.length} 本古书</h2>}
-            {/* 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法） */}
-            {ran && jiaojieOf(ran) && <p className="dj-lead"><b>这天</b>{jiaojieOf(ran)}。下面各书按交节以后的月份说。</p>}
-            <p className="dj-lead">各书看的事情不同，宜忌也会不同。要办具体的事，请到<a className="dj-inline" href={`#/pick?m=${ran?.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事项看综合结论。</p>
-            <BookEntries entries={res} />
-            {/* 七十二候、节令与月相、《四民月令》：各卡先一句白话，依据收起 */}
-            {more.length > 0 && <h2 className="dj-h">这天的时令</h2>}
-            <BookEntries entries={more} />
-          </>
-        )}
+        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">这个日期推算不了，请换一个 1901–2099 年间的日期。</p> : Array.isArray(res) && ran && (() => {
+          const dong = res.find((e) => e.book === '《董公选择日要览》');
+          const zj = res.find((e) => e.book === '《诹吉便览》');
+          const qin = res.find((e) => e.book === '《禽星易见》');
+          const yi = zj?.lines.find((l) => l.label === '宜')?.text.split('、') ?? [];
+          const bigBad = !!qin && /逢「暗金」|为「伏断」/.test(qin.plain);
+          // 2026-12-16 改版：几部书合起来说这天偏好偏坏——董公吉凶为主，诹吉「诸事不宜」、禽星大忌各减一分
+          const score = (dong ? (/不好|谨慎/.test(dong.plain) ? -1 : /很好|还可以/.test(dong.plain) ? 1 : 0) : 0) - (zj && !yi.length ? 1 : 0) - (bigBad ? 1 : 0);
+          const tone = score < 0 ? 'xiong' : score > 0 ? 'ji' : 'ping';
+          const kind = tone === 'xiong' ? '偏凶的日子' : tone === 'ji' ? '不错的日子' : '平常日子';
+          const dongSay = dong ? (dong.plain.startsWith('董公') ? `《董公选择日要览》${dong.plain.slice(2)}` : `《董公选择日要览》：${dong.plain}`).replace(/。$/, '') : '';
+          const zjSay = zj ? (yi.length ? `《诹吉便览》说这天适合${yi.slice(0, 4).join('、')}${yi.length > 4 ? '等' : ''}` : '《诹吉便览》说这天诸事不宜') : '';
+          const hou = more.find((e) => e.book === '七十二候');
+          const jie = more.filter((e) => e.book === '节令与月相').map((e) => e.title);
+          const jj = jiaojieOf(ran);
+          return (
+            <>
+              {res.length > 0 && <Spend input={ran} />}
+              <Answer
+                tone={tone}
+                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${kind}${yi.length ? `，宜${yi.slice(0, 2).join('、')}` : zj ? '，诸事不宜' : ''}`}
+                say={tidy(`${[dongSay, zjSay].filter(Boolean).join('；')}。要办具体的事，到「选日子」按事看几部书的综合结论。`)}
+                rows={[
+                  ...(dong ? [['好不好', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy(`《董公选择日要览》；${dong.title.slice(0, dong.title.indexOf('：'))}`)}</small></>] as [string, ReactNode]] : []),
+                  ...(zj ? [['适合做', <>{yi.length ? yi.slice(0, 6).join('、') + (yi.length > 6 ? '等' : '') : '诸事不宜'}<small>《诹吉便览》</small></>] as [string, ReactNode]] : []),
+                  ...(qin ? [['大忌', <>{bigBad ? qin.plain.replace(/^这天值日的是「[^」]+」。/, '') : '没有'}<small>《禽星易见》说的两种大忌日（暗金、伏断）</small></>] as [string, ReactNode]] : []),
+                  ...(hou ? [['时令', <>{hou.title}<small>{jie.length ? `今天还是${jie.join('、')}` : '五天一候，古人用鸟兽草木的变化记时令'}</small></>] as [string, ReactNode]] : []),
+                  // 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法）
+                  ...(jj ? [['交节', <>{jj}<small>下面各书按交节以后的月份说</small></>] as [string, ReactNode]] : []),
+                ]}
+              />
+              <Todo
+                items={[
+                  <>要搬家、开业、结婚这类事，到<a className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事看综合结论。</>,
+                  yi.length ? tidy(`${yi.slice(0, 3).join('、')}这类事，老书说这天合适。`) : '能改期的大事，换一天办。',
+                ]}
+              />
+              <More title={`${res.length} 本古书各自怎么说`}>
+                <BookEntries entries={res} />
+              </More>
+              {/* 七十二候、节令与月相、《四民月令》：各卡先一句白话，依据收起 */}
+              {more.length > 0 && (
+                <More title="这天的时令（七十二候、节令、古人这个月的家事）">
+                  <BookEntries entries={more} />
+                </More>
+              )}
+              <Basis>{tidy('出处：《董公选择日要览》《诹吉便览》《宿曜经》《禽星易见》《备急千金要方》《协纪辨方书》《四民月令》等。各书看的东西不同，说法也会不同；仅作文化参考，人神一说不作医疗建议。')}</Basis>
+            </>
+          );
+        })()}
       </div>
     </div>
   );
@@ -857,35 +894,63 @@ function YearTool() {
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : Array.isArray(res) && (
-          <>
-            <Spend input={ran} />
-            <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
-            {/* 五运六气年以大寒为界（宋新校正「初之气交司在前岁大寒日」），不按正月初一 */}
-            <p className="alm-state">《地母经》从立春（{cnDate(yearSpans(y).lichun)}）算新年；五运六气从大寒算起，这一年的五运六气管 {cnDate(yearSpans(y).daHan)} 到 {cnDate(yearSpans(y).nextDaHan)}。以下是古人的年景说法，不能用来预报天气或判断健康状况。</p>
-            <BookEntries entries={res} />
-            <h2 className="dj-h">春牛图与年景</h2>
-            {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项并列 */}
-            {niu && <section className="pro-card">
-              <h3>春牛芒神<small>立春 {cnDate(niu.lichun)}，{niu.dayGz}日</small></h3>
-              <p className="dj-lead"><b>白话</b>：{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。${niu.plain}`)}</p>
-              <details className="dj-about dj-book-lines">
-                <summary>看春牛芒神的推算依据</summary>
-                <dl className="dj-intro">
-                  {niu.same.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
-                </dl>
-                <p className="pro-why">下面几项各书说法不同，并列给出：《协纪辨方书》（清代官修，默认按它）、《臞仙肘后神枢》（明代）、《玉匣记》。《鳌头通书》与《协纪》相同。</p>
-                <div className="dj-table">
-                  <table>
-                    <thead><tr><th>部位</th><th>《协纪》</th><th>《臞仙》</th><th>《玉匣记》</th></tr></thead>
-                    <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{r.part}</td><td>{r.xieji}</td><td>{r.quxian}</td><td>{r.yuxia}</td></tr>)}</tbody>
-                  </table>
-                </div>
-              </details>
-            </section>}
-            <BookEntries entries={more} />
-          </>
-        )}
+        {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : Array.isArray(res) && (() => {
+          const gz = yearGanzhi(y);
+          const shu = ANIMALS[ZHI.indexOf(gz[1])];
+          const dm = res.find((e) => e.book === '《太岁地母经》');
+          const yq = res.find((e) => e.book === '《素问》');
+          const sp = yearSpans(y);
+          const long = more.find((e) => e.book.startsWith('几龙治水'))?.plain.match(/是(.+?)。/)?.[1];
+          return (
+            <>
+              <Spend input={ran} />
+              <Answer
+                head={`${y}年 ${gz}${shu}年${dm?.plain ? `：${dm.plain.split('；')[0].replace(/。$/, '')}` : ''}`}
+                say={tidy(`${dm?.plain ? `《地母经》说这一年${dm.plain.replace(/。$/, '')}。` : ''}这些是古人的年景说法，不是天气预报，也不用来判断健康。`)}
+                rows={[
+                  ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(`从立春（${cnDate(sp.lichun)}）算新的一年`)}</small></>],
+                  ...(yq ? [['气候', <>{yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>{tidy(`《素问》五运六气，从大寒算起：${cnDate(sp.daHan)}到${cnDate(sp.nextDaHan)}`)}</small></>] as [string, ReactNode]] : []),
+                  ...(long ? [['几龙治水', <>{long}<small>旧时年页上的说法，俗话说龙多反而少雨</small></>] as [string, ReactNode]] : []),
+                ]}
+              />
+              <Todo
+                items={[
+                  <>想挑这一年办事的日子，到<a className="dj-inline" href="#/pick">「选日子」</a>按事看。</>,
+                  '过年时可以把「几龙治水」、春牛图这些老风俗讲给家里人听，看个热闹。',
+                  '种地、出门请看天气预报；年景、气候只是旧说。',
+                ]}
+              />
+              <More title="两部古书的原话（《地母经》的诗、五运六气）">
+                <BookEntries entries={res} />
+              </More>
+              {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项并列 */}
+              {niu && (
+                <More title="春牛图：立春的泥牛和芒神">
+                  <p>{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。立春 ${cnDate(niu.lichun)}，${niu.dayGz}日。${niu.plain}`)}</p>
+                  <details className="dj-about dj-book-lines">
+                    <summary>看春牛芒神的推算依据</summary>
+                    <dl className="dj-intro">
+                      {niu.same.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+                    </dl>
+                    <p className="pro-why">下面几项各书说法不同，并列给出：《协纪辨方书》（清代官修，默认按它）、《臞仙肘后神枢》（明代）、《玉匣记》。《鳌头通书》与《协纪》相同。</p>
+                    <div className="dj-table">
+                      <table>
+                        <thead><tr><th>部位</th><th>《协纪》</th><th>《臞仙》</th><th>《玉匣记》</th></tr></thead>
+                        <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{r.part}</td><td>{r.xieji}</td><td>{r.quxian}</td><td>{r.yuxia}</td></tr>)}</tbody>
+                      </table>
+                    </div>
+                  </details>
+                </More>
+              )}
+              {more.length > 0 && (
+                <More title="另外几部书说这一年（几龙治水、岁占等）">
+                  <BookEntries entries={more} />
+                </More>
+              )}
+              <Basis>{tidy('出处：《太岁地母经》《素问》《协纪辨方书》《臞仙肘后神枢》《淮南子》《开元占经》等。古人的年景说法，不能用来预报天气或判断健康；仅作文化参考。')}</Basis>
+            </>
+          );
+        })()}
       </div>
     </div>
   );
@@ -1079,8 +1144,7 @@ function ZuoxiangTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        {form.shan && <p className="dj-lead pro-wide">{form.place && `${form.place} · `}{dir(form.shan)}（{menXiang(form.shan).from}° 至 {menXiang(form.shan).to}°），坐{form.shan}山。</p>}
-        <Bad at={at('birth')}><label>{ln}的生日（公历，可空）{gz ? `：属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''}<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} /></label></Bad>
+        <Bad at={at('birth')}><label>{ln}的生日（公历，可空）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></label></Bad>
         {nv && <p className="dj-lead pro-wide">{on}属{ANIMALS[ZHI.indexOf(nv[1])]}：用「我家」里填的生日，一起看。</p>}
         <Bad at={at('event')}><label>要办的事
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
@@ -1089,14 +1153,15 @@ function ZuoxiangTool() {
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
           </select>
         </label></Bad>
-        {form.event === 'kaiye' && <p className="dj-lead pro-wide">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
-        {form.event === 'zhuangxiu' && <p className="dj-lead pro-wide">楼房、旧房里面装修只看日子本身和家里人的出生年，不按房子朝向的开山年月算；要破土、打地基的选「破土动工」。</p>}
         <Bad at={at('date')}><label>日期（公历）<input type="date" value={form.date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <label>时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">免费试用那一次是按「{saved!.set || '我家'}」算的，结果在那一套下面；在上面「哪一套」点回「{saved!.set || '我家'}」就能再看。</p>}
       <div ref={box} tabIndex={-1} className="dj-result">
+      {/* 2026-12-16：按事的说明不放在表单里（一选就跳），放到结果上面 */}
+      {res && typeof res === 'object' && ran?.event === 'kaiye' && <p className="dj-scope">开业的日子好坏不看朝向，店门朝向只用来挑时辰。</p>}
+      {res && typeof res === 'object' && ran?.event === 'zhuangxiu' && <p className="dj-scope">楼房、旧房里面装修只看日子本身和家里人的出生年，不按房子朝向的开山年月算；要破土、打地基的选「破土动工」。</p>}
       {res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{`这个日期推算不了，请换一个 ${ALMANAC_SAY}之间的日期。`}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
@@ -1343,9 +1408,13 @@ function favOf(d: QmData, xing: string, ming: string, num: string[], mark: strin
   return { name: xing + ming, mark: mark.join(' '), zis, ren: w.ren, di: w.di, zong: w.zong, sancai: sancaiOf(w, d.sancai).grade, bu: que.length ? birthWording(buSay(que, bu), partial) : '' };
 }
 
-/** 某山在哪个方向（「午（南）」）；一串山名逐个标。 */
+/** 某山在哪个方向（「午（南）」）；一串山名逐个标。白虎黄泉表里有两格写卦名（离、坎），照方向说。 */
 const fangOf = (s: string) => `${s}（${menXiang(xiangOf(s)).dir}）`;
-const fangs = (t: string | null | undefined) => (t ? [...t].filter((c) => SHAN_RING.includes(c)).map(fangOf).join('、') : '');
+const GUA_FANG: Record<string, string> = { 离: '离（南）', 坎: '坎（北）' };
+const fangs = (t: string | null | undefined) => (t ? [...t].map((c) => (SHAN_RING.includes(c) ? fangOf(c) : GUA_FANG[c])).filter(Boolean).join('、') : '');
+/** 只说方向（「东南、西南」），不出山名。 */
+const posOf = (s: string) => menXiang(xiangOf(s)).dir;
+const poss = (cs: string[] | string) => [...cs].filter((c) => SHAN_RING.includes(c)).map(posOf).join('、');
 
 /** 2026-12-15「选风水」：按房子坐向列各书说的开门、放水忌方，八方来水吉凶，八煞，兼向，五鬼运财；全在本机算，只列书上的说法。 */
 function MenshuiTool() {
@@ -1379,8 +1448,8 @@ function MenshuiTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="选大门朝向，看古书说哪几方不宜开门、放水，各方来水是吉是凶。来龙（屋后山脉、来路从哪一方来）知道的再选。"
-        note="只列古书上的说法，各书不全一样，并列写出；山形、水形、远近高低要到现场看，请以当地先生实地看的为准。"
+        lead="选大门朝向，看老书说哪几方不宜开门、不宜放水，水从哪几方流来好。知道屋后山势从哪边来的，再看「五鬼运财」。"
+        note="只列古书上的说法；山形、水形、远近高低要到现场看，请以当地先生实地看的为准。"
       >
         {places.length > 0 && (
           <p className="alm-place-pick pro-wide">
@@ -1394,14 +1463,13 @@ function MenshuiTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        {form.shan && (
-          <label>门有没有偏一点（兼向，可空）<Hint>{JIAN_HINT}</Hint>
-            <select value={form.jian} onChange={(e) => set({ jian: e.target.value })}>
-              <option value="">不兼，或不知道</option>
-              {jianOptions(form.shan).map((j) => <option key={j} value={j}>坐{form.shan}兼{j}：门往{fangOf(xiangOf(j))}偏一点</option>)}
-            </select>
-          </label>
-        )}
+        {/* 2026-12-16：一直在，没选朝向时灰掉（原来选了朝向才冒出来，下面整块往下跳） */}
+        <label>门有没有偏一点（兼向，可空）<Hint>{JIAN_HINT}</Hint>
+          <select value={form.jian} disabled={!form.shan} onChange={(e) => set({ jian: e.target.value })}>
+            <option value="">{form.shan ? '不兼，或不知道' : '先选上面的大门朝向'}</option>
+            {form.shan && jianOptions(form.shan).map((j) => <option key={j} value={j}>坐{form.shan}兼{j}：门往{fangOf(xiangOf(j))}偏一点</option>)}
+          </select>
+        </label>
         <label>屋后山势从哪边来（来龙，可空）<Hint>风水说的「龙」是山脉、高地：房子背后的山或地势是从哪个方向一路延伸过来的。城里楼房一般不论，不知道就不选。</Hint>
           <select value={form.long} onChange={(e) => set({ long: e.target.value })}>
             <option value="">不知道</option>
@@ -1411,53 +1479,98 @@ function MenshuiTool() {
       </Form>
       <Live say={res ? '方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res && hq && ran && (
-          <>
-            <Spend key={JSON.stringify(ran)} input={ran} />
-            <p className="dj-lead">{ran.place && ran.place !== '家' ? `${ran.place} · ` : ''}{dir(res.shan)}，坐{res.shan}山、向{res.xiang}。</p>
-            <h3 className="dj-h">开门、放水要避开的方位（黄泉）</h3>
-            <ul className="dj-list">
-              {hq.silu && <li>{tidy(`朝向${res.xiang}，忌${fangs(hq.silu)}方来水、开门（四路黄泉，《罗经解定》《地理正义铅弹子砂水要诀》）。`)}</li>}
-              {hq.dizhi && <li>{tidy(`${hq.silu ? '另' : ''}按朝向，${fangs(hq.dizhi.join(''))}方为地支黄泉（《罗经解定》）。`)}</li>}
-              {hq.baihu && <li>{tidy(`坐${res.shan}山，${fangs(hq.baihu)}方不宜开门${res.baihuXiang ? `；向${res.xiang}，${fangs(res.baihuXiang)}方不宜放水` : ''}（白虎黄泉，《罗经解定》）。`)}</li>}
-              {hq.j10 && <li>{tidy(`《永吉通书》放水表：黄泉在${fangs(hq.j10[0])}，宜放${fangs(hq.j10[1])}。`)}</li>}
-              {/* 卷八壬山、乙山印「黄泉宜某方」疑「忌」字之误，不照印字列（docs/sources/books/B091/xuanfengshui.md） */}
-              {hq.j8 && hq.j8.some((x) => x && !/黄泉宜/.test(x)) && <li>{tidy(`《永吉通书》坐${res.shan}山：${hq.j8.filter((x) => x && !/黄泉宜/.test(x)).join('；')}。`)}</li>}
-            </ul>
-            <p className="pro-why">各书说法不全一样：同一方去水，《铅弹子》说吉、《罗经解定》说不宜；《永吉通书》同一山前后两处有时也不同。《地理正宗》认为黄泉之说不可全信。</p>
-            <h3 className="dj-h">各方来水吉凶（辅星卦）</h3>
-            <p className="dj-lead">{tidy(`按朝向${res.xiang}起辅星（廖公法，《地理正义铅弹子砂水要诀》）：吉水宜来，凶水宜去。只论水和来路，不论开门。`)}</p>
-            <div className="dj-table">
-              <table>
-                <thead><tr><th>方位</th><th>星</th><th>来水</th></tr></thead>
-                <tbody>
-                  {res.fuxing.map((x) => <tr key={x.gua}><td>{fangs(x.fang)}</td><td>{x.star}</td><td>{x.good ? '吉' : '凶'}</td></tr>)}
-                </tbody>
-              </table>
-            </div>
-            <h3 className="dj-h">八煞方</h3>
-            <p className="dj-lead">{tidy('八煞方忌来水、来路、山凹进风，不宜起高的建筑。各书归卦不同，三说并列：')}</p>
-            <ul className="dj-list">
-              <li>{tidy(res.basha.yongji ? `《永吉通书》：${fangs(res.basha.yongji)}。` : `《永吉通书》只论子午卯酉乾坤艮巽八个正向，坐${res.shan}山不论八煞。`)}</li>
-              {res.basha.najia && <li>{tidy(`《地理正义铅弹子砂水要诀》（按纳甲）：${fangs(res.basha.najia)}。`)}</li>}
-              {res.basha.houtian && <li>{tidy(`按后天八卦三山归一卦：${fangs(res.basha.houtian)}。`)}</li>}
-              {res.basha.xiangSha && <li>{tidy(`另按朝向，${fangs(res.basha.xiangSha)}方忌去水（《罗经解定》「向忌去、山忌来」）。`)}</li>}
-            </ul>
-            {res.jian && (
-              <>
-                <h3 className="dj-h">兼向</h3>
-                <p className="dj-lead">{tidy(res.jian.ok ? `坐${res.shan}兼${res.jian.with}可以兼（《地理正义铅弹子砂水要诀》）。` : `坐${res.shan}兼${res.jian.with}书说不可兼${res.jian.sha ? '，兼入本卦八煞' : ''}（《地理正义铅弹子砂水要诀》）。兼几分要用罗盘实地定。`)}</p>
-              </>
-            )}
-            <h3 className="dj-h">五鬼运财</h3>
-            <p className="dj-lead">{tidy(res.wugui.long
-              ? res.wugui.linmen
-                ? `来龙从${fangOf(res.wugui.long)}来，朝向${res.xiang}正是「五鬼临门」；门路开在${fangs(res.wugui.men)}方、或这几方有水来，书说带财。水只宜来，不宜去。`
-                : `来龙从${fangOf(res.wugui.long)}来，五鬼临门要朝${fangs(res.wugui.xiangOk)}，这个朝向不是。`
-              : `朝向${res.xiang}要成「五鬼临门」，来龙须从${fangs(res.wugui.needLong)}方来；那样门路开在${fangs(res.wugui.men)}方、或这几方有水来，书说带财，水只宜来不宜去。来龙不知道的，这一条不用看。`)}</p>
-            <p className="pro-why">五鬼运财只出《地理正义铅弹子砂水要诀》，书中按来龙论；不靠山脉的楼房，《永吉通书》说「脱龙就局」，不必论。</p>
-          </>
-        )}
+        {res && hq && ran && (() => {
+          const main = menMain(res);
+          const where = ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子';
+          const goodG = GONG8.filter(([n, t]) => n && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n);
+          const w = res.wugui;
+          const j8 = hq.j8?.filter((x) => x && !/黄泉宜/.test(x)) ?? [];
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone="xiong"
+                head={`门朝${menXiang(res.shan).dir}：${poss(main.hq)}不开门、不放水`}
+                say={tidy(`老书说，${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山、向${res.xiang}），${poss(main.hq)}是「黄泉」凶口：这一方不开门，水也不从这里流出去。方位都是站在房子正中看。`)}
+                rows={[
+                  ['不开门放水', <>{poss(main.hq)}<small>古书叫「黄泉」，几部书多数这样说</small></>],
+                  ['不宜来水', <>{poss(main.sha)}<small>古书叫「八煞」：这一方不宜有路、河冲着来，也不宜有高楼压着</small></>],
+                  ['水从哪来好', <>{goodG.length ? goodG.join('、') : '见下面图里标「来水吉」的格子'}<small>河、沟、路从这几方流过来、走过来，书上说好</small></>],
+                  ...(res.jian ? [['兼向', <>{res.jian.ok ? `坐${res.shan}兼${res.jian.with}：可以` : `坐${res.shan}兼${res.jian.with}：书说不宜`}<small>{res.jian.ok ? '偏这一点没关系' : res.jian.sha ? '偏过去就落进「八煞」方' : '兼几分要用罗盘实地定'}</small></>] as [string, ReactNode]] : []),
+                  ['五鬼运财', <>{!w.long ? '要知道屋后山势才看得了' : w.linmen ? `成：门开在${poss(w.men)}` : '这所房子配不上'}<small>老书里的招财开门法，见下面</small></>],
+                ]}
+              />
+              <Todo
+                items={[
+                  tidy(`装修改门、开侧门、开院门时，避开${poss(main.hq)}。`),
+                  tidy(`阳台、院子的排水口和下水，别朝${poss(main.hq)}排出去。`),
+                  tidy(`买房、看房时，留意${poss(main.sha)}有没有路、河直冲过来；有的话，老书说不好。`),
+                ]}
+              />
+              <section>
+                <h3 className="dj-h">屋里各个方位</h3>
+                <PlanGrid
+                  caption={`大门朝${menXiang(res.shan).dir}时各方位的讲究`}
+                  center={`大门朝${menXiang(res.shan).dir}`}
+                  spot={(c) => (main.hq.includes(c) ? { tone: 'xiong', tag: '门水都忌' } : main.sha.includes(c) ? { tone: 'xiong', tag: '忌来水' } : main.good.includes(c) ? { tone: 'ji', tag: '来水吉' } : undefined)}
+                />
+                <p className="pro-why">{tidy('「门水都忌」：不开门、不放水；「忌来水」：不宜有水、路冲来；「来水吉」：水从这里流来好。没标的没有特别讲究。')}</p>
+              </section>
+              <More title="五鬼运财：老书里的招财开门法" open={!!ran.long}>
+                <h4>这是什么</h4>
+                <p>{tidy('《地理铅弹子》（全名《地理正义铅弹子砂水要诀》）里的一种招财法：看屋后山势（古书叫「来龙」）从哪个方向来，再配大门朝向。书里把来龙、大门朝向各归进八卦里的一卦，从来龙那一卦数，大门正对「廉贞」那一卦（廉贞又叫五鬼），叫「五鬼临门」；再把大门或进出的路开在「巨门」那一卦的方位，书上说能把财带进门。')}</p>
+                <h4>要知道什么</h4>
+                <p>{tidy('屋后山脉、高地从哪个方向一路延伸过来（来龙）。上面「屋后山势从哪边来」那一栏就是问这个。')}</p>
+                <h4>{tidy(`${where}的结果`)}</h4>
+                <p>{tidy(!w.long
+                  ? `没选来龙，看不出成不成。大门朝${menXiang(res.shan).dir}要成「五鬼临门」，屋后山势得从${poss(w.needLong)}（${fangs(w.needLong)}）来；那样大门或进出的路开在${poss(w.men)}（${fangs(w.men)}），书上说带财。`
+                  : w.linmen
+                    ? `成。来龙从${fangOf(w.long)}来，大门朝${menXiang(res.shan).dir}，正好配成「五鬼临门」。书上说：大门或进出的路开在${poss(w.men)}（${fangs(w.men)}），带财。`
+                    : `不成。来龙从${fangOf(w.long)}来，大门要朝${poss(w.xiangOk)}才配得上；${where}大门朝${menXiang(res.shan).dir}，不是。`)}</p>
+                <h4>怎么用</h4>
+                <p>{tidy(w.long && w.linmen
+                  ? `装修改门、开侧门、修院子的路时，可以往${poss(w.men)}开。这几方有河、水沟流过来也好；书上说水只宜流进来，不宜从这几方流出去。坟地不论门，看这几方有没有水流来。`
+                  : '不必为它改门、改朝向；照上面的开门、放水讲究就好。')}</p>
+                <h4>什么时候不用看</h4>
+                <p>{tidy('城里的楼房、小区公寓，背后没有山脉、高地，就没有「来龙」，这一条不用看。《永吉通书》说这类房子「脱龙就局」：不靠山脉，只看房子本身的格局。别的书都没有这个方法，仅作参考。')}</p>
+              </More>
+              <More title="各部古书怎么说开门、放水（黄泉）">
+                <p>{tidy('「黄泉」是风水书说的几个凶口方向：不宜开门，不宜有水流出去（放水）或冲进来。上面取几部书里点名最多的方位；各书的原话如下。')}</p>
+                <ul className="dj-list">
+                  {hq.silu && <li>{tidy(`四路黄泉（《罗经解定》《地理铅弹子》）：朝向${res.xiang}，忌${fangs(hq.silu)}方来水、开门。`)}</li>}
+                  {hq.dizhi && <li>{tidy(`地支黄泉（《罗经解定》，按朝向）：${fangs(hq.dizhi.join(''))}。`)}</li>}
+                  {hq.baihu && <li>{tidy(`白虎黄泉（《罗经解定》）：坐${res.shan}山，${fangs(hq.baihu)}方不宜开门${res.baihuXiang ? `；向${res.xiang}，${fangs(res.baihuXiang)}方不宜放水` : ''}。`)}</li>}
+                  {hq.j10 && <li>{tidy(`《永吉通书》放水表：黄泉在${fangs(hq.j10[0])}，宜放水到${fangs(hq.j10[1])}。`)}</li>}
+                  {/* 卷八壬山、乙山印「黄泉宜某方」疑「忌」字之误，不照印字列（docs/sources/books/B091/xuanfengshui.md） */}
+                  {j8.length > 0 && <li>{tidy(`《永吉通书》另一处说坐${res.shan}山：${j8.join('；')}。`)}</li>}
+                </ul>
+                <p>{tidy('各书不全一样：同一方去水，《地理铅弹子》说吉、《罗经解定》说不宜；《永吉通书》同一山前后两处有时也不同。《地理正宗》认为黄泉之说不可全信。')}</p>
+              </More>
+              <More title="八个方向来水的吉凶（辅星卦）">
+                <p>{tidy(`《地理铅弹子》的「辅星卦」：从大门朝向起算，给八个方向各配一颗星，贪狼、巨门、武曲、辅弼四颗为吉，水宜从这里流来；其余四颗为凶，水宜从这里流走。只论水和路，不论开门。几种说法相冲的地方，上面的图按「忌」标。`)}</p>
+                <div className="dj-table">
+                  <table>
+                    <thead><tr><th>方位</th><th>星</th><th>来水</th></tr></thead>
+                    <tbody>
+                      {res.fuxing.map((x) => <tr key={x.gua}><td>{fangs(x.fang)}</td><td>{x.star}</td><td>{x.good ? '吉' : '凶'}</td></tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              </More>
+              <More title="八煞的几种说法">
+                <p>{tidy('「八煞」是按房子所在的卦推出的最忌的方向：不宜有水、路冲来，不宜山口进风，也不宜有高的建筑压着。各书把二十四个朝向归卦的办法不同：')}</p>
+                <ul className="dj-list">
+                  <li>{tidy(res.basha.yongji ? `《永吉通书》：${fangs(res.basha.yongji)}。` : `《永吉通书》只论子午卯酉乾坤艮巽八个正向，坐${res.shan}山不论八煞。`)}</li>
+                  {res.basha.najia && <li>{tidy(`《地理铅弹子》（按纳甲，上面用的这一说）：${fangs(res.basha.najia)}。`)}</li>}
+                  {res.basha.houtian && <li>{tidy(`按后天八卦三个方位归一卦：${fangs(res.basha.houtian)}。`)}</li>}
+                  {res.basha.xiangSha && <li>{tidy(`另按朝向，${fangs(res.basha.xiangSha)}方忌水流走（《罗经解定》「向忌去、山忌来」）。`)}</li>}
+                </ul>
+                {res.jian && <p>{tidy(res.jian.ok ? `兼向：坐${res.shan}兼${res.jian.with}可以兼（《地理铅弹子》）。` : `兼向：坐${res.shan}兼${res.jian.with}书说不可兼${res.jian.sha ? '，兼过去就落进本卦八煞' : ''}（《地理铅弹子》）。兼几分要用罗盘实地定。`)}</p>}
+              </More>
+              <Basis>{tidy('出处：《地理铅弹子》《罗经解定》《永吉通书》。山形水势、远近高低要到现场看，以当地先生实地看的为准；仅作文化参考。')}</Basis>
+            </>
+          );
+        })()}
       </div>
     </div>
   );
@@ -1662,6 +1775,8 @@ function QimingTool() {
     res = (
       <>
         <Spend input={rf} />
+        {/* 2026-12-16 从表单挪来（表单里一填时刻就冒出来，下面整块跳） */}
+        {rf.time && !rf.date && <p className="dj-scope">只填了出生时刻、没填出生日期，五行没法推算；要看五行，请补上出生日期再点「测算」。</p>}
         {bazi && (partial || rf.date > nowParts().date) && (
           <p className="dj-scope">{rf.date > nowParts().date && '按预产期试算，出生后请用实际生日核对。'}{partial && '没填出生时刻，只看年、月、日六个字。这里没出现的五行，时柱里可能有。'}</p>
         )}
@@ -1901,15 +2016,13 @@ function QimingTool() {
             <option value="1">一个字</option>
           </select>
         </label>
-        <Bad at={at('date')}><label>出生日期（公历，可空）{sx ? `：属${sx}` : ''}<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <Bad at={at('date')}><label>出生日期（公历，可空）<Hint>生肖按立春分，立春前出生的算上一年的生肖。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} extra={sx ? `，属${sx}` : ''} /></label></Bad>
         {/* 存了几套「我家」：可以切到有孩子的那一套（第四轮 I-51） */}
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {jia.kids?.some((k) => k.birth) && <p className="dj-share pro-wide">{jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>)}</p>}
-        <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>出生时刻（可空）<Hint>时刻不清楚可以留空，五行只数年、月、日六个字。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
-        {sx && <p className="pro-wide alm-jia-small">生肖按立春分，立春前出生的算上一年的生肖。{!okTime(form.time) && '时刻不清楚可以留空，五行只数年、月、日六个字。'}</p>}
-        {form.time && !form.date && <p className="pro-wide alm-jia-small" role="note">只填时刻无法推算五行。请补上出生日期，或留空只看名字。</p>}
       </Form>
       <Live say={live} />
       <div ref={resRef} tabIndex={-1} className="dj-result">

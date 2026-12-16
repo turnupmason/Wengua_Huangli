@@ -95,6 +95,8 @@ describe('哪年哪月动工页面', () => {
     const { default: DonggongTool } = await import('../src/ui/dianji/tools/DonggongTool');
     HTMLElement.prototype.scrollIntoView = vi.fn(); // jsdom 没有，结果出来时工具会滚到结果
     render(createElement(DonggongTool));
+    fireEvent.change(screen.getByLabelText(/房子大门朝向/), { target: { value: '子' } });
+    expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(true); // 兼向一直在，不适用时灰掉（选了不跳版）
     fireEvent.change(screen.getByLabelText(/房子大门朝向/), { target: { value: '乾' } });
     fireEvent.change(screen.getByLabelText(/兼向/), { target: { value: '兼亥巳' } });
     fireEvent.change(screen.getByLabelText(/当家人的生日/), { target: { value: '1981-06-01' } });
@@ -103,8 +105,10 @@ describe('哪年哪月动工页面', () => {
     const box = document.querySelector('.dj-result') as HTMLElement;
     await findByText(box, /修造起房/);
     const text = box.textContent!;
-    expect(text).toContain('2098 年');
-    expect(text).toMatch(/正月（.*）：(书上看好|平|不宜)/);
+    expect(text).toContain('2098年');
+    expect(text).toMatch(/正月（.*）：(好|平|稍差|不宜)。/);
+    expect(text).toMatch(/最近可以动工|现在|都不宜动工/);
+    expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(false);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);
     vi.doUnmock('../src/services/api');
   });

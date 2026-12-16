@@ -8,14 +8,15 @@ import { gzOfYear, usePlace, useJia, yearGz } from '../../../services/jia';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { TAIWEI, anzao, type Anzao } from '../../../domain/anzao';
-import { ANIMALS, Bad, CHAO_HINT, Hint, Form, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { Answer, Basis, GONG8, More, PlanGrid, Todo } from '../answer';
+import { ANIMALS, Bad, CHAO_HINT, Hint, Form, nowParts, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 type F = { shan: string; place: string; nv: string; year: string };
 const ZX = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 const dirOf = (s: string) => menXiang(xiangOf(s)).dir;
-const fangs = (t: string) => [...t].filter((c) => SHAN_RING.includes(c)).map((s) => `${s}（${dirOf(s)}）`).join('、');
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+const RING = [...'壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'];
 const thisYear = new Date().getFullYear();
 
 /** 「我家」里女主人的生日：夫妻取妻子，单身女性取自己。 */
@@ -81,61 +82,71 @@ export default function AnzaoTool() {
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res && ran && (
-          <>
-            <Spend key={JSON.stringify(ran)} input={ran} />
-            <p className="dj-lead">{tidy(`${ran.place && ran.place !== '家' ? `${ran.place} · ` : ''}大门朝${menXiang(res.shan).dir}，坐${res.shan}山，按五行是${res.wx}山。`)}</p>
-            <h3 className="dj-h">灶朝哪边</h3>
-            <p className="dj-lead">{tidy(`${res.year}年是${res.yearGz}年，属${res.yang ? '阳' : '阴'}年。《剋择讲义》说阳年灶坐东向西、阴年灶坐北向南，今年宜${res.yang ? '坐东向西（灶背靠东、灶口朝西）' : '坐北向南（灶背靠北、灶口朝南）'}。立春（2月4日前后）以前安灶的，按上一年看。`)}</p>
-            <ul className="dj-list">
-              <li>{tidy('《造命宗镜集》：灶口宜朝西南，不宜朝东北；秋天作灶最好，春天其次。')}</li>
-            </ul>
-            <h3 className="dj-h">灶放在屋里哪一方</h3>
-            <p className="dj-lead">{tidy(`站在房子中央看，按坐山五行，《剋择讲义》把十四个方位分成吉、凶两类：`)}</p>
-            <div className="dj-table">
-              <table>
-                <thead><tr><th>方位</th><th>名</th><th>书上说</th></tr></thead>
-                <tbody>
-                  {res.fang.filter((f) => f.good).concat(res.fang.filter((f) => !f.good)).map((f) => <tr key={f.name}><td>{fangs(f.shans)}</td><td>{f.name}</td><td>{f.good ? `宜安灶，${f.say ?? '吉'}` : '不宜安灶'}</td></tr>)}
-                </tbody>
-              </table>
-            </div>
-            <p className="pro-why">{tidy('有的方位同时在两个名下；一吉一凶的，书里没有说哪个为准，两个都列出，拿不准就避开。')}</p>
-            <h3 className="dj-h">女主人与安灶的日子</h3>
-            {z ? (
-              <>
-                <p className="dj-lead">{tidy(`古书说灶以女主人（管做饭的人，书里叫「主馈」）为主。女主人${z.gz}年生，属${ANIMALS[ZHI.indexOf(z.gz[1])]}。`)}</p>
-                <ul className="dj-list">
-                  <li>{tidy(`《剋择讲义》：她的「遁真食神」是${z.dun}，安灶那天不要和它天克地冲，${z.chong}日不用。${ran.year}年的${z.chong}日：${z.chongDays.map(cn).join('、')}。`)}</li>
-                  {z.printed && <li>{tidy(`这一格原书印作食神${z.printed[0]}、${z.printed[1]}日不用，和书里其余九格的推法不合；照原印，${ran.year}年的${z.printed[1]}日是：${z.printedDays!.map(cn).join('、')}。两个都列出。`)}</li>}
-                  <li>{tidy(`《剋择讲义》又说冲女主人生肖的日子、时辰不用：${z.zhiChong}日（属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${z.zhiChong}时。`)}</li>
-                  <li>{tidy(`《造命宗镜集》：取女主人（或男主人）食神的「禄」，逢${z.lu}日、${z.lu}时安灶为好。`)}</li>
-                </ul>
-              </>
-            ) : (
-              <p className="dj-lead">{tidy('没填女主人出生年份：古书说灶以女主人为主，填了能看哪些日子要避开她。')}</p>
-            )}
-            <p className="dj-lead">{tidy(`两书都说作灶不用${TAIWEI.join('、')}这五天。`)}</p>
-            <p className="dj-lead"><a className="dj-inline" href="#/pick?e=anzao">挑安灶的日子，到选日子 → 安灶</a></p>
-            <h3 className="dj-h">屋里其他东西放哪一方</h3>
-            <p className="dj-lead">{tidy('《剋择讲义》按坐山还列了厕所、仓库、牲畜栏的方位，也是从房子中央看。')}</p>
-            <ul className="dj-list">
-              <li>{tidy(`厕所宜开在：${fangs(res.ce)}。`)}</li>
-              <li>{tidy(`仓库宜造在：${fangs(res.cang[1])}${res.cang[0] ? `；另外坐${res.shan}山的「干禄」在${fangs(res.cang[0])}，也宜` : ''}。`)}</li>
-              <li>{tidy(`井：书说宜开在本宅的生方、旺方（${fangs(res.fang[0].shans + res.fang[1].shans)}），不宜开在正西，井和灶不宜相对。`)}</li>
-            </ul>
-            <div className="dj-table">
-              <table>
-                <thead><tr><th>方位</th><th>星</th><th>牲畜栏</th></tr></thead>
-                <tbody>
-                  {res.chu.map((c) => <tr key={c.star}><td>{fangs(c.shans)}</td><td>{c.star}</td><td>{c.good ? `宜${c.use}` : '不宜'}</td></tr>)}
-                </tbody>
-              </table>
-            </div>
-            <p className="pro-why">{tidy('书里还有「作灶演卦」，用安灶的年月日时起卦看吉凶；书中自带的例子日子、起法前后对不上，这里不代算。《剋择讲义》的注者还说，现在的煤气炉不算古书说的灶。')}</p>
-            <p className="pro-why">{tidy('厨房实际怎么放，以用着方便、安全为先。')}</p>
-          </>
-        )}
+        {res && ran && (() => {
+          // 每个山：落在哪几个吉名、凶名下。只吉的＝宜安灶，只凶的＝不宜，两样都有的＝书里没定、拿不准就避开
+          const at = new Map<string, { good: string[]; bad: string[] }>();
+          for (const f of res.fang) for (const c of f.shans) { const v = at.get(c) ?? { good: [], bad: [] }; (f.good ? v.good : v.bad).push(f.name); at.set(c, v); }
+          const ring = RING.filter((c) => at.has(c));
+          const goodOnly = ring.filter((c) => !at.get(c)!.bad.length);
+          const badOnly = ring.filter((c) => !at.get(c)!.good.length);
+          const words = (cs: string[]) => cs.map(dirOf).join('、');
+          // 按八方说：一方三个位置里至少两个只吉（或只凶），这一方就算宜（不宜）
+          const gongs = (cs: string[]) => GONG8.filter(([n, t]) => n && [...t].filter((c) => cs.includes(c)).length >= 2).map(([n]) => n);
+          const goodG = gongs(goodOnly);
+          const badG = gongs(badOnly);
+          const kou = res.yang ? '西' : '南';
+          const upcoming = z ? z.chongDays.filter((d) => d >= nowParts().date).slice(0, 3) : [];
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone="ji"
+                head={`灶口朝${kou}，灶宜放在${goodG.join('、')}`}
+                say={tidy(`按老书的说法，${ran.year}年在${ran.place && ran.place !== '家' ? ran.place : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶：灶口朝${kou}，灶放在下面「宜安灶」的方位。方位都是站在房子正中看。`)}
+                rows={[
+                  ['灶口朝哪', <>{`朝${kou}（灶背靠${res.yang ? '东' : '北'}）`}<small>{`${res.year}年是${res.yang ? '阳' : '阴'}年的讲究；另一部书说灶口朝西南也好`}</small></>],
+                  ['宜放的方位', <>{goodG.join('、')}<small>下面的平面图里，标「宜安灶」的格子都可以</small></>],
+                  ['避开的方位', badG.join('、') || '见下面平面图里标「不宜」的格子'],
+                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{upcoming.length ? `最近的${z.chong}日：${upcoming.map(cn).join('、')}` : '冲女主人的日子'}</small></> : <>没填女主人出生年<small>填上能看哪些日子要避开她</small></>],
+                ]}
+              />
+              <Todo
+                items={[
+                  tidy(`装修、换灶时，把灶放在「宜安灶」的方位，灶口朝${kou}。`),
+                  <>{tidy('哪天安灶，到「选日子」里挑，')}<a className="dj-inline" href="#/pick?e=anzao">去选日子 › 安灶</a>{z ? tidy(`；挑的时候避开${z.chong}日、${z.zhiChong}日。`) : '。'}</>,
+                  '厨房怎么摆，先顾方便、安全和烟道水电；书上的方位作个参考。',
+                ]}
+              />
+              <section>
+                <h3 className="dj-h">屋里各个方位</h3>
+                <PlanGrid
+                  caption="屋里各方位宜不宜安灶"
+                  center="房子正中"
+                  spot={(c) => {
+                    const v = at.get(c);
+                    if (!v) return undefined;
+                    const both = v.good.length > 0 && v.bad.length > 0;
+                    return both ? { tone: 'ping', tag: '拿不准' } : v.good.length ? { tone: 'ji', tag: '宜安灶' } : { tone: 'xiong', tag: '不宜' };
+                  }}
+                />
+                <p className="pro-why">{tidy('「拿不准」是书里一说吉、一说凶的位置，书没说哪个为准，拿不准就避开。')}</p>
+              </section>
+              {z && (
+                <More title="为什么避开这几天（女主人）">
+                  <p>{tidy(`古书说灶以女主人（管做饭的人）为主。女主人${z.gz}年生，属${ANIMALS[ZHI.indexOf(z.gz[1])]}。`)}</p>
+                  <p>{tidy(`《剋择讲义》：按她的生年推出一个干支「${z.dun}」（书里叫遁真食神），安灶那天的干支和它相冲相克就不用，也就是${z.chong}日。${ran.year}年的${z.chong}日：${z.chongDays.map(cn).join('、')}。`)}</p>
+                  {z.printed && <p>{tidy(`这一格原书印作${z.printed[1]}日，和书里其余九格的推法不合；照原印，${ran.year}年是：${z.printedDays!.map(cn).join('、')}。两个都列出。`)}</p>}
+                  <p>{tidy(`书上又说，冲她生肖的日子、时辰不用：${z.zhiChong}日、${z.zhiChong}时（属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的）。`)}</p>
+                  <p>{tidy(`《造命宗镜集》：逢${z.lu}日、${z.lu}时安灶好。两部书都说作灶不用${TAIWEI.join('、')}这五天。`)}</p>
+                </More>
+              )}
+              <More title="厕所、储物间、水井放哪（老说法）">
+                <p>{tidy(`也是站在房子正中看：厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
+              </More>
+              <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。书里还有用年月日时起卦看灶的「作灶演卦」，书中自带的例子前后对不上，这里不算。仅作文化参考。')}</Basis>
+            </>
+          );
+        })()}
       </div>
     </div>
   );

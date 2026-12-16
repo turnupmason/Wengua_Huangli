@@ -2,7 +2,7 @@
  * 眼跳耳鸣占：《玉匣记》十二种 × 十二时辰齐全，抽核原句；《臞仙》并列只在同一征兆出现。
  */
 import { describe, expect, it } from 'vitest';
-import { SIGNS, dayRow, zhanyan } from '../src/domain/zhanyan';
+import { SIGNS, dayRow, plainOf, toneOf, zhanyan } from '../src/domain/zhanyan';
 import { SHICHEN, YAMING } from '../src/domain/zhanyanData';
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -44,5 +44,23 @@ describe('眼跳耳鸣占', () => {
     expect(dayRow('鹊噪')).toHaveLength(12);
     expect(() => zhanyan('打雷', '子')).toThrow();
     expect(() => zhanyan('眼跳', '甲')).toThrow();
+  });
+});
+
+describe('眼跳耳鸣占：页面上的白话与好坏', () => {
+  it('书上的词换成白话，不留「主」字头', () => {
+    expect(plainOf('主有词讼口舌是非。')).toBe('会有官司口角是非');
+    expect(plainOf('主饮食')).toBe('吃请');
+    expect(plainOf('主有贵人即至，大吉。')).toBe('会有贵人即来，大吉');
+    for (const s of SIGNS) for (const z of ZHI) {
+      const r = zhanyan(s.key, z);
+      for (const t of r.lr ? r.lr.map((x) => x[1]) : [r.yxj]) expect(plainOf(t)).not.toMatch(/^主|。$/);
+    }
+  });
+  it('好坏：有重话没吉话算凶，化凶为吉不算凶，不吉利不算吉', () => {
+    expect(toneOf('主有凶恶临身，大凶。')).toBe('xiong');
+    expect(toneOf('主有凶事，化凶为吉。')).toBe('ji');
+    expect(toneOf('女心向外，大不吉利。')).toBe('xiong');
+    expect(toneOf('主有客至、破财，不利。')).toBe('ping');
   });
 });

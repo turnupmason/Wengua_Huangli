@@ -433,7 +433,7 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 /* 第五轮 J-11：吉日表里的干支点了看下一个这天的黄历；J-03：门类里其余的书点开再列 */
 .dj-md a.dj-gzday { white-space: nowrap; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 .dj-more-books { margin: 8px 0 0; }
-.dj-count { color: var(--mo-2); }
+.dj-hun-count { color: var(--mo-2); }
 
 /* 只固定正文表格的短行名，长行名折行，留出右侧数据的位置。 */
 @media screen {
