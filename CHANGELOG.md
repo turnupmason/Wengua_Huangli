@@ -1,5 +1,9 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-15 · 推算「大门与水路方位」（选风水；分支 claude/zhen-luma-gui）
+- 选大门朝向：列各书说的开门、放水忌方（四路黄泉、地支黄泉、白虎黄泉、《永吉通书》卷八卷十逐山）、八方来水吉凶（辅星卦，向上起辅）、八煞方三说并列、兼向可否；选了来龙再判五鬼运财，不选时说要哪一方来龙。全在本机算，免费可试 1 次。不进择日等级。
+- 依据与核对：`docs/sources/books/B091/xuanfengshui.md`；表 `docs/sources/data/B091-xfs-*.json`（生成兼自检 `docs/sources/scripts/B091-地理铅弹子/build_xuanfengshui.py`），App 用表由 `scripts/build-menshui.ts` 生成 `src/domain/menshuiData.ts`；测试 `tests/menshui.test.ts`（书中正反例）。
+
 ## 2026-12-15 · 规则集 yuxiaji-compat@1.35.0：本命真禄、真马、真贵人到山向（R-YXJ-1Y0-001；分支 claude/zhen-luma-gui，基于 claude/tips-1340）
 - 竖造填了生年：真禄之外加真马、真贵人；按《协纪》卷三十四今年（太岁入中）、本月（月建入中）顺飞，到坐山或向首所在宫的同级排前，不改等级。
 - 落宫改按《协纪》六十甲子步数除以九（《协纪》例「甲子生人，乙丑年丁丑到艮」）。

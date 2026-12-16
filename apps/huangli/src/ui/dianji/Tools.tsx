@@ -27,6 +27,7 @@ import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
+import { menshui, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import './toolResults.css';
 import { FoldEnd, backTo } from './FoldEnd';
 
@@ -1480,6 +1481,126 @@ function favOf(d: QmData, xing: string, ming: string, num: string[], mark: strin
   return { name: xing + ming, mark: mark.join(' '), zis, ren: w.ren, di: w.di, zong: w.zong, sancai: sancaiOf(w, d.sancai).grade, bu: que.length ? birthWording(buSay(que, bu), partial) : '' };
 }
 
+/** 某山在哪个方向（「午（南）」）；一串山名逐个标。 */
+const fangOf = (s: string) => `${s}（${menXiang(xiangOf(s)).dir}）`;
+const fangs = (t: string | null | undefined) => (t ? [...t].filter((c) => SHAN_RING.includes(c)).map(fangOf).join('、') : '');
+
+/** 2026-12-15「选风水」：按房子坐向列各书说的开门、放水忌方，八方来水吉凶，八煞，兼向，五鬼运财；全在本机算，只列书上的说法。 */
+function MenshuiTool() {
+  const [jia] = useJia();
+  const [sel] = usePlace(jia);
+  const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
+  const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
+  const blank = { shan: start?.shan ?? '', place: start?.name ?? '', jian: '', long: '' };
+  const [form, setForm] = useDraft('menshui', useSaved<typeof blank>() ?? blank, JSON.stringify([jia.name, start]));
+  const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
+  const [ran, setRan] = useState<typeof form | null>(null);
+  const [res, setRes] = useState<Menshui | null>(null);
+  const { fail, ok, at } = useBad();
+  const box = useReveal(res);
+  const run = () => {
+    if (!form.shan) {
+      setRes(null);
+      return fail('shan', '先选房子大门朝向，再点「看方位」。');
+    }
+    ok();
+    setRan(form);
+    setRes(menshui(form.shan, form.jian || undefined, form.long || undefined));
+  };
+  useReplay(run);
+  const dir = (s: string) => `大门朝${menXiang(s).dir}`;
+  const hq = res?.huangquan;
+  return (
+    <div className="dj-tool">
+      <Form
+        title="房子朝向"
+        runLabel="看方位"
+        onRun={run}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        lead="选大门朝向，看古书说哪几方不宜开门、放水，各方来水是吉是凶。来龙（屋后山脉、来路从哪一方来）知道的再选。"
+        note="只列古书上的说法，各书不全一样，并列写出；山形、水形、远近高低要到现场看，请以当地先生实地看的为准。"
+      >
+        {places.length > 0 && (
+          <p className="alm-place-pick pro-wide">
+            哪一处：
+            {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name, jian: '' })}>{p.name}</button>)}
+          </p>
+        )}
+        <Bad at={at('shan')}><label>房子大门朝向
+          <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '', jian: '' })}>
+            {!form.shan && <option value="">请选择</option>}
+            {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
+          </select>
+        </label></Bad>
+        {form.shan && (
+          <label>兼向（可空）
+            <select value={form.jian} onChange={(e) => set({ jian: e.target.value })}>
+              <option value="">不兼，或不知道</option>
+              {jianOptions(form.shan).map((j) => <option key={j} value={j}>坐{form.shan}兼{j}</option>)}
+            </select>
+          </label>
+        )}
+        <label>来龙（可空）
+          <select value={form.long} onChange={(e) => set({ long: e.target.value })}>
+            <option value="">不知道</option>
+            {SHAN_RING.map((s) => <option key={s} value={s}>从{fangOf(s)}来</option>)}
+          </select>
+        </label>
+      </Form>
+      <Live say={res ? '方位已列出' : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result">
+        {res && hq && ran && (
+          <>
+            <Spend key={JSON.stringify(ran)} input={ran} />
+            <p className="dj-lead">{ran.place && ran.place !== '家' ? `${ran.place} · ` : ''}{dir(res.shan)}，坐{res.shan}山、向{res.xiang}。</p>
+            <h3 className="dj-h">开门、放水要避开的方位（黄泉）</h3>
+            <ul className="dj-list">
+              {hq.silu && <li>{tidy(`朝向${res.xiang}，忌${fangs(hq.silu)}方来水、开门（四路黄泉，《罗经解定》《地理正义铅弹子砂水要诀》）。`)}</li>}
+              {hq.dizhi && <li>{tidy(`${hq.silu ? '另' : ''}按朝向，${fangs(hq.dizhi.join(''))}方为地支黄泉（《罗经解定》）。`)}</li>}
+              {hq.baihu && <li>{tidy(`坐${res.shan}山，${fangs(hq.baihu)}方不宜开门${res.baihuXiang ? `；向${res.xiang}，${fangs(res.baihuXiang)}方不宜放水` : ''}（白虎黄泉，《罗经解定》）。`)}</li>}
+              {hq.j10 && <li>{tidy(`《永吉通书》放水表：黄泉在${fangs(hq.j10[0])}，宜放${fangs(hq.j10[1])}。`)}</li>}
+              {/* 卷八壬山、乙山印「黄泉宜某方」疑「忌」字之误，不照印字列（docs/sources/books/B091/xuanfengshui.md） */}
+              {hq.j8 && hq.j8.some((x) => x && !/黄泉宜/.test(x)) && <li>{tidy(`《永吉通书》坐${res.shan}山：${hq.j8.filter((x) => x && !/黄泉宜/.test(x)).join('；')}。`)}</li>}
+            </ul>
+            <p className="pro-why">各书说法不全一样：同一方去水，《铅弹子》说吉、《罗经解定》说不宜；《永吉通书》同一山前后两处有时也不同。《地理正宗》认为黄泉之说不可全信。</p>
+            <h3 className="dj-h">各方来水吉凶（辅星卦）</h3>
+            <p className="dj-lead">{tidy(`按朝向${res.xiang}起辅星（廖公法，《地理正义铅弹子砂水要诀》）：吉水宜来，凶水宜去。只论水和来路，不论开门。`)}</p>
+            <div className="dj-table">
+              <table>
+                <thead><tr><th>方位</th><th>星</th><th>来水</th></tr></thead>
+                <tbody>
+                  {res.fuxing.map((x) => <tr key={x.gua}><td>{fangs(x.fang)}</td><td>{x.star}</td><td>{x.good ? '吉' : '凶'}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <h3 className="dj-h">八煞方</h3>
+            <p className="dj-lead">{tidy('八煞方忌来水、来路、山凹进风，不宜起高的建筑。各书归卦不同，三说并列：')}</p>
+            <ul className="dj-list">
+              <li>{tidy(res.basha.yongji ? `《永吉通书》：${fangs(res.basha.yongji)}。` : `《永吉通书》只论子午卯酉乾坤艮巽八个正向，坐${res.shan}山不论八煞。`)}</li>
+              {res.basha.najia && <li>{tidy(`《地理正义铅弹子砂水要诀》（按纳甲）：${fangs(res.basha.najia)}。`)}</li>}
+              {res.basha.houtian && <li>{tidy(`按后天八卦三山归一卦：${fangs(res.basha.houtian)}。`)}</li>}
+              {res.basha.xiangSha && <li>{tidy(`另按朝向，${fangs(res.basha.xiangSha)}方忌去水（《罗经解定》「向忌去、山忌来」）。`)}</li>}
+            </ul>
+            {res.jian && (
+              <>
+                <h3 className="dj-h">兼向</h3>
+                <p className="dj-lead">{tidy(res.jian.ok ? `坐${res.shan}兼${res.jian.with}可以兼（《地理正义铅弹子砂水要诀》）。` : `坐${res.shan}兼${res.jian.with}书说不可兼${res.jian.sha ? '，兼入本卦八煞' : ''}（《地理正义铅弹子砂水要诀》）。兼几分要用罗盘实地定。`)}</p>
+              </>
+            )}
+            <h3 className="dj-h">五鬼运财</h3>
+            <p className="dj-lead">{tidy(res.wugui.long
+              ? res.wugui.linmen
+                ? `来龙从${fangOf(res.wugui.long)}来，朝向${res.xiang}正是「五鬼临门」；门路开在${fangs(res.wugui.men)}方、或这几方有水来，书说带财。水只宜来，不宜去。`
+                : `来龙从${fangOf(res.wugui.long)}来，五鬼临门要朝${fangs(res.wugui.xiangOk)}，这个朝向不是。`
+              : `朝向${res.xiang}要成「五鬼临门」，来龙须从${fangs(res.wugui.needLong)}方来；那样门路开在${fangs(res.wugui.men)}方、或这几方有水来，书说带财，水只宜来不宜去。来龙不知道的，这一条不用看。`)}</p>
+            <p className="pro-why">五鬼运财只出《地理正义铅弹子砂水要诀》，书中按来龙论；不靠山脉的楼房，《永吉通书》说「脱龙就局」，不必论。</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function QimingTool() {
   const [jia] = useJia();
   const [form, setForm] = useDraft<QmForm>('qiming', useSaved<QmForm>() ?? { xing: '', ming: '', gender: '', len: '2', date: '', time: '' }, jia.name);
@@ -1988,5 +2109,6 @@ function ToolOf({ id }: { id: string }) {
   if (id === 'riqi') return <DayTool />;
   if (id === 'nianjing') return <YearTool />;
   if (id === 'zuoqi') return <ZuoqiTool />;
+  if (id === 'menshui') return <MenshuiTool />;
   return <HehunTool />;
 }
