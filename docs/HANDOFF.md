@@ -1,5 +1,10 @@
 # 交接（HANDOFF）
 
+## 2026-12-15 · 微信登录（D-0032，claude/wechat-login，基于主线 1eb25ad）
+- 做了：iOS 微信登录（官方 SDK 2.1.0 按地址与校验值拉取）、服务器 `/api/auth/wechat`、账号页按钮与称呼。按钮只在 AppID、密钥都齐且装了微信时出现，所以合进主线不影响现有用户。
+- 等创始人：微信审核通过后给 AppID；设 Worker 密钥 WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY；给 Apple 开发者 Team ID（官网 apple-app-site-association 要用）。
+- 没验证：真机微信跳转与回调（要真 AppID 与装了微信的 iPhone）；Supabase 是否接受 @wechat.wengualabs.com 这类建号邮箱（要 service_role 才能试）。
+
 ## 2026-12-15 · 规则集 1.34.0（D-0031，claude/tips-1340，基于主线 579c892）
 - 1.33.0 已经 PR #22 合进主线（合并提交 579c892）。
 - 创始人：「只提醒」没人看，要放进结论 → 选「分轻重」。`tipKind`（almanacShared）按判语文字分说忌／说吉／纯说明；`zongOf`（server/almanac.ts）排序键第二项＝说吉−说忌，说忌 ≥2 条降一等。新加只提醒的话时注意：措辞决定它算哪一类（写「只说明、只作资料」就不进结论）。

@@ -29,16 +29,17 @@ export interface CloudUser {
 type SbUser = { id: string; email?: string | null; phone?: string | null; is_anonymous?: boolean; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> };
 const toUser = (u: SbUser): CloudUser => ({
   id: u.id,
-  email: u.email ?? null,
+  // 微信登录的账号邮箱是服务器按 unionid 推出来的（server/wechat.ts），不收信，不给人看
+  email: u.email && !/@wechat\.wengualabs\.com$/.test(u.email) ? u.email : null,
   phone: u.phone ? `+${String(u.phone).replace(/^\+/, '')}` : null,
   name: String(u.user_metadata?.display_name || u.user_metadata?.full_name || u.user_metadata?.name || '').slice(0, 16),
   avatar: null,
   anonymous: !!u.is_anonymous,
-  provider: String(u.app_metadata?.provider ?? 'email'),
+  provider: u.app_metadata?.wechat_unionid ? 'wechat' : String(u.app_metadata?.provider ?? 'email'),
 });
 
 /** 称呼：名字，其次邮箱 @ 前，手机号只露尾号（与问卦同一规则）。 */
-export const displayName = (u: CloudUser) => u.name || (u.email ? u.email.split('@')[0].slice(0, 16) : u.phone ? `尾号${u.phone.slice(-4)}` : '问卦用户');
+export const displayName = (u: CloudUser) => u.name || (u.email ? u.email.split('@')[0].slice(0, 16) : u.phone ? `尾号${u.phone.slice(-4)}` : u.provider === 'wechat' ? '微信用户' : '问卦用户');
 
 export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
