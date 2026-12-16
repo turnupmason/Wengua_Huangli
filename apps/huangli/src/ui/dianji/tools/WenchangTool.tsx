@@ -78,9 +78,9 @@ export default function WenchangTool() {
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
                 say={tidy(`老书说文昌星管读书、考试，方位按孩子出生那年定，罗盘上叫「${m.zhi}」位。书桌放在这一边，图个好兆头。`)}
                 rows={[
-                  ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{`逢「${m.zhi}」的日子，12 天一次`}</small></>],
+                  ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
                   ['挑时辰', `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
-                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>{`逢「${m.zhi}」的好兆头日子，安心去考`}</small></> : <>{`${md(exam.date)}是平常日子`}<small>不是文昌日也不要紧，照常发挥就好</small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>{tidy(`逢「${m.zhi}」的好兆头日子，安心去考`)}</small></> : <>{`${md(exam.date)}是平常日子`}<small>{tidy("不是文昌日也不要紧，照常发挥就好")}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo

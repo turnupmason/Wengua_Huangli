@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { BirthInput } from '../src/ui/JiaCard';
 import Tools from '../src/ui/dianji/Tools';
+import { whole } from './whole';
 
 // 合婚用的机读表直接读仓库 docs/
 vi.mock('../src/services/knowledge', async (orig) => ({
@@ -16,7 +17,7 @@ vi.mock('../src/services/knowledge', async (orig) => ({
 describe('O-08 生日框另用中文写一遍日期', () => {
   it('填了公历生日：框旁写「即 1990年5月6日」；没填不写', () => {
     const { rerender } = render(<BirthInput label="你的生日" value="1990-05-06" onChange={() => {}} />);
-    expect(screen.getByText('即 1990年5月6日')).toBeTruthy();
+    expect(screen.getByText(whole('即 1990年5月6日'))).toBeTruthy();
     rerender(<BirthInput label="你的生日" value="" onChange={() => {}} />);
     expect(screen.queryByText(/^即 /)).toBeNull();
   });
@@ -24,7 +25,7 @@ describe('O-08 生日框另用中文写一遍日期', () => {
   it('推算工具（古书论日）的日期框也写一遍', () => {
     render(<Tools id="riqi" />);
     fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2026-12-08' } });
-    expect(screen.getByText('即 2026年12月8日')).toBeTruthy();
+    expect(screen.getByText(whole('即 2026年12月8日'))).toBeTruthy();
   });
 });
 

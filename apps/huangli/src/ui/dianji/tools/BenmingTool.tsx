@@ -40,7 +40,7 @@ function Plan8({ year, spot }: { year: number; spot: (g: string) => { tone: Tone
           const v = spot(g);
           return (
             <div key={g} role="row" className={g === '中' ? 'dj-plan9-c' : undefined}>
-              <b role="rowheader">{g === '中' ? '正中' : GONG_FANG[g]}</b>
+              <b role="rowheader">{tidy(g === '中' ? '正中' : GONG_FANG[g])}</b>
               <span role="cell">{v ? <Tag tone={v.tone}>{v.tag}</Tag> : '—'}</span>
             </div>
           );
@@ -120,7 +120,7 @@ export default function BenmingTool() {
         <Bad at={at('birth')}><label>生日（公历，可空）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
         <Bad at={at('byear')}><label>只知道出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
           <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} disabled={!!form.birth} placeholder={form.birth ? '已填生日，不用填' : '如 1985'} value={form.birth ? '' : form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />
-          <small className="alm-jia-small alm-zhdate">{!form.birth && gzNow ? `即 ${gzNow}年，${shu(gzNow)}` : ' '}</small>
+          <small className="alm-jia-small alm-zhdate">{tidy(!form.birth && gzNow ? `即 ${gzNow}年，${shu(gzNow)}` : ' ')}</small>
         </label></Bad>
         <label>性别（排值年星用）
           <select value={form.sex} onChange={(e) => set({ sex: e.target.value as F['sex'] })}>
@@ -152,7 +152,7 @@ export default function BenmingTool() {
                 rows={[
                   ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : <>不犯<small>{tidy(light.length ? `${shu(res.gz)}和${shu(r.yearGz)}民间算「相${light[0].kind}」，比犯太岁轻得多，不必在意` : '不值、不冲，也不刑、害、破')}</small></>],
                   ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>没有<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
-                  ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨'}</small></>],
+                  ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{tidy(r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨')}</small></>],
                   ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；每 60 天轮一次`)}</small></>],
                 ]}
               />
@@ -187,9 +187,9 @@ export default function BenmingTool() {
                 <p>{tidy('各月：《造命宗镜集》用这个月的干支同样数一遍，本命落的那一方这个月不宜修（比年的轻）；《永吉通书》看这个月飞到年的那一方的干支，它的五行（纳音）克你的生年，这个月修那一方更要避开。下表第二列按《造命宗镜集》，第三列按《永吉通书》：')}</p>
                 <div className="dj-table is-short1">
                   <table>
-                    <thead><tr><th>月份</th><th>这个月别修</th><th>{fangShort(r.nianDe)}这一边</th></tr></thead>
+                    <thead><tr><th>月份</th><th>这个月别修</th><th>{tidy([fangShort(r.nianDe), "这一边"])}</th></tr></thead>
                     <tbody>
-                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}<br /><small>{m.jie}起</small></td><td>{fangShort(m.zongjing)}</td><td>{m.yongji.ke ? '更要避开' : '—'}</td></tr>)}
+                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}<br /><small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td><td>{tidy(m.yongji.ke ? '更要避开' : '—')}</td></tr>)}
                     </tbody>
                   </table>
                 </div>
@@ -201,9 +201,9 @@ export default function BenmingTool() {
                 </ul>
                 <div className="dj-table">
                   <table>
-                    <thead><tr><th>月份</th>{r.zhen.map((z, i) => <th key={i}>{z.name}</th>)}</tr></thead>
+                    <thead><tr><th>月份</th>{r.zhen.map((z, i) => <th key={i}>{tidy(z.name)}</th>)}</tr></thead>
                     <tbody>
-                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}</td>{m.zhen.map((g, i) => <td key={i}>{fangShort(g)}</td>)}</tr>)}
+                      {r.months.map((m) => <tr key={m.gz}><td>{tidy(m.name)}</td>{m.zhen.map((g, i) => <td key={i}>{tidy(fangShort(g))}</td>)}</tr>)}
                     </tbody>
                   </table>
                 </div>

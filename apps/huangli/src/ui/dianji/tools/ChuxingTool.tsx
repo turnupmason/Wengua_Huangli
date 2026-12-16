@@ -46,9 +46,9 @@ function Compass({ res }: { res: Chuxing }) {
           const t = fangTag(res, f);
           return (
             <div key={f} role="row">
-              <b role="rowheader">{f}</b>
+              <b role="rowheader">{tidy(f)}</b>
               <span role="cell"><Tag tone={TONE[t.v]}>{t.v}</Tag></span>
-              <span>{t.why.map(cellSay).join('、')}</span>
+              <span>{t.why.map(cellSay).map((x, k) => <span key={x} className="alm-nw">{k ? '、' : ''}{x}</span>) /* 每一项不拆，格子里不剩「门」一个字 */}</span>
             </div>
           );
         })}
@@ -119,9 +119,9 @@ export default function ChuxingTool() {
                 rows={[
                   ['老书怎么说', <><span className="cx-nw">{`说好的 ${good.length} 条、`}</span><span className="cx-nw">{`说不好的 ${bad.length} 条`}</span><small>{tidy(res.huangsha ? '其中「黄沙日」书上说最忌出行' : `合起来算${v === '平' ? '平平' : v}`)}</small></>],
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
-                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : <>{fine.length ? `${fine.join('、')}可以走` : '这天没有特别顺的方向'}<small>其余方向不太顺，能改道的尽量别往那几边</small></>],
+                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : <>{fine.length ? `${fine.join('、')}可以走` : '这天没有特别顺的方向'}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></>],
                   ...(mine ? [[`往${ran.fang}去`, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
-                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{mine?.v === '不宜' ? `往${go}去这天不太顺；非去不可的，白天这几个时辰出发老书说顺些` : `往${go}去，白天这几个时辰老书说顺`}</small></> : <>白天没有特别好的时辰<small>照方便的时间出发就好</small></>],
+                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{tidy(mine?.v === '不宜' ? `往${go}去这天不太顺；非去不可的，白天这几个时辰出发老书说顺些` : `往${go}去，白天这几个时辰老书说顺`)}</small></> : <>白天没有特别好的时辰<small>{tidy("照方便的时间出发就好")}</small></>],
                 ]}
               />
               <Todo
@@ -167,7 +167,7 @@ export default function ChuxingTool() {
                     <caption className="sr">这天八门所在方向</caption>
                     <thead><tr><th>方向</th><th>门</th><th>《永宁通书》</th></tr></thead>
                     <tbody>
-                      {res.bamen.map((x) => <tr key={x.fang} aria-current={x.fang === ran.fang ? 'true' : undefined}><td>{x.fang === ran.fang ? <b>{x.fang}</b> : x.fang}</td><td>{x.men}门</td><td>{MEN_JI.has(x.men) ? '吉' : '凶'}</td></tr>)}
+                      {res.bamen.map((x) => <tr key={x.fang} aria-current={x.fang === ran.fang ? 'true' : undefined}><td>{tidy(x.fang === ran.fang ? <b>{tidy(x.fang)}</b> : x.fang)}</td><td>{tidy([x.men, "门"])}</td><td>{tidy(MEN_JI.has(x.men) ? '吉' : '凶')}</td></tr>)}
                     </tbody>
                   </table>
                 </div>
@@ -186,7 +186,7 @@ export default function ChuxingTool() {
                     <caption className="sr">十二时辰出行方向</caption>
                     <thead><tr><th>时辰</th><th>方向</th></tr></thead>
                     <tbody>
-                      {[...ZHI].map((z) => <tr key={z} aria-current={z === res.hour ? 'true' : undefined}><td>{z === res.hour ? <b>{z}时</b> : `${z}时`}<br /><small>{ZHI_HOUR[z]}</small></td><td>{tidy(shiSay(z))}</td></tr>)}
+                      {[...ZHI].map((z) => <tr key={z} aria-current={z === res.hour ? 'true' : undefined}><td>{z === res.hour ? <b>{tidy([z, "时"])}</b> : `${z}时`}<br /><small>{tidy(ZHI_HOUR[z])}</small></td><td>{tidy(shiSay(z))}</td></tr>)}
                     </tbody>
                   </table>
                 </div>

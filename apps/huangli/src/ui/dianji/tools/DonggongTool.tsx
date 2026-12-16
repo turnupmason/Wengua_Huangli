@@ -56,7 +56,7 @@ function Items({ title, list }: { title: string; list: string[] }) {
   if (!list.length) return null;
   return (
     <>
-      <p>{title}</p>
+      <p>{tidy(title)}</p>
       <ul className="dj-list">{list.map((x) => <li key={x}>{tidy(x)}</li>)}</ul>
     </>
   );
@@ -154,7 +154,7 @@ export default function DonggongTool() {
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">暂时连不上，稍后再试。</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">这个工具要会员才能用。</p> : a && ran && (() => {
+        {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("暂时连不上，稍后再试。")}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : a && ran && (() => {
           const flat = a.years.flatMap((y) => y.months.map((m) => ({ y, m, lv: lvOf(m, y) })));
           // 三年都已过去（查旧年份）时不按今天截，整段照列
           const live = flat.some((x) => x.m.to >= today);
@@ -182,7 +182,7 @@ export default function DonggongTool() {
             `${y.from.slice(0, 4)}年`,
             y.bad.length ? <>整年不宜动工<small>{tidy(`这一年这个朝向逢${plain(y.bad)}`)}</small></>
               : y.minor.length ? <>能动，但整年稍差<small>{tidy(`${plain(y.minor)}；书上说能化解`)}</small></>
-                : <>没有整年的大忌<small>看下面每个月的标记</small></>,
+                : <>没有整年的大忌<small>{tidy("看下面每个月的标记")}</small></>,
           ];
           return (
             <>
@@ -193,15 +193,15 @@ export default function DonggongTool() {
                 say={tidy(`${where}${live ? '接下来的月份里' : '这三年里'}，${(['好', '平', '稍差', '不宜'] as Lv[]).filter((lv) => count(lv)).map((lv) => `「${lv}」${count(lv)} 个月`).join('、')}。`)}
                 rows={[
                   [live ? '最近能动工' : '最早能动工', w0 ? <>{range}<small>{tidy(win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用${shao ? '，但都稍差' : ''}` : shao ? '这个月稍差，书上说能化解' : `只有这一个月，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`)}</small></> : '没有'],
-                  ...(!shao && early && w0 && early.m.from < w0 ? [['更早能用的', <><Ymd d={early.m.from < cut ? cut : early.m.from} />起（稍差）<small>书上说能化解，等不及可以用</small></>] as [string, ReactNode]] : []),
-                  ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={best.m.from} />起这个月<small>有吉星照到房子的朝向，又没有忌</small></>] as [string, ReactNode]] : []),
+                  ...(!shao && early && w0 && early.m.from < w0 ? [['更早能用的', <><Ymd d={early.m.from < cut ? cut : early.m.from} />起（稍差）<small>{tidy("书上说能化解，等不及可以用")}</small></>] as [string, ReactNode]] : []),
+                  ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={best.m.from} />起这个月<small>{tidy("有吉星照到房子的朝向，又没有忌")}</small></>] as [string, ReactNode]] : []),
                   ...a.years.map(yearRow),
                 ]}
               />
               <Todo
                 items={[
                   '开工、上梁这类大事，放在下面标「好」「平」的月份；标「不宜」的月份不开工。',
-                  <>月份定了，具体哪一天到<a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}`}>选日子 › 修造起房</a>里挑。</>,
+                  tidy(["月份定了，具体哪一天到", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}`}>选日子 › 修造起房</a>, "里挑。"]),
                   '标「稍差」的月份实在要用也可以，书上说能化解；动工前请当地师傅实地看一下朝向。',
                 ]}
               />
@@ -220,8 +220,8 @@ export default function DonggongTool() {
                           const lvs = [...new Set(xs.map((x) => x.lv))];
                           return (
                             <li key={i} className={past ? 'is-past' : cur ? 'is-now' : ''} aria-label={`${MON[i]}，${md(xs[0].m.from)}起：${past ? '已过' : xs.map((x) => `${x.m.part ?? ''}${x.lv}`).join('，')}`}>
-                              <b>{MON[i]}</b>
-                              <small>{md(xs[0].m.from)}</small>
+                              <b>{tidy(MON[i])}</b>
+                              <small>{tidy(md(xs[0].m.from))}</small>
                               {past ? <span className="dj-t2 is-ping">已过</span> : lvs.length > 1 ? xs.map((x) => <LvTag key={x.m.from} lv={x.lv} pre={x.m.part === '冬至前' ? '前' : '后'} />) : <LvTag lv={lvs[0]} />}
                             </li>
                           );
@@ -231,7 +231,7 @@ export default function DonggongTool() {
                   );
                 })}
                 <ul className="fz-key k2">
-                  {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}><LvTag lv={lv} />{LV_SAY[lv]}</li>)}
+                  {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}>{tidy([<LvTag lv={lv} />, LV_SAY[lv]])}</li>)}
                 </ul>
               </section>
               <More title="每个月为什么这样标">

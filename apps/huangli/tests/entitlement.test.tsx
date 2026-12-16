@@ -4,6 +4,7 @@
 import { act, render, renderHook, waitFor, screen } from '@testing-library/react';
 import { useEntitlement } from '../src/services/entitlement';
 import { PickView } from '../src/ui/PickView';
+import { whole } from './whole';
 
 const reply = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
 
@@ -42,6 +43,6 @@ describe('婚嫁：会员资格确认前就选好的事项与生肖控件不丢'
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'jiaqu', month: '2027-03', date: null, bride: '子', groom: '寅' }} onRoute={() => {}} />);
     expect(screen.getByLabelText('女方生肖')).toBeTruthy();
-    expect(screen.getByText('为婚嫁选日子：开通会员还能看')).toBeTruthy();
+    expect(screen.getByText(whole(/^会员为婚嫁选日子：开通会员还能看$/))).toBeTruthy();
   });
 });

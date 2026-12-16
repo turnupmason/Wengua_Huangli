@@ -20,14 +20,14 @@ export const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => 
 export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: ReactNode; rows?: [ReactNode, ReactNode][]; tone?: Tone }) {
   return (
     <section className={`dj-ans${tone ? ` is-${tone}` : ''}`}>
-      <p className="dj-ans-head">{typeof head === 'string' ? phrases(head) : Array.isArray(head) ? head.map((h, i) => (typeof h === 'string' ? <span key={i}>{phrases(h)}</span> : h)) : head}</p>
-      {say && <p className="dj-ans-say">{say}</p>}
+      <p className="dj-ans-head">{tidy(typeof head === 'string' ? phrases(head) : Array.isArray(head) ? head.map((h, i) => (typeof h === 'string' ? <span key={i}>{phrases(h)}</span> : h)) : head)}</p>
+      {say && <p className="dj-ans-say">{tidy(say)}</p>}
       {rows && rows.length > 0 && (
         <dl className="dj-ans-rows">
           {rows.map(([k, v], i) => (
             <div key={i}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dt>{tidy(k)}</dt>
+              <dd>{tidy(v)}</dd>
             </div>
           ))}
         </dl>
@@ -42,7 +42,7 @@ export function Todo({ items, title = '可以这样用' }: { items: ReactNode[];
   return (
     <section className="dj-todo">
       <h3>{title}</h3>
-      <ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+      <ul>{items.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
     </section>
   );
 }
@@ -57,8 +57,8 @@ export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag
         <li key={i}>
           <Tag tone={r.tone}>{r.tag}</Tag>
           <span>
-            <b>{r.main}</b>
-            {r.sub && <small>{r.sub}</small>}
+            <b>{tidy(r.main)}</b>
+            {r.sub && <small>{tidy(r.sub)}</small>}
           </span>
         </li>
       ))}
@@ -70,7 +70,7 @@ export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag
 export function More({ title, children, open }: { title: string; children: ReactNode; open?: boolean }) {
   return (
     <details className="dj-more2 dj-print-open" open={open}>
-      <summary>{title}</summary>
+      <summary>{tidy(title)}</summary>
       <div className="dj-more2-body">{children}</div>
     </details>
   );
@@ -82,7 +82,7 @@ export function phrases(t: string): ReactNode[] {
 }
 
 /** 出处、仅作参考等小字。 */
-export const Basis = ({ children }: { children: ReactNode }) => <p className="dj-basis">{children}</p>;
+export const Basis = ({ children }: { children: ReactNode }) => <p className="dj-basis">{tidy(children)}</p>;
 
 /** 宫：八方各三山（罗盘次序），上北下南、左西右东画成九宫格时用。 */
 export const GONG8: [string, string, string][] = [
@@ -104,7 +104,7 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
             <div key={k} className="dj-plan9-c" role="row"><span role="cell">{center}</span></div>
           ) : (
             <div key={k} role="row" aria-label={name}>
-              <b role="rowheader">{name}</b>
+              <b role="rowheader">{tidy(name)}</b>
               {[...cs].map((c, i) => {
                 const v = spot(c);
                 const pos = i === 1 ? '正' : sideOf(name, i);

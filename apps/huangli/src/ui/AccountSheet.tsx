@@ -28,6 +28,7 @@ import {
 import type { EntitlementState } from '../services/entitlement';
 import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } from '../services/native';
 import { purchaseProvider as store } from '../services/store';
+import { tidy } from './tidy';
 
 export type AccountReason = 'account' | 'join';
 
@@ -134,11 +135,11 @@ function Pitch() {
   const requested = requestedProduct();
   return (
     <div className="acct-pitch">
-      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="acct-pitch-price">{requested ? `已选${requested.label} · ${requested.price}，登录后确认` : priceText(FX_REGION)}</p>
-      {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{APPROX_NOTE}</p>}
-      <p className="acct-muted">{TRIAL_NOTE}</p>
-      <p className="acct-muted">{PAY_NOTE}</p>
+      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label} · ${requested.price}，登录后确认` : priceText(FX_REGION))}</p>
+      {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{tidy(APPROX_NOTE)}</p>}
+      <p className="acct-muted">{tidy(TRIAL_NOTE)}</p>
+      <p className="acct-muted">{tidy(PAY_NOTE)}</p>
       <Refund />
     </div>
   );
@@ -162,7 +163,7 @@ const COUNTRIES = [
 ] as const;
 
 /** 退款一行（D-0023 第 30 点）。 */
-const Refund = () => <p className="acct-fine">退款规则见<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>。</p>;
+const Refund = () => <p className="acct-fine">{tidy(["退款规则见", <a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>;
 
 function SignIn() {
   const [step, setStep] = useState<Step>({ via: 'email', sent: false });
@@ -188,7 +189,7 @@ function SignIn() {
   }, [wait]);
 
   if (!accountsReady() && !DEV_ACCOUNTS) {
-    return <p className="acct-note">账号服务尚未接入，暂时不能登录。每日宜忌、月历照常免费可用。</p>;
+    return <p className="acct-note">{tidy("账号服务尚未接入，暂时不能登录。每日宜忌、月历照常免费可用。")}</p>;
   }
   const e164 = `${country}${phone.replace(/\D/g, '').replace(/^0+/, '')}`;
   const run = async (action: () => Promise<string | null>, failed: string) => {
@@ -251,7 +252,7 @@ function SignIn() {
 
   return (
     <div className="acct-signin">
-      <p className="acct-lede">{SHARED}</p>
+      <p className="acct-lede">{tidy(SHARED)}</p>
       <div className="acct-social">
         {/* 第四轮 D-06（k16）：大陆用不了 Google，开了手机号登录就排在 Apple、Google 前面 */}
         {phoneOn && (
@@ -318,8 +319,8 @@ function SignIn() {
             <button type="button" className="acct-link" onClick={() => switchTo({ via: step.via, sent: false })}>{step.via === 'phone' ? '换个号码' : '换个邮箱'}</button>
           </p>
         )}
-        {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{note.text}</p>}
-        {DEV_ACCOUNTS && <p className="acct-dev">开发预览（未配账号服务）：本机假账号，验证码填 000000。</p>}
+        {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
+        {DEV_ACCOUNTS && <p className="acct-dev">{tidy("开发预览（未配账号服务）：本机假账号，验证码填 000000。")}</p>}
       </form>
       <p className="acct-row acct-alt">
         {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
@@ -411,8 +412,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       <div className="acct-who">
         {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
         <div>
-          <p className="acct-name">{name}</p>
-          <p className="acct-muted">{user.email ?? user.phone ?? ''}{(user.email || user.phone) && ' · '}{PROVIDER[user.provider] ?? '问卦账号'}</p>
+          <p className="acct-name">{tidy(name)}</p>
+          <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && ' · ', PROVIDER[user.provider] ?? '问卦账号'])}</p>
         </div>
       </div>
 
@@ -431,7 +432,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       {state === 'free' && (
         <>
-          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
           <div className="acct-plans">
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
@@ -447,17 +448,17 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
               );
             })}
           </div>
-          {!isNative() && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{APPROX_NOTE}</p>}
-          {!store.available && <p className="acct-note">{isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。'}</p>}
-          {store.available && <p className="acct-fine">{store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`}</p>}
-          <p className="acct-muted">确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。</p>
-          {!isNative() && <p className="acct-muted">{PAY_NOTE}</p>}
+          {!isNative() && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
+          {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
+          {store.available && <p className="acct-fine">{tidy(store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`)}</p>}
+          <p className="acct-muted">{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
+          {!isNative() && <p className="acct-muted">{tidy(PAY_NOTE)}</p>}
           <Refund />
-          <p className="acct-muted">{FREE_NOTE}</p>
+          <p className="acct-muted">{tidy(FREE_NOTE)}</p>
         </>
       )}
 
-      {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{note.text}</p>}
+      {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
 
       <div className="acct-actions">
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
@@ -475,7 +476,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       </p>
       {confirmDelete && (
         <div className="acct-confirm" role="alertdialog" aria-label="删除账号">
-          <p>删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。</p>
+          <p>{tidy("删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。")}</p>
           <p className="acct-row">
             <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>

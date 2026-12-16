@@ -174,8 +174,8 @@ export default function ShendanTool() {
                     say={tidy(`这个月${l.days === 30 ? '是大月，有三十天' : '是小月，只有二十九天'}。${l.leap ? '闰月里没有神佛生日，斋日照常。' : '初一、十五最常上香；斋日是吃素的日子。'}`)}
                     rows={[
                       ['斋日（吃素）', daysSay(zd)],
-                      ['北斗下降', <>{daysSay(BEIDOU_MONTHLY.filter((d) => d <= l.days).concat(!l.leap && l.m === 8 ? BEIDOU_BAYUE : []).sort((a, b) => a - b))}<small>北斗星君下凡，宜吃素诵经</small></>],
-                      ...(gs.length ? [['庚申日', <>{gs.join('、')}<small>道家说这天言行要谨慎</small></>] as [ReactNode, ReactNode]] : []),
+                      ['北斗下降', <>{daysSay(BEIDOU_MONTHLY.filter((d) => d <= l.days).concat(!l.leap && l.m === 8 ? BEIDOU_BAYUE : []).sort((a, b) => a - b))}<small>{tidy("北斗星君下凡，宜吃素诵经")}</small></>],
+                      ...(gs.length ? [['庚申日', <>{gs.join('、')}<small>{tidy("道家说这天言行要谨慎")}</small></>] as [ReactNode, ReactNode]] : []),
                     ]}
                   />
                   <Todo

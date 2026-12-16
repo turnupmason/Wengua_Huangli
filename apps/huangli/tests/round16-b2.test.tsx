@@ -13,6 +13,7 @@ import { QIUYI_HOURS, clockSay, dayShareLines, heedFromCodes, heedItems, shareTe
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { whole } from './whole';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
 const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => (eventMonth(d.slice(0, 7), ev, couple, zhu).days as AlmanacJudgedData[]).find((x) => x.date === d)!;
@@ -192,7 +193,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('a（x11）：写明降了几等、什么降的，不再「因为家里的情况降了等」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&s=abc', {});
-    expect(await screen.findByText(/（家里人的出生年）算的，降了一等；不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/)).toBeTruthy();
+    expect(await screen.findByText(whole(/（家里人的出生年）算的，降了一等；不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况降了等');
   });
   it('c（r6·w6）：安葬没选坐山，不说按坟的坐山算；带 fz=1 才说', async () => {
@@ -206,7 +207,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText('好时辰：午时（11–13点）（原链接未注明时区，请向分享人确认）；午时和新娘（属兔）相破，只作提醒，不影响推荐')).toBeTruthy();
+    expect(await screen.findByText(whole('好时辰：午时（11–13点）（原链接未注明时区，请向分享人确认）；午时和新娘（属兔）相破，只作提醒，不影响推荐'))).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});
@@ -215,13 +216,13 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   it('B2-10（x6）：v= 空值也出分享卡，说分享内容未通过核对', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc', {});
     expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
-    expect(screen.getByText('有人分享给你的日子')).toBeTruthy();
+    expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {
     const s = src('ui/PickView.tsx');
     expect(s).toContain('为什么（按你这里算也是「${snap.tier}」）：');
     expect(s).toContain('（和分享时的「${snap.tier}」不同）：');
     expect(s).toContain("!zhu && snap.base === tierOf(snapMine) ? null");
-    expect(s).toContain("{mineShown ? '。' : '；为什么是这一天，看分享给你的那段文字。'}");
+    expect(s).toContain("mineShown ? '。' : '；为什么是这一天，看分享给你的那段文字。'");
   });
 });

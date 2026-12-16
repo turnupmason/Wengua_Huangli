@@ -24,3 +24,43 @@ it('收到的 3 个字前面紧挨开括号：开括号跟着走，不留在上�
 it('短句原样返回', () => {
   expect(tidy('只作参考')).toBe('只作参考');
 });
+it('文字夹着链接：只把最后一段文字的句尾包起来，前面的链接原样', () => {
+  const p = render(<p>{tidy(['要动手算，请到', <a key="a" href="#/tuisuan">推算</a>, '，填一两项就能看到白话结论。'])}</p>).container.firstElementChild!;
+  expect(p.textContent).toBe('要动手算，请到推算，填一两项就能看到白话结论。');
+  expect(p.querySelector('a')!.textContent).toBe('推算');
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('话结论。');
+});
+it('数组里全是文字和数字：拼起来照常处理；空值、false 跳过', () => {
+  const p = render(<p>{tidy(['共 ', 57, ' 部典籍，都能读原文', false, null])}</p>).container.firstElementChild!;
+  expect(p.textContent).toBe('共 57 部典籍，都能读原文');
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('读原文');
+});
+it('开引号不算字：句尾「平」前面再带一个字', () => {
+  const p = render(<p>{tidy('出行走景门远处要防盗，所以上图算「平」。')}</p>).container.firstElementChild!;
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('图算「平」。');
+});
+it('链接后面只剩一两个字：链接连同这几个字一起不拆', () => {
+  const p = render(<p>{tidy(['具体哪一天到', <a key="a" href="#/pick">选日子 › 修造起房</a>, '里挑。'])}</p>).container.firstElementChild!;
+  expect(p.textContent).toBe('具体哪一天到选日子 › 修造起房里挑。');
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('选日子 › 修造起房里挑。');
+});
+it('数字整个带上；英文括号也算括号', () => {
+  const nw = (s: string) => [...render(<p>{tidy(s)}</p>).container.querySelectorAll('.alm-nw')].at(-1)!.textContent;
+  expect(nw('这是2026年的讲究；2027年朝南')).toBe('2027年朝南');
+  expect(nw('竖柱、上梁、割蜂取蜜、(末字残)')).toBe('(末字残)');
+});
+it('前面那一块很长时不整块包起来（免得撑出屏幕）', () => {
+  const long = '不将日凡事都可用，不只宜嫁娶；只有六月戊午日是「逐阵」，不可用';
+  const p = render(<p>{tidy([<b key="b">{long}</b>, '。'])}</p>).container.firstElementChild!;
+  expect(p.textContent).toBe(long + '。');
+  expect([...p.querySelectorAll('.alm-nw')].some((e) => e.textContent!.includes(long))).toBe(false);
+});
+it('标亮的词在句尾：再借前面一个字（「忌嫁娶。」）', () => {
+  const p = render(<p>{tidy(['四忌、四穷，仍注忌', <mark key="m">嫁娶</mark>, '。'])}</p>).container.firstElementChild!;
+  expect(p.textContent).toBe('四忌、四穷，仍注忌嫁娶。');
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('忌嫁娶。');
+});
+it('链接后面正好三个字：这三个字也不拆', () => {
+  const p = render(<p>{tidy(['到', <a key="a" href="#/pick">「选日子」</a>, '按事看。'])}</p>).container.firstElementChild!;
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('按事看。');
+});

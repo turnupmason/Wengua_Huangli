@@ -125,7 +125,7 @@ describe('宝宝日课（C1-10～C1-16）', () => {
     expect(p).toContain('这一天本不在候选里');
   });
   it('C1-12：比较里还没到的百日不给等级', () => {
-    expect(src('ui/ProView.tsx')).toContain('这天还没到{from!.label}，不比');
+    expect(src('ui/ProView.tsx')).toContain('这天还没到", from!.label, "，不比');
   });
   it('C1-10：月忌对这件事不算忌的，候选卡、比较不再说「《玉匣记》说不宜」', () => {
     const p = src('ui/ProView.tsx');

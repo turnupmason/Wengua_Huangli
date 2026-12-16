@@ -69,7 +69,7 @@ export default function XiaoliurenTool() {
                   ['找东西', r.zhao],
                   ['等人', r.deng],
                   ['求财', r.cai],
-                  ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{ZHI_HOUR[res.zhi]}</small></>],
+                  ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{tidy(ZHI_HOUR[res.zhi])}</small></>],
                 ]}
               />
               <Todo items={[r.todo, ...(/往/.test(r.zhao) ? ['丢了东西，先按上面说的方向找。'] : [])]} />

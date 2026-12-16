@@ -170,7 +170,7 @@ describe('其余几条（源码）', () => {
   });
   it('B1-21：「宜忌和上面一样」不再接「这一行另算」', () => {
     expect(common).not.toMatch(/按\{who\}看，宜忌和上面一样/);
-    expect(common).toMatch(/已按\{who\}的情况（\{detail\}）核过/);
+    expect(common).toMatch(/已按\$\{who\}的情况（\$\{detail\}）核过/);
   });
   it('B1-22：「不论办什么事」用今日页同一份等级', () => expect(common).toMatch(/all: \(label: string\) => at\(label\)/));
   it('B1-23：为谁办选了别人时宜栏写明按我家谁算', () => expect(common).toMatch(/const forOther = FOR_WHO\.has\(event\)/));

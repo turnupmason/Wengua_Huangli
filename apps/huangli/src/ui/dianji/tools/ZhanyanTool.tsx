@@ -80,7 +80,7 @@ export default function ZhanyanTool() {
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
                     <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>
-                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{z === res.zhi ? <b>{ZHI_HOUR[z]}</b> : ZHI_HOUR[z]}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(ZHI_HOUR[z])}</b> : ZHI_HOUR[z])}</td><td>{tidy(t)}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>
@@ -95,7 +95,7 @@ export default function ZhanyanTool() {
                           <table>
                             <caption className="sr">{res.yaming.col}时鸦鹊从各方来叫所主</caption>
                             <thead><tr><th>从哪方来</th><th>书上说</th></tr></thead>
-                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{f}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{tidy(f)}</td><td>{tidy(t)}</td></tr>)}</tbody>
                           </table>
                         </div>
                       </>
@@ -104,7 +104,7 @@ export default function ZhanyanTool() {
                     )
                   ) : (
                     <ul className="dj-list">
-                      {res.quxian.map(([book, plain]) => <li key={book}>{tidy(`《臞仙肘后神枢》：${plain}`)}<small className="dj-by">（原文：{book}）</small></li>)}
+                      {res.quxian.map(([book, plain]) => <li key={book}>{tidy(`《臞仙肘后神枢》：${plain}`)}<small className="dj-by">{tidy(["（原文：", book, "）"])}</small></li>)}
                     </ul>
                   )}
                   {res.key === '鹊噪' && <p>{tidy('《玉匣记》又说：喜鹊、乌鸦对着自己叫、叫声和平常不同的才算数。')}</p>}
