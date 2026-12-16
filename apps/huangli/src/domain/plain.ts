@@ -101,8 +101,7 @@ export const laoJi = (ji: string[]) => (ji.includes('月忌日') ? '月忌' : ji
  */
 type Tiers = Partial<Record<EventId, string>>;
 /** 宜栏里按这件事合看（选日子同一个结论，撕页 tiers）不到「平」以上吉的去掉；没有 tiers 的照旧。 */
-/** 宜栏里列的事：几部书合看是凶、大凶的不列（2026-12-16 创始人：「凶在宜里」让人困惑，《玉匣记》只是一本）；页面、总评、分享同一份。 */
-export const yiShown = (yi: string[], tiers?: Tiers) => (tiers ? yi.filter((l) => { const id = LABEL_ID.get(l); return !/凶/.test((id && tiers[id]) || ''); }) : yi);
+/** 宜栏、总评、分享里的「宜」只列合看上吉、次吉的（填了我家按我家的等级；2026-12-16 创始人「凶在宜里」让人困惑、「没动的都必须处理好」）。 */
 export const goodYi = (yi: string[], tiers?: Tiers) => (tiers ? yi.filter((l) => { const id = LABEL_ID.get(l); const t = id && tiers[id]; return !t || /吉/.test(t); }) : yi);
 /** 这天按选日子合看不宜的日常小事（理发、洗澡、看病、考试；第六轮回归 A-03、H-03：只有这几件这天都不忌，才说「日常小事照常」）。 */
 const SMALL: [EventId, string][] = [['titou', '理发'], ['muyu', '洗澡'], ['qiuyi', '看病'], ['kaoshi', '考试']];
@@ -175,7 +174,6 @@ export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallO
 /** notYi：同一页「按我家另算」说不太合适的几项，总评不拿来举例（第二次回归 A-07、新发现 5）。 */
 /** o.night：时段里没有能用时辰的几件小事（交节当天，第七轮 J3）。 */
 export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: '今天' | '这天' = '这天', tiers?: Tiers, notYi: string[] = [], o: SmallOpt = {}): { text: string; good: boolean } {
-  yi0 = yiShown(yi0, tiers);
   // 第六轮回归 A-07、新发现 6：总评说「宜某事」，只说按这件事合看也吉的（不和宜栏旁「按这件事合看：凶」打架）
   const yi = goodYi(yi0, tiers).filter((x) => !notYi.includes(x));
   // 第五轮 H-01：有常见事就只挑常见事说（春节总评原来是「宜学手艺、穿耳洞、雕塑神像」），冷门的留在下面宜栏
@@ -208,13 +206,10 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
   if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
-  // 2026-12-16：凶的不进宜栏后，黄道日宜栏空、忌一大串的（如 2026-12-16），也点出都忌的几件，不只说「没有特别宜办的大事」
-  if (yi0.length || (huang && fewYi(yi0, ji))) {
-    // 凶的已不在宜栏（yiShown），剩下不算吉的都是「平」（按你家另算的 notYi 也已去掉仍吉的，第七轮 J9）
-    const weak = '几部书合看也只算「平」';
-    // 宜少忌多的（第六轮 H-29、A-20）照旧点出都忌的几件
-    const bad = fewYi(yi0, ji) ? yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel) : [];
-    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}${!yi0.length ? '没有特别宜办的事' : yi0.length > 2 ? `宜栏里列的这些事，${weak}` : `宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}${weak}`}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；有病照常看医生' : ''}` : '，大事另挑日子'}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
+  // 2026-12-16：只有吉的进宜栏，黄道日宜栏空、忌一大串的（如 2026-12-16），也点出都忌的几件，不只说「没有特别宜办的大事」
+  if (huang && fewYi(yi, ji)) {
+    const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
+    return { text: `总的来说：${day}虽是黄道日，但没有特别宜办的大事${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；有病照常看医生' : ''}` : ''}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
   }
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」

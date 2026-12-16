@@ -54,21 +54,13 @@ describe('今日首屏：冲不冲一行与好时辰（F-01、F-05、F-06）', (
       expect(r.container.querySelector('.leaf-hours button')!.textContent).toMatch(/[^\s] ›$/);
     });
   }
-  it('宜栏「按我家不太合适」「按这件事合看：凶」前面有读屏、复制用的停顿，不连成一句', async () => {
-    // 合并 A01：12/11 不到次吉的有 4 项以上，宜栏改成一句合说（A 组 tagMany），逐项标记不出；换 12/14（逐项标记、等级按钮都有）
-    // 2026-12-16：按我家是凶的已不列进宜，逐项标记少了；找一天还有标记、等级按钮的
-    let seen = 0;
-    for (const d of ['2026-12-14', '2026-12-10', '2026-12-12', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-21', '2026-12-23']) {
+  it('宜栏「按我家不太合适」前面有读屏、复制用的停顿；宜栏不挂等级按钮（2026-12-16 起只列吉的）', async () => {
+    for (const d of ['2026-12-14', '2026-12-11']) {
       const r = await today(d, [HEAVY]);
-      const marks = [...r.container.querySelectorAll('.leaf-yiji li em.leaf-yi-mark')];
-      const btns = [...r.container.querySelectorAll('.leaf-yiji li > button.leaf-yi-tier')];
-      for (const m of marks) expect(m.previousElementSibling?.className === 'sr' && m.previousElementSibling.textContent).toBe('：');
-      for (const b of btns) expect(b.previousElementSibling?.className === 'sr' && b.previousElementSibling.textContent).toBe('；');
-      seen += marks.length + btns.length;
+      for (const m of r.container.querySelectorAll('.leaf-yiji li em.leaf-yi-mark')) expect(m.previousElementSibling?.className === 'sr' && m.previousElementSibling.textContent).toBe('：');
+      expect(r.container.querySelectorAll('.leaf-yiji li > button.leaf-yi-tier')).toHaveLength(0);
       r.unmount();
-      if (marks.length && btns.length) break;
     }
-    expect(seen).toBeGreaterThan(0);
   });
   it('F-13 宜忌旧名「（入宅、移徙）」按「、」分成不断开的两段，括号跟着字', async () => {
     const r = await today('2026-12-16', [HEAVY]);

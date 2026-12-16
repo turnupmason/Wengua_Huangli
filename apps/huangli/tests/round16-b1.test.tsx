@@ -161,7 +161,8 @@ describe('其余几条（源码）', () => {
     expect(pick).toContain('从${boundary}当天起降等，此前的日子不受影响');
   });
   it('B1-16：最近那天不在今年就写年份', () => expect(pick).toMatch(/const nextYr = /));
-  it('B1-17：宜栏两项以上不逐项挂「按这件事合看」', () => expect(common).toMatch(/const tagMany = tagged\.length >= 2;/));
+  // 2026-12-16：宜栏只列吉的，不再挂「按这件事合看」小签
+  it('B1-17：宜栏不挂「按这件事合看」', () => expect(common).not.toMatch(/tagMany|合看：<b/));
   it('B1-19：套名不夹在书名号里', () => expect(pick).toMatch(/`我家「\$\{jia\.name\}」`/));
   it('B1-20：这页的事不吉也照列；安床不说「为王太太办的事」', () => {
     expect(common).toMatch(/x !== skip \|\| !!poor\?\.\(x\)/);

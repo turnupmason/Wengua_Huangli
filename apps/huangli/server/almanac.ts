@@ -80,21 +80,20 @@ const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? sh
 export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const t = today(date);
   const f = t.facts;
-  // 综合评级（1.13.0 起）：宜＝诸书合看上吉、次吉，按好坏排先后；忌＝大凶，及玉匣记有明文所忌而综合为凶者。协纪诸事不宜之日只写「诸事不宜」。
+  // 综合评级（1.13.0 起）：宜＝诸书合看上吉、次吉，按好坏排先后；忌见下（1.37.0）。
   const buyi = !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi;
   // 1.27.0（D-0023 第 1、2 点）：与选日子同一个等级（zongOf：这件事的时段里没有能用的时辰最多「平」、剃胎头初五三十等），宜栏、常看的几件、选日子取同一结论
-  const zs = t.all.map((r) => ({ id: r.id, label: r.label, level: r.j.level, date, zonghe: zongOf(r.id, { date, level: r.j.level }, f, undefined, zhu, undefined, 0) }));
+  const zs0 = t.all.map((r) => ({ id: r.id, label: r.label, level: r.j.level, date, zonghe: zongOf(r.id, { date, level: r.j.level }, f, undefined, zhu, undefined, 0) }));
+  // 1.37.0（创始人 2026-12-16「没动的都必须处理好」，R-YXJ-2A0-001）：《玉匣记》没有专篇的事（室内装修、剃胎头、满月酒、祈福还愿等）也照合看进宜忌栏，宜忌栏、等级表、选日子同一份
+  const seen = new Set(zs0.map((r) => r.id));
+  const zs = [...zs0, ...EVENT_LIST.filter((e) => e.id !== 'jiaqu' && !seen.has(e.id)).map((e) => { const j = judgeAs(e.id, date); return { id: e.id, label: e.label, level: j.level, date, zonghe: zongOf(e.id, j, f, undefined, zhu, undefined, 0) }; })];
   const byId = new Map<string, ZongTier>(zs.map((r) => [r.id, r.zonghe.tier]));
-  const tiers = Object.fromEntries(EVENT_LIST.filter((e) => e.id !== 'jiaqu').map((e) => [e.id, byId.get(e.id) ?? zongOf(e.id, judgeAs(e.id, date), f, undefined, zhu, undefined, 0).tier])) as Partial<Record<EventId, ZongTier>>;
-  const named = new Set(t.ji.map((r) => r.label));
+  const tiers = Object.fromEntries(EVENT_LIST.filter((e) => e.id !== 'jiaqu').map((e) => [e.id, byId.get(e.id)!])) as Partial<Record<EventId, ZongTier>>;
   const yi = buyi ? [] : zs.filter((r) => TIERS.indexOf(r.zonghe.tier) <= 1).sort(compareZonghe).map((r) => r.label);
-  // 1.36.0（创始人 2026-12-16「为什么要用一个玉匣记定全部」，R-YXJ-1Z0-001）：祈福还愿和别的事一样按几部书合看定宜忌，不再只凭《玉匣记》祈福篇
-  const qf = tiers.qifu;
-  if (!buyi && qf && TIERS.indexOf(qf) <= 1) yi.push('祈福还愿');
-  const ji = [...t.warnings.map((w) => w.name), ...(buyi ? ['诸事不宜'] : zs.filter((r) => r.zonghe.tier === '大凶' || (r.zonghe.tier === '凶' && named.has(r.label))).map((r) => r.label))];
+  // 忌栏也只看合看：大凶，或凶而两部以上书说忌（原为《玉匣记》点了名）；其余各事的等级页面另列。诸事不宜的日子只写「诸事不宜」，祈福还愿照旧点名（配「日常上香照常」那句）
+  const jiOf = (z: { tier: ZongTier; no: string[] }) => z.tier === '大凶' || (z.tier === '凶' && z.no.length >= 2);
+  const ji = [...t.warnings.map((w) => w.name), ...(buyi ? ['诸事不宜', ...zs.filter((r) => r.id === 'qifu' && jiOf(r.zonghe)).map((r) => r.label)] : zs.filter((r) => jiOf(r.zonghe)).map((r) => r.label))];
   if (f.zhi === '亥') ji.push('嫁娶');
-  // 忌照别的事：大凶，或《玉匣记》明文忌而合看为凶（诸事不宜的日子照旧点名，配「日常上香照常」那句）
-  if (qf === '大凶' || (qf === '凶' && t.qifu.verdict === '凶')) ji.push('祈福还愿');
   return {
     date,
     ganzhi: f.ganzhi,
@@ -260,7 +259,7 @@ export const sujiOf = sujiDay;
 export const NO_HOUR_WHY = '这件事的时段里没有能用的时辰，最多算「平」';
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
 /** 1.26.0：交节当天没有能用的时辰最多算「平」；只有交节以后能用的、逢俗忌的，同级排最后（排序键第一项）。 */
-function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?: string[] }, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0, tz?: Tz): AlmanacZonghe {
+export function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?: string[] }, f: DayFacts, dz?: AlmanacDuizhao, zhu?: Zhu, couple?: Couple, relax = 0, tz?: Tz): AlmanacZonghe {
   let z = zongheOf(j.date, ruleOf(event), j.level, f, dz, zhuFor(event, zhu, couple), couple, relax, { ui: event, zone: tz?.zone });
   if (event === 'titai' && TITAI_JI[f.lunarDay]) z = { ...z, tier: TIERS.indexOf(z.tier) < TIERS.indexOf('凶') ? '凶' : z.tier, why: [...z.why, TITAI_WHY] };
   const hc = hourCaution(event, j.date, zhu, couple, z.tier, tz);

@@ -1033,3 +1033,16 @@ html.preview-open { overflow: hidden; }
 /* 宜栏不到「次吉」那句（通栏）：几项是句中可点的小签，跟着字走，不撑高行距 */
 .app .leaf-tier-note .leaf-yi-tier { min-height: 0; margin: 0 2px; padding: 1px 6px; vertical-align: baseline; font-size: var(--fs-sm); line-height: 1.5; }
 .app .leaf-tier-note .leaf-ji-note { line-height: 1.9; }
+
+/* 2026-12-16：宜忌没列的事各是什么等级（RestTiers）。等级字用宜、忌两栏同一套颜色；事项是行内链接，行高放宽好点。 */
+.app .leaf-yiji > .leaf-rest { grid-column: 1 / -1; }
+.app .leaf-rest > dl { margin: 0; padding: 4px 18px 0; display: grid; gap: 10px; }
+.app .leaf-rest > dl > div { display: grid; grid-template-columns: 4.5em 1fr; gap: 0 12px; align-items: baseline; }
+.app .leaf-rest dt { font: 600 var(--fs-sm)/1.9 var(--sn); color: var(--mo); white-space: nowrap; }
+.app .leaf-rest dt small { display: block; font: var(--fs-xs)/1.4 var(--sn); color: var(--mo-3); }
+.app .leaf-rest [data-level$="吉"] dt { color: var(--ji); }
+.app .leaf-rest [data-level$="凶"] dt { color: var(--xiong); }
+.app .leaf-rest dd { margin: 0; font: var(--fs-sm)/1.9 var(--sn); color: var(--mo-2); }
+.app .leaf-rest dd a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+.app .leaf-rest dd a:hover, .app .leaf-rest dd a:focus-visible { color: var(--mo); border-bottom-color: currentColor; }
+.app .leaf-rest > p { margin: 10px 0 0; padding: 0 18px 14px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
