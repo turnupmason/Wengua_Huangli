@@ -7,14 +7,15 @@ import { ZhDate } from '../../JiaCard';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, Basis, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { isLichunDay, LICHUN_NOTE, useJia, yearGz } from '../../../services/jia';
+import { isLichunDay, useJia, yearGz } from '../../../services/jia';
 import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 
 type F = { who: string; birth: string; time: string; exam: string };
 const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
 const zhiSay = (zs: string) => [...zs].map((z) => `${z}位（${dirOf(z)}）`).join('、');
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
-const cn = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+/** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
+const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
 
 export default function WenchangTool() {
   const [now] = useState(nowParts);
@@ -50,7 +51,7 @@ export default function WenchangTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="填学生的生日（「我家」里填了孩子的可以直接点），看书上说的文昌方位、文昌日和文昌时；填了考试日子，再说那天是不是文昌日。"
-        note="文昌位按孩子出生那年推出；几部书说法不同的，结果里先给多数书的说法，其余收在「展开」里。"
+        note="文昌位按孩子出生那年定，立春前出生的算上一年。"
       >
         {kids.length > 0 && (
           <p className="alm-place-pick pro-wide">
@@ -59,7 +60,6 @@ export default function WenchangTool() {
           </p>
         )}
         <Bad at={at('birth')}><label>学生生日（公历）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, who: '', time: '' })} /><ZhDate value={form.birth} /></label></Bad>
-        {isLichunDay(form.birth) && !form.time && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('这位学生'))}</p>}
         <Bad at={at('exam')}><label>考试日子（可空）<input type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />
@@ -72,20 +72,20 @@ export default function WenchangTool() {
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
+              {isLichunDay(ran.birth) && !ran.time && <p className="dj-scope">{tidy(`${who}生在立春那天，属相要看几点出生，现按立春后算；在「我家」填上出生时刻会更准。`)}</p>}
               <Answer
                 tone="ji"
-                head={`${who}的文昌位：${dirOf(m.zhi)}`}
-                say={tidy(`老书说，文昌星管读书、考试。${cn(ran.birth)}出生的孩子，文昌在家里的${dirOf(m.zhi)}边：书桌放在这一边，图个好兆头。`)}
+                head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
+                say={tidy(`老书说文昌星管读书、考试，方位按孩子出生那年定，罗盘上叫「${m.zhi}」位。书桌放在这一边，图个好兆头。`)}
                 rows={[
-                  ['书桌放哪', <>{`${dirOf(m.zhi)}边（罗盘上的「${m.zhi}」位）`}<small>站在房子或孩子房间的正中看</small></>],
-                  ['挑日子', <>{days.map((d) => md(d)).join('、')}<small>{`逢「${m.zhi}」的日子，十二天一回`}</small></>],
+                  ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{`逢「${m.zhi}」的日子，十二天一回`}</small></>],
                   ['挑时辰', `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
                   ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>好兆头，安心去考</small></> : <>{`${md(exam.date)}不是文昌日`}<small>考试日子改不了，不必在意，照常发挥</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo
                 items={[
-                  tidy(`把书桌放在家里（或孩子房间里）的${dirOf(m.zhi)}边。`),
+                  tidy(`站在家里或孩子房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
                   tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子，${ZHI_HOUR[m.zhi]}去办。`),
                   '考试、上课的时间是学校定的，改不了也没关系；用功才是根本。',
                 ]}
@@ -94,12 +94,12 @@ export default function WenchangTool() {
                 <ul className="dj-list">
                   {res.wenchang.map((x) => <li key={x.zhis}>{tidy(`${x.books.join('')}：${zhiSay(x.zhis)}`)}</li>)}
                 </ul>
-                <p>{tidy(`上面结论取多数书的说法（${m.books.length} 部）。${m.others.length ? `${m.others.map((o) => `${o.books.join('')}另说${zhiSay(o.zhi)}`).join('；')}，想周全的，这一边也可以。` : ''}按出生那年的天干「${res.gan}」排。`)}</p>
+                {m.others.length > 0 && <p>{tidy(`上面照多数书说。${m.others.map((o) => `${o.books.join('')}另说${zhiSay(o.zhi)}`).join('；')}，想周全的，这一边也可以。`)}</p>}
               </More>
-              <More title="另外几种求功名的方位（老说法，一般用不上）">
+              <More title="另外几种老说法（一般用不上）">
                 <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。`)}</p>
                 <h4>科名山</h4>
-                <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山（书上没写具体是哪几个方位）。`)}</p>
+                <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山。`)}</p>
                 <h4>土曲星、官国星</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}土曲星在${zhiSay(res.tuqu.year)}、官国星在${zhiSay(res.guanguo.year)}；${exam ? '考试那个月' : '这个月'}土曲星在${zhiSay(res.tuqu.month)}、官国星在${zhiSay(res.guanguo.month)}。每年每月都换地方。`)}</p>
               </More>

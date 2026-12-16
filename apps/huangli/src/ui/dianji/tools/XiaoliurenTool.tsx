@@ -10,14 +10,14 @@ import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, us
 
 type F = { date: string; time: string };
 
-/** 六宫的白话：整体好坏，和常问的四件事各一句（据两书断语归纳；方位两书不同的取两书都提到的）。 */
-const READ: Record<string, { tone: Tone; tag: string; head: string; ban: string; zhao: string; deng: string; cai: string }> = {
-  大安: { tone: 'ji', tag: '吉', head: '平安顺当', ban: '顺当，可以去办', zhao: '没走远，就在附近找', deng: '还没动身，再等等', cai: '有望' },
-  留连: { tone: 'ping', tag: '平', head: '事情要拖一拖', ban: '一时办不成，急不得', zhao: '往南边、东南边慢慢找', deng: '还没回来，要多等些时候', cai: '慢，一下子难到手' },
-  速喜: { tone: 'ji', tag: '吉', head: '好消息很快就来', ban: '很快有好消息', zhao: '往南边、西南边找', deng: '有音信，快到了', cai: '往南边去求有财' },
-  赤口: { tone: 'xiong', tag: '凶', head: '要防口角是非', ban: '容易起争执，说话和气些', zhao: '赶快去找，晚了难找', deng: '路上可能受惊，多联系', cai: '防为钱起争执，先缓一缓' },
-  小吉: { tone: 'ji', tag: '吉', head: '六宫里最吉，诸事和顺', ban: '顺，好商量', zhao: '往西南边找', deng: '马上就到', cai: '买卖顺当' },
-  空亡: { tone: 'xiong', tag: '凶', head: '事情难成，别抱太大指望', ban: '难长久，别抱太大指望', zhao: '不好找', deng: '音信少，路上要小心', cai: '难有收获' },
+/** 六宫的白话：一句结论、书上的比喻怎么理解，和常问的四件事（据《玉匣记》《鳌头通书》断语逐句归纳，不加书外的话）。 */
+const READ: Record<string, { tone: Tone; tag: string; head: string; say: string; ban: string; zhao: string; deng: string; cai: string; todo: string }> = {
+  大安: { tone: 'ji', tag: '吉', head: '安稳，事事顺', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '想办的事，照计划去办。' },
+  留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「还没梳妆好」：事情没准备停当，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '还在路上，要多等些时候', cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
+  速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，趁这会儿去。' },
+  赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '这会儿别争执、别急着拍板；过了这个时辰再说。' },
+  小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事、要见的人，趁这会儿去。' },
+  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情虚而不实，不必急在这一时。', ban: '难成，成了也不长久', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '这件事先缓一缓，换个日子、时辰再看。' },
 };
 
 export default function XiaoliurenTool() {
@@ -63,21 +63,16 @@ export default function XiaoliurenTool() {
               <Answer
                 tone={r.tone}
                 head={`${g.name}：${r.head}`}
-                say={tidy(`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}、${res.zhi}时（${ZHI_HOUR[res.zhi]}）起的这一课，落在「${g.name}」，是${r.tag === '平' ? '不好不坏' : r.tag === '吉' ? '吉' : '不太好'}的一宫。常问的几件事：`)}
+                say={r.say}
                 rows={[
                   ['办事', r.ban],
                   ['找东西', r.zhao],
                   ['等人', r.deng],
                   ['求财', r.cai],
+                  ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{ZHI_HOUR[res.zhi]}</small></>],
                 ]}
               />
-              <Todo
-                items={[
-                  r.tone === 'ji' ? '想办的事、想联系的人，这会儿可以去。' : r.tone === 'ping' ? '事情不急的，先放一放，过些时候再办。' : '这会儿先别争执、别急着拍板；过两个钟头换了时辰，可以再起一课。',
-                  '丢了东西，可以先按上面说的方向找找。',
-                  '这是老辈人掐指的小占法，同一个时辰问什么事都落同一宫，图个心里有数；要紧的事还是看实际情况。',
-                ]}
-              />
+              <Todo items={[r.todo, '丢了东西，先按上面说的方向找。']} />
               <section>
                 <h3 className="dj-h">六宫一览</h3>
                 <TagTable caption="六宫好坏" rows={GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head }))} />
@@ -85,7 +80,7 @@ export default function XiaoliurenTool() {
               <More title="两部古书的原话">
                 <p>{tidy(`《玉匣记》：${g.yxj}`)}</p>
                 <p>{tidy(`《鳌头通书》：${g.aotou}`)}</p>
-                <p>{tidy('两书大意相同，找东西、求财往哪个方向，说得不全一样；上面取两书都说到的方向。书里的「阴人」指女眷，「坤方」是西南，「巽上」是东南，「离方」是南。')}</p>
+                <p>{tidy('「阴人」指女眷；「坤方」是西南，「巽上」是东南，「离方」是南，「申未午」是西南到南一带。')}</p>
               </More>
               <More title="怎么数出来的">
                 <p>{tidy('六宫的次序是大安、留连、速喜、赤口、小吉、空亡，数到空亡再回到大安。按农历的月、日、时辰，分三步数：')}</p>
@@ -93,11 +88,9 @@ export default function XiaoliurenTool() {
                   {stepsSay(res).map((s) => <li key={s}>{tidy(s)}</li>)}
                 </ol>
                 <p>{tidy(`书上还给每一宫一句比喻和五行、神名：「${g.name}」是「${g.xiang}」，属${g.shen}。`)}</p>
-                <p>{tidy(g.shuAlt
-                  ? `书上说这一宫应在几个数（可理解为几天、几个月或几件事）：《玉匣记》印作${g.shu}，和大安、小吉相同；另一种常见的读法作${g.shuAlt}。`
-                  : `书上说这一宫应在${g.shu}这几个数，可理解为几天、几个月或几件事。`)}</p>
+                <p>{tidy(`这一宫应在${g.shuAlt ?? g.shu}这几个数，可看作几天、几个月或几件事。`)}</p>
               </More>
-              <Basis>{tidy('出处：《玉匣记》《鳌头通书》。小六壬是民间的小占法，仅作文化参考。')}</Basis>
+              <Basis>{tidy('出处：《玉匣记》《鳌头通书》。小六壬是老辈人掐指的小占法，图个心里有数；要紧的事，照实际情况拿主意。')}</Basis>
             </>
           );
         })()}

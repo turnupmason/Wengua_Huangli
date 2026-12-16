@@ -107,10 +107,10 @@ export function chunNiu(y: number): ChunNiu {
       { part: '牛身', xieji: `${body}（年支）`, quxian: `${col(dz)}（立春日支）`, yuxia: `${body}（年支）` },
       { part: '牛肚', xieji: `${belly}（年纳音）`, quxian: `${nyCol(dgz)}（立春日纳音）`, yuxia: `${belly}（年纳音）` },
       { part: '牛尾颜色', xieji: `${col(dg)}（立春日干）`, quxian: `${nyCol(dgz)}（立春日纳音）`, yuxia: `${col(dg)}（立春日干）` },
-      { part: '牛胫', xieji: `${col(dz)}（立春日支）`, quxian: '没有单列', yuxia: `${col(dz)}（立春日支）` },
-      { part: '牛口、牛尾', xieji: yang ? '口开，尾向左缴' : '口合，尾向右缴', quxian: '未见此条', yuxia: yang ? '口开，尾向左缴' : '口合，尾向右缴' },
+      { part: '牛胫', xieji: `${col(dz)}（立春日支）`, quxian: '—', yuxia: `${col(dz)}（立春日支）` },
+      { part: '牛口、牛尾', xieji: yang ? '口开，尾向左缴' : '口合，尾向右缴', quxian: '—', yuxia: yang ? '口开，尾向左缴' : '口合，尾向右缴' },
       { part: '笼头绳', xieji: `${mat}绳，${COLOR[KE_BY[xing(dg)]]}色`, quxian: `${mat}绳`, yuxia: `${mat}绳，${col(dz)}色` },
-      { part: '踏板', xieji: `县衙门${yang ? '左' : '右'}扇`, quxian: `县衙门${yang ? '左' : '右'}扇`, yuxia: '未见此条' },
+      { part: '踏板', xieji: `县衙门${yang ? '左' : '右'}扇`, quxian: `县衙门${yang ? '左' : '右'}扇`, yuxia: '—' },
       { part: '芒神站左右', xieji: side(yang), quxian: side(!yang), yuxia: side(yang) },
       { part: '芒神身高', xieji: '三尺六寸五分', quxian: '三尺六寸', yuxia: '三尺六寸' },
     ],
@@ -154,7 +154,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
       { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在初${NUM[ss.long - 1]}，就是${NUM[ss.long - 1]}龙治水` },
       { label: '几日得辛', text: `第一个辛日在初${NUM[ss.xin - 1]}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },
       { label: '几牛耕地', text: `第一个丑日在初${NUM[ss.niu - 1]}，就是${NUM[ss.niu - 1]}牛耕地` },
-      { label: '出处', text: '《协纪辨方书》卷十二、《臞仙肘后神枢》、《鳌头通书》、《择吉通书》推法相同；几牛耕地只见于《臞仙》《鳌头》。《协纪》原文说「元旦后第几日」，没说初一当天算不算，这里照《臞仙》书例把初一算作第一天' },
+      { label: '出处', text: '《协纪辨方书》《臞仙肘后神枢》《鳌头通书》《择吉通书》推法相同；几牛耕地见于《臞仙》《鳌头》' },
     ],
   });
 
@@ -162,7 +162,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
   if (zy) {
     const fix = (book: string, hedin: string | undefined) => {
       const v = hedin ? hedin.split('（')[0] : book;
-      return `${v}${hedin ? `（书里刻作「${book}」，按书中同干的其他年份改）` : ''}`;
+      return v; // 刻误按同干年份改（docs）；页面不说刻误
     };
     out.push({
       book: '《臞仙肘后神枢》',
@@ -172,7 +172,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
         { label: '五运', text: `${fix(zy.wuyun_book, zy.wuyun_hedin)}运` },
         { label: '六气', text: fix(zy.liuqi_book, zy.liuqi_hedin) },
         { label: '这一年的气候', text: zy.yun },
-        { label: '说明', text: '上面一句年景是把书里的占辞归纳成的大意；五运六气与《素问》同一推法' },
+        { label: '说明', text: '五运六气与《素问》同一推法' },
       ],
     });
   }
@@ -189,7 +189,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
         { label: '原文', text: toJian(hn.年景src) },
         { label: '岁星所在', text: `${toJian(hn.岁星舍.join('、'))}，${toJian(hn.晨出)}与太阴同在早晨出现于东方` },
         ...(HUAINAN_ALT[zhi] ? [{ label: '异文', text: `这本书作${HUAINAN_ALT[zhi]}` }] : []),
-        { label: '说明', text: '太阴是古人假想的、与岁星反向运行的天体；这里按今天通行的用法以年支定太阴所在' },
+        { label: '说明', text: '太阴是古人假想的、与岁星反向运行的天体，按年支定所在' },
       ],
     });
   }
@@ -199,7 +199,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《开元占经》',
       title: `京房论太岁在${zhi}之年`,
-      plain: `唐代《开元占经》卷一百十一引汉代京房，按太岁所在说一年的旱涝、蚕麦收成${jf['人民食（升）'] ? `，这一年「人民食${NUM[jf['人民食（升）'] - 1]}升」` : ''}。原话在下面，只是旧说。`,
+      plain: `唐代《开元占经》引汉代京房，按太岁所在说一年的旱涝、蚕麦收成${jf['人民食（升）'] ? `，这一年「人民食${NUM[jf['人民食（升）'] - 1]}升」` : ''}。原话在下面，只是旧说。`,
       lines: [{ label: '占辞', text: `古人的占辞，不必当真：${toJian(jf['所占（原文）'])}`, fold: true }],
     });
   }

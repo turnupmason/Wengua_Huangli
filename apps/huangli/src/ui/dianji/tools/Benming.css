@@ -1,0 +1,2 @@
+/* 本命：展开里的各月吉星表四列，窄屏要在表内横滑，不能把整个结果区撑宽（.dj-result 是 grid，子项默认 min-width:auto） */
+.bm-result > * { min-width: 0; }

@@ -52,7 +52,7 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     render(<Tools id="jiemeng" />);
     fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: q } });
     fireEvent.click(screen.getByRole('button', { name: '解梦' }));
-    await screen.findByText('总的来看', undefined, { timeout: 8000 });
+    await screen.findByRole('button', { name: '复制文字' }, { timeout: 8000 });
     fireEvent.click(screen.getByRole('button', { name: '复制文字' }));
     await waitFor(() => expect(copied).not.toBe(''));
   };
@@ -119,7 +119,7 @@ describe('I-23 与合婚切套（回归新发现）', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [w1] }));
     render(<Tools id="hehun" />);
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    await screen.findByText(/总的来看/, undefined, { timeout: 8000 });
+    await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(bodies.some((b) => b.includes('/api/almanac') && b.includes('"brideGz":"辛巳"') && b.includes('"groomGz":"庚午"'))).toBe(true));
   });
   it('切「哪一套」后生日框换成那一套的', async () => {

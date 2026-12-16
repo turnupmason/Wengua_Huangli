@@ -1,6 +1,6 @@
 /**
  * 推算「修房动土方位」：某年（立春换年）、某月，各方落了哪些年神月神；要动的一方按《协纪辨方书》卷三十三分四档，
- * 卷三十四编者按与他书不同处并列。逻辑在 domain/xiufang.ts。
+ * 卷三十四编者按与他书不同处另列。逻辑在 domain/xiufang.ts。
  * 页面（创始人 2026-12-16 小白看得懂）：先答「要动的这一方能不能动」，再一张房子平面九宫格（可以动／有煞要化解／不宜动／吉方），
  * 二十四山总表、各书异说、出游日、制法都收进「展开」。
  */
@@ -47,17 +47,19 @@ const short = (xs: Item[]) => {
   return out.join('；') || '无';
 };
 const FANG_OPTIONS: [string, string][] = [
-  ...GONG.map((g, i): [string, string] => [g, `${GONG_DIR[i]}一整方（${gongShans(g).join('')}三山）`]),
+  ...GONG.map((g, i): [string, string] => [`${g}宫`, `${GONG_DIR[i]}一整方（${gongShans(g).join('')}三山）`]),
   ...[...SH24].map((s): [string, string] => [s, `${s}山（偏${dirOf(s)}）`]),
   ['中', '中宫（屋子正中）'],
 ];
+/** 选的是一整方时给宫名（旧草稿里的「坎」等也算）；单山给空。 */
+const gongPicked = (f: string) => (/^.宫$/.test(f) ? f[0] : !SH24.includes(f) && GONG.includes(f as never) ? f : '');
 const WHERE: [Where, string][] = [['', '不分，或不知道'], ['后', '屋后（修山）'], ['前', '屋前（修向）'], ['中', '屋中（修中宫）']];
 
 type F = { y: string; m: string; shan: string; place: string; fang: string; where: Where };
 
 /** 四档在页面上怎么叫：绿＝能动，灰＝有煞要先化解，红＝不宜动。 */
 const WORD: Record<Grade, { tone: Tone; tag: string; head: string }> = {
-  ji: { tone: 'ji', tag: '吉方', head: '吉方，可以动' },
+  ji: { tone: 'ji', tag: '吉方', head: '是吉方，可以动' },
   kong: { tone: 'ji', tag: '可以动', head: '可以动' },
   zhi: { tone: 'ping', tag: '有煞', head: '有煞，先化解再动' },
   bu: { tone: 'xiong', tag: '不宜动', head: '不宜动' },
@@ -75,15 +77,20 @@ const fangName = (s: string) => {
 const SAN = '三煞之一，一年里最凶的方向';
 const YSAN = '月三煞，这个月最凶的方向';
 const GLOSS: Record<string, string> = {
-  岁破: '正对太岁，书上最忌动土', 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神，旧说怕冲小孩',
+  岁破: '正对太岁，书上最忌动土', 天官符: '官符，旧说主官司是非', 地官符: '官符，旧说主官司是非', 飞天官符: '官符，旧说主官司是非', 飞地官符: '官符，旧说主官司是非', 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神，旧说怕冲小孩',
   劫煞: SAN, 灾煞: SAN, 岁煞: SAN, 月劫煞: YSAN, 月灾煞: YSAN, 月煞: YSAN, 月破: '正对这个月', 伏兵: '跟着三煞的凶神', 大祸: '跟着三煞的凶神',
 };
+/** 只点有白话解释的名字；其余只说几个吉神、凶神。 */
 const why = (items: Item[], g: Grade) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
   const xs = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
-  const say = xs.slice(0, 2).map((n) => `${n}（${GLOSS[n] ?? (g === 'ji' ? '吉神' : '凶神')}）`).join('、');
-  return `这里有${say}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}`;
+  const kind = g === 'ji' ? '吉神' : '凶神';
+  const known = xs.filter((n) => GLOSS[n]).slice(0, 2);
+  if (!known.length) return `这里有 ${xs.length} 个${kind}`;
+  return `这里有${known.map((n) => `${n}（${GLOSS[n]}）`).join('、')}${xs.length > known.length ? ` 等 ${xs.length} 个${kind}` : ''}`;
 };
+/** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
+const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
 
 export default function XiufangTool() {
   const [now] = useState(() => nowYm(nowParts().date));
@@ -112,7 +119,7 @@ export default function XiufangTool() {
     }
     if ((form.where === '前' || form.where === '后') && !form.shan) {
       setRes(null);
-      return fail('shan', '分屋前屋后要先选房子坐山；不知道就把「在屋子哪里」选「不分」。');
+      return fail('shan', '分屋前屋后要先选房子背靠哪一方；不知道的话，前半边还是后半边选「不分」。');
     }
     ok();
     setRan(form);
@@ -140,7 +147,7 @@ export default function XiufangTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="修房、动土、装修前，看这一年（这个月）房子哪一方书上说能动、哪一方不宜动。年份按立春换年。"
-        note="方位以房子正中为准，用手机指南针量。主要按官修的《协纪辨方书》，其他书不同的说法收在结果的「展开」里。"
+        note="方位以房子正中为准，用手机指南针量。"
       >
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => set({ y: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
@@ -183,7 +190,7 @@ export default function XiufangTool() {
         {res && ran && (() => {
           const thisY = res.y === now.y;
           const when = `${thisY ? '今年' : `${res.y}年`}${res.m ? MON[res.m - 1] : ''}`;
-          const name = isZhong && !res.picks.length ? '房子正中' : GONG.includes(ran.fang as never) ? `${GONG_DIR[GONG.indexOf(ran.fang as never)]}边` : fangName(ran.fang);
+          const name = isZhong && !res.picks.length ? '房子正中' : gongPicked(ran.fang) ? `${GONG_DIR[GONG.indexOf(gongPicked(ran.fang) as never)]}边` : fangName(ran.fang);
           const extraG = ran.where === '前' || ran.where === '后' ? res.extra.map((e) => e.grade) : [];
           const all = worst([...res.picks.map((p) => p.grade), ...(isZhong && res.zhongGrade ? [res.zhongGrade] : []), ...extraG]);
           const mixed = new Set(res.picks.map((p) => p.grade)).size > 1;
@@ -191,28 +198,28 @@ export default function XiufangTool() {
           const items = new Map(res.rows.flatMap((r) => r.shans.map((s) => [s.shan, s.items] as const)));
           const zg = isZhong && res.zhongGrade ? res.zhongGrade : gradeOf(res.zhong);
           const say = {
-            bu: `老书说这一方${when}不能动土、不能修。急着修的，先修下面图上标绿的地方，这一方等${res.m ? '别的月份' : '明年'}再动。`,
-            zhi: '这一方有凶神（书上叫「煞」）。老书说要请择日先生挑日子、做化解后才可以动，不要自己贸然动。',
-            kong: `这一方${when}没有吉神也没有凶神，老书说挑个好日子就可以动。`,
-            ji: `这一方${when}有吉神照到，老书说宜修造，挑个好日子就可以动。`,
+            bu: `老书说这段时间这一方不宜动土、修造，等${res.m ? '别的月份' : '明年'}再动。`,
+            zhi: '这一方有凶神（书上叫「煞」），老书说化解了才能动。',
+            kong: '这一方没有吉神也没有凶神，挑个好日子就可以动。',
+            ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all];
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={w.tone}
-                head={tidy(`${name}${when}：${w.head}`)}
-                say={tidy(`${say}${mixed ? '这一方三段说法不一样，看下面逐段。' : ''}`)}
+                head={`${name}：${when}${w.head}`}
+                say={tidy(`${say}${mixed ? '这一方左、中、右三段不一样，见下面逐段。' : ''}`)}
                 rows={[
                   ...res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade))}</small></>]),
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>按房子朝向另看，原因见下面「这一方为什么这样说」</small></>] as [ReactNode, ReactNode]] : []),
-                  ['看的时间', <>{tidy(`${res.y}年${span ? `${MON[res.m! - 1]}（${cn(span.a)}到${cn(span.b)}）` : '全年'}`)}<small>{span ? '月份按节气分，不是农历初一起' : '年份从立春算起'}</small></>],
+                  ['看的时间', span ? <><Keep>{cn(span.a)}到<wbr />{cn(span.b)}</Keep><small>{tidy(`${res.y}年${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>年份从立春算起</small></>],
                 ]}
               />
               <Todo
                 items={[
-                  { bu: '这一方先别动；要修，先修下面图上标绿的方位。', zhi: '要动这一方，先请当地择日先生看看怎么化解、哪天动。', kong: '这一方可以动，挑个好日子开工。', ji: '这一方可以动，挑个好日子开工。' }[all],
+                  ...({ bu: ['急着修的，先修下面图上标绿的方位。'], zhi: ['要动这一方，先请当地择日先生看看怎么化解、哪天动。'], kong: [], ji: [] } as Record<Grade, string[]>)[all],
                   <>{tidy('哪天动土，到选日子里挑：')}<a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去选日子 › 破土动工</a></>,
                   '方位从房子正中量：站在屋子中间，用手机指南针看要动的地方在哪个方向。',
                 ]}
@@ -228,7 +235,7 @@ export default function XiufangTool() {
               </section>
 
               <More title="这一方为什么这样说">
-                <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。这里按官修的《协纪辨方书》分四档：不宜动、有煞要化解、可以动（书上叫「空利方」）、吉方。')}</p>
+                <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。按官修的《协纪辨方书》分四档：不宜动、有煞要化解、可以动（书上叫「空利方」）、吉方。')}</p>
                 <p>{tidy(`${res.y}年是${res.gz}年（从立春算起，${res.yuan}）${span ? `；${MON[res.m! - 1]}从${cn(span.a)}${span.jie}到${cn(span.b)}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
                 <ul className="dj-list">
                   {res.picks.map((p) => (
@@ -249,7 +256,7 @@ export default function XiufangTool() {
                   {res.extra.map((e) => <li key={e.text}>{tidy(`${e.text}。`)}</li>)}
                 </ul>
                 {(ran.where === '前' || ran.where === '后') && <p>{tidy('房子背靠的一方叫「坐山」，门前朝的一方叫「向」。古书说在屋后动工算「修山」，在屋前动工算「修向」，各有要避的神。')}</p>}
-                {!ran.shan && <p>{tidy('没填房子背靠哪一方：屋前、屋后、屋中另有讲究，填了会一并列出。')}</p>}
+                {!ran.shan && <p>{tidy('填上房子背靠哪一方，还能看屋前、屋后、屋中各自的讲究。')}</p>}
               </More>
 
               {allPick.some((i) => i.kind === 'zhi') && (
@@ -263,7 +270,7 @@ export default function XiufangTool() {
 
               {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/) || res.other.length > 0) && (
                 <More title="各部古书说法不同的地方">
-                  <p>{tidy('上面的结论按官修的《协纪辨方书》排；民间通书和它不合的，列在这里供参考。')}</p>
+                  <p>{tidy('上面照官修的《协纪辨方书》；其他书不同的说法如下，供参考。')}</p>
                   {has(/戊己/) && <p>{tidy('戊己煞（都天）：《选择宗镜》说戊己方必不可修；《协纪辨方书》编者说这本是误传，不必忌。')}</p>}
                   {has(/大月建/) && <p>{tidy(`大月建：《选择宗镜》说所到一方必不可修；《协纪辨方书》编者说只有它回到本宫（叫「还位」）、带戊己或五黄、或飞入正中时才要避${ue ? `；这个月${huanwei ? '正是还位' : '不是还位'}` : ''}。`)}</p>}
                   {has(/小月建/) && <p>{tidy('小月建（小儿煞）：《选择宗镜》说必不可修，指家里有小孩怕犯；《协纪辨方书》编者认为没有根据。')}</p>}

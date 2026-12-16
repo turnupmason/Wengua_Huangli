@@ -3,14 +3,14 @@
  */
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
-import { SIGNS, dayRow, plainOf, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
+import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const zhiNow = () => ZHI[Math.floor((Number(nowParts().time.slice(0, 2)) + 1) / 2) % 12];
-const VERDICT: Record<Tone, string> = { ji: '是好兆头', xiong: '老话说要留点神', ping: '是平常事' };
+const VERDICT: Record<Tone, string> = { ji: '是好兆头', xiong: '要留点神', ping: '是平常事' };
 const BODY = ['眼跳', '耳鸣', '耳热', '面热', '肉颤', '心惊'];
 
 export default function ZhanyanTool() {
@@ -55,27 +55,26 @@ export default function ZhanyanTool() {
         {res && ran && (() => {
           const s = SIGNS.find((x) => x.key === res.key)!;
           const name = s.plain || res.key;
-          const sides = res.lr?.map(([who, t]) => ({ who, say: plainOf(t), tone: toneOf(t) }));
+          const sides = res.lr?.map(([who, t]) => ({ who, say: calmOf(t), tone: toneOf(t) }));
           const tone: Tone = sides ? (sides[0].tone === sides[1].tone ? sides[0].tone : 'ping') : toneOf(res.yxj);
-          const rows: [ReactNode, ReactNode][] = sides ? sides.map((x) => [x.who, x.say]) : [['老话说', plainOf(res.yxj)]];
+          const rows: [ReactNode, ReactNode][] = sides ? sides.map((x) => [x.who, x.say]) : [['老话说', calmOf(res.yxj)]];
           rows.push(['什么时候', `${ZHI_HOUR[res.zhi]}（${res.zhi}时）`]);
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={tone}
-                head={sides ? `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}` : `${name}，${VERDICT[tone]}`}
-                say={tidy(`这是《玉匣记》里${ZHI_HOUR[res.zhi]}${name}的老说法。${tone === 'ji' ? '图个吉利，听听就好。' : '旧说法，有的话说得重，听听就好，不必放在心上。'}`)}
+                head={!sides ? `${name}，${VERDICT[tone]}` : sides[0].tone === sides[1].tone ? `左右${res.key}都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`}
                 rows={rows}
               />
               <Todo
                 items={[
-                  tone === 'ji' ? '当个好兆头，开开心心过这一天。' : tone === 'xiong' ? '说话和气些、出门小心些，图个安心就好，不必当真。' : '平常心对待就好。',
+                  tone === 'ji' ? '当个好兆头，开开心心过这一天。' : tone === 'xiong' ? '说话和气些、出门小心些，图个安心就好，不必担心。' : '老话有好有坏，平常心对待就好。',
                   ...(res.key === '鹊噪' && tone !== 'ji' ? ['听到不顺耳的喜鹊叫，老办法是心里默念「乾元亨利贞」、上下牙轻叩三下，图个安心。'] : []),
                   ...(BODY.includes(res.key) ? ['身上这些感觉多半是累了、睡得少，早点休息；老是不停或不舒服，去看医生。'] : []),
                 ]}
               />
-              <More title={`${name}：十二个时辰的老说法（原文）`}>
+              <More title="十二个时辰的原话">
                 <div className="dj-table is-short1">
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
@@ -100,7 +99,7 @@ export default function ZhanyanTool() {
                         </div>
                       </>
                     ) : (
-                      <p>{tidy('《臞仙肘后神枢》占乌鸦、喜鹊只占白天寅时到酉时（早上 3 点到晚上 7 点），夜里不占。')}</p>
+                      <p>{tidy('《臞仙肘后神枢》只看白天（早上 3 点到晚上 7 点）喜鹊、乌鸦从哪一方来叫。')}</p>
                     )
                   ) : (
                     <ul className="dj-list">

@@ -180,7 +180,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       {lunar && lib ? (
         <div className="alm-jia-lunar">
           {/* 第四轮 B-35：从 2027 往下划 70 下才到 1957，改成直接填年份 */}
-          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="年份，如 1957" maxLength={4} defaultValue={l.y || ''} onChange={(e) => { const y = Number(e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))); if (y >= 1901 && y <= lastYear) apply({ ...l, y }); }} />
+          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="如 1957" maxLength={4} defaultValue={l.y || ''} onChange={(e) => { const y = Number(e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))); if (y >= 1901 && y <= lastYear) apply({ ...l, y }); }} />
           <select aria-label="农历月" value={l.m} onChange={(e) => apply({ ...l, m: Number(e.target.value) })}>
             <option value={0} disabled>请选择</option>
             {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{MONTH_CN[Math.abs(x.m)]}月</option>)}
@@ -189,7 +189,8 @@ export function BirthInput({ label, value, onChange, required, name, example = '
             <option value={0} disabled>请选择</option>
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
-          {value && !!l.y && <small className="alm-jia-small">换成公历是 {Number(value.slice(0, 4))}年{Number(value.slice(5, 7))}月{Number(value.slice(8))}日</small>}
+          {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
+          <small className="alm-jia-small alm-zhdate">{value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日` : '\u00a0'}</small>
         </div>
       ) : (
         <>

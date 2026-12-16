@@ -79,7 +79,7 @@ describe('本命与流年页面', () => {
     fireEvent.change(screen.getByLabelText(/看哪一年/), { target: { value: '2027' } });
     fireEvent.click(screen.getByRole('button', { name: '看本命' }));
     const text = document.querySelector('.dj-result')!.textContent!;
-    for (const h of ['太岁', '值年星', '别动土的方位', '小心的日子', '每个月别动土的方位', '真禄、真马、真贵人', '全部要小心的日子']) expect(text).toContain(h);
+    for (const h of ['太岁', '值年星', '别动土的方位', '小心的日子', '每个月别动土的方位', '吉星这一年、每月到哪', '全部要小心的日子']) expect(text).toContain(h);
     expect(text).toContain('冲太岁');
     expect(text).toMatch(/虚岁 43/);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);

@@ -86,8 +86,8 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-jia-cal button, .alm-jia-eight button, .alm-jia-add { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-jia-eight button { min-width: 3.4em; }
 .alm-jia-eight button.none { flex-basis: 100%; }
-.alm-jia-lunar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.alm-jia-lunar select { flex: 1 1 5em; }
+.alm-jia-lunar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+.alm-jia-lunar > small { grid-column: 1 / -1; }
 .alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--zhu); }
 .alm-jia-fine[open] { display: grid; gap: 10px; }
 .alm-jia-places { display: grid; gap: 8px; }

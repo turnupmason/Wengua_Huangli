@@ -131,6 +131,9 @@ describe('修方四档', () => {
     expect(ji).toEqual(expect.arrayContaining(['岁德', '天德', '月德']));
     // 一宫三山逐山判；每年二十四山里不宜动的不过半
     expect(xiufang(2026, '坎').picks.map((p) => p.shan)).toEqual(['壬', '子', '癸']);
+    // 四维：写「艮宫」是一整方，单写「艮」是艮山
+    expect(xiufang(2026, '艮宫').picks.map((p) => p.shan)).toEqual(['丑', '艮', '寅']);
+    expect(xiufang(2026, '艮').picks.map((p) => p.shan)).toEqual(['艮']);
     for (let y = 1901; y <= 2099; y++) expect(xiufang(y, '坎').rows.flatMap((r) => r.shans).filter((s) => s.items.every((i) => i.kind !== 'bu')).length).toBeGreaterThan(12);
   });
 

@@ -129,7 +129,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
     const a = she.quxian[k];
     const b = she.xieji[k];
     if (date === a || b.includes(date)) {
-      const both = b.length > 1 ? `${b.map(cn).join('或')}（春分、秋分前后的戊日一样近，书里没说取哪个）` : cn(b[0]);
+      const both = b.length > 1 ? `${b.map(cn).join('或')}（前后两个戊日一样近）` : cn(b[0]);
       const lead = date === a && b.includes(date) ? `今天是${k}，两种算法都落在今天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，今天是${k}；按《协纪辨方书》的算法不是今天。` : `按《协纪辨方书》的算法，今天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是今天。`;
       out.push({
         name: k,
@@ -170,8 +170,8 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
     title: `${h.qi}${HOU_NAME[h.k]}：${h.xieji}`,
     plain: `古人把一年分成七十二候，五天一候，用鸟兽草木的变化记时令。今天是${h.qi}${HOU_NAME[h.k]}，《协纪辨方书》写作「${h.xieji}」${h.kaiyuan && h.kaiyuan !== h.xieji ? `，《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
-      { label: '《协纪辨方书》', text: `卷十二：${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
-      { label: '《开元占经》', text: h.kaiyuan ? `卷九十三引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` : '卷九十三引的易候次序和《协纪》不同，这一候对不上' },
+      { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
+      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` }] : []),
       { label: '怎么算', text: '从这个节气那天起，每五天换一候，第三候一直到下一个节气前一天。物候以古代黄河流域为准，各地早晚不同' },
     ],
   });

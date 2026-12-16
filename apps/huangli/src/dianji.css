@@ -354,11 +354,6 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-warn { color: var(--xiong); font-weight: 600; }
 /* 出处行的「仅作文化参考」「不作医疗建议」：灰色小字，不用红胶囊（AI 用户 n4：像报错） */
 .dj-prov .dj-warn { padding: 0; border: 0; color: var(--mo-3); font-weight: 400; }
-.dj-zx-best { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
-.dj-zx-best li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ji); background: var(--leaf); }
-.dj-zx-best b { font: 600 var(--fs-lg) var(--sn); color: var(--mo); }
-.dj-zx-best .dj-zx-rank { font: 600 var(--fs-md) var(--sn); color: var(--ji); }
-.dj-zx-best span:last-child { flex-basis: 100%; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); }
 .dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }

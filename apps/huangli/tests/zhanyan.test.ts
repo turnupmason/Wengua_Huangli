@@ -2,7 +2,7 @@
  * 眼跳耳鸣占：《玉匣记》十二种 × 十二时辰齐全，抽核原句；《臞仙》并列只在同一征兆出现。
  */
 import { describe, expect, it } from 'vitest';
-import { SIGNS, dayRow, plainOf, toneOf, zhanyan } from '../src/domain/zhanyan';
+import { SIGNS, calmOf, dayRow, plainOf, toneOf, zhanyan } from '../src/domain/zhanyan';
 import { SHICHEN, YAMING } from '../src/domain/zhanyanData';
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -35,7 +35,7 @@ describe('眼跳耳鸣占', () => {
     expect(q.col).toBe('寅卯');
     expect(q.rows).toHaveLength(8);
     expect(q.rows.find(([f]) => f === '正南')![1]).toBe('主大吉');
-    expect(zhanyan('鹊噪', '午').yaming!.rows.find(([f]) => f === '西北')![1]).toBe('主有酒（缺一字）');
+    expect(zhanyan('鹊噪', '午').yaming!.rows.find(([f]) => f === '西北')![1]).toBe('主有酒');
     expect(zhanyan('鹊噪', '子').yaming).toBeNull();
     expect(zhanyan('面热', '卯').yaming).toBeUndefined();
     expect(Object.keys(YAMING)).toHaveLength(8);
@@ -49,12 +49,21 @@ describe('眼跳耳鸣占', () => {
 
 describe('眼跳耳鸣占：页面上的白话与好坏', () => {
   it('书上的词换成白话，不留「主」字头', () => {
-    expect(plainOf('主有词讼口舌是非。')).toBe('会有官司口角是非');
+    expect(plainOf('主有词讼口舌是非。')).toBe('会有口舌是非');
     expect(plainOf('主饮食')).toBe('吃请');
     expect(plainOf('主有贵人即至，大吉。')).toBe('会有贵人即来，大吉');
     for (const s of SIGNS) for (const z of ZHI) {
       const r = zhanyan(s.key, z);
       for (const t of r.lr ? r.lr.map((x) => x[1]) : [r.yxj]) expect(plainOf(t)).not.toMatch(/^主|。$/);
+    }
+  });
+  it('重话说得平和：偏凶的说「留心……」，不留官司、大凶这类字眼', () => {
+    expect(calmOf('主官事。')).toBe('留心口舌是非');
+    expect(calmOf('主有凶祸之事，不利。')).toBe('留心不顺的事');
+    expect(calmOf('主有贵人即至，大吉。')).toBe('会有贵人即来，大吉');
+    for (const s of SIGNS) for (const z of ZHI) {
+      const r = zhanyan(s.key, z);
+      for (const t of r.lr ? r.lr.map((x) => x[1]) : [r.yxj]) expect(calmOf(t)).not.toMatch(/官司|大凶|凶事|祸|外心|的事的事|留心有/);
     }
   });
   it('好坏：有重话没吉话算凶，化凶为吉不算凶，不吉利不算吉', () => {

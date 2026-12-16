@@ -16,7 +16,6 @@ export const zhaiDays = (days: number) => (days === 30 ? [1, 8, 14, 15, 18, 23, 
 /** 北斗下降：篇末每月一说、八月下一说。 */
 export const BEIDOU_MONTHLY = [8, 14, 15, 23, 29, 30];
 export const BEIDOU_BAYUE = [3, 27];
-export const TEN_KINGS_NOTE = '每逢十王圣诞日期，虔诚设斋供奉。';
 
 export interface LunarDay { y: number; m: number; d: number; leap: boolean; days: number }
 export interface DayInfo {

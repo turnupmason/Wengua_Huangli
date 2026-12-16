@@ -47,7 +47,7 @@ function levelSay(v: string): string {
   if (v === '平') return '平常';
   if (v === '—') return '没有明确标注吉凶';
   if (/^(慎用|疑)$/.test(v)) return '要谨慎';
-  if (v === '按日干支分别论断') return '要看日干支，书里这个干支没有单列';
+  if (v === '按日干支分别论断') return '没有明确标注吉凶';
   return '不好';
 }
 /** 《宿曜经》七类宿性的白话。 */
@@ -118,7 +118,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         // 第六轮 I-39：「不必当真」放在吓人的旧说前面，先看到这一句
         // fix16 E-16：吓人的那几条默认收起，点开才看
         ...(day.ying && /杀|死|亡|灾|病|祸|败|凶|官司|寡|伤|损|退/.test(day.ying) ? [{ label: '应验之说', text: `旧时的应验说法，不必当真：${day.ying}`, fold: true as const }] : line('应验之说', day.ying)),
-        ...line(`${gz}日细判`, g ? `${g.level === '—' ? '未标吉凶' : g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '书中未单列此干支' : ''),
+        ...line(`${gz}日细判`, g ? `${g.level === '—' ? '未标吉凶' : g.level}${g.why ? `：${g.why}` : ''}` : day.verdict === '分干支' ? '未标吉凶' : ''),
       ],
     });
   }
@@ -141,7 +141,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         { label: '宜', text: cell.yi.length ? cell.yi.join('、') : cell.yi_raw || '诸事不宜' },
         ...line('喜神方位', page.xishen),
         // 第五轮 H-47：这一栏照原书逐日所列，起法与「今日」页按《协纪》日干天乙贵人（白天、夜里各一方）不同，书中没说起法
-        ...line('贵神方位', page.guishen && `${page.guishen}（原书逐日所列，和「今日」页按《协纪辨方书》的起法不同）`),
+        ...line('贵神方位', page.guishen),
       ],
     });
   }
@@ -224,7 +224,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       lines: [
         { label: '逐日人神', text: `农历${lunar.getDayInChinese()}，在${s(zr.part)}${zr.variant ? `（${s(zr.variant)}）` : ''}` },
         { label: '日干人神', text: `${gan}日在${s(rs.shigan.table[gan])}` },
-        { label: '日干忌时', text: `${jishi.days}日${jishi.hour}时，${jishi.part === '闕文' ? '原书此处缺字' : `在${s(jishi.part)}`}` },
+        { label: '日干忌时', text: `${jishi.days}日${jishi.hour}时${jishi.part === '闕文' ? '' : `，在${s(jishi.part)}`}` },
         { label: '日支人神', text: `${zhi}日在${s(zz.part)}${alt(zz.waitai)}` },
         { label: '建除人神', text: `${jc}日${jj.hour}时在${s(jj.part)}${alt(jj.waitai)}` },
         { label: '四季人神', text: `${season}季在${s(rs.siji.table[season])}` },
@@ -266,7 +266,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       book: '《素问》',
       title: `${gz}年五运六气：${s(dy.wuxing)}运${s(dy.taiguo_buji)}`,
       // 一句话总结，与「今日」页同一说法（第三轮试用 u1 n1 y3）
-      plain: `这一年${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。下面的术语是推算的依据，不必细看。`,
+      plain: `这一年${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。`,
       lines: [
         { label: '岁运', text: `${s(dy.wuxing)}运${s(dy.taiguo_buji)}（${s(dy.yin)}，${s(dy.ji)}）` },
         ...line('平气', yq.pingqi_tongzheng.length ? `与${join(yq.pingqi_tongzheng)}相同` : ''),
@@ -280,7 +280,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
           label: s(k.step),
           text: `客气${s(k.keqi)}，主气${s(k.zhuqi)}${k.note ? `；${s(k.note)}` : ''}`,
         })),
-        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从哪个节气起算经文未明，注家多以大寒为初之气开始。' },
+        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算（注家通说）。' },
       ],
     });
   }

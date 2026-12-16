@@ -14,10 +14,6 @@
   font: var(--fs-sm)/1.5 var(--sn);
   font-variant-numeric: tabular-nums;
 }
-.dj-tool .dj-zx-best .dj-neutral {
-  background: var(--card);
-  border-color: var(--rule-2);
-}
 .dj-tool .dj-book-lines > summary {
   min-height: 44px;
   padding-block: 10px;
@@ -30,6 +26,7 @@
 .dj-ans.is-ji { border-inline-start-color: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--xiong); }
 .dj-ans-head { margin: 0; font: 600 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); text-wrap: balance; }
+.dj-ans-head .dj-ph { display: inline-block; max-width: 100%; }
 .dj-ans-say { margin: 8px 0 0; max-width: 40em; font: var(--fs-lg)/1.75 var(--sn); color: var(--mo); }
 .dj-ans-rows { margin: 14px 0 0; }
 .dj-ans-rows > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
@@ -44,7 +41,7 @@
 .dj-t2.is-xiong { background: var(--xiong-bg); color: var(--xiong); }
 .dj-t2.is-ping { border: 1px solid var(--rule-2); color: var(--mo-2); }
 .dj-tt { list-style: none; margin: 0; padding: 0; }
-.dj-tt li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
+.dj-tt li { display: grid; grid-template-columns: var(--tagw, 5.2em) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
 .dj-tt li:last-child { border-bottom: 1px solid var(--rule); }
 .dj-tt li .dj-t2 { justify-self: start; }
 .dj-tt b { font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo); }
@@ -64,7 +61,7 @@
 .dj-basis { margin: 14px 0 0; font: var(--fs-sm)/1.65 var(--sn); color: var(--mo-3, var(--mo-2)); }
 
 /* ===== 推算表单：一列、框一样高、选了以后不跳（2026-12-16） ===== */
-.app .dj-tool .pro-form { grid-template-columns: minmax(0, 34rem); }
+.app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
@@ -79,4 +76,27 @@
 .dj-plan9-grid > div > span .dj-t2 { padding: 0 5px; font-size: var(--fs-xs); }
 .dj-plan9-grid .dj-plan9-c { place-content: center; text-align: center; background: var(--leaf); border-style: dashed; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .dj-plan9 figcaption { margin-top: 8px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-@media (min-width: 681px) { .dj-plan9-grid { max-width: 34rem; } .dj-plan9-grid > div > span { font-size: var(--fs-sm); } }
+@media (min-width: 681px) { .dj-plan9-grid > div > span { font-size: var(--fs-sm); } }
+/* 窄屏、大字号的共通处（第二轮打磨） */
+.app .dj-tool .dj-result { grid-template-columns: minmax(0, 1fr); }
+.app .dj-tool .dj-result > * { min-width: 0; }
+.dj-more2 > summary::after { flex: none; white-space: nowrap; }
+.dj-plan9-grid > div > span i { white-space: nowrap; }
+@media (max-width: 360px) { .dj-plan9-grid { gap: 4px; } .dj-plan9-grid > div { padding: 6px 5px 8px; } .dj-plan9-grid > div > span .dj-t2 { padding: 0 3px; } }
+/* 大字号或窄屏：要点改上下排，不挤成一两个字一行 */
+html:is([data-fs='2'], [data-fs='3']) .dj-ans-rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+@media (max-width: 360px) { html[data-fs='1'] .dj-ans-rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+html:is([data-fs='2'], [data-fs='3']) .dj-tt li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+/* 平面图：大字号或很窄时，每行的「偏X」和标签可以上下排，不撑出格子 */
+@media (max-width: 374px) { .dj-plan9-grid > div > span { flex-wrap: wrap; column-gap: 2px; } }
+html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div > span { flex-wrap: wrap; column-gap: 2px; }
+html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8px; }
+.dj-share button:only-child { grid-column: 1 / -1; }
+/* 超大字号的窄屏：结论大字小一号，两行放得下 */
+@media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-xl); } html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
+/* 电脑上：推算页一栏居中（表单、结论、平面图同宽对齐，不靠左留一大片空） */
+.app .dj-page.dj-toolpage { max-width: 46rem; }
+@media (min-width: 681px) { .app .dj-toolpage .dj-tool .pro-form button[type='submit'] { width: 100%; } }
+/* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
+.app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
+.app .dj-result td .alm-nw { display: inline; white-space: nowrap; } /* 表格里仍整项不拆，列宽按它撑开 */
