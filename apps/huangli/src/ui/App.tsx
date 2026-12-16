@@ -289,7 +289,7 @@ export function App() {
       <header className="app-head">
         <a className="app-brand" href="#/today" aria-label="问卦•黄历 今日">
           <img src="./icon.svg" alt="" width={28} height={28} />
-          {/* 宋体里「•」是全角宽，看着像「问卦 · 黄历」：两边各收 .27em（与官网 .nm-dot 同法），字仍是 U+2022 */}
+          {/* 「•」放在固定宽的盒子里居中（redesign.css .nm-dot），字仍是 U+2022 */}
           <span>问卦<span className="nm-dot">•</span>黄历</span>
         </a>
         <Display />

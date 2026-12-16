@@ -630,7 +630,6 @@ function NextGood({ date, onPick, ids }: { date: string; onPick: (e: EventId, da
         const [, m, dd] = d.split('-').map(Number);
         return <button key={id} type="button" onClick={() => onPick(id, d)}>{short(id)} {m}月{dd}日（周{WEEK[new Date(`${d}T12:00:00`).getDay()]}）›</button>;
       })}
-      <small>点开看那一天。</small>
     </p>
   );
 }
