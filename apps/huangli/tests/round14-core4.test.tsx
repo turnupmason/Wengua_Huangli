@@ -345,6 +345,7 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
         expect(answerFree('/api/almanac/day', new URLSearchParams({ d, tzn: z })).body).toEqual(leafOf(d));
         expect(answerMember({ kind: 'leaf', date: d, zhu: { gz: '戊寅' }, tzn: z }).body).toEqual(leafOf(d, { gz: '戊寅' }));
       }
-    expect(leafOf('2027-01-05').yi).toEqual(['祈福还愿']);
+    // 1.36.0：祈福还愿按合看（凶）不进宜栏，这天北京宜栏空
+    expect(leafOf('2027-01-05').yi).toEqual([]);
   });
 });

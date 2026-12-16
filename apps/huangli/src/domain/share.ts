@@ -3,7 +3,7 @@
  */
 import { tipOnly, yearWide, chosenZone, cityName, workOffset, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
-import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
+import { FEN_ZUO, LEAF_EVENT, goodYi, yiShown, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
@@ -543,7 +543,7 @@ export const MINE_NOTE_YEAR = '这里的宜忌按我家的出生年调过，和�
 // D-0022（H-30）：和今日页通用宜栏空时同一句
 export const YI_NONE = '没有特别宜办的大事';
 /** 分享文字、分享图「宜」那一行（fix16 A15：同一句）。 */
-export const yiBody = (t: Pick<TodayShare, 'yi' | 'more' | 'yiWeak'>) => (t.yi.length ? `${t.yi.join('、')}${t.more ? '等' : ''}` : t.yiWeak ? `${t.yiWeak}（按各件事合看都不算吉）` : YI_NONE);
+export const yiBody = (t: Pick<TodayShare, 'yi' | 'more' | 'yiWeak'>) => (t.yi.length ? `${t.yi.join('、')}${t.more ? '等' : ''}` : t.yiWeak ? `${t.yiWeak}（几部书合看只算「平」）` : YI_NONE);
 /**
  * 今日分享的好时辰：与今日页「最好」同一挑法——白天（7–21 点）的大吉；白天没有大吉才列夜里的大吉并注明
  * （第三轮 C-04、E-03：分享多出丑时、比页面少一个）。
@@ -608,7 +608,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   const top = yiTop(goodYi(leaf.yi, leaf.tiers)).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
-  const leafLabel = (x: string) => x === '祈福还愿' ? '祈福还愿（据《玉匣记》）' : showLabel(x);
+  const leafLabel = showLabel;
   const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(leafLabel);
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
   // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
@@ -630,7 +630,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     yi: top.slice(0, 6),
     more: top.length > 6,
     // fix16 A15：宜栏有事、但按各件事合看都不算吉（总评说「宜栏里的那一件按这件事合看也不算吉」）：照列，注一句，不写成「没有特别宜办的大事」
-    yiWeak: top.length ? '' : `${leaf.yi.slice(0, 3).map((x) => x === '祈福还愿' ? '《玉匣记》祈福还愿' : showLabel(x)).join('、')}${leaf.yi.length > 3 ? '等' : ''}`,
+    // 2026-12-16：合看凶、大凶的不算进宜（yiShown），只剩那几件「平」的照列
+    yiWeak: top.length ? '' : `${yiShown(leaf.yi, leaf.tiers).slice(0, 3).map(showLabel).join('、')}${yiShown(leaf.yi, leaf.tiers).length > 3 ? '等' : ''}`,
     ji: jiEv.slice(0, 4),
     jiMore: jiEv.length > 4,
     // 第六轮 E-03：「月破（破日）」不再套括号
@@ -661,7 +662,7 @@ export function blackDay(date: string, yi: string[], far = false, more?: boolean
 }
 /**
  * 忌一栏的话（第六轮 E-03：诸事不宜那天先说大结论，书上单列的事放后面，免得长辈以为只忌祈福）：
- * 「大事都不宜（逢月破）；另忌祈福还愿（据《玉匣记》）」；没有神煞名的照列事项。
+ * 「大事都不宜（逢月破）；另忌祈福还愿」；没有神煞名的照列事项。
  */
 export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => {
   const ev = `${t.ji.join('、')}${t.jiMore ? '等' : ''}`;
@@ -709,7 +710,7 @@ export const chongOf = (ganzhi: string) => { const i = '子丑寅卯辰巳午未
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
 /** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
-export interface DayShareOpts { previewTier?: string; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
+export interface DayShareOpts { previewTier?: string; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string }
 /**
  * 推荐时辰里和家里人、房子朝向相刑相破相害的，紧跟着说（第六轮 E-29：详情时辰旁有、分享没有）；不写坐山、不写家里人属什么（P-05）。
  */
@@ -804,7 +805,7 @@ export function shareText(opts: DayShareOpts): string {
     else lines.push(eventLabel ? `${eventLabel} · ${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
     if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
     if (opts.leaf) {
-      const yi = yiTop(opts.leaf.yi.filter((x) => LEAF_EVENT.has(x))).map(showLabel);
+      const yi = yiTop(yiShown(opts.leaf.yi, opts.leaf.tiers).filter((x) => LEAF_EVENT.has(x))).map(showLabel);
       const ji = opts.leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(showLabel);
       const all = opts.leaf.ji.includes('诸事不宜') || !!laoJi(opts.leaf.ji);
       lines.push(`这天通用的宜忌：${all ? '诸事不宜' : yi.length ? `宜${yi.slice(0, 4).join('、')}${yi.length > 4 ? '等' : ''}` : YI_NONE}${ji.length && !all ? `；忌${ji.slice(0, 4).join('、')}${ji.length > 4 ? '等' : ''}` : ''}`);

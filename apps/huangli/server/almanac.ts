@@ -88,10 +88,13 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const tiers = Object.fromEntries(EVENT_LIST.filter((e) => e.id !== 'jiaqu').map((e) => [e.id, byId.get(e.id) ?? zongOf(e.id, judgeAs(e.id, date), f, undefined, zhu, undefined, 0).tier])) as Partial<Record<EventId, ZongTier>>;
   const named = new Set(t.ji.map((r) => r.label));
   const yi = buyi ? [] : zs.filter((r) => TIERS.indexOf(r.zonghe.tier) <= 1).sort(compareZonghe).map((r) => r.label);
-  if (!buyi && (t.qifu.verdict === '大吉' || t.qifu.verdict === '吉')) yi.push('祈福还愿');
+  // 1.36.0（创始人 2026-12-16「为什么要用一个玉匣记定全部」，R-YXJ-1Z0-001）：祈福还愿和别的事一样按几部书合看定宜忌，不再只凭《玉匣记》祈福篇
+  const qf = tiers.qifu;
+  if (!buyi && qf && TIERS.indexOf(qf) <= 1) yi.push('祈福还愿');
   const ji = [...t.warnings.map((w) => w.name), ...(buyi ? ['诸事不宜'] : zs.filter((r) => r.zonghe.tier === '大凶' || (r.zonghe.tier === '凶' && named.has(r.label))).map((r) => r.label))];
   if (f.zhi === '亥') ji.push('嫁娶');
-  if (t.qifu.verdict === '凶') ji.push('祈福还愿');
+  // 忌照别的事：大凶，或《玉匣记》明文忌而合看为凶（诸事不宜的日子照旧点名，配「日常上香照常」那句）
+  if (qf === '大凶' || (qf === '凶' && t.qifu.verdict === '凶')) ji.push('祈福还愿');
   return {
     date,
     ganzhi: f.ganzhi,

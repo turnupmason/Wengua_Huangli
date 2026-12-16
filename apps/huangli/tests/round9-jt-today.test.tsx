@@ -201,7 +201,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
-    expect(txt(r, '.leaf-sum')).toMatch(/虽是黄道日，但宜的事少/); // 第六轮回归：祈福还愿按这件事合看不吉，不再说「只宜祈福还愿」
+    // 1.36.0：祈福还愿按几部书合看（凶）不进宜栏，宜栏空、忌一大串，仍点出都忌的几件
+    expect(txt(r, '.leaf-sum')).toMatch(/虽是黄道日，但没有特别宜办的事；[^。]*这些都忌/);
     expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但宜少忌多/);
   });
   it('A-34：春节逢诸事不宜（不宜出远门），节俗句说出远门改天，和「出远门」一行一致', () => {
@@ -229,24 +230,19 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(txt(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）/); // 第七轮 J1
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
-  it('A-23（D-0023 第 19 点）：宜栏里按这件事合看不到「次吉」的，旁边写出等级并可点过去', async () => {
-    const go = vi.fn();
-    // 12/19 宜栏有「祈福还愿」，选日子里祈福这天只到「平」以下
-    const r = await page('2026-12-19', { onPick: go });
-    await waitFor(() => expect(r.container.querySelector('.leaf-yi-tier')).not.toBeNull(), { timeout: 5000 });
-    expect(txt(r, '.leaf-yi-tier')).toMatch(/按这件事合看：(平|凶|大凶)/);
-    fireEvent.click(r.container.querySelector('.leaf-yi-tier')!);
-    expect(go).toHaveBeenCalledWith('qifu', '2026-12-19');
-    expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
+  it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {
+    const r = await page('2026-12-19');
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/总的来说/), { timeout: 5000 });
+    expect(txt(r, '.leaf-yiji .is-yi')).not.toContain('祈福还愿');
+    expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：(凶|大凶)|《玉匣记》列宜/);
   });
-  it('立春的好时辰只在时段之间换行，单书列宜与合看为凶分开标明', async () => {
+  it('立春的好时辰只在时段之间换行；合看为凶的不在宜栏', async () => {
     const r = await page('2027-02-04');
     await waitFor(() => expect(txt(r, '.leaf-hours')).toContain('13–15'), { timeout: 8000 });
     expect([...r.container.querySelectorAll('.leaf-hours .alm-nw')].map(x => x.textContent)).toContain('13–15');
-    expect(txt(r, '.leaf-yiji .is-yi')).toContain('《玉匣记》列宜');
-    expect(txt(r, '.leaf-yiji .is-yi small .alm-nw')).toContain('列宜）');
+    // 1.36.0：单凭《玉匣记》列宜、合看为凶的祈福还愿不再进宜栏
+    expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/《玉匣记》列宜|合看：凶/);
     expect(txt(r, '.zl-sum .is-xiong .alm-nw')).toMatch(/[子丑寅卯辰巳午未申酉戌亥]时/);
-    expect(txt(r, '.leaf-yi-tier[data-level="凶"]')).toContain('按这件事合看：凶');
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
     expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；22:10 以前的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
