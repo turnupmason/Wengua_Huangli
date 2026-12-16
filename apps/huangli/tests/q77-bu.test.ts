@@ -93,9 +93,9 @@ describe('《铅弹子》卷七补落（只提醒）', () => {
     expect(daoShan('壬辰', '壬')).toBe('丁酉');
     const f = dayFacts('2031-04-20');
     expect(f.monthGanzhi).toBe('壬辰');
-    expect(notes('2031-04-20', 'xiuzao', { shan: '壬', gz: '辛酉' })).toContain('真禄到山：辛酉年生的事主真禄丁酉，本月（壬辰月）吊到坐壬山');
-    expect(notes('2031-03-20', 'xiuzao', { shan: '壬', gz: '辛酉' })).not.toContain('真禄到山');
-    expect(notes('2031-04-20', 'xiuzao', { shan: '壬' })).not.toContain('真禄到山');
-    expect(notes('2031-04-20', 'anzang', { shan: '壬', gz: '辛酉', wang: '辛酉' })).not.toContain('真禄到山');
+    expect(notes('2031-04-20', 'xiuzao', { shan: '壬', gz: '辛酉' })).toContain('本月（壬辰入中）丁酉到坐壬山（真禄）');
+    expect(notes('2031-03-20', 'xiuzao', { shan: '壬', gz: '辛酉' })).not.toContain('本月（壬辰入中）丁酉');
+    expect(notes('2031-04-20', 'xiuzao', { shan: '壬' })).not.toContain('真禄马贵人');
+    expect(notes('2031-04-20', 'anzang', { shan: '壬', gz: '辛酉', wang: '辛酉' })).not.toContain('真禄马贵人');
   });
 });
