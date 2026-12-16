@@ -9,6 +9,7 @@
 import { LunarUtil, Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
+import { jiaziIndex } from '../src/domain/ganzhi';
 import { nianZibai, nvNotes, xingOf, type DayFacts } from './yuxiaji';
 import { yueZibai } from './today-extra';
 import { saodiOf, shoumuMing, xianming, zuoxiangNotes } from './b050';
@@ -299,16 +300,34 @@ function tip28(shan: string, f: DayFacts, yy: number, mingGz?: string): (string 
     !!mingGz && benmingZuo(shan, f, mingGz),
   ];
 }
-/** 干禄（甲禄在寅……癸禄在子）。 */
-const GAN_LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
+/** 五虎遁：某年干之下某地支的干支（甲年寅为丙寅）。 */
+const wuhu = (gan: string, z: string) => GAN[([2, 4, 6, 8, 0][GAN.indexOf(gan) % 5] + (ZHI.indexOf(z) - 2 + 12) % 12) % 10] + z;
+/** 真禄（卷七书页 418–419）：命干五虎遁取禄支（辛命丁酉）。 */
+export const zhenLu = (mingGan: string) => wuhu(mingGan, LU[mingGan]);
+/** 驿马（申子辰马在寅，寅午戌在申，巳酉丑在亥，亥卯未在巳）。 */
+const YIMA: Record<string, string> = { 申: '寅', 子: '寅', 辰: '寅', 寅: '申', 午: '申', 戌: '申', 巳: '亥', 酉: '亥', 丑: '亥', 亥: '巳', 卯: '巳', 未: '巳' };
 /**
- * 真禄到山（卷七书页 418–419，C42，D-0028 Q77 只提示）：命干五虎遁取禄支的月干支为「真禄」（辛命丁酉）；
- * 月柱入中吊到坐山正是真禄，书说「最喜」（例：六辛生命作壬山，三月壬辰入中，丁酉到坎）。真贵、真马书中分岁、日两说且自注存疑，不做。
+ * 本命真禄、真马、真贵人（1.35.0，创始人 2026-12-15「真贵、真马给我弄好，没依据就去查」）：都以生年干五虎遁取「支干俱全」的干支——
+ * 《协纪》卷三十四「本命飞遁真禄、真贵、真马，以太岁入中宫遁到山向中宫，造、葬、安床、入宅俱大吉」（例：甲子生人，乙丑年丙寅到乾、辛未到坤、丁丑到艮），
+ * 卷七引《宗镜》「先以五虎遁寻本年禄马干支为真禄马，次以月建入中宫寻……」；《永吉》《鳌头》《选择求真》同。《铅弹子》表贵人分岁、日两说，岁（五虎遁）即此法，日是日主用的。
  */
-export function zhenLu(mingGan: string): string {
-  const start = [2, 4, 6, 8, 0][GAN.indexOf(mingGan) % 5];
-  const z = GAN_LU[mingGan];
-  return GAN[(start + (ZHI.indexOf(z) - 2 + 12) % 12) % 10] + z;
+export function zhenLuMaGui(gz: string): [string, string][] {
+  const g = gz[0];
+  return [['真禄', zhenLu(g)], ['真马', wuhu(g, YIMA[gz[1]])], ...[...GUI[g]].map((z) => ['真贵人', wuhu(g, z)] as [string, string])];
+}
+/** 某干支入中宫顺飞，目标干支落哪一宫：按六十甲子数步数，除以九的余数（《协纪》卷七按语；不是只数头九步）。 */
+const feiGong = (zhong: string, x: string) => FEI[((jiaziIndex(x) - jiaziIndex(zhong) + 60) % 60) % 9];
+/** 今年（太岁入中）、本月（月建入中）顺飞，本命真禄马贵人到坐山或向首所在宫的（顺飞同《协纪》用《宗镜》法；《永吉》月家夏至后逆飞一说不取）。 */
+export function zhenDao(shan: string, f: DayFacts, gz: string): string[] {
+  const xiang = SHAN24[(SHAN24.indexOf(shan) + 12) % 24];
+  const out: string[] = [];
+  for (const [when, zhong] of [['今年', f.yearGanzhi], ['本月', f.monthGanzhi]] as const) {
+    for (const [where, s] of [[`坐${shan}山`, shan], [`向首${xiang}`, xiang]] as const) {
+      const hit = zhenLuMaGui(gz).filter(([, x]) => feiGong(zhong, x) === GONG[s]);
+      for (const x of [...new Set(hit.map(([, x]) => x))]) out.push(`${when}（${zhong}入中）${x}到${where}（${[...new Set(hit.filter(([, y]) => y === x).map(([n]) => n))].join('、')}）`);
+    }
+  }
+  return out;
 }
 /** 本命座（卷七书页 438）：宅长本命干支被年、月、日柱吊到坐山（「宅长庚午命，甲子年太岁入中庚午到坤……皆为本命的煞；日时皆然」）。 */
 function benmingZuo(shan: string, f: DayFacts, mingGz: string): string | false {
@@ -487,7 +506,9 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
         if (zv !== 0) r.notes.push(`紫白到坐山（${g}宫）：${mv !== 0 ? `本月${ms}` : `今年${ys}`}。《地理正义铅弹子砂水要诀》说生旺方最吉、煞退方凶，「年白利，不如月白利」：同等的日子排在${zv > 0 ? '前面' : '后面'}，等级不变`);
         // Q77 C24：坐山所喜干支（《地理正义铅弹子砂水要诀》）；1.33.0（D-0030）起同级排前，不改等级
         // 全面检查 2026-12-15：书题「此与六十吊宫喜忌图相为表里」——看日柱入中、吊到坐山的干支是不是本山所喜（原比日柱本身，口径不对）
-        if (event === 'xiuzao' && zhu.gz && daoShan(f.monthGanzhi, shan) === zhenLu(zhu.gz[0])) [rk] = [rk + 1, r.notes.push(`真禄到山：${zhu.gz}年生的事主真禄${zhenLu(zhu.gz[0])}，本月（${f.monthGanzhi}月）吊到坐${shan}山，《地理正义铅弹子砂水要诀》说最喜；同等的日子排在前面，等级不变`)];
+        // 1.35.0：真禄之外加真马、真贵人，今年、本月都看，到坐山、到向都算（只算一次，同级排前）
+        const zd = event === 'xiuzao' && zhu.gz ? zhenDao(shan, f, zhu.gz) : [];
+        if (zd.length) [rk] = [rk + 1, r.notes.push(`真禄马贵人到山向：${zhu.gz}年生的事主，${zd.join('；')}。《协纪辨方书》说本命真禄马贵人到山向，造葬大吉；同等的日子排在前面，等级不变`)];
         const xi = daoShan(f.ganzhi, shan);
         if (XIGAN[shan]?.match(/../g)!.includes(xi)) [rk] = [rk + 1, r.notes.push(`坐山所喜：${f.ganzhi}日吊到坐${shan}山的是${xi}，是本山所喜的干支（《地理正义铅弹子砂水要诀》）；同等的日子排在前面，等级不变`)];
       }

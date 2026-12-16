@@ -32,9 +32,10 @@ export const TOOLS = [
   { id: 'riqi', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
   { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
+  { id: 'menshui', label: '大门与水路方位', text: '选大门朝向，看古书说哪几方不宜开门、放水（黄泉、八煞），各方来水是吉是凶（辅星卦），兼向可不可以，知道来龙的再看五鬼运财；只列书上的说法，各书不同的并列', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
   { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
 ] as const;
-const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
+const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
 interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }
@@ -64,7 +65,7 @@ const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
-const RUN_LABEL: Record<string, string> = { jiemeng: '解梦', zuoqi: '排日期' };
+const RUN_LABEL: Record<string, string> = { jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
