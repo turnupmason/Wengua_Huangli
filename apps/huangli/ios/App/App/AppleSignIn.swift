@@ -2,6 +2,7 @@ import UIKit
 import WebKit
 import Capacitor
 import AuthenticationServices
+import WechatSDK
 import WebKit
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
@@ -38,6 +39,7 @@ class MainViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
+        bridge?.registerPluginInstance(WechatSignInPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
         let paper = UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -156,5 +158,84 @@ public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationCont
         let canceled = (error as? ASAuthorizationError)?.code == .canceled
         pending?.reject(canceled ? "已取消登录。" : error.localizedDescription, canceled ? "canceled" : nil)
         pending = nil
+    }
+}
+
+/// 微信登录：只取微信给的一次性 code 交给前端（前端交服务器 /api/auth/wechat，server/wechat.ts）。
+/// AppID 在 Info.plist 的 WechatAppID（构建设置 WECHAT_APP_ID）；空着或没装微信时 available 回 false，页面不显示按钮。
+@objc(WechatSignInPlugin)
+public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
+    public let identifier = "WechatSignInPlugin"
+    public let jsName = "WechatSignIn"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "authorize", returnType: CAPPluginReturnPromise),
+    ]
+    /// 与微信开放平台「问卦•黄历」填的 Universal Links 一致；wengualabs.com 的 apple-app-site-association 认这一段。
+    static let universalLink = "https://wengualabs.com/huangli/wx/"
+    private static weak var shared: WechatSignInPlugin?
+    private static let registered: Bool = {
+        guard let id = Bundle.main.object(forInfoDictionaryKey: "WechatAppID") as? String, id.hasPrefix("wx") else { return false }
+        return WXApi.registerApp(id, universalLink: universalLink)
+    }()
+    private var pending: CAPPluginCall?
+    private var state = ""
+
+    override public func load() {
+        WechatSignInPlugin.shared = self
+    }
+
+    /// SceneDelegate 收到跳回本 App 的链接时先问这里；是微信的就由微信 SDK 处理。
+    static func handle(url: URL) -> Bool {
+        guard registered, let s = shared else { return false }
+        return WXApi.handleOpen(url, delegate: s)
+    }
+
+    static func handle(activity: NSUserActivity) -> Bool {
+        guard registered, let s = shared else { return false }
+        return WXApi.handleOpenUniversalLink(activity, delegate: s)
+    }
+
+    @objc func available(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["available": WechatSignInPlugin.registered && WXApi.isWXAppInstalled()])
+        }
+    }
+
+    @objc func authorize(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard WechatSignInPlugin.registered, WXApi.isWXAppInstalled() else {
+                call.reject("这台手机没有装微信。")
+                return
+            }
+            guard self.pending == nil else {
+                call.reject("正在微信登录，请先完成这次登录。")
+                return
+            }
+            self.pending = call
+            self.state = UUID().uuidString
+            let req = SendAuthReq()
+            req.scope = "snsapi_userinfo"
+            req.state = self.state
+            WXApi.send(req) { ok in
+                if !ok { self.finish(nil, "没能打开微信，请再试一次。") }
+            }
+        }
+    }
+
+    public func onResp(_ resp: BaseResp) {
+        guard let r = resp as? SendAuthResp else { return }
+        if r.errCode == 0, let code = r.code, r.state == state {
+            finish(code, nil)
+        } else {
+            // -2：用户在微信里点了取消
+            finish(nil, r.errCode == -2 ? "已取消登录。" : "微信登录未完成，请再试一次。", canceled: r.errCode == -2)
+        }
+    }
+
+    private func finish(_ code: String?, _ error: String?, canceled: Bool = false) {
+        guard let call = pending else { return }
+        pending = nil
+        if let code { call.resolve(["code": code]) } else { call.reject(error ?? "微信登录未完成。", canceled ? "canceled" : nil) }
     }
 }

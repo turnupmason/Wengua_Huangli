@@ -55,7 +55,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for context in URLContexts {
+            if WechatSignInPlugin.handle(url: context.url) { continue }
             _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
         }
+    }
+
+    /// Universal Link（微信登录完跳回 https://wengualabs.com/huangli/wx/…）。
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        if WechatSignInPlugin.handle(activity: userActivity) { return }
+        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
     }
 }

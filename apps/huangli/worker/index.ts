@@ -5,11 +5,13 @@
  * - 其余：静态页面（dist/，ASSETS 绑定）
  * 需要的变量（wrangler vars，非密钥）：SUPABASE_URL、SUPABASE_ANON_KEY —— 与原问卦 App 共用账号体系时
  * 取原仓库 apps/mobile/wrangler.jsonc 的同名值（公开值）；ALLOWED_ORIGINS 逗号分隔。
- * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）；SHARE_SIGNING_KEY（分享链接签名，D-0022 第 33 点）。
+ * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）；SHARE_SIGNING_KEY（分享链接签名，D-0022 第 33 点）；
+ * WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY（微信登录 /api/auth/wechat，server/wechat.ts；没设就回 503，App 里照常用别的登录）。
  */
 import { handleAlmanacRequest } from '../server/almanac';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
 import { zeriPage, zeriSitemap, beijingToday } from '../server/zeri';
+import { wechatLogin } from '../server/wechat';
 
 interface Env {
   ASSETS: { fetch(input: Request | string): Promise<Response> };
@@ -22,6 +24,12 @@ interface Env {
   ALLOWED_ORIGINS?: string;
   /** 密钥（npx wrangler secret put SHARE_SIGNING_KEY）：分享链接签名（D-0022 第 33 点）。没设时分享链接不带签名，收件人那边不显示等级。 */
   SHARE_SIGNING_KEY?: string;
+  /** 微信开放平台移动应用 AppID（公开值，wrangler vars）。 */
+  WECHAT_APP_ID?: string;
+  /** 密钥：微信 AppSecret。 */
+  WECHAT_APP_SECRET?: string;
+  /** 密钥：Supabase service_role（只用来给微信登录的人建账号、发一次性登录凭据）。 */
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
 /**
@@ -74,6 +82,12 @@ export default {
         status: answer.status,
         headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': answer.cache ? 'public, max-age=86400' : 'no-store' },
       });
+    }
+    if (url.pathname === '/api/auth/wechat') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
+      const answer = await wechatLogin(await request.json().catch(() => null), { wechatAppId: env.WECHAT_APP_ID, wechatAppSecret: env.WECHAT_APP_SECRET, supabaseUrl: env.SUPABASE_URL, supabaseServiceKey: env.SUPABASE_SERVICE_ROLE_KEY });
+      return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname.startsWith('/api/knowledge/')) {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });

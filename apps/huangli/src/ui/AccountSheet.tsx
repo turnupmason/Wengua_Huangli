@@ -1,6 +1,6 @@
 /**
  * 账号与会员（迁自 Wengua_Meihua 的登录页与 MembershipSheet.tsx，只留黄历用得到的部分）。
- * 未登录：Apple、Google、邮箱验证码（已设密码的账号可用密码，如上架审核账号）、手机号（Supabase 开了短信才显示，开发预览也不显示）。
+ * 未登录：微信（只在装了微信的 iPhone 上）、Apple、Google、邮箱验证码（已设密码的账号可用密码，如上架审核账号）、手机号（Supabase 开了短信才显示，开发预览也不显示）。
  * 已登录：头像与称呼、会员状态与到期、开通（包年、包月）、恢复购买、管理订阅、退出登录、删除账号。
  * 问卦•黄历与问卦•梅花易数同一个问卦账号；会员分开（D-0009）：黄历会员只开黄历，梅花易数会员也能用黄历。
  *
@@ -26,7 +26,7 @@ import {
   type CloudUser,
 } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
-import { isNative, signInWithAppleNative } from '../services/native';
+import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } from '../services/native';
 import { purchaseProvider as store } from '../services/store';
 
 export type AccountReason = 'account' | 'join';
@@ -175,9 +175,11 @@ function SignIn() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [phoneOn, setPhoneOn] = useState(false);
+  const [wxOn, setWxOn] = useState(false);
   const [wait, setWait] = useState(0);
   useEffect(() => {
     void phoneLoginReady().then(setPhoneOn);
+    void wechatReady().then(setWxOn);
   }, []);
   useEffect(() => {
     if (wait <= 0) return;
@@ -257,6 +259,11 @@ function SignIn() {
             手机号登录
           </button>
         )}
+        {wxOn && (
+          <button type="button" className="acct-wechat" disabled={busy} onClick={() => run(async () => (await signInWithWechatNative(), null), '微信登录未完成，请重试。')}>
+            微信登录
+          </button>
+        )}
         <button type="button" className="acct-apple" disabled={busy} onClick={() => social('apple')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
           通过 Apple 登录
@@ -327,7 +334,7 @@ function SignIn() {
 
 // ---------------------------------------------------------------- 已登录
 
-const PROVIDER: Record<string, string> = { apple: '通过 Apple 登录', google: 'Google 账号', email: '邮箱账号', phone: '手机号账号' };
+const PROVIDER: Record<string, string> = { wechat: '微信登录', apple: '通过 Apple 登录', google: 'Google 账号', email: '邮箱账号', phone: '手机号账号' };
 
 function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: Props['entitlement']; onDone: () => void }) {
   const { state, detail, refresh } = entitlement;
