@@ -159,8 +159,8 @@ it('开业预告不改写入口已经选定的日期', async () => {
 }, 12000);
 
 it.each([
-  ['2026-12', '洛杉矶时间 · UTC−8:00'],
-  ['2027-07', '洛杉矶时间 · UTC−7:00'],
+  ['2026-12', '洛杉矶时间 · 比北京晚 16 小时'],
+  ['2027-07', '洛杉矶时间 · 比北京晚 15 小时'],
 ])('开业预告和手选详情按办事地在 %s 的时差显示', async (month, clock) => {
   const { node } = setup('kaiye', month + '-18', false, month, undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-teaser')?.textContent).toContain(clock), { timeout: 8000 });

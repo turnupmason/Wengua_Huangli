@@ -337,7 +337,7 @@ export function App() {
       {sheet && <AccountSheet still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount} />}
       <SharePreview />
       <footer className="app-foot">
-        <span>问卦•黄历由 Wengua Labs 出品。传统择日是民俗文化，仅供参考，不替代专业意见。</span>
+        <span>传统择日是民俗文化，仅供参考，不替代专业意见。</span>{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
         {/* 第四轮 L-16：页尾会员状态是一句话，不画成像按钮的圆章 */}

@@ -992,7 +992,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
               {/* 小白通读第三轮：先一句白话，术语折进「点开看」 */}
               <p className="pro-why">{tidy('生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。')}</p>
-              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么（点开看）")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。{/* 第七轮 N11（y1）：照实说生年会改等级 */}")}</small></details>
+              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么（点开看）")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
             </>
           )}
           {jiaOpts.length > 0 && (
@@ -2043,7 +2043,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
     <div className="print-wrap pro-print" ref={wrap}>
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
-        <button type="button" disabled={red && tight} onClick={() => window.print()}>打印 / 存为 PDF</button>
+        <button type="button" disabled={red && tight} onClick={() => window.print()}>打印或保存</button>
         {/* fix16 F-18：「微信」不拆成两行 */}
         {kind === 'client' && <button type="button" onClick={saveImage}>存成图片（{red && <span className="alm-nw">{sheetLabel}，</span>}<span className="alm-nw">发微信</span>、WhatsApp）</button>}
         {kind === 'client' && (

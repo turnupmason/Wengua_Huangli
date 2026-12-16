@@ -61,6 +61,15 @@ describe('/api/knowledge', () => {
     expect(idx.docCount).toBeGreaterThan(90);
   });
 
+  it('篇名不带整理代号、拉丁字母和阿拉伯数字（2026-12-16「典籍里怎么有这些数字字母」：04a、j1j5、q7、s1）', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    const titles = idx.fields.flatMap((f) => f.books.flatMap((b) => b.docs.map((d) => `${b.id} ${d.title}`)));
+    expect(titles.filter((t) => /[A-Za-z0-9]/.test(t.slice(5)))).toEqual([]);
+    for (const b of idx.fields.flatMap((f) => f.books)) expect(new Set(b.docs.map((d) => d.title)).size, b.id).toBe(b.docs.length);
+    expect(titles).toContain('B051 卷七');
+    expect(titles).toContain('B014 卷五 床灶命课');
+  });
+
   // 创始人 2026-12-06：给读者看的只能是书本身的内容。整理过程、覆盖范围、页码核对、和本 App 的对照、文件名、分篇代号、
   // 审定标记、规则集版本都不能显示。逐本逐篇扫描全部渲染文本。
   const FORBIDDEN = new RegExp(
@@ -246,8 +255,8 @@ describe('/api/knowledge', () => {
     const titles = idx.fields.flatMap((f) => f.books.flatMap((b) => b.docs.map((d) => d.title)));
     expect(titles).toContain('天道');
     // 第二轮试用：「读书笔记 N」像内部标签，一个都不留；取不到章节名时用一级标题括注
-    expect(titles.filter((t) => /^读书笔记|^第 \d+ 部分$/.test(t))).toEqual([]);
-    expect(titles).toContain('第 6 章 起名最新汉字库');
+    expect(titles.filter((t) => /^读书笔记|^第 ?\S+ ?部分$/.test(t))).toEqual([]);
+    expect(titles).toContain('第六章 起名最新汉字库'); // 2026-12-16：篇名数字写中文
     expect(titles.filter((t) => /^\d{3,}/.test(t))).toEqual([]); // 《造命宗镜集》分篇不再以段号开头
   });
 
@@ -275,4 +284,15 @@ describe('典籍长篇按节折叠（第三轮 J-26）', () => {
     expect(foldSections(short)).toBeNull();
     expect(foldSections(short, 3)!.owner).toEqual([-1, 1, 1, 3, 3, 5, 5]);
   });
+});
+
+test('分篇按卷次排：卷首、卷一…卷七、上下篇、又某卷；没有卷次（第几章）不算', async () => {
+  const { cnInt, volKey } = await import('../server/knowledge');
+  expect([cnInt('二十一'), cnInt('一百一十三'), cnInt('十'), cnInt('七')]).toEqual([21, 113, 10, 7]);
+  expect(volKey('第一章 阴阳五行')).toBe(Infinity);
+  expect(volKey('康熙本卷七 奇门')).toBeGreaterThan(volKey('康熙本卷一 天文历法'));
+  expect(volKey('卷二十（下） 五常政大论')).toBeGreaterThan(volKey('卷二十（上） 气交变大论'));
+  expect(volKey('卷五下 少小嬰孺方下')).toBeGreaterThan(volKey('卷五上 少小嬰孺方上'));
+  expect(volKey('康熙本又六卷 未来流年')).toBeGreaterThan(volKey('卷二十（下） 五常政大论'));
+  expect(volKey('康熙本卷首 序凡例目录')).toBe(0);
 });

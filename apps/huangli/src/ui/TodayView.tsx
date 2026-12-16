@@ -397,7 +397,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
       {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
       {!leafFirst && oftenRow}
       <div className="today-main">
-        {showZone && <p className="today-note" role="status">{tidy(["分享时按 ", utcLabel(Number(off)), " 排时辰。", Number(off) !== workOffset(date) ? <>{`此处按 ${utcLabel(workOffset(date))} 重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区 ›</button></> : '这里使用相同的时差。', "家庭资料不会随链接传送。"])}</p>}
+        {showZone && <p className="today-note" role="status">{tidy(["分享的人那边", utcLabel(Number(off)), "，时辰按那边排。", Number(off) !== workOffset(date) ? <>{`这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区 ›</button></> : '这里使用相同的时差。', "家庭资料不会随链接传送。"])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
           {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
@@ -451,7 +451,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
           <summary>{tidy("点开看时间基准与出处")}</summary>
           <ul>
             <li>{tidy(`${TIME_BASIS.civilDate}（你的设备按${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}时间）` /* 第二十轮 L9：不出英文时区代码 */)}</li>
-            <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。出生时刻照出生地的钟点填，在「出生地」里选地方，App 会自己换算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar)}</li>
+            <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。出生时刻照出生地的钟点填，在「出生地」里选地方，这里会自己换算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar)}</li>
             <li>{tidy(TIME_BASIS.monthBuild)}</li>
             <li>{tidy(TIME_BASIS.lunarDayRules)}</li>
             <li>{tidy(TIME_BASIS.supported)}</li>
@@ -749,6 +749,6 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
-  return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}{(overseas() || chosenZone()) && `图片和文字按 ${utcLabel(workOffset(date))} 排时辰。`}{family.length > 0 && <strong>冲煞提醒含{family.map(h => h.name).join('、')}的称呼、生肖或生年干支。</strong>}{(overseas() || chosenZone()) && '扫码或打开链接只带日期和时差，按对方的办事地与资料重排。'}{(overseas() || chosenZone() || family.length > 0) && <br />}<strong>分享{cnDay(date)[0]}的黄历</strong></p>
+  return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}{(overseas() || chosenZone()) && `图片和文字按你这边的钟点（${utcLabel(workOffset(date))}）排时辰。`}{family.length > 0 && <strong>冲煞提醒含{family.map(h => h.name).join('、')}的称呼、生肖或生年干支。</strong>}{(overseas() || chosenZone()) && '扫码或打开链接只带日期和时差，按对方的办事地与资料重排。'}{(overseas() || chosenZone() || family.length > 0) && <br />}<strong>分享{cnDay(date)[0]}的黄历</strong></p>
     <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} /></>;
 }

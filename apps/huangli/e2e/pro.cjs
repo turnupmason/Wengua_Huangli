@@ -33,7 +33,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.goto(base + '/#/pro');
   await page.click('text=新建婚嫁日课');
   await page.locator('#pro-info').waitFor();
-  assert(/^#\/pro\?c=K\d{8}-\w{4}$/.test(await hash(page)), `进入委托，地址带委托号：${await hash(page)}`);
+  assert(/^#\/pro\?c=\d{8}-\d{4}$/.test(await hash(page)), `进入委托，地址带委托号：${await hash(page)}`);
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');

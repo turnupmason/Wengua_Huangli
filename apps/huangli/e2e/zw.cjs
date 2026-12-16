@@ -264,7 +264,7 @@ const tasks = {
     await page.locator('.acct-pitch').waitFor({ timeout: 15000 });
     await wait(800);
     const t = await txt(page, '.acct');
-    check('D-16', /US\$29\.99 \/ 年（约合人民币 ¥201，折合每月约 US\$2\.50），或 US\$5\.99 \/ 月（约 ¥40），按美元扣款/.test(t), (t.match(/US\$29[^\n]*/) ?? [''])[0]);
+    check('D-16', /29\.99 美元 \/ 年（约合人民币 ¥201，折合每月约 2\.50 美元），或 5\.99 美元 \/ 月（约 ¥40），按美元扣款/.test(t), (t.match(/29\.99 美元[^\n]*/) ?? [''])[0]);
     const trial = !/新账号|3 天/.test(t) && (t.match(/先免费试用 7 天/g) ?? []).length === 1;
     check('D-10', trial, (t.match(/[^\n]*(试用|3 天)[^\n]*/g) ?? []).join(' / '));
     check('D-15', trial, '开通卡只有一句试用');

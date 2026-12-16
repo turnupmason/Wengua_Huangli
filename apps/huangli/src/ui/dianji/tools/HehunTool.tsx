@@ -331,7 +331,7 @@ export default function HehunTool() {
             <div className="dj-share no-print">
               <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
               <button type="button" disabled={checking} onClick={() => shareHehun(res)}>复制文字</button>
-              <button type="button" disabled={checking} onClick={() => window.print()}>保存为 PDF / 打印</button>
+              <button type="button" disabled={checking} onClick={() => window.print()}>保存或打印</button>
               {shared && <span role="status">{shared}</span>}
             </div>
             <More title="各种合婚法怎么说">

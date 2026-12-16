@@ -291,7 +291,7 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
   const ask = tz === undefined && overseas();
   return (
     <label>
-      <span>{hint(`${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，App 自己换算）`)}</span>
+      <span>{hint(`${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
       <select aria-label={`${who}的出生地`} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
