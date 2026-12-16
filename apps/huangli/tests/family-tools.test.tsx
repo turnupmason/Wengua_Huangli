@@ -26,10 +26,11 @@ describe('专项推算 · 家庭用户', () => {
     submit();
     await screen.findByText('按出生时间看五行', undefined, { timeout: 12000 });
     const result = document.querySelector('.dj-result')!.textContent!;
-    expect(result).toContain('时柱里可能有');
+    expect(result).toContain('缺的那一样可能就有了');
     expect(result.indexOf('帮你配名字')).toBeGreaterThan(0);
     expect(result.indexOf('帮你配名字')).toBeLessThan(result.indexOf('按出生时间看五行'));
     expect(result).not.toContain('八字缺');
+    expect(result).not.toContain('出生时间里缺');
   }, 15000);
   it('时辰缺一方，合婚在总评前说明影响', async () => {
     render(<Tools id="hehun" />);
@@ -37,14 +38,16 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText('女方出生日期'), '1992-06-12');
     change(document.querySelector('input[type=time]')!, '10:00');
     submit();
-    expect(await screen.findByText(/女方没有出生时刻，只按年、月、日六个字看/)).toBeTruthy();
+    expect(await screen.findByText(/女方没有出生时刻，只按出生年、月、日看/)).toBeTruthy();
   });
   it('解梦总数含平句', async () => {
     render(<Tools id="jiemeng" />);
     change(screen.getByPlaceholderText('梦见……'), '梦见流星、剪刀和白衣');
     submit('解梦');
-    const sum = await screen.findByText(/对上 \d+ 句：吉 \d+、凶 \d+、平 \d+/);
-    const [all, good, bad, neutral] = sum.textContent!.match(/\d+/g)!.map(Number);
+    const sum = await screen.findByText(/相近的\s\d+\s句：.*平\s\d+/);
+    const t = sum.textContent!.replace(/\s/g, ' ');
+    const n = (k: string) => Number(t.match(new RegExp(`${k} (\\d+)`))?.[1] ?? 0); // 是 0 的不写
+    const [all, good, bad, neutral] = [Number(t.match(/相近的 (\d+) 句/)![1]), n('吉'), n('凶'), n('平')];
     expect(neutral).toBeGreaterThan(0);
     expect(good + bad + neutral).toBe(all);
   });

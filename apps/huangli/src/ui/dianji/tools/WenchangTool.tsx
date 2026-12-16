@@ -50,7 +50,7 @@ export default function WenchangTool() {
         runLabel="看文昌"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="填学生的生日（「我家」里填了孩子的可以直接点），看书上说的文昌方位、文昌日和文昌时；填了考试日子，再说那天是不是文昌日。"
+        lead="填学生的生日（「我家」里填了孩子的可以直接点），看书桌放哪一边、哪几天哪个钟点有好兆头；填了考试日子，顺便看看那天。"
         note="文昌位按孩子出生那年定，立春前出生的算上一年。"
       >
         {kids.length > 0 && (
@@ -78,9 +78,9 @@ export default function WenchangTool() {
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
                 say={tidy(`老书说文昌星管读书、考试，方位按孩子出生那年定，罗盘上叫「${m.zhi}」位。书桌放在这一边，图个好兆头。`)}
                 rows={[
-                  ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{`逢「${m.zhi}」的日子，十二天一回`}</small></>],
+                  ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{`逢「${m.zhi}」的日子，12 天一次`}</small></>],
                   ['挑时辰', `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
-                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>好兆头，安心去考</small></> : <>{`${md(exam.date)}不是文昌日`}<small>考试日子改不了，不必在意，照常发挥</small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>{`逢「${m.zhi}」的好兆头日子，安心去考`}</small></> : <>{`${md(exam.date)}是平常日子`}<small>不是文昌日也不要紧，照常发挥就好</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo

@@ -147,7 +147,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await e.page.waitForSelector('.share-preview img');
     assert(true, '合婚页分享图片先出预览（E-11）');
     const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '保存图片').click()]);
-    await e.page.waitForSelector('text=已交给浏览器下载');
+    await e.page.waitForSelector('text=图片已存到「下载」里');
     assert(!(await e.page.isVisible('text=图片已保存')), '下载后不说「已保存」（u2）');
     const png = require('fs').readFileSync(await dl.path());
     // 二维码底是纯白（图的底色是米色）：看二维码那一块的左上角

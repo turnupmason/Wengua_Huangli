@@ -281,11 +281,11 @@ function Edition({ home, onChange }: { home: boolean; onChange: (home: boolean) 
     <div className="pro-edition" role="radiogroup" aria-label="日课单版本">
       <label className="pro-check">
         <input type="radio" name="edition" checked={!home} onChange={() => onChange(false)} />
-        <span>专业版<small>客户用，须填<span className="nobr">馆号、署名</span></small></span>
+        <span>专业版<small>择日师给客户出单，要填<span className="nobr">馆号、署名</span></small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home} onChange={() => onChange(true)} />
-        <span>家用版<small>自用，免填<span className="nobr">馆号、署名</span></small></span>
+        <span>家用版<small>自己家里用，不用填<span className="nobr">馆号、署名</span></small></span>
       </label>
     </div>
   );
@@ -325,7 +325,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   };
   return (
     <section className="pro-io">
-      <h3>换机：导出、导入委托</h3>
+      <h3>换新设备：导出、导入委托</h3>
       <p className="pro-why">导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。本机已有同号的委托默认不覆盖。只给同行一份的，打开那份委托在最下面「导出这一份」。</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
@@ -469,11 +469,18 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       <header className="alm-pagehead">
         <div>
           {/* D-0023 第 21 点（G-14）：底栏改「日课单」，入口先说家里自己也能出 */}
-          <p className="alm-kicker">挑日期、定时辰，打印或存成图片</p>
+          <p className="alm-kicker">大事分步择日，出一张单子</p>
           {/* 页面要有 h1（第四轮 L-39） */}
           <h1>日课单</h1>
         </div>
       </header>
+      {/* 小白通读第三轮：先说日课单是什么、分几步做 */}
+      <p className="pro-intro">结婚、搬家、开店这类大事要分几步办。日课单把每一步定在哪天写成一张单子，可以打印或发给家人。</p>
+      <ol className="pro-howto">
+        <li>点下面要办的事</li>
+        <li>每一步从候选日子里挑一天</li>
+        <li>定稿，打印或存成图片</li>
+      </ol>
       <Edition home={startHome} onChange={setStartHome} />
       {saveErrNote}
       {trash && (
@@ -492,7 +499,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
           );
         })}
       </div>
-      <p className="pro-intro">新建后可切换版本、勾选要办的事。只挑一天？去<a href="#/pick">选日子</a>。</p>
+      <p className="pro-intro">建好后还能换版本、增减要办的事。只办一件事，<span className="nobr">用「<a href="#/pick">选日子</a>」更快。</span></p>
       {list.length > 0 && (
         <section className="pro-list">
           <h3>本机保存的委托（{list.length}）</h3>
@@ -926,8 +933,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     <div className="pro-page">
       <header className="alm-pagehead">
         <div>
-          <p className="alm-kicker">{type.label} · 委托 {c.id}</p>
-          <h2>{c.client || '新委托'}</h2>
+          {/* 小白通读第三轮：家用版不说「委托」 */}
+          <p className="alm-kicker">{type.label}{home ? '' : ` · 委托 ${c.id}`}</p>
+          <h2>{c.client || (home ? `新的${type.label}单` : '新委托')}</h2>
         </div>
         <button type="button" className="pro-back" onClick={onBack}>‹ 全部委托</button>
       </header>
@@ -982,7 +990,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               {/* 第四轮 G-35：与选日子同一对勾选（《玉匣记》「无翁姑或父母者不忌」） */}
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noWengGu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noWengGu: e.target.checked || undefined } })} />男方父母（公婆）已不在</label>
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
-              <p className="pro-why">生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。{/* 第七轮 N11（y1）：照实说生年会改等级 */}</p>
+              {/* 小白通读第三轮：先一句白话，术语折进「点开看」 */}
+              <p className="pro-why">生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。</p>
+              <details className="pro-minnan pro-why"><summary>按生肖、生年具体看什么（点开看）</summary><small>生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。{/* 第七轮 N11（y1）：照实说生年会改等级 */}</small></details>
             </>
           )}
           {jiaOpts.length > 0 && (

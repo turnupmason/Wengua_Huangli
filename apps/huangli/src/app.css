@@ -623,6 +623,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 @media (max-width: 400px) { html:is([data-fs='2'], [data-fs='3']) .alm-ym select, html:is([data-fs='2'], [data-fs='3']) .alm-ymsel::after { font-size: var(--fs-md); } }
 /* L-17：「八字合婚」等段落里的链接用站内赭红，深色下也看得见 */
 .app a.dj-inline { color: var(--zhu); text-underline-offset: 3px; }
+/* 2026-12-16 小白通读：按钮式的行内链接（今日页胎神「在『我家』里勾…」等）原来是浏览器默认的灰底凸框，叠在上一行字上；和行内链接同一个样子。零特指度，别处另有样式的照旧 */
+:where(.app button.dj-inline) { border: 0; background: none; color: var(--zhu); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* H-03、H-07、L-05：手机宣传卡只占一行：左边「挑日子」，中间按钮横滑（右边渐隐看得出还有），「更多 ›」在一排外面，不再盖住按钮 */
 @media (max-width: 680px) {
   .today-hero { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }

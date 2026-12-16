@@ -68,20 +68,20 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
   let desc = `${name}挑日子：七部择日古书合看，免费看每月最好的一天。`;
   const parts: string[] = [];
   if (couple) {
-    parts.push(`<section class="card"><h2>结婚要先选两位新人的生肖</h2><p>婚嫁按新娘、新郎两个人的生肖一起看，冲到任何一方的日子都要避开，所以这里不先列日子。到黄历里选上两人的生肖，免费就能看每个月最好的一天。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
+    parts.push(`<section class="card"><h2>结婚要先选两位新人的生肖</h2><p>婚期要按新娘、新郎两个人的生肖一起看，冲到任何一方的日子都要避开。到黄历里选上两人的生肖，免费就能看每个月最好的一天。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
     desc = '结婚挑日子要看两位新人的生肖。选上两人的生肖，免费看每月最好的一天；七部择日古书合看，每天写明理由。';
   } else {
     const t = oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
     if (t) {
       const good = !t.none && (t.tier === '上吉' || t.tier === '次吉');
-      const say = t.none ? `今天没有能用的时辰，不算${doing}的好日子` : good ? `今天宜${doing}` : t.tier === '平' ? `今天各书说法不一，可以考虑，有更好的日子先用更好的` : `今天不宜${doing}`;
+      const say = t.none ? `这天没有合适的时辰，${doing}请另挑日子` : good ? `宜${doing}` : t.tier === '平' ? `可以${doing}；下面有更好的日子，先用更好的` : `不宜${doing}，请另挑日子`;
       parts.push(`<p class="today">今天（${md(today)}，${wk(today)}）${seal(t.none ? '平' : t.tier)}<span>${say}。</span></p>`);
     }
     months.forEach((m, i) => {
       const r = teaserOf(m, ev, undefined, i === 0 ? today : null);
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
       const lines: string[] = [];
-      if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有上吉或次吉的日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
+      if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有好日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
       if (r.best) {
         const best = `${md(r.best.date)}（${wk(r.best.date)}）`;
         const ties = r.best.ties > 1 ? `<small>同样好的还有 ${r.best.ties - 1} 天</small>` : '';
@@ -96,29 +96,31 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
         lines.push(`<p>这个月没有宜${doing}的日子。${r.year.firstTop ? `往后一年里，最近的好日子在 <b class="nw">${ym(r.year.firstTop)}</b>。` : r.year.first ? `往后一年里只有可以考虑的日子，最近的在 <span class="nw">${ym(r.year.first)}</span>。` : '往后一年里也没有。'}</p>`);
       }
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
-      if (sangHere.length) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);
+      // 只有上面那一天时不再重复列
+      if (sangHere.length && !(sangHere.length === 1 && sangHere[0] === r.best?.date)) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);
       lines.push(`<p class="more"><a href="${pickUrl(ev, m)}">看${ym(m)}全部候选日和理由 ›</a></p>`);
       parts.push(`<section class="card month">${head}${lines.join('')}</section>`);
     });
   }
-  const kid = KID.has(ev) ? '<li>宝宝的事按宝宝的出生年看冲合；这里是不看生日的通用等级，填了宝宝生日会更准。</li>' : '';
+  const kid = KID.has(ev) ? '<li>宝宝的事要看宝宝的出生年。这里没填生日；到黄历里填上宝宝生日，结果更准。</li>' : '';
+  const sangLi = sang ? '<li>丧事不宜久等，能用的日子按离今天近的排在前面。</li>' : '';
   const group = EVENT_GROUPS.find((g) => g.label !== '常用' && g.ids.includes(ev));
   const sibs = (group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x));
   const body = `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <a href="${BASE}/">按事看吉日</a> › <span>${esc(name)}</span></nav>
 <h1>${esc(name)}<span class="sub">哪天是好日子</span></h1>
 <p class="lead">${esc(EVENT_PLAIN[ev])}。</p>
+${couple ? '' : LEGEND}
 ${parts.join('\n')}
 <section class="plain">
 <h2>这些日子怎么挑出来的</h2>
 <ul>
-<li>《玉匣记》《钦定协纪辨方书》《鳌头通书》等七部择日古书逐日合看：说宜的书越多、说忌的越少，等级越高，分上吉、次吉、平、凶、大凶五等；第八部《剋择讲义》再复核忌日。<a class="nw" href="/huangli/#method">详细说明 ›</a></li>
-<li>这里按北京时间，不看你家的资料。填了家人出生年、房子朝向，同一天的等级可能不同。</li>${kid}
-<li>传统择日是民俗文化，仅供参考，不替代专业意见。</li>
+<li>《玉匣记》《协纪辨方书》等七部择日古书逐日合看：说这天宜办的书越多、说忌的越少，等级越高；第八部《剋择讲义》再把一遍忌日。<a class="nw" href="/huangli/#method">详细说明 ›</a></li>
+<li>这里按北京时间，没有看你家的情况。在黄历里填上家人出生年、房子朝向，同一天的等级可能不同。</li>${kid}${sangLi}
 </ul>
 </section>
 <section class="card cta">
 <h2>想看每一天的理由？</h2>
-<p>免费：每个月最好的一天、最近的周末好日子、每天的宜忌。会员：全部候选日，每天哪部书说宜、哪部书说忌，按家人出生年和房子朝向再筛，推荐时辰。</p>
+<p><b>免费</b>：每个月最好的一天、最近的周末好日子、每天的宜忌。</p><p><b>会员</b>：全部候选日，每天哪部书说宜、哪部书说忌；按家人出生年和房子朝向再筛，推荐几点办。</p>
 <p class="price">包月 US$5.99，包年 US$29.99；符合条件的账号可先免费试用 7 天。<a class="nw" href="/huangli/#price">价格说明 ›</a></p>
 <p><a class="btn" href="${pickUrl(ev)}">打开黄历，挑${esc(name)}的日子 ›</a></p>
 </section>
@@ -131,13 +133,16 @@ function indexMeta(): Meta {
   return { title: `按事看吉日：${PICK_COUNT} 件事哪天好 · 问卦•黄历`, desc: `结婚、搬家、开业、安葬等 ${PICK_COUNT} 件事，七部择日古书合看，免费看每月最好的一天。`, canon: `${BASE}/` };
 }
 function indexBody(): string {
-  const groups = EVENT_GROUPS.filter((g) => g.label !== '常用').map((g) => {
+  const gs = EVENT_GROUPS.filter((g) => g.label !== '常用');
+  const jump = `<nav class="jump" aria-label="按类别跳转">${gs.map((g, i) => `<a href="#g${i}">${esc(g.label)}</a>`).join('')}</nav>`;
+  const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
-    return `<section class="plain"><h2>${esc(g.label)}</h2><ul class="events">${ids.map((x) => `<li><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${esc(EVENT_PLAIN[x])}</span></a></li>`).join('')}</ul></section>`;
+    return `<section class="plain" id="g${i}"><h2>${esc(g.label)}</h2><ul class="events">${ids.map((x) => `<li><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${esc(EVENT_PLAIN[x])}</span></a></li>`).join('')}</ul></section>`;
   });
   return `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <span>按事看吉日</span></nav>
 <h1>按事看吉日<span class="sub">${PICK_COUNT} 件事，各自哪天好</span></h1>
-<p class="lead">选一件要办的事，看近三个月每月最好的一天。七部择日古书合看，按北京时间。</p>
+<p class="lead">选一件要办的事，看最近三个月里每个月最好的一天，免费。</p>
+${jump}
 ${groups.join('\n')}`;
 }
 function notFoundBody(): string {
@@ -190,6 +195,9 @@ ${keep(tails(body))}
   return (hant ? toFanFor('')(html) : html).replace('@@SWITCH@@', switchTo);
 }
 
+/** 等级怎么读：页面上第一次出现印章前先说清。 */
+const LEGEND = `<p class="legend"><span>${seal('上吉')}${seal('次吉')}好日子</span><span>${seal('平')}可以考虑</span><span>${seal('凶')}${seal('大凶')}避开</span></p>`;
+
 // 配色、字体照官网介绍页（site/huangli/index.html）：纸黄底、墨黑字，绿只给吉、红只给凶；跟随系统深浅色。
 const CSS = `
 @font-face{font-family:'WenguaSerifHeading';src:url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:swap}
@@ -225,6 +233,13 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .seal.xiong{color:var(--xiong);background:color-mix(in srgb,var(--xiong) 12%,transparent)}
 .seal.ping{color:var(--mo-2);background:color-mix(in srgb,var(--mo) 8%,transparent)}
 .today .seal{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-8px 0 18px;font-size:14px;color:var(--mo-2)}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend .seal{margin:0;padding:4px 6px;font-size:13px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;font-size:15px}
+.jump a:hover{border-color:var(--mo-3)}
+[id^=g]{scroll-margin-top:64px}
 .nw{white-space:nowrap}
 .best .d,.card .d{font:600 18px var(--song)}
 .best small{display:block;font-size:14px;color:var(--mo-3)}

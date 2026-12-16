@@ -11,6 +11,7 @@ import { nowParts, okTime, BadTime, split, TrialCtx, Spend, useSaved, useDraft, 
 import { Answer, Basis, More, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { SetPick, inRange, qmTables } from '../Tools';
+import './Qiming.css';
 
 interface B095Zi { 字: string; 五行: string | null }
 interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei: string | null }
@@ -132,7 +133,7 @@ const loadFav = (): QmFav[] => {
 };
 /** 一个名字的收藏卡：姓、名的笔画按默认繁体算（一简多繁的按字库首选）。 */
 // 候选、详情、收藏、分享都用同一口径。没有时辰时，不能把六个字当作完整八字。
-const birthWording = (text: string, partial: boolean) => partial ? text.replace(/八字缺的/g, '年月日六字中未见的') : text;
+const birthWording = (text: string, partial: boolean) => partial ? text.replace(/出生时间里缺的/g, '出生年月日里没有的') : text;
 function favOf(d: QmData, xing: string, ming: string, num: string[], mark: string[], que: string[], partial: boolean): QmFav | null {
   const chars = [...xing, ...ming];
   const ents = chars.map((c) => d.lib.get(c));
@@ -256,9 +257,9 @@ export default function QimingTool() {
       ...mingIdx.flatMap((i) => {
         const s = ziWxS(i);
         const sh = shapeWx(ents[i]);
-        return s && bu.includes(s[0]) ? [`「${chars[i]}」属${s[0]}（按${s[1]}${sh && sh !== s[0] ? `；只看偏旁会算作${sh}，书中不这样算` : ''}）`] : [];
+        return s && bu.includes(s[0]) ? [`「${chars[i]}」属${s[0]}${sh && sh !== s[0] ? `（按读音；按偏旁是${sh}）` : ''}`] : [];
       }),
-      ...(w ? (['ren', 'di', 'zong'] as const).filter((k) => bu.includes(wxOfNum(w[k]))).map((k) => `${GE.find((g) => g.k === k)!.name} ${w[k]} 属${wxOfNum(w[k])}`) : []),
+      ...(w ? (['ren', 'di', 'zong'] as const).filter((k) => bu.includes(wxOfNum(w[k]))).map((k) => `笔画${GE.find((g) => g.k === k)!.name} ${w[k]} 属${wxOfNum(w[k])}`) : []),
     ];
     const yin = hasMing ? yinyunHints(rf.xing + rf.ming, py.num, fu, data.yy) : [];
     // 和知名人物同名、同音的，算作用字要留意的一条（第四轮 I-23：自填「李易峰」说「用字没问题」）
@@ -291,6 +292,13 @@ export default function QimingTool() {
       const yue = all.map((x) => x.split(' ')[0]);
       return `粤语拼音 ${yue.join(' ')}；香港证件拼法参考 ${yue.map(hkSpell).join(' ')}`;
     };
+    /** 名单里一句补五行：缺的上面已说，这里只说补上了哪样、靠哪个字或哪一格。 */
+    const fillSay = (fill: string[], how: string[]) => {
+      if (!fill.length) return `没补上${que.join('、')}`;
+      const rest = que.filter((q) => !fill.includes(q));
+      const by = how.map((h) => (fill.length === 1 ? h.replace(/^.靠/, '靠') : h).replace(/补$/, '').trim());
+      return `能补上${fill.join('、')}${by.length ? `（${by.join('，')}）` : ''}${rest.length ? `，还缺${rest.join('、')}` : ''}`;
+    };
     const pzList = pz.length ? (
       <>
         <ul className="qm-pz">
@@ -305,7 +313,7 @@ export default function QimingTool() {
                 {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{yueLine([...rf.xing, ...p.ming], p.mark.split(' '))}</p>}
                 {p.jin && <p className="dj-lead">读音和知名人物「{p.jin}」相同或相近，叫起来容易被联想到。</p>}
                 <p className="qm-yi">{[...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；')}</p>
-                <p>人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong} 是吉数，三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${describe(buSay(que, p.fill))}${how.length ? `（${how.join('，')}）` : ''}` : ''}</p>
+                <p>笔画吉（人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong}），三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${fillSay(p.fill, how)}` : ''}</p>
                 <p className="dj-share">
                   {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」也和上面的按钮一样换成开通（原来能绕过次数看任意名字） */}
                   {trial?.spent ? <button type="button" onClick={() => openAccount('join')}>开通会员看这个名字</button> : <button type="button" disabled={busy || stale} onClick={() => run({ ming: p.show }, true)}>看这个名字</button>}
@@ -324,23 +332,29 @@ export default function QimingTool() {
       </>
     ) : null;
     const pickHow = <p>{tidy(`用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病${que.length ? '；能补上已知生辰中未见五行的排在前面，括号里写靠哪个字、哪一格补上' : ''}${rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」按读音属水，按山字旁是土）。`)}</p>;
+    /** 三才一行的小字：天格、人格、地格的五行连起来怎么生克（相同的不写）。 */
+    const sancaiSmall = (g: NonNullable<typeof w>) => {
+      const [a, b, c] = [g.tian, g.ren, g.di].map(wxOfNum);
+      const rel = [relWord(a, b), relWord(b, c)].filter((x) => x !== '相同');
+      return rel.length ? `天格、人格、地格的五行是${a}、${b}、${c}：${rel.join('，')}` : `天格、人格、地格都属${a}`;
+    };
     const sxr = shengxiaoOf(rf.date, rf.time);
     const sxParts = sxr ? shengxiaoParts(sxr, data.sx.b095, data.sx.b094) : [];
-    const queSay = partial ? '年月日六字中未见' : '缺';
+    const queSay = partial ? '出生年月日里没有' : '缺';
     // fix16 E-14：「我家」有孩子的生日、这次没带入的，提醒一句
     const kidTodo = !rf.date && jia.kids?.some((k) => k.birth) ? [<>还没用{jia.kids.filter((k) => k.birth).map((k) => k.name).join('、')}的生日：点上面「用{jia.kids.find((k) => k.birth)!.name}的生日」，会按出生日期{jia.kids.some((k) => k.birth && k.sex) ? '、按男孩女孩' : ''}配名字。</>] : !rf.date ? [tidy(hasMing ? '填上出生日期再测，能看这个名字补不补五行。' : '填上出生日期再测，能补五行的名字会排在前面。')] : [];
     const wxRow: [ReactNode, ReactNode] | null = bazi && [
       '五行',
       que.length
-        ? hasMing && w ? <>{bu.length === que.length ? '补上了' : bu.length ? '补上一部分' : '没补上'}<small>{tidy(`出生时间${queSay}${que.join('、')}${bu.length && bu.length < que.length ? `，补上了${bu.join('、')}` : ''}${buWhy.length ? `：${buWhy.join('，')}` : ''}`)}</small></>
-          : `${partial ? '未见' : '缺'}${que.join('、')}`
-        : <>不缺<small>{tidy('出生时间里五行都有，按喜欢的字义挑就好')}</small></>,
+        ? hasMing && w ? <>{bu.length === que.length ? '补上了' : bu.length ? '补上一部分' : '没补上'}<small>{tidy(`${partial ? '出生年月日里没有' : '出生时间里缺'}${que.join('、')}${bu.length && bu.length < que.length ? `，补上了${bu.join('、')}` : ''}${buWhy.length ? `：${buWhy.join('，')}` : ''}`)}</small></>
+          : <>{`${partial ? '暂缺' : '缺'}${que.join('、')}`}<small>{tidy(partial ? `出生年月日里没有${que.join('、')}；名字里用属${que.join('、')}的字能补上` : `出生时间里没有${que.join('、')}；名字里用属${que.join('、')}的字能补上`)}</small></>
+        : <>不缺<small>{tidy('出生时间里金木水火土都有，按喜欢的字义挑就好')}</small></>,
     ];
     const notes = [
       // 2026-12-16 从表单挪来（表单里一填时刻就冒出来，下面整块跳）
       rf.time && !rf.date && '只填了出生时刻：要看五行，请补上出生日期再点「测算」。',
       bazi && rf.date > nowParts().date && '按预产期试算，出生后请用实际生日核对。',
-      bazi && partial && '没填出生时刻，只看年、月、日六个字；没出现的五行，时柱里可能有。',
+      bazi && partial && '没填出生时刻，五行只按年、月、日算；补上时刻，缺的那一样可能就有了。',
     ].filter(Boolean) as string[];
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
@@ -353,10 +367,10 @@ export default function QimingTool() {
         <Answer
           tone={!w ? 'ping' : bad || sancaiBad ? 'ping' : 'ji'}
           head={head}
-          say={tidy(bad || sancaiBad ? `${!bad ? `人格、地格、总格本身都不凶，只是三才配起来书里说${sc!.grade}。` : ''}笔画吉凶是近代从日本传来的五格算法，不是古法，书里也说不必为此改名；名字好不好，主要还在意思、读音和字形。` : '笔画算法只作参考，名字好不好，主要还在意思、读音和字形。')}
+          say={tidy(bad || sancaiBad ? `${!bad ? `笔画的三个数都不凶，只是三才（三个数的五行搭配）书里算${sc!.grade}。` : ''}这套笔画算法是近代从日本传来的，书里也说不必为此改名；名字好不好，主要看意思、读音和字形。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
           rows={[
-            ...(w ? [['笔画（五格）', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、')}</small></>] as [ReactNode, ReactNode]] : []),
-            ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(`天、人、地三格的五行是${sc.wx.split('').join('、')}：${relWord(wxOfNum(w.tian), wxOfNum(w.ren))}；${relWord(wxOfNum(w.ren), wxOfNum(w.di))}`)}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、')}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(sancaiSmall(w))}</small></>] as [ReactNode, ReactNode]] : []),
             ['读音', <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{yin.join('；')}{!putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'}</small>}</>],
             ['用字', <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <span key={x} className={b ? 'qm-dalu' : undefined}>{i ? '；' : ''}{a}{b && <span data-nofan>{b}</span>}</span>; })}</small>}</>],
             ...(wxRow ? [wxRow] : []),
@@ -428,7 +442,7 @@ export default function QimingTool() {
         <Answer
           tone={pz.length ? 'ji' : 'ping'}
           head={head}
-          say={tidy(pz.length ? `每个名字的人格、地格、总格都是吉数，三才不凶，读音顺口${que.length ? `；能补上${que.join('、')}的排在前面` : ''}。` : sayNo)}
+          say={tidy(pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；能补上${que.join('、')}的排在前面` : ''}。` : sayNo)}
           rows={wxRow ? [wxRow, ...(sxr ? [['生肖', `属${sxr}`] as [ReactNode, ReactNode]] : [])] : undefined}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{x}</p>)}
@@ -496,7 +510,7 @@ export default function QimingTool() {
           <More title={`按生肖用字（属${sxr}）`}>
             <p>起名书里说属{sxr}的，宜用含下面这些部件的字：</p>
             <ul className="dj-steps">{sxParts.map((p) => <li key={p.book}>{p.book}：{p.parts}</li>)}</ul>
-            <p>{tidy('配名字时不按这个筛：《宝宝起名实用宝典》的作者也说，生肖法只看出生年，应以八字五行为主。')}</p>
+            <p>{tidy('生肖用字只看出生年，可作参考；《宝宝起名实用宝典》的作者也说，应以出生时间的五行为主。')}</p>
           </More>
         )}
         {hasMing && !ran.fromList && (
@@ -537,7 +551,7 @@ export default function QimingTool() {
                   </li>
                 ))}
               </ul>
-              <p><b>二、五行与偏旁</b>：{que.length ? `${partial ? '年月日六字中未见' : '八字缺'}${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : bazi ? '已知的生辰里五行都有，可以按喜欢的字义挑。' : '填上出生日期，还能按五行挑字。'}</p>
+              <p><b>二、五行与偏旁</b>：{que.length ? `${partial ? '出生年月日里没有' : '出生时间里缺'}${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : bazi ? '已知的生辰里五行都有，可以按喜欢的字义挑。' : '填上出生日期，还能按五行挑字。'}</p>
               <p><b>三、读音</b>：名的声调最好和姓不同，三个字不要同一个声调；最后一个字最好响亮（如 ang、ong、an、ing 这类韵），不用第三声；避开和姓声母相同的字。（《起名指南》）</p>
               <p><b>四、字义</b>：挑意思好、好认好写、不生僻的字；男孩女孩用字各有习惯，太硬或太柔的字不要配在一起。</p>
             </More>
@@ -550,7 +564,7 @@ export default function QimingTool() {
   // 收藏的名字不必先点「测算」才看得到（第四轮 I-50）：字表取到了就列
   const favGrade = (n: number) => (data && data !== 'net' ? gradeOf(n, data.t81) : '');
   const favSec = fav.length > 0 && data && data !== 'net' && (
-          <section className="pro-card">
+          <section className="pro-card qm-fav">
             <h3>收藏的名字<small>并排比较；只存在这台设备上，最多 6 个</small></h3>
             <div className="qm-cmp" style={{ overflowX: 'auto' }}>
               <table className="dj-zx">
@@ -577,7 +591,7 @@ export default function QimingTool() {
   );
   const sx = shengxiaoOf(form.date, form.time);
   return (
-    <div className="dj-tool">
+    <div className="dj-tool qm-tool">
       <Form
         title="名字"
         onRun={() => run()}
@@ -607,7 +621,7 @@ export default function QimingTool() {
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>}</p>}
-        <label>出生时刻（可空）<Hint>时刻不清楚可以留空，五行只数年、月、日六个字。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>出生时刻（可空）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={live} />

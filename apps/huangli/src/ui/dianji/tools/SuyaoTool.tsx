@@ -38,7 +38,7 @@ const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> =
   友: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
   亲: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
 };
-const HEAD: Record<Tone, string> = { ji: '是你的好日子', xiong: '宜守不宜动', ping: '有宜有忌' };
+const HEAD: Record<Tone, string> = { ji: '是你的好日子', xiong: '不宜办大事', ping: '有宜有忌' };
 const TAG: Record<Tone, string> = { ji: '吉', xiong: '不宜', ping: '平' };
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，大吉', 金刚峰日: '又逢「金刚峰日」，宜做需要魄力的事', 罗刹日: '又逢「罗刹日」，不宜办大事' };
 
@@ -120,7 +120,7 @@ export default function SuyaoTool() {
           const when = d.date === now.date ? '今天' : md(d.date);
           const rel = res.b && relation(res.a.xiu, res.b.xiu);
           const rows: [ReactNode, ReactNode][] = [
-            ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`按农历${res.a.text}生日定，一辈子不变`)}</small></>],
+            ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`《宿曜经》按农历生日（${res.a.text}）给你定的星宿，一辈子不变`)}</small></>],
             ['宜', p.yi],
             ['不宜', p.bu],
           ];

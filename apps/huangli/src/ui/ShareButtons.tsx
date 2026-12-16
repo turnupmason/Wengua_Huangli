@@ -58,7 +58,7 @@ export function SharePreview() {
     const r = await deliverPng(shot.file);
     if (r === 'shared') return close();
     // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
-    if (r === 'saved') setMsg('已交给浏览器下载（在「下载」里）；没看到的话，长按或右键点上面的图片存下来');
+    if (r === 'saved') setMsg('图片已存到「下载」里；没找到的话，长按或右键点上面的图片保存');
     if (r === 'fail') setMsg('没能保存：请长按或右键点上面的图片存下来');
   };
   if (!shot) return null;
@@ -104,7 +104,7 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       if (!file) throw new Error('no-image');
       // 没有预览层时（单测）直接分享或下载；下载了不说「已保存」（u2）
       const r = await showPreview(file);
-      if (r === 'saved') flash('已交给浏览器下载（在「下载」里）');
+      if (r === 'saved') flash('图片已存到「下载」里');
       if (r === 'fail') flash('没能保存图片，请稍后再试');
     } catch {
       flash('没能生成图片，请稍后再试');
@@ -126,7 +126,7 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       await navigator.clipboard.writeText(await get());
       flash(ok);
     } catch {
-      flash('没能复制，请检查网络和剪贴板权限后重试。');
+      flash('没能复制，请连上网再点一次。');
     }
   };
   return (

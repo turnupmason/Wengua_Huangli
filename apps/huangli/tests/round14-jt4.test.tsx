@@ -93,8 +93,8 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
-    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜；就医勿延误');
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌）；就医勿延误');
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜；有病照常看医生');
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌）；有病照常看医生');
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
   it('选日子「每部书怎么说」里月忌那一行：这件事这天凶的，不说「古书说宜」（12-13 洗澡凶、理发平）', async () => {
@@ -183,7 +183,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
     expect(T(p, '.alm-state')).toContain('22时10分以后能用');
-    expect(T(p, '.alm-hours .zl-cap')).toContain('单个时辰的吉凶不代表全天。若这件事在常用时段没有可用时辰，综合日级最高为「平」。');
+    expect(T(p, '.alm-hours .zl-cap')).toContain('一天分十二个时辰，每个两小时。先挑好日子，再在这天里挑几点办。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
     p.unmount();
@@ -266,7 +266,7 @@ describe('J6：今日「好时辰」按我家去掉冲主事人的时辰（和�
       const top = T(r, '.leaf-hours');
       expect(top).not.toMatch(new RegExp(`（[^）]*${zhi}[^）]*时）`));
       if (todayZiliao(d).hours.some((h) => h.zhi === zhi && h.verdict === '大吉')) expect(top).toContain(`${zhi}时冲`);
-      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时（冲`));
+      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时，冲`)) // 2026-12-16 小白通读：先写几点，「13–15点（未时，冲丈夫）」;
       const share = await shareOf(r);
       expect(share.split('\n').find((l) => l.startsWith('好时辰')) ?? '').not.toContain(`${zhi}时`);
       r.unmount();

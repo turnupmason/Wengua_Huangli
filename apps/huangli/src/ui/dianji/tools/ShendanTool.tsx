@@ -98,7 +98,7 @@ export default function ShendanTool() {
           <span id="sd-common">常查的神</span>
           {COMMON.map((n) => <button key={n} type="button" onClick={() => set({ mode: 'name', name: n })}>{n}</button>)}
         </div>
-        <Bad at={at('date')}><label>日期（公历）<Hint>找某位神时，选那一年里的任一天就行。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} disabled={form.mode !== 'name'} placeholder={form.mode === 'name' ? '如 观音、关圣、土地' : '先点上面的「找神佛」'} onChange={(e) => set({ name: e.target.value })} /></label></Bad>
       </Form>
       <Live say={res ? (found ? '已列出' : '没有找到') : ''} />
@@ -171,7 +171,7 @@ export default function ShendanTool() {
                 <>
                   <Answer
                     head={`${month}：${rows.length ? `${rows.length} 个神佛生日、` : ''}${zd.length} 个斋日`}
-                    say={tidy(`这个月${l.days === 30 ? '是大月，有三十天' : '是小月，只有二十九天'}。初一、十五最常上香；斋日是吃素的日子。`)}
+                    say={tidy(`这个月${l.days === 30 ? '是大月，有三十天' : '是小月，只有二十九天'}。${l.leap ? '闰月里没有神佛生日，斋日照常。' : '初一、十五最常上香；斋日是吃素的日子。'}`)}
                     rows={[
                       ['斋日（吃素）', daysSay(zd)],
                       ['北斗下降', <>{daysSay(BEIDOU_MONTHLY.filter((d) => d <= l.days).concat(!l.leap && l.m === 8 ? BEIDOU_BAYUE : []).sort((a, b) => a - b))}<small>北斗星君下凡，宜吃素诵经</small></>],
@@ -195,10 +195,9 @@ export default function ShendanTool() {
                       }))} />
                     </section>
                   )}
-                  {(res.missed.length > 0 || l.leap) && (
-                    <More title={res.missed.length ? '记在三十的神佛生日' : '闰月'}>
-                      {res.missed.length > 0 && <p>{tidy(`这个月只有二十九天，没有三十。记在三十的有：${res.missed.join(' ')}`)}</p>}
-                      {l.leap && <p>{tidy(LEAP_NOTE)}</p>}
+                  {res.missed.length > 0 && (
+                    <More title="记在三十的神佛生日">
+                      <p>{tidy(`这个月只有二十九天，没有三十。记在三十的有：${res.missed.join(' ')}`)}</p>
                     </More>
                   )}
                   <More title="北斗下降、庚申日、月底是什么">
@@ -213,11 +212,11 @@ export default function ShendanTool() {
               res.hits.length ? (
                 <>
                   <Answer
-                    head={res.hits.length === 1 ? `${res.q}：农历${MON_CN[res.hits[0].m - 1]}月${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `「${res.q}」书上有 ${res.hits.length} 个日子`}
-                    say={tidy(`神佛的生日按农历算，每年公历日子不同；这里是农历${res.y}年的。`)}
+                    head={res.hits.length === 1 ? `${res.q}：农历${MON_CN[res.hits[0].m - 1]}月${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
+                    say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是农历 ${res.y} 年的。`)}
                     rows={res.hits.slice(0, 5).map((h) => [
                       `农历${MON_CN[h.m - 1]}月${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
-                      <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`)}</small></>,
+                      <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
                     ] as [ReactNode, ReactNode])}
                   />
                   <Todo items={['把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。', '想看别的年份，改「日期」选那一年里的任一天，再点「查一查」。']} />

@@ -22,7 +22,7 @@ const DAY_SAY = { 宜: '宜出门', 平: '出门平平', 不宜: '不宜出门' 
 /** 白天（卯时到戌时，早 5 点到晚 9 点）的时辰：结论里只写这些，十二时全表在「展开」里。 */
 const DAYTIME = '卯辰巳午未申酉戌';
 /** 结论里的时辰：每个「辰时 7–9 点」不在中间断行。 */
-const hourList = (zs: string[]) => zs.map((z, i) => <span key={z} className="cx-nw">{`${z}时 ${ZHI_HOUR[z]}${i < zs.length - 1 ? '、' : ''}`}</span>);
+const hourList = (zs: string[], end = '') => zs.map((z, i) => <span key={z} className="cx-nw">{`${ZHI_HOUR[z]}（${z}时）${i < zs.length - 1 ? '、' : end}`}</span>);
 /** 八方图格子里的缘由，窄屏一格只放得下四五个字。 */
 const cellSay = (w: string) => w.replace('在这边', '在此').replace('这天忌往这边', '忌往这边').replace(/^(.)时忌这边$/, '$1时忌此').replace('景门，两说', '景门');
 /** 方向宜不宜的缘由，白话一句（fangTag 的 why）。 */
@@ -32,6 +32,7 @@ const whySay = (w: string) =>
   : w === '这天忌往这边' ? '《碧玉经》说这天别往这边去'
   : w === '景门，两说' ? '这天是景门，老书一说顺、一说远行要防盗'
   : /^.门$/.test(w) ? `这天是${w}，老书算${MEN_JI.has(w[0]) ? '顺' : '不顺'}`
+  : /^.时忌这边$/.test(w) ? `${ZHI_HOUR[w[0]]}（${w[0]}时）出发，老书说不宜往这边`
   : w;
 
 /** 八方九宫格（上北下南、左西右东，从出发的地方看）；样式借房子平面图那一套（PlanGrid 是房子二十四山，这里只要八方）。 */
@@ -102,6 +103,7 @@ export default function ChuxingTool() {
           const best = bestFang(res);
           const bestMen = best && res.bamen.find((x) => x.fang === best)!.men;
           const fine = FANG8.filter((f) => fangTag(res, f).v !== '不宜'); // 四个凶门总在，不宜的方向至少四个
+          const others = fine.filter((f) => f !== best);
           const go = ran.fang || best;
           const hours = go ? goodHours(go).filter((z) => DAYTIME.includes(z)) : [];
           const mine = ran.fang ? fangTag(res, ran.fang) : null;
@@ -112,20 +114,20 @@ export default function ChuxingTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={TONE[v]}
-                head={`${md(res.date)}出门：${v}${best && v !== '不宜' ? `，往${best}走更顺` : ''}`}
+                head={`${md(res.date)}：${DAY_SAY[v]}${best && v !== '不宜' ? `，往${best}更顺` : ''}`}
                 say={tidy(v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? '没有大好，也没有大忌，照常出门就好。' : '能改期的可以另挑一天；改不了也不必担心，路上多留心就好。')}
                 rows={[
-                  ['这一天', <>{DAY_SAY[v]}<small>{tidy(`老书里说好的 ${good.length} 条、说不好的 ${bad.length} 条${res.huangsha ? '，其中「黄沙日」书上说最忌出行' : ''}`)}</small></>],
-                  ['往哪边走', best ? <>{best}<small>{bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳'}</small></> : <>这天没有特别顺的方向<small>下图里标「平」的方向也可以</small></>],
-                  ['避开的方向', <>{`除了${fine.join('、')}，`}<span className="cx-nw">其余都不太顺</span><small>能改道的，尽量别往这几边出发</small></>],
+                  ['老书怎么说', <><span className="cx-nw">{`说好的 ${good.length} 条、`}</span><span className="cx-nw">{`说不好的 ${bad.length} 条`}</span><small>{tidy(res.huangsha ? '其中「黄沙日」书上说最忌出行' : `合起来算${v === '平' ? '平平' : v}`)}</small></>],
+                  // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
+                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : <>{fine.length ? `${fine.join('、')}可以走` : '这天没有特别顺的方向'}<small>其余方向不太顺，能改道的尽量别往那几边</small></>],
                   ...(mine ? [[`往${ran.fang}去`, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
-                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{`往${go}去，白天里老书说吉的时辰`}</small></> : <>白天没有特别好的时辰<small>照方便的时间出发就好</small></>],
+                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{mine?.v === '不宜' ? `往${go}去这天不太顺；非去不可的，白天这几个时辰出发老书说顺些` : `往${go}去，白天这几个时辰老书说顺`}</small></> : <>白天没有特别好的时辰<small>照方便的时间出发就好</small></>],
                 ]}
               />
               <Todo
                 items={[
                   tidy(v === '不宜' ? '出远门能改期的，换一天。' : `能自己定的行程，可以排在这天${best ? `，往${best}去更顺` : ''}。`),
-                  hours.length ? <>出发时间尽量挑{hourList(hours.slice(0, 2))}。</> : '出发时间按方便来，不必讲究。',
+                  hours.length ? <>出发时间尽量挑 {hourList(hours.slice(0, 2), '。')}</> : '出发时间按方便来，不必讲究。',
                   <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去选日子 › 出行</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
                 ]}
               />
@@ -163,7 +165,7 @@ export default function ChuxingTool() {
                 <div className="dj-table">
                   <table>
                     <caption className="sr">这天八门所在方向</caption>
-                    <thead><tr><th>方向</th><th>门</th><th>吉凶</th></tr></thead>
+                    <thead><tr><th>方向</th><th>门</th><th>《永宁通书》</th></tr></thead>
                     <tbody>
                       {res.bamen.map((x) => <tr key={x.fang} aria-current={x.fang === ran.fang ? 'true' : undefined}><td>{x.fang === ran.fang ? <b>{x.fang}</b> : x.fang}</td><td>{x.men}门</td><td>{MEN_JI.has(x.men) ? '吉' : '凶'}</td></tr>)}
                     </tbody>

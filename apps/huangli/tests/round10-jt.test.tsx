@@ -51,14 +51,14 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
     }
   });
   it('按逐事等级说哪件照常、哪件不宜（规则组 gz2 表：12/13 理发平，洗浴、求医、考试凶；1/30 只有考试凶）', async () => {
-    expect(smallSay(leafOf('2026-12-13').tiers)).toBe('理发照常；洗澡、看病、考试这天也不宜；就医勿延误');
+    expect(smallSay(leafOf('2026-12-13').tiers)).toBe('理发照常；洗澡、看病、考试这天也不宜；有病照常看医生');
     // 1.31.0（D-0027 第 1 条）：1/30 是受死日，理发按《剋择讲义》整容剃头表（《鳌头》同说）不能用
     expect(smallSay(leafOf('2027-01-30').tiers)).toBe('洗澡、看病照常；理发、考试这天也不宜，不急的改天');
-    expect(smallSay(leafOf('2026-12-22').tiers)).toBe('小事也都不宜；就医勿延误');
+    expect(smallSay(leafOf('2026-12-22').tiers)).toBe('小事也都不宜；有病照常看医生');
     const r = await page('2026-12-13');
     expect(T(r, '.leaf-yiji .is-ji')).not.toContain('理发照常');
     expect(T(r, '.leaf-guidance')).toContain('理发照常');
-    expect(T(r, '.leaf-guidance .alm-nw')).toContain('就医勿延误');
+    expect(T(r, '.leaf-guidance .alm-nw')).toContain('有病照常看医生');
     // 第七轮 J1：月忌不管理发、洗澡、看病，这几件不宜另有原因，分开说
     expect(T(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜/);
     expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);

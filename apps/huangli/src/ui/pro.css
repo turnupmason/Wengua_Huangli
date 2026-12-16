@@ -243,3 +243,19 @@ div.pro-warn p { margin: 0; }
 @media screen and (max-width: 360px) {
   .pro-steps { position: static; }
 }
+
+/* 小白通读第三轮（2026-12-16） */
+/* 首页三步：编号圆点，一行一步 */
+.pro-howto { list-style: none; counter-reset: howto; display: grid; gap: 6px; margin: 0; padding: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.pro-howto li { counter-increment: howto; display: flex; align-items: baseline; gap: 10px; }
+.pro-howto li::before { content: counter(howto); flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--zhu-soft); color: var(--mo); font: 600 var(--fs-sm)/1.6em var(--sn); text-align: center; }
+/* 候选卡：等级章排在日子上面一行（等级在前），理由占满整行（原来章占右栏，手机上正文只剩六成宽，320 宽超大字按钮挤成一字一行） */
+.pro-cands li > .seals { grid-row: 1; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.pro-cands li > .seals > [data-lv] { order: -1; }
+.pro-cands li > .pro-d { grid-row: 2; grid-column: 1 / -1; }
+.pro-cands li > .pro-acts { grid-row: 3; grid-column: 1 / -1; }
+/* 宽屏：说明文字一行不超过约 46 个字 */
+.app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { max-width: 46em; }
+/* 特大、超大字的手机：两种版本上下排，说明不再挤成一行四五个字 */
+@media (max-width: 480px) { html:is([data-fs='2'], [data-fs='3']) .pro-edition { grid-template-columns: minmax(0, 1fr); } }
+.app .pro-page :is(.pro-intro, .pro-why) { text-wrap: pretty; } /* 段末不剩一两个字单独一行 */

@@ -10,7 +10,7 @@ import { ZhDate } from '../../JiaCard';
 import { ZHI } from '../../../domain/ganzhi';
 import { GONG_FANG, GONG_SHAN, benming, type Benming } from '../../../domain/benming';
 import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, yearGz, type Jia } from '../../../services/jia';
-import { Answer, Basis, More, PlanGrid, Tag, Todo } from '../answer';
+import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
 import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
@@ -26,6 +26,30 @@ const JIRI_SAY: Record<Benming['jiri'][number]['kind'], string> = {
   天克地冲: '天克地冲（日干克你的生年天干、地支相冲）：《永宁通书》列为本命忌日；选日子里填了生日的，大多数事逢这天不选。',
   '天克地冲（反）': '天克地冲（你的生年天干克日干、地支相冲）：选日子里填了生日的，大多数事逢这天不选。',
 };
+
+/**
+ * 家里八方（上北下南、左西右东）。本命这几样都按八方算（一方三山同一个说法），不用房子平面图的每方三行，
+ * 一格一个标签，样式借 dj-plan9（同出行的八方图）。
+ */
+const GRID9 = ['乾', '坎', '艮', '兑', '中', '震', '坤', '离', '巽'];
+function Plan8({ year, spot }: { year: number; spot: (g: string) => { tone: Tone; tag: string } | undefined }) {
+  return (
+    <figure className="dj-plan9 bm-plan">
+      <div className="dj-plan9-grid" role="table" aria-label={`${year} 年家里各方位`}>
+        {GRID9.map((g) => {
+          const v = spot(g);
+          return (
+            <div key={g} role="row" className={g === '中' ? 'dj-plan9-c' : undefined}>
+              <b role="rowheader">{g === '中' ? '正中' : GONG_FANG[g]}</b>
+              <span role="cell">{v ? <Tag tone={v.tone}>{v.tag}</Tag> : '—'}</span>
+            </div>
+          );
+        })}
+      </div>
+      <figcaption>{tidy('上北下南、左西右东，站在房子正中看。「别动土」：这一年这一边别大修、别动土。「吉星到」：老书说你的吉星这一年到这一边，修整这一边、房子朝着这一边都好。')}</figcaption>
+    </figure>
+  );
+}
 
 function peopleOf(j: Jia, today: string): Person[] {
   const [a, b] = jiaNames(j);
@@ -115,8 +139,9 @@ export default function BenmingTool() {
           const careful = r.jiri.filter((j) => j.kind.startsWith('天克')).flatMap((j) => j.dates).sort();
           const soon = (careful.some((d) => d >= now.date) ? careful.filter((d) => d >= now.date) : careful).slice(0, 3);
           const zhenGong = new Set(r.zhen.map((z) => z.gong));
-          const gongOf = (c: string) => Object.keys(GONG_SHAN).find((g) => GONG_SHAN[g].includes(c));
           const noDig = fangShort(r.nianDe);
+          // 立春前的几天已在下一个公历年，带上年份
+          const ymd = (d: string) => (d.slice(0, 4) === String(r.year) ? md(d) : `${Number(d.slice(0, 4))}年${md(d)}`);
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -125,10 +150,10 @@ export default function BenmingTool() {
                 head={`${r.year} 年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : '不犯太岁'}${r.star ? `，值${r.star.name}` : ''}`}
                 say={tidy(ts ? '老说法里这一年做事宜稳当些，动土和大事照下面避开就好。' : '太岁这一年不用担心；动土和大事照下面避开就好。')}
                 rows={[
-                  ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : <>不犯<small>{tidy(light.length ? `民间另一说：和这一年太岁相${light[0].kind}，比值、冲轻，知道就好` : '不值、不冲，也不刑、害、破')}</small></>],
+                  ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : <>不犯<small>{tidy(light.length ? `${shu(res.gz)}和${shu(r.yearGz)}民间算「相${light[0].kind}」，比犯太岁轻得多，不必在意` : '不值、不冲，也不刑、害、破')}</small></>],
                   ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>没有<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨'}</small></>],
-                  ['小心的日子', <>{soon.map(md).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；每 60 天轮一次`)}</small></>],
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；每 60 天轮一次`)}</small></>],
                 ]}
               />
               <Todo
@@ -140,15 +165,7 @@ export default function BenmingTool() {
               />
               <section>
                 <h3 className="dj-h">家里各方位（{r.year} 年）</h3>
-                <PlanGrid
-                  caption={`${r.year} 年家里各方位`}
-                  center={r.nianDe === '中' ? <><Tag tone="xiong">别动土</Tag><br />房子正中</> : zhenGong.has('中') ? <><Tag tone="ji">吉星到</Tag><br />房子正中</> : '房子正中'}
-                  spot={(c) => {
-                    const g = gongOf(c);
-                    return g === r.nianDe ? { tone: 'xiong', tag: '别动土' } : g && zhenGong.has(g) ? { tone: 'ji', tag: '吉星到' } : undefined;
-                  }}
-                />
-                <p className="pro-why">{tidy('「吉星到」：老书说你的吉星这一年到这一边，修整这一边、房子朝着这一边都好。')}</p>
+                <Plan8 year={r.year} spot={(g) => (g === r.nianDe ? { tone: 'xiong', tag: '别动土' } : zhenGong.has(g) ? { tone: 'ji', tag: '吉星到' } : undefined)} />
               </section>
               <More title="太岁、值年星：书上怎么说">
                 <p>{tidy(`${who}：${res.gz}年生，${shu(res.gz)}。${r.year} 年（${r.yearGz}年）从 ${r.year} 年${md(r.from)}立春起，到 ${Number(r.to.slice(0, 4))} 年${md(r.to)}。`)}</p>

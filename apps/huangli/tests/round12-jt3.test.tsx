@@ -83,7 +83,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).toMatch(/小事也都不宜/);
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜；就医勿延误/);
+        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜；有病照常看医生/);
       }
       r.unmount();
     }

@@ -118,7 +118,7 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
           ),
         )}
       </div>
-      <figcaption>{caption}。上北下南、左西右东，站在房子正中看；每格三行分别是这一方偏一边、正中、偏另一边。</figcaption>
+      <figcaption>{caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的偏一边、正中、偏另一边。</figcaption>
     </figure>
   );
 }

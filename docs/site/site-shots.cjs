@@ -50,6 +50,17 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
       await p.fill('input[type=date]', '2027-01-07');
       await p.click('button[type=submit]'); await p.waitForTimeout(2500);
     });
+    // 推算 · 文昌位（2026-12-16 小白通读：推算结果先给一句白话结论和「可以这样用」，官网推算一节改用这张，起名图不再引用）：
+    // 学生 2015-03-18 生、考试 2027-06-08（都虚构；这天逢文昌日）；从结论卡截到「可以这样用」，底栏藏起
+    await shot('wenchang', '/#/tuisuan/wenchang', () => { const a = document.querySelector('.dj-ans').getBoundingClientRect(); const t = document.querySelector('.dj-todo').getBoundingClientRect(); return [a.top + scrollY - 12, t.bottom + scrollY + 12]; }, '2026-12-08', async (p) => {
+      // 开发服务器热更新会整页重载、清掉表单：没出结果就再填一次
+      for (let i = 0; i < 5 && !(await p.locator('.dj-ans').count()); i++) {
+        const d = p.locator('form.pro-form input[type=date]');
+        await d.nth(0).fill('2015-03-18'); await d.nth(1).fill('2027-06-08');
+        await p.click('form.pro-form button[type=submit]'); await p.waitForTimeout(2500);
+      }
+      await p.evaluate(() => document.querySelectorAll('.app-tabs').forEach((e) => (e.style.display = 'none')));
+    });
     await ctx.close();
   }
   // 日课单：开业开店日课竖排红单（第四轮 N-12、N-28、N-39；第六轮回归重拍，D-0023 第 20 点合并后的名字），只放开业开张一件。先在简体里建委托、定稿，再切繁体重开同一张单子

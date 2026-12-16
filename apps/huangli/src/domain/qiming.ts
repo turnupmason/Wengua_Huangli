@@ -442,7 +442,7 @@ export function nameVerdict(o: { grades: Grade[]; sancai?: string; yin: number; 
     o.sancai && !sancaiOnly ? `三才${o.sancai}` : '',
     o.yin ? '读音有要留意的地方' : '读音顺口',
     o.yong ? '用字有要留意的地方' : '用字没问题',
-    o.que.length ? (o.bu.length === o.que.length ? `八字缺的${o.que.join('、')}补上了` : o.bu.length ? `八字缺的补上了${o.bu.join('、')}` : `八字缺的${o.que.join('、')}没补上`) : '',
+    o.que.length ? (o.bu.length === o.que.length ? `出生时间里缺的${o.que.join('、')}补上了` : o.bu.length ? `出生时间里缺的补上了${o.bu.join('、')}` : `出生时间里缺的${o.que.join('、')}没补上`) : '',
   ].filter(Boolean);
   // 先给一句结论（第四轮 I-58：「总的来看」只是罗列）
   const sum = bad ? '笔画上有书里说不吉的地方' : sancaiOnly ? `人格、地格、总格本身都不凶，只是三才配起来书里说${o.sancai}` : o.yin || o.yong ? '大体不错，有一两处可以再斟酌' : '整体不错';
@@ -488,8 +488,8 @@ const TOO_COMMON = new Set(['雨欣', '欣怡', '诗涵', '雨涵', '思涵', '�
 export function buSay(que: string[], bu: string[]): string {
   if (!que.length) return '';
   const rest = que.filter((q) => !bu.includes(q));
-  if (!bu.length) return `还没补上八字缺的${que.join('、')}`;
-  return rest.length ? `补上了八字缺的${bu.join('、')}，还缺${rest.join('、')}` : `把八字缺的${que.join('、')}都补上了`;
+  if (!bu.length) return `没补上出生时间里缺的${que.join('、')}`;
+  return rest.length ? `补上了出生时间里缺的${bu.join('、')}，还缺${rest.join('、')}` : `补上了出生时间里缺的${que.join('、')}`;
 }
 
 /** 名字偏男（0）、不分（1）、偏女（2）：看字的性别倾向和刚柔。 */
