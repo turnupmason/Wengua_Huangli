@@ -8,7 +8,7 @@ import { gzOfYear, usePlace, useJia, yearGz } from '../../../services/jia';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { TAIWEI, anzao, type Anzao } from '../../../domain/anzao';
-import { ANIMALS, Bad, Form, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { ANIMALS, Bad, CHAO_HINT, Hint, Form, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 type F = { shan: string; place: string; nv: string; year: string };
 const ZX = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
@@ -70,7 +70,7 @@ export default function AnzaoTool() {
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name })}>{p.name}</button>)}
           </p>
         )}
-        <Bad at={at('shan')}><label>房子大门朝向
+        <Bad at={at('shan')}><label>房子大门朝向<Hint>{CHAO_HINT}</Hint>
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '' })}>
             {!form.shan && <option value="">请选择</option>}
             {ZX.map((s) => <option key={s} value={s}>大门朝{menXiang(s).dir}（坐{s}山）</option>)}

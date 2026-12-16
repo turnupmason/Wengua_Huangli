@@ -18,8 +18,8 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
   await shan.waitFor();
   for (const s of SH) for (const long of ['', SH[(SH.indexOf(s) + 5) % 24]]) {
     await shan.selectOption(s);
-    if (long === '') await page.getByLabel('兼向（可空）').selectOption({ index: 1 });
-    await page.getByLabel('来龙（可空）').selectOption(long);
+    if (long === '') await page.getByLabel(/兼向，可空/).selectOption({ index: 1 });
+    await page.getByLabel(/来龙，可空/).selectOption(long);
     await page.getByRole('button', { name: '看方位' }).click();
     const box = page.locator('.dj-result');
     await box.getByText('各方来水吉凶').waitFor();

@@ -10,7 +10,7 @@ import { ZHI } from '../../../domain/ganzhi';
 import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DonggongAnswer } from '../../../../server/donggong';
-import { ANIMALS, Bad, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { ANIMALS, Bad, CHAO_HINT, Hint, JIAN_HINT, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 /** 四维山的两个兼向（同 src/domain/pro.ts SHAN_JIAN）。 */
@@ -112,17 +112,17 @@ export default function DonggongTool() {
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name, jian: '' })}>{p.name}</button>)}
           </p>
         )}
-        <Bad at={at('shan')}><label>房子大门朝向
+        <Bad at={at('shan')}><label>房子大门朝向<Hint>{CHAO_HINT}</Hint>
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '', jian: '' })}>
             {!form.shan && <option value="">请选择</option>}
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
         {SHAN_JIAN[form.shan] && (
-          <label>兼向（可空）
+          <label>门有没有偏一点（兼向，可空）<Hint>{JIAN_HINT}</Hint>
             <select value={form.jian} onChange={(e) => set({ jian: e.target.value })}>
-              <option value="">不知道</option>
-              {SHAN_JIAN[form.shan].map((j) => <option key={j} value={j}>坐{form.shan}{j}</option>)}
+              <option value="">不兼，或不知道</option>
+              {SHAN_JIAN[form.shan].map((j) => <option key={j} value={j}>坐{form.shan}兼{j[1]}：门往{j[2]}（{menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir}）偏一点</option>)}
             </select>
           </label>
         )}

@@ -28,7 +28,7 @@ import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Explain } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Explain, Hint, CHAO_HINT, JIAN_HINT } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
 import ZhanyanTool from './tools/ZhanyanTool';
@@ -1073,7 +1073,7 @@ function ZuoxiangTool() {
             ))}
           </p>
         )}
-        <Bad at={at('shan')}><label>房子大门朝向
+        <Bad at={at('shan')}><label>房子大门朝向<Hint>{CHAO_HINT}</Hint>
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '' })}>
             {!form.shan && <option value="">请选择</option>}
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
@@ -1388,21 +1388,21 @@ function MenshuiTool() {
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name, jian: '' })}>{p.name}</button>)}
           </p>
         )}
-        <Bad at={at('shan')}><label>房子大门朝向
+        <Bad at={at('shan')}><label>房子大门朝向<Hint>{CHAO_HINT}</Hint>
           <select value={form.shan} onChange={(e) => set({ shan: e.target.value, place: places.find((p) => p.name === form.place)?.shan === e.target.value ? form.place : '', jian: '' })}>
             {!form.shan && <option value="">请选择</option>}
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
         {form.shan && (
-          <label>兼向（可空）
+          <label>门有没有偏一点（兼向，可空）<Hint>{JIAN_HINT}</Hint>
             <select value={form.jian} onChange={(e) => set({ jian: e.target.value })}>
               <option value="">不兼，或不知道</option>
-              {jianOptions(form.shan).map((j) => <option key={j} value={j}>坐{form.shan}兼{j}</option>)}
+              {jianOptions(form.shan).map((j) => <option key={j} value={j}>坐{form.shan}兼{j}：门往{fangOf(xiangOf(j))}偏一点</option>)}
             </select>
           </label>
         )}
-        <label>来龙（可空）
+        <label>屋后山势从哪边来（来龙，可空）<Hint>风水说的「龙」是山脉、高地：房子背后的山或地势是从哪个方向一路延伸过来的。城里楼房一般不论，不知道就不选。</Hint>
           <select value={form.long} onChange={(e) => set({ long: e.target.value })}>
             <option value="">不知道</option>
             {SHAN_RING.map((s) => <option key={s} value={s}>从{fangOf(s)}来</option>)}
