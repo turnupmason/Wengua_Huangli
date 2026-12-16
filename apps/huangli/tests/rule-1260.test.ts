@@ -13,8 +13,9 @@ const day = (ev: Parameters<typeof eventMonth>[1], d: string, c?: Parameters<typ
 const hour = (d: string, ev: Parameters<typeof shichenOf>[1], zhi: string, zhu?: Parameters<typeof shichenOf>[2], c?: Parameters<typeof shichenOf>[3]) => shichenOf(d, ev, zhu, c).hours.find((h) => h.zhi === zhi)!;
 
 describe('第 1 点：交节当天没有能用的时辰', () => {
-  it('室内装修 2027-01-05（22:10 交小寒）最多算「平」，写明原因；不当本月最好', () => {
-    const m = eventMonth('2027-01', 'zhuangxiu').days;
+  // 1.34.0（D-0031）：室内装修这天封顶平后又叠两条说忌的提醒降成凶，换同一天的穿井修井（仍封顶平）
+  it('穿井修井 2027-01-05（22:10 交小寒）最多算「平」，写明原因；不当本月最好', () => {
+    const m = eventMonth('2027-01', 'chuanjing').days;
     const d = m.find((x) => x.date === '2027-01-05')!;
     expect(d.zonghe!.tier).toBe('平');
     expect(tierTrace(d).text).toContain('没有能用的时辰'); // 1.27.0 起说「这件事一般办的时段里没有能用的时辰」
@@ -64,9 +65,11 @@ describe('第 3 点：往亡、归忌降一等', () => {
 });
 
 describe('第 6、45 点：退一步', () => {
-  it('婚嫁：不算「对新人不利的月份」那一条时的等级也算（女兔男鸡 2027-03-06 凶，不算时平）', () => {
-    const d = day('jiaqu', '2027-03-06', { bride: '卯', groom: '酉' });
-    expect(d.zonghe!.unYear).toEqual({ tier: '平', why: ['这个月（节气月二月）对新娘自己不利'] });
+  // 1.34.0（D-0031）：原用 2027-03-06，不算那一条时也叠说忌的提醒落到凶，和算时一样；换同样妨新娘本身的八月 2027-09-11
+  it('婚嫁：不算「对新人不利的月份」那一条时的等级也算（女兔男鸡 2027-09-11 平，不算时次吉）', () => {
+    const d = day('jiaqu', '2027-09-11', { bride: '卯', groom: '酉' });
+    expect(d.zonghe!.tier).toBe('平');
+    expect(d.zonghe!.unYear).toEqual({ tier: '次吉', why: ['这个月（节气月八月）对新娘自己不利'] });
     expect(hunLax('这个月（节气月二月）对新娘自己不利')).toContain('《选择求真》不取');
     expect(hunLax('今年（未年）是属鼠的新郎不宜娶亲的年份（合婚说的婚凶年）')).toContain('《象吉通书》');
   });

@@ -357,18 +357,20 @@ describe('分享文字直接调：月忌、交节日的小事那半句和今日�
 });
 
 describe('主会话补充（第七轮 x10）', () => {
-  it('J1：月忌又逢天赦 2027-04-29（x10）：常看搬家、签约次吉，总评、忌栏不一刀「大事别办」，选日子开业同一句', async () => {
+  it('J1：月忌又逢天赦 2027-04-29（x10）：常看签约次吉，总评、忌栏不一刀「大事别办」，选日子签约同一句', async () => {
     const r = await today('2027-04-29', { jia: X10 });
-    expect(T(r, '.today-hero')).toMatch(/搬家次吉/);
+    // 1.34.0（D-0031）：这天搬家另有几条说忌的旧书讲究，次吉降成平，「仍可办」只剩签约
+    expect(T(r, '.today-hero')).toMatch(/签约次吉/);
+    expect(T(r, '.today-hero')).toMatch(/搬家平/);
     // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
     // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
     // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
-    expect(T(r, '.leaf-sum')).toContain('搬家、签约这天仍可办');
+    expect(T(r, '.leaf-sum')).toContain('签约这天仍可办');
     expect(T(r, '.leaf-sum')).not.toContain('大事别办');
     expect(T(r, '.leaf-ji-note')).toContain('仍可办');
     r.unmount();
     // 1.29.0：这天开业另逢《剋择讲义》的忌已不宜，选日子这一句改看同一天次吉的搬家
-    const p = await pick('banjia', '2027-04-29', { jia: X10 });
+    const p = await pick('qiyue', '2027-04-29', { jia: X10 }); // 1.34.0（D-0031）：搬家这天成平，改看同一天次吉的签约
     expect(T(p, '.alm-verdict-head')).toMatch(/次吉/);
     expect(T(p, '.leaf-sum')).toContain('仍可办');
     expect(T(p, '.leaf-ji-note')).not.toMatch(/古书说大事都不宜/);
@@ -395,7 +397,8 @@ describe('主会话补充（第七轮 x10）', () => {
     r.unmount();
   }, 30000);
   it('2/20（x10）：阴府那句不再说「搬进去……都降一等」，和「搬进去住不受影响」不反着说', async () => {
-    const r = await today('2027-02-20', { jia: X10 });
+    // 1.34.0（D-0031）：2/20 搬家另有几条说忌的旧书讲究成平，「按你另算」不再提朝向那句；换同月有这句的 2/8
+    const r = await today('2027-02-08', { jia: X10 });
     const t = T(r, '.leaf-mine');
     expect(t).toContain('今年逢阴府太岁');
     expect(t).not.toMatch(/搬进去这类|搬进去[^。]*都降一等/);

@@ -15,7 +15,7 @@
  *   会员资格在服务器上查（Supabase 的 memberships、内部会员与 RevenueCat 的 huangli_member），不信客户端说的。
  */
 import { duizhaoOf } from './duizhao';
-import { beforeJieOf, zongheOf } from './zonghe';
+import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { EVENT_LIST, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, RULESET_TAG, URGENT_SANG, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
@@ -251,6 +251,7 @@ export const sujiOf = sujiDay;
  * 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰，最多算「平」（不进最吉、本月最好与全年好日子）。
  * 1.27.0（D-0023 第 2 点）：不限交节当天——按这件事的时段（usableWindow）看，时段里一个能用的都没有就最多「平」。tierTrace（src/domain/plain.ts）认这一句。
  */
+/** 1.34.0：说忌的旧书讲究叠到降一等时的一句（白话，家庭版、师傅单同一句）。 */
 export const NO_HOUR_WHY = '这件事的时段里没有能用的时辰，最多算「平」';
 /** 综合评级（按 UI 的事）：剃胎头初五、三十最多算凶（B-29）。relax 只给全年视图的参考用。 */
 /** 1.26.0：交节当天没有能用的时辰最多算「平」；只有交节以后能用的、逢俗忌的，同级排最后（排序键第一项）。 */
@@ -263,7 +264,10 @@ function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cautions?:
   // 1.28.0（D-0024 第 16 点，R-YXJ-1R0-016）：婚嫁逢农历七月（鬼月）、中元，在俗忌之外再排后一位（闽台通书嫁娶忌很多日子都有，只排后一位压不过它们）；选日子、日课单、预告同一排序
   const guiyue = event === 'jiaqu' && (j.cautions ?? []).some((c) => /^民间习俗：(七月十五|农历七月)/.test(c)) ? 1 : 0;
   const back = (none || hc.some((c) => LATE_RE.test(c)) ? 1 : 0) + (sujiOf(j.cautions) ? 1 : 0) + guiyue;
-  return back ? { ...z, key: [z.key[0] - back, ...z.key.slice(1)] } : z;
+  // 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的每条同级排后、说吉的排前；说忌的同一天两条以上降一等。
+  // 没带 cautions 的调用（今日页宜栏）按同一份判语补上，免得今日页和选日子等级不一
+  const s = stackTips(z, j.cautions ?? judgeAs(event, j.date, couple).cautions);
+  return { ...s, key: [s.key[0] - back, ...s.key.slice(1)] };
 }
 const HC_MEMO = new Map<string, { out: string[]; use: string }>();
 /**

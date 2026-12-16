@@ -168,8 +168,9 @@ describe('A-13：纳采（订婚）按新郎看，和新娘六合不升等，不
   // 我们俩：阿宏 1993 癸酉、小雯 1995 乙亥（属猪）；2027-01-23 壬寅日，寅亥既六合又相破
   const zhu: Zhu = { gz: '癸酉', nv: '乙亥' };
   it('规则本就不升：纳采 xz 里没有和新娘的六合，安床（以女主人为主）有、升到上吉', () => {
-    const na = day('dinghun', '2027-01-23', undefined, zhu);
-    const an = day('anchuang', '2027-01-23', undefined, zhu);
+    // 1.34.0（D-0031）：01-23 安床另有朱雀中、周堂值倒等三条说忌的旧书讲究叠到降一等（上吉→次吉），换同是寅日、不叠的 2026-12-18
+    const na = day('dinghun', '2026-12-18', undefined, zhu);
+    const an = day('anchuang', '2026-12-18', undefined, zhu);
     expect(na.zonghe?.xz?.good.some((g) => g.includes('与本命亥六合'))).toBe(false);
     expect(an.zonghe?.xz?.good.some((g) => g.includes('与本命亥六合'))).toBe(true);
     expect(tierOf(an)).toBe('上吉');

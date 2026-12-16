@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.33.0',
+  version: '1.34.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -699,3 +699,24 @@ export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一�
  */
 export const tipOnly = (c: string) => /只提醒|只附注|只说明|不另加分|只作资料|等级不变/.test(c) && !/降一等|降了一等|不能用|不取用|判凶|封顶/.test(c);
 export const yearWide = (c: string) => /^送亲的人：/.test(c);
+/**
+ * 1.34.0（D-0031，R-YXJ-1X0-001）：「只提醒」的旧书讲究放进结论——J 说忌（同级排后，同一天两条以上降一等）、G 说吉（同级排前）、
+ * S 纯说明（排法两说、资料、照习俗办不必另挑；不进结论，页顶说一次）。null：不是只提醒的那一类。
+ * 已由别的规则排前排后的（「排在前面／后面」）不再算。
+ */
+const TIP_SHUO = /只说明|只作资料|没法按年月算|不必另挑|不另加分|只取各段起讫/;
+const TIP_GOOD = /日干旺相|天干当令|监造二十二吉|天喜日|藏神合朔|生肖三合|生肖六合|六仪日|成局|种瓜宜戊辰|通泉日|不论朝向都好|天牛不守坟/;
+export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
+  // 冲家人本命、冲房子坐向是「我家」那一层的事，各有裁决（D-0012 W3、D-0021 第 11 点、D-0023 第 5、6 点：只提醒），不当旧书讲究叠加
+  !tipOnly(c) || yearWide(c) || /排在(前面|后面)/.test(c) || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
+/** 1.34.0：一条讲究的短名（降等理由里点名用）；太长、带书名的不点名，给空。 */
+export const tipName = (c: string) => {
+  const m = /（(日干休囚)）/.exec(c);
+  const n = m ? m[1] : c.replace(/^(不动工)?只提醒：/, '').replace(/^《[^》]+》：/, '').replace(/^这天(是|逢|在|按)?/, '').split(/[：，（；]/)[0];
+  // 一条里本身带顿号的（「朱雀中、离别日」）改说「和」，免得点名个数看着比条数多
+  return n.length <= 8 && !/《|说|^(只提醒|今年|不动工|房子|坟|日支|当日|本月|年月日)/.test(n) ? n.replace(/^「(.+)」$/, '$1').replace(/、/g, '和') : '';
+};
+/** 1.34.0：同一天说忌的旧书讲究满这么多条，降一等。 */
+export const TIP_DOWN = 2;
+/** 1.34.0：说忌、说吉的那几条已算进先后和等级，显示时去掉「只提醒」「等级不变」的字样（纯说明的照旧）。 */
+export const tipSay = (c: string) => (tipKind(c) === 'J' || tipKind(c) === 'G' ? c.replace(/[，；,]?\s*(只提醒|只附注)(（等级不变）)?|[，；]?等级照旧[，；]?|（等级不变）/g, '').replace(/[，；：、]+$/, '').replace(/[，；]）/g, '）') : c);

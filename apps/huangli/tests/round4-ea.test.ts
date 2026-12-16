@@ -47,8 +47,9 @@ describe('A 区：同一处说法不打架', () => {
     expect(t.base).toBe('平');
     expect(t.text).toMatch(/几部书合看是「平」.*升一等成「次吉」/);
   });
+  // 1.34.0（D-0031）：开业 2026-12-18 逢两条说忌的旧书讲究降成次吉；换同是上吉、黑道、寅日（冲属猴）的 2027-06-16
   it('A-07：最吉卡的黑道日说清仍是这一等', () => {
-    const j = basisOf('2026-12-18', 'kaiye').judged!;
+    const j = basisOf('2027-06-16', 'kaiye').judged!;
     expect(bestCaution(j)).toMatch(/黑道日，对这件事不碍事，几部古书合看仍是「上吉」/);
   });
 });
@@ -59,8 +60,8 @@ describe('E 区：分享', () => {
     expect(chongLine('甲寅')).toBe('这天冲属猴、煞北；属猴的家人当天留意即可');
   });
   it('E-02、E-10、E-28：复制文字第一行带白话，写升等原因与冲煞', () => {
-    const j = basisOf('2026-12-18', 'kaiye').judged!;
-    const t = shareText({ date: '2026-12-18', eventLabel: '开业开张', judged: j, note: '某某甲店（虚构）' });
+    const j = basisOf('2027-06-16', 'kaiye').judged!;
+    const t = shareText({ date: '2027-06-16', eventLabel: '开业开张', judged: j, note: '某某甲店（虚构）' });
     expect(t.split('\n')[0]).toMatch(/—— 上吉（很好，可以办）$/);
     expect(t.split('\n')[1]).toBe('某某甲店（虚构）');
     expect(t).toMatch(/这天冲属猴、煞北/);

@@ -41,16 +41,17 @@ describe('T2 婚嫁冲新娘：同一冲只算一次，已是大凶不说「降�
 });
 
 describe('T3 时辰盘标吉、文字说「十二个时辰都不合适」', () => {
-  it('8/16 留意一句点名盘上标吉、这件事另有忌的未时', () => {
-    const { judged, hours } = basis('2027-08-16', 'jiaqu', U3);
+  // 1.34.0（D-0031）：婚嫁 8/16 另有说忌的旧书讲究，平降成凶，凶日不再列这一句；换同一家人、同样盘上标吉而这件事另有忌的出行 2027-09-16（巳、亥时）
+  it('出行 9/16 留意一句点名盘上标吉、这件事另有忌的巳时', () => {
+    const { judged, hours } = basis('2027-09-16', 'chuxing', U3);
     const c = judged.cautions.find((x) => x.startsWith('这天没有能用的时辰'))!;
     expect(c).not.toMatch(/十二个时辰都不合适/);
-    expect(c).toMatch(/未时（标「吉」）/);
-    expect(hours.find((h) => h.zhi === '未')!.verdict).toBe('吉');
+    expect(c).toMatch(/巳时（标「吉」）/);
+    expect(hours.find((h) => h.zhi === '巳')!.verdict).toBe('吉');
   });
   it('分享「要留意」不再说两遍没有能用的时辰', () => {
-    const { judged, hours } = basis('2027-08-16', 'jiaqu', U3);
-    const t = shareText({ date: '2027-08-16', eventLabel: '婚嫁', judged, hours, ev: 'jiaqu' });
+    const { judged, hours } = basis('2027-09-16', 'chuxing', U3);
+    const t = shareText({ date: '2027-09-16', eventLabel: '出行远行', judged, hours, ev: 'chuxing' });
     expect(t).not.toMatch(/没有能用的时辰，这天没有能用的时辰/);
   });
 });
