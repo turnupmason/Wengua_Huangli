@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
+import { whole } from './whole';
 
 describe('专项推算 · 家庭用户', () => {
   beforeEach(() => {
@@ -24,7 +25,7 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText('姓'), '欧阳');
     change(document.querySelector('input[type=date]')!, '2026-11-14');
     submit();
-    await screen.findByText('按出生时间看五行', undefined, { timeout: 12000 });
+    await screen.findByText(whole('按出生时间看五行'), undefined, { timeout: 12000 });
     const result = document.querySelector('.dj-result')!.textContent!;
     expect(result).toContain('缺的那一样可能就有了');
     expect(result.indexOf('帮你配名字')).toBeGreaterThan(0);
@@ -44,7 +45,7 @@ describe('专项推算 · 家庭用户', () => {
     render(<Tools id="jiemeng" />);
     change(screen.getByPlaceholderText('梦见……'), '梦见流星、剪刀和白衣');
     submit('解梦');
-    const sum = await screen.findByText(/相近的\s\d+\s句：.*平\s\d+/);
+    const sum = await screen.findByText(whole(/相近的\s\d+\s句：.*平\s\d+/));
     const t = sum.textContent!.replace(/\s/g, ' ');
     const n = (k: string) => Number(t.match(new RegExp(`${k} (\\d+)`))?.[1] ?? 0); // 是 0 的不写
     const [all, good, bad, neutral] = [Number(t.match(/相近的 (\d+) 句/)![1]), n('吉'), n('凶'), n('平')];

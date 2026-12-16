@@ -13,6 +13,7 @@ import { HEED_CODE, chongLine, dayShareLines, detailCautions, heedFromCodes, hee
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { SharePreview, ShareButtons } from '../src/ui/ShareButtons';
+import { whole } from './whole';
 
 const MONTHS = new Map<string, AlmanacJudgedData[]>();
 const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
@@ -221,7 +222,7 @@ describe('落地页（E 区）', () => {
   it('E-02 等级改成不存在的值：照样出分享卡，说「分享内容未通过核对」', async () => {
     open('#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%A4%A7%E5%90%89&s=abc', {});
     expect(await screen.findByText(/分享内容未通过核对，暂不显示原结论/)).toBeTruthy();
-    expect(screen.getByText('有人分享给你的日子')).toBeTruthy();
+    expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('E-21、根因①：还停在分享的那天就不改写地址（刷新后分享卡还在）', async () => {
     const hash = '#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%B9%B3&hs=%E8%BE%B0&h=n1&s=abc';
@@ -238,8 +239,8 @@ describe('落地页（E 区）', () => {
   });
   it('E-13、E-07、E-14：说明只一句，婚嫁写双方生肖；不再写「分享人是按他家」「几点办」', async () => {
     open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5&v=%E6%AC%A1%E5%90%89&h=mt&s=abc', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' });
-    expect(await screen.findByText(/这是分享的人按男方属猪、女方属牛算的（不看房子朝向）；为什么是这一天，看分享给你的那段文字/)).toBeTruthy();
-    expect(screen.getByText(`要留意：${HEED_CODE.mt}`)).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人按男方属猪、女方属牛算的（不看房子朝向）；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(screen.getByText(whole(`要留意：${HEED_CODE.mt}`))).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/分享人是按他家|为什么、几点办|这是分享人那边算好的结果/);
   });
   it('E-13 丧事写过世的人和坟的坐山；E-35 坐山、生日收成一行，不推会员', async () => {
@@ -268,7 +269,7 @@ describe('落地页（E 区）', () => {
     const t = new Date();
     const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
     open(`#/pick?e=chuxing&m=${today.slice(0, 7)}&d=${today}&v=%E5%B9%B3&s=abc`, { event: 'chuxing', month: today.slice(0, 7), date: today });
-    await screen.findByText('有人分享给你的日子');
+    await screen.findByText(whole('有人分享给你的日子'));
     expect(screen.queryByText(/这一天已经过去了/)).toBeNull();
   });
 });

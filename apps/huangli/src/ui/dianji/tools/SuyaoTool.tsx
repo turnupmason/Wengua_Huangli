@@ -94,7 +94,7 @@ export default function SuyaoTool() {
   };
   useReplay(run);
   const famRow = (k: 'a' | 'b') => fam.length > 0 && (
-    <p className="dj-share pro-wide">{fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>)}</p>
+    <p className="dj-share pro-wide">{tidy(fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>))}</p>
   );
   return (
     <div className="dj-tool">
@@ -173,8 +173,8 @@ export default function SuyaoTool() {
                     <tbody>
                       {(() => {
                         const sj = sanjiu(res.a.xiu);
-                        return [<tr key="head"><td>命／业／胎</td><td>{sj[0].xiu}（命）</td><td>{sj[9].xiu}（业）</td><td>{sj[18].xiu}（胎）</td></tr>,
-                          ...ROW.map((n, i) => <tr key={n}><td>{n}</td><td>{sj[i + 1].xiu}</td><td>{sj[i + 10].xiu}</td><td>{sj[i + 19].xiu}</td></tr>)];
+                        return [<tr key="head"><td>命／业／胎</td><td>{tidy([sj[0].xiu, "（命）"])}</td><td>{tidy([sj[9].xiu, "（业）"])}</td><td>{tidy([sj[18].xiu, "（胎）"])}</td></tr>,
+                          ...ROW.map((n, i) => <tr key={n}><td>{tidy(n)}</td><td>{tidy(sj[i + 1].xiu)}</td><td>{tidy(sj[i + 10].xiu)}</td><td>{tidy(sj[i + 19].xiu)}</td></tr>)];
                       })()}
                     </tbody>
                   </table>

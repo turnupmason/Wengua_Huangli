@@ -128,7 +128,7 @@ describe('s3 新发现：自定日期的时辰取不到时有「重试」，择�
     expect(s).toMatch(/errText\(error, '时辰'\)\}<RetryBtn onClick=\{retry\} \/>/);
     expect(s).toMatch(/const \{ tries \} = useRetry\(key, !!error && !data\)/);
     expect(s).toMatch(/wake=\{`/);
-    expect(s).toMatch(/好时辰：\{error \?/);
+    expect(s).toMatch(/"好时辰：", error \?/);
   });
 });
 

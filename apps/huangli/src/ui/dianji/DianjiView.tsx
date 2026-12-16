@@ -179,10 +179,10 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
         {(all || rest <= 0 ? books : books.slice(0, BOOKS_SHOWN)).map((b) => (
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
-              <b>{b.title}</b>
+              <b>{tidy(b.title)}</b>
               {/* 小白通读第三轮：作者、年代分两块排，折行时行尾不留「·」 */}
               <small className="dj-by">{b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
-              <span>{b.about}</span>
+              <span>{tidy(b.about)}</span>
             </a>
           </li>
         ))}
@@ -204,7 +204,7 @@ function ContinueReading({ index }: { index: DianjiIndex }) {
     <a className="dj-continue" href={docHref(book.id, pos.path, `&l=${pos.line}`)}>
       <b>继续阅读</b>
       <span>{book.title}{doc && doc.title !== book.title && ` · ${doc.title}`}</span>
-      <small>{pos.percent}% ›</small>
+      <small>{tidy([pos.percent, "% ›"])}</small>
     </a>
   );
 }
@@ -223,7 +223,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       <section key={f.id} id={`dj-f-${f.id}`} className="dj-field">
         <h2>
           {def?.label ?? f.id}
-          <small>{def?.blurb}</small>
+          <small>{tidy(def?.blurb)}</small>
         </h2>
         <BookList id={f.id} books={f.books} />
       </section>
@@ -235,9 +235,9 @@ function Home({ ctx }: { ctx: Ctx }) {
         <h1>典籍</h1>
         <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书，这里可以读原文和白话讲解。不知从哪读起，看下面「先读这几篇」。')}</p>
         <SearchBox />
-        {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
+        {ctx.ent !== 'member' && <p className="dj-note">{tidy(["跨书全文检索需会员。", FREE_DOCS, "。"])}</p>}
         {idx && <ContinueReading index={idx} />}
-        {idx && <p className="dj-note">{bookCount(idx)}</p>}
+        {idx && <p className="dj-note">{tidy(bookCount(idx))}</p>}
       </header>
       <p className="pro-intro">
         要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
@@ -270,12 +270,12 @@ function Home({ ctx }: { ctx: Ctx }) {
           </div>
           {guides.map((g) => (
             <div key={g.id} className={`dj-guide${g.id === (guide ?? guides[0].id) ? ' is-on' : ''}`}>
-              <b>{g.label}的人先读</b>
+              <b>{tidy([g.label, "的人先读"])}</b>
               <ul>
                 {g.picks.map((p) => (
                   <li key={p.href}>
                     <a href={p.href}>{p.title}·{p.section}</a>
-                    <small>{p.why}</small>
+                    <small>{tidy(p.why)}</small>
                   </li>
                 ))}
               </ul>
@@ -288,7 +288,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         <details className="pro-card dj-deep" open={deepOpen} onToggle={(e) => (setDeepOpen(e.currentTarget.open), keepOpened('deep', e.currentTarget.open))}>
           <summary>
             专门的术数与天文书
-            <small>{deep.map((f) => fieldOf(f.id)?.label ?? f.id).join('、')}，共 {deep.reduce((n, f) => n + f.books.length, 0)} 部</small>
+            <small>{tidy([deep.map((f) => fieldOf(f.id)?.label ?? f.id).join('、'), "，共 ", deep.reduce((n, f) => n + f.books.length, 0), " 部"])}</small>
           </summary>
           {deep.map(field)}
           <FoldEnd label="收起专门的书" />
@@ -346,7 +346,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const back = saved && (!saved.hit || saved.hit === location.hash) ? saved : null;
   const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
-  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{t}</a></li>)}</ol>;
+  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidy(t)}</a></li>)}</ol>;
   return (
     // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
@@ -355,18 +355,18 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       <header className="dj-head">
         <h1>
           {b.title}
-          <small>{fieldOf(b.field)?.label}</small>
+          <small>{tidy(fieldOf(b.field)?.label)}</small>
         </h1>
         <Provenance field={b.field} books={b.title} />
       </header>
       <section className="pro-card dj-summary">
         <h2>这本书</h2>
         <dl className="dj-intro">
-          <dt>作者</dt><dd>{b.author}</dd>
-          <dt>年代</dt><dd>{b.era}</dd>
-          {b.edition && <><dt>版本</dt><dd>{b.edition}</dd></>}
-          <dt>讲什么</dt><dd>{b.about}</dd>
-          <dt>核心方法</dt><dd>{b.method}</dd>
+          <dt>作者</dt><dd>{tidy(b.author)}</dd>
+          <dt>年代</dt><dd>{tidy(b.era)}</dd>
+          {b.edition && <><dt>版本</dt><dd>{tidy(b.edition)}</dd></>}
+          <dt>讲什么</dt><dd>{tidy(b.about)}</dd>
+          <dt>核心方法</dt><dd>{tidy(b.method)}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
         {b.field === 'zeri' && <p className="dj-lead">书里的吉日多用干支写（干支是古人给每天的编号，六十天一轮，如「甲子」「庚寅」）。今天是{dayGz(localDate())}日。点表里的干支，就跳到下一个这样的日子看黄历；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的<span className="nobr">日历里点那天看。</span></p>}
@@ -386,7 +386,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
                 <li key={x.path}>
                   <a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>
                     {x.title}
-                    {locked && <small className={`dj-tag${i === 0 ? ' is-free' : ''}`}>{i === 0 ? '免费试读' : '会员'}</small>}
+                    {locked && <small className={`dj-tag${i === 0 ? ' is-free' : ''}`}>{tidy(i === 0 ? '免费试读' : '会员')}</small>}
                   </a>
                   {i === 0 && b.toc.length > 0 && sections(x.path)}
                 </li>
@@ -547,7 +547,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {error ? (
           <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
-          <p className="alm-state">正在检索…第一次检索要几秒，之后就快了。</p>
+          <p className="alm-state">{tidy("正在检索…第一次检索要几秒，之后就快了。")}</p>
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
@@ -600,19 +600,19 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               const b = bookOf(ctx.index, path);
               return (
                 <section key={path} className="pro-card dj-hits">
-                  <h3>{hits[0].book}<small>{hits[0].title}</small></h3>
+                  <h3>{hits[0].book}<small>{tidy(hits[0].title)}</small></h3>
                   <ul>
                     {hits.map((h, k) => (
                       <li key={h.line}>
                         <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
-                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{h.heading}</small>}
+                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidy(h.heading)}</small>}
                           {h.rows > 1 ? (
                             <span className="dj-hit-table">表格里有 {h.rows} 行提到「{q}」，点开看整张表</span>
                           ) : (
-                            <span>{mark(h.text)}</span>
+                            <span>{tidy(mark(h.text))}</span>
                           )}
-                          {h.more > 0 && <small>同样的字句接着还有 {h.more} 处</small>}
+                          {h.more > 0 && <small>{tidy(["同样的字句接着还有 ", h.more, " 处"])}</small>}
                         </a>
                       </li>
                     ))}
@@ -650,16 +650,16 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
   if (!it)
     return (
       <details>
-        <summary>说明与出处 · {CULTURE_LINE}</summary>
+        <summary>{tidy(["说明与出处 · ", CULTURE_LINE])}</summary>
         <p>{tidy(text)}</p>
-        <p>出处：{books.join('')}</p>
+        <p>{tidy(["出处：", books.join('')])}</p>
       </details>
     );
   return (
     <section className="dj-tintro" aria-label="这一项怎么用">
       <p className="dj-tintro-use">{tidy(it.use)}</p>
       <details className="dj-tintro-more" open={first}>
-      <summary>怎么用、能得到什么</summary>
+      <summary>{tidy("怎么用、能得到什么")}</summary>
       <div className="dj-tintro-cols">
         <div>
           <h2 className="dj-tintro-h">怎么用</h2>
@@ -673,11 +673,11 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
       </details>
       {it.read.length > 0 && (
         <details className="dj-tintro-read">
-          <summary>结果里的词是什么意思（{it.read.length} 个）</summary>
-          <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
+          <summary>{tidy(["结果里的词是什么意思（", it.read.length, " 个）"])}</summary>
+          <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
         </details>
       )}
-      <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)} </>}出处：{books.join('')}。{it.note?.includes(CULTURE_LINE) ? '' : CULTURE_LINE}</p>
+      <p className="dj-tintro-foot">{tidy([it.note && <>{tidy(it.note)} </>, "出处：", books.join(''), "。", it.note?.includes(CULTURE_LINE) ? '' : CULTURE_LINE])}</p>
     </section>
   );
 }
@@ -707,7 +707,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       )}
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
-        <Suspense fallback={<p className="alm-state" role="status">正在载入工具…第一次打开要几秒，请稍候。</p>}>
+        <Suspense fallback={<p className="alm-state" role="status">{tidy("正在载入工具…第一次打开要几秒，请稍候。")}</p>}>
           <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
         </Suspense>
       </Gate>
@@ -749,10 +749,10 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
         const list = TOOLS.filter((t) => t.group === g.id);
         return list.length ? (
           <section key={g.id} className="dj-tools" aria-labelledby={`tg-${g.id}`}>
-            <h2 id={`tg-${g.id}`} className="dj-h dj-tools-h">{g.label}<small>{phrases(g.say)}</small></h2>
+            <h2 id={`tg-${g.id}`} className="dj-h dj-tools-h">{g.label}<small>{tidy(phrases(g.say))}</small></h2>
             {list.map((t) => (
               <a key={t.id} href={`#/tuisuan/${t.id}`}>
-                <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>}</b>
+                <b>{tidy([t.label, ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
                 <small>{tidy(t.text)}</small>
               </a>
             ))}

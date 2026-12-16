@@ -61,7 +61,7 @@ describe('R6（m3）：理发剃头为还没满月的孩子办，从满月起排
   it('理发剃头选了孩子（kid）时，满月日当下限（同剃胎头）；页上说满月第一次剃头看「剃胎头」', () => {
     const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
     expect(pick).toContain("const manyueFrom = (event === 'titai' || event === 'manyue' || event === 'titou') && kid &&");
-    expect(pick).toContain("满月第一次剃头看<a className=\"dj-inline\" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>");
+    expect(pick).toContain("满月第一次剃头看\", <a className=\"dj-inline\" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>");
   });
 });
 
@@ -119,7 +119,7 @@ describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () =>
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日：彭祖百忌/.test(x)) : [];');
     expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
-    expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{x}</small>)}');
+    expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{tidy(x)}</small>)}');
   });
 });
 
@@ -178,7 +178,7 @@ describe('R5 补（w5）：宝宝日课定在满月以前，卡上说还没满�
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // fix16 C1-13：百日早于第 100 天同样提醒（同一个 babyEarly）
     expect(pro).toContain("return b && /^(满月|百日)/.test(b.label) && date < b.date ? `${b.label.startsWith('百日') ? '还没到百日' : '还没满月'}：${b.label}以前不办");
-    expect(pro).toContain('{babyEarly(c, it.id, d.date, dateOf) && <small className="c">{babyEarly(c, it.id, d.date, dateOf)}</small>}');
+    expect(pro).toContain('{babyEarly(c, it.id, d.date, dateOf) && <small className="c">{tidy(babyEarly(c, it.id, d.date, dateOf))}</small>}');
     expect(pro).toContain('...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}；确定要用这一天`] : []),');
   });
 });

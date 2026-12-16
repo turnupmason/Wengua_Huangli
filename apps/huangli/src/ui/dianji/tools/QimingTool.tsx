@@ -235,7 +235,7 @@ export default function QimingTool() {
   const stale = !!ran && JSON.stringify(ran.form) !== JSON.stringify(f2);
   let res: ReactNode = null;
   let live = '';
-  if (data === 'net') res = <p className="alm-state is-error" role="alert">起名用的字表没取到：网络可能断了或太慢。连上网后再点一次「测算」。</p>;
+  if (data === 'net') res = <p className="alm-state is-error" role="alert">{tidy("起名用的字表没取到：网络可能断了或太慢。连上网后再点一次「测算」。")}</p>;
   else if (data && ran) {
     const { form: rf, py, pz, que, bazi } = ran;
     const fu = [...rf.xing].length;
@@ -308,12 +308,12 @@ export default function QimingTool() {
             const name = rf.xing + p.show;
             return (
               <li key={p.ming}>
-                <p className="qm-pz-name"><span className="qm-rank">第 {i + 1}</span><b>{name}</b><span>{p.mark}</span></p>
+                <p className="qm-pz-name"><span className="qm-rank">第 {i + 1}</span><b>{tidy(name)}</b><span>{p.mark}</span></p>
                 {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
-                {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{yueLine([...rf.xing, ...p.ming], p.mark.split(' '))}</p>}
-                {p.jin && <p className="dj-lead">读音和知名人物「{p.jin}」相同或相近，叫起来容易被联想到。</p>}
-                <p className="qm-yi">{[...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；')}</p>
-                <p>笔画吉（人格 {p.w.ren}、地格 {p.w.di}、总格 {p.w.zong}），三才{sancaiOf(p.w, data.sancai).grade}{que.length ? `；${fillSay(p.fill, how)}` : ''}</p>
+                {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
+                {p.jin && <p className="dj-lead">{tidy(["读音和知名人物「", p.jin, "」相同或相近，叫起来容易被联想到。"])}</p>}
+                <p className="qm-yi">{tidy([...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；'))}</p>
+                <p>{tidy(["笔画吉（人格 ", p.w.ren, "、地格 ", p.w.di, "、总格 ", p.w.zong, "），三才", sancaiOf(p.w, data.sancai).grade, que.length ? `；${fillSay(p.fill, how)}` : ''])}</p>
                 <p className="dj-share">
                   {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」也和上面的按钮一样换成开通（原来能绕过次数看任意名字） */}
                   {trial?.spent ? <button type="button" onClick={() => openAccount('join')}>开通会员看这个名字</button> : <button type="button" disabled={busy || stale} onClick={() => run({ ming: p.show }, true)}>看这个名字</button>}
@@ -326,9 +326,9 @@ export default function QimingTool() {
         {left > 0 ? (
           <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个（还有 {left} 个）</button></p>
         ) : (
-          <p className="dj-lead">{pz.length} 个都列在这里了。{rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面「自己挑字的建议」。'}</p>
+          <p className="dj-lead">{tidy([pz.length, " 个都列在这里了。", rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面「自己挑字的建议」。'])}</p>
         )}
-        {stale && <p className="dj-lead" role="status">填的内容改了，重新点「测算」再看名字。</p>}
+        {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，重新点「测算」再看名字。")}</p>}
       </>
     ) : null;
     const pickHow = <p>{tidy(`用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病${que.length ? '；能补上已知生辰中未见五行的排在前面，括号里写靠哪个字、哪一格补上' : ''}${rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」按读音属水，按山字旁是土）。`)}</p>;
@@ -369,20 +369,20 @@ export default function QimingTool() {
           head={head}
           say={tidy(bad || sancaiBad ? `${!bad ? `笔画的三个数都不凶，只是三才（三个数的五行搭配）书里算${sc!.grade}。` : ''}这套笔画算法是近代从日本传来的，书里也说不必为此改名；名字好不好，主要看意思、读音和字形。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
           rows={[
-            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、')}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
             ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(sancaiSmall(w))}</small></>] as [ReactNode, ReactNode]] : []),
-            ['读音', <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{yin.join('；')}{!putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'}</small>}</>],
-            ['用字', <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <span key={x} className={b ? 'qm-dalu' : undefined}>{i ? '；' : ''}{a}{b && <span data-nofan>{b}</span>}</span>; })}</small>}</>],
+            ['读音', <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('；'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>],
+            ['用字', <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <span key={x} className={b ? 'qm-dalu' : undefined}>{i ? '；' : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>],
             ...(wxRow ? [wxRow] : []),
           ]}
         />
-        {notes.map((x) => <p key={x} className="dj-scope">{x}</p>)}
+        {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
         <Todo items={[
           ...(mineFav ? [tidy('喜欢这个名字，点下面「收藏这个名字」，能和别的名字并排比较。')] : []),
           ...kidTodo,
           ...(pz.length ? [tidy(`想换个名字，展开下面「${rf.xing}姓的配名」看看。`)] : []),
         ]} />
-        {missing.length > 0 && <p className="alm-state is-error" role="alert">字库里还没有「{missing.join('、')}」{theseZi(missing.length)}，算不了笔画。这类生僻字，起名书都建议不用。</p>}
+        {missing.length > 0 && <p className="alm-state is-error" role="alert">{tidy(["字库里还没有「", missing.join('、'), "」", theseZi(missing.length), "，算不了笔画。这类生僻字，起名书都建议不用。"])}</p>}
         <section>
           <h3 className="dj-h">每个字的读音、笔画、五行和字义</h3>
           <ul className="qm-zis">
@@ -392,7 +392,7 @@ export default function QimingTool() {
               const yi = i >= fu ? data.ziyi[e?.z ?? c] : undefined; // 字义表按简体收字
               return (
                 <li key={i}>
-                  <b>{c}</b>
+                  <b>{tidy(c)}</b>
                   <span className="qm-py">{py.mark[i] ?? ''}{i < fu ? '（姓）' : ''}</span>
                   {e && (
                     <span>
@@ -409,23 +409,23 @@ export default function QimingTool() {
                   )}
                   {e && <span>{strokes[i]} 画</span>}
                   {wx && <span>五行属{wx}</span>}
-                  {i >= fu && <span className="qm-yi">{yi ?? '字义请查字典'}</span>}
+                  {i >= fu && <span className="qm-yi">{tidy(yi ?? '字义请查字典')}</span>}
                 </li>
               );
             })}
           </ul>
-          {chars.some((c, i) => multiFan(c, ents[i])) && <p className="dj-lead">有的简体字对应几个繁体字，笔画不同，请按名字里的意思选对繁体。</p>}
+          {chars.some((c, i) => multiFan(c, ents[i])) && <p className="dj-lead">{tidy("有的简体字对应几个繁体字，笔画不同，请按名字里的意思选对繁体。")}</p>}
           {(() => {
             // 粤语拼音与香港证件拼法参考（第三轮 I-20②）：字库没有粤语读音的字就不显示
             // 台湾（时区或浏览器语言）给注音与台湾护照拼法，不给粤拼、香港证件拼法（第七轮 K10，x20）
-            if (tw) return py.mark.length === chars.length ? <p className="dj-lead qm-yue">{twLine(py.mark)}（台湾护照外文姓名也可用汉语拼音、通用拼音等，以外交部领事事务局登记为准）。</p> : null;
+            if (tw) return py.mark.length === chars.length ? <p className="dj-lead qm-yue">{tidy([twLine(py.mark), "（台湾护照外文姓名也可用汉语拼音、通用拼音等，以外交部领事事务局登记为准）。"])}</p> : null;
             const all = chars.map((c, i) => data.yue[ents[i]?.z ?? c]);
             if (all.some((x) => !x)) return null;
             const yue = all.map((x) => x.split(' ')[0]);
             const multi = all.some((x) => x.includes(' '));
-            return <p className="dj-lead qm-yue"><b>粤语拼音</b>：{yue.join(' ')}；<b>香港证件拼法参考</b>：{yue.map(hkSpell).join(' ')}（港府拼法没有统一规则，以入境处登记为准{multi ? '；有多音字，请自己确认读法' : ''}）。</p>;
+            return <p className="dj-lead qm-yue">{tidy([<b>粤语拼音</b>, "：", yue.join(' '), "；", <b>{tidy("香港证件拼法参考")}</b>, "：", yue.map(hkSpell).join(' '), "（港府拼法没有统一规则，以入境处登记为准", multi ? '；有多音字，请自己确认读法' : '', "）。"])}</p>;
           })()}
-          <p className="dj-lead">多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。</p>
+          <p className="dj-lead">{tidy("多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。")}</p>
         </section>
         {mineFav && (
           <div className="dj-share no-print">
@@ -445,7 +445,7 @@ export default function QimingTool() {
           say={tidy(pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；能补上${que.join('、')}的排在前面` : ''}。` : sayNo)}
           rows={wxRow ? [wxRow, ...(sxr ? [['生肖', `属${sxr}`] as [ReactNode, ReactNode]] : [])] : undefined}
         />
-        {notes.map((x) => <p key={x} className="dj-scope">{x}</p>)}
+        {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
         <Todo items={[
           ...(pz.length ? [tidy('点「看这个名字」，看每个字的读音、笔画和字义。'), tidy('喜欢的点「收藏」，最多留 6 个并排比较。')] : []),
           ...kidTodo,
@@ -453,7 +453,7 @@ export default function QimingTool() {
         {pz.length > 0 && (
           <section>
             <h3 className="dj-h">帮你配名字</h3>
-            <p className="dj-lead">{rf.xing}姓 · {rf.gender ? `${rf.gender}孩` : '不分男女'} · 名取{rf.len === '1' ? '一' : '两'}个字</p>
+            <p className="dj-lead">{tidy([rf.xing, "姓 · ", rf.gender ? `${rf.gender}孩` : '不分男女', " · 名取", rf.len === '1' ? '一' : '两', "个字"])}</p>
             {pzList}
           </section>
         )}
@@ -474,9 +474,9 @@ export default function QimingTool() {
                 const gr = grade(n);
                 return (
                   <li key={g.k} className={GRADE_CLASS[gr]}>
-                    <p className="qm-ge-head"><b>{g.name}</b><span className="qm-num">{n}</span><span>属{wxOfNum(n)}</span><em>{gr}</em></p>
-                    <p className="qm-ge-say">{g.say}</p>
-                    <p>书中说这个数：{data.baihua[String(norm81(n))]}</p>
+                    <p className="qm-ge-head"><b>{tidy(g.name)}</b><span className="qm-num">{n}</span><span>属{wxOfNum(n)}</span><em>{gr}</em></p>
+                    <p className="qm-ge-say">{tidy(g.say)}</p>
+                    <p>{tidy(["书中说这个数：", data.baihua[String(norm81(n))]])}</p>
                   </li>
                 );
               })}
@@ -496,11 +496,11 @@ export default function QimingTool() {
         {bazi && (
           <More title="按出生时间看五行">
             {/* 第六轮 I-10：填的是还没到的日子（预产期），说清只作参考、生了以后按真实生日再算；靠近交节的，月柱会变 */}
-            {rf.date > nowParts().date && <p><b>这是预产期</b>：按预产期排的八字只作参考，预产期不等于生日，生了以后请按真实的出生日期、时刻再算一次。{jieNear(rf.date)}</p>}
-            <p>出生时间排出「{bazi.pillars.join(' ')}」{bazi.withTime ? '' : '（没填时刻，只看年、月、日，少算了一柱）'}，数每个字的五行：</p>
-            <p className="qm-wx">{WX5.map((x) => <span key={x} className={bazi.count[x] === 0 ? 'is-que' : ''}>{x} {bazi.count[x]}</span>)}</p>
+            {rf.date > nowParts().date && <p>{tidy([<b>这是预产期</b>, "：按预产期排的八字只作参考，预产期不等于生日，生了以后请按真实的出生日期、时刻再算一次。", jieNear(rf.date)])}</p>}
+            <p>{tidy(["出生时间排出「", bazi.pillars.join(' '), "」", bazi.withTime ? '' : '（没填时刻，只看年、月、日，少算了一柱）', "，数每个字的五行："])}</p>
+            <p className="qm-wx">{tidy(WX5.map((x) => <span key={x} className={bazi.count[x] === 0 ? 'is-que' : ''}>{x} {bazi.count[x]}</span>))}</p>
             {que.length ? (
-              <p>{queSay}{que.join('、')}。起名书的做法是用名字补上：用五行属{que.join('、')}的字（靠字补），或让人格、地格、总格属{que.join('、')}（靠格补）。配名字时，能补上的排在前面。</p>
+              <p>{tidy([queSay, que.join('、'), "。起名书的做法是用名字补上：用五行属", que.join('、'), "的字（靠字补），或让人格、地格、总格属", que.join('、'), "（靠格补）。配名字时，能补上的排在前面。"])}</p>
             ) : (
               <p>{tidy('五行都有，不缺。《五行起名详解》《宝宝起名实用宝典》的例子说，五行齐全又平衡的不必专门补，笔画数吉利就好；两书还要看日主（出生那天的天干）强弱，偏强偏弱的另有补法，请懂行的先生看完整八字。')}</p>
             )}
@@ -508,8 +508,8 @@ export default function QimingTool() {
         )}
         {sxParts.length > 0 && (
           <More title={`按生肖用字（属${sxr}）`}>
-            <p>起名书里说属{sxr}的，宜用含下面这些部件的字：</p>
-            <ul className="dj-steps">{sxParts.map((p) => <li key={p.book}>{p.book}：{p.parts}</li>)}</ul>
+            <p>{tidy(["起名书里说属", sxr, "的，宜用含下面这些部件的字："])}</p>
+            <ul className="dj-steps">{sxParts.map((p) => <li key={p.book}>{tidy([p.book, "：", p.parts])}</li>)}</ul>
             <p>{tidy('生肖用字只看出生年，可作参考；《宝宝起名实用宝典》的作者也说，应以出生时间的五行为主。')}</p>
           </More>
         )}
@@ -539,21 +539,21 @@ export default function QimingTool() {
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <More title="自己挑字的建议：笔画、五行、偏旁、读音">
-              <p><b>一、笔画</b>：名的{rf.len === '1' ? '这个字' : '两个字'}按下面的笔画挑（按繁体、偏旁还原数），人格、地格、总格都是吉数，越靠前三才越好。</p>
+              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按繁体、偏旁还原数），人格、地格、总格都是吉数，越靠前三才越好。"])}</p>
               <ul className="qm-advice">
                 {rankC.map(({ c, sc }) => (
                   <li key={c.join('-')}>
-                    <p><b>{c.map((n, i) => `${rf.len === '1' ? '' : i === 0 ? '第一字 ' : '第二字 '}${n} 画`).join('，')}</b><span className="qm-sc-g">三才{sc.grade}</span></p>
+                    <p><b>{tidy(c.map((n, i) => `${rf.len === '1' ? '' : i === 0 ? '第一字 ' : '第二字 '}${n} 画`).join('，'))}</b><span className="qm-sc-g">三才{sc.grade}</span></p>
                     {c.map((n, i) => {
                       const zs = eg(n);
-                      return zs.length ? <p key={i} className="qm-eg">{rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字'}可选：{zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>·{z.wx}</small></span>{' '}</Fragment>)}</p> : null;
+                      return zs.length ? <p key={i} className="qm-eg">{tidy([rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字', "可选：", zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>{tidy(["·", z.wx])}</small></span>{' '}</Fragment>)])}</p> : null;
                     })}
                   </li>
                 ))}
               </ul>
-              <p><b>二、五行与偏旁</b>：{que.length ? `${partial ? '出生年月日里没有' : '出生时间里缺'}${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : bazi ? '已知的生辰里五行都有，可以按喜欢的字义挑。' : '填上出生日期，还能按五行挑字。'}</p>
-              <p><b>三、读音</b>：名的声调最好和姓不同，三个字不要同一个声调；最后一个字最好响亮（如 ang、ong、an、ing 这类韵），不用第三声；避开和姓声母相同的字。（《起名指南》）</p>
-              <p><b>四、字义</b>：挑意思好、好认好写、不生僻的字；男孩女孩用字各有习惯，太硬或太柔的字不要配在一起。</p>
+              <p>{tidy([<b>二、五行与偏旁</b>, "：", que.length ? `${partial ? '出生年月日里没有' : '出生时间里缺'}${que.join('、')}，名字里最好有五行属${que.join('、')}的字；常见偏旁是${que.map((q) => RAD[q]).join('；')}。上面标了颜色的字就是能补上的。` : bazi ? '已知的生辰里五行都有，可以按喜欢的字义挑。' : '填上出生日期，还能按五行挑字。'])}</p>
+              <p>{tidy([<b>三、读音</b>, "：名的声调最好和姓不同，三个字不要同一个声调；最后一个字最好响亮（如 ang、ong、an、ing 这类韵），不用第三声；避开和姓声母相同的字。（《起名指南》）"])}</p>
+              <p>{tidy([<b>四、字义</b>, "：挑意思好、好认好写、不生僻的字；男孩女孩用字各有习惯，太硬或太柔的字不要配在一起。"])}</p>
             </More>
           );
         })()}
@@ -565,18 +565,18 @@ export default function QimingTool() {
   const favGrade = (n: number) => (data && data !== 'net' ? gradeOf(n, data.t81) : '');
   const favSec = fav.length > 0 && data && data !== 'net' && (
           <section className="pro-card qm-fav">
-            <h3>收藏的名字<small>并排比较；只存在这台设备上，最多 6 个</small></h3>
+            <h3>收藏的名字<small>{tidy("并排比较；只存在这台设备上，最多 6 个")}</small></h3>
             <div className="qm-cmp" style={{ overflowX: 'auto' }}>
               <table className="dj-zx">
                 <tbody>
-                  <tr><th scope="row">名字</th>{fav.map((f) => <td key={f.name}><b>{f.name}</b></td>)}</tr>
-                  <tr><th scope="row">读音</th>{fav.map((f) => <td key={f.name}>{f.mark}</td>)}</tr>
-                  <tr><th scope="row">笔画</th>{fav.map((f) => <td key={f.name}>{f.zis.map((z) => z.n).join('、')}</td>)}</tr>
-                  <tr><th scope="row">五行</th>{fav.map((f) => <td key={f.name}>{f.zis.map((z) => `${z.z}${z.wx}`).join(' ')}</td>)}</tr>
-                  <tr><th scope="row">字义</th>{fav.map((f) => <td key={f.name}>{f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；')}</td>)}</tr>
-                  <tr><th scope="row">人格 地格 总格</th>{fav.map((f) => <td key={f.name}>{[f.ren, f.di, f.zong].map((n) => `${n}${favGrade(n)}`).join('、')}</td>)}</tr>
-                  <tr><th scope="row">三才</th>{fav.map((f) => <td key={f.name}>{f.sancai}</td>)}</tr>
-                  {fav.some((f) => f.bu) && <tr><th scope="row">补五行</th>{fav.map((f) => <td key={f.name}>{f.bu}</td>)}</tr>}
+                  <tr><th scope="row">名字</th>{fav.map((f) => <td key={f.name}><b>{tidy(f.name)}</b></td>)}</tr>
+                  <tr><th scope="row">读音</th>{fav.map((f) => <td key={f.name}>{tidy(f.mark)}</td>)}</tr>
+                  <tr><th scope="row">笔画</th>{fav.map((f) => <td key={f.name}>{tidy(f.zis.map((z) => z.n).join('、'))}</td>)}</tr>
+                  <tr><th scope="row">五行</th>{fav.map((f) => <td key={f.name}>{tidy(f.zis.map((z) => `${z.z}${z.wx}`).join(' '))}</td>)}</tr>
+                  <tr><th scope="row">字义</th>{fav.map((f) => <td key={f.name}>{tidy(f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；'))}</td>)}</tr>
+                  <tr><th scope="row">{tidy("人格 地格 总格")}</th>{fav.map((f) => <td key={f.name}>{tidy([f.ren, f.di, f.zong].map((n) => `${n}${favGrade(n)}`).join('、'))}</td>)}</tr>
+                  <tr><th scope="row">三才</th>{fav.map((f) => <td key={f.name}>{tidy(f.sancai)}</td>)}</tr>
+                  {fav.some((f) => f.bu) && <tr><th scope="row">补五行</th>{fav.map((f) => <td key={f.name}>{tidy(f.bu)}</td>)}</tr>}
                   <tr className="no-print"><th scope="row"></th>{fav.map((f) => <td key={f.name}><button type="button" className="qm-cmp-del" style={{ minHeight: 44, padding: "0 14px" }} onClick={() => saveFav(fav.filter((x) => x.name !== f.name))}>移除</button></td>)}</tr>
                 </tbody>
               </table>
@@ -620,7 +620,7 @@ export default function QimingTool() {
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
-        {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>}</p>}
+        {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
         <label>出生时刻（可空）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>

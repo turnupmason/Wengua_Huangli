@@ -117,7 +117,7 @@ describe('C2-15：安门卡降等说一次、说全', () => {
     expect(bestCaution(d, { said: w })).not.toContain('羊刃');
   });
   it('候选卡降等几条合一行，写明合起来只降一等', () => {
-    expect(src('ui/ProView.tsx')).toContain("降一等{minorLines.length > 1 ? '（这几条合起来只降一等）' : ''}");
+    expect(src('ui/ProView.tsx')).toContain("降一等\", minorLines.length > 1 ? '（这几条合起来只降一等）' : ''");
   });
 });
 
@@ -170,7 +170,7 @@ describe('其余几条（源码）', () => {
   const s = src('ui/ProView.tsx');
   it('C2-02：重印旧版按那一版的「以谁为主」称呼', () => expect(s).toContain('const cpl = { ...c, couple: v.couple ?? c.couple, nvLead: v.nvLead };'));
   // 2026-12-14 交互自查：免费「开通会员后」、确认中「确认会员资格后」、查不到「查到会员资格后」（lockWhen）
-  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain('{lockWhen}，这里列这一项的候选日子、可以定日。'), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
+  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain('lockWhen, "，这里列这一项的候选日子、可以定日。"'), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
   it('C2-09：核对单「已查」写合伙人', () => expect(s).toContain('的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === \'合伙人\''));
   it('C2-12：整年的提醒按年份先后', () => expect(s).toContain('const yearNotes = [...noteDays.keys()].sort((a, b) => firstDay(a).localeCompare(firstDay(b)));'));
   it('C2-14：自定改候选，意见不跟过来', () => expect(s).toContain('...(choice.custom && choice.date !== d.date ? { note: undefined, buyi: undefined } : {})'));
@@ -183,5 +183,5 @@ describe('其余几条（源码）', () => {
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
   it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在${bound!.label}之后` : `从${bound!.label}当天起`'));
   it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
-  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('排在{bound!.label}之后，最近的好日子{md(rank.best[0].date)}晚了 {lateBy} 天。'));
+  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('排在", bound!.label, "之后，最近的好日子", md(rank.best[0].date), "晚了 ", lateBy, " 天。"'));
 });

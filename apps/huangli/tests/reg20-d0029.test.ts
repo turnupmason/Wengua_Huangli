@@ -150,7 +150,7 @@ describe('M6、M7 典籍', () => {
   });
   it('年代整块不拆行；tidy 不拆数字', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/b\.era\.length <= 16 \? <span className="alm-nw">\{b\.era\}<\/span>/);
-    expect(src('src/ui/tidy.tsx')).toMatch(/数字、英文词不拆/);
+    expect(src('src/ui/tidy.tsx')).toMatch(/数字、英文词整个带上/);
   });
 });
 

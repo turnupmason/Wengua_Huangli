@@ -19,6 +19,7 @@ import { SharePreview } from './ShareButtons';
 import { lazyRetry } from './common';
 import { PickView, type PickRoute } from './PickView';
 import { TodayView } from './TodayView';
+import { tidy } from './tidy';
 
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
@@ -310,11 +311,11 @@ export function App() {
         )}
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
-        {route.page === 'pick' && route.bad && <p className="today-note" role="status">「{route.bad}」查不到，已回到本月。{RANGE_TEXT}</p>}
+        {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad, "」查不到，已回到本月。", RANGE_TEXT])}</p>}
         {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
         {route.page === 'pick' && <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (joinAsked() !== 'join') quietly(pickHash(r)); }} />}
         {route.page === 'pro' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开日课单…</p>}>
+          <Suspense fallback={<p className="alm-state" role="status">{tidy("正在打开日课单…")}</p>}>
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}

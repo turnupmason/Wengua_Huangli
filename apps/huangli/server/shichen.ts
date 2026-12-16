@@ -664,7 +664,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         xz ? `。填了「我家」：时辰和家里人生肖${zz?.shan ? '或房子朝向' : ''}相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等（犯时破、五不遇、冲月建、大事冲太岁的不升）` : '',
         event === 'jiaqu' && couple ? `。时辰冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的最多算凶，与新人生肖相害的降一等` : '',
         jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰仍按上个月看` : '',
-        '。个别时辰的吉凶不代表全天。若这件事在常用时段没有可用时辰，综合日级最高为「平」。',
+        '。一个时辰好坏不代表一整天；这件事平常办的那段时间里一个能用的时辰都没有的，这一天最多算「平」。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };
 }

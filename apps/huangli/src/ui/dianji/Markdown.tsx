@@ -7,6 +7,7 @@ import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
+import { tidy } from '../tidy';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -85,15 +86,18 @@ function marked(text: string, terms: string[]): ReactNode {
 }
 
 /** 行内：`代码`、**粗体**、*斜体*、[文字](链接)。 */
+// 纯文字原样放进数组（不包 Fragment），tidy() 才认得出段尾文字
+const plain = (t: ReactNode, k: number) => (typeof t === 'string' ? t : <Fragment key={k}>{t}</Fragment>);
+
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
   const out: ReactNode[] = [];
   const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(?<![*\w])\*([^*\s][^*]*)\*/g;
   let last = 0;
   let k = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    if (m.index > last) out.push(<Fragment key={k++}>{marked(text.slice(last, m.index), terms)}</Fragment>);
+    if (m.index > last) out.push(plain(marked(text.slice(last, m.index), terms), k++));
     if (m[1] !== undefined) out.push(<code key={k++}>{marked(m[1], terms)}</code>);
-    else if (m[2] !== undefined) out.push(<b key={k++}>{inline(m[2], base, links, terms)}</b>);
+    else if (m[2] !== undefined) out.push(<b key={k++}>{tidy(inline(m[2], base, links, terms))}</b>);
     else if (m[3] !== undefined) {
       const href = m[4];
       const ext = /^https?:\/\//.test(href);
@@ -102,7 +106,7 @@ function inline(text: string, base: string, links: MdLinks, terms: string[]): Re
     } else out.push(<em key={k++}>{marked(m[5], terms)}</em>);
     last = re.lastIndex;
   }
-  if (last < text.length) out.push(<Fragment key={k++}>{marked(text.slice(last), terms)}</Fragment>);
+  if (last < text.length) out.push(plain(marked(text.slice(last), terms), k++));
   return out;
 }
 
@@ -230,11 +234,11 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const cell = (c: string, n: number, row: string[]) => {
     const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
     const text = dates ? (days && n === 1 ? <span className="dj-day-grid">{dates}</span> : dates) : il(c);
-    return shortFirst && n === 0 ? <span className="dj-row-label">{text}</span> : text;
+    return shortFirst && n === 0 ? <span className="dj-row-label">{tidy(text)}</span> : text;
   };
   return (
     <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
-      {monthly && <p className="dj-table-how">怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。</p>}
+      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。")}</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={toggleRow}>{row === null ? '逐行读' : '收起逐行读'}</button>}
         {row === null && <div className="dj-page-pair">
@@ -247,12 +251,12 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
           {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行 · {r[0]}</option>)}
         </select>
-        <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{il(head[j] || `第 ${j + 1} 列`)}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
+        <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{tidy(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{tidy(cell(c, j, rows[row]))}</dd></Fragment>)}</dl>
       </div>}
       <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
-          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{il(c || `第 ${j + 1} 列`)}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{cell(c, n, r)}</td>)}</tr>)}</tbody>
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{tidy(il(c || `第 ${j + 1} 列`))}</th>)}</tr></thead>
+          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
         </table>
         {rows.length > shown.length && (
           <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
@@ -400,11 +404,11 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
   const list = (
     <>
     {heads.length > 8 && <input type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" value={filter} onChange={e => setFilter(e.target.value)} />}
-    {!matches.length && <p role="status">本篇没有相符的标题。</p>}
+    {!matches.length && <p role="status">{tidy("本篇没有相符的标题。")}</p>}
     <ol>
       {matches.map((h) => (
         <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
-          <button type="button" aria-current={h === cur ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{h.text}</button>
+          <button type="button" aria-current={h === cur ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{tidy(h.text)}</button>
         </li>
       ))}
     </ol>
@@ -416,7 +420,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
         {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
         <span title={cur?.text}>{cur?.text}</span>
-        <small aria-label={`本篇进度 ${percent}%`}>{percent}%</small>
+        <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
         <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
       </nav>
       {heads.length > 1 && <nav ref={side} className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
@@ -510,13 +514,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return <H key={i} {...at}>{il(b.text)}</H>;
             }
             case 'p':
-              return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{il(s)}</Fragment>)}</p>;
+              return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{tidy(il(s))}</Fragment>)}</p>;
             case 'quote':
-              return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{il(s)}</Fragment>)}</blockquote>;
+              return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{tidy(il(s))}</Fragment>)}</blockquote>;
             case 'list': {
               const L = b.ordered ? 'ol' : 'ul';
               // 缩进的子项不编号
-              return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{il(s.slice(1))}</li> : <li key={j}>{il(s)}</li>))}</L>;
+              return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{tidy(il(s.slice(1)))}</li> : <li key={j}>{tidy(il(s))}</li>))}</L>;
             }
             case 'table': {
               const hit = !!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line;

@@ -8,6 +8,7 @@ import { AccountSheet } from '../src/ui/AccountSheet';
 import { AlmanacLock } from '../src/ui/common';
 import type { CloudUser } from '../src/services/accounts';
 import type { Package } from '@revenuecat/purchases-js';
+import { whole } from './whole';
 
 const reply = (rows: unknown, user: unknown, comp: unknown = []) =>
   (async (url: string) => new Response(JSON.stringify(url.includes('/comp_members') ? comp : url.includes('/rest/') ? rows : user))) as unknown as typeof fetch;
@@ -240,7 +241,7 @@ it.each([['month', '月度会员'], ['year', '年度会员']])('官网 %s 选择
   try {
     history.replaceState(null, '', '#/pick?join=1&plan=' + plan);
     const guest = sheet(null, ent('free'), 'join');
-    expect(screen.getByText(/登录后确认/).textContent).toContain(label);
+    expect(screen.getByText(whole(/登录后确认/)).textContent).toContain(label);
     guest.unmount();
     sheet(USER, ent('free'), 'join');
     expect(screen.getByText('官网已选').closest('button')?.textContent).toContain(label);

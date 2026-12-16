@@ -15,7 +15,7 @@ export function nowParts() {
 /** 时刻框的值能不能用（第七轮 K19，k8：不认 time 控件的浏览器里能填「9点」，排时辰时报错整页变空）；不能用的按没填算。 */
 export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
-export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">时刻「{t}」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。</p> : null);
+export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">{tidy(["时刻「", t, "」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。"])}</p> : null);
 export const split = (date: string, time: string) => {
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
@@ -72,7 +72,7 @@ export function Form({ title, lead, note, children, onRun, stale, busy, runLabel
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       <h2 className="dj-h">{title}</h2>
       {/* fix16 E-15：免费用过、输入已锁，不再教「改一下日期再点测算」 */}
-      {lead && !used && <div className="dj-howto">{lead}</div>}
+      {lead && !used && <div className="dj-howto">{tidy(lead)}</div>}
       <form
         className="pro-form"
         noValidate
@@ -83,7 +83,7 @@ export function Form({ title, lead, note, children, onRun, stale, busy, runLabel
       >
         {/* 第六轮 I-02：用过免费试用后输入框锁住（留着那次填的），免得改了日子、下面还是上次的结果 */}
         <fieldset className="dj-lockset" disabled={used || busy}>{children}</fieldset>
-        {trial && !used && <p className="dj-lead pro-wide" role="note">{trial.note}</p>}
+        {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
         {used ? (
           <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
@@ -96,7 +96,7 @@ export function Form({ title, lead, note, children, onRun, stale, busy, runLabel
           </div>
         )}
       </form>
-      {note && <p className="pro-why">{typeof note === 'string' ? tidy(note) : note}</p>}
+      {note && <p className="pro-why">{tidy(typeof note === 'string' ? tidy(note) : note)}</p>}
     </section>
   );
 }
@@ -125,7 +125,7 @@ export function useReveal(key: unknown) {
   return ref;
 }
 /** 读屏播报的一句（看不见）。 */
-export const Live = ({ say }: { say: string }) => <p className="sr" aria-live="polite">{say}</p>;
+export const Live = ({ say }: { say: string }) => <p className="sr" aria-live="polite">{tidy(say)}</p>;
 
 /**
  * 哪一栏填得不对（2026-12-14 交互自查：错话原来写在下面的结果区，页面滚走，也不说是男方还是女方）：
@@ -178,7 +178,7 @@ export function Explain({ title, children, fold }: { title: string; children: Re
   if (fold)
     return (
       <details className="pro-card dj-explain dj-fold">
-        <summary>{title}</summary>
+        <summary>{tidy(title)}</summary>
         {children}
       </details>
     );
@@ -192,6 +192,6 @@ export function Explain({ title, children, fold }: { title: string; children: Re
 
 
 /** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
-export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{children}</small>;
+export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
 export const CHAO_HINT = '站在大门口往外看，门对着哪个方向就选哪个（可用手机指南针量）。括号里是古书的叫法：门朝南，房子背靠北，叫「坐子山」。';
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';

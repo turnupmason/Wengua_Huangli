@@ -118,7 +118,7 @@ export default function GuanshaTool() {
               say={tidy('关煞是旧时给小孩看的民俗说法，过了童年就不再论，和孩子的健康、前途无关。')}
               rows={[
                 ...(hits.length ? [] : [['老讲究', <>不用特别做什么<small>照常带孩子就好</small></>] as [string, ReactNode]]),
-                ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>大多数关看生在哪个时辰</small></> : <>没填<small>大多数关看生在哪个时辰，填上才看得全</small></>],
+                ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
               ]}
             />
             {hits.length > 0 && (
@@ -155,7 +155,7 @@ export default function GuanshaTool() {
                 <table>
                   <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>
                   <tbody>
-                    {res.rows.map((r) => <tr key={r.key}><td>{nm((r.a ?? r.q)!.label)}</td><td>{cell(r.a)}</td><td>{cell(r.q)}</td></tr>)}
+                    {res.rows.map((r) => <tr key={r.key}><td>{tidy(nm((r.a ?? r.q)!.label))}</td><td>{tidy(cell(r.a))}</td><td>{tidy(cell(r.q))}</td></tr>)}
                   </tbody>
                 </table>
               </div>

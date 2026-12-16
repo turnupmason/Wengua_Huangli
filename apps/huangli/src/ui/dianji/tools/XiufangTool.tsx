@@ -226,15 +226,15 @@ export default function XiufangTool() {
                 rows={[
                   ...res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade))}</small></>]),
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>按房子朝向另看，原因见下面「这一方为什么这样说」</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看，原因见下面「这一方为什么这样说」")}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{cn(span.a)}到<wbr />{cn(span.b)}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>年份从立春（约 2 月 4 日）算起</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{cn(span.a)}到<wbr />{cn(span.b)}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo
                 items={[
                   ...({ bu: ['急着修的，先修下面图上标绿的方位。'], zhi: ['要动这一方，先请当地择日先生看看怎么化解、哪天动。'], kong: [], ji: [] } as Record<Grade, string[]>)[all],
-                  <>哪天动土，到<a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>选日子 › 破土动工</a>里挑。</>,
+                  tidy(["哪天动土，到", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>选日子 › 破土动工</a>, "里挑。"]),
                   '方位从房子正中量：站在屋子中间，用手机指南针看要动的地方在哪个方向。',
                 ]}
               />
@@ -246,10 +246,10 @@ export default function XiufangTool() {
                   spot={(c) => { const g = gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag }; }}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">吉方</Tag>有吉神照到，书上说宜修</li>
-                  <li><Tag tone="ji">可以动</Tag>没有吉神也没有凶神，挑个好日子就行</li>
-                  <li><Tag tone="ping">有煞</Tag>请先生化解后再动</li>
-                  <li><Tag tone="xiong">不宜动</Tag>这段时间别动</li>
+                  <li>{tidy([<Tag tone="ji">吉方</Tag>, "有吉神照到，书上说宜修"])}</li>
+                  <li>{tidy([<Tag tone="ji">可以动</Tag>, "没有吉神也没有凶神，挑个好日子就行"])}</li>
+                  <li>{tidy([<Tag tone="ping">有煞</Tag>, "请先生化解后再动"])}</li>
+                  <li>{tidy([<Tag tone="xiong">不宜动</Tag>, "这段时间别动"])}</li>
                 </ul>
                 {res.m ? <p className="pro-why">{tidy('图上把全年和这个月合在一起看。')}</p> : null}
               </section>
@@ -334,12 +334,12 @@ export default function XiufangTool() {
                     <tbody>
                       {res.rows.flatMap((r) => r.shans.map((s, i) => (
                         <tr key={s.shan}>
-                          <td>{i === 1 ? `${r.dir}·` : ''}{s.shan}山</td>
-                          <td>{short(nianOnly(s.items))}</td>
-                          {ue && <td>{short(yueOnly(s.items))}</td>}
+                          <td>{tidy([i === 1 ? `${r.dir}·` : '', s.shan, "山"])}</td>
+                          <td>{tidy(short(nianOnly(s.items)))}</td>
+                          {ue && <td>{tidy(short(yueOnly(s.items)))}</td>}
                         </tr>
                       )))}
-                      <tr><td>中宫</td><td>{short(nianOnly(res.zhong))}</td>{ue && <td>{short(yueOnly(res.zhong))}</td>}</tr>
+                      <tr><td>中宫</td><td>{tidy(short(nianOnly(res.zhong)))}</td>{ue && <td>{tidy(short(yueOnly(res.zhong)))}</td>}</tr>
                     </tbody>
                   </table>
                 </div>

@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareImage';
+import { tidy } from './tidy';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
 export function SharePreview() {
@@ -75,7 +76,7 @@ export function SharePreview() {
     }} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="share-preview-box">
         <img src={shot.url} alt="要分享的图片" />
-        <p className="share-preview-tip" role="status">{msg || '手机上也可以长按图片，存到相册再发。'}</p>
+        <p className="share-preview-tip" role="status">{tidy(msg || '手机上也可以长按图片，存到相册再发。')}</p>
         <div className="share-preview-btns">
           <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
           <button type="button" className="is-plain" onClick={close}>关闭</button>
@@ -134,7 +135,7 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
-      <p role="status" className={notice ? '' : 'sr'}>{notice?.text}</p>
+      <p role="status" className={notice ? '' : 'sr'}>{tidy(notice?.text)}</p>
     </div>
   );
 }

@@ -109,10 +109,10 @@ export default function AnzaoTool() {
                 head={sayGood ? `灶口朝${kou}，宜放${goodG.join('、')}` : `灶口朝${kou}，避开${avoidG.join('、')}`}
                 say={tidy(`说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。`)}
                 rows={[
-                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>这是<span className="alm-nw">{res.year}年</span>的讲究；<span className="alm-nw">{res.year + 1}年</span>朝{res.yang ? '南' : '西'}</small></>],
-                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>图上标「不宜」「两说」的格子</small></>] : ['宜放的方位', <>{nw(goodG)}<small>图上标「宜安灶」的格子</small></>],
+                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究；", <span className="alm-nw">{res.year + 1}年</span>, "朝", res.yang ? '南' : '西'])}</small></>],
+                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("图上标「不宜」「两说」的格子")}</small></>] : ['宜放的方位', <>{nw(goodG)}<small>{tidy("图上标「宜安灶」的格子")}</small></>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
-                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}`)}</small></> : <>没填女主人出生年<small>填上就能看哪些日子安灶要避开</small></>],
+                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}`)}</small></> : <>没填女主人出生年<small>{tidy("填上就能看哪些日子安灶要避开")}</small></>],
                 ]}
               />
               <Todo
@@ -135,9 +135,9 @@ export default function AnzaoTool() {
                   }}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">宜安灶</Tag>灶放在这里好</li>
-                  <li><Tag tone="xiong">不宜</Tag>灶不放这里</li>
-                  {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag>吉、凶两种说法都有，避开更稳妥</li>}
+                  <li>{tidy([<Tag tone="ji">宜安灶</Tag>, "灶放在这里好"])}</li>
+                  <li>{tidy([<Tag tone="xiong">不宜</Tag>, "灶不放这里"])}</li>
+                  {ring.length > goodOnly.length + badOnly.length && <li>{tidy([<Tag tone="ping">两说</Tag>, "吉、凶两种说法都有，避开更稳妥"])}</li>}
                 </ul>
               </section>
               <More title="灶口为什么朝这边">

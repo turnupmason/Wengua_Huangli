@@ -191,7 +191,7 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
   it('考试：对方定的照常去，只说一次', () => {
     expect(s).toMatch(/考试、面试的日子和钟点多是对方定的，照常去/);
     expect(s).toMatch(/考试、面试定在别的时辰的，按时到场要紧/);
-    expect(s.match(/{KAOSHI_AT}/g)).toHaveLength(2);
+    expect(s.match(/{tidy\(KAOSHI_AT\)}/g)).toHaveLength(2);
   });
   it('换店铺、朝向后还停在原来那天', () => expect(s).toMatch(/const keep = !!selected\?\.startsWith\(month\); if \(event !== 'all' && !keep\) setAutoPick\('month'\)/));
 });

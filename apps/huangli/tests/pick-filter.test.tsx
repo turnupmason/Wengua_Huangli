@@ -173,7 +173,7 @@ it('开业好日子与通用日评不同，先明确开业以专项结果为准'
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
     .toContain('选「开业开张」的日子，以上面的「次吉」为准。通用日评：不算吉日'), { timeout: 8000 });
   expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('次吉');
-  expect(node('.alm-side .leaf-sum small b .alm-nw')?.textContent).toBe('「次吉」');
+  expect(node('.alm-side .leaf-sum small b .alm-nw')?.textContent).toBe('「次吉」为准。'); // 链接、等级后只剩两个字：连同前面一起不拆
 }, 15000);
 
 it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {

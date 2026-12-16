@@ -6,6 +6,7 @@ import { chongFamily, expecting, familyGz, gzOfYear, oneSide, zhuFor, type Jia }
 import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
 import { fetchLeaf } from '../src/services/api';
 import { AlmanacLeaf } from '../src/ui/common';
+import { whole } from './whole';
 
 vi.mock('../src/services/api', async (orig) => ({
   ...(await orig<typeof import('../src/services/api')>()),
@@ -92,7 +93,7 @@ describe('免费用户点某一天：只给一句冲不冲你家（第 24 点）
     putJia({ single: true, birth: '1990-06-15', elders: [{ name: '爸爸', year }] });
     const { unmount } = render(<AlmanacLeaf date="2026-12-08" free />);
     expect(await screen.findByText(new RegExp(`冲爸爸（属${leaf.chong}）`))).toBeTruthy();
-    expect(screen.getByText(/为什么、按你另算的宜忌和时辰，是会员内容/)).toBeTruthy();
+    expect(screen.getByText(whole(/为什么、按你另算的宜忌和时辰，是会员内容/))).toBeTruthy();
     unmount();
     putJia({ single: true, birth: '1990-06-15' });
     render(<AlmanacLeaf date="2026-12-08" free />);

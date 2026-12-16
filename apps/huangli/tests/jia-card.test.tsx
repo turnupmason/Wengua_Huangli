@@ -3,6 +3,7 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { JiaCard } from '../src/ui/JiaCard';
+import { whole } from './whole';
 
 describe('我家卡片', () => {
   it('旧版资料成为「我们家」；再加一套后能切换，切回来资料还在', () => {
@@ -12,7 +13,7 @@ describe('我家卡片', () => {
     expect(screen.getByText(/丈夫属马，妻子属猴（还没选以谁为主，暂按丈夫算）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
     // 第五轮 B-15、B-16、B-54：「我家」卡外面就有「再加一套」；新一套保存了才加进去、才成当前
     fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
-    expect(screen.getByText(/我家·新的一套（还没保存）/)).toBeTruthy();
+    expect(screen.getByText(whole(/我家·新的一套（还没保存）/))).toBeTruthy();
     expect(screen.getByText('还没填：填好点「保存」，才会加上这一套')).toBeTruthy();
     expect(screen.queryByText('已保存')).toBeNull();
     expect(localStorage.getItem('huangli.jia.v2')).toBeNull();
@@ -33,7 +34,7 @@ describe('我家卡片', () => {
   });
   it('只看人的事（need=birth）：大门朝向收在「用不上」里，不算必填', () => {
     render(<JiaCard need="birth" />);
-    expect(screen.getByText(/这件事用不上，可以以后再填/)).toBeTruthy();
+    expect(screen.getByText(whole(/这件事用不上，可以以后再填/))).toBeTruthy();
     expect(screen.queryByText(/大门朝向（必填）|还差：大门朝向/)).toBeNull();
   });
 });

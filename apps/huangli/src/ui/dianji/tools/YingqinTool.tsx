@@ -78,10 +78,10 @@ export default function YingqinTool() {
                 head={`新娘上下车面朝${res.jiao}`}
                 say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利。`)}
                 rows={[
-                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>婚期这天老书说的吉方，正好同一边</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>婚期这天的喜神方（老书说的吉方）</small></>],
-                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`}</small></>],
-                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）</small></>],
-                  ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>这天「太白」在这边，老书说迎亲不宜迎着它</small></> : <>这天哪边都可以<small>老书说的「太白」这天不在八方，不忌</small></>],
+                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>{tidy("婚期这天老书说的吉方，正好同一边")}</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>{tidy("婚期这天的喜神方（老书说的吉方）")}</small></>],
+                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{tidy(`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`)}</small></>],
+                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>{tidy("老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）")}</small></>],
+                  ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>{tidy("这天「太白」在这边，老书说迎亲不宜迎着它")}</small></> : <>这天哪边都可以<small>{tidy("老书说的「太白」这天不在八方，不忌")}</small></>],
                 ]}
               />
               <Todo
@@ -109,7 +109,7 @@ export default function YingqinTool() {
                     <caption className="sr">{res.season}季天狗各处方位</caption>
                     <thead><tr><th>部位</th><th>方位</th><th>书上说</th></tr></thead>
                     <tbody>
-                      {res.tiangou.map((x) => <tr key={x.part}><td>{x.part}</td><td>{dirOf(x.zhi)}<br /><small>{x.zhi}位</small></td><td>{x.note ? tidy(x.note.replace(/^书上说/, '')) : '—'}</td></tr>)}
+                      {res.tiangou.map((x) => <tr key={x.part}><td>{tidy(x.part)}</td><td>{dirOf(x.zhi)}<br /><small>{tidy([x.zhi, "位"])}</small></td><td>{tidy(x.note ? tidy(x.note.replace(/^书上说/, '')) : '—')}</td></tr>)}
                     </tbody>
                   </table>
                 </div>
