@@ -69,7 +69,7 @@ describe('本命与流年', () => {
 });
 
 describe('本命与流年页面', () => {
-  it('只填出生年、选性别：五节都出来，不漏程序字样', async () => {
+  it('只填出生年、选性别：结论四项和展开各节都出来，不漏程序字样', async () => {
     const { createElement } = await import('react');
     const { fireEvent, render, screen } = await import('@testing-library/react');
     const { default: BenmingTool } = await import('../src/ui/dianji/tools/BenmingTool');
@@ -79,7 +79,7 @@ describe('本命与流年页面', () => {
     fireEvent.change(screen.getByLabelText(/看哪一年/), { target: { value: '2027' } });
     fireEvent.click(screen.getByRole('button', { name: '看本命' }));
     const text = document.querySelector('.dj-result')!.textContent!;
-    for (const h of ['犯不犯太岁', '值年星', '本命落在哪一方', '真禄、真马、真贵人', '本命忌日']) expect(text).toContain(h);
+    for (const h of ['太岁', '值年星', '别动土的方位', '小心的日子', '每个月别动土的方位', '真禄、真马、真贵人', '全部要小心的日子']) expect(text).toContain(h);
     expect(text).toContain('冲太岁');
     expect(text).toMatch(/虚岁 43/);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);

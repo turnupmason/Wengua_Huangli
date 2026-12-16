@@ -90,3 +90,16 @@ export function findShen(q: string, y: number): { m: number; d: number; to: numb
     return { m, d, to, text, ten: !!ten, date: n && d <= n ? ymd(Lunar.fromYmd(y, m, d).getSolar()) : null };
   });
 }
+
+/** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）。 */
+export function nextDays(date: string, n: number): DayInfo[] {
+  const out: DayInfo[] = [];
+  let s = Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number]));
+  for (let i = 0; i < 366 && out.length < n; i++) {
+    s = s.next(1);
+    if (s.getYear() > 2099) break;
+    const x = info(s.getLunar());
+    if (x.shen.length || x.zhai) out.push(x);
+  }
+  return out;
+}

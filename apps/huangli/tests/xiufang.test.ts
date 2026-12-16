@@ -179,7 +179,8 @@ describe('页面', () => {
       fireEvent.change(sel[3], { target: { value: where } });
       fireEvent.click(screen.getByRole('button', { name: /看方位/ }));
       const text = container.querySelector('.dj-result')!.textContent!;
-      expect(text, `${y} ${fang}`).toMatch(/要动的这一方/);
+      expect(text, `${y} ${fang}`).toMatch(/：(吉方，可以动|可以动|有煞，先化解再动|不宜动)/);
+      expect(text).toMatch(/这一方为什么这样说/);
       expect(text.match(BAD), `${y} ${fang}`).toBeNull();
     }
   });

@@ -1,5 +1,6 @@
 /**
- * 推算「迎亲方位」：新娘属相（「我家」填了两人时带入妻子／新娘的生年）、婚期 → 《诹吉便览》上下车方向、安床坐帐、天狗头尾、太白。逻辑在 domain/yingqin.ts。
+ * 推算「迎亲方位」：新娘属相（「我家」填了两人时带入妻子／新娘的生年）、婚期。结果先说新娘上下车面朝哪边、婚床怎么放、拜堂避开哪两处、
+ * 迎亲路上别迎着哪边走；天狗各部位、书上的推法收在「展开」里。逻辑在 domain/yingqin.ts。
  */
 import { useState } from 'react';
 import { tidy } from '../../tidy';
@@ -8,12 +9,18 @@ import { yingqin, type Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
-import { ANIMALS, Bad, Form, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Answer, Basis, More, Todo } from '../answer';
+import { ANIMALS, Bad, Form, Hint, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 
 type F = { zhi: string; date: string };
-/** 二十四山之一（含地支）→ 白话方向，如 巳 → 东南偏南。 */
 const inPlace = (x: string) => (x.startsWith('在') ? x : `在${x}`);
+/** 二十四山之一（含地支）→ 白话方向，如 丙 → 南偏东。 */
 const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
+/** 书上的房间（旧式院落）→ 白话。 */
+const ROOMS: Record<string, string> = {
+  '堂房西间、南房东间': '旧式院子里放在正房靠西那间，或南屋靠东那间；住楼房照这个朝向摆就行',
+  '东房北间、西房南间': '旧式院子里放在东屋靠北那间，或西屋靠南那间；住楼房照这个朝向摆就行',
+};
 
 export default function YingqinTool() {
   const [jia] = useJia();
@@ -38,7 +45,6 @@ export default function YingqinTool() {
     setRes(yingqin(form.zhi, form.date));
   };
   useReplay(run);
-  const tb = res?.taibai;
   return (
     <div className="dj-tool">
       <Form
@@ -46,10 +52,10 @@ export default function YingqinTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="选新娘的属相和婚期，看接亲那天新娘上下车面向哪边、婚床怎么放、拜堂时哪两方不要踩、太白在哪一方。"
-        note="只列《诹吉便览》等书上的说法；住楼房、坐汽车的，取同样的方向即可，各家习俗不同的，以当地长辈的讲究为准。"
+        lead="选新娘的属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么放、拜堂避开哪两处。"
+        note="只是老书的讲究；各地婚俗不同的，以当地长辈的说法为准。"
       >
-        <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv ? '（用「我家」里填的生日）' : ''}
+        <Bad at={at('zhi')}><label>新娘属相<Hint>「我家」里填了新娘（妻子）生日的，已经自动选好。</Hint>
           <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>
             {!form.zhi && <option value="">请选择</option>}
             {[...ZHI].map((z, i) => <option key={z} value={z}>属{ANIMALS[i]}</option>)}
@@ -57,40 +63,62 @@ export default function YingqinTool() {
         </label></Bad>
         <Bad at={at('date')}><label>婚期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
       </Form>
-      <Live say={res ? '迎亲方位已列出' : ''} />
+      <Live say={res ? `新娘上下车面朝${res.jiao}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res && tb && ran && (
-          <>
-            <Spend key={JSON.stringify(ran)} input={ran} />
-            <p className="dj-lead">{tidy(`新娘属${ANIMALS[ZHI.indexOf(res.zhi)]}（${res.group}这一组），婚期农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
-
-            <h3 className="dj-h">上车、下车面向{res.jiao}</h3>
-            <p className="dj-lead">{tidy(`《诹吉便览》说新娘上轿、下轿都面向${res.jiao}，取「背着本命方」的意思。现在坐车接亲，上车、下车照同一个方向就是。`)}</p>
-            <p className="pro-why">{tidy(`书上又说：这一方若正碰上五鬼、死门，改为面向喜神方也可以。婚期这天喜神在${res.xishen}。`)}</p>
-
-            <h3 className="dj-h">安床、坐帐</h3>
-            <p className="dj-lead">{tidy(`婚床放在${res.chuang.rooms}，床坐${res.chuang.zuo}向${res.chuang.xiang}，也就是床头靠${dirOf(res.chuang.zuo)}、朝向${dirOf(res.chuang.xiang)}。`)}</p>
-            <p className="pro-why">{tidy('「堂房」是旧式院落的正房，「南房」「东房」「西房」是院子南、东、西三面的屋子；楼房里书上没有另说，可按房间所在的方向参考。')}</p>
-
-            <h3 className="dj-h">拜堂不要踩天狗头、尾</h3>
-            <p className="dj-lead">{tidy(`书上说新人进门下车、拜堂时，不要踏天狗头、尾所在的方位。${res.season}季天狗头在${res.tiangou[0].zhi}位（${dirOf(res.tiangou[0].zhi)}），尾在${res.tiangou[1].zhi}位（${dirOf(res.tiangou[1].zhi)}）。`)}</p>
-            <div className="dj-table">
-              <table>
-                <caption className="sr">{res.season}季天狗各处方位</caption>
-                <thead><tr><th>部位</th><th>方位</th><th>书上说</th></tr></thead>
-                <tbody>
-                  {res.tiangou.map((x) => <tr key={x.part}><td>{x.part}</td><td>{x.zhi}位<br /><small>{dirOf(x.zhi)}</small></td><td>{x.note ? tidy(x.note) : '没说'}</td></tr>)}
-                </tbody>
-              </table>
-            </div>
-            <p className="pro-why">{tidy('书里有两处看不清的地方，照原样列出：「克子」两字刻在头、尾两名之间，说的是头还是尾看不出；天狗口四季是顺着排的，其余六处都是倒着排，两者不一，书里没有解释。四季按节气分，立春起算春季。')}</p>
-
-            <h3 className="dj-h">太白方</h3>
-            <p className="dj-lead">{tidy(tb.a === tb.b
-              ? `婚期农历${res.lunarText.replace(/^.*月/, '')}，太白在${tb.a}，书上说迎亲不宜迎着这一方走（《诹吉便览》《协纪辨方书》）。`
-              : `婚期这天太白的方位两说：《诹吉便览》《协纪辨方书》说${inPlace(tb.a)}${tb.a === '在天' ? '，不忌' : ''}；《星历考原》引旧历说${inPlace(tb.b)}，书里自己也说「未详孰是」。`)}</p>
-          </>
-        )}
+        {res && ran && (() => {
+          const tb = res.taibai;
+          const tbFang = tb.a !== '中央' && tb.a !== '在天' ? tb.a : null;
+          const [head, tail] = res.tiangou;
+          const shu = ANIMALS[ZHI.indexOf(res.zhi)];
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone="ji"
+                head={`新娘上下车面朝${res.jiao}`}
+                say={tidy(`老讲究按新娘的属相定方向：属${shu}的新娘，接亲那天上车、下车都面朝${res.jiao}。照下面几条做，图个吉利。`)}
+                rows={[
+                  ['上车、下车', <>{`面朝${res.jiao}`}<small>{tidy(`这边不方便的，面朝${res.xishen}也行（婚期这天的喜神方，老书说是吉方）`)}</small></>],
+                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}，床尾朝${dirOf(res.chuang.xiang)}`}<small>{ROOMS[res.chuang.rooms]}</small></>],
+                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>老说法叫「天狗头、尾」，新人进门、拜堂别站在、踩在这两处（从屋子正中看）</small></>],
+                  ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>这天「太白」在这边，老书说迎亲不宜迎着它</small></> : <>这天哪边都可以<small>老书说的「太白」这天不在八方，不忌</small></>],
+                ]}
+              />
+              <Todo
+                items={[
+                  tidy(`婚车停好后，提醒新娘上车、下车时面朝${res.jiao}，跟车的人也说一声。`),
+                  tidy(`布置婚房时，床头靠${dirOf(res.chuang.zuo)}边的墙。`),
+                  tidy(`拜堂、敬茶的位置，避开屋里${dirOf(head.zhi)}边、${dirOf(tail.zhi)}边。`),
+                ]}
+              />
+              <More title="这些方向是怎么定的（书上的说法）">
+                <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季（立春起算春季）。`)}</p>
+                <h4>上车、下车</h4>
+                <p>{tidy(`《诹吉便览》把属相分四组，属${shu}在「${res.group}」这一组，上轿、下轿都面向${res.jiao}，意思是背着本命的方向。现在坐车接亲，照同一个方向就是。书上又说：这一方若正碰上五鬼、死门这类不好的方位，改为面向喜神方也可以；婚期这天喜神在${res.xishen}。`)}</p>
+                <h4>婚床</h4>
+                <p>{tidy(`书上写「床坐${res.chuang.zuo}向${res.chuang.xiang}」，放在${res.chuang.rooms}。「坐」是床头靠的一边，「向」是床尾朝的一边；「堂房」是旧式院落的正房，「南房」「东房」「西房」是院子南、东、西三面的屋子。楼房里书上没有另说。`)}</p>
+                <h4>迎亲路上（太白）</h4>
+                <p>{tidy(tb.a === tb.b
+                  ? `太白是按农历日子轮方位的神煞（不是金星），婚期这天在${tb.a}，《诹吉便览》《协纪辨方书》说迎亲不宜迎着这一方走。`
+                  : `太白是按农历日子轮方位的神煞（不是金星）。婚期这天两说：《诹吉便览》《协纪辨方书》说${inPlace(tb.a)}${tb.a === '在天' ? '，不忌' : ''}；《星历考原》引旧历说${inPlace(tb.b)}，书里自己也说拿不准。上面按《协纪辨方书》。`)}</p>
+              </More>
+              <More title="天狗各个部位在哪（老说法）">
+                <p>{tidy(`天狗是旧说里的一个凶星，按春夏秋冬换方位，分七处。书上说新人进门、拜堂不要踏头（说妨公婆）、尾（说妨丈夫）两处；其余几处书上说的是生养的兆头。${res.season}季：`)}</p>
+                <div className="dj-table">
+                  <table>
+                    <caption className="sr">{res.season}季天狗各处方位</caption>
+                    <thead><tr><th>部位</th><th>方位</th><th>书上说</th></tr></thead>
+                    <tbody>
+                      {res.tiangou.map((x) => <tr key={x.part}><td>{x.part}</td><td>{dirOf(x.zhi)}<br /><small>{x.zhi}位</small></td><td>{x.note ? tidy(x.note) : '没说'}</td></tr>)}
+                    </tbody>
+                  </table>
+                </div>
+                <p>{tidy('书里有两处看不清，照原样列出：「克子」两字刻在头、尾两名之间，说的是头还是尾看不出；天狗口四季是顺着排的，其余六处都倒着排，书里没有解释。')}</p>
+              </More>
+              <Basis>{tidy('出处：《诹吉便览》《协纪辨方书》《星历考原》。都是旧时的婚俗讲究，仅作文化参考；各地习俗不同，以当地长辈的说法为准。')}</Basis>
+            </>
+          );
+        })()}
       </div>
     </div>
   );

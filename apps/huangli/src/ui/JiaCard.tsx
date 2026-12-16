@@ -105,8 +105,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
 /** 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），旁边另用中文写一遍，免得看错。 */
-export const ZhDate = ({ value, id }: { value?: string; id?: string }) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small> : null;
+/** 2026-12-16：没填时也占一行（不让下面的框跳动）；extra 接在后面，如「，属马」（不再改标签文字）。 */
+export const ZhDate = ({ value, id, extra }: { value?: string; id?: string; extra?: string }) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small alm-zhdate">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日{extra}</small> : <small id={id} className="alm-jia-small alm-zhdate" aria-hidden="true">{'\u00a0'}</small>;
 
 /** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
 /** example：日期框示例（第六轮 B-10：孩子用孩子的年份，不用大人的 1968）。 */
@@ -289,14 +290,13 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
   const ask = tz === undefined && overseas();
   return (
     <label>
-      <span>{hint(`${who}的出生地（${ask ? '在海外请选；在中国大陆出生的选「中国大陆」' : '选填；出生时刻照出生地的钟点填，选了出生地 App 会自己换算'}）`)}</span>
+      <span>{hint(`${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，App 自己换算）`)}</span>
       <select aria-label={`${who}的出生地`} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
-      {/* 第五轮 B-41：换算后直接说属什么 */}
-      {tz && bd && bt && <small className="alm-jia-small">换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</small>}
-      {tz && !time && <small className="alm-jia-small">再填出生时刻，才会换算（只有生日在立春前后的才影响生肖）。</small>}
+      {/* 第五轮 B-41：换算后直接说属什么。这一行固定占位，选出生地、填时刻时下面的框不跳 */}
+      <small className="alm-jia-small alm-zhdate">{tz && bd && bt ? <>换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</> : tz && !time ? '再填出生时刻，才会换算。' : '\u00a0'}</small>
     </label>
   );
 }

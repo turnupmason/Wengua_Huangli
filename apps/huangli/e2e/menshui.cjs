@@ -1,5 +1,5 @@
 // 端到端：推算「大门与水路方位」（2026-12-15 选风水）。二十四个朝向 × 不选来龙／选来龙各算一遍（另有一遍选兼向），
-// 结果里要有黄泉、辅星卦八行、八煞、五鬼运财四段；不露代码残留（$、undefined、NaN、null、[object、{}）；390 宽不横向溢出。
+// 结果里要有结论（不开门放水、八煞、来水）、平面图、五鬼运财、辅星卦八行（收起的几段展开后读）；选朝向前后表单不跳；不露代码残留（$、undefined、NaN、null、[object、{}）；390 宽不横向溢出。
 // 用法：node e2e/menshui.cjs http://127.0.0.1:5180（会员模式开发服务器）；有问题退出码 1。需要 Playwright。
 const { chromium } = require('playwright');
 const [BASE = 'http://127.0.0.1:5180'] = process.argv.slice(2);
@@ -16,20 +16,28 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
   await page.goto(U);
   const shan = page.getByLabel('房子大门朝向');
   await shan.waitFor();
+  // 2026-12-16：兼向一栏一直在（没选朝向时灰掉），选了朝向下面不往下跳
+  const longY = async () => (await page.getByLabel(/来龙，可空/).boundingBox()).y;
+  const y0 = await longY();
+  await shan.selectOption(SH[0]);
+  if (Math.abs((await longY()) - y0) > 1) bad.push('选了朝向，下面的「来龙」一栏移动了');
   for (const s of SH) for (const long of ['', SH[(SH.indexOf(s) + 5) % 24]]) {
     await shan.selectOption(s);
     if (long === '') await page.getByLabel(/兼向，可空/).selectOption({ index: 1 });
     await page.getByLabel(/来龙，可空/).selectOption(long);
     await page.getByRole('button', { name: '看方位' }).click();
     const box = page.locator('.dj-result');
-    await box.getByText('各方来水吉凶').waitFor();
+    await box.locator('.dj-ans').waitFor();
+    await box.evaluate((el) => el.querySelectorAll('details').forEach((d) => (d.open = true)));
     const t = await box.innerText();
     const rows = await box.locator('tbody tr').count();
     const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     n += 1;
     const tag = `坐${s}${long ? ` 来龙${long}` : ''}`;
     if (!t.includes(`坐${s}山、向`)) bad.push(`${tag}：结果不是这个朝向`);
-    for (const h of ['开门、放水要避开的方位', '各方来水吉凶', '八煞方', '五鬼运财']) if (!t.includes(h)) bad.push(`${tag}：缺「${h}」`);
+    for (const h of ['不开门放水', '不宜来水', '水从哪来好', '屋里各个方位', '五鬼运财：老书里的招财开门法', '八个方向来水的吉凶', '八煞的几种说法']) if (!t.includes(h)) bad.push(`${tag}：缺「${h}」`);
+    for (const k of ['不开门放水', '不宜来水', '水从哪来好']) if (!new RegExp(`\n${k}\n[^\n]+`).test(t)) bad.push(`${tag}：「${k}」是空的`);
+    if (!t.includes(long ? (t.includes('成。来龙') ? '成。来龙' : '不成。来龙') : '没选来龙')) bad.push(`${tag}：五鬼运财没说成不成`);
     if (long === '' && !t.includes('兼向')) bad.push(`${tag}：选了兼向却没有兼向一段`);
     if (rows !== 8) bad.push(`${tag}：辅星卦 ${rows} 行`);
     if (LEAK.test(t)) bad.push(`${tag}：露出「${t.match(LEAK)[0]}」`);

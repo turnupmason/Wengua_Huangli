@@ -24,7 +24,7 @@ const LEAK = /(?<!US)\$|undefined|NaN|\bnull\b|\[object|[{}]/;
       const v = await sel.inputValue();
       if (v === '') { const n = await sel.locator('option').count(); if (n > 1) await sel.selectOption({ index: 1 }); }
     }
-    for (const inp of await page.locator('form.pro-form input[type=text]').all()) if (!(await inp.inputValue())) await inp.fill('张');
+    for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]):not([inputmode=numeric])), form.pro-form textarea').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill((await inp.evaluate((e) => e.tagName)) === 'TEXTAREA' ? '梦见下雨' : '张');
     for (const inp of await page.locator('form.pro-form input[type=date]').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01');
     await run.click();
     await page.waitForTimeout(2500);

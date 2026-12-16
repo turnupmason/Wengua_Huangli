@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-16 · 推算结果改版与表单不跳（claude/tuisuan-ux，基于主线 be92b4e）
+- PR #27 已合（be92b4e）。官网 Wengua_Meihua PR #19（`/huangli/` 转黄历 Worker）仍等创始人同意合并。
+- 15 项推算按 `answer.tsx` 统一版式重做；以后新加推算照这个顺序：Answer → Todo → 至多一张图表 → More → Basis；表单里不许按条件出现或消失的栏和说明。
+- 待创始人过目：小六壬各宫、宿曜每天的白话是按原话改写；动工月历「好」很少（书上有一点要留意的都不算好），所以结论指最近的「平」。
+- 已知小处：宿曜、神诞的「公历／农历」切换换成农历时表单会变高（是切换输入方式，不算选项跳动）。
+- iOS：App 用同一套网页代码，要重新 `build:app`、`cap sync`、出新版本提交审核才到用户手上。
+
 ## 2026-12-16 · 介绍页搬回本仓库出（claude/huangli-intro，基于主线 ec7460a）
 - PR #26 已合（ec7460a），线上 App `index-BWmM_7YH.js` 与本地按主线构建一致。
 - 介绍页 `/huangli/` 改由黄历 Worker 的 `dist/intro/` 出；上线顺序：先合本仓库（黄历 Worker 有了 `/intro/`，可经 `/huangli/app/intro/` 核对），再合原仓库分支 `claude/huangli-intro-forward`（worker.js 转发、删 `site/public/huangli/`）。反过来会让 `/huangli/` 打不开。

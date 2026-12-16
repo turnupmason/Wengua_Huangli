@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bamen, chuxing, facing, hexian, kongming, riyou, shiFang, shiSay, taibai } from '../src/domain/chuxing';
+import { MEN_JI, bamen, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, hexian, kongming, riyou, shiFang, shiSay, taibai } from '../src/domain/chuxing';
 import { JIAZI } from '../src/domain/ganzhi';
 
 describe('出行看日子', () => {
@@ -80,5 +80,27 @@ describe('出行看日子', () => {
     const f = facing(chuxing('2026-12-09'), '正东');
     expect(f.join('|')).toMatch(/鹤神.*\|太白.*\|.*死门/);
     for (const d of ['2026-01-01', '2026-06-21', '2027-02-06']) for (const t of facing(chuxing(d), '西南')) expect(t).not.toMatch(/undefined|NaN|null|\{|\}/);
+  });
+});
+
+describe('出行看日子：页面结论', () => {
+  it('黄沙日一条就不宜；结论只取宜、平、不宜', () => {
+    for (let k = 0; k < 400; k++) {
+      const d = new Date(Date.UTC(2026, 0, 1 + k)).toISOString().slice(0, 10);
+      const r = chuxing(d);
+      const { v, good, bad } = dayVerdict(r);
+      if (r.huangsha) expect(v).toBe('不宜');
+      else expect(v).toBe(good.length - bad.length >= 2 ? '宜' : good.length - bad.length <= -2 ? '不宜' : '平');
+      const b = bestFang(r);
+      if (b) expect(fangTag(r, b).v).toBe('宜');
+      // 凶门的方向一定不宜
+      for (const x of r.bamen) if (!MEN_JI.has(x.men)) expect(fangTag(r, x.fang).v).toBe('不宜');
+    }
+  });
+  it('填了时辰，那个时辰忌的方向不宜；子时往西南吉', () => {
+    const r = chuxing('2026-05-01', '子');
+    expect(fangTag(r, '东北').v).toBe('不宜');
+    expect(goodHours('西南')).toContain('子');
+    expect(goodHours('东北')).not.toContain('子');
   });
 });

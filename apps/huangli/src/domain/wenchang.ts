@@ -69,3 +69,19 @@ export function wenchang(yearGz: string, today: string, exam?: string): Wenchang
 }
 /** 全部书提到的文昌支（去重，按子丑寅…排）。 */
 export const allZhis = (w: Wenchang) => ZHI.split('').filter((z) => w.wenchang.some((x) => x.zhis.includes(z)));
+
+/** 各书说法里，支持人数最多的文昌支（同票取前一个）。给小白的结论用；其余说法在「各书怎么说」里并列。 */
+export function mainZhi(w: Wenchang): { zhi: string; books: string[]; others: { zhi: string; books: string[] }[] } {
+  const tally = allZhis(w).map((z) => ({ zhi: z, books: w.wenchang.filter((x) => x.zhis.includes(z)).flatMap((x) => x.books) }));
+  tally.sort((a, b) => b.books.length - a.books.length);
+  return { ...tally[0], others: tally.slice(1) };
+}
+
+/** from 起（含当天）往后，日支为 zhi 的 n 个日子（YYYY-MM-DD）。 */
+export function nextZhiDays(zhi: string, from: string, n = 3): string[] {
+  const [y, m, d] = from.split('-').map(Number);
+  let s = Solar.fromYmd(y, m, d);
+  const out: string[] = [];
+  for (let i = 0; i < 12 * n + 12 && out.length < n; i++, s = s.next(1)) if (s.getLunar().getDayZhi() === zhi) out.push(s.toYmd());
+  return out;
+}
