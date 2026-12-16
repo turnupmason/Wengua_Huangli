@@ -1,0 +1,197 @@
+/**
+ * 推算工具共用的部件（2026-12-15 从 Tools.tsx 拆出，新工具各自一个文件时共用）：试用记账、输入框、结果区、错话、解释一节。
+ */
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { openAccount } from '../AccountSheet';
+import { tidy } from '../tidy';
+import { MAX_DAY, MIN_DAY } from '../../domain/almanacShared';
+import { normTime } from '../../services/jia';
+
+export const pad = (n: number) => String(n).padStart(2, '0');
+export function nowParts() {
+  const d = new Date();
+  return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+}
+/** 时刻框的值能不能用（第七轮 K19，k8：不认 time 控件的浏览器里能填「9点」，排时辰时报错整页变空）；不能用的按没填算。 */
+export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
+/** 时刻框填了看不懂的字时，在框下提示一句。 */
+export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">时刻「{t}」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。</p> : null);
+export const split = (date: string, time: string) => {
+  const [y, m, d] = date.split('-').map(Number);
+  const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
+  return { y, m, d, hh, mm };
+};
+export const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 寅: '3–5 点', 卯: '5–7 点', 辰: '7–9 点', 巳: '9–11 点', 午: '11–13 点', 未: '13–15 点', 申: '15–17 点', 酉: '17–19 点', 戌: '19–21 点', 亥: '21–23 点' };
+export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+
+/**
+ * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>），用过后「测算」换成开通的一句；
+ * saved 是上次试用的输入：回来时按它重算一次，只给看。
+ */
+export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string };
+export const TrialCtx = createContext<Trial | null>(null);
+/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）。 */
+export function Spend({ input }: { input: unknown }) {
+  const t = useContext(TrialCtx);
+  useEffect(() => {
+    if (t && !t.spent) t.spend(input);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+/** 上次试用的输入（用作输入框的初值）。 */
+export const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
+// 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
+export const drafts = new Map<string, { value: unknown; scope: string }>();
+if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => drafts.clear());
+export function useDraft<T>(id: string, initial: T, scope = '') {
+  const trial = useContext(TrialCtx);
+  const [value, setValue] = useState<T>(() => {
+    const draft = drafts.get(id);
+    return trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
+  });
+  const update = (v: T) => {
+    if (!trial?.spent) drafts.set(id, { value: v, scope });
+    setValue(v);
+  };
+  return [value, update] as const;
+}
+/** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。 */
+export function useReplay(run: () => void) {
+  const saved = useSaved();
+  useEffect(() => {
+    if (saved !== undefined) run();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** 输入区 + 「测算」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。 */
+export function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测算' }: { title: string; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string }) {
+  const trial = useContext(TrialCtx);
+  const used = !!trial?.spent;
+  return (
+    <section className="pro-card">
+      {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
+      <h2 className="dj-h">{title}</h2>
+      {/* fix16 E-15：免费用过、输入已锁，不再教「改一下日期再点测算」 */}
+      {lead && !used && <div className="dj-howto">{lead}</div>}
+      <form
+        className="pro-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!used && !busy) onRun();
+        }}
+      >
+        {/* 第六轮 I-02：用过免费试用后输入框锁住（留着那次填的），免得改了日子、下面还是上次的结果 */}
+        <fieldset className="dj-lockset" disabled={used || busy}>{children}</fieldset>
+        {trial && !used && <p className="dj-lead pro-wide" role="note">{trial.note}</p>}
+        {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
+        {used ? (
+          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
+        ) : (
+          <div className="dj-run pro-wide">
+            <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
+            {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
+            {/* 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了 */}
+            {busy && <span role="status">第一次要几秒，请稍候</span>}
+          </div>
+        )}
+      </form>
+      {note && <p className="pro-why">{typeof note === 'string' ? tidy(note) : note}</p>}
+    </section>
+  );
+}
+
+/**
+ * 出结果后滚到结果、把焦点移过去（读屏从结果开头念），另用一句隐藏的 aria-live 播报（第三轮试用 n1 m4 y4：点了没反应）。
+ * key 变了（新结果）才动；返回给结果外框用的 ref。
+ */
+export function useReveal(key: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  // 第一次免费提交后表单会收起试用说明，布局稳定后按新位置定位。
+  const spent = useContext(TrialCtx)?.spent;
+  useEffect(() => {
+    const el = ref.current;
+    if (!key || !el) return;
+    // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
+    const frame = requestAnimationFrame(() => {
+      const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
+      el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
+      el.focus({ preventScroll: true });
+      // 表单收起、软键盘退出时，避免 WebKit 的平滑滚动停在旧位置。
+      el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [key, spent]);
+  return ref;
+}
+/** 读屏播报的一句（看不见）。 */
+export const Live = ({ say }: { say: string }) => <p className="sr" aria-live="polite">{say}</p>;
+
+/**
+ * 哪一栏填得不对（2026-12-14 交互自查：错话原来写在下面的结果区，页面滚走，也不说是男方还是女方）：
+ * fail(栏, 话) 记下；<Bad at={at(栏)}> 包住那一栏，话写在栏下、点名是哪一栏，标 aria-invalid，焦点移到这一栏。
+ */
+export type BadAt = { k: string; msg: string; n: number } | null;
+export function useBad() {
+  const [bad, setBad] = useState<BadAt>(null);
+  return {
+    bad,
+    fail: (k: string, msg: string) => setBad((b) => ({ k, msg, n: (b?.n ?? 0) + 1 })),
+    ok: () => setBad(null),
+    at: (k: string) => (bad?.k === k ? bad : undefined),
+  };
+}
+export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
+  const id = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // BirthInput 等现成的栏不收 aria 属性，直接标在里面的输入框上
+    const el = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
+    if (!el) return;
+    const ids = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
+    if (at) {
+      el.setAttribute('aria-invalid', 'true');
+      ids.push(id);
+    } else el.removeAttribute('aria-invalid');
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+    if (at) {
+      // iPhone 上程序聚焦下拉框、日期时间框会直接弹出选择轮，盖住下面这句错话（2026-12-14 模拟器核对）：触屏上这几种只翻过去、标红，不聚焦
+      const pops = el instanceof HTMLSelectElement || /^(date|time|datetime-local|month)$/.test((el as HTMLInputElement).type ?? '');
+      if (!(pops && window.matchMedia?.('(pointer: coarse)').matches)) el.focus({ preventScroll: true });
+      el.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    }
+  }, [at?.msg, at?.n, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div ref={ref} className="dj-field">
+      {children}
+      {at && <p id={id} className="dj-lead pro-wide is-error dj-field-err" role="alert">{tidy(at.msg)}</p>}
+    </div>
+  );
+}
+/** 1901-01-01 起：生日、过世的日子、古书论日在本机算，lunar-javascript 从这天起都算得了；选日子的资料从 MIN_DAY 起。 */
+export const RANGE_SAY = '1901 到 2099 年间的日子';
+export const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))} 年 ${Number(MIN_DAY.slice(5, 7))} 月 ${Number(MIN_DAY.slice(8))} 日到 ${Number(MAX_DAY.slice(0, 4))} 年 ${Number(MAX_DAY.slice(5, 7))} 月 ${Number(MAX_DAY.slice(8))} 日`;
+
+/** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */
+export function Explain({ title, children, fold }: { title: string; children: ReactNode; fold?: boolean }) {
+  if (fold)
+    return (
+      <details className="pro-card dj-explain dj-fold">
+        <summary>{title}</summary>
+        {children}
+      </details>
+    );
+  return (
+    <section className="pro-card dj-explain">
+      <h2 className="dj-h">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+
+/** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
+export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{children}</small>;
+export const CHAO_HINT = '站在大门口往外看，门对着哪个方向就选哪个（可用手机指南针量）。括号里是古书的叫法：门朝南，房子背靠北，叫「坐子山」。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';

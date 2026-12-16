@@ -21,6 +21,9 @@
 .dj-tools a { display: grid; gap: 4px; min-height: 72px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); text-decoration: none; }
 .dj-tools b { font: 600 var(--fs-lg) var(--hd); }
 .dj-tools small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+/* 2026-12-15 推算首页分组：组标题占满一行，组与组之间空开 */
+.dj-tools-h { grid-column: 1 / -1; margin: 0; }
+.dj-tools + .dj-tools { margin-top: 18px; }
 
 /* 书目首页：门类跳转、按事导读 */
 .dj-jump { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -47,7 +50,8 @@
 .dj-guide small { display: block; margin-top: -2px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.05em; }
 .dj-field h2 small { font: var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-3); }
-.dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+/* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
+.dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 var(--fs-lg) var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
@@ -231,6 +235,7 @@
 .dj-tool select, .dj-tool input { width: 100%; min-width: 0; max-width: 100%; }
 .dj-tool .pro-check input { width: 20px; }
 .dj-by { font: var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-books .dj-by { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
 .dj-intro { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 8px 12px; margin: 0; font: var(--fs-md)/1.75 var(--sn); }
 .dj-intro dt { color: var(--mo-3); font-size: var(--fs-sm); }
 .dj-intro dd { margin: 0; color: var(--mo); overflow-wrap: anywhere; }
@@ -351,11 +356,6 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-warn { color: var(--xiong); font-weight: 600; }
 /* 出处行的「仅作文化参考」「不作医疗建议」：灰色小字，不用红胶囊（AI 用户 n4：像报错） */
 .dj-prov .dj-warn { padding: 0; border: 0; color: var(--mo-3); font-weight: 400; }
-.dj-zx-best { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
-.dj-zx-best li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ji); background: var(--leaf); }
-.dj-zx-best b { font: 600 var(--fs-lg) var(--sn); color: var(--mo); }
-.dj-zx-best .dj-zx-rank { font: 600 var(--fs-md) var(--sn); color: var(--ji); }
-.dj-zx-best span:last-child { flex-basis: 100%; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); }
 .dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }
@@ -426,11 +426,11 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 :lang(zh-Hans) .qm-yue { display: none; }
 .qm-pz .qm-yue { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); margin: 0; }
 /* 第四轮 J-18：手机上书目摘要只露两行，首页不至于 7000 多像素长（点进书看全文介绍） */
-@media (max-width: 600px) { .dj-books span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } }
+@media (max-width: 600px) { .dj-books a > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } }
 /* 第五轮 J-11：吉日表里的干支点了看下一个这天的黄历；J-03：门类里其余的书点开再列 */
 .dj-md a.dj-gzday { white-space: nowrap; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 .dj-more-books { margin: 8px 0 0; }
-.dj-count { color: var(--mo-2); }
+.dj-hun-count { color: var(--mo-2); }
 
 /* 只固定正文表格的短行名，长行名折行，留出右侧数据的位置。 */
 @media screen {
@@ -499,3 +499,25 @@ details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-field-err { margin: 4px 0 0; color: var(--xiong); }
 .dj-fold-end { margin: 12px 0 0; text-align: center; }
 .dj-theme-bar { margin: 0 0 8px; padding-inline: 4px; }
+
+/* 2026-12-15 推算工具页顶上的介绍卡（干什么用、怎么用、得到什么、结果里的词） */
+.dj-tintro { display: grid; gap: 10px; margin-top: 8px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--rule); background: var(--card); }
+.dj-tintro-use { margin: 0; font: 500 var(--fs-md)/1.7 var(--sn); color: var(--mo); }
+.dj-tintro-more[open] > summary { margin-bottom: 4px; }
+.dj-tintro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.dj-tintro-h { margin: 0 0 4px; font: 600 var(--fs-md) var(--hd); color: var(--zhu); }
+.dj-tintro ol, .dj-tintro ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
+.dj-tintro-more > summary, .dj-tintro-read summary { cursor: pointer; display: list-item; padding: 11px 0; font: 600 var(--fs-sm) var(--sn); color: var(--zhu); }
+.dj-tintro-read dl { margin: 4px 0 0; display: grid; gap: 8px; }
+.dj-tintro-read dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
+.dj-tintro-read dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.dj-tintro-foot { margin: 0; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+@media print { .dj-tintro { display: none; } }
+/* 小白通读第三轮：说明段末不剩一两个字单独一行 */
+.dj-page :is(.pro-intro, .dj-note) { text-wrap: pretty; }
+/* 书的介绍：两栏时名目与内容对齐同一行（dd + dt 的上边距只给手机单栏用）；干支说明与上面隔开、一行不太长 */
+@media (min-width: 521px) {
+  .app .dj-page .dj-intro { align-items: baseline; }
+  .app .dj-page .dj-intro dd + dt { margin-top: 0; }
+}
+.app .dj-summary p.dj-lead { margin-top: 14px; max-width: 46em; }

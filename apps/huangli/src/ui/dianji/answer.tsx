@@ -1,0 +1,129 @@
+/**
+ * 推算结果统一的几块（创始人 2026-12-16「排版很乱、东西特别多，不知道看什么；小白要看得懂用得懂」）。
+ * 每个推算的结果都按这个次序：
+ *   1. Answer：一句话结论（大字）＋一两句白话＋三五行要点（左边是什么，右边是结果）
+ *   2. Todo：「可以这样用」，两三条能照着做的事
+ *   3. 需要时一张 TagTable（宜／不宜带颜色标签）
+ *   4. More：各书说法、推算过程、依据——默认收起
+ *   5. Basis：出处小字
+ * 不要在结果里堆术语段落；术语只在 More 里出现，并且当场说白话。
+ */
+import type { CSSProperties, ReactNode } from 'react';
+
+export type Tone = 'ji' | 'xiong' | 'ping';
+
+/** 宜／不宜、吉／凶的小标签：带底色，一眼分得出。 */
+export const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`dj-t2 is-${tone}`}>{children}</span>;
+
+/** 结论卡。head：一句话结论；say：一两句白话；rows：要点 [名目, 结果]；tone：整体偏吉偏凶（左边色条）。 */
+export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: ReactNode; rows?: [ReactNode, ReactNode][]; tone?: Tone }) {
+  return (
+    <section className={`dj-ans${tone ? ` is-${tone}` : ''}`}>
+      <p className="dj-ans-head">{typeof head === 'string' ? phrases(head) : Array.isArray(head) ? head.map((h, i) => (typeof h === 'string' ? <span key={i}>{phrases(h)}</span> : h)) : head}</p>
+      {say && <p className="dj-ans-say">{say}</p>}
+      {rows && rows.length > 0 && (
+        <dl className="dj-ans-rows">
+          {rows.map(([k, v], i) => (
+            <div key={i}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  );
+}
+
+/** 「可以这样用」：两三条照着做的事。 */
+export function Todo({ items, title = '可以这样用' }: { items: ReactNode[]; title?: string }) {
+  if (!items.length) return null;
+  return (
+    <section className="dj-todo">
+      <h3>{title}</h3>
+      <ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+    </section>
+  );
+}
+
+/** 一列标签＋说明的表：方位、时辰、日子逐行，左边宜／不宜标签。 */
+export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode }[]; caption?: string; className?: string }) {
+  // 标签列按这张表里最长的标签定宽（只有「吉」「平」一个字时不留一大片空）
+  const w = Math.max(...rows.map((r) => r.tag.length), 1);
+  return (
+    <ul className={`dj-tt${className ? ` ${className}` : ''}`} aria-label={caption} style={{ '--tagw': `${w + 1.4}em` } as CSSProperties}>
+      {rows.map((r, i) => (
+        <li key={i}>
+          <Tag tone={r.tone}>{r.tag}</Tag>
+          <span>
+            <b>{r.main}</b>
+            {r.sub && <small>{r.sub}</small>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 收起的一段（各书说法、推算过程、依据）。打印时展开。 */
+export function More({ title, children, open }: { title: string; children: ReactNode; open?: boolean }) {
+  return (
+    <details className="dj-more2 dj-print-open" open={open}>
+      <summary>{title}</summary>
+      <div className="dj-more2-body">{children}</div>
+    </details>
+  );
+}
+
+/** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
+export function phrases(t: string): ReactNode[] {
+  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{p}</span>);
+}
+
+/** 出处、仅作参考等小字。 */
+export const Basis = ({ children }: { children: ReactNode }) => <p className="dj-basis">{children}</p>;
+
+/** 宫：八方各三山（罗盘次序），上北下南、左西右东画成九宫格时用。 */
+export const GONG8: [string, string, string][] = [
+  ['西北', '戌乾亥', 'nw'], ['北', '壬子癸', 'n'], ['东北', '丑艮寅', 'ne'],
+  ['西', '庚酉辛', 'w'], ['', '', 'c'], ['东', '甲卯乙', 'e'],
+  ['西南', '未坤申', 'sw'], ['南', '丙午丁', 's'], ['东南', '辰巽巳', 'se'],
+];
+
+/**
+ * 房子平面九宫格（上北下南、左西右东；站在房子正中看）。每格三行，是这一方的三个细方位（罗盘上的三个字）。
+ * spot(c)：这个细方位的标签与色；center：正中那格写什么。
+ */
+export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c: string) => { tone: Tone; tag: string } | undefined; center?: ReactNode; caption: string }) {
+  return (
+    <figure className="dj-plan9">
+      <div className="dj-plan9-grid" role="table" aria-label={caption}>
+        {GONG8.map(([name, cs, k]) =>
+          k === 'c' ? (
+            <div key={k} className="dj-plan9-c" role="row"><span role="cell">{center}</span></div>
+          ) : (
+            <div key={k} role="row" aria-label={name}>
+              <b role="rowheader">{name}</b>
+              {[...cs].map((c, i) => {
+                const v = spot(c);
+                const pos = i === 1 ? '正' : sideOf(name, i);
+                return (
+                  <span key={c} role="cell" className={v ? `is-${v.tone}` : ''}>
+                    <i>{pos}</i>
+                    {v ? <Tag tone={v.tone}>{v.tag}</Tag> : <em>—</em>}
+                  </span>
+                );
+              })}
+            </div>
+          ),
+        )}
+      </div>
+      <figcaption>{caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的偏一边、正中、偏另一边。</figcaption>
+    </figure>
+  );
+}
+/** 三山的左右：按罗盘顺时针，第一个偏逆时针一侧，第三个偏顺时针一侧。 */
+function sideOf(name: string, i: number): string {
+  const SIDE: Record<string, [string, string]> = { 北: ['偏西', '偏东'], 东北: ['偏北', '偏东'], 东: ['偏北', '偏南'], 东南: ['偏东', '偏南'], 南: ['偏东', '偏西'], 西南: ['偏南', '偏西'], 西: ['偏南', '偏北'], 西北: ['偏西', '偏北'] };
+  return SIDE[name][i === 0 ? 0 : 1];
+}

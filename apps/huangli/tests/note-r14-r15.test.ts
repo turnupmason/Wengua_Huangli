@@ -11,7 +11,14 @@ describe('伐木季节加注（R14）', () => {
     expect(dayFacts('2027-03-10').monthZhi).toBe('卯');
     expect(judge('famu', '2027-03-10').cautions.join()).toContain('伐木宜立冬后、立春前');
     expect(judge('famu', '2027-01-20').cautions.join()).not.toContain('立冬后');
-    expect(judge('famu', '2027-12-20').cautions.join()).not.toContain('立冬后');
+    expect(judge('famu', '2027-12-20').cautions.join()).not.toContain('伐木宜立冬后');
+  });
+  it('《四民月令》只在正月至六月说不可伐；七至九月不引；十一月说「伐竹木」（2026-12-15 改正）', () => {
+    const at = (z: string) => days2027.find((d) => dayFacts(d).monthZhi === z)!;
+    expect(judge('famu', at('未')).cautions.join()).toContain('《四民月令》：正月至六月不可伐竹木');
+    for (const z of ['申', '酉', '戌']) expect(judge('famu', at(z)).cautions.join()).not.toContain('四民月令');
+    expect(judge('famu', '2027-12-20').cautions.join()).toContain('《四民月令》十一月「伐竹木」');
+    expect(judge('famu', '2027-01-20').cautions.join()).not.toContain('四民月令');
   });
   it('戌月有、亥月（立冬后）没有', () => {
     const xu = days2027.find((d) => dayFacts(d).monthZhi === '戌')!;

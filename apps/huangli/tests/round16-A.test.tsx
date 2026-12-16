@@ -148,8 +148,8 @@ describe('A05：宜栏下一件事只说一遍、件数一致', () => {
     const r = await page('2026-12-11', { jia: LIANG });
     await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/按「我们俩」另算/), { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
-    await waitFor(() => expect(txt(r, '.leaf-yiji .is-yi')).toMatch(/等 \d+ 项这天不到「次吉」/), { timeout: 5000 });
-    const yi = txt(r, '.leaf-yiji .is-yi');
+    await waitFor(() => expect(txt(r, '.leaf-yiji .leaf-tier-note')).toMatch(/等 \d+ 项这天不到「次吉」/), { timeout: 5000 });
+    const yi = txt(r, '.leaf-yiji .leaf-tier-note');
     const n = /等 (\d+) 项这天不到「次吉」/.exec(yi);
     expect(n).not.toBeNull();
     expect(yi).not.toMatch(/上面宜栏里，/);

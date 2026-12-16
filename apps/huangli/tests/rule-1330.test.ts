@@ -113,14 +113,14 @@ describe('白话（家庭版不出「坐山」「吊」「某宫」）', () => {
     for (const d of days2027.filter((_, i) => i % 2 === 0)) for (const shan of ['子', '坤', '卯', '乾', '午'])
       for (const ev of ['xiuzao', 'anzang'] as const) {
         const x = xiangzhuOf(d, ev, dayFacts(d), ev === 'anzang' ? { fen: shan, wang: '庚午' } : { shan, gz: '庚午' });
-        for (const n of [...x.minor, ...x.notes].filter((t) => /^(本命座|紫白到坐山|真禄到山|坐山所喜|坐山忌日|坐山另有\S+（《地理正义)/.test(t))) {
+        for (const n of [...x.minor, ...x.notes].filter((t) => /^(本命座|紫白到坐山|真禄马贵人到山向|坐山所喜|坐山忌日|坐山另有\S+（《地理正义)/.test(t))) {
           seen.add(n.slice(0, 4));
           expect(plainXz(n), n).not.toMatch(/坐山|吊到|[坎离震巽乾兑艮坤]宫|地理正义/);
         }
       }
-    expect([...seen].sort()).toEqual(['本命座（', '坐山另有', '坐山忌日', '坐山所喜', '紫白到坐'].sort());
-    // 真禄到山少见，用书例那天（辛酉命作壬山，2031 年三月壬辰）
-    const zl = xiangzhuOf('2031-04-20', 'xiuzao', dayFacts('2031-04-20'), { shan: '壬', gz: '辛酉' }).notes.find((t) => t.startsWith('真禄到山'))!;
-    expect(plainXz(zl)).toMatch(/^这个月当家人出生年的「真禄」到房子坐的那一方/);
+    expect([...seen].sort()).toEqual(['本命座（', '坐山另有', '坐山忌日', '坐山所喜', '紫白到坐', '真禄马贵'].sort()); // 1.35.0 真禄马贵人按宫算、年月山向都看，不再少见
+    // 书例那天（辛酉命作壬山，2031 年三月壬辰）
+    const zl = xiangzhuOf('2031-04-20', 'xiuzao', dayFacts('2031-04-20'), { shan: '壬', gz: '辛酉' }).notes.find((t) => t.startsWith('真禄马贵人到山向'))!;
+    expect(plainXz(zl)).toMatch(/^当家人出生年的「真禄」.*这个月飞到房子坐的那一方/);
   });
 });

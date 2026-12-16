@@ -2,13 +2,12 @@
  * 规则集 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的每条同级排后、两条以上降一等；说吉的排前；纯说明不进结论。
  */
 import { describe, expect, it } from 'vitest';
-import { RULESET, TIERS, TIP_DOWN, tipKind, tipName, tipSay, tipOnly } from '../src/domain/almanacShared';
+import { TIERS, TIP_DOWN, tipKind, tipName, tipSay, tipOnly } from '../src/domain/almanacShared';
 import { eventMonth, judgeAs } from '../server/almanac';
 import { beforeJieOf } from '../server/zonghe';
 import { dayFacts, jieInHours, judge, oldMonthFacts } from '../server/yuxiaji';
 import { tierTrace } from '../src/domain/plain';
 
-it('规则集版本 1.34.0', () => expect(RULESET.version).toBe('1.34.0'));
 
 describe('认法', () => {
   it('说忌、说吉、纯说明、不是只提醒的', () => {

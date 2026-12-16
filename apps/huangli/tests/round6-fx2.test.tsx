@@ -133,7 +133,7 @@ describe('E-11、u2：全站分享图先出预览；下载不说「已保存」'
     render(<SharePreview />);
     showPreview(new File(['x'], 'a.png', { type: 'image/png' }));
     fireEvent.click(await screen.findByRole('button', { name: '保存图片' }));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/已交给浏览器下载/));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/图片已存到「下载」里/));
     expect(document.body.textContent).not.toContain('已保存');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => { throw new Error('blocked'); }, revokeObjectURL: () => {} }));
     fireEvent.click(screen.getByRole('button', { name: '保存图片' }));

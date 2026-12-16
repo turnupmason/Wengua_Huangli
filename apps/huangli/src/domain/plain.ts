@@ -139,9 +139,9 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
   const ok = SMALL.filter(([id]) => tiers?.[id] && !bad.some(([b]) => b === id) && !night.some(([n]) => n === id));
   const L = (xs: [EventId, string][]) => xs.map(([, l]) => l).join('、');
   const nightSay = night.length ? `${L(night)}白天没有能用的时辰` : '';
-  const tail = [...bad, ...night].some(([id]) => id === 'qiuyi') ? '；就医勿延误' : bad.length || night.length ? '，不急的改天' : '';
+  const tail = [...bad, ...night].some(([id]) => id === 'qiuyi') ? '；有病照常看医生' : bad.length || night.length ? '，不急的改天' : '';
   // 第十轮回归 iOS（iPhone 17 冬至 12/22 宜第一行掉出首屏 9px）：四件全不宜时一句说完，只点明不是因为月忌
-  if (o.yueji && bad.length === SMALL.length) return '小事也都不宜（另有原因，不是月忌）；就医勿延误';
+  if (o.yueji && bad.length === SMALL.length) return '小事也都不宜（另有原因，不是月忌）；有病照常看医生';
   if (o.yueji) {
     const ex = (xs: [EventId, string][]) => xs.filter(([id]) => YUEJI_SMALL.has(id));
     const eb = ex(bad);
@@ -158,7 +158,7 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
   }
   if (!bad.length && !night.length) return '小事、日常出门照常';
   // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
-  if (bad.length === SMALL.length) return '小事也都不宜；就医勿延误';
+  if (bad.length === SMALL.length) return '小事也都不宜；有病照常看医生';
   return [ok.length ? `${L(ok)}照常` : '', nightSay, bad.length ? `${L(bad)}这天也不宜` : ''].filter(Boolean).join('；') + tail;
 };
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
@@ -195,12 +195,12 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   // 第六轮 H-29、A-20：黄道日只宜一两件、忌一大串，不说「吉利的一天」
   if (huang && yi.length && fewYi(yi, ji)) {
     const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
-    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；就医勿延误' : ''}` : ''}。`, good: false };
+    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；有病照常看医生' : ''}` : ''}。`, good: false };
   }
   // 第七轮 J4：吉利的一天里理发、洗澡、看病、考试有不宜的（如 2027 年春节），跟一句，不和常看的「凶」打架；等级不改
   if (huang && yi.length) {
     const off = smallOff(tiers, o);
-    return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜${off.includes('看病') ? '；就医勿延误' : ''}` : ''}。`, good: true };
+    return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜${off.includes('看病') ? '；有病照常看医生' : ''}` : ''}。`, good: true };
   }
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
@@ -208,7 +208,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   if (yi0.length) {
     // 宜少忌多的（第六轮 H-29、A-20）照旧点出都忌的几件
     const bad = fewYi(yi0, ji) ? yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel) : [];
-    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}${yi0.length > 2 ? '宜栏里列的这些事，按各件事合看都不太合适' : `宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}按这件事合看也不算吉`}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；就医勿延误' : ''}` : '，大事另挑日子'}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
+    return { text: `总的来说：${huang ? `${day}虽是黄道日，但` : ''}${yi0.length > 2 ? '宜栏里列的这些事，按各件事合看都不太合适' : `宜的事少，宜栏里的${yi0.length > 1 ? '几件' : '那一件'}按这件事合看也不算吉`}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；有病照常看医生' : ''}` : '，大事另挑日子'}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
   }
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」
@@ -377,7 +377,9 @@ function yearOfZhi(w: string, now: Date): string {
   // 立春（约 2 月 4 日）前还算上一年
   const y0 = now.getFullYear() - (now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4) ? 1 : 0);
   const y = y0 + ((ZHI.indexOf(m[1]) - (((y0 - 4) % 12) + 12) % 12 + 12) % 12);
-  return y === y0 ? w : w.replace(m[0], `${y} 年（${m[1]}年）`);
+  // 小白不认得「午年」，写成生肖年（马年）
+  const an = '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(m[1])];
+  return w.replace(m[0], y === y0 ? `今年（${an}年）` : `${y} 年（${an}年）`);
 }
 
 /** 只给程序与师傅看的说明（某某未计、请复核），不放进白话。 */
@@ -749,7 +751,7 @@ export function bookVote(b: { id: string; verdict: string | null; grade: string 
 /** ygjDown：这件事逢杨公忌降了等（第六轮回归 A-03：理发、看病等小事不降，不说「已按老规矩降一等」）。 */
 export function dayScope(dao: string, jianchu: string, warns: string[], god = '', ygjDown = true): string {
   const ws = warns.map((w) => w.replace(/日$/, '').replace(/（.*$/, ''));
-  return `建除是「${jianchu}」日；另按传统的黄道黑道（青龙起例）${god ? `这天值${god}，` : ''}${dao === '黄道' ? '是黄道日' : dao === '黑道' ? '是黑道日' : `是${dao}`}${ws.length ? `；又逢${ws.join('、')}（老说法里的凶日${ws.includes('杨公忌') ? (ygjDown ? '，已按老规矩降一等' : '；这件事是小事，不降等') : ''}）` : ''}`;
+  return `建除是「${jianchu}」日；另按老黄历的黄道黑道，${god ? `这天轮到「${god}」，` : ''}${dao === '黄道' ? '是黄道日' : dao === '黑道' ? '是黑道日' : `是${dao}`}${ws.length ? `；又逢${ws.join('、')}（老说法里的凶日${ws.includes('杨公忌') ? (ygjDown ? '，已按老规矩降一等' : '；这件事是小事，不降等') : ''}）` : ''}`;
 }
 
 /** 剃胎头的两句提醒只在相关的日子出现（第三轮 B-24、B-28）：逢丁日才说「满月逢丁挪一天」，农历十五才说十五两说。 */
@@ -1004,7 +1006,7 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^本命座（/, () => `${ZUO}这天正好轮到当家人的出生年（《铅弹子》叫「本命座」，说大忌）`],
   [/^坐山另有(\S+)（《地理正义铅弹子砂水要诀》）：同等的日子排在后面，等级不变$/, (m) => `${ZUO}这天还逢${m[1].split(/、(?![^（]*）)/).map((x) => `「${x}」`).join('')}（《铅弹子》的说法），同样等级的日子排在后面`],
   [/^紫白到坐山（\S+）：(本月|今年)(\S\S)\S*。.*排在(前面|后面)/, (m) => `${m[1] === '本月' ? '这个月' : '今年'}到${ZUO}的紫白星是「${m[2]}」，《铅弹子》说是${m[3] === '前面' ? '好方' : '不利的方'}，同样等级的日子排在${m[3]}`],
-  [/^真禄到山：/, () => `这个月当家人出生年的「真禄」到${ZUO}，《铅弹子》说最喜，同样等级的日子排在前面`],
+  [/^真禄马贵人到山向：(.*)。《协纪/, (m) => `当家人出生年的${[...new Set(m[1].match(/真禄|真马|真贵人/g))].map((x) => `「${x}」`).join('')}${[/今年/.test(m[1]) && '今年', /本月/.test(m[1]) && '这个月'].filter(Boolean).join('、')}飞到${/坐\S+山/.test(m[1]) ? ZUO : ''}${/坐\S+山/.test(m[1]) && /向首/.test(m[1]) ? '或' : ''}${/向首/.test(m[1]) ? '房子朝的那一方' : ''}，老书说造房大吉，同样等级的日子排在前面`],
   [/^坐山所喜：/, () => `这天到${ZUO}的干支正是它所喜的（《铅弹子》），同样等级的日子排在前面`],
   [/^坐山忌月（/, () => `${ZUO}这个月逢《铅弹子》说的八煞，只提醒`],
   [/^坐山另有(\S+)：只提醒$/, (m) => `${ZUO}这天还逢${m[1].split(/、(?![^（]*）)/).map((x) => `「${x}」`).join('') /* 第二十轮 M5：括号里的顿号不拆 */}（老书的说法，各书不一），只提醒`],

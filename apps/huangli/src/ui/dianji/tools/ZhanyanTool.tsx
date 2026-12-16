@@ -1,0 +1,119 @@
+/**
+ * 推算「眼跳耳鸣占」：选征兆和时辰（默认此刻），一句白话结论；《玉匣记》十二时辰原句、《臞仙肘后神枢》的说法收起。逻辑在 domain/zhanyan.ts。
+ */
+import { useState, type ReactNode } from 'react';
+import { tidy } from '../../tidy';
+import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
+import { Answer, Basis, More, Todo, type Tone } from '../answer';
+import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+
+type F = { sign: string; zhi: string };
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+const zhiNow = () => ZHI[Math.floor((Number(nowParts().time.slice(0, 2)) + 1) / 2) % 12];
+const VERDICT: Record<Tone, string> = { ji: '是好兆头', xiong: '要留点神', ping: '是平常事' };
+const BODY = ['眼跳', '耳鸣', '耳热', '面热', '肉颤', '心惊'];
+
+export default function ZhanyanTool() {
+  const [form, setForm] = useDraft<F>('zhanyan', useSaved<F>() ?? { sign: '', zhi: zhiNow() });
+  const [ran, setRan] = useState<F | null>(null);
+  const [res, setRes] = useState<Zhan | null>(null);
+  const { fail, ok, at } = useBad();
+  const box = useReveal(res);
+  const run = () => {
+    if (!form.sign) {
+      setRes(null);
+      return fail('sign', '先选遇到了什么，再点「看看」。');
+    }
+    ok();
+    setRan(form);
+    setRes(zhanyan(form.sign, form.zhi));
+  };
+  useReplay(run);
+  return (
+    <div className="dj-tool">
+      <Form
+        title="遇到了什么"
+        runLabel="看看"
+        onRun={run}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        lead="眼皮跳、耳朵发烫、打喷嚏、喜鹊叫……选遇到的事和时辰，看老话怎么说。"
+      >
+        <Bad at={at('sign')}><label>遇到的事
+          <select value={form.sign} onChange={(e) => setForm({ ...form, sign: e.target.value })}>
+            {!form.sign && <option value="">请选择</option>}
+            {SIGNS.map((s) => <option key={s.key} value={s.key}>{signLabel(s.key)}</option>)}
+          </select>
+        </label></Bad>
+        <label>什么时候（时辰）
+          <select value={form.zhi} onChange={(e) => setForm({ ...form, zhi: e.target.value })}>
+            {[...ZHI].map((z) => <option key={z} value={z}>{ZHI_HOUR[z]}（{z}时）</option>)}
+          </select>
+        </label>
+      </Form>
+      <Live say={res ? '老话的说法已列出' : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result">
+        {res && ran && (() => {
+          const s = SIGNS.find((x) => x.key === res.key)!;
+          const name = s.plain || res.key;
+          const sides = res.lr?.map(([who, t]) => ({ who, say: calmOf(t), tone: toneOf(t) }));
+          const tone: Tone = sides ? (sides[0].tone === sides[1].tone ? sides[0].tone : 'ping') : toneOf(res.yxj);
+          const rows: [ReactNode, ReactNode][] = sides ? sides.map((x) => [x.who, x.say]) : [['老话说', calmOf(res.yxj)]];
+          rows.push(['什么时候', `${ZHI_HOUR[res.zhi]}（${res.zhi}时）`]);
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone={tone}
+                head={!sides ? `${name}，${VERDICT[tone]}` : sides[0].tone === sides[1].tone ? `左右${res.key}都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`}
+                rows={rows}
+              />
+              <Todo
+                items={[
+                  tone === 'ji' ? '当个好兆头，开开心心过这一天。' : tone === 'xiong' ? '说话和气些、出门小心些，图个安心就好，不必担心。' : '老话有好有坏，平常心对待就好。',
+                  ...(res.key === '鹊噪' && tone !== 'ji' ? ['听到不顺耳的喜鹊叫，老办法是心里默念「乾元亨利贞」、上下牙轻叩三下，图个安心。'] : []),
+                  ...(BODY.includes(res.key) ? ['身上这些感觉多半是累了、睡得少，早点休息；老是不停或不舒服，去看医生。'] : []),
+                ]}
+              />
+              <More title="十二个时辰的原话">
+                <div className="dj-table is-short1">
+                  <table>
+                    <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
+                    <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{z === res.zhi ? <b>{ZHI_HOUR[z]}</b> : ZHI_HOUR[z]}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                  </table>
+                </div>
+                <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>
+              </More>
+              {(res.quxian.length > 0 || res.yaming !== undefined) && (
+                <More title="另一部古书怎么说">
+                  {res.yaming !== undefined ? (
+                    res.yaming ? (
+                      <>
+                        <p>{tidy(`《臞仙肘后神枢》乌鸦、喜鹊一起占，要看从哪一方飞来叫。${res.yaming.col}时：`)}</p>
+                        <div className="dj-table is-short1">
+                          <table>
+                            <caption className="sr">{res.yaming.col}时鸦鹊从各方来叫所主</caption>
+                            <thead><tr><th>从哪方来</th><th>书上说</th></tr></thead>
+                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{f}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                          </table>
+                        </div>
+                      </>
+                    ) : (
+                      <p>{tidy('《臞仙肘后神枢》只看白天（早上 3 点到晚上 7 点）喜鹊、乌鸦从哪一方来叫。')}</p>
+                    )
+                  ) : (
+                    <ul className="dj-list">
+                      {res.quxian.map(([book, plain]) => <li key={book}>{tidy(`《臞仙肘后神枢》：${plain}`)}<small className="dj-by">（原文：{book}）</small></li>)}
+                    </ul>
+                  )}
+                  {res.key === '鹊噪' && <p>{tidy('《玉匣记》又说：喜鹊、乌鸦对着自己叫、叫声和平常不同的才算数。')}</p>}
+                </More>
+              )}
+              <Basis>{tidy('出处：《玉匣记》《臞仙肘后神枢》。都是旧时的说法，仅作文化参考。')}</Basis>
+            </>
+          );
+        })()}
+      </div>
+    </div>
+  );
+}

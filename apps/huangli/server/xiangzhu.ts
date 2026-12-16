@@ -9,6 +9,7 @@
 import { LunarUtil, Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
+import { GUI, LU, feiGong, zhenLu, zhenLuMaGui } from '../src/domain/benmingFei';
 import { nianZibai, nvNotes, xingOf, type DayFacts } from './yuxiaji';
 import { yueZibai } from './today-extra';
 import { saodiOf, shoumuMing, xianming, zuoxiangNotes } from './b050';
@@ -43,10 +44,7 @@ const LIUHE: Record<string, string> = { 子: '丑', 丑: '子', 寅: '亥', 亥:
 const SANHE = ['申子辰', '亥卯未', '寅午戌', '巳酉丑'];
 const sanhe = (a: string, b: string) => a !== b && SANHE.some((g) => g.includes(a) && g.includes(b));
 const ganKe = (a: string, b: string) => KE[WX_GAN[a]] === WX_GAN[b] || KE[WX_GAN[b]] === WX_GAN[a];
-/** 禄（十干临官）。 */
-const LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
-/** 天乙贵人（甲戊庚牛羊，乙己鼠猴，丙丁猪鸡，壬癸兔蛇，六辛马虎）。 */
-const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 壬: '卯巳', 癸: '卯巳', 辛: '午寅' };
+// 禄、天乙贵人、真禄马贵人与飞宫在 src/domain/benmingFei.ts（2026-12-15 移出给「本命与流年」工具共用，行为不变）
 /** 羊刃：阳干临官前一位；阴干取《协纪》通行「乙辰丁未己未辛戌癸丑」。阴干另两说（寅巳巳申亥、阴干无刃）创始人 D-0028 Q66 定维持，详情写三说。 */
 const REN: Record<string, string> = { 甲: '卯', 乙: '辰', 丙: '午', 丁: '未', 戊: '午', 己: '未', 庚: '酉', 辛: '戌', 壬: '子', 癸: '丑' };
 /** 天罡四煞（《协纪》卷三十三论相主）：寅午戌命忌丑，申子辰命忌未，巳酉丑命忌辰，亥卯未命忌戌。 */
@@ -299,16 +297,24 @@ function tip28(shan: string, f: DayFacts, yy: number, mingGz?: string): (string 
     !!mingGz && benmingZuo(shan, f, mingGz),
   ];
 }
-/** 干禄（甲禄在寅……癸禄在子）。 */
-const GAN_LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
 /**
- * 真禄到山（卷七书页 418–419，C42，D-0028 Q77 只提示）：命干五虎遁取禄支的月干支为「真禄」（辛命丁酉）；
- * 月柱入中吊到坐山正是真禄，书说「最喜」（例：六辛生命作壬山，三月壬辰入中，丁酉到坎）。真贵、真马书中分岁、日两说且自注存疑，不做。
+ * 本命真禄、真马、真贵人（1.35.0，创始人 2026-12-15「真贵、真马给我弄好，没依据就去查」）：都以生年干五虎遁取「支干俱全」的干支——
+ * 《协纪》卷三十四「本命飞遁真禄、真贵、真马，以太岁入中宫遁到山向中宫，造、葬、安床、入宅俱大吉」（例：甲子生人，乙丑年丙寅到乾、辛未到坤、丁丑到艮），
+ * 卷七引《宗镜》「先以五虎遁寻本年禄马干支为真禄马，次以月建入中宫寻……」；《永吉》《鳌头》《选择求真》同。《铅弹子》表贵人分岁、日两说，岁（五虎遁）即此法，日是日主用的。
+ * 实现在 src/domain/benmingFei.ts。
  */
-export function zhenLu(mingGan: string): string {
-  const start = [2, 4, 6, 8, 0][GAN.indexOf(mingGan) % 5];
-  const z = GAN_LU[mingGan];
-  return GAN[(start + (ZHI.indexOf(z) - 2 + 12) % 12) % 10] + z;
+export { zhenLu, zhenLuMaGui };
+/** 今年（太岁入中）、本月（月建入中）顺飞，本命真禄马贵人到坐山或向首所在宫的（顺飞同《协纪》用《宗镜》法；《永吉》月家夏至后逆飞一说不取）。 */
+export function zhenDao(shan: string, f: DayFacts, gz: string): string[] {
+  const xiang = SHAN24[(SHAN24.indexOf(shan) + 12) % 24];
+  const out: string[] = [];
+  for (const [when, zhong] of [['今年', f.yearGanzhi], ['本月', f.monthGanzhi]] as const) {
+    for (const [where, s] of [[`坐${shan}山`, shan], [`向首${xiang}`, xiang]] as const) {
+      const hit = zhenLuMaGui(gz).filter(([, x]) => feiGong(zhong, x) === GONG[s]);
+      for (const x of [...new Set(hit.map(([, x]) => x))]) out.push(`${when}（${zhong}入中）${x}到${where}（${[...new Set(hit.filter(([, y]) => y === x).map(([n]) => n))].join('、')}）`);
+    }
+  }
+  return out;
 }
 /** 本命座（卷七书页 438）：宅长本命干支被年、月、日柱吊到坐山（「宅长庚午命，甲子年太岁入中庚午到坤……皆为本命的煞；日时皆然」）。 */
 function benmingZuo(shan: string, f: DayFacts, mingGz: string): string | false {
@@ -487,7 +493,9 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
         if (zv !== 0) r.notes.push(`紫白到坐山（${g}宫）：${mv !== 0 ? `本月${ms}` : `今年${ys}`}。《地理正义铅弹子砂水要诀》说生旺方最吉、煞退方凶，「年白利，不如月白利」：同等的日子排在${zv > 0 ? '前面' : '后面'}，等级不变`);
         // Q77 C24：坐山所喜干支（《地理正义铅弹子砂水要诀》）；1.33.0（D-0030）起同级排前，不改等级
         // 全面检查 2026-12-15：书题「此与六十吊宫喜忌图相为表里」——看日柱入中、吊到坐山的干支是不是本山所喜（原比日柱本身，口径不对）
-        if (event === 'xiuzao' && zhu.gz && daoShan(f.monthGanzhi, shan) === zhenLu(zhu.gz[0])) [rk] = [rk + 1, r.notes.push(`真禄到山：${zhu.gz}年生的事主真禄${zhenLu(zhu.gz[0])}，本月（${f.monthGanzhi}月）吊到坐${shan}山，《地理正义铅弹子砂水要诀》说最喜；同等的日子排在前面，等级不变`)];
+        // 1.35.0：真禄之外加真马、真贵人，今年、本月都看，到坐山、到向都算（只算一次，同级排前）
+        const zd = event === 'xiuzao' && zhu.gz ? zhenDao(shan, f, zhu.gz) : [];
+        if (zd.length) [rk] = [rk + 1, r.notes.push(`真禄马贵人到山向：${zhu.gz}年生的事主，${zd.join('；')}。《协纪辨方书》说本命真禄马贵人到山向，造葬大吉；同等的日子排在前面，等级不变`)];
         const xi = daoShan(f.ganzhi, shan);
         if (XIGAN[shan]?.match(/../g)!.includes(xi)) [rk] = [rk + 1, r.notes.push(`坐山所喜：${f.ganzhi}日吊到坐${shan}山的是${xi}，是本山所喜的干支（《地理正义铅弹子砂水要诀》）；同等的日子排在前面，等级不变`)];
       }

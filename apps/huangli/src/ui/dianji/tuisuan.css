@@ -1,0 +1,7 @@
+/* 推算首页（#/tuisuan）：组名下一行白话说这组管什么；电脑上三栏，卡片宽些、说明少折几行 */
+.app .dj-tuisuan .dj-tools-h small { display: block; margin-top: 2px; font: 400 var(--fs-sm)/1.6 var(--sn); letter-spacing: 0; color: var(--mo-2); }
+@media (min-width: 681px) {
+  .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .dj-tuisuan .dj-tools-h { margin-bottom: 2px; }
+}
+.app .dj-tuisuan .dj-tools-h small .dj-ph { display: inline-block; } /* 窄屏只在「、」「，」后换行 */

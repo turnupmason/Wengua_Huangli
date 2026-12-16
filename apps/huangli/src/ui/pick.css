@@ -113,3 +113,12 @@ details[open] > summary .fold-hint::after { content: "收起"; }
   html[data-fs='3'] .app .alm-legend .alm-legend-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
   html[data-fs='3'] .app .alm-legend-tiers :is(span, em) { white-space: nowrap; }
 }
+
+/* 2026-12-16 小白通读：日历上面「看候选、看全年、按日期列表」和「筛选周末和假日」同一种按钮（同圆角、同字号），不一圆一方 */
+@media (max-width: 680px) {
+  /* 排成一行的那几颗不要上面那条换行用的空块（它在 flex 里占了一格，第一颗往右缩进、第三颗被挤到下一行） */
+  .app .alm-page .alm-calnote-acts .alm-calnote-go::before { content: none; }
+  .app .alm-page .alm-calnote-acts :is(.alm-calnote-go button, button) { margin: 0; }
+  .app .alm-cal > .alm-year-wk { margin: 6px 0 0; }
+  .app .alm-cal > .alm-year-wk button { border-radius: 10px; padding-inline: 10px; font-size: var(--fs-sm); }
+}

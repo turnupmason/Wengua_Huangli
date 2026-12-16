@@ -1,0 +1,104 @@
+/**
+ * 推算「神诞与斋日」（2026-12-15）：某一天（或某个农历月）是哪位神佛圣诞、是不是十斋日、北斗下降日、庚申日、月底；按神名查诞辰。
+ * - 《玉匣记》上卷「三元五腊圣诞日期」「十殿阎君圣诞日期」「准提十斋日」，篇末北斗下降：docs/knowledge/minsu/B018-玉匣记-杂占与星命.md:8–15；
+ *   表 shendanData.ts（scripts/build-shendan.ts 由 B018-zazhan.json 生成，按刻本录文 B018-huikan-wen.txt PDF 026–036 校改）。
+ *   北斗下降书内两说：八月下「初三日、二十七日北斗下降」（PDF031）；篇末「每月初八、十四、十五、廿三、廿九、三十日北斗下降之辰」（PDF034，出《西天王经》）。并列。
+ * - 《道门定制》卷十「更籍换案五戒牒」：三尸神每庚申日诣天曹言人过恶，月晦之日灶君亦然。docs/knowledge/daojiao/B055-道门定制.md:888（T17）、:831。
+ * - 《臞仙肘后神枢》下卷保合太和章：益筭之辰、建延生醮吉日。docs/knowledge/zeri/B079-下卷-合婚通天和天倪.md:1358–1395（B079-baohe.json）。
+ * 《道门定制》卷七「病者司命日」（水命第二日刻「乙未」、按规律当「己未」，B055:886 T15）要按病人纳音，不是神诞斋日，未收，见 docs/sources/tools/shendan.md。
+ * AI 录入整理；创始人 2026-12-06 授权默认审定。只列书上的日子，不判吉凶。
+ */
+import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import { SHENDAN, YISUAN, YANSHENG } from './shendanData';
+
+/** 准提十斋日；月小（二十九天）末三日用廿七、廿八、廿九。 */
+export const zhaiDays = (days: number) => (days === 30 ? [1, 8, 14, 15, 18, 23, 24, 28, 29, 30] : [1, 8, 14, 15, 18, 23, 24, 27, 28, 29]);
+/** 北斗下降：篇末每月一说、八月下一说。 */
+export const BEIDOU_MONTHLY = [8, 14, 15, 23, 29, 30];
+export const BEIDOU_BAYUE = [3, 27];
+
+export interface LunarDay { y: number; m: number; d: number; leap: boolean; days: number }
+export interface DayInfo {
+  date: string;
+  lunar: LunarDay;
+  gz: string;
+  /** 《玉匣记》当天的圣诞条目（闰月不列） */
+  shen: { text: string; ten: boolean; range?: [number, number] }[];
+  zhai: boolean;
+  /** 北斗下降：'每月'＝篇末一说，'八月'＝八月下一说 */
+  beidou: ('每月' | '八月')[];
+  gengshen: boolean;
+  /** 月晦（这个农历月最后一天） */
+  hui: boolean;
+  yisuan: string[];
+  /** 《臞仙》建延生醮吉日这一干支的断语；书未言的为 undefined */
+  yansheng?: string;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const ymd = (s: { getYear(): number; getMonth(): number; getDay(): number }) => `${s.getYear()}-${pad(s.getMonth())}-${pad(s.getDay())}`;
+export const inRange = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= '1901-01-01' && date <= '2099-12-31';
+
+function lunarOf(date: string) {
+  const [y, m, d] = date.split('-').map(Number);
+  return Solar.fromYmd(y, m, d).getLunar();
+}
+
+function info(l: any): DayInfo {
+  const y = l.getYear() as number, mm = l.getMonth() as number, d = l.getDay() as number;
+  const m = Math.abs(mm), leap = mm < 0;
+  const days = LunarMonth.fromYm(y, mm).getDayCount() as number;
+  const gz = l.getDayInGanZhi() as string;
+  return {
+    date: ymd(l.getSolar()),
+    lunar: { y, m, d, leap, days },
+    gz,
+    shen: leap ? [] : SHENDAN.filter(([sm, sd, to]) => sm === m && (to ? d >= sd && d <= to : d === sd)).map(([, sd, to, ten, text]) => ({ text, ten: !!ten, ...(to ? { range: [sd, to] as [number, number] } : {}) })),
+    zhai: zhaiDays(days).includes(d),
+    beidou: [...(BEIDOU_MONTHLY.includes(d) ? ['每月' as const] : []), ...(!leap && m === 8 && BEIDOU_BAYUE.includes(d) ? ['八月' as const] : [])],
+    gengshen: gz === '庚申',
+    hui: d === days,
+    yisuan: YISUAN.filter(([ym, yd]) => yd === d && (ym === 0 || (!leap && ym === m))).map(([, , t]) => t),
+    yansheng: YANSHENG[gz],
+  };
+}
+
+export function shendanDay(date: string): DayInfo {
+  if (!inRange(date)) throw new Error(`日期不在范围：${date}`);
+  return info(lunarOf(date));
+}
+
+/** 有没有可列的事（延生醮按干支天天都有一句，不算）。 */
+export const hasAny = (x: DayInfo) => x.shen.length > 0 || x.zhai || x.beidou.length > 0 || x.gengshen || x.hui || x.yisuan.length > 0;
+
+/** 这一天所在的农历月，逐日列出有事的日子；书上记在三十、而这个月只有二十九天的条目另列。 */
+export function shendanMonth(date: string): { lunar: LunarDay; days: DayInfo[]; missed: string[] } {
+  const first = shendanDay(date);
+  const { y, m, leap, days } = first.lunar;
+  const all = Array.from({ length: days }, (_, i) => info(Lunar.fromYmd(y, leap ? -m : m, i + 1)));
+  const missed = leap || days === 30 ? [] : SHENDAN.filter(([sm, sd]) => sm === m && sd === 30).map(([, , , , t]) => t);
+  return { lunar: { ...first.lunar, d: 1 }, days: all.filter(hasAny), missed };
+}
+
+/** 按神名找诞辰：给农历年 y 里对应的公历日子（这一年那个月没有三十的为 null）。 */
+export function findShen(q: string, y: number): { m: number; d: number; to: number; text: string; ten: boolean; date: string | null }[] {
+  const k = q.replace(/\s/g, '').replace(/(圣诞|诞辰|生日|的)$/, '');
+  if (!k) return [];
+  return SHENDAN.filter(([, , , , t]) => t.includes(k)).map(([m, d, to, ten, text]) => {
+    const n = LunarMonth.fromYm(y, m)?.getDayCount() as number | undefined;
+    return { m, d, to, text, ten: !!ten, date: n && d <= n ? ymd(Lunar.fromYmd(y, m, d).getSolar()) : null };
+  });
+}
+
+/** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）。 */
+export function nextDays(date: string, n: number): DayInfo[] {
+  const out: DayInfo[] = [];
+  let s = Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number]));
+  for (let i = 0; i < 366 && out.length < n; i++) {
+    s = s.next(1);
+    if (s.getYear() > 2099) break;
+    const x = info(s.getLunar());
+    if (x.shen.length || x.zhai) out.push(x);
+  }
+  return out;
+}

@@ -23,7 +23,7 @@ function appPages() {
   const hidden = /HIDDEN_EVENTS[^=]*=\s*\[([^\]]*)\]/.exec(src)[1];
   const ids = [...list.matchAll(/id: '(\w+)'/g)].map((m) => m[1]).filter((id) => !hidden.includes(`'${id}'`));
   if (ids.length < 100) throw new Error(`只读到 ${ids.length} 件事，EVENT_LIST 格式变了？`);
-  return ['#/today?d=2026-12-24', '#/today?d=2027-01-05', ...ids.map((e) => `#/pick?e=${e}&m=2027-01`), '#/tuisuan', '#/tuisuan/qiming', '#/tuisuan/hehun', '#/pro', '#/dianji'];
+  return ['#/today?d=2026-12-24', '#/today?d=2027-01-05', ...ids.map((e) => `#/pick?e=${e}&m=2027-01`), '#/tuisuan', '#/tuisuan/qiming', '#/tuisuan/hehun', '#/tuisuan/menshui', '#/pro', '#/dianji'];
 }
 const PAGES = (SITE ? [''] : appPages()).filter((p) => !process.env.ONLY || p.includes(process.env.ONLY));
 

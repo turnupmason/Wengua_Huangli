@@ -1,0 +1,100 @@
+/**
+ * 推算「小六壬」：填公历日期、时刻（默认此刻），换成农历月日与时辰，掐指数六宫；结论在上，两部书原话与推算过程收起。逻辑在 domain/xiaoliuren.ts。
+ */
+import { useState } from 'react';
+import { tidy } from '../../tidy';
+import { ZhDate } from '../../JiaCard';
+import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
+import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
+import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+
+type F = { date: string; time: string };
+
+/** 六宫的白话：一句结论、书上的比喻怎么理解，和常问的四件事（据《玉匣记》《鳌头通书》断语逐句归纳，不加书外的话）。 */
+const READ: Record<string, { tone: Tone; tag: string; head: string; say: string; ban: string; zhao: string; deng: string; cai: string; todo: string }> = {
+  大安: { tone: 'ji', tag: '吉', head: '安稳，事事顺', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '想办的事，照计划去办。' },
+  留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「还没梳妆好」：事情没准备停当，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '还在路上，要多等些时候', cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
+  速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，趁这会儿去。' },
+  赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '这会儿别争执、别急着拍板；过了这个时辰再说。' },
+  小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事、要见的人，趁这会儿去。' },
+  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '难成，成了也不长久', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '这件事先缓一缓，换个日子、时辰再看。' },
+};
+
+export default function XiaoliurenTool() {
+  const [now] = useState(nowParts);
+  const [form, setForm] = useDraft<F>('xiaoliuren', useSaved<F>() ?? now);
+  const [ran, setRan] = useState<F | null>(null);
+  const [res, setRes] = useState<Xlr | null>(null);
+  const { fail, ok, at } = useBad();
+  const box = useReveal(res);
+  const run = () => {
+    if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
+      setRes(null);
+      return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
+    }
+    ok();
+    const l = lunarOf(form.date, okTime(form.time) ? form.time : now.time);
+    setRan(form);
+    setRes(xiaoliuren(l.month, l.day, l.zhi, l.leap));
+  };
+  useReplay(run);
+  const g = res?.gong;
+  return (
+    <div className="dj-tool">
+      <Form
+        title="掐指一算"
+        runLabel="起一课"
+        onRun={run}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        lead="心里想着要问的事，选日子和时刻（默认现在），点「起一课」。"
+        note="夜里 23 点以后算子时，日子仍按当天。"
+      >
+        <Bad at={at('date')}><label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <label>时刻<input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></label>
+        <BadTime t={form.time} />
+      </Form>
+      <Live say={g ? `落在${g.name}` : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result">
+        {res && g && ran && (() => {
+          const r = READ[g.name];
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone={r.tone}
+                head={`${g.name}：${r.head}`}
+                say={r.say}
+                rows={[
+                  ['办事', r.ban],
+                  ['找东西', r.zhao],
+                  ['等人', r.deng],
+                  ['求财', r.cai],
+                  ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{ZHI_HOUR[res.zhi]}</small></>],
+                ]}
+              />
+              <Todo items={[r.todo, ...(/往/.test(r.zhao) ? ['丢了东西，先按上面说的方向找。'] : [])]} />
+              <section>
+                <h3 className="dj-h">六宫一览</h3>
+                <TagTable caption="六宫好坏" rows={GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head }))} />
+              </section>
+              <More title="两部古书的原话">
+                <p>{tidy(`《玉匣记》：${g.yxj}`)}</p>
+                <p>{tidy(`《鳌头通书》：${g.aotou}`)}</p>
+                <p>{tidy('「阴人」指女眷；「坤方」是西南，「巽上」是东南，「离方」是南，「申未午」是西南到南一带。')}</p>
+              </More>
+              <More title="怎么数出来的">
+                <p>{tidy('六宫的次序是大安、留连、速喜、赤口、小吉、空亡，数到空亡再回到大安。按农历的月、日、时辰，分三步数：')}</p>
+                <ol className="dj-list">
+                  {stepsSay(res).map((s) => <li key={s}>{tidy(s)}</li>)}
+                </ol>
+                <p>{tidy(`书上还给每一宫一句比喻和五行、神名：「${g.name}」是「${g.xiang}」，属${g.shen}。`)}</p>
+                <p>{tidy(`这一宫应在${g.shuAlt ?? g.shu}这几个数，可看作几天、几个月或几件事。`)}</p>
+              </More>
+              <Basis>{tidy('出处：《玉匣记》《鳌头通书》。小六壬是老辈人掐指的小占法，图个心里有数；要紧的事，照实际情况拿主意。')}</Basis>
+            </>
+          );
+        })()}
+      </div>
+    </div>
+  );
+}

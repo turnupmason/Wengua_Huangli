@@ -339,8 +339,12 @@
 .app .dj-tools b { font-weight: 700; color: var(--mo); }
 .app .dj-tools small { color: var(--mo-3); }
 @media (max-width: 680px) {
-  .app .dj-tools { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--leaf); overflow: hidden; }
-  .app .dj-tools a { border: 0; border-radius: 0; padding: 14px 40px 14px 16px; background: none; }
+  /* 手机上一组一个框，组名在框外上方（原来组名在框里贴着左边框） */
+  .app .dj-tools { grid-template-columns: 1fr; gap: 0; }
+  .app .dj-tools-h { margin: 0 0 10px 2px; }
+  .app .dj-tools a { border: 1px solid var(--rule-2); border-width: 0 1px; border-radius: 0; padding: 14px 40px 14px 16px; background: var(--leaf); }
+  .app .dj-tools-h + a { border-top-width: 1px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
+  .app .dj-tools a:last-child { border-bottom-width: 1px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
   .app .dj-tools a + a { border-top: 1px solid var(--rule); }
   .app .dj-tools a:active { background: var(--rule); }
 }
@@ -548,9 +552,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
 }
 /* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
-.app .dj-zx-best li { border-color: var(--rule-2); }
-.app .dj-zx-best .dj-zx-rank { color: var(--mo-3); font-weight: 400; }
-.app .dj-zx-best b { font-family: var(--hd); }
 .app .dj-zq-day { white-space: nowrap; }
 /* 深色模式只管屏幕；打印一律浅色纸面（深色模式下打印合婚、日课不再出深底色块） */
 @media print { .app { color-scheme: light; } }
@@ -953,7 +954,8 @@ html.preview-open { overflow: hidden; }
   .app .alm-calnote-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .app .alm-calnote-acts .alm-calnote-go { display: contents; }
   .app .alm-calnote-acts button { margin: 0; padding-inline: 10px; font-size: var(--fs-sm); }
-  .app .alm-page details.alm-jia:not([open]) > summary > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* 收起时最多两行（原来一行截断，「点这里填」被截掉） */
+  .app .alm-page details.alm-jia:not([open]) > summary > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 /* 桌面：这一排仍跟在句子后面，原来靠一个空格隔开，现在给半个字的间距 */
 @media (min-width: 681px) { .app .alm-calnote-acts > .dj-inline { margin-inline-start: 0.5em; } }
@@ -1018,3 +1020,16 @@ html.preview-open { overflow: hidden; }
 .app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
 @media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); } }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
+/* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
+.app .leaf-gz .leaf-gz-q { position: relative; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
+.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -12px; }
+.app .leaf-gz .leaf-gz-q[aria-expanded='true'] { border-color: var(--jin); color: var(--jin); }
+.app .leaf-gz-say { text-align: left; }
+.app .leaf-gz-say .dj-inline { margin-inline-start: .5em; }
+/* 交节当天「22:10 交小寒：宜忌按十二月看…」在宜忌两栏下面占满一行，和「日常上香…」那句对齐（原来挤在宜栏底下一窄条、贴着卡片边） */
+.app .leaf-yiji > .leaf-jj { grid-column: 1 / -1; margin: 0; padding: 0 18px 10px; }
+/* 方位栏胎神后的「在『我家』里勾『家有孕妇』」整段不断行时，320 宽把整栏撑出屏幕 6px（填了我家、标准字号）：这一处可以折行 */
+.app .today-places .dj-inline { white-space: normal; }
+/* 宜栏不到「次吉」那句（通栏）：几项是句中可点的小签，跟着字走，不撑高行距 */
+.app .leaf-tier-note .leaf-yi-tier { min-height: 0; margin: 0 2px; padding: 1px 6px; vertical-align: baseline; font-size: var(--fs-sm); line-height: 1.5; }
+.app .leaf-tier-note .leaf-ji-note { line-height: 1.9; }

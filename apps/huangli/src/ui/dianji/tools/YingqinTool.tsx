@@ -1,0 +1,124 @@
+/**
+ * 推算「迎亲方位」：新娘属相（「我家」填了两人时带入妻子／新娘的生年）、婚期。结果先说新娘上下车面朝哪边、婚床怎么放、拜堂避开哪两处、
+ * 迎亲路上别迎着哪边走；天狗各部位、书上的推法收在「展开」里。逻辑在 domain/yingqin.ts。
+ */
+import { useState } from 'react';
+import { tidy } from '../../tidy';
+import { ZhDate } from '../../JiaCard';
+import { yingqin, type Yingqin } from '../../../domain/yingqin';
+import { ZHI } from '../../../domain/ganzhi';
+import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
+import { useJia, yearGz } from '../../../services/jia';
+import { Answer, Basis, More, Todo } from '../answer';
+import { ANIMALS, Bad, Form, Hint, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+
+type F = { zhi: string; date: string };
+const inPlace = (x: string) => (x.startsWith('在') ? x : `在${x}`);
+/** 二十四山之一（含地支）→ 白话方向，如 丙 → 南偏东。 */
+const dirOf = (s: string) => ((d) => (d.length === 1 ? `正${d}` : d))(menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir); // 单字方向写「正东」，和太白、上下车的写法一致
+/** 书上的房间（旧式院落）→ 白话。 */
+const ROOMS: Record<string, string> = {
+  '堂房西间、南房东间': '住楼房照这个朝向摆就行；旧式院子放在正房靠西那间，或南屋靠东那间',
+  '东房北间、西房南间': '住楼房照这个朝向摆就行；旧式院子放在东屋靠北那间，或西屋靠南那间',
+};
+
+export default function YingqinTool() {
+  const [jia] = useJia();
+  const nv = !jia.single && jia.nvBirth ? yearGz(jia.nvBirth, jia.nvTime)?.[1] ?? '' : '';
+  const [form, setForm] = useDraft<F>('yingqin', useSaved<F>() ?? { zhi: nv, date: '' }, nv);
+  const set = (p: Partial<F>) => setForm({ ...form, ...p });
+  const [ran, setRan] = useState<F | null>(null);
+  const [res, setRes] = useState<Yingqin | null>(null);
+  const { fail, ok, at } = useBad();
+  const box = useReveal(res);
+  const run = () => {
+    if (!form.zhi) {
+      setRes(null);
+      return fail('zhi', '先选新娘的属相。');
+    }
+    if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
+      setRes(null);
+      return fail('date', form.date ? `婚期请选 ${RANGE_SAY}。` : '请先选婚期。');
+    }
+    ok();
+    setRan(form);
+    setRes(yingqin(form.zhi, form.date));
+  };
+  useReplay(run);
+  return (
+    <div className="dj-tool">
+      <Form
+        title="新娘与婚期"
+        runLabel="看方位"
+        onRun={run}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        lead="选新娘的属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么放、拜堂避开哪两处。"
+        note="只是老书的讲究；各地婚俗不同的，以当地长辈的说法为准。"
+      >
+        <Bad at={at('zhi')}><label>新娘属相<Hint>「我家」里填了新娘（妻子）生日的，已经自动选好。</Hint>
+          <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>
+            {!form.zhi && <option value="">请选择</option>}
+            {[...ZHI].map((z, i) => <option key={z} value={z}>属{ANIMALS[i]}</option>)}
+          </select>
+        </label></Bad>
+        <Bad at={at('date')}><label>婚期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+      </Form>
+      <Live say={res ? `新娘上下车面朝${res.jiao}` : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result">
+        {res && ran && (() => {
+          const tb = res.taibai;
+          const tbFang = tb.a !== '中央' && tb.a !== '在天' ? tb.a : null;
+          const [head, tail] = res.tiangou;
+          const shu = ANIMALS[ZHI.indexOf(res.zhi)];
+          return (
+            <>
+              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Answer
+                tone="ji"
+                head={`新娘上下车面朝${res.jiao}`}
+                say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利。`)}
+                rows={[
+                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>婚期这天老书说的吉方，正好同一边</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>婚期这天的喜神方（老书说的吉方）</small></>],
+                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`}</small></>],
+                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）</small></>],
+                  ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>这天「太白」在这边，老书说迎亲不宜迎着它</small></> : <>这天哪边都可以<small>老书说的「太白」这天不在八方，不忌</small></>],
+                ]}
+              />
+              <Todo
+                items={[
+                  '接亲前跟司机、伴娘说一声方向，到时用手机指南针对一下。',
+                  '布置婚房、摆拜堂的位置时，站在屋子正中，用手机指南针定方向。',
+                  '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
+                ]}
+              />
+              <More title="这些方向是怎么定的（书上的说法）">
+                <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季（立春起算春季）。`)}</p>
+                <h4>上车、下车</h4>
+                <p>{tidy(`《诹吉便览》把属相分四组，属${shu}在「${res.group}」这一组，上轿、下轿都面向${res.jiao}，意思是背着本命的方向。现在坐车接亲，照同一个方向就是。书上又说：这一方若正碰上五鬼、死门这类不好的方位，改为面向喜神方也可以；婚期这天喜神在${res.xishen}。`)}</p>
+                <h4>婚床</h4>
+                <p>{tidy(`书上写「床坐${res.chuang.zuo}向${res.chuang.xiang}」，放在${res.chuang.rooms}。「坐」是床头靠的一边，「向」是床尾朝的一边；「堂房」是旧式院落的正房，「南房」「东房」「西房」是院子南、东、西三面的屋子。`)}</p>
+                <h4>迎亲路上（太白）</h4>
+                <p>{tidy(tb.a === tb.b
+                  ? `太白是按农历日子轮方位的神煞（不是金星），婚期这天在${tb.a}，《诹吉便览》《协纪辨方书》说迎亲不宜迎着这一方走。`
+                  : `太白是按农历日子轮方位的神煞（不是金星），婚期这天${inPlace(tb.a)}，不在八个方向上（《诹吉便览》《协纪辨方书》）；另一部书《星历考原》说${inPlace(tb.b)}。`)}</p>
+              </More>
+              <More title="天狗各个部位在哪（老说法）">
+                <p>{tidy(`天狗是旧说里的一个凶星，按春夏秋冬换方位，分七处。书上说新人进门、拜堂不要踏头（说妨公婆）、尾（说妨丈夫）两处；其余几处书上说的是生养的兆头。${res.season}季：`)}</p>
+                <div className="dj-table">
+                  <table>
+                    <caption className="sr">{res.season}季天狗各处方位</caption>
+                    <thead><tr><th>部位</th><th>方位</th><th>书上说</th></tr></thead>
+                    <tbody>
+                      {res.tiangou.map((x) => <tr key={x.part}><td>{x.part}</td><td>{dirOf(x.zhi)}<br /><small>{x.zhi}位</small></td><td>{x.note ? tidy(x.note.replace(/^书上说/, '')) : '—'}</td></tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              </More>
+              <Basis>{tidy('出处：《诹吉便览》《协纪辨方书》《星历考原》。都是旧时的婚俗讲究，仅作文化参考；各地习俗不同，以当地长辈的说法为准。')}</Basis>
+            </>
+          );
+        })()}
+      </div>
+    </div>
+  );
+}

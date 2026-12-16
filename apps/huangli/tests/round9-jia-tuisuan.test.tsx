@@ -159,19 +159,19 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
   it('M-02、I-12：免费合婚测一次，不去取会员的选日子接口（不再一片 403）；会员照取', async () => {
     const { unmount } = render(<Tools id="hehun" trial spent={false} />);
     fillHehun();
-    await screen.findByText(/总的来看/, undefined, { timeout: 8000 });
+    await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await new Promise((r) => setTimeout(r, 300));
     expect(calls.filter((c) => c.includes('/api/almanac'))).toEqual([]);
     unmount();
     render(<Tools id="hehun" />);
     fillHehun();
-    await screen.findByText(/总的来看/, undefined, { timeout: 8000 });
+    await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(calls.some((c) => c.includes('/api/almanac'))).toBe(true));
   });
   it('I-02、I-05：用过免费试用后输入框锁住，「已经用过了」整页只说一次', async () => {
     render(<Tools id="hehun" trial spent={false} runLabel="测算" />);
     fillHehun();
-    await screen.findByText(/总的来看/, undefined, { timeout: 8000 });
+    await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(toolTried('hehun')).toBe(true));
     expect(screen.getByLabelText('男方出生日期').matches(':disabled')).toBe(true);
     expect(document.body.textContent!.split('已经用过了').length - 1).toBe(1);
@@ -183,7 +183,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(await screen.findByRole('button', { name: '复制文字' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '分享图片' })).toBeTruthy();
-    expect(screen.getByText(/按过世的日子 2026年12月8日（农历十月/)).toBeTruthy();
+    expect(screen.getByText(/过世当天（2026年12月8日，农历十月/)).toBeTruthy();
     expect(document.querySelector(`a[href="#/pick?e=jisi&m=2026-12&d=2026-12-14&zq=${encodeURIComponent('头七')}"]`)).toBeTruthy();
     const copied: string[] = [];
     Object.assign(navigator, { clipboard: { writeText: async (t: string) => void copied.push(t) } });

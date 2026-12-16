@@ -33,7 +33,7 @@ describe('K10 起名：台湾给注音与台湾护照（威妥玛）拼法（x20
     expect(twPassport(['ōu', 'yáng'], ['xiū'])).toBe('OUYANG HSIU');
   });
   it('起名页台湾不再给粤拼、香港证件拼法（按时区或浏览器语言判台湾）', () => {
-    const src = readFileSync(resolve('src/ui/dianji/Tools.tsx'), 'utf8');
+    const src = readFileSync(resolve('src/ui/dianji/tools/QimingTool.tsx'), 'utf8');
     expect(src).toMatch(/const tw = localRegion\(\) === 'TW';/);
     expect(src).toMatch(/if \(tw\) return marks\.length === cs\.length \? twLine\(marks\) : '';/);
   });
@@ -48,7 +48,7 @@ describe('K17 合婚八字对看：日干相冲、日支半合写出来，等级
     expect(r.female.day).toBe('甲辰');
     expect(it8.text).toContain('天干相冲（金与木相克）');
     expect(it8.text).toContain('「半合」（合水）');
-    expect(it8.short).toBe('日支半合、日干相冲，一好一差，平常');
+    expect(it8.short).toBe('生日里一处小的相合、一处小的相冲，平常');
     expect(it8.short).not.toContain('没有相合相冲');
   });
   it('这一项的吉凶仍按日干五合、日支与生月六合六冲定（只作说明）', () => {

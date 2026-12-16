@@ -105,8 +105,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
 /** 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），旁边另用中文写一遍，免得看错。 */
-export const ZhDate = ({ value, id }: { value?: string; id?: string }) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日</small> : null;
+/** 2026-12-16：没填时也占一行（不让下面的框跳动）；extra 接在后面，如「，属马」（不再改标签文字）。 */
+export const ZhDate = ({ value, id, extra }: { value?: string; id?: string; extra?: string }) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small alm-zhdate">即 {Number(value!.slice(0, 4))}年{Number(value!.slice(5, 7))}月{Number(value!.slice(8))}日{extra}</small> : <small id={id} className="alm-jia-small alm-zhdate" aria-hidden="true">{'\u00a0'}</small>;
 
 /** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
 /** example：日期框示例（第六轮 B-10：孩子用孩子的年份，不用大人的 1968）。 */
@@ -179,7 +180,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       {lunar && lib ? (
         <div className="alm-jia-lunar">
           {/* 第四轮 B-35：从 2027 往下划 70 下才到 1957，改成直接填年份 */}
-          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="年份，如 1957" maxLength={4} defaultValue={l.y || ''} onChange={(e) => { const y = Number(e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))); if (y >= 1901 && y <= lastYear) apply({ ...l, y }); }} />
+          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="如 1957" maxLength={4} defaultValue={l.y || ''} onChange={(e) => { const y = Number(e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))); if (y >= 1901 && y <= lastYear) apply({ ...l, y }); }} />
           <select aria-label="农历月" value={l.m} onChange={(e) => apply({ ...l, m: Number(e.target.value) })}>
             <option value={0} disabled>请选择</option>
             {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{MONTH_CN[Math.abs(x.m)]}月</option>)}
@@ -188,7 +189,8 @@ export function BirthInput({ label, value, onChange, required, name, example = '
             <option value={0} disabled>请选择</option>
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
-          {value && !!l.y && <small className="alm-jia-small">换成公历是 {Number(value.slice(0, 4))}年{Number(value.slice(5, 7))}月{Number(value.slice(8))}日</small>}
+          {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
+          <small className="alm-jia-small alm-zhdate">{value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日` : '\u00a0'}</small>
         </div>
       ) : (
         <>
@@ -289,14 +291,13 @@ export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: 
   const ask = tz === undefined && overseas();
   return (
     <label>
-      <span>{hint(`${who}的出生地（${ask ? '在海外请选；在中国大陆出生的选「中国大陆」' : '选填；出生时刻照出生地的钟点填，选了出生地 App 会自己换算'}）`)}</span>
+      <span>{hint(`${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，App 自己换算）`)}</span>
       <select aria-label={`${who}的出生地`} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
-      {/* 第五轮 B-41：换算后直接说属什么 */}
-      {tz && bd && bt && <small className="alm-jia-small">换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</small>}
-      {tz && !time && <small className="alm-jia-small">再填出生时刻，才会换算（只有生日在立春前后的才影响生肖）。</small>}
+      {/* 第五轮 B-41：换算后直接说属什么。这一行固定占位，选出生地、填时刻时下面的框不跳 */}
+      <small className="alm-jia-small alm-zhdate">{tz && bd && bt ? <>换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</> : tz && !time ? '再填出生时刻，才会换算。' : '\u00a0'}</small>
     </label>
   );
 }
@@ -584,11 +585,11 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : need === true && (place || jia.shan) ? (
           <span className="alm-jia-must">{sum}。已按大门朝向算，还没填生日，点这里补充</span>
         ) : need ? (
-          <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `下面先按通用结论挑（没按你家算）。${need === 'birth' ? '填上生日' : '填上生日和大门朝向'}更准，点这里填`}</span>
+          <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `还没按你家算，填上${need === 'birth' ? '生日' : '生日和大门朝向'}更准，点这里填`}</span>
         ) : sum ? (
           <span>{sum}（点开修改）</span>
         ) : (
-          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : open ? '填生日和房子朝向' : '点开填生日和房子朝向'}</span>
+          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : liteOn ? '填生日，看每天冲不冲你' /* 2026-12-16 小白通读：今日页只要生日，标题不说朝向 */ : open ? '填生日和房子朝向' : '点开填生日和房子朝向'}</span>
         )}
         <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
       </summary>
@@ -602,7 +603,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         ) : (
           <>
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
-        {liteOn ? <p className="alm-jia-note">只填生日就能看这天冲不冲你。完整生日留在本机。查询时会按需提交生年干支、日期等条件。主动分享的图文可能包含称呼、生肖和生年干支。</p> : <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。破土动工、盖房主要看房子朝向（楼房里面装修只看日子），结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。</p>}
+        {liteOn ? <p className="alm-jia-note">只填生日就能看这天冲不冲你。完整生日只存在这台设备上，联网查黄历时只送出生那年的干支（如甲子年）；你主动分享的图文里可能带称呼和生肖。</p> : <p className="alm-jia-note">按老规矩，挑日子要看两样：人的出生年，和房子的朝向。破土动工、盖房主要看房子朝向（楼房里面装修只看日子），结婚、开业、出行、搬家主要看人。替亲友、客户看的，就填他们的。</p>}
         {adding && !forWho && (
           <div className="alm-jia-who" role="group" aria-label="这一套给谁看">
             <span className="alm-jia-label">{hint(`这一套是给谁看的？（选了先替你填好称呼，都能再改）`)}</span>

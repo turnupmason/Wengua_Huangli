@@ -1,0 +1,169 @@
+/**
+ * 推算「小儿关煞」：按孩子出生年月日时，看《鳌头通书》《臞仙肘后神枢》两书的关煞。结果先平静地说按书犯几个关（短标签），
+ * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
+ * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
+ */
+import { useState, type ReactNode } from 'react';
+import { tidy } from '../../tidy';
+import { ZhDate } from '../../JiaCard';
+import { ANIMALS, Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Answer, Basis, More, TagTable, Todo } from '../answer';
+import { normTime, useJia } from '../../../services/jia';
+import { ZHI } from '../../../domain/ganzhi';
+import { bzOf, guansha, type Bz, type Hit } from '../../../domain/guansha';
+
+type F = { date: string; time: string; name: string };
+type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
+const BOOK = { a: '《鳌头通书》', q: '《臞仙肘后神枢》' } as const;
+const hours = (z: string) => [...z].map((c) => `${c}时（${ZHI_HOUR[c]}）`).join('、');
+/** 书里缺字印作「□」（如「□胸关」），页面上不显示这个方框。 */
+const nm = (label: string) => label.replace(/□/g, '');
+const short = (label: string) => nm(label).replace(/（.*）$/, '');
+/** 每个关用大白话说是什么意思（2026-12-16 创始人「犯到的那些都需要白话文解释」）：照书上的俗忌与名字本意说，不说吓人的话、不涉疾病。 */
+const PLAIN: Record<string, string> = {
+  百日关: '出生头一百天要格外仔细照看，百日内少抱出大门（房门不忌）。',
+  千日关: '「千日」大约是三岁以前，这几年多留心别让孩子受惊、着凉。',
+  铁蛇关: '小时候带孩子要多费心些，出水痘、疹子时多照看。',
+  短命关: '名字是旧时的叫法，不是说寿命短，意思只是小时候多照看些。',
+  夜啼关: '这样的孩子小时候夜里容易哭闹，哄睡多些耐心。',
+  四柱关: '小时候别太早让孩子坐学步车、站在栏车里。',
+  鸡飞关: '小时候胆子小、容易受惊；离井边、水边远些。',
+  断桥关: '小时候少抱孩子过桥、过河。',
+  落井关: '小时候离井边、水边、大水缸远些。',
+  阎王关: '名字是旧时的叫法，听着吓人，意思只是小时候多照看些。',
+  鬼门关: '名字是旧时的叫法，意思是小时候别带孩子出远门。',
+  李广箭: '借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰。',
+  流霞: '小时候多留心磕碰、划伤。',
+  白虎关: '白虎是旧时说的凶神，借来作名字；意思是小时候多留心磕碰、摔跤。',
+  雷公关: '小时候怕大响声，打雷、放鞭炮时把孩子护好、捂住耳朵。',
+  天狗关: '小时候离狗远些，别让狗吓着、咬着。',
+  浴盆关: '刚出生时别用洗脚盆给孩子洗澡；满月以后就不讲究了。',
+  汤火煞: '小时候离开水、热汤、炉火远些，小心烫着。',
+  四季关: '按出生那天看的关；意思是小时候多照看些。',
+  急脚关: '孩子小时候，家里尽量别大修房子、动土。',
+  急脚煞: '学走路时多扶着，留心别摔着。',
+  五鬼关: '名字是旧时的叫法，意思是小时候多照看，少去荒僻的地方。',
+  金锁关: '别给孩子戴金银锁片、长命锁，衣服少用纽扣、串绳。',
+  锁铁蛇关: '和金锁关是一类，小时候少戴锁片、串绳一类的东西。',
+  撞命关: '小时候多留心碰撞，跑跳的地方收拾平整。',
+  胸关: '小时候多留心胸口别着凉，晚上盖好被子。',
+  鬼关: '名字是旧时的叫法，意思是小时候多照看，天黑少带出门。',
+};
+
+function cell(h: Hit | undefined) {
+  if (!h || h.zhis === '') return '—';
+  if (h.hit === true) return '犯';
+  if (h.hit === false) return '不犯';
+  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '请先生看';
+  return `生在${[...h.zhis].join('、')}时才算`;
+}
+function why(h: Hit, book: string) {
+  const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
+  return `${book}「${nm(h.label)}」：${base}${h.fix ? `书里说：${h.fix}` : ''}`;
+}
+
+export default function GuanshaTool() {
+  const [jia] = useJia();
+  const [now] = useState(nowParts);
+  const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
+  const k0 = kids[kids.length - 1];
+  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? { date: k0?.birth ?? '', time: k0?.time ?? '', name: k0?.name ?? '' }, jia.name);
+  const set = (p: Partial<F>) => setForm({ ...form, ...p });
+  const [ran, setRan] = useState<F | null>(null);
+  const [res, setRes] = useState<Res | null>(null);
+  const { fail, ok, at } = useBad();
+  const box = useReveal(res);
+  const run = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < '1901-01-01' || form.date > '2099-12-31') {
+      setRes(null);
+      return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '请先填孩子的出生日期。');
+    }
+    ok();
+    setRan(form);
+    const bz = bzOf(form.date, okTime(form.time) ? normTime(form.time) : undefined);
+    setRes({ bz, rows: guansha(bz) });
+  };
+  useReplay(run);
+  const hits = res?.rows.filter((r) => r.a?.hit || r.q?.hit) ?? [];
+  const who = ran?.name || '孩子';
+  const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `按出生日期看，${who}没有关煞`;
+  return (
+    <div className="dj-tool">
+      <Form
+        title="小儿关煞"
+        runLabel="查关煞"
+        onRun={run}
+        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        lead="填孩子的出生日期和时刻，看两部旧通书里说的「小儿关煞」。"
+        note="这些都是旧时民俗的说法，和孩子的健康、将来没有关系。"
+      >
+        {kids.length > 0 && (
+          <p className="alm-place-pick pro-wide">
+            哪个孩子：
+            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? '', name: k.name })}>{k.name}</button>)}
+          </p>
+        )}
+        <Bad at={at('date')}><label>出生日期（公历）<input type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
+        <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <BadTime t={form.time} />
+      </Form>
+      <Live say={res ? head : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result">
+        {res && ran && (
+          <>
+            <Spend key={JSON.stringify(ran)} input={ran} />
+            <Answer
+              tone="ping"
+              head={head}
+              say={tidy('关煞是旧时给小孩看的民俗说法，过了童年就不再论，和孩子的健康、前途无关。')}
+              rows={[
+                ...(hits.length ? [] : [['老讲究', <>不用特别做什么<small>照常带孩子就好</small></>] as [string, ReactNode]]),
+                ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>大多数关看生在哪个时辰</small></> : <>没填<small>大多数关看生在哪个时辰，填上才看得全</small></>],
+              ]}
+            />
+            {hits.length > 0 && (
+              <section>
+                <h3 className="dj-h">这几个关是什么意思</h3>
+                <TagTable caption="犯到的关和意思" rows={hits.map((r) => ({
+                  tone: 'ping' as const,
+                  tag: short((r.a?.hit ? r.a : r.q)!.label),
+                  main: PLAIN[r.key] ?? '旧时的叫法，意思是小时候多照看些。',
+                  sub: r.a?.hit && r.q?.hit ? '两部老书都有' : r.a?.hit ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》',
+                }))} />
+              </section>
+            )}
+            <Todo
+              items={[
+                '家里老人问起「犯了什么关」，可以把这页给他们看，求个心安。',
+                '孩子身体上有什么事，听医生的。',
+              ]}
+            />
+            <More title="书里原话怎么说">
+              <p>{tidy(`${who}按节气算：${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}），${res.bz.mZhi}月（按节气分的月），${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `，${res.bz.tZhi}时` : ''}。`)}</p>
+              {hits.length ? (
+                <ul className="dj-list">
+                  {hits.map((r) => <li key={r.key}>{tidy([r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter(Boolean).join(' '))}</li>)}
+                </ul>
+              ) : (
+                <p>{tidy(res.bz.tZhi ? '两部书里都没有犯到的关。' : '填上出生时刻，能看全看时辰的那些关。')}</p>
+              )}
+              {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里说：${r.a!.fix}`)}</p>)}
+            </More>
+            <More title="两部书全部的关（对照表）">
+              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻：大多数关看生时，表里写出生在哪几个时辰才算'}；「—」是这部书没有这一项。`)}</p>
+              <div className="dj-table is-short1">
+                <table>
+                  <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>
+                  <tbody>
+                    {res.rows.map((r) => <tr key={r.key}><td>{nm((r.a ?? r.q)!.label)}</td><td>{cell(r.a)}</td><td>{cell(r.q)}</td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+            </More>
+            <Basis>{tidy('出处：《鳌头通书》《臞仙肘后神枢》。都是旧时民俗，各地讲究不一，仅作文化参考。')}</Basis>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

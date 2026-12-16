@@ -1,0 +1,4 @@
+/* 本命：展开里的各月吉星表四列，窄屏要在表内横滑，不能把整个结果区撑宽（.dj-result 是 grid，子项默认 min-width:auto） */
+.bm-result > * { min-width: 0; }
+/* 本命八方图：一格只有方位和一个标签，不用房子平面图那么高 */
+.bm-plan .dj-plan9-grid > div { min-height: 4.6em; }

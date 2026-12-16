@@ -54,7 +54,7 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     expect(spans.filter((m) => !m[0].includes(' hidden')).map((m) => m[1])).toEqual(['CN']);
   });
   it('解梦写「当代西方」；不再写「附古书原句」「不会差一天」', () => {
-    expect(body).toContain('当代西方《解梦大全》');
+    expect(body).toContain('再看现代解梦书怎么解读'); // 2026-12-16 小白通读改写
     expect(site).not.toMatch(/附古书原句|附原句|不会差一天|不会算错一天/);
     expect(body).not.toMatch(/42 天|原因都已查清/); // 创始人 2026-12-10：自言自语，删
   });

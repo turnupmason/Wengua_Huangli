@@ -7,6 +7,7 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
+import { INTROS } from './toolIntro';
 import { tidy } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
@@ -18,23 +19,46 @@ import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, readingPosition, type MdLinks } from './Markdown';
 import { dayGz } from '../../domain/ganzhi';
 import { FoldEnd } from './FoldEnd';
+import { phrases } from './answer';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 import '../../dianji.css';
+import './tuisuan.css';
 
 const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
 
-export const TOOLS = [
-  { id: 'qiming', label: '起名', text: '看一个名字的笔画、五格、读音和用字；还没想好名字，也能按姓和生日帮你配', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
-  { id: 'hehun', label: '八字合婚', text: '填两人生日，看各种合婚法的结论', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', label: '解梦', text: '写下梦的内容，先查《周公解梦》的吉凶，再看当代西方《解梦大全》对梦里象征的解释', books: ['《周公解梦》', '《解梦大全》'] },
-  { id: 'riqi', label: '古书论日', text: '选一天，看董公、诹吉、宿曜经、禽星易见、千金要方五部古书各怎么说', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》'] },
-  { id: 'zuoxiang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天对你家房子和家里人好不好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
-  { id: 'nianjing', label: '古书论年', text: '选一年，看这一年的年景诗与五运六气', books: ['《地母经》', '《黄帝内经·素问》'] },
-  { id: 'zuoqi', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年的日期；只排日期，不挑日子、不论吉凶', books: ['《中华择吉》'] },
+/** 推算首页分组（2026-12-15 工具多了按用途分）。 */
+export const TOOL_GROUPS = [
+  { id: 'jia', label: '婚嫁与孩子', say: '起名、合婚、结婚当天、孩子读书' },
+  { id: 'fang', label: '房子与方位', say: '大门、灶台朝哪边好，哪年哪月能动工' },
+  { id: 'ming', label: '按生日看自己', say: '今年要留意什么，两个人合不合得来' },
+  { id: 'ri', label: '日子与节令', say: '某一天、某一年怎么样，出门、做七、神诞' },
+  { id: 'zhan', label: '梦与兆头', say: '做了个梦、眼皮跳，或心里有事拿不定' },
 ] as const;
-const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'zuoxiang' };
+export const TOOLS = [
+  { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起名：填姓和生日，帮你配好名字；已经想好的名字，也能看看笔画、读音和用字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
+  { id: 'hehun', group: 'jia', label: '八字合婚', text: '填两人的生日，按老辈的合婚方法看合不合，再看哪几个月适合结婚', books: ['《八字合婚》', '《剋择讲义》'] },
+  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，看老辈人的《周公解梦》说是好是坏，再看现代解梦书怎么解读', books: ['《周公解梦》', '《解梦大全》'] },
+  { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看老黄历说这天好不好、适合做什么，还有这几天大自然的时令变化（七十二候）、是不是三伏数九', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
+  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天和你家的房子朝向、家里人的生肖合不合，几点办最好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看是什么属相年、老通书怎么说这一年的收成和雨水，还有几龙治水、春牛图这些过年的老风俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
+  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '选大门朝向，看哪几边不宜开门、放水，水从哪边来好；知道屋后山势的，再看老书的招财开门法（五鬼运财）', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
+  { id: 'zuoqi', group: 'ri', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年各是哪天，可以发给家人、加进手机日历', books: ['《中华择吉》'] },
+  { id: 'xiaoliuren', group: 'zhan', label: '小六壬', text: '心里有事拿不定、丢了东西、在等人：按此刻掐指一算，看顺不顺、往哪边找、人什么时候到', books: ['《玉匣记》', '《鳌头通书》'] },
+  { id: 'zhanyan', group: 'zhan', label: '眼跳耳鸣占', text: '眼皮跳、耳朵发烫、打喷嚏、喜鹊叫……按发生的时候，看老话说是好兆头还是要留点神', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
+  { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '查某一天或某个农历月有没有神佛生日、是不是吃素的斋日；也能按神名查今年他的生日在哪天', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
+  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '选出门的日子（可加出发时刻和方向），看老黄历说这天出门好不好、往哪边走更顺、几点出发好', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
+  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '按新娘属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么摆、拜堂避开哪里', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
+  { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '按孩子的生日，看书桌放在家里哪一边好、哪些日子和时辰有好兆头；填了考试日子，说那天好不好', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
+  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看唐代《宿曜经》里你的本命星宿，某一天对你宜做什么、不宜做什么，两个人合不合得来', books: ['《宿曜经》', '《选择》'] },
+  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」，每个关用大白话说清是什么意思、可以怎么做', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
+  { id: 'anzao', group: 'fang', label: '安灶方位', text: '按大门朝向和年份，看灶口朝哪边、灶放在屋里哪一方好（平面图标出宜、不宜），哪些日子安灶要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
+  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房、动土、装修之前，看这一年（这个月）房子哪一方古书说能动、哪一方不宜动，以及有煞时书上怎么化解', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
+  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '选大门朝向（可填当家人生日），看接下来三年里哪一年、哪个月古书说适合动工起房，哪个月整月不宜，每条写明原因', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
+  { id: 'benming', group: 'ming', label: '本命与流年', text: '按一个人的生日，看这一年犯不犯太岁、家里哪一边别动土、哪几天办大事要避开', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
+] as const;
+const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
 interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }
@@ -62,9 +86,9 @@ const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；�
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
-const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
+const TOOL_LOCK = `开通会员后，这里 ${TOOLS.length} 项推算都可以一直用（合婚、起名、看房子方位、古书论日等），每项按书中的方法算，用白话讲清楚。`;
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
-const RUN_LABEL: Record<string, string> = { jiemeng: '解梦', zuoqi: '排日期' };
+const RUN_LABEL: Record<string, string> = { benming: '看本命', donggong: '看年月', xiufang: '看方位', anzao: '看灶位', guansha: '查关煞', suyao: '看本命宿', wenchang: '看文昌', yingqin: '看方位', chuxing: '看出行', shendan: '查一查', zhanyan: '看说法', xiaoliuren: '起一课', jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
@@ -108,7 +132,7 @@ function SearchBox({ initial = '' }: { initial?: string }) {
         if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如天乙贵人" aria-label="检索全部典籍" maxLength={40} />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如 嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
   );
@@ -156,7 +180,8 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
               <b>{b.title}</b>
-              <small className="dj-by">{b.author} · {b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</small>
+              {/* 小白通读第三轮：作者、年代分两块排，折行时行尾不留「·」 */}
+              <small className="dj-by">{b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
               <span>{b.about}</span>
             </a>
           </li>
@@ -208,7 +233,7 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">按门类查古籍要义、白话讲解和表格。当代著作只整理要点。</p>
+        <p className="pro-intro">黄历上的宜忌、吉凶，大多出自这些书，这里可以读原文和白话讲解。不知从哪读起，看下面「先读这几篇」。</p>
         <SearchBox />
         {ctx.ent !== 'member' && <p className="dj-note">跨书全文检索需会员。{FREE_DOCS}。</p>}
         {idx && <ContinueReading index={idx} />}
@@ -216,8 +241,6 @@ function Home({ ctx }: { ctx: Ctx }) {
       </header>
       <p className="pro-intro">
         要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
-        {/* fix16 F-16：和上一句的「推算」链接分两行，两个链接的点按区不上下叠 */}
-        {lixue && <span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span>}
       </p>
       {!idx && <IndexWait ctx={ctx} />}
       {idx && idx.fields.length > 1 && (
@@ -271,6 +294,8 @@ function Home({ ctx }: { ctx: Ctx }) {
           <FoldEnd label="收起专门的书" />
         </details>
       )}
+      {/* 小白通读第三轮：只有在选日子理由里见过这部书的人才找，挪到书单后面 */}
+      {lixue && <p className="pro-intro"><span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span></p>}
       <Provenance />
     </div>
   );
@@ -345,7 +370,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>核心方法</dt><dd>{b.method}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多按干支写（如「甲子」「庚寅」）。今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历（按月排的表，跳到那个月里的下一个）；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的日历里点那一天看。</p>}
+        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多用干支写（干支是古人给每天的编号，六十天一轮，如「甲子」「庚寅」）。今天是{dayGz(localDate())}日。点表里的干支，就跳到下一个这样的日子看黄历；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的<span className="nobr">日历里点那天看。</span></p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -605,6 +630,60 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   );
 }
 
+/** 工具页顶上的介绍卡：用途一句常显；怎么用、得到什么常显；结果里的词点开看。没写介绍的退回原来的一段说明。 */
+function ToolIntroCard({ id, text, books }: { id: string; text: string; books: readonly string[] }) {
+  const it = INTROS[id];
+  // 第一次打开这一项：「怎么用、能得到什么」展开；以后默认收起，点开再看（手机上介绍卡不占满一屏）
+  const key = `huangli.intro.${id}`;
+  const [first] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      /* 隐私模式存不了：每次都展开 */
+    }
+  }, [key]);
+  if (!it)
+    return (
+      <details>
+        <summary>说明与出处 · {CULTURE_LINE}</summary>
+        <p>{tidy(text)}</p>
+        <p>出处：{books.join('')}</p>
+      </details>
+    );
+  return (
+    <section className="dj-tintro" aria-label="这一项怎么用">
+      <p className="dj-tintro-use">{tidy(it.use)}</p>
+      <details className="dj-tintro-more" open={first}>
+      <summary>怎么用、能得到什么</summary>
+      <div className="dj-tintro-cols">
+        <div>
+          <h2 className="dj-tintro-h">怎么用</h2>
+          <ol>{it.how.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ol>
+        </div>
+        <div>
+          <h2 className="dj-tintro-h">能得到什么</h2>
+          <ul>{it.get.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
+        </div>
+      </div>
+      </details>
+      {it.read.length > 0 && (
+        <details className="dj-tintro-read">
+          <summary>结果里的词是什么意思（{it.read.length} 个）</summary>
+          <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
+        </details>
+      )}
+      <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)} </>}出处：{books.join('')}。{it.note?.includes(CULTURE_LINE) ? '' : CULTURE_LINE}</p>
+    </section>
+  );
+}
+
 function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const t = TOOLS.find((x) => x.id === id);
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
@@ -615,15 +694,12 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const trial = (ctx.ent === 'free' || ctx.ent === 'error') && TRIAL_TOOLS.has(id);
   if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
   return (
-    <div className="dj-page">
+    <div className="dj-page dj-toolpage">
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
       <header className="dj-head dj-tool-head">
         <h1>{t.label}</h1>
-        <details>
-          <summary>说明与出处 · {CULTURE_LINE}</summary>
-          <p>{tidy(t.text)}</p>
-          <p>出处：{t.books.join('')}</p>
-        </details>
+        {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
+        <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
       {ctx.ent === 'error' && (
         <p className="alm-state" role="status">
@@ -666,19 +742,25 @@ export const tagOf = (id: string) =>
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   return (
-    <div className="dj-page">
+    <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">按古书里的方法，填上你的资料，一步一步推出结果，每一步都写明出自哪本书。</p>
+        <p className="pro-intro">照老黄历和古书里的老方法，替你算一件具体的事。在下面找到你想问的，点进去填一两项，就能看到白话结论。</p>
       </header>
-      <section className="dj-tools" aria-label="推算">
-        {TOOLS.map((t) => (
-          <a key={t.id} href={`#/tuisuan/${t.id}`}>
-            <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>}</b>
-            <small>{tidy(t.text)}</small>
-          </a>
-        ))}
-      </section>
+      {TOOL_GROUPS.map((g) => {
+        const list = TOOLS.filter((t) => t.group === g.id);
+        return list.length ? (
+          <section key={g.id} className="dj-tools" aria-labelledby={`tg-${g.id}`}>
+            <h2 id={`tg-${g.id}`} className="dj-h dj-tools-h">{g.label}<small>{phrases(g.say)}</small></h2>
+            {list.map((t) => (
+              <a key={t.id} href={`#/tuisuan/${t.id}`}>
+                <b>{t.label}{ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>}</b>
+                <small>{tidy(t.text)}</small>
+              </a>
+            ))}
+          </section>
+        ) : null;
+      })}
     </div>
   );
 }

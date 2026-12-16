@@ -100,7 +100,7 @@ describe('B 说法与显示（不改等级）', () => {
     // 1.34.0（D-0031）：2026-12-18 叠了说忌的旧书讲究掉出可用，2026-12 没有排后的日子了；换 2027-01（1/11 寅日排在 1/17 后）
     const t = teaserOf('2027-01', 'anzang', undefined, '2026-12-13');
     expect(t.best!.date).toBe('2027-01-17');
-    expect(t.best!.before).toEqual([{ date: '2027-01-11', why: '寅日（彭祖百忌「寅不祭祀」）' }]);
+    expect(t.best!.before).toEqual([{ date: '2027-01-11', why: '寅日（老口诀说这天不宜祭拜）' }]);
     const c = teaserOf('2027-01', 'chubin');
     if (c.best?.before?.length) expect(c.best.before.every((b) => b.date < c.best!.date && b.why.length > 0)).toBe(true);
     expect(src('src/ui/PickView.tsx')).toContain('teaserData.best.before?.length');
