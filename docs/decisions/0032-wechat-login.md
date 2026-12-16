@@ -18,7 +18,7 @@ D-0005 定黄历对共用账号「只读调用」。微信登录需要给新用�
 ## 待办
 
 - 创始人：微信审核通过后告诉 AppID（公开值，填进 `wrangler.jsonc` 的 `WECHAT_APP_ID` 与 iOS 工程的 `WECHAT_APP_ID` 构建设置）；`npx wrangler secret put WECHAT_APP_SECRET`、`npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`。
-- 官网放 `/.well-known/apple-app-site-association`，认 `/huangli/wx/*`（原仓库单独分支，要 Apple 开发者 Team ID）。
+- 官网 `/.well-known/apple-app-site-association`：认 `MQCLK7GGD2.com.wengualabs.huangli` 的 `/huangli/wx/*`（Team ID 创始人 2026-12-16 给；原仓库 turnupmason/Wengua_Meihua#20，合并后上线）。
 - Apple Developer 的 App ID 要开 Associated Domains（Xcode 自动签名会自动加）。
 - 微信「未上架」时每天最多 100 人次微信登录；App Store 上架后回开放平台改成已上架。
 - 真机验证（要真 AppID 和装了微信的 iPhone）：本次只在模拟器编译、启动核对。

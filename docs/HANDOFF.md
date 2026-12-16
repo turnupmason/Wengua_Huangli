@@ -2,7 +2,7 @@
 
 ## 2026-12-15 · 微信登录（D-0032，claude/wechat-login，基于主线 1eb25ad）
 - 做了：iOS 微信登录（官方 SDK 2.1.0 按地址与校验值拉取）、服务器 `/api/auth/wechat`、账号页按钮与称呼。按钮只在 AppID、密钥都齐且装了微信时出现，所以合进主线不影响现有用户。
-- 等创始人：微信审核通过后给 AppID；设 Worker 密钥 WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY；给 Apple 开发者 Team ID（官网 apple-app-site-association 要用）。
+- 等创始人：微信审核通过后给 AppID；设 Worker 密钥 WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY；同意合并 PR #25 与官网验证文件 turnupmason/Wengua_Meihua#20（Team ID MQCLK7GGD2，分支 claude/huangli-aasa）。
 - 没验证：真机微信跳转与回调（要真 AppID 与装了微信的 iPhone）；Supabase 是否接受 @wechat.wengualabs.com 这类建号邮箱（要 service_role 才能试）。
 
 ## 2026-12-15 · 规则集 1.34.0（D-0031，claude/tips-1340，基于主线 579c892）
