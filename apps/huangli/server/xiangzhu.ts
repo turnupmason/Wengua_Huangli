@@ -9,7 +9,7 @@
 import { LunarUtil, Solar } from 'lunar-javascript';
 import KAISHAN from './data/B007-kaishan.json';
 import { daoShan, GONG_WX } from '../src/domain/diaogong';
-import { jiaziIndex } from '../src/domain/ganzhi';
+import { GUI, LU, feiGong, zhenLu, zhenLuMaGui } from '../src/domain/benmingFei';
 import { nianZibai, nvNotes, xingOf, type DayFacts } from './yuxiaji';
 import { yueZibai } from './today-extra';
 import { saodiOf, shoumuMing, xianming, zuoxiangNotes } from './b050';
@@ -44,10 +44,7 @@ const LIUHE: Record<string, string> = { 子: '丑', 丑: '子', 寅: '亥', 亥:
 const SANHE = ['申子辰', '亥卯未', '寅午戌', '巳酉丑'];
 const sanhe = (a: string, b: string) => a !== b && SANHE.some((g) => g.includes(a) && g.includes(b));
 const ganKe = (a: string, b: string) => KE[WX_GAN[a]] === WX_GAN[b] || KE[WX_GAN[b]] === WX_GAN[a];
-/** 禄（十干临官）。 */
-const LU: Record<string, string> = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
-/** 天乙贵人（甲戊庚牛羊，乙己鼠猴，丙丁猪鸡，壬癸兔蛇，六辛马虎）。 */
-const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 庚: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 壬: '卯巳', 癸: '卯巳', 辛: '午寅' };
+// 禄、天乙贵人、真禄马贵人与飞宫在 src/domain/benmingFei.ts（2026-12-15 移出给「本命与流年」工具共用，行为不变）
 /** 羊刃：阳干临官前一位；阴干取《协纪》通行「乙辰丁未己未辛戌癸丑」。阴干另两说（寅巳巳申亥、阴干无刃）创始人 D-0028 Q66 定维持，详情写三说。 */
 const REN: Record<string, string> = { 甲: '卯', 乙: '辰', 丙: '午', 丁: '未', 戊: '午', 己: '未', 庚: '酉', 辛: '戌', 壬: '子', 癸: '丑' };
 /** 天罡四煞（《协纪》卷三十三论相主）：寅午戌命忌丑，申子辰命忌未，巳酉丑命忌辰，亥卯未命忌戌。 */
@@ -300,23 +297,13 @@ function tip28(shan: string, f: DayFacts, yy: number, mingGz?: string): (string 
     !!mingGz && benmingZuo(shan, f, mingGz),
   ];
 }
-/** 五虎遁：某年干之下某地支的干支（甲年寅为丙寅）。 */
-const wuhu = (gan: string, z: string) => GAN[([2, 4, 6, 8, 0][GAN.indexOf(gan) % 5] + (ZHI.indexOf(z) - 2 + 12) % 12) % 10] + z;
-/** 真禄（卷七书页 418–419）：命干五虎遁取禄支（辛命丁酉）。 */
-export const zhenLu = (mingGan: string) => wuhu(mingGan, LU[mingGan]);
-/** 驿马（申子辰马在寅，寅午戌在申，巳酉丑在亥，亥卯未在巳）。 */
-const YIMA: Record<string, string> = { 申: '寅', 子: '寅', 辰: '寅', 寅: '申', 午: '申', 戌: '申', 巳: '亥', 酉: '亥', 丑: '亥', 亥: '巳', 卯: '巳', 未: '巳' };
 /**
  * 本命真禄、真马、真贵人（1.35.0，创始人 2026-12-15「真贵、真马给我弄好，没依据就去查」）：都以生年干五虎遁取「支干俱全」的干支——
  * 《协纪》卷三十四「本命飞遁真禄、真贵、真马，以太岁入中宫遁到山向中宫，造、葬、安床、入宅俱大吉」（例：甲子生人，乙丑年丙寅到乾、辛未到坤、丁丑到艮），
  * 卷七引《宗镜》「先以五虎遁寻本年禄马干支为真禄马，次以月建入中宫寻……」；《永吉》《鳌头》《选择求真》同。《铅弹子》表贵人分岁、日两说，岁（五虎遁）即此法，日是日主用的。
+ * 实现在 src/domain/benmingFei.ts。
  */
-export function zhenLuMaGui(gz: string): [string, string][] {
-  const g = gz[0];
-  return [['真禄', zhenLu(g)], ['真马', wuhu(g, YIMA[gz[1]])], ...[...GUI[g]].map((z) => ['真贵人', wuhu(g, z)] as [string, string])];
-}
-/** 某干支入中宫顺飞，目标干支落哪一宫：按六十甲子数步数，除以九的余数（《协纪》卷七按语；不是只数头九步）。 */
-const feiGong = (zhong: string, x: string) => FEI[((jiaziIndex(x) - jiaziIndex(zhong) + 60) % 60) % 9];
+export { zhenLu, zhenLuMaGui };
 /** 今年（太岁入中）、本月（月建入中）顺飞，本命真禄马贵人到坐山或向首所在宫的（顺飞同《协纪》用《宗镜》法；《永吉》月家夏至后逆飞一说不取）。 */
 export function zhenDao(shan: string, f: DayFacts, gz: string): string[] {
   const xiang = SHAN24[(SHAN24.indexOf(shan) + 12) % 24];

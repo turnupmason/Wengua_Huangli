@@ -39,6 +39,9 @@ import WenchangTool from './tools/WenchangTool';
 import SuyaoTool from './tools/SuyaoTool';
 import GuanshaTool from './tools/GuanshaTool';
 import AnzaoTool from './tools/AnzaoTool';
+import XiufangTool from './tools/XiufangTool';
+import DonggongTool from './tools/DonggongTool';
+import BenmingTool from './tools/BenmingTool';
 import './toolResults.css';
 import { FoldEnd, backTo } from './FoldEnd';
 import { DAY_MORE_TABLES, dayMore } from '../../domain/dayMore';
@@ -1978,5 +1981,8 @@ function ToolOf({ id }: { id: string }) {
   if (id === 'suyao') return <SuyaoTool />;
   if (id === 'guansha') return <GuanshaTool />;
   if (id === 'anzao') return <AnzaoTool />;
+  if (id === 'xiufang') return <XiufangTool />;
+  if (id === 'donggong') return <DonggongTool />;
+  if (id === 'benming') return <BenmingTool />;
   return <HehunTool />;
 }

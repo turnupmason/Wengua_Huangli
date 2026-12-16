@@ -52,6 +52,9 @@ export const TOOLS = [
   { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按农历生日看本命宿、三九秘宿，两个人合不合得来，以及某一天对自己好不好', books: ['《宿曜经》', '《选择》'] },
   { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，两部书并排看犯不犯旧俗说的小儿关煞，列书里的禁忌与化解原话', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '按年份、房子朝向和女主人生年，看灶口朝哪、灶放在屋里哪一方好，女主人哪些日子不宜安灶，以及厕所、仓库、井、牲畜栏的方位', books: ['《剋择讲义》', '《造命宗镜集》'] },
+  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房、动土、装修之前，看这一年（这个月）房子哪一方古书说能动、哪一方不宜动，以及有煞时书上怎么化解', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
+  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '选房子朝向（可填宅主生日），看接下来三年里哪一年、哪个月古书说适合动工起房，哪个月整月不宜，每条写明原因', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
+  { id: 'benming', group: 'ming', label: '本命与流年', text: '按一个人的生日和某一年，看犯不犯太岁、值年九曜星与点灯法、这年这月忌哪一方、真禄马贵人到哪一方、本命忌日是哪几天', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
@@ -83,7 +86,7 @@ const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = '开通会员后可以一直用：八字合婚、起名（含帮你配名字）、解梦、古书论日、古书论年、房子朝向配日子、做七排期，都按书中的方法算，并用白话讲清楚。';
 /** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
-const RUN_LABEL: Record<string, string> = { anzao: '看灶位', guansha: '查关煞', suyao: '看本命宿', wenchang: '看文昌', yingqin: '看方位', chuxing: '看出行', shendan: '查一查', zhanyan: '看看', xiaoliuren: '起一课', jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
+const RUN_LABEL: Record<string, string> = { benming: '看本命', donggong: '看年月', xiufang: '看方位', anzao: '看灶位', guansha: '查关煞', suyao: '看本命宿', wenchang: '看文昌', yingqin: '看方位', chuxing: '看出行', shendan: '查一查', zhanyan: '看看', xiaoliuren: '起一课', jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);

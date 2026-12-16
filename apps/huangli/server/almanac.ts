@@ -12,6 +12,7 @@
  *     { kind: 'event', month, event, couple? }   选一件事，本月每天的吉凶与理由，没有就找往后最近一天
  *     { kind: 'basis', date, event?, couple? }   这一天每一条宜忌的《玉匣记》原文依据
  *     { kind: 'year', month, event, couple?, zhu? }  从 month 起 12 个月里可办的日子（次吉以上与平）
+ *     { kind: 'donggong', shan, jian?, gz?, year }   哪年哪月适合动工：坐山三年逐年逐月书上怎么说（server/donggong.ts；免费试 1 次走 /api/almanac/trial）
  *   会员资格在服务器上查（Supabase 的 memberships、内部会员与 RevenueCat 的 huangli_member），不信客户端说的。
  */
 import { duizhaoOf } from './duizhao';
@@ -21,6 +22,7 @@ import { EVENT_LIST, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
+import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSay';
@@ -831,7 +833,16 @@ export function answerMember(body: unknown): Answer {
     if (!Array.isArray(months) || months.length < 1 || months.length > 24 || !months.every(validMonth)) return { status: 400, body: { error: 'bad-request' } };
     return { status: 200, body: { ruleset: RULESET_TAG, ...shanAnswer(shan, jian, months as string[]) } };
   }
+  if (body.kind === 'donggong') return answerDonggong(body);
   return { status: 400, body: { error: 'bad-request' } };
+}
+
+/** 哪年哪月适合动工（会员；免费试 1 次同房子朝向配日子，客户端记次）：坐山必填，兼向只收四维山的两个，生年干支可空，起始年 1902–2096。 */
+function answerDonggong(body: Record<string, unknown>): Answer {
+  const { shan, jian = '', gz = '', year } = body;
+  if (typeof shan !== 'string' || !SHAN_24.includes(shan) || typeof jian !== 'string' || (jian && !SHAN_JIAN[shan].includes(jian))) return { status: 400, body: { error: 'bad-request' } };
+  if (typeof gz !== 'string' || (gz && !GZ60.has(gz)) || !Number.isInteger(year) || (year as number) < DG_YEAR_MIN || (year as number) > DG_YEAR_MAX) return { status: 400, body: { error: 'bad-request' } };
+  return { status: 200, body: { ruleset: RULESET_TAG, ...donggongOf(shan, jian, gz || undefined, year as number) } };
 }
 
 /** 房子朝向配日子的免费试用（D-0022 第 30 点，D-16、I-03）：和其他推算一样每台设备试 1 次（客户端记次）。只答营造、搬家这几件事的一天：
@@ -839,6 +850,7 @@ export function answerMember(body: unknown): Answer {
  * shortcut: 服务器不计次（与其他推算的试用一样只记在本机），绕过客户端能多问；要严格限次得按账号在服务器计次。 */
 const ZX_TRIAL = new Set<string>(['zhuangxiu', 'dongtu', 'nibi', 'xiuzao', 'shangliang', 'anmen', 'banjia', 'anchuang', 'anzao', 'kaiye']);
 export function answerTrial(body: unknown, now = new Date()): Answer {
+  if (isObject(body) && body.kind === 'donggong') return answerDonggong(body);
   if (!isObject(body) || body.kind !== 'zuoxiang') return { status: 400, body: { error: 'bad-request' } };
   const zhu = zhuOf(body.zhu);
   const tz = tzShiftOf(body.tz);

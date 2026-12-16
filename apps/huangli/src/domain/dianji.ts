@@ -26,7 +26,7 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
+export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
 /** 每天可免费用 1 次的（其余每项一共 1 次）。 */
 export const DAILY_TOOLS = new Set(['jiemeng']);
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

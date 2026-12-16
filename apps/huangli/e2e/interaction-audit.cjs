@@ -15,7 +15,7 @@ const BASE = process.argv[2];
 if (!BASE) throw new Error('用法：node e2e/interaction-audit.cjs <网址>');
 const WIDTHS = (process.env.WIDTHS || '390,1280').split(',').map(Number);
 const PAGES = ['#/today', '#/today?d=2027-01-05', '#/pick?e=banjia&m=2027-01', '#/pick?e=jiaqu&m=2027-01', '#/pick?e=anzang&m=2027-01', '#/pick?e=titai&m=2027-01', '#/pick?e=kaoshi&m=2027-01',
-  '#/tuisuan', '#/tuisuan/qiming', '#/tuisuan/hehun', '#/tuisuan/jiemeng', '#/tuisuan/zuoqi', '#/tuisuan/riqi', '#/tuisuan/nianjing', '#/tuisuan/menshui', '#/pro', '#/dianji']
+  '#/tuisuan', '#/tuisuan/qiming', '#/tuisuan/hehun', '#/tuisuan/jiemeng', '#/tuisuan/zuoqi', '#/tuisuan/riqi', '#/tuisuan/nianjing', '#/tuisuan/menshui', '#/tuisuan/xiaoliuren', '#/tuisuan/zhanyan', '#/tuisuan/shendan', '#/tuisuan/chuxing', '#/tuisuan/yingqin', '#/tuisuan/wenchang', '#/tuisuan/suyao', '#/tuisuan/guansha', '#/tuisuan/anzao', '#/tuisuan/xiufang', '#/tuisuan/donggong', '#/tuisuan/benming', '#/pro', '#/dianji']
   .filter((p) => !process.env.ONLY || p.includes(process.env.ONLY));
 const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|Close|Done)$|关闭|收起|關閉/;
 
