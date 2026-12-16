@@ -7,6 +7,7 @@
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
 import { setCurWhere } from './jia';
+import type { DonggongAnswer } from '../../server/donggong';
 import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
@@ -355,3 +356,10 @@ export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${z
 
 export const fetchShan = (shan: string, jian: string, months: string[]) =>
   once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));
+
+/** 哪年哪月适合动工（坐山三年逐月）：会员走会员接口；免费试用（trial）走 /api/almanac/trial，次数在本机记。 */
+export type DonggongQuery = { shan: string; jian?: string; gz?: string; year: number };
+export const fetchDonggong = (q: DonggongQuery, trial = false) =>
+  trial
+    ? postFree<DonggongAnswer>('/api/almanac/trial', { kind: 'donggong', ...q })
+    : once(`m:donggong:${q.shan}:${q.jian ?? ''}:${q.gz ?? ''}:${q.year}`, () => post<DonggongAnswer>({ kind: 'donggong', ...q }));

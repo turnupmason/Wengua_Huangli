@@ -2,6 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
+import { phaseOn } from '../domain/moon';
 import { lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
@@ -26,6 +27,17 @@ import { bjLocal, jieLocalDay, noHourDay, overseas, ruleOf, ymd } from '../domai
 let jjMod: typeof import('../domain/jiaojie') | null = null;
 let jjLoad: Promise<void> | null = null;
 // need：今日页只在节气当天才要（第四轮 M-10：每天都下这一包，和时辰请求抢带宽）
+/**
+ * 撕页上初一、十五、望日的小字（第四轮 H-17）。2026-12-15：望日按天文月圆那天（D-0028 Q49，与判定同一套月相，北京日期），
+ * 原来十五一律写「十五（望日）」，2025–2028 年 49 次望只有 19 次在十五。
+ */
+export const ldayOf = (date: string, lunarLabel: string): string => {
+  const wang = phaseOn(date) === 2;
+  if (/初一$/.test(lunarLabel)) return '初一';
+  if (/十五$/.test(lunarLabel)) return wang ? '十五（望日）' : '十五';
+  return wang ? '望日（月圆）' : '';
+};
+
 export function useJiaojie(need = true): (date: string, withQi?: boolean) => string {
   const [, setReady] = useState(!!jjMod);
   useEffect(() => {
@@ -491,7 +503,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
       <div className="leaf-body">
         {/* 初一、十五也标出来（第四轮 H-17：初一上香拜神） */}
         {(() => {
-          const lday = f && !f.festival && !f.jieqi ? (/初一$/.test(f.lunarLabel) ? '初一' : /十五$/.test(f.lunarLabel) ? '十五（望日）' : '') : '';
+          const lday = f && !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel) : '';
           // 公众假期放在日子上面（第五轮 H-31：原来在冲煞、彭祖之后，第一屏看不到）
           // D-0022 第 36 点（H-22）：情人节、圣诞节只标名，不说节俗、不进判定
           const name = [f?.festival || f?.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join(' · ');
@@ -503,7 +515,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
         {/* 第五轮 L-09：「农历十月三十」不拆成「三／十」 */}
         {/* 第六轮 H-01：今日页写短（周几 · 农历日子 · 节日），手机首屏少占一行 */}
         <p className="leaf-week"><span className="alm-nw">{brief ? '周' : '星期'}{WEEK[wd]}</span>{f && <>{'\u00a0· '}<span className="alm-nw">农历{f.lunarLabel}</span></>}{brief && f && (() => {
-          const lday = !f.festival && !f.jieqi ? (/初一$/.test(f.lunarLabel) ? '初一' : /十五$/.test(f.lunarLabel) ? '十五（望日）' : '') : '';
+          const lday = !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel) : '';
           const name = [f.festival || f.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join(' · ');
           const t = [name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join(' · ');
           return t ? <>{'\u00a0· ' /* 第二十轮 L7：「·」跟着前一段，换行时不落到行首 */}<b className="leaf-week-fest">{t}</b></> : null;

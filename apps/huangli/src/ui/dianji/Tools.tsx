@@ -3,7 +3,7 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
 import { openAccount } from '../AccountSheet';
 import { tidy } from '../tidy';
@@ -28,191 +28,24 @@ import { localRegion } from '../../domain/products';
 import { BirthInput, BirthPlace, ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Explain } from './toolKit';
+export { okTime, BadTime } from './toolKit';
+import XiaoliurenTool from './tools/XiaoliurenTool';
+import ZhanyanTool from './tools/ZhanyanTool';
+import ShendanTool from './tools/ShendanTool';
+import ChuxingTool from './tools/ChuxingTool';
+import YingqinTool from './tools/YingqinTool';
+import WenchangTool from './tools/WenchangTool';
+import SuyaoTool from './tools/SuyaoTool';
+import GuanshaTool from './tools/GuanshaTool';
+import AnzaoTool from './tools/AnzaoTool';
+import XiufangTool from './tools/XiufangTool';
+import DonggongTool from './tools/DonggongTool';
+import BenmingTool from './tools/BenmingTool';
 import './toolResults.css';
 import { FoldEnd, backTo } from './FoldEnd';
-
-const pad = (n: number) => String(n).padStart(2, '0');
-function nowParts() {
-  const d = new Date();
-  return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
-}
-/** 时刻框的值能不能用（第七轮 K19，k8：不认 time 控件的浏览器里能填「9点」，排时辰时报错整页变空）；不能用的按没填算。 */
-export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
-/** 时刻框填了看不懂的字时，在框下提示一句。 */
-export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">时刻「{t}」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。</p> : null);
-const split = (date: string, time: string) => {
-  const [y, m, d] = date.split('-').map(Number);
-  const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
-  return { y, m, d, hh, mm };
-};
-const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 寅: '3–5 点', 卯: '5–7 点', 辰: '7–9 点', 巳: '9–11 点', 午: '11–13 点', 未: '13–15 点', 申: '15–17 点', 酉: '17–19 点', 戌: '19–21 点', 亥: '21–23 点' };
-const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
-
-/**
- * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>），用过后「测算」换成开通的一句；
- * saved 是上次试用的输入：回来时按它重算一次，只给看。
- */
-type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string };
-const TrialCtx = createContext<Trial | null>(null);
-/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）。 */
-function Spend({ input }: { input: unknown }) {
-  const t = useContext(TrialCtx);
-  useEffect(() => {
-    if (t && !t.spent) t.spend(input);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return null;
-}
-/** 上次试用的输入（用作输入框的初值）。 */
-const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
-// 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
-const drafts = new Map<string, { value: unknown; scope: string }>();
-if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => drafts.clear());
-function useDraft<T>(id: string, initial: T, scope = '') {
-  const trial = useContext(TrialCtx);
-  const [value, setValue] = useState<T>(() => {
-    const draft = drafts.get(id);
-    return trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-  });
-  const update = (v: T) => {
-    if (!trial?.spent) drafts.set(id, { value: v, scope });
-    setValue(v);
-  };
-  return [value, update] as const;
-}
-/** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。 */
-function useReplay(run: () => void) {
-  const saved = useSaved();
-  useEffect(() => {
-    if (saved !== undefined) run();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-/** 输入区 + 「测算」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。 */
-function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测算' }: { title: string; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string }) {
-  const trial = useContext(TrialCtx);
-  const used = !!trial?.spent;
-  return (
-    <section className="pro-card">
-      {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
-      <h2 className="dj-h">{title}</h2>
-      {/* fix16 E-15：免费用过、输入已锁，不再教「改一下日期再点测算」 */}
-      {lead && !used && <div className="dj-howto">{lead}</div>}
-      <form
-        className="pro-form"
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!used && !busy) onRun();
-        }}
-      >
-        {/* 第六轮 I-02：用过免费试用后输入框锁住（留着那次填的），免得改了日子、下面还是上次的结果 */}
-        <fieldset className="dj-lockset" disabled={used || busy}>{children}</fieldset>
-        {trial && !used && <p className="dj-lead pro-wide" role="note">{trial.note}</p>}
-        {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
-        {used ? (
-          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
-        ) : (
-          <div className="dj-run pro-wide">
-            <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
-            {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
-            {/* 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了 */}
-            {busy && <span role="status">第一次要几秒，请稍候</span>}
-          </div>
-        )}
-      </form>
-      {note && <p className="pro-why">{typeof note === 'string' ? tidy(note) : note}</p>}
-    </section>
-  );
-}
-
-/**
- * 出结果后滚到结果、把焦点移过去（读屏从结果开头念），另用一句隐藏的 aria-live 播报（第三轮试用 n1 m4 y4：点了没反应）。
- * key 变了（新结果）才动；返回给结果外框用的 ref。
- */
-function useReveal(key: unknown) {
-  const ref = useRef<HTMLDivElement>(null);
-  // 第一次免费提交后表单会收起试用说明，布局稳定后按新位置定位。
-  const spent = useContext(TrialCtx)?.spent;
-  useEffect(() => {
-    const el = ref.current;
-    if (!key || !el) return;
-    // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
-    const frame = requestAnimationFrame(() => {
-      const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
-      el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
-      el.focus({ preventScroll: true });
-      // 表单收起、软键盘退出时，避免 WebKit 的平滑滚动停在旧位置。
-      el.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [key, spent]);
-  return ref;
-}
-/** 读屏播报的一句（看不见）。 */
-const Live = ({ say }: { say: string }) => <p className="sr" aria-live="polite">{say}</p>;
-
-/**
- * 哪一栏填得不对（2026-12-14 交互自查：错话原来写在下面的结果区，页面滚走，也不说是男方还是女方）：
- * fail(栏, 话) 记下；<Bad at={at(栏)}> 包住那一栏，话写在栏下、点名是哪一栏，标 aria-invalid，焦点移到这一栏。
- */
-type BadAt = { k: string; msg: string; n: number } | null;
-function useBad() {
-  const [bad, setBad] = useState<BadAt>(null);
-  return {
-    bad,
-    fail: (k: string, msg: string) => setBad((b) => ({ k, msg, n: (b?.n ?? 0) + 1 })),
-    ok: () => setBad(null),
-    at: (k: string) => (bad?.k === k ? bad : undefined),
-  };
-}
-function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
-  const id = useId();
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // BirthInput 等现成的栏不收 aria 属性，直接标在里面的输入框上
-    const el = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
-    if (!el) return;
-    const ids = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
-    if (at) {
-      el.setAttribute('aria-invalid', 'true');
-      ids.push(id);
-    } else el.removeAttribute('aria-invalid');
-    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
-    else el.removeAttribute('aria-describedby');
-    if (at) {
-      // iPhone 上程序聚焦下拉框、日期时间框会直接弹出选择轮，盖住下面这句错话（2026-12-14 模拟器核对）：触屏上这几种只翻过去、标红，不聚焦
-      const pops = el instanceof HTMLSelectElement || /^(date|time|datetime-local|month)$/.test((el as HTMLInputElement).type ?? '');
-      if (!(pops && window.matchMedia?.('(pointer: coarse)').matches)) el.focus({ preventScroll: true });
-      el.scrollIntoView?.({ block: 'center', behavior: 'instant' });
-    }
-  }, [at?.msg, at?.n, id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <div ref={ref} className="dj-field">
-      {children}
-      {at && <p id={id} className="dj-lead pro-wide is-error dj-field-err" role="alert">{tidy(at.msg)}</p>}
-    </div>
-  );
-}
-/** 1901-01-01 起：生日、过世的日子、古书论日在本机算，lunar-javascript 从这天起都算得了；选日子的资料从 MIN_DAY 起。 */
-const RANGE_SAY = '1901 到 2099 年间的日子';
-const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))} 年 ${Number(MIN_DAY.slice(5, 7))} 月 ${Number(MIN_DAY.slice(8))} 日到 ${Number(MAX_DAY.slice(0, 4))} 年 ${Number(MAX_DAY.slice(5, 7))} 月 ${Number(MAX_DAY.slice(8))} 日`;
-
-/** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */
-function Explain({ title, children, fold }: { title: string; children: ReactNode; fold?: boolean }) {
-  if (fold)
-    return (
-      <details className="pro-card dj-explain dj-fold">
-        <summary>{title}</summary>
-        {children}
-      </details>
-    );
-  return (
-    <section className="pro-card dj-explain">
-      <h2 className="dj-h">{title}</h2>
-      {children}
-    </section>
-  );
-}
+import { DAY_MORE_TABLES, dayMore } from '../../domain/dayMore';
+import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../domain/yearMore';
 
 // ================= 合婚 =================
 const TABLES = ['sources/data/B080-hehun.json', 'sources/data/B080-peihun.json', 'sources/data/B050-60nv.json', 'sources/data/B013-v3-jiaqu.json'];
@@ -836,6 +669,7 @@ function DayTool() {
   const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
+  const [more, setMore] = useState<BookEntry[]>([]);
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
@@ -850,9 +684,10 @@ function DayTool() {
     setRes(null);
     setRan(date);
     try {
-      const t = await loadBookTables(BOOK_DAY_TABLES);
+      const t = await loadBookTables([...BOOK_DAY_TABLES, ...DAY_MORE_TABLES]);
       const p = split(date, '12:00');
       try {
+        setMore(dayMore(p.y, p.m, p.d, t));
         setRes(bookDay(p.y, p.m, p.d, t));
       } catch {
         setRes('bad');
@@ -866,7 +701,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="五部书分别怎么看这一天" lead="可查 1901 至 2099 年。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="各部古书怎么看这一天" lead="可查 1901 至 2099 年。先列五部书的宜忌，再列这天的物候、节令和古人这个月的家事。要按事项综合八部古书的说法，请用「选日子」。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <Bad at={at('date')}><label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
@@ -879,6 +714,9 @@ function DayTool() {
             {ran && jiaojieOf(ran) && <p className="dj-lead"><b>这天</b>{jiaojieOf(ran)}。下面各书按交节以后的月份说。</p>}
             <p className="dj-lead">各书看的事情不同，宜忌也会不同。要办具体的事，请到<a className="dj-inline" href={`#/pick?m=${ran?.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事项看综合结论。</p>
             <BookEntries entries={res} />
+            {/* 七十二候、节令与月相、《四民月令》：各卡先一句白话，依据收起 */}
+            {more.length > 0 && <h2 className="dj-h">这天的时令</h2>}
+            <BookEntries entries={more} />
           </>
         )}
       </div>
@@ -984,6 +822,7 @@ function YearTool() {
   const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear()));
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | null>(null);
+  const [more, setMore] = useState<BookEntry[]>([]);
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
@@ -999,7 +838,8 @@ function YearTool() {
     setBusy(true);
     setRes(null);
     try {
-      const t = await loadBookTables(BOOK_YEAR_TABLES);
+      const t = await loadBookTables([...BOOK_YEAR_TABLES, ...YEAR_MORE_TABLES]);
+      setMore(yearMore(y, t));
       setRes(bookYear(y, t));
     } catch {
       setRes('net');
@@ -1009,19 +849,41 @@ function YearTool() {
   };
   useReplay(run);
   const y = Number(ran ?? year);
+  const niu = Array.isArray(res) ? chunNiu(y) : null;
   return (
     <div className="dj-tool">
       <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead="输入 1901 至 2099 年间的四位公历年份，如 2027。">
         <Bad at={at('year')}><label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label></Bad>
       </Form>
-      <Live say={Array.isArray(res) ? `${y} 年两本古书的说法已列出` : ''} />
+      <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res === 'net' ? <p className="alm-state is-error" role="alert">古书的资料暂时取不到，稍后再试。</p> : Array.isArray(res) && (
           <>
             <Spend input={ran} />
             <p className="dj-lead">{y} 年是{yearGanzhi(y)}年。</p>
-            <p className="alm-state">《地母经》从立春算新年，五运六气从大寒算起。以下是古人的年景说法，不能用来预报天气或判断健康状况。</p>
+            {/* 五运六气年以大寒为界（宋新校正「初之气交司在前岁大寒日」），不按正月初一 */}
+            <p className="alm-state">《地母经》从立春（{cnDate(yearSpans(y).lichun)}）算新年；五运六气从大寒算起，这一年的五运六气管 {cnDate(yearSpans(y).daHan)} 到 {cnDate(yearSpans(y).nextDaHan)}。以下是古人的年景说法，不能用来预报天气或判断健康状况。</p>
             <BookEntries entries={res} />
+            <h2 className="dj-h">春牛图与年景</h2>
+            {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项并列 */}
+            {niu && <section className="pro-card">
+              <h3>春牛芒神<small>立春 {cnDate(niu.lichun)}，{niu.dayGz}日</small></h3>
+              <p className="dj-lead"><b>白话</b>：{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。${niu.plain}`)}</p>
+              <details className="dj-about dj-book-lines">
+                <summary>看春牛芒神的推算依据</summary>
+                <dl className="dj-intro">
+                  {niu.same.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+                </dl>
+                <p className="pro-why">下面几项各书说法不同，并列给出：《协纪辨方书》（清代官修，默认按它）、《臞仙肘后神枢》（明代）、《玉匣记》。《鳌头通书》与《协纪》相同。</p>
+                <div className="dj-table">
+                  <table>
+                    <thead><tr><th>部位</th><th>《协纪》</th><th>《臞仙》</th><th>《玉匣记》</th></tr></thead>
+                    <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{r.part}</td><td>{r.xieji}</td><td>{r.quxian}</td><td>{r.yuxia}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              </details>
+            </section>}
+            <BookEntries entries={more} />
           </>
         )}
       </div>
@@ -2110,5 +1972,17 @@ function ToolOf({ id }: { id: string }) {
   if (id === 'nianjing') return <YearTool />;
   if (id === 'zuoqi') return <ZuoqiTool />;
   if (id === 'menshui') return <MenshuiTool />;
+  if (id === 'xiaoliuren') return <XiaoliurenTool />;
+  if (id === 'zhanyan') return <ZhanyanTool />;
+  if (id === 'shendan') return <ShendanTool />;
+  if (id === 'chuxing') return <ChuxingTool />;
+  if (id === 'yingqin') return <YingqinTool />;
+  if (id === 'wenchang') return <WenchangTool />;
+  if (id === 'suyao') return <SuyaoTool />;
+  if (id === 'guansha') return <GuanshaTool />;
+  if (id === 'anzao') return <AnzaoTool />;
+  if (id === 'xiufang') return <XiufangTool />;
+  if (id === 'donggong') return <DonggongTool />;
+  if (id === 'benming') return <BenmingTool />;
   return <HehunTool />;
 }

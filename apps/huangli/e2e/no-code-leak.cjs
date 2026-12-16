@@ -17,7 +17,7 @@ const PAGES = [
   ...['2026-12-09', '2026-12-10', '2026-12-13', '2026-12-19', '2026-12-22', '2026-12-31', '2027-01-05', '2027-02-04', '2027-02-06'].map((d) => `#/today?d=${d}`),
   ...EV.flatMap((e) => [`#/pick?e=${e}&m=2026-12`, `#/pick?e=${e}&m=2027-01&d=2027-01-05`]),
   '#/pick?e=jiaqu&m=2027-01&b=亥&g=酉', '#/pick?e=jiaqu&m=2027-05&b=丑&g=戌&d=2027-05-24', '#/pick?e=saomu&m=2027-04&d=2027-04-05',
-  '#/pro', '#/tuisuan', '#/tuisuan/hehun', '#/tuisuan/riqi', '#/tuisuan/zuoxiang', '#/tuisuan/zuoqi', '#/tuisuan/menshui', '#/dianji',
+  '#/pro', '#/tuisuan', '#/tuisuan/hehun', '#/tuisuan/riqi', '#/tuisuan/zuoxiang', '#/tuisuan/zuoqi', '#/tuisuan/menshui', '#/tuisuan/xiaoliuren', '#/tuisuan/zhanyan', '#/tuisuan/shendan', '#/tuisuan/chuxing', '#/tuisuan/yingqin', '#/tuisuan/wenchang', '#/tuisuan/suyao', '#/tuisuan/guansha', '#/tuisuan/anzao', '#/tuisuan/xiufang', '#/tuisuan/donggong', '#/tuisuan/benming', '#/dianji',
   ...EXTRA.split(',').filter(Boolean),
 ];
 (async () => {
