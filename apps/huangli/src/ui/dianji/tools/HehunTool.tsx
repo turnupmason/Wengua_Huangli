@@ -343,7 +343,7 @@ export default function HehunTool() {
                     <p>{tidy(it.text)}</p>
                     {jie && <p>{tidy(jie)}</p>}
                     {it.more && <p>{tidy(it.more)}</p>}
-                    <p className="dj-by">{tidy(`这是什么方法：${it.about}`)}</p>
+                    <p className="pro-why">{tidy(`这是什么方法：${it.about}`)}</p>
                     {it.src !== '《八字合婚》' && <small className="dj-src">{tidy(["出处：", it.src])}</small> /* 2026-12-17：只出自本书的不逐项写，页底统一列 */}
                   </div>
                 );

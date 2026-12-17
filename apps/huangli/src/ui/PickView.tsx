@@ -94,7 +94,7 @@ const wgFirst = (j: Pick<Judged, 'cautions' | 'zonghe' | 'level' | 'ji'>) => {
 const shiftDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 /** 时辰的钟点（子时 23–1 点）。 */
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
-const hourRange = (zhi: string) => { const a = (ZHI12.indexOf(zhi) * 2 + 23) % 24; return `${String(a).padStart(2, '0')}–${String((a + 2) % 24).padStart(2, '0')}点`; };
+const hourRange = (zhi: string) => { const a = (ZHI12.indexOf(zhi) * 2 + 23) % 24; return `${a}–${(a + 2) % 24} 点`; };
 /** 预告和手选日期可能分处夏令时两侧，各自用当天的时差。 */
 function pickClock(date: string) {
   const zone = chosenZone();

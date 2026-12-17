@@ -200,7 +200,7 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
 const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?)/;
 // 「22:10 至 23:00 可用」整段不拆在超大字号、320 宽时正好占满一行，把后面的「›」挤到下一行（2026-12-14 自查）：可以在「至」后面换行
 const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.split(/(?<= 至) /).flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
-const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+点?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
+const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+(?: ?点)?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
   return text.split(/(\d{1,2}–\d{1,2}点?(?:（[^（）]{1,10}）)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时(?:（[^（）]{1,6}）)?)/) // 全面检查 2026-12-15：「酉时（冲妻子）」整块不断行，段尾不剩「子）」
@@ -281,9 +281,9 @@ function clockRuns(zhis: string[], past: Set<string> = new Set(), tag: (zhi: str
 }
 /** 「15–17点（申时，已过）」「5–15点（卯辰巳午未时）」：和首屏好时辰一行同一写法，先写几点，不懂时辰的人也看得懂。 */
 export const clockSay = (zhis: string[], past: Set<string> = new Set(), tag: (zhi: string) => string = () => '') =>
-  clockRuns(zhis, past, tag).map(([a, b, r]) => `${a}–${b}点（${r.join('')}时${tag(r[0]) ? `，${tag(r[0])}` : ''}${past.has(r[0]) ? '，已过' : ''}）`);
+  clockRuns(zhis, past, tag).map(([a, b, r]) => `${a}–${b} 点（${r.join('')}时${tag(r[0]) ? `，${tag(r[0])}` : ''}${past.has(r[0]) ? '，已过' : ''}）`);
 /** 「避开申、酉时」→「避开申、酉时（15–19点）」。 */
-const withClock = (t: string) => t.replace(/([子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥])*)时/g, (m, xs: string) => `${m}（${clockRuns(xs.split('、')).map(([a, b]) => `${a}–${b}`).join('、')}点）`);
+const withClock = (t: string) => t.replace(/([子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥])*)时/g, (m, xs: string) => `${m}（${clockRuns(xs.split('、')).map(([a, b]) => `${a}–${b}`).join('、')} 点）`);
 /** 「申时冲你，避开」（只说本来会推荐的那几个）。 */
 const offSay = (off: { zhi: string; who: string }[]) => off.map((o) => `${o.zhi}时冲${o.who}`).join('，') + '，避开';
 

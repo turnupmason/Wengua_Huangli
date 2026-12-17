@@ -453,7 +453,7 @@ export default function QimingTool() {
         {pz.length > 0 && (
           <section>
             <h3 className="dj-h">帮你配名字</h3>
-            <p className="dj-lead">{tidy([rf.xing, "姓 · ", rf.gender ? `${rf.gender}孩` : '不分男女', " · 名取", rf.len === '1' ? '一' : '两', "个字"])}</p>
+            <p className="dj-lead">{tidy(`${rf.xing}姓${rf.gender ? `${rf.gender}孩` : '，不分男女'}，名取${rf.len === '1' ? '一' : '两'}个字`)}</p>
             {pzList}
           </section>
         )}
@@ -548,7 +548,7 @@ export default function QimingTool() {
                     {c.map((n, i) => {
                       const zs = eg(n);
                       const pos = rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字';
-                      if (zs.length && listed.has(`${i}-${n}`)) return <p key={i} className="qm-eg">{tidy(`${pos}${n} 画的字上面已列`)}</p>;
+                      if (zs.length && listed.has(`${i}-${n}`)) return <p key={i} className="qm-eg">{tidy(`${pos} ${n} 画的字上面已列`)}</p>;
                       listed.add(`${i}-${n}`);
                       return zs.length ? <p key={i} className="qm-eg">{tidy([rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字', "可选：", zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>{tidy(["·", z.wx])}</small></span>{' '}</Fragment>)])}</p> : null;
                     })}

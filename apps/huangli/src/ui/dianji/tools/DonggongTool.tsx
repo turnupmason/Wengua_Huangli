@@ -262,7 +262,8 @@ export default function DonggongTool() {
                         {/* 2026-12-17 创始人：同一个原因连着几个月不再一月一行重复（「逢三煞……」列十二遍），连着的合成一行 */}
                         {ms.reduce<{ a: DgMonth; b: DgMonth; t: string }[]>((acc, m) => {
                           const lv = lvOf(m, y);
-                          const why = lv === '不宜' ? `逢${plain(m.bad.length ? m.bad : y.bad)}，每一天动工都不选`
+                          const own = m.bad.filter((x) => !y.bad.includes(x));
+                          const why = lv === '不宜' ? (y.bad.length ? (own.length ? `逢${plain(own)}，加上整年那几样` : '只有整年那几样') : `逢${plain(m.bad)}，每一天动工都不选`)
                             : lv === '稍差' ? (y.minor.length ? (m.minor.length ? `${plain(m.minor)}，加上整年那几样` : '只有整年那几样') : plain(m.minor)) /* 整年的上一句已说 */
                               : lv === '好' ? `有 ${m.good.length + y.good.length} 样吉星照到房子的朝向，又没有忌（下一段有细目）`
                                 : '没有整月的大忌，可以用';
@@ -270,7 +271,7 @@ export default function DonggongTool() {
                           const last = acc.at(-1);
                           if (last && last.t === t && lv !== '好') last.b = m; else acc.push({ a: m, b: m, t });
                           return acc;
-                        }, []).filter((g, _k, gs) => !(gs.length === 1 && (y.bad.length || y.minor.length) && !g.a.bad.length && !g.a.minor.length) /* 整年同一个原因：上面「整年：」已说 */).map(({ a: m0, b: m1, t }) => (
+                        }, []).filter((g, _k, gs) => !(gs.length === 1 && g.t.endsWith('只有整年那几样')) /* 整年同一个原因：上面「整年：」已说 */).map(({ a: m0, b: m1, t }) => (
                           <li key={m0.from}>{tidy(`${m0 === m1 ? monthName(m0) : `${monthName(m0)}到${monthName(m1)}`}（${md(m0.from)}–${md(m1.to)}）：${t}。`)}</li>
                         ))}
                       </ul>

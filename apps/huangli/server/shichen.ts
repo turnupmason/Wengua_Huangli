@@ -199,7 +199,8 @@ const DAO_EVENT: { dao: string; ids: EventId[]; ji: boolean; text: string }[] = 
 
 // ---------------------------------------------------------------- 主体
 
-const rangeOf = (i: number) => `${String(mod(2 * i - 1, 24)).padStart(2, '0')}–${String(2 * i + 1).padStart(2, '0')}点`;
+// 2026-12-17：钟点全站一种写法「7–9 点」（原来选日子「07–09点」、日课单「7–9点」、推算「7–9 点」三种）
+const rangeOf = (i: number) => `${mod(2 * i - 1, 24)}–${2 * i + 1} 点`;
 /** 一句话里只写时辰名，不带钟点（钟点在展开后的逐时表里）。 */
 const shiShort = (zs: string[]) => (zs.length ? `${zs.join('、')}时` : '无');
 /** 乌兔经日上起时（《天元乌兔经》书页 11–14）：太阳时、太阴时；丁壬日亥时太阴为按起时法补（捷诀漏列）。 */

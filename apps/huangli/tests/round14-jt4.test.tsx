@@ -267,7 +267,7 @@ describe('J6：今日「好时辰」按我家去掉冲主事人的时辰（和�
       const top = T(r, '.leaf-hours');
       expect(top).not.toMatch(new RegExp(`（[^）]*${zhi}[^）]*时）`));
       if (todayZiliao(d).hours.some((h) => h.zhi === zhi && h.verdict === '大吉')) expect(top).toContain(`${zhi}时冲`);
-      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时，冲`)) // 2026-12-16 小白通读：先写几点，「13–15点（未时，冲丈夫）」;
+      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时，冲`)) // 2026-12-16 小白通读：先写几点，「13–15 点（未时，冲丈夫）」;
       const share = await shareOf(r);
       expect(share.split('\n').find((l) => l.startsWith('好时辰')) ?? '').not.toContain(`${zhi}时`);
       r.unmount();

@@ -31,8 +31,8 @@ export function jieClock(h: { notes?: string[] }) {
 /** 跨节时辰只取交节后的部分，子时到当天 01:00。 */
 export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const clock = jieClock(h);
-  const end = /–(\d+)点$/.exec(h.range);
-  return clock && end ? `${clock.at} 至 ${end[1]}:00` : '交节后的部分';
+  const end = /–(\d+) ?点$/.exec(h.range);
+  return clock && end ? `${clock.at} 至 ${end[1].padStart(2, '0')}:00` : '交节后的部分';
 }
 /** 「巳时（09–11点）」「戌时（19–21点，晚上）」「卯时（05–07点，清早，交节前，按上月）」。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）

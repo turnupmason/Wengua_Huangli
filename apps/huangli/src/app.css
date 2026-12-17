@@ -240,7 +240,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-hours p { margin: 0; }
 .zl-hhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .zl-hhead b { font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
-.zl-hhead span { font-size: var(--fs-sm); color: var(--mo-3); }
+.zl-hhead span:not(.alm-nw) { font-size: var(--fs-sm); color: var(--mo-3); }
 .zl-hhead em { font-style: normal; font-size: var(--fs-sm); font-weight: 600; }
 .zl-yi { margin-top: 2px !important; font-size: var(--fs-md); color: var(--mo-2); }
 .zl-shuo { margin-top: 2px !important; font-size: var(--fs-sm); color: var(--mo-3); }

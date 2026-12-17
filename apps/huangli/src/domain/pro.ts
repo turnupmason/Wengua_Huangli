@@ -1113,7 +1113,7 @@ export function hourSpan(zhi: string, range: string, date?: string): { span: str
     return { span: `${p.getUTCMonth() + 1}月${p.getUTCDate()}日23点到${d.getUTCMonth() + 1}月${d.getUTCDate()}日1点`, night: true };
   }
   if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
-  return { span: range.replace(/^0/, '').replace(/–0/, '–'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
+  return { span: range.replace(/^0/, '').replace(/–0/, '–').replace(/(\d)点/, '$1 点'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
 }
 
 // ---------------------------------------------------------------- 本机存储

@@ -645,10 +645,11 @@ function YearTool() {
                     {niu.same.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}
                   </dl>
                   <p className="pro-why">{tidy('下表几项各书不同；上面的春牛按清代官修的《协纪辨方书》，《鳌头通书》与它相同。')}</p>
-                  <div className="dj-table">
+                  {/* 2026-12-17：手机上第四列被切掉、「牛口、牛尾」挤成三行：部位不折行，「黄（立春日干）」拆成颜色＋小字依据 */}
+                  <div className="dj-table is-short1">
                     <table>
                       <thead><tr><th>部位</th><th>协纪</th><th>臞仙</th><th>玉匣记</th></tr></thead>
-                      <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{tidy(r.part)}</td><td>{tidy(r.xieji)}</td><td>{tidy(r.quxian)}</td><td>{tidy(r.yuxia)}</td></tr>)}</tbody>
+                      <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{tidy(r.part)}</td>{[r.xieji, r.quxian, r.yuxia].map((v, k) => <td key={k}>{((m) => (m ? <>{m[1]}<small className="dj-cell-src">{m[2]}</small></> : tidy(v)))(/^([^（]+)（(.+)）$/.exec(v))}</td>)}</tr>)}</tbody>
                     </table>
                   </div>
                 </More>

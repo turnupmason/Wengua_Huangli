@@ -10,7 +10,7 @@ it('文字不变，句尾 3 个字连标点包在一起', () => {
   expect(p.textContent).toBe('说宜：《协纪》《臞仙》《鳌头》《宗镜》；说忌：无');
   const nw = [...p.querySelectorAll('.alm-nw')].map((s) => s.textContent);
   expect(nw.at(-1)).toBe('说忌：无');
-  expect(nw).toContain('《宗镜》');
+  expect(nw).toContain('《宗镜》；'); // 2026-12-17：书名后紧跟的标点一起不拆
 });
 it('句尾是书名：书名整块算 3 个字', () => {
   const p = html('参与计票的七部古书（收在《选择》）');
@@ -67,4 +67,11 @@ it('链接后面正好三个字：这三个字也不拆', () => {
 it('句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」', () => {
   const p = render(<p>{tidy('看接下来三年里哪些月份老书说适合开工。')}</p>).container.firstElementChild!;
   expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('适合开工。');
+});
+
+it('书名前的开括号、后面的标点跟书名一起不拆（不出行尾一个「（」）', () => {
+  const { container } = render(<p>{tidy('另按朝向，亥方忌水流走（《罗经解定》「向忌去、山忌来」）。')}</p>);
+  const nw = [...container.querySelectorAll('.alm-nw')].map((s) => s.textContent);
+  expect(nw).toContain('（《罗经解定》');
+  expect(container.textContent).toBe('另按朝向，亥方忌水流走（《罗经解定》「向忌去、山忌来」）。');
 });

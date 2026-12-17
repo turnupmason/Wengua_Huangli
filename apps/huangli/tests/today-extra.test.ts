@@ -100,7 +100,7 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
       亥: '凶',
     });
     expect(hours.every((h) => h.yi.length > 0)).toBe(true);
-    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–01点', yiBy: ['《协纪》', '《臞仙》', '《鳌头》'], jiBy: [] }); // 旬空只对嫁娶、上任、修造等所忌的事算，今日只提醒
+    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–1 点', yiBy: ['《协纪》', '《臞仙》', '《鳌头》'], jiBy: [] }); // 旬空只对嫁娶、上任、修造等所忌的事算，今日只提醒
     expect(hours[0].notes[0]).toMatch(/^大事注意：时冲太岁/);
     expect(hours[0].notes[1]).toMatch(/^嫁娶、上任、修造注意：旬中空亡/);
     expect(hours[8].notes[0]).toMatch(/^出门注意：截路空亡（协纪、臞仙）/);

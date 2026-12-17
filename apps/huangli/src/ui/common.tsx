@@ -1153,7 +1153,7 @@ export function HourClock({ hours, caption, now, off }: { hours: ZiliaoHour[]; c
             {h.zhi !== now && !jieTag(h) && off?.has(h.zhi) && <i className="zl-now is-pre">不推荐</i>}
             <b>{tidy([h.zhi, "时"])}</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
-            <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–01</> /* 一行装不下格子，压到丑时上 */ : h.range.replace('点', '')}</span>
+            <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20：整个在交节前的时辰仍属上个月、不能用，盘上不写「大吉」 */}
             <em>{preOff(h) ? '不用' : h.verdict}</em>
           </li>
@@ -1184,7 +1184,7 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
           <li key={h.zhi}>
             <p className="zl-hhead">
               <b>{tidy([h.zhi, "时"])}</b>
-              <span>{jieTag(h) && h.zhi === '子' ? '前一天23–01点' : h.range}</span>
+              <span>{jieTag(h) && h.zhi === '子' ? '前一天23–1 点' : h.range}</span>
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
               {jieTag(h) && <small>{tidy(jieTag(h))}</small>}
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
@@ -1266,7 +1266,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>{tidy([rank.byDate ? '另有 ' : '另外 ', <span className="alm-nw">{rank.behind.length} 天</span>, rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'])}</summary>
+          <summary>{tidy(`${rank.byDate ? '另有' : '另外'} ${rank.behind.length} 天${rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'}`) /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
           <ul>{rank.behind.map((b) => <li key={b.date}>{tidy([<b>{tidy(md(b.date))}</b>, say(b.why, b.date)])}</li>)}</ul>
         </details>
       )}

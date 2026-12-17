@@ -55,7 +55,7 @@ function cell(h: Hit | undefined) {
   if (h.hit === true) return '犯';
   if (h.hit === false) return '不犯';
   if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '请先生看';
-  return `生在${[...h.zhis].join('、')}时才算`;
+  return `${[...h.zhis].join('、')}时`; // 2026-12-17：每格不再重复「生在……才算」，表上方说一次
 }
 function why(h: Hit, book: string) {
   const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
@@ -148,7 +148,7 @@ export default function GuanshaTool() {
               {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里说：${r.a!.fix}`)}</p>)}
             </More>
             <More title="两部书全部的关（对照表）">
-              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻，表里写出生在哪几个时辰才算'}；「—」是这部书没有这一项。`)}</p>
+              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻，表里写的是生在哪几个时辰才算犯'}；「—」是这部书没有这一项。`)}</p>
               <div className="dj-table is-short1">
                 <table>
                   <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>

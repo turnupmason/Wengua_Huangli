@@ -46,9 +46,19 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
   if (i === 0) return text;
   const out: ReactNode[] = [];
   let buf = '';
-  toks.slice(0, i).forEach((t, k) => {
-    if (t.length > 1) { if (buf) out.push(buf); buf = ''; out.push(<span key={k} className="alm-nw">{t}</span>); } else buf += t;
-  });
+  const head = toks.slice(0, i);
+  for (let k = 0; k < head.length; k++) {
+    const t = head[k];
+    if (t.length === 1) { buf += t; continue; }
+    // 2026-12-17：书名前紧挨的开括号、后面紧跟的标点跟书名一起不拆（不出行尾孤零零一个「（」、行首一个「，」）
+    let lead = '';
+    while (buf && OPEN.test(buf.slice(-1))) { lead = buf.slice(-1) + lead; buf = buf.slice(0, -1); }
+    let trail = '';
+    while (k + 1 < head.length && head[k + 1].length === 1 && PUNCT.test(head[k + 1]) && !/\s/.test(head[k + 1])) trail += head[++k];
+    if (buf) out.push(buf);
+    buf = '';
+    out.push(<span key={k} className="alm-nw">{lead}{t}{trail}</span>);
+  }
   if (buf) out.push(buf);
   out.push(<span key="end" className="alm-nw">{toks.slice(i).join('')}</span>);
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
