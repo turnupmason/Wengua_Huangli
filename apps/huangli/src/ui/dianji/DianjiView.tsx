@@ -357,7 +357,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           {b.title}
           <small>{tidy(fieldOf(b.field)?.label)}</small>
         </h1>
-        <Provenance field={b.field} books={b.title} />
+        <Provenance field={b.field} /* 2026-12-17：标题就是书名，不再写「出处：《同一本书》」 */ />
       </header>
       <section className="pro-card dj-summary">
         <h2>这本书</h2>

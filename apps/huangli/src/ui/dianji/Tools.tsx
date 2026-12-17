@@ -518,7 +518,7 @@ function ZuoqiTool() {
                   <Answer
                     head={`头七 ${md(qi[0].date)}，七七 ${md(qi[6].date)}`}
                     say={tidy(`过世当天（${cnDate(ran)}，${lunar(ran)}）算第一天，每七天一次。`)}
-                    rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small>{tidy([lunar(x.date), x.note !== l[i - 1]?.note && x.note, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
+                    rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small>{tidy([lunar(x.date), x.note !== l[i - 1]?.note && x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   <Todo
                     items={[

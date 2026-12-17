@@ -76,7 +76,7 @@ export default function WenchangTool() {
               <Answer
                 tone="ji"
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
-                say={tidy(`老书说文昌星管读书、考试，方位按孩子出生那年定，罗盘上叫「${m.zhi}」位。书桌放在这一边，图个好兆头。`)}
+                say={tidy(`老书说文昌星管读书、考试，方位按孩子出生那年定，罗盘上叫「${m.zhi}」位。`)}
                 rows={[
                   ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
                   ['挑时辰', `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
@@ -87,7 +87,7 @@ export default function WenchangTool() {
                 items={[
                   tidy(`站在家里或孩子房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
                   tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子，${ZHI_HOUR[m.zhi]}去办。`),
-                  '考试、上课的时间是学校定的，改不了也没关系；用功才是根本。',
+                  '考试、上课的时间是学校定的，改不了也没关系。',
                 ]}
               />
               <More title={m.others.length ? '各部古书怎么说（有一处不同）' : '各部古书怎么说'}>
@@ -103,7 +103,7 @@ export default function WenchangTool() {
                 <h4>土曲星、官国星</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}土曲星在${zhiSay(res.tuqu.year)}、官国星在${zhiSay(res.guanguo.year)}；${exam ? '考试那个月' : '这个月'}土曲星在${zhiSay(res.tuqu.month)}、官国星在${zhiSay(res.guanguo.month)}。每年每月都换地方。`)}</p>
               </More>
-              <Basis>{tidy('出处：《永宁通书》《协纪辨方书》《鳌头通书》《永吉通书》《选择求真》。这些是旧时求功名的讲究，仅作文化参考；考得好靠平时用功和考前休息好。')}</Basis>
+              <Basis>{tidy('出处：《永宁通书》《协纪辨方书》《鳌头通书》《永吉通书》《选择求真》。仅作文化参考。')}</Basis>
             </>
           );
         })()}
