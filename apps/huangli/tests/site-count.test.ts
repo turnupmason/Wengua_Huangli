@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 import { PICK_COUNT } from '../src/domain/almanacShared';
 
 it('介绍页每处「N 件事」都等于 App 能选的件数', () => {
-  const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+  const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
   const ns = [...html.matchAll(/(\d+) 件事/g)].map((m) => Number(m[1]));
   expect(ns.length).toBeGreaterThan(0);
   expect(new Set(ns)).toEqual(new Set([PICK_COUNT]));
@@ -17,7 +17,7 @@ it('介绍页每处「N 件事」都等于 App 能选的件数', () => {
 /** 2026-12-15 全面检查：介绍页「N 部典籍」与各门类部数、古籍／当代部数，按典籍书目（dianjiBooks）现算（原写五十二部，书目已 57 部）。 */
 it('介绍页典籍部数与书目一致', async () => {
   const { BOOKS } = await import('../src/domain/dianjiBooks');
-  const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+  const html = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
   const all = Object.values(BOOKS);
   const n = (fields: string[]) => all.filter((b) => fields.includes(b.field)).length;
   const CN = '零一二三四五六七八九';

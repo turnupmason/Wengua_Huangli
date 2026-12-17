@@ -15,7 +15,7 @@ import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { ShareButtons } from '../src/ui/ShareButtons';
 import { errText } from '../src/services/api';
 
-const site = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+const site = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
 const body = site.slice(site.indexOf('<body>'));
 
 describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () => {
