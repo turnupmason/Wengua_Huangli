@@ -193,7 +193,7 @@ section.sec { padding: 36px 0; border-top: 1px solid var(--rule); }
 section.sec.alt { background: var(--card); }
 
 /* 三个场景。手机左右滑，平板起三栏。 */
-.scenes { display: flex; align-items: flex-start; gap: 12px; margin: 20px -16px 0; padding: 0 16px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; overscroll-behavior-x: contain; }
+.scenes { display: flex; align-items: stretch; gap: 12px; margin: 20px -16px 0; padding: 0 16px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; overscroll-behavior-x: contain; }
 .scene { position: relative; flex: 0 0 min(280px, calc(100vw - 104px)); scroll-snap-align: start; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--xuan); }
 .scene h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .scene h3 a { text-decoration: underline; text-underline-offset: 5px; }
@@ -205,7 +205,7 @@ section.sec.alt { background: var(--card); }
 .io div { display: grid; grid-template-columns: min(4em, 38%) minmax(0, 1fr); gap: 6px; }
 .io div + div { margin-top: 4px; }
 .io b { color: var(--hong); font-weight: 600; }
-.example { border-top: 1px solid var(--rule-2); background: var(--card); padding: 14px 16px; color: var(--mo-2); font: var(--t1)/1.7 var(--song-body); }
+.example { margin-top: auto; border-top: 1px solid var(--rule-2); background: var(--card); padding: 14px 16px; color: var(--mo-2); font: var(--t1)/1.7 var(--song-body); }
 .example p { margin: 0; }
 .example p:first-child { color: var(--jin); font: 500 14px/1.6 var(--sans); }
 .example time { display: block; color: var(--mo); font: 400 20px/1.6 var(--song); margin-block: 4px; }
@@ -243,14 +243,17 @@ section.sec.alt { background: var(--card); }
 .cmp-d[open] .cmp-hint { display: none; }
 .cmp-d > summary::after { content: '+'; font: var(--t4)/1 var(--sans); color: var(--hong); }
 .cmp-d[open] > summary::after { content: '−'; }
+/* 手机：照样是表格——表头一行三列，每项的名称占一整行，下面三格对齐；本产品那一列整列底色（2026-12-16 创始人：手机上不是表格了） */
 .cmp { width: 100%; margin-top: 8px; border-collapse: collapse; }
-.cmp thead { display: none; }
-.cmp tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--rule); }
-.cmp tbody th { grid-column: 1 / -1; text-align: left; font: 400 var(--t3) var(--song); }
-.cmp td { grid-column: 1; font: var(--t1)/1.6 var(--sans); color: var(--mo-3); }
-.cmp td::before { content: attr(data-l); display: block; font-weight: 600; color: var(--mo-3); }
-.cmp td.us { grid-column: 2; grid-row: 2 / span 2; padding: 8px 10px; border-radius: 10px; background: var(--hong-bg); color: var(--mo); }
-.cmp td.us::before { color: var(--hong); }
+.cmp thead, .cmp tbody { display: block; }
+.cmp tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); }
+.cmp thead th:first-child { display: none; }
+.cmp thead th { padding: 8px 6px 6px; word-break: keep-all; text-align: left; font: 600 14px/1.5 var(--sans); color: var(--mo-3); }
+.cmp thead th.us { border-radius: 10px 10px 0 0; background: var(--hong-bg); color: var(--hong); }
+.cmp tbody th { grid-column: 1 / -1; padding: 12px 6px 4px; border-top: 1px solid var(--rule); background: linear-gradient(to right, transparent 58.82%, var(--hong-bg) 58.82%); /* 本产品那一列的底色不被项目名断开：前两列占 2/3.4 */ text-align: left; font: 400 var(--t3)/1.4 var(--song); }
+.cmp td { padding: 0 6px 12px; font: var(--t1)/1.6 var(--sans); color: var(--mo-2); }
+.cmp td.us { background: var(--hong-bg); color: var(--mo); }
+.cmp tbody tr:last-child td.us { border-radius: 0 0 10px 10px; }
 .cmp-note { margin: 12px 0 0; font: var(--t1)/1.7 var(--sans); color: var(--mo-3); }
 
 /* 推算（会员） */
@@ -387,6 +390,10 @@ section.sec.alt { background: var(--card); }
   .more { grid-template-columns: repeat(4, 1fr); }
   .pro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
   .cmp thead { display: table-header-group; }
+  .cmp tbody { display: table-row-group; }
+  .cmp thead th:first-child { display: table-cell; }
+  .cmp thead th.us, .cmp tbody tr:last-child td.us { border-radius: 0; }
+  .cmp thead th.us, .cmp tbody th { background: none; }
   .cmp tr { display: table-row; }
   .cmp th, .cmp td { display: table-cell; padding: 12px 14px; border-top: 1px solid var(--rule); vertical-align: top; }
   .cmp td { font-size: var(--t2); color: var(--mo-2); }
@@ -695,11 +702,11 @@ section.sec.alt { background: var(--card); }
     <details class="cmp-d" data-mfold open>
     <summary><h3 class="cmp-h">和一般黄历比一比</h3><span class="cmp-hint">点开看 4 项</span></summary>
     <table class="cmp">
-      <thead><tr><th scope="col"></th><th scope="col">常见黄历软件</th><th scope="col">纸本通书</th><th scope="col" class="us">问卦•黄历</th></tr></thead>
+      <thead><tr><th scope="col"></th><th scope="col">常见黄历<wbr>软件</th><th scope="col">纸本通书</th><th scope="col" class="us">问卦•黄历</th></tr></thead>
       <tbody>
-        <tr><th scope="row">依据</th><td data-l="常见黄历软件">多照一两部通书</td><td data-l="纸本通书">一家之书</td><td class="us" data-l="问卦•黄历">七部书计票，<span class="nw">《剋择讲义》复核</span></td></tr>
-        <tr><th scope="row">讲不讲为什么</th><td data-l="常见黄历软件">多只列宜忌词</td><td data-l="纸本通书">少写出处</td><td class="us" data-l="问卦•黄历">每天写明理由<span class="nw">与出处</span></td></tr>
-        <tr><th scope="row">看不看你家</th><td data-l="常见黄历软件">多看生肖冲煞</td><td data-l="纸本通书">看生肖冲煞</td><td class="us" data-l="问卦•黄历">按家人出生年、房子朝向再筛，推荐时辰（会员）</td></tr>
+        <tr><th scope="row">依据</th><td data-l="常见黄历软件">多照<span class="nw">一两部</span><span class="nw">通书</span></td><td data-l="纸本通书">一家之书</td><td class="us" data-l="问卦•黄历">七部书计票，<span class="nw">《剋择讲义》复核</span></td></tr>
+        <tr><th scope="row">讲不讲为什么</th><td data-l="常见黄历软件">多只列<span class="nw">宜忌词</span></td><td data-l="纸本通书">少写出处</td><td class="us" data-l="问卦•黄历">每天写明理由<span class="nw">与出处</span></td></tr>
+        <tr><th scope="row">看不看你家</th><td data-l="常见黄历软件">多看<span class="nw">生肖冲煞</span></td><td data-l="纸本通书">看生肖冲煞</td><td class="us" data-l="问卦•黄历">按家人出生年、房子朝向再筛，推荐时辰（会员）</td></tr>
         <tr><th scope="row">免费的部分</th><td data-l="常见黄历软件">免费或低价</td><td data-l="纸本通书">每年买一本</td><td class="us" data-l="问卦•黄历">每日宜忌、冲煞、月历、今天哪个时辰好、《玉匣记》全书和其他各书第一篇，一直免费</td></tr>
       </tbody>
     </table>

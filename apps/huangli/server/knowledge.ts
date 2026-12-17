@@ -40,6 +40,13 @@ export function cnInt(s: string): number {
 /** 分篇标题的卷次：卷首 0，「卷七」「第九期」「地集一上」取数（上下篇再分先后），「又四卷」排在正卷后；没有卷次给 Infinity。 */
 export function volKey(t: string): number {
   if (/卷首/.test(t)) return 0;
+  const you = /又([一二三四五六七八九十]+)卷/.exec(t);
+  if (you) return 1000 + cnInt(you[1]);
+  const bl = /^补录（([一二三四五])）/.exec(t);
+  if (bl) return 900 + cnInt(bl[1]);
+  const shx = /^([上中下])卷(（[上下]）)?/.exec(t);
+  if (shx) return '上中下'.indexOf(shx[1]) + 1 + (shx[2] === '（下）' ? 0.5 : 0);
+  if (/[章节]/.test(t) && !/卷|期|集/.test(t)) return Infinity; // 按章分篇的书照页码先后，不另排
   const m = /(?:卷|第|集)([〇零一二三四五六七八九十百]+|\d+)(?:期|卷)?/.exec(t);
   if (!m || /第[^期卷]*[章节部]/.test(t.slice(m.index, m.index + m[0].length + 2)) && !/卷|集/.test(m[0])) return Infinity;
   const half = /^[^（]*（下）|下[\s）]|下$/.test(t.slice(m.index + m[0].length, m.index + m[0].length + 3)) ? 0.5 : 0;

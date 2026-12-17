@@ -90,7 +90,7 @@ describe('第 2 条：丁酉乾亥四山冬至后年克换用；冬至取本年�
       // 1.32.0（D-0028 Q05、Q07、Q08、Q34）起竖造、新安葬另看月克山家等，逢这几样的日子等级可能再降，只核其余日子
       const z = day(ev as Ev, d, ev === 'anzang' ? { fen: shan } : { shan }).zonghe!;
       // 1.34.0（D-0031）起说忌的提醒叠到两条以上再降一等，按当时口径把这一等加回来再比
-      const tier = z.why.some((w) => /^另有\d+条旧书讲究说这天不宜/.test(w)) ? T[T.indexOf(z.tier) - 1] : z.tier;
+      const tier = z.why.some((w) => /^另有 \d+ 条旧书讲究说这天不宜/.test(w)) ? T[T.indexOf(z.tier) - 1] : z.tier;
       const fam = (v: typeof v1310) => (v.zonghe as Record<string, Record<string, string>>)[ev][d.slice(0, 7)]?.[+d.slice(8) - 1];
       // 不填坐山时这天这件事在 1.32.0 也变了的（董公、冲岁日、修造补忌等），同样只核其余日子
       if (!(z.xz?.minor ?? []).some((w) => /^(月克山家|年家|日家三煞|坐山忌日)/.test(w)) && fam(v1310) !== undefined && fam(v1310) === fam(v1320)) expect(tier, k).toBe(now); // 基线只到 2028 年，2029 年的只核计数
@@ -259,7 +259,7 @@ describe('第 14、15 条：搬家出火与营造等各事', () => {
     const d = day('banjia', '2026-12-08');
     // 1.34.0（D-0031）：周堂自己仍不降等；这天傍四废日、天牢日和周堂三条说忌的提醒叠在一起降一等（次吉→平），why 里只这一行提到周堂
     expect(d.zonghe!.tier).toBe('平');
-    expect(d.zonghe!.why.filter((w) => w.includes('周堂'))).toEqual(['另有3条旧书讲究说这天不宜（傍四废日、天牢日、入宅周堂值「离」），几条叠在一起，降一等']);
+    expect(d.zonghe!.why.filter((w) => w.includes('周堂'))).toEqual(['另有 3 条旧书讲究说这天不宜（傍四废日、天牢日、入宅周堂值「离」），几条叠在一起，降一等']);
     expect(d.cautions.some((c) => /^《剋择讲义》：这天入宅周堂值「[徙亡耗离刑]」.*只提醒（等级不变）$/.test(c))).toBe(true);
   });
   it('两书相反的只提醒：开池塘开日、装机器平日', () => {

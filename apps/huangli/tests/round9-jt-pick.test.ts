@@ -225,7 +225,7 @@ describe('A-08（u3）：婚凶年降一等后相合升回上吉、再羊刃降�
     const t = tierTrace(d, { jiaWord: '你家' });
     expect(t.exact).toBe(true);
     expect(t.steps.join('；')).not.toMatch(/升不上去/);
-    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(3); // 1.34.0（D-0031）：多一步「另有3条旧书讲究说这天不宜…降一等成「平」」
+    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(3); // 1.34.0（D-0031）：多一步「另有 3 条旧书讲究说这天不宜…降一等成「平」」
     expect(t.steps.filter((x) => /升一等成/.test(x))).toHaveLength(1);
   });
 });
