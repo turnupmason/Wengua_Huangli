@@ -808,9 +808,9 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   };
   // 婚嫁：新人的冲刑封顶凶，其余各降一等
   // 杨公忌、往亡归忌（1.26.0）在相主扶山之后降，不算在这里
-  const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !/^(杨公忌|往亡|归忌|气往亡|另有\d+条旧书讲究)/.test(w));
+  const hun = z.why.slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !/^(杨公忌|往亡|归忌|气往亡|另有 \d+ 条旧书讲究)/.test(w));
   // 1.34.0（D-0031）：叠讲究那一等服务器最后才降（server/zonghe.ts stackTips），这里也放最后说
-  const tipW = z.why.find((w) => /^另有\d+条旧书讲究.*，降一等$/.test(w));
+  const tipW = z.why.find((w) => /^另有 \d+ 条旧书讲究.*，降一等$/.test(w));
   const hv = hun.filter((w) => /，不宜$/.test(w));
   if (hv.length) {
     cap(hv.map((w) => hunPlain(w.replace(/，不宜$/, ''))).join('；')); // 第二十轮 M1：《剋择讲义》那句说短白话

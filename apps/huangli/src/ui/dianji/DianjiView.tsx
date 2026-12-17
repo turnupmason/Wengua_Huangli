@@ -677,7 +677,7 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
           <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
         </details>
       )}
-      <p className="dj-tintro-foot">{tidy([it.note && <>{tidy(it.note)} </>, "出处：", books.join(''), "。", it.note?.includes(CULTURE_LINE) ? '' : CULTURE_LINE])}</p>
+      <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>
     </section>
   );
 }
@@ -743,7 +743,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy('照老黄历和古书里的老方法，替你算一件具体的事。在下面找到你想问的，点进去填一两项，就能看到白话结论。')}</p>
+        <p className="pro-intro">照老黄历和古书里的老方法，替你算一件具体的事。在下面找到你想问的，点进去填一两项，就能看到<span className="alm-nw">白话结论。</span></p>
       </header>
       {TOOL_GROUPS.map((g) => {
         const list = TOOLS.filter((t) => t.group === g.id);

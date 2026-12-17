@@ -253,7 +253,7 @@ describe('/api/knowledge', () => {
   it('分段笔记按内容取篇名（《滴天髓》类分段不再叫「读书笔记」）', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const titles = idx.fields.flatMap((f) => f.books.flatMap((b) => b.docs.map((d) => d.title)));
-    expect(titles).toContain('天道');
+    expect(titles).toContain('通神论（上） 天道至官杀'); // 2026-12-16 逐篇人工起名
     // 第二轮试用：「读书笔记 N」像内部标签，一个都不留；取不到章节名时用一级标题括注
     expect(titles.filter((t) => /^读书笔记|^第 ?\S+ ?部分$/.test(t))).toEqual([]);
     expect(titles).toContain('第六章 起名最新汉字库'); // 2026-12-16：篇名数字写中文
@@ -295,4 +295,8 @@ test('分篇按卷次排：卷首、卷一…卷七、上下篇、又某卷；�
   expect(volKey('卷五下 少小嬰孺方下')).toBeGreaterThan(volKey('卷五上 少小嬰孺方上'));
   expect(volKey('康熙本又六卷 未来流年')).toBeGreaterThan(volKey('卷二十（下） 五常政大论'));
   expect(volKey('康熙本卷首 序凡例目录')).toBe(0);
+  expect(volKey('康熙本又四卷 雷霆曜气')).toBeLessThan(volKey('康熙本又六卷 未来流年'));
+  expect(volKey('下卷（上） 候气')).toBeLessThan(volKey('下卷（下） 合婚'));
+  expect(volKey('补录（一） 上册')).toBeLessThan(volKey('补录（三） 下册'));
+  expect(volKey('第八章 名著人物')).toBe(Infinity); // 按章分篇的书照页码先后
 });

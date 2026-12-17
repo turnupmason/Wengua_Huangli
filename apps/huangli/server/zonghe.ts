@@ -210,7 +210,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   return { tier, key, yes, no, dengdi: grade, why, base, ...(xzOut ? { xz: xzOut } : {}), mapped: dz.mapped, ...(slot ? { slot } : {}), ...(unvoted ? { unvoted } : {}) }; // mapped 只给页面说明用（第六轮 A-26）
 }
 
-export const tipWhy = (n: number, names: string[]) => `另有${n}条旧书讲究说这天不宜${names.length ? `（${names.slice(0, 3).join('、')}${n > Math.min(3, names.length) ? '等' : ''}）` : ''}，几条叠在一起`;
+export const tipWhy = (n: number, names: string[]) => `另有 ${n} 条旧书讲究说这天不宜${names.length ? `（${names.slice(0, 3).join('、')}${n > Math.min(3, names.length) ? '等' : ''}）` : ''}，几条叠在一起`;
 /** 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的同一天两条以上降一等；排序键第二项＝说吉条数−说忌条数（插在原 key[0] 之后）。 */
 export function stackTips(z: AlmanacZonghe, cautions: string[]): AlmanacZonghe {
   const all = [...cautions, ...(z.xz?.notes ?? [])];

@@ -597,7 +597,7 @@ export default function QimingTool() {
         onRun={() => run()}
         busy={busy}
         stale={stale}
-        lead={<><b>帮我起名</b>只填姓，复姓填两个字。<b>看已有名字</b>，姓和名分开填。</>}
+        lead={<><b>帮我起名</b>只填姓，复姓填两个字。<span className="alm-nw"><b>看已有名字</b>，</span>姓和名<span className="alm-nw">分开填。</span></>}
         note="只在这台设备上计算，姓名和生日都不上传。"
       >
         <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>

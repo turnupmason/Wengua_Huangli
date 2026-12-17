@@ -41,7 +41,7 @@ describe('放进结论（2025–2026 搬家、开业、安葬逐日）', () => {
     let hit = 0;
     for (const ev of evs) for (const mo of months) for (const d of (eventMonth(mo, ev) as any).days) {
       const nJ = judgeAs(ev, d.date).cautions.filter((c) => tipKind(c) === 'J').length;
-      const said = (d.zonghe.why as string[]).some((w) => /^另有\d+条旧书讲究说这天不宜/.test(w));
+      const said = (d.zonghe.why as string[]).some((w) => /^另有 \d+ 条旧书讲究说这天不宜/.test(w));
       if (said) { hit++; expect(nJ, `${ev} ${d.date}`).toBeGreaterThanOrEqual(TIP_DOWN); }
       if (nJ < TIP_DOWN) expect(said, `${ev} ${d.date}`).toBe(false);
     }
@@ -56,7 +56,7 @@ describe('放进结论（2025–2026 搬家、开业、安葬逐日）', () => {
   it('边界例：2025-01-09 搬家入宅（地贼日、入宅周堂值徙）次吉→平', () => {
     const d = (eventMonth('2025-01', 'banjia') as any).days.find((x: any) => x.date === '2025-01-09');
     expect(d.zonghe.tier).toBe('平');
-    expect(d.zonghe.why.join('；')).toMatch(/另有2条旧书讲究说这天不宜（地贼日、入宅周堂值「徙」），几条叠在一起，降一等/);
+    expect(d.zonghe.why.join('；')).toMatch(/另有 2 条旧书讲究说这天不宜（地贼日、入宅周堂值「徙」），几条叠在一起，降一等/);
     expect(TIERS.indexOf(d.zonghe.tier)).toBe(2);
     expect(d.cautions.filter(tipOnly).length).toBeGreaterThanOrEqual(2);
   });
