@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { eventMonth, leafOf } from '../server/almanac';
 import { PICK_COUNT, tierOf } from '../src/domain/almanacShared';
 
-const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
+const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
   expect(page).toContain('八部古书合看');

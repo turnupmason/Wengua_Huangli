@@ -303,7 +303,7 @@ function RestTiers({ date, tiers, skip }: { date: string; tiers?: Partial<Record
   const m = date.slice(0, 7);
   return (
     <details className="leaf-foot-more leaf-rest">
-      <summary>{tidy(["宜忌没列的 ", rest.length, '\u00a0', "件事，这天各是什么等级"])}</summary>
+      <summary><span>{tidy(["宜忌没列的 ", rest.length, '\u00a0', "件事，这天各是什么等级"])}</span></summary>
       <dl>
         {REST_ORDER.map((t) => [t, yiOrder(rest.filter((e) => tiers[e.id] === t).map((e) => e.label))] as const).filter(([, xs]) => xs.length).map(([t, xs]) => (
           <div key={t} data-level={t}>

@@ -14,7 +14,7 @@ import { errText, fetchMonth } from '../src/services/api';
 import { useNetOnce } from '../src/ui/common';
 import { tierOf } from '../src/domain/almanacShared';
 
-const site = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+const site = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
 const body = site.slice(site.indexOf('<body>'));
 
 describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
