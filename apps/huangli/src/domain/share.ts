@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { tipOnly, yearWide, chosenZone, cityName, workOffset, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
@@ -582,7 +582,7 @@ export function farPickSay(pick: { zhi: string }[], far: string[], short = false
 /** noFar：这天不宜出远门（常看出行合看是凶，今日页「出远门」一行同一判断）——fix16 A12、A13：不再教「出远门挑某时」，说出远门改天。 */
 export function todayHoursLine(hours?: ZiliaoHour[], noFar = false): string | undefined {
   const { pick, level, far, alt } = todayHoursPick(hours);
-  return pick.length ? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：${pick.map(hourLabel).join('、')}${noFar ? '（出远门最好改天）' : farPickSay(pick, far, false, true, alt)}` : undefined;
+  return pick.length ? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：${pick.map(hourLabel).join('、')}${noFar ? '' /* 2026-12-17 创始人：好时辰后面接「出远门最好改天」突兀——总评、忌栏已说，和今日页首屏好时辰一样不再说 */ : farPickSay(pick, far, false, true, alt)}` : undefined;
 }
 /** 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：7–11、13–15 点（辰、巳、未时）」，和分享同一组时辰。 */
 export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | undefined {
@@ -675,11 +675,11 @@ export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
  * 海外写分享人当地，比北京早／晚几小时（按那一天算，夏令时跟着走）。
  */
 export function clockSay(date: string): string {
+  void date;
   const zone = chosenZone(); // 已含 D-0024 第 25 点：当前这一套「我家」记的北京时间
-  const off = workOffset(date, zone);
-  if (zone && zone !== 'Asia/Shanghai') return `时辰按${cityName(zone)}时间（${utcLabel(off)}）`;
-  if (off === 480) return '时辰按北京时间';
-  return `时辰按分享人当地的钟点（${utcLabel(off)}）`;
+  // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——不写时差；只在选了别处办事地时写哪里的时间
+  if (zone && zone !== 'Asia/Shanghai') return `时辰按${cityName(zone)}时间`;
+  return '';
 }
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
@@ -699,7 +699,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.fang ? `方位：${t.fang}` : '',
     t.taishen ? `胎神：${t.taishen}` : '',
     t.jiesu ? `节俗：${t.jiesu}` : '',
-    `（问卦•黄历；${t.hours ? `${clockSay(leaf.date)}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
+    `（问卦•黄历；${t.hours && clockSay(leaf.date) ? `${clockSay(leaf.date)}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
     more.url ?? BRAND_URL,
   ].filter(Boolean).join('\n'));
 }

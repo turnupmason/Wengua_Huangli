@@ -107,7 +107,8 @@ describe('选日子（F-09、F-10）', () => {
     expect(r.container.textContent).not.toMatch(/。丧事不能久等/);
   });
   it('分享落地页：等级框和后面头一小句不拆开；免费预告里等级字是行内，「。」不落行首', () => {
-    expect(src('src/ui/PickView.tsx')).toMatch(/<span className="alm-nw"><em className=\{`seal \$\{snap\.tier === '上吉' \? 'is-top' : ''\}`\} data-lv=\{snap\.tier\}>\{snap\.tier\}<\/em>\{' '\}\{h\}<\/span>/);
+    // 2026-12-17 改版：等级章挪到大号日子右边；结论两小句各自不拆开
+    expect(src('src/ui/PickView.tsx')).toContain(`.split(/(?<=，)/).map((x, k) => <span key={k} className="alm-nw">{x}</span>)`);
     expect(src('src/redesign.css')).toMatch(/\.app \.alm-teaser \.seal \{ display: inline; \}/);
   });
 });
@@ -143,7 +144,7 @@ describe('分享图（F-22、F-23）', () => {
     expect(r3.some((x) => x.startsWith('（农历十月廿九）'))).toBe(true);
   });
   it('选日子分享图：等级小字太长时字号收小，不顶到边框', () => {
-    expect(src('src/domain/shareImage.ts')).toMatch(/Math\.min\(36, Math\.floor\(\(36 \* \(W - 240\)\) \/ ctx\.measureText\(seal\.sub\)\.width\)\)/);
+    expect(src('src/domain/shareImage.ts')).toMatch(/Math\.min\(34, Math\.floor\(\(34 \* \(W - 240\)\) \/ ctx\.measureText\(seal\.sub\)\.width\)\)/);
   });
 });
 

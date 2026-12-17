@@ -19,13 +19,14 @@ describe('从纽约替北京家人查时辰', () => {
     for (const [date, diff] of [['2026-07-12', 12], ['2026-12-17', 13]] as const) {
       const leaf = leafOf(date);
       const hours = todayZiliao(date).hours;
-      const expected = `时辰按分享人当地的钟点（比北京晚 ${diff} 小时）`;
-      expect(todayImageContent(leaf, hours).clock).toEqual(expected);
-      expect(todayShareText(leaf, hours)).toContain(expected);
+      void diff; // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——不写时差
+      expect(todayImageContent(leaf, hours).clock).toEqual('');
+      expect(todayShareText(leaf, hours)).toContain('（问卦•黄历；传统民俗参考）');
+      expect(todayShareText(leaf, hours)).not.toContain('比北京');
       const judged = eventMonth(date.slice(0, 7), 'chuxing').days.find((d) => d.zonghe?.tier === '上吉')!;
       const opts = { date: judged.date, eventLabel: '出远门', judged, ev: 'chuxing', hours: basisOf(judged.date, 'chuxing').hours };
-      expect(shareImageContent(opts).clock).toBe(expected);
-      expect(shareText(opts)).toContain(expected);
+      expect(shareImageContent(opts).clock).toBe('');
+      expect(shareText(opts)).not.toContain('比北京');
     }
   });
 
@@ -35,11 +36,11 @@ describe('从纽约替北京家人查时辰', () => {
     expect(nowClock(new Date('2026-12-12T18:00:00Z'))).toEqual({ day: '2026-12-13', h: 2 });
     const leaf = leafOf('2026-12-12');
     const hours = todayZiliao(leaf.date).hours;
-    expect(todayImageContent(leaf, hours).clock).toBe('时辰按北京时间');
-    expect(todayShareText(leaf, hours)).toContain('时辰按北京时间');
+    expect(todayImageContent(leaf, hours).clock).toBe(''); // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——不写时差
+    expect(todayShareText(leaf, hours)).toContain('（问卦•黄历；传统民俗参考）');
     expect(todayImageContent(leaf).clock).toBe('');
     expect(shareClock(leaf.date, banquetLine())).toBe('');
-    expect(shareClock(leaf.date, banquetLine([{ zhi: '午', verdict: '凶' }]))).toBe('时辰按北京时间');
+    expect(shareClock(leaf.date, banquetLine([{ zhi: '午', verdict: '凶' }]))).toBe('');
   });
 
   it('小寒在纽约上午交节，时辰说明取当地钟点', () => {
@@ -66,7 +67,7 @@ it('按自选城市逐日换算，日评、即时钟点、图片和文字共用�
       expect(tzOf(date)).toBe(offset);
       const leaf = leafOf(date);
       const hours = todayZiliao(date, offset - 480).hours;
-      const expected = `时辰按纽约时间（${code}）`;
+      void code; const expected = '时辰按纽约时间'; // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——不写时差
       expect(todayImageContent(leaf, hours).clock).toBe(expected);
       expect(todayShareText(leaf, hours)).toContain(expected);
     }

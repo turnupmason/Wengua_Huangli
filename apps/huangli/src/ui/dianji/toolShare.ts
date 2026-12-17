@@ -1,10 +1,9 @@
 /**
- * 推算工具（合婚、解梦、起名）的分享：竖版图片（1080×1440 PNG，版式同「把这一天告诉家人」）与复制文字。
+ * 推算工具（合婚、解梦、起名）的分享：竖版图片（1080 宽 PNG，高随内容，版式同「把这一天告诉家人」）与复制文字。
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
 import { follow } from '../../domain/fanti';
-import { BRAND_URL } from '../../domain/share';
-import { QR_H, drawBrand, drawQr, sharePng } from '../../domain/shareImage';
+import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, rule, sharePng } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -24,14 +23,13 @@ export interface ToolCard {
 }
 
 const W = 1080;
-const H = 1440;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-const RED = '#8a2c22';
 /** 白事素色：灰墨框、灰墨字，白底（和选日子丧事分享图同一个灰，shareImage.ts SANG）。 */
 const SANG = '#4a4a46';
 /** 这张图的品牌、边框、网址用什么颜色、什么底色。 */
-export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: RED, bg: '#f7f1e3' });
+// 2026-12-17 改版：和今日、选日子的分享图同一个墨色顶条与品牌色（原来是朱红，红在别处只用于「凶」）
+export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: '#1d2c28', bg: '#fffcf4' });
 /** 不放在行首的标点（放不下时连同前一个字一起换行）。 */
 const NO_HEAD = /^[，。、；：！？）」』》〉”’…]/;
 
@@ -67,26 +65,30 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
   return rows;
 }
 
+/** 版式同今日、选日子的分享图：一页黄历，顶条写工具名，正中大字结论，下面几条白话，底部撕页栏（2026-12-17 改版）。 */
 function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   canvas.width = W;
   const ctx = canvas.getContext('2d')!;
   const m = (s: string) => ctx.measureText(s).width;
   // 先量好大字、小字、每条白话各几行，图随内容加高，不在半句处截断（第四轮 E-12：合婚、解梦截成「没有…」「可能…」）
   ctx.font = `700 84px ${SERIF}`;
-  const big = wrapRows(m, x.big, W - 200, 2);
+  // 大字折两行时，句中有逗号且两半都放得下就在逗号后断（「梦见一条蛇在水里，」「我坐船过河」）
+  const half = /^(.+?[，、；：])(.+)$/.exec(x.big);
+  const bigW = W - PAD * 2 - 160;
+  const fit = wrapRows(m, x.big, bigW, 2);
+  const big = fit.length > 1 && half && m(half[1]) <= bigW && m(half[2]) <= bigW ? [half[1], half[2]] : fit;
   ctx.font = `40px ${SANS}`;
-  const sub = x.sub ? wrapRows(m, x.sub, W - 200, 3) : [];
+  const sub = x.sub ? wrapRows(m, x.sub, W - PAD * 2 - 160, 3) : [];
   ctx.font = `38px ${SANS}`;
-  const items = x.lines.map((line) => wrapRows(m, line, W - 260, 10));
-  const top = 410 + big.length * 100 + sub.length * 56 + 80;
-  canvas.height = Math.max(H, top + items.reduce((n, rows) => n + rows.length * 56 + 20, 0) + 190 + (x.qr ? QR_H : 0));
+  const items = x.lines.map((line) => noWidow(wrapRows(m, line, W - PAD * 2 - 200, 10)));
+  const yBig = PAD + BAND + 150;
+  const yRule = yBig + (big.length - 1) * 100 + sub.length * 56 + 70;
+  const top = yRule + 84;
+  const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
+  canvas.height = top + need + footH(!!x.qr) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
   const h = canvas.height;
-  const { ink, bg } = cardInk(x);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, h);
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(40, 40, W - 80, h - 80);
+  const { ink } = cardInk(x);
+  paintLeaf(ctx, h, { left: x.tool, sang: x.sang });
   ctx.textBaseline = 'alphabetic';
   const center = (s: string, y: number, font: string, color: string) => {
     ctx.textAlign = 'center';
@@ -94,36 +96,35 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     ctx.fillStyle = color;
     ctx.fillText(s, W / 2, y);
   };
-  drawBrand(ctx, W / 2, 160, `600 56px ${SERIF}`, ink);
-  ctx.fillStyle = ink;
-  ctx.fillRect(W / 2 - 60, 196, 120, 3);
-  center(x.tool, 290, `500 48px ${SANS}`, '#444');
-  let y = 410;
+  let y = yBig;
   for (const r of big) {
-    center(r, y, `700 84px ${SERIF}`, '#1d1d1b');
+    center(r, y, `700 84px ${SERIF}`, '#1f1c17');
     y += 100;
   }
+  y -= 100 - 66;
   for (const r of sub) {
-    center(r, y, `40px ${SANS}`, '#444');
+    center(r, y, `40px ${SANS}`, '#4a453c');
     y += 56;
   }
-  ctx.fillStyle = '#d9cdb4';
-  ctx.fillRect(110, y, W - 220, 2);
-  y += 80;
+  rule(ctx, yRule);
   ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
+  y = top;
   for (const rows of items) {
-    ctx.fillStyle = '#2b2b28';
-    ctx.fillText('·', 110, y);
+    ctx.fillStyle = '#7a5a22';
+    ctx.save();
+    ctx.translate(PAD + 84, y - 13);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.restore();
+    ctx.fillStyle = '#1f1c17';
     for (const r of rows) {
-      ctx.fillText(r, 140, y);
+      ctx.fillText(r, PAD + 120, y);
       y += 56;
     }
-    y += 20;
+    y += 24;
   }
-  if (x.qr) drawQr(ctx, x.qr.url, W / 2, h - 190 - QR_H, x.qr.caption);
-  center('传统说法，只作民俗文化参考', h - 170, `32px ${SANS}`, '#777');
-  center(BRAND_URL, h - 110, `36px ${SANS}`, ink);
+  paintFooter(ctx, h, { qr: x.qr?.url, caption: x.qr?.caption ?? '', note: '传统说法，只作民俗文化参考', accent: ink });
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */

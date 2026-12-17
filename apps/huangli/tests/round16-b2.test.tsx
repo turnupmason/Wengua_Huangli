@@ -89,19 +89,19 @@ describe('B2-06d 落地页冲一句说出正冲是哪年生的（分享写「正
 
 describe('B2-07 分享末行写明哪里的钟点', () => {
   afterEach(() => vi.restoreAllMocks());
-  it('东八区写北京时间；多伦多（冬令时 UTC−5）写比北京晚 13 小时', () => {
+  it('东八区、多伦多都不写时差（2026-12-17 创始人：都是当地时间起的）', () => {
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-480);
-    expect(clockSay('2026-12-18')).toBe('时辰按北京时间');
+    expect(clockSay('2026-12-18')).toBe('');
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
-    expect(clockSay('2026-12-18')).toBe('时辰按分享人当地的钟点（比北京晚 13 小时）');
+    expect(clockSay('2026-12-18')).toBe('');
     const t = shareText(opts('chuxing', '2026-12-17'));
-    expect(t).toContain('（问卦•黄历；时辰按分享人当地的钟点（比北京晚 13 小时）；传统民俗参考）');
+    expect(t).toContain('（问卦•黄历；传统民俗参考）');
     expect(t).not.toContain('当地钟点；');
   });
-  it('选了「按北京时间排」的海外用户写北京时间', () => {
+  it('选了「按北京时间排」的海外用户也不另写', () => {
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
     localStorage.setItem('huangli.where', 'cn');
-    expect(clockSay('2026-12-18')).toBe('时辰按北京时间');
+    expect(clockSay('2026-12-18')).toBe('');
     localStorage.removeItem('huangli.where');
   });
 });
@@ -207,7 +207,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText(whole('好时辰：午时（11–13点）（原链接未注明时区，请向分享人确认）；午时和新娘（属兔）相破，只作提醒，不影响推荐'))).toBeTruthy();
+    expect(await screen.findByText(whole('好时辰：午时（11–13点）；午时和新娘（属兔）相破，只作提醒，不影响推荐'))).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});

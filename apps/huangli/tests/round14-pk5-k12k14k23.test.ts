@@ -100,7 +100,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   });
   it('做七分享图素色：灰墨框字、白底，不用红', () => {
     expect(cardInk({ sang: true })).toEqual({ ink: '#4a4a46', bg: '#fafaf8' });
-    expect(cardInk({}).ink).toBe('#8a2c22'); // 合婚、解梦、起名照旧
+    expect(cardInk({}).ink).toBe('#1d2c28'); // 合婚、解梦、起名：墨色，和今日、选日子分享图一致（2026-12-17 改版）；白事仍是灰
     expect(src('src/ui/dianji/Tools.tsx')).toContain("file: '做七排期', sang: true");
   });
 });
