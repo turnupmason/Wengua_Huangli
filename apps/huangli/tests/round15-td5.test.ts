@@ -62,8 +62,8 @@ describe('T5 往亡、气往亡已是凶：详情、分享、落地页同一句'
     expect(s).not.toMatch(/合起来只降一等/);
     expect(s).toMatch(/同一天两样只算一次）?，已降一等$/);
   });
-  it('落地页有等级时照分享写「已是「凶」，不再往下降」', () => {
-    expect(heedFromCodes('wg.qw0', {}, '凶').join('；')).toMatch(/已是「凶」，不再往下降/);
+  it('落地页和分享一样不说「不再往下降」（2026-12-17 创始人「去掉」）', () => {
+    expect(heedFromCodes('wg.qw0', {}, '凶').join('；')).not.toMatch(/不再往下降/);
     expect(heedFromCodes('wg.qw0').join('；')).toMatch(/这天本来就不宜/);
   });
 });

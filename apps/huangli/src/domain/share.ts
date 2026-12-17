@@ -155,11 +155,19 @@ const CODE_OF: [RegExp, string][] = [
 const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
 /** 一条「要留意」：code 是链接里的短码（空＝不进链接，如家里人的提醒），text 是分享文字、图上的那一句。 */
 export interface HeedItem { code: string; text: string }
+/**
+ * 分享（图、文字、落地页）不说「已是「大凶」，不再往下降」——那是等级怎么算的话，家里人用不着（创始人 2026-12-17「去掉」）。
+ * App 里「为什么是这个等级」照旧写。
+ */
+export const noDownSay = (t: string) => t
+  .replace(/（(?:这天)?已(?:经)?是「?[^」，（）]+」?，不再往下降）/g, '')
+  .replace(/，(?:这天)?已(?:经)?是「?[^」，（）]+」?，不再往下降/g, '')
+  .replace(/，不再往下降/g, '');
 /** 落地页：照链接里的短码写回「要留意」（couple 用链接里的新人生肖写「新娘（属兔）」）；认不出的码不写。 */
-/** tier：链接带的等级（fix15 T5，k22：落地页「这天本来就不宜」和分享文字「已是「凶」，不再往下降」两种说法，有等级就照分享写）。 */
-export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = ''): string[] {
+/** _tier：链接带的等级（原来用来写「已是「凶」，不再往下降」；2026-12-17 分享不再说这句，留着参数不改调用处）。 */
+export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, _tier = ''): string[] {
   return h.split('.').flatMap((c) => {
-    if (HEED_CODE[c]) return [tier ? HEED_CODE[c].replace('这天本来就不宜，不再往下降', `已是「${tier}」，不再往下降`) : HEED_CODE[c]];
+    if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     if (late) return [`这天交节，只有北京时间${Number(late[1])}时${late[2]}分以后能用`];
     if (c === 'J') return ['这天交节，前后都没有能用的时辰'];
@@ -766,8 +774,8 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   }));
   const hx = hl && HOURS_LINE.test(hl) ? hourHeed(o.hours, ban, o.win, { fam: o.fam, shop: o.shop, grave: o.grave, owners: o.owners }) : '';
   return {
-    why,
-    heed: shortHeed(items.map((x) => x.text).filter((t) => t && !tipOnly(t) && !yearWide(t)), 3, items.filter((x) => x.text && (tipOnly(x.text) || yearWide(x.text))).length),
+    why: why.map(noDownSay),
+    heed: noDownSay(shortHeed(items.map((x) => x.text).filter((t) => t && !tipOnly(t) && !yearWide(t)), 3, items.filter((x) => x.text && (tipOnly(x.text) || yearWide(x.text))).length)),
     heedCodes: items.map((x) => x.code).filter(Boolean).join('.'),
     chong: chongLine(o.judged.ganzhi, { ev: o.ev, ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, o.grave && o.jiaWord === '过世的人') }),
     // 第二次回归 C-15（D-0023 补记）：推荐的好时辰不再叫人避开
