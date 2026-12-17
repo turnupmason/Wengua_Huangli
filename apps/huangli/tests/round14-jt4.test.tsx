@@ -113,7 +113,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       const sum = T(r, '.leaf-sum');
       const ji = T(r, '.leaf-ji-note');
       expect(smallOf(sum)).not.toBe('');
-      expect(smallOf(ji)).toBe(smallOf(sum));
+      expect(['', smallOf(sum)]).toContain(smallOf(ji)); // 2026-12-17：宜忌说明可以不再说一遍，说了就得同一句
       expect(sum + ji).not.toMatch(/古书说宜/);
       fireEvent.click(r.container.querySelector('.today-often-edit')!);
       expect(T(r, '.today-often-pick')).not.toMatch(/古书说宜/);
@@ -199,7 +199,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const r = await pick('banjia', '2027-02-04', { jia });
       expect(T(r, '.alm-verdict-head')).toMatch(/凶/);
       expect(T(r, '.alm-state')).not.toMatch(/能用/);
-      expect(T(r, '.alm-state')).toMatch(/^这天(很)?不宜办；/);
+      expect(T(r, '.alm-state')).not.toMatch(/^只有/); // 2026-12-17：下面结论第一句就是「不宜办」，这里不再说
       r.unmount();
     }
   }, 60000);
@@ -245,7 +245,7 @@ describe('J5：冲你一重一轻——同一页同一说法', () => {
       const foot = T(r, '.leaf-foot').split('什么意思')[0]; // 冲煞一栏本身（「什么意思」里是通用解释）
       expect(T(r)).not.toMatch(/办大事宜谨慎|同属相/);
       // 冲煞一栏「天干相克、地支相冲，正冲」⇔ 顶上「正冲……古书说最要避开」；「属相相冲，不是正冲」⇔ 顶上「不是正冲，当天留意即可」
-      expect(/地支相冲，正冲/.test(foot)).toBe(/正冲[^：]*：(古书说最要避开|\S+不主事，只作提醒)/.test(top)); // fix16 A04：不主事的正冲只作提醒
+      expect(/地支相冲，正冲/.test(foot)).toBe(/正冲[^：]*：(古书说最要避开|\S+不主事，留意即可)/.test(top)); // fix16 A04：不主事的正冲只作提醒
       expect(/不是正冲，当天留意即可/.test(foot)).toBe(/不是正冲，当天留意即可/.test(top));
       r.unmount();
     }, 30000);
@@ -411,7 +411,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
   for (const [name, jia, free] of [['k4 爸妈家 会员', K4, false], ['k4 爸妈家 免费', K4, true], ['不填', undefined, false], ['x4 小马', X4, false]] as const) {
     it(`${name}：分享的总评就是页面总评那一句；标签不「吉利」时总评也不「吉利」；分享的宜不列页面判不吉的`, async () => {
       const r = await today('2027-02-06', { jia, free });
-      const sum = /总的来说：([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
+      const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/^吉利的一天/.test(sum));
       const share = await shareOf(r);
@@ -433,7 +433,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
         tiers.push(chip);
-        const sum = /总的来说：([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
+        const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
         expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
@@ -477,7 +477,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
   for (const [name, jia, free] of [['k9 会员', K9, false], ['k9 免费', K9, true], ['x18 会员', X18, false], ['不填', undefined, false]] as const) {
     it(`${name}：复制文字第二行＝页面总评；冲到我家的人，分享也说`, async () => {
       const r = await today('2026-12-14', { jia, free });
-      const sum = /总的来说：([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
+      const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
       const share = await shareOf(r);
       expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);

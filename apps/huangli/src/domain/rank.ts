@@ -153,7 +153,7 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   const pz = plainZonghe(z);
   const first = [...down, ...xz, ...pz.lines.filter((b) => (b === BLACK_OK || pz.bad.includes(b)) && !b.startsWith('排序参考'))].filter((x) => !saidIn(x, opts.said))[0];
   // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
-  if (first && (first === BLACK_OK || /^这天是黑道日/.test(first))) return `这天按通用说法是黑道日，对这件事不碍事，几部古书合看仍是「${z.tier}」`;
+  if (first && (first === BLACK_OK || /^这天是黑道日/.test(first))) return '这天按通用说法是黑道日，对这件事不碍事'; // 2026-12-17：等级卡上已写，不再「几部古书合看仍是…」
   // 第六轮 A-09：最吉卡排第一，不说「只让它在同样等级的日子里排后一点」
   if (first?.startsWith('排序参考：')) return first.replace(/^排序参考：/, '').replace(/，只管同样等级的日子里谁先谁后.*$/, '，只影响同等级里的先后，这天仍是最好的一天');
   if (first) return first;

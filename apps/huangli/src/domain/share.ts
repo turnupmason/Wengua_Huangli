@@ -452,7 +452,7 @@ export function minorTail(names: string[], ev?: string, parents: string[] = [], 
   const rest = names.filter((n) => !pa.includes(n) && !pt.includes(n));
   const g = [
     pa.length ? [pa, `要${ev === 'manyue' || ev === 'bairi' ? '到场' : '在场'}，只作提醒，介意的可以另挑`] : null,
-    rest.length ? [rest, `不主事，只作提醒，${minorWay(ev)}`] : null,
+    rest.length ? [rest, `不主事，留意即可，${minorWay(ev)}`] : null,
     pt.length ? [pt, '只作提醒，要一起出面的可以另挑'] : null,
   ].filter((x): x is [string[], string] => !!x);
   return g.map(([n, t]) => (bare && g.length === 1 ? t : `${n.join('、')}${t}`)).join('；');
@@ -481,11 +481,11 @@ export function chongLine(ganzhi: string, o: { names?: string[]; zheng?: string[
     const rh = rest.filter((n) => n.startsWith('合伙人'));
     const zfp = zf.filter((n) => pa.includes(n));
     const zfo = zf.filter((n) => !pa.includes(n));
-    const zp = [zh.length ? `正冲${zh.join('、')}（属${a}，天克地冲），古书说最要避开` : '', zfo.length ? `正冲${zfo.join('、')}（属${a}，天克地冲）：${zfo.join('、')}不主事，只作提醒${way}` : '', zfp.length ? `正冲${zfp.join('、')}（属${a}，天克地冲）` : ''].filter(Boolean).join('；');
+    const zp = [zh.length ? `正冲${zh.join('、')}（属${a}，天克地冲），古书说最要避开` : '', zfo.length ? `正冲${zfo.join('、')}（属${a}，天克地冲）：${zfo.join('、')}不主事，留意即可${way}` : '', zfp.length ? `正冲${zfp.join('、')}（属${a}，天克地冲）` : ''].filter(Boolean).join('；');
     // 合并冲突修：为孩子办的事，爸妈（pa）要到场，不说「不主事」，后面接 spouseWay
     const rfp = rf.filter((n) => pa.includes(n));
     const rg: [string[], string | null][] = [[rf.filter((n) => !pa.includes(n)), way], [rh, ''], [rfp, null]];
-    const rp = rg.filter(([x]) => x.length).map(([x, wy], i) => `${zn.length || i ? '也' : ''}冲到${x.join('、')}（属${a}）${o.zheng ? '：不是正冲，当天留意即可' : wy === null ? '' : `：不主事，只作提醒${wy}`}`).join('；'); // 没给正冲名单的（只知道属相）不断言「不是正冲」
+    const rp = rg.filter(([x]) => x.length).map(([x, wy], i) => `${zn.length || i ? '也' : ''}冲到${x.join('、')}（属${a}）${o.zheng ? '：不是正冲，当天留意即可' : wy === null ? '' : `：不主事，留意即可${wy}`}`).join('；'); // 没给正冲名单的（只知道属相）不断言「不是正冲」
     return `${head}；${[zp, rp, pa.length ? spouseWay(pa.join('、'), o.ev) : ''].filter(Boolean).join('；')}`;
   }
   // 孝子不只「我家」里的人，填了我家也照说
@@ -648,7 +648,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     // 第六轮 E-03：「月破（破日）」不再套括号
     // 2026-12-17：诸事不宜而没有别的名目（七夕那种）原来空着，忌栏只剩一两件事，像是大事都能办
     jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '')).join('、')}` : leaf.ji.includes('诸事不宜') ? '诸事不宜' : '',
-    jiesu: more.jiesu?.replace(/[。；，\s]+$/, '') ?? '',
+    jiesu: more.jiesu?.replace(/[。；，\s]+$/, '').replace(/^[^：。]{1,4}：/, '') ?? '', // 日期一行已写节日名，不再「节俗：冬至：」
     jieTime: more.jiaojie?.split('：')[0] ?? '',
     hours: todayHoursLine(hours, more.noFar),
     // fix16 A18（x18）：页面冲煞栏写的是这天天克地冲的那几个生年（乙丑、癸丑都是正冲），分享同一份，不只写冲的那一个干支

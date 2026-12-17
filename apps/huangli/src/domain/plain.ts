@@ -230,6 +230,20 @@ export const FEST_LEAD: Record<string, string> = {
   春节: '拜年、出门照常', 元宵: '赏花灯、吃元宵', 端午: '吃粽子、挂艾草菖蒲', 七夕: '拜七姐、乞巧', 中元: '祭祖', 中秋: '赏月、吃月饼、一家团圆',
   重阳: '登高、敬老', 腊八: '喝腊八粥', 除夕: '吃团年饭、守岁', 清明: '扫墓祭祖、踏青', 冬至: '做冬、拜祖先、一家团圆',
 };
+/** 总评已说了 FEST_LEAD 那一句，节俗一行只说没说过的（2026-12-17：清明、中秋、腊八原来一屏一字不差说两遍）；空串＝没有别的可说。 */
+const FEST_MORE: Record<string, string> = {
+  春节: '贴春联（粤港叫「挥春」）、派红包（利是）', 元宵: '猜灯谜；南洋叫「十五暝」，有未婚女子抛柑求姻缘的习俗', 端午: '南方有扒龙舟', 七夕: '传说是牛郎织女相会的日子',
+  中元: '民间又叫盂兰节，有烧衣、施孤的习俗，多不办喜事', 中秋: '', 重阳: '岭南有这天前后拜山扫墓的习俗', 腊八: '', 除夕: '给小辈压岁钱', 清明: '',
+  冬至: '粤港叫「做冬」，有「冬大过年」的说法；北方多吃饺子，江南吃汤圆',
+};
+/** 节俗各行（[名, 说法]）去掉总评已说过的；返回「名：说法。」连起来。 */
+export function jiesuRest(rows: [string, string][], names: string[]): string {
+  const n = names.find((x) => x && FEST_LEAD[x]);
+  return rows.map(([name, t]) => {
+    if (!n || (name !== n && name !== `${n}节`)) return `${name}：${t}`;
+    return FEST_MORE[n] ? `${name}：${FEST_MORE[n]}。` : '';
+  }).join('');
+}
 /** 节日这一句：节日名或节气名有节俗的给「春节：拜年、出门照常。」；这天书上忌出行远行时，「出门照常」改说出远门另挑（如 2026 年春节）。 */
 export function festLead(names: string[], ji: string[]): string {
   const n = names.find((x) => x && FEST_LEAD[x]);
@@ -687,7 +701,7 @@ export function plainLead(z: Votes, tier: string, o: { why?: string; bad?: numbe
   if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
   if (o.why && b.endsWith('但另有不利')) b = b.replace(/另有不利$/, o.why);
   // 第六轮 A-15：「都赞成」紧跟「另有不利」读着打架：改说「都说可以」，小不利另见下面逐条
-  else if (o.bad && /^(说到的 \d+ 部古书都说可以|只有一部书说到，说可以)/.test(b)) b = `${b}；只是还有${o.bad > 1 ? '几条' : '一条'}小讲究不太好，见下`; // 2026-12-17：不报数（和下面列的条数对不上）
+  else if (o.bad && /^(说到的 \d+ 部古书都说可以|只有一部书说到，说可以)/.test(b)) b = `${b}；只是有些小讲究不太好，见下`; // 2026-12-17：不报数（和下面列的条数对不上）
   // 2026-12-17：不宜的日子不再说「（另有一处小有利，抵不过，见下）」——下面「✓ 有利」照列
   return `${LEAD_WORD[tier] ?? tier}，${b}`;
 }
@@ -712,7 +726,7 @@ export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: bool
     if (!(!z.xz?.veto.length && !/降/.test(t) && z.base && z.base !== z.tier)) return t;
     // fix16 B3-27（k12）：降一等以后又因时段里没有能用的时辰封顶「平」的，两步都说（原来只说「降了一等」，读出来是次吉）
     const dn = TIER_ORDER[TIER_ORDER.indexOf(z.base) + 1];
-    return dn !== z.tier && z.why.some((w) => /^(交节当天|这件事的时段里)没有能用的时辰/.test(w)) ? `${t}，几部书合看本是「${z.base}」，降一等成「${dn}」；这件事一般办的时段里又没有能用的时辰，所以最多只算「${z.tier}」` : `${t}，几部书合看本是「${z.base}」，因此降了一等`;
+    return dn !== z.tier && z.why.some((w) => /^(交节当天|这件事的时段里)没有能用的时辰/.test(w)) ? `${t}，几部书合看本是「${z.base}」，降一等成「${dn}」；这件事一般办的时段里又没有能用的时辰，所以最多只算「${z.tier}」` : dn !== z.tier ? `${t}；${z.why.some((w) => /^另有 \d+ 条旧书讲究/.test(w)) ? '还有几条旧讲究说这天不太好' : '另有不利'}，所以只算「${z.tier}」` /* 2026-12-17：降了不止一等的，不说「因此降了一等」（读出来是次吉） */ : `${t}，几部书合看本是「${z.base}」，因此降了一等`;
   }
   const hun = z.why.slice(1).find((w) => /，(不宜|降一等)$/.test(w) && !w.startsWith('杨公忌'));
   if (hun) return hunPlain(hun.replace(/，(不宜|降一等)$/, ''));
@@ -962,7 +976,7 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   // 1.27.0（D-0023 第 5、6 点）：冲到不主事的家人、主祭的人只提醒，不降等；全站一个说法
   [/^只提醒：日支\S冲祭主本命(\S)/, (m, who) => `这天冲${who.祭主}（属${ANIMAL_OF[m[1]]}）：丧事按过世的人看，冲主祭的人、孝子只提醒，不降等；属${ANIMAL_OF[m[1]]}的孝子当天留意`],
   [/^只提醒：日支\S冲(事主|女主人|亡命)本命(\S)(（\S+命与日柱\S+天克地冲）)?$/, (m, who) =>
-    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等` : `这天冲${withShu(byZhi(who, m[2], m[1]), ANIMAL_OF[m[2]])}：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，只作提醒，不降等`}`],
+    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，留意即可` : `这天冲${withShu(byZhi(who, m[2], m[1]), ANIMAL_OF[m[2]])}：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，留意即可`}`],
   // 1.25.0（F-26）：订婚也看相刑
   [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相刑，订婚和婚嫁一样不选`],
   // 1.25.0（F-46）：搬家冲房子朝向只提醒

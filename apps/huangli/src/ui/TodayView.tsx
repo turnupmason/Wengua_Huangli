@@ -10,7 +10,7 @@ import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hou
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
-import { laoJi, noTravel, starPlain } from '../domain/plain';
+import { laoJi, noTravel, starPlain, jiesuRest } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, FoldEnd, FIXED_BAD, TIER_LABELS, chongSay, leadOfJia, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
@@ -432,7 +432,12 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* 公众假期（第四轮 H-09）放到撕页日子上面（第五轮 H-31）；地区和选日子「日历标假日」同一设置 */}
         {jiaOpen && <div className="today-jia"><JiaCard lite onSaved={savedJia} /><FoldEnd label="不填了，收起" onClose={() => setJiaOpen(false)} /></div>}
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
-        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, s.now, leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : ''])}</p>)}
+        {z?.sections.filter((s) => s.id === 'jiesu').map((s) => {
+          // 2026-12-17：总评第一句已说的节俗（清明「扫墓祭祖、踏青」）这里不再说一遍，只说别的
+          const rest = leafNow?.date === date ? jiesuRest(s.rows, [leafNow.festival ?? '', leafNow.jieqi ?? '']) : s.now;
+          const kai = leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
+          return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, kai])}</p> : null;
+        })}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
       </div>
       <div className="today-side">
@@ -745,7 +750,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   };
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);
-  const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: sec('jiesu'), jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
+  const args = async () => { const { f, night, mine, chong } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}{family.length > 0 && <strong>分享里会带上{family.map(h => h.name).join('、')}的属相。</strong>}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}{(overseas() || chosenZone() || family.length > 0) && <br />}<strong>分享{cnDay(date)[0]}的黄历</strong></p>

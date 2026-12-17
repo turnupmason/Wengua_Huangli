@@ -313,7 +313,7 @@ export default function QimingTool() {
                 {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
                 {p.jin && <p className="dj-lead">{tidy(["读音和知名人物「", p.jin, "」相同或相近，叫起来容易被联想到。"])}</p>}
                 <p className="qm-yi">{tidy([...p.ming].map((c, k) => `${zs[k]}（${p.wx[k]}）：${data.ziyi[c] ?? ''}`).join('；'))}</p>
-                <p>{tidy(["笔画吉（人格 ", p.w.ren, "、地格 ", p.w.di, "、总格 ", p.w.zong, "），三才", sancaiOf(p.w, data.sancai).grade, que.length ? `；${fillSay(p.fill, how)}` : ''])}</p>
+                <p>{tidy(["笔画吉（人格 ", p.w.ren, "、地格 ", p.w.di, "、总格 ", p.w.zong, "）", sancaiOf(p.w, data.sancai).grade === '吉' ? '' /* 2026-12-17：名单里三才都吉，一行行「三才吉」不再重复 */ : `，三才${sancaiOf(p.w, data.sancai).grade}`, que.length ? `；${fillSay(p.fill, how)}` : ''])}</p>
                 <p className="dj-share">
                   {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」也和上面的按钮一样换成开通（原来能绕过次数看任意名字） */}
                   {trial?.spent ? <button type="button" onClick={() => openAccount('join')}>开通会员看这个名字</button> : <button type="button" disabled={busy || stale} onClick={() => run({ ming: p.show }, true)}>看这个名字</button>}
@@ -466,7 +466,7 @@ export default function QimingTool() {
         {suggest}
         {w && (
           <More title="五格每一格的数和书里的说法">
-            <p>{tidy('五格是近代从日本传来的算法；《姓名判断术批判》认为凭笔画断吉凶没有根据，断语看看就好。把名字的笔画按固定方法加成五个数，每个数各有吉凶和五行（看个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。人格、地格、总格最要紧。吉凶和断语按《五行起名详解》。')}</p>
+            <p>{tidy('《姓名判断术批判》认为凭笔画断吉凶没有根据，断语看看就好。把名字的笔画按固定方法加成五个数，每个数各有吉凶和五行（看个位：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水）。人格、地格、总格最要紧。吉凶和断语按《五行起名详解》。')}</p>
             {chars.length === 4 && fu === 1 && <p>{tidy('四个字的名字，按《五行起名详解》的做法：前两个字当姓、后两个字当名来算。')}</p>}
             <ul className="qm-ge">
               {GE.map((g) => {
@@ -557,7 +557,7 @@ export default function QimingTool() {
             </More>
           );
         })()}
-        <Basis>{tidy('出处：五格与 81 数按《五行起名详解》（与《姓名判断术批判》《宝宝起名实用宝典》一致的部分），读音、用字按《起名指南》，配名用字出自《易经与起名》《起名指南》，字的五行按《易经与起名》。五格是近代起名书的做法，不是古书里的方法；仅作文化参考。')}</Basis>
+        <Basis>{tidy('出处：五格与 81 数按《五行起名详解》（与《姓名判断术批判》《宝宝起名实用宝典》一致的部分），读音、用字按《起名指南》，配名用字出自《易经与起名》《起名指南》，字的五行按《易经与起名》。仅作文化参考。')}</Basis>
       </>
     );
   }

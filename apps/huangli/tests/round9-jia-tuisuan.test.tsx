@@ -217,9 +217,9 @@ describe('坐向工具说法（I-29、I-33）', () => {
   it('I-33：相合的时辰没进推荐的说清为什么', async () => {
     const { notRecWhy } = await import('../src/ui/dianji/Tools');
     const win = '辰巳午未申酉戌';
-    expect(notRecWhy({ zhi: '辰', bad: ['旬中空亡：嫁娶上任等忌（本事所忌）'] }, new Set(), new Set(), win)).toBe('（逢旬中空亡，这件事忌，不进推荐）');
-    expect(notRecWhy({ zhi: '丑' }, new Set(), new Set(), win)).toBe('（不在 7–21 点里，不进推荐）');
-    expect(notRecWhy({ zhi: '午' }, new Set(), new Set(['午']), win)).toBe('（这天古书说这个时辰勿取，不进推荐）');
+    expect(notRecWhy({ zhi: '辰', bad: ['旬中空亡：嫁娶上任等忌（本事所忌）'] }, new Set(), new Set(), win)).toBe('（逢旬中空亡，这件事忌）');
+    expect(notRecWhy({ zhi: '丑' }, new Set(), new Set(), win)).toBe('（不在 7–21 点里）');
+    expect(notRecWhy({ zhi: '午' }, new Set(), new Set(['午']), win)).toBe('（这天古书说这个时辰勿取）');
     expect(notRecWhy({ zhi: '午' }, new Set(['午']), new Set(), win)).toBe('');
   });
 });

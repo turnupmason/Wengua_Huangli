@@ -62,7 +62,7 @@ export function explainPengzu(dayGz: string): string {
   // 「必见火殃」各本不一（第三轮 H-09，m4）
   const ban = ''; // 2026-12-17：各本异文（火殃／灾殃）是校勘，不给用户看
   // 原话「必主重丧」「头主生疮」吓人（第四轮 H-07）
-  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：这天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}口诀后半句说得重，是旧时押韵的口气，不必当真。`;
+  return `${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}口诀后半句说得重，是旧时押韵的口气，不必当真。`;
 }
 /** 彭祖百忌地支那半句原文（撕页标题原来只写天干那半句，第三轮 H-09）。 */
 const PENGZU_ZHI_TEXT: Record<string, string> = {

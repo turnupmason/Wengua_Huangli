@@ -131,7 +131,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-04、H-14、H-24（页面）：合成一句，不再两句都以「今年犯太岁」开头', async () => {
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] } });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；民间也说姥爷破太岁（较轻），只作提醒/);
+    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；姥爷破太岁，较轻，整年多留意就好/);
     expect(t).not.toMatch(/小宝/);
     expect(t.match(/今年犯太岁/g) ?? []).toHaveLength(0);
   });
@@ -227,12 +227,12 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(txt(r, '.leaf-ji-note')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）/); // 第七轮 J1
+    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）/); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {
     const r = await page('2026-12-19');
-    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/总的来说/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/。$/), { timeout: 5000 });
     expect(txt(r, '.leaf-yiji .is-yi')).not.toContain('祈福还愿');
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：(凶|大凶)|《玉匣记》列宜/);
   });

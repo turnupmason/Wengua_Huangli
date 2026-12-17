@@ -305,7 +305,6 @@ export default function HehunTool() {
               {failed && <p className="dj-lead" role="alert">婚期未能核对，分享时不列婚期。<button type="button" onClick={() => { setFound(undefined); setAttempt((k) => k + 1); setShared(''); }}>重新核对</button></p>}
             </section>
           );
-          const whole = HEHUN_WHOLE.replace('单凭这一项', '单凭哪一项都');
           return (
           <>
             <Spend input={ran} />
@@ -316,7 +315,7 @@ export default function HehunTool() {
             <Answer
               tone={good ? 'ji' : 'ping'}
               head={head}
-              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}。${good ? '' : '老书也说单凭哪一项都不能下结论，两人相处融洽最要紧。'}`)}
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
               rows={rows}
             />
             {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
@@ -336,7 +335,6 @@ export default function HehunTool() {
               {shared && <span role="status">{shared}</span>}
             </div>
             <More title="各种合婚法怎么说">
-              <p>{tidy(whole)}</p>
               {res.items.filter((i) => i.verdict !== '参考').map((it) => {
                 const jie = it.jie?.replace(HEHUN_WHOLE, '');
                 return (
@@ -346,7 +344,7 @@ export default function HehunTool() {
                     {jie && <p>{tidy(jie)}</p>}
                     {it.more && <p>{tidy(it.more)}</p>}
                     <p className="dj-by">{tidy(`这是什么方法：${it.about}`)}</p>
-                    <small className="dj-src">{tidy(["出处：", it.src])}</small>
+                    {it.src !== '《八字合婚》' && <small className="dj-src">{tidy(["出处：", it.src])}</small> /* 2026-12-17：只出自本书的不逐项写，页底统一列 */}
                   </div>
                 );
               })}
@@ -364,12 +362,12 @@ export default function HehunTool() {
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
               {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
               {p.avoidMonths && <><h4 className="dj-h4">每年要避开的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利；按节气算，立春起是正月）"])}</p></>}
-              <p>{tidy('大利月是老书按女方生肖挑的月份。挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。上面列的日子是都看过的。年份按立春分，立春前的日子还算上一年。')}</p>
-              {res.items.filter((i) => i.verdict === '参考').map((it) => (
+              <p>{tidy('大利月是老书按女方生肖挑的月份。挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。上面列的日子是都看过的。')}</p>
+              {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <h4 className="dj-h4">{it.method}</h4>
                   <p>{tidy(it.text)}</p>
-                  <small className="dj-src">{tidy(["出处：", it.src])}</small>
+                  {it.src !== '《八字合婚》' && <small className="dj-src">{tidy(["出处：", it.src])}</small>}
                 </div>
               ))}
             </More>
