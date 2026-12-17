@@ -536,6 +536,7 @@ export default function QimingTool() {
             .sort((a, b) => b.k - a.k)
             .slice(0, 6);
           if (!rankC.length) return null;
+          const listed = new Set<string>(); // 2026-12-17：同一位置、同样笔画的字只列一次，后面不再整排重复
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <More title="自己挑字的建议：笔画、五行、偏旁、读音">
@@ -546,6 +547,9 @@ export default function QimingTool() {
                     <p><b>{tidy(c.map((n, i) => `${rf.len === '1' ? '' : i === 0 ? '第一字 ' : '第二字 '}${n} 画`).join('，'))}</b><span className="qm-sc-g">三才{sc.grade}</span></p>
                     {c.map((n, i) => {
                       const zs = eg(n);
+                      const pos = rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字';
+                      if (zs.length && listed.has(`${i}-${n}`)) return <p key={i} className="qm-eg">{tidy(`${pos}${n} 画的字上面已列`)}</p>;
+                      listed.add(`${i}-${n}`);
                       return zs.length ? <p key={i} className="qm-eg">{tidy([rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字', "可选：", zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>{tidy(["·", z.wx])}</small></span>{' '}</Fragment>)])}</p> : null;
                     })}
                   </li>

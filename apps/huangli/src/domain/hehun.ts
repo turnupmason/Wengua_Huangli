@@ -155,7 +155,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const aoGrade = aoName && Object.entries(t.aotou!.等級).find(([, ns]) => ns.includes(aoName))?.[0];
   const aoSay = AO_GRADE[aoGrade ?? ''] ?? '书中未分等';
   // 按语（第三轮试用 n3 y1 y3 y4 m5）：两书命宫起法相同，只是两宫相配的名目不同；不说「排法不同」
-  const aoLine = aoName ? `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」，算${aoSay}${aoSay[0] === grade[0] ? '，两书一样' : '。两书命宫起法相同，两宫配名不同（《鳌头》的配名与八宅游年一致），所以等级不同'}。` : ''; // 2026-12-17：等级一样的不讲两书怎么不同
+  const aoLine = aoName ? (aoSay[0] === grade[0] && (AO_NAME[aoName] ?? aoName) === cls ? `《鳌头通书》的表也这样配。` : `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」，算${aoSay}${aoSay[0] === grade[0] ? '' : '。两书命宫起法相同，两宫配名不同（《鳌头》的配名与八宅游年一致），所以等级不同'}。`) : ''; // 2026-12-17：等级一样的不讲两书怎么不同
   // 正文只说结论，两书对照收进 more 折起来（第四轮 I-14：九宫段落太长）；不同时正文点一句
   add('吕才九宫合婚', `${BOOK}《臞仙肘后神枢》${aoName ? '《鳌头通书》' : ''}`, grade === '上婚' ? '吉' : grade === '中婚' ? '中' : '凶',
     '唐代吕才传下的合婚法，又叫九宫合婚、三元合婚。先按出生年给男女各定一个「命宫」（九宫中的一宫，男女算法不同），再看两宫相配属于哪一类：生气、天医、福德为上等婚；归魂、游魂、绝体为中等婚；五鬼、绝命为下等婚。清代北京开「龙凤帖」就用这个法分三等。',
@@ -237,7 +237,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       : pos ? '两人的生日有小的相合，平常偏好'
       : neg ? '两人生日的天干相冲，只这一处，不算凶'
       : '两人的生日没有相合相冲，平常',
-    `相冲只是八字里的几个关键处。${WHOLE}`);
+    WHOLE);
 
   // 9. 婚姻神煞
   const YINCHA = ['丙子', '丁丑', '戊寅', '辛卯', '壬辰', '癸巳', '丙午', '丁未', '戊申', '辛酉', '壬戌', '癸亥'];
@@ -301,7 +301,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const hubuOk = !mq.length && !fq.length ? null : fills(mq, fc).length === mq.length && fills(fq, mc).length === fq.length;
   // 没填时刻的一方只数了六个字（第三轮试用 y4）
   const noTime = [!M.time && '男方', !F.time && '女方'].filter(Boolean).join('、');
-  const hubuFull = noTime ? `${hubuText}${noTime}没填出生时刻，只数了年、月、日六个字，少算了一柱，缺什么可能不准。` : hubuText;
+  const hubuFull = noTime ? `${hubuText}${noTime === '男方、女方' ? '两人都' : noTime}没填出生时刻，只数了年、月、日六个字，少算了一柱，缺什么可能不准。` : hubuText;
   // 「偏多」要过半数才说（7 项里 3 凶不算偏多）
   const level = !badOnes.length ? '上等' : good.length > badOnes.length ? '中上' : good.length === badOnes.length ? '中等' : badOnes.length * 2 > graded.length ? '下等' : '中下';
   // 第七轮 C7（x16）：「中下」多是没有「吉」、只有半吉和几项留意（如 4 项半吉、2 项留意），只说「要留意的比好的多一些」像坏的占多数；写出各几项
@@ -326,7 +326,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) {
     const yz = ZHI[(((y - 4) % 12) + 12) % 12];
     const why = downOf(yz);
-    if (why.length) [down.push(`${y} 年立春到 ${y + 1} 年立春前（${ANIMAL[yz]}年）：${why.join('、')}，降一等`), downYears.push(y)];
+    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}，降一等`), downYears.push(y)];
     else years.push(y);
   }
   /**

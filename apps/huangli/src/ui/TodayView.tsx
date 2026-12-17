@@ -559,7 +559,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   const bestNight = best.filter((x) => !isDayHour(x));
   // 2026-12-16 小白通读：先写几点（和首屏「好时辰：15–17点（申时）」同一写法），时辰名放括号里
   const showHours = (list: string[]) => hourText(clockSay(list, new Set(isToday ? pastRecommendations(list.map((zhi) => ({ zhi })), clock.h).map((h) => h.zhi) : [])).join('、'));
-  const nightLabel = bestNight.every(isNightHour) ? '夜间' : bestNight.some(isNightHour) ? '清早、夜间' : '清早';
+  const nightLabel = bestNight.every(isNightHour) ? '夜间' : bestNight.some(isNightHour) ? '早晚' : '清早'; // 2026-12-17：左栏只放得下四个字，「清早、夜间大吉」会断成两行
   // 第五轮 C-02：「最好」里有出远门要避开的，紧跟着说，不让只看第一屏的人正好挑这个时辰出门
   const farBad = (z?.hours ?? []).filter((h) => bestDay.includes(h.zhi) && h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
   const ok = hrs(['吉', '次吉'], true);

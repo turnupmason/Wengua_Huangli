@@ -958,7 +958,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         {itemsBox}
         <div className="pro-form">
           {!home && officeFields}
-          {!home && <label><span>{hint('馆址（选填，印在客户单上）')}</span><input maxLength={SHORT_MAX} value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="例：某某路某号" /></label>}
+          {!home && <label><span>{hint('馆址（选填，印在客户单上）')}</span><input maxLength={SHORT_MAX} value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="如：某某路某号" /></label>}
           {!home && <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" maxLength={SHORT_MAX} value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>}
           <label><span>{hint(home ? '单子写给谁（即「客户称呼」，选填）' : '客户称呼')}</span><input maxLength={SHORT_MAX} value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder={home ? '例：爸妈' : '可留空'} /></label>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
@@ -1688,7 +1688,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       <div className="pro-form">
         <label>
           <span>{hint('时辰（可留空）')}</span>
-          <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="例：巳时（9–11 点）" />
+          <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="如：巳时（9–11 点）" />
         </label>
         {choice.hour?.trim() && !proTime(choice.hour) && <p className="pro-warn" role="note">{tidy("无法核验同日先后顺序和时柱。请选推荐时辰，或填写明确的钟点，如「早上八点」或「08:00」。")}</p>}
         {choice.date && it.ruleEvent && member && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} owners={owners} home={home} shop={isShop(c.type)} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} wake={`${days ? 'd' : error ? 'e' : ''}:${picked?.day ? 'd' : picked?.error ? 'e' : ''}`} />}

@@ -720,7 +720,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           <dl className="leaf-foot">
             {/* 第六轮 H-17：长解释默认折起，先只露一句；A-21（D-0023 第 13 点）：正冲只指天克地冲，同属相写「当天留意即可」，和上面冲不冲一行同一口径 */}
             {/* 第七轮 J5：「同属相」看不懂，说成「属相相冲，不是正冲」；和上面冲不冲一行同一句 */}
-            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}（${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '见上' : h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`).join('、')}` : ''}`, 4)}<details className="leaf-foot-why"><summary>什么意思</summary><small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small></details></dd></div>
+            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}（${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '见上' : h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`).join('、')}` : ''}`, 4)}<details className="leaf-foot-why"><summary>什么意思</summary><small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small></details></dd></div>
             {/* 第六轮 H-35：先说白话，吓人的原句收进「什么意思」 */}
             <div><dt>彭祖百忌</dt><dd>{tidy(pengzuShort(f.ganzhi))}<details className="leaf-foot-why"><summary>原话、什么意思</summary><small>{tidy(`原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi)}`)}</small></details></dd></div>
           </dl>
@@ -1163,7 +1163,7 @@ export function HourClock({ hours, caption, now, off }: { hours: ZiliaoHour[]; c
       {/* 第六轮 D-0023 第 14 点（O-02）：「当地」一律指手机所在地；海外替国内的家人办事，按北京时间对着办 */}
       {/* 第六轮回归 O-02（D-0023 第 14 点）：人在海外，可选办事地；选了国内，时辰、交节前后都按北京时间排，写「办事地（北京时间）」 */}
       {(overseas() || chosenZone()) && <WhereLine />}
-      <details className="zone-settings"><summary>{tidy(overseas() || chosenZone() ? '更换办事地时区' : '人在海外？换办事地时区' /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</summary><ZoneSelect /></details>
+      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : '人在海外？换办事地时区' /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
     </>
   );
 }
@@ -1266,7 +1266,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>{tidy([rank.byDate ? '另有' : '另外', <span className="alm-nw">{rank.behind.length} 天</span>, rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'])}</summary>
+          <summary>{tidy([rank.byDate ? '另有 ' : '另外 ', <span className="alm-nw">{rank.behind.length} 天</span>, rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'])}</summary>
           <ul>{rank.behind.map((b) => <li key={b.date}>{tidy([<b>{tidy(md(b.date))}</b>, say(b.why, b.date)])}</li>)}</ul>
         </details>
       )}

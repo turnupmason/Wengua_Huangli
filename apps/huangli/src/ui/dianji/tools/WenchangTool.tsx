@@ -94,7 +94,7 @@ export default function WenchangTool() {
                 <ul className="dj-list">
                   {res.wenchang.map((x) => <li key={x.zhis}>{tidy(`${x.books.join('')}：${zhiSay(x.zhis)}`)}</li>)}
                 </ul>
-                {m.others.length > 0 && <p>{tidy(`上面照多数书说。${m.others.map((o) => `${o.books.join('')}另说${zhiSay(o.zhi)}`).join('；')}，想周全的，这一边也可以。`)}</p>}
+                {m.others.length > 0 && <p>{tidy(`上面照多数书说；${m.others.map((o) => zhiSay(o.zhi)).join('、')}这一边，想周全的也可以用。`)}</p>}
               </More>
               <More title="另外几种老说法（一般用不上）">
                 <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。`)}</p>

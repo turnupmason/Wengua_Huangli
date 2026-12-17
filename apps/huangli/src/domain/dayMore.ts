@@ -197,7 +197,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
   out.push({
     book: '七十二候',
     title: `${h.qi}${HOU_NTH[h.k]}：${h.plain}`,
-    plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人把一年分成七十二候，五天一候，用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
+    plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
       { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
       ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` }] : []),
@@ -210,8 +210,8 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '节令与月相',
       title: jl.map((x) => x.name).join('、'),
-      plain: `今天是${jl.map((x) => x.name).join('、')}。`,
-      lines: jl.map((x) => ({ label: x.name, text: x.text })),
+      plain: jl.map((x) => x.text).join(''),
+      lines: [],
     });
 
   const yl = tables['B020-yueling.json'];

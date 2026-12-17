@@ -28,7 +28,7 @@ it('文字夹着链接：只把最后一段文字的句尾包起来，前面的�
   const p = render(<p>{tidy(['要动手算，请到', <a key="a" href="#/tuisuan">推算</a>, '，填一两项就能看到白话结论。'])}</p>).container.firstElementChild!;
   expect(p.textContent).toBe('要动手算，请到推算，填一两项就能看到白话结论。');
   expect(p.querySelector('a')!.textContent).toBe('推算');
-  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('话结论。');
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('白话结论。'); // 2026-12-17：从整词「白话」开头算起
 });
 it('数组里全是文字和数字：拼起来照常处理；空值、false 跳过', () => {
   const p = render(<p>{tidy(['共 ', 57, ' 部典籍，都能读原文', false, null])}</p>).container.firstElementChild!;
@@ -63,4 +63,8 @@ it('标亮的词在句尾：再借前面一个字（「忌嫁娶。」）', () =
 it('链接后面正好三个字：这三个字也不拆', () => {
   const p = render(<p>{tidy(['到', <a key="a" href="#/pick">「选日子」</a>, '按事看。'])}</p>).container.firstElementChild!;
   expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('按事看。');
+});
+it('句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」', () => {
+  const p = render(<p>{tidy('看接下来三年里哪些月份老书说适合开工。')}</p>).container.firstElementChild!;
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('适合开工。');
 });

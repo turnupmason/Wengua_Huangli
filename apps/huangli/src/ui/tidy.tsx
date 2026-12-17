@@ -41,6 +41,7 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
   let i = toks.length, n = 0;
   while (i > 0 && n < 3) { const t = toks[--i]; if (!PUNCT.test(t) && !OPEN.test(t)) n += t.length > 1 ? 3 : 1; } // 开引号、开括号不算字（「算「平」。」只有两个字）
   while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
+  i = wordStart(toks, i); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
   if (i === 0) return text;
   const out: ReactNode[] = [];
@@ -50,9 +51,22 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
   });
   if (buf) out.push(buf);
   out.push(<span key="end" className="alm-nw">{toks.slice(i).join('')}</span>);
-  return out;
+  // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
+  return <span className="tw">{out}</span>;
 }
 
+const SEG = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+/** toks[i] 若落在一个词中间（按浏览器自带的中文分词），往前退到这个词的开头；最多退 3 个字，免得整行不折。 */
+function wordStart(toks: string[], i: number): number {
+  if (!SEG || i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;
+  const from = Math.max(0, i - 4);
+  const text = toks.slice(from, i + 2).join('');
+  const at = toks.slice(from, i).join('').length;
+  for (const sg of SEG.segment(text)) {
+    if (sg.index < at && sg.index + sg.segment.length > at && sg.isWordLike) return Math.max(i - (at - sg.index), i - 3);
+  }
+  return i;
+}
 /** 一块文字（字符串、数字、元素里的文字）有多长；数不清的算很长 */
 function textLen(x: ReactNode): number {
   if (typeof x === 'string' || typeof x === 'number') return String(x).length;

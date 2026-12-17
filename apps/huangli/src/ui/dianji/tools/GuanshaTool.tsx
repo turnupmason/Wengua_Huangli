@@ -144,13 +144,11 @@ export default function GuanshaTool() {
                 <ul className="dj-list">
                   {hits.map((r) => <li key={r.key}>{tidy([r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter(Boolean).join(' '))}</li>)}
                 </ul>
-              ) : (
-                <p>{tidy(res.bz.tZhi ? '两部书里都没有犯到的关。' : '填上出生时刻，能看全看时辰的那些关。')}</p>
-              )}
+              ) : res.bz.tZhi ? <p>{tidy('两部书里都没有犯到的关。')}</p> : null}
               {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里说：${r.a!.fix}`)}</p>)}
             </More>
             <More title="两部书全部的关（对照表）">
-              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻：大多数关看生时，表里写出生在哪几个时辰才算'}；「—」是这部书没有这一项。`)}</p>
+              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻，表里写出生在哪几个时辰才算'}；「—」是这部书没有这一项。`)}</p>
               <div className="dj-table is-short1">
                 <table>
                   <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>

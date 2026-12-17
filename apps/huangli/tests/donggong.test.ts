@@ -106,7 +106,7 @@ describe('哪年哪月动工页面', () => {
     await findByText(box, /修造起房/);
     const text = box.textContent!;
     expect(text).toContain('2098年');
-    expect(text).toMatch(/正月（.*）：(好|平|稍差|不宜)。/);
+    expect(text).toMatch(/月(到[^（]+月)?（[^）]*）：(好|平|稍差|不宜)。/); // 2026-12-17：同一原因连着的月份合成「正月到三月（…）」一行
     expect(text).toMatch(/最近可以动工|现在|都不宜动工/);
     expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(false);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);

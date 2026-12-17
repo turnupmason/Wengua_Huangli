@@ -6,6 +6,10 @@
  * 表格由调用方读入后按文件名传入（tables['B015-dong-yueri.json'] 等）。AI 录入整理；创始人 2026-12-06 授权默认审定。
  */
 import { Solar } from 'lunar-javascript';
+
+/** 诹吉宜事的白话与常办的几样（古书论日、典籍书页共用）。 */
+export const YI_PLAIN: Record<string, string> = { 嫁娶: '结婚', 入宅: '入住新房', 移徙: '搬家', 出行: '出远门', 开市: '开业', 交易: '买卖', 立券交易: '签合同', 动土: '动土', 修造: '修房子', 安床: '安床', 会亲友: '走亲访友', 祭祀: '祭祀', 祈福: '祈福', 求医疗病: '看病', 沐浴: '沐浴', 裁衣: '做新衣', 纳财: '收账进财', 栽种: '种植', 扫舍宇: '大扫除' };
+export const YI_COMMON = ['嫁娶', '入宅', '移徙', '出行', '开市', '交易', '立券交易', '动土', '修造', '安床', '会亲友', '祭祀', '祈福', '求医疗病', '沐浴', '裁衣', '纳财', '栽种', '扫舍宇'];
 import { JIAZI, jiaziIndex, zi } from './ganzhi';
 // 地母经白话、五运六气的一句话与「今日」页同一份（server/today-explain.ts 是纯数据，不含服务器代码）
 import { DIMU_BAIHUA, LIUQI, WUYUN, dimuText } from '../../server/today-explain';
@@ -131,7 +135,8 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《诹吉便览》',
       title: `${MON[mon - 1]}月${gz}日：${cell.yi.length ? '有宜事' : '诸事不宜'}`,
-      plain: cell.yi.length ? `这天适合${cell.yi.slice(0, 6).join('、')}${cell.yi.length > 6 ? '等' : ''}。` : '这天诸事不宜。',
+      // 2026-12-17：白话不再照抄「宜」那一行的头几样，改成说共几样、常办的是哪些（用今天的话）
+      plain: !cell.yi.length ? '这天诸事不宜。' : ((c: string[]) => (c.length ? `书上这天宜做的事有 ${cell.yi.length} 样，常办的有${c.join('、')}。` : `书上这天宜做的事有 ${cell.yi.length} 样，多是旧时的礼仪官事。`))(cell.yi.filter((x: string) => YI_COMMON.includes(x)).map((x: string) => YI_PLAIN[x])),
       lines: [
         { label: '月份', text: monName },
         { label: '纳音', text: page.nayin },
@@ -191,7 +196,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《禽星易见》',
       title: `值日禽：${q.name}`,
-      plain: `这天值日的是「${q.name}」。${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
+      plain: `${anjin || fuduan ? '' : `这天值日的是「${q.name}」。`}${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
       lines: [
         { label: '值日禽', text: `${q.name}（${q.yao}曜）` },
         { label: '七元', text: `第${CN[yuan.yuan - 1]}元第${back + 1}日，当令将星${jiang}宿` },

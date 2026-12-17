@@ -11,7 +11,7 @@ import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { LOOSE, ZG_HEAVY, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, zgRead, dreamSummary, isTaiDream, matchDream, matchZhougong, notChinese, readable, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { shareCard, copyWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
-import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
+import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { expecting, newHomeOf, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn } from '../../domain/taishen';
@@ -115,7 +115,7 @@ function DreamTool() {
         {fold.length > 0 && fold.length < parts.length && ( // 2026-12-17：没有要折起的也挂了一个点开是空的折叠
           <details className="dj-about">
             <summary>{tidy("另一些说法（旧传说、学派或宗教的看法）")}</summary>
-            {fold.join('').replace(/^书中又说，/, '')}{/死亡|衰落|大凶/.test(fold.join('')) && <small className="dj-by">{tidy("（一种旧说，不必当真）")}</small>}
+            {((t: string) => t.length <= 6 ? `旧说还认为它预示${t}，不必当真。` /* 只剩「死亡」两个字时说成一句话 */ : <>{t}。{/死亡|衰落|大凶/.test(t) && <small className="dj-by">{tidy("（一种旧说，不必当真）")}</small>}</>)(fold.join('').replace(/^书中又说，/, '').replace(/[；，、。\s]+$/, ''))}
           </details>
         )}
       </li>
@@ -314,7 +314,7 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
         <section key={e.book} className="pro-card">
           <h3>{e.book}<small>{tidy(e.title)}</small></h3>
           {e.plain && <p className="dj-lead">{tidy([<b>白话</b>, "：", e.plain])}</p>}
-          <details className="dj-about dj-book-lines" open={!e.plain}>
+          {e.lines.length > 0 && <details className="dj-about dj-book-lines" open={!e.plain}>
             <summary>{tidy(["看", e.book, "的", e.lines.some((l) => l.label === '诗') ? '诗和卜辞' : '推算依据'])}</summary>
             <dl className="dj-intro">
               {e.lines.map((l, i) => (
@@ -328,7 +328,7 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
                 </Fragment>
               ))}
             </dl>
-          </details>
+          </details>}
         </section>
       ))}
     </>
@@ -338,8 +338,6 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
 /** 节令里的月相，白话。 */
 const MOON_SAY: Record<string, string> = { 朔日: '初一（新月）', 望日: '满月', 上弦: '上弦月', 下弦: '下弦月' };
 /** 常办的事：古书叫法 → 今天的说法（要点、大字里用）。 */
-const YI_PLAIN: Record<string, string> = { 嫁娶: '结婚', 入宅: '入住新房', 移徙: '搬家', 出行: '出远门', 开市: '开业', 交易: '买卖', 立券交易: '签合同', 动土: '动土', 修造: '修房子', 安床: '安床', 会亲友: '走亲访友', 祭祀: '祭祀', 祈福: '祈福', 求医疗病: '看病', 沐浴: '沐浴', 裁衣: '做新衣', 纳财: '收账进财', 栽种: '种植', 扫舍宇: '大扫除' };
-const YI_COMMON = ['嫁娶', '入宅', '移徙', '出行', '开市', '交易', '立券交易', '动土', '修造', '安床', '会亲友', '祭祀', '祈福', '求医疗病', '沐浴', '裁衣', '纳财', '栽种', '扫舍宇'];
 function DayTool() {
   const [now] = useState(nowParts);
   const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
@@ -396,7 +394,7 @@ function DayTool() {
           const tone = score < 0 ? 'xiong' : score > 0 ? 'ji' : 'ping';
           const kind = tone === 'xiong' ? '偏凶的日子' : tone === 'ji' ? '不错的日子' : '平常日子';
           // 2026-12-16 第二轮：say 只说为什么是这个结论；各书说什么在下面几行，不重复
-          const why = [dongV > 0 && '《董公选择日要览》说好', dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && '又逢大忌日'].filter(Boolean).join('，');
+          const why = [dongV > 0 && '《董公选择日要览》说好', dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && (dongV > 0 ? '《禽星易见》却说是大忌日' : '又逢《禽星易见》说的大忌日')].filter(Boolean).join('，');
           const hou = houOf(...(ran.split('-').map(Number) as [number, number, number]));
           const jie = more.filter((e) => e.book === '节令与月相').flatMap((e) => e.title.split('、')).map((t) => MOON_SAY[t] ?? t);
           // 「袭爵受封」这类旧时官事不上要点，只列今天常办的事
@@ -414,9 +412,9 @@ function DayTool() {
                 rows={[
                   ...(dong ? [['好不好', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy("《董公选择日要览》")}</small></>] as [string, ReactNode]] : []),
                   ...(zj ? [['适合做', <>{yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}<small>{tidy(tone === 'xiong' && yi.length ? '《诹吉便览》这样说；别的书说这天不好，大事还是换一天' : '《诹吉便览》')}</small></>] as [string, ReactNode]] : []),
-                  ...(qin ? [['大忌日', bigBad ? <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》说的大忌日，大事换一天")}</small></> : <>不是<small>{tidy("《禽星易见》说的两种大忌日（暗金、伏断）都不逢")}</small></>] as [string, ReactNode]] : []),
+                  ...(qin ? [['大忌日', bigBad ? <>{`是「${bigName}」日`}<small>{tidy("书里说诸事不宜，大事换一天")}</small></> : <>不是<small>{tidy("《禽星易见》说的两种大忌日（暗金、伏断）都不逢")}</small></>] as [string, ReactNode]] : []),
                   // 2026-12-16 第三轮：七十二候先说白话（「老虎开始求偶」），古名放小字
-                  ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${HOU_NTH[hou.k]}「${hou.xieji}」，古人五天一候记时令${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
+                  ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${HOU_NTH[hou.k]}「${hou.xieji}」${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
                   // 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法）
                   ...(jj ? [['换节气', <>{jj.split('：')[0]}<small>{tidy(jj.split('：').slice(1).join('：') || '各书按交节以后的月份说')}</small></>] as [string, ReactNode]] : []),
                 ]}
@@ -522,7 +520,7 @@ function ZuoqiTool() {
                   />
                   <Todo
                     items={[
-                      ...(next ? [tidy(`下一次是${next.label}：${md(next.date)} ${week(next.date)}${next.date === today ? '（今天）' : ''}，可以提前约好家人。`)] : []),
+                      ...(next ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
                       '用下面的按钮把日子发到家族群，或加进手机日历。',
                     ]}
                   />
@@ -554,7 +552,7 @@ function ZuoqiTool() {
                     <p>{tidy("有的地方从过世第二天起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。")}</p>
                     <p>{tidy("周年和三周年按农历同月同日算，遇闰月按同名平月算，所以公历日子每年不同。")}</p>
                   </More>
-                  <Basis>做七的日子按过世的日子数，是定的，不必另挑日子；仅作民俗参考。</Basis>
+                  <Basis>做七的日子按过世的日子数，是定的，不必另挑日子。出处：《中华择吉》。仅作民俗参考。</Basis>
                 </>
               );
             })()}
@@ -700,7 +698,7 @@ export function spanOf(date: string, time: string) {
   const zhi = okTime(time) ? Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getTimeZhi() : '';
   return {
     // fix16 E-17b：立春前的日子说清还算上一年
-    年: yr === p.y ? `那一年（${yr} 年）` : `那一年（还没到立春，算 ${yr} 年）`,
+    年: yr === p.y ? `那一年（${yr}年）` : `那一年（还没到立春，算${yr}年）`,
     月: `那个月（${a.getMonth()}月${a.getDay()}日–${b.getMonth()}月${b.getDay()}日）`,
     日: `当天（${p.m}月${p.d}日）`,
     时: zhi ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}）` : '时辰',
@@ -909,7 +907,9 @@ function ZuoxiangTool() {
           // 2026-12-16 小白通读：已经是凶、没再降的，不念「已经是凶，不再往下降」，直接说「本来就是凶，另外……」
           const steps = zxSteps(tr.steps, ran.event as EventId).map((s) => s.replace(/（已经是[^）]*，不再往下降）$/, ''));
           if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和你家有稍不合的地方${where}，再降了一等。`;
-          return tr.base === levelText(j) ? `几部古书合看本来就是「${tr.base}」。另外，${steps.join('；')}${where}。` : `几部古书合看本来是「${tr.base}」；${steps.join('；')}${where}。`;
+          // 2026-12-17：为什么不合，上面结论和下表那一行都写了，这里只说降了几等
+          const short = lowRows ? steps.map((x) => x.replace(/^(和.+?的配合)：.+?(，(?:降|升)一等成「[^」]+」)$/, '$1$2')) : steps;
+          return tr.base === levelText(j) ? `几部古书合看本来就是「${tr.base}」。另外，${short.join('；')}${where}。` : `几部古书合看本来是「${tr.base}」；${short.join('；')}${where}。`;
         };
         // 2026-12-17：上面结论已说「最多算凶」「本身偏凶」的，展开里不再说一遍；只有降了等的才在这里说怎么降的
         const whyLow = !xz?.veto.length && xz?.minor.length ? lowWhy() : '';
@@ -1002,7 +1002,7 @@ function ZuoxiangTool() {
                       <td />
                       <td>
                         {/* 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、不在时段里……），不和推荐打架 */}
-                        <p>{tidy(goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}${notRec(x)}`).join('、')}` : hasBirth ? '这天没有特别合你家的时辰' : '没填生日，时辰没按家里人的生肖挑')}</p>
+                        <p>{tidy(goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)}${x.verdict}${/夜间|清早/.test(hourLabel(x)) && /^（不在 /.test(notRec(x)) ? '' /* 已写「夜间」，不再说不在白天时段里 */ : notRec(x)}`).join('、')}` : hasBirth ? '这天没有特别合你家的时辰' : '没填生日，时辰没按家里人的生肖挑')}</p>
                         {avoidH.length > 0 && <p>{tidy(["避开：", avoidH.map((x) => `${x.zhi}时（${x.range}，${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `本身${x.verdict}`}）`).join('；')])}</p>}
                       </td>
                     </tr>
@@ -1012,7 +1012,7 @@ function ZuoxiangTool() {
               <p>{tidy('年从立春算起，月按节气分。')}</p>
               {noHourOut.length > 0 && <p>{tidy(`${noHourOut.map((d) => md(d.date)).join('、')}：这件事的时段里没有能用的时辰，最多算「平」。`)}</p>}
             </More>
-            <Basis>{tidy('和「选日子」同一套判断：几部择日古书合看，再配上你家的大门朝向和家里人的出生年。仅作文化参考。')}</Basis>
+            <Basis>{tidy('和「选日子」同一套判断：几部择日古书合看，再配上你家的大门朝向和家里人的出生年。出处：《钦定协纪辨方书》《造命宗镜集》《剋择讲义》。仅作文化参考。')}</Basis>
           </>
         );
       })()}
@@ -1116,7 +1116,7 @@ function MenshuiTool() {
                   ['不宜来水', <>{nwList(poss(main.sha).split('、'))}<small>{tidy("古书叫「八煞」：这一方不宜有路、河冲着来，也不宜有高楼压着")}</small></>],
                   ['水从哪来好', <>{goodG.length ? nwList(goodG) : '见下面图里标「来水吉」的格子'}<small>{tidy("河、沟、路从这几方来，书上说好")}</small></>],
                   ...(res.jian ? [['门偏一点', <>{res.jian.ok ? '这样偏可以' : '最好别这样偏'}<small>{tidy(res.jian.ok ? `坐${res.shan}兼${res.jian.with}，偏这一点没关系` : res.jian.sha ? `坐${res.shan}兼${res.jian.with}，偏过去就落进「八煞」方` : `坐${res.shan}兼${res.jian.with}，偏几分要用罗盘实地定`)}</small></>] as [string, ReactNode]] : []),
-                  ['五鬼运财', !w.long ? <>要看屋后山势<small>{tidy("老书里的招财开门法；城里楼房不用看")}</small></> : w.linmen ? <>合这一法：门开在{nwList(poss(w.men).split('、'))}<small>{tidy("老书里的招财开门法，见下面")}</small></> : <>这个朝向不用这个方法<small>{tidy("照上面开门、放水的讲究就好")}</small></>],
+                  ['五鬼运财', !w.long ? <>要看屋后山势<small>{tidy("城里楼房不用看")}</small></> : w.linmen ? <>合这一法：门开在{nwList(poss(w.men).split('、'))}<small>{tidy("老书里的招财开门法，见下面")}</small></> : <>这个朝向不用这个方法<small>{tidy("照上面开门、放水的讲究就好")}</small></>],
                 ]}
               />
               <Todo
@@ -1136,10 +1136,10 @@ function MenshuiTool() {
                 />
                 {/* .fz-key 在 tools/Fang.css（安灶、修房各工具也用，Tools.tsx 静态引入它们，样式全站有效） */}
                 <ul className="fz-key">
-                  <li>{tidy([<Tag tone="xiong">门水都忌</Tag>, "不开门，也不往这边排水"])}</li>
-                  <li>{tidy([<Tag tone="xiong">忌来水</Tag>, "不宜有河、路冲着这边来"])}</li>
-                  <li>{tidy([<Tag tone="ji">来水吉</Tag>, "河、沟、路从这边来好"])}</li>
-                  <li>{tidy([<span>—</span>, "没有特别讲究"])}</li>
+                  <li><Tag tone="xiong">门水都忌</Tag>{tidy("不开门，也不往这边排水")}</li>
+                  <li><Tag tone="xiong">忌来水</Tag>{tidy("不宜有河、路冲着这边来")}</li>
+                  <li><Tag tone="ji">来水吉</Tag>{tidy("河、沟、路从这边来好")}</li>
+                  <li><span>—</span>{tidy("没有特别讲究")}</li>
                 </ul>
               </section>
               <More title="五鬼运财：老书里的招财开门法" open={!!ran.long}>
@@ -1186,9 +1186,14 @@ function MenshuiTool() {
               <More title="八煞的几种说法">
                 <p>{tidy('「八煞」是按房子所在的卦推出的最忌的方向：不宜有水、路冲来，不宜山口进风，也不宜有高的建筑压着。各书把二十四个朝向归卦的办法不同：')}</p>
                 <ul className="dj-list">
-                  <li>{tidy(res.basha.yongji ? `《永吉通书》：${fangs(res.basha.yongji)}。` : `《永吉通书》只论子午卯酉乾坤艮巽八个正向，坐${res.shan}山不论八煞。`)}</li>
-                  {res.basha.najia && <li>{tidy(`《地理铅弹子》（按纳甲，上面用的这一说）：${fangs(res.basha.najia)}。`)}</li>}
-                  {res.basha.houtian && <li>{tidy(`按后天八卦三个方位归一卦：${fangs(res.basha.houtian)}。`)}</li>}
+                  {/* 2026-12-17：三种归卦办法结果一样时合成一句，不列三遍 */}
+                  {res.basha.yongji && res.basha.yongji === res.basha.najia && res.basha.najia === res.basha.houtian
+                    ? <li>{tidy(`《永吉通书》、《地理铅弹子》（按纳甲）、按后天八卦三种办法，这个朝向推出来一样：${fangs(res.basha.najia)}。`)}</li>
+                    : <>
+                      <li>{tidy(res.basha.yongji ? `《永吉通书》：${fangs(res.basha.yongji)}。` : `《永吉通书》只论子午卯酉乾坤艮巽八个正向，坐${res.shan}山不论八煞。`)}</li>
+                      {res.basha.najia && <li>{tidy(`《地理铅弹子》（按纳甲，上面用的这一说）：${fangs(res.basha.najia)}。`)}</li>}
+                      {res.basha.houtian && <li>{tidy(`按后天八卦三个方位归一卦：${fangs(res.basha.houtian)}。`)}</li>}
+                    </>}
                   {res.basha.xiangSha && <li>{tidy(`另按朝向，${fangs(res.basha.xiangSha)}方忌水流走（《罗经解定》「向忌去、山忌来」）。`)}</li>}
                 </ul>
                 {res.jian && <p>{tidy(res.jian.ok ? `兼向：坐${res.shan}兼${res.jian.with}可以兼（《地理铅弹子》）。` : `兼向：坐${res.shan}兼${res.jian.with}书说不可兼${res.jian.sha ? '，兼过去就落进本卦八煞' : ''}（《地理铅弹子》）。兼几分要用罗盘实地定。`)}</p>}
