@@ -19,7 +19,7 @@ import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearO
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { searchEvents } from '../domain/eventSearch';
-import { say } from '../domain/say';
+import { sayLite, say } from '../domain/say';
 import { GLOSS, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, bigJiHead, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
 import { hourLead, hourWhy, jieClock, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
 import { bjLocal, jieLocalDay, noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
@@ -1251,11 +1251,11 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{tidy(md(d.date))}</b>
-            <span>{say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)}</span>
+            <span>{sayLite(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date))}</span>
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
             {/* 第六轮 F-17：同级里书少的为什么排前，一句话写在卡上 */}
-            {kind === 'best' && rank.lead && <span className="alm-rank-lead">{rank.lead}。</span>}
-            {kind === 'best' && heedOf(d) && <span className="alm-rank-heed">要留意：{say(heedOf(d), d.date)}。</span>}
+            {kind === 'best' && rank.lead && <span className="alm-rank-lead">{sayLite(rank.lead)}。</span>}
+            {kind === 'best' && heedOf(d) && <span className="alm-rank-heed">要留意：{sayLite(say(heedOf(d), d.date))}。</span>}
           </button>
         ))}
       </div>

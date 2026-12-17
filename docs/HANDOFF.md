@@ -1,5 +1,11 @@
 # 交接（HANDOFF）
 
+## 2026-12-17 · 全站扫重复句和内部话（claude/say-sweep，基于主线 90a6f408）
+- PR #40（分享图改版＋断语四遍清理）已合（90a6f408），已上线（线上 index 里查到新说法）。
+- 本分支：全站 136 页展开后找同页重复与讲算法的话，逐条改，见 CHANGELOG 本节。显示层过滤仍只在 `src/domain/say.ts`；`RankCard` 三行现在也过 `sayLite`。
+- 复扫方法：起开发服务器（会员）后用 Playwright 打开今日 15 天、选日子每件事一天，`main details` 全展开取 innerText，按句切开找同页重复（8 字以下不算）。
+- 还没做：日课单、推算工具这一轮没整页复扫（前几遍已逐页看过）；「各书怎么说」折叠里的「合算一票」是讲各书怎么合看的，保留。
+
 ## 2026-12-17 · 分享图、分享落地页改版（claude/share-look，基于主线 753b51d）
 - PR #39 已合（753b51d）、官网 PR #24 已合，均已上线。
 - 本分支：`src/domain/shareImage.ts` 新增日历页公用画法（paintLeaf 顶条、paintHero 竖写农历星期的大号日子、paintFooter 撕页栏、noWidow、splitDate），今日、选日子分享图重画；`src/ui/dianji/toolShare.ts` 推算分享图同版式；`PickView.tsx` 分享落地页卡片改版（almanac.css `.alm-snap-*`）。

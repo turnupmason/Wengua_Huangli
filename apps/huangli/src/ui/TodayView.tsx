@@ -688,10 +688,10 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         <div className="zl-body">
           <HourList hours={z.hours} rec={new Set(todayHoursPick(hoursFor(z.hours, jia).hours).pick.map((h) => h.zhi))} />
           <details className="zl-hmore zl-why-basis">
-            <summary>{tidy("看依据：怎么合看、贵人时辰、不顺的时辰、方位、出处")}</summary>
+            <summary>{tidy("看依据：怎么合看、贵人时辰、不顺的时辰、出处")}</summary>
             <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
             {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
-            {items(['tianmen', 'wubuyu', 'jielu', 'fangwei'])}
+            {items(['tianmen', 'wubuyu', 'jielu']) /* 2026-12-17：方位上面「这天的方位」已有 */}
             <p className="zl-src">{tidy('出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。')}</p>
           </details>
           <FoldEnd />
