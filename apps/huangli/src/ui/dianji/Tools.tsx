@@ -620,7 +620,7 @@ function YearTool() {
               <Spend input={ran} />
               <Answer
                 head={`${y}年：${gz}${shu}年${dmHead ? `，${dmHead.replace(/[，；]$/, '')}` : ''}`}
-                say={dm?.plain ? tidy('这是《地母经》的说法——旧时通书都附的一首年歌，预卜一年的收成和雨水；全诗在下面。') : undefined}
+                say={dm?.plain ? tidy('这是《地母经》的说法，全诗在下面。') : undefined}
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春（", <span className="alm-nw">{cnDate(sp.lichun)}</span>, "）算新的一年"])}</small></>],
                   ...(yq ? [['气候（老说法）', <>{yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>《素问》五运六气，从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),

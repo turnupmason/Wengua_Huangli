@@ -190,7 +190,7 @@ export default function DonggongTool() {
               <Answer
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
-                say={tidy(`${where}${live ? '接下来的月份里' : '这三年里'}，${(['好', '平', '稍差', '不宜'] as Lv[]).filter((lv) => count(lv)).map((lv) => `「${lv}」${count(lv)} 个月`).join('、')}。`)}
+                say={tidy(`${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : '没有标「好」的月份，标「平」的也能用'}。`) /* 2026-12-17：不报各等几个月 */}
                 rows={[
                   [live ? '最近能动工' : '最早能动工', w0 ? <>{range}<small>{tidy(win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用${shao ? '，但都稍差' : ''}` : shao ? '这个月稍差，书上说能化解' : `只有这一个月，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`)}</small></> : '没有'],
                   ...(!shao && early && w0 && early.m.from < w0 ? [['更早能用的', <><Ymd d={early.m.from < cut ? cut : early.m.from} />起（稍差）<small>{tidy("书上说能化解，等不及可以用")}</small></>] as [string, ReactNode]] : []),

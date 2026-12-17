@@ -34,7 +34,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
   const zhi = ZHI[ANIMAL.indexOf(animal)];
   const zheng = dayGz ? Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])) : [chongGanzhi];
-  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
+  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).filter((x) => x.age <= 90 /* 2026-12-17：冲煞一段压短，不列九十岁以上的生年 */).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
   const born = zheng.map((g) => `${g}${yrs(g) ? `（公历 ${yrs(g)}）` : ''}`).join('、');
   const fold = year ? '；立春前出生的算上一年' : '';
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;

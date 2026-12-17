@@ -3,7 +3,7 @@
  * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
  * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { ANIMALS, Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
@@ -115,9 +115,9 @@ export default function GuanshaTool() {
             <Answer
               tone="ping"
               head={head}
-              say={tidy('关煞是旧时给小孩看的民俗说法，过了童年就不再论，和孩子的健康、前途无关。')}
+              // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
+              say={tidy(hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
               rows={[
-                ...(hits.length ? [] : [['老讲究', <>不用特别做什么<small>照常带孩子就好</small></>] as [string, ReactNode]]),
                 ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
               ]}
             />

@@ -1632,7 +1632,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           )}
           {good.length > 0 && (
             <ul className="pro-cands">
-              {shownCands.map((d, k) => dayCard(d, true, k > 0 && d.date !== choice.date))}
+              {shownCands.map((d, k) => dayCard(d, true, (k > 0 || d.date === rank.best[0]?.date) /* 2026-12-17：上面最好的那张已说理由，同一天这里折起 */ && d.date !== choice.date))}
             </ul>
           )}
           {shownCands.length < good.length && <button type="button" className="pro-later" onClick={() => setAll(true)}>再列其余 {good.length - shownCands.length} 天候选</button>}
