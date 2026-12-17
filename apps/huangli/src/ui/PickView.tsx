@@ -36,6 +36,7 @@ import { ShareButtons } from './ShareButtons';
 import { openAccount } from './AccountSheet';
 import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
 import { livingYears, shangmaAge, shangmaFix, shangmaSay } from '../domain/shangma';
+import { dropSaid, say } from '../domain/say';
 
 type Judged = AlmanacJudgedData;
 
@@ -1810,7 +1811,8 @@ function YearDownNote({ items, label, single, owners, place, shan, blocked, grav
 
 export interface WhyLine { mark: string; text: string; note?: boolean }
 /** 详情理由分组（AI 用户 n4）：「✓ 有利」「✕ 不利」各先列 first 条，其余收进「展开全部」；能办的日子先说有利，不能办的先说不利。文字照原样。 */
-export function splitWhy(pros: string[], cons: WhyLine[], goodFirst: boolean, first = 2) {
+export function splitWhy(pros: string[], cons0: WhyLine[], goodFirst: boolean, first = 2) {
+  const cons = dropSaid(cons0); // 2026-12-17：同一件凶事别的条目已说过的，「老通书说这天逢……」不再单列
   // 第六轮 F-59：注了「不碍事」的黑道日这类只提醒的，不放在「✕ 不利」标题下，另起「留意」
   const groups = [{ head: '✓ 有利', items: pros.map((text): WhyLine => ({ mark: '✓', text })) }, { head: '✕ 不利', items: cons.filter((c) => !c.note) }];
   if (!goodFirst) groups.reverse();
@@ -1981,7 +1983,13 @@ export const origLine = (r: string) =>
     .replace(/^归忌日：(.+)$/, (_x, s: string) => `${guijiSay(s).replace(/（归忌）$/, '（归忌日）')}：${s}`)
     .replace(/臞仙（([^）]+)）/g, (_x, g: string) => `臞仙（这天是它分的「${g}」日${/和/.test(g) ? '，属最好的一档' : ''}）`)
     // 第三次回归 t2 新发现 5：「《洗头沐浴（《鳌头通书》）》」书名号套书名号，写成「《鳌头通书》「洗头沐浴」」
-    .replace(/《([^《》]+)（(《[^《》]+》)）》/g, '$2「$1」');
+    .replace(/《([^《》]+)（(《[^《》]+》)）》/g, '$2「$1」')
+    // 2026-12-17 创始人：「只有一部书这么说」「不再往下降」「只提醒」这类讲算法的话不说
+    .replace(/（只这一部书说）/g, '')
+    .replace(/，这天已经是「[^」]+」，不再往下降$/, '')
+    .replace(/（只提醒）$|，只提醒$/, '')
+    .replace(/（官修已删周堂）/g, '（清代官修的书已不用周堂）')
+    .replace(/^行嫁月表只作提醒（两说见页顶「大利月、闽台通书的大忌」）$/, '行嫁月表（大利月等）各书说法不一，见页顶「大利月、闽台通书的大忌」');
 /** 这件事的专门吉日名单出自哪部书：一批事项《玉匣记》没有专篇，用《鳌头通书》的名单（第四轮 A-01：开头写《玉匣记》，引的却是《鳌头》）。 */
 const listBook = (j: Judged) => { const m = [...j.ji, ...j.reasons].map((r) => /（《([^》]+)》）》之列/.exec(r)).find(Boolean); return m ? `《${m[1]}》` : '《玉匣记》'; };
 
@@ -2194,7 +2202,8 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
             <details className="alm-why-all alm-tierwhy">
               <summary>{tidy(["几部书怎么说、为什么是「", levelText(j), "」"])}</summary>
               <p className="alm-why-note">{tidy(`${bk(plain.summary)}。`)}</p>
-              <p className="alm-why-note">{tidy(bk(tierWhy(j, { single: jia.single, owners, jiaWord })))}</p>
+              {/* 2026-12-17：「为什么」只说出了上面那句的，不再说第二遍 */}
+              {((w) => w.replace(/^为什么是「.+?」：|。$/g, '') !== plain.summary && <p className="alm-why-note">{tidy(bk(w))}</p>)(tierWhy(j, { single: jia.single, owners, jiaWord }))}
             </details>
           )}
           {j.zonghe?.xz && <XzBlock xz={j.zonghe.xz} owners={owners} zhu={zhu} j={j} jiaWord={jiaWord} ev={ev} shop={shop} xphN={xph ? xph(j).length : 0} />}
@@ -2236,7 +2245,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
               isGood(j),
             );
             const tail = j.level !== '忌' && j.ji.length === 0 ? '· 《玉匣记》对这件事没有别的忌讳' : '';
-            const line = (w: WhyLine, i: number) => <p key={i} className={w.note ? 'alm-why-note' : w.mark === '✕' ? 'is-bad' : 'is-good'}>{tidy([w.mark, " ", tidy(w.text)])}</p>;
+            const line = (w: WhyLine, i: number) => <p key={i} className={w.note ? 'alm-why-note' : w.mark === '✕' ? 'is-bad' : 'is-good'}>{tidy([w.mark, " ", tidy(say(w.text))])}</p>;
             return (
               <>
                 {why.shown.map((g) => (
@@ -2387,7 +2396,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
     <section className="alm-duizhao">
       {/* 整块折起，只露部数（第三轮 L-14：搬家页太长） */}
       <details>
-      <summary className="alm-basis-title">每部书怎么说<small>说可以 {yes.length} {u}、说不宜 {no.length} {u}{d.books.some((b, i) => votes[i] === 'merged' && !b.one) ? '（《协纪》《诹吉便览》合算一部）' : ''}{dup ? `（${sb}的专门名单、逐日表各算一票）` : d.books.some((b) => b.one) ? `（${sb}的专门名单、逐日表合算一票）` : ''}<span className="alm-nw">，<Shut t="点开看" /></span></small></summary>
+      <summary className="alm-basis-title">每部书怎么说<small>{/* 2026-12-17：不报「0 部」，不讲怎么归票 */}{[yes.length ? `${yes.length} ${u}说可以` : '', no.length ? `${no.length} ${u}说不宜` : ''].filter(Boolean).join('、')}<span className="alm-nw">，<Shut t="点开看" /></span></small></summary>
       <p className="alm-why-note">{tidy(`数下来：说可以的 ${yes.length} ${u}${yes.length ? `（${yes.join(dup ? '、' : '')}）` : ''}，说不宜的 ${no.length} ${u}${no.length ? `（${no.join(dup ? '、' : '')}）` : ''}。`)}</p>
       {!d.mapped && <p className="alm-why-note">{tidy(["「", lbl, "」", tidy('在这几部书的逐日表里找不到对应的说法，下面只列各书这天说宜做、忌做的事。')])}</p>}
       <ul className="alm-books">

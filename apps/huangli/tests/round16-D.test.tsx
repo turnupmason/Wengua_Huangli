@@ -59,7 +59,7 @@ describe('D-02 快捷身份不当称呼', () => {
   it('准备结婚的朋友那套：叫新郎、新娘，不叫「朋友」', () => {
     const j = cleanJia({ nanName: '朋友', name: '朋友', birth: '1995-03-03', nvBirth: '1996-04-04', engaged: true });
     expect(jiaNames(j)).toEqual(['新郎', '新娘']);
-    expect(jiaSummary(j)).toMatch(/^新郎属猪，新娘属鼠（还没选以谁为主，暂按新郎算）/);
+    expect(jiaSummary(j)).toMatch(/^新郎属猪，新娘属鼠$/ /* 2026-12-17：准备结婚两人一起看，不出「还没选以谁为主」 */);
   });
   it('一个人带孩子（或长辈）的另一套：「今天不冲 X 和家里人」，不写「X 的人」', () => {
     const s = store([ME, { name: '子女', single: true, birth: '1998-08-08', kids: [{ name: '小宝', birth: '2024-01-01' }] }], 1);

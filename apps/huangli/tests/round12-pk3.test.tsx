@@ -90,12 +90,12 @@ describe('F 新 2：已经是凶，降不下去的，同一处只一种说法', 
   for (const [name, ev, d, couple, zhu] of list)
     it(name, () => {
       const j = day(ev, d, couple, zhu);
-      expect(tierWhy(j)).toContain('不再往下降');
+      expect(tierWhy(j)).not.toContain('不再往下降'); // 2026-12-17 创始人：不说「不再往下降」
       const fix = noDownFix(j);
       // 详情留意、分享文字、最凶卡、✕ 不利、一览，都不说「已降一等」「，降一等」
       for (const c of detailCautions(j, ev)) expect(c.text, c.raw).not.toMatch(/，已?降一等/);
       for (const b of plainZonghe(j.zonghe!).bad.map(fix)) expect(b).not.toMatch(/，已?降一等$/);
-      for (const w of j.zonghe!.why.filter((x) => /，降一等$/.test(x))) expect(fix(w)).toContain('不再往下降');
+      for (const w of j.zonghe!.why.filter((x) => /，降一等$/.test(x))) expect(fix(w)).not.toMatch(/，已?降一等$/);
       const t = shareText({ date: d, eventLabel: ev, judged: j, ev, couple, owners: {}, jiaWord: '我家' });
       expect(t).not.toMatch(/已降一等/);
       expect(worstWhy(j)).not.toMatch(/，降一等/);
@@ -129,7 +129,7 @@ describe('新发现：剃胎头初五判凶，结论、为什么、不利都说�
       expect(tierOf(j)).toBe('凶');
       expect(tierWhy(j)).toContain('初五剃胎头孩子会黑');
       // 1.31.0：2027-01-12 又逢天瘟日（剃胎头《剋择讲义》《鳌头》同说不能用），先说天瘟，初五一句改说「已经是凶，不再往下降」
-      expect(tierWhy(j)).toMatch(d === '2027-01-12' ? /天瘟日[^]*初五剃胎头孩子会黑[^]*不再往下降）。$/ : /最多只算「凶」。$/);
+      expect(tierWhy(j)).toMatch(d === '2027-01-12' ? /天瘟日[^]*初五剃胎头孩子会黑[^。]*。$/ : /最多只算「凶」。$/);
       expect(downWhy(j.zonghe!, { ji: j.ji })).toContain('这天是农历初五');
       const t = shareText({ date: d, eventLabel: '剃胎头', judged: j, ev: 'titai', owners: {}, jiaWord: '孩子' });
       expect(t).toContain('初五剃胎头孩子会黑');
@@ -240,7 +240,7 @@ describe('页面（组件）：同一天各处同一说法', () => {
     for (const jia of [K13, null]) {
       const r = await open('banjia', '2027-01-09', jia);
       const v = r.container.querySelector('.alm-verdict')?.textContent ?? '';
-      expect(v).toContain('不再往下降');
+      expect(v).not.toContain('不再往下降');
       expect(v).not.toMatch(/已降一等|△ 降一等/);
       const orig = [...r.container.querySelectorAll('.alm-orig p')].map((x) => x.textContent ?? '');
       for (const o of orig) expect(o).not.toMatch(/，降一等$/);

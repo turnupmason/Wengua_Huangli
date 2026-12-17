@@ -34,7 +34,7 @@ async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string } =
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 8000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 8000 });
-  if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull(), { timeout: 8000 });
+  if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 8000 });
   await new Promise((res) => setTimeout(res, 400));
   return r;
 }
@@ -45,7 +45,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
   const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '' };
   const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 10000 });
-  if (o.jia) await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull(), { timeout: 10000 });
+  if (o.jia) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 600));
   return r;
 }

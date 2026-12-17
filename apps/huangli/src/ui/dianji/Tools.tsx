@@ -108,13 +108,13 @@ function DreamTool() {
   const box = useReveal(attempt && (ready || english || failed) ? attempt : null);
   // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
   const card = (d: DreamSymbol) => {
-    const { parts, fold, keep } = westParts(d);
+    const { parts, fold } = westParts(d);
     return (
       <li key={d.name}>
         <b>{tidy(["梦见", d.name])}</b>
         {d.theme && <small className="dj-by">{tidy([" ", d.theme])}</small>}
         <p>{tidy(westKeep(d))}</p>
-        {keep !== parts && (
+        {fold.length > 0 && fold.length < parts.length && ( // 2026-12-17：没有要折起的也挂了一个点开是空的折叠
           <details className="dj-about">
             <summary>{tidy("另一些说法（旧传说、学派或宗教的看法）")}</summary>
             {fold.join('').replace(/^书中又说，/, '')}{/死亡|衰落|大凶/.test(fold.join('')) && <small className="dj-by">{tidy("（一种旧说，不必当真）")}</small>}
@@ -157,7 +157,7 @@ function DreamTool() {
   /** 大字：最贴近的一句梦象＋白话，说得温和；凶句不上大字。 */
   const dreamHead = () => {
     if (main && !tai) {
-      const x = zgRead(main).xiang.replace(/者$/, '');
+      const x = zgRead(main).xiang.replace(/者$/, '').replace(/^见/, ''); // 不出「梦见见先亡尊长」
       const own = zgPlain(main, baihua).replace(/^梦见[^，]+，/, '').replace(/。$/, '');
       const short = [...own].length <= 9 && !/[，；]/.test(own);
       return `梦见${x}：${main.jx === '凶' ? '旧说要留意，不必当真' : short ? own : main.jx === '吉' ? '老书说是好兆头' : '老书说是平常的梦'}`;

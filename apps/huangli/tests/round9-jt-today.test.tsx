@@ -170,24 +170,24 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
 describe('按你家另算（A-17、H-30、H-31、H-32、H-34）', () => {
   it('H-31、A-17：理发、看病这类一个人的事，家里不止一人时不按全家标「不太合适」，另说一句', async () => {
     const r = await page('2026-12-12', { jia: BAMA });
-    await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull());
+    await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull());
     const marked = [...r.container.querySelectorAll('.leaf-yiji .is-yi li')].filter((li) => li.querySelector('.leaf-yi-mark')).map((li) => li.textContent);
     expect(marked.some((x) => /理发剃头/.test(x ?? ''))).toBe(false);
   });
   it('H-30：元旦聚餐、拜神不标「不太合适」', async () => {
     const r = await page('2027-01-01', { jia: ZHANG });
-    await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull());
+    await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull());
     expect(txt(r, '.leaf-mine')).not.toMatch(/不太适合[^。]*宴客开席/);
     expect(txt(r, '.leaf-mine')).toMatch(/节日一家人聚餐、拜神照常/);
   });
   it('H-32：不再说第三遍「其中……上面写着宜，是通用的说法」', async () => {
     const r = await page('2026-12-12', { jia: TIGER });
-    await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull());
+    await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull());
     expect(txt(r, '.leaf-mine')).not.toMatch(/上面写着宜，是通用的说法/);
   });
   it('H-34：举例先挑常见的事', async () => {
     const r = await page('2026-12-12', { jia: { name: '我', single: true, sex: '男', birth: '1999-05-16' } });
-    await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull());
+    await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull());
     expect(txt(r, '.leaf-mine')).not.toMatch(/定磉立柱础/);
   });
 });
@@ -203,7 +203,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const r = await page('2026-12-19');
     // 1.36.0：祈福还愿按几部书合看（凶）不进宜栏，宜栏空、忌一大串，仍点出都忌的几件
     expect(txt(r, '.leaf-sum')).toMatch(/虽是黄道日，但没有特别宜办的大事；[^。]*这些都忌/);
-    expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但宜少忌多/);
+    expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但能办的事不多/);
   });
   it('A-34：春节逢诸事不宜（不宜出远门），节俗句说出远门改天，和「出远门」一行一致', () => {
     expect(noTravel(['诸事不宜'])).toBe(true);
@@ -268,7 +268,7 @@ describe('时辰（H-20、H-23、H-41）', () => {
   });
   it('H-20：出远门一行说明和上面的通用吉时不同', async () => {
     const r = await page('2026-12-14');
-    await waitFor(() => expect(txt(r, '.today-hours')).toMatch(/只管出远门/));
+    await waitFor(() => expect(txt(r, '.today-hours')).toMatch(/出远门的|不宜出远门/)); // 2026-12-17：不再挂「（只管出远门，办别的事照常）」
   });
 });
 

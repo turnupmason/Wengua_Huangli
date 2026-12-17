@@ -67,7 +67,7 @@ describe('B1-04、B1-05：刑破害一句', () => {
     const no = xingPoHai('寅', [['新娘', '亥']], [], ['日支寅与本命戌三合']);
     expect(no[0]).toBe('和新娘（属猪）既六合又相破（这件事升等只看主事的那一位，这个六合不加分；相破只提醒）');
     expect(xphLine(no)).toBe(`这天${no[0]}`);
-    expect(xphLine(['和你（属虎）相刑'])).toBe('这天和你（属虎）相刑（只提醒，不改等级）');
+    expect(xphLine(['和你（属虎）相刑'])).toBe('这天和你（属虎）相刑');
     for (const x of [...xingPoHai('寅', [['a', '亥']]), ...no]) expect(x).not.toMatch(/，按六合算，|这件事不因这个六合升等，相/);
   });
   it('同一天只说一处：选中的那天最吉卡、列表不再说（源码）', () => {
@@ -170,7 +170,7 @@ describe('其余几条（源码）', () => {
   });
   it('B1-21：「宜忌和上面一样」不再接「这一行另算」', () => {
     expect(common).not.toMatch(/按\{who\}看，宜忌和上面一样/);
-    expect(common).toMatch(/已按\$\{who\}的情况（\$\{detail\}）核过/);
+    expect(common).toMatch(/leaf-mine-same/); // 2026-12-17：和通用一样就整行不显示
   });
   it('B1-22：「不论办什么事」用今日页同一份等级', () => expect(common).toMatch(/all: \(label: string\) => at\(label\)/));
   it('B1-23：为谁办选了别人时宜栏写明按我家谁算', () => expect(common).toMatch(/const forOther = FOR_WHO\.has\(event\)/));

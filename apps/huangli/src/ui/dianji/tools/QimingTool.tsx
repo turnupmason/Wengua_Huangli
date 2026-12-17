@@ -335,7 +335,7 @@ export default function QimingTool() {
     /** 三才一行的小字：天格、人格、地格的五行连起来怎么生克（相同的不写）。 */
     const sancaiSmall = (g: NonNullable<typeof w>) => {
       const [a, b, c] = [g.tian, g.ren, g.di].map(wxOfNum);
-      const rel = [relWord(a, b), relWord(b, c)].filter((x) => x !== '相同');
+      const rel = [...new Set([relWord(a, b), relWord(b, c)].filter((x) => x !== '相同'))]; // 「金克木，金克木」只说一次
       return rel.length ? `天格、人格、地格的五行是${a}、${b}、${c}：${rel.join('，')}` : `天格、人格、地格都属${a}`;
     };
     const sxr = shengxiaoOf(rf.date, rf.time);

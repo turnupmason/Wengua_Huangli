@@ -363,7 +363,7 @@ export function zgPlain(e: ZhougongEntry, baihua: Record<string, string> = {}, m
   if (ZG_UNCLEAR.has(e.ju)) return `这句有的字意思不明，暂不解释${ZG_UNCLEAR_NOTE[e.ju] ? `（${ZG_UNCLEAR_NOTE[e.ju]}）` : ''}。`;
   const own = baihua[zgKey(e)];
   // 「很吉利。」这类太省的白话，带上梦见的是什么（第四轮 I-62）
-  if (own) return [...own].length <= 5 ? `梦见${XIANG_NOW[zgRead(e).xiang.replace(/者$/, '')] ?? zgRead(e).xiang.replace(/者$/, '')}，${own}` : own;
+  if (own) return [...own].length <= 5 ? `梦见${XIANG_NOW[zgRead(e).xiang.replace(/者$/, '')] ?? zgRead(e).xiang.replace(/者$/, '').replace(/^见/, '')}，${own}` : own;
   e = zgRead(e);
   if ((e.duan.includes('吉') && e.duan.includes('凶')) || ['蛇赤黑口舌青吉', '洗鸡得官鸣口舌'].includes(e.ju)) return '吉凶要看梦里的情形，见原句。';
   // 「主有大吉」不说成「预示有很吉利」

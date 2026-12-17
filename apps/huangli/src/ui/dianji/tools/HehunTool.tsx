@@ -113,7 +113,8 @@ export default function HehunTool() {
   const forShare = (t: string) => t.replace(/，(细节)?见下面/g, '').replace(/[^。；]*少算了一柱[^。；]*[。；]?/g, '').trim();
   // 分享先说好的，凶项写成「老说法」；不带只对自己有用的话（少算一柱）（第四轮 I-03、E-22）
   const goodBad = (r: HehunResult) => {
-    const g = r.items.filter((i) => i.verdict === '吉' && !i.personal).map((i) => i.short);
+    // 2026-12-17：「未见这两项忌讳」是没查到毛病，不是相合，不放进「好的地方」
+    const g = r.items.filter((i) => i.verdict === '吉' && !i.personal && !/未见/.test(i.short)).map((i) => i.short);
     const b = r.items.filter((i) => i.verdict === '凶' && !i.personal).map((i) => i.short);
     return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };

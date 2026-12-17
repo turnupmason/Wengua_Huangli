@@ -53,8 +53,8 @@ describe('F-18 理由第一行说人话', () => {
     expect(plainLead(z(3, 1), '次吉')).toBe('可以办，有一部书不太赞成');
     expect(plainLead(z(4, 2), '上吉')).toBe('很好，可以办，有两部书不太赞成');
     expect(plainLead(z(5, 0), '上吉')).toBe('很好，可以办，说到的 5 部古书都说可以'); // 第六轮回归 E-15：全站一种说法 // 第四轮 F-86：写上几部
-    expect(plainLead(z(1, 5), '大凶')).toBe('很不宜办，多数书不赞成，只有一部赞成');
-    expect(plainLead(z(0, 4), '凶')).toBe('不宜办，说到的古书都不赞成');
+    expect(plainLead(z(1, 5), '大凶')).toBe('很不宜办，多数书说不宜，只有一部说可以');
+    expect(plainLead(z(0, 4), '凶')).toBe('不宜办，说到的古书都说不宜');
   });
   it('书都赞成却被降等的，不说成「都赞成」了事', () => {
     expect(plainBooks(z(3, 0), '平')).toBe('古书都说可以，但另有不利');

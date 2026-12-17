@@ -304,7 +304,7 @@ describe('页面（组件）：同一屏同一说法', () => {
   }, 60_000);
   it('附带 2：婚嫁详情 T3 1/23（以妻子为主）、2/21（以新郎为主）留意不再说妨公婆／父母、刑新娘，✕ 照列', async () => {
     // 1.31.0：1/23 男方正冲天官（嫁娶不能用），妨公婆已不再降等
-    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利（已经是凶，不再往下降）'], ['2027-02-21', '丈夫', '刑新娘的生肖（属狗），不宜']] as const) {
+    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利'], ['2027-02-21', '丈夫', '刑新娘的生肖（属狗），不宜']] as const) {
       const r = await open('jiaqu', d, T3(lead), {}, { bride: '戌', groom: '未' });
       const notes = [...r.container.querySelectorAll('.alm-verdict *')].map((x) => x.textContent ?? '').filter((x) => x.startsWith('· 留意'));
       for (const n of notes) expect(n).not.toMatch(/出嫁对(公婆|女方的父母)不利|和女方的生肖（属狗）相刑/);

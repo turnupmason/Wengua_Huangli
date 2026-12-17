@@ -38,7 +38,7 @@ describe('g5：日课单与选日子同一说法', () => {
     expect(pro).toMatch(/能补这天泄坐向的不利/);
   });
   it('选日子安葬牛宿不说两遍（suDup 选日子也用）', () => {
-    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: ['值日星宿忌（今日牛宿）'] })).toBe(true);
+    expect(suDup('值日的牛宿，老说法不吉', { ji: ['值日星宿忌（今日牛宿）'] })).toBe(true);
     expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [] })).toBe(false);
     expect(src('ui/PickView.tsx').match(/suDup\(/g)?.length).toBeGreaterThanOrEqual(2);
   });

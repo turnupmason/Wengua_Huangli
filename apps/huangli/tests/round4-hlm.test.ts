@@ -59,7 +59,7 @@ describe('H 今日页', () => {
   it('H-26：正月初五「破五」、初九「拜天公」、元宵写南洋「十五暝」', () => {
     expect(jiesuOf('2027-02-10')[0]).toEqual(['破五', expect.stringContaining('财神')]);
     expect(jiesuOf('2027-02-14')[0]).toEqual(['拜天公', expect.stringContaining('福建')]);
-    expect(jiesuOf('2027-02-20')[0][1]).toContain('Chap Goh Mei');
+    expect(jiesuOf('2027-02-20')[0][1]).toContain('十五暝');
   });
 });
 

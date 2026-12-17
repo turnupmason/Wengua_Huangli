@@ -39,7 +39,7 @@ async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boo
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 10000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 10000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-hours')).not.toBeNull(), { timeout: 10000 });
-  if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull(), { timeout: 10000 });
+  if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 500));
   return r;
 }

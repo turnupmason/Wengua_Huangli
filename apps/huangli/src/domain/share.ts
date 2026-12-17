@@ -3,7 +3,8 @@
  */
 import { tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
-import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff } from './plain';
+import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
+import { say } from './say';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
@@ -159,10 +160,10 @@ export interface HeedItem { code: string; text: string }
  * 分享（图、文字、落地页）不说「已是「大凶」，不再往下降」——那是等级怎么算的话，家里人用不着（创始人 2026-12-17「去掉」）。
  * App 里「为什么是这个等级」照旧写。
  */
-export const noDownSay = (t: string) => t
+export const noDownSay = (t: string) => say(t
   .replace(/（(?:这天)?已(?:经)?是「?[^」，（）]+」?，不再往下降）/g, '')
   .replace(/，(?:这天)?已(?:经)?是「?[^」，（）]+」?，不再往下降/g, '')
-  .replace(/，不再往下降/g, '');
+  .replace(/，不再往下降/g, ''));
 /** 落地页：照链接里的短码写回「要留意」（couple 用链接里的新人生肖写「新娘（属兔）」）；认不出的码不写。 */
 /** _tier：链接带的等级（原来用来写「已是「凶」，不再往下降」；2026-12-17 分享不再说这句，留着参数不改调用处）。 */
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, _tier = ''): string[] {
@@ -276,7 +277,9 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
   }
   if (!ups.length && !downs.length) return '';
   // 推得回同一等级的，每条已写到哪一等，不再「最后是」；推不回的（只列原因）照旧收一句
-  return t.exact ? `几部古书合看是「${t.base}」；${steps.join('；')}` : `${[...ups, ...downs].join('；')}；最后是「${z.tier}」`;
+  // 2026-12-17 创始人：等级没变的不再先说「几部古书合看是「大凶」」（印章上已写），只说碰上了什么；同一开头只说一次
+  const moved = steps.some((x) => /(降成|升成|升回|最多只算)「/.test(x));
+  return oneVoice(t.exact ? (moved ? `几部古书合看本是「${t.base}」；${steps.join('；')}` : steps.join('；')) : `${[...ups, ...downs].join('；')}；最后是「${z.tier}」`);
 }
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
@@ -643,7 +646,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     ji: jiEv.slice(0, 4),
     jiMore: jiEv.length > 4,
     // 第六轮 E-03：「月破（破日）」不再套括号
-    jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '')).join('、')}` : '',
+    // 2026-12-17：诸事不宜而没有别的名目（七夕那种）原来空着，忌栏只剩一两件事，像是大事都能办
+    jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '')).join('、')}` : leaf.ji.includes('诸事不宜') ? '诸事不宜' : '',
     jiesu: more.jiesu?.replace(/[。；，\s]+$/, '') ?? '',
     jieTime: more.jiaojie?.split('：')[0] ?? '',
     hours: todayHoursLine(hours, more.noFar),
@@ -651,7 +655,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     chongsha: leaf.chong ? `冲${leaf.chong}（${zhengOf(leaf.ganzhi).join('、') || leaf.chongGanzhi}正冲），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
     taishen: taishen ? `${taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）。` : '',
-    mine: [more.chong, more.wg && leaf.yi.includes('出行远行') ? `出远门：这天逢${more.wg}${more.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '', mine ? (more.noHouse ? MINE_NOTE_YEAR : MINE_NOTE) : ''].filter(Boolean).join('；'),
+    mine: [more.chong, more.wg && leaf.yi.includes('出行远行') ? `出远门的，老说法这天不利${more.wg.includes('归忌') ? '回家、回程' : '远行'}，能改就改` : '', mine ? (more.noHouse ? MINE_NOTE_YEAR : MINE_NOTE) : ''].filter(Boolean).join('；'),
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
   return fl && !out.summary.startsWith(fl) ? { ...out, summary: `${fl}${out.summary}` } : out;

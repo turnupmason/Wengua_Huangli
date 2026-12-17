@@ -71,7 +71,7 @@ describe('C2-04、C2-06、C2-07、C2-35：说法与无障碍', () => {
 describe('C2-08：值日宿说两遍', () => {
   it('歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说', () => {
     const j = { ji: ['殡葬日忌二十八宿中七星：角、亢、奎、娄、鬼、牛、星（今日牛宿）'], cautions: [] };
-    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', j)).toBe(true);
+    expect(suDup('值日的牛宿，老说法不吉', j)).toBe(true);
     expect(suDup('值日星宿（鬼宿）的老说法不吉，只作参考', j)).toBe(false);
     expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [], cautions: [] })).toBe(false);
   });
