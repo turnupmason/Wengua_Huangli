@@ -472,7 +472,8 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const jiItems = x.ji.map((t, i) => (i === x.ji.length - 1 && x.jiMore ? `${t}等` : t));
   const jiRows = jiItems.length ? jiItems.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.jiNote ? [] : wrap(ctx, '没有特别要避开的大事', colW - 48, 3);
   ctx.font = `30px ${SANS}`;
-  const jiNote = x.jiNote ? wrap(ctx, `大事都不宜（${x.jiNote}）`, colW - 48, 3) : [];
+  // 「大事都不宜」一行、「逢月忌日、月破」一行，不在括号中间断开
+  const jiNote = x.jiNote ? ['大事都不宜', ...wrap(ctx, x.jiNote, colW - 48, 2)] : [];
   const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 44 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
   // 细线分隔的几行：注、时辰、冲煞、方位、胎神、节气、节俗
   const LW = 150;
@@ -488,7 +489,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     x.jiesu ? (['节俗', x.jiesu, JIN] as const) : null,
   ]
     .filter((r): r is NonNullable<typeof r> => !!r)
-    .map(([label, body, color]) => ({ label, color, lines: body.replace(/。$/, '').split('；').flatMap((part, k) => wrap(ctx, part, IR - IL - LW, 4).map((t) => ({ t, aside: k > 0 }))) })); // 「；」后的补充话浅一号
+    .map(([label, body, color]) => ({ label, color, lines: (label === '好时辰' ? body.split('；') : [body.replace(/。$/, '')]).flatMap((part, k) => wrap(ctx, part, IR - IL - LW, 6).map((t) => ({ t, aside: k > 0 }))) })); // 好时辰「；」后的补充话另起一行浅一号
   const [lunar, , ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
   const hero = { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (x.lunar.split(' · ')[1] ?? ''), jie: jie.join(' · ') };
