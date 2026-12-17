@@ -316,7 +316,7 @@ describe('第三轮 H-05：纳音、吉神凶神、节俗（只作资料，不�
     const xj = duizhaoOf('2026-12-08').books.find((b) => b.id === 'xieji')!;
     expect(xj.jishen.length).toBeGreaterThan(0);
     expect(s.rows).toEqual([['吉神宜趋', xj.jishen.join('、')], ['凶神宜忌', xj.xiongshen.join('、')]]);
-    expect(s.now).toBe(`吉神${xj.jishen.length}位、凶神${xj.xiongshen.length}位。`);
+    expect(s.now).toMatch(xj.xiongshen.length ? new RegExp(`凶神 ${xj.xiongshen.length} 位`) : /没有凶神/);
   });
   it('节俗只在节日、节气当天有：冬至做冬、惊蛰打小人、中元盂兰；平常日子没有', () => {
     expect(jiesuOf('2026-12-22')[0]).toEqual(['冬至', expect.stringContaining('做冬')]);

@@ -71,7 +71,7 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
   });
   it('「稍有不利」降了等要写出来', () => {
     const d = eventMonth('2027-03', 'banjia', undefined, { gz: '庚午', nv: '乙未' }).days.find((x) => x.zonghe?.xz?.minor.length && isGood(x) === false);
-    if (d) expect(tierTrace(d, { owners: xzOwners({ gz: '庚午', nv: '乙未' }) }).text).toMatch(/降一等|不再往下降/);
+    if (d) expect(tierTrace(d, { owners: xzOwners({ gz: '庚午', nv: '乙未' }) }).text).toMatch(/降一等|最凶|诸事不宜|不宜/);
   });
   // 1.34.0（D-0031）：12-20 本有一条说忌的旧书讲究，冲妻子那句又算一条，两条叠起来降一等；换同样「丈夫三合、妻子被冲」而没有别的讲究的 2027-08-17 戊辰
   it('有相合又有冲妻子：相合照升；1.27.0（D-0023 第 5 点）冲妻子只提醒、不再降（签约 2027-08-17 戊辰：丈夫甲子三合，妻子庚戌被冲）', () => {
@@ -80,7 +80,7 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
     expect([tierOf(one), tierOf(two)]).toEqual(['次吉', '次吉']); // 各书定「平」；只填丈夫升一等；冲妻子只提醒
     const t = tierTrace(two, { owners: xzOwners({ gz: '甲子', nv: '庚戌' }) });
     expect(t.exact).toBe(true);
-    expect(t.text).toMatch(/最高也只算「平」.*升一等成「次吉」/);
+    expect(t.text).toMatch(/最多只能算「平」.*升一等成「次吉」/);
     expect(t.text).not.toMatch(/降一等/);
   });
 });

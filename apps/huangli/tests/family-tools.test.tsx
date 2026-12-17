@@ -41,16 +41,12 @@ describe('专项推算 · 家庭用户', () => {
     submit();
     expect(await screen.findByText(/女方没有出生时刻，只按出生年、月、日看/)).toBeTruthy();
   });
-  it('解梦总数含平句', async () => {
+  it('解梦总评不报句数统计（2026-12-17）', async () => {
     render(<Tools id="jiemeng" />);
     change(screen.getByPlaceholderText('梦见……'), '梦见流星、剪刀和白衣');
     submit('解梦');
-    const sum = await screen.findByText(whole(/相近的\s\d+\s句：.*平\s\d+/));
-    const t = sum.textContent!.replace(/\s/g, ' ');
-    const n = (k: string) => Number(t.match(new RegExp(`${k} (\\d+)`))?.[1] ?? 0); // 是 0 的不写
-    const [all, good, bad, neutral] = [Number(t.match(/相近的 (\d+) 句/)![1]), n('吉'), n('凶'), n('平')];
-    expect(neutral).toBeGreaterThan(0);
-    expect(good + bad + neutral).toBe(all);
+    const sum = await screen.findByText(whole(/按《周公解梦》/));
+    expect(sum.textContent).not.toMatch(/\d+\s?句/);
   });
   it('跨年做七写明起算日和周年口径', () => {
     render(<Tools id="zuoqi" />);

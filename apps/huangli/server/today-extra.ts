@@ -106,7 +106,7 @@ const qiOf = (s: string) => `${s}（${LIUQI[s] ?? ''}）`;
 export const JIESU: Record<string, string> = {
   春节: '农历新年，拜年、贴春联（粤港叫「挥春」）、派红包（利是）。',
   人日: '正月初七「人日」，旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。',
-  元宵节: '正月十五，赏花灯、猜灯谜、吃元宵（汤圆）。南洋叫「十五暝」（Chap Goh Mei），有未婚女子抛柑求姻缘的习俗。',
+  元宵节: '正月十五，赏花灯、猜灯谜、吃元宵（汤圆）。南洋叫「十五暝」，有未婚女子抛柑求姻缘的习俗。',
   // 第四轮 H-26（n5）：初五、初九也写
   隔开日: '正月初五俗称「破五」，北方吃饺子；粤闽、南洋多在这天迎财神、开市。',
   天日: '正月初九玉皇诞，福建、台湾、南洋的福建人「拜天公」，多在初八夜到初九子时摆供祭拜，是正月里最隆重的一拜。',
@@ -192,7 +192,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ['本日禽星', xiu ? `${xiu.name}，属${xiu.yao}禽` : f.xiu],
     ],
     src: '《禽星易见》七元四将（段 14、17）；《鳌头通书》卷九（七元甲子依次起虚、奎、毕、鬼、翼、氐、箕）、禽星造葬宜忌（七曜分宿吉凶）',
-    note: '七元以 2026-10-17 甲子为第六元（值氐）推排；年禽各书起点不一，不列。时禽这里照《禽星易见》每元重起，《鳌头通书》另有跨元连排一法，两说不同。',
+    note: '',
   });
 
   // 3、4 时辰
@@ -220,7 +220,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ['贵神·曹震圭说', `白天在${yin}，${FANG[yin]}；夜里在${yang}，${FANG[yang]}（与协纪相反，协纪认为不对）`],
     ],
     src: '《协纪辨方书》卷七「喜神」（p280）、「天乙贵人」（p275）；《董公选择日要览》喜神、财神（段 181–183）',
-    note: '财神方各书出入较大，这里以今通行历书为准，董公之说列作另一说。',
+    note: '',
   });
 
   // 9 臞仙逐月吉凶日
@@ -233,7 +233,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     title: '臞仙逐月吉凶日',
     now: `「${grade}」日，${level}${level === '凶' ? '，宜回避' : ''}。`,
     rows: [[`${MONTH_CN[f.monthNo - 1]}月${f.ganzhi}日`, `${grade}（${level}）`]],
-    src: '《臞仙肘后神枢》下卷 神机鬼藏章「逐月吉凶日」（明成化余庆书堂刊本）',
+    src: '《臞仙肘后神枢》下卷 神机鬼藏章「逐月吉凶日」',
     note: `天和、地和、人和为上吉；天宁、地宁、人宁为中吉；建、破、天罡、河魁、受死、四废、墓为凶，遇到即使有吉星也应回避。${doubt ? '' : ''}`,
   });
 
@@ -279,10 +279,10 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   sections.push({
     id: 'baoyi',
     title: '宝、义、制、专、伐',
-    now: `「${f.ganzhi}」日${FA_SAY[fa]}；只作资料，不改宜忌。`,
+    now: `「${f.ganzhi}」日${FA_SAY[fa]}。`,
     rows: [[`${f.ganzhi}日`, `${f.gan}属${'木火土金水'[gw]}，${f.zhi}属${'木火土金水'[zw]}：${fa}日`], ['各书叫法', '《淮南子·天文训》作保、义、专、制、困；《奇门遁甲统宗》作宝、和、义、制、伏；宝日、义日两名各书互换']],
     src: '《淮南子·天文训》；《奇门遁甲统宗》卷二「宝和义制伏」；《永宁通书》；《造命宗镜集》说古人最忌伐日',
-    note: '各书都说只作参考，这里不进判定。',
+    note: '',
   });
 
   // 12 吉神宜趋、凶神宜忌（第三轮 H-05）：照录《协纪》月表这一天的神煞名，不另判吉凶
@@ -290,10 +290,10 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   sections.push({
     id: 'shensha',
     title: '吉神宜趋、凶神宜忌',
-    now: `吉神${xj.jishen.length}位、凶神${xj.xiongshen.length}位。`,
+    now: xj.xiongshen.length ? (xj.jishen.length ? `值日的吉神 ${xj.jishen.length} 位、凶神 ${xj.xiongshen.length} 位。` : `这天值日的只有凶神，${xj.xiongshen.length} 位。`) : `这天值日的都是吉神，没有凶神。`,
     rows: [['吉神宜趋', xj.jishen.join('、') || '无'], ['凶神宜忌', xj.xiongshen.join('、') || '无']],
     src: '《协纪辨方书》月表（卷二十至三十一）逐日「吉神宜趋」「凶神宜忌」',
-    note: '神煞名照原书（原书个别几天印错的神名，照推法改正）；这天宜什么、忌什么，以上面的宜忌为准。月表按节气月排；月家七煞等也有书按农历月排，两说不同。',
+    note: '这天宜什么、忌什么，以上面的宜忌为准。',
   });
 
   // 13 节俗：节日、节气当天才有
@@ -352,7 +352,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       ...yq.kezhu.map((k, i): [string, string] => [`${j(k.step)}（${STEP_RANGE[i]}）${i === stepNo ? '←现在' : ''}`, `客气${qiOf(j(k.keqi))}，主气${qiOf(j(k.zhuqi))}${k.note ? `；${j(k.note)}` : ''}`]),
     ],
     src: `《黄帝内经·素问》天元纪、五运行、六微旨、五常政、六元正纪诸篇（六元正纪行 ${yq.source_line}；按经文推法计算，与原文逐条互校）；原书繁体，这里转为简体`,
-    note: '古籍养生记载，不作医疗建议。六步从哪个节气起算经文未明，这里按注家通说以大寒为初之气开始，运气年也以大寒为界。',
+    note: '古籍养生记载，不作医疗建议。',
   });
 
   return { date, sections: sections.map((x) => ({ ...x, src: plainSrc(x.src) ?? '', note: plainSrc(x.note) || undefined })), hours: h.hours };

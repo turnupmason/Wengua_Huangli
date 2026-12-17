@@ -66,14 +66,14 @@ describe('第 3 条 命重类夫妻都看', () => {
     const r = xiangzhuOf('2027-04-17', 'banjia', dayFacts('2027-04-17'), zhu);
     expect(r.veto.join()).not.toContain('女主人');
     expect(r.notes).toContain('只提醒：日支寅冲女主人本命申（庚申命与日柱丙寅天克地冲）');
-    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲）：妻子不主事，只作提醒，不降等');
+    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲）：妻子不主事，留意即可');
   });
   it('只冲妻子生肖（戊寅日，戊不克庚）：只提醒，写明冲妻子', () => {
     const d = dayOf('戊寅');
     const r = xiangzhuOf(d, 'banjia', dayFacts(d), zhu);
     expect(r.veto).toEqual([]);
     expect(r.minor.join()).not.toContain('女主人');
-    expect(plainXz('只提醒：日支寅冲女主人本命申')).toBe('这天冲妻子（属猴）：妻子不主事，只作提醒，不降等');
+    expect(plainXz('只提醒：日支寅冲女主人本命申')).toBe('这天冲妻子（属猴）：妻子不主事，留意即可');
   });
   it('单身只看本人；安床以女主人为主，丈夫被冲只提醒', () => {
     const d = dayOf('戊寅');

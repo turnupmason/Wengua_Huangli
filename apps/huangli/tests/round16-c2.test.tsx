@@ -71,7 +71,7 @@ describe('C2-04、C2-06、C2-07、C2-35：说法与无障碍', () => {
 describe('C2-08：值日宿说两遍', () => {
   it('歌诀已说「这天值日的是牛宿……不吉」的，一般的「值日星宿（牛宿）的老说法不吉」不再说', () => {
     const j = { ji: ['殡葬日忌二十八宿中七星：角、亢、奎、娄、鬼、牛、星（今日牛宿）'], cautions: [] };
-    expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', j)).toBe(true);
+    expect(suDup('值日的牛宿，老说法不吉', j)).toBe(true);
     expect(suDup('值日星宿（鬼宿）的老说法不吉，只作参考', j)).toBe(false);
     expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [], cautions: [] })).toBe(false);
   });
@@ -181,7 +181,7 @@ describe('其余几条（源码）', () => {
   it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
   it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
-  it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在${bound!.label}之后` : `从${bound!.label}当天起`'));
+  it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : `从「${shortLabel(bound!.label)}」当天起`'));
   it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
-  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('排在", bound!.label, "之后，最近的好日子", md(rank.best[0].date), "晚了 ", lateBy, " 天。"'));
+  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('"」之后，最近的", md(rank.best[0].date), "要晚 ", lateBy, " 天。"'));
 });

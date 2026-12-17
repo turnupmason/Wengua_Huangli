@@ -146,7 +146,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
   });
   it('冲煞：点名冲到谁；家里都核过、小事不再叫人请择日师', () => {
     expect(chongLine('甲子')).toBe('这天冲属马、煞南；属马的家人当天留意即可');
-    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：不主事，只作提醒' /* fix15 T20；fix16 A01a：不再叠「要去的可以另挑」 */);
+    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：不主事，留意即可' /* fix15 T20；fix16 A01a：不再叠「要去的可以另挑」 */);
     expect(chongLine('甲子', { known: true })).toBe('这天冲属马、煞南');
     expect(chongLine('甲子', { small: true })).toBe('这天冲属马、煞南');
   });
@@ -165,7 +165,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     const why = shareReasons({ ...j, zonghe: { ...j.zonghe!, tier: '上吉' } }, { 甲: '我' }, true, '我');
     expect(why).toContain('这天是黄道日');
     // 第六轮 E-06、P-05：升降合成一句，不写家里人出生年的细节
-    expect(why.join('；')).toContain('几部古书合看是「次吉」；和我很合，升成「上吉」');
+    expect(why.join('；')).toContain('几部古书合看本是「次吉」；和我很合，升成「上吉」');
     expect(why.join('；')).not.toMatch(/出生年的「贵人」/);
   });
   it('今日分享：神煞名和事项分开说', () => {

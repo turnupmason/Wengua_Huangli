@@ -18,10 +18,10 @@ describe('A 区：说法不打架', () => {
     const six = z({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公', '历学会通'] });
     expect(plainBooks(six, '上吉')).toBe(ALL_SEVEN);
     expect(ALL_SEVEN).toContain('说到的 6 部'); // 第六轮 E-15：和分享同一句
-    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）；另有一处小不利，见下'); // 第六轮 A-15
+    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有些小讲究不太好，见下'); // 第六轮 A-15
   });
   it('A-04、A-07：黑道日不接两个括号；月忌先说逢月忌，诸事不宜先说结论', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日，但不碍宜栏那几件');
+    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日，宜的几件照办');
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日', '诸事不宜'] })[0].text).toBe('黄道日，但逢月忌');
     expect(leafTags({ huangHei: '黄道', jianchu: '定', yi: [], ji: ['诸事不宜'] })[0].text).toBe('诸事不宜（虽是黄道日）');
   });
@@ -58,7 +58,7 @@ describe('A 区：说法不打架', () => {
     expect(j).not.toContain('只到「');
   });
   it('A-39：不宜的日子下面还列着有利的，先说一声', () => {
-    expect(plainLead(z({ no: ['玉匣记', '鳌头通书'] }), '大凶', { pros: 2 })).toBe('很不宜办，说到的古书都不赞成（另有两处小有利，抵不过，见下）');
+    expect(plainLead(z({ no: ['玉匣记', '鳌头通书'] }), '大凶', { pros: 2 })).toBe('很不宜办，说到的古书都说不宜');
   });
 });
 

@@ -152,7 +152,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   let s: string;
   switch (h.verdict) {
     case '大吉':
-      s = tianmen ? (h.huang ? '黄道，又有贵人当值' : '虽是黑道，但有贵人当值，凶神都躲开') : h.huang ? `黄道${goods ? `，又${goods}` : ''}，几部古书都说好` : `虽是黑道，但${goods || '有吉神照着'}`;
+      s = tianmen ? (h.huang ? '黄道，又有贵人当值' : '虽是黑道，但有贵人当值，凶神都躲开') : h.huang ? `黄道${goods ? `，又${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`;
       break;
     case '吉':
       // 有降等原因的写出来（第四轮 C-05：相害、孤辰降了等，理由却只讲好处）
@@ -167,11 +167,13 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
       break;
     case '凶':
       // 贵人登天门又冲月建（D-0021 第 3 点：冲月建优先）
-      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不宜'}` : bads ? `黑道，又${bads}` : goods ? '黑道，几部古书说不宜（虽也有可取之处，抵不过）' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书说不宜';
+      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不宜'}` : bads ? `黑道，又${bads}` : goods ? '黑道，有点好处，但不够' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书说不宜';
       break;
     default:
-      s = h.huang ? `虽是黄道，但${bads || '几部古书都说不宜'}` : `黑道${bads ? `，又${bads}` : ''}，几部古书都说不宜`;
+      s = h.huang ? `虽是黄道，但${bads || '古书都说不宜'}` : `黑道${bads ? `，又${bads}` : ''}`;
   }
+  // 2026-12-17：交节前已标「交节前不用」，「单看时辰」就只说时辰本身，不再说「还没交节，按上个月算这天不宜」
+  if (before && h.bad.some((b) => /^交节前/.test(b))) { const b2 = join2(phrases(h.bad.filter((b) => !/^交节前/.test(b)), BAD, name)); s = `${dao}${goods ? `，${goods}` : ''}${b2 ? `，但${b2}` : ''}`; }
   // 司命黄道入夜不算黄道、按黑道定级（D-0021 第 18 点，C-10）：开头就说清，不说「黑道」免得读成两套
   // 第五轮 C-11、A-37：「司命只管白天」一般人不懂，说成「已入夜，晚上按黑道算」
   if (!h.huang && h.dao.startsWith('司命')) s = s.replace(/^(虽是)?黑道/, (_m, x: string | undefined) => `${x ? '虽' : ''}已入夜（这天的吉神「司命」只管白天，晚上按黑道算）`);
@@ -190,7 +192,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     // 冲太岁只忌大事：结论先说「办小事」，这里说原因，不再「大吉……大事不用」（第三轮 C-16，n3）
     if (bigOnly(h)) s += '；和今年太岁相冲，婚嫁、搬家等大事不用';
   }
-  if (before) return `这段仍按上个月算；单看时辰，${s}。`;
+  if (before) return `单看时辰，${s}。`; // 2026-12-17：「交节前不用」已说了为什么，不再「这段仍按上个月算」
   return `${rec ? recMind(s) : s}。`;
 }
 /** 推荐里的时辰：「介意的可避开」换成「只作提醒，不影响推荐」（逐时说明、按你挑、日课单推荐栏同一说法）。 */

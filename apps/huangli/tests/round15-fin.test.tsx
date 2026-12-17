@@ -153,7 +153,7 @@ describe('N14（y3）：今日「按我家另算」不把开业、出行算到�
     member = true;
     seed(sets);
     const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member free={false} />);
-    await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull(), { timeout: 15000 });
+    await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 15000 });
     await new Promise((res) => setTimeout(res, 500));
     return r;
   }

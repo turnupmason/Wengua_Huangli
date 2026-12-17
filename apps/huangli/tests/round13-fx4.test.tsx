@@ -124,7 +124,8 @@ describe('新发现 2、3：分享升降一句已说的降等原因，「要留�
   it('原步骤 T3 1/23、2/21 复制文字（改前两处重复）', () => {
     const a = shareText(build('jiaqu', '2027-01-23', T3('妻子'), { bride: '戌', groom: '未' }).o);
     // 1.31.0（D-0027 第 5 条）：男方辛未命逢壬寅日正冲天官，嫁娶不能用；妨公婆一句改说「不再往下降」，仍不重复
-    expect(a).toContain('男方辛未命正冲天官（壬寅日），最多只算「凶」；这个月对公婆稍有不利（已是「凶」，不再往下降）');
+    expect(a).toContain('男方辛未命正冲天官（壬寅日），最多只算「凶」；这个月对公婆稍有不利'); // 2026-12-17 创始人：分享去掉「（已是「凶」，不再往下降）」
+    expect(a).not.toContain('不再往下降');
     expect(a).not.toContain('十二月出嫁对公婆不利');
     const b = shareText(build('jiaqu', '2027-02-21', T3('丈夫'), { bride: '戌', groom: '未' }).o);
     expect(b).toContain('这天刑新娘的生肖（属狗），最多只算「凶」');
@@ -303,7 +304,7 @@ describe('页面（组件）：同一屏同一说法', () => {
   }, 60_000);
   it('附带 2：婚嫁详情 T3 1/23（以妻子为主）、2/21（以新郎为主）留意不再说妨公婆／父母、刑新娘，✕ 照列', async () => {
     // 1.31.0：1/23 男方正冲天官（嫁娶不能用），妨公婆已不再降等
-    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利（已经是凶，不再往下降）'], ['2027-02-21', '丈夫', '刑新娘的生肖（属狗），不宜']] as const) {
+    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利'], ['2027-02-21', '丈夫', '刑新娘的生肖（属狗），不宜']] as const) {
       const r = await open('jiaqu', d, T3(lead), {}, { bride: '戌', groom: '未' });
       const notes = [...r.container.querySelectorAll('.alm-verdict *')].map((x) => x.textContent ?? '').filter((x) => x.startsWith('· 留意'));
       for (const n of notes) expect(n).not.toMatch(/出嫁对(公婆|女方的父母)不利|和女方的生肖（属狗）相刑/);

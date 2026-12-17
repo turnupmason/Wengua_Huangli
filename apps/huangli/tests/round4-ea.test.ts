@@ -8,20 +8,22 @@ import { basisOf } from '../server/almanac';
 import type { AlmanacZonghe } from '../src/domain/almanacShared';
 import { parseRoute, pickHash } from '../src/ui/App';
 
-const z = (y: number, n: number) => ({ yes: Array(y).fill('协纪辨方书'), no: Array(n).fill('玉匣记') });
+// 2026-12-17：部数按不同的书算，测试用不同书名
+const BK = ['协纪辨方书', '鳌头通书', '臞仙（天和）', '董公选择日要览', '历学会通', '剋择讲义', '玉匣记'];
+const z = (y: number, n: number) => ({ yes: BK.slice(0, y), no: BK.slice(-n || BK.length).slice(0, n) });
 
 describe('A 区：同一处说法不打架', () => {
   it('A-02、E-29：部数和「每部书怎么说」对得上', () => {
-    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）'); // 第六轮 E-15：页面、分享同一句
+    expect(plainVotes(z(6, 0))).toBe('说到的 6 部古书都说可以'); // 第六轮 E-15：页面、分享同一句
     expect(plainVotes(z(3, 0))).toBe('说到的 3 部古书都说可以');
-    expect(plainVotes(z(3, 1))).toBe('4 部古书说到这件事：3 部说可以，只有《玉匣记》说不宜');
+    expect(plainVotes(z(3, 1))).toBe('3 部古书说可以，只有《玉匣记》说不宜');
   });
   it('A-01：只有一部书说到时不说「古书都不赞成」；A-12：一样多判凶说按老规矩从严', () => {
-    expect(plainBooks(z(0, 1), '凶')).toBe('只有一部书说到，它说不宜');
-    expect(plainBooks(z(1, 1), '凶')).toBe('赞成和不赞成的书一样多，一比一按从严');
+    expect(plainBooks(z(0, 1), '凶')).toBe('只有一部书说到，说不宜');
+    expect(plainBooks(z(1, 1), '凶')).toBe('说可以和说不宜的书一样多，稳妥起见算不宜');
   });
   it('A-08：好日子下面还有不利时说一声；A-17：降等写出原因', () => {
-    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都说可以；另有两处小不利，见下'); // 第六轮 A-15：「都赞成」不紧跟「另有不利」
+    expect(plainLead(z(5, 0), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 5 部古书都说可以；只是有些小讲究不太好，见下'); // 第六轮 A-15：「都赞成」不紧跟「另有不利」
     expect(plainLead(z(3, 0), '凶', { why: '这天和大宝的生肖（属龙）相冲' })).toBe('不宜办，古书都说可以，但这天和大宝的生肖（属龙）相冲');
   });
   it('A-06：月忌、杨公忌和诸事不宜一套写法；黄道日而宜栏空不挂「吉利」', () => {
@@ -45,12 +47,12 @@ describe('A 区：同一处说法不打架', () => {
     expect(p.bad[0]).not.toContain('不算说不宜'); // 第五轮 A-06
     const t = tierTrace({ level: '忌', zonghe: { tier: '次吉', yes: ['协纪辨方书', '鳌头通书', '臞仙（天和）'], no: ['玉匣记'], why: [''], xz: { cls: '命重', veto: [], minor: [], good: ['本命丙禄在巳日'], notes: [] } } as unknown as AlmanacZonghe });
     expect(t.base).toBe('平');
-    expect(t.text).toMatch(/几部书合看是「平」.*升一等成「次吉」/);
+    expect(t.text).toMatch(/最多只能算「平」.*升一等成「次吉」/);
   });
   // 1.34.0（D-0031）：开业 2026-12-18 逢两条说忌的旧书讲究降成次吉；换同是上吉、黑道、寅日（冲属猴）的 2027-06-16
   it('A-07：最吉卡的黑道日说清仍是这一等', () => {
     const j = basisOf('2027-06-16', 'kaiye').judged!;
-    expect(bestCaution(j)).toMatch(/黑道日，对这件事不碍事，几部古书合看仍是「上吉」/);
+    expect(bestCaution(j)).toMatch(/黑道日，对这件事不碍事$/);
   });
 });
 

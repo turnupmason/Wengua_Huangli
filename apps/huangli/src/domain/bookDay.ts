@@ -254,7 +254,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       lines: [
         { label: '诗', text: dimuText(dm.shi) },
         { label: '卜', text: dimuText(dm.bu) },
-        { label: '说明', text: '旧时通书都附的一首诗，预卜这一年庄稼、蚕桑、雨水、牲畜的好坏；诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。' },
+        { label: '说明', text: '诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。' },
       ],
     });
   }

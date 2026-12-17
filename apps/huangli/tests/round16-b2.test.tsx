@@ -89,19 +89,19 @@ describe('B2-06d 落地页冲一句说出正冲是哪年生的（分享写「正
 
 describe('B2-07 分享末行写明哪里的钟点', () => {
   afterEach(() => vi.restoreAllMocks());
-  it('东八区写北京时间；多伦多（冬令时 UTC−5）写比北京晚 13 小时', () => {
+  it('东八区、多伦多都不写时差（2026-12-17 创始人：都是当地时间起的）', () => {
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-480);
-    expect(clockSay('2026-12-18')).toBe('时辰按北京时间');
+    expect(clockSay('2026-12-18')).toBe('');
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
-    expect(clockSay('2026-12-18')).toBe('时辰按分享人当地的钟点（比北京晚 13 小时）');
+    expect(clockSay('2026-12-18')).toBe('');
     const t = shareText(opts('chuxing', '2026-12-17'));
-    expect(t).toContain('（问卦•黄历；时辰按分享人当地的钟点（比北京晚 13 小时）；传统民俗参考）');
+    expect(t).toContain('（问卦•黄历；传统民俗参考）');
     expect(t).not.toContain('当地钟点；');
   });
-  it('选了「按北京时间排」的海外用户写北京时间', () => {
+  it('选了「按北京时间排」的海外用户也不另写', () => {
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(300);
     localStorage.setItem('huangli.where', 'cn');
-    expect(clockSay('2026-12-18')).toBe('时辰按北京时间');
+    expect(clockSay('2026-12-18')).toBe('');
     localStorage.removeItem('huangli.where');
   });
 });
@@ -112,12 +112,12 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
     // x7 我家：Vivian 1996（丙子）为主、阿杰 1994（甲戌），准备结婚
     const j = day('jiaqu', '2027-09-11', { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' }, { gz: '丙子', nv: '甲戌' });
     // 1.34.0（D-0031）：这天另有 5 条说忌的旧书讲究，又降一等；仍按先后写，先降后升，最后是这天的等级
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看是「上吉」；这个月对公婆稍有不利，降成「次吉」；和新人很合，升回「上吉」；另有 5 条旧书讲究说这天不宜（拦路虎日、日游神在屋里、朱雀日和朱雀中等），几条叠在一起，降成「次吉」' /* 1.34.0（D-0031 追加）：叠讲究那一等按实际最后说 */);
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看本是「上吉」；这个月对公婆稍有不利，降成「次吉」；和新人很合，升回「上吉」；另有 5 条旧书讲究说这天不宜（拦路虎日、日游神在屋里、朱雀日和朱雀中等），几条叠在一起，降成「次吉」' /* 1.34.0（D-0031 追加）：叠讲究那一等按实际最后说 */);
   });
   it('x1 理发 12/12：空亡日带白话，写「降成「次吉」」，不再「最后是」', () => {
     const j = day('titou', '2026-12-12', undefined, { gz: '庚辰' });
     const line = tierLine(j, { jiaWord: '我', single: true });
-    expect(line).toBe('几部古书合看是「上吉」；和我的配合：空亡日（古书说办事容易落空），降成「次吉」');
+    expect(line).toBe('几部古书合看本是「上吉」；和我的配合：空亡日（古书说办事容易落空），降成「次吉」');
   });
   it('推回同一等级的，每条都写到哪一等，最后一条正是这天的等级（逐事扫一个月）', () => {
     for (const ev of ['banjia', 'titou', 'chuxing', 'kaiye'] as EventId[]) {
@@ -207,7 +207,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText(whole('好时辰：午时（11–13点）（原链接未注明时区，请向分享人确认）；午时和新娘（属兔）相破，只作提醒，不影响推荐'))).toBeTruthy();
+    expect(await screen.findByText(whole('好时辰：午时（11–13点）；午时和新娘（属兔）相破，不碍事'))).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});

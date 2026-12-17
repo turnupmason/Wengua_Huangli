@@ -42,8 +42,8 @@ describe('F-30、F-32、F-33 用词', () => {
   });
   it('闽台通书的大忌写明是哪一派、本 App 不降级', () => {
     const c = '未日为男方本命（属龙）三杀：《剋择讲义》列为大忌；专项按《玉匣记》，只作提醒';
-    expect(plainLine(c)).toMatch(/《剋择讲义》（闽台通书）列为大忌；官修《协纪辨方书》不忌，只提醒、不降级$/);
-    expect(plainLine('披麻日：《剋择讲义》列为嫁娶忌（官修不忌）')).toMatch(/闽台通书.*只提醒、不降级/);
+    expect(plainLine(c)).toMatch(/《剋择讲义》（闽台通书）列为大忌；官修《协纪辨方书》不忌，这里只提一句$/);
+    expect(plainLine('披麻日：《剋择讲义》列为嫁娶忌（官修不忌）')).toMatch(/闽台通书.*这里只提一句/);
     expect(minnanJi([c])).toBe(true);
     expect(minnanJi(['黑道日'])).toBe(false);
   });
@@ -52,7 +52,7 @@ describe('F-30、F-32、F-33 用词', () => {
 describe('A-12 最吉卡「要留意」', () => {
   it('只有一部书说不宜时写出是哪部、为什么', () => {
     const d = { date: '2026-12-26', level: '忌', reasons: [], cautions: [], ji: ['九星值禾刀：凶'], zonghe: { tier: '平', key: [], yes: ['协纪辨方书', '鳌头通书', '董公'], no: ['玉匣记'], dengdi: null, why: ['平'] } } as unknown as AlmanacJudgedData;
-    expect(bestCaution(d)).toBe('只有《玉匣记》说不宜：这天有凶星「禾刀」；说可以的有 3 部');
+    expect(bestCaution(d)).toBe('只有《玉匣记》说不宜：这天有凶星「禾刀」');
   });
   it('都说可以、也没降等时不写', () => {
     const d = { date: '2026-12-26', level: '上吉', reasons: [], cautions: [], ji: [], zonghe: { tier: '上吉', key: [], yes: ['玉匣记', '协纪辨方书', '鳌头通书'], no: [], dengdi: null, why: ['上吉', '黄道'] } } as unknown as AlmanacJudgedData;

@@ -34,7 +34,7 @@ async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string } =
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 8000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 8000 });
-  if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull(), { timeout: 8000 });
+  if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 8000 });
   await new Promise((res) => setTimeout(res, 400));
   return r;
 }
@@ -45,13 +45,13 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
   const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '' };
   const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 10000 });
-  if (o.jia) await waitFor(() => expect(r.container.querySelector('.leaf-mine')).not.toBeNull(), { timeout: 10000 });
+  if (o.jia) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 600));
   return r;
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 总评那一句（选定事项判凶时，用「其他事项」区分通用例子）去掉前缀，只留到第一个句号。 */
-const sumOf = (t: string) => /(?:总的来说：|通用日评：|其他事项：)([^。]*。)/.exec(t)?.[1] ?? '';
+const sumOf = (t: string) => /(?:通用日评：|其他事项：)([^。]*。)/.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /按\S+?另算：([^。]*。)/.exec(t)?.[1] ?? '';
 const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
@@ -81,7 +81,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事');
       expect(T(r)).not.toMatch(/日常照常/);
       if (d === '2027-02-03') {
-        expect(T(r, '.leaf-ji-note')).toMatch(/小事也都不宜/);
+        expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
         expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜；真有病照常看医生/);
       }
@@ -213,12 +213,12 @@ describe('rH 新 4：一个人的我家只用一种叫法', () => {
 describe('新发现 7：诸事不宜日忌栏「这天诸事不宜：」', () => {
   it('12/28 今日、选日子理发：不说「逢诸事不宜」', async () => {
     const r = await today('2026-12-28');
-    expect(T(r, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜：古书说大事都不宜/);
+    expect(T(r, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜/);
     expect(T(r)).not.toMatch(/逢诸事不宜/);
     r.unmount();
     const p = await pick('titou', '2026-12-28');
     expect(T(p)).not.toMatch(/逢诸事不宜/);
-    expect(T(p, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜：/);
+    expect(T(p, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜/);
     p.unmount();
   }, 30_000);
 });

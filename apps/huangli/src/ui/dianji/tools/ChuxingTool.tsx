@@ -117,7 +117,8 @@ export default function ChuxingTool() {
                 head={`${md(res.date)}：${DAY_SAY[v]}${best && v !== '不宜' ? `，往${best}更顺` : ''}`}
                 say={tidy(v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? '没有大好，也没有大忌，照常出门就好。' : '能改期的可以另挑一天；改不了也不必担心，路上多留心就好。')}
                 rows={[
-                  ['老书怎么说', <><span className="cx-nw">{`说好的 ${good.length} 条、`}</span><span className="cx-nw">{`说不好的 ${bad.length} 条`}</span><small>{tidy(res.huangsha ? '其中「黄沙日」书上说最忌出行' : `合起来算${v === '平' ? '平平' : v}`)}</small></>],
+                  // 2026-12-17：不报「说好的 N 条、说不好的 N 条」，说是哪几条
+                  ['老书怎么说', <>{res.huangsha ? '逢黄沙日' : !bad.length ? '都说好' : !good.length ? '都说不好' : '有说好的，也有说不好的'}<small>{tidy(res.huangsha ? '书上说黄沙日最忌出行' : `${good.join('，')}${good.length && bad.length ? '；但' : ''}${bad.join('，')}`)}</small></>],
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
                   ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : <>{fine.length ? `${fine.join('、')}可以走` : '这天没有特别顺的方向'}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></>],
                   ...(mine ? [[`往${ran.fang}去`, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
@@ -126,8 +127,8 @@ export default function ChuxingTool() {
               />
               <Todo
                 items={[
-                  tidy(v === '不宜' ? '出远门能改期的，换一天。' : `能自己定的行程，可以排在这天${best ? `，往${best}去更顺` : ''}。`),
-                  hours.length ? <>出发时间尽量挑 {hourList(hours.slice(0, 2), '。')}</> : '出发时间按方便来，不必讲究。',
+                  // 2026-12-17：方向、钟点上面已说，这里只说怎么做
+                  tidy(v === '不宜' ? '出远门能改期的，换一天。' : '能自己定的行程，可以排在这天。'),
                   <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去选日子 › 出行</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
                 ]}
               />

@@ -471,6 +471,19 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-snap-head { font: 600 var(--fs-sm) var(--sn); color: var(--ji); letter-spacing: 0.06em; }
 .alm-snap b { font: 600 var(--fs-lg) var(--hd); }
 .alm-snap .seal { transform: none; vertical-align: 2px; font-size: var(--fs-md); padding: 1px 8px; } /* 第五轮 L-36：「次吉」框字大一点 */
+/* 2026-12-17 改版（创始人：分享的东西不好看、很空）：卡片用纸色，不整块绿；事项、大号日子、等级章一行，下面一句结论，按钮并排 */
+.alm-snap { background: var(--leaf); border-color: var(--rule-2); padding: 16px 18px 14px; }
+.alm-snap-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 2px; }
+.alm-snap-hero > div { min-width: 0; }
+.alm-snap p.alm-snap-ev { margin: 0; font: 600 var(--fs-md)/1.4 var(--sn); color: var(--mo-2); }
+.alm-snap p.alm-snap-day { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.alm-snap .alm-snap-day b { font: 600 var(--fs-2xl)/1.3 var(--hd); font-size: calc(var(--fs-2xl) * 1.25); color: var(--mo); }
+.alm-snap .alm-snap-day > span { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+.alm-snap .alm-snap-hero .seal { flex: none; display: grid; place-items: center; min-width: 3.4em; height: 2.2em; padding: 0 10px; font: 700 var(--fs-xl)/1 var(--hd); border-width: 2px; border-radius: 10px; transform: rotate(-4deg); vertical-align: 0; }
+.alm-snap p.alm-snap-say { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--rule-2); font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.alm-snap-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.alm-snap .alm-snap-acts button { margin-top: 0; }
+.app .alm-snap .alm-snap-acts button.is-go { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 .alm-snap button { min-height: 44px; margin-top: 4px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--ji); background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 合婚提示、整年降级：中性信息块，不用整块红色警告（F-27、F-10） */
 .alm-infoline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo-2); font: var(--fs-md)/1.7 var(--sn); }

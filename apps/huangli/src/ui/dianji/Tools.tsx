@@ -98,23 +98,21 @@ function DreamTool() {
   const zgClose = zgHits.filter((e) => !LOOSE.has(e));
   const zgLoose = zgHits.filter((e) => LOOSE.has(e));
   // 第十轮 I-28：借来的「情人」条，总评里写用户说的「前任」，不写「情人」
-  // 原总评只列吉、凶，有平句时补齐三项。页面、复制、分享图沿用同一句。
-  const neutral = zgClose.filter((e) => e.jx === '平').length;
   const summary = ready ? dreamSummary(zgHits, hits.map((d) => approxOf(q).find(([, v]) => v === d.name)?.[0] ?? d.name), q)
-    // 「对上 8 句：吉 6、凶 0」改说「相近的 8 句」，是 0 的不写
-    .replace(/（对上 (\d+) 句：吉 (\d+)、凶 (\d+)）/, (_, n: string, j: string, x: string) => `（相近的 ${n} 句：${([['吉', j], ['凶', x], ['平', String(neutral)]] as const).filter(([, c]) => c !== '0').map(([k, c]) => `${k} ${c}`).join('、')}）`) : '';
+    // 2026-12-17 创始人：总评不报「相近的 N 句：吉 X」这类统计
+    .replace(/（对上 \d+ 句：吉 \d+、凶 \d+）/, '') : '';
   // 编辑梦境或后台预取失败时不抢焦点，提交后才定位到提示或结果。
   const failed = all === 'net' || zg === 'net';
   const box = useReveal(attempt && (ready || english || failed) ? attempt : null);
   // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
   const card = (d: DreamSymbol) => {
-    const { parts, fold, keep } = westParts(d);
+    const { parts, fold } = westParts(d);
     return (
       <li key={d.name}>
         <b>{tidy(["梦见", d.name])}</b>
         {d.theme && <small className="dj-by">{tidy([" ", d.theme])}</small>}
         <p>{tidy(westKeep(d))}</p>
-        {keep !== parts && (
+        {fold.length > 0 && fold.length < parts.length && ( // 2026-12-17：没有要折起的也挂了一个点开是空的折叠
           <details className="dj-about">
             <summary>{tidy("另一些说法（旧传说、学派或宗教的看法）")}</summary>
             {fold.join('').replace(/^书中又说，/, '')}{/死亡|衰落|大凶/.test(fold.join('')) && <small className="dj-by">{tidy("（一种旧说，不必当真）")}</small>}
@@ -157,7 +155,7 @@ function DreamTool() {
   /** 大字：最贴近的一句梦象＋白话，说得温和；凶句不上大字。 */
   const dreamHead = () => {
     if (main && !tai) {
-      const x = zgRead(main).xiang.replace(/者$/, '');
+      const x = zgRead(main).xiang.replace(/者$/, '').replace(/^见/, ''); // 不出「梦见见先亡尊长」
       const own = zgPlain(main, baihua).replace(/^梦见[^，]+，/, '').replace(/。$/, '');
       const short = [...own].length <= 9 && !/[，；]/.test(own);
       return `梦见${x}：${main.jx === '凶' ? '旧说要留意，不必当真' : short ? own : main.jx === '吉' ? '老书说是好兆头' : '老书说是平常的梦'}`;
@@ -192,7 +190,6 @@ function DreamTool() {
           </details>
         ) : <ul className="dj-cards">{zgLoose.map(zgLi)}</ul>
       )}
-      {zgClose.length > 0 && <p>{tidy(`上面的吉、凶、平数的是贴近梦境的句子${zgClose.some(heavy) ? '，含收起的旧说' : ''}，不能预测事情。`)}</p>}
     </More>
   );
   const westMore = ready && (westHits.length > 0 || borrowed.size > 0) && (
@@ -521,7 +518,7 @@ function ZuoqiTool() {
                   <Answer
                     head={`头七 ${md(qi[0].date)}，七七 ${md(qi[6].date)}`}
                     say={tidy(`过世当天（${cnDate(ran)}，${lunar(ran)}）算第一天，每七天一次。`)}
-                    rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small>{tidy([lunar(x.date), x.note !== l[i - 1]?.note && x.note, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
+                    rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small>{tidy([lunar(x.date), x.note !== l[i - 1]?.note && x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   <Todo
                     items={[
@@ -623,7 +620,7 @@ function YearTool() {
               <Spend input={ran} />
               <Answer
                 head={`${y}年：${gz}${shu}年${dmHead ? `，${dmHead.replace(/[，；]$/, '')}` : ''}`}
-                say={dm?.plain ? tidy('这是《地母经》的说法——旧时通书都附的一首年歌，预卜一年的收成和雨水；全诗在下面。') : undefined}
+                say={dm?.plain ? tidy('这是《地母经》的说法，全诗在下面。') : undefined}
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春（", <span className="alm-nw">{cnDate(sp.lichun)}</span>, "）算新的一年"])}</small></>],
                   ...(yq ? [['气候（老说法）', <>{yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>《素问》五运六气，从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
@@ -740,7 +737,7 @@ export const zxSteps = (steps: string[], event: EventId) => steps.map((x) => (ev
 export function notRecWhy(x: { zhi: string; bad?: string[] }, rec: Set<string>, ban: Set<string>, win: string): string {
   if (rec.has(x.zhi)) return '';
   const fl = (x.bad ?? []).find((b) => /本事所忌|婚嫁忌/.test(b));
-  return ban.has(x.zhi) ? '（这天古书说这个时辰勿取，不进推荐）' : fl ? `（逢${fl.split(/[：（]/)[0]}，这件事忌，不进推荐）` : !win.includes(x.zhi) ? `（不在 ${windowText(win)}里，不进推荐）` : '（时段里有更好的，没进推荐）';
+  return ban.has(x.zhi) ? '（这天古书说这个时辰勿取）' : fl ? `（逢${fl.split(/[：（]/)[0]}，这件事忌）` : !win.includes(x.zhi) ? `（不在 ${windowText(win)}里）` : '（时段里有更好的）'; // 2026-12-17：不说「不进推荐」
 }
 /** 「只搬进去、不动工就不受影响：房子坐的那一方今年逢岁破」「……今年犯三煞」合成「……今年逢岁破、犯三煞」（第六轮 I-34）。 */
 export function mergeNoWork(l: { mark: string; text: string }[]): { mark: string; text: string }[] {
@@ -914,7 +911,8 @@ function ZuoxiangTool() {
           if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和你家有稍不合的地方${where}，再降了一等。`;
           return tr.base === levelText(j) ? `几部古书合看本来就是「${tr.base}」。另外，${steps.join('；')}${where}。` : `几部古书合看本来是「${tr.base}」；${steps.join('；')}${where}。`;
         };
-        const whyLow = xz?.veto.length ? '有一条和你家不合（下表标「不好」的一行），所以这一天最多算凶。' : xz?.minor.length ? lowWhy() : xiongH(j.zonghe?.tier ?? '') ? '几部古书合看，这一天本身就偏凶。' : '';
+        // 2026-12-17：上面结论已说「最多算凶」「本身偏凶」的，展开里不再说一遍；只有降了等的才在这里说怎么降的
+        const whyLow = !xz?.veto.length && xz?.minor.length ? lowWhy() : '';
         const ban = bannedHours(j.cautions);
         const win = hourWindow(ran.event as EventId, !!pl?.shop);
         const recH = bestHours(hours, ban, win).hours;
@@ -1005,7 +1003,7 @@ function ZuoxiangTool() {
                       <td>
                         {/* 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、不在时段里……），不和推荐打架 */}
                         <p>{tidy(goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)} ${x.verdict}${notRec(x)}`).join('、')}` : hasBirth ? '这天没有特别合你家的时辰' : '没填生日，时辰没按家里人的生肖挑')}</p>
-                        {avoidH.length > 0 && <p>{tidy(["避开：", avoidH.map((x) => `${x.zhi}时（${x.range}，${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `几部书合看这个时辰本身是「${x.verdict}」`}）`).join('；')])}</p>}
+                        {avoidH.length > 0 && <p>{tidy(["避开：", avoidH.map((x) => `${x.zhi}时（${x.range}，${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `本身${x.verdict}`}）`).join('；')])}</p>}
                       </td>
                     </tr>
                   )}

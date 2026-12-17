@@ -359,6 +359,8 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); }
 .dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }
+/* 2026-12-17：顶上「怎么用」展开着时，填表处那句同样的话不再显示；收起后才显示（不支持 :has 的老系统照旧两处都显示） */
+body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-howto li + li { margin-top: 2px; }
 
 /* 起名 */

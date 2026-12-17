@@ -34,7 +34,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const animal = ANIMAL.includes(chong) ? chong : ANIMAL[ZHI.indexOf(chong)] ?? chong;
   const zhi = ZHI[ANIMAL.indexOf(animal)];
   const zheng = dayGz ? Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])) : [chongGanzhi];
-  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
+  const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).filter((x) => x.age <= 90 /* 2026-12-17：冲煞一段压短，不列九十岁以上的生年 */).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
   const born = zheng.map((g) => `${g}${yrs(g) ? `（公历 ${yrs(g)}）` : ''}`).join('、');
   const fold = year ? '；立春前出生的算上一年' : '';
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
@@ -60,9 +60,9 @@ export function explainPengzu(dayGz: string): string {
   const g = PENGZU_GAN[dayGz[0]];
   const z = PENGZU_ZHI[dayGz[1]];
   // 「必见火殃」各本不一（第三轮 H-09，m4）
-  const ban = dayGz[0] === '丙' ? '「必见火殃」，《鳌头通书》作「必见灾殃」，都是说会招灾。' : '';
+  const ban = ''; // 2026-12-17：各本异文（火殃／灾殃）是校勘，不给用户看
   // 原话「必主重丧」「头主生疮」吓人（第四轮 H-07）
-  return `传说是彭祖留下的口诀，按日子的天干、地支各忌一件事：这天是「${dayGz}」日，${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}口诀后半句说得重，是旧时押韵的口气，不必当真。`;
+  return `${dayGz[0]}日${g}，${dayGz[1]}日${z}。${ban}口诀后半句说得重，是旧时押韵的口气，不必当真。`;
 }
 /** 彭祖百忌地支那半句原文（撕页标题原来只写天干那半句，第三轮 H-09）。 */
 const PENGZU_ZHI_TEXT: Record<string, string> = {

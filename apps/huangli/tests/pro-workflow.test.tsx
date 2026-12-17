@@ -41,7 +41,7 @@ describe('日课单填写与核对', () => {
       saveCommission(c);
       const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
       const review = within(view.container.querySelector<HTMLElement>('#pro-review')!);
-      expect(await review.findByText(/这天和宝宝（属羊）相害（只提醒，不改等级）/)).toBeTruthy();
+      expect(await review.findByText(/这天和宝宝（属羊）相害/)).toBeTruthy();
       expect(review.getByText(/预产期.*出生后/)).toBeTruthy();
       expect(review.queryByRole('checkbox')).toBeNull();
       fireEvent.click(review.getByRole('button', { name: '定稿' }));

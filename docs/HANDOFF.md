@@ -1,5 +1,13 @@
 # 交接（HANDOFF）
 
+## 2026-12-17 · 分享图、分享落地页改版（claude/share-look，基于主线 753b51d）
+- PR #39 已合（753b51d）、官网 PR #24 已合，均已上线。
+- 本分支：`src/domain/shareImage.ts` 新增日历页公用画法（paintLeaf 顶条、paintHero 竖写农历星期的大号日子、paintFooter 撕页栏、noWidow、splitDate），今日、选日子分享图重画；`src/ui/dianji/toolShare.ts` 推算分享图同版式；`PickView.tsx` 分享落地页卡片改版（almanac.css `.alm-snap-*`）。
+- 分享里不写时差（`clockSay` 只在选了别处办事地时写「时辰按某地时间」），创始人 2026-12-17 定。
+- 对照截图：`node apps/huangli/e2e/share-shots.cjs http://127.0.0.1:5821 <输出目录>`（今日、搬家、安葬、解梦四张）。
+- 断语说人话：显示层统一过滤在 `src/domain/say.ts`（`say` 带标点收尾、`sayLite` 只删词，`src/ui/tidy.tsx` 排版时调用）。**服务器 notes 原句不要改**——`tipOnly`/`tipKind` 靠「只提醒」「等级不变」「降一等」等字样分类、排序；要改说法就在 say.ts 加一条。
+- 2026-12-17 四个只读审查（今日 38 条、选日子 48 条、日课单 35 条、推算 40 条）与第二遍清理已做的见 CHANGELOG 本节。第三遍已修排序说法错位（`src/domain/rank.ts` keyAt：服务器 stackTips 在键第二位插了一项，说法表按实际位置取）、日课单卡片重叠；签约己日、合婚亥亥两件创始人交我定，维持现状（见 CHANGELOG）。推算各工具填表提示靠 CSS `:has` 在「怎么用」展开时隐藏（iOS 15.4 以下照旧显示）。审查用的只读脚本在会话草稿区，未入库。
+
 ## 2026-12-17 · iOS 构建 2 上传、逐页再看（claude/page-audit-1217，基于主线 5191fe57）
 - PR #38 已合（5191fe57），已上线；官网仓库 PR #23（/company 中文在前、英文另起一节）已合、已上线；官网 PR #24（首页三处段尾单字）待创始人点头合并。首页价格「美元」等 wengua-app 重新部署后生效。
 - iOS：1.0 构建 2 已上传（12-16 晚），等苹果处理后进 TestFlight。以后发版用 `cd apps/huangli && bash scripts/ios-release.sh <输出目录>`（含微信组件最低系统版本修正；上传前要创始人同意）。

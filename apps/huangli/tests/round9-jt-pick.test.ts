@@ -17,7 +17,7 @@ const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8')
 describe('A-01：书数一个说法（列表、详情、复制文字）', () => {
   it('六部齐了不再「七部……共 6 部」，三处同一句', () => {
     const six = z(6);
-    expect(plainBooks(six, '上吉')).toBe('说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）'); // 第六轮回归 E-15
+    expect(plainBooks(six, '上吉')).toBe('说到的 6 部古书都说可以'); // 第六轮回归 E-15
     expect(plainVotes(six)).toBe(plainBooks(six, '上吉'));
     expect(plainVotes(z(4))).toBe(plainBooks(z(4), '上吉'));
     for (let y = 2; y <= 6; y++) expect(plainBooks(z(y), '次吉')).toBe(allYes(y));
@@ -32,12 +32,12 @@ describe('A-01：书数一个说法（列表、详情、复制文字）', () => 
 
 describe('A-15：「都赞成」不紧跟「另有小不利」；值日星宿说清是老说法', () => {
   it('有不利时改说「都说可以」，不利另见下面', () => {
-    expect(plainLead(z(6), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以（《协纪》《诹吉便览》算一部）；另有两处小不利，见下');
+    expect(plainLead(z(6), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有些小讲究不太好，见下');
     expect(plainLead(z(5), '上吉', { bad: 2 })).not.toMatch(/都赞成/);
   });
   it('值日星宿不吉写「老说法，只作参考」', () => {
     const p = plainZonghe({ tier: '上吉', key: [], yes: ['玉匣记', '协纪辨方书', '鳌头通书'], no: [], dengdi: null, why: ['说宜：…', '黄道，奎木狼（凶）'] });
-    expect(p.bad).toContain('值日星宿（奎宿）的老说法不吉，只作参考');
+    expect(p.bad).toContain('值日的奎宿，老说法不吉');
   });
 });
 

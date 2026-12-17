@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { sayLite } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
 // 一、6 字以内的书名、汉字年份整段不拆（不出「《宗｜镜》」「二〇二六｜年」）；二、句尾最后 3 个字连同后面的标点不拆，最后一行不只剩「无」「考。」。
@@ -9,7 +10,7 @@ const OPEN = /^[（「『《〈【(]$/u;
 
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
-    const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean');
+    const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? sayLite(x) : x));
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');
@@ -32,6 +33,9 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
     return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{end}</span> : end}</>;
   }
   if (typeof text !== 'string' || text.length < min) return text; // 不是纯文字的原样返回
+  return tidyStr(sayLite(text));
+}
+function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;

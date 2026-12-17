@@ -1444,6 +1444,8 @@ export function downCause(days: Pick<AlmanacJudgedData, 'zonghe'>[], who: string
       else if (/^(往亡|气往亡)/.test(w)) out.add('逢往亡');
       else if (/^归忌/.test(w)) out.add('逢归忌');
       else if (/^杨公忌/.test(w)) out.add('逢杨公忌');
+      // 2026-12-17（日课单审查第 5 条）：旧书讲究叠在一起降的等，原来兜底说成「对宅主不利」，是错话
+      else if (/^另有 \d+ 条旧书讲究/.test(w)) out.add('几条旧讲究不太好');
       else out.add(`对${who}不利`);
     }
     for (const x of d.zonghe?.xz?.minor ?? []) {
