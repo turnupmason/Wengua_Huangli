@@ -986,7 +986,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {snap.date < todayStr && <p className="alm-state is-error" role="alert">{tidy("这一天已经过去了；要办的话请另挑日子。")}</p>}
           {snapOpen && (
             <>
-              {snapOk && snap.hs.length > 0 && <p>{tidy(["好时辰：", snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、'), "（", snap.offset && /^-?\d{1,3}$/.test(snap.offset) && Math.abs(Number(snap.offset)) <= 840 ? `分享地 ${utcLabel(Number(snap.offset))}` : '原链接未注明时区，请向分享人确认', "）", snapHsHeed ? `；${snapHsHeed}，只作提醒，不影响推荐` : ''])}</p>}
+              {snapOk && snap.hs.length > 0 && <p>{tidy(["好时辰：", snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、'), "（", snap.offset && /^-?\d{1,3}$/.test(snap.offset) && Math.abs(Number(snap.offset)) <= 840 ? `分享地${utcLabel(Number(snap.offset))}` : '原链接未注明时区，请向分享人确认', "）", snapHsHeed ? `；${snapHsHeed}，只作提醒，不影响推荐` : ''])}</p>}
               {/* D-0022 第 34 点（E-12、E-19）：分享时的「要留意」也带上，长辈看得到 */}
               {snapOk && snap.heed && <p>{tidy(["要留意：", snap.heed])}</p>}
               {/* 第五轮 E-24：第一屏就说冲谁、为什么（为什么按你这里算，是会员内容） */}

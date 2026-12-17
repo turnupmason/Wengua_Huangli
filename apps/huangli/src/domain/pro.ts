@@ -288,7 +288,7 @@ export const coupleOf = (c?: Couple | null): Couple | null =>
 
 /** 开业开店日课进去勾要哪几项（D-0023 第 20 点），建房安葬同；宝宝日课默认家用版（第六轮 G-49：多是家里自己用）。 */
 export function newCommission(type: KeTypeId, from: string, now = new Date()): Commission {
-  const id = `K${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const id = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`; // 委托编号只用数字（2026-12-16 创始人「不要用英文」；原「K20261216-CXUW」）
   return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from, months: 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [], ...(type === 'zaozang' ? { fen: null, wangRole: '亡者' as const } : {}) }; // 第七轮 pr5 x7、x9、x1：宝宝日课也不默认勾家用版（六种一致）；core4 C10：建房安葬新建默认「亡者」
 }
 

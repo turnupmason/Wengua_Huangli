@@ -62,7 +62,7 @@ it('按自选城市逐日换算，日评、即时钟点、图片和文字共用�
     expect(setZone('Bad/City')).toBe(false);
     expect(tzName('2026-12')).toBe('America/New_York');
     expect(nowClock(new Date('2026-12-13T02:00:00Z'))).toEqual({ day: '2026-12-12', h: 21 });
-    for (const [date, offset, code] of [['2026-07-12', -240, 'UTC−4:00'], ['2026-12-17', -300, 'UTC−5:00']] as const) {
+    for (const [date, offset, code] of [['2026-07-12', -240, '比北京晚 12 小时'], ['2026-12-17', -300, '比北京晚 13 小时']] as const) {
       expect(tzOf(date)).toBe(offset);
       const leaf = leafOf(date);
       const hours = todayZiliao(date, offset - 480).hours;
@@ -79,7 +79,9 @@ it('原生容器分享可访问的网页，网页保留原路径，通用宜忌�
   const { shareBase, utcLabel } = await import('../src/domain/share');
   expect(shareBase(new URL('capacitor://localhost/'))).toBe('https://wengualabs.com/huangli/app/');
   expect(shareBase(new URL('https://example.com/app/?token=x'))).toBe('https://example.com/app/');
-  expect(utcLabel(-210)).toBe('UTC−3:30');
+  expect(utcLabel(-210)).toBe('比北京晚 11 小时 30 分'); // 不写 UTC（2026-12-16）
+  expect(utcLabel(480)).toBe('和北京同一时间');
+  expect(utcLabel(540)).toBe('比北京早 1 小时');
   expect(shareText({ date: '2026-12-12', eventLabel: '搬家入宅' })).toContain('搬家入宅 · 2026年12月12日');
 });
 

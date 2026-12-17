@@ -69,7 +69,7 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
     const s = sanniangSay('腊月十三', 'jiaqu');
     expect(sujiDay([s])).toBe(false);
     expect(s).toContain('不影响等级和先后');
-    expect(searchNotes('三娘煞')[0]).toMatch(/收录的古书里没有这个说法；App 挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句/);
+    expect(searchNotes('三娘煞')[0]).toMatch(/收录的古书里没有这个说法；这里挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句/);
   });
   it('选日子详情、日课单候选卡各提醒一句', () => {
     expect(src('src/ui/PickView.tsx')).toContain('{sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">');

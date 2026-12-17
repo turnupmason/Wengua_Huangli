@@ -11,7 +11,7 @@ import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
 import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
-import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, h1Title, noteTitle } from '../src/domain/dianjiClean';
+import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, cnOrdinal, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
 import { ALIASES } from './duizhao';
@@ -24,6 +24,28 @@ export interface KnowledgeFiles {
 
 interface Built { index: DianjiIndex; docs: Set<string>; data: Set<string>; titles: Record<string, string> }
 /** 构建时算好的书目（scripts/build-kb.ts 写 kb/built.json）；Worker 冷启动不再读原稿、逐篇清理。 */
+const CN_D: Record<string, number> = { 〇: 0, 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+/** 「二十一」→ 21，「一百一十三」→ 113，「12」→ 12 */
+export function cnInt(s: string): number {
+  if (/^\d+$/.test(s)) return Number(s);
+  let n = 0;
+  let cur = 0;
+  for (const c of s) {
+    if (c === '百') (n += (cur || 1) * 100), (cur = 0);
+    else if (c === '十') (n += (cur || 1) * 10), (cur = 0);
+    else cur = CN_D[c] ?? 0;
+  }
+  return n + cur;
+}
+/** 分篇标题的卷次：卷首 0，「卷七」「第九期」「地集一上」取数（上下篇再分先后），「又四卷」排在正卷后；没有卷次给 Infinity。 */
+export function volKey(t: string): number {
+  if (/卷首/.test(t)) return 0;
+  const m = /(?:卷|第|集)([〇零一二三四五六七八九十百]+|\d+)(?:期|卷)?/.exec(t);
+  if (!m || /第[^期卷]*[章节部]/.test(t.slice(m.index, m.index + m[0].length + 2)) && !/卷|集/.test(m[0])) return Infinity;
+  const half = /^[^（]*（下）|下[\s）]|下$/.test(t.slice(m.index + m[0].length, m.index + m[0].length + 3)) ? 0.5 : 0;
+  return (/又/.test(t.slice(0, m.index + 1)) ? 1000 : 0) + cnInt(m[1]) + half;
+}
+
 export interface BuiltJson { index: DianjiIndex; docs: string[]; data: string[]; titles: Record<string, string>; bookOf: Record<string, string> }
 /** Worker 用的现成资料：书目、按书分的清理后讲解稿（kb/book/Bxxx.json）、解梦表。 */
 export interface Prebuilt {
@@ -92,9 +114,15 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
         const t = [noteTitle(text), h1Title(raw)].find((x) => x && !used.has(x));
         title = t ?? `第 ${n} 部分`;
       }
+      title = cnOrdinal(title);
       used.add(title);
       return { path: p, title };
     });
+    // 按卷（期、集）的先后排：文件名按拼音排会把「卷七」排在「卷一」前（2026-12-16 逐页检查）；没有卷次的分篇按原次序跟在后面
+    const lead = docs.filter((d) => /^(白话讲解|全部表格|原书要义|全书要义)$/.test(d.title));
+    const rest = docs.filter((d) => !lead.includes(d));
+    const keyed = rest.map((d, i) => ({ d, i, k: volKey(d.title) }));
+    if (keyed.filter((x) => x.k < Infinity).length > 1) docs.splice(0, docs.length, ...lead, ...keyed.sort((x, y) => x.k - y.k || x.i - y.i).map((x) => x.d));
     books.push({
       id,
       ...info,

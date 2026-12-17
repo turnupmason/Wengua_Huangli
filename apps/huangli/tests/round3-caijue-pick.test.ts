@@ -119,10 +119,10 @@ describe('D-05 约合本地货币', () => {
     expect(fxRegion(['zh-HK', 'en'])).toBe('HK');
     expect(fxRegion(['zh-Hant'])).toBe('TW');
     expect(fxRegion(['en-US'])).toBeNull();
-    expect(approxLocal('US$29.99 / 年', 'HK')).toBe('约合港币 HK$235 / 年');
-    expect(approxLocal('US$5.99 / 月', 'CN')).toBe('约合人民币 ¥40 / 月');
+    expect(approxLocal('29.99 美元 / 年', 'HK')).toBe('约合港币 235 / 年');
+    expect(approxLocal('5.99 美元 / 月', 'CN')).toBe('约合人民币 ¥40 / 月');
     expect(approxLocal('HK$38 / 月', 'HK')).toBeNull();
-    expect(approxLocal('US$5.99 / 月', null)).toBeNull();
+    expect(approxLocal('5.99 美元 / 月', null)).toBeNull();
   });
 });
 

@@ -26,7 +26,7 @@ describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
   });
   it('D-16：开通弹窗与锁卡用同一个价格半句', () => {
     expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}。${TRIAL_NOTE}`);
-    expect(priceText('CN')).toBe('US$29.99 / 年（约合人民币 ¥201，折合每月约 US$2.50），或 US$5.99 / 月（约 ¥40），按美元扣款');
+    expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款');
   });
   it('D-21：官网价格段写退款规则见使用条款', () => {
     expect(body).toMatch(/退款规则见<a [^>]*href="\/terms#almanac"[^>]*>使用条款<\/a>/);
@@ -146,7 +146,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   it('选日 FAQ 区分本机完整资料、查询条件和主动分享，不保证相合一定升等', () => {
     const faq = body.slice(body.indexOf('id="faq"'));
     expect(faq).toContain('完整资料保存在当前设备');
-    expect(faq).toContain('时区标识或与 UTC 的时差');
+    expect(faq).toContain('时区标识或与世界标准时间的时差');
     expect(faq).toContain('勾选「家有孕妇」时，免费选日预告也会发送这个选项');
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');

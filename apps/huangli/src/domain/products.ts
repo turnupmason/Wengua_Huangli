@@ -18,8 +18,8 @@ export interface HuangliProduct {
 }
 
 export const HUANGLI_PRODUCTS: HuangliProduct[] = [
-  { id: 'huangli.member.monthly', label: '月度会员', price: 'US$5.99 / 月', trialDays: 7 },
-  { id: 'huangli.member.yearly', label: '年度会员', price: 'US$29.99 / 年', perMonth: '折合每月约 US$2.50', trialDays: 7 },
+  { id: 'huangli.member.monthly', label: '月度会员', price: '5.99 美元 / 月', trialDays: 7 },
+  { id: 'huangli.member.yearly', label: '年度会员', price: '29.99 美元 / 年', perMonth: '折合每月约 2.50 美元', trialDays: 7 },
 ];
 
 const YEARLY = HUANGLI_PRODUCTS[1];
@@ -79,12 +79,12 @@ export function fxRegion(langs: readonly string[], tz?: string): string | null {
   }
   return null;
 }
-/** 「US$29.99 / 年」→「约合人民币 ¥201 / 年」；不是美元价、或地区不在表里给 null。 */
+/** 「29.99 美元 / 年」→「约合人民币 ¥201 / 年」（价格不写 US$，2026-12-16 创始人「不要用英文」）；不是美元价、或地区不在表里给 null。 */
 export function approxLocal(price: string, region: string | null): string | null {
-  const m = /^US\$(\d+(?:\.\d+)?)(.*)$/.exec(price);
+  const m = /^(\d+(?:\.\d+)?) 美元(.*)$/.exec(price);
   const fx = region ? FX[region] : undefined;
   if (!m || !fx) return null;
-  return `约合${fx.name} ${fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`;
+  return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
 }
 export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准。`;
 /** 本机的地区（网页）：时区优先，再看浏览器语言。 */

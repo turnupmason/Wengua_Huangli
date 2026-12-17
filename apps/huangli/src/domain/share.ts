@@ -21,8 +21,12 @@ export const BRAND_URL = 'wengualabs.com/huangli';
 export function shareBase(loc: Pick<Location, 'protocol' | 'origin' | 'pathname'> = location) {
   return /^https?:$/.test(loc.protocol) ? loc.origin + loc.pathname : 'https://' + BRAND_URL + '/app/';
 }
+/** 时差说成「比北京晚 13 小时」（不写 UTC−5:00，2026-12-16 创始人「不要用英文」）。off：当地比格林尼治快多少分钟。 */
 export function utcLabel(off: number) {
-  return `UTC${off < 0 ? '−' : '+'}${Math.floor(Math.abs(off) / 60)}:${String(Math.abs(off) % 60).padStart(2, '0')}`;
+  const d = 480 - off;
+  if (!d) return '和北京同一时间';
+  const a = Math.abs(d);
+  return `比北京${d > 0 ? '晚' : '早'} ${Math.floor(a / 60)} 小时${a % 60 ? ` ${a % 60} 分` : ''}`;
 }
 
 export { isDayHour };
@@ -675,8 +679,7 @@ export function clockSay(date: string): string {
   const off = workOffset(date, zone);
   if (zone && zone !== 'Asia/Shanghai') return `时辰按${cityName(zone)}时间（${utcLabel(off)}）`;
   if (off === 480) return '时辰按北京时间';
-  const d = (480 - off) / 60;
-  return `时辰按分享人当地的钟点（比北京${d > 0 ? '晚' : '早'} ${Math.abs(d)} 小时）`;
+  return `时辰按分享人当地的钟点（${utcLabel(off)}）`;
 }
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
