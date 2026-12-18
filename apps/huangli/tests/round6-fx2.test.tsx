@@ -154,7 +154,7 @@ describe('新发现 4：丧事落地页的降等不说成「家里的情况」',
     history.replaceState(null, '', '#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%87%B6&v0=%E5%B9%B3&s=abc');
     render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({})} onRoute={() => {}} />);
     // fix16 B2-05a、B2-06c：说降了几等；链接没带 fz（没选坐山）不说坟
-    expect(await screen.findByText(/，降了一等；不看过世的人的出生年时是「平」/)).toBeTruthy();
+    expect(await screen.findByText(/，差了一些：不看过世的人的出生年时是「平」/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况');
   });
 });

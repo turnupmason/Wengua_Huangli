@@ -46,7 +46,7 @@ export const guSuName = (z: string) => `新娘本命的${'寅巳申亥'.includes
 export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
-export const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
+export const PERIOD: Record<string, string> = { 子: '半夜 11 点到 1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11 点到 1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
 const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '很不宜，避开' };
 
 // 逐条吉凶项 → 短语（按严重程度排，句子里最多说两样）；不出术语（第三轮 C-15：五不遇、相刑、空亡看不懂）

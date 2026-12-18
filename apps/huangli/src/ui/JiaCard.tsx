@@ -266,7 +266,7 @@ const NEW_SET: Jia = {};
 const TimeBad = ({ t }: { t?: string }) => (badTime(t) ? <small className="alm-jia-small is-error" role="alert">{tidy(["时刻「", t, "」看不懂，存的时候按没填算；请按 24 小时制填，如 09:30。"])}</small> : null);
 
 /** 出生时刻与出生地时区（O-04②：在外地出生的，先换成北京时间再算生年）。 */
-function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: string; tz?: string; date?: string; onTime: (v: string) => void; onTz: (v: string) => void }) {
+function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; time?: string; tz?: string; date?: string; onTime: (v: string) => void; onTz: (v: string) => void; again?: boolean }) {
   return (
     <>
       <label>
@@ -274,10 +274,10 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
         <input type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         <TimeBad t={time} />
         {/* 第四轮 B-56：正好是立春那天，主动说 */}
-        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{tidy(LICHUN_NOTE(who))}</small> : <small className="alm-jia-small">{tidy("只有生日正好是立春那天才用得上，其他日子出生的不用填。")}</small>}
+        {isLichunDay(date) ? <small className="alm-jia-small" role="note">{tidy(LICHUN_NOTE(who))}</small> : again ? null /* 第二个人不再重复同一句说明 */ : <small className="alm-jia-small">{tidy("只有生日正好是立春那天才用得上，其他日子出生的不用填。")}</small>}
       </label>
       {/* 第四轮 O-13：出生地总是给出来，海外出生的不一定想到先填时刻 */}
-      <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} />
+      <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} again={again} />
     </>
   );
 }
@@ -286,12 +286,12 @@ function TimeTz({ who, time, tz, date, onTime, onTz }: { who: string; time?: str
  * 出生地：选了外地，旁边写换成北京时间是几月几日几点（O-04②）。「我家」、合婚、出日课共用。
  * 第四轮 O-14、O-07：设备不在东八区、还没选过的，不默认「北京时间」，显示「请选出生地」；出生时刻照当地填，App 自己换算。
  */
-export function BirthPlace({ who, time, tz, date, onTz }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void }) {
+export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void; again?: boolean }) {
   const [bd, bt] = toBeijing(date, time, tz);
   const ask = tz === undefined && overseas();
   return (
     <label>
-      <span>{hint(`${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
+      <span>{hint(again ? `${who}的出生地` : `${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
       <select aria-label={`${who}的出生地`} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -598,7 +598,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           <>
             <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
             {kidBirth(0)}
-            <p className="alm-jia-small">{tidy("完整生日只存本机。查询按需提交生年干支、日期等。分享前请核对称呼、生肖、干支和家庭情况。")}</p>
+            <p className="alm-jia-small">{tidy("生日只存在这台设备上；查日子时只把出生年的干支发给服务器。分享前看一眼称呼、生肖和家里的情况。")}</p>
           </>
         ) : (
           <>
@@ -660,7 +660,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         <TimeTz who={meR} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => setDraft((d) => ({ ...d, tz: v }))} />
         {wed && <BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />}
         {wed && oneSide(eff) && <p className="alm-jia-small">{tidy(["不知道", eff.birth ? she : me, "的生日也行：只按", eff.birth ? me : she, "一方算。"])}</p>}
-        {wed && <TimeTz who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />}
+        {wed && <TimeTz again who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />}
         {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填；第四轮 B-14：免费版也一样 */}
         {folded ? (
           <>
@@ -704,8 +704,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           {/* 第五轮 B-17：准备结婚的，长辈已不在存在这里，和婚嫁页同步 */}
           {who === '准备结婚' && (
             <>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />男方父母（公婆）已不在（挑婚期时对公婆不利的月份不再降一等）</label>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />女方父母已不在（挑婚期时对女方父母不利的月份不再降一等）</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />男方父母（公婆）已不在（挑婚期时不用避对公婆不利的月份）</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />女方父母已不在（挑婚期时不用避对女方父母不利的月份）</label>
             </>
           )}
           {elders.map((e, i) => (
@@ -774,7 +774,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         <TimeTz who={meR} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => setDraft((d) => ({ ...d, tz: v }))} />
         {wed && <BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />}
         {wed && oneSide(eff) && <p className="alm-jia-small">{tidy(["不知道", eff.birth ? she : me, "的生日也行：只按", eff.birth ? me : she, "一方算。"])}</p>}
-        {wed && <TimeTz who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />}
+        {wed && <TimeTz again who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />}
         {/* 只看人的事不问大门朝向（B-09）：收起来，想填也能填；第四轮 B-14：免费版也一样 */}
         {folded ? (
           <>
@@ -818,8 +818,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           {/* 第五轮 B-17：准备结婚的，长辈已不在存在这里，和婚嫁页同步 */}
           {who === '准备结婚' && (
             <>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />男方父母（公婆）已不在（挑婚期时对公婆不利的月份不再降一等）</label>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />女方父母已不在（挑婚期时对女方父母不利的月份不再降一等）</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />男方父母（公婆）已不在（挑婚期时不用避对公婆不利的月份）</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />女方父母已不在（挑婚期时不用避对女方父母不利的月份）</label>
             </>
           )}
           {elders.map((e, i) => (
@@ -852,7 +852,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
           <button type="button" className="alm-jia-clear alm-jia-fold" onClick={() => { if (ref.current) ref.current.open = false; backIntoView(ref.current); }}>收起</button>
         </div>
         {/* J-09：存在哪、会提交什么放到保存旁边（原在卡片顶上，和「要填什么」连成一大段，超大字号时生日框掉出首屏） */}
-        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy("生日和称呼保存在本机。查询时按需要提交生年干支、朝向等条件。主动分享的图文可能包含称呼、生肖、生年干支和家庭情况，发送前请核对。")}</p>}
+        {!kidFirst && !liteOn && <p className="alm-jia-small">{tidy("生日和称呼只存在这台设备上；查日子时只把出生年的干支和房子朝向发给服务器。分享出去的图文可能带着称呼、生肖和家里的情况，发之前看一眼。")}</p>}
         {kidFirst && <button type="button" className="alm-jia-add" onClick={() => setMore(true)}>更多资料（孩子称呼、家人、房子等）</button>}
         {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边。今日页的简表只问生日，这些都不摆（2026-12-14） */}
         {!liteOn && <>

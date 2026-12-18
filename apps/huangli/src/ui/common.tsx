@@ -720,7 +720,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           <dl className="leaf-foot">
             {/* 第六轮 H-17：长解释默认折起，先只露一句；A-21（D-0023 第 13 点）：正冲只指天克地冲，同属相写「当天留意即可」，和上面冲不冲一行同一口径 */}
             {/* 第七轮 J5：「同属相」看不懂，说成「属相相冲，不是正冲」；和上面冲不冲一行同一句 */}
-            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}（${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '见上' : h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`).join('、')}` : ''}`, 4)}<details className="leaf-foot-why"><summary>什么意思</summary><small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small></details></dd></div>
+            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '' /* 2026-12-17：上面已说，不挂「（见上）」 */ : `（${h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`}`).join('、')}` : ''}`, 4)}<details className="leaf-foot-why"><summary>什么意思</summary><small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small></details></dd></div>
             {/* 第六轮 H-35：先说白话，吓人的原句收进「什么意思」 */}
             <div><dt>彭祖百忌</dt><dd>{tidy(pengzuShort(f.ganzhi))}<details className="leaf-foot-why"><summary>原话、什么意思</summary><small>{tidy(`原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi)}`)}</small></details></dd></div>
           </dl>
@@ -826,7 +826,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
   const list = (xs: string[]) => {
     // 第六轮 H-34：举例先挑常见的事，不挑「定磉立柱础」这类
     // 第二次回归 H-34：同一个次序（plain.ts yiOrder），「定磉立柱础」这类工序术语不打头
-    if (!all && xs.length > 4) return `${exampleOf(xs).join('、')} 等 ${xs.length} 项`;
+    if (!all && xs.length > 4) return `${exampleOf(xs).join('、')}等 ${xs.length} 项`;
     const farm = xs.filter((x) => FARM.has(x));
     return farm.length && farm.length < xs.length ? `${xs.filter((x) => !FARM.has(x)).join('、')}；农事、畜牧：${farm.join('、')}` : xs.join('、');
   };
@@ -866,14 +866,14 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
             {why && less.length > 0 && !(noChong && hit.length && /相冲/.test(why)) && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${list(lessWork)}`}主要因为{who}的朝向{/：这一条(到冬至前|从冬至起)/.test(why) ? '在部分日期有讲究（坐乾、亥、酉、丁的年克按冬至前后分开算）' /* 第十三轮回归 k 新发现 1 */ : '全年有讲究'}，只影响在这处动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响{tidy(`（${why.replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(YEAR_TAIL_RE, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11（x14、k9）：括号里不再套括号 */}）。`)}</>}{lessOther.length > 0 && <>{list(lessOther)}不看朝向，是按{jia.single ? who : '家里人'}的出生年另算的，为什么在「选日子」里点这件事看。</>}</> : <>主要因为{alsoHit ? <>{why}；这天也<span className="alm-nw">冲{alsoHit}。</span></> : tidy(`${why}。`, 6)}</>)}
             {/* 第六轮 H-32：上面宜栏已逐项标「不太合适」，这里不再说第三遍 */}
             {xiang && <>日常上香不受影响。</>}
-            {long && <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '点开看全部'}</button>}
           </>
         ) : personal.length || softFest.length ? null : (
           // fix16 B1-21：不再「按你看，宜忌和上面一样」又「这一行另算」；只有一个人的事、节日聚餐不同时，不说「一样」
           null
         )}
-        {personal.length > 0 && <> {personal.map(showLabel).join('、')}是一个人的事：只对和这天不合的那一位不太合适，家里其他人照常。</>}
-        {softFest.length > 0 && <> 节日一家人聚餐、拜神照常。</>}
+        {personal.length > 0 && <>{personal.map(showLabel).join('、')}是一个人的事：只对和这天不合的那一位不太合适，家里其他人照常。</>}
+        {softFest.length > 0 && <>节日一家人聚餐、拜神照常。</>}
+        {long && (more.length || less.length || clash.length) ? <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '点开看全部'}</button> : null /* 按钮放在段尾，不夹在两句中间 */}
       </p>
       {/* 第五轮 B-45：冲到的孩子、长辈不在括号里，说清冲不冲是逐个人看的 */}
       <small>{tidy([`宜栏按${who}（${detail}）看过，忌栏是通用的`, "。"])}</small>
@@ -1219,7 +1219,7 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
 
 // ---------------------------------------------------------------- 最吉、最凶（选日子与出日课共用）
 
-const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日 周${WEEK[weekday(d)]}`;
+const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[weekday(d)]}）`; // 和选日子别处同一写法
 
 /** 范围内最吉、最凶的日子与理由；点日子跳过去。 */
 /** owners、single：「要留意」里写明是家里谁（第三轮 A-12）。 */

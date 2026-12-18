@@ -129,7 +129,7 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
   });
   it('不填我家 1/6：冲属兔一句里说过世的人降一等、孝子留意，不再另起一行', () => {
     const t = shareText(build('anzang', '2027-01-06', NONE));
-    expect(t).toContain('这天冲属兔、煞东；过世的人属兔的，安葬降一等；属兔的孝子当天留意即可');
+    expect(t).toContain('这天冲属兔、煞东；过世的人属兔的，安葬差一些；属兔的孝子当天留意即可');
     expect(count(t, '冲属兔')).toBe(1);
     expect(t).not.toContain('属兔的家人');
   });

@@ -168,6 +168,11 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   return minnanJi(d.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌；' + MINNAN_TAIL : '';
 }
 
+/** 专门名单出自哪部书：没有《玉匣记》专篇的事（除白蚁灭鼠出《选择求真》等）不冠《玉匣记》。 */
+const listBookOf = (d: AlmanacJudgedData) => {
+  for (const r of [...d.ji, ...d.reasons, ...(d.cautions ?? [])]) { const m = /（《([^》]+)》）》之列|本条出\S*?《([^》]+)》/.exec(r); if (m) return `《${m[1] ?? m[2]}》`; }
+  return '《玉匣记》';
+};
 /** 为什么最凶：一句几部书怎么说，只列不利的几条，以及《玉匣记》所犯之忌（最凶日不夹好话，AI 用户 u4）。 */
 export function worstWhy(d: AlmanacJudgedData): string {
   const p = d.zonghe ? plainZonghe(d.zonghe) : null;
@@ -175,8 +180,8 @@ export function worstWhy(d: AlmanacJudgedData): string {
   // 第二次回归 F 新 2：已是凶、大凶，降不下去的不说「降一等」
   const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...oneNoDown(p.bad.filter((x) => !x.startsWith('排序参考')).map(noDownFix(d)))].join('；')}。` : d.level;
   // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）；月忌、杨公忌对这件事不算的不说（回归 A-03）
-  const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破/.test(x) && /破日|月破|诸事不宜/.test(head)));
-  return `${head}${ji.length ? `《玉匣记》说不宜，主要是：${ji[0]}。` : ''}`;
+  const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破|「破」日/.test(x) && /破日|月破|「破」日|诸事不宜/.test(head)));
+  return `${head}${!ji.length ? '' : ji[0].includes('《') ? `${ji[0]}。` /* 已写明哪部书（没有《玉匣记》专篇的看《鳌头》等），不再冠「《玉匣记》说」 */ : `${listBookOf(d)}说不宜，主要是：${ji[0]}。`}`;
 }
 
 /** 排在后面的几天各输在哪一条。 */
@@ -279,7 +284,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
 
 export const RANK_RULE = [
   // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》的大忌、俗忌也升降等级，共八部
-  '综合八部古书来看：《玉匣记》《钦定协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部对这件事各有说法，合看定出上吉、次吉、平、凶、大凶；再按《剋择讲义》各事的大忌、俗忌，不能用的最多算「凶」，只这一部说的降一等。',
+  '综合八部古书来看：《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部对这件事各有说法，合起来定出上吉、次吉、平、凶、大凶；《剋择讲义》再逐件查大忌、俗忌：犯了不能用的，最多算「凶」；只有这一部书说忌的，差一些。',
   // 原来逐项列出比较次序（开发说明，AI 用户 n4）；次序见 rankMonth 与 compareZonghe
   // 第五轮 F-07：写全同级的先后，免得以为书多的就排前
   // 第六轮回归 F-31（规则组）：按 1.27.0 写——搬家逢归忌、嫁娶逢往亡已直接降一等，不在排后里；L-11（杂项组）：术语先说白话，括号里留原名

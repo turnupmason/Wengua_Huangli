@@ -4,7 +4,7 @@
 import { tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
-import { say } from './say';
+import { say, sayLite } from './say';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
@@ -713,7 +713,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.jiesu ? `节俗：${t.jiesu}` : '',
     `（问卦•黄历；${t.hours && clockSay(leaf.date) ? `${clockSay(leaf.date)}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
     more.url ?? BRAND_URL,
-  ].filter(Boolean).join('\n'));
+  ].filter(Boolean).map(sayLite).join('\n'));
 }
 
 /** 这天冲哪个生肖（日支对冲）：婚嫁分享写「属 X 的亲友回避」（第三轮 E-05）。 */
@@ -828,5 +828,5 @@ export function shareText(opts: DayShareOpts): string {
   const clock = shareClock(date, h);
   lines.push(`（问卦•黄历；${clock ? `${clock}；` : ''}传统民俗参考）`); // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
   lines.push(url ?? BRAND_URL);
-  return follow(lines.join('\n')); // 繁体设置下分享文字也是繁体
+  return follow(lines.map(sayLite).join('\n')); // 繁体设置下分享文字也是繁体；2026-12-17：复制出去的文字也去内部话（原来「只作提醒，不影响推荐」「降一等」原样发出）
 }

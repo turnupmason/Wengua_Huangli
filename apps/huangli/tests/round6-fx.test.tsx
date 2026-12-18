@@ -156,7 +156,7 @@ describe('分享文字（E 区）', () => {
     const hours = [{ zhi: '戌', range: '19–21', verdict: '大吉', notes: ['刑破害注意：戌时与房子坐向（癸山）相刑（只提醒，不改等级）'] }] as never;
     expect(hourHeed(hours)).toBe('戌时和房子朝向相刑');
     // 1.28.0：2027-01-14 董公细判记票后不宜，换同一家上吉的 2026-12-08；1.29.0：12-08 逢《剋择讲义》入宅周堂值凶（《永吉》同说）不宜，换同一家次吉的 2026-12-17
-    expect(shareText({ date: '2026-12-17', eventLabel: '搬家入宅', judged: day('banjia', '2026-12-17', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('；戌时和房子朝向相刑，只作提醒'); // fix15（w8 文字 12）：不再两层括号 // 第二次回归 C-15：推荐的好时辰不再叫人避开
+    expect(shareText({ date: '2026-12-17', eventLabel: '搬家入宅', judged: day('banjia', '2026-12-17', undefined, { gz: '丙子', shan: '癸' }), hours })).toContain('；戌时和房子朝向相刑，不碍事'); // fix15（w8 文字 12）：不再两层括号 // 第二次回归 C-15：推荐的好时辰不再叫人避开
   });
   it('E-31 「排序参考」不进分享', () => {
     expect(shareText(opts('kaoshi', '2026-12-09', undefined, { gz: '丙子' }))).not.toContain('排序参考');
@@ -253,7 +253,7 @@ describe('落地页（E 区）', () => {
   });
   it('E-16、E-19：链接里的孩子没有生日，不说「和会员看到的一样」；说明按孩子的生肖', async () => {
     open('#/pick?e=manyue&m=2026-12&d=2026-12-30&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&w=%E5%8D%88&s=abc', { event: 'manyue', date: '2026-12-30', who: '午' });
-    expect(await screen.findByText(/这是分享的人按孩子（属马）的生肖算的，降了一等；不看孩子的生肖时是「上吉」/)).toBeTruthy();
+    expect(await screen.findByText(/这是分享的人按孩子（属马）的生肖算的，差了一些：不看孩子的生肖时是「上吉」/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/按链接里孩子的出生年算，和会员看到的一样/);
   });
   it('E-20：同生肖两个孩子，链接带同生肖序号（甲午、丙午都属马）', () => {

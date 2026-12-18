@@ -79,7 +79,7 @@ describe('页面', () => {
   }, 60_000);
   it('K2 换资料：安葬 2026-12 不填我家、不填过世的人，能办的日子里有不逢俗忌的，不出这句', async () => {
     const r = await open('anzang', '2026-12', null);
-    await note(r, /本月宜/);
+    await note(r, /本月/);
     expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').not.toContain('俗忌');
     r.unmount();
   }, 60_000);

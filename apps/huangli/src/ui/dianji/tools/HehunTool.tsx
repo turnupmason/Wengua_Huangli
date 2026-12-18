@@ -215,7 +215,7 @@ export default function HehunTool() {
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
         <BadTime t={form.ft} />
-        <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
+        <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
         <details className="alm-elders pro-wide" open={eldersOpen}>
           <summary>{tidy("家里长辈的情况（选填）")}</summary>

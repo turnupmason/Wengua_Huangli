@@ -193,7 +193,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('a（x11）：写明降了几等、什么降的，不再「因为家里的情况降了等」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&s=abc', {});
-    expect(await screen.findByText(whole(/（家里人的出生年）算的，降了一等；不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/（家里人的出生年）算的，差了一些：不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况降了等');
   });
   it('c（r6·w6）：安葬没选坐山，不说按坟的坐山算；带 fz=1 才说', async () => {

@@ -320,7 +320,7 @@ export function kzShort(w: string): string {
   const shi = names.filter((x) => /^[日月](全|偏|环|半影|环全)?食$/.test(x));
   const rest = names.filter((x) => !shi.includes(x));
   // 第二十轮 L6：日月食说清对办事的影响（服务器只在办事地能看见时才算进来）
-  return [...ming, rest.length ? `老通书说这天逢${rest.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('')}${m[1] || m[3] === '，降一等' ? '，稍有不利' : '，诸事难成'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
+  return [...ming, rest.length ? `老通书说这天逢${rest.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('')}${m[1] || m[3] === '，降一等' || rest.every((x) => /周堂/.test(x)) /* 周堂类最多降一等（D-0025 追加），不说「诸事难成」 */ ? '，稍有不利' : '，诸事难成'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
 }
 /**
  * 一段话里同一个开头只说一次（2026-12-17 创始人：「怎么一直重复老通书说，这太脚本机械化」）：

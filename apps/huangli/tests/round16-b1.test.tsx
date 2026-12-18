@@ -152,7 +152,7 @@ describe('其余几条（源码）', () => {
   it('B1-12：没过去的月份不说「剩下的」', () => expect(pick).toMatch(/isGood\(d\) && d\.date < from\) \? `本月剩下的日子没有宜/));
   it('B1-13：浮条月份只写一次', () => {
     expect(pick).not.toMatch(/alm-bar-short/);
-    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">宜\{doLabel\(event\)\}<\/i>/);
+    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">\{top \? '宜' : ''\}\{doLabel\(event\)\}<\/i>/);
   });
   it('B1-14：跨立春的横幅标出起止日期和节气当天的处理', () => {
     expect(pick).toMatch(/md\(span.from\).*至.*md\(span.to\).*降一等/);

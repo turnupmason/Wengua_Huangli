@@ -3,6 +3,7 @@
  */
 import { tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
+import { sayLite } from './say';
 import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, fixedDay, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
@@ -260,7 +261,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
   // 第六轮根因④：和复制文字同一套几行、同一顺序（胎神也在）
-  const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x);
+  const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map(sayLite);
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
   return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note?.slice(0, NOTE_MAX), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
@@ -274,7 +275,7 @@ export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?:
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
   if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: `等级：${tier}` };
-  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: o.noHour ? `等级：平（古书说可以，但${o.noHour}）` : flatDown ? '等级：平（古书都说可以，因另有不利降等）' : '等级：平（古书说法不一）' };
+  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: o.noHour ? `等级：平（古书说可以，但${o.noHour}）` : flatDown ? '等级：平（古书都说可以，但另有不利）' : '等级：平（古书说法不一）' };
   return { text: '不宜', color: INK3, sub: `等级：${tier}` };
 }
 

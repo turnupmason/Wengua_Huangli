@@ -139,7 +139,7 @@ export default function ShendanTool() {
                       <TagTable caption="接下来的神佛生日和斋日" rows={res.next.map((d) => ({
                         tone: d.shen.length ? 'ji' : 'ping',
                         tag: d.shen.length ? '神诞' : '斋日',
-                        main: `${cn(d.date)} · ${lunarSay(d.lunar).replace('农历', '')}`,
+                        main: `${cn(d.date)}，${lunarSay(d.lunar)}`,
                         sub: tidy(d.shen.length ? `${shortNames(d)}${d.zhai ? '；也是斋日' : ''}` : '吃素的日子'),
                       }))} />
                     </section>

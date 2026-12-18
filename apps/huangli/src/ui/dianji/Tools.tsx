@@ -535,7 +535,7 @@ function ZuoqiTool() {
                             <td>{tidy(x.label)}</td>
                             {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
                             <td><span className="alm-nw">第 {x.day} 天</span></td>
-                            <td><a className="dj-inline" href={pick(x)}>{cnDate(x.date)} {week(x.date)}</a><small className="alm-nw" style={{ display: 'block' }}>{tidy([lunar(x.date), x.date < today && '已过'].filter(Boolean).join(' · '))}</small></td>
+                            <td><a className="dj-inline" href={pick(x)}>{cnDate(x.date)} {week(x.date)}</a><small className="alm-nw" style={{ display: 'block' }}>{tidy([lunar(x.date), x.date < today && '已过'].filter(Boolean).join('，'))}</small></td>
                           </tr>
                         ))}
                       </tbody>
@@ -844,7 +844,7 @@ function ZuoxiangTool() {
             </ol>
           </details>
         }
-        note="完整生日留在本机。查询时会提交日期或月份、事项和朝向，并按需提交生年干支、时区或时差。"
+        note="生日只存在这台设备上；推算时只把日期、事项、朝向和出生年的干支（海外出生的还有时差）发给服务器。"
       >
         {places.length > 0 && (
           <p className="alm-place-pick pro-wide">
@@ -907,9 +907,9 @@ function ZuoxiangTool() {
           // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
           // 2026-12-16 小白通读：已经是凶、没再降的，不念「已经是凶，不再往下降」，直接说「本来就是凶，另外……」
           const steps = zxSteps(tr.steps, ran.event as EventId).map((s) => s.replace(/（已经是[^）]*，不再往下降）$/, ''));
-          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和你家有稍不合的地方${where}，再降了一等。`;
+          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和你家有稍不合的地方${where}，所以再差一些。`;
           // 2026-12-17：为什么不合，上面结论和下表那一行都写了，这里只说降了几等
-          const short = lowRows ? steps.map((x) => x.replace(/^(和.+?的配合)：.+?(，(?:降|升)一等成「[^」]+」)$/, '$1$2')) : steps;
+          const short = lowRows ? steps.map((x) => x.replace(/^和(.+?)的配合：.+?，降一等成(「[^」]+」)$/, '和$1有稍不合的地方，所以只算$2').replace(/^和(.+?)的配合：.+?，升一等成(「[^」]+」)$/, '和$1很合，所以算$2')) : steps;
           return tr.base === levelText(j) ? `几部古书合看本来就是「${tr.base}」。另外，${short.join('；')}${where}。` : `几部古书合看本来是「${tr.base}」；${short.join('；')}${where}。`;
         };
         // 2026-12-17：上面结论已说「最多算凶」「本身偏凶」的，展开里不再说一遍；只有降了等的才在这里说怎么降的
@@ -1013,7 +1013,7 @@ function ZuoxiangTool() {
               <p>{tidy('年从立春算起，月按节气分。')}</p>
               {noHourOut.length > 0 && <p>{tidy(`${noHourOut.map((d) => md(d.date)).join('、')}：这件事的时段里没有能用的时辰，最多算「平」。`)}</p>}
             </More>
-            <Basis>{tidy('和「选日子」同一套判断：几部择日古书合看，再配上你家的大门朝向和家里人的出生年。出处：《钦定协纪辨方书》《造命宗镜集》《剋择讲义》。仅作文化参考。')}</Basis>
+            <Basis>{tidy('和「选日子」同一套判断：几部择日古书合看，再配上你家的大门朝向和家里人的出生年。出处：《协纪辨方书》《造命宗镜集》《剋择讲义》。仅作文化参考。')}</Basis>
           </>
         );
       })()}
