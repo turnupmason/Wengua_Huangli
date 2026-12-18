@@ -47,7 +47,7 @@ describe('第 11 条：出行页顶「能改期的挑个好日子；日子定了
   it('出行一句改了；签约、考试、看病不动', () => {
     expect(CHUXING_LEAD).toBe('能改期的挑个好日子；日子定了的，挑个好时辰。');
     const p = src('src/ui/PickView.tsx');
-    expect(p).toContain("event === 'chuxing' ? CHUXING_LEAD");
+    expect(p).toMatch(/: CHUXING_LEAD \/\* D-0024 第 11 点；D-0035 F45/); // D-0035 F45：签约也照出行说
     expect(p).toContain("'看病听医院安排，不必择时。'");
     expect(p).toContain("'这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。'");
     expect(p).toContain("'这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。'");
@@ -186,7 +186,7 @@ describe('页面走查：出行页顶、嫁娶三娘煞（PickView）', () => {
     await waitFor(() => expect(r.container.querySelector('.alm-fixed-lead')?.textContent).toBe(CHUXING_LEAD), { timeout: 12000 });
     r.unmount();
     const q = await pick('qiyue', '2026-12-18');
-    await waitFor(() => expect(q.container.querySelector('.alm-fixed-lead')?.textContent).toBe('日子定了就照常去，挑个好时辰。'), { timeout: 12000 });
+    await waitFor(() => expect(q.container.querySelector('.alm-fixed-lead')?.textContent).toBe(CHUXING_LEAD), { timeout: 12000 }); // D-0035 F45：签约页顶同出行
     q.unmount();
   }, 60000);
   it('嫁娶（女鼠男牛）逢三娘煞的那天详情有一句，等级和服务器一样', async () => {

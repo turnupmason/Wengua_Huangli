@@ -35,7 +35,7 @@ describe('K2 俗忌名目（sujiNames 与 sujiDay 同一认法）', () => {
     for (const zhu of [{ wang: '戊寅', fen: '卯' }, { wang: '戊寅' }] as Zhu[]) {
       const j = day('gaizang', '2026-12-18', zhu);
       expect(bestCaution(j), JSON.stringify(zhu)).toContain('寅日');
-      expect(dayTags(j).join(' ')).toContain('寅日（「寅不祭祀」）');
+      expect(dayTags(j).join(' ')).toContain('寅日（老口诀说这天不宜祭拜）'); // 第八轮 X3-5（w6）：和日课单、sujiNames 同一句白话
     }
     // 婚嫁的除夕提醒不变；丧事的「除夕一般不出殡」不再标成「不办喜事」
     expect(dayTags({ cautions: ['民间习俗：除夕一般不出殡、不办丧事，闽南等地年关尤其避开（只提醒，等级不变）'] }).join(' ')).not.toContain('不办喜事');

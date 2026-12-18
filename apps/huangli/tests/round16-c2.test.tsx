@@ -111,8 +111,9 @@ describe('C2-15：安门卡降等说一次、说全', () => {
   const d = eventMonth('2027-02', 'anmen', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days.find((x) => x.date === '2027-02-05')!;
   it('卡头不只说「升了一等」，羊刃那一步照说（整年那半句另在页顶）', () => {
     const w = bestWhy(d, { jiaWord: '宅主' });
-    expect(w).toContain('所以升了一等');
-    expect(w).toContain('「羊刃」日，所以降了一等');
+    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」，不挤在一句里
+    expect(w).toMatch(/升一等：/);
+    expect(w).toMatch(/降一等：[^；]*「羊刃」日/);
     expect(w).not.toContain('（小有不利），所以降了一等');
     expect(bestCaution(d, { said: w })).not.toContain('羊刃');
   });

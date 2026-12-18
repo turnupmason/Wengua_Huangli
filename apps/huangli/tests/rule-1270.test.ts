@@ -170,7 +170,7 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     const days = eventMonth('2027-07', 'pochou').days.filter((d) => d.date >= '2027-07-01');
     const r = rankMonth(days, true, undefined, { byDate: true });
     expect(r.best[0].date).toBe(t.best?.date);
-    expect(r.behind.find((d) => d.date === '2027-07-10')?.why.match(/寅不祭祀/g)).toHaveLength(1);
+    expect(r.behind.find((d) => d.date === '2027-07-10')?.why.match(/寅日（老口诀说这天不宜祭拜）/g)).toHaveLength(1); // 第八轮 X3-5（w6）：和日课单同一句白话
   });
   it('开业两票对两票，按实际票数解释从严', () => {
     const t = tierTrace(day('kaiye', '2026-12-24'));

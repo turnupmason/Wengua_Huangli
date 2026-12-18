@@ -401,7 +401,7 @@ describe('主会话补充（第七轮 x10）', () => {
     // 1.34.0（D-0031）：2/20 搬家另有几条说忌的旧书讲究成平，「按你另算」不再提朝向那句；换同月有这句的 2/8
     const r = await today('2027-02-08', { jia: X10 });
     const t = T(r, '.leaf-mine');
-    expect(t).toContain('今年逢阴府太岁');
+    expect(t).toContain('2027 年逢阴府太岁'); // 第八轮 X2-7（z6）：看的是 2027 年（立春后）的日子，不说「今年」
     expect(t).not.toMatch(/搬进去这类|搬进去[^。]*都降一等/);
     r.unmount();
   }, 30000);

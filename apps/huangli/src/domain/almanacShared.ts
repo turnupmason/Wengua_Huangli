@@ -584,11 +584,19 @@ export function sujiNames(cautions: string[] = []): string[] {
 /** 安葬冲过世的人的生肖（1.27.0，D-0023 第 6 点）：已降一等，也不当「最近能用」第一张。 */
 export const chongWang = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.xz?.minor.some((x) => /^日支\S冲亡命本命/.test(x));
 /** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。 */
-export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>>(days: T[]): T[] {
+/** soon：这几天碰上俗忌也不让（D-0035 F16：入殓、出殡不能等，三天内的俗忌日照排第一；见 sangSoon）。 */
+export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>>(days: T[], soon?: (d: T) => boolean): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const i = near.findIndex((d) => !chongWang(d) && !sujiDay(d.cautions));
+  const i = near.findIndex((d) => !chongWang(d) && (!sujiDay(d.cautions) || !!soon?.(d)));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;
 }
+/** D-0035 F16（B）：入殓、出殡三天内（今天、明天、后天）的俗忌日不让开，给 nearFirst 的 soon。 */
+export const SOON_SANG = new Set<EventId>(['rulian', 'chubin']);
+export const sangSoon = (ev: EventId | 'all', today: string) => (d: { date: string }) => {
+  if (ev === 'all' || !SOON_SANG.has(ev)) return false;
+  const t = new Date(`${today}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 2);
+  return d.date >= today && d.date <= t.toISOString().slice(0, 10);
+};
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 /** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
@@ -711,6 +719,7 @@ export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
   !tipOnly(c) || yearWide(c) || /排在(前面|后面)/.test(c) || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
 /** 1.34.0：一条讲究的短名（降等理由里点名用）；太长、带书名的不点名，给空。 */
 export const tipName = (c: string) => {
+  if (/^这个月是女方（属.）的槟榔杀月/.test(c)) return '女方槟榔杀月'; // 第八轮 U14（x8-B4）：别在「（属X）」处截成「这个月是女方」
   const m = /（(日干休囚)）/.exec(c);
   const n = m ? m[1] : c.replace(/^(不动工)?只提醒：/, '').replace(/^《[^》]+》：/, '').replace(/^这天(是|逢|在|按)?/, '').split(/[：，（；]/)[0];
   // 一条里本身带顿号的（「朱雀中、离别日」）改说「和」，免得点名个数看着比条数多

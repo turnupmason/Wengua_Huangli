@@ -49,7 +49,7 @@ describe('A-08：页头升降与下面逐条对得上', () => {
   });
   it('婚嫁当天没有冲合、却有婚凶年降等时，「配合」一行不说「没有要降等的不利」', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toMatch(/hunDown\.length \? `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有/);
+    expect(s).toMatch(/hunDown\.length \? `\$\{hunDown\.some\(\(w\) => \/冲\/\.test\(w\)\) \? '' : `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有`\}/); // 第八轮 R13-2：有偏冲的不说「没有冲、合」
   });
 });
 
