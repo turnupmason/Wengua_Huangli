@@ -48,10 +48,10 @@ function howSay(p: Person) {
   return `农历${MON[p.m - 1]}月十五日是${WANG[p.m - 1]}宿，${n === 0 ? '生日正是十五' : `生日在十五日${n < 0 ? `前 ${-n} 天，往前倒数 ${-n}` : `后 ${n} 天，往后数 ${n}`} 宿`}，得${p.xiu}宿。${p.leap ? '生在闰月，按所闰的那个月算。' : ''}`;
 }
 
-function DayPart({ f, who }: { f: DayFor; who: string }) {
+function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: boolean }) {
   return (
     <>
-      <p>{tidy(`这天是${f.xiu}宿，从${who}的本命宿数过来落在「${f.pos.name}」位，经里按这一位说宜忌：`)}</p>
+      <p>{tidy(again ? `从${who}的本命宿数过来，这天落在「${f.pos.name}」位：` : `这天是${f.xiu}宿，从${who}的本命宿数过来落在「${f.pos.name}」位，经里按这一位说宜忌：`)}</p>
       <ul className="dj-list">
         {f.shang && <li>{tidy(`卷上：${f.shang}`)}</li>}
         <li>{tidy(`卷下：${f.xia}`)}</li>
@@ -151,7 +151,7 @@ export default function SuyaoTool() {
               <More title={`${when}经书原话（卷上、卷下）`}>
                 <p>{tidy(`${cn(d.date)}，农历${d.text}，${yaoOf(d.week)}（七曜就是星期，${yaoOf(d.week)}是星期${WEEK[d.week]}）。`)}</p>
                 <DayPart f={d} who="本人" />
-                {res.dayB && <><p><b>对方：</b></p><DayPart f={res.dayB} who="对方" /></>}
+                {res.dayB && <DayPart f={res.dayB} who="对方" again />}
                 {d.special && <p>{tidy(`${yaoOf(d.week)}遇${d.xiu}宿，是「${d.special.name}」。${d.special.say}`)}</p>}
               </More>
               {res.b && rel && (
@@ -160,13 +160,13 @@ export default function SuyaoTool() {
                   {res.a.xiu === res.b.xiu && <p>{tidy('两人同一个本命宿，互为「命」位。')}</p>}
                   <ul className="dj-list">
                     <li>{tidy(`《宿曜经》：两人互相落在${GOOD(JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
-                    <li>{tidy(`另一部书《选择》只算${GOOD(JIAO_XUANZE)}${rel.xuanze ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
+                    <li>{tidy(`《选择》只算${GOOD(JIAO_XUANZE)}${rel.xuanze === rel.jing ? '，结论一样。' : rel.xuanze ? '。按它，你们两边都在这几位。' : '；按它，你们不是两边都在这几位。'}`)}</li>
                   </ul>
-                  <p>{tidy('结论按《宿曜经》。这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
+                  <p>{tidy('这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
                 </More>
               )}
               <More title="你的二十七宿排位表（三九秘宿）">
-                <p>{tidy('从本命宿起，往下数二十七个宿，每九个一组，叫一九、二九、三九。每组第一位分别叫命、业、胎，后面八位都叫荣、衰、安、危、成、坏、友、亲。某天的宿落在哪一位，就按这一位看宜忌。')}</p>
+                <p>{tidy('从本命宿起，往下数二十七个宿，每九个一组，叫一九、二九、三九。每组第一位分别叫命、业、胎，后面八位依次叫荣、衰、安、危、成、坏、友、亲。某天的宿落在哪一位，就按这一位看宜忌。')}</p>
                 <div className="dj-table">
                   <table>
                     <thead><tr><th>位</th><th>一九</th><th>二九</th><th>三九</th></tr></thead>

@@ -86,8 +86,17 @@ const GLOSS: Record<string, string> = {
   岁破: '正对太岁，书上最忌动土', 天官符: '官符，旧说主官司是非', 地官符: '官符，旧说主官司是非', 飞天官符: '官符，旧说主官司是非', 飞地官符: '官符，旧说主官司是非', 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神，旧说怕冲小孩',
   劫煞: SAN, 灾煞: SAN, 岁煞: SAN, 月劫煞: YSAN, 月灾煞: YSAN, 月煞: YSAN, 月破: '正对这个月', 伏兵: '跟着三煞的凶神', 大祸: '跟着三煞的凶神',
 };
+/** 出游日按「连着几天、游同一方」分段：[起, 止, 方]。日子相差一天才算连着。 */
+function chuyouRuns(days: readonly (readonly [string, string])[]): [string, string, string][] {
+  const out: [string, string, string][] = [];
+  for (const [d, f] of days) {
+    const last = out.at(-1);
+    if (last && last[2] === f && Date.parse(d) - Date.parse(last[1]) === 864e5) last[1] = d; else out.push([d, d, f]);
+  }
+  return out;
+}
 /** 只点有白话解释的名字；其余只说几个吉神、凶神。 */
-const why = (items: Item[], g: Grade) => {
+const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
   const xs = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
   const kind = g === 'ji' ? '吉神' : '凶神';
@@ -95,7 +104,7 @@ const why = (items: Item[], g: Grade) => {
   if (g === 'ji') return `有吉神照到（${xs.slice(0, 2).join('、')}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}）`;
   const known = xs.filter((n) => GLOSS[n]).slice(0, 2);
   if (!known.length) return `这里有 ${xs.length} 个${kind}`;
-  return `这里有${known.map((n) => `${n}（${GLOSS[n]}）`).join('、')}${xs.length > known.length ? ` 等 ${xs.length} 个${kind}` : ''}`;
+  return `这里有${known.map((n) => (seen.has(GLOSS[n]) ? n : (seen.add(GLOSS[n]), `${n}（${GLOSS[n]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${xs.length > known.length ? ` 等 ${xs.length} 个${kind}` : ''}`;
 };
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
@@ -234,11 +243,11 @@ export default function XiufangTool() {
               <Answer
                 tone={w.tone}
                 head={`${name}：${headWhen}${w.head}`}
-                say={tidy(`${say}${mixed ? '这一方左、中、右三段不一样，见下面逐段。' : ''}`)}
+                say={tidy(`${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`)}
                 rows={[
-                  ...res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade))}</small></>]),
+                  ...((seen: Set<string>) => res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看，原因见下面「这一方为什么这样说」")}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看")}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{cn(span.a)}到<wbr />{cn(span.b)}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
@@ -257,12 +266,11 @@ export default function XiufangTool() {
                   spot={(c) => { const g = gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag }; }}
                 />
                 <ul className="fz-key k3">
-                  <li>{tidy([<Tag tone="ji">吉方</Tag>, "有吉神照到，书上说宜修"])}</li>
-                  <li>{tidy([<Tag tone="ji">可以动</Tag>, "没有吉神也没有凶神，挑个好日子就行"])}</li>
-                  <li>{tidy([<Tag tone="ping">有煞</Tag>, "请先生化解后再动"])}</li>
-                  <li>{tidy([<Tag tone="xiong">不宜动</Tag>, "这段时间别动"])}</li>
+                  <li><Tag tone="ji">吉方</Tag>{tidy("有吉神照到，书上说宜修")}</li>
+                  <li><Tag tone="ji">可以动</Tag>{tidy("没有吉神也没有凶神，挑个好日子就行")}</li>
+                  <li><Tag tone="ping">有煞</Tag>{tidy("请先生化解后再动")}</li>
+                  <li><Tag tone="xiong">不宜动</Tag>{tidy("这段时间别动")}</li>
                 </ul>
-                {res.m ? <p className="pro-why">{tidy('图上把全年和这个月合在一起看。')}</p> : null}
               </section>
 
               <More title="这一方为什么这样说">
@@ -274,7 +282,7 @@ export default function XiufangTool() {
                       <strong>{tidy(`${fangName(p.shan)}（${p.shan}山）：${GRADE_SAY[p.grade]}。`)}</strong>
                       {(['bu', 'zhi', 'xiao', 'ji'] as const).map((k) => {
                         const xs = p.items.filter((i) => i.kind === k);
-                        return xs.length ? <span key={k}>{tidy(` ${KIND[k]}：${names(xs)}。`)}</span> : null;
+                        return xs.length ? <span key={k}>{tidy(`${KIND[k]}：${names(xs)}。`)}</span> : null;
                       })}
                     </li>
                   ))}
@@ -329,7 +337,7 @@ export default function XiufangTool() {
                     <li>{tidy(`飞天官符到${gongSay(ue.天官符)}，飞地官符到${gongSay(ue.地官符)}，飞大煞（月打头火）到${gongSay(ue.飞大煞)}。`)}</li>
                     <li>{tidy(`丙丁独火到${ue.丙丁独火.split('/').map(gongSay).join('、')}，月游火到${gongSay(ue.月游火)}。`)}</li>
                   </ul>
-                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouDays.map(([d, g, f]) => `${cn(d)}${g}（游${f === '中' ? '正中' : `${f}方`}）`).join('、') : '没有'}。`)}</p>
+                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays.map(([d, , f]) => [d, f ?? ''] as const)).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
                 </More>
               ) : (
                 <More title="「出游日」：哪些日子神不在家">
@@ -339,18 +347,18 @@ export default function XiufangTool() {
 
               <More title={`${res.y}年二十四个细方位总表`}>
                 <p>{tidy('古书把一圈方向分成二十四份（叫「二十四山」），每三份合成一方（叫一「宫」）；屋子正中叫「中宫」。下面逐份列今年落了哪些神。')}</p>
-                <div className="dj-table">
+                <div className="dj-table is-short1">
                   <table>
                     <thead><tr><th>方位</th><th>今年</th>{ue && <th>本月</th>}</tr></thead>
                     <tbody>
                       {res.rows.flatMap((r) => r.shans.map((s, i) => (
                         <tr key={s.shan}>
                           <td>{tidy([i === 1 ? `${r.dir}·` : '', s.shan, "山"])}</td>
-                          <td>{tidy(short(nianOnly(s.items)))}</td>
-                          {ue && <td>{tidy(short(yueOnly(s.items)))}</td>}
+                          <td>{tidy(short(nianOnly(s.items)).replace(/（年紫白）/g, ''))}</td>
+                          {ue && <td>{tidy(short(yueOnly(s.items)).replace(/（月紫白）/g, ''))}</td>}
                         </tr>
                       )))}
-                      <tr><td>中宫</td><td>{tidy(short(nianOnly(res.zhong)))}</td>{ue && <td>{tidy(short(yueOnly(res.zhong)))}</td>}</tr>
+                      <tr><td>中宫</td><td>{tidy(short(nianOnly(res.zhong)).replace(/（年紫白）/g, ''))}</td>{ue && <td>{tidy(short(yueOnly(res.zhong)).replace(/（月紫白）/g, ''))}</td>}</tr>
                     </tbody>
                   </table>
                 </div>

@@ -115,7 +115,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲，当天留意即可/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：古书说最要避开/);
-    expect(txt(r, '.leaf-foot')).toMatch(/丈夫（壬戌年生，天干相克、地支相冲，正冲）/);
+    expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
     expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
   });
   it('H-33：一个人时「不冲你（属龙）」，今日、选日子同一个写法', async () => {
@@ -283,13 +283,14 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
     vi.setSystemTime(new Date(2026, 11, 10, 1, 30));
     member = true;
     const r = render(<TodayView date="2026-12-10" onDate={() => {}} onPick={() => {}} member />);
-    expect(txt(r, '.today-night')).toBe('半夜了：今天按 12月10日 算，明天是 12月11日。');
+    expect(txt(r, '.today-night')).toBe('已过半夜：今天是12月10日，明天是12月11日。');
     expect(r.container.textContent).not.toMatch(/你说的/);
   });
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
     const r = await page('2027-01-16');
     expect(r.container.querySelectorAll('.leaf-foot details.leaf-foot-why')).toHaveLength(2);
-    expect(txt(r, '.leaf-foot dd')).toMatch(/该吃药、该看病照常/);
+    expect(txt(r, '.leaf-foot dd')).toMatch(/未日各有一句老忌讳/); // 通读 B60：「服药请遵医嘱」在展开里，标题不再说「该看病照常」
+    expect(txt(r, '.leaf-foot dd')).not.toMatch(/该吃药、该看病照常/);
     expect(explainChongSha('猴', '庚申', '北', 2026)).not.toMatch(/或\d/);
   });
   it('H-37：日期框手输越界也提示', async () => {

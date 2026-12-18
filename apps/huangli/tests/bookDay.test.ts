@@ -105,13 +105,13 @@ describe('bookYear', () => {
     expect(shi(1989)).toContain('龟□（原书此处一字是罕用字，无法显示）入沟渠');
     expect(shi(1989)).toContain('杨楚及胡苏（「杨」「胡」疑为「扬」「湖」）');
     expect(shi(1995)).toContain('丝帛入皆贵（「入」疑为「人」）');
-    expect(pick(bookYear(1994, tables), '《太岁地母经》').get('卜')).toContain('篷篙（疑为「蓬蒿」）');
+    expect(pick(bookYear(1994, tables), '《太岁地母经》').get('卜辞')).toContain('篷篙（疑为「蓬蒿」）');
     // D-0028 Q115：互校新认 17 处，每条注在 60 年诗、卜里只出现在目标一处
     const gz = (y: number) => '甲乙丙丁戊己庚辛壬癸'[(y - 4) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(y - 4) % 12];
     const all: [string, string][] = [];
     for (let y = 1984; y < 2044; y++) {
       const m = pick(bookYear(y, tables), '《太岁地母经》');
-      all.push([`${gz(y)}诗`, m.get('诗')!], [`${gz(y)}卜`, m.get('卜')!]);
+      all.push([`${gz(y)}诗`, m.get('诗')!], [`${gz(y)}卜`, m.get('卜辞')!]);
     }
     const want: [string, string][] = [
       ['庚午卜', '谶候（疑为「识候」）在其年'], ['辛未卜', '青年（疑为「青牛」）陌上黄'], ['甲戌诗', '多种青年（疑为「青牛」）草'],

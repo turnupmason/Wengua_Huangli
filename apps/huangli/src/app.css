@@ -1,6 +1,8 @@
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }
+/* 2026-12-17：按钮、输入框默认不继承页面字体（候选列表、月份箭头的数字落成 Arial）；:where 不加权重，各处另写的字体照旧 */
+:where(button, input, select, textarea) { font-family: inherit; }
 .app, .app .alm-page {
   --xuan: #f8f5ec; --card: #fffdf7; --leaf: #fffdf9; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, 0.1); --rule-2: rgba(31, 28, 23, 0.18);
   --ji: #226243; --ji-bg: rgba(39, 106, 63, 0.13); --xiong: #9e382c; --xiong-bg: rgba(184, 38, 26, 0.1); --jin: #805713; --zhu: #1d2c28; --zhu-2: #000;
@@ -240,7 +242,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-hours p { margin: 0; }
 .zl-hhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .zl-hhead b { font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
-.zl-hhead span { font-size: var(--fs-sm); color: var(--mo-3); }
+.zl-hhead span:not(.alm-nw) { font-size: var(--fs-sm); color: var(--mo-3); }
 .zl-hhead em { font-style: normal; font-size: var(--fs-sm); font-weight: 600; }
 .zl-yi { margin-top: 2px !important; font-size: var(--fs-md); color: var(--mo-2); }
 .zl-shuo { margin-top: 2px !important; font-size: var(--fs-sm); color: var(--mo-3); }
@@ -704,7 +706,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-08、L-11：底部浮条只截前面的事名，天数一直看得见；L-16：填「我家」、在输入框里打字时浮条让开 */
 .alm-bar > span { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
 .alm-bar-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
-.alm-bar > span > b { flex: none; margin-right: 0.2em; }
+.alm-bar > span > b { flex: none; margin: 0 0.2em 0 0.25em; } /* 弹性排版吃掉了「宜某事 3 天」里的空格，用边距补 */
 .app:has(.alm-jia[open], .alm-zang :focus, .alm-couple :focus) .alm-bar { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
 .alm-member-tag, .alm-lock-title span { white-space: nowrap; }

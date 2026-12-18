@@ -100,7 +100,7 @@ describe('3 黄道吉时、贵人登天门、逐时神煞', () => {
       亥: '凶',
     });
     expect(hours.every((h) => h.yi.length > 0)).toBe(true);
-    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–01点', yiBy: ['《协纪》', '《臞仙》', '《鳌头》'], jiBy: [] }); // 旬空只对嫁娶、上任、修造等所忌的事算，今日只提醒
+    expect(hours[0]).toMatchObject({ dao: '青龙黄道', huang: true, range: '23–1 点', yiBy: ['《协纪》', '《臞仙》', '《鳌头》'], jiBy: [] }); // 旬空只对嫁娶、上任、修造等所忌的事算，今日只提醒
     expect(hours[0].notes[0]).toMatch(/^大事注意：时冲太岁/);
     expect(hours[0].notes[1]).toMatch(/^嫁娶、上任、修造注意：旬中空亡/);
     expect(hours[8].notes[0]).toMatch(/^出门注意：截路空亡（协纪、臞仙）/);
@@ -198,7 +198,7 @@ describe('5–9', () => {
   });
   it('8 喜神、财神、贵神：甲日喜神东北寅时，财神只给通行历书一个（董公东南列作另一说），协纪阳贵未、曹说相反', () => {
     expect(row('2026-12-06', 'fangwei', '喜神')).toContain('东北（艮方），最好用寅时');
-    expect(row('2026-12-06', 'fangwei', '财神')).toMatch(/^东北（今通行历书/);
+    expect(row('2026-12-06', 'fangwei', '财神')).toMatch(/^东北（现在的黄历/);
     expect(row('2026-12-06', 'fangwei', '财神·另一说')).toBe('东南（《董公选择日要览》）');
     expect(row('2026-12-06', 'fangwei', '贵神·协纪')).toBe('白天（阳贵）在未，西南；夜里（阴贵）在丑，东北');
     expect(row('2026-12-06', 'fangwei', '贵神·曹震圭说')).toContain('白天在丑');
@@ -208,7 +208,7 @@ describe('5–9', () => {
     expect(row('2026-12-06', 'zhuyue', '十月甲寅日')).toBe('河魁（凶）');
     expect(sec('2026-12-06', 'zhuyue').now).toBe('「河魁」日，凶，宜回避。');
     const d = Array.from({ length: 60 }, (_, i) => addDays('2027-01-10', i)).find((x) => dayFacts(x).ganzhi === '癸巳' && dayFacts(x).monthNo === 12);
-    if (d) expect(sec(d, 'zhuyue').note).not.toContain('存疑');
+    if (d) expect(sec(d, 'zhuyue').note ?? '').not.toContain('存疑'); // 2026-12-18：和白话那句重复的说明已删
   });
 });
 
@@ -283,16 +283,16 @@ describe('选了要办的事：按这件事重算时辰（诸书合看＋《选�
     expect(h[8].notes[0]).toMatch(/^截路空亡：本事不忌/);
     expect(h[0].ref).toContain('旬中空亡（与本事无关）');
     expect(h[7].good).toContain('玉堂时宜安葬、文书喜庆、见大人（《选择》择时断例）');
-    expect(v('anzang')['子']).toBe('次吉'); // 贵登天门，但安葬是大事，子时冲太岁（两说）
+    expect(v('anzang')['子']).toBe('凶'); // 1.38.0 追加 b：贵登天门抵不过大事冲太岁，最多算凶
   });
   it('安灶：玉堂时不利泥灶', () => {
-    expect(eventHours(D, 'anzao').hours[7].bad).toContain('玉堂时不利泥灶（《选择》择时断例）');
+    expect(eventHours(D, 'anzao').hours[7].bad).toContain('玉堂时不利泥灶（《选择》择时断例；《鳌头》也说玉堂不宜作灶）');
     expect(v('anzao')['未']).toBe('次吉');
   });
   it('没有专条的事与今日页综合相同', () => {
     const base = todayZiliao(D).hours.map((h) => h.verdict);
     expect(eventHours(D, 'caiyi').hours.map((h) => h.verdict)).toEqual(base);
-    expect(eventHours(D, 'caiyi').note).toContain('没有专门的时辰宜忌');
+    expect(eventHours(D, 'caiyi').note).toBe('时辰好坏照《协纪》《臞仙》《鳌头》《宗镜》四部书。一个时辰好坏不代表一整天。');
   });
   it('会员依据答复带本事时辰，不改当日判定', () => {
     const a = answerMember({ kind: 'basis', date: D, event: 'chuxing' });

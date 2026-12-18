@@ -31,7 +31,7 @@ describe('第六轮 F 区说法', () => {
     expect(p.lines.some((l) => l.startsWith('这天是伏断日'))).toBe(true);
   });
   it('F-22、A-16：「去世的人或孝子属虎的不要用这天」改成照第 6 点说', () => {
-    expect(plainCaution('日冲属虎：亡人或孝子属虎者不用（忌冲亡人命、孝子命）')).toBe('这天冲属虎的人：过世的人属虎的，安葬降一等（填了过世的人的生日会自动算进去）；属虎的孝子当天留意即可');
+    expect(plainCaution('日冲属虎：亡人或孝子属虎者不用（忌冲亡人命、孝子命）')).toBe('这天冲属虎的人：过世的人属虎的，安葬降一等；属虎的孝子当天留意即可');
   });
   it('F-48：个人小事的分享只写冲煞，不点名冲到不去办的家里人', () => {
     expect(chongLine('甲子', { names: ['孩子'], small: true })).toBe('这天冲属马、煞南');
@@ -58,7 +58,7 @@ describe('第六轮 F 区说法', () => {
   });
   it('F-85：搜「成服」有白话说明', () => {
     const r = searchEvents('成服');
-    expect(JSON.stringify(r)).toContain('过世当天或第二天就办');
+    expect(JSON.stringify(r)).toContain('一般过世后第三天');
   });
   it('F-76：过年开市只在含正月初四到初八的月份说', () => {
     expect(hasKaishi('2027-01')).toBe(false);
@@ -73,7 +73,7 @@ describe('第六轮 F 区排序与免费预告', () => {
   it('F-17：同级书少的排前，卡上一句说清赢在哪', () => {
     const m = eventMonth('2027-01', 'banjia', undefined, { gz: '辛未' }).days.filter((d) => d.date >= '2027-01-10');
     const r = rankMonth(m);
-    if (r.lead) expect(r.lead).toMatch(/^同为(上吉|次吉)的还有 \d+ 天，这天排前：/);
+    if (r.lead) expect(r.lead).toMatch(/^另有 \d+ 天也是(上吉|次吉)，这天.+，排在前面$/);
     const fake = (date: string, key: number[], yes: number) => ({ date, level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '成', zonghe: { tier: '上吉', key, yes: Array(yes).fill('x'), no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
     const c = fake('2027-01-20', [0, 0, 0, 2], 3);
     const d = fake('2027-01-22', [0, 0, 0, 1], 3);
@@ -88,9 +88,9 @@ describe('第六轮 F 区排序与免费预告', () => {
     const a = fake('2027-01-14', [0, 1, 3, 1, 0], 1);
     const b = fake('2027-01-23', [0, 1, 0, 3, 0], 3);
     // 第六轮回归 A-03（第五轮）：两天都没说到坐向的，只说出生年
-    expect(leadWhy(a, [a, b])).toBe('同为上吉的还有 1 天，这天排前：和出生年配合更好（先比这一项，再比宜票与忌票的差值）');
+    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉，这天和出生年配合更好，排在前面');
     a.zonghe!.xz = { good: ['房子坐向（子山）今年合'], minor: [], veto: [] } as never;
-    expect(leadWhy(a, [a, b])).toBe('同为上吉的还有 1 天，这天排前：和出生年、门的朝向配合更好（先比这一项，再比宜票与忌票的差值）');
+    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉，这天和出生年、门的朝向配合更好，排在前面');
   });
   it('F-86：丧事退一步按先后，俗忌日（除夕、辰日）有别的日子时不排第一', () => {
     const mk = (date: string, c: string[]) => ({ date, level: '忌', cautions: c, zonghe: { tier: '凶', key: [], yes: [], no: ['x'], why: [], unYear: { tier: '平', why: ['房子坐向（子山）今年逢岁破（午年冲子）'] } } }) as unknown as AlmanacJudgedData;
@@ -135,7 +135,7 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     expect(tierOf(la)).toBe('上吉');
     expect(la.zonghe!.why).not.toContain(NO_HOUR_WHY);
     // fix16 B3-23：当地 6:10 已交节、时段 7–19 点整段在交节以后，不说「只有 X 以后能用」，直说时段里能用的
-    expect(la.cautions.join()).toContain('这段时间里能用的只有辰时（07–09点）、巳时（09–11点）');
+    expect(la.cautions.join()).toContain('这段时间里能用的只有辰时（7–9 点）、巳时（9–11 点）');
     // 纽约当地 9:10 交节：1.30.0（D-0026 第 1 条）起上个月这天逢财离不能用，跨交节的巳时整个不取，时段里没有能用的
     expect(tierOf(kaiye(tzFnOf('America/New_York')!))).toBe('平');
     expect(kaiye(tzFnOf('America/New_York')!).cautions.join()).not.toContain('巳时后段');

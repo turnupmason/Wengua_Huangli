@@ -79,7 +79,7 @@ describe('页面', () => {
   }, 60_000);
   it('K2 换资料：安葬 2026-12 不填我家、不填过世的人，能办的日子里有不逢俗忌的，不出这句', async () => {
     const r = await open('anzang', '2026-12', null);
-    await note(r, /本月宜/);
+    await note(r, /本月/);
     expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').not.toContain('俗忌');
     r.unmount();
   }, 60_000);
@@ -152,7 +152,7 @@ describe('页面', () => {
   it('K24 k14：我们俩（妈妈 1968 属猴）6/16、1/23：冲妈妈、和新郎六合相破时，第一句不说「没有冲、合」', async () => {
     const t1 = await xzText('2027-06-16', K14E, { bride: '丑', groom: '亥' });
     expect(t1).not.toContain('没有冲、合');
-    expect(t1).toMatch(/这天(正)?冲妈妈（[^）]*属猴）：[^；]*，不降等/); // fix16 B1-01：和结论同一句（chongSay）
+    expect(t1).toMatch(/这天(正)?冲妈妈（[^）]*属猴）[：，]/); expect(t1).not.toContain("不降等"); // fix16 B1-01：和结论同一句（chongSay）；2026-12-17 不再说「不降等」
     const t2 = await xzText('2027-01-23', K14E, { bride: '丑', groom: '亥' });
     expect(t2).not.toContain('没有冲、合');
     expect(t2).toMatch(/这天(正)?冲妈妈（[^）]*属猴）/); // fix16 B1-01：正冲照写生年

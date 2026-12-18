@@ -197,8 +197,7 @@ export function facing(r: Chuxing, f: Fang): string[] {
   if (r.hexian.fang === f) out.push(`鹤神今天在${f}，书上说出行不宜迎着它走`);
   if (r.taibai.a === f) out.push(`太白今天在${f}，书上说不宜迎着它出行、迎亲`);
   if (r.biyu === f) out.push(`《碧玉经》说今天忌往${f}去`);
-  const men = r.bamen.find((x) => x.fang === f)!;
-  out.push(`这一方今天是${men.men}门${MEN_JI.has(men.men) ? '，《永宁通书》算吉门' : '，《永宁通书》算凶门'}`);
+  // 2026-12-18：卡片上已写「休门，老书算顺」，这里不再说一遍（原有「这一方今天是X门，《永宁通书》算吉门」）
   if (r.hour) {
     const v = shiFang(r.hour, f);
     if (v) out.push(`${r.hour}时往${f}去，书上说${v === '吉' ? '吉' : '不宜'}`);

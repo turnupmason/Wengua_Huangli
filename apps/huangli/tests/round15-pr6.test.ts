@@ -145,7 +145,7 @@ describe('R15（w6）：日课单坐子山的说法同选日子', () => {
     const raw = ['房子坐向（子山）今年逢岁破（日支冲太岁）', '房子坐向（子山）今年逢坐三煞（三煞在北）', '房子坐向（子山）今年逢阴府太岁（丙午年）'];
     expect(yearXzLine(raw, '坟')).toContain('这一年下葬、修坟都受影响');
     expect(yearXzLine(raw, '房子')).toContain('这一年动工都受影响');
-    const note = '「阴府太岁」各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞那样整年不宜；但它整年都在';
+    const note = '「阴府太岁」各书说法不一，也能化解，不像岁破、三煞那么重；但它管一整年';
     expect(softYearNote(note, raw)).toBe('');
     expect(softYearNote(note, [raw[2]])).not.toBe('');
   });

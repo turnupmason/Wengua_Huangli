@@ -268,12 +268,12 @@
 
 /* ---------- 所有「点开看」：墨色、右侧 ›，打开转 90°；赭色只留给提醒（原来一半赭一半朱） ---------- */
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .zone-settings) > summary {
-  list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer;
+  list-style: none; display: flex; align-items: center; gap: 0; min-height: 44px; cursor: pointer; /* 2026-12-17：标题文字分成几块时中间不留空（「另外 3 天 为什么」） */
   color: var(--mo); font: 500 var(--fs-md)/1.5 var(--sn);
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::-webkit-details-marker { display: none; }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::after {
-  content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
+  content: '›'; margin-left: auto; padding-left: 8px; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
 .app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
@@ -499,6 +499,9 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .dj-table.dj-zuoqi td:nth-child(2) { white-space: nowrap; }
 .app .dj-table.is-short1 td:first-child { font: 700 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
 .app .dj-table.is-short1 tr.is-past td:first-child { color: var(--mo-3); }
+/* 2026-12-17：第一列是钟点（23–1 点）的表不用标题宋体，数字和别处的钟点同一字体 */
+.app .dj-table.is-short1.is-time td:first-child { font: var(--fs-md)/1.6 var(--sn); font-variant-numeric: tabular-nums; }
+.app .dj-table.is-short1.is-time td:first-child b { font-weight: 700; }
 .app .alm-year > summary { font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .alm-year > summary small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
 /* 打印预览在手机屏上：标题字距收窄、平衡折行，不留单字一行（A4 打印不受影响） */
@@ -634,6 +637,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (max-width: 680px) {
   .app .today-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
   .app .today-hero > p { flex: none; margin: 0 2px 0 0; }
+  /* 2026-12-18：手机上「今天常看」几个字整段藏起（app.css 藏 span），空的 p 还占一格，第一排按钮比第二排往右缩 8px；整段不占位 */
+  .app .today-hero > p { display: none; }
   .app .today-hero p b, .app .today-hero p b > span { display: inline; text-align: left; }
   .app .today-quick, .app .today-quick > div { display: contents; }
   .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex: 1 0 100%; }
@@ -1048,3 +1053,7 @@ html.preview-open { overflow: hidden; }
 .app .leaf-rest > p { margin: 10px 0 0; padding: 0 18px 14px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 /* 2026-12-16：「展开其余 N 部」原来像一行粗体字，看不出能点；做成居中的描边按钮 */
 .app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card, transparent); }
+
+/* 2026-12-17：tidy() 给整段文字套的 span.tw 只为在弹性排版里不被拆开；它对样式必须是透明的
+   （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
+.tw { all: unset !important; }

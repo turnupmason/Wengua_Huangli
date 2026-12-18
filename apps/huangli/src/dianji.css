@@ -52,10 +52,10 @@
 .dj-field h2 small { font: var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-3); }
 /* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
 .dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-.dj-books a { display: grid; gap: 4px; height: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
+.dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 var(--fs-lg) var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
-.dj-books span { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
+.dj-books span:not(.alm-nw) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
 .dj-deep > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 10px 0; cursor: pointer; font: 600 var(--fs-xl) var(--hd); color: var(--mo); }
 .dj-deep > summary small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
@@ -154,9 +154,12 @@
 .dj-table th, .dj-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .dj-table th { position: sticky; top: 0; background: var(--card); font-weight: 600; white-space: nowrap; }
 .dj-table td { min-width: 3em; max-width: 28em; }
+.dj-table .dj-cell-src { display: block; font-size: var(--fs-sm); color: var(--mo-3, var(--mo-2)); }
 .dj-table.is-short1 th:first-child, .dj-table.is-short1 td:first-child { white-space: nowrap; }
 /* 宽表：上方一行小字，右缘 56px 渐隐提示还有（第三轮 J-13：原先 28px、淡到 0.35，看不出来） */
 .dj-table-how { margin: 0.8em 0 0; font: var(--fs-sm) var(--sn); color: var(--mo-2); }
+/* 同一节里只在第一张逐月表前说一次怎么读 */
+.dj-table-block:has(.dj-table-how) ~ .dj-table-block .dj-table-how { display: none; }
 .dj-swipe { margin: 0.8em 0 -0.6em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .dj-swipe:has(button[aria-expanded="true"]) { margin-bottom: 0; }
 .dj-row-read select { height: max(44px, 2em); }
@@ -279,7 +282,7 @@
 .dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }
 .dj-about, .dj-res { display: grid; gap: 2px; margin: 10px 0 0; font: var(--fs-md)/1.85 var(--sn); color: var(--mo-2); }
 .dj-res { color: var(--mo); }
-.dj-about span, .dj-res span { font: 600 var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-about span:not(.alm-nw), .dj-res span:not(.alm-nw) { font: 600 var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-src { display: block; margin-top: 8px; color: var(--mo-3); }
 .dj-more-rows { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--rule); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-more-blocks { display: block; margin: 16px auto 0; }
@@ -407,7 +410,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .qm-advice p { margin: 0; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
 .qm-advice p b { color: var(--mo); margin-right: 8px; }
 .qm-advice .qm-sc-g { color: var(--ji); white-space: nowrap; }
-.qm-eg span { display: inline-block; white-space: nowrap; margin: 2px 6px 2px 0; padding: 0 8px; border-radius: 8px; border: 1px solid var(--rule-2); color: var(--mo); }
+.qm-eg span:not(.alm-nw) { display: inline-block; white-space: nowrap; margin: 2px 6px 2px 0; padding: 0 8px; border-radius: 8px; border: 1px solid var(--rule-2); color: var(--mo); }
 .qm-eg span small { margin-left: 2px; color: var(--mo-3, var(--mo-2)); font-size: var(--fs-sm); }
 .qm-eg span.is-bu { border-color: var(--ji); color: var(--ji); }
 
@@ -509,11 +512,18 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-tintro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
 .dj-tintro-h { margin: 0 0 4px; font: 600 var(--fs-md) var(--hd); color: var(--zhu); }
 .dj-tintro ol, .dj-tintro ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
-.dj-tintro-more > summary, .dj-tintro-read summary { cursor: pointer; display: list-item; padding: 11px 0; font: 600 var(--fs-sm) var(--sn); color: var(--zhu); }
+.dj-tintro-more > summary, .dj-tintro-read summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font: 600 var(--fs-sm) var(--sn); color: var(--zhu); }
+/* 2026-12-17：和别处折叠同一个 › 记号（原来是系统的 ▼▶） */
+.dj-tintro-more > summary::-webkit-details-marker, .dj-tintro-read summary::-webkit-details-marker { display: none; }
+.dj-tintro-more > summary::after, .dj-tintro-read summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); font-weight: 400; transition: transform .15s; }
+.dj-tintro-more[open] > summary::after, .dj-tintro-read[open] summary::after { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .dj-tintro-more > summary::after, .dj-tintro-read summary::after { transition: none; } }
 .dj-tintro-read dl { margin: 4px 0 0; display: grid; gap: 8px; }
 .dj-tintro-read dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
 .dj-tintro-read dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
 .dj-tintro-foot { margin: 0; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+/* 2026-12-17：结果出来后底下已写出处和「仅作参考」，顶上介绍卡这一行不再重复 */
+.dj-toolpage:has(.dj-basis) .dj-tintro-foot { display: none; }
 @media print { .dj-tintro { display: none; } }
 /* 小白通读第三轮：说明段末不剩一两个字单独一行 */
 /* 书的介绍：两栏时名目与内容对齐同一行（dd + dt 的上边距只给手机单栏用）；干支说明与上面隔开、一行不太长 */

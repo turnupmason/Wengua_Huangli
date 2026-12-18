@@ -39,7 +39,7 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText('女方出生日期'), '1992-06-12');
     change(document.querySelector('input[type=time]')!, '10:00');
     submit();
-    expect(await screen.findByText(/女方没有出生时刻，只按出生年、月、日看/)).toBeTruthy();
+    expect(await screen.findByText(/女方没填出生时刻，只数了年、月、日六个字/)).toBeTruthy(); // 通读 A89：只在「两人五行」里说一次
   });
   it('解梦总评不报句数统计（2026-12-17）', async () => {
     render(<Tools id="jiemeng" />);

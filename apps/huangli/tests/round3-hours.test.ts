@@ -31,7 +31,7 @@ describe('C-11 贵登天门又犯大忌的注语', () => {
   });
   it('2026-12-16 搬家子时：犯的是冲太岁', () => {
     const h = shichenOf('2026-12-16', 'banjia').hours[0];
-    expect(h.notes.find((x) => x.startsWith('两说'))).toBe('两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯冲太岁，诸书说凶，所以从大吉降为次吉');
+    expect(h.notes.find((x) => x.startsWith('两说'))).toBe('两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯冲太岁，诸书说凶，所以降为凶（大事时冲太岁最多算凶）'); // 1.38.0 追加 b：贵人登天门抵不过大事冲太岁
   });
 });
 
@@ -50,10 +50,10 @@ describe('C-17 化解写明化解了什么', () => {
 describe('F-18 理由第一行说人话', () => {
   const z = (y: number, n: number) => ({ yes: Array(y).fill('x'), no: Array(n).fill('y') });
   it('先说能不能办，再说有没有书反对；不出书名', () => {
-    expect(plainLead(z(3, 1), '次吉')).toBe('可以办，有一部书不太赞成');
-    expect(plainLead(z(4, 2), '上吉')).toBe('很好，可以办，有两部书不太赞成');
+    expect(plainLead(z(3, 1), '次吉')).toBe('可以办，也有书不太赞成'); // 2026-12-17：不报部数
+    expect(plainLead(z(4, 2), '上吉')).toBe('很好，可以办，也有书不太赞成');
     expect(plainLead(z(5, 0), '上吉')).toBe('很好，可以办，说到的 5 部古书都说可以'); // 第六轮回归 E-15：全站一种说法 // 第四轮 F-86：写上几部
-    expect(plainLead(z(1, 5), '大凶')).toBe('很不宜办，多数书说不宜，只有一部说可以');
+    expect(plainLead(z(1, 5), '大凶')).toBe('很不宜办，多数书说不宜');
     expect(plainLead(z(0, 4), '凶')).toBe('不宜办，说到的古书都说不宜');
   });
   it('书都赞成却被降等的，不说成「都赞成」了事', () => {

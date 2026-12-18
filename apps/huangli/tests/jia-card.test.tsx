@@ -10,7 +10,7 @@ describe('我家卡片', () => {
     localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1990-06-15', nvBirth: '1980-09-10', shan: '卯' }));
     render(<JiaCard />);
     // 第五轮 B-55：旧资料没选以谁为主，摘要说先按谁算
-    expect(screen.getByText(/丈夫属马，妻子属猴（还没选以谁为主，暂按丈夫算）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
+    expect(screen.getByText(whole(/^丈夫属马，妻子属猴（还没选以谁为主，暂按丈夫算）；大门朝西（坐卯山）$/))).toBeTruthy(); // 通读 B101：不再接「（点开修改）」
     // 第五轮 B-15、B-16、B-54：「我家」卡外面就有「再加一套」；新一套保存了才加进去、才成当前
     fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
     expect(screen.getByText(whole(/我家·新的一套（还没保存）/))).toBeTruthy();

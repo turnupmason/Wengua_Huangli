@@ -113,7 +113,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   // 浏览器返回：回到委托页（不是今日）
   await page.goBack();
   await page.waitForSelector('.pro-versions li');
-  assert(/^#\/pro\?c=K[\w-]+$/.test(await hash(page)), `浏览器返回回到委托页：${await hash(page)}`);
+  assert(/^#\/pro\?c=[\w-]+$/.test(await hash(page)), `浏览器返回回到委托页：${await hash(page)}`);
   await page.click('text=师傅核对单');
   await page.waitForSelector('.print-sheet');
   const master = await page.textContent('.print-sheet');

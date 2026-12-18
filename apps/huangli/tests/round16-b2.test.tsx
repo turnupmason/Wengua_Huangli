@@ -156,7 +156,7 @@ describe('B2-08 免费预告', () => {
     // 1.34.0（D-0031）：3/29 另有说忌的旧书讲究排到后面，最好的成了同样升过一等的 3/9
     expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-09', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
-    expect(src('ui/PickView.tsx')).toContain('很合，本可升一等，但');
+    expect(src('ui/PickView.tsx')).toContain('本来更好，但这天${downWhat}，好坏相抵');
   });
   it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
     expect(src('ui/PickView.tsx')).toContain("'这天正是周末。'");
@@ -193,7 +193,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('a（x11）：写明降了几等、什么降的，不再「因为家里的情况降了等」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&s=abc', {});
-    expect(await screen.findByText(whole(/（家里人的出生年）算的，降了一等；不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/（家里人的出生年）算的，差了一些：不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况降了等');
   });
   it('c（r6·w6）：安葬没选坐山，不说按坟的坐山算；带 fz=1 才说', async () => {
@@ -207,7 +207,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText(whole('好时辰：午时（11–13点）；午时和新娘（属兔）相破，不碍事'))).toBeTruthy();
+    expect(await screen.findByText(whole('好时辰：午时（11–13 点）；午时和新娘（属兔）相破，不碍事'))).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});

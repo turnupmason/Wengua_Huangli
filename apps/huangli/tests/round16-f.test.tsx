@@ -170,7 +170,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/b\.text\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?<=——\)\/\)\.map\(\(s, k\) => \(s\.length <= 12 \? <span key=\{k\} className="alm-nw">/);
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
-    expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">选日子理由里说的《历学会通》/);
+    expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
     expect(src('src/ui/ProView.tsx')).toMatch(/<span className="alm-nw">发微信<\/span>、WhatsApp）/);
     expect(src('src/ui/common.tsx')).toMatch(/<span className="alm-nw">\{first === 0 \? '看书上列的' : '展开全部'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });

@@ -28,7 +28,8 @@ it('婚嫁示例取综合等级，避免误用单书结论', () => {
   expect(page).toContain(`datetime="${day.date}"`);
   expect(day.zonghe?.yes).toHaveLength(3);
   expect(day.zonghe?.no).toHaveLength(1);
-  expect(page).toContain(`新娘属蛇、新郎属龙，三票宜、一票忌，综合为${tierOf(day)}。`);
+  expect(tierOf(day)).toBe('凶');
+  expect(page).toContain('新娘属蛇、新郎属龙。三部书说宜、一部说忌，本来一般；另有几条老讲究说不宜，所以算凶。');
 });
 
 it('「今日吉凶」示例的宜忌与当天撕页一致（1.37.0 起宜只列上吉、次吉）', () => {

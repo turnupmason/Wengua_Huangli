@@ -146,10 +146,10 @@ describe('A26：断网一句', () => {
 describe('A05：宜栏下一件事只说一遍、件数一致', () => {
   it('k14「我们俩」12/11：合成一句后不再另说「对谁不太合适」，按我家另算不再列、不再数宜栏那几项', async () => {
     const r = await page('2026-12-11', { jia: LIANG });
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/按「我们俩」另算/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/对「我们俩」来说/), { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
     // 2026-12-16 创始人「两处都改」「没动的都必须处理好」：宜栏按我家只列吉的；通用宜里拿掉的在「按我家另算」一句点名，不另起一句
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/通用宜里的[^。]*等 \d+ 项不太合适，上面宜栏没列/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/[^。]*等 \d+ 项就不太合适/), { timeout: 5000 });
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：/);
     expect(txt(r, '.leaf-yiji')).not.toMatch(/通用的宜里还有|老黄历这天还写着/);
     expect(txt(r, '.leaf-mine')).not.toMatch(/上面的宜里，/);
@@ -211,6 +211,6 @@ describe('A08、A16、A17', () => {
 describe('A07：半夜', () => {
   it('刚打开也说得通，并说「明天」是哪天', async () => {
     const r = await page('2026-12-12', { hour: 0 });
-    expect(txt(r, '.today-night')).toBe('半夜了：今天按 12月12日 算，明天是 12月13日。');
+    expect(txt(r, '.today-night')).toBe('已过半夜：今天是12月12日，明天是12月13日。');
   });
 });

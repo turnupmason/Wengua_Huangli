@@ -119,7 +119,7 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     const la = eventMonth('2027-01', 'banjia', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.find((d) => d.date === '2027-01-05')!;
     // fix16 B3-23：当地 6:10 已交节、时段整段在交节以后的，说成「只有早上 7–9 点、上午 9–11 点能用」，日课单不再当交节日提示（noUseHour 不取）
     const x = la.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
-    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（07–09点）、巳时（09–11点）');
+    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（7–9 点）、巳时（9–11 点）');
     expect(noUseHour({ cautions: la.cautions, date: '2027-01-05' })).toBe('');
   });
   it('k13：国内交节日 3/6 装修开工，客户单取得到「巳时」这一句', () => {

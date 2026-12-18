@@ -85,7 +85,7 @@ describe('B1-06：时辰提醒措辞', () => {
   });
   it('c、d：埋儿杀说「旧说不利子嗣」并写出处，和同一行六十女那几个时辰一样', () => {
     const t = plainXz('女命壬申年生，申时犯埋儿杀', false, false, { 女主人: '晓晴' });
-    expect(t).toBe('申时：旧说按晓晴的出生年不利子嗣（《剋择讲义》六十女），只作提醒，信的避开即可');
+    expect(t).toBe('申时：旧说按晓晴的出生年不利子嗣（《剋择讲义》），只作提醒，信的避开即可');
     expect(t).not.toContain('对以后的子女不利');
   });
 });
@@ -152,7 +152,7 @@ describe('其余几条（源码）', () => {
   it('B1-12：没过去的月份不说「剩下的」', () => expect(pick).toMatch(/isGood\(d\) && d\.date < from\) \? `本月剩下的日子没有宜/));
   it('B1-13：浮条月份只写一次', () => {
     expect(pick).not.toMatch(/alm-bar-short/);
-    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">宜\{doLabel\(event\)\}<\/i>/);
+    expect(pick).toMatch(/\{m\}月<i className="alm-bar-what">\{top \? '宜' : ''\}\{doLabel\(event\)\}<\/i>/);
   });
   it('B1-14：跨立春的横幅标出起止日期和节气当天的处理', () => {
     expect(pick).toMatch(/md\(span.from\).*至.*md\(span.to\).*降一等/);
@@ -165,7 +165,7 @@ describe('其余几条（源码）', () => {
   it('B1-17：宜栏不挂「按这件事合看」', () => expect(common).not.toMatch(/tagMany|合看：<b/));
   it('B1-19：套名不夹在书名号里', () => expect(pick).toMatch(/`我家「\$\{jia\.name\}」`/));
   it('B1-20：这页的事不吉也照列；安床不说「为王太太办的事」', () => {
-    expect(common).toMatch(/x !== skip \|\| !!poor\?\.\(x\)/);
+    expect(common).toMatch(/!isSkip\(x\) \|\| !!poor\?\.\(x\)/);
     expect(common).not.toMatch(/为\{host\[0\]\.name\}办的事/);
   });
   it('B1-21：「宜忌和上面一样」不再接「这一行另算」', () => {

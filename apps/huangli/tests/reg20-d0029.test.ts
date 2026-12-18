@@ -174,7 +174,7 @@ describe('L1、L3、L4 重复的说法只说一次', () => {
     const d = day('2027-01', 'dinghun', '2027-01-23', { groom: '戌', bride: '子' });
     const b = d.cautions.filter((c) => /槟榔杀日/.test(c));
     expect(b).toHaveLength(1);
-    expect(b[0]).toMatch(/属鼠的女方的槟榔杀日.*按日子干支（壬寅）也是槟榔杀日/);
+    expect(b[0]).toMatch(/女方（属鼠）的槟榔杀日.*按日子干支（壬寅）也是槟榔杀日/);
   });
 });
 

@@ -31,8 +31,8 @@ export function jieClock(h: { notes?: string[] }) {
 /** 跨节时辰只取交节后的部分，子时到当天 01:00。 */
 export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const clock = jieClock(h);
-  const end = /–(\d+)点$/.exec(h.range);
-  return clock && end ? `${clock.at} 至 ${end[1]}:00` : '交节后的部分';
+  const end = /–(\d+) ?点$/.exec(h.range);
+  return clock && end ? `${clock.at} 至 ${end[1].padStart(2, '0')}:00` : '交节后的部分';
 }
 /** 「巳时（09–11点）」「戌时（19–21点，晚上）」「卯时（05–07点，清早，交节前，按上月）」。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
@@ -46,8 +46,8 @@ export const guSuName = (z: string) => `新娘本命的${'寅巳申亥'.includes
 export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
 /** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
-export const PERIOD: Record<string, string> = { 子: '半夜 11–1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11–1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
-const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '很不宜，避开' };
+export const PERIOD: Record<string, string> = { 子: '半夜 11 点到 1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11 点到 1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
+const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '别用' }; // 通读 C71：「很不宜」不是口语
 
 // 逐条吉凶项 → 短语（按严重程度排，句子里最多说两样）；不出术语（第三轮 C-15：五不遇、相刑、空亡看不懂）
 const BAD: [RegExp, string][] = [
@@ -69,12 +69,16 @@ const BAD: [RegExp, string][] = [
   [/^旬中空亡/, '老说法这个时辰「落空」（旬空），办这件事不太稳妥'],
   // 第六轮 C-07：和《剋择讲义》按新娘生年的「本命孤辰寡宿」分开叫
   [/^(孤辰|寡宿)/, '逢时家孤辰寡宿（按日排，婚嫁忌）'],
+  [/^玉堂时不利泥灶/, '玉堂时，砌灶、修灶不宜'],
+  [/^勾陈时起造安葬/, '勾陈时，盖房、下葬最忌'],
   [/择时断例/, '这件事最忌这个时辰'],
   [/^时刑/, '和这天稍有相犯'],
   [/^时害/, '和这天有些不和'],
   [/^(天罡|河魁)/, '碰上凶神'],
 ];
 const GOOD: [RegExp, string][] = [
+  [/^大殓吉时/, '古书列为入殓吉时'],
+  [/^暗金伏断时/, '正是治白蚁、塞鼠穴用的暗金伏断时'],
   [/^贵人登天门/, '贵人当值'],
   // 「化解」说清化解的是什么（第三轮 C-17）
   [/^你家：合解冲/, '能化解这天冲你家的不利'],
@@ -105,7 +109,8 @@ const phrases = (xs: string[], table: [RegExp, string][], name?: XzName) => {
   return [...new Set(hit.sort((a, b) => a[0] - b[0]).map(([, p]) => p))];
 };
 /** 「和这天相克、和这天稍有相犯」→「和这天相克、稍有相犯」。 */
-const join2 = (ps: string[]) => ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p)).join('、');
+const join2 = (ps: string[]) => ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p))
+  .join(ps.slice(0, 2).some((p) => p.includes('，')) ? '；' : '、'); // 2026-12-17：带逗号的半句用顿号连着读不通
 
 /** 家里人：[称呼, 生年地支]（第六轮 C-02、B-16：时辰和「属牛的家人」相刑，属牛的就是本人，写「你（属牛）」或称呼）。 */
 export type HourPeople = [string, string][];
@@ -146,7 +151,8 @@ export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, 
 export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string, rec = false): string {
   const before = jieTag(h) === '交节前，按上月';
   const bads = join2(phrases(h.bad, BAD, name));
-  const goods = join2(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值'));
+  // 2026-12-18：「逢丈夫出生年的贵人」已说了，不再跟一句「有贵人」
+  const goods = join2(((ps) => ps.some((p) => p.includes('出生年的「贵人」')) ? ps.filter((p) => p !== '有贵人') : ps)(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值')));
   const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
   const dao = h.huang ? '黄道' : '黑道';
   let s: string;
@@ -157,22 +163,24 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     case '吉':
       // 有降等原因的写出来（第四轮 C-05：相害、孤辰降了等，理由却只讲好处）
       // 时刑只提醒、不降等，下面另说
-      s = (h.huang ? `黄道${goods ? `，${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`) + (hourBads(h, name) ? `；但${hourBads(h, name)}，打了折扣` : '');
+      s = (h.huang ? `黄道${goods ? `，${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`) + (hourBads(h, name) ? `；但${hourBads(h, name)}，所以差一点` : '');
       break;
     case '次吉':
-      s = tianmen && bads ? `有贵人当值，本来很好，但${bads}，打了折扣` : h.huang ? `黄道${goods ? `，${goods}` : ''}，但${bads || '古书说法不一'}${bads ? '，打了折扣' : ''}` : `虽是黑道，但${goods || '有吉神照着'}${bads ? `；又${bads}，打了折扣` : ''}`;
+      s = tianmen && bads ? `有贵人当值，本来很好，但${bads}，所以差一点` : h.huang ? `黄道${goods ? `，${goods}` : ''}，但${bads || '古书说法不一'}${bads ? '，所以差一点' : ''}` : `虽是黑道，但${goods || '有吉神照着'}${bads ? `；又${bads}，所以差一点` : ''}`;
       break;
     case '平':
       s = bads && goods ? `${goods}，又${bads}，好坏相抵` : bads ? `${dao}，但${bads}` : goods ? `${dao}，${goods}，但古书说法不一` : before ? '没有特别的吉凶' : '没有特别的吉凶，小事可以';
       break;
     case '凶':
       // 贵人登天门又冲月建（D-0021 第 3 点：冲月建优先）
-      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不宜'}` : bads ? `黑道，又${bads}` : goods ? '黑道，有点好处，但不够' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书说不宜';
+      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不好'}` : bads ? `黑道，又${bads}` : goods ? '黑道，只有小吉，抵不过' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书都说不好';
       break;
     default:
       s = h.huang ? `虽是黄道，但${bads || '古书都说不宜'}` : `黑道${bads ? `，又${bads}` : ''}`;
   }
   // 2026-12-17：交节前已标「交节前不用」，「单看时辰」就只说时辰本身，不再说「还没交节，按上个月算这天不宜」
+  // 跨交节的时辰：结论说的是交节以后那段（「交节前不用；3:40 至 05:00 很不宜」），原因里不再说「还没交节」
+  if (jieTag(h).startsWith('跨交节')) s = s.replace(/[；，、]又?还没交节，按上个月算这天不宜|还没交节，按上个月算这天不宜[；，、]?/g, '');
   if (before && h.bad.some((b) => /^交节前/.test(b))) { const b2 = join2(phrases(h.bad.filter((b) => !/^交节前/.test(b)), BAD, name)); s = `${dao}${goods ? `，${goods}` : ''}${b2 ? `，但${b2}` : ''}`; }
   // 司命黄道入夜不算黄道、按黑道定级（D-0021 第 18 点，C-10）：开头就说清，不说「黑道」免得读成两套
   // 第五轮 C-11、A-37：「司命只管白天」一般人不懂，说成「已入夜，晚上按黑道算」
@@ -187,12 +195,12 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     const mind = mindOf(h, ppl, shop, s);
     // 前半句已说「相犯」的不再说一遍，紧接着说「介意的可避开」，免得接在别的事后面指代不清（第三轮 C-16，u4）
     if (h.notes.some((n) => n.startsWith('时刑注意')) && s.includes('稍有相犯')) s += '，介意的可避开';
-    const parts = [...new Set(also as string[]), ...(mind.length ? [`${[...new Set(mind)].join('、')}，介意的可避开`] : [])];
+    const parts = [...(also.length === 2 ? ['坐车、开车出远门和嫁娶、上任、修造的都避开'] : new Set(also as string[])), ...(mind.length ? [`${[...new Set(mind)].join('、')}，介意的可避开`] : [])];
     if (parts.length) s += `；只是${parts.join('，')}`;
     // 冲太岁只忌大事：结论先说「办小事」，这里说原因，不再「大吉……大事不用」（第三轮 C-16，n3）
     if (bigOnly(h)) s += '；和今年太岁相冲，婚嫁、搬家等大事不用';
   }
-  if (before) return `单看时辰，${s}。`; // 2026-12-17：「交节前不用」已说了为什么，不再「这段仍按上个月算」
+  if (before) return '还算上个月。'; // 2026-12-18：「交节前不用」后面不再夸这个时辰本身，读着前后打架
   return `${rec ? recMind(s) : s}。`;
 }
 /** 推荐里的时辰：「介意的可避开」换成「只作提醒，不影响推荐」（逐时说明、按你挑、日课单推荐栏同一说法）。 */
@@ -211,7 +219,7 @@ const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdic
 export function hourLead(h: ZiliaoHour) {
   const tag = jieTag(h);
   if (tag === '交节前，按上月') return '交节前不用';
-  const when = tag ? `交节前不用，${jieSpan(h)} ` : PERIOD[h.zhi] ?? `${h.zhi}时`;
+  const when = tag ? `交节前不用；${jieSpan(h)} ` : PERIOD[h.zhi] ?? `${h.zhi}时`;
   return `${when}${bigOnly(h) ? '办小事' : ''}${PLAIN[h.verdict] ?? h.verdict}`;
 }
 
@@ -270,7 +278,7 @@ export const windowText = (win: string) => `${2 * ZHI.indexOf(win[0]) - 1}–${2
 /** 交节前的时辰（不进推荐）。 */
 const preJie = (h: H) => !!jieTag(h);
 /** 这件事专门忌的时辰（《选择》择时断例：出行截路、嫁娶上任等旬空、婚嫁孤辰寡宿）：等级不改，只是不进推荐（第五轮 C-05：推荐里写着「对婚姻不利」）。 */
-export const evFlawed = (h: H) => (h.bad ?? []).some((x) => /本事所忌|^(孤辰|寡宿)：婚嫁忌/.test(x));
+export const evFlawed = (h: H) => (h.bad ?? []).some((x) => /本事所忌|择时断例|^(孤辰|寡宿)：婚嫁忌/.test(x)); // 1.38.0 第 10 条：玉堂不利泥灶、勾陈起造安葬等择时断例点名的也不进推荐
 /**
  * 推荐时辰（按你家挑、最好的时辰、分享文字与图、分享链接、出日课排最前的，都是这几个）：本事时段（hourWindow）里的大吉、吉，最多三个；
  * 没有就给时段里的次吉，最多两个（fallback）。时段外的不进推荐，另列「夜里还有」；交节前的不进推荐。
@@ -304,10 +312,11 @@ export function jieSay(hours: H[]): string {
  * 时段里没进推荐、但也能用的（第五轮 C-06：时段内的次吉既不推荐也不列避开，没说为什么）：有大吉、吉时没轮上的次吉，
  * 以及等级不低、但犯这件事专门忌讳（evFlawed）的。给页面另列一行说明，不进分享。
  */
-export function dayOthers<T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { second: T[]; flawed: T[] } {
+export function dayOthers<T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { more: T[]; second: T[]; flawed: T[] } {
   const { hours: best } = bestHours(hours, ban, win);
   const inWin = hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !best.includes(h));
   return {
+    more: orderHours(inWin.filter((h) => /^(大吉|吉)$/.test(h.verdict) && !evFlawed(h)), win), // 推荐只列三个，多出来的大吉、吉也说一声（通读第 52 条）
     second: orderHours(inWin.filter((h) => h.verdict === '次吉' && !evFlawed(h)), win),
     flawed: orderHours(inWin.filter((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && evFlawed(h)), win),
   };

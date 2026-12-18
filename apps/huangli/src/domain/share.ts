@@ -4,7 +4,7 @@
 import { tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
-import { say } from './say';
+import { say, sayLite } from './say';
 import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
@@ -347,8 +347,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     // 第三次回归 t2 新发现 2、3：升降一句已说了的降等原因（归忌、往亡、妨翁姑／父母、刑新人），「要留意」不再说第二遍；短码照带给落地页（落地页没有升降那一句）
     if (saidInTier(c.raw, why)) { if (code) items.push({ code, text: '' }); continue; }
     // 第六轮 E-36：「要留意：归忌：忌回家」两个冒号连着读不顺；认得的写成一句话
-    // 第六轮回归新发现 2：「（填了过世的人的生日会自动算进去）」是给自己看的操作说明，不进分享
-    items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号里的「名目：」不改 */ }); // 第十二轮回归 j1-8：「《剋择讲义》：」的冒号不改逗号
+    items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号里的「名目：」不改 */ }); // 第十二轮回归 j1-8：「《剋择讲义》：」的冒号不改逗号
   }
   // 说不宜的书为什么不宜：开头和落地页照短码写的那句相同（「有 1 部古书说不宜（说可以的更多）」），后面补是哪部、为什么
   if (z?.no.length && isGood(j)) {
@@ -680,7 +679,7 @@ export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => {
   const ev = `${t.ji.join('、')}${t.jiMore ? '等' : ''}`;
   return t.jiNote ? `大事都不宜（${t.jiNote}）${ev ? `；另忌${ev}` : ''}` : ev;
 };
-/** 看病的时辰一句（和详情 alm-qiuyi-lead 同一说法）。 */
+/** 看病的时辰一句（分享文字用；页面上页顶已说）。 */
 export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
 /**
  * 分享末行的钟点说法（fix16 B2-07，r1·x17 多伦多）：收件人多在国内，「当地」不知是哪里——东八区或选了「按北京时间排」写北京时间；
@@ -713,7 +712,7 @@ export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: Z
     t.jiesu ? `节俗：${t.jiesu}` : '',
     `（问卦•黄历；${t.hours && clockSay(leaf.date) ? `${clockSay(leaf.date)}；` : ''}传统民俗参考）`, // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
     more.url ?? BRAND_URL,
-  ].filter(Boolean).join('\n'));
+  ].filter(Boolean).map(sayLite).join('\n'));
 }
 
 /** 这天冲哪个生肖（日支对冲）：婚嫁分享写「属 X 的亲友回避」（第三轮 E-05）。 */
@@ -828,5 +827,5 @@ export function shareText(opts: DayShareOpts): string {
   const clock = shareClock(date, h);
   lines.push(`（问卦•黄历；${clock ? `${clock}；` : ''}传统民俗参考）`); // 第四轮 O-10；fix16 B2-07 写明哪里的钟点
   lines.push(url ?? BRAND_URL);
-  return follow(lines.join('\n')); // 繁体设置下分享文字也是繁体
+  return follow(lines.map(sayLite).join('\n')); // 繁体设置下分享文字也是繁体；2026-12-17：复制出去的文字也去内部话（原来「只作提醒，不影响推荐」「降一等」原样发出）
 }

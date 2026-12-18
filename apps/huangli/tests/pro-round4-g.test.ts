@@ -49,7 +49,7 @@ describe('竖排与纪年（G-15、G-40）、交节（G-20）', () => {
     expect(minguo('2027-03-06')).toBe('民国一一六年');
   });
   it('交节日客户单提醒；时辰没定的不再叫人定在交节以后（第五轮 G-41）', () => {
-    expect(jieClient('2027-01-05')).toMatch(/^这天北京时间22时1\d分交小寒，交节前后的时辰按不同的月份算$/);
+    expect(jieClient('2027-01-05')).toBe(''); // 四柱那行已写交节前后各是哪个月
     expect(cnNums(jieClient('2027-01-05', '辰时'))).toMatch(/^这天北京时间二十二时十\S?分交小寒$/);
     expect(jieClient('2027-01-05', '辰时')).not.toContain('时辰请');
     expect(jieClient('2027-01-06')).toBe('');

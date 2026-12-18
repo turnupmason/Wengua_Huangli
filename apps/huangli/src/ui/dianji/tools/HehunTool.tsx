@@ -215,7 +215,7 @@ export default function HehunTool() {
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
         <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
         <BadTime t={form.ft} />
-        <BirthPlace who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
+        <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
         <details className="alm-elders pro-wide" open={eldersOpen}>
           <summary>{tidy("家里长辈的情况（选填）")}</summary>
@@ -244,7 +244,7 @@ export default function HehunTool() {
           const good = res.level === '上等' || res.level === '中上';
           const item = (m: string) => res.items.find((i) => i.method === m);
           // 2026-12-16：大字只说结论，语气平和；不合的不说「不合」，说以两人相处为重
-          const head = good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${married ? '' : '，宜婚'}` : '几种合婚法说法不一，以两人相处为重';
+          const head = good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${married ? '' : '，宜婚'}` : '几种合婚法说法不一，两人处得来最要紧';
           const row = (label: string, m: string, say?: (s: string) => string): [ReactNode, ReactNode] | null => {
             const it = item(m);
             if (!it) return null;
@@ -295,11 +295,11 @@ export default function HehunTool() {
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
             : !f ? '按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看'
             : f.days.length ? '按两人的生肖一天天细看，最近的上吉、次吉日子：'
-            : `往后三年一天天细看，没有上吉、次吉的日子：婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是最近几天「平」的日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
+            : `往后三年一天天细看，没有上吉、次吉的日子：婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (list[0]?.date ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
             <section className="dj-plan">
-              <h3 className="dj-h">{married ? '按老法推的婚期' : '宜婚的日子'}</h3>
+              {!married && <h3 className="dj-h">宜婚的日子</h3> /* 已婚时外面折叠的标题已说「按老法推的婚期」 */}
               {planHead && <p className="dj-lead" role="status">{tidy(planHead)}</p>}
               {shown.length > 0 && <div hidden={checking}><TagTable caption="宜婚的日子" rows={shown} /></div>}
               {failed && <p className="dj-lead" role="alert">婚期未能核对，分享时不列婚期。<button type="button" onClick={() => { setFound(undefined); setAttempt((k) => k + 1); setShared(''); }}>重新核对</button></p>}
@@ -322,7 +322,7 @@ export default function HehunTool() {
             <Todo
               items={[
                 ...(married ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
-                ...(incompleteBirth(res) ? [tidy(incompleteBirth(res))] : []),
+                // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 tidy('想看得更细，请懂行的先生看两人完整的八字，看各自最需要哪种五行。'),
               ]}
             />
@@ -343,31 +343,30 @@ export default function HehunTool() {
                     <p>{tidy(it.text)}</p>
                     {jie && <p>{tidy(jie)}</p>}
                     {it.more && <p>{tidy(it.more)}</p>}
-                    <p className="dj-by">{tidy(`这是什么方法：${it.about}`)}</p>
+                    <p className="pro-why">{tidy(`这是什么方法：${it.about}`)}</p>
                     {it.src !== '《八字合婚》' && <small className="dj-src">{tidy(["出处：", it.src])}</small> /* 2026-12-17：只出自本书的不逐项写，页底统一列 */}
                   </div>
                 );
               })}
             </More>
             <More title="两人五行各有几个">
-              <p>{tidy(`每个字各算一次：填了时刻的合计 8 个字，没填的合计 6 个字。一方没有、另一方有的五行，旧书叫「互补」。`)}</p>
+              <p>{tidy(`一方没有、另一方有的五行，旧书叫「互补」。`)}</p>
               <p className="qm-wx is-who">{tidy([<b>男方</b>, WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)])}</p>
               <p className="qm-wx is-who">{tidy([<b>女方</b>, WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)])}</p>
               <p>{tidy(res.hubu.text)}</p>
             </More>
-            <More title={married ? '按老法推的婚期（已经结婚的看看就好）' : '更多日子，和书里的月份'}>
+            <More title={married ? '按老法推的婚期' : '更多日子，和书里的月份'}>
               {married && plan}
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
               {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
-              {p.avoidMonths && <><h4 className="dj-h4">每年要避开的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利；按节气算，立春起是正月）"])}</p></>}
-              <p>{tidy('大利月是老书按女方生肖挑的月份。挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。上面列的日子是都看过的。')}</p>
+              {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
+              <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <h4 className="dj-h4">{it.method}</h4>
                   <p>{tidy(it.text)}</p>
-                  {it.src !== '《八字合婚》' && <small className="dj-src">{tidy(["出处：", it.src])}</small>}
                 </div>
               ))}
             </More>

@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.37.0',
+  version: '1.39.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -698,13 +698,13 @@ export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一�
  * yearWide：整年一样的（送亲的人避属某某），婚嫁页顶上说一次，不逐日重复。
  */
 export const tipOnly = (c: string) => /只提醒|只附注|只说明|不另加分|只作资料|等级不变/.test(c) && !/降一等|降了一等|不能用|不取用|判凶|封顶/.test(c);
-export const yearWide = (c: string) => /^送亲的人：/.test(c);
+export const yearWide = (c: string) => /^送亲的人：|^不动工只提醒：/.test(c); // 1.38.0 第 16 条：坐向整年的五黄、岁破、三煞（搬家、安床、安灶只提醒，D-0016）不每天叠
 /**
  * 1.34.0（D-0031，R-YXJ-1X0-001）：「只提醒」的旧书讲究放进结论——J 说忌（同级排后，同一天两条以上降一等）、G 说吉（同级排前）、
  * S 纯说明（排法两说、资料、照习俗办不必另挑；不进结论，页顶说一次）。null：不是只提醒的那一类。
  * 已由别的规则排前排后的（「排在前面／后面」）不再算。
  */
-const TIP_SHUO = /只说明|只作资料|没法按年月算|不必另挑|不另加分|只取各段起讫/;
+const TIP_SHUO = /只说明|只作资料|没法按年月算|不必另挑|不另加分|只取各段起讫|^两说：/; // 1.38.0 第 16 条：排法两说是纯说明（D-0031）
 const TIP_GOOD = /日干旺相|天干当令|监造二十二吉|天喜日|藏神合朔|生肖三合|生肖六合|六仪日|成局|种瓜宜戊辰|通泉日|不论朝向都好|天牛不守坟/;
 export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
   // 冲家人本命、冲房子坐向是「我家」那一层的事，各有裁决（D-0012 W3、D-0021 第 11 点、D-0023 第 5、6 点：只提醒），不当旧书讲究叠加

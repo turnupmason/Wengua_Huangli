@@ -158,8 +158,8 @@ describe('E-12～E-22 推算、起名', () => {
     expect(l.text).toMatch(/^旧时的应验说法，不必当真：/);
   });
   it('E-17b：立春前的日子，年份一栏说清还算上一年', () => {
-    expect(spanOf('2027-01-14', '').年).toBe('那一年（还没到立春，算 2026 年）');
-    expect(spanOf('2027-03-01', '').年).toBe('那一年（2027 年）');
+    expect(spanOf('2027-01-14', '').年).toBe('那一年（还没到立春，算2026年）');
+    expect(spanOf('2027-03-01', '').年).toBe('那一年（2027年）');
   });
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = src('src/ui/dianji/Tools.tsx');
@@ -222,7 +222,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('../../site/huangli/index.html')).toContain(PAY_NOTE); // App 开通卡与介绍页同一句
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
-    expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上.*分别导出备份，再到新设备导入/);
+    expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上，换设备前先各自导出备份/);
   });
   it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));

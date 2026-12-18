@@ -69,7 +69,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 /* 「我家」资料卡（1.15.0 相主扶山） */
 .alm-jia { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-jia summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--mo); }
-.alm-jia summary span { color: var(--mo-2); font-size: var(--fs-sm); }
+.alm-jia summary span:not(.alm-nw) { color: var(--mo-2); font-size: var(--fs-sm); }
 .alm-jia-empty { color: var(--mo-3, var(--mo-2)); }
 .alm-jia.is-need { border-color: var(--zhu, var(--xiong)); }
 .alm-jia summary .alm-jia-must { color: var(--zhu, var(--xiong)); font-weight: 600; }
@@ -241,12 +241,12 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .is-best button { background: var(--ji-bg); }
 .is-worst button { background: var(--xiong-bg); }
 .alm-rank-row button b { font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
-.alm-rank-row button span { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
+.alm-rank-row button span:not(.alm-nw) { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
 .alm-rank-behind { font-size: var(--fs-md); color: var(--mo-2); }
 .alm-rank-behind summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-size: var(--fs-sm); font-weight: 600; }
 .alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.alm-rank-behind li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; line-height: 1.6; }
-.alm-rank-behind b { font-weight: 600; color: var(--mo); white-space: nowrap; }
+.alm-rank-behind li { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 8px; line-height: 1.6; } /* 几个日子并列时日期栏最多占一半不到，在「、」后折行，右栏理由不被挤成 0 宽 */
+.alm-rank-behind b { font-weight: 600; color: var(--mo); }
 .alm-rank-rule { font-size: var(--fs-sm); color: var(--mo-3); }
 .alm-rank-rule summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; }
 .alm-rank-rule ul { margin: 0; padding-left: 20px; line-height: 1.65; }

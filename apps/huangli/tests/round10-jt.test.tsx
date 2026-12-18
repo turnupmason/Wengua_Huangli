@@ -127,8 +127,8 @@ describe('A-04、新发现 3（rH）：出远门一行', () => {
 describe('H-01、H-26', () => {
   it('H-01：免费版冲不冲一行的会员提示缩成行内一句', async () => {
     const r = await page('2026-12-22', { free: true, jia: { name: '我们家', birth: '1987-06-12', nvBirth: '1996-08-09', pregnant: true, shan: '子', kids: [{ name: '小宝', birth: '2014-07-01' }] } });
-    expect(T(r, '.leaf-chong-top')).toMatch(/（为什么是会员内容 ›）/);
-    expect(T(r, '.leaf-chong-top')).not.toMatch(/另算的宜忌和时辰，是会员内容/);
+    expect(T(r, '.leaf-chong-top')).toMatch(/（为什么？会员可看 ›）/);
+    expect(T(r, '.leaf-chong-top')).not.toMatch(/另算的宜忌和时辰，会员可看/);
   });
   it('H-26：有满月前后的宝宝，「宝宝满月」是这一排第一个', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-05-02', nvBirth: '1992-08-09', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-11-29' }] } });

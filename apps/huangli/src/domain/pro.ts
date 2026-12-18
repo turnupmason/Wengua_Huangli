@@ -748,7 +748,7 @@ export function jieClient(date: string, hour = ''): string {
   const head = `这天${jieClock(jq.getSolar())}交${jq.getName()}`;
   const jm = jieMinOf(date, jq.getSolar()); // 海外按当地钟点（第二次回归 O-02）
   if (jm < 0 || jm >= 1440) return head; // 海外当地整天都在交节以后（以前），不说「交节前后按不同的月份」
-  if (!hour.trim()) return `${head}，交节前后的时辰按不同的月份算`;
+  if (!hour.trim()) return ''; // 2026-12-18：时辰没定的，四柱那行已写「X时交Y以后为Z月」，不再说第二遍
   const { zhi, hm } = proTime(hour) ?? {};
   const i = zhi ? ZHI.indexOf(zhi) : -1;
   // 子时这一天的从前一天 23 点起，交节在 0–1 点之间才算跨
@@ -1113,7 +1113,7 @@ export function hourSpan(zhi: string, range: string, date?: string): { span: str
     return { span: `${p.getUTCMonth() + 1}月${p.getUTCDate()}日23点到${d.getUTCMonth() + 1}月${d.getUTCDate()}日1点`, night: true };
   }
   if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
-  return { span: range.replace(/^0/, '').replace(/–0/, '–'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
+  return { span: range.replace(/^0/, '').replace(/–0/, '–').replace(/(\d)点/, '$1 点'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
 }
 
 // ---------------------------------------------------------------- 本机存储
@@ -1402,7 +1402,7 @@ export function yearXzLine(raw: string[], place: string): string {
 /** 「年克山家」「阴府太岁」那一句提醒只说这天真碰上的（第七轮 k12：店只逢阴府太岁，却也说年克山家）。raw：服务器 xz.veto、xz.minor 原文。 */
 export const softYearNote = (note: string, raw: string[]) => {
   // 第七轮 R15（w6）：这一年本身犯岁破、三煞（整年不宜）的，「只降一等，不像岁破、三煞那样整年不宜」读着矛盾，不说
-  if (/各书说法不一，也有化解的办法，所以只降一等，不像岁破、三煞/.test(note) && raw.some((x) => /今年逢(岁破|坐三煞|三煞)/.test(x))) return '';
+  if (/各书说法不一，也能化解，不像岁破、三煞/.test(note) && raw.some((x) => /今年逢(岁破|坐三煞|三煞)/.test(x))) return '';
   const hit = [raw.some((x) => /年克山家/.test(x)) && '「年克山家」', raw.some((x) => /阴府/.test(x)) && '「阴府太岁」'].filter(Boolean).join('');
   return hit ? note.replace(/^「年克山家」「阴府太岁」各书说法不一/, `${hit}各书说法不一`) : note;
 };

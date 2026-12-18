@@ -80,7 +80,7 @@ export default function AnzaoTool() {
             {ZX.map((s) => <option key={s} value={s}>大门朝{menXiang(s).dir}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('nv')}><label>女主人出生年份（可空）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如 1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label>女主人出生年份（可空）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
         <Bad at={at('year')}><label>哪一年安灶<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
@@ -98,7 +98,8 @@ export default function AnzaoTool() {
           const goodG = gongs(goodOnly);
           // 一句话结论只列短的一边：宜放的方位，或其余要避开的方位（含两说的）
           const avoidG = GONG8.map(([n]) => n).filter((n) => n && !goodG.includes(n));
-          const sayGood = goodG.join('、').length <= avoidG.join('、').length;
+          // 通读 A56：标题只说宜放哪几方（「避开西」会盖住西边偏南那格宜安灶）；灶口和灶位用分号隔开
+          const sayGood = goodG.length > 0;
           const kou = res.yang ? '西' : '南';
           const upcoming = z ? z.chongDays.filter((d) => d >= nowParts().date).slice(0, 3) : [];
           return (
@@ -106,13 +107,13 @@ export default function AnzaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone="ji"
-                head={sayGood ? `灶口朝${kou}，宜放${goodG.join('、')}` : `灶口朝${kou}，避开${avoidG.join('、')}`}
+                head={sayGood ? `灶口朝${kou}；灶宜放在${goodG.join('、')}` : `灶口朝${kou}；${avoidG.join('、')}大多不宜，细看下面的图`}
                 say={tidy(`说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。`)}
                 rows={[
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究；", <span className="alm-nw">{res.year + 1}年</span>, "朝", res.yang ? '南' : '西'])}</small></>],
-                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("图上标「不宜」「两说」的格子")}</small></>] : ['宜放的方位', <>{nw(goodG)}<small>{tidy("图上标「宜安灶」的格子")}</small></>],
+                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的格子另有宜有忌，以图为准")}</small></>] : ['宜放的方位', <>{nw(goodG)}</>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
-                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}`)}</small></> : <>没填女主人出生年<small>{tidy("填上就能看哪些日子安灶要避开")}</small></>],
+                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}。另外${TAIWEI.join('、')}这五种日子，两部书也说不宜安灶`)}</small></> : <>{`${TAIWEI.join('、')}`}<small>{tidy("这五种日子两部书都说不宜安灶；填上女主人出生年，还能看哪些日子要避开")}</small></>],
                 ]}
               />
               <Todo
@@ -135,24 +136,26 @@ export default function AnzaoTool() {
                   }}
                 />
                 <ul className="fz-key k3">
-                  <li>{tidy([<Tag tone="ji">宜安灶</Tag>, "灶放在这里好"])}</li>
-                  <li>{tidy([<Tag tone="xiong">不宜</Tag>, "灶不放这里"])}</li>
-                  {ring.length > goodOnly.length + badOnly.length && <li>{tidy([<Tag tone="ping">两说</Tag>, "吉、凶两种说法都有，避开更稳妥"])}</li>}
+                  <li><Tag tone="ji">宜安灶</Tag>{tidy("灶放在这里好")}</li>
+                  <li><Tag tone="xiong">不宜</Tag>{tidy("灶不放这里")}</li>
+                  {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag>{tidy("吉、凶两种说法都有，避开更稳妥")}</li>}
                 </ul>
               </section>
               <More title="灶口为什么朝这边">
-                <p>{tidy(`老书按年份分：子、寅、辰、午、申、戌年灶口朝西、灶背靠东，其余年份灶口朝南、灶背靠北。${ran.year}年是${res.yearGz}年，所以朝${kou}。另一部书说灶口朝西南也好。`)}</p>
+                <p>{tidy(`老书按年份分：子、寅、辰、午、申、戌年灶口朝西、灶背靠东，其余年份灶口朝南、灶背靠北。${ran.year}年是${res.yearGz}年，所以朝${kou}。也有书说灶口朝西南也好。`)}</p>
               </More>
               {z && (
                 <More title="为什么避开这几天（女主人）">
                   <p>{tidy(`古书说灶以女主人（管做饭的人）为主。女主人${z.gz}年生，属${ANIMALS[ZHI.indexOf(z.gz[1])]}。`)}</p>
                   <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。${ran.year}年的${z.chong}日：${z.chongDays.map(cn).join('、')}。`)}</p>
                   <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${z.zhiChong}时（${ZHI_HOUR[z.zhiChong]}）。`)}</p>
-                  <p>{tidy(`《造命宗镜集》：逢${z.lu}日、${z.lu}时（${ZHI_HOUR[z.lu]}）安灶好。两部书都说作灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
+                  {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
+                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${z.lu}时（${ZHI_HOUR[z.lu]}）安灶好，挑日子时可以优先。`)}</p>
+                  <p>{tidy(`两部书都说作灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}
               <More title="厕所、储物间、水井放哪（老说法）">
-                <p>{tidy(`也是站在房子正中看：厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
+                <p>{tidy(`厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
               </More>
               <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。仅作文化参考。')}</Basis>
             </>

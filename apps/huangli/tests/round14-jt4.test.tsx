@@ -177,13 +177,13 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       expect(T(r, '.leaf-hours')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
-      expect(T(r, '.zl-say')).toContain('交节前不用，22:10 至 23:00 很好');
+      expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
       expect(T(r, '.zl-say')).not.toContain('夜里 9–11 点很好');
       r.unmount();
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
     expect(T(p, '.alm-state')).toContain('22时10分以后能用');
-    expect(T(p, '.alm-hours .zl-cap')).toContain('一天分十二个时辰，每个两小时。先挑好日子，再在这天里挑几点办。');
+    expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
     p.unmount();
@@ -245,8 +245,9 @@ describe('J5：冲你一重一轻——同一页同一说法', () => {
       const foot = T(r, '.leaf-foot').split('什么意思')[0]; // 冲煞一栏本身（「什么意思」里是通用解释）
       expect(T(r)).not.toMatch(/办大事宜谨慎|同属相/);
       // 冲煞一栏「天干相克、地支相冲，正冲」⇔ 顶上「正冲……古书说最要避开」；「属相相冲，不是正冲」⇔ 顶上「不是正冲，当天留意即可」
-      expect(/地支相冲，正冲/.test(foot)).toBe(/正冲[^：]*：(古书说最要避开|\S+不主事，留意即可)/.test(top)); // fix16 A04：不主事的正冲只作提醒
-      expect(/不是正冲，当天留意即可/.test(foot)).toBe(/不是正冲，当天留意即可/.test(top));
+      // 2026-12-17：顶上已说冲谁、正不正冲，冲煞一栏只写冲什么、煞哪方，不再重复
+      expect(top).toMatch(/冲/);
+      expect(foot).not.toMatch(/正冲|当天留意即可/);
       r.unmount();
     }, 30000);
   }
@@ -266,7 +267,7 @@ describe('J6：今日「好时辰」按我家去掉冲主事人的时辰（和�
       const top = T(r, '.leaf-hours');
       expect(top).not.toMatch(new RegExp(`（[^）]*${zhi}[^）]*时）`));
       if (todayZiliao(d).hours.some((h) => h.zhi === zhi && h.verdict === '大吉')) expect(top).toContain(`${zhi}时冲`);
-      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时，冲`)) // 2026-12-16 小白通读：先写几点，「13–15点（未时，冲丈夫）」;
+      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时，冲`)) // 2026-12-16 小白通读：先写几点，「13–15 点（未时，冲丈夫）」;
       const share = await shareOf(r);
       expect(share.split('\n').find((l) => l.startsWith('好时辰')) ?? '').not.toContain(`${zhi}时`);
       r.unmount();
@@ -359,20 +360,20 @@ describe('分享文字直接调：月忌、交节日的小事那半句和今日�
 describe('主会话补充（第七轮 x10）', () => {
   it('J1：月忌又逢天赦 2027-04-29（x10）：常看签约次吉，总评、忌栏不一刀「大事别办」，选日子签约同一句', async () => {
     const r = await today('2027-04-29', { jia: X10 });
-    // 1.34.0（D-0031）：这天搬家另有几条说忌的旧书讲究，次吉降成平，「仍可办」只剩签约
+    // 1.38.0（R-YXJ-2B0-001 第 16 条）：坐向整年的「不动工只提醒」不再每天叠成降等，这天搬家只剩一条天贼说忌，回到次吉
     expect(T(r, '.today-hero')).toMatch(/签约次吉/);
-    expect(T(r, '.today-hero')).toMatch(/搬家平/);
+    expect(T(r, '.today-hero')).toMatch(/搬家次吉/);
     // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
     // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
     // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
-    expect(T(r, '.leaf-sum')).toContain('签约这天仍可办');
+    expect(T(r, '.leaf-sum')).toContain('签约这天还能办');
     expect(T(r, '.leaf-sum')).not.toContain('大事别办');
-    expect(T(r, '.leaf-ji-note')).toContain('仍可办');
+    expect(T(r, '.leaf-ji-note')).toContain('还能办');
     r.unmount();
     // 1.29.0：这天开业另逢《剋择讲义》的忌已不宜，选日子这一句改看同一天次吉的搬家
     const p = await pick('qiyue', '2027-04-29', { jia: X10 }); // 1.34.0（D-0031）：搬家这天成平，改看同一天次吉的签约
     expect(T(p, '.alm-verdict-head')).toMatch(/次吉/);
-    expect(T(p, '.leaf-sum')).toContain('仍可办');
+    expect(T(p, '.leaf-sum')).toContain('还能办');
     expect(T(p, '.leaf-ji-note')).not.toMatch(/古书说大事都不宜/);
     p.unmount();
   }, 60000);
@@ -497,13 +498,13 @@ describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——
     expect(v).toMatch(/次吉/); // 第七轮 k10 复现：和姐姐三合升到次吉
     {
       expect(T(p, '.leaf-sum') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
-      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*仍可办/);
+      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
     }
     p.unmount();
     const r = await today('2027-01-21', { jia: JIE });
     const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('签约'))!.textContent!;
     expect(chip).toMatch(/吉$/);
-    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*仍可办/);
+    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
     r.unmount();
   }, 60000);
 });

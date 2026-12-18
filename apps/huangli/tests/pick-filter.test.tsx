@@ -128,7 +128,7 @@ it('周末筛选的时段例外不带工作日', async () => {
 it('剃胎头没有宝宝生日时，在首选日期旁说明未按生日筛选', async () => {
   const { node } = setup('titai', null);
   await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: 8000 });
-  expect(node('.alm-calnote')?.textContent).toContain('未按宝宝生日筛选');
+  expect(node('.alm-calnote')?.textContent).toContain('还没填宝宝生日');
 });
 
 it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {
@@ -171,15 +171,18 @@ it.each([
 it('开业好日子与通用日评不同，先明确开业以专项结果为准', async () => {
   const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
-    .toContain('选「开业开张」的日子，以上面的「次吉」为准。通用日评：不算吉日'), { timeout: 8000 });
+    .toContain('通用说法：不算吉日'), { timeout: 8000 });
   expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('次吉');
-  expect(node('.alm-side .leaf-sum small b .alm-nw')?.textContent).toBe('「次吉」为准。'); // 链接、等级后只剩两个字：连同前面一起不拆
+  // 2026-12-17 第七批：不再「以上面的「次吉」为准」绕一遍，通用说法后补半句
+  expect(node('.alm-side .leaf-sum small')?.textContent).toContain('这是不论办什么事的说法，不影响「开业开张」。');
+  expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/为准/);
 }, 15000);
 
 it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {
   const { node } = setup('kaiye', '2027-01-23', false, '2027-01', undefined, 'America/Denver');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
-    .toContain('下表只列通用宜忌，未列出的事项也有单独判断。「开业开张」以上面的「凶」为准。'), { timeout: 8000 });
+    .toMatch(/对「开业开张」来说：凶/), { timeout: 8000 });
+  expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/下表只列|为准/); // 2026-12-17 第七批：第一句已说凶，不再绕
   expect(node('.pick-wide-hint')?.textContent).toContain('右侧');
 }, 15000);
 

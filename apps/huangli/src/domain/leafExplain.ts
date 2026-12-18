@@ -39,7 +39,7 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const fold = year ? '；立春前出生的算上一年' : '';
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
   return dayGz
-    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲${fold}；其余属${animal}的只是属相相冲，不是正冲，当天留意即可。${sha2}`
+    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲；其余属${animal}的只是属相相冲，不是正冲，当天留意即可。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`
     : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历 ${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
 }
 const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
@@ -76,14 +76,14 @@ export function explainZibai(zibai: string): string {
   const star = zibai.match(/[一二三四五六七八九][白黑碧绿黄赤紫]/)?.[0] ?? '';
   const good = ['一白', '六白', '八白', '九紫'].includes(star);
   const bad = ['二黑', '三碧', '五黄', '七赤'].includes(star);
-  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，四绿为平，二黑、三碧、五黄、七赤为凶。这天${good ? '值吉星' : bad ? '值凶星，诸事宜收敛' : '值平常之星'}。`;
+  return `九颗星轮流值日，这天轮到「${star}」。按日家紫白的说法，一白、六白、八白、九紫为吉，四绿为平，二黑、三碧、五黄、七赤为凶。这天${good ? '值吉星' : bad ? '值凶星，大事少办' : '值平星'}。`;
 }
 
 /** 旺相：日干五行在当月的强弱（旺、相、休、囚、死）。 */
 const STATE: Record<string, string> = {
   旺: '正当令，力量最强',
   相: '得到当月之气的生扶，力量较强',
-  休: '把力量泄给当月之气，处在休息、退下的状态',
+  休: '力量泄给了当月，弱下来，处在「休」',
   囚: '去克当月之气，反被困住，力量较弱',
   死: '被当月之气所克，力量最弱',
 };

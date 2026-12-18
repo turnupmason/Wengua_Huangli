@@ -92,11 +92,11 @@ export default function YingqinTool() {
                 ]}
               />
               <More title="这些方向是怎么定的（书上的说法）">
-                <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季（立春起算春季）。`)}</p>
+                <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>
                 <p>{tidy(`《诹吉便览》把属相分四组，属${shu}在「${res.group}」这一组，上轿、下轿都面向${res.jiao}，意思是背着本命的方向。现在坐车接亲，照同一个方向就是。书上又说：这一方若正碰上五鬼、死门这类不好的方位，改为面向喜神方也可以；婚期这天喜神在${res.xishen}。`)}</p>
                 <h4>婚床</h4>
-                <p>{tidy(`书上写「床坐${res.chuang.zuo}向${res.chuang.xiang}」，放在${res.chuang.rooms}。「坐」是床头靠的一边，「向」是床尾朝的一边；「堂房」是旧式院落的正房，「南房」「东房」「西房」是院子南、东、西三面的屋子。`)}</p>
+                <p>{tidy(`书上写「床坐${res.chuang.zuo}向${res.chuang.xiang}」，放在${res.chuang.rooms}。「坐」是床头靠的一边，「向」是床尾朝的一边；${/堂房/.test(res.chuang.rooms) ? '「堂房」是旧式院落的正房' : ''}${/堂房/.test(res.chuang.rooms) && /[南东西]房/.test(res.chuang.rooms) ? '，' : ''}${(res.chuang.rooms.match(/[南东西]房/g) ?? []).map((r: string) => `「${r}」是院子${r[0]}面的屋子`).join('，')}。`)}</p>
                 <h4>迎亲路上（太白）</h4>
                 <p>{tidy(tb.a === tb.b
                   ? `太白是按农历日子轮方位的神煞（不是金星），婚期这天在${tb.a}，《诹吉便览》《协纪辨方书》说迎亲不宜迎着这一方走。`

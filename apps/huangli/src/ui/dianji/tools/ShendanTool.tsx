@@ -129,8 +129,7 @@ export default function ShendanTool() {
                   <Todo
                     items={[
                       x.shen.length ? '想去庙里上香的，就这天去；各地庙会的日子不全一样，以当地庙里为准。' : '想上香、吃素，最常见的是每月初一、十五。',
-                      x.zhai ? '吃素的朋友，这天吃一天素。' : '想提前准备，看下面接下来的日子。',
-                      '想知道某位神的生日，点上面「常查的神」里的名字，再点「查一查」。',
+                      x.zhai ? '吃素的朋友，这天吃一天素。' : '',
                     ]}
                   />
                   {res.next.length > 0 && (
@@ -139,7 +138,7 @@ export default function ShendanTool() {
                       <TagTable caption="接下来的神佛生日和斋日" rows={res.next.map((d) => ({
                         tone: d.shen.length ? 'ji' : 'ping',
                         tag: d.shen.length ? '神诞' : '斋日',
-                        main: `${cn(d.date)} · ${lunarSay(d.lunar).replace('农历', '')}`,
+                        main: `${cn(d.date)}，${lunarSay(d.lunar)}`,
                         sub: tidy(d.shen.length ? `${shortNames(d)}${d.zhai ? '；也是斋日' : ''}` : '吃素的日子'),
                       }))} />
                     </section>
@@ -219,7 +218,7 @@ export default function ShendanTool() {
                       <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
                     ] as [ReactNode, ReactNode])}
                   />
-                  <Todo items={['把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。', '想看别的年份，改「日期」选那一年里的任一天，再点「查一查」。']} />
+                  <Todo items={['把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
                   {res.hits.length > 5 && (
                     <More title={`其余 ${res.hits.length - 5} 个日子`}>
                       <ul className="dj-list">
