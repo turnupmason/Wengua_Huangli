@@ -13,7 +13,7 @@ import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
 import './pick.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { tipKind, tipSay, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, RULESET, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { guiyueDay, tipKind, tipSay, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, RULESET, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqi';
@@ -21,14 +21,14 @@ import { babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, spouseWay, f
 import { afterLabel, bannedHours, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX, dayImageFile, shareImageContent } from '../domain/shareImage';
 import { kzShort, upOff, xphLine, wgFreeLine, softJi, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, hunLax, aotouTitou, jiaMove, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat, xzOwners } from '../domain/plain';
-import { oneBook, KID_SPAN, bestWhy, compareWith, wgSay, dayTags, kidOrder, lateHead, rankMonth } from '../domain/rank';
-import { dueNear, taishenHeed, taishenPrefer } from '../domain/taishen';
+import { oneBook, KID_SPAN, bestWhy, compareWith, wgSay, dayTags, kidOrder, lateHead, partnerPrefer, rankMonth } from '../domain/rank';
+import { dueNear, pregnantOn, taishenHeed, taishenPrefer, youshenPreg } from '../domain/taishen';
 import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, fetchOften, fetchTeaser, fetchYear, fetchZiliao, signLink, verifyLink, type EventAnswer, type OftenAnswer, type Teaser, type YearAnswer } from '../services/api';
 import type { EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import { TRIAL_NOTE, fxRegion } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
-import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
+import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { AlmanacLeaf, AlmanacLock, FoldEnd, chongSayEv, CHUXING_LEAD, EventPicker, FIXED_BAD, chongSay, partnerSay, spouseChong, FIXED_DAY, HourClock, HourList, RankCard, urgentRank, TzDiffNote, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { plainCaution, plainLine, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { localMonthCells } from '../domain/offlineMonth';
@@ -406,7 +406,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const manyueLater0 = (manyueFrom ?? bairiFrom) && (manyueFrom ?? bairiFrom)!.slice(0, 7) > month ? manyueFrom ?? bairiFrom : null;
   // 免费用户：本月有几天、最好那一天的日期与等级（第三轮 D-03），理由与时辰留给会员；按「我家」算，和会员同一套（第三轮 D-01）
   // 第七轮 C12：家有孕妇时安床按胎神排后（和会员最吉同一挑法），并带胎神那一句
-  const preg = !!jia.pregnant && ['anchuang', 'anzao', 'banjia'].includes(event);
+  const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(event); // 第八轮 R4-2：整月都过了预产期的不按孕妇（shortcut：预产期所在那个月仍整月按孕妇预告，要按天分得服务器收预产期）
   const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? 'p' : ''}` : null;
   const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, from, couple, zhu, preg));
   const teaserData = teaser.dataKey === teaserKey ? teaser.data : null;
@@ -482,10 +482,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const kaishi = useRemote(event === 'kaiye' && /-0[123]$/.test(month) ? `kaishi:${month}` : null, () => import('../domain/lunarManyue').then((x) => x.hasKaishi(month))).data === true;
   // 1.27.0（D-0023 第 10 点）：家有孕妇，这个月胎神在床的，安床同一等级里排后、不当最吉
   // 1.28.0（D-0024 第 7、13 点）：日胎神正在床的那天安床同级排后；胎神在灶的月份安灶同安床
-  const taiPrefer = (event === 'anchuang' || event === 'anzao') && jia.pregnant ? taishenPrefer(event) : undefined;
+  const taiPrefer = (event === 'anchuang' || event === 'anzao') && jia.pregnant ? taishenPrefer(event, jiaDue(jia)) : undefined; // 第八轮 R4-2：过了预产期的日子不按孕妇排
   const partnerOf = (gz: string) => (event === 'kaiye' || (event === 'qiyue' && placeName) ? chongPartners(jia, `?${chongZhi(gz)}`, placeName, gz) : []); // fix16 B1-01：带上日柱，正冲（天克地冲）和结论同一判法
-  // D-0035 F10（B）：正冲合伙人的日子同级排后，有别的同级日子时不当本月最好（等级不变）
-  const ptPrefer = (event === 'kaiye' || event === 'qiyue') && !taiPrefer && ahead.some((d) => partnerOf(d.ganzhi).some((p) => p.zheng)) ? { of: (d: Judged) => (partnerOf(d.ganzhi).some((p) => p.zheng) ? 0 : 1), loss: '这天正冲合伙人，同级排在后面' } : undefined;
+  // D-0035 F10（B）：正冲合伙人的日子同级排后，有别的同级日子时不当本月最好（等级不变）；收尾接线组：用 rank.ts partnerPrefer，排后的理由点名是哪位合伙人
+  const ptZheng = [...new Map(ahead.flatMap((d) => partnerOf(d.ganzhi).filter((p) => p.zheng)).map((p) => [`${p.name}${p.gz}`, partnerPrefer(p.name, p.gz)])).values()];
+  const ptPrefer = (event === 'kaiye' || event === 'qiyue') && !taiPrefer && ptZheng.length ? (ptZheng.length === 1 ? ptZheng[0] : { of: (d: Judged) => Math.min(...ptZheng.map((p) => p.of(d))), loss: (d: Judged) => (ptZheng.find((p) => !p.of(d)) ?? ptZheng[0]).loss as string }) : undefined;
   // 第六轮 A-33（D-0023 第 2 点）：这件事的时段里没有能用的时辰的，不算「可以考虑」
   const allGood = kidRank ? kidOrder(ahead, kidFrom!) : ahead.filter((d) => isGood(d) && !noHourDay(d)).sort(urgent ? (a, b) => (a.date < b.date ? -1 : 1) : compareWith(ptPrefer ?? taiPrefer));
   // 只看周末（第四轮 F-31：本月列表也能筛，与全年列表同一个开关）
@@ -962,7 +963,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     // fix16 B1-05：刑破害一天只说一处——选中的那天在下面详情说，最吉卡不再说
     xph(d).length && d.date !== selected ? xphLine(xph(d)) : '',
     // 第七轮 C12（x5）：家有孕妇，安床、安灶、搬家的最吉卡和日课单同一句胎神提醒
-    jia.pregnant ? taishenHeed(d.lunarLabel, d.ganzhi, event) : '',
+    expecting(jia, d.date) ? taishenHeed(d.lunarLabel, d.ganzhi, event) : '', // 第八轮 R4-2：过了预产期不说
     // 第七轮 C1：海外按当地钟点的等级和北京不同的那天
     tzDiffSay(tierOf(d), d.tzDiff),
   ].filter(Boolean);
@@ -1101,7 +1102,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {eventReady && selJudged && !selEarly && !pickerOpen && (
           <div className="pick-brief">
             <button type="button" onClick={() => showDay(selJudged.date)}>
-              {tapped.current === selected ? '已选' : rank.best[0]?.date === selected && !rank.byDate && tierOf(rank.best[0]) !== '平' ? '本月最好' /* 第八轮 X2-9（x4）：「当前」读着像今天 */ : '当前'} {md(selJudged.date)}：{levelText(selJudged)}　查看依据 ›
+              {tapped.current === selected ? '已选' : rank.best[0]?.date === selected && !rank.byDate && tierOf(rank.best[0]) !== '平' && !guiyueDay(rank.best[0].cautions) ? '本月最好' /* 第八轮 X2-9（x4）：「当前」读着像今天 */ : '当前'} {md(selJudged.date)}：{levelText(selJudged)}　查看依据 ›
             </button>
             <span>{zhu || couple ? '按' + (couple ? '新人生肖' : jiaWord + '的资料') : store.sets.length ? '没按我家算' : '还没填我家，按通用结论'}，{chosenZone() ? cityName(chosenZone()!) + '时间' : '按手机上的时间'}</span>
             {rank.best[0] && rank.best[0].date !== selected && (
@@ -1454,7 +1455,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 本月{wkOnly ? wkWord : ''}{manyueFrom && manyueFrom > todayStr && manyueFrom.slice(0, 7) === month ? '满月之后' : ''}{top ? <>宜{doLabel(event)}的好日子 <b>{tidy(top)}</b> 天</> : <>没有宜{doLabel(event)}的好日子</> /* 2026-12-17：不写「好日子 0 天」 */}{flat > 0 && <>，{top ? '另有' : '有'} {flat} 天<span className="alm-nw">可以考虑</span><span className="alm-calnote-ping">{tidy('（「平」也能办，只是几部书说法不一或另有小不利）')}</span></>}
                 {/* 第七轮 N2（x4 k9）：手机第一屏就写出本月最好的一天（和免费预告同一说法），点了跳过去；按远近排的不说「最好」 */}
                 {todayLate && !good.some((d) => d.date === todayStr) && <>（今天本来可以，但白天的时辰已过，不算在内）</>}
-                {calBest && <>；{KID_EVENTS.has(event) && !kid ? '还没填宝宝生日，先看' : '最好的一天是'}<span className="alm-nw"><button type="button" className="dj-inline alm-calnote-best" onClick={() => showDay(rank.best[0].date)}>{md(rank.best[0].date)}</button>，{tierOf(rank.best[0])}{noHours.length > 0 && rank.best.length <= 1 ? '；' /* 分号跟在不折行的一段里，不落到下一行行首 */ : ''}</span>{rank.best.length > 1 ? `（并列的还有 ${rank.best.length - 1} 天）` : ''}</>}
+                {calBest && <>；{KID_EVENTS.has(event) && !kid ? '还没填宝宝生日，先看' : guiyueDay(rank.best[0].cautions) ? '等级最好的是' : '最好的一天是'}<span className="alm-nw"><button type="button" className="dj-inline alm-calnote-best" onClick={() => showDay(rank.best[0].date)}>{md(rank.best[0].date)}</button>，{tierOf(rank.best[0])}{guiyueDay(rank.best[0].cautions) ? '（农历七月）' : '' /* 第八轮 R8 */}{noHours.length > 0 && rank.best.length <= 1 ? '；' /* 分号跟在不折行的一段里，不落到下一行行首 */ : ''}</span>{rank.best.length > 1 ? `（并列的还有 ${rank.best.length - 1} 天）` : ''}</>}
                 {/* 第七轮 x18：点了店铺后整天从候选里消失的，说清为什么 */}
                 {/* 第七轮 x6（fix14 K4）：日历标「平」、只在清早夜里能用的日子，不列进候选，也说一句 */}
                 {/* 前面手机上「另有 N 天可以考虑」后面的说明是隐藏的，这里若用括号，读着像在解释那 N 天（2 个日期对「1 天」）；改成另起一句 */}
@@ -1681,7 +1682,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     </span>
                     <span className="seals">
                       {/* 第四轮 A-31、第五轮 F-72（D-0022）：「最吉」只配上吉；次吉的最好一天写「本月最好」（第六轮 A-32 未改，维持按等级叫） */}
-                      {tierBest.has(f.date) && tierOf(f) !== '平' ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : filtering ? '筛选内最好' : '本月最好'}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">{urgent ? urgentRank.tag : '最近能用'}</em>}
+                      {tierBest.has(f.date) && tierOf(f) !== '平' && !guiyueDay(f.cautions) /* 第八轮 R8：鬼月的不标「最吉」「本月最好」 */ ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : filtering ? '筛选内最好' : '本月最好'}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">{urgent ? urgentRank.tag : '最近能用'}</em>}
                       <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(f)}>{tierOf(f)}</em>
                       {minnanJi(f.cautions) && <><span className="sr"> · </span><small className="alm-minnan">闽台通书另有忌</small></>}
                     </span>
@@ -1738,7 +1739,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 F-67：搬家当天要安床的，直接去看安床 */}
             {bedLink && <p className="alm-src">{tidy([bedLink, tidy('；入宅、安床想一起排，可以在「日课单」做入宅日课。')])}</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}
-            {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jia.kids?.find((k) => k.birth > todayStr)?.birth} />}
+            {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jiaDue(jia, todayStr)} ganzhi={(selJudged ?? byDate.get(selected))?.ganzhi} />}
             {!selEarly && <DayDetail topSaid={topSet} xph={xph} shangma={shangmaSay(event, livingBirth, selected)} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} />}
           </>
         ) : filteredEmpty ? (
@@ -2106,14 +2107,19 @@ const listBook = (j: Judged) => { const m = [...j.ji, ...j.reasons].map((r) => /
 /** 所选那天：先说对所选的事如何，再展开看依据（会员；服务器查会员资格）。 */
 /** 胎神占方一句（只作提醒，不影响等级）。 */
 /** due：还没出生的孩子（预产期）；event：这件事（fix16 D-21：孕妇专门一句、链典籍；预产期前后一个月提醒，和日课单 dueNear 同一句）。 */
-function TaishenNote({ date, event, due }: { date: string; event: string; due?: string }) {
+function TaishenNote({ date, event, due, ganzhi }: { date: string; event: string; due?: string; ganzhi?: string }) {
   const z = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date)).data;
   const now = z?.date === date ? z.sections.find((s) => s.id === 'taishen')?.now : undefined;
   const near = dueNear({ due }, event, date);
+  // 第八轮 R4-2（x13-B2）：过了预产期，宝宝按期已出生，不再按孕妇说胎神
+  if (!pregnantOn(true, date, due)) return <p className="alm-why-note">{tidy(`这天已过预产期（${Number(due!.slice(5, 7))}月${Number(due!.slice(8))}日），按预产期宝宝已出生，孕妇的胎神提醒不再算。${near ? `${near}。` : ''}`)}</p>;
+  // 第八轮 R4-1：安床日游神一句只给家有孕妇的（服务器 1.40.0 起不再人人都给）
+  const ys = ganzhi ? youshenPreg(ganzhi, event) : '';
   return (
     <>
       {now && <p className="alm-why-note alm-taishen">{tidy([<b>胎神</b>, taishenOnly(now), "你家有孕妇：这些地方、这个方位这天别动土、钉钉子、搬重物（旧时说法，只作提醒）。"])}</p>}
       <p className="alm-why-note">{tidy(["家有孕妇", event === 'banjia' ? '搬家' : event === 'zhuangxiu' ? '装修' : event === 'anchuang' ? '安床' : '动土、装修', "，老讲究不是不能办，而是避开胎神所在的地方；万一动到了，古书另有化解的说法，见", <a className="dj-inline" href="#/dianji/book?b=B050&s=%E8%83%8E%E7%A5%9E">《剋择讲义》胎神 ›</a>, "（旧时说法，只作参考）。"])}</p>
+      {ys && <p className="alm-why-note">{tidy(`${ys}。`)}</p>}
       {near && <p className="alm-why-note">{tidy(`${near}。`)}</p>}
     </>
   );

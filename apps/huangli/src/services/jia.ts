@@ -7,7 +7,8 @@
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, type EventId, type Zhu } from '../domain/almanacShared';
+import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, ymd, type EventId, type Zhu } from '../domain/almanacShared';
+import { pregnantOn } from '../domain/taishen';
 import { birthGz } from '../domain/lichun';
 
 export interface Jia {
@@ -249,8 +250,11 @@ export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: str
     .map(([name, gz]) => ({ name, zhi: gz[1], kind: [XING[yearZhi]?.includes(gz[1]) && '刑', HAI[yearZhi] === gz[1] && '害', PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
     .filter((x) => x.kind);
 }
+/** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
+export const jiaDue = (j: Jia, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
-export const expecting = (j: Jia) => !!j.pregnant;
+/** date：看的那一天——过了预产期（宝宝按期已出生）不再按孕妇提醒、排序（第八轮 R4-2，taishen.ts pregnantOn）；不给只看勾没勾。 */
+export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregnant, date, jiaDue(j)) : !!j.pregnant);
 /** 两个人只填了一个人的生日（D-0021 第 23 点）：只按已知的一方算，页面标明「只按一方算」。 */
 export const oneSide = (j: Jia) => !j.single && !!j.birth !== !!j.nvBirth;
 /** 以妻子为主（B-12）。 */

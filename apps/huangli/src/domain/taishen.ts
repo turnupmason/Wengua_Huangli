@@ -79,9 +79,9 @@ export function youshenPreg(ganzhi: string, what: string): string {
 }
 /** 这一天还算不算「家有孕妇」（第八轮 R4-2）：过了预产期（宝宝按期已出生）就不再按孕妇提醒、排序。due 不知道的照勾选算。 */
 export const pregnantOn = (pregnant: boolean, date: string, due?: string) => pregnant && (!due || date <= due);
-/** rank.ts rankMonth 的 Prefer：notTop 只让开 ≤ 0（月胎神）那几天。 */
-export const taishenPrefer = (what: 'anchuang' | 'anzao') => ({
-  of: (d: { lunarLabel: string; ganzhi: string }) => taishenRank(d.lunarLabel, d.ganzhi, what),
+/** rank.ts rankMonth 的 Prefer：notTop 只让开 ≤ 0（月胎神）那几天。due：预产期，过了的日子不按孕妇排（第八轮 R4-2）。 */
+export const taishenPrefer = (what: 'anchuang' | 'anzao', due?: string) => ({
+  of: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 2 : taishenRank(d.lunarLabel, d.ganzhi, what)),
   loss: (d: { lunarLabel: string; ganzhi: string }) => (taishenRank(d.lunarLabel, d.ganzhi, what) === 1 ? '这天胎神正在床（家有孕妇，安床同级排后）' : taishenRank(d.lunarLabel, d.ganzhi, what) === -1 ? '这个月胎神在床，这天胎神也正在床（家有孕妇，安床排后）' : what === 'anzao' ? '这个月胎神在灶（家有孕妇，安灶排后）' : '这个月胎神在床（家有孕妇，安床排后）'),
   notTop: true,
 });

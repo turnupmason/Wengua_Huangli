@@ -811,12 +811,15 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  * 第八轮 T4.3（z3-T1）：升降几步合成一句——好的一句、不好的一句，结果只说一次（日课卡、选日子卡同一句；ProView、RankCard 接入交组 B、E）。
  * 例：「几部书合看本是「上吉」；好的：有贵人；不好的：年克山家、日家三煞；最后是「平」」。没有升降的给空。
  */
-export function tierOneLine(j: Parameters<typeof tierTrace>[0], opts: Parameters<typeof tierTrace>[1] = {}): string {
+/** steps：已改成白话的升降几步（rank.ts bestWhy 的「…，所以升了一等」），不给就用 tierTrace 原句。 */
+export function tierOneLine(j: Parameters<typeof tierTrace>[0], opts: Parameters<typeof tierTrace>[1] = {}, steps?: string[]): string {
   const t = tierTrace(j, opts);
-  if (!t.steps.length) return '';
-  const strip = (x: string) => x.replace(/，?(降|升)一等成「[^」]+」$|（已经是\S+?，不再往[上下][降升]）$|，?但已经是「[^」]+」，不再往上升$/, '').replace(/^和你家的配合：|^和你家很合：/, '');
-  const up = t.steps.filter((x) => /升一等成|不再往上升/.test(x)).map(strip);
-  const down = t.steps.filter((x) => !/升一等成|不再往上升/.test(x)).map(strip);
+  const st = steps ?? t.steps;
+  if (!st.length) return '';
+  const strip = (x: string) => x.replace(/，?(降|升)一等成「[^」]+」$|，所以(升|降)了一等$|（已经是\S+?，不再往[上下][降升]）$|，?但已经是「[^」]+」，不再往上升$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '');
+  const isUp = (x: string) => /升一等成|不再往上升|所以升了一等$/.test(x);
+  const up = st.filter(isUp).map(strip);
+  const down = st.filter((x) => !isUp(x)).map(strip);
   return [`几部书合看本是「${t.base}」`, up.length ? `好的：${up.join('；')}` : '', down.length ? `不好的：${down.join('；')}` : '', `最后是「${t.final}」`].filter(Boolean).join('；');
 }
 

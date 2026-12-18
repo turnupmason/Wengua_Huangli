@@ -5,7 +5,7 @@
  */
 import { LATE_RE, TIERS, chongWang, compareZonghe, isGood, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
-import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
+import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierOneLine, tierTrace, tierWhy } from './plain';
 
 /** 第八轮 X5-3（z5）：说到的书只有一部（下面「每部书怎么说」写「1 部说可以」）时，不说「古书都说可以」，说「只有《某书》说到，说可以」（同日课单）。 */
 export const oneBook = (z: Pick<AlmanacJudgedData['zonghe'] & object, 'yes' | 'no' | 'slot'> | undefined, t: string) =>
@@ -75,6 +75,8 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
   const plainSteps0 = steps.map((x) => x.replace(/(旧书讲究说这天不宜)（[^（）]*(?:（[^（）]*）[^（）]*)*）/, '$1'));
   const mixed = plainSteps0.some((x) => /，所以升了一等$/.test(x)) && plainSteps0.some((x) => /，所以降了一等$/.test(x));
   let downs = 0;
+  // 第八轮 T4.3（z3-T1）：升降三步以上又有升有降的（竖造 6/3「降、升、降、降」），不再逐条报升降，合成一句：本是什么、好的、不好的（结果就是卡头的等级，不再说）
+  if (mixed && plainSteps0.length >= 3) return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, tierOneLine(d, opts, plainSteps0).replace(/；最后是「[^」]+」$/, '')].join('；')}。`;
   const plainSteps = mixed ? plainSteps0.map((x) => { const m = /^(.*)，所以(升|降)了一等$/.exec(x); if (!m) return x; const tag = m[2] === '升' ? '升一等' : downs++ ? '又降一等' : '降一等'; return `${tag}：${m[1]}`; }) : plainSteps0;
   return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, ...plainSteps].join('；')}。`;
 }
@@ -245,7 +247,7 @@ export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string | ((d:
  * 合伙人勾了「也避开」（第八轮 F10，D-0035 推荐 B）：正冲合伙人（天克地冲）的日子同级排后（等级不变）。合伙人只存本机，所以排序在页面这边做，
  * 选日子开业、签约把它当 rankMonth 的 first 传进来。gz：合伙人出生年干支。
  */
-export const partnerPrefer = (name: string, gz: string): Prefer => ({ of: (d) => (zhengOf(d.ganzhi).includes(gz) ? 0 : 1), loss: `这天正冲合伙人${name}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}），同级排在后面` });
+export const partnerPrefer = (name: string, gz: string): Prefer => ({ of: (d) => (zhengOf(d.ganzhi).includes(gz) ? 0 : 1), loss: `这天正冲${!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}），同级排在后面` });
 const lossOf = (p: Prefer, d: AlmanacJudgedData) => (typeof p.loss === 'string' ? p.loss : p.loss(d));
 /** 先比等级，同级先比 first，再逐项比较排序键。 */
 export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>

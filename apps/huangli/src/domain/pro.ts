@@ -21,6 +21,7 @@ import { dayGz } from './ganzhi';
 import { zuoqi } from './zuoqi';
 import { manyueDay, normTime, partnerLabel, toBeijing } from '../services/jia';
 import { zhengOf } from './leafExplain';
+import { BIZ_EV } from './share';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye' | 'zhuangxiu' | 'kaidian' | 'baobao' | 'sangshi';
 /** 开业、开店两种日课看店主与店门朝向（开店日课，第五轮裁决 38）。 */
@@ -274,7 +275,8 @@ export interface Commission {
   /** 亡者、主祭的出生地时区（第五轮 G-83，同宅主）。 */
   wangTz?: string;
   /** 从「我家」带入的其他家人（孩子、长辈、另一位大人；第五轮 G-16）：只提醒这天冲不冲，不改候选、不降等，只存本机。 */
-  family?: { name: string; gz: string; rel?: string }[];
+  /** kid：从「我家」带入的孩子（第八轮 D15-7：签约、开业这类店里的事不提孩子）。 */
+  family?: { name: string; gz: string; rel?: string; kid?: boolean }[];
   /** 装修入伙日课：装修大约要几天（第七轮 k7、x12、k10）；填了，入宅、安床只列装修开工这么多天以后的日子。没填只提醒。 */
   gongqi?: number;
   /** 预产期（第六轮 G-70，从「我家」还没出生的孩子带入或手填）：入宅、安床落在前后一个月内提醒一句，只存本机。 */
@@ -537,6 +539,8 @@ export const newlywedChecked = (h: { chong: string[]; xing: string[] }, yearNote
 // 第六轮 G-21：开业开店带入的合伙人写「合伙人某某」，不叫「家里的」
 // 第十一轮回归 h2：宝宝日课给全家看，「我家」里叫「老公」「老婆」的，单子上写孩子爸爸、孩子妈妈（不印「家里的老公」）
 const BABY_KIN: Record<string, string> = { 老公: '孩子爸爸', 丈夫: '孩子爸爸', 先生: '孩子爸爸', 老婆: '孩子妈妈', 妻子: '孩子妈妈', 太太: '孩子妈妈' };
+/** 第八轮 D15-7（u5-R7）：签约、开业这类店里的事（share.ts BIZ_EV）不提家里的孩子（同选日子、分享的 kidOff）；别的事原样。 */
+export const famFor = <C extends Pick<Commission, 'family'>>(c: C, rule?: string | null): C => (rule && BIZ_EV.has(rule) && c.family?.some((p) => p.kid) ? { ...c, family: c.family.filter((p) => !p.kid) } : c);
 export const chongFamilyOf = (c: Pick<Commission, 'family'> & Partial<Pick<Commission, 'type'>>, ganzhi: string): string[] =>
   (c.family ?? []).filter((p) => (ZHI12.indexOf(p.gz[1]) + 6) % 12 === ZHI12.indexOf(ganzhi[1])).map((p) => (p.name === '你' ? `家长（属${animal(p.gz[1])}）` /* fix16 C1-15：旧委托带入的「你」，单子上不叫你 */ : c.type === 'baobao' && BABY_KIN[p.name] ? `${BABY_KIN[p.name]}（属${animal(p.gz[1])}）` : p.rel === '合伙人' ? `${partnerLabel(p.name)}（属${animal(p.gz[1])}）` /* 第八轮 K13-3（n4）：不出「合伙人合伙人甲」 */ : `${p.name === p.rel ? '' : p.rel ?? '家里的'}${p.name}（属${animal(p.gz[1])}）`));
 
@@ -862,6 +866,9 @@ export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>
   // 第八轮 T4.1（w10-T4、u3-T3、k12-T3）：不说「不再往上升」「相合不升等」这类讲算法的话
   ((st) => (st.some((x) => x.includes('不再往上升')) ? (tierOf(j) === '上吉' ? '（几部书合看本来就是「上吉」）' : `（本来是「上吉」；这天另有不利，相抵后是「${tierOf(j)}」）`) : st.some((x) => /很合.*，升一等成「/.test(x)) ? '（好上加好，算高一等）' : !isGood(j) ? '（但抵不过这天的不利）' : ''))(tierTrace(j).steps);
 
+/** 第八轮 X8-2（z2-T5）：前一句以括号收尾、后一句又以括号起头的，合进一个括号（「（也算相破）（好上加好，算高一等）」→「（也算相破，好上加好，算高一等）」）。 */
+export const joinParen = (a: string, b: string) => (a.endsWith('）') && b.startsWith('（') ? `${a.slice(0, -1)}，${b.slice(1)}` : a + b);
+
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
 /** later：服务器往后找到的最近一天（丧事）；在下一个立春以后的，不说「换年后再看」（回归 F-83）。 */
@@ -1028,7 +1035,8 @@ export const lateDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.so
  * 按日期挑（第六轮根因「出日课按名次取日子」，G-07、G-04、G-11、G-10）：有前一件（满月、百日）的，从它之后最近的好日子排起——
  * 先次吉以上、再平，同一档按日期先后；交节当天只有交节以后才能用（或没有能用时辰）的排最后。丧事（nearOnly）只按日期，等级照标。
  */
-export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[], nearOnly = false, push = true): T[] {
+/** today：入殓、出殡离今天三天以内的俗忌日不让（第八轮 F16，服务器给 d.soon；almanacShared nearFirst），由页面传当天。 */
+export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'> & { soon?: number }>(days: T[], nearOnly = false, push = true, today?: string): T[] {
   const band = (d: T) => (lateDay(d) ? 2 : nearOnly || TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
   const sorted = [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   // 1.27.0（D-0023 第 6、11 点）：丧事冲过世的人、俗忌日（除夕初一、辰日）有别的日子时不当第一张（同选日子 nearFirst）
@@ -1036,7 +1044,7 @@ export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | '
   // 宝宝日课（push=false）同选日子满月酒（rank.ts kidOrder）只按远近，不因鬼月往后推
   if (!push) return sorted;
   const first = sorted.filter((d) => band(d) === 0);
-  const out = [...nearFirst(first), ...sorted.filter((d) => band(d) !== 0)];
+  const out = [...nearFirst(first, today), ...sorted.filter((d) => band(d) !== 0)];
   // 第八轮 F06 B（n1-B2、z6、z7、z8）：除夕、正月初一有别的能用的日子时不当第一张，就算只有它是次吉（丧事照 nearFirst，不在这里让）
   const k = nearOnly ? -1 : out.findIndex((d) => !newYearDay(d.date) && band(d) < 2);
   return k > 0 && newYearDay(out[0].date) ? [out[k], ...out.slice(0, k), ...out.slice(k + 1)] : out;
@@ -1589,7 +1597,7 @@ export function heXing(good: string[], xph: string[]): { good: string[]; xph: st
 export { xphLine } from './plain'; // fix16 B1-05：选日子也用这一句，挪到 plain.ts
 /** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（D-0024 第 8 点：宝宝日课家用版也印，专业版客户单仍不印）。 */
 export function chongNamedLine(c: Commission, itemId: string, date: string, ganzhi: string | undefined, home: boolean): string {
-  const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home ? chongFamilyOf(c, ganzhi) : [])] : [];
+  const ns = ganzhi ? [...chongWho(c, itemId, ganzhi), ...(home ? chongFamilyOf(famFor(c, KE_TYPES[c.type]?.items.find((y) => y.id === itemId)?.ruleEvent), ganzhi) : [])] : []; // 第八轮 D15-7：签约、开业不提孩子
   return `${chongLine(date)}${ns.length ? `；${ns.join('、')}当天也留意` : ''}`;
 }
 /** 升等的相合是和谁（第七轮 C8，x16）：相主扶山的吉项里写「坐向」的是坐山（坟、房子、店门），其余是人；没填生日时只有坐山能合，不说成「和主事人」。 */

@@ -382,7 +382,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const [jia] = useJia();
   // 第六轮 H-28：勾了「家有孕妇」，胎神放到首屏冲不冲那一行
   const ts = z?.sections.find((s) => s.id === 'taishen');
-  const taishenTop = expecting(jia) && ts ? taishenOnly(ts.now) : undefined;
+  const taishenTop = expecting(jia, date) && ts ? taishenOnly(ts.now) : undefined; // 第八轮 R4-2：过了预产期不再按孕妇
   // 第六轮 D-0023 第 19 点（A-23）：宜栏里选日子能查的事，这天按这件事合看的等级（和选日子同一个结论）
   const leafNow = useLeaf(date).data;
   // 第二次回归新发现 6：宜栏旁的等级与选日子详情页撕页同一份（common.tsx useYiTier）
@@ -664,7 +664,7 @@ function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia
   const [jia] = useJia();
   // 第六轮 D-0023 第 10 点（H-10）：不勾「家有孕妇」也在方位栏写胎神一行（和介绍页说法一致）；勾了另放到首屏
   const taishen = by('taishen');
-  const preg = expecting(jia);
+  const preg = expecting(jia, date);
   if (!fang && !taishen) return null;
   return (
     <section className="today-ziliao today-places" aria-labelledby="today-places-h">
@@ -753,7 +753,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
 function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: string; z: AlmanacZiliao | null; yiTier: ReturnType<typeof useYiTier> }) {
   // 分享的宜忌用通用的，和页面上一样，转给亲戚看到的一样（第三轮 H-04②）；胎神只在勾了「家有孕妇」时带（D-0021 第 23 点）
   const [jia] = useJia();
-  const sec = (id: string) => (id === 'taishen' && !expecting(jia) ? undefined : z?.sections.find((s) => s.id === id)?.now);
+  const sec = (id: string) => (id === 'taishen' && !expecting(jia, date) ? undefined : z?.sections.find((s) => s.id === id)?.now);
   // 方位（喜神、财神）也带上（第四轮 E-33）；按钮与选日子同一套（第四轮 E-25、E-27）
   // 第五轮 E-39：节俗、交节时刻；E-22：复制文字带这一天的链接（图上仍印品牌网址）
   // 第七轮 J10、J9：宜、总评按页面上同一份等级（宜栏旁「按这件事合看：凶」的不进分享的「宜」）；好时辰和首屏同一组（J6 去掉冲主事人的）

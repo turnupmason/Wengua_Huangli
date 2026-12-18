@@ -77,9 +77,10 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
   it('日课单卡、两日比较、核对单都按「已填亡者」去掉假设句；免费安葬预告不说按我家大人算；凶的不说「仍可以」', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
-    expect(pro).toContain("tsCauDup(x, d)), grave && !!zhu?.wang, "); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
-    expect(pro).toContain("tsCauDup(x, d)), event === 'anzang' && !!zhu?.wang, "); // 第八轮 F12：另带女方称呼
-    expect(pro).toContain("tsCauDup(x, j)), grave && v.wangRole === '亡者' && !!v.wangGz, "); // 第八轮 F12
+    // 第八轮收尾接线组 R10：丧事日课的出殡（zhu.wang 只给葬事）也去假设句，核对单没选亡者／主祭的旧委托按亡者算（原断言「grave && !!zhu?.wang」「event === 'anzang' && !!zhu?.wang」「grave && v.wangRole === '亡者' && !!v.wangGz」）
+    expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
+    expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang, "); // 第八轮 F12：另带女方称呼
+    expect(pro).toContain("tsCauDup(x, j)), (grave || c.type === 'sangshi') && v.wangRole !== '主祭' && !!v.wangGz, "); // 第八轮 F12
     expect(pick).toContain('还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? \'\' : \'、坟的坐山\'}算：填了，结果可能会变。');
     expect(pick).toContain('只能算退一步的选择');
   });
