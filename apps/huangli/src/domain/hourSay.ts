@@ -105,7 +105,8 @@ const phrases = (xs: string[], table: [RegExp, string][], name?: XzName) => {
   return [...new Set(hit.sort((a, b) => a[0] - b[0]).map(([, p]) => p))];
 };
 /** 「和这天相克、和这天稍有相犯」→「和这天相克、稍有相犯」。 */
-const join2 = (ps: string[]) => ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p)).join('、');
+const join2 = (ps: string[]) => ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p))
+  .join(ps.slice(0, 2).some((p) => p.includes('，')) ? '；' : '、'); // 2026-12-17：带逗号的半句用顿号连着读不通
 
 /** 家里人：[称呼, 生年地支]（第六轮 C-02、B-16：时辰和「属牛的家人」相刑，属牛的就是本人，写「你（属牛）」或称呼）。 */
 export type HourPeople = [string, string][];

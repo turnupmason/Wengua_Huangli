@@ -2264,7 +2264,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
               2,
               ev === 'titai' ? undefined : seenNorm([sumText]), // 2026-12-17：结论那句已原样说过的「✕ 不利」不再列一遍（剃胎头初五、三十照 F 新 2 两处都说）
             );
-            const tail = j.level !== '忌' && j.ji.length === 0 ? '· 《玉匣记》对这件事没有别的忌讳' : '';
+            const tail = ''; // 2026-12-17：「《玉匣记》对这件事没有别的忌讳」是空话，不说
             const line = (w: WhyLine, i: number) => <p key={i} className={w.note ? 'alm-why-note' : w.mark === '✕' ? 'is-bad' : 'is-good'}>{tidy([w.mark, " ", tidy(say(w.text))])}</p>;
             return (
               <>
@@ -2296,10 +2296,10 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
           })()}
           {/* 第六轮回归 F-58：农历十五已有「两说」一句，一览里不再另列「十五剃头大吉」「剃头篇忌十五」 */}
           <details className="alm-orig">
-            <summary><Shut t="点开看各书怎么说" /></summary>
+            <summary><Shut t="其他依据（原话、神煞）" /></summary>
             {/* 2026-12-17：上面结论、✓✕、留意已说过的，这里不再说第二遍 */}
             {/* 第五轮 A-11：这一票用的是《鳌头》的专门名单时，一览里也写《鳌头》，不写玉匣记 */}
-            {j.zonghe?.why.filter((r) => !(r.startsWith('《玉匣记》专讲胎头') && j.ji.some((x) => /^(初五|三十)日剃胎头/.test(x)))).filter((r) => !said(origLine(r))).map((r) => <p key={r}>{tidy(noDownFix(j)(origLine(sb === '《玉匣记》' || !r.startsWith('说宜：') ? r : r.replace(/玉匣记|鳌头通书/g, (m) => (m === '玉匣记' ? `${sb.slice(1, -1)}（专门名单）` : sb === '《鳌头通书》' ? '鳌头通书（逐日表）' : m)))))}</p>)}
+            {j.zonghe?.why.filter((r) => !r.startsWith('说宜：') && !/^协纪吉神 \d+、凶神 \d+$/.test(r) /* 吉神凶神只报个数没意思，名字在「每部书怎么说」里； 2026-12-17：几部说可以、几部说不宜，「每部书怎么说」里已列 */).filter((r) => !(r.startsWith('《玉匣记》专讲胎头') && j.ji.some((x) => /^(初五|三十)日剃胎头/.test(x)))).filter((r) => !said(origLine(r))).map((r) => <p key={r}>{tidy(noDownFix(j)(origLine(sb === '《玉匣记》' || !r.startsWith('说宜：') ? r : r.replace(/玉匣记|鳌头通书/g, (m) => (m === '玉匣记' ? `${sb.slice(1, -1)}（专门名单）` : sb === '《鳌头通书》' ? '鳌头通书（逐日表）' : m)))))}</p>)}
             {/* 第四轮 F-16：剃胎头的两说只在相关那天列 */}
             {/* 第五轮 F-108：行嫁月表两说已在页顶说过，这里一句带过 ；A-43：《鳌头》剃头篇只在犯了那天列 */}
             {[...j.reasons.filter((r) => !(j.cautions.some((c) => c.startsWith('农历十五两说')) && /农历十五/.test(plainYxj(r)))), ...j.ji, ...j.cautions.filter((c) => !c.startsWith('只按新') /* 回归 F-61：结论下面已说 */ && !(c === '黑道日' && !!j.zonghe?.why.some((w) => /^黑道，/.test(w))) /* 第二十轮 L5：两套算法都是黑道时只说一次 */ && !(/^(往亡|气往亡|归忌)日：/.test(c) && !!j.zonghe?.why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w))) /* 回归 F-01：上面一条已说降一等 */ && (ev === 'titai' ? titaiNoteShown(c, j) : true) && (c !== '《鳌头通书》卷三剃头篇忌丙丁、建破、十五' || (!j.cautions.some((x) => x.startsWith('农历十五两说')) && aotouTitou(c, j) !== c)))].filter((r) => !r.startsWith('女命行嫁大利月出《玉匣记》') && !yearWide(r) && !LATE_RE.test(r) /* 页顶、结论上面已说 */ && !said(origLine(r))).map((r) => <p key={r}>{tidy(origLine(r))}</p>)}
@@ -2309,7 +2309,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
       {ev && general && (
         <div className="alm-scope">
           {/* 黄黑道只用青龙起例这一套，与撕页同（第三轮 A-01）；百事忌写「逢某某」（A-08 病句） */}
-          <p>{tidy([<b>{tidy("这一天本身怎么样")}</b>, "（不论办什么事）：", tidy(`${dayScope(dao?.tag?.[0] ?? '', general.v.replace(/日$/, ''), warns.map((w) => w.v), dao?.v.replace(/[黄黑]道$/, '') ?? '', !j || ygj)}。`)])}</p>
+          {(warns.length > 0 || ygj) /* 2026-12-17：只说黄道、建除的，上面撕页已有，不重复 */ && <p>{tidy([<b>{tidy("这一天本身怎么样")}</b>, "（不论办什么事）：", tidy(`${dayScope(dao?.tag?.[0] ?? '', general.v.replace(/日$/, ''), warns.map((w) => w.v), dao?.v.replace(/[黄黑]道$/, '') ?? '', !j || ygj)}。`)])}</p>}
           {/* 只有一部书说凶、结论仍可办、又不是杨公忌这类老说法的凶日时才宽慰（AI 用户 u1、n5；第三轮 A-08） */}
           {/* 第四轮 A-12：只在次吉以上说，免得「1 比 1 判凶」的日子也读成不用担心 */}
           {/* 第五轮 A-49：只有一部说不宜本来只到「平」，到次吉以上都是靠「我家」升的，不再说「不必太担心」（和「这一条很严」打架） */}
@@ -2317,7 +2317,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
           {/* fix16 B3-19（u5）：「我家」已填、只是这件事没按它算（夫妻没选为谁办、婚嫁按选的生肖）的，不说「填了我家」 */}
           {!zhu && (!zhuOf(jia) ? <p>{tidy(["填了「我家」，还会配合家里人的出生年", NO_SHAN.has(ev) || ZANG_EVENTS.has(ev) ? '' : '和房子朝向', "来看。"])}</p> : FOR_WHO.has(ev) ? <p>{tidy('上面「为谁办」选了人，会按那个人的出生年来看。')}</p> : null)}
           {/* 第五轮 A-31：今日页、日历上的宜忌是通用的，不一定列这件事 */}
-          {j && isGood(j) && <p>{tidy(`今日页的宜忌不一定列出「${eventLabel(ev)}」；办这件事以这里的结论为准。`)}</p>}
+          {/* 2026-12-17：「今日页的宜忌不一定列出……以这里为准」撕页日评下已说，不再说第二遍 */}
         </div>
       )}
       {/* 第六轮 C-11（D-0023 第 24 点）：看病听医院安排，时辰盘默认收起 */}

@@ -1281,7 +1281,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       )}
       <details className="alm-rank-rule">
         <summary>{tidy("点开看怎么比出来的")}</summary>
-        <ul>{RANK_RULE.map((t) => <li key={t}>{tidy(t)}</li>)}<li>{tidy("「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」（两个月以上叫「最好」），只是「平」的叫「相对好一点」。")}</li></ul>
+        <ul>{RANK_RULE.filter((t) => rank.byDate || !t.startsWith('丧事')) /* 2026-12-17：丧事那条只在丧事页说 */.map((t) => <li key={t}>{tidy(t)}</li>)}<li>{tidy("「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」（两个月以上叫「最好」），只是「平」的叫「相对好一点」。")}</li></ul>
       </details>
     </div>
   );
