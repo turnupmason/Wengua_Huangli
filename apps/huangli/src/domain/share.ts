@@ -563,10 +563,9 @@ export const yiBody = (t: Pick<TodayShare, 'yi' | 'more'>) => (t.yi.length ? `${
  */
 /** 今日好时辰挑哪几个（首屏一行与分享同一份，第六轮 H-41）：白天的大吉，没有用夜里的大吉；都没有退到吉、次吉（H-23）。交节前的不推荐。 */
 export function todayHoursPick(hours?: ZiliaoHour[]): { pick: ZiliaoHour[]; level: '大吉' | '吉' | '次吉' | ''; far: string[]; alt: string[] } {
-  for (const lv of ['大吉', '吉', '次吉'] as const) {
-    const best = (hours ?? []).filter((h) => h.verdict === lv && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-    const day = best.filter((h) => isDayHour(h.zhi));
-    const pick = day.length ? day : best;
+  // 第八轮 D2（x6、k14、w9）：白天先按等级挑（白天大吉→白天吉→白天次吉），白天一个都没有才推夜里（原来白天没大吉就直接推 23–5 点）
+  for (const [lv, dayOnly] of [['大吉', true], ['吉', true], ['次吉', true], ['大吉', false], ['吉', false], ['次吉', false]] as const) {
+    const pick = (hours ?? []).filter((h) => h.verdict === lv && !jieTag(h) && (!dayOnly || isDayHour(h.zhi))); // 交节前的不推荐（D-0021 第 6 点）
     // 第五轮 C-02：好时辰里有坐车、开车出远门要避开的，紧跟着说
     if (pick.length) {
       const far = pick.filter((h) => h.notes.some((n) => n.startsWith('出门注意'))).map((h) => h.zhi);
@@ -586,7 +585,7 @@ export function farPickSay(pick: { zhi: string }[], far: string[], short = false
   // 推荐的几个出远门都不合适时，给一个出远门能用的（w7：2/5 首屏「好时辰：未时，出远门避开未时」，出远门的人首屏拿不到能用的时辰）
   const rest0 = pick.map((h) => h.zhi).filter((z) => !far.includes(z));
   const rest = rest0.length ? rest0 : alt;
-  if (short) return rest.length ? `，出远门挑${rest.join('')}时` : share ? '，出远门另挑时辰' : '，出远门另看下面';
+  if (short) return rest.length ? `，出远门挑${rest.join('')}时` : share ? '，出远门另挑时辰' : '，出远门的时辰见下'; // 第八轮 D2（w10-T5）
   return rest.length ? `（坐车、开车出远门的挑${rest.join('、')}时）` : `（坐车、开车出远门的${share ? '这几个时辰都不合适，另挑' : '另看下面「出远门」一行'}）`;
 }
 /** noFar：这天不宜出远门（常看出行合看是凶，今日页「出远门」一行同一判断）——fix16 A12、A13：不再教「出远门挑某时」，说出远门改天。 */
@@ -612,10 +611,11 @@ export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | u
 /** night：理发、洗澡、看病、考试里这天时段没有能用时辰的（交节当天，和今日页总评同一份，第七轮 J3）。 */
 /** chong：按我家这天冲到谁那一句（今日页顶上同一句，第七轮 k9：页面说冲属龙，分享没提）。 */
 /** wg：这天出行逢往亡、归忌（常看「出行」同一份，fix15 T5：宜栏有出行远行、页面「出远门」一行说归忌，分享原来不提）。 */
-export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; noFar?: boolean };
+/** me：冲到主事的人时他的称呼（第八轮 F22：和今日页总评同一句）。 */
+export type TodayMore = { jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; noFar?: boolean; me?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'tiers'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
-  const o = { night: more.night };
+  const o = { night: more.night, me: more.me };
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers, [], o);
   // 第七轮 J10：「宜」只列按这件事合看也吉的（页面宜栏旁标了「按这件事合看：凶」的不当宜发出去）
   const top = yiTop(goodYi(leaf.yi, leaf.tiers)).map(showLabel);
@@ -654,7 +654,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     chongsha: leaf.chong ? `冲${leaf.chong}（${zhengOf(leaf.ganzhi).join('、') || leaf.chongGanzhi}正冲），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
     taishen: taishen ? `${taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）。` : '',
-    mine: [more.chong, more.wg && leaf.yi.includes('出行远行') ? `出远门的，老说法这天不利${more.wg.includes('归忌') ? '回家、回程' : '远行'}，能改就改` : '', mine ? (more.noHouse ? MINE_NOTE_YEAR : MINE_NOTE) : ''].filter(Boolean).join('；'),
+    mine: [more.chong, more.wg && leaf.yi.includes('出行远行') ? (more.wg.includes('归忌') ? '今天出门可以，回家、回程的另挑一天' /* 第八轮 D9（x16）：同图宜栏有出行，不读成别出门 */ : '出远门的，老说法这天不利远行，能改就改') : '', mine ? (more.noHouse ? MINE_NOTE_YEAR : MINE_NOTE) : ''].filter(Boolean).join('；'),
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
   return fl && !out.summary.startsWith(fl) ? { ...out, summary: `${fl}${out.summary}` } : out;

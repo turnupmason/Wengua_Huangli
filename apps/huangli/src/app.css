@@ -492,7 +492,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-list .seals { grid-column: 2; grid-au
 /* ---------------------------------------------------------------- 第四轮试用（H 今日页、L 视觉字号无障碍） */
 /* H-04、L-27：手机上宣传卡只留标题一行；「更多」贴在一排的右边，滑不完也看得见（L-06） */
 @media (max-width: 680px) {
-  .today-hero p span { display: none; }
+  .today-hero > p:first-child span { display: none; } /* 第八轮 D1：只藏第一行「今天常看」的小字，不连提示句（tidy 包的 span）一起藏 */
 }
 /* L-27：放大字号时大日子收小，总评回到第一屏 */
 html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 3.25rem; }
