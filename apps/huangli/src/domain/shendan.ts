@@ -81,8 +81,19 @@ export function shendanMonth(date: string): { lunar: LunarDay; days: DayInfo[]; 
 }
 
 /** 按神名找诞辰：给农历年 y 里对应的公历日子（这一年那个月没有三十的为 null）。 */
+/**
+ * 现在的叫法 → 书里的名字（第八轮 D-0035 F34：只加别名，不补书外的日子）。整理者按口语自拟，不是书中原文。
+ */
+export const SHEN_ALIAS: Record<string, string> = {
+  妈祖: '天妃', 天后: '天妃', 天上圣母: '天妃', 妈祖娘娘: '天妃', 天后娘娘: '天妃',
+  关公: '关圣', 关帝: '关圣', 关羽: '关圣', 关老爷: '关圣', 关二爷: '关圣',
+  灶王: '灶君', 灶王爷: '灶君', 灶神: '灶君', 灶公: '灶君', 土地公: '土地', 土地爷: '土地', 福德正神: '土地',
+  玉帝: '玉皇', 玉皇大帝: '玉皇', 孔夫子: '孔子', 吕洞宾: '吕纯阳', 老子: '太上老君', 佛祖: '释迦', 如来: '释迦', 二郎神: '二郎真君',
+  张飞: '翼德', 岳飞: '岳元帅', 赵公明: '赵元帅', 城隍爷: '城隍', 药王爷: '药王',
+};
 export function findShen(q: string, y: number): { m: number; d: number; to: number; text: string; ten: boolean; date: string | null }[] {
-  const k = q.replace(/\s/g, '').replace(/(圣诞|诞辰|生日|的)$/, '');
+  const k0 = q.replace(/\s/g, '').replace(/(圣诞|诞辰|生日|的)$/, '');
+  const k = SHEN_ALIAS[k0] ?? k0;
   if (!k) return [];
   return SHENDAN.filter(([, , , , t]) => t.includes(k)).map(([m, d, to, ten, text]) => {
     const n = LunarMonth.fromYm(y, m)?.getDayCount() as number | undefined;

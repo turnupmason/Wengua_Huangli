@@ -124,7 +124,7 @@ function sameSay<T extends { book: string; name: string; theirs: unknown; ours: 
 export default function XiufangTool() {
   const [now] = useState(() => nowYm(nowParts().date));
   const [jia] = useJia();
-  const [sel] = usePlace(jia);
+  const [sel] = usePlace(jia, 'dongtu'); // 第八轮 P2（k7-B2）：和选日子破土一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
   const blank: F = { y: String(now.y), m: String(now.m), shan: start?.shan ?? '', place: start?.name ?? '', fang: '', where: '' };

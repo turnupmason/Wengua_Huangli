@@ -38,9 +38,11 @@ describe('解梦（I-04、I-07、I-08、I-09、I-27、I-28）', () => {
     expect(ZG_HEAVY.test(zgRead(zg.find((x) => x.ju === '自跌水中不出凶')!).duan)).toBe(false);
   });
   it('I-27：最贴近的一句是凶、其余多吉时，总评先说最贴近那句，不只说「大体是好兆头」', () => {
-    const q = '梦见手机掉进水里';
+    // 第八轮 P4：「手机掉进水里」掉的是手机，「自跌水中不出」（自己跌进水里出不来）意思对不上，不再当最贴近的一句；换成意思对得上的梦
+    const q = '梦见自己跌进水里出不来';
     const s = dreamSummary(matchZhougong(zg, q), [], q);
     expect(s).toContain('最贴近的一句「自跌水中不出凶」是凶兆');
+    expect(dreamSummary(matchZhougong(zg, '梦见手机掉进水里'), [], '梦见手机掉进水里')).not.toContain('好兆头');
     expect(s).not.toContain('大体是好兆头');
   });
   it('I-07：只沾到一样东西、说的是别的情景（追猫配猫捕鼠）不说「好兆头」；只对上一部分的说出对上了哪样', () => {
@@ -55,7 +57,8 @@ describe('解梦（I-04、I-07、I-08、I-09、I-27、I-28）', () => {
     const es = matchZhougong(zg, '梦见自己开新车撞到了墙，车没事');
     const i = es.findIndex((e) => e.ju === '鹤驾车主征代事');
     if (i >= 0) expect(es.slice(i).every((e) => LOOSE.has(e))).toBe(true);
-    expect(r.length).toBeGreaterThan(0);
+    // 第八轮 P4（x6-T1）：撞墙的车不再配车的句子（原断言「列出几句」按此改）
+    expect(r.filter((x) => /车/.test(x))).toEqual([]);
   });
 });
 

@@ -844,7 +844,23 @@ function answerDonggong(body: Record<string, unknown>): Answer {
   const { shan, jian = '', gz = '', year } = body;
   if (typeof shan !== 'string' || !SHAN_24.includes(shan) || typeof jian !== 'string' || (jian && !SHAN_JIAN[shan].includes(jian))) return { status: 400, body: { error: 'bad-request' } };
   if (typeof gz !== 'string' || (gz && !GZ60.has(gz)) || !Number.isInteger(year) || (year as number) < DG_YEAR_MIN || (year as number) > DG_YEAR_MAX) return { status: 400, body: { error: 'bad-request' } };
-  return { status: 200, body: { ruleset: RULESET_TAG, ...donggongOf(shan, jian, gz || undefined, year as number) } };
+  return { status: 200, body: { ruleset: RULESET_TAG, ...donggongDays(donggongOf(shan, jian, gz || undefined, year as number), { shan, ...(jian ? { jian } : {}), ...(gz ? { gz } : {}) }) } };
+}
+/**
+ * 第八轮 D-0035 F33：「哪年哪月动工」每个月再按「选日子 › 修造起房」同一判定逐日算（同 eventMonth 找「最近的好日子」那样），
+ * 记下「平」以上、时段里有能用时辰的日子；页面「能动工」按它算，并给最早那一天。
+ */
+export function donggongDays<T extends { years: { months: { from: string; to: string; okDays?: string[] }[] }[] }>(a: T, zhu: Zhu): T {
+  for (const y of a.years) for (const m of y.months) {
+    const ok: string[] = [];
+    for (let d = m.from; d <= m.to; d = addDays(d, 1)) {
+      const j = judgeAs('xiuzao', d);
+      const z = zongOf('xiuzao', j, j.facts, undefined, zhu);
+      if (isGood({ level: j.level, zonghe: z }) && !z.why.includes(NO_HOUR_WHY)) ok.push(d);
+    }
+    m.okDays = ok;
+  }
+  return a;
 }
 
 /** 房子朝向配日子的免费试用（D-0022 第 30 点，D-16、I-03）：和其他推算一样每台设备试 1 次（客户端记次）。只答营造、搬家这几件事的一天：
