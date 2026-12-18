@@ -41,6 +41,8 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
   if (typeof text !== 'string' || text.length < min) return text; // 不是纯文字的原样返回
   return tidyStr(say1(text));
 }
+/** 用户自己写的字（意见、备注、馆号、署名、称呼；第八轮 K4）：只管断行，不过 sayLite 改字。 */
+export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text || text.length < min ? text : tidyStr(text));
 function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）

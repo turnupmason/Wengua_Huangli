@@ -32,7 +32,8 @@ describe('C1-24、C1-23：安床按婚期往前挑', () => {
     const p = src('ui/ProView.tsx');
     expect(p).toContain('const wedGuess =');
     expect(p).toContain("婚期还没定，先按${toWed.label}往前、离它最近的好日子排起");
-    expect(p).toContain('const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === \'marriage\' && it.id === \'anchuang\' ? cap ?? wedGuess : undefined;');
+    // 第八轮 F25 C（D-0035）：纳采在婚期没定时也按嫁娶眼下最近的好日子往前排
+    expect(p).toContain('const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === \'marriage\' && it.id === \'anchuang\' ? cap ?? wedGuess : c.type === \'marriage\' && it.id === \'nacai\' ? wedGuess : undefined;');
   });
   it('C1-05：婚期定了，安床看到婚期那个月为止', () => {
     const p = src('ui/ProView.tsx');
@@ -48,12 +49,14 @@ describe('C1-25：往后看最早一天已过立春，不说「不用等到换�
   it('最早要到 2028-02-21（换年后）', () => {
     const t = noCandWhy(ds, '2026-12-11', { type: 'marriage', later: '2028-02-21' });
     expect(t).not.toContain('不用等到换年');
-    expect(t).toContain('丁未年剩下的月份里也没有降一等后仍是「次吉」的日子');
-    expect(t).toContain('换年（2028年2月4日立春）以后');
+    // 第八轮 K6-2、K7-3（x6-B3、k23-B3）：不说往后是「次吉」、不说「换年以后」（最早那天可能在再下一年、只是「平」），最早的日子由下面按钮直接给
+    expect(t).not.toMatch(/降一等后仍是「次吉」|换年（2028年2月4日立春）以后/);
+    expect(t).toContain('最早能办的日子见下面');
   });
   it('最早一天还在这一年里：照旧说不用等到换年', () => {
-    expect(noCandWhy(ds, '2026-12-11', { type: 'marriage', later: '2027-11-17' })).toContain('不用等到换年');
-    expect(noCandWhy(ds, '2026-12-11', { type: 'marriage' })).toContain('可以再往后看，不用等到换年');
+    // 第八轮 K7-3：有最早那天的直接说「见下面」；没有的照旧说不用等到换年
+    expect(noCandWhy(ds, '2026-12-11', { type: 'marriage', later: '2027-11-17' })).toContain('最早能办的日子见下面');
+    expect(noCandWhy(ds, '2026-12-11', { type: 'marriage' })).toContain('可以再往后看看，不用等到换年');
   });
 });
 
@@ -85,7 +88,8 @@ describe('C1-08：孤辰、寡宿说清是哪一个（选日子、日课单同�
     expect(guSuName('未')).toBe('新娘本命的寡宿');
     // 合并 B1-15：选日子改用 share.ts hourBanSay（和分享同一句），guSuName 在那里
     expect(src('domain/share.ts')).toContain('guSuName(z)');
-    expect(src('ui/ProView.tsx')).toContain('guSuName(z)');
+    // 第八轮 F12（D-0035 b）：日课单六十女、孤辰寡宿的「时辰勿取」合成一句白话，不再列名目（选日子、分享照旧用 guSuName）
+    expect(src('ui/ProView.tsx')).not.toContain('guSuName(z)');
     expect(src('ui/PickView.tsx')).not.toContain('新娘本命的孤辰寡宿');
   });
 });
@@ -152,12 +156,13 @@ describe('建房安葬（C1-17～C1-22、C1-27）', () => {
     expect(p).toContain("v.wangGz && (v.wangRole ?? '亡者或主祭')");
   });
   it('C1-19、C1-20：竖造也列房子；坟的栏名同选日子', () => {
-    expect(p).toContain("c.type !== 'zaozang' || c.items.includes('shuzao') ? placesOf(j)");
+    expect(p).toContain("(c.type !== 'zaozang' && c.type !== 'sangshi') || c.items.includes('shuzao') ? placesOf(j)"); // 第八轮 F18：丧事日课同只办安葬，不列房子
     expect(p).toContain("坟背靠的方向（坐山；安葬，选填）");
     expect(p).not.toContain("'坟的坐山（安葬；选填）'");
   });
   it('C1-21：白事单不印放假；退一步说年关、俗忌', () => {
-    expect(p).toContain("return h.work ? '' : h.name.replace(/，部分州$/, '');");
+    // 第八轮 K14-9（w10-B2）：丧事单连节日名也不挂（除夕放假叫「春节」）
+    expect(p).toContain("if (h && mourn) return '';");
     expect(p).toContain('假期` :');
   });
   it('C1-22：过世的人生日能切农历', () => {

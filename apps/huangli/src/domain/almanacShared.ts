@@ -309,7 +309,13 @@ const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
  * 这一套没记过（旧数据、还没填我家）照全站开关 huangli.where（第六轮回归 O-02）。存在本机。
  */
 let whereMemo: [string | null, string | null, string | undefined] | null = null;
+/** 日课单按委托自己的办事地（第八轮 K3）：日课单页打开时设，离开时清（null）。shortcut: 模块级状态，同一时刻只有一份日课单页。 */
+let zoneOverride: { zone: string | undefined } | null = null;
+export const setZoneOverride = (z: { zone: string | undefined } | null) => { zoneOverride = z; };
+/** 委托记的办事地 → 时区（cn 北京、local 手机所在地不设、其余照时区名）。 */
+export const zoneOfWhere = (w: string) => (w === 'cn' ? 'Asia/Shanghai' : w === 'local' || !validZone(w) ? undefined : w);
 export function chosenZone(): string | undefined {
+  if (zoneOverride) return zoneOverride.zone;
   try {
     if (typeof localStorage === 'undefined') return;
     const raw = localStorage.getItem('huangli.jia.v2'), g = localStorage.getItem('huangli.where');
